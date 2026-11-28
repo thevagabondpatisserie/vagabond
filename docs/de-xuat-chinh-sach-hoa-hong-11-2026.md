@@ -9,7 +9,7 @@ Repo này công khai nên tài liệu không ghi tên người, không ghi lươ
 - **Vấn đề:** hiện chỉ 3 vị trí có hoa hồng (Sales, Quản lý cửa hàng, Marketing), phần lớn là phiếu tự khai: người nhận tự tính bằng Excel, kế toán tính lại tay. Sales và Marketing dùng hai con số doanh thu bánh ổ khác nhau cho cùng một tháng.
 - **Việc sẽ làm:** một chính sách cho mọi bộ phận, một nguồn số liệu. Ngày 1 hằng tháng máy tự dựng phiếu KPI cho từng người, đi theo đường duyệt 5 bước đang có. Cuối quý máy tính lại phần của Sales và Marketing trên tổng quý.
 - **Kết quả sẽ thấy:** mỗi người mở app thấy số của mình đang chạy trong tháng, kèm từng dòng tính. Kế toán chỉ soát ngoại lệ.
-- **Anh đã chốt:** mốc 600 triệu cho Marketing, trần 6 triệu/người/tháng, thưởng mùa vụ riêng, ngày ghi sổ hoá đơn, giờ công theo bảng chấm công bên làm lương (17/11). Ngày 27/11 anh đồng ý 4 điểm mới: quyết toán theo quý, tại bàn tính 10% phần gọi thêm đã trả tiền, mức chuẩn cho bộ phận hỗ trợ, thẻ "D1" trên Pancake.
+- **Anh đã chốt:** mốc 600 triệu cho Marketing, trần 6 triệu/người/tháng, thưởng mùa vụ riêng, ngày ghi sổ hoá đơn, giờ công theo bảng chấm công Phòng Nhân sự (17/11). Ngày 27/11 anh đồng ý 4 điểm mới: quyết toán theo quý, tại bàn tính 10% phần gọi thêm đã trả tiền, mức chuẩn cho bộ phận hỗ trợ, thẻ "D1" trên Pancake.
 - **Anh chốt tối 28/11:** foodapp giảm trơn (Q6); luật làm không trọn quý (Q7). Người phụ trách và nhóm thưởng anh tự chọn trong Cài đặt nhân sự.
 - **Anh chốt thêm 28/11:** người phụ trách quầy và bếp có thưởng phụ trách, tự cài (Q8, mục 3.10).
 - **Anh định hướng 28/11:** thưởng phụ trách không quá khoảng 1,5 triệu một tháng.
@@ -201,7 +201,7 @@ Người phụ trách quầy của từng điểm và người phụ trách bế
 | F8 | Hàng tặng, nội bộ, khách sỉ, hợp đồng B2B | Không vào doanh thu tính hoa hồng |
 | F9 | Doanh thu có VAT hay chưa | Mốc đặt theo giá có VAT. Máy đọc giá trị có VAT, trừ giảm giá, trừ phí giao |
 | F10 | Giảm giá, điểm thành viên, ưu đãi | Trừ khỏi doanh thu tính hoa hồng (`tien_tinh` đã làm vậy) |
-| F11 | Chia quỹ theo giờ công | Giờ công lấy từ bảng chấm công bên làm lương gửi mỗi tháng (anh chốt 17/11) |
+| F11 | Chia quỹ theo giờ công | Giờ công lấy từ bảng chấm công Phòng Nhân sự gửi mỗi tháng (anh chốt 17/11) |
 | F12 | Một người thuộc hai bộ phận | Mỗi người một phiếu một kỳ. Ghi theo bộ phận chính, dòng phụ cộng vào, chung trần |
 | F13 | Minh bạch | Mỗi người xem số của mình đang chạy. Có 5 ngày sau kỳ gửi ý kiến trước khi kế toán soát |
 | F14 | Cài đặt sai | Chặn ở ô cài đặt. Đổi cài đặt áp từ kỳ sau (mức nền quỹ đội: từ quý sau) |
@@ -209,7 +209,7 @@ Người phụ trách quầy của từng điểm và người phụ trách bế
 | F16 | Gộp hoặc tách bill để đổi quỹ đội | Quỹ theo doanh thu, không theo số bill (3.4) |
 
 **F2, thu hồi khi huỷ hoặc hoàn tiền:**
-- F2a. Ba trạng thái tách bạch: phiếu **đã duyệt**, **đã đẩy đề nghị chi** (hiện `kpi.day_chi` chỉ tạo nháp đề nghị chi), **đã chi** (kế toán đánh dấu khi bên làm lương đã trả). Đơn hoàn trước khi phiếu đã chi thì tính lại phiếu, không thu hồi.
+- F2a. Ba trạng thái tách bạch: phiếu **đã duyệt**, **đã đẩy đề nghị chi** (hiện `kpi.day_chi` chỉ tạo nháp đề nghị chi), **đã chi** (kế toán đánh dấu khi Phòng Nhân sự đã trả). Đơn hoàn trước khi phiếu đã chi thì tính lại phiếu, không thu hồi.
 - F2b. Sau khi đã chi: thu hồi đúng người **đã nhận tiền** của đơn đó, đọc từ dòng phiếu đã chi, không đọc người giới thiệu hiện tại trên hoá đơn (quản lý có thể đã đổi người sau đó).
 - F2c. Mỗi **chứng từ hoàn** xử lý đúng một lần, khoá theo mã chứng từ hoàn (không khoá theo mã đơn). Một đơn hoàn một phần nhiều lần thì mỗi lần hoàn là một dòng thu hồi riêng.
   - Tiền thu hồi lần đó = hoa hồng đã chi của đơn x tiền hoàn lần đó / tiền tính hoa hồng của đơn.
@@ -230,9 +230,9 @@ Người phụ trách quầy của từng điểm và người phụ trách bế
 | Người bán trên bill quầy | Có ô, ít dùng | `vgb_nguoi_ban`. Khoảng 80% bill một điểm đang chung một tài khoản |
 | Chi phí quảng cáo theo ngày chạy | Chưa | Nối Meta Ads (anh tự tạo mã truy cập) hoặc nhập tay kèm báo cáo |
 | Giảm giá, huỷ, điểm đánh giá của app | Chưa | Nạp báo cáo cửa hàng của app mỗi tháng |
-| Giờ công | Chưa | Nạp bảng chấm công bên làm lương gửi mỗi tháng |
+| Giờ công | Chưa | Nạp bảng chấm công Phòng Nhân sự gửi mỗi tháng |
 | Hàng lỗi, hao hụt bếp | Một phần | Phiếu huỷ hàng có; định mức hao hụt trên công thức |
-| Trạng thái "đã chi" của phiếu | Chưa | Kế toán đánh dấu khi bên làm lương đã trả |
+| Trạng thái "đã chi" của phiếu | Chưa | Kế toán đánh dấu khi Phòng Nhân sự đã trả |
 
 ## 7. Phạm vi kỹ thuật dự kiến cho PR sau
 
@@ -240,12 +240,12 @@ Người phụ trách quầy của từng điểm và người phụ trách bế
 - Hàm THUẦN cho từng công thức, ca kiểm cho từng luật ở mục 3 và 5: quyết toán quý, trần gộp, hệ số huỷ hoàn, xếp đơn D1, lượt gọi thêm, sổ thu hồi.
 - Mỗi tháng máy dựng phiếu cho từng người. Phiếu tự khai giữ làm đường dự phòng.
 - Sổ thu hồi và sổ vượt trần theo người.
-- Bảng xuất cho bên làm lương lấy từ phiếu đã duyệt.
+- Bảng xuất cho Phòng Nhân sự lấy từ phiếu đã duyệt.
 
 ## 8. Câu hỏi
 
 **Cho anh Việt**
-- Đã chốt 17/11: tính theo ngày ghi sổ; giờ công theo bảng chấm công bên làm lương; người nhận tại bàn em quyết.
+- Đã chốt 17/11: tính theo ngày ghi sổ; giờ công theo bảng chấm công Phòng Nhân sự; người nhận tại bàn em quyết.
 - Đã chốt 27/11: quyết toán theo quý; tại bàn 10% phần gọi thêm đã trả; mức chuẩn cho bộ phận hỗ trợ; thẻ "D1" trên Pancake, đơn chưa rõ chờ đối soát.
 - Q5. Danh sách người theo bộ phận: anh Việt cho lấy từ iPOS HRM (28/11). Danh sách có tên thật nên giữ ngoài repo; bảng ghép bộ phận iPOS sang bộ phận hoa hồng ở mục 3.9. Anh Việt chốt tối 28/11: người phụ trách, nhóm thưởng của từng người và bộ phận đều là ô cài đặt anh tự chọn trên app (mục 7 tài liệu nhân sự), không chốt cứng trong chính sách.
 - Q6. Đã chốt 28/11: foodapp giảm trơn (mục 3.2).

@@ -8,8 +8,8 @@ Repo công khai: tên người trong ảnh vẽ là tên giả, giờ giấc là
 
 - **Vấn đề:** chấm công, xếp lịch, đơn từ đang nằm ở iPOS HRM, tách khỏi ERP, chia hai app (nhân viên và quản lý), hơn 45 ô chức năng. Giờ công cho thưởng phải nạp tay.
 - **Việc sẽ làm:** dùng Frappe HR làm phần máy phía sau (hồ sơ, ca, lượt chấm, bảng công, phép). Màn bấm hằng ngày đặt trong mục **Nhân sự** của app Vagabond: **một app, thêm 7 ô** (6 ô làm việc và ô Cài đặt nhân sự). Tài khoản quản lý tự thấy thêm ô duyệt, không cần app thứ hai.
-- **Kết quả sẽ thấy:** nhân viên chấm công bằng một nút; quản lý duyệt mọi loại yêu cầu ở một chỗ; kế toán khoá bảng công tháng và xuất gửi bên làm lương; phiếu KPI tự lấy giờ công.
-- **Anh đã chốt (27 và 28/11):** dùng Frappe HR thay iPOS HRM; màn nhân viên làm trong app Vagabond; tối giản, một app cho cả nhân viên và quản lý; lương giai đoạn đầu vẫn để bên làm lương tính, ERP chỉ xuất bảng công; chấm công kiểm wifi công ty cộng định vị; khuôn mặt làm trước bước lưu ảnh, tự so ảnh làm sau; danh sách nhân viên lấy trước từ danh sách tài khoản; 6 ô theo phương án A; câu chữ theo bản vẽ 2.
+- **Kết quả sẽ thấy:** nhân viên chấm công bằng một nút; quản lý duyệt mọi loại yêu cầu ở một chỗ; kế toán khoá bảng công tháng và xuất gửi Phòng Nhân sự; phiếu KPI tự lấy giờ công.
+- **Anh đã chốt (27 và 28/11):** dùng Frappe HR thay iPOS HRM; màn nhân viên làm trong app Vagabond; tối giản, một app cho cả nhân viên và quản lý; lương giai đoạn đầu vẫn để Phòng Nhân sự tính, ERP chỉ xuất bảng công; chấm công kiểm wifi công ty cộng định vị; khuôn mặt làm trước bước lưu ảnh, tự so ảnh làm sau; danh sách nhân viên lấy trước từ danh sách tài khoản; 6 ô theo phương án A; câu chữ theo bản vẽ 2.
 - **Anh chốt thêm 28/11:** giữ y ba cách tính của iPOS ở mục 4; Xin đi muộn, Xin về sớm tối đa 3 lần mỗi tháng và tự sửa được trong Cài đặt; đường mạng các điểm có địa chỉ cố định; mẫu văn bản đồng ý dùng ảnh khuôn mặt do Claude soạn (`mau-dong-y-du-lieu-cham-cong.md`); danh sách nhân viên lấy từ iPOS HRM.
 - **Anh chốt tối 28/11 (lần 2):** duyệt mẫu đồng ý dữ liệu chấm công, nhân viên đọc và ký ngay trong app; người phụ trách quầy, bếp có khoản thưởng riêng, tự cài được.
 - **Còn chờ anh:** xem mục 9.
@@ -40,7 +40,7 @@ Năm ô đang có (Tuyển dụng, Duyệt KPI và hoa hồng, Bảng chỉ tiê
 | ![](anh/4-man-gui-yeu-cau.jpg) | **Chạm vào ca:** 6 loại yêu cầu (Xin nghỉ ca, Xin đi muộn, Xin về sớm, Đổi ca, Nhờ làm thay, Bổ sung công), chọn bằng nút bấm, chỉ gõ lý do |
 | ![](anh/5-man-duyet.jpg) | **Duyệt.** Ba hàng lọc (trạng thái có đếm, loại yêu cầu, khoảng ngày). Thẻ đủ thông tin để quyết: phép còn, hạn mức, lý do, cảnh báo ca thiếu người. Từ chối bắt ghi lý do |
 | ![](anh/6-man-xep-lich.jpg) | **Xếp lịch.** Chọn điểm làm và bộ phận, xếp theo từng ngày, chấm đỏ báo ngày còn ca thiếu người. Chép tuần trước, Gửi lịch cả tuần |
-| ![](anh/7-man-bang-cham-cong.jpg) | **Bảng chấm công.** Hôm nay, Tuần, Tháng. Người cần chú ý đứng đầu. Kế toán khoá kỳ, xuất gửi bên làm lương |
+| ![](anh/7-man-bang-cham-cong.jpg) | **Bảng chấm công.** Hôm nay, Tuần, Tháng. Người cần chú ý đứng đầu. Kế toán khoá kỳ, xuất gửi Phòng Nhân sự |
 | ![](anh/8-man-nhan-vien.jpg) | **Nhân viên.** Danh sách có ô tìm, lọc trạng thái và điểm làm. Hồ sơ chỉ giữ thứ cần dùng. Cho nghỉ việc hỏi lại kèm hậu quả |
 
 ## 4. Giữ theo cách iPOS HRM của tiệm đang chạy
@@ -77,7 +77,7 @@ Năm ô đang có (Tuyển dụng, Duyệt KPI và hoa hồng, Bảng chỉ tiê
 | 1. Nền | Cài Frappe HR (cần anh cho phép deploy). Hồ sơ nhân viên, điểm làm, ca, loại nghỉ | Ô Nhân viên có danh sách người |
 | 2. Lịch và chấm công | Xếp lịch, Chấm công (wifi, định vị, thiết bị, ảnh) | Chạy thử ở Thanh Niên, song song iPOS |
 | 3. Yêu cầu và Duyệt | Sáu loại yêu cầu, ô Duyệt, báo Zalo nhóm bộ phận | Bỏ được đơn từ trên iPOS |
-| 4. Bảng chấm công | Bảng công tháng, khoá kỳ, xuất cho bên làm lương; nối giờ công vào phiếu KPI | So bảng công ERP với iPOS cùng một kỳ |
+| 4. Bảng chấm công | Bảng công tháng, khoá kỳ, xuất cho Phòng Nhân sự; nối giờ công vào phiếu KPI | So bảng công ERP với iPOS cùng một kỳ |
 | 5. Tắt iPOS HRM | Chỉ khi một kỳ lương chạy song song khớp | Một hệ thống |
 
 Nguyên tắc: không chép lượt chấm cũ từ iPOS sang; chỉ nhập số ngày phép còn tại ngày chuyển. Mỗi đợt một PR, Codex rà, anh duyệt mới lên site.
@@ -146,7 +146,7 @@ Danh sách ô và mặc định. Mặc định lấy đúng giá trị iPOS củ
 | Nhân viên (hồ sơ) | Nhóm thưởng riêng của từng người, đè lên nhóm của bộ phận | Để trống = theo bộ phận |
 | Bảng công | Kỳ công (mới) | Hàng tháng, ngày 1 |
 | Bảng công | Quản lý sửa công sau khi hết tuần; sửa sau khi khoá kỳ | 1 ngày; 0 ngày |
-| Bảng công | Mẫu xuất cho bên làm lương (mới) | Mẫu bên làm lương đang nhận |
+| Bảng công | Mẫu xuất cho Phòng Nhân sự (mới) | Mẫu Phòng Nhân sự đang nhận |
 
 Năm câu về người phụ trách hôm 28/11 giờ thành ô cài đặt, anh tự chọn trên app, không cần sửa code:
 
@@ -160,44 +160,76 @@ Năm câu về người phụ trách hôm 28/11 giờ thành ô cài đặt, anh
 
 Không đưa vào đợt này: thẻ Hợp đồng và Lương, bảo hiểm của iPOS; "Phải hoàn thành công việc của ca để chấm ra" vì chưa làm Giao việc. Cài đặt hoa hồng (mốc, tỷ lệ, trần) giữ ở màn Bảng chỉ tiêu và bậc hoa hồng đang có.
 
-## 8. Gửi onboard cho bên làm lương
+## 8. Onboard: đề xuất, duyệt, gửi Phòng Nhân sự, người mới hoàn thiện hồ sơ
 
-Anh Việt nêu tối 28/11: hiện sau phỏng vấn, Kế toán nhắn tay 8 mục vào nhóm chat với bên làm lương. Cần nút ngay dưới tên ứng viên, tự lấy thông tin ứng viên, có chỗ điền email người nhận. Anh chốt luồng tối 28/11 (lần 3): quản lý đề xuất, Kế toán hoặc giám đốc duyệt, duyệt xong mới gửi bên làm lương. Bản vẽ đã vẽ lại theo luồng này, chờ anh duyệt.
+Anh Việt nêu tối 28/11: hiện sau phỏng vấn, Kế toán nhắn tay 8 mục vào nhóm chat với Phòng Nhân sự. Cần nút ngay dưới tên ứng viên, tự lấy thông tin ứng viên, có chỗ điền email người nhận. Anh chốt luồng tối 28/11 (lần 3): quản lý đề xuất, Kế toán hoặc giám đốc duyệt, duyệt xong mới gửi Phòng Nhân sự. Bản vẽ đã vẽ lại theo luồng này, chờ anh duyệt.
 
 | Ảnh | Nội dung |
 |---|---|
 | ![](anh/ob1-nut-gui.jpg) | Nút **Đề xuất onboard** dưới tên ứng viên; nhãn onboard trên từng dòng; nút lọc "Chưa gửi onboard". Ô tìm tên ứng viên đã có sẵn ở màn Tuyển dụng |
 | ![](anh/ob2-phieu.jpg) | Bước 1 quản lý điền phiếu (thông tin điền sẵn từ hồ sơ ứng viên và vị trí tuyển, quản lý nhập ngày và lương) rồi bấm Đề xuất onboard. Bước 2 Kế toán hoặc giám đốc duyệt trong Việc cần làm |
-| ![](anh/ob3-gui-va-sau-gui.jpg) | Bước 3, chỉ có sau khi duyệt: xem trước rồi Gửi bên làm lương (email và Việc cần làm của tài khoản bên làm lương); các việc hệ thống làm sau khi gửi |
+| ![](anh/ob3-gui-va-sau-gui.jpg) | Bước 3, chỉ có sau khi duyệt: xem trước rồi Gửi Phòng Nhân sự (email và Việc cần làm của tài khoản Phòng Nhân sự); các việc hệ thống làm sau khi gửi |
+| ![](anh/ob4-hoan-thien-ho-so.jpg) | Bước 4: Phòng Nhân sự duyệt onboard thì người mới nhận email và việc "Hoàn thiện hồ sơ nhân sự"; phần Căn cước có tải ảnh 2 mặt |
+| ![](anh/ob5-duyet-ho-so.jpg) | Bước 5: người mới gửi duyệt, Phòng Nhân sự duyệt hồ sơ hoặc trả lại đúng phần cần sửa |
+
+"Phòng Nhân sự" là tên gọi trên màn hình (anh chốt 28/11) của đơn vị dịch vụ nhân sự bên ngoài đang làm hợp đồng và trả lương cho tiệm.
 
 Luật:
 - Tám mục của email giữ đúng như tin nhắn tay hiện nay: họ tên, số điện thoại, email, bộ phận và trưởng bộ phận, ngày bắt đầu tính lương, lương chính thức và phụ cấp, lương thử việc, thời gian thử việc.
 - Nút Đề xuất onboard chỉ hiện khi ứng viên ở Đề nghị nhận việc hoặc Đã nhận việc.
 - Quản lý tuyển dụng thấy và nhập được lương trên phiếu, rồi bấm "Đề xuất onboard". Nhân viên thường và quản lý không có quyền Tuyển dụng không thấy lương.
 - Đề xuất vào Việc cần làm của Kế toán và giám đốc; một người duyệt là đủ. Hai người bấm cùng lúc thì chỉ ghi một lượt duyệt, người sau thấy "Đã duyệt". "Trả lại" phải ghi lý do, phiếu về quản lý để sửa và đề xuất lại.
-- Nút "Gửi bên làm lương" chỉ có khi phiếu Đã duyệt. Sửa lương, phụ cấp, ngày sau khi duyệt thì phiếu về Chờ duyệt, phải duyệt lại mới gửi được.
-- Một lần gửi tới hai nơi: email tới địa chỉ trong Cài đặt, và một việc trong Việc cần làm của tài khoản bên làm lương. Họ đánh dấu xong thì hồ sơ ứng viên hiện "Bên làm lương đã nhận". Chưa có tài khoản đó thì chỉ gửi email.
-- Tài khoản bên làm lương (anh tạo sau, để họ tự quản lý nhân sự và xuất bảng công như trên iPOS HRM) là người ngoài công ty: vai riêng chỉ vào mục Nhân sự (hồ sơ nhân viên, bảng công, xuất bảng công, việc onboard), không thấy bán hàng, kho, kế toán, hoa hồng. Phạm vi chi tiết chốt trước đợt làm tài khoản này.
+- Nút "Gửi Phòng Nhân sự" chỉ có khi phiếu Đã duyệt. Sửa lương, phụ cấp, ngày sau khi duyệt thì phiếu về Chờ duyệt, phải duyệt lại mới gửi được.
+- Một lần gửi tới hai nơi: email tới địa chỉ trong Cài đặt, và một việc trong Việc cần làm của tài khoản Phòng Nhân sự. Phòng Nhân sự bấm "Duyệt onboard" (hoặc "Trả lại" kèm lý do, phiếu về quản lý). Chưa có tài khoản đó thì chỉ gửi email.
+- Tài khoản Phòng Nhân sự (anh tạo sau, để họ tự quản lý nhân sự và xuất bảng công như trên iPOS HRM) là người ngoài công ty: vai riêng chỉ vào mục Nhân sự (hồ sơ nhân viên, bảng công, xuất bảng công, việc onboard), không thấy bán hàng, kho, kế toán, hoa hồng. Phạm vi chi tiết chốt trước đợt làm tài khoản này.
 - Nhãn trên dòng ứng viên: Chưa đề xuất, Chờ duyệt, Đã duyệt (chờ gửi), Đã gửi onboard.
 - Không gửi trùng: mỗi ứng viên một phiếu onboard. Đã gửi thì nút thành "Gửi bản cập nhật", email ghi rõ mục nào đổi. Bấm hai lần liên tiếp chỉ ra một email.
 - "Đã gửi" chỉ ghi khi hệ thống email nhận thư để gửi; gửi hỏng thì nhãn đỏ "Gửi chưa được" và báo Kế toán.
 - Lưu lịch sử: ai đề xuất, ai duyệt hoặc trả lại, ai gửi, lúc nào, gửi tới đâu, nội dung.
 - Sau khi gửi, hệ thống tạo hồ sơ Nhân viên (trạng thái Thử việc, nhóm thưởng theo bộ phận), mời tạo tài khoản app, giao việc ký đồng ý dữ liệu chấm công, và nhắc trước khi hết thử việc.
 - Ứng viên được báo trước trong lời đồng ý lúc nộp hồ sơ rằng khi nhận việc, thông tin sẽ chuyển cho đơn vị trả lương.
-- Tài khoản ngân hàng, giấy tờ tuỳ thân: ERP không thu, bên làm lương tự thu qua lời mời của họ như hiện nay.
+
+### 8.1 Người mới tự hoàn thiện hồ sơ (anh nêu tối 28/11, lần 4)
+
+Luồng: Phòng Nhân sự duyệt onboard -> hệ thống gửi email cho người mới và tạo việc "Hoàn thiện hồ sơ nhân sự" -> người mới điền và bấm Gửi duyệt -> Phòng Nhân sự duyệt hoặc trả lại.
+
+Hồ sơ chia 4 phần, lấy theo màn Thông tin nhân viên của iPOS HRM (đã đọc trên hrm.ipos.vn, chỉ đọc):
+
+| Phần | Mục | Mặc định |
+|---|---|---|
+| Thông tin cơ bản | Họ tên, email, số điện thoại (điền sẵn từ phiếu onboard); ngày sinh, giới tính, nơi thường trú, nơi ở hiện tại | Bắt buộc |
+| Căn cước | Số căn cước, ngày cấp, ảnh mặt trước, ảnh mặt sau | Bắt buộc |
+| Tài khoản nhận lương | Ngân hàng (ô chọn có tìm), số tài khoản, tên chủ tài khoản | Bắt buộc |
+| Thông tin thêm | Số điện thoại khẩn cấp, tình trạng hôn nhân, mã số thuế, người phụ thuộc | Không bắt buộc |
+| Thông tin thêm | Dân tộc, tôn giáo (iPOS HRM có) | Ẩn, chỉ bật khi Phòng Nhân sự cần cho thủ tục |
+
+Luật:
+- Email mời gửi tới email trên phiếu onboard, có đường dẫn tạo tài khoản app. Gửi hỏng thì báo Phòng Nhân sự và quản lý, không báo nhầm là đã gửi.
+- Lưu dở từng phần được. Nút Gửi duyệt chỉ bấm được khi đủ mục bắt buộc.
+- Ảnh căn cước: hệ thống tự nén (cạnh dài 1.600 điểm ảnh, dưới 500 KB) và tự đặt tên `<tên không dấu>-cccd-1` cho mặt trước, `-cccd-2` cho mặt sau; trùng tên thì thêm mã nhân viên. Tải lại thì thay ảnh cũ, không để lại bản thừa. Chỉ nhận tệp ảnh.
+- Ảnh và giấy tờ lưu ở dạng tệp riêng tư, không có đường dẫn công khai. Chỉ chính nhân viên, Phòng Nhân sự và giám đốc xem được; quản lý bộ phận chỉ thấy tên, số điện thoại, bộ phận. Số tài khoản trên màn danh sách chỉ hiện 4 số cuối.
+- Phòng Nhân sự trả lại theo từng phần, kèm lý do; người mới chỉ sửa phần bị trả.
+- Sau khi duyệt, hồ sơ khoá. Đổi thông tin thì nhân viên gửi "Yêu cầu cập nhật hồ sơ" để Phòng Nhân sự duyệt.
+- Trước khi tải giấy tờ, người mới đọc và bấm đồng ý cho công ty và Phòng Nhân sự dùng dữ liệu để làm hợp đồng, bảo hiểm, trả lương (lưu giờ và phiên bản lời đồng ý, như mẫu chấm công). Căn cước và tài khoản ngân hàng là dữ liệu cá nhân cần bảo vệ theo Luật Bảo vệ dữ liệu cá nhân 2025; nghỉ việc thì xoá ảnh sau thời hạn lưu hồ sơ, thời hạn là ô cài đặt, cần người có chuyên môn pháp lý chốt.
+- Còn 1 ngày tới ngày bắt đầu mà chưa gửi duyệt thì nhắc người mới và báo quản lý.
+- Điểm đổi so với bản trước: trước đây ghi ERP không thu giấy tờ tuỳ thân và tài khoản ngân hàng; nay ERP thu theo yêu cầu của anh, kèm các luật bảo vệ ở trên.
 
 Cài đặt thêm (nhóm "Onboard" trong Cài đặt nhân sự):
 
 | Ô | Mặc định |
 |---|---|
-| Email bên làm lương (nhiều địa chỉ) | Để trống, anh điền |
+| Email Phòng Nhân sự (nhiều địa chỉ) | Để trống, anh điền |
 | Đồng gửi | Kế toán |
 | Người duyệt đề xuất onboard | Kế toán, giám đốc |
-| Tài khoản bên làm lương nhận việc trong app | Để trống cho tới khi tạo tài khoản |
+| Tài khoản Phòng Nhân sự nhận việc trong app | Để trống cho tới khi tạo tài khoản |
 | Lương thử việc, % lương chính thức | 85 |
 | Thời gian thử việc | 2 tháng |
 | Nhắc trước khi hết thử việc | 7 ngày |
 | Tiêu đề và lời mở đầu email | Mẫu sẵn, sửa được |
+| Từng mục hồ sơ: Bắt buộc / Không bắt buộc / Ẩn | Theo bảng 8.1 |
+| Nén ảnh giấy tờ: cạnh dài, dung lượng tối đa | 1.600 điểm ảnh, 500 KB |
+| Nhắc hoàn thiện hồ sơ trước ngày bắt đầu | 1 ngày |
+| Thời hạn giữ ảnh giấy tờ sau khi nghỉ việc | Để trống, chờ chốt |
 
 Tham khảo SAP SuccessFactors: onboard bắt đầu từ chính hồ sơ ứng viên trong phần tuyển dụng, rồi quản lý tuyển dụng soát lại dữ liệu người mới trước khi các bước sau chạy.
 
@@ -208,8 +240,8 @@ Tham khảo SAP SuccessFactors: onboard bắt đầu từ chính hồ sơ ứng 
 
 Đã chốt tối 28/11: anh duyệt mẫu `mau-dong-y-du-lieu-cham-cong.md` (kể cả đường chấm công cho người không đồng ý chụp ảnh). Cách ký: nhân viên đọc và bấm đồng ý ngay trong app lúc đăng ký ảnh khuôn mặt lần đầu; hệ thống lưu người ký, giờ ký, phiên bản mẫu và ba ô đã tích; đổi nội dung mẫu thì hỏi ký lại. Bản in ký giấy dùng khi cần. Mẫu vẫn là bản Claude soạn, nên nhờ người có chuyên môn pháp lý xem lại.
 
-1. Duyệt 3 ảnh onboard ở mục 8 (đã vẽ lại theo luồng đề xuất, duyệt, gửi).
-2. Email bên làm lương nhận onboard: anh điền trong Cài đặt khi có màn, không ghi vào repo.
+1. Duyệt 5 ảnh onboard ở mục 8.
+2. Email Phòng Nhân sự nhận onboard: anh điền trong Cài đặt khi có màn, không ghi vào repo.
 
 **Cho Codex**
 - Rà luồng: có chỗ nào một yêu cầu bị duyệt hai lần, hoặc ca bị xếp trùng người, khi hai quản lý cùng thao tác?
