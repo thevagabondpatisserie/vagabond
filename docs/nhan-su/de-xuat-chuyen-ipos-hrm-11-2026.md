@@ -162,13 +162,13 @@ Không đưa vào đợt này: thẻ Hợp đồng và Lương, bảo hiểm c�
 
 ## 8. Onboard: đề xuất, duyệt, gửi Phòng Nhân sự, người mới hoàn thiện hồ sơ
 
-Anh Việt nêu tối 28/11: hiện sau phỏng vấn, Kế toán nhắn tay 8 mục vào nhóm chat với Phòng Nhân sự. Cần nút ngay dưới tên ứng viên, tự lấy thông tin ứng viên, có chỗ điền email người nhận. Anh chốt luồng tối 28/11 (lần 3): quản lý đề xuất, Kế toán hoặc giám đốc duyệt, duyệt xong mới gửi Phòng Nhân sự. Bản vẽ đã vẽ lại theo luồng này, chờ anh duyệt.
+Anh Việt nêu tối 28/11: hiện sau phỏng vấn, Kế toán nhắn tay 8 mục vào nhóm chat với Phòng Nhân sự. Cần nút ngay dưới tên ứng viên, tự lấy thông tin ứng viên, có chỗ điền email người nhận. Anh chốt luồng tối 28/11 (lần 3): quản lý đề xuất, Kế toán hoặc giám đốc duyệt, duyệt xong mới gửi Phòng Nhân sự. Anh duyệt 6 ảnh onboard tối 28/11.
 
 | Ảnh | Nội dung |
 |---|---|
 | ![](anh/ob1-nut-gui.jpg) | Nút **Đề xuất onboard** dưới tên ứng viên; nhãn onboard trên từng dòng; nút lọc "Chưa gửi onboard". Ô tìm tên ứng viên đã có sẵn ở màn Tuyển dụng |
 | ![](anh/ob2-phieu.jpg) | Bước 1 quản lý điền phiếu (thông tin điền sẵn từ hồ sơ ứng viên và vị trí tuyển, quản lý nhập ngày và lương) rồi bấm Đề xuất onboard. Bước 2 Kế toán hoặc giám đốc duyệt trong Việc cần làm |
-| ![](anh/ob3-gui-va-sau-gui.jpg) | Bước 3, chỉ có sau khi duyệt: xem trước rồi Gửi Phòng Nhân sự (email và Việc cần làm của tài khoản Phòng Nhân sự); các việc hệ thống làm sau khi gửi |
+| ![](anh/ob3-gui-va-sau-gui.jpg) | Bước 3, chỉ có sau khi duyệt: xem trước rồi Gửi Phòng Nhân sự (email và Việc cần làm của tài khoản Phòng Nhân sự); các việc hệ thống làm sau khi Phòng Nhân sự duyệt onboard |
 | ![](anh/ob4-hoan-thien-ho-so.jpg) | Bước 4: Phòng Nhân sự duyệt onboard thì người mới nhận email và việc "Hoàn thiện hồ sơ nhân sự"; phần Căn cước có tải ảnh 2 mặt |
 | ![](anh/ob5-duyet-ho-so.jpg) | Bước 5: người mới gửi duyệt, Phòng Nhân sự duyệt hồ sơ hoặc trả lại đúng phần cần sửa |
 | ![](anh/ob6-hoc-van-va-chuyen-ho-so-cu.jpg) | Phần Học vấn và giấy tờ (8.1); màn chuyển hồ sơ nhân viên hiện có từ iPOS HRM (8.2) |
@@ -181,13 +181,14 @@ Luật:
 - Quản lý tuyển dụng thấy và nhập được lương trên phiếu, rồi bấm "Đề xuất onboard". Nhân viên thường và quản lý không có quyền Tuyển dụng không thấy lương.
 - Đề xuất vào Việc cần làm của Kế toán và giám đốc; một người duyệt là đủ. Hai người bấm cùng lúc thì chỉ ghi một lượt duyệt, người sau thấy "Đã duyệt". "Trả lại" phải ghi lý do, phiếu về quản lý để sửa và đề xuất lại.
 - Nút "Gửi Phòng Nhân sự" chỉ có khi phiếu Đã duyệt. Sửa lương, phụ cấp, ngày sau khi duyệt thì phiếu về Chờ duyệt, phải duyệt lại mới gửi được.
-- Một lần gửi tới hai nơi: email tới địa chỉ trong Cài đặt, và một việc trong Việc cần làm của tài khoản Phòng Nhân sự. Phòng Nhân sự bấm "Duyệt onboard" (hoặc "Trả lại" kèm lý do, phiếu về quản lý). Chưa có tài khoản đó thì chỉ gửi email.
+- Một lần gửi tới hai nơi: email tới địa chỉ trong Cài đặt, và một việc trong Việc cần làm của tài khoản Phòng Nhân sự. Phòng Nhân sự bấm "Duyệt onboard" (hoặc "Trả lại" kèm lý do, phiếu về quản lý).
+- Chưa có tài khoản Phòng Nhân sự thì chỉ gửi email, và Phòng Nhân sự trả lời qua email như hiện nay. Khi đó Kế toán hoặc giám đốc bấm "Ghi nhận Phòng Nhân sự đã duyệt" (hoặc "Ghi nhận trả lại" kèm lý do) trên phiếu; hệ thống lưu người ghi nhận và giờ. Hai nút này chạy đúng các bước như khi Phòng Nhân sự tự bấm, và ẩn khi đã có tài khoản Phòng Nhân sự.
 - Tài khoản Phòng Nhân sự (anh tạo sau, để họ tự quản lý nhân sự và xuất bảng công như trên iPOS HRM) là người ngoài công ty: vai riêng chỉ vào mục Nhân sự (hồ sơ nhân viên, bảng công, xuất bảng công, việc onboard), không thấy bán hàng, kho, kế toán, hoa hồng. Phạm vi chi tiết chốt trước đợt làm tài khoản này.
 - Nhãn trên dòng ứng viên: Chưa đề xuất, Chờ duyệt, Đã duyệt (chờ gửi), Đã gửi onboard.
 - Không gửi trùng: mỗi ứng viên một phiếu onboard. Đã gửi thì nút thành "Gửi bản cập nhật", email ghi rõ mục nào đổi. Bấm hai lần liên tiếp chỉ ra một email.
 - "Đã gửi" chỉ ghi khi hệ thống email nhận thư để gửi; gửi hỏng thì nhãn đỏ "Gửi chưa được" và báo Kế toán.
 - Lưu lịch sử: ai đề xuất, ai duyệt hoặc trả lại, ai gửi, lúc nào, gửi tới đâu, nội dung.
-- Sau khi gửi, hệ thống tạo hồ sơ Nhân viên (trạng thái Thử việc, nhóm thưởng theo bộ phận), mời tạo tài khoản app, giao việc ký đồng ý dữ liệu chấm công, và nhắc trước khi hết thử việc.
+- Một mốc kích hoạt duy nhất là lúc onboard được duyệt (Phòng Nhân sự bấm, hoặc được ghi nhận thay): hệ thống tạo hồ sơ Nhân viên (trạng thái Thử việc, nhóm thưởng theo bộ phận), gửi email mời tạo tài khoản và hoàn thiện hồ sơ (8.1), giao việc ký đồng ý dữ liệu chấm công, và đặt lịch nhắc trước khi hết thử việc. Lúc mới gửi hoặc khi bị trả lại thì chưa làm gì trong số này; duyệt hai lần cũng chỉ tạo một hồ sơ.
 - Ứng viên được báo trước trong lời đồng ý lúc nộp hồ sơ rằng khi nhận việc, thông tin sẽ chuyển cho đơn vị trả lương.
 
 ### 8.1 Người mới tự hoàn thiện hồ sơ (anh nêu tối 28/11, lần 4)
@@ -201,7 +202,7 @@ Hồ sơ chia 5 phần: 4 phần lấy theo màn Thông tin nhân viên của iP
 | Thông tin cơ bản | Họ tên, email, số điện thoại (điền sẵn từ phiếu onboard); ngày sinh, giới tính, nơi thường trú, nơi ở hiện tại | Bắt buộc |
 | Căn cước | Số căn cước, ngày cấp, ảnh mặt trước, ảnh mặt sau | Bắt buộc |
 | Tài khoản nhận lương | Ngân hàng (ô chọn có tìm), số tài khoản, tên chủ tài khoản | Bắt buộc |
-| Học vấn và giấy tờ | Trình độ cao nhất (chip: THPT, Trung cấp, Cao đẳng, Đại học, Sau đại học); bằng tốt nghiệp THPT (ảnh hoặc PDF; chưa có thì chọn "Không có" và ghi lý do) | Bắt buộc |
+| Học vấn và giấy tờ | Trình độ cao nhất (chip: Dưới THPT, THPT, Trung cấp, Cao đẳng, Đại học, Sau đại học); bằng tốt nghiệp THPT (ảnh hoặc PDF), bắt buộc khi trình độ từ THPT trở lên; chọn Dưới THPT thì không cần bằng, không cần ghi lý do; có trình độ từ THPT mà mất bằng thì chọn "Không có" và ghi lý do | Bắt buộc |
 | Học vấn và giấy tờ | Bằng sau THPT, nhiều bằng (trường, ngành, năm, tệp); chứng chỉ nghề, chứng nhận kiến thức an toàn thực phẩm (có ngày hết hạn) | Không bắt buộc |
 | Học vấn và giấy tờ | Sơ yếu lý lịch | Bắt buộc |
 | Học vấn và giấy tờ | Giấy khám sức khoẻ (có ngày hết hạn, nhắc trước 30 ngày) | Không bắt buộc, bật bắt buộc cho Bếp và Quầy nếu anh muốn |
@@ -256,7 +257,7 @@ Tham khảo SAP SuccessFactors: onboard bắt đầu từ chính hồ sơ ứng 
 | Mã số thuế, nơi đăng ký thuế | 25 | Thông tin thêm |
 | Liên hệ khẩn cấp, tình trạng hôn nhân | 21 | Thông tin thêm |
 | Người phụ thuộc | 1 | Thông tin thêm |
-| Tệp đính kèm (65 tệp ở 24 người: bằng tốt nghiệp, sơ yếu lý lịch, hợp đồng, văn bản lương) | 24 | Học vấn và giấy tờ nếu nhận ra loại; còn lại vào mục "Giấy tờ khác" để Phòng Nhân sự phân loại |
+| Tệp đính kèm (65 tệp ở 24 người: bằng tốt nghiệp, sơ yếu lý lịch, hợp đồng, văn bản lương) | 24 | Chỉ chuyển tệp nhận ra là bằng cấp, sơ yếu lý lịch, chứng chỉ, giấy khám sức khoẻ, vào Học vấn và giấy tờ. Không chuyển hợp đồng và văn bản lương. Tệp chưa rõ loại không tự chuyển (xem luật dưới) |
 | Lịch sử thử việc | 49 | Ngày bắt đầu, kết thúc thử việc |
 | Ảnh khuôn mặt chấm công | 4 | Không chuyển; đăng ký lại kèm ký đồng ý (mẫu chấm công) |
 | Lương, lương đóng bảo hiểm, lương KPI | 61 | Không chuyển: Phòng Nhân sự giữ lương như hiện nay |
@@ -264,7 +265,8 @@ Tham khảo SAP SuccessFactors: onboard bắt đầu từ chính hồ sơ ứng 
 
 Luật:
 - Làm trong đợt 1 của lộ trình, sau khi đã khoá quyền xem hồ sơ (chỉ chính nhân viên, Phòng Nhân sự, giám đốc xem giấy tờ và số tài khoản) và có nơi lưu tệp riêng tư. Không chuyển trước khi khoá quyền.
-- Chạy thử trước: báo số người, số trường, số tệp sẽ chuyển và danh sách người thiếu; không ghi gì. Phòng Nhân sự hoặc giám đốc xem rồi bấm "Chuyển thật".
+- Chạy thử trước: báo số người, số trường và danh sách người thiếu; tệp chia ba nhóm có đếm: Sẽ chuyển, Không chuyển (hợp đồng, văn bản lương), Chưa rõ loại. Không ghi gì.
+- Tệp Chưa rõ loại mặc định không chuyển. Phòng Nhân sự xem tên tệp trong báo cáo chạy thử và chọn từng tệp chuyển hoặc bỏ; tệp có dấu hiệu lương (chữ lương, thu nhập, hợp đồng) không cho chọn chuyển. Phòng Nhân sự hoặc giám đốc xem rồi bấm "Chuyển thật".
 - Khoá nối là mã nhân viên iPOS. Chạy lại không tạo trùng; trường đã có trên app thì không ghi đè, chỉ báo khác biệt để Phòng Nhân sự chọn.
 - Chỉ đọc iPOS HRM, không sửa hay xoá gì bên đó. iPOS HRM vẫn chạy song song tới ngày chuyển hẳn; ngày đó chạy lại một lượt để lấy phần mới.
 - Dữ liệu và tệp đi thẳng từ iPOS HRM vào site, không qua repo, không qua máy người làm. Repo chỉ có mã chuyển và ca kiểm dữ liệu giả.
@@ -278,8 +280,11 @@ Luật:
 
 Đã chốt tối 28/11: anh duyệt mẫu `mau-dong-y-du-lieu-cham-cong.md` (kể cả đường chấm công cho người không đồng ý chụp ảnh). Cách ký: nhân viên đọc và bấm đồng ý ngay trong app lúc đăng ký ảnh khuôn mặt lần đầu; hệ thống lưu người ký, giờ ký, phiên bản mẫu và ba ô đã tích; đổi nội dung mẫu thì hỏi ký lại. Bản in ký giấy dùng khi cần. Mẫu vẫn là bản Claude soạn, nên nhờ người có chuyên môn pháp lý xem lại.
 
-1. Duyệt 6 ảnh onboard ở mục 8.
-2. Email Phòng Nhân sự nhận onboard: anh điền trong Cài đặt khi có màn, không ghi vào repo.
+Đã chốt tối 28/11: anh duyệt 6 ảnh onboard.
+
+1. Email Phòng Nhân sự nhận onboard: anh điền trong Cài đặt khi có màn, không ghi vào repo.
+2. Giấy khám sức khoẻ có bắt buộc cho Bếp và Quầy không? Mặc định đang là không bắt buộc.
+3. Thời hạn giữ ảnh giấy tờ sau khi nghỉ việc: cần hỏi Phòng Nhân sự hoặc người có chuyên môn pháp lý.
 
 **Cho Codex**
 - Rà luồng: có chỗ nào một yêu cầu bị duyệt hai lần, hoặc ca bị xếp trùng người, khi hai quản lý cùng thao tác?
