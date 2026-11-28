@@ -287,6 +287,18 @@ def kiem_viec(tt, viec, vai, co_tuyen_dung, co_tk_pns):
 	return "Thao tác không có.", tt
 
 
+# Bước phiếu đã tới SAU khi một thao tác thành công. Người bấm lần hai (hay người duyệt
+# thứ hai) gặp phiếu đã ở một trong các bước này thì nhận màn mới, không báo lỗi.
+# Phiếu còn ở bước trước (ví dụ Đã gửi khi bấm Phòng Nhân sự duyệt) thì KHÔNG nuốt lỗi:
+# đó là lỗi quyền thật (bench v699 bắt được: Kế toán bấm thay khi đã có tài khoản).
+SAU_VIEC = {"duyet": (DA_DUYET, DA_GUI, PNS_DUYET), "gui": (DA_GUI, PNS_DUYET), "pns_duyet": (PNS_DUYET,)}
+
+
+def da_xu_ly_truoc(viec, tt):
+	"""THUẦN: thao tác này đã được làm xong trước đó chưa (bấm hai lần, hai người cùng bấm)."""
+	return tt in SAU_VIEC.get(viec, ())
+
+
 def _tien(v):
 	try:
 		return "{:,.0f}".format(float(v or 0)).replace(",", ".") + " đ"
@@ -569,6 +581,7 @@ def luu(ung_vien=None, du_lieu=None, ban_luu=None, de_xuat=0):
 	if isinstance(du_lieu, str):
 		du_lieu = json.loads(du_lieu or "{}")
 	de_xuat = bool(int(de_xuat or 0))
+	_kiem_xem()
 	uv = _khoa_uv(ung_vien)
 	if int(uv.get("da_an_danh") or 0):
 		frappe.throw("Hồ sơ ứng viên này đã xoá thông tin theo hạn lưu.")
@@ -619,6 +632,8 @@ def luu(ung_vien=None, du_lieu=None, ban_luu=None, de_xuat=0):
 
 
 def _chuyen(ma, ban_luu, viec):
+	# Kiểm quyền xem TRƯỚC mọi nhánh trả màn (xung đột, đã xử lý): màn có lương.
+	_kiem_xem()
 	doc = _doc_khoa(ma)
 	if doc.da_an_danh:
 		frappe.throw("Phiếu này đã xoá thông tin theo hạn lưu.")
@@ -630,7 +645,7 @@ def _chuyen(ma, ban_luu, viec):
 	loi, moi = kiem_viec(doc.trang_thai, viec, _vai(), _co_tuyen_dung(), bool(cd["tai_khoan_phong_nhan_su"]))
 	if loi:
 		# Người duyệt thứ hai bấm sau người đầu: trả lại màn mới, không báo lỗi đỏ.
-		if viec in ("duyet", "pns_duyet", "gui") and doc.trang_thai in (DA_DUYET, DA_GUI, PNS_DUYET):
+		if da_xu_ly_truoc(viec, doc.trang_thai):
 			ra = _cho_man(doc)
 			ra["da_xu_ly"] = 1
 			return doc, None, ra

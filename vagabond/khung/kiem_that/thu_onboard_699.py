@@ -149,6 +149,15 @@ def _quyen():
 			dung("kho không xem được phiếu có lương", False)
 		except frappe.PermissionError:
 			pass
+	r0 = ob.luu(uv, _du(bp), 0, 0)
+	with um.patch.object(ob, "_vai", lambda: {"Stock User"}), um.patch.object(ob, "_co_tuyen_dung", lambda: False):
+		for ten, goi in (("luu lệch bản lưu", lambda: ob.luu(uv, _du(bp), 99, 0)), ("duyet lệch bản lưu", lambda: ob.duyet(r0["ma"], 99))):
+			try:
+				goi()
+				dung("người không quyền gọi %s không nhận được màn có lương" % ten, False)
+			except frappe.PermissionError:
+				pass
+	frappe.db.delete(ob.DT, {"name": r0["ma"]})
 	try:
 		ob.luu(uv, _du("Không có bộ phận này"), 0, 1)
 		dung("bộ phận lạ phải bị chặn", False)

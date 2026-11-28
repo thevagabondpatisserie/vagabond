@@ -74,6 +74,29 @@ def _may_trang_thai():
 	dung("Phòng Nhân sự không duyệt phiếu chưa gửi", kv(ob.DA_DUYET, "pns_duyet", PNS, False, True)[0])
 	dung("Phòng Nhân sự không duyệt hộ đề xuất nội bộ", kv(ob.CHO_DUYET, "duyet", PNS, False, True)[0])
 	dung("thao tác lạ bị chặn", kv(ob.NHAP, "xoa", GD, True, False)[0])
+	# Bấm lần hai chỉ được coi là "đã xử lý" khi phiếu đã qua bước đó (bench v699 bắt:
+	# trước đây Kế toán bấm thay lúc phiếu còn Đã gửi bị nuốt lỗi quyền thành "đã xử lý").
+	dung("Phòng Nhân sự duyệt khi phiếu còn Đã gửi: chưa xử lý", not ob.da_xu_ly_truoc("pns_duyet", ob.DA_GUI))
+	dung("duyệt khi phiếu đã gửi: đã xử lý", ob.da_xu_ly_truoc("duyet", ob.DA_GUI))
+	dung("gửi khi phiếu còn Đã duyệt: chưa xử lý", not ob.da_xu_ly_truoc("gui", ob.DA_DUYET))
+	dung("trả lại không bao giờ nuốt lỗi", not ob.da_xu_ly_truoc("tra_lai", ob.TRA_LAI))
+
+
+@ca("v699 mọi cửa ghi phiếu onboard kiểm quyền xem trước khi trả màn (màn có lương)")
+def _kiem_xem_truoc():
+	import ast
+	src = (GOC / "vagabond/onboard.py").read_text(encoding="utf-8")
+	cay = ast.parse(src)
+	ham = {n.name: n for n in cay.body if isinstance(n, ast.FunctionDef)}
+	def goi_dau(ten):
+		for n in ast.walk(ham[ten]):
+			if isinstance(n, ast.Call) and getattr(n.func, "id", "") in ("_kiem_xem", "_chuyen", "_kiem_cai_dat"):
+				return n.func.id
+		return ""
+	for ten in ("xem", "luu", "duyet", "tra_lai", "gui", "pns_duyet", "pns_tra_lai", "cai_dat_xem", "cai_dat_luu", "_chuyen"):
+		dung("%s kiểm quyền" % ten, goi_dau(ten))
+	dung("_chuyen kiểm quyền trước khi đọc phiếu", src.index("_kiem_xem()", src.index("def _chuyen")) < src.index("_doc_khoa(ma)", src.index("def _chuyen")))
+	dung("luu kiểm quyền trước khi trả màn xung đột", src.index("_kiem_xem()", src.index("def luu")) < src.index("_xung_dot(doc, ban_luu)", src.index("def luu")))
 
 
 @ca("v699 chuẩn hoá phiếu: đề xuất phải đủ 8 mục; 0 tháng là không thử việc; ô trống lấy mặc định Cài đặt, không nuốt 0")
