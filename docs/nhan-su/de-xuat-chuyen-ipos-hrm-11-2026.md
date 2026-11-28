@@ -74,7 +74,7 @@ Năm ô đang có (Tuyển dụng, Duyệt KPI và hoa hồng, Bảng chỉ tiê
 
 | Đợt | Việc | Kết quả anh thấy |
 |---|---|---|
-| 1. Nền | Cài Frappe HR (cần anh cho phép deploy). Hồ sơ nhân viên, điểm làm, ca, loại nghỉ | Ô Nhân viên có danh sách người |
+| 1. Nền | Cài Frappe HR (cần anh cho phép deploy). Hồ sơ nhân viên, điểm làm, ca, loại nghỉ. Khoá quyền xem hồ sơ, rồi chuyển hồ sơ nhân viên hiện có từ iPOS HRM (8.2) | Ô Nhân viên có danh sách người |
 | 2. Lịch và chấm công | Xếp lịch, Chấm công (wifi, định vị, thiết bị, ảnh) | Chạy thử ở Thanh Niên, song song iPOS |
 | 3. Yêu cầu và Duyệt | Sáu loại yêu cầu, ô Duyệt, báo Zalo nhóm bộ phận | Bỏ được đơn từ trên iPOS |
 | 4. Bảng chấm công | Bảng công tháng, khoá kỳ, xuất cho Phòng Nhân sự; nối giờ công vào phiếu KPI | So bảng công ERP với iPOS cùng một kỳ |
@@ -171,6 +171,7 @@ Anh Việt nêu tối 28/11: hiện sau phỏng vấn, Kế toán nhắn tay 8 m
 | ![](anh/ob3-gui-va-sau-gui.jpg) | Bước 3, chỉ có sau khi duyệt: xem trước rồi Gửi Phòng Nhân sự (email và Việc cần làm của tài khoản Phòng Nhân sự); các việc hệ thống làm sau khi gửi |
 | ![](anh/ob4-hoan-thien-ho-so.jpg) | Bước 4: Phòng Nhân sự duyệt onboard thì người mới nhận email và việc "Hoàn thiện hồ sơ nhân sự"; phần Căn cước có tải ảnh 2 mặt |
 | ![](anh/ob5-duyet-ho-so.jpg) | Bước 5: người mới gửi duyệt, Phòng Nhân sự duyệt hồ sơ hoặc trả lại đúng phần cần sửa |
+| ![](anh/ob6-hoc-van-va-chuyen-ho-so-cu.jpg) | Phần Học vấn và giấy tờ (8.1); màn chuyển hồ sơ nhân viên hiện có từ iPOS HRM (8.2) |
 
 "Phòng Nhân sự" là tên gọi trên màn hình (anh chốt 28/11) của đơn vị dịch vụ nhân sự bên ngoài đang làm hợp đồng và trả lương cho tiệm.
 
@@ -193,13 +194,17 @@ Luật:
 
 Luồng: Phòng Nhân sự duyệt onboard -> hệ thống gửi email cho người mới và tạo việc "Hoàn thiện hồ sơ nhân sự" -> người mới điền và bấm Gửi duyệt -> Phòng Nhân sự duyệt hoặc trả lại.
 
-Hồ sơ chia 4 phần, lấy theo màn Thông tin nhân viên của iPOS HRM (đã đọc trên hrm.ipos.vn, chỉ đọc):
+Hồ sơ chia 5 phần: 4 phần lấy theo màn Thông tin nhân viên của iPOS HRM (đã đọc trên hrm.ipos.vn, chỉ đọc), thêm phần Học vấn và giấy tờ anh yêu cầu tối 28/11 (lần 5):
 
 | Phần | Mục | Mặc định |
 |---|---|---|
 | Thông tin cơ bản | Họ tên, email, số điện thoại (điền sẵn từ phiếu onboard); ngày sinh, giới tính, nơi thường trú, nơi ở hiện tại | Bắt buộc |
 | Căn cước | Số căn cước, ngày cấp, ảnh mặt trước, ảnh mặt sau | Bắt buộc |
 | Tài khoản nhận lương | Ngân hàng (ô chọn có tìm), số tài khoản, tên chủ tài khoản | Bắt buộc |
+| Học vấn và giấy tờ | Trình độ cao nhất (chip: THPT, Trung cấp, Cao đẳng, Đại học, Sau đại học); bằng tốt nghiệp THPT (ảnh hoặc PDF; chưa có thì chọn "Không có" và ghi lý do) | Bắt buộc |
+| Học vấn và giấy tờ | Bằng sau THPT, nhiều bằng (trường, ngành, năm, tệp); chứng chỉ nghề, chứng nhận kiến thức an toàn thực phẩm (có ngày hết hạn) | Không bắt buộc |
+| Học vấn và giấy tờ | Sơ yếu lý lịch | Bắt buộc |
+| Học vấn và giấy tờ | Giấy khám sức khoẻ (có ngày hết hạn, nhắc trước 30 ngày) | Không bắt buộc, bật bắt buộc cho Bếp và Quầy nếu anh muốn |
 | Thông tin thêm | Số điện thoại khẩn cấp, tình trạng hôn nhân, mã số thuế, người phụ thuộc | Không bắt buộc |
 | Thông tin thêm | Dân tộc, tôn giáo (iPOS HRM có) | Ẩn, chỉ bật khi Phòng Nhân sự cần cho thủ tục |
 
@@ -208,6 +213,7 @@ Luật:
 - Lưu dở từng phần được. Nút Gửi duyệt chỉ bấm được khi đủ mục bắt buộc.
 - Ảnh căn cước: hệ thống tự nén (cạnh dài 1.600 điểm ảnh, dưới 500 KB) và tự đặt tên `<tên không dấu>-cccd-1` cho mặt trước, `-cccd-2` cho mặt sau; trùng tên thì thêm mã nhân viên. Tải lại thì thay ảnh cũ, không để lại bản thừa. Chỉ nhận tệp ảnh.
 - Ảnh và giấy tờ lưu ở dạng tệp riêng tư, không có đường dẫn công khai. Chỉ chính nhân viên, Phòng Nhân sự và giám đốc xem được; quản lý bộ phận chỉ thấy tên, số điện thoại, bộ phận. Số tài khoản trên màn danh sách chỉ hiện 4 số cuối.
+- Giấy tờ học vấn: nhận ảnh (tự nén như ảnh căn cước) hoặc PDF (tối đa 10 MB, giữ nguyên). Tự đặt tên `<tên>-bang-thpt`, `<tên>-bang-1`, `-bang-2`..., `<tên>-syll`, `<tên>-kham-sk`, `<tên>-chung-chi-1`.... Giấy có ngày hết hạn thì nhắc nhân viên và Phòng Nhân sự trước 30 ngày; quản lý bộ phận chỉ thấy nhãn "Còn hạn" hoặc "Hết hạn", không xem được tệp.
 - Phòng Nhân sự trả lại theo từng phần, kèm lý do; người mới chỉ sửa phần bị trả.
 - Sau khi duyệt, hồ sơ khoá. Đổi thông tin thì nhân viên gửi "Yêu cầu cập nhật hồ sơ" để Phòng Nhân sự duyệt.
 - Trước khi tải giấy tờ, người mới đọc và bấm đồng ý cho công ty và Phòng Nhân sự dùng dữ liệu để làm hợp đồng, bảo hiểm, trả lương (lưu giờ và phiên bản lời đồng ý, như mẫu chấm công). Căn cước và tài khoản ngân hàng là dữ liệu cá nhân cần bảo vệ theo Luật Bảo vệ dữ liệu cá nhân 2025; nghỉ việc thì xoá ảnh sau thời hạn lưu hồ sơ, thời hạn là ô cài đặt, cần người có chuyên môn pháp lý chốt.
@@ -230,8 +236,40 @@ Cài đặt thêm (nhóm "Onboard" trong Cài đặt nhân sự):
 | Nén ảnh giấy tờ: cạnh dài, dung lượng tối đa | 1.600 điểm ảnh, 500 KB |
 | Nhắc hoàn thiện hồ sơ trước ngày bắt đầu | 1 ngày |
 | Thời hạn giữ ảnh giấy tờ sau khi nghỉ việc | Để trống, chờ chốt |
+| Danh sách loại giấy tờ (thêm, bớt, bắt buộc, có hạn hay không) | Theo bảng 8.1 |
+| Nhắc giấy tờ sắp hết hạn | 30 ngày |
 
 Tham khảo SAP SuccessFactors: onboard bắt đầu từ chính hồ sơ ứng viên trong phần tuyển dụng, rồi quản lý tuyển dụng soát lại dữ liệu người mới trước khi các bước sau chạy.
+
+### 8.2 Chuyển hồ sơ nhân viên hiện có từ iPOS HRM (anh yêu cầu tối 28/11, lần 5)
+
+Đã đọc thử trên iPOS HRM ngày 28/11 (chỉ đọc, đếm số người có dữ liệu, không chép giá trị). 62 tài khoản đang làm, tương ứng 61 người:
+
+| Dữ liệu trên iPOS HRM | Số tài khoản có | Chuyển vào |
+|---|---|---|
+| Họ tên, email, số điện thoại, giới tính, mã nhân viên, ngày gia nhập, chi nhánh, bộ phận, chức vụ | 61 đến 62 | Hồ sơ Nhân viên |
+| Ngày sinh, nơi ở hiện tại | 60 | Thông tin cơ bản |
+| Nơi thường trú | 40 | Thông tin cơ bản |
+| Ảnh căn cước mặt trước, mặt sau | 60 | Căn cước, tệp riêng tư, đặt tên lại theo 8.1 |
+| Số căn cước | 57; ngày cấp 46 | Căn cước |
+| Ngân hàng, số tài khoản | 56 | Tài khoản nhận lương |
+| Mã số thuế, nơi đăng ký thuế | 25 | Thông tin thêm |
+| Liên hệ khẩn cấp, tình trạng hôn nhân | 21 | Thông tin thêm |
+| Người phụ thuộc | 1 | Thông tin thêm |
+| Tệp đính kèm (65 tệp ở 24 người: bằng tốt nghiệp, sơ yếu lý lịch, hợp đồng, văn bản lương) | 24 | Học vấn và giấy tờ nếu nhận ra loại; còn lại vào mục "Giấy tờ khác" để Phòng Nhân sự phân loại |
+| Lịch sử thử việc | 49 | Ngày bắt đầu, kết thúc thử việc |
+| Ảnh khuôn mặt chấm công | 4 | Không chuyển; đăng ký lại kèm ký đồng ý (mẫu chấm công) |
+| Lương, lương đóng bảo hiểm, lương KPI | 61 | Không chuyển: Phòng Nhân sự giữ lương như hiện nay |
+| Dân tộc, tôn giáo | 21 | Không chuyển (ẩn mặc định, 8.1) |
+
+Luật:
+- Làm trong đợt 1 của lộ trình, sau khi đã khoá quyền xem hồ sơ (chỉ chính nhân viên, Phòng Nhân sự, giám đốc xem giấy tờ và số tài khoản) và có nơi lưu tệp riêng tư. Không chuyển trước khi khoá quyền.
+- Chạy thử trước: báo số người, số trường, số tệp sẽ chuyển và danh sách người thiếu; không ghi gì. Phòng Nhân sự hoặc giám đốc xem rồi bấm "Chuyển thật".
+- Khoá nối là mã nhân viên iPOS. Chạy lại không tạo trùng; trường đã có trên app thì không ghi đè, chỉ báo khác biệt để Phòng Nhân sự chọn.
+- Chỉ đọc iPOS HRM, không sửa hay xoá gì bên đó. iPOS HRM vẫn chạy song song tới ngày chuyển hẳn; ngày đó chạy lại một lượt để lấy phần mới.
+- Dữ liệu và tệp đi thẳng từ iPOS HRM vào site, không qua repo, không qua máy người làm. Repo chỉ có mã chuyển và ca kiểm dữ liệu giả.
+- Sau khi chuyển, mỗi người nhận việc "Kiểm tra và bổ sung hồ sơ": thông tin cũ điền sẵn, bổ sung phần thiếu (ví dụ bằng THPT cho người chưa có tệp) rồi gửi duyệt theo luồng 8.1. Trước khi tải thêm giấy tờ, nhân viên bấm đồng ý dùng dữ liệu như người mới.
+- Tài khoản không phải người (tài khoản dùng chung) không tạo hồ sơ Nhân viên.
 
 ## 9. Câu hỏi
 
@@ -240,7 +278,7 @@ Tham khảo SAP SuccessFactors: onboard bắt đầu từ chính hồ sơ ứng 
 
 Đã chốt tối 28/11: anh duyệt mẫu `mau-dong-y-du-lieu-cham-cong.md` (kể cả đường chấm công cho người không đồng ý chụp ảnh). Cách ký: nhân viên đọc và bấm đồng ý ngay trong app lúc đăng ký ảnh khuôn mặt lần đầu; hệ thống lưu người ký, giờ ký, phiên bản mẫu và ba ô đã tích; đổi nội dung mẫu thì hỏi ký lại. Bản in ký giấy dùng khi cần. Mẫu vẫn là bản Claude soạn, nên nhờ người có chuyên môn pháp lý xem lại.
 
-1. Duyệt 5 ảnh onboard ở mục 8.
+1. Duyệt 6 ảnh onboard ở mục 8.
 2. Email Phòng Nhân sự nhận onboard: anh điền trong Cài đặt khi có màn, không ghi vào repo.
 
 **Cho Codex**
