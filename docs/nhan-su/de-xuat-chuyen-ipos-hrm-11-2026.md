@@ -74,8 +74,8 @@ Năm ô đang có (Tuyển dụng, Duyệt KPI và hoa hồng, Bảng chỉ tiê
 
 | Đợt | Việc | Kết quả anh thấy |
 |---|---|---|
-| 1. Nền | Cài Frappe HR (cần anh cho phép deploy). Hồ sơ nhân viên, điểm làm, ca, loại nghỉ. Khoá quyền xem hồ sơ, rồi chuyển hồ sơ nhân viên hiện có từ iPOS HRM (8.2) | Ô Nhân viên có danh sách người |
-| 2. Lịch và chấm công | Xếp lịch, Chấm công (wifi, định vị, thiết bị, ảnh) | Chạy thử ở Thanh Niên, song song iPOS |
+| 1. Hồ sơ và onboard | Hồ sơ nhân viên trên doctype Employee sẵn có của ERPNext (chưa cần Frappe HR), khoá quyền xem hồ sơ, Cài đặt nhân sự nhóm Onboard và Hồ sơ, onboard (mục 8), người mới tự hoàn thiện hồ sơ (8.1), xoá giấy tờ 30 ngày sau nghỉ việc. Sau đó chuyển hồ sơ nhân viên hiện có từ iPOS HRM (8.2) | Ô Nhân viên có danh sách người; onboard chạy trên app |
+| 2. Lịch và chấm công | Cài Frappe HR (cần anh cho phép thêm vào bench trên Frappe Cloud). Điểm làm, ca, loại nghỉ; xếp lịch, chấm công (wifi, định vị, thiết bị, ảnh) | Chạy thử ở Thanh Niên, song song iPOS |
 | 3. Yêu cầu và Duyệt | Sáu loại yêu cầu, ô Duyệt, báo Zalo nhóm bộ phận | Bỏ được đơn từ trên iPOS |
 | 4. Bảng chấm công | Bảng công tháng, khoá kỳ, xuất cho Phòng Nhân sự; nối giờ công vào phiếu KPI | So bảng công ERP với iPOS cùng một kỳ |
 | 5. Tắt iPOS HRM | Chỉ khi một kỳ lương chạy song song khớp | Một hệ thống |
@@ -205,7 +205,7 @@ Hồ sơ chia 5 phần: 4 phần lấy theo màn Thông tin nhân viên của iP
 | Học vấn và giấy tờ | Trình độ cao nhất (chip: Dưới THPT, THPT, Trung cấp, Cao đẳng, Đại học, Sau đại học); bằng tốt nghiệp THPT (ảnh hoặc PDF), bắt buộc khi trình độ từ THPT trở lên; chọn Dưới THPT thì không cần bằng, không cần ghi lý do; có trình độ từ THPT mà mất bằng thì chọn "Không có" và ghi lý do | Bắt buộc |
 | Học vấn và giấy tờ | Bằng sau THPT, nhiều bằng (trường, ngành, năm, tệp); chứng chỉ nghề, chứng nhận kiến thức an toàn thực phẩm (có ngày hết hạn) | Không bắt buộc |
 | Học vấn và giấy tờ | Sơ yếu lý lịch | Bắt buộc |
-| Học vấn và giấy tờ | Giấy khám sức khoẻ (có ngày hết hạn, nhắc trước 30 ngày) | Không bắt buộc, bật bắt buộc cho Bếp và Quầy nếu anh muốn |
+| Học vấn và giấy tờ | Giấy khám sức khoẻ (có ngày hết hạn, nhắc trước 30 ngày) | Không bắt buộc (anh chốt 28/11) |
 | Thông tin thêm | Số điện thoại khẩn cấp, tình trạng hôn nhân, mã số thuế, người phụ thuộc | Không bắt buộc |
 | Thông tin thêm | Dân tộc, tôn giáo (iPOS HRM có) | Ẩn, chỉ bật khi Phòng Nhân sự cần cho thủ tục |
 
@@ -217,7 +217,7 @@ Luật:
 - Giấy tờ học vấn: nhận ảnh (tự nén như ảnh căn cước) hoặc PDF (tối đa 10 MB, giữ nguyên). Tự đặt tên `<tên>-bang-thpt`, `<tên>-bang-1`, `-bang-2`..., `<tên>-syll`, `<tên>-kham-sk`, `<tên>-chung-chi-1`.... Giấy có ngày hết hạn thì nhắc nhân viên và Phòng Nhân sự trước 30 ngày; quản lý bộ phận chỉ thấy nhãn "Còn hạn" hoặc "Hết hạn", không xem được tệp.
 - Phòng Nhân sự trả lại theo từng phần, kèm lý do; người mới chỉ sửa phần bị trả.
 - Sau khi duyệt, hồ sơ khoá. Đổi thông tin thì nhân viên gửi "Yêu cầu cập nhật hồ sơ" để Phòng Nhân sự duyệt.
-- Trước khi tải giấy tờ, người mới đọc và bấm đồng ý cho công ty và Phòng Nhân sự dùng dữ liệu để làm hợp đồng, bảo hiểm, trả lương (lưu giờ và phiên bản lời đồng ý, như mẫu chấm công). Căn cước và tài khoản ngân hàng là dữ liệu cá nhân cần bảo vệ theo Luật Bảo vệ dữ liệu cá nhân 2025; nghỉ việc thì xoá ảnh sau thời hạn lưu hồ sơ, thời hạn là ô cài đặt, cần người có chuyên môn pháp lý chốt.
+- Trước khi tải giấy tờ, người mới đọc và bấm đồng ý cho công ty và Phòng Nhân sự dùng dữ liệu để làm hợp đồng, bảo hiểm, trả lương (lưu giờ và phiên bản lời đồng ý, như mẫu chấm công). Căn cước và tài khoản ngân hàng là dữ liệu cá nhân cần bảo vệ theo Luật Bảo vệ dữ liệu cá nhân 2025; nghỉ việc thì xoá ảnh và tệp giấy tờ sau 30 ngày (anh chốt 28/11), số ngày là ô cài đặt.
 - Còn 1 ngày tới ngày bắt đầu mà chưa gửi duyệt thì nhắc người mới và báo quản lý.
 - Điểm đổi so với bản trước: trước đây ghi ERP không thu giấy tờ tuỳ thân và tài khoản ngân hàng; nay ERP thu theo yêu cầu của anh, kèm các luật bảo vệ ở trên.
 
@@ -236,7 +236,7 @@ Cài đặt thêm (nhóm "Onboard" trong Cài đặt nhân sự):
 | Từng mục hồ sơ: Bắt buộc / Không bắt buộc / Ẩn | Theo bảng 8.1 |
 | Nén ảnh giấy tờ: cạnh dài, dung lượng tối đa | 1.600 điểm ảnh, 500 KB |
 | Nhắc hoàn thiện hồ sơ trước ngày bắt đầu | 1 ngày |
-| Thời hạn giữ ảnh giấy tờ sau khi nghỉ việc | Để trống, chờ chốt |
+| Thời hạn giữ ảnh giấy tờ sau khi nghỉ việc | 30 ngày (anh chốt 28/11) |
 | Danh sách loại giấy tờ (thêm, bớt, bắt buộc, có hạn hay không) | Theo bảng 8.1 |
 | Nhắc giấy tờ sắp hết hạn | 30 ngày |
 
@@ -283,8 +283,7 @@ Luật:
 Đã chốt tối 28/11: anh duyệt 6 ảnh onboard.
 
 1. Email Phòng Nhân sự nhận onboard: anh điền trong Cài đặt khi có màn, không ghi vào repo.
-2. Giấy khám sức khoẻ có bắt buộc cho Bếp và Quầy không? Mặc định đang là không bắt buộc.
-3. Thời hạn giữ ảnh giấy tờ sau khi nghỉ việc: cần hỏi Phòng Nhân sự hoặc người có chuyên môn pháp lý.
+Đã chốt tối 28/11 (lần 6): giấy khám sức khoẻ không bắt buộc cho mọi bộ phận; giữ giấy tờ 30 ngày sau khi nghỉ việc rồi xoá. Anh cho bắt đầu viết code.
 
 **Cho Codex**
 - Rà luồng: có chỗ nào một yêu cầu bị duyệt hai lần, hoặc ca bị xếp trùng người, khi hai quản lý cùng thao tác?
