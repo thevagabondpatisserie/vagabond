@@ -192,6 +192,13 @@ def _cai_dat():
 	la("tỷ lệ trống lưu None (dùng mặc định)", gt["ty_le_thu_viec"], None)
 	la("tiêu đề trống lưu None (dùng mẫu sẵn)", gt["tieu_de_email"], None)
 	dung("email sai bị chặn", ob.kiem_cai_dat({"email_phong_nhan_su": "nhansu@"})[0])
+	# Bench v699 bắt: Frappe ghi sẵn 0 cho ô số của Single lúc migrate. 0 chỉ là lựa chọn
+	# của người dùng khi ô có trong da_cai.
+	tu_dien = ob.doc_cai_dat([("ty_le_thu_viec", "0"), ("thang_thu_viec", "0"), ("dong_gui_ke_toan", "0")])
+	la("0 Frappe tự ghi coi là chưa điền", {k: ob.lay_cai_dat(tu_dien)[k] for k in ob.SO_CAI_DAT}, {"ty_le_thu_viec": 85.0, "thang_thu_viec": 2, "dong_gui_ke_toan": 1})
+	nguoi = ob.doc_cai_dat([("thang_thu_viec", "0"), ("dong_gui_ke_toan", "0"), ("ty_le_thu_viec", "90"), ("da_cai", '["dong_gui_ke_toan", "thang_thu_viec", "ty_le_thu_viec"]')])
+	la("0 người dùng lưu thì giữ 0", (nguoi["thang_thu_viec"], nguoi["dong_gui_ke_toan"], nguoi["ty_le_thu_viec"]), (0, 0, 90.0))
+	la("da_cai hỏng thì coi như chưa cài", ob.doc_cai_dat([("thang_thu_viec", "0"), ("da_cai", "{")])["thang_thu_viec"], None)
 	dung("7 tháng bị chặn", ob.kiem_cai_dat({"thang_thu_viec": 7})[0])
 	dung("0% bị chặn", ob.kiem_cai_dat({"ty_le_thu_viec": 0})[0])
 

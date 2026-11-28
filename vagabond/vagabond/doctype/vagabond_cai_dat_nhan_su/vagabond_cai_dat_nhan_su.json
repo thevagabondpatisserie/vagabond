@@ -3,7 +3,7 @@
  "name": "Vagabond Cai Dat Nhan Su",
  "module": "Vagabond",
  "engine": "InnoDB",
- "modified": "2026-11-28 23:00:00.000000",
+ "modified": "2026-11-29 01:00:00.000000",
  "issingle": 1,
  "track_changes": 1,
  "fields": [
@@ -49,6 +49,13 @@
    "fieldname": "loi_mo_dau",
    "fieldtype": "Small Text",
    "label": "Lời mở đầu email onboard"
+  },
+  {
+   "fieldname": "da_cai",
+   "fieldtype": "Small Text",
+   "label": "Các ô đã cài (hệ thống ghi)",
+   "read_only": 1,
+   "hidden": 1
   }
  ],
  "permissions": [
@@ -81,6 +88,7 @@
   "ty_le_thu_viec",
   "thang_thu_viec",
   "tieu_de_email",
-  "loi_mo_dau"
+  "loi_mo_dau",
+  "da_cai"
  ]
 }

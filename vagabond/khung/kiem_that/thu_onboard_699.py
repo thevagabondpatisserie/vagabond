@@ -69,6 +69,12 @@ def _doi_chung(bp):
 @ca("v699 onboard trên ERPNext thật: đề xuất, duyệt, bấm duyệt hai lần, gửi hai lần, ghi nhận thay, ứng viên sang Đã nhận việc")
 def _chuoi():
 	bp = _bo_phan()
+	# Giống site vừa migrate (trong điểm lưu): Frappe ghi sẵn 0 cho ô số của Single.
+	frappe.db.sql("delete from `tabSingles` where doctype=%s", ob.DT_CD)
+	for k in ob.SO_CAI_DAT:
+		frappe.db.sql("insert into `tabSingles` (doctype, field, value) values (%s, %s, '0')", (ob.DT_CD, k))
+	cd0 = ob._cai_dat()
+	la("site vừa migrate: 0 tự ghi không phải lựa chọn, dùng mặc định", [cd0[k] for k in ob.SO_CAI_DAT], [85.0, 2, 1])
 	dc_uv, dc_ob, dc_uv_tt = _doi_chung(bp)
 	uv = _ung_vien(bp)
 	# Cài đặt trong điểm lưu: email giả, tắt đồng gửi, thử việc 0 tháng để chốt 0 khác trống.

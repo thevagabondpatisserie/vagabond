@@ -113,6 +113,37 @@ def lay_cai_dat(tho):
 	return ra
 
 
+SO_CAI_DAT = ("ty_le_thu_viec", "thang_thu_viec", "dong_gui_ke_toan")
+
+
+def doc_cai_dat(cap):
+	"""THUẦN: đọc các dòng (ô, giá trị) của tabSingles Cài đặt nhân sự.
+
+	Bench v699 bắt: lúc migrate, Frappe có thể ghi sẵn 0 cho ô số của doctype Single,
+	nên "0" trong tabSingles KHÔNG chắc là người dùng chọn. Ô `da_cai` (JSON) ghi đúng
+	các ô người dùng đã lưu qua màn Cài đặt nhân sự; ô số không có trong đó là chưa
+	điền (None, lấy mặc định), kể cả khi tabSingles đang có 0."""
+	ra = {}
+	for k, v in cap or ():
+		ra[k] = v
+	try:
+		da = set(json.loads(ra.get("da_cai") or "[]"))
+	except ValueError:
+		da = set()
+	for k in SO_CAI_DAT:
+		v = ra.get(k)
+		if k not in da or v in (None, ""):
+			ra[k] = None
+		elif k == "ty_le_thu_viec":
+			ra[k] = float(v)
+		else:
+			ra[k] = int(float(v))
+	for k in ("tieu_de_email", "loi_mo_dau"):
+		if ra.get(k) == "":
+			ra[k] = None
+	return ra
+
+
 def tach_email(s):
 	"""THUẦN: tách danh sách email (phẩy, chấm phẩy, xuống dòng). Trả (hợp lệ, sai)."""
 	ok, sai = [], []
@@ -425,23 +456,7 @@ def _kiem_xem():
 def _cai_dat_tho():
 	"""Đọc tabSingles bằng SQL: ô chưa từng lưu là None (lấy mặc định), không bị
 	frappe.get_doc điền mặc định của doctype lẫn với giá trị người dùng đã xoá."""
-	ra = {}
-	for k, v in frappe.db.sql("select field, value from `tabSingles` where doctype=%s", DT_CD):
-		ra[k] = v
-	for k in ("ty_le_thu_viec",):
-		if ra.get(k) not in (None, ""):
-			ra[k] = float(ra[k])
-		elif k in ra:
-			ra[k] = None
-	if ra.get("thang_thu_viec") not in (None, ""):
-		ra["thang_thu_viec"] = int(float(ra["thang_thu_viec"]))
-	else:
-		ra["thang_thu_viec"] = None
-	if ra.get("dong_gui_ke_toan") not in (None, ""):
-		ra["dong_gui_ke_toan"] = int(float(ra["dong_gui_ke_toan"]))
-	else:
-		ra["dong_gui_ke_toan"] = None
-	return ra
+	return doc_cai_dat(frappe.db.sql("select field, value from `tabSingles` where doctype=%s", DT_CD))
 
 
 def _cai_dat():
@@ -882,11 +897,23 @@ def cai_dat_luu(du_lieu=None):
 	# Ghi thẳng tabSingles: ô để trống phải XOÁ dòng (đọc lại là None, lấy mặc định),
 	# không để Frappe ép ô số trống thành 0 (0 tháng là "không thử việc", khác nghĩa).
 	cu = _cai_dat_tho()
+	try:
+		da = set(json.loads(cu.get("da_cai") or "[]"))
+	except ValueError:
+		da = set()
 	doi = []
+	ghi = dict(gt)
 	for k, v in gt.items():
-		if (cu.get(k) if cu.get(k) not in ("",) else None) == v:
+		if v is None:
+			da.discard(k)
+		else:
+			da.add(k)
+	ghi["da_cai"] = json.dumps(sorted(da))
+	for k, v in ghi.items():
+		if k != "da_cai" and cu.get(k) == v:
 			continue
-		doi.append(k)
+		if k != "da_cai":
+			doi.append(k)
 		frappe.db.sql("delete from `tabSingles` where doctype=%s and field=%s", (DT_CD, k))
 		if v is not None:
 			frappe.db.sql("insert into `tabSingles` (doctype, field, value) values (%s, %s, %s)", (DT_CD, k, str(v)))
