@@ -57,18 +57,19 @@ def _du(bp, **k):
 	return json.dumps(d)
 
 
-def _anh_chup():
-	"""Ảnh chụp phiếu onboard và ứng viên có sẵn trên site (trước khi ca tạo gì)."""
-	return {
-		"ob": sorted(tuple(r) for r in frappe.db.sql("select name, trang_thai, modified from `tabVagabond Onboard`")),
-		"uv": sorted(tuple(r) for r in frappe.db.sql("select name, trang_thai, modified, da_an_danh from `tabVagabond Ung Vien`")),
-	}
+def _doi_chung(bp):
+	"""Phiếu đối chứng GIẢ của ca (Codex #633: không chụp bản ghi thật). Ca khác không
+	được đụng tới nó; cuối ca so lại để chứng minh đường ghi chỉ chạm đúng phiếu được gọi."""
+	uv = _ung_vien(bp)
+	r = ob.luu(uv, _du(bp), 0, 1)
+	return uv, frappe.db.get_value(ob.DT, r["ma"], ["name", "trang_thai", "modified", "luong_chinh_thuc", "ban_luu"], as_dict=True), \
+		frappe.db.get_value(ob.UV, uv, ["trang_thai", "modified"], as_dict=True)
 
 
 @ca("v699 onboard trên ERPNext thật: đề xuất, duyệt, bấm duyệt hai lần, gửi hai lần, ghi nhận thay, ứng viên sang Đã nhận việc")
 def _chuoi():
-	truoc = _anh_chup()
 	bp = _bo_phan()
+	dc_uv, dc_ob, dc_uv_tt = _doi_chung(bp)
 	uv = _ung_vien(bp)
 	# Cài đặt trong điểm lưu: email giả, tắt đồng gửi, thử việc 0 tháng để chốt 0 khác trống.
 	ob.cai_dat_luu(json.dumps({"email_phong_nhan_su": "nhansu-thu@example.com", "dong_gui_ke_toan": 0,
@@ -133,9 +134,8 @@ def _chuoi():
 	except frappe.ValidationError:
 		pass
 	la("lương giữ nguyên", float(frappe.db.get_value(ob.DT, ma, "luong_chinh_thuc")), 8000000.0)
-	sau = _anh_chup()
-	la("phiếu onboard có sẵn trên site giữ nguyên", [x for x in sau["ob"] if x[0] != ma], truoc["ob"])
-	la("ứng viên có sẵn trên site giữ nguyên", [x for x in sau["uv"] if x[0] != uv], truoc["uv"])
+	la("phiếu đối chứng giữ nguyên", frappe.db.get_value(ob.DT, dc_ob.name, ["name", "trang_thai", "modified", "luong_chinh_thuc", "ban_luu"], as_dict=True), dc_ob)
+	la("ứng viên đối chứng giữ nguyên", frappe.db.get_value(ob.UV, dc_uv, ["trang_thai", "modified"], as_dict=True), dc_uv_tt)
 
 
 @ca("v699 onboard quyền trên ERPNext thật: người không quyền không xem; có tài khoản Phòng Nhân sự thì Kế toán không bấm thay; bộ phận lạ bị chặn")
@@ -180,7 +180,7 @@ def _quyen():
 		except frappe.ValidationError:
 			pass
 	with um.patch.object(ob, "_vai", lambda: {ob.VAI_PNS}), um.patch.object(ob, "_co_tuyen_dung", lambda: False):
-		viec = ob.viec({ob.VAI_PNS})
+		viec = ob.viec({ob.VAI_PNS}, chi_ma=[r["ma"]])
 		dung("Phòng Nhân sự thấy việc chờ duyệt", any(v["ma"] == r["ma"] and v["tt"] == "cho_pns" for v in viec))
 		r2 = ob.pns_tra_lai(r["ma"], "Thiếu số tài khoản", r["ban_luu"])
 	la("Phòng Nhân sự trả lại về quản lý", r2["trang_thai"], ob.TRA_LAI)
@@ -198,7 +198,16 @@ def _xoa():
 	uv = _ung_vien(bp)
 	ob.cai_dat_luu(json.dumps({"email_phong_nhan_su": "nhansu-thu@example.com"}))
 	r = ob.luu(uv, _du(bp), 0, 1)
+	ob.luu(uv, _du(bp, sdt="0900000222", luong_chinh_thuc=7200000), r["ban_luu"], 1)
+	la("sửa phiếu có sinh lịch sử Version", frappe.db.count("Version", {"ref_doctype": ob.DT, "docname": r["ma"]}) > 0, True)
+	q = frappe.get_doc({"doctype": "Email Queue", "status": "Sent", "reference_doctype": ob.DT, "reference_name": r["ma"],
+		"message": "Lương chính thức 7.200.000", "sender": "thu@example.com",
+		"recipients": [{"recipient": "nhansu-thu@example.com", "status": "Sent"}]})
+	q.insert(ignore_permissions=True)
 	ob.xoa_theo_ung_vien(uv)
+	la("xoá lịch sử Version của phiếu", frappe.db.count("Version", {"ref_doctype": ob.DT, "docname": r["ma"]}), 0)
+	la("xoá thư onboard trong hàng đợi", frappe.db.count("Email Queue", {"reference_doctype": ob.DT, "reference_name": r["ma"]}), 0)
+	la("xoá người nhận của thư", frappe.db.count("Email Queue Recipient", {"parent": q.name}), 0)
 	d = frappe.db.get_value(ob.DT, r["ma"], ["ho_ten", "sdt", "email", "luong_chinh_thuc", "phu_cap", "da_an_danh"], as_dict=True)
 	la("đã xoá", (d.sdt, d.email, float(d.luong_chinh_thuc or 0), float(d.phu_cap or 0), d.da_an_danh), ("", "", 0.0, 0.0, 1))
 	try:

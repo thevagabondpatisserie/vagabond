@@ -168,6 +168,24 @@ async function mo(vai, kq) { XEM = kq; LUU_TRA = null; var m = dungMoi(vai); awa
     dung('quản lý chỉ xem, không nút', !q(ql.khung, '[data-obpns]') && !q(ql.khung, '[data-obdexuat]'));
   });
 
+  await ca('Codex #633: Kế toán vừa có quyền sửa vừa có quyền duyệt sửa lương rồi bấm Duyệt, Gửi: chặn, không gọi máy chủ, giữ số vừa gõ', async function () {
+    var ph = Object.assign({}, PHIEU, { ngay_bat_dau: '2026-12-01', luong_chinh_thuc: 7000000, truong_bo_phan: 'Người phụ trách' });
+    var m = await mo(['Accounts Manager'], kqMan('Chờ duyệt', { luu: 1, de_xuat: 1, duyet: 1, tra_lai: 1 }, { phieu: ph }));
+    m.g.document.getElementById('ob_luong').value = '9.000.000';
+    bam(q(m.khung, '[data-obduyet]')); await tick();
+    bang('không gọi duyệt', goiTen(m, 'duyet').length, 0);
+    dung('báo cần đề xuất lại', m.toast.some(function (t) { return t.indexOf('Đề xuất lại') >= 0; }));
+    bang('giữ số vừa gõ', m.g.document.getElementById('ob_luong').value, '9.000.000');
+    var g = await mo(['Accounts Manager'], kqMan('Đã duyệt', { luu: 1, de_xuat: 1, gui: 1 }, { phieu: ph }));
+    g.g.document.getElementById('ob_ngay_bat_dau').value = '2026-12-05';
+    bam(q(g.khung, '[data-obgui]')); await tick();
+    dung('không mở hộp gửi', !sheet(g));
+    bang('không gọi gửi', goiTen(g, 'gui').length, 0);
+    var x = await mo(['Accounts Manager'], kqMan('Chờ duyệt', { luu: 1, de_xuat: 1, duyet: 1, tra_lai: 1 }, { phieu: ph }));
+    bam(q(x.khung, '[data-obduyet]')); await tick();
+    bang('không sửa gì thì duyệt bình thường', goiTen(x, 'duyet').length, 1);
+  });
+
   await ca('máy chủ báo phiếu vừa đổi (xung đột) thì báo và vẽ bản mới, không gọi lại', async function () {
     var m = await mo(['Accounts Manager'], kqMan('Chờ duyệt', { duyet: 1, tra_lai: 1 }));
     LUU_TRA = kqMan('Đã duyệt', { gui: 1 }, { xung_dot: 1 });

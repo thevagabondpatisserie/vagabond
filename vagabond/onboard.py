@@ -782,10 +782,11 @@ def nhan_theo_ung_vien(rows):
 	return ra
 
 
-def viec(vai):
+def viec(vai, chi_ma=None):
 	"""Dòng Việc cần làm: Kế toán, giám đốc thấy phiếu chờ duyệt, phiếu đã duyệt chưa gửi
 	và (khi chưa có tài khoản Phòng Nhân sự) phiếu chờ ghi nhận; Phòng Nhân sự thấy phiếu
-	đã gửi; quản lý tuyển dụng thấy phiếu bị trả lại. Đọc đủ, không giới hạn số dòng."""
+	đã gửi; quản lý tuyển dụng thấy phiếu bị trả lại. Đọc đủ, không giới hạn số dòng.
+	chi_ma: ca bench truyền đúng các phiếu của ca để không đọc phiếu thật."""
 	from vagabond import viec_tu_dong as vtd
 	vai = set(vai or ())
 	co_tk = bool(_cai_dat()["tai_khoan_phong_nhan_su"])
@@ -800,7 +801,10 @@ def viec(vai):
 		muon.append((TRA_LAI, "Onboard bị trả lại", "tra_lai"))
 	ra, da = [], set()
 	for tt, nhom, ma_tt in muon:
-		for r in frappe.get_all(DT, filters={"trang_thai": tt, "da_an_danh": 0},
+		loc = {"trang_thai": tt, "da_an_danh": 0}
+		if chi_ma is not None:
+			loc["name"] = ["in", list(chi_ma) or [""]]
+		for r in frappe.get_all(DT, filters=loc,
 				fields=["name", "ung_vien", "ho_ten", "ten_bo_phan", "ngay_bat_dau", "ly_do_tra_lai", "modified"],
 				order_by="modified asc", limit_page_length=0):
 			if (r.name, ma_tt) in da:
@@ -822,8 +826,15 @@ def xoa_theo_ung_vien(ung_vien):
 	ma = frappe.db.get_value(DT, {"ung_vien": ung_vien, "trang_thai": ["!=", PNS_DUYET], "da_an_danh": 0}, "name")
 	if not ma:
 		return
-	frappe.db.set_value(DT, ma, an_danh(), update_modified=False)
+	frappe.db.set_value(DT, ma, dict(an_danh(), email_queue=""), update_modified=False)
 	frappe.db.sql("update `tab%s` set ghi_chu='' where parent=%%s" % DT_NK, ma)
+	# Mọi bản sao còn lại (Codex #633): lịch sử sửa (Version, doctype bật track_changes)
+	# và thư onboard trong hàng đợi email đều chứa tên, số điện thoại, lương.
+	frappe.db.delete("Version", {"ref_doctype": DT, "docname": ma})
+	thu = frappe.get_all("Email Queue", filters={"reference_doctype": DT, "reference_name": ma}, pluck="name", limit_page_length=0)
+	if thu:
+		frappe.db.delete("Email Queue Recipient", {"parent": ["in", thu]})
+		frappe.db.delete("Email Queue", {"name": ["in", thu]})
 
 
 # ------------------------------------------------------------- Cài đặt nhân sự

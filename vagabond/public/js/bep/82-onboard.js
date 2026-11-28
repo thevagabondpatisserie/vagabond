@@ -56,6 +56,17 @@ function obHetThuViec(ngay, thang) {
   var p = function (n) { return (n < 10 ? '0' : '') + n; };
   return kq.getFullYear() + '-' + p(kq.getMonth() + 1) + '-' + p(kq.getDate());
 }
+/* THUẦN: các ô vào email đang khác bản máy chủ (Codex #633: Kế toán vừa có quyền
+   tuyển dụng vừa có quyền duyệt sửa lương rồi bấm Duyệt thì hệ thống duyệt số cũ). */
+var OB_O_KHOA = ['ho_ten', 'sdt', 'email', 'bo_phan', 'truong_bo_phan', 'ngay_bat_dau', 'luong_chinh_thuc', 'ten_phu_cap', 'phu_cap', 'ty_le_thu_viec', 'thang_thu_viec'];
+function obDoi(tay, goc) {
+  if (!tay || !goc) return [];
+  var c = function (k, v) {
+    if (['luong_chinh_thuc', 'phu_cap', 'ty_le_thu_viec', 'thang_thu_viec'].indexOf(k) >= 0) return (v == null || v === '') ? '' : String(+v);
+    return String(v == null ? '' : v).trim().slice(0, k === 'ngay_bat_dau' ? 10 : 500);
+  };
+  return OB_O_KHOA.filter(function (k) { return c(k, tay[k]) !== c(k, goc[k]); });
+}
 function obDmy(s) {
   var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
   return m ? m[3] + '/' + m[2] + '/' + m[1] : '';
@@ -223,8 +234,19 @@ function obVe(kq) {
       if (o2) o2.textContent = hh ? 'Hết thử việc ' + obDmy(hh) + '.' : (+obTay.thang_thu_viec ? 'Chọn ngày bắt đầu để thấy ngày hết thử việc.' : 'Không thử việc.');
     }
   });
+  /* Còn ô đã sửa chưa đề xuất lại thì không cho Duyệt, Gửi, Ghi nhận, Chép: các nút này
+     dùng bản máy chủ, bấm là duyệt số cũ và mất số vừa gõ. */
+  var chanKhiSua = function () {
+    if (!obTay) return false;
+    obDocO(k);
+    var doi = obDoi(obTay, kq.phieu);
+    if (!doi.length) return false;
+    toast('Bạn vừa sửa phiếu mà chưa lưu. Bấm Đề xuất lại sau khi sửa để duyệt lại, hoặc tải lại màn để bỏ phần vừa sửa.', 6000);
+    return true;
+  };
   k.addEventListener('click', async function (e) {
     var t;
+    if (e.target.closest('[data-obduyet],[data-obgui],[data-obpns],[data-obchep]') && chanKhiSua()) return;
     if ((t = e.target.closest('[data-obthang]'))) { obDocO(k); obTay.thang_thu_viec = +t.getAttribute('data-obthang'); veLai(); return; }
     if (e.target.closest('[data-obbp]')) {
       obDocO(k);
