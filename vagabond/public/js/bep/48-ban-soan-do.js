@@ -890,6 +890,12 @@ sdKhai('vi_tri_tuyen', 'scrTdViTri', {
   ten: 'Vị trí tuyển dụng', phat: 1, lay: function () { return tdVtTay; }, dat: function (v) { tdVtKhoiPhuc = v; },
   ma: function (a) { return a[0] || ''; }, tieuDe: sdTieuDe('tieu_de', '#tdTen'), luu: ['vagabond.tuyen_dung.luu_vi_tri']
 });
+/* v699: phiếu onboard (82-onboard.js, đứng sau 48): ô đang gõ nằm ở obTay, màn ghép
+   lại từ obKhoiPhuc lúc dựng. Chỉ lưu nháp khi phiếu còn sửa được. */
+sdKhai('onboard', 'scrObPhieu', {
+  ten: 'Phiếu onboard', phat: 1, lay: function () { return obTay; }, dat: function (v) { obKhoiPhuc = v; },
+  ma: function (a) { return a[0] || ''; }, tieuDe: sdTieuDe('ho_ten'), luu: ['vagabond.onboard.luu']
+});
 sdKhai('ho_so_ung_vien', 'scrTdThemHs', {
   ten: 'Hồ sơ ứng viên', phat: 1, lay: function () { return tdHsTay; }, dat: function (v) { tdHsKhoiPhuc = v; },
   ma: function () { return ''; }, tieuDe: sdTieuDe('ho_ten', '#tdHsTen'), luu: ['vagabond.tuyen_dung.them_ho_so']
@@ -987,6 +993,7 @@ scrSoDuNap = sdBoc('nap_tra_truoc', 'scrSoDuNap', scrSoDuNap);
 scrCrmCd = sdBoc('chien_dich', 'scrCrmCd', scrCrmCd);
 scrTdViTri = sdBoc('vi_tri_tuyen', 'scrTdViTri', scrTdViTri);
 scrTdThemHs = sdBoc('ho_so_ung_vien', 'scrTdThemHs', scrTdThemHs);
+scrObPhieu = sdBoc('onboard', 'scrObPhieu', scrObPhieu);
 scrQuyKiem = sdBoc('kiem_quy', 'scrQuyKiem', scrQuyKiem);
 scrQuyNop = sdBoc('nop_ngan_hang', 'scrQuyNop', scrQuyNop);
 scrQuyChotDau = sdBoc('chot_dau_quy', 'scrQuyChotDau', scrQuyChotDau);

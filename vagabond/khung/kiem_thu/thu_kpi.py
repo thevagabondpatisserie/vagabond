@@ -318,7 +318,8 @@ def _nut():
 	dung("có hàm chặn vai", "function coQuyenHRM(" in kh)
 	# v622: khối Nhân sự mở cho quản lý có quyền KPI HOẶC quyền Tuyển dụng; hai ô
 	# KPI vẫn chỉ dựng khi coQuyenHRM().
-	dung("khối Nhân sự dựng có điều kiện", "if (coQuyenHRM() || coQuyenTuyenDung()) {" in js)
+	# v699: thêm quyền Cài đặt nhân sự (Kế toán, giám đốc).
+	dung("khối Nhân sự dựng có điều kiện", "if (coQuyenHRM() || coQuyenTuyenDung() || coQuyenCaiDatNs()) {" in js)
 	dung("hai ô KPI chỉ dựng cho quyền KPI", "(coQuyenHRM() ? card('📊', 'Duyệt KPI và hoa hồng'" in js)
 	# O "KPI cua toi" phai nam NGOAI dieu kien do: ai cung xem duoc diem cua
 	# chinh minh.

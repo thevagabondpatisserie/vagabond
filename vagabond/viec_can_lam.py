@@ -93,6 +93,8 @@ LOAI_PHIEU = (
 	("de_xuat_ct", "Đề xuất công thức", "📝"),
 	# v666 (anh Việt 17/11): bài đăng gửi giám đốc duyệt; bài giám đốc trả lại cho Marketing.
 	("bai_dang", "Bài đăng mạng xã hội", "📣"),
+	# v699 (nhân sự đợt 1a, #632): onboard nhân viên mới (onboard.viec).
+	("onboard", "Onboard nhân viên mới", "🧑‍💼"),
 )
 
 # ====================================================== CHẾ ĐỘ GIÁM ĐỐC
@@ -112,10 +114,15 @@ LOAI_PHIEU = (
 # có thể đang cần nhìn toàn bộ để dò lỗi; siết luôn cả họ là tự bịt mắt mình.
 VAI_GIAM_DOC_SIET = {"AP Giám đốc", "Giám đốc"}
 
+# v699: vai Tuyển dụng lấy thẳng từ tuyen_dung (một nguồn; tuyen_dung không nạp
+# viec_can_lam nên không vòng).
+from vagabond.tuyen_dung import QUYEN_TUYEN_DUNG as QUYEN_TUYEN_DUNG_VCL  # noqa: E402
+from vagabond.onboard import VAI_PNS, VAI_DUYET as VAI_DUYET_ONBOARD  # noqa: E402
+
 # Ba việc anh Việt nêu đích danh. Thêm loại thứ tư thì thêm đúng một dòng ở
 # đây, và phải là việc mà giám đốc THẬT SỰ là người quyết, không phải việc
 # chỉ để xem cho biết.
-VIEC_HE_TRONG = ("ho_so_tt", "nop_quy", "hang_tang", "doi_soat_duyet", "du_chi", "bai_dang")
+VIEC_HE_TRONG = ("ho_so_tt", "nop_quy", "hang_tang", "doi_soat_duyet", "du_chi", "bai_dang", "onboard")
 
 # Việc giao ĐÍCH DANH từ màn Việc hôm nay (#351). Không lọc theo vai mà theo
 # ToDo của chính người đang đăng nhập, nên ai được giao thì người đó thấy, kể
@@ -188,6 +195,9 @@ MA_TRAN = {
 	"de_xuat_ct": {"Manufacturing Manager", "Manufacturing User", "Bếp phó", "Quầy Bar", "VGB - Quản lý công thức"} | VAI_GIAM_DOC,
 	# v666: giám đốc thấy bài chờ mình duyệt; Marketing thấy bài giám đốc trả lại (bai_dang.viec).
 	"bai_dang": VAI_MKT | VAI_GIAM_DOC | {"Giám đốc", "AP Giám đốc"},
+	# v699: Kế toán, giám đốc duyệt và gửi; Phòng Nhân sự duyệt; quản lý tuyển dụng
+	# thấy phiếu bị trả lại. onboard.viec lọc tiếp theo đúng bước của người xem.
+	"onboard": set(VAI_DUYET_ONBOARD) | {VAI_PNS} | set(QUYEN_TUYEN_DUNG_VCL),
 }
 
 
@@ -838,6 +848,12 @@ def _viec_de_xuat_ct(vai):
 	return de_xuat_cong_thuc.viec(set(vai))
 
 
+def _viec_onboard(vai):
+	"""v699: phiếu onboard đúng bước của người xem (onboard.viec)."""
+	from vagabond import onboard
+	return onboard.viec(set(vai))
+
+
 def _viec_bai_dang(vai):
 	"""v666: bài đăng chờ giám đốc duyệt, bài giám đốc trả lại (bai_dang.viec)."""
 	from vagabond import bai_dang
@@ -921,6 +937,7 @@ def danh_sach(loai="", trang_thai=""):
 		("hoa_don_thu", lambda: _viec_hoa_don_thu(vai)),
 		("de_xuat_ct", lambda: _viec_de_xuat_ct(vai)),
 		("bai_dang", lambda: _viec_bai_dang(vai)),
+		("onboard", lambda: _viec_onboard(vai)),
 	]
 
 	if chi_viec_giao:

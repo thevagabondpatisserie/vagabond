@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v699
+- Đề xuất onboard người mới và gửi Phòng Nhân sự
+- Cài đặt nhân sự: email Phòng Nhân sự và thử việc mặc định
+
 ## v698
 - Khuyến mãi trên bill gọi QR: voucher Grab và tặng bánh
 - Chip, thanh nút và bàn phím trong giao diện mới

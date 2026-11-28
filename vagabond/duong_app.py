@@ -149,6 +149,8 @@ MAN = (
 	("HHGT", "Hoa hồng giới thiệu", None),
 	# v622: phân hệ Tuyển dụng (tuyen_dung.py, 60-tuyen-dung.js).
 	("TD", "Tuyển dụng", None),
+	# v699: Cài đặt nhân sự (onboard.py, 82-onboard.js).
+	("NSCD", "Cài đặt nhân sự", None),
 	("VD", "Vận đơn", None),
 	("CPX", "Chi phí vận đơn", None),
 	("DSCOD", "Đối soát COD", None),
