@@ -980,11 +980,22 @@ def _tai(ma, khe, du, ban_luu):
 	trung = frappe.db.get_value(DT, {"ten_khong_dau": doc.ten_khong_dau, "name": ["!=", doc.name]}, "name")
 	ten = ten_tep(doc.ho_ten, khe, loai, doc.name if trung else "")
 	tep = _j(doc.get("tep"), {})
-	_xoa_file(tep.get(khe))
+	cu = tep.get(khe)
 	fd = frappe.get_doc({"doctype": "File", "file_name": ten, "is_private": 1, "content": du,
 		"attached_to_doctype": DT, "attached_to_name": doc.name})
 	fd.flags.ignore_permissions = True
-	fd.insert(ignore_permissions=True)
+	try:
+		fd.insert(ignore_permissions=True)
+	except frappe.ValidationError:
+		raise
+	except Exception:
+		# Bench v701 bắt: Frappe đọc PDF để dò mã JavaScript; PDF hỏng hay tải dở làm pypdf ném
+		# lỗi thô (PdfStreamError) thành lỗi 500. Báo việc cần làm, không lộ lỗi kỹ thuật.
+		frappe.log_error(frappe.get_traceback(), "ho_so_nhan_su: ghi tep")
+		frappe.throw("Tệp này không mở được (tệp hỏng hoặc chưa tải hết). Chụp ảnh giấy tờ thay cho PDF.")
+	# Ghi tệp mới xong mới xoá tệp cũ: tệp mới hỏng thì tệp cũ còn nguyên (xoá tệp trên đĩa
+	# không lùi được khi yêu cầu lỗi).
+	_xoa_file(cu)
 	tep[khe] = {"file": fd.name, "ten": ten, "kb": int((len(du) + 1023) // 1024), "loai": "pdf" if loai == "pdf" else "anh",
 		"luc": str(_bay_gio())[:16]}
 	doc.tep = json.dumps(tep, ensure_ascii=False)

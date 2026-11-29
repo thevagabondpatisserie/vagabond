@@ -51,6 +51,14 @@ def _onboard_duyet(tag):
 	return bp, uv, r, email
 
 
+def _pdf():
+	"""PDF giả hợp lệ (một trang trắng) dựng bằng PIL, để Frappe đọc được như tệp thật."""
+	from PIL import Image
+	b = io.BytesIO()
+	Image.new("RGB", (200, 280), (255, 255, 255)).save(b, "PDF")
+	return b.getvalue()
+
+
 def _xoa_tep_cua(ma):
 	for f in frappe.get_all("File", filters={"attached_to_doctype": hs.DT, "attached_to_name": ma}, pluck="name"):
 		frappe.delete_doc("File", f, ignore_permissions=True, force=True)
@@ -67,7 +75,7 @@ def _chuoi():
 		ma = frappe.db.get_value(hs.DT, {"onboard": r["ma"]}, "name")
 		dung("tạo hồ sơ", bool(ma))
 		nen._DA_TAO.append((hs.DT, ma))
-		la("tạo tài khoản app đúng email", frappe.db.get_value(hs.DT, ma, ["nguoi_dung", "tai_khoan_moi", "trang_thai"]), [email, 1, hs.CHUA_GUI])
+		la("tạo tài khoản app đúng email", tuple(frappe.db.get_value(hs.DT, ma, ["nguoi_dung", "tai_khoan_moi", "trang_thai"])), (email, 1, hs.CHUA_GUI))
 		u = frappe.db.get_value("User", email, ["enabled", "user_type"], as_dict=True)
 		dung("tài khoản đang bật", u and int(u.enabled) == 1)
 		nen._DA_TAO.append(("User", email))
@@ -153,9 +161,20 @@ def _chuoi():
 		k = hs.luu_phan(ma, "hoc_van", json.dumps({"trinh_do": "Cao đẳng", "bang_cap": [{"truong": "Trường Giả", "nganh": "Nấu ăn", "nam": "2023"}]}), k["ban_luu"])
 		bc = json.loads(frappe.db.get_value(hs.DT, ma, "bang_cap"))
 		la("bằng sau THPT có khe tệp", bc[0]["khe"], "bang_1")
-		k = hs._tai(ma, "bang_thpt", b"%PDF-1.4\n% bang thpt thu\n", k["ban_luu"])
+		try:
+			hs._tai(ma, "bang_thpt", b"%PDF-1.4\n% tep hong\n", k["ban_luu"])
+			dung("PDF hỏng phải báo lỗi dễ hiểu", False)
+		except frappe.ValidationError as e:
+			dung("PDF hỏng báo chụp ảnh thay", "Chụp ảnh giấy tờ thay" in str(e))
+		k = hs._tai(ma, "bang_thpt", _pdf(), k["ban_luu"])
+		tb = json.loads(frappe.db.get_value(hs.DT, ma, "tep"))["bang_thpt"]
+		try:
+			hs._tai(ma, "bang_thpt", b"%PDF-1.4\n% tep hong lan hai\n", k["ban_luu"])
+		except frappe.ValidationError:
+			pass
+		dung("tải lại hỏng thì tệp cũ còn nguyên", frappe.db.exists("File", tb["file"]) and bool(frappe.get_doc("File", tb["file"]).get_content()))
 		k = hs._tai(ma, "bang_1", _anh(600, 400), k["ban_luu"])
-		k = hs._tai(ma, "syll", b"%PDF-1.4\n% so yeu ly lich thu\n", k["ban_luu"])
+		k = hs._tai(ma, "syll", _pdf(), k["ban_luu"])
 		k = hs.luu_phan(ma, "hoc_van", json.dumps({"trinh_do": "Cao đẳng", "bang_cap": []}), k["ban_luu"])
 		la("bỏ dòng bằng thì xoá tệp của dòng đó", "bang_1" in json.loads(frappe.db.get_value(hs.DT, ma, "tep")), False)
 		la("còn đúng 4 tệp", frappe.db.count("File", {"attached_to_doctype": hs.DT, "attached_to_name": ma}), 4)
