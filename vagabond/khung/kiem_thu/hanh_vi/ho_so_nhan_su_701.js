@@ -239,6 +239,61 @@ async function mo(vai, k) { TRA = k; MOI = null; var m = dungMoi(vai); await m.g
     bang('xoá với bản lưu mới', goiTen(m, 'xoa_tep').map(function (x) { return x.ts.ban_luu; }), [9]);
   });
 
+  await ca('Codex #635 vòng 2: hai bằng, bỏ bằng đầu rồi lưu thì gửi đúng bằng còn lại (không lấy chữ của dòng vừa bỏ)', async function () {
+    var k = kq('Chưa gửi', { da_dong_y: 1 }); k.quyen.luu = 1;
+    k.ho_so.bang_cap = [{ id: 1, khe: 'bang_1', truong: 'Trường A', nganh: 'Ngành A', nam: '2019' },
+      { id: 2, khe: 'bang_2', truong: 'Trường B', nganh: 'Ngành B', nam: '2022' }];
+    var m = await mo([], k);
+    bam(q(m, '[data-hsphan="hoc_van"]')); await tick();
+    m.khung.querySelectorAll('[data-hso="bang_cap.1.nam"]')[0].value = '2023';
+    bam(q(m, '[data-hsbodong="bang_cap.0"]')); await tick();
+    dung('còn một dòng bằng', m.khung.querySelectorAll('[data-hso="bang_cap.0.truong"]').length === 1 && !m.khung.querySelectorAll('[data-hso="bang_cap.1.truong"]')[0]);
+    bang('dòng còn lại trên màn là bằng B', m.khung.querySelectorAll('[data-hso="bang_cap.0.truong"]')[0].value, 'Trường B');
+    bam(q(m, '[data-hsluu]')); await tick();
+    var g = goiTen(m, 'luu_phan');
+    bang('lưu một lần', g.length, 1);
+    var b = JSON.parse(g[0].ts.du_lieu).bang_cap;
+    bang('gửi đúng bằng B, giữ năm vừa sửa', b.map(function (x) { return [x.id, x.khe, x.truong, x.nganh, x.nam]; }), [[2, 'bang_2', 'Trường B', 'Ngành B', '2023']]);
+  });
+
+  await ca('Codex #635 vòng 2: bấm Giống nơi thường trú thì ô nơi ở nhận địa chỉ thường trú vừa gõ', async function () {
+    var k = kq('Chưa gửi'); k.quyen.luu = 1;
+    var m = await mo([], k);
+    bam(q(m, '[data-hsphan="co_ban"]')); await tick();
+    m.khung.querySelectorAll('[data-hso="thuong_tru"]')[0].value = '12 Đường Giả';
+    bam(q(m, '[data-hsgiong]')); await tick();
+    bang('ô nơi ở trên màn', m.khung.querySelectorAll('[data-hso="noi_o"]')[0].value, '12 Đường Giả');
+    bam(q(m, '[data-hsluu]')); await tick();
+    var du = JSON.parse(goiTen(m, 'luu_phan')[0].ts.du_lieu);
+    bang('lưu cả hai ô', [du.thuong_tru, du.noi_o], ['12 Đường Giả', '12 Đường Giả']);
+  });
+
+  await ca('Codex #635 vòng 2: còn ô chưa lưu mà máy khác vừa sửa hồ sơ thì tải và xoá tệp dừng lại, mở bản mới, không tải, không xoá', async function () {
+    var k = kq('Chưa gửi', { da_dong_y: 1 }); k.quyen.luu = 1;
+    k.ho_so.tep = { cccd_1: { ten: 'phan-gia-huy-cccd-1.jpg', kb: 312, loai: 'anh' } };
+    var m = await mo([], k);
+    m.g.hsChonTep = function () { return Promise.resolve({ name: 'cccd.jpg', type: 'image/jpeg', size: 2048 }); };
+    m.g.hsNenAnh = function (f) { return Promise.resolve(f); };
+    bam(q(m, '[data-hsphan="cccd"]')); await tick();
+    m.khung.querySelectorAll('[data-hso="so_cccd"]')[0].value = '079000000412';
+    MOI = Object.assign(kq('Chưa gửi', { da_dong_y: 1, ban_luu: 9, xung_dot: 1 }), { quyen: { luu: 1, gui: 0, duyet: 0, tra_lai: 0 } });
+    MOI.ho_so.tep = { cccd_1: { ten: 'phan-gia-huy-cccd-1.jpg', kb: 300, loai: 'anh' } };
+    bam(q(m, '[data-hstai="cccd_2"]')); await tick(); await tick(); await tick();
+    bang('đã thử lưu phần một lần', goiTen(m, 'luu_phan').length, 1);
+    bang('không tải tệp', m.fetch.length, 0);
+    dung('báo có bản mới (' + m.toast.join(' | ') + ')', m.toast.join(' ').indexOf('máy khác') >= 0);
+    k = kq('Chưa gửi', { da_dong_y: 1 }); k.quyen.luu = 1;
+    k.ho_so.tep = { cccd_1: { ten: 'phan-gia-huy-cccd-1.jpg', kb: 312, loai: 'anh' } };
+    m = await mo([], k);
+    bam(q(m, '[data-hsphan="cccd"]')); await tick();
+    m.khung.querySelectorAll('[data-hso="ngay_cap"]')[0].value = '2022-05-12';
+    MOI = Object.assign(kq('Chưa gửi', { da_dong_y: 1, ban_luu: 9, xung_dot: 1 }), { quyen: { luu: 1, gui: 0, duyet: 0, tra_lai: 0 } });
+    bam(q(m, '[data-hsxoatep="cccd_1"]')); await tick();
+    bam(sheet(m).querySelectorAll('[data-y]')[0]); await tick(); await tick(); await tick();
+    bang('đã thử lưu phần một lần', goiTen(m, 'luu_phan').length, 1);
+    bang('không xoá tệp', goiTen(m, 'xoa_tep').length, 0);
+  });
+
   await ca('ảnh căn cước chỉ nhận ảnh: chọn PDF thì báo, không tải', async function () {
     var k = kq('Chưa gửi', { da_dong_y: 1 }); k.quyen.luu = 1;
     var m = await mo([], k);
