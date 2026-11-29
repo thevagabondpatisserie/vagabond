@@ -1430,7 +1430,9 @@ function posChipNut(attr, chu, dangChon, laXoa, mau) {
   /* v691: posc-on, posc-xoa để giao diện mới tô chip theo bộ màu ui-b (giao diện cũ giữ style viết thẳng). */
   return '<button class="posc' + (dangChon ? ' posc-on' : '') + (laXoa ? ' posc-xoa' : '') + '" ' + attr + (dangChon ? ' data-chipchon="1" aria-pressed="true"' : '') + ' style="border:1.5px solid ' + vien + ';background:' + nen +
     ';color:' + chuMau + ';border-radius:999px;padding:9px 15px;font-size:14px;font-weight:' +
-    (dangChon ? '800' : '600') + ';cursor:pointer;white-space:nowrap;line-height:1.2">' + chu + '</button>';
+    /* v700 (Codex #631 UI105): không co (giữ đúng bề rộng chữ như nowrap cũ), nhưng không rộng quá hàng; nhãn dài hơn hàng
+       (tên vị trí tuyển dụng) xuống dòng trong chip thay vì bị thẻ cha cắt. Chip vừa hàng vẫn một dòng như trước. */
+    (dangChon ? '800' : '600') + ';cursor:pointer;flex-shrink:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.2">' + chu + '</button>';
 }
 
 /* Sheet chon mon rieng cho quay: co hang chip NHOM MON nhu cot trai Fabi

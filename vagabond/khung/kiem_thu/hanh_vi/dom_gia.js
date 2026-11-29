@@ -123,6 +123,15 @@ ElementGia.prototype.closest = function (chon) {
   return null;
 };
 
+/* v700: matches và isConnected như trình duyệt (ca trả tiêu điểm khi màn vẽ lại thay nút cũ). */
+ElementGia.prototype.matches = function (chon) { return hopBoChon(this, chon); };
+/* Phần tử giả luôn là nút phần tử (nodeType 1), như trình duyệt. */
+ElementGia.prototype.nodeType = 1;
+ElementGia.prototype.contains = function (n) { while (n) { if (n === this) return true; n = n.parentNode; } return false; };
+Object.defineProperty(ElementGia.prototype, 'isConnected', {
+  get: function () { var n = this; while (n.parentNode) n = n.parentNode; return n.tagName === 'body' || n.tagName === 'BODY'; }
+});
+
 ElementGia.prototype.querySelectorAll = function (chon) {
   var ra = [];
   di(this, function (n) { if (hopBoChon(n, chon)) ra.push(n); });
@@ -210,6 +219,8 @@ Object.defineProperty(ElementGia.prototype, 'innerHTML', {
        không lộ ra; trang /kiem-banh vẽ lại sau mỗi lần lưu, và chỗ này làm
        ca kiểm đọc phải ô cũ trong khi HTML mới đã đúng. Bắt được ngày
        06/09/2026 khi dựng ca kiểm gõ ô Huỷ. */
+    /* v700: con cũ rời trang như trình duyệt (parentNode null, isConnected false). */
+    (this.children || []).forEach(function (c) { c.parentNode = null; });
     this.children = [];
     this._chu = '';
     this.children = doc(this._html, this);
