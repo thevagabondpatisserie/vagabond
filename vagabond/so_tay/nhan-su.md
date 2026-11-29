@@ -295,3 +295,64 @@ Một chỗ đặt nơi nhận email onboard và số mặc định của phiế
 **Lưu ý**
 - Danh sách tài khoản chỉ hiện tài khoản mang chức vụ VGB - Phòng Nhân sự.
 - Đổi số mặc định chỉ áp cho phiếu mới, phiếu đã lập giữ số của nó.
+
+## Hoàn thiện hồ sơ nhân sự của người mới
+Từ khoá: hồ sơ nhân sự, người mới, căn cước, CCCD, tài khoản nhận lương, bằng THPT, sơ yếu lý lịch, giấy khám sức khoẻ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người mới (sau khi Phòng Nhân sự duyệt onboard) | Hồ sơ nhân sự của tôi (/ho-so-nhan-su), hoặc Việc cần làm | [[Tôi đã đọc và đồng ý]] [[Lưu phần này]] [[Gửi duyệt]] |
+
+Phòng Nhân sự duyệt onboard thì hệ thống tạo tài khoản app và gửi email mời. Người mới tự điền 5 phần thay cho gửi giấy tờ qua Zalo.
+
+**Các bước**
+1. Mở email mời, bấm Đặt mật khẩu, rồi Mở hồ sơ nhân sự.
+2. Đọc lời đồng ý, bấm [[Tôi đã đọc và đồng ý]] (cần trước khi tải giấy tờ).
+3. Bấm từng phần, điền rồi bấm [[Lưu phần này]]. Lưu dở được.
+4. Căn cước: chụp mặt trước, mặt sau. Hệ thống tự nén và đặt tên theo họ tên.
+5. Đủ phần bắt buộc thì nút [[Gửi duyệt]] sáng lên, bấm để gửi Phòng Nhân sự.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Đọc và bấm Đồng ý ... trước khi tải giấy tờ | Bấm [[Tôi đã đọc và đồng ý]] ở màn Hồ sơ nhân sự |
+| Ảnh căn cước chỉ nhận ảnh chụp | Chụp ảnh, không dùng PDF |
+| Phần này không mở để sửa | Hồ sơ đang chờ duyệt, hoặc phần đó không bị trả lại |
+
+**Lưu ý**
+- Giấy tờ chỉ người đó, Phòng Nhân sự và giám đốc xem được. Quản lý chỉ thấy trạng thái.
+- Hệ thống nhắc trong Việc cần làm trước ngày đi làm và báo quản lý tuyển dụng.
+
+## Duyệt hồ sơ nhân sự người mới
+Từ khoá: duyệt hồ sơ, trả lại hồ sơ, Phòng Nhân sự, hồ sơ Nhân viên, giấy tờ hết hạn, xoá giấy tờ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Phòng Nhân sự; chưa có tài khoản Phòng Nhân sự thì giám đốc | Việc cần làm, Hồ sơ nhân sự chờ duyệt | [[Duyệt hồ sơ]] [[Trả lại]] |
+
+**Các bước**
+1. Mở Việc cần làm, bấm dòng Hồ sơ nhân sự chờ duyệt.
+2. Bấm từng phần để xem; bấm [[Xem]] để mở ảnh căn cước, bằng cấp.
+3. Đúng hết: bấm [[Duyệt hồ sơ]]. Hệ thống khoá hồ sơ và tạo hồ sơ Nhân viên.
+4. Cần sửa: bấm [[Trả lại]], chọn phần cần sửa, ghi lý do. Người mới chỉ sửa đúng phần đó.
+
+**Lưu ý**
+- Email mời gửi chưa được thì bấm [[Gửi lại email mời]].
+- Giấy khám sức khoẻ, chứng chỉ sắp hết hạn hiện trong Việc cần làm.
+- Hồ sơ Nhân viên ghi nghỉ việc đủ số ngày giữ (mặc định 30) thì hệ thống tự xoá ảnh và tệp giấy tờ.
+
+## Cài đặt nhân sự: mục hồ sơ bắt buộc, ẩn và nén ảnh
+Từ khoá: cài đặt hồ sơ nhân sự, mục bắt buộc, ẩn mục, nén ảnh, nhắc hoàn thiện hồ sơ, giữ giấy tờ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc | Nhân sự, Cài đặt nhân sự, nhóm Hồ sơ nhân sự | [[Lưu cài đặt]] |
+
+**Các bước**
+1. Bấm từng mục (ví dụ Giấy khám sức khoẻ), chọn Bắt buộc, Không bắt buộc hoặc Ẩn.
+2. Ghi cạnh dài và dung lượng ảnh, số ngày nhắc, số ngày giữ giấy tờ sau khi nghỉ việc.
+3. Bấm [[Lưu cài đặt]].
+
+**Lưu ý**
+- Ô để trống dùng mặc định: 1.600 điểm ảnh, 500 KB, nhắc 1 ngày, giữ 30 ngày, nhắc hết hạn 30 ngày.
+- Ghi 0 ngày nhắc là không nhắc. Ngày sinh luôn bắt buộc vì hồ sơ Nhân viên cần.

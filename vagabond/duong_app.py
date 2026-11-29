@@ -151,6 +151,8 @@ MAN = (
 	("TD", "Tuyển dụng", None),
 	# v699: Cài đặt nhân sự (onboard.py, 82-onboard.js).
 	("NSCD", "Cài đặt nhân sự", None),
+	# v701: hồ sơ nhân sự người mới tự hoàn thiện (ho_so_nhan_su.py, 83-ho-so-nhan-su.js).
+	("HSNS", "Hồ sơ nhân sự của tôi", "ho-so-nhan-su"),
 	("VD", "Vận đơn", None),
 	("CPX", "Chi phí vận đơn", None),
 	("DSCOD", "Đối soát COD", None),

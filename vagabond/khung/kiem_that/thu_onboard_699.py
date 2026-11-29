@@ -129,8 +129,10 @@ def _chuoi():
 	r = ob.gui(ma, r["ban_luu"])
 	la("gửi lần hai", frappe.db.get_value(ob.DT, ma, "gui_lan"), 2)
 	viec = [x["viec"] for x in r["nhat_ky"]]
+	# v701: Phòng Nhân sự duyệt (ghi nhận thay) là mốc tạo hồ sơ nhân sự người mới.
 	la("nhật ký đủ bước", viec, ["Đề xuất onboard", "Đề xuất lại", "Duyệt đề xuất", "Gửi Phòng Nhân sự",
-		"Ghi nhận Phòng Nhân sự đã duyệt", "Đề xuất lại", "Duyệt đề xuất", "Gửi bản cập nhật"])
+		"Ghi nhận Phòng Nhân sự đã duyệt", "Tạo hồ sơ nhân sự, mời người mới hoàn thiện", "Đề xuất lại", "Duyệt đề xuất",
+		"Gửi bản cập nhật"])
 	# Đường ghi Desk không qua app bị chặn.
 	d = frappe.get_doc(ob.DT, ma)
 	d.luong_chinh_thuc = 1

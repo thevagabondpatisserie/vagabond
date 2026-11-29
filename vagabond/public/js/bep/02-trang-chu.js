@@ -457,7 +457,14 @@ async function tcDungHtml(can) {
       card('🎯', 'Bảng chỉ tiêu và bậc hoa hồng',
         'Trọng số từng vai, sàn, mốc, trần và ô thử tính trước khi chốt', 0, 'KPICD') : '') +
       /* v699: Cài đặt nhân sự, chỉ Kế toán và giám đốc (máy chủ chặn ở onboard._kiem_cai_dat). */
-      (coQuyenCaiDatNs() ? card('⚙️', 'Cài đặt nhân sự', 'Email Phòng Nhân sự, lương và thời gian thử việc mặc định cho onboard', 0, 'NSCD') : '') + '</div>';
+      (coQuyenCaiDatNs() ? card('⚙️', 'Cài đặt nhân sự', 'Email Phòng Nhân sự, mặc định onboard, mục hồ sơ nhân sự bắt buộc hay ẩn', 0, 'NSCD') : '') + '</div>';
+  }
+  /* v701: người có hồ sơ nhân sự (người mới sau onboard) thấy ô của mình; số trên ô là
+     1 khi hồ sơ còn chờ chính người đó điền hoặc sửa. */
+  if (S.hoSoNv) {
+    var hsCan = (S.hoSoNv.tt === 'Chưa gửi' || S.hoSoNv.tt === 'Trả lại') ? 1 : 0;
+    html += '<div class="sec">Hồ sơ của tôi</div><div class="card">' +
+      card('🪪', 'Hồ sơ nhân sự của tôi', 'Thông tin cơ bản, căn cước, tài khoản nhận lương, học vấn và giấy tờ · ' + (S.hoSoNv.nhan || [''])[0], hsCan, 'HSNS') + '</div>';
   }
   html += '<div class="sec">KPI của tôi</div><div class="card">' +
     card('🙋', 'Điểm KPI của tôi',
@@ -808,7 +815,7 @@ var VGB_NHOM = [
   /* Nhan su (anh Viet chot 01/09/2026). Nhom nay CHI hien voi quan ly, ke
      toan va giam doc - dieu kien coQuyenHRM() dung o scrHome. O "KPI cua
      toi" thi nguoc lai, ai cung vao duoc, vi do la diem cua chinh ho. */
-  { k: 'NS', ten: 'Nhân sự', icon: '👥', keys: ['TD', 'KPI', 'KPICD', 'KPITOI', 'HHGT', 'NSCD'] },
+  { k: 'NS', ten: 'Nhân sự', icon: '👥', keys: ['TD', 'KPI', 'KPICD', 'KPITOI', 'HHGT', 'NSCD', 'HSNS'] },
   /* Danh mục nằm ngay trên Cài đặt (anh Việt chốt 18/08/2026). Khoá của
      các ô mang tiền tố DM: nên vgbGo bắt bằng MỘT nhánh tiền tố, không phải
      16 nhánh chép tay. */
@@ -1897,7 +1904,7 @@ function vclIcon(l) {
     kiem_ke: '🧮', sai_kho: '⚠️', ycmh: '🛒', de_nghi_chi: '🧾', hoan_tien: '💸',
     ho_so_tt: '🏦', don_mua: '⚠️', tang_qua: '🎁',
     nop_quy: '💵', hang_tang: '🎁', doi_soat_duyet: '📨', goi_y: '📌',
-    ke_hoach_sx: '📋', ghi_nhan_sx: '✅', ycsx_thieu: '🎂', gom_mua: '🧺', ycmh_nhap: '🛒', du_chi: '📅', hoa_don_thu: '📧', de_xuat_ct: '📝', bai_dang: '📣', onboard: '🧑‍💼'
+    ke_hoach_sx: '📋', ghi_nhan_sx: '✅', ycsx_thieu: '🎂', gom_mua: '🧺', ycmh_nhap: '🛒', du_chi: '📅', hoa_don_thu: '📧', de_xuat_ct: '📝', bai_dang: '📣', onboard: '🧑‍💼', ho_so_nv: '🪪'
   }[l] || '';
 }
 
@@ -1977,6 +1984,9 @@ function vclMo(x) {
   if (l === 'bai_dang') return go(function () { return scrBaiDangSoan(x.ma); });
   /* v699: phiếu onboard chờ duyệt, chờ gửi, chờ Phòng Nhân sự hoặc bị trả lại. */
   if (l === 'onboard') return go(function () { return scrObPhieu(x.ung_vien, x.ma); });
+  /* v701: hồ sơ nhân sự: người mới mở hồ sơ của mình, người duyệt mở hồ sơ chờ duyệt;
+     quản lý tuyển dụng (nhắc người mới chưa gửi) mở phiếu onboard, không mở giấy tờ. */
+  if (l === 'ho_so_nv') return go(function () { return x.mo === 'onboard' ? scrObPhieu(x.ung_vien) : scrHsns(x.ma); });
   if (l === 'ycsx_thieu') {
     toast('Ở bước chọn món, bấm Gợi ý từ hệ thống để lấy đúng số còn thiếu.', 5000);
     return startDraft(typeOf('Manufacture'));
@@ -2099,6 +2109,7 @@ var VGB_DUONG = {
   'hang-chuyen-ve-kho-toi': 'NHANDC',
   'hang-khach': 'CDHT',
   'hieu-qua-chien-dich': 'CRMHQ',
+  'ho-so-nhan-su': 'HSNS',
   'ho-so-thanh-toan': 'APPTT',
   'hoa-don-ban': 'HDBAN',
   'hoa-don-chua-tru-kho': 'TRUKHO',
@@ -2431,6 +2442,7 @@ function vgbGo(k) {
   if (k === 'DNC') return go(scrTTNB);
   if (k === 'TD') return go(scrTuyenDung);
   if (k === 'NSCD') return go(scrNsCaiDat);
+  if (k === 'HSNS') return go(function () { return scrHsns(); });
   if (k === 'KPI') return go(scrKPI);
   if (k === 'KPICD') return go(scrKPICau);
   if (k === 'KPITOI') return go(scrKPIToi);
