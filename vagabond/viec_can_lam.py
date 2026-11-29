@@ -95,6 +95,8 @@ LOAI_PHIEU = (
 	("bai_dang", "Bài đăng mạng xã hội", "📣"),
 	# v699 (nhân sự đợt 1a, #632): onboard nhân viên mới (onboard.viec).
 	("onboard", "Onboard nhân viên mới", "🧑‍💼"),
+	# v701 (nhân sự đợt 1b): hồ sơ nhân sự người mới tự hoàn thiện (ho_so_nhan_su.viec).
+	("ho_so_nv", "Hồ sơ nhân sự", "🪪"),
 )
 
 # ====================================================== CHẾ ĐỘ GIÁM ĐỐC
@@ -128,6 +130,16 @@ VIEC_HE_TRONG = ("ho_so_tt", "nop_quy", "hang_tang", "doi_soat_duyet", "du_chi",
 # ToDo của chính người đang đăng nhập, nên ai được giao thì người đó thấy, kể
 # cả giám đốc: việc người khác giao tận tay mình là việc của mình.
 VIEC_DICH_DANH = ("goi_y",)
+
+# v701: loại việc tự lọc theo đúng người đang đăng nhập (hồ sơ của chính mình, hồ sơ
+# mình là người duyệt), không theo ma trận vai. Ai cũng "thấy được" loại này; hàm gom
+# chỉ trả đúng dòng của người đó.
+VIEC_THEO_NGUOI = ("ho_so_nv",)
+
+# v701: hai loại nhân sự không cần cổng bán hàng. Tài khoản Phòng Nhân sự (người ngoài
+# công ty) và người mới chưa có gói chức vụ không mang vai bán hàng, trước đây bị cổng
+# chặn hoặc chỉ thấy việc giao đích danh nên không thấy việc onboard, hồ sơ của mình.
+VIEC_KHONG_CAN_BAN_HANG = ("onboard", "ho_so_nv")
 
 
 def la_giam_doc(vai):
@@ -212,7 +224,7 @@ def thay_duoc(loai, vai):
 	phải mở: thêm một loại phiếu mới mà quên khai vai thì nó ẩn với mọi
 	người, chứ không hiện ra với cả tiệm.
 	"""
-	if loai in VIEC_DICH_DANH:
+	if loai in VIEC_DICH_DANH or loai in VIEC_THEO_NGUOI:
 		return True
 	can = MA_TRAN.get(loai)
 	if not can:
@@ -854,6 +866,25 @@ def _viec_onboard(vai):
 	return onboard.viec(set(vai))
 
 
+def _viec_ho_so_nv(nguoi, vai):
+	"""v701: hồ sơ nhân sự của chính người xem, hoặc hồ sơ họ duyệt (ho_so_nhan_su.viec)."""
+	from vagabond import ho_so_nhan_su
+	return ho_so_nhan_su.viec(nguoi, set(vai))
+
+
+def _co_viec_nhan_su(nguoi, vai):
+	"""v701: người không mang vai bán hàng vẫn vào được khi có việc nhân sự (THUẦN phần vai,
+	phần hồ sơ đọc một dòng)."""
+	if thay_duoc("onboard", vai):
+		return True
+	try:
+		from vagabond import ho_so_nhan_su as hs
+		return bool(hs.xem_duoc(vai, False) or frappe.db.exists(hs.DT, {"nguoi_dung": nguoi}))
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "viec_can_lam: co viec nhan su")
+		return False
+
+
 def _viec_bai_dang(vai):
 	"""v666: bài đăng chờ giám đốc duyệt, bài giám đốc trả lại (bai_dang.viec)."""
 	from vagabond import bai_dang
@@ -883,12 +914,16 @@ NHAN_TT = {
 	"cho_lam": "chờ làm", "ban_nhap": "bản nháp", "cho_duyet": "chờ duyệt",
 	"cho_chi": "chờ chi", "cho_ket_thuc": "chờ kết thúc", "qua_han": "quá hẹn",
 	"chua_lien_he": "chưa liên hệ", "chua_tang": "chưa tặng",
+	# v701: trạng thái riêng của onboard (v699 hiện mã thô "cho_gui", "cho_pns" trên chip)
+	# và hồ sơ nhân sự.
+	"cho_gui": "chờ gửi", "cho_pns": "chờ Nhân sự", "tra_lai": "bị trả lại", "sap_han": "sắp tới hạn",
 }
 MAU_TT = {
 	"tre_hen": "#c0392b", "qua_han": "#c0392b", "cho_soan": "#c77700",
 	"cho_duyet": "#c77700", "cho_nhan": "#0a8f9e", "cho_lam": "#7a4bbf",
 	"ban_nhap": "#8a8f98", "cho_chi": "#b3261e", "cho_ket_thuc": "#0a8a4a",
 	"chua_lien_he": "#c77700", "chua_tang": "#7a4bbf",
+	"cho_gui": "#0a8f9e", "cho_pns": "#c77700", "tra_lai": "#c0392b", "sap_han": "#c77700",
 }
 
 
@@ -905,7 +940,7 @@ def danh_sach(loai="", trang_thai=""):
 	# chính họ; các loại phiếu khác vẫn giữ cổng bán hàng như cũ.
 	chi_viec_giao = False
 	if not (QUYEN_BAN_HANG & set(vai)):
-		if not _viec_goi_y(nguoi):
+		if not (_viec_goi_y(nguoi) or _co_viec_nhan_su(nguoi, vai)):
 			_kiem_quyen()
 		chi_viec_giao = True
 	kho = _kho_cua(nguoi)
@@ -938,10 +973,11 @@ def danh_sach(loai="", trang_thai=""):
 		("de_xuat_ct", lambda: _viec_de_xuat_ct(vai)),
 		("bai_dang", lambda: _viec_bai_dang(vai)),
 		("onboard", lambda: _viec_onboard(vai)),
+		("ho_so_nv", lambda: _viec_ho_so_nv(nguoi, vai)),
 	]
 
 	if chi_viec_giao:
-		nguon = [x for x in nguon if x[0] in VIEC_DICH_DANH]
+		nguon = [x for x in nguon if x[0] in VIEC_DICH_DANH or x[0] in VIEC_KHONG_CAN_BAN_HANG]
 
 	tat_ca = []
 	for ma_loai, fn in nguon:

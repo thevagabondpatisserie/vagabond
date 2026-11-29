@@ -77,6 +77,9 @@ CUA_NGO = {
 	# (form /ung-tuyen); tám hàm của màn Tuyển dụng chặn quyền QUYEN_TUYEN_DUNG.
 	# v699: onboard nhân viên mới và Cài đặt nhân sự (nhân sự đợt 1a, #632).
 	"onboard.py": ["xem", "luu", "duyet", "tra_lai", "gui", "pns_duyet", "pns_tra_lai", "cai_dat_xem", "cai_dat_luu"],
+	# v701: hồ sơ nhân sự người mới tự hoàn thiện (nhân sự đợt 1b).
+	"ho_so_nhan_su.py": ["cua_toi", "xem", "dong_y", "luu_phan", "tai_tep", "xoa_tep", "xem_tep", "gui", "duyet", "tra_lai",
+		"ngan_hang_chon", "gui_lai_thu_moi"],
 	"tuyen_dung.py": ["vi_tri_cong_khai", "ung_tuyen", "tong_quan", "dem_cho_goi", "luu_vi_tri", "bat_tat_vi_tri",
 		"them_ho_so", "cap_nhat", "loai", "cham", "ghi_cong_thu", "ghi_lien_he",
 		# v625: tai_cv mở cho khách vãng lai (tải CV trước khi gửi, có trần lượt);

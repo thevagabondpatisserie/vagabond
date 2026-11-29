@@ -114,6 +114,8 @@ def lay_cai_dat(tho):
 
 
 SO_CAI_DAT = ("ty_le_thu_viec", "thang_thu_viec", "dong_gui_ke_toan")
+# v701: các ô số của nhóm Hồ sơ nhân sự (ho_so_nhan_su.MAC_DINH), cùng luật da_cai.
+SO_CAI_DAT_HS = ("nen_canh_dai", "nen_kb", "nhac_truoc_ngay", "giu_giay_to_ngay", "nhac_het_han_ngay")
 
 
 def doc_cai_dat(cap):
@@ -130,7 +132,7 @@ def doc_cai_dat(cap):
 		da = set(json.loads(ra.get("da_cai") or "[]"))
 	except ValueError:
 		da = set()
-	for k in SO_CAI_DAT:
+	for k in SO_CAI_DAT + SO_CAI_DAT_HS:
 		v = ra.get(k)
 		if k not in da or v in (None, ""):
 			ra[k] = None
@@ -138,7 +140,7 @@ def doc_cai_dat(cap):
 			ra[k] = float(v)
 		else:
 			ra[k] = int(float(v))
-	for k in ("tieu_de_email", "loi_mo_dau"):
+	for k in ("tieu_de_email", "loi_mo_dau", "muc_ho_so"):
 		if ra.get(k) == "":
 			ra[k] = None
 	return ra
@@ -574,7 +576,16 @@ def _cho_man(doc=None, ung_vien=None):
 		"tra_lai_boi": (doc.tra_lai_boi or "") if doc else "", "xem_truoc": {"tieu_de": tieu, "than": than},
 		"nhat_ky": [{"luc": str(x.luc or "")[:16], "nguoi": x.nguoi, "viec": x.viec, "ghi_chu": x.ghi_chu or ""}
 			for x in (doc.nhat_ky if doc else [])],
+		"ho_so": _ho_so_tom_tat(doc),
 	}
+
+
+def _ho_so_tom_tat(doc):
+	"""v701: trạng thái hồ sơ nhân sự của người mới trên phiếu onboard (không có giấy tờ)."""
+	if not doc or doc.trang_thai != PNS_DUYET:
+		return None
+	from vagabond import ho_so_nhan_su
+	return ho_so_nhan_su.tom_tat_onboard(doc.name)
 
 
 @frappe.whitelist()
@@ -735,11 +746,15 @@ def gui(ma=None, ban_luu=None):
 
 def _sau_khi_pns_duyet(doc):
 	"""Mốc kích hoạt duy nhất (Codex #628). Đợt 1a: ứng viên sang Đã nhận việc. Đợt 1b
-	gắn thêm tạo hồ sơ Nhân viên và mời người mới hoàn thiện hồ sơ tại đây."""
+	(v701): tạo hồ sơ nhân sự, tài khoản app và gửi email mời người mới hoàn thiện hồ sơ
+	(ho_so_nhan_su.tao_tu_onboard, duyệt lại cũng chỉ một hồ sơ)."""
 	tt = frappe.db.get_value(UV, doc.ung_vien, "trang_thai")
 	if tt and tt != UV_NHAN_VIEC:
 		frappe.db.set_value(UV, doc.ung_vien, {"trang_thai": UV_NHAN_VIEC, "xu_ly_boi": _ten(frappe.session.user),
 			"xu_ly_luc": _bay_gio()})
+	from vagabond import ho_so_nhan_su
+	ma = ho_so_nhan_su.tao_tu_onboard(doc)
+	_ghi_nk(doc, "Tạo hồ sơ nhân sự, mời người mới hoàn thiện", ma)
 
 
 @frappe.whitelist(methods=["POST"])
@@ -753,8 +768,8 @@ def pns_duyet(ma=None, ban_luu=None):
 	doc.luc_pns = _bay_gio()
 	doc.pns_ghi_nhan_thay = 1 if thay else 0
 	_ghi_nk(doc, "Ghi nhận Phòng Nhân sự đã duyệt" if thay else "Phòng Nhân sự duyệt onboard")
-	_luu(doc)
 	_sau_khi_pns_duyet(doc)
+	_luu(doc)
 	return _cho_man(doc)
 
 
@@ -865,10 +880,12 @@ def cai_dat_xem():
 	tho = _cai_dat_tho()
 	cd = lay_cai_dat(tho)
 	tk = cd["tai_khoan_phong_nhan_su"]
+	from vagabond import ho_so_nhan_su
 	return {"tho": {k: tho.get(k) for k in list(MAC_DINH) + ["tai_khoan_phong_nhan_su"]},
 		"dung": {k: cd[k] for k in MAC_DINH}, "mac_dinh": MAC_DINH,
 		"email_phong_nhan_su": cd["email_phong_nhan_su"], "tai_khoan_phong_nhan_su": tk,
-		"ten_tai_khoan": _ten(tk) if tk else "", "tai_khoan_chon": _tk_pns()}
+		"ten_tai_khoan": _ten(tk) if tk else "", "tai_khoan_chon": _tk_pns(),
+		"ho_so": ho_so_nhan_su.cai_dat_cho_man(tho)}
 
 
 def _tk_pns():
@@ -888,6 +905,12 @@ def cai_dat_luu(du_lieu=None):
 	loi, gt = kiem_cai_dat(du_lieu)
 	if loi:
 		frappe.throw(loi)
+	# v701: nhóm Hồ sơ nhân sự lưu cùng một lượt, cùng luật ô trống và da_cai.
+	from vagabond import ho_so_nhan_su
+	loi, gt_hs = ho_so_nhan_su.kiem_cai_dat(du_lieu)
+	if loi:
+		frappe.throw(loi)
+	gt.update(gt_hs)
 	tk = gt.get("tai_khoan_phong_nhan_su")
 	if tk:
 		if not frappe.db.exists("User", tk):

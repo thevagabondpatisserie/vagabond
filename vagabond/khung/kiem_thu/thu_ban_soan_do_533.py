@@ -275,7 +275,11 @@ def _thu_tu():
 		# lập bút toán theo tháng; không có form lập phiếu nhiều ô cần bản nháp.
 		"79-chi-phi-242.js", "80-chi-phi-meta.js", "81-ui-b.js",
 		# v699: Onboard và Cài đặt nhân sự; phiếu onboard scrObPhieu được bọc ở danh sách trên.
-		"82-onboard.js"])
+		"82-onboard.js",
+		# v701: Hồ sơ nhân sự CỐ Ý không lưu bản nháp trên máy: hồ sơ có số căn cước, số tài
+		# khoản, máy ở quầy dùng chung. Mỗi phần lưu thẳng lên máy chủ (Lưu phần này), tải
+		# tệp tự lưu phần đang sửa trước.
+		"83-ho-so-nhan-su.js"])
 	for t in _boc():
 		tep = [n for n, ma in CAC_PHAN.items() if re.search(r"^(?:async )?function %s\(" % t, ma, re.M)]
 		if t in SAU_48_DUOC_BOC:

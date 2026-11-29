@@ -56,6 +56,13 @@ function dungMoi(vai) {
   var khung = new dg.ElementGia('div');
   khung.parentNode = tai.body;
   tai.body.children.push(khung);
+  /* v701: thanh đáy của khung (frame footer, .vf) là anh em của thân màn như app thật
+     (01-khung-app.js), không nằm trong thân màn. */
+  var chan = new dg.ElementGia('div');
+  chan.setAttribute('class', 'vf');
+  chan.parentNode = tai.body;
+  tai.body.children.push(chan);
+  khung._chan = chan;
   var goi = [], toastDs = [], chep = [];
   var that = {
     document: tai, console: console, Math: Math, JSON: JSON, String: String, Array: Array, Object: Object,
@@ -63,7 +70,11 @@ function dungMoi(vai) {
     navigator: { clipboard: { writeText: function (t) { chep.push(t); return Promise.resolve(); } } },
     S: { roles: vai, stack: [] },
     hasRole: function (r) { return vai.indexOf(r) >= 0; },
-    frame: function (t, html) { khung.innerHTML = html; khung._nghe = {}; khung.onclick = null; that._t = t; return khung; },
+    frame: function (t, html, opt) {
+      khung.innerHTML = html; khung._nghe = {}; khung.onclick = null; that._t = t;
+      chan.innerHTML = (opt && opt.footer) || ''; chan._nghe = {}; chan.onclick = null;
+      return khung;
+    },
     go: function (fn) { return fn(); },
     busy: function () {},
     toast: function (m) { toastDs.push(m); },
@@ -88,10 +99,10 @@ async function ca(ten, ham) {
   try { await ham(); ket.dat++; console.log('  DAT   ' + ten); }
   catch (e) { ket.hong++; console.log('  HONG  ' + ten + '\n        ' + e.message); }
 }
-function chu(el) { var s = el._chu || ''; (el.children || []).forEach(function (c) { s += chu(c); }); return s; }
-function sheet(m) { var ds = m.tai.body.children; return ds.length > 1 ? ds[ds.length - 1] : null; }
+function chu(el) { var s = el._chu || ''; (el.children || []).forEach(function (c) { s += chu(c); }); return s + (el._chan ? chu(el._chan) : ''); }
+function sheet(m) { var ds = m.tai.body.children.filter(function (x) { return x !== m.khung && x !== m.khung._chan; }); return ds.length ? ds[ds.length - 1] : null; }
 function bam(el) { if (!el) throw new Error('khong co nut de bam'); el.dispatchEvent(dg.suKien('click', {}, el)); }
-function q(el, chon) { return el.querySelectorAll(chon)[0]; }
+function q(el, chon) { return el.querySelectorAll(chon)[0] || (el._chan ? el._chan.querySelectorAll(chon)[0] : undefined); }
 function goiTen(m, t) { return m.goi.filter(function (x) { return x.duong === 'vagabond.onboard.' + t; }); }
 async function mo(vai, kq) { XEM = kq; LUU_TRA = null; var m = dungMoi(vai); await m.g.scrObPhieu('UV-26-11-0007'); await tick(); return m; }
 
