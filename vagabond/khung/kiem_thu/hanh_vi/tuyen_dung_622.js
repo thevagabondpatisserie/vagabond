@@ -21,7 +21,7 @@ var GOC = path.resolve(__dirname, '..', '..', '..', '..');
 var BEP = path.join(GOC, 'vagabond', 'public', 'js', 'bep');
 function doc(t) { return fs.readFileSync(path.join(BEP, t), 'utf8'); }
 var NEN = doc('00-nen.js'), POS = doc('09-tinh-tien-quay.js'), KHUON = doc('15-khuon-danh-sach.js');
-var KM = doc('13-khuyen-mai.js'), KHO = doc('03-kho-chung-tu.js');
+var KM = doc('13-khuyen-mai.js'), KHO = doc('03-kho-chung-tu.js'), ONB = doc('82-onboard.js');
 var MAN = doc('60-tuyen-dung.js');
 
 function layHam(src, ten) {
@@ -39,7 +39,8 @@ var HAM = ['h', 'money', 'today', 'vgbChuan', 'vgbKhop'].map(function (t) { retu
   .concat(['dsccHang', 'dsCongCu', 'dsCongCuNoi'].map(function (t) { return layHam(KHUON, t); }))
   .concat(['var scanBarcode = function () { return Promise.resolve(null); };',
     'var inQrAnh = function (s) { QR.push(s); return Promise.resolve("data:image/png;base64,AA"); };'])
-  .concat([layHam(KM, 'kmHangChip'), layHam(KHO, 'errMsg')]).join('\n');
+  /* v700: từ #633 thẻ hồ sơ gọi obNhanUv, obChip của 82-onboard.js (nhãn và chip hồ sơ người mới). */
+  .concat([layHam(KM, 'kmHangChip'), layHam(KHO, 'errMsg'), ONB.slice(ONB.indexOf('var OB_MAU'), ONB.indexOf('\n', ONB.indexOf('var OB_MAU'))), layHam(ONB, 'obNhanUv'), layHam(ONB, 'obChip')]).join('\n');
 
 var HOM = '2026-10-30';
 function duLieu() {

@@ -17,6 +17,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Duyệt hồ sơ nhân sự người mới
 - Cài đặt nhân sự: mục hồ sơ bắt buộc, ẩn và nén ảnh
 
+## v700
+- Quên mật khẩu, đặt lại mật khẩu
+- Vì sao không đăng nhập được
+- Chip, thanh nút và bàn phím trong giao diện mới
+
 ## v699
 - Đề xuất onboard người mới và gửi Phòng Nhân sự
 - Cài đặt nhân sự: email Phòng Nhân sự và thử việc mặc định

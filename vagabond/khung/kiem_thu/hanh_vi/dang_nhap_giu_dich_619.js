@@ -128,6 +128,8 @@ function napApp(diaChi, phien, nguoi) {
   vm.runInContext(KHUNG, g);
   vm.runInContext(DIA_CHI, g);
   vm.runInContext(KHOI_HVK + '\nthis.HVK = HVK;', g);
+  /* v700: màn đăng nhập dùng thêm biến giữ email và hàm gửi chung lgPost của cùng tệp. */
+  vm.runInContext('var LG_EMAIL = "";\n' + layHam(NK, 'lgPost'), g);
   vm.runInContext(layHam(NK, 'scrLogin'), g);
   vm.runInContext(KHOI_DONG, g);
   return { g: g, tl: tl, ve: ve, loc: loc };
