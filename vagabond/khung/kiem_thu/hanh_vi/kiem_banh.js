@@ -504,12 +504,18 @@ ca('v660 bang da chot: ghi gio chot, noi ro la so luc chot; dong co ban sau chot
   bang('so ban sau chot', o[0].querySelector('b').textContent, '1');
 });
 
+/* v700 (29/11/2026): ngày của hai đợt tính THEO HÔM NAY. Bản cũ ghi cứng 14/11 tới 27/11 nên từ
+   28/11 hai đợt đã qua, trang gợi ý đợt mới từ ngày mai (đúng ý trang: không gợi ý ngày đã qua) và
+   ca đỏ trên mọi nhánh. Đợt 1 từ ngày mai tới +7, đợt 2 từ +8 tới +14: ca giữ đúng ý cũ "đợt mới
+   gợi ý ngay sau đợt cuối" ở mọi ngày chạy. */
+function isoToi(n) { return isoLui(-n); }
+function ddmm(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7); }
 function btpHaiDot() {
   return { cap_nhat_luc: '', dat_xa: {}, refill_loi: '', dot_xong: [
-    { ma_hang: 'BAWC00055', ten: 'Bánh thử', so: 12, tu: '2026-11-01', den: '2026-11-07', da_dat: 9, con: 3 }],
+    { ma_hang: 'BAWC00055', ten: 'Bánh thử', so: 12, tu: isoLui(14), den: isoLui(8), da_dat: 9, con: 3 }],
     lich_refill: [], dong: [{ ma_hang: 'BAWC00055', ten_banh: 'Bánh thử', so_btp: 0, so_decor: 0, dang_giu: 0, con_nhan: 0, doi: {},
-      refill: [{ id: 'd1', so: 20, tu: '2026-11-14', den: '2026-11-20', da_dat: 7, con: 13, mo_ta: 'có từ T7 14/11, nhận tới 20/11' },
-        { id: 'd2', so: 15, tu: '2026-11-21', den: '2026-11-27', da_dat: 3, con: 12, mo_ta: 'có từ T7 21/11, nhận tới 27/11' }] }] };
+      refill: [{ id: 'd1', so: 20, tu: isoToi(1), den: isoToi(7), da_dat: 7, con: 13, mo_ta: 'có từ ' + ddmm(isoToi(1)) + ', nhận tới ' + ddmm(isoToi(7)) },
+        { id: 'd2', so: 15, tu: isoToi(8), den: isoToi(14), da_dat: 3, con: 12, mo_ta: 'có từ ' + ddmm(isoToi(8)) + ', nhận tới ' + ddmm(isoToi(14)) }] }] };
 }
 
 ca('v660 refill nhieu dot: o Refill va Con nhan refill ghi tung dot; bam mo danh sach dot; Sua gui dung ma dot, Them dot gui ma dot trong; Dot da xong hien so lam, da nhan, con', async function () {
@@ -521,7 +527,7 @@ ca('v660 refill nhieu dot: o Refill va Con nhan refill ghi tung dot; bam mo danh
   var o = m.tai.querySelector('[data-refill]');
   bang('so lon la tong hai dot', o.querySelector('b').textContent, '35');
   var con = m.tai.querySelectorAll('.kb-nh2').filter(function (e) { return e.querySelector('label').textContent === 'Còn nhận refill'; })[0];
-  dung('con cua tung dot', con.textContent.indexOf('đợt 14/11: còn 13') >= 0 && con.textContent.indexOf('đợt 21/11: còn 12') >= 0);
+  dung('con cua tung dot', con.textContent.indexOf('đợt ' + ddmm(isoToi(1)) + ': còn 13') >= 0 && con.textContent.indexOf('đợt ' + ddmm(isoToi(8)) + ': còn 12') >= 0);
   var xong = m.tai.getElementById('kb-refill').textContent;
   dung('Dot da xong ghi lam 12, da nhan 9, con 3', xong.indexOf('Đợt đã xong (1)') >= 0 && xong.indexOf('làm 12 · đã nhận 9 · còn 3') >= 0);
   o.click();
@@ -529,24 +535,24 @@ ca('v660 refill nhieu dot: o Refill va Con nhan refill ghi tung dot; bam mo danh
   bang('tam liet ke hai dot', ds.length, 2);
   dung('moi dot ghi da nhan va con', m.tai.getElementById('kb-rf-lop').textContent.indexOf('20 bánh · đã nhận 7 · còn 13') >= 0);
   ds[1].click();
-  bang('o ngay cua dot 2', m.tai.getElementById('kb-rf-tu').value + '|' + m.tai.getElementById('kb-rf-den').value, '2026-11-21|2026-11-27');
+  bang('o ngay cua dot 2', m.tai.getElementById('kb-rf-tu').value + '|' + m.tai.getElementById('kb-rf-den').value, isoToi(8) + '|' + isoToi(14));
   m.tai.getElementById('kb-rf-so').value = '18';
   var truoc = m.goi.length;
   m.tai.getElementById('kb-rf-luu').click();
   await choToi('goi luu dot 2', function () { return m.goi.some(function (g, i) { return i >= truoc && g.ten === 'btp.luu_refill'; }); });
   var g = m.goi.filter(function (x, i) { return i >= truoc && x.ten === 'btp.luu_refill'; })[0];
-  bang('sua dung dot 2', [g.ts.ma_hang, g.ts.dot, g.ts.so_refill, g.ts.refill_tu].join('|'), 'BAWC00055|d2|18|2026-11-21');
+  bang('sua dung dot 2', [g.ts.ma_hang, g.ts.dot, g.ts.so_refill, g.ts.refill_tu].join('|'), 'BAWC00055|d2|18|' + isoToi(8));
   await choToi('tam dong sau khi luu', function () { return !m.tai.getElementById('kb-rf-lop'); });
   m.tai.querySelector('[data-refill]').click();
   m.tai.getElementById('kb-rf-them').click();
-  bang('dot moi goi y bat dau ngay sau dot cuoi', m.tai.getElementById('kb-rf-tu').value, '2026-11-28');
+  bang('dot moi goi y bat dau ngay sau dot cuoi', m.tai.getElementById('kb-rf-tu').value, isoToi(15));
   dung('nhac cac dot dang co', m.tai.getElementById('kb-rf-lop').textContent.indexOf('Đợt mới không được trùng ngày') >= 0);
   m.tai.getElementById('kb-rf-so').value = '10';
   truoc = m.goi.length;
   m.tai.getElementById('kb-rf-luu').click();
   await choToi('goi luu dot moi', function () { return m.goi.some(function (g2, i) { return i >= truoc && g2.ten === 'btp.luu_refill'; }); });
   g = m.goi.filter(function (x, i) { return i >= truoc && x.ten === 'btp.luu_refill'; })[0];
-  bang('them dot: ma dot trong', [g.ts.dot, g.ts.so_refill, g.ts.refill_tu, g.ts.refill_den].join('|'), '|10|2026-11-28|2026-12-04');
+  bang('them dot: ma dot trong', [g.ts.dot, g.ts.so_refill, g.ts.refill_tu, g.ts.refill_den].join('|'), '|10|' + isoToi(15) + '|' + isoToi(21));
 });
 
 ca('v677 (Loan Anh 20/11): ba o Web nhan ghi ngay, so va nguon (phieu ngay mai, BTP san, dot refill); chua biet hien dau hoi; so am to do; khong con o Con nhan mai, Con nhan 3 ngay', async function () {

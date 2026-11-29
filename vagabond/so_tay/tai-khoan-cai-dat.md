@@ -10,18 +10,18 @@ Từ khoá: quên mật khẩu, đặt lại mật khẩu, lấy lại mật kh�
 Tự đặt mật khẩu mới qua thư, dùng cả khi mới được cấp tài khoản mà chưa có mật khẩu.
 
 **Các bước**
-1. Gõ email của bạn vào ô Tài khoản (email).
-2. Bấm [[Quên mật khẩu?]] ngay dưới nút [[Đăng nhập]].
-3. Mở hộp thư (xem cả thư rác), bấm đường dẫn trong thư.
+1. Ở màn đăng nhập, bấm [[Quên mật khẩu?]] ngay dưới nút [[Đăng nhập]].
+2. Màn Lấy lại mật khẩu chỉ có ô Email đăng nhập. Gõ email, bấm [[Gửi thư đặt lại mật khẩu]].
+3. Màn báo Đã gửi thư. Mở hộp thư (xem cả thư rác), bấm đường dẫn trong thư.
 4. Trang Đặt mật khẩu mở ra: gõ Mật khẩu mới, gõ lại ở ô Xác nhận mật khẩu mới.
 5. Bấm [[Xác nhận]], rồi quay lại app đăng nhập bằng mật khẩu mới.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Nhập địa chỉ email của bạn vào ô trên rồi bấm lại dòng này. | Gõ email trước rồi mới bấm |
+| Nhập email đăng nhập của bạn. | Gõ email vào ô rồi bấm lại [[Gửi thư đặt lại mật khẩu]] |
 | Không có tài khoản nào dùng email này. | Hỏi quản lý email đăng nhập đúng của bạn |
-| Chưa gửi được thư (mã 429) | Đã bấm quá số lần cho phép trong một giờ. Chờ rồi thử lại, đừng bấm liên tục |
+| Đã gửi quá số lần cho phép trong một giờ. | Chờ một lúc rồi thử lại, đừng bấm liên tục |
 | Chưa gửi được thư (mã khác) | Báo quản trị viên |
 | Mật khẩu không khớp | Gõ lại hai ô cho giống nhau |
 | Liên kết không hợp lệ | Đường dẫn đã cũ hoặc đã dùng. Bấm [[Quên mật khẩu?]] lấy thư mới |
@@ -124,7 +124,7 @@ Từ khoá: không đăng nhập được, sai mật khẩu, tài khoản bị k
 | Tài khoản đang bị khoá hoặc chưa được kích hoạt. | Tài khoản đã bị tắt, nhờ quản lý người dùng bật lại |
 | Lỗi kết nối, kiểm tra mạng rồi thử lại. | Kiểm wifi hoặc 4G |
 | Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại | Đăng nhập lại. Thường do vừa đổi mật khẩu ở máy khác |
-| Chưa gửi được thư (mã 429) | Câu này của nút [[Quên mật khẩu?]], không phải lỗi đăng nhập. Xem mục Quên mật khẩu |
+| Đã gửi quá số lần cho phép trong một giờ. | Câu này của màn Lấy lại mật khẩu, không phải lỗi đăng nhập. Xem mục Quên mật khẩu |
 
 **Lưu ý**
 - Đang vào được Desk (erp.thevagabondpatisserie.com) không có nghĩa app vào được: hai địa chỉ giữ đăng nhập riêng, app vẫn hỏi mật khẩu.

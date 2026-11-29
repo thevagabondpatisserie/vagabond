@@ -1216,7 +1216,18 @@ function uiBCss() {
     'html.ui-b .lgc{background:var(--ui-glass);border:1px solid var(--ui-glass-line);border-radius:var(--ui-r-24);box-shadow:var(--ui-glass-shadow)}' +
     'html.ui-b .lgl{font-size:13px;color:var(--ui-text-3)}html.ui-b .lgf{font-size:13px;color:var(--ui-text-3);opacity:1}' +
     'html.ui-b .lgfp{font-size:15px;color:var(--ui-robin-text);min-height:var(--ui-tap);display:flex;align-items:center;justify-content:center}' +
-    'html.ui-b .lge{font-size:13px;color:var(--ui-loi)}';
+    'html.ui-b .lge{font-size:13px;color:var(--ui-loi)}' +
+    /* v700 (anh Viet 29/11): man dang nhap va che do Lay lai mat khau theo giao dien moi. Logo nho lai
+       de the nam tron trong man dien thoai; nut phu la nut chu, vung bam 44; o nhap 17 diem (thang chu) de iPhone khong phong to khi cham. */
+    'html.ui-b .lgw{padding:24px 16px calc(24px + env(safe-area-inset-bottom))}' +
+    'html.ui-b .lgo{width:60%;max-width:220px;margin:0 auto 24px}' +
+    'html.ui-b .lgc{padding:24px 20px 12px}' +
+    'html.ui-b .lgi{font-size:var(--ui-fs-17);min-height:52px;margin:0 0 16px}' +
+    'html.ui-b .lgl{display:block;font-weight:600;margin:0 0 8px}' +
+    'html.ui-b button.lgfp{background:none;border:0;width:100%;font-family:var(--ui-font);font-weight:600;margin-top:4px}' +
+    'html.ui-b .dn-t{font-size:var(--ui-fs-20);font-weight:600;color:var(--ui-ink);margin:0 0 8px}' +
+    'html.ui-b .dn-m{font-size:var(--ui-fs-15);color:var(--ui-text-2);line-height:1.5;margin:0 0 16px}' +
+    'html.ui-b .dn-m b{color:var(--ui-ink);overflow-wrap:anywhere}';
 
   /* Trang chu: o nhom, o Viec can lam */
   var chu =

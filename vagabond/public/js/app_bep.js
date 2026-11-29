@@ -2405,6 +2405,9 @@ button,input,select,textarea{font-family:inherit;font-style:inherit;font-stretch
 .lgf{color:#05323C;opacity:.7;font-size:12.5px;margin-top:18px;line-height:1.5}
 .lgfp{text-align:center;font-size:13.5px;color:#0B7C93;font-weight:600;padding:12px 8px 2px;cursor:pointer;user-select:none}
 .lgfp:active{color:#05323C}
+button.lgfp{display:block;width:100%;background:none;border:0;font-family:inherit;min-height:44px}
+.dn-t{font-size:20px;font-weight:700;color:#05323C;margin:0 0 6px}
+.dn-m{font-size:14px;color:#3c4a52;line-height:1.5;margin:0 0 16px}
 .vb{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 24px}
 .vf{flex:0 0 auto;padding:10px 12px calc(env(safe-area-inset-bottom,8px) + 14px);background:#fff;border-top:1px solid #e3e6ee;box-shadow:0 -2px 10px rgba(0,0,0,.05)}
 .btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:600;background:#50DBF2;color:#05323C;cursor:pointer}
@@ -12921,33 +12924,84 @@ async function scrNhpDon(don) {
 }
 
 /* ---------- 14. Dang nhap - Tai khoan ---------- */
-function scrLogin() {
+/* v700 (anh Viet 29/11): man dang nhap co hai che do tach rieng.
+   - Dang nhap: email, mat khau, nut Dang nhap, dong Quen mat khau.
+   - Lay lai mat khau: CHI mot o email (dien san email da go o che do kia), nut Gui thu dat lai,
+     dong Quay lai dang nhap. Gui xong thi thay ca form bang cau bao da gui, khong de o mat khau
+     nam canh cau bao nhu truoc (nguoi dung tuong phai go mat khau).
+   lgDoi(che_do) ve lai the theo che do; email giu qua lai giua hai che do. */
+var LG_EMAIL = '';
+function lgPost(url, body) {
+  var hd = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
+  try { if (window.frappe && frappe.csrf_token) hd['X-Frappe-CSRF-Token'] = frappe.csrf_token; } catch (e) { }
+  return fetch(url, { method: 'POST', headers: hd, credentials: 'same-origin', body: JSON.stringify(body) });
+}
+function scrLogin(cheDo) {
+  var quen = cheDo === 'quen';
+  var the = quen ?
+    '<div class="dn-t">Lấy lại mật khẩu</div>' +
+    '<div class="dn-m">Nhập email đăng nhập của bạn. App gửi thư có đường dẫn để bạn tự đặt mật khẩu mới.</div>' +
+    '<label class="lgl" for="lgQE">Email đăng nhập</label>' +
+    '<input class="lgi" id="lgQE" type="email" inputmode="email" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="email@vagabond" value="' + h(LG_EMAIL) + '">' +
+    '<div class="lge" id="lgE" role="alert"></div>' +
+    '<button class="btn" id="lgQGo">Gửi thư đặt lại mật khẩu</button>' +
+    '<button type="button" class="lgfp" id="lgQVe">Quay lại đăng nhập</button>'
+    :
+    '<label class="lgl" for="lgU">Tài khoản (email)</label>' +
+    '<input class="lgi" id="lgU" type="email" inputmode="email" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="email@vagabond" value="' + h(LG_EMAIL) + '">' +
+    '<label class="lgl" for="lgP">Mật khẩu</label>' +
+    '<input class="lgi" id="lgP" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu">' +
+    '<div class="lge" id="lgE" role="alert"></div>' +
+    '<button class="btn" id="lgGo">Đăng nhập</button>' +
+    '<button type="button" class="lgfp" id="lgFp">Quên mật khẩu?</button>';
   root.innerHTML =
     '<div class="lgw"><div class="lgb">' +
       '<img class="lgo" src="/files/vagabond_logo_print.png" alt="The Vagabond Pâtisserie">' +
-      '<div class="lgc">' +
-        '<div class="lgl">Tài khoản (email)</div>' +
-        '<input class="lgi" id="lgU" type="email" inputmode="email" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="email@vagabond">' +
-        '<div class="lgl">Mật khẩu</div>' +
-        '<input class="lgi" id="lgP" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu">' +
-        '<div class="lge" id="lgE"></div>' +
-        '<button class="btn" id="lgGo">Đăng nhập</button>' +
-        '<div class="lgfp" id="lgFp">Quên mật khẩu?</div>' +
-      '</div>' +
-      '<div class="lgf">Ứng dụng nghiệp vụ nội bộ<br>Chưa có mật khẩu thì bấm dòng Quên mật khẩu ở trên.</div>' +
+      '<div class="lgc" id="lgC">' + the + '</div>' +
+      '<div class="lgf">Ứng dụng nghiệp vụ nội bộ' + (quen ? '' : '<br>Chưa có mật khẩu thì bấm Quên mật khẩu ở trên.') + '</div>' +
     '</div></div>';
-  var iu = document.getElementById('lgU'), ip = document.getElementById('lgP'), ie = document.getElementById('lgE');
+  var ie = document.getElementById('lgE');
   function fail(m) { ie.textContent = m || ''; }
   var running = 0;
+  if (quen) {
+    var qe = document.getElementById('lgQE');
+    qe.oninput = function () { LG_EMAIL = qe.value; };
+    var gui = async function () {
+      if (running) return;
+      var em = (qe.value || '').trim();
+      LG_EMAIL = em;
+      if (!em) { qe.focus(); return fail('Nhập email đăng nhập của bạn.'); }
+      fail(''); running = 1; busy(1);
+      try {
+        var rr = await lgPost('/api/method/frappe.core.doctype.user.user.reset_password', { user: em });
+        running = 0; busy(0);
+        if (rr.ok) {
+          document.getElementById('lgC').innerHTML =
+            '<div class="dn-t">Đã gửi thư</div>' +
+            '<div class="dn-m" id="lgQOk">Thư đặt lại mật khẩu đã gửi tới <b>' + h(em) + '</b>. Mở thư (xem cả mục thư rác), bấm đường dẫn trong thư rồi đặt mật khẩu mới.</div>' +
+            '<button class="btn" id="lgQVe">Quay lại đăng nhập</button>';
+          document.getElementById('lgQVe').onclick = function () { scrLogin(); };
+          return;
+        }
+        if (rr.status === 404 || rr.status === 417) return fail('Không có tài khoản nào dùng email này.');
+        if (rr.status === 429) return fail('Đã gửi quá số lần cho phép trong một giờ. Chờ một lúc rồi thử lại.');
+        fail('Chưa gửi được thư (mã ' + rr.status + '), báo quản trị viên giúp.');
+      } catch (e) { running = 0; busy(0); fail('Lỗi kết nối, kiểm tra mạng rồi thử lại.'); }
+    };
+    document.getElementById('lgQGo').onclick = gui;
+    qe.onkeydown = function (e) { if (e.key === 'Enter') gui(); };
+    document.getElementById('lgQVe').onclick = function () { scrLogin(); };
+    return;
+  }
+  var iu = document.getElementById('lgU'), ip = document.getElementById('lgP');
+  iu.oninput = function () { LG_EMAIL = iu.value; };
   async function doLogin() {
     if (running) return;
     var usr = (iu.value || '').trim(), pwd = ip.value || '';
     if (!usr || !pwd) return fail('Nhập đủ tài khoản và mật khẩu.');
     fail(''); running = 1; busy(1);
     try {
-      var hd = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
-      try { if (window.frappe && frappe.csrf_token) hd['X-Frappe-CSRF-Token'] = frappe.csrf_token; } catch (e) { }
-      var r = await fetch('/api/method/login', { method: 'POST', headers: hd, credentials: 'same-origin', body: JSON.stringify({ usr: usr, pwd: pwd }) });
+      var r = await lgPost('/api/method/login', { usr: usr, pwd: pwd });
       running = 0; busy(0);
       if (r.ok) { clearFresh(); hardNavDich(); return; }
       if (r.status === 401) return fail('Sai tài khoản hoặc mật khẩu.');
@@ -12955,22 +13009,7 @@ function scrLogin() {
       fail('Không đăng nhập được (mã ' + r.status + ').');
     } catch (e) { running = 0; busy(0); fail('Lỗi kết nối, kiểm tra mạng rồi thử lại.'); }
   }
-  var fp = document.getElementById('lgFp');
-  if (fp) fp.onclick = async function () {
-    var em = (iu.value || '').trim();
-    ie.style.color = '#c0392b';
-    if (!em) { iu.focus(); return fail('Nhập địa chỉ email của bạn vào ô trên rồi bấm lại dòng này.'); }
-    fail(''); busy(1);
-    try {
-      var hf = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
-      try { if (window.frappe && frappe.csrf_token) hf['X-Frappe-CSRF-Token'] = frappe.csrf_token; } catch (e) { }
-      var rr = await fetch('/api/method/frappe.core.doctype.user.user.reset_password', { method: 'POST', headers: hf, credentials: 'same-origin', body: JSON.stringify({ user: em }) });
-      busy(0);
-      if (rr.ok) { ie.style.color = '#0B7C93'; return fail('Đã gửi thư đặt lại mật khẩu tới ' + em + '. Mở thư rồi đặt mật khẩu mới, nhớ xem cả mục thư rác.'); }
-      if (rr.status === 404 || rr.status === 417) return fail('Không có tài khoản nào dùng email này.');
-      fail('Chưa gửi được thư (mã ' + rr.status + '), báo quản trị viên giúp.');
-    } catch (e) { busy(0); fail('Lỗi kết nối, kiểm tra mạng rồi thử lại.'); }
-  };
+  document.getElementById('lgFp').onclick = function () { LG_EMAIL = (iu.value || '').trim(); scrLogin('quen'); };
   document.getElementById('lgGo').onclick = doLogin;
   ip.onkeydown = function (e) { if (e.key === 'Enter') doLogin(); };
   iu.onkeydown = function (e) { if (e.key === 'Enter') ip.focus(); };
@@ -28189,7 +28228,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '699';
+var APPVER = '700';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -79456,7 +79495,18 @@ function uiBCss() {
     'html.ui-b .lgc{background:var(--ui-glass);border:1px solid var(--ui-glass-line);border-radius:var(--ui-r-24);box-shadow:var(--ui-glass-shadow)}' +
     'html.ui-b .lgl{font-size:13px;color:var(--ui-text-3)}html.ui-b .lgf{font-size:13px;color:var(--ui-text-3);opacity:1}' +
     'html.ui-b .lgfp{font-size:15px;color:var(--ui-robin-text);min-height:var(--ui-tap);display:flex;align-items:center;justify-content:center}' +
-    'html.ui-b .lge{font-size:13px;color:var(--ui-loi)}';
+    'html.ui-b .lge{font-size:13px;color:var(--ui-loi)}' +
+    /* v700 (anh Viet 29/11): man dang nhap va che do Lay lai mat khau theo giao dien moi. Logo nho lai
+       de the nam tron trong man dien thoai; nut phu la nut chu, vung bam 44; o nhap 17 diem (thang chu) de iPhone khong phong to khi cham. */
+    'html.ui-b .lgw{padding:24px 16px calc(24px + env(safe-area-inset-bottom))}' +
+    'html.ui-b .lgo{width:60%;max-width:220px;margin:0 auto 24px}' +
+    'html.ui-b .lgc{padding:24px 20px 12px}' +
+    'html.ui-b .lgi{font-size:var(--ui-fs-17);min-height:52px;margin:0 0 16px}' +
+    'html.ui-b .lgl{display:block;font-weight:600;margin:0 0 8px}' +
+    'html.ui-b button.lgfp{background:none;border:0;width:100%;font-family:var(--ui-font);font-weight:600;margin-top:4px}' +
+    'html.ui-b .dn-t{font-size:var(--ui-fs-20);font-weight:600;color:var(--ui-ink);margin:0 0 8px}' +
+    'html.ui-b .dn-m{font-size:var(--ui-fs-15);color:var(--ui-text-2);line-height:1.5;margin:0 0 16px}' +
+    'html.ui-b .dn-m b{color:var(--ui-ink);overflow-wrap:anywhere}';
 
   /* Trang chu: o nhom, o Viec can lam */
   var chu =

@@ -352,6 +352,8 @@ async function chay() {
       await trang.evaluate(function () { return document.fonts.ready; });
       d = await trang.evaluate(doMan);
       if (process.env.RA_JS) console.log('JS ' + ten + ': ' + JSON.stringify(await trang.evaluate(process.env.RA_JS)));
+      /* RA_ANH=tệp.png: chụp sau RA_JS (ví dụ RA_JS vẽ màn đăng nhập hay một chế độ khác của màn). */
+      if (process.env.RA_ANH) { await trang.waitForTimeout(500); await trang.screenshot({ path: process.env.RA_ANH, fullPage: false }); }
       /* RA_DOI=360x780,683x384: đổi khung trên CÙNG màn đang mở (không mở lại), đo lại RA_JS sau mỗi lần
          đổi. Dùng cho lỗi chỉ hiện sau khi xoay máy hay kéo cửa sổ (test live #614 UI100). */
       if (process.env.RA_DOI && process.env.RA_JS) {

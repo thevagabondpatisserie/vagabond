@@ -663,6 +663,25 @@ def _ui_b_vai_nut_co_phim_v693():
 	la("vai nút thiếu Tab hay bộ phím", thieu, [])
 
 
+@ca("v700 (anh Việt 29/11): Quên mật khẩu? mở màn chỉ có ô email và nút Gửi thư; gửi xong thay form bằng câu báo; Quay lại giữ email; chạy scrLogin thật")
+def _dang_nhap_quen_mk_v700():
+	"""Bẫy cũ: bấm Quên mật khẩu? là gửi thư ngay bằng email đang gõ, câu báo hiện cạnh ô mật khẩu
+	nên người dùng tưởng phải gõ mật khẩu. Ca đi đúng thao tác (hanh_vi/dang_nhap_quen_mk_700.js)."""
+	r = subprocess.run(["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "dang_nhap_quen_mk_700.js")], capture_output=True, cwd=GOC)
+	la("node chạy được", r.returncode, 0)
+	k = json.loads(r.stdout.decode("utf-8"))
+	la("ca chạy hết", k.get("loi_ca"), None)
+	la("bấm Quên mật khẩu?: chỉ ô email (điền sẵn), nút gửi, nút quay lại, chưa gửi gì", k["mo_quen"],
+		{"o_mat_khau": False, "o_email": True, "email_dien_san": "nhanvien@vagabond.vn", "nut_gui": True, "nut_quay_lai": True, "da_gui": 0})
+	la("gửi đúng một thư cho đúng email, thay form bằng câu báo", k["gui"],
+		{"goi": ['frappe.core.doctype.user.user.reset_password {"user":"nhanvien@vagabond.vn"}'], "bao": True, "con_o_nhap": False})
+	la("quay lại đăng nhập giữ email", k["quay_lai"], {"o_mat_khau": True, "email": "nhanvien@vagabond.vn"})
+	la("ô email trống thì báo, không gửi", k["trong"], {"goi": 0, "loi": "Nhập email đăng nhập của bạn."})
+	la("máy chủ báo không có tài khoản và gửi quá lần: câu rõ, giữ form", k["loi"],
+		{"k404": "Không có tài khoản nào dùng email này.", "k429": "Đã gửi quá số lần cho phép trong một giờ. Chờ một lúc rồi thử lại.", "con_form": True})
+	la("đăng nhập vẫn như cũ", k["dang_nhap"], ['login {"usr":"nhanvien@vagabond.vn","pwd":"mat-khau-thu"}', "vao-app"])
+
+
 @ca("ui-b v691 (rà độc lập UI18, UI19): mọi emoji trong nguồn lớp vẽ, kể cả danh mục Zalo chung cai_dat_loi_chung.js, đều có biểu tượng hay chấm trong bảng đối chiếu")
 def _ui_b_bang_phu_moi_emoji():
 	"""Máy quét chữ chỉ đổi emoji có trong bảng (bieu_tuong_nguon.py); emoji ngoài bảng giữ nguyên nên
