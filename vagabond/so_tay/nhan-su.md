@@ -241,3 +241,57 @@ Từ khoá: hạn lưu hồ sơ, xoá hồ sơ ứng viên, dữ liệu cá nhâ
 **Lưu ý**
 - Người đã nhận việc không bị xoá.
 - Ứng viên xin xoá sớm thì báo giám đốc. Việc này do giám đốc quyết.
+
+## Đề xuất onboard người mới và gửi Phòng Nhân sự
+Từ khoá: onboard, nhận việc, gửi Adecco, Phòng Nhân sự, lương thử việc, 85%, thử việc 2 tháng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý được xem Tuyển dụng; Kế toán, giám đốc duyệt | Tuyển dụng (/tuyen-dung), mở hồ sơ ứng viên | [[Đề xuất onboard]] [[Duyệt]] [[Gửi Phòng Nhân sự]] |
+
+Thay tin nhắn onboard gõ tay. Hệ thống điền sẵn 8 mục từ hồ sơ ứng viên và vị trí tuyển.
+
+**Các bước**
+1. Ứng viên ở Đề nghị nhận việc hoặc Đã nhận việc: bấm [[Đề xuất onboard]] dưới tên.
+2. Ghi trưởng bộ phận, ngày bắt đầu, lương, phụ cấp; bấm [[Đề xuất onboard]].
+3. Kế toán hoặc giám đốc mở Việc cần làm, bấm [[Duyệt]] hoặc [[Trả lại]] kèm lý do.
+4. Duyệt xong, xem trước email, bấm [[Gửi Phòng Nhân sự]] (hoặc [[Chép để dán Zalo]]).
+5. Phòng Nhân sự bấm [[Duyệt onboard]]. Chưa có tài khoản Phòng Nhân sự thì Kế toán hoặc giám đốc bấm [[Ghi nhận Nhân sự đã duyệt]] theo email trả lời.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Còn thiếu: ... | Điền đủ rồi đề xuất lại |
+| Chưa có email Phòng Nhân sự. | Điền ở Cài đặt nhân sự |
+| Phiếu đã đề xuất: đổi ... | Bấm [[Đề xuất onboard]] để duyệt lại, rồi [[Gửi bản cập nhật]] |
+
+**Lưu ý**
+- Phiếu có lương: chỉ quản lý tuyển dụng, Kế toán, giám đốc, Phòng Nhân sự mở được.
+- Phòng Nhân sự duyệt xong thì ứng viên tự sang Đã nhận việc.
+- Chip [[Chưa onboard]] trên danh sách lọc người còn sót; nhãn đỏ Gửi chưa được là email lỗi.
+
+## Cài đặt nhân sự: email Phòng Nhân sự và thử việc mặc định
+Từ khoá: cài đặt nhân sự, email Phòng Nhân sự, Adecco, tài khoản Phòng Nhân sự, lương thử việc mặc định, thời gian thử việc
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc | Nhân sự, Cài đặt nhân sự (/cai-dat-nhan-su) | [[Lưu cài đặt]] |
+
+Một chỗ đặt nơi nhận email onboard và số mặc định của phiếu onboard.
+
+**Các bước**
+1. Mở Nhân sự, bấm ô Cài đặt nhân sự.
+2. Ghi email Phòng Nhân sự, mỗi dòng một địa chỉ. Bật hoặc tắt Đồng gửi email Kế toán.
+3. Có tài khoản Phòng Nhân sự thì bấm ô Tài khoản Phòng Nhân sự và chọn trong danh sách.
+4. Lương thử việc và thời gian thử việc: để trống là dùng mặc định 85% và 2 tháng; ghi 0 tháng là không thử việc.
+5. Bấm [[Lưu cài đặt]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Email Phòng Nhân sự chưa đúng | Sửa địa chỉ được nêu |
+| Tài khoản này chưa có chức vụ VGB - Phòng Nhân sự | Quản trị hệ thống gán chức vụ trong Quản lý người dùng rồi chọn lại |
+
+**Lưu ý**
+- Danh sách tài khoản chỉ hiện tài khoản mang chức vụ VGB - Phòng Nhân sự.
+- Đổi số mặc định chỉ áp cho phiếu mới, phiếu đã lập giữ số của nó.

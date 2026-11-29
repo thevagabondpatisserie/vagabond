@@ -100,6 +100,9 @@ BANG_VAI = (
 	# vai riêng này để gán thêm người khác mà không phải cho cả gói quản lý.
 	# Tên khớp tuyen_dung.VAI_TUYEN_DUNG (ca thu_tuyen_dung_622 chốt).
 	{"vai": "VGB - Tuyển dụng", "ho_so": "", "them_san": ()},
+	# v699 (nhân sự đợt 1a, #632): tài khoản Phòng Nhân sự (đơn vị dịch vụ nhân sự bên
+	# ngoài) duyệt onboard. Tên khớp onboard.VAI_PNS (ca thu_onboard_699 chốt).
+	{"vai": "VGB - Phòng Nhân sự", "ho_so": "", "them_san": ()},
 )
 
 

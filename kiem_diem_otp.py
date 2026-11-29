@@ -4413,6 +4413,17 @@ def _nap_ham_vcl43():
 			"VAI_QUAN_LY", "VAI_SALES", "VAI_MKT"):
 		m = re.search(r"^%s = \{.*?\}" % re.escape(ten), src, re.S | re.M)
 		exec(compile(m.group(0), "viec_can_lam:%s" % ten, "exec"), mt, mt)
+	# v699: loai onboard lay vai tu tuyen_dung.py va onboard.py (import, mot nguon).
+	# Doc dung dong khai bao trong ma nguon, khong go lai chuoi o day.
+	_td = open("vagabond/tuyen_dung.py", encoding="utf-8").read()
+	for _hs in ("VAI_TUYEN_DUNG",):
+		exec(compile(re.search(r"^%s = .*$" % _hs, _td, re.M).group(0), "tuyen_dung:%s" % _hs, "exec"), mt, mt)
+	exec(compile(re.search(r"^QUYEN_TUYEN_DUNG = \(.*?\)", _td, re.S | re.M).group(0), "tuyen_dung:QUYEN", "exec"), mt, mt)
+	mt["QUYEN_TUYEN_DUNG_VCL"] = mt["QUYEN_TUYEN_DUNG"]
+	_ob = open("vagabond/onboard.py", encoding="utf-8").read()
+	for _hs in ("VAI_PNS", "VAI_DUYET"):
+		exec(compile(re.search(r"^%s = .*$" % _hs, _ob, re.M).group(0), "onboard:%s" % _hs, "exec"), mt, mt)
+	mt["VAI_DUYET_ONBOARD"] = mt["VAI_DUYET"]
 	m = re.search(r"^MA_TRAN = \{.*?^\}", src, re.S | re.M)
 	exec(compile(m.group(0), "viec_can_lam:MA_TRAN", "exec"), mt, mt)
 	# Che do giam doc, them 31/08/2026. `thay_duoc` goi `la_giam_doc` nen

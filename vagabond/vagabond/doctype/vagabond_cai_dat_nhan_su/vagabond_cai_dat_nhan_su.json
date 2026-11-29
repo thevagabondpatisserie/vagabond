@@ -1,0 +1,94 @@
+{
+ "doctype": "DocType",
+ "name": "Vagabond Cai Dat Nhan Su",
+ "module": "Vagabond",
+ "engine": "InnoDB",
+ "modified": "2026-11-29 01:00:00.000000",
+ "issingle": 1,
+ "track_changes": 1,
+ "fields": [
+  {
+   "fieldname": "sec_ob",
+   "fieldtype": "Section Break",
+   "label": "Onboard"
+  },
+  {
+   "fieldname": "email_phong_nhan_su",
+   "fieldtype": "Small Text",
+   "label": "Email Phòng Nhân sự",
+   "description": "Nhiều địa chỉ thì cách nhau bằng dấu phẩy hoặc xuống dòng."
+  },
+  {
+   "fieldname": "dong_gui_ke_toan",
+   "fieldtype": "Check",
+   "label": "Đồng gửi email Kế toán"
+  },
+  {
+   "fieldname": "tai_khoan_phong_nhan_su",
+   "fieldtype": "Link",
+   "label": "Tài khoản Phòng Nhân sự",
+   "options": "User",
+   "description": "Để trống thì Kế toán hoặc giám đốc ghi nhận thay khi Phòng Nhân sự trả lời qua email."
+  },
+  {
+   "fieldname": "ty_le_thu_viec",
+   "fieldtype": "Percent",
+   "label": "Lương thử việc mặc định (% lương chính thức)"
+  },
+  {
+   "fieldname": "thang_thu_viec",
+   "fieldtype": "Int",
+   "label": "Thời gian thử việc mặc định (tháng)"
+  },
+  {
+   "fieldname": "tieu_de_email",
+   "fieldtype": "Data",
+   "label": "Tiêu đề email onboard"
+  },
+  {
+   "fieldname": "loi_mo_dau",
+   "fieldtype": "Small Text",
+   "label": "Lời mở đầu email onboard"
+  },
+  {
+   "fieldname": "da_cai",
+   "fieldtype": "Small Text",
+   "label": "Các ô đã cài (hệ thống ghi)",
+   "read_only": 1,
+   "hidden": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1
+  },
+  {
+   "role": "Giám đốc",
+   "read": 1
+  },
+  {
+   "role": "AP Giám đốc",
+   "read": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1
+  },
+  {
+   "role": "AP Kiểm soát (FIN)",
+   "read": 1
+  }
+ ],
+ "field_order": [
+  "sec_ob",
+  "email_phong_nhan_su",
+  "dong_gui_ke_toan",
+  "tai_khoan_phong_nhan_su",
+  "ty_le_thu_viec",
+  "thang_thu_viec",
+  "tieu_de_email",
+  "loi_mo_dau",
+  "da_cai"
+ ]
+}

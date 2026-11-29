@@ -1,0 +1,377 @@
+{
+ "doctype": "DocType",
+ "name": "Vagabond Onboard",
+ "module": "Vagabond",
+ "engine": "InnoDB",
+ "modified": "2026-11-28 23:00:00.000000",
+ "autoname": "OB-.YY.-.MM.-.####",
+ "track_changes": 1,
+ "title_field": "ho_ten",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "search_fields": "ho_ten,bo_phan,trang_thai",
+ "fields": [
+  {
+   "fieldname": "ung_vien",
+   "fieldtype": "Link",
+   "label": "Ứng viên",
+   "options": "Vagabond Ung Vien",
+   "reqd": 1,
+   "unique": 1,
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "options": "Nháp\nChờ duyệt\nTrả lại\nĐã duyệt\nĐã gửi Phòng Nhân sự\nPhòng Nhân sự đã duyệt",
+   "default": "Nháp",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "ho_ten",
+   "fieldtype": "Data",
+   "label": "Họ và tên",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "sdt",
+   "fieldtype": "Data",
+   "label": "Số điện thoại",
+   "read_only": 1
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_cv",
+   "fieldtype": "Section Break",
+   "label": "Công việc"
+  },
+  {
+   "fieldname": "bo_phan",
+   "fieldtype": "Link",
+   "label": "Mã bộ phận",
+   "read_only": 1,
+   "options": "Department"
+  },
+  {
+   "fieldname": "ten_bo_phan",
+   "fieldtype": "Data",
+   "label": "Bộ phận",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "truong_bo_phan",
+   "fieldtype": "Data",
+   "label": "Trưởng bộ phận",
+   "read_only": 1
+  },
+  {
+   "fieldname": "noi_lam",
+   "fieldtype": "Data",
+   "label": "Điểm làm",
+   "read_only": 1
+  },
+  {
+   "fieldname": "hinh_thuc",
+   "fieldtype": "Data",
+   "label": "Loại nhân viên",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ngay_bat_dau",
+   "fieldtype": "Date",
+   "label": "Ngày bắt đầu tính lương",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_luong",
+   "fieldtype": "Section Break",
+   "label": "Lương"
+  },
+  {
+   "fieldname": "luong_chinh_thuc",
+   "fieldtype": "Currency",
+   "label": "Lương chính thức (đ/tháng)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ten_phu_cap",
+   "fieldtype": "Data",
+   "label": "Tên phụ cấp",
+   "read_only": 1
+  },
+  {
+   "fieldname": "phu_cap",
+   "fieldtype": "Currency",
+   "label": "Phụ cấp (đ/tháng)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ty_le_thu_viec",
+   "fieldtype": "Percent",
+   "label": "Lương thử việc (% lương chính thức)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "thang_thu_viec",
+   "fieldtype": "Int",
+   "label": "Thời gian thử việc (tháng)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "het_thu_viec",
+   "fieldtype": "Date",
+   "label": "Hết thử việc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_vet",
+   "fieldtype": "Section Break",
+   "label": "Dấu vết"
+  },
+  {
+   "fieldname": "nguoi_de_xuat",
+   "fieldtype": "Link",
+   "label": "Người đề xuất",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "luc_de_xuat",
+   "fieldtype": "Datetime",
+   "label": "Lúc đề xuất",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi_duyet",
+   "fieldtype": "Link",
+   "label": "Người duyệt",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "luc_duyet",
+   "fieldtype": "Datetime",
+   "label": "Lúc duyệt",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ly_do_tra_lai",
+   "fieldtype": "Small Text",
+   "label": "Lý do trả lại",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tra_lai_boi",
+   "fieldtype": "Data",
+   "label": "Trả lại bởi",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi_gui",
+   "fieldtype": "Link",
+   "label": "Người gửi",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "luc_gui",
+   "fieldtype": "Datetime",
+   "label": "Lúc gửi",
+   "read_only": 1
+  },
+  {
+   "fieldname": "gui_lan",
+   "fieldtype": "Int",
+   "label": "Số lần gửi",
+   "read_only": 1
+  },
+  {
+   "fieldname": "email_gui",
+   "fieldtype": "Small Text",
+   "label": "Gửi tới",
+   "read_only": 1
+  },
+  {
+   "fieldname": "email_queue",
+   "fieldtype": "Data",
+   "label": "Mã thư trong hàng đợi",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "noi_dung_gui",
+   "fieldtype": "Long Text",
+   "label": "Nội dung lần gửi gần nhất",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "doi_gan_nhat",
+   "fieldtype": "Small Text",
+   "label": "Mục đổi so với lần gửi trước",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "nguoi_pns",
+   "fieldtype": "Link",
+   "label": "Phòng Nhân sự xử lý (người bấm)",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "luc_pns",
+   "fieldtype": "Datetime",
+   "label": "Lúc Phòng Nhân sự xử lý",
+   "read_only": 1
+  },
+  {
+   "fieldname": "pns_ghi_nhan_thay",
+   "fieldtype": "Check",
+   "label": "Kế toán hoặc giám đốc ghi nhận thay",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ban_luu",
+   "fieldtype": "Int",
+   "label": "Bản lưu",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "da_an_danh",
+   "fieldtype": "Check",
+   "label": "Đã xoá thông tin theo hạn lưu",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_nk",
+   "fieldtype": "Section Break",
+   "label": "Nhật ký"
+  },
+  {
+   "fieldname": "nhat_ky",
+   "fieldtype": "Table",
+   "label": "Nhật ký",
+   "options": "Vagabond Onboard Nhat Ky",
+   "read_only": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1
+  },
+  {
+   "role": "Giám đốc",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "AP Giám đốc",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "VGB - Quản lý cửa hàng",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Manufacturing Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Stock Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Purchase Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Thu mua",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "VGB - Tuyển dụng",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "AP Kiểm soát (FIN)",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "VGB - Phòng Nhân sự",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "field_order": [
+  "ung_vien",
+  "trang_thai",
+  "ho_ten",
+  "sdt",
+  "email",
+  "sec_cv",
+  "bo_phan",
+  "ten_bo_phan",
+  "truong_bo_phan",
+  "noi_lam",
+  "hinh_thuc",
+  "ngay_bat_dau",
+  "sec_luong",
+  "luong_chinh_thuc",
+  "ten_phu_cap",
+  "phu_cap",
+  "ty_le_thu_viec",
+  "thang_thu_viec",
+  "het_thu_viec",
+  "sec_vet",
+  "nguoi_de_xuat",
+  "luc_de_xuat",
+  "nguoi_duyet",
+  "luc_duyet",
+  "ly_do_tra_lai",
+  "tra_lai_boi",
+  "nguoi_gui",
+  "luc_gui",
+  "gui_lan",
+  "email_gui",
+  "email_queue",
+  "noi_dung_gui",
+  "doi_gan_nhat",
+  "nguoi_pns",
+  "luc_pns",
+  "pns_ghi_nhan_thay",
+  "ban_luu",
+  "da_an_danh",
+  "sec_nk",
+  "nhat_ky"
+ ]
+}

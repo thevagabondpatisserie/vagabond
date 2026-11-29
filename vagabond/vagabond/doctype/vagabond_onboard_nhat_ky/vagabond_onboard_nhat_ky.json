@@ -1,0 +1,46 @@
+{
+ "doctype": "DocType",
+ "name": "Vagabond Onboard Nhat Ky",
+ "module": "Vagabond",
+ "engine": "InnoDB",
+ "modified": "2026-11-28 23:00:00.000000",
+ "istable": 1,
+ "editable_grid": 0,
+ "fields": [
+  {
+   "fieldname": "luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi",
+   "fieldtype": "Data",
+   "label": "Người",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "viec",
+   "fieldtype": "Data",
+   "label": "Việc",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "ghi_chu",
+   "fieldtype": "Small Text",
+   "label": "Ghi chú",
+   "in_list_view": 1,
+   "read_only": 1
+  }
+ ],
+ "permissions": [],
+ "field_order": [
+  "luc",
+  "nguoi",
+  "viec",
+  "ghi_chu"
+ ]
+}

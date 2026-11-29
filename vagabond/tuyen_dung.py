@@ -937,6 +937,10 @@ def xoa_het_han():
 			if not moi or not can_xoa(moi, hn):
 				continue
 			frappe.db.set_value(UV, r["name"], an_danh(moi), update_modified=False)
+			# v699: phiếu onboard chưa được Phòng Nhân sự duyệt có lương và thông tin cá
+			# nhân chép từ hồ sơ này, xoá cùng lúc.
+			from vagabond import onboard
+			onboard.xoa_theo_ung_vien(r["name"])
 			# v625: câu trả lời trong form và tệp CV (cả tệp trên đĩa).
 			frappe.db.delete("Vagabond Ung Vien Tra Loi", {"parent": r["name"], "parenttype": UV})
 			for f in frappe.get_all("File", filters={"attached_to_doctype": UV, "attached_to_name": r["name"]}, pluck="name"):
@@ -1030,6 +1034,11 @@ def tong_quan():
 		r["sinh_nhat"] = str(r.get("sinh_nhat") or "")
 		r["ai_luc"] = str(r.get("ai_luc") or "")
 		r["ai_nhan"] = tuyen_dung_ai.nhan_diem(r.get("ai_diem")) if r.get("ai_trang_thai") == tuyen_dung_ai.TT_XONG else ""
+	# v699 (nhân sự đợt 1a, #632): nhãn onboard trên từng dòng, đọc một lượt.
+	from vagabond import onboard
+	nhan_ob = onboard.nhan_theo_ung_vien(rows)
+	for r in rows:
+		r["onboard"] = nhan_ob.get(r["name"])
 	so_hs = {}
 	for r in rows:
 		so_hs[r["vi_tri"]] = so_hs.get(r["vi_tri"], 0) + 1

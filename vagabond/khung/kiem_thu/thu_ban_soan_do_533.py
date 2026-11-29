@@ -38,6 +38,7 @@ MAN_LAP_PHIEU = [
 	"hoanMoForm", "hoanMoFormDu", "hoanMoFormHuy", "dhMo", "kmSheetCtkm",
 	"scrSoDuNap",  # v607 Codex #493 vòng 3: phiếu nạp số dư trả trước, tên không theo mẫu Tao/New
 	"scrCrmCd",  # v614 Codex #505: lập chiến dịch CRM (kịch bản, khách, món, Sales), tên không theo mẫu Tao/New
+	"scrObPhieu",  # v699: phiếu onboard nhân viên mới
 	"scrTdViTri", "scrTdThemHs",  # v622: thêm, sửa vị trí tuyển dụng; thêm hồ sơ ứng viên tay
 	"scrQuyKiem", "scrQuyNop",  # v628 Codex #527 vòng 2: kiểm quỹ, nộp tiền mặt vào ngân hàng
 	"scrQuyChotDau",  # v635 Codex #536 vòng 2: chốt số dư đầu quỹ
@@ -77,7 +78,9 @@ SAU_48_DUOC_BOC = {"gvtManPhieu": "53-gia-von-tam.js",
 	"scrDuChiThem": "71-du-chi.js", "scrLichChi": "71-du-chi.js",
 	# v656: Phiếu đề xuất công thức ở 72, ghép bằng dat() vào dxKhoiPhuc, màn tự
 	# ghép lúc dựng (không móc sdGhep).
-	"scrDxSua": "72-de-xuat-cong-thuc.js"}
+	"scrDxSua": "72-de-xuat-cong-thuc.js",
+	# v699: Phiếu onboard ở 82, ghép bằng dat() vào obKhoiPhuc, màn tự ghép lúc dựng.
+	"scrObPhieu": "82-onboard.js"}
 # Man ten giong man lap phieu nhung CO Y khong boc, kem ly do.
 MIEN = {
 	# v662: bài đăng mạng xã hội tạo bản nháp trên máy chủ ngay khi mở, tự lưu sau mỗi lần gõ (bai_dang.luu).
@@ -270,7 +273,9 @@ def _thu_tu():
 		"77-chuong-mau.js", "78-mon-di-kem.js",
 		# v674: Bảng kê 242 và đối soát chi phí Meta: danh sách, sheet khai và nút
 		# lập bút toán theo tháng; không có form lập phiếu nhiều ô cần bản nháp.
-		"79-chi-phi-242.js", "80-chi-phi-meta.js", "81-ui-b.js"])
+		"79-chi-phi-242.js", "80-chi-phi-meta.js", "81-ui-b.js",
+		# v699: Onboard và Cài đặt nhân sự; phiếu onboard scrObPhieu được bọc ở danh sách trên.
+		"82-onboard.js"])
 	for t in _boc():
 		tep = [n for n, ma in CAC_PHAN.items() if re.search(r"^(?:async )?function %s\(" % t, ma, re.M)]
 		if t in SAU_48_DUOC_BOC:
