@@ -272,3 +272,57 @@ def _cai_dat():
 		dung("ẩn ngày sinh phải bị chặn", False)
 	except frappe.ValidationError:
 		pass
+
+
+@ca("v701 Codex #635 trên ERPNext thật: sửa email người mới rồi duyệt lại onboard thì hồ sơ sang tài khoản đúng, xoá thông tin tài khoản cũ đã điền, tắt tài khoản tạo nhầm; đã gửi duyệt thì không đổi được email")
+def _doi_email():
+	goc = frappe.session.user
+	tag = uuid.uuid4().hex[:8]
+	ma = None
+	try:
+		bp, uv, r, email = _onboard_duyet(tag)
+		ma = frappe.db.get_value(hs.DT, {"onboard": r["ma"]}, "name")
+		nen._DA_TAO.append((hs.DT, ma))
+		nen._DA_TAO.append(("User", email))
+		frappe.set_user(email)
+		k = hs.cua_toi()
+		k = hs.dong_y(ma, k["ban_luu"])
+		k = hs.luu_phan(ma, "co_ban", json.dumps({"ngay_sinh": "2001-03-14", "gioi_tinh": "Nam", "thuong_tru": "Giả", "noi_o": "Giả"}), k["ban_luu"])
+		k = hs._tai(ma, "cccd_1", _anh(500, 400), k["ban_luu"])
+		frappe.set_user(goc)
+		dung_email = "dung%s@example.com" % tag
+		r2 = ob.luu(uv, _du(bp, ho_ten="Kiểm Thử Hồ Sơ %s" % tag, email=dung_email), r["ban_luu"], 1)
+		r2 = ob.duyet(r2["ma"], r2["ban_luu"])
+		r2 = ob.gui(r2["ma"], r2["ban_luu"])
+		r2 = ob.pns_duyet(r2["ma"], r2["ban_luu"])
+		nen._DA_TAO.append(("User", dung_email))
+		la("vẫn một hồ sơ", frappe.db.count(hs.DT, {"onboard": r["ma"]}), 1)
+		d = frappe.db.get_value(hs.DT, ma, ["email", "nguoi_dung", "ngay_sinh", "tep", "dong_y_luc", "trang_thai"], as_dict=True)
+		la("hồ sơ sang email và tài khoản đúng", (d.email, d.nguoi_dung), (dung_email, dung_email))
+		la("xoá thông tin và lời đồng ý của tài khoản cũ", (d.ngay_sinh, d.tep, d.dong_y_luc, d.trang_thai), (None, "{}", None, hs.CHUA_GUI))
+		la("không còn tệp", frappe.db.count("File", {"attached_to_doctype": hs.DT, "attached_to_name": ma}), 0)
+		la("tài khoản tạo nhầm đã tắt", frappe.db.get_value("User", email, "enabled"), 0)
+		frappe.set_user(email)
+		try:
+			hs.xem(ma)
+			dung("tài khoản cũ không mở được hồ sơ nữa", False)
+		except frappe.PermissionError:
+			pass
+		frappe.set_user(dung_email)
+		k = hs.cua_toi()
+		la("tài khoản đúng thấy hồ sơ", k["ma"], ma)
+		k = hs.dong_y(ma, k["ban_luu"])
+		k = hs.luu_phan(ma, "co_ban", json.dumps({"ngay_sinh": "2001-03-14", "gioi_tinh": "Nam", "thuong_tru": "Giả", "noi_o": "Giả"}), k["ban_luu"])
+		frappe.db.set_value(hs.DT, ma, "trang_thai", hs.CHO_DUYET, update_modified=False)
+		frappe.set_user(goc)
+		try:
+			ob.luu(uv, _du(bp, ho_ten="Kiểm Thử Hồ Sơ %s" % tag, email="khac%s@example.com" % tag), r2["ban_luu"], 1)
+			dung("hồ sơ đã gửi duyệt thì không đổi email ở phiếu onboard", False)
+		except frappe.ValidationError:
+			pass
+		la("email giữ nguyên", frappe.db.get_value(hs.DT, ma, "email"), dung_email)
+	finally:
+		frappe.set_user(goc)
+		if ma:
+			_xoa_tep_cua(ma)
+

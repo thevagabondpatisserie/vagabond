@@ -580,6 +580,12 @@ def da_xu_ly_truoc(viec, tt):
 	return tt in SAU_VIEC.get(viec, ())
 
 
+def doi_email_duoc(tt):
+	"""THUẦN: còn đổi email người mới (và tài khoản nhận hồ sơ) được không. Chỉ khi hồ sơ chưa
+	gửi lần nào: đã gửi duyệt thì hồ sơ đã do chính chủ tài khoản điền (Codex #635)."""
+	return (tt or CHUA_GUI) == CHUA_GUI
+
+
 def phan_sua_duoc(tt, phan, tra):
 	"""THUẦN: phần này còn sửa được không. Bị trả lại thì chỉ mở lại đúng phần bị trả."""
 	if tt == CHUA_GUI or not tt:
@@ -1150,15 +1156,20 @@ def tao_tu_onboard(ob):
 		"ten_bo_phan": ob.ten_bo_phan or "", "ngay_bat_dau": ob.ngay_bat_dau, "het_thu_viec": ob.het_thu_viec,
 		"ung_vien": ob.ung_vien}
 	ma = frappe.db.get_value(DT, {"onboard": ob.name}, "name")
+	email = str(ob.email or "").strip().lower()
 	if ma:
 		doc = _doc_khoa(ma)
 		if doc.trang_thai != DA_DUYET:
 			doc.update(co_ban)
 			doc.ten_khong_dau = slug(doc.ho_ten)
 			_ghi_nk(doc, "Cập nhật theo onboard duyệt lại")
+			doi = bool(email) and email != (doc.email or "") and doi_email_duoc(doc.trang_thai)
+			if doi:
+				_doi_email(doc, email, co_ban)
 			_luu(doc)
+			if doi:
+				_gui_thu_moi(doc, bool(doc.tai_khoan_moi))
 		return doc.name
-	email = str(ob.email or "").strip().lower()
 	if not email:
 		frappe.throw("Phiếu onboard chưa có email người mới nên chưa tạo được tài khoản app.")
 	nguoi, moi = _tai_khoan(email, co_ban)
@@ -1172,6 +1183,41 @@ def tao_tu_onboard(ob):
 	doc.insert(ignore_permissions=True)
 	_gui_thu_moi(doc, moi)
 	return doc.name
+
+
+def _doi_email(doc, email, co_ban):
+	"""Codex #635: email người mới bị nhập sai rồi sửa ở onboard và duyệt lại. Hồ sơ chưa gửi
+	lần nào thì chuyển sang tài khoản của email đúng: xoá mọi thông tin và tệp đã điền bằng
+	tài khoản cũ (có thể không phải người mới), bỏ lời đồng ý cũ, gửi email mời tới địa chỉ
+	mới. Tài khoản cũ do chính luồng này tạo và chưa có chức vụ thì tắt đi."""
+	cu, cu_moi = doc.nguoi_dung, int(doc.tai_khoan_moi or 0)
+	for muc in _j(doc.get("tep"), {}).values():
+		_xoa_file(muc)
+	for p in O_PHAN.values():
+		for o, _t in p:
+			doc.set(o, None if o in O_NGAY else ("[]" if o in ("bang_cap", "chung_chi") else (0 if o == "khong_co_bang_thpt" else "")))
+	doc.tep = "{}"
+	doc.dong_y_luc = None
+	doc.dong_y_phien_ban = ""
+	nguoi, moi = _tai_khoan(email, co_ban)
+	doc.email = email
+	doc.nguoi_dung = nguoi
+	doc.tai_khoan_moi = 1 if moi else 0
+	doc.email_moi = ""
+	_ghi_nk(doc, "Đổi email người mới, gửi lại email mời", email)
+	if cu and cu != nguoi and cu_moi and not frappe.db.exists(DT, {"nguoi_dung": cu, "name": ["!=", doc.name]}) \
+			and not (set(frappe.get_roles(cu)) - {"All", "Guest"}):
+		frappe.db.set_value("User", cu, "enabled", 0)
+		_ghi_nk(doc, "Tắt tài khoản tạo theo email cũ", cu)
+
+
+def chan_doi_email(onboard, email_moi):
+	"""Gọi từ onboard.luu: hồ sơ đã gửi duyệt thì không cho đổi email (câu lỗi), còn lại rỗng."""
+	r = frappe.db.get_value(DT, {"onboard": onboard}, ["email", "trang_thai"], as_dict=True)
+	if not r or not email_moi or str(email_moi).strip().lower() == (r.email or "") or doi_email_duoc(r.trang_thai):
+		return ""
+	return ("Hồ sơ nhân sự của người mới đã gửi duyệt bằng email %s nên không đổi email ở phiếu onboard được. "
+		"Cần đổi thì báo Phòng Nhân sự." % (r.email or ""))
 
 
 def _tai_khoan(email, co_ban):

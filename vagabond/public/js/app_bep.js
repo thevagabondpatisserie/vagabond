@@ -80629,6 +80629,7 @@ function hsPhanVe(kq, k, giuTay) {
       var khe0 = t.getAttribute('data-hsxoatep');
       if (!(await confirmSheet('Xoá tệp này?', (tep[khe0] || {}).ten || '', 'Xoá tệp', true))) return;
       var kq0 = kq;
+      docO();
       if (hsDaSua()) { kq0 = await luu(''); if (!kq0) return; }
       busy(true);
       try { var moi0 = await api('vagabond.ho_so_nhan_su.xoa_tep', { ma: kq0.ma, khe: khe0, ban_luu: kq0.ban_luu }); hsTraVe(moi0, 'Đã xoá tệp.'); hsTay = null; hsPhanVe(moi0, k); }
@@ -80642,6 +80643,8 @@ function hsPhanVe(kq, k, giuTay) {
       if (!f) return;
       /* Tải tệp làm mới màn từ máy chủ: còn ô vừa gõ chưa lưu thì lưu phần trước. */
       var kq1 = kq;
+      /* Codex #635: ô vừa gõ chỉ nằm trên màn tới khi đọc vào hsTay; đọc trước rồi mới so. */
+      docO();
       if (hsDaSua()) { kq1 = await luu(''); if (!kq1) return; }
       return hsTaiTep(kq1, k, khe, f);
     }

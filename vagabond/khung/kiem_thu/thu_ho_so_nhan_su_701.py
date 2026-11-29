@@ -369,3 +369,26 @@ def _app():
 		print("      " + dong)
 	la("node xanh", (r.returncode, r.stderr[-400:]), (0, ""))
 	dung("node đã chạy đủ bảng nén", ("bang nen %d dong" % len(BANG_NEN)) in r.stdout)
+
+
+@ca("v701 Codex #635: đổi email người mới sau khi đã có hồ sơ: chưa gửi thì chuyển sang tài khoản đúng và gửi lại email mời; đã gửi duyệt thì phiếu onboard chặn đổi email")
+def _doi_email():
+	import ast
+	la("chỉ đổi được khi chưa gửi", [hs.doi_email_duoc(t) for t in (None, hs.CHUA_GUI, hs.CHO_DUYET, hs.TRA_LAI, hs.DA_DUYET)],
+		[True, True, False, False, False])
+	mn = (GOC / "vagabond" / "ho_so_nhan_su.py").read_text(encoding="utf-8")
+	cay = ast.parse(mn)
+	ham = {n.name: ast.get_source_segment(mn, n) for n in cay.body if isinstance(n, ast.FunctionDef)}
+	t = ham["tao_tu_onboard"]
+	dung("nhánh hồ sơ đã có xét email mới", "_doi_email(doc, email, co_ban)" in t and "doi_email_duoc(doc.trang_thai)" in t)
+	dung("đổi email thì gửi lại email mời sau khi lưu", t.find("_luu(doc)") < t.find("_gui_thu_moi(doc, bool(doc.tai_khoan_moi))"))
+	d = ham["_doi_email"]
+	for x in ("_xoa_file(muc)", 'doc.tep = "{}"', "doc.dong_y_luc = None", "_tai_khoan(email, co_ban)", '"enabled", 0'):
+		dung("đổi email: %s" % x, x in d)
+	dung("chỉ tắt tài khoản do luồng này tạo, chưa có chức vụ, không hồ sơ khác dùng",
+		"cu_moi" in d and 'frappe.get_roles(cu)' in d and '"nguoi_dung": cu' in d)
+	mo = (GOC / "vagabond" / "onboard.py").read_text(encoding="utf-8")
+	c2 = ast.parse(mo)
+	luu = [ast.get_source_segment(mo, n) for n in c2.body if isinstance(n, ast.FunctionDef) and n.name == "luu"][0]
+	dung("phiếu onboard kiểm trước khi ghi", "chan_doi_email(doc.name" in luu and luu.find("chan_doi_email") < luu.find("doc.update(gt)"))
+

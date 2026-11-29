@@ -211,6 +211,34 @@ async function mo(vai, k) { TRA = k; MOI = null; var m = dungMoi(vai); await m.g
     dung('có khoá chống giả mạo', !!m.fetch[0].hd['X-Frappe-CSRF-Token']);
   });
 
+  await ca('Codex #635: gõ số căn cước rồi tải ảnh ngay (không bấm gì khác) thì lưu phần trước, không mất số vừa gõ; xoá tệp cũng vậy', async function () {
+    var k = kq('Chưa gửi', { da_dong_y: 1 }); k.quyen.luu = 1;
+    k.ho_so.tep = { cccd_1: { ten: 'phan-gia-huy-cccd-1.jpg', kb: 312, loai: 'anh' } };
+    var m = await mo([], k);
+    m.g.hsChonTep = function () { return Promise.resolve({ name: 'cccd.jpg', type: 'image/jpeg', size: 2048 }); };
+    m.g.hsNenAnh = function (f) { return Promise.resolve(f); };
+    bam(q(m, '[data-hsphan="cccd"]')); await tick();
+    m.khung.querySelectorAll('[data-hso="so_cccd"]')[0].value = '079000000412';
+    MOI = Object.assign(kq('Chưa gửi', { da_dong_y: 1, ban_luu: 8 }), { quyen: { luu: 1, gui: 0, duyet: 0, tra_lai: 0 } });
+    MOI.ho_so.so_cccd = '079000000412';
+    bam(q(m, '[data-hstai="cccd_2"]')); await tick(); await tick(); await tick();
+    var g = goiTen(m, 'luu_phan');
+    bang('lưu phần trước khi tải', g.length, 1);
+    bang('lưu đúng số vừa gõ', JSON.parse(g[0].ts.du_lieu).so_cccd, '079000000412');
+    bang('tải với bản lưu mới (' + m.toast.join(' | ') + ')', [m.fetch.length, m.fetch[0] && m.fetch[0].d.ban_luu], [1, '8']);
+    k = kq('Chưa gửi', { da_dong_y: 1 }); k.quyen.luu = 1;
+    k.ho_so.tep = { cccd_1: { ten: 'phan-gia-huy-cccd-1.jpg', kb: 312, loai: 'anh' } };
+    m = await mo([], k);
+    bam(q(m, '[data-hsphan="cccd"]')); await tick();
+    m.khung.querySelectorAll('[data-hso="ngay_cap"]')[0].value = '2022-05-12';
+    MOI = Object.assign(kq('Chưa gửi', { da_dong_y: 1, ban_luu: 9 }), { quyen: { luu: 1, gui: 0, duyet: 0, tra_lai: 0 } });
+    bam(q(m, '[data-hsxoatep="cccd_1"]')); await tick();
+    bam(sheet(m).querySelectorAll('[data-y]')[0]); await tick(); await tick(); await tick();
+    g = goiTen(m, 'luu_phan');
+    bang('xoá tệp cũng lưu phần trước', [g.length, g[0] && JSON.parse(g[0].ts.du_lieu).ngay_cap], [1, '2022-05-12']);
+    bang('xoá với bản lưu mới', goiTen(m, 'xoa_tep').map(function (x) { return x.ts.ban_luu; }), [9]);
+  });
+
   await ca('ảnh căn cước chỉ nhận ảnh: chọn PDF thì báo, không tải', async function () {
     var k = kq('Chưa gửi', { da_dong_y: 1 }); k.quyen.luu = 1;
     var m = await mo([], k);

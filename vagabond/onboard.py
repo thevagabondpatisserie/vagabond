@@ -628,6 +628,12 @@ def luu(ung_vien=None, du_lieu=None, ban_luu=None, de_xuat=0):
 		frappe.throw(loi)
 	_kiem_bo_phan(gt.get("bo_phan"))
 	gt["ten_bo_phan"] = _ten_bp(gt.get("bo_phan"))
+	if doc:
+		# v701 Codex #635: hồ sơ nhân sự đã gửi duyệt bằng email cũ thì không nhận đổi email.
+		from vagabond import ho_so_nhan_su
+		loi = ho_so_nhan_su.chan_doi_email(doc.name, gt.get("email"))
+		if loi:
+			frappe.throw(loi)
 	doi = doi_khoa({k: doc.get(k) for k in O_KHOA} if doc else {}, gt) if doc else list(O_KHOA)
 	if not de_xuat and doc and tt not in (NHAP, TRA_LAI) and doi:
 		frappe.throw("Phiếu đã đề xuất: đổi %s thì bấm Đề xuất onboard để Kế toán hoặc giám đốc duyệt lại."
