@@ -1342,7 +1342,10 @@ function uiBCss() {
     /* posChipNut, locHang: lop chung (posc, posc-on), dang chon la nen muc nhu .chip.on. */
     /* v693 (test live #614 UI99): chip trong hang cuon ngang khong duoc co nho hon chu (Tat ca 52 diem
        ma chu can 90, chu bi cat). Hang cuon ngang thi cuon; hang xuong dong thi xuong dong. */
-    'html.ui-b :is(#vgb,.sh) :is(.posc,.chip){flex-shrink:0!important;min-width:max-content}' +
+    /* v700 (Codex #631 UI105): bỏ min-width max-content, nó đẩy nhãn dài (tên vị trí 463 điểm) vượt hàng 310 điểm
+       rồi bị thẻ cha cắt. Không co, nhưng tối đa bằng hàng; nhãn dài hơn hàng thì xuống dòng trong chip. */
+    'html.ui-b :is(#vgb,.sh) :is(.posc,.chip){flex-shrink:0!important;max-width:100%;white-space:normal!important;overflow-wrap:anywhere;box-sizing:border-box}' +
+    'html.ui-b :is(#vgb,.sh) .chip:focus-visible{outline:2px solid var(--ui-ink);outline-offset:2px}' +
     'html.ui-b .posc{background:var(--ui-glass-solid)!important;border-color:var(--ui-line)!important;color:var(--ui-ink)!important;font-size:var(--ui-fs-15)!important;padding:0 16px!important}' +
     'html.ui-b .posc.posc-on{background:var(--ui-ink)!important;border-color:var(--ui-ink)!important;color:#fff!important}' +
     'html.ui-b .posc.posc-xoa{color:var(--ui-loi)!important}' +

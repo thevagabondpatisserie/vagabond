@@ -872,6 +872,7 @@ Từ khoá: chip bị cắt chữ, xoay máy, đổi khung, thanh nút đáy, b�
 - Xoay máy hay kéo cửa sổ rộng ra thì thanh nút đáy ở Vận đơn về lại hàng ngang, không còn chiếm gần hết màn.
 - Ô Phân loại ở Thêm khách nhận quà, thẻ chọn kho ở Xuất kho, thẻ chọn bên nhận ở Hồ sơ thanh toán: bấm Tab tới, Enter hoặc phím cách để mở.
 - Biểu tượng mẫu bút toán (Trích bảo hiểm, Rút tiền) và loại tin Thông báo hiện thành biểu tượng như các dòng khác.
+- Từ v700, ở cả hai giao diện: chip lọc (Lệnh sản xuất, Phiếu yêu cầu...) bấm Tab tới, Enter hoặc phím cách để lọc; chọn trong hộp xong con trỏ về lại đúng ô vừa chọn; tên dài (vị trí tuyển dụng) xuống dòng trong chip, không bị cắt.
 
 Thao tác lưu, ghi sổ giữ nguyên.
 

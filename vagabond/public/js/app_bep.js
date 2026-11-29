@@ -2405,7 +2405,8 @@ button,input,select,textarea{font-family:inherit;font-style:inherit;font-stretch
 .lgf{color:#05323C;opacity:.7;font-size:12.5px;margin-top:18px;line-height:1.5}
 .lgfp{text-align:center;font-size:13.5px;color:#0B7C93;font-weight:600;padding:12px 8px 2px;cursor:pointer;user-select:none}
 .lgfp:active{color:#05323C}
-button.lgfp{display:block;width:100%;background:none;border:0;font-family:inherit;min-height:44px}
+button.lgfp{display:block;width:100%;background:none;border:0;font-family:inherit;line-height:normal;margin:0}
+label.lgl{display:block}
 .dn-t{font-size:20px;font-weight:700;color:#05323C;margin:0 0 6px}
 .dn-m{font-size:14px;color:#3c4a52;line-height:1.5;margin:0 0 16px}
 .vb{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 24px}
@@ -2493,7 +2494,10 @@ button.lgfp{display:block;width:100%;background:none;border:0;font-family:inheri
 .bdg.g{background:#12a150}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;-webkit-overflow-scrolling:touch}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;border:1px solid #dfe3ec;background:#fff;color:#4a5061;border-radius:999px;padding:9px 15px;font-size:14px;white-space:nowrap;cursor:pointer;font-weight:500}
+.chip{flex:0 0 auto;border:1px solid #dfe3ec;background:#fff;color:#4a5061;border-radius:999px;padding:9px 15px;font-size:14px;white-space:nowrap;cursor:pointer;font-weight:500;max-width:100%;box-sizing:border-box}
+/* v700 (Codex #631 UI105): nhãn dài hơn cả hàng thì xuống dòng trong chip, không bị thẻ cha cắt. Chip vừa hàng giữ một dòng. */
+.chip{white-space:normal;overflow-wrap:anywhere}
+.chip:focus-visible{outline:2px solid #0B7C93;outline-offset:2px}
 .chip.on{background:#50DBF2;border-color:#50DBF2;color:#05323C}
 .srch{display:flex;align-items:center;gap:9px;background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(20,25,40,.07)}
 .srch input{flex:1;border:0;outline:0;font-size:16px;background:transparent;min-width:0}
@@ -3655,15 +3659,38 @@ function hopDaDong(ov) {
     if (HOP_MO[i].ov !== ov) continue;
     var mo = HOP_MO[i].mo;
     HOP_MO.splice(i, 1);
-    var dangO = document.activeElement;
-    if (mo && mo.isConnected && (!dangO || dangO === document.body || !dangO.isConnected)) {
+    /* v700 (Codex #631 UI104): chọn xong, màn thường VẼ LẠI form (ô Dịp ở Tặng quà, ô chọn kho...), nút đã
+       mở hộp bị thay bằng nút mới cùng id. Khi đó trả tiêu điểm về nút mới; thử lại sau 60 và 300 ms cho
+       màn vẽ lại muộn (đợi máy chủ). Chỉ trả khi tiêu điểm đang lạc ở body, không giành tiêu điểm người dùng đã đặt. */
+    var thu = function () {
+      var dangO = document.activeElement;
+      if (dangO && dangO !== document.body && dangO.isConnected) return;
+      var d = hopNutThay(mo);
+      if (!d) return;
       try {
-        if (!mo.hasAttribute('tabindex') && !/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(mo.tagName)) mo.setAttribute('tabindex', '-1');
-        mo.focus({ preventScroll: true });
+        if (!d.hasAttribute('tabindex') && !/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(d.tagName)) d.setAttribute('tabindex', '-1');
+        d.focus({ preventScroll: true });
       } catch (e) { }
-    }
+    };
+    thu(); setTimeout(thu, 60); setTimeout(thu, 300);
     return;
   }
+}
+/* Nút đã mở hộp, hoặc nút cùng id hay cùng khoá data-* đã thay nó khi màn vẽ lại. */
+function hopNutThay(mo) {
+  if (!mo) return null;
+  if (mo.isConnected) return mo;
+  if (mo.id) { var x = document.getElementById(mo.id); if (x) return x; }
+  var tt = mo.attributes || [];
+  for (var i = 0; i < tt.length; i++) {
+    var n = tt[i].name;
+    if (n.indexOf('data-') !== 0 || /^data-(phim|hop|chipchon)$/.test(n)) continue;
+    try {
+      var y = document.querySelector('[' + n + '="' + String(tt[i].value).replace(/["\\]/g, '\\$&') + '"]');
+      if (y) return y;
+    } catch (e) { }
+  }
+  return null;
 }
 /* Hop co o nhap nguoi dung DA SUA thi Escape khong dong. */
 function hopDangSua(ov) {
@@ -3712,6 +3739,29 @@ function hopPhim(e) {
     else if (!e.shiftKey && document.activeElement === cuoi) { e.preventDefault(); dau.focus(); }
   }
 }
+/* v700 (Codex #631 UI103): chip lọc dựng bằng div (Lệnh sản xuất data-t, data-f, Phiếu yêu cầu...)
+   bấm chuột được nhưng Tab bỏ qua, Enter không lọc. Mọi .chip không phải thẻ button mà có khoá data-*,
+   id hay onclick (chip để bấm) được gắn vai nút, tabindex, data-phim (bộ phím chung bấm hộ Enter, Space)
+   và aria-pressed theo lớp on. Chip chỉ để đọc (không khoá) giữ nguyên. Chạy ở cả hai giao diện. */
+function vgbChipPhim(goc) {
+  if (!goc || goc.nodeType !== 1) return;
+  var ds = goc.matches && goc.matches('.chip') ? [goc] : [];
+  if (goc.querySelectorAll) ds = ds.concat(Array.prototype.slice.call(goc.querySelectorAll('.chip')));
+  for (var i = 0; i < ds.length; i++) {
+    var c = ds[i];
+    if (c.tagName === 'BUTTON' || (c.closest && c.closest('button'))) continue;
+    var bam = !!(c.id || c.onclick || c.getAttribute('onclick'));
+    for (var j = 0; !bam && j < c.attributes.length; j++) {
+      var n = c.attributes[j].name;
+      if (n.indexOf('data-') === 0 && n !== 'data-phim') bam = true;
+    }
+    if (!bam) continue;
+    if (!c.hasAttribute('role')) c.setAttribute('role', 'button');
+    if (!c.hasAttribute('tabindex')) c.setAttribute('tabindex', '0');
+    c.setAttribute('data-phim', '1');
+    c.setAttribute('aria-pressed', c.classList.contains('on') ? 'true' : 'false');
+  }
+}
 function hopGan() {
   if (typeof MutationObserver === 'undefined' || !document.body || hopGan.da) return;
   hopGan.da = 1;
@@ -3721,6 +3771,7 @@ function hopGan() {
       for (j = 0; j < them.length; j++) {
         var n = them[j];
         if (n.nodeType !== 1) continue;
+        vgbChipPhim(n);
         if (n.classList.contains('sh')) hopDanhDau(n);
         else if (n.querySelectorAll) {
           var t = n.querySelectorAll('.sh');
@@ -12958,7 +13009,7 @@ function scrLogin(cheDo) {
     '<div class="lgw"><div class="lgb">' +
       '<img class="lgo" src="/files/vagabond_logo_print.png" alt="The Vagabond Pâtisserie">' +
       '<div class="lgc" id="lgC">' + the + '</div>' +
-      '<div class="lgf">Ứng dụng nghiệp vụ nội bộ' + (quen ? '' : '<br>Chưa có mật khẩu thì bấm Quên mật khẩu ở trên.') + '</div>' +
+      '<div class="lgf">Ứng dụng nghiệp vụ nội bộ' + (quen ? '' : '<br>Chưa có mật khẩu thì bấm dòng Quên mật khẩu ở trên.') + '</div>' +
     '</div></div>';
   var ie = document.getElementById('lgE');
   function fail(m) { ie.textContent = m || ''; }
@@ -18583,7 +18634,9 @@ function posChipNut(attr, chu, dangChon, laXoa, mau) {
   /* v691: posc-on, posc-xoa để giao diện mới tô chip theo bộ màu ui-b (giao diện cũ giữ style viết thẳng). */
   return '<button class="posc' + (dangChon ? ' posc-on' : '') + (laXoa ? ' posc-xoa' : '') + '" ' + attr + (dangChon ? ' data-chipchon="1" aria-pressed="true"' : '') + ' style="border:1.5px solid ' + vien + ';background:' + nen +
     ';color:' + chuMau + ';border-radius:999px;padding:9px 15px;font-size:14px;font-weight:' +
-    (dangChon ? '800' : '600') + ';cursor:pointer;white-space:nowrap;line-height:1.2">' + chu + '</button>';
+    /* v700 (Codex #631 UI105): không co (giữ đúng bề rộng chữ như nowrap cũ), nhưng không rộng quá hàng; nhãn dài hơn hàng
+       (tên vị trí tuyển dụng) xuống dòng trong chip thay vì bị thẻ cha cắt. Chip vừa hàng vẫn một dòng như trước. */
+    (dangChon ? '800' : '600') + ';cursor:pointer;flex-shrink:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.2">' + chu + '</button>';
 }
 
 /* Sheet chon mon rieng cho quay: co hang chip NHOM MON nhu cot trai Fabi
@@ -79621,7 +79674,10 @@ function uiBCss() {
     /* posChipNut, locHang: lop chung (posc, posc-on), dang chon la nen muc nhu .chip.on. */
     /* v693 (test live #614 UI99): chip trong hang cuon ngang khong duoc co nho hon chu (Tat ca 52 diem
        ma chu can 90, chu bi cat). Hang cuon ngang thi cuon; hang xuong dong thi xuong dong. */
-    'html.ui-b :is(#vgb,.sh) :is(.posc,.chip){flex-shrink:0!important;min-width:max-content}' +
+    /* v700 (Codex #631 UI105): bỏ min-width max-content, nó đẩy nhãn dài (tên vị trí 463 điểm) vượt hàng 310 điểm
+       rồi bị thẻ cha cắt. Không co, nhưng tối đa bằng hàng; nhãn dài hơn hàng thì xuống dòng trong chip. */
+    'html.ui-b :is(#vgb,.sh) :is(.posc,.chip){flex-shrink:0!important;max-width:100%;white-space:normal!important;overflow-wrap:anywhere;box-sizing:border-box}' +
+    'html.ui-b :is(#vgb,.sh) .chip:focus-visible{outline:2px solid var(--ui-ink);outline-offset:2px}' +
     'html.ui-b .posc{background:var(--ui-glass-solid)!important;border-color:var(--ui-line)!important;color:var(--ui-ink)!important;font-size:var(--ui-fs-15)!important;padding:0 16px!important}' +
     'html.ui-b .posc.posc-on{background:var(--ui-ink)!important;border-color:var(--ui-ink)!important;color:#fff!important}' +
     'html.ui-b .posc.posc-xoa{color:var(--ui-loi)!important}' +

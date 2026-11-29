@@ -809,7 +809,7 @@ function scrLogin(cheDo) {
     '<div class="lgw"><div class="lgb">' +
       '<img class="lgo" src="/files/vagabond_logo_print.png" alt="The Vagabond Pâtisserie">' +
       '<div class="lgc" id="lgC">' + the + '</div>' +
-      '<div class="lgf">Ứng dụng nghiệp vụ nội bộ' + (quen ? '' : '<br>Chưa có mật khẩu thì bấm Quên mật khẩu ở trên.') + '</div>' +
+      '<div class="lgf">Ứng dụng nghiệp vụ nội bộ' + (quen ? '' : '<br>Chưa có mật khẩu thì bấm dòng Quên mật khẩu ở trên.') + '</div>' +
     '</div></div>';
   var ie = document.getElementById('lgE');
   function fail(m) { ie.textContent = m || ''; }

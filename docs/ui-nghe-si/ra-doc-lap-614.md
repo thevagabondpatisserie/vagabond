@@ -149,3 +149,15 @@ Codex test trên site thật (comment 7183585416 trên #614): 82 đạt, UI18 c�
 | UI102 | Ô chọn và thẻ bấm tự vẽ không vào được bằng Tab | Vai nút, tabindex, data-phim, tên "nhãn: giá trị" cho ô Phân loại, thẻ chọn kho, thẻ chọn bên nhận, thẻ Bank Account sao kê; thêm Tab và phím cho 10 phần tử vai nút khác (Cài đặt lõi 4, Bánh sỉ 5, Đơn đặt trước 1) | Ca `_ui_b_o_chon_tu_ve_v693` (hàm vẽ thật và bộ phím chung); ca chốt `_ui_b_vai_nut_co_phim_v693`; Chromium: Tab vào Phân loại, Enter mở hộp |
 
 Kèm: ô chọn đứng đầu thẻ lấy nhãn từ đầu mục ngay trên (Nhập sao kê: "Chọn tài khoản").
+
+## Nghiệm thu v698 (issue #631) và bản sửa v700
+
+Codex nghiệm thu trên site thật v698, kiểm lại giao diện cũ v699 ngày 29/11: ba lỗi có ở CẢ HAI giao diện. Sửa ở thành phần chung (PR #634):
+
+| Mã | Loại | Sửa | Bằng chứng |
+|---|---|---|---|
+| UI103 | Chip lọc dựng bằng div không vào được bằng bàn phím | `vgbChipPhim` (00-nen.js) chạy trong bộ theo dõi DOM chung: mọi `.chip` không phải thẻ button mà có khoá data-*, id hay onclick được gắn vai nút, tabindex 0, data-phim (bộ phím chung bấm hộ Enter, Space) và aria-pressed theo lớp on. Chip chỉ đọc giữ nguyên | Ca `_chip_tieu_diem_v700`; Chromium Lệnh sản xuất 390: main 0/5 chip vào được bằng Tab, Enter không lọc; bản sửa 5/5, Enter lọc, aria-pressed true, cả hai giao diện |
+| UI104 | Chọn trong hộp xong, màn vẽ lại form làm tiêu điểm lạc về body | `hopDaDong` trả tiêu điểm về nút đã mở hộp, hoặc nút cùng id hay cùng khoá data-* đã thay nó (`hopNutThay`); thử lại sau 60 và 300 ms cho màn vẽ lại muộn; không giành khi người dùng đã đặt tiêu điểm chỗ khác. Mọi hộp `sheet` (ô Dịp, Mẫu lời chúc, Trạng thái, chọn kho...) đi qua đây | Ca `_chip_tieu_diem_v700`; Chromium Đợt tặng quà mới: main tiêu điểm BODY, bản sửa `tqdDip` "Dịp: Trung thu", cả hai giao diện |
+| UI105 | Nhãn dài hơn hàng bị thẻ cha cắt | Chip `posc` (259 chỗ gọi) và `.chip`: không co, tối đa bằng hàng, nhãn dài hơn hàng xuống dòng trong chip. Giao diện mới bỏ `min-width:max-content` của v693 | Chromium thẻ 334 điểm, nhãn vị trí dài: main rộng 462 (mới) và 421 (cũ), vượt thẻ 153 và 111; bản sửa 308 và 310, không vượt |
+
+Kèm: chế độ tắt so với main 60 màn, 0 điểm ảnh khác. Quét 134 màn ở 360: emoji 0, nút dưới 44 là 0, chữ bị cắt 0, tràn ngang 0.

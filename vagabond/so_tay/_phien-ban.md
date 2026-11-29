@@ -15,6 +15,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v700
 - Quên mật khẩu, đặt lại mật khẩu
 - Vì sao không đăng nhập được
+- Chip, thanh nút và bàn phím trong giao diện mới
 
 ## v699
 - Đề xuất onboard người mới và gửi Phòng Nhân sự

@@ -663,6 +663,24 @@ def _ui_b_vai_nut_co_phim_v693():
 	la("vai nút thiếu Tab hay bộ phím", thieu, [])
 
 
+@ca("v700 (Codex #631 UI103, UI104): chip lọc dựng bằng div vào được bằng Tab, Enter và Space lọc; chọn trong hộp xong màn vẽ lại thì tiêu điểm về ô mới cùng id hay cùng khoá; chạy hàm thật của 00-nen")
+def _chip_tieu_diem_v700():
+	"""Lỗi có ở cả hai giao diện (Codex kiểm lại giao diện cũ 29/11). Bẫy: chip div[data-t] không vai, không tabindex;
+	hopDaDong chỉ trả tiêu điểm khi nút cũ còn trong trang, mà màn vẽ lại form thì nút cũ đã bị thay
+	(hanh_vi/chip_tieu_diem_700.js)."""
+	r = subprocess.run(["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "chip_tieu_diem_700.js")], capture_output=True, cwd=GOC)
+	la("node chạy được", r.returncode, 0)
+	k = json.loads(r.stdout.decode("utf-8"))
+	la("chip có khoá: vai nút, vào bằng Tab, bộ phím chung bấm hộ; chip chỉ đọc và thẻ button giữ nguyên",
+		[k["chip"]["vai"], k["chip"]["tab"], k["chip"]["bam_ho"]],
+		[["button", "button", "button", None, None], ["0", "0", "0", None, None], ["1", "1", "1", None, None]])
+	la("chip đang chọn đọc là đang bấm", k["chip"]["dang_chon"], ["true", "false"])
+	la("Enter và Space đều lọc", k["chip"]["enter_space_loc"], ["chua", "chua"])
+	la("màn vẽ lại ngay: tiêu điểm về ô Dịp mới", k["ve_lai_cung_id"], {"id": "tqDip", "chu": "Dịp: Trung thu", "con_trong_trang": True})
+	la("màn vẽ lại muộn: tiêu điểm về thẻ kho mới cùng khoá", k["ve_lai_muon_cung_khoa"], {"khoa": "kho-a", "chu": "Kho xuất: Kho A"})
+	la("người dùng đã đặt tiêu điểm chỗ khác thì không giành", k["khong_gianh"], "tqNam")
+
+
 @ca("v700 (anh Việt 29/11): Quên mật khẩu? mở màn chỉ có ô email và nút Gửi thư; gửi xong thay form bằng câu báo; Quay lại giữ email; chạy scrLogin thật")
 def _dang_nhap_quen_mk_v700():
 	"""Bẫy cũ: bấm Quên mật khẩu? là gửi thư ngay bằng email đang gõ, câu báo hiện cạnh ô mật khẩu
