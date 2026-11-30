@@ -277,6 +277,10 @@ def _gui(hs, loai, du, bay_gio=None):
 			if not kc or kc.nhan_vien != du["nguoi_nhan"] or kc.trang_thai != cc.DA_GUI or kc.vao_luc or kc.ra_luc:
 				frappe.throw("Ca của người đổi cùng không đổi được.")
 			gt["lich_ca_doi"] = du["lich_ca_doi"]
+		# Codex #637: chặn ngay lúc gửi nếu đổi xong có người bị hai ca chồng giờ (bước duyệt
+		# cuối kiểm lại lần nữa vì lịch có thể đã đổi trong lúc chờ).
+		doi = [(lich.name, du["nguoi_nhan"])] + ([(du["lich_ca_doi"], hs.nhan_vien)] if loai == "doi_ca" else [])
+		_kiem_trung_khi_doi(doi, [x[0] for x in doi])
 	doc = _tao(gt)
 	_nk(doc, "Gửi yêu cầu")
 	doc.save(ignore_permissions=True)
@@ -532,12 +536,47 @@ def _ap_dung(doc):
 	elif doc.loai == "bo_sung":
 		_ap_bo_sung(doc)
 	elif doc.loai == "lam_thay":
+		_kiem_trung_khi_doi([(doc.lich_ca, doc.nguoi_nhan)], [doc.lich_ca])
 		_doi_nguoi(doc.lich_ca, doc.nguoi_nhan, doc.nguoi_nhan_ten)
 	elif doc.loai == "doi_ca":
 		a = frappe.db.get_value(L, doc.lich_ca, ["nhan_vien", "ho_ten"], as_dict=True)
 		b = frappe.db.get_value(L, doc.lich_ca_doi, ["nhan_vien", "ho_ten"], as_dict=True)
+		_kiem_trung_khi_doi([(doc.lich_ca, b.nhan_vien), (doc.lich_ca_doi, a.nhan_vien)], [doc.lich_ca, doc.lich_ca_doi])
 		_doi_nguoi(doc.lich_ca, b.nhan_vien, b.ho_ten)
 		_doi_nguoi(doc.lich_ca_doi, a.nhan_vien, a.ho_ten)
+
+
+def trung_khi_doi(doi, lich, bo):
+	"""THUẦN: sau khi đổi người, có ai bị hai ca chồng giờ không. doi: [(mã dòng, người mới)];
+	lich: các dòng lịch quanh ngày đó của những người liên quan (dict có ma, nhan_vien, ngay,
+	gio_vao, gio_ra, trang_thai); bo: các dòng đang được đổi (không so với chính nó theo người cũ).
+	Trả (tên người, dòng trùng) hoặc None."""
+	theo_ma = {r["ma"]: r for r in lich}
+	con = [r for r in lich if r["ma"] not in bo]
+	sau = [dict(theo_ma[m], nhan_vien=nv) for m, nv in doi if m in theo_ma]
+	for r in sau:
+		t = cc.trung_gio(r, con + [x for x in sau if x["ma"] != r["ma"]])
+		if t:
+			return r["nhan_vien"], t
+	return None
+
+
+def _kiem_trung_khi_doi(doi, bo):
+	"""Đọc lịch hiện tại của người nhận SAU khoá dòng (Codex #637: duyệt làm thay, đổi ca không
+	được tạo hai ca chồng giờ cho một người)."""
+	nv = list({x[1] for x in doi} | {frappe.db.get_value(cc.DT_LICH, m, "nhan_vien") for m in bo})
+	frappe.db.sql("select name from `tabEmployee` where name in %s for update", (tuple(nv),))
+	ngay_ds = [cc.ngay(frappe.db.get_value(cc.DT_LICH, m, "ngay")) for m in bo]
+	lich = [dict(r, ma=r.name) for r in cc.dong_lich({"nhan_vien": ["in", nv], "trang_thai": ["!=", cc.HUY],
+		"ngay": ["between", [min(ngay_ds) - datetime.timedelta(days=1), max(ngay_ds) + datetime.timedelta(days=1)]]})]
+	for m in bo:
+		if m not in {x["ma"] for x in lich}:
+			lich.append(dict(frappe.db.get_value(cc.DT_LICH, m, cc.F_LICH, as_dict=True), ma=m))
+	t = trung_khi_doi(doi, lich, bo)
+	if t:
+		ten = frappe.db.get_value("Employee", t[0], "employee_name") or t[0]
+		frappe.throw("%s đã có %s %s - %s cùng giờ nên không đổi được. Từ chối yêu cầu hoặc sửa lịch trước." % (
+			ten, t[1].get("ten_ca") or "ca", t[1]["gio_vao"], t[1]["gio_ra"]))
 
 
 def _doi_nguoi(lich_ma, nv, ten):
@@ -552,11 +591,11 @@ def _ap_bo_sung(doc):
 	if doc.lich_ca:
 		l = frappe.get_doc(cc.DT_LICH, doc.lich_ca)
 		bd, kt = cc.khung_ca(l.ngay, l.gio_vao, l.gio_ra)
+		# Cùng một luật dựng giờ với Sửa giờ của quản lý (cc.gio_sua).
 		if doc.gio_vao:
-			gt["sua_vao"] = datetime.datetime.combine(bd.date(), datetime.time(0)) + datetime.timedelta(minutes=cc.phut(doc.gio_vao))
+			gt["sua_vao"] = cc.gio_sua(bd, doc.gio_vao)
 		if doc.gio_ra:
-			r = datetime.datetime.combine(bd.date(), datetime.time(0)) + datetime.timedelta(minutes=cc.phut(doc.gio_ra))
-			gt["sua_ra"] = r + datetime.timedelta(days=1) if r < bd else r
+			gt["sua_ra"] = cc.gio_sua(bd, doc.gio_ra, True)
 		cc._ghi_dong(l.name, gt)
 	else:
 		# Ngày không có ca: thành ca phát sinh đã duyệt với giờ đề nghị.

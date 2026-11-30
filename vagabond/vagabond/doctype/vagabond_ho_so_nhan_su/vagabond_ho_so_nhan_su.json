@@ -3,7 +3,7 @@
  "name": "Vagabond Ho So Nhan Su",
  "module": "Vagabond",
  "engine": "InnoDB",
- "modified": "2026-11-30 20:00:00.000000",
+ "modified": "2026-12-01 09:00:00.000000",
  "autoname": "HSNS-.YY.-.MM.-.####",
  "track_changes": 0,
  "title_field": "ho_ten",
@@ -150,6 +150,18 @@
    "fieldname": "loai_nv",
    "fieldtype": "Data",
    "label": "Loại nhân viên",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tv_ipos",
+   "fieldtype": "Data",
+   "label": "Thử việc theo iPOS",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tv_ipos_xong",
+   "fieldtype": "Date",
+   "label": "Ngày ghi nhận hết thử việc (iPOS)",
    "read_only": 1
   },
   {
@@ -442,6 +454,8 @@
   "chi_nhanh",
   "chuc_vu",
   "loai_nv",
+  "tv_ipos",
+  "tv_ipos_xong",
   "sec_cb",
   "ngay_sinh",
   "gioi_tinh",

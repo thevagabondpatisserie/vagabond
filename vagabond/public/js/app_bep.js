@@ -6436,6 +6436,8 @@ function vclMo(x) {
      quản lý tuyển dụng (nhắc người mới chưa gửi) mở phiếu onboard, không mở giấy tờ. */
   if (l === 'ho_so_nv') return go(function () { return x.mo === 'onboard' ? scrObPhieu(x.ung_vien) : scrHsns(x.ma); });
   /* v702: phiếu đánh giá thử việc đúng bước của người xem (thu_viec.viec). */
+  /* v703: dòng Theo dõi thử việc trên iPOS mở ô Nhân viên ở nhóm thử việc. */
+  if (l === 'thu_viec' && x.mo === 'nv') { nvLocS.nhom = 'thu_viec'; return go(scrNv); }
   if (l === 'thu_viec') return go(function () { return scrDgtv(x.ma); });
   /* v703: yêu cầu nhân sự: người duyệt mở ô Duyệt; người nhận đổi ca, làm thay mở Lịch làm việc. */
   if (l === 'yeu_cau_ns') { if (x.mo === 'lich') { llvS.nguon = 'cho_toi'; return go(scrLlv); } return go(scrNsDuyet); }
@@ -81404,6 +81406,11 @@ function nvMo(r) {
     viec.push({ value: 'dg', label: r.danh_gia ? 'Mở đánh giá thử việc' : 'Đánh giá thử việc sớm', phu: r.danh_gia ? r.chu : 'Hệ thống tự tạo phiếu trước khi hết thử việc; mở sớm nếu cần', icon: '⭐' });
   }
   if (r.onboard) viec.push({ value: 'ob', label: 'Mở phiếu onboard', phu: 'Ngày bắt đầu, lương, thời gian thử việc', icon: '🧑‍💼' });
+  /* v703 Codex #637: người còn thử việc theo iPOS: Phòng Nhân sự ghi nhận khi iPOS hết kỳ. */
+  if (r.tv_ipos && +(nvKq || {}).ghi_nhan_tv) {
+    viec.push({ value: 'tvct', label: 'Ghi nhận đã chính thức', phu: 'Theo iPOS hết kỳ thử việc. Không gửi email, không tạo phiếu đánh giá', icon: '✅' });
+    viec.push({ value: 'tvnghi', label: 'Ghi nhận đã nghỉ việc', phu: 'Thử việc không đạt hoặc đã nghỉ trên iPOS', icon: '⛔' });
+  }
   if (r.ho_so && +r.chua_tk && +(nvKq || {}).chuyen_ho_so) viec.push({ value: 'tk', label: 'Mời tạo tài khoản app', phu: 'Tạo tài khoản theo email trên hồ sơ và gửi email mời hoàn thiện hồ sơ', icon: '✉️' });
   if (!viec.length) { toast('Người này chưa có hồ sơ nhân sự trên app. Phòng Nhân sự chuyển hồ sơ từ iPOS HRM ở ô Nhân viên.', 4500); return; }
   sheet(r.ho_ten, viec, '', function (it) {
@@ -81411,7 +81418,21 @@ function nvMo(r) {
     else if (it.value === 'dg') go(function () { return r.danh_gia ? scrDgtv(r.danh_gia) : scrDgtv('', r.onboard); });
     else if (it.value === 'ob') go(function () { return scrObPhieu('', r.onboard); });
     else if (it.value === 'tk') nvMoiTk(r);
+    else if (it.value === 'tvct' || it.value === 'tvnghi') nvGhiTv(r, it.value === 'tvct' ? 'chinh_thuc' : 'nghi');
   });
+}
+
+async function nvGhiTv(r, kq) {
+  var ngay = await hoiNgay((nvKq || {}).hom_nay || '', kq === 'chinh_thuc' ? 'Ngày chính thức theo iPOS' : 'Ngày nghỉ việc theo iPOS');
+  if (!ngay) return;
+  if (!await hoiCo(kq === 'chinh_thuc' ? 'Ghi nhận ' + r.ho_ten + ' chính thức?' : 'Ghi nhận ' + r.ho_ten + ' đã nghỉ việc?',
+    (kq === 'chinh_thuc' ? 'Hồ sơ Nhân viên ghi ngày chính thức ' : 'Hồ sơ Nhân viên chuyển sang Đã nghỉ từ ') + obDmy(ngay) + '. Không gửi email.',
+    kq === 'chinh_thuc' ? 'Ghi nhận chính thức' : 'Ghi nhận đã nghỉ', kq !== 'chinh_thuc')) return;
+  try {
+    await api('vagabond.thu_viec.ghi_nhan_tv', { ho_so: r.ho_so, ket_qua: kq, ngay: ngay });
+    toast('Đã ghi nhận.', 3000);
+    nvKq = null; go(scrNv, true);
+  } catch (e) { toast(errMsg(e), 5000); }
 }
 
 async function nvMoiTk(r) {
@@ -81560,7 +81581,9 @@ function chsBang(kq, hn) {
   var hN = CHS_NAM.map(function (x) { return chip('data-chsnam="' + x.k + '"', x.t, chsLoc(dN, { nam: x.k }, hn).length, (loc.nam || '') === x.k, '#075985'); }).join('');
   var dem = kq.dem || {};
   var tom = '<div class="card" style="padding:12px 16px;font-size:14px;color:var(--ui-text-2,#475467);line-height:1.55">Tệp có <b>' + money(dem.tong) + '</b> dòng: ' +
-    money(dem.se_tao) + ' sẽ tạo, ' + money(dem.da_co) + ' đã có trên app (không ghi đè), ' + money(dem.bo_qua) + ' bỏ qua.</div>';
+    money(dem.se_tao) + ' sẽ tạo, ' + money(dem.da_co) + ' đã có trên app (không ghi đè), ' + money(dem.bo_qua) + ' bỏ qua.' +
+    (+dem.dang_tv ? '<br>' + money(dem.dang_tv) + ' người còn thử việc hoặc chưa rõ trên iPOS: hệ thống không đổi thành Chính thức, ' +
+      'Phòng Nhân sự theo dõi tới hết kỳ trên iPOS rồi ghi nhận ở ô Nhân viên.' : '') + '</div>';
   var tenBp = {};
   (kq.ds_bo_phan || []).forEach(function (b) { tenBp[b.ma] = b.ten; });
   var bpTh = (kq.bo_phan || []).length ? '<div class="card" style="padding:12px 16px"><div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">Bộ phận trên app</div>' +
@@ -81588,7 +81611,8 @@ function chsBang(kq, hn) {
         '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828);overflow-wrap:anywhere">' + h(r.ho_ten || '(không tên)') + '</div>' +
         '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:2px;overflow-wrap:anywhere">' + h([r.ma_ipos, r.bo_phan_ipos, r.chi_nhanh, r.ngay_vao ? 'vào ' + obDmy(r.ngay_vao) : ''].filter(Boolean).join(' · ')) + '</div>' +
         (phu ? '<div style="font-size:13px;margin-top:2px;color:' + (r.kq === 'bo_qua' ? '#b42318' : 'var(--ui-text-2,#475467)') + '">' + h(phu) + '</div>' : '') +
-        '<div style="margin-top:6px">' + dgChip(co && bo ? 'Không chuyển' : chuKq[r.kq], co && bo ? 'x' : mauKq[r.kq]) + '</div></div>' +
+        '<div style="margin-top:6px;display:flex;flex-direction:row;flex-wrap:wrap;gap:6px">' + dgChip(co && bo ? 'Không chuyển' : chuKq[r.kq], co && bo ? 'x' : mauKq[r.kq]) +
+        (co && r.thu_viec && r.thu_viec !== 'Chính thức' ? dgChip(r.thu_viec === 'Đang thử việc' ? 'Thử việc iPOS' : 'Chưa rõ thử việc', 'y') : '') + '</div></div>' +
         (co ? '<label style="flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;cursor:pointer" aria-label="Chuyển ' + h(r.ho_ten) + '">' +
           '<input type="checkbox" data-chsbo="' + h(r.ma_ipos) + '"' + (bo ? '' : ' checked') + ' style="width:24px;height:24px;accent-color:#0d9488"></label>' : '') + '</div>';
     }).join('') + '</div>';
@@ -82366,6 +82390,12 @@ function bcVe() {
     return ccNutChip('data-bccd="' + x[0] + '"', x[1], null, s.che_do === x[0], '#0f2b46');
   }).join('');
   var html = '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' + ccNhanHang('Khoảng ngày') + ccHang(hC);
+  /* v703 Codex #637: chọn tháng để xem, khoá và xuất đúng kỳ (đầu tháng mới vẫn khoá được tháng trước). */
+  if (kq.che_do === 'thang' && kq.thang) {
+    html += ccNhanHang('Kỳ công') + ccHang(bcCacThang(kq.hom_nay || '', 4).map(function (m) {
+      return ccNutChip('data-bcthang="' + m + '"', 'Tháng ' + m.slice(5) + '/' + m.slice(0, 4), null, kq.thang === m, '#0f2b46');
+    }).join(''));
+  }
   var footer = '';
   if (kq.che_do === 'hom_nay') {
     var dem = kq.dem || {}, dong = kq.dong || [];
@@ -82427,8 +82457,20 @@ async function bcSuaGio(r) {
   catch (er) { toast(errMsg(er), 5000); }
 }
 
+function bcCacThang(homNay, so) {
+  /* THUẦN: tháng hiện tại và các tháng trước, dạng YYYY-MM, mới nhất trước. */
+  var y = +String(homNay).slice(0, 4), m = +String(homNay).slice(5, 7), ra = [];
+  if (!y || !m) return ra;
+  for (var i = 0; i < so; i++) {
+    ra.push(y + '-' + (m < 10 ? '0' : '') + m);
+    m -= 1; if (m < 1) { m = 12; y -= 1; }
+  }
+  return ra;
+}
+
 async function bcBam(e) {
   var t, kq = bcKq || {};
+  if ((t = e.target.closest('[data-bcthang]'))) { bcS.thang = t.getAttribute('data-bcthang'); bcS.loc = ''; go(scrBangCong, true); return; }
   if ((t = e.target.closest('[data-bccd]'))) { bcS.che_do = t.getAttribute('data-bccd'); bcS.loc = ''; go(scrBangCong, true); return; }
   if ((t = e.target.closest('[data-bcloc]'))) { var v = t.getAttribute('data-bcloc'); bcS.loc = bcS.loc === v && kq.che_do === 'hom_nay' ? '' : v; bcVe(); return; }
   if ((t = e.target.closest('[data-bcbp]'))) { bcS.bp = t.getAttribute('data-bcbp'); bcVe(); return; }

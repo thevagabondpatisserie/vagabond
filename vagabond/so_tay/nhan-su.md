@@ -439,6 +439,23 @@ Từ khoá: chuyển hồ sơ, iPOS HRM, nhân viên cũ, xuất excel, mời t�
 - Không chuyển lương, dân tộc, tôn giáo. Không sửa gì bên iPOS. Tệp không lưu lên app.
 - Chạy lại cùng tệp không tạo trùng; người đã có trên app không bị ghi đè.
 - Mỗi người nhận việc Kiểm tra và bổ sung hồ sơ nhân sự trong Việc cần làm.
+- Người còn thử việc trên iPOS: trước khi chuyển, lọc Đang thử việc trên iPOS và ghi lại số người. Sau khi chuyển, họ hiện chip vàng Thử việc iPOS (hoặc Chưa rõ thử việc), KHÔNG hiện Chính thức, không có phiếu đánh giá, không gửi email.
+
+## Ghi nhận hết thử việc của người chuyển từ iPOS
+Từ khoá: thử việc iPOS, ghi nhận chính thức, hết thử việc, người cũ thử việc
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Phòng Nhân sự (chưa có tài khoản Phòng Nhân sự thì Kế toán, giám đốc) | Nhân sự, Nhân viên, chip Thử việc | [[Ghi nhận đã chính thức]], [[Ghi nhận đã nghỉ việc]] |
+
+**Các bước**
+1. Việc cần làm có dòng Theo dõi thử việc trên iPOS cho từng người. Phòng Nhân sự theo dõi tới hết kỳ trên iPOS theo điều kiện cũ.
+2. Khi iPOS hết kỳ: mở Nhân viên, chạm tên người có chip Thử việc iPOS.
+3. Chọn [[Ghi nhận đã chính thức]] (hoặc [[Ghi nhận đã nghỉ việc]]), chọn ngày theo iPOS, xác nhận.
+
+**Lưu ý**
+- Hệ thống không tự đổi số ca, số giờ thành ngày và không tự chuyển Chính thức.
+- Ghi nhận không gửi email, không tạo phiếu đánh giá. Dòng việc tự hết sau khi ghi nhận.
 
 ## Chấm công: vào ca, ra ca
 Từ khoá: chấm công, vào ca, ra ca, wifi công ty, định vị, chụp ảnh, thiết bị mới
@@ -518,7 +535,7 @@ Từ khoá: bảng chấm công, bảng công tháng, sửa giờ chấm, khoá 
 **Các bước**
 1. Chip Hôm nay: bấm ô Đã vào, Đi muộn, Chưa chấm, Nghỉ phép để lọc.
 2. Chạm một người để sửa giờ (ghi lý do). Giờ sửa dùng để tính công.
-3. Chip Tháng: mặc định chỉ người Cần xem. Kế toán bấm [[Khoá kỳ tháng]] rồi [[Xuất gửi Phòng Nhân sự]].
+3. Chip Tháng: mặc định chỉ người Cần xem. Hàng Kỳ công chọn tháng (tháng này và ba tháng trước), đầu tháng mới vẫn khoá được tháng trước. Kế toán bấm [[Khoá kỳ tháng]] rồi [[Xuất gửi Phòng Nhân sự]].
 
 **Lưu ý**
 - Tệp xuất có công, giờ, đi muộn, về sớm, quên chấm, nghỉ; không có ảnh, vị trí, lương.

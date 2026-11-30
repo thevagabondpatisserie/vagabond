@@ -31,6 +31,12 @@ function bcVe() {
     return ccNutChip('data-bccd="' + x[0] + '"', x[1], null, s.che_do === x[0], '#0f2b46');
   }).join('');
   var html = '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' + ccNhanHang('Khoảng ngày') + ccHang(hC);
+  /* v703 Codex #637: chọn tháng để xem, khoá và xuất đúng kỳ (đầu tháng mới vẫn khoá được tháng trước). */
+  if (kq.che_do === 'thang' && kq.thang) {
+    html += ccNhanHang('Kỳ công') + ccHang(bcCacThang(kq.hom_nay || '', 4).map(function (m) {
+      return ccNutChip('data-bcthang="' + m + '"', 'Tháng ' + m.slice(5) + '/' + m.slice(0, 4), null, kq.thang === m, '#0f2b46');
+    }).join(''));
+  }
   var footer = '';
   if (kq.che_do === 'hom_nay') {
     var dem = kq.dem || {}, dong = kq.dong || [];
@@ -92,8 +98,20 @@ async function bcSuaGio(r) {
   catch (er) { toast(errMsg(er), 5000); }
 }
 
+function bcCacThang(homNay, so) {
+  /* THUẦN: tháng hiện tại và các tháng trước, dạng YYYY-MM, mới nhất trước. */
+  var y = +String(homNay).slice(0, 4), m = +String(homNay).slice(5, 7), ra = [];
+  if (!y || !m) return ra;
+  for (var i = 0; i < so; i++) {
+    ra.push(y + '-' + (m < 10 ? '0' : '') + m);
+    m -= 1; if (m < 1) { m = 12; y -= 1; }
+  }
+  return ra;
+}
+
 async function bcBam(e) {
   var t, kq = bcKq || {};
+  if ((t = e.target.closest('[data-bcthang]'))) { bcS.thang = t.getAttribute('data-bcthang'); bcS.loc = ''; go(scrBangCong, true); return; }
   if ((t = e.target.closest('[data-bccd]'))) { bcS.che_do = t.getAttribute('data-bccd'); bcS.loc = ''; go(scrBangCong, true); return; }
   if ((t = e.target.closest('[data-bcloc]'))) { var v = t.getAttribute('data-bcloc'); bcS.loc = bcS.loc === v && kq.che_do === 'hom_nay' ? '' : v; bcVe(); return; }
   if ((t = e.target.closest('[data-bcbp]'))) { bcS.bp = t.getAttribute('data-bcbp'); bcVe(); return; }

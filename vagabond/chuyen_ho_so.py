@@ -190,6 +190,26 @@ def chuan_ban_ghi(r):
 	}
 
 
+# Trạng thái thử việc mang sang (Codex #637, 30/11/2026): tệp iPOS chỉ có chữ trạng thái, không có
+# ngày hết thử việc. Người còn thử việc KHÔNG bị coi là Chính thức, KHÔNG tự tạo phiếu đánh giá,
+# KHÔNG quy ra ngày: Phòng Nhân sự theo dõi tới hết kỳ trên iPOS theo điều kiện cũ rồi ghi nhận.
+TV_DANG = "Đang thử việc"
+TV_CHINH = "Chính thức"
+TV_CHUA_RO = "Chưa rõ"
+
+
+def tinh_trang_tv(chu):
+	"""THUẦN: chữ cột "Trạng thái thử việc" của iPOS thành một trong ba trạng thái."""
+	k = khong_dau(chu)
+	if not k:
+		return TV_CHUA_RO
+	if "chinh thuc" in k and "chua" not in k:
+		return TV_CHINH
+	if "thu viec" in k:
+		return TV_DANG
+	return TV_CHUA_RO
+
+
 def khop_bo_phan(ten_ipos, bo_phan_erp):
 	"""THUẦN: đoán bộ phận app cho tên bộ phận iPOS (so không dấu, khớp đúng hoặc chứa nhau).
 	bo_phan_erp: danh sách (mã, tên). Nhiều bộ phận cùng khớp thì không đoán (trả "")."""
@@ -257,6 +277,7 @@ def ke_hoach(ban_ghi, theo_ma, theo_email, bo_phan_erp, ban_do_bp=None):
 			"ngay_vao": b["ngay_vao"], "kq": kq, "ly_do": ly_do,
 			"khac": khac_biet(b, cu) if cu else [], "ho_so": (cu or {}).get("name", ""),
 			"thieu": [TEN_O[o] for o in ("ngay_sinh", "so_cccd", "so_tai_khoan") if not b.get(o)] if kq == SE_TAO else [],
+			"thu_viec": tinh_trang_tv(b["thu_viec"]),
 		})
 	bo_phan = []
 	for ten, so in sorted(bp_ipos.items()):
@@ -265,7 +286,15 @@ def ke_hoach(ban_ghi, theo_ma, theo_email, bo_phan_erp, ban_do_bp=None):
 	dem = {k: sum(1 for d in dong if d["kq"] == k) for k in (SE_TAO, DA_CO, BO_QUA)}
 	dem["tong"] = len(dong)
 	dem["thieu_bp"] = sum(1 for b in bo_phan if not b["chon"])
+	dem["dang_tv"] = sum(1 for d in dong if d["kq"] == SE_TAO and d["thu_viec"] != TV_CHINH)
 	return {"dong": dong, "dem": dem, "bo_phan": bo_phan}
+
+
+def dong_duoc_chon(ban_ghi, dong, ma):
+	"""THUẦN: bản ghi đúng DÒNG mà kế hoạch chấp nhận ("Sẽ tạo") cho mã này, theo số dòng Excel.
+	Tệp có hai dòng cùng mã thì dòng sau (bị Bỏ qua) không bao giờ được dùng (Codex #637)."""
+	so = next(d["so_dong"] for d in dong if d["ma_ipos"] == ma and d["kq"] == SE_TAO)
+	return chuan_ban_ghi(next(r for r in ban_ghi if r.get("so_dong") == so))
 
 
 def kiem_chon(chon, dong):
@@ -401,10 +430,9 @@ def lam_chuyen(tep, chon, ban_do_bp, chi_hs=None):
 		for ten, m in ban_do.items():
 			if m and m not in bp_co:
 				frappe.throw("Bộ phận chọn cho %s không còn trên app. Chạy thử lại rồi chọn lại." % ten)
-		theo_ma = {chuan_ban_ghi(r)["ma_ipos"]: chuan_ban_ghi(r) for r in ban_ghi}
 		tao = []
 		for m in ma:
-			b = theo_ma[m]
+			b = dong_duoc_chon(ban_ghi, kh["dong"], m)
 			tao.append(_tao_mot(b, ban_do.get(b["bo_phan_ipos"]) or None))
 	finally:
 		frappe.db.sql("select release_lock(%s)", (KHOA,))
@@ -441,7 +469,7 @@ def _tao_mot(b, bo_phan):
 		"ngay_sinh": b["ngay_sinh"] or None, "gioi_tinh": b["gioi_tinh"], "noi_o": b["noi_o"], "thuong_tru": b["thuong_tru"],
 		"so_cccd": b["so_cccd"], "ngay_cap": b["ngay_cap"] or None, "ngan_hang": b["ngan_hang"],
 		"so_tai_khoan": b["so_tai_khoan"], "sdt_khan_cap": b["sdt_khan_cap"], "hon_nhan": b["hon_nhan"],
-		"ma_so_thue": b["ma_so_thue"],
+		"ma_so_thue": b["ma_so_thue"], "tv_ipos": tinh_trang_tv(b["thu_viec"]),
 	})
 	hs_m._ghi_nk(doc, "Chuyển từ iPOS HRM", "Mã %s" % b["ma_ipos"])
 	doc.flags.vgb_ho_so = True

@@ -21,6 +21,8 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
 - Cài đặt chấm công: điểm làm, ca, loại nghỉ, người phụ trách
 - Nhân viên: danh sách, thử việc sắp hết
+- Ghi nhận hết thử việc của người chuyển từ iPOS
+- Biên tập web: kích thước và khẩu phần của từng bánh
 
 ## v702
 - Đánh giá thử việc và báo Phòng Nhân sự ký hợp đồng

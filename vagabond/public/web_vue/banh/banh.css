@@ -193,6 +193,12 @@ body{padding-top:0!important}
 .size.on b{color:var(--cyan)}
 .size span{display:block;font-size:13px;color:var(--fog-2);margin-top:4px;letter-spacing:.05em}
 .size em{display:block;font-size:13px;color:var(--cyan);font-style:normal;margin-top:5px;letter-spacing:.05em}
+/* v703 (Minh Vũ): kích thước từng size, ô Size bánh của bánh một cỡ. */
+.size .size-kt{margin-top:2px}
+.size-hop{display:flex;flex-direction:column;gap:4px;margin-top:12px;padding:12px 14px;border:1px solid var(--line);max-width:340px}
+.size-hop .size-hop-nhan{font-size:13px;color:var(--fog-2);letter-spacing:.08em;text-transform:uppercase}
+.size-hop b{font-family:var(--sans);font-weight:500;font-size:16px;letter-spacing:.02em}
+.size-hop span{font-size:14px;color:var(--fog-2)}
 .fine{font-size:13px;color:var(--fog-2);line-height:1.8;margin-top:16px}
 .acc{list-style:none;margin-top:14px;border-top:1px solid var(--line-2)}
 .acc li{padding:12px 0;border-bottom:1px solid var(--line-2);display:flex;align-items:center;gap:14px;font-size:14.5px}

@@ -425,9 +425,13 @@ def thu_html(tieu_de, than):
 
 # ------------------------------------------------------------- ô Nhân viên
 
-def trang_thai_nv(e_status, het_thu_viec, ngay_chinh_thuc_emp, dg_tt, dg_kq, hom_nay):
+TV_IPOS_THEO_DOI = ("Đang thử việc", "Chưa rõ")
+
+
+def trang_thai_nv(e_status, het_thu_viec, ngay_chinh_thuc_emp, dg_tt, dg_kq, hom_nay, tv_ipos=None):
 	"""THUẦN: nhóm và chip của một người ở ô Nhân viên. Trả (nhóm, chữ, màu, dòng phụ).
-	Nhóm: thu_viec, chinh_thuc, nghi."""
+	Nhóm: thu_viec, chinh_thuc, nghi. tv_ipos: trạng thái thử việc mang sang từ iPOS (v703):
+	còn thử việc hoặc chưa rõ thì KHÔNG hiện Chính thức, Phòng Nhân sự theo dõi trên iPOS."""
 	het = _ngay(het_thu_viec)
 	if e_status == "Left" or (dg_tt == HOAN_TAT and dg_kq == KHONG_DAT):
 		return "nghi", "Đã nghỉ", "x", ""
@@ -442,6 +446,10 @@ def trang_thai_nv(e_status, het_thu_viec, ngay_chinh_thuc_emp, dg_tt, dg_kq, hom
 		if ma == "qua_han":
 			return "thu_viec", "Quá hạn đánh giá", "r", cau
 		return "thu_viec", "Thử việc", "y", cau
+	if tv_ipos == "Đang thử việc":
+		return "thu_viec", "Thử việc iPOS", "y", "Phòng Nhân sự theo dõi trên iPOS tới hết kỳ"
+	if tv_ipos == "Chưa rõ":
+		return "thu_viec", "Chưa rõ thử việc", "y", "Phòng Nhân sự xác nhận trạng thái trên iPOS"
 	return "chinh_thuc", "Chính thức", "g", ""
 
 
@@ -925,7 +933,47 @@ def viec(nguoi, vai, chi_ma=None):
 	if la_pns(vai) and co_tk:
 		for r in frappe.get_all(DT, filters=dict(loc0, trang_thai=DA_GUI), fields=F, order_by="modified asc", limit_page_length=0):
 			them(r, ("Ký hợp đồng chính thức" if r.ket_qua == DAT else "Kết thúc thử việc"), phu(r), "cho_pns")
+	# v703: người còn thử việc (hoặc chưa rõ) chuyển từ iPOS: người phụ trách là Phòng Nhân sự
+	# (chưa có tài khoản Phòng Nhân sự thì Kế toán, giám đốc). Không có ngày hết thử việc nên
+	# không tính hạn; mỗi người một dòng tới khi ghi nhận ở ô Nhân viên.
+	if (la_pns(vai) and co_tk) or (not co_tk and la_nguoi_duyet(vai)):
+		ra.extend(viec_tv_ipos(chi_hs=None if chi_ma is None else []))
 	return ra
+
+
+def viec_tv_ipos(chi_hs=None):
+	from vagabond import ho_so_nhan_su as hs_m
+	from vagabond import viec_tu_dong as vtd
+	loc = {"tv_ipos": ["in", list(TV_IPOS_THEO_DOI)], "nhan_vien": ["is", "set"]}
+	if chi_hs is not None:
+		loc["name"] = ["in", list(chi_hs) or [""]]
+	ra = []
+	for h in frappe.get_all(hs_m.DT, filters=loc, fields=["name", "ho_ten", "ten_bo_phan", "tv_ipos", "ngay_bat_dau", "nhan_vien"],
+			order_by="ngay_bat_dau asc", limit_page_length=0):
+		if frappe.db.get_value("Employee", h.nhan_vien, "status") != "Active":
+			continue
+		d = vtd.dong_viec("thu_viec", h.name, "Theo dõi thử việc trên iPOS" if h.tv_ipos == "Đang thử việc" else "Xác nhận thử việc trên iPOS",
+			" · ".join(x for x in (h.ho_ten, h.ten_bo_phan, "ghi nhận ở ô Nhân viên khi iPOS hết kỳ") if x), str(h.ngay_bat_dau or "")[:10], False)
+		d["tt"] = "cho_pns"
+		d["mo"] = "nv"
+		ra.append(d)
+	return ra
+
+
+def kiem_ghi_nhan_tv(tv_ipos, ket_qua, ngay, ngay_vao, hom_nay):
+	"""THUẦN: ghi nhận kết thúc thử việc của người chuyển từ iPOS. Trả lỗi hoặc ""."""
+	if tv_ipos not in TV_IPOS_THEO_DOI:
+		return "Người này không ở trạng thái thử việc theo dõi trên iPOS."
+	if ket_qua not in ("chinh_thuc", "nghi"):
+		return "Chọn Chính thức hoặc Đã nghỉ việc."
+	d = _ngay(ngay)
+	if not d:
+		return "Chọn ngày theo iPOS."
+	if _ngay(ngay_vao) and d < _ngay(ngay_vao):
+		return "Ngày phải sau ngày vào làm."
+	if d > _ngay(hom_nay):
+		return "Không ghi nhận ngày chưa tới."
+	return ""
 
 
 def co_viec(nguoi, vai):
@@ -940,6 +988,34 @@ def co_viec(nguoi, vai):
 def _kiem_nv(vai):
 	if not (la_nguoi_duyet(vai) or la_pns(vai)):
 		frappe.throw("Danh sách nhân viên chỉ mở cho Kế toán, giám đốc và Phòng Nhân sự.", frappe.PermissionError)
+
+
+@frappe.whitelist(methods=["POST"])
+def ghi_nhan_tv(ho_so=None, ket_qua=None, ngay=None):
+	"""v703: Phòng Nhân sự (hoặc Kế toán, giám đốc) ghi nhận người chuyển từ iPOS đã hết thử việc
+	theo iPOS: Chính thức (ghi ngày chính thức lên hồ sơ Nhân viên) hoặc Đã nghỉ việc (hồ sơ Nhân
+	viên Left). Không gửi email, không tạo phiếu đánh giá. Khoá dòng hồ sơ rồi mới đọc."""
+	vai = _vai()
+	if not (la_pns(vai) or la_nguoi_duyet(vai)):
+		frappe.throw("Chỉ Phòng Nhân sự, Kế toán và giám đốc ghi nhận được.", frappe.PermissionError)
+	from vagabond import ho_so_nhan_su as hs_m
+	if not ho_so or not frappe.db.sql("select name from `tab%s` where name=%%s for update" % hs_m.DT, (ho_so,)):
+		frappe.throw("Không thấy hồ sơ.")
+	h = frappe.db.get_value(hs_m.DT, ho_so, ["tv_ipos", "nhan_vien", "ngay_bat_dau"], as_dict=True)
+	loi = kiem_ghi_nhan_tv(h.tv_ipos, ket_qua, ngay, h.ngay_bat_dau, _hom_nay())
+	if loi:
+		frappe.throw(loi)
+	e = frappe.get_doc("Employee", h.nhan_vien)
+	if ket_qua == "chinh_thuc":
+		e.final_confirmation_date = _ngay(ngay)
+	else:
+		e.status = "Left"
+		e.relieving_date = _ngay(ngay)
+	e.flags.ignore_permissions = True
+	e.save(ignore_permissions=True)
+	frappe.db.set_value(hs_m.DT, ho_so, {"tv_ipos": "Chính thức" if ket_qua == "chinh_thuc" else "Đã nghỉ", "tv_ipos_xong": _ngay(ngay)},
+		update_modified=False)
+	return {"ok": 1}
 
 
 @frappe.whitelist()
@@ -958,7 +1034,7 @@ def danh_sach_nv(vai, chi_hs=None, chi_nv=None):
 	hn = _hom_nay()
 	loc_hs = {"name": ["in", list(chi_hs) or [""]]} if chi_hs is not None else {}
 	hs = frappe.get_all(hs_m.DT, filters=loc_hs, fields=["name", "ho_ten", "bo_phan", "ten_bo_phan", "ngay_bat_dau", "het_thu_viec",
-		"trang_thai", "nhan_vien", "onboard", "nguon", "nguoi_dung", "chi_nhanh"], limit_page_length=0)
+		"trang_thai", "nhan_vien", "onboard", "nguon", "nguoi_dung", "chi_nhanh", "tv_ipos"], limit_page_length=0)
 	loc_dg = {"onboard": ["in", [r.onboard for r in hs if r.onboard] or [""]]} if chi_hs is not None else {}
 	dg = {r.onboard: r for r in frappe.get_all(DT, filters=loc_dg, fields=["name", "onboard", "trang_thai", "ket_qua"], limit_page_length=0)}
 	loc_nv = {"name": ["in", list(chi_nv) or [""]]} if chi_nv is not None else {}
@@ -974,7 +1050,7 @@ def danh_sach_nv(vai, chi_hs=None, chi_nv=None):
 			da_emp.add(e.name)
 		d = dg.get(r.onboard)
 		nhom, chu, mau, phu = trang_thai_nv(e.status if e else "", r.het_thu_viec, e.final_confirmation_date if e else None,
-			d.trang_thai if d else "", d.ket_qua if d else "", hn)
+			d.trang_thai if d else "", d.ket_qua if d else "", hn, r.tv_ipos)
 		ra.append({"k": r.name, "ho_ten": r.ho_ten, "bo_phan": r.bo_phan or "", "ten_bo_phan": r.ten_bo_phan or "",
 			"ngay_vao": str(r.ngay_bat_dau or "")[:10], "het_thu_viec": str(r.het_thu_viec or "")[:10],
 			"nhom": nhom, "chu": chu, "mau": mau, "phu": phu,
@@ -982,7 +1058,8 @@ def danh_sach_nv(vai, chi_hs=None, chi_nv=None):
 			"xem_ho_so": 1 if xem_hs else 0, "onboard": r.onboard or "", "danh_gia": d.name if d else "",
 			"dg_tt": d.trang_thai if d else "",
 			"nhan_vien": e.name if e else "", "nguon": r.nguon or "", "chi_nhanh": r.chi_nhanh or "",
-			"chua_tk": 0 if r.nguoi_dung else 1})
+			"chua_tk": 0 if r.nguoi_dung else 1,
+			"tv_ipos": r.tv_ipos if (r.tv_ipos in TV_IPOS_THEO_DOI and nhom == "thu_viec") else ""})
 	for e in emp.values():
 		if e.name in da_emp:
 			continue
@@ -993,7 +1070,7 @@ def danh_sach_nv(vai, chi_hs=None, chi_nv=None):
 		ra.append({"k": e.name, "ho_ten": e.employee_name, "bo_phan": e.department or "", "ten_bo_phan": bp_ten.get(e.department, ""),
 			"ngay_vao": str(e.date_of_joining or "")[:10], "het_thu_viec": "", "nhom": nhom, "chu": chu, "mau": mau, "phu": phu,
 			"ho_so": "", "ho_so_nhan": [], "ho_so_duyet": 0, "xem_ho_so": 0, "onboard": "", "danh_gia": "", "dg_tt": "",
-			"nhan_vien": e.name, "nguon": "", "chi_nhanh": "", "chua_tk": 0})
+			"nhan_vien": e.name, "nguon": "", "chi_nhanh": "", "chua_tk": 0, "tv_ipos": ""})
 	ra.sort(key=lambda x: (x["ngay_vao"] or ""), reverse=True)
 	return {"dong": ra, "hom_nay": str(hn), "quyen_danh_gia": 1 if la_nguoi_duyet(vai) else 0,
-		"chuyen_ho_so": 1 if xem_hs else 0}
+		"chuyen_ho_so": 1 if xem_hs else 0, "ghi_nhan_tv": 1 if (la_pns(vai) or la_nguoi_duyet(vai)) else 0}

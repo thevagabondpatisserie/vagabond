@@ -207,6 +207,60 @@ def _bang():
 	dung("không có cột ảnh, vị trí, lương", not any(x in " ".join(bx[0]).lower() for x in ("ảnh", "vị trí", "lương")))
 
 
+@ca("v703 Codex #637: sửa giờ dựng từ ngày bắt đầu ca; ca qua đêm ra 23:00 cùng ngày, 06:00 hôm sau; vào sớm 07:30 ca 08:00 cùng ngày; Bảng công và Bổ sung công dùng chung")
+def _gio_sua():
+	import datetime as dt
+	bd, kt = cc.khung_ca("2026-11-10", "22:00", "06:00")
+	la("ra 23:00", cc.gio_sua(bd, "23:00", True), dt.datetime(2026, 11, 10, 23, 0))
+	la("ra 06:00", cc.gio_sua(bd, "06:00", True), dt.datetime(2026, 11, 11, 6, 0))
+	la("vào 21:45", cc.gio_sua(bd, "21:45"), dt.datetime(2026, 11, 10, 21, 45))
+	la("vào 00:30", cc.gio_sua(bd, "00:30"), dt.datetime(2026, 11, 11, 0, 30))
+	bd2, _k = cc.khung_ca("2026-11-10", "08:00", "16:00")
+	la("vào sớm", cc.gio_sua(bd2, "07:30"), dt.datetime(2026, 11, 10, 7, 30))
+	la("ra 16:20", cc.gio_sua(bd2, "16:20", True), dt.datetime(2026, 11, 10, 16, 20))
+	la("sai dạng", cc.gio_sua(bd2, "25:00"), None)
+	for tep, ham in (("cham_cong.py", "def sua_gio("), ("yeu_cau_ns.py", "def _ap_bo_sung(")):
+		n = (GOC / "vagabond" / tep).read_text()
+		t = n[n.index(ham):]
+		t = t[:t.index("\ndef ", 5)]
+		dung(tep + " dùng gio_sua", "gio_sua(" in t and "timedelta(minutes=" not in t)
+
+
+@ca("v703 Codex #637: Bảng công chọn được tháng trước để xem, khoá, xuất; tháng sai dạng hoặc sau tháng này bị chặn")
+def _thang():
+	import datetime as dt
+	hn = dt.date(2026, 12, 1)
+	la("trống là tháng này", cc.thang_xem("", hn), dt.date(2026, 12, 1))
+	la("tháng trước", cc.thang_xem("2026-11", hn), dt.date(2026, 11, 1))
+	la("năm trước", cc.thang_xem("2025-12", hn), dt.date(2025, 12, 1))
+	la("sau tháng này", cc.thang_xem("2027-01", hn), None)
+	la("sai dạng", [cc.thang_xem(x, hn) for x in ("2026-13", "11/2026", "2026-1")], [None, None, None])
+
+
+@ca("v703 Codex #637: duyệt làm thay, đổi ca không tạo hai ca chồng giờ cho người nhận; ca không chồng thì được")
+def _doi_trung():
+	l = [
+		{"ma": "L1", "nhan_vien": "NV-A", "ngay": "2026-12-02", "gio_vao": "06:00", "gio_ra": "14:00", "trang_thai": cc.DA_GUI},
+		{"ma": "L2", "nhan_vien": "NV-B", "ngay": "2026-12-02", "gio_vao": "10:00", "gio_ra": "18:00", "trang_thai": cc.DA_GUI},
+		{"ma": "L3", "nhan_vien": "NV-C", "ngay": "2026-12-02", "gio_vao": "15:00", "gio_ra": "22:00", "trang_thai": cc.DA_GUI},
+		{"ma": "L4", "nhan_vien": "NV-B", "ngay": "2026-12-02", "gio_vao": "06:00", "gio_ra": "09:00", "trang_thai": cc.HUY},
+	]
+	t = yc.trung_khi_doi([("L1", "NV-B")], l, ["L1"])
+	dung("làm thay chồng giờ bị chặn", t is not None and t[0] == "NV-B" and t[1]["ma"] == "L2")
+	la("làm thay không chồng giờ", yc.trung_khi_doi([("L1", "NV-C")], l, ["L1"]), None)
+	la("đổi chéo hai ca của nhau là được", yc.trung_khi_doi([("L1", "NV-B"), ("L2", "NV-A")], l, ["L1", "L2"]), None)
+	n = (GOC / "vagabond" / "yeu_cau_ns.py").read_text()
+	ap = n[n.index("def _ap_dung("):]
+	ap = ap[:ap.index("\ndef ", 5)]
+	dung("bước duyệt kiểm trước khi đổi người", ap.count("_kiem_trung_khi_doi(") == 2 and ap.index("_kiem_trung_khi_doi(") < ap.index("_doi_nguoi("))
+	g = n[n.index("def _gui("):]
+	g = g[:g.index("\ndef ", 5)]
+	dung("lúc gửi cũng kiểm", "_kiem_trung_khi_doi(" in g)
+	k = n[n.index("def _kiem_trung_khi_doi("):]
+	k = k[:k.index("\ndef ", 5)]
+	dung("khoá người rồi mới đọc lịch", k.index("for update") < k.index("dong_lich("))
+
+
 @ca("v703 xếp lịch: trùng giờ cùng người bị chặn, khác người hoặc không chồng giờ thì được; ca qua đêm chồng sang ngày sau")
 def _trung():
 	cu = [{"ma": "x", "nhan_vien": "N1", "ngay": "2026-12-01", "gio_vao": "06:00", "gio_ra": "14:30", "trang_thai": cc.DA_GUI}]

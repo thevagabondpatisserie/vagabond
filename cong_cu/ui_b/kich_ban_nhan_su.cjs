@@ -206,6 +206,19 @@ module.exports = [
     du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong(null), 'vagabond.cham_cong.lich_toi': { message: LLV } } },
   { ten: 'duyet-ns', cho: '.gwrap', mo: moNhanSu('NSDY'), du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong(null), 'vagabond.yeu_cau_ns.ds_duyet': { message: DYNS } } },
   { ten: 'xep-lich', cho: '.gwrap', mo: moNhanSu('NSXL'), du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong(null), 'vagabond.cham_cong.xep_lich_xem': { message: XLNS } } },
+  { ten: 'nhan-vien-thu-viec-ipos', cho: '.gwrap', mo: async function (t) { await moNhanSu('NSNV')(t); await t.click('[data-nvdong="0"]'); await t.waitForTimeout(1200); },
+    du_lieu: { 'vagabond.thu_viec.nhan_vien': { message: { hom_nay: '2026-12-01', quyen_danh_gia: 1, chuyen_ho_so: 1, ghi_nhan_tv: 1, dong: [
+      nvDong('Trần Mẫu Thư', 'QUAY', 'Quầy', '2026-11-05', '', 'thu_viec', 'Thử việc iPOS', 'y', 'Phòng Nhân sự theo dõi trên iPOS tới hết kỳ',
+        { onboard: '', nguon: 'iPOS HRM', chi_nhanh: 'Điểm Mẫu', chua_tk: 0, tv_ipos: 'Đang thử việc', nhan_vien: 'E-9' }),
+      nvDong('Vũ Ngọc Ánh', 'BEP', 'Bếp bánh', '2025-09-01', '', 'chinh_thuc', 'Chính thức', 'g', '', { onboard: '', nguon: 'iPOS HRM', nhan_vien: 'E-8' })] } } } },
+  { ten: 'nhan-vien-thu-viec-ipos-ds', cho: '.gwrap', mo: async function (t) { await moNhanSu('NSNV')(t); await t.evaluate(function () { var x = document.querySelector('[data-nvdong="0"]'); if (x) x.scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(300); },
+    du_lieu: { 'vagabond.thu_viec.nhan_vien': { message: { hom_nay: '2026-12-01', quyen_danh_gia: 1, chuyen_ho_so: 1, ghi_nhan_tv: 1, dong: [
+      nvDong('Trần Mẫu Thư', 'QUAY', 'Quầy', '2026-11-05', '', 'thu_viec', 'Thử việc iPOS', 'y', 'Phòng Nhân sự theo dõi trên iPOS tới hết kỳ',
+        { onboard: '', nguon: 'iPOS HRM', chi_nhanh: 'Điểm Mẫu', chua_tk: 0, tv_ipos: 'Đang thử việc', nhan_vien: 'E-9' }),
+      nvDong('Vũ Ngọc Ánh', 'BEP', 'Bếp bánh', '2025-09-01', '', 'chinh_thuc', 'Chính thức', 'g', '', { onboard: '', nguon: 'iPOS HRM', nhan_vien: 'E-8' })] } } } },
+  { ten: 'bang-cong-thang', cho: '.gwrap', mo: async function (t) { await moNhanSu('NSBC')(t); await t.click('[data-bccd="thang"]'); await t.waitForTimeout(400); },
+    du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong(null), 'vagabond.cham_cong.bang_cong': { message: { che_do: 'thang', thang: '2026-11', hom_nay: '2026-12-01', ke_toan: 1, ky: {}, nguoi: [
+      { nhan_vien: 'E1', ho_ten: 'Quốc Huy', bo_phan: 'BP1', chu: 'Cần sửa', mau: 'r', tong: { cong: 21, gio: 168, di_muon: 1, quen_vao: 0, quen_ra: 1, nghi_phep: 0 }, dong: [] }] } } } },
   { ten: 'bang-cong', cho: '.gwrap', mo: moNhanSu('NSBC'), du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong(null), 'vagabond.cham_cong.bang_cong': { message: BCNS } } },
   { ten: 'cai-dat-cham-cong', cho: '.gwrap', mo: async function (t) { await moNhanSu('NSCDC')(t); await t.click('[data-cdcnhom="cham"]'); await t.waitForTimeout(300); },
     du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong(null), 'vagabond.cham_cong.cai_dat_xem': { message: CDNS } } },

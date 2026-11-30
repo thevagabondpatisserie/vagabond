@@ -135,7 +135,9 @@ function chsBang(kq, hn) {
   var hN = CHS_NAM.map(function (x) { return chip('data-chsnam="' + x.k + '"', x.t, chsLoc(dN, { nam: x.k }, hn).length, (loc.nam || '') === x.k, '#075985'); }).join('');
   var dem = kq.dem || {};
   var tom = '<div class="card" style="padding:12px 16px;font-size:14px;color:var(--ui-text-2,#475467);line-height:1.55">Tệp có <b>' + money(dem.tong) + '</b> dòng: ' +
-    money(dem.se_tao) + ' sẽ tạo, ' + money(dem.da_co) + ' đã có trên app (không ghi đè), ' + money(dem.bo_qua) + ' bỏ qua.</div>';
+    money(dem.se_tao) + ' sẽ tạo, ' + money(dem.da_co) + ' đã có trên app (không ghi đè), ' + money(dem.bo_qua) + ' bỏ qua.' +
+    (+dem.dang_tv ? '<br>' + money(dem.dang_tv) + ' người còn thử việc hoặc chưa rõ trên iPOS: hệ thống không đổi thành Chính thức, ' +
+      'Phòng Nhân sự theo dõi tới hết kỳ trên iPOS rồi ghi nhận ở ô Nhân viên.' : '') + '</div>';
   var tenBp = {};
   (kq.ds_bo_phan || []).forEach(function (b) { tenBp[b.ma] = b.ten; });
   var bpTh = (kq.bo_phan || []).length ? '<div class="card" style="padding:12px 16px"><div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">Bộ phận trên app</div>' +
@@ -163,7 +165,8 @@ function chsBang(kq, hn) {
         '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828);overflow-wrap:anywhere">' + h(r.ho_ten || '(không tên)') + '</div>' +
         '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:2px;overflow-wrap:anywhere">' + h([r.ma_ipos, r.bo_phan_ipos, r.chi_nhanh, r.ngay_vao ? 'vào ' + obDmy(r.ngay_vao) : ''].filter(Boolean).join(' · ')) + '</div>' +
         (phu ? '<div style="font-size:13px;margin-top:2px;color:' + (r.kq === 'bo_qua' ? '#b42318' : 'var(--ui-text-2,#475467)') + '">' + h(phu) + '</div>' : '') +
-        '<div style="margin-top:6px">' + dgChip(co && bo ? 'Không chuyển' : chuKq[r.kq], co && bo ? 'x' : mauKq[r.kq]) + '</div></div>' +
+        '<div style="margin-top:6px;display:flex;flex-direction:row;flex-wrap:wrap;gap:6px">' + dgChip(co && bo ? 'Không chuyển' : chuKq[r.kq], co && bo ? 'x' : mauKq[r.kq]) +
+        (co && r.thu_viec && r.thu_viec !== 'Chính thức' ? dgChip(r.thu_viec === 'Đang thử việc' ? 'Thử việc iPOS' : 'Chưa rõ thử việc', 'y') : '') + '</div></div>' +
         (co ? '<label style="flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;cursor:pointer" aria-label="Chuyển ' + h(r.ho_ten) + '">' +
           '<input type="checkbox" data-chsbo="' + h(r.ma_ipos) + '"' + (bo ? '' : ' checked') + ' style="width:24px;height:24px;accent-color:#0d9488"></label>' : '') + '</div>';
     }).join('') + '</div>';

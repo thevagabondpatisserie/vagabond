@@ -91,6 +91,54 @@ def _ke_hoach():
 	dung("dòng Sẽ tạo báo phần thiếu", "Số căn cước" in kh["dong"][0]["thieu"])
 
 
+@ca("v703 Codex #637: Chuyển thật dùng đúng dòng Sẽ tạo; dòng trùng mã phía sau (bị Bỏ qua) không bao giờ được dùng")
+def _dong_dung():
+	bg, _l = ch.doc_bang(_bang(
+		_dong("A1", "Nhân Viên Đúng", "a1@example.com"),
+		_dong("A1", "Nhân Viên Sai", "sai@example.com", **{"Số điện thoại": "0900000999"}),
+	))
+	kh = ch.ke_hoach(bg, {}, {}, [])
+	b = ch.dong_duoc_chon(bg, kh["dong"], "A1")
+	la("lấy dòng đầu", (b["ho_ten"], b["email"], b["sdt"]), ("Nhân Viên Đúng", "a1@example.com", "0900000001"))
+	nguon = (GOC / "vagabond" / "chuyen_ho_so.py").read_text()
+	t = nguon[nguon.index("def lam_chuyen("):nguon.index("def _tao_mot(")]
+	dung("không còn dict theo mã từ mọi dòng", "theo_ma = {" not in t and "dong_duoc_chon(" in t)
+
+
+@ca("v703 Codex #637: trạng thái thử việc iPOS mang sang; người còn thử việc (hoặc chưa rõ) không hiện Chính thức, có Phòng Nhân sự theo dõi, không tạo phiếu đánh giá")
+def _thu_viec():
+	from vagabond import thu_viec as tv
+	la("chữ iPOS", [ch.tinh_trang_tv(x) for x in ("Chính thức", "Đang thử việc", "Thử việc", "", "-", "Chưa chính thức", "Khác")],
+		[ch.TV_CHINH, ch.TV_DANG, ch.TV_DANG, ch.TV_CHUA_RO, ch.TV_CHUA_RO, ch.TV_CHUA_RO, ch.TV_CHUA_RO])
+	bg, _l = ch.doc_bang(_bang(
+		_dong("T1", "Nhân Viên Thử", "t1@example.com", **{"Trạng thái thử việc": "Đang thử việc", "Ngày gia nhập công ty": "05/11/2026"}),
+		_dong("T2", "Nhân Viên Chính", "t2@example.com"),
+	))
+	kh = ch.ke_hoach(bg, {}, {}, [])
+	la("dòng kế hoạch", [d["thu_viec"] for d in kh["dong"]], [ch.TV_DANG, ch.TV_CHINH])
+	la("đếm còn thử việc", kh["dem"]["dang_tv"], 1)
+	hn = "2026-12-01"
+	la("thử việc iPOS không hiện Chính thức", tv.trang_thai_nv("Active", None, None, "", "", hn, "Đang thử việc")[:3], ("thu_viec", "Thử việc iPOS", "y"))
+	dung("dòng phụ nói ai theo dõi", "Phòng Nhân sự" in tv.trang_thai_nv("Active", None, None, "", "", hn, "Đang thử việc")[3])
+	la("chưa rõ cũng chờ xác nhận", tv.trang_thai_nv("Active", None, None, "", "", hn, "Chưa rõ")[0], "thu_viec")
+	la("chính thức theo iPOS", tv.trang_thai_nv("Active", None, None, "", "", hn, "Chính thức")[0], "chinh_thuc")
+	la("đã ghi nhận ngày chính thức thì Chính thức", tv.trang_thai_nv("Active", None, "2026-12-01", "", "", hn, "Đang thử việc")[0], "chinh_thuc")
+	la("đã nghỉ vẫn là nghỉ", tv.trang_thai_nv("Left", None, None, "", "", hn, "Đang thử việc")[0], "nghi")
+	k = tv.kiem_ghi_nhan_tv
+	la("ghi nhận hợp lệ", k("Đang thử việc", "chinh_thuc", "2026-11-30", "2026-11-05", hn), "")
+	dung("người đã chính thức không ghi nhận lại", k("Chính thức", "chinh_thuc", "2026-11-30", "", hn) != "")
+	dung("ngày chưa tới", k("Đang thử việc", "chinh_thuc", "2026-12-05", "", hn) != "")
+	dung("trước ngày vào", k("Đang thử việc", "nghi", "2026-11-01", "2026-11-05", hn) != "")
+	dung("kết quả lạ", k("Đang thử việc", "dat", "2026-11-30", "", hn) != "")
+	nguon = (GOC / "vagabond" / "chuyen_ho_so.py").read_text()
+	t = nguon[nguon.index("def _tao_mot("):]
+	dung("hồ sơ lưu trạng thái thử việc", '"tv_ipos": tinh_trang_tv(' in t)
+	dung("không tạo phiếu đánh giá, không đặt ngày chính thức", "Vagabond Danh Gia" not in t and "final_confirmation_date" not in t)
+	nv = (GOC / "vagabond" / "thu_viec.py").read_text()
+	g = nv[nv.index("def ghi_nhan_tv("):nv.index("def nhan_vien(")]
+	dung("ghi nhận khoá dòng, kiểm quyền, không gửi email", "for update" in g and "PermissionError" in g and "sendmail" not in g)
+
+
 @ca("v703 bộ phận: đoán theo tên không dấu khi khớp một bộ phận; nhiều chỗ khớp thì không đoán; người dùng chọn thì giữ lựa chọn, kể cả bỏ trống")
 def _bo_phan():
 	bp = [("PV-GIA", "Phục vụ"), ("SERVER-GIA", "Server"), ("BEP1", "Bếp bánh Baker"), ("BEP2", "Bếp Pastry")]
@@ -149,4 +197,4 @@ def _doctype():
 def _app():
 	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/chuyen_ho_so_703.js"], cwd=GOC, capture_output=True, text=True, timeout=120)
 	la("node xanh", (r.returncode, r.stderr[-400:]), (0, ""))
-	dung("đủ 5 ca", "5 ca dat, 0 ca hong" in r.stdout)
+	dung("đủ 6 ca", "6 ca dat, 0 ca hong" in r.stdout)

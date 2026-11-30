@@ -299,6 +299,24 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     dung('nút Kế toán', !!m.chan.querySelectorAll('[data-bckhoa]')[0] && !!m.chan.querySelectorAll('[data-bcxuat]')[0]);
   });
 
+  await ca('Codex #637: Bảng chấm công chọn tháng trước rồi Khoá kỳ và Xuất gửi đúng tháng đã chọn', async function () {
+    TRA_THEO = { 'vagabond.cham_cong.bang_cong': function (ts) {
+      var th = ts.thang || '2026-12';
+      return { che_do: 'thang', thang: th, hom_nay: '2026-12-01', ke_toan: 1, ky: {}, nguoi: [] };
+    }, 'vagabond.cham_cong.xuat': function () { return { ten: 'x.xlsx', tep: '' }; } };
+    var m = dungMoi(['Accounts Manager']);
+    m.g.bcS = { che_do: 'thang', loc: '', thang: '', ngay: '' };
+    await m.g.scrBangCong(); await tick();
+    bang('bốn tháng để chọn', m.khung.querySelectorAll('[data-bcthang]').map(function (x) { return x.getAttribute('data-bcthang'); }), ['2026-12', '2026-11', '2026-10', '2026-09']);
+    bam(q(m, '[data-bcthang="2026-11"]')); await tick(); await tick();
+    var g = m.goi.filter(function (x) { return x.duong === 'vagabond.cham_cong.bang_cong'; });
+    bang('tải lại đúng tháng', g[g.length - 1].ts.thang, '2026-11');
+    bam(m.chan.querySelectorAll('[data-bckhoa]')[0]); await tick(); await tick();
+    var k = m.goi.filter(function (x) { return x.duong === 'vagabond.cham_cong.khoa_ky'; });
+    bang('khoá đúng tháng', k.map(function (x) { return x.ts.thang; }), ['2026-11']);
+    bang('đổi năm đúng', m.g.bcCacThang('2027-01-15', 3), ['2027-01', '2026-12', '2026-11']);
+  });
+
   await ca('Cài đặt chấm công: thêm ca mới gửi đủ ô và giữ ca cũ; điểm làm không gửi địa chỉ mạng, bấm Lấy địa chỉ mạng thì gửi đúng mã điểm', async function () {
     var CD = { ban: 3, tinh_trang: {}, ten_kiem: { wifi_dinh_vi: 'Wifi công ty + Định vị', wifi: 'Chỉ Wifi công ty', dinh_vi: 'Chỉ định vị' }, ten_yc: {},
       ds_bo_phan: [{ ma: 'BP1', ten: 'Phục vụ' }],

@@ -170,6 +170,11 @@ function nvMo(r) {
     viec.push({ value: 'dg', label: r.danh_gia ? 'Mở đánh giá thử việc' : 'Đánh giá thử việc sớm', phu: r.danh_gia ? r.chu : 'Hệ thống tự tạo phiếu trước khi hết thử việc; mở sớm nếu cần', icon: '⭐' });
   }
   if (r.onboard) viec.push({ value: 'ob', label: 'Mở phiếu onboard', phu: 'Ngày bắt đầu, lương, thời gian thử việc', icon: '🧑‍💼' });
+  /* v703 Codex #637: người còn thử việc theo iPOS: Phòng Nhân sự ghi nhận khi iPOS hết kỳ. */
+  if (r.tv_ipos && +(nvKq || {}).ghi_nhan_tv) {
+    viec.push({ value: 'tvct', label: 'Ghi nhận đã chính thức', phu: 'Theo iPOS hết kỳ thử việc. Không gửi email, không tạo phiếu đánh giá', icon: '✅' });
+    viec.push({ value: 'tvnghi', label: 'Ghi nhận đã nghỉ việc', phu: 'Thử việc không đạt hoặc đã nghỉ trên iPOS', icon: '⛔' });
+  }
   if (r.ho_so && +r.chua_tk && +(nvKq || {}).chuyen_ho_so) viec.push({ value: 'tk', label: 'Mời tạo tài khoản app', phu: 'Tạo tài khoản theo email trên hồ sơ và gửi email mời hoàn thiện hồ sơ', icon: '✉️' });
   if (!viec.length) { toast('Người này chưa có hồ sơ nhân sự trên app. Phòng Nhân sự chuyển hồ sơ từ iPOS HRM ở ô Nhân viên.', 4500); return; }
   sheet(r.ho_ten, viec, '', function (it) {
@@ -177,7 +182,21 @@ function nvMo(r) {
     else if (it.value === 'dg') go(function () { return r.danh_gia ? scrDgtv(r.danh_gia) : scrDgtv('', r.onboard); });
     else if (it.value === 'ob') go(function () { return scrObPhieu('', r.onboard); });
     else if (it.value === 'tk') nvMoiTk(r);
+    else if (it.value === 'tvct' || it.value === 'tvnghi') nvGhiTv(r, it.value === 'tvct' ? 'chinh_thuc' : 'nghi');
   });
+}
+
+async function nvGhiTv(r, kq) {
+  var ngay = await hoiNgay((nvKq || {}).hom_nay || '', kq === 'chinh_thuc' ? 'Ngày chính thức theo iPOS' : 'Ngày nghỉ việc theo iPOS');
+  if (!ngay) return;
+  if (!await hoiCo(kq === 'chinh_thuc' ? 'Ghi nhận ' + r.ho_ten + ' chính thức?' : 'Ghi nhận ' + r.ho_ten + ' đã nghỉ việc?',
+    (kq === 'chinh_thuc' ? 'Hồ sơ Nhân viên ghi ngày chính thức ' : 'Hồ sơ Nhân viên chuyển sang Đã nghỉ từ ') + obDmy(ngay) + '. Không gửi email.',
+    kq === 'chinh_thuc' ? 'Ghi nhận chính thức' : 'Ghi nhận đã nghỉ', kq !== 'chinh_thuc')) return;
+  try {
+    await api('vagabond.thu_viec.ghi_nhan_tv', { ho_so: r.ho_so, ket_qua: kq, ngay: ngay });
+    toast('Đã ghi nhận.', 3000);
+    nvKq = null; go(scrNv, true);
+  } catch (e) { toast(errMsg(e), 5000); }
 }
 
 async function nvMoiTk(r) {

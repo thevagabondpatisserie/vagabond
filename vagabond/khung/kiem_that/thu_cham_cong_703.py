@@ -89,6 +89,53 @@ def _chuyen_ho_so():
 	la("không tạo người có bộ phận lạ", frappe.db.count(hs_m.DT, {"ma_ipos": "KX%s" % tag}), 0)
 
 
+@ca("v703 Codex #637 chuyển thử một người còn thử việc (sắp tới hạn đánh giá) và một người đã chính thức: người thử việc hiện Thử việc iPOS, Phòng Nhân sự có việc theo dõi, không tạo phiếu đánh giá, không đặt ngày chính thức, không gửi email; ghi nhận xong mới Chính thức")
+def _thu_viec_ipos():
+	from vagabond import thu_viec as tv
+	tag = uuid.uuid4().hex[:6]
+	bp = _bo_phan()
+	vao = (frappe.utils.getdate() - datetime.timedelta(days=50)).strftime("%d/%m/%Y")
+	d_tv = _dong("TV%s" % tag, "Kiểm Thử Thử Việc %s" % tag, "tv%s@example.com" % tag)
+	d_tv[8], d_tv[12] = vao, "Đang thử việc"
+	d_ct = _dong("CT%s" % tag, "Kiểm Thử Chính Thức %s" % tag, "ct%s@example.com" % tag)
+	gui = []
+	with patch.object(frappe, "sendmail", side_effect=lambda *a, **k: gui.append(1)):
+		kq = ch.lam_chuyen(_tep([d_tv, d_ct]), json.dumps(["TV%s" % tag, "CT%s" % tag]), json.dumps({"SERVER-KT": bp}), chi_hs=[])
+	hs = [t["ho_so"] for t in kq["tao"]]
+	nv = [t["nhan_vien"] for t in kq["tao"]]
+	for h, e in zip(hs, nv):
+		nen._DA_TAO.append((hs_m.DT, h))
+		nen._DA_TAO.append(("Employee", e))
+	la("hai người", len(hs), 2)
+	la("trạng thái thử việc mang sang", [frappe.db.get_value(hs_m.DT, h, "tv_ipos") for h in hs], [ch.TV_DANG, ch.TV_CHINH])
+	la("không đặt ngày chính thức", [frappe.db.get_value("Employee", e, "final_confirmation_date") for e in nv], [None, None])
+	la("không tạo phiếu đánh giá", frappe.db.count(tv.DT, {"ho_ten": ["like", "%%%s%%" % tag]}), 0)
+	la("không gửi email, không tạo tài khoản", (len(gui), [frappe.db.get_value(hs_m.DT, h, "nguoi_dung") for h in hs]), (0, [None, None]))
+	ds = {d["ho_so"]: d for d in tv.danh_sach_nv({tv.VAI_PNS}, chi_hs=hs, chi_nv=nv)["dong"]}
+	la("ô Nhân viên", [(ds[h]["nhom"], ds[h]["chu"]) for h in hs], [("thu_viec", "Thử việc iPOS"), ("chinh_thuc", "Chính thức")])
+	dung("có người phụ trách", "Phòng Nhân sự" in ds[hs[0]]["phu"])
+	v = tv.viec_tv_ipos(chi_hs=hs)
+	la("Phòng Nhân sự có đúng một việc theo dõi", [x["ma"] for x in v], [hs[0]])
+	with patch.object(tv, "_vai", return_value={tv.VAI_PNS}), patch.object(frappe, "sendmail", side_effect=lambda *a, **k: gui.append(1)):
+		ngay = str(frappe.utils.getdate())
+		tv.ghi_nhan_tv(hs[0], "chinh_thuc", ngay)
+		la("ghi nhận xong là Chính thức", (str(frappe.db.get_value("Employee", nv[0], "final_confirmation_date")), frappe.db.get_value(hs_m.DT, hs[0], "tv_ipos")),
+			(ngay, "Chính thức"))
+		try:
+			tv.ghi_nhan_tv(hs[1], "chinh_thuc", ngay)
+			dung("người đã chính thức phải bị chặn", False)
+		except frappe.ValidationError:
+			frappe.clear_messages()
+	la("vẫn không gửi email", len(gui), 0)
+	la("hết việc theo dõi", tv.viec_tv_ipos(chi_hs=hs), [])
+	with patch.object(tv, "_vai", return_value=set()):
+		try:
+			tv.ghi_nhan_tv(hs[0], "nghi", ngay)
+			dung("người không có quyền phải bị chặn", False)
+		except frappe.PermissionError:
+			frappe.clear_messages()
+
+
 def _cd_ca(ip):
 	cd = cc.lay_cai_dat({})
 	cd.update({"chup_anh": 0, "chi_thiet_bi": 1, "kiem": "wifi",

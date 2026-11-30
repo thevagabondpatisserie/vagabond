@@ -197,6 +197,31 @@ function thuMau() {
     dung('hỏi lại có tên', String(m.g._hoi).indexOf('Nhân Viên Mẫu') >= 0);
   });
 
+  await ca('Codex #637: người còn thử việc theo iPOS: chip Thử việc iPOS, bảng việc có Ghi nhận đã chính thức; chọn ngày, hỏi lại rồi gọi đúng hồ sơ; không có nút đánh giá', async function () {
+    NVKQ = { dong: [{ k: 'HS-2', ho_ten: 'Nhân Viên Thử', bo_phan: 'PV-GIA', ten_bo_phan: 'Phục vụ', ngay_vao: '2026-11-05', het_thu_viec: '', nhom: 'thu_viec', chu: 'Thử việc iPOS',
+      mau: 'y', phu: 'Phòng Nhân sự theo dõi trên iPOS tới hết kỳ', ho_so: 'HS-2', ho_so_nhan: ['Chưa gửi', 'y'], ho_so_duyet: 0, xem_ho_so: 1, onboard: '', danh_gia: '', dg_tt: '',
+      nhan_vien: 'E-2', nguon: 'iPOS HRM', chi_nhanh: 'Điểm Mẫu', chua_tk: 0, tv_ipos: 'Đang thử việc' }], hom_nay: HN, quyen_danh_gia: 1, chuyen_ho_so: 1, ghi_nhan_tv: 1 };
+    var m = dungMoi(['VGB - Phòng Nhân sự']);
+    m.g.hoiNgay = function () { return Promise.resolve('2026-11-30'); };
+    await m.g.scrNv(); await tick();
+    dung('chip Thử việc iPOS', chu(m.khung).indexOf('Thử việc iPOS') >= 0);
+    bam(q(m, '[data-nvdong="0"]')); await tick();
+    var s = sheet(m);
+    dung('có Ghi nhận đã chính thức', chu(s).indexOf('Ghi nhận đã chính thức') >= 0);
+    dung('không có đánh giá thử việc', chu(s).indexOf('đánh giá thử việc') < 0 && chu(s).indexOf('Đánh giá thử việc') < 0);
+    var ds = s.querySelectorAll('.shi'), ct = null; for (var i = 0; i < ds.length; i++) if (chu(ds[i]).indexOf('Ghi nhận đã chính thức') >= 0) ct = ds[i];
+    bam(ct); await tick(); await tick(); await tick();
+    var g = m.goi.filter(function (x) { return x.duong === 'vagabond.thu_viec.ghi_nhan_tv'; });
+    bang('gọi đúng hồ sơ, kết quả, ngày', g.map(function (x) { return [x.ts.ho_so, x.ts.ket_qua, x.ts.ngay]; }), [['HS-2', 'chinh_thuc', '2026-11-30']]);
+    dung('hỏi lại có tên', String(m.g._hoi).indexOf('Nhân Viên Thử') >= 0);
+    m.g._dongY = false; m.goi.length = 0;
+    await m.g.scrNv(); await tick();
+    bam(q(m, '[data-nvdong="0"]')); await tick();
+    ds = sheet(m).querySelectorAll('.shi'); ct = null; for (var j = 0; j < ds.length; j++) if (chu(ds[j]).indexOf('Ghi nhận đã nghỉ việc') >= 0) ct = ds[j];
+    bam(ct); await tick(); await tick(); await tick();
+    bang('huỷ hỏi lại thì không gọi', m.goi.filter(function (x) { return x.duong === 'vagabond.thu_viec.ghi_nhan_tv'; }).length, 0);
+  });
+
   console.log('\n  v703 Chuyển hồ sơ: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');
   process.exit(ket.hong ? 1 : 0);
 })();

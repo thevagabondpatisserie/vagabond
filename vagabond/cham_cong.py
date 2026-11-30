@@ -665,6 +665,40 @@ def ten_ngay(d, hom_nay=None):
 	return "%s %s" % (THU[d.weekday()], d.strftime("%d/%m"))
 
 
+def thang_xem(thang, hom_nay):
+	"""THUẦN: ngày đầu của tháng cần xem ("2026-10"); trống là tháng này. Sai dạng hoặc sau
+	tháng này thì None (Codex #637: màn chọn được tháng trước để khoá và xuất đúng kỳ)."""
+	if not thang:
+		return dau_thang(hom_nay)
+	if not re.match(r"^\d{4}-\d{2}$", str(thang)):
+		return None
+	d = ngay(str(thang) + "-01")
+	if not d or d > dau_thang(hom_nay):
+		return None
+	return d
+
+
+def gio_sua(bd, hhmm_nhap, la_ra=False):
+	"""THUẦN: giờ quản lý gõ (06:00) thành ngày giờ thuộc ca bắt đầu lúc bd. Dựng từ NGÀY BẮT
+	ĐẦU ca (Codex #637: trước đây giờ ra dựng từ ngày kết thúc nên ca 22:00 tới 06:00 sửa ra
+	23:00 bị lệch sang hôm sau). Giờ ra nhỏ hơn giờ bắt đầu là ngày hôm sau. Giờ vào lấy mốc
+	gần giờ bắt đầu nhất trong 12 tiếng (vào sớm 07:30 của ca 08:00 vẫn là cùng ngày; vào 00:30
+	của ca 22:00 là hôm sau)."""
+	p = phut(hhmm_nhap)
+	if p is None or not bd:
+		return None
+	dt = datetime.datetime.combine(bd.date(), datetime.time(0, 0)) + datetime.timedelta(minutes=p)
+	mot = datetime.timedelta(days=1)
+	if la_ra:
+		if dt < bd:
+			dt += mot
+	elif dt - bd >= datetime.timedelta(hours=12):
+		dt -= mot
+	elif bd - dt > datetime.timedelta(hours=12):
+		dt += mot
+	return dt
+
+
 def sua_duoc(ngay_ca, hom_nay, khoa, cd):
 	"""THUẦN: quản lý còn sửa giờ được không. Hết tuần chứa ngày ca thêm sua_sau_tuan_ngay ngày
 	thì thôi; kỳ đã khoá thì chỉ trong sua_sau_khoa_ngay ngày sau ngày khoá (0 là không sửa)."""
@@ -1357,7 +1391,9 @@ def lam_bang_cong(che_do, ngay_xem=None, thang=None, chi_ma=None, bay_gio=None):
 	bg = luc(bay_gio) or _bay_gio()
 	hn = bg.date()
 	if che_do == "thang":
-		d0 = dau_thang(ngay((thang or str(hn)[:7]) + "-01")) if thang else dau_thang(hn)
+		d0 = thang_xem(thang, hn)
+		if not d0:
+			frappe.throw("Tháng phải dạng 2026-11 và không sau tháng này.")
 		d1 = cuoi_thang(d0)
 	elif che_do == "tuan":
 		d0 = dau_tuan(ngay(ngay_xem) or hn)
@@ -1390,7 +1426,7 @@ def lam_bang_cong(che_do, ngay_xem=None, thang=None, chi_ma=None, bay_gio=None):
 			"dong": g["dong"]})
 	nguoi.sort(key=lambda x: ({"r": 0, "y": 1, "g": 2}[x["mau"]], x["ho_ten"] or ""))
 	return {"che_do": che_do, "tu": str(d0), "den": str(d1), "nguoi": nguoi, "ky": ky or {}, "ke_toan": 1 if la_ke_toan_gd() else 0,
-		"thang": str(d0)[:7]}
+		"thang": str(d0)[:7], "hom_nay": str(hn)}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -1413,17 +1449,13 @@ def sua_gio(ma=None, vao=None, ra=None, ly_do=None, ban_luu=None):
 		frappe.throw("Đã quá hạn sửa giờ ca này%s." % (" (kỳ công đã khoá)" if ky else ""))
 	bd, kt = khung_ca(r.ngay, r.gio_vao, r.gio_ra)
 	gt = {}
-	for o, v, goc in (("sua_vao", vao, bd), ("sua_ra", ra, kt)):
+	for o, v in (("sua_vao", vao), ("sua_ra", ra)):
 		if v in (None, ""):
 			gt[o] = None
 			continue
-		p = phut(v)
-		if p is None:
+		dt = gio_sua(bd, v, o == "sua_ra")
+		if dt is None:
 			frappe.throw("Giờ phải dạng 06:00.")
-		dt = datetime.datetime.combine(goc.date(), datetime.time(0, 0)) + datetime.timedelta(minutes=p)
-		# Ca qua đêm: giờ nhỏ hơn giờ vào là ngày hôm sau.
-		if o == "sua_ra" and dt < bd:
-			dt += datetime.timedelta(days=1)
 		gt[o] = dt
 	if gt.get("sua_vao") and gt.get("sua_ra") and gt["sua_ra"] <= gt["sua_vao"]:
 		frappe.throw("Giờ ra phải sau giờ vào.")
@@ -1438,8 +1470,8 @@ def khoa_ky(thang=None, mo=0):
 	"""Kế toán khoá (hoặc mở lại) kỳ công tháng. Còn dòng cần sửa thì app hỏi lại trước."""
 	if not la_ke_toan_gd():
 		frappe.throw("Chỉ Kế toán và giám đốc khoá kỳ công.", frappe.PermissionError)
-	if not re.match(r"^\d{4}-\d{2}$", str(thang or "")):
-		frappe.throw("Tháng không đúng.")
+	if not thang or not thang_xem(thang, _bay_gio().date()):
+		frappe.throw("Tháng phải dạng 2026-11 và không sau tháng này.")
 	ten = frappe.db.get_value(DT_KY, {"thang": thang}, "name")
 	doc = frappe.get_doc(DT_KY, ten) if ten else frappe.get_doc({"doctype": DT_KY, "thang": thang})
 	doc.khoa = 0 if int(mo or 0) else 1
