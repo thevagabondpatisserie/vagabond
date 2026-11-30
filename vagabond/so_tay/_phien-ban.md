@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v702
+- Đánh giá thử việc và báo Phòng Nhân sự ký hợp đồng
+- Nhân viên: danh sách, thử việc sắp hết
+- Cài đặt nhân sự: tiêu chí và nhắc đánh giá thử việc
+- Đề xuất onboard người mới và gửi Phòng Nhân sự
+
 ## v701
 - Hoàn thiện hồ sơ nhân sự của người mới
 - Duyệt hồ sơ nhân sự người mới

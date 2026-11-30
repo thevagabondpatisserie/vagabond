@@ -262,13 +262,18 @@ function tdTheHs(r, i, bayGio) {
   if (String(r.sdt || '').replace(/[^0-9]/g, '')) nut.push(tdNut('data-tdnhan="' + i + '"', '💬 Nhắn', 'zalo'));
   nut.push(tdNutLoai(r, i));
   nut = nut.filter(Boolean);
+  /* v702 (anh Việt 30/11/2026): nút onboard ngay trên thẻ danh sách, cùng điều kiện với trang
+     chi tiết; khỏi phải mở chi tiết mới thấy. */
+  var nutOb = (r.onboard || r.trang_thai === 'Đề nghị nhận việc' || r.trang_thai === 'Đã nhận việc') ?
+    '<button type="button" class="btn" data-tdobl="' + i + '" style="margin:10px 0 0;min-height:46px">🧑‍💼 ' +
+    (r.onboard && r.onboard.ma ? 'Mở phiếu onboard' : 'Đề xuất onboard') + '</button>' : '';
   return '<div class="card" data-tdhs="' + h(r.name) + '" data-tdct="' + i + '" style="padding:12px 13px;cursor:pointer">' +
     '<div style="display:flex;flex-direction:row;align-items:center;gap:10px">' + tdAnhDaiDien(r) +
     '<div style="flex:1;min-width:0"><div style="display:flex;flex-direction:row;justify-content:space-between;align-items:baseline;gap:8px">' +
     '<span style="font-size:16.5px;font-weight:800;color:#101828;min-width:0;overflow-wrap:anywhere">' + h(r.ho_ten) + '</span>' + tdChipTt(r.trang_thai) + '</div>' +
     '<div style="font-size:13px;color:#475467;margin-top:3px;line-height:1.5">' + phu.filter(Boolean).join(' · ') + '</div>' + obNhanUv(r) + '</div>' + tdVongAi(r) + '</div>' +
     (dong2.length ? '<div style="font-size:13px;color:#475467;margin-top:2px">' + dong2.join(' · ') + '</div>' : '') + tdDongAi(r) + hen + dongNo +
-    (nut.length ? '<div style="display:flex;flex-direction:row;gap:7px;margin-top:10px">' + nut.join('') + '</div>' : '') +
+    (nut.length ? '<div style="display:flex;flex-direction:row;gap:7px;margin-top:10px">' + nut.join('') + '</div>' : '') + nutOb +
     '<button type="button" data-tdctmo="' + i + '" style="display:block;width:100%;min-height:44px;margin:4px 0 -6px;border:0;background:none;' +
     'text-align:right;font-size:13px;color:#667085;cursor:pointer;padding:0">Chạm vào thẻ để xem chi tiết ›</button></div>';
 }
@@ -734,6 +739,8 @@ function tdBamHs(e, rows) {
   t = e.target.closest('[data-tdcong]'); if (t) { tdSheetCong(rows[+t.getAttribute('data-tdcong')]); return true; }
   t = e.target.closest('[data-tdnhan]'); if (t) { tdSheetNhan(rows[+t.getAttribute('data-tdnhan')]); return true; }
   t = e.target.closest('[data-tdtaicv]'); if (t) { tdTaiCv(rows[+t.getAttribute('data-tdtaicv')]); return true; }
+  t = e.target.closest('[data-tdobl]');
+  if (t) { var rob = rows[+t.getAttribute('data-tdobl')]; go(function () { return scrObPhieu(rob.name); }); return true; }
   t = e.target.closest('[data-tdgoi]');
   if (t) {
     /* Không chặn đường tel: để máy mở trình gọi; bảng kết quả chờ sẵn khi quay lại app. */

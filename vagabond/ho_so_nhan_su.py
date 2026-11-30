@@ -820,7 +820,15 @@ def _cho_man(doc):
 		"nen": {"canh_dai": cd["nen_canh_dai"], "kb": cd["nen_kb"]},
 		"chon": {"trinh_do": TRINH_DO, "gioi_tinh": GIOI_TINH, "hon_nhan": HON_NHAN},
 		"nhat_ky": list(reversed(_j(doc.get("nhat_ky"), [])))[:20],
+		# v702: kết quả thử việc chỉ chính người đó thấy trên hồ sơ của mình (Điều 27 Bộ luật
+		# Lao động: người lao động được báo kết quả), không có điểm, nhận xét, lương.
+		"thu_viec": _ket_qua_tv(doc) if la_chu else None,
 	}
+
+
+def _ket_qua_tv(doc):
+	from vagabond import thu_viec
+	return thu_viec.ket_qua_cua(doc.onboard)
 
 
 def _ket_qua(doc, them=None):
@@ -1137,6 +1145,10 @@ def _tao_nhan_vien(doc):
 		frappe.clear_messages()
 		frappe.throw("Chưa tạo được hồ sơ Nhân viên: %s Báo quản trị hệ thống." % frappe.utils.strip_html(str(ex)),
 			exc=type(ex))
+	# v702: Phòng Nhân sự đã xác nhận kết quả thử việc trước khi hồ sơ này được duyệt thì ghi
+	# kết quả vào hồ sơ Nhân viên vừa tạo (ngày chính thức hoặc nghỉ việc).
+	from vagabond import thu_viec
+	thu_viec.ap_khi_tao_nhan_vien(doc.onboard, e.name)
 	return e.name
 
 

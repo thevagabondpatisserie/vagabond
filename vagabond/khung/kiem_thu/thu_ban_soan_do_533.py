@@ -279,7 +279,11 @@ def _thu_tu():
 		# v701: Hồ sơ nhân sự CỐ Ý không lưu bản nháp trên máy: hồ sơ có số căn cước, số tài
 		# khoản, máy ở quầy dùng chung. Mỗi phần lưu thẳng lên máy chủ (Lưu phần này), tải
 		# tệp tự lưu phần đang sửa trước.
-		"83-ho-so-nhan-su.js"])
+		"83-ho-so-nhan-su.js",
+		# v702: Đánh giá thử việc: phiếu nằm trên máy chủ từ lúc tạo (máy tạo khi tới hạn
+		# nhắc, hoặc quản lý mở sớm), Lưu nháp lưu thẳng lên máy chủ; phiếu có lương nên
+		# không giữ bản trên máy ở quầy dùng chung. Nhân viên: danh sách chỉ xem, không có ô nhập.
+		"84-thu-viec.js", "85-nhan-vien.js"])
 	for t in _boc():
 		tep = [n for n, ma in CAC_PHAN.items() if re.search(r"^(?:async )?function %s\(" % t, ma, re.M)]
 		if t in SAU_48_DUOC_BOC:

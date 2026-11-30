@@ -252,7 +252,7 @@ Từ khoá: onboard, nhận việc, gửi Adecco, Phòng Nhân sự, lương th�
 Thay tin nhắn onboard gõ tay. Hệ thống điền sẵn 8 mục từ hồ sơ ứng viên và vị trí tuyển.
 
 **Các bước**
-1. Ứng viên ở Đề nghị nhận việc hoặc Đã nhận việc: bấm [[Đề xuất onboard]] dưới tên.
+1. Ứng viên ở Đề nghị nhận việc hoặc Đã nhận việc: bấm [[Đề xuất onboard]] ngay trên thẻ ở danh sách, hoặc dưới tên ở trang chi tiết.
 2. Ghi trưởng bộ phận, ngày bắt đầu, lương, phụ cấp; bấm [[Đề xuất onboard]].
 3. Kế toán hoặc giám đốc mở Việc cần làm, bấm [[Duyệt]] hoặc [[Trả lại]] kèm lý do.
 4. Duyệt xong, xem trước email, bấm [[Gửi Phòng Nhân sự]] (hoặc [[Chép để dán Zalo]]).
@@ -356,3 +356,67 @@ Từ khoá: cài đặt hồ sơ nhân sự, mục bắt buộc, ẩn mục, né
 **Lưu ý**
 - Ô để trống dùng mặc định: 1.600 điểm ảnh, 500 KB, nhắc 1 ngày, giữ 30 ngày, nhắc hết hạn 30 ngày.
 - Ghi 0 ngày nhắc là không nhắc. Ngày sinh luôn bắt buộc vì hồ sơ Nhân viên cần.
+
+## Đánh giá thử việc và báo Phòng Nhân sự ký hợp đồng
+Từ khoá: thử việc, đánh giá thử việc, pass thử việc, đạt thử việc, ký hợp đồng chính thức, kết thúc thử việc, Adecco, Phòng Nhân sự
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Trưởng bộ phận đã đề xuất onboard chấm; Kế toán, giám đốc duyệt; Phòng Nhân sự xác nhận | Việc cần làm, dòng Đánh giá thử việc; Nhân sự, Nhân viên | [[Gửi duyệt]] [[Duyệt]] [[Gửi Phòng Nhân sự]] [[Đã ký hợp đồng]] |
+
+Trước ngày hết thử việc 7 ngày (đổi ở Cài đặt nhân sự), phiếu vào Việc cần làm của người đề xuất onboard.
+
+**Các bước**
+1. Mở Việc cần làm, bấm dòng Đánh giá thử việc.
+2. Chấm từng tiêu chí 1 tới 5 điểm, ghi nhận xét.
+3. Chọn Đạt (ngày hợp đồng, lương, thời hạn) hoặc Không đạt (ngày làm cuối), bấm [[Gửi duyệt]].
+4. Kế toán hoặc giám đốc bấm [[Duyệt]] hoặc [[Trả lại]] kèm lý do.
+5. Xem trước email, bấm [[Gửi Phòng Nhân sự]].
+6. Phòng Nhân sự bấm [[Đã ký hợp đồng]]. Chưa có tài khoản Phòng Nhân sự thì Kế toán, giám đốc bấm [[Ghi nhận đã ký hợp đồng]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Chấm đủ ... tiêu chí | Chấm hết các tiêu chí rồi gửi lại |
+| Ghi nhận xét ... | Không đạt hoặc có tiêu chí dưới 3 điểm thì ghi nhận xét |
+| Phiếu đã gửi duyệt ... | Bấm [[Sửa đánh giá]] rồi [[Gửi duyệt lại]] |
+
+**Lưu ý**
+- Chỉ có Đạt hoặc Không đạt: luật cho thử việc một lần, không gia hạn.
+- Email không có điểm, nhận xét. Hồ sơ Nhân viên ghi ngày chính thức hoặc ngày nghỉ.
+- Người mới thấy kết quả ở Hồ sơ nhân sự của tôi.
+- Đánh giá sớm: Nhân sự, Nhân viên, chạm tên, [[Đánh giá thử việc sớm]].
+
+## Nhân viên: danh sách, thử việc sắp hết
+Từ khoá: nhân viên, danh sách nhân viên, thử việc sắp hết, quá hạn đánh giá, chính thức, đã nghỉ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc, Phòng Nhân sự | Nhân sự, Nhân viên (/nhan-vien) | Chip trạng thái, chạm tên người |
+
+Một danh sách mọi người có hồ sơ trên app. Không hiện lương, giấy tờ.
+
+**Các bước**
+1. Chọn chip Trạng thái (Đang làm, Thử việc, Chính thức, Đã nghỉ), Bộ phận, Ngày vào làm; gõ tên vào ô tìm.
+2. Bấm ô [[Sắp hết thử việc]] (7 ngày tới) hoặc [[Quá hạn đánh giá]] để lọc người cần lo trước.
+3. Chạm tên người: mở hồ sơ nhân sự, đánh giá thử việc hoặc phiếu onboard.
+
+**Lưu ý**
+- Danh sách có người khi Phòng Nhân sự đã duyệt onboard. Nhân viên đang làm sẽ chuyển từ iPOS HRM ở đợt sau.
+- Hồ sơ có giấy tờ chỉ Phòng Nhân sự và giám đốc mở được; Kế toán thấy trạng thái.
+
+## Cài đặt nhân sự: tiêu chí và nhắc đánh giá thử việc
+Từ khoá: cài đặt thử việc, tiêu chí đánh giá, nhắc đánh giá thử việc
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc | Nhân sự, Cài đặt nhân sự, nhóm Thử việc | [[Lưu cài đặt]] |
+
+**Các bước**
+1. Ghi số ngày nhắc đánh giá trước khi hết thử việc (0 tới 30).
+2. Ghi tiêu chí, mỗi dòng một tiêu chí, tối đa 8.
+3. Bấm [[Lưu cài đặt]].
+
+**Lưu ý**
+- Để trống dùng mặc định: 7 ngày; 5 tiêu chí (chuyên môn, chuyên cần, tuân thủ quy trình và vệ sinh an toàn thực phẩm, thái độ, phối hợp).
+- Phiếu đã chấm giữ tiêu chí lúc chấm.

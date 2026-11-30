@@ -1,0 +1,330 @@
+{
+ "actions": [],
+ "autoname": "DGTV-.YY.-.MM.-.####",
+ "creation": "2026-11-30 15:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "onboard",
+  "ung_vien",
+  "ho_so",
+  "nhan_vien",
+  "trang_thai",
+  "ho_ten",
+  "bo_phan",
+  "ten_bo_phan",
+  "truong_bo_phan",
+  "ngay_bat_dau",
+  "het_thu_viec",
+  "nguoi_danh_gia",
+  "sec_dg",
+  "diem",
+  "nhan_xet",
+  "ket_qua",
+  "ngay_chinh_thuc",
+  "ngay_lam_cuoi",
+  "luong_chinh_thuc",
+  "ten_phu_cap",
+  "phu_cap",
+  "thoi_han_hd",
+  "sec_buoc",
+  "nguoi_gui_duyet",
+  "luc_gui_duyet",
+  "nguoi_duyet",
+  "luc_duyet",
+  "ly_do_tra_lai",
+  "tra_lai_boi",
+  "nguoi_gui",
+  "luc_gui",
+  "gui_lan",
+  "email_gui",
+  "email_queue",
+  "noi_dung_gui",
+  "nguoi_pns",
+  "luc_pns",
+  "pns_ghi_nhan_thay",
+  "ban_luu",
+  "nhat_ky"
+ ],
+ "fields": [
+  {
+   "fieldname": "onboard",
+   "fieldtype": "Link",
+   "label": "Phiếu onboard",
+   "options": "Vagabond Onboard",
+   "reqd": 1,
+   "unique": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "ung_vien",
+   "fieldtype": "Link",
+   "label": "Ứng viên",
+   "options": "Vagabond Ung Vien",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ho_so",
+   "fieldtype": "Link",
+   "label": "Hồ sơ nhân sự",
+   "options": "Vagabond Ho So Nhan Su",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nhan_vien",
+   "fieldtype": "Link",
+   "label": "Nhân viên",
+   "options": "Employee",
+   "read_only": 1
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "options": "Chờ đánh giá\nChờ duyệt\nTrả lại\nĐã duyệt\nĐã gửi Phòng Nhân sự\nHoàn tất",
+   "default": "Chờ đánh giá",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "ho_ten",
+   "fieldtype": "Data",
+   "label": "Họ và tên",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "bo_phan",
+   "fieldtype": "Link",
+   "label": "Bộ phận",
+   "options": "Department",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ten_bo_phan",
+   "fieldtype": "Data",
+   "label": "Tên bộ phận",
+   "read_only": 1
+  },
+  {
+   "fieldname": "truong_bo_phan",
+   "fieldtype": "Data",
+   "label": "Trưởng bộ phận",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ngay_bat_dau",
+   "fieldtype": "Date",
+   "label": "Ngày bắt đầu làm việc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "het_thu_viec",
+   "fieldtype": "Date",
+   "label": "Ngày hết thử việc",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "nguoi_danh_gia",
+   "fieldtype": "Link",
+   "label": "Người đánh giá",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_dg",
+   "fieldtype": "Section Break",
+   "label": "Đánh giá"
+  },
+  {
+   "fieldname": "diem",
+   "fieldtype": "Long Text",
+   "label": "Điểm từng tiêu chí",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nhan_xet",
+   "fieldtype": "Small Text",
+   "label": "Nhận xét",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ket_qua",
+   "fieldtype": "Data",
+   "label": "Kết quả",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ngay_chinh_thuc",
+   "fieldtype": "Date",
+   "label": "Ngày bắt đầu hợp đồng chính thức",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ngay_lam_cuoi",
+   "fieldtype": "Date",
+   "label": "Ngày làm việc cuối",
+   "read_only": 1
+  },
+  {
+   "fieldname": "luong_chinh_thuc",
+   "fieldtype": "Currency",
+   "label": "Lương chính thức",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ten_phu_cap",
+   "fieldtype": "Data",
+   "label": "Tên phụ cấp",
+   "read_only": 1
+  },
+  {
+   "fieldname": "phu_cap",
+   "fieldtype": "Currency",
+   "label": "Phụ cấp",
+   "read_only": 1
+  },
+  {
+   "fieldname": "thoi_han_hd",
+   "fieldtype": "Data",
+   "label": "Thời hạn hợp đồng",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_buoc",
+   "fieldtype": "Section Break",
+   "label": "Các bước"
+  },
+  {
+   "fieldname": "nguoi_gui_duyet",
+   "fieldtype": "Link",
+   "label": "Người gửi duyệt",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "luc_gui_duyet",
+   "fieldtype": "Datetime",
+   "label": "Lúc gửi duyệt",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi_duyet",
+   "fieldtype": "Link",
+   "label": "Người duyệt",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "luc_duyet",
+   "fieldtype": "Datetime",
+   "label": "Lúc duyệt",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ly_do_tra_lai",
+   "fieldtype": "Small Text",
+   "label": "Lý do trả lại",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tra_lai_boi",
+   "fieldtype": "Data",
+   "label": "Trả lại bởi",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi_gui",
+   "fieldtype": "Link",
+   "label": "Người gửi Phòng Nhân sự",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "luc_gui",
+   "fieldtype": "Datetime",
+   "label": "Lúc gửi",
+   "read_only": 1
+  },
+  {
+   "fieldname": "gui_lan",
+   "fieldtype": "Int",
+   "label": "Số lần gửi",
+   "read_only": 1
+  },
+  {
+   "fieldname": "email_gui",
+   "fieldtype": "Small Text",
+   "label": "Gửi tới",
+   "read_only": 1
+  },
+  {
+   "fieldname": "email_queue",
+   "fieldtype": "Data",
+   "label": "Thư trong hàng đợi",
+   "read_only": 1
+  },
+  {
+   "fieldname": "noi_dung_gui",
+   "fieldtype": "Long Text",
+   "label": "Nội dung đã gửi",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi_pns",
+   "fieldtype": "Link",
+   "label": "Người xác nhận Phòng Nhân sự",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "luc_pns",
+   "fieldtype": "Datetime",
+   "label": "Lúc xác nhận",
+   "read_only": 1
+  },
+  {
+   "fieldname": "pns_ghi_nhan_thay",
+   "fieldtype": "Check",
+   "label": "Kế toán hoặc giám đốc ghi nhận thay",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ban_luu",
+   "fieldtype": "Int",
+   "label": "Bản lưu",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "nhat_ky",
+   "fieldtype": "Long Text",
+   "label": "Nhật ký",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-11-30 15:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Danh Gia Thu Viec",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1
+  }
+ ],
+ "search_fields": "ho_ten,trang_thai",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "ho_ten",
+ "track_changes": 0
+}

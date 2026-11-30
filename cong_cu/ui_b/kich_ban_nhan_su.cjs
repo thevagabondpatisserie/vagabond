@@ -74,6 +74,49 @@ var CD = { message: {
       ['kham_sk', 'Học vấn và giấy tờ', 'Giấy khám sức khoẻ', 'khong', 0], ['dan_toc', 'Thông tin thêm', 'Dân tộc, tôn giáo', 'an', 0]].map(function (x) {
       return { k: x[0], ten_phan: x[1], ten: x[2], mac_dinh: x[3], dung: x[3], khoa: x[4] }; }) } } };
 
+/* v702: đánh giá thử việc, ô Nhân viên, nút onboard trên thẻ ứng viên. */
+var TC = ['Chuyên môn, tay nghề', 'Chuyên cần, đúng giờ', 'Tuân thủ quy trình, vệ sinh an toàn thực phẩm', 'Thái độ, tinh thần học hỏi', 'Phối hợp với đồng đội'];
+function dgtv(tt, quyen, diem, them) {
+  var q = Object.assign({ luu: 0, gui_duyet: 0, duyet: 0, tra_lai: 0, gui: 0, pns_xong: 0, pns_tra_lai: 0 }, quyen);
+  return { message: Object.assign({ ma: 'DGTV-27-01-0001', onboard: 'OB-26-11-0001', trang_thai: tt, nhan: [tt, tt === 'Đã duyệt' ? 'b' : 'y'],
+    han: ['sap_han', 'Còn 3 ngày hết thử việc (31/01/2027)'], ban_luu: 3, nguoi_danh_gia: 'Bếp trưởng',
+    phieu: { ho_ten: 'Phan Gia Huy', bo_phan: 'Giao hàng - VGB', ten_bo_phan: 'Giao hàng', truong_bo_phan: 'Người phụ trách Giao hàng',
+      ngay_bat_dau: '2026-12-01', het_thu_viec: '2027-01-31', ket_qua: diem ? 'Đạt' : '', ngay_chinh_thuc: '2027-02-01', ngay_lam_cuoi: null,
+      luong_chinh_thuc: 7000000, ten_phu_cap: 'Xe máy cá nhân', phu_cap: 500000, thoi_han_hd: '12 tháng',
+      nhan_xet: diem ? 'Giao đúng giờ, cẩn thận với bánh kem. Cần quen tuyến Quận 7.' : '',
+      diem: TC.map(function (t, i) { return { ten: t, diem: diem ? diem[i] : null }; }) },
+    diem_tb: null, thang_diem: { 1: 'Chưa đạt', 2: 'Cần cố gắng', 3: 'Đạt', 4: 'Tốt', 5: 'Rất tốt' },
+    thoi_han_chon: ['Theo Phòng Nhân sự', '12 tháng', '24 tháng', '36 tháng', 'Không xác định thời hạn'], quyen: q,
+    ghi_nhan_thay: 1, co_email_pns: 1, email_pns: ['nhansu@example.com'], email_tt: '', gui_lan: 0, ly_do_tra_lai: '', tra_lai_boi: '',
+    xem_truoc: { tieu_de: 'Ký hợp đồng chính thức: Phan Gia Huy, từ 01/02/2027', than: 'Kính gửi Phòng Nhân sự, The Vagabond Pâtisserie báo kết quả thử việc và đề nghị ký hợp đồng lao động chính thức như sau:\n\n1. Họ và tên: Phan Gia Huy\n2. Bộ phận: Giao hàng\n3. Thời gian thử việc: từ 01/12/2026 tới 31/01/2027\n4. Kết quả thử việc: Đạt\n5. Ngày bắt đầu hợp đồng chính thức: 01/02/2027\n6. Lương chính thức: 7.000.000 đ/tháng, phụ cấp xe máy cá nhân 500.000 đ/tháng\n7. Thời hạn hợp đồng: 12 tháng' },
+    nhat_ky: [{ luc: '2027-01-24 06:40', nguoi: 'Hệ thống', viec: 'Tạo phiếu đánh giá thử việc', ghi_chu: 'Tới hạn nhắc trong Cài đặt nhân sự' }] }, them || {}) };
+}
+function vclTv(nhom, tt, nhanTt, mau) {
+  return VCL([{ loai: 'thu_viec', ma: 'DGTV-27-01-0001', nhom: nhom, phu: 'Phan Gia Huy · Giao hàng · Còn 3 ngày hết thử việc (31/01/2027)',
+    ngay: '2027-01-31', tt: tt, nhan_tt: nhanTt, mau: mau }]);
+}
+var moViec = async function (t) { await t.click('.gt.vcl'); await t.waitForSelector('[data-v="0"]'); await t.click('[data-v="0"]'); await t.waitForTimeout(500); };
+function nvDong(ten, bp, bpTen, vao, het, nhom, chu, mau, phu, them) {
+  return Object.assign({ k: 'HSNS-' + ten, ho_ten: ten, bo_phan: bp, ten_bo_phan: bpTen, ngay_vao: vao, het_thu_viec: het, nhom: nhom, chu: chu, mau: mau, phu: phu,
+    ho_so: 'HSNS-' + ten, ho_so_nhan: ['Đã duyệt', 'g'], ho_so_duyet: 1, xem_ho_so: 1, onboard: 'OB-' + ten, danh_gia: '', dg_tt: '', nhan_vien: '' }, them || {});
+}
+var NV = { message: { hom_nay: '2027-01-28', quyen_danh_gia: 1, dong: [
+  nvDong('Phan Gia Huy', 'GH', 'Giao hàng', '2026-12-01', '2027-01-31', 'thu_viec', 'Chờ đánh giá', 'y', 'Còn 3 ngày hết thử việc (31/01/2027)', { danh_gia: 'DGTV-1', dg_tt: 'Chờ đánh giá' }),
+  nvDong('Lý Thu Trang', 'BEP', 'Bếp bánh', '2026-11-20', '2027-01-19', 'thu_viec', 'Quá hạn đánh giá', 'r', 'Hết thử việc 19/01/2027, quá 9 ngày chưa đánh giá'),
+  nvDong('Đặng Minh Khôi', 'QUAY', 'Quầy', '2027-01-05', '2027-03-04', 'thu_viec', 'Thử việc', 'y', 'Hết thử việc 04/03/2027',
+    { ho_so_nhan: ['Chờ duyệt', 'y'], ho_so_duyet: 0 }),
+  nvDong('Vũ Ngọc Ánh', 'BEP', 'Bếp bánh', '2026-09-01', '', 'chinh_thuc', 'Chính thức', 'g', 'Chính thức từ 01/11/2026'),
+  nvDong('Hồ Văn Lâm', 'GH', 'Giao hàng', '2026-08-15', '', 'nghi', 'Đã nghỉ', 'x', '')
+] } };
+var TD = { message: { bay_gio: '2026-11-30 22:00:00', hom_nay: '2026-11-30', tom_tat: { moi: 1, qua_han: 1, hen_hom_nay: 0, cong_chua_tra: 0 },
+  vi_tri: [{ name: 'VT-1', tieu_de: 'Nhân viên giao bánh kem', dang_tuyen: 1, bo_phan: 'GH' }], bo_phan: [{ k: 'GH', ten: 'Giao hàng' }], nguon: ['Web Vagabond'],
+  buoc: [], rows: [
+    { name: 'UV-1', ho_ten: 'Trần Kim Thử', trang_thai: 'Đề nghị nhận việc', vi_tri: 'VT-1', ten_vi_tri: 'Nhân viên giao bánh kem', nguon: 'Web Vagabond',
+      creation: '2026-11-27 08:00:00', sdt: '0900000123', lan_nop: 2, onboard: { chu: 'Chưa đề xuất', mau: 'r', ma: '' } },
+    { name: 'UV-2', ho_ten: 'Lê Thị Mẫu', trang_thai: 'Mới nhận', vi_tri: 'VT-1', ten_vi_tri: 'Nhân viên giao bánh kem', nguon: 'Web Vagabond',
+      creation: '2026-11-29 22:00:00', sdt: '0900000124', qua_han: 1 }
+  ] } };
+
 module.exports = [
   { ten: 'ho-so-nguoi-moi', cho: '.gwrap', mo: moNhanSu('HSNS'),
     du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong({ ma: 'HSNS-26-11-0001', tt: 'Chưa gửi', nhan: ['Chưa gửi', 'y'] }),
@@ -104,5 +147,21 @@ module.exports = [
     du_lieu: { 'vagabond.viec_can_lam.danh_sach': VCL([{ loai: 'onboard', ma: 'OB-26-11-0001', ung_vien: 'UV-26-11-0007', nhom: 'Onboard chờ Phòng Nhân sự duyệt',
       phu: 'Phan Gia Huy · Giao hàng', ngay: '2026-11-28', tt: 'cho_pns', nhan_tt: 'chờ Nhân sự', mau: '#c77700' }]),
       'vagabond.onboard.xem': OB } },
-  { ten: 'cai-dat-nhan-su', cho: '.gwrap', mo: moNhanSu('NSCD'), du_lieu: { 'vagabond.onboard.cai_dat_xem': CD } }
+  { ten: 'cai-dat-nhan-su', cho: '.gwrap', mo: moNhanSu('NSCD'), du_lieu: { 'vagabond.onboard.cai_dat_xem': CD } },
+  { ten: 'thu-viec-cham', cho: '.gwrap',
+    mo: async function (t) {
+      await moViec(t);
+      for (var i = 0; i < 4; i++) { await t.click('[data-dgdiem="' + i + ':' + [4, 4, 3, 5][i] + '"]'); }
+      await t.click('[data-dgkq="Đạt"]'); await t.waitForTimeout(300);
+    },
+    du_lieu: { 'vagabond.viec_can_lam.danh_sach': vclTv('Đánh giá thử việc', 'sap_han', 'sắp tới hạn', '#c77700'),
+      'vagabond.thu_viec.xem': dgtv('Chờ đánh giá', { luu: 1, gui_duyet: 1 }) } },
+  { ten: 'thu-viec-duyet', cho: '.gwrap', mo: moViec,
+    du_lieu: { 'vagabond.viec_can_lam.danh_sach': vclTv('Đánh giá thử việc chờ duyệt', 'cho_duyet', 'chờ duyệt', '#c77700'),
+      'vagabond.thu_viec.xem': dgtv('Chờ duyệt', { duyet: 1, tra_lai: 1 }, [4, 4, 3, 5, 4]) } },
+  { ten: 'thu-viec-gui', cho: '.gwrap', mo: moViec,
+    du_lieu: { 'vagabond.viec_can_lam.danh_sach': vclTv('Thử việc đã duyệt, chờ gửi Phòng Nhân sự', 'cho_gui', 'chờ gửi', '#0a8f9e'),
+      'vagabond.thu_viec.xem': dgtv('Đã duyệt', { gui: 1 }, [4, 4, 3, 5, 4], { nhan: ['Đã duyệt, chờ gửi', 'b'] }) } },
+  { ten: 'nhan-vien', cho: '.gwrap', mo: moNhanSu('NSNV'), du_lieu: { 'vagabond.thu_viec.nhan_vien': NV } },
+  { ten: 'tuyen-dung-the-onboard', cho: '.gwrap', mo: moNhanSu('TD'), du_lieu: { 'vagabond.tuyen_dung.tong_quan': TD, 'vagabond.tuyen_dung.dem_cho_goi': { message: { so: 1 } } } }
 ];
