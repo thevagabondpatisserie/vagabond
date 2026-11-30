@@ -113,7 +113,13 @@ function chamHet(m, so) { so.forEach(function (d, i) { bam(q(m, '[data-dgdiem="'
 (async function () {
   await ca('điểm trung bình trên app trùng máy chủ (thu_viec.diem_tb)', async function () {
     var m = dungMoi([]);
-    [[4, 4, 3, 5, 4], [5], [1, 2], [3, 3, 4]].forEach(function (d) {
+    /* Codex #636: bảng đủ các trung bình lẻ nửa (3,25; 3,125; 2,5...) với 1 tới 8 tiêu chí. */
+    var bangTb = [[4, 4, 3, 5, 4], [5], [1, 2], [3, 3, 4], [3, 3, 3, 4], [3, 3, 3, 3, 3, 3, 3, 4], [2, 3], [4, 4, 4, 5], [1, 1, 1, 2, 2, 2, 2, 2]];
+    for (var n = 1; n <= 8; n++) for (var k = 0; k <= n; k++) {
+      var d0 = []; for (var i = 0; i < n; i++) d0.push(i < k ? 4 : 3); bangTb.push(d0);
+      var d1 = []; for (var j = 0; j < n; j++) d1.push(j < k ? 5 : 2); bangTb.push(d1);
+    }
+    bangTb.forEach(function (d) {
       var v = m.g.dgTb(d.map(function (x, i) { return { ten: TC[i], diem: x }; }));
       console.log('  tb ' + d.join(',') + ' = ' + v.toFixed(1));
     });

@@ -210,11 +210,14 @@ def chuan_diem(diem, tieu_chi):
 
 
 def diem_tb(diem):
-	"""THUẦN: điểm trung bình các tiêu chí đã chấm, một chữ số thập phân; chưa chấm là None."""
+	"""THUẦN: điểm trung bình các tiêu chí đã chấm, một chữ số thập phân; chưa chấm là None.
+	Làm tròn nửa lên bằng số nguyên (Codex #636: round của Python làm tròn 3,25 thành 3,2 còn
+	Math.round của app ra 3,3). Cùng luật dgTb trên app, ca kiểm chốt hai bên cùng bảng."""
 	ds = [int(x["diem"]) for x in diem or [] if x.get("diem")]
 	if not ds:
 		return None
-	return round(sum(ds) / float(len(ds)), 1)
+	n = len(ds)
+	return ((sum(ds) * 20 + n) // (2 * n)) / 10.0
 
 
 def chuan_phieu(du_lieu, tieu_chi, ngay_bat_dau=None, gui=False):

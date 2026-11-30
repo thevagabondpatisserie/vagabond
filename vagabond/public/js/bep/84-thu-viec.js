@@ -6,7 +6,8 @@ hợp đồng (chưa có tài khoản Phòng Nhân sự thì Kế toán hoặc g
 
 Kết quả chỉ Đạt hoặc Không đạt: Bộ luật Lao động 2019 cho thử việc một lần, không gia hạn.
 Mọi luật bước và quyền nằm ở máy chủ (vagabond/thu_viec.py, kiem_viec); màn này vẽ theo
-`quyen` máy chủ trả về. Phiếu nằm trên máy chủ từ lúc tạo, Lưu nháp lưu thẳng lên máy chủ. */
+`quyen` máy chủ trả về. Codex #636: ô đang chấm, đang gõ tự lưu nháp trên máy như mọi màn
+lập phiếu (48-ban-soan-do.js, sdKhai 'thu_viec'); màn ghép lại từ dgKhoiPhuc lúc dựng. */
 
 var DG_BUOC = [
   { t: 'Chấm', tt: ['Chờ duyệt', 'Đã duyệt', 'Đã gửi Phòng Nhân sự', 'Hoàn tất'] },
@@ -20,6 +21,7 @@ var DG_KQ = [
 ];
 var dgTay = null;     /* phiếu đang sửa trên màn (ô đã gõ, điểm đã chọn) */
 var dgSuaLai = false; /* người chấm bấm Sửa ở phiếu đã gửi duyệt */
+var dgKhoiPhuc = null; /* bản nháp trên máy (48-ban-soan-do.js) chờ ghép vào màn lúc dựng */
 
 /* Màu chip (máy chủ trả 'r', 'y', 'b', 'g', 'x'): x xám cho kết thúc thử việc. */
 function dgChip(chu, mau) {
@@ -29,11 +31,13 @@ function dgChip(chu, mau) {
   }
   return obChip(chu, mau);
 }
-/* THUẦN: điểm trung bình các tiêu chí đã chấm, một chữ số thập phân (cùng luật thu_viec.diem_tb). */
+/* THUẦN: điểm trung bình các tiêu chí đã chấm, một chữ số thập phân, làm tròn nửa lên bằng số
+   nguyên (Codex #636: Math.round và round của Python lệch ở 3,25). Cùng luật thu_viec.diem_tb. */
 function dgTb(diem) {
   var ds = (diem || []).filter(function (x) { return x && +x.diem; }).map(function (x) { return +x.diem; });
   if (!ds.length) return null;
-  return Math.round(ds.reduce(function (a, b) { return a + b; }, 0) / ds.length * 10) / 10;
+  var tong = ds.reduce(function (a, b) { return a + b; }, 0), n = ds.length;
+  return Math.floor((tong * 20 + n) / (2 * n)) / 10;
 }
 /* THUẦN: câu còn thiếu trước khi gửi duyệt (máy chủ kiểm lại ở thu_viec.chuan_phieu). */
 function dgThieu(s) {
@@ -76,9 +80,17 @@ async function scrDgtv(ma, onboard) {
 
 function dgVe(kq) {
   var q = kq.quyen || {}, tt = kq.trang_thai || 'Chờ đánh giá';
+  /* Bản nháp đang sửa lại phiếu đã gửi duyệt thì mở lại đúng chế độ sửa. */
+  var nhap = dgKhoiPhuc && dgKhoiPhuc.ma === kq.ma ? dgKhoiPhuc : null;
+  dgKhoiPhuc = null;
+  if (nhap && +nhap._sua_lai && q.gui_duyet) dgSuaLai = true;
   var moSua = (tt === 'Chờ đánh giá' || tt === 'Trả lại') ? !!q.luu : (dgSuaLai && !!q.gui_duyet);
   if (!moSua) dgTay = null;
-  else if (!dgTay || dgTay.ma !== kq.ma) dgTay = Object.assign({ ma: kq.ma }, JSON.parse(JSON.stringify(kq.phieu || {})));
+  else {
+    if (!dgTay || dgTay.ma !== kq.ma) dgTay = Object.assign({ ma: kq.ma }, JSON.parse(JSON.stringify(kq.phieu || {})));
+    if (nhap) dgTay = Object.assign(dgTay, JSON.parse(JSON.stringify(nhap)));
+    dgTay._sua_lai = dgSuaLai ? 1 : 0;
+  }
   var s = dgTay || kq.phieu || {};
   var nhan = kq.nhan || [tt, 'y'];
   var buoc = DG_BUOC.map(function (b, i) {

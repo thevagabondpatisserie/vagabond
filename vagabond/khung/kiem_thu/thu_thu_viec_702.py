@@ -282,5 +282,15 @@ def _app():
 	for dong in r.stdout.splitlines():
 		print("      " + dong)
 	la("node xanh", (r.returncode, r.stderr[-400:]), (0, ""))
-	for d in ((4, 4, 3, 5, 4), (5,), (1, 2), (3, 3, 4)):
-		dung("bảng trung bình có %s" % (d,), ("tb %s = %s" % (",".join(map(str, d)), tv.diem_tb(_diem(*d)))) in r.stdout)
+	# Codex #636: đối chiếu MỌI dòng app in ra với máy chủ (gồm 3,25 và 8 tiêu chí), không riêng vài dòng.
+	dong_tb = re.findall(r"tb ([0-9,]+) = ([0-9.]+)", r.stdout)
+	dung("bảng đủ dòng (%d)" % len(dong_tb), len(dong_tb) >= 80)
+	tc8 = TC + ["Tiêu chí 6", "Tiêu chí 7", "Tiêu chí 8"]
+	lech = []
+	for so, tb in dong_tb:
+		d = [int(x) for x in so.split(",")]
+		may = tv.diem_tb([{"ten": t, "diem": v} for t, v in zip(tc8, d)])
+		if "%.1f" % may != tb:
+			lech.append((so, tb, may))
+	la("app và máy chủ cùng một điểm trung bình", lech, [])
+	la("3,25 làm tròn lên 3,3 (không 3,2)", tv.diem_tb(_diem(3, 3, 3, 4)), 3.3)
