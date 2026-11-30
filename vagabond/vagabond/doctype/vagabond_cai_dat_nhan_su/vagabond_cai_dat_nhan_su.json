@@ -3,7 +3,7 @@
  "name": "Vagabond Cai Dat Nhan Su",
  "module": "Vagabond",
  "engine": "InnoDB",
- "modified": "2026-11-30 15:00:00.000000",
+ "modified": "2026-11-30 20:00:00.000000",
  "issingle": 1,
  "track_changes": 1,
  "fields": [
@@ -102,6 +102,23 @@
    "label": "Tiêu chí đánh giá thử việc (mỗi dòng một tiêu chí)"
   },
   {
+   "fieldname": "sec_cc",
+   "fieldtype": "Section Break",
+   "label": "Chấm công"
+  },
+  {
+   "fieldname": "cham_cong",
+   "fieldtype": "Long Text",
+   "label": "Cài đặt chấm công (JSON)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ban_cham_cong",
+   "fieldtype": "Int",
+   "label": "Bản cài đặt chấm công",
+   "read_only": 1
+  },
+  {
    "fieldname": "da_cai",
    "fieldtype": "Small Text",
    "label": "Các ô đã cài (hệ thống ghi)",
@@ -150,6 +167,9 @@
   "sec_tv",
   "nhac_danh_gia_tv",
   "tieu_chi_tv",
+  "sec_cc",
+  "cham_cong",
+  "ban_cham_cong",
   "da_cai"
  ]
 }

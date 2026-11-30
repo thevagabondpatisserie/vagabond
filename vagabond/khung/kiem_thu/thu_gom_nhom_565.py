@@ -105,7 +105,7 @@ def _():
 	# v701: thêm ô Hồ sơ nhân sự của tôi thành bảy ô, vẫn vừa một màn, không gom.
 	# v702: thêm ô Nhân viên thành tám ô (mỗi người chỉ thấy phần đúng quyền), không gom.
 	m = {x["k"]: x for x in _bang_nhom()["nhom"]}
-	for k, so in (("NK", 3), ("KK", 3), ("NS", 8)):
+	for k, so in (("NK", 3), ("KK", 3), ("NS", 14)):
 		dung("phân hệ %s không khai nhóm" % k, not m[k].get("nhom"))
 		la("phân hệ %s vẫn đúng %d ô" % (k, so), len(m[k]["keys"]), so)
 

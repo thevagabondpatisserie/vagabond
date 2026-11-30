@@ -1,0 +1,132 @@
+{
+ "actions": [],
+ "autoname": "LCH-.YY.-.MM.-.#####",
+ "creation": "2026-11-30 20:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "luc",
+  "nhan_vien",
+  "ho_ten",
+  "nguoi_dung",
+  "loai",
+  "lich_ca",
+  "diem",
+  "ip",
+  "vi_do",
+  "kinh_do",
+  "thiet_bi",
+  "dieu_kien",
+  "cho_xac_nhan",
+  "ly_do_xac_nhan",
+  "anh"
+ ],
+ "fields": [
+  {
+   "fieldname": "luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "nhan_vien",
+   "fieldtype": "Link",
+   "label": "Nhân viên",
+   "options": "Employee",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "ho_ten",
+   "fieldtype": "Data",
+   "label": "Họ tên"
+  },
+  {
+   "fieldname": "nguoi_dung",
+   "fieldtype": "Link",
+   "label": "Tài khoản",
+   "options": "User"
+  },
+  {
+   "fieldname": "loai",
+   "fieldtype": "Data",
+   "label": "Loại"
+  },
+  {
+   "fieldname": "lich_ca",
+   "fieldtype": "Link",
+   "label": "Ca",
+   "options": "Vagabond Lich Ca",
+   "search_index": 1
+  },
+  {
+   "fieldname": "diem",
+   "fieldtype": "Data",
+   "label": "Điểm làm"
+  },
+  {
+   "fieldname": "ip",
+   "fieldtype": "Data",
+   "label": "Địa chỉ mạng"
+  },
+  {
+   "fieldname": "vi_do",
+   "fieldtype": "Float",
+   "label": "Vĩ độ",
+   "precision": "7"
+  },
+  {
+   "fieldname": "kinh_do",
+   "fieldtype": "Float",
+   "label": "Kinh độ",
+   "precision": "7"
+  },
+  {
+   "fieldname": "thiet_bi",
+   "fieldtype": "Data",
+   "label": "Mã thiết bị"
+  },
+  {
+   "fieldname": "dieu_kien",
+   "fieldtype": "Small Text",
+   "label": "Điều kiện"
+  },
+  {
+   "fieldname": "cho_xac_nhan",
+   "fieldtype": "Check",
+   "label": "Chờ xác nhận"
+  },
+  {
+   "fieldname": "ly_do_xac_nhan",
+   "fieldtype": "Data",
+   "label": "Lý do cần xác nhận"
+  },
+  {
+   "fieldname": "anh",
+   "fieldtype": "Data",
+   "label": "Ảnh"
+  }
+ ],
+ "links": [],
+ "modified": "2026-11-30 20:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Luot Cham",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1
+  }
+ ],
+ "search_fields": "ho_ten",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "ho_ten",
+ "track_changes": 0
+}

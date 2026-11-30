@@ -11,7 +11,7 @@ var VAI = ['System Manager', 'Giám đốc', 'Accounts Manager', 'Accounts User'
 function khoiDong(hoSo) {
   return { message: {
     kho: ['Kho Tổng - TV', 'Bếp Pastry - TV'], nhom: [], vai: VAI, toi: { full_name: 'Nguyễn Thử Nghiệm', bo_phan: 'Quản lý' },
-    quyen_nen: null, ho_so_nv: hoSo || null } };
+    quyen_nen: null, ho_so_nv: hoSo || null, cham_cong: { nv: 1, ql: 1, cho_duyet: 3 } } };
 }
 var PHAN = [
   { k: 'co_ban', ten: 'Thông tin cơ bản', mo: 'Ngày sinh, giới tính, nơi ở', tt: 'xong', thieu: [], sua: 1, bi_tra: 0 },
@@ -51,6 +51,40 @@ function moNhanSu(go) {
     await t.waitForTimeout(400);
   };
 }
+/* v703: dữ liệu bịa cho các màn chấm công. */
+var CC_TOI = { co_ho_so: 1, ho_ten: 'Nguyễn Thử Nghiệm', bay_gio: '2026-12-01 05:52', nut: { viec: 'vao', chu: 'Vào ca' }, phien_ban_dong_y: 'CC-1 (28/11/2026)',
+  ca: { ma: 'L1', ten_ca: 'Full Sáng', gio: '06:00 - 14:30', ten_ngay: 'Hôm nay 01/12', diem: 'Điểm Mẫu' }, chup_anh: 1, kiem: 'wifi_dinh_vi',
+  dong_y: { anh: 1, vi_tri: 1, thiet_bi: 1 }, anh_dang_ky: 'Đã duyệt',
+  dk: [{ k: 'wifi', ok: 1, chu: 'Wifi công ty' }, { k: 'vi_tri', ok: 1, chu: 'Đúng vị trí' }, { k: 'thiet_bi', ok: 1, chu: 'Thiết bị đúng' }],
+  gan_day: [{ ma: 'L0', ten_ngay: 'Thứ Hai 30/11', ten_ca: 'Full Sáng', vao: '05:54', ra: '14:30', chu: 'Đúng giờ', mau: 'g' },
+    { ma: 'L9', ten_ngay: 'Chủ Nhật 29/11', ten_ca: 'Full Sáng', vao: '06:12', ra: '14:31', chu: 'Đi muộn 12 phút', mau: 'y' },
+    { ma: 'L8', ten_ngay: 'Thứ Bảy 28/11', ten_ca: 'Full Tối', vao: '12:28', ra: '', chu: 'Quên chấm ra', mau: 'r' }] };
+var LLV = { co_ho_so: 1, hom_nay: '2026-12-01', phep: [{ ma: 'pn', ten: 'Phép năm', ngay_nam: 12, con_nam: 8, da_thang: 1, toi_da_thang: 3, con_thang: 2 }],
+  dong: [{ ma: 'L0', ten_ngay: 'Thứ Hai 30/11', ten_ca: 'Full Sáng', gio: '06:00 - 14:30', diem: 'Điểm Mẫu', chu: 'Đúng giờ', mau: 'g', vao: '05:54', ra: '14:30' },
+    { ma: 'L1', ten_ngay: 'Hôm nay 01/12', ten_ca: 'Full Sáng', gio: '06:00 - 14:30', diem: 'Điểm Mẫu', chu: 'Đang làm', mau: 'b', vao: '05:52', ra: '' },
+    { ma: 'L2', ten_ngay: 'Thứ Tư 02/12', ten_ca: 'Full Tối', gio: '12:30 - 21:00', diem: 'Điểm Mẫu', chu: 'Sắp tới', mau: 'x' },
+    { ma: 'L3', ten_ngay: 'Thứ Năm 03/12', ten_ca: 'Full Sáng', gio: '06:00 - 14:30', diem: 'Điểm Mẫu', chu: 'Phép năm', mau: 'x' }],
+  yeu_cau: { cua_toi: [{ ma: 'Y1', ten_loai: 'Xin nghỉ', ten_ngay: 'Thứ Năm 03/12', tt: 'Đã duyệt', mau: 'g', tom_tat: 'Phép năm', ly_do: 'Về quê' }], cho_toi: [] },
+  loai_yc: ['nghi', 'di_muon', 've_som', 'doi_ca', 'lam_thay', 'bo_sung'].map(function (k) { return { k: k, bat: 1 }; }) };
+var DYNS = { hom_nay: '2026-12-01', dong: [
+  { ma: 'Y1', loai: 'nghi', nhom: 'nghi', ten_loai: 'Xin nghỉ', ten_ngay: 'Chủ Nhật 06/12', ngay: '2026-12-06', ho_ten: 'Trần Mẫu Ngọc', bo_phan: 'Phục vụ', diem: 'Điểm Mẫu', tt: 'Chờ duyệt', mau: 'y', tom_tat: 'Phép năm', phu: 'còn 8 ngày trong năm', ly_do: 'Về quê có việc gia đình', duyet: 1, canh_bao: 'Duyệt thì ca Full Sáng còn 1/2 người.' },
+  { ma: 'Y2', loai: 'bo_sung', nhom: 'cham_cong', ten_loai: 'Bổ sung công', ten_ngay: 'Thứ Hai 30/11', ngay: '2026-11-30', ho_ten: 'Lê Mẫu Nam', bo_phan: 'Bếp Pastry', tt: 'Chờ duyệt', mau: 'y', tom_tat: 'Đề nghị giờ ra 21:00', ly_do: 'Điện thoại hết pin', duyet: 1 },
+  { ma: 'Y3', loai: 'phat_sinh', nhom: 'cham_cong', ten_loai: 'Ca phát sinh', ten_ngay: 'Thứ Ba 01/12', ngay: '2026-12-01', ho_ten: 'Phạm Mẫu Hà', bo_phan: 'Phục vụ', tt: 'Chờ duyệt', mau: 'y', tom_tat: '', ly_do: 'Chấm công khi chưa có lịch', duyet: 1 }] };
+var XLNS = { tuan: '2026-11-30', diem: 'd1', bo_phan: 'BP1', hom_nay: '2026-12-01', ds_diem: [{ ma: 'd1', ten: 'Điểm Mẫu' }, { ma: 'd2', ten: 'Bếp Mẫu' }], ds_bo_phan: [{ ma: 'BP1', ten: 'Phục vụ' }, { ma: 'BP2', ten: 'Thu ngân' }],
+  ca: [{ ma: 'fs', ten: 'Full Sáng', vao: '06:00', ra: '14:30', so_nguoi: 2 }, { ma: 'ft', ten: 'Full Tối', vao: '12:30', ra: '21:00', so_nguoi: 2 }],
+  nhan_vien: [{ nhan_vien: 'E1', ho_ten: 'Bảo Ngọc' }, { nhan_vien: 'E2', ho_ten: 'Thu Hà' }, { nhan_vien: 'E3', ho_ten: 'Mỹ Tiên' }], nghi: {},
+  dong: [{ ma: 'L1', ngay: '2026-12-01', ca: 'fs', nhan_vien: 'E1', ho_ten: 'Bảo Ngọc', trang_thai: 'Đã gửi', gio_vao: '06:00', gio_ra: '14:30' },
+    { ma: 'L2', ngay: '2026-12-01', ca: 'fs', nhan_vien: 'E2', ho_ten: 'Thu Hà', trang_thai: 'Nháp', gio_vao: '06:00', gio_ra: '14:30' },
+    { ma: 'L3', ngay: '2026-12-01', ca: 'ft', nhan_vien: 'E3', ho_ten: 'Mỹ Tiên', trang_thai: 'Đã gửi', gio_vao: '12:30', gio_ra: '21:00' }] };
+var BCNS = { che_do: 'hom_nay', ngay: '2026-12-01', dem: { da_vao: 9, di_muon: 1, chua_cham: 2, nghi_phep: 1, quen_ra: 1, phat_sinh: 1 }, dong: [
+  { ma: 'L1', ho_ten: 'Quốc Huy', ten_ca: 'Full Sáng', k: 'chua_cham', chu: 'Chưa chấm', mau: 'r', vao: '' },
+  { ma: 'L2', ho_ten: 'Thu Hà', ten_ca: 'Full Sáng', k: 'di_muon', chu: 'Đi muộn 12 phút', mau: 'y', vao: '06:12' },
+  { ma: 'L3', ho_ten: 'Bảo Ngọc', ten_ca: 'Full Sáng', k: 'dung_gio', chu: 'Đúng giờ', mau: 'g', vao: '05:52' },
+  { ma: 'L4', ho_ten: 'Mỹ Tiên', ten_ca: 'Full Sáng', k: 'nghi_phep', chu: 'Phép năm', mau: 'x', vao: '' }] };
+var CDNS = { ban: 1, tinh_trang: { diem: ['Thiếu mạng, vị trí', 'r'], ca: ['Đã khai 8 ca', 'g'] }, ten_yc: {}, ds_bo_phan: [],
+  ten_kiem: { wifi_dinh_vi: 'Wifi công ty + Định vị', wifi: 'Chỉ Wifi công ty', dinh_vi: 'Chỉ định vị' },
+  cd: { kiem: 'wifi_dinh_vi', cham_diem_khac: 1, ngoai_vi_tri_cho_duyet: 0, chup_anh: 1, chi_thiet_bi: 1, giu_anh_thang: 6, vao_som_phut: 60, ra_muon_phut: 60,
+    diem: [], ca: [], loai_nghi: [], yeu_cau: {}, bo_phan: {}, theo_ca: {} } };
 var CHO_DUYET = hoSo('Chờ duyệt', { da_dong_y: 1, xong: 5, thieu: [], phan: PHAN.map(function (p) { return Object.assign({}, p, { tt: p.k === 'them' ? 'tuy_chon' : 'xong', thieu: [], sua: 0 }); }) });
 var VCL = function (ds) { return { message: { ds: ds, tong: ds.length, dem_loai: {}, dem_trang_thai: {}, chip_loai: [], chip_trang_thai: [], vai_chinh: 'Giám đốc', so_dich_danh: 0 } }; };
 var OB = { message: {
@@ -163,5 +197,17 @@ module.exports = [
     du_lieu: { 'vagabond.viec_can_lam.danh_sach': vclTv('Thử việc đã duyệt, chờ gửi Phòng Nhân sự', 'cho_gui', 'chờ gửi', '#0a8f9e'),
       'vagabond.thu_viec.xem': dgtv('Đã duyệt', { gui: 1 }, [4, 4, 3, 5, 4], { nhan: ['Đã duyệt, chờ gửi', 'b'] }) } },
   { ten: 'nhan-vien', cho: '.gwrap', mo: moNhanSu('NSNV'), du_lieu: { 'vagabond.thu_viec.nhan_vien': NV } },
+  { ten: 'chuyen-ho-so', cho: '.gwrap', mo: async function (t) { await moNhanSu('NSNV')(t); await t.click('[data-nvchuyen]'); await t.waitForTimeout(300); },
+    du_lieu: { 'vagabond.thu_viec.nhan_vien': { message: Object.assign({}, NV.message, { chuyen_ho_so: 1 }) } } },
+  { ten: 'cham-cong', cho: '.gwrap', mo: moNhanSu('NSCC'), du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong(null), 'vagabond.cham_cong.cua_toi': { message: CC_TOI } } },
+  { ten: 'cham-cong-dong-y', cho: '.gwrap', mo: moNhanSu('NSCC'), du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong(null), 'vagabond.cham_cong.cua_toi': { message: Object.assign({}, CC_TOI, { dong_y: null }) } } },
+  { ten: 'lich-lam-viec', cho: '.gwrap', mo: moNhanSu('NSLV'), du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong(null), 'vagabond.cham_cong.lich_toi': { message: LLV } } },
+  { ten: 'gui-yeu-cau', cho: '.gwrap', mo: async function (t) { await moNhanSu('NSLV')(t); await t.click('[data-llvca="L2"]'); await t.waitForTimeout(300); await t.click('.shi[data-i="1"]'); await t.waitForTimeout(400); await t.click('[data-ycphut="30"]'); },
+    du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong(null), 'vagabond.cham_cong.lich_toi': { message: LLV } } },
+  { ten: 'duyet-ns', cho: '.gwrap', mo: moNhanSu('NSDY'), du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong(null), 'vagabond.yeu_cau_ns.ds_duyet': { message: DYNS } } },
+  { ten: 'xep-lich', cho: '.gwrap', mo: moNhanSu('NSXL'), du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong(null), 'vagabond.cham_cong.xep_lich_xem': { message: XLNS } } },
+  { ten: 'bang-cong', cho: '.gwrap', mo: moNhanSu('NSBC'), du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong(null), 'vagabond.cham_cong.bang_cong': { message: BCNS } } },
+  { ten: 'cai-dat-cham-cong', cho: '.gwrap', mo: async function (t) { await moNhanSu('NSCDC')(t); await t.click('[data-cdcnhom="cham"]'); await t.waitForTimeout(300); },
+    du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong(null), 'vagabond.cham_cong.cai_dat_xem': { message: CDNS } } },
   { ten: 'tuyen-dung-the-onboard', cho: '.gwrap', mo: moNhanSu('TD'), du_lieu: { 'vagabond.tuyen_dung.tong_quan': TD, 'vagabond.tuyen_dung.dem_cho_goi': { message: { so: 1 } } } }
 ];

@@ -40,6 +40,7 @@ MAN_LAP_PHIEU = [
 	"scrCrmCd",  # v614 Codex #505: lập chiến dịch CRM (kịch bản, khách, món, Sales), tên không theo mẫu Tao/New
 	"scrObPhieu",  # v699: phiếu onboard nhân viên mới
 	"scrDgtv",  # v702 Codex #636: phiếu đánh giá thử việc
+	"scrYc",  # v703: gửi yêu cầu nhân sự (lý do, giờ bổ sung công)
 	"scrTdViTri", "scrTdThemHs",  # v622: thêm, sửa vị trí tuyển dụng; thêm hồ sơ ứng viên tay
 	"scrQuyKiem", "scrQuyNop",  # v628 Codex #527 vòng 2: kiểm quỹ, nộp tiền mặt vào ngân hàng
 	"scrQuyChotDau",  # v635 Codex #536 vòng 2: chốt số dư đầu quỹ
@@ -83,7 +84,9 @@ SAU_48_DUOC_BOC = {"gvtManPhieu": "53-gia-von-tam.js",
 	# v699: Phiếu onboard ở 82, ghép bằng dat() vào obKhoiPhuc, màn tự ghép lúc dựng.
 	"scrObPhieu": "82-onboard.js",
 	# v702 Codex #636: Phiếu đánh giá thử việc ở 84, ghép bằng dat() vào dgKhoiPhuc, màn tự ghép lúc dựng.
-	"scrDgtv": "84-thu-viec.js"}
+	"scrDgtv": "84-thu-viec.js",
+	# v703: gửi yêu cầu nhân sự ở 87, ghép bằng dat() vào ycKhoiPhuc, màn tự ghép lúc dựng.
+	"scrYc": "87-cham-cong.js"}
 # Man ten giong man lap phieu nhung CO Y khong boc, kem ly do.
 MIEN = {
 	# v662: bài đăng mạng xã hội tạo bản nháp trên máy chủ ngay khi mở, tự lưu sau mỗi lần gõ (bai_dang.luu).
@@ -285,7 +288,13 @@ def _thu_tu():
 		"83-ho-so-nhan-su.js",
 		# v702: Đánh giá thử việc; phiếu scrDgtv được bọc ở danh sách trên (Codex #636).
 		# Nhân viên: danh sách chỉ xem, không có ô nhập.
-		"84-thu-viec.js", "85-nhan-vien.js"])
+		"84-thu-viec.js", "85-nhan-vien.js",
+		# v703: Chuyển hồ sơ từ iPOS HRM: chọn tệp, tích người, chọn bộ phận bằng sheet; không có
+		# ô gõ chữ nên không cần bản nháp, tệp có dữ liệu cá nhân cũng không nên giữ trên máy.
+		"86-chuyen-ho-so.js",
+		# v703: Chấm công, Lịch làm việc (phiếu gửi yêu cầu scrYc được bọc ở danh sách trên);
+		# Duyệt, Xếp lịch, Bảng chấm công, Cài đặt chấm công không có form lập phiếu nhiều ô.
+		"87-cham-cong.js", "88-duyet-ns.js", "89-xep-lich.js", "90-bang-cong.js", "91-cai-dat-cham-cong.js"])
 	for t in _boc():
 		tep = [n for n, ma in CAC_PHAN.items() if re.search(r"^(?:async )?function %s\(" % t, ma, re.M)]
 		if t in SAU_48_DUOC_BOC:

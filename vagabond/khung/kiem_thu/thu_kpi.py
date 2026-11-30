@@ -320,7 +320,9 @@ def _nut():
 	# KPI vẫn chỉ dựng khi coQuyenHRM().
 	# v699: thêm quyền Cài đặt nhân sự (Kế toán, giám đốc).
 	# v702: thêm người xem ô Nhân viên (Kế toán, giám đốc, Phòng Nhân sự).
-	dung("khối Nhân sự dựng có điều kiện", "if (coQuyenHRM() || coQuyenTuyenDung() || coQuyenCaiDatNs() || nvXem) {" in js)
+	# v703: thêm người phụ trách chấm công (ccQl: Duyệt, Xếp lịch, Bảng chấm công).
+	dung("khối Nhân sự dựng có điều kiện", "if (coQuyenHRM() || coQuyenTuyenDung() || coQuyenCaiDatNs() || nvXem) coNs = 1;" in js
+		and "var coNs = ccQl;" in js and "if (coNs) {" in js)
 	dung("ô Nhân viên chỉ dựng cho Kế toán, giám đốc, Phòng Nhân sự",
 		"var nvXem = coQuyenCaiDatNs() || hasRole('VGB - Phòng Nhân sự');" in js and "(nvXem ? card('🗂️', 'Nhân viên'" in js)
 	dung("hai ô KPI chỉ dựng cho quyền KPI", "(coQuyenHRM() ? card('📊', 'Duyệt KPI và hoa hồng'" in js)

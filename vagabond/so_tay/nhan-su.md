@@ -402,7 +402,7 @@ Một danh sách mọi người có hồ sơ trên app. Không hiện lương, g
 3. Chạm tên người: mở hồ sơ nhân sự, đánh giá thử việc hoặc phiếu onboard.
 
 **Lưu ý**
-- Danh sách có người khi Phòng Nhân sự đã duyệt onboard. Nhân viên đang làm sẽ chuyển từ iPOS HRM ở đợt sau.
+- Người mới có trong danh sách khi Phòng Nhân sự đã duyệt onboard. Nhân viên đang làm có sau khi chuyển hồ sơ từ iPOS HRM.
 - Hồ sơ có giấy tờ chỉ Phòng Nhân sự và giám đốc mở được; Kế toán thấy trạng thái.
 
 ## Cài đặt nhân sự: tiêu chí và nhắc đánh giá thử việc
@@ -420,3 +420,122 @@ Từ khoá: cài đặt thử việc, tiêu chí đánh giá, nhắc đánh giá
 **Lưu ý**
 - Để trống dùng mặc định: 7 ngày; 5 tiêu chí (chuyên môn, chuyên cần, tuân thủ quy trình và vệ sinh an toàn thực phẩm, thái độ, phối hợp).
 - Phiếu đã chấm giữ tiêu chí lúc chấm.
+
+## Chuyển hồ sơ nhân viên đang làm từ iPOS HRM
+Từ khoá: chuyển hồ sơ, iPOS HRM, nhân viên cũ, xuất excel, mời tạo tài khoản
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Phòng Nhân sự, giám đốc | Nhân sự, Nhân viên, nút Chuyển hồ sơ từ iPOS HRM | [[Chọn tệp Excel]], [[Chuyển thật]] |
+
+**Các bước**
+1. Trên iPOS HRM vào Nhân viên, Danh sách nhân viên, bấm Xuất Excel.
+2. Trên app mở Nhân viên, bấm [[Chuyển hồ sơ từ iPOS HRM]], bấm [[Chọn tệp Excel]] và chọn tệp vừa xuất. Hệ thống chạy thử, chưa ghi gì.
+3. Xem chip Sẽ tạo, Đã có, Bỏ qua. Chọn bộ phận trên app cho từng bộ phận iPOS (ô viền đỏ là chưa chọn). Bỏ tích người không muốn chuyển.
+4. Bấm [[Chuyển thật]] rồi xác nhận.
+5. Người chưa có tài khoản app: chạm tên ở Nhân viên, chọn [[Mời tạo tài khoản app]].
+
+**Lưu ý**
+- Không chuyển lương, dân tộc, tôn giáo. Không sửa gì bên iPOS. Tệp không lưu lên app.
+- Chạy lại cùng tệp không tạo trùng; người đã có trên app không bị ghi đè.
+- Mỗi người nhận việc Kiểm tra và bổ sung hồ sơ nhân sự trong Việc cần làm.
+
+## Chấm công: vào ca, ra ca
+Từ khoá: chấm công, vào ca, ra ca, wifi công ty, định vị, chụp ảnh, thiết bị mới
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên có hồ sơ | Trang chủ, Của tôi, Chấm công (/cham-cong) | [[Vào ca]], [[Ra ca]] |
+
+**Các bước**
+1. Lần đầu: đọc Đồng ý dữ liệu chấm công, tích các ô đồng ý, bấm [[Xác nhận và tiếp tục]].
+2. Kết nối Wifi công ty, bấm nút tròn [[Vào ca]], chụp một ảnh. Cuối ca bấm [[Ra ca]].
+3. Ba chip dưới nút phải xanh: Wifi công ty, Đúng vị trí, Thiết bị đúng. Chip đỏ có dòng hướng dẫn ngay bên dưới.
+
+**Lưu ý**
+- Không đồng ý chụp ảnh vẫn chấm được; mỗi lượt quản lý xác nhận.
+- Đổi điện thoại thì lượt đầu gửi quản lý duyệt thiết bị.
+- Chấm khi chưa có ca trong lịch thành Ca phát sinh, chờ quản lý duyệt. Hai ca liền nhau thì tự vào ca sau.
+- Quên chấm thì bấm [[Bổ sung công]].
+
+## Lịch làm việc và gửi yêu cầu
+Từ khoá: lịch làm việc, xin nghỉ, xin đi muộn, xin về sớm, đổi ca, nhờ làm thay, bổ sung công, phép năm
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên có hồ sơ | Của tôi, Lịch làm việc (/lich-lam-viec) | [[Xin nghỉ ngày]], [[Gửi quản lý duyệt]] |
+
+**Các bước**
+1. Xem ca theo chip Tuần này, Tuần sau, Cả tháng.
+2. Chạm một ca, chọn Xin nghỉ ca, Xin đi muộn, Xin về sớm, Đổi ca, Nhờ làm thay hoặc Bổ sung công.
+3. Chọn bằng chip, ghi lý do, bấm [[Gửi quản lý duyệt]].
+4. Xem kết quả ở chip Yêu cầu của tôi. Đổi ca, Nhờ làm thay thì người kia bấm [[Đồng ý]] ở chip Chờ tôi đồng ý trước.
+
+**Lưu ý**
+- Xin đi muộn, Xin về sớm mặc định tối đa 3 lần mỗi tháng.
+- Yêu cầu chưa duyệt thì bấm [[Huỷ yêu cầu]] được.
+
+## Duyệt yêu cầu nhân sự
+Từ khoá: duyệt yêu cầu, duyệt nghỉ, duyệt đổi ca, ca phát sinh, thiết bị mới, ảnh khuôn mặt, xác nhận lượt chấm
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người phụ trách bộ phận, phụ trách quầy, Kế toán, giám đốc | Nhân sự, Duyệt (/duyet-nhan-su) | [[Duyệt]], [[Từ chối]] |
+
+**Các bước**
+1. Chọn chip Chờ duyệt, loại yêu cầu, khoảng ngày.
+2. Đọc thẻ: phép còn, số lần trong tháng, lý do, cảnh báo ca thiếu người.
+3. Bấm [[Duyệt]] hoặc [[Từ chối]] (phải ghi lý do).
+
+**Lưu ý**
+- Đổi ca, Nhờ làm thay cần hai cấp: người phụ trách rồi Kế toán hoặc giám đốc.
+- Không tự duyệt yêu cầu của mình. Hai người bấm cùng lúc chỉ ghi một lượt.
+
+## Xếp lịch làm việc theo tuần
+Từ khoá: xếp lịch, xếp ca, chép tuần trước, gửi lịch, ca thiếu người
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người phụ trách bộ phận, Kế toán, giám đốc | Nhân sự, Xếp lịch (/xep-lich) | [[Thêm người]], [[Gửi lịch cả tuần]] |
+
+**Các bước**
+1. Chọn điểm làm, bộ phận, tuần. Chấm đỏ dưới ngày là còn ca thiếu người.
+2. Chạm ngày, bấm [[Thêm người]] ở từng ca; bấm dấu × để bỏ người.
+3. Hoặc bấm [[Chép tuần trước]].
+4. Bấm [[Gửi lịch cả tuần]]: nhân viên thấy ca trong Lịch làm việc.
+
+**Lưu ý**
+- Chưa gửi là nháp, nhân viên chưa thấy.
+- Người đã duyệt nghỉ hoặc đã có ca cùng giờ không thêm được.
+
+## Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
+Từ khoá: bảng chấm công, bảng công tháng, sửa giờ chấm, khoá kỳ, xuất bảng công
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý, Kế toán, giám đốc | Nhân sự, Bảng chấm công (/bang-cham-cong) | [[Khoá kỳ tháng]], [[Xuất gửi Phòng Nhân sự]] |
+
+**Các bước**
+1. Chip Hôm nay: bấm ô Đã vào, Đi muộn, Chưa chấm, Nghỉ phép để lọc.
+2. Chạm một người để sửa giờ (ghi lý do). Giờ sửa dùng để tính công.
+3. Chip Tháng: mặc định chỉ người Cần xem. Kế toán bấm [[Khoá kỳ tháng]] rồi [[Xuất gửi Phòng Nhân sự]].
+
+**Lưu ý**
+- Tệp xuất có công, giờ, đi muộn, về sớm, quên chấm, nghỉ; không có ảnh, vị trí, lương.
+
+## Cài đặt chấm công: điểm làm, ca, loại nghỉ, người phụ trách
+Từ khoá: cài đặt chấm công, điểm làm, địa chỉ mạng, ca làm việc, loại nghỉ, người phụ trách
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc | Nhân sự, Cài đặt chấm công (/cai-dat-cham-cong) | [[Lấy địa chỉ mạng ở đây]], [[Xong mục này]] |
+
+**Các bước**
+1. Điểm làm: thêm điểm, đứng tại điểm đó bấm [[Lấy địa chỉ mạng ở đây]] và [[Lấy vị trí ở đây]].
+2. Ca làm việc: thêm ca, giờ vào, giờ ra, số người cần, bộ phận, bấm [[Xong mục này]].
+3. Loại nghỉ: số ngày mỗi năm, tối đa mỗi tháng.
+4. Bộ phận: chọn người phụ trách duyệt yêu cầu và xếp lịch.
+
+**Lưu ý**
+- Mặc định theo iPOS: chấm sớm 60 phút, ra muộn 60 phút, giờ quản lý sửa dùng để tính công.
+- Ô để trống là không giới hạn; 0 là không cho.

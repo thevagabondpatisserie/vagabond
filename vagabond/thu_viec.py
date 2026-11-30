@@ -958,7 +958,7 @@ def danh_sach_nv(vai, chi_hs=None, chi_nv=None):
 	hn = _hom_nay()
 	loc_hs = {"name": ["in", list(chi_hs) or [""]]} if chi_hs is not None else {}
 	hs = frappe.get_all(hs_m.DT, filters=loc_hs, fields=["name", "ho_ten", "bo_phan", "ten_bo_phan", "ngay_bat_dau", "het_thu_viec",
-		"trang_thai", "nhan_vien", "onboard"], limit_page_length=0)
+		"trang_thai", "nhan_vien", "onboard", "nguon", "nguoi_dung", "chi_nhanh"], limit_page_length=0)
 	loc_dg = {"onboard": ["in", [r.onboard for r in hs if r.onboard] or [""]]} if chi_hs is not None else {}
 	dg = {r.onboard: r for r in frappe.get_all(DT, filters=loc_dg, fields=["name", "onboard", "trang_thai", "ket_qua"], limit_page_length=0)}
 	loc_nv = {"name": ["in", list(chi_nv) or [""]]} if chi_nv is not None else {}
@@ -981,7 +981,8 @@ def danh_sach_nv(vai, chi_hs=None, chi_nv=None):
 			"ho_so": r.name, "ho_so_nhan": list(hs_m.nhan_ho_so(r.trang_thai)), "ho_so_duyet": 1 if r.trang_thai == hs_m.DA_DUYET else 0,
 			"xem_ho_so": 1 if xem_hs else 0, "onboard": r.onboard or "", "danh_gia": d.name if d else "",
 			"dg_tt": d.trang_thai if d else "",
-			"nhan_vien": e.name if e else ""})
+			"nhan_vien": e.name if e else "", "nguon": r.nguon or "", "chi_nhanh": r.chi_nhanh or "",
+			"chua_tk": 0 if r.nguoi_dung else 1})
 	for e in emp.values():
 		if e.name in da_emp:
 			continue
@@ -992,6 +993,7 @@ def danh_sach_nv(vai, chi_hs=None, chi_nv=None):
 		ra.append({"k": e.name, "ho_ten": e.employee_name, "bo_phan": e.department or "", "ten_bo_phan": bp_ten.get(e.department, ""),
 			"ngay_vao": str(e.date_of_joining or "")[:10], "het_thu_viec": "", "nhom": nhom, "chu": chu, "mau": mau, "phu": phu,
 			"ho_so": "", "ho_so_nhan": [], "ho_so_duyet": 0, "xem_ho_so": 0, "onboard": "", "danh_gia": "", "dg_tt": "",
-			"nhan_vien": e.name})
+			"nhan_vien": e.name, "nguon": "", "chi_nhanh": "", "chua_tk": 0})
 	ra.sort(key=lambda x: (x["ngay_vao"] or ""), reverse=True)
-	return {"dong": ra, "hom_nay": str(hn), "quyen_danh_gia": 1 if la_nguoi_duyet(vai) else 0}
+	return {"dong": ra, "hom_nay": str(hn), "quyen_danh_gia": 1 if la_nguoi_duyet(vai) else 0,
+		"chuyen_ho_so": 1 if xem_hs else 0}

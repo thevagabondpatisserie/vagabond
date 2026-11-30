@@ -112,7 +112,7 @@ function nvVe() {
   var dong;
   if (!rows.length) {
     dong = '<div class="emp"><div class="e1">👥</div><div style="line-height:1.55">Chưa có nhân viên nào trên app.<br>Người mới hiện ở đây sau khi Phòng Nhân sự duyệt onboard. ' +
-      'Nhân viên đang làm sẽ chuyển từ iPOS HRM ở đợt sau.</div></div>';
+      (+kq.chuyen_ho_so ? 'Nhân viên đang làm: bấm Chuyển hồ sơ từ iPOS HRM ở trên.' : 'Nhân viên đang làm sẽ có sau khi Phòng Nhân sự chuyển hồ sơ từ iPOS HRM.') + '</div></div>';
   } else if (!ds.length) {
     dong = '<div class="emp"><div class="e1">🔎</div><div>Không có ai khớp bộ lọc.</div>' +
       '<button type="button" class="btn gh" data-nvbo="1" style="margin:16px auto 0;width:auto;padding:0 16px;min-height:44px">Bỏ lọc</button></div>';
@@ -125,12 +125,16 @@ function nvVe() {
         '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828);overflow-wrap:anywhere">' + h(r.ho_ten) + '</div>' +
         '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:2px">' + h([r.ten_bo_phan, r.ngay_vao ? 'vào ' + obDmy(r.ngay_vao) : ''].filter(Boolean).join(' · ')) + '</div>' +
         (r.phu ? '<div style="font-size:13px;margin-top:2px;color:' + (r.mau === 'r' ? '#b42318' : 'var(--ui-text-2,#475467)') + '">' + h(r.phu) + '</div>' : '') +
-        '<div style="margin-top:6px;display:flex;flex-direction:row;flex-wrap:wrap;gap:6px">' + dgChip(r.chu, r.mau) + (hsN ? dgChip('Hồ sơ ' + String(hsN[0]).toLowerCase(), hsN[1] === 'r' ? 'r' : 'y') : '') + '</div></div>' +
+        '<div style="margin-top:6px;display:flex;flex-direction:row;flex-wrap:wrap;gap:6px">' + dgChip(r.chu, r.mau) + (hsN ? dgChip('Hồ sơ ' + String(hsN[0]).toLowerCase(), hsN[1] === 'r' ? 'r' : 'y') : '') +
+          (r.ho_so && +r.chua_tk ? dgChip('Chưa có tài khoản', 'y') : '') + '</div></div>' +
         '<span style="color:var(--ui-text-3,#98a2b3);font-size:20px">›</span></div>';
     }).join('') + '</div>';
   }
+  /* v703: nút chuyển hồ sơ nhân viên đang làm từ iPOS HRM (Phòng Nhân sự và giám đốc). */
+  var chuyen = +kq.chuyen_ho_so ? '<div style="margin:0 12px 8px"><button type="button" class="btn gh" data-nvchuyen="1" style="margin:0;min-height:48px">' +
+    '📥 Chuyển hồ sơ từ iPOS HRM</button></div>' : '';
   var html = '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:0 16px 8px">' + money(ds.length) + ' người khớp bộ lọc. Không hiện lương, giấy tờ.</div>' +
-    tim + tom + loc3 + dong + '<div style="height:20px"></div>';
+    chuyen + tim + tom + loc3 + dong + '<div style="height:20px"></div>';
   var k = frame('Nhân viên', html);
   var o = k.querySelector('#nv_tim');
   if (o) {
@@ -151,6 +155,7 @@ function nvVe() {
       if (nvLocS.the) nvLocS.nhom = 'dang';
       nvVe(); return;
     }
+    if (e.target.closest('[data-nvchuyen]')) { go(scrChuyenHs); return; }
     if (e.target.closest('[data-nvbo]')) { nvLocS = { nhom: 'dang', bp: '', ngay: '', tim: '', the: '' }; nvVe(); return; }
     if ((t = e.target.closest('[data-nvdong]'))) nvMo(ds[+t.getAttribute('data-nvdong')]);
   };
@@ -165,10 +170,22 @@ function nvMo(r) {
     viec.push({ value: 'dg', label: r.danh_gia ? 'Mở đánh giá thử việc' : 'Đánh giá thử việc sớm', phu: r.danh_gia ? r.chu : 'Hệ thống tự tạo phiếu trước khi hết thử việc; mở sớm nếu cần', icon: '⭐' });
   }
   if (r.onboard) viec.push({ value: 'ob', label: 'Mở phiếu onboard', phu: 'Ngày bắt đầu, lương, thời gian thử việc', icon: '🧑‍💼' });
-  if (!viec.length) { toast('Người này chưa có hồ sơ nhân sự trên app. Hồ sơ sẽ chuyển từ iPOS HRM ở đợt sau.', 4500); return; }
+  if (r.ho_so && +r.chua_tk && +(nvKq || {}).chuyen_ho_so) viec.push({ value: 'tk', label: 'Mời tạo tài khoản app', phu: 'Tạo tài khoản theo email trên hồ sơ và gửi email mời hoàn thiện hồ sơ', icon: '✉️' });
+  if (!viec.length) { toast('Người này chưa có hồ sơ nhân sự trên app. Phòng Nhân sự chuyển hồ sơ từ iPOS HRM ở ô Nhân viên.', 4500); return; }
   sheet(r.ho_ten, viec, '', function (it) {
     if (it.value === 'hs') go(function () { return scrHsns(r.ho_so); });
     else if (it.value === 'dg') go(function () { return r.danh_gia ? scrDgtv(r.danh_gia) : scrDgtv('', r.onboard); });
     else if (it.value === 'ob') go(function () { return scrObPhieu('', r.onboard); });
+    else if (it.value === 'tk') nvMoiTk(r);
   });
+}
+
+async function nvMoiTk(r) {
+  if (!await hoiCo('Mời ' + r.ho_ten + ' tạo tài khoản app?', 'Hệ thống tạo tài khoản theo email trên hồ sơ (email đã có tài khoản thì dùng tài khoản đó) ' +
+    'và gửi email mời đặt mật khẩu, hoàn thiện hồ sơ nhân sự.', 'Gửi email mời')) return;
+  try {
+    await api('vagabond.chuyen_ho_so.moi_tai_khoan', { ma: r.ho_so });
+    toast('Đã gửi email mời ' + r.ho_ten + '.', 3500);
+    nvKq = null; go(scrNv, true);
+  } catch (e) { toast(errMsg(e), 5000); }
 }
