@@ -12,7 +12,7 @@ Tự đặt mật khẩu mới qua thư, dùng cả khi mới được cấp tà
 **Các bước**
 1. Ở màn đăng nhập, bấm [[Quên mật khẩu?]] ngay dưới nút [[Đăng nhập]].
 2. Màn Lấy lại mật khẩu chỉ có ô Email đăng nhập. Gõ email, bấm [[Gửi thư đặt lại mật khẩu]].
-3. Màn báo Đã gửi thư. Mở hộp thư (xem cả thư rác), bấm đường dẫn trong thư.
+3. Màn báo Đã nhận yêu cầu. Có tài khoản thì vài phút sau thư tới: mở thư (xem cả thư rác), bấm đường dẫn.
 4. Trang Đặt mật khẩu mở ra: gõ Mật khẩu mới, gõ lại ở ô Xác nhận mật khẩu mới.
 5. Bấm [[Xác nhận]], rồi quay lại app đăng nhập bằng mật khẩu mới.
 
@@ -20,7 +20,7 @@ Tự đặt mật khẩu mới qua thư, dùng cả khi mới được cấp tà
 | Máy báo | Cách gỡ |
 |---|---|
 | Nhập email đăng nhập của bạn. | Gõ email vào ô rồi bấm lại [[Gửi thư đặt lại mật khẩu]] |
-| Không có tài khoản nào dùng email này. | Hỏi quản lý email đăng nhập đúng của bạn |
+| 10 phút không thấy thư | Bấm [[Nhập lại email]] kiểm lại, rồi hỏi quản lý email đăng nhập đúng |
 | Đã gửi quá số lần cho phép trong một giờ. | Chờ một lúc rồi thử lại, đừng bấm liên tục |
 | Chưa gửi được thư (mã khác) | Báo quản trị viên |
 | Mật khẩu không khớp | Gõ lại hai ô cho giống nhau |
@@ -47,6 +47,7 @@ Từ nay: vài phút một lần app hỏi hệ thống có bản mới chưa. �
 **Lưu ý**
 - Phiếu đang soạn dở được lưu nháp trước khi tải lại, mở lại ở mục Phiếu đang soạn dở trên trang chủ.
 - Máy in QR thiếu ô: tải lại app rồi in lại phiếu.
+- Muốn biết máy đang chạy bản nào: mở Tài khoản, dòng cuối ghi Bản app và Giao diện mới hay Giao diện cũ.
 
 ## Đổi mật khẩu khi đang đăng nhập
 Từ khoá: đổi mật khẩu, thay mật khẩu, change password, update password, mật khẩu cũ, mật khẩu mới, đổi pass, update-password
@@ -873,6 +874,7 @@ Từ khoá: chip bị cắt chữ, xoay máy, đổi khung, thanh nút đáy, b�
 - Ô Phân loại ở Thêm khách nhận quà, thẻ chọn kho ở Xuất kho, thẻ chọn bên nhận ở Hồ sơ thanh toán: bấm Tab tới, Enter hoặc phím cách để mở.
 - Biểu tượng mẫu bút toán (Trích bảo hiểm, Rút tiền) và loại tin Thông báo hiện thành biểu tượng như các dòng khác.
 - Từ v700, ở cả hai giao diện: chip lọc (Lệnh sản xuất, Phiếu yêu cầu...) bấm Tab tới, Enter hoặc phím cách để lọc; chọn trong hộp xong con trỏ về lại đúng ô vừa chọn; tên dài (vị trí tuyển dụng) xuống dòng trong chip, không bị cắt.
+- Từ v704: bấm Enter hoặc phím cách trên chip lọc xong, con trỏ ở lại đúng chip vừa chọn; bấm Tab là sang chip kế bên.
 
 Thao tác lưu, ghi sổ giữ nguyên.
 

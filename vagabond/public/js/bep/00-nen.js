@@ -60,6 +60,7 @@ button,input,select,textarea{font-family:inherit;font-style:inherit;font-stretch
 .lgfp{text-align:center;font-size:13.5px;color:#0B7C93;font-weight:600;padding:12px 8px 2px;cursor:pointer;user-select:none}
 .lgfp:active{color:#05323C}
 button.lgfp{display:block;width:100%;background:none;border:0;font-family:inherit;line-height:normal;margin:0}
+#lgQLai{min-height:44px}
 label.lgl{display:block}
 .dn-t{font-size:20px;font-weight:700;color:#05323C;margin:0 0 6px}
 .dn-m{font-size:14px;color:#3c4a52;line-height:1.5;margin:0 0 16px}
@@ -1314,35 +1315,49 @@ function hopDaDong(ov) {
     var mo = HOP_MO[i].mo;
     HOP_MO.splice(i, 1);
     /* v700 (Codex #631 UI104): chọn xong, màn thường VẼ LẠI form (ô Dịp ở Tặng quà, ô chọn kho...), nút đã
-       mở hộp bị thay bằng nút mới cùng id. Khi đó trả tiêu điểm về nút mới; thử lại sau 60 và 300 ms cho
-       màn vẽ lại muộn (đợi máy chủ). Chỉ trả khi tiêu điểm đang lạc ở body, không giành tiêu điểm người dùng đã đặt. */
-    var thu = function () {
-      var dangO = document.activeElement;
-      if (dangO && dangO !== document.body && dangO.isConnected) return;
-      var d = hopNutThay(mo);
-      if (!d) return;
-      try {
-        if (!d.hasAttribute('tabindex') && !/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(d.tagName)) d.setAttribute('tabindex', '-1');
-        d.focus({ preventScroll: true });
-      } catch (e) { }
-    };
-    thu(); setTimeout(thu, 60); setTimeout(thu, 300);
+       mở hộp bị thay bằng nút mới cùng id. Trả tiêu điểm về nút mới, xem vgbGiuTieuDiem. */
+    vgbGiuTieuDiem(mo);
     return;
   }
 }
-/* Nút đã mở hộp, hoặc nút cùng id hay cùng khoá data-* đã thay nó khi màn vẽ lại. */
+/* v704 (Codex #631 UI104, UI107): sau một thao tác làm màn VẼ LẠI (chọn trong hộp, bấm chip lọc bằng
+   Enter hay Space), phần tử cũ bị thay bằng phần tử mới cùng khoá, tiêu điểm rơi về body. Trả tiêu điểm về
+   phần tử mới; thử lại sau 60 và 300 ms cho màn vẽ lại muộn (đợi máy chủ). Chỉ trả khi tiêu điểm đang lạc
+   (body hoặc phần tử đã rời trang), không giành tiêu điểm người dùng hay một hộp vừa mở đã đặt. */
+function vgbGiuTieuDiem(cu) {
+  if (!cu) return;
+  var thu = function () {
+    var dangO = document.activeElement;
+    if (dangO && dangO !== document.body && dangO.isConnected) return;
+    var d = hopNutThay(cu);
+    if (!d) return;
+    try {
+      /* Lần thử đầu chạy NGAY sau khi màn vẽ lại, trước bộ theo dõi DOM: chip mới chưa có tabindex. Gắn vai nút
+         trước (tabindex 0), không thì dòng dưới đặt -1 và chip rời khỏi thứ tự Tab (bắt bằng Chromium, v704). */
+      vgbChipPhim(d);
+      if (!d.hasAttribute('tabindex') && !/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(d.tagName)) d.setAttribute('tabindex', '-1');
+      d.focus({ preventScroll: true });
+    } catch (e) { }
+  };
+  thu(); setTimeout(thu, 60); setTimeout(thu, 300);
+}
+/* Phần tử cũ nếu còn trên trang; không thì phần tử mới cùng id; không thì cùng ĐỦ bộ khoá data-* (chip
+   Lệnh sản xuất data-f="bep" data-v="..." có nhiều chip chung data-f, chỉ khớp một khoá là trỏ nhầm chip
+   đầu nhóm); cuối cùng mới tới khoá data-* đầu tiên như bản v700. */
 function hopNutThay(mo) {
   if (!mo) return null;
   if (mo.isConnected) return mo;
   if (mo.id) { var x = document.getElementById(mo.id); if (x) return x; }
-  var tt = mo.attributes || [];
+  var tt = mo.attributes || [], khoa = [];
   for (var i = 0; i < tt.length; i++) {
     var n = tt[i].name;
     if (n.indexOf('data-') !== 0 || /^data-(phim|hop|chipchon)$/.test(n)) continue;
-    try {
-      var y = document.querySelector('[' + n + '="' + String(tt[i].value).replace(/["\\]/g, '\\$&') + '"]');
-      if (y) return y;
-    } catch (e) { }
+    khoa.push('[' + n + '="' + String(tt[i].value).replace(/["\\]/g, '\\$&') + '"]');
+  }
+  if (!khoa.length) return null;
+  try { var du = document.querySelector(khoa.join('')); if (du) return du; } catch (e) { }
+  for (var k = 0; k < khoa.length; k++) {
+    try { var y = document.querySelector(khoa[k]); if (y) return y; } catch (e) { }
   }
   return null;
 }
@@ -1380,7 +1395,10 @@ function hopPhim(e) {
   /* Codex #604: chi bam ho phan tu mang data-phim (khong co xu ly phim rieng). Phan tu co
      onkeydown rieng (vi du tieu de dai o dau trang ui-b) tu lo, bam ho la doi trang thai hai lan. */
   if ((e.key === 'Enter' || e.key === ' ') && dich && dich.hasAttribute && dich.hasAttribute('data-phim') && dich.tagName !== 'BUTTON') {
-    e.preventDefault(); dich.click(); return;
+    e.preventDefault(); dich.click();
+    /* v704 (Codex #631 UI107): chip lọc vẽ lại cả màn, tiêu điểm về body. Giữ ở chip mới cùng khoá. */
+    vgbGiuTieuDiem(dich);
+    return;
   }
   if (e.key === 'Tab' && ov) {
     var f = Array.prototype.filter.call(ov.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'), function (n) {

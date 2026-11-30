@@ -11,7 +11,7 @@ var path = require('path');
 var TEP = process.argv[2] || path.resolve(__dirname, '..', '..', '..', 'public', 'js', 'bep', '00-nen.js');
 var src = fs.readFileSync(TEP, 'utf8');
 var mt = require('./moi_truong_hop.js').dung(src);
-var tai = mt.tai, phim = mt.phim, chayHen = mt.chayHen, hen = mt.hen;
+var tai = mt.tai, phim = mt.phim, chayHen = mt.chayHen, hen = mt.hen, xa = mt.xa;
 function lopPhu(ten) {
   var o = tai.createElement('div'); o.className = 'sh';
   o.innerHTML = '<div class="shb"><b>' + ten + '</b></div>';
@@ -43,6 +43,7 @@ tai.body.appendChild(form);
 tai.getElementById('tqDip').focus();
 var hop = lopPhu('Dịp');
 tai.body.appendChild(hop);
+xa(); /* hộp mở xong, bộ theo dõi DOM đã chạy trước thao tác kế của người dùng */
 form.innerHTML = '<div class="vxi" id="tqDip" role="button" tabindex="0" data-phim="1">Dịp: Trung thu</div><input id="tqNam">';
 tai.body.focus && tai.body.focus();
 hop.remove();
@@ -57,9 +58,11 @@ tai.body.appendChild(form2);
 form2.querySelector('.xktthe').focus();
 var hop2 = lopPhu('Kho');
 tai.body.appendChild(hop2);
+xa(); /* hộp mở xong, bộ theo dõi DOM đã chạy trước thao tác kế của người dùng */
 form2.innerHTML = '';
 tai.body.focus && tai.body.focus();
 hop2.remove();
+xa();
 if (hen.length) hen.shift()();
 form2.innerHTML = '<div class="xktthe" data-xktkho="kho-a" role="button" tabindex="0" data-phim="1">Kho xuất: Kho A</div>';
 chayHen();
@@ -70,6 +73,7 @@ kq.ve_lai_muon_cung_khoa = { khoa: b && b.getAttribute && b.getAttribute('data-x
 var hop3 = lopPhu('Dịp');
 tai.getElementById('tqDip').focus();
 tai.body.appendChild(hop3);
+xa(); /* hộp mở xong, bộ theo dõi DOM đã chạy trước thao tác kế của người dùng */
 tai.getElementById('tqNam').focus();
 hop3.remove();
 chayHen();

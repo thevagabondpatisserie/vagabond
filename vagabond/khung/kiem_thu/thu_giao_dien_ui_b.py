@@ -681,6 +681,33 @@ def _chip_tieu_diem_v700():
 	la("người dùng đã đặt tiêu điểm chỗ khác thì không giành", k["khong_gianh"], "tqNam")
 
 
+@ca("v704 Codex #631: màn Tài khoản ghi bằng chữ số bản app (đúng APPVER trong mã) và giao diện đang dùng, cho nghiệm thu đọc không cần công cụ trình duyệt")
+def _tai_khoan_ban_v704():
+	"""Bẫy: Codex chỉ thấy v= trên địa chỉ, không chứng minh bản đang chạy; APPVER nằm trong vỏ hàm nên trang
+	không lộ ra (hanh_vi/tai_khoan_ban_704.js chạy scrAccount thật ở hai giao diện)."""
+	r = subprocess.run(["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "tai_khoan_ban_704.js")], capture_output=True, cwd=GOC)
+	la("node chạy được", r.returncode, 0)
+	k = json.loads(r.stdout.decode("utf-8"))
+	la("giao diện mới", k["moi"], "Bản app %s · Giao diện mới" % k["so_ban"])
+	la("giao diện cũ", k["cu"], "Bản app %s · Giao diện cũ" % k["so_ban"])
+
+
+@ca("v704 Codex #631 UI107: Lệnh sản xuất, Tab tới chip lọc rồi Enter hay Space thì màn vẽ lại; tiêu điểm phải ở chip mới vừa chọn (đủ khoá data-f, data-v), Tab tiếp tới chip kế; không giành tiêu điểm màn đã đặt")
+def _chip_ve_lai_v704():
+	"""Bẫy: draw() thay cả màn bằng innerHTML, chip cũ rời trang, tiêu điểm về body; hopNutThay khớp một khoá
+	data-f là trỏ chip đầu nhóm "Mọi bếp" (hanh_vi/chip_ve_lai_704.js, đi qua móc hopGan thật)."""
+	r = subprocess.run(["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "chip_ve_lai_704.js")], capture_output=True, cwd=GOC)
+	la("node chạy được", r.returncode, 0)
+	k = json.loads(r.stdout.decode("utf-8"))
+	la("chip lọc là nút vào được bằng Tab", k["vai_truoc"], ["button", "0"])
+	la("Enter trên Làm dở: lọc, vẽ lại, tiêu điểm ở chip Làm dở mới (đang bấm, vẫn trong thứ tự Tab), Tab tiếp tới Đã xong", k["enter"],
+		{"da_loc": "dang", "da_ve_lai": True, "chip_cu_con_trong_trang": False, "tieu_diem": "dang", "dang_bam": "true", "tab_ke_tiep": "done", "tabindex": "0"})
+	la("Space trên Đang làm: tiêu điểm ở Đang làm, Tab tiếp tới Chưa bắt đầu", k["space"], {"da_loc": "open", "tieu_diem": "open", "tab_ke_tiep": "chua"})
+	la("chip bếp chung data-f: về đúng Bếp B, không về Mọi bếp", k["chip_bep"], {"da_loc": "b2", "tieu_diem": "bep:b2", "tab_ke_tiep": "han:qua"})
+	la("màn tự đặt tiêu điểm ở ô tìm thì không giành", k["khong_gianh"], "tim")
+	la("bấm chuột vẫn lọc, không đặt tiêu điểm", k["chuot"], {"da_loc": "all", "tieu_diem": None})
+
+
 @ca("v700 (anh Việt 29/11): Quên mật khẩu? mở màn chỉ có ô email và nút Gửi thư; gửi xong thay form bằng câu báo; Quay lại giữ email; chạy scrLogin thật")
 def _dang_nhap_quen_mk_v700():
 	"""Bẫy cũ: bấm Quên mật khẩu? là gửi thư ngay bằng email đang gõ, câu báo hiện cạnh ô mật khẩu
@@ -693,10 +720,13 @@ def _dang_nhap_quen_mk_v700():
 		{"o_mat_khau": False, "o_email": True, "email_dien_san": "nhanvien@vagabond.vn", "nut_gui": True, "nut_quay_lai": True, "da_gui": 0})
 	la("gửi đúng một thư cho đúng email, thay form bằng câu báo", k["gui"],
 		{"goi": ['frappe.core.doctype.user.user.reset_password {"user":"nhanvien@vagabond.vn"}'], "bao": True, "con_o_nhap": False})
+	la("v704 (Codex #631 UI106): câu báo có điều kiện, không khẳng định đã gửi, có bước tiếp theo và nút nhập lại email", k["cau_bao"],
+		{"co_dieu_kien": True, "khang_dinh_da_gui": False, "buoc_tiep": True, "nhap_lai": True})
+	la("Nhập lại email: về màn lấy lại mật khẩu, giữ email để sửa", k["nhap_lai"], {"o_email": True, "email": "nhanvien@vagabond.vn", "o_mat_khau": False})
 	la("quay lại đăng nhập giữ email", k["quay_lai"], {"o_mat_khau": True, "email": "nhanvien@vagabond.vn"})
 	la("ô email trống thì báo, không gửi", k["trong"], {"goi": 0, "loi": "Nhập email đăng nhập của bạn."})
-	la("máy chủ báo không có tài khoản và gửi quá lần: câu rõ, giữ form", k["loi"],
-		{"k404": "Không có tài khoản nào dùng email này.", "k429": "Đã gửi quá số lần cho phép trong một giờ. Chờ một lúc rồi thử lại.", "con_form": True})
+	la("máy chủ cũ trả 404: cùng câu như email có tài khoản, không lộ; gửi quá lần: báo chờ, giữ form", k["loi"],
+		{"k404_cung_cau": True, "k404_lo_tai_khoan": False, "k429": "Đã gửi quá số lần cho phép trong một giờ. Chờ một lúc rồi thử lại.", "con_form_429": True})
 	la("đăng nhập vẫn như cũ", k["dang_nhap"], ['login {"usr":"nhanvien@vagabond.vn","pwd":"mat-khau-thu"}', "vao-app"])
 
 
