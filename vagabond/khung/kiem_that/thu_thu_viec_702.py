@@ -204,7 +204,7 @@ def _cai_dat():
 	la("0 ngày đọc lại là 0", cd["nhac_danh_gia_tv"], 0)
 	la("tiêu chí riêng", cd["tieu_chi"], ["Tay nghề", "Đúng giờ"])
 	man = ob.cai_dat_xem()
-	la("màn Cài đặt có nhóm Thử việc", (man["thu_viec"]["tho"]["nhac_danh_gia_tv"], man["thu_viec"]["tho"]["tieu_chi_tv"]), ("0", "Tay nghề\nĐúng giờ"))
+	la("màn Cài đặt có nhóm Thử việc", (man["thu_viec"]["tho"]["nhac_danh_gia_tv"], man["thu_viec"]["tho"]["tieu_chi_tv"]), (0, "Tay nghề\nĐúng giờ"))
 	ob.cai_dat_luu(json.dumps({"email_phong_nhan_su": "nhansu-thu@example.com"}))
 	la("lưu nhóm Onboard không xoá nhóm Thử việc", tv._cd()["nhac_danh_gia_tv"], 0)
 	ob.cai_dat_luu(json.dumps({"nhac_danh_gia_tv": "", "tieu_chi_tv": ""}))
