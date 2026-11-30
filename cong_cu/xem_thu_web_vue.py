@@ -66,7 +66,17 @@ def _tuyen_dung():
 		sys.path.insert(0, str(GOC))
 	from vagabond import tuyen_dung, tuyen_dung_form
 	ds = json.loads((GOC / 'cong_cu/tuyen_dung_mau.json').read_text())
-	the = [x for x in (tuyen_dung.the_web(v, '2026-10-31') for v in ds) if x]
+	# v704: vị trí mẫu dựng ngày 31/10, hạn 30/11. Trang khách ẩn vị trí quá hạn theo ngày Việt Nam thật, nên từ
+	# 01/12 trang thử trắng và ca kiem_tuyen_dung_dom.cjs đỏ dù trang không đổi. Dời mọi mốc ngày theo khoảng cách
+	# từ 31/10 tới hôm nay, giữ đúng khoảng còn lại như lúc dựng mẫu.
+	import datetime as _d
+	hn = _hom_nay_vn()
+	lech = hn - _d.date(2026, 10, 31)
+	for v in ds:
+		for k in ('ket_thuc', 'bat_dau'):
+			if v.get(k):
+				v[k] = (_d.date.fromisoformat(v[k]) + lech).isoformat()
+	the = [x for x in (tuyen_dung.the_web(v, hn.isoformat()) for v in ds) if x]
 	form = tuyen_dung_form.form_hien({})
 	return tuyen_dung, tuyen_dung_form, the, form
 
