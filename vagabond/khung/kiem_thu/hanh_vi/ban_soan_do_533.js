@@ -427,6 +427,18 @@ async function chayHet() {
     bang('lưu một lần đúng điểm và nhận xét', luu.map(function (x) { var d = JSON.parse(x.a.du_lieu); return [d.diem[0].diem, d.nhan_xet, x.a.gui]; }),
       [[4, 'Làm nhanh, cẩn thận', 0]]);
     bang('lưu xong hết bản nháp', cacKhoa(kho), []);
+    /* Codex #636 vòng 2: Lưu nháp xong vẫn ở màn sửa được; gõ tiếp nhận xét thì bản nháp phải
+       theo dõi lại, máy sập nguồn mở lại còn phần gõ sau Lưu nháp. */
+    dung('vẫn ở màn chấm sau Lưu nháp', !!b.el('dg_nhan_xet'));
+    b.go('dg_nhan_xet', 'Làm nhanh, cẩn thận. Thêm sau khi lưu');
+    await b.tua(700);
+    bang('theo dõi lại sau Lưu nháp', cacKhoa(kho), ['vgbSoanDo:loananh@vagabond.vn:thu_viec:DGTV-27-01-0001']);
+    var c2 = appMoi(kho, { dgtv: DG });
+    await moTrangChu(c2);
+    var dong2 = c2.el('sdThe').querySelectorAll('[data-sdmo]');
+    bang('thẻ có lại một dòng', dong2.length, 1);
+    await c2.bam(dong2[0]); await c2.cho(); await c2.cho(); await c2.cho();
+    bang('còn phần gõ sau Lưu nháp', c2.el('dg_nhan_xet').value, 'Làm nhanh, cẩn thận. Thêm sau khi lưu');
   });
 
   await ca('v635 Codex #536 vòng 2: chốt số dư đầu quỹ gõ dở bảng đếm và ghi chú; máy sập nguồn mở lại từ thẻ còn đủ, Chốt xong hết bản nháp', async function () {

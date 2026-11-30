@@ -80947,10 +80947,16 @@ function dgDocO(k) {
   return s;
 }
 
+/* Codex #636 vòng 2: lưu xong (Lưu nháp, Gửi duyệt, Duyệt...) mở lại màn qua bản bọc của 48 với
+   kết quả máy chủ vừa trả, để bản nháp tự lưu theo dõi lại phần sửa tiếp (như crmCdSan, 58). */
+var dgSan = null;
+
 async function scrDgtv(ma, onboard) {
   var tieuDe = 'Đánh giá thử việc';
-  frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang mở phiếu đánh giá thử việc...</div></div>');
   var kq;
+  if (ma && dgSan && dgSan.ma === ma) { kq = dgSan; dgSan = null; dgTay = null; dgSuaLai = false; dgVe(kq); return; }
+  dgSan = null;
+  frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang mở phiếu đánh giá thử việc...</div></div>');
   try { kq = ma ? await api('vagabond.thu_viec.xem', { ma: ma }) : await api('vagabond.thu_viec.mo', { onboard: onboard }); }
   catch (e) {
     var k0 = frame(tieuDe, '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e)) + '</div>' +
@@ -81128,6 +81134,7 @@ function dgVe(kq) {
     else if (moi && +moi.da_xu_ly) toast('Phiếu đã được người khác xử lý trước.', 4500);
     else toast(xong, 3500);
     dgTay = null; dgSuaLai = false;
+    if (moi && moi.ma) { dgSan = moi; return go(function () { return scrDgtv(moi.ma); }, true); }
     dgVe(moi);
   };
   var goi = async function (method, args, xong) {
