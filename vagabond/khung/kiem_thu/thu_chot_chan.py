@@ -297,6 +297,30 @@ def _git_that():
 		shutil.rmtree(tam, ignore_errors=True)
 
 
+@ca("chốt chặn trên CI, #637 01/12/2026: checkout nông mà đào một tầng không ra cha đầu thì lấy thẳng commit cha đầu ghi trong commit gộp")
+def _cha_dau():
+	ma1, ma2 = "a" * 40, "b" * 40
+	la("đọc parent đầu", CC._cha_dau_tu_commit("tree " + "c" * 40 + "\nparent " + ma1 + "\nparent " + ma2 + "\nauthor x\n\nparent " + "d" * 40), ma1)
+	la("commit gốc không có cha", CC._cha_dau_tu_commit("tree " + "c" * 40 + "\nauthor x\n\nparent " + ma1), "")
+	goi = []
+	co = [False, False, False]
+
+	def chay(lenh, **k):
+		goi.append(lenh[1:])
+		if lenh[1] == "rev-parse":
+			return um.Mock(returncode=0 if co.pop(0) else 1)
+		return um.Mock(returncode=0, stderr="")
+
+	def git(*a, **k):
+		if a[0] == "cat-file":
+			return "tree " + "c" * 40 + "\nparent " + ma1 + "\nparent " + ma2 + "\n"
+		return ma1 + "\n"
+	with um.patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}), um.patch.object(CC.subprocess, "run", side_effect=chay), um.patch.object(CC, "_git", side_effect=git):
+		la("trả đúng cha đầu", CC._tim_nen(None), ma1)
+	dung("đã thử đào một tầng rồi lấy thẳng cha đầu", ("fetch", "-q", "--deepen=1", "origin") in goi and ("fetch", "-q", "--depth=1", "origin", ma1) in goi)
+	la("không còn hỏi HEAD^1 sau khi lấy cha", co, [])
+
+
 @ca("luật ba tầng: AGENTS.md gốc gọn, CLAUDE.md dẫn về nó, mọi đường dẫn trong luật gốc có thật")
 def _luat():
 	goc = io.open(os.path.join(GOC, "AGENTS.md"), encoding="utf-8").read()
