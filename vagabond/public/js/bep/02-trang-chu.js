@@ -452,6 +452,9 @@ async function tcDungHtml(can) {
   /* v703: chấm công. ql: người phụ trách bộ phận, quầy, Kế toán, giám đốc (máy chủ tính ở
      cham_cong.tom_tat_trang_chu); số trên ô Duyệt là yêu cầu chờ chính người này duyệt. */
   var ccTt = S.chamCong || {}, ccQl = +ccTt.ql;
+  /* v706: từng ô theo quyền riêng (Quyền nhân sự): duyet, xep, bang; ql_nv mở ô Nhân viên. */
+  var ccDy = ccTt.duyet == null ? ccQl : +ccTt.duyet, ccXl = ccTt.xep == null ? ccQl : +ccTt.xep, ccBc = ccTt.bang == null ? ccQl : +ccTt.bang;
+  if (+ccTt.ql_nv) nvXem = true;
   var coNs = ccQl;
   if (coQuyenHRM() || coQuyenTuyenDung() || coQuyenCaiDatNs() || nvXem) coNs = 1;
   if (coNs) {
@@ -463,21 +466,25 @@ async function tcDungHtml(can) {
         0, 'KPI') +
       card('🎯', 'Bảng chỉ tiêu và bậc hoa hồng',
         'Trọng số từng vai, sàn, mốc, trần và ô thử tính trước khi chốt', 0, 'KPICD') : '') +
-      (ccQl ? card('✅', 'Duyệt', 'Mọi yêu cầu chờ duyệt ở một danh sách: nghỉ, đi muộn, đổi ca, bổ sung công, ca phát sinh', +ccTt.cho_duyet || 0, 'NSDY') +
-        card('🗓️', 'Xếp lịch', 'Xếp ca theo tuần, chép tuần trước, gửi lịch cho nhân viên', 0, 'NSXL') +
-        card('📋', 'Bảng chấm công', 'Hôm nay ai vào, ai trễ; bảng công tháng, khoá kỳ, xuất gửi Phòng Nhân sự', 0, 'NSBC') : '') +
+      (ccDy ? card('✅', 'Duyệt', 'Mọi yêu cầu chờ duyệt ở một danh sách: nghỉ, đi muộn, đổi ca, bổ sung công, ca phát sinh', +ccTt.cho_duyet || 0, 'NSDY') : '') +
+      (ccXl ? card('🗓️', 'Xếp lịch', 'Xếp ca theo tuần, nhận ca nhân viên đăng ký, chép tuần trước, gửi lịch', +ccTt.dang_ky || 0, 'NSXL') : '') +
+      (ccBc ? card('📋', 'Bảng chấm công', 'Hôm nay ai vào, ai trễ; bảng công tháng, khoá kỳ, xuất gửi Phòng Nhân sự', 0, 'NSBC') : '') +
       (nvXem ? card('🗂️', 'Nhân viên', 'Danh sách nhân viên, chuyển hồ sơ từ iPOS HRM, thử việc, đánh giá thử việc và hồ sơ nhân sự', 0, 'NSNV') : '') +
       /* v699: Cài đặt nhân sự, chỉ Kế toán và giám đốc (máy chủ chặn ở onboard._kiem_cai_dat). */
       (coQuyenCaiDatNs() ? card('⚙️', 'Cài đặt nhân sự', 'Email Phòng Nhân sự, mặc định onboard, mục hồ sơ, tiêu chí đánh giá thử việc', 0, 'NSCD') +
-        card('🕘', 'Cài đặt chấm công', 'Điểm làm, ca làm việc, loại nghỉ, cách kiểm khi chấm, người phụ trách duyệt', 0, 'NSCDC') : '') + '</div>';
+        card('🕘', 'Cài đặt chấm công', 'Điểm làm, ca làm việc, loại nghỉ, bộ phận, cách kiểm khi chấm', 0, 'NSCDC') +
+        card('🔐', 'Quyền nhân sự', 'Gán cho từng người nút Duyệt, Xếp lịch, Bảng chấm công, Nhân viên', 0, 'NSQ') : '') + '</div>';
   }
   /* v701: người có hồ sơ nhân sự (người mới sau onboard) thấy ô của mình; số trên ô là
      1 khi hồ sơ còn chờ chính người đó điền hoặc sửa. */
-  if (S.hoSoNv || +ccTt.nv) {
+  /* v706 (anh Việt 01/12/2026: "chưa thấy nút chấm công"): mục Của tôi luôn có Chấm công, Lịch
+     làm việc, Đăng ký ca; tài khoản chưa nối hồ sơ nhân viên thì màn tự nói cách gỡ. */
+  if (S.chamCong || S.hoSoNv) {
     var hsCan = S.hoSoNv && (S.hoSoNv.tt === 'Chưa gửi' || S.hoSoNv.tt === 'Trả lại') ? 1 : 0;
     html += '<div class="sec">Của tôi</div><div class="card">' +
-      (+ccTt.nv ? card('🕘', 'Chấm công', 'Vào ca, ra ca bằng một nút', 0, 'NSCC') +
-        card('📅', 'Lịch làm việc', 'Ca tuần này, xin nghỉ, đi muộn, về sớm, đổi ca, bổ sung công', 0, 'NSLV') : '') +
+      card('🕘', 'Chấm công', 'Vào ca, ra ca bằng một nút', 0, 'NSCC') +
+      card('📅', 'Lịch làm việc', 'Ca tuần này, xin nghỉ, đi muộn, về sớm, đổi ca, bổ sung công', 0, 'NSLV') +
+      card('📝', 'Đăng ký ca', 'Chọn ca muốn làm tuần sau, người phụ trách nhận vào lịch', 0, 'NSDK') +
       (S.hoSoNv ? card('🪪', 'Hồ sơ nhân sự của tôi', 'Thông tin cơ bản, căn cước, tài khoản nhận lương, học vấn và giấy tờ · ' + (S.hoSoNv.nhan || [''])[0], hsCan, 'HSNS') : '') + '</div>';
   }
   html += '<div class="sec">KPI của tôi</div><div class="card">' +
@@ -829,7 +836,7 @@ var VGB_NHOM = [
   /* Nhan su (anh Viet chot 01/09/2026). Nhom nay CHI hien voi quan ly, ke
      toan va giam doc - dieu kien coQuyenHRM() dung o scrHome. O "KPI cua
      toi" thi nguoc lai, ai cung vao duoc, vi do la diem cua chinh ho. */
-  { k: 'NS', ten: 'Nhân sự', icon: '👥', keys: ['TD', 'KPI', 'KPICD', 'KPITOI', 'HHGT', 'NSNV', 'NSCD', 'HSNS', 'NSCC', 'NSLV', 'NSDY', 'NSXL', 'NSBC', 'NSCDC'] },
+  { k: 'NS', ten: 'Nhân sự', icon: '👥', keys: ['TD', 'KPI', 'KPICD', 'KPITOI', 'HHGT', 'NSNV', 'NSCD', 'HSNS', 'NSCC', 'NSLV', 'NSDY', 'NSXL', 'NSBC', 'NSCDC', 'NSDK', 'NSQ'] },
   /* Danh mục nằm ngay trên Cài đặt (anh Việt chốt 18/08/2026). Khoá của
      các ô mang tiền tố DM: nên vgbGo bắt bằng MỘT nhánh tiền tố, không phải
      16 nhánh chép tay. */
@@ -1948,8 +1955,9 @@ function vclMo(x) {
   if (l === 'kiem_ke') return go(scrKkList);
   /* v512 y 4: hang nam sai kho mo thang man Ton kho theo chang, loc chip Sai kho. */
   if (l === 'sai_kho') return go(function () { tch.chang = 'sai_kho'; tch.tim = x.ma || ''; tch.d = null; return scrTonChang(); });
-  if (l === 'de_nghi_chi') return ttnbCt(x.ma);
-  if (l === 'hoan_tien') return htChiTiet(x.ma);
+  /* v706 rà đường lùi: mở phiếu từ Việc cần làm là một nấc mới, Back về lại Việc cần làm. */
+  if (l === 'de_nghi_chi') return go(function () { return ttnbCt(x.ma); });
+  if (l === 'hoan_tien') return go(function () { return htChiTiet(x.ma); });
   /* Ba nhanh them 25/08/2026, deu la viec DA CO man tren app ma man Viec
      can lam van day nguoi ta sang may tinh:
        tang_qua   may chu da sinh viec tu v305 nhung chua co duong mo
@@ -2104,6 +2112,7 @@ var VGB_DUONG = {
   'cong-no': 'CN',
   'cong-no-phai-tra': 'CNPT',
   'cong-thuc': 'CTBOM',
+  'dang-ky-ca': 'NSDK',
   'danh-muc-san-pham': 'CDSP',
   'danh-sach-goi-cua-toi': 'CRMGOI',
   'danh-sach-thanh-toan-noi-bo': 'DSTTNB',
@@ -2188,6 +2197,7 @@ var VGB_DUONG = {
   'phieu-hoan-tien': 'PHHUY',
   'phuong-thuc-thanh-toan': 'CDPT',
   'quy-tien-mat-cong-ty': 'TCQUY',
+  'quyen-nhan-su': 'NSQ',
   'quyen-quay': 'CDQQ',
   'san-xuat': 'MFG',
   'sepay': 'CDSE',
@@ -2477,6 +2487,8 @@ function vgbGo(k) {
   if (k === 'NSXL') return go(scrXepLich);
   if (k === 'NSBC') return go(scrBangCong);
   if (k === 'NSCDC') return go(scrCdCc);
+  if (k === 'NSDK') { dkS.tuan = ''; return go(scrDkCa); }
+  if (k === 'NSQ') return go(scrQuyenNs);
   if (k === 'KPI') return go(scrKPI);
   if (k === 'KPICD') return go(scrKPICau);
   if (k === 'KPITOI') return go(scrKPIToi);

@@ -267,3 +267,84 @@ def _yeu_cau():
 		frappe.set_user(goc)
 		ds = yc.lam_ds_duyet("cho", chi_ma=[d["ma"], d2["ma"]])
 		la("danh sách duyệt chỉ có yêu cầu của ca", sorted(x["ma"] for x in ds["dong"]), sorted([d["ma"], d2["ma"]]))
+
+
+@ca("v706 Bộ phận trên ERPNext thật: thêm bộ phận (đuôi công ty tự gắn), thêm người thì Employee và hồ sơ đổi theo; đổi tên thì người đi theo tên mới; còn người không ngừng dùng được; bỏ người rồi ngừng dùng")
+def _bo_phan_706():
+	from vagabond import bo_phan_ns as bpn
+	tag = uuid.uuid4().hex[:6]
+	hs, nv, _bp, _t, _d = _chuyen(tag)
+	k = ["E:" + nv[0]]
+	ten = "Kiểm Thử BP %s" % tag
+	kq = bpn._luu_khoa(None, ten, k, 1, k)
+	ma = kq["ma"]
+	dung("mã có tên và đuôi công ty", ma.startswith(ten + " - "))
+	la("Employee và hồ sơ đổi theo", (frappe.db.get_value("Employee", nv[0], "department"), frappe.db.get_value(hs_m.DT, hs[0], "bo_phan")), (ma, ma))
+	la("đếm người", [b["so_nguoi"] for b in kq["bo_phan"] if b["ma"] == ma], [1])
+	try:
+		bpn._luu_khoa(None, ten.lower(), [], 1, k)
+		dung("trùng tên phải bị chặn", False)
+	except frappe.ValidationError:
+		frappe.clear_messages()
+	moi = "Kiểm Thử Đổi %s" % tag
+	kq = bpn._luu_khoa(ma, moi, k, 1, k)
+	ma2 = kq["ma"]
+	dung("đổi tên", ma2.startswith(moi + " - ") and not frappe.db.exists("Department", ma))
+	la("người đi theo tên mới", frappe.db.get_value("Employee", nv[0], "department"), ma2)
+	try:
+		bpn._luu_khoa(ma2, moi, k, 0, k)
+		dung("còn người mà ngừng dùng phải bị chặn", False)
+	except frappe.ValidationError:
+		frappe.clear_messages()
+	kq = bpn._luu_khoa(ma2, moi, [], 0, k)
+	la("bỏ người rồi ngừng dùng", (kq["bo"], frappe.db.get_value("Employee", nv[0], "department"), frappe.db.get_value("Department", ma2, "disabled")), (1, None, 1))
+
+
+@ca("v706 đăng ký ca trên ERPNext thật: nhân viên đăng ký hai ca tuần sau (chưa là lịch, chưa chấm được); trùng giờ bị chặn; quản lý Nhận thì thành Nháp, Gửi lịch thành Đã gửi; đăng ký không chặn quản lý xếp người khác giờ")
+def _dang_ky_706():
+	tag = uuid.uuid4().hex[:6]
+	hs, nv, bp, _t, _d = _chuyen(tag)
+	cd = _cd_ca("203.0.113.9")
+	cd["dang_ky_truoc_ngay"] = 1
+	ho = frappe._dict(frappe.db.get_value(hs_m.DT, hs[0], ["name", "nhan_vien", "ho_ten", "bo_phan", "ten_bo_phan", "loai_nv"], as_dict=True))
+	hn = frappe.utils.getdate(frappe.utils.nowdate())
+	tuan = cc.dau_tuan(hn + datetime.timedelta(days=7))
+	n1, n2 = str(tuan + datetime.timedelta(days=1)), str(tuan + datetime.timedelta(days=2))
+	with patch.object(cc, "_cd", lambda: cd), patch.object(cc, "toi", lambda: ho), \
+			patch.object(cc, "quan_ly_cua", lambda *a, **k: (True, set(), set())):
+		r = cc.dang_ky_gui(str(tuan), json.dumps([{"ngay": n1, "k": "sang-kt|d-kt"}, {"ngay": n2, "k": "toi-kt|d-kt"}]))
+		la("đăng ký hai ca", (r["them"], r["so"]), (2, 2))
+		dk = frappe.get_all(cc.DT_LICH, filters={"nhan_vien": nv[0]}, fields=["name", "ngay", "ca", "trang_thai"], order_by="ngay asc")
+		for x in dk:
+			nen._DA_TAO.append((cc.DT_LICH, x.name))
+		la("là Đăng ký", [(str(x.ngay), x.ca, x.trang_thai) for x in dk], [(n1, "sang-kt", cc.DANG_KY), (n2, "toi-kt", cc.DANG_KY)])
+		la("Lịch làm việc chưa thấy", cc.lich_toi(str(tuan), str(tuan + datetime.timedelta(days=6)))["dong"], [])
+		try:
+			cc.dang_ky_gui(str(tuan), json.dumps([{"ngay": n1, "k": "sang-kt|d-kt"}, {"ngay": n1, "k": "toi-kt|d-kt"}, {"ngay": n1, "k": "sang-kt|d-kt"}]))
+		except frappe.ValidationError:
+			frappe.clear_messages()
+		la("ca sáng và tối nối nhau không trùng: gửi lại thay đúng", sorted((str(x.ngay), x.ca) for x in frappe.get_all(cc.DT_LICH,
+			filters={"nhan_vien": nv[0], "trang_thai": cc.DANG_KY}, fields=["ngay", "ca"])), [(n1, "sang-kt"), (n1, "toi-kt")])
+		for x in frappe.get_all(cc.DT_LICH, filters={"nhan_vien": nv[0]}, pluck="name"):
+			nen._DA_TAO.append((cc.DT_LICH, x))
+		x = cc._xep_them(n1, "sang-kt", nv[0], "d-kt")
+		nen._DA_TAO.append((cc.DT_LICH, x["ma"]))
+		dung("quản lý xếp được dù đã có đăng ký cùng giờ", bool(x["ma"]))
+		frappe.delete_doc(cc.DT_LICH, x["ma"], ignore_permissions=True, force=True)
+		dk1 = frappe.db.get_value(cc.DT_LICH, {"nhan_vien": nv[0], "ca": "sang-kt", "trang_thai": cc.DANG_KY}, "name")
+		cc.xep_nhan(dk1)
+		la("nhận thành Nháp", frappe.db.get_value(cc.DT_LICH, dk1, "trang_thai"), cc.NHAP)
+		try:
+			cc.xep_nhan(dk1)
+			dung("nhận lần hai phải bị chặn", False)
+		except frappe.ValidationError:
+			frappe.clear_messages()
+		g = cc.gui_lich(str(tuan), "d-kt", bp)
+		dung("gửi lịch", g["so"] >= 1)
+		la("Đã gửi; đăng ký còn lại giữ nguyên", (frappe.db.get_value(cc.DT_LICH, dk1, "trang_thai"),
+			frappe.db.count(cc.DT_LICH, {"nhan_vien": nv[0], "trang_thai": cc.DANG_KY})), (cc.DA_GUI, 1))
+		try:
+			cc.dang_ky_gui(str(cc.dau_tuan(hn)), json.dumps([{"ngay": str(hn), "k": "sang-kt|d-kt"}]))
+			dung("hôm nay đã qua hạn (trước 1 ngày) phải bị chặn", False)
+		except frappe.ValidationError:
+			frappe.clear_messages()

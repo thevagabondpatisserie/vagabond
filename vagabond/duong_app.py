@@ -161,6 +161,9 @@ MAN = (
 	("NSXL", "Xếp lịch", "xep-lich"),
 	("NSBC", "Bảng chấm công", "bang-cham-cong"),
 	("NSCDC", "Cài đặt chấm công", "cai-dat-cham-cong"),
+	# v706: nhân viên tự đăng ký ca; Kế toán, giám đốc gán quyền nhân sự cho từng người.
+	("NSDK", "Đăng ký ca", "dang-ky-ca"),
+	("NSQ", "Quyền nhân sự", "quyen-nhan-su"),
 	("VD", "Vận đơn", None),
 	("CPX", "Chi phí vận đơn", None),
 	("DSCOD", "Đối soát COD", None),

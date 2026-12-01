@@ -6,7 +6,11 @@ trách), Bảng công. Mặc định lấy giá trị iPOS của tiệm. Địa 
 và ô để trống là hai giá trị khác nhau, ghi rõ dưới từng ô. Mỗi nhóm lưu riêng, có số phiên
 bản (người khác vừa lưu thì báo mở lại). Máy chủ kiểm lại mọi ô (cham_cong.kiem_cai_dat). */
 
-var cdcKq = null, cdcS = { nhom: '', sua: null, i: -1 }, cdcNguoi = null;
+var cdcKq = null, cdcS = { nhom: '', sua: null, i: -1 }, cdcNguoi = null, cdcBp = null;
+/* v706 (anh Việt 01/12/2026): bấm Back ở Ca làm việc bay về hẳn trang Nhân sự. Nhóm và từng mục
+   nay là một nấc riêng trong chồng màn (go), nên Back lùi đúng một màn: mục, nhóm, tổng quan. */
+function scrCdcNhom() { if (!cdcKq) return scrCdCc(); if (cdcS.sua) delete cdcS.sua._mot; cdcVeNhom(); }
+function scrCdcMot() { if (!cdcKq || !cdcS.sua || !cdcS.sua._mot) return scrCdcNhom(); cdcVeMot(); }
 var CDC_NHOM = [
   { k: 'diem', t: 'Điểm làm', p: 'Địa chỉ mạng công ty, vị trí, bán kính, phụ trách quầy', i: '📍' },
   { k: 'ca', t: 'Ca làm việc', p: 'Giờ ca, nghỉ giữa ca, được phép đi muộn, về sớm, hệ số công', i: '🕘' },
@@ -43,9 +47,6 @@ function cdcTinh(k) {
 }
 
 function cdcVe() {
-  var s = cdcS;
-  if (s.nhom && s.i >= -1 && s.sua && s.sua._mot) return cdcVeMot();
-  if (s.nhom) return cdcVeNhom();
   var html = '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:0 16px 8px;line-height:1.5">Mặc định lấy đúng giá trị iPOS HRM của tiệm. Đổi cài đặt ảnh hưởng tới công từ ca chấm sau khi lưu.</div>' +
     '<div class="card" style="padding:0 16px">' + CDC_NHOM.map(function (n, i) {
       var t = cdcTinh(n.k);
@@ -94,7 +95,7 @@ function cdcVeNhom() {
       '<button type="button" class="btn gh" data-cdcthem="1" style="margin:0 12px 12px;width:calc(100% - 24px);min-height:48px">+ Thêm ' + ten + '</button>';
   };
   if (s.nhom === 'diem') {
-    html = ds('diem', 'điểm làm', function (x) { return [x.co_ip || (x.ip && x.ip.length) ? 'Mạng: đã khai' : 'Mạng: chưa khai', x.vi_do != null ? 'Vị trí: đã khai' : 'Vị trí: chưa khai', 'bán kính ' + x.ban_kinh + ' m'].join(' · '); });
+    html = ds('diem', 'điểm làm', function (x) { return [(x.ip || []).length ? 'Mạng: ' + (x.ten_wifi || x.ip.length + ' địa chỉ') : 'Mạng: chưa khai', x.vi_do != null ? 'Vị trí: ' + cdcToaDo(x) : 'Vị trí: chưa khai', 'bán kính ' + x.ban_kinh + ' m'].join(' · '); });
   } else if (s.nhom === 'ca') {
     html = ds('ca', 'ca', function (x) { return [x.vao + ' - ' + x.ra, x.nghi_giua ? 'nghỉ giữa ' + x.nghi_giua + ' phút' : '', 'cần ' + x.so_nguoi + ' người', 'hệ số ' + x.he_so].filter(Boolean).join(' · '); });
   } else if (s.nhom === 'loai_nghi') {
@@ -130,21 +131,26 @@ function cdcVeNhom() {
         cdcO('yeu_cau.' + l + '.truoc_gio', 'Gửi trước giờ vào ca ít nhất (giờ)', y.truoc_gio, '0 là gửi lúc nào cũng được trước khi ca kết thúc.', 'so') +
         '<div style="padding:10px 0;border-top:1px solid #f2f4f7"><div style="font-size:14px;font-weight:700;margin-bottom:6px">Số cấp duyệt</div>' +
         ccHang([1, 2].map(function (c) { return ccNutChip('data-cdccap="' + l + ':' + c + '"', c === 1 ? '1 cấp: người phụ trách' : '2 cấp: thêm Kế toán', null, +y.cap === c, '#0f2b46'); }).join('')) + '</div>');
-    }).join('');
+    }).join('') + cdcThe('<div style="font-size:15px;font-weight:700;margin-top:12px">Đăng ký ca</div>' +
+      cdcBat('dang_ky_ca', 'Cho nhân viên tự đăng ký ca', st.dang_ky_ca, 'Nhân viên chọn ca muốn làm ở Lịch làm việc; người phụ trách nhận vào lịch ở Xếp lịch.') +
+      cdcO('dang_ky_truoc_ngay', 'Đăng ký trước ngày làm ít nhất (ngày)', st.dang_ky_truoc_ngay, '0: đăng ký được cả ca hôm nay.', 'so'));
   } else if (s.nhom === 'bp') {
-    var bp = cdcKq.ds_bo_phan || [];
-    html = '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:0 16px 8px">Người phụ trách duyệt yêu cầu và xếp lịch cho bộ phận. Kế toán, giám đốc luôn duyệt được mọi bộ phận.</div>' +
-      '<div class="card" style="padding:0 16px">' + bp.map(function (b, i) {
+    var bp = (cdcBp && cdcBp.bo_phan) || (cdcKq.ds_bo_phan || []).map(function (b) { return Object.assign({ dung: 1, so_nguoi: 0 }, b); });
+    footer = '';
+    html = '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:0 16px 8px;line-height:1.5">Chạm một bộ phận để đổi tên, chọn người phụ trách và người thuộc bộ phận. Kế toán, giám đốc luôn duyệt được mọi bộ phận.</div>' +
+      '<div class="card" style="padding:0 16px">' + (bp.length ? bp.map(function (b, i) {
         var v = (st.bo_phan || {})[b.ma] || {}, pt = v.phu_trach || [];
         return '<div role="button" tabindex="0" data-phim="1" data-cdcbp="' + h(b.ma) + '" style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:60px;padding:10px 0;cursor:pointer;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' +
           '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + h(b.ten) + '</div><div style="font-size:13px;color:var(--ui-text-2,#475467)">' +
-          h(pt.length ? 'Phụ trách: ' + pt.map(cdcTenNguoi).join(', ') : 'Phụ trách: chưa chọn') + '</div></div>' + ccChip(pt.length ? 'Đủ' : 'Thiếu', pt.length ? 'g' : 'r') + '</div>';
-      }).join('') + '</div>';
+          h(b.so_nguoi + ' người · ' + (pt.length ? 'Phụ trách: ' + pt.map(cdcTenNguoi).join(', ') : 'Phụ trách: chưa chọn')) + '</div></div>' +
+          (+b.dung ? ccChip(pt.length ? 'Đủ' : 'Thiếu phụ trách', pt.length ? 'g' : 'r') : ccChip('Ngừng dùng', 'x')) + '</div>';
+      }).join('') : '<div style="font-size:14px;color:var(--ui-text-2,#475467);padding:14px 0">Chưa có bộ phận nào.</div>') + '</div>' +
+      '<button type="button" class="btn gh" data-cdcbpthem="1" style="margin:0 12px 12px;width:calc(100% - 24px);min-height:48px">+ Thêm bộ phận</button>';
   } else if (s.nhom === 'bang') {
     html = cdcThe(cdcO('sua_sau_tuan_ngay', 'Quản lý sửa công sau khi hết tuần (ngày)', st.sua_sau_tuan_ngay, '0: chỉ sửa trong tuần.', 'so') +
       cdcO('sua_sau_khoa_ngay', 'Sửa sau khi khoá kỳ (ngày)', st.sua_sau_khoa_ngay, '0: khoá kỳ là không sửa nữa.', 'so'));
   }
-  var k = frame(n.t, html + '<div style="height:20px"></div>', { footer: footer });
+  var k = frame(n.t, html + '<div style="height:20px"></div>', footer ? { footer: footer } : undefined);
   k.onclick = cdcBam;
   var vf = k.parentNode && k.parentNode.querySelector('.vf');
   if (vf) vf.onclick = cdcBam;
@@ -160,12 +166,23 @@ function cdcVeMot() {
   var s = cdcS, x = s.sua._mot, html = '';
   var bpTen = {}; (cdcKq.ds_bo_phan || []).forEach(function (b) { bpTen[b.ma] = b.ten; });
   if (s.nhom === 'diem') {
+    var ips = x.ip || [], co = x.vi_do != null && x.vi_do !== '';
     html = cdcThe(cdcO('ten', 'Tên điểm làm', x.ten, '') + cdcO('dia_chi', 'Địa chỉ', x.dia_chi, '') +
-      '<div style="padding:10px 0;border-top:1px solid #f2f4f7;display:flex;flex-direction:row;align-items:center;gap:10px"><div style="flex:1"><div style="font-size:14px;font-weight:700">Địa chỉ mạng công ty</div>' +
-      '<div style="font-size:13px;color:var(--ui-text-2,#475467)">Bấm khi đang dùng Wifi của điểm này để lấy tự động.</div></div>' + ccChip(x.co_ip || x._lay_ip ? 'Đã khai' : 'Chưa khai', x.co_ip || x._lay_ip ? 'g' : 'r') + '</div>' +
-      '<button type="button" class="btn gh" data-cdcip="1" style="min-height:48px">Lấy địa chỉ mạng ở đây</button>' +
+      '<div style="padding:10px 0;border-top:1px solid #f2f4f7;display:flex;flex-direction:row;align-items:center;gap:10px"><div style="flex:1"><div style="font-size:14px;font-weight:700">Wifi công ty</div>' +
+      '<div style="font-size:13px;color:var(--ui-text-2,#475467)">Bấm khi đang dùng Wifi của điểm này: hệ thống ghi địa chỉ mạng của Wifi đó.</div></div>' + ccChip(ips.length ? 'Đã khai ' + ips.length : 'Chưa khai', ips.length ? 'g' : 'r') + '</div>' +
+      cdcO('ten_wifi', 'Tên Wifi', x.ten_wifi, 'Trình duyệt trên điện thoại không đọc được tên Wifi, ghi tên để dễ nhận. Ví dụ: Vagabond D1.') +
+      (ips.length ? '<div style="display:flex;flex-direction:column;gap:6px;margin:6px 0 8px">' + ips.map(function (ip, i) {
+        return '<div style="display:flex;flex-direction:row;align-items:center;gap:8px;min-height:44px;padding:0 4px 0 12px;border-radius:12px;background:#f2f4f7">' +
+          '<span style="flex:1;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums">' + h(ip) + '</span>' +
+          (ip === (cdcKq || {}).ip_hien_tai ? ccChip('Máy này đang dùng', 'g') : '') +
+          '<button type="button" data-cdcipbo="' + i + '" aria-label="Bỏ địa chỉ ' + h(ip) + '" style="min-width:44px;min-height:44px;border:0;background:none;font-size:18px;cursor:pointer">×</button></div>';
+      }).join('') + '</div>' : '') +
+      '<button type="button" class="btn gh" data-cdcip="1" style="min-height:48px">' + ((cdcKq || {}).ip_hien_tai ? 'Lấy mạng đang dùng: ' + h(cdcKq.ip_hien_tai) : 'Lấy địa chỉ mạng ở đây') + '</button>' +
       '<div style="padding:10px 0;margin-top:8px;border-top:1px solid #f2f4f7;display:flex;flex-direction:row;align-items:center;gap:10px"><div style="flex:1"><div style="font-size:14px;font-weight:700">Vị trí</div>' +
-      '<div style="font-size:13px;color:var(--ui-text-2,#475467)">Bấm khi đang ở điểm này để lấy tự động.</div></div>' + ccChip(x.vi_do != null ? 'Đã khai' : 'Chưa khai', x.vi_do != null ? 'g' : 'r') + '</div>' +
+      '<div style="font-size:13px;color:var(--ui-text-2,#475467)">Bấm khi đang ở điểm này, hoặc dán tọa độ chép từ Google Maps.</div></div>' + ccChip(co ? 'Đã khai' : 'Chưa khai', co ? 'g' : 'r') + '</div>' +
+      cdcO('toa_do', 'Tọa độ', co ? cdcToaDo(x) : '', 'Ví dụ: 10.776889, 106.700806. Trên Google Maps: giữ tay lên điểm, chép số hiện ra.') +
+      (co ? '<iframe title="Bản đồ vị trí điểm làm" loading="lazy" src="https://maps.google.com/maps?q=' + encodeURIComponent(cdcToaDo(x)) + '&z=17&output=embed" style="width:100%;height:180px;border:0;border-radius:12px;margin:4px 0 8px"></iframe>' +
+        '<a class="btn gh" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(cdcToaDo(x)) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;min-height:48px;text-decoration:none;margin-bottom:8px">Mở trên Google Maps</a>' : '') +
       '<button type="button" class="btn gh" data-cdcvt="1" style="min-height:48px">Lấy vị trí ở đây</button>' +
       cdcO('ban_kinh', 'Bán kính cho phép chấm (m)', x.ban_kinh, 'Từ 20 tới 2000 m.', 'so') +
       '<div style="padding:10px 0;border-top:1px solid #f2f4f7"><div style="font-size:14px;font-weight:700;margin-bottom:6px">Phụ trách quầy</div>' +
@@ -203,9 +220,29 @@ function cdcVeMot() {
   if (vf) vf.onclick = cdcBam;
 }
 
+/* THUẦN: tọa độ gọn để hiện và để mở bản đồ. */
+function cdcToaDo(x) { return (+x.vi_do).toFixed(6) + ', ' + (+x.kinh_do).toFixed(6); }
+/* THUẦN: tọa độ người dán ("10.77, 106.70" hoặc "10.77 106.70"). Sai thì null. */
+function cdcDocToaDo(chu) {
+  var m = String(chu || '').trim().match(/^(-?\d{1,2}(?:\.\d+)?)\s*[,; ]\s*(-?\d{1,3}(?:\.\d+)?)$/);
+  if (!m) return null;
+  var a = +m[1], b = +m[2];
+  if (!(a >= -90 && a <= 90 && b >= -180 && b <= 180)) return null;
+  return { vi_do: Math.round(a * 1e6) / 1e6, kinh_do: Math.round(b * 1e6) / 1e6 };
+}
 function cdcDocMot(k) {
   var x = cdcS.sua._mot;
-  Array.prototype.forEach.call(k.querySelectorAll('[data-cdco]'), function (o) { x[o.getAttribute('data-cdco')] = o.value; });
+  Array.prototype.forEach.call(k.querySelectorAll('[data-cdco]'), function (o) {
+    var ten = o.getAttribute('data-cdco');
+    if (ten === 'toa_do') {
+      var v = String(o.value || '').trim(), t = cdcDocToaDo(v);
+      if (t) { x.vi_do = t.vi_do; x.kinh_do = t.kinh_do; x._toa_sai = 0; }
+      else if (!v) { x.vi_do = null; x.kinh_do = null; x._toa_sai = 0; }
+      else x._toa_sai = 1;
+      return;
+    }
+    x[ten] = o.value;
+  });
   Array.prototype.forEach.call(k.querySelectorAll('[data-cdcb]'), function (o) { x[o.getAttribute('data-cdcb')] = o.getAttribute('aria-checked') === 'true' ? 1 : 0; });
 }
 
@@ -218,11 +255,11 @@ async function cdcLuu(gui, layIp) {
 }
 
 function cdcGoiNhom(st, nhom) {
-  if (nhom === 'diem') return { diem: st.diem.map(function (d) { var c = Object.assign({}, d); delete c.co_ip; delete c._lay_ip; return c; }) };
+  if (nhom === 'diem') return { diem: st.diem.map(function (d) { var c = Object.assign({}, d); delete c.co_ip; delete c._lay_ip; delete c._toa_sai; return c; }) };
   if (nhom === 'ca' || nhom === 'loai_nghi') { var o = {}; o[nhom] = st[nhom]; return o; }
   if (nhom === 'cham') return { kiem: st.kiem, cham_diem_khac: st.cham_diem_khac, ngoai_vi_tri_cho_duyet: st.ngoai_vi_tri_cho_duyet, chup_anh: st.chup_anh, chi_thiet_bi: st.chi_thiet_bi, giu_anh_thang: st.giu_anh_thang, vao_som_phut: st.vao_som_phut, ra_muon_phut: st.ra_muon_phut };
   if (nhom === 'tinh') return { theo_ca: st.theo_ca, dung_gio_sua: st.dung_gio_sua, noi_tiep: st.noi_tiep, tu_duyet_phat_sinh: st.tu_duyet_phat_sinh };
-  if (nhom === 'yc') return { yeu_cau: st.yeu_cau };
+  if (nhom === 'yc') return { yeu_cau: st.yeu_cau, dang_ky_ca: st.dang_ky_ca, dang_ky_truoc_ngay: st.dang_ky_truoc_ngay };
   if (nhom === 'bp') return { bo_phan: st.bo_phan };
   return { sua_sau_tuan_ngay: st.sua_sau_tuan_ngay, sua_sau_khoa_ngay: st.sua_sau_khoa_ngay };
 }
@@ -239,8 +276,11 @@ async function cdcBam(e) {
   }
   if ((t = e.target.closest('[data-cdcnhom]'))) {
     s.nhom = t.getAttribute('data-cdcnhom'); s.sua = null; s.i = -1;
-    if (s.nhom === 'bp' && !cdcNguoi) { try { cdcNguoi = await api('vagabond.cham_cong.ds_nguoi', {}); } catch (er) { cdcNguoi = []; } }
-    cdcVe(); return;
+    if (s.nhom === 'bp') {
+      if (!cdcNguoi) { try { cdcNguoi = await api('vagabond.cham_cong.ds_nguoi', {}); } catch (er) { cdcNguoi = []; } }
+      try { cdcBp = await api('vagabond.bo_phan_ns.ds', {}); } catch (er) { cdcBp = null; toast(errMsg(er), 5000); }
+    }
+    go(scrCdcNhom); return;
   }
   if (s.sua && s.sua._mot) {
     cdcDocMot(k);
@@ -264,56 +304,144 @@ async function cdcBam(e) {
     if (e.target.closest('[data-cdcvt]')) {
       toast('Đang lấy vị trí...', 2500);
       var p = await ccViTri();
-      if (!p) { toast('Chưa lấy được vị trí. Bật định vị cho trình duyệt rồi bấm lại.', 5000); return; }
-      x.vi_do = Math.round(p.vi_do * 1e6) / 1e6; x.kinh_do = Math.round(p.kinh_do * 1e6) / 1e6; cdcVeMot(); return;
+      if (!p) { toast('Chưa lấy được vị trí. Bật định vị cho trình duyệt rồi bấm lại, hoặc dán tọa độ từ Google Maps.', 5000); return; }
+      x.vi_do = Math.round(p.vi_do * 1e6) / 1e6; x.kinh_do = Math.round(p.kinh_do * 1e6) / 1e6; x._toa_sai = 0;
+      cdcVeMot(); toast('Đã lấy vị trí ' + cdcToaDo(x) + '. Bấm Xong mục này để lưu.', 4000); return;
     }
-    if (e.target.closest('[data-cdcip]')) {
-      if (!x.ma) x.ma = cdcMa(x.ten, s.sua.diem);
-      if (!String(x.ten || '').trim()) { toast('Ghi tên điểm làm trước.', 3000); return; }
-      var ds0 = s.sua.diem.slice(); if (s.i < 0) ds0.push(x); else ds0[s.i] = x;
-      var gui = cdcGoiNhom(Object.assign({}, s.sua, { diem: ds0 }), 'diem');
-      if (await cdcLuu(gui, x.ma)) { s.sua = null; s.i = -1; cdcVe(); toast('Đã lưu địa chỉ mạng của máy này cho ' + x.ten + '.', 4000); }
+    if ((t = e.target.closest('[data-cdcipbo]'))) {
+      var ipb = (x.ip || [])[+t.getAttribute('data-cdcipbo')];
+      if (ipb && await hoiCo('Bỏ địa chỉ mạng ' + ipb + '?', 'Máy dùng Wifi này sẽ không còn khớp với ' + (x.ten || 'điểm này') + ' khi chấm công. Bấm Xong mục này để lưu.', 'Bỏ địa chỉ', true)) {
+        x.ip = (x.ip || []).filter(function (v) { return v !== ipb; }); cdcVeMot();
+      }
       return;
     }
-    if (e.target.closest('[data-cdcthoi]')) { delete s.sua._mot; cdcVeNhom(); return; }
+    if (e.target.closest('[data-cdcip]')) {
+      if (!String(x.ten || '').trim()) { toast('Ghi tên điểm làm trước.', 3000); return; }
+      if (x._toa_sai) { toast('Tọa độ chưa đúng dạng. Ví dụ: 10.776889, 106.700806.', 4000); return; }
+      if (!x.ma) x.ma = cdcMa(x.ten, s.sua.diem);
+      var ds0 = s.sua.diem.slice(); if (s.i < 0) ds0.push(x); else ds0[s.i] = x;
+      var gui = cdcGoiNhom(Object.assign({}, s.sua, { diem: ds0 }), 'diem');
+      if (await cdcLuu(gui, x.ma)) {
+        /* v706: ở lại màn điểm làm và hiện địa chỉ vừa lấy (trước đây về hẳn tổng quan, không thấy gì). */
+        s.sua = JSON.parse(JSON.stringify(cdcKq.cd));
+        s.i = s.sua.diem.map(function (z) { return z.ma; }).indexOf(x.ma);
+        s.sua._mot = JSON.parse(JSON.stringify(s.sua.diem[s.i] || x));
+        cdcVeMot();
+        toast('Đã lưu mạng ' + (cdcKq.ip_hien_tai || '') + ' cho ' + x.ten + '.', 4000);
+      }
+      return;
+    }
+    if (e.target.closest('[data-cdcthoi]')) { back(); return; }
     if (e.target.closest('[data-cdcxong]')) {
       if (!String(x.ten || '').trim()) { toast('Ghi tên.', 3000); return; }
+      if (x._toa_sai) { toast('Tọa độ chưa đúng dạng. Ví dụ: 10.776889, 106.700806.', 4000); return; }
       ['ban_kinh', 'nghi_giua', 'cho_muon', 'cho_som', 'so_nguoi', 'ngay_nam', 'toi_da_thang'].forEach(function (o) { if (x[o] === '') x[o] = null; });
       if (x.he_so != null) x.he_so = String(x.he_so).replace(',', '.');
-      var ds = s.sua[s.nhom];
+      var ds = s.sua[s.nhom].slice();
       if (!x.ma) x.ma = cdcMa(x.ten, ds);
       if (s.i < 0) ds.push(x); else ds[s.i] = x;
-      delete s.sua._mot;
-      var o2 = {}; o2[s.nhom] = ds;
-      if (await cdcLuu(cdcGoiNhom(s.sua, s.nhom))) { s.sua = null; }
-      s.i = -1; cdcVeNhom(); return;
+      var gui2 = cdcGoiNhom(Object.assign({}, s.sua, (function () { var o2 = {}; o2[s.nhom] = ds; return o2; })()), s.nhom);
+      if (await cdcLuu(gui2)) { s.sua = null; s.i = -1; back(); }
+      return;
     }
     return;
   }
   if (s.nhom && s.sua) cdcDoc(k);
-  if ((t = e.target.closest('[data-cdcmot]'))) { s.i = +t.getAttribute('data-cdcmot'); s.sua._mot = JSON.parse(JSON.stringify(s.sua[s.nhom][s.i])); cdcVeMot(); return; }
+  if ((t = e.target.closest('[data-cdcmot]'))) { s.i = +t.getAttribute('data-cdcmot'); s.sua._mot = JSON.parse(JSON.stringify(s.sua[s.nhom][s.i])); go(scrCdcMot); return; }
   if (e.target.closest('[data-cdcthem]')) {
     s.i = -1;
-    s.sua._mot = s.nhom === 'diem' ? { ten: '', dia_chi: '', ban_kinh: 100, hoat_dong: 1 } :
+    s.sua._mot = s.nhom === 'diem' ? { ten: '', dia_chi: '', ten_wifi: '', ip: [], ban_kinh: 100, hoat_dong: 1 } :
       (s.nhom === 'ca' ? { ten: '', vao: '06:00', ra: '14:30', nghi_giua: 0, cho_muon: 0, cho_som: 0, can_ra: 1, he_so: 1, so_nguoi: 1, diem: [], bo_phan: [], hoat_dong: 1 } :
         { ten: '', co_luong: 1, ngay_nam: null, toi_da_thang: null, ap_dung: 'tat_ca', hoat_dong: 1 });
-    cdcVeMot(); return;
+    go(scrCdcMot); return;
   }
   if ((t = e.target.closest('[data-cdckiem]'))) { s.sua.kiem = t.getAttribute('data-cdckiem'); cdcVeNhom(); return; }
   if ((t = e.target.closest('[data-cdccap]'))) { var a = t.getAttribute('data-cdccap').split(':'); s.sua.yeu_cau[a[0]].cap = +a[1]; cdcVeNhom(); return; }
-  if ((t = e.target.closest('[data-cdcbp]'))) {
-    var ma = t.getAttribute('data-cdcbp'), v = (s.sua.bo_phan || {})[ma] || { phu_trach: [], toi_da: 1 };
-    var chon = await hoiChonNhieu('Người phụ trách', 'Duyệt yêu cầu và xếp lịch cho bộ phận này. Muốn bỏ hết thì chọn rồi bấm Bỏ ở màn trước.',
-      (cdcNguoi || []).map(function (n) { return { k: n.ma, nhan: n.ten, mo_ta: n.ma }; }), v.phu_trach, 'Chọn');
-    if (chon == null) {
-      if (v.phu_trach.length && await hoiCo('Bỏ hết người phụ trách?', 'Yêu cầu của bộ phận này khi đó do Kế toán, giám đốc duyệt.', 'Bỏ hết', true)) chon = [];
-      else return;
-    }
-    s.sua.bo_phan = s.sua.bo_phan || {};
-    s.sua.bo_phan[ma] = { phu_trach: chon, toi_da: Math.max(1, chon.length, +v.toi_da || 1) };
-    cdcVeNhom(); return;
-  }
+  if ((t = e.target.closest('[data-cdcbp]'))) { var ma = t.getAttribute('data-cdcbp'); go(function () { return scrCdcBp(ma); }); return; }
+  if (e.target.closest('[data-cdcbpthem]')) { go(function () { return scrCdcBp(''); }); return; }
   if (e.target.closest('[data-cdcluu]')) {
-    if (await cdcLuu(cdcGoiNhom(s.sua, s.nhom))) { s.sua = null; s.nhom = ''; cdcVe(); }
+    if (await cdcLuu(cdcGoiNhom(s.sua, s.nhom))) { s.sua = null; back(); }
   }
+}
+
+/* ---- một bộ phận: tên, người phụ trách, người thuộc bộ phận (v706) ----
+   Người thuộc bộ phận đổi ở cả hồ sơ nhân viên và tài khoản app (bo_phan_ns.luu). */
+var cdcBpS = null;
+function scrCdcBp(ma) {
+  if (!cdcKq || !cdcBp) return scrCdcNhom();
+  if (!cdcBpS || cdcBpS.ma !== ma) {
+    var b = (cdcBp.bo_phan || []).filter(function (x) { return x.ma === ma; })[0] || { ma: '', ten: '', dung: 1 };
+    var v = ((cdcKq.cd || {}).bo_phan || {})[ma] || {};
+    cdcBpS = { ma: ma, ten: b.ten, dung: +b.dung ? 1 : 0, phu_trach: (v.phu_trach || []).slice(), toi_da: +v.toi_da || 1,
+      nguoi: (cdcBp.nguoi || []).filter(function (n) { return ma && n.bo_phan === ma; }).map(function (n) { return n.k; }) };
+  }
+  cdcBpVe();
+}
+function cdcBpTen(k) { var n = ((cdcBp || {}).nguoi || []).filter(function (x) { return x.k === k; })[0]; return n || { k: k, ten: k, ten_bo_phan: '' }; }
+function cdcBpVe() {
+  var b = cdcBpS;
+  var dsNguoi = b.nguoi.map(function (kk, i) {
+    var n = cdcBpTen(kk);
+    return '<div style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:56px;padding:6px 0;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' +
+      '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + h(n.ten) + '</div><div style="font-size:13px;color:var(--ui-text-2,#475467)">' +
+      (n.loai === 'tk' ? 'Tài khoản app, chưa có hồ sơ nhân viên' : 'Nhân viên') + '</div></div>' +
+      '<button type="button" data-cdcbpbo="' + i + '" aria-label="Bỏ ' + h(n.ten) + ' khỏi bộ phận" style="min-width:44px;min-height:44px;border:0;background:none;font-size:18px;cursor:pointer">×</button></div>';
+  }).join('');
+  var html = cdcThe(cdcO('ten', 'Tên bộ phận', b.ten, b.ma ? 'Đổi tên thì mọi chỗ đang dùng bộ phận này đổi theo.' : 'Ví dụ: Pha chế.') +
+      '<div style="padding:10px 0;border-top:1px solid #f2f4f7"><div style="font-size:14px;font-weight:700;margin-bottom:6px">Người phụ trách</div>' +
+      '<button type="button" class="btn gh" data-cdcbppt="1" style="min-height:48px;text-align:left;padding:0 14px">' + h(b.phu_trach.length ? b.phu_trach.map(cdcTenNguoi).join(', ') : '+ Chọn người phụ trách') + '</button>' +
+      '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px">Duyệt yêu cầu, xếp lịch và xem bảng chấm công của bộ phận.</div></div>' +
+      (b.ma ? cdcBat('dung', 'Đang dùng', b.dung, 'Tắt khi bộ phận không còn ai. Bộ phận ngừng dùng không hiện ở các ô chọn.') : '')) +
+    '<div class="card" style="padding:4px 16px 8px"><div style="display:flex;flex-direction:row;align-items:center;margin:10px 0 2px"><div style="flex:1;font-size:13px;font-weight:700;color:var(--ui-text-2,#667085)">NGƯỜI THUỘC BỘ PHẬN</div>' +
+      ccChip(b.nguoi.length + ' người', b.nguoi.length ? 'g' : 'x') + '</div>' +
+      (dsNguoi || '<div style="font-size:14px;color:var(--ui-text-2,#475467);padding:10px 0">Chưa có ai.</div>') + '</div>' +
+    '<button type="button" class="btn gh" data-cdcbpthemng="1" style="margin:0 12px 12px;width:calc(100% - 24px);min-height:48px">+ Thêm người vào bộ phận</button>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:0 16px;line-height:1.5">Thêm một người vào đây là chuyển người đó khỏi bộ phận cũ, đổi cả ở hồ sơ nhân viên và tài khoản app (phiếu sản xuất người đó thấy theo bộ phận mới).</div>';
+  var k = frame(b.ma ? b.ten || 'Bộ phận' : 'Thêm bộ phận', html + '<div style="height:20px"></div>', {
+    footer: '<div style="display:flex;flex-direction:row;gap:8px"><button type="button" class="btn gh" data-cdcbpthoi="1" style="flex:1;min-height:48px">Thôi</button>' +
+      '<button type="button" class="btn" data-cdcbpluu="1" style="flex:2;min-height:48px">Lưu bộ phận</button></div>'
+  });
+  k.onclick = cdcBpBam;
+  var vf = k.parentNode && k.parentNode.querySelector('.vf');
+  if (vf) vf.onclick = cdcBpBam;
+}
+var cdcBpDang = 0;
+async function cdcBpBam(e) {
+  var b = cdcBpS, t, k = document.querySelector('#vgbBody') || document;
+  var o = k.querySelector('[data-cdco="ten"]'); if (o) b.ten = o.value;
+  var sw = e.target.closest('[data-cdcb]');
+  if (sw) { b.dung = sw.getAttribute('aria-checked') === 'true' ? 0 : 1; cdcBpVe(); return; }
+  if ((t = e.target.closest('[data-cdcbpbo]'))) { b.nguoi.splice(+t.getAttribute('data-cdcbpbo'), 1); cdcBpVe(); return; }
+  if (e.target.closest('[data-cdcbppt]')) {
+    var chon = await hoiChonNhieu('Người phụ trách', 'Chọn một hoặc vài người. Bấm Thôi để giữ như cũ.', (cdcNguoi || []).map(function (n) { return { k: n.ma, nhan: n.ten, mo_ta: n.ma }; }), b.phu_trach, 'Chọn');
+    if (chon != null) { b.phu_trach = chon; cdcBpVe(); }
+    return;
+  }
+  if (e.target.closest('[data-cdcbpthemng]')) {
+    var co = {}; b.nguoi.forEach(function (x) { co[x] = 1; });
+    var muc = ((cdcBp || {}).nguoi || []).filter(function (n) { return !co[n.k]; }).map(function (n) {
+      return { k: n.k, nhan: n.ten, mo_ta: (n.ten_bo_phan ? 'Đang ở ' + n.ten_bo_phan : 'Chưa có bộ phận') + (n.loai === 'tk' ? ' · tài khoản app' : '') };
+    });
+    if (!muc.length) { toast('Không còn ai để thêm.', 3000); return; }
+    var them = await hoiChonNhieu('Thêm người vào ' + (b.ten || 'bộ phận'), 'Người đang ở bộ phận khác sẽ chuyển sang bộ phận này khi bấm Lưu bộ phận.', muc, [], 'Thêm');
+    if (them && them.length) { b.nguoi = b.nguoi.concat(them); cdcBpVe(); }
+    return;
+  }
+  if (e.target.closest('[data-cdcbpthoi]')) { cdcBpS = null; back(); return; }
+  if (!e.target.closest('[data-cdcbpluu]') || cdcBpDang) return;
+  if (!String(b.ten || '').trim()) { toast('Ghi tên bộ phận.', 3000); return; }
+  cdcBpDang = 1;
+  try {
+    var r = await api('vagabond.bo_phan_ns.luu', { ma: b.ma, ten: b.ten, nguoi: JSON.stringify(b.nguoi), dung: b.dung });
+    cdcBp = r;
+    var bpCd = JSON.parse(JSON.stringify((cdcKq.cd || {}).bo_phan || {}));
+    if (b.ma && r.ma !== b.ma) delete bpCd[b.ma];
+    bpCd[r.ma] = { phu_trach: b.phu_trach, toi_da: Math.max(1, b.phu_trach.length, b.toi_da) };
+    if (await cdcLuu({ bo_phan: bpCd })) {
+      try { cdcKq = await api('vagabond.cham_cong.cai_dat_xem', {}); } catch (er) { }
+      toast('Đã lưu ' + b.ten + (r.them || r.bo ? ': thêm ' + r.them + ', bỏ ' + r.bo + ' người.' : '.'), 4000);
+      cdcBpS = null; cdcS.sua = null; back();
+    }
+  } catch (er) { toast(errMsg(er), 6000); }
+  finally { cdcBpDang = 0; }
 }

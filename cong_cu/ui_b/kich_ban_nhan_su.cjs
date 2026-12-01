@@ -85,6 +85,26 @@ var CDNS = { ban: 1, tinh_trang: { diem: ['Thiếu mạng, vị trí', 'r'], ca:
   ten_kiem: { wifi_dinh_vi: 'Wifi công ty + Định vị', wifi: 'Chỉ Wifi công ty', dinh_vi: 'Chỉ định vị' },
   cd: { kiem: 'wifi_dinh_vi', cham_diem_khac: 1, ngoai_vi_tri_cho_duyet: 0, chup_anh: 1, chi_thiet_bi: 1, giu_anh_thang: 6, vao_som_phut: 60, ra_muon_phut: 60,
     diem: [], ca: [], loai_nghi: [], yeu_cau: {}, bo_phan: {}, theo_ca: {} } };
+/* v706: điểm làm có Wifi và vị trí, bộ phận có người, đăng ký ca, quyền nhân sự. Dữ liệu bịa. */
+var CD6 = JSON.parse(JSON.stringify(CDNS));
+CD6.ip_hien_tai = '203.0.113.7';
+CD6.chuc_ns = [{ k: 'duyet', t: 'Duyệt yêu cầu' }, { k: 'xep_lich', t: 'Xếp lịch' }, { k: 'bang_cong', t: 'Bảng chấm công' }, { k: 'nhan_vien', t: 'Nhân viên' }];
+CD6.ds_bo_phan = [{ ma: 'PV - TV', ten: 'Phục vụ' }, { ma: 'PC - TV', ten: 'Pha chế' }];
+CD6.cd.diem = [{ ma: 'd1', ten: 'D1', dia_chi: 'Số 1 Đường Mẫu, Quận Mẫu', ten_wifi: 'Vagabond D1', ip: ['198.51.100.4', '203.0.113.7'], co_ip: 1,
+  vi_do: 10.776889, kinh_do: 106.700806, ban_kinh: 100, hoat_dong: 1, phu_trach: '' }];
+CD6.cd.bo_phan = { 'PV - TV': { phu_trach: ['ql@example.com'], toi_da: 1 } };
+CD6.cd.quyen = { 'a@example.com': { duyet: 1, xep_lich: 1, bang_cong: 0, nhan_vien: 0, bo_phan: ['PV - TV'] } };
+var BP6 = { message: { bo_phan: [{ ma: 'PV - TV', ten: 'Phục vụ', dung: 1, so_nguoi: 3 }, { ma: 'PC - TV', ten: 'Pha chế', dung: 1, so_nguoi: 0 }],
+  nguoi: [{ k: 'E:E1', ten: 'Bảo Ngọc', bo_phan: 'PV - TV', ten_bo_phan: 'Phục vụ', loai: 'nv' }, { k: 'E:E2', ten: 'Thu Hà', bo_phan: 'PV - TV', ten_bo_phan: 'Phục vụ', loai: 'nv' },
+    { k: 'U:mt@example.com', ten: 'Mỹ Tiên', bo_phan: 'PV - TV', ten_bo_phan: 'Phục vụ', loai: 'tk' }] } };
+var NGUOI6 = { message: [{ ma: 'ql@example.com', ten: 'Quản Lý Mẫu' }, { ma: 'a@example.com', ten: 'Trần Thử An' }] };
+var DK6 = { co_ho_so: 1, bat: 1, tuan: '2026-12-07', hom_nay: '2026-12-01', truoc_ngay: 1, ten_bo_phan: 'Phục vụ',
+  lua_chon: [{ k: 'fs|d1', ca: 'fs', diem: 'd1', ten: 'Full Sáng', gio: '06:00 - 14:30', ten_diem: 'D1' }, { k: 'ft|d1', ca: 'ft', diem: 'd1', ten: 'Full Tối', gio: '14:30 - 22:00', ten_diem: 'D1' }],
+  ngay: ['Thứ Hai 07/12', 'Thứ Ba 08/12', 'Thứ Tư 09/12', 'Thứ Năm 10/12', 'Thứ Sáu 11/12', 'Thứ Bảy 12/12', 'Chủ Nhật 13/12'].map(function (t, i) {
+    return { ngay: '2026-12-' + (i + 7 < 10 ? '0' : '') + (i + 7), ten: t, khoa: 0, nghi: i === 3 ? 1 : 0 }; }),
+  da_dk: [{ ma: 'D1', ngay: '2026-12-07', k: 'fs|d1' }, { ma: 'D2', ngay: '2026-12-08', k: 'ft|d1' }], lich: [] };
+var XL6 = JSON.parse(JSON.stringify(XLNS));
+XL6.dong.push({ ma: 'L9', ngay: '2026-12-01', ca: 'fs', nhan_vien: 'E3', ho_ten: 'Mỹ Tiên', trang_thai: 'Đăng ký', gio_vao: '06:00', gio_ra: '14:30', da_cham: 0 });
 var CHO_DUYET = hoSo('Chờ duyệt', { da_dong_y: 1, xong: 5, thieu: [], phan: PHAN.map(function (p) { return Object.assign({}, p, { tt: p.k === 'them' ? 'tuy_chon' : 'xong', thieu: [], sua: 0 }); }) });
 var VCL = function (ds) { return { message: { ds: ds, tong: ds.length, dem_loai: {}, dem_trang_thai: {}, chip_loai: [], chip_trang_thai: [], vai_chinh: 'Giám đốc', so_dich_danh: 0 } }; };
 var OB = { message: {
@@ -222,5 +242,17 @@ module.exports = [
   { ten: 'bang-cong', cho: '.gwrap', mo: moNhanSu('NSBC'), du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong(null), 'vagabond.cham_cong.bang_cong': { message: BCNS } } },
   { ten: 'cai-dat-cham-cong', cho: '.gwrap', mo: async function (t) { await moNhanSu('NSCDC')(t); await t.click('[data-cdcnhom="cham"]'); await t.waitForTimeout(300); },
     du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong(null), 'vagabond.cham_cong.cai_dat_xem': { message: CDNS } } },
+  { ten: 'v706-diem-lam', cho: '.gwrap', mo: async function (t) { await moNhanSu('NSCDC')(t); await t.click('[data-cdcnhom="diem"]'); await t.waitForTimeout(300); await t.click('[data-cdcmot="0"]'); await t.waitForTimeout(400); },
+    du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong(null), 'vagabond.cham_cong.cai_dat_xem': { message: CD6 } } },
+  { ten: 'v706-bo-phan', cho: '.gwrap', mo: async function (t) { await moNhanSu('NSCDC')(t); await t.click('[data-cdcnhom="bp"]'); await t.waitForTimeout(500); },
+    du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong(null), 'vagabond.cham_cong.cai_dat_xem': { message: CD6 }, 'vagabond.bo_phan_ns.ds': BP6, 'vagabond.cham_cong.ds_nguoi': NGUOI6 } },
+  { ten: 'v706-bo-phan-mot', cho: '.gwrap', mo: async function (t) { await moNhanSu('NSCDC')(t); await t.click('[data-cdcnhom="bp"]'); await t.waitForTimeout(500); await t.click('[data-cdcbp="PV - TV"]'); await t.waitForTimeout(400); },
+    du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong(null), 'vagabond.cham_cong.cai_dat_xem': { message: CD6 }, 'vagabond.bo_phan_ns.ds': BP6, 'vagabond.cham_cong.ds_nguoi': NGUOI6 } },
+  { ten: 'v706-cham-cong-chua-ho-so', cho: '.gwrap', mo: moNhanSu('NSCC'), du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong(null), 'vagabond.cham_cong.cua_toi': { message: { co_ho_so: 0 } } } },
+  { ten: 'v706-dang-ky-ca', cho: '.gwrap', mo: moNhanSu('NSDK'), du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong(null), 'vagabond.cham_cong.dang_ky_xem': { message: DK6 } } },
+  { ten: 'v706-xep-lich-dang-ky', cho: '.gwrap', mo: moNhanSu('NSXL'), du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong(null), 'vagabond.cham_cong.xep_lich_xem': { message: XL6 } } },
+  { ten: 'v706-quyen-ns', cho: '.gwrap', mo: moNhanSu('NSQ'), du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong(null), 'vagabond.cham_cong.cai_dat_xem': { message: CD6 }, 'vagabond.cham_cong.ds_nguoi': NGUOI6 } },
+  { ten: 'v706-quyen-ns-mot', cho: '.gwrap', mo: async function (t) { await moNhanSu('NSQ')(t); await t.click('[data-qnsmo="a@example.com"]'); await t.waitForTimeout(400); },
+    du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong(null), 'vagabond.cham_cong.cai_dat_xem': { message: CD6 }, 'vagabond.cham_cong.ds_nguoi': NGUOI6 } },
   { ten: 'tuyen-dung-the-onboard', cho: '.gwrap', mo: moNhanSu('TD'), du_lieu: { 'vagabond.tuyen_dung.tong_quan': TD, 'vagabond.tuyen_dung.dem_cho_goi': { message: { so: 1 } } } }
 ];
