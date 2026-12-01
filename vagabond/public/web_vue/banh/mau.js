@@ -456,11 +456,12 @@ export const MAU = `
 
     <template v-if="muaXem.sizes.length > 1">
       <div class="sec"><span class="n">01</span><h3><span>{{ t('mv_chon_size','Chọn size bánh') }}</span></h3><i class="rule"></i></div>
-      <div class="sizes" id="sm-sizes"><button v-for="z in muaXem.sizes" :key="z.s.ma" class="size" :class="{on: z.on}" :disabled="!!z.s.het" :data-ma="z.s.ma" @click="kho.setSizeMua(z.s.ma)"><b>{{ z.gia }}</b><span>{{ z.nhan }}</span><em>{{ z.em }}</em></button></div>
+      <div class="sizes" id="sm-sizes"><button v-for="z in muaXem.sizes" :key="z.s.ma" class="size" :class="{on: z.on}" :disabled="!!z.s.het" :data-ma="z.s.ma" @click="kho.setSizeMua(z.s.ma)"><b>{{ z.gia }}</b><span>{{ z.nhan }}{{ z.kp ? ' · ' + z.kp : '' }}</span><span v-if="z.kt" class="size-kt">{{ z.kt }}</span><em>{{ z.em }}</em></button></div>
     </template>
     <template v-else>
       <div class="sec"><span class="n">01</span><h3><span>{{ t('dat_banh_71efef066','Giá') }}</span></h3><i class="rule"></i></div>
       <div id="sm-gia" style="font-size:22px;margin-top:14px"><b style="font-weight:400">{{ tienTom(muaXem.z.gia||0) }}</b></div>
+      <div class="size-hop" id="sm-size" v-if="muaXem.co.kt || muaXem.co.kp"><span class="size-hop-nhan">{{ t('kt703_size','Size bánh') }}</span><b v-if="muaXem.co.kt">{{ muaXem.co.kt }}</b><span v-if="muaXem.co.kp">{{ muaXem.co.kp }}</span></div>
     </template>
     <div class="fine"><span>{{ t('dat_banh_c02f89b47','Giá đã gồm thuế GTGT. Chưa gồm phí vận chuyển nếu có.') }}</span></div>
     <div class="fine mua-luat-ct" id="sm-luat" v-if="muaXem.luat"><span>{{ t('mv_luat_tieu','Lịch nhận bánh:') }} {{ muaXem.luat }}.</span></div>
@@ -543,7 +544,7 @@ export const MAU = `
     </details>
 
     <div class="sec"><span class="n">01</span><h3><span>{{ t('dat_banh_0e619c4c4','Giá bánh') }}</span></h3><i class="rule"></i><button type="button" class="huong-size" id="s-huongsize" @click="moHuongSize" aria-haspopup="dialog" aria-controls="huongSize"><i aria-hidden="true">?</i><span>{{ t('huong_size_nut','Chọn cỡ bánh') }}</span></button></div>
-    <div class="sizes" id="s-sizes"><button v-for="z in kichThuocDong" :key="z.s.id" class="size" :class="{on: z.s.id===S.curSizeId}" @click="kho.setSize(z.s.id)"><b>{{ z.gia }}</b><span>{{ z.nhan }}</span><em v-if="z.em">{{ z.em }}</em></button></div>
+    <div class="sizes" id="s-sizes"><button v-for="z in kichThuocDong" :key="z.s.id" class="size" :class="{on: z.s.id===S.curSizeId}" @click="kho.setSize(z.s.id)"><b>{{ z.gia }}</b><span>{{ z.nhan }}</span><span v-if="z.kt" class="size-kt">{{ z.kt }}</span><em v-if="z.em">{{ z.em }}</em></button></div>
     <div class="fine"><span>{{ t('dat_banh_c02f89b47','Giá đã gồm thuế GTGT. Chưa gồm phí vận chuyển nếu có.') }}</span></div>
 
     <div class="chon-so-luong"><span id="s-qty-label">{{ t('so_luong_banh','Số lượng bánh') }}</span><div class="qty"><button type="button" id="s-minus" :disabled="S.soLuong<=1" @click="kho.doiSoLuong(-1)" :aria-label="t('giam_so_luong','Giảm số lượng')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><output id="s-qty" aria-labelledby="s-qty-label" aria-live="polite">{{ S.soLuong }}</output><button type="button" @click="kho.doiSoLuong(1)" :aria-label="t('tang_so_luong','Tăng số lượng')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div></div>

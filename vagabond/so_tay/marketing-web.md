@@ -808,3 +808,19 @@ Từ khoá: ảnh nặng, ảnh hiện chậm, thu nhỏ ảnh, tải lại ản
 **Lưu ý**
 - Phải bỏ ảnh cũ và lưu trước, vì máy nhận ra ảnh giống ảnh đã có và không thêm lần nữa.
 - Món chưa có ảnh dùng ảnh nền thương hiệu, nay là bản nhẹ (dưới 300 KB thay cho 8 MB).
+
+## Biên tập web: kích thước và khẩu phần của từng bánh
+Từ khoá: size bánh, kích thước bánh, bûche, khẩu phần, số người, ô size
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Biên tập web, mục Nội dung bánh | ô Kích thước, ô Khẩu phần |
+
+**Các bước**
+1. Mở Biên tập web, chọn mục Nội dung bánh, gõ tên bánh hoặc mã để tìm.
+2. Mở đúng mã (mỗi size một mã). Ô Kích thước ghi ví dụ L: 24cm W: 10cm H: 5cm. Ô Khẩu phần ghi ví dụ phù hợp 10-12 người.
+3. Bấm Lưu như mọi nội dung web.
+
+**Lưu ý**
+- Bánh một cỡ ở tab In season (Bûche) hiện ô Size bánh dưới giá. Bánh nhiều size và bánh sinh nhật hiện thêm dòng kích thước trong từng ô size.
+- Để trống thì không hiện gì.

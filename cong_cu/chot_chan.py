@@ -262,13 +262,39 @@ def _git(*a, kiem=True):
 	return r.stdout
 
 
+def _co_rev(rev):
+	return subprocess.run(("git", "rev-parse", "-q", "--verify", rev + "^{commit}"), capture_output=True).returncode == 0
+
+
+def _cha_dau_tu_commit(than):
+	"""THUẦN: mã cha đầu đọc từ nội dung `git cat-file -p` của một commit (dòng parent đầu tiên).
+	Commit nông vẫn ghi đủ dòng parent dù chưa tải cha về."""
+	for d in than.splitlines():
+		if not d:
+			break
+		if d.startswith("parent "):
+			return d.split()[1]
+	return ""
+
+
 def _tim_nen(ep):
 	if ep:
 		return ep
 	if os.environ.get("GITHUB_ACTIONS"):
 		# CI lấy commit gộp của PR (cha đầu là nhánh nền). Checkout nông thì đào thêm một tầng.
-		if subprocess.run(("git", "rev-parse", "-q", "--verify", "HEAD^1"), capture_output=True).returncode:
-			_git("fetch", "-q", "--deepen=1", "origin", kiem=False)
+		if not _co_rev("HEAD^1"):
+			r = subprocess.run(("git", "fetch", "-q", "--deepen=1", "origin"), capture_output=True, text=True)
+			if r.returncode:
+				print("Chốt chặn: đào thêm một tầng không được: %s" % r.stderr.strip()[-400:])
+		if not _co_rev("HEAD^1"):
+			# #637 (01/12/2026): đào một tầng trên CI không ra cha đầu. Commit nông bị git coi là
+			# không có cha, nên lấy thẳng commit cha đầu ghi trong commit gộp (đỉnh nhánh nền lúc
+			# GitHub dựng commit gộp) và so hai cây với nhau, không cần lịch sử.
+			cha = _cha_dau_tu_commit(_git("cat-file", "-p", "HEAD"))
+			if cha:
+				if not _co_rev(cha):
+					subprocess.run(("git", "fetch", "-q", "--depth=1", "origin", cha), capture_output=True)
+				return _git("rev-parse", cha).strip()
 		return _git("rev-parse", "HEAD^1").strip()
 	return _git("merge-base", "origin/main", "HEAD").strip()
 

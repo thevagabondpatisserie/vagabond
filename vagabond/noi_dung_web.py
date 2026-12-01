@@ -518,7 +518,7 @@ def chuan_hoa(du_lieu):
     if not isinstance(san_pham, dict) or len(san_pham) > 500:
         raise ValueError("Tối đa 500 mã sản phẩm có nội dung riêng.")
     for ma, chu in san_pham.items():
-        if ma in {"__proto__", "constructor", "prototype"} or not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", ma) or not isinstance(chu, dict) or set(chu) - {"ten", "mo_ta", "tang", "theo_mua", "khau_phan"}:
+        if ma in {"__proto__", "constructor", "prototype"} or not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", ma) or not isinstance(chu, dict) or set(chu) - {"ten", "mo_ta", "tang", "theo_mua", "khau_phan", "kich_thuoc"}:
             raise ValueError("Nội dung sản phẩm không hợp lệ. Tải lại danh mục.")
         if any(not isinstance(v, str) or len(v) > 4000 for v in chu.values()):
             raise ValueError("Mỗi ô nội dung sản phẩm tối đa 4.000 ký tự.")

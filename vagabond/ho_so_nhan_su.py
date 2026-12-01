@@ -22,6 +22,8 @@ import re
 from datetime import date, datetime, timedelta
 
 DT = "Vagabond Ho So Nhan Su"
+# v703: hồ sơ của nhân viên đang làm, chuyển từ iPOS HRM (không có phiếu onboard).
+NGUON_IPOS = "iPOS HRM"
 
 CHUA_GUI = "Chưa gửi"
 CHO_DUYET = "Chờ duyệt"
@@ -816,11 +818,19 @@ def _cho_man(doc):
 		"ho_so": hs, "da_dong_y": 1 if da else 0, "dong_y_luc": str(doc.dong_y_luc or "")[:16],
 		"loi_dong_y": LOI_DONG_Y.format(ngay=cd["giu_giay_to_ngay"]), "phien_ban_dong_y": PHIEN_BAN_DONG_Y,
 		"thieu": con_thieu(hs, cd["muc"], da), "phan_tra_lai": tra, "ly_do_tra_lai": doc.ly_do_tra_lai or "",
-		"email_tt": _email_tt(doc), "da_xoa_giay_to": int(doc.da_xoa_giay_to or 0),
+		"email_tt": _email_tt(doc), "da_xoa_giay_to": int(doc.da_xoa_giay_to or 0), "nguon": doc.get("nguon") or "",
 		"nen": {"canh_dai": cd["nen_canh_dai"], "kb": cd["nen_kb"]},
 		"chon": {"trinh_do": TRINH_DO, "gioi_tinh": GIOI_TINH, "hon_nhan": HON_NHAN},
 		"nhat_ky": list(reversed(_j(doc.get("nhat_ky"), [])))[:20],
+		# v702: kết quả thử việc chỉ chính người đó thấy trên hồ sơ của mình (Điều 27 Bộ luật
+		# Lao động: người lao động được báo kết quả), không có điểm, nhận xét, lương.
+		"thu_viec": _ket_qua_tv(doc) if la_chu else None,
 	}
+
+
+def _ket_qua_tv(doc):
+	from vagabond import thu_viec
+	return thu_viec.ket_qua_cua(doc.onboard)
 
 
 def _ket_qua(doc, them=None):
@@ -1137,6 +1147,10 @@ def _tao_nhan_vien(doc):
 		frappe.clear_messages()
 		frappe.throw("Chưa tạo được hồ sơ Nhân viên: %s Báo quản trị hệ thống." % frappe.utils.strip_html(str(ex)),
 			exc=type(ex))
+	# v702: Phòng Nhân sự đã xác nhận kết quả thử việc trước khi hồ sơ này được duyệt thì ghi
+	# kết quả vào hồ sơ Nhân viên vừa tạo (ngày chính thức hoặc nghỉ việc).
+	from vagabond import thu_viec
+	thu_viec.ap_khi_tao_nhan_vien(doc.onboard, e.name)
 	return e.name
 
 
@@ -1320,7 +1334,7 @@ def viec(nguoi, vai, chi_ma=None):
 	hn = _hom_nay()
 	loc0 = {"name": ["in", list(chi_ma) or [""]]} if chi_ma is not None else {}
 	F = ["name", "ho_ten", "ten_bo_phan", "ngay_bat_dau", "trang_thai", "nguoi_dung", "ly_do_tra_lai", "modified",
-		"ung_vien", "onboard", "kham_sk_het_han", "chung_chi"]
+		"ung_vien", "onboard", "kham_sk_het_han", "chung_chi", "nguon"]
 	ra, da = [], set()
 
 	def them(r, nhom, phu, tt, mo, ngay=None):
@@ -1339,6 +1353,10 @@ def viec(nguoi, vai, chi_ma=None):
 		tt, cau = han_hoan_thien(r.ngay_bat_dau, cd["nhac_truoc_ngay"], hn)
 		if r.trang_thai == TRA_LAI:
 			them(r, "Sửa hồ sơ nhân sự", "Phòng Nhân sự trả lại: %s" % str(r.ly_do_tra_lai or "")[:100], "tra_lai", "ho_so")
+		elif r.nguon == NGUON_IPOS:
+			# v703: nhân viên đang làm, hồ sơ chuyển từ iPOS HRM: không có hạn ngày đi làm.
+			them(r, "Kiểm tra và bổ sung hồ sơ nhân sự", "Thông tin cũ đã điền sẵn, bổ sung phần còn thiếu rồi gửi duyệt",
+				"cho_lam", "ho_so", str(r.modified)[:10])
 		else:
 			them(r, "Hoàn thiện hồ sơ nhân sự", cau, tt, "ho_so")
 	duyet_duoc = nguoi_duyet_duoc(vai, _co_tk_pns())
@@ -1348,7 +1366,7 @@ def viec(nguoi, vai, chi_ma=None):
 				"cho_duyet", "ho_so")
 	if _co_tuyen_dung():
 		for r in frappe.get_all(DT, filters=dict(loc0, trang_thai=["in", dang]), fields=F, limit_page_length=0):
-			if r.nguoi_dung == nguoi:
+			if r.nguoi_dung == nguoi or r.nguon == NGUON_IPOS:
 				continue
 			tt, _cau = han_hoan_thien(r.ngay_bat_dau, cd["nhac_truoc_ngay"], hn)
 			if tt in ("sap_han", "qua_han"):

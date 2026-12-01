@@ -623,6 +623,31 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
       await c.close();
     }
   });
+  await test('F72 v703 Minh Vũ: mọi bánh hiện được size từ Nội dung bánh; bûche một cỡ có ô Size bánh dưới giá; bánh sinh nhật thêm dòng kích thước; trống thì ẩn',async()=>{
+    const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh'});
+    await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+    await c.route('**/api/method/vagabond.mua_vu.hang_theo_mua*',r=>r.continue({url:url+'/api/method/vagabond.mua_vu.hang_theo_mua?vgb_mua=noel'}));
+    const p=await c.newPage(); const loi=[]; p.on('pageerror',e=>loi.push(e.message));
+    await p.route('**/api/method/vagabond.noi_dung_web.cong_khai*',async r=>{
+      const d=await (await r.fetch()).json();
+      d.message.san_pham=Object.assign(d.message.san_pham||{},{NOELBU01:{kich_thuoc:'L: 24cm W: 10cm H: 5cm',khau_phan:'phù hợp 10-12 người'},
+        NOELPA01:{kich_thuoc:'Ø 15cm cao 18cm'},BAWC00139:{kich_thuoc:'Cao 10cm'}});
+      return r.fulfill({json:d});
+    });
+    await p.goto(url+'/web_moi/banh#/in-season'); await p.locator('#muaLuoi .card').first().waitFor();
+    await p.locator('#muaLuoi [data-nhom="NOELBU01"]').click(); await p.locator('#sheetMua.open').waitFor();
+    const o=p.locator('#sm-size'); await o.waitFor();
+    assert.match(await o.innerText(),/Size bánh/i); assert.match(await o.innerText(),/L: 24cm W: 10cm H: 5cm/); assert.match(await o.innerText(),/phù hợp 10-12 người/);
+    const do1=await o.evaluate(e=>({co:Math.min(...[...e.querySelectorAll('*')].map(x=>parseFloat(getComputedStyle(x).fontSize))),tran:e.scrollWidth>e.clientWidth+1}));
+    assert(do1.co>=13,'chữ ô Size bánh '+do1.co); assert.equal(do1.tran,false);
+    await p.goto(url+'/web_moi/banh#/in-season'); await p.locator('#muaLuoi .card').first().waitFor();
+    await p.locator('#muaLuoi [data-nhom="classic-panettone"]').click(); await p.locator('#sheetMua.open').waitFor();
+    assert.match(await p.locator('#sm-sizes [data-ma="NOELPA01"]').innerText(),/Ø 15cm cao 18cm/,'thẻ size nhiều cỡ có dòng kích thước');
+    assert.equal(await p.locator('#sm-sizes [data-ma="NOELPA02"] .size-kt').count(),0,'size chưa ghi thì không hiện dòng trống');
+    await p.goto(url+'/web_moi/banh#/banh/candle'); await p.locator('#sheet.open').waitFor({state:'visible'});
+    assert.match(await p.locator('#s-sizes').innerText(),/Cao 10cm/,'bánh sinh nhật cũng hiện kích thước');
+    assert.deepEqual(loi,[]); await c.close();
+  });
   await test('F42 v644 bánh có bộ nội dung web: trang bánh hiện đúng bộ ảnh và mô tả thẻ Bánh, chữ riêng từng mã cũ không đè lên',async()=>{
     const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh'});
     await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());

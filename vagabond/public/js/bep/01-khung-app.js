@@ -419,6 +419,7 @@ async function loadMasters() {
   S.quyenNen = _kd && _kd.quyen_nen || null;
   /* v701: hồ sơ nhân sự của chính người này (ô Hồ sơ nhân sự của tôi trên trang chủ). */
   S.hoSoNv = _kd && _kd.ho_so_nv || null;
+  S.chamCong = _kd && _kd.cham_cong || null;
   var r = (_kd && _kd.kho) ? [
     _kd.kho.map(function (n) { return { name: n }; }),
     _kd.nhom || [],

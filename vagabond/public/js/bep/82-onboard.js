@@ -329,8 +329,23 @@ async function scrNsCaiDat() {
   var kq;
   try { kq = await api('vagabond.onboard.cai_dat_xem', {}); }
   catch (e) { frame(tieuDe, '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e)) + ' Tải lại màn để thử lại.</div></div>'); return; }
-  nsCdHs = null;
+  nsCdHs = null; nsCdTv = null;
   nsCdVe(kq);
+}
+
+/* v702: nhóm Thử việc (thu_viec.cai_dat_cho_man). Giữ ô đang sửa qua các lần vẽ lại màn
+   cho tới khi bấm Lưu cài đặt, như nhóm Hồ sơ. */
+var nsCdTv = null;
+function nsCdTvHtml(kq) {
+  var tv = kq.thu_viec || {}, md = tv.mac_dinh || {}, st = nsCdTv;
+  return '<div class="card" style="padding:4px 16px 16px"><div style="font-size:15px;font-weight:700;margin-top:12px">Thử việc</div>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px;line-height:1.5">Trước ngày hết thử việc, hệ thống tạo phiếu đánh giá trong Việc cần làm của trưởng bộ phận đã đề xuất onboard. Kế toán hoặc giám đốc duyệt, rồi gửi Phòng Nhân sự ký hợp đồng.</div>' +
+    '<div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#344054);margin:12px 0 4px">Nhắc đánh giá trước khi hết thử việc (ngày)</div>' +
+    '<input class="nt" data-nscdtv="nhac_danh_gia_tv" style="height:46px" inputmode="numeric" value="' + h(st.nhac_danh_gia_tv) + '" placeholder="Để trống: ' + h(md.nhac_danh_gia_tv) + '">' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px">Từ 0 tới 30 ngày. 0 là tạo phiếu đúng ngày hết thử việc.</div>' +
+    '<div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#344054);margin:12px 0 4px">Tiêu chí đánh giá</div>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:-4px 0 4px">Mỗi dòng một tiêu chí, tối đa 8. Mỗi tiêu chí chấm 1 tới 5 điểm. Để trống dùng 5 tiêu chí mặc định. Phiếu đã chấm giữ tiêu chí lúc chấm.</div>' +
+    '<textarea class="nt" data-nscdtv="tieu_chi_tv" rows="5" placeholder="' + h(md.tieu_chi_tv) + '">' + h(st.tieu_chi_tv) + '</textarea></div>';
 }
 
 /* v701: nhóm Hồ sơ nhân sự của Cài đặt nhân sự. Giữ ô đang sửa qua các lần vẽ lại màn
@@ -373,6 +388,7 @@ function nsCdHsHtml(kq) {
 function nsCdVe(kq) {
   var t = kq.tho || {}, md = kq.mac_dinh || {};
   if (!nsCdHs) nsCdHs = nsCdHsKhoi(kq);
+  if (!nsCdTv) { var tvt = (kq.thu_viec || {}).tho || {}; nsCdTv = { nhac_danh_gia_tv: tvt.nhac_danh_gia_tv == null ? '' : String(tvt.nhac_danh_gia_tv), tieu_chi_tv: tvt.tieu_chi_tv || '' }; }
   var s = {
     email_phong_nhan_su: (kq.email_phong_nhan_su || []).join('\n'),
     dong_gui_ke_toan: t.dong_gui_ke_toan == null ? +md.dong_gui_ke_toan : +t.dong_gui_ke_toan,
@@ -401,7 +417,7 @@ function nsCdVe(kq) {
     '<input class="nt" id="nscd_td" style="height:46px" maxlength="500" value="' + h(s.tieu_de_email) + '" placeholder="' + h(md.tieu_de_email) + '">' +
     nhan('Lời mở đầu email', 'Để trống dùng mẫu sẵn.') +
     '<textarea class="nt" id="nscd_md" rows="2" maxlength="500" placeholder="' + h(md.loi_mo_dau) + '">' + h(s.loi_mo_dau) + '</textarea></div>' +
-    nsCdHsHtml(kq) +
+    nsCdHsHtml(kq) + nsCdTvHtml(kq) +
     '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:4px 16px 12px;line-height:1.5">Các nhóm khác của Cài đặt nhân sự (chấm công, lịch, yêu cầu) có ở các đợt sau.</div>' +
     '<div style="height:20px"></div>';
   var k = frame('Cài đặt nhân sự', html, { footer: '<button type="button" class="btn" data-nscdluu="1" style="margin:0;min-height:48px">Lưu cài đặt</button>' });
@@ -410,6 +426,7 @@ function nsCdVe(kq) {
     s.email_phong_nhan_su = g0('nscd_email') || ''; s.ty_le_thu_viec = g0('nscd_tl') || ''; s.thang_thu_viec = g0('nscd_th') || '';
     s.tieu_de_email = g0('nscd_td') || ''; s.loi_mo_dau = g0('nscd_md') || '';
     k.querySelectorAll('[data-nscdhs]').forEach(function (x) { nsCdHs.o[x.getAttribute('data-nscdhs')] = x.value; });
+    k.querySelectorAll('[data-nscdtv]').forEach(function (x) { nsCdTv[x.getAttribute('data-nscdtv')] = x.value; });
   };
   var veLaiCd = function () {
     nsCdVe(Object.assign({}, kq, { tai_khoan_phong_nhan_su: s.tai_khoan_phong_nhan_su, email_phong_nhan_su: String(s.email_phong_nhan_su).split(/\n+/).filter(Boolean),
@@ -450,8 +467,11 @@ function nsCdVe(kq) {
     nhoO();
     Object.keys(nsCdHs.o).forEach(function (kk) { var v = String(nsCdHs.o[kk] == null ? '' : nsCdHs.o[kk]).trim(); du[kk] = v === '' ? null : v; });
     du.muc_ho_so = JSON.stringify(nsCdHs.muc);
+    /* v702: nhóm Thử việc. Ô trống gửi null (dùng mặc định), 0 ngày là 0. */
+    du.nhac_danh_gia_tv = String(nsCdTv.nhac_danh_gia_tv == null ? '' : nsCdTv.nhac_danh_gia_tv).trim() === '' ? null : String(nsCdTv.nhac_danh_gia_tv).trim();
+    du.tieu_chi_tv = nsCdTv.tieu_chi_tv || '';
     busy(true);
-    try { var moi = await api('vagabond.onboard.cai_dat_luu', { du_lieu: JSON.stringify(du) }); busy(false); toast('Đã lưu cài đặt nhân sự.', 3000); nsCdHs = null; nsCdVe(moi); }
+    try { var moi = await api('vagabond.onboard.cai_dat_luu', { du_lieu: JSON.stringify(du) }); busy(false); toast('Đã lưu cài đặt nhân sự.', 3000); nsCdHs = null; nsCdTv = null; nsCdVe(moi); }
     catch (e2) { busy(false); toast(errMsg(e2), 5500); }
   };
   obGanBam(k, cdBam);

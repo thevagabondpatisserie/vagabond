@@ -3,7 +3,7 @@
  "name": "Vagabond Ho So Nhan Su",
  "module": "Vagabond",
  "engine": "InnoDB",
- "modified": "2026-11-29 09:00:00.000000",
+ "modified": "2026-12-01 09:00:00.000000",
  "autoname": "HSNS-.YY.-.MM.-.####",
  "track_changes": 0,
  "title_field": "ho_ten",
@@ -16,7 +16,7 @@
    "fieldtype": "Link",
    "label": "Phiếu onboard",
    "options": "Vagabond Onboard",
-   "reqd": 1,
+   "reqd": 0,
    "unique": 1,
    "read_only": 1
   },
@@ -119,6 +119,49 @@
    "fieldname": "het_thu_viec",
    "fieldtype": "Date",
    "label": "Hết thử việc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguon",
+   "fieldtype": "Data",
+   "label": "Nguồn hồ sơ",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ma_ipos",
+   "fieldtype": "Data",
+   "label": "Mã nhân viên iPOS",
+   "unique": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "chi_nhanh",
+   "fieldtype": "Data",
+   "label": "Chi nhánh (iPOS)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "chuc_vu",
+   "fieldtype": "Data",
+   "label": "Chức vụ (iPOS)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "loai_nv",
+   "fieldtype": "Data",
+   "label": "Loại nhân viên",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tv_ipos",
+   "fieldtype": "Data",
+   "label": "Thử việc theo iPOS",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tv_ipos_xong",
+   "fieldtype": "Date",
+   "label": "Ngày ghi nhận hết thử việc (iPOS)",
    "read_only": 1
   },
   {
@@ -302,6 +345,29 @@
    "read_only": 1
   },
   {
+   "fieldname": "sec_cc",
+   "fieldtype": "Section Break",
+   "label": "Chấm công"
+  },
+  {
+   "fieldname": "cc_dong_y",
+   "fieldtype": "Small Text",
+   "label": "Đồng ý dữ liệu chấm công",
+   "read_only": 1
+  },
+  {
+   "fieldname": "anh_dang_ky",
+   "fieldtype": "Data",
+   "label": "Ảnh đăng ký khuôn mặt",
+   "read_only": 1
+  },
+  {
+   "fieldname": "anh_dang_ky_tt",
+   "fieldtype": "Data",
+   "label": "Tình trạng ảnh đăng ký",
+   "read_only": 1
+  },
+  {
    "fieldname": "sec_duyet",
    "fieldtype": "Section Break",
    "label": "Duyệt"
@@ -383,6 +449,13 @@
   "ten_bo_phan",
   "ngay_bat_dau",
   "het_thu_viec",
+  "nguon",
+  "ma_ipos",
+  "chi_nhanh",
+  "chuc_vu",
+  "loai_nv",
+  "tv_ipos",
+  "tv_ipos_xong",
   "sec_cb",
   "ngay_sinh",
   "gioi_tinh",
@@ -414,6 +487,10 @@
   "tep",
   "dong_y_luc",
   "dong_y_phien_ban",
+  "sec_cc",
+  "cc_dong_y",
+  "anh_dang_ky",
+  "anh_dang_ky_tt",
   "sec_duyet",
   "luc_gui",
   "nguoi_duyet",

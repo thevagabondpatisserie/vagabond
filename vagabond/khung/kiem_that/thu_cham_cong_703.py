@@ -1,0 +1,269 @@
+"""v703 Nhân sự đợt 2: chuyển hồ sơ từ iPOS HRM, chấm công, yêu cầu và duyệt trên ERPNext THẬT.
+
+Tầng khung chốt phép thuần (đọc tệp, tính ca, chọn ca, bước duyệt). Tầng này hỏi điều bản giả
+không trả lời được: Employee tạo từ tệp iPOS có qua đủ validation của ERPNext; chạy lại cùng tệp
+có tạo trùng không; các doctype mới (Lich Ca, Luot Cham, Thiet Bi Cham, Yeu Cau Nhan Su) ghi và
+đọc lại đúng qua get_all, khoá dòng; duyệt yêu cầu có đổi đúng dòng lịch.
+
+Luật bench #592: dữ liệu giả, mã ngẫu nhiên, điểm lưu của nen.py. Cài đặt chấm công của ca là
+khối giả truyền qua patch (không ghi Cài đặt nhân sự thật); hồ sơ, Employee, lịch, lượt chấm,
+yêu cầu đều do chính ca tạo; Bảng công và Duyệt đọc đúng danh sách bản ghi của ca (chi_ma).
+"""
+
+import base64
+import datetime
+import io
+import json
+import uuid
+from unittest.mock import patch
+
+import frappe
+
+from vagabond import cham_cong as cc
+from vagabond import chuyen_ho_so as ch
+from vagabond import ho_so_nhan_su as hs_m
+from vagabond import yeu_cau_ns as yc
+from vagabond.khung.kiem_that import nen
+from vagabond.khung.kiem_that.nen import ca, dung, la
+from vagabond.khung.kiem_that.thu_onboard_699 import _bo_phan
+
+TIEU_DE = ["STT", "Mã", "Nhân viên", "Email", "Số điện thoại", "Chi nhánh", "Bộ phận", "Chức vụ", "Ngày gia nhập công ty",
+	"Chọn ngày sinh", "Giới tính", "Loại nhân viên", "Trạng thái thử việc", "Địa chỉ hiện tại", "Mức lương", "Ngân hàng",
+	"Số tài khoản ngân hàng", "Căn cước công dân", "Dân tộc"]
+
+
+def _tep(dong):
+	from openpyxl import Workbook
+	wb = Workbook()
+	ws = wb.active
+	ws.append(TIEU_DE)
+	for d in dong:
+		ws.append(d)
+	b = io.BytesIO()
+	wb.save(b)
+	return "data:application/xlsx;base64," + base64.b64encode(b.getvalue()).decode()
+
+
+def _dong(ma, ten, email):
+	return [1, ma, ten, email, "0900000123", "ĐIỂM MẪU", "SERVER-KT", "Nhân viên", "01/06/2025", "15/02/2000", "Nữ",
+		"Toàn thời gian", "Chính thức", "-", "12345678", "Ngân hàng Mẫu", "000111222", "-", "Kinh"]
+
+
+def _chuyen(tag, so=1):
+	"""Chuyển `so` người giả của ca từ tệp iPOS giả; trả (danh sách hồ sơ, danh sách Employee, bộ phận)."""
+	bp = _bo_phan()
+	ds = [_dong("KT%s%d" % (tag, i), "Kiểm Thử Chấm Công %s %d" % (tag, i), "cc%s%d@example.com" % (tag, i)) for i in range(so)]
+	tep = _tep(ds)
+	kq = ch.lam_chuyen(tep, json.dumps([d[1] for d in ds]), json.dumps({"SERVER-KT": bp}), chi_hs=[])
+	hs, nv = [], []
+	for t in kq["tao"]:
+		hs.append(t["ho_so"])
+		nv.append(t["nhan_vien"])
+		nen._DA_TAO.append((hs_m.DT, t["ho_so"]))
+		nen._DA_TAO.append(("Employee", t["nhan_vien"]))
+	return hs, nv, bp, tep, ds
+
+
+@ca("v703 chuyển hồ sơ từ tệp iPOS trên ERPNext thật: Employee qua đủ validation, mã iPOS ở employee_number; không có lương; chạy lại không tạo trùng; thiếu bộ phận chọn sai bị chặn")
+def _chuyen_ho_so():
+	tag = uuid.uuid4().hex[:6]
+	hs, nv, bp, tep, ds = _chuyen(tag)
+	la("tạo một người", (len(hs), len(nv)), (1, 1))
+	e = frappe.db.get_value("Employee", nv[0], ["employee_number", "department", "status", "date_of_joining", "gender"], as_dict=True)
+	la("Employee", (e.employee_number, e.department, e.status, str(e.date_of_joining), e.gender), ("KT%s0" % tag, bp, "Active", "2025-06-01", "Female"))
+	h = frappe.db.get_value(hs_m.DT, hs[0], ["nguon", "ma_ipos", "trang_thai", "so_tai_khoan", "onboard", "dan_toc", "nguoi_dung"], as_dict=True)
+	la("hồ sơ", (h.nguon, h.ma_ipos, h.trang_thai, h.so_tai_khoan, h.onboard, h.dan_toc or "", h.nguoi_dung), (ch.NGUON_IPOS, "KT%s0" % tag, hs_m.CHUA_GUI, "000111222", None, "", None))
+	dung("không lưu lương ở đâu cả", "12345678" not in json.dumps(frappe.get_doc(hs_m.DT, hs[0]).as_dict(), default=str))
+	try:
+		ch.lam_chuyen(tep, json.dumps([ds[0][1]]), json.dumps({"SERVER-KT": bp}), chi_hs=hs)
+		dung("chạy lại phải báo không còn ai để chuyển", False)
+	except frappe.ValidationError:
+		frappe.clear_messages()
+	la("vẫn một hồ sơ cho mã này", frappe.db.count(hs_m.DT, {"ma_ipos": "KT%s0" % tag}), 1)
+	try:
+		ch.lam_chuyen(_tep([_dong("KX%s" % tag, "Người Khác", "kx%s@example.com" % tag)]), json.dumps(["KX%s" % tag]),
+			json.dumps({"SERVER-KT": "Bộ phận không có %s" % tag}), chi_hs=hs)
+		dung("bộ phận lạ phải bị chặn", False)
+	except frappe.ValidationError:
+		frappe.clear_messages()
+	la("không tạo người có bộ phận lạ", frappe.db.count(hs_m.DT, {"ma_ipos": "KX%s" % tag}), 0)
+
+
+@ca("v703 Codex #637 chuyển thử một người còn thử việc (sắp tới hạn đánh giá) và một người đã chính thức: người thử việc hiện Thử việc iPOS, Phòng Nhân sự có việc theo dõi, không tạo phiếu đánh giá, không đặt ngày chính thức, không gửi email; ghi nhận xong mới Chính thức")
+def _thu_viec_ipos():
+	from vagabond import thu_viec as tv
+	tag = uuid.uuid4().hex[:6]
+	bp = _bo_phan()
+	vao = (frappe.utils.getdate() - datetime.timedelta(days=50)).strftime("%d/%m/%Y")
+	d_tv = _dong("TV%s" % tag, "Kiểm Thử Thử Việc %s" % tag, "tv%s@example.com" % tag)
+	d_tv[8], d_tv[12] = vao, "Đang thử việc"
+	d_ct = _dong("CT%s" % tag, "Kiểm Thử Chính Thức %s" % tag, "ct%s@example.com" % tag)
+	gui = []
+	with patch.object(frappe, "sendmail", side_effect=lambda *a, **k: gui.append(1)):
+		kq = ch.lam_chuyen(_tep([d_tv, d_ct]), json.dumps(["TV%s" % tag, "CT%s" % tag]), json.dumps({"SERVER-KT": bp}), chi_hs=[])
+	hs = [t["ho_so"] for t in kq["tao"]]
+	nv = [t["nhan_vien"] for t in kq["tao"]]
+	for h, e in zip(hs, nv):
+		nen._DA_TAO.append((hs_m.DT, h))
+		nen._DA_TAO.append(("Employee", e))
+	la("hai người", len(hs), 2)
+	la("trạng thái thử việc mang sang", [frappe.db.get_value(hs_m.DT, h, "tv_ipos") for h in hs], [ch.TV_DANG, ch.TV_CHINH])
+	la("không đặt ngày chính thức", [frappe.db.get_value("Employee", e, "final_confirmation_date") for e in nv], [None, None])
+	la("không tạo phiếu đánh giá", frappe.db.count(tv.DT, {"ho_ten": ["like", "%%%s%%" % tag]}), 0)
+	la("không gửi email, không tạo tài khoản", (len(gui), [frappe.db.get_value(hs_m.DT, h, "nguoi_dung") for h in hs]), (0, [None, None]))
+	ds = {d["ho_so"]: d for d in tv.danh_sach_nv({tv.VAI_PNS}, chi_hs=hs, chi_nv=nv)["dong"]}
+	la("ô Nhân viên", [(ds[h]["nhom"], ds[h]["chu"]) for h in hs], [("thu_viec", "Thử việc iPOS"), ("chinh_thuc", "Chính thức")])
+	dung("có người phụ trách", "Phòng Nhân sự" in ds[hs[0]]["phu"])
+	v = tv.viec_tv_ipos(chi_hs=hs)
+	la("Phòng Nhân sự có đúng một việc theo dõi", [x["ma"] for x in v], [hs[0]])
+	with patch.object(tv, "_vai", return_value={tv.VAI_PNS}), patch.object(frappe, "sendmail", side_effect=lambda *a, **k: gui.append(1)):
+		ngay = str(frappe.utils.getdate())
+		tv.ghi_nhan_tv(hs[0], "chinh_thuc", ngay)
+		la("ghi nhận xong là Chính thức", (str(frappe.db.get_value("Employee", nv[0], "final_confirmation_date")), frappe.db.get_value(hs_m.DT, hs[0], "tv_ipos")),
+			(ngay, "Chính thức"))
+		try:
+			tv.ghi_nhan_tv(hs[1], "chinh_thuc", ngay)
+			dung("người đã chính thức phải bị chặn", False)
+		except frappe.ValidationError:
+			frappe.clear_messages()
+	la("vẫn không gửi email", len(gui), 0)
+	la("hết việc theo dõi", tv.viec_tv_ipos(chi_hs=hs), [])
+	with patch.object(tv, "_vai", return_value=set()):
+		try:
+			tv.ghi_nhan_tv(hs[0], "nghi", ngay)
+			dung("người không có quyền phải bị chặn", False)
+		except frappe.PermissionError:
+			frappe.clear_messages()
+
+
+def _cd_ca(ip):
+	cd = cc.lay_cai_dat({})
+	cd.update({"chup_anh": 0, "chi_thiet_bi": 1, "kiem": "wifi",
+		"diem": [{"ma": "d-kt", "ten": "Điểm Kiểm Thử", "ip": [ip], "vi_do": None, "kinh_do": None, "ban_kinh": 100, "hoat_dong": 1, "phu_trach": ""}],
+		"ca": [{"ma": "sang-kt", "ten": "Sáng Kiểm Thử", "vao": "06:00", "ra": "14:30", "nghi_giua": 30, "cho_muon": 5, "cho_som": 0, "can_ra": 1,
+			"he_so": 1, "so_nguoi": 1, "diem": [], "bo_phan": [], "hoat_dong": 1},
+			{"ma": "toi-kt", "ten": "Tối Kiểm Thử", "vao": "14:30", "ra": "21:00", "nghi_giua": 0, "cho_muon": 0, "cho_som": 0, "can_ra": 1,
+			"he_so": 1, "so_nguoi": 1, "diem": [], "bo_phan": [], "hoat_dong": 1}]})
+	return cd
+
+
+@ca("v703 chấm công trên ERPNext thật: xếp lịch Nháp rồi gửi; vào muộn 10 phút; hai ca nối tiếp tự vào ca sau; bấm lặp không ghi thêm; ngoài lịch thành Ca phát sinh chờ duyệt; Bảng công đếm đúng")
+def _cham():
+	tag = uuid.uuid4().hex[:6]
+	hs, nv, bp, _t, _d = _chuyen(tag)
+	ip = "203.0.113.%d" % (int(tag[:2], 16) % 200 + 1)
+	cd = _cd_ca(ip)
+	ho = frappe._dict(frappe.db.get_value(hs_m.DT, hs[0], ["name", "nhan_vien", "ho_ten", "bo_phan", "loai_nv"], as_dict=True))
+	dy = {"anh": 0, "vi_tri": 1, "thiet_bi": 1, "phien_ban": cc.PHIEN_BAN_DONG_Y}
+	hn = frappe.utils.getdate(frappe.utils.nowdate())
+	nay = str(hn)
+	with patch.object(cc, "_cd", lambda: cd), patch.object(cc, "_ip", lambda: ip), patch.object(cc, "toi", lambda: ho), \
+			patch.object(cc, "quan_ly_cua", lambda *a, **k: (True, set(), set())):
+		a = cc._xep_them(nay, "sang-kt", nv[0], "d-kt")["ma"]
+		b = cc._xep_them(nay, "toi-kt", nv[0], "d-kt")["ma"]
+		for m in (a, b):
+			nen._DA_TAO.append((cc.DT_LICH, m))
+		try:
+			cc._xep_them(nay, "sang-kt", nv[0], "d-kt")
+			dung("trùng giờ phải bị chặn", False)
+		except frappe.ValidationError:
+			frappe.clear_messages()
+		la("nháp", frappe.db.get_value(cc.DT_LICH, a, "trang_thai"), cc.NHAP)
+		g = cc.gui_lich(nay, "d-kt", bp)
+		dung("gửi lịch", g["so"] >= 2)
+		la("đã gửi", (frappe.db.get_value(cc.DT_LICH, a, "trang_thai"), frappe.db.get_value(cc.DT_LICH, b, "trang_thai")), (cc.DA_GUI, cc.DA_GUI))
+		tb = "a" * 8 + tag + "b" * 10
+		r = cc._cham(ho, dy, cd, tb, None, None, None, "Máy thử", bay_gio="%s 06:10:00" % nay)
+		la("vào ca sáng", (r["loai"], r["lich_ca"], r["cho_xac_nhan"]), ("Vào ca", a, 0))
+		la("máy đầu tự đăng ký", frappe.db.get_value(cc.DT_TB, {"nhan_vien": nv[0]}, "trang_thai"), "Đã duyệt")
+		r2 = cc._cham(ho, dy, cd, tb, None, None, None, "Máy thử", bay_gio="%s 06:10:30" % nay)
+		la("bấm lặp trong 60 giây", r2.get("lap"), 1)
+		la("một lượt chấm", frappe.db.count(cc.DT_LUOT, {"nhan_vien": nv[0]}), 1)
+		r = cc._cham(ho, dy, cd, tb, None, None, None, "Máy thử", bay_gio="%s 21:05:00" % nay)
+		la("ra ở ca tối, nối tiếp", (r["loai"], r["lich_ca"], r["noi_tiep"]), ("Ra ca", b, 1))
+		va = frappe.db.get_value(cc.DT_LICH, a, ["vao_luc", "ra_luc"], as_dict=True)
+		vb = frappe.db.get_value(cc.DT_LICH, b, ["vao_luc", "ra_luc"], as_dict=True)
+		la("ca sáng đóng 14:30, ca tối tự vào 14:30", (str(va.ra_luc)[11:16], str(vb.vao_luc)[11:16], str(vb.ra_luc)[11:16]), ("14:30", "14:30", "21:05"))
+		kq = cc.lam_bang_cong("hom_nay", chi_ma=[a, b], bay_gio="%s 22:00:00" % nay)
+		la("bảng công hôm nay", sorted(x["k"] for x in kq["dong"]), ["di_muon", "dung_gio"])
+		la("đếm đã vào", kq["dem"]["da_vao"], 2)
+		# Ca phát sinh: ngày mai, không có lịch.
+		mai = str(hn + datetime.timedelta(days=1))
+		r = cc._cham(ho, dy, cd, tb, None, None, None, "Máy thử", bay_gio="%s 09:00:00" % mai)
+		ps = r["lich_ca"]
+		nen._DA_TAO.append((cc.DT_LICH, ps))
+		x = frappe.db.get_value(cc.DT_LICH, ps, ["phat_sinh", "trang_thai"], as_dict=True)
+		la("ca phát sinh chờ duyệt", (x.phat_sinh, x.trang_thai), (1, cc.CHO_DUYET))
+		ycps = frappe.db.get_value(yc.DT, {"lich_ca": ps, "loai": "phat_sinh"}, "name")
+		dung("có yêu cầu duyệt ca phát sinh", bool(ycps))
+		# Máy khác: bị chặn và có yêu cầu duyệt thiết bị.
+		try:
+			cc._cham(ho, dy, cd, "c" * 30, None, None, None, "Máy khác", bay_gio="%s 10:00:00" % mai)
+			dung("máy thứ hai phải bị chặn", False)
+		except frappe.ValidationError:
+			frappe.clear_messages()
+		dung("thiết bị mới chờ duyệt", bool(frappe.db.get_value(yc.DT, {"nhan_vien": nv[0], "loai": "thiet_bi", "trang_thai": yc.CHO_DUYET}, "name")))
+		# Mạng khác: chặn.
+		with patch.object(cc, "_ip", lambda: "198.51.100.77"):
+			try:
+				cc._cham(ho, dy, cd, tb, None, None, None, "Máy thử", bay_gio="%s 12:00:00" % mai)
+				dung("ngoài mạng công ty phải bị chặn", False)
+			except frappe.ValidationError:
+				frappe.clear_messages()
+
+
+@ca("v703 yêu cầu và duyệt trên ERPNext thật: không tự duyệt; quản lý khác duyệt Xin đi muộn thì ca không tính muộn; Đổi ca qua người nhận và hai cấp thì đổi đúng người hai dòng lịch; Từ chối phải có lý do")
+def _yeu_cau():
+	goc = frappe.session.user
+	tag = uuid.uuid4().hex[:6]
+	hs, nv, bp, _t, _d = _chuyen(tag, 2)
+	cd = _cd_ca("203.0.113.250")
+	hn = frappe.utils.getdate(frappe.utils.nowdate())
+	mai = str(hn + datetime.timedelta(days=1))
+	ql = "ql%s@example.com" % tag
+	frappe.get_doc({"doctype": "User", "email": ql, "first_name": "Quản lý thử", "send_welcome_email": 0}).insert(ignore_permissions=True)
+	nen._DA_TAO.append(("User", ql))
+	ho = [frappe._dict(frappe.db.get_value(hs_m.DT, x, ["name", "nhan_vien", "ho_ten", "bo_phan", "loai_nv"], as_dict=True)) for x in hs]
+	with patch.object(cc, "_cd", lambda: cd), patch.object(cc, "quan_ly_cua", lambda *a, **k: (True, set(), set())), \
+			patch.object(yc, "_pham_vi_duyet", lambda: ((True, set(), set()), True)):
+		la1 = cc._xep_them(mai, "sang-kt", nv[0], "d-kt")["ma"]
+		la2 = cc._xep_them(mai, "toi-kt", nv[1], "d-kt")["ma"]
+		cc.gui_lich(mai, "d-kt", bp)
+		bay = "%s 05:00:00" % str(hn)
+		d = yc._gui(ho[0], "di_muon", {"lich_ca": la1, "so_phut": 15, "ly_do": "Khám bệnh"}, bay_gio=bay)
+		nen._DA_TAO.append((yc.DT, d["ma"]))
+		try:
+			yc._gui(ho[0], "di_muon", {"lich_ca": la1, "so_phut": 30, "ly_do": "Lần hai"}, bay_gio=bay)
+			dung("cùng ca cùng loại đang chờ phải bị chặn", False)
+		except frappe.ValidationError:
+			frappe.clear_messages()
+		try:
+			yc.xu_ly(d["ma"], "duyet")
+			dung("không tự duyệt", False)
+		except frappe.PermissionError:
+			frappe.clear_messages()
+		frappe.set_user(ql)
+		r = yc.xu_ly(d["ma"], "duyet")
+		la("một cấp xong", r["tt"], yc.DA_DUYET)
+		r2 = yc.xu_ly(d["ma"], "duyet")
+		la("bấm lại thấy đã xử lý", r2.get("da_xu_ly"), 1)
+		la("phút xin đã duyệt", yc.da_duyet_cho_lich([la1]).get(la1), {"di_muon": 15})
+		frappe.set_user(goc)
+		d2 = yc._gui(ho[0], "doi_ca", {"lich_ca": la1, "nguoi_nhan": nv[1], "lich_ca_doi": la2, "ly_do": "Việc nhà"}, bay_gio=bay)
+		nen._DA_TAO.append((yc.DT, d2["ma"]))
+		la("chờ người nhận", d2["tt"], yc.CHO_NHAN)
+		with patch.object(cc, "toi", lambda: ho[1]):
+			r = yc.xu_ly(d2["ma"], "dong_y_nhan")
+		la("người nhận đồng ý", r["tt"], yc.CHO_DUYET)
+		frappe.set_user(ql)
+		try:
+			yc.xu_ly(d2["ma"], "tu_choi", "")
+			dung("từ chối không lý do phải bị chặn", False)
+		except frappe.ValidationError:
+			frappe.clear_messages()
+		la("cấp 1", yc.xu_ly(d2["ma"], "duyet")["tt"], yc.CHO_CAP_2)
+		la("cấp 2", yc.xu_ly(d2["ma"], "duyet")["tt"], yc.DA_DUYET)
+		la("đổi người hai dòng", (frappe.db.get_value(cc.DT_LICH, la1, "nhan_vien"), frappe.db.get_value(cc.DT_LICH, la2, "nhan_vien")), (nv[1], nv[0]))
+		frappe.set_user(goc)
+		ds = yc.lam_ds_duyet("cho", chi_ma=[d["ma"], d2["ma"]])
+		la("danh sách duyệt chỉ có yêu cầu của ca", sorted(x["ma"] for x in ds["dong"]), sorted([d["ma"], d2["ma"]]))

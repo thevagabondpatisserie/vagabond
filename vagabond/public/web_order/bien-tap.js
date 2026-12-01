@@ -138,7 +138,7 @@
       if (!cac.length) ds.append(tao('p', 'Chưa có bánh phù hợp. Thử từ khác hoặc kiểm danh mục bán.'));
       cac.forEach(m => {
         const muc = tao('details'); muc.append(tao('summary', m.ten + ' · ' + m.ma));
-        [['ten','Tên hiển thị'],['mo_ta','Mô tả'],['tang','Tầng hương lớp vị (mỗi dòng một tầng)'],['theo_mua','Nhãn theo mùa'],['khau_phan','Khẩu phần']].forEach(([k,ten]) => {
+        [['ten','Tên hiển thị'],['mo_ta','Mô tả'],['tang','Tầng hương lớp vị (mỗi dòng một tầng)'],['theo_mua','Nhãn theo mùa'],['khau_phan','Khẩu phần, ví dụ: phù hợp 10-12 người'],['kich_thuoc','Kích thước, ví dụ: L: 24cm W: 10cm H: 5cm. Hiện dưới giá ở mọi bánh, trống thì ẩn']].forEach(([k,ten]) => {
           const l = tao('label','','truong'), o = tao('textarea'); l.append(tao('span',ten));
           o.maxLength=4000; o.value=(nhap.san_pham || {})[m.ma]?.[k] || ''; o.placeholder=m[k] || '';
           o.oninput=()=>{ nhap.san_pham=nhap.san_pham || {}; nhap.san_pham[m.ma]=nhap.san_pham[m.ma] || {}; nhap.san_pham[m.ma][k]=o.value; daDoi(); }; l.append(o); muc.append(l);
