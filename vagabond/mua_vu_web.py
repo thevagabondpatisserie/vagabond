@@ -558,6 +558,12 @@ def ma_khong_dung_cu():
 	return {ma for ma, loai in ((mua or {}).get("loai_theo_ma") or {}).items() if loai == PANETTONE}
 
 
+def ma_buche():
+	"""v705: các mã Bûche của mùa đang chạy (trần dĩa, nĩa mặc định riêng, don_hang.DC_BO_BUCHE)."""
+	mua = doc_mua_web()
+	return {ma for ma, loai in ((mua or {}).get("loai_theo_ma") or {}).items() if loai == BUCHE}
+
+
 def sot_cho_web(doc):
 	"""Các hũ sốt khách chọn được: mã khai ở Mùa vụ, còn bán, giá theo hồ sơ món."""
 	import frappe

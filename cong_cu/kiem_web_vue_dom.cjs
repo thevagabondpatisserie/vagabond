@@ -1269,6 +1269,28 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     assert.equal(await tat(7),false);
     assert.deepEqual(loi,[]); await c.unrouteAll({behavior:'ignoreErrors'}); await c.close();
   });
+  await test('F66 v705 dĩa, nĩa Bûche: mặc định 10 bộ mỗi chiếc, + khoá ở 10; Marketing ghi 3 ở Nội dung bánh thì trần 3, gửi máy chủ đã kẹp',async()=>{
+    for (const [ghi, tran] of [[null, 10], ['3', 3]]) {
+      const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh'});
+      await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+      await c.route('**/api/method/vagabond.mua_vu.hang_theo_mua*',async r=>r.fulfill({json:await (await r.fetch({url:url+'/api/method/vagabond.mua_vu.hang_theo_mua?vgb_mua=noel'})).json()}));
+      if (ghi !== null) await c.route('**/api/method/vagabond.noi_dung_web.cong_khai*',async r=>{
+        const d=await (await r.fetch()).json(); d.message.san_pham=Object.assign({},d.message.san_pham,{NOELBU01:{dung_cu:ghi}}); return r.fulfill({json:d});
+      });
+      const p=await c.newPage(); const loi=[]; p.on('pageerror',e=>loi.push(e.message));
+      await p.goto(url+'/web_moi/banh#/in-season/NOELBU01'); await p.locator('#sheetMua.open').waitFor();
+      await p.locator('#sm-cta').click(); await p.waitForURL(/#\/in-season$/); await p.locator('#bar .go').click(); await p.locator('#checkout.open').waitFor();
+      await p.locator('#c-dc').waitFor({state:'visible'});
+      assert.match(await p.locator('#c-dc .dc-tran').innerText(),new RegExp('Tối đa '+tran+' bộ cho giỏ hiện tại'),'câu trần đúng số của giỏ');
+      assert.doesNotMatch(await p.locator('#c-dc .dc-tran').innerText(),/12cm/,'không còn câu theo cm');
+      const them=p.locator('#c-dc-dia button[aria-label="Thêm 1"]');
+      for (let i=0;i<tran;i++) await them.click();
+      assert.equal(await p.locator('#c-dc-dia output').innerText(),String(tran));
+      assert.equal(await them.isDisabled(),true,'+ khoá ở trần');
+      await p.locator('#c-dc-dia .dc-het').waitFor();
+      assert.deepEqual(loi,[]); await c.close();
+    }
+  });
   assert.deepEqual(errors,[]);
   console.log(`${passed} ca DOM đạt`);
 } finally {if(browser)await browser.close();server.kill();}})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -165,7 +165,7 @@ def _may_chu():
 	dung("kiểm trước khi đổi mã sang UUID Pancake", tao.index("mua_vu_web.kiem_don(") < tao.index("_uuid_tu_ma(c, k, h["))
 
 
-@ca("v693 Panettone không có dĩa nĩa tặng và không cờ lời chúc: máy chủ và trình duyệt cùng một bộ số; Bûche theo luật hiện có")
+@ca("v693 Panettone không có dĩa nĩa tặng và không cờ lời chúc: máy chủ và trình duyệt cùng một bộ số; v705 Bûche mặc định 10 bộ mỗi chiếc")
 def _dung_cu_va_co():
 	w = _w()
 	# don_hang nạp requests ở đầu tệp; CI tay không không có, nên nạp riêng hàm thuần như ca v692.
@@ -177,6 +177,8 @@ def _dung_cu_va_co():
 	la("máy chủ: Panettone bị loại khỏi trần", tran_dung_cu(dong, {"P1"}), 11)
 	la("máy chủ: không khai mã loại trừ thì như v692", tran_dung_cu(dong), 13)
 	la("máy chủ: giỏ chỉ có Panettone thì trần 0", tran_dung_cu([("P1", 0, 3)], {"P1"}), 0)
+	# v705 (anh Việt 01/12/2026): Bûche mùa đang chạy mặc định 10 bộ mỗi chiếc (_chot_dung_cu truyền vào rieng).
+	la("máy chủ: Bûche mặc định 10, cùng số với trình duyệt", tran_dung_cu(dong, {"P1"}, {"B1": 10}), 20)
 	chiec = [{"ma": "P1", "co": True, "loi_chuc": "Noel", "thiep": "nho", "loi_thiep": "a"}, {"ma": "B1", "co": True, "loi_chuc": "Joyeux", "thiep": "khong", "loi_thiep": ""}]
 	ra = w.chot_chiec(chiec, {"P1": "panettone", "B1": "buche"})
 	la("máy chủ bỏ cờ và lời chúc của Panettone, giữ thiệp", (ra[0]["co"], ra[0]["loi_chuc"], ra[0]["thiep"], ra[0]["loi_thiep"]), (False, "", "nho", "a"))
@@ -204,7 +206,7 @@ console.log(JSON.stringify({
   gop: T.tenAddsGop([{n: 'Sốt A'}, {n: 'Sốt A'}, {n: 'Nón'}])
 }));
 """)
-	la("trình duyệt: trần dĩa nĩa khớp máy chủ (11, 0), Bûche một cỡ theo luật hiện có (1 bộ)", js["tran"], [11, 0, 1])
+	la("trình duyệt: trần dĩa nĩa khớp máy chủ (20, 0), Bûche mặc định 10 bộ (v705)", js["tran"], [20, 0, 10])
 	la("trình duyệt: Panettone ép về không cờ, không lời chúc, thiệp miễn phí", js["chiecPan"], [[False, "", "nho"], [False, "", "nho"]])
 	la("trình duyệt: Bûche có cờ, chọn sẵn thiệp miễn phí", js["chiecBu"], [[True, "nho"]])
 	dung("hàng mùa vụ thường (không loại) không có chiếc như trước", js["chiecCu"])

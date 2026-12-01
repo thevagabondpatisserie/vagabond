@@ -824,3 +824,22 @@ Từ khoá: size bánh, kích thước bánh, bûche, khẩu phần, số ngư�
 **Lưu ý**
 - Bánh một cỡ ở tab In season (Bûche) hiện ô Size bánh dưới giá. Bánh nhiều size và bánh sinh nhật hiện thêm dòng kích thước trong từng ô size.
 - Để trống thì không hiện gì.
+
+## Biên tập web: số dĩa, nĩa tặng của từng bánh
+Từ khoá: dĩa giấy, nĩa gỗ, dụng cụ ăn tặng kèm, Bûche, số bộ, Dĩa, nĩa tặng mỗi chiếc
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Biên tập web, mục Nội dung bánh | ô Dĩa, nĩa tặng mỗi chiếc |
+
+Từ v705 (giám đốc chốt 01/12/2026, khách đặt Bûche chỉ chọn được 1 dĩa, 1 nĩa).
+
+**Các bước**
+1. Mở Biên tập web, chọn mục Nội dung bánh, tìm đúng mã bánh (mỗi size một mã).
+2. Ô **Dĩa, nĩa tặng mỗi chiếc** ghi số từ 0 tới 20. Ghi 0 là bánh đó không tặng.
+3. Bấm Lưu, rồi Xuất bản. Trang đặt bánh và đơn về Pancake dùng số đã xuất bản.
+
+**Lưu ý**
+- Để trống là theo luật mặc định: bánh 12, 16cm 10 bộ; 18, 20cm 15 bộ; Bûche 10; Panettone 0; bánh một cỡ khác 1.
+- Số ghi ở đây thắng luật mặc định, kể cả Panettone.
+- Cả đơn vẫn tối đa 20 dĩa, 20 nĩa. Số khác 0 tới 20 thì không lưu được, màn báo lỗi rõ.

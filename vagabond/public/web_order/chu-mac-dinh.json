@@ -8161,9 +8161,9 @@
     "mac_dinh": "Đã chọn tối đa số lượng cho phép"
   },
   "dc_don_tran": {
-    "ten": "Thông tin đơn hàng: dòng nói trần dĩa, nĩa theo cỡ bánh ({so} là số bộ tối đa của giỏ)",
+    "ten": "Thông tin đơn hàng: dòng nói trần dĩa, nĩa của giỏ ({so} là số bộ tối đa; số mỗi bánh sửa ở Nội dung bánh, ô Dĩa, nĩa tặng mỗi chiếc)",
     "nhom": "dat_banh",
-    "mac_dinh": "Tối đa {so} bộ cho giỏ hiện tại: bánh 12cm, 16cm được 10 bộ; bánh 18cm, 20cm được 15 bộ."
+    "mac_dinh": "Tối đa {so} bộ cho giỏ hiện tại, tính theo từng bánh trong giỏ."
   },
   "dc_don_dia": {
     "ten": "Thông tin đơn hàng: tên dĩa tặng kèm",

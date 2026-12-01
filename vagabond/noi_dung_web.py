@@ -493,6 +493,47 @@ def banner_hien(nd, vi_tri, hom_nay):
     return ra
 
 
+# v705 (anh Việt 01/12/2026): Marketing ghi số dĩa, nĩa tặng mỗi chiếc cho TỪNG bánh ở Nội dung
+# bánh (ô dung_cu). Trống là theo luật mặc định (theo cỡ bánh, Bûche 10, Panettone 0). Trần một
+# món bằng trần cả đơn don_hang.MAX_SL. Trùng soDungCu ở web_vue/kho/thuan.js.
+DUNG_CU_TOI_DA = 20
+
+
+def so_dung_cu(v):
+    """THUẦN. Chuỗi số 0..DUNG_CU_TOI_DA thì trả số; trống hay sai thì None."""
+    x = str(v).strip() if isinstance(v, (str, int)) and not isinstance(v, bool) else ""
+    if not re.fullmatch(r"[0-9]{1,2}", x):
+        return None
+    n = int(x)
+    return n if n <= DUNG_CU_TOI_DA else None
+
+
+def dung_cu_rieng(san_pham=None):
+    """{mã: số bộ mỗi chiếc} Marketing ghi. san_pham None thì đọc bản ĐÃ XUẤT BẢN (không đọc nháp)."""
+    if san_pham is None:
+        san_pham = _ban_cong_khai().get("san_pham") or {}
+    ra = {}
+    for ma, chu in (san_pham or {}).items():
+        n = so_dung_cu((chu or {}).get("dung_cu")) if isinstance(chu, dict) else None
+        if n is not None:
+            ra[ma] = n
+    return ra
+
+
+def kiem_san_pham(san_pham):
+    """THUẦN. Kiểm nội dung riêng theo mã bánh trước khi lưu (tách ra v705 để ca kiểm chạy
+    không cần Frappe). Sai thì ValueError với câu nói rõ cách sửa."""
+    if not isinstance(san_pham, dict) or len(san_pham) > 500:
+        raise ValueError("Tối đa 500 mã sản phẩm có nội dung riêng.")
+    for ma, chu in san_pham.items():
+        if ma in {"__proto__", "constructor", "prototype"} or not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", ma) or not isinstance(chu, dict) or set(chu) - {"ten", "mo_ta", "tang", "theo_mua", "khau_phan", "kich_thuoc", "dung_cu"}:
+            raise ValueError("Nội dung sản phẩm không hợp lệ. Tải lại danh mục.")
+        if any(not isinstance(v, str) or len(v) > 4000 for v in chu.values()):
+            raise ValueError("Mỗi ô nội dung sản phẩm tối đa 4.000 ký tự.")
+        if str(chu.get("dung_cu") or "").strip() and so_dung_cu(chu["dung_cu"]) is None:
+            raise ValueError("Ô Dĩa, nĩa tặng mỗi chiếc nhận số từ 0 tới %d. Để trống để theo luật mặc định." % DUNG_CU_TOI_DA)
+
+
 def chuan_hoa(du_lieu):
     """Giới hạn kích thước và cấu trúc trước khi lưu, dùng cả ở Document.save."""
     if isinstance(du_lieu, str):
@@ -514,14 +555,7 @@ def chuan_hoa(du_lieu):
         _chuan_hoa_chinh_sach(du_lieu["chinh_sach"])
     if "nhan" in du_lieu:
         _chuan_hoa_nhan(du_lieu["nhan"])
-    san_pham = du_lieu.get("san_pham", {})
-    if not isinstance(san_pham, dict) or len(san_pham) > 500:
-        raise ValueError("Tối đa 500 mã sản phẩm có nội dung riêng.")
-    for ma, chu in san_pham.items():
-        if ma in {"__proto__", "constructor", "prototype"} or not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", ma) or not isinstance(chu, dict) or set(chu) - {"ten", "mo_ta", "tang", "theo_mua", "khau_phan", "kich_thuoc"}:
-            raise ValueError("Nội dung sản phẩm không hợp lệ. Tải lại danh mục.")
-        if any(not isinstance(v, str) or len(v) > 4000 for v in chu.values()):
-            raise ValueError("Mỗi ô nội dung sản phẩm tối đa 4.000 ký tự.")
+    kiem_san_pham(du_lieu.get("san_pham", {}))
     du_lieu = copy.deepcopy(du_lieu)
     ds = du_lieu["khoi"]
     if not isinstance(ds, list) or len(ds) > SO_KHOI_TOI_DA:
