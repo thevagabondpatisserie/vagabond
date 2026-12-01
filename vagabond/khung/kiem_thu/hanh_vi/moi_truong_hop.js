@@ -24,23 +24,45 @@ function dong(src, dau) {
   return i < 0 ? '' : src.slice(i + 1, src.indexOf('\n', i + 1) + 1);
 }
 
-var HAM_HOP = ['vgbChipPhim', 'hopPhim', 'hopTren', 'hopDanhDau', 'hopDaDong', 'hopNutThay', 'hopTenNutDong', 'hopDangSua', 'hopDong', 'hopGan'];
+var HAM_HOP = ['vgbChipPhim', 'vgbGiuTieuDiem', 'hopPhim', 'hopTren', 'hopDanhDau', 'hopDaDong', 'hopNutThay', 'hopTenNutDong', 'hopDangSua', 'hopDong', 'hopGan'];
 
 function dung(src, them, ngoai) {
   var tai = dg.taiLieuGia();
   var hen = [], boTheoDoi = [], nghe = [];
   function MutationObserverGia(cb) { this.cb = cb; }
   MutationObserverGia.prototype.observe = function () { boTheoDoi.push(this); };
-  function baoDoi(a, b) { boTheoDoi.forEach(function (o) { o.cb([{ addedNodes: a || [], removedNodes: b || [] }]); }); }
+  /* Như trình duyệt, bộ theo dõi DOM chạy SAU đoạn mã đang chạy (microtask), không chạy ngay lúc thêm nút:
+     hàm gọi đồng bộ ngay sau khi màn vẽ lại (vgbGiuTieuDiem lần thử đầu) thấy chip mới CHƯA được gắn vai nút.
+     Bản v700 gọi ngay nên che mất bẫy chip nhận tabindex -1 (v704). Xả ở xa(): trước mỗi phím, trước mỗi hẹn giờ. */
+  var choXa = [];
+  function baoDoi(a, b) { choXa.push([a || [], b || []]); }
+  function xa() {
+    while (choXa.length) {
+      var x = choXa.shift();
+      boTheoDoi.forEach(function (o) { o.cb([{ addedNodes: x[0], removedNodes: x[1] }]); });
+    }
+  }
   var P = dg.ElementGia.prototype;
   if (!P.__baoDoi) {
     var gocThem = P.appendChild, gocBo = P.remove;
     P.appendChild = function (con) { var r = gocThem.call(this, con); if (this.isConnected && P.__baoDoi) P.__baoDoi([con], []); return r; };
     P.remove = function () { var co = this.isConnected; gocBo.call(this); if (co && P.__baoDoi) P.__baoDoi([], [this]); };
+    /* v704: gán innerHTML (màn vẽ lại bằng frame, draw) cũng báo thêm, bớt như trình duyệt; không thì chip
+       mới không được vgbChipPhim gắn vai nút và ca tưởng là lỗi của màn. */
+    var moTa = Object.getOwnPropertyDescriptor(P, 'innerHTML');
+    Object.defineProperty(P, 'innerHTML', {
+      configurable: true, get: moTa.get,
+      set: function (v) {
+        var cu = this.children.slice(), co = this.isConnected;
+        moTa.set.call(this, v);
+        if (co && P.__baoDoi) P.__baoDoi(this.children.slice(), cu);
+      }
+    });
   }
   P.__baoDoi = baoDoi;
   tai.addEventListener = function (loai, f, batTruoc) { nghe.push({ loai: loai, f: f, bat: !!batTruoc }); };
   function phim(el, k) {
+    xa();
     var ev = dg.suKien('keydown', { key: k, shiftKey: false }, el);
     nghe.forEach(function (n) { if (n.loai === 'keydown' && n.bat) n.f(ev); });
     if (!ev._dungNoi) el.dispatchEvent(ev);
@@ -55,8 +77,8 @@ function dung(src, them, ngoai) {
     '; hopGan(); return {' + ten.map(function (t) { return JSON.stringify(t) + ': ' + t; }).join(', ') + '};';
   var ham = Function.apply(null, thamSo.concat([than])).apply(null, giaTri);
   return {
-    tai: tai, ham: ham, phim: phim,
-    chayHen: function () { while (hen.length) hen.shift()(); },
+    tai: tai, ham: ham, phim: phim, xa: xa,
+    chayHen: function () { xa(); while (hen.length) { hen.shift()(); xa(); } },
     hen: hen
   };
 }

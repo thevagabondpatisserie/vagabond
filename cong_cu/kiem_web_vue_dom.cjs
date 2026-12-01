@@ -1244,7 +1244,9 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
   await test('F65 v697 trần mỗi ngày và Ngưng nhận ngày này: ngày đủ bánh và ngày đã ngưng mờ trên lịch, bấm vào nói rõ vì sao, thêm số lượng thì ngày vừa đủ cũng mờ',async()=>{
     const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh'});
     await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
-    const iso=i=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+i);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+    /* v704: ngày tính ở node phải theo giờ Việt Nam như trình duyệt kiểm (timezoneId); giờ máy CI là UTC nên
+       từ 17:00 tới 24:00 UTC lệch một ngày và ca đọc nhầm ô lịch. */
+    const iso=i=>{const [y,m,dd]=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).split('-').map(Number);const d=new Date(Date.UTC(y,m-1,dd+i));return d.toISOString().slice(0,10);};
     /* Bûche nhận được từ ngày thứ 2 kể từ hôm nay. Ngày 5 đã nhận 2 trên trần 3, ngày 6 đã ngưng. */
     await c.route('**/api/method/vagabond.mua_vu.hang_theo_mua*',async r=>{
       const d=await (await r.fetch({url:url+'/api/method/vagabond.mua_vu.hang_theo_mua?vgb_mua=noel'})).json();

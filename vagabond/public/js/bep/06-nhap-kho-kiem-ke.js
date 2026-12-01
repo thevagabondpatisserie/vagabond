@@ -826,15 +826,20 @@ function scrLogin(cheDo) {
       try {
         var rr = await lgPost('/api/method/frappe.core.doctype.user.user.reset_password', { user: em });
         running = 0; busy(0);
-        if (rr.ok) {
+        /* v704 (Codex #631 UI106): Frappe v16 CỐ Ý trả cùng một câu dù email có tài khoản hay không (chống dò
+           tài khoản), nên app không được khẳng định "đã gửi". Báo có điều kiện, chỉ bước tiếp theo. 404, 417 từ
+           máy chủ cũ cũng báo cùng câu, không nói email có hay không có tài khoản. */
+        if (rr.ok || rr.status === 404 || rr.status === 417) {
           document.getElementById('lgC').innerHTML =
-            '<div class="dn-t">Đã gửi thư</div>' +
-            '<div class="dn-m" id="lgQOk">Thư đặt lại mật khẩu đã gửi tới <b>' + h(em) + '</b>. Mở thư (xem cả mục thư rác), bấm đường dẫn trong thư rồi đặt mật khẩu mới.</div>' +
-            '<button class="btn" id="lgQVe">Quay lại đăng nhập</button>';
+            '<div class="dn-t">Đã nhận yêu cầu</div>' +
+            '<div class="dn-m" id="lgQOk">Nếu <b>' + h(em) + '</b> là email đăng nhập của một tài khoản đang dùng, thư đặt lại mật khẩu sẽ tới trong vài phút. Mở thư (xem cả mục thư rác), bấm đường dẫn trong thư rồi đặt mật khẩu mới.</div>' +
+            '<div class="dn-m" id="lgQKhong">Không thấy thư sau 10 phút: kiểm tra lại địa chỉ vừa nhập, hoặc nhờ quản lý kiểm tài khoản của bạn.</div>' +
+            '<button class="btn" id="lgQVe">Quay lại đăng nhập</button>' +
+            '<button type="button" class="lgfp" id="lgQLai">Nhập lại email</button>';
           document.getElementById('lgQVe').onclick = function () { scrLogin(); };
+          document.getElementById('lgQLai').onclick = function () { scrLogin('quen'); };
           return;
         }
-        if (rr.status === 404 || rr.status === 417) return fail('Không có tài khoản nào dùng email này.');
         if (rr.status === 429) return fail('Đã gửi quá số lần cho phép trong một giờ. Chờ một lúc rồi thử lại.');
         fail('Chưa gửi được thư (mã ' + rr.status + '), báo quản trị viên giúp.');
       } catch (e) { running = 0; busy(0); fail('Lỗi kết nối, kiểm tra mạng rồi thử lại.'); }
@@ -875,7 +880,11 @@ async function scrAccount() {
     '</div>' +
     '<div class="sec">Vai trò được cấp</div><div class="card">' +
     '<div style="padding:var(--ui-pad-the,13px 14px);font-size:var(--ui-fs-15,13.5px);color:var(--ui-text-2,#5a6070);line-height:1.6">' + h(rl || 'Chưa gắn vai trò nào') + '</div></div>' +
-    '<div style="text-align:center;color:var(--ui-text-3,#a0a6b4);font-size:var(--ui-fs-13,12px);padding:var(--ui-pad-chan,10px 10px 4px);line-height:1.6">' + h(APPNAME) + '</div>',
+    '<div style="text-align:center;color:var(--ui-text-3,#a0a6b4);font-size:var(--ui-fs-13,12px);padding:var(--ui-pad-chan,10px 10px 4px);line-height:1.6">' + h(APPNAME) +
+      /* v704 (Codex #631): số bản app và giao diện đang dùng đọc được ngay trên màn, không cần công cụ trình duyệt.
+         Nghiệm thu đối chiếu bản đang chạy; hỗ trợ nhân viên hỏi "máy em bản nào" cũng đọc ở đây. */
+      '<br><span id="acBan" style="font-size:var(--ui-fs-13,13px)">Bản app ' + h(APPVER) + ' · ' +
+      (document.documentElement.classList.contains('ui-b') ? 'Giao diện mới' : 'Giao diện cũ') + '</span></div>',
     { footer: '<button class="btn gh" id="acOut">Đăng xuất</button>' });
   var o = document.getElementById('acOut');
   if (o) o.onclick = async function () {

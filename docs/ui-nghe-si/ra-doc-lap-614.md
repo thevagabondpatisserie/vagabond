@@ -161,3 +161,16 @@ Codex nghiệm thu trên site thật v698, kiểm lại giao diện cũ v699 ng�
 | UI105 | Nhãn dài hơn hàng bị thẻ cha cắt | Chip `posc` (259 chỗ gọi) và `.chip`: không co, tối đa bằng hàng, nhãn dài hơn hàng xuống dòng trong chip. Giao diện mới bỏ `min-width:max-content` của v693 | Chromium thẻ 334 điểm, nhãn vị trí dài: main rộng 462 (mới) và 421 (cũ), vượt thẻ 153 và 111; bản sửa 308 và 310, không vượt |
 
 Kèm: chế độ tắt so với main 60 màn, 0 điểm ảnh khác. Quét 134 màn ở 360: emoji 0, nút dưới 44 là 0, chữ bị cắt 0, tràn ngang 0.
+
+## Nghiệm thu 30/11 (issue #631) và bản sửa v704
+
+Codex kiểm trên site thật ngày 30/11, kết luận giữ "Chưa nên bật". Bản v704 sửa hai lỗi mới và gỡ hai trở ngại:
+
+| Mã | Loại | Sửa | Bằng chứng |
+|---|---|---|---|
+| UI107 | Bấm chip lọc bằng Enter, phím cách: màn vẽ lại, tiêu điểm về body | Bộ phím chung (`hopPhim`) bấm hộ xong gọi `vgbGiuTieuDiem`: tiêu điểm đang lạc thì về chip mới cùng id, hoặc cùng ĐỦ bộ khoá data-* (`hopNutThay` khớp đủ trước, một khoá sau, vì chip bếp chung data-f); thử lại sau 60 và 300 ms; không giành tiêu điểm màn đã đặt. Chip mới được gắn vai nút trước khi nhận tiêu điểm (lần thử đầu chạy trước bộ theo dõi DOM, nếu không chip nhận tabindex -1 và rời thứ tự Tab) | Ca `_chip_ve_lai_v704` (móc hopGan thật, bộ theo dõi DOM giả chạy muộn như trình duyệt); Chromium Lệnh sản xuất 390: main tiêu điểm BODY sau Enter, Space, chip bếp; bản sửa ở đúng chip, tabindex 0, Tab kế là chip bên cạnh, cả hai giao diện |
+| UI106 | Quên mật khẩu báo "Đã gửi thư" với email không có tài khoản | Frappe v16 `reset_password` cố ý trả cùng một câu dù email có tài khoản hay không (chống dò tài khoản, CWE-204). App đổi sang câu có điều kiện "Đã nhận yêu cầu. Nếu ... là email đăng nhập của một tài khoản đang dùng, thư sẽ tới...", thêm bước tiếp theo và nút Nhập lại email; máy chủ cũ trả 404 cũng báo cùng câu | Ca `_dang_nhap_quen_mk_v700` (đã cập nhật); Chromium: main "Đã gửi thư", bản sửa "Đã nhận yêu cầu" với địa chỉ thử ở miền .invalid, không gửi thư thật |
+| Trở ngại | Không chứng minh được bản đang chạy | Màn Tài khoản ghi "Bản app NNN · Giao diện mới/cũ" (chữ 13 điểm) | Ca `_tai_khoan_ban_v704` chạy scrAccount thật ở hai giao diện |
+| Trở ngại | /app/vagabond-giao-dien chuyển về /bep | Không sửa mã: đúng luật tên miền 23/08 (app.* chỉ app nghiệp vụ, Desk ở erp.*). Trang Vagabond Giao Dien chỉ System Manager mở được; tài khoản thử không có vai này và chưa có dòng lựa chọn riêng (đang theo chung, tức giao diện cũ) | Đọc ten_mien.py và quyền doctype; đề xuất đường đổi giao diện ở comment #631 |
+
+Kèm (cùng PR, không đổi app): hai ca kiểm tự hỏng theo ngày. `tuyen_dung_vue_625.mjs` ghim ngày ca về 31/10 (dữ liệu mẫu hết hạn 30/11, từ 01/12 đỏ trên mọi máy). `kiem_web_vue_dom.cjs` F63, F65 tính "hôm nay" theo giờ Việt Nam ở cả dữ liệu giả và phía node (giờ máy UTC lệch một ngày từ 17:00 tới 24:00 UTC).

@@ -27,6 +27,15 @@ f = tf.mac_dinh()
 print(json.dumps({'the': [td.the_web(v, '2026-10-31') for v in ds], 'chung': {'phuc_loi': f['phuc_loi'], 'gioi_thieu': f['gioi_thieu']}}, ensure_ascii=False))
 `, GOC]).toString());
 
+/* v704: GHIM ngày của ca về 31/10/2026, đúng ngày máy chủ giả dựng thẻ (the_web(v, '2026-10-31')). Trang tự
+   lấy "hôm nay" theo giờ Việt Nam (ngayVN) để ẩn vị trí hết hạn; dữ liệu mẫu hết hạn 30/11, nên từ 01/12 ca đỏ
+   trên mọi máy và chặn CI của mọi PR dù trang không đổi gì. */
+const DateThat = Date, MOC_CA = new DateThat('2026-10-31T10:00:00+07:00').getTime();
+globalThis.Date = class extends DateThat {
+  constructor(...a) { super(...(a.length ? a : [MOC_CA])); }
+  static now() { return MOC_CA; }
+};
+
 let dat = 0, hong = 0;
 const loi = [];
 async function ca(ten, ham) {

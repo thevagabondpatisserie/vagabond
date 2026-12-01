@@ -51,6 +51,23 @@ function co(tai, id) { return !!tai.getElementById(id); }
   await a.tai.getElementById('lgQGo').onclick();
   await nghi();
   kq.gui = { goi: a.goi.slice(), bao: co(a.tai, 'lgQOk'), con_o_nhap: co(a.tai, 'lgQE') || co(a.tai, 'lgP') };
+  /* v704 (Codex #631 UI106): máy chủ không cho biết email có tài khoản không, nên câu báo có điều kiện,
+     không khẳng định đã gửi, có bước tiếp theo và nút nhập lại email. */
+  var chuBao = (a.tai.getElementById('lgC') || {}).textContent || '';
+  var a2chu = chuBao;
+  /* DOM giả đọc chữ của thẻ trước chữ của thẻ con, nên đọc riêng câu mở đầu và email in đậm. */
+  var ok = a.tai.getElementById('lgQOk'), bOk = ok && ok.querySelector('b');
+  kq.cau_bao = { co_dieu_kien: !!ok && ok.textContent.indexOf('Nếu') === 0 && ok.textContent.indexOf('là email đăng nhập của một tài khoản') > 0 &&
+      !!bOk && bOk.textContent === 'nhanvien@vagabond.vn',
+    khang_dinh_da_gui: /Đã gửi thư|đã gửi tới/.test(chuBao), buoc_tiep: co(a.tai, 'lgQKhong'), nhap_lai: co(a.tai, 'lgQLai') };
+  /* 2b. Nhập lại email: về màn lấy lại mật khẩu, giữ email vừa gõ để sửa. */
+  a.tai.getElementById('lgQLai').onclick();
+  kq.nhap_lai = { o_email: co(a.tai, 'lgQE'), email: a.tai.getElementById('lgQE') ? a.tai.getElementById('lgQE').value : null, o_mat_khau: co(a.tai, 'lgP') };
+  a.tai.getElementById('lgQVe').onclick();
+  a.tai.getElementById('lgFp').onclick && await a.tai.getElementById('lgFp').onclick();
+  await nghi();
+  await a.tai.getElementById('lgQGo').onclick();
+  await nghi();
   /* 3. Quay lại đăng nhập: về màn đăng nhập, giữ email. */
   a.tai.getElementById('lgQVe').onclick();
   kq.quay_lai = { o_mat_khau: co(a.tai, 'lgP'), email: a.tai.getElementById('lgU') ? a.tai.getElementById('lgU').value : null };
@@ -59,14 +76,17 @@ function co(tai, id) { return !!tai.getElementById(id); }
   b.g.scrLogin('quen');
   await b.tai.getElementById('lgQGo').onclick();
   kq.trong = { goi: b.goi.length, loi: (b.tai.getElementById('lgE') || {}).textContent || '' };
-  /* 5. Máy chủ trả 404 và 429: câu báo rõ, giữ form để sửa. */
+  /* 5. Máy chủ (bản cũ) trả 404: báo CÙNG câu có điều kiện như 200, không lộ email có tài khoản hay không.
+     429: báo chờ, giữ form. */
   var c = dung(404); c.g.scrLogin('quen');
   c.tai.getElementById('lgQE').value = 'sai@vagabond.vn';
   await c.tai.getElementById('lgQGo').onclick(); await nghi();
   var d = dung(429); d.g.scrLogin('quen');
   d.tai.getElementById('lgQE').value = 'nhanvien@vagabond.vn';
   await d.tai.getElementById('lgQGo').onclick(); await nghi();
-  kq.loi = { k404: c.tai.getElementById('lgE').textContent, k429: d.tai.getElementById('lgE').textContent, con_form: co(c.tai, 'lgQE') };
+  kq.loi = { k404_cung_cau: ((c.tai.getElementById('lgC') || {}).textContent || '') === ((a2chu || '').replace('nhanvien@vagabond.vn', 'sai@vagabond.vn')),
+    k404_lo_tai_khoan: /Không có tài khoản/.test((c.tai.getElementById('lgC') || {}).textContent || ''),
+    k429: d.tai.getElementById('lgE').textContent, con_form_429: co(d.tai, 'lgQE') };
   /* 6. Đăng nhập vẫn chạy như cũ. */
   var e = dung(200); e.g.scrLogin();
   e.tai.getElementById('lgU').value = 'nhanvien@vagabond.vn';
