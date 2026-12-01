@@ -34,7 +34,7 @@ BO_SO = [
 
 def _dh():
 	g = dict(MAX_SL=_hang_so("MAX_SL"), DC_CO_NHO=_hang_so("DC_CO_NHO"), DC_BO_NHO=_hang_so("DC_BO_NHO"),
-		DC_BO_LON=_hang_so("DC_BO_LON"))
+		DC_BO_LON=_hang_so("DC_BO_LON"), DC_BO_BUCHE=_hang_so("DC_BO_BUCHE"))
 	nap("don_hang.py", "tran_dung_cu", g)
 	nap("don_hang.py", "_lam_sach_hang", g)
 	nap("don_hang.py", "_chot_dung_cu", g)

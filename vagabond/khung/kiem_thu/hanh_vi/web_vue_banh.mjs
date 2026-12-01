@@ -386,7 +386,7 @@ await ca('v693 gộp size và giỏ Panettone: một thẻ nhiều size, sốt t
   const b = k.S.CART.find(x => x.id === 'BU1');
   la('Bûche: nến số và nón là món mua thêm', b.adds.map(a => a.id), ['BAPK00005', 'BAPK00024']);
   la('Bûche có cờ; tiêu đề mục là Lời chúc và thiệp', [b.chiec[0].co, k.coChiecCamCo.value], [true, true]);
-  la('trần dĩa nĩa chỉ tính Bûche (món một cỡ: 1 bộ)', k.tranDc.value, 1);
+  la('trần dĩa nĩa chỉ tính Bûche (v705: Bûche mặc định 10 bộ mỗi chiếc)', k.tranDc.value, 10);
   /* Hàng mùa vụ thường (không loại): như trước, không chiếc, thêm nhanh được. */
   la('hàng mùa cũ thêm nhanh', k.themHangMua('CU1'), true);
   la('hàng mùa cũ không có chiếc', k.S.CART.find(x => x.id === 'CU1').chiec, undefined);

@@ -138,9 +138,13 @@
       if (!cac.length) ds.append(tao('p', 'Chưa có bánh phù hợp. Thử từ khác hoặc kiểm danh mục bán.'));
       cac.forEach(m => {
         const muc = tao('details'); muc.append(tao('summary', m.ten + ' · ' + m.ma));
-        [['ten','Tên hiển thị'],['mo_ta','Mô tả'],['tang','Tầng hương lớp vị (mỗi dòng một tầng)'],['theo_mua','Nhãn theo mùa'],['khau_phan','Khẩu phần, ví dụ: phù hợp 10-12 người'],['kich_thuoc','Kích thước, ví dụ: L: 24cm W: 10cm H: 5cm. Hiện dưới giá ở mọi bánh, trống thì ẩn']].forEach(([k,ten]) => {
-          const l = tao('label','','truong'), o = tao('textarea'); l.append(tao('span',ten));
-          o.maxLength=4000; o.value=(nhap.san_pham || {})[m.ma]?.[k] || ''; o.placeholder=m[k] || '';
+        [['ten','Tên hiển thị'],['mo_ta','Mô tả'],['tang','Tầng hương lớp vị (mỗi dòng một tầng)'],['theo_mua','Nhãn theo mùa'],['khau_phan','Khẩu phần, ví dụ: phù hợp 10-12 người'],['kich_thuoc','Kích thước, ví dụ: L: 24cm W: 10cm H: 5cm. Hiện dưới giá ở mọi bánh, trống thì ẩn'],
+         /* v705 (anh Việt 01/12/2026): số dĩa, nĩa tặng mỗi chiếc của riêng bánh này. */
+         ['dung_cu','Dĩa, nĩa tặng mỗi chiếc: số từ 0 tới 20. Trống: theo luật mặc định (12, 16cm 10 bộ; 18, 20cm 15 bộ; Bûche 10; Panettone 0; bánh một cỡ khác 1). Cả đơn tối đa 20']].forEach(([k,ten]) => {
+          const l = tao('label','','truong'), o = tao(k === 'dung_cu' ? 'input' : 'textarea'); l.append(tao('span',ten));
+          if (k === 'dung_cu') { o.type = 'number'; o.min = '0'; o.max = '20'; o.step = '1'; o.inputMode = 'numeric'; }
+          else o.maxLength=4000;
+          o.value=(nhap.san_pham || {})[m.ma]?.[k] || ''; o.placeholder=m[k] || '';
           o.oninput=()=>{ nhap.san_pham=nhap.san_pham || {}; nhap.san_pham[m.ma]=nhap.san_pham[m.ma] || {}; nhap.san_pham[m.ma][k]=o.value; daDoi(); }; l.append(o); muc.append(l);
         }); ds.append(muc);
       });

@@ -2121,7 +2121,8 @@ Từ v692 (giám đốc chốt 24/11/2026, Sales báo khách đặt size nhỏ x
 **Trước đây:** mọi đơn được chọn tới 20 dĩa và 20 nĩa, kể cả đơn chỉ có một bánh 12cm.
 **Từ nay:**
 - Mỗi bánh 12cm hoặc 16cm được 10 bộ dĩa, nĩa; mỗi bánh 18cm hoặc 20cm được 15 bộ. Đơn nhiều bánh cộng lại, cả đơn tối đa 20 mỗi loại. Bánh một cỡ, đồ uống 1 bộ mỗi món; nến, thiệp không tính.
-- Khối Dụng cụ ăn tặng kèm ghi số bộ tối đa của giỏ hiện tại. Khách bấm tới số đó thì nút + khoá và hiện dòng "Đã chọn tối đa số lượng cho phép".
+- Từ v705: Bûche 10 bộ mỗi chiếc. Marketing đổi số riêng của từng bánh ở Biên tập web, Nội dung bánh, ô Dĩa, nĩa tặng mỗi chiếc; số đó thắng luật theo cỡ.
+- Khối Dụng cụ ăn tặng kèm ghi "Tối đa N bộ cho giỏ hiện tại". Khách bấm tới số đó thì nút + khoá và hiện dòng "Đã chọn tối đa số lượng cho phép".
 - Khách bớt bánh trong giỏ thì số dĩa, nĩa tự hạ theo mức mới.
 - Hệ thống cũng kẹp lại khi nhận đơn: đơn về Pancake không bao giờ vượt mức này.
 
