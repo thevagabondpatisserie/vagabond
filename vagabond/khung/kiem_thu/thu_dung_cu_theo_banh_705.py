@@ -160,3 +160,14 @@ def _luu():
 	dung("lưu nháp và xuất bản đều đi qua kiem_san_pham", 'kiem_san_pham(du_lieu.get("san_pham", {}))' in src[src.index("def chuan_hoa("):])
 	ed = (GOC / "vagabond/public/web_order/bien-tap.js").read_text(encoding="utf-8")
 	dung("trình biên tập có ô dung_cu kiểu số 0 tới 20", "['dung_cu','Dĩa, nĩa tặng mỗi chiếc" in ed and "o.type = 'number'; o.min = '0'; o.max = '20'" in ed)
+
+
+@ca("v705 Codex #639 P2: tải lại trang, giỏ khôi phục trước khi nội dung về; Bûche Marketing ghi 15 giữ 15 dĩa, 15 nĩa, ghi 6 thì kẹp 6, tải lỗi hay không ghi thì về 10")
+def _khoi_phuc():
+	"""Bẫy: phucHoiGio chạy trước napNoiDung nên trần lúc khôi phục là mặc định 10; kẹp ngay thì mất số
+	khách đã chọn và không tự lên lại (hanh_vi/dung_cu_khoi_phuc_705.mjs chạy kho trang thật)."""
+	r = subprocess.run(["node", str(GOC / "vagabond/khung/kiem_thu/hanh_vi/dung_cu_khoi_phuc_705.mjs")], cwd=GOC, capture_output=True, text=True, timeout=60)
+	la("node chạy được: " + r.stderr[-800:], r.returncode, 0)
+	k = json.loads(r.stdout)
+	for ten, sau, tran in (("ghi_15", [15, 15], 15), ("ghi_6", [6, 6], 6), ("tai_loi", [10, 10], 10), ("khong_ghi", [10, 10], 10)):
+		la(ten, k[ten], {"da_luu_15": True, "truoc_khi_ve": [15, 15], "sau_khi_ve": sau, "tran": tran, "gui": sau})

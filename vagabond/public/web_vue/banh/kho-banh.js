@@ -686,11 +686,18 @@ export function taoKho(moiTruong) {
      đổi theo nội dung vừa tải. Cùng một hàm cho trần nút +, số gửi máy chủ và giỏ lưu cũ. */
   const dcRieng = ma => tMon(ma, 'dung_cu', '');
   const tranDc = computed(() => T.tranDcGio(S.CART.concat(S.gioCho.mua, S.gioCho.banh), dcRieng));
+  /* Codex #639 P2: giỏ được khôi phục TRƯỚC khi nội dung đã xuất bản về (app.js: phucHoiGio rồi mới
+     napNoiDung). Chưa biết số riêng thì chưa kẹp theo trần mặc định, không thì Bûche Marketing ghi 15
+     bị kẹp về 10 và không tự lên lại. Nội dung về (hay tải lỗi) thì kẹp một lần theo trần thật.
+     Không có kho nội dung (ca kiểm cũ, nd rỗng) thì coi như đã có. */
+  const ndCho = () => !!nd && nd.daTai === false && !nd.loiTai;
   function doiDc(k, d) {
     if (k !== 'dia' && k !== 'nia') return;
     S.DC[k] = T.chuanDcDon({...S.DC, [k]: (S.DC[k] || 0) + d}, tranDc.value)[k];
   }
-  watch(tranDc, tr => { const x = T.chuanDcDon(S.DC, tr); if (x.dia !== S.DC.dia) S.DC.dia = x.dia; if (x.nia !== S.DC.nia) S.DC.nia = x.nia; });
+  function kepDc(tr) { const x = T.chuanDcDon(S.DC, tr); if (x.dia !== S.DC.dia) S.DC.dia = x.dia; if (x.nia !== S.DC.nia) S.DC.nia = x.nia; }
+  watch(tranDc, tr => { if (!ndCho()) kepDc(tr); });
+  watch(ndCho, cho => { if (!cho) kepDc(tranDc.value); });
   const dongGio = computed(() => S.CART.map((o, i) => {
     const ex = [];
     const dc = o.dung_cu || {};
@@ -1837,7 +1844,8 @@ export function taoKho(moiTruong) {
       /* Giỏ lưu bản trước ghi nĩa, dĩa theo từng bánh: dồn về số của đơn, không mất yêu cầu của khách. */
       /* v668: món thêm từ gợi ý giữ nguyên dòng; máy chủ tính lại giá khi gửi. */
       const goiY = d.gio.slice(0, 50).filter(o => o.cm === 0 && o.goi_y && hop(o) && /^[A-Z0-9-]{3,40}$/.test(o.id));
-      Object.assign(S.DC, T.gomDcCu(luu, d.dc, luu.concat(goiY, S.gioCho.mua), dcRieng));
+      /* Codex #639 P2: nội dung chưa về thì giữ số đã lưu (chỉ kẹp trần cả đơn), kẹp theo trần thật sau. */
+      Object.assign(S.DC, T.gomDcCu(luu, d.dc, luu.concat(goiY, S.gioCho.mua), ndCho() ? () => String(T.DC_TOI_DA) : dcRieng));
       goiY.forEach(o => S.CART.push({
         k: String(o.k || o.id).slice(0, 120), img: typeof o.img === 'string' ? o.img : '', id: o.id, cm: 0, price: Number(o.price) || 0,
         nguon: 'order', wish: '', adds: [], qty: o.qty, goi_y: 1}));
