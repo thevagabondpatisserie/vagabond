@@ -1319,3 +1319,9 @@ del _dt_ma, _cu_ma, _dt_ma_ct, _dt_tt_ct
 # v701 (nhân sự đợt 1b): nhân viên đã nghỉ quá số ngày giữ trong Cài đặt nhân sự thì xoá
 # ảnh và tệp giấy tờ (anh Việt chốt 30 ngày, tài liệu nhân sự 8.1).
 scheduler_events.setdefault("cron", {}).setdefault("35 2 * * *", []).append("vagabond.ho_so_nhan_su.xoa_giay_to_nghi_viec")
+
+# v702 (nhân sự đợt 1c): tạo phiếu đánh giá thử việc khi còn số ngày nhắc trong Cài đặt nhân sự
+# tới ngày hết thử việc, để phiếu vào Việc cần làm của trưởng bộ phận đầu buổi sáng.
+scheduler_events.setdefault("cron", {}).setdefault("40 6 * * *", []).append("vagabond.thu_viec.tao_phieu_den_han")
+# v703: xoá ảnh chấm công quá số tháng giữ trong Cài đặt chấm công (mặc định 6).
+scheduler_events.setdefault("cron", {}).setdefault("20 3 * * *", []).append("vagabond.cham_cong.xoa_anh_cu")

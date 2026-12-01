@@ -1,0 +1,502 @@
+"""Chuyển hồ sơ nhân viên đang làm từ iPOS HRM sang app (tài liệu nhân sự mục 8.2, v703).
+
+Anh Việt chốt 30/11/2026: lấy bằng file Excel "Xuất Excel" ở Danh sách nhân viên của iPOS HRM,
+tải lên màn Chuyển hồ sơ, xem chạy thử rồi bấm Chuyển thật. Tệp không lưu lại trên site: máy
+chủ đọc trong bộ nhớ rồi bỏ.
+
+Luật (tài liệu 8.2):
+- Khoá nối là mã nhân viên iPOS (cột "Mã"). Chạy lại không tạo trùng; người đã có trên app
+  thì không ghi đè, chỉ báo khác biệt.
+- Không chuyển lương (cột "Mức lương"), dân tộc, tôn giáo.
+- Mỗi người được tạo hồ sơ Nhân viên và hồ sơ nhân sự trạng thái Chưa gửi, thông tin cũ điền
+  sẵn; người có tài khoản app nhận việc "Kiểm tra và bổ sung hồ sơ" rồi gửi duyệt theo 8.1.
+- Người chưa có tài khoản app: không tự tạo tài khoản, không tự gửi email. Phòng Nhân sự bấm
+  "Mời tạo tài khoản" ở ô Nhân viên khi cần.
+- Chỉ Phòng Nhân sự và giám đốc chạy được (người xem được giấy tờ).
+
+Phần THUẦN ở trên (không chạm Frappe), phần chạm hệ ở dưới.
+"""
+
+import datetime
+import json
+import re
+import unicodedata
+
+NGUON_IPOS = "iPOS HRM"
+
+# Cột của tệp "Xuất Excel" Danh sách nhân viên iPOS HRM (đọc ngày 30/11/2026, chỉ tên cột).
+COT = {
+	"Mã": "ma",
+	"Nhân viên": "ho_ten",
+	"Email": "email",
+	"Số điện thoại": "sdt",
+	"Chi nhánh": "chi_nhanh",
+	"Bộ phận": "bo_phan_ipos",
+	"Chức vụ": "chuc_vu",
+	"Ngày gia nhập công ty": "ngay_vao",
+	"Chọn ngày sinh": "ngay_sinh",
+	"Ngày sinh": "ngay_sinh",
+	"Giới tính": "gioi_tinh",
+	"Loại nhân viên": "loai_nv",
+	"Trạng thái thử việc": "thu_viec",
+	"Địa chỉ hiện tại": "noi_o",
+	"Nơi thường trú": "thuong_tru",
+	"Ngân hàng": "ngan_hang",
+	"Số tài khoản ngân hàng": "so_tai_khoan",
+	"Số điện thoại khẩn cấp": "sdt_khan_cap",
+	"Tình trạng hôn nhân": "hon_nhan",
+	"Căn cước công dân": "so_cccd",
+	"Ngày cấp CCCD": "ngay_cap",
+	"Mã số thuế": "ma_so_thue",
+	"Nghỉ ngày": "nghi_ngay",
+}
+# Cột cố tình không đọc (tài liệu 8.2): lương do Phòng Nhân sự giữ; dân tộc, tôn giáo ẩn.
+COT_BO = ("Mức lương", "Dân tộc", "Tôn giáo", "Lý do xin nghỉ", "STT", "Level")
+COT_BAT_BUOC = ("Mã", "Nhân viên", "Email")
+O_NGAY = ("ngay_vao", "ngay_sinh", "ngay_cap", "nghi_ngay")
+# Ô hồ sơ nhân sự được điền sẵn từ iPOS (so khác biệt khi người đã có).
+O_HO_SO = ("ho_ten", "sdt", "ngay_sinh", "gioi_tinh", "noi_o", "thuong_tru", "so_cccd", "ngay_cap",
+	"ngan_hang", "so_tai_khoan", "sdt_khan_cap", "hon_nhan", "ma_so_thue")
+TEN_O = {"ho_ten": "Họ tên", "sdt": "Số điện thoại", "ngay_sinh": "Ngày sinh", "gioi_tinh": "Giới tính",
+	"noi_o": "Nơi ở hiện tại", "thuong_tru": "Nơi thường trú", "so_cccd": "Số căn cước", "ngay_cap": "Ngày cấp",
+	"ngan_hang": "Ngân hàng", "so_tai_khoan": "Số tài khoản", "sdt_khan_cap": "Số điện thoại khẩn cấp",
+	"hon_nhan": "Tình trạng hôn nhân", "ma_so_thue": "Mã số thuế"}
+GIOI_TINH = {"nam": "Nam", "nu": "Nữ", "khac": "Khác"}
+HON_NHAN = {"doc than": "Độc thân", "da ket hon": "Đã kết hôn", "ket hon": "Đã kết hôn", "ly hon": "Ly hôn",
+	"goa": "Goá", "da ly hon": "Ly hôn"}
+TOI_DA_DONG = 500
+RE_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+# Kết quả chạy thử từng dòng
+SE_TAO = "se_tao"
+DA_CO = "da_co"
+BO_QUA = "bo_qua"
+TEN_KQ = {SE_TAO: "Sẽ tạo", DA_CO: "Đã có trên app", BO_QUA: "Bỏ qua"}
+
+
+def khong_dau(s):
+	s = unicodedata.normalize("NFD", str(s or ""))
+	s = "".join(c for c in s if unicodedata.category(c) != "Mn")
+	return s.replace("đ", "d").replace("Đ", "D").lower().strip()
+
+
+def _o(v):
+	"""Ô trống của iPOS ghi "-" hoặc "--"."""
+	if v is None:
+		return ""
+	if isinstance(v, float) and v.is_integer():
+		v = int(v)
+	s = str(v).strip()
+	return "" if s in ("-", "--", "---", "None") else s
+
+
+def doc_ngay(v):
+	"""THUẦN: ngày iPOS dạng dd/mm/yyyy (hoặc ô ngày của Excel) thành chuỗi yyyy-mm-dd; sai thì ""."""
+	if isinstance(v, datetime.datetime):
+		return v.date().isoformat()
+	if isinstance(v, datetime.date):
+		return v.isoformat()
+	s = _o(v)
+	if not s:
+		return ""
+	m = re.match(r"^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$", s)
+	if m:
+		d, mo, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
+	else:
+		m = re.match(r"^(\d{4})-(\d{1,2})-(\d{1,2})", s)
+		if not m:
+			return ""
+		y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
+	try:
+		return datetime.date(y, mo, d).isoformat()
+	except ValueError:
+		return ""
+
+
+def chuan_sdt(v):
+	s = re.sub(r"[^0-9]", "", _o(v))
+	if s.startswith("84") and len(s) >= 11:
+		s = "0" + s[2:]
+	if len(s) == 9 and not s.startswith("0"):
+		s = "0" + s
+	return s
+
+
+def tim_dong_tieu_de(dong):
+	"""THUẦN: chỉ số dòng tiêu đề (dòng đầu có đủ cột bắt buộc) trong 10 dòng đầu; không có thì -1."""
+	for i, d in enumerate(dong[:10]):
+		ten = {_o(x) for x in d}
+		if all(c in ten for c in COT_BAT_BUOC):
+			return i
+	return -1
+
+
+def doc_bang(dong):
+	"""THUẦN: bảng iPOS (danh sách các dòng) thành (danh sách bản ghi, lỗi). Bản ghi có khoá
+	theo COT, thêm "so_dong" là số dòng trên Excel (đếm từ 1)."""
+	i = tim_dong_tieu_de(dong)
+	if i < 0:
+		return [], "Tệp không phải bảng Danh sách nhân viên xuất từ iPOS HRM (thiếu cột %s)." % ", ".join(COT_BAT_BUOC)
+	tieu_de = [_o(x) for x in dong[i]]
+	vi_tri = {}
+	for j, t in enumerate(tieu_de):
+		k = COT.get(t)
+		if k and k not in vi_tri:
+			vi_tri[k] = j
+	ra = []
+	for so, d in enumerate(dong[i + 1:], start=i + 2):
+		r = {k: (d[j] if j < len(d) else None) for k, j in vi_tri.items()}
+		if not any(_o(v) for v in r.values()):
+			continue
+		ban = {k: (doc_ngay(v) if k in O_NGAY else _o(v)) for k, v in r.items()}
+		ban["so_dong"] = so
+		ra.append(ban)
+		if len(ra) > TOI_DA_DONG:
+			return [], "Tệp có hơn %d dòng, không giống danh sách nhân viên của tiệm." % TOI_DA_DONG
+	if not ra:
+		return [], "Tệp không có dòng nhân viên nào."
+	return ra, ""
+
+
+def chuan_ban_ghi(r):
+	"""THUẦN: bản ghi iPOS thành dữ liệu hồ sơ (chuỗi đã chuẩn)."""
+	gt = GIOI_TINH.get(khong_dau(r.get("gioi_tinh")), "")
+	hn = HON_NHAN.get(khong_dau(r.get("hon_nhan")), "")
+	ma_ipos = _o(r.get("ma"))
+	return {
+		"ma_ipos": ma_ipos,
+		"ho_ten": " ".join(_o(r.get("ho_ten")).split()),
+		"email": _o(r.get("email")).lower(),
+		"sdt": chuan_sdt(r.get("sdt")),
+		"chi_nhanh": _o(r.get("chi_nhanh")),
+		"bo_phan_ipos": _o(r.get("bo_phan_ipos")),
+		"chuc_vu": _o(r.get("chuc_vu")),
+		"loai_nv": _o(r.get("loai_nv")),
+		"thu_viec": _o(r.get("thu_viec")),
+		"ngay_vao": r.get("ngay_vao") or "",
+		"ngay_sinh": r.get("ngay_sinh") or "",
+		"gioi_tinh": gt,
+		"noi_o": _o(r.get("noi_o"))[:500],
+		"thuong_tru": _o(r.get("thuong_tru"))[:500],
+		"so_cccd": re.sub(r"\s", "", _o(r.get("so_cccd")))[:20],
+		"ngay_cap": r.get("ngay_cap") or "",
+		"ngan_hang": _o(r.get("ngan_hang"))[:140],
+		"so_tai_khoan": re.sub(r"\s", "", _o(r.get("so_tai_khoan")))[:30],
+		"sdt_khan_cap": chuan_sdt(r.get("sdt_khan_cap")),
+		"hon_nhan": hn,
+		"ma_so_thue": re.sub(r"\s", "", _o(r.get("ma_so_thue")))[:20],
+		"nghi_ngay": r.get("nghi_ngay") or "",
+		"so_dong": r.get("so_dong"),
+	}
+
+
+# Trạng thái thử việc mang sang (Codex #637, 30/11/2026): tệp iPOS chỉ có chữ trạng thái, không có
+# ngày hết thử việc. Người còn thử việc KHÔNG bị coi là Chính thức, KHÔNG tự tạo phiếu đánh giá,
+# KHÔNG quy ra ngày: Phòng Nhân sự theo dõi tới hết kỳ trên iPOS theo điều kiện cũ rồi ghi nhận.
+TV_DANG = "Đang thử việc"
+TV_CHINH = "Chính thức"
+TV_CHUA_RO = "Chưa rõ"
+
+
+def tinh_trang_tv(chu):
+	"""THUẦN: chữ cột "Trạng thái thử việc" của iPOS thành một trong ba trạng thái."""
+	k = khong_dau(chu)
+	if not k:
+		return TV_CHUA_RO
+	if "chinh thuc" in k and "chua" not in k:
+		return TV_CHINH
+	if "thu viec" in k:
+		return TV_DANG
+	return TV_CHUA_RO
+
+
+def khop_bo_phan(ten_ipos, bo_phan_erp):
+	"""THUẦN: đoán bộ phận app cho tên bộ phận iPOS (so không dấu, khớp đúng hoặc chứa nhau).
+	bo_phan_erp: danh sách (mã, tên). Nhiều bộ phận cùng khớp thì không đoán (trả "")."""
+	t = khong_dau(ten_ipos)
+	if not t:
+		return ""
+	dung = [m for m, ten in bo_phan_erp if khong_dau(ten) == t or khong_dau(m) == t]
+	if len(dung) == 1:
+		return dung[0]
+	gan = [m for m, ten in bo_phan_erp if t in khong_dau(ten) or khong_dau(ten) in t]
+	return gan[0] if len(gan) == 1 else ""
+
+
+def ly_do_bo(b):
+	"""THUẦN: dòng không chuyển được thì trả lý do, chuyển được thì ""."""
+	if not b["ma_ipos"]:
+		return "Chưa có mã nhân viên trên iPOS (thường là tài khoản dùng chung)"
+	if not b["ho_ten"]:
+		return "Thiếu tên nhân viên"
+	if not b["email"] or not RE_EMAIL.match(b["email"]):
+		return "Thiếu email hoặc email sai"
+	if b["nghi_ngay"]:
+		return "Đã có ngày nghỉ việc trên iPOS"
+	return ""
+
+
+def khac_biet(b, hs_cu):
+	"""THUẦN: các ô iPOS khác với hồ sơ đang có trên app (không ghi đè, chỉ báo)."""
+	ra = []
+	for o in O_HO_SO:
+		moi = str(b.get(o) or "").strip()
+		cu = str(hs_cu.get(o) or "").strip()[:10] if o in ("ngay_sinh", "ngay_cap") else str(hs_cu.get(o) or "").strip()
+		if moi and moi != cu:
+			ra.append(TEN_O[o])
+	return ra
+
+
+def ke_hoach(ban_ghi, theo_ma, theo_email, bo_phan_erp, ban_do_bp=None):
+	"""THUẦN: chạy thử. theo_ma / theo_email: hồ sơ đang có trên app (dict ô) theo mã iPOS và
+	theo email. ban_do_bp: bộ phận iPOS -> mã bộ phận app người dùng đã chọn.
+	Trả {"dong": [...], "dem": {...}, "bo_phan": [...]}."""
+	ban_do_bp = dict(ban_do_bp or {})
+	dong, thay_ma, thay_email = [], set(), set()
+	bp_ipos = {}
+	for r in ban_ghi:
+		b = chuan_ban_ghi(r)
+		ly_do = ly_do_bo(b)
+		cu = None
+		if not ly_do:
+			if b["ma_ipos"] in thay_ma:
+				ly_do = "Trùng mã nhân viên với dòng trên"
+			elif b["email"] in thay_email:
+				ly_do = "Trùng email với dòng trên"
+		if not ly_do:
+			cu = theo_ma.get(b["ma_ipos"]) or theo_email.get(b["email"])
+		thay_ma.add(b["ma_ipos"])
+		thay_email.add(b["email"])
+		kq = BO_QUA if ly_do else (DA_CO if cu else SE_TAO)
+		if kq == SE_TAO and b["bo_phan_ipos"]:
+			bp_ipos.setdefault(b["bo_phan_ipos"], 0)
+			bp_ipos[b["bo_phan_ipos"]] += 1
+		dong.append({
+			"so_dong": b["so_dong"], "ma_ipos": b["ma_ipos"], "ho_ten": b["ho_ten"], "email": b["email"],
+			"chi_nhanh": b["chi_nhanh"], "bo_phan_ipos": b["bo_phan_ipos"], "chuc_vu": b["chuc_vu"],
+			"ngay_vao": b["ngay_vao"], "kq": kq, "ly_do": ly_do,
+			"khac": khac_biet(b, cu) if cu else [], "ho_so": (cu or {}).get("name", ""),
+			"thieu": [TEN_O[o] for o in ("ngay_sinh", "so_cccd", "so_tai_khoan") if not b.get(o)] if kq == SE_TAO else [],
+			"thu_viec": tinh_trang_tv(b["thu_viec"]),
+		})
+	bo_phan = []
+	for ten, so in sorted(bp_ipos.items()):
+		chon = ban_do_bp.get(ten) if ten in ban_do_bp else khop_bo_phan(ten, bo_phan_erp)
+		bo_phan.append({"ipos": ten, "so": so, "chon": chon or "", "doan": 0 if ten in ban_do_bp else (1 if chon else 0)})
+	dem = {k: sum(1 for d in dong if d["kq"] == k) for k in (SE_TAO, DA_CO, BO_QUA)}
+	dem["tong"] = len(dong)
+	dem["thieu_bp"] = sum(1 for b in bo_phan if not b["chon"])
+	dem["dang_tv"] = sum(1 for d in dong if d["kq"] == SE_TAO and d["thu_viec"] != TV_CHINH)
+	return {"dong": dong, "dem": dem, "bo_phan": bo_phan}
+
+
+def dong_duoc_chon(ban_ghi, dong, ma):
+	"""THUẦN: bản ghi đúng DÒNG mà kế hoạch chấp nhận ("Sẽ tạo") cho mã này, theo số dòng Excel.
+	Tệp có hai dòng cùng mã thì dòng sau (bị Bỏ qua) không bao giờ được dùng (Codex #637)."""
+	so = next(d["so_dong"] for d in dong if d["ma_ipos"] == ma and d["kq"] == SE_TAO)
+	return chuan_ban_ghi(next(r for r in ban_ghi if r.get("so_dong") == so))
+
+
+def kiem_chon(chon, dong):
+	"""THUẦN: danh sách mã iPOS người dùng chọn chuyển, chỉ giữ dòng "Sẽ tạo". Trả (mã, lỗi)."""
+	if not isinstance(chon, list):
+		return [], "Chưa chọn người nào để chuyển."
+	co = {d["ma_ipos"] for d in dong if d["kq"] == SE_TAO}
+	ra = []
+	for m in chon:
+		m = str(m or "").strip()
+		if m in co and m not in ra:
+			ra.append(m)
+	if not ra:
+		return [], "Chưa chọn người nào để chuyển."
+	return ra, ""
+
+
+# ------------------------------------------------------------- phần chạm Frappe
+
+import frappe  # noqa: E402
+
+KHOA = "vgb_chuyen_ho_so_ipos"
+
+
+def _vai():
+	return set(frappe.get_roles())
+
+
+def _kiem_quyen():
+	from vagabond import ho_so_nhan_su as hs_m
+	if not hs_m.xem_duoc(_vai(), False):
+		frappe.throw("Chuyển hồ sơ có giấy tờ cá nhân nên chỉ Phòng Nhân sự và giám đốc làm được.", frappe.PermissionError)
+
+
+def co_quyen():
+	from vagabond import ho_so_nhan_su as hs_m
+	return hs_m.xem_duoc(_vai(), False)
+
+
+def _doc_tep(tep):
+	"""Tệp Excel (chuỗi base64, có hoặc không phần đầu data:) thành danh sách dòng. Không lưu tệp."""
+	import base64
+	import io
+	s = str(tep or "")
+	if "," in s[:100]:
+		s = s.split(",", 1)[1]
+	try:
+		du = base64.b64decode(s, validate=False)
+	except Exception:
+		frappe.throw("Không đọc được tệp. Chọn lại tệp Excel xuất từ iPOS HRM.")
+	if len(du) > 5 * 1024 * 1024:
+		frappe.throw("Tệp lớn hơn 5 MB, không giống danh sách nhân viên. Chọn lại tệp.")
+	try:
+		from openpyxl import load_workbook
+		wb = load_workbook(io.BytesIO(du), read_only=True, data_only=True)
+		ws = wb.worksheets[0]
+		dong = [list(r) for r in ws.iter_rows(values_only=True)]
+		wb.close()
+	except Exception:
+		frappe.throw("Không mở được tệp. Tệp phải là Excel (.xlsx) xuất từ nút Xuất Excel ở Danh sách nhân viên của iPOS HRM.")
+	return dong
+
+
+def _bo_phan_erp():
+	from vagabond.onboard import _ten_bp
+	return [(r.name, _ten_bp(r.name)) for r in frappe.get_all("Department", filters={"disabled": 0, "is_group": 0},
+		fields=["name"], order_by="name asc", limit_page_length=0)]
+
+
+def _hien_co(chi_hs=None):
+	"""Hồ sơ nhân sự đang có, theo mã iPOS và theo email. chi_hs: ca bench truyền hồ sơ của ca."""
+	from vagabond import ho_so_nhan_su as hs_m
+	loc = {"name": ["in", list(chi_hs) or [""]]} if chi_hs is not None else {}
+	F = ["name", "ma_ipos", "email"] + list(O_HO_SO)
+	theo_ma, theo_email = {}, {}
+	for r in frappe.get_all(hs_m.DT, filters=loc, fields=F, limit_page_length=0):
+		if r.ma_ipos:
+			theo_ma[r.ma_ipos] = r
+		if r.email:
+			theo_email[str(r.email).lower()] = r
+	return theo_ma, theo_email
+
+
+def _j(v, mac_dinh):
+	if isinstance(v, type(mac_dinh)):
+		return v
+	try:
+		r = json.loads(v or "null")
+	except ValueError:
+		return mac_dinh
+	return r if isinstance(r, type(mac_dinh)) else mac_dinh
+
+
+def _ke_hoach(tep, ban_do_bp, chi_hs=None):
+	dong = _doc_tep(tep)
+	ban_ghi, loi = doc_bang(dong)
+	if loi:
+		frappe.throw(loi)
+	theo_ma, theo_email = _hien_co(chi_hs)
+	bp = _bo_phan_erp()
+	kh = ke_hoach(ban_ghi, theo_ma, theo_email, bp, _j(ban_do_bp, {}))
+	return kh, ban_ghi, {m for m, _t in bp}
+
+
+@frappe.whitelist(methods=["POST"])
+def chay_thu(tep=None, ban_do_bp=None):
+	"""Chạy thử: không ghi gì. Trả danh sách người, số đếm, bộ phận cần chọn."""
+	_kiem_quyen()
+	kh, _bg, _bp = _ke_hoach(tep, ban_do_bp)
+	kh["ds_bo_phan"] = [{"ma": m, "ten": t} for m, t in _bo_phan_erp()]
+	return kh
+
+
+@frappe.whitelist(methods=["POST"])
+def chuyen_that(tep=None, chon=None, ban_do_bp=None):
+	"""Chuyển thật những người được chọn. Đọc lại tệp, tính lại kế hoạch SAU khoá (hai người bấm
+	cùng lúc thì người sau thấy "Đã có")."""
+	_kiem_quyen()
+	return lam_chuyen(tep, chon, ban_do_bp)
+
+
+def lam_chuyen(tep, chon, ban_do_bp, chi_hs=None):
+	"""Phần làm của Chuyển thật (đã kiểm quyền ở chỗ gọi). chi_hs: ca bench truyền đúng hồ sơ
+	của ca để phép so trùng không đọc hồ sơ thật."""
+	if not frappe.db.sql("select get_lock(%s, 20)", (KHOA,))[0][0]:
+		frappe.throw("Đang có lượt chuyển hồ sơ khác chạy. Đợi một phút rồi bấm lại.")
+	try:
+		kh, ban_ghi, bp_co = _ke_hoach(tep, ban_do_bp, chi_hs)
+		ma, loi = kiem_chon(_j(chon, []), kh["dong"])
+		if loi:
+			frappe.throw(loi)
+		ban_do = {b["ipos"]: b["chon"] for b in kh["bo_phan"]}
+		for ten, m in ban_do.items():
+			if m and m not in bp_co:
+				frappe.throw("Bộ phận chọn cho %s không còn trên app. Chạy thử lại rồi chọn lại." % ten)
+		tao = []
+		for m in ma:
+			b = dong_duoc_chon(ban_ghi, kh["dong"], m)
+			tao.append(_tao_mot(b, ban_do.get(b["bo_phan_ipos"]) or None))
+	finally:
+		frappe.db.sql("select release_lock(%s)", (KHOA,))
+	return {"tao": tao, "so": len(tao)}
+
+
+def _tao_mot(b, bo_phan):
+	"""Một người: hồ sơ Nhân viên (Employee) và hồ sơ nhân sự Chưa gửi, điền sẵn từ iPOS.
+	Gắn tài khoản app có sẵn theo email; không tạo tài khoản, không gửi email."""
+	from vagabond import ho_so_nhan_su as hs_m
+	from vagabond.nhan_su import CONG_TY
+	cty = (frappe.db.get_value("Department", bo_phan, "company") if bo_phan else None) or CONG_TY
+	nguoi = b["email"] if frappe.db.exists("User", b["email"]) else None
+	e = frappe.new_doc("Employee")
+	e.update({
+		"first_name": hs_m.tach_ten(b["ho_ten"]), "gender": hs_m.GIOI_TINH_ERP.get(b["gioi_tinh"]) or "Prefer not to say",
+		"date_of_birth": b["ngay_sinh"] or None, "date_of_joining": b["ngay_vao"] or str(hs_m._hom_nay()),
+		"status": "Active", "company": cty, "department": bo_phan, "employee_number": b["ma_ipos"],
+		"create_user_permission": 0,
+	})
+	try:
+		e.insert(ignore_permissions=True)
+	except frappe.ValidationError as ex:
+		frappe.clear_messages()
+		frappe.throw("Chưa tạo được hồ sơ Nhân viên cho %s: %s" % (b["ho_ten"], frappe.utils.strip_html(str(ex))),
+			exc=type(ex))
+	doc = frappe.new_doc(hs_m.DT)
+	doc.update({
+		"onboard": None, "nguon": NGUON_IPOS, "ma_ipos": b["ma_ipos"], "ho_ten": b["ho_ten"],
+		"ten_khong_dau": hs_m.slug(b["ho_ten"]), "email": b["email"], "sdt": b["sdt"], "nguoi_dung": nguoi,
+		"tai_khoan_moi": 0, "nhan_vien": e.name, "bo_phan": bo_phan, "ten_bo_phan": hs_m_ten_bp(bo_phan),
+		"chi_nhanh": b["chi_nhanh"], "chuc_vu": b["chuc_vu"], "loai_nv": b["loai_nv"],
+		"ngay_bat_dau": b["ngay_vao"] or None, "trang_thai": hs_m.CHUA_GUI, "ban_luu": 0,
+		"ngay_sinh": b["ngay_sinh"] or None, "gioi_tinh": b["gioi_tinh"], "noi_o": b["noi_o"], "thuong_tru": b["thuong_tru"],
+		"so_cccd": b["so_cccd"], "ngay_cap": b["ngay_cap"] or None, "ngan_hang": b["ngan_hang"],
+		"so_tai_khoan": b["so_tai_khoan"], "sdt_khan_cap": b["sdt_khan_cap"], "hon_nhan": b["hon_nhan"],
+		"ma_so_thue": b["ma_so_thue"], "tv_ipos": tinh_trang_tv(b["thu_viec"]),
+	})
+	hs_m._ghi_nk(doc, "Chuyển từ iPOS HRM", "Mã %s" % b["ma_ipos"])
+	doc.flags.vgb_ho_so = True
+	doc.insert(ignore_permissions=True)
+	return {"ho_so": doc.name, "nhan_vien": e.name, "ho_ten": b["ho_ten"], "co_tai_khoan": 1 if nguoi else 0}
+
+
+def hs_m_ten_bp(bp):
+	from vagabond.onboard import _ten_bp
+	return _ten_bp(bp) if bp else ""
+
+
+@frappe.whitelist(methods=["POST"])
+def moi_tai_khoan(ma=None):
+	"""Người chuyển từ iPOS chưa có tài khoản app: tạo tài khoản theo email trên hồ sơ và gửi
+	email mời hoàn thiện hồ sơ (cùng thư với người mới). Bấm hai lần chỉ tạo một tài khoản."""
+	_kiem_quyen()
+	from vagabond import ho_so_nhan_su as hs_m
+	doc = hs_m._doc_khoa(ma)
+	if doc.nguoi_dung:
+		return {"ok": 1, "da_co": 1}
+	if not doc.email or not RE_EMAIL.match(doc.email):
+		frappe.throw("Hồ sơ chưa có email đúng nên chưa tạo được tài khoản app.")
+	nguoi, moi = hs_m._tai_khoan(doc.email, {"ho_ten": doc.ho_ten, "bo_phan": doc.bo_phan})
+	doc.nguoi_dung = nguoi
+	doc.tai_khoan_moi = 1 if moi else 0
+	hs_m._ghi_nk(doc, "Mời tạo tài khoản app", doc.email)
+	hs_m._luu(doc)
+	hs_m._gui_thu_moi(doc, moi)
+	return {"ok": 1, "moi": 1 if moi else 0}

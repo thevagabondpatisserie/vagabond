@@ -12,6 +12,24 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v703
+- Chuyển hồ sơ nhân viên đang làm từ iPOS HRM
+- Chấm công: vào ca, ra ca
+- Lịch làm việc và gửi yêu cầu
+- Duyệt yêu cầu nhân sự
+- Xếp lịch làm việc theo tuần
+- Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
+- Cài đặt chấm công: điểm làm, ca, loại nghỉ, người phụ trách
+- Nhân viên: danh sách, thử việc sắp hết
+- Ghi nhận hết thử việc của người chuyển từ iPOS
+- Biên tập web: kích thước và khẩu phần của từng bánh
+
+## v702
+- Đánh giá thử việc và báo Phòng Nhân sự ký hợp đồng
+- Nhân viên: danh sách, thử việc sắp hết
+- Cài đặt nhân sự: tiêu chí và nhắc đánh giá thử việc
+- Đề xuất onboard người mới và gửi Phòng Nhân sự
+
 ## v701
 - Hoàn thiện hồ sơ nhân sự của người mới
 - Duyệt hồ sơ nhân sự người mới

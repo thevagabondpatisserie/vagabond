@@ -447,7 +447,14 @@ async function tcDungHtml(can) {
      ô là hồ sơ mới chưa ai liên hệ, máy chủ đếm (tuyen_dung.dem_cho_goi). */
   var tdn = 0;
   if (coQuyenTuyenDung()) { try { tdn = (await tcGoi(can, 'tuyen_dung.dem_cho_goi', function () { return api('vagabond.tuyen_dung.dem_cho_goi', {}); }, {})).so || 0; } catch (e) { } }
-  if (coQuyenHRM() || coQuyenTuyenDung() || coQuyenCaiDatNs()) {
+  /* v702: ô Nhân viên cho Kế toán, giám đốc và Phòng Nhân sự (máy chủ chặn ở thu_viec.nhan_vien). */
+  var nvXem = coQuyenCaiDatNs() || hasRole('VGB - Phòng Nhân sự');
+  /* v703: chấm công. ql: người phụ trách bộ phận, quầy, Kế toán, giám đốc (máy chủ tính ở
+     cham_cong.tom_tat_trang_chu); số trên ô Duyệt là yêu cầu chờ chính người này duyệt. */
+  var ccTt = S.chamCong || {}, ccQl = +ccTt.ql;
+  var coNs = ccQl;
+  if (coQuyenHRM() || coQuyenTuyenDung() || coQuyenCaiDatNs() || nvXem) coNs = 1;
+  if (coNs) {
     html += '<div class="sec">Nhân sự</div><div class="card">' +
       (coQuyenTuyenDung() ? card('🧑‍💼', 'Tuyển dụng',
         'Hồ sơ ứng viên từ web và mã QR, hẹn phỏng vấn, chấm phiếu, bật tắt vị trí trên web', tdn, 'TD') : '') +
@@ -456,15 +463,22 @@ async function tcDungHtml(can) {
         0, 'KPI') +
       card('🎯', 'Bảng chỉ tiêu và bậc hoa hồng',
         'Trọng số từng vai, sàn, mốc, trần và ô thử tính trước khi chốt', 0, 'KPICD') : '') +
+      (ccQl ? card('✅', 'Duyệt', 'Mọi yêu cầu chờ duyệt ở một danh sách: nghỉ, đi muộn, đổi ca, bổ sung công, ca phát sinh', +ccTt.cho_duyet || 0, 'NSDY') +
+        card('🗓️', 'Xếp lịch', 'Xếp ca theo tuần, chép tuần trước, gửi lịch cho nhân viên', 0, 'NSXL') +
+        card('📋', 'Bảng chấm công', 'Hôm nay ai vào, ai trễ; bảng công tháng, khoá kỳ, xuất gửi Phòng Nhân sự', 0, 'NSBC') : '') +
+      (nvXem ? card('🗂️', 'Nhân viên', 'Danh sách nhân viên, chuyển hồ sơ từ iPOS HRM, thử việc, đánh giá thử việc và hồ sơ nhân sự', 0, 'NSNV') : '') +
       /* v699: Cài đặt nhân sự, chỉ Kế toán và giám đốc (máy chủ chặn ở onboard._kiem_cai_dat). */
-      (coQuyenCaiDatNs() ? card('⚙️', 'Cài đặt nhân sự', 'Email Phòng Nhân sự, mặc định onboard, mục hồ sơ nhân sự bắt buộc hay ẩn', 0, 'NSCD') : '') + '</div>';
+      (coQuyenCaiDatNs() ? card('⚙️', 'Cài đặt nhân sự', 'Email Phòng Nhân sự, mặc định onboard, mục hồ sơ, tiêu chí đánh giá thử việc', 0, 'NSCD') +
+        card('🕘', 'Cài đặt chấm công', 'Điểm làm, ca làm việc, loại nghỉ, cách kiểm khi chấm, người phụ trách duyệt', 0, 'NSCDC') : '') + '</div>';
   }
   /* v701: người có hồ sơ nhân sự (người mới sau onboard) thấy ô của mình; số trên ô là
      1 khi hồ sơ còn chờ chính người đó điền hoặc sửa. */
-  if (S.hoSoNv) {
-    var hsCan = (S.hoSoNv.tt === 'Chưa gửi' || S.hoSoNv.tt === 'Trả lại') ? 1 : 0;
-    html += '<div class="sec">Hồ sơ của tôi</div><div class="card">' +
-      card('🪪', 'Hồ sơ nhân sự của tôi', 'Thông tin cơ bản, căn cước, tài khoản nhận lương, học vấn và giấy tờ · ' + (S.hoSoNv.nhan || [''])[0], hsCan, 'HSNS') + '</div>';
+  if (S.hoSoNv || +ccTt.nv) {
+    var hsCan = S.hoSoNv && (S.hoSoNv.tt === 'Chưa gửi' || S.hoSoNv.tt === 'Trả lại') ? 1 : 0;
+    html += '<div class="sec">Của tôi</div><div class="card">' +
+      (+ccTt.nv ? card('🕘', 'Chấm công', 'Vào ca, ra ca bằng một nút', 0, 'NSCC') +
+        card('📅', 'Lịch làm việc', 'Ca tuần này, xin nghỉ, đi muộn, về sớm, đổi ca, bổ sung công', 0, 'NSLV') : '') +
+      (S.hoSoNv ? card('🪪', 'Hồ sơ nhân sự của tôi', 'Thông tin cơ bản, căn cước, tài khoản nhận lương, học vấn và giấy tờ · ' + (S.hoSoNv.nhan || [''])[0], hsCan, 'HSNS') : '') + '</div>';
   }
   html += '<div class="sec">KPI của tôi</div><div class="card">' +
     card('🙋', 'Điểm KPI của tôi',
@@ -815,7 +829,7 @@ var VGB_NHOM = [
   /* Nhan su (anh Viet chot 01/09/2026). Nhom nay CHI hien voi quan ly, ke
      toan va giam doc - dieu kien coQuyenHRM() dung o scrHome. O "KPI cua
      toi" thi nguoc lai, ai cung vao duoc, vi do la diem cua chinh ho. */
-  { k: 'NS', ten: 'Nhân sự', icon: '👥', keys: ['TD', 'KPI', 'KPICD', 'KPITOI', 'HHGT', 'NSCD', 'HSNS'] },
+  { k: 'NS', ten: 'Nhân sự', icon: '👥', keys: ['TD', 'KPI', 'KPICD', 'KPITOI', 'HHGT', 'NSNV', 'NSCD', 'HSNS', 'NSCC', 'NSLV', 'NSDY', 'NSXL', 'NSBC', 'NSCDC'] },
   /* Danh mục nằm ngay trên Cài đặt (anh Việt chốt 18/08/2026). Khoá của
      các ô mang tiền tố DM: nên vgbGo bắt bằng MỘT nhánh tiền tố, không phải
      16 nhánh chép tay. */
@@ -1904,7 +1918,7 @@ function vclIcon(l) {
     kiem_ke: '🧮', sai_kho: '⚠️', ycmh: '🛒', de_nghi_chi: '🧾', hoan_tien: '💸',
     ho_so_tt: '🏦', don_mua: '⚠️', tang_qua: '🎁',
     nop_quy: '💵', hang_tang: '🎁', doi_soat_duyet: '📨', goi_y: '📌',
-    ke_hoach_sx: '📋', ghi_nhan_sx: '✅', ycsx_thieu: '🎂', gom_mua: '🧺', ycmh_nhap: '🛒', du_chi: '📅', hoa_don_thu: '📧', de_xuat_ct: '📝', bai_dang: '📣', onboard: '🧑‍💼', ho_so_nv: '🪪'
+    ke_hoach_sx: '📋', ghi_nhan_sx: '✅', ycsx_thieu: '🎂', gom_mua: '🧺', ycmh_nhap: '🛒', du_chi: '📅', hoa_don_thu: '📧', de_xuat_ct: '📝', bai_dang: '📣', onboard: '🧑‍💼', ho_so_nv: '🪪', thu_viec: '⭐', yeu_cau_ns: '🗓️'
   }[l] || '';
 }
 
@@ -1987,6 +2001,12 @@ function vclMo(x) {
   /* v701: hồ sơ nhân sự: người mới mở hồ sơ của mình, người duyệt mở hồ sơ chờ duyệt;
      quản lý tuyển dụng (nhắc người mới chưa gửi) mở phiếu onboard, không mở giấy tờ. */
   if (l === 'ho_so_nv') return go(function () { return x.mo === 'onboard' ? scrObPhieu(x.ung_vien) : scrHsns(x.ma); });
+  /* v702: phiếu đánh giá thử việc đúng bước của người xem (thu_viec.viec). */
+  /* v703: dòng Theo dõi thử việc trên iPOS mở ô Nhân viên ở nhóm thử việc. */
+  if (l === 'thu_viec' && x.mo === 'nv') { nvLocS.nhom = 'thu_viec'; return go(scrNv); }
+  if (l === 'thu_viec') return go(function () { return scrDgtv(x.ma); });
+  /* v703: yêu cầu nhân sự: người duyệt mở ô Duyệt; người nhận đổi ca, làm thay mở Lịch làm việc. */
+  if (l === 'yeu_cau_ns') { if (x.mo === 'lich') { llvS.nguon = 'cho_toi'; return go(scrLlv); } return go(scrNsDuyet); }
   if (l === 'ycsx_thieu') {
     toast('Ở bước chọn món, bấm Gợi ý từ hệ thống để lấy đúng số còn thiếu.', 5000);
     return startDraft(typeOf('Manufacture'));
@@ -2060,6 +2080,7 @@ var VGB_DUONG = {
   'bai-dang-mang-xa-hoi': 'BAIDANG',
   'ban-tai-quay': 'POS',
   'bang-bep-hom-nay': 'KIT',
+  'bang-cham-cong': 'NSBC',
   'bang-gia': 'BGIA',
   'bang-gia-theo-diem-ban': 'BGDB',
   'bang-ke-chi-phi-tra-truoc': 'CP242',
@@ -2067,12 +2088,14 @@ var VGB_DUONG = {
   'bien-nhan-nop-tien-mat': 'BNTM',
   'bien-tap-menu': 'BTM',
   'but-toan': 'BT',
+  'cai-dat-cham-cong': 'NSCDC',
   'cai-dat-cuoi-ngay': 'CDCN',
   'cai-dat-loi-va-api': 'CDLOI',
   'cai-dat-nhan-su': 'NSCD',
   'cai-dat-tai-chinh': 'TCCD',
   'cai-dat-tu-dong-hoa': 'CDTDH',
   'canh-bao-thanh-toan': 'CBTT',
+  'cham-cong': 'NSCC',
   'chi-phi-quang-cao-meta': 'QCMETA',
   'chi-phi-van-don': 'CPX',
   'chien-dich': 'CRMCD',
@@ -2103,6 +2126,7 @@ var VGB_DUONG = {
   'du-chi-cong-no': 'DUCHI',
   'du-lieu-hao-hut': 'BCHH',
   'duyet-don-hang-tang': 'DUYETTANG',
+  'duyet-nhan-su': 'NSDY',
   'duyet-yeu-cau': 'DUYETYC',
   'gia-von-tam-tinh': 'GVT',
   'gom-yeu-cau-mua': 'GOMMUA',
@@ -2130,6 +2154,7 @@ var VGB_DUONG = {
   'kpi-cua-toi': 'KPITOI',
   'lai-lo-thang': 'TCLL',
   'lap-ke-hoach-san-xuat': 'KHSX',
+  'lich-lam-viec': 'NSLV',
   'ma-otp': 'OTP',
   'mau-in': 'CDMU',
   'may-in': 'CDMI',
@@ -2137,6 +2162,7 @@ var VGB_DUONG = {
   'nghien-cuu-phat-trien': 'RND',
   'nguoi-dung': 'QLND',
   'nha-cung-cap': 'NCC',
+  'nhan-vien': 'NSNV',
   'nhap-kho': 'RCV',
   'nhap-sao-ke': 'NHAPSK',
   'nhat-ky-sua-cong-thuc': 'CTNHATKY',
@@ -2205,6 +2231,7 @@ var VGB_DUONG = {
   'van-don': 'VD',
   'viec-can-lam': 'VCL',
   'viec-hom-nay': 'BCSANG',
+  'xep-lich': 'NSXL',
   'xuat-ban-si': 'XKSI',
   'xuat-dieu-chuyen': 'XKD',
   'xuat-dung-noi-bo': 'XKNB',
@@ -2443,6 +2470,13 @@ function vgbGo(k) {
   if (k === 'TD') return go(scrTuyenDung);
   if (k === 'NSCD') return go(scrNsCaiDat);
   if (k === 'HSNS') return go(function () { return scrHsns(); });
+  if (k === 'NSNV') return go(scrNv);
+  if (k === 'NSCC') return go(scrCc);
+  if (k === 'NSLV') return go(scrLlv);
+  if (k === 'NSDY') return go(scrNsDuyet);
+  if (k === 'NSXL') return go(scrXepLich);
+  if (k === 'NSBC') return go(scrBangCong);
+  if (k === 'NSCDC') return go(scrCdCc);
   if (k === 'KPI') return go(scrKPI);
   if (k === 'KPICD') return go(scrKPICau);
   if (k === 'KPITOI') return go(scrKPIToi);

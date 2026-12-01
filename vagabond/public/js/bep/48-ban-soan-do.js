@@ -896,6 +896,18 @@ sdKhai('onboard', 'scrObPhieu', {
   ten: 'Phiếu onboard', phat: 1, lay: function () { return obTay; }, dat: function (v) { obKhoiPhuc = v; },
   ma: function (a) { return a[0] || ''; }, tieuDe: sdTieuDe('ho_ten'), luu: ['vagabond.onboard.luu']
 });
+/* v702 Codex #636: phiếu đánh giá thử việc (84-thu-viec.js, đứng sau 48): điểm và ô đang gõ
+   nằm ở dgTay, màn ghép lại từ dgKhoiPhuc lúc dựng. Chỉ lưu nháp khi phiếu còn sửa được. */
+/* v703: gửi yêu cầu nhân sự (lý do, giờ bổ sung). Mã bản nháp theo loại và ca. */
+sdKhai('yeu_cau_ns', 'scrYc', {
+  ten: 'Yêu cầu nhân sự', phat: 1, lay: function () { return ycTay; }, dat: function (v) { ycKhoiPhuc = v; },
+  ma: function (a) { return (a[0] || '') + ':' + ((a[1] && a[1].ma) || ''); },
+  tieuDe: function (v) { return v ? (YC_TEN[v.loai] || 'Yêu cầu') + (v.lich ? ' · ' + v.lich.ten_ngay : '') : ''; }, luu: ['vagabond.yeu_cau_ns.gui']
+});
+sdKhai('thu_viec', 'scrDgtv', {
+  ten: 'Đánh giá thử việc', phat: 1, lay: function () { return dgTay; }, dat: function (v) { dgKhoiPhuc = v; },
+  ma: function (a) { return a[0] || a[1] || ''; }, tieuDe: sdTieuDe('ho_ten'), luu: ['vagabond.thu_viec.luu']
+});
 sdKhai('ho_so_ung_vien', 'scrTdThemHs', {
   ten: 'Hồ sơ ứng viên', phat: 1, lay: function () { return tdHsTay; }, dat: function (v) { tdHsKhoiPhuc = v; },
   ma: function () { return ''; }, tieuDe: sdTieuDe('ho_ten', '#tdHsTen'), luu: ['vagabond.tuyen_dung.them_ho_so']
@@ -994,6 +1006,8 @@ scrCrmCd = sdBoc('chien_dich', 'scrCrmCd', scrCrmCd);
 scrTdViTri = sdBoc('vi_tri_tuyen', 'scrTdViTri', scrTdViTri);
 scrTdThemHs = sdBoc('ho_so_ung_vien', 'scrTdThemHs', scrTdThemHs);
 scrObPhieu = sdBoc('onboard', 'scrObPhieu', scrObPhieu);
+scrDgtv = sdBoc('thu_viec', 'scrDgtv', scrDgtv);
+scrYc = sdBoc('yeu_cau_ns', 'scrYc', scrYc);
 scrQuyKiem = sdBoc('kiem_quy', 'scrQuyKiem', scrQuyKiem);
 scrQuyNop = sdBoc('nop_ngan_hang', 'scrQuyNop', scrQuyNop);
 scrQuyChotDau = sdBoc('chot_dau_quy', 'scrQuyChotDau', scrQuyChotDau);

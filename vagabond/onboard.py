@@ -116,6 +116,8 @@ def lay_cai_dat(tho):
 SO_CAI_DAT = ("ty_le_thu_viec", "thang_thu_viec", "dong_gui_ke_toan")
 # v701: các ô số của nhóm Hồ sơ nhân sự (ho_so_nhan_su.MAC_DINH), cùng luật da_cai.
 SO_CAI_DAT_HS = ("nen_canh_dai", "nen_kb", "nhac_truoc_ngay", "giu_giay_to_ngay", "nhac_het_han_ngay")
+# v702: ô số của nhóm Thử việc (thu_viec.MAC_DINH), cùng luật da_cai.
+SO_CAI_DAT_TV = ("nhac_danh_gia_tv",)
 
 
 def doc_cai_dat(cap):
@@ -132,7 +134,7 @@ def doc_cai_dat(cap):
 		da = set(json.loads(ra.get("da_cai") or "[]"))
 	except ValueError:
 		da = set()
-	for k in SO_CAI_DAT + SO_CAI_DAT_HS:
+	for k in SO_CAI_DAT + SO_CAI_DAT_HS + SO_CAI_DAT_TV:
 		v = ra.get(k)
 		if k not in da or v in (None, ""):
 			ra[k] = None
@@ -140,7 +142,7 @@ def doc_cai_dat(cap):
 			ra[k] = float(v)
 		else:
 			ra[k] = int(float(v))
-	for k in ("tieu_de_email", "loi_mo_dau", "muc_ho_so"):
+	for k in ("tieu_de_email", "loi_mo_dau", "muc_ho_so", "tieu_chi_tv"):
 		if ra.get(k) == "":
 			ra[k] = None
 	return ra
@@ -886,12 +888,12 @@ def cai_dat_xem():
 	tho = _cai_dat_tho()
 	cd = lay_cai_dat(tho)
 	tk = cd["tai_khoan_phong_nhan_su"]
-	from vagabond import ho_so_nhan_su
+	from vagabond import ho_so_nhan_su, thu_viec
 	return {"tho": {k: tho.get(k) for k in list(MAC_DINH) + ["tai_khoan_phong_nhan_su"]},
 		"dung": {k: cd[k] for k in MAC_DINH}, "mac_dinh": MAC_DINH,
 		"email_phong_nhan_su": cd["email_phong_nhan_su"], "tai_khoan_phong_nhan_su": tk,
 		"ten_tai_khoan": _ten(tk) if tk else "", "tai_khoan_chon": _tk_pns(),
-		"ho_so": ho_so_nhan_su.cai_dat_cho_man(tho)}
+		"ho_so": ho_so_nhan_su.cai_dat_cho_man(tho), "thu_viec": thu_viec.cai_dat_cho_man(tho)}
 
 
 def _tk_pns():
@@ -917,6 +919,12 @@ def cai_dat_luu(du_lieu=None):
 	if loi:
 		frappe.throw(loi)
 	gt.update(gt_hs)
+	# v702: nhóm Thử việc, cùng luật ô không gửi giữ nguyên, ô rỗng về mặc định.
+	from vagabond import thu_viec
+	loi, gt_tv = thu_viec.kiem_cai_dat(du_lieu)
+	if loi:
+		frappe.throw(loi)
+	gt.update(gt_tv)
 	tk = gt.get("tai_khoan_phong_nhan_su")
 	if tk:
 		if not frappe.db.exists("User", tk):

@@ -84,6 +84,13 @@ function hsVe(kq) {
     dau += '<div class="card" style="padding:12px 16px;background:#fef3f2;border:1px solid #fecdca"><div style="font-size:13px;color:#b42318;font-weight:700">Phòng Nhân sự trả lại, cần sửa phần có nhãn đỏ</div>' +
       '<div style="font-size:15px;color:var(--ui-ink,#101828);margin-top:4px;white-space:pre-line">' + h(kq.ly_do_tra_lai) + '</div></div>';
   }
+  /* v702: kết quả thử việc của chính người này, khi đã gửi Phòng Nhân sự (không điểm, lương). */
+  if (kq.thu_viec) {
+    var datTv = kq.thu_viec.ket_qua === 'Đạt';
+    dau += '<div class="card" data-hstv="1" style="padding:12px 16px;border:1.5px solid ' + (datTv ? '#abefc6;background:#ecfdf3' : '#eaecf0;background:#f9fafb') + '">' +
+      '<div style="font-size:15px;font-weight:700;color:' + (datTv ? '#166534' : 'var(--ui-ink,#101828)') + '">Kết quả thử việc: ' + h(kq.thu_viec.ket_qua) + '</div>' +
+      '<div style="font-size:13px;color:var(--ui-text-2,#344054);line-height:1.55;margin-top:4px">' + h(kq.thu_viec.cau) + '</div></div>';
+  }
   /* Lời đồng ý: người mới đọc và bấm trước khi tải giấy tờ (lưu giờ và phiên bản). */
   if (+kq.la_chu && !+kq.da_dong_y && q.luu) {
     dau += '<div class="card" style="padding:12px 16px;border:1.5px solid #fde68a;background:#fffbeb">' +

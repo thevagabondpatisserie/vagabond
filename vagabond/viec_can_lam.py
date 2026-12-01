@@ -97,6 +97,11 @@ LOAI_PHIEU = (
 	("onboard", "Onboard nhân viên mới", "🧑‍💼"),
 	# v701 (nhân sự đợt 1b): hồ sơ nhân sự người mới tự hoàn thiện (ho_so_nhan_su.viec).
 	("ho_so_nv", "Hồ sơ nhân sự", "🪪"),
+	# v702 (nhân sự đợt 1c): đánh giá thử việc, báo Phòng Nhân sự ký hợp đồng (thu_viec.viec).
+	("thu_viec", "Đánh giá thử việc", "⭐"),
+	# v703 (nhân sự đợt 2): yêu cầu nghỉ, đi muộn, đổi ca, bổ sung công, ca phát sinh,
+	# thiết bị chấm công chờ duyệt hoặc chờ mình đồng ý (yeu_cau_ns.viec).
+	("yeu_cau_ns", "Yêu cầu nhân sự", "🗓️"),
 )
 
 # ====================================================== CHẾ ĐỘ GIÁM ĐỐC
@@ -134,12 +139,12 @@ VIEC_DICH_DANH = ("goi_y",)
 # v701: loại việc tự lọc theo đúng người đang đăng nhập (hồ sơ của chính mình, hồ sơ
 # mình là người duyệt), không theo ma trận vai. Ai cũng "thấy được" loại này; hàm gom
 # chỉ trả đúng dòng của người đó.
-VIEC_THEO_NGUOI = ("ho_so_nv",)
+VIEC_THEO_NGUOI = ("ho_so_nv", "thu_viec", "yeu_cau_ns")
 
 # v701: hai loại nhân sự không cần cổng bán hàng. Tài khoản Phòng Nhân sự (người ngoài
 # công ty) và người mới chưa có gói chức vụ không mang vai bán hàng, trước đây bị cổng
 # chặn hoặc chỉ thấy việc giao đích danh nên không thấy việc onboard, hồ sơ của mình.
-VIEC_KHONG_CAN_BAN_HANG = ("onboard", "ho_so_nv")
+VIEC_KHONG_CAN_BAN_HANG = ("onboard", "ho_so_nv", "thu_viec", "yeu_cau_ns")
 
 
 def la_giam_doc(vai):
@@ -872,6 +877,18 @@ def _viec_ho_so_nv(nguoi, vai):
 	return ho_so_nhan_su.viec(nguoi, set(vai))
 
 
+def _viec_thu_viec(nguoi, vai):
+	"""v702: phiếu đánh giá thử việc đúng bước của người xem (thu_viec.viec)."""
+	from vagabond import thu_viec
+	return thu_viec.viec(nguoi, set(vai))
+
+
+def _viec_yeu_cau_ns(nguoi, vai):
+	"""v703: yêu cầu nhân sự chờ mình duyệt hoặc chờ mình đồng ý (yeu_cau_ns.viec)."""
+	from vagabond import yeu_cau_ns
+	return yeu_cau_ns.viec(nguoi, set(vai))
+
+
 def _co_viec_nhan_su(nguoi, vai):
 	"""v701: người không mang vai bán hàng vẫn vào được khi có việc nhân sự (THUẦN phần vai,
 	phần hồ sơ đọc một dòng)."""
@@ -879,7 +896,15 @@ def _co_viec_nhan_su(nguoi, vai):
 		return True
 	try:
 		from vagabond import ho_so_nhan_su as hs
-		return bool(hs.xem_duoc(vai, False) or frappe.db.exists(hs.DT, {"nguoi_dung": nguoi}))
+		if hs.xem_duoc(vai, False) or frappe.db.exists(hs.DT, {"nguoi_dung": nguoi}):
+			return True
+		# v702: trưởng bộ phận có phiếu đánh giá thử việc của mình.
+		from vagabond import thu_viec
+		if thu_viec.co_viec(nguoi, vai):
+			return True
+		# v703: người phụ trách bộ phận, phụ trách quầy duyệt yêu cầu nhân sự.
+		from vagabond import cham_cong
+		return cham_cong.la_quan_ly(set(vai), nguoi)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "viec_can_lam: co viec nhan su")
 		return False
@@ -974,6 +999,8 @@ def danh_sach(loai="", trang_thai=""):
 		("bai_dang", lambda: _viec_bai_dang(vai)),
 		("onboard", lambda: _viec_onboard(vai)),
 		("ho_so_nv", lambda: _viec_ho_so_nv(nguoi, vai)),
+		("thu_viec", lambda: _viec_thu_viec(nguoi, vai)),
+		("yeu_cau_ns", lambda: _viec_yeu_cau_ns(nguoi, vai)),
 	]
 
 	if chi_viec_giao:

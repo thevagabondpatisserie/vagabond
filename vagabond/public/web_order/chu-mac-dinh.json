@@ -9715,5 +9715,10 @@
     "ten": "Mùa vụ: máy chủ từ chối số lượng vượt trần mỗi mã",
     "nhom": "dat_banh",
     "mac_dinh": "Mỗi đơn trên web nhận tối đa 20 cho mỗi loại bánh hoặc sốt mùa vụ. Quý khách bớt số lượng rồi gửi lại."
+  },
+  "kt703_size": {
+    "ten": "Bánh một cỡ: tiêu đề ô Size bánh dưới giá (kích thước, khẩu phần ghi ở Nội dung bánh)",
+    "nhom": "dat_banh",
+    "mac_dinh": "Size bánh"
   }
 }
