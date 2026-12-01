@@ -205,7 +205,9 @@ def _luu(ma, ten, ds_k, dung, chi=None):
 		ma = d.name
 	elif ten != ten_ngan_bo_phan(ma):
 		# ERPNext tự thêm đuôi viết tắt công ty khi đổi tên và cập nhật mọi chỗ trỏ tới bộ phận.
-		ma = frappe.rename_doc("Department", ma, ten, force=True, ignore_permissions=True)
+		# frappe.rename_doc của v16 không nhận ignore_permissions; hàm gốc trong frappe.model thì nhận.
+		from frappe.model.rename_doc import rename_doc
+		ma = rename_doc(doctype="Department", old=ma, new=ten, force=True, ignore_permissions=True, show_alert=False)
 		frappe.db.set_value("Department", ma, "department_name", ten)
 	nguoi = _nguoi(chi)
 	cu = [n["k"] for n in nguoi if n["bo_phan"] == ma]
