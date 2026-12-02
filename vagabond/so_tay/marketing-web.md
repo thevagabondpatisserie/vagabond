@@ -851,7 +851,7 @@ Từ khoá: SEO, Google, tiêu đề trên Google, mô tả trên Google, in-sea
 |---|---|---|
 | Marketing, Quản lý bán hàng | Bản ghi mùa (Mùa vụ trên Desk), mục Trang web (tab In season) | ô Tiêu đề trên Google, ô Mô tả trên Google |
 
-Từ v708 (giám đốc chốt 02/12/2026, để khách tìm "bánh Giáng sinh", "panettone", "bûche" trên Google thấy trang của tiệm).
+Từ v709 (giám đốc chốt 02/12/2026, để khách tìm "bánh Giáng sinh", "panettone", "bûche" trên Google thấy trang của tiệm).
 
 **Trước đây**
 - Trang thevagabondpatisserie.com/in-season hiện trên Google với tiêu đề chung "Đặt bánh · The Vagabond Pâtisserie", không có tên mùa hay tên bánh.
@@ -878,7 +878,7 @@ Từ khoá: SEO, Google, headline, tiêu đề trên Google, mô tả trên Goog
 |---|---|---|
 | Marketing | Biên tập web, thẻ Bánh, mở một bánh mùa vụ | ô Tiêu đề trên Google, ô Đường link trang bánh, ô Mô tả trên Google, nút Lưu bánh |
 
-Từ v708 (giám đốc chốt 02/12/2026).
+Từ v709 (giám đốc chốt 02/12/2026).
 
 **Trước đây**
 - Trang riêng của từng bánh mùa vụ (thevagabondpatisserie.com/mon/<mã>) có link theo mã hàng, không sửa được chữ Google hiện.

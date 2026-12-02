@@ -72,6 +72,22 @@ function tqCss() {
 
 /* ---------- Man 1: danh sach dot ---------- */
 
+/* v708 (Codex #631 UI113): hàng chip trạng thái đợt có đếm số (cả số 0) và chip màu trên từng thẻ đợt.
+   Chữ và số đếm lấy từ máy chủ (tang_qua.chip_tt_dot, ten_tt_ngan), ở đây chỉ chọn màu và lọc. */
+var TQ_MAU_TT_DOT = { 'Dang chay': '#15803d', 'Nhap': '#b45309', 'Da dong': '#64748b' };
+var tqLocTtDot = '';
+/* THUẦN: lọc đợt theo trạng thái; khoá '' giữ nguyên danh sách. Đợt thiếu trạng thái tính là Nháp như máy chủ. */
+function tqLocDot(ds, k) {
+  if (!k) return (ds || []).slice();
+  return (ds || []).filter(function (x) { return (x.trang_thai_dot || 'Nhap') === k; });
+}
+function tqChipTtDot(d) {
+  var k = d.trang_thai_dot || 'Nhap';
+  if (!d.ten_tt_ngan) return '';
+  return '<span style="display:inline-block;background:' + (TQ_MAU_TT_DOT[k] || '#64748b') + ';color:#fff;border-radius:6px;padding:1px 8px;' +
+    'font-size:13px;line-height:20px;margin-left:6px;vertical-align:1px">' + h(d.ten_tt_ngan) + '</span>';
+}
+
 async function scrTqDot() {
   tqCss();
   frame('Tặng quà khách VIP', '<div class="emp"><div class="e1">⏳</div></div>');
@@ -81,12 +97,17 @@ async function scrTqDot() {
     return frame('Tặng quà khách VIP',
       '<div class="emp"><div class="e1">⚠️</div><div class="e2">' + h(errMsg(e)) + '</div></div>');
   }
-  var ds = kq.ds || [];
+  var dsGoc = kq.ds || [];
+  var ds = tqLocDot(dsGoc, tqLocTtDot);
+  /* Hàng chip cuộn ngang, chừa lề hai bên, như hàng chip ở danh sách khách của đợt (Codex #643 P2). */
+  var chipTt = dsGoc.length ? '<div class="vtb">' +
+    (kq.chip_tt || []).map(function (t) {
+      return posChipNut('data-tqtt="' + h(t.k) + '"', h(t.ten) + ' <b>' + (t.so || 0) + '</b>', tqLocTtDot === t.k, false, TQ_MAU_TT_DOT[t.k]);
+    }).join('') + '</div>' : '';
   var than = ds.length ? ds.map(function (d) {
     return '<div class="tqd" data-dot="' + h(d.name) + '" data-ten="' + h(d.ten_dot) + '">' +
-      '<div class="t1">' + h(d.ten_dot) + '</div>' +
-      '<div class="t2">' + h(d.dip || '') + (d.nam ? ' ' + d.nam : '') +
-      ' · ' + h(d.ten_trang_thai || d.trang_thai_dot || '') + '</div>' +
+      '<div class="t1">' + h(d.ten_dot) + tqChipTtDot(d) + '</div>' +
+      '<div class="t2">' + h(d.dip || '') + (d.nam ? ' ' + d.nam : '') + '</div>' +
       '<div class="t3">' +
       '<div><b>' + (d.tong || 0) + '</b>khách</div>' +
       '<div><b>' + (d.da_lh || 0) + '</b>đã liên hệ</div>' +
@@ -101,15 +122,19 @@ async function scrTqDot() {
       '<button class="btn gh" data-nb="' + h(d.name) + '" data-nbten="' + h(d.ten_dot) + '" ' +
       'style="flex:1;margin:0;padding:7px 10px;font-size:13px">🗓️ Nhân bản</button>' +
       '</div></div>';
-  }).join('') : '<div class="emp"><div class="e1">🎁</div>' +
+  }).join('') : dsGoc.length ? '<div class="emp"><div class="e1">🔎</div>' +
+    '<div class="e2">Không có đợt nào ở trạng thái này</div>' +
+    '<div class="e3">Bấm chip Tất cả để xem mọi đợt</div></div>' : '<div class="emp"><div class="e1">🎁</div>' +
     '<div class="e2">Chưa có đợt tặng quà nào</div>' +
     '<div class="e3">Bấm nút cộng ở góc dưới bên phải để mở đợt đầu tiên, ví dụ Trung thu 2026</div></div>';
 
-  var b = frame('Tặng quà khách VIP', than, {
+  var b = frame('Tặng quà khách VIP', chipTt + than, {
     fab: 1,
     onFab: function () { tqd.form = null; go(scrTqLapDot); }
   });
   b.onclick = function (e) {
+    var tt = e.target.closest('[data-tqtt]');
+    if (tt) { tqLocTtDot = tt.getAttribute('data-tqtt') || ''; return scrTqDot(); }
     var nb = e.target.closest('[data-nb]');
     if (nb) return tqNhanBan(nb.dataset.nb, nb.dataset.nbten);
     var sd = e.target.closest('[data-sd]');
