@@ -128,7 +128,7 @@ def _css_ui_b_v707():
 	# Đây chỉ là chốt chữ để luật không bị xoá lặng lẽ. Phép đo thật (nút lấp ô, số hàng, chiều cao thanh đáy,
 	# khe chữ, chip dài) chạy bằng Chromium có CSS: cong_cu/ui_b/kich_ban_707.cjs (Codex #642 P1).
 	la("thanh đáy Vận đơn: nút lấp đủ ô, lề trong 8", "'html.ui-b .vdfoot>.btn{flex:none!important;width:100%!important;max-width:none!important;" in src
-		and "'padding-left:8px!important;padding-right:8px!important}' +" in src, True)
+		and "'padding-left:8px!important;padding-right:8px!important;white-space:nowrap;font-size:var(--ui-fs-15)!important}' +" in src, True)
 	la("thanh đáy Vận đơn: màn từ 600 điểm bốn nút một hàng", "'@media (min-width:600px){html.ui-b .vdfoot{grid-template-columns:repeat(4,1fr)!important}}' +" in src, True)
 	vd = _doc(BEP, "12-van-don.js")
 	foot = [d for d in vd.splitlines() if "nutF.length > 3" in d]

@@ -28394,7 +28394,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '707';
+var APPVER = '708';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -79631,9 +79631,11 @@ function uiBCss() {
     'html.ui-b .btn,html.ui-b .chip{column-gap:.3em}html.ui-b .btn>.uidau,html.ui-b .chip>.uidau{margin-right:4px}' +
     /* v707 (#631 UI111, đo bằng Chromium ở #642): luật nút phụ của .vf (max-width 50%) làm mỗi nút chỉ rộng nửa ô
        lưới. Nút thanh đáy Vận đơn lấp đủ ô; màn từ 600 điểm (máy ngang, máy tính) xếp bốn nút một hàng. Lề trong
-       8 điểm để nhãn "Đối soát COD" nằm một dòng ở khung 360, không bị uiBVfDoc đổi cả thanh thành 4 hàng. */
+       8 điểm để nhãn "Đối soát COD" nằm một dòng ở khung 360, không bị uiBVfDoc đổi cả thanh thành 4 hàng.
+       v708: đo trên site thật 02/12 (phông của máy Mac rộng hơn phông máy chụp) nhãn vẫn gãy ở 360 nên cả thanh
+       thành 4 hàng, cao 249 trên 780. Nhãn không xuống dòng, cỡ 15 (thang chữ) để vừa ô 164 điểm. */
     'html.ui-b .vdfoot>.btn{flex:none!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;' +
-    'padding-left:8px!important;padding-right:8px!important}' +
+    'padding-left:8px!important;padding-right:8px!important;white-space:nowrap;font-size:var(--ui-fs-15)!important}' +
     '@media (min-width:600px){html.ui-b .vdfoot{grid-template-columns:repeat(4,1fr)!important}}' +
     'html.ui-b .btn{display:flex;align-items:center;justify-content:center;min-height:var(--ui-btn-h);padding:8px 24px;' +
     'border-radius:var(--ui-r-999);background:var(--ui-ink);color:#fff;font-family:inherit;font-size:17px;font-weight:600;line-height:1.25;text-align:center}' +
