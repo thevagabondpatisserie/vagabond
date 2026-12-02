@@ -1410,7 +1410,12 @@ def lua_chon_dang_ky(cd, bo_phan):
 	for c in cd["ca"]:
 		if not c.get("hoat_dong") or (c.get("bo_phan") and bo_phan not in c["bo_phan"]):
 			continue
-		ds_diem = [m for m in (c.get("diem") or [d["ma"] for d in diem_dung]) if m in ten_diem] or [""]
+		if c.get("diem"):
+			# Codex #640: ca chỉ áp ở vài điểm mà các điểm đó đều đã tắt thì không đăng ký được (trước đây
+			# rơi thành "không điểm" và Xếp lịch ở điểm khác không thấy để nhận).
+			ds_diem = [m for m in c["diem"] if m in ten_diem]
+		else:
+			ds_diem = [d["ma"] for d in diem_dung] or [""]
 		for m in ds_diem:
 			ra.append({"k": "%s|%s" % (c["ma"], m), "ca": c["ma"], "diem": m, "ten": c["ten"], "gio": "%s - %s" % (c["vao"], c["ra"]),
 				"vao": c["vao"], "ra": c["ra"], "ten_diem": ten_diem.get(m, "")})

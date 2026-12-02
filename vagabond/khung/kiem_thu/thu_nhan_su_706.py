@@ -208,3 +208,13 @@ def _doi_ma_bo_phan():
 	dung("đổi tên xong gọi _doi_ten_kem cùng giao dịch", "_doi_ten_kem(cu_ma, ma)" in src[i:i + 300])
 	k = src[src.index("def _doi_ten_kem"):src.index("def luu(")]
 	dung("_doi_ten_kem đổi tên ở hồ sơ, tài khoản và cài đặt", "set ten_bo_phan=" in k and "set custom_bo_phan=" in k and "cc.doi_ten_bo_phan(cu, ma)" in k)
+
+
+@ca("Codex #640 vòng 2: ca chỉ áp ở điểm đã tắt thì không còn là lựa chọn đăng ký (không rơi thành ca không điểm); ca không giới hạn điểm vẫn theo các điểm đang bật")
+def _ca_diem_tat():
+	ca = lambda ma, diem: {"ma": ma, "ten": ma, "vao": "06:00", "ra": "14:30", "hoat_dong": 1, "diem": diem, "bo_phan": []}
+	cd = _cd(ca=[ca("a", ["dA"]), ca("b", []), ca("c", ["dA", "dB"])],
+		diem=[{"ma": "dA", "ten": "Điểm A", "hoat_dong": 0}, {"ma": "dB", "ten": "Điểm B", "hoat_dong": 1}])
+	la("điểm A tắt", [x["k"] for x in cc.lua_chon_dang_ky(cd, "BP1")], ["b|dB", "c|dB"])
+	cd = _cd(ca=[ca("a", ["dA"]), ca("b", [])], diem=[{"ma": "dA", "ten": "Điểm A", "hoat_dong": 0}])
+	la("không còn điểm nào bật: chỉ ca không giới hạn điểm", [x["k"] for x in cc.lua_chon_dang_ky(cd, "BP1")], ["b|"])
