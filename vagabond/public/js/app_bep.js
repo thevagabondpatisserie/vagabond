@@ -53166,7 +53166,8 @@ async function scrTqDot() {
   }
   var dsGoc = kq.ds || [];
   var ds = tqLocDot(dsGoc, tqLocTtDot);
-  var chipTt = dsGoc.length ? '<div style="display:flex;gap:7px;flex-wrap:wrap;padding:12px 14px 4px">' +
+  /* Hàng chip cuộn ngang, chừa lề hai bên, như hàng chip ở danh sách khách của đợt (Codex #643 P2). */
+  var chipTt = dsGoc.length ? '<div class="vtb">' +
     (kq.chip_tt || []).map(function (t) {
       return posChipNut('data-tqtt="' + h(t.k) + '"', h(t.ten) + ' <b>' + (t.so || 0) + '</b>', tqLocTtDot === t.k, false, TQ_MAU_TT_DOT[t.k]);
     }).join('') + '</div>' : '';
@@ -57379,8 +57380,12 @@ function tdkO(t, id, i, xemDuoc) {
     'border:1.5px solid #e5e7eb;background:#fff">' +
     (xemDuoc ? '<a href="' + h(t.url) + '" target="_blank" rel="noopener" style="display:block;width:100%;height:100%">' + trong + '</a>' : trong) +
     '<button data-tdkxoa="' + h(id) + '|' + i + '" title="Gỡ tệp" ' +
-    'style="position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:999px;border:none;' +
-    'background:rgba(17,24,39,.72);color:#fff;font-size:13px;line-height:1;cursor:pointer">×</button>' +
+    /* v708: vùng bấm 44x44 trong suốt ở góc, chấm tròn 22 là thẻ con (giao diện mới kéo nút thành 44x44, bản cũ
+       tô màu thẳng lên nút nên chấm xoá phình che nửa ảnh). */
+    'style="position:absolute;top:0;right:0;width:44px;height:44px;border:none;background:none;padding:3px;margin:0;' +
+    'display:flex;align-items:flex-start;justify-content:flex-end;cursor:pointer">' +
+    '<span style="display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:999px;' +
+    'background:rgba(17,24,39,.72);color:#fff;font-size:13px;line-height:1">×</span></button>' +
     '</div>' +
     '<div style="font-size:10.5px;color:#98a2b3;margin-top:3px;line-height:1.35;word-break:break-all;' +
     'max-height:28px;overflow:hidden">' + h(t.ten || '') + '</div></div>';
@@ -66456,9 +66461,11 @@ function dbVeDs(tatCa, homNay) {
 /* Công tắc bật tắt (AGENTS 2b: bật tắt dùng công tắc, không hộp tích). */
 function dbCongTac(id, bat, khoa) {
   return '<button type="button" role="switch" id="' + id + '" aria-checked="' + (bat ? 'true' : 'false') + '"' +
-    (khoa ? ' disabled' : '') + ' style="flex:0 0 46px;width:46px;height:28px;border-radius:14px;border:0;padding:0;position:relative;' +
-    'cursor:' + (khoa ? 'default' : 'pointer') + ';background:' + (bat ? '#0d9488' : '#d0d5dd') + '">' +
-    '<span style="position:absolute;top:3px;' + (bat ? 'right:3px' : 'left:3px') + ';width:22px;height:22px;border-radius:50%;background:#fff"></span></button>';
+    (khoa ? ' disabled' : '') + ' style="flex:none;width:52px;height:44px;border:0;background:none;padding:0;' +
+    'cursor:' + (khoa ? 'default' : 'pointer') + '">' +
+    /* v708: rãnh là thẻ con, nút là vùng bấm 52x44 trong suốt (giao diện mới kéo nút cao 44 làm méo rãnh). */
+    '<span style="display:block;position:relative;width:46px;height:28px;border-radius:14px;margin:auto;background:' + (bat ? '#0d9488' : '#d0d5dd') + '">' +
+    '<span style="position:absolute;top:3px;' + (bat ? 'right:3px' : 'left:3px') + ';width:22px;height:22px;border-radius:50%;background:#fff"></span></span></button>';
 }
 function dbDatCongTac(nut, bat) {
   nut.setAttribute('aria-checked', bat ? 'true' : 'false');
@@ -66711,9 +66718,12 @@ function crmNutChon(attr, ic, chu, dis, phu) {
     (dis ? '' : '<span style="flex:0 0 auto;color:#98a2b3;font-size:20px">&#8250;</span>') + '</button>';
 }
 function crmCongTac(attr, bat) {
-  return '<button type="button" role="switch" ' + attr + ' aria-checked="' + (bat ? 'true' : 'false') + '" style="flex:0 0 50px;width:50px;height:30px;' +
-    'border-radius:15px;border:0;padding:0;position:relative;cursor:pointer;background:' + (bat ? '#12a150' : '#d0d5dd') + '">' +
-    '<span style="position:absolute;top:3px;' + (bat ? 'right:3px' : 'left:3px') + ';width:24px;height:24px;border-radius:50%;background:#fff"></span></button>';
+  /* v708 (anh Việt 02/12, ảnh Tin Zalo tự động): nút là vùng bấm 52x44 trong suốt, rãnh công tắc là thẻ con.
+     Bản cũ tô màu thẳng lên nút 50x30; giao diện mới kéo mọi nút cao 44 nên rãnh thành khối 50x44 méo. */
+  return '<button type="button" role="switch" ' + attr + ' aria-checked="' + (bat ? 'true' : 'false') + '" style="flex:none;width:52px;height:44px;' +
+    'border:0;background:none;padding:0;cursor:pointer">' +
+    '<span style="display:block;position:relative;width:50px;height:30px;border-radius:15px;margin:auto;background:' + (bat ? '#12a150' : '#d0d5dd') + '">' +
+    '<span style="position:absolute;top:3px;' + (bat ? 'right:3px' : 'left:3px') + ';width:24px;height:24px;border-radius:50%;background:#fff"></span></span></button>';
 }
 function crmDatCongTac(nut, bat) {
   nut.setAttribute('aria-checked', bat ? 'true' : 'false');

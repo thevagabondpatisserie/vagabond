@@ -226,5 +226,39 @@ def _tang_qua_chip_tt_v708():
 	la("chip thẻ đợt: chữ có dấu từ máy chủ, màu theo mã", "Đang chạy" in k["chip"] and "#15803d" in k["chip"] and "#b45309" in k["chip_c"], True)
 	la("màn không tự viết chữ trạng thái: không còn 'Đang chạy' ngoài câu nhắc xuất hoá đơn",
 		[x.strip()[:40] for x in src.splitlines() if "'Đang chạy'" in x or "ten: 'Nháp'" in x], [])
+	la("hàng chip trạng thái đợt là hàng cuộn ngang vtb, không xuống dòng (AGENTS.md bep, Codex #643 P2)",
+		"var chipTt = dsGoc.length ? '<div class=\"vtb\">' +" in src, True)
 	la("màn vẽ hàng chip từ kq.chip_tt bằng posChipNut kèm số, bấm chip vẽ lại màn",
 		"(kq.chip_tt || []).map(" in src and "h(t.ten) + ' <b>' + (t.so || 0) + '</b>'" in src and "tqLocTtDot = tt.getAttribute('data-tqtt') || ''" in src, True)
+
+
+@ca("v708 (ảnh Tin Zalo tự động 02/12): mọi công tắc dạng rãnh trong bep/ là nút vùng bấm trong suốt cao 44, rãnh là thẻ con; không còn nút tô màu thẳng với chiều cao dưới 44 bề rộng dưới 60 (giao diện mới kéo cao 44 làm méo); nút gỡ tệp đính kèm cũng vậy")
+def _cong_tac_khong_meo_v708():
+	sai, dem = [], 0
+	for ten in sorted(os.listdir(BEP)):
+		if not ten.endswith(".js"):
+			continue
+		dong = _doc(BEP, ten).split("\n")
+		for i, d in enumerate(dong):
+			if "<button" not in d:
+				continue
+			doan = d + (dong[i + 1] if i + 1 < len(dong) else "")
+			for m in re.finditer(r'<button[^>]*?style="([^"]*)', doan):
+				st = m.group(1)
+				cao = re.search(r"(?<![-\w])height:(\d+)px", st)
+				rong = re.search(r"(?<![-\w])width:(\d+)px", st)
+				if not (cao and rong):
+					continue
+				c, r = int(cao.group(1)), int(rong.group(1))
+				if 'role="switch"' in doan and r <= 60:
+					dem += 1
+				# Nút nhỏ KHÔNG vuông (rãnh công tắc, chấm tròn 22) mà tô nền thẳng lên nút: bị kéo cao 44 thành méo.
+				# Nút vuông 36, 38 được kéo đều thành 44x44 nên không tính.
+				if c < 44 and r < 60 and (c != r or c < 30) and "background:none" not in st and "background:transparent" not in st:
+					if abs(c - r) > 6 or c < 30:
+						sai.append("%s:%d %sx%s" % (ten, i + 1, r, c))
+	la("không còn nút nhỏ tô nền thẳng bị kéo méo", sai, [])
+	la("đã quét thấy các công tắc dạng rãnh (không quét trượt)", dem >= 5, True)
+	tdk = _doc(BEP, "43-tep-dinh-kem.js")
+	la("nút gỡ tệp: vùng bấm 44x44 trong suốt, chấm 22 là thẻ con",
+		"top:0;right:0;width:44px;height:44px;border:none;background:none" in tdk and "width:22px;height:22px;border-radius:999px;' +" in tdk, True)

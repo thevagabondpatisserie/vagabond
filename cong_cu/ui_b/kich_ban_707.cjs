@@ -213,6 +213,10 @@ module.exports.push({ ten: 'v708-tang-qua-dot', cho: '.gwrap',
         if (!/\d$/.test(x.innerText.trim())) loi.push('chip "' + x.innerText.trim() + '" thiếu số');
         if (bat && x.getBoundingClientRect().height < 44) loi.push('chip cao ' + Math.round(x.getBoundingClientRect().height));
       });
+      /* Codex #643 P2: hàng chip cuộn ngang, bốn chip cùng một hàng, không xuống dòng. */
+      if (c.length && Math.abs(c[0].getBoundingClientRect().top - c[c.length - 1].getBoundingClientRect().top) > 2) loi.push('hàng chip trạng thái xuống dòng');
+      var hang = c.length ? c[0].parentNode : null;
+      if (hang && getComputedStyle(hang).overflowX === 'visible') loi.push('hàng chip không cuộn ngang');
       var the = document.querySelectorAll('.tqd');
       if (the.length !== 2) loi.push('có ' + the.length + ' thẻ đợt');
       Array.prototype.slice.call(the).forEach(function (x) {
@@ -220,4 +224,34 @@ module.exports.push({ ten: 'v708-tang-qua-dot', cho: '.gwrap',
       });
       return loi;
     }, !!bat);
+  } });
+
+/* v708 (anh Việt 02/12, ảnh Tin Zalo tự động): công tắc và nút gỡ tệp không bị giao diện mới kéo méo. Dựng nút
+   bằng chính hàm của app (crmCongTac, dbCongTac, tdkO) trong một màn đang mở rồi đo rãnh và vùng bấm. */
+module.exports.push({ ten: 'v708-cong-tac', cho: '.gwrap',
+  du_lieu: { 'vagabond.tang_qua.ds_dot': { message: { ds: [], chip_tt: [] } } },
+  mo: async function (t) { await moMan(t, 'tặng quà', 'Tặng quà khách VIP'); await t.waitForTimeout(300); },
+  kiem: async function (t) {
+    /* Hàm của app nằm trong vỏ kín nên cắt nguyên thân từ nguồn bep/ rồi dựng chuỗi HTML ở node. */
+    var fs = require('fs'), path = require('path');
+    var BEP = path.resolve(__dirname, '..', '..', 'vagabond', 'public', 'js', 'bep');
+    function cat(tep, ten) { var m = fs.readFileSync(path.join(BEP, tep), 'utf8'); var i = m.indexOf('\nfunction ' + ten + '('); return m.slice(i + 1, m.indexOf('\n}\n', i) + 2); }
+    var dung = new Function(cat('58-crm.js', 'crmCongTac') + cat('57-dat-ban.js', 'dbCongTac') +
+      'return crmCongTac(\'data-thu="1"\', true) + crmCongTac(\'data-thu="2"\', false) + dbCongTac("thuDb1", true, false) + dbCongTac("thuDb2", false, true);');
+    return t.evaluate(function (html) {
+      var loi = [];
+      var o = document.createElement('div');
+      o.id = 'thuCongTac';
+      o.style.cssText = 'display:flex;gap:16px;padding:16px;align-items:center';
+      o.innerHTML = html;
+      (document.querySelector('#vgb .gwrap') || document.querySelector('#vgb')).appendChild(o);
+      Array.prototype.slice.call(o.querySelectorAll('button[role=switch]')).forEach(function (b, i) {
+        var r = b.getBoundingClientRect(), ranh = b.firstElementChild.getBoundingClientRect(), nut = b.firstElementChild.firstElementChild.getBoundingClientRect();
+        if (r.height < 44 || r.width < 44) loi.push('công tắc ' + i + ': vùng bấm ' + Math.round(r.width) + 'x' + Math.round(r.height));
+        if (ranh.height > 32 || ranh.width / ranh.height < 1.5) loi.push('công tắc ' + i + ': rãnh méo ' + Math.round(ranh.width) + 'x' + Math.round(ranh.height));
+        if (Math.abs((nut.top + nut.bottom) / 2 - (ranh.top + ranh.bottom) / 2) > 1) loi.push('công tắc ' + i + ': núm lệch khỏi giữa rãnh');
+        if (getComputedStyle(b).backgroundColor !== 'rgba(0, 0, 0, 0)') loi.push('công tắc ' + i + ': nút còn tô nền');
+      });
+      return loi;
+    }, dung());
   } });

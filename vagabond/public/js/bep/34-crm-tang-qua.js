@@ -99,7 +99,8 @@ async function scrTqDot() {
   }
   var dsGoc = kq.ds || [];
   var ds = tqLocDot(dsGoc, tqLocTtDot);
-  var chipTt = dsGoc.length ? '<div style="display:flex;gap:7px;flex-wrap:wrap;padding:12px 14px 4px">' +
+  /* Hàng chip cuộn ngang, chừa lề hai bên, như hàng chip ở danh sách khách của đợt (Codex #643 P2). */
+  var chipTt = dsGoc.length ? '<div class="vtb">' +
     (kq.chip_tt || []).map(function (t) {
       return posChipNut('data-tqtt="' + h(t.k) + '"', h(t.ten) + ' <b>' + (t.so || 0) + '</b>', tqLocTtDot === t.k, false, TQ_MAU_TT_DOT[t.k]);
     }).join('') + '</div>' : '';

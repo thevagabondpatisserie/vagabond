@@ -72,9 +72,12 @@ function crmNutChon(attr, ic, chu, dis, phu) {
     (dis ? '' : '<span style="flex:0 0 auto;color:#98a2b3;font-size:20px">&#8250;</span>') + '</button>';
 }
 function crmCongTac(attr, bat) {
-  return '<button type="button" role="switch" ' + attr + ' aria-checked="' + (bat ? 'true' : 'false') + '" style="flex:0 0 50px;width:50px;height:30px;' +
-    'border-radius:15px;border:0;padding:0;position:relative;cursor:pointer;background:' + (bat ? '#12a150' : '#d0d5dd') + '">' +
-    '<span style="position:absolute;top:3px;' + (bat ? 'right:3px' : 'left:3px') + ';width:24px;height:24px;border-radius:50%;background:#fff"></span></button>';
+  /* v708 (anh Việt 02/12, ảnh Tin Zalo tự động): nút là vùng bấm 52x44 trong suốt, rãnh công tắc là thẻ con.
+     Bản cũ tô màu thẳng lên nút 50x30; giao diện mới kéo mọi nút cao 44 nên rãnh thành khối 50x44 méo. */
+  return '<button type="button" role="switch" ' + attr + ' aria-checked="' + (bat ? 'true' : 'false') + '" style="flex:none;width:52px;height:44px;' +
+    'border:0;background:none;padding:0;cursor:pointer">' +
+    '<span style="display:block;position:relative;width:50px;height:30px;border-radius:15px;margin:auto;background:' + (bat ? '#12a150' : '#d0d5dd') + '">' +
+    '<span style="position:absolute;top:3px;' + (bat ? 'right:3px' : 'left:3px') + ';width:24px;height:24px;border-radius:50%;background:#fff"></span></span></button>';
 }
 function crmDatCongTac(nut, bat) {
   nut.setAttribute('aria-checked', bat ? 'true' : 'false');
