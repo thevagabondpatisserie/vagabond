@@ -180,6 +180,60 @@ def hien_duoc(ban_ghi):
 	return bool(ban_ghi) and ban_ghi.get("trang_thai") == DANG_HIEN and bool(doc_anh(ban_ghi.get("anh")))
 
 
+# v708: ba ô SEO Marketing ghi ở thẻ Bánh, cho trang riêng /mon của bánh.
+O_SEO = ["seo_tieu_de", "seo_mo_ta", "duong_link"]
+TRAN_SEO_TIEU_DE, TRAN_SEO_MO_TA = 140, 300
+
+
+def kiem_seo(tieu_de, mo_ta, duong, the_khac=()):
+	"""THUẦN: kiểm ba ô SEO của một thẻ Bánh trước khi lưu, trả {ô: giá trị} của
+	những ô được gửi (None là không gửi). the_khac: [{ten, duong_link}] của các thẻ
+	khác, để hai bánh không trùng đường link. Sai thì ValueError kèm cách sửa."""
+	from vagabond.google_merchant import chuan_duong
+
+	ra = {}
+	if tieu_de is not None:
+		ra["seo_tieu_de"] = " ".join(str(tieu_de).split())
+		if len(ra["seo_tieu_de"]) > TRAN_SEO_TIEU_DE:
+			raise ValueError("Tiêu đề trên Google tối đa %d ký tự." % TRAN_SEO_TIEU_DE)
+	if mo_ta is not None:
+		ra["seo_mo_ta"] = " ".join(str(mo_ta).split())
+		if len(ra["seo_mo_ta"]) > TRAN_SEO_MO_TA:
+			raise ValueError("Mô tả trên Google tối đa %d ký tự." % TRAN_SEO_MO_TA)
+	if duong is not None:
+		d = str(duong).strip()
+		if d and not chuan_duong(d):
+			raise ValueError("Đường link chỉ gồm chữ thường không dấu, số và gạch nối, 3 tới 80 ký tự, ví dụ classic-panettone.")
+		trung = next((x for x in the_khac or () if d and (x.get("duong_link") or "") == d), None)
+		if trung:
+			raise ValueError("Đường link %s đang dùng cho bánh %s. Mỗi bánh một đường link riêng." % (d, trung.get("ten") or ""))
+		ra["duong_link"] = d
+	return ra
+
+
+def seo_theo_ma_tu(ds):
+	"""THUẦN: [{khoa, ma_hang, seo_tieu_de, seo_mo_ta, duong_link}] của các thẻ Bánh
+	thành {mã hàng: {the, tieu_de, mo_ta, duong}}. Mã nằm ở hai thẻ thì thẻ đầu giữ."""
+	ra = {}
+	for x in ds or []:
+		for ma in tach_dong(x.get("ma_hang")):
+			ra.setdefault(ma, {"the": x.get("khoa") or "", "tieu_de": x.get("seo_tieu_de") or "",
+				"mo_ta": x.get("seo_mo_ta") or "", "duong": x.get("duong_link") or ""})
+	return ra
+
+
+def seo_theo_ma():
+	"""Ba ô SEO của mọi thẻ Bánh theo mã hàng, cho trang /mon, tệp gửi Google và sơ
+	đồ trang. Bảng chưa có hoặc đọc lỗi thì {} (trang dùng tên bánh và link theo mã)."""
+	if not _bang_co():
+		return {}
+	try:
+		return seo_theo_ma_tu(frappe.get_all(DT, fields=["khoa", "ma_hang"] + O_SEO, limit_page_length=0, ignore_permissions=True))
+	except Exception:
+		frappe.log_error(title="Bánh trên web: không đọc được ô SEO của thẻ Bánh", message=frappe.get_traceback())
+		return {}
+
+
 def ap_nhom(ds_nhom, so_ghi):
 	"""THUẦN: trả các nhóm bánh khách được thấy, đã mang ảnh, mô tả, tầng hương
 	vị của bản ghi web. Nhóm chưa có bản ghi, Chờ ảnh, Đã ẩn hay không ảnh bị
@@ -307,7 +361,7 @@ def so_ghi():
 	if not dang_dung():
 		return None
 	try:
-		ds = frappe.get_all(DT, fields=["name", "khoa", "ten", "trang_thai", "anh", "mo_ta", "tang", "di_ung", "bao_quan", "kem_theo", "ma_hang"],
+		ds = frappe.get_all(DT, fields=["name", "khoa", "ten", "trang_thai", "anh", "mo_ta", "tang", "di_ung", "bao_quan", "kem_theo", "ma_hang"] + O_SEO,
 			limit_page_length=0, ignore_permissions=True)
 	except Exception:
 		frappe.log_error(title="Bánh trên web: không đọc được bảng", message=frappe.get_traceback())
@@ -447,6 +501,8 @@ def _the(bg, sizes=None):
 		"mo_ta": bg.get("mo_ta") or "", "tang": bg.get("tang") or "",
 		"di_ung": bg.get("di_ung") or "", "bao_quan": bg.get("bao_quan") or "", "ma_hang": tach_dong(bg.get("ma_hang")),
 		"kem_theo": doc_kem(bg.get("kem_theo")), "loai": bg.get("loai") or "",
+		# v708: ba ô SEO của trang riêng /mon của bánh (áp cho size lớn của thẻ).
+		"seo_tieu_de": bg.get("seo_tieu_de") or "", "seo_mo_ta": bg.get("seo_mo_ta") or "", "duong_link": bg.get("duong_link") or "",
 		"sizes": sizes or [], "dua_luc": str(bg.get("dua_luc") or ""), "mua_vu": 1 if bg.get("mua_vu") else 0}
 
 
@@ -486,7 +542,7 @@ def ds_bien_tap():
 	_kiem_marketing()
 	if not _bang_co():
 		return {"banh": [], "dem": {}}
-	ds = frappe.get_all(DT, fields=["khoa", "ten", "trang_thai", "anh", "mo_ta", "tang", "di_ung", "bao_quan", "kem_theo", "ma_hang", "dua_luc", "mua_vu"],
+	ds = frappe.get_all(DT, fields=["khoa", "ten", "trang_thai", "anh", "mo_ta", "tang", "di_ung", "bao_quan", "kem_theo", "ma_hang", "dua_luc", "mua_vu"] + O_SEO,
 		limit_page_length=0, ignore_permissions=True)
 	sz = _sizes({m for x in ds for m in tach_dong(x.ma_hang)})
 	if any(x.mua_vu for x in ds):
@@ -536,7 +592,8 @@ def them_anh(khoa=None, url=None):
 
 
 @frappe.whitelist(methods=["POST"])
-def luu(khoa=None, anh=None, mo_ta="", tang="", trang_thai=None, di_ung=None, bao_quan=None, kem_theo=None):
+def luu(khoa=None, anh=None, mo_ta="", tang="", trang_thai=None, di_ung=None, bao_quan=None, kem_theo=None,
+		seo_tieu_de=None, seo_mo_ta=None, duong_link=None):
 	"""Lưu một bánh: thứ tự ảnh (ảnh đầu là ảnh bìa), mô tả, tầng hương vị,
 	Hiện trên web, đồ kèm theo mỗi bánh. Lưu là khách thấy ngay.
 
@@ -577,6 +634,16 @@ def luu(khoa=None, anh=None, mo_ta="", tang="", trang_thai=None, di_ung=None, ba
 		if len(str(gia_tri)) > 1000:
 			frappe.throw("Dị ứng và Bảo quản mỗi ô tối đa 1.000 ký tự.")
 		bg.set(o_ten, str(gia_tri).strip())
+	# v708 (anh Việt 02/12/2026): ba ô SEO của trang riêng /mon. Màn cũ chưa gửi (None)
+	# thì giữ nguyên; gửi chuỗi rỗng là xoá. Sai thì báo ngay, không lặng lẽ bỏ qua.
+	if seo_tieu_de is not None or seo_mo_ta is not None or duong_link is not None:
+		khac = [] if duong_link is None else frappe.get_all(DT, filters={"name": ["!=", bg.name], "duong_link": ["!=", ""]},
+			fields=["ten", "duong_link"], limit_page_length=0, ignore_permissions=True)
+		try:
+			for o_ten, gia_tri in kiem_seo(seo_tieu_de, seo_mo_ta, duong_link, khac).items():
+				bg.set(o_ten, gia_tri)
+		except ValueError as e:
+			frappe.throw(str(e))
 	bg.trang_thai = tt if moi else CHO_ANH
 	# v693: thẻ nội dung của bánh mùa vụ không chờ ảnh, không quyết việc hiện bánh
 	# (bánh hiện theo Mùa vụ); giữ Đã ẩn để không vào danh sách nhắc Marketing.

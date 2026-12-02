@@ -1367,7 +1367,7 @@
   let BB = null, bTai = false, banhChon = '', banhLoc = '', banhTim = '', bSua = null, bGoc = '', bBao = '';
   function banhDangChon() { return BB && BB.banh.find(x => x.khoa === banhChon) || null; }
   /* v697: kem null là bánh đang theo bộ đồ kèm mặc định; mảng (kể cả rỗng) là Marketing đã chọn riêng. */
-  function banSua(x) { return x ? {anh: x.anh.map(a => ({url: a.url})), mo_ta: x.mo_ta || '', tang: x.tang || '', di_ung: x.di_ung || '', bao_quan: x.bao_quan || '', hien: x.trang_thai === DANG_HIEN,
+  function banSua(x) { return x ? {anh: x.anh.map(a => ({url: a.url})), mo_ta: x.mo_ta || '', tang: x.tang || '', di_ung: x.di_ung || '', bao_quan: x.bao_quan || '', seo_tieu_de: x.seo_tieu_de || '', seo_mo_ta: x.seo_mo_ta || '', duong_link: x.duong_link || '', hien: x.trang_thai === DANG_HIEN,
     kem: Array.isArray(x.kem_theo) ? x.kem_theo.map(e => ({ma: e.ma, size: e.size || ''})) : null} : null; }
   function moBanh(x) {
     banhChon = x ? x.khoa : ''; bBao = '';
@@ -1491,6 +1491,16 @@
       o('Thành phần dễ gây dị ứng', bSua.di_ung, v => { bSua.di_ung = v; }, {nhieuDong: true, dong: 3, ten: 'di_ung_banh', goi: 'Sữa, trứng, gluten, các loại hạt', chu: 'Khách thấy dưới phần mô tả bánh. Để trống thì trang đặt bánh không hiện mục này.'}),
       o('Bảo quản và sử dụng', bSua.bao_quan, v => { bSua.bao_quan = v; }, {nhieuDong: true, dong: 3, ten: 'bao_quan_banh', goi: 'Giữ lạnh 2 đến 6 độ C, dùng trong ngày', chu: 'Khách thấy dưới phần mô tả bánh. Để trống thì trang đặt bánh không hiện mục này.'}));
     g.append(haiThem);
+    /* v708 (anh Việt 02/12/2026): ba ô SEO của trang riêng thevagabondpatisserie.com/mon/<link>.
+       Chỉ bánh mùa vụ có trang riêng; bánh nhiều size thì áp cho trang của size lớn. */
+    if (x.mua_vu) {
+      const seo = tao('div', 'bt-hai-cot'); seo.dataset.seoBanh = '1';
+      seo.append(
+        o('Tiêu đề trên Google', bSua.seo_tieu_de, v => { bSua.seo_tieu_de = v; }, {ten: 'seo_tieu_de_banh', goi: 'Classic Panettone ủ men tự nhiên · The Vagabond Pâtisserie', chu: 'Dòng tiêu đề Google hiện cho trang riêng của bánh. Nên dưới 60 ký tự. Để trống: tên bánh · The Vagabond Pâtisserie.'}),
+        o('Đường link trang bánh', bSua.duong_link, v => { bSua.duong_link = v; }, {ten: 'duong_link_banh', goi: 'classic-panettone', chu: 'Chữ thường không dấu, số và gạch nối. Trang bánh sẽ là /mon/<đường link>; link cũ theo mã tự chuyển sang. Để trống: link theo mã.'}));
+      g.append(seo);
+      g.append(o('Mô tả trên Google', bSua.seo_mo_ta, v => { bSua.seo_mo_ta = v; }, {nhieuDong: true, dong: 3, ten: 'seo_mo_ta_banh', goi: 'Panettone ủ men tự nhiên, bơ AOP Échiré. Đặt online tại The Vagabond Pâtisserie TP.HCM.', chu: 'Đoạn mô tả Google hiện dưới tiêu đề. Nên 120 tới 160 ký tự. Khách vào trang không thấy đoạn này. Bánh nhiều size: ba ô này áp cho trang của size lớn.'}));
+    }
     g.append(oKemTheo(x));
     if (x.mua_vu) {
       const ghi = tao('p', 'bt-chu-phu', 'Bánh mùa vụ: khách thấy bánh này trong tab In season khi Mùa vụ đang bán, không cần bật Hiện trên web. Ô nào để trống thì trang đặt bánh không hiện mục đó. Với Panettone, ô Tầng hương vị hiện trên web là Nguyên liệu chính, mỗi dòng một nguyên liệu. Chưa thêm ảnh ở đây thì web dùng ảnh của hồ sơ món.');
@@ -1643,7 +1653,7 @@
        mốc "đã lưu" sang bản máy chủ vừa nhận; không thay cả bản sửa. */
     const sua = bSua, gui = JSON.stringify(bSua);
     try {
-      BB = await api('luu', {khoa: khoaBanh, anh: sua.anh, mo_ta: sua.mo_ta, tang: sua.tang, di_ung: sua.di_ung, bao_quan: sua.bao_quan, trang_thai: sua.hien ? DANG_HIEN : DA_AN,
+      BB = await api('luu', {khoa: khoaBanh, anh: sua.anh, mo_ta: sua.mo_ta, tang: sua.tang, di_ung: sua.di_ung, bao_quan: sua.bao_quan, seo_tieu_de: sua.seo_tieu_de, seo_mo_ta: sua.seo_mo_ta, duong_link: sua.duong_link, trang_thai: sua.hien ? DANG_HIEN : DA_AN,
         kem_theo: Array.isArray(sua.kem) ? sua.kem : ''}, 'banh_web');
       if (B) B.banh_cho_anh = (BB.dem || {})[CHO_ANH] || 0;
       const x = BB.banh.find(y => y.khoa === khoaBanh) || null;

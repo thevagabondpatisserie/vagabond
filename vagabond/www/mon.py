@@ -16,19 +16,26 @@ def get_context(context):
 	frappe.local.no_cache = 1
 	context.no_cache = 1
 	ma = frappe.form_dict.get("ma")
-	m = gm.tim(gm.mon_dua_google(), ma)
+	# v708: bánh mở được bằng link Marketing đặt ở Biên tập web; link theo mã của
+	# bánh đã có link riêng thì chuyển hẳn (301) sang link riêng, không mất khách bấm link cũ.
+	m, chuyen = gm.tim_trang(gm.mon_dua_google(), ma)
 	if not m:
 		raise frappe.PageDoesNotExistError
+	if chuyen:
+		frappe.local.flags.redirect_location = gm.duong_cua(m, goc="")
+		raise frappe.Redirect
 	e = trang_khach._e
 	context.ten = e(m["ten"])
 	context.mo_ta = e(m["mo_ta"])
-	context.mo_ta_ngan = e(m["mo_ta"][:160])
+	# v708: title sửa "Buche" thành "Bûche"; mô tả cho Google lấy ô riêng nếu đã điền.
+	context.tieu_de = e(gm.tieu_de_trang(m))
+	context.mo_ta_ngan = e(gm.mo_ta_trang(m))
 	context.anh = e(m["anh"])
 	context.gia = e(gm.chu_gia(m["gia"]))
 	context.tinh_trang = e(gm.chu_tinh_trang(m))
 	context.con = m["con"]
 	context.nhom = e(gm.TEN_NGUON.get(m["nguon"], ""))
-	context.duong = e(gm.duong_mon(m["ma"]))
+	context.duong = e(gm.duong_cua(m))
 	context.json_ld = gm.json_ld(m)
 	context.chan_trang = trang_khach.chan_trang_html(
 		don_web.PHAP_NHAN, don_web.lien_he(), noi_dung_web.chinh_sach_dang_hien())
