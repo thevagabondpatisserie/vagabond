@@ -134,11 +134,12 @@ def mo_ta_trang(m):
 def tim_theo_duong(ds, doan):
 	"""THUẦN: bánh ứng với trang /in-season/<đoạn> của trang đặt bánh. Đoạn là mã
 	hàng (thẻ một size) hoặc khoá của thẻ gộp nhiều size; thẻ gộp thì lấy size
-	đứng đầu danh sách. Không thấy thì None."""
+	lớn (giá cao nhất), đúng size trang đặt bánh xếp đầu. Không thấy thì None."""
 	doan = str(doan or "").strip()
 	if not doan:
 		return None
-	return tim(ds, doan) or next((m for m in ds or [] if m.get("khoa_nhom") == doan), None)
+	cung = [m for m in ds or [] if m.get("khoa_nhom") == doan]
+	return tim(ds, doan) or (max(cung, key=lambda m: m["gia"]) if cung else None)
 
 
 def nhan_tang(m):

@@ -144,8 +144,8 @@ def _trang_mon():
 
 HANG = {"mon": [
 	{"ma": "BASS-THU-1", "ten": "Bánh Ours Buche", "gia": 780000, "anh": "/files/a.jpg", "het": 0, "ruot": "", "loai": "buche", "mo_ta_google": ""},
-	{"ma": "BASS-THU-2", "ten": "Bánh Panettone Thử", "gia": 680000, "anh": "/files/b.jpg", "het": 1, "ruot": "Ruột hộp", "loai": "panettone"},
-	{"ma": "BASS-THU-3", "ten": "Bánh Panettone Thử Mini", "gia": 280000, "anh": "/files/c.jpg", "het": 0, "ruot": "", "loai": "panettone"}],
+	{"ma": "BASS-THU-3", "ten": "Bánh Panettone Thử Mini", "gia": 280000, "anh": "/files/c.jpg", "het": 0, "ruot": "", "loai": "panettone"},
+	{"ma": "BASS-THU-2", "ten": "Bánh Panettone Thử", "gia": 680000, "anh": "/files/b.jpg", "het": 1, "ruot": "Ruột hộp", "loai": "panettone"}],
 	"nhom": [
 	{"khoa": "BASS-THU-1", "ten": "Bánh Ours Buche", "loai": "buche", "mo_ta": "Khúc gỗ chocolate ôm gấu mẹ, nhận tại 9 Trần Cao Vân, Quận 1.",
 		"tang": ["Ganache tiramisu", " ", "Crémeux Pistachio"], "di_ung": "Sữa, trứng, hạt", "bao_quan": "Giữ lạnh 2 đến 4 độ", "sizes": [{"ma": "BASS-THU-1"}]},
@@ -164,7 +164,7 @@ def _the_banh():
 	dung("thẻ chưa có mô tả, không có ruột: câu mẫu chung", "Phường Sài Gòn" in p3["mo_ta"])
 	la("hết hàng vẫn giữ đúng tình trạng", (b["con"], p["con"]), (gm.CON, gm.HET))
 	la("mỗi size mang khoá thẻ của trang /in-season", (b["khoa_nhom"], p["khoa_nhom"], p3["khoa_nhom"]), ("BASS-THU-1", "panettone-thu", "panettone-thu"))
-	la("mùa không có nhóm nào (dữ liệu cũ) vẫn ra danh sách", [m["ma"] for m in gm.mon_theo_mua({"mon": HANG["mon"]})], ["BASS-THU-1", "BASS-THU-2", "BASS-THU-3"])
+	la("mùa không có nhóm nào (dữ liệu cũ) vẫn ra danh sách", [m["ma"] for m in gm.mon_theo_mua({"mon": HANG["mon"]})], ["BASS-THU-1", "BASS-THU-3", "BASS-THU-2"])
 	la("không có mùa", gm.mon_theo_mua({"co": 0, "mon": []}), [])
 	dung("dữ liệu Product gửi Google dùng cùng mô tả", json.loads(gm.json_ld(b))["description"] == b["mo_ta"])
 	mau = (GOC / "vagabond/www/mon.html").read_text()
@@ -190,7 +190,7 @@ def _trang_tung_banh():
 	dung("hai trang không trùng tiêu đề, mô tả", a["title"] != b["title"] and a["description"] != b["description"])
 	la("canonical về trang /mon của đúng mã", (a["url"], b["url"]), ("https://thevagabondpatisserie.com/mon/BASS-THU-1", "https://thevagabondpatisserie.com/mon/BASS-THU-2"))
 	dung("ảnh xem trước là ảnh bánh", a["image"].endswith("/files/a.jpg"))
-	la("thẻ gộp nhiều size: lấy size đứng đầu", (g["title"], g["url"]), ("Bánh Panettone Thử · The Vagabond Pâtisserie", "https://thevagabondpatisserie.com/mon/BASS-THU-2"))
+	la("thẻ gộp nhiều size: lấy size lớn dù bản mini đứng trước trong danh sách", (g["title"], g["url"]), ("Bánh Panettone Thử · The Vagabond Pâtisserie", "https://thevagabondpatisserie.com/mon/BASS-THU-2"))
 	la("đường không ứng với bánh nào: giữ chữ của mùa và đường của chính trang", (la_["title"], la_["url"]), (TD, "https://thevagabondpatisserie.com/in-season/khong-co"))
 	la("trang /in-season chung không đổi", (chung["title"], chung["url"]), (TD, "https://thevagabondpatisserie.com/in-season"))
 	dung("dữ liệu tiệm (Bakery) vẫn dùng ảnh của tiệm", "og-banh.jpg" in a["ld_json"])
