@@ -9,7 +9,7 @@ Phần dựng chuỗi XML là THUẦN để kiểm không cần site.
 """
 from xml.sax.saxutils import escape
 
-from vagabond.google_merchant import duong_mon
+from vagabond.google_merchant import duong_cua
 
 GOC = "https://thevagabondpatisserie.com"
 
@@ -47,7 +47,7 @@ def trang_mon(ds):
 		ma = str((m or {}).get("ma") or "").strip()
 		if ma and ma not in da:
 			da.add(ma)
-			ra.append((duong_mon(ma, goc=""), UU_TIEN_MON))
+			ra.append((duong_cua(dict(m, ma=ma), goc=""), UU_TIEN_MON))
 	return tuple(ra)
 
 

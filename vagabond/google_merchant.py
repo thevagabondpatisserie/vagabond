@@ -37,9 +37,8 @@ CON, HET, DAT_TRUOC = "in_stock", "out_of_stock", "preorder"
 CHU_CON = {CON: "Đang nhận đặt", HET: "Đã hết đợt này", DAT_TRUOC: "Sắp mở đặt"}
 TRAN_TEN, TRAN_MO_TA = 150, 5000
 TRAN_MO_TA_GG = 300
-SO_TANG, TRAN_DONG, TRAN_DOAN = 12, 200, 1000
 # v706 (anh Việt 02/12/2026): câu mô tả cho Google anh soạn riêng cho bánh mùa Giáng
-# sinh 2026. Ô "Mô tả trên Google" ở dòng Mùa vụ đã điền thì thắng bảng này.
+# sinh 2026. Ô "Mô tả trên Google" ở Biên tập web đã ghi thì thắng bảng này.
 MO_TA_GG_SOAN_SAN = {
 	"BASS00061": "Classic Panettone ủ men tự nhiên, bơ AOP Échiré, vỏ cam ngâm vanilla và nho khô tẩm rum. Công thức cổ điển vùng Milano, đặt online tại The Vagabond Pâtisserie TP.HCM.",
 	"BASS00062": "Classic Panettone bản Mini 250gr, ủ men tự nhiên, bơ AOP, vỏ cam vanilla và nho khô tẩm rum. Món quà Giáng sinh nhỏ xinh từ The Vagabond Pâtisserie TP.HCM.",
@@ -80,7 +79,7 @@ def gop_mon(nhom, goc=GOC):
 	nhom: các danh sách [{"ma", "ten", "mo_ta", "anh", "gia", "con", "tu_luc", "nguon"}],
 	nhóm đứng trước thắng khi trùng mã. Bỏ bánh không có giá, không có ảnh thật
 	(Google từ chối ảnh nền), không có tên."""
-	ra, da = [], set()
+	ra, da, duong_da_dung = [], set(), set()
 	for ds in nhom or []:
 		for m in ds or []:
 			m = m or {}
@@ -101,14 +100,15 @@ def gop_mon(nhom, goc=GOC):
 			ra.append({"ma": ma, "ten": ten, "mo_ta": chu_google(str(m.get("mo_ta") or "").strip() or mo_ta_mac_dinh(ten))[:TRAN_MO_TA],
 				"anh": anh, "gia": gia, "con": con, "tu_luc": tu_luc if con == DAT_TRUOC else "",
 				"nguon": m.get("nguon") or NGUON_MUA,
-				# v706: mô tả riêng cho Google của trang /mon/<mã> (ô ở dòng Mùa vụ).
+				# v706: ba ô SEO Marketing ghi ở Biên tập web, mục Nội dung bánh.
+				"tieu_de_gg": " ".join(str(m.get("tieu_de_gg") or "").split())[:TRAN_TEN],
 				"mo_ta_gg": " ".join(str(m.get("mo_ta_gg") or "").split())[:TRAN_MO_TA_GG],
-				# v706: nội dung thẻ Bánh (Biên tập web) cho trang /mon/<mã>, và khoá
-				# của thẻ trên trang /in-season/<khoá> để hai trang trỏ về nhau.
-				"tang": [chu_google(" ".join(str(x).split()))[:TRAN_DONG] for x in (m.get("tang") or []) if str(x or "").strip()][:SO_TANG],
-				"di_ung": chu_google(" ".join(str(m.get("di_ung") or "").split()))[:TRAN_DOAN],
-				"bao_quan": chu_google(" ".join(str(m.get("bao_quan") or "").split()))[:TRAN_DOAN],
-				"loai": str(m.get("loai") or ""), "khoa_nhom": str(m.get("khoa_nhom") or "")})
+				"duong": "" if chuan_duong(m.get("duong")) in duong_da_dung else chuan_duong(m.get("duong")),
+				# v706: khoá của thẻ trên trang /in-season/<khoá>, để trang đó chỉ Google về trang này.
+				"khoa_nhom": str(m.get("khoa_nhom") or "")})
+			if ra[-1]["duong"]:
+				# Hai bánh ghi cùng một link: bánh đứng trước giữ, bánh sau dùng link theo mã.
+				duong_da_dung.add(ra[-1]["duong"])
 	return ra
 
 
@@ -121,13 +121,14 @@ def chu_google(s):
 
 
 def tieu_de_trang(m):
-	"""THUẦN: thẻ title của trang /mon/<mã>."""
-	return chu_google(m["ten"]) + " · " + THUONG_HIEU
+	"""THUẦN: thẻ title của trang /mon/<mã>: ô Tiêu đề trên Google nếu Marketing đã
+	ghi, không thì tên bánh kèm tên tiệm."""
+	return chu_google(m.get("tieu_de_gg") or "") or chu_google(m["ten"]) + " · " + THUONG_HIEU
 
 
 def mo_ta_trang(m):
-	"""THUẦN: thẻ meta description của trang /mon/<mã>: mô tả riêng cho Google
-	nếu đã điền, không thì 160 ký tự đầu của mô tả bánh."""
+	"""THUẦN: thẻ meta description của trang /mon/<mã>: ô Mô tả trên Google nếu
+	Marketing đã ghi, rồi câu soạn sẵn theo mã, rồi 160 ký tự đầu của mô tả bánh."""
 	return chu_google(m.get("mo_ta_gg") or MO_TA_GG_SOAN_SAN.get(m.get("ma")) or m["mo_ta"][:160])
 
 
@@ -142,29 +143,43 @@ def tim_theo_duong(ds, doan):
 	return tim(ds, doan) or (max(cung, key=lambda m: m["gia"]) if cung else None)
 
 
-def nhan_tang(m):
-	"""THUẦN: tiêu đề mục các lớp bánh trên trang /mon/<mã>, cùng chữ với trang đặt bánh."""
-	return "Tầng hương lớp vị" if (m or {}).get("loai") == "buche" else "Nguyên liệu chính"
-
-
 def mon_theo_mua(d):
-	"""THUẦN: kết quả mua_vu.hang_theo_mua() thành danh sách bánh Theo mùa. Mô tả,
-	các lớp bánh, dị ứng, bảo quản lấy từ thẻ Bánh của nhóm (Marketing nhập ở Biên
-	tập web, hang_theo_mua đã gắn vào từng nhóm); thẻ chưa có mô tả thì dùng ruột hộp."""
+	"""THUẦN: kết quả mua_vu.hang_theo_mua() thành danh sách bánh Theo mùa, mỗi bánh
+	kèm khoá thẻ của nó trên trang /in-season. Mô tả giữ như trước (ruột hộp, trống
+	thì câu mẫu): trang /mon/<mã> khách thấy không đổi."""
 	d = d or {}
-	nhom = {s.get("ma"): g for g in d.get("nhom") or [] for s in g.get("sizes") or []}
-	ra = []
-	for m in d.get("mon") or []:
-		g = nhom.get(m.get("ma")) or {}
-		ra.append({"ma": m.get("ma"), "ten": m.get("ten"), "mo_ta": g.get("mo_ta") or m.get("ruot") or "", "anh": m.get("anh"),
-			"gia": m.get("gia"), "con": HET if m.get("het") else CON, "nguon": NGUON_MUA,
-			"mo_ta_gg": m.get("mo_ta_google") or "", "tang": g.get("tang") or [], "di_ung": g.get("di_ung") or "",
-			"bao_quan": g.get("bao_quan") or "", "loai": g.get("loai") or m.get("loai") or "", "khoa_nhom": g.get("khoa") or ""})
-	return ra
+	khoa = {s.get("ma"): g.get("khoa") or "" for g in d.get("nhom") or [] for s in g.get("sizes") or []}
+	return [{"ma": m.get("ma"), "ten": m.get("ten"), "mo_ta": m.get("ruot") or "", "anh": m.get("anh"),
+		"gia": m.get("gia"), "con": HET if m.get("het") else CON, "nguon": NGUON_MUA, "khoa_nhom": khoa.get(m.get("ma"), "")}
+		for m in d.get("mon") or []]
 
 
 def duong_mon(ma, goc=GOC):
 	return goc.rstrip("/") + "/mon/" + quote(str(ma), safe="")
+
+
+def chuan_duong(v):
+	"""THUẦN (v706): đường link Marketing đặt cho trang một bánh ở Biên tập web, ví dụ
+	classic-panettone. Chỉ chữ thường không dấu, số và gạch nối, 3 tới 80 ký tự,
+	không gạch nối ở đầu, cuối. Sai dạng thì "" (trang dùng link theo mã)."""
+	v = str(v or "").strip()
+	return v if re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{1,78})[a-z0-9]", v) and "--" not in v else ""
+
+
+def duong_cua(m, goc=GOC):
+	"""THUẦN: link trang của một bánh: link Marketing đặt nếu có, không thì theo mã.
+	MỘT nguồn cho tệp gửi Google, sơ đồ trang, canonical và dữ liệu Product."""
+	return goc.rstrip("/") + "/mon/" + m["duong"] if m.get("duong") else duong_mon(m["ma"], goc)
+
+
+def tim_trang(ds, doan):
+	"""THUẦN: bánh của trang /mon/<đoạn>. Trả (bánh, vào_bằng_mã_cũ): đoạn là mã hàng
+	mà bánh đã có link riêng thì trang chuyển hẳn sang link riêng."""
+	doan = str(doan or "").strip()
+	m = tim(ds, doan)
+	if m:
+		return m, bool(m.get("duong"))
+	return next((x for x in ds or [] if doan and x.get("duong") == doan), None), False
 
 
 def luc_gg(luc):
@@ -185,7 +200,7 @@ def xml_tep(ds, goc=GOC):
 		dong.append("<g:id>%s</g:id>" % e(m["ma"]))
 		dong.append("<title>%s</title>" % e(m["ten"]))
 		dong.append("<description>%s</description>" % e(m["mo_ta"]))
-		dong.append("<link>%s</link>" % e(duong_mon(m["ma"], goc)))
+		dong.append("<link>%s</link>" % e(duong_cua(m, goc)))
 		dong.append("<g:image_link>%s</g:image_link>" % e(m["anh"]))
 		dong.append("<g:availability>%s</g:availability>" % e(m["con"]))
 		if m["con"] == DAT_TRUOC:
@@ -221,7 +236,7 @@ def json_ld(m, goc=GOC):
 	"""THUẦN: dữ liệu có cấu trúc Product cho trang /mon/<mã> (Google đối chiếu với tệp)."""
 	offer = {"@type": "Offer", "price": str(m["gia"]), "priceCurrency": "VND",
 		"availability": "https://schema.org/" + {CON: "InStock", HET: "OutOfStock", DAT_TRUOC: "PreOrder"}[m["con"]],
-		"url": duong_mon(m["ma"], goc), "itemCondition": "https://schema.org/NewCondition"}
+		"url": duong_cua(m, goc), "itemCondition": "https://schema.org/NewCondition"}
 	if m["con"] == DAT_TRUOC and m.get("tu_luc"):
 		offer["availabilityStarts"] = luc_gg(m["tu_luc"])
 	d = {"@context": "https://schema.org", "@type": "Product", "sku": m["ma"], "name": m["ten"],
@@ -260,6 +275,8 @@ def _ap_noi_dung(m, nd):
 		m["ten"] = str(x["ten"]).strip()
 	if str(x.get("mo_ta") or "").strip():
 		m["mo_ta"] = str(x["mo_ta"]).strip()
+	# v706: ba ô SEO của mục Nội dung bánh (bản đã xuất bản).
+	m["tieu_de_gg"], m["mo_ta_gg"], m["duong"] = x.get("seo_tieu_de") or "", x.get("seo_mo_ta") or "", x.get("duong_link") or ""
 	return m
 
 

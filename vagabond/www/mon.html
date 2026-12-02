@@ -18,8 +18,6 @@
 .mon-tt{display:inline-block;font-size:14px;font-weight:700;border-radius:999px;padding:4px 12px;margin:0 0 14px}
 .mon-tt.in_stock{color:#067647;background:#ecfdf3}.mon-tt.out_of_stock{color:#475467;background:#f2f4f7}.mon-tt.preorder{color:#b54708;background:#fffaeb}
 .mon-mt{font-size:16px;line-height:1.6;white-space:pre-line;margin:0 0 20px;color:var(--fog,#ccc)}
-.mon-muc{margin:0 0 20px}.mon-muc h2{font-size:16px;line-height:1.4;margin:0 0 6px}
-.mon-muc p,.mon-muc ol{font-size:16px;line-height:1.6;margin:0;color:var(--fog,#ccc)}.mon-muc ol{padding-left:22px}
 .mon-nut{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;background:var(--cyan,#4fdbf2);color:var(--ink-on-cyan,#1a1a1a);font-size:16px;font-weight:800;text-decoration:none}
 </style>{{ vgb_ga_head or "" }}</head><body class="trang-khach">
 <header class="tk-dau"><a href="/banh" class="tk-logo"><img src="/assets/vagabond/web_order/logo-trang.png?v=2c3ec718e8df" alt="The Vagabond Pâtisserie" width="63" height="26"></a></header>
@@ -30,9 +28,6 @@
 <p class="mon-gia">{{ gia }}</p>
 <span class="mon-tt {{ con }}">{{ tinh_trang }}</span>
 <p class="mon-mt">{{ mo_ta }}</p>
-{% if tang %}<section class="mon-muc"><h2>{{ nhan_tang }}</h2><ol>{% for l in tang %}<li>{{ l }}</li>{% endfor %}</ol></section>{% endif %}
-{% if di_ung %}<section class="mon-muc"><h2>Thành phần dễ gây dị ứng</h2><p>{{ di_ung }}</p></section>{% endif %}
-{% if bao_quan %}<section class="mon-muc"><h2>Bảo quản và sử dụng</h2><p>{{ bao_quan }}</p></section>{% endif %}
 <a class="mon-nut" href="/banh">Đặt bánh trên trang của tiệm</a>
 </main>
 {{ chan_trang }}

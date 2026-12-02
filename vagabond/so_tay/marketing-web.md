@@ -871,29 +871,29 @@ Từ v706 (giám đốc chốt 02/12/2026, để khách tìm "bánh Giáng sinh"
 - Để trống cả hai ô thì máy tự ghép: "Bánh <tên mùa>: <các loại bánh> · The Vagabond Pâtisserie".
 - Mỗi mùa mới nên viết lại hai ô này trước ngày mở bán 4 tới 6 tuần.
 
-## Trang từng bánh mùa vụ: mô tả trên Google
-Từ khoá: SEO, Google, mô tả trên Google, trang món, /mon, Panettone, Bûche, Buche, Phường Sài Gòn
+## Biên tập web: tiêu đề, mô tả trên Google và đường link của từng bánh
+Từ khoá: SEO, Google, headline, tiêu đề trên Google, mô tả trên Google, đường link, trang món, /mon, Panettone, Bûche, Phường Sài Gòn
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Marketing, Quản lý bán hàng | Bản ghi mùa (Mùa vụ trên Desk), bảng sản phẩm, mở từng dòng | ô Mô tả trên Google |
+| Marketing | Biên tập web, mục Nội dung bánh | ô Tiêu đề trên Google, ô Mô tả trên Google, ô Đường link trang bánh |
 
 Từ v706 (giám đốc chốt 02/12/2026).
 
 **Trước đây**
-- Trang riêng của từng bánh (thevagabondpatisserie.com/mon/<mã>) chỉ có một câu mẫu chung, còn ghi "Quận 1".
+- Trang riêng của từng bánh (thevagabondpatisserie.com/mon/<mã>) chỉ có một câu mẫu chung, link theo mã hàng, không sửa được chữ Google hiện.
 
 **Từ nay**
-- Trang đó hiện mô tả, các lớp bánh, dị ứng, bảo quản lấy từ thẻ Bánh ở Biên tập web. Mục để trống thì không hiện.
+- Mỗi bánh có ba ô ở Nội dung bánh: **Tiêu đề trên Google**, **Mô tả trên Google**, **Đường link trang bánh**.
+- Trang của bánh khách thấy giữ nguyên; chỉ dòng tiêu đề, mô tả Google hiện và đường link là đổi.
 - Chữ "Buche" tự sửa thành "Bûche", địa chỉ ghi "Phường Sài Gòn".
-- Mỗi dòng bánh trong Mùa vụ có ô **Mô tả trên Google** cho dòng mô tả Google hiện.
 - Trang một bánh trong tab In season có tiêu đề, mô tả riêng trên Google. Khách không thấy gì khác.
 
 **Các bước**
-1. Mở bản ghi mùa đang bán, ở bảng sản phẩm bấm vào dòng của bánh.
-2. Ô **Mô tả trên Google**: 120 tới 160 ký tự, nêu nguyên liệu nổi bật và cách đặt.
-3. Bấm Lưu. Trang đổi sau khoảng 10 phút.
+1. Mở Biên tập web, chọn mục Nội dung bánh, tìm đúng mã bánh.
+2. Ghi ba ô. Đường link chỉ gồm chữ thường không dấu, số và gạch nối, ví dụ classic-panettone.
+3. Bấm Lưu, rồi Xuất bản. Trang đổi sau khoảng 10 phút.
 
 **Lưu ý**
-- Tám bánh Giáng sinh 2026 đã có sẵn câu mô tả; ô đã ghi thì thắng câu có sẵn.
-- Nội dung khách đọc trên trang sửa ở thẻ Bánh của Biên tập web.
+- Để trống: tiêu đề là tên bánh, link theo mã. Tám bánh Giáng sinh 2026 đã có sẵn câu mô tả, hiện mờ trong ô.
+- Đặt link mới thì link theo mã cũ tự chuyển sang link mới. Hai bánh không được trùng link.

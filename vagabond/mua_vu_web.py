@@ -519,10 +519,25 @@ def loai_cua_mua(doc):
 	return loai_hieu_luc([{"ma": d.ma_hang, "nhom": d.get("nhom_web"), "loai": d.get("loai_web")} for d in doc.dong])
 
 
-def seo_trang_mua():
+def seo_mua_dang_chay():
 	"""Tiêu đề, mô tả của trang /in-season theo mùa đang chạy trên web (cùng cách
-	chọn mùa với tab In season). Nhớ 2 phút vì trang nào mở cũng gọi; đọc hỏng
-	thì trả câu chung, không làm ngã trang đặt bánh."""
+	chọn mùa với tab In season), đọc thẳng, không qua bộ nhớ đệm."""
+	import frappe
+
+	from vagabond import mua_vu
+
+	doc = mua_vu.mua_cho_web()
+	if not doc:
+		return seo_khong_mua()
+	loai, ten_loai = loai_cua_mua(doc), {v: k for k, v in LOAI_THEO_O.items()}
+	web = [d for d in doc.dong if not frappe.utils.cint(d.khong_tran)]
+	return seo_mua(doc.ten_mua, [ten_loai.get(loai.get(d.ma_hang), "") for d in web],
+		[d.get("nhom_web") for d in web], doc.get("seo_tieu_de"), doc.get("seo_mo_ta"))
+
+
+def seo_trang_mua():
+	"""seo_mua_dang_chay có nhớ 2 phút vì trang nào mở cũng gọi; đọc hỏng thì trả
+	câu chung, không làm ngã trang đặt bánh."""
 	import frappe
 
 	try:
@@ -532,16 +547,7 @@ def seo_trang_mua():
 	except Exception:
 		pass
 	try:
-		from vagabond import mua_vu
-
-		doc = mua_vu.mua_cho_web()
-		if not doc:
-			ra = seo_khong_mua()
-		else:
-			loai, ten_loai = loai_cua_mua(doc), {v: k for k, v in LOAI_THEO_O.items()}
-			web = [d for d in doc.dong if not frappe.utils.cint(d.khong_tran)]
-			ra = seo_mua(doc.ten_mua, [ten_loai.get(loai.get(d.ma_hang), "") for d in web],
-				[d.get("nhom_web") for d in web], doc.get("seo_tieu_de"), doc.get("seo_mo_ta"))
+		ra = seo_mua_dang_chay()
 	except Exception:
 		frappe.log_error(title="Trang /in-season: không đọc được tiêu đề theo mùa", message=frappe.get_traceback())
 		return seo_khong_mua()
@@ -550,7 +556,6 @@ def seo_trang_mua():
 	except Exception:
 		pass
 	return ra
-
 
 def kiem_don(hang, ngay_nhan, mua, items_tho=None, tran_sl=None):
 	"""Lúc tạo đơn web: lịch nhận, số hũ sốt và trần số lượng mỗi mã của hàng mùa

@@ -526,12 +526,25 @@ def kiem_san_pham(san_pham):
     if not isinstance(san_pham, dict) or len(san_pham) > 500:
         raise ValueError("Tối đa 500 mã sản phẩm có nội dung riêng.")
     for ma, chu in san_pham.items():
-        if ma in {"__proto__", "constructor", "prototype"} or not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", ma) or not isinstance(chu, dict) or set(chu) - {"ten", "mo_ta", "tang", "theo_mua", "khau_phan", "kich_thuoc", "dung_cu"}:
+        if ma in {"__proto__", "constructor", "prototype"} or not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", ma) or not isinstance(chu, dict) or set(chu) - {"ten", "mo_ta", "tang", "theo_mua", "khau_phan", "kich_thuoc", "dung_cu", "seo_tieu_de", "seo_mo_ta", "duong_link"}:
             raise ValueError("Nội dung sản phẩm không hợp lệ. Tải lại danh mục.")
         if any(not isinstance(v, str) or len(v) > 4000 for v in chu.values()):
             raise ValueError("Mỗi ô nội dung sản phẩm tối đa 4.000 ký tự.")
         if str(chu.get("dung_cu") or "").strip() and so_dung_cu(chu["dung_cu"]) is None:
             raise ValueError("Ô Dĩa, nĩa tặng mỗi chiếc nhận số từ 0 tới %d. Để trống để theo luật mặc định." % DUNG_CU_TOI_DA)
+    # v706 (anh Việt 02/12/2026): ba ô SEO của từng bánh. Đường link sai dạng hoặc
+    # trùng nhau thì chặn ngay lúc lưu, không để trang của bánh lặng lẽ về link theo mã.
+    from vagabond.google_merchant import chuan_duong
+    da = {}
+    for ma, chu in san_pham.items():
+        d = str(chu.get("duong_link") or "").strip()
+        if not d:
+            continue
+        if not chuan_duong(d):
+            raise ValueError("Đường link của %s chỉ gồm chữ thường không dấu, số và gạch nối, 3 tới 80 ký tự, ví dụ classic-panettone." % ma)
+        if d in da:
+            raise ValueError("Đường link %s đang ghi ở cả %s và %s. Mỗi bánh một đường link riêng." % (d, da[d], ma))
+        da[d] = ma
 
 
 def chuan_hoa(du_lieu):
@@ -1551,7 +1564,9 @@ def san_pham_bien_tap():
     mua = hang_theo_mua() or {}
     for m in mua.get("mon") or []:
         if m.get("ma") and m["ma"] not in da_co:
-            ra.append({"ma": m["ma"], "ten": m.get("ten") or m["ma"], "mo_ta": m.get("ruot") or ""})
+            from vagabond.google_merchant import MO_TA_GG_SOAN_SAN
+            # v706: câu mô tả Google soạn sẵn hiện mờ trong ô để Marketing biết đang dùng câu nào.
+            ra.append({"ma": m["ma"], "ten": m.get("ten") or m["ma"], "mo_ta": m.get("ruot") or "", "seo_mo_ta": MO_TA_GG_SOAN_SAN.get(m["ma"], "")})
     for q in (con_tren_quay_web() or {}).get("quay") or []:
         for m in q.get("mon") or []:
             if m.get("ma") and m["ma"] not in {x["ma"] for x in ra}:

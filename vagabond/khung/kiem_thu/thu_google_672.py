@@ -115,7 +115,7 @@ def _mot_nguon():
 		goi = [n.func.attr for n in ast.walk(ast.parse(_tep(p))) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)]
 		dung("%s đọc mon_dua_google" % p, "mon_dua_google" in goi)
 	mon = _tep("vagabond/www/mon.py")
-	dung("trang tìm đúng mã trong danh sách, không có thì 404", "gm.tim(gm.mon_dua_google(), ma)" in mon and "PageDoesNotExistError" in mon)
+	dung("trang tìm đúng mã trong danh sách, không có thì 404", "gm.tim_trang(gm.mon_dua_google(), ma)" in mon and "PageDoesNotExistError" in mon)
 	dung("trang lấy giá từ cùng bản ghi", 'gm.chu_gia(m["gia"])' in mon)
 	la("tìm mã", gm.tim([{"ma": "A"}, {"ma": "B"}], " B ")["ma"], "B")
 	la("mã lạ", gm.tim([{"ma": "A"}], "Z"), None)

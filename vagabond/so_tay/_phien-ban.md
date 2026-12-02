@@ -14,7 +14,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v706
 - Trang bánh theo mùa: tiêu đề và mô tả trên Google
-- Trang từng bánh mùa vụ: mô tả trên Google
+- Biên tập web: tiêu đề, mô tả trên Google và đường link của từng bánh
 
 ## v705
 - Biên tập web: số dĩa, nĩa tặng của từng bánh

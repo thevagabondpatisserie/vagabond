@@ -149,7 +149,7 @@ def seo_banh(mien="order.thevagabondpatisserie.com", duong="/"):
         except Exception:
             m = None
         if m:
-            tieu_de, mo_ta, anh, url = gm.tieu_de_trang(m), gm.mo_ta_trang(m), m.get('anh') or anh, gm.duong_mon(m['ma'], goc)
+            tieu_de, mo_ta, anh, url = gm.tieu_de_trang(m), gm.mo_ta_trang(m), m.get('anh') or anh, gm.duong_cua(m, goc)
     return {'description': mo_ta,
             'image': anh,
             'title': tieu_de,

@@ -100,7 +100,7 @@ def _mua(ma=None, **them):
 def _():
 	m, md = frappe.get_meta(mv.DT), frappe.get_meta("Vagabond Mua Vu Dong")
 	dung("ô của Mùa vụ", all(m.has_field(f) for f in ("sot_web", "panettone_thu", "panettone_truoc", "buche_thu", "buche_truoc", "seo_tieu_de", "seo_mo_ta")))
-	dung("ô của dòng", all(md.has_field(f) for f in ("nhom_web", "nhan_size", "loai_web", "mo_ta_google")))
+	dung("ô của dòng", all(md.has_field(f) for f in ("nhom_web", "nhan_size", "loai_web")))
 	dung("thẻ Bánh có cờ mùa vụ", frappe.get_meta(bw.DT).has_field("mua_vu"))
 	vet = _dau_vet_that()
 	dem_ca = lambda: frappe.db.count(bw.DT, {"khoa": ["in", _khoa_ca()]})  # noqa: E731
