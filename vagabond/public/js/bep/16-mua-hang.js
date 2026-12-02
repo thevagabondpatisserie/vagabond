@@ -1998,7 +1998,8 @@ function ttnbVe(kq) {
     n.onclick = function () { ttnbLoc.so_ngay = Number(n.getAttribute('data-t')); chay(); };
   });
   b.querySelectorAll('.ttnbMo').forEach(function (n) {
-    n.onclick = function () { ttnbCt(n.getAttribute('data-p')); };
+    /* v706 rà đường lùi: chi tiết là nấc mới, Back về danh sách. */
+    n.onclick = function () { var ma = n.getAttribute('data-p'); go(function () { return ttnbCt(ma); }); };
   });
 
   var nUng = document.getElementById('ttnbUng');

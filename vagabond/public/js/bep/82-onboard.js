@@ -316,6 +316,13 @@ function obGanBam(than, bam) {
 /* ---------- Cài đặt nhân sự (ô thứ 7 của mục Nhân sự, chỉ Kế toán và giám đốc) ---------- */
 var OB_VAI_CAI_DAT = ['Accounts Manager', 'AP Kiểm soát (FIN)', 'Giám đốc', 'AP Giám đốc', 'System Manager'];
 function coQuyenCaiDatNs() { return OB_VAI_CAI_DAT.some(function (v) { return hasRole(v); }); }
+/* Ai mở được ô Nhân viên: Kế toán, giám đốc, Phòng Nhân sự, và người được gán nút Nhân viên ở Quyền nhân sự
+   (v706, Codex #640: máy chủ tính ql_nv ở cham_cong.tom_tat_trang_chu). Một nguồn cho ô trên trang chủ và màn
+   Nhân viên; máy chủ vẫn chặn thật ở thu_viec.nhan_vien. */
+function coQuyenXemNv() {
+  var cc = (typeof S !== 'undefined' && S && S.chamCong) || {};
+  return !!(coQuyenCaiDatNs() || hasRole('VGB - Phòng Nhân sự') || +cc.ql_nv);
+}
 
 function nsCdTenTk(kq, u) {
   var x = (kq.tai_khoan_chon || []).filter(function (y) { return y.k === u; })[0];

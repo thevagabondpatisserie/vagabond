@@ -986,8 +986,10 @@ def co_viec(nguoi, vai):
 # ------------------------------------------------------------- ô Nhân viên
 
 def _kiem_nv(vai):
-	if not (la_nguoi_duyet(vai) or la_pns(vai)):
-		frappe.throw("Danh sách nhân viên chỉ mở cho Kế toán, giám đốc và Phòng Nhân sự.", frappe.PermissionError)
+	from vagabond import cham_cong as cc
+	if not (la_nguoi_duyet(vai) or la_pns(vai) or cc.la_quan_ly_nv(vai)):
+		frappe.throw("Danh sách nhân viên chỉ mở cho Kế toán, giám đốc, Phòng Nhân sự và người được gán ở Quyền nhân sự.",
+			frappe.PermissionError)
 
 
 @frappe.whitelist(methods=["POST"])
@@ -1024,7 +1026,20 @@ def nhan_vien():
 	số tài khoản. Đọc đủ, không giới hạn số dòng."""
 	vai = _vai()
 	_kiem_nv(vai)
-	return danh_sach_nv(vai)
+	kq = danh_sach_nv(vai)
+	# v706: người được gán ở Quyền nhân sự theo vài bộ phận chỉ thấy người của các bộ phận đó.
+	from vagabond import cham_cong as cc
+	pv = True if (la_nguoi_duyet(vai) or la_pns(vai)) else cc.pham_vi_nv(vai)
+	return loc_nv_theo_pham_vi(kq, pv)
+
+
+def loc_nv_theo_pham_vi(kq, pv):
+	"""THUẦN: pv True là toàn tiệm, tập mã bộ phận là chỉ các bộ phận đó."""
+	if pv is True:
+		return kq
+	kq = dict(kq)
+	kq["dong"] = [d for d in kq.get("dong") or [] if d.get("bo_phan") in (pv or set())]
+	return kq
 
 
 def danh_sach_nv(vai, chi_hs=None, chi_nv=None):

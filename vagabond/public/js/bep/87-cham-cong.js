@@ -151,7 +151,20 @@ function ccVeDongY() {
 function ccVe() {
   var kq = ccKq || {};
   if (!+kq.co_ho_so) {
-    frame('Chấm công', '<div class="emp"><div class="e1">🪪</div><div style="line-height:1.55">Tài khoản này chưa nối với hồ sơ nhân viên nên chưa chấm công được.<br>Báo Phòng Nhân sự chuyển hồ sơ từ iPOS HRM hoặc mời tạo tài khoản ở ô Nhân viên.</div></div>');
+    /* v706 (anh Việt 01/12/2026: "chưa thấy nút chấm công"): luôn có nút Vào ca, Ra ca ở đúng chỗ;
+       tài khoản chưa nối hồ sơ nhân viên thì nút mờ và nói cách gỡ ngay dưới nút. */
+    var k1 = frame('Chấm công', '<div class="card" style="padding:16px;text-align:center">' +
+      '<div style="font-size:13px;color:var(--ui-text-2,#475467)">Chưa có hồ sơ nhân viên</div>' +
+      '<button type="button" data-ccchuahs="1" aria-disabled="true" aria-label="Vào ca, chưa dùng được" style="margin:16px auto 12px;width:188px;height:188px;border-radius:50%;border:0;background:#d0d5dd;' +
+      'color:#475467;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:not-allowed"><span style="font-size:26px;font-weight:700">Vào ca</span>' +
+      '<span style="font-size:14px;margin-top:4px">Ra ca ở cùng nút này</span></button>' +
+      '<div style="font-size:14px;color:#b42318;line-height:1.5">Tài khoản này chưa nối với hồ sơ nhân viên nên chưa chấm công được.</div>' +
+      '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:6px;line-height:1.5">Phòng Nhân sự chuyển hồ sơ từ iPOS HRM hoặc mời tạo tài khoản ở ô Nhân viên. Nối xong, mở lại màn này là chấm được.</div></div>' +
+      (coQuyenCaiDatNs() || hasRole('VGB - Phòng Nhân sự') ? '<button type="button" class="btn gh" data-ccmonv="1" style="margin:0 12px;width:calc(100% - 24px);min-height:48px">Mở ô Nhân viên</button>' : ''));
+    ccGanBam(k1, function (ev) {
+      if (ev.target.closest('[data-ccmonv]')) { go(scrNv); return; }
+      if (ev.target.closest('[data-ccchuahs]')) toast('Tài khoản này chưa nối với hồ sơ nhân viên. Báo Phòng Nhân sự.', 4000);
+    });
     return;
   }
   if (!kq.dong_y) { ccVeDongY(); return; }
@@ -181,6 +194,10 @@ function ccVe() {
   } else if (kq.anh_dang_ky === 'Chờ duyệt') {
     anhDk = '<div class="card" style="padding:12px 16px;font-size:13px;color:var(--ui-text-2,#475467)">Ảnh đăng ký khuôn mặt đang chờ quản lý duyệt.</div>';
   }
+  /* v706: lối vào Đăng ký ca ngay dưới nút chấm (chân màn giữ hai nút cũ cho gọn). */
+  anhDk += '<div role="button" tabindex="0" data-phim="1" data-ccdk="1" class="card" style="padding:12px 16px;display:flex;flex-direction:row;align-items:center;gap:12px;min-height:56px;cursor:pointer">' +
+    '<div aria-hidden="true" style="font-size:22px;flex:none">📝</div><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">Đăng ký ca tuần sau</div>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467)">Chọn ca muốn làm, người phụ trách nhận vào lịch</div></div><div aria-hidden="true" style="font-size:20px;color:#475467;flex:none">›</div></div>';
   var gan = (kq.gan_day || []);
   var ds = '<div class="card" style="padding:4px 16px"><div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#667085);margin:10px 0 2px">GẦN ĐÂY</div>' +
     (gan.length ? gan.map(function (r, i) {
@@ -199,6 +216,7 @@ var ccDang = 0;
 async function ccBam(e) {
   var kq = ccKq || {};
   if (e.target.closest('[data-cclich]')) { go(scrLlv); return; }
+  if (e.target.closest('[data-ccdk]')) { dkS.tuan = ''; go(scrDkCa); return; }
   if (e.target.closest('[data-ccbs]')) { go(function () { return scrYc('bo_sung', null); }); return; }
   if (e.target.closest('[data-ccanhdk]')) {
     var a = await ccChupAnh();
@@ -302,7 +320,9 @@ function llvVe() {
             '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h([r.gio, r.diem, r.vao ? 'vào ' + r.vao : '', r.ra ? 'ra ' + r.ra : ''].filter(Boolean).join(' · ')) + '</div></div>' + ccChip(r.chu, r.mau) + '</div>';
         }).join('') + '</div>');
   }
-  var k = frame('Lịch làm việc', dau + loc + than + '<div style="height:20px"></div>');
+  var k = frame('Lịch làm việc', dau + loc + than + '<div style="height:20px"></div>', {
+    footer: '<button type="button" class="btn gh" data-llvdk="1" style="min-height:48px">Đăng ký ca tuần sau</button>'
+  });
   ccGanBam(k, llvBam);
 }
 
@@ -312,6 +332,7 @@ async function llvBam(e) {
   if ((t = e.target.closest('[data-llvtt]'))) { llvS.tt = t.getAttribute('data-llvtt'); llvS.nguon = 'ca'; llvVe(); return; }
   if ((t = e.target.closest('[data-llvng]'))) { llvS.nguon = t.getAttribute('data-llvng'); llvVe(); return; }
   if (e.target.closest('[data-llvnghi]')) { go(function () { return scrYc('nghi', null); }); return; }
+  if (e.target.closest('[data-llvdk]')) { dkS.tuan = ''; go(scrDkCa); return; }
   var viec = null, ma = '';
   if ((t = e.target.closest('[data-llvdy]'))) { viec = 'dong_y_nhan'; ma = t.getAttribute('data-llvdy'); }
   else if ((t = e.target.closest('[data-llvkdy]'))) { viec = 'tu_choi_nhan'; ma = t.getAttribute('data-llvkdy'); }
