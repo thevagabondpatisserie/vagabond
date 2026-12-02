@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v709
+- Tặng quà khách VIP: chốt ngày giờ và Lên đơn tặng
+- Tặng quà khách VIP: lọc danh sách, ngân sách đợt, mẫu lời chúc
+
 ## v707
 - Chip, thanh nút và bàn phím trong giao diện mới
 

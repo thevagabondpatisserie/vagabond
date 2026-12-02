@@ -2127,3 +2127,47 @@ Từ v692 (giám đốc chốt 24/11/2026, Sales báo khách đặt size nhỏ x
 - Hệ thống cũng kẹp lại khi nhận đơn: đơn về Pancake không bao giờ vượt mức này.
 
 **Bạn cần làm:** không cần thao tác. Khách cần nhiều hơn mức này thì Sales thêm tay trên đơn Pancake sau khi trao đổi với khách.
+
+## Tặng quà khách VIP: chốt ngày giờ và Lên đơn tặng
+Từ khoá: lên đơn tặng, đơn tặng, tặng quà, quà VIP, Panettone, Giáng sinh, Trung thu, Tết, khách đã xác nhận, ngày giao, khung giờ, nhận tại quầy, ngân sách đợt, của tôi, thêm mẫu lời chúc, Pancake
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, người giữ quan hệ khách | Bán hàng, ô Tặng quà khách VIP (/tang-qua-khach-vip) | [[Lên đơn tặng]] |
+
+Từ bản 709 ô này nằm ở phân hệ Bán hàng.
+
+**Các bước**
+1. Mở đợt, bấm vào thẻ khách (bấm chỗ nào trên thẻ cũng mở phiếu).
+2. Liên hệ khách. Gọi xong bấm chip trạng thái trên thẻ để chuyển sang Đã liên hệ.
+3. Khách chốt ngày giờ thì mở phiếu: chọn Giao tận nơi hoặc Nhận tại quầy, điền Địa chỉ, chọn Ngày giao, chọn Khung giờ, đổi Trạng thái liên hệ sang Khách đã xác nhận, bấm [[Lưu]].
+4. Mở lại phiếu, kéo xuống khối Đơn tặng, bấm [[Lên đơn tặng]]. Hệ thống tạo đơn trên Pancake và ghi mã đơn vào phiếu.
+5. Đơn về app như mọi đơn Pancake. Sales chọn phương thức Hàng tặng và lý do, giám đốc duyệt như đơn hàng tặng thường.
+6. Giao xong, bấm chip trạng thái tặng trên thẻ để chuyển sang Đã tặng.
+
+**Lưu ý**
+- Khối Đơn tặng còn thiếu việc nào thì liệt kê việc đó. Sửa xong bấm [[Lưu]] rồi mở lại phiếu.
+- Một phiếu chỉ lên một đơn. Phiếu đã lên đơn thì không lập hoá đơn quà tặng tay, và ngược lại.
+- Khối báo lần gửi trước chưa rõ kết quả thì bấm [[Kiểm lại và lên đơn tặng]]: hệ thống tìm đơn cũ trước, không tạo đơn thứ hai.
+- Đơn bị huỷ thì lần mở danh sách sau phiếu tự trở về chờ lên đơn.
+
+## Tặng quà khách VIP: lọc danh sách, ngân sách đợt, mẫu lời chúc
+Từ khoá: tặng quà, quà VIP, của tôi, lọc, ngày giao, giao hôm nay, ngân sách đợt, số bánh, thêm mẫu lời chúc, thiệp, người phụ trách, số điện thoại
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, người giữ quan hệ khách, quản lý | Bán hàng, ô Tặng quà khách VIP (/tang-qua-khach-vip) | [[Lưu]] |
+
+**Lọc danh sách**
+- Hàng chip đầu: Chưa liên hệ, Chờ lên đơn (khách đã xác nhận, chưa có đơn), Đã lên đơn, Chưa tặng, Đã tặng.
+- Hàng chip hai: chip Của tôi lọc phiếu bạn giữ quan hệ hoặc được giao làm; các chip nhóm khách.
+- Hàng chip ba: Giao hôm nay, 7 ngày tới, Chưa có ngày.
+- Dòng dưới các hàng chip ghi số bánh, giá bán của cả đợt so với ngân sách, và số phiếu đã lên đơn. Ngân sách điền ở [[Sửa đợt]].
+
+**Thêm mẫu lời chúc**
+Trong phiếu, chạm ô Mẫu lời chúc, chọn dòng Thêm mẫu lời chúc ở đầu danh sách. Điền tên mẫu, chọn dịp, gõ nội dung. Chỗ thay theo từng khách gõ đúng biến: {xung_ho}, {ten_khach}, {don_vi}, {nam}.
+
+**Lưu ý**
+- Thẻ viền đỏ nghĩa là phiếu chưa có số điện thoại nào để gọi khi giao.
+- Trên thẻ và trong phiếu, ô Khách của ai và Người làm hiện họ tên.
+- Tặng lẻ hằng ngày, đền bù cho khách: vẫn lập đơn tại quầy và chọn Hàng tặng như cũ, không cần mở đợt.

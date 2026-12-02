@@ -284,6 +284,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_dung_cu_theo_banh_705,
 	# v707 sửa lỗi lượt nghiệm thu giao diện mới 02/12/2026 (#631 UI107 chip dạng nút, UI108 tới UI114).
 	thu_ui_b_sua_707,
+	thu_tang_qua_len_don_709,
 	# v693 đệm 30 giây hai hàm trang khách gọi theo nhịp (sự cố hết trần máy chủ 25/11/2026).
 	thu_bo_dem_web_693,
 	# v694 nhập kho: hỏi lại dòng chưa đánh dấu Đã đếm (giám đốc chốt 26/11/2026).

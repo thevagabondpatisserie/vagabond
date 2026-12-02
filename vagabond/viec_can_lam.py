@@ -562,7 +562,7 @@ def _viec_tang_qua(vai, nguoi):
 			# với quản lý, đúng như quyết định ở trên.
 			continue
 
-		if x["tt_lien_he"] != "Da lien he":
+		if x["tt_lien_he"] not in ("Da lien he", "Khach xac nhan"):
 			tt = "tre_hen" if _tre(han_dot.get(x["dot"])) else "chua_lien_he"
 			nhom = "Khách VIP chưa ai liên hệ"
 		elif x["tt_tang"] != "Da tang":
