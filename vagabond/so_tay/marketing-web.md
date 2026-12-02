@@ -851,7 +851,7 @@ Từ khoá: SEO, Google, tiêu đề trên Google, mô tả trên Google, in-sea
 |---|---|---|
 | Marketing, Quản lý bán hàng | Bản ghi mùa (Mùa vụ trên Desk), mục Trang web (tab In season) | ô Tiêu đề trên Google, ô Mô tả trên Google |
 
-Từ v706 (giám đốc chốt 02/12/2026, để khách tìm "bánh Giáng sinh", "panettone", "bûche" trên Google thấy trang của tiệm).
+Từ v708 (giám đốc chốt 02/12/2026, để khách tìm "bánh Giáng sinh", "panettone", "bûche" trên Google thấy trang của tiệm).
 
 **Trước đây**
 - Trang thevagabondpatisserie.com/in-season hiện trên Google với tiêu đề chung "Đặt bánh · The Vagabond Pâtisserie", không có tên mùa hay tên bánh.
@@ -872,28 +872,27 @@ Từ v706 (giám đốc chốt 02/12/2026, để khách tìm "bánh Giáng sinh"
 - Mỗi mùa mới nên viết lại hai ô này trước ngày mở bán 4 tới 6 tuần.
 
 ## Biên tập web: tiêu đề, mô tả trên Google và đường link của từng bánh
-Từ khoá: SEO, Google, headline, tiêu đề trên Google, mô tả trên Google, đường link, trang món, /mon, Panettone, Bûche, Phường Sài Gòn
+Từ khoá: SEO, Google, headline, tiêu đề trên Google, mô tả trên Google, đường link, thẻ Bánh, trang món, /mon, Panettone, Bûche
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Marketing | Biên tập web, mục Nội dung bánh | ô Tiêu đề trên Google, ô Mô tả trên Google, ô Đường link trang bánh |
+| Marketing | Biên tập web, thẻ Bánh, mở một bánh mùa vụ | ô Tiêu đề trên Google, ô Đường link trang bánh, ô Mô tả trên Google, nút Lưu bánh |
 
-Từ v706 (giám đốc chốt 02/12/2026).
+Từ v708 (giám đốc chốt 02/12/2026).
 
 **Trước đây**
-- Trang riêng của từng bánh (thevagabondpatisserie.com/mon/<mã>) chỉ có một câu mẫu chung, link theo mã hàng, không sửa được chữ Google hiện.
+- Trang riêng của từng bánh mùa vụ (thevagabondpatisserie.com/mon/<mã>) có link theo mã hàng, không sửa được chữ Google hiện.
 
 **Từ nay**
-- Mỗi bánh có ba ô ở Nội dung bánh: **Tiêu đề trên Google**, **Mô tả trên Google**, **Đường link trang bánh**.
-- Trang của bánh khách thấy giữ nguyên; chỉ dòng tiêu đề, mô tả Google hiện và đường link là đổi.
-- Chữ "Buche" tự sửa thành "Bûche", địa chỉ ghi "Phường Sài Gòn".
-- Trang một bánh trong tab In season có tiêu đề, mô tả riêng trên Google. Khách không thấy gì khác.
+- Thẻ Bánh của bánh mùa vụ có ba ô: **Tiêu đề trên Google**, **Đường link trang bánh**, **Mô tả trên Google**.
+- Bánh nhiều size (bản lớn, bản Mini): ba ô áp cho trang của bản lớn. Trang bản Mini giữ tên và link theo mã.
+- Trang khách thấy giữ nguyên. Chữ "Buche" tự sửa thành "Bûche", địa chỉ ghi "Phường Sài Gòn".
 
 **Các bước**
-1. Mở Biên tập web, chọn mục Nội dung bánh, tìm đúng mã bánh.
+1. Mở Biên tập web, thẻ Bánh, chọn bánh mùa vụ.
 2. Ghi ba ô. Đường link chỉ gồm chữ thường không dấu, số và gạch nối, ví dụ classic-panettone.
-3. Bấm Lưu, rồi Xuất bản. Trang đổi sau khoảng 10 phút.
+3. Bấm Lưu bánh. Trang đổi sau khoảng 10 phút.
 
 **Lưu ý**
-- Để trống: tiêu đề là tên bánh, link theo mã. Tám bánh Giáng sinh 2026 đã có sẵn câu mô tả, hiện mờ trong ô.
-- Đặt link mới thì link theo mã cũ tự chuyển sang link mới. Hai bánh không được trùng link.
+- Để trống: tiêu đề là tên bánh, link theo mã. Tám bánh Giáng sinh 2026 đã có sẵn câu mô tả.
+- Đặt link mới thì link theo mã cũ tự chuyển sang link mới. Hai bánh không được trùng link; màn sẽ báo.

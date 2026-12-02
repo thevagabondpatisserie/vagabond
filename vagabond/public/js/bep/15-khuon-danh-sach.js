@@ -35,7 +35,7 @@ function mkChipNhom(ds, dem, dangChon, thuoc) {
   return kmHangChip(ds.map(function (n) {
     var so = (dem || {})[n.k];
     return posChipNut(thuoc + '="' + h(n.k) + '"',
-      n.ic + ' ' + h(n.ten) + (so ? ' <b>' + so + '</b>' : ''), dangChon === n.k);
+      n.ic + ' ' + h(n.ten) + (so != null ? ' <b>' + so + '</b>' : ''), dangChon === n.k);
   }).join(''));
 }
 

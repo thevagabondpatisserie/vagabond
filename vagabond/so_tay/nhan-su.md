@@ -462,7 +462,7 @@ Từ khoá: chấm công, vào ca, ra ca, wifi công ty, định vị, chụp �
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Mọi nhân viên có hồ sơ | Trang chủ, Của tôi, Chấm công (/cham-cong) | [[Vào ca]], [[Ra ca]] |
+| Mọi nhân viên | Trang chủ, Của tôi, Chấm công (/cham-cong) | [[Vào ca]], [[Ra ca]] |
 
 **Các bước**
 1. Lần đầu: đọc Đồng ý dữ liệu chấm công, tích các ô đồng ý, bấm [[Xác nhận và tiếp tục]].
@@ -474,6 +474,25 @@ Từ khoá: chấm công, vào ca, ra ca, wifi công ty, định vị, chụp �
 - Đổi điện thoại thì lượt đầu gửi quản lý duyệt thiết bị.
 - Chấm khi chưa có ca trong lịch thành Ca phát sinh, chờ quản lý duyệt. Hai ca liền nhau thì tự vào ca sau.
 - Quên chấm thì bấm [[Bổ sung công]].
+- Tài khoản chưa nối hồ sơ nhân viên vẫn thấy nút [[Vào ca]] nhưng nút mờ, có câu nhờ Phòng Nhân sự nối hồ sơ.
+
+## Đăng ký ca
+Từ khoá: đăng ký ca, chọn ca, ca muốn làm, đăng ký lịch, nhận đăng ký
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên; người phụ trách nhận | Trang chủ, Của tôi, Đăng ký ca (/dang-ky-ca); Nhân sự, Xếp lịch | [[Gửi đăng ký]], [[Nhận]], [[Nhận hết]] |
+
+**Các bước**
+1. Nhân viên mở Đăng ký ca (hoặc nút Đăng ký ca ở màn Chấm công, Lịch làm việc). Màn mở sẵn tuần sau.
+2. Chạm các ca muốn làm ở từng ngày, bấm [[Gửi đăng ký]]. Gửi lại thì danh sách mới thay danh sách cũ.
+3. Người phụ trách mở Xếp lịch: ca nhân viên đăng ký hiện ở mục ĐĂNG KÝ, CHƯA NHẬN. Bấm [[Nhận]] từng người hoặc [[Nhận hết]] cả tuần.
+4. Bấm [[Gửi lịch cả tuần]] như cũ. Nhân viên thấy ca trong Lịch làm việc và chấm công theo ca đó.
+
+**Lưu ý**
+- Đăng ký chưa phải lịch: chưa nhận và gửi lịch thì chưa chấm công theo ca đó.
+- Đăng ký trước ngày làm ít nhất 1 ngày (Kế toán đổi ở Cài đặt chấm công, nhóm Yêu cầu và duyệt, mục Đăng ký ca). Ngày qua hạn có chip Qua hạn.
+- Ngày đã được duyệt nghỉ hoặc ca trùng giờ với lịch đã có thì không đăng ký được.
 
 ## Lịch làm việc và gửi yêu cầu
 Từ khoá: lịch làm việc, xin nghỉ, xin đi muộn, xin về sớm, đổi ca, nhờ làm thay, bổ sung công, phép năm
@@ -545,14 +564,34 @@ Từ khoá: cài đặt chấm công, điểm làm, địa chỉ mạng, ca làm
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Kế toán, giám đốc | Nhân sự, Cài đặt chấm công (/cai-dat-cham-cong) | [[Lấy địa chỉ mạng ở đây]], [[Xong mục này]] |
+| Kế toán, giám đốc | Nhân sự, Cài đặt chấm công (/cai-dat-cham-cong) | [[Lấy mạng đang dùng]], [[Lấy vị trí ở đây]], [[Xong mục này]], [[Lưu bộ phận]] |
 
 **Các bước**
-1. Điểm làm: thêm điểm, đứng tại điểm đó bấm [[Lấy địa chỉ mạng ở đây]] và [[Lấy vị trí ở đây]].
+1. Điểm làm: thêm điểm, ghi Tên Wifi. Đứng tại điểm đó, bắt Wifi công ty, bấm [[Lấy mạng đang dùng]]: địa chỉ mạng hiện ngay dưới ô Tên Wifi. Bấm [[Lấy vị trí ở đây]] hoặc dán tọa độ chép từ Google Maps vào ô Tọa độ; bản đồ nhỏ và nút Mở trên Google Maps hiện để đối chiếu. Bấm [[Xong mục này]].
 2. Ca làm việc: thêm ca, giờ vào, giờ ra, số người cần, bộ phận, bấm [[Xong mục này]].
 3. Loại nghỉ: số ngày mỗi năm, tối đa mỗi tháng.
-4. Bộ phận: chọn người phụ trách duyệt yêu cầu và xếp lịch.
+4. Bộ phận: bấm [[+ Thêm bộ phận]] hoặc chạm một bộ phận để đổi tên, chọn người phụ trách, thêm hay bỏ người thuộc bộ phận, bấm [[Lưu bộ phận]].
 
 **Lưu ý**
 - Mặc định theo iPOS: chấm sớm 60 phút, ra muộn 60 phút, giờ quản lý sửa dùng để tính công.
 - Ô để trống là không giới hạn; 0 là không cho.
+- Trình duyệt trên điện thoại không đọc được tên Wifi, nên tên Wifi là ô tự ghi; hệ thống kiểm bằng địa chỉ mạng.
+- Bấm Back ở một mục (ví dụ một ca) là về danh sách nhóm đó, Back nữa là về Cài đặt chấm công.
+- Thêm người vào bộ phận là chuyển người đó khỏi bộ phận cũ, đổi cả hồ sơ nhân viên và tài khoản app (phiếu sản xuất người đó thấy theo bộ phận mới). Bộ phận còn người thì không ngừng dùng được.
+
+## Quyền nhân sự: ai được dùng nút nào
+Từ khoá: quyền nhân sự, phân quyền, ai được duyệt, gán quyền, quyền xếp lịch, quyền bảng công
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc | Nhân sự, Quyền nhân sự (/quyen-nhan-su) | [[+ Gán quyền cho một người]], [[Lưu quyền]], [[Bỏ hết quyền]] |
+
+**Các bước**
+1. Bấm [[+ Gán quyền cho một người]], chọn tài khoản.
+2. Bật các nút người đó được dùng: Duyệt yêu cầu, Xếp lịch, Bảng chấm công, Nhân viên.
+3. Phạm vi: Toàn tiệm, hoặc Chọn bộ phận để chỉ xử lý người của các bộ phận đó. Bấm [[Lưu quyền]].
+
+**Lưu ý**
+- Kế toán, giám đốc, Phòng Nhân sự luôn có mọi nút.
+- Người phụ trách bộ phận, phụ trách quầy (chọn ở Cài đặt chấm công) vẫn có Duyệt, Xếp lịch, Bảng chấm công của nơi mình.
+- Bảng chấm công gán ở đây xem và sửa giờ được; khoá kỳ và xuất vẫn chỉ Kế toán.

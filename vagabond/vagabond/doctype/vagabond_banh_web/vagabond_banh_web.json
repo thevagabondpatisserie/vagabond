@@ -12,7 +12,7 @@
  "search_fields": "ten,ma_hang",
  "sort_field": "modified",
  "sort_order": "DESC",
- "modified": "2026-11-27 12:00:00.000000",
+ "modified": "2026-12-02 21:30:00.000000",
  "description": "v644: ảnh, mô tả và tầng hương vị của MỘT bánh trên web (mọi size dùng chung). Sửa ở trình biên tập web, thẻ Bánh.",
  "field_order": [
   "khoa",
@@ -25,6 +25,9 @@
   "tang",
   "di_ung",
   "bao_quan",
+  "seo_tieu_de",
+  "seo_mo_ta",
+  "duong_link",
   "kem_theo",
   "dua_boi",
   "dua_luc",
@@ -101,6 +104,23 @@
    "label": "Bảo quản và sử dụng",
    "fieldtype": "Small Text",
    "description": "Ví dụ: giữ lạnh 2 đến 6 độ C, dùng trong ngày. Để trống thì trang đặt bánh không hiện mục này."
+  },
+  {
+   "fieldname": "seo_tieu_de",
+   "fieldtype": "Data",
+   "label": "Tiêu đề trên Google",
+   "length": 140
+  },
+  {
+   "fieldname": "seo_mo_ta",
+   "fieldtype": "Small Text",
+   "label": "Mô tả trên Google"
+  },
+  {
+   "fieldname": "duong_link",
+   "fieldtype": "Data",
+   "label": "Đường link trang bánh",
+   "length": 80
   },
   {
    "fieldname": "kem_theo",

@@ -1361,7 +1361,8 @@ for _c in ("Chờ chi", "Đã chi", "Đã đối soát", "Đã huỷ / Từ ch�
 
 # --- Dong bam duoc de mo chi tiet ---
 la("moi dong co vung bam duoc", 'class="htmo"' in _kh_src, True)
-la("bam dong thi mo man chi tiet", "htChiTiet(n.getAttribute('data-ht'))" in _kh_src, True)
+# v706: mo chi tiet qua go() de nut Quay lai ve dung danh sach.
+la("bam dong thi mo man chi tiet", "var ma = n.getAttribute('data-ht'); go(function () { return htChiTiet(ma); });" in _kh_src, True)
 la("may chu co ham chi tiet phieu", "def chi_tiet(ho_so)" in _ht_src, True)
 # Nut ben trong dong phai chan noi bot, neu khong bam Chuyen khoan lai mo
 # luon ca man chi tiet.

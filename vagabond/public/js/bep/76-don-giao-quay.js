@@ -149,7 +149,7 @@ function dqVe() {
           ';border-radius:10px;padding:6px 8px;text-align:left;cursor:pointer"><b style="display:block;font-size:17px;color:' + mu[1] + '">' + (dem[n[0]] || 0) +
           '</b><span style="font-size:13px;color:#374151">' + h(n[1]) + '</span></button>';
       }).join('') + '</div></div>' +
-      kmHangChip(DQ_NHOM.map(function (n) { return dqChip('data-dqtt="' + h(n[0]) + '"', h(n[1]) + (dem[n[0]] ? ' <b>' + dem[n[0]] + '</b>' : ''), DQ_TT === n[0]); }).join('')) +
+      kmHangChip(DQ_NHOM.map(function (n) { return dqChip('data-dqtt="' + h(n[0]) + '"', h(n[1]) + ' <b>' + (dem[n[0]] || 0) + '</b>', DQ_TT === n[0]); }).join('')) +
       '<div style="height:7px"></div>' +
       kmHangChip(DQ_CACH_DS.map(function (n) { return dqChip('data-dqcach="' + n[0] + '"', h(n[1]), DQ_CACH === n[0]); }).join('')) +
       '<div style="height:7px"></div>' +

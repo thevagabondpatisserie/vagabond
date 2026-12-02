@@ -140,11 +140,7 @@
         const muc = tao('details'); muc.append(tao('summary', m.ten + ' · ' + m.ma));
         [['ten','Tên hiển thị'],['mo_ta','Mô tả'],['tang','Tầng hương lớp vị (mỗi dòng một tầng)'],['theo_mua','Nhãn theo mùa'],['khau_phan','Khẩu phần, ví dụ: phù hợp 10-12 người'],['kich_thuoc','Kích thước, ví dụ: L: 24cm W: 10cm H: 5cm. Hiện dưới giá ở mọi bánh, trống thì ẩn'],
          /* v705 (anh Việt 01/12/2026): số dĩa, nĩa tặng mỗi chiếc của riêng bánh này. */
-         ['dung_cu','Dĩa, nĩa tặng mỗi chiếc: số từ 0 tới 20. Trống: theo luật mặc định (12, 16cm 10 bộ; 18, 20cm 15 bộ; Bûche 10; Panettone 0; bánh một cỡ khác 1). Cả đơn tối đa 20'],
-         /* v706 (anh Việt 02/12/2026): ba ô SEO của trang riêng từng bánh /mon/<link>. */
-         ['seo_tieu_de','Tiêu đề trên Google (headline): nên dưới 60 ký tự. Trống: tên bánh · The Vagabond Pâtisserie'],
-         ['seo_mo_ta','Mô tả trên Google: nên 120 tới 160 ký tự, nêu nguyên liệu nổi bật và cách đặt. Trống: câu đang hiện mờ, hoặc mô tả của bánh'],
-         ['duong_link','Đường link trang bánh: chữ thường không dấu, số và gạch nối, ví dụ classic-panettone. Trống: link theo mã. Link theo mã cũ tự chuyển sang link mới']].forEach(([k,ten]) => {
+         ['dung_cu','Dĩa, nĩa tặng mỗi chiếc: số từ 0 tới 20. Trống: theo luật mặc định (12, 16cm 10 bộ; 18, 20cm 15 bộ; Bûche 10; Panettone 0; bánh một cỡ khác 1). Cả đơn tối đa 20']].forEach(([k,ten]) => {
           const l = tao('label','','truong'), o = tao(k === 'dung_cu' ? 'input' : 'textarea'); l.append(tao('span',ten));
           if (k === 'dung_cu') { o.type = 'number'; o.min = '0'; o.max = '20'; o.step = '1'; o.inputMode = 'numeric'; }
           else o.maxLength=4000;

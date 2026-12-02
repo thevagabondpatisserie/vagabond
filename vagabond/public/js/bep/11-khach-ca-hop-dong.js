@@ -2164,7 +2164,8 @@ function htDsVe() {
     n.onclick = function (e) { e.stopPropagation(); htMbBiz(n.getAttribute('data-ht')); };
   });
   b.querySelectorAll('.htmo').forEach(function (n) {
-    n.onclick = function () { htChiTiet(n.getAttribute('data-ht')); };
+    /* v706 rà đường lùi: chi tiết là nấc mới, Back về danh sách. */
+    n.onclick = function () { var ma = n.getAttribute('data-ht'); go(function () { return htChiTiet(ma); }); };
   });
   var s = document.getElementById('htDsSoat');
   if (s) s.onclick = async function () {

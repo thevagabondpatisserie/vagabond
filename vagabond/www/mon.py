@@ -16,7 +16,7 @@ def get_context(context):
 	frappe.local.no_cache = 1
 	context.no_cache = 1
 	ma = frappe.form_dict.get("ma")
-	# v706: bánh mở được bằng link Marketing đặt ở Biên tập web; link theo mã của
+	# v708: bánh mở được bằng link Marketing đặt ở Biên tập web; link theo mã của
 	# bánh đã có link riêng thì chuyển hẳn (301) sang link riêng, không mất khách bấm link cũ.
 	m, chuyen = gm.tim_trang(gm.mon_dua_google(), ma)
 	if not m:
@@ -27,7 +27,7 @@ def get_context(context):
 	e = trang_khach._e
 	context.ten = e(m["ten"])
 	context.mo_ta = e(m["mo_ta"])
-	# v706: title sửa "Buche" thành "Bûche"; mô tả cho Google lấy ô riêng nếu đã điền.
+	# v708: title sửa "Buche" thành "Bûche"; mô tả cho Google lấy ô riêng nếu đã điền.
 	context.tieu_de = e(gm.tieu_de_trang(m))
 	context.mo_ta_ngan = e(gm.mo_ta_trang(m))
 	context.anh = e(m["anh"])

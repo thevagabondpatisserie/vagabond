@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v706 (anh Việt 02/12/2026, SEO mùa Giáng sinh; ba ô SEO của từng bánh nằm ở Biên tập web): chỉ sửa phần Google đọc, không đổi
+"""v708 (anh Việt 02/12/2026, SEO mùa Giáng sinh; ba ô SEO của từng bánh nằm ở thẻ Bánh của Biên tập web): chỉ sửa phần Google đọc, không đổi
 giao diện hay nội dung khách thấy.
 
 Ca chốt:
@@ -29,7 +29,7 @@ TD = "Bánh Giáng sinh 2026: Panettone, Bûche de Noël · The Vagabond Pâtiss
 MT = "Panettone ủ men tự nhiên 48 giờ và Bûche de Noël làm thủ công tại The Vagabond Pâtisserie."
 
 
-@ca("v706 /in-season: hai ô của Mùa vụ thắng; ô trống tự ghép; không có mùa thì câu chung")
+@ca("v708 /in-season: hai ô của Mùa vụ thắng; ô trống tự ghép; không có mùa thì câu chung")
 def _seo_mua():
 	la("hai ô đã điền dùng nguyên văn", w.seo_mua("Giáng sinh 2026", ["Panettone", "Bûche"], [], TD, MT), {"title": TD, "description": MT})
 	tu = w.seo_mua("Giáng sinh 2026", ["Panettone", "Panettone", "", "Bûche", "Khác"], ["Classic Panettone"])
@@ -69,7 +69,7 @@ def _seo_banh(duong, mua):
 				sys.modules[k] = v
 
 
-@ca("v706 trang đặt bánh: chỉ /in-season đổi title, description theo mùa; trang khác giữ nguyên")
+@ca("v708 trang đặt bánh: chỉ /in-season đổi title, description theo mùa; trang khác giữ nguyên")
 def _trang():
 	mua = {"title": TD, "description": MT}
 	s = _seo_banh("/in-season", mua)
@@ -88,7 +88,7 @@ def _trang():
 	dung("/in-season là một màn của trang đặt bánh", ten_mien.la_duong_spa("/in-season"))
 
 
-@ca("v706 /sitemap.xml có /in-season; /robots.txt giữ mọi dòng cũ và thêm đúng một dòng Sitemap")
+@ca("v708 /sitemap.xml có /in-season; /robots.txt giữ mọi dòng cũ và thêm đúng một dòng Sitemap")
 def _so_do():
 	dung("sơ đồ có /in-season", "<loc>https://thevagabondpatisserie.com/in-season</loc>" in so_do_web.xml_so_do("2026-12-02"))
 	cu = "User-agent: *\r\nDisallow: /app\r\nDisallow: /bep\r\n\r\n"
@@ -111,7 +111,7 @@ def _mon(**them):
 	return gm.gop_mon([[dict({"ma": "BASS-THU-1", "ten": "Bánh Ours Buche", "mo_ta": "", "anh": "/files/a.jpg", "gia": 780000, "con": gm.CON}, **them)]])[0]
 
 
-@ca("v706 trang /mon/<mã>: title sửa Buche thành Bûche, description lấy ô riêng, địa chỉ Phường Sài Gòn")
+@ca("v708 trang /mon/<mã>: title sửa Buche thành Bûche, description lấy ô riêng, địa chỉ Phường Sài Gòn")
 def _trang_mon():
 	m = _mon()
 	la("title có dấu", gm.tieu_de_trang(m), "Bánh Ours Bûche · The Vagabond Pâtisserie")
@@ -151,7 +151,7 @@ HANG = {"mon": [
 	{"khoa": "panettone-thu", "ten": "Panettone Thử", "loai": "panettone", "tang": ["Bơ AOP"], "sizes": [{"ma": "BASS-THU-2"}, {"ma": "BASS-THU-3"}]}]}
 
 
-@ca("v706 trang /mon/<mã>: khách thấy như cũ, không thêm mục nội dung nào; mỗi bánh mang khoá thẻ của trang /in-season")
+@ca("v708 trang /mon/<mã>: khách thấy như cũ, không thêm mục nội dung nào; mỗi bánh mang khoá thẻ của trang /in-season")
 def _giu_trang_mon():
 	ds = gm.gop_mon([gm.mon_theo_mua(HANG)])
 	b, p, p3 = gm.tim(ds, "BASS-THU-1"), gm.tim(ds, "BASS-THU-2"), gm.tim(ds, "BASS-THU-3")
@@ -167,7 +167,7 @@ def _giu_trang_mon():
 	dung("thân trang vẫn đủ tên, giá, tình trạng, mô tả, nút đặt", all(x in than for x in ("<h1>{{ ten }}</h1>", "{{ gia }}", "{{ tinh_trang }}", "{{ mo_ta }}", "Đặt bánh trên trang của tiệm")))
 
 
-@ca("v706 /in-season/<bánh>: title, description riêng theo bánh, canonical về /mon/<mã>")
+@ca("v708 /in-season/<bánh>: title, description riêng theo bánh, canonical về /mon/<mã>")
 def _trang_tung_banh():
 	ds = gm.gop_mon([gm.mon_theo_mua(HANG)])
 	mua = {"title": TD, "description": MT}
@@ -189,45 +189,83 @@ def _trang_tung_banh():
 	dung("dữ liệu tiệm (Bakery) vẫn dùng ảnh của tiệm", "og-banh.jpg" in a["ld_json"])
 
 
-@ca("v706 Biên tập web, Nội dung bánh: ba ô SEO của từng bánh được lưu, đường link sai dạng hoặc trùng thì chặn")
-def _bien_tap():
-	from vagabond import noi_dung_web as nd
+@ca("v708 thẻ Bánh của Biên tập web: ba ô SEO được kiểm trước khi lưu; đường link sai dạng hoặc trùng thì chặn kèm cách sửa")
+def _the_banh_seo():
+	from vagabond import banh_web as bw
 	from vagabond.khung.kiem_thu.nen import nem
 
-	nd.kiem_san_pham({"BASS-THU-1": {"seo_tieu_de": "Ours Bûche", "seo_mo_ta": "Mô tả", "duong_link": "ours-buche"}, "BASS-THU-2": {"duong_link": ""}})
+	la("ba ô hợp lệ, gọn khoảng trắng", bw.kiem_seo("  Ours   Bûche ", " Mô tả ", " ours-buche "), {"seo_tieu_de": "Ours Bûche", "seo_mo_ta": "Mô tả", "duong_link": "ours-buche"})
+	la("màn cũ không gửi (None) thì không đụng ô nào", bw.kiem_seo(None, None, None), {})
+	la("gửi chuỗi rỗng là xoá", bw.kiem_seo("", "", ""), {"seo_tieu_de": "", "seo_mo_ta": "", "duong_link": ""})
 	for sai in ("Ours Buche", "ours_buche", "ab", "-ours", "ours-", "ours--buche", "bûche", "a" * 81, "mon/ours"):
-		nem("đường link %r bị chặn kèm câu chỉ cách ghi" % sai, lambda sai=sai: nd.kiem_san_pham({"BASS-THU-1": {"duong_link": sai}}), ValueError)
-	nem("hai bánh cùng đường link bị chặn, nêu cả hai mã", lambda: nd.kiem_san_pham({"BASS-THU-1": {"duong_link": "ours-buche"}, "BASS-THU-2": {"duong_link": "ours-buche"}}), ValueError)
+		nem("đường link %r bị chặn" % sai, lambda sai=sai: bw.kiem_seo(None, None, sai), ValueError)
+	try:
+		bw.kiem_seo(None, None, "Sai Dạng")
+	except ValueError as e:
+		dung("câu báo chỉ cách ghi", "chữ thường không dấu" in str(e) and "classic-panettone" in str(e))
+	try:
+		bw.kiem_seo(None, None, "ours-buche", [{"ten": "Greenwood Bûche", "duong_link": "ours-buche"}])
+		dung("trùng link phải bị chặn", False)
+	except ValueError as e:
+		dung("câu báo nêu bánh đang giữ link", "Greenwood Bûche" in str(e))
+	la("thẻ khác chưa có link thì không coi là trùng", bw.kiem_seo(None, None, "", [{"ten": "A", "duong_link": ""}]), {"duong_link": ""})
+	nem("tiêu đề quá dài", lambda: bw.kiem_seo("a" * 141, None, None), ValueError)
+	nem("mô tả quá dài", lambda: bw.kiem_seo(None, "a" * 301, None), ValueError)
 	la("dạng đúng", [gm.chuan_duong(x) for x in ("classic-panettone", " ours-buche ", "banh-2026")], ["classic-panettone", "ours-buche", "banh-2026"])
-	js = (GOC / "vagabond/public/web_order/bien-tap.js").read_text()
-	dung("màn Nội dung bánh có đủ ba ô", all("['%s','" % k in js for k in ("seo_tieu_de", "seo_mo_ta", "duong_link")))
-	src = (GOC / "vagabond/google_merchant.py").read_text()
-	dung("trang /mon đọc ba ô từ bản đã xuất bản", all('x.get("%s")' % k in src for k in ("seo_tieu_de", "seo_mo_ta", "duong_link")))
+	la("thẻ Bánh thành bảng theo mã hàng", bw.seo_theo_ma_tu([
+		{"khoa": "classic panettone", "ma_hang": "BASS-THU-2\nBASS-THU-3", "seo_tieu_de": "T", "seo_mo_ta": "M", "duong_link": "panettone-thu"},
+		{"khoa": "khac", "ma_hang": "BASS-THU-3", "duong_link": "khac"}]),
+		{"BASS-THU-2": {"the": "classic panettone", "tieu_de": "T", "mo_ta": "M", "duong": "panettone-thu"},
+		 "BASS-THU-3": {"the": "classic panettone", "tieu_de": "T", "mo_ta": "M", "duong": "panettone-thu"}})
+	dt = {f["fieldname"]: f for f in json.loads((GOC / "vagabond/vagabond/doctype/vagabond_banh_web/vagabond_banh_web.json").read_text())["fields"]}
+	la("thẻ Bánh có ba ô, đúng nhãn", [dt[k]["label"] for k in bw.O_SEO], ["Tiêu đề trên Google", "Mô tả trên Google", "Đường link trang bánh"])
+	san = json.loads((GOC / "vagabond/vagabond/doctype/vagabond_mua_vu_dong/vagabond_mua_vu_dong.json").read_text())
+	dung("một nơi sửa: dòng Mùa vụ không có ô SEO của bánh", "mo_ta_google" not in {f["fieldname"] for f in san["fields"]})
 
 
-@ca("v706 đường link riêng của bánh: một nguồn cho trang, tệp Google, sơ đồ trang; link theo mã chuyển sang link mới")
-def _duong_link():
-	ds = gm.gop_mon([[
-		{"ma": "BASS-THU-1", "ten": "Bánh Ours Buche", "anh": "/files/a.jpg", "gia": 990000, "duong": "ours-buche", "tieu_de_gg": "Ours Bûche"},
-		{"ma": "BASS-THU-2", "ten": "Bánh B", "anh": "/files/b.jpg", "gia": 5, "duong": "ours-buche"},
-		{"ma": "BASS-THU-3", "ten": "Bánh C", "anh": "/files/c.jpg", "gia": 5, "duong": "Sai Dạng"}]])
-	a, b, c = ds
-	la("link của bánh", gm.duong_cua(a), "https://thevagabondpatisserie.com/mon/ours-buche")
-	la("bánh ghi trùng link và bánh ghi sai dạng dùng link theo mã", (gm.duong_cua(b), gm.duong_cua(c)),
-		("https://thevagabondpatisserie.com/mon/BASS-THU-2", "https://thevagabondpatisserie.com/mon/BASS-THU-3"))
-	la("mở bằng link mới: ra bánh, không chuyển", gm.tim_trang(ds, "ours-buche"), (a, False))
-	la("mở bằng mã của bánh đã có link riêng: chuyển sang link mới", gm.tim_trang(ds, "BASS-THU-1"), (a, True))
-	la("bánh chưa có link riêng mở bằng mã như cũ", gm.tim_trang(ds, "BASS-THU-2"), (b, False))
+@ca("v708 trình biên tập, thẻ Bánh: gõ ba ô SEO, Lưu, mở lại bằng node (hanh_vi/bien_tap_seo_708.js, Codex #641 P1)")
+def _the_banh_node():
+	import subprocess
+
+	r = subprocess.run(["node", str(GOC / "vagabond/khung/kiem_thu/hanh_vi/bien_tap_seo_708.js")], capture_output=True, text=True, timeout=120)
+	la("bộ ca node đạt: " + (r.stdout + r.stderr)[-1500:], r.returncode, 0)
+	dung("đủ 4 ca", "4 ca dat, 0 ca hong" in r.stdout)
+
+
+def _ds_the():
+	seo = {"BASS-THU-2": {"the": "panettone thu", "tieu_de": "Panettone Thử trên Google", "mo_ta": "Mô tả thẻ", "duong": "panettone-thu"},
+		"BASS-THU-3": {"the": "panettone thu", "tieu_de": "Panettone Thử trên Google", "mo_ta": "Mô tả thẻ", "duong": "panettone-thu"},
+		"BASS-THU-1": {"the": "ours buche", "tieu_de": "", "mo_ta": "", "duong": "Sai Dạng"},
+		"BASS-THU-4": {"the": "trung", "tieu_de": "", "mo_ta": "", "duong": "panettone-thu"}}
+	mon = gm.mon_theo_mua(HANG) + [{"ma": "BASS-THU-4", "ten": "Bánh D", "anh": "/files/d.jpg", "gia": 5, "con": gm.CON}]
+	return gm.gop_mon([gm.gan_the(mon, seo)])
+
+
+@ca("v708 bánh nhiều size: ba ô của thẻ Bánh áp cho trang của size lớn; bản Mini giữ tên, link theo mã và canonical của mình")
+def _trang_chinh():
+	ds = _ds_the()
+	b, mini, lon, d = (gm.tim(ds, "BASS-THU-%d" % i) for i in (1, 3, 2, 4))
+	la("size lớn mang tiêu đề, mô tả, link của thẻ", (gm.tieu_de_trang(lon), gm.mo_ta_trang(lon), gm.duong_cua(lon)),
+		("Panettone Thử trên Google", "Mô tả thẻ", "https://thevagabondpatisserie.com/mon/panettone-thu"))
+	la("bản Mini: tên của mình, link theo mã", (gm.tieu_de_trang(mini), gm.duong_cua(mini), mini["chinh"]),
+		("Bánh Panettone Thử Mini · The Vagabond Pâtisserie", "https://thevagabondpatisserie.com/mon/BASS-THU-3", "BASS-THU-2"))
+	la("thẻ ghi sai dạng và thẻ đứng sau ghi trùng link dùng link theo mã", (gm.duong_cua(b), gm.duong_cua(d)),
+		("https://thevagabondpatisserie.com/mon/BASS-THU-1", "https://thevagabondpatisserie.com/mon/BASS-THU-4"))
+	la("mở bằng link mới: ra size lớn, không chuyển", gm.tim_trang(ds, "panettone-thu"), (lon, False))
+	la("mở bằng mã của size lớn: chuyển sang link mới", gm.tim_trang(ds, "BASS-THU-2"), (lon, True))
+	la("mở bằng mã của bản Mini: như cũ, không chuyển", gm.tim_trang(ds, "BASS-THU-3"), (mini, False))
 	la("link không có thật", gm.tim_trang(ds, "khong-co"), (None, False))
-	dung("tệp gửi Google dùng link mới", "<link>https://thevagabondpatisserie.com/mon/ours-buche</link>" in gm.xml_tep(ds))
-	la("dữ liệu Product dùng link mới", json.loads(gm.json_ld(a))["offers"]["url"], "https://thevagabondpatisserie.com/mon/ours-buche")
-	la("sơ đồ trang dùng link mới", [d for d, _ in so_do_web.trang_mon(ds)], ["/mon/ours-buche", "/mon/BASS-THU-2", "/mon/BASS-THU-3"])
+	dung("tệp gửi Google: size lớn link mới, Mini link theo mã", "<link>https://thevagabondpatisserie.com/mon/panettone-thu</link>" in gm.xml_tep(ds)
+		and "<link>https://thevagabondpatisserie.com/mon/BASS-THU-3</link>" in gm.xml_tep(ds))
+	la("dữ liệu Product của từng size chỉ về trang của chính nó", [json.loads(gm.json_ld(m))["offers"]["url"].rsplit("/", 1)[1] for m in (lon, mini)], ["panettone-thu", "BASS-THU-3"])
+	la("sơ đồ trang có đủ trang, size lớn theo link mới", sorted(x for x, _ in so_do_web.trang_mon(ds)), ["/mon/BASS-THU-1", "/mon/BASS-THU-3", "/mon/BASS-THU-4", "/mon/panettone-thu"])
 	py = (GOC / "vagabond/www/mon.py").read_text()
-	dung("trang chuyển hẳn bằng frappe.Redirect, canonical theo link của bánh", "raise frappe.Redirect" in py and "gm.duong_cua(m, goc=\"\")" in py and "e(gm.duong_cua(m))" in py)
+	dung("trang chuyển hẳn bằng frappe.Redirect, canonical theo link của chính bánh", "raise frappe.Redirect" in py and "gm.duong_cua(m, goc=\"\")" in py and "e(gm.duong_cua(m))" in py)
 	cu = gm.mon_dua_google
 	gm.mon_dua_google = lambda lam_moi=False: ds
 	try:
-		s = _seo_banh("/in-season/BASS-THU-1", {"title": TD, "description": MT})
+		s = _seo_banh("/in-season/panettone-thu", {"title": TD, "description": MT})
 	finally:
 		gm.mon_dua_google = cu
-	la("trang /in-season/<bánh> chỉ Google về link mới, tiêu đề theo ô đã ghi", (s["url"], s["title"]), ("https://thevagabondpatisserie.com/mon/ours-buche", "Ours Bûche"))
+	la("trang /in-season/<thẻ gộp> chỉ Google về trang size lớn, tiêu đề theo ô đã ghi", (s["url"], s["title"]), ("https://thevagabondpatisserie.com/mon/panettone-thu", "Panettone Thử trên Google"))
+	dung("nguồn bánh đọc ô SEO từ thẻ Bánh", "banh_web.seo_theo_ma()" in (GOC / "vagabond/google_merchant.py").read_text())

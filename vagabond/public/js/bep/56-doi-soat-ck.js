@@ -73,7 +73,7 @@ function dsckTheTomTat(tatCa, diemDs) {
       var cua = tatCa.filter(function (r) { return dsckDiemDong(r) === d.k; });
       var chon = dsckDiem === d.k && !dsckTt && !dsckTim;
       return '<button class="btn gh" data-dsckdiem="' + h(d.k) + '" style="flex:0 0 auto;width:auto;margin:0;min-height:44px;' +
-        'padding:4px 12px;font-size:13px;border-radius:999px;' + (chon ? 'border:2px solid #4338ca;' : '') + '">🏪 ' + h(d.ten) +
+        'padding:4px 12px;font-size:13px;border-radius:999px;white-space:nowrap;' + (chon ? 'border:2px solid #4338ca;' : '') + '">🏪 ' + h(d.ten) +
         ' <b>' + cua.length + '</b> · ' + money(dsckTien(cua)) + ' đ</button>';
     }).join('') + '</div>';
   }

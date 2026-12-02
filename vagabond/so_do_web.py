@@ -19,7 +19,7 @@ TRANG_CONG_KHAI = (
 	# v692: trang đặt bánh ở "/" và các màn đường sạch (không còn /banh#/...).
 	("/", "1.0"),
 	("/dat-truoc", "0.9"),
-	# v706: trang bánh theo mùa (Giáng sinh, Tết...), tiêu đề tự đổi theo mùa đang chạy.
+	# v708: trang bánh theo mùa (Giáng sinh, Tết...), tiêu đề tự đổi theo mùa đang chạy.
 	("/in-season", "0.9"),
 	("/uu-dai", "0.6"),
 	("/tuyen-dung", "0.5"),
@@ -62,7 +62,7 @@ def xml_so_do(ngay, goc=GOC, trang=TRANG_CONG_KHAI):
 	return "\n".join(dong) + "\n"
 
 
-# v706 (anh Việt 02/12/2026): /robots.txt chỉ cho Google đường tới sơ đồ trang.
+# v708 (anh Việt 02/12/2026): /robots.txt chỉ cho Google đường tới sơ đồ trang.
 DONG_SO_DO = "Sitemap: " + GOC + "/sitemap.xml"
 # Dùng khi Website Settings chưa ghi gì: đúng nội dung site đang phát ngày 01/12/2026.
 ROBOTS_MAC_DINH = "User-agent: *\nDisallow: /app\nDisallow: /desk\nDisallow: /bep\nDisallow: /web_moi\nDisallow: /login"

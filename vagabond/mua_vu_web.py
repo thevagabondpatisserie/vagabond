@@ -445,7 +445,7 @@ def xet_don(hang, ngay, hom_nay, mua, items_tho=None, tran_sl=None):
 	return None
 
 
-# v706 (anh Việt 02/12/2026): chữ Google đọc của trang /in-season đổi theo mùa.
+# v708 (anh Việt 02/12/2026): chữ Google đọc của trang /in-season đổi theo mùa.
 TEN_TIEM_SEO = "The Vagabond Pâtisserie"
 SEO_KHONG_MUA = "Bánh theo mùa · " + TEN_TIEM_SEO
 SEO_TRAN_TIEU_DE, SEO_TRAN_MO_TA, SEO_SO_NHOM = 140, 300, 3

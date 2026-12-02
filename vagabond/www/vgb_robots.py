@@ -1,4 +1,4 @@
-"""/robots.txt của tiệm (v706, luật định tuyến trong hooks.py trỏ về đây): giữ
+"""/robots.txt của tiệm (v708, luật định tuyến trong hooks.py trỏ về đây): giữ
 nguyên nội dung đang ghi ở Website Settings, thêm dòng Sitemap chỉ tới sơ đồ
 trang. Xem so_do_web.robots_txt."""
 import frappe

@@ -131,7 +131,7 @@ def seo_banh(mien="order.thevagabondpatisserie.com", duong="/"):
     d = "/" if d in ("", "banh") else "/" + d
     anh = goc + SEO_ANH
     mo_ta, tieu_de = SEO_MO_TA[:300], nhan.get('dat_banh_e7c59d5a1') or 'Đặt bánh · The Vagabond Pâtisserie'
-    # v706 (anh Việt 02/12/2026): trang /in-season mang tiêu đề, mô tả của mùa đang
+    # v708 (anh Việt 02/12/2026): trang /in-season mang tiêu đề, mô tả của mùa đang
     # chạy (hai ô ở Mùa vụ), để Google hiện đúng "Bánh Giáng sinh..." thay cho "Đặt bánh".
     if d == '/in-season' or d.startswith('/in-season/'):
         from vagabond import mua_vu_web

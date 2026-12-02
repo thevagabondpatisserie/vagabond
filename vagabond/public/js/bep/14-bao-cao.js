@@ -142,7 +142,7 @@ function bcThanhKy(anDiem) {
     : '<div style="display:flex;gap:7px;margin-top:8px">' +
       posChipNut('data-bcnhay="-1"', '◀ Kỳ trước', false) +
       posChipNut('data-bcnhay="0"', 'Hiện tại', false) +
-      posChipNut('data-bcnhay="1"', 'Kỳ sau ▶', false) + '</div>';
+      posChipNut('data-bcnhay="1"', 'Kỳ sau ▸', false) + '</div>';
   /* Hai chip cung mot hang: mot cai doi cach nhin, mot cai doi pham vi so
      lieu. De hai hang roi nhau thi thanh loc cao qua nua man hinh. */
   /* BC17 (anDiem) cung khong nhan cong tac don chua ghi so: may chu ep chi

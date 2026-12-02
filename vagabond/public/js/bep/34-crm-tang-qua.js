@@ -86,7 +86,7 @@ async function scrTqDot() {
     return '<div class="tqd" data-dot="' + h(d.name) + '" data-ten="' + h(d.ten_dot) + '">' +
       '<div class="t1">' + h(d.ten_dot) + '</div>' +
       '<div class="t2">' + h(d.dip || '') + (d.nam ? ' ' + d.nam : '') +
-      ' · ' + h(d.trang_thai_dot || '') + '</div>' +
+      ' · ' + h(d.ten_trang_thai || d.trang_thai_dot || '') + '</div>' +
       '<div class="t3">' +
       '<div><b>' + (d.tong || 0) + '</b>khách</div>' +
       '<div><b>' + (d.da_lh || 0) + '</b>đã liên hệ</div>' +

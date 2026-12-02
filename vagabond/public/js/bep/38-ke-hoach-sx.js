@@ -183,7 +183,7 @@ async function scrKeHoachSX() {
       '<div style="font-size:17px;font-weight:700">' + h(khsxNgayVN(d.ngay)) + '</div></div>' +
       '<div style="display:flex;gap:6px">' +
       '<button class="chip" data-lui="1">◀ Hôm trước</button>' +
-      '<button class="chip" data-toi="1">Hôm sau ▶</button></div></div>' +
+      '<button class="chip" data-toi="1">Hôm sau ▸</button></div></div>' +
       '<div style="display:flex;gap:6px;margin-top:8px"><div class="chip" data-dsp="1">📑 Các phiếu kế hoạch</div></div>' +
       (d.co_phieu ? '<div class="l2" style="margin-top:7px">Phiếu ' + h(d.ten) +
         ' · ' + (d.da_chot ? '<b style="color:#0f766e">đã chốt</b>' : '<b style="color:#b3261e">còn nháp</b>') +

@@ -12,9 +12,18 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v706
+## v708
 - Trang bánh theo mùa: tiêu đề và mô tả trên Google
 - Biên tập web: tiêu đề, mô tả trên Google và đường link của từng bánh
+
+## v707
+- Chip, thanh nút và bàn phím trong giao diện mới
+
+## v706
+- Chấm công: vào ca, ra ca
+- Đăng ký ca
+- Cài đặt chấm công: điểm làm, ca, loại nghỉ, người phụ trách
+- Quyền nhân sự: ai được dùng nút nào
 
 ## v705
 - Biên tập web: số dĩa, nĩa tặng của từng bánh

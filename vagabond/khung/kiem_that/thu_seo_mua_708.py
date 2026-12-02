@@ -1,7 +1,7 @@
-"""v706 bench: trên Frappe thật, /robots.txt đi qua luật định tuyến về trang của
+"""v708 bench: trên Frappe thật, /robots.txt đi qua luật định tuyến về trang của
 tiệm và có dòng Sitemap; trang /mon mở được bằng đường link Marketing đặt, link
 theo mã của bánh đã có link riêng thì chuyển hẳn (301) sang link mới; Mùa vụ nhận
-hai ô SEO sau migrate.
+hai ô SEO và thẻ Bánh nhận ba ô SEO sau migrate.
 
 Dữ liệu bánh trong ca là GIẢ: nguồn mon_dua_google được thay bằng danh sách của ca,
 ca không ghi gì xuống cơ sở dữ liệu. Dựng request như thu_so_do_web_643 vì Frappe
@@ -13,10 +13,10 @@ import frappe
 from vagabond import google_merchant as gm
 from vagabond.khung.kiem_that.nen import ca, dung, la
 
-DS = gm.gop_mon([[
-	{"ma": "BASS-KIEM-706-1", "ten": "Bánh Thử Buche 706", "anh": "/files/thu-706.jpg", "gia": 990000,
-		"duong": "banh-thu-706", "tieu_de_gg": "Bánh Thử 706 trên Google", "mo_ta_gg": "Mô tả thử 706 cho Google."},
-	{"ma": "BASS-KIEM-706-2", "ten": "Bánh Thử Hai 706", "anh": "/files/thu-706b.jpg", "gia": 320000}]])
+DS = gm.gop_mon([gm.gan_the([
+	{"ma": "BASS-KIEM-708-1", "ten": "Bánh Thử Buche 708", "anh": "/files/thu-708.jpg", "gia": 990000},
+	{"ma": "BASS-KIEM-708-2", "ten": "Bánh Thử Hai 708", "anh": "/files/thu-708b.jpg", "gia": 320000}],
+	{"BASS-KIEM-708-1": {"the": "the thu 708", "tieu_de": "Bánh Thử 708 trên Google", "mo_ta": "Mô tả thử 708 cho Google.", "duong": "banh-thu-708"}})])
 
 
 def _lay(duong):
@@ -40,7 +40,7 @@ def _lay(duong):
 		frappe.local.flags.redirect_location = None
 
 
-@ca("706 /robots.txt của tiệm có dòng Sitemap, vẫn chặn khu nội bộ")
+@ca("708 /robots.txt của tiệm có dòng Sitemap, vẫn chặn khu nội bộ")
 def _robots():
 	from frappe.website.path_resolver import resolve_path
 	from werkzeug.test import EnvironBuilder
@@ -62,24 +62,24 @@ def _robots():
 	dung("không lộ mã mẫu", "{{" not in chu)
 
 
-@ca("706 trang /mon: mở bằng đường link riêng, link theo mã chuyển 301 sang link mới, bánh chưa có link vẫn mở theo mã")
+@ca("708 trang /mon: mở bằng đường link riêng, link theo mã chuyển 301 sang link mới, bánh chưa có link vẫn mở theo mã")
 def _trang_mon():
 	with patch.object(gm, "mon_dua_google", lambda lam_moi=False: DS):
-		ma, chu, _ = _lay("mon/banh-thu-706")
+		ma, chu, _ = _lay("mon/banh-thu-708")
 		la("link riêng trả 200", ma, 200)
-		dung("title và mô tả Google theo ô đã ghi", "<title>Bánh Thử 706 trên Google</title>" in chu and 'name="description" content="Mô tả thử 706 cho Google."' in chu)
-		dung("canonical là link riêng", '<link rel="canonical" href="https://thevagabondpatisserie.com/mon/banh-thu-706">' in chu)
-		dung("tên bánh trên trang sửa Bûche", "<h1>Bánh Thử Bûche 706</h1>" in chu)
-		ma, _chu, den = _lay("mon/BASS-KIEM-706-1")
+		dung("title và mô tả Google theo ô đã ghi", "<title>Bánh Thử 708 trên Google</title>" in chu and 'name="description" content="Mô tả thử 708 cho Google."' in chu)
+		dung("canonical là link riêng", '<link rel="canonical" href="https://thevagabondpatisserie.com/mon/banh-thu-708">' in chu)
+		dung("tên bánh trên trang sửa Bûche", "<h1>Bánh Thử Bûche 708</h1>" in chu)
+		ma, _chu, den = _lay("mon/BASS-KIEM-708-1")
 		la("link theo mã chuyển hẳn", ma, 301)
-		dung("về đúng link riêng", den.endswith("/mon/banh-thu-706"))
-		ma, chu, _ = _lay("mon/BASS-KIEM-706-2")
+		dung("về đúng link riêng", den.endswith("/mon/banh-thu-708"))
+		ma, chu, _ = _lay("mon/BASS-KIEM-708-2")
 		la("bánh chưa có link riêng mở theo mã", ma, 200)
-		dung("title mặc định là tên bánh kèm tên tiệm", "<title>Bánh Thử Hai 706 · The Vagabond Pâtisserie</title>" in chu)
-		la("link không có thật trả 404", _lay("mon/khong-co-706")[0], 404)
+		dung("title mặc định là tên bánh kèm tên tiệm", "<title>Bánh Thử Hai 708 · The Vagabond Pâtisserie</title>" in chu)
+		la("link không có thật trả 404", _lay("mon/khong-co-708")[0], 404)
 
 
-@ca("706 Mùa vụ có hai ô SEO của trang /in-season sau migrate; trang đọc được tiêu đề theo mùa")
+@ca("708 Mùa vụ có hai ô SEO của trang /in-season sau migrate; trang đọc được tiêu đề theo mùa")
 def _o_mua_vu():
 	from vagabond import mua_vu as mv
 	from vagabond import mua_vu_web as mw
@@ -87,11 +87,15 @@ def _o_mua_vu():
 	m = frappe.get_meta(mv.DT)
 	dung("hai ô của Mùa vụ", m.has_field("seo_tieu_de") and m.has_field("seo_mo_ta"))
 	dung("dòng Mùa vụ không có ô SEO", not frappe.get_meta("Vagabond Mua Vu Dong").has_field("mo_ta_google"))
+	from vagabond import banh_web as bw
+
+	dung("thẻ Bánh có ba ô SEO sau migrate", all(frappe.get_meta(bw.DT).has_field(k) for k in bw.O_SEO))
+	dung("đọc ô SEO của thẻ Bánh không lỗi", isinstance(bw.seo_theo_ma(), dict))
 	# Gọi bản không qua bộ nhớ đệm: ca không được để chữ thử lọt vào đệm của site.
-	gia = frappe._dict(ten_mua="Mùa Thử 706", dong=[], seo_tieu_de="Tiêu đề thử 706", seo_mo_ta="")
+	gia = frappe._dict(ten_mua="Mùa Thử 708", dong=[], seo_tieu_de="Tiêu đề thử 708", seo_mo_ta="")
 	with patch.object(mv, "mua_cho_web", lambda: gia):
 		s = mw.seo_mua_dang_chay()
-	la("tiêu đề lấy ô đã ghi", s["title"], "Tiêu đề thử 706")
-	dung("mô tả để trống thì tự ghép theo tên mùa", "Bánh Mùa Thử 706" in s["description"])
+	la("tiêu đề lấy ô đã ghi", s["title"], "Tiêu đề thử 708")
+	dung("mô tả để trống thì tự ghép theo tên mùa", "Bánh Mùa Thử 708" in s["description"])
 	with patch.object(mv, "mua_cho_web", lambda: None):
 		la("không có mùa đang chạy: câu chung", mw.seo_mua_dang_chay()["title"], "Bánh theo mùa · The Vagabond Pâtisserie")

@@ -193,6 +193,18 @@ def cau_chan_zns(vi_sao):
 	return "Chưa gửi tin được: %s.%s" % (vi_sao, them)
 
 
+TT_DOT = ("Nhap", "Dang chay", "Da dong")
+# v707 (#631 UI113): MỘT bảng chữ cho trạng thái đợt, dùng ở danh mục lập đợt và danh sách đợt.
+# Trước danh sách in thẳng mã "Dang chay" không dấu.
+TEN_TT_DOT = {"Nhap": "Nháp, chưa cho xuất quà", "Dang chay": "Đang chạy", "Da dong": "Đã đóng"}
+
+
+def ten_trang_thai_dot(ma):
+	"""Chữ hiển thị của mã trạng thái đợt. THUẦN. Mã lạ trả nguyên mã."""
+	ma = str(ma or "").strip() or "Nhap"
+	return TEN_TT_DOT.get(ma, ma)
+
+
 # ------------------------------------------------------- phần cần Frappe
 
 import frappe
@@ -388,6 +400,7 @@ def ds_dot():
 
 	for d in dot:
 		d.update(dem.get(d["name"], {"tong": 0, "da_tang": 0, "da_lh": 0}))
+		d["ten_trang_thai"] = ten_trang_thai_dot(d.get("trang_thai_dot"))
 	return {"ds": dot}
 
 
@@ -1082,7 +1095,7 @@ TIEN_TO_DIP = {
 }
 
 DIP = tuple(TIEN_TO_DIP.keys())
-TT_DOT = ("Nhap", "Dang chay", "Da dong")
+
 
 
 def ma_dot_tu_dip(dip, nam):
@@ -1177,11 +1190,7 @@ def danh_muc_dot():
 		mau = []
 	return {
 		"dip": [{"k": x, "ten": ten_dot_goi_y(x, 0)} for x in DIP],
-		"trang_thai": [
-			{"k": "Nhap", "ten": "Nháp, chưa cho xuất quà"},
-			{"k": "Dang chay", "ten": "Đang chạy"},
-			{"k": "Da dong", "ten": "Đã đóng"},
-		],
+		"trang_thai": [{"k": k, "ten": ten_trang_thai_dot(k)} for k in TT_DOT],
 		"mau": mau,
 		"nam": cint(nowdate()[:4]),
 	}

@@ -59,7 +59,7 @@ async function scrRecvList() {
   function tabsHtml() {
     return '<div class="vtb">' + TB.map(function (t) {
       return '<div class="vt' + (rcv.tab === t.k ? ' on' : '') + '" data-tb="' + t.k + '">' +
-        h(t.ten) + (dem[t.k] ? ' <b>' + dem[t.k] + '</b>' : '') + '</div>';
+        h(t.ten) + (dem[t.k] != null ? ' <b>' + dem[t.k] + '</b>' : '') + '</div>';
     }).join('') + '</div>';
   }
   /* Danh sách đơn mua còn nợ hàng. Trễ hẹn lên đầu, vì đó là chuyến hàng
