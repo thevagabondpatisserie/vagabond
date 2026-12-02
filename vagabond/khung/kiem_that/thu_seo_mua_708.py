@@ -90,7 +90,25 @@ def _o_mua_vu():
 	from vagabond import banh_web as bw
 
 	dung("thẻ Bánh có ba ô SEO sau migrate", all(frappe.get_meta(bw.DT).has_field(k) for k in bw.O_SEO))
-	dung("đọc ô SEO của thẻ Bánh không lỗi", isinstance(bw.seo_theo_ma(), dict))
+	# Codex #641 P1 (luật bench: ca không đọc bản ghi thật). Hai phép tách riêng:
+	# (1) cột của ba ô SEO có thật trên bảng: truy vấn đúng các cột đó nhưng lọc về một khoá thử không tồn tại,
+	#     nên không dòng thẻ Bánh thật nào được đọc ra;
+	# (2) seo_theo_ma() chạy trên dòng GIẢ của ca, nguồn đọc bảng được thay trong lúc gọi.
+	la("truy vấn ba ô SEO chạy được trên bảng thật, lọc về khoá thử nên không ra dòng nào",
+		frappe.get_all(bw.DT, filters={"khoa": "khoa-thu-708-khong-co"}, fields=["khoa", "ma_hang"] + bw.O_SEO, limit_page_length=0), [])
+	goi = []
+
+	def _nguon_gia(dt, **kw):
+		goi.append((dt, sorted(kw.get("fields") or []), kw.get("filters")))
+		return [frappe._dict(khoa="banh-thu-708", ma_hang="BASS-KIEM-708-1\nBASS-KIEM-708-3", seo_tieu_de="Bánh Thử 708 trên Google",
+			seo_mo_ta="Mô tả thử 708 cho Google.", duong_link="banh-thu-708")]
+
+	with patch.object(bw.frappe, "get_all", _nguon_gia):
+		seo = bw.seo_theo_ma()
+	la("seo_theo_ma đọc đúng bảng thẻ Bánh, đúng năm cột, một lần", goi, [(bw.DT, sorted(["khoa", "ma_hang"] + bw.O_SEO), None)])
+	la("mỗi mã hàng của thẻ nhận ba ô SEO của thẻ", seo, {
+		"BASS-KIEM-708-1": {"the": "banh-thu-708", "tieu_de": "Bánh Thử 708 trên Google", "mo_ta": "Mô tả thử 708 cho Google.", "duong": "banh-thu-708"},
+		"BASS-KIEM-708-3": {"the": "banh-thu-708", "tieu_de": "Bánh Thử 708 trên Google", "mo_ta": "Mô tả thử 708 cho Google.", "duong": "banh-thu-708"}})
 	# Gọi bản không qua bộ nhớ đệm: ca không được để chữ thử lọt vào đệm của site.
 	gia = frappe._dict(ten_mua="Mùa Thử 708", dong=[], seo_tieu_de="Tiêu đề thử 708", seo_mo_ta="")
 	with patch.object(mv, "mua_cho_web", lambda: gia):
