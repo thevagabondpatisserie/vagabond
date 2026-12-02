@@ -262,3 +262,16 @@ def _cong_tac_khong_meo_v708():
 	tdk = _doc(BEP, "43-tep-dinh-kem.js")
 	la("nút gỡ tệp: vùng bấm 44x44 trong suốt, chấm 22 là thẻ con",
 		"top:0;right:0;width:44px;height:44px;border:none;background:none" in tdk and "width:22px;height:22px;border-radius:999px;' +" in tdk, True)
+
+
+@ca("v708 (Codex #643 P2): bật tắt công tắc CRM và Đặt bàn sau khi dựng: màu đổi ở rãnh, núm dời trong rãnh, nút vùng bấm không bị tô màu, rãnh không bị dời")
+def _cong_tac_doi_v708():
+	r = subprocess.run(["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "cong_tac_doi_708.js")], capture_output=True, cwd=GOC)
+	la("node chạy được: " + r.stderr.decode("utf-8")[:300], r.returncode, 0)
+	k = json.loads(r.stdout.decode("utf-8"))
+	for ten in ("crm", "db"):
+		x = k[ten]
+		la("%s bật: rãnh màu bật, núm sang phải, nút không tô, rãnh không dời" % ten, x["bat"],
+			{"checked": "true", "nen_nut": "none", "nen_ranh": x["mau"][0], "num_trai": "", "num_phai": "3px", "ranh_trai": "", "ranh_phai": ""})
+		la("%s tắt: rãnh xám, núm sang trái" % ten, x["tat"],
+			{"checked": "false", "nen_nut": "none", "nen_ranh": x["mau"][1], "num_trai": "3px", "num_phai": "", "ranh_trai": "", "ranh_phai": ""})

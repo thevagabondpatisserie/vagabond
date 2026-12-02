@@ -81,8 +81,10 @@ function crmCongTac(attr, bat) {
 }
 function crmDatCongTac(nut, bat) {
   nut.setAttribute('aria-checked', bat ? 'true' : 'false');
-  nut.style.background = bat ? '#12a150' : '#d0d5dd';
-  var c = nut.querySelector('span');
+  /* v708 (Codex #643 P2): nút là vùng bấm trong suốt; màu nằm ở rãnh (thẻ con), núm là thẻ con của rãnh. */
+  var ranh = nut.children[0];
+  ranh.style.background = bat ? '#12a150' : '#d0d5dd';
+  var c = ranh.children[0];
   c.style.left = bat ? '' : '3px';
   c.style.right = bat ? '3px' : '';
 }

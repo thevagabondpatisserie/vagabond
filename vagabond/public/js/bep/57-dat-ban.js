@@ -221,8 +221,10 @@ function dbCongTac(id, bat, khoa) {
 }
 function dbDatCongTac(nut, bat) {
   nut.setAttribute('aria-checked', bat ? 'true' : 'false');
-  nut.style.background = bat ? '#0d9488' : '#d0d5dd';
-  var cham = nut.querySelector('span');
+  /* v708 (Codex #643 P2): màu nằm ở rãnh (thẻ con của nút), núm là thẻ con của rãnh. */
+  var ranh = nut.children[0];
+  ranh.style.background = bat ? '#0d9488' : '#d0d5dd';
+  var cham = ranh.children[0];
   cham.style.left = bat ? '' : '3px';
   cham.style.right = bat ? '3px' : '';
 }
