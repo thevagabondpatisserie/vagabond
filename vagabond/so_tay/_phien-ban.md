@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v708
+- Chip, thanh nút và bàn phím trong giao diện mới
+- Tạo vận đơn và giao bánh cho khách
+- Lên danh sách tặng quà khách VIP
+
 ## v707
 - Chip, thanh nút và bàn phím trong giao diện mới
 

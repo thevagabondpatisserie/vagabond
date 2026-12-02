@@ -875,18 +875,18 @@ Khách gửi yêu cầu ở trang Đặt bàn trên web, máy nhắn nhóm Zalo 
 - Mở nhận đặt bàn, khung giờ, số khách tối đa: việc này do giám đốc quyết. <!-- kiểm: tờ cấu hình đặt bàn chỉ có trên Desk, chưa đối chiếu tên tiếng Việt trên site -->
 
 ## Tạo vận đơn và giao bánh cho khách
-Từ khoá: vận đơn, giao hàng, ship, shipper, giao bánh, book xe, Ahamove, Grab, Lalamove, BE, gộp chuyến, xếp tuyến, khách ký nhận, ảnh giao hàng, khách tự lấy, delivery, GreenSM
+Từ khoá: vận đơn, giao hàng, shipper, book xe, Ahamove, GreenSM, gộp chuyến, xếp tuyến, khách ký nhận, khách tự lấy, ghi chú
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Sales (tạo, phân công); shipper (giao) | Vận đơn (/van-don) | [[Tạo vận đơn]] |
 
 **Các bước (Sales)**
-1. Vào Vận đơn, bấm thêm mới. Bấm [[Lấy từ hoá đơn]] để tự điền khách và địa chỉ, hoặc gõ tay.
+1. Vào Vận đơn, bấm thêm mới. Bấm [[Lấy từ hoá đơn]] để tự điền khách và địa chỉ.
 2. Gõ địa chỉ rồi chọn gợi ý để lưu toạ độ. Gõ tiền thu hộ COD (0 nếu đã thanh toán).
 3. Chọn ngày, khung giờ, kênh giao (Shipper nội bộ, Ahamove, GreenSM, BE, Grab, Lalamove, Khách tự lấy). Bấm [[Tạo vận đơn]].
-4. Gom đơn cho một shipper: [[Gộp chuyến]], chạm chọn đơn, chọn shipper. Có thêm [[Xếp tuyến]], [[In đơn]].
-5. Book xe ngoài: mở đơn, bấm [[Book xe app]] (xem mục kế tiếp); chi phí thực tế bấm [[Nhập phí]].
+4. Gom đơn cho một shipper: [[Gộp chuyến]], chọn đơn, chọn shipper. Có thêm [[Xếp tuyến]], [[In đơn]].
+5. Book xe ngoài: mở đơn, bấm [[Book xe app]]; chi phí thực tế bấm [[Nhập phí]].
 
 **Các bước (shipper)**
 1. Mở đơn, bấm [[Nhận đơn]].
@@ -902,8 +902,9 @@ Từ khoá: vận đơn, giao hàng, ship, shipper, giao bánh, book xe, Ahamove
 | Pancake chưa nhận được, sales kiểm lại | Sales kiểm trạng thái đơn trên Pancake |
 
 **Lưu ý**
-- Khách sửa đơn bên Pancake (địa chỉ, món, tiền) thì vận đơn tự cập nhật theo, 5 phút một lần.
+- Khách sửa đơn trên Pancake thì vận đơn tự cập nhật, 5 phút một lần.
 - Tài xế Ahamove huỷ, giao không được: nhóm Zalo Bán hàng nhận tin, vận đơn về Chờ giao.
+- Từ v708: ghi chú in hiện đủ cả câu. Giao diện mới trên điện thoại: COD, bản đồ, [[Phân công]] ở hàng dưới cùng của đơn.
 
 ## Gọi xe GreenSM hoặc Ahamove cho vận đơn
 Từ khoá: gọi xe, book xe, đặt xe, GreenSM, Xanh SM, GSM, Ahamove, xem giá, cước, phí ship, loại xe, tài xế, call driver
@@ -1126,6 +1127,7 @@ Từ khoá: tặng quà, quà VIP, quà Trung thu, quà Tết, CRM, chăm sóc k
 **Lưu ý**
 - Dưới ô số điện thoại máy hiện số đọc ra được. Số không chính chủ thì tin nhắn tự động bị khoá.
 - Tặng ai, quà gì: việc này do giám đốc quyết.
+- Từ v708: đầu danh sách đợt có hàng chip Tất cả, Nháp, Đang chạy, Đã đóng kèm số đợt; bấm chip để lọc. Mỗi thẻ đợt có chip màu ghi trạng thái.
 
 ## Nhận bánh từ bếp đầu ngày
 Từ khoá: nhận bánh, sổ nhận bánh, nhận bánh đầu ngày, tồn đầu, đợt giao, bếp giao bánh, bảng Excel Zalo, chốt sổ, mở lại sổ

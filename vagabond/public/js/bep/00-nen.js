@@ -1102,6 +1102,20 @@ function sheet(title, items, cur, onPick, searchable) {
     i = e.key === 'ArrowDown' ? Math.min(ds.length - 1, i + 1) : Math.max(0, i < 0 ? 0 : i - 1);
     e.preventDefault(); ds[i].focus();
   };
+  /* v708 (Codex #631 UI104): mở hộp bằng bàn phím thì tiêu điểm vẫn nằm ở ô mở hộp, BÊN NGOÀI hộp, nên phím
+     mũi tên không đi được (chỉ Tab đi được). Hộp không có ô tìm: đưa tiêu điểm vào dòng đang chọn (hoặc dòng
+     đầu). Hộp có ô tìm: không tự đặt tiêu điểm (điện thoại sẽ bật bàn phím ảo), mũi tên xuống trong ô tìm
+     đi vào danh sách. Đặt tiêu điểm bằng mã không hiện viền khi người dùng chạm tay. */
+  if (inp) {
+    inp.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowDown') return;
+      var d = lst.querySelector('.shi');
+      if (d) { e.preventDefault(); d.focus(); }
+    });
+  } else {
+    var dau = lst.querySelector('.shi.on') || lst.querySelector('.shi');
+    if (dau) { try { dau.focus({ preventScroll: false }); } catch (e) { dau.focus(); } }
+  }
   return close;
 }
 function confirmSheet(title, msg, okLabel, danger) {
