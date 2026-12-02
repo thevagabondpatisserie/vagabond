@@ -174,7 +174,7 @@ async function scrVanDon() {
     var oAnh = daChon ? '☑️'
       : (r.anh ? '<img src="' + h(r.anh) + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:13px;display:block" onerror="this.style.display=\'none\'">'
               : (ICON[r.trang_thai] || '📦'));
-    html += '<div class="hub" data-vd="' + h(r.name) + '" data-tt="' + h(r.trang_thai) + '"' + (daChon ? ' style="background:#dbeafe"' : '') + '><div class="hi" style="overflow:hidden">' + oAnh + '</div>' +
+    html += '<div class="hub vdhub" data-vd="' + h(r.name) + '" data-tt="' + h(r.trang_thai) + '"' + (daChon ? ' style="background:#dbeafe"' : '') + '><div class="hi" style="overflow:hidden">' + oAnh + '</div>' +
       '<div class="ht"><div class="h1">' + (r.ma_don ? '#' + h(r.ma_don) + ' · ' : '') + h(r.khach || 'Khách lẻ') + '</div>' +
       '<div class="h2">' + d2 + '</div>' +
       /* Don dieu chuyen phai thay CA HAI dau. Ban cu chi in mot dong dia
@@ -184,8 +184,8 @@ async function scrVanDon() {
           '<div class="h2">📥 Giao: ' + h((r.dia_chi || '').slice(0, 60)) + '</div>'
         : '<div class="h2">' + h((r.dia_chi || '').slice(0, 70)) + '</div>') +
       (mon1 ? '<div class="h2" style="color:#7a5b2e">🎂 ' + mon1 + '</div>' : '') + vdHuyHieu(r) + '</div>' +
-      '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:0 0 auto">'
-      + (r.tien_thu_ho ? '<b style="white-space:nowrap;font-size:13px">COD ' + money(r.tien_thu_ho) + '</b>' : '')
+      '<div class="vdnut" style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:0 0 auto">'
+      + (r.tien_thu_ho ? '<b class="vdcod" style="white-space:nowrap;font-size:13px">COD ' + money(r.tien_thu_ho) + '</b>' : '')
       + vdNutDong(r, chonMode) + '</div></div>';
   });
   html += '</div>';
@@ -1303,7 +1303,7 @@ function vdNutDong(r, chon) {
     b.push('<button class="btn gh" data-pc="1" style="width:auto;padding:4px 10px;font-size:12px">🛵 ' + (r.shipper ? h(vdTen(r.shipper)) : 'Phân công') + '</button>');
   }
   if (!b.length) return '';
-  return '<div style="display:flex;gap:6px">' + b.join('') + '</div>';
+  return '<div class="vdnutd" style="display:flex;gap:6px">' + b.join('') + '</div>';
 }
 var vdDaGanLamMoi = 0;
 function vdDangOManDS() {
@@ -1560,8 +1560,8 @@ function vdPhuongNgan(x) {
   var t = String(x || '').replace(/^(Phường|Xã|Thị trấn)\s+/i, '');
   return /^[0-9]+$/.test(t) ? 'P.' + t : t;
 }
-function vdThe(bg, txt) {
-  return '<span style="display:inline-block;background:' + bg + ';color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;line-height:16px">' + txt + '</span>';
+function vdThe(bg, txt, lop) {
+  return '<span' + (lop ? ' class="' + lop + '"' : '') + ' style="display:inline-block;background:' + bg + ';color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;line-height:16px;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere">' + txt + '</span>';
 }
 /* Mau va icon cua tung trang thai van don, dung chung cho icon dau dong va
    chip mau. Loan Anh 08/08/2026: dau tick xanh nho o dau dong kho nhin, doi
@@ -1601,7 +1601,9 @@ function vdHuyHieu(r) {
   if (r.goi_truoc) t.push(vdThe('#b45309', '📞 Gọi trước'));
   if (r.chup_truoc) t.push(vdThe('#7c3aed', '📷 Gửi ảnh trước'));
   if (r.tre_khung_gio) t.push(vdThe('#b91c1c', '⚠️ Dễ trễ giờ'));
-  if (r.ghi_chu_in) t.push(vdThe('#475569', '📝 ' + h(String(r.ghi_chu_in).replace(/[\r\n]+/g, ' ').slice(0, 38))));
+  /* v708: ghi chú in hiện ĐỦ (anh Việt 02/12: "Ghi chú phải hiện hết. Không cắt"). Bản cũ cắt ở 38 ký tự nên
+     mất giờ hẹn, lời chúc ở cuối câu. Chip này được xuống dòng, các chip khác giữ một dòng. */
+  if (r.ghi_chu_in) t.push(vdThe('#475569', '📝 ' + h(String(r.ghi_chu_in).replace(/[\r\n]+/g, ' ').trim()), 'vdgc'));
   /* Don dieu chuyen: ba thu shipper phai biet TRUOC khi len xe. */
   if (r.la_dieu_chuyen) {
     t.push(vdThe('#0f766e', '🏭 Điều chuyển' + (r.chung_tu_goc ? ' · ' + h(r.chung_tu_goc) : '')));
@@ -1611,7 +1613,7 @@ function vdHuyHieu(r) {
     if (r.tt_chung_tu === 'Đã huỷ') t.push(vdThe('#b91c1c', '⛔ Phiếu gốc đã huỷ'));
   }
   if (!t.length) return '';
-  return '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px">' + t.join('') + '</div>';
+  return '<div class="vdtag" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px">' + t.join('') + '</div>';
 }
 /* v617: các bước của một vận đơn cho thanh tiến độ. THUẦN.
    Giao tận nơi: Tạo vận đơn → Phân công → Đang giao → Đã giao.

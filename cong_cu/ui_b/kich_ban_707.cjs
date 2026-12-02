@@ -152,3 +152,72 @@ module.exports = [
       });
     } }
 ];
+
+/* v708 (#631, ảnh iPhone 02/12): dòng Vận đơn trên điện thoại. Dữ liệu bịa cùng dạng một ngày giao thật:
+   tên khách, địa chỉ dài, ghi chú, COD. Đo: cột chữ dùng ít nhất 70% bề ngang dòng; hàng nút nằm DƯỚI chữ;
+   chip trạng thái một dòng. */
+var VD_DONG = [
+  { name: 'VD-THU-1', ma_don: '90001', khach: 'Chị Khách Thử', tag_gio: '18h - 20h', phuong: 'Phường Gia Định', kenh: 'Shipper nội bộ',
+    dia_chi: '280/29 Đường Thử Nghiệm, chung cư Mẫu, Phường Gia Định, Hồ Chí Minh', mon_chinh: 'Bánh Ổ Roman De La Rose, size 12cm', so_mon: 2,
+    trang_thai: 'Chờ giao', ghi_chu_in: '20h Happy Birthday bạn Thử', tien_thu_ho: 0 },
+  { name: 'VD-THU-2', ma_don: '90002', khach: 'Anh Khách Hai', tag_gio: '14h - 16h', phuong: 'Phường 12', kenh: 'Shipper nội bộ',
+    dia_chi: '2 Đường Mẫu, Phường 12, Quận Tân Bình, Hồ Chí Minh', mon_chinh: 'Bánh Ổ Mille Crepe Tiramisu, size 18cm', so_mon: 1,
+    trang_thai: 'Chờ giao', ghi_chu_in: '15h30 / COD HAPPY BIRTHDAY, viết chữ lên bánh màu xanh, kèm nến số 3 và thiệp nhỏ ghi tên bé', tien_thu_ho: 870000, goi_truoc: 1, chup_truoc: 1 }
+];
+module.exports.push({ ten: 'v708-van-don-dong', cho: '.gwrap',
+  du_lieu: { 'vagabond.van_don.danh_sach': { message: VD_DONG }, 'vagabond.van_don.bo_loc': { message: {} },
+    'vagabond.van_don.ds_shipper': { message: [] }, 'vagabond.van_don.ds_diem_pickup': { message: [] } },
+  mo: async function (t) { await moMan(t, 'vận đơn', 'Vận đơn'); await t.waitForSelector('.hub[data-vd]'); await t.evaluate(function () { var h = document.querySelector('.hub[data-vd]'); h.scrollIntoView({ block: 'start' }); scrollBy(0, -120); }); await t.waitForTimeout(300); },
+  kiem: async function (t, bat) {
+    if (!bat) return [];
+    return t.evaluate(function () {
+      var loi = [];
+      Array.prototype.slice.call(document.querySelectorAll('.vdhub')).forEach(function (h) {
+        var r = h.getBoundingClientRect(), ht = h.querySelector('.ht').getBoundingClientRect(), nut = h.querySelector('.vdnut');
+        if (innerWidth < 600) {
+          if (ht.width / r.width < 0.7) loi.push('cột chữ chỉ ' + Math.round(ht.width) + ' trên dòng ' + Math.round(r.width));
+          if (nut && nut.children.length && nut.getBoundingClientRect().top < ht.bottom - 1) loi.push('hàng nút không nằm dưới chữ');
+          var bs = Array.prototype.slice.call(h.querySelectorAll('.vdnutd>.btn'));
+          if (bs.length > 1 && Math.abs(bs[0].getBoundingClientRect().top - bs[bs.length - 1].getBoundingClientRect().top) > 2) loi.push('nút bản đồ và Phân công không cùng hàng');
+          bs.forEach(function (b) { if (b.getBoundingClientRect().height < 44) loi.push('nút cao ' + Math.round(b.getBoundingClientRect().height)); });
+          bs.forEach(function (b) { if (b.getBoundingClientRect().right > r.right + 0.5) loi.push('nút tràn mép dòng ' + Math.round(b.getBoundingClientRect().right) + '>' + Math.round(r.right)); });
+        }
+        var gc = h.querySelector('.vdtag>.vdgc');
+        if (gc && !/thiệp nhỏ ghi tên bé$/.test(gc.innerText.trim()) && h.getAttribute('data-vd') === 'VD-THU-2') loi.push('ghi chú bị cắt: ' + gc.innerText.trim());
+        if (gc && gc.getBoundingClientRect().right > h.getBoundingClientRect().right) loi.push('ghi chú tràn mép dòng');
+        Array.prototype.slice.call(h.querySelectorAll('.vdtag>span:not(.vdgc)')).forEach(function (s) {
+          if (s.getBoundingClientRect().height > 26) loi.push('chip "' + s.innerText.trim() + '" gãy dòng, cao ' + Math.round(s.getBoundingClientRect().height));
+        });
+      });
+      return loi;
+    });
+  } });
+
+/* v708 (#631 UI113): danh sách Tặng quà khách VIP có hàng chip trạng thái đếm số và chip trên từng thẻ. */
+module.exports.push({ ten: 'v708-tang-qua-dot', cho: '.gwrap',
+  du_lieu: { 'vagabond.tang_qua.ds_dot': { message: {
+    ds: [
+      { name: 'TQ-THU-1', ten_dot: 'Trung thu 2026', dip: 'Trung thu', nam: 2026, trang_thai_dot: 'Dang chay', ten_tt_ngan: 'Đang chạy', tong: 42, da_lh: 30, da_tang: 12 },
+      { name: 'TQ-THU-2', ten_dot: 'Tết 2027', dip: 'Tết', nam: 2027, trang_thai_dot: 'Nhap', ten_tt_ngan: 'Nháp', tong: 0, da_lh: 0, da_tang: 0 }
+    ],
+    chip_tt: [{ k: '', ten: 'Tất cả', so: 2 }, { k: 'Nhap', ten: 'Nháp', so: 1 }, { k: 'Dang chay', ten: 'Đang chạy', so: 1 }, { k: 'Da dong', ten: 'Đã đóng', so: 0 }]
+  } } },
+  mo: async function (t) { await moMan(t, 'tặng quà', 'Tặng quà khách VIP'); await t.waitForSelector('[data-tqtt]'); },
+  kiem: async function (t, bat) {
+    /* Giao diện cũ: chip posChipNut cao 37 ở mọi màn từ trước, nên chỉ đo 44 khi bật giao diện mới. */
+    return t.evaluate(function (bat) {
+      var loi = [];
+      var c = Array.prototype.slice.call(document.querySelectorAll('[data-tqtt]'));
+      if (c.length !== 4) loi.push('hàng chip trạng thái có ' + c.length + ' chip');
+      c.forEach(function (x) {
+        if (!/\d$/.test(x.innerText.trim())) loi.push('chip "' + x.innerText.trim() + '" thiếu số');
+        if (bat && x.getBoundingClientRect().height < 44) loi.push('chip cao ' + Math.round(x.getBoundingClientRect().height));
+      });
+      var the = document.querySelectorAll('.tqd');
+      if (the.length !== 2) loi.push('có ' + the.length + ' thẻ đợt');
+      Array.prototype.slice.call(the).forEach(function (x) {
+        if (/Dang chay|Nhap\b/.test(x.innerText)) loi.push('thẻ đợt còn mã không dấu');
+      });
+      return loi;
+    }, !!bat);
+  } });

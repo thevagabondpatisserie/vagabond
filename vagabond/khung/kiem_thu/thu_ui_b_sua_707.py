@@ -108,11 +108,15 @@ def _tt_dot_tang_qua_v707():
 	la("mã lạ trả nguyên", tq.ten_trang_thai_dot("Khac"), "Khac")
 	la("mọi mã trạng thái đều có chữ", sorted(tq.TEN_TT_DOT), sorted(tq.TT_DOT))
 	py = _doc(GOI, "tang_qua.py")
-	la("không còn chỗ tự viết chữ trạng thái", py.count('"Đang chạy"'), 1)
+	# v708: thêm bảng chữ ngắn cho chip (TEN_NGAN_TT_DOT); ngoài hai bảng đó không chỗ nào tự viết chữ.
+	la("không còn chỗ tự viết chữ trạng thái (bảng chữ dài và bảng chữ ngắn)",
+		[d.split("=")[0].strip() for d in py.splitlines() if '"Đang chạy"' in d], ["TEN_TT_DOT", "TEN_NGAN_TT_DOT"])
 	ds = py[py.index("def ds_dot("):py.index("def danh_sach(")]
 	la("ds_dot gắn ten_trang_thai", 'd["ten_trang_thai"] = ten_trang_thai_dot(' in ds, True)
 	js = _doc(BEP, "34-crm-tang-qua.js")
-	la("danh sách đợt hiện ten_trang_thai, không in thẳng mã", "h(d.ten_trang_thai || d.trang_thai_dot || '')" in js and "' · ' + h(d.trang_thai_dot || '')" not in js, True)
+	# v708: thẻ đợt hiện chip trạng thái bằng chữ ngắn có dấu của máy chủ (ten_tt_ngan), ca v708 UI113 kiểm chi tiết.
+	la("danh sách đợt hiện chữ có dấu của máy chủ, không in thẳng mã", "tqChipTtDot(d)" in js and "h(d.ten_tt_ngan)" in js
+		and "h(d.trang_thai_dot" not in js, True)
 
 
 @ca("v707 #631 UI108, UI105, UI111: luật ui-b cho khe chữ trong nút, chip dài hai dòng và thanh đáy Vận đơn; luật chip dài đứng SAU luật chip gốc")
@@ -158,3 +162,69 @@ def _lgfp_44_v707():
 	la("button.lgfp có min-height 44", "button.lgfp{display:block;width:100%;min-height:44px;" in src, True)
 
 
+
+
+@ca("v708 #631 (ảnh iPhone 02/12): dòng Vận đơn hiện ĐỦ ghi chú in, không cắt ở 38 ký tự; chip ghi chú mang lớp riêng để được xuống dòng; dòng có lớp vdhub và hàng nút vdnut để điện thoại xếp hai tầng")
+def _van_don_dong_v708():
+	src = _doc(BEP, "12-van-don.js")
+	gc = "15h30 / COD HAPPY BIRTHDAY, viết chữ lên bánh màu xanh, kèm nến số 3 và thiệp nhỏ ghi tên bé"
+	ma = ("var h=function(s){return String(s==null?'':s)};var VD_TT_MAU={};var VD_TT_ICON={};var vdDiemNgan=function(x){return x};" +
+		_ham_js(src, "vdThe") + _ham_js(src, "vdHuyHieu") +
+		"var a=vdHuyHieu({trang_thai:'Chờ giao',ghi_chu_in:" + json.dumps(gc + "\n") + "});" +
+		"var m=a.match(/<span class=\"vdgc\"[^>]*>([^<]*)<\\/span>/);" +
+		"process.stdout.write(JSON.stringify({gc:m?m[1]:null,lop_tag:a.indexOf('class=\"vdtag\"')>0," +
+		"chip_khac_co_lop:/<span class=\"[^\"]*\"[^>]*>[^<]*Chờ giao/.test(a)}))")
+	k = _node(ma)
+	la("ghi chú hiện nguyên câu (bỏ xuống dòng cuối), có lớp vdgc", k["gc"], "📝 " + gc)
+	la("hàng chip có lớp vdtag", k["lop_tag"], True)
+	la("chip trạng thái không mang lớp ghi chú", k["chip_khac_co_lop"], False)
+	la("dòng có lớp vdhub, cột nút có lớp vdnut", 'class="hub vdhub"' in src and 'class="vdnut"' in src and 'class="vdnutd"' in src, True)
+	uib = _doc(BEP, "81-ui-b.js")
+	la("điện thoại: hàng nút chiếm trọn một hàng dưới chữ", "@media (max-width:599px){" in uib and "'html.ui-b .vdhub>.vdnut{flex:1 0 100%!important;flex-direction:row!important;" in uib, True)
+	la("chip ghi chú được xuống dòng, chip khác giữ một dòng", "'html.ui-b .vdhub .vdtag>span.vdgc{white-space:normal;text-align:left}' +" in uib, True)
+	# Phép đo thật (cột chữ dùng ít nhất 70% dòng, nút cùng hàng, không tràn mép, ghi chú đủ chữ) chạy bằng
+	# Chromium: cong_cu/ui_b/kich_ban_707.cjs, kịch bản v708-van-don-dong.
+
+
+@ca("v708 #631 UI104: hộp chọn mở bằng bàn phím (ô Dịp của Đợt tặng quà mới) đi được bằng phím mũi tên: tiêu điểm vào dòng đang chọn, mũi tên xuống, Enter chọn; hộp có ô tìm không tự đặt tiêu điểm vào ô tìm, mũi tên xuống trong ô tìm vào danh sách")
+def _hop_mui_ten_v708():
+	r = subprocess.run(["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "hop_mui_ten_708.js")], capture_output=True, cwd=GOC)
+	la("node chạy được: " + r.stderr.decode("utf-8")[:300], r.returncode, 0)
+	k = json.loads(r.stdout.decode("utf-8"))
+	la("mở hộp đang chọn Tết: tiêu điểm ở dòng Tết", k["mo"].startswith("shi on:Tết"), True)
+	la("mũi tên xuống: tới Trung thu; Enter chọn Trung thu và đóng hộp",
+		[k["xuong"], k["chon"], k["hop_con"]], ["shi:Trung thu", "trung_thu", 0])
+	la("chưa chọn gì: tiêu điểm ở dòng đầu", k["chua_chon"], "shi:Tết")
+	la("hộp có ô tìm: tiêu điểm chưa bị kéo vào ô tìm (không bật bàn phím ảo)", k["tim_mo"], "chon:")
+	la("mũi tên xuống trong ô tìm: vào dòng đầu danh sách", k["tim_xuong"], "shi:Tết")
+
+
+@ca("v708 #631 UI113: danh sách Tặng quà khách VIP có hàng chip trạng thái đợt đếm số (cả 0) lấy từ máy chủ, lọc được; mỗi thẻ đợt có chip trạng thái màu chữ có dấu; chữ chip dưới 16 ký tự")
+def _tang_qua_chip_tt_v708():
+	gia_lap()
+	from vagabond import tang_qua as tq
+	ds = [{"name": "A", "trang_thai_dot": "Dang chay"}, {"name": "B", "trang_thai_dot": "Nhap"}, {"name": "C"},
+		{"name": "D", "trang_thai_dot": "Dang chay"}]
+	la("chip: Tất cả 4, Đang chạy 2, Nháp 2 (đợt thiếu trạng thái tính Nháp), Đã đóng 0",
+		[(c["k"], c["ten"], c["so"]) for c in tq.chip_tt_dot(ds)],
+		[("", "Tất cả", 4), ("Nhap", "Nháp", 2), ("Dang chay", "Đang chạy", 2), ("Da dong", "Đã đóng", 0)])
+	la("không có đợt: mọi chip đếm 0", [c["so"] for c in tq.chip_tt_dot([])], [0, 0, 0, 0])
+	la("mọi mã trạng thái có chữ ngắn dưới 16 ký tự", sorted(tq.TEN_NGAN_TT_DOT) == sorted(tq.TT_DOT)
+		and max(len(v) for v in tq.TEN_NGAN_TT_DOT.values()) < 16, True)
+	py = _doc(GOI, "tang_qua.py")
+	d = py[py.index("def ds_dot("):py.index("def danh_sach(")]
+	la("ds_dot trả chip_tt cả khi chưa có đợt, và ten_tt_ngan từng đợt",
+		d.count('"chip_tt": chip_tt_dot(') == 2 and 'd["ten_tt_ngan"] = TEN_NGAN_TT_DOT.get(' in d, True)
+	src = _doc(BEP, "34-crm-tang-qua.js")
+	ma = ("var h=function(s){return String(s==null?'':s)};" + [x for x in src.splitlines() if x.startswith("var TQ_MAU_TT_DOT")][0] +
+		"".join(_ham_js(src, t) for t in ("tqLocDot", "tqChipTtDot")) +
+		"var ds=[{name:'A',trang_thai_dot:'Dang chay',ten_tt_ngan:'Đang chạy'},{name:'B',trang_thai_dot:'Nhap',ten_tt_ngan:'Nháp'},{name:'C',ten_tt_ngan:'Nháp'}];" +
+		"process.stdout.write(JSON.stringify({chay:tqLocDot(ds,'Dang chay').map(function(x){return x.name})," +
+		"nhap:tqLocDot(ds,'Nhap').map(function(x){return x.name}),tat:tqLocDot(ds,'').length,chip:tqChipTtDot(ds[0]),chip_c:tqChipTtDot(ds[2])}))")
+	k = _node(ma)
+	la("lọc Đang chạy, Nháp (kể cả đợt thiếu trạng thái), Tất cả", [k["chay"], k["nhap"], k["tat"]], [["A"], ["B", "C"], 3])
+	la("chip thẻ đợt: chữ có dấu từ máy chủ, màu theo mã", "Đang chạy" in k["chip"] and "#15803d" in k["chip"] and "#b45309" in k["chip_c"], True)
+	la("màn không tự viết chữ trạng thái: không còn 'Đang chạy' ngoài câu nhắc xuất hoá đơn",
+		[x.strip()[:40] for x in src.splitlines() if "'Đang chạy'" in x or "ten: 'Nháp'" in x], [])
+	la("màn vẽ hàng chip từ kq.chip_tt bằng posChipNut kèm số, bấm chip vẽ lại màn",
+		"(kq.chip_tt || []).map(" in src and "h(t.ten) + ' <b>' + (t.so || 0) + '</b>'" in src and "tqLocTtDot = tt.getAttribute('data-tqtt') || ''" in src, True)

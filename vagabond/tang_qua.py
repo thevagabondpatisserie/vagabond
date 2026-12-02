@@ -205,6 +205,22 @@ def ten_trang_thai_dot(ma):
 	return TEN_TT_DOT.get(ma, ma)
 
 
+# v708 (#631 UI113): chữ NGẮN cho chip trạng thái ở danh sách đợt (chip tối đa khoảng 16 ký tự). Câu dài ở
+# TEN_TT_DOT giữ cho hộp chọn trạng thái lúc lập đợt.
+TEN_NGAN_TT_DOT = {"Nhap": "Nháp", "Dang chay": "Đang chạy", "Da dong": "Đã đóng"}
+
+
+def chip_tt_dot(ds):
+	"""Hàng chip trạng thái đợt cho danh sách: Tất cả rồi từng trạng thái theo thứ tự TT_DOT, kèm số đếm (cả 0).
+	Đợt thiếu trạng thái tính là Nháp. THUẦN."""
+	dem = {k: 0 for k in TT_DOT}
+	for d in ds or []:
+		k = str(d.get("trang_thai_dot") or "").strip() or "Nhap"
+		dem[k] = dem.get(k, 0) + 1
+	return [{"k": "", "ten": "Tất cả", "so": len(ds or [])}] + [
+		{"k": k, "ten": TEN_NGAN_TT_DOT.get(k, k), "so": dem.get(k, 0)} for k in TT_DOT]
+
+
 # ------------------------------------------------------- phần cần Frappe
 
 import frappe
@@ -384,7 +400,7 @@ def ds_dot():
 		limit_page_length=60,
 	)
 	if not dot:
-		return {"ds": []}
+		return {"ds": [], "chip_tt": chip_tt_dot([])}
 
 	dem = {}
 	for p in frappe.get_all(
@@ -401,7 +417,8 @@ def ds_dot():
 	for d in dot:
 		d.update(dem.get(d["name"], {"tong": 0, "da_tang": 0, "da_lh": 0}))
 		d["ten_trang_thai"] = ten_trang_thai_dot(d.get("trang_thai_dot"))
-	return {"ds": dot}
+		d["ten_tt_ngan"] = TEN_NGAN_TT_DOT.get(str(d.get("trang_thai_dot") or "").strip() or "Nhap", d.get("trang_thai_dot"))
+	return {"ds": dot, "chip_tt": chip_tt_dot(dot)}
 
 
 @frappe.whitelist()

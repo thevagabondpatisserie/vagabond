@@ -1159,6 +1159,26 @@ function uiBCss() {
     /* v707 (#631 UI108): nút và chip là hộp flex, khoảng trắng giữa chữ và thẻ con (<b>số</b>) bị nuốt nên
        hiện "TCV1· 390.000 đ", "Chọn hết5đang lọc". Khe cột giữ khoảng cách; biểu tượng đầu nhãn bớt lề bù lại. */
     'html.ui-b .btn,html.ui-b .chip{column-gap:.3em}html.ui-b .btn>.uidau,html.ui-b .chip>.uidau{margin-right:4px}' +
+    /* v708 (#631, ảnh iPhone 02/12): dòng Vận đơn trên điện thoại để cột nút (bản đồ, Phân công) đứng ngang hàng
+       với chữ nên cột chữ chỉ còn khoảng 90 điểm, tên khách, địa chỉ, chip gãy từng chữ. Dưới 600 điểm dòng xếp
+       hai tầng: ảnh và chữ dùng hết bề ngang; hàng nút xuống dưới, thẳng mép chữ: COD bên trái, bản đồ và
+       Phân công bên phải. Chip trạng thái nằm ngang một dòng; chip ghi chú hiện đủ, được xuống dòng. */
+    '@media (max-width:599px){' +
+    'html.ui-b .vdhub{flex-wrap:wrap;align-items:flex-start}' +
+    'html.ui-b .vdhub>.ht{flex:1 1 0;min-width:0}' +
+    'html.ui-b .vdhub>.vdnut{flex:1 0 100%!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end;' +
+    'gap:12px!important;box-sizing:border-box}' +
+    'html.ui-b .vdhub>.vdnut:empty{display:none}' +
+    'html.ui-b .vdhub .vdcod{margin-right:auto;font-size:var(--ui-fs-15)!important}' +
+    'html.ui-b .vdhub .vdnutd{flex:1 1 auto;min-width:0;justify-content:flex-end}' +
+    'html.ui-b .vdhub .vdnutd{flex-direction:row!important;flex-wrap:nowrap!important;gap:8px!important}' +
+    'html.ui-b .vdhub .vdnutd>.btn{flex:none!important;width:auto!important;min-width:0!important;margin:0!important;white-space:nowrap;' +
+    'font-size:var(--ui-fs-15)!important;padding-left:16px!important;padding-right:16px!important}' +
+    'html.ui-b .vdhub .vdnutd>[data-di]{width:56px!important;padding:0!important;justify-content:center}' +
+    'html.ui-b .vdhub .vdnutd>[data-pc]{flex:1 1 auto!important;max-width:220px;overflow:hidden;text-overflow:ellipsis}' +
+    '}' +
+    'html.ui-b .vdhub .vdtag>span{max-width:100%;white-space:nowrap}' +
+    'html.ui-b .vdhub .vdtag>span.vdgc{white-space:normal;text-align:left}' +
     /* v707 (#631 UI111, đo bằng Chromium ở #642): luật nút phụ của .vf (max-width 50%) làm mỗi nút chỉ rộng nửa ô
        lưới. Nút thanh đáy Vận đơn lấp đủ ô; màn từ 600 điểm (máy ngang, máy tính) xếp bốn nút một hàng. Lề trong
        8 điểm để nhãn "Đối soát COD" nằm một dòng ở khung 360, không bị uiBVfDoc đổi cả thanh thành 4 hàng.
