@@ -52,14 +52,14 @@ def _cai_dat():
 	dung("phụ trách quá tối đa", "quá mức" in cc.kiem_cai_dat({"bo_phan": {"BP": {"phu_trach": ["a@x", "b@x"], "toi_da": 1}}}, {})[0])
 
 
-@ca("v703 địa chỉ mạng điểm làm: màn không gửi thì giữ địa chỉ cũ; không hiện ra màn")
+@ca("v703 địa chỉ mạng điểm làm: màn không gửi thì giữ địa chỉ cũ (v706: màn Kế toán, giám đốc thấy địa chỉ, anh Việt 01/12)")
 def _ip():
 	cu = {"diem": [{"ma": "d1", "ten": "Điểm Một", "ip": ["203.0.113.5"]}]}
 	loi, moi = cc.kiem_cai_dat({"diem": [{"ma": "d1", "ten": "Điểm Một Mới", "ban_kinh": 150}]}, cu)
 	la("giữ ip", (loi, moi["diem"][0]["ip"], moi["diem"][0]["ten"]), ("", ["203.0.113.5"], "Điểm Một Mới"))
 	src = (GOC / "vagabond" / "cham_cong.py").read_text(encoding="utf-8")
 	xem = src.split("def cai_dat_xem")[1].split("def cai_dat_luu")[0]
-	dung("màn chỉ nhận cờ đã khai", 'd.pop("ip", None)' in xem and '"co_ip"' in xem)
+	dung("màn có cờ đã khai và danh sách địa chỉ", 'd.pop("ip", None)' not in xem and '"co_ip"' in xem)
 
 
 @ca("v703 tính một ca: đúng giờ, đi muộn quá mức cho phép, về sớm, quên chấm ra, chưa chấm, nghỉ không phép, nghỉ phép, ca qua đêm")
@@ -274,7 +274,7 @@ def _trung():
 
 @ca("v703 cửa máy chủ: mọi hàm whitelist kiểm quyền hoặc chỉ đọc của chính người đăng nhập; chấm công khoá theo người rồi mới đọc lịch; duyệt khoá dòng rồi đọc trạng thái")
 def _cua():
-	for tep, mien in (("cham_cong.py", {"cua_toi", "lich_toi", "dong_y", "cham", "anh_dang_ky", "dong_nghiep", "xem_anh"}), ("yeu_cau_ns.py", {"gui", "xu_ly"})):
+	for tep, mien in (("cham_cong.py", {"cua_toi", "lich_toi", "dong_y", "cham", "anh_dang_ky", "dong_nghiep", "xem_anh", "dang_ky_xem", "dang_ky_gui"}), ("yeu_cau_ns.py", {"gui", "xu_ly"})):
 		cay = ast.parse((GOC / "vagabond" / tep).read_text(encoding="utf-8"))
 		for f in cay.body:
 			if not isinstance(f, ast.FunctionDef) or not any("whitelist" in ast.unparse(d) for d in f.decorator_list):
@@ -283,7 +283,7 @@ def _cua():
 			if f.name in mien:
 				dung("%s đọc theo người đăng nhập" % f.name, "toi()" in than or "_hs_toi()" in than or "_doc_khoa" in than)
 			else:
-				dung("%s kiểm quyền" % f.name, any(x in than for x in ("_kiem_quan_ly()", "la_ke_toan_gd()", "_vai()")))
+				dung("%s kiểm quyền" % f.name, any(x in than for x in ("_kiem_quan_ly(", "la_ke_toan_gd()", "_vai()")))
 			dung("%s không nhận chi_ma" % f.name, "chi_ma" not in [a.arg for a in f.args.args])
 	src = (GOC / "vagabond" / "cham_cong.py").read_text(encoding="utf-8")
 	cham = src.split("def cham(")[1].split("def _tao_phat_sinh")[0]

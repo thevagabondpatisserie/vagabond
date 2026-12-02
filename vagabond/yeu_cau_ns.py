@@ -369,7 +369,7 @@ def cua_toi_ds(nv):
 
 def _pham_vi_duyet():
 	vai = cc._vai()
-	return cc.quan_ly_cua(vai), cc.la_ke_toan_gd(vai) or cc.VAI_PNS in vai
+	return cc.quan_ly_cua(vai, chuc="duyet"), cc.la_ke_toan_gd(vai) or cc.VAI_PNS in vai
 
 
 def _la_phu_trach(r, pv):
@@ -407,7 +407,7 @@ def _tom_tat(r):
 @frappe.whitelist()
 def ds_duyet(tt="cho", tu=None, den=None):
 	"""Danh sách cho ô Duyệt: trong phạm vi của người xem. tt: cho / da_duyet / tu_choi."""
-	cc._kiem_quan_ly()
+	cc._kiem_quan_ly("duyet")
 	return lam_ds_duyet(tt, tu, den)
 
 
@@ -643,8 +643,8 @@ def viec(nguoi, vai):
 	"""Việc cần làm: yêu cầu chờ mình duyệt (gom một dòng mỗi loại), yêu cầu chờ mình đồng ý."""
 	from vagabond import viec_tu_dong as vtd
 	ra = []
-	if cc.la_quan_ly(vai, nguoi):
-		pv = cc.quan_ly_cua(vai, nguoi)
+	if cc.la_quan_ly(vai, nguoi, "duyet"):
+		pv = cc.quan_ly_cua(vai, nguoi, "duyet")
 		kt_gd = cc.la_ke_toan_gd(vai) or cc.VAI_PNS in vai
 		dem = {}
 		for r in frappe.get_all(DT, filters={"trang_thai": ["in", [CHO_DUYET, CHO_CAP_2]]},

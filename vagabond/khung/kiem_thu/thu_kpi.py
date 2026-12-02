@@ -323,8 +323,9 @@ def _nut():
 	# v703: thêm người phụ trách chấm công (ccQl: Duyệt, Xếp lịch, Bảng chấm công).
 	dung("khối Nhân sự dựng có điều kiện", "if (coQuyenHRM() || coQuyenTuyenDung() || coQuyenCaiDatNs() || nvXem) coNs = 1;" in js
 		and "var coNs = ccQl;" in js and "if (coNs) {" in js)
-	dung("ô Nhân viên chỉ dựng cho Kế toán, giám đốc, Phòng Nhân sự",
-		"var nvXem = coQuyenCaiDatNs() || hasRole('VGB - Phòng Nhân sự');" in js and "(nvXem ? card('🗂️', 'Nhân viên'" in js)
+	# v706: thêm người được gán nút Nhân viên ở Quyền nhân sự; một hàm coQuyenXemNv cho ô và màn.
+	dung("ô Nhân viên chỉ dựng cho Kế toán, giám đốc, Phòng Nhân sự và người được gán",
+		"var nvXem = coQuyenXemNv();" in js and "(nvXem ? card('🗂️', 'Nhân viên'" in js)
 	dung("hai ô KPI chỉ dựng cho quyền KPI", "(coQuyenHRM() ? card('📊', 'Duyệt KPI và hoa hồng'" in js)
 	# O "KPI cua toi" phai nam NGOAI dieu kien do: ai cung xem duoc diem cua
 	# chinh minh.
