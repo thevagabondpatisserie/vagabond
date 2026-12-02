@@ -68,8 +68,8 @@ function nvDem(rows, loc, homNay) {
 
 async function scrNv() {
   var tieuDe = 'Nhân viên';
-  if (!(coQuyenCaiDatNs() || hasRole('VGB - Phòng Nhân sự'))) {
-    frame(tieuDe, '<div class="emp"><div class="e1">🔒</div><div>Danh sách nhân viên chỉ mở cho Kế toán, giám đốc và Phòng Nhân sự.</div></div>');
+  if (!coQuyenXemNv()) {
+    frame(tieuDe, '<div class="emp"><div class="e1">🔒</div><div>Danh sách nhân viên chỉ mở cho Kế toán, giám đốc, Phòng Nhân sự và người được gán ở Quyền nhân sự.</div></div>');
     return;
   }
   frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc danh sách nhân viên...</div></div>');
@@ -176,7 +176,12 @@ function nvMo(r) {
     viec.push({ value: 'tvnghi', label: 'Ghi nhận đã nghỉ việc', phu: 'Thử việc không đạt hoặc đã nghỉ trên iPOS', icon: '⛔' });
   }
   if (r.ho_so && +r.chua_tk && +(nvKq || {}).chuyen_ho_so) viec.push({ value: 'tk', label: 'Mời tạo tài khoản app', phu: 'Tạo tài khoản theo email trên hồ sơ và gửi email mời hoàn thiện hồ sơ', icon: '✉️' });
-  if (!viec.length) { toast('Người này chưa có hồ sơ nhân sự trên app. Phòng Nhân sự chuyển hồ sơ từ iPOS HRM ở ô Nhân viên.', 4500); return; }
+  if (!viec.length) {
+    /* v706: người được gán nút Nhân viên chỉ xem danh sách; có hồ sơ mà không có việc thì nói đúng lý do. */
+    toast(r.ho_so ? 'Bạn được xem danh sách. Mở hồ sơ, phiếu onboard, đánh giá thử việc do Phòng Nhân sự làm.'
+      : 'Người này chưa có hồ sơ nhân sự trên app. Phòng Nhân sự chuyển hồ sơ từ iPOS HRM ở ô Nhân viên.', 4500);
+    return;
+  }
   sheet(r.ho_ten, viec, '', function (it) {
     if (it.value === 'hs') go(function () { return scrHsns(r.ho_so); });
     else if (it.value === 'dg') go(function () { return r.danh_gia ? scrDgtv(r.danh_gia) : scrDgtv('', r.onboard); });

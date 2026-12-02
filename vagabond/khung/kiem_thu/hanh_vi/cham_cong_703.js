@@ -581,6 +581,19 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     bang('không dựng lại màn (giữ ô đang gõ)', q(m, '[data-qnstim]') === o, true);
   });
 
+  await ca('Codex #640 vòng 3: người được gán nút Nhân viên ở Quyền nhân sự (không có vai cũ) mở được màn Nhân viên; không được gán thì vẫn chặn', async function () {
+    TRA_THEO = { 'vagabond.thu_viec.nhan_vien': { dong: [], hom_nay: '2026-12-02' } };
+    var m = dungMoi([]);
+    m.g.S.chamCong = { ql_nv: 1 };
+    await m.g.scrNv(); await tick();
+    bang('được gán thì gọi danh sách', goiCua(m, 'vagabond.thu_viec.nhan_vien').length, 1);
+    m = dungMoi([]);
+    m.g.S.chamCong = { ql_nv: 0 };
+    await m.g.scrNv(); await tick();
+    bang('không được gán thì không gọi', goiCua(m, 'vagabond.thu_viec.nhan_vien').length, 0);
+    dung('câu chặn nói ai được mở', chu(m.khung).indexOf('Quyền nhân sự') >= 0);
+  });
+
   console.log('\n  v703 Chấm công: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');
   process.exit(ket.hong ? 1 : 0);
 })();

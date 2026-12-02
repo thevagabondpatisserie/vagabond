@@ -4899,14 +4899,14 @@ async function tcDungHtml(can) {
      ô là hồ sơ mới chưa ai liên hệ, máy chủ đếm (tuyen_dung.dem_cho_goi). */
   var tdn = 0;
   if (coQuyenTuyenDung()) { try { tdn = (await tcGoi(can, 'tuyen_dung.dem_cho_goi', function () { return api('vagabond.tuyen_dung.dem_cho_goi', {}); }, {})).so || 0; } catch (e) { } }
-  /* v702: ô Nhân viên cho Kế toán, giám đốc và Phòng Nhân sự (máy chủ chặn ở thu_viec.nhan_vien). */
-  var nvXem = coQuyenCaiDatNs() || hasRole('VGB - Phòng Nhân sự');
+  /* v702: ô Nhân viên cho Kế toán, giám đốc và Phòng Nhân sự; v706 thêm người được gán ở Quyền nhân sự
+     (coQuyenXemNv, cùng điều kiện với màn). Máy chủ chặn ở thu_viec.nhan_vien. */
+  var nvXem = coQuyenXemNv();
   /* v703: chấm công. ql: người phụ trách bộ phận, quầy, Kế toán, giám đốc (máy chủ tính ở
      cham_cong.tom_tat_trang_chu); số trên ô Duyệt là yêu cầu chờ chính người này duyệt. */
   var ccTt = S.chamCong || {}, ccQl = +ccTt.ql;
-  /* v706: từng ô theo quyền riêng (Quyền nhân sự): duyet, xep, bang; ql_nv mở ô Nhân viên. */
+  /* v706: từng ô theo quyền riêng (Quyền nhân sự): duyet, xep, bang. */
   var ccDy = ccTt.duyet == null ? ccQl : +ccTt.duyet, ccXl = ccTt.xep == null ? ccQl : +ccTt.xep, ccBc = ccTt.bang == null ? ccQl : +ccTt.bang;
-  if (+ccTt.ql_nv) nvXem = true;
   var coNs = ccQl;
   if (coQuyenHRM() || coQuyenTuyenDung() || coQuyenCaiDatNs() || nvXem) coNs = 1;
   if (coNs) {
@@ -80276,6 +80276,13 @@ function obGanBam(than, bam) {
 /* ---------- Cài đặt nhân sự (ô thứ 7 của mục Nhân sự, chỉ Kế toán và giám đốc) ---------- */
 var OB_VAI_CAI_DAT = ['Accounts Manager', 'AP Kiểm soát (FIN)', 'Giám đốc', 'AP Giám đốc', 'System Manager'];
 function coQuyenCaiDatNs() { return OB_VAI_CAI_DAT.some(function (v) { return hasRole(v); }); }
+/* Ai mở được ô Nhân viên: Kế toán, giám đốc, Phòng Nhân sự, và người được gán nút Nhân viên ở Quyền nhân sự
+   (v706, Codex #640: máy chủ tính ql_nv ở cham_cong.tom_tat_trang_chu). Một nguồn cho ô trên trang chủ và màn
+   Nhân viên; máy chủ vẫn chặn thật ở thu_viec.nhan_vien. */
+function coQuyenXemNv() {
+  var cc = (typeof S !== 'undefined' && S && S.chamCong) || {};
+  return !!(coQuyenCaiDatNs() || hasRole('VGB - Phòng Nhân sự') || +cc.ql_nv);
+}
 
 function nsCdTenTk(kq, u) {
   var x = (kq.tai_khoan_chon || []).filter(function (y) { return y.k === u; })[0];
@@ -81345,8 +81352,8 @@ function nvDem(rows, loc, homNay) {
 
 async function scrNv() {
   var tieuDe = 'Nhân viên';
-  if (!(coQuyenCaiDatNs() || hasRole('VGB - Phòng Nhân sự'))) {
-    frame(tieuDe, '<div class="emp"><div class="e1">🔒</div><div>Danh sách nhân viên chỉ mở cho Kế toán, giám đốc và Phòng Nhân sự.</div></div>');
+  if (!coQuyenXemNv()) {
+    frame(tieuDe, '<div class="emp"><div class="e1">🔒</div><div>Danh sách nhân viên chỉ mở cho Kế toán, giám đốc, Phòng Nhân sự và người được gán ở Quyền nhân sự.</div></div>');
     return;
   }
   frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc danh sách nhân viên...</div></div>');
@@ -81453,7 +81460,12 @@ function nvMo(r) {
     viec.push({ value: 'tvnghi', label: 'Ghi nhận đã nghỉ việc', phu: 'Thử việc không đạt hoặc đã nghỉ trên iPOS', icon: '⛔' });
   }
   if (r.ho_so && +r.chua_tk && +(nvKq || {}).chuyen_ho_so) viec.push({ value: 'tk', label: 'Mời tạo tài khoản app', phu: 'Tạo tài khoản theo email trên hồ sơ và gửi email mời hoàn thiện hồ sơ', icon: '✉️' });
-  if (!viec.length) { toast('Người này chưa có hồ sơ nhân sự trên app. Phòng Nhân sự chuyển hồ sơ từ iPOS HRM ở ô Nhân viên.', 4500); return; }
+  if (!viec.length) {
+    /* v706: người được gán nút Nhân viên chỉ xem danh sách; có hồ sơ mà không có việc thì nói đúng lý do. */
+    toast(r.ho_so ? 'Bạn được xem danh sách. Mở hồ sơ, phiếu onboard, đánh giá thử việc do Phòng Nhân sự làm.'
+      : 'Người này chưa có hồ sơ nhân sự trên app. Phòng Nhân sự chuyển hồ sơ từ iPOS HRM ở ô Nhân viên.', 4500);
+    return;
+  }
   sheet(r.ho_ten, viec, '', function (it) {
     if (it.value === 'hs') go(function () { return scrHsns(r.ho_so); });
     else if (it.value === 'dg') go(function () { return r.danh_gia ? scrDgtv(r.danh_gia) : scrDgtv('', r.onboard); });

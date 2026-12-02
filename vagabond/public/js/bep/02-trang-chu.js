@@ -447,14 +447,14 @@ async function tcDungHtml(can) {
      ô là hồ sơ mới chưa ai liên hệ, máy chủ đếm (tuyen_dung.dem_cho_goi). */
   var tdn = 0;
   if (coQuyenTuyenDung()) { try { tdn = (await tcGoi(can, 'tuyen_dung.dem_cho_goi', function () { return api('vagabond.tuyen_dung.dem_cho_goi', {}); }, {})).so || 0; } catch (e) { } }
-  /* v702: ô Nhân viên cho Kế toán, giám đốc và Phòng Nhân sự (máy chủ chặn ở thu_viec.nhan_vien). */
-  var nvXem = coQuyenCaiDatNs() || hasRole('VGB - Phòng Nhân sự');
+  /* v702: ô Nhân viên cho Kế toán, giám đốc và Phòng Nhân sự; v706 thêm người được gán ở Quyền nhân sự
+     (coQuyenXemNv, cùng điều kiện với màn). Máy chủ chặn ở thu_viec.nhan_vien. */
+  var nvXem = coQuyenXemNv();
   /* v703: chấm công. ql: người phụ trách bộ phận, quầy, Kế toán, giám đốc (máy chủ tính ở
      cham_cong.tom_tat_trang_chu); số trên ô Duyệt là yêu cầu chờ chính người này duyệt. */
   var ccTt = S.chamCong || {}, ccQl = +ccTt.ql;
-  /* v706: từng ô theo quyền riêng (Quyền nhân sự): duyet, xep, bang; ql_nv mở ô Nhân viên. */
+  /* v706: từng ô theo quyền riêng (Quyền nhân sự): duyet, xep, bang. */
   var ccDy = ccTt.duyet == null ? ccQl : +ccTt.duyet, ccXl = ccTt.xep == null ? ccQl : +ccTt.xep, ccBc = ccTt.bang == null ? ccQl : +ccTt.bang;
-  if (+ccTt.ql_nv) nvXem = true;
   var coNs = ccQl;
   if (coQuyenHRM() || coQuyenTuyenDung() || coQuyenCaiDatNs() || nvXem) coNs = 1;
   if (coNs) {
