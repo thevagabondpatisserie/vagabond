@@ -96,7 +96,7 @@ def _tom_tat_xuat_kho_v707():
 	for tt, thuoc in so:
 		la("ô %s là nút vào được bằng phím, có lớp vùng chạm" % tt,
 			all(x in thuoc for x in ('role="button"', 'tabindex="0"', 'data-phim="1"', 'class="xktso"')), True)
-	la("lớp vùng chạm cao 44", ".xkttt .xktso{display:inline-flex;align-items:center;min-height:44px" in src, True)
+	la("lớp vùng chạm cao 44", ".xkttt .xktso{display:inline-flex;align-items:center;column-gap:.3em;min-height:44px" in src, True)
 
 
 @ca("v707 #631 UI113: trạng thái đợt tặng quà đọc từ MỘT bảng chữ máy chủ (danh mục lập đợt và danh sách đợt), danh sách không in mã không dấu")
@@ -125,10 +125,15 @@ def _css_ui_b_v707():
 	la("luật chip dài đứng sau luật chip gốc (cùng độ ưu tiên, luật sau thắng)", dai > goc, True)
 	posc = src.index("html.ui-b .posc{background:var(--ui-glass-solid)!important")
 	la("posc có padding !important nên luật dài cũng !important và đứng sau", dai > posc and "html.ui-b .posc{padding-top:8px!important" in src, True)
-	la("thanh đáy Vận đơn: nút lấp đủ ô lưới", "'html.ui-b .vdfoot>.btn{width:100%;margin:0}'" in src, True)
+	# Đây chỉ là chốt chữ để luật không bị xoá lặng lẽ. Phép đo thật (nút lấp ô, số hàng, chiều cao thanh đáy,
+	# khe chữ, chip dài) chạy bằng Chromium có CSS: cong_cu/ui_b/kich_ban_707.cjs (Codex #642 P1).
+	la("thanh đáy Vận đơn: nút lấp đủ ô, lề trong 8", "'html.ui-b .vdfoot>.btn{flex:none!important;width:100%!important;max-width:none!important;" in src
+		and "'padding-left:8px!important;padding-right:8px!important}' +" in src, True)
+	la("thanh đáy Vận đơn: màn từ 600 điểm bốn nút một hàng", "'@media (min-width:600px){html.ui-b .vdfoot{grid-template-columns:repeat(4,1fr)!important}}' +" in src, True)
 	vd = _doc(BEP, "12-van-don.js")
 	foot = [d for d in vd.splitlines() if "nutF.length > 3" in d]
-	la("thanh đáy 4 nút dùng lưới tự co (màn ngang một hàng)", len(foot) == 1 and "repeat(auto-fit,minmax(150px,1fr))" in foot[0] and "1fr 1fr" not in foot[0], True)
+	la("thanh đáy 4 nút: lưới hai cột mang lớp vdfoot", len(foot) == 1 and '<div class="vdfoot"' in foot[0] and "grid-template-columns:1fr 1fr" in foot[0], True)
+	la("có kịch bản đo bằng trình duyệt cho bản 707", os.path.exists(os.path.join(GOC, "cong_cu", "ui_b", "kich_ban_707.cjs")), True)
 
 
 @ca("v707 #631 UI109, UI110, UI114: ô tìm Bút toán và Giá vốn tạm tính chữ trái cỡ thường; số tiền Bút toán sát mép phải; chip trạng thái Đơn giao của quầy luôn có số; nút Ngày sau, Kỳ sau là mũi tên")

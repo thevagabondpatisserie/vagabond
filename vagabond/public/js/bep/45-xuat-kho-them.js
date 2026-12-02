@@ -168,7 +168,7 @@ function xktCss() {
     '.xkttt .n{font-size:22px;font-weight:800;color:#101828}' +
     '.xkttt .m{font-size:12.5px;color:#667085;margin-top:3px;line-height:1.6}' +
     /* v707 (#631 UI112): hai con số bấm được để lọc phải đủ vùng chạm 44 điểm. */
-    '.xkttt .xktso{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;cursor:pointer}' +
+    '.xkttt .xktso{display:inline-flex;align-items:center;column-gap:.3em;min-height:44px;padding:0 4px;cursor:pointer}' +
     '.xktnut{position:sticky;bottom:0;padding:10px 0 calc(env(safe-area-inset-bottom,0px) + 8px);' +
     'background:linear-gradient(180deg,rgba(243,244,246,0),#f3f4f6 35%);margin-top:6px}' +
     '.xktnut .vxb{margin-top:0}' +

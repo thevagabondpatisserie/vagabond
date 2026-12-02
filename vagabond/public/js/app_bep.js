@@ -27624,7 +27624,7 @@ async function scrVanDon() {
     if (isSales() || vdLaKeToan()) nutF.push('<button class="btn gh" id="vdCod" style="flex:1">💵 Đối soát COD</button>');
     /* v617: từ 4 nút trở lên xếp lưới 2 cột, chữ trên nút không bị bẻ đôi
        ("Gộp / chuyến", "Đối / soát / COD" ở ảnh chụp 28/10/2026). */
-    if (nutF.length) foot = '<div class="vdfoot" style="display:' + (nutF.length > 3 ? 'grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))' : 'flex') + ';gap:8px">' + nutF.join('') + '</div>';
+    if (nutF.length) foot = '<div class="vdfoot" style="display:' + (nutF.length > 3 ? 'grid;grid-template-columns:1fr 1fr' : 'flex') + ';gap:8px">' + nutF.join('') + '</div>';
   }
   var b = frame('Vận đơn', html, Object.assign({ action: '➕', onAction: function () { go(scrVdTao); } }, foot ? { footer: foot } : {}));
   var di = document.getElementById('vdDate');
@@ -58380,7 +58380,7 @@ function xktCss() {
     '.xkttt .n{font-size:22px;font-weight:800;color:#101828}' +
     '.xkttt .m{font-size:12.5px;color:#667085;margin-top:3px;line-height:1.6}' +
     /* v707 (#631 UI112): hai con số bấm được để lọc phải đủ vùng chạm 44 điểm. */
-    '.xkttt .xktso{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;cursor:pointer}' +
+    '.xkttt .xktso{display:inline-flex;align-items:center;column-gap:.3em;min-height:44px;padding:0 4px;cursor:pointer}' +
     '.xktnut{position:sticky;bottom:0;padding:10px 0 calc(env(safe-area-inset-bottom,0px) + 8px);' +
     'background:linear-gradient(180deg,rgba(243,244,246,0),#f3f4f6 35%);margin-top:6px}' +
     '.xktnut .vxb{margin-top:0}' +
@@ -79615,8 +79615,12 @@ function uiBCss() {
     /* v707 (#631 UI108): nút và chip là hộp flex, khoảng trắng giữa chữ và thẻ con (<b>số</b>) bị nuốt nên
        hiện "TCV1· 390.000 đ", "Chọn hết5đang lọc". Khe cột giữ khoảng cách; biểu tượng đầu nhãn bớt lề bù lại. */
     'html.ui-b .btn,html.ui-b .chip{column-gap:.3em}html.ui-b .btn>.uidau,html.ui-b .chip>.uidau{margin-right:4px}' +
-    /* v707 (#631 UI111): thanh nút đáy Vận đơn xếp theo lưới tự co, nút lấp đủ ô. */
-    'html.ui-b .vdfoot>.btn{width:100%;margin:0}' +
+    /* v707 (#631 UI111, đo bằng Chromium ở #642): luật nút phụ của .vf (max-width 50%) làm mỗi nút chỉ rộng nửa ô
+       lưới. Nút thanh đáy Vận đơn lấp đủ ô; màn từ 600 điểm (máy ngang, máy tính) xếp bốn nút một hàng. Lề trong
+       8 điểm để nhãn "Đối soát COD" nằm một dòng ở khung 360, không bị uiBVfDoc đổi cả thanh thành 4 hàng. */
+    'html.ui-b .vdfoot>.btn{flex:none!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;' +
+    'padding-left:8px!important;padding-right:8px!important}' +
+    '@media (min-width:600px){html.ui-b .vdfoot{grid-template-columns:repeat(4,1fr)!important}}' +
     'html.ui-b .btn{display:flex;align-items:center;justify-content:center;min-height:var(--ui-btn-h);padding:8px 24px;' +
     'border-radius:var(--ui-r-999);background:var(--ui-ink);color:#fff;font-family:inherit;font-size:17px;font-weight:600;line-height:1.25;text-align:center}' +
     'html.ui-b .btn:active{opacity:.86}' +
