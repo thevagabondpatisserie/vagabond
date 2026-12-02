@@ -523,6 +523,64 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     bang('bỏ hết quyền', JSON.parse(goiCua(m, 'vagabond.cham_cong.cai_dat_luu')[0].ts.du_lieu).quyen, {});
   });
 
+  await ca('Codex #640: đăng ký đã có trên ngày qua hạn hay đã duyệt nghỉ đang khoá, Gửi chỉ gửi ca còn sửa được (không gửi kèm ca khoá)', async function () {
+    var ng = ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13'];
+    var DK = { co_ho_so: 1, bat: 1, tuan: '2026-12-07', hom_nay: '2026-12-05', truoc_ngay: 1, ten_bo_phan: 'Phục vụ',
+      lua_chon: [{ k: 'fs|d1', ca: 'fs', diem: 'd1', ten: 'Full Sáng', gio: '06:00 - 14:30', ten_diem: 'Điểm Mẫu' }],
+      ngay: ng.map(function (d, i) { return { ngay: d, ten: 'Ngày ' + i, khoa: i === 0 ? 1 : 0, nghi: i === 2 ? 1 : 0 }; }),
+      da_dk: [{ ma: 'L1', ngay: '2026-12-07', k: 'fs|d1' }, { ma: 'L2', ngay: '2026-12-09', k: 'fs|d1' }, { ma: 'L3', ngay: '2026-12-10', k: 'fs|d1' }], lich: [] };
+    TRA_THEO = { 'vagabond.cham_cong.dang_ky_xem': DK, 'vagabond.cham_cong.dang_ky_gui': { so: 2, them: 1, xoa: 0 } };
+    var m = dungMoi([]);
+    await m.g.scrDkCa(); await tick();
+    dung('ca qua hạn đang khoá', q(m, '[data-dkchon="2026-12-07#fs|d1"]').getAttribute('disabled') != null);
+    bam(q(m, '[data-dkchon="2026-12-11#fs|d1"]')); await tick();
+    bam(q(m, '[data-dkgui]')); await tick(); await tick();
+    bang('chỉ gửi ca còn sửa được', JSON.parse(goiCua(m, 'vagabond.cham_cong.dang_ky_gui')[0].ts.chon),
+      [{ ngay: '2026-12-10', k: 'fs|d1' }, { ngay: '2026-12-11', k: 'fs|d1' }]);
+  });
+
+  await ca('Codex #640: đổi tên bộ phận rồi đọc lại Cài đặt chấm công TRƯỚC khi lưu người phụ trách (dùng số phiên bản mới, mã mới máy chủ đã chuyển)', async function () {
+    var BP = { bo_phan: [{ ma: 'BP1 - TV', ten: 'Phục vụ', dung: 1, so_nguoi: 0 }], nguoi: [] };
+    var cu = CD6(), moi = CD6();
+    cu.ban = 4; moi.ban = 5;
+    moi.cd.bo_phan = { 'Phục vụ quầy - TV': { phu_trach: ['ql@example.com'], toi_da: 1 } };
+    var lan = 0;
+    TRA_THEO = { 'vagabond.cham_cong.cai_dat_xem': function () { lan++; return lan === 1 ? cu : moi; }, 'vagabond.cham_cong.cai_dat_luu': moi,
+      'vagabond.cham_cong.ds_nguoi': [{ ma: 'ql@example.com', ten: 'Quản Lý Mẫu' }],
+      'vagabond.bo_phan_ns.ds': BP, 'vagabond.bo_phan_ns.luu': Object.assign({}, BP, { ma: 'Phục vụ quầy - TV', them: 0, bo: 0 }) };
+    var m = dungMoi(['Accounts Manager']);
+    m.g.go(m.g.scrCdCc); await tick();
+    bam(q(m, '[data-cdcnhom="bp"]')); await tick(); await tick();
+    bam(q(m, '[data-cdcbp="BP1 - TV"]')); await tick();
+    go(m, q(m, '[data-cdco="ten"]'), 'Phục vụ quầy');
+    bam(m.chan.querySelectorAll('[data-cdcbpluu]')[0]); await tick(); await tick(); await tick(); await tick();
+    var thu = m.goi.map(function (x) { return x.duong; }).filter(function (d) { return /bo_phan_ns.luu|cai_dat_xem|cai_dat_luu/.test(d); });
+    var i = thu.indexOf('vagabond.bo_phan_ns.luu');
+    bang('sau luu là đọc lại rồi mới lưu', thu.slice(i, i + 3), ['vagabond.bo_phan_ns.luu', 'vagabond.cham_cong.cai_dat_xem', 'vagabond.cham_cong.cai_dat_luu']);
+    var l = goiCua(m, 'vagabond.cham_cong.cai_dat_luu')[0];
+    bang('lưu với số phiên bản mới, chỉ mã mới', [l.ts.ban, Object.keys(JSON.parse(l.ts.du_lieu).bo_phan)], [5, ['Phục vụ quầy - TV']]);
+  });
+
+  await ca('Codex #640 (mục 2b.5): Quyền nhân sự có ô tìm nhanh, gõ không dấu theo tên hay bộ phận là lọc tại chỗ; không ai khớp thì nói cách bỏ lọc', async function () {
+    var Q = CD6();
+    Q.cd.quyen = { 'a@example.com': { duyet: 1, xep_lich: 0, bang_cong: 0, nhan_vien: 0, bo_phan: [] },
+      'b@example.com': { duyet: 0, xep_lich: 1, bang_cong: 0, nhan_vien: 0, bo_phan: ['BP2 - TV'] } };
+    TRA_THEO = { 'vagabond.cham_cong.cai_dat_xem': Q, 'vagabond.cham_cong.ds_nguoi': [{ ma: 'a@example.com', ten: 'Nguyễn Hoà' }, { ma: 'b@example.com', ten: 'Trần Bình' }] };
+    var m = dungMoi(['Accounts Manager']);
+    m.g.go(m.g.scrQuyenNs); await tick(); await tick();
+    var o = q(m, '[data-qnstim]');
+    dung('có ô tìm', !!o);
+    function hien() { return m.khung.querySelectorAll('[data-qnsmo]').filter(function (n) { return n.style.display !== 'none'; }).map(function (n) { return n.getAttribute('data-qnsmo'); }); }
+    bang('chưa gõ thấy hết', hien(), ['a@example.com', 'b@example.com']);
+    go(m, o, 'hoa');
+    bang('gõ không dấu theo tên', hien(), ['a@example.com']);
+    go(m, o, 'xep lich');
+    bang('gõ theo nút', hien(), ['b@example.com']);
+    go(m, o, 'zzz');
+    bang('không ai khớp', [hien(), q(m, '[data-qnsrong]').style.display], [[], 'block']);
+    bang('không dựng lại màn (giữ ô đang gõ)', q(m, '[data-qnstim]') === o, true);
+  });
+
   console.log('\n  v703 Chấm công: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');
   process.exit(ket.hong ? 1 : 0);
 })();

@@ -170,3 +170,41 @@ def _trang_chu():
 	dung("ô Quyền nhân sự", "'NSQ')" in s and "if (k === 'NSQ') return go(scrQuyenNs);" in s)
 	d = (GOC / "vagabond" / "duong_app.py").read_text()
 	dung("địa chỉ màn", '("NSDK", "Đăng ký ca", "dang-ky-ca")' in d and '("NSQ", "Quyền nhân sự", "quyen-nhan-su")' in d)
+
+
+@ca("Codex #640: Đăng ký ca gửi kèm ca đã qua hạn mà máy chủ đang giữ thì bỏ ra trước khi kiểm; ca qua hạn KHÔNG có sẵn vẫn bị chặn")
+def _bo_chon_giu():
+	chon = [{"ngay": "2026-12-07", "k": "fs|d1"}, {"ngay": "2026-12-10", "k": "fs|d1"}]
+	la("bỏ ca đang giữ", cc.bo_chon_da_giu(chon, ["2026-12-07#fs|d1"]), [{"ngay": "2026-12-10", "k": "fs|d1"}])
+	la("không giữ thì để nguyên", cc.bo_chon_da_giu(chon, []), chon)
+	la("khác điểm là ca khác", cc.bo_chon_da_giu(chon, ["2026-12-07#fs|d2"]), chon)
+	cd = _cd(ca=[{"ma": "fs", "ten": "Full Sáng", "vao": "06:00", "ra": "14:30", "hoat_dong": 1, "diem": ["d1"], "bo_phan": []}],
+		diem=[{"ma": "d1", "ten": "Điểm Mẫu", "hoat_dong": 1}])
+	lc = cc.lua_chon_dang_ky(cd, "BP1")
+	loi, _m = cc.kiem_dang_ky(cc.bo_chon_da_giu(chon, []), "2026-12-07", "2026-12-07", 1, lc, [], set())
+	dung("ca qua hạn mới vẫn bị chặn", "qua hạn" in loi)
+	loi, m = cc.kiem_dang_ky(cc.bo_chon_da_giu(chon, ["2026-12-07#fs|d1"]), "2026-12-07", "2026-12-07", 1, lc, [], set())
+	la("bỏ ca giữ rồi thì qua", (loi, [x["ngay"] for x in m]), ("", ["2026-12-10"]))
+
+
+@ca("Codex #640: đổi tên bộ phận thì mã mới thay mã cũ trong Cài đặt chấm công (phụ trách, ca áp dụng, Quyền nhân sự); bộ phận bếp không đổi tên làm mất bếp")
+def _doi_ma_bo_phan():
+	tho = {"bo_phan": {"BP1 - TV": {"phu_trach": ["ql@example.com"], "toi_da": 1}, "BP2 - TV": {"phu_trach": [], "toi_da": 1}},
+		"ca": [{"ma": "fs", "bo_phan": ["BP1 - TV", "BP2 - TV"]}, {"ma": "ft", "bo_phan": []}, {"ma": "fx", "bo_phan": ["BP1 - TV", "BPM - TV"]}],
+		"quyen": {"a@example.com": {"duyet": 1, "bo_phan": ["BP1 - TV"]}, "b@example.com": {"duyet": 1, "bo_phan": ["BPM - TV", "BP1 - TV"]}}}
+	moi, doi = cc.doi_ma_bo_phan_cd(tho, "BP1 - TV", "BPM - TV")
+	dung("có đổi", doi)
+	la("phụ trách theo mã mới", sorted(moi["bo_phan"]), ["BP2 - TV", "BPM - TV"])
+	la("giữ người phụ trách", moi["bo_phan"]["BPM - TV"]["phu_trach"], ["ql@example.com"])
+	la("ca áp dụng", [c["bo_phan"] for c in moi["ca"]], [["BPM - TV", "BP2 - TV"], [], ["BPM - TV"]])
+	la("quyền", [moi["quyen"][u]["bo_phan"] for u in ("a@example.com", "b@example.com")], [["BPM - TV"], ["BPM - TV"]])
+	la("không đụng khối gốc", tho["ca"][0]["bo_phan"], ["BP1 - TV", "BP2 - TV"])
+	la("không có mã cũ thì không đổi", cc.doi_ma_bo_phan_cd(tho, "BPX - TV", "BPY - TV")[1], False)
+	la("bếp Pastry đổi tên vẫn giữ đầu tên thì qua", bpn.kiem_doi_ten_bep("Bếp Pastry - TV", "Bếp Pastry ca sáng"), "")
+	dung("bếp Pastry đổi tên mất đầu tên thì chặn", "Bếp Pastry" in bpn.kiem_doi_ten_bep("Bếp Pastry - TV", "Pastry"))
+	la("bộ phận không phải bếp đổi tự do", bpn.kiem_doi_ten_bep("Phục vụ - TV", "Bếp Baker"), "")
+	src = (GOC / "vagabond" / "bo_phan_ns.py").read_text()
+	i = src.index("ma = rename_doc(")
+	dung("đổi tên xong gọi _doi_ten_kem cùng giao dịch", "_doi_ten_kem(cu_ma, ma)" in src[i:i + 300])
+	k = src[src.index("def _doi_ten_kem"):src.index("def luu(")]
+	dung("_doi_ten_kem đổi tên ở hồ sơ, tài khoản và cài đặt", "set ten_bo_phan=" in k and "set custom_bo_phan=" in k and "cc.doi_ten_bo_phan(cu, ma)" in k)

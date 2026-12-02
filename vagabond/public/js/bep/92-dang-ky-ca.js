@@ -10,6 +10,15 @@ var dkS = { tuan: '', chon: null }, dkKq = null;
 /* THUẦN: khoá một lựa chọn trong tuần. */
 function dkKhoa(ngay, k) { return ngay + '#' + k; }
 
+/* THUẦN (Codex #640): chỉ gửi lựa chọn còn sửa được. Ngày qua hạn hay đã duyệt nghỉ đang khoá trên màn,
+   không bỏ chọn được; máy chủ tự giữ đăng ký qua hạn, nên gửi kèm sẽ bị từ chối cả lượt. */
+function dkGuiDuoc(chon, kq) {
+  var khoa = {};
+  ((kq || {}).ngay || []).forEach(function (d) { if (+d.khoa || +d.nghi) khoa[d.ngay] = 1; });
+  return Object.keys(chon || {}).map(function (kk) { var i = kk.indexOf('#'); return { ngay: kk.slice(0, i), k: kk.slice(i + 1) }; })
+    .filter(function (x) { return !khoa[x.ngay]; });
+}
+
 async function scrDkCa() {
   frame('Đăng ký ca', ccCho('Đang đọc ca của tuần...'));
   try { dkKq = await api('vagabond.cham_cong.dang_ky_xem', { tuan: dkS.tuan || '' }); }
@@ -70,7 +79,7 @@ async function dkBam(e) {
     dkVe(); return;
   }
   if (!e.target.closest('[data-dkgui]') || dkDang) return;
-  var chon = Object.keys(dkS.chon).map(function (kk) { var p = kk.split('#'); return { ngay: p[0], k: p[1] }; });
+  var chon = dkGuiDuoc(dkS.chon, dkKq);
   if (!chon.length && !(dkKq.da_dk || []).length) { toast('Chọn ít nhất một ca.', 3000); return; }
   dkDang = 1;
   try {

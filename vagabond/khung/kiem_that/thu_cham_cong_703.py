@@ -287,10 +287,18 @@ def _bo_phan_706():
 	except frappe.ValidationError:
 		frappe.clear_messages()
 	moi = "Kiểm Thử Đổi %s" % tag
-	kq = bpn._luu_khoa(ma, moi, k, 1, k)
+	# Codex #640: Cài đặt chấm công của CA (giả, trong bộ nhớ), không đọc hay ghi cài đặt thật của site.
+	cd_ca = {"tho": {"bo_phan": {ma: {"phu_trach": ["ql@example.com"], "toi_da": 1}}, "ca": [{"ma": "c-kt", "bo_phan": [ma]}],
+		"quyen": {"q@example.com": {"duyet": 1, "bo_phan": [ma]}}}}
+	with patch.object(cc, "_cd_tho", lambda: cd_ca["tho"]), \
+			patch.object(cc, "_ghi_cd", lambda cu, m: cd_ca.update(tho=m)):
+		kq = bpn._luu_khoa(ma, moi, k, 1, k)
 	ma2 = kq["ma"]
 	dung("đổi tên", ma2.startswith(moi + " - ") and not frappe.db.exists("Department", ma))
 	la("người đi theo tên mới", frappe.db.get_value("Employee", nv[0], "department"), ma2)
+	la("Codex #640: tên bộ phận trên hồ sơ đổi theo", frappe.db.get_value(hs_m.DT, hs[0], "ten_bo_phan"), moi)
+	t = cd_ca["tho"]
+	la("Codex #640: cài đặt chấm công theo mã mới", (list(t["bo_phan"]), t["ca"][0]["bo_phan"], t["quyen"]["q@example.com"]["bo_phan"]), ([ma2], [ma2], [ma2]))
 	try:
 		bpn._luu_khoa(ma2, moi, k, 0, k)
 		dung("còn người mà ngừng dùng phải bị chặn", False)
@@ -348,3 +356,18 @@ def _dang_ky_706():
 			dung("hôm nay đã qua hạn (trước 1 ngày) phải bị chặn", False)
 		except frappe.ValidationError:
 			frappe.clear_messages()
+		# Codex #640: đăng ký có sẵn trên ngày nay đã qua hạn, màn gửi kèm (đang khoá) cùng một ca còn hạn:
+		# máy chủ giữ ca qua hạn, nhận ca mới, không từ chối cả lượt.
+		t0 = cc.dau_tuan(hn)
+		hom_nay_dk = frappe.get_doc({"doctype": cc.DT_LICH, "ngay": str(hn), "nhan_vien": nv[0], "ho_ten": ho.ho_ten, "bo_phan": bp,
+			"diem": "d-kt", "ca": "sang-kt", "ten_ca": "Sáng Kiểm Thử", "gio_vao": "06:00", "gio_ra": "14:30", "trang_thai": cc.DANG_KY, "ban_luu": 0})
+		hom_nay_dk.flags.vgb_cc = True
+		hom_nay_dk.insert(ignore_permissions=True)
+		nen._DA_TAO.append((cc.DT_LICH, hom_nay_dk.name))
+		con_han = [str(t0 + datetime.timedelta(days=i)) for i in range(7) if t0 + datetime.timedelta(days=i) > hn + datetime.timedelta(days=1)]
+		if con_han:
+			r = cc.dang_ky_gui(str(t0), json.dumps([{"ngay": str(hn), "k": "sang-kt|d-kt"}, {"ngay": con_han[0], "k": "toi-kt|d-kt"}]))
+			for x in frappe.get_all(cc.DT_LICH, filters={"nhan_vien": nv[0], "trang_thai": cc.DANG_KY}, pluck="name"):
+				nen._DA_TAO.append((cc.DT_LICH, x))
+			la("Codex #640: giữ ca qua hạn, thêm ca còn hạn", (r["them"], frappe.db.exists(cc.DT_LICH, hom_nay_dk.name) is not None,
+				frappe.db.count(cc.DT_LICH, {"nhan_vien": nv[0], "trang_thai": cc.DANG_KY, "ngay": con_han[0], "ca": "toi-kt"})), (1, True, 1))

@@ -20,7 +20,7 @@ import unicodedata
 
 import frappe
 
-from vagabond.bo_phan_nguoi import ten_ngan_bo_phan
+from vagabond.bo_phan_nguoi import bep_cua_bo_phan, ten_ngan_bo_phan
 
 KHOA_LOCK = "vgb_bo_phan_ns"
 BO_QUA_USER = ("Administrator", "Guest")
@@ -47,6 +47,15 @@ def kiem_ten(ten, ten_khac):
 	if _chuan(t) in {_chuan(x) for x in ten_khac or []}:
 		return "Đã có bộ phận tên %s." % t, ""
 	return "", t
+
+
+def kiem_doi_ten_bep(cu, moi):
+	"""THUẦN: bộ phận bếp thấy phiếu sản xuất theo đầu tên (bo_phan_nguoi.BEP_THAY_PHIEU). Đổi tên làm mất
+	hay đổi bếp thì người trong bộ phận không còn thấy đúng phiếu: chặn, nói cách gỡ. Trả lỗi hoặc ""."""
+	b_cu, b_moi = bep_cua_bo_phan(cu), bep_cua_bo_phan(moi)
+	if b_cu and b_moi != b_cu:
+		return "Bộ phận này đang nhận phiếu sản xuất của %s. Tên mới phải bắt đầu bằng %s để người trong bộ phận vẫn thấy phiếu." % (b_cu, b_cu)
+	return ""
 
 
 def kiem_khoa(k):
@@ -163,6 +172,18 @@ def _dat_bo_phan(k, bp):
 			frappe.db.set_value("User", email, "custom_bo_phan", ten_ngan_bo_phan(bp) if bp else "", update_modified=False)
 
 
+def _doi_ten_kem(cu, ma):
+	"""Sau khi đổi tên bộ phận (Codex #640): rename_doc chỉ đổi ô Link. Ô chữ tên bộ phận của hồ sơ và tài khoản
+	đang thuộc bộ phận đổi theo tên mới; mã trong Cài đặt chấm công (JSON) đổi sang mã mới."""
+	from vagabond import cham_cong as cc
+	from vagabond import ho_so_nhan_su as hs_m
+	ten = ten_ngan_bo_phan(ma)
+	frappe.db.sql("update `tab%s` set ten_bo_phan=%%s where bo_phan=%%s" % hs_m.DT, (ten, ma))
+	if _co_o_user() and frappe.get_meta("User").has_field("custom_bo_phan"):
+		frappe.db.sql("update `tabUser` set custom_bo_phan=%s where custom_phong_ban=%s", (ten, ma))
+	cc.doi_ten_bo_phan(cu, ma)
+
+
 @frappe.whitelist(methods=["POST"])
 def luu(ma=None, ten=None, nguoi=None, dung=1):
 	"""Thêm (ma trống) hoặc sửa một bộ phận: tên, người thuộc bộ phận, ngừng dùng.
@@ -204,11 +225,16 @@ def _luu(ma, ten, ds_k, dung, chi=None):
 		d.insert(ignore_permissions=True)
 		ma = d.name
 	elif ten != ten_ngan_bo_phan(ma):
+		loi = kiem_doi_ten_bep(ma, ten)
+		if loi:
+			frappe.throw(loi)
 		# ERPNext tự thêm đuôi viết tắt công ty khi đổi tên và cập nhật mọi chỗ trỏ tới bộ phận.
 		# frappe.rename_doc của v16 không nhận ignore_permissions; hàm gốc trong frappe.model thì nhận.
 		from frappe.model.rename_doc import rename_doc
+		cu_ma = ma
 		ma = rename_doc(doctype="Department", old=ma, new=ten, force=True, ignore_permissions=True, show_alert=False)
 		frappe.db.set_value("Department", ma, "department_name", ten)
+		_doi_ten_kem(cu_ma, ma)
 	nguoi = _nguoi(chi)
 	cu = [n["k"] for n in nguoi if n["bo_phan"] == ma]
 	co_k = {n["k"] for n in nguoi}

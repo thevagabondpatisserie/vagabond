@@ -932,10 +932,67 @@ def _luu_cai_dat(du_lieu, ban, lay_ip_cho):
 			if d["ma"] == lay_ip_cho:
 				if ip not in d["ip"]:
 					d["ip"] = (d["ip"] + [ip])[-10:]
-	ban_moi = _ban_cd() + 1
-	frappe.db.set_single_value(DT_CD, {"cham_cong": json.dumps(moi, ensure_ascii=False), "ban_cham_cong": ban_moi})
-	_ghi_nk_cd(cu, moi)
+	_ghi_cd(cu, moi)
 	return cai_dat_xem()
+
+
+def _ghi_cd(cu, moi):
+	"""Ghi khối cài đặt chấm công, tăng số phiên bản và ghi nhật ký. Gọi khi đang giữ khoá vgb_cai_dat_cham_cong."""
+	frappe.db.set_single_value(DT_CD, {"cham_cong": json.dumps(moi, ensure_ascii=False), "ban_cham_cong": _ban_cd() + 1})
+	_ghi_nk_cd(cu, moi)
+
+
+def doi_ma_bo_phan_cd(tho, cu, moi):
+	"""THUẦN: đổi mã bộ phận cu thành moi trong khối cài đặt thô (bo_phan, ca[].bo_phan, quyen[].bo_phan).
+	Trả (khối mới, có đổi không). Không đụng khối gốc."""
+	tho = json.loads(json.dumps(tho or {}))
+	if not cu or not moi or cu == moi:
+		return tho, False
+	doi = False
+	bp = tho.get("bo_phan")
+	if isinstance(bp, dict) and cu in bp:
+		v = bp.pop(cu)
+		bp.setdefault(moi, v)
+		doi = True
+
+	def thay(ds):
+		if not isinstance(ds, list) or cu not in ds:
+			return ds, False
+		ra = []
+		for x in ds:
+			x = moi if x == cu else x
+			if x not in ra:
+				ra.append(x)
+		return ra, True
+
+	for c in tho.get("ca") or []:
+		if isinstance(c, dict):
+			c["bo_phan"], d = thay(c.get("bo_phan"))
+			doi = doi or d
+	q = tho.get("quyen")
+	if isinstance(q, dict):
+		for v in q.values():
+			if isinstance(v, dict):
+				v["bo_phan"], d = thay(v.get("bo_phan"))
+				if d:
+					v["bo_phan"] = sorted(v["bo_phan"])
+				doi = doi or d
+	return tho, doi
+
+
+def doi_ten_bo_phan(cu, moi):
+	"""Đổi tên bộ phận thì mã mới thay mã cũ trong Cài đặt chấm công (phụ trách, ca áp dụng, Quyền nhân sự),
+	cùng giao dịch đổi tên. Khoá cài đặt rồi mới đọc."""
+	if not frappe.db.sql("select get_lock('vgb_cai_dat_cham_cong', 10)")[0][0]:
+		frappe.throw("Đang có người lưu cài đặt chấm công. Đợi vài giây rồi bấm lại.")
+	try:
+		tho = _cd_tho()
+		moi_tho, doi = doi_ma_bo_phan_cd(tho, cu, moi)
+		if doi:
+			_ghi_cd(tho, moi_tho)
+		return doi
+	finally:
+		frappe.db.sql("select release_lock('vgb_cai_dat_cham_cong')")
 
 
 def _ghi_nk_cd(cu, moi):
@@ -1360,6 +1417,15 @@ def lua_chon_dang_ky(cd, bo_phan):
 	return ra
 
 
+def bo_chon_da_giu(chon, giu):
+	"""THUẦN: bỏ khỏi danh sách gửi các ca đã đăng ký mà nay qua hạn (máy chủ giữ nguyên chúng).
+	giu: khoá "ngay#ca|diem". Ca qua hạn KHÔNG có trong giu vẫn để lại cho kiem_dang_ky chặn."""
+	if not isinstance(chon, list):
+		return chon
+	g = set(giu or [])
+	return [x for x in chon if not (isinstance(x, dict) and "%s#%s" % (x.get("ngay"), x.get("k")) in g)]
+
+
 def kiem_dang_ky(chon, tuan_bd, hom_nay, truoc_ngay, lua_chon, lich_co, nghi):
 	"""THUẦN: danh sách ca một người đăng ký cho một tuần. chon: [{ngay, k}]; lich_co: các dòng lịch
 	đã xếp của người đó (Nháp, Đã gửi, Chờ duyệt); nghi: tập ngày đã được duyệt nghỉ.
@@ -1550,6 +1616,8 @@ def dang_ky_gui(tuan=None, chon=None):
 	som = hn + datetime.timedelta(days=int(cd["dang_ky_truoc_ngay"] or 0))
 	cu = _dong_dk(hs, bd, kt)
 	giu = [r for r in cu if ngay(r.ngay) < som]
+	# Codex #640: màn cũ có thể gửi lại cả ca đã qua hạn (đang khoá, không bỏ chọn được); máy chủ tự giữ.
+	chon = bo_chon_da_giu(chon, ["%s#%s|%s" % (r.ngay, r.ca or "", r.diem or "") for r in giu])
 	loi, moi = kiem_dang_ky(chon, bd, hn, cd["dang_ky_truoc_ngay"], lua_chon_dang_ky(cd, hs.bo_phan),
 		lich + [dict(r, ma=r.name) for r in giu], nghi)
 	if loi:

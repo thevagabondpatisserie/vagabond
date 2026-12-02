@@ -7,7 +7,20 @@ máy chủ áp ở cham_cong.quan_ly_cua theo đúng nút và thu_viec.nhan_vien
 Nhân sự luôn có mọi nút; người phụ trách bộ phận, quầy vẫn có Duyệt, Xếp lịch, Bảng chấm công
 của nơi mình như trước. */
 
-var qnsKq = null, qnsNguoi = null, qnsS = null;
+var qnsKq = null, qnsNguoi = null, qnsS = null, qnsTim = '';
+
+/* Ô tìm nhanh (Codex #640, mục 2b.5): gõ là lọc tại chỗ, không dựng lại màn nên không mất chữ đang gõ.
+   Tìm bằng vgbKhop (luật tìm chung), không dấu, theo tên, email, tên nút và bộ phận. */
+function qnsLoc(k) {
+  var con = 0;
+  Array.prototype.forEach.call(k.querySelectorAll('[data-qnsmo]'), function (n) {
+    var on = vgbKhop(n.getAttribute('data-qnschu') || '', qnsTim);
+    n.style.display = on ? 'flex' : 'none';
+    if (on) con++;
+  });
+  var r = k.querySelector('[data-qnsrong]');
+  if (r) r.style.display = con ? 'none' : 'block';
+}
 
 /* THUẦN: một dòng tóm tắt quyền của một người. */
 function qnsTom(v, chuc, tenBp) {
@@ -38,15 +51,20 @@ function qnsVe() {
     '<b style="color:var(--ui-ink,#101828)">Luôn có mọi nút:</b> Kế toán, giám đốc, Phòng Nhân sự.<br>' +
     '<b style="color:var(--ui-ink,#101828)">Người phụ trách bộ phận, quầy:</b> có Duyệt yêu cầu, Xếp lịch, Bảng chấm công của nơi mình (chọn ở Cài đặt chấm công, nhóm Bộ phận và Điểm làm).<br>' +
     'Gán thêm cho người khác ở dưới đây.</div>' +
+    (ds.length ? '<div style="margin:0 12px 8px"><input type="search" data-qnstim="1" aria-label="Tìm người đã gán quyền" placeholder="Tìm theo tên, email, nút, bộ phận" value="' + h(qnsTim) + '"' +
+      ' style="width:100%;box-sizing:border-box;min-height:44px;padding:0 14px;font-size:15px;border:1px solid #d0d5dd;border-radius:12px;background:#fff"></div>' : '') +
     '<div class="card" style="padding:0 16px">' + (ds.length ? ds.map(function (u, i) {
       var n = chuc.filter(function (c) { return +q[u][c.k]; }).length;
-      return '<div role="button" tabindex="0" data-phim="1" data-qnsmo="' + h(u) + '" style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:60px;padding:10px 0;cursor:pointer;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' +
+      return '<div role="button" tabindex="0" data-phim="1" data-qnsmo="' + h(u) + '" data-qnschu="' + h(qnsTen(u) + ' ' + u + ' ' + qnsTom(q[u], chuc, tenBp)) + '" style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:60px;padding:10px 0;cursor:pointer;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' +
         '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + h(qnsTen(u)) + '</div><div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h(qnsTom(q[u], chuc, tenBp)) + '</div></div>' +
         ccChip(n + ' nút', n ? 'g' : 'x') + '</div>';
-    }).join('') : '<div style="font-size:14px;color:var(--ui-text-2,#475467);padding:14px 0">Chưa gán quyền cho ai.</div>') + '</div>' +
+    }).join('') + '<div data-qnsrong="1" style="display:none;font-size:14px;color:var(--ui-text-2,#475467);padding:14px 0">Không có ai khớp. Xoá chữ trong ô tìm để xem hết.</div>'
+      : '<div style="font-size:14px;color:var(--ui-text-2,#475467);padding:14px 0">Chưa gán quyền cho ai.</div>') + '</div>' +
     '<button type="button" class="btn gh" data-qnsthem="1" style="margin:0 12px 12px;width:calc(100% - 24px);min-height:48px">+ Gán quyền cho một người</button>';
   var k = frame('Quyền nhân sự', html + '<div style="height:20px"></div>');
   k.onclick = qnsBam;
+  var o = k.querySelector('[data-qnstim]');
+  if (o) { o.oninput = function () { qnsTim = o.value; qnsLoc(k); }; qnsLoc(k); }
   var vf = k.parentNode && k.parentNode.querySelector('.vf');
   if (vf) vf.onclick = qnsBam;
 }
