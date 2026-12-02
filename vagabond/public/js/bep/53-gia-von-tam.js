@@ -232,7 +232,7 @@ function gvtVe() {
     'x5 nghĩa là giá bán gấp 5 lần giá vốn; "vốn 20%" là giá vốn trên giá bán. ' +
     'Chưa gồm bao bì, công, hao hụt. Chỉ để định giá, không đổi sổ sách.</div>' +
     '<div style="font-size:13px;color:#9ca3af;margin-top:6px">Tính lúc ' + h(kq.cap_nhat_luc || '') + '</div>' +
-    '<input class="tin" id="gvtQ" placeholder="Tìm tên hoặc mã bánh" value="' + h(GVT.tim) + '" style="margin:10px 0 0"></div>';
+    '<input class="tin" type="search" id="gvtQ" placeholder="Tìm tên hoặc mã bánh" value="' + h(GVT.tim) + '" style="margin:10px 0 0;text-align:left;font-size:15px;font-weight:400;padding:0 14px"></div>';
 
   var chipNhom = posChipNut('data-gvtn=""', 'Tất cả ' + dong.length, !GVT.nhom);
   (kq.nhom || []).forEach(function (n) {

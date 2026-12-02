@@ -87,7 +87,7 @@ async function scrKPI() {
     }).join('')
   ) + '<div style="display:flex;gap:7px;margin-top:8px;flex-wrap:wrap">' +
     posChipNut('data-kpiky="-1"', '◀ Kỳ trước', false) +
-    posChipNut('data-kpiky="1"', 'Kỳ sau ▶', false) +
+    posChipNut('data-kpiky="1"', 'Kỳ sau ▸', false) +
     posChipNut('data-kpidung="1"', '➕ Dựng phiếu cho người', false, false, '#b45309') +
     '</div></div>';
 

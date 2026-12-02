@@ -309,7 +309,7 @@ async function scrButToan() {
   catch (e) { frame('Bút toán', '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || 'Không tải được') + '</div></div>'); return; }
   var rows = kq.rows || [], dem = kq.dem || {};
 
-  var html = '<div class="card" style="padding:12px 14px"><input class="tin" id="btQ" placeholder="Tìm theo diễn giải hoặc mã bút toán" value="' + h(btTim) + '" style="margin:0"></div>';
+  var html = '<div class="card" style="padding:12px 14px"><input class="tin" type="search" id="btQ" placeholder="Tìm theo diễn giải hoặc mã bút toán" value="' + h(btTim) + '" style="margin:0;text-align:left;font-size:15px;font-weight:400;padding:0 14px"></div>';
 
   var CHIP = [
     ['', '📚 Tất cả', kq.tat_ca],
@@ -330,10 +330,10 @@ async function scrButToan() {
     var chu = r.docstatus === 0 ? 'Nháp' : (r.docstatus === 2 ? 'Đã huỷ' : 'Đã ghi sổ');
     html += '<div class="hub" data-bt="' + h(r.name) + '">' +
       '<div class="hub-i" style="background:#f5f7fa">📒</div>' +
-      '<div class="hub-t"><div class="t1">' + h(r.user_remark || r.title || r.name) + '</div>' +
+      '<div class="hub-t" style="flex:1;min-width:0"><div class="t1">' + h(r.user_remark || r.title || r.name) + '</div>' +
       '<div class="t2">' + h(r.name) + ' · ' + hsNgayVn(String(r.posting_date).slice(0, 10)) + '</div>' +
       '<div class="t2"><span class="vxtag ' + mau + '">' + chu + '</span></div></div>' +
-      '<b style="white-space:nowrap">' + money(r.total_debit) + ' đ</b></div>';
+      '<b style="white-space:nowrap;margin-left:auto;padding-left:10px">' + money(r.total_debit) + ' đ</b></div>';
   });
   if (kq.con_nua) html += '<div style="padding:10px 14px;font-size:12.5px;color:#6b7280">Còn ' + kq.con_nua + ' tờ nữa, gõ vào ô tìm để lọc bớt.</div>';
   html += '</div>';

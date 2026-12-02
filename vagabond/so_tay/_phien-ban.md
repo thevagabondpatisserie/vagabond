@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v707
+- Chip, thanh nút và bàn phím trong giao diện mới
+
 ## v705
 - Biên tập web: số dĩa, nĩa tặng của từng bánh
 - Web đặt bánh: số dĩa, nĩa tặng tối đa theo cỡ bánh

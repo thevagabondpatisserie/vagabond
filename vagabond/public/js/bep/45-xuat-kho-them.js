@@ -67,7 +67,7 @@ function xktChipNhom(ds, dangChon, thuoc, dem) {
   return xktHangChip(ds.map(function (n) {
     var so = dem ? dem[n.k] : null;
     return xktChip(thuoc + '="' + h(n.k) + '"',
-      (n.ic ? n.ic + ' ' : '') + h(n.ten) + (so ? ' <b>' + so + '</b>' : ''), dangChon === n.k);
+      (n.ic ? n.ic + ' ' : '') + h(n.ten) + (so != null ? ' <b>' + so + '</b>' : ''), dangChon === n.k);
   }).join(''));
 }
 
@@ -167,6 +167,8 @@ function xktCss() {
     '.xkttt{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(16,24,40,.06)}' +
     '.xkttt .n{font-size:22px;font-weight:800;color:#101828}' +
     '.xkttt .m{font-size:12.5px;color:#667085;margin-top:3px;line-height:1.6}' +
+    /* v707 (#631 UI112): hai con số bấm được để lọc phải đủ vùng chạm 44 điểm. */
+    '.xkttt .xktso{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;cursor:pointer}' +
     '.xktnut{position:sticky;bottom:0;padding:10px 0 calc(env(safe-area-inset-bottom,0px) + 8px);' +
     'background:linear-gradient(180deg,rgba(243,244,246,0),#f3f4f6 35%);margin-top:6px}' +
     '.xktnut .vxb{margin-top:0}' +
@@ -258,8 +260,8 @@ function xktTomTat(ds, tienCua, ten) {
   }
   return '<div class="xkttt"><div class="n">' + n + ' ' + h(ten) + ' · ' + vxSo(tien) + ' đ</div>' +
     '<div class="m">' +
-    '<span data-tt="cho" style="cursor:pointer">🟡 Chờ ghi sổ <b>' + cho + '</b></span> · ' +
-    '<span data-tt="xong" style="cursor:pointer">🟢 Đã ghi sổ <b>' + xong + '</b></span>' +
+    '<span data-tt="cho" role="button" tabindex="0" data-phim="1" class="xktso">🟡 Chờ ghi sổ <b>' + cho + '</b></span> · ' +
+    '<span data-tt="xong" role="button" tabindex="0" data-phim="1" class="xktso">🟢 Đã ghi sổ <b>' + xong + '</b></span>' +
     '</div></div>';
 }
 
@@ -294,7 +296,8 @@ function xktDemNhom(ds, nhomCua) {
 }
 
 function xktDemTT(ds) {
-  var d = { '': ds.length };
+  /* v707 (#631 UI112): trạng thái chưa có phiếu nào vẫn đếm 0, chip hiện "Chờ ghi sổ 0" chứ không mất số. */
+  var d = { '': ds.length, cho: 0, xong: 0 };
   for (var i = 0; i < ds.length; i++) { var k = xktLoaiTT(ds[i]); d[k] = (d[k] || 0) + 1; }
   return d;
 }

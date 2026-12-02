@@ -72,13 +72,28 @@ function dung(src, them, ngoai) {
   var ten = HAM_HOP.concat((them || []).filter(function (t) { return HAM_HOP.indexOf(t) < 0; }));
   var ng = Object.assign({ h: function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); } }, ngoai || {});
   var thamSo = ['document', 'setTimeout', 'MutationObserver'].concat(Object.keys(ng));
-  var giaTri = [tai, function (f) { hen.push(f); }, MutationObserverGia].concat(Object.keys(ng).map(function (k) { return ng[k]; }));
+  /* v707: hẹn giờ mang mốc thời gian giả; chayHen chạy theo thứ tự thời gian như trình duyệt (màn vẽ lại sau
+     1200 ms phải chạy SAU lần thử 700 ms và TRƯỚC lần 1500 ms). hen vẫn là mảng hàm để ca cũ gọi hen.shift()(). */
+  var dongHo = 0;
+  function henGio(f, ms) { var g = function () { return f(); }; g.__t = dongHo + (Number(ms) || 0); hen.push(g); }
+  var giaTri = [tai, henGio, MutationObserverGia].concat(Object.keys(ng).map(function (k) { return ng[k]; }));
   var than = dong(src, 'var HOP_MO') + dong(src, 'var HOP_BAM') + ten.map(function (t) { return cat(src, t); }).join('') +
     '; hopGan(); return {' + ten.map(function (t) { return JSON.stringify(t) + ': ' + t; }).join(', ') + '};';
   var ham = Function.apply(null, thamSo.concat([than])).apply(null, giaTri);
   return {
     tai: tai, ham: ham, phim: phim, xa: xa,
-    chayHen: function () { xa(); while (hen.length) { hen.shift()(); xa(); } },
+    chayHen: function () {
+      xa();
+      while (hen.length) {
+        var k = 0;
+        for (var i = 1; i < hen.length; i++) if ((hen[i].__t || 0) < (hen[k].__t || 0)) k = i;
+        var g = hen.splice(k, 1)[0];
+        if ((g.__t || 0) > dongHo) dongHo = g.__t;
+        g(); xa();
+      }
+    },
+    gio: function () { return dongHo; },
+    henGio: henGio,
     hen: hen
   };
 }

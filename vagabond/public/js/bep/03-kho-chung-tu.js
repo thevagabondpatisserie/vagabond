@@ -205,7 +205,7 @@ function scrXkChonHang(kho, quayVe) {
 function vxTabsHtml(TB, cur, dem) {
   return '<div class="vtb">' + TB.map(function (t) {
     return '<div class="vt' + (cur === t.k ? ' on' : '') + '" data-tb="' + t.k + '">' +
-      h(t.ten) + (dem[t.k] ? ' <b>' + dem[t.k] + '</b>' : '') + '</div>';
+      h(t.ten) + (dem[t.k] != null ? ' <b>' + dem[t.k] + '</b>' : '') + '</div>';
   }).join('') + '</div>';
 }
 async function vxDsHuy(loai) {
