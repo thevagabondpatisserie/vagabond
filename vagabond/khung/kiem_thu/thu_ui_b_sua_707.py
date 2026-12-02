@@ -1,0 +1,160 @@
+# -*- coding: utf-8 -*-
+"""v707: sửa các lỗi lượt nghiệm thu giao diện mới 02/12/2026 (issue #631).
+
+Lượt kiểm 23 màn x 4 khung trên site bản 705 ra các lỗi UI107 (chip dạng nút), UI108 tới UI114.
+Mỗi ca dưới chốt đúng cái bẫy đã thấy trên site:
+
+  - UI107: chip lọc dạng thẻ BUTTON chọn bằng Enter hay Space, màn vẽ lại sau khi hỏi máy chủ, tiêu
+    điểm về đầu trang. Ca node đi qua móc hopGan thật (hanh_vi/chip_nut_ve_lai_707.js).
+  - UI112: số 0 trên chip trạng thái bị "so ? ... : ''" nuốt (sổ mẫu lỗi loại 14).
+  - UI113: danh sách đợt tặng quà in thẳng mã "Dang chay". Chữ trạng thái gom về MỘT bảng máy chủ.
+  - UI108, UI105, UI111: luật CSS của lớp ui-b, kiểm thứ tự luật (luật sau thắng luật trước).
+
+Toàn phép thuần, không Frappe, không requests.
+"""
+
+import io
+import json
+import os
+import re
+import subprocess
+
+from vagabond.khung.kiem_thu.nen import ca, gia_lap, la
+
+GOI = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+GOC = os.path.dirname(GOI)
+BEP = os.path.join(GOI, "public", "js", "bep")
+
+
+def _doc(*duong):
+	return io.open(os.path.join(*duong), encoding="utf-8").read()
+
+
+def _ham_js(src, ten):
+	"""Cắt nguyên thân một hàm cấp ngoài cùng trong phần bep/ để chạy riêng bằng node."""
+	i = src.index("\nfunction " + ten + "(")
+	return src[i + 1:src.index("\n}\n", i) + 2]
+
+
+def _node(ma):
+	r = subprocess.run(["node", "-e", ma], capture_output=True, cwd=GOC)
+	la("node chạy được: " + r.stderr.decode("utf-8")[:300], r.returncode, 0)
+	return json.loads(r.stdout.decode("utf-8"))
+
+
+@ca("v707 #631 UI107: chip lọc dạng nút (posc, aria-pressed) chọn bằng Enter hay Space, màn vẽ lại sau 1,2 giây; tiêu điểm về đúng chip mới, không về ô số cùng khoá; thôi khi người dùng thao tác khác; không kéo về dưới hộp vừa mở")
+def _chip_nut_ve_lai_v707():
+	r = subprocess.run(["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "chip_nut_ve_lai_707.js")], capture_output=True, cwd=GOC)
+	la("node chạy được", r.returncode, 0)
+	k = json.loads(r.stdout.decode("utf-8"))
+	la("Enter trên chip Đã khớp đủ: lọc, vẽ lại muộn, tiêu điểm ở chip posc mới đang chọn (không ở ô số button.btn cùng khoá)",
+		k["enter"], {"da_loc": "du", "da_ve_lai": True, "chip_cu_con": False, "tieu_diem": "posc posc-on:du", "dang_bam": "true"})
+	la("Space trên chip Tất cả: tiêu điểm ở chip Tất cả mới", k["space"], {"da_loc": "", "tieu_diem": "posc posc-on:"})
+	la("bấm phím khác trước khi màn vẽ xong: không kéo tiêu điểm về", k["da_thao_tac_khac"], {"da_loc": "chua", "tieu_diem": None})
+	la("chip mở hộp: tiêu điểm không bị kéo về nút nằm dưới hộp", k["mo_hop"], {"hop_mo": True, "tieu_diem_ngoai_hop": False})
+
+
+@ca("v707 #631 UI112: chip trạng thái các màn Xuất kho hiện cả số 0 (Tất cả 0, Chờ ghi sổ 0); chip không có bộ đếm vẫn không có số")
+def _chip_dem_0_v707():
+	src = _doc(BEP, "45-xuat-kho-them.js")
+	ma = ("var h=function(s){return String(s==null?'':s)};var posChipNut=function(a,c){return '<button '+a+'>'+c+'</button>'};" +
+		"var xktLoaiTT=function(x){return x.tt};" +
+		"".join(_ham_js(src, t) for t in ("xktChip", "xktHangChip", "xktChipNhom", "xktDemTT")) +
+		"var ds=[{k:'',ten:'Tất cả'},{k:'cho',ten:'Chờ ghi sổ'},{k:'xong',ten:'Đã ghi sổ'}];" +
+		"var a=xktChipNhom(ds,'',  'data-tb',xktDemTT([]));" +
+		"var b=xktChipNhom(ds,'cho','data-tb',xktDemTT(Array(112).fill({tt:'xong'})));" +
+		"var c=xktChipNhom(ds,'',  'data-tb',null);" +
+		"var so=function(x){return (x.match(/<b>\\d+<\\/b>/g)||[]).join(',')};" +
+		"process.stdout.write(JSON.stringify({rong:so(a),co:so(b),khong_dem:so(c)}))")
+	k = _node(ma)
+	la("kho rỗng: Tất cả 0, Chờ ghi sổ 0, Đã ghi sổ 0", k["rong"], "<b>0</b>,<b>0</b>,<b>0</b>")
+	la("có phiếu (màn Xuất kho phục vụ trên site): Tất cả 112, Chờ ghi sổ 0, Đã ghi sổ 112", k["co"], "<b>112</b>,<b>0</b>,<b>112</b>")
+	la("không truyền bộ đếm: không chip nào có số", k["khong_dem"], "")
+
+
+@ca("v707 #631 UI112 quét cùng loại (sổ mẫu lỗi 14): không chip đếm nào trong bep/ còn giấu số 0 bằng phép thử đúng sai")
+def _quet_giau_0_v707():
+	loi = []
+	for t in sorted(os.listdir(BEP)):
+		if not t.endswith(".js"):
+			continue
+		for i, d in enumerate(_doc(BEP, t).splitlines(), 1):
+			if re.search(r"\((dem\[[^\]]+\]|so|n) \? ' <b>'", d):
+				loi.append("%s:%d" % (t, i))
+	la("chỗ còn giấu số 0", loi, [])
+
+
+@ca("v707 #631 UI112: hai con số bấm lọc ở thẻ tóm tắt Xuất kho là nút cao 44 điểm, đi được bằng phím")
+def _tom_tat_xuat_kho_v707():
+	src = _doc(BEP, "45-xuat-kho-them.js")
+	ma = ("var h=function(s){return String(s)};var vxSo=function(n){return String(n)};" +
+		"var xktLoaiTT=function(x){return x.tt};" + _ham_js(src, "xktTomTat") +
+		"process.stdout.write(JSON.stringify(xktTomTat([{tt:'cho'},{tt:'xong'}],function(){return 1},'phiếu')))")
+	html = _node(ma)
+	so = re.findall(r'<span data-tt="(\w+)"([^>]*)>', html)
+	la("hai ô số", [s[0] for s in so], ["cho", "xong"])
+	for tt, thuoc in so:
+		la("ô %s là nút vào được bằng phím, có lớp vùng chạm" % tt,
+			all(x in thuoc for x in ('role="button"', 'tabindex="0"', 'data-phim="1"', 'class="xktso"')), True)
+	la("lớp vùng chạm cao 44", ".xkttt .xktso{display:inline-flex;align-items:center;column-gap:.3em;min-height:44px" in src, True)
+
+
+@ca("v707 #631 UI113: trạng thái đợt tặng quà đọc từ MỘT bảng chữ máy chủ (danh mục lập đợt và danh sách đợt), danh sách không in mã không dấu")
+def _tt_dot_tang_qua_v707():
+	gia_lap()
+	from vagabond import tang_qua as tq
+	la("Dang chay thành Đang chạy", tq.ten_trang_thai_dot("Dang chay"), "Đang chạy")
+	la("mã rỗng là Nháp", tq.ten_trang_thai_dot(""), tq.TEN_TT_DOT["Nhap"])
+	la("mã lạ trả nguyên", tq.ten_trang_thai_dot("Khac"), "Khac")
+	la("mọi mã trạng thái đều có chữ", sorted(tq.TEN_TT_DOT), sorted(tq.TT_DOT))
+	py = _doc(GOI, "tang_qua.py")
+	la("không còn chỗ tự viết chữ trạng thái", py.count('"Đang chạy"'), 1)
+	ds = py[py.index("def ds_dot("):py.index("def danh_sach(")]
+	la("ds_dot gắn ten_trang_thai", 'd["ten_trang_thai"] = ten_trang_thai_dot(' in ds, True)
+	js = _doc(BEP, "34-crm-tang-qua.js")
+	la("danh sách đợt hiện ten_trang_thai, không in thẳng mã", "h(d.ten_trang_thai || d.trang_thai_dot || '')" in js and "' · ' + h(d.trang_thai_dot || '')" not in js, True)
+
+
+@ca("v707 #631 UI108, UI105, UI111: luật ui-b cho khe chữ trong nút, chip dài hai dòng và thanh đáy Vận đơn; luật chip dài đứng SAU luật chip gốc")
+def _css_ui_b_v707():
+	src = _doc(BEP, "81-ui-b.js")
+	khe = "'html.ui-b .btn,html.ui-b .chip{column-gap:.3em}"
+	la("nút và chip có khe cột (giữ khoảng trắng giữa chữ và số)", khe in src, True)
+	goc = src.index("'html.ui-b .chip{min-height:var(--ui-tap);display:inline-flex")
+	dai = src.index("'html.ui-b .chip{padding-top:8px;padding-bottom:8px;line-height:1.25}")
+	la("luật chip dài đứng sau luật chip gốc (cùng độ ưu tiên, luật sau thắng)", dai > goc, True)
+	posc = src.index("html.ui-b .posc{background:var(--ui-glass-solid)!important")
+	la("posc có padding !important nên luật dài cũng !important và đứng sau", dai > posc and "html.ui-b .posc{padding-top:8px!important" in src, True)
+	# Đây chỉ là chốt chữ để luật không bị xoá lặng lẽ. Phép đo thật (nút lấp ô, số hàng, chiều cao thanh đáy,
+	# khe chữ, chip dài) chạy bằng Chromium có CSS: cong_cu/ui_b/kich_ban_707.cjs (Codex #642 P1).
+	la("thanh đáy Vận đơn: nút lấp đủ ô, lề trong 8", "'html.ui-b .vdfoot>.btn{flex:none!important;width:100%!important;max-width:none!important;" in src
+		and "'padding-left:8px!important;padding-right:8px!important}' +" in src, True)
+	la("thanh đáy Vận đơn: màn từ 600 điểm bốn nút một hàng", "'@media (min-width:600px){html.ui-b .vdfoot{grid-template-columns:repeat(4,1fr)!important}}' +" in src, True)
+	vd = _doc(BEP, "12-van-don.js")
+	foot = [d for d in vd.splitlines() if "nutF.length > 3" in d]
+	la("thanh đáy 4 nút: lưới hai cột mang lớp vdfoot", len(foot) == 1 and '<div class="vdfoot"' in foot[0] and "grid-template-columns:1fr 1fr" in foot[0], True)
+	la("có kịch bản đo bằng trình duyệt cho bản 707", os.path.exists(os.path.join(GOC, "cong_cu", "ui_b", "kich_ban_707.cjs")), True)
+
+
+@ca("v707 #631 UI109, UI110, UI114: ô tìm Bút toán và Giá vốn tạm tính chữ trái cỡ thường; số tiền Bút toán sát mép phải; chip trạng thái Đơn giao của quầy luôn có số; nút Ngày sau, Kỳ sau là mũi tên")
+def _man_le_v707():
+	bt = _doc(BEP, "21-ke-toan-khac.js")
+	gv = _doc(BEP, "53-gia-von-tam.js")
+	for ten, s, ma in (("Bút toán", bt, "btQ"), ("Giá vốn", gv, "gvtQ")):
+		o = re.search(r'<input class="tin"[^>]*id="' + ma + r'"[^>]*>', s).group(0)
+		la("ô tìm %s: kiểu search, chữ trái, cỡ 15, không đậm" % ten,
+			all(x in o for x in ('type="search"', "text-align:left", "font-size:15px", "font-weight:400")), True)
+	la("Bút toán: cột chữ giãn, số tiền margin-left auto", '<div class="hub-t" style="flex:1;min-width:0">' in bt and "margin-left:auto" in bt, True)
+	dq = _doc(BEP, "76-don-giao-quay.js")
+	la("Đơn giao của quầy: không giấu số 0 trên chip trạng thái", "dem[n[0]] ? ' <b>'" not in dq and "' <b>' + (dem[n[0]] || 0) + '</b>'" in dq, True)
+	for t in ("12-van-don.js", "14-bao-cao.js", "38-ke-hoach-sx.js", "44-kpi.js"):
+		s = _doc(BEP, t)
+		la("%s: nút sau dùng ▸ (mũi tên), không ▶ (giao diện mới vẽ thành nút phát)" % t, "▸" in s and "▶" not in s, True)
+
+
+@ca("v707 #631 UI106: nút Quay lại đăng nhập và Quên mật khẩu? cao ít nhất 44 điểm cả ở giao diện cũ")
+def _lgfp_44_v707():
+	src = _doc(BEP, "00-nen.js")
+	la("button.lgfp có min-height 44", "button.lgfp{display:block;width:100%;min-height:44px;" in src, True)
+
+

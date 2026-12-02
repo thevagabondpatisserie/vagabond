@@ -1156,6 +1156,15 @@ function uiBCss() {
 
   /* Nut, thanh day */
   var nut =
+    /* v707 (#631 UI108): nút và chip là hộp flex, khoảng trắng giữa chữ và thẻ con (<b>số</b>) bị nuốt nên
+       hiện "TCV1· 390.000 đ", "Chọn hết5đang lọc". Khe cột giữ khoảng cách; biểu tượng đầu nhãn bớt lề bù lại. */
+    'html.ui-b .btn,html.ui-b .chip{column-gap:.3em}html.ui-b .btn>.uidau,html.ui-b .chip>.uidau{margin-right:4px}' +
+    /* v707 (#631 UI111, đo bằng Chromium ở #642): luật nút phụ của .vf (max-width 50%) làm mỗi nút chỉ rộng nửa ô
+       lưới. Nút thanh đáy Vận đơn lấp đủ ô; màn từ 600 điểm (máy ngang, máy tính) xếp bốn nút một hàng. Lề trong
+       8 điểm để nhãn "Đối soát COD" nằm một dòng ở khung 360, không bị uiBVfDoc đổi cả thanh thành 4 hàng. */
+    'html.ui-b .vdfoot>.btn{flex:none!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;' +
+    'padding-left:8px!important;padding-right:8px!important}' +
+    '@media (min-width:600px){html.ui-b .vdfoot{grid-template-columns:repeat(4,1fr)!important}}' +
     'html.ui-b .btn{display:flex;align-items:center;justify-content:center;min-height:var(--ui-btn-h);padding:8px 24px;' +
     'border-radius:var(--ui-r-999);background:var(--ui-ink);color:#fff;font-family:inherit;font-size:17px;font-weight:600;line-height:1.25;text-align:center}' +
     'html.ui-b .btn:active{opacity:.86}' +
@@ -1394,6 +1403,8 @@ function uiBCss() {
     'html.ui-b :is(#vgb,.sh) [style*="font-size:10px"],html.ui-b :is(#vgb,.sh) [style*="font-size: 10px"],html.ui-b :is(#vgb,.sh) [style*="font-size:10.5px"],html.ui-b :is(#vgb,.sh) [style*="font-size: 10.5px"],html.ui-b :is(#vgb,.sh) [style*="font-size:11px"],html.ui-b :is(#vgb,.sh) [style*="font-size: 11px"],html.ui-b :is(#vgb,.sh) [style*="font-size:11.5px"],html.ui-b :is(#vgb,.sh) [style*="font-size: 11.5px"],html.ui-b :is(#vgb,.sh) [style*="font-size:12px"],html.ui-b :is(#vgb,.sh) [style*="font-size: 12px"],html.ui-b :is(#vgb,.sh) [style*="font-size:12.5px"],html.ui-b :is(#vgb,.sh) [style*="font-size: 12.5px"]{font-size:var(--ui-fs-13)!important}' +
     'html.ui-b .uib-xuong{flex-wrap:wrap!important;row-gap:12px}html.ui-b .uib-xuong>.uib-xuong-nut{flex:1 1 100%!important;max-width:100%;margin-left:0!important;margin-right:0!important}' +
     'html.ui-b .chip{min-height:var(--ui-tap);display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}' +
+    /* v707 (#631 UI105): nhãn chip dài xuống hai dòng thì có lề trên dưới, không dính sát viền. */
+    'html.ui-b .chip{padding-top:8px;padding-bottom:8px;line-height:1.25}html.ui-b .posc{padding-top:8px!important;padding-bottom:8px!important;line-height:1.25}' +
     'html.ui-b #vgb input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]),html.ui-b #vgb select,' +
     'html.ui-b .sh input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]),html.ui-b .sh select,html.ui-b #vgb textarea,html.ui-b .sh textarea{min-height:var(--ui-tap);box-sizing:border-box}' +
     'html.ui-b #vgb input[type=checkbox],html.ui-b #vgb input[type=radio],html.ui-b .sh input[type=checkbox],html.ui-b .sh input[type=radio]{width:22px;height:22px;accent-color:var(--ui-robin)}' +
