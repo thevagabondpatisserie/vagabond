@@ -137,11 +137,24 @@ def seo_banh(mien="order.thevagabondpatisserie.com", duong="/"):
         from vagabond import mua_vu_web
         s = mua_vu_web.seo_trang_mua()
         tieu_de, mo_ta = s.get('title') or tieu_de, s.get('description') or mo_ta
+    # Trang một bánh của mùa (/in-season/<mã hoặc khoá thẻ>): tiêu đề, mô tả riêng
+    # của bánh đó và canonical về trang /mon/<mã>, để Google không coi các trang
+    # này là trùng nhau. Không tìm ra bánh thì giữ chữ của mùa và đường của chính trang.
+    url = goc + d
+    if d.startswith('/in-season/'):
+        try:
+            from urllib.parse import unquote
+            from vagabond import google_merchant as gm
+            m = gm.tim_theo_duong(gm.mon_dua_google(), unquote(d.split('/')[2]))
+        except Exception:
+            m = None
+        if m:
+            tieu_de, mo_ta, anh, url = gm.tieu_de_trang(m), gm.mo_ta_trang(m), m.get('anh') or anh, gm.duong_mon(m['ma'], goc)
     return {'description': mo_ta,
             'image': anh,
             'title': tieu_de,
-            'url': goc + d,
-            'ld_json': du_lieu_cau_truc(goc, anh)}
+            'url': url,
+            'ld_json': du_lieu_cau_truc(goc, goc + SEO_ANH)}
 
 
 # ------------------------------------------------------------ tráo /banh sang bản Vue

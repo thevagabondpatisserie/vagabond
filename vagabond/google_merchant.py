@@ -37,6 +37,19 @@ CON, HET, DAT_TRUOC = "in_stock", "out_of_stock", "preorder"
 CHU_CON = {CON: "Đang nhận đặt", HET: "Đã hết đợt này", DAT_TRUOC: "Sắp mở đặt"}
 TRAN_TEN, TRAN_MO_TA = 150, 5000
 TRAN_MO_TA_GG = 300
+SO_TANG, TRAN_DONG, TRAN_DOAN = 12, 200, 1000
+# v706 (anh Việt 02/12/2026): câu mô tả cho Google anh soạn riêng cho bánh mùa Giáng
+# sinh 2026. Ô "Mô tả trên Google" ở dòng Mùa vụ đã điền thì thắng bảng này.
+MO_TA_GG_SOAN_SAN = {
+	"BASS00061": "Classic Panettone ủ men tự nhiên, bơ AOP Échiré, vỏ cam ngâm vanilla và nho khô tẩm rum. Công thức cổ điển vùng Milano, đặt online tại The Vagabond Pâtisserie TP.HCM.",
+	"BASS00062": "Classic Panettone bản Mini 250gr, ủ men tự nhiên, bơ AOP, vỏ cam vanilla và nho khô tẩm rum. Món quà Giáng sinh nhỏ xinh từ The Vagabond Pâtisserie TP.HCM.",
+	"BASS00063": "Tiramittone, panettone thấm cà phê Robusta và Kahlúa, mascarpone và chocolate đen Callebaut 70%. Tiramisu trong dáng bánh Milano, đặt online tại The Vagabond Pâtisserie.",
+	"BASS00064": "Tiramittone bản Mini 250gr, panettone vị tiramisu với cà phê Robusta, mascarpone và chocolate đen 70%. Quà Giáng sinh từ The Vagabond Pâtisserie TP.HCM.",
+	"BASS00065": "Saigonettone, panettone mặn với trứng muối, lạp xưởng Cai Lậy, phô mai Emmental và cream cheese. Bánh Ý nói giọng Sài Gòn, đặt online tại The Vagabond Pâtisserie.",
+	"BASS00066": "Saigonettone bản Mini 250gr, panettone mặn trứng muối, lạp xưởng Cai Lậy và phô mai. Quà Giáng sinh mang vị Sài Gòn từ The Vagabond Pâtisserie TP.HCM.",
+	"BASS00067": "Ours Bûche, khúc gỗ chocolate ôm gấu mẹ và gấu con, phủ ganache tiramisu, nhân crémeux hạt dẻ cười và mứt cam. Bûche de Noël đặt trước 2 ngày tại The Vagabond Pâtisserie.",
+	"BASS00068": "Greenwood Bûche phủ chantilly xanh, ba lớp hạt dẻ cười, mousse lựu và compote dứa mơ trên đế chocolate Ruby. Bûche de Noël đặt trước 2 ngày tại The Vagabond Pâtisserie.",
+}
 KHOA_DEM = "vgb_google_merchant"
 SONG_DEM_GIAY = 600
 MUI_GIO = "+07:00"
@@ -72,7 +85,7 @@ def gop_mon(nhom, goc=GOC):
 		for m in ds or []:
 			m = m or {}
 			ma = str(m.get("ma") or "").strip()
-			ten = " ".join(str(m.get("ten") or "").split())[:TRAN_TEN]
+			ten = chu_google(" ".join(str(m.get("ten") or "").split()))[:TRAN_TEN]
 			try:
 				gia = int(float(m.get("gia") or 0))
 			except (TypeError, ValueError):
@@ -85,18 +98,26 @@ def gop_mon(nhom, goc=GOC):
 			if con == DAT_TRUOC and not tu_luc:
 				con = HET
 			da.add(ma)
-			ra.append({"ma": ma, "ten": ten, "mo_ta": (str(m.get("mo_ta") or "").strip() or mo_ta_mac_dinh(ten))[:TRAN_MO_TA],
+			ra.append({"ma": ma, "ten": ten, "mo_ta": chu_google(str(m.get("mo_ta") or "").strip() or mo_ta_mac_dinh(ten))[:TRAN_MO_TA],
 				"anh": anh, "gia": gia, "con": con, "tu_luc": tu_luc if con == DAT_TRUOC else "",
 				"nguon": m.get("nguon") or NGUON_MUA,
 				# v706: mô tả riêng cho Google của trang /mon/<mã> (ô ở dòng Mùa vụ).
-				"mo_ta_gg": " ".join(str(m.get("mo_ta_gg") or "").split())[:TRAN_MO_TA_GG]})
+				"mo_ta_gg": " ".join(str(m.get("mo_ta_gg") or "").split())[:TRAN_MO_TA_GG],
+				# v706: nội dung thẻ Bánh (Biên tập web) cho trang /mon/<mã>, và khoá
+				# của thẻ trên trang /in-season/<khoá> để hai trang trỏ về nhau.
+				"tang": [chu_google(" ".join(str(x).split()))[:TRAN_DONG] for x in (m.get("tang") or []) if str(x or "").strip()][:SO_TANG],
+				"di_ung": chu_google(" ".join(str(m.get("di_ung") or "").split()))[:TRAN_DOAN],
+				"bao_quan": chu_google(" ".join(str(m.get("bao_quan") or "").split()))[:TRAN_DOAN],
+				"loai": str(m.get("loai") or ""), "khoa_nhom": str(m.get("khoa_nhom") or "")})
 	return ra
 
 
 def chu_google(s):
-	"""THUẦN (v706): chữ đưa vào thẻ title, description. Tên món trong ERP gõ
-	"Buche" không dấu; Google và khách tìm "Bûche"."""
-	return re.sub(r"\bBuche\b", "Bûche", str(s or ""))
+	"""THUẦN (v706): chữ của bánh đưa lên Google và trang /mon/<mã>. Tên món trong
+	ERP gõ "Buche" không dấu, Google và khách tìm "Bûche"; địa chỉ tiệm ghi theo
+	phường mới (Phường Sài Gòn), không còn Quận 1."""
+	s = re.sub(r"\bBuche\b", "Bûche", str(s or ""))
+	return re.sub(r"(9 Trần Cao Vân,?\s*)(?:Quận 1|Q\.\s?1|District 1)\b", r"\1Phường Sài Gòn", s)
 
 
 def tieu_de_trang(m):
@@ -107,7 +128,38 @@ def tieu_de_trang(m):
 def mo_ta_trang(m):
 	"""THUẦN: thẻ meta description của trang /mon/<mã>: mô tả riêng cho Google
 	nếu đã điền, không thì 160 ký tự đầu của mô tả bánh."""
-	return chu_google(m.get("mo_ta_gg") or m["mo_ta"][:160])
+	return chu_google(m.get("mo_ta_gg") or MO_TA_GG_SOAN_SAN.get(m.get("ma")) or m["mo_ta"][:160])
+
+
+def tim_theo_duong(ds, doan):
+	"""THUẦN: bánh ứng với trang /in-season/<đoạn> của trang đặt bánh. Đoạn là mã
+	hàng (thẻ một size) hoặc khoá của thẻ gộp nhiều size; thẻ gộp thì lấy size
+	đứng đầu danh sách. Không thấy thì None."""
+	doan = str(doan or "").strip()
+	if not doan:
+		return None
+	return tim(ds, doan) or next((m for m in ds or [] if m.get("khoa_nhom") == doan), None)
+
+
+def nhan_tang(m):
+	"""THUẦN: tiêu đề mục các lớp bánh trên trang /mon/<mã>, cùng chữ với trang đặt bánh."""
+	return "Tầng hương lớp vị" if (m or {}).get("loai") == "buche" else "Nguyên liệu chính"
+
+
+def mon_theo_mua(d):
+	"""THUẦN: kết quả mua_vu.hang_theo_mua() thành danh sách bánh Theo mùa. Mô tả,
+	các lớp bánh, dị ứng, bảo quản lấy từ thẻ Bánh của nhóm (Marketing nhập ở Biên
+	tập web, hang_theo_mua đã gắn vào từng nhóm); thẻ chưa có mô tả thì dùng ruột hộp."""
+	d = d or {}
+	nhom = {s.get("ma"): g for g in d.get("nhom") or [] for s in g.get("sizes") or []}
+	ra = []
+	for m in d.get("mon") or []:
+		g = nhom.get(m.get("ma")) or {}
+		ra.append({"ma": m.get("ma"), "ten": m.get("ten"), "mo_ta": g.get("mo_ta") or m.get("ruot") or "", "anh": m.get("anh"),
+			"gia": m.get("gia"), "con": HET if m.get("het") else CON, "nguon": NGUON_MUA,
+			"mo_ta_gg": m.get("mo_ta_google") or "", "tang": g.get("tang") or [], "di_ung": g.get("di_ung") or "",
+			"bao_quan": g.get("bao_quan") or "", "loai": g.get("loai") or m.get("loai") or "", "khoa_nhom": g.get("khoa") or ""})
+	return ra
 
 
 def duong_mon(ma, goc=GOC):
@@ -252,10 +304,7 @@ def _dac_biet():
 def _theo_mua():
 	from vagabond.mua_vu import hang_theo_mua
 
-	return [{"ma": m.get("ma"), "ten": m.get("ten"), "mo_ta": m.get("ruot") or "", "anh": m.get("anh"),
-		"gia": m.get("gia"), "con": HET if m.get("het") else CON, "nguon": NGUON_MUA,
-		"mo_ta_gg": m.get("mo_ta_google") or ""}
-		for m in (hang_theo_mua() or {}).get("mon") or []]
+	return mon_theo_mua(hang_theo_mua())
 
 
 def mon_dua_google(lam_moi=False):

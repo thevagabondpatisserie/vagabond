@@ -115,7 +115,7 @@ def _mon(**them):
 def _trang_mon():
 	m = _mon()
 	la("title có dấu", gm.tieu_de_trang(m), "Bánh Ours Bûche · The Vagabond Pâtisserie")
-	la("tên bánh khách thấy và tên gửi Google giữ nguyên", m["ten"], "Bánh Ours Buche")
+	la("tên bánh trên trang /mon và gửi Google cũng sửa thành Bûche (một nguồn)", m["ten"], "Bánh Ours Bûche")
 	dung("mô tả mặc định ghi Phường Sài Gòn, không còn Quận 1", "Phường Sài Gòn" in m["mo_ta"] and "Quận 1" not in m["mo_ta"])
 	la("chưa điền ô riêng: 160 ký tự đầu của mô tả, sửa Buche", gm.mo_ta_trang(m), gm.chu_google(m["mo_ta"][:160]))
 	rieng = "Ours Buche, khúc gỗ chocolate ôm gấu mẹ và gấu con. " + "x" * 200
@@ -132,4 +132,65 @@ def _trang_mon():
 	mau = (GOC / "vagabond/www/mon.html").read_text()
 	dung("mẫu: title và og:title dùng tiêu đề đã sửa, có og:description", "<title>{{ tieu_de }}</title>" in mau
 		and 'property="og:title" content="{{ tieu_de }}"' in mau and 'property="og:description" content="{{ mo_ta_ngan }}"' in mau)
-	dung("mẫu: h1 và chữ thay ảnh vẫn là tên bánh như cũ", "<h1>{{ ten }}</h1>" in mau and 'alt="{{ ten }}"' in mau)
+	dung("mẫu: h1 và chữ thay ảnh là tên bánh", "<h1>{{ ten }}</h1>" in mau and 'alt="{{ ten }}"' in mau)
+	la("địa chỉ trong mô tả Marketing gõ cũng sửa", gm.chu_google("tại 9 Trần Cao Vân, Quận 1, TP.HCM và 9 Trần Cao Vân Q.1; kho Quận 1 giữ nguyên"),
+		"tại 9 Trần Cao Vân, Phường Sài Gòn, TP.HCM và 9 Trần Cao Vân Phường Sài Gòn; kho Quận 1 giữ nguyên")
+	la("8 bánh Giáng sinh 2026 có câu soạn sẵn", sorted(gm.MO_TA_GG_SOAN_SAN), ["BASS0006%d" % i for i in range(1, 9)])
+	san = _mon(ma="BASS00067")
+	dung("chưa điền ô riêng thì dùng câu soạn sẵn của mã đó", gm.mo_ta_trang(san).startswith("Ours Bûche, khúc gỗ chocolate"))
+	la("ô riêng đã điền thắng câu soạn sẵn", gm.mo_ta_trang(_mon(ma="BASS00067", mo_ta_gg="Câu mới")), "Câu mới")
+	dung("câu soạn sẵn không quá trần của ô", all(len(v) <= gm.TRAN_MO_TA_GG for v in gm.MO_TA_GG_SOAN_SAN.values()))
+
+
+HANG = {"mon": [
+	{"ma": "BASS-THU-1", "ten": "Bánh Ours Buche", "gia": 780000, "anh": "/files/a.jpg", "het": 0, "ruot": "", "loai": "buche", "mo_ta_google": ""},
+	{"ma": "BASS-THU-2", "ten": "Bánh Panettone Thử", "gia": 680000, "anh": "/files/b.jpg", "het": 1, "ruot": "Ruột hộp", "loai": "panettone"},
+	{"ma": "BASS-THU-3", "ten": "Bánh Panettone Thử Mini", "gia": 280000, "anh": "/files/c.jpg", "het": 0, "ruot": "", "loai": "panettone"}],
+	"nhom": [
+	{"khoa": "BASS-THU-1", "ten": "Bánh Ours Buche", "loai": "buche", "mo_ta": "Khúc gỗ chocolate ôm gấu mẹ, nhận tại 9 Trần Cao Vân, Quận 1.",
+		"tang": ["Ganache tiramisu", " ", "Crémeux Pistachio"], "di_ung": "Sữa, trứng, hạt", "bao_quan": "Giữ lạnh 2 đến 4 độ", "sizes": [{"ma": "BASS-THU-1"}]},
+	{"khoa": "panettone-thu", "ten": "Panettone Thử", "loai": "panettone", "tang": ["Bơ AOP"], "sizes": [{"ma": "BASS-THU-2"}, {"ma": "BASS-THU-3"}]}]}
+
+
+@ca("v706 trang /mon/<mã>: mô tả, các lớp bánh, dị ứng, bảo quản lấy từ thẻ Bánh của Biên tập web")
+def _the_banh():
+	ds = gm.gop_mon([gm.mon_theo_mua(HANG)])
+	b, p, p3 = gm.tim(ds, "BASS-THU-1"), gm.tim(ds, "BASS-THU-2"), gm.tim(ds, "BASS-THU-3")
+	la("mô tả là mô tả của thẻ Bánh, địa chỉ ghi phường mới", b["mo_ta"], "Khúc gỗ chocolate ôm gấu mẹ, nhận tại 9 Trần Cao Vân, Phường Sài Gòn.")
+	la("các lớp bánh, bỏ dòng trống", b["tang"], ["Ganache tiramisu", "Crémeux Pistachio"])
+	la("dị ứng, bảo quản", (b["di_ung"], b["bao_quan"]), ("Sữa, trứng, hạt", "Giữ lạnh 2 đến 4 độ"))
+	la("Bûche gọi là Tầng hương lớp vị, bánh khác là Nguyên liệu chính", (gm.nhan_tang(b), gm.nhan_tang(p)), ("Tầng hương lớp vị", "Nguyên liệu chính"))
+	la("thẻ chưa có mô tả: dùng ruột hộp như trước", p["mo_ta"], "Ruột hộp")
+	dung("thẻ chưa có mô tả, không có ruột: câu mẫu chung", "Phường Sài Gòn" in p3["mo_ta"])
+	la("hết hàng vẫn giữ đúng tình trạng", (b["con"], p["con"]), (gm.CON, gm.HET))
+	la("mỗi size mang khoá thẻ của trang /in-season", (b["khoa_nhom"], p["khoa_nhom"], p3["khoa_nhom"]), ("BASS-THU-1", "panettone-thu", "panettone-thu"))
+	la("mùa không có nhóm nào (dữ liệu cũ) vẫn ra danh sách", [m["ma"] for m in gm.mon_theo_mua({"mon": HANG["mon"]})], ["BASS-THU-1", "BASS-THU-2", "BASS-THU-3"])
+	la("không có mùa", gm.mon_theo_mua({"co": 0, "mon": []}), [])
+	dung("dữ liệu Product gửi Google dùng cùng mô tả", json.loads(gm.json_ld(b))["description"] == b["mo_ta"])
+	mau = (GOC / "vagabond/www/mon.html").read_text()
+	dung("mẫu có ba mục, mục trống thì không hiện", all(x in mau for x in ("{% if tang %}", "{{ nhan_tang }}", "{% if di_ung %}",
+		"Thành phần dễ gây dị ứng", "{% if bao_quan %}", "Bảo quản và sử dụng")))
+	py = (GOC / "vagabond/www/mon.py").read_text()
+	dung("chữ đưa vào trang đều thoát HTML", all(x in py for x in ('[e(x) for x in m.get("tang") or []]', 'e(m.get("di_ung") or "")', 'e(m.get("bao_quan") or "")')))
+
+
+@ca("v706 /in-season/<bánh>: title, description riêng theo bánh, canonical về /mon/<mã>")
+def _trang_tung_banh():
+	ds = gm.gop_mon([gm.mon_theo_mua(HANG)])
+	mua = {"title": TD, "description": MT}
+	cu = gm.mon_dua_google
+	gm.mon_dua_google = lambda lam_moi=False: ds
+	try:
+		a, b = _seo_banh("/in-season/BASS-THU-1", mua), _seo_banh("/in-season/BASS-THU-2", mua)
+		g, la_ = _seo_banh("/in-season/panettone-thu", mua), _seo_banh("/in-season/khong-co", mua)
+		chung = _seo_banh("/in-season", mua)
+	finally:
+		gm.mon_dua_google = cu
+	la("tiêu đề theo tên bánh", (a["title"], b["title"]), ("Bánh Ours Bûche · The Vagabond Pâtisserie", "Bánh Panettone Thử · The Vagabond Pâtisserie"))
+	dung("hai trang không trùng tiêu đề, mô tả", a["title"] != b["title"] and a["description"] != b["description"])
+	la("canonical về trang /mon của đúng mã", (a["url"], b["url"]), ("https://thevagabondpatisserie.com/mon/BASS-THU-1", "https://thevagabondpatisserie.com/mon/BASS-THU-2"))
+	dung("ảnh xem trước là ảnh bánh", a["image"].endswith("/files/a.jpg"))
+	la("thẻ gộp nhiều size: lấy size đứng đầu", (g["title"], g["url"]), ("Bánh Panettone Thử · The Vagabond Pâtisserie", "https://thevagabondpatisserie.com/mon/BASS-THU-2"))
+	la("đường không ứng với bánh nào: giữ chữ của mùa và đường của chính trang", (la_["title"], la_["url"]), (TD, "https://thevagabondpatisserie.com/in-season/khong-co"))
+	la("trang /in-season chung không đổi", (chung["title"], chung["url"]), (TD, "https://thevagabondpatisserie.com/in-season"))
+	dung("dữ liệu tiệm (Bakery) vẫn dùng ảnh của tiệm", "og-banh.jpg" in a["ld_json"])

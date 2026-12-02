@@ -876,17 +876,18 @@ Từ khoá: SEO, Google, mô tả trên Google, trang món, /mon, Panettone, Bû
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Marketing, Quản lý bán hàng | Bản ghi mùa (Mùa vụ trên Desk), bảng Các sản phẩm, mở từng dòng | ô Mô tả trên Google |
+| Marketing, Quản lý bán hàng | Bản ghi mùa (Mùa vụ trên Desk), bảng sản phẩm, mở từng dòng | ô Mô tả trên Google |
 
 Từ v706 (giám đốc chốt 02/12/2026).
 
 **Trước đây**
-- Mỗi bánh mùa vụ có trang riêng thevagabondpatisserie.com/mon/<mã>, nhưng mô tả gửi Google là một câu mẫu chung, còn ghi địa chỉ "Quận 1".
+- Trang riêng của từng bánh (thevagabondpatisserie.com/mon/<mã>) chỉ có một câu mẫu chung, còn ghi "Quận 1".
 
 **Từ nay**
-- Mỗi dòng bánh trong Mùa vụ có ô **Mô tả trên Google** để viết mô tả riêng cho trang của bánh đó.
-- Câu mẫu chung ghi "Phường Sài Gòn" theo địa chỉ mới.
-- Tiêu đề trên Google tự sửa "Buche" thành "Bûche". Tên bánh khách thấy trên trang giữ nguyên.
+- Trang đó hiện mô tả, các lớp bánh, dị ứng, bảo quản lấy từ thẻ Bánh ở Biên tập web. Mục để trống thì không hiện.
+- Chữ "Buche" tự sửa thành "Bûche", địa chỉ ghi "Phường Sài Gòn".
+- Mỗi dòng bánh trong Mùa vụ có ô **Mô tả trên Google** cho dòng mô tả Google hiện.
+- Trang một bánh trong tab In season có tiêu đề, mô tả riêng trên Google. Khách không thấy gì khác.
 
 **Các bước**
 1. Mở bản ghi mùa đang bán, ở bảng sản phẩm bấm vào dòng của bánh.
@@ -894,6 +895,5 @@ Từ v706 (giám đốc chốt 02/12/2026).
 3. Bấm Lưu. Trang đổi sau khoảng 10 phút.
 
 **Lưu ý**
-- Để trống thì trang dùng mô tả của bánh như trước.
-- Ô này chỉ đổi dòng mô tả Google hiện. Mô tả khách đọc trên trang sửa ở Biên tập web như cũ.
-
+- Tám bánh Giáng sinh 2026 đã có sẵn câu mô tả; ô đã ghi thì thắng câu có sẵn.
+- Nội dung khách đọc trên trang sửa ở thẻ Bánh của Biên tập web.

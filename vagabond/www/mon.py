@@ -32,6 +32,12 @@ def get_context(context):
 	context.nhom = e(gm.TEN_NGUON.get(m["nguon"], ""))
 	context.duong = e(gm.duong_mon(m["ma"]))
 	context.json_ld = gm.json_ld(m)
+	# v706: các lớp bánh, dị ứng, bảo quản Marketing nhập ở thẻ Bánh (Biên tập web).
+	# Bản ghi nhớ dựng trước bản này chưa có các khoá đó nên đọc bằng get.
+	context.tang = [e(x) for x in m.get("tang") or []]
+	context.nhan_tang = e(gm.nhan_tang(m))
+	context.di_ung = e(m.get("di_ung") or "")
+	context.bao_quan = e(m.get("bao_quan") or "")
 	context.chan_trang = trang_khach.chan_trang_html(
 		don_web.PHAP_NHAN, don_web.lien_he(), noi_dung_web.chinh_sach_dang_hien())
 	return context
