@@ -12,6 +12,7 @@
   "nhom_web",
   "nhan_size",
   "loai_web",
+  "mo_ta_google",
   "cb1",
   "sx_dau_mua",
   "san_xuat",
@@ -77,6 +78,12 @@
    "label": "Loại trên web",
    "options": "\nPanettone\nBûche\nKhác",
    "description": "Quyết lịch nhận và giỏ hàng trên web. Panettone: nhận theo thứ đã cài, không cờ lời chúc, không dĩa nĩa, có sốt chấm. Bûche: như bánh sinh nhật. Khác hoặc để trống: như trước."
+  },
+  {
+   "fieldname": "mo_ta_google",
+   "fieldtype": "Small Text",
+   "label": "Mô tả trên Google",
+   "description": "Đoạn mô tả Google hiện cho trang riêng của bánh này (thevagabondpatisserie.com/mon/<mã>). Nên 120 tới 160 ký tự. Để trống: dùng mô tả của bánh."
   },
   {
    "fieldname": "cb1",
@@ -194,7 +201,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-11-26 12:00:00.000000",
+ "modified": "2026-12-02 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Mua Vu Dong",

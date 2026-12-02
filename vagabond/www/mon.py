@@ -22,7 +22,9 @@ def get_context(context):
 	e = trang_khach._e
 	context.ten = e(m["ten"])
 	context.mo_ta = e(m["mo_ta"])
-	context.mo_ta_ngan = e(m["mo_ta"][:160])
+	# v706: title sửa "Buche" thành "Bûche"; mô tả cho Google lấy ô riêng nếu đã điền.
+	context.tieu_de = e(gm.tieu_de_trang(m))
+	context.mo_ta_ngan = e(gm.mo_ta_trang(m))
 	context.anh = e(m["anh"])
 	context.gia = e(gm.chu_gia(m["gia"]))
 	context.tinh_trang = e(gm.chu_tinh_trang(m))

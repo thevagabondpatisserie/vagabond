@@ -130,9 +130,16 @@ def seo_banh(mien="order.thevagabondpatisserie.com", duong="/"):
     d = "/".join(x for x in str(duong or "").split("/") if x)
     d = "/" if d in ("", "banh") else "/" + d
     anh = goc + SEO_ANH
-    return {'description': SEO_MO_TA[:300],
+    mo_ta, tieu_de = SEO_MO_TA[:300], nhan.get('dat_banh_e7c59d5a1') or 'Đặt bánh · The Vagabond Pâtisserie'
+    # v706 (anh Việt 02/12/2026): trang /in-season mang tiêu đề, mô tả của mùa đang
+    # chạy (hai ô ở Mùa vụ), để Google hiện đúng "Bánh Giáng sinh..." thay cho "Đặt bánh".
+    if d == '/in-season' or d.startswith('/in-season/'):
+        from vagabond import mua_vu_web
+        s = mua_vu_web.seo_trang_mua()
+        tieu_de, mo_ta = s.get('title') or tieu_de, s.get('description') or mo_ta
+    return {'description': mo_ta,
             'image': anh,
-            'title': nhan.get('dat_banh_e7c59d5a1') or 'Đặt bánh · The Vagabond Pâtisserie',
+            'title': tieu_de,
             'url': goc + d,
             'ld_json': du_lieu_cau_truc(goc, anh)}
 

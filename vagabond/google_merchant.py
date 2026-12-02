@@ -18,6 +18,7 @@ giá trên trang đích khác giá trong tệp).
 Phần dựng XML, dựng trang và gộp danh sách là THUẦN để kiểm không cần site.
 """
 import json
+import re
 from urllib.parse import quote
 from xml.sax.saxutils import escape
 
@@ -35,6 +36,7 @@ TEN_NGUON = {NGUON_DAC_BIET: "Đặc biệt tuần này", NGUON_MUA: "Theo mùa"
 CON, HET, DAT_TRUOC = "in_stock", "out_of_stock", "preorder"
 CHU_CON = {CON: "Đang nhận đặt", HET: "Đã hết đợt này", DAT_TRUOC: "Sắp mở đặt"}
 TRAN_TEN, TRAN_MO_TA = 150, 5000
+TRAN_MO_TA_GG = 300
 KHOA_DEM = "vgb_google_merchant"
 SONG_DEM_GIAY = 600
 MUI_GIO = "+07:00"
@@ -56,7 +58,7 @@ def anh_tuyet_doi(u, goc=GOC):
 
 
 def mo_ta_mac_dinh(ten):
-	return "%s, bánh của %s, 9 Trần Cao Vân, Quận 1, TP. Hồ Chí Minh. Đặt online, giao tận nơi hoặc nhận tại tiệm." % (ten, THUONG_HIEU)
+	return "%s, bánh của %s, 9 Trần Cao Vân, Phường Sài Gòn, TP. Hồ Chí Minh. Đặt online, giao tận nơi hoặc nhận tại tiệm." % (ten, THUONG_HIEU)
 
 
 def gop_mon(nhom, goc=GOC):
@@ -85,8 +87,27 @@ def gop_mon(nhom, goc=GOC):
 			da.add(ma)
 			ra.append({"ma": ma, "ten": ten, "mo_ta": (str(m.get("mo_ta") or "").strip() or mo_ta_mac_dinh(ten))[:TRAN_MO_TA],
 				"anh": anh, "gia": gia, "con": con, "tu_luc": tu_luc if con == DAT_TRUOC else "",
-				"nguon": m.get("nguon") or NGUON_MUA})
+				"nguon": m.get("nguon") or NGUON_MUA,
+				# v706: mô tả riêng cho Google của trang /mon/<mã> (ô ở dòng Mùa vụ).
+				"mo_ta_gg": " ".join(str(m.get("mo_ta_gg") or "").split())[:TRAN_MO_TA_GG]})
 	return ra
+
+
+def chu_google(s):
+	"""THUẦN (v706): chữ đưa vào thẻ title, description. Tên món trong ERP gõ
+	"Buche" không dấu; Google và khách tìm "Bûche"."""
+	return re.sub(r"\bBuche\b", "Bûche", str(s or ""))
+
+
+def tieu_de_trang(m):
+	"""THUẦN: thẻ title của trang /mon/<mã>."""
+	return chu_google(m["ten"]) + " · " + THUONG_HIEU
+
+
+def mo_ta_trang(m):
+	"""THUẦN: thẻ meta description của trang /mon/<mã>: mô tả riêng cho Google
+	nếu đã điền, không thì 160 ký tự đầu của mô tả bánh."""
+	return chu_google(m.get("mo_ta_gg") or m["mo_ta"][:160])
 
 
 def duong_mon(ma, goc=GOC):
@@ -232,7 +253,8 @@ def _theo_mua():
 	from vagabond.mua_vu import hang_theo_mua
 
 	return [{"ma": m.get("ma"), "ten": m.get("ten"), "mo_ta": m.get("ruot") or "", "anh": m.get("anh"),
-		"gia": m.get("gia"), "con": HET if m.get("het") else CON, "nguon": NGUON_MUA}
+		"gia": m.get("gia"), "con": HET if m.get("het") else CON, "nguon": NGUON_MUA,
+		"mo_ta_gg": m.get("mo_ta_google") or ""}
 		for m in (hang_theo_mua() or {}).get("mon") or []]
 
 

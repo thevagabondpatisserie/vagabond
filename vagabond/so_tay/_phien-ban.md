@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v706
+- Trang bánh theo mùa: tiêu đề và mô tả trên Google
+- Trang từng bánh mùa vụ: mô tả trên Google
+
 ## v705
 - Biên tập web: số dĩa, nĩa tặng của từng bánh
 - Web đặt bánh: số dĩa, nĩa tặng tối đa theo cỡ bánh

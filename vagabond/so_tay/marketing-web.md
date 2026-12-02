@@ -843,3 +843,57 @@ Từ v705 (giám đốc chốt 01/12/2026, khách đặt Bûche chỉ chọn đ�
 - Để trống là theo luật mặc định: bánh 12, 16cm 10 bộ; 18, 20cm 15 bộ; Bûche 10; Panettone 0; bánh một cỡ khác 1.
 - Số ghi ở đây thắng luật mặc định, kể cả Panettone.
 - Cả đơn vẫn tối đa 20 dĩa, 20 nĩa. Số khác 0 tới 20 thì không lưu được, màn báo lỗi rõ.
+
+## Trang bánh theo mùa: tiêu đề và mô tả trên Google
+Từ khoá: SEO, Google, tiêu đề trên Google, mô tả trên Google, in-season, Giáng sinh, Panettone, Bûche, Mùa vụ, sitemap
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, Quản lý bán hàng | Bản ghi mùa (Mùa vụ trên Desk), mục Trang web (tab In season) | ô Tiêu đề trên Google, ô Mô tả trên Google |
+
+Từ v706 (giám đốc chốt 02/12/2026, để khách tìm "bánh Giáng sinh", "panettone", "bûche" trên Google thấy trang của tiệm).
+
+**Trước đây**
+- Trang thevagabondpatisserie.com/in-season hiện trên Google với tiêu đề chung "Đặt bánh · The Vagabond Pâtisserie", không có tên mùa hay tên bánh.
+
+**Từ nay**
+- Trang đó mang tiêu đề và mô tả của mùa đang chạy. Sang mùa mới (Tết, Trung thu) chữ tự đổi theo mùa đó.
+- Khách vào trang không thấy gì khác. Chỉ dòng chữ Google và mạng xã hội hiện khi chia sẻ link là đổi.
+- Khi không có mùa nào đang chạy, tiêu đề là "Bánh theo mùa · The Vagabond Pâtisserie".
+
+**Các bước**
+1. Mở bản ghi mùa đang bán, kéo tới mục Trang web (tab In season).
+2. Ô **Tiêu đề trên Google**: ghi tên mùa và loại bánh chính, nên dưới 60 ký tự, kết thúc bằng "· The Vagabond Pâtisserie".
+3. Ô **Mô tả trên Google**: 120 tới 160 ký tự, nói bán gì, ở đâu, nhận đặt tới ngày nào.
+4. Bấm Lưu. Trang đổi chữ sau khoảng 2 phút; Google cập nhật sau vài ngày.
+
+**Lưu ý**
+- Để trống cả hai ô thì máy tự ghép: "Bánh <tên mùa>: <các loại bánh> · The Vagabond Pâtisserie".
+- Mỗi mùa mới nên viết lại hai ô này trước ngày mở bán 4 tới 6 tuần.
+
+## Trang từng bánh mùa vụ: mô tả trên Google
+Từ khoá: SEO, Google, mô tả trên Google, trang món, /mon, Panettone, Bûche, Buche, Phường Sài Gòn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, Quản lý bán hàng | Bản ghi mùa (Mùa vụ trên Desk), bảng Các sản phẩm, mở từng dòng | ô Mô tả trên Google |
+
+Từ v706 (giám đốc chốt 02/12/2026).
+
+**Trước đây**
+- Mỗi bánh mùa vụ có trang riêng thevagabondpatisserie.com/mon/<mã>, nhưng mô tả gửi Google là một câu mẫu chung, còn ghi địa chỉ "Quận 1".
+
+**Từ nay**
+- Mỗi dòng bánh trong Mùa vụ có ô **Mô tả trên Google** để viết mô tả riêng cho trang của bánh đó.
+- Câu mẫu chung ghi "Phường Sài Gòn" theo địa chỉ mới.
+- Tiêu đề trên Google tự sửa "Buche" thành "Bûche". Tên bánh khách thấy trên trang giữ nguyên.
+
+**Các bước**
+1. Mở bản ghi mùa đang bán, ở bảng sản phẩm bấm vào dòng của bánh.
+2. Ô **Mô tả trên Google**: 120 tới 160 ký tự, nêu nguyên liệu nổi bật và cách đặt.
+3. Bấm Lưu. Trang đổi sau khoảng 10 phút.
+
+**Lưu ý**
+- Để trống thì trang dùng mô tả của bánh như trước.
+- Ô này chỉ đổi dòng mô tả Google hiện. Mô tả khách đọc trên trang sửa ở Biên tập web như cũ.
+

@@ -19,6 +19,8 @@ TRANG_CONG_KHAI = (
 	# v692: trang đặt bánh ở "/" và các màn đường sạch (không còn /banh#/...).
 	("/", "1.0"),
 	("/dat-truoc", "0.9"),
+	# v706: trang bánh theo mùa (Giáng sinh, Tết...), tiêu đề tự đổi theo mùa đang chạy.
+	("/in-season", "0.9"),
 	("/uu-dai", "0.6"),
 	("/tuyen-dung", "0.5"),
 	("/dat-ban", "0.8"),
@@ -57,4 +59,25 @@ def xml_so_do(ngay, goc=GOC, trang=TRANG_CONG_KHAI):
 		dong.append("<url><loc>%s</loc><lastmod>%s</lastmod><priority>%s</priority></url>"
 			% (escape(goc.rstrip("/") + duong), escape(str(ngay)), uu_tien))
 	dong.append("</urlset>")
+	return "\n".join(dong) + "\n"
+
+
+# v706 (anh Việt 02/12/2026): /robots.txt chỉ cho Google đường tới sơ đồ trang.
+DONG_SO_DO = "Sitemap: " + GOC + "/sitemap.xml"
+# Dùng khi Website Settings chưa ghi gì: đúng nội dung site đang phát ngày 01/12/2026.
+ROBOTS_MAC_DINH = "User-agent: *\nDisallow: /app\nDisallow: /desk\nDisallow: /bep\nDisallow: /web_moi\nDisallow: /login"
+
+
+def robots_txt(noi_dung, dong_so_do=DONG_SO_DO):
+	"""THUẦN: nội dung /robots.txt. Giữ nguyên mọi dòng đang có (ô robots.txt của
+	Website Settings), thêm dòng Sitemap vào cuối khi chưa có dòng Sitemap nào."""
+	dong = [d.rstrip() for d in str(noi_dung or "").replace("\r\n", "\n").replace("\r", "\n").split("\n")]
+	while dong and not dong[-1]:
+		dong.pop()
+	while dong and not dong[0]:
+		dong.pop(0)
+	if not dong:
+		dong = ROBOTS_MAC_DINH.split("\n")
+	if not any(d.strip().lower().startswith("sitemap:") for d in dong):
+		dong += ["", dong_so_do]
 	return "\n".join(dong) + "\n"

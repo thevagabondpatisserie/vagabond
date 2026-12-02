@@ -2997,6 +2997,8 @@ def hang_theo_mua():
 				"nhom": " ".join(str(d.get("nhom_web") or "").split()),
 				"nhan_size": " ".join(str(d.get("nhan_size") or "").split()),
 				"loai": loai_theo_ma.get(d.ma_hang, ""),
+				# v706: mô tả riêng cho Google của trang /mon/<mã>.
+				"mo_ta_google": " ".join(str(d.get("mo_ta_google") or "").split()),
 			}
 		)
 	if not mon:
