@@ -146,7 +146,8 @@ def ghep_muc(hom_nay, den, hd_no, dot_dong, app_song, tay, lich, da_co):
 
 	hd_no: hoá đơn còn nợ, số đã trừ phần APP khác đang giữ
 	  [{hoa_don, ncc, ten_ncc, co_the_tra, han}]
-	dot_dong: dòng đợt còn sống chưa có APP [{dot, ngay_dot, hoa_don, so_tra, hen_dot}]
+	dot_dong: dòng đợt còn giữ kế hoạch (du_chi.dong_dot_giu): chưa có APP, hoặc APP còn ở Nháp
+	  [{dot, ngay_dot, hoa_don, so_tra, hen_dot}]
 	app_song: APP đang duyệt chưa trả [{name, ngay, so_tien, ten_nhan, dot_ngay, loai}]
 	tay: dự chi nhập tay còn nháp, chưa nối APP [{name, ngay, so_tien, noi_dung, nguoi_nhan, hoa_don}]
 	lich: lịch hằng tháng đang bật [{name, khoa, noi_dung, nguoi_nhan, so_tien, ngay_trong_thang}]
@@ -576,12 +577,12 @@ def _hd_no():
 
 
 def _dot_dong():
+	"""Dòng đợt còn giữ kế hoạch. v711 (Codex #647): lấy từ MỘT nguồn của du_chi,
+	gồm cả dòng đã lập APP mà APP còn ở Nháp (giám đốc đã duyệt dự chi, đang chờ bổ
+	sung chứng từ). APP nháp không nằm trong `_app_song`, nên không đếm hai lần."""
 	from vagabond import du_chi
 
-	return [dict(r) for r in frappe.db.sql("""select p.name dot, p.ngay_dot, p.trang_thai, d.hoa_don, d.so_tra, d.co_the_tra, d.hen_dot
-		from `tabVagabond Dot Chi Dong` d join `tabVagabond Dot Chi` p on p.name=d.parent
-		where p.trang_thai in %s and ifnull(d.hoa_don,'')!='' and ifnull(d.ho_so_app,'')=''""",
-		(du_chi.TT_SONG,), as_dict=True)]
+	return du_chi.dong_dot_giu()
 
 
 def _app_song():
