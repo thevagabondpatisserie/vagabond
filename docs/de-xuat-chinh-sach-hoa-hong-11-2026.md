@@ -13,6 +13,7 @@ Repo này công khai nên tài liệu không ghi tên người, không ghi lươ
 - **Anh chốt tối 28/11:** foodapp giảm trơn (Q6); luật làm không trọn quý (Q7). Người phụ trách và nhóm thưởng anh tự chọn trong Cài đặt nhân sự.
 - **Anh chốt thêm 28/11:** người phụ trách quầy và bếp có thưởng phụ trách, tự cài (Q8, mục 3.10).
 - **Anh định hướng 28/11:** thưởng phụ trách không quá khoảng 1,5 triệu một tháng.
+- **Anh chốt 03/12:** đồng ý chính sách bản 2. Mọi mức của chính sách phải nằm trong Cài đặt để tự sửa sau này (mục 7.1).
 - **Còn chờ anh:** đặt con số cụ thể cho từng điểm và bếp khi có màn Cài đặt.
 
 ## 2. Bốn nguyên tắc
@@ -236,11 +237,37 @@ Người phụ trách quầy của từng điểm và người phụ trách bế
 
 ## 7. Phạm vi kỹ thuật dự kiến cho PR sau
 
-- Cài đặt chính sách trong một bản ghi (mốc, tỷ lệ, trần, mức nền quỹ, danh sách bộ phận và người), có ngày hiệu lực.
+- Cài đặt chính sách trong nhóm Hoa hồng và thưởng của ô Cài đặt nhân sự, có ngày hiệu lực (mục 7.1).
 - Hàm THUẦN cho từng công thức, ca kiểm cho từng luật ở mục 3 và 5: quyết toán quý, trần gộp, hệ số huỷ hoàn, xếp đơn D1, lượt gọi thêm, sổ thu hồi.
 - Mỗi tháng máy dựng phiếu cho từng người. Phiếu tự khai giữ làm đường dự phòng.
 - Sổ thu hồi và sổ vượt trần theo người.
 - Bảng xuất cho Phòng Nhân sự lấy từ phiếu đã duyệt.
+- Phiếu hoa hồng của tôi: mỗi người xem số đang chạy trong tháng kèm từng dòng tính (anh chốt 03/12).
+
+### 7.1 Mức nào cũng sửa được trong Cài đặt (anh chốt 03/12)
+
+Không con số nào của chính sách nằm cứng trong mã. Giá trị ban đầu lấy đúng các mức ở mục 3.
+
+| Nhóm | Ô cài đặt (giá trị ban đầu) | Mục |
+|---|---|---|
+| Chung | Trần khoản thường mỗi người mỗi tháng (6 triệu) và mỗi quý (18 triệu); trần mùa vụ mỗi người mỗi mùa (4 triệu); kỳ quyết toán của Sales và Marketing (quý) | 3.0, 3.7 |
+| Sales | Tỷ lệ bánh ổ online (3%); mốc trừ (600 triệu); bán kèm (5%); mùa vụ (0,3%) | 3.1 |
+| Marketing | Mốc trừ (600 triệu); r theo chi phí quảng cáo (1,5% tới 10%, giảm đều về 0,75% ở 15%); ngưỡng chi phải xin duyệt (100 triệu); foodapp (1% tới 15%, về 0 ở 21%; huỷ đơn tới 3%, điểm đánh giá từ 4,7); mùa vụ (0,3%) | 3.2 |
+| Quản lý cửa hàng | Đơn bánh ổ D1 (5%); phần Shopee vượt chỉ tiêu (1%) và chỉ tiêu Shopee tháng | 3.3 |
+| Quầy và bar | Mã giới thiệu đơn D1 (2%); gọi thêm tại bàn (10%, lượt cách 15 phút, tối đa 20.000 đ mỗi bill); quỹ đội (5%, trần 8 triệu mỗi điểm, mức nền từng điểm); hệ số huỷ hoàn (1 tới 2%, về 0 ở 6%); món chỉ định và mức mỗi phần | 3.4 |
+| Bếp | Quỹ bếp (0,5%); ngưỡng hàng lỗi (2%); hệ số chất lượng (1, 0,5, 0) | 3.5 |
+| Bộ phận hỗ trợ | Mức chuẩn nhân viên (1 triệu) và người phụ trách (1,5 triệu); hệ số theo xếp loại (1,25, 1,10, 1,00, 0) | 3.6 |
+| Thưởng phụ trách | Kiểu (không có, hệ số phần chia quỹ, mức cố định) và mức, theo từng điểm và bếp | 3.10 |
+| Đơn D1 | Tên thẻ trên Pancake ("D1"); số ngày chờ đối soát (5) | 3.8 |
+| Người và bộ phận | Ai thuộc bộ phận hoa hồng nào, người phụ trách, nhóm thưởng | 3.9 |
+
+Luật cho cài đặt:
+- Chỉ giám đốc và Kế toán sửa; mỗi lần sửa ghi người sửa, giờ sửa, giá trị cũ và mới.
+- Mỗi lần sửa có **ngày hiệu lực**, sớm nhất là đầu kỳ sau. Kỳ đang chạy và kỳ đã chốt giữ mức cũ; phiếu ghi rõ phiếu tính theo bản cài đặt nào.
+- Tính lại một kỳ cũ thì dùng bản cài đặt có hiệu lực ở kỳ đó, không dùng bản mới nhất.
+- Số 0 và ô để trống là hai giá trị khác nhau, ghi rõ trên từng ô (0 là không có khoản đó; để trống là chưa khai, hệ thống báo thiếu và không tự đoán).
+- Có ô thử tính: nhập doanh thu giả để xem mức mới ra bao nhiêu trước khi lưu.
+- Mỗi con số chỉ đọc ở một hàm; phiếu, Phiếu hoa hồng của tôi và bảng xuất cùng gọi hàm đó.
 
 ## 8. Câu hỏi
 
@@ -250,6 +277,7 @@ Người phụ trách quầy của từng điểm và người phụ trách bế
 - Q5. Danh sách người theo bộ phận: anh Việt cho lấy từ iPOS HRM (28/11). Danh sách có tên thật nên giữ ngoài repo; bảng ghép bộ phận iPOS sang bộ phận hoa hồng ở mục 3.9. Anh Việt chốt tối 28/11: người phụ trách, nhóm thưởng của từng người và bộ phận đều là ô cài đặt anh tự chọn trên app (mục 7 tài liệu nhân sự), không chốt cứng trong chính sách.
 - Q6. Đã chốt 28/11: foodapp giảm trơn (mục 3.2).
 - Q7. Đã chốt 28/11: luật "làm không trọn quý" ở mục 3.0.
+- Đã chốt 03/12: anh đồng ý bản 2; mọi mức phải sửa được trong Cài đặt (mục 7.1).
 - Q8. Đã chốt 28/11: người phụ trách quầy (theo điểm) và người phụ trách bếp CÓ khoản thưởng riêng, mức do anh tự đặt trong Cài đặt nhân sự (mục 3.10).
 
 **Cho Codex, vòng 2.** Bản 1 Codex chỉ ra 10 điểm. Đối chiếu:

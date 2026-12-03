@@ -1,18 +1,20 @@
 # Đề xuất chuyển Nhân sự từ iPOS HRM sang app Vagabond
 
-Bản 28/11/2026, cập nhật trưa 28/11 theo trả lời của anh Việt. Chưa có code. Đi chung PR với đề xuất hoa hồng (`docs/de-xuat-chinh-sach-hoa-hong-11-2026.md`) vì giờ công và hồ sơ nhân viên ở đây là đầu vào của phiếu KPI.
+Bản 28/11/2026, cập nhật 03/12/2026 theo các điểm anh Việt chốt 30/11 và 03/12 (mục 10). Phần hồ sơ, onboard, chấm công, lịch, duyệt, bảng công đã có trên app tới bản 706; các mục dưới đây giữ làm hồ sơ thiết kế. Đi chung PR với đề xuất hoa hồng (`docs/de-xuat-chinh-sach-hoa-hong-11-2026.md`) vì giờ công và hồ sơ nhân viên ở đây là đầu vào của phiếu KPI.
 
 Repo công khai: tên người trong ảnh vẽ là tên giả, giờ giấc là ví dụ. Không ghi tên wifi, mã thiết bị, lương của ai.
 
 ## 1. Tóm tắt cho anh Việt
 
 - **Vấn đề:** chấm công, xếp lịch, đơn từ đang nằm ở iPOS HRM, tách khỏi ERP, chia hai app (nhân viên và quản lý), hơn 45 ô chức năng. Giờ công cho thưởng phải nạp tay.
-- **Việc sẽ làm:** dùng Frappe HR làm phần máy phía sau (hồ sơ, ca, lượt chấm, bảng công, phép). Màn bấm hằng ngày đặt trong mục **Nhân sự** của app Vagabond: **một app, thêm 7 ô** (6 ô làm việc và ô Cài đặt nhân sự). Tài khoản quản lý tự thấy thêm ô duyệt, không cần app thứ hai.
+- **Việc sẽ làm:** tự dựng gọn trong app Vagabond, không cài Frappe HR (anh Việt đổi hướng 30/11; trước đó định dùng Frappe HR làm phần máy phía sau). Màn bấm hằng ngày đặt trong mục **Nhân sự** của app: **một app**, tài khoản quản lý tự thấy thêm ô Cấp quản lý duyệt đơn, không cần app thứ hai.
 - **Kết quả sẽ thấy:** nhân viên chấm công bằng một nút; quản lý duyệt mọi loại yêu cầu ở một chỗ; kế toán khoá bảng công tháng và xuất gửi Phòng Nhân sự; phiếu KPI tự lấy giờ công.
-- **Anh đã chốt (27 và 28/11):** dùng Frappe HR thay iPOS HRM; màn nhân viên làm trong app Vagabond; tối giản, một app cho cả nhân viên và quản lý; lương giai đoạn đầu vẫn để Phòng Nhân sự tính, ERP chỉ xuất bảng công; chấm công kiểm wifi công ty cộng định vị; khuôn mặt làm trước bước lưu ảnh, tự so ảnh làm sau; danh sách nhân viên lấy trước từ danh sách tài khoản; 6 ô theo phương án A; câu chữ theo bản vẽ 2.
+- **Anh đã chốt (27 và 28/11):** thay iPOS HRM bằng phần nhân sự trên ERP (lúc đó định dùng Frappe HR, tới 30/11 đổi sang tự dựng); màn nhân viên làm trong app Vagabond; tối giản, một app cho cả nhân viên và quản lý; lương giai đoạn đầu vẫn để Phòng Nhân sự tính, ERP chỉ xuất bảng công; chấm công kiểm wifi công ty cộng định vị; khuôn mặt làm trước bước lưu ảnh, tự so ảnh làm sau; danh sách nhân viên lấy trước từ danh sách tài khoản; 6 ô theo phương án A; câu chữ theo bản vẽ 2.
 - **Anh chốt thêm 28/11:** giữ y ba cách tính của iPOS ở mục 4; Xin đi muộn, Xin về sớm tối đa 3 lần mỗi tháng và tự sửa được trong Cài đặt; đường mạng các điểm có địa chỉ cố định; mẫu văn bản đồng ý dùng ảnh khuôn mặt do Claude soạn (`mau-dong-y-du-lieu-cham-cong.md`); danh sách nhân viên lấy từ iPOS HRM.
 - **Anh chốt tối 28/11 (lần 2):** duyệt mẫu đồng ý dữ liệu chấm công, nhân viên đọc và ký ngay trong app; người phụ trách quầy, bếp có khoản thưởng riêng, tự cài được.
-- **Còn chờ anh:** xem mục 9.
+- **Anh chốt 30/11:** chấm công tự dựng, không cài Frappe HR; hồ sơ nhân viên đang làm lấy bằng tệp Xuất Excel của iPOS HRM tải lên app.
+- **Anh chốt 03/12:** xem mục 10 (đổi tên ô Duyệt, gom Cài đặt, xuất Excel, mẫu lịch, bốn tính năng thêm).
+- **Còn chờ anh:** duyệt ảnh bản vẽ của các màn ở mục 10 trước khi viết code.
 
 ## 2. Bảy ô mới trong mục Nhân sự
 
@@ -22,7 +24,7 @@ Repo công khai: tên người trong ảnh vẽ là tên giả, giờ giấc là
 |---|---|---|
 | Chấm công | Mọi người | Vào ca, ra ca bằng một nút. Cũng là nút lớn ở Trang chủ |
 | Lịch làm việc | Mọi người | Ca của tôi, phép còn, gửi yêu cầu theo từng ca |
-| Duyệt | Quản lý trở lên | Mọi yêu cầu chờ duyệt ở một danh sách |
+| Cấp quản lý duyệt đơn (tên cũ: Duyệt, anh đổi 03/12) | Quản lý trở lên | Mọi yêu cầu chờ duyệt ở một danh sách |
 | Xếp lịch | Quản lý trở lên | Xếp ca theo tuần cho điểm mình quản |
 | Bảng chấm công | Quản lý xem điểm mình; Kế toán khoá kỳ và xuất | Theo dõi trong ngày, tổng hợp công tháng |
 | Nhân viên | Kế toán, giám đốc | Hồ sơ, điểm làm, bộ phận, người duyệt yêu cầu, nhóm thưởng |
@@ -38,7 +40,7 @@ Năm ô đang có (Tuyển dụng, Duyệt KPI và hoa hồng, Bảng chỉ tiê
 | ![](anh/2-man-chup-anh.jpg) | **Chụp ảnh khi chấm.** Lần đầu chụp ảnh đăng ký, quản lý duyệt. Đổi điện thoại thì gửi quản lý duyệt thiết bị mới |
 | ![](anh/3-man-lich-lam-viec.jpg) | **Lịch làm việc.** Phép năm còn và hạn mức tháng ở đầu màn. Mỗi ca một dòng có nhãn màu kèm chữ. Lọc Tuần này, Tuần sau, Cả tháng, Yêu cầu của tôi |
 | ![](anh/4-man-gui-yeu-cau.jpg) | **Chạm vào ca:** 6 loại yêu cầu (Xin nghỉ ca, Xin đi muộn, Xin về sớm, Đổi ca, Nhờ làm thay, Bổ sung công), chọn bằng nút bấm, chỉ gõ lý do |
-| ![](anh/5-man-duyet.jpg) | **Duyệt.** Ba hàng lọc (trạng thái có đếm, loại yêu cầu, khoảng ngày). Thẻ đủ thông tin để quyết: phép còn, hạn mức, lý do, cảnh báo ca thiếu người. Từ chối bắt ghi lý do |
+| ![](anh/5-man-duyet.jpg) | **Cấp quản lý duyệt đơn** (ảnh vẽ ngày 28/11 còn ghi tên cũ Duyệt). Ba hàng lọc (trạng thái có đếm, loại yêu cầu, khoảng ngày). Thẻ đủ thông tin để quyết: phép còn, hạn mức, lý do, cảnh báo ca thiếu người. Từ chối bắt ghi lý do |
 | ![](anh/6-man-xep-lich.jpg) | **Xếp lịch.** Chọn điểm làm và bộ phận, xếp theo từng ngày, chấm đỏ báo ngày còn ca thiếu người. Chép tuần trước, Gửi lịch cả tuần |
 | ![](anh/7-man-bang-cham-cong.jpg) | **Bảng chấm công.** Hôm nay, Tuần, Tháng. Người cần chú ý đứng đầu. Kế toán khoá kỳ, xuất gửi Phòng Nhân sự |
 | ![](anh/8-man-nhan-vien.jpg) | **Nhân viên.** Danh sách có ô tìm, lọc trạng thái và điểm làm. Hồ sơ chỉ giữ thứ cần dùng. Cho nghỉ việc hỏi lại kèm hậu quả |
@@ -65,8 +67,8 @@ Năm ô đang có (Tuyển dụng, Duyệt KPI và hoa hồng, Bảng chỉ tiê
 - **Wifi công ty:** app chạy trên trình duyệt nên không đọc được tên wifi như app iPOS. Máy chủ kiểm lượt chấm có đi ra từ địa chỉ mạng cố định của điểm làm hay không (anh xác nhận các điểm có địa chỉ cố định, 28/11). Định vị trong bán kính điểm làm là lớp dự phòng. Địa chỉ mạng khai trong Cài đặt nhân sự, ở mục Điểm làm; không ghi vào repo.
 - **Thiết bị đúng:** ghi nhớ điện thoại lần đầu; đổi máy thì quản lý duyệt.
 - **Khuôn mặt:** đợt đầu lưu ảnh kèm lượt chấm để quản lý xem lại; đợt sau mới tự so ảnh, sau khi thử độ chính xác trên điện thoại thật. Ảnh khuôn mặt là dữ liệu cá nhân nhạy cảm: cần văn bản nhân viên đồng ý, ảnh không để ở chỗ công khai.
-- **Frappe HR:** site đang chạy Frappe 16 và ERPNext 16, chưa cài Frappe HR, chưa có hồ sơ nhân viên. Cài thử trên bản thử trước, không đụng site thật cho tới khi anh cho phép.
-- **Hồ sơ đầu tiên:** lấy từ danh sách nhân viên đang làm trên iPOS HRM (61 người, đọc ngày 28/11): mã nhân viên, tên, bộ phận, điểm làm, loại nhân viên, ngày vào; ghép với tài khoản đang có trong app. Ai chưa có tài khoản, hoặc thiếu điểm làm, người duyệt, thì hiện nhãn "Thiếu hồ sơ". Danh sách có tên thật nên chỉ nạp thẳng vào site, không lưu trong repo.
+- **Không cài Frappe HR (anh chốt 30/11):** hồ sơ nhân viên dùng doctype Employee sẵn có của ERPNext; ca, lượt chấm, yêu cầu, bảng công là doctype riêng của app Vagabond. Lý do: gọn, không thêm app vào bench, màn hình do tiệm tự quyết.
+- **Hồ sơ đầu tiên (anh chốt 30/11):** Kế toán tải tệp Xuất Excel của iPOS HRM lên app ở ô Nhân viên; hệ thống ghép với tài khoản đang có. Ai chưa có tài khoản, hoặc thiếu điểm làm, người duyệt, thì hiện nhãn "Thiếu hồ sơ". Tệp có tên thật nên chỉ nạp thẳng vào site, không lưu trong repo.
 - **Cài đặt nhân sự** (chỉ giám đốc và kế toán): hạn mức Xin đi muộn, Xin về sớm mỗi tháng (mặc định 3, sửa được; đặt 0 nghĩa là không cho xin, khác với để trống); điểm làm kèm địa chỉ mạng và bán kính định vị; ca; loại nghỉ.
 - **Nối với hoa hồng:** giờ công trong bảng chấm công là nguồn cho F11 (chia quỹ theo giờ công) và F7 (thưởng hiệu quả theo ngày công) của đề xuất hoa hồng, thay cho bảng nạp tay.
 
@@ -75,9 +77,10 @@ Năm ô đang có (Tuyển dụng, Duyệt KPI và hoa hồng, Bảng chỉ tiê
 | Đợt | Việc | Kết quả anh thấy |
 |---|---|---|
 | 1. Hồ sơ và onboard | Hồ sơ nhân viên trên doctype Employee sẵn có của ERPNext (chưa cần Frappe HR), khoá quyền xem hồ sơ, Cài đặt nhân sự nhóm Onboard và Hồ sơ, onboard (mục 8), người mới tự hoàn thiện hồ sơ (8.1), xoá giấy tờ 30 ngày sau nghỉ việc. Sau đó chuyển hồ sơ nhân viên hiện có từ iPOS HRM (8.2) | Ô Nhân viên có danh sách người; onboard chạy trên app |
-| 2. Lịch và chấm công | Cài Frappe HR (cần anh cho phép thêm vào bench trên Frappe Cloud). Điểm làm, ca, loại nghỉ; xếp lịch, chấm công (wifi, định vị, thiết bị, ảnh) | Chạy thử ở Thanh Niên, song song iPOS |
-| 3. Yêu cầu và Duyệt | Sáu loại yêu cầu, ô Duyệt, báo Zalo nhóm bộ phận | Bỏ được đơn từ trên iPOS |
+| 2. Lịch và chấm công | Điểm làm, ca, loại nghỉ; xếp lịch, chấm công (wifi, định vị, thiết bị, ảnh). Tự dựng, không cài Frappe HR | Chạy thử ở Thanh Niên, song song iPOS |
+| 3. Yêu cầu và duyệt | Sáu loại yêu cầu, ô Cấp quản lý duyệt đơn, báo Zalo nhóm bộ phận | Bỏ được đơn từ trên iPOS |
 | 4. Bảng chấm công | Bảng công tháng, khoá kỳ, xuất cho Phòng Nhân sự; nối giờ công vào phiếu KPI | So bảng công ERP với iPOS cùng một kỳ |
+| 4b. Bổ sung 03/12 | Các việc ở mục 10 | Cài đặt gọn một ô, xuất Excel, mẫu lịch, báo cáo tổng quan |
 | 5. Tắt iPOS HRM | Chỉ khi một kỳ lương chạy song song khớp | Một hệ thống |
 
 Nguyên tắc: không chép lượt chấm cũ từ iPOS sang; chỉ nhập số ngày phép còn tại ngày chuyển. Mỗi đợt một PR, Codex rà, anh duyệt mới lên site.
@@ -272,6 +275,48 @@ Luật:
 - Dữ liệu và tệp đi thẳng từ iPOS HRM vào site, không qua repo, không qua máy người làm. Repo chỉ có mã chuyển và ca kiểm dữ liệu giả.
 - Sau khi chuyển, mỗi người nhận việc "Kiểm tra và bổ sung hồ sơ": thông tin cũ điền sẵn, bổ sung phần thiếu (ví dụ bằng THPT cho người chưa có tệp) rồi gửi duyệt theo luồng 8.1. Trước khi tải thêm giấy tờ, nhân viên bấm đồng ý dùng dữ liệu như người mới.
 - Tài khoản không phải người (tài khoản dùng chung) không tạo hồ sơ Nhân viên.
+
+## 10. Bổ sung anh Việt chốt 03/12/2026
+
+Các việc dưới đây làm chung một đợt. Màn mới và màn gom lại là thay đổi giao diện lớn: gửi ảnh bản vẽ cho anh duyệt trước khi viết code.
+
+**Yêu cầu chung về giao diện (anh nhắc 03/12):** trình bày đẹp, khoa học, đủ chip theo luật màn hình của repo. Màn danh sách có ba hàng chip (trạng thái có đếm số, nhóm hoặc bộ phận, khoảng ngày) và chip trạng thái trên từng dòng, màu kèm chữ. Ba trạng thái phụ (đang tải, rỗng, lỗi) có câu chữ. Nút, chip, dòng cao từ 44 điểm, chữ từ 13 điểm, máy 390 điểm không tràn.
+
+| Việc | Nội dung | Ai dùng |
+|---|---|---|
+| 10.1 Đổi tên ô Duyệt | Thành **Cấp quản lý duyệt đơn**: ô ngoài mục Nhân sự, tiêu đề màn, dòng trong Quyền nhân sự, sổ tay. Đường dẫn và quyền giữ nguyên | Quản lý trở lên |
+| 10.2 Gom Cài đặt nhân sự | Bốn ô đang rời (Cài đặt nhân sự, Cài đặt chấm công, Quyền nhân sự, Bảng chỉ tiêu và bậc hoa hồng) về một ô **Cài đặt nhân sự**. Chia nhóm, có ô tìm trên đầu (bỏ dấu, khớp cả tên nhóm lẫn tên ô) và chip nhảy tới nhóm kèm trạng thái đã khai, thiếu, chưa khai | Kế toán, giám đốc |
+| 10.3 Xuất Excel | Nút **Xuất Excel** ở: bảng chấm công ngày và tháng, danh sách nhân viên, lịch tuần, danh sách đơn đã duyệt, báo cáo nhân sự tổng quan. Tệp theo đúng bộ lọc đang chọn | Theo quyền của từng màn |
+| 10.4 Mẫu lịch | Ở Xếp lịch thêm **Lưu thành mẫu** và **Xếp theo mẫu** (ví dụ Tuần thường, Tuần lễ), theo từng điểm làm và bộ phận. Giữ Chép tuần trước | Người xếp lịch |
+| 10.5 Báo cáo nhân sự tổng quan | Một màn: quân số theo bộ phận, người mới và người nghỉ trong tháng, tổng giờ công, số lần đi muộn, ngày phép đã dùng, thử việc sắp hết hạn | Kế toán, giám đốc |
+| 10.6 Phép năm còn lại | Nhân viên thấy số ngày phép còn ngay trên màn gửi yêu cầu nghỉ; quản lý thấy khi duyệt | Mọi người |
+| 10.7 Nhắc quên chấm công | Tới giờ ca mà chưa chấm vào, hoặc hết ca chưa chấm ra, thì nhắc qua Zalo. Bật tắt và số phút chờ nằm trong Cài đặt nhân sự | Mọi người |
+| 10.8 Phiếu hoa hồng của tôi | Mỗi người xem số hoa hồng đang chạy trong tháng kèm từng dòng tính. Đi cùng PR tính hoa hồng (đề xuất hoa hồng mục 7) | Mọi người có hoa hồng |
+
+**Nhóm của ô Cài đặt nhân sự sau khi gom (10.2):**
+
+| Nhóm | Gồm |
+|---|---|
+| Chung | Email Phòng Nhân sự, mặc định onboard, thời gian thử việc |
+| Hồ sơ | Mục hồ sơ bắt buộc và ẩn, loại giấy tờ, nén ảnh, hạn giữ giấy tờ sau nghỉ việc |
+| Thử việc | Tiêu chí đánh giá, nhắc đánh giá |
+| Điểm làm | Tên Wifi, địa chỉ mạng, toạ độ, bán kính |
+| Ca và lịch | Ca làm việc, số người cần, mẫu lịch |
+| Chấm công | Cách kiểm khi chấm, chấm sớm, ra muộn, nhắc quên chấm |
+| Yêu cầu và nghỉ | Hạn mức Xin đi muộn, Xin về sớm, loại nghỉ, số ngày phép |
+| Bộ phận | Bộ phận, người phụ trách, người thuộc bộ phận |
+| Quyền | Ai được dùng Cấp quản lý duyệt đơn, Xếp lịch, Bảng chấm công, Nhân viên |
+| Hoa hồng và thưởng | Mọi mức của chính sách hoa hồng (đề xuất hoa hồng mục 7.1), có ngày hiệu lực |
+
+Luật chung ở mục 7 vẫn áp cho mọi nhóm: chỉ giám đốc và Kế toán sửa; ghi người sửa, giờ sửa, giá trị cũ và mới; cài đặt ảnh hưởng công hoặc thưởng áp từ kỳ sau; số 0 khác ô để trống.
+
+**Luật cho từng việc, để Codex rà:**
+- 10.3: tệp xuất không có ảnh khuôn mặt, vị trí, lương, số giấy tờ. Người chỉ được xem một bộ phận thì tệp chỉ có bộ phận đó. Xuất bảng công tháng chưa khoá kỳ thì dòng đầu tệp ghi rõ "Chưa khoá kỳ".
+- 10.4: xếp theo mẫu chỉ tạo lịch nháp; người đã duyệt nghỉ hoặc đã có ca cùng giờ thì bỏ qua và liệt kê ra. Xếp theo mẫu hai lần cho cùng một tuần không tạo ca trùng. Người đã nghỉ việc còn trong mẫu thì bỏ qua và báo.
+- 10.6: số phép còn tính ở một hàm dùng chung cho màn gửi, màn duyệt và báo cáo; yêu cầu đang chờ duyệt hiện riêng, không trừ trước.
+- 10.7: mỗi ca nhắc một lần cho mỗi đầu (vào, ra); người đã được duyệt nghỉ ca đó không bị nhắc; tin đi theo kênh Zalo của hệ thống và giờ im đang có.
+
+**Để đợt sau (anh chưa chọn):** cảnh báo khi xếp lịch vượt giờ tuần hoặc ca tối nối ca sáng; nhắc giấy tờ sắp hết hạn; ngày lễ và ca lễ.
 
 ## 9. Câu hỏi
 
