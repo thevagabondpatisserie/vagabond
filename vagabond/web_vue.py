@@ -122,6 +122,19 @@ def du_lieu_cau_truc(goc, anh):
     return json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
 
 
+def h1_in_san(h1):
+    """THUẦN (v712): thẻ H1 máy chủ in sẵn vào trong #app của trang đặt bánh, cho máy
+    tìm kiếm không chạy JS (Bing, AI). Ẩn khỏi mắt kiểu máy đọc màn hình vẫn đọc được
+    (không display:none) để lúc đang tải không loé chữ lạ; khi Vue dựng xong thì tiêu
+    đề của chính màn đó thay vào. Không có chữ thì không in gì."""
+    import html
+    h1 = " ".join(str(h1 or "").split())
+    if not h1:
+        return ""
+    return ('<h1 style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;'
+            'clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">' + html.escape(h1) + '</h1>')
+
+
 def seo_banh(mien="order.thevagabondpatisserie.com", duong="/"):
     nd = noi_dung_web.cong_khai()
     nhan = nd.get('nhan') or {}
