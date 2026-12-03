@@ -293,13 +293,18 @@ def _h1():
 	finally:
 		gm.mon_dua_google = cu
 	mau = (GOC / "vagabond/www/web_moi/banh.html").read_text()
-	dung("H1 in sẵn nằm TRONG #app để Vue thay bằng tiêu đề của màn khi dựng xong", '<div id="app">{{ vgb_h1 or "" }}</div>' in mau)
+	dung("H1 in sẵn nằm TRONG #app để Vue thay bằng tiêu đề của màn khi dựng xong", '<div id="app">{{ seo.h1_html or "" }}</div>' in mau)
 	dung("mẫu không tự viết thẻ H1 nào khác", "<h1" not in mau)
-	dung("máy chủ đưa H1 vào mẫu", 'context.vgb_h1 = h1_in_san(context.seo.get("h1"))' in (GOC / "vagabond/www/web_moi/banh.py").read_text())
-	the = web_vue.h1_in_san("  Bánh <b>thử</b> & \"A\"  ")
-	dung("chữ được thoát HTML, gọn khoảng trắng", the.endswith('>Bánh &lt;b&gt;thử&lt;/b&gt; &amp; &quot;A&quot;</h1>') and the.count("<h1") == 1)
-	la("không có chữ thì không in thẻ nào", (web_vue.h1_in_san(""), web_vue.h1_in_san(None)), ("", ""))
+	the = _seo_banh("/dat-truoc", mua)["h1_html"]
+	dung("thẻ H1 dựng sẵn đi kèm trong seo", the.endswith(">Đặt bánh trước tại The Vagabond Pâtisserie</h1>") and the.count("<h1") == 1)
+	la("màn không có H1 in sẵn thì không in thẻ nào", _seo_banh("/in-store", mua)["h1_html"], "")
+	ds2 = gm.gop_mon([[{"ma": "BASS-THU-9", "ten": "Bánh <b>A</b> & B", "anh": "/files/a.jpg", "gia": 5}]])
+	gm.mon_dua_google = lambda lam_moi=False: ds2
+	try:
+		dung("chữ trong thẻ được thoát HTML", _seo_banh("/in-season/BASS-THU-9", mua)["h1_html"].endswith(">Bánh &lt;b&gt;A&lt;/b&gt; &amp; B</h1>"))
+	finally:
+		gm.mon_dua_google = cu
 	kieu = re.search(r'<h1 style="([^"]*)"', the).group(1)
 	dung("ẩn khỏi mắt kiểu máy đọc màn hình vẫn đọc: không display:none, không visibility:hidden", "clip:rect(0 0 0 0)" in kieu
 		and "position:absolute" in kieu and "display:none" not in kieu and "visibility" not in kieu)
-	dung("trang thử thay dòng H1 bằng rỗng để ca DOM không thấy chữ mẫu thô", "'{{ vgb_h1 or \"\" }}', ''" in (GOC / "cong_cu/xem_thu_web_vue.py").read_text())
+	dung("trang thử thay dòng H1 bằng rỗng để ca DOM không thấy chữ mẫu thô", "seo.h1_html or" in (GOC / "cong_cu/xem_thu_web_vue.py").read_text())
