@@ -3,7 +3,7 @@
  "name": "Vagabond Cai Dat Nhan Su",
  "module": "Vagabond",
  "engine": "InnoDB",
- "modified": "2026-11-30 20:00:00.000000",
+ "modified": "2026-12-03 15:00:00.000000",
  "issingle": 1,
  "track_changes": 1,
  "fields": [
@@ -124,6 +124,13 @@
    "label": "Các ô đã cài (hệ thống ghi)",
    "read_only": 1,
    "hidden": 1
+  },
+  {
+   "fieldname": "mau_lich",
+   "fieldtype": "Long Text",
+   "label": "Mẫu lịch (hệ thống tự ghi)",
+   "read_only": 1,
+   "hidden": 1
   }
  ],
  "permissions": [
@@ -170,6 +177,7 @@
   "sec_cc",
   "cham_cong",
   "ban_cham_cong",
-  "da_cai"
+  "da_cai",
+  "mau_lich"
  ]
 }

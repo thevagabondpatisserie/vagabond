@@ -504,28 +504,34 @@ Từ khoá: lịch làm việc, xin nghỉ, xin đi muộn, xin về sớm, đ�
 **Các bước**
 1. Xem ca theo chip Tuần này, Tuần sau, Cả tháng.
 2. Chạm một ca, chọn Xin nghỉ ca, Xin đi muộn, Xin về sớm, Đổi ca, Nhờ làm thay hoặc Bổ sung công.
-3. Chọn bằng chip, ghi lý do, bấm [[Gửi quản lý duyệt]].
+3. Chọn bằng chip, ghi lý do, bấm [[Gửi quản lý duyệt]]. Khi xin nghỉ, chọn loại nghỉ là thấy ba ô số: ngày còn trong năm, ngày còn tháng này, ngày chờ duyệt.
 4. Xem kết quả ở chip Yêu cầu của tôi. Đổi ca, Nhờ làm thay thì người kia bấm [[Đồng ý]] ở chip Chờ tôi đồng ý trước.
 
 **Lưu ý**
 - Xin đi muộn, Xin về sớm mặc định tối đa 3 lần mỗi tháng.
 - Yêu cầu chưa duyệt thì bấm [[Huỷ yêu cầu]] được.
+- Số ngày còn chỉ trừ ngày đã duyệt; ngày đang chờ duyệt hiện riêng.
+- Hết phép năm, hoặc đã dùng hết mức tối đa tháng, thì không gửi được: chọn loại nghỉ khác. Kế toán, giám đốc tắt được hai luật này ở Cài đặt nhân sự, nhóm Yêu cầu và nghỉ, thẻ Khi hết phép.
 
 ## Duyệt yêu cầu nhân sự
-Từ khoá: duyệt yêu cầu, duyệt nghỉ, duyệt đổi ca, ca phát sinh, thiết bị mới, ảnh khuôn mặt, xác nhận lượt chấm
+Từ khoá: cấp quản lý duyệt đơn, duyệt yêu cầu, duyệt nghỉ, duyệt đổi ca, ca phát sinh, thiết bị mới, ảnh khuôn mặt, xác nhận lượt chấm
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Người phụ trách bộ phận, phụ trách quầy, Kế toán, giám đốc | Nhân sự, Duyệt (/duyet-nhan-su) | [[Duyệt]], [[Từ chối]] |
+| Người phụ trách bộ phận, phụ trách quầy, Kế toán, giám đốc | Nhân sự, Cấp quản lý duyệt đơn (/duyet-nhan-su) | [[Duyệt]], [[Từ chối]], [[Xuất Excel đơn đã duyệt]] |
 
 **Các bước**
 1. Chọn chip Chờ duyệt, loại yêu cầu, khoảng ngày.
-2. Đọc thẻ: phép còn, số lần trong tháng, lý do, cảnh báo ca thiếu người.
+2. Đọc thẻ: phép còn và ngày đang chờ duyệt, số lần trong tháng, lý do, dòng đỏ khi xin quá số ngày còn hoặc ca thiếu người.
 3. Bấm [[Duyệt]] hoặc [[Từ chối]] (phải ghi lý do).
+4. Cần tệp: chọn chip Đã duyệt và khoảng ngày, bấm [[Xuất Excel đơn đã duyệt]].
 
 **Lưu ý**
 - Đổi ca, Nhờ làm thay cần hai cấp: người phụ trách rồi Kế toán hoặc giám đốc.
 - Không tự duyệt yêu cầu của mình. Hai người bấm cùng lúc chỉ ghi một lượt.
+- Ô này trước tên là Duyệt.
+- Dòng đỏ xin quá số ngày còn chỉ hiện khi Cài đặt đã tắt luật chặn hết phép; khi đó người duyệt quyết.
+- Tệp xuất có cột Lý do.
 
 ## Xếp lịch làm việc theo tuần
 Từ khoá: xếp lịch, xếp ca, chép tuần trước, gửi lịch, ca thiếu người
@@ -549,15 +555,18 @@ Từ khoá: bảng chấm công, bảng công tháng, sửa giờ chấm, khoá 
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Quản lý, Kế toán, giám đốc | Nhân sự, Bảng chấm công (/bang-cham-cong) | [[Khoá kỳ tháng]], [[Xuất gửi Phòng Nhân sự]] |
+| Quản lý, Kế toán, giám đốc | Nhân sự, Bảng chấm công (/bang-cham-cong) | [[Khoá kỳ tháng]], [[Xuất Excel]] |
 
 **Các bước**
 1. Chip Hôm nay: bấm ô Đã vào, Đi muộn, Chưa chấm, Nghỉ phép để lọc.
 2. Chạm một người để sửa giờ (ghi lý do). Giờ sửa dùng để tính công.
-3. Chip Tháng: mặc định chỉ người Cần xem. Hàng Kỳ công chọn tháng (tháng này và ba tháng trước), đầu tháng mới vẫn khoá được tháng trước. Kế toán bấm [[Khoá kỳ tháng]] rồi [[Xuất gửi Phòng Nhân sự]].
+3. Chip Tháng: mặc định chỉ người Cần xem. Hàng Kỳ công chọn tháng (tháng này và ba tháng trước), đầu tháng mới vẫn khoá được tháng trước. Kế toán bấm [[Khoá kỳ tháng]] rồi [[Xuất Excel]] để gửi Phòng Nhân sự.
+4. Chip Hôm nay cũng có [[Xuất Excel]]: mỗi ca một dòng, có giờ chấm và giờ đã sửa.
 
 **Lưu ý**
 - Tệp xuất có công, giờ, đi muộn, về sớm, quên chấm, nghỉ; không có ảnh, vị trí, lương.
+- Ai xem được bảng thì xuất được, tệp chỉ gồm người trong phạm vi của người đó. Khoá kỳ vẫn chỉ Kế toán, giám đốc.
+- Tháng chưa khoá kỳ thì dòng đầu tệp ghi Chưa khoá kỳ: số còn có thể đổi.
 
 ## Cài đặt chấm công: điểm làm, ca, loại nghỉ, người phụ trách
 Từ khoá: cài đặt chấm công, điểm làm, địa chỉ mạng, ca làm việc, loại nghỉ, người phụ trách
@@ -569,7 +578,7 @@ Từ khoá: cài đặt chấm công, điểm làm, địa chỉ mạng, ca làm
 **Các bước**
 1. Điểm làm: thêm điểm, ghi Tên Wifi. Đứng tại điểm đó, bắt Wifi công ty, bấm [[Lấy mạng đang dùng]]: địa chỉ mạng hiện ngay dưới ô Tên Wifi. Bấm [[Lấy vị trí ở đây]] hoặc dán tọa độ chép từ Google Maps vào ô Tọa độ; bản đồ nhỏ và nút Mở trên Google Maps hiện để đối chiếu. Bấm [[Xong mục này]].
 2. Ca làm việc: thêm ca, giờ vào, giờ ra, số người cần, bộ phận, bấm [[Xong mục này]].
-3. Loại nghỉ: số ngày mỗi năm, tối đa mỗi tháng.
+3. Loại nghỉ: số ngày mỗi năm, tối đa mỗi tháng. Chặn khi hết phép: nhóm Yêu cầu và nghỉ, thẻ Khi hết phép.
 4. Bộ phận: bấm [[+ Thêm bộ phận]] hoặc chạm một bộ phận để đổi tên, chọn người phụ trách, thêm hay bỏ người thuộc bộ phận, bấm [[Lưu bộ phận]].
 
 **Lưu ý**
@@ -584,14 +593,108 @@ Từ khoá: quyền nhân sự, phân quyền, ai được duyệt, gán quyền
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Kế toán, giám đốc | Nhân sự, Quyền nhân sự (/quyen-nhan-su) | [[+ Gán quyền cho một người]], [[Lưu quyền]], [[Bỏ hết quyền]] |
+| Kế toán, giám đốc | Nhân sự, Cài đặt nhân sự, nhóm Quyền (/quyen-nhan-su) | [[+ Gán quyền cho một người]], [[Lưu quyền]], [[Bỏ hết quyền]] |
 
 **Các bước**
 1. Bấm [[+ Gán quyền cho một người]], chọn tài khoản.
-2. Bật các nút người đó được dùng: Duyệt yêu cầu, Xếp lịch, Bảng chấm công, Nhân viên.
+2. Bật các nút người đó được dùng: Cấp quản lý duyệt đơn, Xếp lịch, Bảng chấm công, Nhân viên.
 3. Phạm vi: Toàn tiệm, hoặc Chọn bộ phận để chỉ xử lý người của các bộ phận đó. Bấm [[Lưu quyền]].
 
 **Lưu ý**
 - Kế toán, giám đốc, Phòng Nhân sự luôn có mọi nút.
 - Người phụ trách bộ phận, phụ trách quầy (chọn ở Cài đặt chấm công) vẫn có Duyệt, Xếp lịch, Bảng chấm công của nơi mình.
-- Bảng chấm công gán ở đây xem và sửa giờ được; khoá kỳ và xuất vẫn chỉ Kế toán.
+- Bảng chấm công gán ở đây xem, sửa giờ và xuất Excel được trong phạm vi của mình; khoá kỳ vẫn chỉ Kế toán, giám đốc.
+
+## Cài đặt nhân sự: một ô, tìm nhanh theo nhóm
+Từ khoá: cài đặt nhân sự, tìm cài đặt, nhóm cài đặt, cài đặt chấm công ở đâu, quyền nhân sự ở đâu, bảng chỉ tiêu ở đâu
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc | Nhân sự, Cài đặt nhân sự (/cai-dat-nhan-su) | Ô tìm, chip Nhảy tới nhóm |
+
+**Các bước**
+1. Mở Nhân sự, bấm ô Cài đặt nhân sự. Bốn ô cũ (Cài đặt nhân sự, Cài đặt chấm công, Quyền nhân sự, Bảng chỉ tiêu và bậc hoa hồng) nay nằm chung ở đây, chia 10 nhóm.
+2. Gõ vào ô tìm, có dấu hay không dấu đều được, ví dụ "nhac quen" hoặc "wifi". Gõ tên nhóm thì hiện cả nhóm.
+3. Hoặc bấm chip ở hàng Nhảy tới nhóm.
+4. Chạm một dòng để mở đúng màn sửa của dòng đó. Sửa và lưu như trước.
+
+**Lưu ý**
+- Chip cạnh tên nhóm: xanh là đã khai (kể cả đang dùng mặc định), đỏ là còn thiếu, xám là chưa khai.
+- Hàng Tình trạng đếm số nhóm Đã khai, Còn thiếu, Chưa khai.
+- Đường dẫn cũ của từng màn vẫn mở được.
+
+## Báo cáo nhân sự tổng quan
+Từ khoá: báo cáo nhân sự, quân số, người mới, nghỉ việc, giờ công, đi muộn, ngày phép đã dùng, thử việc sắp hết hạn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc | Nhân sự, Báo cáo nhân sự (/bao-cao-nhan-su) | [[Xuất Excel]] |
+
+**Các bước**
+1. Chọn tháng (tháng này và năm tháng trước). Chọn điểm làm nếu muốn xem riêng một điểm.
+2. Đọc sáu ô số toàn tiệm: Đang làm, Người mới, Nghỉ việc, Giờ công, Lần đi muộn, Ngày phép đã dùng.
+3. Xem thẻ Thử việc sắp hết hạn (trong 30 ngày tới hoặc đã quá hạn): hiện hai người gần hạn nhất, bấm dòng "và N người nữa" để xem đủ.
+4. Xem từng bộ phận. Chip Cần xem lọc bộ phận có ca quên chấm, nghỉ không phép hoặc đi muộn nhiều.
+5. Bấm [[Xuất Excel]]: tệp theo đúng tháng, điểm làm và chip đang chọn.
+
+**Lưu ý**
+- Chọn một điểm làm thì giờ công, đi muộn, phép tính riêng điểm đó; quân số, người mới, nghỉ việc vẫn là toàn tiệm.
+- Ngày phép chỉ tính đơn đã duyệt. Giờ công tính tới lúc mở màn.
+- Màn chưa có số khi chưa có lịch đã gửi: người phụ trách xếp và gửi lịch ở Xếp lịch trước.
+
+## Mẫu lịch: lưu tuần đã xếp và xếp theo mẫu
+Từ khoá: mẫu lịch, lưu thành mẫu, xếp theo mẫu, tuần thường, tuần lễ, xếp ca nhanh, xoá mẫu
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người xếp lịch | Nhân sự, Xếp lịch (/xep-lich), thẻ Mẫu lịch | [[Lưu thành mẫu]], [[Xếp theo mẫu]], [[Xoá bớt mẫu]] |
+
+**Các bước**
+1. Xếp xong một tuần ưng ý, bấm [[Lưu thành mẫu]], đặt tên, ví dụ Tuần thường.
+2. Sang tuần cần xếp, bấm [[Xếp theo mẫu]], chọn mẫu, bấm xác nhận.
+3. Đọc danh sách ca bị bỏ qua (nếu có), thêm tay người thay.
+4. Bấm [[Gửi lịch cả tuần]].
+
+**Lưu ý**
+- Mẫu riêng cho từng điểm làm và bộ phận, tối đa 12 mẫu mỗi nơi. Lưu trùng tên là thay mẫu cũ.
+- Xếp theo mẫu chỉ tạo lịch nháp. Bấm hai lần không tạo ca trùng.
+- Người đã duyệt nghỉ, đã có ca cùng giờ, đã nghỉ việc thì bỏ qua và kể lý do.
+- Mẫu nhớ thứ trong tuần, ca và người; không nhớ ca phát sinh.
+- [[Chép tuần trước]] vẫn dùng như cũ.
+
+## Xuất Excel ở các màn Nhân sự
+Từ khoá: xuất excel, tải tệp, xuất danh sách nhân viên, xuất lịch tuần, xuất bảng công, xuất đơn đã duyệt
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Theo quyền của từng màn | Bảng chấm công, Nhân viên, Xếp lịch, Cấp quản lý duyệt đơn, Báo cáo nhân sự | [[Xuất Excel]] |
+
+**Các bước**
+1. Mở màn, chọn bộ lọc cần (ngày, tháng, tuần, điểm làm, bộ phận).
+2. Bấm [[Xuất Excel]] (ở Xếp lịch là [[Xuất Excel lịch tuần]], ở chip Đã duyệt là [[Xuất Excel đơn đã duyệt]]).
+3. Tệp tải về máy; dòng đầu tệp ghi tệp là gì, của ngày hay tháng nào.
+
+**Lưu ý**
+- Tệp không có ảnh khuôn mặt, vị trí, lương, số giấy tờ, số tài khoản, số điện thoại.
+- Tệp gồm đúng các dòng đang hiện trên màn (theo chip và ô tìm), và chỉ người bạn được xem.
+- Riêng bảng công tháng luôn xuất đủ mọi người trong phạm vi của bạn, để gửi Phòng Nhân sự.
+- Bảng công tháng chưa khoá kỳ: dòng đầu ghi Chưa khoá kỳ.
+
+## Nhắc quên chấm công qua Zalo
+Từ khoá: nhắc quên chấm công, quên chấm vào, quên chấm ra, tin zalo chấm công, bật nhắc chấm công
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc bật; mọi người nhận tin | Cài đặt nhân sự, nhóm Chấm công, Cách kiểm khi chấm | Công tắc Nhắc quên chấm công qua Zalo, [[Xong mục này]] |
+
+**Các bước**
+1. Ở Cài đặt lõi, phần nhóm Zalo, tích tin Nhắc quên chấm công cho nhóm cần nhận.
+2. Mở Cài đặt nhân sự, nhóm Chấm công, bật công tắc Nhắc quên chấm công qua Zalo.
+3. Ghi số phút chờ (5 tới 120, mặc định 15), bấm [[Xong mục này]].
+
+**Lưu ý**
+- Mặc định đang tắt. Chưa có nhóm nào tích tin thì không ai nhận được.
+- Tới giờ ca cộng số phút chờ mà chưa chấm vào, hoặc hết ca cộng số phút chờ mà chưa chấm ra: một tin cho cả nhóm cùng ca, có tên từng người.
+- Mỗi ca nhắc một lần cho mỗi đầu. Người đã duyệt nghỉ ca đó không bị nhắc.
+- Người làm hai ca nối tiếp không bị nhắc ở giữa hai ca; hết ca sau chưa chấm ra mới nhắc.
+- Tin theo giờ im của nhóm Zalo.

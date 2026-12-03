@@ -166,7 +166,9 @@ def _gui():
 	dung("ca nháp", yc.kiem_gui("di_muon", ok, dict(lich, trang_thai=cc.NHAP), cd, 0, "2026-11-30 20:00"))
 	phep = yc.con_phep({"ngay_nam": 12, "toi_da_thang": 3}, 11, 2)
 	la("còn phép", (phep["con_nam"], phep["con_thang"]), (1, 1))
+	# v712 (anh Việt chốt 03/12/2026 chiều): mặc định chặn; công tắc trong Cài đặt tắt được (ca v712).
 	dung("xin 2 ngày khi còn 1", "còn 1 ngày" in yc.kiem_gui("nghi", {"ly_do": "x", "loai_nghi": "pn", "tu_ngay": "2026-12-02", "den_ngay": "2026-12-03"}, None, cd, 0, "2026-11-30 20:00", phep))
+	dung("người duyệt thấy câu vượt mức", "chỉ còn 1 ngày trong năm" in yc.canh_bao_phep(phep, 2))
 	la("bổ sung công ngày đã qua", yc.kiem_gui("bo_sung", {"ly_do": "x", "gio_ra": "14:30"}, lich, cd, 0, "2026-12-02 08:00"), "")
 	dung("bổ sung ngày chưa tới", yc.kiem_gui("bo_sung", {"ly_do": "x", "gio_ra": "14:30", "tu_ngay": "2026-12-09"}, None, cd, 0, "2026-12-02 08:00"))
 	dung("đổi ca chọn chính mình", "chính mình" in yc.kiem_gui("doi_ca", {"ly_do": "x", "nguoi_nhan": "NV1", "lich_ca_doi": "L2"}, lich, cd, 0, "2026-11-30 20:00"))

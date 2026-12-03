@@ -79,11 +79,15 @@ def kiem_gui(loai, du, lich, cd, so_lan_thang, bay_gio, phep=None):
 			return "Chọn ngày nghỉ."
 		if tu and den and (den - tu).days > 60:
 			return "Mỗi yêu cầu nghỉ tối đa 61 ngày."
+		# v712 (anh Việt chốt 03/12/2026 chiều): hết phép thì không cho nộp. Hai công tắc trong Cài đặt
+		# (chan_het_phep, chan_vuot_thang), mặc định bật; tắt thì vẫn gửi được, người duyệt thấy
+		# số còn và câu vượt mức (canh_bao_phep) rồi quyết.
 		so = 1 if lich else (den - tu).days + 1
 		if phep:
-			if phep.get("con_nam") is not None and so > phep["con_nam"]:
-				return "Loại nghỉ này còn %s ngày trong năm, xin %d ngày." % (phep["con_nam"], so)
-			if phep.get("con_thang") is not None and so > phep["con_thang"]:
+			if cd.get("chan_het_phep") and phep.get("con_nam") is not None and so > phep["con_nam"]:
+				return ("Đã hết phép năm của loại nghỉ này." if phep["con_nam"] <= 0 else
+					"Loại nghỉ này còn %s ngày trong năm, xin %d ngày." % (phep["con_nam"], so)) + " Chọn loại nghỉ khác."
+			if cd.get("chan_vuot_thang") and phep.get("con_thang") is not None and so > phep["con_thang"]:
 				return "Loại nghỉ này còn %s ngày trong tháng, xin %d ngày." % (phep["con_thang"], so)
 	if loai in ("doi_ca", "lam_thay"):
 		if not du.get("nguoi_nhan"):
@@ -140,13 +144,35 @@ def duyet_duoc(tt, nguoi, nguoi_gui, la_kt_gd, la_phu_trach):
 	return False
 
 
-def con_phep(loai_nghi, da_nam, da_thang):
-	"""THUẦN: số ngày còn của một loại nghỉ (None là không giới hạn)."""
+def con_phep(loai_nghi, da_nam, da_thang, cho_duyet=0):
+	"""THUẦN: số ngày còn của một loại nghỉ (None là không giới hạn). da_nam, da_thang chỉ gồm
+	ngày ĐÃ DUYỆT; ngày đang chờ duyệt đi riêng ở cho_duyet, không trừ trước (v712)."""
 	nam = loai_nghi.get("ngay_nam")
 	thang = loai_nghi.get("toi_da_thang")
 	return {"con_nam": None if nam is None else max(0, nam - da_nam),
 		"con_thang": None if thang is None else max(0, thang - da_thang), "da_nam": da_nam, "da_thang": da_thang,
-		"ngay_nam": nam, "toi_da_thang": thang}
+		"ngay_nam": nam, "toi_da_thang": thang, "cho_duyet": cho_duyet}
+
+
+def canh_bao_phep(phep, so_ngay):
+	"""THUẦN: câu cho người duyệt khi yêu cầu nghỉ vượt số ngày còn (đã trừ ngày đã duyệt)."""
+	if not phep:
+		return ""
+	if phep.get("con_nam") is not None and so_ngay > phep["con_nam"]:
+		return "Xin %d ngày, loại nghỉ này chỉ còn %d ngày trong năm." % (so_ngay, phep["con_nam"])
+	if phep.get("con_thang") is not None and so_ngay > phep["con_thang"]:
+		return "Xin %d ngày, loại nghỉ này chỉ còn %d ngày trong tháng." % (so_ngay, phep["con_thang"])
+	return ""
+
+
+def chu_phep(phep):
+	"""THUẦN: dòng phụ trên thẻ duyệt."""
+	if not phep or phep.get("ngay_nam") is None:
+		return ""
+	chu = "còn %d/%d ngày trong năm" % (phep["con_nam"], phep["ngay_nam"])
+	if phep.get("cho_duyet"):
+		chu += ", đang chờ duyệt %d ngày" % phep["cho_duyet"]
+	return chu
 
 
 def so_ngay_trong(tu, den, d0, d1):
@@ -195,15 +221,24 @@ def _so_lan_thang(nv, loai, ngay_ca):
 		"trang_thai": ["not in", [DA_HUY, TU_CHOI]]})
 
 
-def _da_nghi(nv, loai_nghi, d0, d1, bo=None):
-	"""Số ngày nghỉ của loại này trong [d0, d1] (đã duyệt và đang chờ)."""
+def _da_nghi(nv, loai_nghi, d0, d1, bo=None, cho=False):
+	"""Số ngày nghỉ của loại này trong [d0, d1]: đã duyệt, hoặc (cho=True) đang chờ duyệt."""
 	n = 0
 	for r in frappe.get_all(DT, filters={"nhan_vien": nv, "loai": "nghi", "loai_nghi": loai_nghi,
-			"trang_thai": ["not in", [DA_HUY, TU_CHOI]], "tu_ngay": ["<=", d1], "den_ngay": [">=", d0]},
+			"trang_thai": ["in", list(DANG_CHO)] if cho else DA_DUYET, "tu_ngay": ["<=", d1], "den_ngay": [">=", d0]},
 			fields=["name", "tu_ngay", "den_ngay"], limit_page_length=0):
 		if r.name != bo:
 			n += so_ngay_trong(r.tu_ngay, r.den_ngay, d0, d1)
 	return n
+
+
+def phep_loai(nv, ln, ngay_xet, bo=None):
+	"""MỘT nguồn cho số phép của một người với một loại nghỉ (màn gửi, màn duyệt, báo cáo): năm và
+	tháng của ngay_xet. bo: mã yêu cầu đang xét, không tính vào số chờ duyệt."""
+	d = cc.ngay(ngay_xet)
+	n0, n1 = datetime.date(d.year, 1, 1), datetime.date(d.year, 12, 31)
+	return con_phep(ln, _da_nghi(nv, ln["ma"], n0, n1), _da_nghi(nv, ln["ma"], cc.dau_thang(d), cc.cuoi_thang(d)),
+		_da_nghi(nv, ln["ma"], n0, n1, bo=bo, cho=True))
 
 
 def phep_cua(hs, hn, loai_nghi=None):
@@ -216,9 +251,8 @@ def phep_cua(hs, hn, loai_nghi=None):
 		toan = str(hs.get("loai_nv") or "").lower().startswith("toàn")
 		if (ap == "toan_tg" and not toan) or (ap == "ban_tg" and toan):
 			continue
-		nam = _da_nghi(hs.nhan_vien, ln["ma"], datetime.date(hn.year, 1, 1), datetime.date(hn.year, 12, 31))
-		thang = _da_nghi(hs.nhan_vien, ln["ma"], cc.dau_thang(hn), cc.cuoi_thang(hn))
-		ra.append(dict(con_phep(ln, nam, thang), ma=ln["ma"], ten=ln["ten"], co_luong=ln["co_luong"]))
+		ra.append(dict(phep_loai(hs.nhan_vien, ln, hn), ma=ln["ma"], ten=ln["ten"], co_luong=ln["co_luong"],
+			chan_nam=1 if cd.get("chan_het_phep") else 0, chan_thang=1 if cd.get("chan_vuot_thang") else 0))
 	return ra
 
 
@@ -250,9 +284,7 @@ def _gui(hs, loai, du, bay_gio=None):
 		if not ln and du.get("loai_nghi"):
 			frappe.throw("Loại nghỉ không còn dùng.")
 		if ln:
-			d0 = ngay_yc
-			phep = con_phep(ln, _da_nghi(hs.nhan_vien, ln["ma"], datetime.date(d0.year, 1, 1), datetime.date(d0.year, 12, 31)),
-				_da_nghi(hs.nhan_vien, ln["ma"], cc.dau_thang(d0), cc.cuoi_thang(d0)))
+			phep = phep_loai(hs.nhan_vien, ln, ngay_yc)
 	loi = kiem_gui(loai, du, lich, cd, _so_lan_thang(hs.nhan_vien, loai, ngay_yc), bg, phep)
 	if loi:
 		frappe.throw(loi)
@@ -444,17 +476,20 @@ def _them_thong_tin(dong):
 			phu.append("tháng này %d%s lần" % (n, ("/%d" % td) if td is not None else ""))
 		if r.loai == "nghi" and r.loai_nghi:
 			ln = next((y for y in cd["loai_nghi"] if y["ma"] == r.loai_nghi), None)
-			if ln and ln.get("ngay_nam") is not None:
-				d = cc.ngay(r.ngay)
-				da = _da_nghi(r.nhan_vien, r.loai_nghi, datetime.date(d.year, 1, 1), datetime.date(d.year, 12, 31), bo=r.name)
-				phu.append("còn %d ngày trong năm" % max(0, ln["ngay_nam"] - da))
+			if ln:
+				pl = phep_loai(r.nhan_vien, ln, r.ngay, bo=r.name)
+				if chu_phep(pl):
+					phu.append(chu_phep(pl))
+				so = so_ngay_trong(r.tu_ngay, r.den_ngay, r.tu_ngay, r.den_ngay) if (r.tu_ngay and r.den_ngay) else 1
+				if canh_bao_phep(pl, so):
+					x["canh_bao"] = canh_bao_phep(pl, so)
 		if r.loai in ("nghi", "lam_thay") and r.lich_ca:
 			l = frappe.db.get_value(cc.DT_LICH, r.lich_ca, ["ca", "ngay", "diem", "bo_phan"], as_dict=True)
 			c = next((y for y in cd["ca"] if l and y["ma"] == l.ca), None)
 			if c and c.get("so_nguoi") and r.loai == "nghi":
 				co = frappe.db.count(cc.DT_LICH, {"ca": l.ca, "ngay": l.ngay, "diem": l.diem, "trang_thai": cc.DA_GUI})
 				if co - 1 < c["so_nguoi"]:
-					x["canh_bao"] = "Duyệt thì ca %s còn %d/%d người." % (c["ten"], co - 1, c["so_nguoi"])
+					x["canh_bao"] = " ".join(y for y in (x.get("canh_bao"), "Duyệt thì ca %s còn %d/%d người." % (c["ten"], co - 1, c["so_nguoi"])) if y)
 		x["phu"] = " · ".join(phu)
 
 

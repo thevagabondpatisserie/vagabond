@@ -166,8 +166,9 @@ def _trang_chu():
 	i = s.index("if (S.chamCong || S.hoSoNv)")
 	t = s[i:i + 900]
 	dung("Của tôi không còn chờ có hồ sơ", "card('🕘', 'Chấm công'" in t and "+ccTt.nv ?" not in t and "'NSDK'" in t)
-	dung("ô theo quyền", "(ccDy ? card('✅', 'Duyệt'" in s and "(ccXl ? card('🗓️', 'Xếp lịch'" in s and "(ccBc ? card('📋'" in s)
-	dung("ô Quyền nhân sự", "'NSQ')" in s and "if (k === 'NSQ') return go(scrQuyenNs);" in s)
+	# v712: ô Duyệt đổi tên thành Cấp quản lý duyệt đơn; ô Quyền nhân sự gom vào ô Cài đặt nhân sự (khoá NSQ vẫn mở được).
+	dung("ô theo quyền", "(ccDy ? card('✅', 'Cấp quản lý duyệt đơn'" in s and "(ccXl ? card('🗓️', 'Xếp lịch'" in s and "(ccBc ? card('📋'" in s)
+	dung("ô Quyền nhân sự", "go(scrQuyenNs)" in (BEP / "94-nhan-su-them.js").read_text() and "if (k === 'NSQ') return go(scrQuyenNs);" in s)
 	d = (GOC / "vagabond" / "duong_app.py").read_text()
 	dung("địa chỉ màn", '("NSDK", "Đăng ký ca", "dang-ky-ca")' in d and '("NSQ", "Quyền nhân sự", "quyen-nhan-su")' in d)
 

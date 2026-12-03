@@ -110,7 +110,10 @@ function cdcVeNhom() {
       cdcBat('chi_thiet_bi', 'Chỉ chấm trên thiết bị đã đăng ký', st.chi_thiet_bi, 'Máy đầu tiên tự đăng ký; đổi máy phải gửi quản lý duyệt.') +
       cdcO('giu_anh_thang', 'Giữ ảnh chấm công (tháng)', st.giu_anh_thang, 'Từ 1 tới 36. Quá hạn thì tự xoá ảnh.', 'so') +
       cdcO('vao_som_phut', 'Chấm vào sớm nhất trước giờ ca (phút)', st.vao_som_phut, 'Sớm hơn thì thành Ca phát sinh.', 'so') +
-      cdcO('ra_muon_phut', 'Chấm ra muộn nhất sau giờ ca (phút)', st.ra_muon_phut, 'Quá giờ này chưa chấm ra là Quên chấm ra.', 'so'));
+      cdcO('ra_muon_phut', 'Chấm ra muộn nhất sau giờ ca (phút)', st.ra_muon_phut, 'Quá giờ này chưa chấm ra là Quên chấm ra.', 'so') +
+      '<div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#667085);margin:16px 0 2px">NHẮC QUÊN CHẤM CÔNG</div>' +
+      cdcBat('nhac_quen_cham', 'Nhắc quên chấm công qua Zalo', st.nhac_quen_cham, 'Bật: tới giờ ca chưa chấm vào, hoặc hết ca chưa chấm ra, thì nhắc vào nhóm Zalo đã tích tin Nhắc quên chấm công. Mỗi ca nhắc một lần cho mỗi đầu.') +
+      cdcO('nhac_sau_phut', 'Chờ bao lâu rồi nhắc (phút)', st.nhac_sau_phut, 'Từ 5 tới 120. Tính từ giờ vào ca, và từ giờ hết ca.', 'so'));
   } else if (s.nhom === 'tinh') {
     var tc = st.theo_ca || {};
     html = cdcThe('<div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#667085);margin:12px 0 2px">TÍNH CÔNG THEO GIỜ CA THAY VÌ GIỜ CHẤM</div>' +
@@ -131,7 +134,10 @@ function cdcVeNhom() {
         cdcO('yeu_cau.' + l + '.truoc_gio', 'Gửi trước giờ vào ca ít nhất (giờ)', y.truoc_gio, '0 là gửi lúc nào cũng được trước khi ca kết thúc.', 'so') +
         '<div style="padding:10px 0;border-top:1px solid #f2f4f7"><div style="font-size:14px;font-weight:700;margin-bottom:6px">Số cấp duyệt</div>' +
         ccHang([1, 2].map(function (c) { return ccNutChip('data-cdccap="' + l + ':' + c + '"', c === 1 ? '1 cấp: người phụ trách' : '2 cấp: thêm Kế toán', null, +y.cap === c, '#0f2b46'); }).join('')) + '</div>');
-    }).join('') + cdcThe('<div style="font-size:15px;font-weight:700;margin-top:12px">Đăng ký ca</div>' +
+    }).join('') + cdcThe('<div style="font-size:15px;font-weight:700;margin-top:12px">Khi hết phép</div>' +
+      cdcBat('chan_het_phep', 'Hết phép năm thì không cho nộp đơn nghỉ', st.chan_het_phep, 'Bật: xin quá số ngày còn trong năm thì không gửi được. Tắt: vẫn gửi, người duyệt thấy số còn rồi quyết.') +
+      cdcBat('chan_vuot_thang', 'Vượt mức tối đa mỗi tháng thì không cho nộp', st.chan_vuot_thang, 'Áp cho loại nghỉ có khai Tối đa mỗi tháng. Tắt: vẫn gửi, người duyệt quyết.')) +
+      cdcThe('<div style="font-size:15px;font-weight:700;margin-top:12px">Đăng ký ca</div>' +
       cdcBat('dang_ky_ca', 'Cho nhân viên tự đăng ký ca', st.dang_ky_ca, 'Nhân viên chọn ca muốn làm ở Lịch làm việc; người phụ trách nhận vào lịch ở Xếp lịch.') +
       cdcO('dang_ky_truoc_ngay', 'Đăng ký trước ngày làm ít nhất (ngày)', st.dang_ky_truoc_ngay, '0: đăng ký được cả ca hôm nay.', 'so'));
   } else if (s.nhom === 'bp') {
@@ -257,13 +263,23 @@ async function cdcLuu(gui, layIp) {
 function cdcGoiNhom(st, nhom) {
   if (nhom === 'diem') return { diem: st.diem.map(function (d) { var c = Object.assign({}, d); delete c.co_ip; delete c._lay_ip; delete c._toa_sai; return c; }) };
   if (nhom === 'ca' || nhom === 'loai_nghi') { var o = {}; o[nhom] = st[nhom]; return o; }
-  if (nhom === 'cham') return { kiem: st.kiem, cham_diem_khac: st.cham_diem_khac, ngoai_vi_tri_cho_duyet: st.ngoai_vi_tri_cho_duyet, chup_anh: st.chup_anh, chi_thiet_bi: st.chi_thiet_bi, giu_anh_thang: st.giu_anh_thang, vao_som_phut: st.vao_som_phut, ra_muon_phut: st.ra_muon_phut };
+  if (nhom === 'cham') return { kiem: st.kiem, cham_diem_khac: st.cham_diem_khac, ngoai_vi_tri_cho_duyet: st.ngoai_vi_tri_cho_duyet, chup_anh: st.chup_anh, chi_thiet_bi: st.chi_thiet_bi, giu_anh_thang: st.giu_anh_thang, vao_som_phut: st.vao_som_phut, ra_muon_phut: st.ra_muon_phut, nhac_quen_cham: st.nhac_quen_cham, nhac_sau_phut: st.nhac_sau_phut };
   if (nhom === 'tinh') return { theo_ca: st.theo_ca, dung_gio_sua: st.dung_gio_sua, noi_tiep: st.noi_tiep, tu_duyet_phat_sinh: st.tu_duyet_phat_sinh };
-  if (nhom === 'yc') return { yeu_cau: st.yeu_cau, dang_ky_ca: st.dang_ky_ca, dang_ky_truoc_ngay: st.dang_ky_truoc_ngay };
+  if (nhom === 'yc') return { yeu_cau: st.yeu_cau, dang_ky_ca: st.dang_ky_ca, dang_ky_truoc_ngay: st.dang_ky_truoc_ngay, chan_het_phep: st.chan_het_phep, chan_vuot_thang: st.chan_vuot_thang };
   if (nhom === 'bp') return { bo_phan: st.bo_phan };
   return { sua_sau_tuan_ngay: st.sua_sau_tuan_ngay, sua_sau_khoa_ngay: st.sua_sau_khoa_ngay };
 }
 
+/* MỘT bước chuẩn bị cho mọi lối vào một nhóm (màn Cài đặt chấm công và ô Cài đặt nhân sự gom, v712 Codex #649):
+   đặt nhóm, bỏ dòng đang sửa, và nạp dữ liệu riêng của nhóm Bộ phận (danh sách bộ phận, người chọn được). */
+async function cdcMoNhom(nhom) {
+  var s = cdcS;
+  s.nhom = nhom; s.sua = null; s.i = -1;
+  if (nhom === 'bp') {
+    if (!cdcNguoi) { try { cdcNguoi = await api('vagabond.cham_cong.ds_nguoi', {}); } catch (er) { cdcNguoi = []; } }
+    try { cdcBp = await api('vagabond.bo_phan_ns.ds', {}); } catch (er) { cdcBp = null; toast(errMsg(er), 5000); }
+  }
+}
 async function cdcBam(e) {
   var t, s = cdcS, k = document.querySelector('#vgbBody') || document;
   var sw = e.target.closest('[data-cdcb]');
@@ -275,11 +291,7 @@ async function cdcBam(e) {
     return;
   }
   if ((t = e.target.closest('[data-cdcnhom]'))) {
-    s.nhom = t.getAttribute('data-cdcnhom'); s.sua = null; s.i = -1;
-    if (s.nhom === 'bp') {
-      if (!cdcNguoi) { try { cdcNguoi = await api('vagabond.cham_cong.ds_nguoi', {}); } catch (er) { cdcNguoi = []; } }
-      try { cdcBp = await api('vagabond.bo_phan_ns.ds', {}); } catch (er) { cdcBp = null; toast(errMsg(er), 5000); }
-    }
+    await cdcMoNhom(t.getAttribute('data-cdcnhom'));
     go(scrCdcNhom); return;
   }
   if (s.sua && s.sua._mot) {

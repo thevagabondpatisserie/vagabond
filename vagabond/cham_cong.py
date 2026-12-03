@@ -66,6 +66,14 @@ MAC_DINH = {
 	# dang_ky_truoc_ngay: đăng ký trước ngày làm ít nhất bao nhiêu ngày (0 là đăng ký cả hôm nay).
 	"dang_ky_ca": 1,
 	"dang_ky_truoc_ngay": 1,
+	# v712 (anh Việt 03/12/2026): nhắc quên chấm công qua nhóm Zalo. Mặc định TẮT; nhac_sau_phut là
+	# số phút chờ sau giờ vào ca (hoặc sau giờ ra ca) rồi mới nhắc.
+	"nhac_quen_cham": 0,
+	"nhac_sau_phut": 15,
+	# v712 (anh Việt chốt 03/12/2026 chiều): hết phép năm thì không cho nộp đơn nghỉ; vượt mức tối đa
+	# mỗi tháng cũng chặn. Hai công tắc để anh tự chỉnh; tắt thì chỉ cảnh báo, người duyệt quyết.
+	"chan_het_phep": 1,
+	"chan_vuot_thang": 1,
 	# v706: quyền nhân sự gán cho từng tài khoản: {email: {duyet, xep_lich, bang_cong, nhan_vien: 0/1,
 	# bo_phan: [mã bộ phận]}}; bo_phan trống là toàn tiệm.
 	"quyen": {},
@@ -75,11 +83,11 @@ MAC_DINH = {
 	"bo_phan": {},
 }
 GIOI_HAN = {"giu_anh_thang": (1, 36), "vao_som_phut": (0, 240), "ra_muon_phut": (0, 480),
-	"sua_sau_tuan_ngay": (0, 31), "sua_sau_khoa_ngay": (0, 31), "dang_ky_truoc_ngay": (0, 14)}
+	"sua_sau_tuan_ngay": (0, 31), "sua_sau_khoa_ngay": (0, 31), "dang_ky_truoc_ngay": (0, 14), "nhac_sau_phut": (5, 120)}
 CONG_TAC = ("cham_diem_khac", "ngoai_vi_tri_cho_duyet", "chup_anh", "chi_thiet_bi", "dung_gio_sua", "noi_tiep",
-	"tu_duyet_phat_sinh", "dang_ky_ca")
+	"tu_duyet_phat_sinh", "dang_ky_ca", "nhac_quen_cham", "chan_het_phep", "chan_vuot_thang")
 # v706: các nút nhân sự gán được cho từng tài khoản (Quyền nhân sự).
-CHUC_NS = (("duyet", "Duyệt yêu cầu"), ("xep_lich", "Xếp lịch"), ("bang_cong", "Bảng chấm công"), ("nhan_vien", "Nhân viên"))
+CHUC_NS = (("duyet", "Cấp quản lý duyệt đơn"), ("xep_lich", "Xếp lịch"), ("bang_cong", "Bảng chấm công"), ("nhan_vien", "Nhân viên"))
 RE_GIO = re.compile(r"^([01]?\d|2[0-3]):([0-5]\d)$")
 RE_MA = re.compile(r"^[a-z0-9_-]{1,40}$")
 
@@ -417,6 +425,150 @@ def tinh_trang_cai_dat(cd):
 		"bo_phan": ("Đã chọn %d bộ phận" % len([1 for v in cd["bo_phan"].values() if v.get("phu_trach")]), "g")
 			if any(v.get("phu_trach") for v in cd["bo_phan"].values()) else ("Chưa chọn", "r"),
 	}
+
+
+# ------------------------------------------------------------- thuần: mẫu lịch (v712)
+
+MAU_TOI_DA = 12       # số mẫu của một điểm làm và bộ phận
+MAU_TEN_DAI = 40
+
+
+def lam_mau(ten, dong_tuan, tuan_bd):
+	"""THUẦN: dựng một mẫu lịch từ các dòng lịch của một tuần. Mẫu chỉ nhớ thứ trong tuần, ca và
+	người; không nhớ ngày, giờ chấm hay trạng thái. Trả (lỗi, mẫu)."""
+	ten = " ".join(str(ten or "").split())
+	if not ten:
+		return "Đặt tên cho mẫu, ví dụ Tuần thường.", None
+	if len(ten) > MAU_TEN_DAI:
+		return "Tên mẫu dài tối đa %d ký tự." % MAU_TEN_DAI, None
+	bd = ngay(tuan_bd)
+	bo = set()
+	for r in dong_tuan or []:
+		d = ngay(r.get("ngay"))
+		if not d or not r.get("ca") or not r.get("nhan_vien") or r.get("phat_sinh"):
+			continue
+		if r.get("trang_thai") not in (NHAP, DA_GUI):
+			continue
+		thu = (d - bd).days
+		if 0 <= thu <= 6:
+			bo.add((thu, str(r["ca"]), str(r["nhan_vien"])))
+	if not bo:
+		return "Tuần này chưa có ca nào để lưu thành mẫu.", None
+	return "", {"ten": ten, "dong": [list(x) for x in sorted(bo)]}
+
+
+def them_mau(ds, mau, diem, bo_phan):
+	"""THUẦN: thêm mẫu vào danh sách. Trùng tên trong cùng điểm làm và bộ phận thì thay mẫu cũ.
+	Trả (lỗi, danh sách mới, 1 nếu thay mẫu cũ)."""
+	ds = [m for m in (ds or []) if isinstance(m, dict) and m.get("ma")]
+	cung = [m for m in ds if m.get("diem") == diem and m.get("bo_phan") == bo_phan]
+	cu = next((m for m in cung if str(m.get("ten") or "").lower() == mau["ten"].lower()), None)
+	if not cu and len(cung) >= MAU_TOI_DA:
+		return "Đã có %d mẫu cho bộ phận này. Xoá bớt mẫu cũ, hoặc lưu trùng tên để thay." % MAU_TOI_DA, None, 0
+	moi = dict(mau, diem=diem, bo_phan=bo_phan)
+	if cu:
+		moi["ma"] = cu["ma"]
+		return "", [moi if m is cu else m for m in ds], 1
+	return "", ds + [moi], 0
+
+
+def dong_tu_mau(mau, tuan_bd):
+	"""THUẦN: các (ngày, ca, nhân viên) của một mẫu khi áp vào tuần bắt đầu từ tuan_bd."""
+	bd = ngay(tuan_bd)
+	ra = []
+	for x in (mau or {}).get("dong") or []:
+		try:
+			thu, ca, nv = int(x[0]), str(x[1]), str(x[2])
+		except (TypeError, ValueError, IndexError):
+			continue
+		if 0 <= thu <= 6 and ca and nv:
+			ra.append((bd + datetime.timedelta(days=thu), ca, nv))
+	return ra
+
+
+def mau_cho_man(ds, diem, bo_phan):
+	"""THUẦN: các mẫu của một điểm làm và bộ phận, dạng gọn cho màn Xếp lịch."""
+	return [{"ma": m["ma"], "ten": m.get("ten") or "", "so_ca": len(m.get("dong") or []), "ngay_luu": str(m.get("luu_luc") or "")[:10]}
+		for m in (ds or []) if isinstance(m, dict) and m.get("ma") and m.get("diem") == diem and m.get("bo_phan") == bo_phan]
+
+
+# ------------------------------------------------------------- thuần: nhắc quên chấm công (v712)
+
+NHAC_VAO_TRONG_PHUT = 60    # quá giờ nhắc chừng này mà việc nền chưa chạy thì thôi, không nhắc muộn
+NHAC_RA_TRONG_PHUT = 90
+
+
+def _da(r, dau):
+	return r.get("vao_luc") or r.get("sua_vao") if dau == "vao" else r.get("ra_luc") or r.get("sua_ra")
+
+
+def _cung_dong(a, b):
+	return a is b or bool(a.get("name") and a.get("name") == b.get("name"))
+
+
+def viec_cua_nut(dong, cd, bay_gio, nghi=None):
+	"""THUẦN: nếu người này bấm nút Chấm công ngay bây giờ thì hệ thống ghi việc gì vào dòng nào.
+	Trả (đầu, dòng) với đầu là "vao" hoặc "ra", hoặc (None, None).
+
+	MỘT nguồn luật với đường chấm thật: gọi thẳng chon_ca_cham (Codex #649 vòng 3). Nhắc quên chấm
+	và phép hỏi lại tin đang chờ đều dựa vào hàm này, nên tin nhắc luôn chỉ đúng việc mà bấm nút sẽ
+	làm: hai ca nối tiếp thì lượt ra ghi cho ca sau, ca thứ ba không nối thêm, quá cửa sổ ra thì
+	không còn gì để nhắc. dong: các dòng lịch của MỘT người như _cham đọc (hôm qua tới hôm nay, Đã
+	gửi và Chờ duyệt). Ca đã được duyệt nghỉ thì bỏ ra trước khi xét (người đó không làm ca ấy)."""
+	nghi = nghi or {}
+	ds = [r for r in dong or [] if not nghi.get(r.get("name"))]
+	viec, r, r2 = chon_ca_cham(ds, bay_gio, cd)
+	if viec == "vao":
+		return "vao", r
+	if viec == "ra":
+		return "ra", (r2 or r)
+	return None, None
+
+
+def nhac_theo_nut(dong, cd, bay_gio, nghi=None):
+	"""THUẦN: người này cần nhắc gì lúc này: [] hoặc [(dòng, đầu)] (mỗi lượt nhiều nhất một việc,
+	đúng việc nút Chấm công đang chờ). Chỉ nhắc sau số phút chờ kể từ giờ vào ca (hoặc giờ hết ca)
+	và trong khoảng nhắc; mỗi đầu một lần (nhac_vao, nhac_ra). Không nhắc: công tắc tắt, ca chưa
+	gửi, ca phát sinh, quản lý đã sửa giờ đầu đó, ca không cần chấm ra."""
+	if not cd.get("nhac_quen_cham"):
+		return []
+	bg = luc(bay_gio)
+	dau, r = viec_cua_nut(dong, cd, bg, nghi)
+	if not dau or r.get("trang_thai") != DA_GUI or r.get("phat_sinh") or _da(r, dau):
+		return []
+	if int(r.get("nhac_vao" if dau == "vao" else "nhac_ra") or 0) or (dau == "ra" and not int(r.get("can_ra") or 0)):
+		return []
+	a, b = khung_ca(r.get("ngay"), r.get("gio_vao"), r.get("gio_ra"))
+	moc = (a if dau == "vao" else b) + datetime.timedelta(minutes=int(cd.get("nhac_sau_phut") or 0))
+	trong = datetime.timedelta(minutes=NHAC_VAO_TRONG_PHUT if dau == "vao" else NHAC_RA_TRONG_PHUT)
+	return [(r, dau)] if moc <= bg < moc + trong else []
+
+
+def can_nhac(r, cd, bay_gio, nghi=None, dong=None):
+	"""THUẦN: dòng r cần nhắc đầu nào lúc này ("vao", "ra"). dong: mọi dòng lịch của người đó (mặc
+	định chỉ có r); nghi: tên loại nghỉ nếu ca r đã được duyệt nghỉ."""
+	return [dau for x, dau in nhac_theo_nut(dong or [r], cd, bay_gio, {r.get("name"): nghi} if nghi and r.get("name") else None)
+		if _cung_dong(x, r) and not nghi]
+
+
+def con_can_nhac(dau, r, dong, cd, bay_gio, nghi=None):
+	"""THUẦN: tin nhắc đã soạn (đang chờ qua giờ im của nhóm Zalo) còn đáng gửi cho ca r không:
+	còn khi bấm nút Chấm công lúc này vẫn làm đúng việc đó cho đúng ca đó. Đã chấm, quản lý đã sửa
+	giờ, ca rời lịch, hoặc quá cửa sổ chấm thì thôi, không nhắc chuyện đã cũ."""
+	d, x = viec_cua_nut(dong, cd, bay_gio, nghi)
+	return bool(d == dau and _cung_dong(x, r) and x.get("trang_thai") == DA_GUI and not _da(x, dau))
+
+
+def soan_nhac(dau, ds):
+	"""THUẦN: tin nhắc của một đầu (vào, ra) cho một ca. ds: [{ho_ten, ten_bo_phan}]. Trả (tiêu đề, dòng)."""
+	ten_ca = ds[0].get("ten_ca") or "ca"
+	gio = ds[0].get("gio_vao") if dau == "vao" else ds[0].get("gio_ra")
+	td = "%d người chưa chấm %s %s (%s %s)" % (len(ds), "vào" if dau == "vao" else "ra", ten_ca, "vào ca" if dau == "vao" else "hết ca", gio)
+	dong = ["%s · %s" % (x.get("ho_ten") or "", x.get("ten_bo_phan") or "") for x in ds[:20]]
+	if len(ds) > 20:
+		dong.append("và %d người nữa" % (len(ds) - 20))
+	dong.append("Mở app, mục Nhân sự, ô Chấm công để chấm. Quên thật thì gửi yêu cầu Bổ sung giờ chấm.")
+	return td, dong
 
 
 # ------------------------------------------------------------- thuần: điều kiện chấm
@@ -1013,7 +1165,7 @@ def _ghi_nk_cd(cu, moi):
 
 F_LICH = ["name", "ngay", "nhan_vien", "ho_ten", "bo_phan", "diem", "ca", "ten_ca", "gio_vao", "gio_ra", "nghi_giua", "cho_muon",
 	"cho_som", "can_ra", "he_so", "loai_nv", "trang_thai", "phat_sinh", "vao_luc", "ra_luc", "sua_vao", "sua_ra", "ly_do_sua",
-	"nguoi_sua", "cho_xac_nhan", "ban_luu"]
+	"nguoi_sua", "cho_xac_nhan", "ban_luu", "nhac_vao", "nhac_ra"]
 
 
 def dong_lich(loc, chi_ma=None):
@@ -1375,7 +1527,8 @@ def xep_lich_xem(tuan=None, diem=None, bo_phan=None):
 		"ds_bo_phan": [{"ma": b, "ten": _ten_bp(b)} for b in ds_bp], "ca": ca, "nhan_vien": nv, "nghi": nghi,
 		"dong": [{"ma": r.name, "ngay": str(r.ngay), "ca": r.ca or "", "nhan_vien": r.nhan_vien, "ho_ten": r.ho_ten,
 			"trang_thai": r.trang_thai, "gio_vao": r.gio_vao, "gio_ra": r.gio_ra, "phat_sinh": int(r.phat_sinh or 0),
-			"da_cham": 1 if (r.vao_luc or r.ra_luc) else 0} for r in dong], "hom_nay": str(hn)}
+			"da_cham": 1 if (r.vao_luc or r.ra_luc) else 0} for r in dong], "hom_nay": str(hn),
+		"mau": mau_cho_man(_mau_tho(), diem, bo_phan)}
 
 
 def _nhan_vien_bp(bo_phan, chi_nv=None):
@@ -1547,6 +1700,104 @@ def chep_tuan_truoc(tuan=None, diem=None, bo_phan=None):
 			frappe.clear_messages()
 			bo += 1
 	return {"da": da, "bo": bo}
+
+
+# ---------- Mẫu lịch (v712)
+def _mau_tho():
+	r = frappe.db.sql("select value from `tabSingles` where doctype=%s and field='mau_lich'", DT_CD)
+	try:
+		ds = json.loads(r[0][0]) if r and r[0][0] else []
+	except ValueError:
+		ds = []
+	return ds if isinstance(ds, list) else []
+
+
+def _ghi_mau(ds):
+	frappe.db.set_single_value(DT_CD, "mau_lich", json.dumps(ds, ensure_ascii=False))
+
+
+def _khoa_mau():
+	# Khoá theo tên như cài đặt chấm công: hai người lưu mẫu cùng lúc thì người sau đọc danh
+	# sách SAU khoá, không ghi đè mẫu người trước vừa lưu.
+	if not frappe.db.sql("select get_lock('vgb_mau_lich', 10)")[0][0]:
+		frappe.throw("Đang có người lưu mẫu lịch. Đợi vài giây rồi bấm lại.")
+
+
+def _kiem_pham_vi_xep(diem, bo_phan):
+	pv = quan_ly_cua(chuc="xep_lich")
+	if not bo_phan:
+		frappe.throw("Chọn bộ phận trước.")
+	if diem and diem not in [d["ma"] for d in _cd()["diem"]]:
+		frappe.throw("Không thấy điểm làm.")
+	if not pv[0] and bo_phan not in pv[1] and diem not in pv[2]:
+		frappe.throw("Bạn không xếp lịch cho bộ phận này.", frappe.PermissionError)
+	return pv
+
+
+@frappe.whitelist(methods=["POST"])
+def luu_mau_lich(ten=None, tuan=None, diem=None, bo_phan=None):
+	"""Lưu lịch tuần đang xem thành mẫu của điểm làm và bộ phận này. Trùng tên thì thay mẫu cũ."""
+	_kiem_quan_ly("xep_lich")
+	_kiem_pham_vi_xep(diem, bo_phan)
+	bd = dau_tuan(ngay(tuan) or _hom_nay())
+	dong = dong_lich({"ngay": ["between", [bd, bd + datetime.timedelta(days=6)]], "bo_phan": bo_phan,
+		"trang_thai": ["in", [NHAP, DA_GUI]], "phat_sinh": 0})
+	dong = [dict(r) for r in dong if not diem or r.diem == diem or not r.diem]
+	loi, mau = lam_mau(ten, dong, bd)
+	if loi:
+		frappe.throw(loi)
+	mau.update(ma=frappe.generate_hash(length=10), luu_luc=str(_bay_gio())[:19], luu_boi=frappe.session.user)
+	_khoa_mau()
+	try:
+		loi, ds, thay = them_mau(_mau_tho(), mau, diem or "", bo_phan)
+		if loi:
+			frappe.throw(loi)
+		_ghi_mau(ds)
+	finally:
+		frappe.db.sql("select release_lock('vgb_mau_lich')")
+	return {"ok": 1, "thay": thay, "so_ca": len(mau["dong"]), "mau": mau_cho_man(ds, diem or "", bo_phan)}
+
+
+@frappe.whitelist(methods=["POST"])
+def xoa_mau_lich(ma=None, diem=None, bo_phan=None):
+	_kiem_quan_ly("xep_lich")
+	_kiem_pham_vi_xep(diem, bo_phan)
+	_khoa_mau()
+	try:
+		ds = _mau_tho()
+		con = [m for m in ds if not (m.get("ma") == ma and m.get("diem") == (diem or "") and m.get("bo_phan") == bo_phan)]
+		if len(con) == len(ds):
+			frappe.throw("Không thấy mẫu này. Mở lại màn Xếp lịch.")
+		_ghi_mau(con)
+	finally:
+		frappe.db.sql("select release_lock('vgb_mau_lich')")
+	return {"ok": 1, "mau": mau_cho_man(con, diem or "", bo_phan)}
+
+
+@frappe.whitelist(methods=["POST"])
+def xep_theo_mau(mau=None, tuan=None, diem=None, bo_phan=None):
+	"""Xếp cả tuần theo một mẫu đã lưu: chỉ tạo dòng Nháp. Người đã có ca cùng giờ (kể cả do lần
+	xếp trước), đã được duyệt nghỉ, đã nghỉ việc hoặc ngoài phạm vi thì bỏ qua và kể lại."""
+	_kiem_quan_ly("xep_lich")
+	_kiem_pham_vi_xep(diem, bo_phan)
+	m = next((x for x in _mau_tho() if x.get("ma") == mau and x.get("diem") == (diem or "") and x.get("bo_phan") == bo_phan), None)
+	if not m:
+		frappe.throw("Không thấy mẫu này. Mở lại màn Xếp lịch.")
+	return _xep_theo_mau(m, dau_tuan(ngay(tuan) or _hom_nay()), diem)
+
+
+def _xep_theo_mau(m, bd, diem):
+	da, bo, ly_do = 0, 0, []
+	for d, ca, nv in dong_tu_mau(m, bd):
+		try:
+			_xep_them(str(d), ca, nv, diem)
+			da += 1
+		except (frappe.ValidationError, frappe.PermissionError) as e:
+			frappe.clear_messages()
+			bo += 1
+			if len(ly_do) < 30:
+				ly_do.append("%s: %s" % (d.strftime("%d/%m"), str(e)))
+	return {"da": da, "bo": bo, "ly_do": ly_do}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -1820,9 +2071,18 @@ COT_XUAT = (("Mã nhân viên", "ma"), ("Họ tên", "ho_ten"), ("Bộ phận", 
 	("Nghỉ không phép", "nghi_khong_phep"), ("Ca phát sinh", "phat_sinh"))
 
 
-def bang_xuat(nguoi, ma_nv):
-	"""THUẦN: các dòng của tệp xuất cho Phòng Nhân sự (không có ảnh, vị trí, lương)."""
-	ra = [[c for c, _k in COT_XUAT]]
+def ghi_chu_ky(thang, ky):
+	"""THUẦN: dòng đầu tệp bảng công tháng."""
+	t = "%s/%s" % (str(thang)[5:7], str(thang)[:4])
+	if ky and int(ky.get("khoa") or 0):
+		return "Bảng công tháng %s. Đã khoá kỳ." % t
+	return "Bảng công tháng %s. Chưa khoá kỳ: số còn có thể đổi, chưa phải số chốt." % t
+
+
+def bang_xuat(nguoi, ma_nv, ghi_chu=None):
+	"""THUẦN: các dòng của tệp xuất cho Phòng Nhân sự (không có ảnh, vị trí, lương). ghi_chu: dòng
+	đầu tệp (v712: tháng và tình trạng khoá kỳ, để tệp chưa khoá không bị dùng nhầm làm số chốt)."""
+	ra = ([[ghi_chu]] if ghi_chu else []) + [[c for c, _k in COT_XUAT]]
 	for n in nguoi:
 		t = dict(n["tong"], ma=ma_nv.get(n["nhan_vien"]) or n["nhan_vien"], ho_ten=n["ho_ten"], bo_phan=n.get("ten_bo_phan") or n["bo_phan"])
 		ra.append([t.get(k, "") for _c, k in COT_XUAT])
@@ -1831,15 +2091,19 @@ def bang_xuat(nguoi, ma_nv):
 
 @frappe.whitelist(methods=["POST"])
 def xuat(thang=None):
-	"""Xuất bảng công tháng (Excel) cho Phòng Nhân sự. Chỉ Kế toán, giám đốc, Phòng Nhân sự."""
+	"""Xuất bảng công tháng (Excel). v712: ai mở được Bảng chấm công thì xuất được, tệp chỉ gồm
+	người trong phạm vi của người đó (lam_bang_cong lọc); Phòng Nhân sự vẫn xuất được như trước."""
 	if not (la_ke_toan_gd() or VAI_PNS in _vai()):
-		frappe.throw("Chỉ Kế toán, giám đốc và Phòng Nhân sự xuất bảng công.", frappe.PermissionError)
+		_kiem_quan_ly("bang_cong")
 	kq = lam_bang_cong("thang", thang=thang)
+	from vagabond.onboard import _ten_bp
+	for n in kq["nguoi"]:
+		n["ten_bo_phan"] = _ten_bp(n["bo_phan"]) if n.get("bo_phan") else ""
 	ma = {e.name: e.employee_number for e in frappe.get_all("Employee", filters={"name": ["in", [n["nhan_vien"] for n in kq["nguoi"]] or [""]]},
 		fields=["name", "employee_number"], limit_page_length=0)}
 	from frappe.utils.xlsxutils import make_xlsx
 	import base64
-	x = make_xlsx(bang_xuat(kq["nguoi"], ma), "Bang cong %s" % kq["thang"])
+	x = make_xlsx(bang_xuat(kq["nguoi"], ma, ghi_chu_ky(kq["thang"], kq.get("ky"))), "Bang cong %s" % kq["thang"])
 	return {"ten": "bang-cong-%s.xlsx" % kq["thang"], "tep": base64.b64encode(x.getvalue()).decode()}
 
 
@@ -1865,6 +2129,85 @@ def xoa_anh_cu(chi_ma=None):
 
 
 # ---------- trang chủ
+
+def _lich_de_cham(loc, chi_ma=None):
+	"""Các dòng lịch mà nút Chấm công xét (cùng trạng thái với _cham), gom theo người."""
+	theo = {}
+	for r in dong_lich(dict(loc, trang_thai=["in", [DA_GUI, CHO_DUYET]]), chi_ma):
+		theo.setdefault(r.nhan_vien, []).append(r)
+	return theo
+
+
+def nhac_quen_cham(chi_ma=None, bay_gio=None):
+	"""Việc nền 5 phút một lần (v712): nhắc vào nhóm Zalo những người tới giờ ca chưa chấm vào,
+	hoặc hết ca chưa chấm ra. Mỗi ca mỗi đầu nhắc một lần: đánh dấu trên dòng lịch SAU khi khoá
+	dòng. Tin không ghi được vào sổ tin (lỗi lẻ, kênh Zalo nuốt lỗi) thì gỡ dấu để lượt sau nhắc
+	lại trong khoảng nhắc (Codex #649); không có nhóm nào nhận tin thì giữ dấu, không thử lại vô ích.
+	chi_ma: ca bench truyền đúng các dòng lịch của ca để không đọc bản ghi thật."""
+	cd = _cd()
+	if not cd.get("nhac_quen_cham"):
+		return {"nhac": 0}
+	bg = luc(bay_gio) or _bay_gio()
+	hn = bg.date()
+	theo = _lich_de_cham({"ngay": ["between", [hn - datetime.timedelta(days=1), hn]]}, chi_ma)
+	nx = _nghi_va_xin([r.name for rs in theo.values() for r in rs]) if theo else {}
+	nhom = {}
+	for rs in theo.values():
+		nghi = {r.name: (nx.get(r.name) or {}).get("nghi") for r in rs}
+		for r, dau in nhac_theo_nut(rs, cd, bg, nghi):
+			moi = frappe.db.sql("select name, vao_luc, ra_luc, sua_vao, sua_ra, nhac_vao, nhac_ra, trang_thai from `tab%s` where name=%%s for update"
+				% DT_LICH, (r.name,), as_dict=True)
+			# Đọc lại SAU khoá: vừa chấm xong, hoặc lượt chạy khác vừa nhắc, thì thôi.
+			if not moi:
+				continue
+			lai = [frappe._dict(x, **moi[0]) if x.name == r.name else x for x in rs]
+			if not any(x.name == r.name and d == dau for x, d in nhac_theo_nut(lai, cd, bg, nghi)):
+				continue
+			frappe.db.sql("update `tab%s` set %s=1 where name=%%s" % (DT_LICH, "nhac_vao" if dau == "vao" else "nhac_ra"), (r.name,))
+			nhom.setdefault((dau, r.ca or "", r.gio_vao, r.gio_ra, str(r.ngay)), []).append(r)
+	if not nhom:
+		return {"nhac": 0}
+	from vagabond import kenh_zalo
+	from vagabond.onboard import _ten_bp
+	from frappe.utils import get_url
+	n = 0
+	for (dau, _ca, _v, _r, ngay_ca), rs in sorted(nhom.items(), key=lambda x: str(x[0])):
+		td, dong = soan_nhac(dau, [{"ho_ten": r.ho_ten, "ten_bo_phan": _ten_bp(r.bo_phan) if r.bo_phan else "", "ten_ca": r.ten_ca,
+			"gio_vao": r.gio_vao, "gio_ra": r.gio_ra} for r in rs])
+		khoa = "ns-quen-cham:%s:%s:%s" % (dau, ngay_ca, hashlib.sha1(",".join(sorted(r.name for r in rs)).encode()).hexdigest()[:12])
+		# Chủ đề "tuyen_dung" là chủ đề của nhóm Nhân sự (nhóm chưa tích Tin nhận lọc theo chủ đề).
+		# kiem, nguon: trước khi gửi (kể cả sau giờ im) kênh Zalo hỏi lại con_quen_cham; không còn ai
+		# trong tin mà bấm nút vẫn làm đúng việc đó thì bỏ tin.
+		ten = kenh_zalo.bao_hoac_ghi_loi("viec", "tuyen_dung", td, dong, kiem="quen_cham", nguon="|".join((dau, ngay_ca, _ca, _v or "", _r or "")),
+			link=get_url("/bep/cham-cong"), khoa=khoa, ma_tin="ns_quen_cham")
+		if not ten and kenh_zalo.co_nhom_nhan("viec", "tuyen_dung", "ns_quen_cham"):
+			# Có nhóm nhận mà không dòng tin nào vào sổ: lần ghi hỏng. Gỡ dấu của đúng các dòng này.
+			for r in rs:
+				frappe.db.sql("update `tab%s` set %s=0 where name=%%s" % (DT_LICH, "nhac_vao" if dau == "vao" else "nhac_ra"), (r.name,))
+			continue
+		n += len(rs)
+	return {"nhac": n}
+
+
+def con_quen_cham(nguon):
+	"""Cho kênh Zalo (DIEU_KIEN "quen_cham"): nhóm ca trong tin nhắc còn ai chưa chấm không.
+	nguon: "đầu|ngày|mã ca|giờ vào|giờ ra" do nhac_quen_cham ghi."""
+	p = str(nguon or "").split("|")
+	if len(p) != 5 or p[0] not in ("vao", "ra") or not ngay(p[1]):
+		return True
+	ds = dong_lich({"ngay": ngay(p[1]), "ca": p[2], "gio_vao": p[3], "gio_ra": p[4], "trang_thai": DA_GUI,
+		"nhac_vao" if p[0] == "vao" else "nhac_ra": 1})
+	if not ds:
+		return False
+	bg = _bay_gio()
+	hn = bg.date()
+	# Mọi dòng lịch của đúng những người này, như nút Chấm công đang thấy lúc này.
+	theo = _lich_de_cham({"nhan_vien": ["in", list({r.nhan_vien for r in ds})], "ngay": ["between", [hn - datetime.timedelta(days=1), hn]]})
+	nx = _nghi_va_xin([r.name for rs in theo.values() for r in rs]) if theo else {}
+	cd = _cd()
+	return any(con_can_nhac(p[0], r, theo.get(r.nhan_vien) or [], cd, bg, {x.name: (nx.get(x.name) or {}).get("nghi")
+		for x in theo.get(r.nhan_vien) or []}) for r in ds)
+
 
 def tom_tat_trang_chu():
 	"""Cho ô Nhân sự: người này có hồ sơ (thấy Chấm công, Lịch), là quản lý (thấy Duyệt, Xếp

@@ -254,5 +254,31 @@ module.exports = [
   { ten: 'v706-quyen-ns', cho: '.gwrap', mo: moNhanSu('NSQ'), du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong(null), 'vagabond.cham_cong.cai_dat_xem': { message: CD6 }, 'vagabond.cham_cong.ds_nguoi': NGUOI6 } },
   { ten: 'v706-quyen-ns-mot', cho: '.gwrap', mo: async function (t) { await moNhanSu('NSQ')(t); await t.click('[data-qnsmo="a@example.com"]'); await t.waitForTimeout(400); },
     du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong(null), 'vagabond.cham_cong.cai_dat_xem': { message: CD6 }, 'vagabond.cham_cong.ds_nguoi': NGUOI6 } },
-  { ten: 'tuyen-dung-the-onboard', cho: '.gwrap', mo: moNhanSu('TD'), du_lieu: { 'vagabond.tuyen_dung.tong_quan': TD, 'vagabond.tuyen_dung.dem_cho_goi': { message: { so: 1 } } } }
+  { ten: 'tuyen-dung-the-onboard', cho: '.gwrap', mo: moNhanSu('TD'), du_lieu: { 'vagabond.tuyen_dung.tong_quan': TD, 'vagabond.tuyen_dung.dem_cho_goi': { message: { so: 1 } } } },
+  /* v712 (anh Việt 03/12): các màn bổ sung ở docs/nhan-su mục 10. Dữ liệu bịa. */
+  { ten: 'v712-muc-nhan-su', cho: '.gwrap', mo: async function (t) { await t.click('.gt[data-nhom="NS"]'); await t.waitForSelector('[data-go="NSCD"]'); await t.waitForTimeout(300); },
+    du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong(null) } },
+  { ten: 'v712-cai-dat-gom', cho: '.gwrap', mo: moNhanSu('NSCD'), du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong(null), 'vagabond.bao_cao_ns.cai_dat_tong_quan': { message: { tinh: {
+    chung: ['Đã khai', 'g'], ho_so: ['Đã khai', 'g'], thu_viec: ['Đã khai', 'g'], diem: ['Thiếu 1 điểm', 'y'], ca: ['Đã khai', 'g'], cham: ['Đã khai', 'g'],
+    yc: ['Đã khai', 'g'], bp: ['Thiếu phụ trách', 'y'], quyen: ['Đã khai', 'g'], hh: ['Chưa khai', 'x'] } } } } },
+  { ten: 'v712-cai-dat-tim', cho: '.gwrap', mo: async function (t) { await moNhanSu('NSCD')(t); await t.fill('#nsgTim', 'phep'); await t.waitForTimeout(300); },
+    du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong(null), 'vagabond.bao_cao_ns.cai_dat_tong_quan': { message: { tinh: {
+    chung: ['Đã khai', 'g'], ho_so: ['Đã khai', 'g'], thu_viec: ['Đã khai', 'g'], diem: ['Thiếu 1 điểm', 'y'], ca: ['Đã khai', 'g'], cham: ['Đã khai', 'g'],
+    yc: ['Đã khai', 'g'], bp: ['Thiếu phụ trách', 'y'], quyen: ['Đã khai', 'g'], hh: ['Chưa khai', 'x'] } } } } },
+  { ten: 'v712-bao-cao', cho: '.gwrap', mo: moNhanSu('NSBAO'), du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong(null), 'vagabond.bao_cao_ns.bao_cao_tong_quan': { message: {
+    thang: '2026-12', ten_thang: 'tháng 12/2026', tinh_toi: '14:00 ngày 03/12', ds_thang: [{ k: '2026-12', ten: 'Tháng 12' }, { k: '2026-11', ten: 'Tháng 11' }, { k: '2026-10', ten: 'Tháng 10' }],
+    ds_diem: [{ ma: 'd1', ten: 'Điểm Mẫu A' }, { ma: 'd2', ten: 'Điểm Mẫu B' }, { ma: 'd3', ten: 'Bếp Mẫu' }],
+    tong: { quan_so: 24, moi: 2, nghi: 1, gio_cong: 3120, di_muon: 14, phep: 9 },
+    thu_viec: [{ ho_ten: 'Phan Gia Huy', ten_bo_phan: 'Giao hàng', ngay: '10/12', chu: 'Còn 7 ngày', mau: 'r' }, { ho_ten: 'Trần Mẫu Ngọc', ten_bo_phan: 'Phục vụ', ngay: '28/12', chu: 'Còn 25 ngày', mau: 'y' }],
+    bo_phan: [{ ten: 'Phục vụ', quan_so: 7, gio_cong: 980, di_muon: 9, phep: 3, chu: 'Đi muộn nhiều', mau: 'r' }, { ten: 'Pha chế', quan_so: 4, gio_cong: 540, di_muon: 2, phep: 1, chu: 'Ổn', mau: 'g' },
+      { ten: 'Bếp Pastry', quan_so: 6, gio_cong: 880, di_muon: 1, phep: 2, chu: 'Ổn', mau: 'g' }, { ten: 'Bếp Baker', quan_so: 3, gio_cong: 420, di_muon: 0, phep: 2, chu: 'Thiếu 1 người', mau: 'y' },
+      { ten: 'Giao hàng', quan_so: 2, gio_cong: 180, di_muon: 2, phep: 1, chu: 'Ổn', mau: 'g' }, { ten: 'Văn phòng', quan_so: 2, gio_cong: 120, di_muon: 0, phep: 0, chu: 'Ổn', mau: 'g' }] } } } },
+  { ten: 'v712-xep-lich-mau', cho: '.gwrap', mo: moNhanSu('NSXL'), du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong(null), 'vagabond.cham_cong.xep_lich_xem': { message: Object.assign({}, XLNS, {
+    mau: [{ ma: 'M1', ten: 'Tuần thường', so_ca: 28, ngay_luu: '2026-11-23' }, { ma: 'M2', ten: 'Tuần lễ', so_ca: 34, ngay_luu: '2026-11-30' }] }) } } },
+  { ten: 'v712-xep-lich-chon-mau', cho: '.gwrap', mo: async function (t) { await moNhanSu('NSXL')(t); await t.click('[data-xlmau="xep"]'); await t.waitForTimeout(500); },
+    du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong(null), 'vagabond.cham_cong.xep_lich_xem': { message: Object.assign({}, XLNS, {
+    mau: [{ ma: 'M1', ten: 'Tuần thường', so_ca: 28, ngay_luu: '2026-11-23' }, { ma: 'M2', ten: 'Tuần lễ', so_ca: 34, ngay_luu: '2026-11-30' }] }) } } },
+  { ten: 'v712-xin-nghi-phep', cho: '.gwrap', mo: async function (t) { await moNhanSu('NSLV')(t); await t.click('[data-llvca="L2"]'); await t.waitForTimeout(400);
+      await t.click('.shi[data-i="0"]'); await t.waitForTimeout(400); await t.click('[data-ycln="pn"]'); await t.waitForTimeout(300); },
+    du_lieu: { 'vagabond.nhan_su.khoi_dong': khoiDong(null), 'vagabond.cham_cong.lich_toi': { message: Object.assign({}, LLV, { phep: [{ ma: 'pn', ten: 'Phép năm', ngay_nam: 12, con_nam: 8, da_thang: 1, toi_da_thang: 3, con_thang: 2, cho_duyet: 1 }, { ma: 'kl', ten: 'Nghỉ không lương', ngay_nam: null, con_nam: null }] }) } } }
 ];

@@ -17,7 +17,7 @@ var GOC = path.resolve(__dirname, '..', '..', '..', '..');
 var BEP = path.join(GOC, 'vagabond', 'public', 'js', 'bep');
 function doc(t) { return fs.readFileSync(path.join(BEP, t), 'utf8'); }
 var NEN = doc('00-nen.js'), POS = doc('09-tinh-tien-quay.js'), KM = doc('13-khuyen-mai.js'), KHO = doc('03-kho-chung-tu.js');
-var TD = doc('60-tuyen-dung.js'), OB = doc('82-onboard.js'), TV = doc('84-thu-viec.js'), NV = doc('85-nhan-vien.js'), CHS = doc('86-chuyen-ho-so.js'), CC = ['87-cham-cong.js', '88-duyet-ns.js', '89-xep-lich.js', '90-bang-cong.js', '91-cai-dat-cham-cong.js', '92-dang-ky-ca.js', '93-quyen-ns.js'].map(doc);
+var TD = doc('60-tuyen-dung.js'), OB = doc('82-onboard.js'), TV = doc('84-thu-viec.js'), NV = doc('85-nhan-vien.js'), CHS = doc('86-chuyen-ho-so.js'), CC = ['87-cham-cong.js', '88-duyet-ns.js', '89-xep-lich.js', '90-bang-cong.js', '91-cai-dat-cham-cong.js', '92-dang-ky-ca.js', '93-quyen-ns.js', '94-nhan-su-them.js'].map(doc);
 
 function layHam(src, ten) {
   var dau = src.search(new RegExp('(?:async )?function ' + ten + '\\('));
@@ -154,7 +154,7 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
   });
 
   var LICH = { co_ho_so: 1, hom_nay: HN, tu: '2026-11-30', den: '2026-12-06',
-    phep: [{ ma: 'pn', ten: 'Phép năm', ngay_nam: 12, con_nam: 8, da_thang: 1, toi_da_thang: 3, con_thang: 2 }],
+    phep: [{ ma: 'pn', ten: 'Phép năm', ngay_nam: 12, con_nam: 8, da_thang: 1, toi_da_thang: 3, con_thang: 2, cho_duyet: 2 }],
     dong: [{ ma: 'L1', ten_ngay: 'Hôm nay 01/12', ten_ca: 'Full Sáng', gio: '06:00 - 14:30', diem: 'Điểm Mẫu', chu: 'Đang làm', mau: 'b', vao: '05:58', ra: '' },
       { ma: 'L2', ten_ngay: 'Thứ Tư 02/12', ten_ca: 'Full Tối', gio: '12:30 - 21:00', diem: 'Điểm Mẫu', chu: 'Sắp tới', mau: 'x' },
       { ma: 'L0', ten_ngay: 'Thứ Hai 30/11', ten_ca: 'Full Sáng', gio: '06:00 - 14:30', diem: 'Điểm Mẫu', chu: 'Quên chấm ra', mau: 'r' }],
@@ -206,7 +206,19 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     m.g.ycTay = null;
     await m.g.scrYc('nghi', null); await tick();
     bam(q(m, '[data-ycln="pn"]')); await tick();
-    dung('phép còn', chu(m.khung).indexOf('Còn 8 ngày trong năm') >= 0);
+    /* v712: ba ô số (còn trong năm, còn tháng này, chờ duyệt đứng riêng); còn phép thì chưa có câu hết phép. */
+    var cp = chu(m.khung);
+    dung('phép còn', cp.indexOf('8/12') >= 0 && cp.indexOf('ngày còn trong năm') >= 0 && cp.indexOf('ngày còn tháng này') >= 0 && cp.indexOf('ngày chờ duyệt') >= 0);
+    dung('còn phép thì không báo hết', cp.indexOf('Đã hết phép năm') < 0);
+    /* v712 (anh Việt chốt 03/12 chiều): hết phép thì câu theo công tắc chặn trong Cài đặt. */
+    var hetPhep = function (chan) {
+      m.g.llvKq = Object.assign(JSON.parse(JSON.stringify(LICH)), { phep: [Object.assign({}, LICH.phep[0], { con_nam: 0, chan_nam: chan, chan_thang: 1 })] });
+    };
+    hetPhep(1); m.g.ycTay = null; await m.g.scrYc('nghi', null); await tick(); bam(q(m, '[data-ycln="pn"]')); await tick();
+    dung('hết phép, đang chặn: bảo chọn loại khác', chu(m.khung).indexOf('Đã hết phép năm của loại nghỉ này. Chọn loại nghỉ khác.') >= 0);
+    hetPhep(0); m.g.ycTay = null; await m.g.scrYc('nghi', null); await tick(); bam(q(m, '[data-ycln="pn"]')); await tick();
+    dung('hết phép, đã tắt chặn: báo vẫn gửi được', chu(m.khung).indexOf('Vẫn gửi được; người phụ trách xem số còn') >= 0);
+    m.g.llvKq = JSON.parse(JSON.stringify(LICH)); m.g.ycTay = null; await m.g.scrYc('nghi', null); await tick(); bam(q(m, '[data-ycln="pn"]')); await tick();
     m.g._ngay = ['2026-12-05'];
     bam(q(m, '[data-ycngay="tu_ngay"]')); await tick(); await tick();
     go(m, q(m, '#yc_ly_do'), 'Về quê');
@@ -410,6 +422,20 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     bang('tọa độ sai thì chặn, không lưu', goiCua(m, 'vagabond.cham_cong.cai_dat_luu').length, 1);
     bang('đọc tọa độ', [m.g.cdcDocToaDo('10.77,106.7'), m.g.cdcDocToaDo('10.77 106.7'), m.g.cdcDocToaDo('95, 10'), m.g.cdcDocToaDo('')],
       [{ vi_do: 10.77, kinh_do: 106.7 }, { vi_do: 10.77, kinh_do: 106.7 }, null, null]);
+  });
+
+  await ca('v712 Codex #649: mở nhóm Bộ phận từ ô Cài đặt nhân sự gom (không qua màn Cài đặt chấm công) vẫn nạp danh sách bộ phận và người; dòng có đúng số người; chạm bộ phận mở được màn sửa', async function () {
+    var BP = { bo_phan: [{ ma: 'BP1 - TV', ten: 'Phục vụ', dung: 1, so_nguoi: 1 }, { ma: 'BP2 - TV', ten: 'Pha chế', dung: 1, so_nguoi: 0 }],
+      nguoi: [{ k: 'E:EMP-1', ten: 'Nhân Viên A', bo_phan: 'BP1 - TV', ten_bo_phan: 'Phục vụ', loai: 'nv' }] };
+    TRA_THEO = { 'vagabond.cham_cong.cai_dat_xem': CD6(), 'vagabond.cham_cong.ds_nguoi': [{ ma: 'ql@example.com', ten: 'Quản Lý Mẫu' }], 'vagabond.bo_phan_ns.ds': BP };
+    var m = dungMoi(['Accounts Manager']);
+    m.g.nsgMoCdc('bp'); await tick(); await tick(); await tick(); await tick();
+    bang('đã nạp bộ phận và người chọn được', [goiCua(m, 'vagabond.bo_phan_ns.ds').length, goiCua(m, 'vagabond.cham_cong.ds_nguoi').length], [1, 1]);
+    dung('có nút Thêm bộ phận, dòng có số người', !!q(m, '[data-cdcbpthem]') && chu(m.khung).indexOf('1 người') >= 0);
+    bam(q(m, '[data-cdcbp="BP1 - TV"]')); await tick();
+    dung('chạm bộ phận mở màn sửa, thấy người thuộc bộ phận', m.g._t === 'Phục vụ' && chu(m.khung).indexOf('Nhân Viên A') >= 0);
+    m.g.nsgMoCdc('ca'); await tick(); await tick();
+    bang('nhóm khác không gọi thêm danh sách bộ phận', goiCua(m, 'vagabond.bo_phan_ns.ds').length, 1);
   });
 
   await ca('v706 Bộ phận: nút Thêm bộ phận; sửa tên, người phụ trách, thêm và bỏ người; Lưu gọi bo_phan_ns.luu với đủ người rồi lưu người phụ trách theo mã mới', async function () {

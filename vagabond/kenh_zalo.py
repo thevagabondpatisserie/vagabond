@@ -324,6 +324,9 @@ TIN = {
 		"Có người vừa nộp hồ sơ (web, mã QR hoặc quản lý thêm tay): tên, số điện thoại, vị trí, ca rảnh.", "viec", "tuyen_dung"),
 	"ns_ung_vien_qua_han": ("Nhân sự", "Hồ sơ quá 24 giờ chưa ai gọi",
 		"Mỗi giờ: hồ sơ còn Mới nhận đã nộp quá 24 giờ, mỗi hồ sơ nhắc một lần.", "viec", "tuyen_dung"),
+	# v712 (anh Việt 03/12/2026): nhắc quên chấm công (cham_cong.nhac_quen_cham), bật ở Cài đặt chấm công.
+	"ns_quen_cham": ("Nhân sự", "Nhắc quên chấm công",
+		"Tới giờ ca mà chưa chấm vào, hoặc hết ca chưa chấm ra: tên người và ca, mỗi ca nhắc một lần cho mỗi đầu.", "viec", "tuyen_dung"),
 	# v644 (anh Việt duyệt 07/11/2026): bánh đưa lên web chờ Marketing thêm ảnh (banh_web.py).
 	"mkt_banh_cho_anh": ("Marketing", "Bánh mới chờ ảnh trên web",
 		"Ngay khi có người bấm Đưa lên web, và 08:41 mỗi sáng còn bánh chưa có ảnh: khách chưa thấy các bánh này.", "viec", "don_web"),
@@ -361,6 +364,8 @@ TIN = {
 # gửi. Mã kiểm -> hàm(nguon) trả True nếu việc vẫn cần làm. Chỉ tra trong bảng
 # này, không gọi hàm theo tên tuỳ ý.
 DIEU_KIEN = {
+	# v712: tin nhắc quên chấm công bị giữ qua giờ im; mọi người trong tin đã chấm hoặc ca đã qua thì bỏ.
+	"quen_cham": "vagabond.cham_cong.con_quen_cham",
 	"cho_duyet_truoc_erp": "vagabond.cong_no_ncc.con_cho_duyet_truoc_erp",
 	# v597: đặt bàn, đăng ký tiệc đã có người xác nhận hoặc huỷ thì không nhắc nữa.
 	"dat_ban_cho": "vagabond.dat_ban.con_cho_xac_nhan",
@@ -1206,6 +1211,15 @@ def bao(loai, chu_de, tieu_de, dong=None, link=None, khoa=None, nguoi=None, han=
 		frappe.log_error("Chưa ghi được tin Zalo loại %s." % loai, "kenh_zalo: bao loi")
 
 
+def co_nhom_nhan(loai, chu_de, ma_tin=None):
+	"""Kênh đang bật và có ít nhất một nhóm nhận loại tin này. Đọc cài đặt hỏng thì coi như chưa có
+	nhóm. Nơi gọi dùng để phân biệt "bao() trả rỗng vì không ai nhận" với "ghi tin hỏng" (v712)."""
+	try:
+		return bool(_bat()) and bool(chon_nhom(_cac_nhom(), loai, chu_de, ma_tin))
+	except Exception:
+		return False
+
+
 def bao_hoac_ghi_loi(loai, chu_de, tieu_de, dong=None, **kw):
 	"""Như bao(), cho tin chỉ có MỘT dịp báo (hook lúc tạo phiếu, nhịp lịch): không
 	nhóm nào nhận thì để lại Error Log hành động được, nêu tên tin và chứng từ
@@ -1215,11 +1229,7 @@ def bao_hoac_ghi_loi(loai, chu_de, tieu_de, dong=None, **kw):
 		# v604: nhịp lặp (23:55, 2h, 8h25) gọi lại cùng khoá thì bao() trả rỗng vì tin
 		# đã nằm trong sổ, không phải vì thiếu nhóm. Chỉ ghi lỗi khi thật sự không có
 		# nhóm nào nhận; đọc cài đặt hỏng thì coi như chưa có nhóm (thà báo thừa).
-		try:
-			co_nhom = bool(_bat()) and bool(chon_nhom(_cac_nhom(), loai, chu_de, kw.get("ma_tin")))
-		except Exception:
-			co_nhom = False
-		if co_nhom:
+		if co_nhom_nhan(loai, chu_de, kw.get("ma_tin")):
 			return ten
 		t, loi = chu_chua_nhom(loai, chu_de, kw.get("nguon"), kw.get("ma_tin"))
 		try:

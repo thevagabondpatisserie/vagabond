@@ -30,7 +30,9 @@
   "sua_ra",
   "ly_do_sua",
   "nguoi_sua",
-  "ban_luu"
+  "ban_luu",
+  "nhac_vao",
+  "nhac_ra"
  ],
  "fields": [
   {
@@ -174,10 +176,22 @@
    "fieldname": "ban_luu",
    "fieldtype": "Int",
    "label": "Bản lưu"
+  },
+  {
+   "fieldname": "nhac_vao",
+   "fieldtype": "Check",
+   "label": "Đã nhắc chấm vào",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nhac_ra",
+   "fieldtype": "Check",
+   "label": "Đã nhắc chấm ra",
+   "read_only": 1
   }
  ],
  "links": [],
- "modified": "2026-12-02 09:00:00.000000",
+ "modified": "2026-12-03 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Lich Ca",
