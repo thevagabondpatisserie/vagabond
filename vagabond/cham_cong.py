@@ -498,68 +498,61 @@ def _da(r, dau):
 	return r.get("vao_luc") or r.get("sua_vao") if dau == "vao" else r.get("ra_luc") or r.get("sua_ra")
 
 
-def chuoi_noi(ds, cd, nghi=None):
-	"""THUẦN: với các dòng lịch của MỘT người, cho biết từng dòng có đang nằm giữa chuỗi ca nối
-	tiếp không. Trả {mã dòng: (đang làm từ ca trước, có ca nối liền sau)}.
-	Cùng luật với chon_ca_cham: công tắc noi_tiep bật, ca sau bắt đầu không muộn hơn giờ hết ca
-	trước; người làm hai ca nối chỉ chấm vào ca đầu và chấm ra cuối ca sau. Nên ở điểm nối không
-	được nhắc "chưa chấm ra" ca trước lẫn "chưa chấm vào" ca sau (Codex #649). Ca đã duyệt nghỉ
-	hoặc không còn trong lịch đã gửi thì không nối."""
+def _cung_dong(a, b):
+	return a is b or bool(a.get("name") and a.get("name") == b.get("name"))
+
+
+def viec_cua_nut(dong, cd, bay_gio, nghi=None):
+	"""THUẦN: nếu người này bấm nút Chấm công ngay bây giờ thì hệ thống ghi việc gì vào dòng nào.
+	Trả (đầu, dòng) với đầu là "vao" hoặc "ra", hoặc (None, None).
+
+	MỘT nguồn luật với đường chấm thật: gọi thẳng chon_ca_cham (Codex #649 vòng 3). Nhắc quên chấm
+	và phép hỏi lại tin đang chờ đều dựa vào hàm này, nên tin nhắc luôn chỉ đúng việc mà bấm nút sẽ
+	làm: hai ca nối tiếp thì lượt ra ghi cho ca sau, ca thứ ba không nối thêm, quá cửa sổ ra thì
+	không còn gì để nhắc. dong: các dòng lịch của MỘT người như _cham đọc (hôm qua tới hôm nay, Đã
+	gửi và Chờ duyệt). Ca đã được duyệt nghỉ thì bỏ ra trước khi xét (người đó không làm ca ấy)."""
 	nghi = nghi or {}
-	xep = []
-	for r in ds or []:
-		a, b = khung_ca(r.get("ngay"), r.get("gio_vao"), r.get("gio_ra"))
-		if a and r.get("trang_thai") == DA_GUI and not r.get("phat_sinh") and not nghi.get(r.get("name")):
-			xep.append((a, b, r))
-	xep.sort(key=lambda x: x[0])
-	ra, lam = {}, False
-	for i, (a, b, r) in enumerate(xep):
-		noi_truoc = bool(cd.get("noi_tiep")) and i > 0 and a <= xep[i - 1][1]
-		tu_truoc = noi_truoc and lam and not _da(r, "vao") and not _da(r, "ra")
-		lam = bool(tu_truoc or (_da(r, "vao") and not _da(r, "ra")))
-		noi_sau = bool(cd.get("noi_tiep")) and i + 1 < len(xep) and xep[i + 1][0] <= b and not _da(xep[i + 1][2], "vao")
-		ra[r.get("name")] = (bool(tu_truoc), noi_sau)
-	return ra
+	ds = [r for r in dong or [] if not nghi.get(r.get("name"))]
+	viec, r, r2 = chon_ca_cham(ds, bay_gio, cd)
+	if viec == "vao":
+		return "vao", r
+	if viec == "ra":
+		return "ra", (r2 or r)
+	return None, None
 
 
-def can_nhac(r, cd, bay_gio, nghi=None, tu_truoc=False, noi_sau=False):
-	"""THUẦN: ca này cần nhắc đầu nào ("vao", "ra"). Mỗi đầu nhắc một lần (nhac_vao, nhac_ra).
-	Không nhắc: công tắc tắt, ca chưa gửi, ca phát sinh, người đã được duyệt nghỉ ca đó.
-	tu_truoc, noi_sau: kết quả chuoi_noi cho dòng này. Đang làm nối từ ca trước thì không nhắc vào
-	và được coi như đã vào khi xét nhắc ra; còn ca nối liền sau thì chưa nhắc ra."""
-	if not cd.get("nhac_quen_cham") or r.get("trang_thai") != DA_GUI or r.get("phat_sinh") or nghi:
+def nhac_theo_nut(dong, cd, bay_gio, nghi=None):
+	"""THUẦN: người này cần nhắc gì lúc này: [] hoặc [(dòng, đầu)] (mỗi lượt nhiều nhất một việc,
+	đúng việc nút Chấm công đang chờ). Chỉ nhắc sau số phút chờ kể từ giờ vào ca (hoặc giờ hết ca)
+	và trong khoảng nhắc; mỗi đầu một lần (nhac_vao, nhac_ra). Không nhắc: công tắc tắt, ca chưa
+	gửi, ca phát sinh, quản lý đã sửa giờ đầu đó, ca không cần chấm ra."""
+	if not cd.get("nhac_quen_cham"):
+		return []
+	bg = luc(bay_gio)
+	dau, r = viec_cua_nut(dong, cd, bg, nghi)
+	if not dau or r.get("trang_thai") != DA_GUI or r.get("phat_sinh") or _da(r, dau):
+		return []
+	if int(r.get("nhac_vao" if dau == "vao" else "nhac_ra") or 0) or (dau == "ra" and not int(r.get("can_ra") or 0)):
 		return []
 	a, b = khung_ca(r.get("ngay"), r.get("gio_vao"), r.get("gio_ra"))
-	bg = luc(bay_gio)
-	if not a or not bg:
-		return []
-	cho = datetime.timedelta(minutes=int(cd.get("nhac_sau_phut") or 0))
-	da_vao, da_ra = _da(r, "vao"), _da(r, "ra")
-	ra = []
-	if not da_vao and not da_ra and not tu_truoc and not int(r.get("nhac_vao") or 0):
-		if a + cho <= bg < min(b, a + cho + datetime.timedelta(minutes=NHAC_VAO_TRONG_PHUT)):
-			ra.append("vao")
-	if (da_vao or tu_truoc) and not da_ra and not noi_sau and int(r.get("can_ra") or 0) and not int(r.get("nhac_ra") or 0):
-		if b + cho <= bg < b + cho + datetime.timedelta(minutes=NHAC_RA_TRONG_PHUT):
-			ra.append("ra")
-	return ra
+	moc = (a if dau == "vao" else b) + datetime.timedelta(minutes=int(cd.get("nhac_sau_phut") or 0))
+	trong = datetime.timedelta(minutes=NHAC_VAO_TRONG_PHUT if dau == "vao" else NHAC_RA_TRONG_PHUT)
+	return [(r, dau)] if moc <= bg < moc + trong else []
 
 
-NHAC_RA_CON_GIO = 6    # tin nhắc ra bị giữ qua giờ im: quá chừng này giờ sau hết ca thì bỏ
+def can_nhac(r, cd, bay_gio, nghi=None, dong=None):
+	"""THUẦN: dòng r cần nhắc đầu nào lúc này ("vao", "ra"). dong: mọi dòng lịch của người đó (mặc
+	định chỉ có r); nghi: tên loại nghỉ nếu ca r đã được duyệt nghỉ."""
+	return [dau for x, dau in nhac_theo_nut(dong or [r], cd, bay_gio, {r.get("name"): nghi} if nghi and r.get("name") else None)
+		if _cung_dong(x, r) and not nghi]
 
 
-def con_can_nhac(dau, r, bay_gio, tu_truoc=False, noi_sau=False):
-	"""THUẦN: tin nhắc đã soạn (đang chờ qua giờ im của nhóm Zalo) còn đáng gửi cho ca này không.
-	Đã chấm, ca không còn trong lịch đã gửi, hoặc đã quá muộn thì thôi, không nhắc chuyện đã cũ.
-	Cùng luật ca nối tiếp với can_nhac."""
-	a, b = khung_ca(r.get("ngay"), r.get("gio_vao"), r.get("gio_ra"))
-	bg = luc(bay_gio)
-	if not a or not bg or r.get("trang_thai") != DA_GUI:
-		return False
-	da_vao, da_ra = _da(r, "vao"), _da(r, "ra")
-	if dau == "vao":
-		return not da_vao and not da_ra and not tu_truoc and bg < b
-	return bool(da_vao or tu_truoc) and not da_ra and not noi_sau and bg < b + datetime.timedelta(hours=NHAC_RA_CON_GIO)
+def con_can_nhac(dau, r, dong, cd, bay_gio, nghi=None):
+	"""THUẦN: tin nhắc đã soạn (đang chờ qua giờ im của nhóm Zalo) còn đáng gửi cho ca r không:
+	còn khi bấm nút Chấm công lúc này vẫn làm đúng việc đó cho đúng ca đó. Đã chấm, quản lý đã sửa
+	giờ, ca rời lịch, hoặc quá cửa sổ chấm thì thôi, không nhắc chuyện đã cũ."""
+	d, x = viec_cua_nut(dong, cd, bay_gio, nghi)
+	return bool(d == dau and _cung_dong(x, r) and x.get("trang_thai") == DA_GUI and not _da(x, dau))
 
 
 def soan_nhac(dau, ds):
@@ -2133,15 +2126,12 @@ def xoa_anh_cu(chi_ma=None):
 
 # ---------- trang chủ
 
-def _chuoi_theo_nguoi(ds, cd, nx):
-	"""{mã dòng: (đang làm từ ca trước, có ca nối liền sau)} cho mọi dòng, xét theo từng người."""
+def _lich_de_cham(loc, chi_ma=None):
+	"""Các dòng lịch mà nút Chấm công xét (cùng trạng thái với _cham), gom theo người."""
 	theo = {}
-	for r in ds:
+	for r in dong_lich(dict(loc, trang_thai=["in", [DA_GUI, CHO_DUYET]]), chi_ma):
 		theo.setdefault(r.nhan_vien, []).append(r)
-	ra = {}
-	for rs in theo.values():
-		ra.update(chuoi_noi(rs, cd, {r.name: (nx.get(r.name) or {}).get("nghi") for r in rs}))
-	return ra
+	return theo
 
 
 def nhac_quen_cham(chi_ma=None, bay_gio=None):
@@ -2155,21 +2145,21 @@ def nhac_quen_cham(chi_ma=None, bay_gio=None):
 		return {"nhac": 0}
 	bg = luc(bay_gio) or _bay_gio()
 	hn = bg.date()
-	ds = dong_lich({"ngay": ["between", [hn - datetime.timedelta(days=1), hn]], "trang_thai": DA_GUI}, chi_ma)
-	nx = _nghi_va_xin([r.name for r in ds]) if ds else {}
-	chuoi = _chuoi_theo_nguoi(ds, cd, nx)
+	theo = _lich_de_cham({"ngay": ["between", [hn - datetime.timedelta(days=1), hn]]}, chi_ma)
+	nx = _nghi_va_xin([r.name for rs in theo.values() for r in rs]) if theo else {}
 	nhom = {}
-	for r in ds:
-		nghi = (nx.get(r.name) or {}).get("nghi")
-		tu_truoc, noi_sau = chuoi.get(r.name, (False, False))
-		for dau in can_nhac(r, cd, bg, nghi, tu_truoc, noi_sau):
-			cot = "nhac_vao" if dau == "vao" else "nhac_ra"
+	for rs in theo.values():
+		nghi = {r.name: (nx.get(r.name) or {}).get("nghi") for r in rs}
+		for r, dau in nhac_theo_nut(rs, cd, bg, nghi):
 			moi = frappe.db.sql("select name, vao_luc, ra_luc, sua_vao, sua_ra, nhac_vao, nhac_ra, trang_thai from `tab%s` where name=%%s for update"
 				% DT_LICH, (r.name,), as_dict=True)
 			# Đọc lại SAU khoá: vừa chấm xong, hoặc lượt chạy khác vừa nhắc, thì thôi.
-			if not moi or dau not in can_nhac(dict(r, **moi[0]), cd, bg, nghi, tu_truoc, noi_sau):
+			if not moi:
 				continue
-			frappe.db.sql("update `tab%s` set %s=1 where name=%%s" % (DT_LICH, cot), (r.name,))
+			lai = [frappe._dict(x, **moi[0]) if x.name == r.name else x for x in rs]
+			if not any(x.name == r.name and d == dau for x, d in nhac_theo_nut(lai, cd, bg, nghi)):
+				continue
+			frappe.db.sql("update `tab%s` set %s=1 where name=%%s" % (DT_LICH, "nhac_vao" if dau == "vao" else "nhac_ra"), (r.name,))
 			nhom.setdefault((dau, r.ca or "", r.gio_vao, r.gio_ra, str(r.ngay)), []).append(r)
 	if not nhom:
 		return {"nhac": 0}
@@ -2182,8 +2172,8 @@ def nhac_quen_cham(chi_ma=None, bay_gio=None):
 			"gio_vao": r.gio_vao, "gio_ra": r.gio_ra} for r in rs])
 		khoa = "ns-quen-cham:%s:%s:%s" % (dau, ngay_ca, hashlib.sha1(",".join(sorted(r.name for r in rs)).encode()).hexdigest()[:12])
 		# Chủ đề "tuyen_dung" là chủ đề của nhóm Nhân sự (nhóm chưa tích Tin nhận lọc theo chủ đề).
-		# kiem, nguon: trước khi gửi (kể cả sau giờ im) kênh Zalo hỏi lại con_quen_cham; mọi người
-		# trong tin đã chấm hoặc ca đã qua thì bỏ tin.
+		# kiem, nguon: trước khi gửi (kể cả sau giờ im) kênh Zalo hỏi lại con_quen_cham; không còn ai
+		# trong tin mà bấm nút vẫn làm đúng việc đó thì bỏ tin.
 		ten = kenh_zalo.bao_hoac_ghi_loi("viec", "tuyen_dung", td, dong, kiem="quen_cham", nguon="|".join((dau, ngay_ca, _ca, _v or "", _r or "")),
 			link=get_url("/bep/cham-cong"), khoa=khoa, ma_tin="ns_quen_cham")
 		if not ten and kenh_zalo.co_nhom_nhan("viec", "tuyen_dung", "ns_quen_cham"):
@@ -2201,18 +2191,18 @@ def con_quen_cham(nguon):
 	p = str(nguon or "").split("|")
 	if len(p) != 5 or p[0] not in ("vao", "ra") or not ngay(p[1]):
 		return True
-	d = ngay(p[1])
-	ds = dong_lich({"ngay": d, "ca": p[2], "gio_vao": p[3], "gio_ra": p[4], "trang_thai": DA_GUI,
+	ds = dong_lich({"ngay": ngay(p[1]), "ca": p[2], "gio_vao": p[3], "gio_ra": p[4], "trang_thai": DA_GUI,
 		"nhac_vao" if p[0] == "vao" else "nhac_ra": 1})
 	if not ds:
 		return False
-	# Các ca liền kề của đúng những người này, để xét ca nối tiếp như lúc soạn tin.
-	ke = dong_lich({"nhan_vien": ["in", list({r.nhan_vien for r in ds})], "ngay": ["between", [d - datetime.timedelta(days=1),
-		d + datetime.timedelta(days=1)]], "trang_thai": DA_GUI})
-	nx = _nghi_va_xin([r.name for r in ke])
-	chuoi = _chuoi_theo_nguoi(ke, _cd(), nx)
 	bg = _bay_gio()
-	return any(con_can_nhac(p[0], r, bg, *chuoi.get(r.name, (False, False))) for r in ds if not (nx.get(r.name) or {}).get("nghi"))
+	hn = bg.date()
+	# Mọi dòng lịch của đúng những người này, như nút Chấm công đang thấy lúc này.
+	theo = _lich_de_cham({"nhan_vien": ["in", list({r.nhan_vien for r in ds})], "ngay": ["between", [hn - datetime.timedelta(days=1), hn]]})
+	nx = _nghi_va_xin([r.name for rs in theo.values() for r in rs]) if theo else {}
+	cd = _cd()
+	return any(con_can_nhac(p[0], r, theo.get(r.nhan_vien) or [], cd, bg, {x.name: (nx.get(x.name) or {}).get("nghi")
+		for x in theo.get(r.nhan_vien) or []}) for r in ds)
 
 
 def tom_tat_trang_chu():

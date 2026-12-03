@@ -64,7 +64,8 @@ def _trong(v, d0, d1):
 
 def nhan_bo_phan(t):
 	"""THUẦN: nhãn một bộ phận trên báo cáo, từ tổng công của bộ phận."""
-	if t["quen_vao"] or t["quen_ra"] or t["nghi_khong_phep"]:
+	# Cùng điều kiện "cần sửa" với bảng công tháng (cc.can_xem), không tính riêng ở đây.
+	if cc.can_xem(t)[1] == "r":
 		return "Cần sửa công", "r"
 	if t["di_muon"] >= 3 and t["so_ca"] and t["di_muon"] * 10 > t["so_ca"]:
 		return "Đi muộn nhiều", "y"

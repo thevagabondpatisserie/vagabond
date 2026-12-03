@@ -98,7 +98,8 @@ def _nhac_thuan():
 	vao = _r(vao_luc="2026-12-01 06:01:00")
 	la("14:44 chưa nhắc ra", cc.can_nhac(vao, cd, "2026-12-01 14:44:00"), [])
 	la("14:45 nhắc ra", cc.can_nhac(vao, cd, "2026-12-01 14:45:00"), ["ra"])
-	la("16:15 quá muộn", cc.can_nhac(vao, cd, "2026-12-01 16:15:00"), [])
+	la("15:30 còn nhắc (hết cửa sổ chấm ra 60 phút)", cc.can_nhac(vao, cd, "2026-12-01 15:30:00"), ["ra"])
+	la("15:31 quá cửa sổ chấm ra, thôi", cc.can_nhac(vao, cd, "2026-12-01 15:31:00"), [])
 	la("đã nhắc ra", cc.can_nhac(dict(vao, nhac_ra=1), cd, "2026-12-01 14:50:00"), [])
 	la("đã chấm ra", cc.can_nhac(dict(vao, ra_luc="2026-12-01 14:31:00"), cd, "2026-12-01 14:50:00"), [])
 	la("ca không cần chấm ra", cc.can_nhac(dict(vao, can_ra=0), cd, "2026-12-01 14:50:00"), [])
@@ -106,14 +107,18 @@ def _nhac_thuan():
 	dem = _r(gio_vao="22:00", gio_ra="06:00", vao_luc="2026-12-01 22:00:00")
 	la("ca qua đêm: nhắc ra sáng hôm sau", cc.can_nhac(dem, cd, "2026-12-02 06:20:00"), ["ra"])
 	la("ca qua đêm: tối cùng ngày chưa nhắc ra", cc.can_nhac(dem, cd, "2026-12-01 23:00:00"), [])
-	# Tin đã soạn bị giữ qua giờ im: trước khi gửi hỏi lại, chuyện đã cũ thì bỏ.
-	la("còn chưa vào, ca chưa hết: vẫn gửi", cc.con_can_nhac("vao", _r(nhac_vao=1), "2026-12-01 08:00:00"), True)
-	la("đã chấm vào trong lúc chờ: bỏ", cc.con_can_nhac("vao", _r(vao_luc="2026-12-01 06:40:00"), "2026-12-01 08:00:00"), False)
-	la("ca đã hết: bỏ tin nhắc vào", cc.con_can_nhac("vao", _r(), "2026-12-01 14:30:00"), False)
-	la("ca bị huỷ khỏi lịch: bỏ", cc.con_can_nhac("vao", _r(trang_thai=cc.HUY), "2026-12-01 08:00:00"), False)
-	la("chưa chấm ra, sau hết ca 5 giờ: vẫn gửi", cc.con_can_nhac("ra", vao, "2026-12-01 19:29:00"), True)
-	la("sau hết ca 6 giờ (qua đêm tới sáng): bỏ", cc.con_can_nhac("ra", vao, "2026-12-01 20:30:00"), False)
-	la("đã chấm ra: bỏ", cc.con_can_nhac("ra", dict(vao, ra_luc="2026-12-01 15:00:00"), "2026-12-01 15:10:00"), False)
+	# Tin đã soạn bị giữ qua giờ im: trước khi gửi hỏi lại; bấm nút không còn làm đúng việc đó thì bỏ.
+	def con(dau, r, gio):
+		return cc.con_can_nhac(dau, r, [r], cd, gio)
+
+	la("còn chưa vào, ca chưa hết: vẫn gửi", con("vao", _r(nhac_vao=1), "2026-12-01 08:00:00"), True)
+	la("đã chấm vào trong lúc chờ: bỏ", con("vao", _r(vao_luc="2026-12-01 06:40:00"), "2026-12-01 08:00:00"), False)
+	la("quản lý đã sửa giờ vào trong lúc chờ: bỏ", con("vao", _r(sua_vao="2026-12-01 06:00:00"), "2026-12-01 08:00:00"), False)
+	la("ca đã hết: bỏ tin nhắc vào", con("vao", _r(), "2026-12-01 14:31:00"), False)
+	la("ca bị huỷ khỏi lịch: bỏ", con("vao", _r(trang_thai=cc.HUY), "2026-12-01 08:00:00"), False)
+	la("chưa chấm ra, còn trong cửa sổ chấm ra (60 phút sau hết ca): vẫn gửi", con("ra", vao, "2026-12-01 15:29:00"), True)
+	la("quá cửa sổ chấm ra (bấm nút sẽ thành Ca phát sinh): bỏ", con("ra", vao, "2026-12-01 15:31:00"), False)
+	la("đã chấm ra: bỏ", con("ra", dict(vao, ra_luc="2026-12-01 15:00:00"), "2026-12-01 15:10:00"), False)
 	_co_get_url()
 	from vagabond import kenh_zalo as kz
 	la("kênh Zalo hỏi lại đúng hàm", kz.DIEU_KIEN.get("quen_cham"), "vagabond.cham_cong.con_quen_cham")
@@ -122,37 +127,50 @@ def _nhac_thuan():
 	la("lưu được 30 phút và công tắc", cc.kiem_cai_dat({"nhac_sau_phut": "30", "nhac_quen_cham": 1}, {})[1], {"nhac_sau_phut": 30, "nhac_quen_cham": 1})
 
 
-@ca("v712 Codex #649 ca nối tiếp: người làm hai ca liền nhau chỉ chấm vào ca đầu và chấm ra cuối ca sau, nên ở điểm nối KHÔNG nhắc chưa ra ca đầu lẫn chưa vào ca sau; hết ca sau mà chưa chấm ra thì nhắc ra ca sau; không vào ca đầu thì vẫn nhắc vào ca sau; tắt nối tiếp, ca sau được duyệt nghỉ, hai ca cách nhau thì xét riêng từng ca")
+@ca("v712 Codex #649 ca nối tiếp: nhắc quên chấm dùng ĐÚNG luật của nút Chấm công (một nguồn chon_ca_cham). Hai ca liền nhau: ở điểm nối không nhắc gì, hết ca sau chưa chấm ra thì nhắc ra ca sau. Ba ca liền: chỉ nối thêm một ca như đường chấm, ca thứ ba nhắc vào. Mọi tin nhắc đều đối chiếu được: bấm nút lúc đó làm đúng việc đó cho đúng ca đó")
 def _nhac_noi_tiep():
 	cd = cc.lay_cai_dat({"nhac_quen_cham": 1, "nhac_sau_phut": 15})
 	c1 = _r(name="L1", vao_luc="2026-12-01 06:00:00")
 	c2 = _r(name="L2", gio_vao="14:30", gio_ra="21:00", ca="toi")
+	c3 = _r(name="L3", gio_vao="21:00", gio_ra="23:00", ca="dem")
 
 	def nhac(ds, gio, cd_=cd, nghi=None):
-		ch = cc.chuoi_noi(ds, cd_, nghi)
-		return {r["name"]: cc.can_nhac(r, cd_, gio, (nghi or {}).get(r["name"]), *ch.get(r["name"], (False, False))) for r in ds}
+		kq = cc.nhac_theo_nut(ds, cd_, gio, nghi)
+		# Đối chiếu đường chấm thật: bấm nút lúc này phải ghi đúng việc và đúng ca mà tin nhắc nói.
+		for r, dau in kq:
+			viec, x, x2 = cc.chon_ca_cham([y for y in ds if not (nghi or {}).get(y["name"])], gio, cd_)
+			la("bấm nút lúc %s" % gio[11:16], (viec, (x2 or x)["name"]), (dau, r["name"]))
+		return [(r["name"], dau) for r, dau in kq]
 
-	la("chuỗi: ca đầu có ca nối sau, ca sau đang làm từ ca trước", cc.chuoi_noi([c2, c1], cd), {"L1": (False, True), "L2": (True, False)})
-	la("14:50 điểm nối: không nhắc gì", nhac([c1, c2], "2026-12-01 14:50:00"), {"L1": [], "L2": []})
-	la("21:20 hết ca sau chưa chấm ra: nhắc ra ca sau", nhac([c1, c2], "2026-12-01 21:20:00"), {"L1": [], "L2": ["ra"]})
+	la("14:50 điểm nối: không nhắc gì", nhac([c1, c2], "2026-12-01 14:50:00"), [])
+	la("21:14 chưa tới giờ nhắc ra ca sau", nhac([c1, c2], "2026-12-01 21:14:00"), [])
+	la("21:20 hết ca sau chưa chấm ra: nhắc ra ca sau", nhac([c2, c1], "2026-12-01 21:20:00"), [("L2", "ra")])
 	xong = [dict(c1, ra_luc="2026-12-01 14:30:00"), dict(c2, vao_luc="2026-12-01 14:30:00", ra_luc="2026-12-01 21:02:00")]
-	la("đã chấm ra cuối ca sau (hệ thống tự đóng ca đầu): không nhắc", nhac(xong, "2026-12-01 21:20:00"), {"L1": [], "L2": []})
+	la("đã chấm ra cuối ca sau (hệ thống tự đóng ca đầu): không nhắc", nhac(xong, "2026-12-01 21:20:00"), [])
 	chua = [_r(name="L1"), c2]
-	la("không vào ca đầu: 06:20 nhắc vào ca đầu", nhac(chua, "2026-12-01 06:20:00"), {"L1": ["vao"], "L2": []})
-	la("không vào ca đầu: 14:50 vẫn nhắc vào ca sau", nhac(chua, "2026-12-01 14:50:00"), {"L1": [], "L2": ["vao"]})
+	la("không vào ca đầu: 06:20 nhắc vào ca đầu", nhac(chua, "2026-12-01 06:20:00"), [("L1", "vao")])
+	la("không vào ca đầu: 14:50 vẫn nhắc vào ca sau", nhac(chua, "2026-12-01 14:50:00"), [("L2", "vao")])
 	tat = cc.lay_cai_dat({"nhac_quen_cham": 1, "nhac_sau_phut": 15, "noi_tiep": 0})
-	la("tắt nối tiếp: xét riêng từng ca", nhac([c1, c2], "2026-12-01 14:50:00", tat), {"L1": ["ra"], "L2": ["vao"]})
-	la("ca sau đã duyệt nghỉ: nhắc ra ca đầu", nhac([c1, c2], "2026-12-01 14:50:00", cd, {"L2": "Phép năm"}), {"L1": ["ra"], "L2": []})
-	xa = dict(c2, gio_vao="15:30")
-	la("hai ca cách nhau một giờ: nhắc ra ca đầu như thường", nhac([c1, xa], "2026-12-01 14:50:00")["L1"], ["ra"])
-	la("ca sau bị huỷ khỏi lịch: không nối", cc.chuoi_noi([c1, dict(c2, trang_thai=cc.HUY)], cd), {"L1": (False, False)})
-	ba = [c1, c2, _r(name="L3", gio_vao="21:00", gio_ra="23:00", ca="dem")]
-	la("ba ca liền: chỉ nhắc ra ở ca cuối", (nhac(ba, "2026-12-01 21:20:00"), nhac(ba, "2026-12-01 23:20:00")),
-		({"L1": [], "L2": [], "L3": []}, {"L1": [], "L2": [], "L3": ["ra"]}))
+	la("tắt nối tiếp, 14:50: nút đang chờ chấm ra ca đầu", nhac([c1, c2], "2026-12-01 14:50:00", tat), [("L1", "ra")])
+	la("tắt nối tiếp, 15:35 (hết cửa sổ ra ca đầu): nút chờ vào ca sau", nhac([c1, c2], "2026-12-01 15:35:00", tat), [("L2", "vao")])
+	la("ca sau đã duyệt nghỉ: nhắc ra ca đầu", nhac([c1, c2], "2026-12-01 14:50:00", cd, {"L2": "Phép năm"}), [("L1", "ra")])
+	la("hai ca cách nhau một giờ: nhắc ra ca đầu như thường", nhac([c1, dict(c2, gio_vao="15:30")], "2026-12-01 14:50:00"), [("L1", "ra")])
+	la("ca sau bị huỷ khỏi lịch: nhắc ra ca đầu", nhac([c1, dict(c2, trang_thai=cc.HUY)], "2026-12-01 14:50:00"), [("L1", "ra")])
+	# Ba ca liền, chỉ chấm vào ca đầu (Codex vòng 3): đường chấm chỉ nối thêm MỘT ca.
+	ba = [c1, c2, c3]
+	la("ba ca, 21:20: nhắc ra ca thứ hai (bấm nút đóng ca đầu, ghi ra cho ca hai)", nhac(ba, "2026-12-01 21:20:00"), [("L2", "ra")])
+	la("ba ca, 22:05 (hết cửa sổ ra ca hai): nút chờ vào ca ba, nhắc vào ca ba", nhac(ba, "2026-12-01 22:05:00"), [("L3", "vao")])
+	la("ba ca, 23:20: không nhắc ra ca ba (bấm nút sẽ thành Ca phát sinh)", nhac(ba, "2026-12-01 23:20:00"), [])
+	la("ba ca, đã nhắc ra ca hai rồi: 21:25 không nhắc lại", nhac([c1, dict(c2, nhac_ra=1), c3], "2026-12-01 21:25:00"), [])
+	la("can_nhac của một dòng nhận cả lịch của người đó", (cc.can_nhac(c1, cd, "2026-12-01 14:50:00", dong=[c1, c2]),
+		cc.can_nhac(c2, cd, "2026-12-01 21:20:00", dong=[c1, c2])), ([], ["ra"]))
 	# Tin bị giữ qua giờ im dùng cùng luật.
-	la("tin nhắc vào ca sau của người đang làm nối: bỏ", cc.con_can_nhac("vao", c2, "2026-12-01 15:00:00", True, False), False)
-	la("tin nhắc ra ca đầu khi còn ca nối sau: bỏ", cc.con_can_nhac("ra", c1, "2026-12-01 15:00:00", False, True), False)
-	la("tin nhắc ra ca sau của người làm nối: còn gửi", cc.con_can_nhac("ra", c2, "2026-12-01 21:30:00", True, False), True)
+	la("tin nhắc ra ca sau của người làm nối: 21:30 còn gửi", cc.con_can_nhac("ra", c2, [c1, c2], cd, "2026-12-01 21:30:00"), True)
+	la("tin nhắc ra ca đầu khi nút đã chuyển sang ca sau: bỏ", cc.con_can_nhac("ra", c1, [c1, c2], cd, "2026-12-01 15:00:00"), False)
+	la("tin nhắc vào ca sau khi nút đang chờ chấm ra ca nối: bỏ", cc.con_can_nhac("vao", c2, [c1, c2], cd, "2026-12-01 15:00:00"), False)
+	la("tin nhắc ra ca hai, quá 22:00: bỏ", cc.con_can_nhac("ra", c2, ba, cd, "2026-12-01 22:05:00"), False)
+	py = _doc("cham_cong.py")
+	la("chỉ một chỗ gọi luật chọn ca cho phần nhắc (viec_cua_nut)", py.count("chon_ca_cham(ds, bay_gio, cd)"), 1)
 
 
 @ca("v712 tin nhắc quên chấm: một tin cho cả nhóm cùng ca và cùng đầu, có số người, tên ca, giờ, tên từng người kèm bộ phận, việc cần làm; hơn 20 người thì gộp phần còn lại; tin có trong danh mục Tin nhận của nhóm Zalo và trùng bản trên Cài đặt")
