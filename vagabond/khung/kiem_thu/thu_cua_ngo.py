@@ -75,6 +75,18 @@ CUA_NGO = {
 	"phien_ban_app.py": ["hien_tai"],
 	# v622 phân hệ Tuyển dụng: vi_tri_cong_khai và ung_tuyen mở cho khách vãng lai
 	# (form /ung-tuyen); tám hàm của màn Tuyển dụng chặn quyền QUYEN_TUYEN_DUNG.
+	# v699: onboard nhân viên mới và Cài đặt nhân sự (nhân sự đợt 1a, #632).
+	"onboard.py": ["xem", "luu", "duyet", "tra_lai", "gui", "pns_duyet", "pns_tra_lai", "cai_dat_xem", "cai_dat_luu"],
+	# v701: hồ sơ nhân sự người mới tự hoàn thiện (nhân sự đợt 1b).
+	"ho_so_nhan_su.py": ["cua_toi", "xem", "dong_y", "luu_phan", "tai_tep", "xoa_tep", "xem_tep", "gui", "duyet", "tra_lai",
+		"ngan_hang_chon", "gui_lai_thu_moi"],
+	# v702: đánh giá thử việc, báo Phòng Nhân sự ký hợp đồng và ô Nhân viên (nhân sự đợt 1c).
+	"thu_viec.py": ["mo", "xem", "luu", "duyet", "tra_lai", "gui", "pns_xong", "pns_tra_lai", "nhan_vien", "ghi_nhan_tv"],
+	"chuyen_ho_so.py": ["chay_thu", "chuyen_that", "moi_tai_khoan"],
+	"bo_phan_ns.py": ["ds", "luu"],
+	"cham_cong.py": ["cai_dat_xem", "cai_dat_luu", "cua_toi", "dong_y", "cham", "xem_anh", "anh_dang_ky", "lich_toi", "dong_nghiep",
+		"ds_nguoi", "xep_lich_xem", "xep_them", "xep_bo", "chep_tuan_truoc", "gui_lich", "bang_cong", "sua_gio", "khoa_ky", "xuat", "dang_ky_xem", "dang_ky_gui", "xep_nhan", "xep_nhan_het"],
+	"yeu_cau_ns.py": ["gui", "ds_duyet", "xu_ly"],
 	"tuyen_dung.py": ["vi_tri_cong_khai", "ung_tuyen", "tong_quan", "dem_cho_goi", "luu_vi_tri", "bat_tat_vi_tri",
 		"them_ho_so", "cap_nhat", "loai", "cham", "ghi_cong_thu", "ghi_lien_he",
 		# v625: tai_cv mở cho khách vãng lai (tải CV trước khi gửi, có trần lượt);
@@ -505,9 +517,12 @@ CUA_NGO = {
 		"bat_tat", "dat_bo_phan", "dat_kho_phu_trach", "moi", "gui_lai_thu",
 	],
 	"tang_qua.py": ["chi_tiet", "danh_muc", "danh_muc_dot", "danh_sach",
-		"doi_trang_thai", "ds_dot", "khach_co_hang", "luu", "luu_dot",
+		"doi_trang_thai", "ds_dot", "khach_co_hang", "luu", "luu_dot", "luu_mau",
 		"nap_dan", "nhan_ban_dot", "them_hang_loat", "thu_boc_sdt",
 		"xem_truoc_dan", "xem_truoc_loi_chuc"],
+	# v709 (#644): nút Lên đơn tặng. `len_don` tạo đơn Pancake cho một phiếu,
+	# `cap_nhat_tu_don` đưa phiếu về chờ lên đơn khi đơn bị huỷ.
+	"tang_qua_don.py": ["cap_nhat_tu_don", "len_don"],
 	# Hoa don hang bieu tang, them 26/08/2026. Chi HAI cua mo ra ngoai:
 	# `kiem_phieu` chi doc, `xuat_hoa_don` lap to nhap. Bon ham hook
 	# (truoc_khi_luu, truoc_khi_ghi_so, sau_khi_ghi_so, khi_huy) chay tu ben

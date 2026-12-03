@@ -272,7 +272,30 @@ def khoi_dong():
 			"bao_cao": bool(vai & QUYEN_XEM),
 			"bang_sang": bool(vai & QUYEN_BANG_SANG),
 			# v626: phân hệ Tài chính, Giám đốc và người Giám đốc chọn đích danh.
-			"tai_chinh": _co_tai_chinh(vai)}}
+			"tai_chinh": _co_tai_chinh(vai)},
+		# v701: hồ sơ nhân sự của chính người này (ô Hồ sơ nhân sự của tôi trên trang chủ).
+		"ho_so_nv": _ho_so_nv(),
+		# v703: chấm công: có hồ sơ nhân viên (thấy Chấm công, Lịch làm việc), là quản lý
+		# (thấy Duyệt, Xếp lịch, Bảng chấm công), số yêu cầu chờ mình duyệt.
+		"cham_cong": _cham_cong()}
+
+
+def _cham_cong():
+	try:
+		from vagabond import cham_cong
+		return cham_cong.tom_tat_trang_chu()
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "nhan_su: cham cong trang chu")
+		return None
+
+
+def _ho_so_nv():
+	try:
+		from vagabond import ho_so_nhan_su
+		return ho_so_nhan_su.tom_tat_cua(frappe.session.user)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "nhan_su: ho so nhan su cua toi")
+		return None
 
 
 def _co_tai_chinh(vai):

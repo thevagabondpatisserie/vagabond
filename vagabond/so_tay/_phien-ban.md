@@ -12,6 +12,69 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v710
+- Tặng quà khách VIP: chốt ngày giờ và Lên đơn tặng
+- Tặng quà khách VIP: lọc danh sách, ngân sách đợt, mẫu lời chúc
+
+## v709
+- Trang bánh theo mùa: tiêu đề và mô tả trên Google
+- Biên tập web: tiêu đề, mô tả trên Google và đường link của từng bánh
+
+## v708
+- Chip, thanh nút và bàn phím trong giao diện mới
+- Tạo vận đơn và giao bánh cho khách
+- Lên danh sách tặng quà khách VIP
+
+## v707
+- Chip, thanh nút và bàn phím trong giao diện mới
+
+## v706
+- Chấm công: vào ca, ra ca
+- Đăng ký ca
+- Cài đặt chấm công: điểm làm, ca, loại nghỉ, người phụ trách
+- Quyền nhân sự: ai được dùng nút nào
+
+## v705
+- Biên tập web: số dĩa, nĩa tặng của từng bánh
+- Web đặt bánh: số dĩa, nĩa tặng tối đa theo cỡ bánh
+
+## v704
+- Quên mật khẩu, đặt lại mật khẩu
+- Tải lại app khi có bản mới
+- Chip, thanh nút và bàn phím trong giao diện mới
+
+## v703
+- Chuyển hồ sơ nhân viên đang làm từ iPOS HRM
+- Chấm công: vào ca, ra ca
+- Lịch làm việc và gửi yêu cầu
+- Duyệt yêu cầu nhân sự
+- Xếp lịch làm việc theo tuần
+- Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
+- Cài đặt chấm công: điểm làm, ca, loại nghỉ, người phụ trách
+- Nhân viên: danh sách, thử việc sắp hết
+- Ghi nhận hết thử việc của người chuyển từ iPOS
+- Biên tập web: kích thước và khẩu phần của từng bánh
+
+## v702
+- Đánh giá thử việc và báo Phòng Nhân sự ký hợp đồng
+- Nhân viên: danh sách, thử việc sắp hết
+- Cài đặt nhân sự: tiêu chí và nhắc đánh giá thử việc
+- Đề xuất onboard người mới và gửi Phòng Nhân sự
+
+## v701
+- Hoàn thiện hồ sơ nhân sự của người mới
+- Duyệt hồ sơ nhân sự người mới
+- Cài đặt nhân sự: mục hồ sơ bắt buộc, ẩn và nén ảnh
+
+## v700
+- Quên mật khẩu, đặt lại mật khẩu
+- Vì sao không đăng nhập được
+- Chip, thanh nút và bàn phím trong giao diện mới
+
+## v699
+- Đề xuất onboard người mới và gửi Phòng Nhân sự
+- Cài đặt nhân sự: email Phòng Nhân sự và thử việc mặc định
+
 ## v698
 - Khuyến mãi trên bill gọi QR: voucher Grab và tặng bánh
 - Chip, thanh nút và bàn phím trong giao diện mới

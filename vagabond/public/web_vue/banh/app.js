@@ -147,7 +147,8 @@ export function khoiDong(goc = '#app') {
         const so = homNay ? null : kho.soDatTruoc(s.id);
         const tr = so === null ? (homNay ? 0 : (S.TRUOC[s.id] || 0)) : so;
         const kp = tMon(s.id, 'khau_phan', s.serve);
-        return {s, gia: kho.T.tienVN(s.p), nhan: s.cm ? t('dat_banh_2540d6d0f', 'Ø {gia_tri_a}cm{gia_tri_b}', {gia_tri_a: s.cm, gia_tri_b: kp ? ' · ' + kp : ''})
+        /* v703 (Minh Vũ 30/11/2026): kích thước từng mã Marketing ghi ở Nội dung bánh, mọi bánh đều hiện được. */
+        return {s, gia: kho.T.tienVN(s.p), kt: tMon(s.id, 'kich_thuoc', ''), nhan: s.cm ? t('dat_banh_2540d6d0f', 'Ø {gia_tri_a}cm{gia_tri_b}', {gia_tri_a: s.cm, gia_tri_b: kp ? ' · ' + kp : ''})
           : t('dat_banh_8a6c6356d', '1 cỡ') + (kp ? ' · ' + kp : ''),
           em: n ? kho.T.nhanTon(n, banh, t) : (tr > 0 ? (kho.nhanRefill(s.id) || t('san_pham_dat_truoc', 'Đặt trước')) + ' · ' + kho.T.nhanTon(tr, banh, t)
             : (so !== null ? kho.chuHetNgay() : ''))};
@@ -179,7 +180,11 @@ export function khoiDong(goc = '#app') {
           moTa: g.mo_ta || '', tang, diUng: g.di_ung || '', baoQuan: g.bao_quan || '',
           coNoiDung: !!(g.mo_ta || tang.length || g.di_ung || g.bao_quan),
           tinh: z.het ? t('dat_banh_7fbd55eb5', 'Hết hàng mùa này') : (S.MUA.ten_mua || t('dat_banh_d7e8f3298', 'Hàng theo mùa')) + ' · ' + tinhSize(g, z),
-          sizes: g.sizes.map(s => ({s, on: s.ma === z.ma, gia: tienTom(s.gia || 0), nhan: s.nhan || t('dat_banh_8a6c6356d', '1 cỡ'), em: tinhSize(g, s)})),
+          sizes: g.sizes.map(s => ({s, on: s.ma === z.ma, gia: tienTom(s.gia || 0), nhan: s.nhan || t('dat_banh_8a6c6356d', '1 cỡ'), em: tinhSize(g, s),
+            kp: tMon(s.ma, 'khau_phan', ''), kt: tMon(s.ma, 'kich_thuoc', '')})),
+          /* v703 (Minh Vũ 30/11/2026): bánh mùa vụ (bûche, panettone) cũng có ô size như bánh sinh nhật:
+             kích thước và khẩu phần của size đang xem, Marketing ghi ở Nội dung bánh. Trống thì không hiện. */
+          co: {kt: tMon(z.ma, 'kich_thuoc', ''), kp: tMon(z.ma, 'khau_phan', '')},
           kem: kemCho(g.kem_theo, g.loai, z.ma, z.nhan), luat: kho.chuLuatLoai(g.loai),
           sot: kho.duocChonSot.value ? kho.sotMua.value.map(y => ({y, ten: tMon(y.ma, 'ten', y.ten), gia: y.gia > 0 ? tienTom(y.gia) : t('mv_sot_mien_phi', 'Miễn phí'), so: x.sot[y.ma] || 0})) : [],
           laBuche: g.loai === 'buche'};

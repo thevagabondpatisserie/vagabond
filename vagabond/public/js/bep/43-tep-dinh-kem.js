@@ -132,8 +132,12 @@ function tdkO(t, id, i, xemDuoc) {
     'border:1.5px solid #e5e7eb;background:#fff">' +
     (xemDuoc ? '<a href="' + h(t.url) + '" target="_blank" rel="noopener" style="display:block;width:100%;height:100%">' + trong + '</a>' : trong) +
     '<button data-tdkxoa="' + h(id) + '|' + i + '" title="Gỡ tệp" ' +
-    'style="position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:999px;border:none;' +
-    'background:rgba(17,24,39,.72);color:#fff;font-size:13px;line-height:1;cursor:pointer">×</button>' +
+    /* v708: vùng bấm 44x44 trong suốt ở góc, chấm tròn 22 là thẻ con (giao diện mới kéo nút thành 44x44, bản cũ
+       tô màu thẳng lên nút nên chấm xoá phình che nửa ảnh). */
+    'style="position:absolute;top:0;right:0;width:44px;height:44px;border:none;background:none;padding:3px;margin:0;' +
+    'display:flex;align-items:flex-start;justify-content:flex-end;cursor:pointer">' +
+    '<span style="display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:999px;' +
+    'background:rgba(17,24,39,.72);color:#fff;font-size:13px;line-height:1">×</span></button>' +
     '</div>' +
     '<div style="font-size:10.5px;color:#98a2b3;margin-top:3px;line-height:1.35;word-break:break-all;' +
     'max-height:28px;overflow:hidden">' + h(t.ten || '') + '</div></div>';

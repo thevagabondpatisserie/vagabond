@@ -149,6 +149,21 @@ MAN = (
 	("HHGT", "Hoa hồng giới thiệu", None),
 	# v622: phân hệ Tuyển dụng (tuyen_dung.py, 60-tuyen-dung.js).
 	("TD", "Tuyển dụng", None),
+	# v699: Cài đặt nhân sự (onboard.py, 82-onboard.js).
+	("NSCD", "Cài đặt nhân sự", None),
+	# v701: hồ sơ nhân sự người mới tự hoàn thiện (ho_so_nhan_su.py, 83-ho-so-nhan-su.js).
+	("HSNS", "Hồ sơ nhân sự của tôi", "ho-so-nhan-su"),
+	("NSNV", "Nhân viên", "nhan-vien"),
+	# v703: chấm công, lịch làm việc, duyệt, xếp lịch, bảng công (cham_cong.py, yeu_cau_ns.py, 87 tới 91).
+	("NSCC", "Chấm công", "cham-cong"),
+	("NSLV", "Lịch làm việc", "lich-lam-viec"),
+	("NSDY", "Duyệt yêu cầu nhân sự", "duyet-nhan-su"),
+	("NSXL", "Xếp lịch", "xep-lich"),
+	("NSBC", "Bảng chấm công", "bang-cham-cong"),
+	("NSCDC", "Cài đặt chấm công", "cai-dat-cham-cong"),
+	# v706: nhân viên tự đăng ký ca; Kế toán, giám đốc gán quyền nhân sự cho từng người.
+	("NSDK", "Đăng ký ca", "dang-ky-ca"),
+	("NSQ", "Quyền nhân sự", "quyen-nhan-su"),
 	("VD", "Vận đơn", None),
 	("CPX", "Chi phí vận đơn", None),
 	("DSCOD", "Đối soát COD", None),

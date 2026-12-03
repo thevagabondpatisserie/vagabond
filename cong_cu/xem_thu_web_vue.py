@@ -66,7 +66,17 @@ def _tuyen_dung():
 		sys.path.insert(0, str(GOC))
 	from vagabond import tuyen_dung, tuyen_dung_form
 	ds = json.loads((GOC / 'cong_cu/tuyen_dung_mau.json').read_text())
-	the = [x for x in (tuyen_dung.the_web(v, '2026-10-31') for v in ds) if x]
+	# v704: vị trí mẫu dựng ngày 31/10, hạn 30/11. Trang khách ẩn vị trí quá hạn theo ngày Việt Nam thật, nên từ
+	# 01/12 trang thử trắng và ca kiem_tuyen_dung_dom.cjs đỏ dù trang không đổi. Dời mọi mốc ngày theo khoảng cách
+	# từ 31/10 tới hôm nay, giữ đúng khoảng còn lại như lúc dựng mẫu.
+	import datetime as _d
+	hn = _hom_nay_vn()
+	lech = hn - _d.date(2026, 10, 31)
+	for v in ds:
+		for k in ('ket_thuc', 'bat_dau'):
+			if v.get(k):
+				v[k] = (_d.date.fromisoformat(v[k]) + lech).isoformat()
+	the = [x for x in (tuyen_dung.the_web(v, hn.isoformat()) for v in ds) if x]
 	form = tuyen_dung_form.form_hien({})
 	return tuyen_dung, tuyen_dung_form, the, form
 
@@ -80,7 +90,7 @@ def _dot_mau():
 	kieu = os.environ.get('VGB_DBT') or ''
 	if not kieu:
 		return None
-	hn = _dt.date.today()
+	hn = _hom_nay_vn()
 	n = lambda d: (hn + _dt.timedelta(days=d)).isoformat()
 	thu = lambda d: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'][(hn + _dt.timedelta(days=d)).weekday()] + ' ' + (hn + _dt.timedelta(days=d)).strftime('%d/%m')
 	mo, chot = (1, 4) if kieu == 'chua_mo' else ((-4, -1) if kieu == 'chot' else (-1, 3))
@@ -137,6 +147,15 @@ MUA = {'co': 1, 'ten_mua': 'Trung thu 2026', 'den_ngay': '2026-10-20', 'mon': [
 	{'ma': 'TTHOP02', 'ten': 'Hộp Sương Thu', 'gia': 650000, 'con': 0, 'het': 1, 'anh': ''}]}
 
 
+def _hom_nay_vn():
+	"""v704: "hôm nay" theo giờ Việt Nam, như trang khách (ngayVN) và trình duyệt kiểm (timezoneId Asia/Ho_Chi_Minh).
+	date.today() theo giờ máy chạy (CI là UTC): từ 17:00 tới 24:00 UTC hai bên lệch một ngày, ca lịch mùa đếm thiếu
+	một ô (40 thay vì 41) dù trang không đổi gì."""
+	import datetime as _d
+	from zoneinfo import ZoneInfo
+	return _d.datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date()
+
+
 def mua_noel():
 	"""v693: mùa Giáng sinh GIẢ (mã, giá, tồn, nội dung đều bịa cùng dạng) để chụp ảnh và
 	chạy ca DOM tab In season. Bật bằng VGB_MUA=noel hoặc gọi hang_theo_mua?vgb_mua=noel.
@@ -163,7 +182,7 @@ def mua_noel():
 			g.update(mo_ta='Panettone ủ men tự nhiên nhiều ngày, thớ bánh xé sợi, ẩm và thơm bơ. Vỏ cam ngâm vani cùng nho khô rải đều trong ruột bánh.',
 				tang=['Men tự nhiên', 'Bơ lạt', 'Vỏ cam ngâm vani', 'Nho khô'], di_ung='Gluten (bột mì), sữa, trứng, hạnh nhân.',
 				bao_quan='Để nơi khô mát, dùng trong 7 ngày kể từ ngày nhận.')
-	return {'co': 1, 'ten_mua': 'Giáng sinh (thử)', 'den_ngay': str(datetime.date.today() + datetime.timedelta(days=40)),
+	return {'co': 1, 'ten_mua': 'Giáng sinh (thử)', 'den_ngay': str(_hom_nay_vn() + datetime.timedelta(days=40)),
 		'mon': mon, 'nhom': nhom, 'luat': mua_vu_web.luat_mua({}),
 		'sot': [{'ma': 'NOELSO01', 'ten': 'Sốt Trứng Muối', 'gia': 45000, 'anh': ''}, {'ma': 'NOELSO02', 'ten': 'Sốt Pastry Cream', 'gia': 45000, 'anh': ''},
 			{'ma': 'NOELSO03', 'ten': 'Sốt Panettone', 'gia': 0, 'anh': ''}],

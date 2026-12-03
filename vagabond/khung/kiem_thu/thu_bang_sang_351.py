@@ -796,7 +796,10 @@ def _m1_viec_can_lam_khong_ban_hang():
 			goi.append(ten)
 			return ra
 		return f
-	fr = NS(session=NS(user="bep@vgb"), get_roles=lambda *a: ["Bếp trưởng", "Stock Manager"], log_error=lambda *a, **k: None, get_traceback=lambda: "",
+	# v701: bỏ Stock Manager khỏi bộ vai của ca: vai đó nằm trong quyền Tuyển dụng nên nay
+	# có việc onboard của mình (viec_can_lam.VIEC_KHONG_CAN_BAN_HANG); ca giữ đúng ý cũ là
+	# người chỉ có vai bếp, kho thường.
+	fr = NS(session=NS(user="bep@vgb"), get_roles=lambda *a: ["Bếp trưởng", "Manufacturing User"], log_error=lambda *a, **k: None, get_traceback=lambda: "",
 		get_all=lambda *a, **k: [], db=NS(get_value=lambda *a, **k: None))
 	viec = [{"loai": "goi_y", "ma": "TASK-9", "nhom": "Việc được giao", "phu": "Cách ly lô", "ngay": "2026-09-21", "tt": "cho_lam"}]
 	import vagabond

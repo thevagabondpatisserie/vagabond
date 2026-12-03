@@ -10,18 +10,18 @@ Từ khoá: quên mật khẩu, đặt lại mật khẩu, lấy lại mật kh�
 Tự đặt mật khẩu mới qua thư, dùng cả khi mới được cấp tài khoản mà chưa có mật khẩu.
 
 **Các bước**
-1. Gõ email của bạn vào ô Tài khoản (email).
-2. Bấm [[Quên mật khẩu?]] ngay dưới nút [[Đăng nhập]].
-3. Mở hộp thư (xem cả thư rác), bấm đường dẫn trong thư.
+1. Ở màn đăng nhập, bấm [[Quên mật khẩu?]] ngay dưới nút [[Đăng nhập]].
+2. Màn Lấy lại mật khẩu chỉ có ô Email đăng nhập. Gõ email, bấm [[Gửi thư đặt lại mật khẩu]].
+3. Màn báo Đã nhận yêu cầu. Có tài khoản thì vài phút sau thư tới: mở thư (xem cả thư rác), bấm đường dẫn.
 4. Trang Đặt mật khẩu mở ra: gõ Mật khẩu mới, gõ lại ở ô Xác nhận mật khẩu mới.
 5. Bấm [[Xác nhận]], rồi quay lại app đăng nhập bằng mật khẩu mới.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Nhập địa chỉ email của bạn vào ô trên rồi bấm lại dòng này. | Gõ email trước rồi mới bấm |
-| Không có tài khoản nào dùng email này. | Hỏi quản lý email đăng nhập đúng của bạn |
-| Chưa gửi được thư (mã 429) | Đã bấm quá số lần cho phép trong một giờ. Chờ rồi thử lại, đừng bấm liên tục |
+| Nhập email đăng nhập của bạn. | Gõ email vào ô rồi bấm lại [[Gửi thư đặt lại mật khẩu]] |
+| 10 phút không thấy thư | Bấm [[Nhập lại email]] kiểm lại, rồi hỏi quản lý email đăng nhập đúng |
+| Đã gửi quá số lần cho phép trong một giờ. | Chờ một lúc rồi thử lại, đừng bấm liên tục |
 | Chưa gửi được thư (mã khác) | Báo quản trị viên |
 | Mật khẩu không khớp | Gõ lại hai ô cho giống nhau |
 | Liên kết không hợp lệ | Đường dẫn đã cũ hoặc đã dùng. Bấm [[Quên mật khẩu?]] lấy thư mới |
@@ -47,6 +47,7 @@ Từ nay: vài phút một lần app hỏi hệ thống có bản mới chưa. �
 **Lưu ý**
 - Phiếu đang soạn dở được lưu nháp trước khi tải lại, mở lại ở mục Phiếu đang soạn dở trên trang chủ.
 - Máy in QR thiếu ô: tải lại app rồi in lại phiếu.
+- Muốn biết máy đang chạy bản nào: mở Tài khoản, dòng cuối ghi Bản app và Giao diện mới hay Giao diện cũ.
 
 ## Đổi mật khẩu khi đang đăng nhập
 Từ khoá: đổi mật khẩu, thay mật khẩu, change password, update password, mật khẩu cũ, mật khẩu mới, đổi pass, update-password
@@ -124,7 +125,7 @@ Từ khoá: không đăng nhập được, sai mật khẩu, tài khoản bị k
 | Tài khoản đang bị khoá hoặc chưa được kích hoạt. | Tài khoản đã bị tắt, nhờ quản lý người dùng bật lại |
 | Lỗi kết nối, kiểm tra mạng rồi thử lại. | Kiểm wifi hoặc 4G |
 | Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại | Đăng nhập lại. Thường do vừa đổi mật khẩu ở máy khác |
-| Chưa gửi được thư (mã 429) | Câu này của nút [[Quên mật khẩu?]], không phải lỗi đăng nhập. Xem mục Quên mật khẩu |
+| Đã gửi quá số lần cho phép trong một giờ. | Câu này của màn Lấy lại mật khẩu, không phải lỗi đăng nhập. Xem mục Quên mật khẩu |
 
 **Lưu ý**
 - Đang vào được Desk (erp.thevagabondpatisserie.com) không có nghĩa app vào được: hai địa chỉ giữ đăng nhập riêng, app vẫn hỏi mật khẩu.
@@ -870,8 +871,10 @@ Từ khoá: chip bị cắt chữ, xoay máy, đổi khung, thanh nút đáy, b�
 
 - Chip trong hàng cuộn ngang (Tất cả, Bánh nướng, 7 ngày, 90 ngày, Một năm) giữ đủ chữ; hàng dài thì vuốt ngang.
 - Xoay máy hay kéo cửa sổ rộng ra thì thanh nút đáy ở Vận đơn về lại hàng ngang, không còn chiếm gần hết màn.
-- Ô Phân loại ở Thêm khách nhận quà, thẻ chọn kho ở Xuất kho, thẻ chọn bên nhận ở Hồ sơ thanh toán: bấm Tab tới, Enter hoặc phím cách để mở.
+- Ô Phân loại ở Thêm khách nhận quà, thẻ chọn kho ở Xuất kho, thẻ chọn bên nhận ở Hồ sơ thanh toán: bấm Tab tới, Enter hoặc phím cách để mở. Từ v708, hộp mở ra thì phím mũi tên lên xuống chọn dòng, Enter để chọn.
 - Biểu tượng mẫu bút toán (Trích bảo hiểm, Rút tiền) và loại tin Thông báo hiện thành biểu tượng như các dòng khác.
+- Từ v700 (cả hai giao diện): chip lọc bấm Tab tới, Enter hoặc phím cách để lọc; con trỏ ở lại chip vừa chọn (từ v707 cả ở Đối soát chuyển khoản, Xuất bán sỉ); tên dài xuống dòng trong chip.
+- Từ v707: chip ghi rõ "TCV 1 · 390.000 đ"; chip trạng thái ở Xuất kho, Đơn giao của quầy luôn có số, kể cả 0. Vận đơn trên màn rộng xếp bốn nút đáy một hàng, máy nhỏ hai hàng (v708). Ô tìm Bút toán, Giá vốn tạm tính căn trái. Tặng quà ghi "Đang chạy" có dấu.
 
 Thao tác lưu, ghi sổ giữ nguyên.
 

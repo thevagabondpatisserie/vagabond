@@ -32,7 +32,7 @@ var tdXepAi = false;
    chip Lọc thêm (AI từ 65 điểm, quá 24 giờ chưa gọi, nguồn). tdCt là mã hồ sơ
    đang mở ở trang chi tiết (rỗng khi đang ở danh sách); tdCtTab là thẻ đang
    mở trong trang đó. */
-var tdThem = { ai65: 0, qua24: 0, nguon: '' };
+var tdThem = { ai65: 0, qua24: 0, nguon: '', onb: 0 };
 var tdCt = '';
 var tdCtTab = 'ai';
 var TD_TAT_CA = 'tat_ca';
@@ -114,6 +114,8 @@ function tdLocHs(rows, loc, homNay) {
     if (loc.ai65 && tdDiemXep(r) < 65) return false;
     if (loc.qua24 && !+r.qua_han) return false;
     if (loc.nguon && r.nguon !== loc.nguon) return false;
+    /* v699: ứng viên đã tới bước nhận việc mà chưa có phiếu onboard. */
+    if (loc.onb && !(r.onboard && r.onboard.chu === 'Chưa đề xuất')) return false;
     return true;
   });
 }
@@ -145,7 +147,7 @@ function tdChipLoc(rows, loc) {
   })).concat([chip('data-tdtt="' + TD_TAT_CA + '"', 'Tất cả', dem[TD_TAT_CA], tdTt === TD_TAT_CA, '#475467')]);
   /* Lọc thêm đếm trên các hồ sơ đang khớp chip trạng thái, bỏ chính chip đó. */
   var dang = function (bo) { var l = Object.assign({}, loc); l[bo] = bo === 'nguon' ? '' : 0; return tdLocHs(rows, l); };
-  var dsAi = dang('ai65'), dsQh = dang('qua24'), dsNg = dang('nguon');
+  var dsAi = dang('ai65'), dsQh = dang('qua24'), dsNg = dang('nguon'), dsOb = dang('onb');
   var demNg = {};
   dsNg.forEach(function (r) { if (r.nguon) demNg[r.nguon] = (demNg[r.nguon] || 0) + 1; });
   var them = [];
@@ -153,6 +155,9 @@ function tdChipLoc(rows, loc) {
     them.push(chip('data-tdthem="ai65"', '✦ AI từ 65 điểm', dsAi.filter(function (r) { return tdDiemXep(r) >= 65; }).length, !!tdThem.ai65, '#6d28d9'));
   }
   them.push(chip('data-tdthem="qua24"', '⏰ Quá 24 giờ chưa gọi', dsQh.filter(function (r) { return +r.qua_han; }).length, !!tdThem.qua24, '#b42318'));
+  /* v699: ứng viên đề nghị hoặc đã nhận việc mà chưa đề xuất onboard. */
+  var soOb = dsOb.filter(function (r) { return r.onboard && r.onboard.chu === 'Chưa đề xuất'; }).length;
+  if (soOb || tdThem.onb) them.push(chip('data-tdthem="onb"', '🧑‍💼 Chưa onboard', soOb, !!tdThem.onb, '#b42318'));
   ((tdKq && tdKq.nguon) || []).forEach(function (n) {
     if (!demNg[n] && tdThem.nguon !== n) return;
     them.push(chip('data-tdnguon="' + h(n) + '"', h(TD_NGUON_NGAN[n] || n), demNg[n], tdThem.nguon === n, '#4338ca'));
@@ -257,13 +262,18 @@ function tdTheHs(r, i, bayGio) {
   if (String(r.sdt || '').replace(/[^0-9]/g, '')) nut.push(tdNut('data-tdnhan="' + i + '"', '💬 Nhắn', 'zalo'));
   nut.push(tdNutLoai(r, i));
   nut = nut.filter(Boolean);
+  /* v702 (anh Việt 30/11/2026): nút onboard ngay trên thẻ danh sách, cùng điều kiện với trang
+     chi tiết; khỏi phải mở chi tiết mới thấy. */
+  var nutOb = (r.onboard || r.trang_thai === 'Đề nghị nhận việc' || r.trang_thai === 'Đã nhận việc') ?
+    '<button type="button" class="btn" data-tdobl="' + i + '" style="margin:10px 0 0;min-height:46px">🧑‍💼 ' +
+    (r.onboard && r.onboard.ma ? 'Mở phiếu onboard' : 'Đề xuất onboard') + '</button>' : '';
   return '<div class="card" data-tdhs="' + h(r.name) + '" data-tdct="' + i + '" style="padding:12px 13px;cursor:pointer">' +
     '<div style="display:flex;flex-direction:row;align-items:center;gap:10px">' + tdAnhDaiDien(r) +
     '<div style="flex:1;min-width:0"><div style="display:flex;flex-direction:row;justify-content:space-between;align-items:baseline;gap:8px">' +
     '<span style="font-size:16.5px;font-weight:800;color:#101828;min-width:0;overflow-wrap:anywhere">' + h(r.ho_ten) + '</span>' + tdChipTt(r.trang_thai) + '</div>' +
-    '<div style="font-size:13px;color:#475467;margin-top:3px;line-height:1.5">' + phu.filter(Boolean).join(' · ') + '</div></div>' + tdVongAi(r) + '</div>' +
+    '<div style="font-size:13px;color:#475467;margin-top:3px;line-height:1.5">' + phu.filter(Boolean).join(' · ') + '</div>' + obNhanUv(r) + '</div>' + tdVongAi(r) + '</div>' +
     (dong2.length ? '<div style="font-size:13px;color:#475467;margin-top:2px">' + dong2.join(' · ') + '</div>' : '') + tdDongAi(r) + hen + dongNo +
-    (nut.length ? '<div style="display:flex;flex-direction:row;gap:7px;margin-top:10px">' + nut.join('') + '</div>' : '') +
+    (nut.length ? '<div style="display:flex;flex-direction:row;gap:7px;margin-top:10px">' + nut.join('') + '</div>' : '') + nutOb +
     '<button type="button" data-tdctmo="' + i + '" style="display:block;width:100%;min-height:44px;margin:4px 0 -6px;border:0;background:none;' +
     'text-align:right;font-size:13px;color:#667085;cursor:pointer;padding:0">Chạm vào thẻ để xem chi tiết ›</button></div>';
 }
@@ -729,6 +739,8 @@ function tdBamHs(e, rows) {
   t = e.target.closest('[data-tdcong]'); if (t) { tdSheetCong(rows[+t.getAttribute('data-tdcong')]); return true; }
   t = e.target.closest('[data-tdnhan]'); if (t) { tdSheetNhan(rows[+t.getAttribute('data-tdnhan')]); return true; }
   t = e.target.closest('[data-tdtaicv]'); if (t) { tdTaiCv(rows[+t.getAttribute('data-tdtaicv')]); return true; }
+  t = e.target.closest('[data-tdobl]');
+  if (t) { var rob = rows[+t.getAttribute('data-tdobl')]; go(function () { return scrObPhieu(rob.name); }); return true; }
   t = e.target.closest('[data-tdgoi]');
   if (t) {
     /* Không chặn đường tel: để máy mở trình gọi; bảng kết quả chờ sẵn khi quay lại app. */
@@ -949,7 +961,10 @@ async function scrTdChiTiet(name) {
     '<div style="display:flex;flex-direction:row;align-items:center;gap:12px">' + tdAnhDaiDien(r) +
     '<div style="flex:1;min-width:0"><div style="font-size:18px;font-weight:800;color:#101828;overflow-wrap:anywhere">' + h(r.ho_ten) + '</div>' +
     '<div style="font-size:13px;color:#475467;margin-top:2px;line-height:1.5">' + phu + '</div>' +
-    '<div style="margin-top:4px">' + tdChipTt(r.trang_thai) + '</div></div></div>' +
+    '<div style="margin-top:4px">' + tdChipTt(r.trang_thai) + (r.onboard ? ' ' + obChip(r.onboard.chu, r.onboard.mau) : '') + '</div></div></div>' +
+    /* v699 (anh Việt 28/11/2026): nút onboard ngay dưới tên ứng viên. */
+    (r.onboard || r.trang_thai === 'Đề nghị nhận việc' || r.trang_thai === 'Đã nhận việc' ?
+      '<button type="button" class="btn" data-tdob="1" style="margin:10px 0 0;min-height:46px">' + (r.onboard && r.onboard.ma ? 'Mở phiếu onboard' : 'Đề xuất onboard') + '</button>' : '') +
     (canh.length ? '<div style="font-size:13px;margin-top:6px">' + canh.join(' · ') + '</div>' : '') +
     tdThanhBuoc(r) + hen +
     (r.trang_thai === 'Dừng' && r.ly_do_dung ? '<div style="font-size:13px;color:#b42318;margin-top:6px">Lý do loại: ' + h(r.ly_do_dung) + '</div>' : '') +
@@ -1010,6 +1025,7 @@ async function scrTdChiTiet(name) {
   khung.addEventListener('click', function (e) {
     var t = e.target.closest('[data-tdcttab]');
     if (t) { tdCtTab = t.getAttribute('data-tdcttab'); tdVeLai(); return; }
+    if (e.target.closest('[data-tdob]')) { go(function () { return scrObPhieu(r.name); }); return; }
     if (e.target.closest('[data-tdchamlai]')) { tdGoi('vagabond.tuyen_dung.cham_lai', { name: r.name }, 'Đã nhờ AI đọc lại hồ sơ ' + r.ho_ten + ', khoảng 1 phút.'); return; }
     if (tdBamHs(e, rows)) return;
   });

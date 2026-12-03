@@ -101,8 +101,12 @@ def _():
 	# them mot lop chu de doc chu khong giup tim nhanh hon.
 	# v622: Nhân sự thêm ô Tuyển dụng thành bốn ô, vẫn không gom (bốn ô một màn).
 	# v638: thêm ô Hoa hồng giới thiệu thành năm ô, vẫn vừa một màn, không gom.
+	# v699: thêm ô Cài đặt nhân sự thành sáu ô, vẫn vừa một màn, không gom.
+	# v701: thêm ô Hồ sơ nhân sự của tôi thành bảy ô, vẫn vừa một màn, không gom.
+	# v702: thêm ô Nhân viên thành tám ô (mỗi người chỉ thấy phần đúng quyền), không gom.
+	# v706: thêm Đăng ký ca và Quyền nhân sự (16 ô theo quyền, mỗi người thấy phần mình), không gom.
 	m = {x["k"]: x for x in _bang_nhom()["nhom"]}
-	for k, so in (("NK", 3), ("KK", 3), ("NS", 5)):
+	for k, so in (("NK", 3), ("KK", 3), ("NS", 16)):
 		dung("phân hệ %s không khai nhóm" % k, not m[k].get("nhom"))
 		la("phân hệ %s vẫn đúng %d ô" % (k, so), len(m[k]["keys"]), so)
 

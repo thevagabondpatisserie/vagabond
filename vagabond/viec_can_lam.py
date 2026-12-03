@@ -93,6 +93,15 @@ LOAI_PHIEU = (
 	("de_xuat_ct", "Đề xuất công thức", "📝"),
 	# v666 (anh Việt 17/11): bài đăng gửi giám đốc duyệt; bài giám đốc trả lại cho Marketing.
 	("bai_dang", "Bài đăng mạng xã hội", "📣"),
+	# v699 (nhân sự đợt 1a, #632): onboard nhân viên mới (onboard.viec).
+	("onboard", "Onboard nhân viên mới", "🧑‍💼"),
+	# v701 (nhân sự đợt 1b): hồ sơ nhân sự người mới tự hoàn thiện (ho_so_nhan_su.viec).
+	("ho_so_nv", "Hồ sơ nhân sự", "🪪"),
+	# v702 (nhân sự đợt 1c): đánh giá thử việc, báo Phòng Nhân sự ký hợp đồng (thu_viec.viec).
+	("thu_viec", "Đánh giá thử việc", "⭐"),
+	# v703 (nhân sự đợt 2): yêu cầu nghỉ, đi muộn, đổi ca, bổ sung công, ca phát sinh,
+	# thiết bị chấm công chờ duyệt hoặc chờ mình đồng ý (yeu_cau_ns.viec).
+	("yeu_cau_ns", "Yêu cầu nhân sự", "🗓️"),
 )
 
 # ====================================================== CHẾ ĐỘ GIÁM ĐỐC
@@ -112,15 +121,30 @@ LOAI_PHIEU = (
 # có thể đang cần nhìn toàn bộ để dò lỗi; siết luôn cả họ là tự bịt mắt mình.
 VAI_GIAM_DOC_SIET = {"AP Giám đốc", "Giám đốc"}
 
+# v699: vai Tuyển dụng lấy thẳng từ tuyen_dung (một nguồn; tuyen_dung không nạp
+# viec_can_lam nên không vòng).
+from vagabond.tuyen_dung import QUYEN_TUYEN_DUNG as QUYEN_TUYEN_DUNG_VCL  # noqa: E402
+from vagabond.onboard import VAI_PNS, VAI_DUYET as VAI_DUYET_ONBOARD  # noqa: E402
+
 # Ba việc anh Việt nêu đích danh. Thêm loại thứ tư thì thêm đúng một dòng ở
 # đây, và phải là việc mà giám đốc THẬT SỰ là người quyết, không phải việc
 # chỉ để xem cho biết.
-VIEC_HE_TRONG = ("ho_so_tt", "nop_quy", "hang_tang", "doi_soat_duyet", "du_chi", "bai_dang")
+VIEC_HE_TRONG = ("ho_so_tt", "nop_quy", "hang_tang", "doi_soat_duyet", "du_chi", "bai_dang", "onboard")
 
 # Việc giao ĐÍCH DANH từ màn Việc hôm nay (#351). Không lọc theo vai mà theo
 # ToDo của chính người đang đăng nhập, nên ai được giao thì người đó thấy, kể
 # cả giám đốc: việc người khác giao tận tay mình là việc của mình.
 VIEC_DICH_DANH = ("goi_y",)
+
+# v701: loại việc tự lọc theo đúng người đang đăng nhập (hồ sơ của chính mình, hồ sơ
+# mình là người duyệt), không theo ma trận vai. Ai cũng "thấy được" loại này; hàm gom
+# chỉ trả đúng dòng của người đó.
+VIEC_THEO_NGUOI = ("ho_so_nv", "thu_viec", "yeu_cau_ns")
+
+# v701: hai loại nhân sự không cần cổng bán hàng. Tài khoản Phòng Nhân sự (người ngoài
+# công ty) và người mới chưa có gói chức vụ không mang vai bán hàng, trước đây bị cổng
+# chặn hoặc chỉ thấy việc giao đích danh nên không thấy việc onboard, hồ sơ của mình.
+VIEC_KHONG_CAN_BAN_HANG = ("onboard", "ho_so_nv", "thu_viec", "yeu_cau_ns")
 
 
 def la_giam_doc(vai):
@@ -188,6 +212,9 @@ MA_TRAN = {
 	"de_xuat_ct": {"Manufacturing Manager", "Manufacturing User", "Bếp phó", "Quầy Bar", "VGB - Quản lý công thức"} | VAI_GIAM_DOC,
 	# v666: giám đốc thấy bài chờ mình duyệt; Marketing thấy bài giám đốc trả lại (bai_dang.viec).
 	"bai_dang": VAI_MKT | VAI_GIAM_DOC | {"Giám đốc", "AP Giám đốc"},
+	# v699: Kế toán, giám đốc duyệt và gửi; Phòng Nhân sự duyệt; quản lý tuyển dụng
+	# thấy phiếu bị trả lại. onboard.viec lọc tiếp theo đúng bước của người xem.
+	"onboard": set(VAI_DUYET_ONBOARD) | {VAI_PNS} | set(QUYEN_TUYEN_DUNG_VCL),
 }
 
 
@@ -202,7 +229,7 @@ def thay_duoc(loai, vai):
 	phải mở: thêm một loại phiếu mới mà quên khai vai thì nó ẩn với mọi
 	người, chứ không hiện ra với cả tiệm.
 	"""
-	if loai in VIEC_DICH_DANH:
+	if loai in VIEC_DICH_DANH or loai in VIEC_THEO_NGUOI:
 		return True
 	can = MA_TRAN.get(loai)
 	if not can:
@@ -535,7 +562,7 @@ def _viec_tang_qua(vai, nguoi):
 			# với quản lý, đúng như quyết định ở trên.
 			continue
 
-		if x["tt_lien_he"] != "Da lien he":
+		if x["tt_lien_he"] not in ("Da lien he", "Khach xac nhan"):
 			tt = "tre_hen" if _tre(han_dot.get(x["dot"])) else "chua_lien_he"
 			nhom = "Khách VIP chưa ai liên hệ"
 		elif x["tt_tang"] != "Da tang":
@@ -838,6 +865,51 @@ def _viec_de_xuat_ct(vai):
 	return de_xuat_cong_thuc.viec(set(vai))
 
 
+def _viec_onboard(vai):
+	"""v699: phiếu onboard đúng bước của người xem (onboard.viec)."""
+	from vagabond import onboard
+	return onboard.viec(set(vai))
+
+
+def _viec_ho_so_nv(nguoi, vai):
+	"""v701: hồ sơ nhân sự của chính người xem, hoặc hồ sơ họ duyệt (ho_so_nhan_su.viec)."""
+	from vagabond import ho_so_nhan_su
+	return ho_so_nhan_su.viec(nguoi, set(vai))
+
+
+def _viec_thu_viec(nguoi, vai):
+	"""v702: phiếu đánh giá thử việc đúng bước của người xem (thu_viec.viec)."""
+	from vagabond import thu_viec
+	return thu_viec.viec(nguoi, set(vai))
+
+
+def _viec_yeu_cau_ns(nguoi, vai):
+	"""v703: yêu cầu nhân sự chờ mình duyệt hoặc chờ mình đồng ý (yeu_cau_ns.viec)."""
+	from vagabond import yeu_cau_ns
+	return yeu_cau_ns.viec(nguoi, set(vai))
+
+
+def _co_viec_nhan_su(nguoi, vai):
+	"""v701: người không mang vai bán hàng vẫn vào được khi có việc nhân sự (THUẦN phần vai,
+	phần hồ sơ đọc một dòng)."""
+	if thay_duoc("onboard", vai):
+		return True
+	try:
+		from vagabond import ho_so_nhan_su as hs
+		if hs.xem_duoc(vai, False) or frappe.db.exists(hs.DT, {"nguoi_dung": nguoi}):
+			return True
+		# v702: trưởng bộ phận có phiếu đánh giá thử việc của mình.
+		from vagabond import thu_viec
+		if thu_viec.co_viec(nguoi, vai):
+			return True
+		# v703: người phụ trách bộ phận, phụ trách quầy duyệt yêu cầu nhân sự.
+		from vagabond import cham_cong
+		return cham_cong.la_quan_ly(set(vai), nguoi)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "viec_can_lam: co viec nhan su")
+		return False
+
+
 def _viec_bai_dang(vai):
 	"""v666: bài đăng chờ giám đốc duyệt, bài giám đốc trả lại (bai_dang.viec)."""
 	from vagabond import bai_dang
@@ -867,12 +939,16 @@ NHAN_TT = {
 	"cho_lam": "chờ làm", "ban_nhap": "bản nháp", "cho_duyet": "chờ duyệt",
 	"cho_chi": "chờ chi", "cho_ket_thuc": "chờ kết thúc", "qua_han": "quá hẹn",
 	"chua_lien_he": "chưa liên hệ", "chua_tang": "chưa tặng",
+	# v701: trạng thái riêng của onboard (v699 hiện mã thô "cho_gui", "cho_pns" trên chip)
+	# và hồ sơ nhân sự.
+	"cho_gui": "chờ gửi", "cho_pns": "chờ Nhân sự", "tra_lai": "bị trả lại", "sap_han": "sắp tới hạn",
 }
 MAU_TT = {
 	"tre_hen": "#c0392b", "qua_han": "#c0392b", "cho_soan": "#c77700",
 	"cho_duyet": "#c77700", "cho_nhan": "#0a8f9e", "cho_lam": "#7a4bbf",
 	"ban_nhap": "#8a8f98", "cho_chi": "#b3261e", "cho_ket_thuc": "#0a8a4a",
 	"chua_lien_he": "#c77700", "chua_tang": "#7a4bbf",
+	"cho_gui": "#0a8f9e", "cho_pns": "#c77700", "tra_lai": "#c0392b", "sap_han": "#c77700",
 }
 
 
@@ -889,7 +965,7 @@ def danh_sach(loai="", trang_thai=""):
 	# chính họ; các loại phiếu khác vẫn giữ cổng bán hàng như cũ.
 	chi_viec_giao = False
 	if not (QUYEN_BAN_HANG & set(vai)):
-		if not _viec_goi_y(nguoi):
+		if not (_viec_goi_y(nguoi) or _co_viec_nhan_su(nguoi, vai)):
 			_kiem_quyen()
 		chi_viec_giao = True
 	kho = _kho_cua(nguoi)
@@ -921,10 +997,14 @@ def danh_sach(loai="", trang_thai=""):
 		("hoa_don_thu", lambda: _viec_hoa_don_thu(vai)),
 		("de_xuat_ct", lambda: _viec_de_xuat_ct(vai)),
 		("bai_dang", lambda: _viec_bai_dang(vai)),
+		("onboard", lambda: _viec_onboard(vai)),
+		("ho_so_nv", lambda: _viec_ho_so_nv(nguoi, vai)),
+		("thu_viec", lambda: _viec_thu_viec(nguoi, vai)),
+		("yeu_cau_ns", lambda: _viec_yeu_cau_ns(nguoi, vai)),
 	]
 
 	if chi_viec_giao:
-		nguon = [x for x in nguon if x[0] in VIEC_DICH_DANH]
+		nguon = [x for x in nguon if x[0] in VIEC_DICH_DANH or x[0] in VIEC_KHONG_CAN_BAN_HANG]
 
 	tat_ca = []
 	for ma_loai, fn in nguon:

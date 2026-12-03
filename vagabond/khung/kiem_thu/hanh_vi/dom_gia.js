@@ -123,6 +123,15 @@ ElementGia.prototype.closest = function (chon) {
   return null;
 };
 
+/* v700: matches và isConnected như trình duyệt (ca trả tiêu điểm khi màn vẽ lại thay nút cũ). */
+ElementGia.prototype.matches = function (chon) { return hopBoChon(this, chon); };
+/* Phần tử giả luôn là nút phần tử (nodeType 1), như trình duyệt. */
+ElementGia.prototype.nodeType = 1;
+ElementGia.prototype.contains = function (n) { while (n) { if (n === this) return true; n = n.parentNode; } return false; };
+Object.defineProperty(ElementGia.prototype, 'isConnected', {
+  get: function () { var n = this; while (n.parentNode) n = n.parentNode; return n.tagName === 'body' || n.tagName === 'BODY'; }
+});
+
 ElementGia.prototype.querySelectorAll = function (chon) {
   var ra = [];
   di(this, function (n) { if (hopBoChon(n, chon)) ra.push(n); });
@@ -198,6 +207,8 @@ ElementGia.prototype.querySelector = function (chon) {
 };
 
 Object.defineProperty(ElementGia.prototype, 'innerHTML', {
+  /* v704: configurable để moi_truong_hop.js bọc thêm phần báo thêm, bớt cho bộ theo dõi DOM. */
+  configurable: true,
   /* Thẻ dựng từ HTML của cha (không tự gán innerHTML) đọc ra từ các con,
      như trình duyệt thật. Trước v640 trả rỗng nên `cu.innerHTML = moi.innerHTML`
      xoá trắng thanh trạng thái màn Biên tập menu trong DOM giả. */
@@ -210,6 +221,8 @@ Object.defineProperty(ElementGia.prototype, 'innerHTML', {
        không lộ ra; trang /kiem-banh vẽ lại sau mỗi lần lưu, và chỗ này làm
        ca kiểm đọc phải ô cũ trong khi HTML mới đã đúng. Bắt được ngày
        06/09/2026 khi dựng ca kiểm gõ ô Huỷ. */
+    /* v700: con cũ rời trang như trình duyệt (parentNode null, isConnected false). */
+    (this.children || []).forEach(function (c) { c.parentNode = null; });
     this.children = [];
     this._chu = '';
     this.children = doc(this._html, this);
@@ -332,6 +345,12 @@ function hopBoChon(el, chon) {
      số dòng khi bấm cộng trừ. Thêm cho #206. */
   var mg = /^\[([a-zA-Z0-9_-]+)=(?:"([^"]*)"|'([^']*)'|([^\]]*))\]$/.exec(t);
   if (mg) return el.getAttribute(mg[1]) === (mg[2] != null ? mg[2] : mg[3] != null ? mg[3] : mg[4]);
+  /* Nhiều thuộc tính nối liền [a="x"][b="y"]: khớp đủ mọi phần. Thêm v704 cho hopNutThay
+     (chip Lệnh sản xuất data-f cùng data-v). Thêm mới, không đổi hành vi cũ. */
+  var nhieu = t.match(/\[[^\]]+\]/g);
+  if (nhieu && nhieu.length > 1 && nhieu.join('') === t) {
+    return nhieu.every(function (p) { return hopBoChon(el, p); });
+  }
   if (t.charAt(0) === '#') return el.getAttribute('id') === t.slice(1);
   if (/^(\.[A-Za-z0-9_-]+)+$/.test(t)) {
     var lop = String(el.getAttribute('class') || '').split(/\s+/);

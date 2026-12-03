@@ -8,26 +8,14 @@
 'use strict';
 var fs = require('fs');
 var path = require('path');
-var dg = require('./dom_gia.js');
 var NEN = process.argv[2] || path.resolve(__dirname, '..', '..', '..', 'public', 'js', 'bep', '00-nen.js');
 var src = fs.readFileSync(NEN, 'utf8');
-function cat(ten) {
-  var i = src.indexOf('\nfunction ' + ten + '('), j = src.indexOf('\n}\n', i);
-  if (i < 0 || j < 0) throw new Error('Không thấy ' + ten + ' trong 00-nen.js');
-  return src.slice(i + 1, j + 2);
-}
-var tai = dg.taiLieuGia();
-var hop = new Function('document', 'scanBarcode', 'hopTren', 'hopDangSua', 'hopDong', 'tlDong',
-  cat('vgbChuan') + cat('vgbKhop') + cat('h') + cat('sheet') + cat('hopPhim') + '; return { sheet: sheet, hopPhim: hopPhim };')(
-  tai, function () { return Promise.resolve(null); }, function () { return null; }, function () { return false; }, function () { }, function () { });
-
-function phim(el, k) {
-  var chan = 0;
-  var ev = { key: k, target: el, preventDefault: function () { chan++; }, stopPropagation: function () { } };
-  hop.hopPhim(ev);
-  if (el.parentNode && typeof el.parentNode.onkeydown === 'function') el.parentNode.onkeydown(ev);
-  return chan;
-}
+/* Codex #634 P1: bấm phím qua trình nghe hopGan đăng ký trên document và nổi bọt lên danh sách,
+   không gọi hộ hopPhim (moi_truong_hop.js). */
+var mt = require('./moi_truong_hop.js').dung(src, ['vgbChuan', 'vgbKhop', 'h', 'sheet'], {
+  scanBarcode: function () { return Promise.resolve(null); }, tlDong: function () { } });
+var tai = mt.tai, hop = mt.ham;
+function phim(el, k) { return mt.phim(el, k); }
 var ITEMS = [{ label: 'Mọi điểm bán', value: '' }, { label: 'Quận 1', value: 'Q1' }, { label: 'Tân Bình', value: 'TB' }];
 var kq = {};
 ['Enter', ' '].forEach(function (k) {

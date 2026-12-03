@@ -1,0 +1,226 @@
+{
+ "actions": [],
+ "autoname": "YCNS-.YY.-.MM.-.#####",
+ "creation": "2026-11-30 20:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "loai",
+  "nhan_vien",
+  "ho_ten",
+  "bo_phan",
+  "diem",
+  "lich_ca",
+  "ngay",
+  "tu_ngay",
+  "den_ngay",
+  "so_phut",
+  "gio_vao",
+  "gio_ra",
+  "loai_nghi",
+  "ten_loai_nghi",
+  "nguoi_nhan",
+  "nguoi_nhan_ten",
+  "lich_ca_doi",
+  "ly_do",
+  "trang_thai",
+  "cap_can",
+  "nguoi_gui",
+  "nguoi_duyet_1",
+  "nguoi_duyet_2",
+  "ly_do_tu_choi",
+  "luot_cham",
+  "thiet_bi",
+  "thong_tin",
+  "ban_luu",
+  "nhat_ky"
+ ],
+ "fields": [
+  {
+   "fieldname": "loai",
+   "fieldtype": "Data",
+   "label": "Loại",
+   "reqd": 1
+  },
+  {
+   "fieldname": "nhan_vien",
+   "fieldtype": "Link",
+   "label": "Nhân viên",
+   "options": "Employee",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "ho_ten",
+   "fieldtype": "Data",
+   "label": "Họ tên"
+  },
+  {
+   "fieldname": "bo_phan",
+   "fieldtype": "Link",
+   "label": "Bộ phận",
+   "options": "Department"
+  },
+  {
+   "fieldname": "diem",
+   "fieldtype": "Data",
+   "label": "Điểm làm"
+  },
+  {
+   "fieldname": "lich_ca",
+   "fieldtype": "Link",
+   "label": "Ca",
+   "options": "Vagabond Lich Ca",
+   "search_index": 1
+  },
+  {
+   "fieldname": "ngay",
+   "fieldtype": "Date",
+   "label": "Ngày",
+   "search_index": 1
+  },
+  {
+   "fieldname": "tu_ngay",
+   "fieldtype": "Date",
+   "label": "Từ ngày"
+  },
+  {
+   "fieldname": "den_ngay",
+   "fieldtype": "Date",
+   "label": "Đến ngày"
+  },
+  {
+   "fieldname": "so_phut",
+   "fieldtype": "Int",
+   "label": "Số phút"
+  },
+  {
+   "fieldname": "gio_vao",
+   "fieldtype": "Data",
+   "label": "Giờ vào đề nghị"
+  },
+  {
+   "fieldname": "gio_ra",
+   "fieldtype": "Data",
+   "label": "Giờ ra đề nghị"
+  },
+  {
+   "fieldname": "loai_nghi",
+   "fieldtype": "Data",
+   "label": "Mã loại nghỉ"
+  },
+  {
+   "fieldname": "ten_loai_nghi",
+   "fieldtype": "Data",
+   "label": "Loại nghỉ"
+  },
+  {
+   "fieldname": "nguoi_nhan",
+   "fieldtype": "Link",
+   "label": "Người nhận",
+   "options": "Employee",
+   "search_index": 1
+  },
+  {
+   "fieldname": "nguoi_nhan_ten",
+   "fieldtype": "Data",
+   "label": "Tên người nhận"
+  },
+  {
+   "fieldname": "lich_ca_doi",
+   "fieldtype": "Link",
+   "label": "Ca đổi",
+   "options": "Vagabond Lich Ca"
+  },
+  {
+   "fieldname": "ly_do",
+   "fieldtype": "Small Text",
+   "label": "Lý do"
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "options": "Chờ người nhận\nChờ duyệt\nChờ duyệt cấp 2\nĐã duyệt\nTừ chối\nĐã huỷ",
+   "default": "Chờ duyệt",
+   "search_index": 1
+  },
+  {
+   "fieldname": "cap_can",
+   "fieldtype": "Int",
+   "label": "Số cấp duyệt",
+   "default": "1"
+  },
+  {
+   "fieldname": "nguoi_gui",
+   "fieldtype": "Link",
+   "label": "Người gửi",
+   "options": "User"
+  },
+  {
+   "fieldname": "nguoi_duyet_1",
+   "fieldtype": "Link",
+   "label": "Duyệt cấp 1",
+   "options": "User"
+  },
+  {
+   "fieldname": "nguoi_duyet_2",
+   "fieldtype": "Link",
+   "label": "Duyệt cấp 2",
+   "options": "User"
+  },
+  {
+   "fieldname": "ly_do_tu_choi",
+   "fieldtype": "Small Text",
+   "label": "Lý do từ chối"
+  },
+  {
+   "fieldname": "luot_cham",
+   "fieldtype": "Link",
+   "label": "Lượt chấm",
+   "options": "Vagabond Luot Cham"
+  },
+  {
+   "fieldname": "thiet_bi",
+   "fieldtype": "Link",
+   "label": "Thiết bị",
+   "options": "Vagabond Thiet Bi Cham"
+  },
+  {
+   "fieldname": "thong_tin",
+   "fieldtype": "Small Text",
+   "label": "Thông tin thêm"
+  },
+  {
+   "fieldname": "ban_luu",
+   "fieldtype": "Int",
+   "label": "Bản lưu"
+  },
+  {
+   "fieldname": "nhat_ky",
+   "fieldtype": "Long Text",
+   "label": "Nhật ký"
+  }
+ ],
+ "links": [],
+ "modified": "2026-11-30 20:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Yeu Cau Nhan Su",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1
+  }
+ ],
+ "search_fields": "ho_ten,loai,trang_thai",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "ho_ten",
+ "track_changes": 0
+}

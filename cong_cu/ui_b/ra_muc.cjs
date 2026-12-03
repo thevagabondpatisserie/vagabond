@@ -315,6 +315,8 @@ async function chay() {
         if (fs.existsSync(tep)) return route.fulfill({ status: 200, body: fs.readFileSync(tep), contentType: { '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' }[path.extname(tep)] || 'application/octet-stream' });
         return route.fulfill({ status: 404, body: '' });
       }
+      /* RA_LOGO=tệp.png: phục vụ logo thật cho ảnh duyệt màn đăng nhập (không thì ô ảnh 1 điểm). */
+      if (process.env.RA_LOGO && p === '/files/vagabond_logo_print.png') return route.fulfill({ status: 200, contentType: 'image/png', body: fs.readFileSync(process.env.RA_LOGO) });
       if (/\.(png|jpe?g|webp|gif|ico)$/i.test(p) || p.indexOf('/files/') === 0) return route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64') });
       if (p === '/sw.js') return route.fulfill({ status: 404, body: '' });
       return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html });
@@ -352,6 +354,8 @@ async function chay() {
       await trang.evaluate(function () { return document.fonts.ready; });
       d = await trang.evaluate(doMan);
       if (process.env.RA_JS) console.log('JS ' + ten + ': ' + JSON.stringify(await trang.evaluate(process.env.RA_JS)));
+      /* RA_ANH=tệp.png: chụp sau RA_JS (ví dụ RA_JS vẽ màn đăng nhập hay một chế độ khác của màn). */
+      if (process.env.RA_ANH) { await trang.waitForTimeout(500); await trang.screenshot({ path: process.env.RA_ANH, fullPage: false }); }
       /* RA_DOI=360x780,683x384: đổi khung trên CÙNG màn đang mở (không mở lại), đo lại RA_JS sau mỗi lần
          đổi. Dùng cho lỗi chỉ hiện sau khi xoay máy hay kéo cửa sổ (test live #614 UI100). */
       if (process.env.RA_DOI && process.env.RA_JS) {

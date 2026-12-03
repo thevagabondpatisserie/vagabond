@@ -445,6 +445,51 @@ def xet_don(hang, ngay, hom_nay, mua, items_tho=None, tran_sl=None):
 	return None
 
 
+# v708 (anh Việt 02/12/2026): chữ Google đọc của trang /in-season đổi theo mùa.
+TEN_TIEM_SEO = "The Vagabond Pâtisserie"
+SEO_KHONG_MUA = "Bánh theo mùa · " + TEN_TIEM_SEO
+SEO_TRAN_TIEU_DE, SEO_TRAN_MO_TA, SEO_SO_NHOM = 140, 300, 3
+KHOA_DEM_SEO, SONG_DEM_SEO_GIAY = "vgb_seo_trang_mua", 120
+
+
+def _gon(v):
+	return " ".join(str(v or "").split())
+
+
+def _khong_lap(ds):
+	ra = []
+	for x in ds or ():
+		x = _gon(x)
+		if x and x not in ra:
+			ra.append(x)
+	return ra
+
+
+def seo_mua(ten_mua, cac_loai=(), cac_nhom=(), tieu_de="", mo_ta=""):
+	"""THUẦN: tiêu đề và mô tả Google đọc của trang /in-season khi một mùa đang chạy.
+
+	tieu_de, mo_ta: hai ô "Tiêu đề trên Google", "Mô tả trên Google" của Mùa vụ.
+	Ô trống thì tự ghép "Bánh <tên mùa>: <các loại bánh> · The Vagabond Pâtisserie".
+	Các loại bánh lấy từ ô Loại trên web (Panettone, Bûche); mùa không dùng ô đó
+	thì lấy tối đa ba tên Nhóm trên web; không có gì thì chỉ còn tên mùa."""
+	ten = _gon(ten_mua)
+	ds = [x for x in _khong_lap(cac_loai) if x != "Khác"] or _khong_lap(cac_nhom)[:SEO_SO_NHOM]
+	dau = ten if ten.lower().startswith("bánh") else ("Bánh " + ten if ten else "Bánh theo mùa")
+	td = _gon(tieu_de)
+	if not td:
+		td = dau + (": " + ", ".join(ds) if ds else "") + " · " + TEN_TIEM_SEO
+	mt = _gon(mo_ta)
+	if not mt:
+		mt = "%s%s tại %s, 9 Trần Cao Vân, TP.HCM. Đặt online, nhận tại tiệm hoặc giao tận nơi." % (
+			dau, " (" + ", ".join(ds) + ")" if ds else "", TEN_TIEM_SEO)
+	return {"title": td[:SEO_TRAN_TIEU_DE], "description": mt[:SEO_TRAN_MO_TA]}
+
+
+def seo_khong_mua():
+	"""THUẦN: không có mùa nào đang chạy. Mô tả rỗng là dùng mô tả chung của tiệm."""
+	return {"title": SEO_KHONG_MUA, "description": ""}
+
+
 # ------------------------------------------------------------- CHẠM HỆ
 
 def doc_mua_web():
@@ -473,6 +518,44 @@ def loai_cua_mua(doc):
 	"""{mã: loại hiệu lực} của một bản ghi Mùa vụ (xem loai_hieu_luc)."""
 	return loai_hieu_luc([{"ma": d.ma_hang, "nhom": d.get("nhom_web"), "loai": d.get("loai_web")} for d in doc.dong])
 
+
+def seo_mua_dang_chay():
+	"""Tiêu đề, mô tả của trang /in-season theo mùa đang chạy trên web (cùng cách
+	chọn mùa với tab In season), đọc thẳng, không qua bộ nhớ đệm."""
+	import frappe
+
+	from vagabond import mua_vu
+
+	doc = mua_vu.mua_cho_web()
+	if not doc:
+		return seo_khong_mua()
+	loai, ten_loai = loai_cua_mua(doc), {v: k for k, v in LOAI_THEO_O.items()}
+	web = [d for d in doc.dong if not frappe.utils.cint(d.khong_tran)]
+	return seo_mua(doc.ten_mua, [ten_loai.get(loai.get(d.ma_hang), "") for d in web],
+		[d.get("nhom_web") for d in web], doc.get("seo_tieu_de"), doc.get("seo_mo_ta"))
+
+
+def seo_trang_mua():
+	"""seo_mua_dang_chay có nhớ 2 phút vì trang nào mở cũng gọi; đọc hỏng thì trả
+	câu chung, không làm ngã trang đặt bánh."""
+	import frappe
+
+	try:
+		c = frappe.cache().get_value(KHOA_DEM_SEO)
+		if c is not None:
+			return c
+	except Exception:
+		pass
+	try:
+		ra = seo_mua_dang_chay()
+	except Exception:
+		frappe.log_error(title="Trang /in-season: không đọc được tiêu đề theo mùa", message=frappe.get_traceback())
+		return seo_khong_mua()
+	try:
+		frappe.cache().set_value(KHOA_DEM_SEO, ra, expires_in_sec=SONG_DEM_SEO_GIAY)
+	except Exception:
+		pass
+	return ra
 
 def kiem_don(hang, ngay_nhan, mua, items_tho=None, tran_sl=None):
 	"""Lúc tạo đơn web: lịch nhận, số hũ sốt và trần số lượng mỗi mã của hàng mùa
@@ -556,6 +639,12 @@ def ma_khong_dung_cu():
 	"""Các mã Panettone của mùa đang chạy: không tính vào trần dĩa, nĩa tặng."""
 	mua = doc_mua_web()
 	return {ma for ma, loai in ((mua or {}).get("loai_theo_ma") or {}).items() if loai == PANETTONE}
+
+
+def ma_buche():
+	"""v705: các mã Bûche của mùa đang chạy (trần dĩa, nĩa mặc định riêng, don_hang.DC_BO_BUCHE)."""
+	mua = doc_mua_web()
+	return {ma for ma, loai in ((mua or {}).get("loai_theo_ma") or {}).items() if loai == BUCHE}
 
 
 def sot_cho_web(doc):

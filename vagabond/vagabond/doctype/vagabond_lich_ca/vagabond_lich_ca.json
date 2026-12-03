@@ -1,0 +1,200 @@
+{
+ "actions": [],
+ "autoname": "LC-.YY.-.MM.-.#####",
+ "creation": "2026-11-30 20:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "ngay",
+  "nhan_vien",
+  "ho_ten",
+  "bo_phan",
+  "diem",
+  "ca",
+  "ten_ca",
+  "gio_vao",
+  "gio_ra",
+  "nghi_giua",
+  "cho_muon",
+  "cho_som",
+  "can_ra",
+  "he_so",
+  "loai_nv",
+  "trang_thai",
+  "phat_sinh",
+  "sec_cham",
+  "vao_luc",
+  "ra_luc",
+  "cho_xac_nhan",
+  "sua_vao",
+  "sua_ra",
+  "ly_do_sua",
+  "nguoi_sua",
+  "ban_luu"
+ ],
+ "fields": [
+  {
+   "fieldname": "ngay",
+   "fieldtype": "Date",
+   "label": "Ngày",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "nhan_vien",
+   "fieldtype": "Link",
+   "label": "Nhân viên",
+   "options": "Employee",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "ho_ten",
+   "fieldtype": "Data",
+   "label": "Họ tên"
+  },
+  {
+   "fieldname": "bo_phan",
+   "fieldtype": "Link",
+   "label": "Bộ phận",
+   "options": "Department",
+   "search_index": 1
+  },
+  {
+   "fieldname": "diem",
+   "fieldtype": "Data",
+   "label": "Điểm làm"
+  },
+  {
+   "fieldname": "ca",
+   "fieldtype": "Data",
+   "label": "Mã ca"
+  },
+  {
+   "fieldname": "ten_ca",
+   "fieldtype": "Data",
+   "label": "Ca"
+  },
+  {
+   "fieldname": "gio_vao",
+   "fieldtype": "Data",
+   "label": "Giờ vào ca"
+  },
+  {
+   "fieldname": "gio_ra",
+   "fieldtype": "Data",
+   "label": "Giờ ra ca"
+  },
+  {
+   "fieldname": "nghi_giua",
+   "fieldtype": "Int",
+   "label": "Nghỉ giữa ca (phút)"
+  },
+  {
+   "fieldname": "cho_muon",
+   "fieldtype": "Int",
+   "label": "Được phép đi muộn (phút)"
+  },
+  {
+   "fieldname": "cho_som",
+   "fieldtype": "Int",
+   "label": "Được phép về sớm (phút)"
+  },
+  {
+   "fieldname": "can_ra",
+   "fieldtype": "Check",
+   "label": "Cần chấm ra",
+   "default": "1"
+  },
+  {
+   "fieldname": "he_so",
+   "fieldtype": "Float",
+   "label": "Hệ số công",
+   "default": "1"
+  },
+  {
+   "fieldname": "loai_nv",
+   "fieldtype": "Data",
+   "label": "Loại nhân viên"
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "options": "Đăng ký\nNháp\nĐã gửi\nChờ duyệt\nĐã huỷ",
+   "default": "Nháp"
+  },
+  {
+   "fieldname": "phat_sinh",
+   "fieldtype": "Check",
+   "label": "Ca phát sinh"
+  },
+  {
+   "fieldname": "sec_cham",
+   "fieldtype": "Section Break",
+   "label": "Chấm công"
+  },
+  {
+   "fieldname": "vao_luc",
+   "fieldtype": "Datetime",
+   "label": "Chấm vào"
+  },
+  {
+   "fieldname": "ra_luc",
+   "fieldtype": "Datetime",
+   "label": "Chấm ra"
+  },
+  {
+   "fieldname": "cho_xac_nhan",
+   "fieldtype": "Check",
+   "label": "Chờ quản lý xác nhận"
+  },
+  {
+   "fieldname": "sua_vao",
+   "fieldtype": "Datetime",
+   "label": "Giờ vào quản lý sửa"
+  },
+  {
+   "fieldname": "sua_ra",
+   "fieldtype": "Datetime",
+   "label": "Giờ ra quản lý sửa"
+  },
+  {
+   "fieldname": "ly_do_sua",
+   "fieldtype": "Small Text",
+   "label": "Lý do sửa"
+  },
+  {
+   "fieldname": "nguoi_sua",
+   "fieldtype": "Link",
+   "label": "Người sửa",
+   "options": "User"
+  },
+  {
+   "fieldname": "ban_luu",
+   "fieldtype": "Int",
+   "label": "Bản lưu"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-02 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Lich Ca",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1
+  }
+ ],
+ "search_fields": "ho_ten,ngay",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "ho_ten",
+ "track_changes": 0
+}

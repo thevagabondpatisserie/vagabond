@@ -66,8 +66,10 @@ function phimThat(tai) {
   var nen = fs.readFileSync(path.join(BEP, '00-nen.js'), 'utf8');
   var i = nen.indexOf('\nfunction hopPhim(e) {'), j = nen.indexOf('\n}\n', i);
   if (i < 0 || j < 0) throw new Error('Không thấy hopPhim trong 00-nen.js');
-  return new Function('hopTren', 'hopDangSua', 'hopDong', 'tlDong', 'document', 'return (' + nen.slice(i + 1, j + 2) + ');')(
-    function () { return null; }, function () { return false; }, function () { }, function () { }, tai);
+  /* v704: hopPhim gọi vgbGiuTieuDiem sau khi bấm hộ (giữ tiêu điểm khi màn vẽ lại, có ca riêng chip_ve_lai_704);
+     ca này chỉ kiểm chọn dòng nên thay bằng hàm rỗng như các hàm hộp khác. */
+  return new Function('hopTren', 'hopDangSua', 'hopDong', 'tlDong', 'vgbGiuTieuDiem', 'document', 'return (' + nen.slice(i + 1, j + 2) + ');')(
+    function () { return null; }, function () { return false; }, function () { }, function () { }, function () { }, tai);
 }
 function bamPhim(tai, el, phim) {
   var chan = 0;

@@ -1361,7 +1361,8 @@ for _c in ("Chờ chi", "Đã chi", "Đã đối soát", "Đã huỷ / Từ ch�
 
 # --- Dong bam duoc de mo chi tiet ---
 la("moi dong co vung bam duoc", 'class="htmo"' in _kh_src, True)
-la("bam dong thi mo man chi tiet", "htChiTiet(n.getAttribute('data-ht'))" in _kh_src, True)
+# v706: mo chi tiet qua go() de nut Quay lai ve dung danh sach.
+la("bam dong thi mo man chi tiet", "var ma = n.getAttribute('data-ht'); go(function () { return htChiTiet(ma); });" in _kh_src, True)
 la("may chu co ham chi tiet phieu", "def chi_tiet(ho_so)" in _ht_src, True)
 # Nut ben trong dong phai chan noi bot, neu khong bam Chuyen khoan lai mo
 # luon ca man chi tiet.
@@ -4413,6 +4414,17 @@ def _nap_ham_vcl43():
 			"VAI_QUAN_LY", "VAI_SALES", "VAI_MKT"):
 		m = re.search(r"^%s = \{.*?\}" % re.escape(ten), src, re.S | re.M)
 		exec(compile(m.group(0), "viec_can_lam:%s" % ten, "exec"), mt, mt)
+	# v699: loai onboard lay vai tu tuyen_dung.py va onboard.py (import, mot nguon).
+	# Doc dung dong khai bao trong ma nguon, khong go lai chuoi o day.
+	_td = open("vagabond/tuyen_dung.py", encoding="utf-8").read()
+	for _hs in ("VAI_TUYEN_DUNG",):
+		exec(compile(re.search(r"^%s = .*$" % _hs, _td, re.M).group(0), "tuyen_dung:%s" % _hs, "exec"), mt, mt)
+	exec(compile(re.search(r"^QUYEN_TUYEN_DUNG = \(.*?\)", _td, re.S | re.M).group(0), "tuyen_dung:QUYEN", "exec"), mt, mt)
+	mt["QUYEN_TUYEN_DUNG_VCL"] = mt["QUYEN_TUYEN_DUNG"]
+	_ob = open("vagabond/onboard.py", encoding="utf-8").read()
+	for _hs in ("VAI_PNS", "VAI_DUYET"):
+		exec(compile(re.search(r"^%s = .*$" % _hs, _ob, re.M).group(0), "onboard:%s" % _hs, "exec"), mt, mt)
+	mt["VAI_DUYET_ONBOARD"] = mt["VAI_DUYET"]
 	m = re.search(r"^MA_TRAN = \{.*?^\}", src, re.S | re.M)
 	exec(compile(m.group(0), "viec_can_lam:MA_TRAN", "exec"), mt, mt)
 	# Che do giam doc, them 31/08/2026. `thay_duoc` goi `la_giam_doc` nen
@@ -4425,6 +4437,9 @@ def _nap_ham_vcl43():
 	# #351: loai viec giao dich danh (goi_y) di qua cong rieng o dau thay_duoc.
 	m = re.search(r"^VIEC_DICH_DANH = \(.*?\)", src, re.S | re.M)
 	exec(compile(m.group(0), "viec_can_lam:VIEC_DICH_DANH", "exec"), mt, mt)
+	# v701: loai viec tu loc theo nguoi (ho so nhan su) cung di qua cong o dau thay_duoc.
+	m = re.search(r"^VIEC_THEO_NGUOI = \(.*?\)", src, re.S | re.M)
+	exec(compile(m.group(0), "viec_can_lam:VIEC_THEO_NGUOI", "exec"), mt, mt)
 	m = re.search(r"^def la_giam_doc\(.*?(?=^def |\Z)", src, re.S | re.M)
 	exec(compile(m.group(0), "viec_can_lam:la_giam_doc", "exec"), mt, mt)
 	m = re.search(r"^def thay_duoc\(.*?(?=^def |\Z)", src, re.S | re.M)

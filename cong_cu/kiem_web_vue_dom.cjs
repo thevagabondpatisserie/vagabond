@@ -623,6 +623,31 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
       await c.close();
     }
   });
+  await test('F72 v703 Minh Vũ: mọi bánh hiện được size từ Nội dung bánh; bûche một cỡ có ô Size bánh dưới giá; bánh sinh nhật thêm dòng kích thước; trống thì ẩn',async()=>{
+    const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh'});
+    await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+    await c.route('**/api/method/vagabond.mua_vu.hang_theo_mua*',r=>r.continue({url:url+'/api/method/vagabond.mua_vu.hang_theo_mua?vgb_mua=noel'}));
+    const p=await c.newPage(); const loi=[]; p.on('pageerror',e=>loi.push(e.message));
+    await p.route('**/api/method/vagabond.noi_dung_web.cong_khai*',async r=>{
+      const d=await (await r.fetch()).json();
+      d.message.san_pham=Object.assign(d.message.san_pham||{},{NOELBU01:{kich_thuoc:'L: 24cm W: 10cm H: 5cm',khau_phan:'phù hợp 10-12 người'},
+        NOELPA01:{kich_thuoc:'Ø 15cm cao 18cm'},BAWC00139:{kich_thuoc:'Cao 10cm'}});
+      return r.fulfill({json:d});
+    });
+    await p.goto(url+'/web_moi/banh#/in-season'); await p.locator('#muaLuoi .card').first().waitFor();
+    await p.locator('#muaLuoi [data-nhom="NOELBU01"]').click(); await p.locator('#sheetMua.open').waitFor();
+    const o=p.locator('#sm-size'); await o.waitFor();
+    assert.match(await o.innerText(),/Size bánh/i); assert.match(await o.innerText(),/L: 24cm W: 10cm H: 5cm/); assert.match(await o.innerText(),/phù hợp 10-12 người/);
+    const do1=await o.evaluate(e=>({co:Math.min(...[...e.querySelectorAll('*')].map(x=>parseFloat(getComputedStyle(x).fontSize))),tran:e.scrollWidth>e.clientWidth+1}));
+    assert(do1.co>=13,'chữ ô Size bánh '+do1.co); assert.equal(do1.tran,false);
+    await p.goto(url+'/web_moi/banh#/in-season'); await p.locator('#muaLuoi .card').first().waitFor();
+    await p.locator('#muaLuoi [data-nhom="classic-panettone"]').click(); await p.locator('#sheetMua.open').waitFor();
+    assert.match(await p.locator('#sm-sizes [data-ma="NOELPA01"]').innerText(),/Ø 15cm cao 18cm/,'thẻ size nhiều cỡ có dòng kích thước');
+    assert.equal(await p.locator('#sm-sizes [data-ma="NOELPA02"] .size-kt').count(),0,'size chưa ghi thì không hiện dòng trống');
+    await p.goto(url+'/web_moi/banh#/banh/candle'); await p.locator('#sheet.open').waitFor({state:'visible'});
+    assert.match(await p.locator('#s-sizes').innerText(),/Cao 10cm/,'bánh sinh nhật cũng hiện kích thước');
+    assert.deepEqual(loi,[]); await c.close();
+  });
   await test('F42 v644 bánh có bộ nội dung web: trang bánh hiện đúng bộ ảnh và mô tả thẻ Bánh, chữ riêng từng mã cũ không đè lên',async()=>{
     const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh'});
     await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
@@ -1219,7 +1244,9 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
   await test('F65 v697 trần mỗi ngày và Ngưng nhận ngày này: ngày đủ bánh và ngày đã ngưng mờ trên lịch, bấm vào nói rõ vì sao, thêm số lượng thì ngày vừa đủ cũng mờ',async()=>{
     const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh'});
     await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
-    const iso=i=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+i);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+    /* v704: ngày tính ở node phải theo giờ Việt Nam như trình duyệt kiểm (timezoneId); giờ máy CI là UTC nên
+       từ 17:00 tới 24:00 UTC lệch một ngày và ca đọc nhầm ô lịch. */
+    const iso=i=>{const [y,m,dd]=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).split('-').map(Number);const d=new Date(Date.UTC(y,m-1,dd+i));return d.toISOString().slice(0,10);};
     /* Bûche nhận được từ ngày thứ 2 kể từ hôm nay. Ngày 5 đã nhận 2 trên trần 3, ngày 6 đã ngưng. */
     await c.route('**/api/method/vagabond.mua_vu.hang_theo_mua*',async r=>{
       const d=await (await r.fetch({url:url+'/api/method/vagabond.mua_vu.hang_theo_mua?vgb_mua=noel'})).json();
@@ -1241,6 +1268,28 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     await p.waitForFunction(()=>/chỉ còn nhận 1/.test(document.querySelector('#toast').innerText));
     assert.equal(await tat(7),false);
     assert.deepEqual(loi,[]); await c.unrouteAll({behavior:'ignoreErrors'}); await c.close();
+  });
+  await test('F66 v705 dĩa, nĩa Bûche: mặc định 10 bộ mỗi chiếc, + khoá ở 10; Marketing ghi 3 ở Nội dung bánh thì trần 3, gửi máy chủ đã kẹp',async()=>{
+    for (const [ghi, tran] of [[null, 10], ['3', 3]]) {
+      const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh'});
+      await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+      await c.route('**/api/method/vagabond.mua_vu.hang_theo_mua*',async r=>r.fulfill({json:await (await r.fetch({url:url+'/api/method/vagabond.mua_vu.hang_theo_mua?vgb_mua=noel'})).json()}));
+      if (ghi !== null) await c.route('**/api/method/vagabond.noi_dung_web.cong_khai*',async r=>{
+        const d=await (await r.fetch()).json(); d.message.san_pham=Object.assign({},d.message.san_pham,{NOELBU01:{dung_cu:ghi}}); return r.fulfill({json:d});
+      });
+      const p=await c.newPage(); const loi=[]; p.on('pageerror',e=>loi.push(e.message));
+      await p.goto(url+'/web_moi/banh#/in-season/NOELBU01'); await p.locator('#sheetMua.open').waitFor();
+      await p.locator('#sm-cta').click(); await p.waitForURL(/#\/in-season$/); await p.locator('#bar .go').click(); await p.locator('#checkout.open').waitFor();
+      await p.locator('#c-dc').waitFor({state:'visible'});
+      assert.match(await p.locator('#c-dc .dc-tran').innerText(),new RegExp('Tối đa '+tran+' bộ cho giỏ hiện tại'),'câu trần đúng số của giỏ');
+      assert.doesNotMatch(await p.locator('#c-dc .dc-tran').innerText(),/12cm/,'không còn câu theo cm');
+      const them=p.locator('#c-dc-dia button[aria-label="Thêm 1"]');
+      for (let i=0;i<tran;i++) await them.click();
+      assert.equal(await p.locator('#c-dc-dia output').innerText(),String(tran));
+      assert.equal(await them.isDisabled(),true,'+ khoá ở trần');
+      await p.locator('#c-dc-dia .dc-het').waitFor();
+      assert.deepEqual(loi,[]); await c.close();
+    }
   });
   assert.deepEqual(errors,[]);
   console.log(`${passed} ca DOM đạt`);

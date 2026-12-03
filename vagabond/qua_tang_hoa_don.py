@@ -147,6 +147,15 @@ def loi_phieu(phieu, khach_don, hoa_don_dang_lam=None):
 			% (k_don or "để trống", p.get("name") or "", k_phieu)
 		)
 
+	# v709 (#644): phiếu đã lên đơn tặng trên Pancake thì hoá đơn của món quà
+	# về theo đơn đó. Lập thêm hoá đơn tay là hai chứng từ cho một món quà.
+	don = str(p.get("don_pancake") or "").strip()
+	if don or str(p.get("don_trang_thai") or "").strip():
+		ra.append(
+			"Phiếu tặng quà %s đã lên đơn tặng%s trên Pancake nên không lập "
+			"hoá đơn quà tặng tay nữa. Hoá đơn của món quà về theo đơn đó."
+			% (p.get("name") or "", (" " + don) if don else ""))
+
 	tt = str(p.get("tt_tang") or "").strip()
 	hd_cu = str(p.get("hoa_don") or "").strip()
 	if tt == TT_DA_TANG or hd_cu:
@@ -352,7 +361,8 @@ def _nap_phieu(ma):
 		return None
 	r = frappe.db.get_value(
 		DT_PHIEU, ma,
-		["name", "dot", "khach", "ten_khach", "tt_tang", "huy", "hoa_don"],
+		["name", "dot", "khach", "ten_khach", "tt_tang", "huy", "hoa_don",
+			"don_pancake", "don_trang_thai"],
 		as_dict=True,
 	)
 	if not r:

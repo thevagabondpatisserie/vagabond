@@ -241,3 +241,357 @@ Từ khoá: hạn lưu hồ sơ, xoá hồ sơ ứng viên, dữ liệu cá nhâ
 **Lưu ý**
 - Người đã nhận việc không bị xoá.
 - Ứng viên xin xoá sớm thì báo giám đốc. Việc này do giám đốc quyết.
+
+## Đề xuất onboard người mới và gửi Phòng Nhân sự
+Từ khoá: onboard, nhận việc, gửi Adecco, Phòng Nhân sự, lương thử việc, 85%, thử việc 2 tháng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý được xem Tuyển dụng; Kế toán, giám đốc duyệt | Tuyển dụng (/tuyen-dung), mở hồ sơ ứng viên | [[Đề xuất onboard]] [[Duyệt]] [[Gửi Phòng Nhân sự]] |
+
+Thay tin nhắn onboard gõ tay. Hệ thống điền sẵn 8 mục từ hồ sơ ứng viên và vị trí tuyển.
+
+**Các bước**
+1. Ứng viên ở Đề nghị nhận việc hoặc Đã nhận việc: bấm [[Đề xuất onboard]] ngay trên thẻ ở danh sách, hoặc dưới tên ở trang chi tiết.
+2. Ghi trưởng bộ phận, ngày bắt đầu, lương, phụ cấp; bấm [[Đề xuất onboard]].
+3. Kế toán hoặc giám đốc mở Việc cần làm, bấm [[Duyệt]] hoặc [[Trả lại]] kèm lý do.
+4. Duyệt xong, xem trước email, bấm [[Gửi Phòng Nhân sự]] (hoặc [[Chép để dán Zalo]]).
+5. Phòng Nhân sự bấm [[Duyệt onboard]]. Chưa có tài khoản Phòng Nhân sự thì Kế toán hoặc giám đốc bấm [[Ghi nhận Nhân sự đã duyệt]] theo email trả lời.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Còn thiếu: ... | Điền đủ rồi đề xuất lại |
+| Chưa có email Phòng Nhân sự. | Điền ở Cài đặt nhân sự |
+| Phiếu đã đề xuất: đổi ... | Bấm [[Đề xuất onboard]] để duyệt lại, rồi [[Gửi bản cập nhật]] |
+
+**Lưu ý**
+- Phiếu có lương: chỉ quản lý tuyển dụng, Kế toán, giám đốc, Phòng Nhân sự mở được.
+- Phòng Nhân sự duyệt xong thì ứng viên tự sang Đã nhận việc.
+- Chip [[Chưa onboard]] trên danh sách lọc người còn sót; nhãn đỏ Gửi chưa được là email lỗi.
+
+## Cài đặt nhân sự: email Phòng Nhân sự và thử việc mặc định
+Từ khoá: cài đặt nhân sự, email Phòng Nhân sự, Adecco, tài khoản Phòng Nhân sự, lương thử việc mặc định, thời gian thử việc
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc | Nhân sự, Cài đặt nhân sự (/cai-dat-nhan-su) | [[Lưu cài đặt]] |
+
+Một chỗ đặt nơi nhận email onboard và số mặc định của phiếu onboard.
+
+**Các bước**
+1. Mở Nhân sự, bấm ô Cài đặt nhân sự.
+2. Ghi email Phòng Nhân sự, mỗi dòng một địa chỉ. Bật hoặc tắt Đồng gửi email Kế toán.
+3. Có tài khoản Phòng Nhân sự thì bấm ô Tài khoản Phòng Nhân sự và chọn trong danh sách.
+4. Lương thử việc và thời gian thử việc: để trống là dùng mặc định 85% và 2 tháng; ghi 0 tháng là không thử việc.
+5. Bấm [[Lưu cài đặt]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Email Phòng Nhân sự chưa đúng | Sửa địa chỉ được nêu |
+| Tài khoản này chưa có chức vụ VGB - Phòng Nhân sự | Quản trị hệ thống gán chức vụ trong Quản lý người dùng rồi chọn lại |
+
+**Lưu ý**
+- Danh sách tài khoản chỉ hiện tài khoản mang chức vụ VGB - Phòng Nhân sự.
+- Đổi số mặc định chỉ áp cho phiếu mới, phiếu đã lập giữ số của nó.
+
+## Hoàn thiện hồ sơ nhân sự của người mới
+Từ khoá: hồ sơ nhân sự, người mới, căn cước, CCCD, tài khoản nhận lương, bằng THPT, sơ yếu lý lịch, giấy khám sức khoẻ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người mới (sau khi Phòng Nhân sự duyệt onboard) | Hồ sơ nhân sự của tôi (/ho-so-nhan-su), hoặc Việc cần làm | [[Tôi đã đọc và đồng ý]] [[Lưu phần này]] [[Gửi duyệt]] |
+
+Phòng Nhân sự duyệt onboard thì hệ thống tạo tài khoản app và gửi email mời. Người mới tự điền 5 phần thay cho gửi giấy tờ qua Zalo.
+
+**Các bước**
+1. Mở email mời, bấm Đặt mật khẩu, rồi Mở hồ sơ nhân sự.
+2. Đọc lời đồng ý, bấm [[Tôi đã đọc và đồng ý]] (cần trước khi tải giấy tờ).
+3. Bấm từng phần, điền rồi bấm [[Lưu phần này]]. Lưu dở được.
+4. Căn cước: chụp mặt trước, mặt sau. Hệ thống tự nén và đặt tên theo họ tên.
+5. Đủ phần bắt buộc thì nút [[Gửi duyệt]] sáng lên, bấm để gửi Phòng Nhân sự.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Đọc và bấm Đồng ý ... trước khi tải giấy tờ | Bấm [[Tôi đã đọc và đồng ý]] ở màn Hồ sơ nhân sự |
+| Ảnh căn cước chỉ nhận ảnh chụp | Chụp ảnh, không dùng PDF |
+| Phần này không mở để sửa | Hồ sơ đang chờ duyệt, hoặc phần đó không bị trả lại |
+
+**Lưu ý**
+- Giấy tờ chỉ người đó, Phòng Nhân sự và giám đốc xem được. Quản lý chỉ thấy trạng thái.
+- Hệ thống nhắc trong Việc cần làm trước ngày đi làm và báo quản lý tuyển dụng.
+
+## Duyệt hồ sơ nhân sự người mới
+Từ khoá: duyệt hồ sơ, trả lại hồ sơ, Phòng Nhân sự, hồ sơ Nhân viên, giấy tờ hết hạn, xoá giấy tờ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Phòng Nhân sự; chưa có tài khoản Phòng Nhân sự thì giám đốc | Việc cần làm, Hồ sơ nhân sự chờ duyệt | [[Duyệt hồ sơ]] [[Trả lại]] |
+
+**Các bước**
+1. Mở Việc cần làm, bấm dòng Hồ sơ nhân sự chờ duyệt.
+2. Bấm từng phần để xem; bấm [[Xem]] để mở ảnh căn cước, bằng cấp.
+3. Đúng hết: bấm [[Duyệt hồ sơ]]. Hệ thống khoá hồ sơ và tạo hồ sơ Nhân viên.
+4. Cần sửa: bấm [[Trả lại]], chọn phần cần sửa, ghi lý do. Người mới chỉ sửa đúng phần đó.
+
+**Lưu ý**
+- Email mời gửi chưa được thì bấm [[Gửi lại email mời]].
+- Giấy khám sức khoẻ, chứng chỉ sắp hết hạn hiện trong Việc cần làm.
+- Hồ sơ Nhân viên ghi nghỉ việc đủ số ngày giữ (mặc định 30) thì hệ thống tự xoá ảnh và tệp giấy tờ.
+
+## Cài đặt nhân sự: mục hồ sơ bắt buộc, ẩn và nén ảnh
+Từ khoá: cài đặt hồ sơ nhân sự, mục bắt buộc, ẩn mục, nén ảnh, nhắc hoàn thiện hồ sơ, giữ giấy tờ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc | Nhân sự, Cài đặt nhân sự, nhóm Hồ sơ nhân sự | [[Lưu cài đặt]] |
+
+**Các bước**
+1. Bấm từng mục (ví dụ Giấy khám sức khoẻ), chọn Bắt buộc, Không bắt buộc hoặc Ẩn.
+2. Ghi cạnh dài và dung lượng ảnh, số ngày nhắc, số ngày giữ giấy tờ sau khi nghỉ việc.
+3. Bấm [[Lưu cài đặt]].
+
+**Lưu ý**
+- Ô để trống dùng mặc định: 1.600 điểm ảnh, 500 KB, nhắc 1 ngày, giữ 30 ngày, nhắc hết hạn 30 ngày.
+- Ghi 0 ngày nhắc là không nhắc. Ngày sinh luôn bắt buộc vì hồ sơ Nhân viên cần.
+
+## Đánh giá thử việc và báo Phòng Nhân sự ký hợp đồng
+Từ khoá: thử việc, đánh giá thử việc, pass thử việc, đạt thử việc, ký hợp đồng chính thức, kết thúc thử việc, Adecco, Phòng Nhân sự
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Trưởng bộ phận đã đề xuất onboard chấm; Kế toán, giám đốc duyệt; Phòng Nhân sự xác nhận | Việc cần làm, dòng Đánh giá thử việc; Nhân sự, Nhân viên | [[Gửi duyệt]] [[Duyệt]] [[Gửi Phòng Nhân sự]] [[Đã ký hợp đồng]] |
+
+Trước ngày hết thử việc 7 ngày (đổi ở Cài đặt nhân sự), phiếu vào Việc cần làm của người đề xuất onboard.
+
+**Các bước**
+1. Mở Việc cần làm, bấm dòng Đánh giá thử việc.
+2. Chấm từng tiêu chí 1 tới 5 điểm, ghi nhận xét.
+3. Chọn Đạt (ngày hợp đồng, lương, thời hạn) hoặc Không đạt (ngày làm cuối), bấm [[Gửi duyệt]].
+4. Kế toán hoặc giám đốc bấm [[Duyệt]] hoặc [[Trả lại]] kèm lý do.
+5. Xem trước email, bấm [[Gửi Phòng Nhân sự]].
+6. Phòng Nhân sự bấm [[Đã ký hợp đồng]]. Chưa có tài khoản Phòng Nhân sự thì Kế toán, giám đốc bấm [[Ghi nhận đã ký hợp đồng]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Chấm đủ ... tiêu chí | Chấm hết các tiêu chí rồi gửi lại |
+| Ghi nhận xét ... | Không đạt hoặc có tiêu chí dưới 3 điểm thì ghi nhận xét |
+| Phiếu đã gửi duyệt ... | Bấm [[Sửa đánh giá]] rồi [[Gửi duyệt lại]] |
+
+**Lưu ý**
+- Chỉ có Đạt hoặc Không đạt: luật cho thử việc một lần, không gia hạn.
+- Email không có điểm, nhận xét. Hồ sơ Nhân viên ghi ngày chính thức hoặc ngày nghỉ.
+- Người mới thấy kết quả ở Hồ sơ nhân sự của tôi.
+- Đánh giá sớm: Nhân sự, Nhân viên, chạm tên, [[Đánh giá thử việc sớm]].
+
+## Nhân viên: danh sách, thử việc sắp hết
+Từ khoá: nhân viên, danh sách nhân viên, thử việc sắp hết, quá hạn đánh giá, chính thức, đã nghỉ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc, Phòng Nhân sự | Nhân sự, Nhân viên (/nhan-vien) | Chip trạng thái, chạm tên người |
+
+Một danh sách mọi người có hồ sơ trên app. Không hiện lương, giấy tờ.
+
+**Các bước**
+1. Chọn chip Trạng thái (Đang làm, Thử việc, Chính thức, Đã nghỉ), Bộ phận, Ngày vào làm; gõ tên vào ô tìm.
+2. Bấm ô [[Sắp hết thử việc]] (7 ngày tới) hoặc [[Quá hạn đánh giá]] để lọc người cần lo trước.
+3. Chạm tên người: mở hồ sơ nhân sự, đánh giá thử việc hoặc phiếu onboard.
+
+**Lưu ý**
+- Người mới có trong danh sách khi Phòng Nhân sự đã duyệt onboard. Nhân viên đang làm có sau khi chuyển hồ sơ từ iPOS HRM.
+- Hồ sơ có giấy tờ chỉ Phòng Nhân sự và giám đốc mở được; Kế toán thấy trạng thái.
+
+## Cài đặt nhân sự: tiêu chí và nhắc đánh giá thử việc
+Từ khoá: cài đặt thử việc, tiêu chí đánh giá, nhắc đánh giá thử việc
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc | Nhân sự, Cài đặt nhân sự, nhóm Thử việc | [[Lưu cài đặt]] |
+
+**Các bước**
+1. Ghi số ngày nhắc đánh giá trước khi hết thử việc (0 tới 30).
+2. Ghi tiêu chí, mỗi dòng một tiêu chí, tối đa 8.
+3. Bấm [[Lưu cài đặt]].
+
+**Lưu ý**
+- Để trống dùng mặc định: 7 ngày; 5 tiêu chí (chuyên môn, chuyên cần, tuân thủ quy trình và vệ sinh an toàn thực phẩm, thái độ, phối hợp).
+- Phiếu đã chấm giữ tiêu chí lúc chấm.
+
+## Chuyển hồ sơ nhân viên đang làm từ iPOS HRM
+Từ khoá: chuyển hồ sơ, iPOS HRM, nhân viên cũ, xuất excel, mời tạo tài khoản
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Phòng Nhân sự, giám đốc | Nhân sự, Nhân viên, nút Chuyển hồ sơ từ iPOS HRM | [[Chọn tệp Excel]], [[Chuyển thật]] |
+
+**Các bước**
+1. Trên iPOS HRM vào Nhân viên, Danh sách nhân viên, bấm Xuất Excel.
+2. Trên app mở Nhân viên, bấm [[Chuyển hồ sơ từ iPOS HRM]], bấm [[Chọn tệp Excel]] và chọn tệp vừa xuất. Hệ thống chạy thử, chưa ghi gì.
+3. Xem chip Sẽ tạo, Đã có, Bỏ qua. Chọn bộ phận trên app cho từng bộ phận iPOS (ô viền đỏ là chưa chọn). Bỏ tích người không muốn chuyển.
+4. Bấm [[Chuyển thật]] rồi xác nhận.
+5. Người chưa có tài khoản app: chạm tên ở Nhân viên, chọn [[Mời tạo tài khoản app]].
+
+**Lưu ý**
+- Không chuyển lương, dân tộc, tôn giáo. Không sửa gì bên iPOS. Tệp không lưu lên app.
+- Chạy lại cùng tệp không tạo trùng; người đã có trên app không bị ghi đè.
+- Mỗi người nhận việc Kiểm tra và bổ sung hồ sơ nhân sự trong Việc cần làm.
+- Người còn thử việc trên iPOS: trước khi chuyển, lọc Đang thử việc trên iPOS và ghi lại số người. Sau khi chuyển, họ hiện chip vàng Thử việc iPOS (hoặc Chưa rõ thử việc), KHÔNG hiện Chính thức, không có phiếu đánh giá, không gửi email.
+
+## Ghi nhận hết thử việc của người chuyển từ iPOS
+Từ khoá: thử việc iPOS, ghi nhận chính thức, hết thử việc, người cũ thử việc
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Phòng Nhân sự (chưa có tài khoản Phòng Nhân sự thì Kế toán, giám đốc) | Nhân sự, Nhân viên, chip Thử việc | [[Ghi nhận đã chính thức]], [[Ghi nhận đã nghỉ việc]] |
+
+**Các bước**
+1. Việc cần làm có dòng Theo dõi thử việc trên iPOS cho từng người. Phòng Nhân sự theo dõi tới hết kỳ trên iPOS theo điều kiện cũ.
+2. Khi iPOS hết kỳ: mở Nhân viên, chạm tên người có chip Thử việc iPOS.
+3. Chọn [[Ghi nhận đã chính thức]] (hoặc [[Ghi nhận đã nghỉ việc]]), chọn ngày theo iPOS, xác nhận.
+
+**Lưu ý**
+- Hệ thống không tự đổi số ca, số giờ thành ngày và không tự chuyển Chính thức.
+- Ghi nhận không gửi email, không tạo phiếu đánh giá. Dòng việc tự hết sau khi ghi nhận.
+
+## Chấm công: vào ca, ra ca
+Từ khoá: chấm công, vào ca, ra ca, wifi công ty, định vị, chụp ảnh, thiết bị mới
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Trang chủ, Của tôi, Chấm công (/cham-cong) | [[Vào ca]], [[Ra ca]] |
+
+**Các bước**
+1. Lần đầu: đọc Đồng ý dữ liệu chấm công, tích các ô đồng ý, bấm [[Xác nhận và tiếp tục]].
+2. Kết nối Wifi công ty, bấm nút tròn [[Vào ca]], chụp một ảnh. Cuối ca bấm [[Ra ca]].
+3. Ba chip dưới nút phải xanh: Wifi công ty, Đúng vị trí, Thiết bị đúng. Chip đỏ có dòng hướng dẫn ngay bên dưới.
+
+**Lưu ý**
+- Không đồng ý chụp ảnh vẫn chấm được; mỗi lượt quản lý xác nhận.
+- Đổi điện thoại thì lượt đầu gửi quản lý duyệt thiết bị.
+- Chấm khi chưa có ca trong lịch thành Ca phát sinh, chờ quản lý duyệt. Hai ca liền nhau thì tự vào ca sau.
+- Quên chấm thì bấm [[Bổ sung công]].
+- Tài khoản chưa nối hồ sơ nhân viên vẫn thấy nút [[Vào ca]] nhưng nút mờ, có câu nhờ Phòng Nhân sự nối hồ sơ.
+
+## Đăng ký ca
+Từ khoá: đăng ký ca, chọn ca, ca muốn làm, đăng ký lịch, nhận đăng ký
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên; người phụ trách nhận | Trang chủ, Của tôi, Đăng ký ca (/dang-ky-ca); Nhân sự, Xếp lịch | [[Gửi đăng ký]], [[Nhận]], [[Nhận hết]] |
+
+**Các bước**
+1. Nhân viên mở Đăng ký ca (hoặc nút Đăng ký ca ở màn Chấm công, Lịch làm việc). Màn mở sẵn tuần sau.
+2. Chạm các ca muốn làm ở từng ngày, bấm [[Gửi đăng ký]]. Gửi lại thì danh sách mới thay danh sách cũ.
+3. Người phụ trách mở Xếp lịch: ca nhân viên đăng ký hiện ở mục ĐĂNG KÝ, CHƯA NHẬN. Bấm [[Nhận]] từng người hoặc [[Nhận hết]] cả tuần.
+4. Bấm [[Gửi lịch cả tuần]] như cũ. Nhân viên thấy ca trong Lịch làm việc và chấm công theo ca đó.
+
+**Lưu ý**
+- Đăng ký chưa phải lịch: chưa nhận và gửi lịch thì chưa chấm công theo ca đó.
+- Đăng ký trước ngày làm ít nhất 1 ngày (Kế toán đổi ở Cài đặt chấm công, nhóm Yêu cầu và duyệt, mục Đăng ký ca). Ngày qua hạn có chip Qua hạn.
+- Ngày đã được duyệt nghỉ hoặc ca trùng giờ với lịch đã có thì không đăng ký được.
+
+## Lịch làm việc và gửi yêu cầu
+Từ khoá: lịch làm việc, xin nghỉ, xin đi muộn, xin về sớm, đổi ca, nhờ làm thay, bổ sung công, phép năm
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên có hồ sơ | Của tôi, Lịch làm việc (/lich-lam-viec) | [[Xin nghỉ ngày]], [[Gửi quản lý duyệt]] |
+
+**Các bước**
+1. Xem ca theo chip Tuần này, Tuần sau, Cả tháng.
+2. Chạm một ca, chọn Xin nghỉ ca, Xin đi muộn, Xin về sớm, Đổi ca, Nhờ làm thay hoặc Bổ sung công.
+3. Chọn bằng chip, ghi lý do, bấm [[Gửi quản lý duyệt]].
+4. Xem kết quả ở chip Yêu cầu của tôi. Đổi ca, Nhờ làm thay thì người kia bấm [[Đồng ý]] ở chip Chờ tôi đồng ý trước.
+
+**Lưu ý**
+- Xin đi muộn, Xin về sớm mặc định tối đa 3 lần mỗi tháng.
+- Yêu cầu chưa duyệt thì bấm [[Huỷ yêu cầu]] được.
+
+## Duyệt yêu cầu nhân sự
+Từ khoá: duyệt yêu cầu, duyệt nghỉ, duyệt đổi ca, ca phát sinh, thiết bị mới, ảnh khuôn mặt, xác nhận lượt chấm
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người phụ trách bộ phận, phụ trách quầy, Kế toán, giám đốc | Nhân sự, Duyệt (/duyet-nhan-su) | [[Duyệt]], [[Từ chối]] |
+
+**Các bước**
+1. Chọn chip Chờ duyệt, loại yêu cầu, khoảng ngày.
+2. Đọc thẻ: phép còn, số lần trong tháng, lý do, cảnh báo ca thiếu người.
+3. Bấm [[Duyệt]] hoặc [[Từ chối]] (phải ghi lý do).
+
+**Lưu ý**
+- Đổi ca, Nhờ làm thay cần hai cấp: người phụ trách rồi Kế toán hoặc giám đốc.
+- Không tự duyệt yêu cầu của mình. Hai người bấm cùng lúc chỉ ghi một lượt.
+
+## Xếp lịch làm việc theo tuần
+Từ khoá: xếp lịch, xếp ca, chép tuần trước, gửi lịch, ca thiếu người
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người phụ trách bộ phận, Kế toán, giám đốc | Nhân sự, Xếp lịch (/xep-lich) | [[Thêm người]], [[Gửi lịch cả tuần]] |
+
+**Các bước**
+1. Chọn điểm làm, bộ phận, tuần. Chấm đỏ dưới ngày là còn ca thiếu người.
+2. Chạm ngày, bấm [[Thêm người]] ở từng ca; bấm dấu × để bỏ người.
+3. Hoặc bấm [[Chép tuần trước]].
+4. Bấm [[Gửi lịch cả tuần]]: nhân viên thấy ca trong Lịch làm việc.
+
+**Lưu ý**
+- Chưa gửi là nháp, nhân viên chưa thấy.
+- Người đã duyệt nghỉ hoặc đã có ca cùng giờ không thêm được.
+
+## Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
+Từ khoá: bảng chấm công, bảng công tháng, sửa giờ chấm, khoá kỳ, xuất bảng công
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý, Kế toán, giám đốc | Nhân sự, Bảng chấm công (/bang-cham-cong) | [[Khoá kỳ tháng]], [[Xuất gửi Phòng Nhân sự]] |
+
+**Các bước**
+1. Chip Hôm nay: bấm ô Đã vào, Đi muộn, Chưa chấm, Nghỉ phép để lọc.
+2. Chạm một người để sửa giờ (ghi lý do). Giờ sửa dùng để tính công.
+3. Chip Tháng: mặc định chỉ người Cần xem. Hàng Kỳ công chọn tháng (tháng này và ba tháng trước), đầu tháng mới vẫn khoá được tháng trước. Kế toán bấm [[Khoá kỳ tháng]] rồi [[Xuất gửi Phòng Nhân sự]].
+
+**Lưu ý**
+- Tệp xuất có công, giờ, đi muộn, về sớm, quên chấm, nghỉ; không có ảnh, vị trí, lương.
+
+## Cài đặt chấm công: điểm làm, ca, loại nghỉ, người phụ trách
+Từ khoá: cài đặt chấm công, điểm làm, địa chỉ mạng, ca làm việc, loại nghỉ, người phụ trách
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc | Nhân sự, Cài đặt chấm công (/cai-dat-cham-cong) | [[Lấy mạng đang dùng]], [[Lấy vị trí ở đây]], [[Xong mục này]], [[Lưu bộ phận]] |
+
+**Các bước**
+1. Điểm làm: thêm điểm, ghi Tên Wifi. Đứng tại điểm đó, bắt Wifi công ty, bấm [[Lấy mạng đang dùng]]: địa chỉ mạng hiện ngay dưới ô Tên Wifi. Bấm [[Lấy vị trí ở đây]] hoặc dán tọa độ chép từ Google Maps vào ô Tọa độ; bản đồ nhỏ và nút Mở trên Google Maps hiện để đối chiếu. Bấm [[Xong mục này]].
+2. Ca làm việc: thêm ca, giờ vào, giờ ra, số người cần, bộ phận, bấm [[Xong mục này]].
+3. Loại nghỉ: số ngày mỗi năm, tối đa mỗi tháng.
+4. Bộ phận: bấm [[+ Thêm bộ phận]] hoặc chạm một bộ phận để đổi tên, chọn người phụ trách, thêm hay bỏ người thuộc bộ phận, bấm [[Lưu bộ phận]].
+
+**Lưu ý**
+- Mặc định theo iPOS: chấm sớm 60 phút, ra muộn 60 phút, giờ quản lý sửa dùng để tính công.
+- Ô để trống là không giới hạn; 0 là không cho.
+- Trình duyệt trên điện thoại không đọc được tên Wifi, nên tên Wifi là ô tự ghi; hệ thống kiểm bằng địa chỉ mạng.
+- Bấm Back ở một mục (ví dụ một ca) là về danh sách nhóm đó, Back nữa là về Cài đặt chấm công.
+- Thêm người vào bộ phận là chuyển người đó khỏi bộ phận cũ, đổi cả hồ sơ nhân viên và tài khoản app (phiếu sản xuất người đó thấy theo bộ phận mới). Bộ phận còn người thì không ngừng dùng được.
+
+## Quyền nhân sự: ai được dùng nút nào
+Từ khoá: quyền nhân sự, phân quyền, ai được duyệt, gán quyền, quyền xếp lịch, quyền bảng công
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc | Nhân sự, Quyền nhân sự (/quyen-nhan-su) | [[+ Gán quyền cho một người]], [[Lưu quyền]], [[Bỏ hết quyền]] |
+
+**Các bước**
+1. Bấm [[+ Gán quyền cho một người]], chọn tài khoản.
+2. Bật các nút người đó được dùng: Duyệt yêu cầu, Xếp lịch, Bảng chấm công, Nhân viên.
+3. Phạm vi: Toàn tiệm, hoặc Chọn bộ phận để chỉ xử lý người của các bộ phận đó. Bấm [[Lưu quyền]].
+
+**Lưu ý**
+- Kế toán, giám đốc, Phòng Nhân sự luôn có mọi nút.
+- Người phụ trách bộ phận, phụ trách quầy (chọn ở Cài đặt chấm công) vẫn có Duyệt, Xếp lịch, Bảng chấm công của nơi mình.
+- Bảng chấm công gán ở đây xem và sửa giờ được; khoá kỳ và xuất vẫn chỉ Kế toán.

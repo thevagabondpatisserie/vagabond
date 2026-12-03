@@ -59,7 +59,7 @@ async function scrRecvList() {
   function tabsHtml() {
     return '<div class="vtb">' + TB.map(function (t) {
       return '<div class="vt' + (rcv.tab === t.k ? ' on' : '') + '" data-tb="' + t.k + '">' +
-        h(t.ten) + (dem[t.k] ? ' <b>' + dem[t.k] + '</b>' : '') + '</div>';
+        h(t.ten) + (dem[t.k] != null ? ' <b>' + dem[t.k] + '</b>' : '') + '</div>';
     }).join('') + '</div>';
   }
   /* Danh sách đơn mua còn nợ hàng. Trễ hẹn lên đầu, vì đó là chuyến hàng
@@ -775,33 +775,89 @@ async function scrNhpDon(don) {
 }
 
 /* ---------- 14. Dang nhap - Tai khoan ---------- */
-function scrLogin() {
+/* v700 (anh Viet 29/11): man dang nhap co hai che do tach rieng.
+   - Dang nhap: email, mat khau, nut Dang nhap, dong Quen mat khau.
+   - Lay lai mat khau: CHI mot o email (dien san email da go o che do kia), nut Gui thu dat lai,
+     dong Quay lai dang nhap. Gui xong thi thay ca form bang cau bao da gui, khong de o mat khau
+     nam canh cau bao nhu truoc (nguoi dung tuong phai go mat khau).
+   lgDoi(che_do) ve lai the theo che do; email giu qua lai giua hai che do. */
+var LG_EMAIL = '';
+function lgPost(url, body) {
+  var hd = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
+  try { if (window.frappe && frappe.csrf_token) hd['X-Frappe-CSRF-Token'] = frappe.csrf_token; } catch (e) { }
+  return fetch(url, { method: 'POST', headers: hd, credentials: 'same-origin', body: JSON.stringify(body) });
+}
+function scrLogin(cheDo) {
+  var quen = cheDo === 'quen';
+  var the = quen ?
+    '<div class="dn-t">Lấy lại mật khẩu</div>' +
+    '<div class="dn-m">Nhập email đăng nhập của bạn. App gửi thư có đường dẫn để bạn tự đặt mật khẩu mới.</div>' +
+    '<label class="lgl" for="lgQE">Email đăng nhập</label>' +
+    '<input class="lgi" id="lgQE" type="email" inputmode="email" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="email@vagabond" value="' + h(LG_EMAIL) + '">' +
+    '<div class="lge" id="lgE" role="alert"></div>' +
+    '<button class="btn" id="lgQGo">Gửi thư đặt lại mật khẩu</button>' +
+    '<button type="button" class="lgfp" id="lgQVe">Quay lại đăng nhập</button>'
+    :
+    '<label class="lgl" for="lgU">Tài khoản (email)</label>' +
+    '<input class="lgi" id="lgU" type="email" inputmode="email" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="email@vagabond" value="' + h(LG_EMAIL) + '">' +
+    '<label class="lgl" for="lgP">Mật khẩu</label>' +
+    '<input class="lgi" id="lgP" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu">' +
+    '<div class="lge" id="lgE" role="alert"></div>' +
+    '<button class="btn" id="lgGo">Đăng nhập</button>' +
+    '<button type="button" class="lgfp" id="lgFp">Quên mật khẩu?</button>';
   root.innerHTML =
     '<div class="lgw"><div class="lgb">' +
       '<img class="lgo" src="/files/vagabond_logo_print.png" alt="The Vagabond Pâtisserie">' +
-      '<div class="lgc">' +
-        '<div class="lgl">Tài khoản (email)</div>' +
-        '<input class="lgi" id="lgU" type="email" inputmode="email" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="email@vagabond">' +
-        '<div class="lgl">Mật khẩu</div>' +
-        '<input class="lgi" id="lgP" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu">' +
-        '<div class="lge" id="lgE"></div>' +
-        '<button class="btn" id="lgGo">Đăng nhập</button>' +
-        '<div class="lgfp" id="lgFp">Quên mật khẩu?</div>' +
-      '</div>' +
-      '<div class="lgf">Ứng dụng nghiệp vụ nội bộ<br>Chưa có mật khẩu thì bấm dòng Quên mật khẩu ở trên.</div>' +
+      '<div class="lgc" id="lgC">' + the + '</div>' +
+      '<div class="lgf">Ứng dụng nghiệp vụ nội bộ' + (quen ? '' : '<br>Chưa có mật khẩu thì bấm dòng Quên mật khẩu ở trên.') + '</div>' +
     '</div></div>';
-  var iu = document.getElementById('lgU'), ip = document.getElementById('lgP'), ie = document.getElementById('lgE');
+  var ie = document.getElementById('lgE');
   function fail(m) { ie.textContent = m || ''; }
   var running = 0;
+  if (quen) {
+    var qe = document.getElementById('lgQE');
+    qe.oninput = function () { LG_EMAIL = qe.value; };
+    var gui = async function () {
+      if (running) return;
+      var em = (qe.value || '').trim();
+      LG_EMAIL = em;
+      if (!em) { qe.focus(); return fail('Nhập email đăng nhập của bạn.'); }
+      fail(''); running = 1; busy(1);
+      try {
+        var rr = await lgPost('/api/method/frappe.core.doctype.user.user.reset_password', { user: em });
+        running = 0; busy(0);
+        /* v704 (Codex #631 UI106): Frappe v16 CỐ Ý trả cùng một câu dù email có tài khoản hay không (chống dò
+           tài khoản), nên app không được khẳng định "đã gửi". Báo có điều kiện, chỉ bước tiếp theo. 404, 417 từ
+           máy chủ cũ cũng báo cùng câu, không nói email có hay không có tài khoản. */
+        if (rr.ok || rr.status === 404 || rr.status === 417) {
+          document.getElementById('lgC').innerHTML =
+            '<div class="dn-t">Đã nhận yêu cầu</div>' +
+            '<div class="dn-m" id="lgQOk">Nếu <b>' + h(em) + '</b> là email đăng nhập của một tài khoản đang dùng, thư đặt lại mật khẩu sẽ tới trong vài phút. Mở thư (xem cả mục thư rác), bấm đường dẫn trong thư rồi đặt mật khẩu mới.</div>' +
+            '<div class="dn-m" id="lgQKhong">Không thấy thư sau 10 phút: kiểm tra lại địa chỉ vừa nhập, hoặc nhờ quản lý kiểm tài khoản của bạn.</div>' +
+            '<button class="btn" id="lgQVe">Quay lại đăng nhập</button>' +
+            '<button type="button" class="lgfp" id="lgQLai">Nhập lại email</button>';
+          document.getElementById('lgQVe').onclick = function () { scrLogin(); };
+          document.getElementById('lgQLai').onclick = function () { scrLogin('quen'); };
+          return;
+        }
+        if (rr.status === 429) return fail('Đã gửi quá số lần cho phép trong một giờ. Chờ một lúc rồi thử lại.');
+        fail('Chưa gửi được thư (mã ' + rr.status + '), báo quản trị viên giúp.');
+      } catch (e) { running = 0; busy(0); fail('Lỗi kết nối, kiểm tra mạng rồi thử lại.'); }
+    };
+    document.getElementById('lgQGo').onclick = gui;
+    qe.onkeydown = function (e) { if (e.key === 'Enter') gui(); };
+    document.getElementById('lgQVe').onclick = function () { scrLogin(); };
+    return;
+  }
+  var iu = document.getElementById('lgU'), ip = document.getElementById('lgP');
+  iu.oninput = function () { LG_EMAIL = iu.value; };
   async function doLogin() {
     if (running) return;
     var usr = (iu.value || '').trim(), pwd = ip.value || '';
     if (!usr || !pwd) return fail('Nhập đủ tài khoản và mật khẩu.');
     fail(''); running = 1; busy(1);
     try {
-      var hd = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
-      try { if (window.frappe && frappe.csrf_token) hd['X-Frappe-CSRF-Token'] = frappe.csrf_token; } catch (e) { }
-      var r = await fetch('/api/method/login', { method: 'POST', headers: hd, credentials: 'same-origin', body: JSON.stringify({ usr: usr, pwd: pwd }) });
+      var r = await lgPost('/api/method/login', { usr: usr, pwd: pwd });
       running = 0; busy(0);
       if (r.ok) { clearFresh(); hardNavDich(); return; }
       if (r.status === 401) return fail('Sai tài khoản hoặc mật khẩu.');
@@ -809,22 +865,7 @@ function scrLogin() {
       fail('Không đăng nhập được (mã ' + r.status + ').');
     } catch (e) { running = 0; busy(0); fail('Lỗi kết nối, kiểm tra mạng rồi thử lại.'); }
   }
-  var fp = document.getElementById('lgFp');
-  if (fp) fp.onclick = async function () {
-    var em = (iu.value || '').trim();
-    ie.style.color = '#c0392b';
-    if (!em) { iu.focus(); return fail('Nhập địa chỉ email của bạn vào ô trên rồi bấm lại dòng này.'); }
-    fail(''); busy(1);
-    try {
-      var hf = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
-      try { if (window.frappe && frappe.csrf_token) hf['X-Frappe-CSRF-Token'] = frappe.csrf_token; } catch (e) { }
-      var rr = await fetch('/api/method/frappe.core.doctype.user.user.reset_password', { method: 'POST', headers: hf, credentials: 'same-origin', body: JSON.stringify({ user: em }) });
-      busy(0);
-      if (rr.ok) { ie.style.color = '#0B7C93'; return fail('Đã gửi thư đặt lại mật khẩu tới ' + em + '. Mở thư rồi đặt mật khẩu mới, nhớ xem cả mục thư rác.'); }
-      if (rr.status === 404 || rr.status === 417) return fail('Không có tài khoản nào dùng email này.');
-      fail('Chưa gửi được thư (mã ' + rr.status + '), báo quản trị viên giúp.');
-    } catch (e) { busy(0); fail('Lỗi kết nối, kiểm tra mạng rồi thử lại.'); }
-  };
+  document.getElementById('lgFp').onclick = function () { LG_EMAIL = (iu.value || '').trim(); scrLogin('quen'); };
   document.getElementById('lgGo').onclick = doLogin;
   ip.onkeydown = function (e) { if (e.key === 'Enter') doLogin(); };
   iu.onkeydown = function (e) { if (e.key === 'Enter') ip.focus(); };
@@ -839,7 +880,11 @@ async function scrAccount() {
     '</div>' +
     '<div class="sec">Vai trò được cấp</div><div class="card">' +
     '<div style="padding:var(--ui-pad-the,13px 14px);font-size:var(--ui-fs-15,13.5px);color:var(--ui-text-2,#5a6070);line-height:1.6">' + h(rl || 'Chưa gắn vai trò nào') + '</div></div>' +
-    '<div style="text-align:center;color:var(--ui-text-3,#a0a6b4);font-size:var(--ui-fs-13,12px);padding:var(--ui-pad-chan,10px 10px 4px);line-height:1.6">' + h(APPNAME) + '</div>',
+    '<div style="text-align:center;color:var(--ui-text-3,#a0a6b4);font-size:var(--ui-fs-13,12px);padding:var(--ui-pad-chan,10px 10px 4px);line-height:1.6">' + h(APPNAME) +
+      /* v704 (Codex #631): số bản app và giao diện đang dùng đọc được ngay trên màn, không cần công cụ trình duyệt.
+         Nghiệm thu đối chiếu bản đang chạy; hỗ trợ nhân viên hỏi "máy em bản nào" cũng đọc ở đây. */
+      '<br><span id="acBan" style="font-size:var(--ui-fs-13,13px)">Bản app ' + h(APPVER) + ' · ' +
+      (document.documentElement.classList.contains('ui-b') ? 'Giao diện mới' : 'Giao diện cũ') + '</span></div>',
     { footer: '<button class="btn gh" id="acOut">Đăng xuất</button>' });
   var o = document.getElementById('acOut');
   if (o) o.onclick = async function () {

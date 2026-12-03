@@ -1156,6 +1156,37 @@ function uiBCss() {
 
   /* Nut, thanh day */
   var nut =
+    /* v707 (#631 UI108): nút và chip là hộp flex, khoảng trắng giữa chữ và thẻ con (<b>số</b>) bị nuốt nên
+       hiện "TCV1· 390.000 đ", "Chọn hết5đang lọc". Khe cột giữ khoảng cách; biểu tượng đầu nhãn bớt lề bù lại. */
+    'html.ui-b .btn,html.ui-b .chip{column-gap:.3em}html.ui-b .btn>.uidau,html.ui-b .chip>.uidau{margin-right:4px}' +
+    /* v708 (#631, ảnh iPhone 02/12): dòng Vận đơn trên điện thoại để cột nút (bản đồ, Phân công) đứng ngang hàng
+       với chữ nên cột chữ chỉ còn khoảng 90 điểm, tên khách, địa chỉ, chip gãy từng chữ. Dưới 600 điểm dòng xếp
+       hai tầng: ảnh và chữ dùng hết bề ngang; hàng nút xuống dưới, thẳng mép chữ: COD bên trái, bản đồ và
+       Phân công bên phải. Chip trạng thái nằm ngang một dòng; chip ghi chú hiện đủ, được xuống dòng. */
+    '@media (max-width:599px){' +
+    'html.ui-b .vdhub{flex-wrap:wrap;align-items:flex-start}' +
+    'html.ui-b .vdhub>.ht{flex:1 1 0;min-width:0}' +
+    'html.ui-b .vdhub>.vdnut{flex:1 0 100%!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end;' +
+    'gap:12px!important;box-sizing:border-box}' +
+    'html.ui-b .vdhub>.vdnut:empty{display:none}' +
+    'html.ui-b .vdhub .vdcod{margin-right:auto;font-size:var(--ui-fs-15)!important}' +
+    'html.ui-b .vdhub .vdnutd{flex:1 1 auto;min-width:0;justify-content:flex-end}' +
+    'html.ui-b .vdhub .vdnutd{flex-direction:row!important;flex-wrap:nowrap!important;gap:8px!important}' +
+    'html.ui-b .vdhub .vdnutd>.btn{flex:none!important;width:auto!important;min-width:0!important;margin:0!important;white-space:nowrap;' +
+    'font-size:var(--ui-fs-15)!important;padding-left:16px!important;padding-right:16px!important}' +
+    'html.ui-b .vdhub .vdnutd>[data-di]{width:56px!important;padding:0!important;justify-content:center}' +
+    'html.ui-b .vdhub .vdnutd>[data-pc]{flex:1 1 auto!important;max-width:220px;overflow:hidden;text-overflow:ellipsis}' +
+    '}' +
+    'html.ui-b .vdhub .vdtag>span{max-width:100%;white-space:nowrap}' +
+    'html.ui-b .vdhub .vdtag>span.vdgc{white-space:normal;text-align:left}' +
+    /* v707 (#631 UI111, đo bằng Chromium ở #642): luật nút phụ của .vf (max-width 50%) làm mỗi nút chỉ rộng nửa ô
+       lưới. Nút thanh đáy Vận đơn lấp đủ ô; màn từ 600 điểm (máy ngang, máy tính) xếp bốn nút một hàng. Lề trong
+       8 điểm để nhãn "Đối soát COD" nằm một dòng ở khung 360, không bị uiBVfDoc đổi cả thanh thành 4 hàng.
+       v708: đo trên site thật 02/12 (phông của máy Mac rộng hơn phông máy chụp) nhãn vẫn gãy ở 360 nên cả thanh
+       thành 4 hàng, cao 249 trên 780. Nhãn không xuống dòng, cỡ 15 (thang chữ) để vừa ô 164 điểm. */
+    'html.ui-b .vdfoot>.btn{flex:none!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;' +
+    'padding-left:8px!important;padding-right:8px!important;white-space:nowrap;font-size:var(--ui-fs-15)!important}' +
+    '@media (min-width:600px){html.ui-b .vdfoot{grid-template-columns:repeat(4,1fr)!important}}' +
     'html.ui-b .btn{display:flex;align-items:center;justify-content:center;min-height:var(--ui-btn-h);padding:8px 24px;' +
     'border-radius:var(--ui-r-999);background:var(--ui-ink);color:#fff;font-family:inherit;font-size:17px;font-weight:600;line-height:1.25;text-align:center}' +
     'html.ui-b .btn:active{opacity:.86}' +
@@ -1216,7 +1247,18 @@ function uiBCss() {
     'html.ui-b .lgc{background:var(--ui-glass);border:1px solid var(--ui-glass-line);border-radius:var(--ui-r-24);box-shadow:var(--ui-glass-shadow)}' +
     'html.ui-b .lgl{font-size:13px;color:var(--ui-text-3)}html.ui-b .lgf{font-size:13px;color:var(--ui-text-3);opacity:1}' +
     'html.ui-b .lgfp{font-size:15px;color:var(--ui-robin-text);min-height:var(--ui-tap);display:flex;align-items:center;justify-content:center}' +
-    'html.ui-b .lge{font-size:13px;color:var(--ui-loi)}';
+    'html.ui-b .lge{font-size:13px;color:var(--ui-loi)}' +
+    /* v700 (anh Viet 29/11): man dang nhap va che do Lay lai mat khau theo giao dien moi. Logo nho lai
+       de the nam tron trong man dien thoai; nut phu la nut chu, vung bam 44; o nhap 17 diem (thang chu) de iPhone khong phong to khi cham. */
+    'html.ui-b .lgw{padding:24px 16px calc(24px + env(safe-area-inset-bottom))}' +
+    'html.ui-b .lgo{width:60%;max-width:220px;margin:0 auto 24px}' +
+    'html.ui-b .lgc{padding:24px 20px 12px}' +
+    'html.ui-b .lgi{font-size:var(--ui-fs-17);min-height:52px;margin:0 0 16px}' +
+    'html.ui-b .lgl{display:block;font-weight:600;margin:0 0 8px}' +
+    'html.ui-b button.lgfp{background:none;border:0;width:100%;font-family:var(--ui-font);font-weight:600;margin-top:4px}' +
+    'html.ui-b .dn-t{font-size:var(--ui-fs-20);font-weight:600;color:var(--ui-ink);margin:0 0 8px}' +
+    'html.ui-b .dn-m{font-size:var(--ui-fs-15);color:var(--ui-text-2);line-height:1.5;margin:0 0 16px}' +
+    'html.ui-b .dn-m b{color:var(--ui-ink);overflow-wrap:anywhere}';
 
   /* Trang chu: o nhom, o Viec can lam */
   var chu =
@@ -1331,9 +1373,12 @@ function uiBCss() {
     /* posChipNut, locHang: lop chung (posc, posc-on), dang chon la nen muc nhu .chip.on. */
     /* v693 (test live #614 UI99): chip trong hang cuon ngang khong duoc co nho hon chu (Tat ca 52 diem
        ma chu can 90, chu bi cat). Hang cuon ngang thi cuon; hang xuong dong thi xuong dong. */
-    'html.ui-b :is(#vgb,.sh) :is(.posc,.chip){flex-shrink:0!important;min-width:max-content}' +
+    /* v700 (Codex #631 UI105): bỏ min-width max-content, nó đẩy nhãn dài (tên vị trí 463 điểm) vượt hàng 310 điểm
+       rồi bị thẻ cha cắt. Không co, nhưng tối đa bằng hàng; nhãn dài hơn hàng thì xuống dòng trong chip. */
+    'html.ui-b :is(#vgb,.sh) :is(.posc,.chip){flex-shrink:0!important;max-width:100%;white-space:normal!important;overflow-wrap:anywhere;box-sizing:border-box}' +
+    'html.ui-b :is(#vgb,.sh) .chip:focus-visible{outline:2px solid var(--ui-ink);outline-offset:2px}' +
     'html.ui-b .posc{background:var(--ui-glass-solid)!important;border-color:var(--ui-line)!important;color:var(--ui-ink)!important;font-size:var(--ui-fs-15)!important;padding:0 16px!important}' +
-    'html.ui-b .posc.posc-on{background:var(--ui-ink)!important;border-color:var(--ui-ink)!important;color:#fff!important}' +
+    'html.ui-b .posc.posc-on{background:var(--ui-ink)!important;border-color:var(--ui-ink)!important;color:#fff!important;font-weight:700!important}' +
     'html.ui-b .posc.posc-xoa{color:var(--ui-loi)!important}' +
     /* v691 (VD-CHIP, Codex 614): ba hang chip loc cua Van don moi hang mot chip thi xep chung mot hang
        ngat dong; hang nhieu chip van rieng mot hang cuon ngang. */
@@ -1380,6 +1425,8 @@ function uiBCss() {
     'html.ui-b :is(#vgb,.sh) [style*="font-size:10px"],html.ui-b :is(#vgb,.sh) [style*="font-size: 10px"],html.ui-b :is(#vgb,.sh) [style*="font-size:10.5px"],html.ui-b :is(#vgb,.sh) [style*="font-size: 10.5px"],html.ui-b :is(#vgb,.sh) [style*="font-size:11px"],html.ui-b :is(#vgb,.sh) [style*="font-size: 11px"],html.ui-b :is(#vgb,.sh) [style*="font-size:11.5px"],html.ui-b :is(#vgb,.sh) [style*="font-size: 11.5px"],html.ui-b :is(#vgb,.sh) [style*="font-size:12px"],html.ui-b :is(#vgb,.sh) [style*="font-size: 12px"],html.ui-b :is(#vgb,.sh) [style*="font-size:12.5px"],html.ui-b :is(#vgb,.sh) [style*="font-size: 12.5px"]{font-size:var(--ui-fs-13)!important}' +
     'html.ui-b .uib-xuong{flex-wrap:wrap!important;row-gap:12px}html.ui-b .uib-xuong>.uib-xuong-nut{flex:1 1 100%!important;max-width:100%;margin-left:0!important;margin-right:0!important}' +
     'html.ui-b .chip{min-height:var(--ui-tap);display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}' +
+    /* v707 (#631 UI105): nhãn chip dài xuống hai dòng thì có lề trên dưới, không dính sát viền. */
+    'html.ui-b .chip{padding-top:8px;padding-bottom:8px;line-height:1.25}html.ui-b .posc{padding-top:8px!important;padding-bottom:8px!important;line-height:1.25}' +
     'html.ui-b #vgb input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]),html.ui-b #vgb select,' +
     'html.ui-b .sh input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]),html.ui-b .sh select,html.ui-b #vgb textarea,html.ui-b .sh textarea{min-height:var(--ui-tap);box-sizing:border-box}' +
     'html.ui-b #vgb input[type=checkbox],html.ui-b #vgb input[type=radio],html.ui-b .sh input[type=checkbox],html.ui-b .sh input[type=radio]{width:22px;height:22px;accent-color:var(--ui-robin)}' +

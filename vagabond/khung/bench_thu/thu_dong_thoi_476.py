@@ -32,10 +32,15 @@ def con(vai, folder):
         else:
             cho(folder, 'B.snapshot')
         ham = frappe.db.get_value
-        def get_value(dt, ten=None, *a, **kw):
+        # v701: Frappe nạp meta chưa có trong bộ nhớ đệm bằng get_value(doctype=..., filters=...)
+        # (gọi theo tên). Hàm giả cũ chỉ nhận tham số vị trí nên ném TypeError khi bộ nhớ đệm
+        # meta vừa bị xoá ở ca trước. Nhận cả hai cách gọi, chuyển nguyên cho hàm thật.
+        def get_value(*a, **kw):
+            dt = a[0] if a else kw.get('doctype')
+            ten = a[1] if len(a) > 1 else kw.get('filters', kw.get('name'))
             if vai == 'B' and dt == 'Sales Invoice' and ten == cfg['si'] and kw.get('for_update'):
                 (folder / 'B.waiting').touch()
-            return ham(dt, ten, *a, **kw)
+            return ham(*a, **kw)
         t = time.monotonic()
         with patch.object(frappe.db, 'get_value', get_value):
             if vai == 'A':

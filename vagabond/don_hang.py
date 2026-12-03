@@ -69,20 +69,33 @@ DC_BO_NHO = 10
 DC_BO_LON = 15
 
 
-def tran_dung_cu(dong, khong_dc=()):
+# v705 (anh Việt 01/12/2026): Bûche mùa này mặc định 10 bộ mỗi chiếc. Số riêng từng bánh
+# Marketing ghi ở Nội dung bánh (noi_dung_web.dung_cu_rieng) thắng mọi luật mặc định.
+DC_BO_BUCHE = 10
+
+
+def tran_dung_cu(dong, khong_dc=(), rieng=None):
 	"""THUẦN. dong: [(mã, cỡ cm, số lượng)] của mọi món trong đơn. Trả số bộ dĩa,
 	nĩa tặng tối đa của cả đơn. khong_dc: các mã không được dĩa, nĩa (v693:
-	Panettone của mùa đang chạy, anh Việt chốt 26/11/2026)."""
+	Panettone của mùa đang chạy, anh Việt chốt 26/11/2026). rieng: {mã: số bộ mỗi
+	chiếc} (v705: Bûche mặc định, số Marketing ghi), thắng khong_dc và luật theo cỡ."""
+	rieng = rieng or {}
 	tong = 0
 	for ma, cm, sl in dong or []:
-		if ma in khong_dc:
-			continue
 		try:
 			q = max(0, int(sl or 0))
-			c = int(cm or 0)
 		except (TypeError, ValueError):
 			continue
 		if str(ma or "").upper().startswith("BAPK"):
+			continue
+		if ma in rieng:
+			tong += q * max(0, int(rieng[ma] or 0))
+			continue
+		if ma in khong_dc:
+			continue
+		try:
+			c = int(cm or 0)
+		except (TypeError, ValueError):
 			continue
 		tong += q * ((DC_BO_NHO if c <= DC_CO_NHO else DC_BO_LON) if c > 0 else 1)
 	return min(MAX_SL, tong)
@@ -100,15 +113,25 @@ def _chot_dung_cu(hang, ten_mon=None):
 	if ten_mon is None:
 		ten_mon = _gia_va_ten([h["variation_id"] for h in hang if h["variation_id"] not in tang])[1]
 	# v693: Panettone không có dĩa, nĩa. Không đọc được mùa thì tính như trước.
+	rieng = {}
 	try:
 		from vagabond import mua_vu_web
 
 		khong_dc = mua_vu_web.ma_khong_dung_cu()
+		# v705: Bûche của mùa đang chạy mặc định DC_BO_BUCHE bộ mỗi chiếc.
+		rieng.update({ma: DC_BO_BUCHE for ma in mua_vu_web.ma_buche()})
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "Vagabond: không đọc được loại hàng mùa vụ cho dĩa, nĩa")
 		khong_dc = set()
+	try:
+		# v705: số riêng từng bánh Marketing ghi ở Nội dung bánh, bản đã xuất bản.
+		from vagabond import noi_dung_web
+
+		rieng.update(noi_dung_web.dung_cu_rieng())
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "Vagabond: không đọc được số dĩa, nĩa riêng từng bánh")
 	tran = tran_dung_cu([(h["variation_id"], _tach_ten_size(ten_mon.get(h["variation_id"]) or "")[1], h["quantity"])
-		for h in hang if h["variation_id"] not in tang], khong_dc)
+		for h in hang if h["variation_id"] not in tang], khong_dc, rieng)
 	ra = []
 	for h in hang:
 		if h["variation_id"] in tang:

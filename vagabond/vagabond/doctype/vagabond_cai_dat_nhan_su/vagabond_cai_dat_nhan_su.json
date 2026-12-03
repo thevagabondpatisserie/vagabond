@@ -1,0 +1,175 @@
+{
+ "doctype": "DocType",
+ "name": "Vagabond Cai Dat Nhan Su",
+ "module": "Vagabond",
+ "engine": "InnoDB",
+ "modified": "2026-11-30 20:00:00.000000",
+ "issingle": 1,
+ "track_changes": 1,
+ "fields": [
+  {
+   "fieldname": "sec_ob",
+   "fieldtype": "Section Break",
+   "label": "Onboard"
+  },
+  {
+   "fieldname": "email_phong_nhan_su",
+   "fieldtype": "Small Text",
+   "label": "Email Phòng Nhân sự",
+   "description": "Nhiều địa chỉ thì cách nhau bằng dấu phẩy hoặc xuống dòng."
+  },
+  {
+   "fieldname": "dong_gui_ke_toan",
+   "fieldtype": "Check",
+   "label": "Đồng gửi email Kế toán"
+  },
+  {
+   "fieldname": "tai_khoan_phong_nhan_su",
+   "fieldtype": "Link",
+   "label": "Tài khoản Phòng Nhân sự",
+   "options": "User",
+   "description": "Để trống thì Kế toán hoặc giám đốc ghi nhận thay khi Phòng Nhân sự trả lời qua email."
+  },
+  {
+   "fieldname": "ty_le_thu_viec",
+   "fieldtype": "Percent",
+   "label": "Lương thử việc mặc định (% lương chính thức)"
+  },
+  {
+   "fieldname": "thang_thu_viec",
+   "fieldtype": "Int",
+   "label": "Thời gian thử việc mặc định (tháng)"
+  },
+  {
+   "fieldname": "tieu_de_email",
+   "fieldtype": "Data",
+   "label": "Tiêu đề email onboard"
+  },
+  {
+   "fieldname": "loi_mo_dau",
+   "fieldtype": "Small Text",
+   "label": "Lời mở đầu email onboard"
+  },
+  {
+   "fieldname": "sec_hs",
+   "fieldtype": "Section Break",
+   "label": "Hồ sơ nhân sự"
+  },
+  {
+   "fieldname": "muc_ho_so",
+   "fieldtype": "Small Text",
+   "label": "Mục hồ sơ bắt buộc, không bắt buộc, ẩn (hệ thống ghi)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nen_canh_dai",
+   "fieldtype": "Int",
+   "label": "Cạnh dài ảnh giấy tờ (điểm ảnh)"
+  },
+  {
+   "fieldname": "nen_kb",
+   "fieldtype": "Int",
+   "label": "Dung lượng ảnh giấy tờ tối đa (KB)"
+  },
+  {
+   "fieldname": "nhac_truoc_ngay",
+   "fieldtype": "Int",
+   "label": "Nhắc hoàn thiện hồ sơ trước ngày đi làm (ngày)"
+  },
+  {
+   "fieldname": "giu_giay_to_ngay",
+   "fieldtype": "Int",
+   "label": "Giữ giấy tờ sau khi nghỉ việc (ngày)"
+  },
+  {
+   "fieldname": "nhac_het_han_ngay",
+   "fieldtype": "Int",
+   "label": "Nhắc giấy tờ sắp hết hạn (ngày)"
+  },
+  {
+   "fieldname": "sec_tv",
+   "fieldtype": "Section Break",
+   "label": "Thử việc"
+  },
+  {
+   "fieldname": "nhac_danh_gia_tv",
+   "fieldtype": "Int",
+   "label": "Nhắc đánh giá trước khi hết thử việc (ngày)"
+  },
+  {
+   "fieldname": "tieu_chi_tv",
+   "fieldtype": "Small Text",
+   "label": "Tiêu chí đánh giá thử việc (mỗi dòng một tiêu chí)"
+  },
+  {
+   "fieldname": "sec_cc",
+   "fieldtype": "Section Break",
+   "label": "Chấm công"
+  },
+  {
+   "fieldname": "cham_cong",
+   "fieldtype": "Long Text",
+   "label": "Cài đặt chấm công (JSON)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ban_cham_cong",
+   "fieldtype": "Int",
+   "label": "Bản cài đặt chấm công",
+   "read_only": 1
+  },
+  {
+   "fieldname": "da_cai",
+   "fieldtype": "Small Text",
+   "label": "Các ô đã cài (hệ thống ghi)",
+   "read_only": 1,
+   "hidden": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1
+  },
+  {
+   "role": "Giám đốc",
+   "read": 1
+  },
+  {
+   "role": "AP Giám đốc",
+   "read": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1
+  },
+  {
+   "role": "AP Kiểm soát (FIN)",
+   "read": 1
+  }
+ ],
+ "field_order": [
+  "sec_ob",
+  "email_phong_nhan_su",
+  "dong_gui_ke_toan",
+  "tai_khoan_phong_nhan_su",
+  "ty_le_thu_viec",
+  "thang_thu_viec",
+  "tieu_de_email",
+  "loi_mo_dau",
+  "sec_hs",
+  "muc_ho_so",
+  "nen_canh_dai",
+  "nen_kb",
+  "nhac_truoc_ngay",
+  "giu_giay_to_ngay",
+  "nhac_het_han_ngay",
+  "sec_tv",
+  "nhac_danh_gia_tv",
+  "tieu_chi_tv",
+  "sec_cc",
+  "cham_cong",
+  "ban_cham_cong",
+  "da_cai"
+ ]
+}

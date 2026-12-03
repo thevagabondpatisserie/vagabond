@@ -33,6 +33,8 @@ var SO_DU = doc('55-so-du-tra-truoc.js');
 var CRM = doc('58-crm.js');
 /* v628 Codex #527 vòng 2: hai màn lập phiếu Quỹ tiền mặt. */
 var QUY = doc('62-quy-tien-mat.js');
+/* v702 Codex #636: phiếu đánh giá thử việc thật (84) cùng các hàm nhỏ của 82 mà nó gọi. */
+var DGTV = doc('84-thu-viec.js');
 /* Hàm THẬT của 00-nen.js: tìm bỏ dấu (sheet nhóm bán, Codex #486 v7) và ô ảnh món (thẻ phiếu thử, v6). */
 function layHam(src, ten) {
   var dau = src.indexOf('function ' + ten + '(');
@@ -146,6 +148,9 @@ function mayChu(canh) {
           ty_le_doi_chung: 10, mon: [], sales: [], kich_ban: '', noi_dung_zalo: '', ctkm: '', ma_uu_dai: '', han: '', kich_ban_duyet: 0,
           duoc_lap: 1, duoc_duyet: 0, ly_do_chua_chot: 'Kịch bản gọi chưa được duyệt.', dong_chay: null }, JSON.parse(JSON.stringify(goc)));
       }
+      /* v702 Codex #636: phiếu đánh giá thử việc, máy chủ giữ bản trong canh.dgtv. */
+      if (m === 'vagabond.thu_viec.xem') return JSON.parse(JSON.stringify(canh.dgtv));
+      if (m === 'vagabond.thu_viec.luu') return Object.assign(JSON.parse(JSON.stringify(canh.dgtv)), { ban_luu: canh.dgtv.ban_luu + 1 });
       if (m === 'vagabond.nop_quy.tao') return (a && a.ly_do_lech) ? { ok: 1, ma: 'NQ-26-1' } : { can_ly_do: 1, lech: 5000 };
       return {};
     },
@@ -226,6 +231,10 @@ function appMoi(kho, canh) {
     ['tcDoi', function (t, chu) { g.frame(t, '<div>' + chu + '</div>'); }], ['tcLoi', function (t, e) { g.frame(t, '<div>lỗi ' + e + '</div>'); }], ['hoiCo', function () { return Promise.resolve(true); }]]
     .forEach(function (p) { if (typeof g[p[0]] !== 'function') g[p[0]] = p[1]; });
   vm.runInContext(QUY, g);
+  vm.runInContext(doc('82-onboard.js').match(/^var OB_MAU = .*$/m)[0] + '\n' +
+    ['obChip', 'obDmy', 'obSoTien', 'obTienO', 'obGanBam'].map(function (t) { return layHam(doc('82-onboard.js'), t); }).join('\n'), g);
+  if (typeof g.promptSheet !== 'function') g.promptSheet = function () { return Promise.resolve(null); };
+  vm.runInContext(DGTV, g);
   /* Moi man lap phieu KHAC ma 48 boc: ca nay khong nap that, chi can co ten
      de 48 boc duoc luc nap. Man that cua bao gia thi da nap o tren. */
   var boc = SOAN_DO.match(/^(\w+) = sdBoc(?:Hop)?\(/gm).map(function (x) { return x.split(' ')[0]; });
@@ -386,6 +395,50 @@ async function chayHet() {
     await moTrangChu(c);
     await c.g.go(c.g.scrQuyNop); await c.cho(); await c.cho();
     dung('màn nộp ngân hàng không rơi vào màn khoá', !!c.el('qtmSoTien'));
+  });
+
+  await ca('v702 Codex #636: đánh giá thử việc chấm dở, gõ nhận xét, máy sập nguồn mở lại từ thẻ còn đủ điểm và nhận xét; Lưu nháp xong hết bản nháp', async function () {
+    var TC = ['Chuyên môn, tay nghề', 'Chuyên cần, đúng giờ'];
+    var DG = { ma: 'DGTV-27-01-0001', onboard: 'OB-1', trang_thai: 'Chờ đánh giá', nhan: ['Chờ đánh giá', 'y'], han: ['sap_han', 'Còn 3 ngày'], ban_luu: 2,
+      nguoi_danh_gia: 'Bếp trưởng', thang_diem: { 1: 'Chưa đạt', 2: 'Cần cố gắng', 3: 'Đạt', 4: 'Tốt', 5: 'Rất tốt' }, thoi_han_chon: ['Theo Phòng Nhân sự', '12 tháng'],
+      quyen: { luu: 1, gui_duyet: 1 }, ghi_nhan_thay: 1, co_email_pns: 1, email_pns: [], email_tt: '', gui_lan: 0, xem_truoc: {}, nhat_ky: [],
+      phieu: { ho_ten: 'Lê Văn Mẫu', ten_bo_phan: 'Bếp bánh', ngay_bat_dau: '2026-12-01', het_thu_viec: '2027-01-31', ket_qua: '', ngay_chinh_thuc: '2027-02-01',
+        luong_chinh_thuc: 7500000, thoi_han_hd: 'Theo Phòng Nhân sự', nhan_xet: '', diem: TC.map(function (t) { return { ten: t, diem: null }; }) } };
+    var kho = khoMay();
+    var a = appMoi(kho, { dgtv: DG });
+    await moTrangChu(a);
+    await a.g.go(function () { return a.g.scrDgtv('DGTV-27-01-0001'); }); await a.cho(); await a.cho();
+    var c = a.tl.querySelector('[data-dgdiem="0:4"]');
+    dung('màn chấm đã về', !!c);
+    await a.bam(c); await a.cho();
+    a.go('dg_nhan_xet', 'Làm nhanh, cẩn thận');
+    await a.tua(700);
+    bang('đúng một bản nháp đánh giá', cacKhoa(kho), ['vgbSoanDo:loananh@vagabond.vn:thu_viec:DGTV-27-01-0001']);
+    var b = appMoi(kho, { dgtv: DG });
+    await moTrangChu(b);
+    var dong = b.el('sdThe').querySelectorAll('[data-sdmo]');
+    bang('thẻ có đúng một dòng', dong.length, 1);
+    await b.bam(dong[0]); await b.cho(); await b.cho(); await b.cho();
+    bang('điểm điền lại', b.g.dgTay && b.g.dgTay.diem.map(function (x) { return x.diem; }), [4, null]);
+    bang('nhận xét điền lại', b.el('dg_nhan_xet').value, 'Làm nhanh, cẩn thận');
+    dung('chip 4 đang chọn', b.tl.querySelector('[data-dgdiem="0:4"]').getAttribute('aria-pressed') === 'true');
+    await b.bam(b.tl.querySelector('[data-dgluu]')); await b.cho(); await b.cho();
+    var luu = b.mc.goi.filter(function (x) { return x.m === 'vagabond.thu_viec.luu'; });
+    bang('lưu một lần đúng điểm và nhận xét', luu.map(function (x) { var d = JSON.parse(x.a.du_lieu); return [d.diem[0].diem, d.nhan_xet, x.a.gui]; }),
+      [[4, 'Làm nhanh, cẩn thận', 0]]);
+    bang('lưu xong hết bản nháp', cacKhoa(kho), []);
+    /* Codex #636 vòng 2: Lưu nháp xong vẫn ở màn sửa được; gõ tiếp nhận xét thì bản nháp phải
+       theo dõi lại, máy sập nguồn mở lại còn phần gõ sau Lưu nháp. */
+    dung('vẫn ở màn chấm sau Lưu nháp', !!b.el('dg_nhan_xet'));
+    b.go('dg_nhan_xet', 'Làm nhanh, cẩn thận. Thêm sau khi lưu');
+    await b.tua(700);
+    bang('theo dõi lại sau Lưu nháp', cacKhoa(kho), ['vgbSoanDo:loananh@vagabond.vn:thu_viec:DGTV-27-01-0001']);
+    var c2 = appMoi(kho, { dgtv: DG });
+    await moTrangChu(c2);
+    var dong2 = c2.el('sdThe').querySelectorAll('[data-sdmo]');
+    bang('thẻ có lại một dòng', dong2.length, 1);
+    await c2.bam(dong2[0]); await c2.cho(); await c2.cho(); await c2.cho();
+    bang('còn phần gõ sau Lưu nháp', c2.el('dg_nhan_xet').value, 'Làm nhanh, cẩn thận. Thêm sau khi lưu');
   });
 
   await ca('v635 Codex #536 vòng 2: chốt số dư đầu quỹ gõ dở bảng đếm và ghi chú; máy sập nguồn mở lại từ thẻ còn đủ, Chốt xong hết bản nháp', async function () {
@@ -839,7 +892,10 @@ async function chayHet() {
     /* v646 Codex 549: them gom_mua (Gom yeu cau mua, 70-gom-mua.js). */
     /* v654 Codex #561: them du_chi_tay (Them, Sua du chi) va lich_chi (Lich chi hang thang), 71-du-chi.js. */
     /* v656: them de_xuat_ct (Phieu de xuat cong thuc, 72-de-xuat-cong-thuc.js). */
-    bang('du 54 loai phieu (v628: them kiem_quy, nop_ngan_hang; v635: chot_dau_quy; v646: gom_mua; v653: du_chi; v654: du_chi_tay, lich_chi; v656: de_xuat_ct)', Object.keys(k.SD_MAN).length, 54);
+    /* v699: them onboard (Phieu onboard nhan vien moi, 82-onboard.js). */
+    /* v702 Codex #636: them thu_viec (Phieu danh gia thu viec, 84-thu-viec.js). */
+    /* v703: them yeu_cau_ns (gui yeu cau nhan su, 87-cham-cong.js). */
+    bang('du 57 loai phieu (v628: them kiem_quy, nop_ngan_hang; v635: chot_dau_quy; v646: gom_mua; v653: du_chi; v654: du_chi_tay, lich_chi; v656: de_xuat_ct; v699: onboard; v702: thu_viec; v703: yeu_cau_ns)', Object.keys(k.SD_MAN).length, 57);
     /* v642 Codex #545 vong 2: ban nhap ho so hoan ung co HD phai giu ca giao dich sao ke da noi (hsGdCua),
        khong thi mo lai ban nhap roi Lap la mat chung tu ma khong ai hay. Ban nhap cu chua co o nay thi ve rong. */
     var hs = k.SD_MAN.ho_so_tt;

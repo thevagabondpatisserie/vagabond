@@ -63,8 +63,10 @@ def _():
 	# v653 (#555): thêm việc thứ năm, đợt dự chi công nợ chờ giám đốc duyệt
 	# (duyệt cả đợt một lần thay vì từng APP).
 	# v666 (anh Việt 17/11/2026): thêm việc thứ sáu, bài đăng Marketing gửi giám đốc duyệt.
-	la("đúng sáu việc hệ trọng", sorted(vcl.VIEC_HE_TRONG),
-		["bai_dang", "doi_soat_duyet", "du_chi", "hang_tang", "ho_so_tt", "nop_quy"])
+	# v699 (anh Việt 28/11/2026, #632): thêm việc thứ bảy, đề xuất onboard chờ Kế toán
+	# hoặc giám đốc duyệt.
+	la("đúng bảy việc hệ trọng", sorted(vcl.VIEC_HE_TRONG),
+		["bai_dang", "doi_soat_duyet", "du_chi", "hang_tang", "ho_so_tt", "nop_quy", "onboard"])
 	dung("kế toán KHÔNG thấy việc duyệt tải tay", not vcl.thay_duoc("doi_soat_duyet", {"Accounts Manager"}))
 
 

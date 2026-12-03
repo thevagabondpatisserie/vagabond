@@ -757,6 +757,11 @@ MIEN = {
 	# v662: đơn giao của quầy trong 24 giờ (máy chủ đã giới hạn), thẻ việc để
 	# xác nhận, gọi xe; sổ để tra là Vagabond Don Web và hoá đơn quầy.
 	"scrDonGiaoQuay": KHONG_PHAI,
+	# v703: hộp việc duyệt yêu cầu nhân sự, máy chủ đã giới hạn 62 ngày quanh hôm nay và
+	# đúng phạm vi người phụ trách; có ba hàng chip; sổ để tra là Bảng chấm công.
+	"scrNsDuyet": KHONG_PHAI,
+	# v706: danh mục cài đặt ngắn (vài người được gán quyền nhân sự), không phải sổ để tra.
+	"scrQuyenNs": KHONG_PHAI,
 	# v678: màn chi tiết một bill; ds_quay chỉ là sheet chọn chương trình
 	# khuyến mãi đang bật cho quầy (vài dòng), không phải sổ để tra.
 	"scrPosBill": KHONG_PHAI,

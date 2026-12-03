@@ -682,12 +682,22 @@ export function taoKho(moiTruong) {
      bớt bánh làm trần thấp xuống thì số đã chọn tự hạ theo. */
   /* Codex #619 P2: tính cả món đang chờ đưa lại vào giỏ (hàng mùa vụ chờ nạp, bánh chờ tồn),
      để lúc khôi phục giỏ không kẹp mất số khách đã chọn. */
-  const tranDc = computed(() => T.tranDcGio(S.CART.concat(S.gioCho.mua, S.gioCho.banh)));
+  /* v705: số dĩa, nĩa riêng từng bánh Marketing ghi ở Nội dung bánh (ô dung_cu); đọc qua tMon nên
+     đổi theo nội dung vừa tải. Cùng một hàm cho trần nút +, số gửi máy chủ và giỏ lưu cũ. */
+  const dcRieng = ma => tMon(ma, 'dung_cu', '');
+  const tranDc = computed(() => T.tranDcGio(S.CART.concat(S.gioCho.mua, S.gioCho.banh), dcRieng));
+  /* Codex #639 P2: giỏ được khôi phục TRƯỚC khi nội dung đã xuất bản về (app.js: phucHoiGio rồi mới
+     napNoiDung). Chưa biết số riêng thì chưa kẹp theo trần mặc định, không thì Bûche Marketing ghi 15
+     bị kẹp về 10 và không tự lên lại. Nội dung về (hay tải lỗi) thì kẹp một lần theo trần thật.
+     Không có kho nội dung (ca kiểm cũ, nd rỗng) thì coi như đã có. */
+  const ndCho = () => !!nd && nd.daTai === false && !nd.loiTai;
   function doiDc(k, d) {
     if (k !== 'dia' && k !== 'nia') return;
     S.DC[k] = T.chuanDcDon({...S.DC, [k]: (S.DC[k] || 0) + d}, tranDc.value)[k];
   }
-  watch(tranDc, tr => { const x = T.chuanDcDon(S.DC, tr); if (x.dia !== S.DC.dia) S.DC.dia = x.dia; if (x.nia !== S.DC.nia) S.DC.nia = x.nia; });
+  function kepDc(tr) { const x = T.chuanDcDon(S.DC, tr); if (x.dia !== S.DC.dia) S.DC.dia = x.dia; if (x.nia !== S.DC.nia) S.DC.nia = x.nia; }
+  watch(tranDc, tr => { if (!ndCho()) kepDc(tr); });
+  watch(ndCho, cho => { if (!cho) kepDc(tranDc.value); });
   const dongGio = computed(() => S.CART.map((o, i) => {
     const ex = [];
     const dc = o.dung_cu || {};
@@ -712,7 +722,7 @@ export function taoKho(moiTruong) {
   /* Số giảm tuỳ giỏ, mã, số điện thoại (lượt mỗi khách) và ngày nhận (lượt
      mỗi ngày): bốn thứ nằm trong khoá, đổi là hỏi lại (Codex #460). */
   /* v645: thêm lượt xác thực số (S.CO.dd.lan): xác thực xong thì hỏi lại để máy chủ thấy phiên. */
-  const khoaUuDai = computed(() => JSON.stringify([T.hangGui(S.CART, S.DC), S.CO.uuMa || '', sdtUuDai(), ngayUuDai(), S.CO.dd.lan, !!S.CO.dungDiem]));
+  const khoaUuDai = computed(() => JSON.stringify([T.hangGui(S.CART, S.DC, dcRieng), S.CO.uuMa || '', sdtUuDai(), ngayUuDai(), S.CO.dd.lan, !!S.CO.dungDiem]));
   const uuHienTai = computed(() => (S.CO.uu && S.CO.uu.khoa === khoaUuDai.value ? S.CO.uu : null));
   /* Codex #605: thẻ Thành viên, ưu đãi đơn đầu, điểm chỉ để HIỆN; trong lúc hỏi lại (bật điểm,
      sửa giỏ) giữ phản hồi gần nhất của CÙNG số, không để thẻ nháy mất hay coi như chưa xác thực.
@@ -729,7 +739,7 @@ export function taoKho(moiTruong) {
     if (!S.CART.length) return;
     let m = null;
     try {
-      m = await ghi('vagabond.don_hang.xem_uu_dai', {don: JSON.stringify({items: T.hangGui(S.CART, S.DC), ma_uu_dai: S.CO.uuMa || '', dien_thoai: sdtUuDai(), ngay_nhan: ngayUuDai(), dung_diem: S.CO.dungDiem ? 1 : 0})});
+      m = await ghi('vagabond.don_hang.xem_uu_dai', {don: JSON.stringify({items: T.hangGui(S.CART, S.DC, dcRieng), ma_uu_dai: S.CO.uuMa || '', dien_thoai: sdtUuDai(), ngay_nhan: ngayUuDai(), dung_diem: S.CO.dungDiem ? 1 : 0})});
     } catch (e) { m = null; }
     if (S.CO.uuDangHoi !== khoa) return; /* đã có lần hỏi mới hơn */
     S.CO.uuTv = S.CO.uu = {khoa, giam: (m && m.ok) ? (Number(m.giam) || 0) : 0, ap: (m && m.ok && m.ap) || [],
@@ -1460,7 +1470,7 @@ export function taoKho(moiTruong) {
       nguoi_nhan: S.CO.other ? {ho_ten: (S.f.rname || '').trim(), dien_thoai: (S.f.rphone || '').trim()} : null,
       tu_lay: tuLay, dia_chi: diaChi, phuong: tuLay ? '' : (S.CO.phuong || ''),
       lat: S.CO.pickedLoc ? S.CO.pickedLoc.lat : null, lng: S.CO.pickedLoc ? S.CO.pickedLoc.lng : null,
-      items: T.hangGui(S.CART, S.DC), tags, ngay_nhan: mocGioNhan(),
+      items: T.hangGui(S.CART, S.DC, dcRieng), tags, ngay_nhan: mocGioNhan(),
       goi_y: S.CART.filter(o => o.goi_y).map(o => o.id),
       /* v681: từng chiếc bánh và mã viên ghi chú (máy chủ lưu vào bản ghi đơn web, chốt số thiệp ép kim). */
       chiec: T.chiecGui(S.CART, tenMonGio), ghi_chu_nhanh: gcMa, gio_tre_nhat: gcMa.includes('gio_tre_nhat') ? S.CO.gcGio : '',
@@ -1834,7 +1844,8 @@ export function taoKho(moiTruong) {
       /* Giỏ lưu bản trước ghi nĩa, dĩa theo từng bánh: dồn về số của đơn, không mất yêu cầu của khách. */
       /* v668: món thêm từ gợi ý giữ nguyên dòng; máy chủ tính lại giá khi gửi. */
       const goiY = d.gio.slice(0, 50).filter(o => o.cm === 0 && o.goi_y && hop(o) && /^[A-Z0-9-]{3,40}$/.test(o.id));
-      Object.assign(S.DC, T.gomDcCu(luu, d.dc, luu.concat(goiY, S.gioCho.mua)));
+      /* Codex #639 P2: nội dung chưa về thì giữ số đã lưu (chỉ kẹp trần cả đơn), kẹp theo trần thật sau. */
+      Object.assign(S.DC, T.gomDcCu(luu, d.dc, luu.concat(goiY, S.gioCho.mua), ndCho() ? () => String(T.DC_TOI_DA) : dcRieng));
       goiY.forEach(o => S.CART.push({
         k: String(o.k || o.id).slice(0, 120), img: typeof o.img === 'string' ? o.img : '', id: o.id, cm: 0, price: Number(o.price) || 0,
         nguon: 'order', wish: '', adds: [], qty: o.qty, goi_y: 1}));

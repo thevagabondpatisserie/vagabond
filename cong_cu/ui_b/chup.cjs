@@ -32,6 +32,8 @@ var RA = thamSo('ra', '/tmp/ui-b-anh');
 var CHE_DO = thamSo('che-do', 'ca-hai') === 'ca-hai' ? ['tat', 'bat'] : [thamSo('che-do')];
 var KHUNG = thamSo('khung', '360x780,390x844,1366x768').split(',').map(function (k) { var a = k.split('x'); return { w: +a[0], h: +a[1], ten: k }; });
 var CHON = thamSo('man', '');
+/* v701: --kich-ban <tệp>: chụp bộ kịch bản riêng của một phân hệ (ví dụ cong_cu/ui_b/kich_ban_nhan_su.cjs). */
+if (thamSo('kich-ban', '')) MAN = require(path.resolve(thamSo('kich-ban', '')));
 var MAY = thamSo('may', 'chromium');
 var VAI = thamSo('vai', 'quan-tri');
 /* KHÔNG có tuỳ chọn phóng cỡ chữ (Codex #599): app khai chữ bằng px nên đổi cỡ chữ gốc của trang
@@ -156,8 +158,19 @@ function doTrongTrang(thamSo) {
     var vung = (n.type === 'checkbox' || n.type === 'radio') && n.closest('label') ? n.closest('label') : n;
     var rc = vung.getBoundingClientRect();
     if (rc.height < 43.5 || rc.width < 43.5) r.nhoNut.push(nhan(n) + ' ' + Math.round(rc.width) + 'x' + Math.round(rc.height));
-    if (rc.top >= 0 && rc.bottom <= window.innerHeight && rc.left >= 0 && rc.right <= window.innerWidth) {
-      var e = document.elementFromPoint(rc.left + rc.width / 2, rc.top + rc.height / 2);
+    /* v701: phần tử đã cuộn khuất dưới mép khung cuộn của màn (thân .vb cuộn riêng) không phải
+       "bị che": tâm nằm ngoài vùng nhìn thấy của khung cuộn thì bỏ qua. Trước đây màn dài có
+       thanh đáy báo nhầm mọi nút nằm dưới mép thân màn là bị thanh đáy che. */
+    var cx = rc.left + rc.width / 2, cy = rc.top + rc.height / 2, khuat = false;
+    for (var cha = n.parentElement; cha && cha !== document.body; cha = cha.parentElement) {
+      var oy = getComputedStyle(cha).overflowY;
+      if (oy === 'auto' || oy === 'scroll' || oy === 'hidden') {
+        var rk = cha.getBoundingClientRect();
+        if (cy < rk.top || cy > rk.bottom || cx < rk.left || cx > rk.right) { khuat = true; break; }
+      }
+    }
+    if (!khuat && rc.top >= 0 && rc.bottom <= window.innerHeight && rc.left >= 0 && rc.right <= window.innerWidth) {
+      var e = document.elementFromPoint(cx, cy);
       if (e && e !== n && !n.contains(e) && !e.contains(n)) r.che.push(nhan(n) + ' bị ' + nhan(e) + ' che');
     }
   });

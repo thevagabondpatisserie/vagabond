@@ -9,7 +9,6 @@
 'use strict';
 var fs = require('fs');
 var path = require('path');
-var dg = require('./dom_gia.js');
 var BEP = process.argv[2] || path.resolve(__dirname, '..', '..', '..', 'public', 'js', 'bep');
 function cat(tep, ten) {
   var src = fs.readFileSync(path.join(BEP, tep), 'utf8');
@@ -17,10 +16,10 @@ function cat(tep, ten) {
   if (i < 0 || j < 0) throw new Error('Không thấy ' + ten + ' trong ' + tep);
   return src.slice(i + 1, j + 2);
 }
-var tai = dg.taiLieuGia();
+/* Codex #634 P1: bấm phím qua trình nghe hopGan đăng ký trên document (moi_truong_hop.js), không gọi hộ hopPhim. */
+var mt = require('./moi_truong_hop.js').dung(fs.readFileSync(path.join(BEP, '00-nen.js'), 'utf8'));
+var tai = mt.tai;
 var h = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
-var hopPhim = new Function('document', 'hopTren', 'hopDangSua', 'hopDong', 'tlDong',
-  cat('00-nen.js', 'hopPhim') + '; return hopPhim;')(tai, function () { return null; }, function () { return false; }, function () { }, function () { });
 var ve = new Function('h', 'anhMon',
   cat('34-crm-tang-qua.js', 'tqChon') + cat('45-xuat-kho-them.js', 'xktOChon') + cat('19-ho-so-tt.js', 'hsTheBenNhan') +
   '; return { tqChon: tqChon, xktOChon: xktOChon, hsTheBenNhan: hsTheBenNhan };')(h, function () { return '<img>'; });
@@ -31,10 +30,7 @@ var CA = {
   kho_xuat: { html: ve.xktOChon('xktKho', '🏬', 'Kho xuất', { ten: 'Kho thành phẩm' }, { batBuoc: 1 }), chon: '#xktKho' },
   ben_nhan: { html: ve.hsTheBenNhan('hsMoUng', '🧑', 'Nhà cung cấp giả A', 'Mã NCC-0001', true), chon: '#hsMoUng' }
 };
-function phim(el, k) {
-  var ev = { key: k, target: el, preventDefault: function () { }, stopPropagation: function () { } };
-  hopPhim(ev);
-}
+function phim(el, k) { mt.phim(el, k); }
 var kq = {};
 Object.keys(CA).forEach(function (ten) {
   var goc = tai.createElement('div');

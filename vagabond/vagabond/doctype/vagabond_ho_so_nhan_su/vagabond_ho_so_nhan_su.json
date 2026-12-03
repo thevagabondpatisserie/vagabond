@@ -1,0 +1,504 @@
+{
+ "doctype": "DocType",
+ "name": "Vagabond Ho So Nhan Su",
+ "module": "Vagabond",
+ "engine": "InnoDB",
+ "modified": "2026-12-01 09:00:00.000000",
+ "autoname": "HSNS-.YY.-.MM.-.####",
+ "track_changes": 0,
+ "title_field": "ho_ten",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "search_fields": "ho_ten,trang_thai",
+ "fields": [
+  {
+   "fieldname": "onboard",
+   "fieldtype": "Link",
+   "label": "Phiếu onboard",
+   "options": "Vagabond Onboard",
+   "reqd": 0,
+   "unique": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "ung_vien",
+   "fieldtype": "Link",
+   "label": "Ứng viên",
+   "options": "Vagabond Ung Vien",
+   "read_only": 1
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "options": "Chưa gửi\nChờ duyệt\nTrả lại\nĐã duyệt",
+   "default": "Chưa gửi",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "ho_ten",
+   "fieldtype": "Data",
+   "label": "Họ và tên",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ten_khong_dau",
+   "fieldtype": "Data",
+   "label": "Tên không dấu",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sdt",
+   "fieldtype": "Data",
+   "label": "Số điện thoại",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi_dung",
+   "fieldtype": "Link",
+   "label": "Tài khoản app",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tai_khoan_moi",
+   "fieldtype": "Check",
+   "label": "Tạo tài khoản mới",
+   "read_only": 1
+  },
+  {
+   "fieldname": "email_moi",
+   "fieldtype": "Data",
+   "label": "Thư mời",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "nhan_vien",
+   "fieldtype": "Link",
+   "label": "Nhân viên",
+   "options": "Employee",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_cv",
+   "fieldtype": "Section Break",
+   "label": "Công việc"
+  },
+  {
+   "fieldname": "bo_phan",
+   "fieldtype": "Link",
+   "label": "Bộ phận",
+   "options": "Department",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ten_bo_phan",
+   "fieldtype": "Data",
+   "label": "Tên bộ phận",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ngay_bat_dau",
+   "fieldtype": "Date",
+   "label": "Ngày đi làm",
+   "read_only": 1
+  },
+  {
+   "fieldname": "het_thu_viec",
+   "fieldtype": "Date",
+   "label": "Hết thử việc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguon",
+   "fieldtype": "Data",
+   "label": "Nguồn hồ sơ",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ma_ipos",
+   "fieldtype": "Data",
+   "label": "Mã nhân viên iPOS",
+   "unique": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "chi_nhanh",
+   "fieldtype": "Data",
+   "label": "Chi nhánh (iPOS)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "chuc_vu",
+   "fieldtype": "Data",
+   "label": "Chức vụ (iPOS)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "loai_nv",
+   "fieldtype": "Data",
+   "label": "Loại nhân viên",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tv_ipos",
+   "fieldtype": "Data",
+   "label": "Thử việc theo iPOS",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tv_ipos_xong",
+   "fieldtype": "Date",
+   "label": "Ngày ghi nhận hết thử việc (iPOS)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_cb",
+   "fieldtype": "Section Break",
+   "label": "Thông tin cơ bản"
+  },
+  {
+   "fieldname": "ngay_sinh",
+   "fieldtype": "Date",
+   "label": "Ngày sinh",
+   "read_only": 1
+  },
+  {
+   "fieldname": "gioi_tinh",
+   "fieldtype": "Data",
+   "label": "Giới tính",
+   "read_only": 1
+  },
+  {
+   "fieldname": "thuong_tru",
+   "fieldtype": "Small Text",
+   "label": "Nơi thường trú",
+   "read_only": 1
+  },
+  {
+   "fieldname": "noi_o",
+   "fieldtype": "Small Text",
+   "label": "Nơi ở hiện tại",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_cccd",
+   "fieldtype": "Section Break",
+   "label": "Căn cước"
+  },
+  {
+   "fieldname": "so_cccd",
+   "fieldtype": "Data",
+   "label": "Số căn cước",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ngay_cap",
+   "fieldtype": "Date",
+   "label": "Ngày cấp",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_nh",
+   "fieldtype": "Section Break",
+   "label": "Tài khoản nhận lương"
+  },
+  {
+   "fieldname": "ngan_hang",
+   "fieldtype": "Data",
+   "label": "Ngân hàng",
+   "read_only": 1
+  },
+  {
+   "fieldname": "so_tai_khoan",
+   "fieldtype": "Data",
+   "label": "Số tài khoản",
+   "read_only": 1
+  },
+  {
+   "fieldname": "chu_tai_khoan",
+   "fieldtype": "Data",
+   "label": "Chủ tài khoản",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_hv",
+   "fieldtype": "Section Break",
+   "label": "Học vấn và giấy tờ"
+  },
+  {
+   "fieldname": "trinh_do",
+   "fieldtype": "Data",
+   "label": "Trình độ cao nhất",
+   "read_only": 1
+  },
+  {
+   "fieldname": "khong_co_bang_thpt",
+   "fieldtype": "Check",
+   "label": "Không có bằng THPT",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ly_do_khong_bang",
+   "fieldtype": "Small Text",
+   "label": "Lý do không có bằng",
+   "read_only": 1
+  },
+  {
+   "fieldname": "bang_cap",
+   "fieldtype": "Long Text",
+   "label": "Bằng sau THPT",
+   "read_only": 1
+  },
+  {
+   "fieldname": "chung_chi",
+   "fieldtype": "Long Text",
+   "label": "Chứng chỉ",
+   "read_only": 1
+  },
+  {
+   "fieldname": "kham_sk_het_han",
+   "fieldtype": "Date",
+   "label": "Giấy khám sức khoẻ hết hạn",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_them",
+   "fieldtype": "Section Break",
+   "label": "Thông tin thêm"
+  },
+  {
+   "fieldname": "nguoi_khan_cap",
+   "fieldtype": "Data",
+   "label": "Người liên hệ khẩn cấp",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sdt_khan_cap",
+   "fieldtype": "Data",
+   "label": "Số điện thoại khẩn cấp",
+   "read_only": 1
+  },
+  {
+   "fieldname": "hon_nhan",
+   "fieldtype": "Data",
+   "label": "Tình trạng hôn nhân",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ma_so_thue",
+   "fieldtype": "Data",
+   "label": "Mã số thuế cá nhân",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi_phu_thuoc",
+   "fieldtype": "Small Text",
+   "label": "Người phụ thuộc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "dan_toc",
+   "fieldtype": "Data",
+   "label": "Dân tộc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ton_giao",
+   "fieldtype": "Data",
+   "label": "Tôn giáo",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_tep",
+   "fieldtype": "Section Break",
+   "label": "Tệp và đồng ý"
+  },
+  {
+   "fieldname": "tep",
+   "fieldtype": "Long Text",
+   "label": "Tệp đã tải",
+   "read_only": 1
+  },
+  {
+   "fieldname": "dong_y_luc",
+   "fieldtype": "Datetime",
+   "label": "Đồng ý lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "dong_y_phien_ban",
+   "fieldtype": "Data",
+   "label": "Phiên bản lời đồng ý",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_cc",
+   "fieldtype": "Section Break",
+   "label": "Chấm công"
+  },
+  {
+   "fieldname": "cc_dong_y",
+   "fieldtype": "Small Text",
+   "label": "Đồng ý dữ liệu chấm công",
+   "read_only": 1
+  },
+  {
+   "fieldname": "anh_dang_ky",
+   "fieldtype": "Data",
+   "label": "Ảnh đăng ký khuôn mặt",
+   "read_only": 1
+  },
+  {
+   "fieldname": "anh_dang_ky_tt",
+   "fieldtype": "Data",
+   "label": "Tình trạng ảnh đăng ký",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_duyet",
+   "fieldtype": "Section Break",
+   "label": "Duyệt"
+  },
+  {
+   "fieldname": "luc_gui",
+   "fieldtype": "Datetime",
+   "label": "Gửi duyệt lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi_duyet",
+   "fieldtype": "Link",
+   "label": "Người duyệt",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "luc_duyet",
+   "fieldtype": "Datetime",
+   "label": "Duyệt lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "phan_tra_lai",
+   "fieldtype": "Small Text",
+   "label": "Phần trả lại",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ly_do_tra_lai",
+   "fieldtype": "Small Text",
+   "label": "Lý do trả lại",
+   "read_only": 1
+  },
+  {
+   "fieldname": "da_xoa_giay_to",
+   "fieldtype": "Check",
+   "label": "Đã xoá giấy tờ",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ban_luu",
+   "fieldtype": "Int",
+   "label": "Bản lưu",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "nhat_ky",
+   "fieldtype": "Long Text",
+   "label": "Nhật ký",
+   "read_only": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1
+  }
+ ],
+ "field_order": [
+  "onboard",
+  "ung_vien",
+  "trang_thai",
+  "ho_ten",
+  "ten_khong_dau",
+  "email",
+  "sdt",
+  "nguoi_dung",
+  "tai_khoan_moi",
+  "email_moi",
+  "nhan_vien",
+  "sec_cv",
+  "bo_phan",
+  "ten_bo_phan",
+  "ngay_bat_dau",
+  "het_thu_viec",
+  "nguon",
+  "ma_ipos",
+  "chi_nhanh",
+  "chuc_vu",
+  "loai_nv",
+  "tv_ipos",
+  "tv_ipos_xong",
+  "sec_cb",
+  "ngay_sinh",
+  "gioi_tinh",
+  "thuong_tru",
+  "noi_o",
+  "sec_cccd",
+  "so_cccd",
+  "ngay_cap",
+  "sec_nh",
+  "ngan_hang",
+  "so_tai_khoan",
+  "chu_tai_khoan",
+  "sec_hv",
+  "trinh_do",
+  "khong_co_bang_thpt",
+  "ly_do_khong_bang",
+  "bang_cap",
+  "chung_chi",
+  "kham_sk_het_han",
+  "sec_them",
+  "nguoi_khan_cap",
+  "sdt_khan_cap",
+  "hon_nhan",
+  "ma_so_thue",
+  "nguoi_phu_thuoc",
+  "dan_toc",
+  "ton_giao",
+  "sec_tep",
+  "tep",
+  "dong_y_luc",
+  "dong_y_phien_ban",
+  "sec_cc",
+  "cc_dong_y",
+  "anh_dang_ky",
+  "anh_dang_ky_tt",
+  "sec_duyet",
+  "luc_gui",
+  "nguoi_duyet",
+  "luc_duyet",
+  "phan_tra_lai",
+  "ly_do_tra_lai",
+  "da_xoa_giay_to",
+  "ban_luu",
+  "nhat_ky"
+ ]
+}

@@ -1,0 +1,1418 @@
+"""Hồ sơ nhân sự người mới tự hoàn thiện (nhân sự đợt 1b, tài liệu nhân sự mục 8.1).
+
+Luồng anh Việt chốt tối 28/11/2026: Phòng Nhân sự duyệt onboard (hoặc Kế toán, giám
+đốc ghi nhận thay) -> hệ thống tạo hồ sơ, tạo tài khoản app và gửi email mời người mới
+-> người mới điền 5 phần, tải ảnh căn cước và giấy tờ, bấm Gửi duyệt -> Phòng Nhân sự
+duyệt (tạo hồ sơ Nhân viên của ERPNext) hoặc trả lại đúng phần cần sửa.
+
+Vì sao hồ sơ Nhân viên (Employee) tạo lúc DUYỆT hồ sơ chứ không lúc duyệt onboard:
+Employee của ERPNext bắt buộc ngày sinh và giới tính, lúc duyệt onboard chưa có. Không
+điền ngày giả cho đủ ô. Giấy tờ, số căn cước, số tài khoản chỉ nằm ở doctype riêng
+`Vagabond Ho So Nhan Su` (không vai nào đọc được trên Desk ngoài quản trị hệ thống), không
+chép sang Employee vì nhiều vai đọc được Employee.
+
+Ai xem được hồ sơ: chính nhân viên, Phòng Nhân sự và giám đốc. Quản lý bộ phận chỉ thấy
+tên, bộ phận và trạng thái (qua phiếu onboard và Việc cần làm).
+
+Phần THUẦN ở trên (không chạm Frappe) để ca kiểm khung chạy tay không.
+"""
+
+import json
+import re
+from datetime import date, datetime, timedelta
+
+DT = "Vagabond Ho So Nhan Su"
+# v703: hồ sơ của nhân viên đang làm, chuyển từ iPOS HRM (không có phiếu onboard).
+NGUON_IPOS = "iPOS HRM"
+
+CHUA_GUI = "Chưa gửi"
+CHO_DUYET = "Chờ duyệt"
+TRA_LAI = "Trả lại"
+DA_DUYET = "Đã duyệt"
+TRANG_THAI = (CHUA_GUI, CHO_DUYET, TRA_LAI, DA_DUYET)
+
+# Giám đốc xem được giấy tờ (tài liệu 8.1). Kế toán không xem giấy tờ.
+VAI_GIAM_DOC = {"Giám đốc", "AP Giám đốc", "System Manager"}
+
+# Lời đồng ý trước khi tải giấy tờ. Đổi chữ thì đổi phiên bản: người đã đồng ý bản cũ
+# vẫn giữ bản cũ trong hồ sơ (lưu giờ và phiên bản).
+PHIEN_BAN_DONG_Y = "HS-1 (29/11/2026)"
+LOI_DONG_Y = (
+	"Tôi đồng ý cho Công ty TNHH Patisserie Vagabond và Phòng Nhân sự (đơn vị dịch vụ nhân sự "
+	"công ty thuê) dùng thông tin và giấy tờ trong hồ sơ này để làm hợp đồng lao động, đóng bảo "
+	"hiểm, trả lương và làm thủ tục thuế. Giấy tờ chỉ tôi, Phòng Nhân sự và giám đốc xem được. "
+	"Khi tôi nghỉ việc, ảnh và tệp giấy tờ được xoá sau {ngay} ngày. Tôi có thể đề nghị xem "
+	"hoặc sửa thông tin của mình."
+)
+
+PHAN = (
+	("co_ban", "Thông tin cơ bản", "Ngày sinh, giới tính, nơi ở"),
+	("cccd", "Căn cước", "Số, ngày cấp, ảnh 2 mặt"),
+	("ngan_hang", "Tài khoản nhận lương", "Ngân hàng, số tài khoản"),
+	("hoc_van", "Học vấn và giấy tờ", "Bằng THPT, bằng sau THPT, sơ yếu lý lịch"),
+	("them", "Thông tin thêm", "Liên hệ khẩn cấp, mã số thuế"),
+)
+TEN_PHAN = {k: t for k, t, _ in PHAN}
+
+# Mục hồ sơ cài được Bắt buộc / Không bắt buộc / Ẩn (Cài đặt nhân sự, nhóm Hồ sơ).
+# (khoá, phần, tên, mặc định, các ô). Ô "tep:khe" là tệp đã tải ở khe đó.
+MUC = (
+	("ngay_sinh", "co_ban", "Ngày sinh", "bb", ("ngay_sinh",)),
+	("gioi_tinh", "co_ban", "Giới tính", "bb", ("gioi_tinh",)),
+	("thuong_tru", "co_ban", "Nơi thường trú", "bb", ("thuong_tru",)),
+	("noi_o", "co_ban", "Nơi ở hiện tại", "bb", ("noi_o",)),
+	("so_cccd", "cccd", "Số và ngày cấp căn cước", "bb", ("so_cccd", "ngay_cap")),
+	("anh_cccd", "cccd", "Ảnh căn cước hai mặt", "bb", ("tep:cccd_1", "tep:cccd_2")),
+	("tai_khoan", "ngan_hang", "Tài khoản nhận lương", "bb", ("ngan_hang", "so_tai_khoan", "chu_tai_khoan")),
+	("bang_thpt", "hoc_van", "Trình độ và bằng tốt nghiệp THPT", "bb", ("trinh_do",)),
+	("bang_sau", "hoc_van", "Bằng sau THPT", "khong", ("ds:bang_cap",)),
+	("chung_chi", "hoc_van", "Chứng chỉ nghề, an toàn thực phẩm", "khong", ("ds:chung_chi",)),
+	("syll", "hoc_van", "Sơ yếu lý lịch", "bb", ("tep:syll",)),
+	("kham_sk", "hoc_van", "Giấy khám sức khoẻ", "khong", ("tep:kham_sk",)),
+	("khan_cap", "them", "Liên hệ khẩn cấp", "khong", ("nguoi_khan_cap", "sdt_khan_cap")),
+	("hon_nhan", "them", "Tình trạng hôn nhân", "khong", ("hon_nhan",)),
+	("ma_so_thue", "them", "Mã số thuế cá nhân", "khong", ("ma_so_thue",)),
+	("phu_thuoc", "them", "Người phụ thuộc", "khong", ("nguoi_phu_thuoc",)),
+	("dan_toc", "them", "Dân tộc, tôn giáo", "an", ("dan_toc", "ton_giao")),
+)
+MUC_THEO_KHOA = {m[0]: m for m in MUC}
+# Hồ sơ Nhân viên của ERPNext bắt buộc ngày sinh, nên mục này luôn bắt buộc.
+KHOA_BB = ("ngay_sinh",)
+CHE_DO = ("bb", "khong", "an")
+TEN_CHE_DO = {"bb": "Bắt buộc", "khong": "Không bắt buộc", "an": "Ẩn"}
+
+TRINH_DO = ("Dưới THPT", "THPT", "Trung cấp", "Cao đẳng", "Đại học", "Sau đại học")
+GIOI_TINH = ("Nam", "Nữ", "Khác")
+# Giới tính trên Employee của ERPNext (danh mục Gender có sẵn trên site).
+GIOI_TINH_ERP = {"Nam": "Male", "Nữ": "Female", "Khác": "Other"}
+HON_NHAN = ("Độc thân", "Đã kết hôn", "Ly hôn", "Goá")
+
+# Các ô chữ của từng phần: (ô, độ dài tối đa khi đọc vào). Ô số (căn cước, tài khoản,
+# mã số thuế, điện thoại) đọc rộng vì người dùng gõ kèm khoảng trắng, dấu chấm; bỏ ký tự
+# thừa rồi mới kiểm đúng số chữ số (cắt trước thì "0790 0000 0412" mất hai số cuối).
+O_PHAN = {
+	"co_ban": (("ngay_sinh", 10), ("gioi_tinh", 10), ("thuong_tru", 300), ("noi_o", 300)),
+	"cccd": (("so_cccd", 30), ("ngay_cap", 10)),
+	"ngan_hang": (("ngan_hang", 140), ("so_tai_khoan", 40), ("chu_tai_khoan", 140)),
+	"hoc_van": (("trinh_do", 20), ("khong_co_bang_thpt", 1), ("ly_do_khong_bang", 300),
+		("bang_cap", 0), ("chung_chi", 0), ("kham_sk_het_han", 10)),
+	"them": (("nguoi_khan_cap", 140), ("sdt_khan_cap", 30), ("hon_nhan", 20), ("ma_so_thue", 30),
+		("nguoi_phu_thuoc", 500), ("dan_toc", 60), ("ton_giao", 60)),
+}
+
+# Khe tệp và đuôi tên tệp. Khe bang_N, chung_chi_N sinh theo dòng danh sách.
+KHE_CO_DINH = {"cccd_1": "cccd-1", "cccd_2": "cccd-2", "bang_thpt": "bang-thpt", "syll": "syll", "kham_sk": "kham-sk"}
+KHE_CHI_ANH = ("cccd_1", "cccd_2")
+PHAN_CUA_KHE = {"cccd_1": "cccd", "cccd_2": "cccd", "bang_thpt": "hoc_van", "syll": "hoc_van", "kham_sk": "hoc_van"}
+RE_KHE_DS = re.compile(r"^(bang|chung_chi)_([1-9][0-9]?)$")
+TOI_DA_DS = 10
+PDF_TOI_DA_MB = 10
+
+# Cài đặt nhân sự nhóm Hồ sơ (tài liệu 8.1). Ô để trống (None) mới lấy mặc định.
+MAC_DINH = {
+	"nen_canh_dai": 1600,
+	"nen_kb": 500,
+	"nhac_truoc_ngay": 1,
+	"giu_giay_to_ngay": 30,
+	"nhac_het_han_ngay": 30,
+}
+# Giới hạn hợp lệ của từng ô số (nhỏ nhất, lớn nhất).
+GIOI_HAN = {
+	"nen_canh_dai": (800, 4000),
+	"nen_kb": (150, 3000),
+	"nhac_truoc_ngay": (0, 14),
+	"giu_giay_to_ngay": (0, 365),
+	"nhac_het_han_ngay": (0, 120),
+}
+TEN_CAI_DAT = {
+	"nen_canh_dai": "Cạnh dài ảnh giấy tờ (điểm ảnh)",
+	"nen_kb": "Dung lượng ảnh tối đa (KB)",
+	"nhac_truoc_ngay": "Nhắc hoàn thiện hồ sơ trước ngày đi làm (ngày)",
+	"giu_giay_to_ngay": "Giữ giấy tờ sau khi nghỉ việc (ngày)",
+	"nhac_het_han_ngay": "Nhắc giấy tờ sắp hết hạn (ngày)",
+}
+
+RE_SO = re.compile(r"^[0-9]+$")
+RE_SDT = re.compile(r"^0[0-9]{9,10}$")
+
+
+def _ngay(v):
+	if not v:
+		return None
+	if isinstance(v, datetime):
+		return v.date()
+	if isinstance(v, date):
+		return v
+	try:
+		return datetime.strptime(str(v)[:10], "%Y-%m-%d").date()
+	except ValueError:
+		return None
+
+
+def _dmy(v):
+	d = _ngay(v)
+	return d.strftime("%d/%m/%Y") if d else ""
+
+
+def khong_dau(s):
+	from vagabond.duong_app import khong_dau as kd
+	return kd(s)
+
+
+def slug(s):
+	from vagabond.duong_app import slugify
+	return slugify(s)
+
+
+# ------------------------------------------------------------- cài đặt
+
+def lay_cai_dat(tho):
+	"""THUẦN: cài đặt nhóm Hồ sơ đã điền; ô None lấy mặc định, 0 giữ nguyên."""
+	tho = tho or {}
+	ra = {}
+	for k, md in MAC_DINH.items():
+		v = tho.get(k)
+		ra[k] = md if v is None else int(v)
+	ra["muc"] = che_do_muc(tho.get("muc_ho_so"))
+	return ra
+
+
+def che_do_muc(tho):
+	"""THUẦN: chế độ từng mục (bb, khong, an) từ chuỗi JSON đã lưu. Giá trị lạ, mục lạ
+	bỏ qua và dùng mặc định."""
+	try:
+		d = json.loads(tho) if isinstance(tho, str) and tho.strip() else (tho or {})
+	except ValueError:
+		d = {}
+	if not isinstance(d, dict):
+		d = {}
+	ra = {}
+	for k, _p, _t, md, _o in MUC:
+		v = d.get(k)
+		ra[k] = v if v in CHE_DO and (k not in KHOA_BB or v == "bb") else md
+	return ra
+
+
+def kiem_cai_dat(du_lieu):
+	"""THUẦN: kiểm ô nhóm Hồ sơ trước khi lưu. Trả (câu lỗi, giá trị). Ô trống là None
+	(dùng mặc định); 0 là giá trị người dùng chọn (ví dụ 0 ngày nhắc là không nhắc)."""
+	d = dict(du_lieu or {})
+	ra = {}
+	for k, (nho, lon) in GIOI_HAN.items():
+		# Ô không gửi lên thì giữ nguyên; gửi lên rỗng là xoá về mặc định.
+		if k not in d:
+			continue
+		v = d.get(k)
+		if v is None or str(v).strip() == "":
+			ra[k] = None
+			continue
+		try:
+			f = float(str(v).strip().replace(",", "."))
+		except ValueError:
+			return "%s phải là số." % TEN_CAI_DAT[k], {}
+		if f != int(f) or f < nho or f > lon:
+			return "%s là số nguyên từ %d tới %d." % (TEN_CAI_DAT[k], nho, lon), {}
+		ra[k] = int(f)
+	m = d.get("muc_ho_so")
+	if "muc_ho_so" not in d:
+		pass
+	elif m is None or m == "":
+		ra["muc_ho_so"] = None
+	else:
+		if isinstance(m, str):
+			try:
+				m = json.loads(m or "{}")
+			except ValueError:
+				return "Danh sách mục hồ sơ chưa đúng.", {}
+		if not isinstance(m, dict):
+			return "Danh sách mục hồ sơ chưa đúng.", {}
+		sach = {}
+		for k, v in m.items():
+			if k not in MUC_THEO_KHOA:
+				return "Mục hồ sơ %s không có." % k, {}
+			if v not in CHE_DO:
+				return "Mục %s chỉ chọn Bắt buộc, Không bắt buộc hoặc Ẩn." % MUC_THEO_KHOA[k][2], {}
+			if k in KHOA_BB and v != "bb":
+				return "%s luôn bắt buộc: hồ sơ Nhân viên cần ô này." % MUC_THEO_KHOA[k][2], {}
+			if v != MUC_THEO_KHOA[k][3]:
+				sach[k] = v
+		ra["muc_ho_so"] = json.dumps(sach, sort_keys=True) if sach else None
+	return "", ra
+
+
+def cai_dat_cho_man(tho):
+	"""THUẦN: nhóm Hồ sơ của màn Cài đặt nhân sự."""
+	tho = tho or {}
+	cd = lay_cai_dat(tho)
+	return {
+		"tho": {k: tho.get(k) for k in MAC_DINH}, "mac_dinh": MAC_DINH, "ten": TEN_CAI_DAT,
+		"gioi_han": {k: list(v) for k, v in GIOI_HAN.items()}, "che_do": TEN_CHE_DO,
+		"muc": [{"k": k, "phan": p, "ten_phan": TEN_PHAN[p], "ten": t, "mac_dinh": md, "dung": cd["muc"][k],
+			"khoa": 1 if k in KHOA_BB else 0} for k, p, t, md, _o in MUC],
+	}
+
+
+# ------------------------------------------------------------- tệp
+
+def khe_hop_le(khe):
+	"""THUẦN: khe tệp có hợp lệ không. Trả (phần, đuôi tên) hoặc None."""
+	if khe in KHE_CO_DINH:
+		return PHAN_CUA_KHE[khe], KHE_CO_DINH[khe]
+	m = RE_KHE_DS.match(str(khe or ""))
+	if m:
+		return "hoc_van", ("bang-%s" if m.group(1) == "bang" else "chung-chi-%s") % m.group(2)
+	return None
+
+
+def muc_cua_khe(khe):
+	"""THUẦN: khe tệp thuộc mục cài đặt nào (để biết mục đó có đang ẩn không)."""
+	if khe in ("cccd_1", "cccd_2"):
+		return "anh_cccd"
+	if khe == "bang_thpt":
+		return "bang_thpt"
+	if khe in ("syll", "kham_sk"):
+		return khe
+	m = RE_KHE_DS.match(str(khe or ""))
+	if m:
+		return "bang_sau" if m.group(1) == "bang" else "chung_chi"
+	return None
+
+
+def ten_tep(ho_ten, khe, loai, them=""):
+	"""THUẦN: tên tệp theo luật 8.1: <tên không dấu>-cccd-1, -bang-thpt, -syll...
+	Trùng tên người khác thì thêm `them` (mã hồ sơ) sau tên."""
+	k = khe_hop_le(khe)
+	if not k:
+		return ""
+	goc = slug(ho_ten) or "nhan-vien"
+	if them:
+		goc += "-" + slug(them)
+	return "%s-%s.%s" % (goc, k[1], "pdf" if loai == "pdf" else "jpg")
+
+
+def loai_tep(dau):
+	"""THUẦN: nhận loại tệp theo vài byte đầu (không tin đuôi tên tệp)."""
+	b = bytes(dau or b"")[:16]
+	if b[:3] == b"\xff\xd8\xff":
+		return "jpg"
+	if b[:8] == b"\x89PNG\r\n\x1a\n":
+		return "png"
+	if b[:4] == b"RIFF" and b[8:12] == b"WEBP":
+		return "webp"
+	if b[:5] == b"%PDF-":
+		return "pdf"
+	return None
+
+
+def kiem_tep(khe, loai, kich_thuoc):
+	"""THUẦN: tệp có nhận được ở khe này không. Ảnh căn cước chỉ nhận ảnh; giấy tờ học vấn
+	nhận ảnh hoặc PDF tối đa 10 MB. Ảnh quá nặng thì máy chủ nén lại, không chặn."""
+	if not khe_hop_le(khe):
+		return "Không có chỗ tải tệp này."
+	if not loai:
+		return "Chỉ nhận ảnh (JPG, PNG, WebP)%s." % ("" if khe in KHE_CHI_ANH else " hoặc tệp PDF")
+	if loai == "pdf":
+		if khe in KHE_CHI_ANH:
+			return "Ảnh căn cước chỉ nhận ảnh chụp, không nhận PDF."
+		if int(kich_thuoc or 0) > PDF_TOI_DA_MB * 1024 * 1024:
+			return "Tệp PDF tối đa %d MB. Chụp ảnh giấy tờ thay cho PDF." % PDF_TOI_DA_MB
+	if int(kich_thuoc or 0) <= 0:
+		return "Tệp trống."
+	return ""
+
+
+def kich_thuoc_nen(rong, cao, canh_dai):
+	"""THUẦN: cỡ ảnh sau khi nén giữ tỉ lệ, cạnh dài không quá `canh_dai`."""
+	rong, cao = int(rong or 0), int(cao or 0)
+	lon = max(rong, cao)
+	if lon <= canh_dai or lon <= 0:
+		return rong, cao
+	t = float(canh_dai) / lon
+	return max(1, int(round(rong * t))), max(1, int(round(cao * t)))
+
+
+# ------------------------------------------------------------- đủ hay thiếu
+
+def _co(hs, o):
+	hs = hs or {}
+	if o.startswith("tep:"):
+		return bool((hs.get("tep") or {}).get(o[4:]))
+	if o.startswith("ds:"):
+		return bool(hs.get(o[3:]) or [])
+	v = hs.get(o)
+	return v not in (None, "", 0, "0")
+
+
+def _du_bang_thpt(hs):
+	"""THUẦN: mục Trình độ và bằng THPT đủ chưa. Dưới THPT: không cần bằng, không cần lý
+	do. Từ THPT trở lên: có tệp bằng, hoặc chọn Không có và ghi lý do."""
+	td = (hs or {}).get("trinh_do") or ""
+	if td not in TRINH_DO:
+		return False
+	if td == "Dưới THPT":
+		return True
+	if (hs.get("tep") or {}).get("bang_thpt"):
+		return True
+	return bool(int(hs.get("khong_co_bang_thpt") or 0)) and bool(str(hs.get("ly_do_khong_bang") or "").strip())
+
+
+def du_muc(hs, k):
+	"""THUẦN: mục k đã điền đủ chưa."""
+	if k == "bang_thpt":
+		return _du_bang_thpt(hs)
+	return all(_co(hs, o) for o in MUC_THEO_KHOA[k][4])
+
+
+def co_dien_muc(hs, k):
+	"""THUẦN: mục k đã điền gì chưa (để phân biệt Đang điền với Chưa điền)."""
+	if k == "bang_thpt":
+		return bool((hs or {}).get("trinh_do"))
+	return any(_co(hs, o) for o in MUC_THEO_KHOA[k][4])
+
+
+def tinh_phan(hs, che_do):
+	"""THUẦN: trạng thái từng phần cho màn Hồ sơ. Trả list dict theo thứ tự PHAN:
+	k, ten, mo, tt (xong, dang, chua, tuy_chon, co, an), thieu (tên mục bắt buộc còn thiếu)."""
+	ra = []
+	for k, ten, mo in PHAN:
+		muc = [m for m in MUC if m[1] == k and che_do.get(m[0], m[3]) != "an"]
+		if not muc:
+			ra.append({"k": k, "ten": ten, "mo": mo, "tt": "an", "thieu": []})
+			continue
+		bb = [m for m in muc if che_do.get(m[0], m[3]) == "bb"]
+		dien = any(co_dien_muc(hs, m[0]) for m in muc)
+		thieu = [m[2] for m in bb if not du_muc(hs, m[0])]
+		if not bb:
+			tt = "co" if dien else "tuy_chon"
+		elif not thieu:
+			tt = "xong"
+		else:
+			tt = "dang" if dien else "chua"
+		ra.append({"k": k, "ten": ten, "mo": mo, "tt": tt, "thieu": thieu})
+	return ra
+
+
+def con_thieu(hs, che_do, da_dong_y):
+	"""THUẦN: danh sách việc còn thiếu trước khi Gửi duyệt."""
+	thieu = []
+	for p in tinh_phan(hs, che_do):
+		for t in p["thieu"]:
+			thieu.append("%s: %s" % (p["ten"], t.lower()))
+	if not da_dong_y:
+		thieu.insert(0, "Đồng ý cho dùng thông tin hồ sơ")
+	return thieu
+
+
+def so_phan_xong(phan):
+	"""THUẦN: (số phần đã xong, số phần cần điền) cho dòng "1 / 5 phần"."""
+	can = [p for p in phan if p["tt"] != "an"]
+	return sum(1 for p in can if p["tt"] in ("xong", "co", "tuy_chon")), len(can)
+
+
+# ------------------------------------------------------------- chuẩn hoá từng phần
+
+def _chu(v, toi_da):
+	return re.sub(r"\s+", " ", str(v or "")).strip()[:toi_da]
+
+
+def _ds(v):
+	if isinstance(v, str):
+		try:
+			v = json.loads(v or "[]")
+		except ValueError:
+			return None
+	return v if isinstance(v, list) else None
+
+
+def chuan_phan(phan, du_lieu, hom_nay=None, ds_cu=None):
+	"""THUẦN: kiểm và chuẩn hoá ô của một phần. Trả (câu lỗi, giá trị). Lưu dở được: ô
+	trống là hợp lệ, ô đã điền phải đúng dạng.
+	ds_cu: danh sách bằng và chứng chỉ đang lưu, để giữ đúng khe tệp của từng dòng."""
+	if phan not in O_PHAN:
+		return "Không có phần này.", {}
+	d = dict(du_lieu or {})
+	hom_nay = _ngay(hom_nay) or date.today()
+	ra = {}
+	for o, toi_da in O_PHAN[phan]:
+		if o in ("bang_cap", "chung_chi", "khong_co_bang_thpt"):
+			continue
+		ra[o] = _chu(d.get(o), toi_da) if toi_da else d.get(o)
+	if phan == "co_ban":
+		ns = _ngay(ra["ngay_sinh"])
+		if ra["ngay_sinh"] and not ns:
+			return "Ngày sinh chưa đúng.", {}
+		if ns and not (15 <= (hom_nay - ns).days // 365.25 <= 80):
+			return "Ngày sinh chưa đúng: người lao động phải từ 15 tuổi.", {}
+		ra["ngay_sinh"] = str(ns) if ns else ""
+		if ra["gioi_tinh"] and ra["gioi_tinh"] not in GIOI_TINH:
+			return "Chọn giới tính trong danh sách.", {}
+	elif phan == "cccd":
+		so = re.sub(r"\s", "", ra["so_cccd"])
+		if so and not (RE_SO.match(so) and len(so) in (9, 12)):
+			return "Số căn cước gồm 12 chữ số (chứng minh nhân dân cũ 9 chữ số).", {}
+		ra["so_cccd"] = so
+		nc = _ngay(ra["ngay_cap"])
+		if ra["ngay_cap"] and (not nc or nc > hom_nay):
+			return "Ngày cấp căn cước chưa đúng.", {}
+		ra["ngay_cap"] = str(nc) if nc else ""
+	elif phan == "ngan_hang":
+		so = re.sub(r"[\s.-]", "", ra["so_tai_khoan"])
+		if so and not (RE_SO.match(so) and 6 <= len(so) <= 20):
+			return "Số tài khoản chỉ gồm chữ số, từ 6 tới 20 số.", {}
+		ra["so_tai_khoan"] = so
+		# Tên chủ tài khoản ngân hàng ghi in hoa không dấu, đúng như trên thẻ.
+		ra["chu_tai_khoan"] = khong_dau(ra["chu_tai_khoan"]).upper()
+	elif phan == "hoc_van":
+		if ra["trinh_do"] and ra["trinh_do"] not in TRINH_DO:
+			return "Chọn trình độ trong danh sách.", {}
+		ra["khong_co_bang_thpt"] = 1 if str(d.get("khong_co_bang_thpt") or "0") in ("1", "true", "True") else 0
+		if ra["trinh_do"] == "Dưới THPT":
+			ra["khong_co_bang_thpt"], ra["ly_do_khong_bang"] = 0, ""
+		if ra["khong_co_bang_thpt"] and len(ra["ly_do_khong_bang"]) < 3:
+			return "Chọn Không có bằng THPT thì ghi lý do (ví dụ mất bằng, đang làm lại).", {}
+		hh = _ngay(ra["kham_sk_het_han"])
+		if ra["kham_sk_het_han"] and not hh:
+			return "Ngày hết hạn giấy khám sức khoẻ chưa đúng.", {}
+		ra["kham_sk_het_han"] = str(hh) if hh else ""
+		cu = ds_cu or {}
+		for ten_ds, tien_to in (("bang_cap", "bang"), ("chung_chi", "chung_chi")):
+			ds = _ds(d.get(ten_ds))
+			if ds is None:
+				ds = []
+			if len(ds) > TOI_DA_DS:
+				return "Tối đa %d dòng." % TOI_DA_DS, {}
+			id_cu = {int(x.get("id") or 0) for x in (cu.get(ten_ds) or []) if isinstance(x, dict)}
+			sach, dung = [], set()
+			for x in ds:
+				if not isinstance(x, dict):
+					return "Danh sách bằng cấp chưa đúng.", {}
+				i = int(x.get("id") or 0)
+				if i in dung or not (1 <= i <= 99):
+					i = 0
+				if not i:
+					i = max(id_cu | dung | {0}) + 1
+					if i > 99:
+						return "Danh sách quá dài.", {}
+				dung.add(i)
+				if ten_ds == "bang_cap":
+					nam = _chu(x.get("nam"), 4)
+					if nam and not (RE_SO.match(nam) and 1950 <= int(nam) <= hom_nay.year + 1):
+						return "Năm tốt nghiệp chưa đúng.", {}
+					dong = {"id": i, "truong": _chu(x.get("truong"), 140), "nganh": _chu(x.get("nganh"), 140), "nam": nam}
+					if not (dong["truong"] or dong["nganh"]):
+						return "Ghi trường hoặc ngành cho mỗi bằng.", {}
+				else:
+					hh = _ngay(x.get("het_han"))
+					if x.get("het_han") and not hh:
+						return "Ngày hết hạn chứng chỉ chưa đúng.", {}
+					dong = {"id": i, "ten": _chu(x.get("ten"), 140), "het_han": str(hh) if hh else ""}
+					if not dong["ten"]:
+						return "Ghi tên cho mỗi chứng chỉ.", {}
+				dong["khe"] = "%s_%d" % (tien_to, i)
+				sach.append(dong)
+			ra[ten_ds] = sach
+	elif phan == "them":
+		sdt = re.sub(r"[\s.-]", "", ra["sdt_khan_cap"])
+		if sdt and not RE_SDT.match(sdt):
+			return "Số điện thoại khẩn cấp chưa đúng.", {}
+		ra["sdt_khan_cap"] = sdt
+		if ra["hon_nhan"] and ra["hon_nhan"] not in HON_NHAN:
+			return "Chọn tình trạng hôn nhân trong danh sách.", {}
+		mst = re.sub(r"[\s.-]", "", ra["ma_so_thue"])
+		# Mã số thuế cá nhân: 10 số, 13 số (10 + 3), hoặc số định danh 12 số từ 01/07/2025.
+		if mst and not (RE_SO.match(mst) and len(mst) in (10, 12, 13)):
+			return "Mã số thuế cá nhân gồm 10, 12 hoặc 13 chữ số.", {}
+		ra["ma_so_thue"] = mst
+	return "", ra
+
+
+def khe_bi_bo(ds_cu, ds_moi):
+	"""THUẦN: khe tệp của các dòng bằng, chứng chỉ vừa bị xoá khỏi danh sách (để xoá tệp)."""
+	con = {x.get("khe") for x in ds_moi or [] if isinstance(x, dict)}
+	return [x.get("khe") for x in ds_cu or [] if isinstance(x, dict) and x.get("khe") and x.get("khe") not in con]
+
+
+# ------------------------------------------------------------- bước và quyền
+
+VIEC = ("luu", "gui", "duyet", "tra_lai")
+
+
+def nguoi_duyet_duoc(vai, co_tk_pns):
+	"""THUẦN: bộ vai này duyệt hồ sơ được không. Có tài khoản Phòng Nhân sự thì chỉ
+	Phòng Nhân sự; chưa có thì giám đốc duyệt (Kế toán không xem giấy tờ, tài liệu 8.1)."""
+	from vagabond.onboard import VAI_PNS
+	vai = set(vai or ())
+	if co_tk_pns:
+		return VAI_PNS in vai
+	return bool(vai & VAI_GIAM_DOC)
+
+
+def xem_duoc(vai, la_chu):
+	"""THUẦN: ai mở được hồ sơ có giấy tờ."""
+	from vagabond.onboard import VAI_PNS
+	vai = set(vai or ())
+	return bool(la_chu or VAI_PNS in vai or vai & VAI_GIAM_DOC)
+
+
+def kiem_viec(tt, viec, la_chu, duyet_duoc):
+	"""THUẦN: (câu lỗi, trạng thái mới)."""
+	tt = tt or CHUA_GUI
+	if viec in ("luu", "gui"):
+		if not la_chu:
+			return "Chỉ chính người mới điền hồ sơ của mình.", tt
+		if tt == CHO_DUYET:
+			return "Hồ sơ đang chờ Phòng Nhân sự duyệt. Bị trả lại thì mới sửa được.", tt
+		if tt == DA_DUYET:
+			return "Hồ sơ đã duyệt và đã khoá. Cần đổi thông tin thì báo Phòng Nhân sự.", tt
+		return "", (CHO_DUYET if viec == "gui" else tt)
+	if viec in ("duyet", "tra_lai"):
+		if not duyet_duoc:
+			return "Bạn không duyệt được hồ sơ nhân sự.", tt
+		if tt != CHO_DUYET:
+			return "Hồ sơ đang ở bước %s, không còn chờ duyệt." % tt.lower(), tt
+		return "", (DA_DUYET if viec == "duyet" else TRA_LAI)
+	return "Thao tác không có.", tt
+
+
+SAU_VIEC = {"gui": (CHO_DUYET, DA_DUYET), "duyet": (DA_DUYET,), "tra_lai": (TRA_LAI,)}
+
+
+def da_xu_ly_truoc(viec, tt):
+	"""THUẦN: bấm hai lần, hai người cùng bấm: lần sau thấy màn mới, không báo lỗi đỏ."""
+	return tt in SAU_VIEC.get(viec, ())
+
+
+def doi_email_duoc(tt):
+	"""THUẦN: còn đổi email người mới (và tài khoản nhận hồ sơ) được không. Chỉ khi hồ sơ chưa
+	gửi lần nào: đã gửi duyệt thì hồ sơ đã do chính chủ tài khoản điền (Codex #635)."""
+	return (tt or CHUA_GUI) == CHUA_GUI
+
+
+def phan_sua_duoc(tt, phan, tra):
+	"""THUẦN: phần này còn sửa được không. Bị trả lại thì chỉ mở lại đúng phần bị trả."""
+	if tt == CHUA_GUI or not tt:
+		return True
+	if tt == TRA_LAI:
+		return phan in (tra or [])
+	return False
+
+
+def kiem_tra_lai(phan, ly_do):
+	"""THUẦN: trả lại phải chọn ít nhất một phần có thật và ghi lý do."""
+	ds = [p for p in (phan or []) if p in TEN_PHAN]
+	if not ds:
+		return "Chọn phần cần sửa.", []
+	if len(str(ly_do or "").strip()) < 3:
+		return "Ghi lý do để người mới biết sửa gì.", []
+	sach = []
+	for p in ds:
+		if p not in sach:
+			sach.append(p)
+	return "", sach
+
+
+NHAN_TT = {CHUA_GUI: ("Chưa gửi", "y"), CHO_DUYET: ("Chờ duyệt", "y"), TRA_LAI: ("Bị trả lại", "r"),
+	DA_DUYET: ("Đã duyệt", "g")}
+
+
+def nhan_ho_so(tt):
+	"""THUẦN: nhãn trạng thái hồ sơ (chữ, màu r đỏ, y vàng, g xanh)."""
+	return NHAN_TT.get(tt or CHUA_GUI, ("Chưa gửi", "y"))
+
+
+def an_so(so):
+	"""THUẦN: chỉ hiện 4 số cuối số tài khoản, số căn cước trên màn danh sách."""
+	s = re.sub(r"\D", "", str(so or ""))
+	return ("số cuối " + s[-4:]) if len(s) >= 4 else ""
+
+
+def han_hoan_thien(ngay_bat_dau, nhac_truoc, hom_nay):
+	"""THUẦN: dòng việc của người mới: (tt, câu hạn). Còn ít hơn hoặc bằng `nhac_truoc`
+	ngày tới ngày đi làm thì sắp hạn; qua ngày đi làm thì quá hẹn. nhac_truoc 0 là
+	không nhắc sớm."""
+	nbd, hn = _ngay(ngay_bat_dau), _ngay(hom_nay)
+	if not nbd or not hn:
+		return "cho_lam", ""
+	con = (nbd - hn).days
+	cau = "Hạn %s, trước ngày đi làm" % nbd.strftime("%d/%m")
+	if con < 0:
+		return "qua_han", "Đã qua ngày đi làm %s" % nbd.strftime("%d/%m")
+	if nhac_truoc and con <= int(nhac_truoc):
+		return "sap_han", cau
+	return "cho_lam", cau
+
+
+def giay_sap_het_han(hs, so_ngay, hom_nay):
+	"""THUẦN: giấy tờ có ngày hết hạn trong `so_ngay` ngày tới (hoặc đã hết). Trả list
+	(tên giấy, ngày hết hạn). so_ngay 0 là không nhắc."""
+	if not so_ngay:
+		return []
+	hn = _ngay(hom_nay)
+	ra = []
+	ds = [("Giấy khám sức khoẻ", (hs or {}).get("kham_sk_het_han"))]
+	for x in (hs or {}).get("chung_chi") or []:
+		if isinstance(x, dict):
+			ds.append((x.get("ten") or "Chứng chỉ", x.get("het_han")))
+	for ten, hh in ds:
+		d = _ngay(hh)
+		if d and hn and (d - hn).days <= int(so_ngay):
+			ra.append((ten, str(d)))
+	return ra
+
+
+def den_han_xoa(ngay_nghi, giu_ngay, hom_nay):
+	"""THUẦN: tới hạn xoá giấy tờ chưa: nghỉ việc từ ngày `ngay_nghi`, giữ `giu_ngay` ngày."""
+	nn, hn = _ngay(ngay_nghi), _ngay(hom_nay)
+	if not nn or not hn or giu_ngay is None:
+		return False
+	return hn >= nn + timedelta(days=int(giu_ngay))
+
+
+def tach_ten(ho_ten):
+	"""THUẦN: họ tên Việt cho Employee: first_name giữ cả họ tên (ERPNext ghép lại đúng thứ
+	tự), không tách họ, đệm, tên để khỏi đảo thứ tự."""
+	return _chu(ho_ten, 140)
+
+
+# ------------------------------------------------------------- phần chạm Frappe
+
+import frappe  # noqa: E402
+
+O_NGAY = ("ngay_sinh", "ngay_cap", "kham_sk_het_han")
+O_JSON = ("tep", "bang_cap", "chung_chi", "phan_tra_lai", "nhat_ky")
+
+
+def _vai():
+	return set(frappe.get_roles())
+
+
+def _cd_tho():
+	from vagabond import onboard
+	return onboard._cai_dat_tho()
+
+
+def _cd():
+	return lay_cai_dat(_cd_tho())
+
+
+def _co_tk_pns():
+	from vagabond import onboard
+	return bool(onboard._cai_dat()["tai_khoan_phong_nhan_su"])
+
+
+def _co_tuyen_dung():
+	from vagabond import tuyen_dung
+	return tuyen_dung.co_quyen()
+
+
+def _bay_gio():
+	return frappe.utils.now_datetime()
+
+
+def _hom_nay():
+	return frappe.utils.getdate(frappe.utils.nowdate())
+
+
+def _ten(u):
+	from frappe.utils import get_fullname
+	return get_fullname(u) if u else ""
+
+
+def _j(v, mac_dinh):
+	if isinstance(v, (dict, list)):
+		return v
+	try:
+		r = json.loads(v or "null")
+	except ValueError:
+		return mac_dinh
+	return r if isinstance(r, type(mac_dinh)) else mac_dinh
+
+
+def _hs(doc):
+	"""Dữ liệu hồ sơ dạng dict cho các phép thuần (JSON đã đọc ra)."""
+	ra = {}
+	for phan in O_PHAN.values():
+		for o, _t in phan:
+			ra[o] = doc.get(o)
+	for o in O_NGAY:
+		ra[o] = str(doc.get(o))[:10] if doc.get(o) else ""
+	ra["tep"] = _j(doc.get("tep"), {})
+	ra["bang_cap"] = _j(doc.get("bang_cap"), [])
+	ra["chung_chi"] = _j(doc.get("chung_chi"), [])
+	ra["khong_co_bang_thpt"] = int(doc.get("khong_co_bang_thpt") or 0)
+	return ra
+
+
+def _doc_khoa(ma):
+	if not ma or not frappe.db.sql("select name from `tab%s` where name=%%s for update" % DT, (ma,)):
+		frappe.throw("Không thấy hồ sơ nhân sự %s." % (ma or ""))
+	return frappe.get_doc(DT, ma)
+
+
+def _luu(doc):
+	doc.ban_luu = int(doc.ban_luu or 0) + 1
+	doc.flags.vgb_ho_so = True
+	doc.save(ignore_permissions=True)
+
+
+def _ghi_nk(doc, viec, ghi_chu=""):
+	nk = _j(doc.get("nhat_ky"), [])
+	nk.append({"luc": str(_bay_gio())[:16], "nguoi": _ten(frappe.session.user), "viec": viec,
+		"ghi_chu": str(ghi_chu or "")[:300]})
+	doc.nhat_ky = json.dumps(nk[-60:], ensure_ascii=False)
+
+
+def _la_chu(doc):
+	return bool(doc.nguoi_dung) and doc.nguoi_dung == frappe.session.user
+
+
+def _kiem_xem(doc):
+	if not xem_duoc(_vai(), _la_chu(doc)):
+		frappe.throw("Hồ sơ nhân sự có giấy tờ cá nhân nên chỉ mở cho chính người đó, Phòng Nhân sự và giám đốc.",
+			frappe.PermissionError)
+
+
+def _xung_dot(doc, ban_luu):
+	if ban_luu is None or ban_luu == "":
+		return False
+	try:
+		return int(ban_luu) != int(doc.ban_luu or 0)
+	except (TypeError, ValueError):
+		return True
+
+
+def _da_dong_y(doc):
+	return (doc.get("dong_y_phien_ban") or "") == PHIEN_BAN_DONG_Y and bool(doc.get("dong_y_luc"))
+
+
+def _email_tt(doc):
+	if not doc.get("email_moi"):
+		return ""
+	from vagabond.onboard import tinh_trang_email
+	return tinh_trang_email(frappe.db.get_value("Email Queue", doc.email_moi, "status"))
+
+
+def _cho_man(doc):
+	vai = _vai()
+	cd = _cd()
+	la_chu = _la_chu(doc)
+	duyet_duoc = nguoi_duyet_duoc(vai, _co_tk_pns())
+	hs = _hs(doc)
+	tra = _j(doc.get("phan_tra_lai"), [])
+	tt = doc.trang_thai or CHUA_GUI
+	phan = tinh_phan(hs, cd["muc"])
+	for p in phan:
+		p["sua"] = 1 if la_chu and phan_sua_duoc(tt, p["k"], tra) else 0
+		p["bi_tra"] = 1 if tt == TRA_LAI and p["k"] in tra else 0
+	xong, tong = so_phan_xong(phan)
+	da = _da_dong_y(doc)
+	quyen = {v: 0 if kiem_viec(tt, v, la_chu, duyet_duoc)[0] else 1 for v in VIEC}
+	tep = {k: {"ten": v.get("ten"), "kb": v.get("kb"), "loai": v.get("loai")} for k, v in hs["tep"].items() if isinstance(v, dict)}
+	hs["tep"] = tep
+	return {
+		"ma": doc.name, "trang_thai": tt, "nhan": list(nhan_ho_so(tt)), "ban_luu": int(doc.ban_luu or 0),
+		"la_chu": 1 if la_chu else 0, "duyet_duoc": 1 if duyet_duoc else 0, "quyen": quyen,
+		"ho_ten": doc.ho_ten or "", "email": doc.email or "", "sdt": doc.sdt or "", "ten_bo_phan": doc.ten_bo_phan or "",
+		"ngay_bat_dau": str(doc.ngay_bat_dau or "")[:10], "het_thu_viec": str(doc.het_thu_viec or "")[:10],
+		"nhan_vien": doc.nhan_vien or "", "phan": phan, "xong": xong, "tong": tong, "che_do": cd["muc"],
+		"ho_so": hs, "da_dong_y": 1 if da else 0, "dong_y_luc": str(doc.dong_y_luc or "")[:16],
+		"loi_dong_y": LOI_DONG_Y.format(ngay=cd["giu_giay_to_ngay"]), "phien_ban_dong_y": PHIEN_BAN_DONG_Y,
+		"thieu": con_thieu(hs, cd["muc"], da), "phan_tra_lai": tra, "ly_do_tra_lai": doc.ly_do_tra_lai or "",
+		"email_tt": _email_tt(doc), "da_xoa_giay_to": int(doc.da_xoa_giay_to or 0), "nguon": doc.get("nguon") or "",
+		"nen": {"canh_dai": cd["nen_canh_dai"], "kb": cd["nen_kb"]},
+		"chon": {"trinh_do": TRINH_DO, "gioi_tinh": GIOI_TINH, "hon_nhan": HON_NHAN},
+		"nhat_ky": list(reversed(_j(doc.get("nhat_ky"), [])))[:20],
+		# v702: kết quả thử việc chỉ chính người đó thấy trên hồ sơ của mình (Điều 27 Bộ luật
+		# Lao động: người lao động được báo kết quả), không có điểm, nhận xét, lương.
+		"thu_viec": _ket_qua_tv(doc) if la_chu else None,
+	}
+
+
+def _ket_qua_tv(doc):
+	from vagabond import thu_viec
+	return thu_viec.ket_qua_cua(doc.onboard)
+
+
+def _ket_qua(doc, them=None):
+	ra = _cho_man(doc)
+	if them:
+		ra[them] = 1
+	return ra
+
+
+def _mo_de_sua(ma, ban_luu, viec="luu"):
+	"""Khoá dòng, kiểm quyền xem trước mọi nhánh trả màn, rồi kiểm bước."""
+	doc = _doc_khoa(ma)
+	_kiem_xem(doc)
+	if _xung_dot(doc, ban_luu):
+		return doc, _ket_qua(doc, "xung_dot")
+	loi, _moi = kiem_viec(doc.trang_thai, viec, _la_chu(doc), nguoi_duyet_duoc(_vai(), _co_tk_pns()))
+	if loi:
+		# Bấm Gửi duyệt hai lần: lần sau thấy màn mới, không báo lỗi đỏ.
+		if viec == "gui" and _la_chu(doc) and da_xu_ly_truoc(viec, doc.trang_thai):
+			return doc, _ket_qua(doc, "da_xu_ly")
+		frappe.throw(loi)
+	return doc, None
+
+
+@frappe.whitelist()
+def cua_toi():
+	"""Hồ sơ nhân sự của người đang đăng nhập (mới nhất)."""
+	ma = frappe.db.get_value(DT, {"nguoi_dung": frappe.session.user}, "name", order_by="creation desc")
+	if not ma:
+		return {"khong_co": 1}
+	return _cho_man(frappe.get_doc(DT, ma))
+
+
+@frappe.whitelist()
+def xem(ma=None):
+	if not ma or not frappe.db.exists(DT, ma):
+		frappe.throw("Không thấy hồ sơ nhân sự.")
+	doc = frappe.get_doc(DT, ma)
+	_kiem_xem(doc)
+	return _cho_man(doc)
+
+
+@frappe.whitelist(methods=["POST"])
+def dong_y(ma=None, ban_luu=None):
+	"""Người mới đọc và bấm đồng ý cho dùng thông tin hồ sơ (lưu giờ và phiên bản)."""
+	doc, ra = _mo_de_sua(ma, ban_luu)
+	if ra:
+		return ra
+	if not _da_dong_y(doc):
+		doc.dong_y_luc = _bay_gio()
+		doc.dong_y_phien_ban = PHIEN_BAN_DONG_Y
+		_ghi_nk(doc, "Đồng ý cho dùng thông tin hồ sơ", PHIEN_BAN_DONG_Y)
+		_luu(doc)
+	return _cho_man(doc)
+
+
+@frappe.whitelist(methods=["POST"])
+def luu_phan(ma=None, phan=None, du_lieu=None, ban_luu=None):
+	"""Lưu một phần. Lưu dở được; bị trả lại thì chỉ sửa được phần bị trả."""
+	if isinstance(du_lieu, str):
+		du_lieu = json.loads(du_lieu or "{}")
+	doc, ra = _mo_de_sua(ma, ban_luu)
+	if ra:
+		return ra
+	if not phan_sua_duoc(doc.trang_thai, phan, _j(doc.get("phan_tra_lai"), [])):
+		frappe.throw("Phần này không mở để sửa.")
+	cu = {"bang_cap": _j(doc.get("bang_cap"), []), "chung_chi": _j(doc.get("chung_chi"), [])}
+	loi, gt = chuan_phan(phan, du_lieu, _hom_nay(), cu)
+	if loi:
+		frappe.throw(loi)
+	if phan == "ngan_hang" and gt.get("ngan_hang") and not frappe.db.exists("Bank", gt["ngan_hang"]):
+		frappe.throw("Ngân hàng %s không có trong danh mục. Chọn lại trong danh sách." % gt["ngan_hang"])
+	if phan == "hoc_van":
+		tep = _j(doc.get("tep"), {})
+		for khe in khe_bi_bo(cu["bang_cap"], gt["bang_cap"]) + khe_bi_bo(cu["chung_chi"], gt["chung_chi"]):
+			_xoa_file(tep.pop(khe, None))
+		doc.tep = json.dumps(tep, ensure_ascii=False)
+	for k, v in gt.items():
+		if k in ("bang_cap", "chung_chi"):
+			v = json.dumps(v, ensure_ascii=False)
+		elif k in O_NGAY:
+			v = v or None
+		doc.set(k, v)
+	_ghi_nk(doc, "Lưu phần %s" % TEN_PHAN.get(phan, phan))
+	_luu(doc)
+	return _cho_man(doc)
+
+
+def _xoa_file(muc):
+	if isinstance(muc, dict) and muc.get("file") and frappe.db.exists("File", muc["file"]):
+		frappe.delete_doc("File", muc["file"], ignore_permissions=True, force=True)
+
+
+def _nen_anh(du_lieu, canh_dai, kb):
+	"""Ảnh về JPEG, cạnh dài không quá `canh_dai`, nặng không quá `kb` KB. Máy người dùng
+	đã nén trước; máy chủ nén lại khi còn to (máy cũ không nén được, tải thẳng từ máy tính)."""
+	import io
+
+	from PIL import Image, ImageOps
+	try:
+		anh = Image.open(io.BytesIO(du_lieu))
+		anh = ImageOps.exif_transpose(anh)
+	except Exception:
+		frappe.throw("Không đọc được ảnh này. Chụp lại hoặc chọn ảnh khác.")
+	if anh.mode not in ("RGB", "L"):
+		nen = Image.new("RGB", anh.size, (255, 255, 255))
+		try:
+			nen.paste(anh, mask=anh.convert("RGBA").split()[-1])
+		except Exception:
+			nen.paste(anh.convert("RGB"))
+		anh = nen
+	rong, cao = kich_thuoc_nen(anh.width, anh.height, canh_dai)
+	for _lan in range(5):
+		if (rong, cao) != anh.size:
+			anh = anh.resize((rong, cao), Image.LANCZOS)
+		for cl in (85, 75, 65, 55, 45):
+			b = io.BytesIO()
+			anh.convert("RGB").save(b, "JPEG", quality=cl, optimize=True)
+			if b.tell() <= kb * 1024:
+				return b.getvalue()
+		rong, cao = max(1, int(rong * 0.8)), max(1, int(cao * 0.8))
+	frappe.throw("Ảnh này nén chưa xuống dưới %d KB. Chụp lại gần hơn hoặc chọn ảnh khác." % kb)
+
+
+@frappe.whitelist(methods=["POST"])
+def tai_tep(ma=None, khe=None, ban_luu=None):
+	"""Tải ảnh hoặc PDF vào một khe. Tự nén ảnh, tự đặt tên theo luật 8.1, tải lại thì
+	thay tệp cũ. Tệp lưu riêng tư, không có đường dẫn công khai."""
+	f = frappe.request.files.get("file") if getattr(frappe, "request", None) and frappe.request.files else None
+	if not f:
+		frappe.throw("Chưa có tệp.")
+	return _tai(ma, khe, f.stream.read(PDF_TOI_DA_MB * 1024 * 1024 + 1), ban_luu)
+
+
+def _tai(ma, khe, du, ban_luu):
+	"""Phần xử lý của tai_tep (ca bench gọi thẳng với bytes của ca): khoá dòng, kiểm
+	quyền, bước, phần, mục ẩn, lời đồng ý, dòng danh sách, rồi ghi tệp."""
+	doc, ra = _mo_de_sua(ma, ban_luu)
+	if ra:
+		return ra
+	k = khe_hop_le(khe)
+	if not k:
+		frappe.throw("Không có chỗ tải tệp này.")
+	if not phan_sua_duoc(doc.trang_thai, k[0], _j(doc.get("phan_tra_lai"), [])):
+		frappe.throw("Phần này không mở để sửa.")
+	cd = _cd()
+	if cd["muc"].get(muc_cua_khe(khe)) == "an":
+		frappe.throw("Mục này đang ẩn trong Cài đặt nhân sự.")
+	if not _da_dong_y(doc):
+		frappe.throw("Đọc và bấm Đồng ý cho dùng thông tin hồ sơ trước khi tải giấy tờ.")
+	m = RE_KHE_DS.match(khe)
+	if m:
+		ds = _j(doc.get("bang_cap" if m.group(1) == "bang" else "chung_chi"), [])
+		if not any(isinstance(x, dict) and x.get("khe") == khe for x in ds):
+			frappe.throw("Lưu dòng bằng hoặc chứng chỉ trước rồi tải tệp.")
+	loai = loai_tep(du[:16])
+	loi = kiem_tep(khe, loai, len(du))
+	if loi:
+		frappe.throw(loi)
+	if loai != "pdf":
+		du = _nen_anh(du, cd["nen_canh_dai"], cd["nen_kb"])
+		loai = "jpg"
+	trung = frappe.db.get_value(DT, {"ten_khong_dau": doc.ten_khong_dau, "name": ["!=", doc.name]}, "name")
+	ten = ten_tep(doc.ho_ten, khe, loai, doc.name if trung else "")
+	tep = _j(doc.get("tep"), {})
+	cu = tep.get(khe)
+	fd = frappe.get_doc({"doctype": "File", "file_name": ten, "is_private": 1, "content": du,
+		"attached_to_doctype": DT, "attached_to_name": doc.name})
+	fd.flags.ignore_permissions = True
+	try:
+		fd.insert(ignore_permissions=True)
+	except frappe.ValidationError:
+		raise
+	except Exception:
+		# Bench v701 bắt: Frappe đọc PDF để dò mã JavaScript; PDF hỏng hay tải dở làm pypdf ném
+		# lỗi thô (PdfStreamError) thành lỗi 500. Báo việc cần làm, không lộ lỗi kỹ thuật.
+		frappe.log_error(frappe.get_traceback(), "ho_so_nhan_su: ghi tep")
+		frappe.throw("Tệp này không mở được (tệp hỏng hoặc chưa tải hết). Chụp ảnh giấy tờ thay cho PDF.")
+	# Ghi tệp mới xong mới xoá tệp cũ: tệp mới hỏng thì tệp cũ còn nguyên (xoá tệp trên đĩa
+	# không lùi được khi yêu cầu lỗi).
+	_xoa_file(cu)
+	tep[khe] = {"file": fd.name, "ten": ten, "kb": int((len(du) + 1023) // 1024), "loai": "pdf" if loai == "pdf" else "anh",
+		"luc": str(_bay_gio())[:16]}
+	doc.tep = json.dumps(tep, ensure_ascii=False)
+	_ghi_nk(doc, "Tải %s" % ten)
+	_luu(doc)
+	return _cho_man(doc)
+
+
+@frappe.whitelist(methods=["POST"])
+def xoa_tep(ma=None, khe=None, ban_luu=None):
+	doc, ra = _mo_de_sua(ma, ban_luu)
+	if ra:
+		return ra
+	k = khe_hop_le(khe)
+	if not k or not phan_sua_duoc(doc.trang_thai, k[0], _j(doc.get("phan_tra_lai"), [])):
+		frappe.throw("Phần này không mở để sửa.")
+	tep = _j(doc.get("tep"), {})
+	cu = tep.pop(khe, None)
+	if cu:
+		_xoa_file(cu)
+		doc.tep = json.dumps(tep, ensure_ascii=False)
+		_ghi_nk(doc, "Xoá %s" % (cu.get("ten") or khe))
+		_luu(doc)
+	return _cho_man(doc)
+
+
+@frappe.whitelist()
+def xem_tep(ma=None, khe=None):
+	"""Nội dung một tệp cho chính người đó, Phòng Nhân sự, giám đốc (không có đường dẫn)."""
+	import base64
+	if not ma or not frappe.db.exists(DT, ma):
+		frappe.throw("Không thấy hồ sơ nhân sự.")
+	doc = frappe.get_doc(DT, ma)
+	_kiem_xem(doc)
+	muc = _j(doc.get("tep"), {}).get(khe)
+	if not isinstance(muc, dict) or not muc.get("file") or not frappe.db.exists("File", muc["file"]):
+		frappe.throw("Chưa có tệp ở mục này.")
+	nd = frappe.get_doc("File", muc["file"]).get_content()
+	if isinstance(nd, str):
+		nd = nd.encode()
+	pdf = muc.get("loai") == "pdf"
+	return {"ten": muc.get("ten"), "mime": "application/pdf" if pdf else "image/jpeg",
+		"du_lieu": base64.b64encode(nd).decode()}
+
+
+@frappe.whitelist(methods=["POST"])
+def gui(ma=None, ban_luu=None):
+	doc, ra = _mo_de_sua(ma, ban_luu, "gui")
+	if ra:
+		return ra
+	thieu = con_thieu(_hs(doc), _cd()["muc"], _da_dong_y(doc))
+	if thieu:
+		frappe.throw("Còn thiếu: %s." % "; ".join(thieu[:6]))
+	lan_dau = doc.trang_thai == CHUA_GUI
+	doc.trang_thai = CHO_DUYET
+	doc.luc_gui = _bay_gio()
+	doc.phan_tra_lai = "[]"
+	_ghi_nk(doc, "Gửi duyệt" if lan_dau else "Gửi lại sau khi sửa")
+	_luu(doc)
+	return _cho_man(doc)
+
+
+def _chuyen(ma, ban_luu, viec):
+	doc = _doc_khoa(ma)
+	_kiem_xem(doc)
+	if _xung_dot(doc, ban_luu):
+		return doc, _ket_qua(doc, "xung_dot")
+	loi, _moi = kiem_viec(doc.trang_thai, viec, _la_chu(doc), nguoi_duyet_duoc(_vai(), _co_tk_pns()))
+	if loi:
+		if da_xu_ly_truoc(viec, doc.trang_thai) and nguoi_duyet_duoc(_vai(), _co_tk_pns()):
+			return doc, _ket_qua(doc, "da_xu_ly")
+		frappe.throw(loi)
+	return doc, None
+
+
+@frappe.whitelist(methods=["POST"])
+def duyet(ma=None, ban_luu=None):
+	"""Phòng Nhân sự duyệt: hồ sơ khoá, tạo hồ sơ Nhân viên của ERPNext (một lần)."""
+	doc, ra = _chuyen(ma, ban_luu, "duyet")
+	if ra:
+		return ra
+	doc.nhan_vien = _tao_nhan_vien(doc)
+	doc.trang_thai = DA_DUYET
+	doc.nguoi_duyet = frappe.session.user
+	doc.luc_duyet = _bay_gio()
+	doc.phan_tra_lai = "[]"
+	doc.ly_do_tra_lai = ""
+	_ghi_nk(doc, "Duyệt hồ sơ", "Nhân viên %s" % doc.nhan_vien)
+	_luu(doc)
+	return _cho_man(doc)
+
+
+@frappe.whitelist(methods=["POST"])
+def tra_lai(ma=None, phan=None, ly_do=None, ban_luu=None):
+	if isinstance(phan, str):
+		phan = _j(phan, [])
+	loi, phan = kiem_tra_lai(phan, ly_do)
+	if loi:
+		frappe.throw(loi)
+	doc, ra = _chuyen(ma, ban_luu, "tra_lai")
+	if ra:
+		return ra
+	doc.trang_thai = TRA_LAI
+	doc.phan_tra_lai = json.dumps(phan)
+	doc.ly_do_tra_lai = str(ly_do).strip()[:500]
+	_ghi_nk(doc, "Trả lại %s" % ", ".join(TEN_PHAN[p] for p in phan), doc.ly_do_tra_lai)
+	_luu(doc)
+	return _cho_man(doc)
+
+
+def _tao_nhan_vien(doc):
+	"""Hồ sơ Nhân viên (Employee) của ERPNext, tạo một lần. Chỉ ghi ô Employee bắt buộc
+	và bộ phận, không ghi giấy tờ, số tài khoản. Không gắn user_id: gắn thì ERPNext tự thêm
+	vai Employee cho tài khoản, vai đó đọc được mọi hồ sơ Nhân viên (quyết định ở đợt chấm
+	công, khi cần Frappe HR)."""
+	if doc.nhan_vien and frappe.db.exists("Employee", doc.nhan_vien):
+		return doc.nhan_vien
+	from vagabond.nhan_su import CONG_TY
+	# Công ty theo bộ phận của người mới (một pháp nhân, sổ mẫu lỗi loại 7); bộ phận chưa ghi
+	# công ty thì lấy công ty của tiệm.
+	cty = (frappe.db.get_value("Department", doc.bo_phan, "company") if doc.bo_phan else None) or CONG_TY
+	e = frappe.new_doc("Employee")
+	e.update({
+		"first_name": tach_ten(doc.ho_ten), "gender": GIOI_TINH_ERP.get(doc.gioi_tinh) or "Prefer not to say",
+		"date_of_birth": doc.ngay_sinh, "date_of_joining": doc.ngay_bat_dau or _hom_nay(), "status": "Active",
+		"company": cty, "department": doc.bo_phan or None, "create_user_permission": 0,
+	})
+	e.flags.ignore_permissions = True
+	try:
+		e.insert(ignore_permissions=True)
+	except frappe.ValidationError as ex:
+		# Dịch thành việc cần làm, giữ nguyên lớp lỗi gốc (quy ước code).
+		frappe.clear_messages()
+		frappe.throw("Chưa tạo được hồ sơ Nhân viên: %s Báo quản trị hệ thống." % frappe.utils.strip_html(str(ex)),
+			exc=type(ex))
+	# v702: Phòng Nhân sự đã xác nhận kết quả thử việc trước khi hồ sơ này được duyệt thì ghi
+	# kết quả vào hồ sơ Nhân viên vừa tạo (ngày chính thức hoặc nghỉ việc).
+	from vagabond import thu_viec
+	thu_viec.ap_khi_tao_nhan_vien(doc.onboard, e.name)
+	return e.name
+
+
+@frappe.whitelist()
+def ngan_hang_chon():
+	"""Danh mục ngân hàng cho ô chọn có tìm (chỉ tên, ai đăng nhập cũng đọc được)."""
+	return frappe.get_all("Bank", pluck="name", order_by="name asc", limit_page_length=0)
+
+
+# ------------------------------------------------------------- tạo từ onboard
+
+def tao_tu_onboard(ob):
+	"""Gọi từ onboard._sau_khi_pns_duyet (mốc kích hoạt duy nhất, chỗ gọi đã khoá dòng phiếu).
+	Tạo hồ sơ, tài khoản app và gửi email mời. Duyệt lại onboard thì chỉ cập nhật bộ phận,
+	ngày đi làm của hồ sơ chưa duyệt; không tạo hồ sơ thứ hai, không gửi lại email."""
+	co_ban = {"ho_ten": ob.ho_ten or "", "sdt": ob.sdt or "", "bo_phan": ob.bo_phan or None,
+		"ten_bo_phan": ob.ten_bo_phan or "", "ngay_bat_dau": ob.ngay_bat_dau, "het_thu_viec": ob.het_thu_viec,
+		"ung_vien": ob.ung_vien}
+	ma = frappe.db.get_value(DT, {"onboard": ob.name}, "name")
+	email = str(ob.email or "").strip().lower()
+	if ma:
+		doc = _doc_khoa(ma)
+		if doc.trang_thai != DA_DUYET:
+			doc.update(co_ban)
+			doc.ten_khong_dau = slug(doc.ho_ten)
+			_ghi_nk(doc, "Cập nhật theo onboard duyệt lại")
+			doi = bool(email) and email != (doc.email or "") and doi_email_duoc(doc.trang_thai)
+			if doi:
+				_doi_email(doc, email, co_ban)
+			_luu(doc)
+			if doi:
+				_gui_thu_moi(doc, bool(doc.tai_khoan_moi))
+		return doc.name
+	if not email:
+		frappe.throw("Phiếu onboard chưa có email người mới nên chưa tạo được tài khoản app.")
+	nguoi, moi = _tai_khoan(email, co_ban)
+	doc = frappe.new_doc(DT)
+	doc.update(co_ban)
+	doc.update({"onboard": ob.name, "email": email, "nguoi_dung": nguoi, "trang_thai": CHUA_GUI,
+		"ten_khong_dau": slug(co_ban["ho_ten"]), "tai_khoan_moi": 1 if moi else 0, "ban_luu": 0})
+	_ghi_nk(doc, "Tạo hồ sơ sau khi Phòng Nhân sự duyệt onboard",
+		"Tạo tài khoản app mới" if moi else "Dùng tài khoản app đã có")
+	doc.flags.vgb_ho_so = True
+	doc.insert(ignore_permissions=True)
+	_gui_thu_moi(doc, moi)
+	return doc.name
+
+
+def _doi_email(doc, email, co_ban):
+	"""Codex #635: email người mới bị nhập sai rồi sửa ở onboard và duyệt lại. Hồ sơ chưa gửi
+	lần nào thì chuyển sang tài khoản của email đúng: xoá mọi thông tin và tệp đã điền bằng
+	tài khoản cũ (có thể không phải người mới), bỏ lời đồng ý cũ, gửi email mời tới địa chỉ
+	mới. Tài khoản cũ do chính luồng này tạo và chưa có chức vụ thì tắt đi."""
+	cu, cu_moi = doc.nguoi_dung, int(doc.tai_khoan_moi or 0)
+	for muc in _j(doc.get("tep"), {}).values():
+		_xoa_file(muc)
+	for p in O_PHAN.values():
+		for o, _t in p:
+			doc.set(o, None if o in O_NGAY else ("[]" if o in ("bang_cap", "chung_chi") else (0 if o == "khong_co_bang_thpt" else "")))
+	doc.tep = "{}"
+	doc.dong_y_luc = None
+	doc.dong_y_phien_ban = ""
+	nguoi, moi = _tai_khoan(email, co_ban)
+	doc.email = email
+	doc.nguoi_dung = nguoi
+	doc.tai_khoan_moi = 1 if moi else 0
+	doc.email_moi = ""
+	_ghi_nk(doc, "Đổi email người mới, gửi lại email mời", email)
+	if cu and cu != nguoi and cu_moi and not frappe.db.exists(DT, {"nguoi_dung": cu, "name": ["!=", doc.name]}) \
+			and not (set(frappe.get_roles(cu)) - {"All", "Guest"}):
+		frappe.db.set_value("User", cu, "enabled", 0)
+		_ghi_nk(doc, "Tắt tài khoản tạo theo email cũ", cu)
+
+
+def chan_doi_email(onboard, email_moi):
+	"""Gọi từ onboard.luu: hồ sơ đã gửi duyệt thì không cho đổi email (câu lỗi), còn lại rỗng."""
+	r = frappe.db.get_value(DT, {"onboard": onboard}, ["email", "trang_thai"], as_dict=True)
+	if not r or not email_moi or str(email_moi).strip().lower() == (r.email or "") or doi_email_duoc(r.trang_thai):
+		return ""
+	return ("Hồ sơ nhân sự của người mới đã gửi duyệt bằng email %s nên không đổi email ở phiếu onboard được. "
+		"Cần đổi thì báo Phòng Nhân sự." % (r.email or ""))
+
+
+def _tai_khoan(email, co_ban):
+	"""Tài khoản app cho người mới. Email đã có tài khoản thì dùng tài khoản đó, không tạo
+	thêm. Không gán chức vụ: quản trị hệ thống xếp gói chức vụ sau như mọi nhân viên."""
+	if frappe.db.exists("User", email):
+		return email, False
+	phan = str(co_ban["ho_ten"] or "").split()
+	u = frappe.get_doc({"doctype": "User", "email": email, "first_name": " ".join(phan[:-1]) or co_ban["ho_ten"] or email,
+		"last_name": phan[-1] if len(phan) > 1 else "", "user_type": "System User", "enabled": 1, "send_welcome_email": 0})
+	u.flags.ignore_permissions = True
+	u.insert(ignore_permissions=True)
+	if co_ban.get("bo_phan") and frappe.get_meta("User").has_field("custom_phong_ban"):
+		frappe.db.set_value("User", email, "custom_phong_ban", co_ban["bo_phan"], update_modified=False)
+	return email, True
+
+
+def thu_moi_html(ho_ten, ten_bo_phan, ngay_bat_dau, lien_ket_mk, dia_chi):
+	"""Email mời người mới: đặt mật khẩu (tài khoản mới), mở app, hoàn thiện hồ sơ."""
+	from vagabond import thu_khung as tk
+	than = tk.doan("Chào <b>%s</b>," % tk.h(ho_ten or ""))
+	than += tk.doan("Chào mừng bạn về làm việc tại The Vagabond Pâtisserie%s%s." % (
+		", bộ phận <b>%s</b>" % tk.h(ten_bo_phan) if ten_bo_phan else "",
+		", bắt đầu từ ngày <b>%s</b>" % _dmy(ngay_bat_dau) if ngay_bat_dau else ""))
+	than += tk.doan("Việc đầu tiên là hoàn thiện hồ sơ nhân sự trên app của công ty: thông tin cơ bản, căn cước, "
+		"tài khoản nhận lương, học vấn và giấy tờ. Lưu dở được, quay lại điền tiếp.")
+	if lien_ket_mk:
+		than += tk.doan("<b>Bước 1.</b> Đặt mật khẩu cho tài khoản app:") + tk.nut(lien_ket_mk, "Đặt mật khẩu", phu=True)
+		than += tk.doan("<b>Bước 2.</b> Mở app, đăng nhập bằng email này và mật khẩu vừa đặt, rồi điền hồ sơ:")
+	else:
+		than += tk.doan("Đăng nhập app bằng tài khoản bạn đang có, rồi điền hồ sơ:")
+	than += tk.nut(dia_chi, "Mở hồ sơ nhân sự")
+	than += tk.o_kem("Ảnh căn cước và giấy tờ chỉ bạn, Phòng Nhân sự và giám đốc xem được.")
+	return tk.khung("Mời hoàn thiện hồ sơ nhân sự", than, chan="nhan_vien", nhan="Chào mừng")
+
+
+def _gui_thu_moi(doc, moi):
+	if frappe.flags.vagabond_kiem_that:
+		return
+	from vagabond.nhan_su import _lien_ket_dat_mat_khau, link_app
+	try:
+		lk = _lien_ket_dat_mat_khau(frappe.get_doc("User", doc.nguoi_dung)) if moi else ""
+		q = frappe.sendmail(recipients=[doc.email], subject="Mời hoàn thiện hồ sơ nhân sự - The Vagabond Pâtisserie",
+			message=thu_moi_html(doc.ho_ten, doc.ten_bo_phan, doc.ngay_bat_dau, lk, link_app() + "/ho-so-nhan-su"),
+			reference_doctype=DT, reference_name=doc.name, now=False)
+		q = getattr(q, "name", None) or frappe.db.get_value("Email Queue", {"reference_doctype": DT,
+			"reference_name": doc.name}, "name", order_by="creation desc")
+		frappe.db.set_value(DT, doc.name, "email_moi", q or "", update_modified=False)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "ho_so_nhan_su: gui thu moi")
+
+
+@frappe.whitelist(methods=["POST"])
+def gui_lai_thu_moi(ma=None):
+	"""Phòng Nhân sự, giám đốc hoặc quản lý tuyển dụng gửi lại email mời (thư trước gửi hỏng)."""
+	if not ma or not frappe.db.exists(DT, ma):
+		frappe.throw("Không thấy hồ sơ nhân sự.")
+	if not (xem_duoc(_vai(), False) or _co_tuyen_dung()):
+		frappe.throw("Bạn không gửi lại được email mời.", frappe.PermissionError)
+	doc = _doc_khoa(ma)
+	if doc.trang_thai == DA_DUYET:
+		frappe.throw("Hồ sơ đã duyệt, không cần gửi lại email mời.")
+	_gui_thu_moi(doc, bool(doc.tai_khoan_moi))
+	_ghi_nk(doc, "Gửi lại email mời")
+	_luu(doc)
+	return {"ok": 1}
+
+
+def tom_tat_onboard(onboard):
+	"""Trạng thái hồ sơ cho phiếu onboard (quản lý thấy, không có giấy tờ)."""
+	r = frappe.db.get_value(DT, {"onboard": onboard}, ["name", "trang_thai", "email_moi", "tep", "bang_cap", "chung_chi",
+		"trinh_do", "khong_co_bang_thpt", "ly_do_khong_bang", "dong_y_luc"] + [o for p in O_PHAN.values() for o, _t in p
+		if o not in ("bang_cap", "chung_chi", "trinh_do", "khong_co_bang_thpt", "ly_do_khong_bang")], as_dict=True)
+	if not r:
+		return None
+	doc = frappe._dict(r)
+	xong, tong = so_phan_xong(tinh_phan(_hs(doc), _cd()["muc"]))
+	return {"ma": r.name, "tt": r.trang_thai, "nhan": list(nhan_ho_so(r.trang_thai)), "xong": xong, "tong": tong,
+		"email_tt": _email_tt(doc)}
+
+
+def tom_tat_cua(nguoi):
+	"""Cho trang chủ: người này có hồ sơ nhân sự không, đang ở bước nào."""
+	r = frappe.db.get_value(DT, {"nguoi_dung": nguoi}, ["name", "trang_thai"], as_dict=True, order_by="creation desc")
+	if not r:
+		return None
+	return {"ma": r.name, "tt": r.trang_thai, "nhan": list(nhan_ho_so(r.trang_thai))}
+
+
+# ------------------------------------------------------------- Việc cần làm
+
+def viec(nguoi, vai, chi_ma=None):
+	"""Dòng Việc cần làm loại ho_so_nv. Người mới: hoàn thiện hoặc sửa hồ sơ. Người duyệt:
+	hồ sơ chờ duyệt. Quản lý tuyển dụng: người mới sắp tới ngày đi làm mà chưa gửi hồ sơ
+	(chỉ tên, bộ phận, ngày). Giấy tờ sắp hết hạn: chính người đó và người duyệt.
+	chi_ma: ca bench truyền đúng các hồ sơ của ca để không đọc hồ sơ thật."""
+	from vagabond import viec_tu_dong as vtd
+	vai = set(vai or ())
+	cd = _cd()
+	hn = _hom_nay()
+	loc0 = {"name": ["in", list(chi_ma) or [""]]} if chi_ma is not None else {}
+	F = ["name", "ho_ten", "ten_bo_phan", "ngay_bat_dau", "trang_thai", "nguoi_dung", "ly_do_tra_lai", "modified",
+		"ung_vien", "onboard", "kham_sk_het_han", "chung_chi", "nguon"]
+	ra, da = [], set()
+
+	def them(r, nhom, phu, tt, mo, ngay=None):
+		if (r.name, nhom) in da:
+			return
+		da.add((r.name, nhom))
+		d = vtd.dong_viec("ho_so_nv", r.name, nhom, phu, str(ngay or r.ngay_bat_dau or "")[:10], False)
+		d["tt"] = tt
+		d["mo"] = mo
+		d["ung_vien"] = r.ung_vien
+		d["onboard"] = r.onboard
+		ra.append(d)
+
+	dang = [CHUA_GUI, TRA_LAI]
+	for r in frappe.get_all(DT, filters=dict(loc0, nguoi_dung=nguoi, trang_thai=["in", dang]), fields=F, limit_page_length=0):
+		tt, cau = han_hoan_thien(r.ngay_bat_dau, cd["nhac_truoc_ngay"], hn)
+		if r.trang_thai == TRA_LAI:
+			them(r, "Sửa hồ sơ nhân sự", "Phòng Nhân sự trả lại: %s" % str(r.ly_do_tra_lai or "")[:100], "tra_lai", "ho_so")
+		elif r.nguon == NGUON_IPOS:
+			# v703: nhân viên đang làm, hồ sơ chuyển từ iPOS HRM: không có hạn ngày đi làm.
+			them(r, "Kiểm tra và bổ sung hồ sơ nhân sự", "Thông tin cũ đã điền sẵn, bổ sung phần còn thiếu rồi gửi duyệt",
+				"cho_lam", "ho_so", str(r.modified)[:10])
+		else:
+			them(r, "Hoàn thiện hồ sơ nhân sự", cau, tt, "ho_so")
+	duyet_duoc = nguoi_duyet_duoc(vai, _co_tk_pns())
+	if duyet_duoc:
+		for r in frappe.get_all(DT, filters=dict(loc0, trang_thai=CHO_DUYET), fields=F, order_by="modified asc", limit_page_length=0):
+			them(r, "Hồ sơ nhân sự chờ duyệt", "%s · %s · đi làm %s" % (r.ho_ten or "", r.ten_bo_phan or "", _dmy(r.ngay_bat_dau)),
+				"cho_duyet", "ho_so")
+	if _co_tuyen_dung():
+		for r in frappe.get_all(DT, filters=dict(loc0, trang_thai=["in", dang]), fields=F, limit_page_length=0):
+			if r.nguoi_dung == nguoi or r.nguon == NGUON_IPOS:
+				continue
+			tt, _cau = han_hoan_thien(r.ngay_bat_dau, cd["nhac_truoc_ngay"], hn)
+			if tt in ("sap_han", "qua_han"):
+				them(r, "Người mới chưa gửi hồ sơ", "%s · %s · đi làm %s" % (r.ho_ten or "", r.ten_bo_phan or "", _dmy(r.ngay_bat_dau)),
+					tt, "onboard")
+	if cd["nhac_het_han_ngay"]:
+		loc = dict(loc0, trang_thai=DA_DUYET, da_xoa_giay_to=0)
+		if not duyet_duoc:
+			loc["nguoi_dung"] = nguoi
+		for r in frappe.get_all(DT, filters=loc, fields=F, limit_page_length=0):
+			hs = {"kham_sk_het_han": str(r.kham_sk_het_han or "")[:10], "chung_chi": _j(r.chung_chi, [])}
+			for ten, hh in giay_sap_het_han(hs, cd["nhac_het_han_ngay"], hn):
+				ai = "" if r.nguoi_dung == nguoi else (r.ho_ten or "") + " · "
+				them(r, "Giấy tờ sắp hết hạn: %s" % ten, "%shết hạn %s" % (ai, _dmy(hh)),
+					"qua_han" if _ngay(hh) < hn else "sap_han", "ho_so", hh)
+	return ra
+
+
+# ------------------------------------------------------------- xoá giấy tờ khi nghỉ việc
+
+def xoa_giay_to_nghi_viec(chi_ma=None):
+	"""Chạy hằng ngày: nhân viên đã nghỉ (Employee Left, có ngày nghỉ) quá số ngày giữ trong
+	Cài đặt nhân sự thì xoá ảnh và tệp giấy tờ (tài liệu 8.1, anh chốt 30 ngày).
+	chi_ma: ca bench truyền đúng hồ sơ của ca."""
+	cd = _cd()
+	hn = _hom_nay()
+	loc = {"da_xoa_giay_to": 0, "nhan_vien": ["is", "set"]}
+	if chi_ma is not None:
+		loc["name"] = ["in", list(chi_ma) or [""]]
+	da_xoa = []
+	for r in frappe.get_all(DT, filters=loc, fields=["name", "nhan_vien"], limit_page_length=0):
+		e = frappe.db.get_value("Employee", r.nhan_vien, ["status", "relieving_date"], as_dict=True)
+		if not e or e.status != "Left" or not den_han_xoa(e.relieving_date, cd["giu_giay_to_ngay"], hn):
+			continue
+		try:
+			doc = _doc_khoa(r.name)
+			for muc in _j(doc.get("tep"), {}).values():
+				_xoa_file(muc)
+			for f in frappe.get_all("File", filters={"attached_to_doctype": DT, "attached_to_name": r.name}, pluck="name",
+					limit_page_length=0):
+				frappe.delete_doc("File", f, ignore_permissions=True, force=True)
+			doc.tep = "{}"
+			doc.da_xoa_giay_to = 1
+			_ghi_nk(doc, "Xoá ảnh và tệp giấy tờ sau %d ngày nghỉ việc" % cd["giu_giay_to_ngay"])
+			_luu(doc)
+			da_xoa.append(r.name)
+		except Exception:
+			frappe.log_error(frappe.get_traceback(), "ho_so_nhan_su: xoa giay to %s" % r.name)
+	return da_xoa

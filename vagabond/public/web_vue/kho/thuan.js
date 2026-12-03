@@ -356,16 +356,37 @@ export const MA_DIA_TANG = 'BAPK00020', MA_NIA_TANG = 'BAPK00018', DC_TOI_DA = 2
    nến, thiệp) không tính. Cộng cả giỏ, không quá DC_TOI_DA. Trùng
    don_hang.tran_dung_cu (ca thu_dia_nia_theo_co_692 chạy cùng bộ số hai phía). */
 export const DC_CO_NHO = 16, DC_BO_NHO = 10, DC_BO_LON = 15;
-export function tranDcDong(id, cm, qty, loai) {
+/* v705 (anh Việt 01/12/2026, Marketing báo Bûche một cỡ chỉ chọn được 1 bộ): Bûche mùa này
+   mặc định 10 bộ mỗi chiếc; Marketing ghi số riêng cho TỪNG bánh ở Nội dung bánh (ô dung_cu,
+   số 0 tới 20, trống là theo luật). Số riêng thắng mọi luật mặc định, kể cả Panettone 0 và
+   Bûche 10. Trùng don_hang.tran_dung_cu và noi_dung_web.so_dung_cu (ca thu_dung_cu_theo_banh_705). */
+export const DC_BO_BUCHE = 10;
+export function soDungCu(v) {
+  /* Ô dung_cu của Nội dung bánh: chuỗi số 0..DC_TOI_DA. Trống hay sai thì null (theo luật). */
+  const x = typeof v === 'number' ? String(v) : (typeof v === 'string' ? v.trim() : '');
+  if (!/^[0-9]{1,2}$/.test(x)) return null;
+  const n = parseInt(x, 10);
+  return n <= DC_TOI_DA ? n : null;
+}
+/* rieng: hàm mã -> số riêng (hoặc null), hoặc đối tượng {mã: số}. */
+function layRieng(rieng, id) {
+  if (typeof rieng === 'function') return soDungCu(rieng(id));
+  if (rieng && Object.prototype.hasOwnProperty.call(rieng, id)) return soDungCu(rieng[id]);
+  return null;
+}
+export function tranDcDong(id, cm, qty, loai, rieng) {
   const q = Math.max(0, parseInt(qty) || 0);
   if (String(id || '').toUpperCase().startsWith('BAPK')) return 0;
+  const r = layRieng(rieng, id);
+  if (r !== null) return q * r;
   /* v693: Panettone không có dĩa, nĩa tặng (trùng don_hang.tran_dung_cu, khong_dc). */
   if (loai === 'panettone') return 0;
+  if (loai === 'buche') return q * DC_BO_BUCHE;
   const c = parseInt(cm) || 0;
   return q * (c > 0 ? (c <= DC_CO_NHO ? DC_BO_NHO : DC_BO_LON) : 1);
 }
-export function tranDcGio(gio) {
-  const tong = (gio || []).reduce((s, o) => s + tranDcDong(o && o.id, o && o.cm, o && o.qty, o && laDongMua(o) ? o.loai : ''), 0);
+export function tranDcGio(gio, rieng) {
+  const tong = (gio || []).reduce((s, o) => s + tranDcDong(o && o.id, o && o.cm, o && o.qty, o && laDongMua(o) ? o.loai : '', rieng), 0);
   return Math.min(DC_TOI_DA, tong);
 }
 export function chuanDcDon(d, tran) {
@@ -378,8 +399,8 @@ export function chuanDcDon(d, tran) {
    bánh, rồi xoá số ở dòng để không gửi hai lần. Trả số mới của đơn. */
 /* v692 (Codex #619 P2): tranGio là MỌI dòng sẽ được khôi phục (kể cả hàng mùa vụ và
    món gợi ý được thêm lại sau), để trần không tính thiếu rồi làm mất số khách đã chọn. */
-export function gomDcCu(gio, dc, tranGio) {
-  const tr = tranDcGio(tranGio || gio);
+export function gomDcCu(gio, dc, tranGio, rieng) {
+  const tr = tranDcGio(tranGio || gio, rieng);
   const ra = chuanDcDon(dc, tr);
   (gio || []).forEach(o => {
     const d = o && o.dung_cu;
@@ -390,7 +411,7 @@ export function gomDcCu(gio, dc, tranGio) {
   });
   return chuanDcDon(ra, tr);
 }
-export function hangGui(gio, dc) {
+export function hangGui(gio, dc, rieng) {
   /* v589: MỘT nguồn cho danh sách món gửi máy chủ, dùng chung lúc gửi đơn và
      lúc hỏi ưu đãi. Gộp dòng trùng mã. Dĩa, nĩa tặng chỉ đi kèm khi giỏ có món. */
   const qty = {};
@@ -402,7 +423,7 @@ export function hangGui(gio, dc) {
     if (ek) qty[MA_THIEP_EP_KIM] = (qty[MA_THIEP_EP_KIM] || 0) + ek;
   });
   if (gio.length) {
-    const x = chuanDcDon(dc, tranDcGio(gio));
+    const x = chuanDcDon(dc, tranDcGio(gio, rieng));
     if (x.dia) qty[MA_DIA_TANG] = (qty[MA_DIA_TANG] || 0) + x.dia;
     if (x.nia) qty[MA_NIA_TANG] = (qty[MA_NIA_TANG] || 0) + x.nia;
   }
