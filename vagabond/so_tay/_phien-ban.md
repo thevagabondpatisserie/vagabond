@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v712
+## v713
 - Cài đặt nhân sự: một ô, tìm nhanh theo nhóm
 - Báo cáo nhân sự tổng quan
 - Mẫu lịch: lưu tuần đã xếp và xếp theo mẫu
@@ -22,6 +22,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Duyệt yêu cầu nhân sự
 - Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
 - Quyền nhân sự: ai được dùng nút nào
+
+## v712
+- Không đổi thao tác: trang chủ, trang bánh theo mùa và trang đặt trước có thêm dòng tiêu đề chính (H1) in sẵn cho Bing và các máy tìm kiếm không chạy JavaScript; khách vào trang không thấy gì khác.
 
 ## v711
 - Dự chi công nợ: soạn đợt theo ngày chi
