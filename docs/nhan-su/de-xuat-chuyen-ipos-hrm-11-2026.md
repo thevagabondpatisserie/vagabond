@@ -92,7 +92,7 @@ Anh Việt chốt tối 28/11: mọi phần đều phải tự cài được, c�
 Luật chung cho mọi cài đặt:
 - Chỉ giám đốc và kế toán sửa được.
 - Mỗi lần sửa ghi người sửa, giờ sửa, giá trị cũ và mới.
-- Cài đặt ảnh hưởng tới công hoặc thưởng áp dụng từ kỳ sau, không đổi số của kỳ đang chạy.
+- Cài đặt ảnh hưởng tới công hoặc thưởng áp dụng từ kỳ sau, không đổi số của kỳ đang chạy. Mức hoa hồng của Sales và Marketing đổi từ quý sau, mức khác từ tháng sau (đề xuất hoa hồng mục 7.1).
 - Số 0 và ô để trống là hai giá trị khác nhau, ghi rõ trên từng ô (ví dụ hạn mức 0 là không cho gửi, để trống là không giới hạn).
 - Địa chỉ mạng chỉ hiện "Đã khai", không hiện số.
 

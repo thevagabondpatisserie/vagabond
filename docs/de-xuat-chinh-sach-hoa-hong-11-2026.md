@@ -21,7 +21,7 @@ Repo này công khai nên tài liệu không ghi tên người, không ghi lươ
 1. **Trả cho phần làm thêm được**, không trả cho doanh thu vốn đã có.
 2. **Không có bậc nhảy, không lợi khi dời đơn.** Tỷ lệ tăng giảm trơn. Mốc tính theo tháng để chi tạm, quyết toán trên tổng quý (mục 3.0). Bảng bậc hiện tại trong `kpi.CAU_HINH_MAC_DINH` có bậc nhảy ở mốc 600 triệu, sẽ thay.
 3. **Một trần cho khoản thường, một trần cho mùa vụ.** Mục 3.7.
-4. **Luật mới áp từ kỳ sau.** Không sửa phiếu, bảng lương, hoá đơn của kỳ đã chi. Chênh lệch chi bổ sung hoặc trừ ở kỳ sau, có dòng ghi rõ (mục 5, F2).
+4. **Luật mới áp từ kỳ sau** (kỳ của Sales và Marketing là quý, của bộ phận khác là tháng; mục 7.1)**.** Không sửa phiếu, bảng lương, hoá đơn của kỳ đã chi. Chênh lệch chi bổ sung hoặc trừ ở kỳ sau, có dòng ghi rõ (mục 5, F2).
 
 ## 3. Chính sách theo bộ phận
 
@@ -205,7 +205,7 @@ Người phụ trách quầy của từng điểm và người phụ trách bế
 | F11 | Chia quỹ theo giờ công | Giờ công lấy từ bảng chấm công Phòng Nhân sự gửi mỗi tháng (anh chốt 17/11) |
 | F12 | Một người thuộc hai bộ phận | Mỗi người một phiếu một kỳ. Ghi theo bộ phận chính, dòng phụ cộng vào, chung trần |
 | F13 | Minh bạch | Mỗi người xem số của mình đang chạy. Có 5 ngày sau kỳ gửi ý kiến trước khi kế toán soát |
-| F14 | Cài đặt sai | Chặn ở ô cài đặt. Đổi cài đặt áp từ kỳ sau (mức nền quỹ đội: từ quý sau) |
+| F14 | Cài đặt sai | Chặn ở ô cài đặt. Đổi cài đặt áp từ kỳ sau: mức của Sales, Marketing và mức nền quỹ đội từ quý sau, mức khác từ tháng sau (mục 7.1) |
 | F15 | Tách sẵn giỏ thành hai lượt tại bàn | Lượt sau phải cách 15 phút, tối đa 20.000 đ/bill, chỉ tính phần đã trả |
 | F16 | Gộp hoặc tách bill để đổi quỹ đội | Quỹ theo doanh thu, không theo số bill (3.4) |
 
@@ -263,8 +263,13 @@ Không con số nào của chính sách nằm cứng trong mã. Giá trị ban �
 
 Luật cho cài đặt:
 - Chỉ giám đốc và Kế toán sửa; mỗi lần sửa ghi người sửa, giờ sửa, giá trị cũ và mới.
-- Mỗi lần sửa có **ngày hiệu lực**, sớm nhất là đầu kỳ sau. Kỳ đang chạy và kỳ đã chốt giữ mức cũ; phiếu ghi rõ phiếu tính theo bản cài đặt nào.
-- Tính lại một kỳ cũ thì dùng bản cài đặt có hiệu lực ở kỳ đó, không dùng bản mới nhất.
+- Mỗi lần sửa có **ngày hiệu lực**, và ngày đó chỉ được là ngày đầu một kỳ (anh Việt chốt 03/12, trả lời góp ý Codex trên 2da00ef):
+  - Mức của **Sales và Marketing** (nhóm Sales, Marketing, và trần khoản thường khi áp cho người quyết toán quý): chỉ đổi từ **ngày đầu quý sau**. Sửa trong tháng 1 thì sớm nhất có hiệu lực từ 01/04. Nhờ vậy mỗi quý chỉ có đúng một bản cài đặt: tạm chi ba tháng và quyết toán quý cùng tính theo bản đó, không có chuyện mức cuối quý đổi ngược số của tháng đầu quý.
+  - Mức của các nhóm còn lại (Quản lý cửa hàng, Quầy và bar, Bếp, Bộ phận hỗ trợ, Thưởng phụ trách, Đơn D1): đổi từ **ngày đầu tháng sau**. Riêng mức nền quỹ đội vẫn theo 3.4: đặt lại mỗi quý, áp từ quý sau.
+  - Hệ thống không cho lưu ngày hiệu lực rơi vào giữa kỳ, hay rơi vào kỳ đang chạy hoặc đã chốt; màn Cài đặt ghi sẵn ngày sớm nhất được chọn cho từng nhóm.
+- Kỳ đang chạy và kỳ đã chốt giữ mức cũ; phiếu ghi rõ phiếu tính theo bản cài đặt nào.
+- Tính lại một kỳ cũ (tháng hoặc quý) thì dùng bản cài đặt có hiệu lực ở ngày đầu kỳ đó, không dùng bản mới nhất. Vì ngày hiệu lực luôn là ngày đầu kỳ nên mỗi kỳ chỉ khớp một bản.
+- Ví dụ: tháng 1 giám đốc sửa tỷ lệ bánh ổ online của Sales từ 3% xuống 2,5%. Hệ thống chỉ nhận ngày hiệu lực từ 01/04. Phiếu tháng 1, 2, 3 và quyết toán quý 1 đều tính 3%; từ phiếu tháng 4 tính 2,5%.
 - Số 0 và ô để trống là hai giá trị khác nhau, ghi rõ trên từng ô (0 là không có khoản đó; để trống là chưa khai, hệ thống báo thiếu và không tự đoán).
 - Có ô thử tính: nhập doanh thu giả để xem mức mới ra bao nhiêu trước khi lưu.
 - Mỗi con số chỉ đọc ở một hàm; phiếu, Phiếu hoa hồng của tôi và bảng xuất cùng gọi hàm đó.
@@ -277,7 +282,7 @@ Luật cho cài đặt:
 - Q5. Danh sách người theo bộ phận: anh Việt cho lấy từ iPOS HRM (28/11). Danh sách có tên thật nên giữ ngoài repo; bảng ghép bộ phận iPOS sang bộ phận hoa hồng ở mục 3.9. Anh Việt chốt tối 28/11: người phụ trách, nhóm thưởng của từng người và bộ phận đều là ô cài đặt anh tự chọn trên app (mục 7 tài liệu nhân sự), không chốt cứng trong chính sách.
 - Q6. Đã chốt 28/11: foodapp giảm trơn (mục 3.2).
 - Q7. Đã chốt 28/11: luật "làm không trọn quý" ở mục 3.0.
-- Đã chốt 03/12: anh đồng ý bản 2; mọi mức phải sửa được trong Cài đặt (mục 7.1).
+- Đã chốt 03/12: anh đồng ý bản 2; mọi mức phải sửa được trong Cài đặt (mục 7.1). Mức của Sales và Marketing đổi từ quý sau, mức khác đổi từ tháng sau.
 - Q8. Đã chốt 28/11: người phụ trách quầy (theo điểm) và người phụ trách bếp CÓ khoản thưởng riêng, mức do anh tự đặt trong Cài đặt nhân sự (mục 3.10).
 
 **Cho Codex, vòng 2.** Bản 1 Codex chỉ ra 10 điểm. Đối chiếu:
@@ -304,6 +309,7 @@ Luật cho cài đặt:
 | (cùng loại, tự quét) Chạy lại quyết toán quý | 3.0: tính lại từ đầu, thay số cũ |
 | Người đổi bộ phận cũng được miễn thu hồi tạm chi thừa (trên 0df97ed) | 3.0: miễn chỉ cho người nghỉ việc; đổi bộ phận thì phần thừa đi theo F2d. Đã quét: F6 chỉ nói nghỉ việc, không chỗ nào khác miễn thu hồi |
 | Chọn người phụ trách quầy, bếp ngầm cấp một khoản thưởng chưa có trong chính sách (trên 196d5e7) | 3.4, 3.5: phụ trách chỉ là người duyệt, không có khoản riêng; mức 1,5 triệu chỉ ở 3.6; thêm Q8. Đã quét: tài liệu nhân sự mục 7 và ảnh cd4 sửa cùng |
+| Đổi mức giữa quý: quyết toán quý dùng bản cài đặt nào (trên 2da00ef, 03/12) | 7.1: mức của Sales và Marketing chỉ đổi từ ngày đầu quý sau; ngày hiệu lực luôn là ngày đầu kỳ nên mỗi kỳ khớp một bản. Đã quét: mức nền quỹ đội (3.4) vốn đã theo quý; thưởng phụ trách (3.10) đổi từ kỳ sau, khớp luật tháng |
 | (anh Việt chốt Q8 sau đó) | 3.10: thưởng phụ trách là khoản có định nghĩa riêng, tự cài, nằm trong trần 6 triệu |
 
 Nhờ rà: các luật mới có tạo kẽ hở mới nào không, nhất là quyết toán quý khi người đổi bộ phận giữa quý, mức nền quỹ đội, và trạng thái chờ đối soát của đơn D1.
