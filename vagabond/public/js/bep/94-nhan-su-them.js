@@ -59,13 +59,22 @@ async function scrNsCdGom() {
   catch (e) { var k0 = frame(td, ccLoi(errMsg(e), 'data-nsgthu="1"')); k0.onclick = function (ev) { if (ev.target.closest('[data-nsgthu]')) go(scrNsCdGom, true); }; return; }
   nsgVe();
 }
+/* THUẦN: đếm nhóm theo mã màu máy chủ trả (bao_cao_ns.tinh_trang_gom): g đã khai, r (hoặc y) còn thiếu,
+   x hay không có là chưa khai (Codex #649: trước đây đếm thiếu bằng y nên luôn ra 0). */
+function nsgDem(nhom, tinh) {
+  var d = { da: 0, thieu: 0, chua: 0 };
+  (nhom || []).forEach(function (n) {
+    var m = ((tinh || {})[n.k] || [])[1];
+    if (m === 'g') d.da++; else if (m === 'r' || m === 'y') d.thieu++; else d.chua++;
+  });
+  return d;
+}
 function nsgVe() {
   var tinh = (nsgS.kq || {}).tinh || {}, ds = nsgLoc(NSG_NHOM, nsgS.tim);
-  var dem = { g: 0, y: 0, x: 0 };
-  NSG_NHOM.forEach(function (n) { var m = (tinh[n.k] || [])[1] || 'x'; dem[m] = (dem[m] || 0) + 1; });
+  var dem = nsgDem(NSG_NHOM, tinh);
   var dau = '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' +
     '<input class="nt" id="nsgTim" type="search" placeholder="Tìm cài đặt: wifi, phép năm, hoa hồng..." value="' + h(nsgS.tim) + '" style="height:46px;text-align:left;font-size:15px;font-weight:400;padding:0 14px">' +
-    ccNhanHang('Tình trạng') + ccHang(ccChip('Đã khai ' + dem.g, 'g') + ccChip('Còn thiếu ' + (dem.y || 0), 'y') + ccChip('Chưa khai ' + (dem.x || 0), 'x')) +
+    ccNhanHang('Tình trạng') + ccHang(ccChip('Đã khai ' + dem.da, 'g') + ccChip('Còn thiếu ' + dem.thieu, 'r') + ccChip('Chưa khai ' + dem.chua, 'x')) +
     ccNhanHang('Nhảy tới nhóm') + ccHang(NSG_NHOM.map(function (n) { return ccNutChip('data-nsgtoi="' + n.k + '"', n.i + ' ' + n.t, null, false, '#0f2b46'); }).join('')) + '</div>';
   var than = ds.length ? ds.map(function (x) {
     var n = x.nhom, t = tinh[n.k] || ['Chưa khai', 'x'];

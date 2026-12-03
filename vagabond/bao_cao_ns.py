@@ -106,7 +106,6 @@ def tinh_bao_cao(nv, nghi_viec, ca_tinh, phep, d0, d1, hom_nay, ten_bp=None):
 	for ma, n in phep or []:
 		o(ma)["phep"] += n
 	dong = []
-	tong = {"quan_so": 0, "moi": 0, "nghi": 0, "gio_cong": 0.0, "di_muon": 0, "phep": 0}
 	for ma, x in bp.items():
 		t = cc.tong_hop(x.pop("ds"))
 		chu, mau = nhan_bo_phan(t)
@@ -115,12 +114,20 @@ def tinh_bao_cao(nv, nghi_viec, ca_tinh, phep, d0, d1, hom_nay, ten_bp=None):
 		if not (x["quan_so"] or x["nghi"] or x["so_ca"] or x["phep"]):
 			continue
 		dong.append(x)
-		for k in ("quan_so", "moi", "nghi", "di_muon", "phep"):
-			tong[k] += x[k]
-		tong["gio_cong"] = round(tong["gio_cong"] + x["gio_cong"], 2)
 	dong.sort(key=lambda x: ({"r": 0, "y": 1, "g": 2}[x["mau"]], x["ten"]))
 	tv.sort(key=lambda x: x["het"])
-	return {"bo_phan": dong, "tong": tong, "thu_viec": tv}
+	return {"bo_phan": dong, "tong": tong_cua(dong), "thu_viec": tv}
+
+
+def tong_cua(dong):
+	"""THUẦN: dòng Cộng của các dòng bộ phận. MỘT chỗ cộng cho màn và tệp: tệp lọc chip nào thì
+	cộng lại đúng các dòng đó (Codex #649)."""
+	t = {"quan_so": 0, "moi": 0, "nghi": 0, "gio_cong": 0.0, "di_muon": 0, "phep": 0}
+	for x in dong or []:
+		for k in ("quan_so", "moi", "nghi", "di_muon", "phep"):
+			t[k] += x[k]
+		t["gio_cong"] = round(t["gio_cong"] + x["gio_cong"], 2)
+	return t
 
 
 # ------------------------------------------------------------- thuần: các bảng xuất Excel
@@ -340,4 +347,5 @@ def xuat_excel(loai=None, tham_so=None):
 	_kiem_kt_gd()
 	bc = lam_bao_cao(ts.get("thang"), ts.get("diem"))
 	bc["bo_phan"] = loc_bo_phan(bc["bo_phan"], ts.get("loc"))
+	bc["tong"] = tong_cua(bc["bo_phan"])
 	return _tep(bao_cao_xuat(bc), "bao-cao-nhan-su-%s.xlsx" % bc["thang"], "Bao cao nhan su")

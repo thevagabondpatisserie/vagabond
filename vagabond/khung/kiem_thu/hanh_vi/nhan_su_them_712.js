@@ -43,6 +43,7 @@ async function xuat(mayChu) {
   var go = function () {}, scrNsCaiDat = 1, scrQuyenNs = 1, scrKPICau = 1, scrXepLich = 1, nsgMoCdc = function () {};
   var NSG = new Function('go', 'scrNsCaiDat', 'scrQuyenNs', 'scrKPICau', 'scrXepLich', 'nsgMoCdc', catBien('NSG_NHOM') + 'return NSG_NHOM;')(go, scrNsCaiDat, scrQuyenNs, scrKPICau, scrXepLich, nsgMoCdc);
   var f = new Function(cat('function nsgBoDau(') + cat('function nsgLoc(') + cat('function bcnsLoc(') + 'var BCNS_TV_DAU = ' + (/var BCNS_TV_DAU = (\d+);/.exec(src) || [0, 'x'])[1] + ';' + src.slice(src.indexOf('function bcnsDau('), src.indexOf('\n', src.indexOf('function bcnsDau('))) + 'return {nsgLoc: nsgLoc, bcnsLoc: bcnsLoc, nsgBoDau: nsgBoDau, bcnsDau: bcnsDau};')();
+  var nsgDem = new Function(cat('function nsgDem(') + 'return nsgDem;')();
   var rut = function (ds) { return ds.map(function (x) { return x.nhom.k + ':' + x.muc.length; }); };
   var bp = [{ ten: 'A', mau: 'r' }, { ten: 'B', mau: 'y' }, { ten: 'C', mau: 'g' }];
   process.stdout.write(JSON.stringify({
@@ -58,6 +59,8 @@ async function xuat(mayChu) {
     loc_can: f.bcnsLoc(bp, 'can').map(function (x) { return x.ten; }),
     loc_on: f.bcnsLoc(bp, 'on').map(function (x) { return x.ten; }),
     loc_het: f.bcnsLoc(bp, '').length,
+    dem: nsgDem(NSG, { chung: ['Thiếu email nhận', 'r'], ho_so: ['Dùng mặc định', 'g'], thu_viec: ['Dùng mặc định', 'g'], diem: ['Đã khai 2 điểm', 'g'],
+      ca: ['Đã khai 3 ca', 'g'], cham: ['Nhắc quên chấm: tắt', 'g'], yc: ['Đã khai 2 loại', 'g'], bp: ['Chưa chọn', 'r'], quyen: ['Đã gán 1 tài khoản', 'g'] }),
     tv_gon: f.bcnsDau(new Array(60).fill({}), 0).length, tv_mo: f.bcnsDau(new Array(60).fill({}), 1).length,
     xuat_duoc: await xuat('duoc'), xuat_loi: await xuat('loi'), xuat_rong: await xuat('rong')
   }));

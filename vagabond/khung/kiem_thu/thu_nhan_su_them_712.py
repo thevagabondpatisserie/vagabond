@@ -272,6 +272,20 @@ def _bao_cao():
 	la("đi muộn 3 trên 40 ca là ổn", bc.nhan_bo_phan(cc.tong_hop([_t("di_muon", 5)] * 3 + [_t("du")] * 37))[0], "Ổn")
 	la("sáu tháng chọn được, qua năm", [x["k"] for x in bc.ds_thang(datetime.date(2027, 2, 10))],
 		["2027-02", "2027-01", "2026-12", "2026-11", "2026-10", "2026-09"])
+	# Codex #649: tệp lọc chip Cần xem thì dòng Cộng chỉ cộng các dòng đó.
+	can = bc.loc_bo_phan(kq["bo_phan"], "can")
+	la("dòng Cộng sau khi lọc khớp các dòng còn lại", bc.tong_cua(can), {"quan_so": 3, "moi": 1, "nghi": 1, "gio_cong": 8.0, "di_muon": 0, "phep": 3})
+	tep = bc.bao_cao_xuat(dict(kq, bo_phan=can, tong=bc.tong_cua(can), ten_thang="t", tinh_toi="t"))
+	la("tệp: dòng Cộng bằng cột cộng các dòng", [r for r in tep if r and r[0] == "Cộng"][0][1:5], [3, 1, 1, 8.0])
+	# Chạy cửa xuat_excel thật (thay phần đọc sổ và phần dựng tệp bằng bản ghi lại).
+	from unittest.mock import patch
+	bat = {}
+	with patch.object(bc, "_kiem_kt_gd", lambda: None), patch.object(bc, "lam_bao_cao", lambda *a, **k: dict(kq, thang="2026-12",
+			ten_thang="tháng 12/2026", tinh_toi="t", bo_phan=[dict(x) for x in kq["bo_phan"]])), \
+			patch.object(bc, "_tep", lambda dong, ten, trang: bat.update(dong=dong) or {"ten": ten}):
+		bc.xuat_excel("bao_cao", json.dumps({"thang": "2026-12", "loc": "can"}))
+	la("cửa xuất: tệp chip Cần xem có dòng Cộng của đúng các dòng trong tệp", [r for r in bat["dong"] if r and r[0] == "Cộng"][0][1:5], [3, 1, 1, 8.0])
+	la("không còn chỗ nào tự cộng tổng ngoài tong_cua", _doc("bao_cao_ns.py").count('t["gio_cong"] = round('), 1)
 	la("lọc như chip", ([x["ma"] for x in bc.loc_bo_phan(kq["bo_phan"], "can")], len(bc.loc_bo_phan(kq["bo_phan"], "on")), len(bc.loc_bo_phan(kq["bo_phan"], ""))),
 		(["BEP"], 3, 4))
 
@@ -347,6 +361,7 @@ def _hanh_vi():
 	la("không khớp", k["tim_rong"], [])
 	la("lọc cần xem, ổn, tất cả", (k["loc_can"], k["loc_on"], k["loc_het"]), (["A", "B"], ["C"], 3))
 	la("thử việc: thu gọn còn hai dòng, mở thì đủ 60", (k["tv_gon"], k["tv_mo"]), (2, 60))
+	la("Codex #649: chip tình trạng đếm đúng mã máy chủ (8 đã khai, 2 thiếu đỏ, nhóm không có nhãn là chưa khai)", k["dem"], {"da": 7, "thieu": 2, "chua": 1})
 	cua = "api:vagabond.bao_cao_ns.xuat_excel:"
 	la("xuất được: lần bấm thứ hai bị bỏ, tải đúng tệp, báo số dòng", k["xuat_duoc"][:4], ["bao:Đang tạo tệp Excel...",
 		cua + 'bao_cao:{"thang":"2026-12","diem":"","loc":"can"}', "tai:bao-cao-nhan-su-2026-12.xlsx:QUJD", "bao:Đã tải bao-cao-nhan-su-2026-12.xlsx (4 dòng)."])
