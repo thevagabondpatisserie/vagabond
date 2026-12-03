@@ -128,7 +128,16 @@ function appMoi(kho, may) {
     },
     async bam(el) { assert(el, 'thiếu chỗ bấm'); const ev = dom.suKien('click', {}, el); (nghe.click || []).forEach(f => f(ev)); await than().onclick({ target: el }); await nghi(); },
     async bamNut(id) { const el = tl.getElementById(id); assert(el, 'thiếu nút ' + id); assert(el.onclick, 'nút ' + id + ' chưa nối'); await el.onclick(); await nghi(); await nghi(); },
-    async moMan() { await g.reset(g.scrHome); await nghi(); g.DCN.ma = MA; g.go(function () { g.DCN.d = null; return g.scrDuChiXem(); }); await nghi(); await nghi(); },
+    /* v711: thẻ nhà cung cấp đóng sẵn. Các ca cũ soi dòng hoá đơn nên mở hết
+       bằng đúng đường người dùng bấm (dòng đầu của từng nhà). */
+    async moHetNcc() {
+      for (let v = 0; v < 50; v++) {
+        const dong = Array.from(tl.querySelectorAll('[data-dcnnccmo]')).filter(x => x.getAttribute('aria-expanded') !== 'true')[0];
+        if (!dong) break;
+        await than().onclick({ target: dong }); await nghi();
+      }
+    },
+    async moMan() { await g.reset(g.scrHome); await nghi(); g.DCN.ma = MA; g.go(function () { g.DCN.d = null; return g.scrDuChiXem(); }); await nghi(); await nghi(); await this.moHetNcc(); },
   };
 }
 
@@ -178,9 +187,9 @@ const nhap = kho => Array.from(kho._m.keys()).filter(k => k.indexOf('vgbSoanDo:'
     const kho = khoMay(), may = { d: duLieu() };
     const a = appMoi(kho, may);
     await a.moMan();
-    await a.bam(a.tl.querySelector('[data-dcnhet="0"]'));
+    await a.bam(a.tl.querySelector('[data-dcnpt="ncc|0"][data-pt="100"]'));
     assert.equal(String(a.o('PI-2').value), '30000000', 'Trả hết điền đủ cả hoá đơn chưa tới hạn');
-    await a.bam(a.tl.querySelector('[data-dcnkhong="1"]'));
+    await a.bam(a.tl.querySelector('[data-dcnpt="ncc|1"][data-pt="0"]'));
     assert.equal(String(a.o('PI-3').value), '0', 'Không trả đợt này đưa về 0');
     assert(a.than().innerHTML.indexOf('Gia hạn 50000000 đ') >= 0, 'không trả thì gia hạn cả 50 triệu');
     /* Hẹn đợt và ghi chú: mở dòng, chọn đợt 10/12. */

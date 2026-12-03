@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v711
+- Dự chi công nợ: soạn đợt theo ngày chi
+- Dự chi công nợ: đợt trả nhà cung cấp ngày 10 và 20
+- Dự chi công nợ: sau khi giám đốc duyệt đợt
+- Đọc Lịch dự chi và lịch chi hằng tháng
+
 ## v710
 - Tặng quà khách VIP: chốt ngày giờ và Lên đơn tặng
 - Tặng quà khách VIP: lọc danh sách, ngân sách đợt, mẫu lời chúc

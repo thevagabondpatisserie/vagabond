@@ -46,17 +46,23 @@ TT_DA_DUYET = "Da duyet"
 TT_DA_CHOT = "Da chot"
 TT_HUY = "Huy"
 TT_SONG = (TT_NHAP, TT_CHO_FIN, TT_CHO_GD, TT_DA_DUYET)
+# v711 (Codex #647): đợt Đã chốt vẫn còn giữ kế hoạch chừng nào APP sinh từ nó
+# còn ở Nháp (chờ bổ sung chứng từ). Xem dong_con_giu.
+TT_GIU_KE_HOACH = TT_SONG + (TT_DA_CHOT,)
+APP_NHAP = "Nhap"
 NHAN = {
 	TT_NHAP: "Thu mua đang thương lượng",
 	TT_CHO_FIN: "Chờ kế toán soát",
 	TT_CHO_GD: "Chờ giám đốc duyệt",
 	TT_DA_DUYET: "Đã duyệt, đang lập APP",
-	TT_DA_CHOT: "Đã lập APP",
+	TT_DA_CHOT: "Đã lập APP nháp",
 	TT_HUY: "Huỷ",
 }
 
 NGAY_DOT = (10, 20)
 SO_NGAY_SOAN_TRUOC = 3
+# v711: đợt lẻ ngoài ngày 10 và 20. Ngày chi không ở quá khứ, không xa quá mốc này.
+SO_NGAY_DOT_XA_NHAT = 92
 SO_NGAY_NO_MAC_DINH = 30
 SO_MAU_TOI_THIEU = 3
 TRUONG_SO_NGAY_NO = "vgb_so_ngay_no"
@@ -104,6 +110,87 @@ def ngay_dot_ke_tiep(hom_nay):
 def ngay_soan(ngay_dot):
 	"""Máy soạn đợt nháp trước ngày đợt ba ngày (7 cho đợt 10, 17 cho đợt 20)."""
 	return ngay(ngay_dot) - timedelta(days=SO_NGAY_SOAN_TRUOC)
+
+
+def kiem_ngay_dot(ngay_dot, hom_nay, da_co=False):
+	"""v711 (anh Việt 03/12/2026): soạn đợt theo ngày chi tự chọn, vì trong tháng
+	có đợt lẻ ngoài 10 và 20. Trả date hoặc ném ValueError có câu làm tiếp.
+
+	Đợt đã có (soạn lại) thì không xét ngày: đợt nháp quá ngày vẫn đọc lại được."""
+	try:
+		d = ngay(ngay_dot)
+	except (ValueError, TypeError):
+		d = None
+	if not d:
+		raise ValueError("Chọn ngày chi của đợt rồi bấm Soạn đợt dự chi.")
+	if da_co:
+		return d
+	h = ngay(hom_nay)
+	if d < h:
+		raise ValueError("Ngày chi %s đã qua. Chọn từ hôm nay trở đi." % d.strftime("%d/%m/%Y"))
+	if (d - h).days > SO_NGAY_DOT_XA_NHAT:
+		raise ValueError("Ngày chi %s xa quá %d ngày. Chọn ngày gần hơn." % (d.strftime("%d/%m/%Y"), SO_NGAY_DOT_XA_NHAT))
+	return d
+
+
+def ma_dot_trong(ngay_dot, da_dung):
+	"""v711: mã cho đợt MỚI của một ngày. Ngày chưa có đợt nào thì DC-26-12-14;
+	đã có (đợt cũ đã huỷ, đã gửi duyệt hay đã lập APP) thì thêm số thứ tự:
+	DC-26-12-14-2, -3... THUẦN. da_dung: các mã đang có của ngày đó."""
+	goc, co = ma_dot(ngay_dot), set(da_dung or ())
+	if goc not in co:
+		return goc
+	i = 2
+	while "%s-%d" % (goc, i) in co:
+		i += 1
+	return "%s-%d" % (goc, i)
+
+
+def gop_ds_dot(song, moi, so_dot):
+	"""v711: danh sách đợt cho màn. Đợt còn hiệu lực (nháp, chờ duyệt, đang lập APP)
+	luôn có mặt dù cũ tới đâu, vì nó còn giữ hoá đơn; thêm các đợt khác mới nhất cho
+	đủ so_dot (ít nhất ba đợt để còn thấy lịch sử). Không trùng, mới nhất trước. THUẦN."""
+	ra = list(song or [])
+	co = {r.get("name") for r in ra}
+	them = [r for r in moi or [] if r.get("name") not in co]
+	ra += them[:max(3, int(so_dot) - len(ra))]
+	ra.sort(key=lambda x: (str(x.get("ngay_dot") or ""), str(x.get("name") or "")), reverse=True)
+	return ra
+
+
+def dong_con_giu(tt_dot, ho_so_app, tt_app):
+	"""v711 (Codex #647): một dòng đợt còn GIỮ kế hoạch dự chi của hoá đơn không.
+	MỘT nguồn cho du_chi (một hoá đơn một đợt) và Lịch dự chi. THUẦN.
+
+	- Dòng chưa lập APP: giữ khi đợt còn hiệu lực (nháp, chờ duyệt, đang lập APP).
+	- Dòng đã lập APP mà APP còn ở Nháp: vẫn giữ, kể cả khi đợt đã Đã chốt. Giám
+	  đốc đã duyệt dự chi, APP đang chờ bổ sung chứng từ; nháp thì phan_bo_app
+	  chưa giữ tiền, nên thiếu dòng này kế hoạch đã duyệt biến mất khỏi lịch và
+	  hoá đơn bị đề xuất lại, chọn lại vào đợt khác.
+	- APP đã gửi duyệt trở đi: phan_bo_app.GIU giữ, dòng đợt thôi giữ (không đếm
+	  hai lần). APP huỷ, bị từ chối hay đã trả: hết giữ."""
+	if not ho_so_app:
+		return tt_dot in TT_SONG
+	return tt_dot in TT_GIU_KE_HOACH and tt_app == APP_NHAP
+
+
+def trung_dot_khac(dong, dot_khac):
+	"""v711: các dòng đang chọn trả (số trả > 0) mà hoá đơn đã được chọn trả ở một
+	đợt khác còn hiệu lực. THUẦN. Trả [(dòng, mã đợt kia)]."""
+	ra = []
+	for r in dong or []:
+		k = dot_khac.get(r.get("hoa_don"))
+		if k and tien(r.get("so_tra")) > 0 and not r.get("ho_so_app"):
+			ra.append((r, k))
+	return ra
+
+
+def cau_trung_dot(trung):
+	"""Câu chặn cho trung_dot_khac: nói rõ hoá đơn nào, đợt nào, làm gì tiếp."""
+	dau = ["%s (%s) đang chọn trả ở đợt %s" % (r.get("so_hd_ncc") or r.get("hoa_don"), r.get("ten_ncc") or "", k) for r, k in trung[:8]]
+	them = " và %d hoá đơn nữa" % (len(trung) - 8) if len(trung) > 8 else ""
+	return ("Một hoá đơn chỉ nằm trong một đợt dự chi: %s%s. Bỏ chọn ở đợt kia, hoặc để số trả ở đợt này về 0."
+		% ("; ".join(dau), them))
 
 
 def ma_dot(ngay_dot):
@@ -340,13 +427,34 @@ def _so_du_tk_chi():
 		return None
 
 
-def _hd_trong_dot_khac(tru_ma):
-	"""Hoá đơn đang nằm trong một đợt khác còn sống: {hoá đơn: mã đợt}."""
-	rows = frappe.db.sql("""select d.hoa_don, p.name from `tabVagabond Dot Chi Dong` d
-		join `tabVagabond Dot Chi` p on p.name=d.parent
-		where p.trang_thai in %s and p.name!=%s and ifnull(d.hoa_don,'')!='' and ifnull(d.ho_so_app,'')=''""",
-		(TT_SONG, tru_ma or ""), as_dict=True)
-	return {r.hoa_don: r.name for r in rows}
+def dong_dot_giu(tru_ma="", hoa_don=None):
+	"""Các dòng đợt còn giữ kế hoạch (dong_con_giu), đọc một lần cho mọi bên dùng:
+	[{dot, ngay_dot, trang_thai, hoa_don, so_tra, co_the_tra, hen_dot, ho_so_app}].
+
+	hoa_don: chỉ đọc dòng của các hoá đơn này (lưu, gửi duyệt và ca bench chỉ cần
+	hoá đơn của mình); None là đọc hết (Lịch dự chi, soạn đợt). Danh sách rỗng trả
+	rỗng. SQL chỉ lọc thô cho nhẹ (đợt Đã chốt tích dần theo năm); dong_con_giu mới
+	là luật, áp lại trên từng dòng."""
+	co_loc = hoa_don is not None
+	hoa_don = tuple(sorted({x for x in (hoa_don or ()) if x}))
+	if co_loc and not hoa_don:
+		return []
+	rows = frappe.db.sql("""select p.name dot, p.ngay_dot, p.trang_thai, d.hoa_don, d.so_tra, d.co_the_tra, d.hen_dot,
+		d.ho_so_app, a.trang_thai tt_app
+		from `tabVagabond Dot Chi Dong` d join `tabVagabond Dot Chi` p on p.name=d.parent
+		left join `tabVagabond Ho So TT` a on a.name=d.ho_so_app
+		where p.trang_thai in %s and p.name!=%s and ifnull(d.hoa_don,'')!=''
+		and (ifnull(d.ho_so_app,'')='' or a.trang_thai=%s)""" + (" and d.hoa_don in %s" if co_loc else ""),
+		(TT_GIU_KE_HOACH, tru_ma or "", APP_NHAP) + ((hoa_don,) if co_loc else ()), as_dict=True)
+	return [dict(r) for r in rows if dong_con_giu(r.get("trang_thai"), r.get("ho_so_app"), r.get("tt_app"))]
+
+
+def _hd_trong_dot_khac(tru_ma, hoa_don=None):
+	"""Hoá đơn đang được CHỌN TRẢ trong một đợt khác còn giữ kế hoạch: {hoá đơn: mã đợt}.
+
+	v711: chỉ tính dòng có số trả > 0. Trước đó đợt nháp giữ luôn cả hoá đơn chưa
+	chọn (số trả 0), nên đợt lẻ soạn thêm trong tháng không thấy hoá đơn nào."""
+	return {r["hoa_don"]: r["dot"] for r in dong_dot_giu(tru_ma, hoa_don) if tien(r.get("so_tra")) > 0}
 
 
 def _dang_giu(ds_hd, khoa=False):
@@ -432,8 +540,12 @@ def soan(ngay_dot=None, nguoi=None):
 
 	Gọi từ nhịp tự động (ngày 7 và 17) và từ nút Soạn lại trên màn."""
 	nd = ngay(ngay_dot) if ngay_dot else ngay_dot_ke_tiep(getdate(nowdate()))
-	ma = ma_dot(nd)
-	if frappe.db.exists(DT, ma):
+	# v711: một ngày có thể có đợt đã huỷ hay đã gửi duyệt rồi soạn thêm đợt mới.
+	# Đợt NHÁP của ngày đó (nếu có) là đợt đang làm; không có thì lấy mã còn trống.
+	cua_ngay = frappe.get_all(DT, filters={"ngay_dot": nd}, fields=["name", "trang_thai"], order_by="creation asc", limit_page_length=0)
+	nhap = [r.name for r in cua_ngay if r.trang_thai == TT_NHAP]
+	ma = nhap[0] if nhap else ma_dot_trong(nd, [r.name for r in cua_ngay])
+	if nhap:
 		doc = frappe.get_doc(DT, ma, for_update=True)
 		if doc.trang_thai != TT_NHAP:
 			return doc
@@ -514,11 +626,17 @@ def ds(so_dot=8):
 	"""Danh sách đợt mới nhất trước, kèm đợt kế tiếp chưa soạn."""
 	ho = _ho_so()
 	_chan(ho.VAI_LAP | ho.VAI_FIN | ho.VAI_GD, "xem dự chi công nợ")
-	rows = frappe.get_all(DT, fields=["name", "ngay_dot", "trang_thai", "tong_tra", "tong_gia_han", "tong_de_nghi"],
-		order_by="ngay_dot desc", limit_page_length=cint(so_dot) or 8)
+	truong = ["name", "ngay_dot", "trang_thai", "tong_tra", "tong_gia_han", "tong_de_nghi"]
+	# v711 (H8 loại 2): có đợt lẻ thì dễ quá 8 đợt. Đợt còn hiệu lực phải luôn hiện,
+	# vì đợt nháp cũ bị cắt khỏi danh sách vẫn giữ hoá đơn mà không ai thấy để huỷ.
+	song = frappe.get_all(DT, filters={"trang_thai": ["in", list(TT_SONG)]}, fields=truong, order_by="ngay_dot desc", limit_page_length=0)
+	moi = frappe.get_all(DT, fields=truong, order_by="ngay_dot desc, creation desc", limit_page_length=cint(so_dot) or 8)
+	rows = gop_ds_dot(song, moi, cint(so_dot) or 8)
 	ke = ngay_dot_ke_tiep(getdate(nowdate()))
 	return {"dot": [dict(r, nhan=NHAN.get(r.trang_thai, r.trang_thai), ngay_dot=str(r.ngay_dot)) for r in rows],
-		"ke_tiep": str(ke), "ma_ke_tiep": ma_dot(ke), "da_co": 1 if frappe.db.exists(DT, ma_dot(ke)) else 0}
+		"ke_tiep": str(ke), "ma_ke_tiep": ma_dot(ke), "da_co": 1 if frappe.db.exists(DT, ma_dot(ke)) else 0,
+		"hom_nay": str(getdate(nowdate())), "xa_nhat": SO_NGAY_DOT_XA_NHAT,
+		"quyen": {"sua": 1 if (_vai() & ho.VAI_LAP) else 0}}
 
 
 @frappe.whitelist()
@@ -533,6 +651,15 @@ def soan_lai(ngay_dot=None):
 	"""Nút Soạn đợt / Soạn lại: đọc lại dư nợ ERP, giữ số Uyên đã sửa."""
 	ho = _ho_so()
 	_chan(ho.VAI_LAP, "soạn dự chi công nợ")
+	if ngay_dot:
+		try:
+			da_co = bool(frappe.db.exists(DT, {"ngay_dot": ngay(ngay_dot), "trang_thai": TT_NHAP}))
+		except (ValueError, TypeError):
+			da_co = False
+		try:
+			ngay_dot = kiem_ngay_dot(ngay_dot, getdate(nowdate()), da_co)
+		except ValueError as e:
+			frappe.throw(str(e), title="Ngày chi của đợt")
 	doc = soan(ngay_dot)
 	if doc.trang_thai != TT_NHAP:
 		frappe.throw("Đợt %s đang ở bước %s, không soạn lại được." % (doc.name, NHAN.get(doc.trang_thai)))
@@ -558,6 +685,9 @@ def luu(ma, dong=None):
 	no = {r.name: Decimal(str(r.outstanding_amount or 0)) for r in frappe.get_all("Purchase Invoice",
 		filters={"name": ["in", ds_hd or [""]]}, fields=["name", "outstanding_amount"], limit_page_length=0)}
 	giu = _dang_giu(ds_hd, khoa=True)
+	# v711: đọc SAU khoá hoá đơn. Hai đợt nháp cùng chọn một hoá đơn thì lượt đến
+	# sau thấy lượt trước (H8 loại 1).
+	dot_khac = _hd_trong_dot_khac(doc.name, ds_hd)
 	loi = []
 	for d in doc.dong:
 		x = theo.get(d.hoa_don)
@@ -574,6 +704,10 @@ def luu(ma, dong=None):
 			loi.append("%s (%s): %s" % (d.so_hd_ncc or d.hoa_don, d.ten_ncc, e))
 			continue
 		d.con_no, d.dang_giu, d.co_the_tra = flt(no.get(d.hoa_don, 0)), flt(giu.get(d.hoa_don, 0)), flt(ct)
+		if st > 0 and dot_khac.get(d.hoa_don) and not d.ho_so_app:
+			loi.append("%s (%s): đang chọn trả ở đợt %s. Một hoá đơn chỉ nằm trong một đợt; bỏ chọn ở đợt kia hoặc để 0 ở đợt này."
+				% (d.so_hd_ncc or d.hoa_don, d.ten_ncc, dot_khac.get(d.hoa_don)))
+			continue
 		d.so_tra, d.gia_han = flt(st), flt(gh)
 		if "ghi_chu" in x:
 			d.ghi_chu = (x.get("ghi_chu") or "").strip()
@@ -598,6 +732,12 @@ def gui(ma):
 		frappe.throw("Đợt %s đang ở bước %s, không gửi lại được." % (doc.name, NHAN.get(doc.trang_thai)))
 	if flt(doc.tong_tra) <= 0:
 		frappe.throw("Đợt chưa có dòng nào trả. Nhập số trả cho ít nhất một hoá đơn rồi gửi.")
+	ds_hd = [d.hoa_don for d in doc.dong if flt(d.so_tra) > 0 and d.hoa_don]
+	if ds_hd:
+		frappe.db.sql("select name from `tabPurchase Invoice` where name in %s for update", (tuple(ds_hd),))
+	trung = trung_dot_khac([d.as_dict() for d in doc.dong], _hd_trong_dot_khac(doc.name, ds_hd))
+	if trung:
+		frappe.throw(cau_trung_dot(trung), title="Hoá đơn đã nằm ở đợt khác")
 	doc.trang_thai = buoc_gui(_vai(), ho.VAI_FIN)
 	if doc.trang_thai == TT_CHO_GD:
 		doc.fin_boi, doc.fin_luc = frappe.session.user, now_datetime()
@@ -677,14 +817,13 @@ def _app_da_lap(ma, ds_hd):
 	return r[0][0] if r else None
 
 
-def _ap_dau_duyet(ten_app, dot):
-	"""APP sinh từ đợt: người lập là người lập đợt, hai chữ ký là của đợt."""
+def _ghi_nguon_dot(ten_app, dot):
+	"""v711 (anh Việt chốt 03/12/2026): giám đốc duyệt DỰ CHI chưa phải duyệt lệnh
+	tiền. APP sinh từ đợt đứng ở bước Nháp: Thu mua bổ sung chứng từ, gửi Kế toán
+	kiểm, giám đốc duyệt lệnh tiền như mọi APP. Ở đây chỉ ghi vết nguồn gốc, KHÔNG
+	đặt trạng thái hay chữ ký duyệt cho APP."""
 	ho = _ho_so()
-	frappe.db.set_value("Vagabond Ho So TT", ten_app, {
-		"trang_thai": ho.TT_DA_DUYET, "nguoi_tao": dot.nguoi_lap,
-		"fin_boi": dot.fin_boi, "fin_luc": dot.fin_luc, "gd_boi": dot.gd_boi, "gd_luc": dot.gd_luc,
-	})
-	ho._ghi_vet(ten_app, "Duyệt theo đợt dự chi %s: kế toán %s, giám đốc %s" % (dot.name, dot.fin_boi or "", dot.gd_boi or ""))
+	ho._ghi_vet(ten_app, "Lập từ đợt dự chi %s đã được giám đốc duyệt dự chi. Hồ sơ ở bước Nháp: bổ sung chứng từ rồi gửi duyệt." % dot.name)
 
 
 def _lap_app_thay(nguoi_lap, ncc, ds_dong, ma):
@@ -743,7 +882,7 @@ def _chot(ho, ma):
 			app = _app_da_lap(dot.name, [d["hoa_don"] for d in ds_dong])
 			if not app:
 				app = _lap_app_thay(dot.nguoi_lap, ncc, ds_dong, dot.name)
-			_ap_dau_duyet(app, dot)
+			_ghi_nguon_dot(app, dot)
 			for t in ten:
 				frappe.db.set_value(DT_DONG, t, {"ho_so_app": app, "ket_qua": ""})
 			frappe.db.commit()
