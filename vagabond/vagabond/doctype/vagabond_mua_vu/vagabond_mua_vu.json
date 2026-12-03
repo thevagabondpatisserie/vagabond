@@ -33,6 +33,8 @@
   "buche_thu",
   "buche_truoc",
   "ngay_ngung_web",
+  "seo_tieu_de",
+  "seo_mo_ta",
   "sec_khac",
   "ma_loai_tru",
   "ghi_chu"
@@ -208,6 +210,19 @@
    "description": "Mỗi dòng một ngày (YYYY-MM-DD). Bấm Ngưng nhận ngày này ở màn Kiểm bánh theo mùa, Lịch tháng, để tắt hoặc mở lại."
   },
   {
+   "fieldname": "seo_tieu_de",
+   "fieldtype": "Data",
+   "label": "Tiêu đề trên Google",
+   "length": 140,
+   "description": "Dòng tiêu đề Google và mạng xã hội hiện cho trang thevagabondpatisserie.com/in-season khi mùa này đang chạy. Nên dưới 60 ký tự, kết thúc bằng · The Vagabond Pâtisserie. Để trống: máy tự ghép từ tên mùa và các loại bánh."
+  },
+  {
+   "fieldname": "seo_mo_ta",
+   "fieldtype": "Small Text",
+   "label": "Mô tả trên Google",
+   "description": "Đoạn mô tả Google và mạng xã hội hiện dưới tiêu đề của trang /in-season. Nên 120 tới 160 ký tự: bán gì, ở đâu, nhận đặt tới ngày nào. Để trống: máy tự ghép."
+  },
+  {
    "fieldname": "sec_khac",
    "fieldtype": "Section Break",
    "label": "Khác"
@@ -226,7 +241,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-27 12:00:00.000000",
+ "modified": "2026-12-02 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Mua Vu",

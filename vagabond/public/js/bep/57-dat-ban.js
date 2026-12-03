@@ -213,14 +213,18 @@ function dbVeDs(tatCa, homNay) {
 /* Công tắc bật tắt (AGENTS 2b: bật tắt dùng công tắc, không hộp tích). */
 function dbCongTac(id, bat, khoa) {
   return '<button type="button" role="switch" id="' + id + '" aria-checked="' + (bat ? 'true' : 'false') + '"' +
-    (khoa ? ' disabled' : '') + ' style="flex:0 0 46px;width:46px;height:28px;border-radius:14px;border:0;padding:0;position:relative;' +
-    'cursor:' + (khoa ? 'default' : 'pointer') + ';background:' + (bat ? '#0d9488' : '#d0d5dd') + '">' +
-    '<span style="position:absolute;top:3px;' + (bat ? 'right:3px' : 'left:3px') + ';width:22px;height:22px;border-radius:50%;background:#fff"></span></button>';
+    (khoa ? ' disabled' : '') + ' style="flex:none;width:52px;height:44px;border:0;background:none;padding:0;' +
+    'cursor:' + (khoa ? 'default' : 'pointer') + '">' +
+    /* v708: rãnh là thẻ con, nút là vùng bấm 52x44 trong suốt (giao diện mới kéo nút cao 44 làm méo rãnh). */
+    '<span style="display:block;position:relative;width:46px;height:28px;border-radius:14px;margin:auto;background:' + (bat ? '#0d9488' : '#d0d5dd') + '">' +
+    '<span style="position:absolute;top:3px;' + (bat ? 'right:3px' : 'left:3px') + ';width:22px;height:22px;border-radius:50%;background:#fff"></span></span></button>';
 }
 function dbDatCongTac(nut, bat) {
   nut.setAttribute('aria-checked', bat ? 'true' : 'false');
-  nut.style.background = bat ? '#0d9488' : '#d0d5dd';
-  var cham = nut.querySelector('span');
+  /* v708 (Codex #643 P2): màu nằm ở rãnh (thẻ con của nút), núm là thẻ con của rãnh. */
+  var ranh = nut.children[0];
+  ranh.style.background = bat ? '#0d9488' : '#d0d5dd';
+  var cham = ranh.children[0];
   cham.style.left = bat ? '' : '3px';
   cham.style.right = bat ? '3px' : '';
 }

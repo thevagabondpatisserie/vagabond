@@ -1255,6 +1255,8 @@ for _gio_v641, _ham_v641 in (
 # trang khách trên tên miền chính (so_do_web.py).
 website_route_rules = list(website_route_rules) + [
 	{"from_route": "/sitemap.xml", "to_route": "vgb-sitemap.xml"},
+	# v708: /robots.txt của tiệm, thêm dòng Sitemap (xem www/vgb_robots.py).
+	{"from_route": "/robots.txt", "to_route": "vgb-robots.txt"},
 	# v672 (anh Việt duyệt 18/11/2026): tệp bánh nổi bật và theo mùa cho Google Merchant
 	# Center, và trang từng bánh làm trang đích (google_merchant.py).
 	{"from_route": "/google-merchant.xml", "to_route": "vgb-google-merchant.xml"},

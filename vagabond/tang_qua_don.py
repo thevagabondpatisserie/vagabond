@@ -91,6 +91,11 @@ def thieu_de_len_don(p, dot_trang_thai, hom_nay):
 	if str(p.get("hoa_don") or "").strip():
 		return ["Phiếu này đã xuất hoá đơn quà tặng %s nên không lên đơn nữa, "
 			"tránh hai chứng từ cho một món quà." % p.get("hoa_don")]
+	# Codex #645 P2: ô hoa_don trên phiếu chỉ được đóng dấu lúc hoá đơn GHI SỔ. Hoá đơn quà tặng còn nháp
+	# thì ô đó rỗng, phiếu vẫn lên đơn được, rồi chính hoá đơn nháp kia không lưu, không ghi sổ được nữa.
+	if str(p.get("hoa_don_nhap") or "").strip():
+		return ["Phiếu này đang có hoá đơn quà tặng nháp %s. Một món quà chỉ đi một đường: xoá hoá đơn "
+			"nháp đó rồi lên đơn, hoặc ghi sổ hoá đơn đó và không lên đơn." % p.get("hoa_don_nhap")]
 	if str(p.get("tt_tang") or "") == TT_DA_TANG:
 		return ["Phiếu đang ở trạng thái Đã tặng nên không lên đơn được."]
 
@@ -261,6 +266,11 @@ def doi_sau_len_don(cu, moi):
 	don = str(cu.get("don_pancake") or "").strip()
 	if not don or str(moi.get("don_pancake") or "").strip() != don:
 		return []
+	return _o_khoa_doi(cu, moi)
+
+
+def _o_khoa_doi(cu, moi):
+	"""Nhãn các ô trong O_KHOA_SAU_DON khác nhau giữa hai bản của phiếu. THUẦN."""
 	ra = []
 	for o, nhan in O_KHOA_SAU_DON:
 		if o == "mon":
@@ -273,6 +283,63 @@ def doi_sau_len_don(cu, moi):
 			a, b = str(cu.get(o) or "").strip(), str(moi.get(o) or "").strip()
 		if a != b:
 			ra.append(nhan)
+	return ra
+
+
+def doi_khi_dang_gui(cu, moi):
+	"""Tên các ô bị đổi trong lúc lần lên đơn trước CHƯA RÕ kết quả. THUẦN. (Codex #645 P1)
+
+	Phiếu ở Đang gửi, chưa có mã đơn: Pancake có thể đã nhận đơn với dữ liệu của lần gửi đó. Lần bấm sau
+	tìm lại đơn bằng số điện thoại gọi khi giao; số bị đổi thì tìm không ra đơn cũ và hệ thống gửi thêm
+	đơn thứ hai. Nên khoá số điện thoại cùng các ô đã khoá sau lên đơn, tới khi lần bấm sau kết luận xong
+	(gắn được đơn, hoặc Pancake từ chối, hoặc tìm không thấy và gửi lại). Chính hệ thống đổi trạng thái
+	lên đơn (rời Đang gửi) thì không khoá.
+	"""
+	cu, moi = cu or {}, moi or {}
+	if str(cu.get("don_trang_thai") or "") != TT_DON_DANG_GUI or str(cu.get("don_pancake") or "").strip():
+		return []
+	if str(moi.get("don_trang_thai") or "") != TT_DON_DANG_GUI:
+		return []
+	ra = _o_khoa_doi(cu, moi)
+	if so_goi(cu) != so_goi(moi):
+		ra.append("Số điện thoại gọi khi giao")
+	return ra
+
+
+# Trạng thái đơn Pancake coi là đã huỷ (6 huỷ, 7 xoá), cùng nghĩa với lib.PANCAKE_BO_QUA. Ca kiểm chốt trùng.
+PANCAKE_HUY = (6, 7)
+
+# Mỗi lần mở danh sách chỉ hỏi Pancake tối đa chừng này đơn, và không hỏi lại một đơn trong chừng này giây.
+TRAN_HOI_PANCAKE = 15
+NGHI_HOI_GIAY = 600
+
+
+def la_don_huy(don):
+	"""Đơn Pancake đọc về có phải đơn đã huỷ không. THUẦN. Không đọc được trạng thái thì coi là chưa huỷ."""
+	try:
+		return int((don or {}).get("status")) in PANCAKE_HUY
+	except (TypeError, ValueError):
+		return False
+
+
+def chon_hoi_pancake(phieu, co_hoa_don, vua_hoi, tran=TRAN_HOI_PANCAKE):
+	"""Phiếu nào cần hỏi thẳng Pancake xem đơn đã huỷ chưa. THUẦN. (Codex #645 P2)
+
+	Đơn chỉ về thành hoá đơn trên app khi đã giao, nên đơn bị huỷ TRƯỚC khi giao không có hoá đơn nào để
+	nhận biết. Hỏi Pancake cho các phiếu đã lên đơn mà chưa có hoá đơn. `vua_hoi` là tập mã phiếu mới hỏi
+	gần đây (bỏ qua); lấy tối đa `tran` phiếu theo thứ tự đưa vào, phần còn lại tới lượt ở lần mở sau,
+	nên phiếu hỏi không được không chặn phiếu khác.
+	"""
+	ra = []
+	for p in (phieu or []):
+		don = str(p.get("don_pancake") or "").strip()
+		if not don or not str(p.get("don_pancake_id") or "").strip():
+			continue
+		if don in (co_hoa_don or ()) or p.get("name") in (vua_hoi or ()):
+			continue
+		ra.append(p)
+		if len(ra) >= int(tran):
+			break
 	return ra
 
 
@@ -326,6 +393,12 @@ def chan_sua_sau_don(doc):
 	cu = doc.get_doc_before_save() if hasattr(doc, "get_doc_before_save") else None
 	if not cu:
 		return
+	doi = doi_khi_dang_gui(_phieu_dict(cu), _phieu_dict(doc))
+	if doi:
+		frappe.throw(
+			"Lần lên đơn trước chưa rõ Pancake đã nhận hay chưa nên chưa sửa được: %s. Mở lại phiếu, bấm "
+			"Kiểm lại và lên đơn tặng (sau lần gửi ít nhất một phút), xong rồi sửa." % ", ".join(doi),
+			title="Đang chờ kết quả lên đơn")
 	doi = doi_sau_len_don(_phieu_dict(cu), _phieu_dict(doc))
 	if doi:
 		frappe.throw(
@@ -335,9 +408,18 @@ def chan_sua_sau_don(doc):
 			title="Phiếu đã lên đơn")
 
 
+def _hoa_don_nhap(ma_phieu):
+	"""Tên hoá đơn quà tặng còn NHÁP gắn với phiếu, không có thì ''."""
+	if not ma_phieu:
+		return ""
+	return frappe.db.get_value("Sales Invoice", {"vgb_phieu_qua": ma_phieu, "docstatus": 0}, "name") or ""
+
+
 def thieu_cua(doc):
 	"""Danh sách chỗ thiếu của một phiếu, cho cả màn hình lẫn cửa lên đơn."""
-	return thieu_de_len_don(_phieu_dict(doc), _dot(doc.get("dot")).get("trang_thai_dot"), nowdate())
+	p = _phieu_dict(doc)
+	p["hoa_don_nhap"] = _hoa_don_nhap(doc.get("name"))
+	return thieu_de_len_don(p, _dot(doc.get("dot")).get("trang_thai_dot"), nowdate())
 
 
 def _tim_tren_pancake(c, k, doc):
@@ -457,9 +539,60 @@ def len_don(ma=None):
 			"Lên đơn tặng lần nữa: hệ thống sẽ tìm đơn trước, không tạo đơn thứ hai."}
 
 
+def _doc_don_pancake(c, k, pid):
+	"""Đọc một đơn Pancake theo mã hệ thống. Lỗi mạng hay mã khác 200 thì trả None (lần sau hỏi lại)."""
+	import requests
+
+	from vagabond.lib import PANCAKE, TIMEOUT
+
+	try:
+		r = requests.get("%s/shops/%s/orders/%s" % (PANCAKE, c.pancake_shop_id, pid), params={"api_key": k}, timeout=TIMEOUT)
+		if r.status_code != 200:
+			return None
+		return (r.json() or {}).get("data") or None
+	except Exception:
+		return None
+
+
+def _khoa_vua_hoi(ma_phieu):
+	return "vgb_tang_qua_hoi_pancake:%s" % ma_phieu
+
+
+def _hoi_don_huy(phieu, co_hoa_don):
+	"""Tập mã phiếu có đơn đã huỷ trên Pancake, hỏi cho phiếu đã lên đơn mà chưa có hoá đơn.
+
+	Chỉ ĐỌC Pancake. Mỗi lần tối đa TRAN_HOI_PANCAKE đơn và dừng sau khoảng 8 giây; đơn đã hỏi được đánh
+	dấu trong bộ nhớ đệm NGHI_HOI_GIAY giây để lần mở sau hỏi tới các đơn còn lại. Thiếu khoá Pancake thì
+	bỏ qua, không báo lỗi: màn danh sách vẫn mở bình thường.
+	"""
+	import time
+
+	from vagabond.lib import cfg, key
+
+	c = cfg()
+	k = key(c, "pancake_api_key")
+	if not k or not c.pancake_shop_id:
+		return set()
+	dem = frappe.cache()
+	vua_hoi = set(p["name"] for p in phieu if dem.get_value(_khoa_vua_hoi(p["name"])))
+	ra, bat_dau = set(), time.monotonic()
+	for p in chon_hoi_pancake(phieu, co_hoa_don, vua_hoi):
+		if time.monotonic() - bat_dau > 8:
+			break
+		don = _doc_don_pancake(c, k, p["don_pancake_id"])
+		if don is None:
+			continue
+		dem.set_value(_khoa_vua_hoi(p["name"]), 1, expires_in_sec=NGHI_HOI_GIAY)
+		if la_don_huy(don):
+			ra.add(p["name"])
+	return ra
+
+
 @frappe.whitelist(methods=["POST"])
 def cap_nhat_tu_don(dot=None):
 	"""Đọc hoá đơn của các đơn tặng trong đợt: đơn huỷ thì phiếu trở về chờ lên đơn.
+
+	Đơn huỷ trước khi giao không có hoá đơn, nên phiếu chưa có hoá đơn được hỏi thẳng Pancake (Codex #645 P2).
 
 	Chỉ đọc phiếu của MỘT đợt và chỉ phiếu đang có đơn chưa xong.
 	"""
@@ -472,7 +605,7 @@ def cap_nhat_tu_don(dot=None):
 	phieu = frappe.get_all(
 		DT, filters={"dot": ma_dot, "huy": 0, "don_trang_thai": TT_DON_DA_LEN,
 			"tt_tang": ["!=", TT_DA_TANG]},
-		fields=["name", "don_pancake"], limit_page_length=0)
+		fields=["name", "don_pancake", "don_pancake_id"], order_by="don_luc asc", limit_page_length=0)
 	ma_don = [p["don_pancake"] for p in phieu if p.get("don_pancake")]
 	if not ma_don:
 		return {"doi": 0}
@@ -483,14 +616,20 @@ def cap_nhat_tu_don(dot=None):
 		limit_page_length=0):
 		si[str(s["custom_pancake_display_id"])] = {
 			"docstatus": s.get("docstatus"), "vgb_huy": s.get("vgb_huy")}
+	huy_pancake = _hoi_don_huy(phieu, set(si))
 	doi = 0
 	for p in phieu:
 		buoc = buoc_sau_don(si.get(str(p.get("don_pancake") or "")))
+		if not buoc and p["name"] in huy_pancake:
+			buoc = "huy"
 		if not buoc:
 			continue
 		frappe.db.sql("select name from `tab%s` where name=%%s for update" % DT, p["name"])
 		doc = frappe.get_doc(DT, p["name"])
 		if (doc.get("don_trang_thai") or "") != TT_DON_DA_LEN or cint(doc.huy):
+			continue
+		# Đọc lại SAU khoá: phiếu đã được gỡ đơn rồi lên đơn khác trong lúc chờ thì kết luận trên thuộc đơn cũ.
+		if str(doc.get("don_pancake") or "") != str(p.get("don_pancake") or ""):
 			continue
 		if buoc == "huy":
 			doc.ghi_chu = ((doc.ghi_chu or "") + "\nĐơn %s đã huỷ, phiếu trở về chờ lên đơn." % doc.don_pancake).strip()

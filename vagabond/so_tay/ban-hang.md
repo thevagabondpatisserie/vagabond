@@ -875,18 +875,18 @@ Khách gửi yêu cầu ở trang Đặt bàn trên web, máy nhắn nhóm Zalo 
 - Mở nhận đặt bàn, khung giờ, số khách tối đa: việc này do giám đốc quyết. <!-- kiểm: tờ cấu hình đặt bàn chỉ có trên Desk, chưa đối chiếu tên tiếng Việt trên site -->
 
 ## Tạo vận đơn và giao bánh cho khách
-Từ khoá: vận đơn, giao hàng, ship, shipper, giao bánh, book xe, Ahamove, Grab, Lalamove, BE, gộp chuyến, xếp tuyến, khách ký nhận, ảnh giao hàng, khách tự lấy, delivery, GreenSM
+Từ khoá: vận đơn, giao hàng, shipper, book xe, Ahamove, GreenSM, gộp chuyến, xếp tuyến, khách ký nhận, khách tự lấy, ghi chú
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Sales (tạo, phân công); shipper (giao) | Vận đơn (/van-don) | [[Tạo vận đơn]] |
 
 **Các bước (Sales)**
-1. Vào Vận đơn, bấm thêm mới. Bấm [[Lấy từ hoá đơn]] để tự điền khách và địa chỉ, hoặc gõ tay.
+1. Vào Vận đơn, bấm thêm mới. Bấm [[Lấy từ hoá đơn]] để tự điền khách và địa chỉ.
 2. Gõ địa chỉ rồi chọn gợi ý để lưu toạ độ. Gõ tiền thu hộ COD (0 nếu đã thanh toán).
 3. Chọn ngày, khung giờ, kênh giao (Shipper nội bộ, Ahamove, GreenSM, BE, Grab, Lalamove, Khách tự lấy). Bấm [[Tạo vận đơn]].
-4. Gom đơn cho một shipper: [[Gộp chuyến]], chạm chọn đơn, chọn shipper. Có thêm [[Xếp tuyến]], [[In đơn]].
-5. Book xe ngoài: mở đơn, bấm [[Book xe app]] (xem mục kế tiếp); chi phí thực tế bấm [[Nhập phí]].
+4. Gom đơn cho một shipper: [[Gộp chuyến]], chọn đơn, chọn shipper. Có thêm [[Xếp tuyến]], [[In đơn]].
+5. Book xe ngoài: mở đơn, bấm [[Book xe app]]; chi phí thực tế bấm [[Nhập phí]].
 
 **Các bước (shipper)**
 1. Mở đơn, bấm [[Nhận đơn]].
@@ -902,8 +902,9 @@ Từ khoá: vận đơn, giao hàng, ship, shipper, giao bánh, book xe, Ahamove
 | Pancake chưa nhận được, sales kiểm lại | Sales kiểm trạng thái đơn trên Pancake |
 
 **Lưu ý**
-- Khách sửa đơn bên Pancake (địa chỉ, món, tiền) thì vận đơn tự cập nhật theo, 5 phút một lần.
+- Khách sửa đơn trên Pancake thì vận đơn tự cập nhật, 5 phút một lần.
 - Tài xế Ahamove huỷ, giao không được: nhóm Zalo Bán hàng nhận tin, vận đơn về Chờ giao.
+- Từ v708: ghi chú in hiện đủ cả câu. Giao diện mới trên điện thoại: COD, bản đồ, [[Phân công]] ở hàng dưới cùng của đơn.
 
 ## Gọi xe GreenSM hoặc Ahamove cho vận đơn
 Từ khoá: gọi xe, book xe, đặt xe, GreenSM, Xanh SM, GSM, Ahamove, xem giá, cước, phí ship, loại xe, tài xế, call driver
@@ -1126,6 +1127,7 @@ Từ khoá: tặng quà, quà VIP, quà Trung thu, quà Tết, CRM, chăm sóc k
 **Lưu ý**
 - Dưới ô số điện thoại máy hiện số đọc ra được. Số không chính chủ thì tin nhắn tự động bị khoá.
 - Tặng ai, quà gì: việc này do giám đốc quyết.
+- Từ v708: đầu danh sách đợt có hàng chip Tất cả, Nháp, Đang chạy, Đã đóng kèm số đợt; bấm chip để lọc. Mỗi thẻ đợt có chip màu ghi trạng thái.
 
 ## Nhận bánh từ bếp đầu ngày
 Từ khoá: nhận bánh, sổ nhận bánh, nhận bánh đầu ngày, tồn đầu, đợt giao, bếp giao bánh, bảng Excel Zalo, chốt sổ, mở lại sổ
@@ -2129,13 +2131,13 @@ Từ v692 (giám đốc chốt 24/11/2026, Sales báo khách đặt size nhỏ x
 **Bạn cần làm:** không cần thao tác. Khách cần nhiều hơn mức này thì Sales thêm tay trên đơn Pancake sau khi trao đổi với khách.
 
 ## Tặng quà khách VIP: chốt ngày giờ và Lên đơn tặng
-Từ khoá: lên đơn tặng, đơn tặng, tặng quà, quà VIP, Panettone, Giáng sinh, Trung thu, Tết, khách đã xác nhận, ngày giao, khung giờ, nhận tại quầy, ngân sách đợt, của tôi, thêm mẫu lời chúc, Pancake
+Từ khoá: lên đơn tặng, đơn tặng, tặng quà, quà VIP, Panettone, Giáng sinh, Tết, khách đã xác nhận, ngày giao, khung giờ, nhận tại quầy, Pancake
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Sales, người giữ quan hệ khách | Bán hàng, ô Tặng quà khách VIP (/tang-qua-khach-vip) | [[Lên đơn tặng]] |
 
-Từ bản 709 ô này nằm ở phân hệ Bán hàng.
+Từ bản 710 ô này nằm ở phân hệ Bán hàng.
 
 **Các bước**
 1. Mở đợt, bấm vào thẻ khách (bấm chỗ nào trên thẻ cũng mở phiếu).
@@ -2147,9 +2149,9 @@ Từ bản 709 ô này nằm ở phân hệ Bán hàng.
 
 **Lưu ý**
 - Khối Đơn tặng còn thiếu việc nào thì liệt kê việc đó. Sửa xong bấm [[Lưu]] rồi mở lại phiếu.
-- Một phiếu chỉ lên một đơn. Phiếu đã lên đơn thì không lập hoá đơn quà tặng tay, và ngược lại.
-- Khối báo lần gửi trước chưa rõ kết quả thì bấm [[Kiểm lại và lên đơn tặng]]: hệ thống tìm đơn cũ trước, không tạo đơn thứ hai.
-- Đơn bị huỷ thì lần mở danh sách sau phiếu tự trở về chờ lên đơn.
+- Một phiếu chỉ lên một đơn. Phiếu đã lên đơn thì không lập hoá đơn quà tặng tay, và ngược lại, kể cả hoá đơn còn nháp.
+- Khối báo lần gửi trước chưa rõ kết quả thì bấm [[Kiểm lại và lên đơn tặng]]: hệ thống tìm đơn cũ trước, không tạo đơn thứ hai. Lúc này chưa sửa được số điện thoại, ngày giờ, địa chỉ, món.
+- Đơn bị huỷ, kể cả huỷ trên Pancake trước khi giao, thì lần mở danh sách sau phiếu tự trở về chờ lên đơn.
 
 ## Tặng quà khách VIP: lọc danh sách, ngân sách đợt, mẫu lời chúc
 Từ khoá: tặng quà, quà VIP, của tôi, lọc, ngày giao, giao hôm nay, ngân sách đợt, số bánh, thêm mẫu lời chúc, thiệp, người phụ trách, số điện thoại

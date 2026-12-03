@@ -295,3 +295,122 @@ def _phan_he():
 	the = js.index("card('🎁', 'Tặng quà khách VIP'")
 	la("ô đứng trong khối Bán hàng của trang chủ", js.index('<div class="sec">Bán hàng</div>') < the
 		< js.index("card('🔐', 'Mã OTP quản lý'"), True)
+
+
+@ca("v710 Codex #645 P1 (sổ mẫu lỗi 4): lần lên đơn trước chưa rõ kết quả thì khoá số điện thoại gọi khi giao và các ô của đơn, để lần bấm sau tìm đúng đơn cũ, không gửi đơn thứ hai")
+def _khoa_khi_dang_gui():
+	gia_lap()
+	from vagabond import tang_qua_don as d
+
+	cu = _phieu(don_trang_thai="Dang gui")
+	la("không đổi gì thì không chặn", d.doi_khi_dang_gui(cu, _phieu(don_trang_thai="Dang gui")), [])
+	la("đổi số người nhận thay", d.doi_khi_dang_gui(cu, _phieu(don_trang_thai="Dang gui", sdt_nhan="0900000009")), ["Số điện thoại gọi khi giao"])
+	la("xoá số người nhận, số gọi rơi về số khách: cũng là đổi",
+		d.doi_khi_dang_gui(_phieu(don_trang_thai="Dang gui", sdt_khach="0900000002"), _phieu(don_trang_thai="Dang gui", sdt_nhan="", sdt_khach="0900000002")),
+		["Số điện thoại gọi khi giao"])
+	la("đổi số khách khi đã có số người nhận: số gọi không đổi nên không chặn",
+		d.doi_khi_dang_gui(cu, _phieu(don_trang_thai="Dang gui", sdt_khach="0900000002")), [])
+	la("đổi địa chỉ và ngày cũng chặn", d.doi_khi_dang_gui(cu, _phieu(don_trang_thai="Dang gui", dia_chi="34 Đường Giả Khác, Quận 3", ngay_giao="2026-12-17")), ["Ngày giao", "Địa chỉ"])
+	la("ghi chú, người nghe máy vẫn sửa được", d.doi_khi_dang_gui(cu, _phieu(don_trang_thai="Dang gui", nguoi_nghe_may="Lễ tân giả")), [])
+	la("hệ thống gắn đơn (rời Đang gửi) không bị chính nó chặn", d.doi_khi_dang_gui(cu, _phieu(don_trang_thai="Da len", don_pancake="90003")), [])
+	la("Pancake từ chối, hệ thống gỡ dấu: lần lưu đó không chặn, sau đó sửa số được",
+		[d.doi_khi_dang_gui(cu, _phieu(don_trang_thai="", sdt_nhan="0900000009")), d.doi_khi_dang_gui(_phieu(), _phieu(sdt_nhan="0900000009"))], [[], []])
+	la("phiếu đã có mã đơn thuộc luật khoá sau lên đơn, không thuộc luật này",
+		d.doi_khi_dang_gui(_phieu(don_trang_thai="Dang gui", don_pancake="90003"), _phieu(don_trang_thai="Dang gui", don_pancake="90003", sdt_nhan="0900000009")), [])
+	py = _doc(GOI, "tang_qua_don.py")
+	hook = py[py.index("def chan_sua_sau_don("):py.index("def _hoa_don_nhap(")]
+	la("hook validate của phiếu gọi luật này trước luật khoá sau lên đơn",
+		0 < hook.index("doi_khi_dang_gui(_phieu_dict(cu), _phieu_dict(doc))") < hook.index("doi_sau_len_don(_phieu_dict(cu), _phieu_dict(doc))"), True)
+	la("ô so có đủ hai số điện thoại và trạng thái lên đơn", all('"%s"' % o in py[py.index("def _phieu_dict("):py.index("def _dot(")] for o in ("sdt_nhan", "sdt_khach", "don_trang_thai")), True)
+
+
+@ca("v710 Codex #645 P2: phiếu đang có hoá đơn quà tặng nháp thì không lên đơn (ô hoá đơn trên phiếu chỉ đóng dấu khi ghi sổ)")
+def _chan_hoa_don_nhap():
+	gia_lap()
+	from vagabond import tang_qua_don as d
+
+	kq = d.thieu_de_len_don(_phieu(hoa_don_nhap="HDB-GIA-0001"), "Dang chay", "2026-12-02")
+	la("dừng ngay, một câu, có mã hoá đơn nháp và hai lối gỡ", (len(kq), "HDB-GIA-0001" in kq[0], "xoá hoá đơn" in kq[0] and "ghi sổ" in kq[0]), (1, True, True))
+	la("không có hoá đơn nháp thì không chặn", d.thieu_de_len_don(_phieu(hoa_don_nhap=""), "Dang chay", "2026-12-02"), [])
+	py = _doc(GOI, "tang_qua_don.py")
+	la("cửa lên đơn và màn hình cùng một hàm, hàm đó đọc hoá đơn nháp theo đúng phiếu",
+		'p["hoa_don_nhap"] = _hoa_don_nhap(doc.get("name"))' in py[py.index("def thieu_cua("):py.index("def _tim_tren_pancake(")]
+		and '{"vgb_phieu_qua": ma_phieu, "docstatus": 0}' in py, True)
+	ham = py[py.index("def len_don("):py.index("def _doc_don_pancake(")]
+	la("len_don soi sau khi khoá phiếu", ham.index("for update") < ham.index("thieu = thieu_cua(doc)"), True)
+
+
+@ca("v710 Codex #645 P2 (sổ mẫu lỗi 2, 4): đơn huỷ trên Pancake trước khi giao không có hoá đơn; phiếu chưa có hoá đơn được hỏi thẳng Pancake, có trần mỗi lượt và xoay vòng nên không phiếu nào bị bỏ đói")
+def _don_huy_truoc_giao():
+	gia_lap()
+	from vagabond import lib
+	from vagabond import tang_qua_don as d
+
+	la("trạng thái huỷ trùng bảng chung của hệ thống", sorted(d.PANCAKE_HUY), sorted(lib.PANCAKE_BO_QUA))
+	la("đơn huỷ, đơn xoá, đơn đang giao, đơn không rõ trạng thái",
+		[d.la_don_huy({"status": 6}), d.la_don_huy({"status": "7"}), d.la_don_huy({"status": 2}), d.la_don_huy({}), d.la_don_huy(None)],
+		[True, True, False, False, False])
+	ph = [{"name": "P%02d" % i, "don_pancake": str(90000 + i), "don_pancake_id": "id-%d" % i} for i in range(1, 41)]
+	chon = d.chon_hoi_pancake(ph, {"90002"}, {"P03"})
+	la("bỏ phiếu đã có hoá đơn và phiếu vừa hỏi; lấy đủ trần", ([p["name"] for p in chon][:3], len(chon)), (["P01", "P04", "P05"], d.TRAN_HOI_PANCAKE))
+	# Xoay vòng: 40 phiếu, mỗi lượt hỏi xong thì đánh dấu, sau vài lượt mọi phiếu đều được hỏi.
+	vua, luot = set(), 0
+	while luot < 10:
+		c = d.chon_hoi_pancake(ph, set(), vua)
+		if not c:
+			break
+		vua.update(p["name"] for p in c)
+		luot += 1
+	la("40 phiếu được hỏi hết sau 3 lượt", (luot, len(vua)), (3, 40))
+	la("phiếu thiếu mã hệ thống Pancake thì không hỏi được, không chiếm chỗ trong trần",
+		[p["name"] for p in d.chon_hoi_pancake([{"name": "X", "don_pancake": "1", "don_pancake_id": ""}] + ph[:2], set(), set())], ["P01", "P02"])
+
+	# Chạy thật _hoi_don_huy với Pancake và bộ nhớ đệm giả: đơn hỏi lỗi KHÔNG bị đánh dấu (lượt sau hỏi lại).
+	class Dem:
+		def __init__(self):
+			self.kho = {}
+
+		def get_value(self, k):
+			return self.kho.get(k)
+
+		def set_value(self, k, v, expires_in_sec=None):
+			self.kho[k] = (v, expires_in_sec)
+
+	dem = Dem()
+	goi = []
+
+	def doc_gia(c, k, pid):
+		goi.append(pid)
+		return {"id-1": {"status": 6}, "id-2": {"status": 2}, "id-3": None}.get(pid, {"status": 1})
+
+	cu = (d.frappe.cache, d._doc_don_pancake, lib.cfg, lib.key)
+	d.frappe.cache = lambda: dem
+	d._doc_don_pancake = doc_gia
+	lib.cfg = lambda: type("C", (), {"pancake_shop_id": "1"})()
+	lib.key = lambda c, ten: "khoa-gia"
+	try:
+		ra1 = d._hoi_don_huy(ph[:4], {"90004"})
+		ra2 = d._hoi_don_huy(ph[:4], {"90004"})
+	finally:
+		d.frappe.cache, d._doc_don_pancake, lib.cfg, lib.key = cu
+	la("lượt đầu: hỏi ba phiếu chưa có hoá đơn, thấy P01 đã huỷ", (goi[:3], sorted(ra1)), (["id-1", "id-2", "id-3"], ["P01"]))
+	la("lượt sau: chỉ hỏi lại phiếu lần trước đọc lỗi, không kết luận huỷ thêm", (goi[3:], sorted(ra2)), (["id-3"], []))
+	la("đánh dấu vừa hỏi có hạn", sorted(v[1] for v in dem.kho.values()), [d.NGHI_HOI_GIAY, d.NGHI_HOI_GIAY])
+	py = _doc(GOI, "tang_qua_don.py")
+	ham = py[py.index("def cap_nhat_tu_don("):]
+	la("cap_nhat_tu_don gộp kết quả Pancake, và đọc lại mã đơn SAU khoá trước khi gỡ",
+		"huy_pancake = _hoi_don_huy(phieu, set(si))" in ham
+		and 'if not buoc and p["name"] in huy_pancake:\n\t\t\tbuoc = "huy"' in ham
+		and ham.index("for update") < ham.index('str(doc.get("don_pancake") or "") != str(p.get("don_pancake") or "")') < ham.index('doc.don_pancake = ""'), True)
+	la("đọc Pancake chỉ bằng GET, không ghi", py[py.index("def _doc_don_pancake("):py.index("def _khoa_vua_hoi(")].count("requests.get(") == 1
+		and "requests.put" not in py and "requests.post" not in py, True)
+
+
+@ca("v710 Codex #645 P1: nút Kiểm lại và lên đơn tặng KHÔNG lưu phiếu trước khi kiểm; nút Lên đơn tặng thường vẫn lưu trước")
+def _kiem_lai_khong_luu():
+	src = _doc(BEP, "34-crm-tang-qua.js")
+	ham = src[src.index("async function tqLenDon("):src.index("async function tqGuiLenDon(")]
+	nhanh = ham[ham.index("if (p.don_trang_thai === 'Dang gui') {"):ham.index("var ok = await hoiCo('Lên đơn tặng',")]
+	la("nhánh Đang gửi: hỏi lại rồi gửi thẳng, không gọi tqLuu", ("tqLuu(" in nhanh, "return tqGuiLenDon(p);" in nhanh), (False, True))
+	la("nhánh thường: lưu trước rồi mới gửi", ham.index("await tqLuu(p, 0, 1)") < ham.rindex("return tqGuiLenDon(p);"), True)
+	la("chỉ một chỗ gọi cửa lên đơn", src.count("vagabond.tang_qua_don.len_don"), 1)

@@ -3448,6 +3448,20 @@ function sheet(title, items, cur, onPick, searchable) {
     i = e.key === 'ArrowDown' ? Math.min(ds.length - 1, i + 1) : Math.max(0, i < 0 ? 0 : i - 1);
     e.preventDefault(); ds[i].focus();
   };
+  /* v708 (Codex #631 UI104): mở hộp bằng bàn phím thì tiêu điểm vẫn nằm ở ô mở hộp, BÊN NGOÀI hộp, nên phím
+     mũi tên không đi được (chỉ Tab đi được). Hộp không có ô tìm: đưa tiêu điểm vào dòng đang chọn (hoặc dòng
+     đầu). Hộp có ô tìm: không tự đặt tiêu điểm (điện thoại sẽ bật bàn phím ảo), mũi tên xuống trong ô tìm
+     đi vào danh sách. Đặt tiêu điểm bằng mã không hiện viền khi người dùng chạm tay. */
+  if (inp) {
+    inp.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowDown') return;
+      var d = lst.querySelector('.shi');
+      if (d) { e.preventDefault(); d.focus(); }
+    });
+  } else {
+    var dau = lst.querySelector('.shi.on') || lst.querySelector('.shi');
+    if (dau) { try { dau.focus({ preventScroll: false }); } catch (e) { dau.focus(); } }
+  }
   return close;
 }
 function confirmSheet(title, msg, okLabel, danger) {
@@ -27610,7 +27624,7 @@ async function scrVanDon() {
     var oAnh = daChon ? '☑️'
       : (r.anh ? '<img src="' + h(r.anh) + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:13px;display:block" onerror="this.style.display=\'none\'">'
               : (ICON[r.trang_thai] || '📦'));
-    html += '<div class="hub" data-vd="' + h(r.name) + '" data-tt="' + h(r.trang_thai) + '"' + (daChon ? ' style="background:#dbeafe"' : '') + '><div class="hi" style="overflow:hidden">' + oAnh + '</div>' +
+    html += '<div class="hub vdhub" data-vd="' + h(r.name) + '" data-tt="' + h(r.trang_thai) + '"' + (daChon ? ' style="background:#dbeafe"' : '') + '><div class="hi" style="overflow:hidden">' + oAnh + '</div>' +
       '<div class="ht"><div class="h1">' + (r.ma_don ? '#' + h(r.ma_don) + ' · ' : '') + h(r.khach || 'Khách lẻ') + '</div>' +
       '<div class="h2">' + d2 + '</div>' +
       /* Don dieu chuyen phai thay CA HAI dau. Ban cu chi in mot dong dia
@@ -27620,8 +27634,8 @@ async function scrVanDon() {
           '<div class="h2">📥 Giao: ' + h((r.dia_chi || '').slice(0, 60)) + '</div>'
         : '<div class="h2">' + h((r.dia_chi || '').slice(0, 70)) + '</div>') +
       (mon1 ? '<div class="h2" style="color:#7a5b2e">🎂 ' + mon1 + '</div>' : '') + vdHuyHieu(r) + '</div>' +
-      '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:0 0 auto">'
-      + (r.tien_thu_ho ? '<b style="white-space:nowrap;font-size:13px">COD ' + money(r.tien_thu_ho) + '</b>' : '')
+      '<div class="vdnut" style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:0 0 auto">'
+      + (r.tien_thu_ho ? '<b class="vdcod" style="white-space:nowrap;font-size:13px">COD ' + money(r.tien_thu_ho) + '</b>' : '')
       + vdNutDong(r, chonMode) + '</div></div>';
   });
   html += '</div>';
@@ -28396,7 +28410,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '709';
+var APPVER = '710';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -28739,7 +28753,7 @@ function vdNutDong(r, chon) {
     b.push('<button class="btn gh" data-pc="1" style="width:auto;padding:4px 10px;font-size:12px">🛵 ' + (r.shipper ? h(vdTen(r.shipper)) : 'Phân công') + '</button>');
   }
   if (!b.length) return '';
-  return '<div style="display:flex;gap:6px">' + b.join('') + '</div>';
+  return '<div class="vdnutd" style="display:flex;gap:6px">' + b.join('') + '</div>';
 }
 var vdDaGanLamMoi = 0;
 function vdDangOManDS() {
@@ -28996,8 +29010,8 @@ function vdPhuongNgan(x) {
   var t = String(x || '').replace(/^(Phường|Xã|Thị trấn)\s+/i, '');
   return /^[0-9]+$/.test(t) ? 'P.' + t : t;
 }
-function vdThe(bg, txt) {
-  return '<span style="display:inline-block;background:' + bg + ';color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;line-height:16px">' + txt + '</span>';
+function vdThe(bg, txt, lop) {
+  return '<span' + (lop ? ' class="' + lop + '"' : '') + ' style="display:inline-block;background:' + bg + ';color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;line-height:16px;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere">' + txt + '</span>';
 }
 /* Mau va icon cua tung trang thai van don, dung chung cho icon dau dong va
    chip mau. Loan Anh 08/08/2026: dau tick xanh nho o dau dong kho nhin, doi
@@ -29037,7 +29051,9 @@ function vdHuyHieu(r) {
   if (r.goi_truoc) t.push(vdThe('#b45309', '📞 Gọi trước'));
   if (r.chup_truoc) t.push(vdThe('#7c3aed', '📷 Gửi ảnh trước'));
   if (r.tre_khung_gio) t.push(vdThe('#b91c1c', '⚠️ Dễ trễ giờ'));
-  if (r.ghi_chu_in) t.push(vdThe('#475569', '📝 ' + h(String(r.ghi_chu_in).replace(/[\r\n]+/g, ' ').slice(0, 38))));
+  /* v708: ghi chú in hiện ĐỦ (anh Việt 02/12: "Ghi chú phải hiện hết. Không cắt"). Bản cũ cắt ở 38 ký tự nên
+     mất giờ hẹn, lời chúc ở cuối câu. Chip này được xuống dòng, các chip khác giữ một dòng. */
+  if (r.ghi_chu_in) t.push(vdThe('#475569', '📝 ' + h(String(r.ghi_chu_in).replace(/[\r\n]+/g, ' ').trim()), 'vdgc'));
   /* Don dieu chuyen: ba thu shipper phai biet TRUOC khi len xe. */
   if (r.la_dieu_chuyen) {
     t.push(vdThe('#0f766e', '🏭 Điều chuyển' + (r.chung_tu_goc ? ' · ' + h(r.chung_tu_goc) : '')));
@@ -29047,7 +29063,7 @@ function vdHuyHieu(r) {
     if (r.tt_chung_tu === 'Đã huỷ') t.push(vdThe('#b91c1c', '⛔ Phiếu gốc đã huỷ'));
   }
   if (!t.length) return '';
-  return '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px">' + t.join('') + '</div>';
+  return '<div class="vdtag" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px">' + t.join('') + '</div>';
 }
 /* v617: các bước của một vận đơn cho thanh tiến độ. THUẦN.
    Giao tận nơi: Tạo vận đơn → Phân công → Đang giao → Đã giao.
@@ -53140,6 +53156,22 @@ function tqCss() {
 
 /* ---------- Man 1: danh sach dot ---------- */
 
+/* v708 (Codex #631 UI113): hàng chip trạng thái đợt có đếm số (cả số 0) và chip màu trên từng thẻ đợt.
+   Chữ và số đếm lấy từ máy chủ (tang_qua.chip_tt_dot, ten_tt_ngan), ở đây chỉ chọn màu và lọc. */
+var TQ_MAU_TT_DOT = { 'Dang chay': '#15803d', 'Nhap': '#b45309', 'Da dong': '#64748b' };
+var tqLocTtDot = '';
+/* THUẦN: lọc đợt theo trạng thái; khoá '' giữ nguyên danh sách. Đợt thiếu trạng thái tính là Nháp như máy chủ. */
+function tqLocDot(ds, k) {
+  if (!k) return (ds || []).slice();
+  return (ds || []).filter(function (x) { return (x.trang_thai_dot || 'Nhap') === k; });
+}
+function tqChipTtDot(d) {
+  var k = d.trang_thai_dot || 'Nhap';
+  if (!d.ten_tt_ngan) return '';
+  return '<span style="display:inline-block;background:' + (TQ_MAU_TT_DOT[k] || '#64748b') + ';color:#fff;border-radius:6px;padding:1px 8px;' +
+    'font-size:13px;line-height:20px;margin-left:6px;vertical-align:1px">' + h(d.ten_tt_ngan) + '</span>';
+}
+
 async function scrTqDot() {
   tqCss();
   frame('Tặng quà khách VIP', '<div class="emp"><div class="e1">⏳</div></div>');
@@ -53149,12 +53181,17 @@ async function scrTqDot() {
     return frame('Tặng quà khách VIP',
       '<div class="emp"><div class="e1">⚠️</div><div class="e2">' + h(errMsg(e)) + '</div></div>');
   }
-  var ds = kq.ds || [];
+  var dsGoc = kq.ds || [];
+  var ds = tqLocDot(dsGoc, tqLocTtDot);
+  /* Hàng chip cuộn ngang, chừa lề hai bên, như hàng chip ở danh sách khách của đợt (Codex #643 P2). */
+  var chipTt = dsGoc.length ? '<div class="vtb">' +
+    (kq.chip_tt || []).map(function (t) {
+      return posChipNut('data-tqtt="' + h(t.k) + '"', h(t.ten) + ' <b>' + (t.so || 0) + '</b>', tqLocTtDot === t.k, false, TQ_MAU_TT_DOT[t.k]);
+    }).join('') + '</div>' : '';
   var than = ds.length ? ds.map(function (d) {
     return '<div class="tqd" data-dot="' + h(d.name) + '" data-ten="' + h(d.ten_dot) + '">' +
-      '<div class="t1">' + h(d.ten_dot) + '</div>' +
-      '<div class="t2">' + h(d.ten_dip || d.dip || '') + (d.nam ? ' ' + d.nam : '') +
-      ' · ' + h(d.ten_trang_thai || d.trang_thai_dot || '') + '</div>' +
+      '<div class="t1">' + h(d.ten_dot) + tqChipTtDot(d) + '</div>' +
+      '<div class="t2">' + h(d.ten_dip || d.dip || '') + (d.nam ? ' ' + d.nam : '') + '</div>' +
       '<div class="t3">' +
       '<div><b>' + (d.tong || 0) + '</b>khách</div>' +
       '<div><b>' + (d.da_lh || 0) + '</b>đã liên hệ</div>' +
@@ -53170,15 +53207,19 @@ async function scrTqDot() {
       '<button class="btn gh" data-nb="' + h(d.name) + '" data-nbten="' + h(d.ten_dot) + '" ' +
       'style="flex:1;margin:0;padding:7px 10px;font-size:13px">🗓️ Nhân bản</button>' +
       '</div></div>';
-  }).join('') : '<div class="emp"><div class="e1">🎁</div>' +
+  }).join('') : dsGoc.length ? '<div class="emp"><div class="e1">🔎</div>' +
+    '<div class="e2">Không có đợt nào ở trạng thái này</div>' +
+    '<div class="e3">Bấm chip Tất cả để xem mọi đợt</div></div>' : '<div class="emp"><div class="e1">🎁</div>' +
     '<div class="e2">Chưa có đợt tặng quà nào</div>' +
     '<div class="e3">Bấm nút cộng ở góc dưới bên phải để mở đợt đầu tiên, ví dụ Trung thu 2026</div></div>';
 
-  var b = frame('Tặng quà khách VIP', than, {
+  var b = frame('Tặng quà khách VIP', chipTt + than, {
     fab: 1,
     onFab: function () { tqd.form = null; go(scrTqLapDot); }
   });
   b.onclick = function (e) {
+    var tt = e.target.closest('[data-tqtt]');
+    if (tt) { tqLocTtDot = tt.getAttribute('data-tqtt') || ''; return scrTqDot(); }
     var nb = e.target.closest('[data-nb]');
     if (nb) return tqNhanBan(nb.dataset.nb, nb.dataset.nbten);
     var sd = e.target.closest('[data-sd]');
@@ -53547,6 +53588,15 @@ function tqKhoiDon(p, moi) {
 }
 
 async function tqLenDon(dm, p) {
+  /* v710 (Codex #645 P1): lần gửi trước chưa rõ kết quả thì KHÔNG lưu phiếu trước khi kiểm. Pancake có thể đã
+     nhận đơn với dữ liệu của lần gửi đó; máy chủ tìm lại đơn, tìm không thấy thì gửi lại đúng bản đã lưu. */
+  if (p.don_trang_thai === 'Dang gui') {
+    var okKiem = await hoiCo('Kiểm lại đơn tặng',
+      'Hệ thống tìm đơn của phiếu này trên Pancake trước. Tìm không thấy mới gửi lại, theo đúng thông tin đã lưu lần trước.\n\n' +
+      'Thay đổi chưa lưu trên màn này không được lưu trong lượt này.', 'Kiểm lại và lên đơn tặng');
+    if (!okKiem) return;
+    return tqGuiLenDon(p);
+  }
   var ok = await hoiCo('Lên đơn tặng',
     'Tạo đơn trên Pancake cho ' + (p.ten_khach || '') + '?\n\n' +
     'Giao ' + (p.ngay_giao ? dmy(p.ngay_giao) : '') + ', ' + (p.khung_gio || '') +
@@ -53556,6 +53606,10 @@ async function tqLenDon(dm, p) {
   /* Luu truoc: nguoi truc co the vua sua dia chi ma chua bam Luu. May chu
      soi lai dieu kien tren ban da luu. */
   if (!(await tqLuu(p, 0, 1))) return;
+  return tqGuiLenDon(p);
+}
+
+async function tqGuiLenDon(p) {
   busy(1);
   var kq;
   try { kq = await api('vagabond.tang_qua_don.len_don', { ma: p.name }); }
@@ -57523,8 +57577,12 @@ function tdkO(t, id, i, xemDuoc) {
     'border:1.5px solid #e5e7eb;background:#fff">' +
     (xemDuoc ? '<a href="' + h(t.url) + '" target="_blank" rel="noopener" style="display:block;width:100%;height:100%">' + trong + '</a>' : trong) +
     '<button data-tdkxoa="' + h(id) + '|' + i + '" title="Gỡ tệp" ' +
-    'style="position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:999px;border:none;' +
-    'background:rgba(17,24,39,.72);color:#fff;font-size:13px;line-height:1;cursor:pointer">×</button>' +
+    /* v708: vùng bấm 44x44 trong suốt ở góc, chấm tròn 22 là thẻ con (giao diện mới kéo nút thành 44x44, bản cũ
+       tô màu thẳng lên nút nên chấm xoá phình che nửa ảnh). */
+    'style="position:absolute;top:0;right:0;width:44px;height:44px;border:none;background:none;padding:3px;margin:0;' +
+    'display:flex;align-items:flex-start;justify-content:flex-end;cursor:pointer">' +
+    '<span style="display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:999px;' +
+    'background:rgba(17,24,39,.72);color:#fff;font-size:13px;line-height:1">×</span></button>' +
     '</div>' +
     '<div style="font-size:10.5px;color:#98a2b3;margin-top:3px;line-height:1.35;word-break:break-all;' +
     'max-height:28px;overflow:hidden">' + h(t.ten || '') + '</div></div>';
@@ -66600,14 +66658,18 @@ function dbVeDs(tatCa, homNay) {
 /* Công tắc bật tắt (AGENTS 2b: bật tắt dùng công tắc, không hộp tích). */
 function dbCongTac(id, bat, khoa) {
   return '<button type="button" role="switch" id="' + id + '" aria-checked="' + (bat ? 'true' : 'false') + '"' +
-    (khoa ? ' disabled' : '') + ' style="flex:0 0 46px;width:46px;height:28px;border-radius:14px;border:0;padding:0;position:relative;' +
-    'cursor:' + (khoa ? 'default' : 'pointer') + ';background:' + (bat ? '#0d9488' : '#d0d5dd') + '">' +
-    '<span style="position:absolute;top:3px;' + (bat ? 'right:3px' : 'left:3px') + ';width:22px;height:22px;border-radius:50%;background:#fff"></span></button>';
+    (khoa ? ' disabled' : '') + ' style="flex:none;width:52px;height:44px;border:0;background:none;padding:0;' +
+    'cursor:' + (khoa ? 'default' : 'pointer') + '">' +
+    /* v708: rãnh là thẻ con, nút là vùng bấm 52x44 trong suốt (giao diện mới kéo nút cao 44 làm méo rãnh). */
+    '<span style="display:block;position:relative;width:46px;height:28px;border-radius:14px;margin:auto;background:' + (bat ? '#0d9488' : '#d0d5dd') + '">' +
+    '<span style="position:absolute;top:3px;' + (bat ? 'right:3px' : 'left:3px') + ';width:22px;height:22px;border-radius:50%;background:#fff"></span></span></button>';
 }
 function dbDatCongTac(nut, bat) {
   nut.setAttribute('aria-checked', bat ? 'true' : 'false');
-  nut.style.background = bat ? '#0d9488' : '#d0d5dd';
-  var cham = nut.querySelector('span');
+  /* v708 (Codex #643 P2): màu nằm ở rãnh (thẻ con của nút), núm là thẻ con của rãnh. */
+  var ranh = nut.children[0];
+  ranh.style.background = bat ? '#0d9488' : '#d0d5dd';
+  var cham = ranh.children[0];
   cham.style.left = bat ? '' : '3px';
   cham.style.right = bat ? '3px' : '';
 }
@@ -66855,14 +66917,19 @@ function crmNutChon(attr, ic, chu, dis, phu) {
     (dis ? '' : '<span style="flex:0 0 auto;color:#98a2b3;font-size:20px">&#8250;</span>') + '</button>';
 }
 function crmCongTac(attr, bat) {
-  return '<button type="button" role="switch" ' + attr + ' aria-checked="' + (bat ? 'true' : 'false') + '" style="flex:0 0 50px;width:50px;height:30px;' +
-    'border-radius:15px;border:0;padding:0;position:relative;cursor:pointer;background:' + (bat ? '#12a150' : '#d0d5dd') + '">' +
-    '<span style="position:absolute;top:3px;' + (bat ? 'right:3px' : 'left:3px') + ';width:24px;height:24px;border-radius:50%;background:#fff"></span></button>';
+  /* v708 (anh Việt 02/12, ảnh Tin Zalo tự động): nút là vùng bấm 52x44 trong suốt, rãnh công tắc là thẻ con.
+     Bản cũ tô màu thẳng lên nút 50x30; giao diện mới kéo mọi nút cao 44 nên rãnh thành khối 50x44 méo. */
+  return '<button type="button" role="switch" ' + attr + ' aria-checked="' + (bat ? 'true' : 'false') + '" style="flex:none;width:52px;height:44px;' +
+    'border:0;background:none;padding:0;cursor:pointer">' +
+    '<span style="display:block;position:relative;width:50px;height:30px;border-radius:15px;margin:auto;background:' + (bat ? '#12a150' : '#d0d5dd') + '">' +
+    '<span style="position:absolute;top:3px;' + (bat ? 'right:3px' : 'left:3px') + ';width:24px;height:24px;border-radius:50%;background:#fff"></span></span></button>';
 }
 function crmDatCongTac(nut, bat) {
   nut.setAttribute('aria-checked', bat ? 'true' : 'false');
-  nut.style.background = bat ? '#12a150' : '#d0d5dd';
-  var c = nut.querySelector('span');
+  /* v708 (Codex #643 P2): nút là vùng bấm trong suốt; màu nằm ở rãnh (thẻ con), núm là thẻ con của rãnh. */
+  var ranh = nut.children[0];
+  ranh.style.background = bat ? '#12a150' : '#d0d5dd';
+  var c = ranh.children[0];
   c.style.left = bat ? '' : '3px';
   c.style.right = bat ? '3px' : '';
 }
@@ -79813,11 +79880,33 @@ function uiBCss() {
     /* v707 (#631 UI108): nút và chip là hộp flex, khoảng trắng giữa chữ và thẻ con (<b>số</b>) bị nuốt nên
        hiện "TCV1· 390.000 đ", "Chọn hết5đang lọc". Khe cột giữ khoảng cách; biểu tượng đầu nhãn bớt lề bù lại. */
     'html.ui-b .btn,html.ui-b .chip{column-gap:.3em}html.ui-b .btn>.uidau,html.ui-b .chip>.uidau{margin-right:4px}' +
+    /* v708 (#631, ảnh iPhone 02/12): dòng Vận đơn trên điện thoại để cột nút (bản đồ, Phân công) đứng ngang hàng
+       với chữ nên cột chữ chỉ còn khoảng 90 điểm, tên khách, địa chỉ, chip gãy từng chữ. Dưới 600 điểm dòng xếp
+       hai tầng: ảnh và chữ dùng hết bề ngang; hàng nút xuống dưới, thẳng mép chữ: COD bên trái, bản đồ và
+       Phân công bên phải. Chip trạng thái nằm ngang một dòng; chip ghi chú hiện đủ, được xuống dòng. */
+    '@media (max-width:599px){' +
+    'html.ui-b .vdhub{flex-wrap:wrap;align-items:flex-start}' +
+    'html.ui-b .vdhub>.ht{flex:1 1 0;min-width:0}' +
+    'html.ui-b .vdhub>.vdnut{flex:1 0 100%!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end;' +
+    'gap:12px!important;box-sizing:border-box}' +
+    'html.ui-b .vdhub>.vdnut:empty{display:none}' +
+    'html.ui-b .vdhub .vdcod{margin-right:auto;font-size:var(--ui-fs-15)!important}' +
+    'html.ui-b .vdhub .vdnutd{flex:1 1 auto;min-width:0;justify-content:flex-end}' +
+    'html.ui-b .vdhub .vdnutd{flex-direction:row!important;flex-wrap:nowrap!important;gap:8px!important}' +
+    'html.ui-b .vdhub .vdnutd>.btn{flex:none!important;width:auto!important;min-width:0!important;margin:0!important;white-space:nowrap;' +
+    'font-size:var(--ui-fs-15)!important;padding-left:16px!important;padding-right:16px!important}' +
+    'html.ui-b .vdhub .vdnutd>[data-di]{width:56px!important;padding:0!important;justify-content:center}' +
+    'html.ui-b .vdhub .vdnutd>[data-pc]{flex:1 1 auto!important;max-width:220px;overflow:hidden;text-overflow:ellipsis}' +
+    '}' +
+    'html.ui-b .vdhub .vdtag>span{max-width:100%;white-space:nowrap}' +
+    'html.ui-b .vdhub .vdtag>span.vdgc{white-space:normal;text-align:left}' +
     /* v707 (#631 UI111, đo bằng Chromium ở #642): luật nút phụ của .vf (max-width 50%) làm mỗi nút chỉ rộng nửa ô
        lưới. Nút thanh đáy Vận đơn lấp đủ ô; màn từ 600 điểm (máy ngang, máy tính) xếp bốn nút một hàng. Lề trong
-       8 điểm để nhãn "Đối soát COD" nằm một dòng ở khung 360, không bị uiBVfDoc đổi cả thanh thành 4 hàng. */
+       8 điểm để nhãn "Đối soát COD" nằm một dòng ở khung 360, không bị uiBVfDoc đổi cả thanh thành 4 hàng.
+       v708: đo trên site thật 02/12 (phông của máy Mac rộng hơn phông máy chụp) nhãn vẫn gãy ở 360 nên cả thanh
+       thành 4 hàng, cao 249 trên 780. Nhãn không xuống dòng, cỡ 15 (thang chữ) để vừa ô 164 điểm. */
     'html.ui-b .vdfoot>.btn{flex:none!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;' +
-    'padding-left:8px!important;padding-right:8px!important}' +
+    'padding-left:8px!important;padding-right:8px!important;white-space:nowrap;font-size:var(--ui-fs-15)!important}' +
     '@media (min-width:600px){html.ui-b .vdfoot{grid-template-columns:repeat(4,1fr)!important}}' +
     'html.ui-b .btn{display:flex;align-items:center;justify-content:center;min-height:var(--ui-btn-h);padding:8px 24px;' +
     'border-radius:var(--ui-r-999);background:var(--ui-ink);color:#fff;font-family:inherit;font-size:17px;font-weight:600;line-height:1.25;text-align:center}' +
