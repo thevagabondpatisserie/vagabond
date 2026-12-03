@@ -312,6 +312,8 @@ PANCAKE_HUY = (6, 7)
 # Mỗi lần mở danh sách chỉ hỏi Pancake tối đa chừng này đơn, và không hỏi lại một đơn trong chừng này giây.
 TRAN_HOI_PANCAKE = 15
 NGHI_HOI_GIAY = 600
+# Đơn đọc LỖI nghỉ ngắn hơn: đủ để nhường lượt cho phiếu phía sau, mà vẫn sớm được hỏi lại (Codex #645 P2).
+NGHI_DOC_LOI_GIAY = 120
 
 
 def la_don_huy(don):
@@ -562,7 +564,8 @@ def _hoi_don_huy(phieu, co_hoa_don):
 	"""Tập mã phiếu có đơn đã huỷ trên Pancake, hỏi cho phiếu đã lên đơn mà chưa có hoá đơn.
 
 	Chỉ ĐỌC Pancake. Mỗi lần tối đa TRAN_HOI_PANCAKE đơn và dừng sau khoảng 8 giây; đơn đã hỏi được đánh
-	dấu trong bộ nhớ đệm NGHI_HOI_GIAY giây để lần mở sau hỏi tới các đơn còn lại. Thiếu khoá Pancake thì
+	dấu trong bộ nhớ đệm NGHI_HOI_GIAY giây (đơn đọc lỗi: NGHI_DOC_LOI_GIAY giây) để lần mở sau hỏi tới các đơn
+	còn lại. Thiếu khoá Pancake thì
 	bỏ qua, không báo lỗi: màn danh sách vẫn mở bình thường.
 	"""
 	import time
@@ -580,9 +583,10 @@ def _hoi_don_huy(phieu, co_hoa_don):
 		if time.monotonic() - bat_dau > 8:
 			break
 		don = _doc_don_pancake(c, k, p["don_pancake_id"])
+		# Đọc lỗi cũng đánh dấu, với hạn ngắn: không thì 15 đơn đầu đọc lỗi mãi sẽ chiếm hết mọi lượt.
+		dem.set_value(_khoa_vua_hoi(p["name"]), 1, expires_in_sec=NGHI_HOI_GIAY if don is not None else NGHI_DOC_LOI_GIAY)
 		if don is None:
 			continue
-		dem.set_value(_khoa_vua_hoi(p["name"]), 1, expires_in_sec=NGHI_HOI_GIAY)
 		if la_don_huy(don):
 			ra.add(p["name"])
 	return ra
