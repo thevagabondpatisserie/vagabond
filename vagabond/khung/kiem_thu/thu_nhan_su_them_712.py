@@ -1,0 +1,289 @@
+"""Ca kiểm v712: Nhân sự bổ sung (anh Việt chốt 03/12/2026, docs/nhan-su mục 10).
+
+Đổi tên ô Duyệt, gom Cài đặt nhân sự, Xuất Excel, mẫu lịch, Báo cáo nhân sự, phép còn, nhắc quên
+chấm công. Tầng này chốt phép thuần và hành vi app (node); phần chạm ERPNext thật (xếp theo mẫu
+không tạo ca trùng, nhắc một lần, tệp theo phạm vi) ở khung/kiem_that/thu_nhan_su_them_712.py.
+Dữ liệu trong ca là dữ liệu giả.
+"""
+
+import datetime
+import json
+import os
+import subprocess
+
+from vagabond.khung.kiem_thu.nen import ca, dung, la
+from vagabond import bao_cao_ns as bc
+from vagabond import cham_cong as cc
+from vagabond import yeu_cau_ns as yc
+
+GOI = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+def _doc(*duong):
+	with open(os.path.join(GOI, *duong), encoding="utf-8") as f:
+		return f.read()
+
+
+def _r(**k):
+	r = {"ngay": "2026-12-01", "gio_vao": "06:00", "gio_ra": "14:30", "can_ra": 1, "trang_thai": cc.DA_GUI, "phat_sinh": 0,
+		"ca": "sang", "nhan_vien": "NV1"}
+	r.update(k)
+	return r
+
+
+@ca("v712 mẫu lịch (thuần): mẫu chỉ nhớ thứ, ca, người của dòng Nháp và Đã gửi; bỏ ca phát sinh, dòng huỷ, đăng ký; áp vào tuần khác ra đúng ngày; tên trống, tên dài, tuần rỗng bị chặn")
+def _mau_thuan():
+	tuan = "2026-11-30"
+	dong = [_r(ngay="2026-11-30"), _r(ngay="2026-12-02", ca="toi", nhan_vien="NV2", trang_thai=cc.NHAP),
+		_r(ngay="2026-12-06", nhan_vien="NV3"), _r(ngay="2026-12-01", phat_sinh=1), _r(ngay="2026-12-01", nhan_vien="NV4", trang_thai=cc.HUY),
+		_r(ngay="2026-12-01", nhan_vien="NV5", trang_thai=cc.DANG_KY), _r(ngay="2026-11-30"), _r(ngay="2026-12-07", nhan_vien="NV6")]
+	loi, mau = cc.lam_mau("  Tuần   thường ", dong, tuan)
+	la("không lỗi", loi, "")
+	la("tên gọn khoảng trắng", mau["ten"], "Tuần thường")
+	la("ba dòng, không trùng, không lấy ngày ngoài tuần", mau["dong"], [[0, "sang", "NV1"], [2, "toi", "NV2"], [6, "sang", "NV3"]])
+	la("áp sang tuần 14/12", cc.dong_tu_mau(mau, "2026-12-14"), [(datetime.date(2026, 12, 14), "sang", "NV1"),
+		(datetime.date(2026, 12, 16), "toi", "NV2"), (datetime.date(2026, 12, 20), "sang", "NV3")])
+	dung("tên trống", cc.lam_mau("  ", dong, tuan)[0])
+	dung("tên quá dài", cc.lam_mau("x" * 41, dong, tuan)[0])
+	dung("tuần chưa có ca", "chưa có ca" in cc.lam_mau("Tuần lễ", [_r(ngay="2026-12-01", phat_sinh=1)], tuan)[0])
+	la("mẫu hỏng không làm đổ", cc.dong_tu_mau({"dong": [["x", "sang", "NV1"], [9, "sang", "NV1"], [1], None, [1, "", "NV1"]]}, tuan), [])
+
+
+@ca("v712 mẫu lịch theo từng điểm làm và bộ phận (anh Việt chọn 3A): trùng tên cùng phạm vi thì THAY, khác phạm vi thì đứng riêng; quá 12 mẫu một phạm vi bị chặn nhưng thay trùng tên vẫn được; màn chỉ thấy mẫu của đúng phạm vi")
+def _mau_pham_vi():
+	m = {"ten": "Tuần thường", "dong": [[0, "sang", "NV1"]], "ma": "m1", "luu_luc": "2026-12-03 10:00:00"}
+	loi, ds, thay = cc.them_mau([], m, "tcv", "BEP")
+	la("thêm mới", (loi, len(ds), thay), ("", 1, 0))
+	loi, ds, thay = cc.them_mau(ds, dict(m, ma="m2", ten="tuần THƯỜNG", dong=[[1, "toi", "NV2"]]), "tcv", "BEP")
+	la("trùng tên (không kể hoa thường): thay, giữ mã cũ", (loi, len(ds), thay, ds[0]["ma"], ds[0]["dong"]), ("", 1, 1, "m1", [[1, "toi", "NV2"]]))
+	loi, ds, thay = cc.them_mau(ds, dict(m, ma="m3"), "tcv", "QUAY")
+	loi, ds, thay = cc.them_mau(ds, dict(m, ma="m4"), "nvt", "BEP")
+	la("khác bộ phận, khác điểm: ba mẫu riêng", (len(ds), thay), (3, 0))
+	la("màn Bếp ở điểm một chỉ thấy mẫu của mình", [(x["ma"], x["so_ca"], x["ngay_luu"]) for x in cc.mau_cho_man(ds, "tcv", "BEP")], [("m1", 1, "2026-12-03")])
+	la("phạm vi chưa có mẫu", cc.mau_cho_man(ds, "tcv", "KHO"), [])
+	day = []
+	for i in range(cc.MAU_TOI_DA):
+		_l, day, _t = cc.them_mau(day, dict(m, ma="d%d" % i, ten="Mẫu %d" % i), "tcv", "BEP")
+	la("đủ 12 mẫu", len(day), 12)
+	dung("mẫu thứ 13 bị chặn", "12 mẫu" in cc.them_mau(day, dict(m, ma="d13", ten="Mẫu mới"), "tcv", "BEP")[0])
+	la("đủ 12 vẫn thay được mẫu trùng tên", cc.them_mau(day, dict(m, ma="dx", ten="Mẫu 3"), "tcv", "BEP")[2], 1)
+	la("đủ 12 ở Bếp không chặn Quầy", cc.them_mau(day, dict(m, ma="q1"), "tcv", "QUAY")[0], "")
+	la("dòng rác trong kho mẫu bị bỏ", len(cc.them_mau([None, "x", {"ten": "thiếu mã"}], dict(m), "tcv", "BEP")[1]), 1)
+
+
+def _co_get_url():
+	import sys
+	# Bản Frappe giả chung chưa có get_url khi chạy lẻ tệp này (cùng cách thu_tin_zalo_604).
+	if not hasattr(sys.modules["frappe"].utils, "get_url"):
+		sys.modules["frappe"].utils.get_url = lambda *a, **k: "https://vagabond.test"
+
+
+@ca("v712 nhắc quên chấm công (thuần): mặc định TẮT; chỉ nhắc sau số phút chờ và trong khoảng nhắc; mỗi đầu một lần; không nhắc người được duyệt nghỉ, ca nháp, ca phát sinh; giờ quản lý đã sửa tính là đã chấm; ca qua đêm đúng mốc")
+def _nhac_thuan():
+	tat = cc.lay_cai_dat({})
+	la("mặc định tắt, chờ 15 phút", (tat["nhac_quen_cham"], tat["nhac_sau_phut"]), (0, 15))
+	la("tắt thì không nhắc", cc.can_nhac(_r(), tat, "2026-12-01 06:20:00"), [])
+	cd = cc.lay_cai_dat({"nhac_quen_cham": 1, "nhac_sau_phut": 15})
+	la("0 là 0 chứ không thành mặc định", cc.lay_cai_dat({"nhac_quen_cham": 0})["nhac_quen_cham"], 0)
+	la("06:14 chưa tới giờ nhắc", cc.can_nhac(_r(), cd, "2026-12-01 06:14:00"), [])
+	la("06:15 nhắc vào", cc.can_nhac(_r(), cd, "2026-12-01 06:15:00"), ["vao"])
+	la("07:14 còn nhắc", cc.can_nhac(_r(), cd, "2026-12-01 07:14:00"), ["vao"])
+	la("07:15 quá muộn, thôi", cc.can_nhac(_r(), cd, "2026-12-01 07:15:00"), [])
+	la("đã nhắc vào thì không nhắc lại", cc.can_nhac(_r(nhac_vao=1), cd, "2026-12-01 06:20:00"), [])
+	la("đã chấm vào", cc.can_nhac(_r(vao_luc="2026-12-01 06:01:00"), cd, "2026-12-01 06:20:00"), [])
+	la("quản lý đã sửa giờ vào", cc.can_nhac(_r(sua_vao="2026-12-01 06:00:00"), cd, "2026-12-01 06:20:00"), [])
+	la("đã duyệt nghỉ ca này", cc.can_nhac(_r(), cd, "2026-12-01 06:20:00", nghi="Phép năm"), [])
+	la("ca nháp", cc.can_nhac(_r(trang_thai=cc.NHAP), cd, "2026-12-01 06:20:00"), [])
+	la("ca phát sinh", cc.can_nhac(_r(phat_sinh=1), cd, "2026-12-01 06:20:00"), [])
+	vao = _r(vao_luc="2026-12-01 06:01:00")
+	la("14:44 chưa nhắc ra", cc.can_nhac(vao, cd, "2026-12-01 14:44:00"), [])
+	la("14:45 nhắc ra", cc.can_nhac(vao, cd, "2026-12-01 14:45:00"), ["ra"])
+	la("16:15 quá muộn", cc.can_nhac(vao, cd, "2026-12-01 16:15:00"), [])
+	la("đã nhắc ra", cc.can_nhac(dict(vao, nhac_ra=1), cd, "2026-12-01 14:50:00"), [])
+	la("đã chấm ra", cc.can_nhac(dict(vao, ra_luc="2026-12-01 14:31:00"), cd, "2026-12-01 14:50:00"), [])
+	la("ca không cần chấm ra", cc.can_nhac(dict(vao, can_ra=0), cd, "2026-12-01 14:50:00"), [])
+	la("chưa vào thì hết ca không nhắc ra (bảng công đã báo Chưa chấm)", cc.can_nhac(_r(), cd, "2026-12-01 14:50:00"), [])
+	dem = _r(gio_vao="22:00", gio_ra="06:00", vao_luc="2026-12-01 22:00:00")
+	la("ca qua đêm: nhắc ra sáng hôm sau", cc.can_nhac(dem, cd, "2026-12-02 06:20:00"), ["ra"])
+	la("ca qua đêm: tối cùng ngày chưa nhắc ra", cc.can_nhac(dem, cd, "2026-12-01 23:00:00"), [])
+	# Tin đã soạn bị giữ qua giờ im: trước khi gửi hỏi lại, chuyện đã cũ thì bỏ.
+	la("còn chưa vào, ca chưa hết: vẫn gửi", cc.con_can_nhac("vao", _r(nhac_vao=1), "2026-12-01 08:00:00"), True)
+	la("đã chấm vào trong lúc chờ: bỏ", cc.con_can_nhac("vao", _r(vao_luc="2026-12-01 06:40:00"), "2026-12-01 08:00:00"), False)
+	la("ca đã hết: bỏ tin nhắc vào", cc.con_can_nhac("vao", _r(), "2026-12-01 14:30:00"), False)
+	la("ca bị huỷ khỏi lịch: bỏ", cc.con_can_nhac("vao", _r(trang_thai=cc.HUY), "2026-12-01 08:00:00"), False)
+	la("chưa chấm ra, sau hết ca 5 giờ: vẫn gửi", cc.con_can_nhac("ra", vao, "2026-12-01 19:29:00"), True)
+	la("sau hết ca 6 giờ (qua đêm tới sáng): bỏ", cc.con_can_nhac("ra", vao, "2026-12-01 20:30:00"), False)
+	la("đã chấm ra: bỏ", cc.con_can_nhac("ra", dict(vao, ra_luc="2026-12-01 15:00:00"), "2026-12-01 15:10:00"), False)
+	_co_get_url()
+	from vagabond import kenh_zalo as kz
+	la("kênh Zalo hỏi lại đúng hàm", kz.DIEU_KIEN.get("quen_cham"), "vagabond.cham_cong.con_quen_cham")
+	loi, _m = cc.kiem_cai_dat({"nhac_sau_phut": 3}, {})
+	dung("số phút chờ dưới 5 bị chặn", loi)
+	la("lưu được 30 phút và công tắc", cc.kiem_cai_dat({"nhac_sau_phut": "30", "nhac_quen_cham": 1}, {})[1], {"nhac_sau_phut": 30, "nhac_quen_cham": 1})
+
+
+@ca("v712 tin nhắc quên chấm: một tin cho cả nhóm cùng ca và cùng đầu, có số người, tên ca, giờ, tên từng người kèm bộ phận, việc cần làm; hơn 20 người thì gộp phần còn lại; tin có trong danh mục Tin nhận của nhóm Zalo và trùng bản trên Cài đặt")
+def _tin_nhac():
+	ds = [{"ho_ten": "Nhân Viên Mẫu %d" % i, "ten_bo_phan": "Bếp", "ten_ca": "Ca sáng", "gio_vao": "06:00", "gio_ra": "14:30"} for i in range(3)]
+	td, dong = cc.soan_nhac("vao", ds)
+	la("tiêu đề vào", td, "3 người chưa chấm vào Ca sáng (vào ca 06:00)")
+	la("dòng", dong[:3], ["Nhân Viên Mẫu 0 · Bếp", "Nhân Viên Mẫu 1 · Bếp", "Nhân Viên Mẫu 2 · Bếp"])
+	dung("có việc cần làm", "Bổ sung giờ chấm" in dong[-1])
+	la("tiêu đề ra", cc.soan_nhac("ra", ds[:1])[0], "1 người chưa chấm ra Ca sáng (hết ca 14:30)")
+	nhieu = [dict(ds[0], ho_ten="Người %d" % i) for i in range(25)]
+	la("25 người: 20 dòng tên, một dòng gộp, một dòng việc", (len(cc.soan_nhac("vao", nhieu)[1]), cc.soan_nhac("vao", nhieu)[1][20]), (22, "và 5 người nữa"))
+	_co_get_url()
+	from vagabond import kenh_zalo
+	t = kenh_zalo.TIN["ns_quen_cham"]
+	la("danh mục tin", (t[0], t[1], t[3], t[4]), ("Nhân sự", "Nhắc quên chấm công", "viec", "tuyen_dung"))
+	js = _doc("public", "js", "cai_dat_loi_chung.js")
+	dung("bản trên Cài đặt trùng từng chữ", "ns_quen_cham: ['Nhân sự', '%s', '%s']" % (t[1], t[2]) in js)
+	dung("việc nền chạy 5 phút một lần", '"*/5 * * * *", []).append("vagabond.cham_cong.nhac_quen_cham")' in _doc("hooks.py"))
+
+
+@ca("v712 phép còn: chỉ trừ ngày ĐÃ DUYỆT, ngày chờ duyệt đứng riêng; hết phép vẫn gửi được (anh Việt chọn 4A), người duyệt thấy số còn và câu vượt mức; không giới hạn thì không có câu nào; một nguồn phep_loai cho màn gửi và màn duyệt")
+def _phep():
+	ln = {"ma": "pn", "ngay_nam": 12, "toi_da_thang": 3}
+	p = yc.con_phep(ln, 10, 1, 4)
+	la("còn 2 ngày năm, 2 ngày tháng, chờ 4 ngày không trừ", (p["con_nam"], p["con_thang"], p["cho_duyet"]), (2, 2, 4))
+	la("dòng cho người duyệt", yc.chu_phep(p), "còn 2/12 ngày trong năm, đang chờ duyệt 4 ngày")
+	la("không chờ thì không nhắc", yc.chu_phep(yc.con_phep(ln, 10, 1)), "còn 2/12 ngày trong năm")
+	la("xin 3 ngày khi còn 2", yc.canh_bao_phep(p, 3), "Xin 3 ngày, loại nghỉ này chỉ còn 2 ngày trong năm.")
+	la("xin 2 ngày khi còn 2: không cảnh báo", yc.canh_bao_phep(p, 2), "")
+	la("hết phép năm", yc.canh_bao_phep(yc.con_phep(ln, 14, 0), 1), "Xin 1 ngày, loại nghỉ này chỉ còn 0 ngày trong năm.")
+	la("vượt mức tháng", yc.canh_bao_phep(yc.con_phep(ln, 2, 3), 1), "Xin 1 ngày, loại nghỉ này chỉ còn 0 ngày trong tháng.")
+	tu_do = yc.con_phep({"ma": "kl", "ngay_nam": None, "toi_da_thang": None}, 40, 9, 2)
+	la("không giới hạn: không dòng, không cảnh báo", (yc.chu_phep(tu_do), yc.canh_bao_phep(tu_do, 30)), ("", ""))
+	cd = cc.lay_cai_dat({})
+	het = yc.con_phep(ln, 12, 3)
+	la("hết phép vẫn gửi được", yc.kiem_gui("nghi", {"ly_do": "việc nhà", "loai_nghi": "pn", "tu_ngay": "2026-12-10", "den_ngay": "2026-12-12"},
+		None, cd, 0, "2026-12-03 09:00", het), "")
+	py = _doc("yeu_cau_ns.py")
+	la("màn gửi, kiểm lúc gửi và màn duyệt cùng gọi phep_loai", py.count("phep_loai("), 4)
+	la("không còn chỗ nào tự tính số còn", py.count("_da_nghi("), 4)
+	dung("màn gửi nói rõ vẫn gửi được", "Vẫn gửi được; người phụ trách xem số còn rồi quyết khi duyệt." in _doc("public", "js", "bep", "87-cham-cong.js"))
+
+
+def _nv(bp, nhom="chinh_thuc", vao="2025-01-01", het="", ten="Người Mẫu"):
+	return {"bo_phan": bp, "ten_bo_phan": {"BEP": "Bếp", "QUAY": "Quầy"}.get(bp, ""), "nhom": nhom, "ngay_vao": vao, "het_thu_viec": het,
+		"ho_ten": ten, "chu": "", "mau": "g"}
+
+
+def _t(k, muon=0, gio=8.0):
+	return {"k": k, "muon": muon, "som": 0, "gio": gio, "cong": 1}
+
+
+@ca("v712 báo cáo nhân sự (thuần): quân số không tính người đã nghỉ; người mới và nghỉ việc đúng tháng (kể cả 01 và ngày cuối tháng, 28/02); giờ công, đi muộn, phép cộng theo bộ phận; nhãn bộ phận; thử việc trong 30 ngày và quá hạn; tổng khớp từng dòng")
+def _bao_cao():
+	d0, d1, hn = datetime.date(2026, 12, 1), datetime.date(2026, 12, 31), datetime.date(2026, 12, 3)
+	nv = [_nv("BEP"), _nv("BEP", vao="2026-12-01"), _nv("BEP", vao="2026-11-30"), _nv("BEP", "nghi"), _nv("QUAY", vao="2026-12-31"),
+		_nv("QUAY", "thu_viec", vao="2026-11-01", het="2026-12-20", ten="Thử Việc Một"), _nv("QUAY", "thu_viec", het="2026-12-01", ten="Thử Việc Hai"),
+		_nv("QUAY", "thu_viec", het="2027-02-01", ten="Thử Việc Xa"), _nv("")]
+	nghi = [{"bo_phan": "BEP", "ngay": "2026-12-31"}, {"bo_phan": "BEP", "ngay": "2026-11-30"}, {"bo_phan": "KHO", "ngay": "2026-12-01"}]
+	ca_tinh = [("BEP", _t("du")), ("BEP", _t("quen_ra", gio=0)), ("QUAY", _t("di_muon", 10)), ("QUAY", _t("du")), ("QUAY", _t("sap_toi"))]
+	kq = bc.tinh_bao_cao(nv, nghi, ca_tinh, [("BEP", 2), ("BEP", 1), ("QUAY", 0)], d0, d1, hn, {"KHO": "Kho"})
+	theo = {x["ma"]: x for x in kq["bo_phan"]}
+	la("Bếp", [theo["BEP"][k] for k in ("quan_so", "moi", "nghi", "gio_cong", "di_muon", "phep", "chu", "mau")], [3, 1, 1, 8.0, 0, 3, "Cần sửa công", "r"])
+	la("Quầy", [theo["QUAY"][k] for k in ("quan_so", "moi", "nghi", "gio_cong", "di_muon", "phep", "chu")], [4, 1, 0, 16.0, 1, 0, "Ổn"])
+	la("Kho chỉ có người nghỉ việc vẫn hiện", (theo["KHO"]["ten"], theo["KHO"]["quan_so"], theo["KHO"]["nghi"]), ("Kho", 0, 1))
+	la("người chưa có bộ phận", theo[""]["ten"], "Chưa có bộ phận")
+	la("đỏ đứng trước", kq["bo_phan"][0]["ma"], "BEP")
+	la("tổng", kq["tong"], {"quan_so": 8, "moi": 2, "nghi": 2, "gio_cong": 24.0, "di_muon": 1, "phep": 3})
+	la("thử việc: quá hạn trước, bỏ người còn xa", [(x["ho_ten"], x["ngay"], x["chu"], x["mau"]) for x in kq["thu_viec"]],
+		[("Thử Việc Hai", "01/12", "Quá hạn", "r"), ("Thử Việc Một", "20/12", "Còn 17 ngày", "y")])
+	k2 = bc.tinh_bao_cao([_nv("BEP", vao="2026-02-28"), _nv("BEP", vao="2026-03-01")], [{"bo_phan": "BEP", "ngay": "2026-02-28"}], [], [],
+		datetime.date(2026, 2, 1), datetime.date(2026, 2, 28), datetime.date(2026, 2, 28))
+	la("28/02 là ngày cuối tháng 2", (k2["tong"]["moi"], k2["tong"]["nghi"]), (1, 1))
+	la("đi muộn nhiều", bc.nhan_bo_phan(cc.tong_hop([_t("di_muon", 5)] * 3 + [_t("du")] * 10)), ("Đi muộn nhiều", "y"))
+	la("đi muộn 3 trên 40 ca là ổn", bc.nhan_bo_phan(cc.tong_hop([_t("di_muon", 5)] * 3 + [_t("du")] * 37))[0], "Ổn")
+	la("sáu tháng chọn được, qua năm", [x["k"] for x in bc.ds_thang(datetime.date(2027, 2, 10))],
+		["2027-02", "2027-01", "2026-12", "2026-11", "2026-10", "2026-09"])
+	la("lọc như chip", ([x["ma"] for x in bc.loc_bo_phan(kq["bo_phan"], "can")], len(bc.loc_bo_phan(kq["bo_phan"], "on")), len(bc.loc_bo_phan(kq["bo_phan"], ""))),
+		(["BEP"], 3, 4))
+
+
+@ca("v712 tệp Xuất Excel (thuần): không bảng nào có cột lương, ảnh, vị trí, giấy tờ, tài khoản, liên lạc; bảng công tháng chưa khoá kỳ thì dòng đầu ghi rõ; đơn đã duyệt không xuất lý do; báo cáo có dòng Cộng")
+def _xuat():
+	bang = {
+		"ngay": bc.bang_ngay_xuat([{"ho_ten": "Người Mẫu", "ten_bo_phan": "Bếp", "ten_ca": "Ca sáng", "gio": "06:00 - 14:30", "vao": "06:01", "ra": "",
+			"chu": "Quên chấm ra", "gio_cong": 0, "cong": 0, "diem": "tcv", "nhan_vien": "E1"}], "2026-12-03"),
+		"nv": bc.nhan_vien_xuat([{"ho_ten": "Người Mẫu", "ten_bo_phan": "Bếp", "ngay_vao": "2026-11-01", "het_thu_viec": "2026-12-31", "chu": "Thử việc",
+			"phu": "Hết thử việc 31/12", "ho_so": "HS-1", "nhan_vien": "E1"}], "2026-12-03"),
+		"lich": bc.lich_tuan_xuat([{"ngay": "2026-12-02", "ca": "sang", "gio_vao": "06:00", "gio_ra": "14:30", "ho_ten": "B", "trang_thai": "Nháp"},
+			{"ngay": "2026-11-30", "ca": "sang", "gio_vao": "06:00", "gio_ra": "14:30", "ho_ten": "A", "trang_thai": "Đã gửi"}], "2026-11-30", "Điểm mẫu", "Bếp", {"sang": "Ca sáng"}),
+		"don": bc.don_xuat([{"ngay": "2026-12-02", "ho_ten": "Người Mẫu", "bo_phan": "BEP", "ten_loai": "Xin nghỉ", "tom_tat": "Phép năm",
+			"ly_do": "chuyện riêng của người gửi", "creation": "2026-12-01 08:00"}], "2026-12-01", "2026-12-03", {"BEP": "Bếp"}),
+		"bao_cao": bc.bao_cao_xuat({"ten_thang": "tháng 12/2026", "tinh_toi": "09:00 ngày 03/12/2026", "ten_diem": "", "bo_phan": [{"ten": "Bếp", "quan_so": 3,
+			"moi": 1, "nghi": 0, "gio_cong": 8.0, "di_muon": 0, "quen_cham": 1, "phep": 2, "chu": "Cần sửa công"}], "tong": {"quan_so": 3, "moi": 1,
+			"nghi": 0, "gio_cong": 8.0, "di_muon": 0, "phep": 2}, "thu_viec": [{"ho_ten": "Thử Việc", "ten_bo_phan": "Bếp", "het": "2026-12-20", "chu": "Còn 17 ngày"}]}),
+		"thang": cc.bang_xuat([], {}, cc.ghi_chu_ky("2026-12", {})),
+	}
+	for ten, b in bang.items():
+		chu = " ".join(str(o) for d in b for o in d if isinstance(o, str)).lower()
+		la("%s: không có chữ cấm" % ten, [c for c in bc.COT_CAM if c in chu], [])
+		dung("%s: dòng đầu là tiêu đề một ô" % ten, len(b[0]) == 1 and b[0][0])
+	la("ngày: dòng dữ liệu không lọt mã điểm, mã nhân viên", bang["ngay"][2], ["Người Mẫu", "Bếp", "Ca sáng", "06:00 - 14:30", "06:01", "", "", "", "Quên chấm ra", 0, 0])
+	la("nhân viên", bang["nv"][2], ["Người Mẫu", "Bếp", "01/11/2026", "31/12/2026", "Thử việc", "Hết thử việc 31/12"])
+	la("lịch xếp theo ngày", [d[5] for d in bang["lich"][2:]], ["A", "B"])
+	la("lịch có thứ và tên ca", bang["lich"][2][:3], ["30/11/2026", "Thứ Hai", "Ca sáng"])
+	dung("đơn: không có lý do", "chuyện riêng" not in json.dumps(bang["don"], ensure_ascii=False))
+	la("đơn", bang["don"][2], ["02/12/2026", "Người Mẫu", "Bếp", "Xin nghỉ", "Phép năm", "2026-12-01 08:00"])
+	la("báo cáo có dòng Cộng", bang["bao_cao"][3][:2], ["Cộng", 3])
+	dung("chưa khoá kỳ ghi ở dòng đầu", "Chưa khoá kỳ" in bang["thang"][0][0] and "12/2026" in bang["thang"][0][0])
+	dung("đã khoá kỳ", "Đã khoá kỳ" in cc.ghi_chu_ky("2026-11", {"khoa": 1}) and "Chưa" not in cc.ghi_chu_ky("2026-11", {"khoa": 1}))
+	la("khoá 0 là chưa khoá", "Chưa khoá kỳ" in cc.ghi_chu_ky("2026-11", {"khoa": 0}), True)
+	la("gọi kiểu cũ (không ghi chú) giữ nguyên dạng", cc.bang_xuat([], {})[0][0], "Mã nhân viên")
+
+
+@ca("v712 Cài đặt nhân sự gom: đủ 10 nhóm có nhãn và màu; thiếu email Phòng Nhân sự là đỏ; chưa gán quyền là xám; có mẫu lịch thì nhóm Ca và lịch nói số mẫu; nhắc quên chấm bật hay tắt đều hiện")
+def _gom():
+	cd = cc.lay_cai_dat({})
+	t = bc.tinh_trang_gom(cd, {})
+	la("đủ 10 nhóm", sorted(t), sorted(bc.NHOM_CD))
+	dung("mỗi nhóm có chữ và màu", all(len(v) == 2 and v[0] and v[1] in "grx" for v in t.values()))
+	la("chưa khai gì", (t["chung"], t["diem"][1], t["quyen"], t["cham"], t["hh"]),
+		(("Thiếu email nhận", "r"), "x", ("Chưa gán ai", "x"), ("Nhắc quên chấm: tắt", "g"), ("Chưa khai", "x")))
+	cd2 = cc.lay_cai_dat({"nhac_quen_cham": 1, "ca": [{"ma": "sang", "ten": "Ca sáng", "hoat_dong": 1}],
+		"quyen": {"quanly@example.com": {"duyet": 1, "xep_lich": 1, "bang_cong": 0, "nhan_vien": 0, "bo_phan": []}}})
+	t2 = bc.tinh_trang_gom(cd2, {"email_phong_nhan_su": "nhansu@example.com", "muc_ho_so": "{}"}, 2, ("Đã khai bậc", "g"))
+	la("đã khai", (t2["chung"], t2["ho_so"], t2["ca"], t2["cham"], t2["quyen"], t2["hh"]), (("Đã khai", "g"), ("Đã chỉnh", "g"),
+		("Đã khai 1 ca, 2 mẫu lịch", "g"), ("Nhắc quên chấm: bật", "g"), ("Đã gán 1 tài khoản", "g"), ("Đã khai bậc", "g")))
+
+
+@ca("v712 hành vi app (node chạy hàm thật): ô tìm Cài đặt nhân sự khớp không dấu, có dấu, tên nhóm, chữ đ; lọc bộ phận trên báo cáo; nút Xuất Excel gọi đúng cửa, bấm hai lần chỉ chạy một, máy chủ lỗi hoặc không trả tệp thì báo đúng câu; Phiếu hoa hồng của tôi và các mức hoa hồng KHÔNG nằm trong bản này")
+def _hanh_vi():
+	r = subprocess.run(["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "nhan_su_them_712.js")], capture_output=True)
+	la("node chạy được: " + r.stderr.decode("utf-8")[:300], r.returncode, 0)
+	k = json.loads(r.stdout.decode("utf-8"))
+	la("10 nhóm đúng thứ tự máy chủ trả nhãn", tuple(k["nhom"]), bc.NHOM_CD)
+	la("dòng nào cũng có tên, giải thích, hàm mở", k["thieu_chu"], 0)
+	la("không có dòng hoa hồng chưa làm", k["co_hoa_hong_moi"], False)
+	la("không gõ gì: đủ 10 nhóm", k["tat_ca"], 10)
+	la("gõ không dấu", k["tim_khong_dau"], ["cham:1"])
+	la("gõ có dấu", k["tim_co_dau"], ["cham:1"])
+	la("gõ tên nhóm: giữ cả nhóm", k["tim_ten_nhom"], ["quyen:1"])
+	la("chữ đ", k["tim_d"], ["diem:1"])
+	la("không khớp", k["tim_rong"], [])
+	la("lọc cần xem, ổn, tất cả", (k["loc_can"], k["loc_on"], k["loc_het"]), (["A", "B"], ["C"], 3))
+	cua = "api:vagabond.bao_cao_ns.xuat_excel:"
+	la("xuất được: lần bấm thứ hai bị bỏ, tải đúng tệp, báo số dòng", k["xuat_duoc"][:4], ["bao:Đang tạo tệp Excel...",
+		cua + 'bao_cao:{"thang":"2026-12","diem":"","loc":"can"}', "tai:bao-cao-nhan-su-2026-12.xlsx:QUJD", "bao:Đã tải bao-cao-nhan-su-2026-12.xlsx (4 dòng)."])
+	la("sau khi xong bấm lại được", k["xuat_duoc"][5], cua + 'nhan_vien:{"nhom":""}')
+	la("máy chủ từ chối: báo đúng câu, không tải gì", k["xuat_loi"][:3], ["bao:Đang tạo tệp Excel...", cua + 'bao_cao:{"thang":"2026-12","diem":"","loc":"can"}',
+		"bao:Màn này chỉ mở cho Kế toán và giám đốc."])
+	la("máy chủ không trả tệp", k["xuat_rong"][2], "bao:Máy chủ chưa trả tệp Excel. Thử lại sau ít phút.")
+	app = _doc("public", "js", "app_bep.js")
+	la("app không còn màn và ô Phiếu hoa hồng của tôi", [x for x in ("scrHhToi", "HHTOI", "hoa-hong-cua-toi") if x in app], [])
+
+
+@ca("v712 đổi tên ô Duyệt thành Cấp quản lý duyệt đơn: ô ngoài mục Nhân sự, tiêu đề màn, dòng trong Quyền nhân sự; mã quyền và khoá ô giữ nguyên; bốn ô cài đặt gom về một ô, các khoá cũ vẫn mở được")
+def _doi_ten():
+	la("dòng trong Quyền nhân sự (máy chủ là nguồn)", dict(cc.CHUC_NS)["duyet"], "Cấp quản lý duyệt đơn")
+	la("mã quyền giữ nguyên", [k for k, _t in cc.CHUC_NS][:3], ["duyet", "xep_lich", "bang_cong"])
+	tc = _doc("public", "js", "bep", "02-trang-chu.js")
+	dung("ô ngoài mục Nhân sự", "'Cấp quản lý duyệt đơn'" in tc and "'NSDY'" in tc)
+	dy = _doc("public", "js", "bep", "88-duyet-ns.js")
+	la("ba chỗ dựng màn đều mang tên mới", (dy.count("frame('Cấp quản lý duyệt đơn'"), dy.count("frame('Duyệt'")), (3, 0))
+	la("một ô Cài đặt nhân sự mở màn gom", tc.count("if (k === 'NSCD') return go(scrNsCdGom);"), 1)
+	dung("khoá cũ vẫn mở được màn của nó", all(("k === '%s'" % x) in tc for x in ("NSCDC", "NSQ", "KPICD")))
+	la("đường dẫn báo cáo", tc.count("'bao-cao-nhan-su': 'NSBAO'"), 1)

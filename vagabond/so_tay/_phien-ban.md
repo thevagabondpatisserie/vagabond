@@ -12,6 +12,17 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v712
+- Cài đặt nhân sự: một ô, tìm nhanh theo nhóm
+- Báo cáo nhân sự tổng quan
+- Mẫu lịch: lưu tuần đã xếp và xếp theo mẫu
+- Xuất Excel ở các màn Nhân sự
+- Nhắc quên chấm công qua Zalo
+- Lịch làm việc và gửi yêu cầu
+- Duyệt yêu cầu nhân sự
+- Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
+- Quyền nhân sự: ai được dùng nút nào
+
 ## v711
 - Dự chi công nợ: soạn đợt theo ngày chi
 - Dự chi công nợ: đợt trả nhà cung cấp ngày 10 và 20

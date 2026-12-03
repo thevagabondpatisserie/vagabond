@@ -75,11 +75,13 @@ function bcVe() {
             h([t.cong + ' công', t.gio + ' giờ', t.di_muon ? 'đi muộn ' + t.di_muon + ' lần' : '', (t.quen_vao + t.quen_ra) ? 'quên chấm ' + (t.quen_vao + t.quen_ra) : '', t.nghi_phep ? 'phép ' + t.nghi_phep : ''].filter(Boolean).join(' · ')) +
             '</div></div>' + ccChip(x.chu, x.mau) + '</div>';
         }).join('') + '</div>');
-    if (kq.che_do === 'thang' && +kq.ke_toan) {
-      footer = '<div style="display:flex;flex-direction:row;gap:8px"><button type="button" class="btn gh" data-bckhoa="1" style="flex:1;min-height:48px">' + (kq.ky && +kq.ky.khoa ? 'Mở khoá kỳ' : 'Khoá kỳ tháng ' + String(kq.thang).slice(5)) + '</button>' +
-        '<button type="button" class="btn" data-bcxuat="1" style="flex:1;min-height:48px">Xuất gửi Phòng Nhân sự</button></div>';
+    /* v712: ai xem được bảng công tháng thì xuất được Excel (tệp chỉ gồm người trong phạm vi của họ); khoá kỳ vẫn chỉ Kế toán, giám đốc. */
+    if (kq.che_do === 'thang') {
+      footer = '<div style="display:flex;flex-direction:row;gap:8px">' + (+kq.ke_toan ? '<button type="button" class="btn gh" data-bckhoa="1" style="flex:1;min-height:48px">' + (kq.ky && +kq.ky.khoa ? 'Mở khoá kỳ' : 'Khoá kỳ tháng ' + String(kq.thang).slice(5)) + '</button>' : '') +
+        '<button type="button" class="btn" data-bcxuat="1" style="flex:1;min-height:48px">Xuất Excel</button></div>';
     }
   }
+  if (kq.che_do === 'hom_nay') footer = '<button type="button" class="btn" data-bcxuatngay="1" style="min-height:48px">Xuất Excel</button>';
   var k = frame('Bảng chấm công', html + '<div style="height:20px"></div>', footer ? { footer: footer } : {});
   k.onclick = bcBam;
   var vf = k.parentNode && k.parentNode.querySelector('.vf');
@@ -137,13 +139,12 @@ async function bcBam(e) {
     catch (er) { toast(errMsg(er), 5000); }
     return;
   }
+  if (e.target.closest('[data-bcxuatngay]')) { nsXuat('cong_ngay', { ngay: kq.ngay }); return; }
   if (e.target.closest('[data-bcxuat]')) {
     try {
       var x2 = await api('vagabond.cham_cong.xuat', { thang: kq.thang });
-      var a = document.createElement('a');
-      a.href = 'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' + x2.tep; a.download = x2.ten;
-      document.body.appendChild(a); a.click(); setTimeout(function () { try { document.body.removeChild(a); } catch (er2) { } }, 1000);
-      toast('Đã tải ' + x2.ten + '. Gửi tệp này cho Phòng Nhân sự.', 4000);
+      bcTaiVe(x2.ten, x2.tep);
+      toast('Đã tải ' + x2.ten + (kq.ky && +kq.ky.khoa ? '.' : '. Kỳ chưa khoá, dòng đầu tệp có ghi.'), 4000);
     } catch (er) { toast(errMsg(er), 5000); }
   }
 }

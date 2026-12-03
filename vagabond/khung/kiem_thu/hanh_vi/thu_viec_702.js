@@ -19,7 +19,7 @@ var GOC = path.resolve(__dirname, '..', '..', '..', '..');
 var BEP = path.join(GOC, 'vagabond', 'public', 'js', 'bep');
 function doc(t) { return fs.readFileSync(path.join(BEP, t), 'utf8'); }
 var NEN = doc('00-nen.js'), POS = doc('09-tinh-tien-quay.js'), KM = doc('13-khuyen-mai.js'), KHO = doc('03-kho-chung-tu.js');
-var TD = doc('60-tuyen-dung.js'), OB = doc('82-onboard.js'), TV = doc('84-thu-viec.js'), NV = doc('85-nhan-vien.js');
+var TD = doc('60-tuyen-dung.js'), OB = doc('82-onboard.js'), TV = doc('84-thu-viec.js'), NV = doc('85-nhan-vien.js') + '\n' + doc('94-nhan-su-them.js');
 
 function layHam(src, ten) {
   var dau = src.search(new RegExp('(?:async )?function ' + ten + '\\('));

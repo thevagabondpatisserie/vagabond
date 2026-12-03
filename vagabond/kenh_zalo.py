@@ -324,6 +324,9 @@ TIN = {
 		"Có người vừa nộp hồ sơ (web, mã QR hoặc quản lý thêm tay): tên, số điện thoại, vị trí, ca rảnh.", "viec", "tuyen_dung"),
 	"ns_ung_vien_qua_han": ("Nhân sự", "Hồ sơ quá 24 giờ chưa ai gọi",
 		"Mỗi giờ: hồ sơ còn Mới nhận đã nộp quá 24 giờ, mỗi hồ sơ nhắc một lần.", "viec", "tuyen_dung"),
+	# v712 (anh Việt 03/12/2026): nhắc quên chấm công (cham_cong.nhac_quen_cham), bật ở Cài đặt chấm công.
+	"ns_quen_cham": ("Nhân sự", "Nhắc quên chấm công",
+		"Tới giờ ca mà chưa chấm vào, hoặc hết ca chưa chấm ra: tên người và ca, mỗi ca nhắc một lần cho mỗi đầu.", "viec", "tuyen_dung"),
 	# v644 (anh Việt duyệt 07/11/2026): bánh đưa lên web chờ Marketing thêm ảnh (banh_web.py).
 	"mkt_banh_cho_anh": ("Marketing", "Bánh mới chờ ảnh trên web",
 		"Ngay khi có người bấm Đưa lên web, và 08:41 mỗi sáng còn bánh chưa có ảnh: khách chưa thấy các bánh này.", "viec", "don_web"),
@@ -361,6 +364,8 @@ TIN = {
 # gửi. Mã kiểm -> hàm(nguon) trả True nếu việc vẫn cần làm. Chỉ tra trong bảng
 # này, không gọi hàm theo tên tuỳ ý.
 DIEU_KIEN = {
+	# v712: tin nhắc quên chấm công bị giữ qua giờ im; mọi người trong tin đã chấm hoặc ca đã qua thì bỏ.
+	"quen_cham": "vagabond.cham_cong.con_quen_cham",
 	"cho_duyet_truoc_erp": "vagabond.cong_no_ncc.con_cho_duyet_truoc_erp",
 	# v597: đặt bàn, đăng ký tiệc đã có người xác nhận hoặc huỷ thì không nhắc nữa.
 	"dat_ban_cho": "vagabond.dat_ban.con_cho_xac_nhan",

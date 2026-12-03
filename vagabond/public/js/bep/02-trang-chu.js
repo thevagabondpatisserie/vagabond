@@ -487,7 +487,6 @@ async function tcDungHtml(can) {
       card('🕘', 'Chấm công', 'Vào ca, ra ca bằng một nút', 0, 'NSCC') +
       card('📅', 'Lịch làm việc', 'Ca tuần này, xin nghỉ, đi muộn, về sớm, đổi ca, bổ sung công', 0, 'NSLV') +
       card('📝', 'Đăng ký ca', 'Chọn ca muốn làm tuần sau, người phụ trách nhận vào lịch', 0, 'NSDK') +
-      card('💰', 'Phiếu hoa hồng của tôi', 'Số hoa hồng đang chạy trong tháng, kèm từng dòng tính', 0, 'HHTOI') +
       (S.hoSoNv ? card('🪪', 'Hồ sơ nhân sự của tôi', 'Thông tin cơ bản, căn cước, tài khoản nhận lương, học vấn và giấy tờ · ' + (S.hoSoNv.nhan || [''])[0], hsCan, 'HSNS') : '') + '</div>';
   }
   html += '<div class="sec">KPI của tôi</div><div class="card">' +
@@ -839,7 +838,7 @@ var VGB_NHOM = [
   /* Nhan su (anh Viet chot 01/09/2026). Nhom nay CHI hien voi quan ly, ke
      toan va giam doc - dieu kien coQuyenHRM() dung o scrHome. O "KPI cua
      toi" thi nguoc lai, ai cung vao duoc, vi do la diem cua chinh ho. */
-  { k: 'NS', ten: 'Nhân sự', icon: '👥', keys: ['TD', 'KPI', 'KPICD', 'KPITOI', 'HHGT', 'NSNV', 'NSCD', 'HSNS', 'NSCC', 'NSLV', 'NSDY', 'NSXL', 'NSBC', 'NSCDC', 'NSDK', 'NSQ', 'NSBAO', 'HHTOI'] },
+  { k: 'NS', ten: 'Nhân sự', icon: '👥', keys: ['TD', 'KPI', 'KPICD', 'KPITOI', 'HHGT', 'NSNV', 'NSCD', 'HSNS', 'NSCC', 'NSLV', 'NSDY', 'NSXL', 'NSBC', 'NSCDC', 'NSDK', 'NSQ', 'NSBAO'] },
   /* Danh mục nằm ngay trên Cài đặt (anh Việt chốt 18/08/2026). Khoá của
      các ô mang tiền tố DM: nên vgbGo bắt bằng MỘT nhánh tiền tố, không phải
      16 nhánh chép tay. */
@@ -2096,6 +2095,7 @@ var VGB_DUONG = {
   'bang-gia-theo-diem-ban': 'BGDB',
   'bang-ke-chi-phi-tra-truoc': 'CP242',
   'bao-cao': 'BCHUB',
+  'bao-cao-nhan-su': 'NSBAO',
   'bien-nhan-nop-tien-mat': 'BNTM',
   'bien-tap-menu': 'BTM',
   'but-toan': 'BT',
@@ -2201,8 +2201,6 @@ var VGB_DUONG = {
   'phuong-thuc-thanh-toan': 'CDPT',
   'quy-tien-mat-cong-ty': 'TCQUY',
   'quyen-nhan-su': 'NSQ',
-  'bao-cao-nhan-su': 'NSBAO',
-  'hoa-hong-cua-toi': 'HHTOI',
   'quyen-quay': 'CDQQ',
   'san-xuat': 'MFG',
   'sepay': 'CDSE',
@@ -2485,7 +2483,7 @@ function vgbGo(k) {
   if (k === 'TD') return go(scrTuyenDung);
   if (k === 'NSCD') return go(scrNsCdGom);
   if (k === 'NSBAO') return go(scrNsBaoCao);
-  if (k === 'HHTOI') return go(scrHhToi);
+
   if (k === 'HSNS') return go(function () { return scrHsns(); });
   if (k === 'NSNV') return go(scrNv);
   if (k === 'NSCC') return go(scrCc);

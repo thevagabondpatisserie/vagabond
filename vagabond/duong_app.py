@@ -157,13 +157,15 @@ MAN = (
 	# v703: chấm công, lịch làm việc, duyệt, xếp lịch, bảng công (cham_cong.py, yeu_cau_ns.py, 87 tới 91).
 	("NSCC", "Chấm công", "cham-cong"),
 	("NSLV", "Lịch làm việc", "lich-lam-viec"),
-	("NSDY", "Duyệt yêu cầu nhân sự", "duyet-nhan-su"),
+	("NSDY", "Cấp quản lý duyệt đơn", "duyet-nhan-su"),
 	("NSXL", "Xếp lịch", "xep-lich"),
 	("NSBC", "Bảng chấm công", "bang-cham-cong"),
 	("NSCDC", "Cài đặt chấm công", "cai-dat-cham-cong"),
 	# v706: nhân viên tự đăng ký ca; Kế toán, giám đốc gán quyền nhân sự cho từng người.
 	("NSDK", "Đăng ký ca", "dang-ky-ca"),
 	("NSQ", "Quyền nhân sự", "quyen-nhan-su"),
+	# v712: báo cáo nhân sự tổng quan (bao_cao_ns.py, 94-nhan-su-them.js).
+	("NSBAO", "Báo cáo nhân sự", "bao-cao-nhan-su"),
 	("VD", "Vận đơn", None),
 	("CPX", "Chi phí vận đơn", None),
 	("DSCOD", "Đối soát COD", None),

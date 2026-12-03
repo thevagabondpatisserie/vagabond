@@ -64,7 +64,9 @@ function dyVe() {
           (r.ly_do_tu_choi ? '<div style="font-size:13px;color:#b42318;margin-top:4px">' + h('Từ chối: ' + r.ly_do_tu_choi) + '</div>' : '') +
           (+r.co_anh ? '<button type="button" class="btn gh" data-dyanh="' + h(r.luot_cham) + '" style="margin-top:8px;min-height:44px">Xem ảnh lượt chấm</button>' : '') + nut + '</div>';
       }).join(''));
-  var k = frame('Cấp quản lý duyệt đơn', loc + than + '<div style="height:20px"></div>');
+  /* v712: ở chip Đã duyệt có nút xuất Excel các đơn đã duyệt, theo khoảng ngày đang chọn. */
+  var xuat = s.tt === 'da_duyet' ? nsNutXuat('data-dyxuat="1"', 'Xuất Excel đơn đã duyệt') : '';
+  var k = frame('Cấp quản lý duyệt đơn', loc + xuat + than + '<div style="height:20px"></div>');
   k.onclick = dyBam;
   var vf = k.parentNode && k.parentNode.querySelector('.vf');
   if (vf) vf.onclick = dyBam;
@@ -76,6 +78,13 @@ async function dyBam(e) {
   if ((t = e.target.closest('[data-dytt]'))) { dyS.tt = t.getAttribute('data-dytt'); dyVe(); return; }
   if ((t = e.target.closest('[data-dynhom]'))) { dyS.nhom = t.getAttribute('data-dynhom'); dyVe(); return; }
   if ((t = e.target.closest('[data-dykh]'))) { dyS.khoang = t.getAttribute('data-dykh'); dyVe(); return; }
+  if (e.target.closest('[data-dyxuat]')) {
+    var hn0 = (dyKq || {}).hom_nay || '', kh = dyS.khoang, tuan0 = ccDauTuan(hn0);
+    var tu = kh === 'hom_nay' ? hn0 : kh === 'tuan' ? tuan0 : kh === 'thang' ? String(hn0).slice(0, 7) + '-01' : ccCong(hn0, -62);
+    var den = kh === 'hom_nay' ? hn0 : kh === 'tuan' ? ccCong(tuan0, 6) : kh === 'thang' ? String(hn0).slice(0, 8) + ('0' + new Date(+String(hn0).slice(0, 4), +String(hn0).slice(5, 7), 0).getDate()).slice(-2) : ccCong(hn0, 62);
+    nsXuat('don_da_duyet', { tu: tu, den: den, nhom: dyS.nhom || '' });
+    return;
+  }
   if (e.target.closest('[data-dybo]')) { dyS = { tt: 'cho', nhom: '', khoang: '' }; dyVe(); return; }
   if ((t = e.target.closest('[data-dyanh]'))) {
     try {

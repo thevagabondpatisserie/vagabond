@@ -17,7 +17,7 @@ var GOC = path.resolve(__dirname, '..', '..', '..', '..');
 var BEP = path.join(GOC, 'vagabond', 'public', 'js', 'bep');
 function doc(t) { return fs.readFileSync(path.join(BEP, t), 'utf8'); }
 var NEN = doc('00-nen.js'), POS = doc('09-tinh-tien-quay.js'), KM = doc('13-khuyen-mai.js'), KHO = doc('03-kho-chung-tu.js');
-var TD = doc('60-tuyen-dung.js'), OB = doc('82-onboard.js'), TV = doc('84-thu-viec.js'), NV = doc('85-nhan-vien.js'), CHS = doc('86-chuyen-ho-so.js'), CC = ['87-cham-cong.js', '88-duyet-ns.js', '89-xep-lich.js', '90-bang-cong.js', '91-cai-dat-cham-cong.js', '92-dang-ky-ca.js', '93-quyen-ns.js'].map(doc);
+var TD = doc('60-tuyen-dung.js'), OB = doc('82-onboard.js'), TV = doc('84-thu-viec.js'), NV = doc('85-nhan-vien.js'), CHS = doc('86-chuyen-ho-so.js'), CC = ['87-cham-cong.js', '88-duyet-ns.js', '89-xep-lich.js', '90-bang-cong.js', '91-cai-dat-cham-cong.js', '92-dang-ky-ca.js', '93-quyen-ns.js', '94-nhan-su-them.js'].map(doc);
 
 function layHam(src, ten) {
   var dau = src.search(new RegExp('(?:async )?function ' + ten + '\\('));
@@ -154,7 +154,7 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
   });
 
   var LICH = { co_ho_so: 1, hom_nay: HN, tu: '2026-11-30', den: '2026-12-06',
-    phep: [{ ma: 'pn', ten: 'Phép năm', ngay_nam: 12, con_nam: 8, da_thang: 1, toi_da_thang: 3, con_thang: 2 }],
+    phep: [{ ma: 'pn', ten: 'Phép năm', ngay_nam: 12, con_nam: 8, da_thang: 1, toi_da_thang: 3, con_thang: 2, cho_duyet: 2 }],
     dong: [{ ma: 'L1', ten_ngay: 'Hôm nay 01/12', ten_ca: 'Full Sáng', gio: '06:00 - 14:30', diem: 'Điểm Mẫu', chu: 'Đang làm', mau: 'b', vao: '05:58', ra: '' },
       { ma: 'L2', ten_ngay: 'Thứ Tư 02/12', ten_ca: 'Full Tối', gio: '12:30 - 21:00', diem: 'Điểm Mẫu', chu: 'Sắp tới', mau: 'x' },
       { ma: 'L0', ten_ngay: 'Thứ Hai 30/11', ten_ca: 'Full Sáng', gio: '06:00 - 14:30', diem: 'Điểm Mẫu', chu: 'Quên chấm ra', mau: 'r' }],
@@ -206,7 +206,10 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     m.g.ycTay = null;
     await m.g.scrYc('nghi', null); await tick();
     bam(q(m, '[data-ycln="pn"]')); await tick();
-    dung('phép còn', chu(m.khung).indexOf('Còn 8 ngày trong năm') >= 0);
+    /* v712: ba ô số (còn trong năm, còn tháng này, chờ duyệt đứng riêng); còn phép thì chưa có câu hết phép. */
+    var cp = chu(m.khung);
+    dung('phép còn', cp.indexOf('8/12') >= 0 && cp.indexOf('ngày còn trong năm') >= 0 && cp.indexOf('ngày còn tháng này') >= 0 && cp.indexOf('ngày chờ duyệt') >= 0);
+    dung('còn phép thì không báo hết', cp.indexOf('Đã hết phép năm') < 0);
     m.g._ngay = ['2026-12-05'];
     bam(q(m, '[data-ycngay="tu_ngay"]')); await tick(); await tick();
     go(m, q(m, '#yc_ly_do'), 'Về quê');

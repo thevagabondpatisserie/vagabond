@@ -134,7 +134,7 @@ function nvVe() {
   var chuyen = +kq.chuyen_ho_so ? '<div style="margin:0 12px 8px"><button type="button" class="btn gh" data-nvchuyen="1" style="margin:0;min-height:48px">' +
     '📥 Chuyển hồ sơ từ iPOS HRM</button></div>' : '';
   var html = '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:0 16px 8px">' + money(ds.length) + ' người khớp bộ lọc. Không hiện lương, giấy tờ.</div>' +
-    chuyen + tim + tom + loc3 + dong + '<div style="height:20px"></div>';
+    chuyen + tim + tom + loc3 + nsNutXuat('data-nvxuat="1"', 'Xuất Excel') + dong + '<div style="height:20px"></div>';
   var k = frame('Nhân viên', html);
   var o = k.querySelector('#nv_tim');
   if (o) {
@@ -146,6 +146,7 @@ function nvVe() {
   }
   k.onclick = function (e) {
     var t;
+    if (e.target.closest('[data-nvxuat]')) { nsXuat('nhan_vien', { nhom: nvLocS.nhom || '' }); return; }
     if ((t = e.target.closest('[data-nvnhom]'))) { nvLocS.nhom = t.getAttribute('data-nvnhom'); nvVe(); return; }
     if ((t = e.target.closest('[data-nvbp]'))) { nvLocS.bp = t.getAttribute('data-nvbp'); nvVe(); return; }
     if ((t = e.target.closest('[data-nvngay]'))) { nvLocS.ngay = t.getAttribute('data-nvngay'); nvVe(); return; }
