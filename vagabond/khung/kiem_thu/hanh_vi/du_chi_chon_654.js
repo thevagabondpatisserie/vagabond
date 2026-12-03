@@ -126,7 +126,17 @@ function appMoi(kho, may) {
     },
     async bam(el) { assert(el, 'thiếu chỗ bấm'); const ev = dom.suKien('click', {}, el); (nghe.click || []).forEach(f => f(ev)); await than().onclick({ target: el }); await nghi(); },
     async bamNut(id) { const el = tl.getElementById(id); assert(el, 'thiếu nút ' + id); assert(el.onclick, 'nút ' + id + ' chưa nối'); await el.onclick(); await nghi(); await nghi(); },
-    async moMan() { await g.reset(g.scrHome); await nghi(); g.DCN.ma = MA; g.go(function () { g.DCN.d = null; return g.scrDuChiXem(); }); await nghi(); await nghi(); },
+    /* v711: thẻ nhà cung cấp đóng sẵn. Các ca cũ soi dòng hoá đơn nên mở hết
+       bằng đúng đường người dùng bấm (dòng đầu của từng nhà). */
+    async moHetNcc() {
+      for (let v = 0; v < 50; v++) {
+        const dong = Array.from(tl.querySelectorAll('[data-dcnnccmo]')).filter(x => x.getAttribute('aria-expanded') !== 'true')[0];
+        if (!dong) break;
+        await than().onclick({ target: dong }); await nghi();
+      }
+    },
+    async moManDong() { await g.reset(g.scrHome); await nghi(); g.DCN.ma = MA; g.go(function () { g.DCN.d = null; return g.scrDuChiXem(); }); await nghi(); await nghi(); },
+    async moMan() { await g.reset(g.scrHome); await nghi(); g.DCN.ma = MA; g.go(function () { g.DCN.d = null; return g.scrDuChiXem(); }); await nghi(); await nghi(); await this.moHetNcc(); },
   };
 }
 
@@ -186,6 +196,76 @@ const nhap = kho => Array.from(kho._m.keys()).filter(k => k.indexOf('vgbSoanDo:'
     const b = appMoi(khoMay(), { d: Object.assign(duLieu('Cho ke toan'), { quyen: { sua: 0, fin: 1, gd: 0 } }) });
     await b.moMan();
     assert(!b.tl.querySelector('[data-dcnchon]') && !b.tl.getElementById('dcnChonHet'), 'đợt đã gửi duyệt không có ô chọn');
+  }
+  {
+    /* v711 (anh Việt 03/12/2026, ảnh duyệt 2/4 hướng A): mỗi nhà cung cấp một dòng, đóng sẵn. */
+    const may = { d: duLieu() };
+    const a = appMoi(khoMay(), may);
+    await a.moManDong();
+    assert.equal(a.tl.querySelectorAll('[data-dcnnhom]').length, 2, 'hai nhà cung cấp, hai dòng');
+    assert.equal(a.tl.querySelectorAll('[data-dcndong]').length, 0, 'đóng sẵn: chưa hiện hoá đơn nào');
+    assert(!a.tl.querySelector('[data-dcnpt]'), 'đóng sẵn: chưa hiện nút chi nhanh');
+    const dau = a.tl.querySelectorAll('[data-dcnnccmo]');
+    dau.forEach(el => {
+      assert(el.getAttribute('role') === 'button' && el.getAttribute('tabindex') === '0' && el.getAttribute('data-phim') === '1', 'dòng nhà cung cấp vào được bằng bàn phím');
+      assert(/min-height:\s*4[4-9]px/.test(el.getAttribute('style')), 'dòng nhà cung cấp cao từ 44 điểm');
+    });
+    const t0 = a.than().innerHTML;
+    assert(t0.indexOf('2 hoá đơn · 130000000 đ') >= 0 && t0.indexOf('>100000000 đ</div>') >= 0, 'dòng Printeco: số hoá đơn, tổng, số trả đợt này');
+    assert(t0.indexOf('1 tới hạn') >= 0, 'dòng đóng vẫn nói số hoá đơn tới hạn');
+    /* Chip lọc và tìm vẫn đúng khi thẻ đóng (đếm theo dữ liệu, không theo thẻ con). */
+    await a.bam(a.tl.querySelector('[data-dcnloc="chua"]'));
+    const hien = () => Array.from(a.tl.querySelectorAll('[data-dcnnhom]')).filter(x => x.style.display !== 'none').map(x => x.getAttribute('data-dcnncc'));
+    assert.deepEqual(hien(), ['Printeco NCC-P'], 'chip Chưa chọn: chỉ còn nhà có hoá đơn chưa chọn, dù thẻ đang đóng');
+    await a.bam(a.tl.querySelector('[data-dcnloc=""]'));
+    assert.equal(hien().length, 2, 'chip Tất cả: hiện lại cả hai nhà');
+    /* Mở Printeco: hai hoá đơn, bốn nút chi nhanh; nhà kia vẫn đóng. */
+    await a.bam(a.tl.querySelectorAll('[data-dcnnccmo]')[0]);
+    assert.equal(a.tl.querySelectorAll('[data-dcndong]').length, 2, 'mở một nhà: chỉ hoá đơn của nhà đó');
+    assert.deepEqual(Array.from(a.tl.querySelectorAll('[data-dcnpt]')).map(x => x.getAttribute('data-dcnpt') + ':' + x.getAttribute('data-pt')),
+      ['ncc|0:100', 'ncc|0:50', 'ncc|0:25', 'ncc|0:0'], 'bốn nút chi nhanh của nhà cung cấp: Trả hết, 50%, 25%, Không trả');
+    a.tl.querySelectorAll('[data-dcnpt]').forEach(el => assert(/min-height:\s*4[4-9]px/.test(el.getAttribute('style')) && /font-size:\s*1[3-9]/.test(el.getAttribute('style')), 'nút chi nhanh cao từ 44, chữ từ 13'));
+    /* Ô chọn là span (giao diện mới đẩy button cạnh khối chữ hẹp xuống hàng riêng), hàng không xuống dòng. */
+    const oc = chon(a, 'PI-1');
+    assert.equal(oc.tagName.toLowerCase(), 'span', 'ô chọn không phải thẻ button');
+    assert(oc.getAttribute('role') === 'checkbox' && oc.getAttribute('tabindex') === '0' && oc.getAttribute('data-phim') === '1', 'ô chọn vẫn là checkbox vào được bằng bàn phím');
+    assert(/flex-wrap:nowrap/.test(a.tl.querySelector('[data-dcnmo="PI-1"]').getAttribute('style')), 'hàng hoá đơn không xuống dòng');
+    /* 50% cả nhà: 100 triệu thành 50, 30 triệu thành 15; nhà kia không đổi. */
+    await a.bam(a.tl.querySelector('[data-dcnpt="ncc|0"][data-pt="50"]'));
+    assert.deepEqual([a.g.DCN.sua['PI-1'].so_tra, a.g.DCN.sua['PI-2'].so_tra, a.g.DCN.sua['PI-3']], [50000000, 15000000, undefined], '50% đặt đúng nửa phần còn đề nghị được');
+    assert(a.tl.querySelector('[data-dcnpt="ncc|0"][data-pt="50"]').className.indexOf('on') >= 0, 'nút 50% sáng khi cả nhà đang ở 50%');
+    await a.bam(a.tl.querySelector('[data-dcnpt="ncc|0"][data-pt="25"]'));
+    assert.deepEqual([a.g.DCN.sua['PI-1'].so_tra, a.g.DCN.sua['PI-2'].so_tra], [25000000, 7500000], '25% đúng một phần tư');
+    /* Mở chi tiết một hoá đơn: nút chi nhanh riêng hoá đơn đó. */
+    await a.bam(a.tl.querySelector('[data-dcnmo="PI-2"]'));
+    await a.bam(a.tl.querySelector('[data-dcnpt="hd|PI-2"][data-pt="100"]'));
+    assert.deepEqual([a.g.DCN.sua['PI-1'].so_tra, a.g.DCN.sua['PI-2'].so_tra], [25000000, 30000000], 'Trả hết của một hoá đơn chỉ đổi hoá đơn đó');
+    assert.equal(a.g.dcnPtDang(a.g.DCN.d.dong.filter(x => x.ncc === 'NCC-P')), -1, 'hai hoá đơn khác phần trăm thì không nút nào sáng');
+    /* Số lẻ: làm tròn đồng, không vượt phần còn đề nghị được. */
+    assert.equal(a.g.dcnTheoPt({ co_the_tra: 1000001 }, 50), 500001, '50% của số lẻ làm tròn đồng');
+    assert.equal(a.g.dcnTheoPt({ co_the_tra: 333 }, 25), 83, '25% làm tròn');
+    assert(a.g.dcnTheoPt({ co_the_tra: 1000001 }, 100) <= 1000001, '100% không vượt');
+    await a.bamNut('dcnLuu');
+    const l = a.goi.filter(x => x.m === 'vagabond.du_chi.luu');
+    assert.deepEqual(JSON.parse(l[l.length - 1].a.dong).map(x => [x.hoa_don, x.so_tra]).sort(), [['PI-1', 25000000], ['PI-2', 30000000]], 'Lưu gửi đúng số theo phần trăm');
+    /* Huỷ đợt nháp: hỏi lại, gửi đúng bước huy. */
+    assert(a.tl.getElementById('dcnHuy'), 'đợt nháp có nút Huỷ đợt nháp này');
+    await a.bam(a.tl.getElementById('dcnHuy'));
+    assert(a.hop.some(x => x[0] === 'confirm' && /Huỷ đợt/.test(x[1])), 'hỏi lại trước khi huỷ');
+    assert.deepEqual(a.goi.filter(x => x.m === 'vagabond.du_chi.duyet').map(x => [x.a.ma, x.a.buoc]), [[MA, 'huy']], 'gửi bước huỷ đúng đợt, một lần');
+  }
+  {
+    /* v711: đợt đã gửi duyệt không có nút chi nhanh, không có nút Huỷ; hoá đơn đã lập APP không đổi theo phần trăm. */
+    const b = appMoi(khoMay(), { d: Object.assign(duLieu('Cho ke toan'), { quyen: { sua: 0, fin: 1, gd: 0 } }) });
+    await b.moMan();
+    assert(!b.tl.querySelector('[data-dcnpt]') && !b.tl.getElementById('dcnHuy'), 'đợt đã gửi duyệt: không chi nhanh, không huỷ');
+    const may = { d: duLieu() };
+    may.d.dong[0].app = 'APP.26.11.001';
+    const a = appMoi(khoMay(), may);
+    await a.moMan();
+    await a.bam(a.tl.querySelector('[data-dcnpt="ncc|0"][data-pt="0"]'));
+    assert.deepEqual([a.g.DCN.sua['PI-1'], a.g.DCN.sua['PI-2'].so_tra], [undefined, 0], 'Không trả: bỏ qua hoá đơn đã lập APP');
+    assert(a.than().innerHTML.indexOf('1 đã lập APP') >= 0, 'dòng nhà cung cấp nói số hoá đơn đã lập APP');
   }
   console.log('PASS 654 chọn hoá đơn: từng dòng, hàng loạt theo lọc, tổng đợt thanh toán');
 })().catch(e => { console.error(e); process.exit(1); });

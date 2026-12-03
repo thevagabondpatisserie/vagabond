@@ -92,6 +92,8 @@ MIEN = {
 	# v662: bài đăng mạng xã hội tạo bản nháp trên máy chủ ngay khi mở, tự lưu sau mỗi lần gõ (bai_dang.luu).
 	"scrBaiDangSoan": "bài đăng tự lưu lên máy chủ sau mỗi lần gõ, có đếm lần lưu",
 	"scrKkNew": "kiểm kê đã tự lưu lên máy chủ mỗi 3 giây",
+	# v711: màn chỉ chọn MỘT ngày chi rồi bấm soạn; không có ô gõ nào để mất. Đợt soạn ra lưu ngay trên máy chủ.
+	"scrDuChiSoan": "chỉ chọn một ngày chi rồi bấm soạn, đợt soạn ra lưu ngay trên máy chủ",
 	"scrMfgNew": "danh sách lệnh do máy tính từ nhu cầu, mở lại là tính lại; bấm tạo là tạo lệnh ngay",
 	"scrPhLap": "chỉ là màn chọn loại việc và chọn đơn, form hoàn tiền phía sau đã có bản nháp",
 	"scrNhapSaoKe": "nhập tệp sao kê, không có ô gõ tay",

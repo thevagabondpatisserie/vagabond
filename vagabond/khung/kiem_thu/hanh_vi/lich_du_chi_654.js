@@ -66,6 +66,7 @@ function appMoi(kho, may) {
     if (m === 'vagabond.lich_du_chi.noi_app') return { name: a.name, ho_so_app: a.ho_so_app };
     if (m === 'vagabond.lich_du_chi.xoa_muc') return { name: a.name, da_xoa: 1 };
     if (m === 'vagabond.du_chi.chi_tiet') return JSON.parse(JSON.stringify(d));
+    if (m === 'vagabond.du_chi.soan_lai') return { ma: 'DC-MOI', ngay_dot: a.ngay_dot, trang_thai: 'Nhap', nhan: 'Thu mua đang thương lượng', dong: [], quyen: { sua: 1 }, so_ngay_no: {} };
     if (m === 'vagabond.du_chi.luu') {
       JSON.parse(a.dong).forEach(x => {
         const r = d.dong.filter(y => y.hoa_don === x.hoa_don)[0];
@@ -118,7 +119,17 @@ function appMoi(kho, may) {
     },
     async bam(el) { assert(el, 'thiếu chỗ bấm'); const ev = dom.suKien('click', {}, el); (nghe.click || []).forEach(f => f(ev)); await than().onclick({ target: el }); await nghi(); },
     async bamNut(id) { const el = tl.getElementById(id); assert(el, 'thiếu nút ' + id); assert(el.onclick, 'nút ' + id + ' chưa nối'); await el.onclick(); await nghi(); await nghi(); },
-    async moMan() { await g.reset(g.scrHome); await nghi(); g.go(g.scrDuChi); await nghi(); await nghi(); await nghi(); },
+    /* v711: các khối Lịch dự chi đóng sẵn. moMan mở hết bằng đúng đường bấm để
+       các ca cũ soi nội dung; moManDong giữ nguyên trạng thái đóng sẵn. */
+    async moManDong() { await g.reset(g.scrHome); await nghi(); g.go(g.scrDuChi); await nghi(); await nghi(); await nghi(); },
+    async moHet() {
+      for (let v = 0; v < 60; v++) {
+        const k = Array.from(tl.querySelectorAll('[data-ldcgon]')).filter(x => x.getAttribute('aria-expanded') !== 'true')[0];
+        if (!k) break;
+        await than().onclick({ target: k }); await nghi(); await nghi();
+      }
+    },
+    async moMan() { await this.moManDong(); await this.moHet(); },
     async bamId(id) { const el = tl.getElementById(id); assert(el, 'thiếu ' + id); await than().onclick({ target: el }); await nghi(); await nghi(); },
     dat(id, v) { const el = tl.getElementById(id); assert(el, 'thiếu ô ' + id); el.value = v; },
     /* Gõ thật: đặt chữ rồi phát sự kiện input như bàn phím (phần 48 nghe ở document). */
@@ -407,7 +418,7 @@ function chuanCham(a, chon, ten) {
     l.ngay[2].ve = 16000000;
     const a = appMoi(khoMay(), { l, gy: GY });
     await a.moMan();
-    assert(a.than().innerHTML.indexOf('chi 40000000 đ · về 16000000 đ') >= 0, 'ngày 20 ghi tiền về');
+    assert(a.than().innerHTML.indexOf('chi 40000000 đ</div><div>về 16000000 đ') >= 0, 'ngày 20 ghi tiền về');
   }
   {
     /* 14. anh Việt 13/11: nút Xoá dự chi nháp xoá hẳn. */
@@ -420,6 +431,80 @@ function chuanCham(a, chon, ten) {
     assert(a.hop.some(x => x[0] === 'confirm' && /Xoá dự chi nháp/.test(x[1])), 'hỏi lại trước khi xoá');
     const x = a.goi.filter(g => g.m === 'vagabond.lich_du_chi.xoa_muc');
     assert.deepEqual(x.map(g => g.a.name), ['DCM-26-11-00001'], 'xoá đúng dự chi');
+  }
+  {
+    /* v711 (anh Việt 03/12/2026, ảnh duyệt 1/4 hướng A): màn chính gọn. */
+    const l = lichAnh(100000000);
+    /* Ngày 18 có 5 hoá đơn Máy đề xuất của hai nhà: gộp còn hai dòng. */
+    l.ngay[1].muc = [0, 1, 2].map(i => MUC('may', 'Máy đề xuất', '2026-11-18', 10000000, 'Công nợ Nhà A', 'HDM-A' + i, { han: '2026-11-1' + i, co: i ? 'dot' : 'qua_han', nguoi_nhan: 'Nhà A' }))
+      .concat([0, 1].map(i => MUC('may', 'Máy đề xuất', '2026-11-18', 15000000, 'Công nợ Nhà B', 'HDM-B' + i, { han: '2026-11-18', co: 'dot', nguoi_nhan: 'Nhà B' })));
+    const a = appMoi(khoMay(), { l, gy: GY });
+    await a.moManDong();
+    const t = a.than().innerHTML, vt = x => t.indexOf(x);
+    assert(a.tl.getElementById('dcnSoan') && vt('Soạn đợt dự chi') >= 0 && vt('Soạn đợt 20/11') < 0, 'nút là "Soạn đợt dự chi", không cố định ngày');
+    assert(vt('id="dcnSoan"') < vt('data-dcnxem') && vt('data-dcnxem') < vt('LỊCH DỰ CHI'), 'thứ tự: nút soạn, các đợt, rồi mới tới Lịch dự chi');
+    assert(vt('id="ldcThem"') < vt('LỊCH DỰ CHI'), 'nút Thêm dự chi nằm trên cùng với nút soạn');
+    assert(!a.tl.querySelector('[data-ldcmo]') && !a.tl.querySelector('[data-ldclich]') && !a.tl.getElementById('ldcThemLich'), 'các khối đóng sẵn: chưa hiện khoản nào, chưa hiện lịch hằng tháng');
+    assert(vt('đọc lúc 09:30') < 0 && vt('Tiền khả dụng') >= 0 && vt('100000000 đ') >= 0, 'Tiền khả dụng một dòng có số, phần giải thích nguồn chưa mở');
+    assert.equal(Array.from(a.tl.querySelectorAll('[data-ldcgon]')).filter(x => x.getAttribute('data-ldcgon').indexOf('ngay|') === 0).length, 3, 'mỗi ngày một dòng');
+    assert(vt('18/11</b>') >= 0 && /18\/11<\/b><span[^>]*> · 2 khoản<\/span>/.test(t), 'ngày 18: 5 hoá đơn của hai nhà gộp còn 2 khoản');
+    assert(vt('Lịch chi hằng tháng') >= 0 && vt('40000000 đ mỗi tháng') >= 0, 'Lịch chi hằng tháng một dòng: tổng mỗi tháng');
+    chuanCham(a, ['#dcnSoan', '#ldcThem', '[data-ldcgon]', '[data-dcnxem]'], 'màn chính đóng sẵn');
+    a.tl.querySelectorAll('[data-ldcgon]').forEach(el => assert(el.getAttribute('role') === 'button' && el.getAttribute('tabindex') === '0' && el.getAttribute('data-phim') === '1', 'dòng thu gọn vào được bằng bàn phím'));
+    /* Mở ngày 18: hai dòng gộp, đúng tổng và số hoá đơn; đọc lại máy chủ 0 lần. */
+    const goiTruoc = a.goi.length;
+    await a.bam(a.tl.querySelector('[data-ldcgon="ngay|2026-11-18"]'));
+    const t2 = a.than().innerHTML;
+    assert.equal(a.goi.length, goiTruoc, 'mở một ngày không đọc lại máy chủ');
+    assert(t2.indexOf('Nhà A') >= 0 && t2.indexOf('3 hoá đơn') >= 0 && t2.indexOf('>30000000 đ</div>') >= 0, 'Nhà A: 3 hoá đơn, cộng 30 triệu');
+    assert(t2.indexOf('Nhà B') >= 0 && t2.indexOf('2 hoá đơn') >= 0 && t2.indexOf('>30000000 đ</div>') >= 0, 'Nhà B: 2 hoá đơn, cộng 30 triệu');
+    assert(t2.indexOf('1 hoá đơn quá hạn') >= 0, 'dòng gộp nói số hoá đơn quá hạn');
+    assert.equal(a.tl.querySelector('[data-ldcgon="ngay|2026-11-18"]').getAttribute('aria-expanded'), 'true', 'ngày đang mở ghi aria-expanded');
+    assert(!a.tl.querySelector('[data-ldcmo]'), 'ngày khác vẫn đóng');
+    await a.bam(a.tl.querySelector('[data-ldcgon="ngay|2026-11-18"]'));
+    assert(a.than().innerHTML.indexOf('3 hoá đơn') < 0, 'bấm lần nữa thì đóng');
+    assert.deepEqual(JSON.parse(JSON.stringify(a.g.ldcGomNgay(l.ngay[1].muc).map(x => [x.ten, x.n, x.so_tien, x.qua]))), [['Nhà A', 3, 30000000, 1], ['Nhà B', 2, 30000000, 0]], 'ldcGomNgay: gộp theo người nhận, giữ thứ tự');
+    assert.equal(a.g.ldcGomNgay(l.ngay[0].muc)[0].gop, 0, 'khoản không phải Máy đề xuất giữ nguyên dòng');
+    assert.equal(a.g.ldcGomNgay([l.ngay[1].muc[0]])[0].gop, 0, 'nhà chỉ một hoá đơn giữ dòng gốc');
+  }
+  {
+    /* v711: Soạn đợt dự chi theo ngày tự chọn (đợt lẻ). */
+    const a = appMoi(khoMay(), { l: lichAnh(100000000), gy: GY });
+    await a.moManDong();
+    await a.bamId('dcnSoan');
+    let t = a.than().innerHTML;
+    assert(t.indexOf('Ngày chi của đợt') >= 0 && a.tl.getElementById('dcnNgay'), 'màn chọn ngày có ô ngày');
+    assert.equal(a.tl.getElementById('dcnNgay').getAttribute('value'), '2026-11-20', 'gợi sẵn đợt kế tiếp');
+    assert(a.tl.querySelectorAll('[data-dcnngay]').length >= 2 && a.tl.querySelectorAll('[data-dcnngay]').length <= 4, 'vài chip ngày gợi ý, dưới 8 lựa chọn');
+    chuanCham(a, ['[data-dcnngay]', '#dcnNgay', '#dcnSoanOk'], 'màn Soạn đợt dự chi');
+    /* Chọn ngày lẻ 14/11 (thứ bảy): báo cuối tuần, vẫn soạn được. */
+    const o = a.tl.getElementById('dcnNgay'); o.value = '2026-11-14'; o.onchange(); await new Promise(r => setImmediate(r));
+    t = a.than().innerHTML;
+    assert(t.indexOf('Thứ bảy, 14/11/2026') >= 0 && t.indexOf('cuối tuần') >= 0, 'ngày cuối tuần được nhắc');
+    assert((a.tl.querySelector('.vf').innerHTML || '').indexOf('Soạn đợt 14/11') >= 0, 'nút ghi đúng ngày đã chọn');
+    await a.bamNut('dcnSoanOk');
+    const g = a.goi.filter(x => x.m === 'vagabond.du_chi.soan_lai');
+    assert.deepEqual(g.map(x => x.a.ngay_dot), ['2026-11-14'], 'gửi đúng ngày chọn lên máy chủ, một lần');
+    /* Thuần: ngày qua, ngày quá xa, ngày trống. */
+    assert.equal(a.g.dcnLoiNgay('2026-11-14', '2026-11-13', 92), '', 'ngày tới hợp lệ');
+    assert(/đã qua/.test(a.g.dcnLoiNgay('2026-11-12', '2026-11-13', 92)), 'ngày đã qua bị báo');
+    assert(/xa quá 92/.test(a.g.dcnLoiNgay('2027-03-01', '2026-11-13', 92)), 'ngày quá xa bị báo');
+    assert(/Chọn ngày/.test(a.g.dcnLoiNgay('', '2026-11-13', 92)), 'chưa chọn ngày bị báo');
+    assert.equal(a.g.dcnLoiNgay('2026-11-13', '2026-11-13', 92), '', 'hôm nay được');
+    assert.deepEqual(JSON.parse(JSON.stringify(a.g.dcnNgayGoiY('2026-11-13', '2026-11-20'))), [{ ngay: '2026-11-20', nhan: 'Đợt 20/11' }, { ngay: '2026-12-10', nhan: 'Đợt 10/12' }, { ngay: '2026-11-13', nhan: 'Hôm nay' }], 'gợi ý: hai đợt kế và hôm nay');
+    assert.deepEqual(JSON.parse(JSON.stringify(a.g.dcnNgayGoiY('2026-12-10', '2026-12-10'))).map(x => x.ngay), ['2026-12-10', '2026-12-20'], 'hôm nay trùng đợt thì không lặp chip');
+    assert.equal(a.g.dcnThu('2026-11-15').nghi, true, 'chủ nhật là cuối tuần');
+    assert.equal(a.g.dcnThu('2026-11-16').nghi, false, 'thứ hai không phải cuối tuần');
+  }
+  {
+    /* v711: ngày đã qua thì nút soạn khoá, không gọi máy chủ. */
+    const a = appMoi(khoMay(), { l: lichAnh(100000000), gy: GY });
+    await a.moManDong();
+    await a.bamId('dcnSoan');
+    const o = a.tl.getElementById('dcnNgay'); o.value = '2026-11-01'; o.onchange(); await new Promise(r => setImmediate(r));
+    assert(a.than().innerHTML.indexOf('Ngày chi đã qua') >= 0, 'báo ngày đã qua ngay trên màn');
+    await a.bamNut('dcnSoanOk');
+    assert.equal(a.goi.filter(x => x.m === 'vagabond.du_chi.soan_lai').length, 0, 'ngày sai thì không gọi máy chủ');
   }
   console.log('PASS 654 Lịch dự chi: màn theo ảnh, Thêm dự chi, thiếu số dư, gợi ý lịch, chuẩn chạm, chọn nhà cung cấp, bản nháp, lịch tạm thôi');
 })().catch(e => { console.error(e); process.exit(1); });

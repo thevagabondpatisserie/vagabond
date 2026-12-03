@@ -364,33 +364,75 @@ Sau khi đơn mua đã Xác nhận, hai việc tiếp theo nằm ở chương kh
 **Lưu ý**
 - Màn Đơn mua hàng cho biết đơn đã nối với phiếu nhập kho và hoá đơn mua nào.
 
-## Dự chi công nợ: đợt trả nhà cung cấp ngày 10 và 20
-Từ khoá: dự chi, dự trù công nợ, trả nhà cung cấp, đợt 10, đợt 20, gia hạn, thương lượng, payment run
+## Dự chi công nợ: soạn đợt theo ngày chi
+Từ khoá: dự chi, soạn đợt, đợt 10, đợt 20, đợt lẻ, ngày chi, huỷ đợt, payment run
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Thu mua | Dự chi công nợ (/du-chi-cong-no) | [[Trả hết]], [[Lưu]], [[Gửi duyệt]] |
+| Thu mua | Dự chi công nợ (/du-chi-cong-no) | [[Soạn đợt dự chi]], [[Huỷ đợt nháp này]] |
 
-Trước đây: lập bảng Excel dự chi rồi lập từng APP, duyệt từng tờ. Từ nay: máy soạn sẵn đợt nháp ngày 7 (cho đợt 10) và ngày 17 (cho đợt 20) từ dư nợ ERP, nhắn nhóm Thu mua; giám đốc duyệt cả đợt một lần là máy lập APP.
+Trước đây: chỉ soạn được đợt 10 và 20, nút soạn nằm cuối màn. Từ nay: nút [[Soạn đợt dự chi]] và các đợt nằm đầu màn, soạn được đợt lẻ theo ngày chi tự chọn. Hệ thống vẫn tự soạn đợt nháp ngày 7 (đợt 10) và ngày 17 (đợt 20), nhắn nhóm Thu mua.
 
 **Các bước**
-1. Mở Dự chi công nợ, chọn đợt đang ở bước Thu mua đang thương lượng.
-2. Mỗi nhà cung cấp một thẻ. Hoá đơn tới hạn máy chọn sẵn trả hết.
-3. Bấm ô ☑ ở từng hoá đơn (chọn là trả hết, bỏ là 0), hoặc lọc bằng chip hay ô tìm rồi bấm Chọn hết hay Bỏ chọn đang lọc; trả một phần thì gõ số. Dòng Đã chọn ghi số hoá đơn và tổng đợt.
-4. Bấm dòng hoá đơn để ghi chú và chọn đợt hẹn trả phần gia hạn.
-5. Chip Nợ 30 ngày trên thẻ: bấm để khai số ngày nhà cung cấp cho nợ (máy gợi theo lịch sử trả).
-6. Bấm [[Lưu]] khi đang làm dở, bấm [[Gửi duyệt]] khi xong.
+1. Mở Dự chi công nợ, bấm [[Soạn đợt dự chi]].
+2. Chọn ngày chi: chip Đợt 10, Đợt 20, Hôm nay, hoặc ngày bất kỳ ở ô ngày.
+3. Bấm nút Soạn đợt ở đáy màn. Hệ thống lấy hoá đơn còn nợ chưa được chọn trả ở đợt khác, chọn sẵn hoá đơn tới hạn.
+4. Đợt nháp không dùng nữa: mở đợt, kéo xuống cuối, bấm [[Huỷ đợt nháp này]].
 
 **Vì sao bị chặn**
-| Máy báo | Cách gỡ |
+| Hệ thống báo | Cách gỡ |
 |---|---|
-| Số trả lớn hơn phần còn đề nghị được | Phần chênh đang nằm trong APP khác hoặc đã trả: giảm số trả |
+| Ngày chi đã qua, hoặc xa quá 92 ngày | Chọn ngày từ hôm nay, trong vòng 92 ngày |
+| Hoá đơn đang chọn trả ở đợt khác | Một hoá đơn chỉ nằm trong một đợt: bỏ chọn ở đợt kia, hoặc để số trả ở đợt này về 0 |
+
+**Lưu ý**
+- Đợt nháp chỉ giữ hoá đơn đang chọn trả. Hoá đơn chưa chọn (số trả 0) vẫn soạn được vào đợt khác.
+- Huỷ đợt thì hoá đơn đang chọn ở đợt đó trở lại cho đợt khác chọn.
+
+## Dự chi công nợ: đợt trả nhà cung cấp ngày 10 và 20
+Từ khoá: dự chi, dự trù công nợ, trả nhà cung cấp, gia hạn, thương lượng, trả hết, trả 50%, trả 25%, gửi duyệt
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Dự chi công nợ (/du-chi-cong-no) | [[Trả hết]], [[50%]], [[Lưu]], [[Gửi duyệt]] |
+
+Trước đây: mỗi nhà cung cấp một thẻ mở sẵn mọi hoá đơn, trả một phần phải gõ tay. Từ nay: mỗi nhà cung cấp một dòng, bấm mới mở, có nút chi nhanh.
+
+**Các bước**
+1. Mở đợt đang ở bước Thu mua đang thương lượng. Mỗi dòng: tên nhà cung cấp, số hoá đơn, tổng, số tới hạn, số trả đợt này.
+2. Bấm dòng để mở hoá đơn. Trả nhanh cả nhà: [[Trả hết]], [[50%]], [[25%]], [[Không trả]].
+3. Từng hoá đơn: bấm ô ☑ đầu dòng (chọn là trả hết, bỏ là 0) hoặc gõ số ở ô bên phải. Bấm dòng hoá đơn để trả nhanh riêng hoá đơn đó, ghi chú, hẹn đợt trả phần gia hạn.
+4. Lọc bằng hàng chip hay ô tìm rồi bấm Chọn hết hoặc Bỏ chọn; số trên nút là số hoá đơn đang lọc.
+5. Chip Nợ 30 ngày: bấm để khai số ngày nhà cung cấp cho nợ.
+6. Bấm [[Lưu]] khi làm dở, [[Gửi duyệt]] khi xong.
+
+**Vì sao bị chặn**
+| Hệ thống báo | Cách gỡ |
+|---|---|
+| Số trả lớn hơn phần còn đề nghị được | Phần chênh nằm trong APP khác hoặc đã trả: giảm số trả |
 | Đợt chưa có dòng nào trả | Nhập số trả cho ít nhất một hoá đơn |
 
 **Lưu ý**
 - Kế toán hay giám đốc trả lại thì đợt về Thu mua, có lý do ở đầu màn.
-- Duyệt xong, APP đứng tên người lập đợt bên Thu mua, đã có sẵn dấu duyệt, chờ kế toán chuyển tiền. Xem [[Danh sách chuyển khoản]].
 - Phí sàn (Grab, ShopeeFood) cấn trừ vào tiền sàn trả nên không có trong đợt.
+
+## Dự chi công nợ: sau khi giám đốc duyệt đợt
+Từ khoá: duyệt đợt, duyệt dự chi, APP nháp, bổ sung chứng từ, duyệt lệnh tiền, danh sách chuyển khoản
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kế toán, Giám đốc | Dự chi công nợ (/du-chi-cong-no) | [[✅ Kế toán đã soát]], [[✅ Duyệt và lập APP]], [[🏦 Danh sách chuyển khoản]] |
+
+Trước đây: giám đốc duyệt đợt xong, APP có sẵn dấu duyệt, chờ chuyển tiền. Từ nay: duyệt đợt là duyệt dự chi, chưa phải duyệt lệnh tiền.
+
+**Các bước**
+1. Kế toán mở đợt, bấm [[✅ Kế toán đã soát]]. Giám đốc bấm [[✅ Duyệt và lập APP]], duyệt cả đợt một lần.
+2. Hệ thống lập cho mỗi nhà cung cấp một APP ở bước Nháp, đúng số trả, đứng tên người lập đợt.
+3. Thu mua mở từng APP ở [[🏦 Danh sách chuyển khoản]], bổ sung chứng từ rồi gửi duyệt.
+4. Kế toán kiểm, giám đốc duyệt lệnh tiền như mọi hồ sơ thanh toán, rồi mới chuyển tiền.
+
+**Lưu ý**
+- Nhà cung cấp nào chưa lập được APP thì dòng hoá đơn hiện lý do màu đỏ; sửa xong bấm [[🔁 Lập APP cho phần còn lỗi]].
 
 ## Thêm dự chi và xem tiền khả dụng theo ngày
 Từ khoá: thêm dự chi, chi gấp, tiền khả dụng, thiếu tiền, lịch dự chi, tiền nhà, lịch chi hằng tháng, đến hạn
@@ -402,7 +444,7 @@ Từ khoá: thêm dự chi, chi gấp, tiền khả dụng, thiếu tiền, lị
 Trước đây: chỉ có hai đợt 10 và 20. Từ nay: máy lấy số dư ngân hàng của mục Tài chính cộng tiền khách công nợ dự kiến trả, rồi báo ngày nào không đủ tiền chi, ví dụ Ngày 20/11 không đủ tiền chi. Số dư chỉ Giám đốc và người được xem mục Tài chính thấy.
 
 **Các bước**
-1. Mở Dự chi công nợ, bấm [[＋ Thêm dự chi]].
+1. Mở Dự chi công nợ, bấm [[＋ Thêm dự chi]] ở đầu màn, cạnh nút Soạn đợt dự chi.
 2. Chọn Ngày cần chi (ngày nào cũng được), gõ Nội dung, Số tiền, Lý do.
 3. Trả nhà cung cấp thì bấm [[🔎 Chọn nhà cung cấp]]. Bên nhận không có trong danh mục (chợ, thợ) thì ghi ở ô Người nhận khác.
 4. Có hoá đơn công nợ thì gõ tên hay số hoá đơn, bấm [[Tìm]] và chọn trong kết quả; không có hoá đơn vẫn lưu được.
@@ -421,6 +463,10 @@ Từ khoá: lịch dự chi, máy đề xuất, nhập tay, theo lịch hằng t
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Thu mua, Kế toán, Giám đốc | Dự chi công nợ (/du-chi-cong-no) | [[＋ Thêm lịch hằng tháng]], [[Máy gợi ý từ dữ liệu]] |
+
+**Cách đọc**
+- Mỗi ngày một dòng tổng, bấm để mở các khoản. Khoản Máy đề xuất của cùng nhà cung cấp gộp một dòng.
+- Tiền khả dụng và Lịch chi hằng tháng đóng sẵn, bấm để mở.
 
 **Chip trên mỗi khoản**
 | Chip | Nghĩa |

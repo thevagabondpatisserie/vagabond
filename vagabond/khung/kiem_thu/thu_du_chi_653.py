@@ -275,7 +275,15 @@ def _chot():
 			for x, y in (a.items() if isinstance(a, dict) else [(a, b)]):
 				setattr(luu_dong[ten], x, y)
 
-	ho = types.SimpleNamespace(tao=tao, VAI_LAP={"Purchase User"}, VAI_GD={"AP Giám đốc"})
+	vet, dat_app = [], []
+	ho = types.SimpleNamespace(tao=tao, VAI_LAP={"Purchase User"}, VAI_GD={"AP Giám đốc"},
+		_ghi_vet=lambda ten, cau: vet.append((ten, cau)))
+	set_value_goc = set_value
+
+	def set_value(dt_, ten, a, b=None):  # noqa: F811
+		if dt_ == "Vagabond Ho So TT":
+			dat_app.append((ten, a))
+		return set_value_goc(dt_, ten, a, b)
 
 	def set_user(u):
 		fr.session.user = u
@@ -284,9 +292,11 @@ def _chot():
 			um.patch.object(fr, "get_doc", lambda *a, **k: doc), um.patch.object(fr.db, "set_value", set_value), \
 			um.patch.object(fr.db, "sql", KHOA), \
 			um.patch.object(fr, "set_user", set_user, create=True), um.patch.object(fr.session, "user", "viet"), \
-			um.patch.object(dc, "_ap_dau_duyet", lambda app, dot: None), \
 			um.patch.object(dc, "_app_da_lap", lambda ma, ds: None):
 		k = dc.chot("DC-26-11-20")
+		# v711 (anh Việt chốt 03/12/2026): duyệt dự chi chưa phải duyệt lệnh tiền.
+		la("v711 APP sinh từ đợt KHÔNG bị đặt trạng thái hay chữ ký duyệt", dat_app, [])
+		dung("v711 APP có vết lập từ đợt, đứng ở bước Nháp", vet and vet[0][0] == "APP.NCC-P" and "bước Nháp" in vet[0][1] and "DC-26-11-20" in vet[0][1])
 		la("Printeco lập được, Hoàng Phát lỗi", (k["lap"], [x["ncc"] for x in k["loi"]]), (["APP.NCC-P"], ["NCC-H"]))
 		la("APP lập đứng tên Uyên, đúng số trả, chưa tự gửi, có dấu đợt", ghi[0][:4] + (ghi[0][4],),
 			("NCC-P", "uyen", "Theo đợt dự chi DC-26-11-20", 0, [100]))
@@ -315,7 +325,8 @@ def _chot_lai():
 	doc.gd_boi, doc.gd_luc = "viet", "2026-11-13 08:00:00"
 	doc.dong = doc.dong[:1]
 	ghi = []
-	ho = types.SimpleNamespace(tao=lambda **k: ghi.append(1) or {"ma": "APP.MOI"}, VAI_LAP={"Purchase User"}, VAI_GD={"AP Giám đốc"})
+	ho = types.SimpleNamespace(tao=lambda **k: ghi.append(1) or {"ma": "APP.MOI"}, VAI_LAP={"Purchase User"}, VAI_GD={"AP Giám đốc"},
+		_ghi_vet=lambda ten, cau: None)
 
 	def set_value(dt_, ten, a, b=None):
 		if dt_ == dc.DT_DONG:
@@ -325,7 +336,6 @@ def _chot_lai():
 	with um.patch.object(dc, "_ho_so", lambda: ho), um.patch.object(dc, "_vai", _vai("Purchase User")), \
 			um.patch.object(fr, "get_doc", lambda *a, **k: doc), um.patch.object(fr.db, "set_value", set_value), \
 			um.patch.object(fr.db, "sql", KHOA), \
-			um.patch.object(dc, "_ap_dau_duyet", lambda app, dot: None), \
 			um.patch.object(dc, "_app_da_lap", lambda ma, ds: "APP.CU"):
 		dc.chot("DC-26-11-20")
 	la("không gọi lập APP", ghi, [])
@@ -399,3 +409,116 @@ def _mot_nguon():
 def _man():
 	r = subprocess.run(["node", os.path.join(GOC, "khung", "kiem_thu", "hanh_vi", "du_chi_653.js")], capture_output=True, text=True, timeout=120)
 	la("du_chi_653.js chạy xanh", (r.returncode, (r.stderr or "")[-400:]), (0, ""))
+
+
+# ------------------------------------------------------------------ v711 (#646)
+
+@ca("v711 soạn đợt theo ngày tự chọn: ngày tới được; ngày đã qua, quá xa, trống, gõ hỏng bị chặn; đợt đã có thì không xét ngày; mốc cuối tháng, qua năm")
+def _ngay_dot_tu_chon():
+	hom = D(2026, 12, 3)
+	la("đợt lẻ 14/12", dc.kiem_ngay_dot("2026-12-14", hom), D(2026, 12, 14))
+	la("hôm nay cũng được", dc.kiem_ngay_dot(hom, hom), hom)
+	la("31/12 được", dc.kiem_ngay_dot("2026-12-31", hom), D(2026, 12, 31))
+	la("qua năm 10/01 được", dc.kiem_ngay_dot("2027-01-10", hom), D(2027, 1, 10))
+	la("28/02 được khi hôm nay là 01/02", dc.kiem_ngay_dot("2027-02-28", D(2027, 2, 1)), D(2027, 2, 28))
+	la("đúng mốc xa nhất còn được", dc.kiem_ngay_dot(hom + dt.timedelta(days=dc.SO_NGAY_DOT_XA_NHAT), hom), hom + dt.timedelta(days=dc.SO_NGAY_DOT_XA_NHAT))
+	for ten, v in (("hôm qua", "2026-12-02"), ("quá mốc xa nhất một ngày", hom + dt.timedelta(days=dc.SO_NGAY_DOT_XA_NHAT + 1)),
+			("trống", ""), ("None", None), ("chữ", "ngay mai"), ("ngày 30/02", "2027-02-30")):
+		try:
+			dc.kiem_ngay_dot(v, hom)
+			la("ngày %s phải bị chặn" % ten, "không ném", "ném")
+		except ValueError as e:
+			dung("ngày %s: câu chặn nói việc làm tiếp" % ten, "Chọn" in str(e))
+	la("đợt đã có (soạn lại đợt nháp quá ngày) thì không xét ngày", dc.kiem_ngay_dot("2026-11-20", hom, da_co=True), D(2026, 11, 20))
+	la("mã đợt lẻ theo đúng ngày chọn", dc.ma_dot(dc.kiem_ngay_dot("2026-12-14", hom)), "DC-26-12-14")
+
+
+@ca("v711 một hoá đơn một đợt: chỉ dòng ĐANG CHỌN TRẢ mới giữ hoá đơn; dòng trả 0 và dòng đã lập APP không tính; câu chặn nêu hoá đơn và đợt, hơn 8 thì đếm")
+def _trung_dot():
+	dong = [{"hoa_don": "PI-1", "so_tra": 60, "so_hd_ncc": "0001", "ten_ncc": "Nhà A"}, {"hoa_don": "PI-2", "so_tra": 0, "ten_ncc": "Nhà A"},
+		{"hoa_don": "PI-3", "so_tra": 10, "ho_so_app": "APP.X", "ten_ncc": "Nhà B"}, {"hoa_don": "PI-4", "so_tra": 5, "ten_ncc": "Nhà B"}]
+	khac = {"PI-1": "DC-26-12-10", "PI-2": "DC-26-12-10", "PI-3": "DC-26-12-10"}
+	tr = dc.trung_dot_khac(dong, khac)
+	la("chỉ PI-1 trùng: PI-2 trả 0, PI-3 đã lập APP, PI-4 không nằm đợt khác", [(r["hoa_don"], k) for r, k in tr], [("PI-1", "DC-26-12-10")])
+	la("không đợt khác thì không trùng", dc.trung_dot_khac(dong, {}), [])
+	la("đợt rỗng không vỡ", dc.trung_dot_khac(None, khac), [])
+	cau = dc.cau_trung_dot(tr)
+	dung("câu chặn nêu số hoá đơn, nhà cung cấp, mã đợt và việc làm tiếp", "0001" in cau and "Nhà A" in cau and "DC-26-12-10" in cau and "Bỏ chọn" in cau)
+	nhieu = [({"hoa_don": "PI-%d" % i, "ten_ncc": "N"}, "DC-X") for i in range(11)]
+	dung("hơn 8 hoá đơn: nêu 8, đếm phần còn lại", "và 3 hoá đơn nữa" in dc.cau_trung_dot(nhieu) and "PI-8" not in dc.cau_trung_dot(nhieu))
+	# Câu SQL: đợt khác chỉ giữ dòng số trả > 0 (đợt nháp không giữ hoá đơn chưa chọn).
+	ghi = []
+	with um.patch.object(fr.db, "sql", lambda q, *a, **k: ghi.append(q) or []):
+		dc._hd_trong_dot_khac("DC-26-12-14")
+	dung("đọc đợt khác chỉ lấy dòng số trả > 0 và chưa lập APP", "so_tra,0)>0" in ghi[0].replace(" ", "") and "ho_so_app" in ghi[0])
+
+
+@ca("v711 lưu và gửi: hoá đơn đang chọn trả ở đợt khác thì chặn, đọc đợt khác SAU khi khoá hoá đơn; để 0 thì lưu được")
+def _luu_gui_trung_dot():
+	doc, thu_tu = _dot(), []
+
+	def sql(q, *a, **k):
+		if "for update" in q:
+			thu_tu.append("khoa")
+		return []
+
+	def dot_khac(tru):
+		thu_tu.append("doc_dot_khac")
+		return {"PI-1": "DC-26-12-10"}
+
+	with um.patch.object(dc, "_vai", _vai("Purchase User")), um.patch.object(fr, "get_doc", lambda *a, **k: doc), \
+			um.patch.object(fr.db, "sql", sql), \
+			um.patch.object(fr, "get_all", lambda dt_, **k: [fr._dict(name="PI-1", outstanding_amount=100), fr._dict(name="PI-3", outstanding_amount=50)]), \
+			um.patch.object(dc, "_dang_giu", lambda ds, khoa=False: {}), um.patch.object(dc, "_hd_trong_dot_khac", dot_khac), \
+			um.patch.object(dc, "_cho_man", lambda d: {"ok": 1}):
+		try:
+			dc.luu("DC-26-11-20", [{"hoa_don": "PI-1", "so_tra": 60}])
+			la("lưu số trả > 0 cho hoá đơn đang ở đợt khác phải bị chặn", "không ném", "ném")
+		except Exception as e:
+			dung("câu chặn nêu đợt đang giữ", "DC-26-12-10" in str(e) and "0001234" in str(e))
+		la("đọc đợt khác sau khi khoá hoá đơn", thu_tu[:2], ["khoa", "doc_dot_khac"])
+		dc.luu("DC-26-11-20", [{"hoa_don": "PI-1", "so_tra": 0}])
+		la("để 0 thì lưu được", doc.dong[0].so_tra, 0)
+		dc.luu("DC-26-11-20", [{"hoa_don": "PI-3", "so_tra": 20}])
+		la("hoá đơn không nằm đợt khác lưu bình thường", doc.dong[1].so_tra, 20)
+	doc2, thu_tu2 = _dot(), []
+	doc2.tong_tra = 150
+	ho = types.SimpleNamespace(VAI_LAP={"Purchase User"}, VAI_FIN={"Accounts User"}, VAI_GD={"AP Giám đốc"})
+
+	def sql2(q, *a, **k):
+		if "for update" in q:
+			thu_tu2.append("khoa")
+		return []
+
+	def dot_khac2(tru):
+		thu_tu2.append("doc_dot_khac")
+		return {"PI-3": "DC-26-12-14"}
+
+	with um.patch.object(dc, "_ho_so", lambda: ho), um.patch.object(dc, "_vai", _vai("Purchase User")), \
+			um.patch.object(fr, "get_doc", lambda *a, **k: doc2), um.patch.object(fr.db, "sql", sql2), \
+			um.patch.object(dc, "_hd_trong_dot_khac", dot_khac2), um.patch.object(dc, "_cho_man", lambda d: {"tt": d.trang_thai}):
+		nem("gửi duyệt khi một hoá đơn đang chọn trả ở đợt khác bị chặn", lambda: dc.gui("DC-26-11-20"))
+		la("gửi: khoá hoá đơn rồi mới đọc đợt khác", thu_tu2[:2], ["khoa", "doc_dot_khac"])
+		la("bị chặn thì đợt vẫn là nháp", doc2.trang_thai, "Nhap")
+
+
+@ca("v711 nút Soạn đợt dự chi: ngày đã qua bị chặn trước khi soạn; ngày hợp lệ soạn đúng ngày; đợt đã có thì soạn lại không xét ngày")
+def _soan_lai_ngay():
+	ho = types.SimpleNamespace(VAI_LAP={"Purchase User"})
+	goi = []
+	doc = types.SimpleNamespace(name="DC-X", trang_thai="Nhap")
+
+	def chay(ngay_dot, da_co):
+		with um.patch.object(dc, "_ho_so", lambda: ho), um.patch.object(dc, "_vai", _vai("Purchase User")), \
+				um.patch.object(dc, "nowdate", lambda: "2026-12-03"), um.patch.object(dc, "getdate", lambda x: D.fromisoformat(str(x)[:10])), \
+				um.patch.object(fr.db, "exists", lambda dt_, ten: da_co), um.patch.object(dc, "soan", lambda nd=None, nguoi=None: goi.append(nd) or doc), \
+				um.patch.object(dc, "_cho_man", lambda d: {"ma": d.name}):
+			return dc.soan_lai(ngay_dot)
+
+	nem("ngày 01/12 đã qua bị chặn", lambda: chay("2026-12-01", False))
+	la("bị chặn thì chưa soạn gì", goi, [])
+	chay("2026-12-14", False)
+	la("đợt lẻ soạn đúng ngày chọn", goi, [D(2026, 12, 14)])
+	chay("2026-11-20", True)
+	la("đợt nháp quá ngày vẫn soạn lại được", goi[-1], D(2026, 11, 20))
+	nem("ngày gõ hỏng bị chặn", lambda: chay("khong-phai-ngay", False))
