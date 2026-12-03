@@ -364,6 +364,8 @@ class Xu(BaseHTTPRequestHandler):
 			# v664: thẻ Google Analytics THẬT do máy chủ dựng (mã thử); gtag.js ngoài mạng bị chặn,
 			# sự kiện vẫn nằm trong window.dataLayer để ca DOM đọc.
 			s = s.replace('{{ vgb_ga_head or "" }}', the_ga_thu())
+			# v712: dòng H1 máy chủ in sẵn trong #app; trang thử để trống như trước.
+			s = s.replace('{{ seo.h1_html or "" }}', '')
 			return self.gui(200, 'text/html; charset=utf-8', s)
 		if duong == '/ung-tuyen':
 			s = (GOC / 'vagabond/www/ung-tuyen.html').read_text().replace('{{ csrf_token }}', 'thu')

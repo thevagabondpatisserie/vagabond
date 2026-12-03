@@ -31,7 +31,7 @@ MT = "Panettone ủ men tự nhiên 48 giờ và Bûche de Noël làm thủ côn
 
 @ca("v708 /in-season: hai ô của Mùa vụ thắng; ô trống tự ghép; không có mùa thì câu chung")
 def _seo_mua():
-	la("hai ô đã điền dùng nguyên văn", w.seo_mua("Giáng sinh 2026", ["Panettone", "Bûche"], [], TD, MT), {"title": TD, "description": MT})
+	la("hai ô đã điền dùng nguyên văn", {k: v for k, v in w.seo_mua("Giáng sinh 2026", ["Panettone", "Bûche"], [], TD, MT).items() if k != "h1"}, {"title": TD, "description": MT})
 	tu = w.seo_mua("Giáng sinh 2026", ["Panettone", "Panettone", "", "Bûche", "Khác"], ["Classic Panettone"])
 	la("ô trống: ghép tên mùa và các loại bánh, không lặp, bỏ Khác", tu["title"], "Bánh Giáng sinh 2026: Panettone, Bûche · The Vagabond Pâtisserie")
 	dung("mô tả tự ghép có tên mùa, loại bánh và địa chỉ tiệm", all(x in tu["description"] for x in ("Bánh Giáng sinh 2026", "Panettone, Bûche", "9 Trần Cao Vân")))
@@ -40,7 +40,7 @@ def _seo_mua():
 	la("mùa chưa có dòng nào: chỉ còn tên mùa", w.seo_mua("Tết 2027")["title"], "Bánh Tết 2027 · The Vagabond Pâtisserie")
 	la("tên mùa đã có chữ Bánh thì không lặp", w.seo_mua("Bánh Trung thu 2027", ["Khác"])["title"], "Bánh Trung thu 2027 · The Vagabond Pâtisserie")
 	la("chỉ điền tiêu đề: mô tả vẫn tự ghép", w.seo_mua("Tết 2027", tieu_de="  Bánh   Tết · X ")["title"], "Bánh Tết · X")
-	la("không có mùa: câu chung, mô tả rỗng để dùng mô tả của tiệm", w.seo_khong_mua(), {"title": "Bánh theo mùa · The Vagabond Pâtisserie", "description": ""})
+	la("không có mùa: câu chung, mô tả rỗng để dùng mô tả của tiệm", {k: v for k, v in w.seo_khong_mua().items() if k != "h1"}, {"title": "Bánh theo mùa · The Vagabond Pâtisserie", "description": ""})
 	dung("tiêu đề, mô tả có trần", len(w.seo_mua("x", tieu_de="a" * 500, mo_ta="b" * 900)["title"]) == 140 and len(w.seo_mua("x", mo_ta="b" * 900)["description"]) == 300)
 	dt = json.loads((GOC / "vagabond/vagabond/doctype/vagabond_mua_vu/vagabond_mua_vu.json").read_text())
 	ten = {f["fieldname"]: f for f in dt["fields"]}
@@ -269,3 +269,42 @@ def _trang_chinh():
 		gm.mon_dua_google = cu
 	la("trang /in-season/<thẻ gộp> chỉ Google về trang size lớn, tiêu đề theo ô đã ghi", (s["url"], s["title"]), ("https://thevagabondpatisserie.com/mon/panettone-thu", "Panettone Thử trên Google"))
 	dung("nguồn bánh đọc ô SEO từ thẻ Bánh", "banh_web.seo_theo_ma()" in (GOC / "vagabond/google_merchant.py").read_text())
+
+
+@ca("v712 Bing báo thiếu H1: trang chủ, /in-season, /dat-truoc có dòng H1 in sẵn trong HTML máy chủ; giao diện không đổi")
+def _h1():
+	mua = w.seo_mua("Giáng sinh 2026", ["Panettone", "Bûche"], [], TD, MT)
+	la("H1 của mùa tự ghép, loại bánh ghi tên đầy đủ", mua["h1"], "Bánh Giáng sinh 2026: Panettone và Bûche de Noël")
+	la("ba loại trở lên", w.seo_mua("Tết 2027", [], ["A", "B", "C"])["h1"], "Bánh Tết 2027: A, B và C")
+	la("một loại", w.seo_mua("Mùa X", ["Panettone"])["h1"], "Bánh Mùa X: Panettone")
+	la("mùa chưa có dòng nào", w.seo_mua("Tết 2027")["h1"], "Bánh Tết 2027")
+	la("không có mùa", w.seo_khong_mua()["h1"], "Bánh theo mùa tại The Vagabond Pâtisserie")
+	la("trang chủ", _seo_banh("/", mua)["h1"], "The Vagabond Pâtisserie, tiệm bánh ngọt thủ công tại Sài Gòn")
+	la("/banh cũ là trang chủ", _seo_banh("/banh", mua)["h1"], "The Vagabond Pâtisserie, tiệm bánh ngọt thủ công tại Sài Gòn")
+	la("/dat-truoc", _seo_banh("/dat-truoc", mua)["h1"], "Đặt bánh trước tại The Vagabond Pâtisserie")
+	la("/in-season theo mùa đang chạy", _seo_banh("/in-season", mua)["h1"], "Bánh Giáng sinh 2026: Panettone và Bûche de Noël")
+	la("bản ghi nhớ dựng trước v712 chưa có h1: trang vẫn mở, không in H1", _seo_banh("/in-season", {"title": TD, "description": MT})["h1"], "")
+	la("các màn khác chưa in H1 sẵn", [_seo_banh(d, mua)["h1"] for d in ("/in-store", "/uu-dai", "/thanh-vien")], ["", "", ""])
+	ds = gm.gop_mon([gm.mon_theo_mua(HANG)])
+	cu = gm.mon_dua_google
+	gm.mon_dua_google = lambda lam_moi=False: ds
+	try:
+		la("trang một bánh của mùa: H1 là tên bánh", _seo_banh("/in-season/BASS-THU-1", mua)["h1"], "Bánh Ours Bûche")
+	finally:
+		gm.mon_dua_google = cu
+	mau = (GOC / "vagabond/www/web_moi/banh.html").read_text()
+	dung("H1 in sẵn nằm TRONG #app để Vue thay bằng tiêu đề của màn khi dựng xong", '<div id="app">{{ seo.h1_html or "" }}</div>' in mau)
+	dung("mẫu không tự viết thẻ H1 nào khác", "<h1" not in mau)
+	the = _seo_banh("/dat-truoc", mua)["h1_html"]
+	dung("thẻ H1 dựng sẵn đi kèm trong seo", the.endswith(">Đặt bánh trước tại The Vagabond Pâtisserie</h1>") and the.count("<h1") == 1)
+	la("màn không có H1 in sẵn thì không in thẻ nào", _seo_banh("/in-store", mua)["h1_html"], "")
+	ds2 = gm.gop_mon([[{"ma": "BASS-THU-9", "ten": "Bánh <b>A</b> & B", "anh": "/files/a.jpg", "gia": 5}]])
+	gm.mon_dua_google = lambda lam_moi=False: ds2
+	try:
+		dung("chữ trong thẻ được thoát HTML", _seo_banh("/in-season/BASS-THU-9", mua)["h1_html"].endswith(">Bánh &lt;b&gt;A&lt;/b&gt; &amp; B</h1>"))
+	finally:
+		gm.mon_dua_google = cu
+	kieu = re.search(r'<h1 style="([^"]*)"', the).group(1)
+	dung("ẩn khỏi mắt kiểu máy đọc màn hình vẫn đọc: không display:none, không visibility:hidden", "clip:rect(0 0 0 0)" in kieu
+		and "position:absolute" in kieu and "display:none" not in kieu and "visibility" not in kieu)
+	dung("trang thử thay dòng H1 bằng rỗng để ca DOM không thấy chữ mẫu thô", "seo.h1_html or" in (GOC / "cong_cu/xem_thu_web_vue.py").read_text())

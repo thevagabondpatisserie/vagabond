@@ -448,6 +448,8 @@ def xet_don(hang, ngay, hom_nay, mua, items_tho=None, tran_sl=None):
 # v708 (anh Việt 02/12/2026): chữ Google đọc của trang /in-season đổi theo mùa.
 TEN_TIEM_SEO = "The Vagabond Pâtisserie"
 SEO_KHONG_MUA = "Bánh theo mùa · " + TEN_TIEM_SEO
+# Tên đầy đủ của loại bánh khi viết trong dòng H1.
+TEN_LOAI_H1 = {"Bûche": "Bûche de Noël"}
 SEO_TRAN_TIEU_DE, SEO_TRAN_MO_TA, SEO_SO_NHOM = 140, 300, 3
 KHOA_DEM_SEO, SONG_DEM_SEO_GIAY = "vgb_seo_trang_mua", 120
 
@@ -482,12 +484,16 @@ def seo_mua(ten_mua, cac_loai=(), cac_nhom=(), tieu_de="", mo_ta=""):
 	if not mt:
 		mt = "%s%s tại %s, 9 Trần Cao Vân, TP.HCM. Đặt online, nhận tại tiệm hoặc giao tận nơi." % (
 			dau, " (" + ", ".join(ds) + ")" if ds else "", TEN_TIEM_SEO)
-	return {"title": td[:SEO_TRAN_TIEU_DE], "description": mt[:SEO_TRAN_MO_TA]}
+	# v712 (anh Việt 03/12/2026): dòng H1 của trang cho Bing và các máy không chạy JS,
+	# ví dụ "Bánh Giáng sinh 2026: Panettone và Bûche de Noël". Tự đổi theo mùa.
+	day_du = [TEN_LOAI_H1.get(x, x) for x in ds]
+	h1 = dau + (": " + (" và ".join([", ".join(day_du[:-1]), day_du[-1]]) if len(day_du) > 1 else day_du[0]) if day_du else "")
+	return {"title": td[:SEO_TRAN_TIEU_DE], "description": mt[:SEO_TRAN_MO_TA], "h1": h1[:SEO_TRAN_TIEU_DE]}
 
 
 def seo_khong_mua():
 	"""THUẦN: không có mùa nào đang chạy. Mô tả rỗng là dùng mô tả chung của tiệm."""
-	return {"title": SEO_KHONG_MUA, "description": ""}
+	return {"title": SEO_KHONG_MUA, "description": "", "h1": "Bánh theo mùa tại " + TEN_TIEM_SEO}
 
 
 # ------------------------------------------------------------- CHẠM HỆ
