@@ -475,6 +475,7 @@ function chuanCham(a, chon, ten) {
     let t = a.than().innerHTML;
     assert(t.indexOf('Ngày chi của đợt') >= 0 && a.tl.getElementById('dcnNgay'), 'màn chọn ngày có ô ngày');
     assert.equal(a.tl.getElementById('dcnNgay').getAttribute('value'), '2026-11-20', 'gợi sẵn đợt kế tiếp');
+    assert(t.indexOf('Ngày này đang có đợt nháp') >= 0 && (a.tl.querySelector('.vf').innerHTML || '').indexOf('Mở đợt 20/11') >= 0, 'ngày đã có đợt nháp: nút là Mở đợt, không soạn trùng');
     assert(a.tl.querySelectorAll('[data-dcnngay]').length >= 2 && a.tl.querySelectorAll('[data-dcnngay]').length <= 4, 'vài chip ngày gợi ý, dưới 8 lựa chọn');
     chuanCham(a, ['[data-dcnngay]', '#dcnNgay', '#dcnSoanOk'], 'màn Soạn đợt dự chi');
     /* Chọn ngày lẻ 14/11 (thứ bảy): báo cuối tuần, vẫn soạn được. */

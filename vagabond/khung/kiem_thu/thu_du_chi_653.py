@@ -522,3 +522,58 @@ def _soan_lai_ngay():
 	chay("2026-11-20", True)
 	la("đợt nháp quá ngày vẫn soạn lại được", goi[-1], D(2026, 11, 20))
 	nem("ngày gõ hỏng bị chặn", lambda: chay("khong-phai-ngay", False))
+
+
+@ca("v711 soạn lại cùng ngày sau khi huỷ: mã đợt mới có số thứ tự; đợt nháp của ngày được dùng lại; danh sách luôn có đợt còn hiệu lực dù quá 8 đợt")
+def _ma_trong_va_ds():
+	la("ngày chưa có đợt: mã gốc", dc.ma_dot_trong("2026-12-14", []), "DC-26-12-14")
+	la("đã có đợt huỷ: thêm -2", dc.ma_dot_trong("2026-12-14", ["DC-26-12-14"]), "DC-26-12-14-2")
+	la("đã có hai đợt: -3", dc.ma_dot_trong("2026-12-14", ["DC-26-12-14", "DC-26-12-14-2"]), "DC-26-12-14-3")
+	la("mã của ngày khác không ảnh hưởng", dc.ma_dot_trong("2026-12-14", ["DC-26-12-10"]), "DC-26-12-14")
+	moi = [{"name": "DC-%02d" % i, "ngay_dot": "2026-12-%02d" % i, "trang_thai": "Da chot"} for i in range(20, 8, -1)]
+	song = [{"name": "DC-CU", "ngay_dot": "2026-09-10", "trang_thai": "Nhap"}]
+	r = dc.gop_ds_dot(song, moi[:8], 8)
+	dung("đợt nháp cũ từ tháng 9 vẫn có mặt dù đã qua hơn 8 đợt", "DC-CU" in [x["name"] for x in r])
+	la("tổng vẫn 8 đợt, mới nhất trước", (len(r), r[0]["name"], r[-1]["name"]), (8, "DC-20", "DC-CU"))
+	la("đợt vừa sống vừa mới không lặp", [x["name"] for x in dc.gop_ds_dot(moi[:1], moi[:3], 8)], ["DC-20", "DC-19", "DC-18"])
+	nhieu = [{"name": "S-%d" % i, "ngay_dot": "2026-11-%02d" % (i + 1), "trang_thai": "Nhap"} for i in range(9)]
+	la("9 đợt còn hiệu lực: hiện đủ 9 và thêm 3 đợt cũ gần nhất", len(dc.gop_ds_dot(nhieu, moi[:8], 8)), 12)
+	la("không có đợt nào không vỡ", dc.gop_ds_dot(None, None, 8), [])
+	# soan(): ngày có đợt Huỷ thì đợt mới mang mã -2; ngày có đợt Nháp thì dùng lại đúng đợt đó.
+	tao = []
+
+	class DocMoi(types.SimpleNamespace):
+		def is_new(self):
+			return True
+
+		def insert(self, **k):
+			tao.append(self.ma)
+
+		def set(self, k, v):
+			setattr(self, k, v)
+
+		def append(self, k, v):
+			getattr(self, k).append(types.SimpleNamespace(**v))
+
+	def chay(cua_ngay):
+		with um.patch.object(fr, "get_all", lambda dt_, **k: [fr._dict(x) for x in cua_ngay] if dt_ == dc.DT else [], create=True), \
+				um.patch.object(fr, "new_doc", lambda dt_: DocMoi(dong=[], flags=types.SimpleNamespace()), create=True), \
+				um.patch.object(dc, "dung_dong", lambda nd, tru_ma=None: []), um.patch.object(dc, "_ghi_chu_dot_truoc", lambda ds, ma: {}), \
+				um.patch.object(dc, "_so_du_tk_chi", lambda: None), um.patch.object(fr.session, "user", "uyen"):
+			return dc.soan("2026-12-14")
+
+	chay([{"name": "DC-26-12-14", "trang_thai": "Huy"}])
+	la("đợt cũ đã huỷ: soạn lại ra đợt mới mã -2", tao, ["DC-26-12-14-2"])
+	tao.clear()
+	chay([])
+	la("ngày chưa có đợt: mã gốc", tao, ["DC-26-12-14"])
+	nhap = _dot()
+	nhap.is_new, nhap.save, nhap.flags = (lambda: False), (lambda **k: tao.append("luu")), types.SimpleNamespace()
+	with um.patch.object(fr, "get_all", lambda dt_, **k: [fr._dict(name="DC-26-12-14", trang_thai="Huy"), fr._dict(name="DC-26-12-14-2", trang_thai="Nhap")] if dt_ == dc.DT else [], create=True), \
+			um.patch.object(fr, "get_doc", lambda dt_, ten, **k: tao.append("mo:" + ten) or nhap), \
+			um.patch.object(dc, "_ghi_dong", lambda d, x: None), um.patch.object(dc, "_dat_tong", lambda d: None), \
+			um.patch.object(dc, "dung_dong", lambda nd, tru_ma=None: []), um.patch.object(dc, "_ghi_chu_dot_truoc", lambda ds, ma: {}), \
+			um.patch.object(dc, "_so_du_tk_chi", lambda: None):
+		tao.clear()
+		dc.soan("2026-12-14")
+	la("ngày có đợt nháp: mở đúng đợt nháp đó rồi lưu, không tạo đợt mới", tao, ["mo:DC-26-12-14-2", "luu"])

@@ -368,7 +368,10 @@ function dcnThu(ngay) {
 function scrDuChiSoan() {
   var r = DCN.ds || {}, f = DCN.soan || (DCN.soan = { ngay: r.ke_tiep || '' });
   var hom = r.hom_nay || today(), loi = dcnLoiNgay(f.ngay, hom, r.xa_nhat), thu = loi ? null : dcnThu(f.ngay);
-  var daCo = (r.dot || []).filter(function (x) { return x.ngay_dot === f.ngay && x.trang_thai !== 'Huy'; })[0];
+  /* Ngày đã có đợt NHÁP thì mở lại đợt đó; có đợt đã gửi duyệt hay đã lập APP thì
+     vẫn soạn thêm được một đợt mới cùng ngày (máy chủ đặt mã có số thứ tự). */
+  var cuaNgay = (r.dot || []).filter(function (x) { return x.ngay_dot === f.ngay && x.trang_thai !== 'Huy'; });
+  var daCo = cuaNgay.filter(function (x) { return x.trang_thai === 'Nhap'; })[0], daGui = !daCo && cuaNgay[0];
   var html = '<div class="card" style="padding:14px">' +
     '<div style="font-size:14px;font-weight:700;color:#344054">Ngày chi của đợt</div>' +
     '<div style="font-size:13px;color:#667085;margin:2px 0 8px;line-height:1.45">Đợt thường là ngày 10 và 20. Đợt lẻ thì chọn ngày bất kỳ.</div>' +
@@ -379,7 +382,8 @@ function scrDuChiSoan() {
     (loi ? '<div style="font-size:13px;color:#b3261e;margin-top:8px">' + h(loi) + '</div>'
       : '<div style="font-size:13px;margin-top:8px;line-height:1.5;color:' + (thu.nghi ? '#b45309' : '#475467') + '">' + thu.ten + ', ' + h(dmy(f.ngay)) +
         (thu.nghi ? '. Ngày này là cuối tuần, cân nhắc chọn ngày làm việc kế tiếp.' : '.') + '</div>') +
-    (daCo ? '<div style="font-size:13px;color:#b45309;margin-top:6px;line-height:1.5">Ngày này đã có đợt (' + h(daCo.nhan) + '). Bấm nút dưới để mở lại đợt đó.</div>' : '') +
+    (daCo ? '<div style="font-size:13px;color:#b45309;margin-top:6px;line-height:1.5">Ngày này đang có đợt nháp. Bấm nút dưới để mở lại đợt đó.</div>' : '') +
+    (daGui ? '<div style="font-size:13px;color:#b45309;margin-top:6px;line-height:1.5">Ngày này đã có đợt (' + h(daGui.nhan) + '). Soạn thì thêm một đợt mới cùng ngày.</div>' : '') +
     '</div>' +
     '<div style="font-size:13px;color:#667085;line-height:1.5;margin:8px 2px 0">Hệ thống lấy hoá đơn còn nợ chưa được chọn trả ở đợt khác, chọn sẵn hoá đơn tới hạn. Sửa được trước khi gửi duyệt.</div>';
   var b = frame('Soạn đợt dự chi', html, { footer: '<button class="btn" id="dcnSoanOk" style="margin:0;min-height:48px"' + (loi ? ' disabled' : '') + '>' +
@@ -393,10 +397,6 @@ function scrDuChiSoan() {
   var ok = document.getElementById('dcnSoanOk');
   if (ok) ok.onclick = async function () {
     if (dcnLoiNgay(f.ngay, hom, r.xa_nhat)) return;
-    if (daCo && daCo.trang_thai !== 'Nhap') {
-      DCN.d = null; DCN.sua = {}; DCN.mo = {}; DCN.moNcc = {}; DCN.ma = daCo.name;
-      return go(scrDuChiXem, true);
-    }
     busy(1);
     try { DCN.d = await api('vagabond.du_chi.soan_lai', { ngay_dot: f.ngay }); DCN.ma = DCN.d.ma; DCN.sua = {}; DCN.mo = {}; DCN.moNcc = {}; DCN.tim = ''; DCN.loc = ''; }
     catch (er) { toast(errMsg(er), 7000); return; } finally { busy(0); }
@@ -627,7 +627,7 @@ var LDC_MAU = { tay: ['#eef4ff', '#3538cd'], may: ['#fef6ee', '#b93815'], lich: 
 function ldcNgay(s) { return s ? s.slice(8, 10) + '/' + s.slice(5, 7) : ''; }
 
 /* THUẦN: ngày dd/mm của mã đợt DC-26-11-20. */
-function ldcNgayDot(ma) { var p = String(ma || '').split('-'); return p.length === 4 ? p[3] + '/' + p[2] : String(ma || ''); }
+function ldcNgayDot(ma) { var p = String(ma || '').split('-'); return p.length >= 4 ? p[3] + '/' + p[2] : String(ma || ''); }
 
 /* THUẦN: chip nguồn của một khoản. */
 function ldcChip(x) {

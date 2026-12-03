@@ -129,6 +129,31 @@ def kiem_ngay_dot(ngay_dot, hom_nay, da_co=False):
 	return d
 
 
+def ma_dot_trong(ngay_dot, da_dung):
+	"""v711: mã cho đợt MỚI của một ngày. Ngày chưa có đợt nào thì DC-26-12-14;
+	đã có (đợt cũ đã huỷ, đã gửi duyệt hay đã lập APP) thì thêm số thứ tự:
+	DC-26-12-14-2, -3... THUẦN. da_dung: các mã đang có của ngày đó."""
+	goc, co = ma_dot(ngay_dot), set(da_dung or ())
+	if goc not in co:
+		return goc
+	i = 2
+	while "%s-%d" % (goc, i) in co:
+		i += 1
+	return "%s-%d" % (goc, i)
+
+
+def gop_ds_dot(song, moi, so_dot):
+	"""v711: danh sách đợt cho màn. Đợt còn hiệu lực (nháp, chờ duyệt, đang lập APP)
+	luôn có mặt dù cũ tới đâu, vì nó còn giữ hoá đơn; thêm các đợt khác mới nhất cho
+	đủ so_dot (ít nhất ba đợt để còn thấy lịch sử). Không trùng, mới nhất trước. THUẦN."""
+	ra = list(song or [])
+	co = {r.get("name") for r in ra}
+	them = [r for r in moi or [] if r.get("name") not in co]
+	ra += them[:max(3, int(so_dot) - len(ra))]
+	ra.sort(key=lambda x: (str(x.get("ngay_dot") or ""), str(x.get("name") or "")), reverse=True)
+	return ra
+
+
 def trung_dot_khac(dong, dot_khac):
 	"""v711: các dòng đang chọn trả (số trả > 0) mà hoá đơn đã được chọn trả ở một
 	đợt khác còn hiệu lực. THUẦN. Trả [(dòng, mã đợt kia)]."""
@@ -478,8 +503,12 @@ def soan(ngay_dot=None, nguoi=None):
 
 	Gọi từ nhịp tự động (ngày 7 và 17) và từ nút Soạn lại trên màn."""
 	nd = ngay(ngay_dot) if ngay_dot else ngay_dot_ke_tiep(getdate(nowdate()))
-	ma = ma_dot(nd)
-	if frappe.db.exists(DT, ma):
+	# v711: một ngày có thể có đợt đã huỷ hay đã gửi duyệt rồi soạn thêm đợt mới.
+	# Đợt NHÁP của ngày đó (nếu có) là đợt đang làm; không có thì lấy mã còn trống.
+	cua_ngay = frappe.get_all(DT, filters={"ngay_dot": nd}, fields=["name", "trang_thai"], order_by="creation asc", limit_page_length=0)
+	nhap = [r.name for r in cua_ngay if r.trang_thai == TT_NHAP]
+	ma = nhap[0] if nhap else ma_dot_trong(nd, [r.name for r in cua_ngay])
+	if nhap:
 		doc = frappe.get_doc(DT, ma, for_update=True)
 		if doc.trang_thai != TT_NHAP:
 			return doc
@@ -560,8 +589,12 @@ def ds(so_dot=8):
 	"""Danh sách đợt mới nhất trước, kèm đợt kế tiếp chưa soạn."""
 	ho = _ho_so()
 	_chan(ho.VAI_LAP | ho.VAI_FIN | ho.VAI_GD, "xem dự chi công nợ")
-	rows = frappe.get_all(DT, fields=["name", "ngay_dot", "trang_thai", "tong_tra", "tong_gia_han", "tong_de_nghi"],
-		order_by="ngay_dot desc", limit_page_length=cint(so_dot) or 8)
+	truong = ["name", "ngay_dot", "trang_thai", "tong_tra", "tong_gia_han", "tong_de_nghi"]
+	# v711 (H8 loại 2): có đợt lẻ thì dễ quá 8 đợt. Đợt còn hiệu lực phải luôn hiện,
+	# vì đợt nháp cũ bị cắt khỏi danh sách vẫn giữ hoá đơn mà không ai thấy để huỷ.
+	song = frappe.get_all(DT, filters={"trang_thai": ["in", list(TT_SONG)]}, fields=truong, order_by="ngay_dot desc", limit_page_length=0)
+	moi = frappe.get_all(DT, fields=truong, order_by="ngay_dot desc, creation desc", limit_page_length=cint(so_dot) or 8)
+	rows = gop_ds_dot(song, moi, cint(so_dot) or 8)
 	ke = ngay_dot_ke_tiep(getdate(nowdate()))
 	return {"dot": [dict(r, nhan=NHAN.get(r.trang_thai, r.trang_thai), ngay_dot=str(r.ngay_dot)) for r in rows],
 		"ke_tiep": str(ke), "ma_ke_tiep": ma_dot(ke), "da_co": 1 if frappe.db.exists(DT, ma_dot(ke)) else 0,
@@ -583,7 +616,7 @@ def soan_lai(ngay_dot=None):
 	_chan(ho.VAI_LAP, "soạn dự chi công nợ")
 	if ngay_dot:
 		try:
-			da_co = bool(frappe.db.exists(DT, ma_dot(ngay(ngay_dot))))
+			da_co = bool(frappe.db.exists(DT, {"ngay_dot": ngay(ngay_dot), "trang_thai": TT_NHAP}))
 		except (ValueError, TypeError):
 			da_co = False
 		try:

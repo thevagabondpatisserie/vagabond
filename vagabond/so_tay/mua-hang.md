@@ -388,6 +388,7 @@ Trước đây: chỉ soạn được đợt 10 và 20, nút soạn nằm cuối
 **Lưu ý**
 - Đợt nháp chỉ giữ hoá đơn đang chọn trả. Hoá đơn chưa chọn (số trả 0) vẫn soạn được vào đợt khác.
 - Huỷ đợt thì hoá đơn đang chọn ở đợt đó trở lại cho đợt khác chọn.
+- Ngày đã có đợt đã huỷ hay đã gửi duyệt vẫn soạn thêm được đợt mới cùng ngày.
 
 ## Dự chi công nợ: đợt trả nhà cung cấp ngày 10 và 20
 Từ khoá: dự chi, dự trù công nợ, trả nhà cung cấp, gia hạn, thương lượng, trả hết, trả 50%, trả 25%, gửi duyệt
