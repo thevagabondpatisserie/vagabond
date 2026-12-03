@@ -205,7 +205,7 @@ def _nhac():
 			dung("hai tin mang hai khoá khác nhau", tin[0]["khoa"] != tin[1]["khoa"])
 
 
-@ca("v712 phép còn, báo cáo và tệp Excel trên ERPNext thật: ngày đã duyệt mới trừ phép, ngày chờ duyệt đứng riêng; hết phép vẫn gửi được, người duyệt thấy câu vượt mức; báo cáo đếm đúng quân số, người nghỉ việc, ngày phép của bộ phận; tệp Excel mở lại được, dòng đầu ghi Chưa khoá kỳ, người ngoài phạm vi nhận tệp rỗng")
+@ca("v712 phép còn, báo cáo và tệp Excel trên ERPNext thật: ngày đã duyệt mới trừ phép, ngày chờ duyệt đứng riêng; hết phép thì KHÔNG tạo được đơn (mặc định), tắt công tắc thì gửi được và người duyệt thấy câu vượt mức; tệp đơn đã duyệt có lý do; báo cáo đếm đúng quân số, người nghỉ việc, ngày phép của bộ phận; tệp Excel mở lại được, dòng đầu ghi Chưa khoá kỳ, người ngoài phạm vi nhận tệp rỗng")
 def _phep_bao_cao_xuat():
 	from openpyxl import load_workbook
 	tag = uuid.uuid4().hex[:6]
@@ -223,13 +223,31 @@ def _phep_bao_cao_xuat():
 		la("đang chờ duyệt: chưa trừ phép, đứng riêng", (p["con_nam"], p["da_nam"], p["cho_duyet"]), (1, 0, 1))
 		frappe.db.set_value(yc.DT, y1, "trang_thai", yc.DA_DUYET)
 		p = yc.phep_cua(ho[0], hn)[0]
-		la("đã duyệt: trừ phép", (p["con_nam"], p["da_nam"], p["cho_duyet"]), (0, 1, 0))
-		y2 = yc._gui(ho[0], "nghi", dict(du), bay_gio=sang)["ma"]
+		la("đã duyệt: trừ phép; màn gửi biết đang chặn", (p["con_nam"], p["da_nam"], p["cho_duyet"], p["chan_nam"], p["chan_thang"]), (0, 1, 0, 1, 1))
+		truoc = frappe.db.count(yc.DT, {"nhan_vien": nv[0]})
+		try:
+			yc._gui(ho[0], "nghi", dict(du), bay_gio=sang)
+			dung("hết phép phải bị chặn", False)
+		except frappe.ValidationError as e:
+			frappe.clear_messages()
+			dung("câu chặn nói hết phép", "hết phép năm" in str(e))
+		la("không tạo thêm đơn nào", frappe.db.count(yc.DT, {"nhan_vien": nv[0]}), truoc)
+	cd_tat = dict(cd, chan_het_phep=0)
+	with patch.object(cc, "_cd", lambda: cd_tat), patch.object(cc, "quan_ly_cua", lambda *a, **k: TAT_CA), \
+			patch.object(yc, "_pham_vi_duyet", lambda: (TAT_CA, True)):
+		la("tắt công tắc: màn gửi biết không chặn", yc.phep_cua(ho[0], hn)[0]["chan_nam"], 0)
+		y2 = yc._gui(ho[0], "nghi", dict(du, ly_do="Đưa con đi khám"), bay_gio=sang)["ma"]
 		nen._DA_TAO.append((yc.DT, y2))
-		la("hết phép vẫn gửi được, vào hàng chờ duyệt", frappe.db.get_value(yc.DT, y2, "trang_thai"), yc.CHO_DUYET)
+		la("tắt công tắc: hết phép vẫn gửi được, vào hàng chờ duyệt", frappe.db.get_value(yc.DT, y2, "trang_thai"), yc.CHO_DUYET)
 		d = [x for x in yc.lam_ds_duyet("cho", chi_ma=[y1, y2])["dong"] if x["ma"] == y2][0]
 		dung("người duyệt thấy số còn", "còn 0/1 ngày trong năm" in d.get("phu", ""))
 		dung("người duyệt thấy câu vượt mức", "chỉ còn 0 ngày trong năm" in d.get("canh_bao", ""))
+		frappe.db.set_value(yc.DT, y2, "trang_thai", yc.DA_DUYET)
+		don = [x for x in yc.lam_ds_duyet("da_duyet", chi_ma=[y1, y2])["dong"] if x["ma"] == y2]
+		bx = bc.don_xuat(don, hn, hn)
+		la("tệp đơn đã duyệt có cột Lý do và đúng lý do của đơn", (bx[1][5], bx[2][5]), ("Lý do", "Đưa con đi khám"))
+	with patch.object(cc, "_cd", lambda: cd), patch.object(cc, "quan_ly_cua", lambda *a, **k: TAT_CA), \
+			patch.object(yc, "_pham_vi_duyet", lambda: (TAT_CA, True)):
 
 		ma = [cc._xep_them(nay, "sang-km", n, "d-km")["ma"] for n in nv[1:]]
 		for m in ma:
@@ -241,9 +259,9 @@ def _phep_bao_cao_xuat():
 		r = bc.lam_bao_cao(None, None, chi_hs=hs, chi_nv=nv, chi_lich=ma, chi_yc=[y1, y2], bay_gio=toi, cd=cd)
 		la("báo cáo chỉ có bộ phận của ca", [x["ma"] for x in r["bo_phan"]], [bp])
 		b = r["bo_phan"][0]
-		la("quân số hai (một người đã nghỉ), nghỉ việc một, phép đã duyệt một ngày", (b["quan_so"], b["nghi"], b["phep"]), (2, 1, 1))
+		la("quân số hai (một người đã nghỉ), nghỉ việc một, phép đã duyệt hai ngày (hai đơn đã duyệt)", (b["quan_so"], b["nghi"], b["phep"]), (2, 1, 2))
 		dung("có giờ công của ca đã chấm đủ", b["gio_cong"] > 0)
-		la("tổng khớp dòng", (r["tong"]["quan_so"], r["tong"]["nghi"], r["tong"]["phep"]), (2, 1, 1))
+		la("tổng khớp dòng", (r["tong"]["quan_so"], r["tong"]["nghi"], r["tong"]["phep"]), (2, 1, 2))
 		la("lọc điểm không có lịch: giờ công về 0, quân số giữ nguyên", [(x["quan_so"], x["gio_cong"]) for x in
 			bc.lam_bao_cao(None, "d-km", chi_hs=hs, chi_nv=nv, chi_lich=[], chi_yc=[], bay_gio=toi, cd=cd)["bo_phan"]], [(2, 0)])
 

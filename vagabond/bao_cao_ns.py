@@ -168,12 +168,12 @@ def lich_tuan_xuat(dong, tuan, ten_diem, ten_bp, ten_ca=None):
 
 
 def don_xuat(dong, tu, den, ten_bp=None):
-	"""THUẦN: các đơn đã duyệt trong khoảng ngày. Không xuất lý do (có thể là chuyện riêng của người gửi)."""
+	"""THUẦN: các đơn đã duyệt trong khoảng ngày, có cột Lý do (anh Việt chốt 03/12/2026)."""
 	ten_bp = ten_bp or {}
-	ra = [["Đơn đã duyệt từ %s tới %s" % (_dmy(tu), _dmy(den))], ["Ngày", "Họ tên", "Bộ phận", "Loại đơn", "Nội dung", "Gửi lúc"]]
+	ra = [["Đơn đã duyệt từ %s tới %s" % (_dmy(tu), _dmy(den))], ["Ngày", "Họ tên", "Bộ phận", "Loại đơn", "Nội dung", "Lý do", "Gửi lúc"]]
 	for d in dong or []:
 		ra.append([_dmy(d.get("ngay")), d.get("ho_ten") or "", ten_bp.get(d.get("bo_phan")) or d.get("bo_phan") or "",
-			d.get("ten_loai") or "", d.get("tom_tat") or "", d.get("creation") or ""])
+			d.get("ten_loai") or "", d.get("tom_tat") or "", d.get("ly_do") or "", d.get("creation") or ""])
 	return ra
 
 

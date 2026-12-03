@@ -210,6 +210,15 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     var cp = chu(m.khung);
     dung('phép còn', cp.indexOf('8/12') >= 0 && cp.indexOf('ngày còn trong năm') >= 0 && cp.indexOf('ngày còn tháng này') >= 0 && cp.indexOf('ngày chờ duyệt') >= 0);
     dung('còn phép thì không báo hết', cp.indexOf('Đã hết phép năm') < 0);
+    /* v712 (anh Việt chốt 03/12 chiều): hết phép thì câu theo công tắc chặn trong Cài đặt. */
+    var hetPhep = function (chan) {
+      m.g.llvKq = Object.assign(JSON.parse(JSON.stringify(LICH)), { phep: [Object.assign({}, LICH.phep[0], { con_nam: 0, chan_nam: chan, chan_thang: 1 })] });
+    };
+    hetPhep(1); m.g.ycTay = null; await m.g.scrYc('nghi', null); await tick(); bam(q(m, '[data-ycln="pn"]')); await tick();
+    dung('hết phép, đang chặn: bảo chọn loại khác', chu(m.khung).indexOf('Đã hết phép năm của loại nghỉ này. Chọn loại nghỉ khác.') >= 0);
+    hetPhep(0); m.g.ycTay = null; await m.g.scrYc('nghi', null); await tick(); bam(q(m, '[data-ycln="pn"]')); await tick();
+    dung('hết phép, đã tắt chặn: báo vẫn gửi được', chu(m.khung).indexOf('Vẫn gửi được; người phụ trách xem số còn') >= 0);
+    m.g.llvKq = JSON.parse(JSON.stringify(LICH)); m.g.ycTay = null; await m.g.scrYc('nghi', null); await tick(); bam(q(m, '[data-ycln="pn"]')); await tick();
     m.g._ngay = ['2026-12-05'];
     bam(q(m, '[data-ycngay="tu_ngay"]')); await tick(); await tick();
     go(m, q(m, '#yc_ly_do'), 'Về quê');

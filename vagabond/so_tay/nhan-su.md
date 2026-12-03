@@ -511,7 +511,7 @@ Từ khoá: lịch làm việc, xin nghỉ, xin đi muộn, xin về sớm, đ�
 - Xin đi muộn, Xin về sớm mặc định tối đa 3 lần mỗi tháng.
 - Yêu cầu chưa duyệt thì bấm [[Huỷ yêu cầu]] được.
 - Số ngày còn chỉ trừ ngày đã duyệt; ngày đang chờ duyệt hiện riêng.
-- Hết phép vẫn gửi được: màn báo đã hết, người phụ trách xem số còn rồi quyết khi duyệt.
+- Hết phép năm, hoặc đã dùng hết mức tối đa tháng, thì không gửi được: chọn loại nghỉ khác. Kế toán, giám đốc tắt được hai luật này ở Cài đặt nhân sự, nhóm Yêu cầu và nghỉ, thẻ Khi hết phép.
 
 ## Duyệt yêu cầu nhân sự
 Từ khoá: cấp quản lý duyệt đơn, duyệt yêu cầu, duyệt nghỉ, duyệt đổi ca, ca phát sinh, thiết bị mới, ảnh khuôn mặt, xác nhận lượt chấm
@@ -529,8 +529,9 @@ Từ khoá: cấp quản lý duyệt đơn, duyệt yêu cầu, duyệt nghỉ, 
 **Lưu ý**
 - Đổi ca, Nhờ làm thay cần hai cấp: người phụ trách rồi Kế toán hoặc giám đốc.
 - Không tự duyệt yêu cầu của mình. Hai người bấm cùng lúc chỉ ghi một lượt.
-- Ô này trước tên là Duyệt. Người xin quá phép vẫn gửi được, người duyệt quyết.
-- Tệp xuất không có lý do của người gửi.
+- Ô này trước tên là Duyệt.
+- Dòng đỏ xin quá số ngày còn chỉ hiện khi Cài đặt đã tắt luật chặn hết phép; khi đó người duyệt quyết.
+- Tệp xuất có cột Lý do.
 
 ## Xếp lịch làm việc theo tuần
 Từ khoá: xếp lịch, xếp ca, chép tuần trước, gửi lịch, ca thiếu người
@@ -577,7 +578,7 @@ Từ khoá: cài đặt chấm công, điểm làm, địa chỉ mạng, ca làm
 **Các bước**
 1. Điểm làm: thêm điểm, ghi Tên Wifi. Đứng tại điểm đó, bắt Wifi công ty, bấm [[Lấy mạng đang dùng]]: địa chỉ mạng hiện ngay dưới ô Tên Wifi. Bấm [[Lấy vị trí ở đây]] hoặc dán tọa độ chép từ Google Maps vào ô Tọa độ; bản đồ nhỏ và nút Mở trên Google Maps hiện để đối chiếu. Bấm [[Xong mục này]].
 2. Ca làm việc: thêm ca, giờ vào, giờ ra, số người cần, bộ phận, bấm [[Xong mục này]].
-3. Loại nghỉ: số ngày mỗi năm, tối đa mỗi tháng.
+3. Loại nghỉ: số ngày mỗi năm, tối đa mỗi tháng. Chặn khi hết phép: nhóm Yêu cầu và nghỉ, thẻ Khi hết phép.
 4. Bộ phận: bấm [[+ Thêm bộ phận]] hoặc chạm một bộ phận để đổi tên, chọn người phụ trách, thêm hay bỏ người thuộc bộ phận, bấm [[Lưu bộ phận]].
 
 **Lưu ý**

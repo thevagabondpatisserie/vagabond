@@ -192,7 +192,7 @@ def _tin_nhac():
 	dung("việc nền chạy 5 phút một lần", '"*/5 * * * *", []).append("vagabond.cham_cong.nhac_quen_cham")' in _doc("hooks.py"))
 
 
-@ca("v712 phép còn: chỉ trừ ngày ĐÃ DUYỆT, ngày chờ duyệt đứng riêng; hết phép vẫn gửi được (anh Việt chọn 4A), người duyệt thấy số còn và câu vượt mức; không giới hạn thì không có câu nào; một nguồn phep_loai cho màn gửi và màn duyệt")
+@ca("v712 phép còn: chỉ trừ ngày ĐÃ DUYỆT, ngày chờ duyệt đứng riêng; hết phép năm hoặc vượt mức tháng thì KHÔNG cho nộp (anh Việt chốt 03/12 chiều), hai công tắc trong Cài đặt mặc định bật, tắt thì vẫn gửi và người duyệt thấy câu vượt mức; không giới hạn thì không chặn; 0 là tắt; một nguồn phep_loai")
 def _phep():
 	ln = {"ma": "pn", "ngay_nam": 12, "toi_da_thang": 3}
 	p = yc.con_phep(ln, 10, 1, 4)
@@ -206,13 +206,36 @@ def _phep():
 	tu_do = yc.con_phep({"ma": "kl", "ngay_nam": None, "toi_da_thang": None}, 40, 9, 2)
 	la("không giới hạn: không dòng, không cảnh báo", (yc.chu_phep(tu_do), yc.canh_bao_phep(tu_do, 30)), ("", ""))
 	cd = cc.lay_cai_dat({})
-	het = yc.con_phep(ln, 12, 3)
-	la("hết phép vẫn gửi được", yc.kiem_gui("nghi", {"ly_do": "việc nhà", "loai_nghi": "pn", "tu_ngay": "2026-12-10", "den_ngay": "2026-12-12"},
-		None, cd, 0, "2026-12-03 09:00", het), "")
+	la("mặc định hai công tắc bật", (cd["chan_het_phep"], cd["chan_vuot_thang"]), (1, 1))
+	xin = {"ly_do": "việc nhà", "loai_nghi": "pn", "tu_ngay": "2026-12-10", "den_ngay": "2026-12-12"}
+	mot = dict(xin, den_ngay="2026-12-10")
+
+	def gui(cd_, phep_, du=xin):
+		return yc.kiem_gui("nghi", du, None, cd_, 0, "2026-12-03 09:00", phep_)
+
+	la("hết phép năm: không cho nộp", gui(cd, yc.con_phep(ln, 12, 0)), "Đã hết phép năm của loại nghỉ này. Chọn loại nghỉ khác.")
+	la("còn 2 ngày xin 3 ngày: không cho nộp", gui(cd, yc.con_phep(ln, 10, 0)), "Loại nghỉ này còn 2 ngày trong năm, xin 3 ngày. Chọn loại nghỉ khác.")
+	la("còn 2 ngày xin 1 ngày: được", gui(cd, yc.con_phep(ln, 10, 0), mot), "")
+	la("vượt mức tháng: không cho nộp", gui(cd, yc.con_phep(ln, 0, 3), mot), "Loại nghỉ này còn 0 ngày trong tháng, xin 1 ngày.")
+	la("ngày đang chờ duyệt không làm chặn sớm", gui(cd, yc.con_phep(ln, 10, 0, 5), mot), "")
+	tat_nam = cc.lay_cai_dat({"chan_het_phep": 0})
+	la("tắt chặn năm: hết phép vẫn gửi", gui(tat_nam, yc.con_phep(ln, 12, 0), mot), "")
+	la("tắt chặn năm, vẫn chặn tháng", dung_chu(gui(tat_nam, yc.con_phep(ln, 12, 3), mot)), "tháng")
+	tat_thang = cc.lay_cai_dat({"chan_vuot_thang": 0})
+	la("tắt chặn tháng: vượt tháng vẫn gửi", gui(tat_thang, yc.con_phep(ln, 0, 3), mot), "")
+	la("tắt chặn tháng, vẫn chặn năm", dung_chu(gui(tat_thang, yc.con_phep(ln, 12, 3), mot)), "năm")
+	la("lưu công tắc: 0 là 0", cc.kiem_cai_dat({"chan_het_phep": 0, "chan_vuot_thang": 0}, {})[1], {"chan_het_phep": 0, "chan_vuot_thang": 0})
+	la("không giới hạn thì không chặn", gui(cd, tu_do), "")
 	py = _doc("yeu_cau_ns.py")
 	la("màn gửi, kiểm lúc gửi và màn duyệt cùng gọi phep_loai", py.count("phep_loai("), 4)
 	la("không còn chỗ nào tự tính số còn", py.count("_da_nghi("), 4)
-	dung("màn gửi nói rõ vẫn gửi được", "Vẫn gửi được; người phụ trách xem số còn rồi quyết khi duyệt." in _doc("public", "js", "bep", "87-cham-cong.js"))
+	dung("Cài đặt có hai công tắc và lưu cả hai", all(x in _doc("public", "js", "bep", "91-cai-dat-cham-cong.js") for x in (
+		"cdcBat('chan_het_phep'", "cdcBat('chan_vuot_thang'", "chan_het_phep: st.chan_het_phep", "chan_vuot_thang: st.chan_vuot_thang")))
+
+
+def dung_chu(loi):
+	"""Rút loi chặn về 'năm', 'tháng' hoặc '' để ca đọc gọn."""
+	return "năm" if "trong năm" in loi or "phép năm" in loi else ("tháng" if "trong tháng" in loi else "")
 
 
 def _nv(bp, nhom="chinh_thuc", vao="2025-01-01", het="", ten="Người Mẫu"):
@@ -253,7 +276,7 @@ def _bao_cao():
 		(["BEP"], 3, 4))
 
 
-@ca("v712 tệp Xuất Excel (thuần): không bảng nào có cột lương, ảnh, vị trí, giấy tờ, tài khoản, liên lạc; bảng công tháng chưa khoá kỳ thì dòng đầu ghi rõ; đơn đã duyệt không xuất lý do; báo cáo có dòng Cộng")
+@ca("v712 tệp Xuất Excel (thuần): không bảng nào có cột lương, ảnh, vị trí, giấy tờ, tài khoản, liên lạc; bảng công tháng chưa khoá kỳ thì dòng đầu ghi rõ; đơn đã duyệt có cột Lý do; báo cáo có dòng Cộng")
 def _xuat():
 	bang = {
 		"ngay": bc.bang_ngay_xuat([{"ho_ten": "Người Mẫu", "ten_bo_phan": "Bếp", "ten_ca": "Ca sáng", "gio": "06:00 - 14:30", "vao": "06:01", "ra": "",
@@ -277,8 +300,8 @@ def _xuat():
 	la("nhân viên", bang["nv"][2], ["Người Mẫu", "Bếp", "01/11/2026", "31/12/2026", "Thử việc", "Hết thử việc 31/12"])
 	la("lịch xếp theo ngày", [d[5] for d in bang["lich"][2:]], ["A", "B"])
 	la("lịch có thứ và tên ca", bang["lich"][2][:3], ["30/11/2026", "Thứ Hai", "Ca sáng"])
-	dung("đơn: không có lý do", "chuyện riêng" not in json.dumps(bang["don"], ensure_ascii=False))
-	la("đơn", bang["don"][2], ["02/12/2026", "Người Mẫu", "Bếp", "Xin nghỉ", "Phép năm", "2026-12-01 08:00"])
+	la("đơn: có cột Lý do (anh Việt chốt 03/12 chiều)", bang["don"][1][5], "Lý do")
+	la("đơn", bang["don"][2], ["02/12/2026", "Người Mẫu", "Bếp", "Xin nghỉ", "Phép năm", "chuyện riêng của người gửi", "2026-12-01 08:00"])
 	la("báo cáo có dòng Cộng", bang["bao_cao"][3][:2], ["Cộng", 3])
 	dung("chưa khoá kỳ ghi ở dòng đầu", "Chưa khoá kỳ" in bang["thang"][0][0] and "12/2026" in bang["thang"][0][0])
 	dung("đã khoá kỳ", "Đã khoá kỳ" in cc.ghi_chu_ky("2026-11", {"khoa": 1}) and "Chưa" not in cc.ghi_chu_ky("2026-11", {"khoa": 1}))

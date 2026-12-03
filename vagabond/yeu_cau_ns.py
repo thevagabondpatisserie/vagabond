@@ -79,8 +79,16 @@ def kiem_gui(loai, du, lich, cd, so_lan_thang, bay_gio, phep=None):
 			return "Chọn ngày nghỉ."
 		if tu and den and (den - tu).days > 60:
 			return "Mỗi yêu cầu nghỉ tối đa 61 ngày."
-		# v712 (anh Việt chọn 03/12/2026): hết phép vẫn gửi được; màn gửi cảnh báo, người duyệt
-		# thấy số còn và câu vượt mức (canh_bao_phep) rồi quyết. Không chặn ở đây nữa.
+		# v712 (anh Việt chốt 03/12/2026 chiều): hết phép thì không cho nộp. Hai công tắc trong Cài đặt
+		# (chan_het_phep, chan_vuot_thang), mặc định bật; tắt thì vẫn gửi được, người duyệt thấy
+		# số còn và câu vượt mức (canh_bao_phep) rồi quyết.
+		so = 1 if lich else (den - tu).days + 1
+		if phep:
+			if cd.get("chan_het_phep") and phep.get("con_nam") is not None and so > phep["con_nam"]:
+				return ("Đã hết phép năm của loại nghỉ này." if phep["con_nam"] <= 0 else
+					"Loại nghỉ này còn %s ngày trong năm, xin %d ngày." % (phep["con_nam"], so)) + " Chọn loại nghỉ khác."
+			if cd.get("chan_vuot_thang") and phep.get("con_thang") is not None and so > phep["con_thang"]:
+				return "Loại nghỉ này còn %s ngày trong tháng, xin %d ngày." % (phep["con_thang"], so)
 	if loai in ("doi_ca", "lam_thay"):
 		if not du.get("nguoi_nhan"):
 			return "Chọn người %s." % ("đổi ca cùng" if loai == "doi_ca" else "làm thay")
@@ -243,7 +251,8 @@ def phep_cua(hs, hn, loai_nghi=None):
 		toan = str(hs.get("loai_nv") or "").lower().startswith("toàn")
 		if (ap == "toan_tg" and not toan) or (ap == "ban_tg" and toan):
 			continue
-		ra.append(dict(phep_loai(hs.nhan_vien, ln, hn), ma=ln["ma"], ten=ln["ten"], co_luong=ln["co_luong"]))
+		ra.append(dict(phep_loai(hs.nhan_vien, ln, hn), ma=ln["ma"], ten=ln["ten"], co_luong=ln["co_luong"],
+			chan_nam=1 if cd.get("chan_het_phep") else 0, chan_thang=1 if cd.get("chan_vuot_thang") else 0))
 	return ra
 
 
