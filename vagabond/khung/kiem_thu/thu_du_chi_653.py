@@ -446,24 +446,20 @@ def _trung_dot():
 	dung("câu chặn nêu số hoá đơn, nhà cung cấp, mã đợt và việc làm tiếp", "0001" in cau and "Nhà A" in cau and "DC-26-12-10" in cau and "Bỏ chọn" in cau)
 	nhieu = [({"hoa_don": "PI-%d" % i, "ten_ncc": "N"}, "DC-X") for i in range(11)]
 	dung("hơn 8 hoá đơn: nêu 8, đếm phần còn lại", "và 3 hoá đơn nữa" in dc.cau_trung_dot(nhieu) and "PI-8" not in dc.cau_trung_dot(nhieu))
-	# Câu SQL: đợt khác chỉ giữ dòng số trả > 0 (đợt nháp không giữ hoá đơn chưa chọn).
-	ghi = []
-	with um.patch.object(fr.db, "sql", lambda q, *a, **k: ghi.append(q) or []):
-		dc._hd_trong_dot_khac("DC-26-12-14")
-	dung("đọc đợt khác chỉ lấy dòng số trả > 0 và chưa lập APP", "so_tra,0)>0" in ghi[0].replace(" ", "") and "ho_so_app" in ghi[0])
 
 
 @ca("v711 lưu và gửi: hoá đơn đang chọn trả ở đợt khác thì chặn, đọc đợt khác SAU khi khoá hoá đơn; để 0 thì lưu được")
 def _luu_gui_trung_dot():
-	doc, thu_tu = _dot(), []
+	doc, thu_tu, loc = _dot(), [], []
 
 	def sql(q, *a, **k):
 		if "for update" in q:
 			thu_tu.append("khoa")
 		return []
 
-	def dot_khac(tru):
+	def dot_khac(tru, hoa_don=None):
 		thu_tu.append("doc_dot_khac")
+		loc.append(sorted(hoa_don or []))
 		return {"PI-1": "DC-26-12-10"}
 
 	with um.patch.object(dc, "_vai", _vai("Purchase User")), um.patch.object(fr, "get_doc", lambda *a, **k: doc), \
@@ -477,6 +473,7 @@ def _luu_gui_trung_dot():
 		except Exception as e:
 			dung("câu chặn nêu đợt đang giữ", "DC-26-12-10" in str(e) and "0001234" in str(e))
 		la("đọc đợt khác sau khi khoá hoá đơn", thu_tu[:2], ["khoa", "doc_dot_khac"])
+		la("chỉ đọc đợt khác cho đúng hoá đơn đang lưu", loc[0], ["PI-1"])
 		dc.luu("DC-26-11-20", [{"hoa_don": "PI-1", "so_tra": 0}])
 		la("để 0 thì lưu được", doc.dong[0].so_tra, 0)
 		dc.luu("DC-26-11-20", [{"hoa_don": "PI-3", "so_tra": 20}])
@@ -490,7 +487,7 @@ def _luu_gui_trung_dot():
 			thu_tu2.append("khoa")
 		return []
 
-	def dot_khac2(tru):
+	def dot_khac2(tru, hoa_don=None):
 		thu_tu2.append("doc_dot_khac")
 		return {"PI-3": "DC-26-12-14"}
 
@@ -577,3 +574,78 @@ def _ma_trong_va_ds():
 		tao.clear()
 		dc.soan("2026-12-14")
 	la("ngày có đợt nháp: mở đúng đợt nháp đó rồi lưu, không tạo đợt mới", tao, ["mo:DC-26-12-14-2", "luu"])
+
+
+# Bảy dòng máy chủ trả về cho phép đọc dòng đợt (đã nối trạng thái APP): tên dòng nói ca.
+DONG_GIU_THU = [
+	{"dot": "DC-A", "ngay_dot": D(2026, 12, 10), "trang_thai": "Nhap", "hoa_don": "PI-NHAP-CHON", "so_tra": 50, "co_the_tra": 100, "hen_dot": None, "ho_so_app": "", "tt_app": None},
+	{"dot": "DC-A", "ngay_dot": D(2026, 12, 10), "trang_thai": "Nhap", "hoa_don": "PI-NHAP-0", "so_tra": 0, "co_the_tra": 100, "hen_dot": None, "ho_so_app": "", "tt_app": None},
+	{"dot": "DC-B", "ngay_dot": D(2026, 12, 10), "trang_thai": "Da chot", "hoa_don": "PI-APP-NHAP", "so_tra": 50, "co_the_tra": 100, "hen_dot": None, "ho_so_app": "APP.1", "tt_app": "Nhap"},
+	{"dot": "DC-B", "ngay_dot": D(2026, 12, 10), "trang_thai": "Da chot", "hoa_don": "PI-APP-GUI", "so_tra": 50, "co_the_tra": 100, "hen_dot": None, "ho_so_app": "APP.2", "tt_app": "Cho ke toan"},
+	{"dot": "DC-B", "ngay_dot": D(2026, 12, 10), "trang_thai": "Da chot", "hoa_don": "PI-APP-HUY", "so_tra": 50, "co_the_tra": 100, "hen_dot": None, "ho_so_app": "APP.3", "tt_app": "Huy"},
+	{"dot": "DC-C", "ngay_dot": D(2026, 12, 20), "trang_thai": "Cho giam doc", "hoa_don": "PI-CHO-GD", "so_tra": 30, "co_the_tra": 30, "hen_dot": None, "ho_so_app": "", "tt_app": None},
+	{"dot": "DC-D", "ngay_dot": D(2026, 12, 20), "trang_thai": "Da duyet", "hoa_don": "PI-DANG-LAP", "so_tra": 30, "co_the_tra": 30, "hen_dot": None, "ho_so_app": "APP.4", "tt_app": "Nhap"},
+]
+
+
+@ca("v711 Codex #647: dòng đợt còn giữ kế hoạch khi APP sinh từ đợt còn ở Nháp; APP đã gửi duyệt, huỷ hay đợt huỷ thì thôi giữ; một nguồn cho dự chi và Lịch dự chi")
+def _dong_con_giu():
+	bang = [
+		("đợt nháp, chưa APP", "Nhap", "", None, True), ("đợt chờ kế toán, chưa APP", "Cho ke toan", "", None, True),
+		("đợt chờ giám đốc, chưa APP", "Cho giam doc", "", None, True), ("đợt đã duyệt đang lập APP, chưa APP", "Da duyet", "", None, True),
+		("đợt đã chốt, dòng không APP (số trả 0)", "Da chot", "", None, False), ("đợt huỷ, chưa APP", "Huy", "", None, False),
+		("đợt đã chốt, APP nháp", "Da chot", "APP.1", "Nhap", True), ("đợt đã duyệt lập dở, APP nháp", "Da duyet", "APP.1", "Nhap", True),
+		("APP chờ kế toán (phan_bo_app giữ)", "Da chot", "APP.1", "Cho ke toan", False), ("APP chờ giám đốc", "Da chot", "APP.1", "Cho giam doc", False),
+		("APP đã duyệt lệnh tiền", "Da chot", "APP.1", "Da duyet", False), ("APP đã thanh toán", "Da chot", "APP.1", "Da thanh toan", False),
+		("APP huỷ", "Da chot", "APP.1", "Huy", False), ("APP bị từ chối", "Da chot", "APP.1", "Tu choi", False),
+		("APP không còn (mất bản ghi)", "Da chot", "APP.1", None, False), ("đợt huỷ, APP nháp", "Huy", "APP.1", "Nhap", False),
+	]
+	for ten, tt, app, tt_app, mong in bang:
+		la(ten, dc.dong_con_giu(tt, app, tt_app), mong)
+	ghi = []
+
+	def sql(q, *a, **k):
+		ghi.append((q, a))
+		return [fr._dict(r) for r in DONG_GIU_THU]
+
+	from vagabond import lich_du_chi as ldc
+	with um.patch.object(fr.db, "sql", sql):
+		giu = dc.dong_dot_giu()
+		la("giữ: nháp đang chọn, nháp số 0, APP nháp của đợt đã chốt, chờ giám đốc, đang lập dở", [r["hoa_don"] for r in giu],
+			["PI-NHAP-CHON", "PI-NHAP-0", "PI-APP-NHAP", "PI-CHO-GD", "PI-DANG-LAP"])
+		la("một hoá đơn một đợt: chỉ dòng số trả > 0, gồm cả dòng APP nháp", dc._hd_trong_dot_khac("DC-X"),
+			{"PI-NHAP-CHON": "DC-A", "PI-APP-NHAP": "DC-B", "PI-CHO-GD": "DC-C", "PI-DANG-LAP": "DC-D"})
+		la("Lịch dự chi đọc đúng cùng nguồn", [r["hoa_don"] for r in ldc._dot_dong()], [r["hoa_don"] for r in giu])
+	q, a = ghi[0]
+	dung("câu đọc nối trạng thái APP và lấy cả đợt Đã chốt", "tabVagabond Ho So TT" in q and dc.TT_DA_CHOT in a[0][0] and a[0][2] == dc.APP_NHAP)
+	la("truyền mã đợt cần bỏ qua", ghi[1][1][0][1], "DC-X")
+	ghi.clear()
+	with um.patch.object(fr.db, "sql", sql):
+		dc.dong_dot_giu("DC-X", ["PI-B", "PI-A", "PI-A", ""])
+		la("lọc theo hoá đơn: danh sách rỗng thì không đọc gì", (dc.dong_dot_giu("DC-X", []), len(ghi)), ([], 1))
+	dung("lọc theo hoá đơn: thêm điều kiện và truyền đúng danh sách, bỏ trùng, bỏ rỗng", "d.hoa_don in %s" in ghi[0][0] and ghi[0][1][0][3] == ("PI-A", "PI-B"))
+
+
+@ca("v711 Codex #647 (đúng ca Codex nêu): hoá đơn 100, chọn trả 50 đợt 10/12; giám đốc duyệt, APP ở Nháp thì lịch VẪN 50 ngày 10/12 và 50 ngày 20/12, không quay về 100 hôm nay")
+def _lich_giu_ke_hoach_khi_app_nhap():
+	from vagabond import lich_du_chi as ldc
+	hd_no = [{"hoa_don": "PI-1", "ncc": "NCC-A", "ten_ncc": "Nhà A", "co_the_tra": 100, "han": D(2026, 12, 1)}]
+
+	def lich(dot_dong):
+		muc = ldc.ghep_muc(D(2026, 12, 3), D(2027, 1, 7), hd_no, dot_dong, [], [], [], set())
+		return sorted((str(x["ngay"]), x["nguon"], int(x["so_tien"])) for x in muc)
+
+	truoc = [{"dot": "DC-26-12-10", "ngay_dot": D(2026, 12, 10), "trang_thai": "Cho giam doc", "hoa_don": "PI-1", "so_tra": 50, "co_the_tra": 100, "hen_dot": None}]
+	mong = [("2026-12-10", "dot", 50), ("2026-12-20", "may", 50)]
+	la("trước duyệt: 50 ngày 10/12, 50 dời đợt 20/12", lich(truoc), mong)
+	# Sau duyệt: đợt Đã chốt, dòng đã gắn APP, APP còn Nháp. dong_dot_giu vẫn trả dòng này.
+	sau = [dict(r, trang_thai="Da chot", ho_so_app="APP.1", tt_app="Nhap") for r in truoc]
+	with um.patch.object(fr.db, "sql", lambda q, *a, **k: [fr._dict(r) for r in sau]):
+		doc = ldc._dot_dong()
+	la("sau duyệt, APP nháp: lịch giữ nguyên kế hoạch đã duyệt", lich(doc), mong)
+	# APP đã gửi duyệt: dòng đợt thôi giữ, phần 50 nằm trong APP (app_song) và hd_no đã trừ 50.
+	gui = [dict(r, trang_thai="Da chot", ho_so_app="APP.1", tt_app="Cho ke toan") for r in truoc]
+	with um.patch.object(fr.db, "sql", lambda q, *a, **k: [fr._dict(r) for r in gui]):
+		la("APP đã gửi duyệt: dòng đợt thôi giữ, không đếm hai lần", ldc._dot_dong(), [])
+	# Không có dòng giữ (hành vi lỗi Codex chỉ ra): cả 100 bị đề xuất lại theo hạn, quá hạn nên xếp hôm nay.
+	la("đối chứng: mất dòng giữ thì lịch quay về 100 hôm nay", lich([]), [("2026-12-03", "may", 100)])
