@@ -350,7 +350,7 @@ def _het_viec_chua(doc):
 		# Việc ở đây là LIÊN HỆ trước khi tặng. Đã gọi rồi thì hết việc, dù
 		# quà chưa đi: bước giao quà bám theo vận đơn chứ không bám ở đây.
 		return bool(cint(doc.get("huy"))
-			or (doc.get("tt_lien_he") or "") == "Da lien he")
+			or (doc.get("tt_lien_he") or "") in ("Da lien he", "Khach xac nhan"))
 
 	if dt == "Phieu Kiem Ke":
 		return (doc.get("trang_thai") or "") != "Chờ duyệt"

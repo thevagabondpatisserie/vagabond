@@ -132,8 +132,10 @@ def _hai_truc():
 
 	la("trục tặng đúng ba giá trị anh Việt chốt",
 		list(TT_TANG), ["Chua tang", "Dang xu ly", "Da tang"])
-	la("trục liên hệ đúng hai giá trị",
-		list(TT_LIEN_HE), ["Chua lien he", "Da lien he"])
+	# v709 (#644, anh Việt chốt 02/12/2026): thêm nấc Khách đã xác nhận. Hai
+	# trục vẫn độc lập; chỉ nút Lên đơn tặng mới đòi khách đã xác nhận.
+	la("trục liên hệ đúng ba giá trị",
+		list(TT_LIEN_HE), ["Chua lien he", "Da lien he", "Khach xac nhan"])
 
 
 @ca("tang qua: danh muc nap san phai dung duoc ngay, khong cho ai go them")

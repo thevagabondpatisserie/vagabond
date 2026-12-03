@@ -81,8 +81,101 @@ DT_NHOM = "Vagabond Nhom Khach VIP"
 DT_MAU = "Vagabond Mau Loi Chuc"
 
 TT_TANG = ("Chua tang", "Dang xu ly", "Da tang")
-TT_LIEN_HE = ("Chua lien he", "Da lien he")
+# v709 (#644): thêm bước "Khach xac nhan". Liên hệ xong chưa chắc khách đã chốt
+# ngày giờ; nút Lên đơn tặng chỉ mở khi khách đã xác nhận.
+TT_LIEN_HE = ("Chua lien he", "Da lien he", "Khach xac nhan")
 BO_PHAN = ("Sales", "Marketing")
+
+# MỘT bảng chữ cho mọi màn (danh sách, phiếu, ô chọn). Mã không dấu để lưu,
+# chữ có dấu để hiện. Trước v709 màn phiếu in thẳng mã "Chua tang".
+TEN_TT_TANG = {
+	"Chua tang": "Chưa tặng",
+	"Dang xu ly": "Đang xử lý",
+	"Da tang": "Đã tặng",
+}
+TEN_TT_LIEN_HE = {
+	"Chua lien he": "Chưa liên hệ",
+	"Da lien he": "Đã liên hệ",
+	"Khach xac nhan": "Khách đã xác nhận",
+}
+TEN_DIP = {
+	"Tet": "Tết", "Trung thu": "Trung thu", "Giang sinh": "Giáng sinh",
+	"Sinh nhat": "Sinh nhật", "Tri an": "Tri ân", "Khac": "Dịp khác",
+}
+
+
+def da_lien_he(tt):
+	"""Phiếu đã có người liên hệ khách chưa. THUẦN.
+
+	"Khách đã xác nhận" là bước SAU "Đã liên hệ", nên cũng tính là đã liên hệ.
+	Mọi chỗ đếm, lọc, giao việc đều hỏi hàm này, không tự so chuỗi.
+	"""
+	return str(tt or "") in ("Da lien he", "Khach xac nhan")
+
+
+def khop_ngay_giao(ngay_giao, loc, hom_nay):
+	"""Phiếu có rơi vào chip ngày giao đang chọn không. THUẦN.
+
+	loc: "" mọi ngày, "hom_nay", "7_ngay" (từ hôm nay tới hết 7 ngày nữa),
+	"chua_co" chưa chốt ngày. Ngày dạng 'YYYY-MM-DD'.
+	"""
+	import datetime as _dt
+
+	k = str(loc or "")
+	ng = str(ngay_giao or "")[:10]
+	if not k:
+		return True
+	if k == "chua_co":
+		return not ng
+	if not ng:
+		return False
+	hn = str(hom_nay or "")[:10]
+	if k == "hom_nay":
+		return ng == hn
+	if k == "7_ngay":
+		try:
+			a = _dt.date.fromisoformat(hn)
+			b = _dt.date.fromisoformat(ng)
+		except ValueError:
+			return False
+		return 0 <= (b - a).days <= 7
+	return True
+
+
+def tong_dot(phieu, mon_theo_phieu, gia):
+	"""Số bánh và giá trị theo giá bán của một đợt. THUẦN.
+
+	phieu: [{name, huy, don_pancake}], mon_theo_phieu: {name: [{mon, so_luong}]},
+	gia: {mã món: giá bán}. Phiếu huỷ không tính. Món không có giá tính 0 và
+	được đếm ở `thieu_gia` để màn hình nói thật là con số chưa đủ.
+	"""
+	ra = {"so_banh": 0, "gia_tri": 0, "da_len_don": 0, "banh_da_len": 0,
+		"gia_tri_da_len": 0, "thieu_gia": 0, "theo_mon": {}}
+	for p in (phieu or []):
+		if int(p.get("huy") or 0):
+			continue
+		len_roi = bool(str(p.get("don_pancake") or "").strip())
+		if len_roi:
+			ra["da_len_don"] += 1
+		for m in (mon_theo_phieu or {}).get(p.get("name"), []):
+			ma = m.get("mon")
+			try:
+				sl = int(m.get("so_luong") or 0)
+			except (TypeError, ValueError):
+				sl = 0
+			if not ma or sl < 1:
+				continue
+			g = (gia or {}).get(ma)
+			if g is None:
+				ra["thieu_gia"] += 1
+				g = 0
+			ra["so_banh"] += sl
+			ra["gia_tri"] += sl * g
+			ra["theo_mon"][ma] = ra["theo_mon"].get(ma, 0) + sl
+			if len_roi:
+				ra["banh_da_len"] += sl
+				ra["gia_tri_da_len"] += sl * g
+	return ra
 
 XUNG_HO_MD = "Anh/Chị"
 
@@ -199,6 +292,18 @@ TT_DOT = ("Nhap", "Dang chay", "Da dong")
 TEN_TT_DOT = {"Nhap": "Nháp, chưa cho xuất quà", "Dang chay": "Đang chạy", "Da dong": "Đã đóng"}
 
 
+def ma_mau_moi(ten_mau, dip):
+	"""Mã mẫu lời chúc sinh từ dịp và tên, không dấu, chữ hoa. THUẦN."""
+	import unicodedata
+
+	t = unicodedata.normalize("NFD", str(ten_mau or "").replace("đ", "d").replace("Đ", "D"))
+	t = "".join(c for c in t if unicodedata.category(c) != "Mn")
+	t = re.sub(r"[^A-Za-z0-9]+", "-", t).strip("-").upper()[:40]
+	tt = {"Tet": "TET", "Trung thu": "TRUNGTHU", "Giang sinh": "GIANGSINH",
+		"Sinh nhat": "SINHNHAT", "Tri an": "TRIAN"}.get(str(dip or "").strip(), "KHAC")
+	return "LC-%s-%s" % (tt, t or "MAU")
+
+
 def ten_trang_thai_dot(ma):
 	"""Chữ hiển thị của mã trạng thái đợt. THUẦN. Mã lạ trả nguyên mã."""
 	ma = str(ma or "").strip() or "Nhap"
@@ -226,7 +331,7 @@ def chip_tt_dot(ds):
 import frappe
 from frappe.utils import cint, flt, now_datetime, nowdate
 
-from vagabond import sdt_boc
+from vagabond import sdt_boc, tang_qua_don
 
 # Ai được vào phân hệ CRM. Anh Việt chốt 25/08/2026: Marketing và Sales
 # Manager giữ quyền sửa, Sales User lập và sửa phiếu của mình.
@@ -351,11 +456,13 @@ def truoc_khi_luu(doc, method=None):
 	"""Hook validate của Vagabond Tang Qua VIP."""
 	_ap_boc_sdt(doc)
 	_ap_loi_chuc(doc)
+	# v709: phiếu đã lên đơn thì khoá ngày, giờ, địa chỉ, món (mọi đường ghi).
+	tang_qua_don.chan_sua_sau_don(doc)
 
 	# Đóng dấu thời điểm liên hệ. Chỉ đóng khi trạng thái vừa đổi sang Đã
 	# liên hệ, và KHÔNG bao giờ ghi đè dấu cũ: dấu đầu tiên mới trả lời được
 	# câu "phiếu này nằm bao lâu mới có người gọi".
-	if doc.get("tt_lien_he") == "Da lien he" and not doc.get("ngay_lien_he"):
+	if da_lien_he(doc.get("tt_lien_he")) and not doc.get("ngay_lien_he"):
 		doc.ngay_lien_he = now_datetime()
 	if doc.get("tt_tang") == "Da tang" and not doc.get("ngay_tang"):
 		doc.ngay_tang = nowdate()
@@ -405,24 +512,73 @@ def ds_dot():
 	dem = {}
 	for p in frappe.get_all(
 		DT, filters={"dot": ["in", [d["name"] for d in dot]], "huy": 0},
-		fields=["dot", "tt_tang", "tt_lien_he"], limit_page_length=0,
+		fields=["name", "dot", "tt_tang", "tt_lien_he", "don_pancake"], limit_page_length=0,
 	):
-		o = dem.setdefault(p["dot"], {"tong": 0, "da_tang": 0, "da_lh": 0})
+		o = dem.setdefault(p["dot"], {"tong": 0, "da_tang": 0, "da_lh": 0, "phieu": []})
 		o["tong"] += 1
+		o["phieu"].append({"name": p["name"], "huy": 0, "don_pancake": p.get("don_pancake")})
 		if p["tt_tang"] == "Da tang":
 			o["da_tang"] += 1
-		if p["tt_lien_he"] == "Da lien he":
+		if da_lien_he(p["tt_lien_he"]):
 			o["da_lh"] += 1
 
+	# Ngân sách đợt (#644): số bánh và giá trị theo giá bán, đếm lại từ phiếu.
+	tat_ca_phieu = [x["name"] for o in dem.values() for x in o["phieu"]]
+	mon = _mon_theo_phieu(tat_ca_phieu)
+	gia = _gia_ban({m["mon"] for ds in mon.values() for m in ds if m.get("mon")})
 	for d in dot:
-		d.update(dem.get(d["name"], {"tong": 0, "da_tang": 0, "da_lh": 0}))
+		o = dem.get(d["name"], {"tong": 0, "da_tang": 0, "da_lh": 0, "phieu": []})
+		d.update({"tong": o["tong"], "da_tang": o["da_tang"], "da_lh": o["da_lh"]})
+		t = tong_dot(o["phieu"], mon, gia)
+		t.pop("theo_mon", None)
+		d.update(t)
 		d["ten_trang_thai"] = ten_trang_thai_dot(d.get("trang_thai_dot"))
+		d["ten_dip"] = TEN_DIP.get(d.get("dip") or "", d.get("dip") or "")
 		d["ten_tt_ngan"] = TEN_NGAN_TT_DOT.get(str(d.get("trang_thai_dot") or "").strip() or "Nhap", d.get("trang_thai_dot"))
 	return {"ds": dot, "chip_tt": chip_tt_dot(dot)}
 
 
+def _gia_ban(cac_ma):
+	"""{mã món: giá bán} từ danh mục. Món chưa có giá thì KHÔNG có trong tự điển."""
+	if not cac_ma:
+		return {}
+	ra = {}
+	for x in frappe.get_all(
+		"Item", filters={"name": ["in", list(cac_ma)]},
+		fields=["name", "standard_rate"], limit_page_length=0,
+	):
+		if x.get("standard_rate") is not None and flt(x.get("standard_rate")) > 0:
+			ra[x["name"]] = flt(x["standard_rate"])
+	return ra
+
+
+def _ten_nguoi(cac_ma):
+	"""{mã tài khoản: họ tên} để màn hình không in email."""
+	cac_ma = [x for x in set(cac_ma or []) if x]
+	if not cac_ma:
+		return {}
+	return {
+		u["name"]: (u.get("full_name") or u["name"])
+		for u in frappe.get_all(
+			"User", filters={"name": ["in", cac_ma]},
+			fields=["name", "full_name"], limit_page_length=0)
+	}
+
+
+def _anh_mon(cac_ma):
+	cac_ma = [x for x in set(cac_ma or []) if x]
+	if not cac_ma:
+		return {}
+	return {
+		x["name"]: (x.get("image") or "")
+		for x in frappe.get_all(
+			"Item", filters={"name": ["in", cac_ma]},
+			fields=["name", "image"], limit_page_length=0)
+	}
+
+
 @frappe.whitelist()
-def danh_sach(dot=None, loc="", nhom="", tim=""):
+def danh_sach(dot=None, loc="", nhom="", tim="", cua="", ngay=""):
 	"""Phiếu tặng quà trong một đợt, đã lọc, kèm số đếm cho từng chip.
 
 	Đếm chip TRƯỚC khi lọc, để con số trên chip là số thật của cả đợt chứ
@@ -441,31 +597,56 @@ def danh_sach(dot=None, loc="", nhom="", tim=""):
 			"sdt_khach", "sdt_khach_loai", "sdt_nhan", "nguoi_nghe_may",
 			"chinh_chu", "canh_bao_sdt", "dia_chi", "gio_giao",
 			"ghi_chu_van_chuyen", "tt_tang", "tt_lien_he", "ngay_tang",
-			"huy", "ghi_chu", "zns_da_gui"],
+			"huy", "ghi_chu", "zns_da_gui",
+			"ngay_giao", "khung_gio", "nhan_tai_quay", "don_pancake", "don_trang_thai"],
 		order_by="modified desc",
 		limit_page_length=0,
 	)
 	mon_theo_phieu = _mon_theo_phieu([x["name"] for x in tat_ca])
+	anh = _anh_mon([m["mon"] for ds in mon_theo_phieu.values() for m in ds])
+	ten = _ten_nguoi([x.get("khach_cua") for x in tat_ca] + [x.get("nguoi_lam") for x in tat_ca])
+	toi = frappe.session.user
 	for x in tat_ca:
 		x["mon"] = mon_theo_phieu.get(x["name"], [])
 		x["tom_mon"] = ", ".join(
 			"%s x%d" % (m["ten_mon"] or m["mon"], m["so_luong"]) for m in x["mon"]
 		)
+		x["anh_mon"] = anh.get(x["mon"][0]["mon"], "") if x["mon"] else ""
+		x["ten_khach_cua"] = ten.get(x.get("khach_cua") or "", "")
+		x["ten_nguoi_lam"] = ten.get(x.get("nguoi_lam") or "", "")
+		x["ten_tt_tang"] = TEN_TT_TANG.get(x["tt_tang"], x["tt_tang"])
+		x["ten_tt_lien_he"] = TEN_TT_LIEN_HE.get(x["tt_lien_he"], x["tt_lien_he"])
+		x["ngay_giao"] = str(x.get("ngay_giao") or "")[:10]
+		x["co_so_goi"] = 1 if (x.get("sdt_nhan") or x.get("sdt_khach")) else 0
+		x["cua_toi"] = 1 if toi in (x.get("khach_cua"), x.get("nguoi_lam")) else 0
 
 	con = [x for x in tat_ca if not cint(x["huy"])]
+	# Đếm chip TRƯỚC khi lọc, mỗi hàng chip đếm trên cả đợt.
 	dem = {
 		"tat_ca": len(con),
-		"chua_lien_he": sum(1 for x in con if x["tt_lien_he"] != "Da lien he"),
+		"chua_lien_he": sum(1 for x in con if not da_lien_he(x["tt_lien_he"])),
+		"cho_len_don": sum(1 for x in con if x["tt_lien_he"] == "Khach xac nhan"
+			and not x.get("don_pancake") and x["tt_tang"] != "Da tang"),
+		"da_len_don": sum(1 for x in con if x.get("don_pancake") and x["tt_tang"] != "Da tang"),
 		"chua_tang": sum(1 for x in con if x["tt_tang"] != "Da tang"),
 		"da_tang": sum(1 for x in con if x["tt_tang"] == "Da tang"),
 		"sdt_loi": sum(1 for x in con if x["canh_bao_sdt"]),
 		"da_huy": sum(1 for x in tat_ca if cint(x["huy"])),
+		"cua_toi": sum(1 for x in con if x["cua_toi"]),
 	}
+	hom_nay = nowdate()
+	dem_ngay = {kk: sum(1 for x in con if khop_ngay_giao(x["ngay_giao"], kk, hom_nay))
+		for kk in ("hom_nay", "7_ngay", "chua_co")}
 
 	k = (loc or "").strip() or "tat_ca"
 	hien = tat_ca if k == "da_huy" else con
 	if k == "chua_lien_he":
-		hien = [x for x in hien if x["tt_lien_he"] != "Da lien he"]
+		hien = [x for x in hien if not da_lien_he(x["tt_lien_he"])]
+	elif k == "cho_len_don":
+		hien = [x for x in hien if x["tt_lien_he"] == "Khach xac nhan"
+			and not x.get("don_pancake") and x["tt_tang"] != "Da tang"]
+	elif k == "da_len_don":
+		hien = [x for x in hien if x.get("don_pancake") and x["tt_tang"] != "Da tang"]
 	elif k == "chua_tang":
 		hien = [x for x in hien if x["tt_tang"] != "Da tang"]
 	elif k == "da_tang":
@@ -479,6 +660,14 @@ def danh_sach(dot=None, loc="", nhom="", tim=""):
 	if nh:
 		hien = [x for x in hien if (x["phan_loai"] or "") == nh]
 
+	cu = (cua or "").strip()
+	if cu == "toi":
+		hien = [x for x in hien if x["cua_toi"]]
+
+	ng = (ngay or "").strip()
+	if ng:
+		hien = [x for x in hien if khop_ngay_giao(x["ngay_giao"], ng, hom_nay)]
+
 	t = (tim or "").strip().lower()
 	if t:
 		hien = [x for x in hien if t in (x["ten_khach"] or "").lower()
@@ -488,7 +677,7 @@ def danh_sach(dot=None, loc="", nhom="", tim=""):
 
 	# Việc chưa ai gọi lên đầu, rồi tới chưa tặng.
 	hien.sort(key=lambda x: (
-		0 if x["tt_lien_he"] != "Da lien he" else 1,
+		0 if not da_lien_he(x["tt_lien_he"]) else 1,
 		0 if x["tt_tang"] != "Da tang" else 1,
 		x["ten_khach"] or "",
 	))
@@ -503,11 +692,16 @@ def danh_sach(dot=None, loc="", nhom="", tim=""):
 		"dem": dem,
 		"loc": k,
 		"nhom": nh,
+		"cua": cu,
+		"ngay": ng,
+		"dem_ngay": dem_ngay,
 		"tim": t,
 		"chip_nhom": [{"k": a, "so": b} for a, b in
 			sorted(dem_nhom.items(), key=lambda i: -i[1])],
 		"dot": frappe.db.get_value(
-			DT_DOT, ma_dot, ["name", "ten_dot", "trang_thai_dot"], as_dict=1),
+			DT_DOT, ma_dot, ["name", "ten_dot", "trang_thai_dot", "ngan_sach"], as_dict=1),
+		"tong": tong_dot(con, mon_theo_phieu,
+			_gia_ban({m["mon"] for ds in mon_theo_phieu.values() for m in ds if m.get("mon")})),
 	}
 
 
@@ -562,6 +756,37 @@ def doi_trang_thai(ma, truc, gia_tri):
 	frappe.db.commit()
 	return {"ma": doc.name, "tt_tang": doc.tt_tang, "tt_lien_he": doc.tt_lien_he,
 		"ngay_tang": str(doc.ngay_tang or "")[:10]}
+
+
+@frappe.whitelist(methods=["POST"])
+def luu_mau(ten_mau=None, dip=None, noi_dung=None):
+	"""Thêm một mẫu lời chúc ngay từ ô chọn mẫu trên app (#644).
+
+	Trước bản này muốn có mẫu mới phải nhờ người mở Desk. Biến lạ bị hook
+	`_kiem_mau` chặn như khi soạn trên Desk.
+	"""
+	_kiem_quyen("thêm mẫu lời chúc")
+	ten = str(ten_mau or "").strip()
+	nd = str(noi_dung or "").strip()
+	d = str(dip or "").strip()
+	if len(ten) < 3:
+		frappe.throw("Tên mẫu cần ít nhất 3 ký tự, ví dụ Giáng sinh - khách thân.")
+	if not nd:
+		frappe.throw("Chưa có nội dung lời chúc.")
+	if d not in DIP:
+		frappe.throw("Chưa chọn dịp của mẫu.")
+	ma = ma_mau_moi(ten, d)
+	if frappe.db.exists(DT_MAU, ma) or frappe.db.exists(DT_MAU, {"ten_mau": ten}):
+		frappe.throw("Đã có mẫu tên %s rồi. Đặt tên khác để dễ phân biệt." % ten)
+	doc = frappe.new_doc(DT_MAU)
+	doc.ma_mau = ma
+	doc.ten_mau = ten
+	doc.dip = d
+	doc.noi_dung = nd
+	doc.con_dung = 1
+	doc.insert(ignore_permissions=True)
+	frappe.db.commit()
+	return {"ok": 1, "ma": doc.name, "ten_mau": doc.ten_mau, "dip": doc.dip}
 
 
 @frappe.whitelist()
@@ -621,6 +846,12 @@ def danh_muc():
 		"bo_phan": list(BO_PHAN),
 		"tt_tang": list(TT_TANG),
 		"tt_lien_he": list(TT_LIEN_HE),
+		"ten_tt_tang": dict(TEN_TT_TANG),
+		"ten_tt_lien_he": dict(TEN_TT_LIEN_HE),
+		"ten_dip": dict(TEN_DIP),
+		"dip": list(DIP),
+		"khung_gio": list(tang_qua_don.KHUNG_GIO),
+		"bien_mau": list(BIEN_MAU),
 		"bat_zns": _bat_zns(),
 	}
 
@@ -635,6 +866,17 @@ def chi_tiet(ma):
 	d["zns_duoc_gui"] = duoc
 	d["zns_vi_sao"] = cau_chan_zns(vi_sao)
 	d["loi_chuc_in"] = loi_chuc_in(d)
+	ten = _ten_nguoi([d.get("khach_cua"), d.get("nguoi_lam"), d.get("don_boi")])
+	d["ten_khach_cua"] = ten.get(d.get("khach_cua") or "", "")
+	d["ten_nguoi_lam"] = ten.get(d.get("nguoi_lam") or "", "")
+	d["ten_don_boi"] = ten.get(d.get("don_boi") or "", "")
+	d["ngay_giao"] = str(d.get("ngay_giao") or "")[:10]
+	d["thieu_len_don"] = tang_qua_don.thieu_cua(doc)
+	for m in d.get("mon") or []:
+		m["anh"] = ""
+	anh = _anh_mon([m.get("mon") for m in d.get("mon") or []])
+	for m in d.get("mon") or []:
+		m["anh"] = anh.get(m.get("mon") or "", "")
 	return d
 
 
@@ -674,6 +916,7 @@ TRUONG_MAN_GHI = (
 	"khach_cua", "bo_phan_lam", "nguoi_lam",
 	"sdt_khach_tho", "sdt_nhan_tho",
 	"dia_chi", "gio_giao", "ghi_chu_van_chuyen",
+	"ngay_giao", "khung_gio", "nhan_tai_quay",
 	"mau_loi_chuc", "sua_tay", "loi_chuc_sua_tay",
 	"tt_tang", "ngay_tang", "tt_lien_he",
 	"huy", "ly_do_huy", "ghi_chu",
@@ -862,6 +1105,9 @@ O_KHONG_CHEP = (
 	"huy", "ly_do_huy", "hoa_don",
 	"zns_da_gui", "zns_ma_theo_doi", "nguoi_gui_zns",
 	"loi_chuc",
+	# v709: ngày giờ giao và đơn Pancake là của RIÊNG một mùa.
+	"ngay_giao", "khung_gio", "don_pancake", "don_pancake_id",
+	"don_trang_thai", "don_luc", "don_boi",
 )
 
 # Những ô CÓ chép. Liệt kê thẳng chứ không chép cả bản ghi: chép cả bản ghi
@@ -871,7 +1117,7 @@ O_CHEP = (
 	"khach", "ten_khach", "phan_loai", "title_rieng", "don_vi", "hang_khach",
 	"khach_cua", "bo_phan_lam", "nguoi_lam",
 	"sdt_khach_tho", "sdt_nhan_tho",
-	"dia_chi", "gio_giao", "ghi_chu_van_chuyen",
+	"dia_chi", "gio_giao", "ghi_chu_van_chuyen", "nhan_tai_quay",
 	"ghi_chu",
 )
 
