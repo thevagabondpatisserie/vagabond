@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v712
+- Không đổi thao tác: trang chủ, trang bánh theo mùa và trang đặt trước có thêm dòng tiêu đề chính (H1) in sẵn cho Bing và các máy tìm kiếm không chạy JavaScript; khách vào trang không thấy gì khác.
+
 ## v711
 - Dự chi công nợ: soạn đợt theo ngày chi
 - Dự chi công nợ: đợt trả nhà cung cấp ngày 10 và 20

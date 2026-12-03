@@ -131,12 +131,18 @@ def seo_banh(mien="order.thevagabondpatisserie.com", duong="/"):
     d = "/" if d in ("", "banh") else "/" + d
     anh = goc + SEO_ANH
     mo_ta, tieu_de = SEO_MO_TA[:300], nhan.get('dat_banh_e7c59d5a1') or 'Đặt bánh · The Vagabond Pâtisserie'
+    # v712 (anh Việt 03/12/2026, Bing Webmaster báo ba trang thiếu H1): dòng H1 in sẵn
+    # trong HTML máy chủ trả về. Trang dựng bằng JS nên máy không chạy JS trước giờ
+    # không thấy H1 nào; khi JS chạy, tiêu đề của chính màn đó thay vào, giao diện không đổi.
+    h1 = {'/': 'The Vagabond Pâtisserie, tiệm bánh ngọt thủ công tại Sài Gòn',
+          '/dat-truoc': 'Đặt bánh trước tại The Vagabond Pâtisserie'}.get(d, '')
     # v708 (anh Việt 02/12/2026): trang /in-season mang tiêu đề, mô tả của mùa đang
     # chạy (hai ô ở Mùa vụ), để Google hiện đúng "Bánh Giáng sinh..." thay cho "Đặt bánh".
     if d == '/in-season' or d.startswith('/in-season/'):
         from vagabond import mua_vu_web
         s = mua_vu_web.seo_trang_mua()
         tieu_de, mo_ta = s.get('title') or tieu_de, s.get('description') or mo_ta
+        h1 = s.get('h1') or ''
     # Trang một bánh của mùa (/in-season/<mã hoặc khoá thẻ>): tiêu đề, mô tả riêng
     # của bánh đó và canonical về trang /mon/<mã>, để Google không coi các trang
     # này là trùng nhau. Không tìm ra bánh thì giữ chữ của mùa và đường của chính trang.
@@ -150,9 +156,11 @@ def seo_banh(mien="order.thevagabondpatisserie.com", duong="/"):
             m = None
         if m:
             tieu_de, mo_ta, anh, url = gm.tieu_de_trang(m), gm.mo_ta_trang(m), m.get('anh') or anh, gm.duong_cua(m, goc)
+            h1 = m.get('ten') or h1
     return {'description': mo_ta,
             'image': anh,
             'title': tieu_de,
+            'h1': h1,
             'url': url,
             'ld_json': du_lieu_cau_truc(goc, goc + SEO_ANH)}
 

@@ -102,7 +102,10 @@
  </g>
 </svg></div>
 <div class="glow" aria-hidden="true"></div>
-<div id="app"></div>
+{# v712: dòng H1 cho máy tìm kiếm không chạy JS (Bing, AI). Nằm TRONG #app nên khi
+   Vue dựng xong thì tiêu đề của chính màn đó thay vào; ẩn khỏi mắt để lúc đang tải
+   không loé chữ lạ, máy đọc màn hình vẫn đọc được. #}
+<div id="app">{% if seo.h1 %}<h1 style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">{{ seo.h1 | e }}</h1>{% endif %}</div>
 <noscript><p class="wrap" style="padding:40px 0">Trang đặt bánh cần bật JavaScript. Quý khách gọi 0931 224 334 để đặt bánh.</p></noscript>
 <script type="module">
 import {khoiDong} from '/assets/vagabond/web_vue/banh/app.js';
