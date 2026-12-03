@@ -142,7 +142,7 @@ def _mau_lich():
 	la("người ngoài phạm vi không lưu được mẫu nào", kho["ds"], [])
 
 
-@ca("v712 nhắc quên chấm công trên ERPNext thật: công tắc tắt thì không làm gì; bật thì một tin cho hai người cùng ca, dấu đã nhắc ghi xuống dòng lịch; chạy lại KHÔNG nhắc lần hai; người đã duyệt nghỉ không bị nhắc; hết ca chỉ nhắc ra người đã chấm vào, cũng một lần")
+@ca("v712 nhắc quên chấm công trên ERPNext thật: công tắc tắt thì không làm gì; tin không ghi được vào sổ thì gỡ dấu để lượt sau nhắc lại; bật thì một tin cho hai người cùng ca, dấu đã nhắc ghi xuống dòng lịch; chạy lại KHÔNG nhắc lần hai; người đã duyệt nghỉ không bị nhắc; người làm hai ca nối tiếp không bị nhắc ở điểm nối, hết ca sau mới nhắc ra, cũng một lần")
 def _nhac():
 	from vagabond import kenh_zalo
 	tag = uuid.uuid4().hex[:6]
@@ -155,21 +155,30 @@ def _nhac():
 	def ghi(loai, chu_de, td, dong, **kw):
 		tin.append({"td": td, "dong": dong, "ma_tin": kw.get("ma_tin"), "khoa": kw.get("khoa"), "link": kw.get("link"), "loai": loai,
 			"kiem": kw.get("kiem"), "nguon": kw.get("nguon")})
+		return ["tin-gia-%d" % len(tin)]
 
-	with patch.object(cc, "quan_ly_cua", lambda *a, **k: TAT_CA), patch.object(kenh_zalo, "bao_hoac_ghi_loi", ghi):
+	# co_nhom_nhan giả là có nhóm: ca không đọc cài đặt nhóm Zalo thật của site.
+	with patch.object(cc, "quan_ly_cua", lambda *a, **k: TAT_CA), patch.object(kenh_zalo, "bao_hoac_ghi_loi", ghi), \
+			patch.object(kenh_zalo, "co_nhom_nhan", lambda *a, **k: True):
 		with patch.object(cc, "_cd", lambda: bat):
 			ma = [cc._xep_them(nay, "sang-km", n, "d-km")["ma"] for n in nv]
-			for m in ma:
+			# Người thứ nhất làm hai ca nối tiếp (06:00 - 14:30 rồi 14:30 - 21:00).
+			mt = cc._xep_them(nay, "toi-km", nv[0], "d-km")["ma"]
+			for m in ma + [mt]:
 				nen._DA_TAO.append((cc.DT_LICH, m))
 			cc.gui_lich(nay, "d-km", bp)
+			ca_cua = ma + [mt]
 			y = yc._gui(ho[2], "nghi", {"loai_nghi": "pn-km", "lich_ca": ma[2], "ly_do": "Việc nhà"}, bay_gio="%s 04:00:00" % nay)
 			nen._DA_TAO.append((yc.DT, y["ma"]))
 			frappe.db.set_value(yc.DT, y["ma"], "trang_thai", yc.DA_DUYET)
 		with patch.object(cc, "_cd", lambda: tat):
-			la("công tắc tắt", (cc.nhac_quen_cham(chi_ma=ma, bay_gio="%s 06:20:00" % nay), tin), ({"nhac": 0}, []))
+			la("công tắc tắt", (cc.nhac_quen_cham(chi_ma=ca_cua, bay_gio="%s 06:20:00" % nay), tin), ({"nhac": 0}, []))
 		with patch.object(cc, "_cd", lambda: bat):
-			la("06:10 chưa tới giờ nhắc", cc.nhac_quen_cham(chi_ma=ma, bay_gio="%s 06:10:00" % nay), {"nhac": 0})
-			la("06:20 nhắc hai người (người đã duyệt nghỉ thì không)", cc.nhac_quen_cham(chi_ma=ma, bay_gio="%s 06:20:00" % nay), {"nhac": 2})
+			la("06:10 chưa tới giờ nhắc", cc.nhac_quen_cham(chi_ma=ca_cua, bay_gio="%s 06:10:00" % nay), {"nhac": 0})
+			with patch.object(kenh_zalo, "bao_hoac_ghi_loi", lambda *a, **k: []):
+				la("tin không ghi được vào sổ: không tính là đã nhắc", cc.nhac_quen_cham(chi_ma=ca_cua, bay_gio="%s 06:20:00" % nay), {"nhac": 0})
+			la("và dấu đã nhắc được gỡ để lượt sau nhắc lại", [int(frappe.db.get_value(cc.DT_LICH, m, "nhac_vao") or 0) for m in ma], [0, 0, 0])
+			la("06:20 nhắc hai người (người đã duyệt nghỉ thì không)", cc.nhac_quen_cham(chi_ma=ca_cua, bay_gio="%s 06:20:00" % nay), {"nhac": 2})
 			la("một tin", len(tin), 1)
 			la("tiêu đề và mã tin", (tin[0]["td"], tin[0]["ma_tin"], tin[0]["loai"]), ("2 người chưa chấm vào Sáng Kiểm Thử (vào ca 06:00)", "ns_quen_cham", "viec"))
 			dung("tin có đủ hai tên, không có người nghỉ", all(any(h.ho_ten in d for d in tin[0]["dong"]) for h in ho[:2])
@@ -183,12 +192,16 @@ def _nhac():
 				la("08:00 còn người chưa vào: tin vẫn gửi", cc.con_quen_cham(tin[0]["nguon"]), True)
 			with patch.object(cc, "_bay_gio", lambda: cc.luc("%s 15:00:00" % nay)):
 				la("ca đã hết: tin nhắc vào bị bỏ", cc.con_quen_cham(tin[0]["nguon"]), False)
-			la("chạy lại không nhắc lần hai", (cc.nhac_quen_cham(chi_ma=ma, bay_gio="%s 06:25:00" % nay), len(tin)), ({"nhac": 0}, 1))
+			la("chạy lại không nhắc lần hai", (cc.nhac_quen_cham(chi_ma=ca_cua, bay_gio="%s 06:25:00" % nay), len(tin)), ({"nhac": 0}, 1))
 			frappe.db.set_value(cc.DT_LICH, ma[0], "vao_luc", "%s 06:30:00" % nay)
-			la("hết ca: chỉ nhắc ra người đã chấm vào", (cc.nhac_quen_cham(chi_ma=ma, bay_gio="%s 14:50:00" % nay), len(tin)), ({"nhac": 1}, 2))
-			la("tin nhắc ra", tin[1]["td"], "1 người chưa chấm ra Sáng Kiểm Thử (hết ca 14:30)")
-			la("nhắc ra cũng một lần", (cc.nhac_quen_cham(chi_ma=ma, bay_gio="%s 14:55:00" % nay), len(tin),
-				[int(frappe.db.get_value(cc.DT_LICH, m, "nhac_ra") or 0) for m in ma]), ({"nhac": 0}, 2, [1, 0, 0]))
+			la("14:50 điểm nối hai ca: người đang làm nối không bị nhắc ra ca sáng, không bị nhắc vào ca tối",
+				(cc.nhac_quen_cham(chi_ma=ca_cua, bay_gio="%s 14:50:00" % nay), len(tin)), ({"nhac": 0}, 1))
+			la("21:20 hết ca tối chưa chấm ra: nhắc ra ca tối", (cc.nhac_quen_cham(chi_ma=ca_cua, bay_gio="%s 21:20:00" % nay), len(tin)), ({"nhac": 1}, 2))
+			la("tin nhắc ra", tin[1]["td"], "1 người chưa chấm ra Tối Kiểm Thử (hết ca 21:00)")
+			la("nhắc ra cũng một lần, dấu nằm ở ca tối", (cc.nhac_quen_cham(chi_ma=ca_cua, bay_gio="%s 21:25:00" % nay), len(tin),
+				[int(frappe.db.get_value(cc.DT_LICH, m, "nhac_ra") or 0) for m in ca_cua]), ({"nhac": 0}, 2, [0, 0, 0, 1]))
+			with patch.object(cc, "_bay_gio", lambda: cc.luc("%s 21:30:00" % nay)):
+				la("tin nhắc ra ca tối bị giữ qua giờ im: 21:30 vẫn còn việc", cc.con_quen_cham(tin[1]["nguon"]), True)
 			dung("hai tin mang hai khoá khác nhau", tin[0]["khoa"] != tin[1]["khoa"])
 
 

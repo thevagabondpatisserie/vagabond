@@ -122,6 +122,39 @@ def _nhac_thuan():
 	la("lưu được 30 phút và công tắc", cc.kiem_cai_dat({"nhac_sau_phut": "30", "nhac_quen_cham": 1}, {})[1], {"nhac_sau_phut": 30, "nhac_quen_cham": 1})
 
 
+@ca("v712 Codex #649 ca nối tiếp: người làm hai ca liền nhau chỉ chấm vào ca đầu và chấm ra cuối ca sau, nên ở điểm nối KHÔNG nhắc chưa ra ca đầu lẫn chưa vào ca sau; hết ca sau mà chưa chấm ra thì nhắc ra ca sau; không vào ca đầu thì vẫn nhắc vào ca sau; tắt nối tiếp, ca sau được duyệt nghỉ, hai ca cách nhau thì xét riêng từng ca")
+def _nhac_noi_tiep():
+	cd = cc.lay_cai_dat({"nhac_quen_cham": 1, "nhac_sau_phut": 15})
+	c1 = _r(name="L1", vao_luc="2026-12-01 06:00:00")
+	c2 = _r(name="L2", gio_vao="14:30", gio_ra="21:00", ca="toi")
+
+	def nhac(ds, gio, cd_=cd, nghi=None):
+		ch = cc.chuoi_noi(ds, cd_, nghi)
+		return {r["name"]: cc.can_nhac(r, cd_, gio, (nghi or {}).get(r["name"]), *ch.get(r["name"], (False, False))) for r in ds}
+
+	la("chuỗi: ca đầu có ca nối sau, ca sau đang làm từ ca trước", cc.chuoi_noi([c2, c1], cd), {"L1": (False, True), "L2": (True, False)})
+	la("14:50 điểm nối: không nhắc gì", nhac([c1, c2], "2026-12-01 14:50:00"), {"L1": [], "L2": []})
+	la("21:20 hết ca sau chưa chấm ra: nhắc ra ca sau", nhac([c1, c2], "2026-12-01 21:20:00"), {"L1": [], "L2": ["ra"]})
+	xong = [dict(c1, ra_luc="2026-12-01 14:30:00"), dict(c2, vao_luc="2026-12-01 14:30:00", ra_luc="2026-12-01 21:02:00")]
+	la("đã chấm ra cuối ca sau (hệ thống tự đóng ca đầu): không nhắc", nhac(xong, "2026-12-01 21:20:00"), {"L1": [], "L2": []})
+	chua = [_r(name="L1"), c2]
+	la("không vào ca đầu: 06:20 nhắc vào ca đầu", nhac(chua, "2026-12-01 06:20:00"), {"L1": ["vao"], "L2": []})
+	la("không vào ca đầu: 14:50 vẫn nhắc vào ca sau", nhac(chua, "2026-12-01 14:50:00"), {"L1": [], "L2": ["vao"]})
+	tat = cc.lay_cai_dat({"nhac_quen_cham": 1, "nhac_sau_phut": 15, "noi_tiep": 0})
+	la("tắt nối tiếp: xét riêng từng ca", nhac([c1, c2], "2026-12-01 14:50:00", tat), {"L1": ["ra"], "L2": ["vao"]})
+	la("ca sau đã duyệt nghỉ: nhắc ra ca đầu", nhac([c1, c2], "2026-12-01 14:50:00", cd, {"L2": "Phép năm"}), {"L1": ["ra"], "L2": []})
+	xa = dict(c2, gio_vao="15:30")
+	la("hai ca cách nhau một giờ: nhắc ra ca đầu như thường", nhac([c1, xa], "2026-12-01 14:50:00")["L1"], ["ra"])
+	la("ca sau bị huỷ khỏi lịch: không nối", cc.chuoi_noi([c1, dict(c2, trang_thai=cc.HUY)], cd), {"L1": (False, False)})
+	ba = [c1, c2, _r(name="L3", gio_vao="21:00", gio_ra="23:00", ca="dem")]
+	la("ba ca liền: chỉ nhắc ra ở ca cuối", (nhac(ba, "2026-12-01 21:20:00"), nhac(ba, "2026-12-01 23:20:00")),
+		({"L1": [], "L2": [], "L3": []}, {"L1": [], "L2": [], "L3": ["ra"]}))
+	# Tin bị giữ qua giờ im dùng cùng luật.
+	la("tin nhắc vào ca sau của người đang làm nối: bỏ", cc.con_can_nhac("vao", c2, "2026-12-01 15:00:00", True, False), False)
+	la("tin nhắc ra ca đầu khi còn ca nối sau: bỏ", cc.con_can_nhac("ra", c1, "2026-12-01 15:00:00", False, True), False)
+	la("tin nhắc ra ca sau của người làm nối: còn gửi", cc.con_can_nhac("ra", c2, "2026-12-01 21:30:00", True, False), True)
+
+
 @ca("v712 tin nhắc quên chấm: một tin cho cả nhóm cùng ca và cùng đầu, có số người, tên ca, giờ, tên từng người kèm bộ phận, việc cần làm; hơn 20 người thì gộp phần còn lại; tin có trong danh mục Tin nhận của nhóm Zalo và trùng bản trên Cài đặt")
 def _tin_nhac():
 	ds = [{"ho_ten": "Nhân Viên Mẫu %d" % i, "ten_bo_phan": "Bếp", "ten_ca": "Ca sáng", "gio_vao": "06:00", "gio_ra": "14:30"} for i in range(3)]

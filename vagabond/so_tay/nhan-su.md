@@ -695,4 +695,5 @@ Từ khoá: nhắc quên chấm công, quên chấm vào, quên chấm ra, tin z
 - Mặc định đang tắt. Chưa có nhóm nào tích tin thì không ai nhận được.
 - Tới giờ ca cộng số phút chờ mà chưa chấm vào, hoặc hết ca cộng số phút chờ mà chưa chấm ra: một tin cho cả nhóm cùng ca, có tên từng người.
 - Mỗi ca nhắc một lần cho mỗi đầu. Người đã duyệt nghỉ ca đó không bị nhắc.
+- Người làm hai ca nối tiếp không bị nhắc ở giữa hai ca; hết ca sau chưa chấm ra mới nhắc.
 - Tin theo giờ im của nhóm Zalo.

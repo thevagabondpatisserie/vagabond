@@ -1211,6 +1211,15 @@ def bao(loai, chu_de, tieu_de, dong=None, link=None, khoa=None, nguoi=None, han=
 		frappe.log_error("Chưa ghi được tin Zalo loại %s." % loai, "kenh_zalo: bao loi")
 
 
+def co_nhom_nhan(loai, chu_de, ma_tin=None):
+	"""Kênh đang bật và có ít nhất một nhóm nhận loại tin này. Đọc cài đặt hỏng thì coi như chưa có
+	nhóm. Nơi gọi dùng để phân biệt "bao() trả rỗng vì không ai nhận" với "ghi tin hỏng" (v712)."""
+	try:
+		return bool(_bat()) and bool(chon_nhom(_cac_nhom(), loai, chu_de, ma_tin))
+	except Exception:
+		return False
+
+
 def bao_hoac_ghi_loi(loai, chu_de, tieu_de, dong=None, **kw):
 	"""Như bao(), cho tin chỉ có MỘT dịp báo (hook lúc tạo phiếu, nhịp lịch): không
 	nhóm nào nhận thì để lại Error Log hành động được, nêu tên tin và chứng từ
@@ -1220,11 +1229,7 @@ def bao_hoac_ghi_loi(loai, chu_de, tieu_de, dong=None, **kw):
 		# v604: nhịp lặp (23:55, 2h, 8h25) gọi lại cùng khoá thì bao() trả rỗng vì tin
 		# đã nằm trong sổ, không phải vì thiếu nhóm. Chỉ ghi lỗi khi thật sự không có
 		# nhóm nào nhận; đọc cài đặt hỏng thì coi như chưa có nhóm (thà báo thừa).
-		try:
-			co_nhom = bool(_bat()) and bool(chon_nhom(_cac_nhom(), loai, chu_de, kw.get("ma_tin")))
-		except Exception:
-			co_nhom = False
-		if co_nhom:
+		if co_nhom_nhan(loai, chu_de, kw.get("ma_tin")):
 			return ten
 		t, loi = chu_chua_nhom(loai, chu_de, kw.get("nguon"), kw.get("ma_tin"))
 		try:
