@@ -466,16 +466,16 @@ async function tcDungHtml(can) {
       (coQuyenHRM() ? card('📊', 'Duyệt KPI và hoa hồng',
         'Chấm điểm theo kỳ tháng, tính hoa hồng bậc thang, duyệt ba cấp rồi đẩy sang đề nghị chi',
         0, 'KPI') +
-      card('🎯', 'Bảng chỉ tiêu và bậc hoa hồng',
-        'Trọng số từng vai, sàn, mốc, trần và ô thử tính trước khi chốt', 0, 'KPICD') : '') +
-      (ccDy ? card('✅', 'Duyệt', 'Mọi yêu cầu chờ duyệt ở một danh sách: nghỉ, đi muộn, đổi ca, bổ sung công, ca phát sinh', +ccTt.cho_duyet || 0, 'NSDY') : '') +
+      '' : '') +
+      (ccDy ? card('✅', 'Cấp quản lý duyệt đơn', 'Mọi yêu cầu chờ duyệt ở một danh sách: nghỉ, đi muộn, đổi ca, bổ sung công, ca phát sinh', +ccTt.cho_duyet || 0, 'NSDY') : '') +
       (ccXl ? card('🗓️', 'Xếp lịch', 'Xếp ca theo tuần, nhận ca nhân viên đăng ký, chép tuần trước, gửi lịch', +ccTt.dang_ky || 0, 'NSXL') : '') +
-      (ccBc ? card('📋', 'Bảng chấm công', 'Hôm nay ai vào, ai trễ; bảng công tháng, khoá kỳ, xuất gửi Phòng Nhân sự', 0, 'NSBC') : '') +
+      (ccBc ? card('📋', 'Bảng chấm công', 'Hôm nay ai vào, ai trễ; bảng công tháng, khoá kỳ, xuất Excel', 0, 'NSBC') : '') +
+      /* v712 (anh Việt 03/12): báo cáo tổng quan cho Kế toán và giám đốc. */
+      (coQuyenCaiDatNs() ? card('📈', 'Báo cáo nhân sự', 'Quân số, người mới, nghỉ việc, giờ công, đi muộn, phép, thử việc sắp hết; xuất Excel', 0, 'NSBAO') : '') +
       (nvXem ? card('🗂️', 'Nhân viên', 'Danh sách nhân viên, chuyển hồ sơ từ iPOS HRM, thử việc, đánh giá thử việc và hồ sơ nhân sự', 0, 'NSNV') : '') +
       /* v699: Cài đặt nhân sự, chỉ Kế toán và giám đốc (máy chủ chặn ở onboard._kiem_cai_dat). */
-      (coQuyenCaiDatNs() ? card('⚙️', 'Cài đặt nhân sự', 'Email Phòng Nhân sự, mặc định onboard, mục hồ sơ, tiêu chí đánh giá thử việc', 0, 'NSCD') +
-        card('🕘', 'Cài đặt chấm công', 'Điểm làm, ca làm việc, loại nghỉ, bộ phận, cách kiểm khi chấm', 0, 'NSCDC') +
-        card('🔐', 'Quyền nhân sự', 'Gán cho từng người nút Duyệt, Xếp lịch, Bảng chấm công, Nhân viên', 0, 'NSQ') : '') + '</div>';
+      /* v712 (anh Việt 03/12): bốn ô cài đặt gom về một ô, bên trong chia nhóm và có ô tìm. */
+      (coQuyenCaiDatNs() ? card('⚙️', 'Cài đặt nhân sự', 'Một chỗ cho mọi cài đặt: hồ sơ, điểm làm, ca, chấm công, nghỉ, bộ phận, quyền, hoa hồng', 0, 'NSCD') : '') + '</div>';
   }
   /* v701: người có hồ sơ nhân sự (người mới sau onboard) thấy ô của mình; số trên ô là
      1 khi hồ sơ còn chờ chính người đó điền hoặc sửa. */
@@ -487,6 +487,7 @@ async function tcDungHtml(can) {
       card('🕘', 'Chấm công', 'Vào ca, ra ca bằng một nút', 0, 'NSCC') +
       card('📅', 'Lịch làm việc', 'Ca tuần này, xin nghỉ, đi muộn, về sớm, đổi ca, bổ sung công', 0, 'NSLV') +
       card('📝', 'Đăng ký ca', 'Chọn ca muốn làm tuần sau, người phụ trách nhận vào lịch', 0, 'NSDK') +
+      card('💰', 'Phiếu hoa hồng của tôi', 'Số hoa hồng đang chạy trong tháng, kèm từng dòng tính', 0, 'HHTOI') +
       (S.hoSoNv ? card('🪪', 'Hồ sơ nhân sự của tôi', 'Thông tin cơ bản, căn cước, tài khoản nhận lương, học vấn và giấy tờ · ' + (S.hoSoNv.nhan || [''])[0], hsCan, 'HSNS') : '') + '</div>';
   }
   html += '<div class="sec">KPI của tôi</div><div class="card">' +
@@ -838,7 +839,7 @@ var VGB_NHOM = [
   /* Nhan su (anh Viet chot 01/09/2026). Nhom nay CHI hien voi quan ly, ke
      toan va giam doc - dieu kien coQuyenHRM() dung o scrHome. O "KPI cua
      toi" thi nguoc lai, ai cung vao duoc, vi do la diem cua chinh ho. */
-  { k: 'NS', ten: 'Nhân sự', icon: '👥', keys: ['TD', 'KPI', 'KPICD', 'KPITOI', 'HHGT', 'NSNV', 'NSCD', 'HSNS', 'NSCC', 'NSLV', 'NSDY', 'NSXL', 'NSBC', 'NSCDC', 'NSDK', 'NSQ'] },
+  { k: 'NS', ten: 'Nhân sự', icon: '👥', keys: ['TD', 'KPI', 'KPICD', 'KPITOI', 'HHGT', 'NSNV', 'NSCD', 'HSNS', 'NSCC', 'NSLV', 'NSDY', 'NSXL', 'NSBC', 'NSCDC', 'NSDK', 'NSQ', 'NSBAO', 'HHTOI'] },
   /* Danh mục nằm ngay trên Cài đặt (anh Việt chốt 18/08/2026). Khoá của
      các ô mang tiền tố DM: nên vgbGo bắt bằng MỘT nhánh tiền tố, không phải
      16 nhánh chép tay. */
@@ -2200,6 +2201,8 @@ var VGB_DUONG = {
   'phuong-thuc-thanh-toan': 'CDPT',
   'quy-tien-mat-cong-ty': 'TCQUY',
   'quyen-nhan-su': 'NSQ',
+  'bao-cao-nhan-su': 'NSBAO',
+  'hoa-hong-cua-toi': 'HHTOI',
   'quyen-quay': 'CDQQ',
   'san-xuat': 'MFG',
   'sepay': 'CDSE',
@@ -2480,7 +2483,9 @@ function vgbGo(k) {
   if (k.indexOf('DM:') === 0) return kgMo(k.slice(3));
   if (k === 'DNC') return go(scrTTNB);
   if (k === 'TD') return go(scrTuyenDung);
-  if (k === 'NSCD') return go(scrNsCaiDat);
+  if (k === 'NSCD') return go(scrNsCdGom);
+  if (k === 'NSBAO') return go(scrNsBaoCao);
+  if (k === 'HHTOI') return go(scrHhToi);
   if (k === 'HSNS') return go(function () { return scrHsns(); });
   if (k === 'NSNV') return go(scrNv);
   if (k === 'NSCC') return go(scrCc);
