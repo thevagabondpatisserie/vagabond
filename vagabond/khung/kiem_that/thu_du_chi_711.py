@@ -7,7 +7,7 @@ Cách ly (luật bench #592): đợt dựng tay, CHỈ gồm hoá đơn của ca
 kiểm chứng minh các đợt, các hồ sơ thanh toán khác của site giữ nguyên.
 """
 import frappe
-from frappe.utils import add_days, now_datetime, today
+from frappe.utils import add_days, getdate, now_datetime, today
 
 from vagabond import du_chi, ho_so_tt as hs, lich_du_chi, phan_bo_app
 from vagabond.khung.kiem_that.nen import _DA_TAO, ca, dung, la
@@ -81,8 +81,9 @@ def _chot_ra_app_nhap():
 	la("một hoá đơn một đợt: hoá đơn vẫn thuộc đợt này", du_chi._hd_trong_dot_khac("", [hd.name]).get(hd.name), dot.name)
 	# Lịch dự chi dùng đúng hàm này (ca khung chốt _dot_dong gọi du_chi.dong_dot_giu). Ghép lịch
 	# THUẦN từ dòng của ca: 6 triệu ngày đợt là kế hoạch đã duyệt, 4 triệu còn lại dời đợt kế.
-	muc = lich_du_chi.ghep_muc(today(), add_days(today(), 60),
-		[{"hoa_don": hd.name, "ncc": hd.supplier, "ten_ncc": hd.supplier_name, "co_the_tra": 10000000, "han": today()}], giu, [], [], [], set())
+	hom = getdate(today())
+	muc = lich_du_chi.ghep_muc(hom, add_days(hom, 60),
+		[{"hoa_don": hd.name, "ncc": hd.supplier, "ten_ncc": hd.supplier_name, "co_the_tra": 10000000, "han": hom}], giu, [], [], [], set())
 	la("Lịch dự chi vẫn có 6 triệu của đợt, không quay về đề xuất cả 10 triệu", sorted((x["nguon"], float(x["so_tien"])) for x in muc), [("dot", 6000000.0), ("may", 4000000.0)])
 	# Thu mua gửi duyệt APP: từ đây phan_bo_app giữ, dòng đợt thôi giữ (không đếm hai lần).
 	app.trang_thai = hs.TT_CHO_FIN
