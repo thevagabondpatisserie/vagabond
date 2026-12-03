@@ -415,6 +415,20 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
       [{ vi_do: 10.77, kinh_do: 106.7 }, { vi_do: 10.77, kinh_do: 106.7 }, null, null]);
   });
 
+  await ca('v712 Codex #649: mở nhóm Bộ phận từ ô Cài đặt nhân sự gom (không qua màn Cài đặt chấm công) vẫn nạp danh sách bộ phận và người; dòng có đúng số người; chạm bộ phận mở được màn sửa', async function () {
+    var BP = { bo_phan: [{ ma: 'BP1 - TV', ten: 'Phục vụ', dung: 1, so_nguoi: 1 }, { ma: 'BP2 - TV', ten: 'Pha chế', dung: 1, so_nguoi: 0 }],
+      nguoi: [{ k: 'E:EMP-1', ten: 'Nhân Viên A', bo_phan: 'BP1 - TV', ten_bo_phan: 'Phục vụ', loai: 'nv' }] };
+    TRA_THEO = { 'vagabond.cham_cong.cai_dat_xem': CD6(), 'vagabond.cham_cong.ds_nguoi': [{ ma: 'ql@example.com', ten: 'Quản Lý Mẫu' }], 'vagabond.bo_phan_ns.ds': BP };
+    var m = dungMoi(['Accounts Manager']);
+    m.g.nsgMoCdc('bp'); await tick(); await tick(); await tick(); await tick();
+    bang('đã nạp bộ phận và người chọn được', [goiCua(m, 'vagabond.bo_phan_ns.ds').length, goiCua(m, 'vagabond.cham_cong.ds_nguoi').length], [1, 1]);
+    dung('có nút Thêm bộ phận, dòng có số người', !!q(m, '[data-cdcbpthem]') && chu(m.khung).indexOf('1 người') >= 0);
+    bam(q(m, '[data-cdcbp="BP1 - TV"]')); await tick();
+    dung('chạm bộ phận mở màn sửa, thấy người thuộc bộ phận', m.g._t === 'Phục vụ' && chu(m.khung).indexOf('Nhân Viên A') >= 0);
+    m.g.nsgMoCdc('ca'); await tick(); await tick();
+    bang('nhóm khác không gọi thêm danh sách bộ phận', goiCua(m, 'vagabond.bo_phan_ns.ds').length, 1);
+  });
+
   await ca('v706 Bộ phận: nút Thêm bộ phận; sửa tên, người phụ trách, thêm và bỏ người; Lưu gọi bo_phan_ns.luu với đủ người rồi lưu người phụ trách theo mã mới', async function () {
     var BP = { bo_phan: [{ ma: 'BP1 - TV', ten: 'Phục vụ', dung: 1, so_nguoi: 1 }, { ma: 'BP2 - TV', ten: 'Pha chế', dung: 1, so_nguoi: 0 }],
       nguoi: [{ k: 'E:EMP-1', ten: 'Nhân Viên A', bo_phan: 'BP1 - TV', ten_bo_phan: 'Phục vụ', loai: 'nv' },

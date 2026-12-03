@@ -267,6 +267,16 @@ function cdcGoiNhom(st, nhom) {
   return { sua_sau_tuan_ngay: st.sua_sau_tuan_ngay, sua_sau_khoa_ngay: st.sua_sau_khoa_ngay };
 }
 
+/* MỘT bước chuẩn bị cho mọi lối vào một nhóm (màn Cài đặt chấm công và ô Cài đặt nhân sự gom, v712 Codex #649):
+   đặt nhóm, bỏ dòng đang sửa, và nạp dữ liệu riêng của nhóm Bộ phận (danh sách bộ phận, người chọn được). */
+async function cdcMoNhom(nhom) {
+  var s = cdcS;
+  s.nhom = nhom; s.sua = null; s.i = -1;
+  if (nhom === 'bp') {
+    if (!cdcNguoi) { try { cdcNguoi = await api('vagabond.cham_cong.ds_nguoi', {}); } catch (er) { cdcNguoi = []; } }
+    try { cdcBp = await api('vagabond.bo_phan_ns.ds', {}); } catch (er) { cdcBp = null; toast(errMsg(er), 5000); }
+  }
+}
 async function cdcBam(e) {
   var t, s = cdcS, k = document.querySelector('#vgbBody') || document;
   var sw = e.target.closest('[data-cdcb]');
@@ -278,11 +288,7 @@ async function cdcBam(e) {
     return;
   }
   if ((t = e.target.closest('[data-cdcnhom]'))) {
-    s.nhom = t.getAttribute('data-cdcnhom'); s.sua = null; s.i = -1;
-    if (s.nhom === 'bp') {
-      if (!cdcNguoi) { try { cdcNguoi = await api('vagabond.cham_cong.ds_nguoi', {}); } catch (er) { cdcNguoi = []; } }
-      try { cdcBp = await api('vagabond.bo_phan_ns.ds', {}); } catch (er) { cdcBp = null; toast(errMsg(er), 5000); }
-    }
+    await cdcMoNhom(t.getAttribute('data-cdcnhom'));
     go(scrCdcNhom); return;
   }
   if (s.sua && s.sua._mot) {

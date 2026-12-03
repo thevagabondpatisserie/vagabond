@@ -139,7 +139,7 @@ async function bcBam(e) {
     catch (er) { toast(errMsg(er), 5000); }
     return;
   }
-  if (e.target.closest('[data-bcxuatngay]')) { nsXuat('cong_ngay', { ngay: kq.ngay }); return; }
+  if (e.target.closest('[data-bcxuatngay]')) { nsXuat('cong_ngay', { ngay: kq.ngay, chi: bcLocNgay(kq.dong || [], bcS.loc).map(function (r) { return r.ma; }) }); return; }
   if (e.target.closest('[data-bcxuat]')) {
     try {
       var x2 = await api('vagabond.cham_cong.xuat', { thang: kq.thang });

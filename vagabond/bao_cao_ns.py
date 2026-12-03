@@ -192,6 +192,21 @@ def bao_cao_xuat(bc):
 	return ra
 
 
+CHI_TOI_DA = 5000
+
+
+def loc_theo_chi(dong, chi, khoa):
+	"""THUẦN: giữ đúng các dòng màn đang hiện. chi: danh sách khoá app gửi lên (None là không lọc,
+	danh sách rỗng là màn đang không có dòng nào). Chỉ THU HẸP tập dòng máy chủ đã lọc theo quyền,
+	không bao giờ thêm dòng: khoá lạ bị bỏ qua. Trả (lỗi, dòng)."""
+	if chi is None:
+		return "", list(dong or [])
+	if not isinstance(chi, list) or len(chi) > CHI_TOI_DA:
+		return "Danh sách dòng cần xuất không đúng.", []
+	giu = {str(x) for x in chi}
+	return "", [d for d in dong or [] if str(d.get(khoa)) in giu]
+
+
 def loc_bo_phan(dong, loc):
 	"""THUẦN: lọc dòng bộ phận như chip trên màn (can: đỏ hoặc vàng; on: xanh)."""
 	if loc == "can":
@@ -278,6 +293,13 @@ def _tep(dong, ten_tep, ten_trang):
 	return {"ten": ten_tep, "tep": base64.b64encode(make_xlsx(dong, ten_trang).getvalue()).decode(), "so_dong": max(0, len(dong) - 2)}
 
 
+def _chi(dong, ts, khoa):
+	loi, ra = loc_theo_chi(dong, ts.get("chi"), khoa)
+	if loi:
+		frappe.throw(loi)
+	return ra
+
+
 LOAI_XUAT = ("cong_ngay", "nhan_vien", "lich_tuan", "don_da_duyet", "bao_cao")
 
 
@@ -291,14 +313,14 @@ def xuat_excel(loai=None, tham_so=None):
 	from vagabond.onboard import _ten_bp
 	if loai == "cong_ngay":
 		kq = cc.bang_cong("hom_nay", ts.get("ngay"))
-		for d in kq["dong"]:
+		dong = _chi(kq["dong"], ts, "ma")
+		for d in dong:
 			d["ten_bo_phan"] = _ten_bp(d["bo_phan"]) if d.get("bo_phan") else ""
-		return _tep(bang_ngay_xuat(kq["dong"], kq["ngay"]), "cham-cong-%s.xlsx" % kq["ngay"], "Cham cong ngay")
+		return _tep(bang_ngay_xuat(dong, kq["ngay"]), "cham-cong-%s.xlsx" % kq["ngay"], "Cham cong ngay")
 	if loai == "nhan_vien":
 		from vagabond import thu_viec
 		kq = thu_viec.nhan_vien()
-		dong = [d for d in kq["dong"] if not ts.get("nhom") or d.get("nhom") == ts["nhom"]]
-		return _tep(nhan_vien_xuat(dong, kq["hom_nay"]), "nhan-vien-%s.xlsx" % kq["hom_nay"], "Nhan vien")
+		return _tep(nhan_vien_xuat(_chi(kq["dong"], ts, "k"), kq["hom_nay"]), "nhan-vien-%s.xlsx" % kq["hom_nay"], "Nhan vien")
 	if loai == "lich_tuan":
 		kq = cc.xep_lich_xem(ts.get("tuan"), ts.get("diem"), ts.get("bo_phan"))
 		ten_diem = next((d["ten"] for d in kq["ds_diem"] if d["ma"] == kq["diem"]), "")
@@ -307,14 +329,11 @@ def xuat_excel(loai=None, tham_so=None):
 			"lich-tuan-%s.xlsx" % kq["tuan"], "Lich tuan")
 	if loai == "don_da_duyet":
 		from vagabond import yeu_cau_ns as yc
-		hn = cc._hom_nay()
-		tu = cc.ngay(ts.get("tu")) or cc.dau_thang(hn)
-		den = cc.ngay(ts.get("den")) or hn
-		if den < tu or (den - tu).days > 124:
-			frappe.throw("Chọn khoảng ngày tối đa bốn tháng.")
-		kq = yc.ds_duyet("da_duyet", str(tu), str(den))
-		dong = [d for d in kq["dong"] if d["tt"] == yc.DA_DUYET and tu <= cc.ngay(d["ngay"]) <= den
-			and (not ts.get("nhom") or d.get("nhom") == ts["nhom"])]
+		# Cùng khoảng ngày mặc định với màn (ds_duyet không tham số), rồi giữ đúng các đơn đang hiện.
+		kq = yc.ds_duyet("da_duyet")
+		dong = _chi([d for d in kq["dong"] if d["tt"] == yc.DA_DUYET], ts, "ma")
+		ngay_ds = sorted(cc.ngay(d["ngay"]) for d in dong if cc.ngay(d["ngay"])) or [cc._hom_nay()]
+		tu, den = ngay_ds[0], ngay_ds[-1]
 		return _tep(don_xuat(dong, tu, den, {d["bo_phan"]: _ten_bp(d["bo_phan"]) for d in dong if d.get("bo_phan")}),
 			"don-da-duyet-%s-%s.xlsx" % (tu, den), "Don da duyet")
 	_kiem_kt_gd()

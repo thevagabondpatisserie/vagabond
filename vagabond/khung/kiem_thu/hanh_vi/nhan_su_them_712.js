@@ -42,7 +42,7 @@ async function xuat(mayChu) {
 (async function () {
   var go = function () {}, scrNsCaiDat = 1, scrQuyenNs = 1, scrKPICau = 1, scrXepLich = 1, nsgMoCdc = function () {};
   var NSG = new Function('go', 'scrNsCaiDat', 'scrQuyenNs', 'scrKPICau', 'scrXepLich', 'nsgMoCdc', catBien('NSG_NHOM') + 'return NSG_NHOM;')(go, scrNsCaiDat, scrQuyenNs, scrKPICau, scrXepLich, nsgMoCdc);
-  var f = new Function(cat('function nsgBoDau(') + cat('function nsgLoc(') + cat('function bcnsLoc(') + 'return {nsgLoc: nsgLoc, bcnsLoc: bcnsLoc, nsgBoDau: nsgBoDau};')();
+  var f = new Function(cat('function nsgBoDau(') + cat('function nsgLoc(') + cat('function bcnsLoc(') + 'var BCNS_TV_DAU = ' + (/var BCNS_TV_DAU = (\d+);/.exec(src) || [0, 'x'])[1] + ';' + src.slice(src.indexOf('function bcnsDau('), src.indexOf('\n', src.indexOf('function bcnsDau('))) + 'return {nsgLoc: nsgLoc, bcnsLoc: bcnsLoc, nsgBoDau: nsgBoDau, bcnsDau: bcnsDau};')();
   var rut = function (ds) { return ds.map(function (x) { return x.nhom.k + ':' + x.muc.length; }); };
   var bp = [{ ten: 'A', mau: 'r' }, { ten: 'B', mau: 'y' }, { ten: 'C', mau: 'g' }];
   process.stdout.write(JSON.stringify({
@@ -58,6 +58,7 @@ async function xuat(mayChu) {
     loc_can: f.bcnsLoc(bp, 'can').map(function (x) { return x.ten; }),
     loc_on: f.bcnsLoc(bp, 'on').map(function (x) { return x.ten; }),
     loc_het: f.bcnsLoc(bp, '').length,
+    tv_gon: f.bcnsDau(new Array(60).fill({}), 0).length, tv_mo: f.bcnsDau(new Array(60).fill({}), 1).length,
     xuat_duoc: await xuat('duoc'), xuat_loi: await xuat('loi'), xuat_rong: await xuat('rong')
   }));
 })().catch(function (e) { process.stderr.write(String(e && e.stack || e)); process.exit(1); });

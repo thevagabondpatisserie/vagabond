@@ -233,6 +233,13 @@ def _xuat():
 	dung("đã khoá kỳ", "Đã khoá kỳ" in cc.ghi_chu_ky("2026-11", {"khoa": 1}) and "Chưa" not in cc.ghi_chu_ky("2026-11", {"khoa": 1}))
 	la("khoá 0 là chưa khoá", "Chưa khoá kỳ" in cc.ghi_chu_ky("2026-11", {"khoa": 0}), True)
 	la("gọi kiểu cũ (không ghi chú) giữ nguyên dạng", cc.bang_xuat([], {})[0][0], "Mã nhân viên")
+	# Codex #649: tệp gồm đúng các dòng màn đang hiện; app chỉ thu hẹp được, không thêm được dòng ngoài quyền.
+	ds = [{"k": "A"}, {"k": "B"}, {"k": 3}]
+	la("không gửi danh sách: đủ dòng", bc.loc_theo_chi(ds, None, "k"), ("", ds))
+	la("giữ đúng dòng đang hiện, theo thứ tự máy chủ", bc.loc_theo_chi(ds, ["3", "A"], "k"), ("", [{"k": "A"}, {"k": 3}]))
+	la("màn đang rỗng: tệp rỗng", bc.loc_theo_chi(ds, [], "k"), ("", []))
+	la("khoá lạ (ngoài phạm vi máy chủ đã lọc) không thêm được dòng", bc.loc_theo_chi(ds, ["Z", "B"], "k"), ("", [{"k": "B"}]))
+	dung("gửi sai dạng bị chặn", bc.loc_theo_chi(ds, "A", "k")[0] and bc.loc_theo_chi(ds, ["x"] * 5001, "k")[0])
 
 
 @ca("v712 Cài đặt nhân sự gom: đủ 10 nhóm có nhãn và màu; thiếu email Phòng Nhân sự là đỏ; chưa gán quyền là xám; có mẫu lịch thì nhóm Ca và lịch nói số mẫu; nhắc quên chấm bật hay tắt đều hiện")
@@ -265,6 +272,7 @@ def _hanh_vi():
 	la("chữ đ", k["tim_d"], ["diem:1"])
 	la("không khớp", k["tim_rong"], [])
 	la("lọc cần xem, ổn, tất cả", (k["loc_can"], k["loc_on"], k["loc_het"]), (["A", "B"], ["C"], 3))
+	la("thử việc: thu gọn còn hai dòng, mở thì đủ 60", (k["tv_gon"], k["tv_mo"]), (2, 60))
 	cua = "api:vagabond.bao_cao_ns.xuat_excel:"
 	la("xuất được: lần bấm thứ hai bị bỏ, tải đúng tệp, báo số dòng", k["xuat_duoc"][:4], ["bao:Đang tạo tệp Excel...",
 		cua + 'bao_cao:{"thang":"2026-12","diem":"","loc":"can"}', "tai:bao-cao-nhan-su-2026-12.xlsx:QUJD", "bao:Đã tải bao-cao-nhan-su-2026-12.xlsx (4 dòng)."])

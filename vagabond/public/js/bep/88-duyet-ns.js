@@ -78,11 +78,9 @@ async function dyBam(e) {
   if ((t = e.target.closest('[data-dytt]'))) { dyS.tt = t.getAttribute('data-dytt'); dyVe(); return; }
   if ((t = e.target.closest('[data-dynhom]'))) { dyS.nhom = t.getAttribute('data-dynhom'); dyVe(); return; }
   if ((t = e.target.closest('[data-dykh]'))) { dyS.khoang = t.getAttribute('data-dykh'); dyVe(); return; }
+  /* Tệp gồm đúng các đơn đang hiện ở chip Đã duyệt (cùng hàm lọc dyLoc với danh sách). */
   if (e.target.closest('[data-dyxuat]')) {
-    var hn0 = (dyKq || {}).hom_nay || '', kh = dyS.khoang, tuan0 = ccDauTuan(hn0);
-    var tu = kh === 'hom_nay' ? hn0 : kh === 'tuan' ? tuan0 : kh === 'thang' ? String(hn0).slice(0, 7) + '-01' : ccCong(hn0, -62);
-    var den = kh === 'hom_nay' ? hn0 : kh === 'tuan' ? ccCong(tuan0, 6) : kh === 'thang' ? String(hn0).slice(0, 8) + ('0' + new Date(+String(hn0).slice(0, 4), +String(hn0).slice(5, 7), 0).getDate()).slice(-2) : ccCong(hn0, 62);
-    nsXuat('don_da_duyet', { tu: tu, den: den, nhom: dyS.nhom || '' });
+    nsXuat('don_da_duyet', { chi: dyLoc((dyKq || {}).dong || [], dyS, (dyKq || {}).hom_nay).map(function (r) { return r.ma; }) });
     return;
   }
   if (e.target.closest('[data-dybo]')) { dyS = { tt: 'cho', nhom: '', khoang: '' }; dyVe(); return; }

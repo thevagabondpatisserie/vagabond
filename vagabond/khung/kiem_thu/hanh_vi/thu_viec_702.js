@@ -309,6 +309,22 @@ function chamHet(m, so) { so.forEach(function (d, i) { bam(q(m, '[data-dgdiem="'
     bang('bỏ lọc về mặc định', m.khung.querySelectorAll('[data-nvdong]').length, 4);
   });
 
+  await ca('v712 Codex #649: Xuất Excel ở màn Nhân viên gửi đúng các dòng đang hiện (mặc định Đang làm bỏ người đã nghỉ; đổi chip, gõ tìm thì danh sách gửi đổi theo)', async function () {
+    NVKQ = { dong: DS, hom_nay: HN, quyen_danh_gia: 1 };
+    var m = dungMoi(['Accounts Manager']);
+    m.g.bcTaiVe = function () {};
+    var gui = function () { var g = m.goi.filter(function (x) { return x.duong === 'vagabond.bao_cao_ns.xuat_excel'; }); return JSON.parse(g[g.length - 1].ts.tham_so).chi; };
+    await m.g.scrNv(); await tick();
+    var hien = function () { return m.khung.querySelectorAll('[data-nvdong]').length; };
+    bam(q(m, '[data-nvxuat]')); await tick(); await tick();
+    bang('mặc định: 4 dòng hiện, gửi đúng 4 khoá, không có người đã nghỉ', [hien(), gui().length, gui().indexOf('HSNS-Võ Văn Nghỉ')], [4, 4, -1]);
+    bam(q(m, '[data-nvnhom="nghi"]')); bam(q(m, '[data-nvxuat]')); await tick(); await tick();
+    bang('chip Đã nghỉ: gửi đúng một người', gui(), ['HSNS-Võ Văn Nghỉ']);
+    bam(q(m, '[data-nvthe="qua"]'));
+    bam(q(m, '[data-nvnhom="dang"]')); bam(q(m, '[data-nvthe="qua"]')); bam(q(m, '[data-nvxuat]')); await tick(); await tick();
+    bang('ô quá hạn: số khoá gửi bằng số dòng hiện', gui().length, hien());
+  });
+
   await ca('màn Nhân viên rỗng: câu nói rõ ai tạo dữ liệu ở đâu; người không có quyền thấy khoá', async function () {
     NVKQ = { dong: [], hom_nay: HN, quyen_danh_gia: 1 };
     var m = dungMoi(['Giám đốc']);

@@ -146,7 +146,8 @@ function nvVe() {
   }
   k.onclick = function (e) {
     var t;
-    if (e.target.closest('[data-nvxuat]')) { nsXuat('nhan_vien', { nhom: nvLocS.nhom || '' }); return; }
+    /* Tệp gồm đúng các dòng đang hiện (cùng hàm lọc nvLoc với danh sách); máy chủ vẫn tự lọc phạm vi. */
+    if (e.target.closest('[data-nvxuat]')) { nsXuat('nhan_vien', { chi: nvLoc((nvKq || {}).dong || [], nvLocS, (nvKq || {}).hom_nay).map(function (r) { return r.k; }) }); return; }
     if ((t = e.target.closest('[data-nvnhom]'))) { nvLocS.nhom = t.getAttribute('data-nvnhom'); nvVe(); return; }
     if ((t = e.target.closest('[data-nvbp]'))) { nvLocS.bp = t.getAttribute('data-nvbp'); nvVe(); return; }
     if ((t = e.target.closest('[data-nvngay]'))) { nvLocS.ngay = t.getAttribute('data-nvngay'); nvVe(); return; }

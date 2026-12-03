@@ -632,7 +632,7 @@ Từ khoá: báo cáo nhân sự, quân số, người mới, nghỉ việc, gi�
 **Các bước**
 1. Chọn tháng (tháng này và năm tháng trước). Chọn điểm làm nếu muốn xem riêng một điểm.
 2. Đọc sáu ô số toàn tiệm: Đang làm, Người mới, Nghỉ việc, Giờ công, Lần đi muộn, Ngày phép đã dùng.
-3. Xem thẻ Thử việc sắp hết hạn (trong 30 ngày tới hoặc đã quá hạn).
+3. Xem thẻ Thử việc sắp hết hạn (trong 30 ngày tới hoặc đã quá hạn): hiện hai người gần hạn nhất, bấm dòng "và N người nữa" để xem đủ.
 4. Xem từng bộ phận. Chip Cần xem lọc bộ phận có ca quên chấm, nghỉ không phép hoặc đi muộn nhiều.
 5. Bấm [[Xuất Excel]]: tệp theo đúng tháng, điểm làm và chip đang chọn.
 
@@ -675,7 +675,8 @@ Từ khoá: xuất excel, tải tệp, xuất danh sách nhân viên, xuất l�
 
 **Lưu ý**
 - Tệp không có ảnh khuôn mặt, vị trí, lương, số giấy tờ, số tài khoản, số điện thoại.
-- Tệp chỉ gồm người bạn được xem trên màn.
+- Tệp gồm đúng các dòng đang hiện trên màn (theo chip và ô tìm), và chỉ người bạn được xem.
+- Riêng bảng công tháng luôn xuất đủ mọi người trong phạm vi của bạn, để gửi Phòng Nhân sự.
 - Bảng công tháng chưa khoá kỳ: dòng đầu ghi Chưa khoá kỳ.
 
 ## Nhắc quên chấm công qua Zalo
