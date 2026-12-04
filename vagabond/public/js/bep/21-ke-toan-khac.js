@@ -298,12 +298,23 @@ async function scrKhauHao() {
    Man nay khong bat chi Dung nho so hieu tai khoan doi ung. Chon dinh
    khoan mau theo viec that, may bay san cap No va Co, chi dien so tien. */
 var btChip = null, btTim = '', btDong = [], btMau = null, btNgay = null, btDienGiai = '';
+/* v715: hàng chip Sao kê ('' tất cả, 'chua', 'du') và hàng chip khoảng ngày của màn danh sách. */
+var btSaoKe = '', btSoNgay = 60;
+/* v715: bút toán đang lập TỪ một dòng sao kê (màn Sao kê chưa có chứng từ): {name, tk, tien, ngay}.
+   Lưu và ghi sổ xong thì gắn luôn dòng đó. Lập theo mẫu từ màn Bút toán thì là null. */
+var btTuSaoKe = null;
+
+/* THUẦN: chip gắn sao kê của một bút toán trên danh sách và trên từng phía. Màu luôn kèm chữ. */
+function btNhanSaoKe(tt) {
+  return { chua: ['c', 'Chưa gắn sao kê'], mot_phan: ['c', 'Gắn một phần'], du: ['d', 'Đã gắn sao kê'], khong_dong_bo: ['x', 'Không cần gắn'] }[tt] || null;
+}
 
 async function scrButToan() {
   frame('Bút toán', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc...</div></div>');
   var kq;
-  var ts = { so_ngay: 60 };
+  var ts = { so_ngay: btSoNgay };
   if (btChip) ts.chip = btChip;
+  if (btSaoKe) ts.sao_ke = btSaoKe;
   if (btTim) ts.tu_khoa = btTim;
   try { kq = await api('vagabond.but_toan.danh_sach', ts); }
   catch (e) { frame('Bút toán', '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || 'Không tải được') + '</div></div>'); return; }
@@ -321,10 +332,22 @@ async function scrButToan() {
     return posChipNut('data-btc="' + x[0] + '"', x[1] + ' · ' + (x[2] || 0), (btChip || '') === x[0]);
   }).join('')) + '</div>';
 
+  /* v715: hàng chip thứ hai theo việc gắn sao kê ngân hàng, hàng thứ ba theo khoảng ngày (mục 2b.3). */
+  var CHIP_SK = [['', 'Mọi bút toán', null], ['chua', 'Chưa gắn sao kê', dem.chua_gan], ['du', 'Đã gắn sao kê', dem.da_gan]];
+  html += '<div class="card" style="padding:10px 12px">' + kmHangChip(CHIP_SK.map(function (x) {
+    return posChipNut('data-btsk="' + x[0] + '"', x[1] + (x[2] == null ? '' : ' · ' + (x[2] || 0)), btSaoKe === x[0]);
+  }).join('')) +
+    kmHangChip([30, 60, 90, 180].map(function (n) {
+      return posChipNut('data-btng="' + n + '"', n + ' ngày', btSoNgay === n);
+    }).join('')) + '</div>';
+
   if (kq.lap_duoc) html += '<button class="btn" id="btMoi">✍️ Lập bút toán</button>';
 
-  html += '<div class="sec">60 ngày gần nhất</div><div class="card">';
-  if (!rows.length) html += '<div class="emp" style="padding:24px"><div class="e1">📒</div><div>Chưa có bút toán nào trong 60 ngày.</div></div>';
+  var dangLoc = !!(btChip || btSaoKe || btTim);
+  html += '<div class="sec">' + btSoNgay + ' ngày gần nhất' + (dangLoc ? ' · ' + (kq.so_dong || rows.length) + ' bút toán theo bộ lọc' : '') + '</div><div class="card">';
+  if (!rows.length) html += '<div class="emp" style="padding:24px"><div class="e1">📒</div><div>' +
+    (dangLoc ? 'Không có bút toán nào khớp bộ lọc. Bấm chip Tất cả, Mọi bút toán hoặc xoá chữ trong ô tìm.'
+      : 'Chưa có bút toán nào trong ' + btSoNgay + ' ngày.' + (kq.lap_duoc ? ' Bấm Lập bút toán để tạo.' : '')) + '</div></div>';
   rows.forEach(function (r) {
     var mau = r.docstatus === 0 ? 'c' : (r.docstatus === 2 ? 'x' : 'd');
     var chu = r.docstatus === 0 ? 'Nháp' : (r.docstatus === 2 ? 'Đã huỷ' : 'Đã ghi sổ');
@@ -332,7 +355,8 @@ async function scrButToan() {
       '<div class="hub-i" style="background:#f5f7fa">📒</div>' +
       '<div class="hub-t" style="flex:1;min-width:0"><div class="t1">' + h(r.user_remark || r.title || r.name) + '</div>' +
       '<div class="t2">' + h(r.name) + ' · ' + hsNgayVn(String(r.posting_date).slice(0, 10)) + '</div>' +
-      '<div class="t2"><span class="vxtag ' + mau + '">' + chu + '</span></div></div>' +
+      '<div class="t2"><span class="vxtag ' + mau + '">' + chu + '</span>' +
+      (btNhanSaoKe(r.sao_ke) ? ' <span class="vxtag ' + btNhanSaoKe(r.sao_ke)[0] + '" data-btsktag="' + h(r.sao_ke) + '">' + btNhanSaoKe(r.sao_ke)[1] + '</span>' : '') + '</div></div>' +
       '<b style="white-space:nowrap;margin-left:auto;padding-left:10px">' + money(r.total_debit) + ' đ</b></div>';
   });
   if (kq.con_nua) html += '<div style="padding:10px 14px;font-size:12.5px;color:#6b7280">Còn ' + kq.con_nua + ' tờ nữa, gõ vào ô tìm để lọc bớt.</div>';
@@ -343,6 +367,12 @@ async function scrButToan() {
   if (q) q.onchange = function () { btTim = q.value.trim(); go(scrButToan, true); };
   Array.prototype.forEach.call(document.querySelectorAll('[data-btc]'), function (el) {
     el.onclick = function () { btChip = el.getAttribute('data-btc') || null; go(scrButToan, true); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-btsk]'), function (el) {
+    el.onclick = function () { btSaoKe = el.getAttribute('data-btsk') || ''; go(scrButToan, true); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-btng]'), function (el) {
+    el.onclick = function () { btSoNgay = +el.getAttribute('data-btng') || 60; go(scrButToan, true); };
   });
   b.addEventListener('click', function (e) {
     var r = e.target.closest('[data-bt]'); if (!r) return;
@@ -361,9 +391,28 @@ async function btChonMau() {
     return { k: m.k, nhan: m.ten + (m.thieu_tk.length ? ' (thiếu ' + m.thieu_tk.length + ' TK)' : ''), mo_ta: m.mo_ta, icon: m.icon };
   });
   lc.push({ k: '@tu_do', nhan: 'Tự gõ từng dòng', mo_ta: 'Không theo mẫu nào, tự chọn tài khoản Nợ và Có.', icon: '✏️' });
-  var chon = await hoiChon('Lập bút toán', 'Chọn việc muốn hạch toán. Máy bày sẵn cặp tài khoản, chị chỉ điền số tiền.', lc, null);
+  var chon = await hoiChon('Lập bút toán', 'Chọn việc muốn hạch toán. Hệ thống bày sẵn cặp tài khoản, bạn chỉ điền số tiền.', lc, null);
   if (!chon) return;
+  btTuSaoKe = null;
   var m = (d.mau || []).filter(function (x) { return x.k === chon; })[0];
+  /* v715: mẫu Chuyển tiền giữa hai tài khoản ngân hàng. Hai tài khoản chọn từ danh sách tài khoản
+     ngân hàng công ty (máy chủ lọc), không gõ số hiệu. */
+  if (m && +m.chon_ngan_hang) {
+    var nh = d.tk_ngan_hang || [];
+    if (nh.length < 2) return baoTin('Cần ít nhất hai tài khoản ngân hàng công ty đã khai tài khoản kế toán. Kế toán khai ở Tài khoản ngân hàng.');
+    var lcNh = function (bo) { return nh.filter(function (x) { return x.tk !== bo; }).map(function (x) { return { k: x.tk, nhan: x.ten, mo_ta: x.mo_ta, icon: '🏦' }; }); };
+    var den = await hoiChon('Tiền vào tài khoản nào', 'Tài khoản nhận tiền, ghi bên Nợ.', lcNh(''), null);
+    if (!den) return;
+    var tu = await hoiChon('Tiền ra từ tài khoản nào', 'Tài khoản chuyển tiền đi, ghi bên Có.', lcNh(den), null);
+    if (!tu) return;
+    var ten = function (tk) { return (nh.filter(function (x) { return x.tk === tk; })[0] || {}).ten || tk; };
+    btMau = chon; btNgay = today(); btDienGiai = m.ten;
+    btDong = [
+      { tk: den, ten: ten(den), ben: 'no', nhan: 'Tiền vào ' + ten(den), so: 0, tu_tinh: 0, can_ben: 0, ben_ten: '' },
+      { tk: tu, ten: ten(tu), ben: 'co', nhan: 'Tiền ra ' + ten(tu), so: 0, tu_tinh: 1, can_ben: 0, ben_ten: '' }
+    ];
+    return go(scrBtLap);
+  }
   btMau = chon === '@tu_do' ? null : chon;
   btNgay = today();
   btDienGiai = m ? m.ten : '';
@@ -389,7 +438,9 @@ function btTinhTuDong() {
 
 function scrBtLap() {
   var t = btTinhTuDong();
-  var html = '<div class="card" style="padding:12px 14px">' +
+  var html = (btTuSaoKe ? '<div class="card" data-bttusk="1" style="padding:12px 14px;font-size:13px;color:#065f46;background:#f0fdf4;border:1px solid #bbf7d0">' +
+    'Lập cho dòng sao kê ' + h(hsNgayVn(String(btTuSaoKe.ngay || '').slice(0, 10))) + ' · ' + money(btTuSaoKe.tien) + ' đ. Bấm Lưu và ghi sổ luôn thì hệ thống gắn dòng sao kê này vào bút toán.</div>' : '') +
+    '<div class="card" style="padding:12px 14px">' +
     '<div class="vxl" style="margin-top:0">Diễn giải</div>' +
     '<input class="tin" id="btDg" style="margin:0" value="' + h(btDienGiai) + '" placeholder="Ví dụ: Trích lương tháng 08/2026">' +
     '<div class="vxl">Ngày hạch toán</div>' +
@@ -488,7 +539,18 @@ async function btGui(ghi) {
       ngay: btNgay, dien_giai: btDienGiai, mau: btMau || '', ghi_so: ghi ? 1 : 0
     });
     busy(false); toast(kq.loi_nhan, 5000);
-    btDong = []; btMau = null;
+    var sk = btTuSaoKe;
+    btDong = []; btMau = null; btTuSaoKe = null;
+    /* v715: bút toán lập từ một dòng sao kê và đã ghi sổ thì gắn luôn dòng đó. Gắn hỏng (ví dụ đã sửa
+       số tiền khác dòng sao kê) không mất bút toán: báo rõ, màn bút toán vẫn có nút Gắn sao kê. */
+    if (ghi && sk) {
+      busy(true);
+      try {
+        var g = await api('vagabond.but_toan_sao_ke.gan', { ma: kq.ma, tk: sk.tk, dong: JSON.stringify([{ name: sk.name, phan_bo: sk.tien }]) });
+        busy(false); toast(g.loi_nhan, 5000);
+        skcDaGan[sk.name] = kq.ma;
+      } catch (e2) { busy(false); await baoTin('Đã ghi sổ bút toán ' + kq.ma + ' nhưng chưa gắn được dòng sao kê: ' + ((e2 && e2.message) || 'lỗi chưa rõ') + ' Mở bút toán và bấm Gắn sao kê.'); }
+    }
     go(function () { scrButToanXem(kq.ma); }, true);
   } catch (er) { busy(false); baoTin((er && er.message) || 'Lưu bút toán lỗi'); }
 }
@@ -509,6 +571,89 @@ async function btDoiTk(ma, maDong) {
   try { var kq = await api('vagabond.but_toan.doi_tai_khoan', { ma: ma, ma_dong: maDong, tk: tk }); busy(false); toast(kq.loi_nhan, 4000); }
   catch (er) { busy(false); return baoTin((er && er.message) || 'Đổi tài khoản lỗi'); }
   go(function () { scrButToanXem(ma); }, true);
+}
+
+
+/* v715 (anh Việt 04/12/2026): khối "Sao kê ngân hàng" của một bút toán đã ghi sổ.
+   Mỗi tài khoản ngân hàng công ty trong bút toán là một phía: chip trạng thái, các dòng sao kê
+   đã gắn (có Bỏ gắn), dòng gợi ý duy nhất (Gắn dòng này) và nút Gắn sao kê mở màn chọn chung.
+   Chỉ ghi phần đối chiếu, không đổi bút toán. */
+function btSaoKeHtml(d) {
+  var sk = d.sao_ke;
+  if (!sk) return '';
+  if (+sk.loi) return '<div class="sec">Sao kê ngân hàng</div><div class="card" style="padding:12px 14px;font-size:14px;color:#475467">Chưa đọc được trạng thái gắn sao kê. Tải lại màn để thử lại; vẫn lỗi thì báo quản trị hệ thống.</div>';
+  if (!(sk.phia || []).length) return '';
+  var html = '<div class="sec">Sao kê ngân hàng</div>';
+  sk.phia.forEach(function (p, i) {
+    var nh = btNhanSaoKe(p.trang_thai) || ['x', ''];
+    html += '<div class="card" data-btphia="' + h(p.tk) + '" style="padding:12px 14px">' +
+      '<div style="display:flex;align-items:flex-start;gap:8px">' +
+      '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700;overflow-wrap:anywhere">' + h(p.nhan) + '</div>' +
+      '<div style="font-size:13px;color:#475467;margin-top:2px">' + (p.chieu === 'vao' ? 'Tiền vào ' : p.chieu === 'ra' ? 'Tiền ra ' : 'Tiền vào và ra ') + money(p.tien) + ' đ' +
+      (p.trang_thai === 'mot_phan' ? ' · còn ' + money(p.con) + ' đ chưa gắn' : '') + '</div></div>' +
+      '<div class="vxtag ' + nh[0] + '" data-btsktt="' + h(p.trang_thai) + '" style="flex:none">' + nh[1] + '</div></div>';
+    if (p.trang_thai === 'khong_dong_bo') html += '<div style="font-size:13px;color:#475467;margin-top:8px">' +
+      (+p.dong_bo ? 'Bút toán trước mốc nhắc sao kê nên không cần gắn.' : 'Tài khoản này chưa đồng bộ sao kê nên không cần gắn.') + '</div>';
+    if (p.chieu === 'hon_hop' && p.trang_thai !== 'khong_dong_bo' && p.trang_thai !== 'du') html += '<div data-bthonhop="1" style="font-size:13px;color:#475467;margin-top:8px">Bút toán ghi cả Nợ và Có trên tài khoản này. Gắn sao kê ở Đối chiếu ngân hàng trên Desk.</div>';
+    (p.gan || []).forEach(function (g) {
+      html += '<div style="display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #eaecf0">' +
+        '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600">' + h(hsNgayVn(String(g.ngay || '').slice(0, 10))) + ' · ' + money(g.tien) + ' đ</div>' +
+        '<div style="font-size:13px;color:#475467;overflow-wrap:anywhere">' + h(g.mo_ta || '(không có nội dung)') + '</div></div>' +
+        (+g.bo_duoc ? '<button class="btn gh" data-btbo="' + h(g.name) + '" data-btbotien="' + Number(g.tien || 0) + '" style="flex:none;width:auto;margin:0;min-height:44px;padding:0 14px">Bỏ gắn</button>' : '') + '</div>';
+    });
+    if (p.goi_y) html += '<div data-btgoiy="' + i + '" style="margin-top:10px;padding:10px 12px;border-radius:12px;background:#f0fdf4;border:1px solid #bbf7d0">' +
+      '<div style="font-size:13px;font-weight:700;color:#065f46">Có một dòng sao kê khớp số tiền và ngày</div>' +
+      '<div style="font-size:14px;font-weight:600;margin-top:4px">' + h(hsNgayVn(String(p.goi_y.ngay || '').slice(0, 10))) + ' · ' + money(p.goi_y.tien) + ' đ</div>' +
+      '<div style="font-size:13px;color:#475467;overflow-wrap:anywhere">' + h(p.goi_y.mo_ta || '(không có nội dung)') + '</div>' +
+      '<button class="btn" data-btgandong="' + i + '" style="margin:10px 0 0;min-height:44px">Gắn dòng này</button></div>';
+    if (+p.gan_duoc) html += '<button class="btn' + (p.goi_y ? ' gh' : '') + '" data-btgan="' + i + '" style="margin:10px 0 0;min-height:44px">' + (p.goi_y ? 'Chọn dòng sao kê khác' : 'Gắn sao kê') + '</button>';
+    html += '</div>';
+  });
+  if (sk.ghi_chu) html += '<div class="card" style="padding:12px 14px;font-size:13px;color:#475467">' + h(sk.ghi_chu) + '</div>';
+  return html;
+}
+
+function btSaoKeGan(k, d) {
+  var phia = ((d.sao_ke || {}).phia) || [];
+  function mo() { return go(function () { return scrButToanXem(d.ma); }, true); }
+  async function gan(p, dong, tong) {
+    if (!await hoiCo('Gắn sao kê', 'Gắn ' + money(tong) + ' đ sao kê ' + p.nhan + ' vào bút toán ' + d.ma + '?\n\nChỉ ghi phần đối chiếu ngân hàng, không đổi bút toán. Gắn nhầm thì bấm Bỏ gắn.', 'Gắn ' + money(tong) + ' đ')) return false;
+    busy(true);
+    try {
+      var kq = await api('vagabond.but_toan_sao_ke.gan', { ma: d.ma, tk: p.tk, dong: dong });
+      busy(false); toast(kq.loi_nhan, 5000);
+      return true;
+    } catch (er) { busy(false); await baoTin((er && er.message) || 'Chưa gắn được sao kê. Tải lại bút toán rồi thử lại.'); return false; }
+  }
+  Array.prototype.forEach.call(k.querySelectorAll('[data-btgandong]'), function (el) {
+    el.onclick = async function () {
+      var p = phia[+el.getAttribute('data-btgandong')];
+      if (!p || !p.goi_y) return;
+      if (await gan(p, JSON.stringify([{ name: p.goi_y.name, phan_bo: p.con }]), p.con)) mo();
+    };
+  });
+  Array.prototype.forEach.call(k.querySelectorAll('[data-btgan]'), function (el) {
+    el.onclick = function () {
+      var p = phia[+el.getAttribute('data-btgan')];
+      if (!p) return;
+      go(function () {
+        return scrKhopSepay({ loai: 'but_toan', ma: d.ma + ' · ' + p.nhan, api_doc: 'vagabond.but_toan_sao_ke.ung_vien',
+          tham_so_doc: { ma: d.ma, tk: p.tk },
+          chon: async function (dong, tong) { if (await gan(p, dong, tong)) back(); } },
+          { tai_khoan: (p.bank_account || []).length === 1 ? p.bank_account[0] : '' });
+      });
+    };
+  });
+  Array.prototype.forEach.call(k.querySelectorAll('[data-btbo]'), function (el) {
+    el.onclick = async function () {
+      var ten = el.getAttribute('data-btbo');
+      if (!await confirmSheet('Bỏ gắn sao kê', 'Bỏ gắn dòng sao kê ' + money(Number(el.getAttribute('data-btbotien') || 0)) + ' đ khỏi bút toán ' + d.ma + '? Bút toán giữ nguyên. Dòng sao kê trở lại danh sách chưa có chứng từ và tin 08:00 sẽ nhắc lại.', 'Bỏ gắn', true)) return;
+      busy(true);
+      try { var kq = await api('vagabond.but_toan_sao_ke.bo_gan', { ma: d.ma, giao_dich: ten }); busy(false); toast(kq.loi_nhan, 5000); }
+      catch (er) { busy(false); return baoTin((er && er.message) || 'Chưa bỏ gắn được. Tải lại bút toán rồi thử lại.'); }
+      mo();
+    };
+  });
 }
 
 
@@ -536,13 +681,16 @@ async function scrButToanXem(ma) {
   html += '<div style="display:flex;justify-content:space-between;padding:12px 0 2px;font-weight:800">' +
     '<span>Tổng</span><b>' + money(d.tong) + ' đ</b></div></div>';
 
+  html += btSaoKeHtml(d);
+
   /* v552: khoản trả trước khi lên ERP duyệt ở MỘT chỗ (Công nợ phải trả);
      màn này chỉ tra cứu, máy chủ trả ghi_duoc = 0 cho loại này. */
   if (d.duyet_o_cong_no && d.nhap) html += '<div class="card" style="padding:12px 14px;font-size:13px;color:#5a6070">Khoản trả trước khi lên ERP: duyệt và chọn tài khoản Có ở <b>Công nợ phải trả</b>.</div>';
   if (d.nhap && d.ghi_duoc) html += '<button class="btn" id="btGhi">📗 Ghi sổ</button>';
   if (!d.nhap && d.trang_thai === 'Đã ghi sổ' && d.ghi_duoc) html += '<button class="btn dg" id="btHuy">🚫 Huỷ bút toán</button>';
 
-  frame('Bút toán', html, { back: function () { go(scrButToan); } });
+  var kBt = frame('Bút toán', html, { back: function () { go(scrButToan); } });
+  btSaoKeGan(kBt, d);
   /* v552 (chị Dung 02/10/2026): đổi tài khoản một dòng của bút toán tay
      còn nháp. Dòng công nợ gắn NCC hay hoá đơn, và khoản trả trước khi lên
      ERP, không có nút này (máy chủ cũng chặn). */
@@ -566,6 +714,182 @@ async function scrButToanXem(ma) {
     catch (er) { busy(false); return baoTin((er && er.message) || 'Huỷ lỗi'); }
     go(function () { scrButToanXem(d.ma); }, true);
   };
+}
+
+
+/* ================= SAO KÊ CHƯA CÓ CHỨNG TỪ (v715, anh Việt 04/12/2026) =================
+   Bày đúng các khoản tin 08:00 "Tiền vào / tiền ra tài khoản công ty chưa có chứng từ" đang nhắc
+   (cùng nguồn sao_ke_cho), cộng khoản mới dưới 24 giờ. Từ một dòng: Lập bút toán (mở màn lập bút
+   toán sẵn có, điền trước) hoặc Gắn bút toán có sẵn. Nhóm có luồng riêng (đối tác, đơn Pancake,
+   Meta, nhà cung cấp) chỉ chỉ đường, không mời lập bút toán. Ghi sổ vẫn do Kế toán bấm. */
+var skcLoc = { chieu: '', nhom: '', so_ngay: 0, tim: '' }, skcKq = null;
+/* Dòng sao kê vừa gắn trong phiên này: {tên dòng: mã bút toán}. Màn chi tiết của dòng đó (còn nằm
+   dưới ngăn xếp) vẽ lại là thấy "Đã gắn", không mời lập bút toán lần hai. Danh sách thì đọc lại máy chủ. */
+var skcDaGan = {};
+
+async function scrSaoKeCho() {
+  var luot = scrSaoKeCho.luot = (scrSaoKeCho.luot || 0) + 1, td = 'Sao kê chưa có chứng từ';
+  frame(td, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc sao kê...</div></div>');
+  var kq;
+  try { kq = await api('vagabond.sao_ke_cho.danh_sach', { chieu: skcLoc.chieu, nhom: skcLoc.nhom, so_ngay: skcLoc.so_ngay, tu_khoa: skcLoc.tim }); }
+  catch (e) {
+    if (luot !== scrSaoKeCho.luot) return;
+    frame(td, '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || 'Chưa đọc được sao kê.') + ' Kéo xuống để tải lại.</div></div>');
+    return;
+  }
+  if (luot !== scrSaoKeCho.luot) return;
+  skcKq = kq;
+  var rows = kq.rows || [], dc = kq.dem_chieu || {}, tong = kq.tong || {};
+  var dangLoc = !!(skcLoc.chieu || skcLoc.nhom || skcLoc.so_ngay || skcLoc.tim);
+
+  var html = '<div class="card" style="padding:12px 14px"><input class="tin" type="search" id="skcQ" aria-label="Tìm sao kê" placeholder="Tìm nội dung hoặc số tiền" value="' + h(skcLoc.tim) + '" style="margin:0;text-align:left;font-size:15px;font-weight:400;padding:0 14px;min-height:44px"></div>';
+  html += '<div class="card" style="padding:12px 14px"><div style="display:flex;gap:10px">' +
+    '<div style="flex:1;min-width:0"><div style="font-size:13px;color:#475467">Tiền vào chưa có chứng từ</div><div style="font-size:17px;font-weight:800">' + money(tong.vao) + ' đ</div></div>' +
+    '<div style="flex:1;min-width:0"><div style="font-size:13px;color:#475467">Tiền ra chưa có chứng từ</div><div style="font-size:17px;font-weight:800">' + money(tong.ra) + ' đ</div></div></div>' +
+    '<div style="font-size:13px;color:#475467;margin-top:6px">' + (dangLoc ? 'Tổng theo bộ lọc: ' : '') + (kq.so_dong || 0) + ' khoản, từ ' + h(hsNgayVn(kq.moc)) + '. Tin 08:00 nhắc các khoản đã quá 24 giờ.</div></div>';
+
+  html += '<div class="card" style="padding:10px 12px">' +
+    kmHangChip([['', 'Tất cả'], ['vao', 'Tiền vào'], ['ra', 'Tiền ra']].map(function (x) {
+      return posChipNut('data-skcchieu="' + x[0] + '"', x[1] + ' · ' + (dc[x[0]] || 0), skcLoc.chieu === x[0]);
+    }).join('')) +
+    kmHangChip([posChipNut('data-skcnhom=""', 'Mọi nhóm', !skcLoc.nhom)].concat((kq.dem_nhom || []).map(function (x) {
+      return posChipNut('data-skcnhom="' + h(x.ma) + '" title="' + h(x.ten) + '"', skcNhanNhom(x.ma, x.ten) + ' · ' + x.so, skcLoc.nhom === x.ma);
+    })).join('')) +
+    kmHangChip([[0, 'Từ ' + hsNgayVn(kq.moc).slice(0, 5)], [7, '7 ngày'], [30, '30 ngày']].map(function (x) {
+      return posChipNut('data-skcngay="' + x[0] + '"', x[1], +skcLoc.so_ngay === x[0]);
+    }).join('')) + '</div>';
+
+  html += '<div class="card">';
+  if (!rows.length) html += '<div class="emp" style="padding:24px"><div class="e1">' + (dangLoc ? '🔎' : '✅') + '</div><div>' +
+    (dangLoc ? 'Không có khoản nào khớp bộ lọc. Bấm Tất cả, Mọi nhóm hoặc xoá chữ trong ô tìm.'
+      : 'Mọi khoản tiền vào, tiền ra tài khoản công ty từ ' + h(hsNgayVn(kq.moc)) + ' đều đã có chứng từ.') + '</div></div>';
+  rows.forEach(function (r, i) {
+    html += '<div class="hub" role="button" tabindex="0" data-phim="1" data-skc="' + i + '" style="align-items:flex-start;min-height:44px">' +
+      '<div class="hub-i" aria-hidden="true" style="background:#f5f7fa">' + (r.chieu === 'vao' ? '⬇️' : '⬆️') + '</div>' +
+      '<div class="hub-t" style="flex:1;min-width:0"><div class="t1" style="white-space:normal;overflow-wrap:anywhere">' + h(r.mo_ta || '(không có nội dung)') + '</div>' +
+      '<div class="t2">' + h(hsNgayVn(r.ngay)) + ' · ' + h(r.nhan_ngan_hang) + '</div>' +
+      '<div class="t2"><span class="vxtag c">Chưa có chứng từ</span> <span class="vxtag x">' + h(skcNhanNhom(r.nhom, r.ten_nhom)) + '</span></div></div>' +
+      '<b style="white-space:nowrap;margin-left:auto;padding-left:10px">' + (r.chieu === 'vao' ? '+' : '-') + money(r.tien) + ' đ</b></div>';
+  });
+  if (kq.con_nua) html += '<div style="padding:10px 14px;font-size:13px;color:#475467">Còn ' + kq.con_nua + ' khoản nữa. Chọn chip nhóm hoặc gõ ô tìm để lọc bớt.</div>';
+  html += '</div>';
+
+  var k = frame(td, html, {});
+  var q = document.getElementById('skcQ');
+  if (q) q.onchange = function () { skcLoc.tim = q.value.trim(); go(scrSaoKeCho, true); };
+  [['data-skcchieu', 'chieu'], ['data-skcnhom', 'nhom'], ['data-skcngay', 'so_ngay']].forEach(function (c) {
+    Array.prototype.forEach.call(k.querySelectorAll('[' + c[0] + ']'), function (el) {
+      el.onclick = function () {
+        var v = el.getAttribute(c[0]) || '';
+        skcLoc[c[1]] = c[1] === 'so_ngay' ? +v : v;
+        if (c[1] === 'chieu') skcLoc.nhom = '';
+        go(scrSaoKeCho, true);
+      };
+    });
+  });
+  k.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-skc]'); if (!el) return;
+    var r = rows[+el.getAttribute('data-skc')];
+    if (r) go(function () { return scrSaoKeChoXem(r); });
+  });
+}
+
+/* THUẦN: nhãn gọn của nhóm việc cho chip (tối đa khoảng 16 ký tự); tên đầy đủ ở title và màn chi tiết. */
+function skcNhanNhom(ma, ten) {
+  return { noi_bo: 'Chuyển nội bộ', doi_tac: 'Đối tác', pancake: 'Đơn Pancake', meta_the: 'Meta thẻ Visa', the: 'Thẻ Visa', thue: 'Thuế, phí', ncc: 'Nhà cung cấp', khac: 'Chưa rõ' }[ma] || String(ten || '').slice(0, 16);
+}
+
+function scrSaoKeChoXem(r) {
+  var lap = +((skcKq || {}).lap_duoc) && +r.but_toan_duoc;
+  var daGan = skcDaGan[r.name];
+  if (daGan) {
+    frame('Sao kê chưa có chứng từ', '<div class="card" style="padding:14px">' +
+      '<div style="font-size:13px;color:#475467">' + (r.chieu === 'vao' ? 'Tiền vào ' : 'Tiền ra khỏi ') + h(r.nhan_ngan_hang) + ' · ' + h(hsNgayVn(r.ngay)) + '</div>' +
+      '<div style="font-size:22px;font-weight:800;margin-top:2px">' + money(r.tien) + ' đ</div>' +
+      '<div style="font-size:14px;overflow-wrap:anywhere;margin-top:8px">' + h(r.mo_ta || '(không có nội dung)') + '</div>' +
+      '<div style="margin-top:10px"><span class="vxtag d">Đã gắn vào bút toán ' + h(daGan) + '</span></div></div>' +
+      '<button class="btn gh" id="skcXemBt" style="min-height:44px">Xem bút toán ' + h(daGan) + '</button>', {});
+    document.getElementById('skcXemBt').onclick = function () { go(function () { return scrButToanXem(daGan); }); };
+    return;
+  }
+  var html = '<div class="card" style="padding:14px">' +
+    '<div style="font-size:13px;color:#475467">' + (r.chieu === 'vao' ? 'Tiền vào ' : 'Tiền ra khỏi ') + h(r.nhan_ngan_hang) + ' · ' + h(hsNgayVn(r.ngay)) + '</div>' +
+    '<div style="font-size:22px;font-weight:800;margin-top:2px">' + money(r.tien) + ' đ</div>' +
+    '<div style="font-size:14px;overflow-wrap:anywhere;margin-top:8px">' + h(r.mo_ta || '(không có nội dung)') + '</div>' +
+    '<div style="margin-top:10px"><span class="vxtag c">Chưa có chứng từ</span></div></div>';
+  html += '<div class="sec">Việc cần làm</div><div class="card" style="padding:12px 14px">' +
+    '<div style="font-size:15px;font-weight:700">' + h(r.ten_nhom) + '</div>' +
+    '<div style="font-size:14px;color:#475467;margin-top:4px">' + h(r.viec) + '</div>' +
+    (lap ? '' : '<div style="font-size:13px;color:#475467;margin-top:8px">' + (+r.but_toan_duoc ? 'Tài khoản của bạn chưa có quyền lập bút toán. Nhờ Kế toán xử lý khoản này.' : 'Nhóm này không lập bút toán ở đây: làm theo dòng trên, chứng từ lập xong thì khoản tự rời danh sách.') + '</div>') + '</div>';
+  if (lap) html += '<button class="btn" id="skcLap" style="min-height:44px">Lập bút toán cho khoản này</button>' +
+    '<button class="btn gh" id="skcGan" style="min-height:44px">Gắn bút toán có sẵn</button>';
+  frame('Sao kê chưa có chứng từ', html, {});
+  var l = document.getElementById('skcLap'), g = document.getElementById('skcGan');
+  if (l) l.onclick = function () { skcLapButToan(r); };
+  if (g) g.onclick = function () { go(function () { return scrSaoKeChoGan(r); }); };
+}
+
+async function skcLapButToan(r) {
+  var vao = r.chieu === 'vao';
+  var dong = [{ tk: r.tk, ten: r.nhan_ngan_hang, ben: vao ? 'no' : 'co', nhan: (vao ? 'Tiền vào ' : 'Tiền ra ') + r.nhan_ngan_hang, so: r.tien, tu_tinh: 0, can_ben: 0, ben_ten: '' }];
+  if (r.nhom === 'noi_bo') {
+    /* Chuyển giữa hai tài khoản công ty: chọn luôn tài khoản bên kia, hệ thống tự điền số cho cân. */
+    var d;
+    try { d = await api('vagabond.but_toan.danh_sach_mau'); }
+    catch (e) { return baoTin((e && e.message) || 'Không đọc được danh sách tài khoản ngân hàng.'); }
+    var nh = (d.tk_ngan_hang || []).filter(function (x) { return x.tk !== r.tk; });
+    if (nh.length) {
+      var kia = await hoiChon(vao ? 'Tiền chuyển từ tài khoản nào' : 'Tiền chuyển tới tài khoản nào', 'Tài khoản công ty ở đầu bên kia của lần chuyển này.',
+        nh.map(function (x) { return { k: x.tk, nhan: x.ten, mo_ta: x.mo_ta, icon: '🏦' }; }), null);
+      if (!kia) return;
+      var t = nh.filter(function (x) { return x.tk === kia; })[0] || {};
+      dong.push({ tk: kia, ten: t.ten || kia, ben: vao ? 'co' : 'no', nhan: (vao ? 'Tiền ra ' : 'Tiền vào ') + (t.ten || kia), so: 0, tu_tinh: 1, can_ben: 0, ben_ten: '' });
+    }
+  }
+  btMau = r.nhom === 'noi_bo' ? 'chuyen_ngan_hang' : null;
+  btNgay = r.ngay;
+  btDienGiai = String(r.mo_ta || r.ten_nhom || '').slice(0, 140);
+  btDong = dong;
+  btTuSaoKe = { name: r.name, tk: r.tk, tien: r.tien, ngay: r.ngay };
+  go(scrBtLap);
+}
+
+async function scrSaoKeChoGan(r) {
+  var td = 'Gắn bút toán có sẵn';
+  frame(td, '<div class="emp"><div class="e1">⏳</div><div>Đang tìm bút toán...</div></div>');
+  var kq;
+  try { kq = await api('vagabond.sao_ke_cho.but_toan_cho', { giao_dich: r.name }); }
+  catch (e) { frame(td, '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || 'Chưa đọc được bút toán.') + '</div></div>'); return; }
+  var rows = kq.rows || [];
+  var html = '<div class="card" style="padding:12px 14px"><b>' + h(hsNgayVn(r.ngay)) + ' · ' + money(kq.con) + ' đ</b>' +
+    '<div style="font-size:13px;color:#475467;margin-top:4px;overflow-wrap:anywhere">' + h(r.mo_ta || '(không có nội dung)') + '</div>' +
+    '<div style="font-size:13px;color:#475467;margin-top:6px">Bút toán đã ghi sổ, cùng tài khoản ' + h(r.nhan_ngan_hang) + ', còn phần chưa gắn sao kê.</div></div><div class="card">';
+  if (!rows.length) html += '<div class="emp" style="padding:24px"><div class="e1">📒</div><div>Chưa có bút toán nào đã ghi sổ cho tài khoản này còn chờ gắn sao kê. Quay lại và bấm Lập bút toán cho khoản này.</div></div>';
+  rows.forEach(function (x, i) {
+    html += '<div class="hub" role="button" tabindex="0" data-phim="1" data-skcbt="' + i + '" style="min-height:44px">' +
+      '<div class="hub-i" aria-hidden="true" style="background:#f5f7fa">📒</div>' +
+      '<div class="hub-t" style="flex:1;min-width:0"><div class="t1" style="white-space:normal;overflow-wrap:anywhere">' + h(x.dien_giai) + '</div>' +
+      '<div class="t2">' + h(x.ma) + ' · ' + h(hsNgayVn(x.ngay)) + '</div>' +
+      '<div class="t2"><span class="vxtag ' + (+x.dung_tien ? 'd">Đúng số tiền' : 'c">Khác số tiền') + '</span></div></div>' +
+      '<b style="white-space:nowrap;margin-left:auto;padding-left:10px">' + money(x.con) + ' đ</b></div>';
+  });
+  if (kq.con_nua) html += '<div style="padding:10px 14px;font-size:13px;color:#475467">Còn ' + kq.con_nua + ' bút toán nữa, mở màn Bút toán và lọc Chưa gắn sao kê để xem đủ.</div>';
+  html += '</div>';
+  var k = frame(td, html, {});
+  k.addEventListener('click', async function (e) {
+    var el = e.target.closest('[data-skcbt]'); if (!el) return;
+    var x = rows[+el.getAttribute('data-skcbt')]; if (!x) return;
+    /* Khác số tiền: một bút toán ứng với nhiều dòng sao kê (hoặc ngược lại). Mở bút toán để chọn đủ dòng. */
+    if (!+x.dung_tien) return go(function () { return scrButToanXem(x.ma); });
+    if (!await hoiCo('Gắn sao kê', 'Gắn dòng sao kê ' + money(kq.con) + ' đ vào bút toán ' + x.ma + '?\n\nChỉ ghi phần đối chiếu ngân hàng, không đổi bút toán. Gắn nhầm thì mở bút toán, bấm Bỏ gắn.', 'Gắn ' + money(kq.con) + ' đ')) return;
+    busy(true);
+    try {
+      var g = await api('vagabond.but_toan_sao_ke.gan', { ma: x.ma, tk: kq.tk, dong: JSON.stringify([{ name: r.name, phan_bo: kq.con }]) });
+      busy(false); toast(g.loi_nhan, 5000);
+    } catch (er) { busy(false); return baoTin((er && er.message) || 'Chưa gắn được. Tải lại rồi thử lại.'); }
+    skcDaGan[r.name] = x.ma;
+    back();
+  });
 }
 
 
