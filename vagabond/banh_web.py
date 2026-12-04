@@ -651,6 +651,9 @@ def luu(khoa=None, anh=None, mo_ta="", tang="", trang_thai=None, di_ung=None, ba
 		bg.trang_thai = DA_AN
 	bg.flags.ignore_permissions = True
 	bg.save()
+	# v715: báo Bing (IndexNow) các trang /mon của bánh vừa lưu; hàm tự nuốt lỗi, không làm hỏng việc lưu.
+	from vagabond import indexnow
+	indexnow.bao_doi("banh", khoa)
 	return dict(ds_bien_tap(), khoa=khoa)
 
 

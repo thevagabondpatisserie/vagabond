@@ -1257,6 +1257,8 @@ website_route_rules = list(website_route_rules) + [
 	{"from_route": "/sitemap.xml", "to_route": "vgb-sitemap.xml"},
 	# v708: /robots.txt của tiệm, thêm dòng Sitemap (xem www/vgb_robots.py).
 	{"from_route": "/robots.txt", "to_route": "vgb-robots.txt"},
+	# v715: tệp khoá IndexNow /<khoá>.txt (xem www/vgb_indexnow.py). Tên không trùng khoá thì 404.
+	{"from_route": "/<vgb_khoa>.txt", "to_route": "vgb-indexnow.txt"},
 	# v672 (anh Việt duyệt 18/11/2026): tệp bánh nổi bật và theo mùa cho Google Merchant
 	# Center, và trang từng bánh làm trang đích (google_merchant.py).
 	{"from_route": "/google-merchant.xml", "to_route": "vgb-google-merchant.xml"},
@@ -1329,3 +1331,13 @@ scheduler_events.setdefault("cron", {}).setdefault("40 6 * * *", []).append("vag
 scheduler_events.setdefault("cron", {}).setdefault("20 3 * * *", []).append("vagabond.cham_cong.xoa_anh_cu")
 # v712: nhắc quên chấm công qua nhóm Zalo (mặc định tắt, bật ở Cài đặt chấm công).
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.cham_cong.nhac_quen_cham")
+
+# v715 (anh Việt 04/12/2026): IndexNow cho Bing. Nhịp 10 phút gửi các trang khách vừa đổi; đổi Mùa
+# vụ, chương trình khuyến mãi, vị trí tuyển thì xếp trang liên quan vào hàng chờ (lưu Biên tập web
+# của một bánh gọi thẳng trong banh_web.luu). Hàm tự nuốt lỗi, không làm hỏng việc lưu.
+scheduler_events.setdefault("cron", {}).setdefault("*/10 * * * *", []).append("vagabond.indexnow.gui_hang_cho")
+for _dt_in, _ham_in in (("Vagabond Mua Vu", "vagabond.indexnow.khi_doi_mua"), ("Vagabond CTKM", "vagabond.indexnow.khi_doi_uu_dai"),
+		("Vagabond Vi Tri Tuyen", "vagabond.indexnow.khi_doi_tuyen_dung")):
+	for _sk_in in ("on_update", "on_trash"):
+		_cu_in = doc_events.setdefault(_dt_in, {}).get(_sk_in, [])
+		doc_events[_dt_in][_sk_in] = ([_cu_in] if isinstance(_cu_in, str) else list(_cu_in)) + [_ham_in]

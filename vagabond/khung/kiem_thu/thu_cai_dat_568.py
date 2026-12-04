@@ -288,10 +288,11 @@ def _():
 	# hạn và lần gia hạn token Threads Sonneto), thêm mới, không đổi tên ô cũ; năm ô Đăng bài
 	# Google Posts (mã, khoá ứng dụng, mã kết nối, mã và tên hồ sơ).
 	# v675: ô Miễn phí giao trong bán kính (km), thêm mới.
+	# v715: mục IndexNow cho Bing (ô bật, khoá, hai nút, dòng Lần gửi gần nhất), thêm mới.
 	# v714: công tắc In sẵn nội dung trang bánh theo mùa (Check, mặc định tắt), thêm mới.
 	la("ô có giá trị mới thêm", sorted(moi - can_co - _o_cu()), sorted(["html_du_lieu_app", "nguon_phi_giao_web", "mien_phi_giao_km",
 		"onepay_access_code", "onepay_bat", "onepay_cong", "onepay_hash_code", "onepay_merchant", "onepay_query_password",
-		"onepay_query_user", "web_ban_vue", "web_ten_mien_chinh", "web_in_san", "zalo_bot_ma_cuoi", "zalo_bot_phu", "zalo_nhom_the",
+		"onepay_query_user", "web_ban_vue", "web_ten_mien_chinh", "indexnow_bat", "indexnow_khoa", "indexnow_tao_khoa", "indexnow_gui_het", "indexnow_lan_gui", "web_in_san", "zalo_bot_ma_cuoi", "zalo_bot_phu", "zalo_nhom_the",
 		"zalo_oa_anh", "zalo_oa_bat", "zalo_oa_id", "zalo_oa_khoa_webhook", "zalo_oa_uid_thu", "zalo_tac_vu",
 		"ds_bieu_napas", "ds_bieu_noi_dia", "ds_bieu_quoc_te", "ds_lich_thu", "ds_mk_pdf_the", "ds_mk_zip_pos",
 		"ds_nguoi_gui", "ds_nguong_lech", "ds_nguong_phi", "ds_thu_bat", "ds_thu_cong", "ds_thu_dia_chi",

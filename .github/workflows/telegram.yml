@@ -8,7 +8,7 @@ on:
   pull_request_target:
     types: [opened, reopened, closed, ready_for_review, converted_to_draft, labeled, unlabeled]
   workflow_run:
-    workflows: [Claude Code, Claude Code Review, Kiem thu truoc deploy, Bench tich hop SHA, Codex issue inbox]
+    workflows: [Claude Code, Claude Code Review, Kiem thu truoc deploy, Bench tich hop SHA, Codex issue inbox, Tu kiem SEO hang ngay]
     types: [completed]
   schedule:
     - cron: '7,22,37,52 * * * *'

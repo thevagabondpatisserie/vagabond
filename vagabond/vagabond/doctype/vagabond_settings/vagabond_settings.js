@@ -780,3 +780,32 @@ frappe.ui.form.on('Vagabond Kenh Zalo', {
 		veZalo: veZalo, suaNhomZalo: suaNhomZalo, zaloChonTinHtml: zalo_chon_tin_html,
 		zaloLocTin: zalo_loc_tin, zaloChonCaMuc: zalo_chon_ca_muc, ganTimTin: ganTimTin };
 })();
+
+// v715 (anh Việt 04/12/2026): IndexNow cho Bing. Hai nút ở mục "IndexNow cho Bing" của tab
+// Web & quảng cáo. Máy chủ kiểm lại quyền ở từng hàm (vagabond.indexnow).
+frappe.ui.form.on('Vagabond Settings', {
+	indexnow_tao_khoa(frm) {
+		const lam = function () {
+			frappe.call({method: 'vagabond.indexnow.tao_khoa_moi', type: 'POST', freeze: true, freeze_message: 'Đang tạo khoá...'}).then(function (r) {
+				const m = r.message || {};
+				frappe.msgprint({title: 'Đã tạo khoá IndexNow', indicator: 'green',
+					message: 'Khoá mới đã lưu. Tệp khoá: <a href="' + frappe.utils.escape_html(m.tep || '') + '" target="_blank" rel="noopener">' + frappe.utils.escape_html(m.tep || '') + '</a>'});
+				frm.reload_doc();
+			});
+		};
+		if (frm.is_dirty()) return frappe.msgprint('Bấm Lưu các thay đổi đang dở trước khi tạo khoá.');
+		if (frm.doc.indexnow_khoa) frappe.confirm('Đã có khoá. Tạo khoá mới thì khoá cũ hết dùng được, Bing sẽ đối chiếu theo khoá mới. Tạo khoá mới?', lam);
+		else lam();
+	},
+	indexnow_gui_het(frm) {
+		if (frm.is_dirty()) return frappe.msgprint('Bấm Lưu các thay đổi đang dở trước khi gửi.');
+		frappe.confirm('Gửi toàn bộ trang trong sơ đồ trang (sitemap) cho Bing?', function () {
+			frappe.call({method: 'vagabond.indexnow.gui_toan_bo', type: 'POST', freeze: true, freeze_message: 'Đang gửi cho Bing...'}).then(function (r) {
+				const m = r.message || {};
+				frappe.msgprint({title: 'Gửi sitemap cho Bing', indicator: m.that ? 'green' : 'orange',
+					message: frappe.utils.escape_html((m.so || 0) + ' URL · ' + (m.ket_qua || ''))});
+				frm.reload_doc();
+			});
+		});
+	}
+});
