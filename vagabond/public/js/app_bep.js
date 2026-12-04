@@ -45750,7 +45750,7 @@ var btTuSaoKe = null;
 
 /* THUẦN: chip gắn sao kê của một bút toán trên danh sách và trên từng phía. Màu luôn kèm chữ. */
 function btNhanSaoKe(tt) {
-  return { chua: ['c', 'Chưa gắn sao kê'], mot_phan: ['c', 'Gắn một phần'], du: ['d', 'Đã gắn sao kê'], khong_dong_bo: ['x', 'Không cần gắn'] }[tt] || null;
+  return { chua: ['c', 'Chưa gắn sao kê'], mot_phan: ['c', 'Gắn một phần'], du: ['d', 'Đã gắn sao kê'], khong_dong_bo: ['c2', 'Không cần gắn'] }[tt] || null;
 }
 
 async function scrButToan() {
@@ -45896,12 +45896,12 @@ function scrBtLap() {
     html += '<div style="padding:10px 0;border-bottom:1px solid #f1f3f6">' +
       '<div style="display:flex;align-items:center;gap:8px">' +
       '<span class="vxtag ' + (x.ben === 'no' ? 'c' : 'd') + '" style="flex:0 0 auto">' + (x.ben === 'no' ? 'Nợ' : 'Có') + '</span>' +
-      '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600;color:#101828;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + h(x.nhan || x.ten) + '</div>' +
-      '<div style="font-size:11.5px;color:#98a2b3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + h(x.ten) + '</div></div>' +
+      '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600;color:#101828;overflow-wrap:anywhere">' + h(x.nhan || x.ten) + '</div>' +
+      '<div style="font-size:13px;color:#475467;overflow-wrap:anywhere">' + h(x.ten) + '</div></div>' +
       '<button class="vxx" data-btxoa="' + i + '">&times;</button></div>' +
       '<input class="tin" data-btso="' + i + '" type="tel" inputmode="numeric" style="margin:8px 0 0;text-align:right' + (x.tu_tinh ? ';background:#f3f4f6' : '') + '" ' +
       (x.tu_tinh ? 'readonly ' : '') + 'value="' + (x.so ? money(x.so) : '') + '" placeholder="0">' +
-      (x.tu_tinh ? '<div style="font-size:11.5px;color:#98a2b3;margin-top:4px">Dòng này máy tự tính cho cân</div>' : '') +
+      (x.tu_tinh ? '<div style="font-size:13px;color:#475467;margin-top:4px">Dòng này hệ thống tự tính cho cân</div>' : '') +
       (x.can_ben ? '<input class="tin" data-btben="' + i + '" style="margin:6px 0 0" value="' + h(x.ben_ten || '') + '" placeholder="Mã khách hàng hoặc nhà cung cấp">' : '') +
       '</div>';
   });
@@ -45911,8 +45911,8 @@ function scrBtLap() {
   html += '<div class="card" style="padding:12px 14px;background:' + (canBang ? '#f0fdfa;border:1.5px solid #99f6e4' : '#fef2f2;border:1.5px solid #fecaca') + '">' +
     '<div style="display:flex;justify-content:space-between;font-size:13.5px;color:#374151"><span>Tổng bên Nợ</span><b>' + money(t.no) + ' đ</b></div>' +
     '<div style="display:flex;justify-content:space-between;font-size:13.5px;color:#374151;margin-top:4px"><span>Tổng bên Có</span><b>' + money(t.co) + ' đ</b></div>' +
-    '<div style="display:flex;justify-content:space-between;font-size:14px;margin-top:8px;font-weight:800;color:' + (canBang ? '#0f766e' : '#b3261e') + '">' +
-    '<span>' + (canBang ? 'Đã cân' : 'Chênh lệch') + '</span><b>' + money(Math.abs(t.lech)) + ' đ</b></div></div>';
+    '<div style="display:flex;justify-content:space-between;font-size:14px;margin-top:8px;font-weight:700;color:' + (canBang ? '#0f766e' : '#b3261e') + '">' +
+    '<span>' + (canBang ? 'Đã cân' : 'Chênh lệch') + '</span><span>' + money(Math.abs(t.lech)) + ' đ</span></div></div>';
 
   html += '<button class="btn" id="btLuu"' + (canBang ? '' : ' disabled') + '>📝 Lưu nháp</button>' +
     '<button class="btn gh" id="btLuuGhi"' + (canBang ? '' : ' disabled') + '>📗 Lưu và ghi sổ luôn</button>';
@@ -46029,7 +46029,7 @@ function btSaoKeHtml(d) {
   if (!(sk.phia || []).length) return '';
   var html = '<div class="sec">Sao kê ngân hàng</div>';
   sk.phia.forEach(function (p, i) {
-    var nh = btNhanSaoKe(p.trang_thai) || ['x', ''];
+    var nh = btNhanSaoKe(p.trang_thai) || ['c2', ''];
     html += '<div class="card" data-btphia="' + h(p.tk) + '" style="padding:12px 14px">' +
       '<div style="display:flex;align-items:flex-start;gap:8px">' +
       '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700;overflow-wrap:anywhere">' + h(p.nhan) + '</div>' +
@@ -46108,7 +46108,7 @@ async function scrButToanXem(ma) {
   catch (e) { frame('Bút toán', '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || 'Không mở được') + '</div></div>'); return; }
 
   var html = '<div class="card" style="padding:14px">' +
-    '<div style="font-size:18px;font-weight:800">' + h(d.dien_giai) + '</div>' +
+    '<div style="font-size:18px;font-weight:700">' + h(d.dien_giai) + '</div>' +
     '<div style="font-size:13px;color:#6b7280;margin-top:2px">' + h(d.ma) + ' · ' + hsNgayVn(String(d.ngay).slice(0, 10)) + '</div>' +
     '<div style="margin-top:10px"><span class="vxtag ' + (d.nhap ? 'c' : (d.trang_thai === 'Đã huỷ' ? 'x' : 'd')) + '">' + h(d.trang_thai) + '</span></div></div>';
 
@@ -46117,13 +46117,13 @@ async function scrButToanXem(ma) {
     var no = x.no > 0;
     html += '<div style="display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid #f1f3f6">' +
       '<span class="vxtag ' + (no ? 'c' : 'd') + '" style="flex:0 0 auto">' + (no ? 'Nợ' : 'Có') + '</span>' +
-      '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + h(x.ten_tk || x.tk) + '</div>' +
+      '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600;overflow-wrap:anywhere">' + h(x.ten_tk || x.tk) + '</div>' +
       (x.ben ? '<div style="font-size:11.5px;color:#98a2b3">' + h(x.ben) + '</div>' : '') +
       (x.doi_duoc ? '<button class="btn gh" data-btdoi="' + h(x.ma_dong) + '" style="margin:6px 0 0;padding:6px 10px;width:auto;font-size:12.5px">✏️ Đổi tài khoản</button>' : '') + '</div>' +
       '<b style="white-space:nowrap">' + money(no ? x.no : x.co) + ' đ</b></div>';
   });
-  html += '<div style="display:flex;justify-content:space-between;padding:12px 0 2px;font-weight:800">' +
-    '<span>Tổng</span><b>' + money(d.tong) + ' đ</b></div></div>';
+  html += '<div style="display:flex;justify-content:space-between;padding:12px 0 2px">' +
+    '<span style="font-weight:700">Tổng</span><span style="font-weight:700">' + money(d.tong) + ' đ</span></div></div>';
 
   html += btSaoKeHtml(d);
 
@@ -46188,8 +46188,8 @@ async function scrSaoKeCho() {
 
   var html = '<div class="card" style="padding:12px 14px"><input class="tin" type="search" id="skcQ" aria-label="Tìm sao kê" placeholder="Tìm nội dung hoặc số tiền" value="' + h(skcLoc.tim) + '" style="margin:0;text-align:left;font-size:15px;font-weight:400;padding:0 14px;min-height:44px"></div>';
   html += '<div class="card" style="padding:12px 14px"><div style="display:flex;gap:10px">' +
-    '<div style="flex:1;min-width:0"><div style="font-size:13px;color:#475467">Tiền vào chưa có chứng từ</div><div style="font-size:17px;font-weight:800">' + money(tong.vao) + ' đ</div></div>' +
-    '<div style="flex:1;min-width:0"><div style="font-size:13px;color:#475467">Tiền ra chưa có chứng từ</div><div style="font-size:17px;font-weight:800">' + money(tong.ra) + ' đ</div></div></div>' +
+    '<div style="flex:1;min-width:0"><div style="font-size:13px;color:#475467">Tiền vào chưa có chứng từ</div><div style="font-size:17px;font-weight:700">' + money(tong.vao) + ' đ</div></div>' +
+    '<div style="flex:1;min-width:0"><div style="font-size:13px;color:#475467">Tiền ra chưa có chứng từ</div><div style="font-size:17px;font-weight:700">' + money(tong.ra) + ' đ</div></div></div>' +
     '<div style="font-size:13px;color:#475467;margin-top:6px">' + (dangLoc ? 'Tổng theo bộ lọc: ' : '') + (kq.so_dong || 0) + ' khoản, từ ' + h(hsNgayVn(kq.moc)) + '. Tin 08:00 nhắc các khoản đã quá 24 giờ.</div></div>';
 
   html += '<div class="card" style="padding:10px 12px">' +
@@ -46212,7 +46212,7 @@ async function scrSaoKeCho() {
       '<div class="hub-i" aria-hidden="true" style="background:#f5f7fa">' + (r.chieu === 'vao' ? '⬇️' : '⬆️') + '</div>' +
       '<div class="hub-t" style="flex:1;min-width:0"><div class="t1" style="white-space:normal;overflow-wrap:anywhere">' + h(r.mo_ta || '(không có nội dung)') + '</div>' +
       '<div class="t2">' + h(hsNgayVn(r.ngay)) + ' · ' + h(r.nhan_ngan_hang) + '</div>' +
-      '<div class="t2"><span class="vxtag c">Chưa có chứng từ</span> <span class="vxtag x">' + h(skcNhanNhom(r.nhom, r.ten_nhom)) + '</span></div></div>' +
+      '<div class="t2"><span class="vxtag c">Chưa có chứng từ</span> <span class="vxtag c2">' + h(skcNhanNhom(r.nhom, r.ten_nhom)) + '</span></div></div>' +
       '<b style="white-space:nowrap;margin-left:auto;padding-left:10px">' + (r.chieu === 'vao' ? '+' : '-') + money(r.tien) + ' đ</b></div>';
   });
   if (kq.con_nua) html += '<div style="padding:10px 14px;font-size:13px;color:#475467">Còn ' + kq.con_nua + ' khoản nữa. Chọn chip nhóm hoặc gõ ô tìm để lọc bớt.</div>';
@@ -46249,7 +46249,7 @@ function scrSaoKeChoXem(r) {
   if (daGan) {
     frame('Sao kê chưa có chứng từ', '<div class="card" style="padding:14px">' +
       '<div style="font-size:13px;color:#475467">' + (r.chieu === 'vao' ? 'Tiền vào ' : 'Tiền ra khỏi ') + h(r.nhan_ngan_hang) + ' · ' + h(hsNgayVn(r.ngay)) + '</div>' +
-      '<div style="font-size:22px;font-weight:800;margin-top:2px">' + money(r.tien) + ' đ</div>' +
+      '<div style="font-size:22px;font-weight:700;margin-top:2px">' + money(r.tien) + ' đ</div>' +
       '<div style="font-size:14px;overflow-wrap:anywhere;margin-top:8px">' + h(r.mo_ta || '(không có nội dung)') + '</div>' +
       '<div style="margin-top:10px"><span class="vxtag d">Đã gắn vào bút toán ' + h(daGan) + '</span></div></div>' +
       '<button class="btn gh" id="skcXemBt" style="min-height:44px">Xem bút toán ' + h(daGan) + '</button>', {});
@@ -46258,7 +46258,7 @@ function scrSaoKeChoXem(r) {
   }
   var html = '<div class="card" style="padding:14px">' +
     '<div style="font-size:13px;color:#475467">' + (r.chieu === 'vao' ? 'Tiền vào ' : 'Tiền ra khỏi ') + h(r.nhan_ngan_hang) + ' · ' + h(hsNgayVn(r.ngay)) + '</div>' +
-    '<div style="font-size:22px;font-weight:800;margin-top:2px">' + money(r.tien) + ' đ</div>' +
+    '<div style="font-size:22px;font-weight:700;margin-top:2px">' + money(r.tien) + ' đ</div>' +
     '<div style="font-size:14px;overflow-wrap:anywhere;margin-top:8px">' + h(r.mo_ta || '(không có nội dung)') + '</div>' +
     '<div style="margin-top:10px"><span class="vxtag c">Chưa có chứng từ</span></div></div>';
   html += '<div class="sec">Việc cần làm</div><div class="card" style="padding:12px 14px">' +
@@ -49607,7 +49607,7 @@ async function scrKhopSepay(o, loc, giuTim) {
       (nhieu ? '<div class="ksPhan" style="font-size:13px;margin-top:4px"></div>' : '') +
       '<div style="font-size:13px;font-weight:700;margin-top:4px">' + h(r.nhan_ngan_hang || 'Chưa xác định tài khoản') + '</div>' +
       '<div style="font-size:13px;overflow-wrap:anywhere;margin-top:4px">' + h(r.mo_ta || '(không có nội dung)') + (r.reference_number ? '<br>Tham chiếu: ' + h(r.reference_number) : '') + '</div>' +
-      '<div style="font-size:13px;color:#6b7280;margin-top:4px">' + h(nhanDong(r)) + '</div></div>';
+      '<div style="font-size:13px;color:#475467;margin-top:4px">' + h(nhanDong(r)) + '</div></div>';
   });
   if (loc.bat_dau || kq.con_nua) html += '<div style="display:flex;gap:8px;padding:12px">' + (loc.bat_dau ? '<button class="btn gh" id="ksTruoc">Trang trước</button>' : '') + (kq.con_nua ? '<button class="btn gh" id="ksTiep">Xem tiếp (' + Number(kq.con_nua) + ')</button>' : '') + '</div>';
   html += '<details style="padding:12px;font-size:13px"><summary>Thông tin tìm sao kê</summary>' +

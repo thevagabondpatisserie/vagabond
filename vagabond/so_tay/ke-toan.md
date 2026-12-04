@@ -598,13 +598,13 @@ Từ khoá: sao kê chưa có chứng từ, tiền vào chưa gắn chứng từ
 |---|---|---|
 | Kế toán | Sao kê chưa có chứng từ (/sao-ke-chua-co-chung-tu) | [[Lập bút toán cho khoản này]] |
 
-Màn bày đúng các khoản hai tin 08:00 của nhóm Kế toán đang nhắc, cộng khoản mới dưới 24 giờ. Đường dẫn trong tin mở màn này.
+Màn bày các khoản hai tin 08:00 của nhóm Kế toán đang nhắc, cộng khoản mới dưới 24 giờ.
 
 **Các bước**
 1. Mở Kế toán, bấm Sao kê chưa có chứng từ.
 2. Lọc bằng chip [[Tiền vào]], [[Tiền ra]], chip nhóm việc, chip khoảng ngày, hoặc gõ nội dung, số tiền vào ô tìm.
 3. Bấm một khoản. Mục Việc cần làm nói khoản thuộc nhóm nào và làm gì.
-4. Chưa có bút toán: bấm [[Lập bút toán cho khoản này]]. Màn Lập bút toán điền sẵn tài khoản ngân hàng, số tiền, ngày, nội dung. Thêm dòng đối ứng, bấm [[Lưu và ghi sổ luôn]]: hệ thống gắn luôn dòng sao kê.
+4. Chưa có bút toán: bấm [[Lập bút toán cho khoản này]]. Màn điền sẵn tài khoản ngân hàng, số tiền, ngày, nội dung. Thêm dòng đối ứng, bấm [[Lưu và ghi sổ luôn]]: hệ thống gắn luôn dòng sao kê.
 5. Đã có bút toán: bấm [[Gắn bút toán có sẵn]], bấm bút toán có chip Đúng số tiền rồi xác nhận.
 
 **Vì sao bị chặn**
@@ -615,7 +615,7 @@ Màn bày đúng các khoản hai tin 08:00 của nhóm Kế toán đang nhắc,
 
 **Lưu ý**
 - Bấm Lưu nháp thì chưa gắn; ghi sổ xong mở bút toán, bấm Gắn dòng này.
-- Chip Khác số tiền: bấm để mở bút toán, chọn đủ các dòng sao kê.
+- Chip Khác số tiền: bấm để mở bút toán, chọn đủ dòng.
 - Chỉ tính khoản từ 01/11/2026 ở tài khoản chính công ty; không tính quỹ tạm ứng và tài khoản ảo của điểm bán.
 
 ## Đối chiếu hoá đơn mua với phiếu nhập kho và ghi sổ
