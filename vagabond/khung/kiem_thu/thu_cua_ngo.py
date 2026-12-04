@@ -37,6 +37,8 @@ GOI = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 CUA_NGO = {
 	# v684: phí giao theo địa chỉ của trang đặt bánh (chốt danh sách cửa ngõ của mô đun).
 	"giao_hang.py": ["phi_giao"],
+	# v716 IndexNow cho Bing: hai nút ở Cài đặt Vagabond, máy chủ kiểm vai Quản trị hệ thống.
+	"indexnow.py": ["gui_toan_bo", "tao_khoa_moi"],
 	"bo_sao_ke_cap.py": ["ung_vien"],
 	"bo_sao_ke_luong.py": ["bo"],
 	# #367: don dat banh tu website. tao_don va cau_hinh_web mo cho khach

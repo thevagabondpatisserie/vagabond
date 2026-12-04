@@ -969,3 +969,31 @@ Từ v715 (giám đốc chốt 04/12/2026).
 1. Mở Biên tập web, thẻ Trang và chữ, bấm nhóm **Tiêu đề và mô tả trên Google** (14 ô).
 2. Sửa chữ. Mô tả nên dài 70 tới 160 ký tự; tiêu đề nên có tên tiệm.
 3. Bấm Xuất bản. Google cập nhật sau vài ngày.
+
+## IndexNow: báo Bing ngay khi trang đổi nội dung
+Từ khoá: IndexNow, Bing, Bing Webmaster, SEO, sitemap, sơ đồ trang, khoá, gửi URL, Cài đặt Vagabond
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, Quản trị hệ thống | Cài đặt Vagabond, tab Web & quảng cáo, mục IndexNow cho Bing | Tạo khoá IndexNow, Bật IndexNow cho Bing, Gửi toàn bộ sitemap cho Bing |
+
+Từ v717 (giám đốc chốt 04/12/2026).
+
+**Trước đây**
+- Bing tự ghé web theo lịch của Bing, đổi bánh hay ưu đãi xong phải chờ nhiều ngày Bing mới đọc lại.
+
+**Từ nay**
+- Lưu Biên tập web của một bánh, đổi Mùa vụ, đổi chương trình khuyến mãi hay vị trí tuyển: máy tự báo Bing các trang liên quan, gom lại gửi khoảng 10 phút một lần.
+- Chỉ gửi trang khách có trong sơ đồ trang. Gửi lỗi không ảnh hưởng việc lưu, lỗi nằm ở Nhật ký lỗi.
+- Dòng **Lần gửi gần nhất** ghi giờ, số URL và kết quả.
+
+**Các bước (làm một lần sau khi có bản này)**
+1. Mở Cài đặt Vagabond, tab Web & quảng cáo, kéo tới mục IndexNow cho Bing.
+2. Bấm **Tạo khoá IndexNow**. Khoá này công khai theo chuẩn IndexNow, không phải mật khẩu.
+3. Tích **Bật IndexNow cho Bing**, bấm Lưu.
+4. Bấm **Gửi toàn bộ sitemap cho Bing**, xem dòng Lần gửi gần nhất ghi "Bing đã nhận".
+5. Vào Bing Webmaster Tools, mục IndexNow, xem các URL đã nhận.
+
+**Lưu ý**
+- Tạo khoá mới thì khoá cũ hết dùng được.
+- Tắt ô Bật IndexNow: máy không gửi gì nữa.

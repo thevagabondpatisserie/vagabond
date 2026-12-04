@@ -234,6 +234,12 @@
   "col_cd_21",
   "meta_test_event_code",
   "meta_graph_phien_ban",
+  "sec_indexnow",
+  "indexnow_bat",
+  "indexnow_khoa",
+  "indexnow_tao_khoa",
+  "indexnow_gui_het",
+  "indexnow_lan_gui",
   "tab_thiet_bi",
   "sec_qz",
   "qz_chung_thu",
@@ -1587,6 +1593,42 @@
    "label": "Phiên bản Graph API"
   },
   {
+   "description": "Báo ngay cho Bing khi trang khách đổi nội dung (lưu Biên tập web của một bánh, đổi Mùa vụ, khuyến mãi, vị trí tuyển). Máy gom các thay đổi và gửi khoảng 10 phút một lần, chỉ gửi trang có trong sơ đồ trang.",
+   "fieldname": "sec_indexnow",
+   "fieldtype": "Section Break",
+   "label": "IndexNow cho Bing"
+  },
+  {
+   "default": "0",
+   "description": "Bật: máy tự gửi trang vừa đổi lên Bing. Tắt: không gửi gì. Cần có khoá trước khi bật.",
+   "fieldname": "indexnow_bat",
+   "fieldtype": "Check",
+   "label": "Bật IndexNow cho Bing"
+  },
+  {
+   "description": "Khoá này công khai theo chuẩn IndexNow, không phải mật khẩu: máy chủ phát nó tại thevagabondpatisserie.com/[khoá].txt để Bing đối chiếu. Bấm Tạo khoá IndexNow để máy tự sinh.",
+   "fieldname": "indexnow_khoa",
+   "fieldtype": "Data",
+   "label": "Khoá IndexNow"
+  },
+  {
+   "fieldname": "indexnow_tao_khoa",
+   "fieldtype": "Button",
+   "label": "Tạo khoá IndexNow"
+  },
+  {
+   "fieldname": "indexnow_gui_het",
+   "fieldtype": "Button",
+   "label": "Gửi toàn bộ sitemap cho Bing"
+  },
+  {
+   "description": "Giờ gửi, số URL và kết quả của lần gửi gần nhất. Máy tự ghi.",
+   "fieldname": "indexnow_lan_gui",
+   "fieldtype": "Data",
+   "label": "Lần gửi gần nhất",
+   "read_only": 1
+  },
+  {
    "fieldname": "tab_thiet_bi",
    "fieldtype": "Tab Break",
    "label": "Thiết bị & trợ lý"
@@ -1727,7 +1769,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-11-19 12:00:00.000000",
+ "modified": "2026-12-04 17:30:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Settings",

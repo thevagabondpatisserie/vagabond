@@ -1,0 +1,23 @@
+{
+ "ghi_chu": "Cấu hình bộ tự kiểm SEO (cong_cu/kiem_seo.cjs). Sửa ngưỡng và danh sách trang ở đây, không cần đụng code.",
+ "mien": "thevagabondpatisserie.com",
+ "trang_them": ["/banh", "/banh-si", "/dat-ban", "/thanh-vien", "/ung-tuyen"],
+ "mon_ma_cu": ["/mon/BASS00061", "/mon/BASS00063"],
+ "may_doc": {
+  "Googlebot": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+  "Bingbot": "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)"
+ },
+ "nguong": {
+  "title_ngan_nhat": 30,
+  "title_dai_nhat": 65,
+  "mo_ta_ngan_nhat": 70,
+  "mo_ta_dai_nhat": 160,
+  "chu_giam_qua": 0.5
+ },
+ "bot_khong_duoc_chan": ["Googlebot", "Bingbot", "GPTBot", "OAI-SearchBot", "PerplexityBot", "ClaudeBot", "Google-Extended"],
+ "canonical_duoc_khac": {
+  "/banh": "/",
+  "/in-season/": "/mon/"
+ },
+ "da_biet": []
+}
