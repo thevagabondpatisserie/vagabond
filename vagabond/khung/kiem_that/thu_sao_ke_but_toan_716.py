@@ -1,4 +1,4 @@
-"""v715 trên ERPNext thật: gắn dòng sao kê cho bút toán tay, bỏ gắn, và màn Sao kê chưa có chứng từ.
+"""v716 trên ERPNext thật: gắn dòng sao kê cho bút toán tay, bỏ gắn, và màn Sao kê chưa có chứng từ.
 
 Bản giả không thấy được cách lõi phân bổ một bút toán chạm HAI tài khoản ngân hàng vào dòng sao
 kê của từng tài khoản (allocate_payment_entries đọc sổ cái), cũng không thấy lõi gỡ phần đối
@@ -99,7 +99,7 @@ def _nem(nhan, ham, co_chu):
 	dung(nhan + ": phải bị chặn", False)
 
 
-@ca("v715 bench: bút toán chuyển tiền giữa hai tài khoản gắn vào dòng sao kê tiền vào; gợi ý đúng một dòng; sổ cái giữ nguyên; bấm lại không gắn đôi; bỏ gắn trả dòng về")
+@ca("v716 bench: bút toán chuyển tiền giữa hai tài khoản gắn vào dòng sao kê tiền vào; gợi ý đúng một dòng; sổ cái giữ nguyên; bấm lại không gắn đôi; bỏ gắn trả dòng về")
 def _gan_va_bo():
 	a, b = _hai_tk()
 	with _DongBo(a):
@@ -150,7 +150,7 @@ def _gan_va_bo():
 		la("đối chiếu của dòng sao kê ngoài ca giữ nguyên", _doi_chieu_khac([g.name]), khac)
 
 
-@ca("v715 bench: tiền ra tách hai lệnh ngân hàng, dòng lớn hơn chỉ lấy phần cần; sai tổng, sai chiều, dòng đã có chủ thì dừng cả lượt, không gắn dở")
+@ca("v716 bench: tiền ra tách hai lệnh ngân hàng, dòng lớn hơn chỉ lấy phần cần; sai tổng, sai chiều, dòng đã có chủ thì dừng cả lượt, không gắn dở")
 def _tach_lenh_va_chan():
 	a, b = _hai_tk()
 	with _DongBo(a):
@@ -180,7 +180,7 @@ def _tach_lenh_va_chan():
 		la("đối chiếu của dòng sao kê ngoài ca giữ nguyên", _doi_chieu_khac([g1.name, g2.name, gv.name]), khac)
 
 
-@ca("v715 bench: huỷ bút toán ở màn Bút toán thì lõi gỡ dòng sao kê đã gắn, dòng trở lại danh sách chưa có chứng từ; bút toán nháp không gắn được")
+@ca("v716 bench: huỷ bút toán ở màn Bút toán thì lõi gỡ dòng sao kê đã gắn, dòng trở lại danh sách chưa có chứng từ; bút toán nháp không gắn được")
 def _huy_va_nhap():
 	a, b = _hai_tk()
 	with _DongBo(a):
@@ -202,7 +202,7 @@ def _huy_va_nhap():
 		la("nháp: không gắn dòng nào", len(_lien_ket(g, nhap.name)[1]), 0)
 
 
-@ca("v715 bench: màn Sao kê chưa có chứng từ bày đúng khoản của ca với nhóm việc của tin 08:00, đếm chip theo chiều; mẫu chuyển tiền thấy tài khoản ngân hàng công ty của ca")
+@ca("v716 bench: màn Sao kê chưa có chứng từ bày đúng khoản của ca với nhóm việc của tin 08:00, đếm chip theo chiều; mẫu chuyển tiền thấy tài khoản ngân hàng công ty của ca")
 def _man():
 	a, b = _hai_tk()
 	with _DongBo(a):

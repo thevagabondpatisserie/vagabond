@@ -1,10 +1,10 @@
-/* Ca kiểm HÀNH VI v715: gắn sao kê cho bút toán và màn Sao kê chưa có chứng từ.
+/* Ca kiểm HÀNH VI v716: gắn sao kê cho bút toán và màn Sao kê chưa có chứng từ.
  *
  * Nạp THẬT 21-ke-toan-khac.js và 23-khop-sepay.js vào DOM giả; máy chủ giả trả đúng hình dạng
  * but_toan.*, but_toan_sao_ke.*, sao_ke_cho.*. Mỗi ca bấm đúng chuỗi thao tác của Kế toán.
  * Dữ liệu trong ca là dữ liệu giả.
  *
- * Chạy:  node vagabond/khung/kiem_thu/hanh_vi/sao_ke_715.js
+ * Chạy:  node vagabond/khung/kiem_thu/hanh_vi/sao_ke_716.js
  */
 'use strict';
 
@@ -322,6 +322,6 @@ function DONG(name, tien, them) {
     dung('rỗng không lọc: báo đã đủ chứng từ', chu(m.khung).indexOf('đều đã có chứng từ') >= 0);
   });
 
-  console.log('\n  v715 Sao kê và bút toán: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');
+  console.log('\n  v716 Sao kê và bút toán: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');
   process.exit(ket.hong ? 1 : 0);
 })();

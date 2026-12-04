@@ -81,7 +81,17 @@ function tqCss() {
     '.tqmon{display:flex;align-items:center;gap:8px;background:#fff;border-radius:10px;' +
     'padding:9px 10px;margin-bottom:7px;box-shadow:0 1px 2px rgba(16,24,40,.06)}' +
     '.tqmon .m1{flex:1;min-width:0;font-size:14.5px;color:#101828;overflow:hidden;' +
-    'text-overflow:ellipsis;white-space:nowrap}';
+    'text-overflow:ellipsis;white-space:nowrap}' +
+    /* v714: ba nut tren tung the va man Len don tang (anh Viet 04/12/2026). */
+    '.tqnut{display:flex;gap:8px;margin-top:9px}' +
+    '.tqnut .btn{flex:1;margin:0;min-height:44px;padding:8px 10px;font-size:13.5px}' +
+    '.tqng{font-size:13px;font-weight:600;border-radius:999px;padding:4px 10px;min-height:28px;' +
+    'display:inline-flex;align-items:center;white-space:nowrap}' +
+    '.tqng.xam{background:#eceff2;color:#5c6670}' +
+    '.tqng.vang{background:#fef0c7;color:#b54708}' +
+    '.tqng.xanh{background:#d1fadf;color:#027a48}' +
+    '.tqng.lam{background:#e0eaff;color:#3538cd}' +
+    '.tqdon .vxl.muc{margin-top:20px;font-weight:700;color:#101828;font-size:14px}';
   document.head.appendChild(st);
 }
 
@@ -169,7 +179,7 @@ async function scrTqDot() {
 var TQ_CHIP = [
   ['tat_ca', 'Tất cả'], ['chua_lien_he', 'Chưa liên hệ'],
   ['cho_len_don', 'Chờ lên đơn'], ['da_len_don', 'Đã lên đơn'],
-  ['chua_tang', 'Chưa tặng'], ['da_tang', 'Đã tặng'],
+  ['chua_tang', 'Chưa tặng'], ['da_tang', 'Đã nhận'],
   ['sdt_loi', 'Số cần xem lại'], ['da_huy', 'Đã huỷ']
 ];
 /* Hang chip thu ba: ngay giao (v709, #644). */
@@ -274,6 +284,13 @@ function tqVeDs(kq) {
     if (ng) { tq.ngay = ng.dataset.ngay; return scrTqDs(); }
     var nut = e.target.closest('[data-truc]');
     if (nut) return tqBamTrangThai(nut);
+    /* v714: ba nut nam TRONG the mang data-ma, nen soi truoc data-ma. */
+    var bl = e.target.closest('[data-tqlen]');
+    if (bl) { tq.form = { ma: bl.dataset.tqlen }; return go(scrTqLenDon); }
+    var bs = e.target.closest('[data-tqsc]');
+    if (bs) return tqSaoChep(bs.dataset.tqsc);
+    var bh = e.target.closest('[data-tqhuy]');
+    if (bh) return tqHuyTang(bh.dataset.tqhuy, bh.dataset.ten, bh.dataset.don);
     var d = e.target.closest('[data-ma]');
     if (d) { tq.form = { ma: d.dataset.ma }; return go(scrTqSua); }
   };
@@ -318,10 +335,38 @@ function tqDong(x) {
     '<span class="tqb ' + (tang ? 'xong' : dangXl ? 'di' : 'cho') + '" data-truc="tang" role="button" tabindex="0" data-phim="1" ' +
     'data-ma="' + h(x.name) + '" data-moi="' + h(tang ? 'Chua tang' : dangXl ? 'Da tang' : 'Dang xu ly') + '">' +
     h(x.ten_tt_tang || '') + '</span>' +
-    (x.don_pancake ? '<span class="tqn" style="align-self:center">Đơn ' + h(x.don_pancake) + '</span>' : '') +
+    tqChipDon(x) +
+    /* v714: dong chu xam bi cat nua (anh Viet khoanh do 04/12/2026) doi thanh chip ngan. Cau day du van
+       nam trong phieu. */
+    (!khongSo && x.chua_sdt_rieng ? '<span class="tqng xam" style="align-self:center">Chưa có SĐT riêng</span>'
+      : (!khongSo && x.canh_bao_sdt ? '<span class="tqng vang" style="align-self:center">Số cần xem lại</span>' : '')) +
     '</div>' +
-    (khongSo ? '<div class="rw">Chưa có số điện thoại nào để gọi khi giao. Mở phiếu, điền số người nhận.</div>'
-      : (x.canh_bao_sdt ? '<div class="rg">' + h(x.canh_bao_sdt) + '</div>' : '')) +
+    (khongSo ? '<div class="rw">Chưa có số điện thoại nào để gọi khi giao. Mở phiếu, điền số người nhận.</div>' : '') +
+    tqNutDong(x) +
+    '</div>';
+}
+
+/* v714: chip don tang tren tung dong. Da nhan tu doi khi van don Da giao (may chu, moi gio va khi mo man). */
+function tqChipDon(x) {
+  if (+x.huy) return '<span class="tqng xam" style="align-self:center">Đã huỷ</span>';
+  if (x.don_pancake && x.tt_tang === 'Da tang') return '<span class="tqng xanh" style="align-self:center">Đã nhận</span>';
+  if (x.don_pancake) return '<span class="tqng lam" style="align-self:center">Đã lên đơn ' + h(x.don_pancake) + '</span>';
+  if (x.don_trang_thai === 'Dang gui') return '<span class="tqng vang" style="align-self:center">Đang gửi đơn</span>';
+  if (x.tt_tang === 'Da tang') return '';
+  return '<span class="tqng vang" style="align-self:center">Chờ lên đơn</span>';
+}
+
+/* v714: ba nut anh Viet dat (04/12/2026). Len don Pancake chi hien khi phieu chua co don; Huy tang an khi
+   khach da nhan. Sao chep don tang luon co, ke ca phieu da huy (chep lai cho khach khac). */
+function tqNutDong(x) {
+  var ma = h(x.name);
+  var conTang = !+x.huy && x.tt_tang !== 'Da tang';
+  var len = conTang && !x.don_pancake && x.don_trang_thai !== 'Dang gui'
+    ? '<div class="tqnut"><button class="btn" data-tqlen="' + ma + '">🚚 Lên đơn Pancake</button></div>' : '';
+  return len + '<div class="tqnut">' +
+    '<button class="btn gh" data-tqsc="' + ma + '">📋 Sao chép đơn tặng</button>' +
+    (conTang ? '<button class="btn gh" data-tqhuy="' + ma + '" data-ten="' + h(x.ten_khach || '') + '"' +
+      (x.don_pancake ? ' data-don="' + h(x.don_pancake) + '"' : '') + '>✖ Huỷ tặng</button>' : '') +
     '</div>';
 }
 
@@ -365,7 +410,19 @@ async function scrTqSua() {
   if (!p.tt_lien_he) p.tt_lien_he = 'Chua lien he';
   tq.form = p;
   tq.dmHien = dm;
-  tqVeForm(dm, p);
+  tq.cheDo = '';
+  tqVe(dm, p);
+}
+
+/* v714: MOT ham ve lai cho moi o chon dung chung. Dang o man Len don tang thi ve man do, khong thi ve form
+   day du. */
+function tqVe(dm, p) {
+  return (tq.cheDo === 'len_don' ? tqVeLenDon : tqVeForm)(dm, p);
+}
+
+function tqTenPhuong(dm, ma) {
+  var x = (dm.phuong || []).filter(function (r) { return r.ma === ma; })[0];
+  return x ? x.ten : '';
 }
 
 function tqO(nhan, id, gt, chu) {
@@ -429,7 +486,8 @@ function tqVeForm(dm, p) {
     '<div class="tqkg">' +
     '<span class="vt' + (p.nhan_tai_quay ? '' : ' on') + '" data-tq="0" role="button" tabindex="0" data-phim="1">Giao tận nơi</span>' +
     '<span class="vt' + (p.nhan_tai_quay ? ' on' : '') + '" data-tq="1" role="button" tabindex="0" data-phim="1">Nhận tại quầy</span></div>' +
-    (p.nhan_tai_quay ? '' : tqO('Địa chỉ', 'tqDiaChi', p.dia_chi)) +
+    (p.nhan_tai_quay ? '' : tqO('Địa chỉ', 'tqDiaChi', p.dia_chi) +
+      tqChon('Phường giao', 'tqPhuong', tqTenPhuong(dm, p.phuong), 'Chọn phường mới như trang đặt bánh')) +
     tqChon('Ngày giao', 'tqNgayGiao', p.ngay_giao ? dmy(p.ngay_giao) : '', 'Chốt với khách rồi chọn ngày') +
     '<div class="vxl">Khung giờ</div>' +
     '<div class="tqkg">' + ((dm.khung_gio || []).map(function (k) {
@@ -487,7 +545,7 @@ function tqVeForm(dm, p) {
   var bhd = document.getElementById('tqHoaDon');
   if (bhd) bhd.onclick = async function () {
     var ma = await tqXuatHoaDon(p.name, p.ten_khach);
-    if (ma) { p.hoa_don = ma; tqVeForm(dm, p); }
+    if (ma) { p.hoa_don = ma; tqVe(dm, p); }
   };
   tqBocLai();
 }
@@ -501,7 +559,7 @@ function tqKhoiDon(p, moi) {
     return dau + '<div class="tqok">Đã lên đơn ' + h(p.don_pancake) + ' trên Pancake' +
       (p.don_luc ? ' lúc ' + h(String(p.don_luc).slice(11, 16)) + ' ngày ' + h(dmy(p.don_luc).slice(0, 5)) : '') +
       (p.ten_don_boi ? ', người lên đơn: ' + h(p.ten_don_boi) : '') +
-      '. Bảng kiểm bánh đếm đơn này như đơn bán. Sales chọn phương thức Hàng tặng khi đơn về app.</div>';
+      '. Bảng kiểm bánh đếm đơn này như đơn bán. Đơn về app thì hệ thống tự gắn Hàng tặng và gửi giám đốc duyệt.</div>';
   }
   if (p.don_trang_thai === 'Dang gui') {
     return dau + '<div class="tqwarn">Lần gửi trước chưa rõ kết quả. Bấm nút dưới: hệ thống tìm đơn trên Pancake trước, không tạo đơn thứ hai.</div>' +
@@ -541,14 +599,197 @@ async function tqLenDon(dm, p) {
 }
 
 async function tqGuiLenDon(p) {
+  var tuManDon = tq.cheDo === 'len_don';
   busy(1);
   var kq;
   try { kq = await api('vagabond.tang_qua_don.len_don', { ma: p.name }); }
-  catch (e) { busy(0); toast(errMsg(e), 8000); tq.form = { ma: p.name }; return scrTqSua(); }
+  catch (e) {
+    busy(0); toast(errMsg(e), 8000);
+    tq.form = { ma: p.name };
+    return tuManDon ? scrTqLenDon() : scrTqSua();
+  }
   busy(0);
   toast(kq.loi_nhan || 'Đã lên đơn tặng', 8000);
+  /* v714: lên đơn từ màn Lên đơn tặng thì quay về danh sách, thấy ngay chip Đã lên đơn. */
+  if (tuManDon) { tq.cheDo = ''; return reset(scrTqDs); }
   tq.form = { ma: p.name };
   scrTqSua();
+}
+
+/* ---------- Man Len don tang (v714, anh Viet 04/12/2026) ----------
+   "nhung thong tin dien o trong cho viec len don tang em lam lai het nhin cho no giong thong tin ben website
+   luc checkout". Thu tu muc theo trang dat banh: qua, loi chuc, cach nhan va gio, dia chi, nguoi nhan, ghi
+   chu. Cung cac o va cung duong luu voi form day du (tqLuu), chi khac cach xep va nut cuoi. */
+
+async function scrTqLenDon() {
+  tqCss();
+  frame('Lên đơn tặng', '<div class="emp"><div class="e1">⏳</div></div>');
+  var dm;
+  try { dm = await tqNapDanhMuc(); }
+  catch (e) { return frame('Lên đơn tặng',
+    '<div class="emp"><div class="e1">⚠️</div><div class="e2">' + h(errMsg(e)) + '</div></div>'); }
+  var p = tq.form || {};
+  if (p.ma && !p.da_nap) {
+    try { p = await api('vagabond.tang_qua.chi_tiet', { ma: p.ma }); p.da_nap = 1; }
+    catch (e) { return frame('Lên đơn tặng',
+      '<div class="emp"><div class="e1">⚠️</div><div class="e2">' + h(errMsg(e)) + '</div></div>'); }
+  }
+  if (!p.mon) p.mon = [];
+  if (!p.bo_phan_lam) p.bo_phan_lam = 'Sales';
+  if (!p.tt_tang) p.tt_tang = 'Chua tang';
+  if (!p.tt_lien_he) p.tt_lien_he = 'Chua lien he';
+  tq.form = p;
+  tq.dmHien = dm;
+  tq.cheDo = 'len_don';
+  tqVeLenDon(dm, p);
+}
+
+function tqMuc(so, ten) {
+  return '<div class="vxl muc">' + so + '. ' + ten + '</div>';
+}
+
+function tqVeLenDon(dm, p) {
+  var mon = (p.mon || []).map(function (m, i) {
+    return '<div class="tqmon">' + anhMon(m.anh) + '<span class="m1">' + h(m.ten_mon || m.mon || '') + '</span>' +
+      '<input class="vxq" data-sl="' + i + '" type="number" min="1" value="' + (m.so_luong || 1) + '">' +
+      '<button class="vxx" data-xoamon="' + i + '" aria-label="Bỏ món">&times;</button></div>';
+  }).join('');
+  var lc = p.loi_chuc_in || p.loi_chuc || '';
+  var daDon = !!p.don_pancake;
+
+  var than = '<div class="vxf tqdon">' +
+    (p.sao_tu ? '<div class="tqok" style="margin-top:0">Chép từ phiếu ' + h(p.sao_tu) +
+      ': quà, ngày giờ và lời chúc giữ nguyên. Chọn người nhận, địa chỉ rồi lên đơn.</div>' : '') +
+    (daDon ? '<div class="tqok" style="margin-top:0">Phiếu đã lên đơn ' + h(p.don_pancake) +
+      ' trên Pancake. Cần đổi thì sửa thẳng trên đơn ở Pancake.</div>' : '') +
+
+    tqMuc(1, 'QUÀ TẶNG') +
+    '<div id="tqDsMon">' + (mon || '<div class="vxl" style="margin:0 0 6px">Chưa chọn món nào</div>') + '</div>' +
+    '<button class="vxb o" id="tqThemMon" style="margin-top:0">+ Thêm món</button>' +
+
+    tqMuc(2, 'LỜI CHÚC TRÊN THIỆP') +
+    tqChon('Mẫu lời chúc', 'tqMau', p.mau_loi_chuc, 'Lấy mẫu mặc định của đợt') +
+    '<div class="tqlc" id="tqXemLc" data-giu-emoji>' + (lc ? h(lc) : 'Chọn mẫu rồi lời chúc sẽ hiện ở đây') + '</div>' +
+    '<div class="vxl" style="margin-top:12px">' +
+    '<label><input type="checkbox" id="tqSuaTay"' + (p.sua_tay ? ' checked' : '') + '> ' +
+    'Sửa tay lời chúc này</label></div>' +
+    '<textarea class="vxi" id="tqLcTay" rows="5"' + (p.sua_tay ? '' : ' style="display:none"') + '>' +
+    h(p.loi_chuc_sua_tay || '') + '</textarea>' +
+
+    tqMuc(3, 'CÁCH NHẬN VÀ THỜI GIAN') +
+    '<div class="tqkg">' +
+    '<span class="vt' + (p.nhan_tai_quay ? '' : ' on') + '" data-tq="0" role="button" tabindex="0" data-phim="1">🚚 Giao tận nơi</span>' +
+    '<span class="vt' + (p.nhan_tai_quay ? ' on' : '') + '" data-tq="1" role="button" tabindex="0" data-phim="1">🏪 Nhận tại quầy</span></div>' +
+    tqChon('Ngày giao', 'tqNgayGiao', p.ngay_giao ? dmy(p.ngay_giao) : '', 'Chọn ngày giao quà') +
+    '<div class="vxl">Khung giờ</div>' +
+    '<div class="tqkg">' + ((dm.khung_gio || []).map(function (k) {
+      return '<span class="vt' + (p.khung_gio === k ? ' on' : '') + '" data-kg="' + h(k) + '" role="button" tabindex="0" data-phim="1">' + h(k) + '</span>';
+    }).join('')) + '</div>' +
+
+    (p.nhan_tai_quay ? '' :
+      tqMuc(4, 'ĐỊA CHỈ GIAO') +
+      tqChon('Phường giao', 'tqPhuong', tqTenPhuong(dm, p.phuong), 'Chọn phường mới như trang đặt bánh') +
+      tqO('Số nhà, tên đường', 'tqDiaChi', p.dia_chi, 'Ví dụ: 12 Lê Lợi, toà nhà, tầng')) +
+
+    tqMuc(p.nhan_tai_quay ? 4 : 5, 'NGƯỜI NHẬN') +
+    tqChon('Khách trong hệ (bỏ qua được)', 'tqKhach', p.khach, 'Chưa liên kết khách nào') +
+    tqO('Tên khách', 'tqTen', p.ten_khach, 'Tên in lên thiệp') +
+    tqChon('Phân loại', 'tqNhom', p.phan_loai, 'Chọn nhóm khách để ráp lời chúc') +
+    '<div class="vxl">SĐT khách VIP</div>' +
+    '<input class="vxi" id="tqSdtKhach" value="' + h(p.sdt_khach_tho || '') + '" placeholder="Số riêng của chính khách">' +
+    '<div id="tqBocKhach"></div>' +
+    '<div class="vxl">SĐT người nhận thực tế</div>' +
+    '<input class="vxi" id="tqSdtNhan" value="' + h(p.sdt_nhan_tho || '') + '" ' +
+    'placeholder="Trợ lý, quản gia, bảo vệ... shipper gọi số này">' +
+    '<div id="tqBocNhan"></div>' +
+
+    tqMuc(p.nhan_tai_quay ? 5 : 6, 'GHI CHÚ GIAO HÀNG') +
+    tqO('Ghi chú cho shipper', 'tqGcVc', p.ghi_chu_van_chuyen, 'Gọi trước 15 phút, gửi lễ tân...') +
+    '</div>';
+
+  var nut = daDon ? '<button class="btn gh" id="tqVeDs">Về danh sách</button>'
+    : '<button class="btn" id="tqLenDonNgay">🚚 Lên đơn Pancake</button>' +
+      '<button class="btn gh" id="tqLuuNhap" style="margin-top:9px">Lưu, lên đơn sau</button>';
+
+  var b = frame('Lên đơn tặng', than, { footer: nut });
+  tqGanSuKien(b, dm, p);
+  /* Nut cuoi man nam o thanh day (.vf), ngoai than man b: gan thang theo id, nhu nut Len don tang cua form. */
+  function gan(id, fn) { var o = document.getElementById(id); if (o) o.onclick = fn; }
+  gan('tqLenDonNgay', function () { tqLenDonMan(p); });
+  gan('tqLuuNhap', function () { tqLuuNhapMan(p); });
+  gan('tqVeDs', function () { tq.cheDo = ''; reset(scrTqDs); });
+  tqBocLai();
+  if (p.mau_loi_chuc && !lc) tqXemLoiChuc();
+}
+
+/* Soat nhanh o may truoc khi goi may chu, noi het cho thieu trong mot cau. May chu soat lai sau khoa. */
+function tqThieuLenDon(p) {
+  var t = [];
+  if (!(p.mon || []).length) t.push('món quà');
+  if (!p.ngay_giao) t.push('ngày giao');
+  if (!p.khung_gio) t.push('khung giờ');
+  if (!p.nhan_tai_quay && (p.dia_chi || '').trim().length < 8) t.push('địa chỉ giao');
+  if (!(p.ten_khach || '').trim()) t.push('tên khách');
+  if (!(p.sdt_nhan_tho || p.sdt_khach_tho || '').trim()) t.push('số điện thoại');
+  return t;
+}
+
+async function tqLenDonMan(p) {
+  var t = tqThieuLenDon(p);
+  if (t.length) return toast('Chưa lên đơn được, còn thiếu: ' + t.join(', ') + '.', 5600);
+  var ok = await hoiCo('Lên đơn Pancake',
+    'Tạo đơn tặng trên Pancake cho ' + (p.ten_khach || '') + '?\n\n' +
+    'Giao ' + dmy(p.ngay_giao) + ', ' + (p.khung_gio || '') + (p.nhan_tai_quay ? ', nhận tại quầy' : '') + '.\n\n' +
+    'Phiếu được lưu trước rồi mới lên đơn. Một phiếu chỉ lên một đơn.', 'Lên đơn Pancake');
+  if (!ok) return;
+  if (!(await tqLuu(p, 0, 1))) return;
+  return tqGuiLenDon(p);
+}
+
+async function tqLuuNhapMan(p) {
+  if (!(await tqLuu(p, 0, 1))) return;
+  toast('Đã lưu phiếu. Lên đơn sau bằng nút Lên đơn Pancake trên danh sách.', 4200);
+  tq.cheDo = '';
+  reset(scrTqDs);
+}
+
+/* v714: "thuong se tang giong nhau, ngay va noi dung thiep cung giong nen sao chep de len don cho nhanh".
+   Chep qua, ngay gio, cach nhan, loi chuc, nguoi phu trach. KHONG chep nguoi nhan, so dien thoai, dia chi,
+   don va trang thai: moi phieu la mot nguoi khac. */
+async function tqSaoChep(ma) {
+  busy(1);
+  var g;
+  try { g = await api('vagabond.tang_qua.chi_tiet', { ma: ma }); }
+  catch (e) { busy(0); return toast(errMsg(e), 5200); }
+  busy(0);
+  tq.form = {
+    dot: g.dot || tq.dot, phan_loai: g.phan_loai || '', bo_phan_lam: g.bo_phan_lam || 'Sales',
+    khach_cua: g.khach_cua || '', ten_khach_cua: g.ten_khach_cua || '',
+    nguoi_lam: g.nguoi_lam || '', ten_nguoi_lam: g.ten_nguoi_lam || '',
+    mon: (g.mon || []).map(function (m) {
+      return { mon: m.mon, ten_mon: m.ten_mon, anh: m.anh, so_luong: m.so_luong || 1, ghi_chu_mon: m.ghi_chu_mon || '' };
+    }),
+    ngay_giao: g.ngay_giao || '', khung_gio: g.khung_gio || '', nhan_tai_quay: +g.nhan_tai_quay ? 1 : 0,
+    mau_loi_chuc: g.mau_loi_chuc || '', sua_tay: +g.sua_tay ? 1 : 0, loi_chuc_sua_tay: g.loi_chuc_sua_tay || '',
+    ghi_chu_van_chuyen: g.ghi_chu_van_chuyen || '',
+    tt_tang: 'Chua tang', tt_lien_he: 'Chua lien he', sao_tu: g.name, da_nap: 1
+  };
+  go(scrTqLenDon);
+}
+
+async function tqHuyTang(ma, ten, don) {
+  var ly = await hoiChu('Huỷ tặng',
+    'Huỷ phiếu tặng quà cho <b>' + h(ten || ma) + '</b>.' +
+    (don ? ' Đơn <b>' + h(don) + '</b> trên Pancake cũng được huỷ theo.' : '') +
+    ' Ghi lý do huỷ:', '', { nut: 'Huỷ tặng', goi_y: 'Khách đi nước ngoài, khách từ chối quà...' });
+  if (ly == null) return;
+  busy(1);
+  var kq;
+  try { kq = await api('vagabond.tang_qua_don.huy_tang', { ma: ma, ly_do: ly }); }
+  catch (e) { busy(0); return toast(errMsg(e), 8000); }
+  busy(0);
+  toast(kq.loi_nhan || 'Đã huỷ tặng', 6000);
+  scrTqDs();
 }
 
 /* Khung xanh duoi o so dien thoai. Go toi dau boc toi do.
@@ -646,11 +887,11 @@ function tqGanSuKien(b, dm, p) {
     var c = e.target.closest('[data-chon]');
     if (c) return tqMoChon(c.dataset.chon, dm, p);
     var kg = e.target.closest('[data-kg]');
-    if (kg) { p.khung_gio = p.khung_gio === kg.dataset.kg ? '' : kg.dataset.kg; return tqVeForm(dm, p); }
+    if (kg) { p.khung_gio = p.khung_gio === kg.dataset.kg ? '' : kg.dataset.kg; return tqVe(dm, p); }
     var tqc = e.target.closest('[data-tq]');
-    if (tqc) { p.nhan_tai_quay = tqc.dataset.tq === '1' ? 1 : 0; return tqVeForm(dm, p); }
+    if (tqc) { p.nhan_tai_quay = tqc.dataset.tq === '1' ? 1 : 0; return tqVe(dm, p); }
     var x = e.target.closest('[data-xoamon]');
-    if (x) { p.mon.splice(parseInt(x.dataset.xoamon, 10), 1); return tqVeForm(dm, p); }
+    if (x) { p.mon.splice(parseInt(x.dataset.xoamon, 10), 1); return tqVe(dm, p); }
     if (e.target.id === 'tqThemMon') return tqChonMonQua(dm, p);
     if (e.target.id === 'tqLuu') return tqLuu(p, 0);
     if (e.target.id === 'tqLuuTiep') return tqLuu(p, 1);
@@ -666,7 +907,7 @@ async function tqMoChon(id, dm, p) {
   if (id === 'tqNhom') {
     return sheet('Phân loại khách', (dm.nhom || []).map(function (x) {
       return { value: x.name, label: x.name, phu: 'xưng hô: ' + (x.xung_ho || ''), icon: '⭐' };
-    }), p.phan_loai, function (x) { p.phan_loai = x.value; tqVeForm(dm, p); tqXemLoiChuc(); }, true);
+    }), p.phan_loai, function (x) { p.phan_loai = x.value; tqVe(dm, p); tqXemLoiChuc(); }, true);
   }
   if (id === 'tqMau') {
     /* v709: dong dau la Them mau loi chuc, de khong phai nho nguoi mo Desk;
@@ -676,18 +917,18 @@ async function tqMoChon(id, dm, p) {
         return { value: x.name, label: x.ten_mau || x.name, phu: (dm.ten_dip || {})[x.dip] || x.dip || '', icon: '💌' };
       })), p.mau_loi_chuc, function (x) {
       if (x.value === '__moi') return tqThemMau(dm, p);
-      p.mau_loi_chuc = x.value; tqVeForm(dm, p); tqXemLoiChuc();
+      p.mau_loi_chuc = x.value; tqVe(dm, p); tqXemLoiChuc();
     }, true);
   }
   if (id === 'tqNgayGiao') {
     var ngay = await hoiNgay(p.ngay_giao || today(), 'Ngày giao');
-    if (ngay) { p.ngay_giao = ngay; tqVeForm(dm, p); }
+    if (ngay) { p.ngay_giao = ngay; tqVe(dm, p); }
     return;
   }
   if (id === 'tqBoPhan') {
     return sheet('Bộ phận làm', (dm.bo_phan || []).map(function (x) {
       return { value: x, label: x, icon: x === 'Marketing' ? '📣' : '🧾' };
-    }), p.bo_phan_lam, function (x) { p.bo_phan_lam = x.value; tqVeForm(dm, p); });
+    }), p.bo_phan_lam, function (x) { p.bo_phan_lam = x.value; tqVe(dm, p); });
   }
   if (id === 'tqTtTang') {
     var tt = dm.ten_tt_tang || {};
@@ -696,7 +937,7 @@ async function tqMoChon(id, dm, p) {
       { value: 'Dang xu ly', label: tt['Dang xu ly'] || 'Đang xử lý', icon: '🚚',
         phu: 'Đã lên đơn, đang giao, hoặc đã chuyển chi nhánh chờ khách ghé lấy' },
       { value: 'Da tang', label: tt['Da tang'] || 'Đã tặng', icon: '✅' }
-    ], p.tt_tang, function (x) { p.tt_tang = x.value; tqVeForm(dm, p); });
+    ], p.tt_tang, function (x) { p.tt_tang = x.value; tqVe(dm, p); });
   }
   if (id === 'tqTtLh') {
     var tl = dm.ten_tt_lien_he || {};
@@ -706,7 +947,13 @@ async function tqMoChon(id, dm, p) {
         phu: 'Đã gọi hoặc nhắn, khách chưa chốt ngày giờ' },
       { value: 'Khach xac nhan', label: tl['Khach xac nhan'] || 'Khách đã xác nhận', icon: '✅',
         phu: 'Khách đã chốt ngày giờ nhận quà, lên đơn được' }
-    ], p.tt_lien_he, function (x) { p.tt_lien_he = x.value; tqVeForm(dm, p); });
+    ], p.tt_lien_he, function (x) { p.tt_lien_he = x.value; tqVe(dm, p); });
+  }
+  if (id === 'tqPhuong') {
+    return sheet('Phường giao', [{ value: '', label: 'Chưa chọn phường', phu: 'Địa chỉ đã ghi phường thì bỏ qua', icon: '➖' }].concat(
+      (dm.phuong || []).map(function (x) {
+        return { value: x.ma, label: x.ten, phu: x.quan_cu ? 'Trước đây ' + x.quan_cu : (x.khu || ''), icon: '📍' };
+      })), p.phuong || '', function (x) { p.phuong = x.value; tqVe(dm, p); }, true);
   }
   if (id === 'tqKhach') return tqChonKhach(dm, p);
   if (id === 'tqKhachCua' || id === 'tqNguoiLam') return tqChonNguoi(id, dm, p);
@@ -737,7 +984,7 @@ async function tqChonKhach(dm, p) {
       if (!p.khach_cua && k.account_manager) p.khach_cua = k.account_manager;
       if (!p.sdt_khach_tho && k.mobile_no) p.sdt_khach_tho = k.mobile_no;
     }
-    tqVeForm(dm, p);
+    tqVe(dm, p);
     tqBocLai();
     tqXemLoiChuc();
   }, true);
@@ -759,7 +1006,7 @@ async function tqChonNguoi(id, dm, p) {
       return { value: x.name, label: x.full_name || x.name, phu: x.name, icon: '🧑' };
     }));
   sheet(id === 'tqKhachCua' ? 'Khách của ai' : 'Người làm', muc, p[truong],
-    function (x) { p[truong] = x.value; p['ten_' + truong] = x.value ? x.label : ''; tqVeForm(dm, p); }, true);
+    function (x) { p[truong] = x.value; p['ten_' + truong] = x.value ? x.label : ''; tqVe(dm, p); }, true);
 }
 
 /* Them mot mau loi chuc ngay tu o chon mau (v709, anh Viet 02/12/2026). Ba
@@ -787,7 +1034,7 @@ async function tqThemMau(dm, p) {
   try { dm = await tqNapDanhMuc(); } catch (e2) { }
   p.mau_loi_chuc = kq.ma;
   toast('Đã thêm mẫu ' + (kq.ten_mau || ''), 4000);
-  tqVeForm(dm, p);
+  tqVe(dm, p);
   tqXemLoiChuc();
 }
 
@@ -807,7 +1054,7 @@ async function tqChonMonQua(dm, p) {
       img: x.image || '', icon: '🎁', tim: x.name };
   }), '', function (x) {
     p.mon.push({ mon: x.value, ten_mon: x.label, so_luong: 1 });
-    tqVeForm(dm, p);
+    tqVe(dm, p);
   }, true);
 }
 
@@ -817,13 +1064,13 @@ async function tqLuu(p, themTiep, oLai) {
   if (!(p.mon || []).length) return toast('Chưa chọn món quà nào. Nhờ anh chị bấm Thêm món.', 4200);
 
   var goi = {
-    dot: tq.dot,
+    dot: p.dot || tq.dot,
     khach: p.khach || '', ten_khach: p.ten_khach, phan_loai: p.phan_loai,
     title_rieng: p.title_rieng || '', don_vi: p.don_vi || '',
     khach_cua: p.khach_cua || '', bo_phan_lam: p.bo_phan_lam || 'Sales',
     nguoi_lam: p.nguoi_lam || '',
     sdt_khach_tho: p.sdt_khach_tho || '', sdt_nhan_tho: p.sdt_nhan_tho || '',
-    dia_chi: p.dia_chi || '', gio_giao: p.gio_giao || '',
+    dia_chi: p.dia_chi || '', phuong: p.phuong || '', gio_giao: p.gio_giao || '',
     ngay_giao: p.ngay_giao || null, khung_gio: p.khung_gio || '',
     nhan_tai_quay: p.nhan_tai_quay ? 1 : 0,
     ghi_chu_van_chuyen: p.ghi_chu_van_chuyen || '',
@@ -839,7 +1086,9 @@ async function tqLuu(p, themTiep, oLai) {
     /* May chu giu duong luu (QT-19), khong dung frappe.client.insert
        chung: boc lai so dien thoai, rap lai loi chuc va chan quyen deu
        phai chay o may chu, con man nay chi gui thu nguoi ta go. */
-    await api('vagabond.tang_qua.luu', { ma: p.name || '', du_lieu: JSON.stringify(goi) });
+    var kqLuu = await api('vagabond.tang_qua.luu', { ma: p.name || '', du_lieu: JSON.stringify(goi) });
+    /* v714: phieu moi (sao chep) luu xong moi co ma de len don. */
+    if (kqLuu && kqLuu.ma) p.name = kqLuu.ma;
   } catch (e) { busy(0); return toast(errMsg(e), 5200); }
   busy(0);
   /* oLai: luu roi O LAI man (nut Len don tang goi), tra true khi luu duoc. */
@@ -1098,7 +1347,7 @@ async function scrTqLapDot() {
     }
   }
   if (!p.nam) p.nam = tqd.dm.nam;
-  if (!p.trang_thai_dot) p.trang_thai_dot = 'Nhap';
+  if (p.trang_thai_dot !== 'Da dong') p.trang_thai_dot = 'Dang chay';
   tqd.form = p;
   tqVeLapDot(p);
 }
@@ -1128,8 +1377,8 @@ function tqVeLapDot(p) {
     '<div class="vxl" style="margin-top:18px">MẶC ĐỊNH CỦA ĐỢT</div>' +
     tqChon('Mẫu lời chúc', 'tqdMau', p.mau_loi_chuc_md, 'Áp cho mọi phiếu trong đợt') +
     tqChon('Trạng thái', 'tqdTt', tenTt(p.trang_thai_dot)) +
-    '<div class="tqwarn">Chỉ đợt <b>Đang chạy</b> mới được xuất hoá đơn quà. ' +
-    'Đợt vừa lập nên để Nháp cho tới khi soát xong danh sách.</div>' +
+    '<div class="tqwarn">Đợt mở ra là chạy luôn: thêm phiếu rồi lên đơn được ngay. ' +
+    'Tặng xong thì chọn Đã đóng để dừng lên đơn.</div>' +
     tqO('Ghi chú', 'tqdGc', p.ghi_chu) +
     '</div>';
 
@@ -1158,7 +1407,7 @@ function tqVeLapDot(p) {
   var cTt = document.getElementById('tqdTt');
   if (cTt) cTt.onclick = function () {
     sheet('Trạng thái đợt', (dm.trang_thai || []).map(function (x) {
-      return { value: x.k, label: x.ten, icon: x.k === 'Dang chay' ? '🟢' : (x.k === 'Da dong' ? '⚪' : '📝') };
+      return { value: x.k, label: x.ten, phu: x.phu || '', icon: x.k === 'Dang chay' ? '🟢' : (x.k === 'Da dong' ? '⚪' : '📝') };
     }), p.trang_thai_dot, function (x) { p.trang_thai_dot = x.value; tqVeLapDot(p); });
   };
 
@@ -1354,7 +1603,7 @@ async function tqSuaDot(maDot) {
     name: maDot, dip: d.dip, nam: d.nam, ten_dot: d.ten_dot,
     tu_ngay: d.tu_ngay || '', den_ngay: d.den_ngay || '',
     mau_loi_chuc_md: d.mau_loi_chuc_md || '',
-    trang_thai_dot: d.trang_thai_dot || 'Nhap', ghi_chu: d.ghi_chu || ''
+    trang_thai_dot: d.trang_thai_dot === 'Da dong' ? 'Da dong' : 'Dang chay', ghi_chu: d.ghi_chu || ''
   };
   go(scrTqLapDot);
 }

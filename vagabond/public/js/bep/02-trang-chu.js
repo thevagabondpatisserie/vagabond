@@ -428,7 +428,7 @@ async function tcDungHtml(can) {
          Người xem Tài chính mà không thuộc khối này mở từ dòng Quỹ công ty ở màn Tiền hiện có. */
       card('🪙', 'Quỹ tiền mặt công ty', 'Tiền trong quỹ, kiểm quỹ, nộp tiền mặt vào ngân hàng', 0, 'TCQUY') +
       card('📒', 'Bút toán tay', 'Trích lương, bảo hiểm, phân bổ, kết chuyển thuế theo định khoản mẫu', 0, 'BT') +
-      /* v715 (anh Việt 04/12/2026): đúng các khoản tin 08:00 nhắc; lập bút toán hoặc gắn bút toán có sẵn từ từng dòng. */
+      /* v716 (anh Việt 04/12/2026): đúng các khoản tin 08:00 nhắc; lập bút toán hoặc gắn bút toán có sẵn từ từng dòng. */
       card('🧾', 'Sao kê chưa có chứng từ', 'Tiền vào, tiền ra tài khoản công ty chưa gắn chứng từ; lập bút toán hoặc gắn bút toán có sẵn', 0, 'SKCHO') +
       /* #482: giá vốn nguyên liệu theo công thức và giá bán đề xuất, cho Khải. */
       (coQuyenGvt() ? card('🧮', 'Giá vốn tạm tính', 'Giá vốn nguyên liệu, hệ số giá bán, giá đề xuất, tính giá món thử R&D', 0, 'GVT') : '') +
@@ -1933,19 +1933,18 @@ function vclIcon(l) {
   }[l] || '';
 }
 
-/* Dong viec nay la phieu chi (Payment Entry) hay ho so thanh toan? THUAN.
+/* Dòng việc này là phiếu chi (Payment Entry) hay hồ sơ thanh toán? THUẦN.
 
-   Doc o `phieu_chi` may chu gui xuong truoc. Neu vi ly do gi do o ay khong
-   co, van con duong nhan dang thu hai: ma Ho so TT luon dung dau CHAM
-   (APP.26.08.027) vi doctype do tu sinh ma, con Payment Entry di theo bo ma
-   cua ERPNext nen dung dau GACH (APP-26-08-534). Hai duong doc lap nhau, mat
-   mot van con mot, de khong bao gio quay lai canh bam vao thi bao khong tim
-   thay. */
+   Đọc ô `phieu_chi` máy chủ gửi trước (1 phiếu chi, 0 hồ sơ). v714: từ 01/12/2026 hai loại dùng
+   CHUNG dãy mã APP-yymmdd-nnnnnn (ma_chung_tu), nên dạng mã mới không còn nói được gì; lần đoán cũ
+   "có gạch mà không có chấm là phiếu chi" mở nhầm mọi hồ sơ mới bằng màn phiếu chi (màn đứng ở
+   đồng hồ cát, 04/12/2026). Thiếu ô thì chỉ nhận dạng mã CŨ: APP-26-08-534 là phiếu chi,
+   APP.26.08.027 là hồ sơ; mã mới hoặc lạ thì coi là hồ sơ (dòng phiếu chi luôn có ô), và màn
+   phiếu chi vẫn tự lùi sang màn hồ sơ nếu không tìm thấy phiếu. */
 function vclLaPhieuChi(x) {
   if (!x) return false;
-  if (x.phieu_chi) return true;
-  var ma = String(x.ma || '');
-  return ma.indexOf('-') >= 0 && ma.indexOf('.') < 0;
+  if (x.phieu_chi != null && x.phieu_chi !== '') return !!+x.phieu_chi;
+  return /^APP-\d{2}-\d{2}-\d+$/.test(String(x.ma || ''));
 }
 
 /* Bấm vào một việc thì mở đúng màn của loại đó. */

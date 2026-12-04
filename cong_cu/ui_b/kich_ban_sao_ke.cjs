@@ -1,4 +1,4 @@
-/* v715: kịch bản máy chụp cho gắn sao kê của bút toán và màn Sao kê chưa có chứng từ.
+/* v716: kịch bản máy chụp cho gắn sao kê của bút toán và màn Sao kê chưa có chứng từ.
  * Chạy đúng app_bep.js với máy chủ giả. Dữ liệu là dữ liệu bịa cho việc chụp, không lấy từ site thật.
  *
  *   node cong_cu/ui_b/chup.cjs --ra /tmp/anh --khung 390x844 --kich-ban cong_cu/ui_b/kich_ban_sao_ke.cjs --che-do bat
@@ -68,17 +68,17 @@ var DA = phia({ trang_thai: 'du', nhan_trang_thai: 'Đã gắn sao kê', da_gan:
   gan: [{ name: 'BT-90001', ngay: '2026-11-10', tien: 200000000, mo_ta: 'CHUYEN TIEN NOI BO TU SHINHAN QUA MB MAU', bo_duoc: 1 }] });
 
 module.exports = [
-  { ten: 'v715-but-toan-ds', cho: '.gwrap', mo: moKt('BT'), du_lieu: dl({ 'vagabond.but_toan.danh_sach': DS_BT }) },
-  { ten: 'v715-but-toan-goi-y', cho: '.gwrap', mo: moBt, du_lieu: dl({ 'vagabond.but_toan.danh_sach': DS_BT, 'vagabond.but_toan.xem': butToan({ phia: [phia({ goi_y: GY }), SHINHAN], tom_tat: 'chua', ghi_chu: '' }) }) },
-  { ten: 'v715-but-toan-chua-gan', cho: '.gwrap', mo: moBt, du_lieu: dl({ 'vagabond.but_toan.danh_sach': DS_BT, 'vagabond.but_toan.xem': butToan({ phia: [phia(), SHINHAN], tom_tat: 'chua', ghi_chu: '' }) }) },
-  { ten: 'v715-but-toan-da-gan', cho: '.gwrap', mo: moBt, du_lieu: dl({ 'vagabond.but_toan.danh_sach': DS_BT, 'vagabond.but_toan.xem': butToan({ phia: [DA, SHINHAN], tom_tat: 'du', ghi_chu: '' }) }) },
-  { ten: 'v715-but-toan-chon-sao-ke', cho: '.gwrap', mo: async function (t) { await moBt(t); await t.click('[data-btgan]'); await t.waitForTimeout(400); await t.click('.ksDong[data-gd="BT-90001"]'); await t.waitForTimeout(200); },
+  { ten: 'v716-but-toan-ds', cho: '.gwrap', mo: moKt('BT'), du_lieu: dl({ 'vagabond.but_toan.danh_sach': DS_BT }) },
+  { ten: 'v716-but-toan-goi-y', cho: '.gwrap', mo: moBt, du_lieu: dl({ 'vagabond.but_toan.danh_sach': DS_BT, 'vagabond.but_toan.xem': butToan({ phia: [phia({ goi_y: GY }), SHINHAN], tom_tat: 'chua', ghi_chu: '' }) }) },
+  { ten: 'v716-but-toan-chua-gan', cho: '.gwrap', mo: moBt, du_lieu: dl({ 'vagabond.but_toan.danh_sach': DS_BT, 'vagabond.but_toan.xem': butToan({ phia: [phia(), SHINHAN], tom_tat: 'chua', ghi_chu: '' }) }) },
+  { ten: 'v716-but-toan-da-gan', cho: '.gwrap', mo: moBt, du_lieu: dl({ 'vagabond.but_toan.danh_sach': DS_BT, 'vagabond.but_toan.xem': butToan({ phia: [DA, SHINHAN], tom_tat: 'du', ghi_chu: '' }) }) },
+  { ten: 'v716-but-toan-chon-sao-ke', cho: '.gwrap', mo: async function (t) { await moBt(t); await t.click('[data-btgan]'); await t.waitForTimeout(400); await t.click('.ksDong[data-gd="BT-90001"]'); await t.waitForTimeout(200); },
     du_lieu: dl({ 'vagabond.but_toan.danh_sach': DS_BT, 'vagabond.but_toan.xem': butToan({ phia: [phia(), SHINHAN], tom_tat: 'chua', ghi_chu: '' }), 'vagabond.but_toan_sao_ke.ung_vien': UV }) },
-  { ten: 'v715-sao-ke-cho-ds', cho: '.gwrap', mo: moKt('SKCHO'), du_lieu: dl({ 'vagabond.sao_ke_cho.danh_sach': SK }) },
-  { ten: 'v715-sao-ke-cho-mot', cho: '.gwrap', mo: function (t) { return moSk(t, 0); }, du_lieu: dl({ 'vagabond.sao_ke_cho.danh_sach': SK }) },
-  { ten: 'v715-sao-ke-cho-chi-duong', cho: '.gwrap', mo: function (t) { return moSk(t, 2); }, du_lieu: dl({ 'vagabond.sao_ke_cho.danh_sach': SK }) },
-  { ten: 'v715-sao-ke-cho-gan-bt', cho: '.gwrap', mo: async function (t) { await moSk(t, 0); await t.click('#skcGan'); await t.waitForTimeout(400); },
+  { ten: 'v716-sao-ke-cho-ds', cho: '.gwrap', mo: moKt('SKCHO'), du_lieu: dl({ 'vagabond.sao_ke_cho.danh_sach': SK }) },
+  { ten: 'v716-sao-ke-cho-mot', cho: '.gwrap', mo: function (t) { return moSk(t, 0); }, du_lieu: dl({ 'vagabond.sao_ke_cho.danh_sach': SK }) },
+  { ten: 'v716-sao-ke-cho-chi-duong', cho: '.gwrap', mo: function (t) { return moSk(t, 2); }, du_lieu: dl({ 'vagabond.sao_ke_cho.danh_sach': SK }) },
+  { ten: 'v716-sao-ke-cho-gan-bt', cho: '.gwrap', mo: async function (t) { await moSk(t, 0); await t.click('#skcGan'); await t.waitForTimeout(400); },
     du_lieu: dl({ 'vagabond.sao_ke_cho.danh_sach': SK, 'vagabond.sao_ke_cho.but_toan_cho': BTC }) },
-  { ten: 'v715-lap-tu-sao-ke', cho: '.gwrap', mo: async function (t) { await moSk(t, 0); await t.click('#skcLap'); await t.waitForSelector('[data-hc]'); await t.click('[data-hc]'); await t.waitForTimeout(500); },
+  { ten: 'v716-lap-tu-sao-ke', cho: '.gwrap', mo: async function (t) { await moSk(t, 0); await t.click('#skcLap'); await t.waitForSelector('[data-hc]'); await t.click('[data-hc]'); await t.waitForTimeout(500); },
     du_lieu: dl({ 'vagabond.sao_ke_cho.danh_sach': SK, 'vagabond.but_toan.danh_sach_mau': MAU }) }
 ];

@@ -525,7 +525,7 @@ CUA_NGO = {
 		"xem_truoc_dan", "xem_truoc_loi_chuc"],
 	# v709 (#644): nút Lên đơn tặng. `len_don` tạo đơn Pancake cho một phiếu,
 	# `cap_nhat_tu_don` đưa phiếu về chờ lên đơn khi đơn bị huỷ.
-	"tang_qua_don.py": ["cap_nhat_tu_don", "len_don"],
+	"tang_qua_don.py": ["cap_nhat_tu_don", "huy_tang", "len_don"],
 	# Hoa don hang bieu tang, them 26/08/2026. Chi HAI cua mo ra ngoai:
 	# `kiem_phieu` chi doc, `xuat_hoa_don` lap to nhap. Bon ham hook
 	# (truoc_khi_luu, truoc_khi_ghi_so, sau_khi_ghi_so, khi_huy) chay tu ben
@@ -684,7 +684,7 @@ CUA_NGO = {
 	"kenh_zalo.py": ["dang_ky_webhook", "gui_thu", "kiem_webhook", "luu_bot", "nhan", "nhom_da_nhan_bot", "xem_truoc"],
 	# v552: man But toan them doi_tai_khoan (chi Dung doi ve Co tren nhap).
 	"but_toan.py": ["danh_sach", "danh_sach_mau", "doi_tai_khoan", "ghi_so", "huy", "tao", "tim_tai_khoan", "xem"],
-	# v715 Gắn sao kê cho bút toán và màn Sao kê chưa có chứng từ (kế toán).
+	# v716 Gắn sao kê cho bút toán và màn Sao kê chưa có chứng từ (kế toán).
 	"but_toan_sao_ke.py": ["bo_gan", "gan", "ung_vien"],
 	"sao_ke_cho.py": ["but_toan_cho", "danh_sach"],
 	"cong_no_ncc.py": ["bo_truoc_erp", "danh_sach", "duyet_truoc_erp", "khoan_da_tra", "lap_truoc_erp",

@@ -895,7 +895,7 @@ async function chayHet() {
     /* v699: them onboard (Phieu onboard nhan vien moi, 82-onboard.js). */
     /* v702 Codex #636: them thu_viec (Phieu danh gia thu viec, 84-thu-viec.js). */
     /* v703: them yeu_cau_ns (gui yeu cau nhan su, 87-cham-cong.js). */
-    bang('du 57 loai phieu (v628: them kiem_quy, nop_ngan_hang; v635: chot_dau_quy; v646: gom_mua; v653: du_chi; v654: du_chi_tay, lich_chi; v656: de_xuat_ct; v699: onboard; v702: thu_viec; v703: yeu_cau_ns)', Object.keys(k.SD_MAN).length, 57);
+    bang('du 58 loai phieu (v628: them kiem_quy, nop_ngan_hang; v635: chot_dau_quy; v646: gom_mua; v653: du_chi; v654: du_chi_tay, lich_chi; v656: de_xuat_ct; v699: onboard; v702: thu_viec; v703: yeu_cau_ns; v715: tang_qua_len_don)', Object.keys(k.SD_MAN).length, 58);
     /* v642 Codex #545 vong 2: ban nhap ho so hoan ung co HD phai giu ca giao dich sao ke da noi (hsGdCua),
        khong thi mo lai ban nhap roi Lap la mat chung tu ma khong ai hay. Ban nhap cu chua co o nay thi ve rong. */
     var hs = k.SD_MAN.ho_so_tt;

@@ -22,7 +22,7 @@ TOI_DA_KHOAN_LE = 5
 # thứ tự xét: mẫu đứng trước thắng.
 NHOM_VAO = (
 	("noi_bo", "Chuyển nội bộ giữa tài khoản công ty",
-		# v715 (chị Dung lập đúng bút toán mà tin vẫn nhắc): nói rõ bước gắn sao kê.
+		# v716 (chị Dung lập đúng bút toán mà tin vẫn nhắc): nói rõ bước gắn sao kê.
 		"Kế toán lập bút toán chuyển tiền ở Bút toán rồi bấm Gắn sao kê.",
 		re.compile(r"NOI\s*BO|CHUYEN\s*TIEN\s*TU\s*SHINHAN", re.I)),
 	("doi_tac", "Tiền đối tác về (Grab, ShopeeFood, OnePay, Xanh SM, beFood, Payoo)",
@@ -136,7 +136,7 @@ def soan_ra(ds, gio=24, moc=MOC_NHAC):
 	return "Tiền ra khỏi tài khoản công ty chưa có chứng từ", dong
 
 
-# ------------------------------------------------------------ màn "Sao kê chưa có chứng từ" (v715)
+# ------------------------------------------------------------ màn "Sao kê chưa có chứng từ" (v716)
 
 # Nhóm nào thì bút toán là chứng từ đúng. Nhóm còn lại có luồng riêng (phiếu thu đối tác,
 # hoá đơn bán của Sales, bút toán Meta hệ thống lập, phiếu chi nhà cung cấp): màn chỉ chỉ đường.

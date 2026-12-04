@@ -689,7 +689,7 @@ sdKhai('chi_cong_ty', 'scrChiCongTyTao', {
   tieuDe: sdTieuDe('nguoi', 'ghi'), luu: ['vagabond.ho_so_tt.tao', 'vagabond.ho_so_tt.tao_chi_cong_ty']
 });
 sdKhai('but_toan', 'scrBtLap', {
-  /* v715: giữ cả dòng sao kê đang lập bút toán cho nó, mở lại bản nháp vẫn gắn đúng dòng. */
+  /* v716: giữ cả dòng sao kê đang lập bút toán cho nó, mở lại bản nháp vẫn gắn đúng dòng. */
   ten: 'Bút toán', lay: function () { return { dong: btDong, mau: btMau, ngay: btNgay, dg: btDienGiai, sk: btTuSaoKe }; },
   dat: function (v) { btDong = v.dong || []; btMau = v.mau || null; btNgay = v.ngay || btNgay; btDienGiai = v.dg || ''; btTuSaoKe = v.sk || null; },
   tieuDe: sdTieuDe('dg'), luu: ['vagabond.but_toan.tao']
@@ -728,6 +728,12 @@ sdKhai('xuat_tiec', 'scrTiecXuat', {
 });
 sdKhai('tang_qua', 'scrTqSua', {
   ten: 'Phiếu tặng quà', lay: function () { return tq.form; }, dat: function (v) { tq.form = v; },
+  ma: function () { return (tq.form && (tq.form.name || tq.form.ma)) || ''; }, tieuDe: sdTieuDe('ten_khach', 'ten', 'name'),
+  luu: ['vagabond.tang_qua.luu']
+});
+/* v715 (Codex #650 P1): màn Lên đơn tặng (mở từ nút trên thẻ hoặc Sao chép đơn tặng) cũng tự lưu bản nháp. */
+sdKhai('tang_qua_len_don', 'scrTqLenDon', {
+  ten: 'Lên đơn tặng', lay: function () { return tq.form; }, dat: function (v) { tq.form = v; },
   ma: function () { return (tq.form && (tq.form.name || tq.form.ma)) || ''; }, tieuDe: sdTieuDe('ten_khach', 'ten', 'name'),
   luu: ['vagabond.tang_qua.luu']
 });
@@ -991,6 +997,7 @@ scrCongThucSua = sdBoc('cong_thuc', 'scrCongThucSua', scrCongThucSua);
 scrTraTruocTao = sdBoc('tra_truoc', 'scrTraTruocTao', scrTraTruocTao);
 scrTiecXuat = sdBoc('xuat_tiec', 'scrTiecXuat', scrTiecXuat);
 scrTqSua = sdBoc('tang_qua', 'scrTqSua', scrTqSua);
+scrTqLenDon = sdBoc('tang_qua_len_don', 'scrTqLenDon', scrTqLenDon);
 scrTqLapDot = sdBoc('dot_tang_qua', 'scrTqLapDot', scrTqLapDot);
 scrBntTao = sdBoc('bien_nhan_tien', 'scrBntTao', scrBntTao);
 scrKPITuKhai = sdBoc('kpi_tu_khai', 'scrKPITuKhai', scrKPITuKhai);

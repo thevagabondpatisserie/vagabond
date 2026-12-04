@@ -12,11 +12,15 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v715
+## v716
 - Gắn sao kê ngân hàng cho bút toán
 - Sao kê chưa có chứng từ: lập bút toán hoặc gắn bút toán có sẵn
 - Lập bút toán tay theo định khoản mẫu
 - Ghi sổ, đổi tài khoản, huỷ bút toán
+
+## v715
+- Tặng quà khách VIP: Lên đơn Pancake và Sao chép đơn tặng
+- Tặng quà khách VIP: Huỷ tặng, Đã nhận và hoá đơn Hàng tặng
 
 ## v714
 - Trang bánh theo mùa: in sẵn nội dung cho Google, Bing và trợ lý AI
@@ -42,7 +46,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Đọc Lịch dự chi và lịch chi hằng tháng
 
 ## v710
-- Tặng quà khách VIP: chốt ngày giờ và Lên đơn tặng
+- Tặng quà khách VIP: Lên đơn Pancake và Sao chép đơn tặng
 - Tặng quà khách VIP: lọc danh sách, ngân sách đợt, mẫu lời chúc
 
 ## v709

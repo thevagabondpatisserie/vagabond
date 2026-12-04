@@ -19,7 +19,7 @@ dạng APP.26.08.027 (dấu CHẤM) trong `ho_so_tt._sinh_ma`, còn Payment Entr
 import io
 import os
 
-from vagabond.khung.kiem_thu.nen import ca, dung, la
+from vagabond.khung.kiem_thu.nen import ca, dung
 
 
 GOI = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -54,39 +54,15 @@ def _o_phieu_chi():
 	dung("cùng một dòng ra", 0 < i_ma - i_o < 200)
 
 
-@ca("v410 dòng hồ sơ thật KHÔNG mang ô phieu_chi")
-def _ho_so_that_khong_co():
-	src = _py("viec_can_lam.py")
-	i = src.index("def _viec_ho_so_tt(")
-	j = src.index("def _viec_tra_truoc(", i)
-	dung("không dính vào nhánh hồ sơ thật", '"phieu_chi"' not in src[i:j])
+# v714: dòng hồ sơ thật nay mang "phieu_chi": 0 (mã mới dùng chung dãy với phiếu chi); ca chạy
+# hàm thật ở thu_mo_ho_so_714.py.
 
 
 # ------------------------------------------------------------ phép thuần app
 
 
-@ca("v410 phép nhận dạng phiếu chi đọc ô máy chủ gửi trước")
-def _doc_o_truoc():
-	src = _js("02-trang-chu.js")
-	i = src.index("function vclLaPhieuChi(")
-	j = src.index("function vclMo(", i)
-	than = src[i:j]
-	dung("đọc x.phieu_chi", "if (x.phieu_chi) return true;" in than)
-	dung("chặn dòng rỗng", "if (!x) return false;" in than)
-
-
-@ca("v410 mất ô thì còn đường nhận dạng theo dấu của mã")
-def _duong_thu_hai():
-	src = _js("02-trang-chu.js")
-	i = src.index("function vclLaPhieuChi(")
-	j = src.index("function vclMo(", i)
-	than = src[i:j]
-	dung("mã có gạch mà không có chấm là phiếu chi",
-		"ma.indexOf('-') >= 0 && ma.indexOf('.') < 0" in than)
-	# Doc o truoc, do dau sau: neu do dau truoc thi ho so nao lo mang gach
-	# se bi mo nham man ngay ca khi may chu da noi ro no la ho so.
-	dung("đọc ô trước rồi mới dò dấu",
-		than.index("x.phieu_chi") < than.index("ma.indexOf('-')"))
+# v714: phép nhận dạng đổi (mã mới APP-yymmdd-nnnnnn dùng chung cho hai loại); ca chạy hàm thật
+# bằng node ở thu_mo_ho_so_714.py thay cho hai ca dò chuỗi cũ.
 
 
 @ca("v410 phép thuần khai TRƯỚC chỗ dùng")
