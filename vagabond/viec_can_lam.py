@@ -534,7 +534,7 @@ def _viec_tang_qua(vai, nguoi):
 	from vagabond.tang_qua import DT, DT_DOT
 
 	dang_chay = frappe.get_all(
-		DT_DOT, filters={"trang_thai_dot": "Dang chay"},
+		DT_DOT, filters={"trang_thai_dot": ["!=", "Da dong"]},
 		fields=["name", "ten_dot", "den_ngay"], limit_page_length=0)
 	if not dang_chay:
 		return []
@@ -691,6 +691,9 @@ def _viec_ho_so_tt(vai):
 			else ("ban_nhap" if x["trang_thai"] == hs.TT_NHAP else "cho_duyet")
 		)
 		ra.append({
+			# v714: nói rõ đây KHÔNG phải phiếu chi. Từ 01/12/2026 hồ sơ và phiếu chi dùng chung
+			# dãy mã APP-yymmdd-nnnnnn, app không còn đoán được loại theo dạng mã.
+			"phieu_chi": 0,
 			"loai": "ho_so_tt", "ma": x["name"],
 			"nhom": hs.NHAN.get(x["trang_thai"]) or x["trang_thai"],
 			"phu": x.get("ten_ncc") or x.get("ten_nguoi_ung") or "",

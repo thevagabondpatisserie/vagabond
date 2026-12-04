@@ -1,4 +1,4 @@
-"""v715: chuẩn bị site preview của CI cho bộ tự kiểm SEO và IndexNow. Chỉ chạy trên bench CI
+"""v716: chuẩn bị site preview của CI cho bộ tự kiểm SEO và IndexNow. Chỉ chạy trên bench CI
 dùng một lần. Đặt khoá IndexNow giả, bật IndexNow, rồi gửi thử toàn bộ sơ đồ trang: site thử
 KHÔNG gửi ra ngoài, chỉ in log "chạy thử" kèm danh sách URL sẽ gửi (lưu thành bằng chứng)."""
 import os

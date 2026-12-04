@@ -1,4 +1,4 @@
-"""Tệp khoá IndexNow (v715, anh Việt 04/12/2026): /<khoá>.txt trả đúng khoá đang lưu ở Cài đặt
+"""Tệp khoá IndexNow (v716, anh Việt 04/12/2026): /<khoá>.txt trả đúng khoá đang lưu ở Cài đặt
 Vagabond để Bing đối chiếu chủ tên miền. Luật định tuyến trong hooks.py trỏ mọi /<chữ>.txt ở
 gốc về đây; tên tệp không trùng khoá thì trả 404 như trang không tồn tại. Khoá là công khai
 theo chuẩn IndexNow, không phải mật khẩu. Xem vagabond/indexnow.py."""

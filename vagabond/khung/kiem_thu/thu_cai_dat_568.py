@@ -288,7 +288,7 @@ def _():
 	# hạn và lần gia hạn token Threads Sonneto), thêm mới, không đổi tên ô cũ; năm ô Đăng bài
 	# Google Posts (mã, khoá ứng dụng, mã kết nối, mã và tên hồ sơ).
 	# v675: ô Miễn phí giao trong bán kính (km), thêm mới.
-	# v715: mục IndexNow cho Bing (ô bật, khoá, hai nút, dòng Lần gửi gần nhất), thêm mới.
+	# v716: mục IndexNow cho Bing (ô bật, khoá, hai nút, dòng Lần gửi gần nhất), thêm mới.
 	# v714: công tắc In sẵn nội dung trang bánh theo mùa (Check, mặc định tắt), thêm mới.
 	la("ô có giá trị mới thêm", sorted(moi - can_co - _o_cu()), sorted(["html_du_lieu_app", "nguon_phi_giao_web", "mien_phi_giao_km",
 		"onepay_access_code", "onepay_bat", "onepay_cong", "onepay_hash_code", "onepay_merchant", "onepay_query_password",

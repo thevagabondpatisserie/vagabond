@@ -781,7 +781,7 @@ frappe.ui.form.on('Vagabond Kenh Zalo', {
 		zaloLocTin: zalo_loc_tin, zaloChonCaMuc: zalo_chon_ca_muc, ganTimTin: ganTimTin };
 })();
 
-// v715 (anh Việt 04/12/2026): IndexNow cho Bing. Hai nút ở mục "IndexNow cho Bing" của tab
+// v716 (anh Việt 04/12/2026): IndexNow cho Bing. Hai nút ở mục "IndexNow cho Bing" của tab
 // Web & quảng cáo. Máy chủ kiểm lại quyền ở từng hàm (vagabond.indexnow).
 frappe.ui.form.on('Vagabond Settings', {
 	indexnow_tao_khoa(frm) {

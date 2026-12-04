@@ -949,37 +949,13 @@ def _dem_anh_moi(anh):
 	return n
 
 
-@frappe.whitelist()
-def luu_tang(name, ma_ly_do=None, them=None, anh=None, ghi_chu=None):
-	"""MỘT nút lưu cho đơn Hàng tặng: phương thức, loại, lý do, ảnh cùng lúc.
-
-	v607 (anh Việt duyệt 20/10/2026). Trước đây có hai nút: "Lưu phương
-	thức thanh toán" chỉ lưu phương thức, "Lưu và gửi giám đốc duyệt" mới
-	lưu lý do. Cửa hàng bấm nút đầu, lý do mất, đơn #95631 treo ở màn duyệt
-	với câu "Không duyệt được". Nay chọn Hàng tặng thì chỉ còn nút này.
-
-	Tất cả hoặc không gì: thiếu lý do, thiếu người nhận, đền bù mà không có
-	ảnh thì KHÔNG lưu gì cả và nói rõ thiếu gì.
-	"""
-	_quyen()
+def _gan_tang(si, loai, ly, ma_ly_do, ghi_chu=None):
+	"""Đặt phương thức Hàng tặng, loại, lý do lên tờ nháp rồi lưu. MỘT đường cho nút của Sales
+	(`luu_tang`) và cho đơn tặng khách VIP tự gắn (`dat_hang_tang`). Không ghi sổ."""
 	from vagabond.ban_hang import _kiem_pt
-
-	si = frappe.get_doc(SI, name)
-	if cint(si.docstatus) != 0:
-		frappe.throw("Đơn %s đã ghi sổ, không đổi sang Hàng tặng được nữa." % name)
-	if cint(si.get("vgb_huy")):
-		frappe.throw("Đơn %s đã huỷ, không lưu thông tin hàng tặng được." % name)
-	loai, ly, loi = soan_ly_do(ma_ly_do, them)
-	if loi:
-		frappe.throw(loi, title="Chưa lưu đơn tặng")
-	if isinstance(anh, str):
-		anh = frappe.parse_json(anh or "[]") or []
-	if can_anh(loai) and not (_anh_cua_to(name) or _dem_anh_moi(anh)):
-		frappe.throw(THIEU["anh"], title="Chưa lưu đơn tặng")
-
-	pt = _kiem_pt(PT_TANG, si.get("custom_nguon"))
 	from vagabond.tra_truoc_khach import chon_pt_ca_don
 
+	pt = _kiem_pt(PT_TANG, si.get("custom_nguon"))
 	# Chọn Hàng tặng luôn là lựa chọn cho cả đơn (khối riêng, nút riêng).
 	chon_pt_ca_don(si, pt, doi_pt=True)
 	si.vgb_tang_loai = loai
@@ -998,6 +974,50 @@ def luu_tang(name, ma_ly_do=None, them=None, anh=None, ghi_chu=None):
 		si.vgb_tang_luc_duyet = None
 	si.flags.ignore_permissions = True
 	si.save()
+
+
+def dat_hang_tang(si, ma_ly_do, them=""):
+	"""Gắn Hàng tặng cho tờ nháp từ máy (đơn tặng khách VIP, v714). Chỉ lý do không cần ảnh.
+
+	Người gọi lo khoá và lo lùi khi lỗi. Tờ vào hàng Chờ duyệt như khi Sales tự bấm, ghi sổ chỉ sau Duyệt.
+	"""
+	if cint(si.docstatus) != 0 or cint(si.get("vgb_huy")):
+		frappe.throw("Đơn %s không còn ở dạng nháp." % si.name)
+	loai, ly, loi = soan_ly_do(ma_ly_do, them)
+	if loi:
+		frappe.throw(loi)
+	if can_anh(loai):
+		frappe.throw("Lý do %s cần ảnh chứng minh, máy không tự gắn được." % ma_ly_do)
+	_gan_tang(si, loai, ly, ma_ly_do)
+
+
+@frappe.whitelist()
+def luu_tang(name, ma_ly_do=None, them=None, anh=None, ghi_chu=None):
+	"""MỘT nút lưu cho đơn Hàng tặng: phương thức, loại, lý do, ảnh cùng lúc.
+
+	v607 (anh Việt duyệt 20/10/2026). Trước đây có hai nút: "Lưu phương
+	thức thanh toán" chỉ lưu phương thức, "Lưu và gửi giám đốc duyệt" mới
+	lưu lý do. Cửa hàng bấm nút đầu, lý do mất, đơn #95631 treo ở màn duyệt
+	với câu "Không duyệt được". Nay chọn Hàng tặng thì chỉ còn nút này.
+
+	Tất cả hoặc không gì: thiếu lý do, thiếu người nhận, đền bù mà không có
+	ảnh thì KHÔNG lưu gì cả và nói rõ thiếu gì.
+	"""
+	_quyen()
+	si = frappe.get_doc(SI, name)
+	if cint(si.docstatus) != 0:
+		frappe.throw("Đơn %s đã ghi sổ, không đổi sang Hàng tặng được nữa." % name)
+	if cint(si.get("vgb_huy")):
+		frappe.throw("Đơn %s đã huỷ, không lưu thông tin hàng tặng được." % name)
+	loai, ly, loi = soan_ly_do(ma_ly_do, them)
+	if loi:
+		frappe.throw(loi, title="Chưa lưu đơn tặng")
+	if isinstance(anh, str):
+		anh = frappe.parse_json(anh or "[]") or []
+	if can_anh(loai) and not (_anh_cua_to(name) or _dem_anh_moi(anh)):
+		frappe.throw(THIEU["anh"], title="Chưa lưu đơn tặng")
+
+	_gan_tang(si, loai, ly, ma_ly_do, ghi_chu)
 	them_anh = _dinh_anh(name, anh) if anh else 0
 	da_co = _anh_cua_to(name)
 	# Codex #493 P1, cùng lỗi với phiếu nạp: `_dinh_anh` nuốt lỗi từng tệp.

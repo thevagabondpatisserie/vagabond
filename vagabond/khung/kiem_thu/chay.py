@@ -215,6 +215,9 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_nhan_su_706,
 	# v712 Nhân sự bổ sung: gom cài đặt, xuất Excel, mẫu lịch, báo cáo, phép còn, nhắc quên chấm (anh Việt 03/12/2026).
 	thu_nhan_su_them_712,
+	# v714 mở đúng màn hồ sơ thanh toán khi mã mới dùng chung dãy với phiếu chi (04/12/2026).
+	thu_mo_ho_so_714,
+	thu_tang_qua_v714,
 	thu_diem_ban_631,
 	thu_onepay_633,
 	thu_onepay_634,
@@ -290,8 +293,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_seo_mua_708,
 	# v714 in sẵn nội dung màn In season cho máy tìm kiếm và trợ lý AI, có công tắc ở Cài đặt (anh Việt 04/12/2026).
 	thu_in_san_714,
-	# v715 IndexNow cho Bing và bộ tự kiểm SEO (anh Việt 04/12/2026).
-	thu_indexnow_715,
+	# v716 IndexNow cho Bing và bộ tự kiểm SEO (anh Việt 04/12/2026).
+	thu_indexnow_716,
 	thu_tang_qua_len_don_709,
 	# v693 đệm 30 giây hai hàm trang khách gọi theo nhịp (sự cố hết trần máy chủ 25/11/2026).
 	thu_bo_dem_web_693,

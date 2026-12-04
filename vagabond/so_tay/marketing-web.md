@@ -931,7 +931,7 @@ Từ khoá: IndexNow, Bing, Bing Webmaster, SEO, sitemap, sơ đồ trang, khoá
 |---|---|---|
 | Giám đốc, Quản trị hệ thống | Cài đặt Vagabond, tab Web & quảng cáo, mục IndexNow cho Bing | Tạo khoá IndexNow, Bật IndexNow cho Bing, Gửi toàn bộ sitemap cho Bing |
 
-Từ v715 (giám đốc chốt 04/12/2026).
+Từ v716 (giám đốc chốt 04/12/2026).
 
 **Trước đây**
 - Bing tự ghé web theo lịch của Bing, đổi bánh hay ưu đãi xong phải chờ nhiều ngày Bing mới đọc lại.

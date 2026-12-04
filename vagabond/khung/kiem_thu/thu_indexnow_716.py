@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""v715 (anh Việt 04/12/2026): IndexNow cho Bing và bộ tự kiểm SEO.
+"""v716 (anh Việt 04/12/2026): IndexNow cho Bing và bộ tự kiểm SEO.
 
 Ca chốt:
   - chỉ gửi URL công khai có trong sơ đồ trang; không bao giờ gửi /app, /desk, /bep, /login;
   - đổi gì thì gửi đúng trang liên quan; công tắc tắt thì không xếp hàng, không gửi;
   - site thử chỉ ghi log "chạy thử", không gọi ra ngoài; gửi lỗi không làm hỏng việc lưu;
   - khoá đúng dạng của chuẩn IndexNow; tệp khoá chỉ trả đúng khoá đang lưu;
-  - bộ tự kiểm SEO: phép đọc trang, bắt lỗi, so mốc (chạy bằng node, hanh_vi/kiem_seo_715.js).
+  - bộ tự kiểm SEO: phép đọc trang, bắt lỗi, so mốc (chạy bằng node, hanh_vi/kiem_seo_716.js).
 """
 import json
 import subprocess
@@ -22,7 +22,7 @@ GOC = Path(__file__).resolve().parents[3]
 SO_DO = ["/", "/dat-truoc", "/in-season", "/uu-dai", "/tuyen-dung", "/dat-ban", "/mon/classic-panettone", "/mon/GIA002"]
 
 
-@ca("v715 IndexNow: chỉ URL trong sơ đồ trang, bỏ khu nội bộ, bỏ trùng, bỏ chuỗi hỏi; gói gửi đúng chuẩn")
+@ca("v716 IndexNow: chỉ URL trong sơ đồ trang, bỏ khu nội bộ, bỏ trùng, bỏ chuỗi hỏi; gói gửi đúng chuẩn")
 def _loc():
 	la("lọc", n.loc_url(["/in-season", "/in-season?x=1", "https://thevagabondpatisserie.com/mon/classic-panettone/", "/app/vagabond-settings", "/login", "/bep", "/desk",
 		"/khong-co-trong-so-do", "//evil.example/x", "https://evil.example/in-season", "", None, "/"], SO_DO),
@@ -36,7 +36,7 @@ def _loc():
 	dung("điểm gửi", n.DIEM_GUI == "https://api.indexnow.org/indexnow")
 
 
-@ca("v715 IndexNow: đổi gì gửi trang đó; khoá đúng dạng; câu kết quả cho người đọc")
+@ca("v716 IndexNow: đổi gì gửi trang đó; khoá đúng dạng; câu kết quả cho người đọc")
 def _viec():
 	mon = ["/mon/classic-panettone", "/mon/GIA002"]
 	la("lưu Biên tập web của một bánh", n.duong_theo_viec("banh", mon, ["/mon/classic-panettone", "/mon/GIA002"]), ["/mon/classic-panettone", "/mon/GIA002", "/in-season"])
@@ -103,7 +103,7 @@ def _voi(bat, khoa, that, ham):
 			sys.modules["requests"] = cu_rq
 
 
-@ca("v715 IndexNow: tắt thì không xếp hàng, không gửi; site thử chỉ chạy thử; site thật gửi đúng một lần; lỗi mạng không ném ra")
+@ca("v716 IndexNow: tắt thì không xếp hàng, không gửi; site thử chỉ chạy thử; site thật gửi đúng một lần; lỗi mạng không ném ra")
 def _gui():
 	kq, goi, loi, ghi, kho = _voi(0, "khoa-thu-12345678", True, lambda: (n.xep_hang(["/in-season"]), n.gui_hang_cho()))
 	la("công tắc tắt", (kq, goi, kho.d), ((0, None), [], {}))
@@ -123,7 +123,7 @@ def _gui():
 	dung("không có URL hợp lệ: không gọi ra ngoài", goi == [] and kq["so"] == 0)
 
 
-@ca("v715 IndexNow: nối vào Cài đặt, lịch 10 phút, các chỗ đổi nội dung, tệp khoá; bộ tự kiểm SEO nối vào CI")
+@ca("v716 IndexNow: nối vào Cài đặt, lịch 10 phút, các chỗ đổi nội dung, tệp khoá; bộ tự kiểm SEO nối vào CI")
 def _noi():
 	dt = json.loads((GOC / "vagabond/vagabond/doctype/vagabond_settings/vagabond_settings.json").read_text())
 	f = {x["fieldname"]: x for x in dt["fields"]}
@@ -141,7 +141,7 @@ def _noi():
 		'("Vagabond Mua Vu", "vagabond.indexnow.khi_doi_mua")', '("Vagabond CTKM", "vagabond.indexnow.khi_doi_uu_dai")', '("Vagabond Vi Tri Tuyen", "vagabond.indexnow.khi_doi_tuyen_dung")')))
 	dung("tệp khoá /<khoá>.txt", '{"from_route": "/<vgb_khoa>.txt", "to_route": "vgb-indexnow.txt"}' in hooks and (GOC / "vagabond/www/vgb-indexnow.txt").read_text() == "{{ khoa }}"
 		and "ten != khoa" in (GOC / "vagabond/www/vgb_indexnow.py").read_text() and "raise frappe.PageDoesNotExistError" in (GOC / "vagabond/www/vgb_indexnow.py").read_text())
-	dung("lưu thẻ Bánh thì báo Bing sau khi đã lưu", 'bg.save()\n\t# v715' in (GOC / "vagabond/banh_web.py").read_text() and 'indexnow.bao_doi("banh", khoa)' in (GOC / "vagabond/banh_web.py").read_text())
+	dung("lưu thẻ Bánh thì báo Bing sau khi đã lưu", 'bg.save()\n\t# v716' in (GOC / "vagabond/banh_web.py").read_text() and 'indexnow.bao_doi("banh", khoa)' in (GOC / "vagabond/banh_web.py").read_text())
 	js = (GOC / "vagabond/vagabond/doctype/vagabond_settings/vagabond_settings.js").read_text()
 	dung("hai nút gọi đúng hàm máy chủ, hỏi lại trước khi gửi", "method: 'vagabond.indexnow.tao_khoa_moi'" in js and "method: 'vagabond.indexnow.gui_toan_bo'" in js and "frappe.confirm('Gửi toàn bộ trang" in js)
 	src = (GOC / "vagabond/indexnow.py").read_text()
@@ -155,7 +155,7 @@ def _noi():
 		and "Tu kiem SEO hang ngay" in (GOC / ".github/workflows/telegram.yml").read_text())
 
 
-@ca("v715 bộ tự kiểm SEO: đọc trang như máy, bắt từng loại lỗi, robots.txt, so mốc (node, hanh_vi/kiem_seo_715.js)")
+@ca("v716 bộ tự kiểm SEO: đọc trang như máy, bắt từng loại lỗi, robots.txt, so mốc (node, hanh_vi/kiem_seo_716.js)")
 def _seo():
-	r = subprocess.run(["node", str(GOC / "vagabond/khung/kiem_thu/hanh_vi/kiem_seo_715.js")], capture_output=True, text=True, timeout=120)
+	r = subprocess.run(["node", str(GOC / "vagabond/khung/kiem_thu/hanh_vi/kiem_seo_716.js")], capture_output=True, text=True, timeout=120)
 	la("bộ ca node đạt hết", (r.returncode, "9 ca dat, 0 ca hong" in r.stdout), (0, True))

@@ -1,7 +1,7 @@
-/* Bo ca kiem v715: phep thuan cua bo tu kiem SEO (cong_cu/kiem_seo.cjs). Nap THAT tep do,
+/* Bo ca kiem v716: phep thuan cua bo tu kiem SEO (cong_cu/kiem_seo.cjs). Nap THAT tep do,
  * dua HTML mau vao va chot: doc dung H1, title, description, canonical, JSON-LD, so chu may
  * doc; bat dung tung loai loi; robots.txt; so voi moc.
- * Chay: node vagabond/khung/kiem_thu/hanh_vi/kiem_seo_715.js */
+ * Chay: node vagabond/khung/kiem_thu/hanh_vi/kiem_seo_716.js */
 'use strict';
 var path = require('path');
 var GOC = path.resolve(__dirname, '..', '..', '..', '..');
@@ -80,5 +80,5 @@ ca('cau hinh: nguong va danh sach trang dung yeu cau', function () {
   bang('bot', ch.bot_khong_duoc_chan, ['Googlebot', 'Bingbot', 'GPTBot', 'OAI-SearchBot', 'PerplexityBot', 'ClaudeBot', 'Google-Extended']);
   bang('hai link /mon ma cu', ch.mon_ma_cu.length, 2); bang('gia Googlebot va Bingbot', Object.keys(ch.may_doc), ['Googlebot', 'Bingbot']);
 });
-console.log('  v715 bo tu kiem SEO: ' + dat + ' ca dat, ' + hong + ' ca hong');
+console.log('  v716 bo tu kiem SEO: ' + dat + ' ca dat, ' + hong + ' ca hong');
 process.exitCode = hong ? 1 : 0;

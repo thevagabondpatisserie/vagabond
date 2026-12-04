@@ -1257,7 +1257,7 @@ website_route_rules = list(website_route_rules) + [
 	{"from_route": "/sitemap.xml", "to_route": "vgb-sitemap.xml"},
 	# v708: /robots.txt của tiệm, thêm dòng Sitemap (xem www/vgb_robots.py).
 	{"from_route": "/robots.txt", "to_route": "vgb-robots.txt"},
-	# v715: tệp khoá IndexNow /<khoá>.txt (xem www/vgb_indexnow.py). Tên không trùng khoá thì 404.
+	# v716: tệp khoá IndexNow /<khoá>.txt (xem www/vgb_indexnow.py). Tên không trùng khoá thì 404.
 	{"from_route": "/<vgb_khoa>.txt", "to_route": "vgb-indexnow.txt"},
 	# v672 (anh Việt duyệt 18/11/2026): tệp bánh nổi bật và theo mùa cho Google Merchant
 	# Center, và trang từng bánh làm trang đích (google_merchant.py).
@@ -1331,8 +1331,10 @@ scheduler_events.setdefault("cron", {}).setdefault("40 6 * * *", []).append("vag
 scheduler_events.setdefault("cron", {}).setdefault("20 3 * * *", []).append("vagabond.cham_cong.xoa_anh_cu")
 # v712: nhắc quên chấm công qua nhóm Zalo (mặc định tắt, bật ở Cài đặt chấm công).
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.cham_cong.nhac_quen_cham")
+# v714: đơn tặng khách VIP tự cập nhật Đã nhận (vận đơn Đã giao) và tự gắn Hàng tặng cho hoá đơn nháp.
+scheduler_events.setdefault("hourly", []).append("vagabond.tang_qua_don.dong_bo_moi_gio")
 
-# v715 (anh Việt 04/12/2026): IndexNow cho Bing. Nhịp 10 phút gửi các trang khách vừa đổi; đổi Mùa
+# v716 (anh Việt 04/12/2026): IndexNow cho Bing. Nhịp 10 phút gửi các trang khách vừa đổi; đổi Mùa
 # vụ, chương trình khuyến mãi, vị trí tuyển thì xếp trang liên quan vào hàng chờ (lưu Biên tập web
 # của một bánh gọi thẳng trong banh_web.luu). Hàm tự nuốt lỗi, không làm hỏng việc lưu.
 scheduler_events.setdefault("cron", {}).setdefault("*/10 * * * *", []).append("vagabond.indexnow.gui_hang_cho")

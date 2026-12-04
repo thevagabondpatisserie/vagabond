@@ -1,4 +1,4 @@
-// v715: chụp mục "IndexNow cho Bing" ở Cài đặt Vagabond trên site preview của CI (ảnh JPEG làm
+// v716: chụp mục "IndexNow cho Bing" ở Cài đặt Vagabond trên site preview của CI (ảnh JPEG làm
 // bằng chứng nghiệm thu: ô bật, ô khoá, hai nút, dòng Lần gửi gần nhất).
 const path = require('path');
 const {chromium} = require('playwright');

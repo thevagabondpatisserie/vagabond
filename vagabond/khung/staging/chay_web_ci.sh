@@ -47,7 +47,7 @@ cd "$GITHUB_WORKSPACE"
 node vagabond/khung/staging/kiem_kiem_banh.cjs || hong=1
 node vagabond/khung/staging/kiem_vai.cjs || hong=1
 node vagabond/khung/staging/kiem_man_theo_vai.cjs || hong=1
-# v715: bộ tự kiểm SEO trên site preview (đọc như Googlebot, Bingbot và như khách 390 px), bảng kết
+# v716: bộ tự kiểm SEO trên site preview (đọc như Googlebot, Bingbot và như khách 390 px), bảng kết
 # quả hiện ở Summary. Chỉ trượt khi một trang đang đạt bị tụt so với mốc cong_cu/seo/moc_preview.json.
 # Trước đó đặt khoá IndexNow thử và gửi thử (site thử không gửi ra ngoài, chỉ ghi log chạy thử).
 cd "$VGB_BENCH/sites"

@@ -37,7 +37,7 @@ GOI = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 CUA_NGO = {
 	# v684: phí giao theo địa chỉ của trang đặt bánh (chốt danh sách cửa ngõ của mô đun).
 	"giao_hang.py": ["phi_giao"],
-	# v715 IndexNow cho Bing: hai nút ở Cài đặt Vagabond, máy chủ kiểm vai Quản trị hệ thống.
+	# v716 IndexNow cho Bing: hai nút ở Cài đặt Vagabond, máy chủ kiểm vai Quản trị hệ thống.
 	"indexnow.py": ["gui_toan_bo", "tao_khoa_moi"],
 	"bo_sao_ke_cap.py": ["ung_vien"],
 	"bo_sao_ke_luong.py": ["bo"],
@@ -527,7 +527,7 @@ CUA_NGO = {
 		"xem_truoc_dan", "xem_truoc_loi_chuc"],
 	# v709 (#644): nút Lên đơn tặng. `len_don` tạo đơn Pancake cho một phiếu,
 	# `cap_nhat_tu_don` đưa phiếu về chờ lên đơn khi đơn bị huỷ.
-	"tang_qua_don.py": ["cap_nhat_tu_don", "len_don"],
+	"tang_qua_don.py": ["cap_nhat_tu_don", "huy_tang", "len_don"],
 	# Hoa don hang bieu tang, them 26/08/2026. Chi HAI cua mo ra ngoai:
 	# `kiem_phieu` chi doc, `xuat_hoa_don` lap to nhap. Bon ham hook
 	# (truoc_khi_luu, truoc_khi_ghi_so, sau_khi_ghi_so, khi_huy) chay tu ben

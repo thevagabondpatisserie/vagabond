@@ -1,4 +1,4 @@
-"""v715 bench: trên Frappe thật, mục IndexNow có ở Cài đặt sau migrate và mặc định tắt; tệp khoá
+"""v716 bench: trên Frappe thật, mục IndexNow có ở Cài đặt sau migrate và mặc định tắt; tệp khoá
 /<khoá>.txt trả đúng khoá, tên khác thì 404, /robots.txt và /sitemap.xml vẫn mở; nhịp 10 phút và
 ba loại chứng từ đã nối; site thử chỉ chạy thử, không gọi ra ngoài.
 
@@ -11,7 +11,7 @@ import frappe
 from vagabond import indexnow as n
 from vagabond.khung.kiem_that.nen import ca, dung, la
 
-KHOA = "khoa-kiem-715-0123456789abcdef"
+KHOA = "khoa-kiem-716-0123456789abcdef"
 
 
 def _lay(duong):
@@ -35,7 +35,7 @@ def _lay(duong):
 		frappe.local.flags.redirect_location = None
 
 
-@ca("715 mục IndexNow có ở Cài đặt sau migrate, mặc định tắt; lịch 10 phút và ba loại chứng từ đã nối")
+@ca("716 mục IndexNow có ở Cài đặt sau migrate, mặc định tắt; lịch 10 phút và ba loại chứng từ đã nối")
 def _cai_dat():
 	meta = frappe.get_meta("Vagabond Settings")
 	la("các ô", [(f, meta.get_field(f).fieldtype) for f in ("indexnow_bat", "indexnow_khoa", "indexnow_tao_khoa", "indexnow_gui_het", "indexnow_lan_gui")],
@@ -48,7 +48,7 @@ def _cai_dat():
 		dung("%s nối on_update" % dt, "vagabond.indexnow." + ham in (su_kien.get(dt) or {}).get("on_update", []))
 
 
-@ca("715 tệp khoá /<khoá>.txt trả đúng khoá; tên khác, chưa có khoá thì 404; robots.txt và sitemap.xml vẫn mở")
+@ca("716 tệp khoá /<khoá>.txt trả đúng khoá; tên khác, chưa có khoá thì 404; robots.txt và sitemap.xml vẫn mở")
 def _tep_khoa():
 	with patch.object(n, "_cai_dat", lambda: {"bat": 1, "khoa": KHOA}):
 		ma, chu = _lay(KHOA + ".txt")
@@ -60,7 +60,7 @@ def _tep_khoa():
 		la("chưa có khoá", _lay(KHOA + ".txt")[0], 404)
 
 
-@ca("715 site thử: gửi toàn bộ sơ đồ trang chỉ chạy thử, không gọi ra ngoài, không có trang nội bộ")
+@ca("716 site thử: gửi toàn bộ sơ đồ trang chỉ chạy thử, không gọi ra ngoài, không có trang nội bộ")
 def _chay_thu():
 	ghi = []
 	dung("bench không phải site thật", n.la_site_that() is False)

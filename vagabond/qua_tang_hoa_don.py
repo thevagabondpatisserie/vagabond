@@ -71,6 +71,8 @@ bộ, thay vì để hai mô đun giằng nhau.
 
 import json
 
+from vagabond import tang_qua_don
+
 # --------------------------------------------------------------- phần thuần
 #
 # Đặt trên `import frappe` để bộ kiểm thử tầng khung chạy được ở CI mà không
@@ -124,13 +126,9 @@ def loi_phieu(phieu, khach_don, hoa_don_dang_lam=None):
 		ra.append("Phiếu tặng quà %s đã bị huỷ nên không xuất hoá đơn được."
 			% (p.get("name") or ""))
 
-	tt_dot = str(p.get("dot_trang_thai") or "").strip()
-	if tt_dot != TT_DOT_CHAY:
-		ra.append(
-			"Đợt tặng quà %s đang ở trạng thái %s, không phải Đang chạy. "
-			"Chỉ đợt Đang chạy mới được xuất quà."
-			% (p.get("dot") or "", tt_dot or "để trống")
-		)
+	# v714: MỘT luật trạng thái đợt với nút lên đơn (`tang_qua_don.dot_dang_chay`): chỉ đợt Đã đóng dừng.
+	if not tang_qua_don.dot_dang_chay(p.get("dot_trang_thai")):
+		ra.append("Đợt tặng quà %s đã đóng nên không xuất quà được nữa." % (p.get("dot") or ""))
 
 	k_phieu = str(p.get("khach") or "").strip()
 	k_don = str(khach_don or "").strip()

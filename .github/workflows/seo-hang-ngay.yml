@@ -1,6 +1,6 @@
 name: Tu kiem SEO hang ngay
 
-# v715 (anh Viet 04/12/2026): moi sang doc site that nhu Googlebot, Bingbot va nhu khach 390 px
+# v716 (anh Viet 04/12/2026): moi sang doc site that nhu Googlebot, Bingbot va nhu khach 390 px
 # bang cong_cu/kiem_seo.cjs. Co loi moi (chua nam trong da_biet cua cong_cu/seo/cau_hinh.json)
 # thi lan chay do, va bot Telegram ky thuat dang nghe CI se bao (docs/thong-bao-telegram.md).
 # Chi doc trang cong khai, khong dang nhap, khong ghi gi len site.
