@@ -119,6 +119,9 @@ scheduler_events = {
 		# Khach sua don ben Pancake (dia chi, mon, tien) luc nao cung duoc,
 		# nen ca kiem banh lan van don phai tu bam theo, khong doi ai bam nut.
 		"*/5 * * * *": [
+			# v719: đối chiếu đơn web với đúng đơn Pancake của nó (huỷ, xoá, sửa
+			# món, dời ngày) TRƯỚC nhịp đếm Kiểm bánh, để chỗ giữ bánh đi theo đơn thật.
+			"vagabond.doi_chieu_don_web.chay",
 			"vagabond.kiem_banh.dong_bo_tu_dong",
 			"vagabond.van_don.dong_bo_tu_dong",
 			# Chuoi cuoi ngay go cua o day. Ham tu kiem gio va moi ngay chi

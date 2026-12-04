@@ -172,7 +172,7 @@ def _():
 @ca("tắt bán web: web không hiện mã đang tắt, nhưng BẢNG vẫn hiện đủ số thật")
 def _():
 	kb = _py("kiem_banh.py")
-	i_dem = kb.find('dong = [\n\t\td for d in doc.dong\n\t\tif (d.co_the_ban or 0) > 0')
+	i_dem = kb.find('dong = [\n\t\td for d in doc.dong\n\t\tif con_hn[id(d)] > 0')  # v719: số còn sau khi trừ đơn web đang giữ
 	i_loc = kb.find("dong = [d for d in dong if not (tat.get(d.ma_hang) or {}).get(\"tat\")]")
 	dung("web có lọc mã đang tắt", i_loc > 0)
 	dung("lọc SAU phép đếm, không sửa số của bảng", i_dem > 0 and i_loc > i_dem)

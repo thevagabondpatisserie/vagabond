@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v719
+- Web đặt bánh: thẻ bánh trừ đơn web đang giữ, đơn huỷ bên Pancake tự huỷ trên web
+
 ## v718
 - Gắn sao kê ngân hàng cho bút toán
 - Sao kê chưa có chứng từ: lập bút toán hoặc gắn bút toán có sẵn
