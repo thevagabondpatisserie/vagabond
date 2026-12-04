@@ -43,21 +43,21 @@ const CHI_TIET = {
 const DM = { nhom: [{ name: 'Nhóm Giả', xung_ho: 'anh' }], mau: [{ name: 'LC-GIA', ten_mau: 'Mẫu Giả' }], khung_gio: ['9h - 11h', '13h - 15h'],
   phuong: [{ ma: '84_VN129GIA', ten: 'Phường Giả', quan_cu: 'Quận Giả' }], ten_tt_tang: {}, ten_tt_lien_he: {}, bo_phan: ['Sales'], dip: [], ten_dip: {} };
 
-function appMoi(dsViec, quyenLoi) {
+function appMoi(khoChung) {
   const tl = dom.taiLieuGia();
   tl.addEventListener = () => {}; tl.readyState = 'loading';
   if (!tl.head) tl.head = tl.createElement('head');
   if (!tl.documentElement) tl.documentElement = tl.createElement('html');
   const vgb = tl.createElement('div'); vgb.id = 'vgb'; tl.body.appendChild(vgb);
   const goi = [];
-  const kho = () => { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; } }; };
+  const kho = () => { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; }, key: i => Object.keys(m)[i] || null, get length() { return Object.keys(m).length; } }; };
   const g = {
     console: { log() {}, warn() {}, error() {}, info() {} }, document: tl,
     navigator: { userAgent: 'node', onLine: true },
     location: { href: 'https://app.x/bep', pathname: '/bep', hostname: 'app.x', search: '', hash: '', origin: 'https://app.x', replace() {}, reload() {} },
     history: { pushState() {}, replaceState() {}, back() {}, state: null },
     frappe: { session: { user: 'thu@vagabond.invalid' }, csrf_token: 'x' },
-    localStorage: kho(), sessionStorage: kho(), fetch: () => new Promise(() => {}),
+    localStorage: khoChung || kho(), sessionStorage: kho(), fetch: () => new Promise(() => {}),
     setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {},
     requestAnimationFrame: f => f(), matchMedia: () => ({ matches: false, addEventListener() {}, addListener() {} }),
     addEventListener() {}, removeEventListener() {}, getComputedStyle: () => ({}),
@@ -92,8 +92,8 @@ function appMoi(dsViec, quyenLoi) {
 }
 
 
-async function moDs() {
-  const a = appMoi();
+async function moDs(khoChung) {
+  const a = appMoi(khoChung);
   a.chay('tq.dot = "GIANGSINH-GIA"; tq.ten_dot = "Đợt Giả"; tq.loc = "tat_ca";');
   a.chay('go')(a.chay('scrTqDs'));
   await nghi();
@@ -134,6 +134,20 @@ const NO_NEN = [];
     muc_dung_thu_tu: muc.every((v, i) => v > 0 && (i === 0 || v > muc[i - 1])), co_phuong: hs.indexOf('Phường giao') > 0,
     nut_len_don: /id="tqLenDonNgay"/.test(hs)
   };
+  kq.sao_chep.ban_nhap = [a.chay('SD.loai || ""'), !!a.chay('SD.dk')];
+  /* 2b. Codex #650 P1: điền người nhận rồi đóng trang, mở lại app trên cùng máy: bản nháp còn, mở lại
+     đúng màn Lên đơn tặng với chữ đã điền. sdLuuNgay đứng thay hẹn giờ tự lưu (hẹn giờ giả không chạy). */
+  {
+    const may = (function () { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; }, key: i => Object.keys(m)[i] || null, get length() { return Object.keys(m).length; } }; })();
+    const b1 = await moDs(may);
+    bamNut(b1, '[data-tqsc="TQV-GIA-2"]'); await nghi();
+    b1.chay('tq.form.ten_khach = "Khách Giả Nháp"; tq.form.dia_chi = "9 Đường Nháp"; sdLuuNgay();');
+    const b2 = appMoi(may);
+    const ds = b2.chay('sdDs()');
+    if (ds.length) { b2.chay('sdMoLai')(ds[0].khoa); await nghi(); }
+    kq.mo_lai = { so_nhap: ds.length, loai: (ds[0] || {}).loai, man: cuoi(b2).t, ten: b2.chay('(tq.form || {}).ten_khach || ""'),
+      dia_chi: b2.chay('(tq.form || {}).dia_chi || ""'), mon: b2.chay('((tq.form || {}).mon || []).length') };
+  }
   /* 3. Bấm Lên đơn Pancake khi còn thiếu người nhận: không gọi máy chủ, nói rõ thiếu gì. */
   a.goi.length = 0;
   bamNut(a, '#tqLenDonNgay'); await nghi();

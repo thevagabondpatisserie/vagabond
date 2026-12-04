@@ -53,6 +53,11 @@ def _sao_chep():
 		s["khong_chep"], ["", "", "", "", "", "", "", "", "Chua lien he"])
 	la("sáu mục đúng thứ tự trang đặt bánh, có ô Phường giao, có nút Lên đơn Pancake",
 		(s["muc_dung_thu_tu"], s["co_phuong"], s["nut_len_don"]), (True, True, True))
+	la("Codex #650 P1: màn Lên đơn tặng đăng ký tự lưu bản nháp", s["ban_nhap"], ["tang_qua_len_don", True])
+	m = k["mo_lai"]
+	la("Codex #650 P1: đóng trang rồi mở lại: bản nháp còn, mở đúng màn Lên đơn tặng với chữ đã điền và món đã chép",
+		(m["so_nhap"], m["loai"], m["man"], m["ten"], m["dia_chi"], m["mon"]),
+		(1, "tang_qua_len_don", "Lên đơn tặng", "Khách Giả Nháp", "9 Đường Nháp", 1))
 	t = k["thieu"]
 	la("còn thiếu thì không gọi máy chủ, nói đủ chỗ thiếu một lần",
 		(t["goi"], t["bao"]), ([], "Chưa lên đơn được, còn thiếu: địa chỉ giao, tên khách, số điện thoại."))
@@ -258,3 +263,18 @@ def _phuong_hook():
 	finally:
 		tang_qua._ap_boc_sdt, tang_qua._ap_loi_chuc, tang_qua.tang_qua_don.chan_sua_sau_don = cu
 	la("mã lạ bị chặn, mã đúng và trống qua", kq, ["chan", "qua", "qua"])
+
+
+@ca("v715 Codex #650 P2 (sổ mẫu lỗi 4): phiếu đã lên đơn hoặc đang gửi thì đổi Phường giao cũng bị khoá như đổi địa chỉ")
+def _khoa_phuong():
+	gia_lap()
+	from vagabond import phuong_giao
+	from vagabond import tang_qua_don as d
+
+	ds = phuong_giao.danh_sach()
+	cu = {"don_pancake": "90001", "don_trang_thai": "Da len", "dia_chi": "12 Đường Giả", "phuong": ds[0]["ma"], "mon": []}
+	moi = dict(cu, phuong=ds[1]["ma"])
+	la("đã lên đơn: đổi phường bị khoá", d.doi_sau_len_don(cu, moi), ["Phường giao"])
+	g = dict(cu, don_pancake="", don_trang_thai="Dang gui")
+	la("đang gửi: đổi phường bị khoá", d.doi_khi_dang_gui(g, dict(g, phuong=ds[1]["ma"])), ["Phường giao"])
+	la("giữ nguyên phường: không khoá", d.doi_sau_len_don(cu, dict(cu)), [])

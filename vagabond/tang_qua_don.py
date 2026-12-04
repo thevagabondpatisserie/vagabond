@@ -270,6 +270,8 @@ CHO_TIM_GIAY = 60
 O_KHOA_SAU_DON = (
 	("ngay_giao", "Ngày giao"), ("khung_gio", "Khung giờ"),
 	("nhan_tai_quay", "Cách nhận"), ("dia_chi", "Địa chỉ"), ("mon", "Món quà"),
+	# v715 (Codex #650 P2): phường nối vào địa chỉ gửi Pancake (`dia_chi_giao`), nên khoá cùng địa chỉ.
+	("phuong", "Phường giao"),
 )
 
 
