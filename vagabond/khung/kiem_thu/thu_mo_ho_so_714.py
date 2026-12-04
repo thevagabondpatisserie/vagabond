@@ -23,27 +23,36 @@ def _node():
 	return json.loads(r.stdout.decode("utf-8"))
 
 
-@ca("v714 app nhận dạng phiếu chi hay hồ sơ (node chạy hàm thật): tin ô máy chủ gửi, kể cả mã mới APP-yymmdd-nnnnnn; thiếu ô thì chỉ nhận mã cũ, mã mới coi là hồ sơ")
-def _nhan_dang():
-	k = _node()["nhan"]
-	la("mã mới, máy chủ nói hồ sơ", k["moi_co_o_0"], "ho_so")
-	la("mã mới, máy chủ nói phiếu chi", k["moi_co_o_1"], "phieu_chi")
-	la("ô dạng chuỗi", k["moi_co_o_chuoi"], "phieu_chi")
-	la("mã mới thiếu ô: hồ sơ (dòng phiếu chi luôn có ô)", k["moi_thieu_o"], "ho_so")
-	la("mã cũ phiếu chi APP-26-08-534", k["cu_phieu_chi_thieu_o"], "phieu_chi")
-	la("mã cũ hồ sơ APP.26.08.027", k["cu_ho_so_thieu_o"], "ho_so")
-	la("dòng rỗng", k["rong"], "ho_so")
+def _man(k, ten):
+	x = k[ten]
+	la("%s: không nổ" % ten, (x.get("loi"), x["no"], x["no_nen"]), (None, [], []))
+	return x
 
 
-@ca("v714 màn phiếu chi (node chạy hàm thật): không tìm thấy phiếu thì mở màn hồ sơ cùng mã; lỗi khác (quyền, mạng) thì hiện chữ, không đứng ở đồng hồ cát; phiếu thật thì không lùi")
-def _man_phieu_chi():
+@ca("v714 Codex #650: nạp nguyên app, mở màn Việc cần làm, bấm dòng: hồ sơ mã mới (có ô hoặc thiếu ô) mở màn Hồ sơ và gọi đúng hàm hồ sơ; phiếu trả trước mã mới và phiếu chi mã cũ mở màn phiếu chi; hồ sơ mã cũ vẫn đúng; không màn nào đứng ở đồng hồ cát")
+def _bam_dong():
 	k = _node()
-	la("nhận ra lỗi không tìm thấy, không nhầm lỗi quyền hay mạng", k["khong"], [True, True, False, False])
-	la("không có phiếu chi mang mã này: mở màn hồ sơ", k["mo_ho_so_khi_khong_co_phieu"][-1], "hoso:APP-261203-000062")
-	la("lỗi quyền: màn hiện chữ lỗi", k["loi_khac_hien_chu"][-1], "frame:APP-261203-000070:loi")
-	dung("lỗi quyền: không mở màn hồ sơ", not any(x.startswith("hoso:") for x in k["loi_khac_hien_chu"]))
-	dung("phiếu có thật: không lùi sang hồ sơ", not any(x.startswith("hoso:") for x in k["phieu_that_khong_lui"]))
-	la("phiếu có thật: màn vẽ xong, không còn đồng hồ cát", k["phieu_that_khong_lui"][-1], "frame:APP-261203-000070:khac")
+	for ten, man, goi in (
+			("ho_so_moi", "Hồ sơ APP-261203-000062", ["vagabond.ho_so_tt.chi_tiet:APP-261203-000062"]),
+			("ho_so_moi_thieu_o", "Hồ sơ APP-261203-000062", ["vagabond.ho_so_tt.chi_tiet:APP-261203-000062"]),
+			("phieu_chi_moi", "APP-261203-000070", ["frappe.client.get:APP-261203-000070"]),
+			("phieu_chi_cu", "APP-26-08-534", ["frappe.client.get:APP-26-08-534"]),
+			("ho_so_cu", "Hồ sơ APP.26.11.125", ["vagabond.ho_so_tt.chi_tiet:APP.26.11.125"])):
+		x = _man(k, ten)
+		la("%s: màn và hàm máy chủ" % ten, (x["man"], x["goi"]), (man, goi))
+		la("%s: không đứng ở đồng hồ cát, không báo lỗi" % ten, (x["cho"], x["loi_man"]), (False, False))
+
+
+@ca("v714 màn phiếu chi tự lùi: dòng nói là phiếu chi mà không có phiếu chi mang mã đó thì mở màn hồ sơ cùng mã; lỗi máy chủ khác thì hiện chữ lỗi, không lùi, không đứng ở đồng hồ cát")
+def _tu_lui():
+	k = _node()
+	x = _man(k, "o_sai")
+	la("thử phiếu chi rồi mở hồ sơ", (x["man"], x["goi"]), ("Hồ sơ APP-261203-000062",
+		["frappe.client.get:APP-261203-000062", "vagabond.ho_so_tt.chi_tiet:APP-261203-000062"]))
+	la("màn hồ sơ vẽ xong", (x["cho"], x["loi_man"]), (False, False))
+	x = _man(k, "loi_khac")
+	la("lỗi máy chủ: ở màn phiếu chi, hiện chữ lỗi", (x["man"], x["cho"], x["loi_man"]), ("APP-261203-000070", False, True))
+	dung("lỗi máy chủ: không mở màn hồ sơ", not any("ho_so_tt" in g for g in x["goi"]))
 
 
 @ca("v714 máy chủ (hàm thật _viec_ho_so_tt, bản giả frappe.get_all): mỗi dòng hồ sơ mang phieu_chi 0, kể cả mã mới; dòng trả trước vẫn mang phieu_chi 1")
