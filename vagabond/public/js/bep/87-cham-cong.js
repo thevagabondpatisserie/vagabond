@@ -64,18 +64,29 @@ function ccMaTb() {
   }
   return v;
 }
+/* v720: trần chờ vị trí. Hạn 9 giây của trình duyệt chỉ tính sau khi người dùng trả lời hộp hỏi quyền
+   định vị; hộp đó còn treo thì lượt chấm đứng yên mãi. Hết trần thì gửi không vị trí, máy chủ tự xét. */
+var CC_TRAN_VI_TRI_MS = 10000;
 function ccViTri() {
   return new Promise(function (ok) {
+    var xong = 0;
+    function tra(v) { if (!xong) { xong = 1; ok(v); } }
+    setTimeout(function () { tra(null); }, CC_TRAN_VI_TRI_MS);
     try {
-      if (!navigator.geolocation) return ok(null);
-      navigator.geolocation.getCurrentPosition(function (p) { ok({ vi_do: p.coords.latitude, kinh_do: p.coords.longitude }); },
-        function () { ok(null); }, { enableHighAccuracy: true, timeout: 9000, maximumAge: 30000 });
-    } catch (e) { ok(null); }
+      if (!navigator.geolocation) return tra(null);
+      navigator.geolocation.getCurrentPosition(function (p) { tra({ vi_do: p.coords.latitude, kinh_do: p.coords.longitude }); },
+        function () { tra(null); }, { enableHighAccuracy: true, timeout: 9000, maximumAge: 30000 });
+    } catch (e) { tra(null); }
   });
 }
-/* Chụp ảnh bằng camera trước, nén còn cạnh dài 640 điểm ảnh, JPEG. */
+/* Chụp ảnh bằng camera trước, nén còn cạnh dài 640 điểm ảnh, JPEG.
+   v720: phải gọi NGAY trong lượt bấm, trước mọi lần chờ: iPhone bỏ qua lệnh mở máy ảnh khi lượt bấm đã qua.
+   Huỷ máy ảnh thì trả chuỗi rỗng (sự kiện cancel; máy cũ không có thì dựa vào lúc trang lấy lại tiêu điểm),
+   để nút chấm không đứng yên mãi. */
 function ccChupAnh() {
-  return new Promise(function (ok) {
+  return new Promise(function (ok0) {
+    var xong = 0;
+    function ok(v) { if (!xong) { xong = 1; ok0(v); } }
     var i = document.createElement('input');
     i.type = 'file'; i.accept = 'image/*'; i.setAttribute('capture', 'user'); i.style.display = 'none';
     i.onchange = function () {
@@ -96,6 +107,13 @@ function ccChupAnh() {
       fr.onerror = function () { ok(''); };
       fr.readAsDataURL(f);
     };
+    try { i.addEventListener('cancel', function () { ok(''); }); } catch (e) { }
+    try {
+      window.addEventListener('focus', function quay() {
+        window.removeEventListener('focus', quay);
+        setTimeout(function () { if (!(i.files && i.files[0])) ok(''); }, 2500);
+      });
+    } catch (e) { }
     document.body.appendChild(i); i.click();
     setTimeout(function () { try { document.body.removeChild(i); } catch (e) { } }, 60000);
   });
@@ -212,6 +230,7 @@ function ccVe() {
   ccGanBam(k, ccBam);
 }
 
+/* ccDang: lúc bắt đầu lượt chấm đang chạy. Quá 2 phút coi như lượt cũ đã treo, cho bấm lại. */
 var ccDang = 0;
 async function ccBam(e) {
   var kq = ccKq || {};
@@ -225,19 +244,21 @@ async function ccBam(e) {
     catch (er) { toast(errMsg(er), 5000); }
     return;
   }
-  if (!e.target.closest('[data-cccham]') || ccDang) return;
+  if (!e.target.closest('[data-cccham]')) return;
+  if (ccDang && Date.now() - ccDang < 120000) return;
   if (kq.chan) { toast(kq.chan, 5000); return; }
-  ccDang = 1;
+  ccDang = Date.now();
   try {
     var ts = { tb: ccMaTb(), ten_tb: String(navigator.userAgent || '').slice(0, 140) };
+    /* v720: mở máy ảnh trước, ngay trong lượt bấm; lấy vị trí sau khi đã có ảnh. */
+    if (+kq.chup_anh) {
+      ts.anh = await ccChupAnh();
+      if (!ts.anh) { toast('Chưa chụp ảnh nên chưa chấm công. Bấm lại để chụp.', 3500); return; }
+    }
     if (kq.dong_y && +kq.dong_y.vi_tri && kq.kiem !== 'wifi') {
       toast('Đang lấy vị trí...', 2500);
       var vt = await ccViTri();
       if (vt) { ts.vi_do = vt.vi_do; ts.kinh_do = vt.kinh_do; }
-    }
-    if (+kq.chup_anh) {
-      ts.anh = await ccChupAnh();
-      if (!ts.anh) { toast('Chưa chụp ảnh nên chưa chấm công.', 3500); return; }
     }
     var r = await api('vagabond.cham_cong.cham', ts);
     toast((r.loai || 'Đã chấm') + ' lúc ' + (r.luc || '') + (+r.cho_xac_nhan ? '. Chờ quản lý xác nhận.' : '.') + (+r.noi_tiep ? ' Tự vào ca nối tiếp.' : ''), 4000);

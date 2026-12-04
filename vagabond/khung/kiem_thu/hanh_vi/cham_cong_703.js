@@ -620,6 +620,71 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     dung('câu chặn nói ai được mở', chu(m.khung).indexOf('Quyền nhân sự') >= 0);
   });
 
+  /* v720 (Quầy báo 04/12/2026): bấm Vào ca chỉ báo "Đang lấy vị trí..." rồi đứng yên. iPhone chỉ mở máy ảnh
+     ngay trong lượt bấm; bản cũ chờ vị trí trước nên lệnh mở máy ảnh bị bỏ qua. Bản giả ghi lại máy ảnh có được
+     mở trong lúc sự kiện bấm còn đang chạy không, và cho định vị treo để thử trần chờ. */
+  function dungMayAnh(m, kq) {
+    var nhat = [], oNhap = [];
+    m.g._dangBam = false;
+    var taoGoc = m.tai.createElement;
+    m.tai.createElement = function (t) {
+      if (t === 'canvas') return { getContext: function () { return { drawImage: function () {} }; }, toDataURL: function () { return 'data:image/jpeg;base64,QUFB'; } };
+      var el = taoGoc(t);
+      if (t === 'input') { oNhap.push(el); el.click = function () { nhat.push(m.g._dangBam ? 'may_anh_trong_bam' : 'may_anh_sau_bam'); }; }
+      return el;
+    };
+    m.g.navigator.geolocation = { getCurrentPosition: function () { nhat.push('vi_tri'); } };
+    m.g.CC_TRAN_VI_TRI_MS = 30;
+    m.g.FileReader = function () { var f = this; f.readAsDataURL = function () { f.result = 'data:image/png;base64,QQ=='; setTimeout(function () { f.onload(); }, 0); }; };
+    m.g.Image = function () { var im = this; Object.defineProperty(im, 'src', { set: function () { im.width = 1280; im.height = 960; setTimeout(function () { im.onload(); }, 0); } }); };
+    return { nhat: nhat, oNhap: oNhap, bamCham: function () { m.g._dangBam = true; bam(m.khung.querySelectorAll('[data-cccham]')[0]); m.g._dangBam = false; } };
+  }
+  var KQ_ANH = { co_ho_so: 1, dong_y: { anh: 1, vi_tri: 1, thiet_bi: 1 }, nut: { viec: 'vao', chu: 'Vào ca' }, bay_gio: '2026-12-04 15:09',
+    ca: { ma: 'L9', ten_ca: 'Ca Mẫu', gio: '15:10 - 22:30', ten_ngay: 'Hôm nay 04/12', diem: 'Điểm Mẫu' }, chup_anh: 1, kiem: 'wifi_dinh_vi',
+    dk: [{ k: 'wifi', ok: 1, chu: 'Wifi công ty' }, { k: 'vi_tri', ok: null, chu: 'Đúng vị trí', cach: '' }, { k: 'thiet_bi', ok: 1, chu: 'Thiết bị đúng' }], gan_day: [] };
+
+  await ca('v720 chấm công có ảnh và vị trí: máy ảnh mở NGAY trong lượt bấm, trước khi hỏi vị trí; định vị treo thì hết trần vẫn gửi lượt chấm kèm ảnh', async function () {
+    TRA_THEO = { 'vagabond.cham_cong.cua_toi': KQ_ANH, 'vagabond.cham_cong.cham': { ok: 1, loai: 'Vào ca', luc: '15:10' } };
+    var m = dungMoi([]);
+    await m.g.scrCc(); await tick();
+    var gia = dungMayAnh(m, KQ_ANH);
+    gia.bamCham();
+    bang('chỉ máy ảnh mở trong lượt bấm, chưa hỏi vị trí', gia.nhat, ['may_anh_trong_bam']);
+    var o = gia.oNhap[0];
+    o.files = [{ name: 'mat.jpg' }];
+    o.onchange();
+    for (var i = 0; i < 20 && !goiCua(m, 'vagabond.cham_cong.cham').length; i++) await tick();
+    bang('hỏi vị trí sau khi có ảnh', gia.nhat, ['may_anh_trong_bam', 'vi_tri']);
+    var g = goiCua(m, 'vagabond.cham_cong.cham');
+    bang('một lượt chấm kèm ảnh đã nén, không vị trí vì định vị treo', [g.length, g[0].ts.anh, g[0].ts.vi_do], [1, 'data:image/jpeg;base64,QUFB', undefined]);
+    dung('báo đã chấm', m.toast.some(function (t) { return t.indexOf('Vào ca lúc 15:10') === 0; }));
+  });
+
+  await ca('v720 huỷ máy ảnh: báo chưa chụp, không gọi máy chủ, bấm lại thì máy ảnh mở lại ngay (nút không đứng yên)', async function () {
+    TRA_THEO = { 'vagabond.cham_cong.cua_toi': KQ_ANH, 'vagabond.cham_cong.cham': { ok: 1, loai: 'Vào ca', luc: '15:10' } };
+    var m = dungMoi([]);
+    await m.g.scrCc(); await tick();
+    var gia = dungMayAnh(m, KQ_ANH);
+    gia.bamCham();
+    gia.oNhap[0].dispatchEvent(dg.suKien('cancel', {}, gia.oNhap[0]));
+    await tick(); await tick();
+    bang('không gọi chấm', goiCua(m, 'vagabond.cham_cong.cham').length, 0);
+    dung('báo chưa chụp ảnh', m.toast.some(function (t) { return t.indexOf('Chưa chụp ảnh') === 0; }));
+    gia.bamCham();
+    bang('bấm lại mở máy ảnh lần hai, vẫn trong lượt bấm', gia.nhat, ['may_anh_trong_bam', 'may_anh_trong_bam']);
+  });
+
+  await ca('v720 không chụp ảnh nhưng có vị trí: định vị treo thì hết trần vẫn gửi lượt chấm, không đứng ở "Đang lấy vị trí..."', async function () {
+    var kq = Object.assign({}, KQ_ANH, { chup_anh: 0 });
+    TRA_THEO = { 'vagabond.cham_cong.cua_toi': kq, 'vagabond.cham_cong.cham': { ok: 1, loai: 'Vào ca', luc: '15:10' } };
+    var m = dungMoi([]);
+    await m.g.scrCc(); await tick();
+    var gia = dungMayAnh(m, kq);
+    gia.bamCham();
+    for (var i = 0; i < 20 && !goiCua(m, 'vagabond.cham_cong.cham').length; i++) await tick();
+    bang('hỏi vị trí rồi vẫn gửi', [gia.nhat, goiCua(m, 'vagabond.cham_cong.cham').length], [['vi_tri'], 1]);
+  });
+
   console.log('\n  v703 Chấm công: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');
   process.exit(ket.hong ? 1 : 0);
 })();

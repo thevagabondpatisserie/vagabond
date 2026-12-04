@@ -473,6 +473,8 @@ Từ khoá: chấm công, vào ca, ra ca, wifi công ty, định vị, chụp �
 - Không đồng ý chụp ảnh vẫn chấm được; mỗi lượt quản lý xác nhận.
 - Đổi điện thoại thì lượt đầu gửi quản lý duyệt thiết bị.
 - Chấm khi chưa có ca trong lịch thành Ca phát sinh, chờ quản lý duyệt. Hai ca liền nhau thì tự vào ca sau.
+- Từ v720: bấm [[Vào ca]] là máy ảnh mở ngay; chụp xong hệ thống mới lấy vị trí, chờ tối đa 10 giây rồi gửi. Lỡ đóng máy ảnh thì có câu "Chưa chụp ảnh", bấm lại là mở lại.
+- Chip Đúng vị trí màu xám là chưa đo, hệ thống đo lúc bấm. Wifi công ty đã xanh thì không cần vị trí.
 - Quên chấm thì bấm [[Bổ sung công]].
 - Tài khoản chưa nối hồ sơ nhân viên vẫn thấy nút [[Vào ca]] nhưng nút mờ, có câu nhờ Phòng Nhân sự nối hồ sơ.
 
