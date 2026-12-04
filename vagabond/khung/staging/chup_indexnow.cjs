@@ -25,5 +25,8 @@ const {chromium} = require('playwright');
     await trang.waitForTimeout(800);
     await trang.screenshot({path: path.join(dich, 'cai-dat-indexnow.jpg'), type: 'jpeg', quality: 85});
     console.log('Đã chụp mục IndexNow ở Cài đặt Vagabond.');
+    // TAM: in ảnh ra log một lần để gửi anh Việt nghiệm thu, gỡ ở commit sau.
+    await trang.screenshot({path: '/tmp/idx.jpg', type: 'jpeg', quality: 55});
+    console.log('ANH_B64 ' + require('fs').readFileSync('/tmp/idx.jpg').toString('base64'));
   } finally { await trinh.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });

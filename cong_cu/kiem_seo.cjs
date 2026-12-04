@@ -231,6 +231,8 @@ async function chay(th) {
   fs.writeFileSync(path.join(dich, 'bang.md'), md);
   fs.writeFileSync(path.join(dich, 'ket-qua.json'), JSON.stringify({goc, luc: new Date().toISOString(), trang: ds, chung, tut, loiMoi}, null, 1));
   fs.writeFileSync(path.join(dich, 'moc.json'), JSON.stringify(taoMoc(ds), null, 1) + '\n');
+  // In mốc một dòng ra log để chép vào tệp mốc khi không tải được artifact.
+  console.log('MOC_SEO ' + JSON.stringify(taoMoc(ds)));
   if (th.ghiMoc && th.moc) fs.writeFileSync(th.moc, JSON.stringify(taoMoc(ds), null, 1) + '\n');
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + '\n');
   console.log(md);
