@@ -142,12 +142,12 @@ def duong_so_do():
 	return [d for d, _u in tuple(so_do_web.TRANG_CONG_KHAI) + tuple(mon)]
 
 
-def xep_hang(ds, banh=()):
+def xep_hang(ds, banh=(), mua=False):
 	"""Xếp các đường (và khoá thẻ Bánh, đọc ra đường lúc gửi) vào hàng chờ. Không bao giờ ném lỗi ra nơi gọi."""
 	try:
 		if not _cai_dat()["bat"]:
 			return 0
-		ds = [d for d in (chuan_duong(x) for x in ds or ()) if d] + [DAU_BANH + str(k) for k in banh or () if k]
+		ds = [d for d in (chuan_duong(x) for x in ds or ()) if d] + [DAU_BANH + str(k) for k in banh or () if k] + ([DAU_MUA] if mua else [])
 		if ds:
 			frappe.cache().sadd(KHOA_HANG_CHO, *ds)
 		return len(ds)
@@ -160,19 +160,23 @@ def xep_hang(ds, banh=()):
 
 
 DAU_BANH = "@banh:"
+DAU_MUA = "@mua"
 
 
 def tach_hang_cho(cho):
-	"""THUẦN: hàng chờ gồm đường trang và mục "@banh:<khoá thẻ Bánh>". Trả (đường, khoá bánh)."""
-	duong, banh = [], []
+	"""THUẦN: hàng chờ gồm đường trang, mục "@banh:<khoá thẻ Bánh>" và dấu "@mua" (Mùa vụ vừa đổi:
+	lúc gửi đọc mọi trang /mon). Trả (đường, khoá bánh, có dấu Mùa vụ)."""
+	duong, banh, mua = [], [], False
 	for x in cho or ():
 		x = str(x or "")
-		if x.startswith(DAU_BANH):
+		if x == DAU_MUA:
+			mua = True
+		elif x.startswith(DAU_BANH):
 			if x[len(DAU_BANH):]:
 				banh.append(x[len(DAU_BANH):])
 		elif x:
 			duong.append(x)
-	return duong, banh
+	return duong, banh, mua
 
 
 def duong_cua_banh(ds_mon, khoa_banh):
@@ -192,8 +196,8 @@ def bao_doi(viec, khoa_banh=""):
 	try:
 		if not _cai_dat()["bat"]:
 			return 0
-		if viec == "banh":
-			if not khoa_banh:
+		if viec in ("banh", "mua"):
+			if viec == "banh" and not khoa_banh:
 				return 0
 			from vagabond import google_merchant as gm
 
@@ -201,9 +205,12 @@ def bao_doi(viec, khoa_banh=""):
 				frappe.cache().delete_value(gm.KHOA_DEM)
 			except Exception:
 				pass
+			# Codex #653 vòng 3: đổi Mùa vụ cũng không chốt đường /mon lúc xếp (bánh vừa thêm vào mùa
+			# chưa có trong bộ nhớ cũ); xếp dấu "@mua", lúc gửi mới đọc mọi trang /mon.
+			if viec == "mua":
+				return xep_hang(["/in-season"], mua=True)
 			return xep_hang(["/in-season"], banh=[khoa_banh])
-		mon = [d for d in duong_so_do() if d.startswith("/mon/")] if viec == "mua" else []
-		return xep_hang(duong_theo_viec(viec, mon))
+		return xep_hang(duong_theo_viec(viec))
 	except Exception:
 		try:
 			frappe.log_error(title="IndexNow: không xếp được trang vừa đổi", message=frappe.get_traceback())
@@ -286,7 +293,9 @@ def gui_hang_cho():
 		frappe.cache().srem(KHOA_HANG_CHO, *tho)
 		if not _cai_dat()["bat"]:
 			return None
-		duong, banh = tach_hang_cho(x.decode() if isinstance(x, bytes) else str(x) for x in tho)
+		duong, banh, mua = tach_hang_cho(x.decode() if isinstance(x, bytes) else str(x) for x in tho)
+		if mua:
+			duong += [d for d in duong_so_do() if d.startswith("/mon/")]
 		if banh:
 			from vagabond import google_merchant as gm
 

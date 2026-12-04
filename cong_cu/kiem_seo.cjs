@@ -137,6 +137,15 @@ function soMoc(ds, moc, ch, trongSoDo) {
   });
   return tut;
 }
+/* Lỗi mới của lần kiểm mỗi sáng: lỗi đọc như máy, lỗi chung (dòng "LỖI: "), và lỗi đọc như khách
+   khi khách không mở được trang hoặc không thấy H1 (Codex #653); lỗi console chỉ là cảnh báo.
+   Lỗi nằm trong da_biet của cấu hình thì bỏ qua. */
+const KHACH_LA_LOI = /^khách không (mở được trang|thấy H1)/;
+function loiMoiCua(ds, chung, ch) {
+  const daBiet = new Set((ch && ch.da_biet) || []);
+  return [...ds.flatMap(t => [...(t.loi || []), ...(t.khach || []).filter(x => KHACH_LA_LOI.test(x))].map(x => t.duong + ': ' + x)),
+    ...(chung || []).filter(x => x.startsWith('LỖI: ')).map(x => x.slice(5))].filter(x => !daBiet.has(x));
+}
 const taoMoc = ds => Object.fromEntries(ds.filter(t => t.ma === 200).map(t => [t.duong, {ma: 200, h1: t.h1.length === 1 && !!t.h1[0], title: !!t.title, chu: t.chu}]));
 const o = s => String(s === null || s === undefined ? '' : s).replace(/\|/g, '/').replace(/\s+/g, ' ');
 function bang(ds, chung, tieuDe) {
@@ -234,8 +243,7 @@ async function chay(th) {
   }
   /* kết quả */
   const tut = soMoc(ds, moc, ch, sm.ma === 200 ? trongSoDo : null);
-  const daBiet = new Set(ch.da_biet || []);
-  const loiMoi = [...ds.flatMap(t => t.loi.map(x => t.duong + ': ' + x)), ...chung.filter(x => x.startsWith('LỖI: ')).map(x => x.slice(5))].filter(x => !daBiet.has(x));
+  const loiMoi = loiMoiCua(ds, chung, ch);
   let md = bang(ds, chung, 'Tự kiểm SEO: ' + goc + (laThat ? '' : ' (site preview, Host ' + ch.mien + ')'));
   md += '\n' + (th.cheDo === 'ngay' ? (loiMoi.length ? '**Lỗi mới (' + loiMoi.length + '):**\n' + loiMoi.map(x => '- ' + x).join('\n') : '**Không có lỗi mới.**')
     : (moc ? (tut.length ? '**Trang đang đạt bị tụt (' + tut.length + '), PR trượt:**\n' + tut.map(x => '- ' + x).join('\n') : '**Không trang nào tụt so với mốc.**') : '**Chưa có tệp mốc, chỉ ghi kết quả.**')) + '\n';
@@ -250,7 +258,7 @@ async function chay(th) {
   return th.cheDo === 'ngay' ? (loiMoi.length ? 1 : 0) : (tut.length ? 1 : 0);
 }
 
-module.exports = {docHtml, kiemTrang, kiemTrung, kiemRobots, soMoc, taoMoc, bang, kiemProduct, kiemTiem, chuTran, duongCanDoc};
+module.exports = {docHtml, kiemTrang, kiemTrung, kiemRobots, soMoc, taoMoc, bang, kiemProduct, kiemTiem, chuTran, duongCanDoc, loiMoiCua};
 if (require.main === module) {
   const a = process.argv.slice(2), lay1 = k => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : undefined; };
   /* Codex #653: chế độ pr mà tệp mốc truyền vào không có thì dừng, không ngầm cho qua (thiếu mốc

@@ -89,6 +89,12 @@ ca('che do pr thieu tep moc thi bao loi, khong ngam cho qua (Codex #653)', funct
     '--moc', path.join(GOC, 'cong_cu', 'seo', 'khong-co-tep-nay.json'), '--khong-trinh-duyet', '--dich', require('os').tmpdir() + '/seo-thu-moc'], {encoding: 'utf8', timeout: 60000});
   bang('ma thoat khac 0, noi ro thieu moc', [r.status !== 0, /Không có tệp mốc/.test(r.stdout + r.stderr)], [true, true]);
 });
+ca('lan kiem moi sang: khach khong mo duoc trang hoac khong thay H1 la loi moi; loi console chi la canh bao (Codex #653)', function () {
+  var ds = [{duong: '/', loi: [], khach: ['khách không mở được trang: quá giờ']}, {duong: '/dat-truoc', loi: [], khach: ['khách không thấy H1 hiện ra']},
+    {duong: '/uu-dai', loi: [], khach: ['lỗi console: x is not defined']}, {duong: '/banh', loi: ['không có H1']}];
+  bang('loi moi', k.loiMoiCua(ds, ['LỖI: robots.txt thiếu dòng Sitemap', 'tệp khoá IndexNow mở được'], {da_biet: ['/banh: không có H1']}),
+    ['/: khách không mở được trang: quá giờ', '/dat-truoc: khách không thấy H1 hiện ra', 'robots.txt thiếu dòng Sitemap']);
+});
 ca('cau hinh: nguong va danh sach trang dung yeu cau', function () {
   bang('nguong', ch.nguong, {title_ngan_nhat: 30, title_dai_nhat: 65, mo_ta_ngan_nhat: 70, mo_ta_dai_nhat: 160, chu_giam_qua: 0.5});
   bang('trang them', ch.trang_them, ['/banh', '/banh-si', '/dat-ban', '/thanh-vien', '/ung-tuyen']);

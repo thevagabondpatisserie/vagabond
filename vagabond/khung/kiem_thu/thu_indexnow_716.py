@@ -163,7 +163,7 @@ def _noi():
 @ca("v716 bộ tự kiểm SEO: đọc trang như máy, bắt từng loại lỗi, robots.txt, so mốc (node, hanh_vi/kiem_seo_716.js)")
 def _seo():
 	r = subprocess.run(["node", str(GOC / "vagabond/khung/kiem_thu/hanh_vi/kiem_seo_716.js")], capture_output=True, text=True, timeout=120)
-	la("bộ ca node đạt hết", (r.returncode, "11 ca dat, 0 ca hong" in r.stdout), (0, True))
+	la("bộ ca node đạt hết", (r.returncode, "12 ca dat, 0 ca hong" in r.stdout), (0, True))
 
 
 @ca("v716 IndexNow hàng chờ (Codex #653): trang được xếp trong lúc đang gửi vẫn còn cho nhịp sau, không bị xoá mất")
@@ -237,3 +237,22 @@ def _tat_khong_doc():
 		return n.bao_doi("mua"), n.bao_doi("banh", "banh-kiem"), n.bao_doi("uu_dai")
 	kq, goi, loi, ghi, kho = _voi(0, "", True, chay)
 	la("không xếp gì, không lỗi, không đụng bộ nhớ", (kq, loi, kho.d), ((0, 0, 0), [], {}))
+
+
+@ca("v716 IndexNow đổi Mùa vụ (Codex #653 vòng 3): hàng chờ giữ dấu Mùa vụ, lúc gửi mới đọc các trang /mon nên bánh vừa thêm vào mùa cũng được báo; bỏ bộ nhớ danh sách bánh")
+def _mua_doc_luc_gui():
+	so_do = {"v": list(SO_DO) + ["/mon/banh-cu"]}
+
+	def chay():
+		n.duong_so_do = lambda: list(so_do["v"])
+		kho = __import__("frappe").cache()
+		kho.sadd("vgb_google_merchant", "giu-cho")
+		n.bao_doi("mua")
+		da_bo = "vgb_google_merchant" not in kho.d
+		so_do["v"] = list(SO_DO) + ["/mon/banh-cu", "/mon/banh-moi-them"]  # Marketing vừa thêm bánh vào mùa
+		return da_bo, n.gui_hang_cho()
+	kq, goi, loi, ghi, kho = _voi(1, "khoa-thu-12345678", True, chay)
+	dung("đổi Mùa vụ bỏ bộ nhớ danh sách bánh", kq[0])
+	la("gửi /in-season và mọi trang /mon lúc gửi, có bánh mới thêm", [g["urlList"] for _u, g in goi], [["https://thevagabondpatisserie.com/in-season",
+		"https://thevagabondpatisserie.com/mon/GIA002", "https://thevagabondpatisserie.com/mon/banh-cu", "https://thevagabondpatisserie.com/mon/banh-moi-them",
+		"https://thevagabondpatisserie.com/mon/classic-panettone"]])
