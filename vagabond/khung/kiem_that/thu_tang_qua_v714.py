@@ -31,6 +31,12 @@ def _hoa_don_nhap(ma_don):
 	hd.conversion_rate = 1
 	hd.update_stock = 0
 	hd.ignore_pricing_rule = 1
+	# Khai VAT tường minh như fixture #227: bench cài mới không có mẫu thuế bán hàng mặc định.
+	from vagabond.hang_tang_so_cai import tai_khoan
+	hd.set("taxes", [])
+	hd.taxes_and_charges = None
+	hd.append("taxes", {"charge_type": "On Net Total", "account_head": tai_khoan(cty, "33311", "Liability"),
+		"rate": 8, "description": "VAT ca kiểm v714", "included_in_print_rate": 1})
 	hd.append("items", {"item_code": mon, "qty": 1, "rate": 650000, "warehouse": mot_kho(cty)})
 	if hd.meta.has_field("custom_pancake_display_id"):
 		hd.custom_pancake_display_id = ma_don
