@@ -97,7 +97,8 @@ def _moi():
 	la("liên hệ", d["lien_he"], {"dien_thoai": "028 1234 567"})
 	js = (GOC / "vagabond/public/web_vue/kho/chu.js").read_text() + (GOC / "vagabond/public/web_vue/banh/app.js").read_text()
 	dung("trang đọc đúng thẻ đó trước khi dựng, bỏ qua trong khung xem thử", "export const ID_MOI = '%s'" % s.ID_MOI in js
-		and re.search(r"laXemThu\(window\) \? null : docMoi\(document\);\s*if \(moi\) \{ apMoi\(moi\); if \(moi\.mua\.co\) S\.MUA = moi\.mua; \}\s*const vm = app\.mount\(goc\);", js) is not None)
+		and re.search(r"laXemThu\(window\) \? null : docMoi\(document\);\s*if \(moi\) \{ apMoi\(moi\); if \(moi\.mua && moi\.mua\.co\) S\.MUA = moi\.mua; "
+			r"if \(moi\.ton\) kho\.apTonMoi\(moi\.ton, moi\.gio_ton\); \}\s*const vm = app\.mount\(goc\);", js) is not None)
 
 
 @ca("v714 cùng chữ với trang: mọi khoá nhãn, câu mặc định, lớp CSS của bản in sẵn có trong mã trang")
@@ -124,19 +125,19 @@ def _khop_trang():
 def _seo_banh(duong, san, hong=False):
 	gia = types.ModuleType("vagabond.noi_dung_web")
 	gia.cong_khai = lambda: {"nhan": {}}
-	cu = (web_vue.noi_dung_web, w.seo_trang_mua, s.in_season)
+	cu = (web_vue.noi_dung_web, w.seo_trang_mua, s.trang)
 	web_vue.noi_dung_web = gia
 	w.seo_trang_mua = lambda: {"title": "T", "description": "M", "h1": "H1 của mùa"}
 
-	def in_season():
+	def trang(d):
 		if hong:
 			raise RuntimeError("hỏng")
-		return san
-	s.in_season = in_season
+		return san if d == "/in-season" else ""
+	s.trang = trang
 	try:
 		return web_vue.seo_banh("thevagabondpatisserie.com", duong)
 	finally:
-		web_vue.noi_dung_web, w.seo_trang_mua, s.in_season = cu
+		web_vue.noi_dung_web, w.seo_trang_mua, s.trang = cu
 
 
 @ca("v714 nối vào trang: chỉ /in-season; có bản in sẵn thì thay H1 ẩn; tắt hoặc hỏng thì như cũ")
@@ -157,4 +158,4 @@ def _noi():
 	html = (GOC / "vagabond/www/web_moi/banh.html").read_text()
 	dung("khuôn trang chỉ có một chỗ in, nằm trong #app", html.count('<div id="app">{{ seo.h1_html or "" }}</div>') == 1)
 	src = (GOC / "vagabond/in_san_web.py").read_text()
-	dung("dữ liệu lấy đúng hàm trang đang gọi", "mua_vu.hang_theo_mua()" in src and "noi_dung_web.cong_khai()" in src)
+	dung("dữ liệu lấy đúng hàm trang đang gọi", '"mua": mua_vu.hang_theo_mua' in src and '"nd": noi_dung_web.cong_khai' in src and '"ton": kiem_banh.co_the_ban_hom_nay' in src)

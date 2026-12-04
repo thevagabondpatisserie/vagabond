@@ -5,7 +5,7 @@
    đơn trước; (3) tài khoản: công nợ và QR gộp, đơn sắp giao, lịch sử.
    Mọi chữ qua t(khoá, mặc định) trong sổ nhãn; không v-html. */
 import {createApp, h} from '../lib/vue.esm-browser.prod.js';
-import {t, napNoiDung, telSo, telChu} from '../kho/chu.js';
+import {t, napNoiDung, telSo, telChu, docMoi, apMoi} from '../kho/chu.js';
 import {LOGO} from '../banh/anh.js';
 import {SI, LOAI_HINH, LUONG, khoiDong as khoiDongKho, dsNgay, dm, thu, tienVN, tamTinh, chonNgay, datSl, cong,
   datLai, guiDon, moQrNo, moQrDon, donChoChuyen, guiDangKy, guiMa, xacThuc, thoat, sangMan} from './kho-si.js';
@@ -212,6 +212,11 @@ export const TrangSi = {
 
 export function khoiDong(goc = '#app') {
   try { document.title = t('bsi_title', 'Bánh sỉ cho quán - The Vagabond Pâtisserie'); } catch (e) { /* không có DOM */ }
+  /* v715: máy chủ đã in sẵn màn hợp tác công khai (in_san_web.html_banh_si) thì dựng ngay
+     màn đó với đúng nhãn đã in, không qua dòng "Đang tải..."; khách sỉ đã đăng nhập vẫn
+     được chuyển sang màn đặt hàng khi máy chủ trả lời. */
+  const moi = docMoi(document);
+  if (moi && moi.si) { apMoi(moi); SI.man = 'ngoai'; }
   napNoiDung(window);
   khoiDongKho();
   return createApp(TrangSi).mount(goc);

@@ -1544,9 +1544,24 @@ export function taoKho(moiTruong) {
   }
 
   /* ---------------- nạp dữ liệu máy chủ ---------------- */
+  /* v715: tách phần áp số khỏi phần hỏi máy chủ, để trang áp ngay dữ liệu mồi máy chủ in
+     sẵn (in_san_web) trước khi dựng: nhịp dựng đầu đã có đủ thẻ bánh. `gio` là giờ cập
+     nhật máy chủ đã in; không có thì lấy giờ máy khách như cũ. */
   async function napTon() {
     try {
-      const m = await doc('vagabond.kiem_banh.co_the_ban_hom_nay') || {};
+      apTon(await doc('vagabond.kiem_banh.co_the_ban_hom_nay') || {});
+    } catch (e) { S.tonLoi = true; /* Giữ số cũ và báo chưa cập nhật được. */ }
+    if (dangApTon) { dangApTon = false; theoNgayDot(); theoNgayMai(); }
+    /* Codex #462: đã hỏi máy chủ ít nhất một lần (được hay lỗi), link chia sẻ
+       tới bánh không có mới được coi là link hỏng. */
+    S.tonDaThu = true;
+  }
+  function apTonMoi(m, gio) {
+    try { apTon(m || {}, gio); } catch (e) { /* dữ liệu mồi hỏng: chờ lượt hỏi máy chủ */ }
+    if (dangApTon) { dangApTon = false; theoNgayDot(); theoNgayMai(); }
+  }
+  function apTon(m, gio) {
+    {
       /* Codex #594 vòng 2: mỗi phản hồi gán nhiều bảng số lần lượt; các watch đồng bộ
          đổi ngày không được xét giữa chừng (bảng refill mới với số Đủ decor cũ). Chặn
          tới khi gán xong cả phản hồi rồi mới xét một lần. */
@@ -1588,13 +1603,9 @@ export function taoKho(moiTruong) {
       }
       S.tonNapXong = true; S.tonLoi = false;
       const b = bayGio();
-      S.gioTon = String(b.getHours()).padStart(2, '0') + ':' + String(b.getMinutes()).padStart(2, '0');
+      S.gioTon = /^\d\d:\d\d$/.test(gio || '') ? gio : String(b.getHours()).padStart(2, '0') + ':' + String(b.getMinutes()).padStart(2, '0');
       ganGioCho(); lamTuoiGiaGio();
-    } catch (e) { S.tonLoi = true; /* Giữ số cũ và báo chưa cập nhật được. */ }
-    if (dangApTon) { dangApTon = false; theoNgayDot(); theoNgayMai(); }
-    /* Codex #462: đã hỏi máy chủ ít nhất một lần (được hay lỗi), link chia sẻ
-       tới bánh không có mới được coi là link hỏng. */
-    S.tonDaThu = true;
+    }
   }
   async function napMua() {
     try {
@@ -1956,7 +1967,7 @@ export function taoKho(moiTruong) {
     paysHien, cauThanhToan, kiemGioiThieu, coGioiThieu,
     lookupPhone, diaChiLuu, selAddr, goiYDiaChi, chonGoiY, lookupMst,
     moGio, roiGio, submitOrder,
-    napTon, napMua, napQuay, napCauHinh, coMua, timMonMua, themHangMua, hanMua,
+    napTon, apTonMoi, napMua, napQuay, napCauHinh, coMua, timMonMua, themHangMua, hanMua,
     nhomMua, timNhomMua, sotMua, sotMoiBanh, moMua, dongMuaXem, muaDangXem, setSizeMua, doiSlMua, duocChonSot, soSotChon, doiSotMua, addsMuaXem, tienNutMua, themTuMuaXem,
     chuLuatLoai, luatTabMua, cauLuatMua, coChiecCamCo, tenMonGio, muaChan,
     phucHoiGio, luuGio, toast, nhip: dongHoNhich, lyDo};

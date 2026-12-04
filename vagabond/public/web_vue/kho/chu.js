@@ -82,16 +82,17 @@ export function telSo() {
 }
 export function telChu() { return dienThoai() || DT_GOC; }
 
-/* v714: máy chủ in sẵn màn In season kèm một thẻ dữ liệu mồi (in_san_web.the_moi):
-   mùa vụ, các nhãn và chữ bánh có mặt trên màn đó, liên hệ. Đọc trước khi dựng trang
-   để nhịp dựng đầu ra đúng nội dung đang in sẵn, không chớp. Hỏng hay thiếu thì null,
-   trang chạy như cũ. Bản đầy đủ từ máy chủ về sau vẫn thay vào như thường. */
+/* v714, v715: máy chủ in sẵn nội dung màn đang mở kèm một thẻ dữ liệu mồi
+   (in_san_web.the_moi): đúng dữ liệu vừa dùng để in (tồn bánh, mùa vụ, các nhãn, chữ
+   bánh và khối nội dung có mặt trên màn đó, liên hệ). Đọc trước khi dựng trang để nhịp
+   dựng đầu ra đúng nội dung đang in sẵn, không chớp. Hỏng hay thiếu thì null, trang
+   chạy như cũ. Bản đầy đủ từ máy chủ về sau vẫn thay vào như thường. */
 export const ID_MOI = 'vgb-in-san';
 export function docMoi(doc) {
   try {
     const el = doc && doc.getElementById ? doc.getElementById(ID_MOI) : null;
     const d = el ? JSON.parse(el.textContent || '') : null;
-    return d && typeof d === 'object' && d.mua && typeof d.mua === 'object' ? d : null;
+    return d && typeof d === 'object' && !Array.isArray(d) ? d : null;
   } catch (e) { return null; }
 }
 export function apMoi(moi) {
@@ -99,6 +100,12 @@ export function apMoi(moi) {
   if (moi.nhan && typeof moi.nhan === 'object') ND.nhan = moi.nhan;
   if (moi.san_pham && typeof moi.san_pham === 'object') ND.san_pham = moi.san_pham;
   if (moi.lien_he && typeof moi.lien_he === 'object') ND.lien_he = moi.lien_he;
+  if (Array.isArray(moi.khoi)) ND.khoi = moi.khoi;
+  if (moi.thong_tin && typeof moi.thong_tin === 'object') ND.thong_tin = moi.thong_tin;
+  if (moi.tuyen_dung_chung && typeof moi.tuyen_dung_chung === 'object') ND.tuyen_dung_chung = moi.tuyen_dung_chung;
+  /* du: các thẻ của chuyên mục đang mở (ưu đãi, tuyển dụng) đã đủ trong dữ liệu mồi, vẽ
+     ngay danh sách thay cho dòng "Đang tải...". */
+  if (moi.du) ND.daTai = true;
 }
 
 export function apNoiDung(nd) {

@@ -75,7 +75,8 @@ def _trang():
 	s = _seo_banh("/in-season", mua)
 	la("/in-season mang tiêu đề, mô tả của mùa", (s["title"], s["description"], s["url"]), (TD, MT, "https://thevagabondpatisserie.com/in-season"))
 	la("trang một bánh của mùa cũng vậy", _seo_banh("/in-season/classic-panettone", mua)["title"], TD)
-	for d in ("/", "/banh", "/dat-truoc", "/in-store", "/in-season-khac"):
+	# v715: trang chủ, /dat-truoc, /uu-dai, /tuyen-dung có title, description riêng (ca thu_in_san_715).
+	for d in ("/in-store", "/gio-hang", "/in-season-khac"):
 		t = _seo_banh(d, mua)
 		la("%s giữ tiêu đề cũ" % d, t["title"], "Đặt bánh · The Vagabond Pâtisserie")
 		la("%s giữ mô tả cũ" % d, t["description"], web_vue.SEO_MO_TA[:300])
@@ -284,7 +285,7 @@ def _h1():
 	la("/dat-truoc", _seo_banh("/dat-truoc", mua)["h1"], "Đặt bánh trước tại The Vagabond Pâtisserie")
 	la("/in-season theo mùa đang chạy", _seo_banh("/in-season", mua)["h1"], "Bánh Giáng sinh 2026: Panettone và Bûche de Noël")
 	la("bản ghi nhớ dựng trước v712 chưa có h1: trang vẫn mở, không in H1", _seo_banh("/in-season", {"title": TD, "description": MT})["h1"], "")
-	la("các màn khác chưa in H1 sẵn", [_seo_banh(d, mua)["h1"] for d in ("/in-store", "/uu-dai", "/thanh-vien")], ["", "", ""])
+	la("các màn khác chưa in H1 sẵn", [_seo_banh(d, mua)["h1"] for d in ("/in-store", "/gio-hang", "/thanh-vien")], ["", "", ""])
 	ds = gm.gop_mon([gm.mon_theo_mua(HANG)])
 	cu = gm.mon_dua_google
 	gm.mon_dua_google = lambda lam_moi=False: ds

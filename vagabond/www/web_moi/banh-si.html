@@ -9,7 +9,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08090A">
 <meta name="csrf-token" content="{{ csrf_token }}">
-<meta name="robots" content="noindex,nofollow">
+<link rel="canonical" href="{{ seo_url | e }}">
 <title>Bánh sỉ cho quán · The Vagabond Pâtisserie</title>
 <meta name="description" content="Bánh Pháp thủ công cho quán cà phê, khách sạn, nhà hàng. Đăng ký hợp tác, Sales gửi bảng giá riêng.">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="192x192" href="/assets/vagabond/pwa/icon-192.png"><link rel="apple-touch-icon" href="/assets/vagabond/pwa/icon-180.png">
@@ -20,7 +20,7 @@
 {
  "imports": {
   "/assets/vagabond/web_vue/banh/anh.js": "/assets/vagabond/web_vue/banh/anh.js?v=a26dbe10b7f4",
-  "/assets/vagabond/web_vue/banh/app.js": "/assets/vagabond/web_vue/banh/app.js?v=769e2d7d81e2",
+  "/assets/vagabond/web_vue/banh/app.js": "/assets/vagabond/web_vue/banh/app.js?v=9128dc90e76c",
   "/assets/vagabond/web_vue/banh/bieu-tuong.js": "/assets/vagabond/web_vue/banh/bieu-tuong.js?v=f695ee66f49d",
   "/assets/vagabond/web_vue/banh/chan-trang.js": "/assets/vagabond/web_vue/banh/chan-trang.js?v=7e46110dbc41",
   "/assets/vagabond/web_vue/banh/chu-giau.js": "/assets/vagabond/web_vue/banh/chu-giau.js?v=074a307ac954",
@@ -30,7 +30,7 @@
   "/assets/vagabond/web_vue/banh/duong-sach.js": "/assets/vagabond/web_vue/banh/duong-sach.js?v=da2fff851d1c",
   "/assets/vagabond/web_vue/banh/goi-tai-ban.js": "/assets/vagabond/web_vue/banh/goi-tai-ban.js?v=21a19fdb65b3",
   "/assets/vagabond/web_vue/banh/goi-y-mua.js": "/assets/vagabond/web_vue/banh/goi-y-mua.js?v=d75c43ff88a9",
-  "/assets/vagabond/web_vue/banh/kho-banh.js": "/assets/vagabond/web_vue/banh/kho-banh.js?v=e1064df822c1",
+  "/assets/vagabond/web_vue/banh/kho-banh.js": "/assets/vagabond/web_vue/banh/kho-banh.js?v=480bd808e068",
   "/assets/vagabond/web_vue/banh/kho-goi-ban.js": "/assets/vagabond/web_vue/banh/kho-goi-ban.js?v=a8bedd56d154",
   "/assets/vagabond/web_vue/banh/mau.js": "/assets/vagabond/web_vue/banh/mau.js?v=470873eccb45",
   "/assets/vagabond/web_vue/banh/nhip-doc.js": "/assets/vagabond/web_vue/banh/nhip-doc.js?v=3ab2d72c8a16",
@@ -40,10 +40,10 @@
   "/assets/vagabond/web_vue/banh/vanh.js": "/assets/vagabond/web_vue/banh/vanh.js?v=0e9609d45341",
   "/assets/vagabond/web_vue/banh/ve-su-kien.js": "/assets/vagabond/web_vue/banh/ve-su-kien.js?v=eff443fadd5a",
   "/assets/vagabond/web_vue/kho/api.js": "/assets/vagabond/web_vue/kho/api.js?v=648504e84b1d",
-  "/assets/vagabond/web_vue/kho/chu.js": "/assets/vagabond/web_vue/kho/chu.js?v=5d97192c4be1",
+  "/assets/vagabond/web_vue/kho/chu.js": "/assets/vagabond/web_vue/kho/chu.js?v=5f0851654069",
   "/assets/vagabond/web_vue/kho/thuan.js": "/assets/vagabond/web_vue/kho/thuan.js?v=a00307fb3d20",
   "/assets/vagabond/web_vue/lib/vue.esm-browser.prod.js": "/assets/vagabond/web_vue/lib/vue.esm-browser.prod.js?v=c6cae9e17888",
-  "/assets/vagabond/web_vue/si/app.js": "/assets/vagabond/web_vue/si/app.js?v=5af259a50f6a",
+  "/assets/vagabond/web_vue/si/app.js": "/assets/vagabond/web_vue/si/app.js?v=d344667b33e2",
   "/assets/vagabond/web_vue/si/kho-si.js": "/assets/vagabond/web_vue/si/kho-si.js?v=cdd94c812825",
   "/assets/vagabond/web_vue/trang/app.js": "/assets/vagabond/web_vue/trang/app.js?v=7fbf91a656d7",
   "/assets/vagabond/web_vue/trang/ngan-hang.js": "/assets/vagabond/web_vue/trang/ngan-hang.js?v=ef4ee38c7a05"
@@ -91,7 +91,7 @@
  </g>
 </svg></div>
 <div class="glow" aria-hidden="true"></div>
-<div id="app"></div>
+<div id="app">{{ in_san or "" }}</div>
 <noscript><p class="wrap" style="padding:40px 0">Trang Bánh sỉ cần bật JavaScript. Quý khách gọi 0931 224 334 để đặt hàng.</p></noscript>
 <script type="module">
 import {khoiDong} from '/assets/vagabond/web_vue/si/app.js';
