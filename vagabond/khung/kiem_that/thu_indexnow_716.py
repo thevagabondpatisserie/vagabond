@@ -7,8 +7,9 @@ bản của ca; khoá trong ca là khoá GIẢ.
 
 Không đọc bản ghi thật (Codex #653, luật bench #592). Sơ đồ trang và hàm gửi đọc danh sách bánh
 đưa lên Google (google_merchant.mon_dua_google), nguồn này đọc đợt bán, Mùa vụ, Item và thẻ Bánh
-của site. `_NguonCa` thay nó bằng hai bánh GIẢ của ca và chốt cuối ca rằng ba nguồn đọc thật
-(_dac_biet, _theo_mua, banh_web.seo_theo_ma) không bị gọi lần nào. Ca chạy thử giả lập ngữ cảnh
+của site; robots.txt đọc ô robots.txt của Website Settings. `_NguonCa` thay chúng bằng hai bánh
+và một robots.txt GIẢ của ca, chốt cuối ca rằng ba nguồn bánh thật (_dac_biet, _theo_mua,
+banh_web.seo_theo_ma) không bị gọi lần nào, và chốt robots.txt trả đúng nội dung giả. Ca chạy thử giả lập ngữ cảnh
 site thử (la_site_that trả False), không đòi chính site chạy bench phải là site thử."""
 from unittest.mock import patch
 
@@ -20,6 +21,7 @@ from vagabond import indexnow as n
 from vagabond.khung.kiem_that.nen import ca, dung, la
 
 KHOA = "khoa-kiem-716-0123456789abcdef"
+ROBOTS_GIA = "User-agent: *\nDisallow: /app\n# robots-kiem-716"
 BANH_GIA = [{"ma": "KT716-A", "the": "banh-kiem-716", "duong": "banh-kiem-716", "gia": 200000, "ten": "Bánh kiểm 716"},
 	{"ma": "KT716-B", "the": "banh-kiem-716", "duong": "", "gia": 100000, "ten": "Bánh kiểm 716 Mini"}]
 
@@ -36,8 +38,18 @@ class _NguonCa(object):
 			return [] if ten != "banh_web.seo_theo_ma" else {}
 		return ham
 
+	def _gia_tri_don(self, doctype, ten, *a, **k):
+		# Codex #653: robots.txt đọc ô robots.txt của Website Settings; ca trả nội dung GIẢ.
+		if (doctype, ten) == ("Website Settings", "robots_txt"):
+			return ROBOTS_GIA
+		# Cài đặt khác (Frappe đọc khi dựng trang, công tắc tên miền) là cấu hình, không phải bản ghi
+		# nghiệp vụ: cho đi qua, không ghi.
+		return self._gia_tri_don_that(doctype, ten, *a, **k)
+
 	def __enter__(self):
-		self.v = [patch.object(gm, "mon_dua_google", lambda lam_moi=False: [dict(x) for x in BANH_GIA]),
+		self._gia_tri_don_that = frappe.db.get_single_value
+		self.v = [patch.object(frappe.db, "get_single_value", self._gia_tri_don),
+			patch.object(gm, "mon_dua_google", lambda lam_moi=False: [dict(x) for x in BANH_GIA]),
 			patch.object(gm, "_dac_biet", self._ghi("google_merchant._dac_biet")),
 			patch.object(gm, "_theo_mua", self._ghi("google_merchant._theo_mua")),
 			patch.object(banh_web, "seo_theo_ma", self._ghi("banh_web.seo_theo_ma"))]
@@ -92,7 +104,8 @@ def _tep_khoa():
 		ma, chu = _lay(KHOA + ".txt")
 		la("đúng khoá", (ma, chu.strip()), (200, KHOA))
 		la("tên khác khoá", _lay("khoa-khac-0123456789.txt")[0], 404)
-		la("robots.txt vẫn là của tiệm", (_lay("robots.txt")[0], "Sitemap:" in _lay("robots.txt")[1]), (200, True))
+		ma, chu = _lay("robots.txt")
+		la("robots.txt dựng từ nội dung giả của ca, thêm dòng Sitemap", (ma, "# robots-kiem-716" in chu, "Sitemap:" in chu), (200, True, True))
 		ma, chu = _lay("sitemap.xml")
 		la("sitemap.xml vẫn mở, có trang bánh của ca", (ma, "/mon/banh-kiem-716</loc>" in chu, "/mon/KT716-B</loc>" in chu), (200, True, True))
 	with patch.object(n, "_cai_dat", lambda: {"bat": 0, "khoa": ""}):
