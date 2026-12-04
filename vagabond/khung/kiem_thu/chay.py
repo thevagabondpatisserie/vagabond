@@ -288,6 +288,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_ui_b_sua_707,
 	# v708 SEO mùa Giáng sinh: /in-season đổi title theo mùa, sitemap, robots.txt, ba ô SEO ở thẻ Bánh (anh Việt 02/12/2026).
 	thu_seo_mua_708,
+	# v714 in sẵn nội dung màn In season cho máy tìm kiếm và trợ lý AI, có công tắc ở Cài đặt (anh Việt 04/12/2026).
+	thu_in_san_714,
 	thu_tang_qua_len_don_709,
 	# v693 đệm 30 giây hai hàm trang khách gọi theo nhịp (sự cố hết trần máy chủ 25/11/2026).
 	thu_bo_dem_web_693,

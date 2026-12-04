@@ -82,6 +82,25 @@ export function telSo() {
 }
 export function telChu() { return dienThoai() || DT_GOC; }
 
+/* v714: máy chủ in sẵn màn In season kèm một thẻ dữ liệu mồi (in_san_web.the_moi):
+   mùa vụ, các nhãn và chữ bánh có mặt trên màn đó, liên hệ. Đọc trước khi dựng trang
+   để nhịp dựng đầu ra đúng nội dung đang in sẵn, không chớp. Hỏng hay thiếu thì null,
+   trang chạy như cũ. Bản đầy đủ từ máy chủ về sau vẫn thay vào như thường. */
+export const ID_MOI = 'vgb-in-san';
+export function docMoi(doc) {
+  try {
+    const el = doc && doc.getElementById ? doc.getElementById(ID_MOI) : null;
+    const d = el ? JSON.parse(el.textContent || '') : null;
+    return d && typeof d === 'object' && d.mua && typeof d.mua === 'object' ? d : null;
+  } catch (e) { return null; }
+}
+export function apMoi(moi) {
+  if (!moi) return;
+  if (moi.nhan && typeof moi.nhan === 'object') ND.nhan = moi.nhan;
+  if (moi.san_pham && typeof moi.san_pham === 'object') ND.san_pham = moi.san_pham;
+  if (moi.lien_he && typeof moi.lien_he === 'object') ND.lien_he = moi.lien_he;
+}
+
 export function apNoiDung(nd) {
   if (!nd || typeof nd !== 'object') return;
   ND.nhan = nd.nhan || {};

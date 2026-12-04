@@ -896,3 +896,30 @@ Từ v709 (giám đốc chốt 02/12/2026).
 **Lưu ý**
 - Để trống: tiêu đề là tên bánh, link theo mã. Tám bánh Giáng sinh 2026 đã có sẵn câu mô tả.
 - Đặt link mới thì link theo mã cũ tự chuyển sang link mới. Hai bánh không được trùng link; màn sẽ báo.
+
+## Trang bánh theo mùa: in sẵn nội dung cho Google, Bing và trợ lý AI
+Từ khoá: SEO, GEO, Google, Bing, ChatGPT, trợ lý AI, in sẵn, in-season, Giáng sinh, Panettone, Bûche, tốc độ trang, Cài đặt Vagabond
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, Quản trị hệ thống | Cài đặt Vagabond, tab Web & quảng cáo, mục Trang đặt bánh | ô tích In sẵn nội dung trang bánh theo mùa |
+
+Từ v714 (giám đốc chốt 04/12/2026, để máy tìm kiếm và trợ lý AI đọc được bánh, giá trên trang thevagabondpatisserie.com/in-season).
+
+**Trước đây**
+- Trang chỉ hiện bánh sau khi trình duyệt chạy xong chương trình của trang. Bing, các trợ lý AI và một phần Google không chạy chương trình đó nên chỉ thấy trang trống.
+
+**Từ nay**
+- Bật ô **In sẵn nội dung trang bánh theo mùa**: tên mùa, hạn nhận đặt, lịch nhận bánh và từng bánh (tên, giá, ảnh, đường link) nằm sẵn trong trang ngay khi mở. Trang cũng hiện nhanh hơn.
+- Khách thấy trang y như cũ. Nội dung lấy từ đúng Mùa vụ và Biên tập web.
+- Tắt ô này: trang về cách chạy cũ ngay, không cần deploy.
+
+**Các bước**
+1. Xem thử trước khi bật: mở thevagabondpatisserie.com/in-season?in_san=1.
+2. Mở Cài đặt Vagabond, tab Web & quảng cáo, tích **In sẵn nội dung trang bánh theo mùa**, bấm Lưu.
+3. Mở lại trang /in-season kiểm tra. Muốn so với cách cũ thì thêm ?in_san=0.
+
+**Lưu ý**
+- Sửa tên, giá, ảnh bánh ở Mùa vụ hay Biên tập web: bản in sẵn đổi theo sau khoảng 1 phút.
+- Không có mùa nào đang chạy thì trang không in sẵn gì.
+- Bản này chỉ áp cho trang /in-season. Trang chủ và trang đặt trước chưa đổi.
