@@ -290,6 +290,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_seo_mua_708,
 	# v714 in sẵn nội dung màn In season cho máy tìm kiếm và trợ lý AI, có công tắc ở Cài đặt (anh Việt 04/12/2026).
 	thu_in_san_714,
+	# v715 in sẵn các màn còn lại của trang đặt bánh; H1, title, description riêng từng trang (anh Việt 04/12/2026).
+	thu_in_san_715,
 	thu_tang_qua_len_don_709,
 	# v693 đệm 30 giây hai hàm trang khách gọi theo nhịp (sự cố hết trần máy chủ 25/11/2026).
 	thu_bo_dem_web_693,

@@ -156,6 +156,44 @@ def _hom_nay_vn():
 	return _d.datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date()
 
 
+def noi_dung_uu_dai():
+	"""v715: nội dung thử kèm ba ưu đãi GIẢ (hai thẻ kiểu ERP, một thẻ Marketing soạn) để
+	chụp ảnh và so màn Ưu đãi in sẵn. Ngày tính từ hôm nay để ca kiểm không hết hạn."""
+	import datetime
+	from zoneinfo import ZoneInfo
+	hn = datetime.datetime.now(ZoneInfo('Asia/Ho_Chi_Minh')).date()
+	d = lambda n: (hn + datetime.timedelta(days=n)).isoformat()
+	nd = noi_dung()
+	nd['khoi'] = [k for k in nd['khoi'] if k.get('loai') != 'uu_dai'] + [
+		{'id': 'erp-THU10', 'loai': 'uu_dai', 'vi_tri': 'uu_dai', 'hien': True, 'nguon': 'erp', 'tieu_de': 'Giảm 10% sinh nhật (thử)', 'noi_dung': 'Mừng sinh nhật cùng tiệm.',
+			'anh': '/assets/vagabond/web_order/og-banh.jpg', 'mo_ta_anh': 'Giảm 10% sinh nhật', 'nhom': 'Mã giảm giá', 'ma_uu_dai': 'THU10', 'don_toi_thieu': 500000,
+			'bat_dau': d(-7), 'ket_thuc': d(3), 'dieu_kien': 'Giảm 10%\nĐặt bánh trên web: nhập mã ở bước thanh toán.', 'dung_web': 1},
+		{'id': 'erp-QUA-THU', 'loai': 'uu_dai', 'vi_tri': 'uu_dai', 'hien': True, 'nguon': 'erp', 'tieu_de': 'Quà sinh nhật thành viên (thử)', 'noi_dung': 'Tặng 1 bánh trong tháng sinh nhật.',
+			'anh': '', 'nhom': 'Thành viên', 'ma_uu_dai': '', 'bat_dau': d(-7), 'ket_thuc': '', 'dieu_kien': 'Giảm 100%, tối đa 185.000đ\nMã dùng một lần.', 'dung_web': 0},
+		{'id': 'ud-tay-thu', 'loai': 'uu_dai', 'vi_tri': 'uu_dai', 'hien': True, 'tieu_de': 'Trà chiều cuối tuần (thử)', 'noi_dung': 'Combo trà và bánh.', 'anh': '', 'nhan': 'Tại quầy',
+			'ma_uu_dai': 'TRA2', 'bat_dau': d(2), 'ket_thuc': d(20), 'dieu_kien': 'Áp dụng thứ 7, Chủ nhật.'},
+		{'id': 'ud-het-thu', 'loai': 'uu_dai', 'vi_tri': 'uu_dai', 'hien': True, 'tieu_de': 'Ưu đãi đã hết (thử)', 'ket_thuc': d(-1)}]
+	return nd
+
+
+def in_san_thu(q, duong=''):
+	"""v715: HTML in sẵn của một màn trên dữ liệu giả của trang thử (đúng hàm máy chủ)."""
+	import datetime
+	from urllib.parse import parse_qs
+	if str(GOC) not in sys.path:
+		sys.path.insert(0, str(GOC))
+	from vagabond import in_san_web
+	th = parse_qs(q or '')
+	man = duong or (th.get('man') or ['/in-season'])[0]
+	from zoneinfo import ZoneInfo
+	bay = datetime.datetime.now(ZoneInfo('Asia/Ho_Chi_Minh')).replace(tzinfo=None)
+	if th.get('gio'):
+		bay = bay.replace(hour=int(th['gio'][0]), minute=0)
+	noel = os.environ.get('VGB_MUA') == 'noel' or 'vgb_mua=noel' in (q or '')
+	nguon = {'ton': lambda: tra_loi_get('co_the_ban_hom_nay', q), 'mua': lambda: (mua_noel() if noel else MUA), 'nd': (noi_dung_uu_dai if 'ud=mau' in (q or '') else noi_dung)}
+	return in_san_web.html_trang(man, nguon, bay, lambda khoa: '/mon/' + khoa)
+
+
 def mua_noel():
 	"""v693: mùa Giáng sinh GIẢ (mã, giá, tồn, nội dung đều bịa cùng dạng) để chụp ảnh và
 	chạy ca DOM tab In season. Bật bằng VGB_MUA=noel hoặc gọi hang_theo_mua?vgb_mua=noel.
@@ -243,7 +281,7 @@ def tra_loi_get(phuong, q):
 	if gy and phuong == 'cau_hinh_web':
 		return dict(CAU_HINH, mien_phi_tu=1000000)
 	if phuong == 'cong_khai':
-		return noi_dung()
+		return noi_dung_uu_dai() if 'ud=mau' in (q or '') else noi_dung()
 	if phuong == 'vi_tri_cong_khai':
 		td, tf, the, form = _tuyen_dung()
 		return {'vi_tri': the, 'cau_dong_y': td.CAU_DONG_Y, 'thang_luu': td.THANG_LUU, 'cau_hoi': form['cau_hoi'],
@@ -365,15 +403,18 @@ class Xu(BaseHTTPRequestHandler):
 			# sự kiện vẫn nằm trong window.dataLayer để ca DOM đọc.
 			s = s.replace('{{ vgb_ga_head or "" }}', the_ga_thu())
 			# v712: dòng H1 máy chủ in sẵn trong #app; trang thử để trống như trước.
-			# v714: thêm ?in_san=1 thì trang thử in sẵn màn In season bằng ĐÚNG hàm của máy chủ
-			# (in_san_web.html_mua) trên mùa giả, để chụp ảnh và ca DOM so trước, sau khi Vue dựng.
+			# v714, v715: thêm ?in_san=1 thì trang thử in sẵn bằng ĐÚNG hàm của máy chủ
+			# (in_san_web.html_trang) trên dữ liệu giả, để chụp ảnh và ca DOM so trước, sau khi
+			# Vue dựng. Màn lấy từ ?man=/dat-truoc (mặc định /in-season); giờ cố định bằng ?gio=10.
 			san = ''
 			if 'in_san=1' in (q or ''):
-				if str(GOC) not in sys.path:
-					sys.path.insert(0, str(GOC))
-				from vagabond.in_san_web import html_mua
-				san = html_mua(mua_noel() if (os.environ.get('VGB_MUA') == 'noel' or 'vgb_mua=noel' in q) else MUA, noi_dung())
+				san = in_san_thu(q, duong if mien else '')
 			s = s.replace('{{ seo.h1_html or "" }}', san)
+			return self.gui(200, 'text/html; charset=utf-8', s)
+		if duong == '/web_moi/banh-si':
+			# v715: trang Bánh sỉ trên máy thử; ?in_san=1 thì in sẵn màn hợp tác công khai.
+			s = (GOC / 'vagabond/www/web_moi/banh-si.html').read_text().replace('{{ csrf_token }}', 'thu').replace('{{ vgb_ga_head or "" }}', '')
+			s = s.replace('{{ in_san or "" }}', in_san_thu(q, '/banh-si') if 'in_san=1' in (q or '') else '')
 			return self.gui(200, 'text/html; charset=utf-8', s)
 		if duong == '/ung-tuyen':
 			s = (GOC / 'vagabond/www/ung-tuyen.html').read_text().replace('{{ csrf_token }}', 'thu')

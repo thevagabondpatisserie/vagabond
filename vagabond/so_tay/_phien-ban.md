@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v715
+- Trang đặt bánh: in sẵn nội dung các trang còn lại cho Google, Bing và trợ lý AI
+- Tiêu đề và mô tả trên Google của từng trang
+
 ## v714
 - Trang bánh theo mùa: in sẵn nội dung cho Google, Bing và trợ lý AI
 

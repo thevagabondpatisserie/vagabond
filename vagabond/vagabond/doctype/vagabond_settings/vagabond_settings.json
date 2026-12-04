@@ -216,6 +216,7 @@
   "web_ban_vue",
   "web_ten_mien_chinh",
   "web_in_san",
+  "web_in_san_khac",
   "mien_phi_giao_tu",
   "mien_phi_giao_km",
   "web_dien_thoai",
@@ -1484,6 +1485,13 @@
    "fieldname": "web_in_san",
    "fieldtype": "Check",
    "label": "In sẵn nội dung trang bánh theo mùa"
+  },
+  {
+   "default": "0",
+   "description": "Bật: trang chủ, trang đặt bánh trước, trang từng bánh theo mùa, trang ưu đãi, tuyển dụng và bánh sỉ in sẵn nội dung khách thấy (bánh, giá, ảnh, đường link, ưu đãi, vị trí đang tuyển) ngay trong trang máy chủ trả về, để Google, Bing và trợ lý AI đọc được. Khách thấy trang như cũ. Tắt: các trang về cách chạy cũ ngay, không cần deploy. Muốn xem thử trước khi bật thì thêm ?in_san=1 vào đường dẫn.",
+   "fieldname": "web_in_san_khac",
+   "fieldtype": "Check",
+   "label": "In sẵn nội dung các trang đặt bánh khác"
   },
   {
    "description": "Tiền bánh (chưa gồm phí giao, hệ thống tự tính) từ mức này trở lên thì khách không trả phí giao, The Vagabond chịu phí của đối tác giao hàng. Để trống hoặc 0 là tắt miễn phí giao.",
