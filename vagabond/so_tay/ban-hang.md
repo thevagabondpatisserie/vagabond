@@ -1127,7 +1127,7 @@ Từ khoá: tặng quà, quà VIP, quà Trung thu, quà Tết, CRM, chăm sóc k
 **Lưu ý**
 - Dưới ô số điện thoại máy hiện số đọc ra được. Số không chính chủ thì tin nhắn tự động bị khoá.
 - Tặng ai, quà gì: việc này do giám đốc quyết.
-- Từ v708: đầu danh sách đợt có hàng chip Tất cả, Nháp, Đang chạy, Đã đóng kèm số đợt; bấm chip để lọc. Mỗi thẻ đợt có chip màu ghi trạng thái.
+- Từ v708: đầu danh sách đợt có hàng chip trạng thái kèm số đợt; bấm chip để lọc. Từ v715 chỉ còn Đang chạy và Đã đóng. Mỗi thẻ đợt có chip màu ghi trạng thái.
 
 ## Nhận bánh từ bếp đầu ngày
 Từ khoá: nhận bánh, sổ nhận bánh, nhận bánh đầu ngày, tồn đầu, đợt giao, bếp giao bánh, bảng Excel Zalo, chốt sổ, mở lại sổ
@@ -2130,28 +2130,43 @@ Từ v692 (giám đốc chốt 24/11/2026, Sales báo khách đặt size nhỏ x
 
 **Bạn cần làm:** không cần thao tác. Khách cần nhiều hơn mức này thì Sales thêm tay trên đơn Pancake sau khi trao đổi với khách.
 
-## Tặng quà khách VIP: chốt ngày giờ và Lên đơn tặng
-Từ khoá: lên đơn tặng, đơn tặng, tặng quà, quà VIP, Panettone, Giáng sinh, Tết, khách đã xác nhận, ngày giao, khung giờ, nhận tại quầy, Pancake
+## Tặng quà khách VIP: Lên đơn Pancake và Sao chép đơn tặng
+Từ khoá: lên đơn tặng, lên đơn Pancake, sao chép đơn tặng, tặng quà, quà VIP, Giáng sinh, ngày giao, khung giờ, phường giao
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, người giữ quan hệ khách | Bán hàng, ô Tặng quà khách VIP (/tang-qua-khach-vip) | [[Lên đơn tặng]] |
+| Sales | Bán hàng, ô Tặng quà khách VIP | [[Lên đơn Pancake]], [[Sao chép đơn tặng]] |
 
-Từ bản 710 ô này nằm ở phân hệ Bán hàng.
+Từ bản 715 đợt mở ra là chạy luôn, không còn bước Nháp. Tặng xong thì Sửa đợt, chọn Đã đóng.
 
 **Các bước**
-1. Mở đợt, bấm vào thẻ khách (bấm chỗ nào trên thẻ cũng mở phiếu).
-2. Liên hệ khách. Gọi xong bấm chip trạng thái trên thẻ để chuyển sang Đã liên hệ.
-3. Khách chốt ngày giờ thì mở phiếu: chọn Giao tận nơi hoặc Nhận tại quầy, điền Địa chỉ, chọn Ngày giao, chọn Khung giờ, đổi Trạng thái liên hệ sang Khách đã xác nhận, bấm [[Lưu]].
-4. Mở lại phiếu, kéo xuống khối Đơn tặng, bấm [[Lên đơn tặng]]. Hệ thống tạo đơn trên Pancake và ghi mã đơn vào phiếu.
-5. Đơn về app như mọi đơn Pancake. Sales chọn phương thức Hàng tặng và lý do, giám đốc duyệt như đơn hàng tặng thường.
-6. Giao xong, bấm chip trạng thái tặng trên thẻ để chuyển sang Đã tặng.
+1. Mở đợt. Mỗi thẻ khách có ba nút: [[Lên đơn Pancake]], [[Sao chép đơn tặng]], [[Huỷ tặng]].
+2. Chốt ngày giờ với khách, bấm [[Lên đơn Pancake]] trên thẻ. Màn Lên đơn tặng xếp như trang đặt bánh: quà, lời chúc, cách nhận và giờ, địa chỉ (Phường giao, số nhà), người nhận, ghi chú.
+3. Bấm [[Lên đơn Pancake]] cuối màn. Hệ thống lưu phiếu, tạo đơn trên Pancake; thẻ hiện chip Đã lên đơn kèm mã đơn.
+4. Tặng nhiều khách giống nhau: bấm [[Sao chép đơn tặng]]. Quà, ngày giờ, lời chúc chép sẵn; điền người nhận, số, địa chỉ rồi lên đơn.
 
 **Lưu ý**
-- Khối Đơn tặng còn thiếu việc nào thì liệt kê việc đó. Sửa xong bấm [[Lưu]] rồi mở lại phiếu.
+- Còn thiếu thông tin thì nút Lên đơn Pancake báo đủ các ô còn thiếu trong một lần.
 - Một phiếu chỉ lên một đơn. Phiếu đã lên đơn thì không lập hoá đơn quà tặng tay, và ngược lại, kể cả hoá đơn còn nháp.
-- Khối báo lần gửi trước chưa rõ kết quả thì bấm [[Kiểm lại và lên đơn tặng]]: hệ thống tìm đơn cũ trước, không tạo đơn thứ hai. Lúc này chưa sửa được số điện thoại, ngày giờ, địa chỉ, món.
-- Đơn bị huỷ, kể cả huỷ trên Pancake trước khi giao, thì lần mở danh sách sau phiếu tự trở về chờ lên đơn.
+- Màn báo lần gửi trước chưa rõ kết quả thì mở phiếu, bấm [[Kiểm lại và lên đơn tặng]]: hệ thống tìm đơn cũ trước, không tạo đơn thứ hai.
+
+## Tặng quà khách VIP: Huỷ tặng, Đã nhận và hoá đơn Hàng tặng
+Từ khoá: huỷ tặng, đã nhận, đã giao, vận đơn, hàng tặng, giám đốc duyệt, hoá đơn quà, chưa có SĐT riêng, chờ lên đơn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, giám đốc | Tặng quà khách VIP (/tang-qua-khach-vip), Duyệt đơn hàng tặng | [[Huỷ tặng]] |
+
+**Các bước**
+1. Shipper bấm Đã giao ở màn Vận đơn thì thẻ tự đổi sang chip Đã nhận (cập nhật mỗi giờ và mỗi lần mở danh sách).
+2. Đơn về app thành hoá đơn nháp: hệ thống tự gắn phương thức Hàng tặng, lý do ghi mã phiếu tặng quà làm bằng chứng, đơn vào hàng chờ giám đốc duyệt.
+3. Giám đốc duyệt thì hệ thống ghi sổ và xuất hoá đơn điện tử như mọi đơn hàng tặng.
+4. Khách không nhận quà nữa: bấm [[Huỷ tặng]] trên thẻ, ghi lý do.
+
+**Lưu ý**
+- [[Huỷ tặng]] hỏi lý do. Phiếu đã lên đơn mà chưa giao thì đơn trên Pancake được huỷ luôn; Pancake không nhận lệnh huỷ thì phiếu giữ nguyên, huỷ đơn trên Pancake rồi bấm lại. Khách đã nhận thì không huỷ được.
+- Thẻ có chip Chưa có SĐT riêng là phiếu mới có số người nhận thay: shipper gọi được nhưng hệ thống không gửi tin nhắn cho khách.
+- Đơn bị huỷ, kể cả huỷ trên Pancake trước khi giao, thì phiếu tự trở về chờ lên đơn.
 
 ## Tặng quà khách VIP: lọc danh sách, ngân sách đợt, mẫu lời chúc
 Từ khoá: tặng quà, quà VIP, của tôi, lọc, ngày giao, giao hôm nay, ngân sách đợt, số bánh, thêm mẫu lời chúc, thiệp, người phụ trách, số điện thoại

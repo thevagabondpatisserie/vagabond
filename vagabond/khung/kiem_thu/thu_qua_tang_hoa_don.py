@@ -141,14 +141,15 @@ def _():
 	dung("tự điển rỗng cũng bị chặn", len(loi_phieu({}, "KH-0001", None)) == 1)
 
 
-@ca("chong gian lan: dot chua Dang chay thi chan")
+@ca("v714: chi dot Da dong chan xuat qua; dot Nhap cu tinh nhu Dang chay (anh Viet 04/12/2026)")
 def _():
-	# Day la cho de bi bo qua nhat. Dot vua nhan ban cho mua sau dang o
-	# trang thai Nhap, chua ai soat dong nao, ma neu cho xuat thi ca danh
-	# sach 347 khach cua mua truoc lap tuc xuat duoc qua.
-	for tt in ("Nhap", "Da dong", "", None):
+	# Anh Viet 04/12/2026: "cu tao thi dot no se len luon". Bo buoc Nhap; MOT luat voi nut len don
+	# (tang_qua_don.dot_dang_chay). Nhan ban dot thi dot moi chi chep qua khi tick chep_qua.
+	loi = loi_phieu(_phieu(dot_trang_thai="Da dong"), "KH-0001", None)
+	dung("đợt Đã đóng bị chặn", any("đã đóng" in x for x in loi))
+	for tt in ("Nhap", "Dang chay", "", None):
 		loi = loi_phieu(_phieu(dot_trang_thai=tt), "KH-0001", None)
-		dung("đợt %r bị chặn" % (tt,), any("Đang chạy" in x for x in loi))
+		dung("đợt %r không bị chặn vì trạng thái" % (tt,), not any("đã đóng" in x for x in loi))
 
 
 @ca("chong gian lan: phieu da huy thi chan")
