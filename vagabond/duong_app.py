@@ -197,6 +197,8 @@ MAN = (
 	("CP242", "Bảng kê chi phí trả trước", None),
 	("DSMETA", "Đối soát chi phí Meta", None),
 	("BT", "Bút toán", None),
+	# v715 Sao kê chưa có chứng từ (sao_ke_cho.py, 21-ke-toan-khac.js); tin 08:00 của Kế toán trỏ về đây.
+	("SKCHO", "Sao kê chưa có chứng từ", None),
 	("GVT", "Giá vốn tạm tính", None),
 	("DNC", "Thanh toán nội bộ", None),
 	# Loi tat ben Ke toan sang cung man (anh Viet 17/09/2026).

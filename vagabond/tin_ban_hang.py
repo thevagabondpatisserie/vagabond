@@ -17,7 +17,7 @@ Error Log: tin báo không bao giờ làm hỏng việc ghi sổ.
 import re
 
 import frappe
-from frappe.utils import add_to_date, flt, now_datetime, nowdate
+from frappe.utils import flt, nowdate
 
 from vagabond import kenh_zalo
 
@@ -136,50 +136,20 @@ def bao_thong_tin_hd_sai(si, loi):
 def nhac_tien_chua_gan():
 	"""Lịch 08:00: khoản tiền vào tài khoản chính công ty quá GIO_CHUA_GAN giờ chưa thuộc chứng từ nào."""
 	try:
-		from vagabond import ban_hang, doi_soat_ck
+		from vagabond import sao_ke_cho
 		from vagabond import tien_chua_chung_tu as tcc
-		from vagabond.tin_tai_chinh import _tk_cong_ty
 
 		# Anh Việt 19/11/2026: chỉ tài khoản chính công ty (quỹ tạm ứng có luồng
 		# hoàn ứng riêng, trước đây lọt vào tin này), và chỉ khoản từ mốc
-		# MOC_NHAC; khoản cũ hơn kế toán bỏ qua.
-		tk = _tk_cong_ty()
-		if not tk:
-			return
-		moc = add_to_date(now_datetime(), hours=-GIO_CHUA_GAN)
-		rows = frappe.db.sql(
-			"""select name, description, reference_number, deposit, date, unallocated_amount
-			from `tabBank Transaction`
-			where docstatus < 2 and deposit > 0 and date >= %s and creation <= %s
-			and ifnull(unallocated_amount, deposit) > 1 and bank_account in %s""",
-			(tcc.MOC_NHAC, moc, tuple(tk)), as_dict=True)
-		if not rows:
-			return
-		bang = doi_soat_ck.bang_dau_he()
-		gds = []
-		for g in rows:
-			mo_ta = "%s %s" % (g.description or "", g.reference_number or "")
-			khoa, _nhan = doi_soat_ck.thuoc_tk(mo_ta, bang)
-			gds.append({"ten": g.name, "tien": flt(g.deposit), "ngay": str(g.date), "mo_ta": g.description or "",
-				"tham_chieu": (g.reference_number or "").strip(), "tk_cty": not khoa, "da_phan_bo": 0.0})
-		cty = [g for g in gds if g["tk_cty"]]
-		if not cty:
-			return
-		co_chu = ban_hang._gd_co_chu_toan_he([{"ten": g["ten"], "mo_ta": g["mo_ta"], "tham_chieu": g["tham_chieu"],
-			"da_phan_bo": 0.0} for g in cty])
-		don = sorted(set().union(*[don_pancake_trong(g["mo_ta"]) for g in cty]))
-		don_co_bill = set()
-		if don:
-			for r in frappe.get_all("Sales Invoice", filters={"custom_pancake_display_id": ["in", don], "docstatus": ["<", 2]},
-					fields=["custom_pancake_display_id"], limit_page_length=0):
-				don_co_bill.add(str(r.custom_pancake_display_id))
-		ds = loc_tien_chua_gan(cty, co_chu or {}, don_co_bill)
+		# MOC_NHAC; khoản cũ hơn kế toán bỏ qua. v718: phép đọc dời về sao_ke_cho,
+		# cùng nguồn với màn Sao kê chưa có chứng từ.
+		ds = sao_ke_cho.tien_vao(GIO_CHUA_GAN)
 		if not ds:
 			return
 		kq = tcc.soan_vao(ds, GIO_CHUA_GAN)
 		if not kq:
 			return
 		kenh_zalo.bao("viec", "cong_no", kq[0], kq[1],
-			link=_url("/doi-soat-chuyen-khoan"), khoa="tien-chua-gan:%s" % nowdate(), ma_tin="kt_tien_chua_gan")
+			link=_url("/sao-ke-chua-co-chung-tu"), khoa="tien-chua-gan:%s" % nowdate(), ma_tin="kt_tien_chua_gan")
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "tin_ban_hang: tien chua gan")

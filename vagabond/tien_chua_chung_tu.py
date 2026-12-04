@@ -22,7 +22,8 @@ TOI_DA_KHOAN_LE = 5
 # thứ tự xét: mẫu đứng trước thắng.
 NHOM_VAO = (
 	("noi_bo", "Chuyển nội bộ giữa tài khoản công ty",
-		"Kế toán lập phiếu chuyển tiền nội bộ.",
+		# v718 (chị Dung lập đúng bút toán mà tin vẫn nhắc): nói rõ bước gắn sao kê.
+		"Kế toán lập bút toán chuyển tiền ở Bút toán rồi bấm Gắn sao kê.",
 		re.compile(r"NOI\s*BO|CHUYEN\s*TIEN\s*TU\s*SHINHAN", re.I)),
 	("doi_tac", "Tiền đối tác về (Grab, ShopeeFood, OnePay, Xanh SM, beFood, Payoo)",
 		"Kế toán lập phiếu thu tiền đối tác, gắn ở Đối chiếu ngân hàng.",
@@ -36,7 +37,7 @@ NHOM_RA = (
 		"Máy gom vào bút toán Meta sau cuối tháng; kế toán ghi sổ ở Đối soát chi phí Meta.",
 		re.compile(r"RETAIL\s*VISA.*(FACEBK|FACEBOOK)", re.I)),
 	("the", "Trừ thẻ Visa (Meta, phần mềm, phí ngoại tệ)",
-		"Kế toán lập phiếu chi hoặc bút toán theo sao kê thẻ.",
+		"Kế toán lập phiếu chi, hoặc lập bút toán theo sao kê thẻ rồi bấm Gắn sao kê.",
 		re.compile(r"RETAIL\s*VISA|VISADN|MASTERCARD|\bPOS\b", re.I)),
 	("thue", "Nộp thuế, phí nhà nước",
 		"Kế toán lập phiếu chi nộp thuế.",
@@ -46,8 +47,8 @@ NHOM_RA = (
 		# v680: mã chuẩn chung APP-261201-000099 (ma_chung_tu), có gạch, khoảng trắng hay viết liền.
 		re.compile(r"TT\s*HD\s*NCC|\bAPP[\s.\-]*(?:\d{6}[\s.\-]*\d{6}|\d{2}[\s.\-]*\d{2}[\s.\-]*\d{3})", re.I)),
 )
-KHAC_VAO = ("khac", "Chưa rõ nguồn", "Kế toán xác định từng khoản:")
-KHAC_RA = ("khac", "Chưa rõ nội dung", "Kế toán xác định từng khoản:")
+KHAC_VAO = ("khac", "Chưa rõ nguồn", "Kế toán xác định từng khoản; đã lập bút toán thì mở bút toán, bấm Gắn sao kê:")
+KHAC_RA = ("khac", "Chưa rõ nội dung", "Kế toán xác định từng khoản; đã lập bút toán thì mở bút toán, bấm Gắn sao kê:")
 
 
 def _f(x):
@@ -133,3 +134,77 @@ def soan_ra(ds, gio=24, moc=MOC_NHAC):
 		len(ds), tien(sum(_f(g.get("tien")) for g in ds)), ngay_dm(moc) + "/" + moc[:4], gio)]
 	dong += gom(ds, NHOM_RA, KHAC_RA)
 	return "Tiền ra khỏi tài khoản công ty chưa có chứng từ", dong
+
+
+# ------------------------------------------------------------ màn "Sao kê chưa có chứng từ" (v718)
+
+# Nhóm nào thì bút toán là chứng từ đúng. Nhóm còn lại có luồng riêng (phiếu thu đối tác,
+# hoá đơn bán của Sales, bút toán Meta hệ thống lập, phiếu chi nhà cung cấp): màn chỉ chỉ đường.
+NHOM_BUT_TOAN = ("noi_bo", "the", "thue", "khac")
+SO_NGAY_MAN = (0, 7, 30)
+
+
+def _ten_nhom(chieu):
+	bang, khac = (NHOM_VAO, KHAC_VAO) if chieu == "vao" else (NHOM_RA, KHAC_RA)
+	ten = {k: (t, v) for k, t, v, _m in bang}
+	ten[khac[0]] = (khac[1], khac[2].split(";")[0].rstrip(":") + ".")
+	return bang, ten
+
+
+def dong_man(g, chieu, tien_con, nhan_tk=None):
+	"""Một dòng của màn, từ một khoản do sao_ke_cho đọc. THUẦN.
+
+	nhan_tk: {Bank Account: (nhãn gọn, tài khoản sổ cái)}."""
+	bang, ten = _ten_nhom(chieu)
+	k = nhom_cua(g.get("mo_ta"), bang)
+	nh = (nhan_tk or {}).get(g.get("tk")) or ("Tài khoản công ty", "")
+	return {"name": g.get("ten"), "chieu": chieu, "tien": _f(tien_con), "ngay": str(g.get("ngay") or "")[:10],
+		"mo_ta": re.sub(r"\s+", " ", str(g.get("mo_ta") or "")).strip(), "nhom": k, "ten_nhom": ten[k][0], "viec": ten[k][1],
+		"nhan_ngan_hang": nh[0], "tk": nh[1], "bank_account": g.get("tk") or "",
+		"but_toan_duoc": 1 if k in NHOM_BUT_TOAN and nh[1] else 0}
+
+
+def _khop_tim(d, tu_khoa):
+	tk = re.sub(r"\s+", " ", str(tu_khoa or "")).strip().lower()
+	if not tk:
+		return True
+	so = re.sub(r"[^0-9]", "", tk)
+	if so and len(so) >= 3 and so in str(int(round(_f(d.get("tien"))))):
+		return True
+	return tk in ("%s %s %s %s" % (d.get("mo_ta"), d.get("name"), d.get("ten_nhom"), d.get("nhan_ngan_hang"))).lower()
+
+
+def loc_man(ds, chieu="", nhom="", so_ngay=0, tu_khoa="", hom_nay=""):
+	"""Lọc và đếm cho màn. THUẦN.
+
+	Đếm chip chiều tính trên khoảng ngày và ô tìm (không theo chip chiều, nhóm); đếm chip
+	nhóm tính thêm theo chiều đang chọn: bấm một chip không làm số trên chính hàng đó nhảy.
+	Trả {"rows","dem_chieu","dem_nhom","tong","so_dong","so_ngay"}; dòng lớn trước."""
+	try:
+		n = int(so_ngay or 0)
+	except (TypeError, ValueError):
+		n = 0
+	n = n if n in SO_NGAY_MAN else 0
+	nen = [d for d in ds or [] if _khop_tim(d, tu_khoa)]
+	if n and len(str(hom_nay)) >= 10:
+		from datetime import date, timedelta
+
+		y, m, dd = str(hom_nay)[:10].split("-")
+		moc = str(date(int(y), int(m), int(dd)) - timedelta(days=n))
+		nen = [d for d in nen if d.get("ngay") >= moc]
+	dem_chieu = {"": len(nen), "vao": sum(d["chieu"] == "vao" for d in nen), "ra": sum(d["chieu"] == "ra" for d in nen)}
+	theo_chieu = [d for d in nen if chieu not in ("vao", "ra") or d["chieu"] == chieu]
+	dem_nhom, thu_tu = {}, []
+	for d in theo_chieu:
+		k = d["nhom"]
+		if k not in dem_nhom:
+			dem_nhom[k] = {"ma": k, "ten": d["ten_nhom"], "so": 0}
+			thu_tu.append(k)
+		dem_nhom[k]["so"] += 1
+	rows = [d for d in theo_chieu if not nhom or d["nhom"] == nhom]
+	rows.sort(key=lambda d: (-_f(d.get("tien")), str(d.get("name"))))
+	return {"rows": rows, "dem_chieu": dem_chieu,
+		"dem_nhom": sorted((dem_nhom[k] for k in thu_tu), key=lambda x: (x["ma"] == "khac", -x["so"], x["ten"])),
+		"tong": {"vao": sum(_f(d["tien"]) for d in rows if d["chieu"] == "vao"),
+			"ra": sum(_f(d["tien"]) for d in rows if d["chieu"] == "ra")},
+		"so_dong": len(rows), "so_ngay": n}

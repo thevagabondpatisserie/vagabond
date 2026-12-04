@@ -163,6 +163,16 @@ MAU = [
 		],
 	},
 	{
+		# v718: hai tai khoan do nguoi chon tu danh sach tai khoan ngan hang cong ty
+		# (`chon_ngan_hang`), khong gan cung so hieu vi moi cong ty mot bo 112 khac nhau.
+		"k": "chuyen_ngan_hang",
+		"ten": "Chuyển tiền giữa hai tài khoản ngân hàng",
+		"icon": "🔁",
+		"mo_ta": "Chuyển từ tài khoản công ty này sang tài khoản công ty khác. Ghi sổ xong thì gắn sao kê.",
+		"chon_ngan_hang": 1,
+		"dong": [],
+	},
+	{
 		"k": "ket_chuyen_gia_thanh",
 		"ten": "Kết chuyển chi phí sản xuất vào giá thành",
 		"icon": "🥐",
@@ -247,9 +257,29 @@ def danh_sach_mau():
 			})
 		ra.append({
 			"k": m["k"], "ten": m["ten"], "icon": m["icon"], "mo_ta": m["mo_ta"],
-			"dong": dong, "thieu_tk": thieu,
+			"dong": dong, "thieu_tk": thieu, "chon_ngan_hang": cint(m.get("chon_ngan_hang")),
 		})
-	return {"mau": ra, "lap_duoc": 1 if (QUYEN_LAP & set(frappe.get_roles())) else 0}
+	return {"mau": ra, "lap_duoc": 1 if (QUYEN_LAP & set(frappe.get_roles())) else 0,
+		"tk_ngan_hang": _tk_ngan_hang_cty(cty)}
+
+
+def _tk_ngan_hang_cty(cty):
+	"""v718: tai khoan so cai cua cac tai khoan ngan hang CONG TY, cho mau "Chuyen tien giua
+	hai tai khoan ngan hang". Bank Account chua ca tai khoan nha cung cap, khach: loc is_company_account."""
+	from vagabond import sao_ke_cho
+
+	ra, da = [], set()
+	for r in sao_ke_cho.bank_account_cong_ty():
+		tk = r.get("account")
+		if r.get("disabled") or r.get("company") != cty or not tk or tk in da:
+			continue
+		a = frappe.db.get_value("Account", tk, ["account_number", "account_name", "is_group", "disabled"], as_dict=True)
+		if not a or a.is_group or a.disabled:
+			continue
+		da.add(tk)
+		ra.append({"tk": tk, "ten": nhan_tk(a.account_number, a.account_name),
+			"mo_ta": "%s%s" % (r.get("bank") or "Ngân hàng", (" · " + str(r["bank_account_no"])[-4:]) if r.get("bank_account_no") else "")})
+	return ra
 
 
 @frappe.whitelist()
@@ -280,18 +310,35 @@ def tim_tai_khoan(tu_khoa="", so_dong=40):
 	}
 
 
+SO_NGAY = (30, 60, 90, 180)
+
+
+def so_ngay_hop_le(v):
+	"""THUAN: khoang ngay cua man danh sach, chi nhan cac moc co chip; la thi ve 60."""
+	try:
+		n = int(v)
+	except (TypeError, ValueError):
+		return 60
+	return n if n in SO_NGAY else 60
+
+
 @frappe.whitelist()
-def danh_sach(so_ngay=60, chip=None, tu_khoa=None):
-	"""Cac but toan go tay. Khong lay but toan may sinh tu hoa don."""
+def danh_sach(so_ngay=60, chip=None, tu_khoa=None, sao_ke=None):
+	"""Cac but toan go tay. Khong lay but toan may sinh tu hoa don.
+
+	v718: `sao_ke` loc theo viec gan sao ke ngan hang ("chua", "du"); moi dong
+	mang them o `sao_ke`. So dem cua ca hai hang chip tinh tren CUNG khoang ngay,
+	truoc khi loc, de chip khong nhay so khi bam."""
 	_kiem(QUYEN_XEM, "xem bút toán")
 	from frappe.utils import add_days
 
+	so_ngay = so_ngay_hop_le(so_ngay)
 	cty = _cty()
 	rows = frappe.get_all(
 		"Journal Entry",
 		filters={
 			"company": cty,
-			"posting_date": [">=", add_days(nowdate(), -int(so_ngay or 60))],
+			"posting_date": [">=", add_days(nowdate(), -so_ngay)],
 		},
 		fields=["name", "posting_date", "voucher_type", "total_debit", "user_remark",
 		        "docstatus", "title", "owner", "cheque_no"],
@@ -304,12 +351,27 @@ def danh_sach(so_ngay=60, chip=None, tu_khoa=None):
 		"da_huy": len([r for r in rows if r["docstatus"] == 2]),
 	}
 	tat_ca = len(rows)
+	# v718: bút toán đã ghi sổ có dòng tài khoản ngân hàng thì cho biết đã gắn sao kê chưa.
+	# Hỏng phép đọc này không được làm mất cả danh sách: ghi lỗi, bỏ chip.
+	try:
+		from vagabond import but_toan_sao_ke as bsk
+
+		tt_sk = bsk.tom_tat_ds(rows)
+		dem.update(chua_gan=bsk.dem_tom_tat(tt_sk)[bsk.CHUA], da_gan=bsk.dem_tom_tat(tt_sk)[bsk.DU])
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "but_toan: doc trang thai gan sao ke")
+		tt_sk = {}
+		dem.update(chua_gan=0, da_gan=0, loi_sao_ke=1)
+	for r in rows:
+		r["sao_ke"] = tt_sk.get(r["name"]) or ""
 	if chip == "nhap":
 		rows = [r for r in rows if r["docstatus"] == 0]
 	elif chip == "da_ghi":
 		rows = [r for r in rows if r["docstatus"] == 1]
 	elif chip == "da_huy":
 		rows = [r for r in rows if r["docstatus"] == 2]
+	if sao_ke in ("chua", "du"):
+		rows = [r for r in rows if r["sao_ke"] == sao_ke]
 	if tu_khoa:
 		from vagabond import tim_kiem
 
@@ -321,6 +383,8 @@ def danh_sach(so_ngay=60, chip=None, tu_khoa=None):
 		"rows": rows[:200],
 		"dem": dem,
 		"tat_ca": tat_ca,
+		"so_ngay": so_ngay,
+		"so_dong": len(rows),
 		"con_nua": max(0, len(rows) - 200),
 		"tong": sum(flt(r["total_debit"]) for r in rows if r["docstatus"] == 1),
 		"lap_duoc": 1 if (QUYEN_LAP & set(frappe.get_roles())) else 0,
@@ -366,7 +430,19 @@ def xem(ma):
 		"ghi_duoc": 0 if o_cong_no else ghi,
 		"sua_duoc": sua,
 		"duyet_o_cong_no": o_cong_no,
+		"sao_ke": _sao_ke(d),
 	}
+
+
+def _sao_ke(d):
+	"""v718: khoi "Sao ke ngan hang" cua man mot but toan. Loi doc khong lam hong ca man."""
+	try:
+		from vagabond import but_toan_sao_ke as bsk
+
+		return bsk.tinh(d)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "but_toan: doc sao ke cua %s" % d.name)
+		return {"loi": 1, "phia": []}
 
 
 def _la_truoc_erp(d):

@@ -519,7 +519,7 @@ Từ khoá: bút toán, bút toán tay, hạch toán tay, định khoản, journ
 
 **Các bước**
 1. Mở Bút toán, bấm [[Lập bút toán]].
-2. Chọn việc theo mẫu (Trích lương, Trích bảo hiểm, Chi trả lương, Phân bổ chi phí trả trước hàng tháng, Khấu trừ thuế GTGT cuối kỳ, Nộp thuế, Phí ngân hàng, Rút tiền gửi về quỹ, Nộp tiền mặt vào ngân hàng, Kết chuyển chi phí sản xuất...) hoặc [[Tự gõ từng dòng]].
+2. Chọn việc theo mẫu (Trích lương, Trích bảo hiểm, Chi trả lương, Phân bổ chi phí trả trước, Khấu trừ thuế GTGT, Nộp thuế, Phí ngân hàng, Rút tiền về quỹ, Nộp tiền mặt vào ngân hàng, Chuyển tiền giữa hai tài khoản ngân hàng, Kết chuyển chi phí sản xuất...) hoặc [[Tự gõ từng dòng]].
 3. Sửa Diễn giải, bấm ô ngày để chọn Ngày hạch toán.
 4. Điền số tiền. Dòng nền xám là máy tự tính cho cân. Dòng công nợ thì điền mã khách hoặc nhà cung cấp.
 5. Bấm [[Thêm dòng]] để thêm tài khoản (gõ số hiệu hoặc tên, chọn Bên Nợ hay Bên Có).
@@ -544,7 +544,7 @@ Từ khoá: ghi sổ bút toán, sửa bút toán, đổi tài khoản, huỷ b�
 | Kế toán | Bút toán (/but-toan) | [[Ghi sổ]] |
 
 **Các bước**
-1. Mở Bút toán. Lọc chip [[Tất cả]], [[Còn nháp]], [[Đã ghi sổ]], [[Đã huỷ]] hoặc gõ ô tìm. Màn hiện 60 ngày gần nhất.
+1. Mở Bút toán. Lọc chip [[Tất cả]], [[Còn nháp]], [[Đã ghi sổ]], [[Đã huỷ]], chip [[Chưa gắn sao kê]], [[Đã gắn sao kê]], chọn 30, 60, 90 hoặc 180 ngày, hoặc gõ ô tìm. Màn mở sẵn 60 ngày gần nhất.
 2. Bấm một bút toán để xem định khoản.
 3. Bút toán nháp: bấm [[Đổi tài khoản]] ở dòng cần đổi, gõ số hiệu hoặc tên tài khoản mới.
 4. Bấm [[Ghi sổ]].
@@ -561,6 +561,62 @@ Từ khoá: ghi sổ bút toán, sửa bút toán, đổi tài khoản, huỷ b�
 - Khoản trả trước khi lên ERP không đổi tài khoản ở đây, chọn vế Có lúc duyệt ở Công nợ phải trả.
 - Huỷ không xoá: tờ vẫn nằm trong sổ ở trạng thái đã huỷ.
 - Bút toán của kỳ đã chốt hoặc đã đối chiếu: liên hệ kế toán trưởng trước khi huỷ.
+
+## Gắn sao kê ngân hàng cho bút toán
+Từ khoá: gắn sao kê, chưa gắn sao kê, bỏ gắn, chuyển tiền nội bộ, chuyển tiền giữa hai tài khoản, tin tiền vào chưa gắn chứng từ, tin tiền ra chưa có chứng từ, tin nhắc hoài
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Bút toán (/but-toan), mở một bút toán đã ghi sổ | [[Gắn sao kê]] |
+
+Tin 08:00 nhắc từng dòng sao kê chưa có chứng từ. Ghi sổ bút toán là chưa đủ: phải gắn dòng sao kê vào bút toán thì tin mới thôi nhắc.
+
+**Các bước**
+1. Mở Bút toán, bấm chip [[Chưa gắn sao kê]], rồi bấm một bút toán.
+2. Khối Sao kê ngân hàng có một thẻ cho mỗi tài khoản ngân hàng công ty trong bút toán, kèm chip trạng thái.
+3. Thẻ hiện "Có một dòng sao kê khớp số tiền và ngày": kiểm lại rồi bấm [[Gắn dòng này]].
+4. Không có gợi ý: bấm [[Gắn sao kê]], bấm các dòng sao kê cho đủ tiền, bấm [[Gán các dòng đã chọn]].
+5. Gắn nhầm: bấm [[Bỏ gắn]] ở dòng đó. Bút toán giữ nguyên.
+
+**Vì sao bị chặn**
+| Hệ thống báo | Cách gỡ |
+|---|---|
+| Chỉ gắn sao kê cho bút toán đã ghi sổ. | Bấm Ghi sổ trước |
+| Các dòng đã chọn cộng ..., phía này cần gắn đúng ... | Chọn cho đủ đúng số tiền |
+| Dòng sao kê ... đang thuộc ... | Mở chứng từ đang giữ dòng đó để kiểm |
+
+**Lưu ý**
+- Gắn sao kê chỉ ghi phần đối chiếu ngân hàng, không đổi bút toán, không đổi sổ cái.
+- Hệ thống chỉ gợi ý khi có đúng một dòng cùng tài khoản, đúng số tiền, lệch tối đa 3 ngày, chưa chứng từ nào dùng. Hệ thống không tự gắn.
+- Chip Không cần gắn: tài khoản chưa đồng bộ sao kê, hoặc bút toán trước 01/11/2026.
+- Huỷ bút toán thì dòng sao kê đã gắn tự rời ra và tin nhắc lại.
+
+## Sao kê chưa có chứng từ: lập bút toán hoặc gắn bút toán có sẵn
+Từ khoá: sao kê chưa có chứng từ, tiền vào chưa gắn chứng từ, tiền ra chưa có chứng từ, lập bút toán từ sao kê, gắn bút toán có sẵn, tin 8 giờ kế toán, chưa rõ nguồn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Sao kê chưa có chứng từ (/sao-ke-chua-co-chung-tu) | [[Lập bút toán cho khoản này]] |
+
+Màn bày các khoản hai tin 08:00 của nhóm Kế toán đang nhắc, cộng khoản mới dưới 24 giờ.
+
+**Các bước**
+1. Mở Kế toán, bấm Sao kê chưa có chứng từ.
+2. Lọc bằng chip [[Tiền vào]], [[Tiền ra]], chip nhóm việc, chip khoảng ngày, hoặc gõ nội dung, số tiền vào ô tìm.
+3. Bấm một khoản. Mục Việc cần làm nói khoản thuộc nhóm nào và làm gì.
+4. Chưa có bút toán: bấm [[Lập bút toán cho khoản này]]. Màn điền sẵn tài khoản ngân hàng, số tiền, ngày, nội dung. Thêm dòng đối ứng, bấm [[Lưu và ghi sổ luôn]]: hệ thống gắn luôn dòng sao kê.
+5. Đã có bút toán: bấm [[Gắn bút toán có sẵn]], bấm bút toán có chip Đúng số tiền rồi xác nhận.
+
+**Vì sao bị chặn**
+| Hệ thống báo | Cách gỡ |
+|---|---|
+| Nhóm này không lập bút toán ở đây ... | Làm theo dòng Việc cần làm (phiếu thu đối tác, hoá đơn bán, Đối soát chi phí Meta, phiếu chi) |
+| Đã ghi sổ bút toán ... nhưng chưa gắn được dòng sao kê ... | Mở bút toán, bấm Gắn sao kê và chọn đủ dòng |
+
+**Lưu ý**
+- Bấm Lưu nháp thì chưa gắn; ghi sổ xong mở bút toán, bấm Gắn dòng này.
+- Chip Khác số tiền: bấm để mở bút toán, chọn đủ dòng.
+- Chỉ tính khoản từ 01/11/2026 ở tài khoản chính công ty; không tính quỹ tạm ứng và tài khoản ảo của điểm bán.
 
 ## Đối chiếu hoá đơn mua với phiếu nhập kho và ghi sổ
 Từ khoá: đối chiếu hoá đơn mua, đối chiếu mua, nối phiếu nhập kho, khớp và ghi sổ, ghi sổ hoá đơn mua, purchase invoice, 3-way match, lệch tiền, hoá đơn nháp, 3311, 632

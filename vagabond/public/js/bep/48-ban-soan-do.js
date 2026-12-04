@@ -689,8 +689,9 @@ sdKhai('chi_cong_ty', 'scrChiCongTyTao', {
   tieuDe: sdTieuDe('nguoi', 'ghi'), luu: ['vagabond.ho_so_tt.tao', 'vagabond.ho_so_tt.tao_chi_cong_ty']
 });
 sdKhai('but_toan', 'scrBtLap', {
-  ten: 'Bút toán', lay: function () { return { dong: btDong, mau: btMau, ngay: btNgay, dg: btDienGiai }; },
-  dat: function (v) { btDong = v.dong || []; btMau = v.mau || null; btNgay = v.ngay || btNgay; btDienGiai = v.dg || ''; },
+  /* v718: giữ cả dòng sao kê đang lập bút toán cho nó, mở lại bản nháp vẫn gắn đúng dòng. */
+  ten: 'Bút toán', lay: function () { return { dong: btDong, mau: btMau, ngay: btNgay, dg: btDienGiai, sk: btTuSaoKe }; },
+  dat: function (v) { btDong = v.dong || []; btMau = v.mau || null; btNgay = v.ngay || btNgay; btDienGiai = v.dg || ''; btTuSaoKe = v.sk || null; },
   tieuDe: sdTieuDe('dg'), luu: ['vagabond.but_toan.tao']
 });
 sdKhai('tra_truoc_erp', 'scrCntTruocErp', {

@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v718
+- Gắn sao kê ngân hàng cho bút toán
+- Sao kê chưa có chứng từ: lập bút toán hoặc gắn bút toán có sẵn
+- Lập bút toán tay theo định khoản mẫu
+- Ghi sổ, đổi tài khoản, huỷ bút toán
+
 ## v717
 - IndexNow: báo Bing ngay khi trang đổi nội dung
 

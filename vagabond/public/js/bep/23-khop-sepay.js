@@ -61,7 +61,7 @@ async function scrKhopSepay(o, loc, giuTim) {
       (nhieu ? '<div class="ksPhan" style="font-size:13px;margin-top:4px"></div>' : '') +
       '<div style="font-size:13px;font-weight:700;margin-top:4px">' + h(r.nhan_ngan_hang || 'Chưa xác định tài khoản') + '</div>' +
       '<div style="font-size:13px;overflow-wrap:anywhere;margin-top:4px">' + h(r.mo_ta || '(không có nội dung)') + (r.reference_number ? '<br>Tham chiếu: ' + h(r.reference_number) : '') + '</div>' +
-      '<div style="font-size:13px;color:#6b7280;margin-top:4px">' + h(nhanDong(r)) + '</div></div>';
+      '<div style="font-size:13px;color:#475467;margin-top:4px">' + h(nhanDong(r)) + '</div></div>';
   });
   if (loc.bat_dau || kq.con_nua) html += '<div style="display:flex;gap:8px;padding:12px">' + (loc.bat_dau ? '<button class="btn gh" id="ksTruoc">Trang trước</button>' : '') + (kq.con_nua ? '<button class="btn gh" id="ksTiep">Xem tiếp (' + Number(kq.con_nua) + ')</button>' : '') + '</div>';
   html += '<details style="padding:12px;font-size:13px"><summary>Thông tin tìm sao kê</summary>' +
