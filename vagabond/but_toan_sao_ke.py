@@ -329,7 +329,9 @@ def _goi_y(d, p):
 		["date", "between", [add_days(d.posting_date, -LECH_NGAY_GOI_Y), add_days(d.posting_date, LECH_NGAY_GOI_Y)]],
 		["unallocated_amount", "between", [p["con"] - 0.5, p["con"] + 0.5]],
 	], fields=["name", "date", "description", "reference_number", "bank_account", cot + " as tien"],
-		order_by="date desc, name", limit_page_length=20)
+		order_by="date desc, name", limit_page_length=0)
+	# Codex #654: KHÔNG cắt số dòng ở đây. Bộ lọc đã hẹp (một tài khoản, đúng số tiền, 7 ngày);
+	# cắt 20 dòng trước khi loại dòng đã có chủ thì "đúng một dòng" có thể là hai.
 	if not rows:
 		return None
 	chu = _chu_toan_he(rows)

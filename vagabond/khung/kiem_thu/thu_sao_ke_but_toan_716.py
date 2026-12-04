@@ -7,7 +7,10 @@ Ghi sổ thật và phân bổ của lõi ERPNext kiểm ở tầng bench (kiem_
 Dữ liệu trong ca là dữ liệu giả.
 """
 
+import re
 import subprocess
+import unittest.mock as um
+from datetime import date
 from pathlib import Path
 
 from vagabond.khung.kiem_thu.nen import ca, dung, la
@@ -192,6 +195,91 @@ def _mot_nguon():
 	dung("ca bench thay ba nguồn đọc toàn hệ và chốt không nguồn nào bị gọi", all(x in kt for x in (
 		'um.patch.object(sao_ke_cho, "bank_account_cong_ty"', 'um.patch.object(ban_hang, "_gd_co_chu_toan_he"',
 		'um.patch.object(doi_soat_ck, "bang_dau_he"', 'la("không nguồn toàn hệ nào bị gọi trong ca", self.ngoai, [])')))
+
+
+class _Vat(dict):
+	"""Bản ghi giả: đọc được cả kiểu thuộc tính lẫn kiểu khoá."""
+
+	__getattr__ = dict.get
+
+
+class _HeGia(object):
+	"""Frappe giả cho hai phép đọc có trần số dòng (Codex #654, sổ mẫu lỗi loại 2).
+
+	Trần trong câu hỏi được TÔN TRỌNG như cơ sở dữ liệu thật: get_all cắt theo limit_page_length,
+	sql_list cắt theo "limit N". Mã còn trần thì kết quả thiếu đúng như trên site."""
+
+	def __init__(self, sao_ke=(), but_toan=()):
+		self.sao_ke, self.but_toan, self.db = list(sao_ke), list(but_toan), self
+
+	def get_roles(self):
+		return ["Accounts Manager"]
+
+	def get_all(self, doctype, filters=None, fields=None, order_by=None, limit_page_length=20, **k):
+		if doctype == "Bank Transaction":
+			ds = [dict(g) for g in self.sao_ke]
+		else:
+			ten = set(filters["name"][1])
+			ds = [{"name": j["name"], "posting_date": j["posting_date"], "user_remark": j["name"], "title": "",
+				"vgb_cap_ung_bt": "", "vgb_bo_sao_ke": ""} for j in self.but_toan if j["name"] in ten]
+		return ds[:limit_page_length] if limit_page_length else ds
+
+	def get_doc(self, doctype, ten):
+		if doctype == "Bank Transaction":
+			return _Vat(next(g for g in self.sao_ke if g["name"] == ten))
+		j = next(x for x in self.but_toan if x["name"] == ten)
+		return _Vat(name=ten, posting_date=j["posting_date"], docstatus=1, accounts=[
+			_Vat(account=MB, debit_in_account_currency=j["tien"], credit_in_account_currency=0),
+			_Vat(account=SH, debit_in_account_currency=0, credit_in_account_currency=j["tien"])])
+
+	def get_value(self, doctype, ten, truong, **k):
+		return MB
+
+	def sql_list(self, cau, ts=None):
+		ten = [j["name"] for j in self.but_toan]
+		m = re.search(r"limit\s+(\d+)", cau, re.I)
+		return ten[:int(m.group(1))] if m else ten
+
+	def sql(self, cau, ts=None, as_dict=False):
+		ten = set(ts["ten"])
+		return [_Vat(parent=j["name"], account=MB, no=j["tien"], co=0) for j in self.but_toan if j["name"] in ten]
+
+
+@ca("v716 hơn 20 dòng sao kê cùng số tiền (Codex #654): 19 dòng đầu đã có chủ, còn HAI dòng dùng được thì không gợi ý; còn đúng một thì gợi ý dòng đó dù nó đứng thứ 21")
+def _goi_y_khong_cat():
+	from vagabond import bo_sao_ke_db as bs
+
+	gds = [{"name": "SK-%02d" % i, "date": "2026-11-10", "description": "MAU %02d" % i, "reference_number": "",
+		"bank_account": "MB-MAU", "tien": 200000000.0} for i in range(1, 22)]
+	d = _Vat(name="PKT-MAU-1", posting_date=date(2026, 11, 10))
+	p = {"tk": MB, "trang_thai": "chua", "bank_account": ["MB-MAU"], "chieu": "vao", "con": 200000000.0}
+
+	def chay(co_chu):
+		with um.patch.object(B, "frappe", _HeGia(sao_ke=gds)), um.patch.object(B, "add_days", lambda n, k: n, create=True), \
+				um.patch.object(B, "flt", float, create=True), um.patch.object(bs, "con_lai", lambda g, doc, khoa=False: 200000000.0), \
+				um.patch.object(B, "_chu_toan_he", lambda ds: {x: "phiếu mẫu" for x in co_chu}):
+			return (B._goi_y(d, p) or {}).get("name")
+
+	la("19 dòng đầu có chủ, dòng 20 và 21 đều dùng được: không gợi ý", chay(["SK-%02d" % i for i in range(1, 20)]), None)
+	la("20 dòng đầu có chủ, chỉ dòng 21 dùng được: gợi ý đúng dòng 21", chay(["SK-%02d" % i for i in range(1, 21)]), "SK-21")
+	la("không dòng nào có chủ: 21 dòng cùng đạt, không gợi ý", chay([]), None)
+
+
+@ca("v716 Gắn bút toán có sẵn với hơn 400 bút toán trên một tài khoản (Codex #654, cùng loại): bút toán cũ nhất đúng số tiền vẫn được tìm thấy và đứng đầu; đếm đủ phần còn lại")
+def _but_toan_cho_khong_cat():
+	from vagabond import sao_ke_cho as S
+
+	# Mới trước, cũ sau, như câu hỏi của màn. Bút toán thứ 450 (cũ nhất) là cái đúng số tiền.
+	jes = [{"name": "PKT-%04d" % i, "posting_date": "2026-11-%02d" % (30 - i % 28), "tien": 1000.0 + i} for i in range(1, 450)]
+	jes.append({"name": "PKT-0450", "posting_date": "2026-11-02", "tien": 200000000.0})
+	g = {"name": "SK-MAU", "bank_account": "MB-MAU", "deposit": 200000000.0, "withdrawal": 0, "unallocated_amount": 200000000.0,
+		"docstatus": 1, "date": "2026-11-10"}
+	he = _HeGia(sao_ke=[g], but_toan=jes)
+	with um.patch.object(S, "frappe", he), um.patch.object(B, "frappe", he), um.patch.object(bt, "_kiem", lambda *a, **k: None), \
+			um.patch.object(B, "_tk_ngan_hang", lambda: TK), um.patch.object(B, "_lien_ket", lambda ds: []):
+		kq = S.but_toan_cho("SK-MAU")
+	la("bút toán đúng số tiền đứng đầu dù là cái thứ 450", (kq["rows"][0]["ma"], kq["rows"][0]["dung_tien"]), ("PKT-0450", 1))
+	la("bày 60, báo còn 390, không rơi bút toán nào", (len(kq["rows"]), kq["con_nua"]), (60, 390))
 
 
 @ca("v716 màn Bút toán (khối Sao kê ngân hàng, chip danh sách, mẫu chuyển tiền) và màn Sao kê chưa có chứng từ chạy thật trong DOM giả (hanh_vi/sao_ke_716.js)")

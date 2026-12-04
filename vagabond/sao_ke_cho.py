@@ -161,22 +161,30 @@ def but_toan_cho(giao_dich):
 	con = flt(g.unallocated_amount)
 	if not tk or g.docstatus != 1:
 		return {"rows": [], "con": con, "tk": tk or ""}
+	# Codex #654 (cùng loại với trần 20 dòng của gợi ý): KHÔNG cắt số bút toán trước khi tính phần
+	# còn chưa gắn, không thì bút toán cũ đúng số tiền rơi khỏi danh sách. Mỗi bảng đọc MỘT lần
+	# cho cả danh sách, không mở từng bút toán.
 	ten = frappe.db.sql_list("""select distinct a.parent from `tabJournal Entry Account` a
 		join `tabJournal Entry` j on j.name = a.parent
 		where a.account = %s and j.docstatus = 1 and j.posting_date >= %s
-		order by j.posting_date desc, j.name desc limit 400""", (tk, tcc.MOC_NHAC))
+		order by j.posting_date desc, j.name desc""", (tk, tcc.MOC_NHAC))
 	rows = []
 	if ten:
-		tk_nh = bsk._tk_ngan_hang()
-		lk = {}
+		tk_nh = {tk: (bsk._tk_ngan_hang().get(tk) or {})}
+		dong, lk = {}, {}
+		# Từng dòng, không gộp trong SQL: phia_ngan_hang cộng trị tuyệt đối từng dòng như lõi.
+		for r in frappe.db.sql("""select parent, account, debit_in_account_currency as no,
+				credit_in_account_currency as co from `tabJournal Entry Account`
+			where parenttype = 'Journal Entry' and parent in %(ten)s and account = %(tk)s
+			order by parent, idx""", {"ten": tuple(ten), "tk": tk}, as_dict=True):
+			dong.setdefault(r["parent"], []).append({"tk": r["account"], "no": r["no"], "co": r["co"]})
 		for x in bsk._lien_ket(ten):
 			lk.setdefault(x["je"], []).append(x)
 		for j in frappe.get_all("Journal Entry", filters={"name": ["in", ten]},
 				fields=["name", "posting_date", "user_remark", "title", "vgb_cap_ung_bt", bs.O_BO], limit_page_length=0):
 			if j.get("vgb_cap_ung_bt") or j.get(bs.O_BO):
 				continue
-			d = frappe.get_doc("Journal Entry", j["name"])
-			for p in bsk._phia(d, tk_nh, lk.get(j["name"]) or []):
+			for p in bsk.gop_da_gan(bsk.phia_ngan_hang(dong.get(j["name"]) or [], tk_nh), lk.get(j["name"]) or [], True):
 				if p["tk"] == tk and p["chieu"] == chieu and p["trang_thai"] in (bsk.CHUA, bsk.MOT_PHAN):
 					rows.append({"ma": j["name"], "ngay": str(j["posting_date"]), "con": p["con"],
 						"dien_giai": j.get("user_remark") or j.get("title") or j["name"],
