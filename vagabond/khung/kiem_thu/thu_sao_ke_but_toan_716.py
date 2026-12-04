@@ -183,6 +183,15 @@ def _mot_nguon():
 	dung("gắn: khoá dòng sao kê rồi khoá bút toán, rồi mới đọc và kiểm", g.index("_khoa_bt(") < g.index("for_update=True") < g.index("_phia_cua(d, tk)") < g.index("kiem_chon("))
 	dung("gắn: phần còn dùng được đọc trong khoá", "bs.con_lai(g, d, khoa=True)" in g)
 	dung("gắn và bỏ gắn chỉ nhận POST", b.count('@frappe.whitelist(methods=["POST"])') == 2)
+	# Codex #654: tài khoản ngân hàng công ty đọc ở MỘT hàm, để ca bench thay được bằng tài khoản của ca.
+	btp = (GOC / "vagabond" / "but_toan.py").read_text()
+	la("ba tệp của bản này: chỉ sao_ke_cho.bank_account_cong_ty tự đọc bảng Bank Account theo tài khoản công ty",
+		[t.count('"is_company_account"') for t in (sk, b, btp)], [1, 0, 0])
+	dung("khối sao kê của bút toán và mẫu chuyển tiền gọi hàm chung", "sao_ke_cho.bank_account_cong_ty()" in b and "sao_ke_cho.bank_account_cong_ty()" in btp)
+	kt = (GOC / "vagabond" / "khung" / "kiem_that" / "thu_sao_ke_but_toan_716.py").read_text()
+	dung("ca bench thay ba nguồn đọc toàn hệ và chốt không nguồn nào bị gọi", all(x in kt for x in (
+		'um.patch.object(sao_ke_cho, "bank_account_cong_ty"', 'um.patch.object(ban_hang, "_gd_co_chu_toan_he"',
+		'um.patch.object(doi_soat_ck, "bang_dau_he"', 'la("không nguồn toàn hệ nào bị gọi trong ca", self.ngoai, [])')))
 
 
 @ca("v716 màn Bút toán (khối Sao kê ngân hàng, chip danh sách, mẫu chuyển tiền) và màn Sao kê chưa có chứng từ chạy thật trong DOM giả (hanh_vi/sao_ke_716.js)")

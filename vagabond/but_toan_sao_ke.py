@@ -252,12 +252,12 @@ def _tk_ngan_hang():
 	doi_soat_sepay.tai_khoan_duoc_khop) mới gắn được. Tài khoản ngân hàng của
 	nhà cung cấp, khách nằm chung bảng Bank Account nên phải lọc is_company_account."""
 	from vagabond import doi_soat_sepay as dss
+	from vagabond import sao_ke_cho
 
 	nhan, chip, _ = dss.nhan_tai_khoan()
 	gon = {t["ma"]: t["nhan"] for t in chip}
 	ra = {}
-	rows = frappe.get_all("Bank Account", filters={"is_company_account": 1},
-		fields=["name", "account"], order_by="name", limit_page_length=0)
+	rows = sao_ke_cho.bank_account_cong_ty()
 	# Lõi chỉ đối chiếu chứng từ trên tài khoản sổ cái LOẠI Bank; tài khoản khai loại khác thì
 	# coi như không đồng bộ, không mời gắn rồi để lõi từ chối bằng một câu tiếng Anh.
 	la_bank = set(frappe.get_all("Account", filters={"name": ["in", sorted({r["account"] for r in rows if r.get("account")}) or [""]],

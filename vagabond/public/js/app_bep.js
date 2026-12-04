@@ -46109,7 +46109,9 @@ function btSaoKeGan(k, d) {
       var ten = el.getAttribute('data-btbo');
       if (!await confirmSheet('Bỏ gắn sao kê', 'Bỏ gắn dòng sao kê ' + money(Number(el.getAttribute('data-btbotien') || 0)) + ' đ khỏi bút toán ' + d.ma + '? Bút toán giữ nguyên. Dòng sao kê trở lại danh sách chưa có chứng từ và tin 08:00 sẽ nhắc lại.', 'Bỏ gắn', true)) return;
       busy(true);
-      try { var kq = await api('vagabond.but_toan_sao_ke.bo_gan', { ma: d.ma, giao_dich: ten }); busy(false); toast(kq.loi_nhan, 5000); }
+      /* Codex #654: bỏ gắn xong thì dấu "đã gắn trong phiên" của dòng này phải mất, không thì màn Sao kê
+         chưa có chứng từ vẫn báo Đã gắn và giấu hai nút. */
+      try { var kq = await api('vagabond.but_toan_sao_ke.bo_gan', { ma: d.ma, giao_dich: ten }); busy(false); delete skcDaGan[ten]; toast(kq.loi_nhan, 5000); }
       catch (er) { busy(false); return baoTin((er && er.message) || 'Chưa bỏ gắn được. Tải lại bút toán rồi thử lại.'); }
       mo();
     };
@@ -46200,6 +46202,9 @@ async function scrSaoKeCho() {
   if (luot !== scrSaoKeCho.luot) return;
   skcKq = kq;
   var rows = kq.rows || [], dc = kq.dem_chieu || {}, tong = kq.tong || {};
+  /* Codex #654: máy chủ vừa trả dòng này là còn tiền chưa có chứng từ (bỏ gắn ở chỗ khác, hoặc mới gắn
+     một phần), nên dấu trong phiên nhường cho máy chủ. */
+  rows.forEach(function (r) { delete skcDaGan[r.name]; });
   var dangLoc = !!(skcLoc.chieu || skcLoc.nhom || skcLoc.so_ngay || skcLoc.tim);
 
   var html = '<div class="card" style="padding:12px 14px"><input class="tin" type="search" id="skcQ" aria-label="Tìm sao kê" placeholder="Tìm nội dung hoặc số tiền" value="' + h(skcLoc.tim) + '" style="margin:0;text-align:left;font-size:15px;font-weight:400;padding:0 14px;min-height:44px"></div>';

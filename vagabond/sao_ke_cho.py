@@ -105,6 +105,17 @@ def _quyen():
 	bt._kiem(bt.QUYEN_XEM, "xem sao kê chưa có chứng từ")
 
 
+def bank_account_cong_ty():
+	"""Mọi Bank Account của công ty (bảng này chứa cả tài khoản nhà cung cấp, khách).
+
+	MỘT chỗ đọc cho khối Sao kê ngân hàng của bút toán, màn Sao kê chưa có chứng từ và mẫu
+	Chuyển tiền giữa hai tài khoản ngân hàng. Ca bench thay hàm này bằng tài khoản của riêng ca
+	(Codex #654), nên không nơi nào được tự đọc bảng Bank Account theo is_company_account."""
+	return frappe.get_all("Bank Account", filters={"is_company_account": 1},
+		fields=["name", "account", "bank", "bank_account_no", "disabled", "company"],
+		order_by="name", limit_page_length=0)
+
+
 def _nhan_tk():
 	"""{Bank Account: (nhãn gọn, tài khoản sổ cái)} của tài khoản công ty."""
 	from vagabond import doi_soat_sepay as dss
@@ -112,8 +123,7 @@ def _nhan_tk():
 	nhan, chip, _ = dss.nhan_tai_khoan()
 	gon = {t["ma"]: t["nhan"] for t in chip}
 	ra = {}
-	for r in frappe.get_all("Bank Account", filters={"is_company_account": 1}, fields=["name", "account"],
-			limit_page_length=0):
+	for r in bank_account_cong_ty():
 		ra[r["name"]] = (gon.get(r["name"]) or nhan.get(r["name"]) or "Tài khoản công ty", r.get("account") or "")
 	return ra
 

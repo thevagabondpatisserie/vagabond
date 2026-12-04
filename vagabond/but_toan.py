@@ -266,11 +266,12 @@ def danh_sach_mau():
 def _tk_ngan_hang_cty(cty):
 	"""v716: tai khoan so cai cua cac tai khoan ngan hang CONG TY, cho mau "Chuyen tien giua
 	hai tai khoan ngan hang". Bank Account chua ca tai khoan nha cung cap, khach: loc is_company_account."""
+	from vagabond import sao_ke_cho
+
 	ra, da = [], set()
-	for r in frappe.get_all("Bank Account", filters={"is_company_account": 1, "disabled": 0, "company": cty},
-			fields=["name", "account", "bank", "bank_account_no"], order_by="name", limit_page_length=0):
+	for r in sao_ke_cho.bank_account_cong_ty():
 		tk = r.get("account")
-		if not tk or tk in da:
+		if r.get("disabled") or r.get("company") != cty or not tk or tk in da:
 			continue
 		a = frappe.db.get_value("Account", tk, ["account_number", "account_name", "is_group", "disabled"], as_dict=True)
 		if not a or a.is_group or a.disabled:

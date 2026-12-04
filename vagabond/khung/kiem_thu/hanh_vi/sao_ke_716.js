@@ -304,6 +304,29 @@ function DONG(name, tien, them) {
     dung('về màn dòng sao kê, thấy Đã gắn', m.g.S.stack.length === 2 && chu(m.khung).indexOf('Đã gắn vào bút toán PKT-MAU-00219') >= 0);
   });
 
+  await ca('gắn từ màn Sao kê chưa có chứng từ rồi mở bút toán bấm Bỏ gắn: dòng sao kê mở lại có đủ hai nút, gắn lại được ngay (Codex #654)', async function () {
+    var da = PHIA({ trang_thai: 'du', da_gan: 200000000, con: 0, gan_duoc: 0, gan: [{ name: 'BT-MAU-1', ngay: '2026-11-10', tien: 200000000, mo_ta: 'NOI DUNG MAU', bo_duoc: 1 }] });
+    TRA = { 'vagabond.sao_ke_cho.danh_sach': SK, 'vagabond.but_toan_sao_ke.gan': { ok: 1, loi_nhan: 'Đã gắn' },
+      'vagabond.but_toan_sao_ke.bo_gan': { ok: 1, loi_nhan: 'Đã bỏ gắn' }, 'vagabond.but_toan.xem': BT({ phia: [da], tom_tat: 'du', ghi_chu: '' }),
+      'vagabond.sao_ke_cho.but_toan_cho': { con: 200000000, tk: MB, con_nua: 0, rows: [{ ma: 'PKT-MAU-00219', ngay: '2026-11-10', con: 200000000, dien_giai: 'Chuyển tiền nội bộ mẫu', dung_tien: 1 }] } };
+    var m = dungMoi();
+    await m.g.go(m.g.scrSaoKeCho); await tick();
+    bam(m.khung.querySelectorAll('[data-skc]')[0]); await tick();
+    bam(m.tai.getElementById('skcGan')); await tick(); await tick();
+    bam(m.khung.querySelectorAll('[data-skcbt]')[0]); await tick(); await tick(); await tick();
+    dung('đã gắn', chu(m.khung).indexOf('Đã gắn vào bút toán PKT-MAU-00219') >= 0);
+    bam(m.tai.getElementById('skcXemBt')); await tick(); await tick();
+    bam(q(m, '[data-btbo]')); await tick(); await tick(); await tick();
+    bang('đã gọi bỏ gắn', goiCua(m, 'vagabond.but_toan_sao_ke.bo_gan').map(function (x) { return x.ts.giao_dich; }), ['BT-MAU-1']);
+    m.g.back(); await tick(); await tick();
+    dung('màn dòng sao kê hết báo Đã gắn, có lại hai nút', chu(m.khung).indexOf('Đã gắn vào bút toán') < 0 && !!m.tai.getElementById('skcLap') && !!m.tai.getElementById('skcGan'));
+    /* Dấu trong phiên còn sót (bỏ gắn ở máy khác, ở Desk): danh sách tải mới còn dòng đó thì dấu phải nhường. */
+    m.g.skcDaGan['BT-MAU-1'] = 'PKT-MAU-00219';
+    m.g.back(); await tick(); await tick();
+    bam(m.khung.querySelectorAll('[data-skc]')[0]); await tick();
+    dung('danh sách tải mới còn dòng này thì mở ra vẫn có hai nút', !!m.tai.getElementById('skcLap') && !!m.tai.getElementById('skcGan'));
+  });
+
   await ca('màn Sao kê chưa có chứng từ: lượt đọc cũ trả lời muộn không vẽ đè lượt mới; đọc lỗi nói cách thử lại; hết việc thì báo đã đủ chứng từ', async function () {
     var cho = [];
     var m = dungMoi();
