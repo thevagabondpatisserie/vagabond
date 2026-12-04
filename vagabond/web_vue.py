@@ -143,6 +143,17 @@ def seo_banh(mien="order.thevagabondpatisserie.com", duong="/"):
         s = mua_vu_web.seo_trang_mua()
         tieu_de, mo_ta = s.get('title') or tieu_de, s.get('description') or mo_ta
         h1 = s.get('h1') or ''
+    # v714 (anh Việt 04/12/2026): in sẵn nội dung màn In season (tên mùa, hạn đặt, các
+    # thẻ bánh có tên, giá, ảnh, link) cho máy không chạy JS. Chỉ trang /in-season, chỉ
+    # khi công tắc ở Cài đặt bật; rỗng thì trang chạy như cũ. Nạp ngay tại đây vì các
+    # ca cũ nạp riêng hàm này.
+    in_san = ''
+    if d == '/in-season':
+        try:
+            from vagabond import in_san_web
+            in_san = in_san_web.in_season() or ''
+        except Exception:
+            in_san = ''
     # Trang một bánh của mùa (/in-season/<mã hoặc khoá thẻ>): tiêu đề, mô tả riêng
     # của bánh đó và canonical về trang /mon/<mã>, để Google không coi các trang
     # này là trùng nhau. Không tìm ra bánh thì giữ chữ của mùa và đường của chính trang.
@@ -168,7 +179,9 @@ def seo_banh(mien="order.thevagabondpatisserie.com", duong="/"):
             'image': anh,
             'title': tieu_de,
             'h1': h1,
-            'h1_html': h1_html,
+            # Đã in sẵn cả màn thì tên mùa khách thấy chính là H1, không in thêm H1 ẩn.
+            'h1_html': in_san or h1_html,
+            'in_san': 1 if in_san else 0,
             'url': url,
             'ld_json': du_lieu_cau_truc(goc, goc + SEO_ANH)}
 

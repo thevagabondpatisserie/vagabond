@@ -1291,6 +1291,56 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
       assert.deepEqual(loi,[]); await c.close();
     }
   });
+  await test('F67 v714 in sẵn màn In season: máy không chạy JS đọc được tên mùa, bánh, giá, link; Vue dựng xong bố cục và chữ y nguyên; mạng chậm không chớp',async()=>{
+    const DO=()=>{const r=s=>{const e=document.querySelector(s);if(!e)return null;const b=e.getBoundingClientRect();return [Math.round(b.left),Math.round(b.top),Math.round(b.width),Math.round(b.height)];};
+      const o={};['header .hd','header .logo','header .dich-vu','#ngayBan','.vanh-khung','#muaSo','#muaTen','#muaHan','#muaLuat','#muaLuoi'].forEach(k=>{o[k]=r(k);});
+      document.querySelectorAll('#muaLuoi .card').forEach((c,i)=>['','.ph','.tagline','.c-name','.c-price','.c-sizes','.c-go'].forEach(k=>{const e=k?c.querySelector(k):c;const b=e.getBoundingClientRect();o['the'+i+k]=[Math.round(b.left),Math.round(b.top),Math.round(b.width),Math.round(b.height)];}));
+      o.chu=[...document.querySelectorAll('header .wrap, #ngayBan, #season .mua-hd, #muaLuoi .card')].map(x=>x.innerText.replace(/\s+/g,' ').trim());
+      o.ngang=document.documentElement.scrollWidth; return o;};
+    const dia=url+'/web_moi/banh?in_san=1&vgb_mua=noel#/in-season';
+    for (const [w,h] of [[390,844],[768,1024],[1440,900]]) {
+      const may=await browser.newContext({viewport:{width:w,height:h},timezoneId:'Asia/Ho_Chi_Minh',javaScriptEnabled:false});
+      await may.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+      const pm=await may.newPage(); await pm.goto(dia); await pm.locator('#muaLuoi .card').first().waitFor();
+      await pm.waitForFunction(()=>[...document.querySelectorAll('#muaLuoi img')].every(i=>i.complete));
+      const truoc=await pm.evaluate(DO);
+      if (w===390) {
+        assert.equal(await pm.locator('h1').count(),1,'đúng một H1, là tên mùa khách thấy');
+        assert.equal((await pm.locator('h1').innerText()).toLowerCase(),'giáng sinh (thử)');
+        assert.deepEqual(await pm.locator('#muaLuoi a.card').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),
+          ['/in-season/NOELBU01','/in-season/classic-panettone','/in-season/saigonettone','/in-season/NOELKH01'],'mỗi thẻ là một đường link tới trang bánh');
+        assert.deepEqual(await pm.locator('nav.vanh-ds a').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),['/','/dat-truoc','/in-season','/uu-dai','/tuyen-dung']);
+        assert.ok((await pm.locator('#muaLuoi img').evaluateAll(a=>a.every(x=>x.getAttribute('alt')))),'ảnh có tên bánh');
+        assert.match(await pm.locator('#muaLuoi').innerText(),/1\.600\.000 đ/);
+      }
+      await may.close();
+      const c=await browser.newContext({viewport:{width:w,height:h},timezoneId:'Asia/Ho_Chi_Minh'});
+      await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+      await c.route('**/api/method/vagabond.mua_vu.hang_theo_mua*',r=>r.continue({url:url+'/api/method/vagabond.mua_vu.hang_theo_mua?vgb_mua=noel'}));
+      const p=await c.newPage(); const loi=[]; p.on('pageerror',e=>loi.push(e.message));
+      await p.goto(dia); await p.locator('.vanh svg').first().waitFor(); await p.locator('#muaLuoi button.card').first().waitFor();
+      await p.waitForFunction(()=>[...document.querySelectorAll('#muaLuoi img')].every(i=>i.complete));
+      assert.deepEqual(await p.evaluate(DO),truoc,'bố cục và chữ sau khi Vue dựng trùng bản in sẵn ở '+w+' px');
+      assert.equal(await p.locator('#vgb-in-san').count(),0,'Vue dựng xong thì bản in sẵn đã được thay');
+      assert.deepEqual(loi,[]); await c.close();
+    }
+    /* Mạng chậm 1,2 giây: thẻ bánh in sẵn không được biến mất rồi hiện lại. */
+    const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh'});
+    await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+    await c.route('**/api/method/**',async r=>{await new Promise(x=>setTimeout(x,1200));
+      return /hang_theo_mua/.test(r.request().url())?r.continue({url:url+'/api/method/vagabond.mua_vu.hang_theo_mua?vgb_mua=noel'}):r.continue();});
+    const p=await c.newPage();
+    await p.addInitScript(()=>{window.__n=[];const ghi=()=>{const a=document.getElementById('app');if(!a)return;const k=a.querySelectorAll('#muaLuoi .card').length+':'+((a.querySelector('#muaTen')||{}).textContent||'-');if(window.__n[window.__n.length-1]!==k)window.__n.push(k);};
+      new MutationObserver(ghi).observe(document,{childList:true,subtree:true,characterData:true});});
+    await p.goto(dia); await p.locator('.vanh svg').first().waitFor(); await p.waitForTimeout(2500);
+    assert.deepEqual(await p.evaluate(()=>window.__n),['4:Giáng sinh (thử)'],'từ lúc in sẵn tới lúc số mới về, lúc nào cũng đủ 4 thẻ và đúng tên mùa');
+    await c.close();
+    /* Công tắc tắt (không có ?in_san=1): trang như cũ, #app trống trước khi Vue dựng. */
+    const cu=await browser.newContext({viewport:{width:390,height:844},javaScriptEnabled:false});
+    const pc=await cu.newPage(); await pc.goto(url+'/web_moi/banh#/in-season');
+    assert.equal((await pc.locator('#app').innerHTML()).trim(),'','tắt thì không in gì');
+    await cu.close();
+  });
   assert.deepEqual(errors,[]);
   console.log(`${passed} ca DOM đạt`);
 } finally {if(browser)await browser.close();server.kill();}})().catch(e=>{console.error(e);process.exitCode=1;});

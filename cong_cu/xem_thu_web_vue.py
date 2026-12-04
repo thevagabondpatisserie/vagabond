@@ -365,7 +365,15 @@ class Xu(BaseHTTPRequestHandler):
 			# sự kiện vẫn nằm trong window.dataLayer để ca DOM đọc.
 			s = s.replace('{{ vgb_ga_head or "" }}', the_ga_thu())
 			# v712: dòng H1 máy chủ in sẵn trong #app; trang thử để trống như trước.
-			s = s.replace('{{ seo.h1_html or "" }}', '')
+			# v714: thêm ?in_san=1 thì trang thử in sẵn màn In season bằng ĐÚNG hàm của máy chủ
+			# (in_san_web.html_mua) trên mùa giả, để chụp ảnh và ca DOM so trước, sau khi Vue dựng.
+			san = ''
+			if 'in_san=1' in (q or ''):
+				if str(GOC) not in sys.path:
+					sys.path.insert(0, str(GOC))
+				from vagabond.in_san_web import html_mua
+				san = html_mua(mua_noel() if (os.environ.get('VGB_MUA') == 'noel' or 'vgb_mua=noel' in q) else MUA, noi_dung())
+			s = s.replace('{{ seo.h1_html or "" }}', san)
 			return self.gui(200, 'text/html; charset=utf-8', s)
 		if duong == '/ung-tuyen':
 			s = (GOC / 'vagabond/www/ung-tuyen.html').read_text().replace('{{ csrf_token }}', 'thu')

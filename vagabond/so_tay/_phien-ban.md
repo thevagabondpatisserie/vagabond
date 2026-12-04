@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v714
+- Trang bánh theo mùa: in sẵn nội dung cho Google, Bing và trợ lý AI
+
 ## v713
 - Cài đặt nhân sự: một ô, tìm nhanh theo nhóm
 - Báo cáo nhân sự tổng quan
