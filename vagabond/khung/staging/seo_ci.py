@@ -19,8 +19,9 @@ def chay():
         raise RuntimeError('Site CI bị coi là site thật, IndexNow sẽ gửi ra ngoài.')
     frappe.db.set_single_value('Vagabond Settings', 'indexnow_khoa', KHOA_THU)
     frappe.db.set_single_value('Vagabond Settings', 'indexnow_bat', 1)
-    # Preview phát trang khách như site thật: trang đặt bánh bản mới và in sẵn nội dung đều bật.
-    for o in ('web_ban_vue', 'web_in_san'):
+    # Preview phát trang khách như site thật: trang đặt bánh bản mới, in sẵn nội dung và tên miền chính đều bật
+    # (site .localhost vẫn không bao giờ là site thật, xem indexnow.la_site_that).
+    for o in ('web_ban_vue', 'web_in_san', 'web_ten_mien_chinh'):
         if frappe.get_meta('Vagabond Settings').has_field(o):
             frappe.db.set_single_value('Vagabond Settings', o, 1)
     frappe.db.commit()

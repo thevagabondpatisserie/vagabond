@@ -1598,7 +1598,7 @@
    "label": "Bật IndexNow cho Bing"
   },
   {
-   "description": "Khoá này công khai theo chuẩn IndexNow, không phải mật khẩu: máy chủ phát nó tại thevagabondpatisserie.com/<khoá>.txt để Bing đối chiếu. Bấm Tạo khoá IndexNow để máy tự sinh.",
+   "description": "Khoá này công khai theo chuẩn IndexNow, không phải mật khẩu: máy chủ phát nó tại thevagabondpatisserie.com/[khoá].txt để Bing đối chiếu. Bấm Tạo khoá IndexNow để máy tự sinh.",
    "fieldname": "indexnow_khoa",
    "fieldtype": "Data",
    "label": "Khoá IndexNow"
