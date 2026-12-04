@@ -1,4 +1,4 @@
-"""v716 trên ERPNext thật: gắn dòng sao kê cho bút toán tay, bỏ gắn, và màn Sao kê chưa có chứng từ.
+"""v718 trên ERPNext thật: gắn dòng sao kê cho bút toán tay, bỏ gắn, và màn Sao kê chưa có chứng từ.
 
 Bản giả không thấy được cách lõi phân bổ một bút toán chạm HAI tài khoản ngân hàng vào dòng sao
 kê của từng tài khoản (allocate_payment_entries đọc sổ cái), cũng không thấy lõi gỡ phần đối
@@ -12,7 +12,7 @@ TOÀN HỆ; `_DongBo` thay cả ba bằng nguồn của riêng ca và ghi lại 
     thu chi của cả hệ): trả theo bảng của ca, và chỉ nhận dòng sao kê thuộc tài khoản của ca;
   - bảng tài khoản ảo của điểm bán (doi_soat_ck.bang_dau_he): bảng rỗng.
 Ra khỏi `_DongBo`, ca chốt "không nguồn toàn hệ nào bị gọi". Luật "đã có chủ thì chặn" có ca
-thuần riêng (thu_sao_ke_but_toan_716.py); ở đây chỉ kiểm cửa gắn dừng cả lượt khi nguồn báo có chủ.
+thuần riêng (thu_sao_ke_but_toan_718.py); ở đây chỉ kiểm cửa gắn dừng cả lượt khi nguồn báo có chủ.
 
 Cổng kế toán (H10.5): gắn sao kê KHÔNG ghi sổ. Ca đối chiếu sổ cái của bút toán trước và sau khi
 gắn, bỏ gắn: đúng tài khoản, đúng chiều Nợ/Có, đúng số tiền, không thêm bớt dòng nào. Bút toán do
@@ -91,18 +91,18 @@ class _DongBo(object):
 			la("không nguồn toàn hệ nào bị gọi trong ca", self.ngoai, [])
 
 
-def _sao_ke(ba, vao=0, ra=0, noi_dung="KIEM THAT 716"):
+def _sao_ke(ba, vao=0, ra=0, noi_dung="KIEM THAT 718"):
 	g = frappe.get_doc({"doctype": "Bank Transaction", "date": today(), "bank_account": ba.name,
 		"deposit": vao, "withdrawal": ra, "currency": "VND", "description": noi_dung,
-		"reference_number": "KIEM-716-" + frappe.generate_hash(length=7),
-		"transaction_id": "KIEM-716-" + frappe.generate_hash(length=12)})
+		"reference_number": "KIEM-718-" + frappe.generate_hash(length=7),
+		"transaction_id": "KIEM-718-" + frappe.generate_hash(length=12)})
 	g.insert(ignore_permissions=True)
 	_DA_TAO.append((g.doctype, g.name))
 	g.submit()
 	return g
 
 
-def _but_toan(tk_no, tk_co, tien, dien_giai="Chuyển tiền giữa hai tài khoản KIEM THAT 716"):
+def _but_toan(tk_no, tk_co, tien, dien_giai="Chuyển tiền giữa hai tài khoản KIEM THAT 718"):
 	d = frappe.get_doc({"doctype": "Journal Entry", "voucher_type": "Journal Entry", "company": cong_ty(),
 		"posting_date": today(), "user_remark": dien_giai, "accounts": [
 			{"account": tk_no, "debit_in_account_currency": tien, "credit_in_account_currency": 0},
@@ -139,12 +139,12 @@ def _nem(nhan, ham, co_chu):
 	dung(nhan + ": phải bị chặn", False)
 
 
-@ca("v716 bench: bút toán chuyển tiền giữa hai tài khoản gắn vào dòng sao kê tiền vào; gợi ý đúng một dòng; sổ cái giữ nguyên; bấm lại không gắn đôi; bỏ gắn trả dòng về")
+@ca("v718 bench: bút toán chuyển tiền giữa hai tài khoản gắn vào dòng sao kê tiền vào; gợi ý đúng một dòng; sổ cái giữ nguyên; bấm lại không gắn đôi; bỏ gắn trả dòng về")
 def _gan_va_bo():
 	a, b = _hai_tk()
 	with _DongBo([a], [a, b]):
 		je = _but_toan(a.account, b.account, 200000000)
-		g = _sao_ke(a, vao=200000000, noi_dung="CHUYEN TIEN NOI BO KIEM THAT 716")
+		g = _sao_ke(a, vao=200000000, noi_dung="CHUYEN TIEN NOI BO KIEM THAT 718")
 		khac = _doi_chieu_khac([g.name])
 		gl = _so_cai(je.name)
 		la("sổ cái bút toán: Nợ tài khoản nhận, Có tài khoản chuyển", gl, sorted([(a.account, 200000000.0, 0.0), (b.account, 0.0, 200000000.0)]))
@@ -190,13 +190,13 @@ def _gan_va_bo():
 		la("đối chiếu của dòng sao kê ngoài ca giữ nguyên", _doi_chieu_khac([g.name]), khac)
 
 
-@ca("v716 bench: tiền ra tách hai lệnh ngân hàng, dòng lớn hơn chỉ lấy phần cần; sai tổng, sai chiều, dòng đã có chủ thì dừng cả lượt, không gắn dở")
+@ca("v718 bench: tiền ra tách hai lệnh ngân hàng, dòng lớn hơn chỉ lấy phần cần; sai tổng, sai chiều, dòng đã có chủ thì dừng cả lượt, không gắn dở")
 def _tach_lenh_va_chan():
 	a, b = _hai_tk()
 	with _DongBo([a], [a, b]) as cl:
 		je = _but_toan(b.account, a.account, 100000)
-		g1, g2 = _sao_ke(a, ra=60000, noi_dung="LENH A KIEM THAT 716"), _sao_ke(a, ra=70000, noi_dung="LENH B KIEM THAT 716")
-		gv = _sao_ke(a, vao=100000, noi_dung="TIEN VAO KIEM THAT 716")
+		g1, g2 = _sao_ke(a, ra=60000, noi_dung="LENH A KIEM THAT 718"), _sao_ke(a, ra=70000, noi_dung="LENH B KIEM THAT 718")
+		gv = _sao_ke(a, vao=100000, noi_dung="TIEN VAO KIEM THAT 718")
 		khac = _doi_chieu_khac([g1.name, g2.name, gv.name])
 		gl = _so_cai(je.name)
 		sk = bsk.tinh(frappe.get_doc("Journal Entry", je.name))
@@ -223,7 +223,7 @@ def _tach_lenh_va_chan():
 		la("đối chiếu của dòng sao kê ngoài ca giữ nguyên", _doi_chieu_khac([g1.name, g2.name, gv.name]), khac)
 
 
-@ca("v716 bench: huỷ bút toán ở màn Bút toán thì lõi gỡ dòng sao kê đã gắn, dòng trở lại danh sách chưa có chứng từ; bút toán nháp không gắn được")
+@ca("v718 bench: huỷ bút toán ở màn Bút toán thì lõi gỡ dòng sao kê đã gắn, dòng trở lại danh sách chưa có chứng từ; bút toán nháp không gắn được")
 def _huy_va_nhap():
 	a, b = _hai_tk()
 	with _DongBo([a], [a, b]):
@@ -231,13 +231,13 @@ def _huy_va_nhap():
 		g = _sao_ke(a, vao=3210000)
 		bsk.gan(je.name, a.account, json.dumps([{"name": g.name, "phan_bo": 3210000}]))
 		la("đã gắn", flt(_lien_ket(g, je.name)[0].unallocated_amount), 0.0)
-		bt.huy(je.name, "Kiểm thật 716: huỷ để xem dòng sao kê có rời ra")
+		bt.huy(je.name, "Kiểm thật 718: huỷ để xem dòng sao kê có rời ra")
 		g2, dong = _lien_ket(g, je.name)
 		la("huỷ bút toán: hết liên kết, dòng sao kê trả đủ tiền", (len(dong), flt(g2.unallocated_amount)), (0, 3210000.0))
 		dung("dòng trở lại tin 08:00 và màn", g.name in [x["ten"] for x in sao_ke_cho.tien_vao(0, {a.name})])
 		la("bút toán đã huỷ không còn khối sao kê", bsk.tinh(frappe.get_doc("Journal Entry", je.name)), None)
 		nhap = frappe.get_doc({"doctype": "Journal Entry", "voucher_type": "Journal Entry", "company": cong_ty(), "posting_date": today(),
-			"user_remark": "Nháp KIEM THAT 716", "accounts": [
+			"user_remark": "Nháp KIEM THAT 718", "accounts": [
 				{"account": a.account, "debit_in_account_currency": 3210000}, {"account": b.account, "credit_in_account_currency": 3210000}]})
 		nhap.insert(ignore_permissions=True)
 		_DA_TAO.append((nhap.doctype, nhap.name))
@@ -245,13 +245,13 @@ def _huy_va_nhap():
 		la("nháp: không gắn dòng nào", len(_lien_ket(g, nhap.name)[1]), 0)
 
 
-@ca("v716 bench: màn Sao kê chưa có chứng từ bày đúng khoản của ca với nhóm việc của tin 08:00, đếm chip theo chiều; mẫu chuyển tiền thấy tài khoản ngân hàng công ty của ca")
+@ca("v718 bench: màn Sao kê chưa có chứng từ bày đúng khoản của ca với nhóm việc của tin 08:00, đếm chip theo chiều; mẫu chuyển tiền thấy tài khoản ngân hàng công ty của ca")
 def _man():
 	a, b = _hai_tk()
 	with _DongBo([a], [a, b]):
-		gv = _sao_ke(a, vao=200000000, noi_dung="CHUYEN TIEN NOI BO KIEM THAT 716")
-		gr = _sao_ke(a, ra=456000, noi_dung="RETAIL VISA KIEM THAT 716")
-		gb = _sao_ke(b, vao=999000, noi_dung="TAI KHOAN KHONG DONG BO KIEM THAT 716")
+		gv = _sao_ke(a, vao=200000000, noi_dung="CHUYEN TIEN NOI BO KIEM THAT 718")
+		gr = _sao_ke(a, ra=456000, noi_dung="RETAIL VISA KIEM THAT 718")
+		gb = _sao_ke(b, vao=999000, noi_dung="TAI KHOAN KHONG DONG BO KIEM THAT 718")
 		kq = sao_ke_cho.danh_sach()
 		cua_ca = {r["name"]: r for r in kq["rows"] if r["name"] in (gv.name, gr.name, gb.name)}
 		la("chỉ dòng của tài khoản chính đồng bộ", sorted(cua_ca), sorted([gv.name, gr.name]))

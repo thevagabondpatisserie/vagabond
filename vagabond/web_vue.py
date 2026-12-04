@@ -131,11 +131,24 @@ def seo_banh(mien="order.thevagabondpatisserie.com", duong="/"):
     d = "/" if d in ("", "banh") else "/" + d
     anh = goc + SEO_ANH
     mo_ta, tieu_de = SEO_MO_TA[:300], nhan.get('dat_banh_e7c59d5a1') or 'Đặt bánh · The Vagabond Pâtisserie'
+    # v715 (anh Việt 04/12/2026): trang chủ, đặt trước, ưu đãi, tuyển dụng có tiêu đề và mô tả
+    # riêng trên Google (trước dùng chung một câu). Chữ nằm trong sổ nhãn của Biên tập web
+    # (noi_dung_web.NHAN, khoá seo_td_*, seo_mt_*), Marketing sửa được; ô trống thì dùng câu mặc định.
+    khoa_seo = {'/': 'trang_chu', '/dat-truoc': 'dat_truoc', '/uu-dai': 'uu_dai', '/tuyen-dung': 'tuyen_dung'}.get(d)
+    if khoa_seo:
+        mac = getattr(noi_dung_web, 'NHAN', None) or {}
+        def _chu_seo(k):
+            v = nhan.get(k)
+            return v.strip() if isinstance(v, str) and v.strip() else ((mac.get(k) or {}).get('mac_dinh') or '')
+        tieu_de = _chu_seo('seo_td_' + khoa_seo) or tieu_de
+        mo_ta = _chu_seo('seo_mt_' + khoa_seo) or mo_ta
     # v712 (anh Việt 03/12/2026, Bing Webmaster báo ba trang thiếu H1): dòng H1 in sẵn
     # trong HTML máy chủ trả về. Trang dựng bằng JS nên máy không chạy JS trước giờ
     # không thấy H1 nào; khi JS chạy, tiêu đề của chính màn đó thay vào, giao diện không đổi.
     h1 = {'/': 'The Vagabond Pâtisserie, tiệm bánh ngọt thủ công tại Sài Gòn',
-          '/dat-truoc': 'Đặt bánh trước tại The Vagabond Pâtisserie'}.get(d, '')
+          '/dat-truoc': 'Đặt bánh trước tại The Vagabond Pâtisserie',
+          '/uu-dai': 'Ưu đãi tại The Vagabond Pâtisserie',
+          '/tuyen-dung': 'Tuyển dụng tại The Vagabond Pâtisserie'}.get(d, '')
     # v708 (anh Việt 02/12/2026): trang /in-season mang tiêu đề, mô tả của mùa đang
     # chạy (hai ô ở Mùa vụ), để Google hiện đúng "Bánh Giáng sinh..." thay cho "Đặt bánh".
     if d == '/in-season' or d.startswith('/in-season/'):
@@ -143,17 +156,16 @@ def seo_banh(mien="order.thevagabondpatisserie.com", duong="/"):
         s = mua_vu_web.seo_trang_mua()
         tieu_de, mo_ta = s.get('title') or tieu_de, s.get('description') or mo_ta
         h1 = s.get('h1') or ''
-    # v714 (anh Việt 04/12/2026): in sẵn nội dung màn In season (tên mùa, hạn đặt, các
-    # thẻ bánh có tên, giá, ảnh, link) cho máy không chạy JS. Chỉ trang /in-season, chỉ
-    # khi công tắc ở Cài đặt bật; rỗng thì trang chạy như cũ. Nạp ngay tại đây vì các
-    # ca cũ nạp riêng hàm này.
+    # v714, v715 (anh Việt 04/12/2026): in sẵn nội dung màn đang mở (bánh, giá, ảnh, link,
+    # ưu đãi, vị trí tuyển) cho máy không chạy JS. Chỉ khi công tắc ở Cài đặt bật và màn
+    # đó có bản in sẵn; rỗng thì trang chạy như cũ. Nạp ngay tại đây vì các ca cũ nạp
+    # riêng hàm này.
     in_san = ''
-    if d == '/in-season':
-        try:
-            from vagabond import in_san_web
-            in_san = in_san_web.in_season() or ''
-        except Exception:
-            in_san = ''
+    try:
+        from vagabond import in_san_web
+        in_san = in_san_web.trang(d) or ''
+    except Exception:
+        in_san = ''
     # Trang một bánh của mùa (/in-season/<mã hoặc khoá thẻ>): tiêu đề, mô tả riêng
     # của bánh đó và canonical về trang /mon/<mã>, để Google không coi các trang
     # này là trùng nhau. Không tìm ra bánh thì giữ chữ của mùa và đường của chính trang.

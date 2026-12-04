@@ -298,9 +298,9 @@ async function scrKhauHao() {
    Man nay khong bat chi Dung nho so hieu tai khoan doi ung. Chon dinh
    khoan mau theo viec that, may bay san cap No va Co, chi dien so tien. */
 var btChip = null, btTim = '', btDong = [], btMau = null, btNgay = null, btDienGiai = '';
-/* v716: hàng chip Sao kê ('' tất cả, 'chua', 'du') và hàng chip khoảng ngày của màn danh sách. */
+/* v718: hàng chip Sao kê ('' tất cả, 'chua', 'du') và hàng chip khoảng ngày của màn danh sách. */
 var btSaoKe = '', btSoNgay = 60;
-/* v716: bút toán đang lập TỪ một dòng sao kê (màn Sao kê chưa có chứng từ): {name, tk, tien, ngay}.
+/* v718: bút toán đang lập TỪ một dòng sao kê (màn Sao kê chưa có chứng từ): {name, tk, tien, ngay}.
    Lưu và ghi sổ xong thì gắn luôn dòng đó. Lập theo mẫu từ màn Bút toán thì là null. */
 var btTuSaoKe = null;
 
@@ -332,7 +332,7 @@ async function scrButToan() {
     return posChipNut('data-btc="' + x[0] + '"', x[1] + ' · ' + (x[2] || 0), (btChip || '') === x[0]);
   }).join('')) + '</div>';
 
-  /* v716: hàng chip thứ hai theo việc gắn sao kê ngân hàng, hàng thứ ba theo khoảng ngày (mục 2b.3). */
+  /* v718: hàng chip thứ hai theo việc gắn sao kê ngân hàng, hàng thứ ba theo khoảng ngày (mục 2b.3). */
   var CHIP_SK = [['', 'Mọi bút toán', null], ['chua', 'Chưa gắn sao kê', dem.chua_gan], ['du', 'Đã gắn sao kê', dem.da_gan]];
   html += '<div class="card" style="padding:10px 12px">' + kmHangChip(CHIP_SK.map(function (x) {
     return posChipNut('data-btsk="' + x[0] + '"', x[1] + (x[2] == null ? '' : ' · ' + (x[2] || 0)), btSaoKe === x[0]);
@@ -395,7 +395,7 @@ async function btChonMau() {
   if (!chon) return;
   btTuSaoKe = null;
   var m = (d.mau || []).filter(function (x) { return x.k === chon; })[0];
-  /* v716: mẫu Chuyển tiền giữa hai tài khoản ngân hàng. Hai tài khoản chọn từ danh sách tài khoản
+  /* v718: mẫu Chuyển tiền giữa hai tài khoản ngân hàng. Hai tài khoản chọn từ danh sách tài khoản
      ngân hàng công ty (máy chủ lọc), không gõ số hiệu. */
   if (m && +m.chon_ngan_hang) {
     var nh = d.tk_ngan_hang || [];
@@ -541,7 +541,7 @@ async function btGui(ghi) {
     busy(false); toast(kq.loi_nhan, 5000);
     var sk = btTuSaoKe;
     btDong = []; btMau = null; btTuSaoKe = null;
-    /* v716: bút toán lập từ một dòng sao kê và đã ghi sổ thì gắn luôn dòng đó. Gắn hỏng (ví dụ đã sửa
+    /* v718: bút toán lập từ một dòng sao kê và đã ghi sổ thì gắn luôn dòng đó. Gắn hỏng (ví dụ đã sửa
        số tiền khác dòng sao kê) không mất bút toán: báo rõ, màn bút toán vẫn có nút Gắn sao kê. */
     if (ghi && sk) {
       busy(true);
@@ -574,7 +574,7 @@ async function btDoiTk(ma, maDong) {
 }
 
 
-/* v716 (anh Việt 04/12/2026): khối "Sao kê ngân hàng" của một bút toán đã ghi sổ.
+/* v718 (anh Việt 04/12/2026): khối "Sao kê ngân hàng" của một bút toán đã ghi sổ.
    Mỗi tài khoản ngân hàng công ty trong bút toán là một phía: chip trạng thái, các dòng sao kê
    đã gắn (có Bỏ gắn), dòng gợi ý duy nhất (Gắn dòng này) và nút Gắn sao kê mở màn chọn chung.
    Chỉ ghi phần đối chiếu, không đổi bút toán. */
@@ -719,7 +719,7 @@ async function scrButToanXem(ma) {
 }
 
 
-/* ================= SAO KÊ CHƯA CÓ CHỨNG TỪ (v716, anh Việt 04/12/2026) =================
+/* ================= SAO KÊ CHƯA CÓ CHỨNG TỪ (v718, anh Việt 04/12/2026) =================
    Bày đúng các khoản tin 08:00 "Tiền vào / tiền ra tài khoản công ty chưa có chứng từ" đang nhắc
    (cùng nguồn sao_ke_cho), cộng khoản mới dưới 24 giờ. Từ một dòng: Lập bút toán (mở màn lập bút
    toán sẵn có, điền trước) hoặc Gắn bút toán có sẵn. Nhóm có luồng riêng (đối tác, đơn Pancake,

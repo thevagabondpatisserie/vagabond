@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Sao kê chưa có chứng từ: MỘT nguồn cho tin 08:00 và màn cùng tên (v716).
+"""Sao kê chưa có chứng từ: MỘT nguồn cho tin 08:00 và màn cùng tên (v718).
 
 Trước bản này, tin "Tiền vào tài khoản công ty chưa gắn chứng từ" (tin_ban_hang)
 và tin "Tiền ra khỏi tài khoản công ty chưa có chứng từ" (tin_tai_chinh) mỗi tin

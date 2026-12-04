@@ -1,9 +1,9 @@
-"""Ca kiểm v716: gắn sao kê cho bút toán tay và màn Sao kê chưa có chứng từ (anh Việt 04/12/2026).
+"""Ca kiểm v718: gắn sao kê cho bút toán tay và màn Sao kê chưa có chứng từ (anh Việt 04/12/2026).
 
 Tin 08:00 nhắc mãi một khoản chuyển tiền giữa hai tài khoản dù kế toán đã lập và ghi sổ bút
 toán: bút toán không nối được vào dòng sao kê. Ca ở đây chốt phép thuần (phía ngân hàng, trạng
 thái, gợi ý duy nhất, kiểm lượt gắn, lọc và đếm của màn) và chạy màn thật trong DOM giả.
-Ghi sổ thật và phân bổ của lõi ERPNext kiểm ở tầng bench (kiem_that/thu_sao_ke_but_toan_716).
+Ghi sổ thật và phân bổ của lõi ERPNext kiểm ở tầng bench (kiem_that/thu_sao_ke_but_toan_718).
 Dữ liệu trong ca là dữ liệu giả.
 """
 
@@ -24,7 +24,7 @@ TK = {MB: {"bank_account": ["MB-MAU"], "nhan": "MB · 0000", "dong_bo": 1},
 	SH: {"bank_account": [], "nhan": "Shinhan · 0001", "dong_bo": 0}}
 
 
-@ca("v716 phía ngân hàng: chuyển tiền giữa hai tài khoản ra hai phía đúng chiều; dòng không phải ngân hàng bỏ qua; nhiều dòng cùng tài khoản gộp; Nợ bằng Có thì không còn phía")
+@ca("v718 phía ngân hàng: chuyển tiền giữa hai tài khoản ra hai phía đúng chiều; dòng không phải ngân hàng bỏ qua; nhiều dòng cùng tài khoản gộp; Nợ bằng Có thì không còn phía")
 def _phia():
 	p = B.phia_ngan_hang([{"tk": MB, "no": 200000000, "co": 0}, {"tk": SH, "no": 0, "co": 200000000}], TK)
 	la("hai phía", [(x["tk"], x["chieu"], x["tien"], x["dong_bo"]) for x in p],
@@ -41,7 +41,7 @@ def _phia():
 	la("không đụng bảng tài khoản gốc", TK[MB]["bank_account"], ["MB-MAU"])
 
 
-@ca("v716 trạng thái gắn: chưa, một phần, đủ; tài khoản không đồng bộ và bút toán trước mốc 01/11 thì không cần gắn; tóm tắt cho danh sách")
+@ca("v718 trạng thái gắn: chưa, một phần, đủ; tài khoản không đồng bộ và bút toán trước mốc 01/11 thì không cần gắn; tóm tắt cho danh sách")
 def _trang_thai():
 	la("chưa", B.trang_thai(200000000, 0, 1), "chua")
 	la("một phần", B.trang_thai(200000000, 150000000, 1), "mot_phan")
@@ -61,7 +61,7 @@ def _trang_thai():
 		["Chưa gắn sao kê", "Gắn một phần", "Không cần gắn", "Đã gắn sao kê"])
 
 
-@ca("v716 gợi ý: chỉ khi ĐÚNG MỘT dòng đúng số tiền, lệch tối đa 3 ngày, chưa ai giữ; hai dòng cùng đạt thì không gợi ý (hệ thống không đoán theo số tiền)")
+@ca("v718 gợi ý: chỉ khi ĐÚNG MỘT dòng đúng số tiền, lệch tối đa 3 ngày, chưa ai giữ; hai dòng cùng đạt thì không gợi ý (hệ thống không đoán theo số tiền)")
 def _goi_y():
 	uv = [{"name": "BT-1", "con_lai": 200000000, "ngay": "2026-11-10", "chu": ""},
 		{"name": "BT-2", "con_lai": 200000000, "ngay": "2026-11-20", "chu": ""},
@@ -83,7 +83,7 @@ def _tt(**k):
 	return g
 
 
-@ca("v716 kiểm lượt gắn (đọc sau khoá): tổng phải ĐÚNG phần còn chưa gắn; chặn dòng khác tài khoản, ngược chiều, đã có chủ, đã gắn, vượt phần còn dùng được, chọn trùng")
+@ca("v718 kiểm lượt gắn (đọc sau khoá): tổng phải ĐÚNG phần còn chưa gắn; chặn dòng khác tài khoản, ngược chiều, đã có chủ, đã gắn, vượt phần còn dùng được, chọn trùng")
 def _kiem_chon():
 	p = B.gop_da_gan(B.phia_ngan_hang([{"tk": MB, "no": 200000000, "co": 0}], TK), [])[0]
 	mot = [{"name": "BT-1", "phan_bo": 200000000}]
@@ -120,7 +120,7 @@ def _g(ten, tien, ngay, mo_ta, tk="MB-MAU"):
 NHAN = {"MB-MAU": ("MB · 0000", MB)}
 
 
-@ca("v716 màn Sao kê chưa có chứng từ: mỗi dòng mang nhóm việc của tin 08:00 (một nguồn); chỉ nhóm chuyển nội bộ, thẻ, thuế, chưa rõ mới mời lập bút toán")
+@ca("v718 màn Sao kê chưa có chứng từ: mỗi dòng mang nhóm việc của tin 08:00 (một nguồn); chỉ nhóm chuyển nội bộ, thẻ, thuế, chưa rõ mới mời lập bút toán")
 def _dong_man():
 	d = T.dong_man(_g("BT-1", 200000000, "2026-11-10", "CHUYEN TIEN  NOI BO\nMAU"), "vao", 200000000, NHAN)
 	la("dòng chuyển nội bộ", (d["nhom"], d["ten_nhom"], d["viec"], d["but_toan_duoc"], d["tk"], d["nhan_ngan_hang"], d["mo_ta"]),
@@ -138,7 +138,7 @@ def _dong_man():
 	dung("tin trừ thẻ chỉ cách gắn", "bấm Gắn sao kê" in dict((k, v) for k, _t, v, _m in T.NHOM_RA)["the"])
 
 
-@ca("v716 lọc và đếm của màn: đếm chip chiều không theo chip chiều, đếm chip nhóm theo chiều đang chọn; khoảng ngày 7 và 30; tìm theo nội dung và số tiền; hơn 20 dòng không rơi dòng")
+@ca("v718 lọc và đếm của màn: đếm chip chiều không theo chip chiều, đếm chip nhóm theo chiều đang chọn; khoảng ngày 7 và 30; tìm theo nội dung và số tiền; hơn 20 dòng không rơi dòng")
 def _loc_man():
 	ds = [T.dong_man(_g("V1", 200000000, "2026-11-10", "NOI BO MAU"), "vao", 200000000, NHAN),
 		T.dong_man(_g("V2", 5995000, "2026-12-01", "S1O2T MAU"), "vao", 5995000, NHAN),
@@ -164,7 +164,7 @@ def _loc_man():
 	la("45 dòng: đủ 45, lớn trước", (k["so_dong"], len(k["rows"]), k["rows"][0]["name"], k["dem_chieu"]["vao"]), (45, 45, "N44", 45))
 
 
-@ca("v716 bút toán: khoảng ngày chỉ nhận mốc có chip; có mẫu Chuyển tiền giữa hai tài khoản ngân hàng; hai tin 08:00 và màn dùng chung phép đọc sao_ke_cho, trỏ về màn mới")
+@ca("v718 bút toán: khoảng ngày chỉ nhận mốc có chip; có mẫu Chuyển tiền giữa hai tài khoản ngân hàng; hai tin 08:00 và màn dùng chung phép đọc sao_ke_cho, trỏ về màn mới")
 def _mot_nguon():
 	la("mốc ngày", [bt.so_ngay_hop_le(v) for v in (30, "90", 180, 45, None, "x", 0)], [30, 90, 180, 60, 60, 60, 60])
 	m = bt.MAU_THEO_KEY["chuyen_ngan_hang"]
@@ -191,7 +191,7 @@ def _mot_nguon():
 	la("ba tệp của bản này: chỉ sao_ke_cho.bank_account_cong_ty tự đọc bảng Bank Account theo tài khoản công ty",
 		[t.count('"is_company_account"') for t in (sk, b, btp)], [1, 0, 0])
 	dung("khối sao kê của bút toán và mẫu chuyển tiền gọi hàm chung", "sao_ke_cho.bank_account_cong_ty()" in b and "sao_ke_cho.bank_account_cong_ty()" in btp)
-	kt = (GOC / "vagabond" / "khung" / "kiem_that" / "thu_sao_ke_but_toan_716.py").read_text()
+	kt = (GOC / "vagabond" / "khung" / "kiem_that" / "thu_sao_ke_but_toan_718.py").read_text()
 	dung("ca bench thay ba nguồn đọc toàn hệ và chốt không nguồn nào bị gọi", all(x in kt for x in (
 		'um.patch.object(sao_ke_cho, "bank_account_cong_ty"', 'um.patch.object(ban_hang, "_gd_co_chu_toan_he"',
 		'um.patch.object(doi_soat_ck, "bang_dau_he"', 'la("không nguồn toàn hệ nào bị gọi trong ca", self.ngoai, [])')))
@@ -245,7 +245,7 @@ class _HeGia(object):
 		return [_Vat(parent=j["name"], account=MB, no=j["tien"], co=0) for j in self.but_toan if j["name"] in ten]
 
 
-@ca("v716 hơn 20 dòng sao kê cùng số tiền (Codex #654): 19 dòng đầu đã có chủ, còn HAI dòng dùng được thì không gợi ý; còn đúng một thì gợi ý dòng đó dù nó đứng thứ 21")
+@ca("v718 hơn 20 dòng sao kê cùng số tiền (Codex #654): 19 dòng đầu đã có chủ, còn HAI dòng dùng được thì không gợi ý; còn đúng một thì gợi ý dòng đó dù nó đứng thứ 21")
 def _goi_y_khong_cat():
 	from vagabond import bo_sao_ke_db as bs
 
@@ -265,7 +265,7 @@ def _goi_y_khong_cat():
 	la("không dòng nào có chủ: 21 dòng cùng đạt, không gợi ý", chay([]), None)
 
 
-@ca("v716 Gắn bút toán có sẵn với hơn 400 bút toán trên một tài khoản (Codex #654, cùng loại): bút toán cũ nhất đúng số tiền vẫn được tìm thấy và đứng đầu; đếm đủ phần còn lại")
+@ca("v718 Gắn bút toán có sẵn với hơn 400 bút toán trên một tài khoản (Codex #654, cùng loại): bút toán cũ nhất đúng số tiền vẫn được tìm thấy và đứng đầu; đếm đủ phần còn lại")
 def _but_toan_cho_khong_cat():
 	from vagabond import sao_ke_cho as S
 
@@ -282,7 +282,7 @@ def _but_toan_cho_khong_cat():
 	la("bày 60, báo còn 390, không rơi bút toán nào", (len(kq["rows"]), kq["con_nua"]), (60, 390))
 
 
-@ca("v716 màn Bút toán (khối Sao kê ngân hàng, chip danh sách, mẫu chuyển tiền) và màn Sao kê chưa có chứng từ chạy thật trong DOM giả (hanh_vi/sao_ke_716.js)")
+@ca("v718 màn Bút toán (khối Sao kê ngân hàng, chip danh sách, mẫu chuyển tiền) và màn Sao kê chưa có chứng từ chạy thật trong DOM giả (hanh_vi/sao_ke_718.js)")
 def _hanh_vi():
-	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/sao_ke_716.js"], cwd=GOC, capture_output=True, text=True, timeout=180)
+	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/sao_ke_718.js"], cwd=GOC, capture_output=True, text=True, timeout=180)
 	dung("ca hành vi đạt:\n" + (r.stdout + r.stderr)[-1500:], r.returncode == 0 and "0 ca hong" in r.stdout)

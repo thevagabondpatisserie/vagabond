@@ -428,7 +428,7 @@ async function tcDungHtml(can) {
          Người xem Tài chính mà không thuộc khối này mở từ dòng Quỹ công ty ở màn Tiền hiện có. */
       card('🪙', 'Quỹ tiền mặt công ty', 'Tiền trong quỹ, kiểm quỹ, nộp tiền mặt vào ngân hàng', 0, 'TCQUY') +
       card('📒', 'Bút toán tay', 'Trích lương, bảo hiểm, phân bổ, kết chuyển thuế theo định khoản mẫu', 0, 'BT') +
-      /* v716 (anh Việt 04/12/2026): đúng các khoản tin 08:00 nhắc; lập bút toán hoặc gắn bút toán có sẵn từ từng dòng. */
+      /* v718 (anh Việt 04/12/2026): đúng các khoản tin 08:00 nhắc; lập bút toán hoặc gắn bút toán có sẵn từ từng dòng. */
       card('🧾', 'Sao kê chưa có chứng từ', 'Tiền vào, tiền ra tài khoản công ty chưa gắn chứng từ; lập bút toán hoặc gắn bút toán có sẵn', 0, 'SKCHO') +
       /* #482: giá vốn nguyên liệu theo công thức và giá bán đề xuất, cho Khải. */
       (coQuyenGvt() ? card('🧮', 'Giá vốn tạm tính', 'Giá vốn nguyên liệu, hệ số giá bán, giá đề xuất, tính giá món thử R&D', 0, 'GVT') : '') +

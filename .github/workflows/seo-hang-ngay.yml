@@ -1,0 +1,47 @@
+name: Tu kiem SEO hang ngay
+
+# v716 (anh Viet 04/12/2026): moi sang doc site that nhu Googlebot, Bingbot va nhu khach 390 px
+# bang cong_cu/kiem_seo.cjs. Co loi moi (chua nam trong da_biet cua cong_cu/seo/cau_hinh.json)
+# thi lan chay do, va bot Telegram ky thuat dang nghe CI se bao (docs/thong-bao-telegram.md).
+# Chi doc trang cong khai, khong dang nhap, khong ghi gi len site.
+
+on:
+  schedule:
+    # 06:40 gio Viet Nam (23:40 UTC hom truoc).
+    - cron: '40 23 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seo-hang-ngay
+  cancel-in-progress: true
+
+jobs:
+  seo-site-that:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Cai Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Doc site that nhu may va nhu khach
+        env:
+          VGB_INDEXNOW_KHOA: ${{ vars.VGB_INDEXNOW_KHOA }}
+        run: node cong_cu/kiem_seo.cjs --goc https://thevagabondpatisserie.com --che-do ngay --dich "$RUNNER_TEMP/seo"
+      - name: Luu bang va anh ke ca khi co loi
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: seo-site-that-${{ github.run_id }}
+          path: ${{ runner.temp }}/seo
+          if-no-files-found: warn
+          retention-days: 14

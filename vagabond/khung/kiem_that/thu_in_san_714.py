@@ -33,7 +33,9 @@ def _voi(form, ham):
 			return s.in_season()
 	finally:
 		frappe.local.form_dict = form_cu
-		frappe.cache().delete_value(KHOA)
+		# v715 (Codex #652): khoá nhớ nay là tiền tố cộng đường dẫn; xoá đúng khoá đó để lượt kiểm sau
+		# gọi lại nguồn, không đọc lại HTML của lượt trước.
+		frappe.cache().delete_value(KHOA + "/in-season")
 
 
 @ca("714 công tắc In sẵn có sau migrate, mặc định tắt; tắt thì không in gì")
@@ -42,6 +44,35 @@ def _cong_tac():
 	dung("ô có trong Cài đặt Vagabond", bool(f))
 	la("kiểu và mặc định", (f.fieldtype, str(f.default)), ("Check", "0"))
 	la("?in_san=0 ép tắt dù công tắc đang ở đâu", _voi({"in_san": "0"}, lambda: MUA), "")
+
+
+@ca("715 công tắc các trang còn lại có sau migrate, mặc định tắt; xem thử ?in_san=1 dựng được trang chủ, đặt trước, ưu đãi từ kiểu số, kiểu ngày của Frappe")
+def _cac_trang():
+	f = frappe.get_meta("Vagabond Settings").get_field("web_in_san_khac")
+	dung("ô có trong Cài đặt Vagabond", bool(f))
+	la("kiểu và mặc định", (f.fieldtype, str(f.default)), ("Check", "0"))
+	ton = {"banh": {"BAWC-KIEM-715": 3.0}, "chi_hien": 1, "nhom": [{"ten": "Bánh Thử 715", "anh": "/files/thu-715.jpg", "sizes": [{"cm": 16, "ma": "BAWC-KIEM-715", "gia": Decimal("720000.0")}]}],
+		"dat_truoc": {"nhom": [{"ten": "Bánh Thử 715", "sizes": [{"cm": 16, "ma": "BAWC-KIEM-715", "gia": Decimal("720000.0"), "con": 5.0, "con_mai": 5.0, "con_xa": 0.0}]}]}, "dac_biet": []}
+	nd = {"nhan": {}, "san_pham": {}, "lien_he": None, "khoi": [{"id": "ud-kiem-715", "loai": "uu_dai", "hien": 1, "nguon": "erp", "tieu_de": "Ưu đãi Thử 715",
+		"bat_dau": datetime.date(2020, 1, 1), "ket_thuc": datetime.date(2099, 12, 31), "dieu_kien": "Giảm 10%"}]}
+	form_cu = frappe.form_dict
+	ra = {}
+	try:
+		frappe.local.form_dict = frappe._dict({"in_san": "1"})
+		for d in ("/", "/dat-truoc", "/uu-dai", "/banh-si"):
+			with patch.object(s, "KHOA_DEM", KHOA + "_"), patch("vagabond.kiem_banh.co_the_ban_hom_nay", lambda: ton), patch("vagabond.noi_dung_web.cong_khai", lambda: nd), \
+					patch("vagabond.mua_vu.hang_theo_mua", lambda: MUA):
+				ra[d] = s.trang(d)
+			frappe.cache().delete_value(KHOA + "_" + d)
+	finally:
+		frappe.local.form_dict = form_cu
+	dung("trang chủ: bánh, giá, link", ">Bánh Thử 715</div>" in ra["/"] and "<b>720.000 đ</b>" in ra["/"] and 'href="/banh/banh-thu-715"' in ra["/"])
+	dung("đặt trước: bánh và giá từ", "<b>từ 720.000 đ</b>" in ra["/dat-truoc"] and 'id="rail"' in ra["/dat-truoc"])
+	dung("ưu đãi: thẻ còn hạn với ngày kiểu date", "Ưu đãi Thử 715" in ra["/uu-dai"] and "01/01/2020 - 31/12/2099" in ra["/uu-dai"])
+	dung("bánh sỉ: màn hợp tác", 'id="siDangKy"' in ra["/banh-si"])
+	for d, h in ra.items():
+		m = re.search(r'<script type="application/json" id="vgb-in-san">(.*)</script>$', h)
+		dung("dữ liệu mồi của %s đọc lại được" % d, bool(m) and isinstance(json.loads(m.group(1)), dict))
 
 
 @ca("714 xem thử ?in_san=1: dựng được bản in sẵn từ kiểu số, kiểu ngày của Frappe; nguồn hỏng thì rỗng")

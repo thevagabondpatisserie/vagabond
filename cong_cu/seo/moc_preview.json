@@ -1,0 +1,62 @@
+{
+ "/": {
+  "ma": 200,
+  "h1": true,
+  "title": true,
+  "chu": 60
+ },
+ "/dat-truoc": {
+  "ma": 200,
+  "h1": true,
+  "title": true,
+  "chu": 42
+ },
+ "/in-season": {
+  "ma": 200,
+  "h1": true,
+  "title": true,
+  "chu": 41
+ },
+ "/uu-dai": {
+  "ma": 200,
+  "h1": false,
+  "title": true,
+  "chu": 0
+ },
+ "/tuyen-dung": {
+  "ma": 200,
+  "h1": false,
+  "title": true,
+  "chu": 0
+ },
+ "/dat-ban": {
+  "ma": 200,
+  "h1": true,
+  "title": true,
+  "chu": 585
+ },
+ "/thanh-vien": {
+  "ma": 200,
+  "h1": false,
+  "title": true,
+  "chu": 1520
+ },
+ "/banh-si": {
+  "ma": 200,
+  "h1": false,
+  "title": true,
+  "chu": 0
+ },
+ "/ung-tuyen": {
+  "ma": 200,
+  "h1": false,
+  "title": true,
+  "chu": 316
+ },
+ "/banh": {
+  "ma": 200,
+  "h1": true,
+  "title": true,
+  "chu": 60
+ }
+}

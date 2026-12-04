@@ -279,8 +279,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v672 Google: tệp Merchant và trang từng bánh, kênh Google Posts.
 	thu_google_672,
 	thu_chi_phi_242_674, thu_chi_phi_meta_674, thu_tien_chua_chung_tu_675,
-	# v716 gắn sao kê cho bút toán tay và màn Sao kê chưa có chứng từ (anh Việt 04/12/2026).
-	thu_sao_ke_but_toan_716,
+	# v718 gắn sao kê cho bút toán tay và màn Sao kê chưa có chứng từ (anh Việt 04/12/2026).
+	thu_sao_ke_but_toan_718,
 	# 22/11/2026 chốt chặn tự động và luật ba tầng (#607).
 	thu_chot_chan,
 	# v689 điểm bán mới hoặc đang tắt chọn được ở mọi nghiệp vụ sau bán (anh Việt 23/11/2026).
@@ -295,6 +295,10 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_seo_mua_708,
 	# v714 in sẵn nội dung màn In season cho máy tìm kiếm và trợ lý AI, có công tắc ở Cài đặt (anh Việt 04/12/2026).
 	thu_in_san_714,
+	# v715 in sẵn các màn còn lại của trang đặt bánh; H1, title, description riêng từng trang (anh Việt 04/12/2026).
+	thu_in_san_715,
+	# v716 IndexNow cho Bing và bộ tự kiểm SEO (anh Việt 04/12/2026).
+	thu_indexnow_716,
 	thu_tang_qua_len_don_709,
 	# v693 đệm 30 giây hai hàm trang khách gọi theo nhịp (sự cố hết trần máy chủ 25/11/2026).
 	thu_bo_dem_web_693,

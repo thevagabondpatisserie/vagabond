@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Gắn dòng sao kê ngân hàng cho bút toán tay (v716, anh Việt 04/12/2026).
+"""Gắn dòng sao kê ngân hàng cho bút toán tay (v718, anh Việt 04/12/2026).
 
 VÌ SAO CÓ TỆP NÀY
 -----------------

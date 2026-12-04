@@ -163,7 +163,7 @@ MAU = [
 		],
 	},
 	{
-		# v716: hai tai khoan do nguoi chon tu danh sach tai khoan ngan hang cong ty
+		# v718: hai tai khoan do nguoi chon tu danh sach tai khoan ngan hang cong ty
 		# (`chon_ngan_hang`), khong gan cung so hieu vi moi cong ty mot bo 112 khac nhau.
 		"k": "chuyen_ngan_hang",
 		"ten": "Chuyển tiền giữa hai tài khoản ngân hàng",
@@ -264,7 +264,7 @@ def danh_sach_mau():
 
 
 def _tk_ngan_hang_cty(cty):
-	"""v716: tai khoan so cai cua cac tai khoan ngan hang CONG TY, cho mau "Chuyen tien giua
+	"""v718: tai khoan so cai cua cac tai khoan ngan hang CONG TY, cho mau "Chuyen tien giua
 	hai tai khoan ngan hang". Bank Account chua ca tai khoan nha cung cap, khach: loc is_company_account."""
 	from vagabond import sao_ke_cho
 
@@ -326,7 +326,7 @@ def so_ngay_hop_le(v):
 def danh_sach(so_ngay=60, chip=None, tu_khoa=None, sao_ke=None):
 	"""Cac but toan go tay. Khong lay but toan may sinh tu hoa don.
 
-	v716: `sao_ke` loc theo viec gan sao ke ngan hang ("chua", "du"); moi dong
+	v718: `sao_ke` loc theo viec gan sao ke ngan hang ("chua", "du"); moi dong
 	mang them o `sao_ke`. So dem cua ca hai hang chip tinh tren CUNG khoang ngay,
 	truoc khi loc, de chip khong nhay so khi bam."""
 	_kiem(QUYEN_XEM, "xem bút toán")
@@ -351,7 +351,7 @@ def danh_sach(so_ngay=60, chip=None, tu_khoa=None, sao_ke=None):
 		"da_huy": len([r for r in rows if r["docstatus"] == 2]),
 	}
 	tat_ca = len(rows)
-	# v716: bút toán đã ghi sổ có dòng tài khoản ngân hàng thì cho biết đã gắn sao kê chưa.
+	# v718: bút toán đã ghi sổ có dòng tài khoản ngân hàng thì cho biết đã gắn sao kê chưa.
 	# Hỏng phép đọc này không được làm mất cả danh sách: ghi lỗi, bỏ chip.
 	try:
 		from vagabond import but_toan_sao_ke as bsk
@@ -435,7 +435,7 @@ def xem(ma):
 
 
 def _sao_ke(d):
-	"""v716: khoi "Sao ke ngan hang" cua man mot but toan. Loi doc khong lam hong ca man."""
+	"""v718: khoi "Sao ke ngan hang" cua man mot but toan. Loi doc khong lam hong ca man."""
 	try:
 		from vagabond import but_toan_sao_ke as bsk
 

@@ -141,7 +141,7 @@ def nhac_tien_chua_gan():
 
 		# Anh Việt 19/11/2026: chỉ tài khoản chính công ty (quỹ tạm ứng có luồng
 		# hoàn ứng riêng, trước đây lọt vào tin này), và chỉ khoản từ mốc
-		# MOC_NHAC; khoản cũ hơn kế toán bỏ qua. v716: phép đọc dời về sao_ke_cho,
+		# MOC_NHAC; khoản cũ hơn kế toán bỏ qua. v718: phép đọc dời về sao_ke_cho,
 		# cùng nguồn với màn Sao kê chưa có chứng từ.
 		ds = sao_ke_cho.tien_vao(GIO_CHUA_GAN)
 		if not ds:

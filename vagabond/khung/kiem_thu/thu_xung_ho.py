@@ -59,6 +59,9 @@ CAU_SALES_GUI_KHACH = {
 def _xung_em(chu):
 	# "Trẻ em" là danh từ nghiệp vụ đặt bàn, không phải hệ thống tự xưng.
 	# Chỉ bỏ cụm này, vẫn bắt "trẻ em ... báo em" trong cùng câu.
+	# v715: thẻ HTML <em> trong khuôn in sẵn của trang khách (in_san_web) là thẻ chữ nghiêng,
+	# không phải hệ thống tự xưng. Chỉ bỏ đúng tên thẻ, chữ bên trong thẻ vẫn được soi.
+	chu = re.sub(r"</?em(?=[\s>])", "<i", chu)
 	return DAI_TU.search(re.sub(r"\btrẻ\s+em\b", "trẻ nhỏ", chu, flags=re.IGNORECASE))
 
 

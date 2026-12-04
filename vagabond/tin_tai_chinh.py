@@ -399,7 +399,7 @@ def nhac_tien_ra():
 
 	try:
 		# Anh Việt 19/11/2026: chỉ khoản từ mốc MOC_NHAC, tin gom theo nhóm việc.
-		# v716: phép đọc dời về sao_ke_cho, cùng nguồn với màn Sao kê chưa có chứng từ.
+		# v718: phép đọc dời về sao_ke_cho, cùng nguồn với màn Sao kê chưa có chứng từ.
 		from vagabond import sao_ke_cho
 
 		kq = tcc.soan_ra([dict(g, tien=g["con"]) for g in sao_ke_cho.tien_ra(GIO_CHUA_GAN)], GIO_CHUA_GAN)
