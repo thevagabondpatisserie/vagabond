@@ -12,8 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v715
+- Tặng quà khách VIP: Lên đơn Pancake và Sao chép đơn tặng
+- Tặng quà khách VIP: Huỷ tặng, Đã nhận và hoá đơn Hàng tặng
+
 ## v714
-- Không đổi thao tác: sửa lỗi mở hồ sơ thanh toán mã mới APP-yymmdd từ màn Việc cần làm (trước đứng ở đồng hồ cát); cách duyệt giữ nguyên.
+- Trang bánh theo mùa: in sẵn nội dung cho Google, Bing và trợ lý AI
 
 ## v713
 - Cài đặt nhân sự: một ô, tìm nhanh theo nhóm
@@ -36,7 +40,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Đọc Lịch dự chi và lịch chi hằng tháng
 
 ## v710
-- Tặng quà khách VIP: chốt ngày giờ và Lên đơn tặng
+- Tặng quà khách VIP: Lên đơn Pancake và Sao chép đơn tặng
 - Tặng quà khách VIP: lọc danh sách, ngân sách đợt, mẫu lời chúc
 
 ## v709

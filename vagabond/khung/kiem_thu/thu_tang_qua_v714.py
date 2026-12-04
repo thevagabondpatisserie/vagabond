@@ -231,3 +231,30 @@ def _huy_tang():
 	la("vận đơn Đã giao: chặn, không gọi Pancake", ("đã nhận" in loi, [x for x in nk if x.startswith("pancake")], p[0]), (True, [], 0))
 	kq, loi, nk, p = chay({}, ly_do=" ")
 	la("thiếu lý do: chặn", ("lý do" in loi, p[0]), (True, 0))
+
+
+@ca("v714 (sổ mẫu lỗi 12): Phường giao ngoài bảng phường bị chặn ở hook lưu phiếu, mọi đường ghi; mã đúng hoặc để trống thì qua")
+def _phuong_hook():
+	gia_lap()
+	from vagabond import phuong_giao, tang_qua
+
+	class Doc(dict):
+		def get(self, k, d=None):
+			return dict.get(self, k, d)
+
+		def __getattr__(self, k):
+			return self.get(k)
+
+	cu = (tang_qua._ap_boc_sdt, tang_qua._ap_loi_chuc, tang_qua.tang_qua_don.chan_sua_sau_don)
+	tang_qua._ap_boc_sdt = tang_qua._ap_loi_chuc = tang_qua.tang_qua_don.chan_sua_sau_don = lambda doc: None
+	kq = []
+	try:
+		for ma in ("84_VN129KHONGCO", phuong_giao.danh_sach()[0]["ma"], ""):
+			try:
+				tang_qua.truoc_khi_luu(Doc(phuong=ma, tt_lien_he="Chua lien he", tt_tang="Chua tang"))
+				kq.append("qua")
+			except Exception as e:
+				kq.append("chan" if "bảng phường" in str(e) else "khac:" + str(e)[:80])
+	finally:
+		tang_qua._ap_boc_sdt, tang_qua._ap_loi_chuc, tang_qua.tang_qua_don.chan_sua_sau_don = cu
+	la("mã lạ bị chặn, mã đúng và trống qua", kq, ["chan", "qua", "qua"])

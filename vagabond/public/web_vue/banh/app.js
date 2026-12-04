@@ -9,7 +9,7 @@
      #/uu-dai  #/ve-su-kien  #/tuyen-dung    ba chuyên mục (#/tiec cũ mở Vé sự kiện)
      #/tuyen-dung/<mã vị trí>                chi tiết một vị trí (v625) */
 import {createApp, computed, watch, nextTick} from '../lib/vue.esm-browser.prod.js';
-import {ND, t, tMon, napNoiDung, laXemThu, telChu, telSo, mxh, anhWeb} from '../kho/chu.js';
+import {ND, t, tMon, napNoiDung, laXemThu, telChu, telSo, mxh, anhWeb, docMoi, apMoi} from '../kho/chu.js';
 import {doc, ghi} from '../kho/api.js';
 import {taoKho} from './kho-banh.js';
 import {DAYS, NUMS, ADDONS, PAYS, ANH_NEN, HUONG_SIZE, DUNG_CU_DON, THIEP_EP_KIM, ANH_CO, LOGO_TT, kemCho, THIEP_MUA} from './du-lieu.js';
@@ -403,6 +403,11 @@ export function khoiDong(goc = '#app') {
     if (chon && chon.loai === 'thiet_ke_rieng' && man() !== '/thiet-ke-rieng/' + encodeURIComponent(chon.id)) nav('#/thiet-ke-rieng/' + encodeURIComponent(chon.id));
   });
 
+  /* v714: màn In season máy chủ đã in sẵn thì lấy dữ liệu mồi trước khi dựng, để nội
+     dung không biến mất rồi hiện lại lúc mạng chậm. Khung xem thử của trình biên tập
+     dùng bản nháp nên bỏ qua. */
+  const moi = laXemThu(window) ? null : docMoi(document);
+  if (moi) { apMoi(moi); if (moi.mua.co) S.MUA = moi.mua; }
   const vm = app.mount(goc);
 
   /* ---------------- nạp dữ liệu ---------------- */

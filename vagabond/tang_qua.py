@@ -470,6 +470,9 @@ def truoc_khi_luu(doc, method=None):
 	_ap_loi_chuc(doc)
 	# v709: phiếu đã lên đơn thì khoá ngày, giờ, địa chỉ, món (mọi đường ghi).
 	tang_qua_don.chan_sua_sau_don(doc)
+	# v714 (sổ mẫu lỗi 12): Phường giao là mã của bảng phường trang đặt bánh, soát ở MỌI đường ghi.
+	if (doc.get("phuong") or "").strip() and not phuong_giao.tim(doc.phuong):
+		frappe.throw("Phường giao %s không có trong bảng phường. Chọn lại phường trong danh sách." % doc.phuong)
 
 	# Đóng dấu thời điểm liên hệ. Chỉ đóng khi trạng thái vừa đổi sang Đã
 	# liên hệ, và KHÔNG bao giờ ghi đè dấu cũ: dấu đầu tiên mới trả lời được
