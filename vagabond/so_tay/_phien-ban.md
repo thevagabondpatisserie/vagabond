@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v714
+- Không đổi thao tác: sửa lỗi mở hồ sơ thanh toán mã mới APP-yymmdd từ màn Việc cần làm (trước đứng ở đồng hồ cát); cách duyệt giữ nguyên.
+
 ## v713
 - Cài đặt nhân sự: một ô, tìm nhanh theo nhóm
 - Báo cáo nhân sự tổng quan

@@ -215,6 +215,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_nhan_su_706,
 	# v712 Nhân sự bổ sung: gom cài đặt, xuất Excel, mẫu lịch, báo cáo, phép còn, nhắc quên chấm (anh Việt 03/12/2026).
 	thu_nhan_su_them_712,
+	# v714 mở đúng màn hồ sơ thanh toán khi mã mới dùng chung dãy với phiếu chi (04/12/2026).
+	thu_mo_ho_so_714,
 	thu_diem_ban_631,
 	thu_onepay_633,
 	thu_onepay_634,

@@ -6421,19 +6421,18 @@ function vclIcon(l) {
   }[l] || '';
 }
 
-/* Dong viec nay la phieu chi (Payment Entry) hay ho so thanh toan? THUAN.
+/* Dòng việc này là phiếu chi (Payment Entry) hay hồ sơ thanh toán? THUẦN.
 
-   Doc o `phieu_chi` may chu gui xuong truoc. Neu vi ly do gi do o ay khong
-   co, van con duong nhan dang thu hai: ma Ho so TT luon dung dau CHAM
-   (APP.26.08.027) vi doctype do tu sinh ma, con Payment Entry di theo bo ma
-   cua ERPNext nen dung dau GACH (APP-26-08-534). Hai duong doc lap nhau, mat
-   mot van con mot, de khong bao gio quay lai canh bam vao thi bao khong tim
-   thay. */
+   Đọc ô `phieu_chi` máy chủ gửi trước (1 phiếu chi, 0 hồ sơ). v714: từ 01/12/2026 hai loại dùng
+   CHUNG dãy mã APP-yymmdd-nnnnnn (ma_chung_tu), nên dạng mã mới không còn nói được gì; lần đoán cũ
+   "có gạch mà không có chấm là phiếu chi" mở nhầm mọi hồ sơ mới bằng màn phiếu chi (màn đứng ở
+   đồng hồ cát, 04/12/2026). Thiếu ô thì chỉ nhận dạng mã CŨ: APP-26-08-534 là phiếu chi,
+   APP.26.08.027 là hồ sơ; mã mới hoặc lạ thì coi là hồ sơ (dòng phiếu chi luôn có ô), và màn
+   phiếu chi vẫn tự lùi sang màn hồ sơ nếu không tìm thấy phiếu. */
 function vclLaPhieuChi(x) {
   if (!x) return false;
-  if (x.phieu_chi) return true;
-  var ma = String(x.ma || '');
-  return ma.indexOf('-') >= 0 && ma.indexOf('.') < 0;
+  if (x.phieu_chi != null && x.phieu_chi !== '') return !!+x.phieu_chi;
+  return /^APP-\d{2}-\d{2}-\d+$/.test(String(x.ma || ''));
 }
 
 /* Bấm vào một việc thì mở đúng màn của loại đó. */
@@ -9475,9 +9474,26 @@ function pvNoiTraTruoc(tt, name) {
   };
 }
 
+/* THUẦN: lỗi đọc phiếu có phải "không tìm thấy" không (Frappe trả 404, DoesNotExistError). */
+function payKhongCo(e) {
+  if (!e) return false;
+  var t = [e.exc_type, e.exception, e.message, e.status, e.httpStatus].map(function (x) { return String(x == null ? '' : x); }).join(' ');
+  return /DoesNotExist|Không tìm thấy|not found|\b404\b/i.test(t);
+}
+
 async function scrPayView(name) {
   frame(name, '<div class="emp"><div class="e1">⏳</div></div>');
-  var d = await api('frappe.client.get', { doctype: 'Payment Entry', name: name });
+  var d;
+  try { d = await api('frappe.client.get', { doctype: 'Payment Entry', name: name }); }
+  catch (e) {
+    /* v714: mã APP-yymmdd-nnnnnn dùng chung cho phiếu chi và hồ sơ thanh toán. Không có phiếu chi
+       mang mã này thì đó là hồ sơ: mở màn hồ sơ thay cho màn đứng ở đồng hồ cát. Lỗi khác thì
+       nói ra bằng chữ. */
+    if (payKhongCo(e)) return scrHoSoTTView(name);
+    frame(name, '<div class="emp"><div class="e1">⚠️</div><div class="e2">Chưa mở được phiếu chi này</div>' +
+      '<div style="font-size:13px;color:#667085;margin-top:8px;padding:0 18px">' + h(errMsg(e) || 'Kiểm tra mạng rồi mở lại.') + '</div></div>');
+    return;
+  }
   /* Chan ca o man chi tiet: mo bang duong dan cu hoac bang lich su trinh
      duyet thi van khong duoc bay nut duyet chi len mot phieu THU tien. */
   if (d && d.payment_type !== 'Pay') {
@@ -28413,7 +28429,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '713';
+var APPVER = '714';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
