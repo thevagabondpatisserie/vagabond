@@ -3,15 +3,53 @@
 ba loại chứng từ đã nối; site thử chỉ chạy thử, không gọi ra ngoài.
 
 Ca không ghi gì xuống cơ sở dữ liệu: Cài đặt và chỗ ghi dòng "Lần gửi gần nhất" được thay bằng
-bản của ca; khoá trong ca là khoá GIẢ."""
+bản của ca; khoá trong ca là khoá GIẢ.
+
+Không đọc bản ghi thật (Codex #653, luật bench #592). Sơ đồ trang và hàm gửi đọc danh sách bánh
+đưa lên Google (google_merchant.mon_dua_google), nguồn này đọc đợt bán, Mùa vụ, Item và thẻ Bánh
+của site. `_NguonCa` thay nó bằng hai bánh GIẢ của ca và chốt cuối ca rằng ba nguồn đọc thật
+(_dac_biet, _theo_mua, banh_web.seo_theo_ma) không bị gọi lần nào. Ca chạy thử giả lập ngữ cảnh
+site thử (la_site_that trả False), không đòi chính site chạy bench phải là site thử."""
 from unittest.mock import patch
 
 import frappe
 
+from vagabond import banh_web
+from vagabond import google_merchant as gm
 from vagabond import indexnow as n
 from vagabond.khung.kiem_that.nen import ca, dung, la
 
 KHOA = "khoa-kiem-716-0123456789abcdef"
+BANH_GIA = [{"ma": "KT716-A", "the": "banh-kiem-716", "duong": "banh-kiem-716", "gia": 200000, "ten": "Bánh kiểm 716"},
+	{"ma": "KT716-B", "the": "banh-kiem-716", "duong": "", "gia": 100000, "ten": "Bánh kiểm 716 Mini"}]
+
+
+class _NguonCa(object):
+	"""Danh sách bánh của ca thay cho nguồn thật; ghi lại mọi lần nguồn thật bị gọi."""
+
+	def __init__(self):
+		self.ngoai = []
+
+	def _ghi(self, ten):
+		def ham(*a, **k):
+			self.ngoai.append(ten)
+			return [] if ten != "banh_web.seo_theo_ma" else {}
+		return ham
+
+	def __enter__(self):
+		self.v = [patch.object(gm, "mon_dua_google", lambda lam_moi=False: [dict(x) for x in BANH_GIA]),
+			patch.object(gm, "_dac_biet", self._ghi("google_merchant._dac_biet")),
+			patch.object(gm, "_theo_mua", self._ghi("google_merchant._theo_mua")),
+			patch.object(banh_web, "seo_theo_ma", self._ghi("banh_web.seo_theo_ma"))]
+		for v in self.v:
+			v.start()
+		return self
+
+	def __exit__(self, loai, *a):
+		for v in self.v:
+			v.stop()
+		if loai is None:
+			la("không nguồn bánh thật nào bị đọc trong ca", self.ngoai, [])
 
 
 def _lay(duong):
@@ -50,25 +88,54 @@ def _cai_dat():
 
 @ca("716 tệp khoá /<khoá>.txt trả đúng khoá; tên khác, chưa có khoá thì 404; robots.txt và sitemap.xml vẫn mở")
 def _tep_khoa():
-	with patch.object(n, "_cai_dat", lambda: {"bat": 1, "khoa": KHOA}):
+	with _NguonCa(), patch.object(n, "_cai_dat", lambda: {"bat": 1, "khoa": KHOA}):
 		ma, chu = _lay(KHOA + ".txt")
 		la("đúng khoá", (ma, chu.strip()), (200, KHOA))
 		la("tên khác khoá", _lay("khoa-khac-0123456789.txt")[0], 404)
 		la("robots.txt vẫn là của tiệm", (_lay("robots.txt")[0], "Sitemap:" in _lay("robots.txt")[1]), (200, True))
-		la("sitemap.xml vẫn mở", _lay("sitemap.xml")[0], 200)
+		ma, chu = _lay("sitemap.xml")
+		la("sitemap.xml vẫn mở, có trang bánh của ca", (ma, "/mon/banh-kiem-716</loc>" in chu, "/mon/KT716-B</loc>" in chu), (200, True, True))
 	with patch.object(n, "_cai_dat", lambda: {"bat": 0, "khoa": ""}):
 		la("chưa có khoá", _lay(KHOA + ".txt")[0], 404)
 
 
-@ca("716 site thử: gửi toàn bộ sơ đồ trang chỉ chạy thử, không gọi ra ngoài, không có trang nội bộ")
+@ca("716 site thử (giả lập): gửi toàn bộ sơ đồ trang chỉ chạy thử, không gọi ra ngoài, không có trang nội bộ")
 def _chay_thu():
 	ghi = []
-	dung("bench không phải site thật", n.la_site_that() is False)
-	so_do = n.duong_so_do()
-	dung("sơ đồ trang có các trang khách cố định", all(d in so_do for d in ("/", "/dat-truoc", "/in-season", "/uu-dai", "/tuyen-dung")))
-	with patch.object(n, "_cai_dat", lambda: {"bat": 1, "khoa": KHOA}), patch.object(n, "_ghi_lan_gui", ghi.append), patch("requests.post", side_effect=AssertionError("site thử gọi ra ngoài")):
+	with _NguonCa(), patch.object(n, "la_site_that", lambda: False), patch.object(n, "_cai_dat", lambda: {"bat": 1, "khoa": KHOA}), \
+			patch.object(n, "_ghi_lan_gui", ghi.append), patch("requests.post", side_effect=AssertionError("site thử gọi ra ngoài")):
+		so_do = n.duong_so_do()
+		dung("sơ đồ trang có các trang khách cố định và hai trang bánh của ca", all(d in so_do for d in (
+			"/", "/dat-truoc", "/in-season", "/uu-dai", "/tuyen-dung", "/mon/banh-kiem-716", "/mon/KT716-B")))
 		kq = n.gui(so_do + ["/app/vagabond-settings", "/login", "/bep"])
 	la("chạy thử", (kq["that"], "chạy thử" in kq["ket_qua"], kq["so"]), (0, True, len(so_do)))
 	la("không có trang nội bộ", [u for u in kq["urls"] if any(x in u for x in ("/app", "/login", "/bep", "/desk"))], [])
 	dung("mọi URL thuộc tên miền của tiệm", all(u.startswith("https://thevagabondpatisserie.com") for u in kq["urls"]))
 	dung("dòng Lần gửi gần nhất nói rõ chạy thử", len(ghi) == 1 and "chạy thử" in ghi[0])
+
+
+@ca("716 hàng chờ trên Redis thật (Codex #653): lưu bánh xếp khoá bánh, nhịp gửi đọc ra link /mon của mọi size, bỏ đúng mục đã đọc; mục xếp trong lúc gửi còn lại")
+def _hang_cho_that():
+	ghi, khoa_cho = [], "vgb_indexnow_cho_kiem_716_" + frappe.generate_hash(length=6)
+	kho = frappe.cache()
+	with _NguonCa(), patch.object(n, "KHOA_HANG_CHO", khoa_cho), patch.object(gm, "KHOA_DEM", khoa_cho + "_gm"), \
+			patch.object(n, "la_site_that", lambda: False), patch.object(n, "_cai_dat", lambda: {"bat": 1, "khoa": KHOA}), \
+			patch.object(n, "_ghi_lan_gui", ghi.append), patch("requests.post", side_effect=AssertionError("site thử gọi ra ngoài")):
+		try:
+			kho.set_value(khoa_cho + "_gm", "bo-nho-cu")
+			la("lưu bánh xếp hai mục", n.bao_doi("banh", "banh-kiem-716"), 2)
+			dung("lưu bánh bỏ bộ nhớ danh sách bánh", kho.get_value(khoa_cho + "_gm") is None)
+			doc_cu = kho.smembers
+
+			def smembers_roi_co_nguoi_luu(k):
+				ra = doc_cu(k)
+				kho.sadd(k, "/tuyen-dung")
+				return ra
+			with patch.object(type(kho), "smembers", lambda self, k: smembers_roi_co_nguoi_luu(k)):
+				kq = n.gui_hang_cho()
+			la("đọc ra link mới của mọi size và /in-season", kq["urls"], ["https://thevagabondpatisserie.com/in-season",
+				"https://thevagabondpatisserie.com/mon/KT716-B", "https://thevagabondpatisserie.com/mon/banh-kiem-716"])
+			la("chỉ còn mục xếp trong lúc gửi", sorted(x.decode() if isinstance(x, bytes) else x for x in kho.smembers(khoa_cho)), ["/tuyen-dung"])
+		finally:
+			kho.delete_value(khoa_cho)
+			kho.delete_value(khoa_cho + "_gm")

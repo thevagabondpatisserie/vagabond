@@ -64,6 +64,11 @@ class _Kho:
 	def delete_value(self, k):
 		self.d.pop(k, None)
 
+	def srem(self, k, *v):
+		self.d.setdefault(k, set()).difference_update(v)
+		if not self.d[k]:
+			self.d.pop(k)
+
 
 def _voi(bat, khoa, that, ham):
 	"""Chạy ham với Cài đặt, hàng chờ, sơ đồ trang giả; đếm số lần gọi ra ngoài và Error Log."""
@@ -158,4 +163,77 @@ def _noi():
 @ca("v716 bộ tự kiểm SEO: đọc trang như máy, bắt từng loại lỗi, robots.txt, so mốc (node, hanh_vi/kiem_seo_716.js)")
 def _seo():
 	r = subprocess.run(["node", str(GOC / "vagabond/khung/kiem_thu/hanh_vi/kiem_seo_716.js")], capture_output=True, text=True, timeout=120)
-	la("bộ ca node đạt hết", (r.returncode, "9 ca dat, 0 ca hong" in r.stdout), (0, True))
+	la("bộ ca node đạt hết", (r.returncode, "11 ca dat, 0 ca hong" in r.stdout), (0, True))
+
+
+@ca("v716 IndexNow hàng chờ (Codex #653): trang được xếp trong lúc đang gửi vẫn còn cho nhịp sau, không bị xoá mất")
+def _hang_cho_nguyen_tu():
+	def chay():
+		n.xep_hang(["/in-season"])
+		kho = __import__("frappe").cache()
+		doc_cu = kho.smembers
+
+		def smembers_roi_co_nguoi_luu(k):
+			ra = doc_cu(k)
+			kho.sadd(k, "/tuyen-dung")  # người dùng lưu đúng lúc nhịp nền vừa đọc hàng chờ
+			return ra
+		kho.smembers = smembers_roi_co_nguoi_luu
+		kq = n.gui_hang_cho()
+		kho.smembers = doc_cu
+		return kq
+	kq, goi, loi, ghi, kho = _voi(1, "khoa-thu-12345678", True, chay)
+	la("lần này gửi đúng trang đã đọc", [g["urlList"] for _u, g in goi], [["https://thevagabondpatisserie.com/in-season"]])
+	la("trang xếp trong lúc gửi còn trong hàng chờ", kho.d.get(n.KHOA_HANG_CHO), {"/tuyen-dung"})
+
+
+def _gm_gia(link):
+	import types
+	return types.SimpleNamespace(mon_dua_google=lambda lam_moi=False: [{"ma": "KT716-L", "the": "banh-kiem", "duong": link, "gia": 2},
+		{"ma": "KT716-N", "the": "banh-kiem", "duong": "", "gia": 1}], duong_cua=__import__("vagabond.google_merchant", fromlist=["x"]).duong_cua, KHOA_DEM="vgb_google_merchant")
+
+
+@ca("v716 IndexNow đổi đường link bánh (Codex #653): hàng chờ giữ khoá bánh, lúc gửi mới đọc link nên Bing nhận link MỚI; lưu bánh thì bỏ bộ nhớ 10 phút của danh sách bánh")
+def _link_moi():
+	import sys
+	import vagabond
+	cu, cu_attr = sys.modules.get("vagabond.google_merchant"), getattr(vagabond, "google_merchant", None)
+
+	def dat(gm):
+		sys.modules["vagabond.google_merchant"] = gm
+		vagabond.google_merchant = gm
+
+	def chay():
+		dat(_gm_gia("link-cu"))
+		n.duong_so_do = lambda: list(SO_DO) + ["/mon/link-cu", "/mon/KT716-N"]
+		kho = __import__("frappe").cache()
+		kho.sadd("vgb_google_merchant", "giu-cho")
+		n.bao_doi("banh", "banh-kiem")
+		da_bo = "vgb_google_merchant" not in kho.d
+		dat(_gm_gia("link-moi"))
+		n.duong_so_do = lambda: list(SO_DO) + ["/mon/link-moi", "/mon/KT716-N"]
+		return da_bo, n.gui_hang_cho()
+	try:
+		kq, goi, loi, ghi, kho = _voi(1, "khoa-thu-12345678", True, chay)
+	finally:
+		if cu is None:
+			sys.modules.pop("vagabond.google_merchant", None)
+		else:
+			sys.modules["vagabond.google_merchant"] = cu
+		if cu_attr is not None:
+			vagabond.google_merchant = cu_attr
+	dung("lưu bánh bỏ bộ nhớ danh sách bánh để trang /mon và sơ đồ trang thấy link mới", kq[0])
+	la("gửi link mới, cả size phụ, và /in-season; không gửi link cũ", [g["urlList"] for _u, g in goi],
+		[["https://thevagabondpatisserie.com/in-season", "https://thevagabondpatisserie.com/mon/KT716-N", "https://thevagabondpatisserie.com/mon/link-moi"]])
+	la("không có Error Log", loi, [])
+
+
+@ca("v716 IndexNow tắt (Codex #653, cùng loại): đổi Mùa vụ, lưu bánh không đọc danh sách bánh, không đụng bộ nhớ, không ghi lỗi")
+def _tat_khong_doc():
+	def doc_so_do():
+		raise AssertionError("IndexNow tắt mà vẫn đọc sơ đồ trang")
+
+	def chay():
+		n.duong_so_do = doc_so_do
+		return n.bao_doi("mua"), n.bao_doi("banh", "banh-kiem"), n.bao_doi("uu_dai")
+	kq, goi, loi, ghi, kho = _voi(0, "", True, chay)
+	la("không xếp gì, không lỗi, không đụng bộ nhớ", (kq, loi, kho.d), ((0, 0, 0), [], {}))

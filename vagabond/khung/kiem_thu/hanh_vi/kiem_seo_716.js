@@ -74,6 +74,21 @@ ca('so voi moc: chi truot khi trang dang dat bi tut (mat H1, mat title, so chu g
   bang('tut', k.soMoc(tut, moc, ch), ['/a: mất H1', '/a: mất title', '/a: số chữ máy đọc giảm từ 1000 còn 499', '/b: mã trả về 500']);
   bang('moc ghi lai tu ket qua', k.taoMoc(tot)['/a'], {ma: 200, h1: true, title: true, chu: 600});
 });
+ca('so voi moc (Codex #653): trang trong moc khong co ket qua, hoac mat khoi so do trang, la mot lan tut', function () {
+  var moc = {'/': {ma: 200, h1: true, title: true, chu: 500}, '/dat-truoc': {ma: 200, h1: true, title: true, chu: 400}, '/banh': {ma: 200, h1: true, title: true, chu: 300}};
+  var chiBanh = [{duong: '/banh', ma: 200, h1: ['B'], title: 't', chu: 300}];
+  bang('so do chi con /banh: hai trang trong moc khong duoc kiem la tut', k.soMoc(chiBanh, moc, ch, ['/banh']),
+    ['/: không có trong lần kiểm', '/: không còn trong sơ đồ trang', '/dat-truoc: không có trong lần kiểm', '/dat-truoc: không còn trong sơ đồ trang']);
+  var du = [{duong: '/', ma: 200, h1: ['A'], title: 't', chu: 500}, {duong: '/dat-truoc', ma: 200, h1: ['D'], title: 't', chu: 400}, {duong: '/banh', ma: 200, h1: ['B'], title: 't', chu: 300}];
+  bang('trang van mo nhung roi khoi so do trang', k.soMoc(du, moc, ch, ['/banh', '/']), ['/dat-truoc: không còn trong sơ đồ trang']);
+  bang('/banh nam trong trang_them, khong can co trong so do trang', k.soMoc(du, moc, ch, ['/', '/dat-truoc']), []);
+  bang('danh sach can doc gom ca trang trong moc', k.duongCanDoc(['/banh'], ch, moc), ['/banh', '/banh-si', '/dat-ban', '/thanh-vien', '/ung-tuyen', '/', '/dat-truoc']);
+});
+ca('che do pr thieu tep moc thi bao loi, khong ngam cho qua (Codex #653)', function () {
+  var r = require('child_process').spawnSync(process.execPath, [path.join(GOC, 'cong_cu', 'kiem_seo.cjs'), '--goc', 'http://127.0.0.1:9', '--che-do', 'pr',
+    '--moc', path.join(GOC, 'cong_cu', 'seo', 'khong-co-tep-nay.json'), '--khong-trinh-duyet', '--dich', require('os').tmpdir() + '/seo-thu-moc'], {encoding: 'utf8', timeout: 60000});
+  bang('ma thoat khac 0, noi ro thieu moc', [r.status !== 0, /Không có tệp mốc/.test(r.stdout + r.stderr)], [true, true]);
+});
 ca('cau hinh: nguong va danh sach trang dung yeu cau', function () {
   bang('nguong', ch.nguong, {title_ngan_nhat: 30, title_dai_nhat: 65, mo_ta_ngan_nhat: 70, mo_ta_dai_nhat: 160, chu_giam_qua: 0.5});
   bang('trang them', ch.trang_them, ['/banh', '/banh-si', '/dat-ban', '/thanh-vien', '/ung-tuyen']);

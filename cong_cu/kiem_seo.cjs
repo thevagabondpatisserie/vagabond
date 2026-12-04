@@ -114,8 +114,14 @@ function kiemRobots(chu, ch) {
   });
   return loi;
 }
-/* So với mốc: trang đang đạt bị tụt. */
-function soMoc(ds, moc, ch) {
+/* Các đường cần đọc: sơ đồ trang, trang thêm của cấu hình, và mọi trang trong mốc (Codex #653:
+   trang rơi khỏi sơ đồ trang vẫn phải được đọc để biết nó còn sống không). */
+function duongCanDoc(trongSoDo, ch, moc) {
+  return [...new Set([...(trongSoDo || []), ...((ch && ch.trang_them) || []), ...Object.keys(moc || {})])];
+}
+/* So với mốc: trang đang đạt bị tụt. trongSoDo (nếu truyền): trang trong mốc mà không còn trong
+   sơ đồ trang (trừ trang thêm của cấu hình) cũng là tụt; trang trong mốc không có kết quả cũng vậy. */
+function soMoc(ds, moc, ch, trongSoDo) {
   const tut = [];
   ds.forEach(t => {
     const m = (moc || {})[t.duong]; if (!m) return;
@@ -123,6 +129,11 @@ function soMoc(ds, moc, ch) {
     if (m.title && !t.title) tut.push(t.duong + ': mất title');
     if (m.chu > 0 && t.chu < m.chu * ch.nguong.chu_giam_qua) tut.push(t.duong + ': số chữ máy đọc giảm từ ' + m.chu + ' còn ' + t.chu);
     if (m.ma === 200 && t.ma !== 200) tut.push(t.duong + ': mã trả về ' + t.ma);
+  });
+  const coKq = new Set(ds.map(t => t.duong)), them = new Set((ch && ch.trang_them) || []);
+  Object.keys(moc || {}).forEach(d => {
+    if (!coKq.has(d)) tut.push(d + ': không có trong lần kiểm');
+    if (trongSoDo && !them.has(d) && !trongSoDo.includes(d)) tut.push(d + ': không còn trong sơ đồ trang');
   });
   return tut;
 }
@@ -168,7 +179,8 @@ async function chay(th) {
   const sm = await lay(goc + '/sitemap.xml', dau(bot[0][1]));
   const trongSoDo = sm.ma === 200 ? [...sm.html.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map(m => giaiMa(m[1]).replace(/^https?:\/\/[^/]+/, '') || '/') : [];
   if (sm.ma !== 200) chung.push('LỖI: sitemap.xml trả mã ' + sm.ma); else if (!trongSoDo.length) chung.push('LỖI: sitemap.xml không có URL nào');
-  const duong = [...new Set([...trongSoDo, ...(ch.trang_them || [])])];
+  const moc = th.moc && fs.existsSync(th.moc) ? JSON.parse(fs.readFileSync(th.moc, 'utf8')) : null;
+  const duong = duongCanDoc(trongSoDo, ch, th.cheDo === 'pr' ? moc : null);
   /* đọc như máy */
   const ds = [];
   for (const d of duong) {
@@ -221,8 +233,7 @@ async function chay(th) {
     }
   }
   /* kết quả */
-  const moc = th.moc && fs.existsSync(th.moc) ? JSON.parse(fs.readFileSync(th.moc, 'utf8')) : null;
-  const tut = soMoc(ds, moc, ch);
+  const tut = soMoc(ds, moc, ch, sm.ma === 200 ? trongSoDo : null);
   const daBiet = new Set(ch.da_biet || []);
   const loiMoi = [...ds.flatMap(t => t.loi.map(x => t.duong + ': ' + x)), ...chung.filter(x => x.startsWith('LỖI: ')).map(x => x.slice(5))].filter(x => !daBiet.has(x));
   let md = bang(ds, chung, 'Tự kiểm SEO: ' + goc + (laThat ? '' : ' (site preview, Host ' + ch.mien + ')'));
@@ -239,9 +250,15 @@ async function chay(th) {
   return th.cheDo === 'ngay' ? (loiMoi.length ? 1 : 0) : (tut.length ? 1 : 0);
 }
 
-module.exports = {docHtml, kiemTrang, kiemTrung, kiemRobots, soMoc, taoMoc, bang, kiemProduct, kiemTiem, chuTran};
+module.exports = {docHtml, kiemTrang, kiemTrung, kiemRobots, soMoc, taoMoc, bang, kiemProduct, kiemTiem, chuTran, duongCanDoc};
 if (require.main === module) {
   const a = process.argv.slice(2), lay1 = k => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : undefined; };
+  /* Codex #653: chế độ pr mà tệp mốc truyền vào không có thì dừng, không ngầm cho qua (thiếu mốc
+     thì không gì so được, cổng luôn xanh). Ghi mốc lần đầu thì truyền thêm --ghi-moc. */
+  if ((lay1('--che-do') || 'pr') === 'pr' && lay1('--moc') && !a.includes('--ghi-moc') && !fs.existsSync(lay1('--moc'))) {
+    console.error('Không có tệp mốc ' + lay1('--moc') + '. Chế độ pr cần mốc để so; chạy một lần với --ghi-moc trên site đang đạt để tạo mốc.');
+    process.exit(2);
+  }
   chay({goc: lay1('--goc'), cheDo: lay1('--che-do') || 'pr', dich: lay1('--dich'), moc: lay1('--moc'), ghiMoc: a.includes('--ghi-moc'), cauHinh: lay1('--cau-hinh'),
     khoaIndexnow: lay1('--khoa-indexnow') || process.env.VGB_INDEXNOW_KHOA || '', khongTrinhDuyet: a.includes('--khong-trinh-duyet')})
     .then(ma => { process.exitCode = ma; }, e => { console.error(e); process.exitCode = 2; });
