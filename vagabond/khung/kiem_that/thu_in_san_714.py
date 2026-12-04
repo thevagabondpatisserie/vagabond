@@ -33,7 +33,9 @@ def _voi(form, ham):
 			return s.in_season()
 	finally:
 		frappe.local.form_dict = form_cu
-		frappe.cache().delete_value(KHOA)
+		# v715 (Codex #652): khoá nhớ nay là tiền tố cộng đường dẫn; xoá đúng khoá đó để lượt kiểm sau
+		# gọi lại nguồn, không đọc lại HTML của lượt trước.
+		frappe.cache().delete_value(KHOA + "/in-season")
 
 
 @ca("714 công tắc In sẵn có sau migrate, mặc định tắt; tắt thì không in gì")
