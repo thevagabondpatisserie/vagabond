@@ -953,7 +953,7 @@ Từ khoá: SEO, Google, tiêu đề, mô tả, title, description, trang chủ,
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Marketing | Biên tập web, thẻ Trang và chữ | các ô tên bắt đầu bằng "Google:" |
+| Marketing | Biên tập web, thẻ Trang và chữ, nhóm Tiêu đề và mô tả trên Google | các ô tên bắt đầu bằng "Google:" |
 
 Từ v715 (giám đốc chốt 04/12/2026).
 
@@ -963,8 +963,9 @@ Từ v715 (giám đốc chốt 04/12/2026).
 **Từ nay**
 - Mỗi trang có tiêu đề và mô tả riêng trên Google. Khách vào trang không thấy các chữ này.
 - Marketing sửa ở các ô "Google: tiêu đề trang ..." và "Google: mô tả trang ...". Để trống thì dùng câu có sẵn.
+- Trang bánh sỉ, thành viên và ứng tuyển nay cho Google lập chỉ mục (trước đây chặn).
 
 **Các bước**
-1. Mở Biên tập web, tìm ô có chữ "Google:".
+1. Mở Biên tập web, thẻ Trang và chữ, bấm nhóm **Tiêu đề và mô tả trên Google** (14 ô).
 2. Sửa chữ. Mô tả nên dài 70 tới 160 ký tự; tiêu đề nên có tên tiệm.
 3. Bấm Xuất bản. Google cập nhật sau vài ngày.

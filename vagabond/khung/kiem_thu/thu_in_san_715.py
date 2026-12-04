@@ -294,6 +294,10 @@ def _seo_trang():
 		"chinh_sach_bao_mat", "dieu_khoan", "giao_hang_doi_tra")))
 	la("mô tả mặc định dài 70 tới 160 ký tự", [k for k in ds if not 70 <= len(noi_dung_web.NHAN[k]["mac_dinh"]) <= 160], [])
 	la("title đều kết thúc hoặc mở đầu bằng tên tiệm", [k for k in noi_dung_web.NHAN if k.startswith("seo_td_") and "The Vagabond Pâtisserie" not in noi_dung_web.NHAN[k]["mac_dinh"]], [])
+	seo = {k: v for k, v in noi_dung_web.NHAN.items() if k.startswith("seo_")}
+	dung("mười bốn ô nằm chung nhóm Tiêu đề và mô tả trên Google ở Biên tập web; ô mô tả gõ được nhiều dòng", len(seo) == 14 and all(v.get("nhom") == "seo" for v in seo.values())
+		and noi_dung_web._nhom_nhan().get("seo") == "Tiêu đề và mô tả trên Google" and all(bool(v.get("nhieu_dong")) == k.startswith("seo_mt_") for k, v in seo.items()))
+	dung("tên ô nói rõ là chữ trên Google và của trang nào", all(v["ten"].startswith("Google: ") for v in seo.values()))
 	dung("ba trang chính sách dùng đúng khoá của mình", all("seo_mt_" + k in noi_dung_web.NHAN for k in noi_dung_web.CHINH_SACH))
 	www = GOC / "vagabond/www"
 	for tep, mau in (("dat-ban.html", '<meta name="description" content="{{ nhan.seo_mt_dat_ban | e }}">'), ("thanh-vien.html", '<meta name="description" content="{{ seo_mo_ta | e }}">'),
@@ -305,6 +309,12 @@ def _seo_trang():
 		la(tep + " còn đúng một H1", len(re.findall(r"<h1[ >]", (www / tep).read_text())), 1)
 	dung("H1 của form ứng tuyển không còn rỗng; hạng thành viên và lời cảm ơn giữ nguyên lớp chữ", '<h1 class="ut-h1" id="buoc-ten">ỨNG TUYỂN</h1>' in (www / "ung-tuyen.html").read_text()
 		and '<h2 class="ut-h1">CẢM ƠN BẠN</h2>' in (www / "ung-tuyen.html").read_text() and '<h2 id="hang" class="cl-hang"></h2>' in (www / "thanh-vien.html").read_text())
+	for tep, may, d in (("thanh-vien.html", "thanh_vien.py", "/thanh-vien"), ("ung-tuyen.html", "ung_tuyen.py", "/ung-tuyen"), ("web_moi/banh-si.html", "web_moi/banh_si.py", "/banh-si")):
+		h = (www / tep).read_text()
+		dung(tep + ": Google được lập chỉ mục (bỏ noindex), có canonical về đúng một địa chỉ", "noindex" not in h and h.count('<link rel="canonical" href="{{ seo_url | e }}">') == 1
+			and 'mien_cong_khai(cong_tac_mien_chinh()) + "%s"' % d in (www / may).read_text())
+	from vagabond import so_do_web
+	la("ba trang đó có trong sơ đồ trang", [d for d in ("/thanh-vien", "/ung-tuyen", "/banh-si") if d not in [x[0] for x in so_do_web.TRANG_CONG_KHAI]], [])
 	si = (www / "web_moi/banh_si.py").read_text()
 	dung("bánh sỉ: in sẵn hoặc một H1 cho máy đọc; khách sỉ đang đăng nhập thì không in màn công khai", (www / "web_moi/banh-si.html").read_text().count('<div id="app">{{ in_san or "" }}</div>') == 1
 		and 'in_san_web.trang("/banh-si") or h1' in si and "if not frappe.request.cookies.get(COOKIE):" in si and "Bánh sỉ cho quán cà phê, khách sạn, nhà hàng</h1>" in si)

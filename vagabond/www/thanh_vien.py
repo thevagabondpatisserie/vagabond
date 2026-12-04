@@ -11,3 +11,10 @@ def get_context(context):
         context.seo_mo_ta = noi_dung_web.nhan_cong_khai().get("seo_mt_thanh_vien") or ""
     except Exception:
         context.seo_mo_ta = ""
+    # v715 (anh Việt 04/12/2026): cho Google lập chỉ mục trang này; canonical về đúng một địa chỉ,
+    # không kèm chuỗi hỏi, để các link có tham số không thành trang trùng.
+    try:
+        from vagabond.ten_mien import cong_tac_mien_chinh, mien_cong_khai
+        context.seo_url = "https://" + mien_cong_khai(cong_tac_mien_chinh()) + "/thanh-vien"
+    except Exception:
+        context.seo_url = "https://thevagabondpatisserie.com/thanh-vien"
