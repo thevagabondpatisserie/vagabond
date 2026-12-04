@@ -293,6 +293,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_seo_mua_708,
 	# v714 in sẵn nội dung màn In season cho máy tìm kiếm và trợ lý AI, có công tắc ở Cài đặt (anh Việt 04/12/2026).
 	thu_in_san_714,
+	# v715 in sẵn các màn còn lại của trang đặt bánh; H1, title, description riêng từng trang (anh Việt 04/12/2026).
+	thu_in_san_715,
 	# v716 IndexNow cho Bing và bộ tự kiểm SEO (anh Việt 04/12/2026).
 	thu_indexnow_716,
 	thu_tang_qua_len_don_709,

@@ -120,6 +120,22 @@ NHAN = {
                      "mac_dinh": "Chúng tôi chưa mở nhận đặt bàn online. Gọi 0931 224 334 để được hỗ trợ."},
     "dat_ban_nut": {"ten": "Đặt bàn: chữ trên nút gửi", "mac_dinh": "Gửi yêu cầu đặt bàn"},
     "dat_ban_ho_tro": {"ten": "Đặt bàn: câu trước số điện thoại hỗ trợ", "mac_dinh": "Cần hỗ trợ ngay?"},
+    # v715 (anh Việt 04/12/2026): tiêu đề và mô tả hiện trên Google của từng trang, Marketing sửa được.
+    # Mô tả nên dài 70 tới 160 ký tự. Khách vào trang không thấy các chữ này.
+    "seo_td_trang_chu": {"ten": "Google: tiêu đề Trang chủ", "nhom": "seo", "mac_dinh": "The Vagabond Pâtisserie · Tiệm bánh ngọt thủ công tại Sài Gòn"},
+    "seo_mt_trang_chu": {"ten": "Google: mô tả Trang chủ (70 tới 160 ký tự)", "nhom": "seo", "nhieu_dong": True, "mac_dinh": "Tiệm bánh ngọt Pháp thủ công tại 9 Trần Cao Vân, trung tâm Sài Gòn. Xem bánh có sẵn hôm nay, đặt bánh sinh nhật online, nhận tại tiệm hoặc giao tận nơi."},
+    "seo_td_dat_truoc": {"ten": "Google: tiêu đề trang Đặt bánh trước", "nhom": "seo", "mac_dinh": "Đặt bánh trước · The Vagabond Pâtisserie"},
+    "seo_mt_dat_truoc": {"ten": "Google: mô tả trang Đặt bánh trước (70 tới 160 ký tự)", "nhom": "seo", "nhieu_dong": True, "mac_dinh": "Đặt trước bánh sinh nhật, entremet của The Vagabond Pâtisserie: chọn ngày và khung giờ nhận, nhận tại tiệm ở trung tâm Sài Gòn hoặc giao tận nơi."},
+    "seo_td_uu_dai": {"ten": "Google: tiêu đề trang Ưu đãi", "nhom": "seo", "mac_dinh": "Ưu đãi · The Vagabond Pâtisserie"},
+    "seo_mt_uu_dai": {"ten": "Google: mô tả trang Ưu đãi (70 tới 160 ký tự)", "nhom": "seo", "nhieu_dong": True, "mac_dinh": "Ưu đãi và mã giảm giá đang áp dụng tại The Vagabond Pâtisserie, tiệm bánh ngọt Pháp ở trung tâm Sài Gòn. Xem điều kiện và thời gian từng chương trình."},
+    "seo_td_tuyen_dung": {"ten": "Google: tiêu đề trang Tuyển dụng", "nhom": "seo", "mac_dinh": "Tuyển dụng · The Vagabond Pâtisserie"},
+    "seo_mt_tuyen_dung": {"ten": "Google: mô tả trang Tuyển dụng (70 tới 160 ký tự)", "nhom": "seo", "nhieu_dong": True, "mac_dinh": "Xem các vị trí đang tuyển, mô tả công việc, quyền lợi và nộp hồ sơ trực tuyến tại The Vagabond Pâtisserie, tiệm bánh ngọt Pháp ở TP.HCM."},
+    "seo_mt_dat_ban": {"ten": "Google: mô tả trang Đặt bàn (70 tới 160 ký tự)", "nhom": "seo", "nhieu_dong": True, "mac_dinh": "Đặt bàn tại The Vagabond Pâtisserie, 9 Trần Cao Vân, trung tâm Sài Gòn. Chọn ngày, giờ và số khách để giữ chỗ thưởng thức bánh ngọt Pháp."},
+    "seo_mt_thanh_vien": {"ten": "Google: mô tả trang Thành viên (70 tới 160 ký tự)", "nhom": "seo", "nhieu_dong": True, "mac_dinh": "The Vagabond Club: đăng nhập bằng số điện thoại để xem hạng thành viên, điểm tích luỹ và ưu đãi dành riêng tại The Vagabond Pâtisserie."},
+    "seo_mt_ung_tuyen": {"ten": "Google: mô tả trang Ứng tuyển (70 tới 160 ký tự)", "nhom": "seo", "nhieu_dong": True, "mac_dinh": "Nộp hồ sơ ứng tuyển trực tuyến vào The Vagabond Pâtisserie, tiệm bánh ngọt Pháp tại TP.HCM: điền thông tin và gửi hồ sơ cho vị trí bạn chọn."},
+    "seo_mt_chinh_sach_bao_mat": {"ten": "Google: mô tả trang Chính sách bảo mật (70 tới 160 ký tự)", "nhom": "seo", "nhieu_dong": True, "mac_dinh": "Chính sách bảo mật thông tin khách hàng của The Vagabond Pâtisserie: thông tin thu thập, mục đích sử dụng và quyền của khách khi đặt bánh online."},
+    "seo_mt_dieu_khoan": {"ten": "Google: mô tả trang Điều khoản sử dụng (70 tới 160 ký tự)", "nhom": "seo", "nhieu_dong": True, "mac_dinh": "Điều khoản sử dụng và mua hàng tại The Vagabond Pâtisserie: đặt bánh, thanh toán, xác nhận đơn và trách nhiệm của các bên khi mua online."},
+    "seo_mt_giao_hang_doi_tra": {"ten": "Google: mô tả trang Giao hàng và đổi trả (70 tới 160 ký tự)", "nhom": "seo", "nhieu_dong": True, "mac_dinh": "Chính sách giao hàng và đổi trả của The Vagabond Pâtisserie: khu vực và phí giao, thời gian nhận bánh, điều kiện đổi trả và hoàn tiền."},
 }
 DAI_NHAN = 300
 # Danh mục dùng chung với bản mặc định của web. Khóa ổn định qua các lần
@@ -1314,6 +1330,8 @@ def _nhom_nhan():
         "banh_si": "Trang bánh sỉ",
         # v681: ảnh nhỏ của trang (mẫu cờ, thiệp, phụ kiện, nến số).
         "anh": "Ảnh trên trang",
+        # v715: tiêu đề và mô tả hiện trên Google của từng trang, gom một nhóm để Marketing tìm ngay.
+        "seo": "Tiêu đề và mô tả trên Google",
     }
 
 

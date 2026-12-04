@@ -1341,6 +1341,89 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     assert.equal((await pc.locator('#app').innerHTML()).trim(),'','tắt thì không in gì');
     await cu.close();
   });
+  await test('F68 v715 in sẵn các màn còn lại: máy không chạy JS đọc được bánh, giá, ưu đãi, vị trí tuyển; Vue dựng xong bố cục và chữ y nguyên; mạng chậm không chớp',async()=>{
+    const hn=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    const gio=new Date(hn+'T10:00:00+07:00');
+    const MAN={
+      '/':['header .hd','#ngayBan','.vanh-khung','#today .meta','#today h1','#dongTrangThai','#prepNote','#grid-today','#grid-today .card-o *'],
+      '/dat-truoc':['header .hd','#ngayBan','.vanh-khung','#order .meta','#order h1','#rail','#rail *','.hom-nay-goi','#slots','#slots *','#orderNote','#grid-cake','#grid-cake .card-o *'],
+      '/uu-dai':['header .hd','#ngayBan','.vanh-khung','#uu_dai h1','#noi-uu_dai .cm-chips','#noi-uu_dai .cm-chips *','#noi-uu_dai .cm-danh-sach','#noi-uu_dai .td-the','#noi-uu_dai .td-the *'],
+      '/tuyen-dung':['header .hd','#ngayBan','.vanh-khung','#tuyen_dung h1','#noi-tuyen_dung .cm-danh-sach','#noi-tuyen_dung .td-the','#noi-tuyen_dung .td-the *'],
+      '/in-season/classic-panettone':['#sheetMua .hero-img','#sm-img','#sm-name','#sm-avail','#sm-thong-tin','#sm-thong-tin *','#sm-sizes','#sm-sizes *','#sheetMua .fine','#sm-luat'],
+      '/in-season/NOELBU01':['#sheetMua .hero-img','#sm-name','#sm-avail','#sm-thong-tin','#sm-gia','#sm-size','#sheetMua .fine','#sm-luat'],
+      '/banh-si':['.si-hd','.si-hd *','#siNgoai .meta','#siNgoai h1','.si-li','.si-li li','#siDangKy','#siDangKy *','.si-chan']};
+    /* Vị trí, cỡ và chữ của từng phần tử; thẻ bánh in sẵn là <a>, Vue là <button>, nên không so tên thẻ. Vành chuyển mục chỉ so khung. */
+    const DO=ds=>{const o={};ds.forEach(s=>{[...document.querySelectorAll(s)].forEach((e,i)=>{const b=e.getBoundingClientRect();
+      o[s+'#'+i]=[Math.round(b.left),Math.round(b.top+scrollY),Math.round(b.width),Math.round(b.height),(s==='.vanh-khung'||(e.children.length&&!(e.children.length===1&&e.children[0].tagName==='A'&&!e.children[0].children.length)))?'':e.textContent.replace(/\s+/g,' ').trim()].join('|');});});
+      o.ngang=document.documentElement.scrollWidth;return o;};
+    const mo=async(js,w,man)=>{
+      const c=await browser.newContext({viewport:{width:w,height:900},timezoneId:'Asia/Ho_Chi_Minh',javaScriptEnabled:js});
+      await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+      await c.route('**/api/method/vagabond.mua_vu.hang_theo_mua*',r=>r.continue({url:url+'/api/method/vagabond.mua_vu.hang_theo_mua?vgb_mua=noel'}));
+      await c.route('**/api/method/vagabond.noi_dung_web.cong_khai*',r=>r.continue({url:url+'/api/method/vagabond.noi_dung_web.cong_khai?ud=mau'}));
+      const p=await c.newPage(); const loi=[]; p.on('pageerror',e=>loi.push(e.message));
+      if (js) await p.clock.setFixedTime(gio);
+      await p.goto(man==='/banh-si'?url+'/web_moi/banh-si?in_san=1&ud=mau':url+'/web_moi/banh?in_san=1&vgb_mua=noel&ud=mau&gio=10&man='+encodeURIComponent(man)+'#'+man);
+      return {c,p,loi};};
+    for (const man of Object.keys(MAN)) for (const w of [390,1440]) {
+      const m=await mo(false,w,man); await m.p.locator('#vgb-in-san').waitFor({state:'attached'}); await m.p.waitForTimeout(300);
+      const truoc=await m.p.evaluate(DO,MAN[man]);
+      assert.ok(Object.keys(truoc).length>=6,'bản in sẵn của '+man+' có nội dung');
+      assert.equal(await m.p.locator('h1').count(),1,man+' in sẵn đúng một H1');
+      if (w===390 && man==='/') {
+        assert.deepEqual(await m.p.locator('#grid-today a.card').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),['/banh/candle','/banh/kankin'],'thẻ bánh là link tới trang bánh');
+        assert.match(await m.p.locator('#dongTrangThai').innerText(),/18 bánh có sẵn · nhận từ 14h - 16h ·\s*cập nhật 10:00/);
+        assert.match(await m.p.locator('#grid-today').innerText(),/từ 650\.000 đ[\s\S]*12cm · Chỉ còn 4 bánh[\s\S]*680\.000 đ/i);
+      }
+      if (w===390 && man==='/dat-truoc') {
+        assert.match(await m.p.locator('#rail').innerText(),/Ngày mai/i);
+        assert.match(await m.p.locator('#orderNote').innerText(),/Đơn cho ngày mai chỉ nhận từ 13h trở đi/);
+        assert.deepEqual(await m.p.locator('#grid-cake a.card').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),['/banh/candle','/banh/phi-tu-tieu','/banh/kankin']);
+      }
+      if (w===390 && man==='/uu-dai') {
+        assert.deepEqual(await m.p.locator('#noi-uu_dai a.td-the').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),['/uu-dai/erp-THU10','/uu-dai/erp-QUA-THU','/uu-dai/ud-tay-thu'],'ưu đãi hết hạn không in');
+        assert.match(await m.p.locator('#noi-uu_dai').innerText(),/Giảm 10% sinh nhật \(thử\)[\s\S]*Giảm 10%[\s\S]*Còn 3 ngày|Còn 3 ngày[\s\S]*Giảm 10% sinh nhật/i);
+      }
+      if (w===390 && man==='/tuyen-dung') assert.ok(await m.p.locator('#noi-tuyen_dung a.td-the[href^="/tuyen-dung/"]').count()>0,'có link tới từng vị trí');
+      if (w===390 && man==='/in-season/classic-panettone') {
+        assert.equal(await m.p.locator('#sm-name a').getAttribute('href'),'/mon/classic-panettone','tên bánh là link sang trang /mon');
+        assert.match(await m.p.locator('#sheetMua').innerText(),/780\.000 đ[\s\S]*320\.000 đ[\s\S]*Lịch nhận bánh: nhận thứ 2, thứ 4, thứ 6, đặt trước ít nhất 3 ngày/);
+      }
+      if (w===390 && man==='/banh-si') assert.match(await m.p.locator('#siNgoai').innerText(),/Vì sao chọn Vagabond[\s\S]*Đăng ký hợp tác[\s\S]*Gửi đăng ký/i);
+      await m.c.close();
+      const v=await mo(true,w,man);
+      await v.p.locator(man==='/banh-si'?'#siNgoai':(man.startsWith('/in-season/')?'#sheetMua.open #sm-name':'.vanh svg')).first().waitFor();
+      await v.p.waitForFunction(()=>!document.getElementById('vgb-in-san')); await v.p.waitForTimeout(400);
+      /* Toạ độ lẻ nửa điểm ảnh làm tròn có thể lệch 1 px giữa hai lần mở; chữ và số phần tử phải trùng hẳn. */
+      /* Bảng chi tiết bánh chỉ in phần đầu (ảnh, tên, mô tả, size, giá, lịch nhận); phần chọn mua bên dưới Vue thêm vào làm cột chữ trên máy tính xê dịch tới 3 px. */
+      const sau=await v.p.evaluate(DO,MAN[man]);
+      const lech=Object.keys(Object.assign({},truoc,sau)).filter(k=>{const a=String(truoc[k]).split('|'),b=String(sau[k]).split('|');
+        return truoc[k]===undefined||sau[k]===undefined||a[4]!==b[4]||[0,1,2,3].some(i=>Math.abs(a[i]-b[i])>(man.startsWith('/in-season/')&&k.indexOf('#sm-name')!==0?4:1));}).map(k=>k+': in sẵn '+truoc[k]+' ¦ Vue '+sau[k]);
+      assert.deepEqual(lech.filter(k=>!k.startsWith('ngang')),[],'bố cục và chữ sau khi Vue dựng trùng bản in sẵn: '+man+' ở '+w+' px');
+      assert.equal(sau.ngang,truoc.ngang,'bề ngang trang không đổi');
+      assert.deepEqual(v.loi,[]); await v.c.close();
+    }
+    /* Mạng chậm 1,2 giây: nội dung in sẵn không được biến mất rồi hiện lại. */
+    for (const [man,dem,mong] of [['/','#grid-today .card',2],['/dat-truoc','#grid-cake .card',3],['/uu-dai','#noi-uu_dai .td-the',3],['/tuyen-dung','#noi-tuyen_dung .td-the',null]]) {
+      const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh'});
+      await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+      await c.route('**/api/method/**',async r=>{await new Promise(x=>setTimeout(x,1200)); const u=r.request().url();
+        return /hang_theo_mua/.test(u)?r.continue({url:url+'/api/method/vagabond.mua_vu.hang_theo_mua?vgb_mua=noel'}):(/cong_khai/.test(u)?r.continue({url:url+'/api/method/vagabond.noi_dung_web.cong_khai?ud=mau'}):r.continue());});
+      const p=await c.newPage(); await p.clock.setFixedTime(gio);
+      await p.addInitScript(d=>{window.__n=[];const ghi=()=>{const a=document.getElementById('app');if(!a)return;const k=a.querySelectorAll(d).length;if(window.__n[window.__n.length-1]!==k)window.__n.push(k);};
+        new MutationObserver(ghi).observe(document,{childList:true,subtree:true,characterData:true});},dem);
+      await p.goto(url+'/web_moi/banh?in_san=1&vgb_mua=noel&ud=mau&gio=10&man='+encodeURIComponent(man)+'#'+man); await p.locator('.vanh svg').first().waitFor(); await p.waitForTimeout(2600);
+      const n=await p.evaluate(()=>window.__n);
+      assert.equal(n.length,1,man+': số thẻ không đổi từ lúc in sẵn tới lúc số mới về, được '+JSON.stringify(n));
+      if (mong!==null) assert.equal(n[0],mong); else assert.ok(n[0]>0);
+      await c.close();
+    }
+    /* Công tắc tắt (không có ?in_san=1): #app trống như cũ; trang sỉ vẫn mở bình thường. */
+    const cu=await browser.newContext({viewport:{width:390,height:844},javaScriptEnabled:false});
+    const pc=await cu.newPage();
+    for (const d of ['#/','#/dat-truoc','#/uu-dai','#/tuyen-dung']) { await pc.goto(url+'/web_moi/banh'+d); assert.equal((await pc.locator('#app').innerHTML()).trim(),'','tắt thì không in gì: '+d); }
+    await cu.close();
+  });
   assert.deepEqual(errors,[]);
   console.log(`${passed} ca DOM đạt`);
 } finally {if(browser)await browser.close();server.kill();}})().catch(e=>{console.error(e);process.exitCode=1;});

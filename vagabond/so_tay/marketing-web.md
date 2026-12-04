@@ -924,6 +924,52 @@ Từ v714 (giám đốc chốt 04/12/2026, để máy tìm kiếm và trợ lý 
 - Không có mùa nào đang chạy thì trang không in sẵn gì.
 - Bản này chỉ áp cho trang /in-season. Trang chủ và trang đặt trước chưa đổi.
 
+## Trang đặt bánh: in sẵn nội dung các trang còn lại cho Google, Bing và trợ lý AI
+Từ khoá: SEO, GEO, Google, Bing, ChatGPT, trợ lý AI, in sẵn, trang chủ, đặt trước, ưu đãi, tuyển dụng, bánh sỉ, Cài đặt Vagabond
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, Quản trị hệ thống | Cài đặt Vagabond, tab Web & quảng cáo, mục Trang đặt bánh | ô tích In sẵn nội dung các trang đặt bánh khác |
+
+Từ v715 (giám đốc chốt 04/12/2026), tiếp theo trang bánh theo mùa ở v714.
+
+**Trước đây**
+- Trang chủ, trang đặt trước và trang từng bánh theo mùa máy chỉ đọc được một dòng tiêu đề. Trang ưu đãi, tuyển dụng, bánh sỉ máy thấy trắng.
+
+**Từ nay**
+- Bật ô **In sẵn nội dung các trang đặt bánh khác**: máy đọc được bánh có sẵn hôm nay, bánh nhận đặt trước, chi tiết từng bánh theo mùa, ưu đãi đang chạy, vị trí đang tuyển và phần giới thiệu bánh sỉ.
+- Khách thấy trang y như cũ. Nội dung lấy từ đúng phiếu Kiểm bánh, Mùa vụ, ưu đãi, vị trí tuyển và Biên tập web, đổi dữ liệu thì sau khoảng 1 phút trang đổi theo.
+- Tắt ô này: các trang về cách chạy cũ ngay, không cần deploy. Trang /in-season vẫn theo ô riêng của nó.
+
+**Các bước**
+1. Xem thử trước khi bật: thêm ?in_san=1 vào sau địa chỉ, ví dụ thevagabondpatisserie.com/?in_san=1 hoặc /uu-dai?in_san=1.
+2. Mở Cài đặt Vagabond, tab Web & quảng cáo, tích ô trên, bấm Lưu.
+
+**Lưu ý**
+- Trang chi tiết một ưu đãi, một vị trí tuyển, một bánh sinh nhật chưa in sẵn.
+
+## Tiêu đề và mô tả trên Google của từng trang
+Từ khoá: SEO, Google, tiêu đề, mô tả, title, description, trang chủ, đặt trước, ưu đãi, tuyển dụng, đặt bàn, thành viên, chính sách
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Biên tập web, thẻ Trang và chữ, nhóm Tiêu đề và mô tả trên Google | các ô tên bắt đầu bằng "Google:" |
+
+Từ v715 (giám đốc chốt 04/12/2026).
+
+**Trước đây**
+- Trang chủ, đặt trước, ưu đãi, tuyển dụng cùng mang tiêu đề "Đặt bánh" và một câu mô tả. Trang đặt bàn, thành viên, ứng tuyển và ba trang chính sách không có mô tả.
+
+**Từ nay**
+- Mỗi trang có tiêu đề và mô tả riêng trên Google. Khách vào trang không thấy các chữ này.
+- Marketing sửa ở các ô "Google: tiêu đề trang ..." và "Google: mô tả trang ...". Để trống thì dùng câu có sẵn.
+- Trang bánh sỉ, thành viên và ứng tuyển nay cho Google lập chỉ mục (trước đây chặn).
+
+**Các bước**
+1. Mở Biên tập web, thẻ Trang và chữ, bấm nhóm **Tiêu đề và mô tả trên Google** (14 ô).
+2. Sửa chữ. Mô tả nên dài 70 tới 160 ký tự; tiêu đề nên có tên tiệm.
+3. Bấm Xuất bản. Google cập nhật sau vài ngày.
+
 ## IndexNow: báo Bing ngay khi trang đổi nội dung
 Từ khoá: IndexNow, Bing, Bing Webmaster, SEO, sitemap, sơ đồ trang, khoá, gửi URL, Cài đặt Vagabond
 
@@ -931,7 +977,7 @@ Từ khoá: IndexNow, Bing, Bing Webmaster, SEO, sitemap, sơ đồ trang, khoá
 |---|---|---|
 | Giám đốc, Quản trị hệ thống | Cài đặt Vagabond, tab Web & quảng cáo, mục IndexNow cho Bing | Tạo khoá IndexNow, Bật IndexNow cho Bing, Gửi toàn bộ sitemap cho Bing |
 
-Từ v716 (giám đốc chốt 04/12/2026).
+Từ v717 (giám đốc chốt 04/12/2026).
 
 **Trước đây**
 - Bing tự ghé web theo lịch của Bing, đổi bánh hay ưu đãi xong phải chờ nhiều ngày Bing mới đọc lại.
