@@ -15,7 +15,7 @@
   {"fieldname": "cb0", "fieldtype": "Column Break"},
   {"fieldname": "dip", "fieldtype": "Select", "label": "Dip", "options": "Tet\nTrung thu\nGiang sinh\nSinh nhat\nTri an\nKhac", "default": "Khac", "in_list_view": 1, "in_standard_filter": 1},
   {"fieldname": "nam", "fieldtype": "Int", "label": "Nam"},
-  {"fieldname": "trang_thai_dot", "fieldtype": "Select", "label": "Trang thai dot", "options": "Nhap\nDang chay\nDa dong", "default": "Nhap", "in_list_view": 1, "in_standard_filter": 1},
+  {"fieldname": "trang_thai_dot", "fieldtype": "Select", "label": "Trang thai dot", "options": "Nhap\nDang chay\nDa dong", "default": "Dang chay", "in_list_view": 1, "in_standard_filter": 1},
   {"fieldname": "sb_tg", "fieldtype": "Section Break", "label": "Khung thoi gian va muc chung"},
   {"fieldname": "tu_ngay", "fieldtype": "Date", "label": "Tu ngay"},
   {"fieldname": "den_ngay", "fieldtype": "Date", "label": "Den ngay"},
@@ -27,7 +27,7 @@
   {"fieldname": "nguoi_tao", "fieldtype": "Link", "options": "User", "label": "Nguoi tao", "read_only": 1}
  ],
  "links": [],
- "modified": "2026-08-25 06:00:00.000000",
+ "modified": "2026-12-04 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Dot Tang Qua",

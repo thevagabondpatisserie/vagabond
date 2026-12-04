@@ -11,7 +11,7 @@
   "sb_sdt", "sdt_khach_tho", "sdt_khach", "sdt_khach_loai", "cbs",
   "sdt_nhan_tho", "sdt_nhan", "sdt_nhan_loai", "nguoi_nghe_may", "chinh_chu",
   "canh_bao_sdt",
-  "sb_giao", "dia_chi", "cbg", "nhan_tai_quay", "ngay_giao", "khung_gio", "gio_giao", "ghi_chu_van_chuyen",
+  "sb_giao", "dia_chi", "phuong", "cbg", "nhan_tai_quay", "ngay_giao", "khung_gio", "gio_giao", "ghi_chu_van_chuyen",
   "sb_qua", "mon",
   "sb_lc", "mau_loi_chuc", "loi_chuc", "sua_tay", "loi_chuc_sua_tay",
   "sb_tt", "tt_tang", "ngay_tang", "cbtt", "tt_lien_he", "ngay_lien_he",
@@ -53,6 +53,7 @@
 
   {"fieldname": "sb_giao", "fieldtype": "Section Break", "label": "Giao hang"},
   {"fieldname": "dia_chi", "fieldtype": "Small Text", "label": "Dia chi"},
+  {"fieldname": "phuong", "fieldtype": "Data", "label": "Phuong giao", "description": "Ma phuong cung bang voi trang dat banh (phuong_giao)"},
   {"fieldname": "cbg", "fieldtype": "Column Break"},
   {"fieldname": "nhan_tai_quay", "fieldtype": "Check", "label": "Nhan tai quay", "default": "0"},
   {"fieldname": "ngay_giao", "fieldtype": "Date", "label": "Ngay giao", "no_copy": 1},
@@ -96,7 +97,7 @@
   {"fieldname": "nguoi_gui_zns", "fieldtype": "Link", "options": "User", "label": "Nguoi bam gui", "read_only": 1}
  ],
  "links": [],
- "modified": "2026-12-02 21:30:00.000000",
+ "modified": "2026-12-04 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Tang Qua VIP",

@@ -534,7 +534,7 @@ def _viec_tang_qua(vai, nguoi):
 	from vagabond.tang_qua import DT, DT_DOT
 
 	dang_chay = frappe.get_all(
-		DT_DOT, filters={"trang_thai_dot": "Dang chay"},
+		DT_DOT, filters={"trang_thai_dot": ["!=", "Da dong"]},
 		fields=["name", "ten_dot", "den_ngay"], limit_page_length=0)
 	if not dang_chay:
 		return []

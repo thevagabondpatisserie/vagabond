@@ -91,7 +91,8 @@ BO_PHAN = ("Sales", "Marketing")
 TEN_TT_TANG = {
 	"Chua tang": "Chưa tặng",
 	"Dang xu ly": "Đang xử lý",
-	"Da tang": "Đã tặng",
+	# v714: chip "Đã nhận" (anh Việt 04/12/2026), tự đổi khi vận đơn của đơn tặng Đã giao.
+	"Da tang": "Đã nhận",
 }
 TEN_TT_LIEN_HE = {
 	"Chua lien he": "Chưa liên hệ",
@@ -287,9 +288,21 @@ def cau_chan_zns(vi_sao):
 
 
 TT_DOT = ("Nhap", "Dang chay", "Da dong")
+# v714 (anh Việt 04/12/2026: "cứ tạo thì đợt nó sẽ lên luôn"): đợt mở ra là Đang chạy, hộp chọn chỉ còn hai
+# trạng thái. Mã Nháp giữ trong TT_DOT để đợt cũ còn lưu được, và hiện như Đang chạy (`tt_dot_hien`).
+TT_DOT_CHON = ("Dang chay", "Da dong")
+TT_DOT_MAC_DINH = "Dang chay"
 # v707 (#631 UI113): MỘT bảng chữ cho trạng thái đợt, dùng ở danh mục lập đợt và danh sách đợt.
 # Trước danh sách in thẳng mã "Dang chay" không dấu.
-TEN_TT_DOT = {"Nhap": "Nháp, chưa cho xuất quà", "Dang chay": "Đang chạy", "Da dong": "Đã đóng"}
+TEN_TT_DOT = {"Dang chay": "Đang chạy", "Da dong": "Đã đóng"}
+# Dòng giải thích dưới mỗi lựa chọn của hộp chọn trạng thái đợt.
+PHU_TT_DOT = {"Dang chay": "Thêm phiếu, lên đơn và xuất quà được ngay", "Da dong": "Tặng xong, dừng lên đơn"}
+
+
+def tt_dot_hien(ma):
+	"""Mã trạng thái đợt dùng để hiện và lọc: Nháp cũ hay trống tính là Đang chạy. THUẦN."""
+	ma = str(ma or "").strip()
+	return TT_DOT_MAC_DINH if ma in ("", "Nhap") else ma
 
 
 def ma_mau_moi(ten_mau, dip):
@@ -306,24 +319,23 @@ def ma_mau_moi(ten_mau, dip):
 
 def ten_trang_thai_dot(ma):
 	"""Chữ hiển thị của mã trạng thái đợt. THUẦN. Mã lạ trả nguyên mã."""
-	ma = str(ma or "").strip() or "Nhap"
-	return TEN_TT_DOT.get(ma, ma)
+	return TEN_TT_DOT.get(tt_dot_hien(ma), ma)
 
 
 # v708 (#631 UI113): chữ NGẮN cho chip trạng thái ở danh sách đợt (chip tối đa khoảng 16 ký tự). Câu dài ở
 # TEN_TT_DOT giữ cho hộp chọn trạng thái lúc lập đợt.
-TEN_NGAN_TT_DOT = {"Nhap": "Nháp", "Dang chay": "Đang chạy", "Da dong": "Đã đóng"}
+TEN_NGAN_TT_DOT = {"Dang chay": "Đang chạy", "Da dong": "Đã đóng"}
 
 
 def chip_tt_dot(ds):
 	"""Hàng chip trạng thái đợt cho danh sách: Tất cả rồi từng trạng thái theo thứ tự TT_DOT, kèm số đếm (cả 0).
-	Đợt thiếu trạng thái tính là Nháp. THUẦN."""
-	dem = {k: 0 for k in TT_DOT}
+	Đợt Nháp cũ hay thiếu trạng thái tính là Đang chạy (v714). THUẦN."""
+	dem = {k: 0 for k in TT_DOT_CHON}
 	for d in ds or []:
-		k = str(d.get("trang_thai_dot") or "").strip() or "Nhap"
+		k = tt_dot_hien(d.get("trang_thai_dot"))
 		dem[k] = dem.get(k, 0) + 1
 	return [{"k": "", "ten": "Tất cả", "so": len(ds or [])}] + [
-		{"k": k, "ten": TEN_NGAN_TT_DOT.get(k, k), "so": dem.get(k, 0)} for k in TT_DOT]
+		{"k": k, "ten": TEN_NGAN_TT_DOT.get(k, k), "so": dem.get(k, 0)} for k in TT_DOT_CHON]
 
 
 # ------------------------------------------------------- phần cần Frappe
@@ -331,7 +343,7 @@ def chip_tt_dot(ds):
 import frappe
 from frappe.utils import cint, flt, now_datetime, nowdate
 
-from vagabond import sdt_boc, tang_qua_don
+from vagabond import phuong_giao, sdt_boc, tang_qua_don
 
 # Ai được vào phân hệ CRM. Anh Việt chốt 25/08/2026: Marketing và Sales
 # Manager giữ quyền sửa, Sales User lập và sửa phiếu của mình.
@@ -534,7 +546,8 @@ def ds_dot():
 		d.update(t)
 		d["ten_trang_thai"] = ten_trang_thai_dot(d.get("trang_thai_dot"))
 		d["ten_dip"] = TEN_DIP.get(d.get("dip") or "", d.get("dip") or "")
-		d["ten_tt_ngan"] = TEN_NGAN_TT_DOT.get(str(d.get("trang_thai_dot") or "").strip() or "Nhap", d.get("trang_thai_dot"))
+		d["trang_thai_dot"] = tt_dot_hien(d.get("trang_thai_dot"))
+		d["ten_tt_ngan"] = TEN_NGAN_TT_DOT.get(d["trang_thai_dot"], d["trang_thai_dot"])
 	return {"ds": dot, "chip_tt": chip_tt_dot(dot)}
 
 
@@ -618,6 +631,8 @@ def danh_sach(dot=None, loc="", nhom="", tim="", cua="", ngay=""):
 		x["ten_tt_lien_he"] = TEN_TT_LIEN_HE.get(x["tt_lien_he"], x["tt_lien_he"])
 		x["ngay_giao"] = str(x.get("ngay_giao") or "")[:10]
 		x["co_so_goi"] = 1 if (x.get("sdt_nhan") or x.get("sdt_khach")) else 0
+		# v714: dòng chữ xám bị cắt nửa thay bằng chip ngắn (anh Việt 04/12/2026).
+		x["chua_sdt_rieng"] = 1 if (x.get("sdt_nhan") and not x.get("sdt_khach")) else 0
 		x["cua_toi"] = 1 if toi in (x.get("khach_cua"), x.get("nguoi_lam")) else 0
 
 	con = [x for x in tat_ca if not cint(x["huy"])]
@@ -851,6 +866,8 @@ def danh_muc():
 		"ten_dip": dict(TEN_DIP),
 		"dip": list(DIP),
 		"khung_gio": list(tang_qua_don.KHUNG_GIO),
+		# v714: ô Phường giao của màn Lên đơn tặng, cùng bảng phường với trang đặt bánh.
+		"phuong": phuong_giao.danh_sach(),
 		"bien_mau": list(BIEN_MAU),
 		"bat_zns": _bat_zns(),
 	}
@@ -915,7 +932,7 @@ TRUONG_MAN_GHI = (
 	"dot", "khach", "ten_khach", "phan_loai", "title_rieng", "don_vi",
 	"khach_cua", "bo_phan_lam", "nguoi_lam",
 	"sdt_khach_tho", "sdt_nhan_tho",
-	"dia_chi", "gio_giao", "ghi_chu_van_chuyen",
+	"dia_chi", "phuong", "gio_giao", "ghi_chu_van_chuyen",
 	"ngay_giao", "khung_gio", "nhan_tai_quay",
 	"mau_loi_chuc", "sua_tay", "loi_chuc_sua_tay",
 	"tt_tang", "ngay_tang", "tt_lien_he",
@@ -1154,9 +1171,8 @@ def nhan_ban_dot(ma_dot=None, nam_moi=None, ten_moi=None, chep_qua=0):
 		cu.get("ten_dot"), cu.get("nam"), nam)
 	moi.dip = cu.get("dip")
 	moi.nam = nam
-	# Mở ra ở dạng Nhập, KHÔNG phải Đang chạy. Đợt Đang chạy là đợt được
-	# phép xuất hoá đơn quà, mà đợt vừa nhân bản thì chưa ai soát dòng nào.
-	moi.trang_thai_dot = "Nhap"
+	# v714 (anh Việt 04/12/2026): đợt mở ra là chạy, không còn bước Nháp.
+	moi.trang_thai_dot = TT_DOT_MAC_DINH
 	moi.mau_loi_chuc_md = cu.get("mau_loi_chuc_md")
 	moi.ngan_sach = cu.get("ngan_sach")
 	moi.ghi_chu = "Nhân bản từ đợt %s." % ma_dot
@@ -1407,7 +1423,7 @@ def luu_dot(ma=None, du_lieu=None):
 	if dip and dip not in DIP:
 		frappe.throw("Dịp %s không có trong danh mục." % dip)
 	nam = cint(d.get("nam")) or cint(nowdate()[:4])
-	tt = str(d.get("trang_thai_dot") or "").strip() or "Nhap"
+	tt = str(d.get("trang_thai_dot") or "").strip() or TT_DOT_MAC_DINH
 	if tt not in TT_DOT:
 		frappe.throw("Trạng thái đợt %s không hợp lệ." % tt)
 
@@ -1453,7 +1469,7 @@ def danh_muc_dot():
 		mau = []
 	return {
 		"dip": [{"k": x, "ten": ten_dot_goi_y(x, 0)} for x in DIP],
-		"trang_thai": [{"k": k, "ten": ten_trang_thai_dot(k)} for k in TT_DOT],
+		"trang_thai": [{"k": k, "ten": ten_trang_thai_dot(k), "phu": PHU_TT_DOT[k]} for k in TT_DOT_CHON],
 		"mau": mau,
 		"nam": cint(nowdate()[:4]),
 	}

@@ -38,6 +38,8 @@ Ba hàng rào của tệp này
 
 import re
 
+from vagabond import phuong_giao
+
 # ------------------------------------------------------------ phần thuần
 
 TT_DON_DANG_GUI = "Dang gui"
@@ -45,6 +47,7 @@ TT_DON_DA_LEN = "Da len"
 TT_DON = ("", TT_DON_DANG_GUI, TT_DON_DA_LEN)
 
 TT_DOT_CHAY = "Dang chay"
+TT_DOT_DONG = "Da dong"
 TT_XAC_NHAN = "Khach xac nhan"
 TT_DA_TANG = "Da tang"
 TT_DANG_XU_LY = "Dang xu ly"
@@ -76,6 +79,26 @@ def ngay_iso(v):
 	return m.group(0) if m else ""
 
 
+def dot_dang_chay(tt):
+	"""Đợt còn cho lên đơn, xuất quà không. THUẦN. MỘT nguồn cho mọi nơi.
+
+	v714 (anh Việt 04/12/2026): "cứ tạo thì đợt nó sẽ lên luôn". Đợt mở ra là
+	chạy, chỉ đợt Đã đóng mới dừng. Đợt cũ còn ghi Nháp tính như Đang chạy.
+	"""
+	return str(tt or "").strip() != TT_DOT_DONG
+
+
+def dia_chi_giao(p):
+	"""Địa chỉ gửi Pancake: ô địa chỉ, nối tên phường nếu đã chọn. THUẦN.
+
+	Cùng luật nối phường với trang đặt bánh (`phuong_giao.dia_chi_co_phuong`).
+	"""
+	p = p or {}
+	dc = str(p.get("dia_chi") or "").strip()
+	ph = phuong_giao.tim(p.get("phuong"))
+	return phuong_giao.dia_chi_co_phuong(dc, ph) if ph else dc
+
+
 def thieu_de_len_don(p, dot_trang_thai, hom_nay):
 	"""Phiếu còn thiếu gì thì chưa lên đơn được. THUẦN. Rỗng là đủ.
 
@@ -99,10 +122,10 @@ def thieu_de_len_don(p, dot_trang_thai, hom_nay):
 	if str(p.get("tt_tang") or "") == TT_DA_TANG:
 		return ["Phiếu đang ở trạng thái Đã tặng nên không lên đơn được."]
 
-	if str(dot_trang_thai or "") != TT_DOT_CHAY:
-		ra.append("Đợt chưa ở trạng thái Đang chạy. Mở Sửa đợt, đổi trạng thái rồi quay lại.")
-	if str(p.get("tt_lien_he") or "") != TT_XAC_NHAN:
-		ra.append("Khách chưa xác nhận. Liên hệ khách, chốt ngày giờ rồi đổi sang Khách đã xác nhận.")
+	# v714 (anh Việt 04/12/2026): bỏ bước xác nhận đợt và bước xác nhận khách. Bấm lên đơn là khách đã
+	# chốt; lên đơn xong phiếu tự ghi Khách đã xác nhận (`_gan_don`).
+	if not dot_dang_chay(dot_trang_thai):
+		ra.append("Đợt đã đóng nên không lên đơn được nữa.")
 	ngay = ngay_iso(p.get("ngay_giao"))
 	if not ngay:
 		ra.append("Chưa có Ngày giao.")
@@ -110,6 +133,7 @@ def thieu_de_len_don(p, dot_trang_thai, hom_nay):
 		ra.append("Ngày giao đã qua. Chọn lại Ngày giao.")
 	if str(p.get("khung_gio") or "").strip() not in KHUNG_GIO:
 		ra.append("Chưa chọn Khung giờ.")
+	# Soát ô địa chỉ, không soát chuỗi đã nối phường: chọn phường mà quên số nhà vẫn là thiếu địa chỉ.
 	if not int(p.get("nhan_tai_quay") or 0) and len(str(p.get("dia_chi") or "").strip()) < DIA_CHI_TOI_THIEU:
 		ra.append("Chưa có Địa chỉ giao. Khách ghé lấy thì bật Nhận tại quầy.")
 	if not so_goi(p):
@@ -184,7 +208,7 @@ def than_don(p, hang, shop_id, ten_dot, loi_chuc="", nguon="", moc_pancake=None)
 	ten = str(p.get("ten_khach") or "").strip()
 	sdt = so_goi(p)
 	tai_quay = bool(int(p.get("nhan_tai_quay") or 0))
-	dia_chi = "" if tai_quay else str(p.get("dia_chi") or "").strip()
+	dia_chi = "" if tai_quay else dia_chi_giao(p)
 	body = {
 		"shop_id": int(shop_id),
 		"bill_full_name": ten,
@@ -362,6 +386,45 @@ def buoc_sau_don(si):
 	return ""
 
 
+# v714 (anh Việt 04/12/2026): "chip đã nhận, đồng bộ tự động từ bên màn vận đơn sang, khi giao thành công".
+VD_DA_GIAO = "Đã giao"
+
+
+def da_nhan(van_don_tt):
+	"""Vận đơn của đơn tặng đã giao xong chưa. THUẦN. Đúng chữ trạng thái của màn Vận đơn."""
+	return str(van_don_tt or "").strip() == VD_DA_GIAO
+
+
+# Lý do chọn sẵn của đường Hàng tặng (`hang_tang.LY_DO_SAN`) cho quà đợt: "Quà lễ, Tết, Trung thu cho
+# khách thân thiết". Phần điền thêm mang mã phiếu tặng làm bằng chứng cho người duyệt.
+MA_LY_DO_TANG = "V2"
+
+
+def ly_do_them(ma_phieu, ten_khach):
+	"""Phần điền thêm của lý do Hàng tặng: phiếu tặng quà và người nhận. THUẦN."""
+	ten = " ".join(str(ten_khach or "").split())
+	return ("Phiếu tặng quà %s%s" % (str(ma_phieu or "").strip(), (", " + ten) if ten else "")).strip()
+
+
+def loi_huy_tang(p, vd_tt="", co_hoa_don=""):
+	"""Câu chặn nút Huỷ tặng, rỗng là huỷ được. THUẦN.
+
+	`vd_tt` trạng thái vận đơn của đơn tặng, `co_hoa_don` tên hoá đơn bán đã về app (nếu có).
+	"""
+	p = p or {}
+	if int(p.get("huy") or 0):
+		return "Phiếu này đã huỷ rồi."
+	if str(p.get("tt_tang") or "") == TT_DA_TANG or da_nhan(vd_tt):
+		return "Khách đã nhận quà nên không huỷ tặng được nữa."
+	if str(co_hoa_don or "").strip():
+		return ("Đơn tặng đã về thành hoá đơn %s. Huỷ hoá đơn đó ở màn Bán hàng trước, phiếu sẽ tự trở về "
+			"chờ lên đơn." % co_hoa_don)
+	if str(p.get("don_trang_thai") or "") == TT_DON_DANG_GUI and not str(p.get("don_pancake") or "").strip():
+		return ("Lần lên đơn trước chưa rõ Pancake đã nhận hay chưa. Mở phiếu, bấm Kiểm lại và lên đơn tặng "
+			"cho rõ rồi mới huỷ.")
+	return ""
+
+
 # ------------------------------------------------------- phần cần Frappe
 
 import frappe
@@ -376,7 +439,7 @@ def _phieu_dict(doc):
 		"name", "dot", "huy", "ten_khach", "tt_tang", "tt_lien_he",
 		"ngay_giao", "khung_gio", "nhan_tai_quay", "dia_chi",
 		"sdt_nhan", "sdt_khach", "nguoi_nghe_may", "ghi_chu_van_chuyen",
-		"don_pancake", "don_trang_thai", "hoa_don",
+		"don_pancake", "don_trang_thai", "hoa_don", "phuong",
 	)}
 	d["ngay_giao"] = str(d.get("ngay_giao") or "")
 	d["mon"] = [{"mon": m.get("mon"), "so_luong": m.get("so_luong")} for m in (doc.get("mon") or [])]
@@ -451,6 +514,8 @@ def _gan_don(doc, pancake_id, display_id):
 	doc.don_boi = frappe.session.user
 	if (doc.tt_tang or "") == TT_CHUA_TANG:
 		doc.tt_tang = TT_DANG_XU_LY
+	# v714: lên đơn tức là khách đã chốt ngày giờ (anh Việt 04/12/2026, bỏ bước bấm xác nhận riêng).
+	doc.tt_lien_he = TT_XAC_NHAN
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
 
@@ -526,7 +591,7 @@ def len_don(ma=None):
 		_gan_don(doc, kq["pancake_id"], kq["pancake_display_id"])
 		return {"ok": 1, "ma_don": kq["pancake_display_id"],
 			"loi_nhan": "Đã lên đơn %s trên Pancake. Đơn về app theo nhịp đồng bộ, "
-				"Sales chọn phương thức Hàng tặng như mọi đơn tặng." % kq["pancake_display_id"]}
+				"hệ thống tự gắn Hàng tặng và gửi giám đốc duyệt." % kq["pancake_display_id"]}
 	if kq["ket_qua"] == "tu_choi":
 		doc.don_trang_thai = ""
 		doc.save(ignore_permissions=True)
@@ -594,39 +659,73 @@ def _hoi_don_huy(phieu, co_hoa_don):
 
 @frappe.whitelist(methods=["POST"])
 def cap_nhat_tu_don(dot=None):
-	"""Đọc hoá đơn của các đơn tặng trong đợt: đơn huỷ thì phiếu trở về chờ lên đơn.
-
-	Đơn huỷ trước khi giao không có hoá đơn, nên phiếu chưa có hoá đơn được hỏi thẳng Pancake (Codex #645 P2).
-
-	Chỉ đọc phiếu của MỘT đợt và chỉ phiếu đang có đơn chưa xong.
-	"""
+	"""Màn danh sách gọi khi mở: cập nhật phiếu của MỘT đợt theo đơn, vận đơn và hoá đơn."""
 	from vagabond import tang_qua
 
 	tang_qua._kiem_quyen()
 	ma_dot = str(dot or "").strip()
 	if not ma_dot:
 		return {"doi": 0}
+	return _cap_nhat_dot(ma_dot)
+
+
+def dong_bo_moi_gio():
+	"""Lịch mỗi giờ: cập nhật mọi đợt còn chạy, để chip Đã nhận và Hàng tặng không phải chờ ai mở màn."""
+	for d in frappe.get_all(DT_DOT, filters={"trang_thai_dot": ["!=", TT_DOT_DONG]}, pluck="name"):
+		try:
+			_cap_nhat_dot(d)
+		except Exception:
+			frappe.db.rollback()
+			frappe.log_error(title="Vagabond: cập nhật đơn tặng theo giờ lỗi", message=frappe.get_traceback())
+
+
+def _cap_nhat_dot(ma_dot):
+	"""Ba việc cho các phiếu đã lên đơn trong đợt, đọc SAU khoá từng phiếu:
+
+	1. Đơn huỷ (hoá đơn huỷ, hoặc Pancake báo huỷ khi chưa có hoá đơn): phiếu trở về chờ lên đơn.
+	2. Vận đơn Đã giao: phiếu sang Đã tặng, chip Đã nhận (anh Việt 04/12/2026).
+	3. Hoá đơn nháp của đơn tặng chưa mang Hàng tặng: gắn Hàng tặng, lý do mang mã phiếu, để vào hàng
+	   chờ giám đốc duyệt. KHÔNG ghi sổ ở đây: ghi sổ và hoá đơn điện tử chỉ chạy sau khi giám đốc bấm
+	   Duyệt (`hang_tang.duyet`), như mọi đơn Hàng tặng.
+	"""
 	phieu = frappe.get_all(
-		DT, filters={"dot": ma_dot, "huy": 0, "don_trang_thai": TT_DON_DA_LEN,
-			"tt_tang": ["!=", TT_DA_TANG]},
-		fields=["name", "don_pancake", "don_pancake_id"], order_by="don_luc asc", limit_page_length=0)
+		DT, filters={"dot": ma_dot, "huy": 0, "don_trang_thai": TT_DON_DA_LEN},
+		fields=["name", "ten_khach", "tt_tang", "don_pancake", "don_pancake_id"],
+		order_by="don_luc asc", limit_page_length=0)
 	ma_don = [p["don_pancake"] for p in phieu if p.get("don_pancake")]
 	if not ma_don:
-		return {"doi": 0}
+		return {"doi": 0, "gan_tang": 0}
 	si = {}
 	for s in frappe.get_all(
 		"Sales Invoice", filters={"custom_pancake_display_id": ["in", ma_don]},
-		fields=["custom_pancake_display_id", "docstatus", "vgb_huy"],
-		limit_page_length=0):
-		si[str(s["custom_pancake_display_id"])] = {
-			"docstatus": s.get("docstatus"), "vgb_huy": s.get("vgb_huy")}
-	huy_pancake = _hoi_don_huy(phieu, set(si))
-	doi = 0
+		fields=["name", "custom_pancake_display_id", "docstatus", "vgb_huy", "vgb_pt_thanh_toan"],
+		order_by="docstatus asc", limit_page_length=0):
+		k = str(s["custom_pancake_display_id"])
+		# Một đơn có thể có tờ huỷ cũ và tờ mới: giữ tờ còn sống.
+		if k not in si or buoc_sau_don(si[k]) == "huy":
+			si[k] = s
+	pid = [p["don_pancake_id"] for p in phieu if p.get("don_pancake_id")]
+	vd = {}
+	if pid:
+		for v in frappe.get_all("Van Don", filters={"pancake_id": ["in", pid]},
+				fields=["pancake_id", "trang_thai"], limit_page_length=0):
+			k = str(v.get("pancake_id") or "")
+			if k and (da_nhan(v.get("trang_thai")) or k not in vd):
+				vd[k] = v.get("trang_thai")
+	chua_tang = [p for p in phieu if (p.get("tt_tang") or "") != TT_DA_TANG]
+	huy_pancake = _hoi_don_huy(chua_tang, set(si))
+	doi = gan = 0
 	for p in phieu:
-		buoc = buoc_sau_don(si.get(str(p.get("don_pancake") or "")))
+		s = si.get(str(p.get("don_pancake") or ""))
+		buoc = buoc_sau_don(s)
 		if not buoc and p["name"] in huy_pancake:
 			buoc = "huy"
-		if not buoc:
+		nhan = da_nhan(vd.get(str(p.get("don_pancake_id") or "")))
+		can_tang = bool(s) and not buoc and int(s.get("docstatus") or 0) == 0 \
+			and str(s.get("vgb_pt_thanh_toan") or "") != "Hàng tặng"
+		da_tang = (p.get("tt_tang") or "") == TT_DA_TANG
+		# Phiếu đã nhận thì đơn huỷ không kéo lùi: khỏi khoá, khỏi đọc lại.
+		if not (buoc == "huy" and not da_tang) and not (nhan and not da_tang) and not can_tang:
 			continue
 		frappe.db.sql("select name from `tab%s` where name=%%s for update" % DT, p["name"])
 		doc = frappe.get_doc(DT, p["name"])
@@ -636,15 +735,115 @@ def cap_nhat_tu_don(dot=None):
 		if str(doc.get("don_pancake") or "") != str(p.get("don_pancake") or ""):
 			continue
 		if buoc == "huy":
+			if (doc.tt_tang or "") == TT_DA_TANG:
+				continue
 			doc.ghi_chu = ((doc.ghi_chu or "") + "\nĐơn %s đã huỷ, phiếu trở về chờ lên đơn." % doc.don_pancake).strip()
 			doc.don_pancake = ""
 			doc.don_pancake_id = ""
 			doc.don_trang_thai = ""
 			doc.tt_tang = TT_CHUA_TANG
-		else:
+			doc.save(ignore_permissions=True)
+			doi += 1
 			continue
-		doc.save(ignore_permissions=True)
-		doi += 1
-	if doi:
+		if nhan and (doc.tt_tang or "") != TT_DA_TANG:
+			doc.tt_tang = TT_DA_TANG
+			doc.save(ignore_permissions=True)
+			doi += 1
+		if can_tang and _gan_hang_tang(s["name"], doc):
+			gan += 1
+	if doi or gan:
 		frappe.db.commit()
-	return {"doi": doi}
+	return {"doi": doi, "gan_tang": gan}
+
+
+def _gan_hang_tang(ten_si, doc):
+	"""Gắn Hàng tặng cho hoá đơn nháp của đơn tặng. Lỗi thì ghi nhật ký và để Sales chọn tay như cũ.
+
+	Lùi về điểm lưu riêng khi lỗi để phần cập nhật phiếu trước đó không mất theo.
+	"""
+	from vagabond import hang_tang
+
+	frappe.db.savepoint("vgb_gan_tang")
+	try:
+		si = frappe.get_doc("Sales Invoice", ten_si)
+		frappe.db.sql("select name from `tabSales Invoice` where name=%s for update", ten_si)
+		si.reload()
+		if cint(si.docstatus) != 0 or cint(si.get("vgb_huy")) or hang_tang.la_don_tang(si):
+			return False
+		hang_tang.dat_hang_tang(si, MA_LY_DO_TANG, ly_do_them(doc.name, doc.ten_khach))
+		return True
+	except Exception:
+		frappe.db.rollback(save_point="vgb_gan_tang")
+		frappe.log_error(title="Vagabond: tự gắn Hàng tặng cho đơn tặng lỗi",
+			message="Phiếu %s, hoá đơn %s\n%s" % (doc.name, ten_si, frappe.get_traceback()))
+		return False
+
+
+@frappe.whitelist(methods=["POST"])
+def huy_tang(ma=None, ly_do=None):
+	"""Nút Huỷ tặng trên danh sách. Phiếu đã lên đơn mà khách chưa nhận thì huỷ luôn đơn trên Pancake.
+
+	Thứ tự: khoá phiếu, soát điều kiện, huỷ đơn Pancake và ĐỌC LẠI cho chắc đơn đã huỷ, rồi mới đánh dấu
+	phiếu huỷ. Pancake không nhận lệnh huỷ thì phiếu giữ nguyên, câu lỗi nói làm gì tiếp.
+	"""
+	from vagabond import tang_qua
+
+	tang_qua._kiem_quyen("huỷ tặng")
+	ma = str(ma or "").strip()
+	ly_do = " ".join(str(ly_do or "").split())
+	if len(ly_do) < 3:
+		frappe.throw("Ghi lý do huỷ tặng, ví dụ: khách đi nước ngoài, khách từ chối quà.", title="Chưa huỷ")
+	if not ma or not frappe.db.exists(DT, ma):
+		frappe.throw("Không tìm thấy phiếu tặng quà %s." % ma)
+	frappe.db.sql("select name from `tab%s` where name=%%s for update" % DT, ma)
+	doc = frappe.get_doc(DT, ma)
+	pid = str(doc.get("don_pancake_id") or "").strip()
+	vd_tt = frappe.db.get_value("Van Don", {"pancake_id": pid}, "trang_thai") if pid else ""
+	co_hd = ""
+	if doc.get("don_pancake"):
+		co_hd = frappe.db.get_value("Sales Invoice", {
+			"custom_pancake_display_id": doc.don_pancake, "docstatus": ["<", 2], "vgb_huy": 0}, "name") or ""
+	loi = loi_huy_tang(_phieu_dict(doc), vd_tt, co_hd)
+	if loi:
+		frappe.throw(loi, title="Chưa huỷ tặng")
+	da_huy_don = ""
+	if pid:
+		_huy_don_pancake(pid, doc.get("don_pancake"))
+		da_huy_don = doc.get("don_pancake")
+		doc.don_pancake = ""
+		doc.don_pancake_id = ""
+		doc.don_trang_thai = ""
+	doc.huy = 1
+	doc.ly_do_huy = ly_do
+	if da_huy_don:
+		doc.ghi_chu = ((doc.ghi_chu or "") + "\nĐã huỷ đơn %s trên Pancake khi huỷ tặng." % da_huy_don).strip()
+	doc.save(ignore_permissions=True)
+	frappe.db.commit()
+	return {"ok": 1, "loi_nhan": ("Đã huỷ tặng và huỷ đơn %s trên Pancake." % da_huy_don) if da_huy_don
+		else "Đã huỷ tặng."}
+
+
+def _huy_don_pancake(pid, ma_hien):
+	"""Đổi đơn sang Đã huỷ trên Pancake rồi đọc lại. Không chắc đã huỷ thì ném lỗi, phiếu giữ nguyên."""
+	import requests
+
+	from vagabond.lib import PANCAKE, TIMEOUT, cfg, key
+
+	c = cfg()
+	k = key(c, "pancake_api_key")
+	if not k or not c.pancake_shop_id:
+		frappe.throw("Chưa điền khoá Pancake trong Cài đặt nên chưa huỷ được đơn. Báo quản trị hệ thống.")
+	don = _doc_don_pancake(c, k, pid)
+	if don is not None and la_don_huy(don):
+		return
+	try:
+		r = requests.put("%s/shops/%s/orders/%s" % (PANCAKE, c.pancake_shop_id, pid), params={"api_key": k},
+			json={"status": PANCAKE_HUY[0]}, timeout=TIMEOUT)
+		ma_http = r.status_code
+	except Exception:
+		ma_http = 0
+	don = _doc_don_pancake(c, k, pid)
+	if don is None or not la_don_huy(don):
+		frappe.throw(
+			"Chưa huỷ được đơn %s trên Pancake (mã %s). Phiếu vẫn giữ nguyên. Huỷ đơn đó trên Pancake rồi "
+			"bấm Huỷ tặng lại." % (ma_hien or pid, ma_http or "mạng"), title="Chưa huỷ tặng")
