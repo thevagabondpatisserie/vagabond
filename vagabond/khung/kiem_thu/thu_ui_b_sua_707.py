@@ -104,9 +104,10 @@ def _tt_dot_tang_qua_v707():
 	gia_lap()
 	from vagabond import tang_qua as tq
 	la("Dang chay thành Đang chạy", tq.ten_trang_thai_dot("Dang chay"), "Đang chạy")
-	la("mã rỗng là Nháp", tq.ten_trang_thai_dot(""), tq.TEN_TT_DOT["Nhap"])
+	# v714 (anh Việt 04/12/2026): bỏ Nháp, đợt mở ra là chạy; đợt cũ còn ghi Nháp hiện là Đang chạy.
+	la("mã rỗng và Nháp cũ hiện là Đang chạy", [tq.ten_trang_thai_dot(""), tq.ten_trang_thai_dot("Nhap")], ["Đang chạy", "Đang chạy"])
 	la("mã lạ trả nguyên", tq.ten_trang_thai_dot("Khac"), "Khac")
-	la("mọi mã trạng thái đều có chữ", sorted(tq.TEN_TT_DOT), sorted(tq.TT_DOT))
+	la("mọi mã trạng thái chọn được đều có chữ và dòng giải thích", [sorted(tq.TEN_TT_DOT), sorted(tq.PHU_TT_DOT)], [sorted(tq.TT_DOT_CHON)] * 2)
 	py = _doc(GOI, "tang_qua.py")
 	# v708: thêm bảng chữ ngắn cho chip (TEN_NGAN_TT_DOT); ngoài hai bảng đó không chỗ nào tự viết chữ.
 	la("không còn chỗ tự viết chữ trạng thái (bảng chữ dài và bảng chữ ngắn)",
@@ -207,9 +208,9 @@ def _tang_qua_chip_tt_v708():
 		{"name": "D", "trang_thai_dot": "Dang chay"}]
 	la("chip: Tất cả 4, Đang chạy 2, Nháp 2 (đợt thiếu trạng thái tính Nháp), Đã đóng 0",
 		[(c["k"], c["ten"], c["so"]) for c in tq.chip_tt_dot(ds)],
-		[("", "Tất cả", 4), ("Nhap", "Nháp", 2), ("Dang chay", "Đang chạy", 2), ("Da dong", "Đã đóng", 0)])
-	la("không có đợt: mọi chip đếm 0", [c["so"] for c in tq.chip_tt_dot([])], [0, 0, 0, 0])
-	la("mọi mã trạng thái có chữ ngắn dưới 16 ký tự", sorted(tq.TEN_NGAN_TT_DOT) == sorted(tq.TT_DOT)
+		[("", "Tất cả", 4), ("Dang chay", "Đang chạy", 4), ("Da dong", "Đã đóng", 0)])
+	la("không có đợt: mọi chip đếm 0", [c["so"] for c in tq.chip_tt_dot([])], [0, 0, 0])
+	la("mọi mã trạng thái có chữ ngắn dưới 16 ký tự", sorted(tq.TEN_NGAN_TT_DOT) == sorted(tq.TT_DOT_CHON)
 		and max(len(v) for v in tq.TEN_NGAN_TT_DOT.values()) < 16, True)
 	py = _doc(GOI, "tang_qua.py")
 	d = py[py.index("def ds_dot("):py.index("def danh_sach(")]

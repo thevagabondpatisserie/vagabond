@@ -62,6 +62,7 @@ from vagabond.khung.kiem_that import do_chinh_xac_mua_259  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_chia_phieu_618  # noqa: F401,E402
 from vagabond.khung.kiem_that import quy_cach_252  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_hang_tang_227  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_tang_qua_v714  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tra_truoc_khach_607  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_crm_614  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_crm_dot2_617  # noqa: F401,E402

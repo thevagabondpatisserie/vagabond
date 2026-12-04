@@ -47,8 +47,10 @@ def _thieu():
 
 	hn = "2026-12-02"
 	la("đủ thì rỗng", d.thieu_de_len_don(_phieu(), "Dang chay", hn), [])
-	la("đợt Nháp", len(d.thieu_de_len_don(_phieu(), "Nhap", hn)), 1)
-	la("khách mới Đã liên hệ, chưa xác nhận", len(d.thieu_de_len_don(_phieu(tt_lien_he="Da lien he"), "Dang chay", hn)), 1)
+	# v714 (anh Việt 04/12/2026): đợt Nháp cũ lên đơn được, chỉ Đã đóng chặn; bỏ bước khách xác nhận.
+	la("đợt Nháp cũ vẫn lên đơn được", d.thieu_de_len_don(_phieu(), "Nhap", hn), [])
+	la("đợt Đã đóng chặn", d.thieu_de_len_don(_phieu(), "Da dong", hn), ["Đợt đã đóng nên không lên đơn được nữa."])
+	la("khách chưa bấm xác nhận vẫn lên đơn được", d.thieu_de_len_don(_phieu(tt_lien_he="Chua lien he"), "Dang chay", hn), [])
 	la("thiếu ngày giao", d.thieu_de_len_don(_phieu(ngay_giao=""), "Dang chay", hn), ["Chưa có Ngày giao."])
 	la("ngày giao đã qua", d.thieu_de_len_don(_phieu(ngay_giao="2026-12-01"), "Dang chay", hn), ["Ngày giao đã qua. Chọn lại Ngày giao."])
 	la("giao đúng hôm nay vẫn được", d.thieu_de_len_don(_phieu(ngay_giao=hn), "Dang chay", hn), [])
@@ -58,7 +60,7 @@ def _thieu():
 	la("không số nào để gọi", len(d.thieu_de_len_don(_phieu(sdt_nhan=""), "Dang chay", hn)), 1)
 	la("chỉ có số khách vẫn gọi được", d.thieu_de_len_don(_phieu(sdt_nhan="", sdt_khach="0900000002"), "Dang chay", hn), [])
 	la("món số lượng 0 coi như chưa có món", len(d.thieu_de_len_don(_phieu(mon=[{"mon": "A", "so_luong": 0}]), "Dang chay", hn)), 1)
-	la("phiếu trống báo đủ bảy việc", len(d.thieu_de_len_don({}, "Nhap", hn)), 7)
+	la("phiếu trống trong đợt đã đóng báo đủ sáu việc", len(d.thieu_de_len_don({}, "Da dong", hn)), 6)
 
 
 @ca("v709 #644: phiếu đã huỷ, đã lên đơn, đã có hoá đơn tay hay đã tặng thì dừng ngay, một câu")
@@ -169,7 +171,7 @@ def _thu_tu_len_don():
 	la("khoá, tìm lại, soi, đóng dấu, gửi theo đúng thứ tự", khoa < tim < soi < dau < gui, True)
 	la("commit giữa đóng dấu và gửi", "frappe.db.commit()" in ham[dau:gui], True)
 	la("mất phản hồi thì KHÔNG xoá dấu Đang gửi", ham[ham.index("# cho_doi_soat"):].count("don_trang_thai"), 0)
-	la("cửa đổi dữ liệu chỉ nhận POST", py.count('@frappe.whitelist(methods=["POST"])'), 2)
+	la("cửa đổi dữ liệu chỉ nhận POST", py.count('@frappe.whitelist(methods=["POST"])'), 3)
 
 
 @ca("v709 #644: phiếu đã lên đơn thì hoá đơn quà lập tay bị chặn (không hai chứng từ cho một món quà)")
@@ -418,11 +420,13 @@ def _don_huy_truoc_giao():
 	py = _doc(GOI, "tang_qua_don.py")
 	ham = py[py.index("def cap_nhat_tu_don("):]
 	la("cap_nhat_tu_don gộp kết quả Pancake, và đọc lại mã đơn SAU khoá trước khi gỡ",
-		"huy_pancake = _hoi_don_huy(phieu, set(si))" in ham
+		"huy_pancake = _hoi_don_huy(chua_tang, set(si))" in ham
 		and 'if not buoc and p["name"] in huy_pancake:\n\t\t\tbuoc = "huy"' in ham
 		and ham.index("for update") < ham.index('str(doc.get("don_pancake") or "") != str(p.get("don_pancake") or "")') < ham.index('doc.don_pancake = ""'), True)
 	la("đọc Pancake chỉ bằng GET, không ghi", py[py.index("def _doc_don_pancake("):py.index("def _khoa_vua_hoi(")].count("requests.get(") == 1
-		and "requests.put" not in py and "requests.post" not in py, True)
+		and "requests.post" not in py
+		# v714: lệnh ghi duy nhất là huỷ đơn khi bấm Huỷ tặng, và đọc lại cho chắc ngay sau đó.
+		and py.count("requests.put(") == 1 and py.index("def _huy_don_pancake(") < py.index("requests.put("), True)
 
 
 @ca("v710 Codex #645 P1: bấm Kiểm lại và lên đơn tặng với phiếu Đang gửi có số điện thoại mới sửa chưa lưu: KHÔNG lưu, chỉ gọi cửa lên đơn; nút Lên đơn tặng thường lưu trước rồi mới gọi (chạy hàm thật bằng node, hanh_vi/len_don_tang_710.js)")
@@ -506,7 +510,7 @@ def _cap_nhat_chay_that():
 		kq_rong = d.cap_nhat_tu_don("")
 	finally:
 		d.frappe.get_all, d.frappe.db, d.frappe.get_doc, d._hoi_don_huy, tang_qua._kiem_quyen = cu
-	la("hai phiếu được gỡ đơn (P1 theo Pancake, P4 theo hoá đơn huỷ); không có đợt thì không làm gì", (kq, kq_rong), ({"doi": 2}, {"doi": 0}))
+	la("hai phiếu được gỡ đơn (P1 theo Pancake, P4 theo hoá đơn huỷ); không có đợt thì không làm gì", (kq, kq_rong), ({"doi": 2, "gan_tang": 0}, {"doi": 0}))
 	la("P1: gỡ mã đơn, về Chưa tặng, ghi chú nói đơn nào đã huỷ",
 		(kho["P1"]["don_pancake"], kho["P1"]["don_pancake_id"], kho["P1"]["don_trang_thai"], kho["P1"]["tt_tang"], kho["P1"]["ghi_chu"], kho["P1"].luu),
 		("", "", "", "Chua tang", "Đơn 90001 đã huỷ, phiếu trở về chờ lên đơn.", 1))

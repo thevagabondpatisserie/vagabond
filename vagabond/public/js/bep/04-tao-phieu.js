@@ -969,9 +969,26 @@ function pvNoiTraTruoc(tt, name) {
   };
 }
 
+/* THUẦN: lỗi đọc phiếu có phải "không tìm thấy" không (Frappe trả 404, DoesNotExistError). */
+function payKhongCo(e) {
+  if (!e) return false;
+  var t = [e.exc_type, e.exception, e.message, e.status, e.httpStatus].map(function (x) { return String(x == null ? '' : x); }).join(' ');
+  return /DoesNotExist|Không tìm thấy|not found|\b404\b/i.test(t);
+}
+
 async function scrPayView(name) {
   frame(name, '<div class="emp"><div class="e1">⏳</div></div>');
-  var d = await api('frappe.client.get', { doctype: 'Payment Entry', name: name });
+  var d;
+  try { d = await api('frappe.client.get', { doctype: 'Payment Entry', name: name }); }
+  catch (e) {
+    /* v714: mã APP-yymmdd-nnnnnn dùng chung cho phiếu chi và hồ sơ thanh toán. Không có phiếu chi
+       mang mã này thì đó là hồ sơ: mở màn hồ sơ thay cho màn đứng ở đồng hồ cát. Lỗi khác thì
+       nói ra bằng chữ. */
+    if (payKhongCo(e)) return scrHoSoTTView(name);
+    frame(name, '<div class="emp"><div class="e1">⚠️</div><div class="e2">Chưa mở được phiếu chi này</div>' +
+      '<div style="font-size:13px;color:#667085;margin-top:8px;padding:0 18px">' + h(errMsg(e) || 'Kiểm tra mạng rồi mở lại.') + '</div></div>');
+    return;
+  }
   /* Chan ca o man chi tiet: mo bang duong dan cu hoac bang lich su trinh
      duyet thi van khong duoc bay nut duyet chi len mot phieu THU tien. */
   if (d && d.payment_type !== 'Pay') {

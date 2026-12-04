@@ -730,6 +730,12 @@ sdKhai('tang_qua', 'scrTqSua', {
   ma: function () { return (tq.form && (tq.form.name || tq.form.ma)) || ''; }, tieuDe: sdTieuDe('ten_khach', 'ten', 'name'),
   luu: ['vagabond.tang_qua.luu']
 });
+/* v715 (Codex #650 P1): màn Lên đơn tặng (mở từ nút trên thẻ hoặc Sao chép đơn tặng) cũng tự lưu bản nháp. */
+sdKhai('tang_qua_len_don', 'scrTqLenDon', {
+  ten: 'Lên đơn tặng', lay: function () { return tq.form; }, dat: function (v) { tq.form = v; },
+  ma: function () { return (tq.form && (tq.form.name || tq.form.ma)) || ''; }, tieuDe: sdTieuDe('ten_khach', 'ten', 'name'),
+  luu: ['vagabond.tang_qua.luu']
+});
 sdKhai('dot_tang_qua', 'scrTqLapDot', {
   ten: 'Đợt tặng quà', lay: function () { return tqd.form; }, dat: function (v) { tqd.form = v; },
   ma: function () { return (tqd.form && tqd.form.name) || ''; }, tieuDe: sdTieuDe('ten_dot', 'ten', 'name'),
@@ -990,6 +996,7 @@ scrCongThucSua = sdBoc('cong_thuc', 'scrCongThucSua', scrCongThucSua);
 scrTraTruocTao = sdBoc('tra_truoc', 'scrTraTruocTao', scrTraTruocTao);
 scrTiecXuat = sdBoc('xuat_tiec', 'scrTiecXuat', scrTiecXuat);
 scrTqSua = sdBoc('tang_qua', 'scrTqSua', scrTqSua);
+scrTqLenDon = sdBoc('tang_qua_len_don', 'scrTqLenDon', scrTqLenDon);
 scrTqLapDot = sdBoc('dot_tang_qua', 'scrTqLapDot', scrTqLapDot);
 scrBntTao = sdBoc('bien_nhan_tien', 'scrBntTao', scrBntTao);
 scrKPITuKhai = sdBoc('kpi_tu_khai', 'scrKPITuKhai', scrKPITuKhai);
