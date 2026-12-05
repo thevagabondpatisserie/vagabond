@@ -73,3 +73,15 @@ def _():
 	dung("chân trang dùng TAGLINE", "h('p', {class: 'ctr-cau', 'aria-label': TAGLINE}, TAGLINE_DONG.map(" in (APP / "public/web_vue/banh/chan-trang.js").read_text(encoding="utf-8"))
 	dung("hai dòng ghép lại đúng câu", "export const TAGLINE_DONG = ['Nhà sáng tạo bánh ngọt', 'tại Sài Gòn từ 2015'];" in chu)
 	dung("bỏ câu thương hiệu cũ ở chân trang", "Bánh Pháp thủ công ở Sài Gòn." not in nguon)
+
+
+@ca("v722 tên mục mới ở mọi chữ khách đọc: không còn In season, Tại quầy, Có sẵn hôm nay làm tên mục; trang Vue, trang in sẵn và sổ nhãn cùng chữ")
+def _():
+	so = json.loads((APP / "public/web_order/chu-mac-dinh.json").read_text(encoding="utf-8"))
+	moi = {"dat_banh_323acda9d": "00 / Đặt bánh của mùa", "dat_banh_289234b8c": "00 / Giao bánh tại tiệm",
+		"dat_banh_5e7da44cb": "Đặt bánh ổ trước", "can_banh_hom_nay": "Cần bánh hôm nay? Xem mục Bánh ổ hôm nay"}
+	la("sổ nhãn", {k: so[k]["mac_dinh"] for k in moi}, moi)
+	cu = re.compile(r"In season|Tại quầy|Xem tab Có sẵn hôm nay|'Đặt bánh trước'|\"Đặt bánh trước\"")
+	for tep in ("public/web_vue/banh/mau.js", "in_san_web.py"):
+		chu_khach = re.findall(r"""\bt\(\s*['"][\w]+['"]\s*,\s*(['"][^'"]*['"])""", (APP / tep).read_text(encoding="utf-8"))
+		la(tep + " còn tên mục cũ", [c for c in chu_khach if cu.search(c)], [])

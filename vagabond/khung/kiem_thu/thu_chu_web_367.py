@@ -32,8 +32,8 @@ def _danh_muc():
     for k, v in mau.items():
         dung(k + ' không có markup', not re.search(r'<|>|=\"', v['mac_dinh']))
         # v722: anh Việt 05/12/2026 đặt tên mục "Giao bánh tại tiệm" (chữ "tiệm" ở đây là nơi nhận bánh, không phải đại từ).
-        if k == 'mm_giao_banh_tai_tiem':
-            la(k, v['mac_dinh'], 'Giao bánh tại tiệm')
+        if k in ('mm_giao_banh_tai_tiem', 'dat_banh_289234b8c'):
+            la(k, v['mac_dinh'], {'mm_giao_banh_tai_tiem': 'Giao bánh tại tiệm', 'dat_banh_289234b8c': '00 / Giao bánh tại tiệm'}[k])
             continue
         dung(k + ' không còn đại từ cũ', not re.search(r'\b(?:tiệm|mình|anh chị|em)\b', v['mac_dinh'].replace('trẻ em','trẻ nhỏ'), re.I))
     dung('đúng lời chào đã duyệt', any(v['mac_dinh'] == 'Chúng tôi mong được phục vụ cho quý khách' for v in mau.values()))
