@@ -393,7 +393,7 @@ def _than_mua(d, nd, t, bay, the_ten="h1"):
 	"""Phần màn In season (mau.js <main id="season">): tên mùa, hạn đặt, lịch nhận, các thẻ bánh.
 	the_ten: thẻ của tên mùa; trang chi tiết một bánh dùng "div" vì H1 của trang đó là tên bánh."""
 	ra = ['<main id="season"><div class="noi-dung-theo-tab" data-vgb-vi-tri="season">%s</div><section class="wrap"><div class="mua-hd">' % _khoi_vi_tri(nd, "season", bay),
-		'<div class="meta"><span class="num" id="muaSo"><span>%s</span></span></div>' % e(t("dat_banh_323acda9d", "00 / In season")),
+		'<div class="meta"><span class="num" id="muaSo"><span>%s</span></span></div>' % e(t("dat_banh_323acda9d", "00 / Đặt bánh của mùa")),
 		'<%s class="h1" id="muaTen">%s</%s>' % (the_ten, e(d.get("ten_mua") or t("dat_banh_d7e8f3298", "Hàng theo mùa")), the_ten),
 		'<div class="mua-han" id="muaHan">%s</div>' % e(han_mua(d, bay, t))]
 	luat = luat_tab_mua(d, t)
@@ -696,7 +696,7 @@ def html_hom_nay(ton, nd=None, bay=None, gio_ton=""):
 		'<div class="grid" id="grid-today"%s>%s</div>' % ("" if the else ' style="display:none"', _the_banh_html(the, t)),
 		'<div class="empty" id="empty-today" style="display:%s"><div class="big">%s</div><p>%s</p><a class="btn" href="/dat-truoc">%s</a></div></div></main>' % (
 			"none" if the else "block", e(t("dat_banh_b69d165f8", "Hôm nay đã hết bánh")),
-			e(t("dat_banh_2da45f7bd", "Bánh ra lò mỗi sáng và thường hết trong ngày.")), e(t("dat_banh_5e7da44cb", "Đặt bánh trước")))]
+			e(t("dat_banh_2da45f7bd", "Bánh ra lò mỗi sáng và thường hết trong ngày.")), e(t("dat_banh_5e7da44cb", "Đặt bánh ổ trước")))]
 	moi = dict(_moi_nd(nd, t, _ma_cua(dm["cakes"]), _khoi_cua_man(nd, "today")), ton=ton, gio_ton=gio_ton)
 	return "".join(ra) + the_moi(moi)
 
@@ -744,7 +744,7 @@ def html_dat_truoc(ton, nd=None, bay=None, gio_ton=""):
 		'<div class="meta"><span class="num"><span>%s</span></span><span><span>%s</span></span></div>' % (e(t("dat_banh_d0d81dd57", "02 / Đặt trước")), e(t("dat_banh_0dc2a0248", "Bếp làm theo đơn"))),
 		'<h1 class="h1">%s</h1></section><div class="wrap">' % _tieu_de_muc(nd, "order", ["Đặt", "bánh trước"]),
 		muc("dat_banh_6dcd4ce23", "A", "dat_banh_41d54a1aa", "Ngày nhận bánh"), '<div class="rail" id="rail">%s</div>' % "".join(ngay),
-		'<div class="note hom-nay-goi"><a href="/">%s →</a></div>' % e(t("can_banh_hom_nay", "Cần bánh hôm nay? Xem tab Có sẵn hôm nay")),
+		'<div class="note hom-nay-goi"><a href="/">%s →</a></div>' % e(t("can_banh_hom_nay", "Cần bánh hôm nay? Xem mục Bánh ổ hôm nay")),
 		muc("dat_banh_ae4f281df", "B", "dat_banh_722864cac", "Khung giờ nhận"), '<div class="rail" id="slots">%s</div>' % "".join(khung),
 		'<div class="note" id="orderNote">%s</div>' % ghi,
 		muc("dat_banh_32096c2e0", "C", "dat_banh_29bae8a2d", "Bánh ổ sinh nhật"),
