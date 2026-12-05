@@ -5,7 +5,7 @@
    đơn trước; (3) tài khoản: công nợ và QR gộp, đơn sắp giao, lịch sử.
    Mọi chữ qua t(khoá, mặc định) trong sổ nhãn; không v-html. */
 import {createApp, h} from '../lib/vue.esm-browser.prod.js';
-import {t, napNoiDung, telSo, telChu, docMoi, apMoi} from '../kho/chu.js';
+import {t, napNoiDung, zaloTiem, docMoi, apMoi} from '../kho/chu.js';
 import {LOGO} from '../banh/anh.js';
 import {SI, LOAI_HINH, LUONG, khoiDong as khoiDongKho, dsNgay, dm, thu, tienVN, tamTinh, chonNgay, datSl, cong,
   datLai, guiDon, moQrNo, moQrDon, donChoChuyen, guiDangKy, guiMa, xacThuc, thoat, sangMan} from './kho-si.js';
@@ -80,7 +80,7 @@ function veNgoai() {
       h('li', null, t('bsi_ly_do_3', 'Xuất hoá đơn VAT theo mã số thuế')),
       h('li', null, t('bsi_ly_do_4', 'Thanh toán cuối kỳ cho đối tác lâu năm'))]),
     veDangKy(),
-    h('p', {class: 'si-note'}, t('bsi_goi', 'Cần hỏi thêm, gọi {so}.', {so: telChu()}))]);
+    h('p', {class: 'si-note'}, t('bsi_goi', 'Cần hỏi thêm, nhắn Zalo cho chúng tôi.'))]);
 }
 
 /* ---------------- (2) đặt hàng ---------------- */
@@ -88,7 +88,7 @@ function veDat() {
   const toi = SI.toi, mon = toi.mon || [], tt = tamTinh(), ngay = dsNgay(toi.ngay_som);
   if (!mon.length) return h('main', {class: 'wrap si-main', id: 'siDat'}, [
     h('h1', {class: 'h1 si-h1'}, [toi.ten, h('em', null, t('bsi_khach_si', 'Khách sỉ'))]),
-    h('p', {class: 'si-the', 'data-si-rong': '1'}, t('bsi_chua_gia', 'Sales chưa mở giá món nào cho quý khách. Gọi {so} để Sales gửi bảng giá.', {so: telChu()}))]);
+    h('p', {class: 'si-the', 'data-si-rong': '1'}, t('bsi_chua_gia', 'Sales chưa mở giá món nào cho quý khách. Nhắn Zalo cho chúng tôi để Sales gửi bảng giá.'))]);
   const dt = toi.don_truoc, choCk = donChoChuyen();
   return h('main', {class: 'wrap si-main', id: 'siDat'}, [
     h('h1', {class: 'h1 si-h1 si-h1-nho'}, [toi.ten, h('em', null, toi.cuoi_ky ? t('bsi_cuoi_ky', 'Khách sỉ, trả cuối kỳ {so} ngày', {so: toi.ky_no}) : t('bsi_tra_truoc', 'Khách sỉ, chuyển khoản trước khi giao'))]),
@@ -193,7 +193,7 @@ function veTaiKhoan() {
     h('p', {class: 'si-lbl'}, t('bsi_lich_su', 'Lịch sử đơn')),
     (toi.lich_su || []).length ? h('table', {class: 'si-tbl'}, [h('tbody', null, toi.lich_su.map(dongDon))]) : h('p', {class: 'si-note'}, t('bsi_chua_lich_su', 'Chưa có đơn đã giao.')),
     nut('si-btn2', t('bsi_thoat', 'Đăng xuất'), thoat, {'data-si-thoat': '1'}),
-    h('p', {class: 'si-note'}, t('bsi_hd_note', 'Hoá đơn VAT gửi qua email kế toán của quán. Cần bản in, gọi {so}.', {so: telChu()}))]);
+    h('p', {class: 'si-note'}, t('bsi_hd_note', 'Hoá đơn VAT gửi qua email kế toán của quán. Cần bản in, nhắn Zalo cho chúng tôi.'))]);
 }
 
 export const TrangSi = {
@@ -206,7 +206,7 @@ export const TrangSi = {
     else if (SI.toi) than = veDat();
     else than = veNgoai();
     return h('div', {class: 'si'}, [dauTrang(), than,
-      h('footer', {class: 'wrap si-chan'}, [h('a', {href: '/banh'}, t('bsi_ve_banh', 'Về trang đặt bánh')), ' · ', h('a', {href: 'tel:' + telSo()}, telChu())])]);
+      h('footer', {class: 'wrap si-chan'}, [h('a', {href: '/banh'}, t('bsi_ve_banh', 'Về trang đặt bánh')), ' · ', h('a', {href: zaloTiem(), target: '_blank', rel: 'noopener'}, 'Zalo')])]);
   }
 };
 
