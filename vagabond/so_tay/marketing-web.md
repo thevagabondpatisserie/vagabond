@@ -102,17 +102,33 @@ Từ khoá: vé sự kiện, sự kiện, tiệc, ra mắt món, diễn giả, g
 2. Điền ngày, giờ, giá vé, số vé, hạn đăng ký; bật Hiện trên web.
 3. Hết chỗ thì web tự đổi nút thành Hết vé; sự kiện đã qua tự ẩn.
 
-## Thanh mục Vành nghiêng trên trang đặt bánh
-Từ khoá: vành nghiêng, thanh mục, tab trang đặt bánh, vuốt ngang, đổi mục
+## Thanh Đang xem và bảng chọn mục trên trang đặt bánh
+Từ khoá: tất cả mục, thanh mục, menu trang đặt bánh, đổi mục, vành nghiêng, bánh ổ hôm nay, giao bánh tại tiệm
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Khách, Marketing | Trang đặt bánh (/banh), dưới dòng ngày | vuốt ngang trên vành |
+| Khách, Marketing | Trang đặt bánh (/banh), dưới dòng ngày | [[Tất cả mục]] |
 
-**Trước đây:** dải tab chữ hoa kéo ngang, khách dễ sót mục.
-**Từ nay:** các mục nằm trên một vành nghiêng. Khách vuốt ngang để đổi mục, chạm thẳng vào mục để chọn. Từ v659 vùng vành chỉ nhận vuốt ngang (trước đó quẹt bị kéo cả trang xuống), muốn cuộn trang thì đặt ngón tay ngoài vành; vành quay mượt hơn trên iPhone. Thứ tự: Có sẵn hôm nay, Đặt bánh trước, Thiết kế riêng, Vé sự kiện, Đặc biệt tuần này, Tại quầy, Ưu đãi, Tuyển dụng; In season tự hiện khi có hàng mùa vụ, Đặc biệt tuần này tự hiện khi có đợt cuối tuần (từ v667). Cuộn xuống quá vành thì đầu màn có thanh gọn chỉ mục đang chọn.
+**Trước đây:** các mục nằm trên vành nghiêng, phải vuốt ngang để đổi mục, nhiều khách thấy rối.
+**Từ nay (v722):** dưới dòng ngày có thanh ghi mục đang xem kèm số thứ tự, ví dụ "Đang xem · 03 / 08, Đặt bánh của mùa". Bấm cả thanh hoặc nút [[Tất cả mục]] là mở bảng chọn phủ cả màn. Bảng chia hai nhóm:
+- Giao hàng: Bánh ổ hôm nay, Đặt bánh ổ trước, Đặt bánh của mùa, Đặc biệt tuần này, Thiết kế riêng, Giao bánh tại tiệm;
+- Trải nghiệm: Vé sự kiện, Ưu đãi, Tuyển dụng.
 
-**Bạn cần làm:** không cần làm gì. Đổi tên mục ở Trang và chữ như trước.
+Mục đang xem có màu xanh. Chân bảng có Đặt bàn, Khách sỉ, Thành viên và nút Zalo. Thanh dính đầu màn khi cuộn xuống nên đổi mục lúc nào cũng được. Đặt bánh của mùa chỉ hiện khi có hàng mùa vụ, Đặc biệt tuần này chỉ hiện khi có đợt cuối tuần.
+
+**Bạn cần làm:** không cần làm gì. Tên mục đổi ở Biên tập web, mục Trang và chữ, tìm chữ "Bảng chọn mục".
+
+## Web không hiện số điện thoại, khách nhắn Zalo
+Từ khoá: số điện thoại web, hotline, gọi điện, nhắn Zalo, Zalo OA, liên hệ, hỗ trợ khách
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Khách, Sales trả lời khách, Marketing | Mọi trang web khách (đặt bánh, đặt bàn, thành viên, khách sỉ, ứng tuyển) | nút Zalo |
+
+**Trước đây:** đầu trang, chân trang, nút tròn cạnh nút Thêm vào giỏ và nhiều câu báo đều ghi số điện thoại của tiệm.
+**Từ nay (v722):** web không hiện số điện thoại nữa. Chỗ cần hỗ trợ có nút Zalo mở chat Zalo OA của tiệm; câu báo đổi thành "nhắn Zalo cho chúng tôi". Nút tròn cạnh nút Thêm vào giỏ là logo Zalo. Thẻ cửa hàng chỉ còn [[Chỉ đường]].
+
+**Bạn cần làm:** Sales theo dõi chat Zalo OA nhiều hơn vì khách chuyển sang nhắn. Link OA lấy ở Biên tập web, thẻ Liên hệ, ô Zalo; để trống thì dùng OA zalo.me/thevagabondsaigon.
 
 ## Khách dùng điểm thành viên khi đặt bánh trên web
 Từ khoá: dùng điểm web, trừ điểm online, điểm thành viên, thanh toán bằng điểm, thể lệ thành viên, điểm sắp hết hạn, mua lại, hoàn điểm
