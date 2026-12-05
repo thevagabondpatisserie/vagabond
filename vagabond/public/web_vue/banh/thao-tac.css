@@ -35,7 +35,7 @@ html body :is(.btn,.cta .btn:not(.btn-md):not(.btn-lg):not(.btn-xs)){
   border-radius:4px;min-height:52px;letter-spacing:.03em;
 }
 html body .cta .btn:not(.btn-md):not(.btn-lg):not(.btn-xs){padding:14px 12px;font-size:var(--nut-chu,16px)}
-html body .cta .tel{width:52px;min-height:52px;border-radius:4px;flex:0 0 52px}
+html body .cta .ho-tro{width:52px;min-height:52px;border-radius:4px;flex:0 0 52px}
 html body .sheet .s-head{margin-top:20px;padding-top:0}
 html body .sheet .s-head h2{font-family:'Vagabond Sans',var(--sans);font-size:clamp(34px,4vw,54px);line-height:1.15;margin:0}
 html body .sheet .avail{margin-top:12px;letter-spacing:.06em;line-height:1.6}

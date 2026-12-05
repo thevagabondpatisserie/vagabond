@@ -10,7 +10,7 @@
 
    Không v-html: chữ của Marketing và của khách luôn là chữ. */
 import {h, reactive} from '../lib/vue.esm-browser.prod.js';
-import {ND, t, telSo} from '../kho/chu.js';
+import {ND, t} from '../kho/chu.js';
 import {ghi as ghiApi} from '../kho/api.js';
 import {tienVN, tkrTinh, tkrNgaySomNhat, tkrSoNgay, tkrTuGia, tkrBatTrangTri} from '../kho/thuan.js';
 import {laMienSach, diaChiMan} from './duong-sach.js';
@@ -280,7 +280,7 @@ function veQr() {
         h('div', null, [h('span', null, t('tkr_tong_don', 'Tổng đơn (gồm VAT)')), h('span', null, tienVN(k.tong))]),
         h('div', {class: 't'}, [h('span', null, t('tkr_coc', 'Cọc')), h('b', null, tienVN(k.coc))]),
         h('div', null, [h('span', null, t('tkr_tra_khi_nhan', 'Trả khi nhận bánh')), h('span', null, tienVN(k.con_lai))])]),
-      h('p', {class: 'tkr-note'}, t('tkr_giu_ma', 'Ghi đúng nội dung {ma} để máy nhận ra tiền cọc. Cần hỗ trợ gọi {so}.', {ma: k.ma, so: telSo()}))])
+      h('p', {class: 'tkr-note'}, t('tkr_giu_ma', 'Ghi đúng nội dung {ma} để máy nhận ra tiền cọc. Cần hỗ trợ, nhắn Zalo cho chúng tôi.', {ma: k.ma}))])
   ]);
 }
 
