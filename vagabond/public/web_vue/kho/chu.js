@@ -21,6 +21,12 @@ import {linkHopLe} from './thuan.js';
 export const TAGLINE = 'Nhà sáng tạo bánh ngọt tại Sài Gòn từ 2015';
 /* Ngắt hai dòng theo cụm nghĩa (luật xuống dòng của anh Việt): không tách "tại Sài Gòn". */
 export const TAGLINE_DONG = ['Nhà sáng tạo bánh ngọt', 'tại Sài Gòn từ 2015'];
+/* Codex #660: tagline phải sửa được trong trình biên tập (luật 2b.20). Mọi trang đọc qua
+   tagline()/taglineDong(), KHÔNG dùng thẳng hằng ở trên: nhãn tagline_tiem, chữ mặc định là
+   TAGLINE. Câu mặc định ngắt hai dòng theo cụm; câu Marketing đã sửa thì một khối, trình
+   duyệt tự xuống dòng (không đoán chỗ ngắt của câu lạ). */
+export function tagline() { return t('tagline_tiem', 'Nhà sáng tạo bánh ngọt tại Sài Gòn từ 2015'); }
+export function taglineDong() { const c = tagline(); return c === TAGLINE ? TAGLINE_DONG : [c]; }
 /* v722 (anh Việt 05/12/2026): web không đưa số điện thoại; mọi chỗ cần hỗ trợ mở chat Zalo
    OA của tiệm. Link OA lấy ở thẻ Liên hệ (trình biên tập, ô Zalo); chưa điền thì dùng OA gốc. */
 export const ZALO_GOC = 'https://zalo.me/thevagabondsaigon';
