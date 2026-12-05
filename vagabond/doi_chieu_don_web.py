@@ -117,19 +117,20 @@ def giu_theo_pancake(giu, rf, ngay_nhan, hang, ngay_pc, nay, la_refill=None, goc
 	return giu2, rf2, True
 
 
-def goc_sau(goc, giu, rf, giu2, rf2):
+def goc_sau(goc, giu, rf, giu2, rf2, ngay_nhan=None):
 	"""Khối O_GOC sau một lần đổi chỗ giữ. THUẦN.
 
 	{"ma": {mã: {"k": "o" hay "rf", "n": ngày nguồn iso}}}: mọi mã đơn web từng giữ,
 	kể cả mã đã về 0 (để Sales thêm lại món thì giữ lại), với khối và ngày nguồn
 	RIÊNG của từng mã lúc còn giữ: mã đã bỏ không theo ngày của mã khác khi đơn
-	dời ngày. Chưa có goc (đơn tạo trước bản này) thì lấy từ chỗ giữ trước lần đổi."""
+	dời ngày. Chưa có goc (đơn tạo trước bản này) thì lấy từ chỗ giữ trước lần đổi.
+	Khối không ghi ngày (đơn cũ) thì lấy ngày nhận của đơn, cùng luật với giu_theo_pancake."""
 	ma = {}
 	for m, v in ((goc or {}).get("ma") or {}).items():
 		if isinstance(v, dict) and v.get("k") in ("o", "rf") and v.get("n"):
 			ma[str(m)] = {"k": v["k"], "n": _iso(v["n"])}
 	for khoi, k, kn in (("o", giu, "ngay_nguon"), ("rf", rf, "ngay"), ("o", giu2, "ngay_nguon"), ("rf", rf2, "ngay")):
-		n = _iso((k or {}).get(kn))
+		n = _iso((k or {}).get(kn) or ngay_nhan)
 		for m in ((k or {}).get("dong") or {}):
 			if n:
 				ma[str(m)] = {"k": khoi, "n": n}
@@ -206,7 +207,7 @@ def ap_dung(ten, don, nay, la_refill):
 		snap.get(g.O_GOC))
 	if not doi:
 		return ""
-	snap[g.O_GOC] = goc_sau(snap.get(g.O_GOC), snap.get(g.O), snap.get(g.O_RF), giu2, rf2)
+	snap[g.O_GOC] = goc_sau(snap.get(g.O_GOC), snap.get(g.O), snap.get(g.O_RF), giu2, rf2, r.ngay_nhan)
 	for k, v in ((g.O, giu2), (g.O_RF, rf2)):
 		if v:
 			snap[k] = v

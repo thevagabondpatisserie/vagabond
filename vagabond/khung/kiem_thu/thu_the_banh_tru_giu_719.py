@@ -393,3 +393,15 @@ def _ngay_rieng_ma_bo_720():
 	la("suất A trừ vào BTP thường ngày 07", g.giu_cho_ngay(giu_web, n7, NAY), {"A": 1})
 	g3, r3, _ = luot(g1, r1, goc1, {"A": 1, "B": 1}, n6)
 	la("thêm lại A đúng ngày 06 cũ của nó: về lại mẻ, B dời về 06 theo mẻ", (g3, r3), (None, {"dong": {"A": 1, "B": 1}, "ngay": "2026-12-06"}))
+
+
+@ca("v720 Codex #658 vòng 2 (bench bắt): đơn cũ có khối giữ không ghi ngày nguồn thì goc lấy ngày nhận của đơn, vẫn nhớ mã đã bỏ")
+def _goc_khoi_khong_ngay_720():
+	n6 = datetime.date(2026, 12, 6)
+	khong_rf = lambda ma, ng: False
+	giu = {"dong": {"A": 1, "B": 1}, "da_dem": False}
+	g1, r1, doi = dc.giu_theo_pancake(giu, None, "2026-12-06 10:00:00", {"B": 1}, n6, NAY, khong_rf, None)
+	goc1 = dc.goc_sau(None, giu, None, g1, r1, "2026-12-06 10:00:00")
+	la("nhớ cả A theo ngày nhận", goc1["ma"], {"A": {"k": "o", "n": "2026-12-06"}, "B": {"k": "o", "n": "2026-12-06"}})
+	la("thêm lại A", dc.giu_theo_pancake(g1, r1, "2026-12-06 10:00:00", {"A": 1, "B": 1}, n6, NAY, khong_rf, goc1)[0]["dong"], {"A": 1, "B": 1})
+	dung("ap_dung truyền ngày nhận cho goc_sau", "giu2, rf2, r.ngay_nhan)" in open(dc.__file__, encoding="utf-8").read())
