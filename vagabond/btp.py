@@ -348,12 +348,18 @@ def bang_btp():
 	# v677: một phép với web (ton_don_web.con_btp, so_web_ba_ngay). Đếm refill
 	# lỗi thì như web: không trừ phần vượt đợt, ngày của đợt hiện "?".
 	so = so_rf if rf and not so_rf.get("loi") else None
-	pool = {m: n for m, (n, _t) in ton_don_web._con_btp_web(doc.dong, nay, so).items()}
+	# v719: trừ suất các đơn web đang giữ mà nhịp đếm chưa có, để số Bếp và Sales
+	# thấy ở đây đúng bằng số khách thấy trên thẻ và số bước gửi đơn nhận.
+	from vagabond import giu_ton_web, kiem_banh
+	giu_web = kiem_banh._giu_web_chua_dem(nay)
+	pool = giu_ton_web.tru_giu({m: n for m, (n, _t) in ton_don_web._con_btp_web(doc.dong, nay, so).items()},
+		giu_ton_web.giu_cho_ngay(giu_web, nay + timedelta(days=2), nay))
 	# Codex #596: đếm refill lỗi thì GIỮ mọi đợt đang hiệu lực (chưa biết đợt nào đã
 	# đủ đơn): ngày thuộc đợt hiện "chưa biết", không hiện BTP sẵn như số nhận chắc.
 	rf_mo = refill.bo_dot_du_don(rf, so) if so else rf
 	phieu_mai = ton_don_web._ton_phieu(nay + timedelta(days=1))
-	phieu_mai = None if phieu_mai is None else {m: n for m, (n, _t) in phieu_mai.items()}
+	phieu_mai = None if phieu_mai is None else giu_ton_web.tru_giu({m: n for m, (n, _t) in phieu_mai.items()},
+		giu_ton_web.giu_cho_ngay(giu_web, nay + timedelta(days=1), nay))
 	doi = _gan_doi([{"ma_hang": d.ma_hang} for d in doc.dong], getdate())
 	dong = []
 	for d in doc.dong:

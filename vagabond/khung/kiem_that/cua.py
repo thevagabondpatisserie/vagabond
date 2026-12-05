@@ -169,3 +169,4 @@ from vagabond.khung.kiem_that import thu_seo_mua_708  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_in_san_714  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_indexnow_716  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_sao_ke_but_toan_718  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_the_banh_tru_giu_719  # noqa: F401,E402

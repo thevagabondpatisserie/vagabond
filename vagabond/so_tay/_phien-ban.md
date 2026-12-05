@@ -14,6 +14,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v720
 - Chấm công: vào ca, ra ca
+- Web đặt bánh: thẻ bánh trừ đơn web đang giữ, đơn huỷ bên Pancake tự huỷ trên web
 
 ## v718
 - Gắn sao kê ngân hàng cho bút toán
