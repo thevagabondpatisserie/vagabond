@@ -4196,11 +4196,17 @@
     "mac_dinh": "Chọn bánh",
     "nhieu_dong": true
   },
-  "ct630_thuong_hieu": {
-    "ten": "Chân trang: câu giới thiệu dưới logo",
+  "tagline_tiem": {
+    "ten": "Tagline của tiệm (chân trang và đầu bảng chọn mục)",
     "nhom": "dat_banh",
-    "mac_dinh": "Bánh Pháp thủ công ở Sài Gòn.",
+    "mac_dinh": "Nhà sáng tạo bánh ngọt tại Sài Gòn từ 2015",
     "nhieu_dong": true
+  },
+  "nut_zalo": {
+    "ten": "Chữ trên nút và liên kết mở chat Zalo",
+    "nhom": "dat_banh",
+    "mac_dinh": "Zalo",
+    "nhieu_dong": false
   },
   "ct630_mxh": {
     "ten": "Chân trang: nhãn đọc màn hình của hàng mạng xã hội",
