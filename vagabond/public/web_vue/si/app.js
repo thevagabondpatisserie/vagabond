@@ -206,7 +206,7 @@ export const TrangSi = {
     else if (SI.toi) than = veDat();
     else than = veNgoai();
     return h('div', {class: 'si'}, [dauTrang(), than,
-      h('footer', {class: 'wrap si-chan'}, [h('a', {href: '/banh'}, t('bsi_ve_banh', 'Về trang đặt bánh')), ' · ', h('a', {href: zaloTiem(), target: '_blank', rel: 'noopener'}, 'Zalo')])]);
+      h('footer', {class: 'wrap si-chan'}, [h('a', {href: '/banh'}, t('bsi_ve_banh', 'Về trang đặt bánh')), ' · ', h('a', {href: zaloTiem(), target: '_blank', rel: 'noopener'}, t('nut_zalo', 'Zalo'))])]);
   }
 };
 
