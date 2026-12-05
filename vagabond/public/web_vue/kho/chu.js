@@ -10,13 +10,20 @@
    - Nhãn trống hoặc chưa tải thì dùng chữ mặc định trong mã.
    - Chữ của marketing chỉ là CHỮ: Vue tự thoát ký tự, không có v-html nào
      nhận chữ marketing.
-   - Số điện thoại trong câu đổi theo thẻ Liên hệ (vgbThayDienThoai cũ).
+   - v722: web không hiện số điện thoại; cần hỗ trợ thì mở chat Zalo OA (zaloTiem).
    - Mạng xã hội: chưa tải thì link mặc định, đã tải thì đúng link marketing
      khai, để trống là ẩn (Codex #453). */
 import {reactive} from '../lib/vue.esm-browser.prod.js';
 import {linkHopLe} from './thuan.js';
 
-export const DT_GOC = '0931 224 334';
+/* v722 (anh Việt 05/12/2026): tagline của tiệm, dịch từ tagline tiếng Pháp. MỘT nguồn cho
+   mọi trang khách (bảng chọn mục, chân trang); hệ thiết kế (Design System) ghi cùng câu này. */
+export const TAGLINE = 'Nhà sáng tạo bánh ngọt tại Sài Gòn từ 2015';
+/* Ngắt hai dòng theo cụm nghĩa (luật xuống dòng của anh Việt): không tách "tại Sài Gòn". */
+export const TAGLINE_DONG = ['Nhà sáng tạo bánh ngọt', 'tại Sài Gòn từ 2015'];
+/* v722 (anh Việt 05/12/2026): web không đưa số điện thoại; mọi chỗ cần hỗ trợ mở chat Zalo
+   OA của tiệm. Link OA lấy ở thẻ Liên hệ (trình biên tập, ô Zalo); chưa điền thì dùng OA gốc. */
+export const ZALO_GOC = 'https://zalo.me/thevagabondsaigon';
 
 export const ND = reactive({
   daTai: false,
@@ -38,22 +45,12 @@ export const ND = reactive({
   khoiChon: ''
 });
 
-function dienThoai() {
-  const lh = ND.lien_he;
-  return (lh && lh.dien_thoai) || '';
-}
-
-export function thayDienThoai(s) {
-  const dt = dienThoai();
-  return dt && dt !== DT_GOC ? String(s).split(DT_GOC).join(dt) : String(s);
-}
-
 /* t(khoa, macDinh, thay): chữ cho khách. `thay` điền chỗ {ten}. */
 export function t(khoa, macDinh, thay) {
   const n = ND.nhan[khoa];
   const chu = typeof n === 'string' && n.trim() ? n : macDinh;
-  return thayDienThoai(String(chu || '').replace(/\{([a-z_]+)\}/g, (goc, k) =>
-    (thay && Object.prototype.hasOwnProperty.call(thay, k) ? String(thay[k]) : goc)));
+  return String(chu || '').replace(/\{([a-z_]+)\}/g, (goc, k) =>
+    (thay && Object.prototype.hasOwnProperty.call(thay, k) ? String(thay[k]) : goc));
 }
 
 /* v681 (anh Việt 21/11/2026): ảnh nhỏ của trang sửa ở trình biên tập (ô ảnh trong
@@ -75,12 +72,19 @@ export function mxh(k, macDinh) {
   return ND.lien_he ? linkHopLe(ND.lien_he[k]) : (macDinh || '');
 }
 
-export function telSo() {
-  const lh = ND.lien_he || {};
-  const so = String(lh.dien_thoai_so || lh.dien_thoai || '').replace(/[^0-9+]/g, '');
-  return so || '0931224334';
+/* Link zalo.me trỏ vào SỐ ĐIỆN THOẠI (zalo.me/<số>) thường mở ra "Trang này không tìm
+   thấy" vì số không cho người lạ tìm (don_web.la_zalo_so_dien_thoai, anh Việt 04/11/2026), và
+   cũng là đưa số lên web. Chỉ nhận link https không phải số; còn lại về rỗng. */
+export function linkZaloOa(u) {
+  const l = linkHopLe(u);
+  if (!l) return '';
+  try {
+    const x = new URL(l);
+    if (/^(www\.)?zalo\.me$/i.test(x.hostname) && /^\/\+?[0-9]{8,12}\/?$/.test(x.pathname)) return '';
+  } catch (e) { return ''; }
+  return l;
 }
-export function telChu() { return dienThoai() || DT_GOC; }
+export function zaloTiem() { return linkZaloOa(ND.lien_he && ND.lien_he.zalo) || ZALO_GOC; }
 
 /* v714, v715: máy chủ in sẵn nội dung màn đang mở kèm một thẻ dữ liệu mồi
    (in_san_web.the_moi): đúng dữ liệu vừa dùng để in (tồn bánh, mùa vụ, các nhãn, chữ
