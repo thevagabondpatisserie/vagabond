@@ -14,7 +14,7 @@
    không vẽ ô trống. Thông tin pháp lý của chân trang cũ (tên công ty, mã số
    thuế, hai địa chỉ, email) giữ đủ; v722 bỏ số điện thoại. */
 import {h} from '../lib/vue.esm-browser.prod.js';
-import {ND, t, TAGLINE, TAGLINE_DONG, ZALO_GOC, linkZaloOa} from '../kho/chu.js';
+import {ND, t, tagline, taglineDong, ZALO_GOC, linkZaloOa} from '../kho/chu.js';
 import {linkHopLe} from '../kho/thuan.js';
 import {LOGO} from './anh.js';
 import {laMienSach, hrefMan} from './duong-sach.js';
@@ -132,8 +132,8 @@ export const ChanTrang = {
     const luoi = [
       h('div', {class: 'ctr-thuong-hieu'}, [
         h('img', {class: 'ctr-logo', src: LOGO, alt: t('dat_banh_913466c0d', 'The Vagabond Pâtisserie')}),
-        /* v722: tagline của tiệm, một nguồn kho/chu.js TAGLINE (anh Việt 05/12/2026), ngắt hai dòng theo cụm. */
-        h('p', {class: 'ctr-cau', 'aria-label': TAGLINE}, TAGLINE_DONG.map(d => h('span', {class: 'ctr-cau-dong', 'aria-hidden': 'true'}, d))),
+        /* v722: tagline của tiệm, một nguồn kho/chu.js tagline() (anh Việt 05/12/2026), sửa được trong trình biên tập. */
+        h('p', {class: 'ctr-cau', 'aria-label': tagline()}, taglineDong().map(d => h('span', {class: 'ctr-cau-dong', 'aria-hidden': 'true'}, d))),
         mxh.length ? h('nav', {class: 'ctr-mxh', id: 'ctrMxh', 'aria-label': t('ct630_mxh', 'Mạng xã hội')},
           mxh.map(x => h('a', {class: 'ctr-mxh-nut', href: x.url, target: '_blank', rel: 'noopener noreferrer', 'data-mxh': x.k, 'aria-label': x.ten, title: x.ten}, [BIEU_TUONG[x.k]()]))) : null
       ]),
@@ -144,7 +144,7 @@ export const ChanTrang = {
       ])).concat(BEP_TRUNG_TAM()), 'ctrCuaHang'),
       this.muc('lien_he', t('ct630_lien_he', 'Liên hệ'), [h('div', {id: 'fLienHe'}, [
         h('a', {class: 'ctr-zalo', href: lien.zalo, target: '_blank', rel: 'noopener noreferrer', 'aria-label': t('mm_zalo_nhan', 'Mở chat Zalo của The Vagabond')},
-          [h('img', {src: '/assets/vagabond/web_order/logo-kenh/zalo.png', alt: '', width: 28, height: 28}), h('span', null, 'Zalo')]),
+          [h('img', {src: '/assets/vagabond/web_order/logo-kenh/zalo.png', alt: '', width: 28, height: 28}), h('span', null, t('nut_zalo', 'Zalo'))]),
         lien.email ? h('a', {href: 'mailto:' + lien.email}, lien.email) : null
       ])], 'ctrLienHe'),
       this.muc('mua', t('ct630_mua_banh', 'Mua bánh'), [h('nav', {class: 'ctr-ds', 'aria-label': t('ct630_mua_banh', 'Mua bánh')},

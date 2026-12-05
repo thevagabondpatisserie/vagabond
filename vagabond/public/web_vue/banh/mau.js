@@ -107,7 +107,7 @@ export const MAU = `
     </div>
     <div class="store-note">{{ t('dat_banh_3e8df5af5','Số bánh cập nhật theo từng hoá đơn tại quầy. Muốn giữ bánh thì nhắn') }}
       <a v-if="mxh('messenger','https://m.me/thevagabond.saigon')" :href="mxh('messenger','https://m.me/thevagabond.saigon')" target="_blank">{{ t('dat_banh_68074b808','Messenger') }}</a> {{ t('mm_hoac_zalo','hoặc') }}
-      <a :href="zaloTiem()" target="_blank" rel="noopener">Zalo</a>{{ t('dat_banh_499d32a3f',', chúng tôi để riêng cho quý khách tới lấy.') }}</div>
+      <a :href="zaloTiem()" target="_blank" rel="noopener">{{ t('nut_zalo','Zalo') }}</a>{{ t('dat_banh_499d32a3f',', chúng tôi để riêng cho quý khách tới lấy.') }}</div>
   </section>
 </main>
 

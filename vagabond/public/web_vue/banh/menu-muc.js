@@ -15,7 +15,7 @@
    Phép thuần (xếp mục, nhóm, số thứ tự, đường của mục) ở đầu tệp; ca kiểm node
    hanh_vi/menu_muc_722.mjs chạy thẳng các hàm này. Không innerHTML. */
 import {h, ref, watch, nextTick, onBeforeUnmount} from '../lib/vue.esm-browser.prod.js';
-import {t, TAGLINE, TAGLINE_DONG, zaloTiem} from '../kho/chu.js';
+import {t, tagline, taglineDong, zaloTiem} from '../kho/chu.js';
 
 /* Thứ tự anh Việt duyệt 05/12/2026. Nhóm Giao hàng gồm mọi đường mua bánh, kể cả
    Giao bánh tại tiệm (tab Tại quầy cũ); Trải nghiệm gồm các mục còn lại. */
@@ -122,7 +122,7 @@ export const MenuMuc = {
         h('div', {ref: bang, class: 'mm-bang' + (mo.value ? ' mo' : ''), id: 'mmBang', role: 'dialog', 'aria-modal': 'true',
           'aria-label': t('vanh_nhan', 'Các mục của trang'), hidden: !mo.value, onKeydown: phim}, [
           h('div', {class: 'mm-dau'}, [
-            h('p', {class: 'mm-tagline', 'aria-label': TAGLINE}, [HANH_TINH(), h('span', {'aria-hidden': 'true'}, TAGLINE_DONG.map(d => h('span', {class: 'mm-tagline-dong'}, d)))]),
+            h('p', {class: 'mm-tagline', 'aria-label': tagline()}, [HANH_TINH(), h('span', {'aria-hidden': 'true'}, taglineDong().map(d => h('span', {class: 'mm-tagline-dong'}, d)))]),
             props.logo ? h('img', {class: 'mm-logo', src: props.logo, alt: t('dat_banh_913466c0d', 'The Vagabond Pâtisserie')}) : h('span'),
             h('button', {ref: nutDong, type: 'button', class: 'mm-dong', 'aria-label': t('mm_dong', 'Đóng'), onClick: () => dongBang()}, [X()]),
           ]),
@@ -142,7 +142,7 @@ export const MenuMuc = {
             h('div', {class: 'mm-cot'}, [
               h('p', {class: 'mm-nhom-ten'}, t('ct630_lien_he', 'Liên hệ')),
               h('a', {class: 'mm-zalo', href: zaloTiem(), target: '_blank', rel: 'noopener noreferrer', 'aria-label': t('mm_zalo_nhan', 'Mở chat Zalo của The Vagabond')}, [
-                h('img', {src: ZALO_ANH, alt: '', width: 28, height: 28}), h('span', null, 'Zalo')]),
+                h('img', {src: ZALO_ANH, alt: '', width: 28, height: 28}), h('span', null, t('nut_zalo', 'Zalo'))]),
             ]),
           ]),
         ]),
