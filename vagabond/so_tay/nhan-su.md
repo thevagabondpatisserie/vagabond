@@ -473,6 +473,10 @@ Từ khoá: chấm công, vào ca, ra ca, wifi công ty, định vị, chụp �
 - Không đồng ý chụp ảnh vẫn chấm được; mỗi lượt quản lý xác nhận.
 - Đổi điện thoại thì lượt đầu gửi quản lý duyệt thiết bị.
 - Chấm khi chưa có ca trong lịch thành Ca phát sinh, chờ quản lý duyệt. Hai ca liền nhau thì tự vào ca sau.
+- Từ v720: bấm [[Vào ca]] là máy ảnh mở ngay; chụp xong hệ thống mới lấy vị trí, chờ tối đa 10 giây rồi gửi. Lỡ đóng máy ảnh thì có câu "Chưa chụp ảnh", bấm lại là mở lại.
+- Chip Đúng vị trí màu xám là chưa đo, hệ thống đo lúc bấm. Wifi công ty đã xanh thì không cần vị trí.
+- Bấm lại trong 1 phút sau lượt vừa ghi thì hệ thống không ghi thêm. Từ v720 màn nói rõ, ví dụ "Vừa chấm Vào ca lúc 15:10. Chưa chấm Ra ca: đợi 40 giây rồi bấm lại."
+- Từ v720: lịch chọn ngày dùng được bằng bàn phím: Tab tới ngày, mũi tên đi ngày, tuần, Enter để chọn.
 - Quên chấm thì bấm [[Bổ sung công]].
 - Tài khoản chưa nối hồ sơ nhân viên vẫn thấy nút [[Vào ca]] nhưng nút mờ, có câu nhờ Phòng Nhân sự nối hồ sơ.
 
@@ -512,6 +516,8 @@ Từ khoá: lịch làm việc, xin nghỉ, xin đi muộn, xin về sớm, đ�
 - Yêu cầu chưa duyệt thì bấm [[Huỷ yêu cầu]] được.
 - Số ngày còn chỉ trừ ngày đã duyệt; ngày đang chờ duyệt hiện riêng.
 - Hết phép năm, hoặc đã dùng hết mức tối đa tháng, thì không gửi được: chọn loại nghỉ khác. Kế toán, giám đốc tắt được hai luật này ở Cài đặt nhân sự, nhóm Yêu cầu và nghỉ, thẻ Khi hết phép.
+- Từ v720: chưa có loại nghỉ nào dùng được cho bạn thì nút [[Gửi quản lý duyệt]] mờ, màn nói Kế toán khai ở Cài đặt chấm công, mục Loại nghỉ. Đã khai mà vẫn thấy thì Phòng Nhân sự kiểm Loại nhân viên trong hồ sơ.
+- Từ v720: chip Trạng thái đổi theo mục đang xem. Ở Yêu cầu của tôi và Chờ tôi đồng ý là Tất cả, Đang chờ, Đã duyệt, Từ chối, đã huỷ; các mục này là yêu cầu gần nhất nên không có hàng Khoảng ngày.
 
 ## Duyệt yêu cầu nhân sự
 Từ khoá: cấp quản lý duyệt đơn, duyệt yêu cầu, duyệt nghỉ, duyệt đổi ca, ca phát sinh, thiết bị mới, ảnh khuôn mặt, xác nhận lượt chấm
@@ -549,6 +555,7 @@ Từ khoá: xếp lịch, xếp ca, chép tuần trước, gửi lịch, ca thi�
 **Lưu ý**
 - Chưa gửi là nháp, nhân viên chưa thấy.
 - Người đã duyệt nghỉ hoặc đã có ca cùng giờ không thêm được.
+- Từ v720: dòng cuối màn nói đúng tình trạng tuần đang xem: chưa có ca nào, còn đăng ký chưa nhận, còn nháp, hay đã gửi hết kèm số ca.
 
 ## Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
 Từ khoá: bảng chấm công, bảng công tháng, sửa giờ chấm, khoá kỳ, xuất bảng công
@@ -576,7 +583,7 @@ Từ khoá: cài đặt chấm công, điểm làm, địa chỉ mạng, ca làm
 | Kế toán, giám đốc | Nhân sự, Cài đặt chấm công (/cai-dat-cham-cong) | [[Lấy mạng đang dùng]], [[Lấy vị trí ở đây]], [[Xong mục này]], [[Lưu bộ phận]] |
 
 **Các bước**
-1. Điểm làm: thêm điểm, ghi Tên Wifi. Đứng tại điểm đó, bắt Wifi công ty, bấm [[Lấy mạng đang dùng]]: địa chỉ mạng hiện ngay dưới ô Tên Wifi. Bấm [[Lấy vị trí ở đây]] hoặc dán tọa độ chép từ Google Maps vào ô Tọa độ; bản đồ nhỏ và nút Mở trên Google Maps hiện để đối chiếu. Bấm [[Xong mục này]].
+1. Điểm làm: ghi Tên Wifi. Đứng tại điểm, bắt Wifi công ty, bấm [[Lấy mạng đang dùng]]. Bấm [[Lấy vị trí ở đây]] hoặc dán tọa độ Google Maps vào ô Tọa độ, xem bản đồ nhỏ để đối chiếu. Bấm [[Xong mục này]].
 2. Ca làm việc: thêm ca, giờ vào, giờ ra, số người cần, bộ phận, bấm [[Xong mục này]].
 3. Loại nghỉ: số ngày mỗi năm, tối đa mỗi tháng. Chặn khi hết phép: nhóm Yêu cầu và nghỉ, thẻ Khi hết phép.
 4. Bộ phận: bấm [[+ Thêm bộ phận]] hoặc chạm một bộ phận để đổi tên, chọn người phụ trách, thêm hay bỏ người thuộc bộ phận, bấm [[Lưu bộ phận]].
@@ -585,7 +592,8 @@ Từ khoá: cài đặt chấm công, điểm làm, địa chỉ mạng, ca làm
 - Mặc định theo iPOS: chấm sớm 60 phút, ra muộn 60 phút, giờ quản lý sửa dùng để tính công.
 - Ô để trống là không giới hạn; 0 là không cho.
 - Trình duyệt trên điện thoại không đọc được tên Wifi, nên tên Wifi là ô tự ghi; hệ thống kiểm bằng địa chỉ mạng.
-- Bấm Back ở một mục (ví dụ một ca) là về danh sách nhóm đó, Back nữa là về Cài đặt chấm công.
+- Back ở một mục về danh sách nhóm, Back nữa về Cài đặt chấm công.
+- Từ v720: dưới ô giờ ca có câu đọc lại giờ ca; giờ 00:xx hay ca qua đêm có dòng nhắc (12:30 SA là nửa đêm, 12:30 CH là trưa).
 - Thêm người vào bộ phận là chuyển người đó khỏi bộ phận cũ, đổi cả hồ sơ nhân viên và tài khoản app (phiếu sản xuất người đó thấy theo bộ phận mới). Bộ phận còn người thì không ngừng dùng được.
 
 ## Quyền nhân sự: ai được dùng nút nào

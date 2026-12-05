@@ -14,6 +14,8 @@ O = "giu_ton_web"
 O_RF = "giu_refill"
 DT = "Vagabond Don Web"
 O_NGAY = "vgb_ngay_nguon_ton"
+# v720 (Codex #658): mã đơn web từng giữ và khối của chúng, để Sales thêm lại món đã bỏ thì giữ lại.
+O_GOC = "giu_goc"
 
 
 def khoa():
@@ -46,6 +48,58 @@ def _don(cac_id=()):
             "force index (pancake_id) where " + trang_thai +
             " and pancake_id in %s for update", (ids,), as_dict=True)
     return list({r.name:r for r in rows}.values())
+
+
+def gop_giu(rows):
+    """{ngày nguồn iso: {mã: số}} suất đơn web đang giữ mà nhịp đếm Kiểm bánh chưa có. THUẦN.
+
+    v719 (Loan Anh báo 04/12/2026, Obon còn 1 trên thẻ mà gửi đơn bị chặn): MỘT
+    phép cho cửa giữ hàng (kiem_va_giu, đọc dưới khoá) và mọi số hiển thị (thẻ
+    bánh, bảng BTP: chua_dem, đọc không khoá). Đơn đã được nhịp đếm tính
+    (da_dem) thì số trên phiếu đã trừ nó, không trừ lần hai."""
+    ra = {}
+    for d in rows or []:
+        b = json.loads(d.snapshot or '{}').get(O) or {}
+        if not b or b.get('da_dem'):
+            continue
+        ng = datetime.fromisoformat(str(b.get('ngay_nguon') or d.ngay_nhan)).date().isoformat()
+        m = ra.setdefault(ng, {})
+        for ma, so in (b.get('dong') or {}).items():
+            m[ma] = m.get(ma, 0) + int(so)
+    return ra
+
+
+def giu_cho_ngay(theo_ngay, ng, nay):
+    """{mã: số} phải trừ khi xét ngày nhận `ng`, từ kết quả gop_giu. THUẦN.
+
+    Hôm nay và ngày mai: đơn web đúng ngày đó (số theo phiếu của ngày). Ngày kia
+    và ngày thứ ba: đơn web của cả ba ngày tới, vì cùng ăn vào BTP sẵn (v675)."""
+    xa = ng > nay + timedelta(days=1)
+    ra = {}
+    for iso, dong in (theo_ngay or {}).items():
+        g = datetime.fromisoformat(str(iso)).date()
+        if (nay < g <= nay + timedelta(days=SO_NGAY_DAT_TRUOC)) if xa else g == ng:
+            for ma, so in (dong or {}).items():
+                ra[ma] = ra.get(ma, 0) + int(so)
+    return ra
+
+
+def chua_dem(nay=None):
+    """gop_giu của các đơn web từ hôm nay tới ngày thứ ba, đọc KHÔNG khoá.
+
+    Cho số hiển thị (thẻ bánh trên web, bảng BTP). Cửa tạo đơn vẫn đọc dưới khoá
+    ở kiem_va_giu."""
+    nay = nay or hom_nay()
+    rows = frappe.db.sql("select name,ngay_nhan,snapshot from `tabVagabond Don Web` "
+        "force index (vgb_ngay_nguon_ton) where trang_thai in ('Dang gui','Da nhan','Cho doi soat','Da ghi so')"
+        " and vgb_ngay_nguon_ton >= %s and vgb_ngay_nguon_ton < %s",
+        (str(nay), str(nay + timedelta(days=SO_NGAY_DAT_TRUOC + 1))), as_dict=True)
+    return gop_giu(rows)
+
+
+def tru_giu(so_theo_ma, giu):
+    """{mã: số} sau khi trừ suất đơn web đang giữ. THUẦN. Không chặn ở 0: nơi gọi tự quyết."""
+    return {m: int(n) - int((giu or {}).get(m, 0)) for m, n in (so_theo_ma or {}).items()}
 
 
 def tinh(hang, ton, giu):
@@ -117,17 +171,8 @@ def kiem_va_giu(hang, ngay):
             # ngày mai (cùng phép với thẻ web và cửa nhận đơn).
             rf = refill.bo_dot_du_don(rf, refill.tinh(nay, dong=btp))
         ton = {m: v for m, v in ton.items() if not refill.ngay_cua_refill(rf, m, ng)}
-    giu = {}
-    for d in _don():
-        snap = json.loads(d.snapshot or '{}')
-        b = snap.get(O) or {}
-        if not b or b.get('da_dem'):
-            continue
-        ngay_don = datetime.fromisoformat(str(b.get('ngay_nguon') or d.ngay_nhan)).date()
-        cung_nguon = nay < ngay_don <= nay + timedelta(days=SO_NGAY_DAT_TRUOC) if xa else ngay_don == ng
-        if cung_nguon:
-            for ma, so in (b.get('dong') or {}).items():
-                giu[ma] = giu.get(ma,0) + int(so)
+    # v719: cùng phép gop_giu, giu_cho_ngay với thẻ bánh trên web (chua_dem).
+    giu = giu_cho_ngay(gop_giu(_don()), ng, nay)
     thieu, dong = tinh(hang,ton,giu)
     nhac = ['%s ngày %s chỉ còn %s cái, quý khách đang chọn %s cái.' %
         (ten,ng.strftime('%d/%m/%Y'),con,so) for ten,con,so in thieu]
@@ -264,7 +309,7 @@ def bao_ve(doc):
     setattr(doc,O_NGAY,ngay_nguon(that,doc.ngay_nhan))
     moi = json.loads(doc.snapshot or '{}')
     doi = False
-    for k in (O, O_RF):
+    for k in (O, O_RF, O_GOC):
         if moi.get(k) == that.get(k) and (k in moi) == (k in that):
             continue
         doi = True

@@ -2017,7 +2017,7 @@ function vclMo(x) {
   if (l === 'thu_viec' && x.mo === 'nv') { nvLocS.nhom = 'thu_viec'; return go(scrNv); }
   if (l === 'thu_viec') return go(function () { return scrDgtv(x.ma); });
   /* v703: yêu cầu nhân sự: người duyệt mở ô Duyệt; người nhận đổi ca, làm thay mở Lịch làm việc. */
-  if (l === 'yeu_cau_ns') { if (x.mo === 'lich') { llvS.nguon = 'cho_toi'; return go(scrLlv); } return go(scrNsDuyet); }
+  if (l === 'yeu_cau_ns') { if (x.mo === 'lich') { llvS.nguon = 'cho_toi'; llvS.tt = ''; return go(scrLlv); } return go(scrNsDuyet); }
   if (l === 'ycsx_thieu') {
     toast('Ở bước chọn món, bấm Gợi ý từ hệ thống để lấy đúng số còn thiếu.', 5000);
     return startDraft(typeOf('Manufacture'));

@@ -178,6 +178,8 @@ def _cham():
 		la("máy đầu tự đăng ký", frappe.db.get_value(cc.DT_TB, {"nhan_vien": nv[0]}, "trang_thai"), "Đã duyệt")
 		r2 = cc._cham(ho, dy, cd, tb, None, None, None, "Máy thử", bay_gio="%s 06:10:30" % nay)
 		la("bấm lặp trong 60 giây", r2.get("lap"), 1)
+		# v720 (Codex #658 HRQA04): biên nhận lặp có đủ loại, giờ của lượt vừa ghi và số giây phải đợi (bản cũ thiếu giờ, màn hiện "Vào ca lúc .").
+		la("biên nhận lặp đọc từ lượt thật", (r2["loai"], r2["luc"], r2["cho_xac_nhan"], r2["cho_giay"]), ("Vào ca", "06:10", 0, 30))
 		la("một lượt chấm", frappe.db.count(cc.DT_LUOT, {"nhan_vien": nv[0]}), 1)
 		r = cc._cham(ho, dy, cd, tb, None, None, None, "Máy thử", bay_gio="%s 21:05:00" % nay)
 		la("ra ở ca tối, nối tiếp", (r["loai"], r["lich_ca"], r["noi_tiep"]), ("Ra ca", b, 1))

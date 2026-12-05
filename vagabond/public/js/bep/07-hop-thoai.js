@@ -231,8 +231,16 @@ function pickDate(cur, cb, tuaDe) {
     '<div class="shl" style="padding:6px 12px 16px"></div>';
   var bd = box.querySelector('.shl');
   function close() { try { ov.remove(); } catch (x) { } }
-  function nav(t) { return '<div data-p="' + t + '" style="width:46px;height:46px;border-radius:14px;background:#f2f4f8;display:flex;align-items:center;justify-content:center;font-size:22px;color:#3a4152">' + (t < 0 ? '&#8249;' : '&#8250;') + '</div>'; }
-  function quick(n, lb) { return '<div data-q="' + n + '" style="flex:1;height:46px;border-radius:14px;background:#f2f4f8;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#3a4152">' + lb + '</div>'; }
+  /* v720 (Codex #658 HRQA03): ô ngày, nút đổi tháng, ngày nhanh là nút với bàn phím: role, tabindex,
+     data-phim (bộ phím chung bấm hộ Enter, Space), tên đọc được, ngày đang chọn aria-pressed, hôm nay
+     aria-current. Mũi tên trái phải lên xuống đi một ngày, một tuần. Đóng thì bộ hộp chung trả tiêu điểm. */
+  var PHIM = ' role="button" tabindex="0" data-phim="1"';
+  function nav(t) { return '<div data-p="' + t + '"' + PHIM + ' aria-label="' + (t < 0 ? 'Tháng trước' : 'Tháng sau') + '" style="width:46px;height:46px;border-radius:14px;background:#f2f4f8;display:flex;align-items:center;justify-content:center;font-size:22px;color:#3a4152;cursor:pointer">' + (t < 0 ? '&#8249;' : '&#8250;') + '</div>'; }
+  function quick(n, lb) { return '<div data-q="' + n + '"' + PHIM + ' style="flex:1;height:46px;border-radius:14px;background:#f2f4f8;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#3a4152;cursor:pointer">' + lb + '</div>'; }
+  var THU = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
+  function tenNgay(y, m, d) { return THU[new Date(y, m, d).getDay()] + ', ' + d + ' tháng ' + (m + 1) + ' năm ' + y; }
+  function oNgay(v) { return bd.querySelector('[data-dd="' + v + '"]'); }
+  function dat(o) { if (o) { try { o.focus(); } catch (x) { } } }
   function draw() {
     var st = (new Date(vy, vm, 1).getDay() + 6) % 7, dim = new Date(vy, vm + 1, 0).getDate(), td = today();
     var s = '<div style="display:flex;align-items:center;gap:8px;padding:4px 0 10px">' + nav(-1) +
@@ -244,7 +252,8 @@ function pickDate(cur, cb, tuaDe) {
     for (var d = 1; d <= dim; d++) {
       var v = vy + '-' + pad(vm + 1) + '-' + pad(d);
       var stl = v === sel ? 'background:#111827;color:#fff;font-weight:700' : (v === td ? 'background:#e6efff;color:#1b4dd8;font-weight:700' : 'background:#f7f8fb;color:#20242e');
-      s += '<div data-dd="' + v + '" style="height:46px;display:flex;align-items:center;justify-content:center;border-radius:14px;font-size:15.5px;' + stl + '">' + d + '</div>';
+      s += '<div data-dd="' + v + '"' + PHIM + ' aria-label="' + tenNgay(vy, vm, d) + (v === td ? ', hôm nay' : '') + '" aria-pressed="' + (v === sel) + '"' + (v === td ? ' aria-current="date"' : '') +
+        ' style="height:46px;display:flex;align-items:center;justify-content:center;border-radius:14px;font-size:15.5px;cursor:pointer;' + stl + '">' + d + '</div>';
     }
     s += '</div><div style="display:flex;gap:8px;padding-top:14px">' + quick(0, 'Hôm nay') + quick(1, 'Ngày mai') + quick(7, 'Sau 7 ngày') + '</div>';
     bd.innerHTML = s;
@@ -252,14 +261,25 @@ function pickDate(cur, cb, tuaDe) {
   box.onclick = function (e) {
     if (e.target.closest('.x')) return close();
     var p = e.target.closest('[data-p]');
-    if (p) { vm += +p.dataset.p; if (vm < 0) { vm = 11; vy--; } if (vm > 11) { vm = 0; vy++; } return draw(); }
+    if (p) { vm += +p.dataset.p; if (vm < 0) { vm = 11; vy--; } if (vm > 11) { vm = 0; vy++; } draw(); return dat(bd.querySelector('[data-p="' + p.dataset.p + '"]')); }
     var q = e.target.closest('[data-q]');
     if (q) { var dt = new Date(); dt.setDate(dt.getDate() + (+q.dataset.q)); close(); return cb(iso(dt)); }
     var dd = e.target.closest('[data-dd]');
     if (dd) { close(); return cb(dd.dataset.dd); }
   };
+  box.onkeydown = function (e) {
+    var dd = e.target && e.target.closest && e.target.closest('[data-dd]');
+    var buoc = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+    if (!dd || !buoc) return;
+    e.preventDefault();
+    var a = dd.dataset.dd.split('-'), t = new Date(+a[0], +a[1] - 1, +a[2] + buoc), v = iso(t);
+    if (!oNgay(v)) { vy = t.getFullYear(); vm = t.getMonth(); draw(); }
+    dat(oNgay(v));
+  };
   ov.onclick = function (e) { if (e.target === ov) close(); };
   ov.appendChild(box); document.body.appendChild(ov); draw();
+  /* Mở ra thì tiêu điểm ở ngày đang chọn (không có trong tháng đang xem thì ô đầu tháng). */
+  dat(oNgay(sel) || bd.querySelector('[data-dd]'));
 }
 /* ---- anh dinh kem, tien do, quy tam ung cho phieu mua hang test ---- */
 /* Anh Viet bo tai khoan OCB ngay 28/08/2026. KHONG go cung tai khoan quy

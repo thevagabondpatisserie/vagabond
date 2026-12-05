@@ -1425,6 +1425,27 @@ Từ v678 (giám đốc yêu cầu 20/11/2026).
 **Bạn cần làm**
 1. Sales: khách hỏi vì sao không thêm được bánh thì kiểm ngày nhận khách đã chọn, gợi ý ngày còn bánh.
 
+## Web đặt bánh: thẻ bánh trừ đơn web đang giữ, đơn huỷ bên Pancake tự huỷ trên web
+Từ khoá: thẻ còn bánh mà không đặt được, chỉ còn 1 bánh, hết ngày, đơn web đang giữ, nhả bánh, xoá đơn Pancake, huỷ đơn Pancake, sửa món, dời ngày, đơn web đã huỷ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Khách trên web; Sales; Bếp | Trang đặt bánh; bảng BTP (/btp); Pancake | Thẻ bánh; ô Web nhận |
+
+Từ v720 (Sales báo 04/12/2026, giám đốc chốt).
+
+**Trước đây:** thẻ bánh ghi "Chỉ còn 1 bánh" nhưng bấm gửi đơn bị chặn, vì bánh cuối đã có một đơn web khác giữ mà thẻ chưa trừ. Đơn web bị sửa món, dời ngày hay xoá bên Pancake vẫn giữ bánh theo món và ngày cũ.
+**Từ nay:**
+- Thẻ bánh, ô chọn ngày và ô Web nhận trên bảng BTP trừ luôn các đơn web đang giữ. Ngày hết bánh thì thẻ ghi "hết ngày ..." ngay, chậm nhất 30 giây sau khi có đơn mới.
+- Mỗi 5 phút hệ thống đối chiếu đơn web với đúng đơn Pancake của nó. Sửa món: giữ bánh theo món đang có trên Pancake. Dời ngày: chuyển chỗ giữ sang ngày mới.
+- Đơn bị huỷ hoặc xoá bên Pancake: đơn trên web tự chuyển Đã huỷ, điểm khách đã dùng tự hoàn, bánh được nhả.
+- Đơn đã ghi sổ hoá đơn thì hệ thống không đổi trạng thái, chỉ nhả bánh.
+
+**Bạn cần làm**
+1. Sales: chỉ huỷ hoặc xoá đơn web bên Pancake khi chắc chắn khách không lấy nữa. Sau 5 phút khách sẽ thấy đơn Đã huỷ.
+2. Sales: đơn web khách đã trả tiền mà huỷ thì làm hoàn tiền cho khách như cũ, hệ thống không tự hoàn tiền.
+3. Sales: món thêm tay vào đơn web bên Pancake được tính vào số khi bảng Kiểm bánh của ngày đó đếm đơn, như mọi đơn lên thẳng Pancake.
+
 ## Khách chuyển khoản ngay tại bàn, bill tự chốt
 Từ khoá: chuyển khoản ngay, app ngân hàng, tự chốt bill, O2O, gọi món tại bàn, thanh toán tại bàn, đối soát tay, bàn đã chuyển khoản
 

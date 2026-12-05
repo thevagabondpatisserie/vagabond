@@ -1689,11 +1689,15 @@ def _co_the_ban_hom_nay_tinh():
 	if not frappe.db.exists("Kiem Banh Ngay", ma):
 		return rong
 	doc = frappe.get_doc("Kiem Banh Ngay", ma)
+	# v719 (Loan Anh báo 04/12/2026): số trên thẻ trừ luôn suất các đơn web đang
+	# giữ mà nhịp đếm chưa có, cùng phép với bước gửi đơn (giu_ton_web).
+	from vagabond import giu_ton_web
+	con_hn = dict(zip(map(id, doc.dong), con_sau_giu(doc.dong, giu_ton_web.giu_cho_ngay(_giu_web_chua_dem(ngay), ngay, ngay))))
 	# Trang nay ban LE. Ma BAWS la banh si, chi bep va sales nam voi nhau
 	# ben man kiem banh, khong duoc bay len web (anh Viet 10/08/2026).
 	dong = [
 		d for d in doc.dong
-		if (d.co_the_ban or 0) > 0
+		if con_hn[id(d)] > 0
 		and not str(d.ma_hang or "").upper().startswith("BAWS")
 	]
 	# Cong tac tay: con ton ma van phai tat, vi mot ly do bat kha khang nao do
@@ -1733,7 +1737,7 @@ def _co_the_ban_hom_nay_tinh():
 				"cm": cm,
 				"gia": int(x.get("standard_rate") or 0),
 				"anh": anh,
-				"con": int(d.co_the_ban or 0),
+				"con": con_hn[id(d)],
 				"_anh_erp": x.get("image") or "",
 				"_anh_dong": d.hinh or "",
 			}
@@ -1763,7 +1767,7 @@ def _co_the_ban_hom_nay_tinh():
 
 	return {
 		"ngay": str(ngay),
-		"banh": {d.ma_hang: d.co_the_ban for d in dong if d.ma_hang in con},
+		"banh": {d.ma_hang: con_hn[id(d)] for d in dong if d.ma_hang in con},
 		"mon": mon,
 		"nhom": ds_nhom,
 		"dat_truoc": _dat_truoc_theo_decor(),
@@ -1900,20 +1904,49 @@ def duoc_len_web(x, tat=None):
 	return not ((tat or {}).get(x.get("item_code")) or {}).get("tat")
 
 
-def con_dat_truoc_mai(dong_mai, la_ngay_refill=lambda ma: False):
+def con_dat_truoc_mai(dong_mai, la_ngay_refill=lambda ma: False, giu=None):
 	"""{mã: số} tab Đặt bánh trước còn nhận cho NGÀY MAI. Phép THUẦN.
 
 	Số là cột Có thể bán của phiếu Kiểm bánh ngày mai (máy tính ở
 	KiemBanhNgay.validate). Bỏ mã bánh sỉ BAWS, dòng không dương, và mã mà ngày
 	mai thuộc khoảng mẻ refill (đơn ngày đó trừ vào mẻ, số theo mẻ). Một mã
-	nhiều dòng thì cộng lại."""
+	nhiều dòng thì cộng lại. v719: `giu` {mã: số} là suất các đơn web nhận ngày
+	mai mà nhịp đếm chưa có (giu_ton_web.giu_cho_ngay), trừ sau khi cộng."""
 	ra = {}
 	for d in dong_mai or []:
 		ma = str(getattr(d, "ma_hang", None) or "")
 		if not ma or ma.upper().startswith("BAWS") or la_ngay_refill(ma):
 			continue
 		ra[ma] = ra.get(ma, 0) + int(getattr(d, "co_the_ban", None) or 0)
+	ra = {m: n - int((giu or {}).get(m, 0)) for m, n in ra.items()}
 	return {m: n for m, n in ra.items() if n > 0}
+
+
+def con_sau_giu(dong, giu):
+	"""[số] Có thể bán của từng dòng phiếu sau khi trừ suất đơn web đang giữ. Phép THUẦN.
+
+	Cùng thứ tự với `dong`. Một mã nhiều dòng thì trừ dần từ dòng đầu, tổng các
+	dòng bằng tổng Có thể bán trừ số đang giữ (không âm), như bước gửi đơn."""
+	con_giu, ra = dict(giu or {}), []
+	for d in dong or []:
+		ma = str(getattr(d, "ma_hang", None) or "")
+		n = max(0, int(getattr(d, "co_the_ban", None) or 0))
+		tru = min(n, max(0, int(con_giu.get(ma, 0))))
+		con_giu[ma] = int(con_giu.get(ma, 0)) - tru
+		ra.append(n - tru)
+	return ra
+
+
+def _giu_web_chua_dem(ngay):
+	"""Suất đơn web đang giữ cho các số hiển thị. Đọc hỏng thì trả rỗng (thẻ hiện số
+	của phiếu như trước v719), bước gửi đơn vẫn kiểm dưới khoá."""
+	try:
+		from vagabond import giu_ton_web
+
+		return giu_ton_web.chua_dem(ngay)
+	except Exception:
+		frappe.logger("don_web").error("Kiem banh: chua doc duoc suat don web dang giu")
+		return {}
 
 
 def _dat_truoc_theo_decor():
@@ -1957,7 +1990,11 @@ def _dat_truoc_theo_decor():
 	# v675: đợt đã nhận đủ đơn không giữ ngày mai nữa, bánh bán theo phiếu ngày mai
 	# (cùng phép bo_dot_du_don với cửa nhận đơn và cửa tạo đơn).
 	rf_mo = refill.bo_dot_du_don(rf, so_rf) if rf else {}
-	con_mai = con_dat_truoc_mai(dong_mai, lambda ma: bool(refill.ngay_cua_refill(rf_mo, ma, mai)))
+	# v719: trừ suất các đơn web đang giữ mà nhịp đếm chưa có, cùng phép với bước gửi đơn.
+	from vagabond import giu_ton_web
+	giu_web = _giu_web_chua_dem(ngay)
+	con_mai = con_dat_truoc_mai(dong_mai, lambda ma: bool(refill.ngay_cua_refill(rf_mo, ma, mai)),
+		giu_ton_web.giu_cho_ngay(giu_web, mai, ngay))
 	# v675 (Sales 19/11/2026, giám đốc chốt): ngày kia và ngày thứ ba nhận đặt trước.
 	# v677 (Loan Anh 20/11/2026, anh Việt chọn A): số theo BTP sẵn còn nhận, cùng phép
 	# ton_don_web.con_btp với cửa nhận đơn, cửa giữ hàng và bảng Kiểm bánh.
@@ -1968,8 +2005,9 @@ def _dat_truoc_theo_decor():
 		ng_i = add_days(ngay, i)
 		if frappe.db.exists("Kiem Banh Ngay", "KB-%s" % ng_i):
 			kb3.append((ng_i, frappe.get_doc("Kiem Banh Ngay", "KB-%s" % ng_i).dong))
-	con_xa = {m: n for m, (n, _t) in ton_don_web.con_btp(dong_btp, kb3, ngay, refill.hieu_luc_tu_dong(dong_btp, ngay),
-		so_rf, ton_don_web.da_lam_dot_vuot(so_rf, ngay)).items() if n > 0 and not m.upper().startswith("BAWS")
+	giu_xa = giu_ton_web.giu_cho_ngay(giu_web, add_days(ngay, 2), ngay)
+	con_xa = {m: n - giu_xa.get(m, 0) for m, (n, _t) in ton_don_web.con_btp(dong_btp, kb3, ngay, refill.hieu_luc_tu_dong(dong_btp, ngay),
+		so_rf, ton_don_web.da_lam_dot_vuot(so_rf, ngay)).items() if n - giu_xa.get(m, 0) > 0 and not m.upper().startswith("BAWS")
 		# Ngày kia và ngày thứ ba đều thuộc đợt refill còn nhận thì hai ngày đó theo đợt.
 		and any(not refill.ngay_cua_refill(rf_mo, m, add_days(ngay, i)) for i in range(2, ton_don_web.SO_NGAY_DAT_TRUOC + 1))}
 	# Mỗi mã một dòng nguồn (tên, ảnh): phiếu ngày mai trước, bảng BTP cho mã chỉ còn refill hay BTP sẵn.

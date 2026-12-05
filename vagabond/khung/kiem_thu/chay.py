@@ -281,6 +281,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_chi_phi_242_674, thu_chi_phi_meta_674, thu_tien_chua_chung_tu_675,
 	# v718 gắn sao kê cho bút toán tay và màn Sao kê chưa có chứng từ (anh Việt 04/12/2026).
 	thu_sao_ke_but_toan_718,
+	thu_the_banh_tru_giu_719,  # v719 thẻ bánh trừ đơn web đang giữ, đối chiếu đơn Pancake
 	# 22/11/2026 chốt chặn tự động và luật ba tầng (#607).
 	thu_chot_chan,
 	# v689 điểm bán mới hoặc đang tắt chọn được ở mọi nghiệp vụ sau bán (anh Việt 23/11/2026).
