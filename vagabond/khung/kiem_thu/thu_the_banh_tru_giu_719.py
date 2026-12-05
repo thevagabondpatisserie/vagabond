@@ -326,3 +326,47 @@ def _mot_nguon():
 	dung("bước gửi đơn không còn tự cộng chỗ giữ", "giu = giu_cho_ngay(gop_giu(_don()), ng, nay)" in gt and "for d in _don():" not in gt)
 	la("thẻ hôm nay, ngày mai, ngày kia và bảng BTP đều gọi giu_cho_ngay", (kbt.count("giu_ton_web.giu_cho_ngay("), btp.count("giu_ton_web.giu_cho_ngay(")), (3, 2))
 	dung("đối chiếu chạy trước nhịp đếm trong cùng nhịp 5 phút", 0 < hk.index('"vagabond.doi_chieu_don_web.chay"') < hk.index('"vagabond.kiem_banh.dong_bo_tu_dong"'))
+
+
+@ca("v720 Codex #658 P2: mẻ refill vừa nhận đủ đơn mà đơn không đổi ngày thì suất vẫn ở mẻ, không chuyển sang trừ BTP thường (mẻ 10 đủ 10, BTP thường 4 vẫn 4)")
+def _me_du_don_720():
+	n10 = datetime.date(2026, 12, 10)
+	me_day = lambda ma, ng: False  # bo_dot_du_don đã loại đợt vừa đủ đơn
+	rf = {"dong": {"A": 1}, "ngay": "2026-12-10"}
+	la("không đổi món, không đổi ngày: không ghi gì", dc.giu_theo_pancake(None, rf, "2026-12-10", {"A": 1}, n10, NAY, me_day), (None, rf, False))
+	o2, rf2, doi = dc.giu_theo_pancake(None, rf, "2026-12-10", {"A": 2}, n10, NAY, me_day)
+	la("Sales tăng số cùng ngày: vẫn ở mẻ", (o2, rf2, doi), (None, {"dong": {"A": 2}, "ngay": "2026-12-10"}, True))
+	giu_web = g.gop_giu([types.SimpleNamespace(snapshot=json.dumps({g.O_RF: rf2}), ngay_nhan="2026-12-10 10:00:00")])
+	la("BTP thường không bị trừ suất của mẻ", g.tru_giu({"A": 4}, g.giu_cho_ngay(giu_web, n10, NAY)), {"A": 4})
+	la("dời sang ngày khác của mẻ đã đầy thì mới xét lại (sang phiếu)", dc.giu_theo_pancake(None, rf, "2026-12-10", {"A": 1}, datetime.date(2026, 12, 9), NAY, me_day)[:2],
+		({"dong": {"A": 1}, "da_dem": False, "ngay_nguon": "2026-12-09"}, None))
+	o = {"dong": {"B": 1}, "da_dem": False, "ngay_nguon": "2026-12-10"}
+	la("mã giữ theo phiếu cùng ngày vẫn ở phiếu dù ngày đó nay thuộc mẻ", dc.giu_theo_pancake(o, None, "2026-12-10", {"B": 1}, n10, NAY, lambda m, n: True), (o, None, False))
+
+
+@ca("v720 Codex #658 P2: Sales bỏ một món rồi thêm lại qua hai lượt đối chiếu thì suất món đó được giữ lại, đúng khối và ngày; goc nhớ cả mã đã về 0")
+def _bo_roi_them_lai_720():
+	n6, n7 = datetime.date(2026, 12, 6), datetime.date(2026, 12, 7)
+	khong_rf = lambda ma, ng: False
+	giu = {"dong": {"A": 1, "B": 1}, "da_dem": False, "ngay_nguon": "2026-12-06"}
+
+	def luot(giu, rf, goc, hang, ng):
+		g2, r2, doi = dc.giu_theo_pancake(giu, rf, "2026-12-06", hang, ng, NAY, khong_rf, goc)
+		return (g2, r2, dc.goc_sau(goc, giu, rf, g2, r2), doi) if doi else (giu, rf, goc, doi)
+
+	g1, r1, goc1, doi1 = luot(giu, None, None, {"B": 1}, n6)
+	la("lượt 1 bỏ A", (g1, doi1), ({"dong": {"B": 1}, "da_dem": False, "ngay_nguon": "2026-12-06"}, True))
+	la("goc nhớ A đã về 0", goc1, {"ma": {"A": "o", "B": "o"}, "ngay_o": "2026-12-06"})
+	g2, r2, goc2, doi2 = luot(g1, r1, goc1, {"A": 1, "B": 1}, n6)
+	la("lượt 2 thêm lại A: giữ lại", (g2, doi2), ({"dong": {"A": 1, "B": 1}, "da_dem": False, "ngay_nguon": "2026-12-06"}, True))
+	g3, _r3, goc3, _ = luot(g2, r2, goc2, {"B": 1}, n6)
+	g4, _r4, goc4, _ = luot(g3, None, goc3, {}, n6)
+	la("bỏ hết: không còn giữ nhưng goc còn nhớ", (g4, goc4["ma"]), (None, {"A": "o", "B": "o"}))
+	g5, _r5, _goc5, doi5 = luot(g4, None, goc4, {"A": 2}, n7)
+	la("thêm lại sau khi bỏ hết và dời ngày: giữ theo ngày mới", (g5, doi5), ({"dong": {"A": 2}, "da_dem": False, "ngay_nguon": "2026-12-07"}, True))
+	la("món chưa từng giữ (C) vẫn không vào", dc.giu_theo_pancake(None, None, "2026-12-06", {"C": 1}, n6, NAY, khong_rf, goc4)[:2], (None, None))
+	rf = {"dong": {"R": 1}, "ngay": "2026-12-10"}
+	gr = dc.goc_sau(None, None, rf, None, None)
+	la("mã của mẻ nhớ khối mẻ và ngày", dc.giu_theo_pancake(None, None, "2026-12-10", {"R": 1}, datetime.date(2026, 12, 10), NAY, khong_rf, gr)[:2],
+		(None, {"dong": {"R": 1}, "ngay": "2026-12-10"}))
+	dung("bao_ve giữ cả khối goc khi lưu đè", "for k in (O, O_RF, O_GOC):" in open(g.__file__, encoding="utf-8").read())

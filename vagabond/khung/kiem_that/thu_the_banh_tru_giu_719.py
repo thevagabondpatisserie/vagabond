@@ -97,3 +97,19 @@ def _doi():
 	la("sau lần lưu khác: chỗ giữ mới còn nguyên", _doc(a)[2:], ({"dong": {MA_A: 3}, "da_dem": False, "ngay_nguon": "2099-01-13"}, "2099-01-13"))
 	la("dời ra ngoài ba ngày tới: thôi tính vào cửa sổ, vẫn nhớ ngày mới", (dc.ap_dung(a, _pc("KT719-D1", 1, "2099-02-20T03:00:00", KT719_A=3), NAY, khong_rf),
 		g.chua_dem(NAY), _doc(a)[3]), ("doi", {}, "2099-02-20"))
+
+
+@ca("v720 bench (Codex #658 P2): bỏ món rồi thêm lại qua hai lượt ap_dung trên bản ghi thật thì suất được giữ lại; khối goc lưu trong cơ sở dữ liệu và còn sau một lần lưu khác")
+def _bo_roi_them_lai():
+	khong_rf = lambda ma, ng: False
+	a = _don_web("2099-01-12", {MA_A: 1, MA_B: 1}, "KT719-G1")
+	la("bỏ A", dc.ap_dung(a, _pc("KT719-G1", 1, "2099-01-12T03:00:00", KT719_B=1), NAY, khong_rf), "doi")
+	la("chỉ còn giữ B", g.chua_dem(NAY), {"2099-01-12": {MA_B: 1}})
+	d = frappe.get_doc(don_web.DOCTYPE, a)
+	d.flags.ignore_permissions = True
+	d.ly_do = "ghi chú kiểm 720"
+	d.save(ignore_permissions=True)
+	goc = json.loads(frappe.db.get_value(don_web.DOCTYPE, a, "snapshot")).get(g.O_GOC)
+	la("goc còn sau lần lưu khác, nhớ cả A", (goc or {}).get("ma"), {MA_A: "o", MA_B: "o"})
+	la("thêm lại A", dc.ap_dung(a, _pc("KT719-G1", 1, "2099-01-12T03:00:00", KT719_A=1, KT719_B=1), NAY, khong_rf), "doi")
+	la("giữ lại cả A", g.chua_dem(NAY), {"2099-01-12": {MA_A: 1, MA_B: 1}})

@@ -14,6 +14,8 @@ O = "giu_ton_web"
 O_RF = "giu_refill"
 DT = "Vagabond Don Web"
 O_NGAY = "vgb_ngay_nguon_ton"
+# v720 (Codex #658): mã đơn web từng giữ và khối của chúng, để Sales thêm lại món đã bỏ thì giữ lại.
+O_GOC = "giu_goc"
 
 
 def khoa():
@@ -307,7 +309,7 @@ def bao_ve(doc):
     setattr(doc,O_NGAY,ngay_nguon(that,doc.ngay_nhan))
     moi = json.loads(doc.snapshot or '{}')
     doi = False
-    for k in (O, O_RF):
+    for k in (O, O_RF, O_GOC):
         if moi.get(k) == that.get(k) and (k in moi) == (k in that):
             continue
         doi = True

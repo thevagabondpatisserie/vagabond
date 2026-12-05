@@ -61,37 +61,45 @@ def _iso(v):
 	return str(v or "")[:10]
 
 
-def giu_theo_pancake(giu, rf, ngay_nhan, hang, ngay_pc, nay, la_refill=None):
+def giu_theo_pancake(giu, rf, ngay_nhan, hang, ngay_pc, nay, la_refill=None, goc=None):
 	"""(chỗ giữ theo phiếu mới, chỗ giữ theo mẻ mới, có đổi không). THUẦN.
 
 	giu: khối giu_ton_web.O {dong, da_dem, ngay_nguon}; rf: khối O_RF {dong, ngay}.
 	hang: {mã: số} trên Pancake lúc này; ngay_pc: ngày giao trên Pancake (date,
 	None là Pancake không có ngày: giữ ngày cũ). la_refill(mã, ngày) trả True khi
-	ngày đó của mã thuộc một mẻ refill đang nhận; None là chưa biết (đếm mẻ
-	hỏng): mã đang giữ theo mẻ thì ở lại mẻ, mã giữ theo phiếu ở lại phiếu.
+	ngày đó của mã thuộc một mẻ refill đang nhận; None là chưa biết (đếm mẻ hỏng).
+	goc: khối O_GOC (goc_sau) ghi các mã đơn từng giữ và khối của chúng.
 
 	Chỉ xét các mã đơn web ĐÃ giữ lúc tạo (món của đợt, hàng mùa vụ, phụ kiện có
 	phép đếm riêng, không giữ ở đây). Món Sales thêm tay bên Pancake không thêm
 	vào chỗ giữ: như mọi đơn Sales lên thẳng Pancake, nó vào số khi nhịp đếm của
-	ngày đó chạy. Số về 0 thì mã rời chỗ giữ.
+	ngày đó chạy. Số về 0 thì mã rời chỗ giữ, nhưng vẫn nhớ trong goc: Sales thêm
+	lại món đó thì giữ lại (Codex #658 P2).
+
+	Ngày của mã không đổi thì mã ở nguyên khối cũ (phiếu hay mẻ): suất đơn cũ đã
+	cấp từ nguồn đó, mẻ vừa nhận đủ đơn chỉ chặn đơn MỚI (Codex #658 P2). Chỉ khi
+	dời ngày mới xét lại mẻ theo la_refill.
 
 	Dấu da_dem (nhịp đếm của ngày đã thấy đơn) chỉ giữ khi ngày không đổi: sang
 	ngày mới thì coi như chưa đếm, nhịp đếm của ngày mới sẽ đánh dấu lại."""
-	giu, rf = giu or {}, rf or {}
+	giu, rf, goc = giu or {}, rf or {}, goc or {}
 	cu_o = {str(m): int(n) for m, n in (giu.get("dong") or {}).items()}
 	cu_rf = {str(m): int(n) for m, n in (rf.get("dong") or {}).items()}
-	if not cu_o and not cu_rf:
+	goc_ma = {str(m): k for m, k in (goc.get("ma") or {}).items() if k in ("o", "rf")}
+	if not cu_o and not cu_rf and not goc_ma:
 		return (giu or None), (rf or None), False
-	ngay_o = _iso(giu.get("ngay_nguon") or ngay_nhan)
-	ngay_rf = _iso(rf.get("ngay") or ngay_nhan)
+	ngay_o = _iso(giu.get("ngay_nguon") or goc.get("ngay_o") or ngay_nhan)
+	ngay_rf = _iso(rf.get("ngay") or goc.get("ngay_rf") or ngay_nhan)
 	moi_o, moi_rf = {}, {}
-	for ma in sorted(set(cu_o) | set(cu_rf)):
+	for ma in sorted(set(cu_o) | set(cu_rf) | set(goc_ma)):
 		so = int((hang or {}).get(ma, 0))
 		if so <= 0:
 			continue
-		ng = ngay_pc or datetime.fromisoformat(ngay_rf if ma in cu_rf else ngay_o).date()
-		if la_refill is None:
-			vao_me = ma in cu_rf and ma not in cu_o
+		khoi = "rf" if ma in cu_rf else ("o" if ma in cu_o else goc_ma[ma])
+		ng_cu = datetime.fromisoformat(ngay_rf if khoi == "rf" else ngay_o).date()
+		ng = ngay_pc or ng_cu
+		if la_refill is None or ng == ng_cu:
+			vao_me = khoi == "rf"
 		else:
 			vao_me = ng > nay and bool(la_refill(ma, ng))
 		(moi_rf if vao_me else moi_o)[ma] = so
@@ -103,6 +111,25 @@ def giu_theo_pancake(giu, rf, ngay_nhan, hang, ngay_pc, nay, la_refill=None):
 	giu2 = {"dong": moi_o, "da_dem": bool(giu.get("da_dem")) and ngay_o_moi == ngay_o, "ngay_nguon": ngay_o_moi} if moi_o else None
 	rf2 = {"dong": moi_rf, "ngay": ngay_rf_moi} if moi_rf else None
 	return giu2, rf2, True
+
+
+def goc_sau(goc, giu, rf, giu2, rf2):
+	"""Khối O_GOC sau một lần đổi chỗ giữ. THUẦN.
+
+	{"ma": {mã: "o" hay "rf"}, "ngay_o", "ngay_rf"}: mọi mã đơn web từng giữ (kể cả
+	mã đã về 0, để Sales thêm lại món thì giữ lại), khối và ngày gần nhất của chúng.
+	Chưa có goc (đơn tạo trước bản này) thì lấy từ chỗ giữ trước lần đổi."""
+	goc = goc or {}
+	ma = {str(m): k for m, k in (goc.get("ma") or {}).items()}
+	ra = {"ngay_o": goc.get("ngay_o"), "ngay_rf": goc.get("ngay_rf")}
+	for khoi, k, kn, d in (("o", giu, "ngay_nguon", "ngay_o"), ("rf", rf, "ngay", "ngay_rf"),
+			("o", giu2, "ngay_nguon", "ngay_o"), ("rf", rf2, "ngay", "ngay_rf")):
+		for m in ((k or {}).get("dong") or {}):
+			ma[str(m)] = khoi
+		if (k or {}).get(kn):
+			ra[d] = _iso(k[kn])
+	ra["ma"] = ma
+	return {x: v for x, v in ra.items() if v}
 
 
 def khoang_keo(moc, bay_gio):
@@ -171,9 +198,11 @@ def ap_dung(ten, don, nay, la_refill):
 		doc.save(ignore_permissions=True)
 		return "huy"
 	ngay_pc = refill.ngay(ngay_tu_iso(don.get("estimate_delivery_date"))) if don.get("estimate_delivery_date") else None
-	giu2, rf2, doi = giu_theo_pancake(snap.get(g.O), snap.get(g.O_RF), r.ngay_nhan, hang_cua_don(don), ngay_pc, nay, la_refill)
+	giu2, rf2, doi = giu_theo_pancake(snap.get(g.O), snap.get(g.O_RF), r.ngay_nhan, hang_cua_don(don), ngay_pc, nay, la_refill,
+		snap.get(g.O_GOC))
 	if not doi:
 		return ""
+	snap[g.O_GOC] = goc_sau(snap.get(g.O_GOC), snap.get(g.O), snap.get(g.O_RF), giu2, rf2)
 	for k, v in ((g.O, giu2), (g.O_RF, rf2)):
 		if v:
 			snap[k] = v
