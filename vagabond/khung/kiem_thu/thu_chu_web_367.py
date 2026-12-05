@@ -31,6 +31,10 @@ def _danh_muc():
             dung(str(p.name) + ' có khóa ' + k, k == '%s' or k in noi_dung_web.NHAN)
     for k, v in mau.items():
         dung(k + ' không có markup', not re.search(r'<|>|=\"', v['mac_dinh']))
+        # v722: anh Việt 05/12/2026 đặt tên mục "Giao bánh tại tiệm" (chữ "tiệm" ở đây là nơi nhận bánh, không phải đại từ).
+        if k == 'mm_giao_banh_tai_tiem':
+            la(k, v['mac_dinh'], 'Giao bánh tại tiệm')
+            continue
         dung(k + ' không còn đại từ cũ', not re.search(r'\b(?:tiệm|mình|anh chị|em)\b', v['mac_dinh'].replace('trẻ em','trẻ nhỏ'), re.I))
     dung('đúng lời chào đã duyệt', any(v['mac_dinh'] == 'Chúng tôi mong được phục vụ cho quý khách' for v in mau.values()))
 

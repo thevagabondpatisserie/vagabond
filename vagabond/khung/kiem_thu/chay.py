@@ -301,6 +301,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_in_san_715,
 	# v716 IndexNow cho Bing và bộ tự kiểm SEO (anh Việt 04/12/2026).
 	thu_indexnow_716,
+	# v722 thanh Đang xem và bảng chọn mục thay Vành nghiêng; web không đưa số điện thoại, hỗ trợ qua Zalo OA (anh Việt 05/12/2026).
+	thu_menu_muc_722,
 	thu_tang_qua_len_don_709,
 	# v693 đệm 30 giây hai hàm trang khách gọi theo nhịp (sự cố hết trần máy chủ 25/11/2026).
 	thu_bo_dem_web_693,

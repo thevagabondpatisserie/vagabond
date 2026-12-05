@@ -195,7 +195,7 @@ def _mua_chi_tiet():
 def _banh_si_va_duong():
 	t = _than(s.html_banh_si(ND))
 	la("đúng một H1", re.findall(r"<h1[^>]*>(.*?)</h1>", t), ["Bánh cho quán của quý khách<em>Quán cà phê, khách sạn, nhà hàng</em>"])
-	dung("bốn lý do và form đăng ký", t.count("<li>") == 4 and '<form class="si-the" id="siDangKy">' in t and 'name="si_dk_ten_quan"' in t and "Gửi đăng ký" in t and "Cần hỏi thêm, gọi 0931 224 334." in t)
+	dung("bốn lý do và form đăng ký", t.count("<li>") == 4 and '<form class="si-the" id="siDangKy">' in t and 'name="si_dk_ten_quan"' in t and "Gửi đăng ký" in t and "Cần hỏi thêm, nhắn Zalo cho chúng tôi." in t and "tel:" not in t and "0931" not in t)
 	dung("không có giá", " đ<" not in t and "000" not in t.replace("0931 224 334", "").replace("0931224334", ""))
 	la("mồi báo đây là màn công khai của trang sỉ", _moi(s.html_banh_si(ND))["si"], 1)
 	nguon = {"ton": lambda: TON, "mua": lambda: MUA, "nd": lambda: ND}
@@ -237,7 +237,7 @@ def _khop_trang():
 	cap = sorted(set(re.findall(r'\bt\("([a-z0-9_]+)", "([^"]*)"', py)))
 	dung("đủ nhiều nhãn để phép so có nghĩa", len(cap) >= 90)
 	la("khoá và câu mặc định trùng trang", [(k, m) for k, m in cap if not re.search(r"t\('%s', ?'%s'" % (re.escape(k), re.escape(m)), js)], [])
-	khuon = "".join((WEB / p).read_text() for p in ("banh/mau.js", "banh/vanh.js", "banh/noi-dung.js", "si/app.js"))
+	khuon = "".join((WEB / p).read_text() for p in ("banh/mau.js", "banh/menu-muc.js", "banh/noi-dung.js", "si/app.js"))
 	nguon = {"ton": lambda: TON, "mua": lambda: MUA, "nd": lambda: dict(ND, khoi=ND["khoi"] + [
 		{"id": "bn", "loai": "banner", "vi_tri": "dau_trang", "hien": True, "anh": "/files/bn.jpg", "anh_dt": "/files/bn-dt.jpg", "lien_ket": "/uu-dai"},
 		{"id": "tb", "loai": "thong_bao", "vi_tri": "today", "hien": True, "nhan": "n", "tieu_de": "t", "noi_dung": "d", "anh": "/files/tb.jpg", "nut": "Xem", "lien_ket": "/dat-truoc"},

@@ -1,0 +1,75 @@
+"""v722 (anh Việt 05/12/2026): thanh "Đang xem" và bảng chọn mục thay Vành nghiêng của
+trang đặt bánh; tên mục mới (Bánh ổ hôm nay, Đặt bánh ổ trước, Đặt bánh của mùa, Giao bánh
+tại tiệm); tagline của tiệm một nguồn; web không đưa số điện thoại, hỗ trợ qua Zalo OA.
+
+Ca ở đây:
+- chạy bộ ca node hanh_vi/menu_muc_722.mjs (hàm thuần thật, MenuMuc mount bằng Vue thật);
+- quét mọi trang khách và câu máy chủ trả khách: không còn số điện thoại của tiệm, không
+  còn đường gọi tel:, chữ mặc định trong sổ nhãn cũng vậy (dựng đúng chữ khách đọc);
+- máy chủ dựng câu báo thật (mua_vu_web, ton_don_web, dat_ban) không có số;
+- tagline đúng một nguồn, chân trang dùng nguồn đó.
+"""
+import json
+import re
+import subprocess
+from pathlib import Path
+
+from vagabond.khung.kiem_thu.nen import ca, dung, la
+
+GOC = Path(__file__).resolve().parents[3]
+APP = GOC / "vagabond"
+SO = re.compile(r"0931[ .]?224[ .]?334|\+?84931224334|tel:")
+
+# Trang và tệp khách nhìn thấy. Ngoài danh sách: trình biên tập (bien-tap-moi.js, ô nhập
+# số điện thoại của thẻ Liên hệ là việc nội bộ) và app nội bộ /bep.
+TRANG_KHACH = (
+	sorted((APP / "public/web_vue").rglob("*.js")) + sorted((APP / "public/web_vue").rglob("*.css"))
+	+ [p for p in sorted((APP / "public/web_order").glob("*.js")) if p.name != "bien-tap-moi.js"]
+	+ sorted((APP / "www").rglob("*.html")) + [APP / "trang/banh.html", APP / "trang/tt.html"]
+)
+
+
+@ca("v722 bảng chọn mục: bộ ca node hanh_vi/menu_muc_722.mjs đều đạt")
+def _():
+	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/menu_muc_722.mjs"], cwd=GOC, capture_output=True, text=True, timeout=60)
+	la(r.stdout[-1500:] + r.stderr[-800:], r.returncode, 0)
+	dung("đủ 8 ca", "8 ca dat, 0 ca hong" in r.stdout)
+
+
+@ca("v722 không số điện thoại trên trang khách: mọi tệp trang, mọi chữ mặc định sổ nhãn, không còn số tiệm và đường gọi tel:")
+def _():
+	thay = []
+	for p in TRANG_KHACH:
+		if "/lib/" in str(p):
+			continue
+		for i, dong in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+			if SO.search(dong):
+				thay.append("%s:%d" % (p.relative_to(GOC), i))
+	la("chỗ còn số hoặc tel:", thay, [])
+	dung("đủ nhiều tệp để phép quét có nghĩa", len(TRANG_KHACH) > 40)
+	so = json.loads((APP / "public/web_order/chu-mac-dinh.json").read_text(encoding="utf-8"))
+	la("chữ mặc định còn số", sorted(k for k, v in so.items() if SO.search(v.get("mac_dinh") or "")), [])
+	from vagabond import noi_dung_web as nw
+	la("nhãn máy chủ còn số", sorted(k for k, v in nw.NHAN.items() if SO.search(v.get("mac_dinh") or "")), [])
+
+
+@ca("v722 câu máy chủ trả khách không có số: ngày mùa vụ đã đủ, vượt số tối đa, bánh đặt trước, đặt bàn đóng")
+def _():
+	from vagabond import mua_vu_web as mv
+	dung("câu ngày ngưng không có số, mời nhắn Zalo", not SO.search(mv.CAU_NGAY_NGUNG % "24/12") and "nhắn Zalo" in mv.CAU_NGAY_NGUNG)
+	goi = re.compile(r"[Gg]ọi 0931|qua số 0931|0931 224 334\.?[\"']")
+	for tep in ("mua_vu_web.py", "ton_don_web.py", "dat_ban.py"):
+		s = (APP / tep).read_text(encoding="utf-8")
+		la(tep + " còn câu mời gọi số tiệm", goi.findall(s), [])
+		dung(tep + " có câu mời nhắn Zalo", "nhắn Zalo cho chúng tôi" in s or "Nhắn Zalo cho chúng tôi" in s)
+
+
+@ca("v722 tagline của tiệm: một nguồn chu.js, chân trang và bảng chọn mục dùng nguồn đó, hệ thiết kế cùng câu")
+def _():
+	chu = (APP / "public/web_vue/kho/chu.js").read_text(encoding="utf-8")
+	la("một câu", re.findall(r"export const TAGLINE = '([^']+)'", chu), ["Nhà sáng tạo bánh ngọt tại Sài Gòn từ 2015"])
+	nguon = "".join(p.read_text(encoding="utf-8") for p in sorted((APP / "public/web_vue").rglob("*.js")) if p.name != "chu.js" and "/lib/" not in str(p))
+	dung("không trang nào chép tay câu tagline", "Nhà sáng tạo bánh ngọt tại Sài Gòn" not in nguon)
+	dung("chân trang dùng TAGLINE", "h('p', {class: 'ctr-cau', 'aria-label': TAGLINE}, TAGLINE_DONG.map(" in (APP / "public/web_vue/banh/chan-trang.js").read_text(encoding="utf-8"))
+	dung("hai dòng ghép lại đúng câu", "export const TAGLINE_DONG = ['Nhà sáng tạo bánh ngọt', 'tại Sài Gòn từ 2015'];" in chu)
+	dung("bỏ câu thương hiệu cũ ở chân trang", "Bánh Pháp thủ công ở Sài Gòn." not in nguon)

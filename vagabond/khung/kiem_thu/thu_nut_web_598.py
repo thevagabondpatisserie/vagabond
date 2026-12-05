@@ -26,7 +26,9 @@ def _():
 		m = re.search(r"\.cta\{position:sticky;[^}]*\}", s)
 		dung(tep + " có .cta", bool(m))
 		dung(tep + " .cta cho xuống dòng", m and "flex-wrap:wrap" in m.group(0))
-		dung(tep + " phần tử không phải nút chiếm trọn hàng", ".cta>:not(.btn):not(.tel){flex:1 0 100%}" in s)
+		# v722: bản Vue đổi nút gọi tròn (.tel) thành nút Zalo (.ho-tro); trang cũ giữ lớp .tel.
+		nut_phu = ".ho-tro" if tep.endswith(".css") else ".tel"
+		dung(tep + " phần tử không phải nút chiếm trọn hàng", ".cta>:not(.btn):not(%s){flex:1 0 100%%}" % nut_phu in s)
 		for chon, cao in ((".slot{", "min-height:44px"), (".close{", "height:44px"), (".co-top .bk{", "height:44px")):
 			m = re.search(re.escape(chon) + r"[^}]*\}", s)
 			dung(tep + " " + chon + " vùng bấm 44", m and cao in m.group(0))
