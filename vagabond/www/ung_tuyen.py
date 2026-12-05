@@ -9,9 +9,13 @@ def get_context(context):
     # v715: mô tả riêng của trang cho Google (sổ nhãn seo_mt_*, Marketing sửa được).
     try:
         from vagabond import noi_dung_web
-        context.seo_mo_ta = noi_dung_web.nhan_cong_khai().get("seo_mt_ung_tuyen") or ""
+        nhan = noi_dung_web.nhan_cong_khai()
+        context.seo_mo_ta = nhan.get("seo_mt_ung_tuyen") or ""
+        # v722 Codex #660: chữ liên kết Zalo hỗ trợ theo nhãn nut_zalo (Marketing sửa được).
+        context.nut_zalo = nhan.get("nut_zalo")
     except Exception:
         context.seo_mo_ta = ""
+        context.nut_zalo = None
     # v715 (anh Việt 04/12/2026): cho Google lập chỉ mục trang này; canonical về đúng một địa chỉ,
     # không kèm chuỗi hỏi, để các link có tham số không thành trang trùng.
     try:

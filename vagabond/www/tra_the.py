@@ -16,6 +16,12 @@ def get_context(context):
 
 	context.no_cache = 1
 	context.csrf_token = frappe.sessions.get_csrf_token()
+	# v722 Codex #660: chữ liên kết Zalo hỗ trợ theo nhãn nut_zalo (Marketing sửa được); đọc hỏng thì trang tự dùng "Zalo".
+	try:
+		from vagabond import noi_dung_web
+		context.nut_zalo = noi_dung_web.nhan_cong_khai().get("nut_zalo")
+	except Exception:
+		context.nut_zalo = None
 	fd = frappe.form_dict or {}
 	ma = str(fd.get("ma") or "").strip()
 	if not ma:

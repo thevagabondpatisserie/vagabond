@@ -60,7 +60,7 @@
 {% endif %}
 {% endif %}
 {% if phieu and phieu.xem_lai %}<p style="text-align:center;margin:12px 0"><a class="phu" style="display:inline-block;padding:12px 8px" href="/banh/xong">Xem lại biên nhận đơn đặt bánh</a></p>{% endif %}
-<p class="phu" style="text-align:center">Cần hỗ trợ: <a href="https://zalo.me/thevagabondsaigon" target="_blank" rel="noopener">Zalo</a></p>
+<p class="phu" style="text-align:center">Cần hỗ trợ: <a href="https://zalo.me/thevagabondsaigon" target="_blank" rel="noopener">{{ (nut_zalo or "Zalo") | e }}</a></p>
 </div>
 {% if phieu and tra_the %}
 <script>
