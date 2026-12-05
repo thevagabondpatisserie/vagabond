@@ -310,8 +310,8 @@ await ca('PR #462: quầy trả lỗi vẫn hiện tab In store và nút thử l
   const k = taoKho(mt);
   await k.napQuay();
   la('ghi nhận lỗi lần đầu', [k.S.storeLoi, k.S.storeDaTai], [true, false]);
-  /* v658: dải tab thay bằng Vành nghiêng; điều kiện hiện tab Tại quầy nằm ở mucVanh (app.js). */
-  dung('tab hiện khi lỗi', APP.includes("{tab: 'store', nhan: t('tab_store', 'Tại quầy'), hien: !!(S.storeDaTai || S.storeLoi), lop: 'store'}"));
+  /* v722: điều kiện hiện mục Giao bánh tại tiệm (tab Tại quầy cũ) nằm ở mucVanh (app.js), mục vào bảng chọn mục. */
+  dung('tab hiện khi lỗi', APP.includes("{tab: 'store', nhan: t('mm_giao_banh_tai_tiem', 'Giao bánh tại tiệm'), hien: !!(S.storeDaTai || S.storeLoi), lop: 'store'}"));
   dung('nút thử lại gọi đúng cửa', MAU.includes('@click="kho.napQuay()"'));
   await k.napQuay();
   la('bấm thử gọi lại API', vet.filter(x => x[1] === 'vagabond.kiem_kho.con_tren_quay_web').length, 2);

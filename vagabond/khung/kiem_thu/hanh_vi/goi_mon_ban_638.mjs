@@ -114,7 +114,7 @@ async function moTrang(o = {}) {
         /* v667: cùng điều kiện app.js (khung chú thích chỉ ở gọi món tại bàn, ngoài giờ). */
         gbDauHien: computed(() => !!kho.goiBan.cheDo.value && kho.goiBan.cheDo.value !== 'giao'),
         nhacQrHien: computed(() => kho.goiBan.G.daKiem && !!quayHien.value && !kho.goiBan.cheDo.value),
-        tienTom: n => T.tienVN(n), mxh: (k, d) => d, telSo: () => '0931224334', telChu: () => '0931 224 334'};
+        tienTom: n => T.tienVN(n), mxh: (k, d) => d, zaloTiem: () => 'https://zalo.me/thevagabondsaigon'};
     }
   }).mount(goc);
   await cho();
@@ -320,7 +320,7 @@ async function moTrang2(o = {}) {
         /* v667: cùng điều kiện app.js (khung chú thích chỉ ở gọi món tại bàn, ngoài giờ). */
         gbDauHien: computed(() => !!kho.goiBan.cheDo.value && kho.goiBan.cheDo.value !== 'giao'),
         nhacQrHien: computed(() => kho.goiBan.G.daKiem && !!quayHien.value && !kho.goiBan.cheDo.value),
-        tienTom: n => T.tienVN(n), mxh: (k, d) => d, telSo: () => '0931224334', telChu: () => '0931 224 334'};
+        tienTom: n => T.tienVN(n), mxh: (k, d) => d, zaloTiem: () => 'https://zalo.me/thevagabondsaigon'};
     }
   }).mount(g);
   await cho();

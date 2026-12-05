@@ -95,7 +95,8 @@ await ca('mạng xã hội: chỉ vẽ mạng có link https trong thẻ Liên h
   const {goc} = await gan(kho);
   const nuts = tim(goc, lop('ctr-mxh-nut'));
   la('các mạng hiện', nuts.map(n => n.props['data-mxh']), ['facebook', 'zalo', 'tiktok']);
-  la('link', nuts.map(n => n.props.href), ['https://facebook.com/thevagabond.saigon', 'https://zalo.me/0931224334', 'https://www.tiktok.com/@thevagabond']);
+  /* v722: ô Zalo của bản giả là link theo số: nút Zalo tròn mở OA của tiệm, không lộ số. */
+  la('link', nuts.map(n => n.props.href), ['https://facebook.com/thevagabond.saigon', 'https://zalo.me/thevagabondsaigon', 'https://www.tiktok.com/@thevagabond']);
   dung('có nhãn đọc màn hình', nuts.every(n => n.props['aria-label']));
   dung('mở tab mới an toàn', nuts.every(n => n.props.target === '_blank' && /noopener/.test(n.props.rel)));
   /* Marketing xoá hết link mạng xã hội: không còn hàng ô trống. */
@@ -190,7 +191,7 @@ await ca('chính sách: vẽ đúng link nội bộ đang hiện, bỏ link bẩ
   la('không có chính sách thì không có mục', tim(goc0, n => n.props['data-muc'] === 'chinh_sach').length, 0);
 });
 
-await ca('pháp lý và liên hệ giữ đủ: tên công ty, mã số thuế, hai địa chỉ, điện thoại tel:, email mailto:, Zalo', async () => {
+await ca('pháp lý và liên hệ giữ đủ: tên công ty, mã số thuế, hai địa chỉ, email mailto:, nút Zalo OA thay số điện thoại (v722)', async () => {
   const {kho} = dungKho(CAU_HINH);
   await kho.napCauHinh();
   napNoiDung(CAU_HINH.lien_he);
@@ -199,16 +200,21 @@ await ca('pháp lý và liên hệ giữ đủ: tên công ty, mã số thuế, 
   for (const x of ['Công ty TNHH Patisserie Vagabond', 'Mã số thuế 0318561568', '9 Trần Cao Vân, Phường Sài Gòn (Quận 1 cũ)', '307/1 Nguyễn Văn Trỗi, Phường Tân Sơn Hoà']) dung('có ' + x, tat.includes(x));
   dung('có năm', /© 20\d\d Công ty/.test(chu(mot(goc, id('fPhapNhan'), 'khối pháp lý'))));
   const lh = mot(goc, id('fLienHe'), 'khối liên hệ');
-  /* v667: cột Liên hệ bỏ Nhắn Zalo (nút Zalo tròn ở hàng mạng xã hội giữ) và dòng bếp. */
-  la('link liên hệ', tim(lh, n => n.the === 'a').map(n => n.props.href), ['tel:0931224334', 'mailto:hello@thevagabondpatisserie.com']);
-  dung('liên hệ không còn dòng bếp, không còn Nhắn Zalo', !chu(lh).includes('307/1') && !chu(lh).includes('Nhắn Zalo'));
-  /* Email điền sai dạng: không thành mailto; chưa điền số: về số gốc. */
-  napNoiDung({email: 'hello at vagabond', zalo: ''});
+  /* v667: cột Liên hệ bỏ dòng bếp. v722 (anh Việt 05/12/2026): web không đưa số điện thoại,
+     cột Liên hệ có nút Zalo. Ô Zalo của bản giả là link theo SỐ (zalo.me/0931...): không nhận,
+     về OA của tiệm (link số hay mở ra trang lỗi và cũng là đưa số lên web). */
+  la('link liên hệ', tim(lh, n => n.the === 'a').map(n => n.props.href), ['https://zalo.me/thevagabondsaigon', 'mailto:hello@thevagabondpatisserie.com']);
+  dung('liên hệ không còn dòng bếp, không còn số điện thoại', !chu(lh).includes('307/1') && !/0931|tel:/.test(JSON.stringify(tim(lh, () => true).map(n => n.props))));
+  /* Email điền sai dạng: không thành mailto; Zalo là link OA thật thì dùng đúng link đó. */
+  napNoiDung({email: 'hello at vagabond', zalo: 'https://zalo.me/oa-thu-nghiem'});
   await nextTick();
-  la('chỉ còn số gốc', tim(tim(goc, id('fLienHe'))[0], n => n.the === 'a').map(n => n.props.href), ['tel:0931224334']);
+  la('chỉ còn nút Zalo đúng link OA', tim(tim(goc, id('fLienHe'))[0], n => n.the === 'a').map(n => n.props.href), ['https://zalo.me/oa-thu-nghiem']);
+  napNoiDung({email: '', zalo: ''});
+  await nextTick();
+  la('chưa điền Zalo: OA gốc', tim(tim(goc, id('fLienHe'))[0], n => n.the === 'a').map(n => n.props.href), ['https://zalo.me/thevagabondsaigon']);
 });
 
-await ca('nút Chọn bánh về đúng danh sách bánh đang xem (mặc định Có sẵn hôm nay); Đặt bàn tới /dat-ban; Mua bánh gọi đúng tab', async () => {
+await ca('nút Chọn bánh về đúng danh sách bánh đang xem (mặc định Bánh ổ hôm nay); Đặt bàn tới /dat-ban; Mua bánh gọi đúng tab, cùng tên mục với bảng chọn mục v722', async () => {
   const {kho} = dungKho(CAU_HINH);
   await kho.napCauHinh();
   napNoiDung(CAU_HINH.lien_he);
@@ -219,10 +225,10 @@ await ca('nút Chọn bánh về đúng danh sách bánh đang xem (mặc địn
   la('chọn bánh', di, ['today', 'order']);
   la('đặt bàn', mot(goc, id('ctrDatBan'), 'nút Đặt bàn').props.href, '/dat-ban');
   const a = tim(tim(goc, n => n.props['data-muc'] === 'mua')[0], n => n.the === 'a');
-  la('các mục', a.map(n => chu(n)), ['Có sẵn hôm nay', 'Đặt bánh trước', 'Ưu đãi', 'Thành viên', 'Bánh sỉ cho quán', 'Tuyển dụng']);
+  la('các mục', a.map(n => chu(n)), ['Bánh ổ hôm nay', 'Đặt bánh ổ trước', 'Ưu đãi', 'Thành viên', 'Bánh sỉ cho quán', 'Tuyển dụng']);
   di.length = 0; let chan = 0;
   a[1].props.onClick({preventDefault: () => { chan++; }});
-  la('bấm Đặt bánh trước', [di, chan], [['order'], 1]);
+  la('bấm Đặt bánh ổ trước', [di, chan], [['order'], 1]);
   la('Thành viên là trang riêng, không có tab', [a[3].props.href, a[3].props.onClick], ['/thanh-vien', undefined]);
   /* v630: Bánh sỉ là trang riêng /banh-si, không phải tab của trang đặt bánh. */
   la('Bánh sỉ là trang riêng, không có tab', [a[4].props.href, a[4].props.onClick], ['/banh-si', undefined]);

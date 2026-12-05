@@ -110,8 +110,9 @@ var KHOA_GUI = ['co_so', 'ngay', 'gio', 'so_khach', 'ten', 'sdt', 'ghi_chu', 'di
     bang('mặc định hôm nay', ds.filter(chon).map(function (b) { return b.getAttribute('data-ngay'); }), ['2026-11-02']);
     bang('tên cơ sở', chu(t.tim('co-so')), 'The Vagabond District 1');
     bang('giờ mở cửa', [an(t.tim('db-mo')), chu(t.tim('db-mo-chu')), chu(t.tim('db-mo-gio'))], [false, 'Đang mở cửa', ' · Hôm nay 9:00 - 21:00']);
-    bang('nút liên hệ: Zalo không phải https thì ẩn', t.tim('db-lien').children.map(function (a) { return chu(a) + '>' + a.href; }),
-      ['Chỉ đường>https://maps.app.goo.gl/abc', 'Gọi 0931 224 334>tel:0931224334']);
+    /* v722 (anh Việt 05/12/2026): web không đưa số điện thoại, máy chủ có gửi hotline cũng không vẽ nút Gọi. */
+    bang('nút liên hệ: Zalo không phải https thì ẩn, không có nút Gọi', t.tim('db-lien').children.map(function (a) { return chu(a) + '>' + a.href; }),
+      ['Chỉ đường>https://maps.app.goo.gl/abc']);
     bang('ảnh cơ sở', t.tim('db-anh').style.backgroundImage, 'url("/assets/vagabond/images/quay-tcv.jpg")');
     bang('dịp không có chip Không có dịp riêng', t.tim('dip').children.map(chu), DIP.slice(1));
     bang('khu vực: tên đậm, mô tả nhỏ', t.tim('khu-vuc').children.map(function (b) { return b.children.map(chu).join('|'); }),
@@ -150,7 +151,7 @@ var KHOA_GUI = ['co_so', 'ngay', 'gio', 'so_khach', 'ten', 'sdt', 'ghi_chu', 'di
     for (var i = 0; i < 6; i++) bam(t.tim('khach-them'));
     bang('dừng ở 6', t.tim('so-khach').value, '6');
     dung('nút cộng tắt', t.tim('khach-them').disabled === true);
-    bang('câu gọi đặt tiệc', chu(t.tim('khach-goi')), 'Trên 6 khách, gọi 0931 224 334 để đặt tiệc riêng.');
+    bang('câu đặt tiệc qua Zalo', chu(t.tim('khach-goi')), 'Trên 6 khách, nhắn Zalo cho chúng tôi để đặt tiệc riêng.');
     dung('câu gọi đổi màu khi chạm trần', t.tim('khach-goi').classList.contains('db-cham-tran'));
     go(t.tim('so-khach'), '40');
     bang('gõ 40 về 6', t.tim('so-khach').value, '6');
