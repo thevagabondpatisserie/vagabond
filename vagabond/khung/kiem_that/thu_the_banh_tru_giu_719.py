@@ -110,6 +110,6 @@ def _bo_roi_them_lai():
 	d.ly_do = "ghi chú kiểm 720"
 	d.save(ignore_permissions=True)
 	goc = json.loads(frappe.db.get_value(don_web.DOCTYPE, a, "snapshot")).get(g.O_GOC)
-	la("goc còn sau lần lưu khác, nhớ cả A", (goc or {}).get("ma"), {MA_A: "o", MA_B: "o"})
+	la("goc còn sau lần lưu khác, nhớ cả A", (goc or {}).get("ma"), {MA_A: {"k": "o", "n": "2099-01-12"}, MA_B: {"k": "o", "n": "2099-01-12"}})
 	la("thêm lại A", dc.ap_dung(a, _pc("KT719-G1", 1, "2099-01-12T03:00:00", KT719_A=1, KT719_B=1), NAY, khong_rf), "doi")
 	la("giữ lại cả A", g.chua_dem(NAY), {"2099-01-12": {MA_A: 1, MA_B: 1}})

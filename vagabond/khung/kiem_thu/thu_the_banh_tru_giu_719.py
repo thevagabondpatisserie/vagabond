@@ -356,12 +356,12 @@ def _bo_roi_them_lai_720():
 
 	g1, r1, goc1, doi1 = luot(giu, None, None, {"B": 1}, n6)
 	la("lượt 1 bỏ A", (g1, doi1), ({"dong": {"B": 1}, "da_dem": False, "ngay_nguon": "2026-12-06"}, True))
-	la("goc nhớ A đã về 0", goc1, {"ma": {"A": "o", "B": "o"}, "ngay_o": "2026-12-06"})
+	la("goc nhớ A đã về 0, kèm khối và ngày riêng", goc1, {"ma": {"A": {"k": "o", "n": "2026-12-06"}, "B": {"k": "o", "n": "2026-12-06"}}})
 	g2, r2, goc2, doi2 = luot(g1, r1, goc1, {"A": 1, "B": 1}, n6)
 	la("lượt 2 thêm lại A: giữ lại", (g2, doi2), ({"dong": {"A": 1, "B": 1}, "da_dem": False, "ngay_nguon": "2026-12-06"}, True))
 	g3, _r3, goc3, _ = luot(g2, r2, goc2, {"B": 1}, n6)
 	g4, _r4, goc4, _ = luot(g3, None, goc3, {}, n6)
-	la("bỏ hết: không còn giữ nhưng goc còn nhớ", (g4, goc4["ma"]), (None, {"A": "o", "B": "o"}))
+	la("bỏ hết: không còn giữ nhưng goc còn nhớ", (g4, sorted(goc4["ma"])), (None, ["A", "B"]))
 	g5, _r5, _goc5, doi5 = luot(g4, None, goc4, {"A": 2}, n7)
 	la("thêm lại sau khi bỏ hết và dời ngày: giữ theo ngày mới", (g5, doi5), ({"dong": {"A": 2}, "da_dem": False, "ngay_nguon": "2026-12-07"}, True))
 	la("món chưa từng giữ (C) vẫn không vào", dc.giu_theo_pancake(None, None, "2026-12-06", {"C": 1}, n6, NAY, khong_rf, goc4)[:2], (None, None))
@@ -370,3 +370,26 @@ def _bo_roi_them_lai_720():
 	la("mã của mẻ nhớ khối mẻ và ngày", dc.giu_theo_pancake(None, None, "2026-12-10", {"R": 1}, datetime.date(2026, 12, 10), NAY, khong_rf, gr)[:2],
 		(None, {"dong": {"R": 1}, "ngay": "2026-12-10"}))
 	dung("bao_ve giữ cả khối goc khi lưu đè", "for k in (O, O_RF, O_GOC):" in open(g.__file__, encoding="utf-8").read())
+
+
+@ca("v720 Codex #658 vòng 2: mã đã bỏ giữ ngày nguồn riêng; đơn dời ngày theo mã khác rồi thêm lại mã cũ sang ngày mới thì xét lại mẻ cho đúng mã đó")
+def _ngay_rieng_ma_bo_720():
+	n6, n7 = datetime.date(2026, 12, 6), datetime.date(2026, 12, 7)
+	# A có mẻ ngày 06; B có mẻ ngày 06 và 07.
+	la_rf = lambda ma, ng: (ma == "A" and ng == n6) or (ma == "B" and ng in (n6, n7))
+	rf = {"dong": {"A": 1, "B": 1}, "ngay": "2026-12-06"}
+
+	def luot(giu, rf, goc, hang, ng):
+		g2, r2, doi = dc.giu_theo_pancake(giu, rf, "2026-12-06", hang, ng, NAY, la_rf, goc)
+		return (g2, r2, dc.goc_sau(goc, giu, rf, g2, r2)) if doi else (giu, rf, goc)
+
+	g1, r1, goc1 = luot(None, rf, None, {"B": 1}, n7)
+	la("bỏ A, dời B sang 07: B vẫn theo mẻ ngày 07", (g1, r1), (None, {"dong": {"B": 1}, "ngay": "2026-12-07"}))
+	la("A nhớ ngày 06 của nó, B ngày 07", goc1["ma"], {"A": {"k": "rf", "n": "2026-12-06"}, "B": {"k": "rf", "n": "2026-12-07"}})
+	g2, r2, _goc2 = luot(g1, r1, goc1, {"A": 1, "B": 1}, n7)
+	la("thêm lại A ngày 07: A không có mẻ ngày đó nên giữ theo phiếu, B ở mẻ", (g2, r2),
+		({"dong": {"A": 1}, "da_dem": False, "ngay_nguon": "2026-12-07"}, {"dong": {"B": 1}, "ngay": "2026-12-07"}))
+	giu_web = g.gop_giu([types.SimpleNamespace(snapshot=json.dumps({g.O: g2, g.O_RF: r2}), ngay_nhan="2026-12-07 10:00:00")])
+	la("suất A trừ vào BTP thường ngày 07", g.giu_cho_ngay(giu_web, n7, NAY), {"A": 1})
+	g3, r3, _ = luot(g1, r1, goc1, {"A": 1, "B": 1}, n6)
+	la("thêm lại A đúng ngày 06 cũ của nó: về lại mẻ, B dời về 06 theo mẻ", (g3, r3), (None, {"dong": {"A": 1, "B": 1}, "ngay": "2026-12-06"}))

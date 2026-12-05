@@ -85,18 +85,22 @@ def giu_theo_pancake(giu, rf, ngay_nhan, hang, ngay_pc, nay, la_refill=None, goc
 	giu, rf, goc = giu or {}, rf or {}, goc or {}
 	cu_o = {str(m): int(n) for m, n in (giu.get("dong") or {}).items()}
 	cu_rf = {str(m): int(n) for m, n in (rf.get("dong") or {}).items()}
-	goc_ma = {str(m): k for m, k in (goc.get("ma") or {}).items() if k in ("o", "rf")}
+	goc_ma = {str(m): v for m, v in (goc.get("ma") or {}).items() if isinstance(v, dict) and v.get("k") in ("o", "rf") and v.get("n")}
 	if not cu_o and not cu_rf and not goc_ma:
 		return (giu or None), (rf or None), False
-	ngay_o = _iso(giu.get("ngay_nguon") or goc.get("ngay_o") or ngay_nhan)
-	ngay_rf = _iso(rf.get("ngay") or goc.get("ngay_rf") or ngay_nhan)
+	ngay_o = _iso(giu.get("ngay_nguon") or ngay_nhan)
+	ngay_rf = _iso(rf.get("ngay") or ngay_nhan)
 	moi_o, moi_rf = {}, {}
 	for ma in sorted(set(cu_o) | set(cu_rf) | set(goc_ma)):
 		so = int((hang or {}).get(ma, 0))
 		if so <= 0:
 			continue
-		khoi = "rf" if ma in cu_rf else ("o" if ma in cu_o else goc_ma[ma])
-		ng_cu = datetime.fromisoformat(ngay_rf if khoi == "rf" else ngay_o).date()
+		if ma in cu_rf or ma in cu_o:
+			khoi = "rf" if ma in cu_rf else "o"
+			ng_cu = datetime.fromisoformat(ngay_rf if khoi == "rf" else ngay_o).date()
+		else:
+			# Mã đã bỏ khỏi đơn rồi thêm lại: khối và ngày nguồn RIÊNG của mã lúc còn giữ (Codex #658 vòng 2).
+			khoi, ng_cu = goc_ma[ma]["k"], datetime.fromisoformat(_iso(goc_ma[ma]["n"])).date()
 		ng = ngay_pc or ng_cu
 		if la_refill is None or ng == ng_cu:
 			vao_me = khoi == "rf"
@@ -116,20 +120,20 @@ def giu_theo_pancake(giu, rf, ngay_nhan, hang, ngay_pc, nay, la_refill=None, goc
 def goc_sau(goc, giu, rf, giu2, rf2):
 	"""Khối O_GOC sau một lần đổi chỗ giữ. THUẦN.
 
-	{"ma": {mã: "o" hay "rf"}, "ngay_o", "ngay_rf"}: mọi mã đơn web từng giữ (kể cả
-	mã đã về 0, để Sales thêm lại món thì giữ lại), khối và ngày gần nhất của chúng.
-	Chưa có goc (đơn tạo trước bản này) thì lấy từ chỗ giữ trước lần đổi."""
-	goc = goc or {}
-	ma = {str(m): k for m, k in (goc.get("ma") or {}).items()}
-	ra = {"ngay_o": goc.get("ngay_o"), "ngay_rf": goc.get("ngay_rf")}
-	for khoi, k, kn, d in (("o", giu, "ngay_nguon", "ngay_o"), ("rf", rf, "ngay", "ngay_rf"),
-			("o", giu2, "ngay_nguon", "ngay_o"), ("rf", rf2, "ngay", "ngay_rf")):
+	{"ma": {mã: {"k": "o" hay "rf", "n": ngày nguồn iso}}}: mọi mã đơn web từng giữ,
+	kể cả mã đã về 0 (để Sales thêm lại món thì giữ lại), với khối và ngày nguồn
+	RIÊNG của từng mã lúc còn giữ: mã đã bỏ không theo ngày của mã khác khi đơn
+	dời ngày. Chưa có goc (đơn tạo trước bản này) thì lấy từ chỗ giữ trước lần đổi."""
+	ma = {}
+	for m, v in ((goc or {}).get("ma") or {}).items():
+		if isinstance(v, dict) and v.get("k") in ("o", "rf") and v.get("n"):
+			ma[str(m)] = {"k": v["k"], "n": _iso(v["n"])}
+	for khoi, k, kn in (("o", giu, "ngay_nguon"), ("rf", rf, "ngay"), ("o", giu2, "ngay_nguon"), ("rf", rf2, "ngay")):
+		n = _iso((k or {}).get(kn))
 		for m in ((k or {}).get("dong") or {}):
-			ma[str(m)] = khoi
-		if (k or {}).get(kn):
-			ra[d] = _iso(k[kn])
-	ra["ma"] = ma
-	return {x: v for x, v in ra.items() if v}
+			if n:
+				ma[str(m)] = {"k": khoi, "n": n}
+	return {"ma": ma}
 
 
 def khoang_keo(moc, bay_gio):
