@@ -906,7 +906,7 @@ def html_banh_si(nd=None):
 		'<button class="si-btn" type="submit" data-si-gui-dk="1">%s</button>' % e(t("bsi_dk_gui", "Gửi đăng ký")),
 		'<p class="si-note">%s</p></form>' % e(t("bsi_dk_note", "Sales gọi lại trong một ngày làm việc, gửi bảng giá và mở tài khoản.")),
 		'<p class="si-note">%s</p></main>' % e(t("bsi_goi", "Cần hỏi thêm, nhắn Zalo cho chúng tôi.")),
-		'<footer class="wrap si-chan"><a href="/banh">%s</a> · <a href="%s" target="_blank" rel="noopener">Zalo</a></footer></div>' % (e(t("bsi_ve_banh", "Về trang đặt bánh")), e(zalo))]
+		'<footer class="wrap si-chan"><a href="/banh">%s</a> · <a href="%s" target="_blank" rel="noopener">%s</a></footer></div>' % (e(t("bsi_ve_banh", "Về trang đặt bánh")), e(zalo), e(t("nut_zalo", "Zalo")))]
 	return "".join(ra) + the_moi(_moi_nd(nd, t, (), None, {"si": 1}))
 
 
