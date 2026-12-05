@@ -110,7 +110,7 @@ export const MenuMuc = {
       const dang = xepMuc(props.muc).find(m => m.tab === props.dang);
       const so = soDangXem(props.muc, props.dang);
       const nhanMo = t('mm_tat_ca_muc', 'Tất cả mục');
-      return h('div', {class: 'mm-khung'}, [
+      return h('div', {class: 'mm-khung' + (mo.value ? ' mo' : '')}, [
         h('button', {ref: nutMo, type: 'button', class: 'mm-thanh', id: 'mmThanh', 'aria-haspopup': 'dialog', 'aria-expanded': mo.value ? 'true' : 'false',
           'aria-controls': 'mmBang', onClick: moBang}, [
           h('span', {class: 'mm-dang'}, [

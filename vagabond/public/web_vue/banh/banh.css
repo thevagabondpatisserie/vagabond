@@ -888,7 +888,13 @@ a.web-banner:focus-visible{outline:3px solid #4FDBF2;outline-offset:3px}
 /* ---------- v722 thanh "Đang xem" và bảng chọn mục (anh Việt duyệt Figma E2, 05/12/2026) ----------
    Thay Vành nghiêng v658. Thanh dính đầu màn khi cuộn; bấm mở bảng phủ cả màn,
    tên mục chữ Vagabond Sans căn phải, số đứng trước, mục đang xem màu xanh. */
-.mm-khung{position:sticky;top:0;z-index:30;padding:6px 16px 10px;max-width:var(--shell);margin:0 auto;background:rgba(0,0,0,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.mm-khung{position:sticky;top:0;z-index:30;padding:6px 16px 10px;max-width:var(--shell);margin:0 auto}
+/* Lớp mờ nằm ở ::before, KHÔNG đặt backdrop-filter trên .mm-khung: backdrop-filter biến
+   khung thành khối chứa của con position:fixed, bảng chọn mục bị nhốt trong thanh
+   (cao 88 px) thay vì phủ cả màn. Ca DOM F46 đo hộp bảng [0,0,390,844]. */
+.mm-khung::before{content:'';position:absolute;inset:0;z-index:-1;background:rgba(0,0,0,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);pointer-events:none}
+/* Bảng mở: nâng cả thanh lên trên thanh giỏ (50), sheet (60), màn thanh toán (70); dưới toast (90). */
+.mm-khung.mo{z-index:85}
 .mm-thanh{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:8px 10px 8px 16px;
   border:1px solid rgba(79,219,242,.5);border-radius:16px;background:rgba(79,219,242,.06);color:var(--paper);text-align:left;cursor:pointer;font:inherit}
 .mm-dang{display:flex;flex-direction:column;min-width:0}

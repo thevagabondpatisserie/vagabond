@@ -23,7 +23,7 @@ export const MAU = `
   <div class="noi-dung-theo-tab" data-vgb-vi-tri="season"><khoi-noi-dung vi-tri="season"/></div>
   <section class="wrap">
     <div class="mua-hd">
-      <div class="meta"><span class="num" id="muaSo"><span>{{ t('dat_banh_323acda9d','00 / In season') }}</span></span></div>
+      <div class="meta"><span class="num" id="muaSo"><span>{{ t('dat_banh_323acda9d','00 / Đặt bánh của mùa') }}</span></span></div>
       <h1 class="h1" id="muaTen">{{ S.MUA.ten_mua || t('dat_banh_d7e8f3298','Hàng theo mùa') }}</h1>
       <div class="mua-han" id="muaHan">{{ kho.hanMua.value }}</div>
       <div class="mua-luat" id="muaLuat" v-if="kho.luatTabMua.value">{{ kho.luatTabMua.value }}</div>
@@ -50,7 +50,7 @@ export const MAU = `
   <div class="noi-dung-theo-tab" data-vgb-vi-tri="store"><khoi-noi-dung vi-tri="store"/></div>
   <section class="wrap">
     <div class="store-hd">
-      <div class="meta"><span class="num"><span>{{ t('dat_banh_289234b8c','00 / Tại quầy') }}</span></span><span id="storeLuc">{{ S.STORE.cap_nhat ? t('dat_banh_8f92d9663','Cập nhật') + ' ' + String(S.STORE.cap_nhat).slice(11,16) : '' }}</span></div>
+      <div class="meta"><span class="num"><span>{{ t('dat_banh_289234b8c','00 / Giao bánh tại tiệm') }}</span></span><span id="storeLuc">{{ S.STORE.cap_nhat ? t('dat_banh_8f92d9663','Cập nhật') + ' ' + String(S.STORE.cap_nhat).slice(11,16) : '' }}</span></div>
       <h1 class="h1"><tieu-de-muc vi-tri="store" :dong="['Bánh trên tủ','tại quầy']"/></h1>
     </div>
     <div id="storeBody">
@@ -138,7 +138,7 @@ export const MAU = `
     <div class="empty" id="empty-today" :style="{display: (theHomNay.length || !S.tonNapXong) ? 'none' : 'block'}">
       <div class="big">{{ t('dat_banh_b69d165f8','Hôm nay đã hết bánh') }}</div>
       <p>{{ t('dat_banh_2da45f7bd','Bánh ra lò mỗi sáng và thường hết trong ngày.') }}</p>
-      <button class="btn" @click="go('order')">{{ t('dat_banh_5e7da44cb','Đặt bánh trước') }}</button>
+      <button class="btn" @click="go('order')">{{ t('dat_banh_5e7da44cb','Đặt bánh ổ trước') }}</button>
     </div>
   </div>
 </main>
@@ -152,7 +152,7 @@ export const MAU = `
   <div class="wrap">
     <div class="sec"><span class="n"><span>{{ t('dat_banh_6dcd4ce23','A') }}</span></span><h3><span>{{ t('dat_banh_41d54a1aa','Ngày nhận bánh') }}</span></h3><i class="rule"></i></div>
     <div class="rail" id="rail"><button v-for="d in kho.ngayRailDatTruoc.value" :key="d.i" class="day" :class="{on: d.on, best: d.best, off: d.off}" @click="kho.pick(d.i)"><span>{{ d.ten }}</span><b>{{ d.ngay }}</b></button></div>
-    <div class="note hom-nay-goi"><a :href="hm('#/')" @click.prevent="nav('#/')">{{ t('can_banh_hom_nay','Cần bánh hôm nay? Xem tab Có sẵn hôm nay') }} →</a></div>
+    <div class="note hom-nay-goi"><a :href="hm('#/')" @click.prevent="nav('#/')">{{ t('can_banh_hom_nay','Cần bánh hôm nay? Xem mục Bánh ổ hôm nay') }} →</a></div>
     <div class="sec"><span class="n"><span>{{ t('dat_banh_ae4f281df','B') }}</span></span><h3><span>{{ t('dat_banh_722864cac','Khung giờ nhận') }}</span></h3><i class="rule"></i></div>
     <div class="rail" id="slots"><button v-for="k in kho.khungRail.value" :key="k.i" class="slot" :class="{on: k.on, off: k.off}" @click="kho.pickSlot(k.i)" :disabled="k.off" :aria-disabled="k.off ? 'true' : null">{{ k.t }}</button></div>
     <div class="note" id="orderNote"><dong-chu :phan="kho.ghiChuDatTruoc.value"/></div>
