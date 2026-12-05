@@ -297,7 +297,7 @@ def kiem_sot(hang, ma_sot, loai_theo_ma, moi_banh=SOT_MOI_BANH):
 # kéo Pancake không lọt khỏi cả hai nguồn (đếm thừa thì chặn sớm, an toàn hơn đếm thiếu).
 LUI_DEM_WEB_PHUT = 10
 CAU_NGAY_NGUNG = ("Ngày %s đã nhận đủ đơn bánh mùa lễ trên web. Quý khách chọn ngày khác "
-	"hoặc gọi 0931 224 334 để được hỗ trợ.")
+	"hoặc nhắn Zalo cho chúng tôi để được hỗ trợ.")
 CAU_NGAY_DAY = "%s ngày %s chỉ còn nhận %d bánh, quý khách đang chọn %d. Quý khách chọn ngày khác hoặc bớt số lượng."
 
 
@@ -432,7 +432,7 @@ def xet_don(hang, ngay, hom_nay, mua, items_tho=None, tran_sl=None):
 	loai_theo_ma = mua.get("loai_theo_ma") or {}
 	if tran_sl is not None and vuot_sl(items_tho, list(loai_theo_ma) + list(mua.get("ma_sot") or []), tran_sl):
 		return {"ly_do": "sl_mua_qua_tran", "nhac": [
-			"Mỗi đơn trên web nhận tối đa %d cho mỗi loại bánh hoặc sốt mùa vụ. Quý khách bớt số lượng rồi gửi lại, hoặc gọi 0931 224 334." % int(tran_sl)]}
+			"Mỗi đơn trên web nhận tối đa %d cho mỗi loại bánh hoặc sốt mùa vụ. Quý khách bớt số lượng rồi gửi lại, hoặc nhắn Zalo cho chúng tôi." % int(tran_sl)]}
 	vuot = kiem_sot(hang, mua.get("ma_sot"), loai_theo_ma)
 	if vuot:
 		return {"ly_do": "sot_qua_so", "nhac": [

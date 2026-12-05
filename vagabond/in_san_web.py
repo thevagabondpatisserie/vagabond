@@ -37,18 +37,15 @@ from urllib.parse import quote, unquote
 NGUONG_TON = 10
 LOAI_MUA_CO_LUAT = ("panettone", "buche")
 THU = ("Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ nhật")  # date.weekday(): 0 là thứ 2
-DT_GOC, DT_SO_GOC = "0931 224 334", "0931224334"
+# v722 (anh Việt 05/12/2026): web không đưa số điện thoại; hỗ trợ qua Zalo OA (kho/chu.js ZALO_GOC).
+ZALO_GOC = "https://zalo.me/thevagabondsaigon"
 LOGO = "/assets/vagabond/web_order/logo-trang.png"
 ANH_NEN = "/assets/vagabond/web_order/anh-bia.jpg"
-GOI = ("M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3"
-	"a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7"
-	"a2 2 0 0 1 1.7 2Z")
-# Chiều cao vành chuyển mục: vanh.js lấy 150 px nhân hệ số co giãn theo bề ngang
-# (1 ở 390 px, trần 1,45). Giữ đúng chỗ để phần dưới không nhảy khi vành hiện.
-CAO_VANH = "clamp(150px,38.4615vw,218px)"
 # Các màn có đường sạch, cho máy tìm kiếm lần theo (cùng danh sách với chân trang).
-MUC = (("/", "tab_today", "Có sẵn hôm nay"), ("/dat-truoc", "tab_order", "Đặt bánh trước"), ("/in-season", "tab_season", "In season"),
-	("/uu-dai", "tab_uu_dai", "Ưu đãi"), ("/tuyen-dung", "tab_tuyen_dung", "Tuyển dụng"))
+# v722: tên mục theo bảng chọn mục (menu-muc.js), nhóm theo menu-muc.js NHOM_TRAI_NGHIEM.
+MUC = (("/", "mm_banh_o_hom_nay", "Bánh ổ hôm nay"), ("/dat-truoc", "mm_dat_banh_o_truoc", "Đặt bánh ổ trước"),
+	("/in-season", "mm_dat_banh_cua_mua", "Đặt bánh của mùa"), ("/uu-dai", "tab_uu_dai", "Ưu đãi"), ("/tuyen-dung", "tab_tuyen_dung", "Tuyển dụng"))
+MUC_TRAI_NGHIEM = ("/uu-dai", "/tuyen-dung")
 SO_ANH_TAI_NGAY = 2
 ID_MOI = "vgb-in-san"
 # du-lieu.js CONFIG, SLOTS; kho-banh.js SO_NGAY_RAIL, SO_NGAY_DAT_TRUOC, lechMacDinh, pickedSlot.
@@ -155,8 +152,6 @@ def _chu(nd):
 	"""Hàm t(khoá, mặc định, thay) của chu.js: nhãn Marketing đã xuất bản thắng câu mặc định.
 	Ghi lại nhãn đã dùng (t.da_dung) để gửi kèm làm dữ liệu mồi."""
 	nhan = (nd or {}).get("nhan") or {}
-	lh = (nd or {}).get("lien_he") or {}
-	dt = lh.get("dien_thoai") or ""
 	da_dung = {}
 
 	def t(khoa, mac_dinh, thay=None):
@@ -167,7 +162,7 @@ def _chu(nd):
 		chu = str(chu or "")
 		for k, v in (thay or {}).items():
 			chu = chu.replace("{%s}" % k, str(v))
-		return chu.replace(DT_GOC, dt) if dt and dt != DT_GOC else chu
+		return chu
 	t.da_dung = da_dung
 	return t
 
@@ -218,11 +213,13 @@ def _nhan_cau(nd, khoa, t):
 
 
 # ---------------------------------------------------------------- khung chung của trang
-def _lien_he(nd):
-	lh = (nd or {}).get("lien_he") or {}
-	tel_chu = lh.get("dien_thoai") or DT_GOC
-	tel_so = "".join(c for c in str(lh.get("dien_thoai_so") or lh.get("dien_thoai") or "") if c.isdigit() or c == "+") or DT_SO_GOC
-	return tel_chu, tel_so
+def _zalo(nd):
+	"""chu.js zaloTiem: ô Zalo của thẻ Liên hệ nếu là link https hợp lệ, không thì OA gốc."""
+	u = str(((nd or {}).get("lien_he") or {}).get("zalo") or "")
+	if not re.match(r"^https://[^\s/@\\]+(/|$)", u) or re.search(r"\s", u):
+		return ZALO_GOC
+	# Link theo số điện thoại (zalo.me/09...) không nhận: hay mở ra trang lỗi, và web không đưa số.
+	return ZALO_GOC if re.match(r"^https://(www\.)?zalo\.me/\+?[0-9]{8,12}/?$", u, re.I) else u
 
 
 def _khoi_vi_tri(nd, vi_tri, bay):
@@ -267,23 +264,35 @@ def _tieu_de_muc(nd, vi_tri, dong):
 
 def khung_dau(nd, t, bay, dang):
 	"""Đầu trang, dòng ngày và danh sách mục của trang đặt bánh (mau.js, phần trên các màn)."""
-	tel_chu, tel_so = _lien_he(nd)
 	return "".join(['<header><div class="wrap hd">',
 		'<div class="hd-left"><a href="/" aria-label="%s"><img class="logo" src="%s" alt="%s"></a></div>' % (
 			e(t("dat_banh_86376d53a", "Về trang chủ")), LOGO, e(t("dat_banh_913466c0d", "The Vagabond Pâtisserie"))),
-		'<a class="hd-phone" href="tel:%s"><svg viewBox="0 0 24 24"><path d="%s"/></svg>%s</a>' % (e(tel_so), GOI, e(tel_chu)),
 		'<nav class="dich-vu" aria-label="%s"><a href="/dat-ban">%s</a><a href="/banh-si">%s</a><a href="/thanh-vien">%s</a></nav>' % (
 			e(t("dat_banh_2c5093996", "Dịch vụ")), e(t("nut_dat_ban", "Đặt bàn")), e(t("nut_khach_si", "Khách sỉ")), e(t("nut_thanh_vien", "Thành viên"))),
 		'</div></header>',
 		'<div id="noi-dung-marketing" data-vgb-vi-tri="dau_trang" aria-label="%s">%s</div><div id="danh-muc-banh" tabindex="-1"></div>' % (
 			e(t("dat_banh_f4a541343", "Lời chào từ chúng tôi")), _khoi_vi_tri(nd, "dau_trang", bay)),
 		'<p class="ngay-ban" id="ngayBan">%s, %s</p>' % (THU[bay.weekday()], dmy(bay)),
-		# Danh sách mục cho máy đọc và bàn phím, cùng lớp ẩn khỏi mắt mà vành đang dùng
-		# (vanh-ds); khung vành giữ đúng chiều cao để phần dưới không nhảy.
-		'<div class="vanh-khung"><nav class="tabs vanh-ds" aria-label="%s">%s</nav><div class="vanh" aria-hidden="true" style="height:%s"></div></div>' % (
-			e(t("vanh_nhan", "Các mục của trang")),
-			"".join('<a href="%s"%s>%s</a>' % (duong, ' aria-current="page"' if duong == dang else "", e(t(khoa, mac))) for duong, khoa, mac in MUC),
-			CAO_VANH)])
+		_menu_muc(t, dang)])
+
+
+def _menu_muc(t, dang):
+	"""menu-muc.js MenuMuc lúc bảng đóng: thanh Đang xem (cùng chiều cao, phần dưới không nhảy)
+	và bảng chọn mục ẩn chứa các liên kết đường sạch cho máy tìm kiếm."""
+	ten = next((t(khoa, mac) for duong, khoa, mac in MUC if duong == dang), "")
+	nhom = []
+	for k, khoa, mac, ds in (("giao_hang", "mm_nhom_giao_hang", "Giao hàng", [m for m in MUC if m[0] not in MUC_TRAI_NGHIEM]),
+			("trai_nghiem", "mm_nhom_trai_nghiem", "Trải nghiệm", [m for m in MUC if m[0] in MUC_TRAI_NGHIEM])):
+		nhom.append('<div class="mm-nhom" data-nhom="%s"><p class="mm-nhom-ten">%s</p>%s</div>' % (k, e(t(khoa, mac)), "".join(
+			'<a class="mm-muc%s" href="%s"%s><span class="mm-so">%02d</span><span class="mm-ten">%s</span></a>' % (
+				" on" if duong == dang else "", duong, ' aria-current="page"' if duong == dang else "", MUC.index((duong, kk, mm)) + 1, e(t(kk, mm)))
+			for duong, kk, mm in ds)))
+	return "".join(['<div class="mm-khung"><button type="button" class="mm-thanh" id="mmThanh" aria-haspopup="dialog" aria-expanded="false" aria-controls="mmBang">',
+		'<span class="mm-dang"><span class="mm-dang-nhan">%s</span><span class="mm-dang-ten">%s</span></span>' % (
+			e(t("mm_dang_xem", "Đang xem")), e(ten or t("mm_chon_muc", "Chọn mục"))),
+		'<span class="mm-nut-mo"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h12M3 9h12M3 13h12"/></svg><span>%s</span></span></button>' % e(t("mm_tat_ca_muc", "Tất cả mục")),
+		'<div class="mm-bang" id="mmBang" role="dialog" aria-modal="true" aria-label="%s" hidden><nav class="mm-ds" aria-label="%s">%s</nav></div></div>' % (
+			e(t("vanh_nhan", "Các mục của trang")), e(t("vanh_nhan", "Các mục của trang")), "".join(nhom))])
 
 
 def the_moi(moi):
@@ -871,7 +880,7 @@ def html_banh_si(nd=None):
 	"""THUẦN: trang Bánh sỉ (/banh-si), màn hợp tác công khai (si/app.js veNgoai): giới thiệu,
 	vì sao chọn Vagabond, form đăng ký hợp tác. Không có giá. Chữ lấy từ nhãn của Biên tập web."""
 	t = _chu(nd)
-	tel_chu, tel_so = _lien_he(nd)
+	zalo = _zalo(nd)
 
 	def o(ten, nhan, them=""):
 		return '<label class="si-o"><small>%s</small><input value="" name="si_dk_%s"%s></label>' % (e(nhan), ten, them)
@@ -896,8 +905,8 @@ def html_banh_si(nd=None):
 		'<label class="si-o"><small>%s</small><textarea rows="2" maxlength="500" name="si_dk_ghi_chu"></textarea></label>' % e(t("bsi_dk_ghi_chu", "Ghi chú (không bắt buộc)")),
 		'<button class="si-btn" type="submit" data-si-gui-dk="1">%s</button>' % e(t("bsi_dk_gui", "Gửi đăng ký")),
 		'<p class="si-note">%s</p></form>' % e(t("bsi_dk_note", "Sales gọi lại trong một ngày làm việc, gửi bảng giá và mở tài khoản.")),
-		'<p class="si-note">%s</p></main>' % e(t("bsi_goi", "Cần hỏi thêm, gọi {so}.", {"so": tel_chu})),
-		'<footer class="wrap si-chan"><a href="/banh">%s</a> · <a href="tel:%s">%s</a></footer></div>' % (e(t("bsi_ve_banh", "Về trang đặt bánh")), e(tel_so), e(tel_chu))]
+		'<p class="si-note">%s</p></main>' % e(t("bsi_goi", "Cần hỏi thêm, nhắn Zalo cho chúng tôi.")),
+		'<footer class="wrap si-chan"><a href="/banh">%s</a> · <a href="%s" target="_blank" rel="noopener">Zalo</a></footer></div>' % (e(t("bsi_ve_banh", "Về trang đặt bánh")), e(zalo))]
 	return "".join(ra) + the_moi(_moi_nd(nd, t, (), None, {"si": 1}))
 
 

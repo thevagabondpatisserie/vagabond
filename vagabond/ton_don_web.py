@@ -227,7 +227,7 @@ def chan_dat_truoc_ngay_xa(hang, ten_dat_truoc, ng):
         ma = h.get("variation_id")
         if ma in ten_dat_truoc:
             nhac.append("%s là bánh đặt trước, nhận trong 3 ngày tới. Cần nhận ngày %s "
-                        "quý khách nhắn tiệm qua số 0931 224 334." % (ten_dat_truoc[ma], ng.strftime("%d/%m/%Y")))
+                        "quý khách nhắn Zalo cho chúng tôi." % (ten_dat_truoc[ma], ng.strftime("%d/%m/%Y")))
     return nhac
 
 

@@ -166,7 +166,7 @@ def chuan_hoa(du_lieu, cau_hinh, luc):
     if not isinstance(du_lieu, dict):
         raise ValueError('Kiểm tra lại thông tin đặt bàn.')
     if not cau_hinh.get('bat'):
-        raise ValueError('Tiệm chưa mở đặt bàn online. Gọi 0931 224 334 để được hỗ trợ.')
+        raise ValueError('Chúng tôi chưa mở đặt bàn online. Nhắn Zalo cho chúng tôi để được hỗ trợ.')
     ten = str(du_lieu.get('ten') or '').strip()
     sdt = re.sub(r'[\s.()+-]', '', str(du_lieu.get('sdt') or ''))
     if sdt.startswith('84'):
