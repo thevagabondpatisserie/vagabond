@@ -33,7 +33,7 @@ TRANG_KHACH = (
 def _():
 	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/menu_muc_722.mjs"], cwd=GOC, capture_output=True, text=True, timeout=60)
 	la(r.stdout[-1500:] + r.stderr[-800:], r.returncode, 0)
-	dung("đủ 8 ca", "8 ca dat, 0 ca hong" in r.stdout)
+	dung("đủ 9 ca", "9 ca dat, 0 ca hong" in r.stdout)
 
 
 @ca("v722 không số điện thoại trên trang khách: mọi tệp trang, mọi chữ mặc định sổ nhãn, không còn số tiệm và đường gọi tel:")
@@ -70,7 +70,13 @@ def _():
 	la("một câu", re.findall(r"export const TAGLINE = '([^']+)'", chu), ["Nhà sáng tạo bánh ngọt tại Sài Gòn từ 2015"])
 	nguon = "".join(p.read_text(encoding="utf-8") for p in sorted((APP / "public/web_vue").rglob("*.js")) if p.name != "chu.js" and "/lib/" not in str(p))
 	dung("không trang nào chép tay câu tagline", "Nhà sáng tạo bánh ngọt tại Sài Gòn" not in nguon)
-	dung("chân trang dùng TAGLINE", "h('p', {class: 'ctr-cau', 'aria-label': TAGLINE}, TAGLINE_DONG.map(" in (APP / "public/web_vue/banh/chan-trang.js").read_text(encoding="utf-8"))
+	dung("chân trang đọc tagline qua nhãn sửa được", "h('p', {class: 'ctr-cau', 'aria-label': tagline()}, taglineDong().map(" in (APP / "public/web_vue/banh/chan-trang.js").read_text(encoding="utf-8"))
+	# Codex #660: không trang nào dùng thẳng hằng TAGLINE/TAGLINE_DONG (bỏ qua trình biên tập), chỉ qua tagline()/taglineDong().
+	la("trang dùng thẳng hằng tagline", sorted(p.name for p in (APP / "public/web_vue").rglob("*.js") if p.name != "chu.js" and "/lib/" not in str(p) and re.search(r"\bTAGLINE(?:_DONG)?\b", p.read_text(encoding="utf-8"))), [])
+	dung("tagline() đọc nhãn tagline_tiem với chữ mặc định đúng TAGLINE", "t('tagline_tiem', 'Nhà sáng tạo bánh ngọt tại Sài Gòn từ 2015')" in chu)
+	so = json.loads((APP / "public/web_order/chu-mac-dinh.json").read_text(encoding="utf-8"))
+	la("nhãn tagline trong sổ", so["tagline_tiem"]["mac_dinh"], "Nhà sáng tạo bánh ngọt tại Sài Gòn từ 2015")
+	dung("bỏ nhãn câu thương hiệu cũ không còn dùng", "ct630_thuong_hieu" not in so)
 	dung("hai dòng ghép lại đúng câu", "export const TAGLINE_DONG = ['Nhà sáng tạo bánh ngọt', 'tại Sài Gòn từ 2015'];" in chu)
 	dung("bỏ câu thương hiệu cũ ở chân trang", "Bánh Pháp thủ công ở Sài Gòn." not in nguon)
 
