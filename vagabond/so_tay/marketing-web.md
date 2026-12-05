@@ -128,7 +128,7 @@ Từ khoá: số điện thoại web, hotline, gọi điện, nhắn Zalo, Zalo 
 **Trước đây:** đầu trang, chân trang, nút tròn cạnh nút Thêm vào giỏ và nhiều câu báo đều ghi số điện thoại của tiệm.
 **Từ nay (v722):** web không hiện số điện thoại nữa. Chỗ cần hỗ trợ có nút Zalo mở chat Zalo OA của tiệm; câu báo đổi thành "nhắn Zalo cho chúng tôi". Nút tròn cạnh nút Thêm vào giỏ là logo Zalo. Thẻ cửa hàng chỉ còn [[Chỉ đường]].
 
-**Bạn cần làm:** Sales theo dõi chat Zalo OA nhiều hơn vì khách chuyển sang nhắn. Link OA lấy ở Biên tập web, thẻ Liên hệ, ô Zalo; để trống thì dùng OA zalo.me/thevagabondsaigon.
+**Bạn cần làm:** Sales theo dõi chat Zalo OA nhiều hơn vì khách chuyển sang nhắn. Link OA lấy ở Biên tập web, thẻ Liên hệ, ô Zalo; để trống thì dùng OA zalo.me/thevagabondsaigon. Chữ trên nút Zalo sửa ở Biên tập web, mục Trang và chữ, nhãn "Chữ trên nút và liên kết mở chat Zalo". Câu tagline "Nhà sáng tạo bánh ngọt tại Sài Gòn từ 2015" ở chân trang và đầu bảng chọn mục sửa ở nhãn "Tagline của tiệm".
 
 ## Khách dùng điểm thành viên khi đặt bánh trên web
 Từ khoá: dùng điểm web, trừ điểm online, điểm thành viên, thanh toán bằng điểm, thể lệ thành viên, điểm sắp hết hạn, mua lại, hoàn điểm
