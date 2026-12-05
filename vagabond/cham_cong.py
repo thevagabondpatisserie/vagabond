@@ -1294,9 +1294,9 @@ def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None):
 		"trang_thai": ["in", [DA_GUI, CHO_DUYET]]})
 	# Lượt bấm lặp trong 60 giây: trả lại lượt vừa ghi, không ghi thêm.
 	vua = frappe.get_all(DT_LUOT, filters={"nhan_vien": hs.nhan_vien, "luc": [">=", bg - datetime.timedelta(seconds=60)]},
-		fields=["name", "loai", "lich_ca"], limit_page_length=1, order_by="luc desc")
+		fields=["name", "loai", "lich_ca", "luc", "cho_xac_nhan"], limit_page_length=1, order_by="luc desc")
 	if vua:
-		return {"ok": 1, "lap": 1, "loai": vua[0].loai, "lich_ca": vua[0].lich_ca}
+		return bien_nhan_lap(vua[0], bg)
 	viec, r, r2 = chon_ca_cham(dong, bg, cd)
 	ma_tb = ma_thiet_bi(tb)
 	ds_tb = frappe.get_all(DT_TB, filters={"nhan_vien": hs.nhan_vien}, fields=["name", "ma", "trang_thai"], limit_page_length=0)
@@ -1355,6 +1355,16 @@ def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None):
 		yc.tao_xac_nhan_luot(luot, hs)
 	return {"ok": 1, "loai": luot.loai, "lich_ca": lich, "luc": str(bg)[11:16], "cho_xac_nhan": 1 if cho_xn else 0,
 		"noi_tiep": 1 if r2 else 0}
+
+
+def bien_nhan_lap(v, bg):
+	"""THUẦN. v720 (Codex #658 HRQA04): lượt bấm trong 60 giây sau lượt vừa ghi không ghi thêm (chống bấm trùng),
+	nhưng trả đủ biên nhận của lượt vừa ghi (loại, giờ, chờ xác nhận) và số giây phải đợi, để màn nói rõ
+	lượt nào đã ghi, lượt nào chưa."""
+	luc_v = luc(v.get("luc"))
+	da = int((bg - luc_v).total_seconds()) if luc_v else 0
+	return {"ok": 1, "lap": 1, "loai": v.get("loai"), "lich_ca": v.get("lich_ca"), "luc": str(luc_v or "")[11:16],
+		"cho_xac_nhan": 1 if v.get("cho_xac_nhan") else 0, "cho_giay": max(1, 60 - max(0, da))}
 
 
 def _tao_phat_sinh(hs, bg, diem, cd):

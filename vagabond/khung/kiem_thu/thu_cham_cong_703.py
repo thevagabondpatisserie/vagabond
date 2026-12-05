@@ -315,3 +315,25 @@ def _doctype():
 def _app():
 	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/cham_cong_703.js"], cwd=GOC, capture_output=True, text=True, timeout=180)
 	la("node xanh", (r.returncode, r.stderr[-600:], r.stdout[-1500:] if r.returncode else ""), (0, "", ""))
+
+
+@ca("v720 (Codex #658 HRQA04): bấm lại trong 60 giây trả đủ biên nhận lượt vừa ghi và số giây phải đợi; lượt lưu chờ xác nhận thì giữ cờ")
+def _bien_nhan_lap_720():
+	import datetime as dt
+	bg = dt.datetime(2026, 12, 1, 15, 10, 40)
+	v = {"loai": "Vào ca", "lich_ca": "L1", "luc": dt.datetime(2026, 12, 1, 15, 10, 0), "cho_xac_nhan": 0}
+	la("vừa vào 40 giây trước", cc.bien_nhan_lap(v, bg),
+		{"ok": 1, "lap": 1, "loai": "Vào ca", "lich_ca": "L1", "luc": "15:10", "cho_xac_nhan": 0, "cho_giay": 20})
+	la("giờ dạng chuỗi, chờ xác nhận", (cc.bien_nhan_lap(dict(v, luc="2026-12-01 15:10:39", cho_xac_nhan=1), bg)["luc"],
+		cc.bien_nhan_lap(dict(v, luc="2026-12-01 15:10:39", cho_xac_nhan=1), bg)["cho_xac_nhan"],
+		cc.bien_nhan_lap(dict(v, luc="2026-12-01 15:10:39"), bg)["cho_giay"]), ("15:10", 1, 59))
+	la("đúng mốc 60 giây vẫn đợi ít nhất 1 giây", cc.bien_nhan_lap(dict(v, luc=dt.datetime(2026, 12, 1, 15, 9, 40)), bg)["cho_giay"], 1)
+	src = Path(cc.__file__).read_text(encoding="utf-8")
+	dung("nhánh lặp trả qua bien_nhan_lap, đọc giờ và cờ của lượt", "return bien_nhan_lap(vua[0], bg)" in src and '"luc", "cho_xac_nhan"]' in src)
+
+
+@ca("v720 giờ ca (Codex #658 mục cấu hình 3): máy chủ lưu đúng giờ đã chọn, 12:00 trưa vẫn là 12:00, 00:30 vẫn là 00:30; không tự đổi")
+def _gio_ca_720():
+	for vao, ra in (("12:00", "20:30"), ("15:10", "00:30"), ("00:00", "08:00"), ("6:05", "12:30")):
+		loi, c = cc.chuan_ca({"ma": "kt", "ten": "Ca Mẫu", "vao": vao, "ra": ra})
+		la("lưu %s - %s" % (vao, ra), (loi, c["vao"], c["ra"]), ("", "%05s" % vao if len(vao) == 5 else "0" + vao, ra))

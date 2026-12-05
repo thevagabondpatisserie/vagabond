@@ -230,6 +230,19 @@ function ccVe() {
   ccGanBam(k, ccBam);
 }
 
+/* THUẦN. v720 (Codex #658 HRQA04): câu báo sau khi bấm chấm. r.lap: máy chủ không ghi lượt này vì vừa có lượt
+   trong 60 giây; nói rõ lượt vừa ghi là gì và lượt này chưa ghi, đợi bao lâu. viec: việc của nút lúc bấm. */
+function ccBienNhan(r, viec) {
+  r = r || {};
+  var cxn = +r.cho_xac_nhan ? ' Chờ quản lý xác nhận.' : '';
+  if (+r.lap) {
+    var vuaRa = r.loai === 'Ra ca', muonRa = viec === 'ra';
+    var lucCu = r.luc ? ' lúc ' + r.luc : '';
+    if (vuaRa === muonRa) return 'Đã chấm ' + r.loai + lucCu + ' rồi, lượt bấm này không ghi thêm.' + cxn;
+    return 'Vừa chấm ' + r.loai + lucCu + '. Chưa chấm ' + (muonRa ? 'Ra ca' : 'Vào ca') + ': đợi ' + (+r.cho_giay || 60) + ' giây rồi bấm lại.';
+  }
+  return (r.loai || 'Đã chấm') + (r.luc ? ' lúc ' + r.luc : '') + '.' + cxn + (+r.noi_tiep ? ' Tự vào ca nối tiếp.' : '');
+}
 /* ccDang: lúc bắt đầu lượt chấm đang chạy. Quá 2 phút coi như lượt cũ đã treo, cho bấm lại. */
 var ccDang = 0;
 async function ccBam(e) {
@@ -261,7 +274,7 @@ async function ccBam(e) {
       if (vt) { ts.vi_do = vt.vi_do; ts.kinh_do = vt.kinh_do; }
     }
     var r = await api('vagabond.cham_cong.cham', ts);
-    toast((r.loai || 'Đã chấm') + ' lúc ' + (r.luc || '') + (+r.cho_xac_nhan ? '. Chờ quản lý xác nhận.' : '.') + (+r.noi_tiep ? ' Tự vào ca nối tiếp.' : ''), 4000);
+    toast(ccBienNhan(r, (kq.nut || {}).viec), +r.lap ? 6000 : 4000);
     go(scrCc, true);
   } catch (er) { toast(errMsg(er), 6000); go(scrCc, true); }
   finally { ccDang = 0; }
@@ -288,6 +301,27 @@ function llvLoc(dong, tt) {
   });
 }
 
+/* v720 (Codex #658 HRQA05): hàng Trạng thái đếm và lọc theo đúng nguồn đang xem. Ca dùng llvLoc;
+   yêu cầu (của tôi, chờ tôi đồng ý) có ba chip riêng theo màu trạng thái của yêu cầu. */
+var LLV_TT_YC = [['', 'Tất cả'], ['cho', 'Đang chờ'], ['duyet', 'Đã duyệt'], ['khong', 'Từ chối, đã huỷ']];
+/* THUẦN: lọc yêu cầu theo chip. */
+function llvLocYc(ds, tt) {
+  return (ds || []).filter(function (r) {
+    if (tt === 'cho') return r.mau === 'y';
+    if (tt === 'duyet') return r.mau === 'g';
+    if (tt === 'khong') return r.mau === 'r' || r.mau === 'x';
+    return true;
+  });
+}
+/* THUẦN: các chip trạng thái [khoá, chữ, số] của nguồn đang xem. */
+function llvChipTt(nguon, dong, yc) {
+  if (nguon === 'yc' || nguon === 'cho_toi') {
+    var ds = nguon === 'yc' ? (yc || {}).cua_toi : (yc || {}).cho_toi;
+    return LLV_TT_YC.map(function (x) { return [x[0], x[1], llvLocYc(ds, x[0]).length]; });
+  }
+  return [['', 'Tất cả', (dong || []).length], ['can', 'Cần xử lý', llvLoc(dong, 'can').length], ['cho', 'Chờ, đi muộn', llvLoc(dong, 'cho').length], ['xong', 'Đúng giờ, nghỉ', llvLoc(dong, 'xong').length]];
+}
+
 async function scrLlv() {
   var hn = (llvKq && llvKq.hom_nay) || new Date().toISOString().slice(0, 10);
   var kh = llvKhoang(llvS.khoang, hn);
@@ -311,16 +345,19 @@ function llvVe() {
   var dong = kq.dong || [];
   var choYc = yc.cua_toi.filter(function (x) { return /^Chờ/.test(x.tt); }).length;
   var hK = [['tuan', 'Tuần này'], ['sau', 'Tuần sau'], ['thang', 'Cả tháng']].map(function (x) { return ccNutChip('data-llvkh="' + x[0] + '"', x[1], null, s.khoang === x[0], '#075985'); }).join('');
-  var hT = [['', 'Tất cả', dong.length], ['can', 'Cần xử lý', llvLoc(dong, 'can').length], ['cho', 'Chờ, đi muộn', llvLoc(dong, 'cho').length], ['xong', 'Đúng giờ, nghỉ', llvLoc(dong, 'xong').length]]
+  var hT = llvChipTt(s.nguon, dong, yc)
     .map(function (x) { return ccNutChip('data-llvtt="' + x[0] + '"', x[1], x[2], s.tt === x[0], x[0] === 'can' ? '#b42318' : '#0d9488'); }).join('');
   var hN = [['ca', 'Ca của tôi', dong.length], ['yc', 'Yêu cầu của tôi', choYc], ['cho_toi', 'Chờ tôi đồng ý', yc.cho_toi.length]]
     .map(function (x) { return ccNutChip('data-llvng="' + x[0] + '"', x[1], x[2], s.nguon === x[0], '#4338ca'); }).join('');
+  /* Yêu cầu là các yêu cầu gần nhất, không theo khoảng ngày của lịch: ẩn hàng Khoảng ngày cho khỏi hiểu nhầm. */
+  var laYc = s.nguon === 'yc' || s.nguon === 'cho_toi';
   var loc = '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' + ccNhanHang('Xem') + ccHang(hN) +
-    ccNhanHang('Trạng thái') + ccHang(hT) + ccNhanHang('Khoảng ngày') + ccHang(hK) + '</div>';
+    ccNhanHang('Trạng thái') + ccHang(hT) + (laYc ? '<div style="font-size:13px;color:var(--ui-text-2,#475467)">Các yêu cầu gần đây nhất, mới nhất ở trên.</div>' : ccNhanHang('Khoảng ngày') + ccHang(hK)) + '</div>';
   var than;
   if (s.nguon === 'yc' || s.nguon === 'cho_toi') {
-    var ds = s.nguon === 'yc' ? yc.cua_toi : yc.cho_toi;
-    than = !ds.length ? '<div class="emp"><div class="e1">📭</div><div>' + (s.nguon === 'yc' ? 'Chưa gửi yêu cầu nào.' : 'Không có yêu cầu nào chờ bạn đồng ý.') + '</div></div>' :
+    var ds0 = s.nguon === 'yc' ? yc.cua_toi : yc.cho_toi, ds = llvLocYc(ds0, s.tt);
+    than = !ds0.length ? '<div class="emp"><div class="e1">📭</div><div>' + (s.nguon === 'yc' ? 'Chưa gửi yêu cầu nào.' : 'Không có yêu cầu nào chờ bạn đồng ý.') + '</div></div>' :
+      !ds.length ? '<div class="emp"><div class="e1">🔎</div><div>Không có yêu cầu nào khớp bộ lọc. Bấm Tất cả để xem hết.</div></div>' :
       '<div class="card" style="padding:0 16px">' + ds.map(function (r, i) {
         var nut = s.nguon === 'cho_toi' ? '<div style="display:flex;flex-direction:row;gap:8px;margin-top:8px"><button type="button" class="btn gh" data-llvkdy="' + h(r.ma) + '" style="flex:1;min-height:44px;color:#b42318">Không đồng ý</button>' +
           '<button type="button" class="btn" data-llvdy="' + h(r.ma) + '" style="flex:1;min-height:44px">Đồng ý</button></div>' :
@@ -350,8 +387,9 @@ function llvVe() {
 async function llvBam(e) {
   var t, kq = llvKq || {};
   if ((t = e.target.closest('[data-llvkh]'))) { llvS.khoang = t.getAttribute('data-llvkh'); go(scrLlv, true); return; }
-  if ((t = e.target.closest('[data-llvtt]'))) { llvS.tt = t.getAttribute('data-llvtt'); llvS.nguon = 'ca'; llvVe(); return; }
-  if ((t = e.target.closest('[data-llvng]'))) { llvS.nguon = t.getAttribute('data-llvng'); llvVe(); return; }
+  if ((t = e.target.closest('[data-llvtt]'))) { llvS.tt = t.getAttribute('data-llvtt'); llvVe(); return; }
+  /* Đổi nguồn thì về Tất cả: khoá trạng thái của ca và của yêu cầu khác nhau. */
+  if ((t = e.target.closest('[data-llvng]'))) { var ng = t.getAttribute('data-llvng'); if (ng !== llvS.nguon) llvS.tt = ''; llvS.nguon = ng; llvVe(); return; }
   if (e.target.closest('[data-llvnghi]')) { go(function () { return scrYc('nghi', null); }); return; }
   if (e.target.closest('[data-llvdk]')) { dkS.tuan = ''; go(scrDkCa); return; }
   var viec = null, ma = '';
@@ -397,6 +435,14 @@ function ycGoi(st) {
   if (st.loai === 'bo_sung') { d.gio_vao = st.gio_vao || ''; d.gio_ra = st.gio_ra || ''; if (!st.lich) d.tu_ngay = st.tu_ngay || ''; }
   return d;
 }
+/* v720 (Codex #658 HRQA01): xin nghỉ mà không có loại nghỉ nào dùng được thì người gửi không tự gỡ được:
+   khoá nút Gửi và nói ai làm gì. Máy chủ vẫn kiểm lại loại nghỉ. */
+var YC_KHONG_LOAI_NGHI = 'Chưa có loại nghỉ nào dùng được cho bạn nên chưa gửi được. Kế toán khai ở Cài đặt chấm công, mục Loại nghỉ. Đã khai mà vẫn thấy dòng này thì Phòng Nhân sự kiểm Loại nhân viên trong hồ sơ của bạn.';
+/* THUẦN: lý do khoá nút Gửi (chuỗi rỗng là không khoá). */
+function ycKhoaGui(st, kq) {
+  if (st.loai === 'nghi' && !((kq || {}).phep || []).length) return YC_KHONG_LOAI_NGHI;
+  return '';
+}
 /* THUẦN: còn thiếu gì trước khi gửi (máy chủ kiểm lại). */
 function ycThieu(st) {
   if (st.loai === 'nghi' && !st.loai_nghi) return 'Chọn loại nghỉ.';
@@ -432,8 +478,10 @@ function ycVe() {
     '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h(st.lich ? 'Giờ ca ' + st.lich.gio : (st.loai === 'nghi' ? 'Chọn ngày và loại nghỉ' : 'Chọn ngày cần bổ sung')) + '</div></div><div class="card" style="padding:4px 16px 16px">';
   if (st.loai === 'nghi') {
     var ln = (kq.phep || []);
+    /* v720 (Codex #658 HRQA01): loại đã chọn mà nay không còn dùng được (ngừng dùng, đổi loại nhân viên) thì bỏ chọn. */
+    if (st.loai_nghi && !ln.some(function (p) { return p.ma === st.loai_nghi; })) st.loai_nghi = '';
     html += lab('Loại nghỉ') + (ln.length ? ccHang(ln.map(function (p) { return ccNutChip('data-ycln="' + h(p.ma) + '"', p.ten, null, st.loai_nghi === p.ma, '#0d9488'); }).join('')) :
-      '<div style="font-size:14px;color:#b42318">Chưa có loại nghỉ nào. Báo Kế toán khai ở Cài đặt chấm công.</div>');
+      '<div style="font-size:14px;color:#b42318;line-height:1.5">' + YC_KHONG_LOAI_NGHI + '</div>');
     var p0 = ln.filter(function (p) { return p.ma === st.loai_nghi; })[0];
     /* v712 (anh Việt 03/12): số phép còn hiện rõ thành ba ô ngay dưới loại nghỉ. Yêu cầu đang chờ duyệt hiện riêng, không trừ trước. */
     if (p0 && p0.con_nam != null) {
@@ -473,7 +521,8 @@ function ycVe() {
       '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:6px">Chỉ ghi giờ bị quên. Quản lý duyệt thì giờ này dùng để tính công.</div>';
   }
   html += lab('Lý do') + '<textarea class="nt" id="yc_ly_do" rows="3" placeholder="Ví dụ: đưa con đi khám">' + h(st.ly_do || '') + '</textarea></div><div style="height:20px"></div>';
-  var k = frame(YC_TEN[st.loai], html, { footer: '<button type="button" class="btn" data-ycgui="1" style="min-height:48px">Gửi quản lý duyệt</button>' });
+  var khoa = ycKhoaGui(st, kq);
+  var k = frame(YC_TEN[st.loai], html, { footer: '<button type="button" class="btn" data-ycgui="1" style="min-height:48px"' + (khoa ? ' disabled aria-disabled="true" title="' + h(khoa) + '"' : '') + '>Gửi quản lý duyệt</button>' });
   var o = k.querySelector('#yc_ly_do');
   if (o) o.oninput = function () { ycTay.ly_do = o.value; };
   Array.prototype.forEach.call(k.querySelectorAll('[data-ycgio]'), function (g) { g.oninput = g.onchange = function () { ycTay[g.getAttribute('data-ycgio')] = g.value; }; });
@@ -500,12 +549,14 @@ async function ycBam(e) {
     return;
   }
   if (e.target.closest('[data-ycgui]')) {
+    var khoa = ycKhoaGui(st, llvKq);
+    if (khoa) { toast(khoa, 6000); return; }
     var thieu = ycThieu(st);
     if (thieu) { toast(thieu, 3500); return; }
     try {
       await api('vagabond.yeu_cau_ns.gui', { loai: st.loai, du_lieu: JSON.stringify(ycGoi(st)) });
       toast('Đã gửi, chờ ' + (st.loai === 'doi_ca' || st.loai === 'lam_thay' ? 'người kia đồng ý.' : 'quản lý duyệt.'), 3500);
-      ycTay = null; ycDong = null; llvS.nguon = 'yc';
+      ycTay = null; ycDong = null; llvS.nguon = 'yc'; llvS.tt = '';
       go(scrLlv, true);
     } catch (er) { toast(errMsg(er), 6000); }
   }

@@ -199,6 +199,7 @@ function cdcVeMot() {
     var diem = (s.sua.diem || []).map(function (d) { return ccNutChip('data-cdccadiem="' + h(d.ma) + '"', d.ten, null, (x.diem || []).indexOf(d.ma) >= 0, '#0f2b46'); }).join('');
     html = cdcThe(cdcO('ten', 'Tên ca', x.ten, 'Ví dụ: Full Sáng') +
       '<div style="display:flex;flex-direction:row;gap:8px"><div style="flex:1">' + cdcO('vao', 'Giờ vào', x.vao, '', 'time') + '</div><div style="flex:1">' + cdcO('ra', 'Giờ ra', x.ra, '', 'time') + '</div></div>' +
+      '<div data-cdcgioca="1" style="font-size:13px;line-height:1.5;margin:-2px 0 10px">' + cdcGioCaHtml(x.vao, x.ra) + '</div>' +
       cdcO('nghi_giua', 'Nghỉ giữa ca (phút)', x.nghi_giua, '0 nếu không có.', 'so') +
       cdcO('cho_muon', 'Được phép đi muộn (phút)', x.cho_muon, '', 'so') + cdcO('cho_som', 'Được phép về sớm (phút)', x.cho_som, '', 'so') +
       cdcBat('can_ra', 'Cần chấm ra', x.can_ra, 'Tắt: không chấm ra vẫn tính đủ tới giờ ra ca.') +
@@ -224,6 +225,34 @@ function cdcVeMot() {
   k.onclick = cdcBam;
   var vf = k.parentNode && k.parentNode.querySelector('.vf');
   if (vf) vf.onclick = cdcBam;
+  /* v720: giờ ca đọc lại thành câu ngay khi sửa (xem cdcGioCa). */
+  var oG = k.querySelector('[data-cdcgioca]');
+  if (oG) Array.prototype.forEach.call(k.querySelectorAll('[data-cdco="vao"], [data-cdco="ra"]'), function (o) {
+    o.oninput = o.onchange = function () {
+      var v = k.querySelector('[data-cdco="vao"]'), r = k.querySelector('[data-cdco="ra"]');
+      oG.innerHTML = cdcGioCaHtml(v && v.value, r && r.value);
+    };
+  });
+}
+
+/* THUẦN. v720 (Codex #658, mục cấu hình 3): ô giờ lưu giờ 24 tiếng, nhưng iPhone để kiểu 12 tiếng hiện SA, CH;
+   chọn "12:30 SA" là 00:30 nửa đêm, dễ nhầm với 12:30 trưa. Đọc lại giờ ca thành câu, và nhắc khi giờ rơi vào
+   0 giờ hay ca kéo qua nửa đêm. Không đổi giờ đã lưu. Trả {chu, nhac}. */
+function cdcGioCa(vao, ra) {
+  var p = function (t) { var m = /^(\d{1,2}):(\d{2})$/.exec(String(t || '')); return m ? +m[1] * 60 + +m[2] : null; };
+  var a = p(vao), b = p(ra);
+  if (a == null || b == null || a === b) return { chu: '', nhac: '' };
+  var dai = (b - a + 1440) % 1440, qua = b < a;
+  var chu = 'Ca từ ' + vao + ' tới ' + ra + (qua ? ' hôm sau' : '') + ', dài ' + Math.floor(dai / 60) + ' giờ' + (dai % 60 ? ' ' + (dai % 60) + ' phút' : '') + '.';
+  var nua = function (t) { return /^00:/.test(t); }, trua = function (t) { return '12' + String(t).slice(2); };
+  var nhac = '';
+  if (nua(vao) || nua(ra)) nhac = 'Giờ ' + (nua(vao) ? vao : ra) + ' là nửa đêm. Định ghi ' + trua(nua(vao) ? vao : ra) + ' trưa thì chọn 12 giờ CH (chiều), không phải SA.';
+  else if (qua) nhac = 'Giờ ra trước giờ vào nên ca kéo qua nửa đêm. Không phải ca đêm thì kiểm lại SA, CH ở hai ô giờ.';
+  return { chu: chu, nhac: nhac };
+}
+function cdcGioCaHtml(vao, ra) {
+  var g = cdcGioCa(vao, ra);
+  return (g.chu ? '<div style="color:var(--ui-text-2,#475467)">' + h(g.chu) + '</div>' : '') + (g.nhac ? '<div style="color:#b54708;font-weight:600">' + h(g.nhac) + '</div>' : '');
 }
 
 /* THUẦN: tọa độ gọn để hiện và để mở bản đồ. */

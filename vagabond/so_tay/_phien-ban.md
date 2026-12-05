@@ -14,6 +14,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v720
 - Chấm công: vào ca, ra ca
+- Lịch làm việc và gửi yêu cầu
+- Xếp lịch làm việc theo tuần
+- Cài đặt chấm công: điểm làm, ca, loại nghỉ, người phụ trách
 - Web đặt bánh: thẻ bánh trừ đơn web đang giữ, đơn huỷ bên Pancake tự huỷ trên web
 
 ## v718
