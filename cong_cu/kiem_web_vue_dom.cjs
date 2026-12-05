@@ -823,12 +823,21 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     assert.equal(await p.$eval('#mmBang',e=>e.hidden),true,'bảng đóng lúc mở trang');
     const thuTu=await p.$$eval('.mm-ds [data-tab]',a=>a.map(x=>x.dataset.tab));
     assert.deepEqual(thuTu.filter(x=>['today','order','store','tiec','uu_dai','tuyen_dung'].includes(x)),['today','order','store','tiec','uu_dai','tuyen_dung'],'thứ tự anh duyệt');
+    /* Giả như giỏ đã có bánh: thanh giỏ (z 50) hiện ở đáy màn, bảng mở phải nằm trên nó. */
+    assert.equal(await p.evaluate(()=>{const b=document.querySelector('.bar');if(!b)return false;b.style.transform='none';b.style.visibility='visible';return true;}),true,'có thanh giỏ để thử');
     await p.tap('.mm-thanh'); await sleep(300);
     assert.equal(await p.$eval('#mmBang',e=>e.hidden),false,'bấm thanh mở bảng');
     assert.equal(await p.evaluate(()=>document.activeElement.className),'mm-dong','tiêu điểm vào nút Đóng');
     assert.equal(await p.evaluate(()=>getComputedStyle(document.documentElement).overflow),'hidden','khoá cuộn nền');
     const hop=await p.$eval('#mmBang',e=>{const b=e.getBoundingClientRect();return [b.left,b.top,b.width,b.height];});
     assert.deepEqual(hop,[0,0,390,844],'bảng phủ cả màn');
+    assert.deepEqual(await p.evaluate(()=>[[195,4],[195,420],[195,838],[4,600],[386,600]].filter(([x,y])=>!document.elementFromPoint(x,y).closest('#mmBang'))),[],'không lớp nào (thanh giỏ, đầu trang) đè lên bảng');
+    /* Máy tính: cột 560 px sát mép phải, cao cả màn, phần trang còn lại phủ tối. */
+    const pc=await browser.newPage({viewport:{width:1440,height:900}}); await pc.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+    await pc.goto(url+'/web_moi/banh'); await pc.waitForSelector('.mm-thanh'); await sleep(400); await pc.click('.mm-thanh'); await sleep(300);
+    assert.deepEqual(await pc.$eval('#mmBang',e=>{const b=e.getBoundingClientRect();return [b.left,b.top,b.width,b.height];}),[880,0,560,900],'máy tính: cột phải cao cả màn');
+    assert.equal(await pc.evaluate(()=>!!document.elementFromPoint(1000,880).closest('#mmBang')),true,'máy tính: đáy cột không bị đè');
+    await pc.close();
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),390,'390 không tràn ngang');
     const thap=await p.$$eval('#mmBang a,#mmBang button',a=>a.filter(x=>x.getBoundingClientRect().height<44).map(x=>x.textContent.trim()||x.className));
     assert.deepEqual(thap,[],'mọi nút, liên kết trong bảng cao từ 44');
