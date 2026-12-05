@@ -861,6 +861,21 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     assert.deepEqual(v,{chu:'Khách sỉ',fv:true,ol:'none',bw:'2px',inset:'6px'},'vòng báo chọn ôm sát viên');
     assert.deepEqual(loi,[]); await c.close();
   });
+  await test('F46b v722 Codex #660: chữ liên kết Zalo trên trang Thành viên và trang đặt bánh cũ đổi theo nhãn nut_zalo (vgbApChu thật trong trình duyệt)',async()=>{
+    const fs=require('node:fs'), path=require('node:path');
+    const chuJs=fs.readFileSync(path.join(root,'vagabond/public/web_order/chu.js'),'utf8');
+    for (const tep of ['vagabond/www/thanh-vien.html','vagabond/trang/banh.html']) {
+      const p=await browser.newPage(); await p.route('**/*',r=>r.abort());
+      const html=fs.readFileSync(path.join(root,tep),'utf8').replace(/<script[\s\S]*?<\/script>/g,'').replace(/\{\{[^}]*\}\}/g,'');
+      await p.setContent(html); await p.addScriptTag({content:chuJs});
+      const truoc=await p.$$eval('a[href*="zalo.me"]',a=>a.map(x=>x.textContent.trim()));
+      assert.ok(truoc.length>0 && truoc.every(x=>x==='Zalo'),tep+': chữ mặc định '+JSON.stringify(truoc));
+      await p.evaluate(()=>{window.vgbNhan={nut_zalo:'Nhắn Zalo đã sửa',zalo_ho_tro_dat_banh:'Hỗ trợ đã sửa'};window.vgbApChu();});
+      const sau=await p.$$eval('a[href*="zalo.me"]',a=>a.map(x=>x.textContent.trim()));
+      assert.deepEqual([...new Set(sau)],['Nhắn Zalo đã sửa'],tep+': mọi liên kết Zalo theo nhãn');
+      await p.close();
+    }
+  });
   await test('F47 v658 Vé sự kiện: thẻ ô ngày, hết chỗ thì nút Hết vé, sheet chọn vé không vượt số chỗ còn, tạm tính đúng',async()=>{
     const c=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,timezoneId:'Asia/Ho_Chi_Minh'});
     await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
