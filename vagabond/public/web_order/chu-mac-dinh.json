@@ -1416,15 +1416,15 @@
     "nhieu_dong": true
   },
   "dat_banh_323acda9d": {
-    "ten": "00 / In season",
+    "ten": "00 / Đặt bánh của mùa",
     "nhom": "dat_banh",
-    "mac_dinh": "00 / In season",
+    "mac_dinh": "00 / Đặt bánh của mùa",
     "nhieu_dong": true
   },
   "dat_banh_289234b8c": {
-    "ten": "00 / Tại quầy",
+    "ten": "00 / Giao bánh tại tiệm",
     "nhom": "dat_banh",
-    "mac_dinh": "00 / Tại quầy",
+    "mac_dinh": "00 / Giao bánh tại tiệm",
     "nhieu_dong": true
   },
   "dat_banh_3e8df5af5": {
@@ -1464,9 +1464,9 @@
     "nhieu_dong": true
   },
   "dat_banh_5e7da44cb": {
-    "ten": "Đặt bánh trước",
+    "ten": "Đặt bánh ổ trước",
     "nhom": "dat_banh",
-    "mac_dinh": "Đặt bánh trước",
+    "mac_dinh": "Đặt bánh ổ trước",
     "nhieu_dong": true
   },
   "dat_banh_d0d81dd57": {
@@ -6681,9 +6681,9 @@
     "nhieu_dong": true
   },
   "can_banh_hom_nay": {
-    "ten": "Dòng dưới lịch Đặt bánh trước",
+    "ten": "Dòng dưới lịch Đặt bánh ổ trước",
     "nhom": "dat_banh",
-    "mac_dinh": "Cần bánh hôm nay? Xem tab Có sẵn hôm nay",
+    "mac_dinh": "Cần bánh hôm nay? Xem mục Bánh ổ hôm nay",
     "nhieu_dong": true
   },
   "tv7_buoc_sdt": {
