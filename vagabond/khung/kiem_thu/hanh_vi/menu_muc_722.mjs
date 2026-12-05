@@ -145,6 +145,17 @@ await ca('đầu bảng có tagline của tiệm (một nguồn chu.js); chân b
   ND.lien_he = null;
 });
 
+await ca('Codex #660: tagline và chữ nút Zalo sửa được trong trình biên tập (nhãn tagline_tiem, nut_zalo); câu đã sửa là một khối, không ngắt theo câu mặc định', async () => {
+  ND.nhan = {tagline_tiem: 'Câu tagline Marketing vừa sửa', nut_zalo: 'Nhắn Zalo'};
+  const {goc} = await gan(TAM, 'today');
+  const tg = mot(goc, lop('mm-tagline'), 'tagline');
+  la('tagline theo nhãn đã sửa', [tg.props['aria-label'], tim(tg, lop('mm-tagline-dong')).map(chu)], ['Câu tagline Marketing vừa sửa', ['Câu tagline Marketing vừa sửa']]);
+  la('chữ nút Zalo theo nhãn', chu(mot(goc, lop('mm-zalo'), 'nút Zalo')), 'Nhắn Zalo');
+  ND.nhan = {};
+  const g2 = (await gan(TAM, 'today')).goc;
+  la('nhãn trống thì về câu mặc định, hai dòng theo cụm', tim(mot(g2, lop('mm-tagline'), 'tagline'), lop('mm-tagline-dong')).map(chu), TAGLINE_DONG);
+});
+
 await ca('link Zalo: chỉ nhận https không phải số; link OA riêng dùng đúng link; trống hoặc bẩn về OA gốc', () => {
   ND.lien_he = {zalo: 'https://zalo.me/oa-rieng'}; la('OA riêng', zaloTiem(), 'https://zalo.me/oa-rieng');
   for (const x of ['https://zalo.me/0931224334', 'https://zalo.me/+84931224334/', 'http://zalo.me/thevagabondsaigon', 'javascript:alert(1)', '', null]) {

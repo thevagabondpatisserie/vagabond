@@ -106,6 +106,19 @@ await ca('mạng xã hội: chỉ vẽ mạng có link https trong thẻ Liên h
   la('không còn hàng mạng xã hội', tim(goc, id('ctrMxh')).length, 0);
 });
 
+await ca('Codex #660: câu dưới logo là tagline của tiệm, sửa được qua nhãn tagline_tiem; nhãn trống thì câu mặc định hai dòng theo cụm', async () => {
+  const {kho} = dungKho(CAU_HINH);
+  await kho.napCauHinh();
+  napNoiDung(CAU_HINH.lien_he);
+  const cau = g => mot(g, lop('ctr-cau'), 'câu dưới logo');
+  let {goc} = await gan(kho);
+  la('mặc định', [cau(goc).props['aria-label'], tim(cau(goc), lop('ctr-cau-dong')).map(chu)], ['Nhà sáng tạo bánh ngọt tại Sài Gòn từ 2015', ['Nhà sáng tạo bánh ngọt', 'tại Sài Gòn từ 2015']]);
+  ND.nhan = {...ND.nhan, tagline_tiem: 'Câu Marketing sửa'};
+  ({goc} = await gan(kho));
+  la('theo nhãn đã sửa', [cau(goc).props['aria-label'], tim(cau(goc), lop('ctr-cau-dong')).map(chu)], ['Câu Marketing sửa', ['Câu Marketing sửa']]);
+  delete ND.nhan.tagline_tiem;
+});
+
 await ca('cột Cửa hàng: chỉ cửa hàng đang hiện và có địa chỉ; Chỉ đường chỉ khi link https', async () => {
   const {kho} = dungKho(CAU_HINH);
   await kho.napCauHinh();
