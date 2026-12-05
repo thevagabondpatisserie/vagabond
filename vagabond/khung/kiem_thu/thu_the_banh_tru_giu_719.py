@@ -166,8 +166,11 @@ def _giu_theo_pancake():
 	la("đơn giữ theo mẻ không đổi", dc.giu_theo_pancake(None, rf, "2026-12-10", {"A": 2}, n10, NAY, la_rf), (rf, None, False)[::-1] and (None, rf, False))
 	la("đơn giữ theo mẻ dời về ngày thường: sang giữ theo phiếu", dc.giu_theo_pancake(None, rf, "2026-12-10", {"A": 2}, n6, NAY, la_rf),
 		({"dong": {"A": 2}, "da_dem": False, "ngay_nguon": "2026-12-06"}, None, True))
-	la("chưa đếm được mẻ (la_refill None): mã ở lại đúng khối cũ, vẫn theo số và ngày mới", dc.giu_theo_pancake(cu, rf_c := {"dong": {"R": 1}, "ngay": "2026-12-06"}, "2026-12-06", {"A": 1, "B": 2, "R": 3}, n7, NAY, None),
-		({"dong": {"A": 1, "B": 2}, "da_dem": False, "ngay_nguon": "2026-12-07"}, {"dong": {"R": 3}, "ngay": "2026-12-07"}, True))
+	# v720 (Codex #658 vòng 3): dời ngày đúng lúc chưa đếm được mẻ thì hoãn cả đơn, không ghi ngày mới.
+	la("chưa đếm được mẻ (la_refill None), đơn dời ngày: hoãn, không ghi gì", dc.giu_theo_pancake(cu, rf_c := {"dong": {"R": 1}, "ngay": "2026-12-06"}, "2026-12-06", {"A": 1, "B": 2, "R": 3}, n7, NAY, None),
+		(cu, rf_c, None))
+	la("chưa đếm được mẻ, cùng ngày, đổi số: vẫn đổi, mã ở khối cũ", dc.giu_theo_pancake(cu, rf_c, "2026-12-06", {"A": 1, "B": 2, "R": 3}, n6, NAY, None),
+		({"dong": {"A": 1, "B": 2}, "da_dem": True, "ngay_nguon": "2026-12-06"}, {"dong": {"R": 3}, "ngay": "2026-12-06"}, True))
 	dung("rf_c không bị sửa tại chỗ", rf_c == {"dong": {"R": 1}, "ngay": "2026-12-06"} and cu == {"dong": {"A": 1, "B": 2}, "da_dem": True})
 	la("đơn không giữ gì: không tạo chỗ giữ mới", dc.giu_theo_pancake(None, None, "2026-12-06", {"A": 5}, n6, NAY, khong_rf), (None, None, False))
 	la("ngày mẻ không sau hôm nay thì giữ theo phiếu", dc.giu_theo_pancake(cu, None, "2026-12-06", {"A": 1, "B": 2}, NAY, NAY, lambda ma, ng: True)[1], None)
@@ -254,14 +257,14 @@ def _huy():
 	he = _He([_dw("DW-1", "P1"), _dw("DW-2", "P2", tt="Da ghi so"), _dw("DW-3", "P3", tt="Da huy"), _dw("DW-4", "P4", tt="Cho doi soat")])
 	dons = [_pc("P1", 7, A=1), _pc("P2", 6, A=1), _pc("P3", 7, A=1), _pc("P4", 6, A=1), _pc("P9", 7, A=1)]
 	kq = _chay_dc(he, lambda: dc.doi_chieu(dons, NAY))
-	la("kết quả", kq, {"huy": 2, "nha": 1, "doi": 0, "loi": 0})
+	la("kết quả", kq, {"huy": 2, "nha": 1, "doi": 0, "hoan": 0, "loi": 0})
 	la("đơn web Đã huỷ do máy, kèm lý do", he.luu, [("DW-1", "Da huy", dc.LY_DO_HUY, True, True), ("DW-4", "Da huy", dc.LY_DO_HUY, True, True)])
 	la("đơn Đã ghi sổ giữ trạng thái, mất chỗ giữ và ngày nguồn", (he.don["DW-2"].trang_thai, json.loads(he.don["DW-2"].snapshot), getattr(he.don["DW-2"], g.O_NGAY)),
 		("Da ghi so", {}, None))
 	la("đơn đã huỷ sẵn không đụng", he.don["DW-3"].trang_thai, "Da huy")
 	dung("mỗi đơn đọc lại dưới khoá chung và một commit riêng", he.khoa == 3 and he.so_commit == 3)
 	kq = _chay_dc(he, lambda: dc.doi_chieu(dons, NAY))
-	la("chạy lại không đổi gì thêm", (kq, len(he.luu)), ({"huy": 0, "nha": 0, "doi": 0, "loi": 0}, 2))
+	la("chạy lại không đổi gì thêm", (kq, len(he.luu)), ({"huy": 0, "nha": 0, "doi": 0, "hoan": 0, "loi": 0}, 2))
 
 
 @ca("v719 sửa món, dời ngày bên Pancake: chỗ giữ và cột ngày nguồn đổi theo; đơn không đổi thì không ghi; chỉ xét bản ghi được chỉ định")
@@ -269,13 +272,13 @@ def _doi():
 	he = _He([_dw("DW-1", "P1", dong={"A": 1, "B": 1}), _dw("DW-2", "P2", dong={"A": 2}, da_dem=True), _dw("DW-3", "P3", dong={"A": 1})])
 	dons = [_pc("P1", 1, "2026-12-07T03:00:00", A=3), _pc("P2", 1, "2026-12-06T03:00:00", A=2), _pc("P3", 1, "2026-12-05T17:00:00", A=1)]
 	kq = _chay_dc(he, lambda: dc.doi_chieu(dons, NAY, chi_don=["DW-1", "DW-2"]))
-	la("chỉ DW-1 đổi", kq, {"huy": 0, "nha": 0, "doi": 1, "loi": 0})
+	la("chỉ DW-1 đổi", kq, {"huy": 0, "nha": 0, "doi": 1, "hoan": 0, "loi": 0})
 	la("giữ theo món và ngày mới, chưa đếm", json.loads(he.don["DW-1"].snapshot)[g.O], {"dong": {"A": 3}, "da_dem": False, "ngay_nguon": "2026-12-07"})
 	la("cột ngày nguồn có chỉ mục đổi theo", getattr(he.don["DW-1"], g.O_NGAY), "2026-12-07")
 	la("một lần ghi", [t for t, _ in he.ghi], ["DW-1"])
 	la("thẻ ngày 06/12 thôi trừ đơn đã dời, ngày 07/12 trừ 3", g.gop_giu(he.don.values()), {"2026-12-07": {"A": 3}, "2026-12-06": {"A": 1}})
 	dung("giờ UTC 17:00 hôm 05/12 là ngày 06/12 giờ Việt Nam: DW-3 không bị coi là dời ngày",
-		_chay_dc(he, lambda: dc.doi_chieu(dons, NAY, chi_don=["DW-3"])) == {"huy": 0, "nha": 0, "doi": 0, "loi": 0})
+		_chay_dc(he, lambda: dc.doi_chieu(dons, NAY, chi_don=["DW-3"])) == {"huy": 0, "nha": 0, "doi": 0, "hoan": 0, "loi": 0})
 
 
 @ca("v719 một đơn hỏng không chặn đơn sau; có lỗi thì nhịp không dời mốc; kéo Pancake hỏng thì không đối chiếu, không dời mốc")
@@ -285,7 +288,7 @@ def _nhip():
 	he = _He([_dw("DW-1", "P1"), _dw("DW-2", "P2")])
 	he.don["DW-1"].snapshot = "{hỏng"
 	kq = _chay_dc(he, lambda: dc.doi_chieu([_pc("P1", 1, A=2), _pc("P2", 7, A=1)], NAY))
-	la("DW-1 lỗi, DW-2 vẫn huỷ", (kq, he.so_rollback, [x[0] for x in he.luu]), ({"huy": 1, "nha": 0, "doi": 0, "loi": 1}, 1, ["DW-2"]))
+	la("DW-1 lỗi, DW-2 vẫn huỷ", (kq, he.so_rollback, [x[0] for x in he.luu]), ({"huy": 1, "nha": 0, "doi": 0, "hoan": 0, "loi": 1}, 1, ["DW-2"]))
 	kho, goi = {}, []
 	he2 = _He([])
 	he2.cache = lambda: D(get_value=kho.get, set_value=lambda k, v, **kw: kho.__setitem__(k, v))
@@ -293,7 +296,8 @@ def _nhip():
 	def keo(c, k, kieu, dau, cuoi):
 		goi.append((kieu, cuoi - dau))
 		return []
-	for ket, mong in (({"huy": 0, "nha": 0, "doi": 0, "loi": 1}, False), ({"huy": 1, "nha": 0, "doi": 0, "loi": 0}, True)):
+	for ket, mong in (({"huy": 0, "nha": 0, "doi": 0, "hoan": 0, "loi": 1}, False), ({"huy": 0, "nha": 0, "doi": 0, "hoan": 1, "loi": 0}, False),
+			({"huy": 1, "nha": 0, "doi": 0, "hoan": 0, "loi": 0}, True)):
 		kho.clear()
 		with patch.object(dc, "frappe", he2), patch.object(kiem_banh, "_keo_don", keo), patch.object(lib, "cfg", lambda: D(pancake_shop_id="1")), \
 				patch.object(lib, "key", lambda c, f: "k"), patch.object(dc, "doi_chieu", lambda dons: ket):
@@ -405,3 +409,16 @@ def _goc_khoi_khong_ngay_720():
 	la("nhớ cả A theo ngày nhận", goc1["ma"], {"A": {"k": "o", "n": "2026-12-06"}, "B": {"k": "o", "n": "2026-12-06"}})
 	la("thêm lại A", dc.giu_theo_pancake(g1, r1, "2026-12-06 10:00:00", {"A": 1, "B": 1}, n6, NAY, khong_rf, goc1)[0]["dong"], {"A": 1, "B": 1})
 	dung("ap_dung truyền ngày nhận cho goc_sau", "giu2, rf2, r.ngay_nhan)" in open(dc.__file__, encoding="utf-8").read())
+
+
+@ca("v720 Codex #658 vòng 3: dời ngày đúng lúc chưa đếm được mẻ thì ap_dung hoãn (không ghi ngày mới), lượt sau đếm được mẻ thì xét lại nguồn đúng")
+def _hoan_khi_chua_dem_me_720():
+	n6, n7 = datetime.date(2026, 12, 6), datetime.date(2026, 12, 7)
+	rf = {"dong": {"A": 1}, "ngay": "2026-12-06"}
+	la("lượt 1: đếm mẻ hỏng, A dời 06 sang 07: hoãn", dc.giu_theo_pancake(None, rf, "2026-12-06", {"A": 1}, n7, NAY, None), (None, rf, None))
+	la("lượt 2: đếm được, 07 không có mẻ: A sang giữ theo phiếu ngày 07", dc.giu_theo_pancake(None, rf, "2026-12-06", {"A": 1}, n7, NAY, lambda m, n: n == n6),
+		({"dong": {"A": 1}, "da_dem": False, "ngay_nguon": "2026-12-07"}, None, True))
+	he = _He([_dw("DW-9", "P9", dong={}, rf=rf)])
+	with patch.object(dc, "frappe", he), patch.object(g, "frappe", he), patch.object(dc, "_la_refill", lambda nay: None):
+		kq = dc.doi_chieu([_pc("P9", 1, A=1, ngay="2026-12-07T03:00:00")], NAY)
+	la("doi_chieu đếm hoãn, không lưu gì", (kq, he.luu), ({"huy": 0, "nha": 0, "doi": 0, "hoan": 1, "loi": 0}, []))

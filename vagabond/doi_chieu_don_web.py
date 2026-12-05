@@ -64,10 +64,15 @@ def _iso(v):
 def giu_theo_pancake(giu, rf, ngay_nhan, hang, ngay_pc, nay, la_refill=None, goc=None):
 	"""(chỗ giữ theo phiếu mới, chỗ giữ theo mẻ mới, có đổi không). THUẦN.
 
+	Có đổi là None: chưa xét được (đơn dời ngày đúng lúc chưa đếm được mẻ, la_refill
+	None). Không ghi gì cả, kể cả ngày mới: bên gọi để lượt sau kéo lại đơn này và
+	xét khi đếm được mẻ (Codex #658 vòng 3). Đổi số món không cần đếm mẻ.
+
 	giu: khối giu_ton_web.O {dong, da_dem, ngay_nguon}; rf: khối O_RF {dong, ngay}.
 	hang: {mã: số} trên Pancake lúc này; ngay_pc: ngày giao trên Pancake (date,
 	None là Pancake không có ngày: giữ ngày cũ). la_refill(mã, ngày) trả True khi
-	ngày đó của mã thuộc một mẻ refill đang nhận; None là chưa biết (đếm mẻ hỏng).
+	ngày đó của mã thuộc một mẻ refill đang nhận; None là chưa biết (đếm mẻ hỏng):
+	mã không đổi ngày ở khối cũ, có mã đổi ngày thì hoãn cả đơn.
 	goc: khối O_GOC (goc_sau) ghi các mã đơn từng giữ và khối của chúng.
 
 	Chỉ xét các mã đơn web ĐÃ giữ lúc tạo (món của đợt, hàng mùa vụ, phụ kiện có
@@ -102,8 +107,10 @@ def giu_theo_pancake(giu, rf, ngay_nhan, hang, ngay_pc, nay, la_refill=None, goc
 			# Mã đã bỏ khỏi đơn rồi thêm lại: khối và ngày nguồn RIÊNG của mã lúc còn giữ (Codex #658 vòng 2).
 			khoi, ng_cu = goc_ma[ma]["k"], datetime.fromisoformat(_iso(goc_ma[ma]["n"])).date()
 		ng = ngay_pc or ng_cu
-		if la_refill is None or ng == ng_cu:
+		if ng == ng_cu:
 			vao_me = khoi == "rf"
+		elif la_refill is None:
+			return (giu or None), (rf or None), None
 		else:
 			vao_me = ng > nay and bool(la_refill(ma, ng))
 		(moi_rf if vao_me else moi_o)[ma] = so
@@ -205,6 +212,8 @@ def ap_dung(ten, don, nay, la_refill):
 	ngay_pc = refill.ngay(ngay_tu_iso(don.get("estimate_delivery_date"))) if don.get("estimate_delivery_date") else None
 	giu2, rf2, doi = giu_theo_pancake(snap.get(g.O), snap.get(g.O_RF), r.ngay_nhan, hang_cua_don(don), ngay_pc, nay, la_refill,
 		snap.get(g.O_GOC))
+	if doi is None:
+		return "hoan"
 	if not doi:
 		return ""
 	snap[g.O_GOC] = goc_sau(snap.get(g.O_GOC), snap.get(g.O), snap.get(g.O_RF), giu2, rf2, r.ngay_nhan)
@@ -219,7 +228,9 @@ def ap_dung(ten, don, nay, la_refill):
 
 
 def doi_chieu(dons, nay=None, chi_don=None):
-	"""Đối chiếu các đơn web có mã Pancake nằm trong `dons`. Trả {"huy", "nha", "doi", "loi"}.
+	"""Đối chiếu các đơn web có mã Pancake nằm trong `dons`. Trả {"huy", "nha", "doi", "hoan", "loi"}.
+
+	hoan: đơn chưa xét được vì chưa đếm được mẻ; như loi, chay không dời mốc để lượt sau kéo lại.
 
 	chi_don: chỉ xét các bản ghi mang tên này (ca kiểm truyền bản ghi của ca).
 	Mỗi đơn một giao dịch riêng: một đơn hỏng không chặn đơn sau."""
@@ -227,7 +238,7 @@ def doi_chieu(dons, nay=None, chi_don=None):
 
 	nay = nay or hom_nay()
 	theo_id = {str(o.get("id")): o for o in dons or [] if isinstance(o, dict) and o.get("id") not in (None, "")}
-	kq = {"huy": 0, "nha": 0, "doi": 0, "loi": 0}
+	kq = {"huy": 0, "nha": 0, "doi": 0, "hoan": 0, "loi": 0}
 	if not theo_id:
 		return kq
 	loc = {"pancake_id": ["in", sorted(theo_id)], "trang_thai": ["in", list(TRANG_THAI_CON)]}
@@ -277,7 +288,7 @@ def chay():
 			frappe.logger("don_web").error("Doi chieu don web: chua keo duoc Pancake: %s" % str(e)[:300])
 			return
 		kq = doi_chieu(dons)
-		if not kq["loi"]:
+		if not kq["loi"] and not kq["hoan"]:
 			frappe.cache().set_value(KHOA_MOC, bay_gio)
 	except Exception:
 		frappe.db.rollback()
