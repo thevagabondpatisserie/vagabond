@@ -91,3 +91,38 @@ def _():
 	for tep in ("public/web_vue/banh/mau.js", "in_san_web.py"):
 		chu_khach = re.findall(r"""\bt\(\s*['"][\w]+['"]\s*,\s*(['"][^'"]*['"])""", (APP / tep).read_text(encoding="utf-8"))
 		la(tep + " còn tên mục cũ", [c for c in chu_khach if cu.search(c)], [])
+
+
+@ca("v722 Codex #660 vòng 2: chữ liên kết Zalo ở trang Đặt bàn, Trả thẻ, Ứng tuyển dựng bằng Jinja thật theo nhãn nut_zalo; mọi liên kết zalo.me trên trang khách đều đi qua nhãn")
+def _():
+	sua = "Nhắn Zalo đã sửa"
+
+	def dung_trang(tep, ctx):
+		"""Dựng trang bằng Jinja thật khi máy có jinja2 (bench, máy anh); CI Python trần không có
+		jinja2 thì dựng riêng các liên kết Zalo: tính đúng biểu thức {{ ... | e }} trong thẻ <a>."""
+		goc = (APP / tep).read_text(encoding="utf-8")
+		try:
+			import jinja2
+		except ImportError:
+			import html
+			from types import SimpleNamespace
+			ns = {k: (SimpleNamespace(**v) if isinstance(v, dict) else v) for k, v in ctx.items()}
+			ns.setdefault("nut_zalo", None)
+			the = re.findall(r"<a [^>]*zalo\.me[^>]*>[^<]*</a>", goc)
+			return "".join(re.sub(r"\{\{\s*(.+?)\s*\|\s*e\s*\}\}", lambda m: html.escape(str(eval(m.group(1), {}, ns))), a) for a in the)
+		return jinja2.Environment().from_string(goc).render(**ctx)
+
+	for tep, ctx in (("www/dat-ban.html", {"nhan": {"nut_zalo": sua, "dat_ban_ho_tro": "Cần hỗ trợ?"}}),
+			("www/tra-the.html", {"nut_zalo": sua}), ("www/ung-tuyen.html", {"nut_zalo": sua})):
+		la(tep + " theo nhãn đã sửa", re.findall(r"<a [^>]*zalo\.me[^>]*>([^<]*)</a>", dung_trang(tep, ctx)), [sua])
+	la("trả thẻ: đọc nhãn hỏng thì vẫn hiện Zalo", re.findall(r"<a [^>]*zalo\.me[^>]*>([^<]*)</a>", dung_trang("www/tra-the.html", {})), ["Zalo"])
+	for tep in ("www/tra_the.py", "www/ung_tuyen.py"):
+		dung(tep + " đưa nhãn nut_zalo vào trang", 'context.nut_zalo = ' in (APP / tep).read_text(encoding="utf-8"))
+	# Quét cùng loại: liên kết zalo.me nào trên trang khách cũng phải qua nhãn (data-vgb-chu hoặc Jinja).
+	# Ngoại lệ có lý do: trang/tt.html là màn thanh toán tại quầy, cả trang chưa có hệ nhãn (chờ anh Việt quyết).
+	thieu = []
+	for p in [x for x in TRANG_KHACH if x.suffix == ".html" and x.name != "tt.html"]:
+		for a in re.findall(r"<a [^>]*zalo\.me[^>]*>[^<]*</a>", p.read_text(encoding="utf-8")):
+			if 'data-vgb-chu="nut_zalo"' not in a and "nut_zalo" not in a:
+				thieu.append("%s: %s" % (p.relative_to(GOC), a[:80]))
+	la("liên kết Zalo chưa qua nhãn", thieu, [])
