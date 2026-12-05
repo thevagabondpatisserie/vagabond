@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v721
+- Tìm nhanh một mục trong màn Cài đặt
+
 ## v720
 - Chấm công: vào ca, ra ca
 - Lịch làm việc và gửi yêu cầu

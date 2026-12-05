@@ -6528,6 +6528,55 @@ function vgbNhomTheoKhoa(k) {
   return null;
 }
 
+/* ---------- O tim trong man phan he (v721) ----------
+
+   Anh Viet 05/12/2026: *"Muc cai dat thi khong co o search, em lam o search
+   cho man cai dat nhe."* Man Cai dat co gan 30 o chia sau nhom, phai cuon
+   moi thay. Phan he nao khai trong bang duoi thi man phan he co o tim rieng,
+   chi tim trong cac o cua chinh phan he do (o tim trang chu van tim ca app).
+
+   Danh ba lay tu vgbChiaNhom, nen chi gom o tai khoan nay dung duoc, dung thu
+   tu nhom tren man; diem va luat khop dung chung vgbTimNghiepVu. */
+var VGB_NHOM_CO_TIM = {
+  KHAC: 'Tìm trong Cài đặt: máy in, Zalo...'
+};
+
+/* Danh ba phang cua MOT phan he, phanHe la ten nhom con (Loi he thong, In an...).
+   PHEP THUAN: `hub` la bang o (VGB_HUB), `co` hoi o co dung duoc khong. */
+function vgbDanhBaNhom(nh, hub, co) {
+  var ra = [], nhom = vgbChiaNhom(nh, co);
+  for (var i = 0; i < nhom.length; i++) {
+    for (var j = 0; j < nhom[i].keys.length; j++) {
+      var k = nhom[i].keys[j], o = hub[k];
+      if (!o || !o.ten) continue;
+      ra.push({ k: k, ten: o.ten, mo: o.mo || '', phanHe: nhom[i].t || nh.ten });
+    }
+  }
+  return ra;
+}
+
+function vgbVeTimNhom(nh, tu) {
+  var kq = document.getElementById('vgbNhomKQ');
+  var ds = document.getElementById('vgbNhomDs');
+  if (!kq || !ds) return;
+  var co = vgbBoDau(tu).trim().length >= 2;
+  kq.style.display = co ? '' : 'none';
+  ds.style.display = co ? 'none' : '';
+  if (!co) { kq.innerHTML = ''; return; }
+  /* Mo thang duong /cai-dat (F5) thi ten o chua duoc doc tu HTML. Ham nay bo qua o da doc. */
+  vgbDocNhanHub();
+  var tim = vgbTimNghiepVu(tu, vgbDanhBaNhom(nh, VGB_HUB, function (k) { return !!VGB_HUB[k]; }));
+  if (!tim.length) {
+    /* Nam trong the trang, chu dam hon: tren nen gradient cua giao dien moi chu xam nhat khong doc duoc. */
+    kq.innerHTML = '<div class="card"><div class="vgbtrong" style="color:#475467">Không có mục nào khớp. ' +
+      'Thử từ khác, hoặc tìm ở ô tìm trên trang chủ.</div></div>';
+    return;
+  }
+  var r = '';
+  for (var i = 0; i < tim.length; i++) r += VGB_HUB[tim[i].k].html;
+  kq.innerHTML = '<div class="sec">' + tim.length + ' mục khớp</div><div class="card">' + r + '</div>';
+}
+
 function scrNhom(nh) {
   vgbCss();
   /* v565: ve theo nhom. vgbChiaNhom lo phan quyet dinh, cho nay chi ve.
@@ -6547,12 +6596,24 @@ function scrNhom(nh) {
   /* ui-b: boc mot lop de to mau dong nghiep vu theo NHOM (ban 4 muc 3) va de
      may tinh quay xep hai cot. Chi boc khi bat giao dien moi. */
   if (vgbUiB()) html = '<div class="uicot" data-uinhom="' + h(nh.k) + '">' + html + '</div>';
+  var goiY = VGB_NHOM_CO_TIM[nh.k];
+  if (goiY) {
+    html = '<div class="vgbtimw"><input id="vgbTimNhom" class="vgbtim" type="search" autocomplete="off" ' +
+      'aria-label="' + h(goiY) + '" placeholder="' + h(goiY) + '"></div>' +
+      '<div id="vgbNhomKQ" style="display:none"></div><div id="vgbNhomDs">' + html + '</div>';
+  }
   var body = frame(nh.ten, html);
   root.onclick = null;
   body.onclick = function (e) {
     var r = e.target.closest('[data-go]');
     if (r) vgbGo(r.dataset.go);
   };
+  var oTim = document.getElementById('vgbTimNhom');
+  if (oTim) {
+    oTim.oninput = function () { vgbVeTimNhom(nh, oTim.value); };
+    /* Bam dau X trong o type=search ban su kien 'search': phai ve lai, khong thi ket qua cu con dinh. */
+    oTim.onsearch = function () { vgbVeTimNhom(nh, oTim.value); };
+  }
 }
 
 /* ---------- Dia chi that cho tung man (23/08/2026) ----------
@@ -28453,7 +28514,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '720';
+var APPVER = '721';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }

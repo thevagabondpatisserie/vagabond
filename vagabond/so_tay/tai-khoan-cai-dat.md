@@ -235,6 +235,25 @@ Sửa, huỷ hoá đơn quầy, đổi ngày hoá đơn hay thêm giảm giá kh
 - Quản lý tự thao tác thì không phải gõ mã. Mỗi lần sửa hoặc xoá đều ghi tên người làm vào hoá đơn.
 - Ai được vào danh sách quản lý cấp mã là việc giám đốc quyết.
 
+## Tìm nhanh một mục trong màn Cài đặt
+Từ khoá: tìm cài đặt, ô tìm cài đặt, tìm máy in, tìm ngân hàng, cài đặt ở đâu, màn Cài đặt
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người được mở màn Cài đặt | Trang chủ, ô Cài đặt | Ô Tìm trong Cài đặt |
+
+Từ v721 (giám đốc yêu cầu 05/12/2026).
+
+**Các bước**
+1. Mở ô Cài đặt trên trang chủ.
+2. Gõ ít nhất hai chữ vào ô Tìm trong Cài đặt ở đầu màn, ví dụ máy in, ngân hàng, Zalo. Gõ không dấu cũng được.
+3. Bấm dòng kết quả để mở đúng màn cài đặt đó.
+
+**Lưu ý**
+- Ô tìm khớp cả tên mục lẫn dòng mô tả bên dưới. Gõ nhiều từ thì mọi từ đều phải khớp.
+- Bấm dấu X trong ô hoặc xoá hết chữ thì danh sách theo nhóm hiện lại.
+- Chỉ ra các mục tài khoản của bạn được mở. Muốn tìm trong cả app thì dùng ô Tìm nghiệp vụ trên trang chủ.
+
 ## Cài quyền tại quầy (thu ngân được bỏ món tới đâu)
 Từ khoá: quyền quầy, quyền tại quầy, bỏ món, bớt món, sửa bill, in tạm tính, thu ngân, quyền thu ngân, cần quản lý duyệt, mức quyền
 
