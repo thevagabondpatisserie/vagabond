@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v723
+- Không đổi thao tác: hàng chip lọc màn Vận đơn trên điện thoại dọc lướt ngang được trở lại, không bị cắt mép phải.
+
 ## v722
 - Thanh Đang xem và bảng chọn mục trên trang đặt bánh
 - Web không hiện số điện thoại, khách nhắn Zalo
