@@ -1869,6 +1869,7 @@ Quán, khách sạn đăng ký đặt sỉ trên web. Sales duyệt, đặt giá
 
 **Lưu ý**
 - Giá sỉ và ai được duyệt: việc này do giám đốc quyết.
+- Đơn sỉ đặt trên web không đổ về Pancake. Đơn nằm ở màn Đơn sỉ web trên app, kèm tin báo vào nhóm Zalo Bán hàng (và nhóm Sản xuất khi tới ngày làm).
 
 ## Tin Zalo Bánh có sẵn hôm nay
 Từ khoá: bánh có sẵn, còn bánh gì, tư vấn khách, tin Zalo, ảnh bánh

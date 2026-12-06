@@ -130,6 +130,18 @@ Từ khoá: số điện thoại web, hotline, gọi điện, nhắn Zalo, Zalo 
 
 **Bạn cần làm:** Sales theo dõi chat Zalo OA nhiều hơn vì khách chuyển sang nhắn. Link OA lấy ở Biên tập web, thẻ Liên hệ, ô Zalo; để trống thì dùng OA zalo.me/thevagabondsaigon. Chữ trên nút Zalo sửa ở Biên tập web, mục Trang và chữ, nhãn "Chữ trên nút và liên kết mở chat Zalo". Câu tagline "Nhà sáng tạo bánh ngọt tại Sài Gòn từ 2015" ở chân trang và đầu bảng chọn mục sửa ở nhãn "Tagline của tiệm".
 
+
+## Trang Khách sỉ: đăng ký nhận bảng giá và đăng nhập trong một thẻ
+Từ khoá: khách sỉ, bánh sỉ, trang sỉ, đăng ký nhận bảng giá, đã có tài khoản, đăng nhập sỉ, quán cà phê, khách sạn, nhà hàng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quán, khách sạn, Sales, Marketing | Trang web /banh-si | [[Đăng ký nhận bảng giá]], [[Đã có tài khoản]] |
+
+**Trước đây:** trang sỉ là một biểu mẫu dài, nhãn chữ hoa, nút Đăng nhập sỉ nằm riêng ở đầu trang.
+**Từ nay (v722):** đầu trang là logo và chữ "Khách sỉ". Bên dưới là một thẻ có nút gạt hai nấc: [[Đã có tài khoản]] (nhập số Zalo, nhận mã qua Zalo) và [[Đăng ký nhận bảng giá]] (mở sẵn). Phần đăng ký chia ba nhóm Về quán, Liên hệ, Nhu cầu; loại hình chọn bằng bốn ô có hình. Dưới thẻ là bốn lý do chọn Vagabond và nút Zalo.
+
+**Bạn cần làm:** không cần làm gì. Bốn lý do, chữ trên nút gạt và các câu khác sửa ở Biên tập web, mục Trang và chữ, tìm chữ "Bánh sỉ".
 ## Khách dùng điểm thành viên khi đặt bánh trên web
 Từ khoá: dùng điểm web, trừ điểm online, điểm thành viên, thanh toán bằng điểm, thể lệ thành viên, điểm sắp hết hạn, mua lại, hoàn điểm
 

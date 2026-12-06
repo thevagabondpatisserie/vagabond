@@ -15,6 +15,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v722
 - Thanh Đang xem và bảng chọn mục trên trang đặt bánh
 - Web không hiện số điện thoại, khách nhắn Zalo
+- Trang Khách sỉ: đăng ký nhận bảng giá và đăng nhập trong một thẻ
 
 ## v721
 - Tìm nhanh một mục trong màn Cài đặt
