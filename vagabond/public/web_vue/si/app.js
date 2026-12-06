@@ -17,70 +17,106 @@ const nhanO = (nhan, o) => h('label', {class: 'si-o'}, [h('small', null, nhan), 
 
 function dauTrang() {
   const toi = SI.toi;
+  /* v722: khách chưa đăng nhập không có thanh đầu trang; logo nằm giữa phần mở đầu (phương án H). */
+  if (!toi) return null;
   return h('header', null, [h('div', {class: 'hd wrap si-hd'}, [
     h('a', {class: 'logo-anh', href: '/banh'}, [h('img', {src: LOGO, alt: t('dat_banh_913466c0d', 'The Vagabond Pâtisserie'), width: 63, height: 26})]),
-    toi ? h('nav', {class: 'si-nav'}, [
+    h('nav', {class: 'si-nav'}, [
       nut(SI.man === 'dat' ? 'on' : '', t('bsi_tab_dat', 'Đặt hàng'), () => sangMan('dat'), {'data-si-tab': 'dat'}),
       nut(SI.man === 'tai_khoan' ? 'on' : '', t('bsi_tab_tk', 'Tài khoản'), () => sangMan('tai_khoan'), {'data-si-tab': 'tai_khoan'})])
-      : nut('si-dn-nut', t('bsi_dang_nhap', 'Đăng nhập sỉ'), () => { SI.dn.mo = true; SI.dn.loi = ''; }, {'data-si-mo-dn': '1'})
   ])]);
 }
 
-/* ---------------- (1) trang ngoài ---------------- */
+/* ---------------- (1) trang ngoài: phương án H anh Việt chọn 06/12/2026 ----------------
+   Phần mở đầu (logo, chữ "Khách sỉ" Vagabond Sans), một thẻ có nút gạt "Đã có tài khoản" /
+   "Đăng ký nhận bảng giá", bốn lý do, nút Zalo. Máy chủ in sẵn đúng bố cục này
+   (in_san_web.html_banh_si), mặc định mở thẻ đăng ký. */
+const ZALO_ANH = '/assets/vagabond/web_order/logo-kenh/zalo.png';
+/* Biểu tượng loại hình: MỘT nguồn cho trang Vue và trang in sẵn (in_san_web.SI_BIEU_TUONG chép lại, ca thu_menu_muc_722 so hai bên). */
+export const BIEU_TUONG = {
+  cafe: [['path', {d: 'M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z'}], ['path', {d: 'M16 10h1.5a2.5 2.5 0 0 1 0 5H16'}], ['path', {d: 'M8 3c0 1.5 1 1.5 1 3M12 3c0 1.5 1 1.5 1 3'}]],
+  khach_san: [['path', {d: 'M3 18V7M3 13h18v5M21 18v-3a3 3 0 0 0-3-3h-8v1'}], ['circle', {cx: '7', cy: '10', r: '2'}]],
+  nha_hang: [['path', {d: 'M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10'}], ['path', {d: 'M17 3c-2 2-2 6 0 8v10'}]],
+  khac: [['circle', {cx: '6', cy: '12', r: '1.2'}], ['circle', {cx: '12', cy: '12', r: '1.2'}], ['circle', {cx: '18', cy: '12', r: '1.2'}]],
+};
+export const LY_DO_SI = [
+  ['bsi_ly_do_1', 'Bánh chất lượng với tiêu chuẩn khắt khe'],
+  ['bsi_ly_do_2', 'Nguyên liệu tuyển lựa từ các vùng tốt nhất trên thế giới'],
+  ['bsi_ly_do_3', 'Quảng cáo kéo khách cùng The Vagabond trên mọi nền tảng'],
+  ['bsi_ly_do_4', 'Thời gian giao bánh linh hoạt'],
+];
+const bieuTuong = k => h('svg', {class: 'si-bt', viewBox: '0 0 24 24', 'aria-hidden': 'true'}, (BIEU_TUONG[k] || []).map(([the, a]) => h(the, a)));
+/* Ô nhập đóng khung: nhãn và chữ phụ ("Không bắt buộc") ở hàng trên, ô gõ ở hàng dưới. */
+const oKhung = (nhan, o, them = {}) => h('label', {class: 'si-o2'}, [
+  h('span', {class: 'si-o2-dau'}, [h('small', null, nhan), them.phu ? h('em', null, them.phu) : null]),
+  h('span', {class: 'si-o2-than'}, [them.zalo ? h('img', {src: ZALO_ANH, alt: '', width: 22, height: 22}) : null, o])]);
+const oChon = (on, chu, bam, them, bt) => h('button', Object.assign({type: 'button', class: 'si-o-chon' + (on ? ' on' : ''), 'aria-pressed': String(!!on), onClick: bam}, them),
+  [bt ? bieuTuong(bt) : null, h('span', null, chu)]);
+function gat(k, chu) {
+  return h('button', {type: 'button', role: 'tab', class: SI.the === k ? 'on' : '', 'aria-selected': String(SI.the === k), 'data-si-the': k,
+    onClick: () => { SI.the = k; SI.dn.loi = ''; SI.dk.loi = ''; }}, chu);
+}
+
 function veDangNhap() {
   const d = SI.dn;
-  if (!d.mo) return null;
-  if (!SI.otp) return h('section', {class: 'si-the', id: 'siDangNhap'}, [h('p', null, t('bsi_dn_tat', 'Đăng nhập bằng Zalo đang tạm tắt. Gọi Sales để đặt hàng.'))]);
-  return h('section', {class: 'si-the', id: 'siDangNhap'}, [
-    h('p', {class: 'si-lbl'}, t('bsi_dn_tieu_de', 'Đăng nhập khách sỉ')),
+  if (!SI.otp) return h('div', {class: 'si-dn', id: 'siDangNhap'}, [h('p', {class: 'si-goi-y'}, t('bsi_dn_tat', 'Đăng nhập bằng Zalo đang tạm tắt. Nhắn Zalo cho Sales để đặt hàng.'))]);
+  return h('div', {class: 'si-dn', id: 'siDangNhap'}, [
     d.buoc === 'sdt'
       ? h('form', {onSubmit: e => { e.preventDefault(); guiMa(); }}, [
-        nhanO(t('bsi_dn_sdt', 'Số Zalo đã đăng ký'), h('input', {type: 'tel', inputmode: 'tel', autocomplete: 'tel', name: 'si_dn_sdt', value: d.sdt,
-          onInput: e => { d.sdt = e.target.value; d.loi = ''; }})),
-        h('button', {class: 'si-btn', type: 'submit', disabled: d.gui, 'data-si-gui-ma': '1'}, d.gui ? t('bsi_dang_gui', 'Đang gửi...') : t('bsi_dn_gui_ma', 'Gửi mã qua Zalo'))])
+        oKhung(t('bsi_dn_sdt', 'Số Zalo đã đăng ký'), h('input', {type: 'tel', inputmode: 'tel', autocomplete: 'tel', name: 'si_dn_sdt', value: d.sdt,
+          placeholder: t('bsi_dk_sdt_vd', '09xx xxx xxx'), onInput: e => { d.sdt = e.target.value; d.loi = ''; }}), {zalo: true}),
+        h('p', {class: 'si-goi-y'}, t('bsi_dn_chu', 'Chỉ số đã được Sales mở đặt sỉ mới nhận mã. Không cần mật khẩu.')),
+        h('button', {class: 'si-btn', type: 'submit', disabled: d.gui, 'data-si-gui-ma': '1'}, [h('img', {src: ZALO_ANH, alt: '', width: 26, height: 26}),
+          h('span', null, d.gui ? t('bsi_dang_gui', 'Đang gửi...') : t('bsi_dn_gui_ma', 'Gửi mã qua Zalo'))])])
       : h('form', {onSubmit: e => { e.preventDefault(); xacThuc(); }}, [
-        nhanO(t('bsi_dn_ma', 'Mã xác thực 6 số'), h('input', {inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 6, name: 'si_dn_ma', value: d.ma,
+        oKhung(t('bsi_dn_ma', 'Mã xác thực 6 số'), h('input', {inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 6, name: 'si_dn_ma', value: d.ma,
           onInput: e => { d.ma = e.target.value; d.loi = ''; }})),
         h('button', {class: 'si-btn', type: 'submit', disabled: d.gui, 'data-si-xac-thuc': '1'}, d.gui ? t('bsi_dang_gui', 'Đang gửi...') : t('bsi_dn_xac_nhan', 'Xác nhận')),
         nut('si-btn2', t('bsi_dn_doi_so', 'Đổi số khác'), () => { d.buoc = 'sdt'; d.ma = ''; d.loi = ''; })]),
     d.loi ? h('p', {class: 'si-loi', role: 'alert', 'data-si-loi-dn': '1'}, d.loi) : null,
-    h('p', {class: 'si-note'}, t('bsi_dn_chu', 'Chỉ số đã được Sales mở đặt sỉ mới nhận mã. Không cần mật khẩu.'))]);
+    h('p', {class: 'si-chuyen'}, [h('span', null, t('bsi_dn_chua_tk', 'Quán chưa có tài khoản?')), ' ',
+      h('button', {type: 'button', class: 'si-lk', 'data-si-sang-dk': '1', onClick: () => { SI.the = 'dk'; d.loi = ''; }}, t('bsi_the_dk', 'Đăng ký nhận bảng giá'))])]);
 }
 
 function veDangKy() {
   const d = SI.dk;
   if (d.xong) return h('section', {class: 'si-the si-xong', id: 'siDangKyXong', role: 'status'}, [
     h('p', {class: 'si-lbl'}, t('bsi_dk_da_nhan', 'Đã nhận đăng ký')),
-    h('p', null, t('bsi_dk_cam_on', 'Cảm ơn {ten}. Sales gọi lại trong một ngày làm việc để gửi bảng giá và mở tài khoản.', {ten: d.ten_quan.trim()}))]);
-  const o = (k, nhan, them) => nhanO(nhan, h('input', Object.assign({value: d[k], name: 'si_dk_' + k, onInput: e => { d[k] = e.target.value; d.loi = ''; }}, them)));
-  return h('form', {class: 'si-the', id: 'siDangKy', onSubmit: e => { e.preventDefault(); guiDangKy(); }}, [
-    h('p', {class: 'si-lbl'}, t('bsi_dk_tieu_de', 'Đăng ký hợp tác')),
-    o('ten_quan', t('bsi_dk_ten', 'Tên quán hoặc công ty'), {maxlength: 140, autocomplete: 'organization', placeholder: t('bsi_dk_ten_vd', 'Ví dụ: Café Lá Me')}),
-    o('mst', t('bsi_dk_mst', 'Mã số thuế (để xuất hoá đơn VAT, không bắt buộc)'), {inputmode: 'numeric', maxlength: 16}),
-    o('sdt', t('bsi_dk_sdt', 'Số điện thoại Zalo (dùng để đăng nhập sau này)'), {type: 'tel', inputmode: 'tel', autocomplete: 'tel'}),
-    h('p', {class: 'si-lbl'}, t('bsi_dk_loai', 'Loại hình')),
-    h('div', {class: 'si-chips', role: 'radiogroup'}, LOAI_HINH.map(([k, kk, md]) => chip(d.loai_hinh === k, t(kk, md), () => { d.loai_hinh = k; d.loi = ''; }, {'data-si-loai': k}))),
-    h('p', {class: 'si-lbl'}, t('bsi_dk_luong', 'Dự kiến mỗi tuần')),
-    h('div', {class: 'si-chips', role: 'radiogroup'}, LUONG.map(([k, kk, md]) => chip(d.luong === k, t(kk, md), () => { d.luong = k; d.loi = ''; }, {'data-si-luong': k}))),
-    nhanO(t('bsi_dk_ghi_chu', 'Ghi chú (không bắt buộc)'), h('textarea', {rows: 2, maxlength: 500, name: 'si_dk_ghi_chu', value: d.ghi_chu, onInput: e => { d.ghi_chu = e.target.value; }})),
+    h('p', null, t('bsi_dk_cam_on', 'Cảm ơn {ten}. Sales nhắn Zalo trong một ngày làm việc để gửi bảng giá và mở tài khoản.', {ten: d.ten_quan.trim()}))]);
+  const o = (k, them) => h('input', Object.assign({value: d[k], name: 'si_dk_' + k, onInput: e => { d[k] = e.target.value; d.loi = ''; }}, them));
+  const phu = t('bsi_khong_bat_buoc', 'Không bắt buộc');
+  return h('form', {class: 'si-dk', id: 'siDangKy', onSubmit: e => { e.preventDefault(); guiDangKy(); }}, [
+    h('div', {class: 'si-nhom'}, [h('p', {class: 'si-lbl'}, t('bsi_nhom_quan', 'Về quán')),
+      oKhung(t('bsi_dk_ten', 'Tên quán hoặc công ty'), o('ten_quan', {maxlength: 140, autocomplete: 'organization', placeholder: t('bsi_dk_ten_vd', 'Ví dụ: Café Lá Me')})),
+      h('div', {class: 'si-o-luoi', role: 'radiogroup', 'aria-label': t('bsi_dk_loai', 'Loại hình')},
+        LOAI_HINH.map(([k, kk, md]) => oChon(d.loai_hinh === k, t(kk, md), () => { d.loai_hinh = k; d.loi = ''; }, {'data-si-loai': k}, k)))]),
+    h('div', {class: 'si-nhom'}, [h('p', {class: 'si-lbl'}, t('bsi_nhom_lien_he', 'Liên hệ')),
+      oKhung(t('bsi_dk_sdt', 'Số Zalo'), o('sdt', {type: 'tel', inputmode: 'tel', autocomplete: 'tel', placeholder: t('bsi_dk_sdt_vd', '09xx xxx xxx')}), {zalo: true}),
+      h('p', {class: 'si-goi-y'}, t('bsi_dk_sdt_goi_y', 'Dùng số này để đăng nhập sau này, không cần mật khẩu.')),
+      oKhung(t('bsi_dk_mst', 'Mã số thuế'), o('mst', {inputmode: 'numeric', maxlength: 16, placeholder: t('bsi_dk_mst_vd', 'Để xuất hoá đơn VAT')}), {phu})]),
+    h('div', {class: 'si-nhom'}, [h('p', {class: 'si-lbl'}, t('bsi_nhom_nhu_cau', 'Nhu cầu')),
+      h('p', {class: 'si-goi-y'}, t('bsi_dk_luong', 'Dự kiến mỗi tuần')),
+      h('div', {class: 'si-o-luoi ba', role: 'radiogroup', 'aria-label': t('bsi_dk_luong', 'Dự kiến mỗi tuần')},
+        LUONG.map(([k, kk, md]) => oChon(d.luong === k, t(kk, md), () => { d.luong = k; d.loi = ''; }, {'data-si-luong': k}))),
+      oKhung(t('bsi_dk_ghi_chu', 'Ghi chú'), h('textarea', {rows: 2, maxlength: 500, name: 'si_dk_ghi_chu', value: d.ghi_chu,
+        placeholder: t('bsi_dk_ghi_chu_vd', 'Món quan tâm, giờ giao mong muốn'), onInput: e => { d.ghi_chu = e.target.value; }}), {phu})]),
     h('button', {class: 'si-btn', type: 'submit', disabled: d.gui, 'data-si-gui-dk': '1'}, d.gui ? t('bsi_dang_gui', 'Đang gửi...') : t('bsi_dk_gui', 'Gửi đăng ký')),
     d.loi ? h('p', {class: 'si-loi', role: 'alert', 'data-si-loi-dk': '1'}, d.loi) : null,
-    h('p', {class: 'si-note'}, t('bsi_dk_note', 'Sales gọi lại trong một ngày làm việc, gửi bảng giá và mở tài khoản.'))]);
+    h('p', {class: 'si-note'}, t('bsi_dk_note', 'Sales nhắn Zalo trong một ngày làm việc, gửi bảng giá và mở tài khoản.'))]);
 }
 
 function veNgoai() {
-  return h('main', {class: 'wrap si-main', id: 'siNgoai'}, [
-    h('div', {class: 'meta'}, [h('span', null, t('bsi_meta_trai', 'Hợp tác')), h('span', null, t('bsi_meta_phai', 'Bánh sỉ'))]),
-    h('h1', {class: 'h1 si-h1'}, [t('bsi_tieu_de', 'Bánh cho quán của quý khách'), h('em', null, t('bsi_tieu_de_phu', 'Quán cà phê, khách sạn, nhà hàng'))]),
-    veDangNhap(),
-    h('p', {class: 'si-lbl'}, t('bsi_vi_sao', 'Vì sao chọn Vagabond')),
-    h('ul', {class: 'si-li'}, [
-      h('li', null, t('bsi_ly_do_1', 'Bảng giá riêng cho từng quán, Sales gửi sau khi gọi lại')),
-      h('li', null, t('bsi_ly_do_2', 'Đặt trên web, giao từ ngày thứ ba kể từ ngày đặt')),
-      h('li', null, t('bsi_ly_do_3', 'Xuất hoá đơn VAT theo mã số thuế')),
-      h('li', null, t('bsi_ly_do_4', 'Thanh toán cuối kỳ cho đối tác lâu năm'))]),
-    veDangKy(),
-    h('p', {class: 'si-note'}, t('bsi_goi', 'Cần hỏi thêm, nhắn Zalo cho chúng tôi.'))]);
+  return h('main', {class: 'wrap si-main si-ngoai', id: 'siNgoai'}, [
+    h('div', {class: 'si-dau'}, [
+      h('a', {class: 'si-logo', href: '/banh'}, [h('img', {src: LOGO, alt: t('dat_banh_913466c0d', 'The Vagabond Pâtisserie'), width: 78, height: 32})]),
+      h('h1', {class: 'si-ks'}, [t('bsi_khach_si', 'Khách sỉ'), h('span', null, t('bsi_tieu_de_phu', 'Bánh cho quán cà phê, khách sạn, nhà hàng'))])]),
+    h('section', {class: 'si-cua', id: 'siCua'}, [
+      h('div', {class: 'si-gat', role: 'tablist'}, [gat('dn', t('bsi_the_dn', 'Đã có tài khoản')), gat('dk', t('bsi_the_dk', 'Đăng ký nhận bảng giá'))]),
+      SI.the === 'dn' ? veDangNhap() : veDangKy()]),
+    h('section', {class: 'si-vi-sao'}, [h('p', {class: 'si-lbl'}, t('bsi_vi_sao', 'Vì sao chọn Vagabond')),
+      h('ol', {class: 'si-ly-do'}, LY_DO_SI.map(([k, md], i) => h('li', null, [h('b', null, '0' + (i + 1)), h('span', null, t(k, md))])))]),
+    h('div', {class: 'si-hoi'}, [h('span', null, t('bsi_hoi_them', 'Cần hỏi thêm?')),
+      h('a', {class: 'si-zalo', href: zaloTiem(), target: '_blank', rel: 'noopener noreferrer'}, [h('img', {src: ZALO_ANH, alt: '', width: 30, height: 30}), h('span', null, t('nut_zalo', 'Zalo'))])])]);
 }
 
 /* ---------------- (2) đặt hàng ---------------- */

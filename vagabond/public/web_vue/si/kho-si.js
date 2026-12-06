@@ -31,7 +31,9 @@ export const SI = reactive({
   man: 'cho',            /* cho | ngoai | dat | tai_khoan | xong */
   otp: 1,
   dk: {ten_quan: '', mst: '', sdt: '', loai_hinh: '', luong: '', ghi_chu: '', gui: false, xong: '', loi: '', maLan: ''},
-  dn: {mo: false, sdt: '', ma: '', buoc: 'sdt', gui: false, loi: '', song: 0},
+  /* v722: thẻ đang mở ở trang ngoài: 'dk' Đăng ký nhận bảng giá (mặc định), 'dn' Đã có tài khoản. */
+  the: 'dk',
+  dn: {sdt: '', ma: '', buoc: 'sdt', gui: false, loi: '', song: 0},
   toi: null,
   ngay: '', sl: {}, ghiChu: '', dangGui: false, loi: '', maLan: '', bao: '',
   kq: null, trangThai: '', lanHoi: 0, henHoi: null,
@@ -141,7 +143,7 @@ export async function moQrNo() {
   SI.dangQr = true; SI.loiQr = '';
   try {
     const r = await MT.ghi('vagabond.banh_si.qr_no', {});
-    if (!r || !r.ok) throw new Error(docLoi(r) || t('bsi_qr_loi', 'Chưa tạo được mã QR. Gọi Sales để nhận phiếu thanh toán.'));
+    if (!r || !r.ok) throw new Error(docLoi(r) || t('bsi_qr_loi', 'Chưa tạo được mã QR. Nhắn Zalo cho Sales để nhận phiếu thanh toán.'));
     SI.qrNo = r.phieu || [];
     if (SI.toi && r.no) SI.toi.no = r.no;
   } catch (e) { SI.loiQr = e.message; }
@@ -196,14 +198,14 @@ export async function guiDangKy() {
 
 /* Đăng nhập bằng mã Zalo. */
 const LY_DO = {
-  chua_mo_si: ['bsi_dn_chua_mo', 'Số này chưa được mở đặt sỉ. Đăng ký hợp tác bên dưới, Sales sẽ gọi lại.'],
-  can_doi_chieu: ['bsi_dn_doi_chieu', 'Số này đang gắn với nhiều khách. Gọi Sales để đối chiếu.'],
+  chua_mo_si: ['bsi_dn_chua_mo', 'Số này chưa được mở đặt sỉ. Bấm Đăng ký nhận bảng giá, Sales sẽ nhắn Zalo cho quý khách.'],
+  can_doi_chieu: ['bsi_dn_doi_chieu', 'Số này đang gắn với nhiều khách. Nhắn Zalo cho Sales để đối chiếu.'],
   gui_qua_nhieu: ['bsi_dn_qua_nhieu', 'Đã gửi nhiều mã. Chờ 30 phút rồi thử lại.'],
   khong_gui_duoc: ['bsi_dn_khong_gui', 'Chưa gửi được mã qua Zalo. Kiểm tra số có dùng Zalo rồi thử lại.'],
   ma_khong_dung: ['bsi_dn_sai_ma', 'Mã chưa đúng. Kiểm tra tin Zalo rồi gõ lại.'],
   ma_het_han: ['bsi_dn_het_han', 'Mã đã hết hạn. Bấm gửi lại mã.'],
   sai_qua_nhieu: ['bsi_dn_sai_nhieu', 'Gõ sai quá nhiều lần. Bấm gửi lại mã mới.'],
-  chua_mo: ['bsi_dn_tat', 'Đăng nhập bằng Zalo đang tạm tắt. Gọi Sales để đặt hàng.']
+  chua_mo: ['bsi_dn_tat', 'Đăng nhập bằng Zalo đang tạm tắt. Nhắn Zalo cho Sales để đặt hàng.']
 };
 function cauLyDo(ly) { const x = LY_DO[ly]; return x ? t(x[0], x[1]) : t('bsi_dn_loi', 'Chưa đăng nhập được. Thử lại sau ít phút.'); }
 
@@ -225,7 +227,7 @@ export async function xacThuc() {
   d.gui = true; d.loi = '';
   try {
     const r = await MT.ghi('vagabond.banh_si.xac_thuc', {sdt: d.sdt.trim(), ma: String(d.ma).trim()});
-    if (r && r.ok) { d.mo = false; d.buoc = 'sdt'; d.ma = ''; await napToi(); }
+    if (r && r.ok) { d.buoc = 'sdt'; d.ma = ''; await napToi(); }
     else d.loi = cauLyDo(r && r.ly_do);
   } catch (e) { d.loi = cauLyDo(''); }
   finally { d.gui = false; }
