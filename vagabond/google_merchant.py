@@ -97,7 +97,8 @@ def gop_mon(nhom, goc=GOC):
 			if con == DAT_TRUOC and not tu_luc:
 				con = HET
 			da.add(ma)
-			ra.append({"ma": ma, "ten": ten, "mo_ta": chu_google(str(m.get("mo_ta") or "").strip() or mo_ta_mac_dinh(ten))[:TRAN_MO_TA],
+			# Mô tả trống được điền ở dien_mo_ta, sau khi biết size nào là trang chính.
+			ra.append({"ma": ma, "ten": ten, "mo_ta": chu_google(str(m.get("mo_ta") or "").strip())[:TRAN_MO_TA],
 				"anh": anh, "gia": gia, "con": con, "tu_luc": tu_luc if con == DAT_TRUOC else "",
 				"nguon": m.get("nguon") or NGUON_MUA,
 				# v708: ba ô SEO Marketing ghi ở thẻ Bánh của Biên tập web.
@@ -106,7 +107,20 @@ def gop_mon(nhom, goc=GOC):
 				"duong": chuan_duong(m.get("duong")), "the": str(m.get("the") or ""), "chinh": "",
 				# v708: khoá của thẻ trên trang /in-season/<khoá>, để trang đó chỉ Google về trang này.
 				"khoa_nhom": str(m.get("khoa_nhom") or "")})
-	return chon_trang_chinh(ra)
+	return dien_mo_ta(chon_trang_chinh(ra))
+
+
+def dien_mo_ta(ds):
+	"""THUẦN (06/12/2026): bánh không có mô tả trong ERP thì thân trang /mon, dữ liệu
+	Product và tệp Merchant dùng câu mô tả cho Google (ô Marketing ghi ở thẻ, rồi câu
+	soạn sẵn theo mã), câu mẫu "bánh của ... 9 Trần Cao Vân" chỉ còn là đường lui.
+	Trước đó ba nơi này chỉ có câu mẫu khoảng 30 chữ, Google xếp trang bánh rất thấp.
+	Chạy sau chon_trang_chinh: size phụ đã bỏ ô của thẻ nên lấy câu soạn riêng của size đó.
+	MỘT nguồn với thẻ meta description: dùng chung mo_ta_trang."""
+	for m in ds:
+		if not m["mo_ta"]:
+			m["mo_ta"] = (mo_ta_trang(m) or chu_google(mo_ta_mac_dinh(m["ten"])))[:TRAN_MO_TA]
+	return ds
 
 
 def gan_the(ds, seo):
@@ -281,11 +295,89 @@ def json_ld(m, goc=GOC):
 	return json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
 
 
-def chu_tinh_trang(m):
+# 06/12/2026: trang cấp trên của trang một bánh, cho đường dẫn mục và liên kết nội bộ.
+# Mọi chữ khách thấy trên trang /mon nằm trong sổ nhãn (chu-mac-dinh.json, khoá mon725_*,
+# nhóm Chi tiết bánh), Marketing sửa ở Biên tập web (luật 2b.20, Codex #663).
+TRANG_NHOM = {NGUON_MUA: ("mon725_nhom_mua", "/in-season"), NGUON_DAC_BIET: ("mon725_nhom_tuan", "/")}
+KHOA_CHIP = {NGUON_MUA: "mon725_chip_mua", NGUON_DAC_BIET: "mon725_chip_tuan"}
+KHOA_TINH_TRANG = {CON: "mon725_con", HET: "mon725_het", DAT_TRUOC: "mon725_sap_mo"}
+TRAN_CUNG_NHOM = 8
+
+
+def chu(nhan, khoa):
+	"""THUẦN: chữ của một khoá sổ nhãn trang /mon. nhan là bộ đã xuất bản
+	(noi_dung_web.nhan_cong_khai, đã điền mặc định); thiếu khoá thì lấy mặc định
+	trong sổ, để trang không bao giờ hiện chữ rỗng."""
+	v = (nhan or {}).get(khoa)
+	if isinstance(v, str) and v.strip():
+		return v.strip()
+	from vagabond import noi_dung_web
+	return noi_dung_web.NHAN[khoa]["mac_dinh"]
+
+
+def nhom_cua(m, nhan=None):
+	"""THUẦN: (tên mục cha, đường mục cha) của trang một bánh, tên theo sổ nhãn."""
+	khoa, duong = TRANG_NHOM.get(m.get("nguon"), TRANG_NHOM[NGUON_MUA])
+	return chu(nhan, khoa), duong
+
+
+def la_trang_chinh(m):
+	"""THUẦN: trang này là trang chính của thẻ (size lớn hoặc bánh một size)."""
+	return not m.get("chinh")
+
+
+def cung_nhom(ds, m, goc=""):
+	"""THUẦN (06/12/2026): các bánh khác cùng nhóm (cùng mùa, cùng đợt đặc biệt) để trang
+	/mon/<mã> trỏ sang nhau. Trước đó không trang nào trỏ tới trang bánh, Google chỉ biết
+	chúng qua sơ đồ trang. Chỉ lấy trang chính (bỏ size phụ), bỏ chính bánh này và size
+	lớn của nó, tối đa TRAN_CUNG_NHOM bánh. Trả [{ten, duong, anh}]."""
+	bo = {m.get("ma"), m.get("chinh")}
+	ra = []
+	for x in ds or []:
+		if x.get("nguon") != m.get("nguon") or x.get("ma") in bo or not la_trang_chinh(x):
+			continue
+		ra.append({"ten": chu_google(x["ten"]), "duong": duong_cua(x, goc), "anh": x.get("anh") or ""})
+		if len(ra) >= TRAN_CUNG_NHOM:
+			break
+	return ra
+
+
+def _ld(d):
+	# Chặn "</script>" trong chữ Marketing gõ làm gãy thẻ script.
+	return json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
+
+
+def json_ld_duong_dan(m, goc=GOC, nhan=None):
+	"""THUẦN (06/12/2026): dữ liệu BreadcrumbList của trang /mon/<mã>:
+	Trang chủ > nhóm của bánh > tên bánh, để Google hiện đường dẫn mục trên kết quả.
+	Tên mục cùng nguồn sổ nhãn với đường dẫn khách thấy."""
+	ten_nhom, duong_nhom = nhom_cua(m, nhan)
+	goc = goc.rstrip("/")
+	muc = [(chu(nhan, "mon725_trang_chu"), goc + "/"), (ten_nhom, goc + duong_nhom), (chu_google(m["ten"]), duong_cua(m, goc))]
+	if duong_nhom == "/":
+		muc.pop(1)
+	return _ld({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+		{"@type": "ListItem", "position": i + 1, "name": ten, "item": url} for i, (ten, url) in enumerate(muc)]})
+
+
+def ds_mua_ld(ds, goc=GOC):
+	"""THUẦN (06/12/2026): khối ItemList (dict) của trang /in-season trỏ trang /mon của
+	từng bánh theo mùa (trang chính, bỏ size phụ). Không có bánh thì None."""
+	ds = [m for m in ds or [] if m.get("nguon") == NGUON_MUA and la_trang_chinh(m)]
+	if not ds:
+		return None
+	return {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [
+		{"@type": "ListItem", "position": i + 1, "name": chu_google(m["ten"]), "url": duong_cua(m, goc)}
+		for i, m in enumerate(ds)]}
+
+
+def chu_tinh_trang(m, nhan=None):
+	"""THUẦN: chữ tình trạng trên trang /mon, theo sổ nhãn (v725, Codex #663)."""
 	if m["con"] == DAT_TRUOC and m.get("tu_luc"):
 		t = m["tu_luc"]
-		return "Mở đặt từ %s:%s ngày %s/%s" % (t[11:13], t[14:16], t[8:10], t[5:7])
-	return CHU_CON[m["con"]]
+		mau = chu(nhan, "mon725_mo_dat")
+		return mau.replace("{gio}", "%s:%s" % (t[11:13], t[14:16])).replace("{ngay}", "%s/%s" % (t[8:10], t[5:7]))
+	return chu(nhan, KHOA_TINH_TRANG[m["con"]])
 
 
 def tim(ds, ma):
