@@ -126,3 +126,23 @@ def _():
 			if 'data-vgb-chu="nut_zalo"' not in a and "nut_zalo" not in a:
 				thieu.append("%s: %s" % (p.relative_to(GOC), a[:80]))
 	la("liên kết Zalo chưa qua nhãn", thieu, [])
+
+
+@ca("v722 trang Khách sỉ phương án H: bốn lý do và biểu tượng loại hình một nguồn (si/app.js và trang in sẵn trùng); hai nút gạt đúng chữ anh Việt đặt")
+def _():
+	from vagabond import in_san_web as s
+	app = (APP / "public/web_vue/si/app.js").read_text(encoding="utf-8")
+	la("bốn lý do trùng trang in sẵn", re.findall(r"\['(bsi_ly_do_\d)', '([^']+)'\]", app), [tuple(x) for x in s.SI_LY_DO])
+	la("bốn lý do anh Việt đặt 06/12/2026", [x[1] for x in s.SI_LY_DO], ["Bánh chất lượng với tiêu chuẩn khắt khe",
+		"Nguyên liệu tuyển lựa từ các vùng tốt nhất trên thế giới", "Quảng cáo kéo khách cùng The Vagabond trên mọi nền tảng", "Thời gian giao bánh linh hoạt"])
+	khoi = app[app.index("export const BIEU_TUONG"):app.index("export const LY_DO_SI")]
+	for k, net in s.SI_BIEU_TUONG.items():
+		dong = re.search(r"\b%s: \[(.*)\],?\n" % k, khoi)
+		dung("biểu tượng %s có ở si/app.js" % k, dong is not None)
+		la("biểu tượng %s trùng nét" % k, re.findall(r"'([a-z]+)', \{([^}]*)\}", dong.group(1)) if dong else [],
+			[(the, ", ".join("%s: '%s'" % (a, v) for a, v in thuoc.items())) for the, thuoc in net])
+	so = json.loads((APP / "public/web_order/chu-mac-dinh.json").read_text(encoding="utf-8"))
+	la("chữ nút gạt", [so["bsi_the_dn"]["mac_dinh"], so["bsi_the_dk"]["mac_dinh"]], ["Đã có tài khoản", "Đăng ký nhận bảng giá"])
+	h = s.html_banh_si({})
+	dung("trang in sẵn mở sẵn thẻ đăng ký", 'aria-selected="true" data-si-the="dk"' in h and 'id="siDangKy"' in h)
+	dung("trang sỉ không mời gọi điện", not re.search(r"[Gg]ọi Sales|gọi lại|tel:", h + app + (APP / "public/web_vue/si/kho-si.js").read_text(encoding="utf-8")))

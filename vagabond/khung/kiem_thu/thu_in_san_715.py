@@ -194,15 +194,16 @@ def _mua_chi_tiet():
 @ca("v715 Bánh sỉ: giới thiệu, vì sao chọn, form đăng ký hợp tác; không có giá; chọn màn theo đường dẫn")
 def _banh_si_va_duong():
 	t = _than(s.html_banh_si(ND))
-	la("đúng một H1", re.findall(r"<h1[^>]*>(.*?)</h1>", t), ["Bánh cho quán của quý khách<em>Quán cà phê, khách sạn, nhà hàng</em>"])
-	dung("bốn lý do và form đăng ký", t.count("<li>") == 4 and '<form class="si-the" id="siDangKy">' in t and 'name="si_dk_ten_quan"' in t and "Gửi đăng ký" in t and "Cần hỏi thêm, nhắn Zalo cho chúng tôi." in t and "tel:" not in t and "0931" not in t)
+	la("đúng một H1", re.findall(r"<h1[^>]*>(.*?)</h1>", t), ["Khách sỉ<span>Bánh cho quán cà phê, khách sạn, nhà hàng</span>"])
+	dung("bốn lý do và form đăng ký (v722 phương án H)", t.count("<li>") == 4 and '<form class="si-dk" id="siDangKy">' in t and 'name="si_dk_ten_quan"' in t and "Gửi đăng ký" in t
+		and "Đăng ký nhận bảng giá" in t and "Đã có tài khoản" in t and "Cần hỏi thêm?" in t and "tel:" not in t and "0931" not in t)
 	dung("không có giá", " đ<" not in t and "000" not in t.replace("0931 224 334", "").replace("0931224334", ""))
 	la("mồi báo đây là màn công khai của trang sỉ", _moi(s.html_banh_si(ND))["si"], 1)
 	nguon = {"ton": lambda: TON, "mua": lambda: MUA, "nd": lambda: ND}
 	dau = {d: re.findall(r'<(?:main|section) [^>]*id="(\w+)"', s.html_trang(d, nguon, BAY, lambda k: "/mon/" + k))[:2]
 		for d in ("/", "/banh", "/dat-truoc", "/in-season", "/in-season/GIA003", "/uu-dai", "/tuyen-dung", "/banh-si")}
 	la("mỗi đường dẫn một màn", dau, {"/": ["today"], "/banh": ["today"], "/dat-truoc": ["order"], "/in-season": ["season"], "/in-season/GIA003": ["season", "sheetMua"],
-		"/uu-dai": ["uu_dai"], "/tuyen-dung": ["tuyen_dung"], "/banh-si": ["siNgoai", "siDangKy"][:1]})
+		"/uu-dai": ["uu_dai"], "/tuyen-dung": ["tuyen_dung"], "/banh-si": ["siNgoai", "siCua"]})
 	la("màn khác không in sẵn", [s.html_trang(d, nguon, BAY) for d in ("/in-store", "/gio-hang", "/uu-dai/ud1", "/tuyen-dung/VT-THU-1", "/banh/candle", "/in-season/a/b")], [""] * 6)
 	la("công tắc: /in-season dùng ô v714, các màn còn lại dùng ô mới", [s.cong_tac_cua(d) for d in ("/in-season", "/", "/dat-truoc", "/in-season/GIA003", "/uu-dai", "/banh-si")],
 		["web_in_san", "web_in_san_khac", "web_in_san_khac", "web_in_san_khac", "web_in_san_khac", "web_in_san_khac"])
