@@ -30,15 +30,15 @@
 </style>{{ vgb_ga_head or "" }}</head><body class="trang-khach">
 <header class="tk-dau"><a href="/banh" class="tk-logo"><img src="/assets/vagabond/web_order/logo-trang.png?v=2c3ec718e8df" alt="The Vagabond Pâtisserie" width="63" height="26"></a></header>
 <main class="mon">
-<nav class="mon-duong" aria-label="Đường dẫn"><a href="/">Trang chủ</a>{% if ten_nhom_cha %}<span aria-hidden="true">/</span><a href="{{ duong_nhom_cha }}">{{ ten_nhom_cha }}</a>{% endif %}</nav>
+<nav class="mon-duong" aria-label="{{ chu_duong_dan }}"><a href="/">{{ chu_trang_chu }}</a>{% if ten_nhom_cha %}<span aria-hidden="true">/</span><a href="{{ duong_nhom_cha }}">{{ ten_nhom_cha }}</a>{% endif %}</nav>
 <img class="mon-anh" src="{{ anh }}" alt="{{ ten }}" width="720" height="720">
 {% if nhom %}<span class="mon-nhom">{{ nhom }}</span>{% endif %}
 <h1>{{ ten }}</h1>
 <p class="mon-gia">{{ gia }}</p>
 <span class="mon-tt {{ con }}">{{ tinh_trang }}</span>
 <p class="mon-mt">{{ mo_ta }}</p>
-<a class="mon-nut" href="/banh">Đặt bánh trên trang của tiệm</a>
-{% if cung_nhom %}<section class="mon-cung"><h2>{{ ten_nhom_cha or "Bánh khác" }}</h2><ul>
+<a class="mon-nut" href="/banh">{{ chu_nut_dat }}</a>
+{% if cung_nhom %}<section class="mon-cung"><h2>{{ ten_nhom }}</h2><ul>
 {% for x in cung_nhom %}<li><a href="{{ x.duong }}">{% if x.anh %}<img src="{{ x.anh }}" alt="" width="56" height="56" loading="lazy">{% endif %}<span>{{ x.ten }}</span></a></li>
 {% endfor %}</ul></section>{% endif %}
 </main>

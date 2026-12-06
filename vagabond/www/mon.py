@@ -9,6 +9,15 @@ import frappe
 
 from vagabond import don_web, google_merchant as gm, noi_dung_web, trang_khach
 
+
+def _nhan():
+	"""Sổ nhãn đã xuất bản; đọc hỏng thì mặc định, trang vẫn dựng (v725)."""
+	try:
+		return noi_dung_web.nhan_cong_khai()
+	except Exception:
+		frappe.log_error(title="Trang /mon: không đọc được sổ nhãn", message=frappe.get_traceback())
+		return {}
+
 no_cache = 1
 
 
@@ -26,6 +35,7 @@ def get_context(context):
 		frappe.local.flags.redirect_location = gm.duong_cua(m, goc="")
 		raise frappe.Redirect
 	e = trang_khach._e
+	nhan = _nhan()
 	context.ten = e(m["ten"])
 	context.mo_ta = e(m["mo_ta"])
 	# v708: title sửa "Buche" thành "Bûche"; mô tả cho Google lấy ô riêng nếu đã điền.
@@ -33,16 +43,20 @@ def get_context(context):
 	context.mo_ta_ngan = e(gm.mo_ta_trang(m))
 	context.anh = e(m["anh"])
 	context.gia = e(gm.chu_gia(m["gia"]))
-	context.tinh_trang = e(gm.chu_tinh_trang(m))
+	context.tinh_trang = e(gm.chu_tinh_trang(m, nhan))
 	context.con = m["con"]
-	context.nhom = e(gm.TEN_NGUON.get(m["nguon"], ""))
+	context.nhom = e(gm.chu(nhan, gm.KHOA_CHIP[m["nguon"]])) if m.get("nguon") in gm.KHOA_CHIP else ""
 	context.duong = e(gm.duong_cua(m))
 	context.json_ld = gm.json_ld(m)
 	# 06/12/2026: đường dẫn mục và các bánh cùng nhóm, để trang bánh có liên kết nội bộ.
-	context.json_ld_duong = gm.json_ld_duong_dan(m)
-	ten_nhom, duong_nhom = gm.TRANG_NHOM.get(m.get("nguon"), gm.TRANG_NHOM[gm.NGUON_MUA])
+	context.json_ld_duong = gm.json_ld_duong_dan(m, nhan=nhan)
+	ten_nhom, duong_nhom = gm.nhom_cua(m, nhan)
+	context.ten_nhom = e(ten_nhom)
 	context.ten_nhom_cha = e(ten_nhom) if duong_nhom != "/" else ""
 	context.duong_nhom_cha = e(duong_nhom)
+	context.chu_trang_chu = e(gm.chu(nhan, "mon725_trang_chu"))
+	context.chu_duong_dan = e(gm.chu(nhan, "mon725_duong_dan"))
+	context.chu_nut_dat = e(gm.chu(nhan, "mon725_nut_dat"))
 	context.cung_nhom = [{"ten": e(x["ten"]), "duong": e(x["duong"]), "anh": e(x["anh"])} for x in gm.cung_nhom(ds, m)]
 	context.chan_trang = trang_khach.chan_trang_html(
 		don_web.PHAP_NHAN, don_web.lien_he(), noi_dung_web.chinh_sach_dang_hien())

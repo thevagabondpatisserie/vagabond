@@ -296,8 +296,29 @@ def json_ld(m, goc=GOC):
 
 
 # 06/12/2026: trang cấp trên của trang một bánh, cho đường dẫn mục và liên kết nội bộ.
-TRANG_NHOM = {NGUON_MUA: ("Bánh theo mùa", "/in-season"), NGUON_DAC_BIET: ("Đặc biệt tuần này", "/")}
+# Mọi chữ khách thấy trên trang /mon nằm trong sổ nhãn (chu-mac-dinh.json, khoá mon725_*,
+# nhóm Chi tiết bánh), Marketing sửa ở Biên tập web (luật 2b.20, Codex #663).
+TRANG_NHOM = {NGUON_MUA: ("mon725_nhom_mua", "/in-season"), NGUON_DAC_BIET: ("mon725_nhom_tuan", "/")}
+KHOA_CHIP = {NGUON_MUA: "mon725_chip_mua", NGUON_DAC_BIET: "mon725_chip_tuan"}
+KHOA_TINH_TRANG = {CON: "mon725_con", HET: "mon725_het", DAT_TRUOC: "mon725_sap_mo"}
 TRAN_CUNG_NHOM = 8
+
+
+def chu(nhan, khoa):
+	"""THUẦN: chữ của một khoá sổ nhãn trang /mon. nhan là bộ đã xuất bản
+	(noi_dung_web.nhan_cong_khai, đã điền mặc định); thiếu khoá thì lấy mặc định
+	trong sổ, để trang không bao giờ hiện chữ rỗng."""
+	v = (nhan or {}).get(khoa)
+	if isinstance(v, str) and v.strip():
+		return v.strip()
+	from vagabond import noi_dung_web
+	return noi_dung_web.NHAN[khoa]["mac_dinh"]
+
+
+def nhom_cua(m, nhan=None):
+	"""THUẦN: (tên mục cha, đường mục cha) của trang một bánh, tên theo sổ nhãn."""
+	khoa, duong = TRANG_NHOM.get(m.get("nguon"), TRANG_NHOM[NGUON_MUA])
+	return chu(nhan, khoa), duong
 
 
 def la_trang_chinh(m):
@@ -326,12 +347,13 @@ def _ld(d):
 	return json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
 
 
-def json_ld_duong_dan(m, goc=GOC):
+def json_ld_duong_dan(m, goc=GOC, nhan=None):
 	"""THUẦN (06/12/2026): dữ liệu BreadcrumbList của trang /mon/<mã>:
-	Trang chủ > nhóm của bánh > tên bánh, để Google hiện đường dẫn mục trên kết quả."""
-	ten_nhom, duong_nhom = TRANG_NHOM.get(m.get("nguon"), TRANG_NHOM[NGUON_MUA])
+	Trang chủ > nhóm của bánh > tên bánh, để Google hiện đường dẫn mục trên kết quả.
+	Tên mục cùng nguồn sổ nhãn với đường dẫn khách thấy."""
+	ten_nhom, duong_nhom = nhom_cua(m, nhan)
 	goc = goc.rstrip("/")
-	muc = [("Trang chủ", goc + "/"), (ten_nhom, goc + duong_nhom), (chu_google(m["ten"]), duong_cua(m, goc))]
+	muc = [(chu(nhan, "mon725_trang_chu"), goc + "/"), (ten_nhom, goc + duong_nhom), (chu_google(m["ten"]), duong_cua(m, goc))]
 	if duong_nhom == "/":
 		muc.pop(1)
 	return _ld({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
@@ -349,11 +371,13 @@ def ds_mua_ld(ds, goc=GOC):
 		for i, m in enumerate(ds)]}
 
 
-def chu_tinh_trang(m):
+def chu_tinh_trang(m, nhan=None):
+	"""THUẦN: chữ tình trạng trên trang /mon, theo sổ nhãn (v725, Codex #663)."""
 	if m["con"] == DAT_TRUOC and m.get("tu_luc"):
 		t = m["tu_luc"]
-		return "Mở đặt từ %s:%s ngày %s/%s" % (t[11:13], t[14:16], t[8:10], t[5:7])
-	return CHU_CON[m["con"]]
+		mau = chu(nhan, "mon725_mo_dat")
+		return mau.replace("{gio}", "%s:%s" % (t[11:13], t[14:16])).replace("{ngay}", "%s/%s" % (t[8:10], t[5:7]))
+	return chu(nhan, KHOA_TINH_TRANG[m["con"]])
 
 
 def tim(ds, ma):

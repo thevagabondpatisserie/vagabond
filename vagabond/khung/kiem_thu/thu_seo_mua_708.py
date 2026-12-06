@@ -168,7 +168,7 @@ def _giu_trang_mon():
 	# v725 (06/12/2026) đổi luật này: thêm đúng hai mục, đường dẫn mục và bánh cùng nhóm (xem thu_seo_noel_725).
 	dung("v725: chỉ thêm đường dẫn mục và mục bánh cùng nhóm", than.count("<section") == 1 and 'class="mon-cung"' in than
 		and than.count("<nav") == 1 and 'class="mon-duong"' in than and than.count("<h2") == 1 and than.count("<p ") == 2)
-	dung("thân trang vẫn đủ tên, giá, tình trạng, mô tả, nút đặt", all(x in than for x in ("<h1>{{ ten }}</h1>", "{{ gia }}", "{{ tinh_trang }}", "{{ mo_ta }}", "Đặt bánh trên trang của tiệm")))
+	dung("thân trang vẫn đủ tên, giá, tình trạng, mô tả, nút đặt", all(x in than for x in ("<h1>{{ ten }}</h1>", "{{ gia }}", "{{ tinh_trang }}", "{{ mo_ta }}", "{{ chu_nut_dat }}")))
 
 
 @ca("v708 /in-season/<bánh>: title, description riêng theo bánh, canonical về /mon/<mã>")

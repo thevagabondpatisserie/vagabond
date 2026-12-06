@@ -126,7 +126,7 @@ def _in_season():
 	la("mùa chưa có bánh: không in khối rỗng", kieu(_seo_banh("/in-season", [])), ["Bakery", "WebSite"])
 
 
-def _dung_trang(ma, ds):
+def _dung_trang(ma, ds, nhan=None):
 	"""Gọi get_context của www/mon.py như Frappe gọi, với danh sách giả."""
 	import importlib.util
 
@@ -135,16 +135,20 @@ def _dung_trang(ma, ds):
 	spec = importlib.util.spec_from_file_location("vgb_www_mon_thu", GOC / "vagabond/www/mon.py")
 	md = importlib.util.module_from_spec(spec)
 	spec.loader.exec_module(md)
-	cu = (gm.mon_dua_google, trang_khach.chan_trang_html, getattr(frappe, "form_dict", None))
+	from vagabond import noi_dung_web
+	cu = (gm.mon_dua_google, trang_khach.chan_trang_html, getattr(frappe, "form_dict", None), noi_dung_web.nhan_cong_khai)
 	gm.mon_dua_google = lambda: ds
 	trang_khach.chan_trang_html = lambda *a, **k: ""
 	frappe.form_dict = {"ma": ma}
+	noi_dung_web.nhan_cong_khai = lambda: noi_dung_web.nhan_day_du({"nhan": nhan or {}})
+	if nhan == "hong":
+		noi_dung_web.nhan_cong_khai = lambda: 1 / 0
 	try:
 		ctx = types.SimpleNamespace()
 		md.get_context(ctx)
 		return ctx
 	finally:
-		gm.mon_dua_google, trang_khach.chan_trang_html, frappe.form_dict = cu
+		gm.mon_dua_google, trang_khach.chan_trang_html, frappe.form_dict, noi_dung_web.nhan_cong_khai = cu
 
 
 @ca("v725 trang /mon: đường dẫn mục về trang mùa, mục bánh cùng nhóm, thân trang có câu mô tả thật")
@@ -173,3 +177,32 @@ def _trang():
 	dung("HTML bánh tuần: không có mục bánh cùng nhóm, đường dẫn chỉ có Trang chủ", "mon-cung" not in h.split("<body", 1)[1].split("</style>")[-1] and "Bánh theo mùa" not in h)
 	if "--anh" in sys.argv:
 		Path("/tmp/vgb_mon_725.html").write_text(html)
+
+
+@ca("v725 Codex #663: mọi chữ khách thấy trên trang /mon lấy từ sổ nhãn, Marketing sửa được ở Biên tập web")
+def _nhan_mon():
+	from vagabond import noi_dung_web
+	ds = _ds() + gm.gop_mon([[_b("BASS-THU-6", "Bánh Sắp Mở", 450000, con=gm.DAT_TRUOC, tu_luc="2026-12-20T08:00")]])
+	moi = {k: v for k, v in json.loads((GOC / "vagabond/public/web_order/chu-mac-dinh.json").read_text()).items() if k.startswith("mon725_")}
+	dung("đủ 11 khoá, nhóm Chi tiết bánh", len(moi) == 11 and all(v["nhom"] == "san_pham" for v in moi.values()))
+	sua = {k: "SỬA " + k for k in moi}
+	sua["mon725_mo_dat"] = "Mở lúc {gio}, {ngay}"
+	c = _dung_trang("panettone-thu", ds, sua)
+	la("đường dẫn, tiêu đề mục, nút, chip, tình trạng theo chữ Marketing sửa",
+		(c.chu_trang_chu, c.ten_nhom_cha, c.ten_nhom, c.chu_nut_dat, c.chu_duong_dan, c.nhom, c.tinh_trang),
+		("SỬA mon725_trang_chu", "SỬA mon725_nhom_mua", "SỬA mon725_nhom_mua", "SỬA mon725_nut_dat", "SỬA mon725_duong_dan", "SỬA mon725_chip_mua", "SỬA mon725_con"))
+	la("BreadcrumbList cùng chữ với đường dẫn khách thấy", [x["name"] for x in json.loads(c.json_ld_duong)["itemListElement"]][:2],
+		["SỬA mon725_trang_chu", "SỬA mon725_nhom_mua"])
+	la("bánh tuần: tiêu đề mục và chip theo chữ sửa", (lambda t: (t.ten_nhom, t.nhom))(_dung_trang("BADB-THU-1", ds, sua)), ("SỬA mon725_nhom_tuan", "SỬA mon725_chip_tuan"))
+	la("sắp mở đặt: chữ sửa, máy điền giờ và ngày", _dung_trang("BASS-THU-6", ds, sua).tinh_trang, "Mở lúc 08:00, 20/12")
+	la("hết hàng: chữ sửa", gm.chu_tinh_trang(dict(gm.tim(ds, "BASS-THU-8"), con=gm.HET), noi_dung_web.nhan_day_du({"nhan": sua})), "SỬA mon725_het")
+	r = _dung_trang("panettone-thu", ds, {"mon725_trang_chu": "   "})
+	la("ô để trống: chữ mặc định", (r.chu_trang_chu, r.tinh_trang, r.nhom), ("Trang chủ", "Đang nhận đặt", "Theo mùa"))
+	h = _dung_trang("BASS-THU-6", ds, "hong")
+	la("sổ nhãn đọc hỏng: trang vẫn dựng bằng chữ mặc định", (h.chu_nut_dat, h.tinh_trang), ("Đặt bánh trên trang của The Vagabond", "Mở đặt từ 08:00 ngày 20/12"))
+	mau = (GOC / "vagabond/www/mon.html").read_text()
+	than = mau.split("<body", 1)[1]
+	import re
+	chu_tran = [x.strip() for x in re.findall(r">([^<>{}%]+)<", than) if x.strip() and x.strip() not in ("/",)]
+	la("thân mẫu không còn chữ viết thẳng", chu_tran, [])
+	dung("aria-label đi qua sổ nhãn", 'aria-label="{{ chu_duong_dan }}"' in than)
