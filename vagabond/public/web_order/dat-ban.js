@@ -99,7 +99,7 @@
     het(tim('tre-bot'), treEm <= 0); het(tim('tre-them'), treEm >= soKhach);
     tim('so-khach').max = String(toiDa()); tim('tre-em').max = String(soKhach);
     const goi = tim('khach-goi');
-    goi.textContent = chuWeb("db630_goi_tiec", "Trên {so} khách, gọi 0931 224 334 để đặt tiệc riêng.", {so: toiDa()});
+    goi.textContent = chuWeb("db630_goi_tiec", "Trên {so} khách, nhắn Zalo cho chúng tôi để đặt tiệc riêng.", {so: toiDa()});
     goi.classList.toggle('db-cham-tran', soKhach >= toiDa());
     tim('khu-vuc').querySelectorAll('[data-khu]').forEach(b => nhan(b, b.getAttribute('data-khu') === khuVuc));
     tim('dip').querySelectorAll('[data-dip]').forEach(b => nhan(b, b.getAttribute('data-dip') === dip));
@@ -123,8 +123,7 @@
     const lien = tim('db-lien'), https = u => /^https:\/\/[^\s/@\\]+(\/|$)/.test(u || '') && !/\s/.test(u);
     const a = (chu, href, ngoai) => { const e = tao('a', '', chu); e.href = href; if (ngoai) { e.target = '_blank'; e.rel = 'noopener'; } lien.append(e); };
     if (https(cauHinh.chi_duong)) a(chuWeb("db630_chi_duong", "Chỉ đường"), cauHinh.chi_duong, 1);
-    const so = String(cauHinh.hotline_so || '').replace(/[^0-9+]/g, '');
-    if (so && cauHinh.hotline) a(chuWeb("db630_goi", "Gọi {so}", {so: cauHinh.hotline}), 'tel:' + so);
+    /* v722 (anh Việt 05/12/2026): web không đưa số điện thoại, chỉ còn Chỉ đường và Nhắn Zalo. */
     if (https(cauHinh.zalo)) a(chuWeb("db630_zalo", "Nhắn Zalo"), cauHinh.zalo, 1);
     lien.hidden = !lien.children.length;
   }
@@ -134,7 +133,7 @@
     cauHinh.khung_gio = Array.isArray(cauHinh.khung_gio) ? cauHinh.khung_gio : [];
     veCuaHang();
     /* v532: câu đóng do marketing soạn, máy chủ đặt sẵn vào data-dong. */
-    if (!cauHinh.bat || !cauHinh.khung_gio.length) { bao(tim('trang-thai').dataset.dong || (chuWeb("dat_ban_b8bab06ff", "Chúng tôi chưa mở nhận đặt bàn online. Gọi 0931 224 334 để được hỗ trợ."))); return; }
+    if (!cauHinh.bat || !cauHinh.khung_gio.length) { bao(tim('trang-thai').dataset.dong || (chuWeb("dat_ban_b8bab06ff", "Chúng tôi chưa mở nhận đặt bàn online. Nhắn Zalo cho chúng tôi để được hỗ trợ."))); return; }
     veNgay();
     const dau = [...tim('ngay-dai').querySelectorAll('[data-ngay]')].find(b => b.getAttribute('data-het') !== '1');
     ngay = dau ? dau.getAttribute('data-ngay') : cauHinh.hom_nay;

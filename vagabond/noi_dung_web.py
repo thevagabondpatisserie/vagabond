@@ -117,9 +117,9 @@ NHAN = {
     "dat_ban_mo_ta": {"ten": "Đặt bàn: đoạn mô tả",
                       "mac_dinh": "Chọn ngày, giờ và số người. Chúng tôi sẽ liên hệ xác nhận chỗ; gửi yêu cầu chưa đồng nghĩa đã giữ được bàn."},
     "dat_ban_dong": {"ten": "Đặt bàn: câu hiện khi tiệm chưa mở nhận đặt bàn online",
-                     "mac_dinh": "Chúng tôi chưa mở nhận đặt bàn online. Gọi 0931 224 334 để được hỗ trợ."},
+                     "mac_dinh": "Chúng tôi chưa mở nhận đặt bàn online. Nhắn Zalo cho chúng tôi để được hỗ trợ."},
     "dat_ban_nut": {"ten": "Đặt bàn: chữ trên nút gửi", "mac_dinh": "Gửi yêu cầu đặt bàn"},
-    "dat_ban_ho_tro": {"ten": "Đặt bàn: câu trước số điện thoại hỗ trợ", "mac_dinh": "Cần hỗ trợ ngay?"},
+    "dat_ban_ho_tro": {"ten": "Đặt bàn: câu trước nút Zalo hỗ trợ", "mac_dinh": "Cần hỗ trợ ngay?"},
     # v715 (anh Việt 04/12/2026): tiêu đề và mô tả hiện trên Google của từng trang, Marketing sửa được.
     # Mô tả nên dài 70 tới 160 ký tự. Khách vào trang không thấy các chữ này.
     "seo_td_trang_chu": {"ten": "Google: tiêu đề Trang chủ", "nhom": "seo", "mac_dinh": "The Vagabond Pâtisserie · Tiệm bánh ngọt thủ công tại Sài Gòn"},

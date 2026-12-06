@@ -40,18 +40,18 @@ html body .bar .go .vt-so{
   display:grid;place-items:center;color:var(--vt-ink);font:600 15px/1 var(--sans,sans-serif);letter-spacing:0;
 }
 
-/* Khung chọn bánh có nút gọi: một vành chung bao viên chữ và nút gọi tròn 48px.
-   Nút gọi đóng vai mặt trăng nên viên chữ không có mặt trăng riêng. */
-html body .cta:has(>a.tel)>button.btn:not(.btn-xs){min-height:58px;padding:0 70px 0 22px}
-html body .cta:has(>a.tel)>button.btn:not(.btn-xs)::before{right:62px}
-html body .cta:has(>a.tel)>button.btn:not(.btn-xs)::after{display:none}
-html body .cta>a.tel{
+/* Khung chọn bánh có nút hỗ trợ: một vành chung bao viên chữ và nút tròn 48px. Nút đóng vai
+   mặt trăng nên viên chữ không có mặt trăng riêng. v722: nút gọi điện đổi thành nút Zalo
+   (anh Việt 05/12/2026 không đưa số điện thoại lên web), đĩa trắng để logo Zalo gốc rõ màu. */
+html body .cta:has(>a.ho-tro)>button.btn:not(.btn-xs){min-height:58px;padding:0 70px 0 22px}
+html body .cta:has(>a.ho-tro)>button.btn:not(.btn-xs)::before{right:62px}
+html body .cta:has(>a.ho-tro)>button.btn:not(.btn-xs)::after{display:none}
+html body .cta>a.ho-tro{
   position:relative;z-index:1;align-self:center;flex:0 0 48px;width:48px;height:48px;min-height:48px;
-  margin-left:-63px;margin-right:5px;border:0;border-radius:50%;background:var(--vt-xanh);display:grid;place-items:center;
+  margin-left:-63px;margin-right:5px;border:0;border-radius:50%;background:#fff;display:grid;place-items:center;
 }
-html body .cta>a.tel svg{width:20px;height:20px;stroke:var(--vt-ink);fill:none;stroke-width:1.7}
-html body .sheet.mua .cta>a.tel{background:var(--amber,#DB7E2A)}
-html body .sheet.mua .cta:has(>a.tel)>button.btn{border-color:var(--amber,#DB7E2A)}
+html body .cta>a.ho-tro img{width:30px;height:30px;border-radius:8px;display:block}
+html body .sheet.mua .cta:has(>a.ho-tro)>button.btn{border-color:var(--amber,#DB7E2A)}
 
 /* ---------- 2. Nút phụ: viên viền xanh mờ, nền xanh 6%, chữ xanh in hoa ---------- */
 html body :is(.cart-add,.sua-gio,.huong-size,.td-them,.ctr-nut-vien,.vsk-rong a,nav.dich-vu a){
@@ -74,6 +74,10 @@ html body nav.dich-vu a{position:relative;display:inline-flex;align-items:center
 html body nav.dich-vu a{isolation:isolate;border-color:transparent;background:transparent}
 html body nav.dich-vu a::before{content:"";position:absolute;z-index:-1;inset:6px 0;border:1px solid rgba(79,219,242,.5);border-radius:999px;background:rgba(79,219,242,.06)}
 html body nav.dich-vu a:hover::before{background:rgba(79,219,242,.12)}
+/* v722 (ảnh anh Việt 05/12/2026): vòng báo đang chọn của thao-tac.css vẽ quanh vùng bấm 44 px,
+   lệch khỏi viên nhìn thấy 32 px nên thành hai vòng lồng nhau. Nay vòng nằm sát mép viên. */
+html body nav.dich-vu a:focus-visible{outline:none}
+html body nav.dich-vu a:focus-visible::before{border:2px solid var(--vt-xanh);background:rgba(79,219,242,.12)}
 /* Áp dụng mã: viên xanh đặc, chữ INK, quầng đen rồi xanh. */
 html body button.btn-xs{
   border:0;border-radius:999px;background:var(--vt-xanh);color:var(--vt-ink);
@@ -160,8 +164,8 @@ html body aside.kenh-noi.thu .kenh-bang{display:none}
 /* Luật cũ ".cta .btn:not(.btn-md):not(.btn-lg):not(.btn-xs)" (thao-tac.css) có độ ưu tiên
    cao hơn nhóm :is ở trên, nên nút trong thanh .cta phải nhắc lại hình viên tròn. */
 html body .cta button.btn:not(.btn-md):not(.btn-lg):not(.btn-xs){border-radius:999px;min-height:52px;padding:0 60px 0 22px;letter-spacing:var(--nut-gian,.06em);font-size:var(--nut-chu,16px)}
-html body .cta:has(>a.tel)>button.btn:not(.btn-md):not(.btn-lg):not(.btn-xs){min-height:58px;padding:0 70px 0 22px}
-html body .cta>a.tel:not(.x){border-radius:50%;width:48px;min-height:48px;flex:0 0 48px}
+html body .cta:has(>a.ho-tro)>button.btn:not(.btn-md):not(.btn-lg):not(.btn-xs){min-height:58px;padding:0 70px 0 22px}
+html body .cta>a.ho-tro:not(.x){border-radius:50%;width:48px;min-height:48px;flex:0 0 48px}
 
 /* ---------- 6. Tab Tại quầy gọn vùng đầu (v667, anh Việt 17/11/2026) ----------
    Chọn cửa hàng bằng thanh gạt, một dòng nhãn, ô tìm có nút kính lúp tròn,

@@ -3,7 +3,7 @@
    Chép luật từ khoi.js, cua-hang.js, kenh-noi.js, chuyen-muc.js của trang cũ;
    chữ người soạn luôn là chữ (Vue tự thoát), ảnh và link qua chuẩn hoá. */
 import {h, reactive} from '../lib/vue.esm-browser.prod.js';
-import {ND, t, chonKhoi, telChu, telSo} from '../kho/chu.js';
+import {ND, t, chonKhoi} from '../kho/chu.js';
 import {ghi} from '../kho/api.js';
 import {BieuTuong} from './bieu-tuong.js';
 import {laMienSach, diaChiMan, hrefMan} from './duong-sach.js';
@@ -616,4 +616,3 @@ export const ChuyenMuc = {
   }
 };
 
-export {telChu, telSo};

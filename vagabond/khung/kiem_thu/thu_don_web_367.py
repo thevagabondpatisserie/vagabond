@@ -1562,7 +1562,8 @@ RA({cs:EL('#fChinhSach').innerHTML, doc:EL('#docChinhSach').innerHTML, lh:EL('#f
 	dung("có đường dẫn chính sách bảo mật", 'href="/chinh-sach-bao-mat"' in r["cs"])
 	dung("bỏ đường dẫn javascript:", "javascript" not in r["cs"])
 	dung("dưới ô đồng ý có link đọc chính sách", "/chinh-sach-bao-mat" in r["doc"])
-	dung("liên hệ từ cấu hình", "tel:0931224334" in r["lh"])
+	# v722 (anh Việt 05/12/2026): web không đưa số điện thoại, cấu hình có số cũng không in ra.
+	dung("liên hệ không có số điện thoại", "tel:" not in r["lh"] and "0931" not in r["lh"])
 	dung("dòng giá nói ngưỡng miễn phí", "1.000.000 đ" in r["phi"])
 
 

@@ -1,19 +1,17 @@
 /* Khuôn giao diện trang đặt bánh bản Vue. Thẻ, lớp, id CHÉP từ banh.html
    bản Rocca (a20e85054) để CSS đã duyệt áp y nguyên. Sửa giao diện thì sửa ở
    đây và so ảnh với bản cũ ở 390, 1440, 320 trước khi bàn giao. */
-const GOI = 'M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z';
 
 export const MAU = `
 <header><div class="wrap hd">
   <div class="hd-left"><a :href="hm('#/')" @click.prevent="nav('#/')" :aria-label="t('dat_banh_86376d53a','Về trang chủ')"><img class="logo" :src="LOGO" :alt="t('dat_banh_913466c0d','The Vagabond Pâtisserie')"></a></div>
-  <a class="hd-phone" :href="'tel:'+telSo()"><svg viewBox="0 0 24 24"><path d="${GOI}"/></svg>{{ telChu() }}</a>
   <nav class="dich-vu" :aria-label="t('dat_banh_2c5093996','Dịch vụ')"><a href="/dat-ban">{{ t('nut_dat_ban','Đặt bàn') }}</a><a href="/banh-si">{{ t('nut_khach_si','Khách sỉ') }}</a><a href="/thanh-vien">{{ t('nut_thanh_vien','Thành viên') }}</a></nav>
 </div></header>
 
 <div id="noi-dung-marketing" data-vgb-vi-tri="dau_trang" :aria-label="t('dat_banh_f4a541343','Lời chào từ chúng tôi')"><khoi-noi-dung vi-tri="dau_trang"/></div>
 <div id="danh-muc-banh" tabindex="-1"></div>
 <p class="ngay-ban" id="ngayBan">{{ ngayBan }}</p>
-<vanh-nghieng :muc="mucVanh" :dang="tab" @chon="go"/>
+<menu-muc :muc="mucVanh" :dang="tab" :logo="LOGO" :href="hm" @chon="go"/>
 
 <section class="wrap" id="uu_dai" :hidden="tab!=='uu_dai'"><header class="sec-head"><h1 class="h1">{{ t('tab_uu_dai','Ưu đãi') }}</h1></header><chuyen-muc v-if="tab==='uu_dai'" loai="uu_dai"/></section>
 <section class="wrap" id="tiec" :hidden="tab!=='tiec'"><ve-su-kien v-if="tab==='tiec'"/></section>
@@ -25,7 +23,7 @@ export const MAU = `
   <div class="noi-dung-theo-tab" data-vgb-vi-tri="season"><khoi-noi-dung vi-tri="season"/></div>
   <section class="wrap">
     <div class="mua-hd">
-      <div class="meta"><span class="num" id="muaSo"><span>{{ t('dat_banh_323acda9d','00 / In season') }}</span></span></div>
+      <div class="meta"><span class="num" id="muaSo"><span>{{ t('dat_banh_323acda9d','00 / Đặt bánh của mùa') }}</span></span></div>
       <h1 class="h1" id="muaTen">{{ S.MUA.ten_mua || t('dat_banh_d7e8f3298','Hàng theo mùa') }}</h1>
       <div class="mua-han" id="muaHan">{{ kho.hanMua.value }}</div>
       <div class="mua-luat" id="muaLuat" v-if="kho.luatTabMua.value">{{ kho.luatTabMua.value }}</div>
@@ -52,7 +50,7 @@ export const MAU = `
   <div class="noi-dung-theo-tab" data-vgb-vi-tri="store"><khoi-noi-dung vi-tri="store"/></div>
   <section class="wrap">
     <div class="store-hd">
-      <div class="meta"><span class="num"><span>{{ t('dat_banh_289234b8c','00 / Tại quầy') }}</span></span><span id="storeLuc">{{ S.STORE.cap_nhat ? t('dat_banh_8f92d9663','Cập nhật') + ' ' + String(S.STORE.cap_nhat).slice(11,16) : '' }}</span></div>
+      <div class="meta"><span class="num"><span>{{ t('dat_banh_289234b8c','00 / Giao bánh tại tiệm') }}</span></span><span id="storeLuc">{{ S.STORE.cap_nhat ? t('dat_banh_8f92d9663','Cập nhật') + ' ' + String(S.STORE.cap_nhat).slice(11,16) : '' }}</span></div>
       <h1 class="h1"><tieu-de-muc vi-tri="store" :dong="['Bánh trên tủ','tại quầy']"/></h1>
     </div>
     <div id="storeBody">
@@ -108,8 +106,8 @@ export const MAU = `
       <template v-else-if="S.storeDaTai || S.storeLoi">{{ t('quay_rong','Chưa có dữ liệu tại điểm bán. Quý khách thử tải lại hoặc liên hệ chúng tôi.') }}<button class="cm-nut" @click="kho.napQuay()">{{ t('tai_lai_quay','Tải lại danh sách') }}</button></template>
     </div>
     <div class="store-note">{{ t('dat_banh_3e8df5af5','Số bánh cập nhật theo từng hoá đơn tại quầy. Muốn giữ bánh thì nhắn') }}
-      <a v-if="mxh('messenger','https://m.me/thevagabond.saigon')" :href="mxh('messenger','https://m.me/thevagabond.saigon')" target="_blank">{{ t('dat_banh_68074b808','Messenger') }}</a> {{ t('dat_banh_bd0762c0f','hoặc gọi') }}
-      <a :href="'tel:'+telSo()">{{ telChu() }}</a>{{ t('dat_banh_499d32a3f',', chúng tôi để riêng cho quý khách tới lấy.') }}</div>
+      <a v-if="mxh('messenger','https://m.me/thevagabond.saigon')" :href="mxh('messenger','https://m.me/thevagabond.saigon')" target="_blank">{{ t('dat_banh_68074b808','Messenger') }}</a> {{ t('mm_hoac_zalo','hoặc') }}
+      <a :href="zaloTiem()" target="_blank" rel="noopener">{{ t('nut_zalo','Zalo') }}</a>{{ t('dat_banh_499d32a3f',', chúng tôi để riêng cho quý khách tới lấy.') }}</div>
   </section>
 </main>
 
@@ -140,7 +138,7 @@ export const MAU = `
     <div class="empty" id="empty-today" :style="{display: (theHomNay.length || !S.tonNapXong) ? 'none' : 'block'}">
       <div class="big">{{ t('dat_banh_b69d165f8','Hôm nay đã hết bánh') }}</div>
       <p>{{ t('dat_banh_2da45f7bd','Bánh ra lò mỗi sáng và thường hết trong ngày.') }}</p>
-      <button class="btn" @click="go('order')">{{ t('dat_banh_5e7da44cb','Đặt bánh trước') }}</button>
+      <button class="btn" @click="go('order')">{{ t('dat_banh_5e7da44cb','Đặt bánh ổ trước') }}</button>
     </div>
   </div>
 </main>
@@ -154,7 +152,7 @@ export const MAU = `
   <div class="wrap">
     <div class="sec"><span class="n"><span>{{ t('dat_banh_6dcd4ce23','A') }}</span></span><h3><span>{{ t('dat_banh_41d54a1aa','Ngày nhận bánh') }}</span></h3><i class="rule"></i></div>
     <div class="rail" id="rail"><button v-for="d in kho.ngayRailDatTruoc.value" :key="d.i" class="day" :class="{on: d.on, best: d.best, off: d.off}" @click="kho.pick(d.i)"><span>{{ d.ten }}</span><b>{{ d.ngay }}</b></button></div>
-    <div class="note hom-nay-goi"><a :href="hm('#/')" @click.prevent="nav('#/')">{{ t('can_banh_hom_nay','Cần bánh hôm nay? Xem tab Có sẵn hôm nay') }} →</a></div>
+    <div class="note hom-nay-goi"><a :href="hm('#/')" @click.prevent="nav('#/')">{{ t('can_banh_hom_nay','Cần bánh hôm nay? Xem mục Bánh ổ hôm nay') }} →</a></div>
     <div class="sec"><span class="n"><span>{{ t('dat_banh_ae4f281df','B') }}</span></span><h3><span>{{ t('dat_banh_722864cac','Khung giờ nhận') }}</span></h3><i class="rule"></i></div>
     <div class="rail" id="slots"><button v-for="k in kho.khungRail.value" :key="k.i" class="slot" :class="{on: k.on, off: k.off}" @click="kho.pickSlot(k.i)" :disabled="k.off" :aria-disabled="k.off ? 'true' : null">{{ k.t }}</button></div>
     <div class="note" id="orderNote"><dong-chu :phan="kho.ghiChuDatTruoc.value"/></div>
@@ -515,7 +513,7 @@ export const MAU = `
 
     <div class="cta">
       <button class="btn" id="sm-cta" :disabled="!!muaXem.z.het" @click="themTuMua()">{{ muaXem.z.het ? t('dat_banh_a6001ad7a','Hết hàng') : t('dat_banh_34d469c70','Thêm vào giỏ · {gia_tri_a}',{gia_tri_a: tienTom(kho.tienNutMua.value)}) }}</button>
-      <a class="tel" :aria-label="t('goi_ho_tro_dat_banh','Gọi hỗ trợ đặt bánh')" :href="'tel:'+telSo()"><svg viewBox="0 0 24 24"><path d="${GOI}"/></svg></a>
+      <a class="ho-tro" :aria-label="t('zalo_ho_tro_dat_banh','Nhắn Zalo hỗ trợ đặt bánh')" :href="zaloTiem()" target="_blank" rel="noopener"><img src="/assets/vagabond/web_order/logo-kenh/zalo.png" alt="" width="30" height="30"></a>
     </div>
   </div>
   </template>
@@ -582,7 +580,7 @@ export const MAU = `
 
     <div class="cta">
       <button class="btn" id="s-cta" @click="themVaoGio()">{{ S.dongDangSua >= 0 ? t('luu_banh','Lưu thay đổi') : t('dat_banh_34d469c70','Thêm vào giỏ · {gia_tri_a}',{gia_tri_a: tienTom(kho.tienNutThem.value)}) }}</button>
-      <a class="tel" :aria-label="t('goi_ho_tro_dat_banh','Gọi hỗ trợ đặt bánh')" :href="'tel:'+telSo()"><svg viewBox="0 0 24 24"><path d="${GOI}"/></svg></a>
+      <a class="ho-tro" :aria-label="t('zalo_ho_tro_dat_banh','Nhắn Zalo hỗ trợ đặt bánh')" :href="zaloTiem()" target="_blank" rel="noopener"><img src="/assets/vagabond/web_order/logo-kenh/zalo.png" alt="" width="30" height="30"></a>
     </div>
   </div>
   </template>
@@ -596,7 +594,7 @@ export const MAU = `
     <div class="hs-luoi" id="hs-luoi"><div class="hs-o" v-for="(z, i) in HUONG_SIZE" :key="z.cm"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><line v-for="l in kho.T.duongCat(z.lat)" :key="l.x2 + ',' + l.y2" x1="50" y1="50" :x2="l.x2" :y2="l.y2"/></svg>
       <div class="hs-so">{{ t('huong_size_so','Size {so}',{so: i + 1}) }}</div><div class="hs-cm">Ø {{ z.cm }} cm</div>
       <div class="hs-mieng">{{ t('huong_size_mieng','{so} miếng',{so: z.mieng}) }}</div><div class="hs-nguoi">{{ t('huong_size_nguoi','{so} người',{so: z.nguoi}) }}</div></div></div>
-    <p class="hs-meo">{{ t('huong_size_meo','Tiệc đông người hoặc ăn thay bữa thì chọn lớn hơn một size. Chưa chắc thì gọi 0931 224 334, chúng tôi tư vấn ngay.') }}</p>
+    <p class="hs-meo">{{ t('huong_size_meo','Tiệc đông người hoặc ăn thay bữa thì chọn lớn hơn một size. Chưa chắc thì nhắn Zalo, chúng tôi tư vấn ngay.') }}</p>
     <button type="button" class="btn hs-ok" @click="dongHuongSize"><span>{{ t('huong_size_ok','Đã hiểu, chọn size') }}</span></button>
   </div>
 </div>

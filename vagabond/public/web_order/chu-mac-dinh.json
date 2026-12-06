@@ -300,9 +300,9 @@
     "nhieu_dong": true
   },
   "dat_banh_04267831d": {
-    "ten": "Size này chỉ còn nhận {gia_tri_a} bánh trong 3 ngày tới. Cần nhiều hơn quý khách gọi 0931 224 334",
+    "ten": "Size này chỉ còn nhận {gia_tri_a} bánh trong 3 ngày tới. Cần nhiều hơn quý khách nhắn Zalo cho chúng tôi",
     "nhom": "dat_banh",
-    "mac_dinh": "Size này chỉ còn nhận {gia_tri_a} bánh trong 3 ngày tới. Cần nhiều hơn quý khách gọi 0931 224 334",
+    "mac_dinh": "Size này chỉ còn nhận {gia_tri_a} bánh trong 3 ngày tới. Cần nhiều hơn quý khách nhắn Zalo cho chúng tôi",
     "nhieu_dong": true
   },
   "dat_banh_9bebfe783": {
@@ -1002,9 +1002,9 @@
     "nhieu_dong": true
   },
   "dat_banh_5faac70d7": {
-    "ten": "phần. Cần nhiều hơn quý khách gọi 0931 224 334",
+    "ten": "phần. Cần nhiều hơn quý khách nhắn Zalo cho chúng tôi",
     "nhom": "dat_banh",
-    "mac_dinh": "phần. Cần nhiều hơn quý khách gọi 0931 224 334",
+    "mac_dinh": "phần. Cần nhiều hơn quý khách nhắn Zalo cho chúng tôi",
     "nhieu_dong": true
   },
   "dat_banh_cf8a493c0": {
@@ -1116,9 +1116,9 @@
     "nhieu_dong": true
   },
   "dat_ban_b8bab06ff": {
-    "ten": "Chúng tôi chưa mở nhận đặt bàn online. Gọi 0931 224 334 để được hỗ trợ.",
+    "ten": "Chúng tôi chưa mở nhận đặt bàn online. Nhắn Zalo cho chúng tôi để được hỗ trợ.",
     "nhom": "dat_ban",
-    "mac_dinh": "Chúng tôi chưa mở nhận đặt bàn online. Gọi 0931 224 334 để được hỗ trợ.",
+    "mac_dinh": "Chúng tôi chưa mở nhận đặt bàn online. Nhắn Zalo cho chúng tôi để được hỗ trợ.",
     "nhieu_dong": true
   },
   "dat_ban_48f698c3f": {
@@ -1188,9 +1188,9 @@
     "nhieu_dong": true
   },
   "thanh_vien_7df724744": {
-    "ten": "Chúng tôi đang hoàn thiện đăng nhập thành viên. Liên hệ 0931 224 334 để tra điểm.",
+    "ten": "Chúng tôi đang hoàn thiện đăng nhập thành viên. Nhắn Zalo cho chúng tôi để tra điểm.",
     "nhom": "thanh_vien",
-    "mac_dinh": "Chúng tôi đang hoàn thiện đăng nhập thành viên. Liên hệ 0931 224 334 để tra điểm.",
+    "mac_dinh": "Chúng tôi đang hoàn thiện đăng nhập thành viên. Nhắn Zalo cho chúng tôi để tra điểm.",
     "nhieu_dong": true
   },
   "thanh_vien_09fcbe5fb": {
@@ -1230,9 +1230,9 @@
     "nhieu_dong": true
   },
   "thanh_vien_dd4609ef6": {
-    "ten": "Hồ sơ cần được chúng tôi đối chiếu. Gọi 0931 224 334 để được hỗ trợ.",
+    "ten": "Hồ sơ cần được chúng tôi đối chiếu. Nhắn Zalo cho chúng tôi để được hỗ trợ.",
     "nhom": "thanh_vien",
-    "mac_dinh": "Hồ sơ cần được chúng tôi đối chiếu. Gọi 0931 224 334 để được hỗ trợ.",
+    "mac_dinh": "Hồ sơ cần được chúng tôi đối chiếu. Nhắn Zalo cho chúng tôi để được hỗ trợ.",
     "nhieu_dong": true
   },
   "thanh_vien_dd35ada44": {
@@ -1416,15 +1416,15 @@
     "nhieu_dong": true
   },
   "dat_banh_323acda9d": {
-    "ten": "00 / In season",
+    "ten": "00 / Đặt bánh của mùa",
     "nhom": "dat_banh",
-    "mac_dinh": "00 / In season",
+    "mac_dinh": "00 / Đặt bánh của mùa",
     "nhieu_dong": true
   },
   "dat_banh_289234b8c": {
-    "ten": "00 / Tại quầy",
+    "ten": "00 / Giao bánh tại tiệm",
     "nhom": "dat_banh",
-    "mac_dinh": "00 / Tại quầy",
+    "mac_dinh": "00 / Giao bánh tại tiệm",
     "nhieu_dong": true
   },
   "dat_banh_3e8df5af5": {
@@ -1464,9 +1464,9 @@
     "nhieu_dong": true
   },
   "dat_banh_5e7da44cb": {
-    "ten": "Đặt bánh trước",
+    "ten": "Đặt bánh ổ trước",
     "nhom": "dat_banh",
-    "mac_dinh": "Đặt bánh trước",
+    "mac_dinh": "Đặt bánh ổ trước",
     "nhieu_dong": true
   },
   "dat_banh_d0d81dd57": {
@@ -3238,7 +3238,7 @@
   "huong_size_meo": {
     "ten": "Hộp chọn size: lời khuyên",
     "nhom": "dat_banh",
-    "mac_dinh": "Tiệc đông người hoặc ăn thay bữa thì chọn lớn hơn một size. Chưa chắc thì gọi 0931 224 334, chúng tôi tư vấn ngay."
+    "mac_dinh": "Tiệc đông người hoặc ăn thay bữa thì chọn lớn hơn một size. Chưa chắc thì nhắn Zalo, chúng tôi tư vấn ngay."
   },
   "huong_size_ok": {
     "ten": "Hộp chọn size: nút đóng chính",
@@ -3687,9 +3687,9 @@
     "nhieu_dong": true
   },
   "tv6_ly_tao": {
-    "ten": "Chưa tạo được hồ sơ. Gọi 0931 224 334 để được hỗ trợ.",
+    "ten": "Chưa tạo được hồ sơ. Nhắn Zalo cho chúng tôi để được hỗ trợ.",
     "nhom": "thanh_vien",
-    "mac_dinh": "Chưa tạo được hồ sơ. Gọi 0931 224 334 để được hỗ trợ.",
+    "mac_dinh": "Chưa tạo được hồ sơ. Nhắn Zalo cho chúng tôi để được hỗ trợ.",
     "nhieu_dong": true
   },
   "tv6_st_croissant": {
@@ -4061,7 +4061,7 @@
   "db630_goi_tiec": {
     "ten": "Đặt bàn: câu cạnh số khách ({so} là số khách tối đa)",
     "nhom": "dat_ban",
-    "mac_dinh": "Trên {so} khách, gọi 0931 224 334 để đặt tiệc riêng.",
+    "mac_dinh": "Trên {so} khách, nhắn Zalo cho chúng tôi để đặt tiệc riêng.",
     "nhieu_dong": true
   },
   "db630_khach": {
@@ -4098,12 +4098,6 @@
     "ten": "Đặt bàn: nút Chỉ đường",
     "nhom": "dat_ban",
     "mac_dinh": "Chỉ đường",
-    "nhieu_dong": true
-  },
-  "db630_goi": {
-    "ten": "Đặt bàn: nút Gọi ({so} là số điện thoại)",
-    "nhom": "dat_ban",
-    "mac_dinh": "Gọi {so}",
     "nhieu_dong": true
   },
   "db630_zalo": {
@@ -4202,11 +4196,17 @@
     "mac_dinh": "Chọn bánh",
     "nhieu_dong": true
   },
-  "ct630_thuong_hieu": {
-    "ten": "Chân trang: câu giới thiệu dưới logo",
+  "tagline_tiem": {
+    "ten": "Tagline của tiệm (chân trang và đầu bảng chọn mục)",
     "nhom": "dat_banh",
-    "mac_dinh": "Bánh Pháp thủ công ở Sài Gòn.",
+    "mac_dinh": "Nhà sáng tạo bánh ngọt tại Sài Gòn từ 2015",
     "nhieu_dong": true
+  },
+  "nut_zalo": {
+    "ten": "Chữ trên nút và liên kết mở chat Zalo",
+    "nhom": "dat_banh",
+    "mac_dinh": "Zalo",
+    "nhieu_dong": false
   },
   "ct630_mxh": {
     "ten": "Chân trang: nhãn đọc màn hình của hàng mạng xã hội",
@@ -4599,7 +4599,7 @@
   "tkr_giu_ma": {
     "ten": "Thiết kế riêng: Ghi đúng nội dung {ma} để máy nhận ra tiền cọc. Cần hỗ tr...",
     "nhom": "thiet_ke_rieng",
-    "mac_dinh": "Ghi đúng nội dung {ma} để máy nhận ra tiền cọc. Cần hỗ trợ gọi {so}."
+    "mac_dinh": "Ghi đúng nội dung {ma} để máy nhận ra tiền cọc. Cần hỗ trợ, nhắn Zalo cho chúng tôi."
   },
   "tkr_het": {
     "ten": "Thiết kế riêng: Tác phẩm này không còn nhận đặt trên web.",
@@ -4626,20 +4626,10 @@
     "nhom": "banh_si",
     "mac_dinh": "Tài khoản"
   },
-  "bsi_dang_nhap": {
-    "ten": "Bánh sỉ: Đăng nhập sỉ",
-    "nhom": "banh_si",
-    "mac_dinh": "Đăng nhập sỉ"
-  },
   "bsi_dn_tat": {
-    "ten": "Bánh sỉ: Đăng nhập bằng Zalo đang tạm tắt. Gọi Sales để đặt hàng.",
+    "ten": "Bánh sỉ: Đăng nhập bằng Zalo đang tạm tắt. Nhắn Zalo cho Sales để đặt hàng.",
     "nhom": "banh_si",
-    "mac_dinh": "Đăng nhập bằng Zalo đang tạm tắt. Gọi Sales để đặt hàng."
-  },
-  "bsi_dn_tieu_de": {
-    "ten": "Bánh sỉ: Đăng nhập khách sỉ",
-    "nhom": "banh_si",
-    "mac_dinh": "Đăng nhập khách sỉ"
+    "mac_dinh": "Đăng nhập bằng Zalo đang tạm tắt. Nhắn Zalo cho Sales để đặt hàng."
   },
   "bsi_dn_sdt": {
     "ten": "Bánh sỉ: Số Zalo đã đăng ký",
@@ -4682,14 +4672,9 @@
     "mac_dinh": "Đã nhận đăng ký"
   },
   "bsi_dk_cam_on": {
-    "ten": "Bánh sỉ: Cảm ơn {ten}. Sales gọi lại trong một ngày làm việc để gửi bảng giá và mở tài khoản.",
+    "ten": "Bánh sỉ: Cảm ơn {ten}. Sales nhắn Zalo trong một ngày làm việc để gửi bảng giá và mở tài khoản.",
     "nhom": "banh_si",
-    "mac_dinh": "Cảm ơn {ten}. Sales gọi lại trong một ngày làm việc để gửi bảng giá và mở tài khoản."
-  },
-  "bsi_dk_tieu_de": {
-    "ten": "Bánh sỉ: Đăng ký hợp tác",
-    "nhom": "banh_si",
-    "mac_dinh": "Đăng ký hợp tác"
+    "mac_dinh": "Cảm ơn {ten}. Sales nhắn Zalo trong một ngày làm việc để gửi bảng giá và mở tài khoản."
   },
   "bsi_dk_ten": {
     "ten": "Bánh sỉ: Tên quán hoặc công ty",
@@ -4702,14 +4687,14 @@
     "mac_dinh": "Ví dụ: Café Lá Me"
   },
   "bsi_dk_mst": {
-    "ten": "Bánh sỉ: Mã số thuế (để xuất hoá đơn VAT, không bắt buộc)",
+    "ten": "Bánh sỉ: Mã số thuế",
     "nhom": "banh_si",
-    "mac_dinh": "Mã số thuế (để xuất hoá đơn VAT, không bắt buộc)"
+    "mac_dinh": "Mã số thuế"
   },
   "bsi_dk_sdt": {
-    "ten": "Bánh sỉ: Số điện thoại Zalo (dùng để đăng nhập sau này)",
+    "ten": "Bánh sỉ: Số Zalo",
     "nhom": "banh_si",
-    "mac_dinh": "Số điện thoại Zalo (dùng để đăng nhập sau này)"
+    "mac_dinh": "Số Zalo"
   },
   "bsi_dk_loai": {
     "ten": "Bánh sỉ: Loại hình",
@@ -4722,9 +4707,9 @@
     "mac_dinh": "Dự kiến mỗi tuần"
   },
   "bsi_dk_ghi_chu": {
-    "ten": "Bánh sỉ: Ghi chú (không bắt buộc)",
+    "ten": "Bánh sỉ: Ghi chú",
     "nhom": "banh_si",
-    "mac_dinh": "Ghi chú (không bắt buộc)"
+    "mac_dinh": "Ghi chú"
   },
   "bsi_dk_gui": {
     "ten": "Bánh sỉ: Gửi đăng ký",
@@ -4732,29 +4717,14 @@
     "mac_dinh": "Gửi đăng ký"
   },
   "bsi_dk_note": {
-    "ten": "Bánh sỉ: Sales gọi lại trong một ngày làm việc, gửi bảng giá và mở tài khoản.",
+    "ten": "Bánh sỉ: Sales nhắn Zalo trong một ngày làm việc, gửi bảng giá và mở tài khoản.",
     "nhom": "banh_si",
-    "mac_dinh": "Sales gọi lại trong một ngày làm việc, gửi bảng giá và mở tài khoản."
-  },
-  "bsi_meta_trai": {
-    "ten": "Bánh sỉ: Hợp tác",
-    "nhom": "banh_si",
-    "mac_dinh": "Hợp tác"
-  },
-  "bsi_meta_phai": {
-    "ten": "Bánh sỉ: Bánh sỉ",
-    "nhom": "banh_si",
-    "mac_dinh": "Bánh sỉ"
-  },
-  "bsi_tieu_de": {
-    "ten": "Bánh sỉ: Bánh cho quán của quý khách",
-    "nhom": "banh_si",
-    "mac_dinh": "Bánh cho quán của quý khách"
+    "mac_dinh": "Sales nhắn Zalo trong một ngày làm việc, gửi bảng giá và mở tài khoản."
   },
   "bsi_tieu_de_phu": {
-    "ten": "Bánh sỉ: Quán cà phê, khách sạn, nhà hàng",
+    "ten": "Bánh sỉ: Bánh cho quán cà phê, khách sạn, nhà hàng",
     "nhom": "banh_si",
-    "mac_dinh": "Quán cà phê, khách sạn, nhà hàng"
+    "mac_dinh": "Bánh cho quán cà phê, khách sạn, nhà hàng"
   },
   "bsi_vi_sao": {
     "ten": "Bánh sỉ: Vì sao chọn Vagabond",
@@ -4762,29 +4732,24 @@
     "mac_dinh": "Vì sao chọn Vagabond"
   },
   "bsi_ly_do_1": {
-    "ten": "Bánh sỉ: Bảng giá riêng cho từng quán, Sales gửi sau khi gọi lại",
+    "ten": "Bánh sỉ: Bánh chất lượng với tiêu chuẩn khắt khe",
     "nhom": "banh_si",
-    "mac_dinh": "Bảng giá riêng cho từng quán, Sales gửi sau khi gọi lại"
+    "mac_dinh": "Bánh chất lượng với tiêu chuẩn khắt khe"
   },
   "bsi_ly_do_2": {
-    "ten": "Bánh sỉ: Đặt trên web, giao từ ngày thứ ba kể từ ngày đặt",
+    "ten": "Bánh sỉ: Nguyên liệu tuyển lựa từ các vùng tốt nhất trên thế giới",
     "nhom": "banh_si",
-    "mac_dinh": "Đặt trên web, giao từ ngày thứ ba kể từ ngày đặt"
+    "mac_dinh": "Nguyên liệu tuyển lựa từ các vùng tốt nhất trên thế giới"
   },
   "bsi_ly_do_3": {
-    "ten": "Bánh sỉ: Xuất hoá đơn VAT theo mã số thuế",
+    "ten": "Bánh sỉ: Quảng cáo kéo khách cùng The Vagabond trên mọi nền tảng",
     "nhom": "banh_si",
-    "mac_dinh": "Xuất hoá đơn VAT theo mã số thuế"
+    "mac_dinh": "Quảng cáo kéo khách cùng The Vagabond trên mọi nền tảng"
   },
   "bsi_ly_do_4": {
-    "ten": "Bánh sỉ: Thanh toán cuối kỳ cho đối tác lâu năm",
+    "ten": "Bánh sỉ: Thời gian giao bánh linh hoạt",
     "nhom": "banh_si",
-    "mac_dinh": "Thanh toán cuối kỳ cho đối tác lâu năm"
-  },
-  "bsi_goi": {
-    "ten": "Bánh sỉ: Cần hỏi thêm, gọi {so}.",
-    "nhom": "banh_si",
-    "mac_dinh": "Cần hỏi thêm, gọi {so}."
+    "mac_dinh": "Thời gian giao bánh linh hoạt"
   },
   "bsi_khach_si": {
     "ten": "Bánh sỉ: Khách sỉ",
@@ -4792,9 +4757,9 @@
     "mac_dinh": "Khách sỉ"
   },
   "bsi_chua_gia": {
-    "ten": "Bánh sỉ: Sales chưa mở giá món nào cho quý khách. Gọi {so} để Sales gửi bảng giá.",
+    "ten": "Bánh sỉ: Sales chưa mở giá món nào cho quý khách. Nhắn Zalo cho chúng tôi để Sales gửi bảng giá.",
     "nhom": "banh_si",
-    "mac_dinh": "Sales chưa mở giá món nào cho quý khách. Gọi {so} để Sales gửi bảng giá."
+    "mac_dinh": "Sales chưa mở giá món nào cho quý khách. Nhắn Zalo cho chúng tôi để Sales gửi bảng giá."
   },
   "bsi_cuoi_ky": {
     "ten": "Bánh sỉ: Khách sỉ, trả cuối kỳ {so} ngày",
@@ -5072,9 +5037,9 @@
     "mac_dinh": "Đăng xuất"
   },
   "bsi_hd_note": {
-    "ten": "Bánh sỉ: Hoá đơn VAT gửi qua email kế toán của quán. Cần bản in, gọi {so}.",
+    "ten": "Bánh sỉ: Hoá đơn VAT gửi qua email kế toán của quán. Cần bản in, nhắn Zalo cho chúng tôi.",
     "nhom": "banh_si",
-    "mac_dinh": "Hoá đơn VAT gửi qua email kế toán của quán. Cần bản in, gọi {so}."
+    "mac_dinh": "Hoá đơn VAT gửi qua email kế toán của quán. Cần bản in, nhắn Zalo cho chúng tôi."
   },
   "bsi_dang_tai": {
     "ten": "Bánh sỉ: Đang tải...",
@@ -5122,9 +5087,9 @@
     "mac_dinh": "Chưa gửi được đơn. Kiểm tra mạng rồi bấm lại, đơn không bị gửi trùng."
   },
   "bsi_qr_loi": {
-    "ten": "Bánh sỉ: Chưa tạo được mã QR. Gọi Sales để nhận phiếu thanh toán.",
+    "ten": "Bánh sỉ: Chưa tạo được mã QR. Nhắn Zalo cho Sales để nhận phiếu thanh toán.",
     "nhom": "banh_si",
-    "mac_dinh": "Chưa tạo được mã QR. Gọi Sales để nhận phiếu thanh toán."
+    "mac_dinh": "Chưa tạo được mã QR. Nhắn Zalo cho Sales để nhận phiếu thanh toán."
   },
   "bsi_cho_ck": {
     "ten": "Bánh sỉ: Đơn chờ chuyển khoản",
@@ -5272,14 +5237,14 @@
     "mac_dinh": "Trên 200 cái"
   },
   "bsi_dn_chua_mo": {
-    "ten": "Bánh sỉ: Số này chưa được mở đặt sỉ. Đăng ký hợp tác bên dưới, Sales sẽ gọi lại.",
+    "ten": "Bánh sỉ: Số này chưa được mở đặt sỉ. Bấm Đăng ký nhận bảng giá, Sales sẽ nhắn Zalo cho quý khách.",
     "nhom": "banh_si",
-    "mac_dinh": "Số này chưa được mở đặt sỉ. Đăng ký hợp tác bên dưới, Sales sẽ gọi lại."
+    "mac_dinh": "Số này chưa được mở đặt sỉ. Bấm Đăng ký nhận bảng giá, Sales sẽ nhắn Zalo cho quý khách."
   },
   "bsi_dn_doi_chieu": {
-    "ten": "Bánh sỉ: Số này đang gắn với nhiều khách. Gọi Sales để đối chiếu.",
+    "ten": "Bánh sỉ: Số này đang gắn với nhiều khách. Nhắn Zalo cho Sales để đối chiếu.",
     "nhom": "banh_si",
-    "mac_dinh": "Số này đang gắn với nhiều khách. Gọi Sales để đối chiếu."
+    "mac_dinh": "Số này đang gắn với nhiều khách. Nhắn Zalo cho Sales để đối chiếu."
   },
   "bsi_dn_qua_nhieu": {
     "ten": "Bánh sỉ: Đã gửi nhiều mã. Chờ 30 phút rồi thử lại.",
@@ -6687,9 +6652,9 @@
     "nhieu_dong": true
   },
   "can_banh_hom_nay": {
-    "ten": "Dòng dưới lịch Đặt bánh trước",
+    "ten": "Dòng dưới lịch Đặt bánh ổ trước",
     "nhom": "dat_banh",
-    "mac_dinh": "Cần bánh hôm nay? Xem tab Có sẵn hôm nay",
+    "mac_dinh": "Cần bánh hôm nay? Xem mục Bánh ổ hôm nay",
     "nhieu_dong": true
   },
   "tv7_buoc_sdt": {
@@ -7982,7 +7947,7 @@
   "dat_truoc_chi_mai": {
     "ten": "Đặt bánh trước: nhắc khi khách chọn ngày không còn nhận bánh trong giỏ",
     "nhom": "dat_banh",
-    "mac_dinh": "Ngày này không còn nhận bánh đặt trước trong giỏ. Bánh đặt trước nhận trong 3 ngày tới, quý khách chọn ngày còn sáng hoặc gọi 0931 224 334.",
+    "mac_dinh": "Ngày này không còn nhận bánh đặt trước trong giỏ. Bánh đặt trước nhận trong 3 ngày tới, quý khách chọn ngày còn sáng hoặc nhắn Zalo cho chúng tôi.",
     "nhieu_dong": true
   },
   "dat_truoc_ngay_me": {
@@ -7994,7 +7959,7 @@
   "dat_truoc_con_mai": {
     "ten": "Đặt bánh trước: nhắc khi khách chọn quá số còn nhận",
     "nhom": "dat_banh",
-    "mac_dinh": "Size này chỉ còn nhận {gia_tri_a} bánh. Cần nhiều hơn quý khách gọi 0931 224 334",
+    "mac_dinh": "Size này chỉ còn nhận {gia_tri_a} bánh. Cần nhiều hơn quý khách nhắn Zalo cho chúng tôi",
     "nhieu_dong": true
   },
   "dat_truoc_con_mai_ngan": {
@@ -9461,7 +9426,7 @@
   "mv_ngay_ngung": {
     "ten": "Lịch nhận bánh mùa vụ: ngày đã bấm Ngưng nhận",
     "nhom": "dat_banh",
-    "mac_dinh": "Ngày này đã nhận đủ đơn bánh mùa lễ. Quý khách chọn ngày khác hoặc gọi 0931 224 334."
+    "mac_dinh": "Ngày này đã nhận đủ đơn bánh mùa lễ. Quý khách chọn ngày khác hoặc nhắn Zalo cho chúng tôi."
   },
   "mv_ngay_day": {
     "ten": "Lịch nhận bánh mùa vụ: ngày đã gần đủ trần (giữ {so} và {ten})",
@@ -9709,7 +9674,7 @@
   "mv_sl_toi_da": {
     "ten": "Mùa vụ: nhắc trần số lượng mỗi mã trong một đơn ({so})",
     "nhom": "dat_banh",
-    "mac_dinh": "Mỗi đơn trên web nhận tối đa {so} cho mỗi loại bánh, sốt hoặc phụ kiện. Cần nhiều hơn quý khách gọi 0931 224 334"
+    "mac_dinh": "Mỗi đơn trên web nhận tối đa {so} cho mỗi loại bánh, sốt hoặc phụ kiện. Cần nhiều hơn quý khách nhắn Zalo cho chúng tôi"
   },
   "mv_ly_sl": {
     "ten": "Mùa vụ: máy chủ từ chối số lượng vượt trần mỗi mã",
@@ -9720,5 +9685,130 @@
     "ten": "Bánh một cỡ: tiêu đề ô Size bánh dưới giá (kích thước, khẩu phần ghi ở Nội dung bánh)",
     "nhom": "dat_banh",
     "mac_dinh": "Size bánh"
+  },
+  "mm_banh_o_hom_nay": {
+    "ten": "Bảng chọn mục: Bánh ổ hôm nay",
+    "nhom": "dat_banh",
+    "mac_dinh": "Bánh ổ hôm nay"
+  },
+  "mm_dat_banh_o_truoc": {
+    "ten": "Bảng chọn mục: Đặt bánh ổ trước",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đặt bánh ổ trước"
+  },
+  "mm_dat_banh_cua_mua": {
+    "ten": "Bảng chọn mục: Đặt bánh của mùa",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đặt bánh của mùa"
+  },
+  "mm_giao_banh_tai_tiem": {
+    "ten": "Bảng chọn mục: Giao bánh tại tiệm (tab Tại quầy cũ)",
+    "nhom": "dat_banh",
+    "mac_dinh": "Giao bánh tại tiệm"
+  },
+  "mm_nhom_giao_hang": {
+    "ten": "Bảng chọn mục: tên nhóm mua bánh",
+    "nhom": "dat_banh",
+    "mac_dinh": "Giao hàng"
+  },
+  "mm_nhom_trai_nghiem": {
+    "ten": "Bảng chọn mục: tên nhóm còn lại",
+    "nhom": "dat_banh",
+    "mac_dinh": "Trải nghiệm"
+  },
+  "mm_tat_ca_muc": {
+    "ten": "Thanh Đang xem: nút mở bảng chọn mục",
+    "nhom": "dat_banh",
+    "mac_dinh": "Tất cả mục"
+  },
+  "mm_dang_xem": {
+    "ten": "Thanh Đang xem: chữ nhỏ trước số thứ tự",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đang xem"
+  },
+  "mm_chon_muc": {
+    "ten": "Thanh Đang xem: khi chưa ở mục nào",
+    "nhom": "dat_banh",
+    "mac_dinh": "Chọn mục"
+  },
+  "mm_dong": {
+    "ten": "Bảng chọn mục: nút đóng (đọc cho trình đọc màn hình)",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đóng"
+  },
+  "mm_zalo_nhan": {
+    "ten": "Nút Zalo: tên đọc cho trình đọc màn hình",
+    "nhom": "dat_banh",
+    "mac_dinh": "Mở chat Zalo của The Vagabond"
+  },
+  "mm_hoac_zalo": {
+    "ten": "Tại quầy: chữ giữa Messenger và Zalo",
+    "nhom": "dat_banh",
+    "mac_dinh": "hoặc"
+  },
+  "zalo_ho_tro_dat_banh": {
+    "ten": "Nút Zalo tròn cạnh Thêm vào giỏ (đọc cho trình đọc màn hình)",
+    "nhom": "dat_banh",
+    "mac_dinh": "Nhắn Zalo hỗ trợ đặt bánh"
+  },
+  "bsi_dk_sdt_vd": {
+    "ten": "Bánh sỉ: 09xx xxx xxx",
+    "nhom": "banh_si",
+    "mac_dinh": "09xx xxx xxx"
+  },
+  "bsi_dn_chua_tk": {
+    "ten": "Bánh sỉ: Quán chưa có tài khoản?",
+    "nhom": "banh_si",
+    "mac_dinh": "Quán chưa có tài khoản?"
+  },
+  "bsi_the_dk": {
+    "ten": "Bánh sỉ: Đăng ký nhận bảng giá",
+    "nhom": "banh_si",
+    "mac_dinh": "Đăng ký nhận bảng giá"
+  },
+  "bsi_khong_bat_buoc": {
+    "ten": "Bánh sỉ: Không bắt buộc",
+    "nhom": "banh_si",
+    "mac_dinh": "Không bắt buộc"
+  },
+  "bsi_nhom_quan": {
+    "ten": "Bánh sỉ: Về quán",
+    "nhom": "banh_si",
+    "mac_dinh": "Về quán"
+  },
+  "bsi_nhom_lien_he": {
+    "ten": "Bánh sỉ: Liên hệ",
+    "nhom": "banh_si",
+    "mac_dinh": "Liên hệ"
+  },
+  "bsi_dk_sdt_goi_y": {
+    "ten": "Bánh sỉ: Dùng số này để đăng nhập sau này, không cần mật khẩu.",
+    "nhom": "banh_si",
+    "mac_dinh": "Dùng số này để đăng nhập sau này, không cần mật khẩu."
+  },
+  "bsi_dk_mst_vd": {
+    "ten": "Bánh sỉ: Để xuất hoá đơn VAT",
+    "nhom": "banh_si",
+    "mac_dinh": "Để xuất hoá đơn VAT"
+  },
+  "bsi_nhom_nhu_cau": {
+    "ten": "Bánh sỉ: Nhu cầu",
+    "nhom": "banh_si",
+    "mac_dinh": "Nhu cầu"
+  },
+  "bsi_dk_ghi_chu_vd": {
+    "ten": "Bánh sỉ: Món quan tâm, giờ giao mong muốn",
+    "nhom": "banh_si",
+    "mac_dinh": "Món quan tâm, giờ giao mong muốn"
+  },
+  "bsi_the_dn": {
+    "ten": "Bánh sỉ: Đã có tài khoản",
+    "nhom": "banh_si",
+    "mac_dinh": "Đã có tài khoản"
+  },
+  "bsi_hoi_them": {
+    "ten": "Bánh sỉ: Cần hỏi thêm?",
+    "nhom": "banh_si",
+    "mac_dinh": "Cần hỏi thêm?"
   }
 }

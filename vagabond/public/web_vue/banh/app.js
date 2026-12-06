@@ -9,7 +9,7 @@
      #/uu-dai  #/ve-su-kien  #/tuyen-dung    ba chuyên mục (#/tiec cũ mở Vé sự kiện)
      #/tuyen-dung/<mã vị trí>                chi tiết một vị trí (v625) */
 import {createApp, computed, watch, nextTick} from '../lib/vue.esm-browser.prod.js';
-import {ND, t, tMon, napNoiDung, laXemThu, telChu, telSo, mxh, anhWeb, docMoi, apMoi} from '../kho/chu.js';
+import {ND, t, tMon, napNoiDung, laXemThu, zaloTiem, mxh, anhWeb, docMoi, apMoi} from '../kho/chu.js';
 import {doc, ghi} from '../kho/api.js';
 import {taoKho} from './kho-banh.js';
 import {DAYS, NUMS, ADDONS, PAYS, ANH_NEN, HUONG_SIZE, DUNG_CU_DON, THIEP_EP_KIM, ANH_CO, LOGO_TT, kemCho, THIEP_MUA} from './du-lieu.js';
@@ -22,7 +22,7 @@ import {ChanTrang, locChinhSach} from './chan-trang.js';
 import {ThietKeRieng, moTacPham, veDanhSach, dsTacPham} from './thiet-ke-rieng.js';
 import {GoiTaiBan, GoiTaiBanNoi} from './goi-tai-ban.js';
 import {dungQuayHien, tenQuayHaiDong} from './kho-goi-ban.js';
-import {VanhNghieng, xepMuc} from './vanh.js';
+import {MenuMuc, xepMuc, duongMuc} from './menu-muc.js';
 import {VeSuKien, dongSheet as dongSheetVe} from './ve-su-kien.js';
 import {DacBietTuan} from './dac-biet-tuan.js';
 import {GoiYMua} from './goi-y-mua.js';
@@ -70,7 +70,7 @@ export function khoiDong(goc = '#app') {
 
   const app = createApp({
     template: MAU,
-    components: {DongChu, BieuTuong, AnhMon, KhoiNoiDung, TieuDeMuc, KenhNoi, ChuyenMuc, ChanTrang, ThietKeRieng, GoiTaiBan, GoiTaiBanNoi, VanhNghieng, VeSuKien, DacBietTuan, GoiYMua},
+    components: {DongChu, BieuTuong, AnhMon, KhoiNoiDung, TieuDeMuc, KenhNoi, ChuyenMuc, ChanTrang, ThietKeRieng, GoiTaiBan, GoiTaiBanNoi, MenuMuc, VeSuKien, DacBietTuan, GoiYMua},
     setup() {
       const tab = computed(() => S.tab);
       const gioMo = computed(() => S.trang === 'gio');
@@ -82,20 +82,22 @@ export function khoiDong(goc = '#app') {
          Link QR đúng thì vành chỉ còn Tại quầy (menu của đúng quầy đó), khách không
          lạc sang đặt bánh trước; link QR đã in vẫn dùng được, không in lại. */
       const coQr = computed(() => !!(kho.goiBan.G.ban && kho.goiBan.G.ban.ok));
-      /* v658: các mục của Vành nghiêng = các tab đang hiện, cùng điều kiện ẩn hiện
-         của dải tab cũ (In season, Tại quầy, Thiết kế riêng bật tắt theo dữ liệu),
-         xếp theo thứ tự anh Việt duyệt (vanh.js THU_TU_MUC). */
+      /* v722: các mục của bảng chọn mục (menu-muc.js) = các tab đang hiện, cùng điều
+         kiện ẩn hiện như Vành nghiêng v658 (In season, Tại quầy, Thiết kế riêng bật tắt
+         theo dữ liệu), xếp theo thứ tự anh Việt duyệt (menu-muc.js THU_TU_MUC). Tên
+         mục anh Việt đổi 05/12/2026: Bánh ổ hôm nay, Đặt bánh ổ trước, Đặt bánh của
+         mùa, Giao bánh tại tiệm. */
       const mucVanh = computed(() => xepMuc([
-        {tab: 'season', nhan: t('tab_season', 'In season'), hien: !!kho.coMua.value, lop: 'mua'},
-        {tab: 'store', nhan: t('tab_store', 'Tại quầy'), hien: !!(S.storeDaTai || S.storeLoi), lop: 'store'},
+        {tab: 'season', nhan: t('mm_dat_banh_cua_mua', 'Đặt bánh của mùa'), hien: !!kho.coMua.value, lop: 'mua'},
+        {tab: 'store', nhan: t('mm_giao_banh_tai_tiem', 'Giao bánh tại tiệm'), hien: !!(S.storeDaTai || S.storeLoi), lop: 'store'},
         {tab: 'uu_dai', nhan: t('tab_uu_dai', 'Ưu đãi'), hien: true},
         /* Tab Tiệc nâng thành Vé sự kiện (anh Việt chọn A 14/11/2026): luôn hiện, chưa có sự kiện thì mời theo dõi tiệm. */
         {tab: 'tiec', nhan: t('tab_ve_su_kien', 'Vé sự kiện'), hien: true, moi: true},
         /* v667: Đặc biệt tuần này, chỉ hiện khi có đợt đang hiện (trình biên tập, thẻ Cuối tuần). */
         {tab: 'dac_biet', nhan: t('tab_dac_biet', 'Đặc biệt tuần này'), hien: !!kho.dotDbt.value},
         {tab: 'tuyen_dung', nhan: t('tab_tuyen_dung', 'Tuyển dụng'), hien: true},
-        {tab: 'today', nhan: t('tab_today', 'Có sẵn hôm nay'), hien: true},
-        {tab: 'order', nhan: t('tab_order', 'Đặt bánh trước'), hien: true},
+        {tab: 'today', nhan: t('mm_banh_o_hom_nay', 'Bánh ổ hôm nay'), hien: true},
+        {tab: 'order', nhan: t('mm_dat_banh_o_truoc', 'Đặt bánh ổ trước'), hien: true},
         {tab: 'thiet_ke_rieng', nhan: t('tab_thiet_ke_rieng', 'Thiết kế riêng'), hien: coTkr.value},
       ].filter(m => m.hien && (!coQr.value || m.tab === 'store'))));
       /* v638: tab Tại quầy có bánh trên tủ và đồ uống; chip Tất cả, Bánh trên tủ,
@@ -190,7 +192,7 @@ export function khoiDong(goc = '#app') {
           laBuche: g.loai === 'buche'};
       });
       const tienTom = n => kho.T.tienVN(n);
-      return {S, ND, kho, t, tMon, telChu, telSo, LOGO, ANH_NEN, NUMS, ADDONS, DUNG_CU_DON, PAYS, HUONG_SIZE, THIEP_EP_KIM, ANH_CO, LOGO_TT, anhWeb, moHuongSize, dongHuongSize, tab, gioMo, coTiec, coTkr, coQuay, mucVanh, quayHien, tenQuayHaiDong, chuongQuay, nhacQr, gbDauHien, nhacQrHien, chinhSach, baoMat,
+      return {S, ND, kho, t, tMon, zaloTiem, LOGO, ANH_NEN, NUMS, ADDONS, DUNG_CU_DON, PAYS, HUONG_SIZE, THIEP_EP_KIM, ANH_CO, LOGO_TT, anhWeb, moHuongSize, dongHuongSize, tab, gioMo, coTiec, coTkr, coQuay, mucVanh, quayHien, tenQuayHaiDong, chuongQuay, nhacQr, gbDauHien, nhacQrHien, chinhSach, baoMat,
         ngayBan, theHomNay, theDatTruoc, chiTiet, anhChon, kichThuocDong, tomTatLich, hangTomTat, monMua, muaXem, tienTom, thuong,
         go, nav, navBack, hm: x => hrefMan(SACH, x), moBanh: c => nav('#/banh/' + kho.T.slug(c.k)), themNhanh, themVaoGio, suaDongGio, moGio, guiDon,
         moMua: g => nav('#/in-season/' + encodeURIComponent(g.khoa)), themTuMua, THIEP_MUA, tgl, gioMo2: () => nav('#/gio-hang'), mxh, chonNguoiNhan, cuonToi, dongYBo, nhapOMa, phimOMa, doiSoDt};
@@ -210,13 +212,12 @@ export function khoiDong(goc = '#app') {
     if (history.state && history.state.vgb) history.back();
     else nav(S.tab === 'order' ? '#/dat-truoc' : S.tab === 'dac_biet' ? '#/dac-biet-tuan-nay' : '#/', true);
   }
+  /* v722: đường của từng mục lấy MỘT nguồn (menu-muc.js DUONG_MUC). Bốn màn chuyên mục
+     về đầu trang ngay; các màn mua bánh cuộn êm lên đầu như dải tab cũ. */
+  const VE_DAU_NGAY = ['uu_dai', 'tuyen_dung', 'tiec', 'dac_biet', 'thiet_ke_rieng'];
   function go(tab) {
-    if (tab === 'uu_dai' || tab === 'tuyen_dung') { nav('#/' + tab.replace('_', '-')); window.scrollTo(0, 0); return; }
-    if (tab === 'tiec') { nav('#/ve-su-kien'); window.scrollTo(0, 0); return; }
-    if (tab === 'dac_biet') { nav('#/dac-biet-tuan-nay'); window.scrollTo(0, 0); return; }
-    if (tab === 'thiet_ke_rieng') { nav('#/thiet-ke-rieng'); window.scrollTo(0, 0); return; }
-    nav(tab === 'season' ? '#/in-season' : tab === 'store' ? '#/in-store' : tab === 'order' ? '#/dat-truoc' : '#/');
-    window.scrollTo({top: 0, behavior: 'smooth'});
+    nav(duongMuc(tab));
+    if (VE_DAU_NGAY.includes(tab)) window.scrollTo(0, 0); else window.scrollTo({top: 0, behavior: 'smooth'});
   }
   S.trang = 'danh_muc';
   function apDuongDan() {
@@ -392,7 +393,6 @@ export function khoiDong(goc = '#app') {
   watch(() => S.trang, v => { document.body.style.overflow = (v === 'banh' || v === 'mua') ? 'hidden' : ''; });
   watch(() => S.CART.length > 0, co => document.body.classList.toggle('has-bar', co), {immediate: true});
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.trang !== 'danh_muc') navBack(); });
-  /* v658: dải tab cuộn ngang đã thay bằng Vành nghiêng (vanh.js), vành tự quay tới mục đang xem. */
   /* Điểm nhận bánh đến từ thẻ Cửa hàng của nội dung web (Codex #453). */
   watch(() => ND.diem_nhan, ds => kho.capNhatDiemNhan(ds));
   /* Trình biên tập chọn khối ưu đãi/tuyển dụng thì mở đúng chuyên mục. */

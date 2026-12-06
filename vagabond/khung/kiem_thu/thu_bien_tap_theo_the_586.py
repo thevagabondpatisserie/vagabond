@@ -749,15 +749,16 @@ RA({truoc,sau,trong:linkMessenger()});
     la("chỗ đọc CONFIG.messenger", len(re.findall(r"CONFIG\.messenger", trang)), 2)
 
 
-@ca("v586: đổi số ở thẻ Liên hệ thì mọi câu có số cũ đổi theo, kể cả câu marketing đã sửa")
+@ca("v722 (thay v586): web không đưa số điện thoại, chuWeb không còn chèn số của thẻ Liên hệ vào câu; vẫn điền {chỗ trống} và câu marketing đã sửa thắng")
 def _so_goi():
     d = _trang(r'''
 window.vgbDienThoai='0909 000 111';
-window.vgbNhan={dat_banh_04267831d:'Còn {gia_tri_a} bánh, cần thêm gọi 0931 224 334 nhé'};
-RA({mac_dinh:chuWeb('x_khong_co','Gọi 0931 224 334 để được hỗ trợ'), da_sua:chuWeb('dat_banh_04267831d','', {gia_tri_a:2})});
+window.vgbNhan={dat_banh_04267831d:'Còn {gia_tri_a} bánh, cần thêm nhắn Zalo nhé'};
+RA({mac_dinh:chuWeb('x_khong_co','Nhắn Zalo cho chúng tôi để được hỗ trợ'), da_sua:chuWeb('dat_banh_04267831d','', {gia_tri_a:2}), ham:typeof vgbThayDienThoai});
 ''')
-    la("câu mặc định", d["mac_dinh"], "Gọi 0909 000 111 để được hỗ trợ")
-    la("câu đã sửa", d["da_sua"], "Còn 2 bánh, cần thêm gọi 0909 000 111 nhé")
+    la("câu mặc định", d["mac_dinh"], "Nhắn Zalo cho chúng tôi để được hỗ trợ")
+    la("câu đã sửa", d["da_sua"], "Còn 2 bánh, cần thêm nhắn Zalo nhé")
+    la("bỏ hàm đổi số", d["ham"], "undefined")
 
 
 @ca("Codex #460 P2: mục Nâng cao (luu cả bản) không thêm, sửa hay xoá được ưu đãi gõ tay; ưu đãi đã lưu giữ nguyên ở cả nháp và bản khách")

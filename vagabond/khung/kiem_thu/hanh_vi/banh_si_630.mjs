@@ -74,14 +74,26 @@ async function moi(toi) {
   await khoiDong();
 }
 
-await ca('người ngoài: trang hợp tác KHÔNG hiện giá, có form đăng ký và nút đăng nhập sỉ', async () => {
+await ca('người ngoài (v722 phương án H): KHÔNG hiện giá, không thanh đầu trang; thẻ mở sẵn Đăng ký nhận bảng giá, gạt sang Đã có tài khoản là ô số Zalo; bốn lý do mới', async () => {
   await moi();
   const c = ve();
   la('màn ngoài', SI.man, 'ngoai');
   dung('có form', tim(c, co('id', 'siDangKy')).length === 1);
   dung('không có số tiền nào', !/[0-9][0-9.]* ?đ\b/.test(chu(c)));
   dung('không có bảng món', tim(c, co('data-si-mon')).length === 0);
-  mot(c, co('data-si-mo-dn'), 'nút đăng nhập');
+  la('không thanh đầu trang khi chưa đăng nhập', tim(c, x => x.the === 'header').length, 0);
+  la('nút gạt', tim(c, co('data-si-the')).map(n => [n.props['data-si-the'], chu(n), n.props['aria-selected']]),
+    [['dn', 'Đã có tài khoản', 'false'], ['dk', 'Đăng ký nhận bảng giá', 'true']]);
+  la('bốn lý do', tim(c, x => x.the === 'li').map(chu), ['01Bánh chất lượng với tiêu chuẩn khắt khe', '02Nguyên liệu tuyển lựa từ các vùng tốt nhất trên thế giới',
+    '03Quảng cáo kéo khách cùng The Vagabond trên mọi nền tảng', '04Thời gian giao bánh linh hoạt']);
+  la('bốn ô loại hình có biểu tượng', tim(c, co('data-si-loai')).map(n => [n.props['data-si-loai'], tim(n, x => x.the === 'svg').length]),
+    [['cafe', 1], ['khach_san', 1], ['nha_hang', 1], ['khac', 1]]);
+  dung('không mời gọi điện', !/[Gg]ọi Sales|gọi lại|tel:/.test(chu(c)));
+  mot(c, co('data-si-the', 'dn'), 'nấc Đã có tài khoản').props.onClick();
+  const c2 = ve();
+  la('gạt sang đăng nhập', [tim(c2, co('id', 'siDangKy')).length, tim(c2, x => x.props.name === 'si_dn_sdt').length], [0, 1]);
+  mot(c2, co('data-si-sang-dk'), 'dẫn sang đăng ký').props.onClick();
+  la('dẫn về đăng ký', [SI.the, tim(ve(), co('id', 'siDangKy')).length], ['dk', 1]);
 });
 
 await ca('đăng ký: thiếu loại hình bị chặn ở máy khách, đủ thì gửi đúng gói, gửi lại cùng mã lần gửi', async () => {
@@ -105,7 +117,7 @@ await ca('đăng ký: thiếu loại hình bị chặn ở máy khách, đủ th
 
 await ca('đăng nhập: số chưa mở đặt sỉ thì báo đăng ký; đúng mã thì tải bảng giá riêng và sang màn đặt hàng', async () => {
   await moi();
-  mot(ve(), co('data-si-mo-dn'), 'nút').props.onClick();
+  mot(ve(), co('data-si-the', 'dn'), 'nấc Đã có tài khoản').props.onClick();
   tim(ve(), x => x.props.name === 'si_dn_sdt')[0].props.onInput({target: {value: '0909123456'}});
   TRA['vagabond.banh_si.gui_ma'] = {ok: 0, ly_do: 'chua_mo_si'};
   tim(ve(), co('data-si-gui-ma'))[0];
@@ -309,7 +321,7 @@ await ca('mọi khoá chữ của trang gọi khi vẽ có trong sổ nhãn, ch�
   const doc = new Set();
   ND.nhan = new Proxy({}, {get: (o, k) => { if (typeof k === 'string' && /^[a-z][a-z0-9_]*$/.test(k)) doc.add(k); return undefined; }});
   await moi(); ND.nhan = new Proxy({}, {get: (o, k) => { if (typeof k === 'string' && /^[a-z][a-z0-9_]*$/.test(k)) doc.add(k); return undefined; }});
-  ve(); SI.dn.mo = true; ve(); SI.dk.xong = 'x'; ve();
+  ve(); SI.the = 'dn'; ve(); SI.otp = 0; ve(); SI.otp = 1; SI.the = 'dk'; SI.dk.xong = 'x'; ve();
   SI.toi = TOI(); SI.man = 'dat'; SI.ngay = '2026-11-05'; ve(); SI.man = 'tai_khoan'; ve();
   la('khoá thiếu', [...doc].filter(k => !so[k] && k !== 'dat_banh_913466c0d'), []);
   for (const f of ['si/app.js', 'si/kho-si.js']) {

@@ -69,7 +69,7 @@ await ca('1. Tab Đặt bánh trước: lịch bắt đầu từ Ngày mai 12/11
      không có mẻ refill hay đợt thì lịch chỉ còn đúng một ô (trước v671: 13 ngày). */
   la('chỉ còn ngày mai', ngay.length, 1);
   const a = tim(goc, n => n.the === 'a')[0];
-  dung('có dòng dẫn', a && chu(a).includes('Cần bánh hôm nay? Xem tab Có sẵn hôm nay'));
+  dung('có dòng dẫn', a && chu(a).includes('Cần bánh hôm nay? Xem mục Bánh ổ hôm nay'));
   la('dẫn sang tab Có sẵn hôm nay', a.props.href, '#/');
 });
 

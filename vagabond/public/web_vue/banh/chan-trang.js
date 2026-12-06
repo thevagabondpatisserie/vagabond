@@ -12,9 +12,9 @@
    của kho. Ô người điền tay là đầu vào không tin được: link mạng xã hội chỉ
    nhận https, email phải đúng dạng mới thành mailto. Không có mạng nào thì
    không vẽ ô trống. Thông tin pháp lý của chân trang cũ (tên công ty, mã số
-   thuế, hai địa chỉ, điện thoại, email) giữ đủ. */
+   thuế, hai địa chỉ, email) giữ đủ; v722 bỏ số điện thoại. */
 import {h} from '../lib/vue.esm-browser.prod.js';
-import {ND, t, telChu, telSo} from '../kho/chu.js';
+import {ND, t, tagline, taglineDong, ZALO_GOC, linkZaloOa} from '../kho/chu.js';
 import {linkHopLe} from '../kho/thuan.js';
 import {LOGO} from './anh.js';
 import {laMienSach, hrefMan} from './duong-sach.js';
@@ -35,27 +35,28 @@ const MXH = [['instagram', 'Instagram'], ['facebook', 'Facebook'], ['zalo', 'Zal
 /* Mạng xã hội có link https hợp lệ trong thẻ Liên hệ, đúng thứ tự mẫu duyệt. */
 export function mangXaHoi(lh) {
   const o = lh || {};
-  return MXH.map(([k, ten]) => ({k, ten, url: linkHopLe(o[k])})).filter(x => x.url);
+  /* v722: ô Zalo là link theo số điện thoại thì đổi sang OA của tiệm (web không đưa số). */
+  const url = k => (k === 'zalo' && linkHopLe(o[k]) ? (linkZaloOa(o[k]) || ZALO_GOC) : linkHopLe(o[k]));
+  return MXH.map(([k, ten]) => ({k, ten, url: url(k)})).filter(x => x.url);
 }
 
 const RE_EMAIL = /^[A-Za-z0-9_.+%-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
-/* Điện thoại, email, Zalo cho cột Liên hệ. Chưa điền số thì dùng số gốc như
-   chân trang cũ (telChu/telSo). */
+/* Email, Zalo cho cột Liên hệ. v722 (anh Việt 05/12/2026): web không đưa số điện
+   thoại; cột Liên hệ có nút Zalo mở chat Zalo OA (ô Zalo của thẻ Liên hệ, chưa điền
+   thì OA gốc). */
 export function lienHeChanTrang(lh) {
   const o = lh || {};
-  const dt = String(o.dien_thoai || '').trim();
-  const so = String(o.dien_thoai_so || dt).replace(/[^0-9+]/g, '');
   const email = String(o.email || '').trim();
-  return {dt: dt && so ? dt : telChu(), so: dt && so ? so : telSo(), email: RE_EMAIL.test(email) ? email : '', zalo: linkHopLe(o.zalo)};
+  return {email: RE_EMAIL.test(email) ? email : '', zalo: linkZaloOa(o.zalo) || ZALO_GOC};
 }
 
 /* Các mục đang có trên trang, gọi đúng chữ trên thanh tab. */
 export function lienKetMua(coMua, coTiec) {
   const ra = [
-    {k: 'today', ten: t('tab_today', 'Có sẵn hôm nay'), href: '#/'},
-    {k: 'order', ten: t('tab_order', 'Đặt bánh trước'), href: '#/dat-truoc'}
+    {k: 'today', ten: t('mm_banh_o_hom_nay', 'Bánh ổ hôm nay'), href: '#/'},
+    {k: 'order', ten: t('mm_dat_banh_o_truoc', 'Đặt bánh ổ trước'), href: '#/dat-truoc'}
   ];
-  if (coMua) ra.push({k: 'season', ten: t('tab_season', 'In season'), href: '#/in-season'});
+  if (coMua) ra.push({k: 'season', ten: t('mm_dat_banh_cua_mua', 'Đặt bánh của mùa'), href: '#/in-season'});
   ra.push({k: 'uu_dai', ten: t('tab_uu_dai', 'Ưu đãi'), href: '#/uu-dai'});
   if (coTiec) ra.push({k: 'tiec', ten: t('tab_tiec', 'Tiệc'), href: '#/tiec'});
   ra.push({k: '', ten: t('nut_thanh_vien', 'Thành viên'), href: '/thanh-vien'});
@@ -78,8 +79,8 @@ const BIEU_TUONG = {
   tiktok: () => svg([h('path', {d: 'M14 3.5v11.2a3.6 3.6 0 1 1-3.6-3.6'}), h('path', {d: 'M14 3.5c.4 2.7 2.2 4.4 5 4.6'})])
 };
 
-/* v667 (anh Việt 17/11/2026): cột Liên hệ chỉ còn số điện thoại, email (bỏ Nhắn Zalo vì
-   nút Zalo tròn đã có ở hàng mạng xã hội, bỏ dòng bếp). Bếp chuyển sang cột Cửa hàng,
+/* v667 (anh Việt 17/11/2026): cột Liên hệ bỏ dòng bếp. v722: số điện thoại thay bằng
+   nút Zalo (anh Việt 05/12/2026 không đưa kênh gọi điện lên web). Bếp chuyển sang cột Cửa hàng,
    dưới các cửa hàng, tiêu đề cùng kiểu chữ tiêu đề cột. */
 function BEP_TRUNG_TAM() {
   return [h('div', {class: 'ctr-bep', id: 'ctrBep'}, [
@@ -131,7 +132,8 @@ export const ChanTrang = {
     const luoi = [
       h('div', {class: 'ctr-thuong-hieu'}, [
         h('img', {class: 'ctr-logo', src: LOGO, alt: t('dat_banh_913466c0d', 'The Vagabond Pâtisserie')}),
-        h('p', {class: 'ctr-cau'}, t('ct630_thuong_hieu', 'Bánh Pháp thủ công ở Sài Gòn.')),
+        /* v722: tagline của tiệm, một nguồn kho/chu.js tagline() (anh Việt 05/12/2026), sửa được trong trình biên tập. */
+        h('p', {class: 'ctr-cau', 'aria-label': tagline()}, taglineDong().map(d => h('span', {class: 'ctr-cau-dong', 'aria-hidden': 'true'}, d))),
         mxh.length ? h('nav', {class: 'ctr-mxh', id: 'ctrMxh', 'aria-label': t('ct630_mxh', 'Mạng xã hội')},
           mxh.map(x => h('a', {class: 'ctr-mxh-nut', href: x.url, target: '_blank', rel: 'noopener noreferrer', 'data-mxh': x.k, 'aria-label': x.ten, title: x.ten}, [BIEU_TUONG[x.k]()]))) : null
       ]),
@@ -141,7 +143,8 @@ export const ChanTrang = {
         chiDuongAnToan(c.chi_duong) ? h('a', {class: 'ctr-chi-duong', href: c.chi_duong, target: '_blank', rel: 'noopener'}, chiDuong) : null
       ])).concat(BEP_TRUNG_TAM()), 'ctrCuaHang'),
       this.muc('lien_he', t('ct630_lien_he', 'Liên hệ'), [h('div', {id: 'fLienHe'}, [
-        h('a', {class: 'ctr-dt', href: 'tel:' + lien.so}, [h('b', null, lien.dt)]),
+        h('a', {class: 'ctr-zalo', href: lien.zalo, target: '_blank', rel: 'noopener noreferrer', 'aria-label': t('mm_zalo_nhan', 'Mở chat Zalo của The Vagabond')},
+          [h('img', {src: '/assets/vagabond/web_order/logo-kenh/zalo.png', alt: '', width: 28, height: 28}), h('span', null, t('nut_zalo', 'Zalo'))]),
         lien.email ? h('a', {href: 'mailto:' + lien.email}, lien.email) : null
       ])], 'ctrLienHe'),
       this.muc('mua', t('ct630_mua_banh', 'Mua bánh'), [h('nav', {class: 'ctr-ds', 'aria-label': t('ct630_mua_banh', 'Mua bánh')},

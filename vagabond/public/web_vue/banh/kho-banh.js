@@ -135,7 +135,7 @@ export function taoKho(moiTruong) {
     if (ld && T.ngayMuaChan(i, ngayThu(i), ld, S.MUA.den_ngay || '')) return cauLuatMua(gio);
     const d = T.ngayMuaDay(gio, T.isoNgay(ngayThu(i)), S.MUA.han_ngay);
     if (!d) return cauLuatMua(gio);
-    if (d.ly === 'ngung') return t('mv_ngay_ngung', 'Ngày này đã nhận đủ đơn bánh mùa lễ. Quý khách chọn ngày khác hoặc gọi 0931 224 334.');
+    if (d.ly === 'ngung') return t('mv_ngay_ngung', 'Ngày này đã nhận đủ đơn bánh mùa lễ. Quý khách chọn ngày khác hoặc nhắn Zalo cho chúng tôi.');
     const o = gio.find(x => x.id === d.ma);
     return t('mv_ngay_day', 'Ngày này chỉ còn nhận {so} {ten}. Quý khách chọn ngày khác hoặc bớt số lượng.', {so: d.con, ten: o ? tenMonGio(o) : d.ma});
   }
@@ -296,7 +296,7 @@ export function taoKho(moiTruong) {
   function pick(i) {
     if (i === 0 && homNayBiChan.value) { toast(cauTachDon('')); return; }
     if (muaChan(i)) { toast(cauMuaChan(i)); return; }
-    if (datTruocChan(i)) { toast(t('dat_truoc_chi_mai', 'Ngày này không còn nhận bánh đặt trước trong giỏ. Bánh đặt trước nhận trong 3 ngày tới, quý khách chọn ngày còn sáng hoặc gọi 0931 224 334.')); return; }
+    if (datTruocChan(i)) { toast(t('dat_truoc_chi_mai', 'Ngày này không còn nhận bánh đặt trước trong giỏ. Bánh đặt trước nhận trong 3 ngày tới, quý khách chọn ngày còn sáng hoặc nhắn Zalo cho chúng tôi.')); return; }
     if (dbtChan(i)) { toast(t('dbt_chi_giao', 'Món cuối tuần chỉ giao, nhận vào {ngay}. Quý khách chọn một trong các ngày này.', {ngay: ngayGiaoDbt()})); return; }
     const rc = refillChan(i);
     if (rc) {
@@ -522,7 +522,7 @@ export function taoKho(moiTruong) {
     const gh = gioiHanNhan(sz.id, S.tab === 'today' ? 'today' : 'order');
     const dangSua = S.dongDangSua >= 0 && S.CART[S.dongDangSua] && S.CART[S.dongDangSua].id === sz.id ? S.CART[S.dongDangSua].qty : 0;
     if (gh && daCo(sz.id) - dangSua + S.soLuong > gh) {
-      toast(t('dat_truoc_con_mai', 'Size này chỉ còn nhận {gia_tri_a} bánh. Cần nhiều hơn quý khách gọi 0931 224 334', {gia_tri_a: gh}));
+      toast(t('dat_truoc_con_mai', 'Size này chỉ còn nhận {gia_tri_a} bánh. Cần nhiều hơn quý khách nhắn Zalo cho chúng tôi', {gia_tri_a: gh}));
       return false;
     }
     /* v681: lời chúc, cờ, thiệp chọn theo từng chiếc ở bước Thông tin đơn hàng.
@@ -568,7 +568,7 @@ export function taoKho(moiTruong) {
     if (!conNgayChung({id: sz.id, nguon: cheDo === 'today' ? 'today' : 'order'})) { toast(cauKhongNgayChung()); return 'chan'; }
     if (hetNgayDaChon(sz.id, cheDo === 'today' ? 'today' : 'order')) { toast(cauHetNgayDaChon()); return 'chan'; }
     if (gh && daCo(sz.id) >= gh) {
-      toast(t('dat_truoc_con_mai', 'Size này chỉ còn nhận {gia_tri_a} bánh. Cần nhiều hơn quý khách gọi 0931 224 334', {gia_tri_a: gh}));
+      toast(t('dat_truoc_con_mai', 'Size này chỉ còn nhận {gia_tri_a} bánh. Cần nhiều hơn quý khách nhắn Zalo cho chúng tôi', {gia_tri_a: gh}));
       return 'chan';
     }
     const o = {k: c.k, img: c.img, id: sz.id, cm: sz.cm, price: sz.p, nguon: cheDo === 'today' ? 'today' : 'order', wish: '', adds: [], qty: 1, chiec: []};
@@ -613,7 +613,7 @@ export function taoKho(moiTruong) {
       /* #463 cùng loại: số 0 không phải "không giới hạn" khi ngày đã xác nhận đã hết. */
       if (o.cm !== 0 && hetNgayDaChon(o.id, o.nguon)) { toast(cauHetNgayDaChon()); return; }
       if (gh && daCo(o.id) >= gh) { toast(t('dat_truoc_con_mai_ngan', 'Size này chỉ còn nhận {gia_tri_a} bánh.', {gia_tri_a: gh})); return; }
-      if (m && daCo(o.id) >= m.con) { toast(t('dat_banh_3b1a7e8cc', 'Mùa này chỉ còn') + ' ' + m.con + ' ' + t('dat_banh_5faac70d7', 'phần. Cần nhiều hơn quý khách gọi 0931 224 334')); return; }
+      if (m && daCo(o.id) >= m.con) { toast(t('dat_banh_3b1a7e8cc', 'Mùa này chỉ còn') + ' ' + m.con + ' ' + t('dat_banh_5faac70d7', 'phần. Cần nhiều hơn quý khách nhắn Zalo cho chúng tôi')); return; }
       /* v693 (Codex #625 vòng 2): nút + của dòng mùa vụ cũng dừng ở 20 cho mỗi mã (bánh, sốt, phụ kiện). */
       if (T.laDongMua(o) && muaVuotSl(Object.assign({}, o, {qty: o.qty + 1}), o)) { toast(cauSlToiDa()); return; }
       /* Codex #579: nút + trong giỏ cũng giữ giờ chốt và số lượng của đợt. */
@@ -1687,14 +1687,14 @@ export function taoKho(moiTruong) {
     return {k: x.g.ten, img: x.z.anh || x.g.anh || '', id: x.z.ma, cm: 0, price: x.z.gia || 0, wish: '', adds: adds || [], qty: sl,
       mua: 1, loai: x.g.loai || '', nhan: x.z.nhan || ''};
   }
-  const cauHetMua = con => t('dat_banh_3b1a7e8cc', 'Mùa này chỉ còn') + ' ' + con + ' ' + t('dat_banh_5faac70d7', 'phần. Cần nhiều hơn quý khách gọi 0931 224 334');
+  const cauHetMua = con => t('dat_banh_3b1a7e8cc', 'Mùa này chỉ còn') + ' ' + con + ' ' + t('dat_banh_5faac70d7', 'phần. Cần nhiều hơn quý khách nhắn Zalo cho chúng tôi');
   /* v693 (Codex #625 vòng 2): dòng mùa vụ `o` (đã mang số lượng mới) có làm mã nào của chính
      nó (bánh, sốt, phụ kiện) vượt 20 trong đơn không. boQua: dòng giỏ đang được thay. */
   function muaVuotSl(o, boQua = null) {
     const cua = new Set([o.id].concat((o.adds || []).map(a => a.id)));
     return T.maVuotSl(S.CART.filter(x => x !== boQua).concat([o])).some(id => cua.has(id));
   }
-  const cauSlToiDa = () => t('mv_sl_toi_da', 'Mỗi đơn trên web nhận tối đa {so} cho mỗi loại bánh, sốt hoặc phụ kiện. Cần nhiều hơn quý khách gọi 0931 224 334', {so: T.SL_MA_TOI_DA});
+  const cauSlToiDa = () => t('mv_sl_toi_da', 'Mỗi đơn trên web nhận tối đa {so} cho mỗi loại bánh, sốt hoặc phụ kiện. Cần nhiều hơn quý khách nhắn Zalo cho chúng tôi', {so: T.SL_MA_TOI_DA});
   function themHangMua(ma, sl = 1, adds = []) {
     const x = timSizeMua(ma);
     if (!x || x.z.het) return false;

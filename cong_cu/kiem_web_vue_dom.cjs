@@ -51,8 +51,8 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
       {ma:'TCV',ten:'D1 fixture',mon:[{ma:'D1',ten:'Bánh D1 riêng',nhom:'Nhẹ',gia:10000,con:12,giao:1},{ma:'D1M',ten:'Bánh mong manh D1',nhom:'Nhẹ',gia:15000,con:4}]},
       {ma:'NVHTN',ten:'NVHTN fixture',mon:[{ma:'NV',ten:'Bánh NV riêng',nhom:'Mặn',gia:20000,con:3,giao:1}]}]}}}));
     await page.goto(url+'/web_moi/banh');
-    /* v658: dải tab thay bằng Vành nghiêng; chọn mục qua danh sách mục cho bàn phím (role tab). */
-    await page.locator('.vanh-ds [data-tab="store"]').dispatchEvent('click'); await page.waitForURL(/#\/in-store/);
+    /* v722: chọn mục qua liên kết của bảng chọn mục (nằm sẵn trong trang lúc bảng đóng). */
+    await page.locator('.mm-ds [data-tab="store"]').dispatchEvent('click'); await page.waitForURL(/#\/in-store/);
     await page.locator('.quay-gat button').filter({hasText:/^D1/}).click();
     assert.match(await page.locator('#storeBody').innerText(),/Bánh D1 riêng/i);
     assert.doesNotMatch(await page.locator('#storeBody').innerText(),/mong manh D1/i);
@@ -302,7 +302,7 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     }
   });
   await test('F05 hàng mùa vụ hết hàng và còn hàng; F01 tải tồn lỗi có đường thử lại',async()=>{
-    await page.goto(url+'/web_moi/banh'); await page.locator('.vanh-ds [data-tab="season"]').dispatchEvent('click'); await page.waitForURL(/#\/in-season/);
+    await page.goto(url+'/web_moi/banh'); await page.locator('.mm-ds [data-tab="season"]').dispatchEvent('click'); await page.waitForURL(/#\/in-season/);
     assert.match(await page.locator('#muaLuoi').innerText(),/Hộp Trăng Rằm/i);
     assert.match(await page.locator('#muaLuoi').innerText(),/Hộp Sương Thu/i);
     await page.goto(url+'/web_moi/banh#/in-season/TTHOP02');
@@ -813,40 +813,71 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     assert.deepEqual(loi,[]);
     await c.close();
   });
-  await test('F46 v658 Vành nghiêng: vuốt ngang đổi đúng một mục, vuốt dọc trên vành không đổi mục và không kéo trang (anh Việt 14/11: khoá chiều ngang), chạm mục chọn mục, thanh gọn hiện khi cuộn qua',async()=>{
+  await test('F46 v722 thanh Đang xem và bảng chọn mục (anh Việt duyệt Figma E2 05/12/2026): bấm thanh mở bảng phủ màn, chọn mục đổi màn không tải lại, Esc đóng và trả tiêu điểm, 390 không tràn, mọi nút 44, không số điện thoại; vòng báo chọn nút Khách sỉ ôm sát viên',async()=>{
     const c=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,timezoneId:'Asia/Ho_Chi_Minh'});
-    await c.addInitScript(()=>{try{sessionStorage.setItem('vgb_vanh_mo','1');localStorage.setItem('vgb_vanh_goi_y','1');}catch(e){}});
     await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
     const p=await c.newPage(); const loi=[]; p.on('pageerror',e=>loi.push(e.message));
-    await p.goto(url+'/web_moi/banh'); await p.waitForSelector('.vanh-muc'); await sleep(600);
-    const cdp=await c.newCDPSession(p);
-    const vuot=async(x0,y0,dx,dy)=>{await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x0,y:y0}]});
-      for(let i=1;i<=10;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x0+dx*i/10,y:y0+dy*i/10}]});await sleep(16);}
-      await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});};
-    const thuTu=await p.$$eval('.vanh-ds [role=tab]',a=>a.map(x=>x.dataset.tab));
-    assert.deepEqual(thuTu.filter(x=>['today','order','tiec','store','uu_dai','tuyen_dung'].includes(x)),['today','order','tiec','store','uu_dai','tuyen_dung'],'thứ tự anh duyệt');
-    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),390,'vành không nới bề ngang trang');
-    const r=await p.$eval('.vanh',e=>{const b=e.getBoundingClientRect();return {y:b.top+b.height/2};});
-    await vuot(300,r.y,-60,3); await sleep(1500);
-    assert.match(p.url(),/#\/dat-truoc$/,'vuốt trái ngắn sang đúng mục kế');
-    await vuot(200,r.y+20,2,-250); await sleep(1200);
-    assert.match(p.url(),/#\/dat-truoc$/,'vuốt dọc không đổi mục');
-    assert.ok(await p.evaluate(()=>scrollY)<5,'vuốt trên vành không kéo trang cuộn dọc');
-    /* quẹt chéo (ngang là chính) cũng không kéo trang */
-    await vuot(320,r.y,-90,40); await sleep(1500);
-    assert.ok(await p.evaluate(()=>scrollY)<5,'quẹt chéo trên vành không kéo trang');
-    assert.equal(await p.$eval('.vanh',e=>getComputedStyle(e).touchAction),'none','vùng vành khoá chiều ngang');
-    await p.evaluate(()=>scrollTo(0,0)); await sleep(500);
-    const o=await p.$$eval('.vanh-muc',a=>{const e=a.find(x=>x.style.visibility!=='hidden'&&!x.classList.contains('truoc'));const b=e.getBoundingClientRect();return {tab:e.dataset.tab,x:b.left+b.width/2,y:b.top+b.height/2};});
-    await p.touchscreen.tap(o.x,o.y); await sleep(1500);
-    assert.equal(await p.$eval('.vanh-ds [aria-selected=true]',e=>e.dataset.tab),o.tab,'chạm mục chọn đúng mục');
-    await p.evaluate(()=>scrollTo(0,1200)); await sleep(700);
-    assert.match(await p.$eval('.vanh-gon',e=>e.className),/\bon\b/,'thanh gọn hiện khi cuộn qua vành');
+    await p.goto(url+'/web_moi/banh'); await p.waitForSelector('.mm-thanh'); await sleep(500);
+    assert.match(await p.$eval('.mm-dang-ten',e=>e.textContent),/Bánh ổ hôm nay/,'thanh ghi mục đang xem');
+    assert.match(await p.$eval('.mm-dang-nhan',e=>e.textContent),/^Đang xem · 01 \/ \d\d$/);
+    assert.equal(await p.$eval('#mmBang',e=>e.hidden),true,'bảng đóng lúc mở trang');
+    const thuTu=await p.$$eval('.mm-ds [data-tab]',a=>a.map(x=>x.dataset.tab));
+    assert.deepEqual(thuTu.filter(x=>['today','order','store','tiec','uu_dai','tuyen_dung'].includes(x)),['today','order','store','tiec','uu_dai','tuyen_dung'],'thứ tự anh duyệt');
+    /* Giả như giỏ đã có bánh: thanh giỏ (z 50) hiện ở đáy màn, bảng mở phải nằm trên nó. */
+    assert.equal(await p.evaluate(()=>{const b=document.querySelector('.bar');if(!b)return false;b.style.transform='none';b.style.visibility='visible';return true;}),true,'có thanh giỏ để thử');
+    await p.tap('.mm-thanh'); await sleep(300);
+    assert.equal(await p.$eval('#mmBang',e=>e.hidden),false,'bấm thanh mở bảng');
+    assert.equal(await p.evaluate(()=>document.activeElement.className),'mm-dong','tiêu điểm vào nút Đóng');
+    assert.equal(await p.evaluate(()=>getComputedStyle(document.documentElement).overflow),'hidden','khoá cuộn nền');
+    const hop=await p.$eval('#mmBang',e=>{const b=e.getBoundingClientRect();return [b.left,b.top,b.width,b.height];});
+    assert.deepEqual(hop,[0,0,390,844],'bảng phủ cả màn');
+    assert.deepEqual(await p.evaluate(()=>[[195,4],[195,420],[195,838],[4,600],[386,600]].filter(([x,y])=>!document.elementFromPoint(x,y).closest('#mmBang'))),[],'không lớp nào (thanh giỏ, đầu trang) đè lên bảng');
+    /* Máy tính: cột 560 px sát mép phải, cao cả màn, phần trang còn lại phủ tối. */
+    const pc=await browser.newPage({viewport:{width:1440,height:900}}); await pc.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+    await pc.goto(url+'/web_moi/banh'); await pc.waitForSelector('.mm-thanh'); await sleep(400); await pc.click('.mm-thanh'); await sleep(300);
+    assert.deepEqual(await pc.$eval('#mmBang',e=>{const b=e.getBoundingClientRect();return [b.left,b.top,b.width,b.height];}),[880,0,560,900],'máy tính: cột phải cao cả màn');
+    assert.equal(await pc.evaluate(()=>!!document.elementFromPoint(1000,880).closest('#mmBang')),true,'máy tính: đáy cột không bị đè');
+    await pc.close();
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),390,'390 không tràn ngang');
+    const thap=await p.$$eval('#mmBang a,#mmBang button',a=>a.filter(x=>x.getBoundingClientRect().height<44).map(x=>x.textContent.trim()||x.className));
+    assert.deepEqual(thap,[],'mọi nút, liên kết trong bảng cao từ 44');
+    const nhoChu=await p.$$eval('#mmBang *',a=>a.filter(x=>x.childElementCount===0&&x.textContent.trim()&&parseFloat(getComputedStyle(x).fontSize)<13).map(x=>x.textContent.trim()));
+    assert.deepEqual(nhoChu,[],'chữ từ 13');
+    assert.equal(await p.$eval('#mmBang .mm-zalo',e=>e.href),'https://zalo.me/thevagabondsaigon');
+    assert.ok(!/0931|tel:/.test(await p.content()),'trang không còn số điện thoại');
+    await p.tap('#mmBang [data-tab="order"]'); await p.waitForURL(/#\/dat-truoc$/);
+    assert.equal(await p.$eval('#mmBang',e=>e.hidden),true,'chọn mục thì bảng đóng');
+    assert.match(await p.$eval('.mm-dang-ten',e=>e.textContent),/Đặt bánh ổ trước/);
+    await p.tap('.mm-thanh'); await sleep(200); await p.keyboard.press('Escape'); await sleep(200);
+    assert.equal(await p.$eval('#mmBang',e=>e.hidden),true,'Esc đóng bảng');
+    assert.equal(await p.evaluate(()=>document.activeElement.id),'mmThanh','tiêu điểm về thanh');
+    assert.notEqual(await p.evaluate(()=>getComputedStyle(document.documentElement).overflow),'hidden','mở lại cuộn nền');
+    /* Cuộn xuống: thanh dính đầu màn. */
+    await p.evaluate(()=>scrollTo(0,1400)); await sleep(300);
+    assert.ok(Math.abs(await p.$eval('.mm-khung',e=>e.getBoundingClientRect().top))<1,'thanh dính đầu màn khi cuộn');
+    /* Ảnh anh Việt 05/12: vòng báo chọn của nút Khách sỉ phải ôm sát viên 32 px, không vẽ vòng ngoài 44 px. */
+    await p.evaluate(()=>scrollTo(0,0)); await p.focus('nav.dich-vu a[href="/dat-ban"]'); await p.keyboard.press('Tab');
+    const v=await p.evaluate(()=>{const a=document.activeElement,s=getComputedStyle(a),b=getComputedStyle(a,'::before');return {chu:a.textContent,fv:a.matches(':focus-visible'),ol:s.outlineStyle,bw:b.borderTopWidth,inset:b.top};});
+    assert.deepEqual(v,{chu:'Khách sỉ',fv:true,ol:'none',bw:'2px',inset:'6px'},'vòng báo chọn ôm sát viên');
     assert.deepEqual(loi,[]); await c.close();
+  });
+  await test('F46b v722 Codex #660: chữ liên kết Zalo trên trang Thành viên và trang đặt bánh cũ đổi theo nhãn nut_zalo (vgbApChu thật trong trình duyệt)',async()=>{
+    const fs=require('node:fs'), path=require('node:path');
+    const chuJs=fs.readFileSync(path.join(root,'vagabond/public/web_order/chu.js'),'utf8');
+    for (const tep of ['vagabond/www/thanh-vien.html','vagabond/trang/banh.html']) {
+      const p=await browser.newPage(); await p.route('**/*',r=>r.abort());
+      const html=fs.readFileSync(path.join(root,tep),'utf8').replace(/<script[\s\S]*?<\/script>/g,'').replace(/\{\{[^}]*\}\}/g,'');
+      await p.setContent(html); await p.addScriptTag({content:chuJs});
+      const truoc=await p.$$eval('a[href*="zalo.me"]',a=>a.map(x=>x.textContent.trim()));
+      assert.ok(truoc.length>0 && truoc.every(x=>x==='Zalo'),tep+': chữ mặc định '+JSON.stringify(truoc));
+      await p.evaluate(()=>{window.vgbNhan={nut_zalo:'Nhắn Zalo đã sửa',zalo_ho_tro_dat_banh:'Hỗ trợ đã sửa'};window.vgbApChu();});
+      const sau=await p.$$eval('a[href*="zalo.me"]',a=>a.map(x=>x.textContent.trim()));
+      assert.deepEqual([...new Set(sau)],['Nhắn Zalo đã sửa'],tep+': mọi liên kết Zalo theo nhãn');
+      await p.close();
+    }
   });
   await test('F47 v658 Vé sự kiện: thẻ ô ngày, hết chỗ thì nút Hết vé, sheet chọn vé không vượt số chỗ còn, tạm tính đúng',async()=>{
     const c=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,timezoneId:'Asia/Ho_Chi_Minh'});
-    await c.addInitScript(()=>{try{sessionStorage.setItem('vgb_vanh_mo','1');localStorage.setItem('vgb_vanh_goi_y','1');}catch(e){}});
     await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
     const SK=[{id:'sk1',loai:'tiec',loai_su_kien:'tiec',hien:true,tieu_de:'Tiệc trà chiều',bat_dau:'2099-11-22',gio_bat_dau:'15:00',gio_ket_thuc:'17:00',gia_ve:'350000',so_ve:'10'},
       {id:'sk2',loai:'tiec',loai_su_kien:'dien_gia',hien:true,tieu_de:'Trò chuyện sô cô la',bat_dau:'2099-12-12',gio_bat_dau:'19:00',gio_ket_thuc:'21:00',gia_ve:'450000',so_ve:'12'},
@@ -868,7 +899,6 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
   });
   await test('F49 Codex #566 vòng 3: sheet chọn vé hiện đủ thông tin Marketing nhập (ảnh, địa điểm, hạn đăng ký, câu chuyện nhiều dòng, danh sách Bao gồm)',async()=>{
     const c=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,timezoneId:'Asia/Ho_Chi_Minh'});
-    await c.addInitScript(()=>{try{sessionStorage.setItem('vgb_vanh_mo','1');localStorage.setItem('vgb_vanh_goi_y','1');}catch(e){}});
     await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
     const SK=[{id:'sk9',loai:'tiec',loai_su_kien:'ra_mat',hien:true,tieu_de:'Ra mắt bánh mới',bat_dau:'2099-12-05',gio_bat_dau:'18:30',gio_ket_thuc:'20:00',gia_ve:'0',so_ve:'20',
       han_ban:'2099-12-03',dia_diem:'Tầng 2, 9 Trần Cao Vân, Quận 1',anh:'/files/ra-mat.jpg',mo_ta_anh:'Bàn bánh',
@@ -885,7 +915,6 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
   });
   await test('F50 anh Việt 14/11: ô nhập đang gõ sáng đúng viền của ô (không vẽ vòng lệch ra ngoài): ô trong sheet chọn vé và mọi ô nhập của trang',async()=>{
     const c=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,timezoneId:'Asia/Ho_Chi_Minh'});
-    await c.addInitScript(()=>{try{sessionStorage.setItem('vgb_vanh_mo','1');localStorage.setItem('vgb_vanh_goi_y','1');}catch(e){}});
     await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
     const SK=[{id:'sk7',loai:'tiec',loai_su_kien:'tiec',hien:true,tieu_de:'Tiệc thử',bat_dau:'2099-11-22',gia_ve:'1000',so_ve:'10'}];
     await c.route('**/*cong_khai*',async r=>{const f=await r.fetch();const d=await f.json();const m=d.message||d;m.khoi=(m.khoi||[]).filter(k=>k.loai!=='tiec').concat(SK);m.ve={};await r.fulfill({response:f,body:JSON.stringify(d)});});
@@ -988,7 +1017,6 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
   });
   await test('F48 v658 Vé sự kiện: trả lời muộn của sự kiện A không hiện mã vé ở sheet sự kiện B; mở lại A thấy đúng mã',async()=>{
     const c=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,timezoneId:'Asia/Ho_Chi_Minh'});
-    await c.addInitScript(()=>{try{sessionStorage.setItem('vgb_vanh_mo','1');localStorage.setItem('vgb_vanh_goi_y','1');}catch(e){}});
     await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
     const SK=[{id:'a1',loai:'tiec',hien:true,tieu_de:'Sự kiện A',bat_dau:'2099-11-22',gia_ve:'100000',so_ve:'10'},
       {id:'b2',loai:'tiec',loai_su_kien:'ra_mat',hien:true,tieu_de:'Sự kiện B',bat_dau:'2099-11-23',gia_ve:'0',so_ve:'10'}];
@@ -1012,7 +1040,6 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
   await test('F60 v692 đường gọn trên tên miền khách: link cũ /banh#/x tự đổi, giữ chuỗi hỏi, Back và tải lại đúng màn',async()=>{
     const KH='http://thevagabondpatisserie.com';
     const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh'});
-    await c.addInitScript(()=>{try{sessionStorage.setItem('vgb_vanh_mo','1');localStorage.setItem('vgb_vanh_goi_y','1');}catch(e){}});
     /* Mọi yêu cầu tới tên miền khách chuyển về máy thử, kèm X-Vgb-Host; nơi khác chặn. */
     await c.route('**/*',async r=>{
       const u=r.request().url();
@@ -1032,7 +1059,7 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     assert.doesNotMatch(p.url(),/banh#/);
     await p.goto(KH+'/banh#/uu-dai'); await dangO('/uu-dai','uu_dai');
     /* Bấm sang màn khác bằng Vành: đường gọn, không có #; Back về đúng màn cũ; tải lại giữ màn. */
-    await p.locator('.vanh-ds [data-tab="tuyen_dung"]').dispatchEvent('click');
+    await p.locator('.mm-ds [data-tab="tuyen_dung"]').dispatchEvent('click');
     await dangO('/tuyen-dung','tuyen_dung');
     await p.goBack(); await dangO('/uu-dai','uu_dai');
     await p.reload(); await dangO('/uu-dai','uu_dai');
@@ -1046,7 +1073,6 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
   });
   await test('F61 v693 tab ẩn không hỏi máy chủ theo nhịp; mở lại thì đọc ngay một lượt',async()=>{
     const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh'});
-    await c.addInitScript(()=>{try{sessionStorage.setItem('vgb_vanh_mo','1');localStorage.setItem('vgb_vanh_goi_y','1');}catch(e){}});
     await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
     const p=await c.newPage(); await p.clock.install();
     const dem={ton:0,quay:0}; p.on('request',q=>{const u=q.url(); if(/co_the_ban_hom_nay/.test(u))dem.ton++; if(/con_tren_quay_web/.test(u))dem.quay++;});
@@ -1293,7 +1319,7 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
   });
   await test('F67 v714 in sẵn màn In season: máy không chạy JS đọc được tên mùa, bánh, giá, link; Vue dựng xong bố cục và chữ y nguyên; mạng chậm không chớp',async()=>{
     const DO=()=>{const r=s=>{const e=document.querySelector(s);if(!e)return null;const b=e.getBoundingClientRect();return [Math.round(b.left),Math.round(b.top),Math.round(b.width),Math.round(b.height)];};
-      const o={};['header .hd','header .logo','header .dich-vu','#ngayBan','.vanh-khung','#muaSo','#muaTen','#muaHan','#muaLuat','#muaLuoi'].forEach(k=>{o[k]=r(k);});
+      const o={};['header .hd','header .logo','header .dich-vu','#ngayBan','.mm-khung','#muaSo','#muaTen','#muaHan','#muaLuat','#muaLuoi'].forEach(k=>{o[k]=r(k);});
       document.querySelectorAll('#muaLuoi .card').forEach((c,i)=>['','.ph','.tagline','.c-name','.c-price','.c-sizes','.c-go'].forEach(k=>{const e=k?c.querySelector(k):c;const b=e.getBoundingClientRect();o['the'+i+k]=[Math.round(b.left),Math.round(b.top),Math.round(b.width),Math.round(b.height)];}));
       o.chu=[...document.querySelectorAll('header .wrap, #ngayBan, #season .mua-hd, #muaLuoi .card')].map(x=>x.innerText.replace(/\s+/g,' ').trim());
       o.ngang=document.documentElement.scrollWidth; return o;};
@@ -1309,7 +1335,7 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
         assert.equal((await pm.locator('h1').innerText()).toLowerCase(),'giáng sinh (thử)');
         assert.deepEqual(await pm.locator('#muaLuoi a.card').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),
           ['/in-season/NOELBU01','/in-season/classic-panettone','/in-season/saigonettone','/in-season/NOELKH01'],'mỗi thẻ là một đường link tới trang bánh');
-        assert.deepEqual(await pm.locator('nav.vanh-ds a').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),['/','/dat-truoc','/in-season','/uu-dai','/tuyen-dung']);
+        assert.deepEqual(await pm.locator('nav.mm-ds a').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),['/','/dat-truoc','/in-season','/uu-dai','/tuyen-dung']);
         assert.ok((await pm.locator('#muaLuoi img').evaluateAll(a=>a.every(x=>x.getAttribute('alt')))),'ảnh có tên bánh');
         assert.match(await pm.locator('#muaLuoi').innerText(),/1\.600\.000 đ/);
       }
@@ -1318,7 +1344,7 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
       await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
       await c.route('**/api/method/vagabond.mua_vu.hang_theo_mua*',r=>r.continue({url:url+'/api/method/vagabond.mua_vu.hang_theo_mua?vgb_mua=noel'}));
       const p=await c.newPage(); const loi=[]; p.on('pageerror',e=>loi.push(e.message));
-      await p.goto(dia); await p.locator('.vanh svg').first().waitFor(); await p.locator('#muaLuoi button.card').first().waitFor();
+      await p.goto(dia); await p.locator('.mm-thanh').first().waitFor(); await p.locator('#muaLuoi button.card').first().waitFor();
       await p.waitForFunction(()=>[...document.querySelectorAll('#muaLuoi img')].every(i=>i.complete));
       assert.deepEqual(await p.evaluate(DO),truoc,'bố cục và chữ sau khi Vue dựng trùng bản in sẵn ở '+w+' px');
       assert.equal(await p.locator('#vgb-in-san').count(),0,'Vue dựng xong thì bản in sẵn đã được thay');
@@ -1332,7 +1358,7 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     const p=await c.newPage();
     await p.addInitScript(()=>{window.__n=[];const ghi=()=>{const a=document.getElementById('app');if(!a)return;const k=a.querySelectorAll('#muaLuoi .card').length+':'+((a.querySelector('#muaTen')||{}).textContent||'-');if(window.__n[window.__n.length-1]!==k)window.__n.push(k);};
       new MutationObserver(ghi).observe(document,{childList:true,subtree:true,characterData:true});});
-    await p.goto(dia); await p.locator('.vanh svg').first().waitFor(); await p.waitForTimeout(2500);
+    await p.goto(dia); await p.locator('.mm-thanh').first().waitFor(); await p.waitForTimeout(2500);
     assert.deepEqual(await p.evaluate(()=>window.__n),['4:Giáng sinh (thử)'],'từ lúc in sẵn tới lúc số mới về, lúc nào cũng đủ 4 thẻ và đúng tên mùa');
     await c.close();
     /* Công tắc tắt (không có ?in_san=1): trang như cũ, #app trống trước khi Vue dựng. */
@@ -1345,16 +1371,16 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     const hn=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
     const gio=new Date(hn+'T10:00:00+07:00');
     const MAN={
-      '/':['header .hd','#ngayBan','.vanh-khung','#today .meta','#today h1','#dongTrangThai','#prepNote','#grid-today','#grid-today .card-o *'],
-      '/dat-truoc':['header .hd','#ngayBan','.vanh-khung','#order .meta','#order h1','#rail','#rail *','.hom-nay-goi','#slots','#slots *','#orderNote','#grid-cake','#grid-cake .card-o *'],
-      '/uu-dai':['header .hd','#ngayBan','.vanh-khung','#uu_dai h1','#noi-uu_dai .cm-chips','#noi-uu_dai .cm-chips *','#noi-uu_dai .cm-danh-sach','#noi-uu_dai .td-the','#noi-uu_dai .td-the *'],
-      '/tuyen-dung':['header .hd','#ngayBan','.vanh-khung','#tuyen_dung h1','#noi-tuyen_dung .cm-danh-sach','#noi-tuyen_dung .td-the','#noi-tuyen_dung .td-the *'],
+      '/':['header .hd','#ngayBan','.mm-khung','#today .meta','#today h1','#dongTrangThai','#prepNote','#grid-today','#grid-today .card-o *'],
+      '/dat-truoc':['header .hd','#ngayBan','.mm-khung','#order .meta','#order h1','#rail','#rail *','.hom-nay-goi','#slots','#slots *','#orderNote','#grid-cake','#grid-cake .card-o *'],
+      '/uu-dai':['header .hd','#ngayBan','.mm-khung','#uu_dai h1','#noi-uu_dai .cm-chips','#noi-uu_dai .cm-chips *','#noi-uu_dai .cm-danh-sach','#noi-uu_dai .td-the','#noi-uu_dai .td-the *'],
+      '/tuyen-dung':['header .hd','#ngayBan','.mm-khung','#tuyen_dung h1','#noi-tuyen_dung .cm-danh-sach','#noi-tuyen_dung .td-the','#noi-tuyen_dung .td-the *'],
       '/in-season/classic-panettone':['#sheetMua .hero-img','#sm-img','#sm-name','#sm-avail','#sm-thong-tin','#sm-thong-tin *','#sm-sizes','#sm-sizes *','#sheetMua .fine','#sm-luat'],
       '/in-season/NOELBU01':['#sheetMua .hero-img','#sm-name','#sm-avail','#sm-thong-tin','#sm-gia','#sm-size','#sheetMua .fine','#sm-luat'],
-      '/banh-si':['.si-hd','.si-hd *','#siNgoai .meta','#siNgoai h1','.si-li','.si-li li','#siDangKy','#siDangKy *','.si-chan']};
+      '/banh-si':['#siNgoai .si-dau','#siNgoai .si-dau *','#siCua','.si-gat button','#siDangKy','#siDangKy *','.si-ly-do','.si-ly-do li','.si-hoi','.si-chan']};
     /* Vị trí, cỡ và chữ của từng phần tử; thẻ bánh in sẵn là <a>, Vue là <button>, nên không so tên thẻ. Vành chuyển mục chỉ so khung. */
     const DO=ds=>{const o={};ds.forEach(s=>{[...document.querySelectorAll(s)].forEach((e,i)=>{const b=e.getBoundingClientRect();
-      o[s+'#'+i]=[Math.round(b.left),Math.round(b.top+scrollY),Math.round(b.width),Math.round(b.height),(s==='.vanh-khung'||(e.children.length&&!(e.children.length===1&&e.children[0].tagName==='A'&&!e.children[0].children.length)))?'':e.textContent.replace(/\s+/g,' ').trim()].join('|');});});
+      o[s+'#'+i]=[Math.round(b.left),Math.round(b.top+scrollY),Math.round(b.width),Math.round(b.height),(s==='.mm-khung'||(e.children.length&&!(e.children.length===1&&e.children[0].tagName==='A'&&!e.children[0].children.length)))?'':e.textContent.replace(/\s+/g,' ').trim()].join('|');});});
       o.ngang=document.documentElement.scrollWidth;return o;};
     const mo=async(js,w,man)=>{
       const c=await browser.newContext({viewport:{width:w,height:900},timezoneId:'Asia/Ho_Chi_Minh',javaScriptEnabled:js});
@@ -1389,10 +1415,10 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
         assert.equal(await m.p.locator('#sm-name a').getAttribute('href'),'/mon/classic-panettone','tên bánh là link sang trang /mon');
         assert.match(await m.p.locator('#sheetMua').innerText(),/780\.000 đ[\s\S]*320\.000 đ[\s\S]*Lịch nhận bánh: nhận thứ 2, thứ 4, thứ 6, đặt trước ít nhất 3 ngày/);
       }
-      if (w===390 && man==='/banh-si') assert.match(await m.p.locator('#siNgoai').innerText(),/Vì sao chọn Vagabond[\s\S]*Đăng ký hợp tác[\s\S]*Gửi đăng ký/i);
+      if (w===390 && man==='/banh-si') assert.match(await m.p.locator('#siNgoai').innerText(),/Khách sỉ[\s\S]*Đăng ký nhận bảng giá[\s\S]*Gửi đăng ký[\s\S]*Vì sao chọn Vagabond/i);
       await m.c.close();
       const v=await mo(true,w,man);
-      await v.p.locator(man==='/banh-si'?'#siNgoai':(man.startsWith('/in-season/')?'#sheetMua.open #sm-name':'.vanh svg')).first().waitFor();
+      await v.p.locator(man==='/banh-si'?'#siNgoai':(man.startsWith('/in-season/')?'#sheetMua.open #sm-name':'.mm-thanh')).first().waitFor();
       await v.p.waitForFunction(()=>!document.getElementById('vgb-in-san')); await v.p.waitForTimeout(400);
       /* Toạ độ lẻ nửa điểm ảnh làm tròn có thể lệch 1 px giữa hai lần mở; chữ và số phần tử phải trùng hẳn. */
       /* Bảng chi tiết bánh chỉ in phần đầu (ảnh, tên, mô tả, size, giá, lịch nhận); phần chọn mua bên dưới Vue thêm vào làm cột chữ trên máy tính xê dịch tới 3 px. */
@@ -1412,7 +1438,7 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
       const p=await c.newPage(); await p.clock.setFixedTime(gio);
       await p.addInitScript(d=>{window.__n=[];const ghi=()=>{const a=document.getElementById('app');if(!a)return;const k=a.querySelectorAll(d).length;if(window.__n[window.__n.length-1]!==k)window.__n.push(k);};
         new MutationObserver(ghi).observe(document,{childList:true,subtree:true,characterData:true});},dem);
-      await p.goto(url+'/web_moi/banh?in_san=1&vgb_mua=noel&ud=mau&gio=10&man='+encodeURIComponent(man)+'#'+man); await p.locator('.vanh svg').first().waitFor(); await p.waitForTimeout(2600);
+      await p.goto(url+'/web_moi/banh?in_san=1&vgb_mua=noel&ud=mau&gio=10&man='+encodeURIComponent(man)+'#'+man); await p.locator('.mm-thanh').first().waitFor(); await p.waitForTimeout(2600);
       const n=await p.evaluate(()=>window.__n);
       assert.equal(n.length,1,man+': số thẻ không đổi từ lúc in sẵn tới lúc số mới về, được '+JSON.stringify(n));
       if (mong!==null) assert.equal(n[0],mong); else assert.ok(n[0]>0);

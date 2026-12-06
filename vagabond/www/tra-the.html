@@ -22,7 +22,7 @@
 </div>
 {% endif %}
 {% if not phieu %}
-<div class="the"><b>Không tìm thấy phiếu thanh toán.</b><div class="phu">Quý khách kiểm tra lại đường dẫn trên phiếu, hoặc liên hệ The Vagabond: 0931 224 334.</div></div>
+<div class="the"><b>Không tìm thấy phiếu thanh toán.</b><div class="phu">Quý khách kiểm tra lại đường dẫn trên phiếu, hoặc nhắn Zalo The Vagabond (zalo.me/thevagabondsaigon).</div></div>
 {% else %}
 <div class="the">
 <div class="nhan">{{ (phieu.tieu_de or "Phiếu đề nghị thanh toán") | e }}</div>
@@ -60,7 +60,7 @@
 {% endif %}
 {% endif %}
 {% if phieu and phieu.xem_lai %}<p style="text-align:center;margin:12px 0"><a class="phu" style="display:inline-block;padding:12px 8px" href="/banh/xong">Xem lại biên nhận đơn đặt bánh</a></p>{% endif %}
-<p class="phu" style="text-align:center">Cần hỗ trợ: <a href="tel:0931224334">0931 224 334</a></p>
+<p class="phu" style="text-align:center">Cần hỗ trợ: <a href="https://zalo.me/thevagabondsaigon" target="_blank" rel="noopener">{{ (nut_zalo or "Zalo") | e }}</a></p>
 </div>
 {% if phieu and tra_the %}
 <script>

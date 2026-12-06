@@ -53,9 +53,7 @@
       the.append(tao('h3', '', c.ten), tao('p', 'cw-dia-chi', c.dia_chi));
       if (c.gio_mo_cua) the.append(tao('p', 'cw-gio', c.gio_mo_cua));
       const hang = tao('div', 'cw-nut');
-      const dt = c.hotline || lh.dien_thoai || '';
-      const so = String(dt).replace(/[^0-9+]/g, '');
-      if (so) { const a = tao('a', '', chu('cua_hang_goi', 'Gọi') + ' ' + dt); a.href = 'tel:' + so; hang.append(a); }
+      /* v722 (anh Việt 05/12/2026): web không đưa số điện thoại; thẻ cửa hàng chỉ còn Chỉ đường. */
       if (/^https:\/\/[^\s/@\\]+(\/|$)/.test(c.chi_duong || '') && !/\s/.test(c.chi_duong)) { const a = tao('a', '', chu('cua_hang_chi_duong', 'Chỉ đường') + ' ↗'); a.href = c.chi_duong; a.target = '_blank'; a.rel = 'noopener'; hang.append(a); }
       the.append(hang);
       g.append(the);

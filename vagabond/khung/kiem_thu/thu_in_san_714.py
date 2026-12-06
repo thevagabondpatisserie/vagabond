@@ -69,9 +69,11 @@ def _html():
 	la("dòng Gồm chỉ ở thẻ không gộp có ruột", re.findall(r'<div class="ruot">(.*?)</div>', h), ["Gồm 2 x Bánh A"])
 	dung("hạn đặt và lịch nhận", ">Nhận đặt tới hết 31/12 · còn 27 ngày<" in h and ">Panettone: nhận thứ 2, thứ 4, thứ 6, đặt trước ít nhất 3 ngày · Bûche: đặt trước ít nhất 2 ngày<" in h)
 	dung("ngày bán theo giờ tiệm", '<p class="ngay-ban" id="ngayBan">Thứ 6, 04/12</p>' in h)
-	la("các mục có đường sạch, mục đang xem được đánh dấu", re.findall(r'<a href="(/[a-z-]*)"( aria-current="page")?>', h.split('class="tabs vanh-ds"')[1].split("</nav>")[0]),
+	la("các mục có đường sạch, mục đang xem được đánh dấu", re.findall(r'<a class="mm-muc[^"]*" href="(/[a-z-]*)"( aria-current="page")?>', h.split('class="mm-ds"')[1].split("</nav>")[0]),
 		[("/", ""), ("/dat-truoc", ""), ("/in-season", ' aria-current="page"'), ("/uu-dai", ""), ("/tuyen-dung", "")])
-	dung("điện thoại mặc định", 'href="tel:0931224334"' in h and ">0931 224 334</a>" in h)
+	# v722 (anh Việt 05/12/2026): web không đưa số điện thoại; thanh Đang xem ghi đúng mục đang xem.
+	dung("không có số điện thoại", "tel:" not in h and "0931" not in h)
+	dung("thanh Đang xem ghi mục đang xem", '<span class="mm-dang-ten">Đặt bánh của mùa</span>' in h and "Tất cả mục" in h)
 	dung("không có chữ ẩn dành riêng cho máy", "display:none" not in h and "clip:rect" not in h and "visibility:hidden" not in h)
 	nd = {"nhan": {"nhan_seasonal": "Mùa lễ", "mv_gia_tu": " ", "dat_banh_00b018c50": "Xem <b>"}, "lien_he": {"dien_thoai": "028 1234 567", "dien_thoai_so": "+84 28 1234 567"},
 		"san_pham": {"GIA001": {"ten": "Panettone Cổ Điển", "mo_ta": "bỏ qua vì thẻ gộp"}, "GIA004": {"mo_ta": "1 x Bánh B"}}}
@@ -79,7 +81,8 @@ def _html():
 	dung("nhãn Marketing sửa thắng câu mặc định; nhãn chỉ có dấu cách thì dùng mặc định", h2.count(">Mùa lễ</i>") == 3 and '<span class="c-tu">từ</span>' in h2)
 	dung("chữ Marketing gõ không thành thẻ HTML", "Xem &lt;b&gt;</div>" in h2 and "Xem <b>" not in h2.split("<script")[0])
 	dung("tên, mô tả bánh Marketing ghi ở Nội dung bánh", ">Panettone Cổ Điển</div>" in h2 and "Gồm 1 x Bánh B" in h2 and "bỏ qua" not in h2.split("<script")[0])
-	dung("điện thoại theo Liên hệ", 'href="tel:+84281234567"' in h2 and ">028 1234 567</a>" in h2)
+	# v722: thẻ Liên hệ có số điện thoại thì bản in sẵn vẫn không in số ra web.
+	dung("thẻ Liên hệ có số vẫn không in số ra phần khách thấy", "tel:" not in h2.split("<script")[0] and "028 1234 567" not in h2.split("<script")[0])
 
 
 @ca("v714 dữ liệu mồi: đúng mùa vừa in, chỉ mang nhãn và chữ bánh có trên màn, không vỡ thẻ script")
@@ -110,14 +113,16 @@ def _khop_trang():
 	dung("đủ nhiều nhãn để phép so có nghĩa", len(cap) >= 24)
 	thieu = [(k, m) for k, m in cap if not re.search(r"t\('%s', ?'%s'" % (re.escape(k), re.escape(m)), js)]
 	la("khoá và câu mặc định trùng trang", thieu, [])
-	mau = (thu_muc / "banh/mau.js").read_text() + (thu_muc / "banh/vanh.js").read_text()
+	mau = (thu_muc / "banh/mau.js").read_text() + (thu_muc / "banh/menu-muc.js").read_text()
 	lop = sorted(set(x for c in re.findall(r'class="([^"%]+)', s.html_mua(MUA, {}, BAY)) for x in c.split()))
 	la("lớp CSS đều có trong khuôn của trang", [x for x in lop if not re.search(r"[\"' .]%s[\"' :]" % re.escape(x), mau)], [])
 	la("id trùng khuôn", [x for x in ("ngayBan", "muaSo", "muaTen", "muaHan", "muaLuat", "muaLuoi") if 'id="%s"' % x not in mau], [])
 	thuan = (thu_muc / "kho/thuan.js").read_text()
 	dung("ngưỡng khoe số tồn trùng trang", "export const NGUONG_TON = %d;" % s.NGUONG_TON in thuan)
 	dung("loại có lịch nhận trùng trang", "LOAI_MUA_CO_LUAT = ['panettone', 'buche']" in thuan and s.LOAI_MUA_CO_LUAT == ("panettone", "buche"))
-	dung("chiều cao vành trùng công thức của vành", "H: 150" in mau and "clamp(150px,38.4615vw,218px)" == s.CAO_VANH)
+	men = (thu_muc / "banh/menu-muc.js").read_text()
+	la("đường các mục trùng bảng chọn mục (menu-muc.js DUONG_MUC)", [d for d, _k, _m in s.MUC if "'#%s'" % d not in men], [])
+	la("nhóm Trải nghiệm trùng bảng chọn mục", [d for d in s.MUC_TRAI_NGHIEM if ("'%s'" % d.strip("/").replace("-", "_")) not in men.split("NHOM_TRAI_NGHIEM = ")[1].split(";")[0]], [])
 	from vagabond import ten_mien
 	la("link các mục là đường sạch của trang", [d for d, _k, _m in s.MUC if d != "/" and d.strip("/") not in ten_mien.DUONG_SPA], [])
 

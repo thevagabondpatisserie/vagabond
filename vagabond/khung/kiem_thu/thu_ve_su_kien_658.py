@@ -8,7 +8,7 @@ Ca ở đây: phép thuần (mã vé, dòng khách, đếm, luật đổi dấu 
 máy chủ thật với Frappe giả (khoá dòng trước khi đọc trạng thái, bấm hai lần
 không đổi, vé huỷ bị chặn, đọc đủ mọi đăng ký), một nguồn cho danh sách vai
 và loại sự kiện giữa máy chủ, trang web, trình biên tập, app; và chạy bộ ca
-node hanh_vi/vanh_658.mjs (Vành nghiêng, Vé sự kiện).
+node hanh_vi/ve_su_kien_658.mjs (Vé sự kiện; v722 bỏ Vành nghiêng).
 """
 import json
 import os
@@ -34,11 +34,11 @@ def _doc(duong):
 	return open(os.path.join(GOC, duong), encoding="utf-8").read()
 
 
-@ca("v658 Vành nghiêng và Vé sự kiện: bộ ca node hanh_vi/vanh_658.mjs đều đạt")
+@ca("v658 Vé sự kiện: bộ ca node hanh_vi/ve_su_kien_658.mjs đều đạt")
 def _():
-	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/vanh_658.mjs"], cwd=GOC, capture_output=True, text=True, timeout=60)
+	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/ve_su_kien_658.mjs"], cwd=GOC, capture_output=True, text=True, timeout=60)
 	la(r.stdout[-1500:] + r.stderr[-800:], r.returncode, 0)
-	dung("đủ 8 ca", "8 ca dat, 0 ca hong" in r.stdout)
+	dung("đủ 3 ca", "3 ca dat, 0 ca hong" in r.stdout)
 
 
 @ca("v658 mã vé: 8 ký tự đầu tên phiếu, chữ hoa; phiếu cũ chưa có ô mã vé vẫn ra đúng mã khách đã được báo")

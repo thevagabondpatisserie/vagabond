@@ -18,8 +18,6 @@ main,header,footer,.sheet,.co{position:relative;z-index:2}
 .hd-left{flex-shrink:0}
 @media(max-width:374px){body .hd{gap:6px;padding-left:16px;padding-right:16px}body .dich-vu{gap:4px}body .dich-vu a{padding:8px 6px;font-size:13px}body .hd .logo{height:24px}}
 .tagbox{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--fog-2);border:1px solid var(--line);padding:4px 7px}
-.hd-phone{font-size:13px;letter-spacing:.06em;color:var(--fog);display:flex;align-items:center;gap:7px}
-.hd-phone svg{width:13px;height:13px;stroke:var(--cyan);fill:none;stroke-width:1.7}
 
 /* ===== NHOM IN SEASON =====
    Hang mua vu (Trung thu, Tet) KHONG co bo the rieng nua. Tu 22/08/2026 no
@@ -68,8 +66,6 @@ main,header,footer,.sheet,.co{position:relative;z-index:2}
 .sheet.mua .btn{background:var(--amber);color:#140b03}
 .sheet.mua .btn:hover{background:#E8913F}
 .sheet.mua .btn[disabled]{background:transparent;border:1px solid var(--line);color:var(--fog-2);cursor:not-allowed}
-.sheet.mua .cta .tel{border-color:rgba(219,126,42,.45)}
-.sheet.mua .cta .tel svg{stroke:var(--amber)}
 .mua-ruot{margin-top:14px;display:grid;gap:9px}
 .mua-ruot div{display:flex;gap:12px;font-size:13.5px;color:var(--fog);line-height:1.5}
 .mua-ruot b{color:var(--paper);font-weight:400;min-width:34px}
@@ -329,10 +325,10 @@ body.has-bar .sheet,body.has-bar main{padding-bottom:86px}
 
 .cta{position:sticky;bottom:0;background:linear-gradient(180deg,rgba(0,0,0,0),var(--bg) 30%);padding:24px 0 max(20px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 /* v598: dong bao loi, goi y trong hang nut xuong dong rieng, khong ep nut co lai (nut gui bi co tron 16/10). */
-.cta>:not(.btn):not(.tel){flex:1 0 100%}
+.cta>:not(.btn):not(.ho-tro){flex:1 0 100%}
 .cta .btn:not(.btn-md):not(.btn-lg):not(.btn-xs){flex:1;text-align:center;margin:0;padding:19px 10px;min-height:58px;font-size:var(--nut-chu,16px);display:flex;align-items:center;justify-content:center;gap:6px}
-.cta .tel{width:64px;min-height:58px;display:grid;place-items:center;border:1px solid var(--cyan-dim)}
-.cta .tel svg{width:21px;height:21px;stroke:var(--cyan);fill:none;stroke-width:1.6}
+.cta .ho-tro{width:64px;min-height:58px;display:grid;place-items:center;border:1px solid var(--cyan-dim)}
+.cta .ho-tro img{width:30px;height:30px;border-radius:8px;display:block}
 
 /* ---------- trang nhap don ---------- */
 .co{position:fixed;inset:0;z-index:70;background:var(--bg);overflow-y:auto;transform:translateY(100%);transition:transform .45s cubic-bezier(.22,.9,.24,1);visibility:hidden}
@@ -560,8 +556,6 @@ html body .ctr-h{font-family:var(--sans);font-size:13px;letter-spacing:.18em;tex
 .ctr-than b{color:var(--paper);font-weight:500}
 .ctr-than a{display:flex;align-items:center;min-height:44px;color:var(--fog);text-decoration:none;overflow-wrap:anywhere}
 .ctr-than a:hover{color:var(--cyan)}
-.ctr-than a.ctr-dt{color:var(--paper)}
-.ctr-dt b{font-size:16px}
 .ctr-ch+.ctr-ch{margin-top:16px}
 .ctr-ch b{display:block;font-size:15px;margin-bottom:4px}
 .ctr-than a.ctr-chi-duong{color:var(--cyan)}
@@ -891,36 +885,55 @@ html body .bar.gb-bar .go{flex:none;border-radius:999px;min-height:48px;padding:
 a.web-banner:focus-visible{outline:3px solid #4FDBF2;outline-offset:3px}
 #noi-dung-marketing .web-banner{margin:12px auto;width:calc(100% - 32px)}
 .noi-dung-gio .web-banner,.noi-dung-dat-xong .web-banner{margin:16px 0}
-/* ---------- v658 Vành nghiêng (anh Việt duyệt bản thử 14/11/2026) ----------
-   Thay dải tab kéo ngang. Vẽ thẳng trên nền vũ trụ, không khung, không nền,
-   vành tràn hai mép. Chữ cùng góc nghiêng -11 độ với vành. Danh sách tab cũ
-   giữ lại cho trình đọc màn hình và bàn phím, ẩn khỏi mắt. */
-html body nav.tabs.vanh-ds{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);border:0;white-space:nowrap;background:none;backdrop-filter:none}
-.vanh-khung{position:relative;z-index:5;overflow-x:clip}
-/* Vành tràn hai mép nhưng không được nới bề ngang trang (máy cũ không có clip thì cắt cả khung). */
-@supports not (overflow-x:clip){.vanh-khung{overflow:hidden;padding:40px 0;margin:-40px 0}}
-.vanh{position:relative;width:100%;touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;margin:4px 0 6px}
-.vanh svg{position:absolute;left:-30%;top:-40px;width:160%;height:calc(100% + 80px);overflow:visible;pointer-events:none}
-.vanh .vanh-sau{z-index:1}.vanh .vanh-truoc{z-index:4}
-.vanh-san{position:absolute;inset:0;z-index:3}
-.vanh-muc{position:absolute;left:0;top:0;min-height:44px;min-width:44px;display:flex;align-items:center;justify-content:center;padding:0 6px;cursor:pointer;will-change:transform,opacity}
-.vanh-chu{display:inline-block;white-space:nowrap;line-height:1;text-transform:uppercase;font-family:var(--sans);font-weight:600;font-size:16px;letter-spacing:.14em;color:rgba(255,255,255,.7);transform-origin:50% 50%;will-change:transform;backface-visibility:hidden}
-.vanh-muc.truoc .vanh-chu{color:#fff}
-.vanh-moi{font-style:normal;font-size:13px;font-weight:700;letter-spacing:.08em;background:#4FDBF2;color:#000;border-radius:999px;padding:2px 7px;margin-left:7px;vertical-align:.1em}
-.vanh.co-phim .vanh-muc.truoc{outline:2px solid #4FDBF2;outline-offset:2px;border-radius:4px}
-.vanh-goi-y{position:absolute;left:0;right:0;bottom:-6px;z-index:6;text-align:center;font-family:var(--sans);font-size:13px;line-height:1.2;letter-spacing:.04em;color:rgba(255,255,255,.75);opacity:0;transition:opacity .5s;pointer-events:none}
-.vanh-goi-y b{color:#4FDBF2;font-weight:600}.vanh-goi-y.on{opacity:1}
-/* Thanh gọn dính đầu màn khi đã cuộn qua vành (đề xuất, chờ duyệt ảnh). */
-.vanh-gon{position:fixed;left:0;right:0;top:0;height:56px;z-index:36;touch-action:none;-webkit-user-select:none;user-select:none;background:linear-gradient(rgba(0,0,0,.88),rgba(0,0,0,.72));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transform:translateY(-100%);transition:transform .25s;pointer-events:none}
-.vanh-gon.on{transform:none;pointer-events:auto}
-.vanh-gon-cung{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.vanh-gon-muc{position:absolute;top:2px;min-height:44px;min-width:44px;padding:0 8px;background:none;border:0;color:rgba(255,255,255,.45);font-family:var(--sans);font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;cursor:pointer;transform:rotate(-4deg)}
-.vanh-gon-1{left:50%;transform:translateX(-50%) rotate(0);color:#fff;font-size:14px;top:4px}
-/* Hai mục kề: không cắt chữ bằng "…" (máy 390 px cắt "ĐẶT BÁNH TRƯ…"), cho xuống tối đa hai dòng ngắn, chữ vẫn 13 px. */
-.vanh-gon-0,.vanh-gon-2{max-width:30%;white-space:normal;line-height:1.15;letter-spacing:.06em;overflow-wrap:normal}
-.vanh-gon-0{left:-6px;text-align:left;transform:rotate(6deg)}
-.vanh-gon-2{right:-6px;text-align:right;transform:rotate(-6deg)}
-@media (prefers-reduced-motion:reduce){.vanh-goi-y,.vanh-gon{transition:none}}
+/* ---------- v722 thanh "Đang xem" và bảng chọn mục (anh Việt duyệt Figma E2, 05/12/2026) ----------
+   Thay Vành nghiêng v658. Thanh dính đầu màn khi cuộn; bấm mở bảng phủ cả màn,
+   tên mục chữ Vagabond Sans căn phải, số đứng trước, mục đang xem màu xanh. */
+.mm-khung{position:sticky;top:0;z-index:30;padding:6px 16px 10px;max-width:var(--shell);margin:0 auto}
+/* Lớp mờ nằm ở ::before, KHÔNG đặt backdrop-filter trên .mm-khung: backdrop-filter biến
+   khung thành khối chứa của con position:fixed, bảng chọn mục bị nhốt trong thanh
+   (cao 88 px) thay vì phủ cả màn. Ca DOM F46 đo hộp bảng [0,0,390,844]. */
+.mm-khung::before{content:'';position:absolute;inset:0;z-index:-1;background:rgba(0,0,0,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);pointer-events:none}
+/* Bảng mở: nâng cả thanh lên trên thanh giỏ (50), sheet (60), màn thanh toán (70); dưới toast (90). */
+.mm-khung.mo{z-index:85}
+.mm-thanh{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:8px 10px 8px 16px;
+  border:1px solid rgba(79,219,242,.5);border-radius:16px;background:rgba(79,219,242,.06);color:var(--paper);text-align:left;cursor:pointer;font:inherit}
+.mm-dang{display:flex;flex-direction:column;min-width:0}
+.mm-dang-nhan{font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--fog)}
+.mm-dang-ten{font-family:'Vagabond Sans',var(--sans);font-size:28px;line-height:1.15;color:var(--cyan);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mm-nut-mo{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 14px;border-radius:999px;background:var(--cyan);color:var(--ink-on-cyan,#1A1A1A);
+  font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:.02em;white-space:nowrap}
+.mm-nut-mo svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;fill:none}
+.mm-bang{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:var(--bg-2,#070707);overflow-y:auto;overscroll-behavior:contain;
+  padding:0 0 max(24px,env(safe-area-inset-bottom))}
+.mm-bang[hidden]{display:none}
+.mm-dau{display:grid;grid-template-columns:1fr auto 44px;align-items:center;gap:10px;padding:10px 12px 10px 20px}
+.mm-tagline{display:flex;align-items:center;gap:8px;margin:0;font-family:var(--sans);font-size:13px;line-height:1.3;color:var(--fog)}
+.mm-tagline-dong{display:block;white-space:nowrap}
+.mm-hanh-tinh{flex:none;width:18px;height:18px;fill:none;stroke:var(--cyan);stroke-width:1.1}
+.mm-logo{height:32px;width:auto;display:block}
+.mm-dong{justify-self:end;width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:var(--paper);cursor:pointer;padding:0}
+.mm-dong svg{width:30px;height:30px;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;fill:none}
+.mm-ds{display:flex;flex-direction:column;align-items:flex-end;padding:28px 20px 0}
+.mm-nhom{display:flex;flex-direction:column;align-items:flex-end;width:100%}
+.mm-nhom+.mm-nhom{margin-top:18px}
+.mm-nhom-ten{margin:0 0 4px;font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--fog-2)}
+.mm-muc{display:flex;align-items:center;justify-content:flex-end;gap:12px;min-height:44px;padding:2px 0;color:var(--paper);text-decoration:none;max-width:100%}
+.mm-so{font-family:var(--sans);font-size:13px;font-weight:500;letter-spacing:.06em;color:var(--fog-2)}
+.mm-ten{font-family:'Vagabond Sans',var(--sans);font-size:clamp(40px,12.5vw,60px);line-height:1.12;text-align:right;overflow-wrap:anywhere}
+.mm-nhom[data-nhom="trai_nghiem"] .mm-ten{font-size:clamp(30px,9vw,42px);color:var(--fog)}
+.mm-muc.on .mm-ten,.mm-muc.on .mm-so{color:var(--cyan)}
+@media (hover:hover){.mm-muc:hover .mm-ten{color:var(--cyan)}}
+.mm-chan{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:28px 20px 0;padding-top:24px;border-top:1px solid var(--line)}
+.mm-cot{display:flex;flex-direction:column;align-items:flex-start;gap:0}
+.mm-cot .mm-nhom-ten{margin-bottom:6px}
+.mm-lk{display:inline-flex;align-items:center;min-height:44px;font-family:var(--sans);font-size:15px;color:var(--paper);text-decoration:none}
+.mm-zalo{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px 0 7px;border:1px solid rgba(79,219,242,.5);border-radius:999px;
+  background:rgba(79,219,242,.06);font-family:var(--sans);font-size:15px;color:var(--cyan);text-decoration:none}
+.mm-zalo img{width:30px;height:30px;border-radius:8px;display:block}
+/* Màn rộng: bảng là cột 560 px sát mép phải, phần trang còn lại phủ tối. */
+@media (min-width:768px){
+  .mm-bang{left:auto;width:560px;box-shadow:0 0 0 100vmax rgba(0,0,0,.72);border-left:1px solid var(--line)}
+}
 /* ---------- v658 Vé sự kiện (anh Việt chọn A 14/11/2026): thẻ tkr-the, ô ngày thay ảnh ---------- */
 .vsk-ds{margin-top:14px}
 .vsk-the{cursor:default;min-height:132px;align-items:stretch}
@@ -1190,3 +1203,7 @@ html body .ph-rong{margin:0;padding:14px 16px;font-size:14px;line-height:1.45}
 .sheet.mua .avail,.sheet.mua .layer .i,.sheet.mua .sec .n,.sheet.mua .size span,.sheet.mua .size em,.sheet.mua .fine span,.sheet.mua .acc small,.sheet.mua .cta .btn,.sheet.mua .numlab,.sheet.mua .numlab b,.sheet.mua .hint,.sheet.mua .addons .pr,.sheet.mua .du-phong summary small{font-size:13px}
 #season .card .tagline{letter-spacing:.08em}
 html body section.sheet.mua .cta button.btn:not(.btn-md):not(.btn-lg):not(.btn-xs){font-size:13px}
+/* v722: cột Liên hệ chân trang có nút Zalo thay số điện thoại. */
+.ctr-cau-dong{display:block}
+.ctr-zalo{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px 0 7px;border:1px solid rgba(79,219,242,.5);border-radius:999px;color:var(--cyan);text-decoration:none;font-family:var(--sans);font-size:15px}
+.ctr-zalo img{width:28px;height:28px;border-radius:8px;display:block}
