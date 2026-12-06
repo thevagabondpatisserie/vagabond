@@ -1377,7 +1377,7 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
       '/tuyen-dung':['header .hd','#ngayBan','.mm-khung','#tuyen_dung h1','#noi-tuyen_dung .cm-danh-sach','#noi-tuyen_dung .td-the','#noi-tuyen_dung .td-the *'],
       '/in-season/classic-panettone':['#sheetMua .hero-img','#sm-img','#sm-name','#sm-avail','#sm-thong-tin','#sm-thong-tin *','#sm-sizes','#sm-sizes *','#sheetMua .fine','#sm-luat'],
       '/in-season/NOELBU01':['#sheetMua .hero-img','#sm-name','#sm-avail','#sm-thong-tin','#sm-gia','#sm-size','#sheetMua .fine','#sm-luat'],
-      '/banh-si':['.si-hd','.si-hd *','#siNgoai .meta','#siNgoai h1','.si-li','.si-li li','#siDangKy','#siDangKy *','.si-chan']};
+      '/banh-si':['#siNgoai .si-dau','#siNgoai .si-dau *','#siCua','.si-gat button','#siDangKy','#siDangKy *','.si-ly-do','.si-ly-do li','.si-hoi','.si-chan']};
     /* Vị trí, cỡ và chữ của từng phần tử; thẻ bánh in sẵn là <a>, Vue là <button>, nên không so tên thẻ. Vành chuyển mục chỉ so khung. */
     const DO=ds=>{const o={};ds.forEach(s=>{[...document.querySelectorAll(s)].forEach((e,i)=>{const b=e.getBoundingClientRect();
       o[s+'#'+i]=[Math.round(b.left),Math.round(b.top+scrollY),Math.round(b.width),Math.round(b.height),(s==='.mm-khung'||(e.children.length&&!(e.children.length===1&&e.children[0].tagName==='A'&&!e.children[0].children.length)))?'':e.textContent.replace(/\s+/g,' ').trim()].join('|');});});
@@ -1415,7 +1415,7 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
         assert.equal(await m.p.locator('#sm-name a').getAttribute('href'),'/mon/classic-panettone','tên bánh là link sang trang /mon');
         assert.match(await m.p.locator('#sheetMua').innerText(),/780\.000 đ[\s\S]*320\.000 đ[\s\S]*Lịch nhận bánh: nhận thứ 2, thứ 4, thứ 6, đặt trước ít nhất 3 ngày/);
       }
-      if (w===390 && man==='/banh-si') assert.match(await m.p.locator('#siNgoai').innerText(),/Vì sao chọn Vagabond[\s\S]*Đăng ký hợp tác[\s\S]*Gửi đăng ký/i);
+      if (w===390 && man==='/banh-si') assert.match(await m.p.locator('#siNgoai').innerText(),/Khách sỉ[\s\S]*Đăng ký nhận bảng giá[\s\S]*Gửi đăng ký[\s\S]*Vì sao chọn Vagabond/i);
       await m.c.close();
       const v=await mo(true,w,man);
       await v.p.locator(man==='/banh-si'?'#siNgoai':(man.startsWith('/in-season/')?'#sheetMua.open #sm-name':'.mm-thanh')).first().waitFor();
