@@ -39,7 +39,6 @@ body{background:#eef1f5}
 #kb .kb-web:hover{border-color:#9ca3af}
 #kb .kb-web.tat{border-color:#fca5a5;background:#fef2f2;color:#b91c1c}
 #kb .kb-web[disabled]{opacity:.5;cursor:default}
-#kb .kb-so{display:grid;grid-template-columns:repeat(21,1fr);text-align:center}
 /* v646 Refill: dải lịch refill, ô đặt xa ngày, tấm nhập refill. */
 #kb .kb-refill{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:9px 12px;margin-bottom:10px}
 #kb .kb-rf-tieu{font-size:12px;font-weight:700;color:#047857;letter-spacing:.03em;margin-bottom:4px}
@@ -122,15 +121,6 @@ header, .navbar, .web-footer, footer {display:none!important}
 #kb .kb-cg summary{cursor:pointer;color:#0d9488;font-weight:600;font-size:12.5px}
 #kb .kb-cg b{color:#111827}
 /* Nhom mau cot lien quan (anh Viet 01/08): sales dang gap khong nhin nham */
-#kb .kb-so .kb-o:nth-child(4){background:#fefce8;border-left:2px solid #fde68a}
-#kb .kb-so .kb-o:nth-child(4) label{color:#b45309}
-#kb .kb-so .kb-o:nth-child(n+6):nth-child(-n+12){background:#eff6ff}
-#kb .kb-so .kb-o:nth-child(6){border-left:2px solid #dbeafe}
-#kb .kb-so .kb-o:nth-child(13){background:#fff}
-#kb .kb-so .kb-o:nth-child(13){border-left:2px solid #e5e7eb}
-#kb .kb-so .kb-o:nth-child(14),#kb .kb-so .kb-o:nth-child(15){background:#fefce8}
-#kb .kb-so .kb-o:nth-child(14){border-left:2px solid #fde68a}
-#kb .kb-so .kb-o:nth-child(14) label,#kb .kb-so .kb-o:nth-child(15) label{color:#b45309}
 /* v677: ba ô Web nhận tô theo LỚP, không theo thứ tự cột (thêm một ô là lệch màu cả dãy sau). */
 #kb .kb-so .kb-o.kb-wn{background:#effbf8}
 #kb .kb-so .kb-o.kb-wn.dau{border-left:2px solid #99f6e4}
@@ -197,6 +187,108 @@ header, .navbar, .web-footer, footer {display:none!important}
 #kb .kb-nhom-td{font-size:12.5px;font-weight:800;color:#0f766e;text-transform:uppercase;letter-spacing:.04em;margin:14px 2px 7px}
 #kb .kb-nhom-td span{color:#98a2b3;font-weight:700;margin-left:4px}
 #kb .kb-bo-loc{margin-top:10px;min-height:44px}
+/* ===== v723 giao diện mới cho bảng Kiểm bánh ngày (giám đốc duyệt bản vẽ 06/12/2026) =====
+   Cùng tông với giao diện mới của app: nền giấy, thẻ kính bo tròn, phông Be Vietnam Pro.
+   Thẻ bánh gom ô theo việc: Tại quầy, Web nhận đặt trước, Tủ bán thành phẩm. */
+@font-face{font-family:"Be Vietnam Pro";font-weight:400;font-display:swap;src:url(/assets/vagabond/fonts/ui/be-vietnam-pro-vietnamese-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Be Vietnam Pro";font-weight:500;font-display:swap;src:url(/assets/vagabond/fonts/ui/be-vietnam-pro-vietnamese-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Be Vietnam Pro";font-weight:600;font-display:swap;src:url(/assets/vagabond/fonts/ui/be-vietnam-pro-vietnamese-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Be Vietnam Pro";font-weight:700;font-display:swap;src:url(/assets/vagabond/fonts/ui/be-vietnam-pro-vietnamese-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Be Vietnam Pro";font-weight:400;font-display:swap;src:url(/assets/vagabond/fonts/ui/be-vietnam-pro-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF}
+@font-face{font-family:"Be Vietnam Pro";font-weight:600;font-display:swap;src:url(/assets/vagabond/fonts/ui/be-vietnam-pro-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF}
+@font-face{font-family:"Be Vietnam Pro";font-weight:700;font-display:swap;src:url(/assets/vagabond/fonts/ui/be-vietnam-pro-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF}
+body{background:linear-gradient(180deg,#EAF4F3 0,#F3EFE7 320px) fixed,#F3EFE7}
+#kb{color:#121619;font-family:"Be Vietnam Pro",-apple-system,"Segoe UI",Roboto,sans-serif}
+#kb .kb-back{display:inline-flex;align-items:center;min-height:44px;font-size:13px;color:#4B5359}
+#kb h1{font-size:22px;font-weight:700;color:#121619}
+#kb h1 #kb-ngay-to{color:#0A7186}
+#kb .kb-chip{background:#fff;border:1px solid rgba(18,22,25,.12);color:#121619;border-radius:999px;font-size:13.5px;font-weight:600}
+#kb .kb-chip.on{background:#0f8a7e;border-color:#0f8a7e;color:#fff}
+#kb #kb-chips{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+#kb #kb-chips .kb-chip{flex:none;white-space:nowrap}
+#kb .kb-phu{font-size:13px;color:#4B5359}
+#kb .kb-nut{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#kb .kb-nut button{min-height:52px;border-radius:18px;border:1.5px solid #121619;background:rgba(255,255,255,.6);color:#121619;font-size:14.5px;font-weight:600;box-shadow:none}
+#kb .kb-nut button#kb-chot{border-color:#C2361F;color:#C2361F}
+#kb #kb-dachot{grid-column:1 / -1;font-size:13px}
+#kb .kb-cg{border-radius:16px;border-color:rgba(18,22,25,.08);font-size:13px}
+#kb .kb-cg summary{min-height:44px;display:flex;align-items:center;color:#0A7186;font-size:13.5px}
+#kb .kb-nhom{font-size:13px;gap:8px 14px}
+#kb .kb-nhom i.kb-but{background:none;width:auto;height:auto}
+#kb .kb-nhom i.kb-but:before{content:"\270E";color:#0A7186;font-style:normal}
+#kb .kb-loc{background:rgba(255,255,255,.80);border:1px solid rgba(255,255,255,.95);border-radius:22px;box-shadow:0 10px 30px rgba(18,22,25,.06);padding:12px 12px 4px}
+#kb .kb-tim{border-radius:16px;border:1px solid rgba(18,22,25,.10);min-height:48px}
+#kb .kb-dem{background:#F0EEE8;color:#4B5359}
+#kb .kb-nhom-td{color:#0A7186;font-size:13px;letter-spacing:.05em}
+#kb .kb-the{background:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.95);border-radius:22px;box-shadow:0 10px 30px rgba(18,22,25,.07);padding:4px 12px 12px;margin-bottom:12px}
+#kb .kb-ten{padding:10px 0 4px;border-bottom:0;gap:11px}
+#kb .kb-ten img,#kb .kb-noimg{width:54px;height:54px;border-radius:14px}
+#kb .kb-tenchu{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#kb .kb-tenchu span{font-size:16px;font-weight:700;color:#121619;line-height:1.25}
+#kb .kb-tenchu b{font-size:13px;font-weight:500;color:#656D73;letter-spacing:.02em}
+#kb .kb-web{margin-left:0;min-height:44px;font-size:13px;padding:0 12px;border-radius:999px;color:#116B4A;border-color:#a7dcc8;background:#effaf5}
+#kb .kb-web.tat{border-color:#fca5a5;background:#fef2f2;color:#b91c1c}
+#kb .kb-tts{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
+#kb .kb-tt{display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+#kb .kb-tt:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+#kb .kb-tt.xanh{background:#E3F4EC;color:#116B4A}
+#kb .kb-tt.xam{background:#EEEDEA;color:#656D73}
+#kb .kb-tt.vang{background:#FCEFD9;color:#9C4A08}
+#kb .kb-tt.do{background:#FBE5E1;color:#C2361F}
+#kb .kb-khoi{border-radius:16px;margin-top:10px;padding:10px}
+#kb .kb-kt{font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:baseline;gap:6px}
+#kb .kb-kt em{font-style:normal;margin-left:auto;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;opacity:.85}
+#kb .kb-k-quay{background:#F4F8FB;border:1px solid #E1EAF2}
+#kb .kb-k-quay .kb-kt{color:#23245C}
+#kb .kb-k-web{background:#ECF8F6;border:1px solid #C8ECE6}
+#kb .kb-k-web .kb-kt{color:#0A7186}
+#kb .kb-k-tu{background:#FBF6E8;border:1px solid #F0E2BC}
+#kb .kb-k-tu .kb-kt{color:#9C4A08}
+#kb .kb-ban-hang{display:flex;align-items:center;gap:12px;margin-top:6px}
+#kb .kb-ban-hang .kb-o.kb-ban{background:none;border:0;padding:0;min-width:64px;text-align:center}
+#kb .kb-ban-hang .kb-o.kb-ban label{font-size:13px;color:#4B5359;margin-bottom:0}
+#kb .kb-ban-hang .kb-o.kb-ban b{font-size:38px;line-height:1.05;font-weight:700;color:#656D73}
+#kb .kb-ban-hang .kb-o.kb-ban.duong b{color:#116B4A;font-size:38px}
+#kb .kb-ban-hang .kb-o.kb-ban.am b{color:#C2361F;font-size:38px}
+#kb .kb-phep{flex:1;font-size:13px;line-height:1.45;color:#4B5359}
+#kb .kb-so,#kb .kb-so.kb-l3,#kb .kb-so.kb-l4{display:grid;gap:6px;margin-top:8px;text-align:center}
+#kb .kb-so.kb-l3{grid-template-columns:repeat(3,minmax(0,1fr))}
+#kb .kb-so.kb-l4{grid-template-columns:repeat(4,minmax(0,1fr))}
+#kb .kb-so .kb-o{background:#fff;border:1px solid rgba(18,22,25,.07);border-radius:12px;min-height:64px;padding:7px 4px 6px;border-bottom:1px solid rgba(18,22,25,.07)}
+#kb .kb-so .kb-o:last-child{border-right:1px solid rgba(18,22,25,.07)}
+#kb .kb-so .kb-o label{font-size:13px;color:#4B5359;text-transform:none;letter-spacing:0;font-weight:600;line-height:1.2}
+#kb .kb-so .kb-o b{font-size:21px;font-weight:700;color:#121619}
+#kb .kb-so .kb-o.sua b{color:#0A7186;border-bottom:0;min-height:30px;display:inline-flex;align-items:center}
+#kb .kb-so .kb-o.sua b:after{content:" \270E";font-size:13px;color:#8aa3a8;font-weight:500;margin-left:2px}
+#kb .kb-so .kb-o.sua{cursor:pointer}
+#kb .kb-so .kb-o .kb-nguon{font-size:13px}
+#kb .kb-so .kb-o.huy{background:#fff}
+#kb .kb-so .kb-o.huy label{color:#b91c1c}
+#kb .kb-so .kb-o.cho b,#kb .kb-so .kb-o.khac b{color:#9AA0A5}
+#kb .kb-so .kb-o.cho.co b{color:#9C4A08}
+#kb .kb-so .kb-o.khac.co b{color:#7c3aed}
+#kb .kb-so .kb-o.kb-wn{background:#fff}
+#kb .kb-so .kb-o.kb-wn label{color:#0A7186}
+#kb .kb-so .kb-o.kb-wn.dau{border-left:1px solid rgba(18,22,25,.07)}
+#kb .kb-so .kb-o.kb-nh2 b{color:#9AA0A5}
+#kb .kb-so .kb-o.kb-nh2.duong b{color:#116B4A;font-size:24px}
+#kb .kb-so .kb-o.kb-nh2.am b{color:#C2361F;font-size:24px}
+#kb .kb-so .kb-o.kb-rong3{grid-column:1 / -1}
+#kb .kb-so .kb-o.kb-xa,#kb .kb-so .kb-o.kb-rf{background:#fff;border-left:1px solid rgba(18,22,25,.07)}
+#kb .kb-so .kb-o.kb-xa label,#kb .kb-so .kb-o.kb-rf label{color:#9C4A08}
+#kb .kb-dongkh{display:flex;align-items:center;gap:8px;text-align:left;margin-top:8px;background:#fff;border:1px solid rgba(18,22,25,.07);border-radius:12px;min-height:44px;padding:6px 12px}
+#kb .kb-dongkh label{flex:none;font-size:13px;color:#23245C;font-weight:700;text-transform:none;letter-spacing:0;margin:0}
+#kb .kb-o.khach.kb-dongkh div{font-size:13px;color:#121619;line-height:1.35;min-height:0;padding:0}
+#kb .kb-ghi{font-size:13px;color:#4B5359;margin-top:7px;line-height:1.4}
+#kb .kb-sau-chot{background:#fff7ed}
+#kb .kb-refill{border-radius:16px;margin-top:14px}
+#kb .kb-rf-tieu{font-size:13px}
+#kb .kb-rf-giai2{font-size:13px;color:#047857;margin-bottom:2px}
+@media(max-width:520px){
+  #kb .kb-so.kb-l3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #kb .kb-so.kb-l4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #kb .kb-so .kb-o b{font-size:20px}
+}
 </style>
 <div id="kb">
   <a class="kb-back" href="/phan-he-ban-hang">‹ Phân hệ Bán hàng</a>
@@ -212,15 +304,16 @@ header, .navbar, .web-footer, footer {display:none!important}
     <button id="kb-chot">Chốt ngày</button>
     <div id="kb-dachot">Ngày này đã chốt sổ. Số dư đã chuyển sang tồn đầu ngày mai.</div>
   </div>
-  <details class="kb-cg"><summary>Chú giải các cột và nút</summary><div><b>Tồn (ngày), Tồn cũ hơn</b>: bánh thành phẩm còn lại của các ngày trước chuyển sang - sales kiểm tủ, bấm vào sửa được.<br><b>Bếp làm (kèm ngày, ví dụ "Bếp làm 02/08")</b>: số bánh bếp trang trí hoàn thiện cho đúng NGÀY ghi trên nhãn - bếp gõ, sales gõ hộ được lúc bếp bận.<br><b>Đã đặt</b>: máy đếm từ Pancake - đơn giao ngày này, tạo từ trước.<br><b>Phát sinh</b>: đơn giao ngày này, tạo ngay trong ngày. <b>Khách phát sinh</b>: tên các khách đó.<br><b>Chờ chốt</b>: đơn trạng thái "Mới" - khách đang tư vấn, sales tạo đơn giữ chỗ, máy đã trừ vào Bán được. Khách bỏ thì huỷ đơn, số tự trả. <b>Khách chờ</b>: tên khách đang chờ, để bàn giao ca.<br><b>Huỷ</b>: bánh hỏng, vỡ, hết hạn, nếm thử - cửa hàng gõ tay ngay ở đây. Bánh đã huỷ không bán được nữa và cuối ngày KHÔNG chuyển sang tồn ngày mai. Gõ đúng thì tồn ngày mai đúng, gõ thiếu thì tồn phình ảo cộng dồn. Ô này không nhận số âm. Số huỷ KHÔNG trừ vào kho BTP sẵn.<br><b>BÁN ĐƯỢC</b> = tồn + bếp làm - huỷ - đã đặt - phát sinh - chờ chốt. Số âm đỏ là đang nhận lố.<br><b>BTP sẵn</b>: vỏ bánh đông lạnh chờ trang trí trong tủ - CHỈ BẾP được nhập (bếp chịu trách nhiệm số). Vô khuôn mẻ mới thì cộng thêm, KHÔNG ai trừ tay - bếp nhập ô Bếp làm là máy trừ ngay đúng số đó (sửa bớt thì máy cộng lại). Bếp đếm lại tủ rồi nhập lại thì số đếm là gốc mới.<br><b>Đủ decor</b>: trong số BTP sẵn, bao nhiêu cái đã chuẩn bị đủ đồ decor (bắt mặt, phun, đồ trang trí...) - CHỈ BẾP nhập, để bếp theo dõi. Máy trừ cùng lúc với BTP sẵn khi bếp nhập Bếp làm. Từ v677 ô này KHÔNG còn quyết định số web nhận.<br><b>WEB NHẬN (ba ô, ghi ngày)</b>: đúng số trang đặt bánh đang nhận cho ngày mai, ngày kia, ngày thứ ba. Ngày mai theo BÁN ĐƯỢC của phiếu ngày mai (bếp chưa nhập Bếp làm ngày mai thì web chưa nhận). Ngày kia và ngày thứ ba theo BTP sẵn trừ các đơn chưa làm từ ngày mai tới ngày thứ ba; hai ngày này dùng CHUNG một số, khách đặt ngày kia thì ngày thứ ba cũng giảm. Ngày thuộc đợt refill theo số còn của đợt. Dòng nhỏ dưới số ghi số lấy từ đâu. Số đỏ là đã nhận quá, web báo hết; "?" là chưa biết (chưa có phiếu ngày mai hay chưa đếm được đơn).<br><b>Nút Chốt ngày</b> (chỉ có ở tab hôm nay, bấm 1 lần cuối ngày): khoá sổ hôm nay. Bánh làm ra chưa bán hết tự chuyển thành Tồn của ngày mai. Chốt sổ KHÔNG trừ kho BTP nữa (đã trừ lúc nhập Bếp làm). Quên bấm là tồn ngày mai trống, nên cuối ngày BẮT BUỘC chốt.<br><b>Hôm qua, Ngày khác</b>: mở lại bảng của ngày đã qua để tra soát tồn, chỉ xem. Bảng đã chốt giữ nguyên số lúc chốt.<br><b>Bán sau chốt</b>: bánh của ngày đó bán sau giờ chốt (Pancake, quầy, kênh khác). Máy đã trừ vào BÁN ĐƯỢC và tự trừ tiếp vào tồn chuyển sang ngày hôm sau; ô tồn nào người đã đếm tay thì máy không đụng.<br><b>Nút Đồng bộ Pancake</b>: máy tự đồng bộ mỗi 5 phút và khi đang mở màn hình; nút chỉ để ép chạy ngay khi cần đối chiếu.<br><b>Nút Thêm mã</b>: thêm dòng cho mã bánh chưa có trong bảng của ngày đang xem.</div></details>
-<div class="kb-nhom"><span><i style="background:#dbeafe"></i>Đơn và khách đang giữ</span><span><i style="background:#fde68a"></i>Bếp nhập (Bếp làm, BTP sẵn, Đủ decor)</span><span><i style="background:#99f6e4"></i>Số web nhận (WEB NHẬN ba ngày tới)</span></div>
+  <details class="kb-cg"><summary>Chú giải các cột và nút</summary><div><b>Tồn (ngày), Tồn cũ hơn</b>: bánh thành phẩm còn lại của các ngày trước chuyển sang - sales kiểm tủ, bấm vào sửa được.<br><b>Bếp làm (kèm ngày, ví dụ "Bếp làm 02/08")</b>: số bánh bếp trang trí hoàn thiện cho đúng NGÀY ghi trên nhãn - bếp gõ, sales gõ hộ được lúc bếp bận.<br><b>Đã đặt</b>: máy đếm từ Pancake - đơn giao ngày này, tạo từ trước.<br><b>Phát sinh</b>: đơn giao ngày này, tạo ngay trong ngày. <b>Khách phát sinh</b>: tên các khách đó.<br><b>Chờ chốt</b>: đơn trạng thái "Mới" - khách đang tư vấn, sales tạo đơn giữ chỗ, máy đã trừ vào Bán được. Khách bỏ thì huỷ đơn, số tự trả. <b>Khách chờ</b>: tên khách đang chờ, để bàn giao ca.<br><b>Huỷ</b>: bánh hỏng, vỡ, hết hạn, nếm thử - cửa hàng gõ tay ngay ở đây. Bánh đã huỷ không bán được nữa và cuối ngày KHÔNG chuyển sang tồn ngày mai. Gõ đúng thì tồn ngày mai đúng, gõ thiếu thì tồn phình ảo cộng dồn. Ô này không nhận số âm. Số huỷ KHÔNG trừ vào kho BTP sẵn.<br><b>BÁN ĐƯỢC</b> = tồn + bếp làm - huỷ - đã đặt - phát sinh - chờ chốt. Số âm đỏ là đang nhận lố.<br><b>BTP sẵn</b>: vỏ bánh đông lạnh chờ trang trí trong tủ - CHỈ BẾP được nhập (bếp chịu trách nhiệm số). Vô khuôn mẻ mới thì cộng thêm, KHÔNG ai trừ tay - bếp nhập ô Bếp làm là máy trừ ngay đúng số đó (sửa bớt thì máy cộng lại). Bếp đếm lại tủ rồi nhập lại thì số đếm là gốc mới.<br><b>Đủ decor</b>: trong số BTP sẵn, bao nhiêu cái đã chuẩn bị đủ đồ decor (bắt mặt, phun, đồ trang trí...) - CHỈ BẾP nhập, để bếp theo dõi. Máy trừ cùng lúc với BTP sẵn khi bếp nhập Bếp làm. Từ v677 ô này KHÔNG còn quyết định số web nhận.<br><b>WEB NHẬN (ba ô, ghi ngày)</b>: đúng số trang đặt bánh đang nhận cho ngày mai, ngày kia, ngày thứ ba. Ngày mai theo BÁN ĐƯỢC của phiếu ngày mai (bếp chưa nhập Bếp làm ngày mai thì web chưa nhận). Ngày kia và ngày thứ ba theo BTP sẵn trừ các đơn chưa làm từ ngày mai tới ngày thứ ba; hai ngày này dùng CHUNG một số, khách đặt ngày kia thì ngày thứ ba cũng giảm. Từ v723 web KHÔNG bán theo đợt Refill nữa: không nhận xa hơn ngày thứ ba. Dòng nhỏ dưới số ghi số lấy từ đâu. Số đỏ là đã nhận quá, web báo hết; "?" là chưa biết (chưa có phiếu ngày mai).<br><b>Refill</b> (khối Tủ bán thành phẩm): ghi chú của bếp về mẻ làm sẵn, kèm số còn của từng đợt sau khi trừ đơn trong khoảng. CHỈ để bếp tính mẻ, web không dùng số này. Bấm ô để thêm hoặc sửa đợt.<br><b>Đặt xa ngày</b>: đơn Pancake giao sau ngày thứ ba, để bếp chuẩn bị.<br><b>Nút Chốt ngày</b> (chỉ có ở tab hôm nay, bấm 1 lần cuối ngày): khoá sổ hôm nay. Bánh làm ra chưa bán hết tự chuyển thành Tồn của ngày mai. Chốt sổ KHÔNG trừ kho BTP nữa (đã trừ lúc nhập Bếp làm). Quên bấm là tồn ngày mai trống, nên cuối ngày BẮT BUỘC chốt.<br><b>Hôm qua, Ngày khác</b>: mở lại bảng của ngày đã qua để tra soát tồn, chỉ xem. Bảng đã chốt giữ nguyên số lúc chốt.<br><b>Bán sau chốt</b>: bánh của ngày đó bán sau giờ chốt (Pancake, quầy, kênh khác). Máy đã trừ vào BÁN ĐƯỢC và tự trừ tiếp vào tồn chuyển sang ngày hôm sau; ô tồn nào người đã đếm tay thì máy không đụng.<br><b>Nút Đồng bộ Pancake</b>: máy tự đồng bộ mỗi 5 phút và khi đang mở màn hình; nút chỉ để ép chạy ngay khi cần đối chiếu.<br><b>Nút Thêm mã</b>: thêm dòng cho mã bánh chưa có trong bảng của ngày đang xem.</div></details>
+<div class="kb-nhom"><span><i style="background:#dde7f1"></i>Tại quầy (Bán được, tồn, đơn đang giữ)</span><span><i style="background:#c8ece6"></i>Web nhận đặt trước</span><span><i style="background:#f0e2bc"></i>Tủ bán thành phẩm, bếp đếm</span><span><i class="kb-but"></i>Ô có bút: bấm để sửa</span></div>
 <div id="kb-bao"></div>
 <!-- Dong canh bao nam lai tren man cho den khi het van de, khac kb-bao la
      dong nhap nhay bon giay. Dung khi so dang bay la so cu. -->
 <div id="kb-canh" style="display:none"></div>
-  <div id="kb-refill" class="kb-refill" style="display:none"></div>
   <div id="kb-loc" class="kb-loc"></div>
   <div id="kb-luoi"></div>
+  <!-- v723: lịch Refill của bếp chỉ để đọc, đặt dưới danh sách bánh (2b điều 17). -->
+  <div id="kb-refill" class="kb-refill" style="display:none"></div>
   </div>
   <div id="kk" style="display:none">
     <h1>Kiểm bánh <span id="kk-diem-to"></span></h1>

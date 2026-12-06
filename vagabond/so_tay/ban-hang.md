@@ -1154,7 +1154,7 @@ Từ khoá: refill, mẻ lớn, làm sẵn, đặt xa ngày, nhiều đợt refi
 |---|---|---|
 | Bếp nhập; Sales, quản lý xem | Kiểm bánh hôm nay (/kiem-banh) | Ô [[Refill]] trên thẻ bánh |
 
-Bếp làm một mẻ lớn (BTP sẵn và đủ decor) để nhận đơn giao những ngày sau. Số refill để NHẬN ĐƠN trước, không cộng vào tồn. Một bánh có nhiều đợt, đợt mới không đè đợt cũ.
+Bếp làm một mẻ lớn (BTP sẵn và đủ decor) cho những ngày sau. Từ v723 ô Refill chỉ là GHI CHÚ của bếp để tính mẻ làm, web không bán theo số này. Số refill không cộng vào tồn. Một bánh có nhiều đợt, đợt mới không đè đợt cũ.
 
 **Các bước**
 1. Bếp bấm ô [[Refill]] trên thẻ bánh. Bánh đã có đợt thì hiện danh sách đợt.
@@ -1166,15 +1166,13 @@ Bếp làm một mẻ lớn (BTP sẵn và đủ decor) để nhận đơn giao 
 | Ô | Nghĩa |
 |---|---|
 | Đặt xa ngày | Đơn giao sau 3 ngày tới, kèm từng ngày |
-| Refill | Tổng số bánh và khoảng ngày của từng đợt |
-| Còn nhận refill | Số còn của từng đợt: số làm trừ đơn giao trong khoảng của đợt đó |
+| Refill | Tổng số bánh và khoảng ngày của từng đợt, kèm số còn: số làm trừ đơn giao trong khoảng của đợt đó |
 | Đợt đã xong | Đợt đã qua ngày nhận đơn: số làm, đã nhận, còn. Giữ 60 ngày |
 
 **Lưu ý**
 - Hai đợt của cùng một bánh không được trùng ngày. Làm thêm bánh cho khoảng ngày đang chạy thì sửa số của chính đợt đó.
-- Đơn giao ngày nào trừ vào đợt chứa ngày đó. Đợt đã đủ đơn thì ngày mai bán theo cột Bán được của phiếu ngày mai.
-- Web chỉ cho chọn ngày thuộc một đợt, đặt quá số còn của đợt thì máy chặn.
-- Ô hiện "?" là chưa đếm được đơn từ Pancake; lúc đó web tạm ẩn bánh refill.
+- Số còn của đợt chỉ để bếp theo dõi. Web nhận theo ba ô Web nhận: ngày mai theo Bán được của phiếu ngày mai, ngày kia và ngày thứ ba theo BTP sẵn, xa hơn không nhận.
+- Lịch Refill của bếp nằm cuối màn, dưới danh sách bánh.
 
 ## Xem lại bảng Kiểm bánh ngày cũ và bánh bán sau giờ chốt
 Từ khoá: hôm qua, ngày khác, ngày cũ, tra soát tồn, đã chốt, số lúc chốt, bán sau chốt, tồn hôm sau, chốt ngày, tồn sai
@@ -1259,7 +1257,7 @@ Từ v676 (Sales đề xuất, giám đốc duyệt 18 và 19/11/2026).
 
 **Lưu ý**
 - Mỗi ngày trên lịch web hiện số của chính ngày đó; ngày hết số thì mờ.
-- Bánh làm theo mẻ (refill) chọn ngày trong khoảng của mẻ; món cuối tuần theo ngày giao của đợt.
+- Món cuối tuần theo ngày giao của đợt. Từ v723 bánh có đợt Refill cũng nhận như bánh khác, không mở ngày theo đợt.
 - Máy chủ chặn lại đơn quá số của ngày nhận hay chọn ngày xa hơn 3 ngày tới.
 
 ## Bảng Kiểm bánh: ba ô Web nhận, ngày kia theo BTP sẵn
@@ -1276,7 +1274,7 @@ Từ v677 (Sales báo 20/11/2026, giám đốc chọn hướng A).
 - Ba ô Web nhận (ví dụ Web nhận 21/11) là đúng số web đang nhận; dòng nhỏ ghi số lấy từ đâu.
 - Ngày mai: Bán được của phiếu ngày mai.
 - Ngày kia và ngày thứ ba: BTP sẵn trừ đơn chưa làm từ ngày mai tới ngày thứ ba, chung một số.
-- Ngày thuộc đợt refill: số còn của đợt.
+- Từ v723 web không dùng đợt Refill: mọi bánh theo hai dòng trên.
 - Đủ decor chỉ để bếp theo dõi. Bảng BTP (/btp) cũng có ba ô Web nhận như trên.
 - Đặt xa ngày chỉ đếm đơn sau ngày thứ ba.
 - Web: thẻ, chi tiết, giỏ cùng số của ngày đang chọn; cỡ hết ghi "hết ngày 21/11".
@@ -1286,8 +1284,32 @@ Từ v677 (Sales báo 20/11/2026, giám đốc chọn hướng A).
 2. Bếp: giữ BTP sẵn đúng số vỏ trong tủ; nhập Bếp làm ở phiếu ngày mai trước giờ chốt.
 
 **Lưu ý**
-- "?" là chưa biết (chưa có phiếu ngày mai, chưa đếm được đơn refill). Số đỏ là đã nhận quá.
+- "?" là chưa biết (chưa có phiếu ngày mai, chưa đếm được đơn). Số đỏ là đã nhận quá.
 - Đơn hôm nay không trừ vào số ngày kia.
+
+## Bảng Kiểm bánh giao diện mới: Tại quầy, Web nhận, Tủ bán thành phẩm
+Từ khoá: giao diện mới kiểm bánh, thẻ bánh, khối tại quầy, khối web nhận, tủ bán thành phẩm, web theo mẻ, web theo refill, bỏ refill trên web, số web không khớp BTP
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quầy, Bếp | Kiểm bánh (/kiem-banh) | Ô có bút trên thẻ bánh |
+
+Từ v723 (Sales báo web lấy số theo đợt Refill thay BTP sẵn, giám đốc duyệt bản vẽ 06/12/2026).
+
+**Trước đây:** thẻ bánh là một hàng 21 ô; ngày thuộc đợt Refill thì web nhận theo số còn của đợt, không theo BTP sẵn, nên số web khác số bếp đếm.
+**Từ nay:**
+- Mỗi thẻ chia ba khối. Tại quầy: số BÁN ĐƯỢC lớn kèm phép tính, các ô tồn, Bếp làm, Huỷ, đơn và tên khách. Web nhận đặt trước: ba ô Web nhận. Tủ bán thành phẩm: BTP sẵn, Đủ decor, Đặt xa ngày, Refill.
+- Dưới tên bánh có chip: Còn bán, Nhận lố, Hết, Khách chờ, Huỷ, Tắt web.
+- Web chỉ theo ba ô Web nhận: ngày mai theo phiếu ngày mai, ngày kia và ngày thứ ba theo BTP sẵn. Không còn nhận xa hơn theo đợt Refill.
+- Ô Refill giữ lại làm ghi chú của bếp, kèm số còn của từng đợt. Lịch Refill nằm cuối màn.
+- Ô có bút là ô gõ được.
+
+**Bạn cần làm**
+1. Sales: hứa số theo ô Web nhận của đúng ngày nhận.
+2. Bếp: giữ BTP sẵn đúng số vỏ trong tủ; Refill chỉ để ghi mẻ định làm.
+
+**Lưu ý**
+- Bánh đã có đợt Refill vẫn hiện trên web như bánh khác, không mở thêm ngày theo đợt.
 
 ## Chuyển khoản - Shinhan tại quầy
 Từ khoá: chuyển khoản Shinhan, tài khoản Shinhan, mã QR Shinhan, phương thức thanh toán, đối soát SePay, tiền về sai ngân hàng

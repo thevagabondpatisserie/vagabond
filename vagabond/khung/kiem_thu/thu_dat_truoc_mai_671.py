@@ -20,6 +20,7 @@ from vagabond import ton_don_web as ton
 from vagabond.khung.kiem_thu.nen import Doi, ca, dung, la
 from vagabond.khung.kiem_thu.thu_cot_huy_kiem_banh import BangGia, CuaGia, _tao_dong
 from vagabond.khung.kiem_thu.thu_len_web_606 import NGAY, _chay, _dong
+from vagabond.khung.kiem_thu import thu_refill_646 as t646
 
 D = types.SimpleNamespace
 
@@ -129,9 +130,10 @@ def _ngay_xa():
 	la("hàng rỗng", ton.chan_dat_truoc_ngay_xa(None, ten, datetime.date(2026, 11, 20)), [])
 
 
-@ca("v671 bánh có mẻ refill, ngày mai NGOÀI mẻ: đơn ngày mai theo Có thể bán của phiếu ngày mai; phiếu không còn thì nhắc chọn ngày trong mẻ")
+@ca("v671 (đường cũ, web còn theo Refill) bánh có mẻ refill, ngày mai NGOÀI mẻ: đơn ngày mai theo Có thể bán của phiếu ngày mai; phiếu không còn thì nhắc chọn ngày trong mẻ")
+@t646.duong_cu
 def _refill_ngoai_me():
-	from vagabond.khung.kiem_thu import thu_refill_646 as rf
+	rf = t646
 
 	ka = dict(rf.KANKIN, so_decor=9, so_refill=10, refill_tu=datetime.date(2026, 11, 13), refill_den=datetime.date(2026, 11, 19))
 

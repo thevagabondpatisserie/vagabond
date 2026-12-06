@@ -107,6 +107,7 @@ def _ca_goc():
 
 
 @ca("v675, v677 đợt 1 đủ đơn: ngày kia 21/11 bán theo BTP sẵn (6, trừ đơn chưa làm và phần vượt đợt); ngày 23/11 (sau 3 ngày tới) nhắc chọn ngày của đợt 2")
+@t646.duong_cu
 def _ngay_xa():
 	la("21/11 đặt 1: nhận theo BTP sẵn", _kiem(1, "2026-11-21"), [])
 	dung("21/11 đặt 7: còn 6", "chỉ còn 6 cái" in "".join(_kiem(7, "2026-11-21")))
@@ -124,6 +125,7 @@ def _ngay_xa():
 
 
 @ca("v675 đợt 1 còn suất thì vẫn theo đợt như cũ; Pancake lỗi thì không chặn và không tự chuyển sang phiếu ngày mai")
+@t646.duong_cu
 def _con_suat():
 	bon = DON_DU[:4]
 	la("đợt 1 còn 1: đặt 1 ngày 20/11 nhận theo đợt", _kiem(1, "2026-11-20", don=bon), [])
@@ -150,6 +152,7 @@ def du_lieu_web():
 
 
 @ca("v675 thẻ web tab Đặt bánh trước: đợt 1 đủ đơn thì số ngày mai là Có thể bán của phiếu (2), kèm đợt 2 để chọn từ 24/11; cùng nguồn với cửa nhận đơn")
+@t646.duong_cu
 def _the_web():
 	m = du_lieu_web()
 	s = {x["ma"]: x for g in m["nhom"] for x in g["sizes"]}
@@ -159,6 +162,7 @@ def _the_web():
 
 
 @ca("v675 (Codex #588): bếp CHƯA mở phiếu ngày mai, bánh có mẻ 14/11 tới 20/11, khách đặt nhận ngày mai 11/11: nhắc chọn ngày trong mẻ (trước bản sửa: nổ lỗi, đơn lọt qua)")
+@t646.duong_cu
 def _chua_co_phieu():
 	from vagabond import ton_don_web
 
@@ -199,7 +203,8 @@ def _vuot_da_lam():
 
 	def con(phieu, truyen=True):
 		dl = tw.da_lam_dot_vuot(so, nay, doc_dong=lambda ng: phieu.get(ng.isoformat())) if truyen else None
-		return tw.con_btp(btp, [], nay, {}, so, dl)["BAWC00201"][0]
+		# v723: truyền đợt như nơi gọi thật (đợt web còn dùng); phần vượt chỉ trừ cho đợt có trong `rf`.
+		return tw.con_btp(btp, [], nay, {"BAWC00201": [{"id": "d1", "so": 5, "tu": D8(2026, 11, 17), "den": D8(2026, 11, 23)}]}, so, dl)["BAWC00201"][0]
 
 	dong = lambda dat, sx, **k: [Doi(ma_hang="BAWC00201", da_dat=dat, sx=sx, **k)]
 	la("cả 6 đơn đã làm (2 hôm qua, 4 ngày mai): còn 1", con({"2026-11-18": dong(2, 2), "2026-11-20": dong(4, 4)}), 1)

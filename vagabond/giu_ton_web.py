@@ -144,7 +144,7 @@ def kiem_va_giu(hang, ngay):
         kb = [(nay + timedelta(days=i), _dong(nay + timedelta(days=i))) for i in range(1, SO_NGAY_DAT_TRUOC + 1)]
         btp = frappe.db.sql("""select ma_hang,ten_banh,so_btp,so_decor,decor_da_lam,so_refill,refill_tu,refill_den,refill_dot from `tabBTP Banh O Dong`
             where parent='BTP Banh O' and parenttype='BTP Banh O' for update""", as_dict=True)
-        rf = refill.hieu_luc_tu_dong(btp, nay)
+        rf = refill.hieu_luc_web(btp, nay)
         so = refill.tinh(nay, dong=btp) if rf else None
         mo = refill.bo_dot_du_don(rf, so)
         ten_dt = {str(d.ma_hang): d.ten_banh or d.ma_hang for d in btp}
@@ -164,7 +164,7 @@ def kiem_va_giu(hang, ngay):
         from vagabond import refill
         btp = frappe.db.sql("""select ma_hang,ten_banh,so_decor,so_refill,refill_tu,refill_den,refill_dot from `tabBTP Banh O Dong`
             where parent='BTP Banh O' and parenttype='BTP Banh O' for update""", as_dict=True)
-        rf = refill.hieu_luc_tu_dong(btp, nay)
+        rf = refill.hieu_luc_web(btp, nay)
         ma_don = {str(h["variation_id"]) for h in hang or []}
         if any(refill.ngay_cua_refill(rf, m, ng) for m in ma_don):
             # v675: đợt đã nhận đủ đơn không giữ ngày của nó, bánh bán theo phiếu
@@ -224,7 +224,7 @@ def kiem_va_giu_refill(hang, ngay):
     khoa()
     btp = frappe.db.sql("""select ma_hang,ten_banh,so_decor,so_refill,refill_tu,refill_den,refill_dot from `tabBTP Banh O Dong`
         where parent='BTP Banh O' and parenttype='BTP Banh O' for update""", as_dict=True)
-    rf = refill.hieu_luc_tu_dong(btp, nay)
+    rf = refill.hieu_luc_web(btp, nay)
     can = {}
     for h in hang or []:
         ma = str(h["variation_id"])

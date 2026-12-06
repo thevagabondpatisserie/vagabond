@@ -337,6 +337,23 @@ def hieu_luc_tu_dong(dong, hom_nay):
 	return ra
 
 
+# v723 (Sales báo 06/12/2026, giám đốc chốt): số đợt Refill chỉ để bếp tham khảo
+# và hay đổi, web KHÔNG bán theo đợt nữa. Web nhận ngày mai theo phiếu Kiểm bánh
+# ngày mai, ngày kia và ngày thứ ba theo BTP sẵn, xa hơn không nhận. Ô Refill vẫn
+# ở màn Kiểm bánh làm ghi chú cho bếp (giám đốc chọn giữ).
+WEB_THEO_REFILL = False
+
+
+def hieu_luc_web(dong, hom_nay):
+	"""Các đợt Refill mà WEB dùng (thẻ bánh, cửa nhận đơn, cửa giữ hàng, đối
+	chiếu Pancake, ô Web nhận của bảng Kiểm bánh). THUẦN. Từ v723 luôn rỗng:
+	MỌI đường của web lấy đợt qua đúng hàm này, không gọi hieu_luc_tu_dong, để
+	không còn chỗ nào web tự bán theo đợt (ca thu_web_bo_refill_723 chốt)."""
+	if not WEB_THEO_REFILL:
+		return {}
+	return hieu_luc_tu_dong(dong, hom_nay)
+
+
 def da_qua_tu_dong(dong, hom_nay, so_ngay=60):
 	"""Các đợt đã qua ngày nhận đơn trong `so_ngay` gần đây, mới nhất trước. THUẦN.
 	Mỗi đợt kèm ma_hang, ten; da_dat là số đã chốt (None: máy chưa chốt số)."""
