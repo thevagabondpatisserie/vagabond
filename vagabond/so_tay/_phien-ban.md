@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v726
+- Báo điểm Club cho khách nhiều điểm
+
 ## v724
 - Không đổi thao tác: hàng chip lọc màn Vận đơn trên điện thoại dọc lướt ngang được trở lại, không bị cắt mép phải.
 
