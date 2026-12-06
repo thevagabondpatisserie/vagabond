@@ -164,3 +164,52 @@ def _nhac_diem_ma_khach():
 	la("gửi thử nhắc điểm đủ tham số", thieu, [])
 	_, thieu = zk.du_lieu_mau(zk.MAU_THU, TS_BD)
 	la("gửi thử báo điểm đủ tham số", thieu, [])
+
+
+@ca("v726 câu hỏi khi bật (Codex #664): kịch bản quét theo ngày không voucher nói rõ gửi cả khách cũ, không nói 'mỗi đơn từ bây giờ'")
+def _cau_bat():
+	theo_ma = {k["ma"]: k for k in zk.KICH_BAN}
+	for ma in zk.QUET_THEO_NGAY:
+		cau = zk.cau_bat_kich_ban(theo_ma[ma], {"ma": ma, "tran_ngay": 300})
+		dung("%s không nói theo đơn" % ma, "mỗi đơn" not in cau)
+		dung("%s có trần ngày" % ma, "tối đa 300 tin mỗi ngày" in cau)
+	cau = zk.cau_bat_kich_ban(theo_ma["bao_diem"], {"ma": "bao_diem", "so_ngay": 50000, "tran_ngay": 1000})
+	dung("báo điểm nói khách cũ và ngưỡng", "kể cả khách cũ" in cau and "50.000 điểm" in cau and "1.000 tin" in cau)
+	dung("báo điểm ngưỡng 0 là từ 1 điểm", "từ 1 điểm" in zk.cau_bat_kich_ban(theo_ma["bao_diem"], {"so_ngay": 0}))
+	dung("nhắc điểm nói khách cũ", "kể cả khách cũ" in zk.cau_bat_kich_ban(theo_ma["nhac_diem"], {"tran_ngay": 300}))
+	# Tin theo đơn và tin có voucher giữ đúng câu cũ.
+	dung("sau mua theo đơn", "mỗi đơn khách nhận" in zk.cau_bat_kich_ban(theo_ma["sau_mua"], {"tran_ngay": 300}))
+	dung("voucher phát", "phát voucher" in zk.cau_bat_kich_ban(theo_ma["sinh_nhat"], {"tran_ngay": 300}))
+	dung("mã có sẵn", "gửi mã cho khách" in zk.cau_bat_kich_ban(theo_ma["den_bu_nhe"], {"tran_ngay": 300}))
+
+
+@ca("v726 màn bật kịch bản dùng đúng câu máy chủ soạn: chạy crmZlBat thật trong node, đọc chữ hộp hỏi")
+def _cau_bat_man():
+	import os
+	import subprocess
+	goc = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+	js = r"""
+const fs = require('fs'); const vm = require('vm');
+const src = fs.readFileSync(process.argv[1], 'utf8');
+const i = src.indexOf('async function crmZlBat(');
+const j = src.indexOf('\nfunction crmZlMuc(', i);
+let hoi = '';
+const ctx = { crmZlDl: { ds: [JSON.parse(process.argv[2])] }, money: (v) => String(v),
+  hoiCo: async (t, noi) => { hoi = noi; return false; }, busy() {}, toast() {}, api: async () => ({}), scrCrmZalo() {}, errMsg: (e) => String(e) };
+vm.createContext(ctx);
+vm.runInContext('function crmZlTim(ma) { return ((crmZlDl || {}).ds || []).filter(function (k) { return k.ma === ma; })[0] || {}; }\n' + src.slice(i, j) + '\nthis.chay = crmZlBat;', ctx);
+ctx.chay(JSON.parse(process.argv[2]).ma).then(() => process.stdout.write(hoi));
+"""
+	def chay(k):
+		r = subprocess.run(["node", "-e", js, os.path.join(goc, "public", "js", "bep", "58-crm.js"), json.dumps(k)],
+			capture_output=True, text=True, timeout=30)
+		return r.stdout + r.stderr
+	theo_ma = {k["ma"]: k for k in zk.KICH_BAN}
+	c = {"ma": "bao_diem", "so_ngay": 50000, "tran_ngay": 1000}
+	k = {"ma": "bao_diem", "ten": "Báo điểm Club đang có", "bat": 0, "km": 0, "kieu": "", "tran_ngay": 1000,
+		"san_sang": 1, "cau_bat": zk.cau_bat_kich_ban(theo_ma["bao_diem"], c)}
+	ra = chay(k)
+	dung("hộp hỏi nói khách cũ", "kể cả khách cũ" in ra)
+	dung("hộp hỏi không nói theo đơn", "mỗi đơn" not in ra)
+	k2 = dict(k, ma="sau_mua", cau_bat="")
+	dung("thiếu câu máy chủ thì giữ câu cũ", "mỗi đơn khách nhận" in chay(k2))

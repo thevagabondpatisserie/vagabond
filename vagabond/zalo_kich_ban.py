@@ -749,6 +749,28 @@ def so_dep(v):
 	return "{:,}".format(n).replace(",", ".")
 
 
+def cau_bat_kich_ban(kb, c):
+	"""Câu hỏi lại khi bật một kịch bản: nói đúng máy sẽ gửi cho ai. THUẦN.
+
+	v726 (Codex #664): kịch bản quét theo ngày không có voucher (nhắc điểm, báo
+	điểm) gửi cho khách ĐANG có, không phải "mỗi đơn khách nhận từ bây giờ".
+	Màn đọc câu này, không tự đoán theo km/kiểu."""
+	kb, c = kb or {}, c or {}
+	ma = kb.get("ma") or c.get("ma") or ""
+	tran = so_dep(so_nguyen(c.get("tran_ngay"), MAC_DINH["tran_ngay"]))
+	duoi = ", tối đa %s tin mỗi ngày." % tran
+	if kb.get("km") and kb.get("kieu") == "co_san":
+		return "Máy sẽ gửi mã cho khách đã đồng ý nhận tin Zalo" + duoi
+	if kb.get("km"):
+		return "Máy sẽ phát voucher và gửi tin cho khách đã đồng ý nhận tin Zalo" + duoi
+	if ma == "bao_diem":
+		return ("Máy sẽ gửi tin cho mọi khách ĐANG có từ %s điểm trở lên, kể cả khách cũ, nhiều điểm gửi trước"
+			% so_dep(nguong_bao_diem(c.get("so_ngay")))) + duoi + " Hết chỗ trong ngày thì khách còn lại gửi các ngày sau."
+	if ma in QUET_THEO_NGAY:
+		return "Máy sẽ quét mỗi ngày và gửi tin cho khách đang đủ điều kiện, kể cả khách cũ" + duoi
+	return "Máy sẽ gửi tin cho mỗi đơn khách nhận từ bây giờ" + duoi
+
+
 # v726: câu Bỏ qua của dòng chờ quá hạn. Một nguồn cho việc gửi (ghi câu này) và
 # việc quét tin báo điểm (nhận ra dòng chưa từng tới tay Zalo).
 LY_DO_QUA_HAN = "Quá %d giờ chưa gửi được." % CHO_TOI_DA_GIO
@@ -1895,6 +1917,7 @@ def _the(c, dem, hom_nay=None):
 		"tran_ngay": c.get("tran_ngay"), "gio_tu": c.get("gio_tu"), "gio_den": c.get("gio_den"),
 		"ket_qua_luot": c.get("ket_qua_luot") or "", "dem": dem.get(c["ma"]) or {},
 		"can_ctkm": 1 if can_ctkm else 0, "muc_giam": mo_ta_muc_giam(km),
+		"cau_bat": cau_bat_kich_ban(kb, c),
 		"ten_ctkm": ((km or {}).get("ten") or (km or {}).get("name") or "") if km else "",
 	}
 
