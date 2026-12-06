@@ -28514,7 +28514,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '723';
+var APPVER = '724';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -80999,7 +80999,7 @@ function uiBCss() {
        ngat dong; hang nhieu chip van rieng mot hang cuon ngang. */
     'html.ui-b :has(> .lochang){flex-direction:row!important;flex-wrap:wrap!important;align-items:center}' +
     'html.ui-b :has(> .lochang) > *{flex:1 1 100%;min-width:0}' +
-    /* v723 (Sales báo 06/12, màn Vận đơn): style viết thẳng của locHang có flex:0 0 auto, nó thắng dòng trên
+    /* v724 (Sales báo 06/12, màn Vận đơn): style viết thẳng của locHang có flex:0 0 auto, nó thắng dòng trên
        (không !important), nên hàng chip rộng bằng tổng các chip (750 tới 1190 điểm), bị thẻ cắt mép phải và
        không còn gì để cuộn. Ép hàng chip về đúng bề ngang thẻ để nó tự cuộn ngang. */
     'html.ui-b :has(> .lochang) > .lochang{flex:1 1 100%!important;min-width:0!important;max-width:100%}' +

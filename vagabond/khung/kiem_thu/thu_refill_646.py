@@ -115,6 +115,17 @@ class Kho:
 		return Doi(tinh_trang="Dang ban", dong=[Doi(dict({"ten_banh": "", "hinh": "", "co_the_ban": 0}, **x)) for x in self.kb[ten]])
 
 
+def duong_cu(f):
+	"""v723: web không bán theo đợt Refill nữa (refill.hieu_luc_web rỗng). Các ca
+	của đường web theo đợt giữ lại để canh mã khi công tắc refill.WEB_THEO_REFILL
+	bật lại; ca chạy với công tắc bật, trả về như cũ khi xong (kể cả khi đỏ)."""
+	def g():
+		with um.patch.object(rf, "WEB_THEO_REFILL", True):
+			return f()
+	g.__name__ = f.__name__
+	return g
+
+
 def _vá(kho, nay=HN):
 	import frappe
 	from vagabond import btp, kiem_banh, ton_don_web
@@ -179,6 +190,7 @@ def _bang_btp():
 
 
 @ca("v646, v677 đơn giao trong khoảng refill KHÔNG trừ BTP sẵn; ngoài khoảng trừ đơn chưa làm từ ngày mai tới ngày thứ ba; ba ô Web nhận ghi đúng nguồn")
+@duong_cu
 def _decor():
 	from vagabond import btp
 
@@ -224,6 +236,7 @@ def du_lieu_web(loi=False, kankin=None, kb=None):
 
 
 @ca("v646 web tab Đặt trước: bánh chỉ có refill lên kèm khoảng ngày và số còn; Pancake lỗi thì ẩn refill (không nhận lố); bánh thường theo phiếu ngày mai")
+@duong_cu
 def _web():
 	m = du_lieu_web()
 	s = {x["ma"]: x for g in m["nhom"] for x in g["sizes"]}
@@ -239,6 +252,7 @@ def _web():
 
 
 @ca("v646 cửa nhận đơn web: ngày xa (trước: không kiểm) nay kiểm theo refill; quá số chặn; ngoài khoảng chặn; Pancake lỗi thì báo Sales, không chặn")
+@duong_cu
 def _cua_nhan():
 	import frappe
 	from vagabond import ton_don_web
@@ -303,6 +317,7 @@ def _mot_nguon():
 
 
 @ca("v671 web tab Đặt trước: bánh có cả phiếu ngày mai lẫn refill; ngày mai thuộc mẻ thì số theo mẻ, ngoài mẻ thì theo Có thể bán")
+@duong_cu
 def _web_ca_hai():
 	# Ngày mai 11/11 nằm trong mẻ 11/11 tới 17/11: đơn ngày mai trừ vào mẻ (10 suất, chưa đơn).
 	ka = dict(KANKIN, so_refill=10, refill_tu=D8(2026, 11, 11), refill_den=D8(2026, 11, 17))
@@ -317,6 +332,7 @@ def _web_ca_hai():
 
 
 @ca("v671 giữ tồn web: ngày mai theo Có thể bán của phiếu ngày mai; ngày mai thuộc mẻ refill thì không giữ theo phiếu; ngày kia không giữ")
+@duong_cu
 def _giu_ton():
 	from types import SimpleNamespace as NS
 
@@ -425,6 +441,7 @@ def _giu_rf(dong_web, so_con, ids, hang, ngay, nay=D8(2026, 11, 12), loi=""):
 
 
 @ca("v646 Codex 549 (1eefda8) refill: hai khách cùng lấy suất cuối thì người sau bị chặn trong transaction tạo đơn (trước: cả hai qua)")
+@duong_cu
 def _giu_suat_refill():
 	from vagabond import giu_ton_web as g
 

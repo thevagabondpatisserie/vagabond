@@ -1,4 +1,4 @@
-/* v723 (Sales báo 06/12/2026, ảnh iPhone dọc): ba hàng chip lọc màn Vận đơn bị thẻ cắt mép phải
+/* v724 (Sales báo 06/12/2026, ảnh iPhone dọc): ba hàng chip lọc màn Vận đơn bị thẻ cắt mép phải
  * và không lướt ngang được, phải xoay ngang máy mới xem hết.
  * Nguyên nhân: style viết thẳng flex:0 0 auto của locHang thắng luật ui-b flex:1 1 100% (không
  * !important), nên hàng chip rộng bằng tổng chip (750 tới 1190 điểm) và không còn gì để cuộn.
@@ -7,8 +7,8 @@
  * Đo: mỗi hàng .lochang không rộng hơn thẻ; hàng nhiều chip cuộn ngang được; vuốt bánh xe ngang
  * trên hàng đầu thì hàng chạy thật.
  *
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_723_van_don_chip.cjs --che-do ca-hai \
- *     --khung 360x780,390x844 --ra /tmp/anh723
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_724_van_don_chip.cjs --che-do ca-hai \
+ *     --khung 360x780,390x844 --ra /tmp/anh724
  */
 'use strict';
 async function moMan(t, tu, tieuDe) {

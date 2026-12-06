@@ -526,7 +526,7 @@ def _():
 	js = _doc("trang", "kiem-banh.js")
 	i = js.find('+ o(d, "sx", "Bếp làm "')
 	dung("tìm thấy ô Bếp làm", i > 0)
-	sau = js[i:i + 900]
+	sau = js[i:i + 2000]  # v723: Đã đặt nằm ở lưới thứ hai của khối Tại quầy
 	j = sau.find('o(d, "huy"')
 	dung("ô Huỷ nằm sau ô Bếp làm", j > 0)
 	dung("ô Huỷ đứng trước ô Đã đặt", j < sau.find('o(d, "da_dat"'))
@@ -584,33 +584,30 @@ def _nen_theo_o(css, so_o=20):
 	return mau
 
 
-@ca("lưới đủ 21 cột (v646 ba ô refill, v677 ba ô Web nhận) và MỖI ô nhận đúng màu nhóm của nó")
+@ca("v723 thẻ bánh chia ba khối Tại quầy, Web nhận, Tủ; mỗi ô nằm đúng khối và mỗi khối có màu riêng")
 def _():
+	"""Từ v723 lưới 21 cột tô màu theo nth-child được thay bằng ba khối trên thẻ
+	(giám đốc duyệt bản vẽ 06/12/2026). Màu đi theo LỚP của khối, nên ca này đọc
+	từng khối trong mã vẽ và kiểm ô nào nằm trong khối nào."""
 	css = _doc("trang", "kiem-banh.html")
-	dung("lưới 21 cột", "grid-template-columns:repeat(21,1fr)" in css)
-	dung("không còn lưới 16, 17, 20 cột", all("repeat(%d,1fr)" % n not in css for n in (16, 17, 20)))
-	mau = _nen_theo_o(css, 21)
-	MONG = {
-		4: "#fefce8",                                    # Bếp làm
-		6: "#eff6ff", 7: "#eff6ff", 8: "#eff6ff",        # khối đơn máy đếm
-		9: "#eff6ff", 10: "#eff6ff", 11: "#eff6ff", 12: "#eff6ff",
-		13: "#fff",                                      # BÁN ĐƯỢC
-		14: "#fefce8", 15: "#fefce8",                    # BTP sẵn, Đủ decor
-	}
-	for n, nen in sorted(MONG.items()):
-		la("ô %d đúng màu nhóm" % n, mau.get(n), nen)
-	# v677: từ ô 16 tô theo LỚP (ba ô Web nhận, ba ô refill), không theo thứ tự cột.
-	for n in range(16, 22):
-		dung("ô %d không còn tô theo thứ tự cột" % n, n not in mau)
-	dung("ba ô Web nhận tô theo lớp kb-wn", "#kb .kb-so .kb-o.kb-wn{background:#effbf8}" in css)
-	dung("ba ô refill tô theo lớp", "#kb .kb-so .kb-o.kb-xa,#kb .kb-so .kb-o.kb-rf,#kb .kb-so .kb-o.kb-crf{background:#fff7ed}" in css)
 	js = _doc("trang", "kiem-banh.js")
-	dung("ô Web nhận và Còn nhận refill mang đúng lớp", '"kb-o kb-nh2 kb-wn"' in js and "kb-o kb-nh2 kb-crf" in js)
-	for n in (1, 2, 3):
-		dung("ô %d không bị nhóm nào tô" % n, n not in mau)
-	# Ô Huỷ tô bằng lớp riêng chứ không bằng nth-child, để còn đổi chỗ được.
-	dung("ô Huỷ có màu riêng theo lớp", ".kb-o.huy{background:#fff5f5}" in css)
-	dung("ô Huỷ không bị nth-child tô đè", 5 not in mau)
+	dung("không còn lưới 21 cột", "repeat(21,1fr)" not in css)
+	dung("không còn luật tô màu theo nth-child cho ô số", not _nen_theo_o(css, 21))
+	for lop in ("kb-k-quay", "kb-k-web", "kb-k-tu"):
+		dung("khối %s có nền riêng" % lop, re.search(r"#kb \.%s\{background:#[0-9A-Fa-f]+" % lop, css) is not None)
+	i_q, i_w, i_t = js.find('"kb-khoi kb-k-quay"'), js.find('"kb-khoi kb-k-web"'), js.find('"kb-khoi kb-k-tu"')
+	dung("ba khối theo đúng thứ tự Tại quầy, Web nhận, Tủ", 0 < i_q < i_w < i_t)
+	quay, web, tu = js[i_q:i_w], js[i_w:i_t], js[i_t:i_t + 1200]
+	for k in ("sx", "huy", "ton_d1", "ton_d2", "ton_cu", "da_dat", "phat_sinh"):
+		dung("ô %s nằm trong khối Tại quầy" % k, 'o(d, "%s"' % k in quay)
+	dung("ô BÁN ĐƯỢC nằm trong khối Tại quầy", "kb-ban" in quay)
+	dung("ba ô Web nhận nằm trong khối Web nhận", "oWeb(d.ma_hang)" in web)
+	for k in ("so_btp", "so_decor"):
+		dung("ô %s nằm trong khối Tủ" % k, '"%s"' % k in tu)
+	dung("ô Refill và Đặt xa ngày nằm trong khối Tủ", "oRefill(" in tu and "oDatXa(" in tu)
+	dung("không còn ô Còn nhận refill", "kb-crf" not in js and "oConRefill" not in js)
+	dung("lưới 3 và 4 cột", ".kb-so.kb-l3{grid-template-columns:repeat(3," in css and ".kb-so.kb-l4{grid-template-columns:repeat(4," in css)
+	dung("ô Huỷ vẫn có màu chữ riêng theo lớp", "#kb .kb-so .kb-o.huy label{color:" in css)
 
 
 @ca("chú giải trên màn nói đúng: huỷ không trừ vào kho BTP")

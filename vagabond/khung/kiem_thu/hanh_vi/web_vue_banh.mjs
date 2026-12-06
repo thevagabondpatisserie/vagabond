@@ -906,6 +906,7 @@ import json, sys
 sys.path.insert(0, sys.argv[1])
 from vagabond.khung.kiem_thu import nen
 nen.gia_lap()
+from vagabond import refill; refill.WEB_THEO_REFILL = True  # v723: đường web theo đợt Refill (công tắc tắt trên site)
 from vagabond.khung.kiem_thu import thu_refill_646 as t
 print(json.dumps(t.du_lieu_web(), ensure_ascii=False, default=str))
 `, GOC_REPO]).toString());
@@ -1001,6 +1002,7 @@ import json, sys
 sys.path.insert(0, sys.argv[1])
 from vagabond.khung.kiem_thu import nen
 nen.gia_lap()
+from vagabond import refill; refill.WEB_THEO_REFILL = True  # v723: đường web theo đợt Refill (công tắc tắt trên site)
 from vagabond.khung.kiem_thu import thu_refill_du_don_675 as t
 print(json.dumps(t.du_lieu_web(), ensure_ascii=False, default=str))
 `, GOC_REPO]).toString());
@@ -1050,6 +1052,39 @@ await ca('v677 (Codex, anh Việt 19/11): thẻ bánh, cỡ và giới hạn gi�
   dung('25/11: chip ghi 10', /12cm · .*10 bánh/.test(chip().chu));
   k.S.tab = 'today';
   la('tab Có sẵn hôm nay: giới hạn theo tủ, không theo ngày đặt trước', k.gioiHanNhan('BAWC00077', 'today'), 0);
+});
+
+/* v723 (Sales báo 06/12/2026, giám đốc chốt): web bỏ quy tắc mẻ. Cùng ca gốc Tira dựng THẬT từ máy
+   chủ với công tắc như trên site (WEB_THEO_REFILL tắt): không còn khoảng ngày của đợt, lịch chỉ
+   mở ba ngày tới, ngày kia theo BTP sẵn. */
+const TIRA_V723 = JSON.parse(execFileSync('python3', ['-B', '-c', `
+import json, sys
+sys.path.insert(0, sys.argv[1])
+from vagabond.khung.kiem_thu import nen
+nen.gia_lap()
+from vagabond.khung.kiem_thu import thu_refill_du_don_675 as t
+print(json.dumps(t.du_lieu_web(), ensure_ascii=False, default=str))
+`, GOC_REPO]).toString());
+
+await ca('v723 web bỏ quy tắc mẻ: thẻ không còn khoảng ngày đợt Refill; lịch chỉ mở ngày mai tới ngày thứ ba, ngày trong đợt 24 tới 30/11 mờ; ngày kia theo BTP sẵn', async () => {
+  const sz = TIRA_V723.nhom.flatMap(g => g.sizes).find(y => y.ma === 'BAWC00077');
+  la('máy chủ không gửi khoảng ngày đợt', 'refill' in sz, false);
+  const {mt} = moiTruong('2026-11-19T08:00:00', {'vagabond.kiem_banh.co_the_ban_hom_nay': () => ({banh: {}, nhom: [], dat_truoc: TIRA_V723})});
+  const k = taoKho(mt);
+  await k.napTon();
+  k.S.tab = 'order';
+  const banh = k.S.CAKES.find(c => c.sizes.some(z => z.id === 'BAWC00077'));
+  k.moBanh(banh); k.S.curSizeId = 'BAWC00077'; k.S.soLuong = 1;
+  k.pick(1);
+  la('ngày mai 20/11 thêm được', k.addToCart(), 'them');
+  const mo = k.ngayRail.value.filter(d => !d.off).map(d => d.i);
+  la('chỉ mở 20 tới 22/11', mo, [1, 2, 3]);
+  const truoc = k.S.ngayChon;
+  k.pick(6);
+  la('25/11 (trước: theo đợt 24 tới 30/11) không chọn được', k.S.ngayChon, truoc);
+  k.pick(2);
+  /* BTP sẵn 6 trừ đơn ngày mai 20/11 chưa làm (1): còn 5. Trước v723 đơn 20/11 nằm trong đợt 1 nên không trừ (6). */
+  la('21/11 theo BTP sẵn trừ cả đơn trong khoảng đợt cũ', [k.S.ngayChon, k.gioiHanNhan('BAWC00077', 'order')], ['2026-11-21', 5]);
 });
 
 await ca('#463 (Codex, anh Việt 20/11): ngày đã xác nhận mà cỡ bánh hết ngày đó thì cả nút + trên thẻ và Thêm vào giỏ đều báo hết, GIỮ ngày và giỏ; khách tự chọn ngày còn bánh thì thêm được; sửa món trong giỏ không đổi ngày', async () => {
@@ -1162,6 +1197,7 @@ import json, sys
 sys.path.insert(0, sys.argv[1])
 from vagabond.khung.kiem_thu import nen
 nen.gia_lap()
+from vagabond import refill; refill.WEB_THEO_REFILL = True  # v723: đường web theo đợt Refill (công tắc tắt trên site)
 from vagabond.khung.kiem_thu import thu_refill_646 as t
 t.ROMAN = dict(t.ROMAN, so_refill=0, refill_tu=None, refill_den=None, refill_dot=json.dumps([
 	{"id": "d1", "so": 20, "tu": "2026-11-14", "den": "2026-11-17"}, {"id": "d2", "so": 9, "tu": "2026-11-20", "den": "2026-11-23"}]))
@@ -1192,6 +1228,7 @@ import json, sys
 sys.path.insert(0, sys.argv[1])
 from vagabond.khung.kiem_thu import nen
 nen.gia_lap()
+from vagabond import refill; refill.WEB_THEO_REFILL = True  # v723: đường web theo đợt Refill (công tắc tắt trên site)
 from vagabond.khung.kiem_thu import thu_refill_646 as t
 kk = dict(t.KANKIN, so_refill=15, refill_tu=t.D8(2026, 11, 14), refill_den=t.D8(2026, 11, 20))
 print(json.dumps(t.du_lieu_web(kankin=kk), ensure_ascii=False, default=str))

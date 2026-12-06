@@ -125,6 +125,7 @@ def _giu(dong_web, con, hang, ngay, ids=()):
 
 
 @ca("v660 giữ suất đơn web theo ĐÚNG ĐỢT: suất đơn web đang giữ của đợt 1 không ăn vào đợt 2; hai khách cùng lấy suất cuối của đợt 2 thì người sau bị chặn")
+@t646.duong_cu
 def _giu_suat():
 	from vagabond import giu_ton_web as g
 
@@ -177,6 +178,7 @@ def _cua_luu():
 
 
 @ca("v660 web tab Đặt trước: bánh có hai đợt lên kèm danh sách khoảng ngày và số còn từng đợt; đợt hết suất không lên")
+@t646.duong_cu
 def _web():
 	cu = t646.ROMAN
 	t646.ROMAN = _roman()

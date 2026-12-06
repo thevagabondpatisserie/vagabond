@@ -332,42 +332,52 @@ var KB_LOC = (function () {
 		KB_LOC.chiaNhom(kq.ds).forEach(function (nh) {
 			h += KB_LOC.tieuDe(nh.ten, nh.ds.length);
 			nh.ds.forEach(function (d) {
-				var ban = d.co_the_ban;
+				/* v723 (giám đốc duyệt bản vẽ 06/12/2026): thẻ bánh theo giao diện mới, gom ô theo
+				   việc: Hôm nay tại quầy, Web nhận đặt trước, Tủ bán thành phẩm. Ô giữ nguyên lớp
+				   kb-o, nhãn và data-id cũ nên mọi đường sửa số, nhật ký, Refill chạy như trước. */
 				h += '<div class="kb-the">'
 					+ '<div class="kb-ten">'
 					+ (d.hinh ? '<img src="' + d.hinh + '" loading="lazy" alt="">' : '<i class="kb-noimg"></i>')
-					+ '<b>' + d.ma_hang + '</b><span>' + (d.ten_banh || "") + "</span>" + nutWeb(d) + nutXoa(d) + "</div>"
-					+ '<div class="kb-so">'
-					+ o(d, "ton_d1", "Tồn " + (fmtNSX(d.nsx_d1) || nsxLui(1)), d.ton_d1, true, "", nguonO(d, "ton_d1"))
-					+ o(d, "ton_d2", "Tồn " + (fmtNSX(d.nsx_d2) || nsxLui(2)), d.ton_d2, true, "", nguonO(d, "ton_d2"))
-					+ o(d, "ton_cu", d.nsx_cu ? "Tồn " + fmtNSX(d.nsx_cu) : "Tồn cũ hơn", d.ton_cu, true, "", nguonO(d, "ton_cu"))
+					+ '<div class="kb-tenchu"><span>' + chuSach(d.ten_banh || d.ma_hang) + '</span><b>' + d.ma_hang + "</b></div>"
+					+ nutWeb(d) + nutXoa(d) + "</div>"
+					+ chipDong(d)
+					+ '<div class="kb-khoi kb-k-quay"><div class="kb-kt">' + (NGAY_CHON === homNay() ? "Hôm nay tại quầy" : "Tại quầy ngày " + fmtNgan(NGAY_CHON)) + "</div>"
+					+ '<div class="kb-ban-hang"><div class="kb-o kb-ban ' + (d.co_the_ban < 0 ? "am" : (d.co_the_ban ? "duong" : "")) + '"><label>BÁN ĐƯỢC</label><b>' + d.co_the_ban + "</b></div>"
+					+ '<div class="kb-phep">' + phepTinh(d) + "</div></div>"
+					+ '<div class="kb-so kb-l3">'
 					/* v653: dưới ô Bếp làm hiện ai sửa lần gần nhất ("Hân 21:05"). */
 					+ o(d, "sx", "Bếp làm " + NGAY_CHON.slice(8, 10) + "/" + NGAY_CHON.slice(5, 7), d.sx, true, "",
 						d.sx_ai ? '<div class="kb-nguon kb-ai">' + chuSach(d.sx_ai) + "</div>" : "")
-					/* Cột Huỷ, gõ tay (anh Việt 06/09/2026, hướng A của issue #216).
-					   Đặt ngay sau Bếp làm để bốn ô gõ tay nằm liền nhau, và trước
-					   khối màu xanh của các cột máy đếm. Huỷ trừ vào BÁN ĐƯỢC, và
-					   lúc chốt ngày nó ăn vào lô hàng y hệt bánh bán ra. Vỏ BTP thì
-					   KHÔNG trừ theo huỷ - xem kiem_banh.chot_ngay. */
+					/* Cột Huỷ, gõ tay (anh Việt 06/09/2026, hướng A của issue #216). Huỷ trừ vào
+					   BÁN ĐƯỢC, lúc chốt ngày ăn vào lô hàng như bánh bán ra; vỏ BTP KHÔNG trừ theo
+					   huỷ (kiem_banh.chot_ngay). */
 					+ o(d, "huy", "Huỷ", d.huy, true, "huy")
-					+ o(d, "da_dat", "Đã đặt", d.da_dat, false)
-					+ o(d, "phat_sinh", "Phát sinh", d.phat_sinh, false)
-					+ oKhach("Khách phát sinh", d.ten_khach_ps)
-					+ oCho(d.cho_chot)
-					+ oKhach("Khách chờ", d.ten_khach_cho)
-					+ oKhac(d.don_khac)
-					+ oKhach('Đơn kênh khác', d.ten_khach_khac)
-					+ '<div class="kb-o kb-ban ' + (ban < 0 ? "am" : (ban ? "duong" : "")) + '"><label>BÁN ĐƯỢC</label><b>' + ban + "</b></div>"
+					+ o(d, "ton_d1", "Tồn " + (fmtNSX(d.nsx_d1) || nsxLui(1)), d.ton_d1, true, "", nguonO(d, "ton_d1"))
+					+ o(d, "ton_d2", "Tồn " + (fmtNSX(d.nsx_d2) || nsxLui(2)), d.ton_d2, true, "", nguonO(d, "ton_d2"))
+					+ o(d, "ton_cu", d.nsx_cu ? "Tồn " + fmtNSX(d.nsx_cu) : "Tồn cũ hơn", d.ton_cu, true, "", nguonO(d, "ton_cu"))
 					/* v660: bánh bán sau giờ chốt, máy đã trừ vào Bán được và tồn hôm sau. */
 					+ (d.ban_sau_chot ? '<div class="kb-o kb-sau-chot"><label>Bán sau chốt</label><b>' + d.ban_sau_chot + "</b></div>" : "")
+					+ "</div>"
+					+ '<div class="kb-so kb-l4 kb-giu">'
+					+ o(d, "da_dat", "Đã đặt", d.da_dat, false)
+					+ o(d, "phat_sinh", "Phát sinh", d.phat_sinh, false)
+					+ oCho(d.cho_chot)
+					+ oKhac(d.don_khac)
+					+ "</div>"
+					+ dsKhach(d)
+					+ "</div>"
+					/* v677 (Loan Anh 20/11/2026): ba ô Web nhận. v723: không còn nguồn đợt Refill. */
+					+ '<div class="kb-khoi kb-k-web"><div class="kb-kt">Web nhận đặt trước</div>'
+					+ '<div class="kb-so kb-l3">' + oWeb(d.ma_hang) + "</div>"
+					+ '<div class="kb-ghi">Khách thấy đúng số này. Ngày kia và ngày thứ ba dùng chung số BTP sẵn, web không nhận xa hơn.</div></div>'
+					+ '<div class="kb-khoi kb-k-tu"><div class="kb-kt">Tủ bán thành phẩm <em>Bếp đếm</em></div>'
+					+ '<div class="kb-so kb-l4">'
 					+ oBTP(d.ma_hang, "so_btp", "BTP sẵn")
 					+ oBTP(d.ma_hang, "so_decor", "Đủ decor")
-					/* v677 (Loan Anh 20/11/2026): ba ô Web nhận thay Còn nhận mai, Còn nhận 3 ngày. */
-					+ oWeb(d.ma_hang)
 					+ oDatXa(d.ma_hang)
 					+ oRefill(d.ma_hang)
-					+ oConRefill(d.ma_hang)
-					+ "</div></div>";
+					+ "</div></div>"
+					+ "</div>";
 			});
 		});
 		g.innerHTML = h;
@@ -526,6 +536,40 @@ var KB_LOC = (function () {
 		return '<div class="kb-o khac' + (gt ? ' co' : '') + '"><label>Kênh khác</label><b>' + (gt || 0) + '</b></div>';
 	}
 
+
+	/* v723: chip trạng thái trên từng thẻ (xanh còn bán, xám hết, đỏ nhận lố, vàng khách chờ,
+	   xám tắt web), màu luôn kèm chữ, mỗi chip tối đa khoảng 16 ký tự. */
+	function chipDong(d) {
+		var b = d.co_the_ban, x = "";
+		if (b > 0) x += '<span class="kb-tt xanh">Còn bán ' + b + "</span>";
+		else if (b < 0) x += '<span class="kb-tt do">Nhận lố ' + (-b) + "</span>";
+		else x += '<span class="kb-tt xam">Hết</span>';
+		if (d.cho_chot > 0) x += '<span class="kb-tt vang">Khách chờ ' + d.cho_chot + "</span>";
+		if (d.huy > 0) x += '<span class="kb-tt do">Huỷ ' + d.huy + "</span>";
+		if (d.tat_web) x += '<span class="kb-tt xam">Tắt web</span>';
+		return '<div class="kb-tts">' + x + "</div>";
+	}
+
+	/* v723: phép tính Bán được ghi ngay dưới số. Chỉ ghi số khi cộng trừ đúng bằng số máy chủ
+	   trả (máy chủ còn trừ giữ chỗ, bán sau chốt); lệch thì ghi cách tính bằng chữ, không bịa số. */
+	function phepTinh(d) {
+		var n = function (k) { return Number(d[k]) || 0; };
+		var ton = n("ton_d1") + n("ton_d2") + n("ton_cu");
+		var tru = [["Huỷ", n("huy")], ["Đã đặt", n("da_dat")], ["Phát sinh", n("phat_sinh")], ["Chờ chốt", n("cho_chot")],
+			["Kênh khác", n("don_khac")], ["Giữ chỗ", n("giu_cho")], ["Bán sau chốt", n("ban_sau_chot")]];
+		var tong = ton + n("sx") - tru.reduce(function (a, t) { return a + t[1]; }, 0);
+		if (tong !== Number(d.co_the_ban)) return "Tồn cộng Bếp làm, trừ Huỷ và các đơn đang giữ";
+		var co = tru.filter(function (t) { return t[1]; });
+		return "Tồn " + ton + " + Bếp làm " + n("sx") + (co.length ? ", trừ " + co.map(function (t) { return t[0] + " " + t[1]; }).join(", ") : "");
+	}
+
+	/* v723: tên khách chỉ hiện khi có, mỗi nhóm một dòng gọn (đếm số, vài tên đầu), không chiếm ô trống. */
+	function dsKhach(d) {
+		var nhom = [["Khách phát sinh", d.ten_khach_ps], ["Khách chờ chốt", d.ten_khach_cho], ["Đơn kênh khác", d.ten_khach_khac]];
+		return nhom.filter(function (x) { return String(x[1] || "").trim(); }).map(function (x) {
+			return '<div class="kb-o khach kb-dongkh"><label>' + x[0] + "</label><div>" + chuSach(x[1]) + "</div></div>";
+		}).join("");
+	}
 
 	function nutOK() {
 		/* Dien thoai can mot nut chot so ro rang - khong the trong cho blur. */
@@ -905,16 +949,18 @@ var KB_LOC = (function () {
 	   ba, máy chủ tính bằng chính phép của trang đặt bánh (btp.bang_btp, trường web).
 	   Dòng nhỏ ghi số lấy từ đâu: phiếu ngày mai, BTP sẵn (chung cho ngày kia và
 	   ngày thứ ba), hay đợt refill. Số âm là đã nhận quá, web hiện hết. */
-	var NGUON_WEB = { phieu: "theo phiếu ngày mai", btp: "theo BTP sẵn", refill: "theo đợt refill" };
+	/* v723 (Sales báo 06/12/2026, giám đốc chốt): web không bán theo đợt Refill nữa, máy chủ chỉ trả
+	   hai nguồn. */
+	var NGUON_WEB = { phieu: "theo phiếu ngày mai", btp: "theo BTP sẵn" };
 	function oWeb(ma) {
 		var ds = (BTP[ma] && BTP[ma].web) || [];
-		if (!ds.length) return '<div class="kb-o kb-nh2 kb-wn dau"><label>Web nhận</label><b>-</b><div class="kb-nguon">chưa có trên bảng BTP</div></div>';
+		if (!ds.length) return '<div class="kb-o kb-nh2 kb-wn dau kb-rong3"><label>Web nhận</label><b>-</b><div class="kb-nguon">chưa có trên bảng BTP</div></div>';
 		return ds.map(function (p, i) {
 			var lop = "kb-o kb-nh2 kb-wn" + (i ? "" : " dau");
 			var nhan = "Web nhận " + p[0].slice(8, 10) + "/" + p[0].slice(5, 7), n = p[1];
 			if (n === null || n === undefined) {
 				return '<div class="' + lop + '"><label>' + nhan + '</label><b>?</b><div class="kb-nguon xn">'
-					+ (p[2] === "phieu" ? "chưa có phiếu ngày mai" : "chưa đếm được đơn") + "</div></div>";
+					+ (p[2] === "phieu" ? "chưa có phiếu ngày mai" : "chưa biết số") + "</div></div>";
 			}
 			return '<div class="' + lop + " " + (n > 0 ? "duong" : (n < 0 ? "am" : "")) + '"><label>' + nhan + "</label><b>" + n
 				+ '</b><div class="kb-nguon">' + (NGUON_WEB[p[2]] || "") + "</div></div>";
@@ -946,29 +992,19 @@ var KB_LOC = (function () {
 		return ds.length > RF_GON ? dau + noi + "và " + (ds.length - RF_GON) + " đợt nữa" : dau;
 	}
 
+	/* v723 (giám đốc chọn giữ 06/12/2026): ô Refill chỉ là ghi chú của bếp, web không dùng. Số còn
+	   của từng đợt (số làm trừ đơn giao trong khoảng) gộp vào dòng nhỏ, bỏ ô Còn nhận refill riêng. */
 	function oRefill(ma) {
 		var ds = dsRefill(ma);
 		var duocSua = BTP_SUA && !chiXem();
 		var sua = duocSua ? ' sua" data-refill="' + ma : '';
-		if (!ds.length) return '<div class="kb-o kb-rf' + sua + '"><label>Refill</label><b>' + (duocSua ? "+" : 0) + '</b></div>';
+		if (!ds.length) return '<div class="kb-o kb-rf' + sua + '"><label>Refill</label><b>' + (duocSua ? "+" : 0) + '</b><div class="kb-nguon">ghi chú bếp</div></div>';
 		var tong = ds.reduce(function (a, r) { return a + (r.so || 0); }, 0);
+		var conDot = function (r) { return r.con === null || r.con === undefined ? "chưa đếm được đơn" : "còn " + r.con; };
 		/* Codex #569: nhiều đợt thì ô chỉ ghi vài đợt đầu kèm số đếm, bấm ô mới xem đủ. */
 		return '<div class="kb-o kb-rf co' + sua + '"><label>Refill</label><b>' + tong + '</b><div class="kb-nguon">'
-			+ (ds.length > 1 ? ds.length + " đợt: " + gonDot(ds, function (r) { return r.so + " (" + khoangNgan(r) + ")"; }, ", ") : ds[0].mo_ta) + '</div></div>';
-	}
-
-	function oConRefill(ma) {
-		var ds = dsRefill(ma);
-		if (!ds.length) return '<div class="kb-o kb-nh2 kb-crf"><label>Còn nhận refill</label><b>0</b></div>';
-		if (ds.some(function (r) { return r.con === null || r.con === undefined; })) return '<div class="kb-o kb-nh2 kb-crf"><label>Còn nhận refill</label><b>?</b><div class="kb-nguon xn">chưa đếm được đơn</div></div>';
-		if (ds.length === 1) {
-			var r = ds[0];
-			return '<div class="kb-o kb-nh2 kb-crf ' + (r.con > 0 ? "duong" : (r.con < 0 ? "am" : "")) + '"><label>Còn nhận refill</label><b>' + r.con + '</b><div class="kb-nguon">= ' + r.so + ' trừ ' + r.da_dat + ' đơn</div></div>';
-		}
-		/* Nhiều đợt: số lớn là tổng còn, dòng dưới ghi còn của TỪNG đợt để không cộng nhầm. */
-		var tong = ds.reduce(function (a, r) { return a + r.con; }, 0), am = ds.some(function (r) { return r.con < 0; });
-		return '<div class="kb-o kb-nh2 kb-crf ' + (am ? "am" : (tong > 0 ? "duong" : "")) + '"><label>Còn nhận refill</label><b>' + tong + '</b><div class="kb-nguon">'
-			+ gonDot(ds, function (r) { return "đợt " + r.tu.slice(8, 10) + "/" + r.tu.slice(5, 7) + ": còn " + r.con; }, " · ") + '</div></div>';
+			+ (ds.length > 1 ? ds.length + " đợt: " + gonDot(ds, function (r) { return r.so + " (" + khoangNgan(r) + ", " + conDot(r) + ")"; }, ", ")
+				: ds[0].mo_ta + ", " + conDot(ds[0])) + '</div></div>';
 	}
 
 	function veLichRefill() {
@@ -981,7 +1017,7 @@ var KB_LOC = (function () {
 			return '<div class="kb-rf-dong"><span>' + ngayNgan(r.tu) + ' tới ' + r.den.slice(8, 10) + "/" + r.den.slice(5, 7) + '</span><b>' + (r.ten || r.ma_hang)
 				+ '</b><span class="kb-rf-so">' + r.so + (r.con === null || r.con === undefined ? "" : " · còn " + r.con) + "</span></div>";
 		}
-		el.innerHTML = (LICH_RF.length || RF_LOI ? '<div class="kb-rf-tieu">LỊCH REFILL SẮP TỚI</div>' : "")
+		el.innerHTML = (LICH_RF.length || RF_LOI ? '<div class="kb-rf-tieu">LỊCH REFILL CỦA BẾP</div><div class="kb-rf-giai2">Ghi chú để bếp tính mẻ làm. Web không bán theo Refill.</div>' : "")
 			/* Codex #569: lịch dài theo số đợt thì chỉ hiện LICH_GON dòng đầu, phần còn lại gập kèm số đếm. */
 			+ LICH_RF.slice(0, LICH_GON).map(dongLich).join("")
 			+ (LICH_RF.length > LICH_GON ? '<details class="kb-rf-xong" id="kb-rf-them-lich"' + (moLich ? " open" : "") + '><summary>Xem thêm ' + (LICH_RF.length - LICH_GON) + ' đợt</summary>'

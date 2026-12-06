@@ -165,7 +165,7 @@ def _la_refill(nay):
 	from vagabond.ton_don_web import SO_NGAY_DAT_TRUOC
 
 	btp = frappe.get_single("BTP Banh O").dong
-	rf = refill.hieu_luc_tu_dong(btp, nay)
+	rf = refill.hieu_luc_web(btp, nay)
 	if not rf:
 		return lambda ma, ng: False
 	so = refill.tinh(nay, dong=btp)

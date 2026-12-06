@@ -44,7 +44,7 @@ def _kiem_refill(hang, ng, nay):
     if ng <= nay:
         return set(), []
     dong_btp = frappe.get_single("BTP Banh O").dong
-    rf = refill.hieu_luc_tu_dong(dong_btp, nay)
+    rf = refill.hieu_luc_web(dong_btp, nay)
     ma_hang = {h["variation_id"] for h in hang}
     if not (set(rf) & ma_hang):
         return set(), []
@@ -146,6 +146,10 @@ def con_btp(dong_btp, kb_ngay, nay, rf=None, so=None, da_lam=None):
             for r in ds or []:
                 c = r.get("con")
                 tu, den = refill.ngay(r.get("tu")), refill.ngay(r.get("den"))
+                # v723: phần vượt chỉ có nghĩa khi đơn của đợt KHÔNG bị trừ ở vòng trên,
+                # tức đợt đó web còn dùng (`rf`). Web bỏ đợt thì mọi đơn đã trừ BTP rồi.
+                if not refill.dot_cua(rf or {}, ma, tu):
+                    continue
                 if c is not None and int(c) < 0 and tu and den and tu <= cuoi and den > nay:
                     vuot = -int(c)
                     if da_lam is not None and r.get("da_dat") is not None:
@@ -175,7 +179,7 @@ def _con_btp_web(dong_btp, nay, so=None):
     """BTP sẵn còn nhận theo dữ liệu trên site (đọc phiếu ba ngày tới)."""
     from vagabond import refill
 
-    return con_btp(dong_btp, kb_ba_ngay(nay), nay, refill.hieu_luc_tu_dong(dong_btp, nay), so, da_lam_dot_vuot(so, nay))
+    return con_btp(dong_btp, kb_ba_ngay(nay), nay, refill.hieu_luc_web(dong_btp, nay), so, da_lam_dot_vuot(so, nay))
 
 
 def so_web_ba_ngay(ma, nay, phieu_mai, pool, rf_mo=None, so=None):
@@ -263,7 +267,7 @@ def kiem(hang, ngay):
         from vagabond import refill
         dong_btp = frappe.get_single("BTP Banh O").dong
         so = None
-        if refill.hieu_luc_tu_dong(dong_btp, nay):
+        if refill.hieu_luc_web(dong_btp, nay):
             so = refill.tinh(nay, dong=dong_btp)
         ton = _con_btp_web(dong_btp, nay, so)
         # Bánh đặt trước (phiếu ngày mai) không có dòng BTP thì hết
