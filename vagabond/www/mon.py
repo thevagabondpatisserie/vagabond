@@ -18,7 +18,8 @@ def get_context(context):
 	ma = frappe.form_dict.get("ma")
 	# v708: bánh mở được bằng link Marketing đặt ở Biên tập web; link theo mã của
 	# bánh đã có link riêng thì chuyển hẳn (301) sang link riêng, không mất khách bấm link cũ.
-	m, chuyen = gm.tim_trang(gm.mon_dua_google(), ma)
+	ds = gm.mon_dua_google()
+	m, chuyen = gm.tim_trang(ds, ma)
 	if not m:
 		raise frappe.PageDoesNotExistError
 	if chuyen:
@@ -37,6 +38,12 @@ def get_context(context):
 	context.nhom = e(gm.TEN_NGUON.get(m["nguon"], ""))
 	context.duong = e(gm.duong_cua(m))
 	context.json_ld = gm.json_ld(m)
+	# 06/12/2026: đường dẫn mục và các bánh cùng nhóm, để trang bánh có liên kết nội bộ.
+	context.json_ld_duong = gm.json_ld_duong_dan(m)
+	ten_nhom, duong_nhom = gm.TRANG_NHOM.get(m.get("nguon"), gm.TRANG_NHOM[gm.NGUON_MUA])
+	context.ten_nhom_cha = e(ten_nhom) if duong_nhom != "/" else ""
+	context.duong_nhom_cha = e(duong_nhom)
+	context.cung_nhom = [{"ten": e(x["ten"]), "duong": e(x["duong"]), "anh": e(x["anh"])} for x in gm.cung_nhom(ds, m)]
 	context.chan_trang = trang_khach.chan_trang_html(
 		don_web.PHAP_NHAN, don_web.lien_he(), noi_dung_web.chinh_sach_dang_hien())
 	return context

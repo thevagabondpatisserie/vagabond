@@ -230,7 +230,9 @@ async function chay(th) {
         p.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource/.test(m.text())) loi.push(m.text().slice(0, 120)); });
         try {
           await p.goto((laThat ? goc : 'http://' + ch.mien) + t.duong, {waitUntil: 'domcontentloaded', timeout: 45000});
-          const co = await p.locator('h1').first().waitFor({state: 'visible', timeout: 15000}).then(() => true, () => false);
+          // 06/12/2026: trang đặt bánh dựng sẵn H1 của mọi tab, tab đang ẩn đứng trước trong
+          // DOM (Ưu đãi, Tuyển dụng). Chỉ xét H1 khách đang thấy, không lấy H1 đầu tiên.
+          const co = await p.locator('h1:visible').first().waitFor({state: 'visible', timeout: 15000}).then(() => true, () => false);
           if (!co) t.khach.push('khách không thấy H1 hiện ra');
           await p.waitForTimeout(1500);
           await p.screenshot({path: path.join(dich, 'anh', (t.duong === '/' ? 'trang-chu' : t.duong.slice(1).replace(/[^a-zA-Z0-9-]+/g, '_')) + '.jpg'), type: 'jpeg', quality: 70});
