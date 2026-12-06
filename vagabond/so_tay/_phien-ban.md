@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v724
+- Không đổi thao tác: hàng chip lọc màn Vận đơn trên điện thoại dọc lướt ngang được trở lại, không bị cắt mép phải.
+
 ## v723
 - Bảng Kiểm bánh giao diện mới: Tại quầy, Web nhận, Tủ bán thành phẩm
 - Nhập mẻ refill và xem đơn đặt xa ngày

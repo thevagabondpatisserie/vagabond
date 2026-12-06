@@ -1384,6 +1384,10 @@ function uiBCss() {
        ngat dong; hang nhieu chip van rieng mot hang cuon ngang. */
     'html.ui-b :has(> .lochang){flex-direction:row!important;flex-wrap:wrap!important;align-items:center}' +
     'html.ui-b :has(> .lochang) > *{flex:1 1 100%;min-width:0}' +
+    /* v724 (Sales báo 06/12, màn Vận đơn): style viết thẳng của locHang có flex:0 0 auto, nó thắng dòng trên
+       (không !important), nên hàng chip rộng bằng tổng các chip (750 tới 1190 điểm), bị thẻ cắt mép phải và
+       không còn gì để cuộn. Ép hàng chip về đúng bề ngang thẻ để nó tự cuộn ngang. */
+    'html.ui-b :has(> .lochang) > .lochang{flex:1 1 100%!important;min-width:0!important;max-width:100%}' +
     'html.ui-b :has(> .lochang) > .lochang:not(:has(> :nth-child(2))){display:contents}' +
     /* v691 (UI62): cong tac 48x30 cua Cai dat loi: vien trong suot 7 diem quanh nut cho vung bam 62x44,
        hinh cong tac giu nguyen (num tinh theo vung trong vien). Khong phu lop vo hinh. */
