@@ -4626,20 +4626,10 @@
     "nhom": "banh_si",
     "mac_dinh": "Tài khoản"
   },
-  "bsi_dang_nhap": {
-    "ten": "Bánh sỉ: Đăng nhập sỉ",
-    "nhom": "banh_si",
-    "mac_dinh": "Đăng nhập sỉ"
-  },
   "bsi_dn_tat": {
-    "ten": "Bánh sỉ: Đăng nhập bằng Zalo đang tạm tắt. Gọi Sales để đặt hàng.",
+    "ten": "Bánh sỉ: Đăng nhập bằng Zalo đang tạm tắt. Nhắn Zalo cho Sales để đặt hàng.",
     "nhom": "banh_si",
-    "mac_dinh": "Đăng nhập bằng Zalo đang tạm tắt. Gọi Sales để đặt hàng."
-  },
-  "bsi_dn_tieu_de": {
-    "ten": "Bánh sỉ: Đăng nhập khách sỉ",
-    "nhom": "banh_si",
-    "mac_dinh": "Đăng nhập khách sỉ"
+    "mac_dinh": "Đăng nhập bằng Zalo đang tạm tắt. Nhắn Zalo cho Sales để đặt hàng."
   },
   "bsi_dn_sdt": {
     "ten": "Bánh sỉ: Số Zalo đã đăng ký",
@@ -4682,14 +4672,9 @@
     "mac_dinh": "Đã nhận đăng ký"
   },
   "bsi_dk_cam_on": {
-    "ten": "Bánh sỉ: Cảm ơn {ten}. Sales gọi lại trong một ngày làm việc để gửi bảng giá và mở tài khoản.",
+    "ten": "Bánh sỉ: Cảm ơn {ten}. Sales nhắn Zalo trong một ngày làm việc để gửi bảng giá và mở tài khoản.",
     "nhom": "banh_si",
-    "mac_dinh": "Cảm ơn {ten}. Sales gọi lại trong một ngày làm việc để gửi bảng giá và mở tài khoản."
-  },
-  "bsi_dk_tieu_de": {
-    "ten": "Bánh sỉ: Đăng ký hợp tác",
-    "nhom": "banh_si",
-    "mac_dinh": "Đăng ký hợp tác"
+    "mac_dinh": "Cảm ơn {ten}. Sales nhắn Zalo trong một ngày làm việc để gửi bảng giá và mở tài khoản."
   },
   "bsi_dk_ten": {
     "ten": "Bánh sỉ: Tên quán hoặc công ty",
@@ -4702,14 +4687,14 @@
     "mac_dinh": "Ví dụ: Café Lá Me"
   },
   "bsi_dk_mst": {
-    "ten": "Bánh sỉ: Mã số thuế (để xuất hoá đơn VAT, không bắt buộc)",
+    "ten": "Bánh sỉ: Mã số thuế",
     "nhom": "banh_si",
-    "mac_dinh": "Mã số thuế (để xuất hoá đơn VAT, không bắt buộc)"
+    "mac_dinh": "Mã số thuế"
   },
   "bsi_dk_sdt": {
-    "ten": "Bánh sỉ: Số điện thoại Zalo (dùng để đăng nhập sau này)",
+    "ten": "Bánh sỉ: Số Zalo",
     "nhom": "banh_si",
-    "mac_dinh": "Số điện thoại Zalo (dùng để đăng nhập sau này)"
+    "mac_dinh": "Số Zalo"
   },
   "bsi_dk_loai": {
     "ten": "Bánh sỉ: Loại hình",
@@ -4722,9 +4707,9 @@
     "mac_dinh": "Dự kiến mỗi tuần"
   },
   "bsi_dk_ghi_chu": {
-    "ten": "Bánh sỉ: Ghi chú (không bắt buộc)",
+    "ten": "Bánh sỉ: Ghi chú",
     "nhom": "banh_si",
-    "mac_dinh": "Ghi chú (không bắt buộc)"
+    "mac_dinh": "Ghi chú"
   },
   "bsi_dk_gui": {
     "ten": "Bánh sỉ: Gửi đăng ký",
@@ -4732,29 +4717,14 @@
     "mac_dinh": "Gửi đăng ký"
   },
   "bsi_dk_note": {
-    "ten": "Bánh sỉ: Sales gọi lại trong một ngày làm việc, gửi bảng giá và mở tài khoản.",
+    "ten": "Bánh sỉ: Sales nhắn Zalo trong một ngày làm việc, gửi bảng giá và mở tài khoản.",
     "nhom": "banh_si",
-    "mac_dinh": "Sales gọi lại trong một ngày làm việc, gửi bảng giá và mở tài khoản."
-  },
-  "bsi_meta_trai": {
-    "ten": "Bánh sỉ: Hợp tác",
-    "nhom": "banh_si",
-    "mac_dinh": "Hợp tác"
-  },
-  "bsi_meta_phai": {
-    "ten": "Bánh sỉ: Bánh sỉ",
-    "nhom": "banh_si",
-    "mac_dinh": "Bánh sỉ"
-  },
-  "bsi_tieu_de": {
-    "ten": "Bánh sỉ: Bánh cho quán của quý khách",
-    "nhom": "banh_si",
-    "mac_dinh": "Bánh cho quán của quý khách"
+    "mac_dinh": "Sales nhắn Zalo trong một ngày làm việc, gửi bảng giá và mở tài khoản."
   },
   "bsi_tieu_de_phu": {
-    "ten": "Bánh sỉ: Quán cà phê, khách sạn, nhà hàng",
+    "ten": "Bánh sỉ: Bánh cho quán cà phê, khách sạn, nhà hàng",
     "nhom": "banh_si",
-    "mac_dinh": "Quán cà phê, khách sạn, nhà hàng"
+    "mac_dinh": "Bánh cho quán cà phê, khách sạn, nhà hàng"
   },
   "bsi_vi_sao": {
     "ten": "Bánh sỉ: Vì sao chọn Vagabond",
@@ -4762,29 +4732,24 @@
     "mac_dinh": "Vì sao chọn Vagabond"
   },
   "bsi_ly_do_1": {
-    "ten": "Bánh sỉ: Bảng giá riêng cho từng quán, Sales gửi sau khi gọi lại",
+    "ten": "Bánh sỉ: Bánh chất lượng với tiêu chuẩn khắt khe",
     "nhom": "banh_si",
-    "mac_dinh": "Bảng giá riêng cho từng quán, Sales gửi sau khi gọi lại"
+    "mac_dinh": "Bánh chất lượng với tiêu chuẩn khắt khe"
   },
   "bsi_ly_do_2": {
-    "ten": "Bánh sỉ: Đặt trên web, giao từ ngày thứ ba kể từ ngày đặt",
+    "ten": "Bánh sỉ: Nguyên liệu tuyển lựa từ các vùng tốt nhất trên thế giới",
     "nhom": "banh_si",
-    "mac_dinh": "Đặt trên web, giao từ ngày thứ ba kể từ ngày đặt"
+    "mac_dinh": "Nguyên liệu tuyển lựa từ các vùng tốt nhất trên thế giới"
   },
   "bsi_ly_do_3": {
-    "ten": "Bánh sỉ: Xuất hoá đơn VAT theo mã số thuế",
+    "ten": "Bánh sỉ: Quảng cáo kéo khách cùng The Vagabond trên mọi nền tảng",
     "nhom": "banh_si",
-    "mac_dinh": "Xuất hoá đơn VAT theo mã số thuế"
+    "mac_dinh": "Quảng cáo kéo khách cùng The Vagabond trên mọi nền tảng"
   },
   "bsi_ly_do_4": {
-    "ten": "Bánh sỉ: Thanh toán cuối kỳ cho đối tác lâu năm",
+    "ten": "Bánh sỉ: Thời gian giao bánh linh hoạt",
     "nhom": "banh_si",
-    "mac_dinh": "Thanh toán cuối kỳ cho đối tác lâu năm"
-  },
-  "bsi_goi": {
-    "ten": "Bánh sỉ: Cần hỏi thêm, nhắn Zalo cho chúng tôi.",
-    "nhom": "banh_si",
-    "mac_dinh": "Cần hỏi thêm, nhắn Zalo cho chúng tôi."
+    "mac_dinh": "Thời gian giao bánh linh hoạt"
   },
   "bsi_khach_si": {
     "ten": "Bánh sỉ: Khách sỉ",
@@ -5122,9 +5087,9 @@
     "mac_dinh": "Chưa gửi được đơn. Kiểm tra mạng rồi bấm lại, đơn không bị gửi trùng."
   },
   "bsi_qr_loi": {
-    "ten": "Bánh sỉ: Chưa tạo được mã QR. Gọi Sales để nhận phiếu thanh toán.",
+    "ten": "Bánh sỉ: Chưa tạo được mã QR. Nhắn Zalo cho Sales để nhận phiếu thanh toán.",
     "nhom": "banh_si",
-    "mac_dinh": "Chưa tạo được mã QR. Gọi Sales để nhận phiếu thanh toán."
+    "mac_dinh": "Chưa tạo được mã QR. Nhắn Zalo cho Sales để nhận phiếu thanh toán."
   },
   "bsi_cho_ck": {
     "ten": "Bánh sỉ: Đơn chờ chuyển khoản",
@@ -5272,14 +5237,14 @@
     "mac_dinh": "Trên 200 cái"
   },
   "bsi_dn_chua_mo": {
-    "ten": "Bánh sỉ: Số này chưa được mở đặt sỉ. Đăng ký hợp tác bên dưới, Sales sẽ gọi lại.",
+    "ten": "Bánh sỉ: Số này chưa được mở đặt sỉ. Bấm Đăng ký nhận bảng giá, Sales sẽ nhắn Zalo cho quý khách.",
     "nhom": "banh_si",
-    "mac_dinh": "Số này chưa được mở đặt sỉ. Đăng ký hợp tác bên dưới, Sales sẽ gọi lại."
+    "mac_dinh": "Số này chưa được mở đặt sỉ. Bấm Đăng ký nhận bảng giá, Sales sẽ nhắn Zalo cho quý khách."
   },
   "bsi_dn_doi_chieu": {
-    "ten": "Bánh sỉ: Số này đang gắn với nhiều khách. Gọi Sales để đối chiếu.",
+    "ten": "Bánh sỉ: Số này đang gắn với nhiều khách. Nhắn Zalo cho Sales để đối chiếu.",
     "nhom": "banh_si",
-    "mac_dinh": "Số này đang gắn với nhiều khách. Gọi Sales để đối chiếu."
+    "mac_dinh": "Số này đang gắn với nhiều khách. Nhắn Zalo cho Sales để đối chiếu."
   },
   "bsi_dn_qua_nhieu": {
     "ten": "Bánh sỉ: Đã gửi nhiều mã. Chờ 30 phút rồi thử lại.",
@@ -9785,5 +9750,65 @@
     "ten": "Nút Zalo tròn cạnh Thêm vào giỏ (đọc cho trình đọc màn hình)",
     "nhom": "dat_banh",
     "mac_dinh": "Nhắn Zalo hỗ trợ đặt bánh"
+  },
+  "bsi_dk_sdt_vd": {
+    "ten": "Bánh sỉ: 09xx xxx xxx",
+    "nhom": "banh_si",
+    "mac_dinh": "09xx xxx xxx"
+  },
+  "bsi_dn_chua_tk": {
+    "ten": "Bánh sỉ: Quán chưa có tài khoản?",
+    "nhom": "banh_si",
+    "mac_dinh": "Quán chưa có tài khoản?"
+  },
+  "bsi_the_dk": {
+    "ten": "Bánh sỉ: Đăng ký nhận bảng giá",
+    "nhom": "banh_si",
+    "mac_dinh": "Đăng ký nhận bảng giá"
+  },
+  "bsi_khong_bat_buoc": {
+    "ten": "Bánh sỉ: Không bắt buộc",
+    "nhom": "banh_si",
+    "mac_dinh": "Không bắt buộc"
+  },
+  "bsi_nhom_quan": {
+    "ten": "Bánh sỉ: Về quán",
+    "nhom": "banh_si",
+    "mac_dinh": "Về quán"
+  },
+  "bsi_nhom_lien_he": {
+    "ten": "Bánh sỉ: Liên hệ",
+    "nhom": "banh_si",
+    "mac_dinh": "Liên hệ"
+  },
+  "bsi_dk_sdt_goi_y": {
+    "ten": "Bánh sỉ: Dùng số này để đăng nhập sau này, không cần mật khẩu.",
+    "nhom": "banh_si",
+    "mac_dinh": "Dùng số này để đăng nhập sau này, không cần mật khẩu."
+  },
+  "bsi_dk_mst_vd": {
+    "ten": "Bánh sỉ: Để xuất hoá đơn VAT",
+    "nhom": "banh_si",
+    "mac_dinh": "Để xuất hoá đơn VAT"
+  },
+  "bsi_nhom_nhu_cau": {
+    "ten": "Bánh sỉ: Nhu cầu",
+    "nhom": "banh_si",
+    "mac_dinh": "Nhu cầu"
+  },
+  "bsi_dk_ghi_chu_vd": {
+    "ten": "Bánh sỉ: Món quan tâm, giờ giao mong muốn",
+    "nhom": "banh_si",
+    "mac_dinh": "Món quan tâm, giờ giao mong muốn"
+  },
+  "bsi_the_dn": {
+    "ten": "Bánh sỉ: Đã có tài khoản",
+    "nhom": "banh_si",
+    "mac_dinh": "Đã có tài khoản"
+  },
+  "bsi_hoi_them": {
+    "ten": "Bánh sỉ: Cần hỏi thêm?",
+    "nhom": "banh_si",
+    "mac_dinh": "Cần hỏi thêm?"
   }
 }
