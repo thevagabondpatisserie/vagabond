@@ -52,14 +52,6 @@ def quyen_btp():
 	return {"sua": 1 if _duoc_sua_btp() else 0}
 
 
-def _refill_cua_bang(doc=None):
-	"""{mã: {so, tu, den}} refill còn hiệu lực trên bảng BTP (v646)."""
-	from vagabond import refill
-
-	doc = doc or frappe.get_single("BTP Banh O")
-	return refill.hieu_luc_tu_dong(doc.dong, getdate())
-
-
 def chenh_sx(cu, moi):
 	"""v649 (Loan Anh đề xuất, anh Việt chọn A 11/11/2026): số bánh bếp làm thêm
 	của từng mã giữa bản đang lưu (cu) và bản sắp lưu (moi) của một ngày Kiểm
@@ -342,7 +334,9 @@ def bang_btp():
 
 	doc = frappe.get_single("BTP Banh O")
 	nay = ton_don_web.hom_nay()
-	rf = _refill_cua_bang(doc)
+	# v723: web không bán theo đợt Refill (refill.hieu_luc_web). Ô Web nhận tính
+	# bằng các đợt web dùng; danh sách đợt (ô Refill, lịch) vẫn đọc đủ cho bếp.
+	rf = refill.hieu_luc_web(doc.dong, getdate())
 	# v646 Refill: số còn nhận refill và đơn đặt xa ngày (Pancake, phiếu đặt).
 	so_rf = refill.tinh(dong=doc.dong)
 	# v677: một phép với web (ton_don_web.con_btp, so_web_ba_ngay). Đếm refill

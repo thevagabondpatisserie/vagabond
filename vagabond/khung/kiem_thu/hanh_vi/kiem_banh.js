@@ -518,7 +518,7 @@ function btpHaiDot() {
         { id: 'd2', so: 15, tu: isoToi(8), den: isoToi(14), da_dat: 3, con: 12, mo_ta: 'có từ ' + ddmm(isoToi(8)) + ', nhận tới ' + ddmm(isoToi(14)) }] }] };
 }
 
-ca('v660 refill nhieu dot: o Refill va Con nhan refill ghi tung dot; bam mo danh sach dot; Sua gui dung ma dot, Them dot gui ma dot trong; Dot da xong hien so lam, da nhan, con', async function () {
+ca('v660 refill nhieu dot (v723: o Refill la ghi chu bep, gop so con tung dot): o Refill ghi tung dot; bam mo danh sach dot; Sua gui dung ma dot, Them dot gui ma dot trong; Dot da xong hien so lam, da nhan, con', async function () {
   var m = await moMan({ bang: function () { return bangCua([dong({ ton_d1: 2 })]); }, bep: true, btp: btpHaiDot });
   await choToi('o Refill co hai dot', function () {
     var o = m.tai.querySelector('[data-refill]');
@@ -526,8 +526,9 @@ ca('v660 refill nhieu dot: o Refill va Con nhan refill ghi tung dot; bam mo danh
   });
   var o = m.tai.querySelector('[data-refill]');
   bang('so lon la tong hai dot', o.querySelector('b').textContent, '35');
-  var con = m.tai.querySelectorAll('.kb-nh2').filter(function (e) { return e.querySelector('label').textContent === 'Còn nhận refill'; })[0];
-  dung('con cua tung dot', con.textContent.indexOf('đợt ' + ddmm(isoToi(1)) + ': còn 13') >= 0 && con.textContent.indexOf('đợt ' + ddmm(isoToi(8)) + ': còn 12') >= 0);
+  /* v723: bỏ ô Còn nhận refill riêng; số còn của từng đợt nằm ngay trong ô Refill. */
+  dung('khong con o Con nhan refill', m.tai.querySelectorAll('.kb-crf').length === 0 && (m.tai.getElementById('kb-luoi').textContent || '').indexOf('Còn nhận refill') < 0);
+  dung('con cua tung dot trong o Refill', o.textContent.indexOf('20 (' + ddmm(isoToi(1)) + ' tới ' + ddmm(isoToi(7)) + ', còn 13)') >= 0 && o.textContent.indexOf('15 (' + ddmm(isoToi(8)) + ' tới ' + ddmm(isoToi(14)) + ', còn 12)') >= 0);
   var xong = m.tai.getElementById('kb-refill').textContent;
   dung('Dot da xong ghi lam 12, da nhan 9, con 3', xong.indexOf('Đợt đã xong (1)') >= 0 && xong.indexOf('làm 12 · đã nhận 9 · còn 3') >= 0);
   o.click();
@@ -555,24 +556,25 @@ ca('v660 refill nhieu dot: o Refill va Con nhan refill ghi tung dot; bam mo danh
   bang('them dot: ma dot trong', [g.ts.dot, g.ts.so_refill, g.ts.refill_tu, g.ts.refill_den].join('|'), '|10|' + isoToi(15) + '|' + isoToi(21));
 });
 
-ca('v677 (Loan Anh 20/11): ba o Web nhan ghi ngay, so va nguon (phieu ngay mai, BTP san, dot refill); chua biet hien dau hoi; so am to do; khong con o Con nhan mai, Con nhan 3 ngay', async function () {
+ca('v677 (Loan Anh 20/11), v723: ba o Web nhan ghi ngay, so va nguon (phieu ngay mai, BTP san; khong con dot refill); chua biet hien dau hoi; so am to do; khong con o Con nhan mai, Con nhan 3 ngay', async function () {
   var btp = function () {
     return { cap_nhat_luc: '', dat_xa: {}, refill_loi: '', dot_xong: [], lich_refill: [], dong: [{ ma_hang: 'BAWC00055', ten_banh: 'Bánh thử', so_btp: 7, so_decor: 0,
-      dang_giu: 0, con_nhan: 7, doi: {}, refill: [], web: [['2026-11-21', 1, 'phieu'], ['2026-11-22', 7, 'btp'], ['2026-11-23', -2, 'refill']] }] };
+      dang_giu: 0, con_nhan: 7, doi: {}, refill: [], web: [['2026-11-21', 1, 'phieu'], ['2026-11-22', 7, 'btp'], ['2026-11-23', -2, 'btp']] }] };
   };
   var m = await moMan({ bang: function () { return bangCua([dong({ ton_d1: 2 })]); }, btp: btp });
   var luoi = function (x) { return x.tai.getElementById('kb-luoi').textContent || ''; };
   await choToi('co o Web nhan', function () { return luoi(m).indexOf('Web nhận 22/11') >= 0; });
   var chu = luoi(m);
   dung('ba ngay dung thu tu', chu.indexOf('Web nhận 21/11') < chu.indexOf('Web nhận 22/11') && chu.indexOf('Web nhận 22/11') < chu.indexOf('Web nhận 23/11'));
-  dung('ghi nguon tung o', chu.indexOf('theo phiếu ngày mai') >= 0 && chu.indexOf('theo BTP sẵn') >= 0 && chu.indexOf('theo đợt refill') >= 0);
+  dung('ghi nguon tung o', chu.indexOf('theo phiếu ngày mai') >= 0 && chu.indexOf('theo BTP sẵn') >= 0);
+  dung('v723: khong con chu theo dot refill', chu.indexOf('theo đợt refill') < 0);
   dung('bo hai o cu', chu.indexOf('CÒN NHẬN MAI') < 0 && chu.indexOf('CÒN NHẬN 3 NGÀY') < 0);
   bang('so am to do', m.tai.querySelectorAll('.kb-nh2.am').length >= 1, true);
   var m2 = await moMan({ bang: function () { return bangCua([dong({ ton_d1: 2 })]); }, btp: function () {
-    var b = btp(); b.dong[0].web = [['2026-11-21', null, 'phieu'], ['2026-11-22', 7, 'btp'], ['2026-11-23', null, 'refill']]; return b; } });
+    var b = btp(); b.dong[0].web = [['2026-11-21', null, 'phieu'], ['2026-11-22', 7, 'btp'], ['2026-11-23', 7, 'btp']]; return b; } });
   await choToi('co o Web nhan (2)', function () { return luoi(m2).indexOf('Web nhận 21/11') >= 0; });
   dung('chua co phieu ngay mai: dau hoi va loi giai thich', luoi(m2).indexOf('chưa có phiếu ngày mai') >= 0);
-  dung('dot chua dem duoc', luoi(m2).indexOf('chưa đếm được đơn') >= 0);
+  dung('o con lai van ghi so', luoi(m2).indexOf('Web nhận 23/11') >= 0);
 });
 
 ca('v660 Codex #569 bang ngay da qua chi xem, ke ca bang QUEN CHOT va tai khoan bep: khong con o nao bam sua duoc, khong mo duoc o Huy, khong mo duoc tam Refill, khong nut xoa dong, cong tac ban web thanh chu; ve hom nay thi sua lai duoc', async function () {
@@ -603,7 +605,7 @@ ca('v660 Codex #569 bang ngay da qua chi xem, ke ca bang QUEN CHOT va tai khoan 
   await choToi('ve hom nay sua lai duoc', function () { return m.tai.querySelectorAll('.kb-o.sua').length > 0 && m.tai.querySelectorAll('[data-refill]').length === 1; });
 });
 
-ca('v660 Codex #569 nhieu dot thi phan chi doc thu gon: o Refill va Con nhan refill chi ghi 2 dot dau kem "va N dot nua"; tam nhap dat danh sach dot khac va loi giai thich DUOI o nhap va nut, co so dem', async function () {
+ca('v660 Codex #569 nhieu dot thi phan chi doc thu gon: o Refill chi ghi 2 dot dau kem "va N dot nua"; tam nhap dat danh sach dot khac va loi giai thich DUOI o nhap va nut, co so dem', async function () {
   function btpNamDot() {
     var b = btpHaiDot(), ds = [];
     for (var i = 0; i < 5; i++) ds.push({ id: 'd' + i, so: 10 + i, tu: '2026-12-0' + (i + 1), den: '2026-12-0' + (i + 1), da_dat: 1, con: 9 + i, mo_ta: 'x' });
@@ -616,9 +618,7 @@ ca('v660 Codex #569 nhieu dot thi phan chi doc thu gon: o Refill va Con nhan ref
   var m = await moMan({ bang: function () { return bangCua([dong({ ton_d1: 2 })]); }, bep: true, btp: btpNamDot });
   await choToi('o Refill co 5 dot', function () { var o = m.tai.querySelector('[data-refill]'); return o && o.textContent.indexOf('5 đợt') >= 0; });
   var o = m.tai.querySelector('[data-refill]').textContent;
-  dung('o Refill: 2 dot dau roi va 3 dot nua', o.indexOf('10 (01/12 tới 01/12), 11 (02/12 tới 02/12), và 3 đợt nữa') >= 0 && o.indexOf('03/12') < 0);
-  var con = m.tai.querySelectorAll('.kb-nh2').filter(function (e) { return e.querySelector('label').textContent === 'Còn nhận refill'; })[0].textContent;
-  dung('Con nhan refill: 2 dot dau roi va 3 dot nua', con.indexOf('đợt 01/12: còn 9 · đợt 02/12: còn 10 · và 3 đợt nữa') >= 0 && con.indexOf('03/12') < 0);
+  dung('o Refill: 2 dot dau (kem so con) roi va 3 dot nua', o.indexOf('10 (01/12 tới 01/12, còn 9), 11 (02/12 tới 02/12, còn 10), và 3 đợt nữa') >= 0 && o.indexOf('03/12') < 0);
   var lich = m.tai.getElementById('kb-refill');
   bang('lich sap toi: 5 dong dau hien, 2 dong sau gap lai', [lich.querySelectorAll('.kb-rf-dong').length, m.tai.getElementById('kb-rf-them-lich').querySelectorAll('.kb-rf-dong').length].join('|'), '7|2');
   dung('nut gap ghi so dem', m.tai.getElementById('kb-rf-them-lich').querySelector('summary').textContent === 'Xem thêm 2 đợt');

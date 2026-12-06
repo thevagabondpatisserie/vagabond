@@ -1961,8 +1961,9 @@ def _dat_truoc_theo_decor():
 	v675: thêm ngày kia và ngày thứ ba; v677 số hai ngày đó theo BTP sẵn còn
 	nhận (ton_don_web.con_btp), không theo Đủ decor.
 
-	Bánh có mẻ refill (v646) vẫn theo mẻ: ngày mai nằm trong khoảng của mẻ thì
-	số theo mẻ, và web cho chọn ngày trong khoảng của mẻ (anh Việt chốt giữ).
+	Bánh có mẻ refill (v646) từng theo mẻ. v723 (Sales báo 06/12/2026, giám đốc
+	chốt): web không bán theo đợt Refill nữa (refill.hieu_luc_web rỗng), nên mọi
+	bánh theo phiếu ngày mai và BTP sẵn; ô Refill chỉ còn là ghi chú của bếp.
 	"""
 	try:
 		kho = frappe.get_single("BTP Banh O")
@@ -1979,7 +1980,7 @@ def _dat_truoc_theo_decor():
 	ngay = getdate()
 	mai = add_days(ngay, 1)
 	rf, so_rf = {}, None
-	if dong_btp and refill.hieu_luc_tu_dong(dong_btp, ngay):
+	if dong_btp and refill.hieu_luc_web(dong_btp, ngay):
 		so_rf = refill.tinh(dong=dong_btp)
 		# Chưa đếm được đơn (Pancake lỗi) thì KHÔNG mở bán refill: thà ẩn còn hơn nhận lố.
 		# v660: một bánh nhiều đợt, giữ các đợt đã đếm được.
@@ -2006,7 +2007,7 @@ def _dat_truoc_theo_decor():
 		if frappe.db.exists("Kiem Banh Ngay", "KB-%s" % ng_i):
 			kb3.append((ng_i, frappe.get_doc("Kiem Banh Ngay", "KB-%s" % ng_i).dong))
 	giu_xa = giu_ton_web.giu_cho_ngay(giu_web, add_days(ngay, 2), ngay)
-	con_xa = {m: n - giu_xa.get(m, 0) for m, (n, _t) in ton_don_web.con_btp(dong_btp, kb3, ngay, refill.hieu_luc_tu_dong(dong_btp, ngay),
+	con_xa = {m: n - giu_xa.get(m, 0) for m, (n, _t) in ton_don_web.con_btp(dong_btp, kb3, ngay, refill.hieu_luc_web(dong_btp, ngay),
 		so_rf, ton_don_web.da_lam_dot_vuot(so_rf, ngay)).items() if n - giu_xa.get(m, 0) > 0 and not m.upper().startswith("BAWS")
 		# Ngày kia và ngày thứ ba đều thuộc đợt refill còn nhận thì hai ngày đó theo đợt.
 		and any(not refill.ngay_cua_refill(rf_mo, m, add_days(ngay, i)) for i in range(2, ton_don_web.SO_NGAY_DAT_TRUOC + 1))}
