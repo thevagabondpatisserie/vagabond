@@ -147,6 +147,17 @@ KICH_BAN = (
 		"km": 0, "kieu": "", "mau": "", "so_ngay": 30, "nhac_lai": 0, "han": 0, "doi_chung": 0, "tran_tuan": 0,
 		"nhan_ngay": "NHẮC TRƯỚC KHI ĐIỂM HẾT HẠN (NGÀY)", "goi_y_ngay": "Chỉ nhắc khi hạn điểm đang chạy cuốn chiếu.",
 	},
+	# v726 (anh Việt 06/12/2026): báo khách số điểm đang có để dùng điểm đặt bánh
+	# mùa lễ. Tin chăm sóc, không voucher. Ô "so_ngay" của kịch bản này là NGƯỠNG
+	# ĐIỂM (chữ trên màn nói rõ), mặc định 50.000 như anh chọn.
+	{
+		"ma": "bao_diem",
+		"ten": "Báo điểm Club đang có",
+		"giai_thich": "Gửi khách có từ số điểm đã đặt trở lên: báo số điểm đang có và hạng, để khách dùng điểm đặt bánh trên web. Nhiều điểm gửi trước. Khách trong Danh sách không quảng cáo thì không gửi.",
+		"km": 0, "kieu": "", "mau": "", "so_ngay": 50000, "nhac_lai": 180, "han": 0, "doi_chung": 0, "tran_tuan": 0,
+		"nhan_ngay": "GỬI KHÁCH CÓ TỪ (ĐIỂM)", "goi_y_ngay": "Đọc số điểm lúc gửi; khách đã dùng bớt điểm xuống dưới mức này thì không gửi.",
+		"nhan_nhac": "KHÔNG GỬI LẠI TRONG (NGÀY)",
+	},
 )
 MA_KB = tuple(k["ma"] for k in KICH_BAN)
 
@@ -165,6 +176,8 @@ GIOI_THIEU_TOI_DA_THANG = 5
 NGUONG_DIP = 300000
 # v645: khách mua lại trong ngần này ngày trước ngày gửi thì không nhắc dịp.
 DIP_DA_MUA_GAN = 14
+# v726: mức điểm mặc định của tin báo điểm khi ô cài đặt hỏng.
+NGUONG_BAO_DIEM = 50000
 # Lý do Bỏ qua của nhóm đối chứng bắt đầu bằng chữ này (báo cáo đếm theo nó).
 LY_DO_DOI_CHUNG = "Nhóm đối chứng"
 
@@ -736,6 +749,52 @@ def so_dep(v):
 	return "{:,}".format(n).replace(",", ".")
 
 
+# v726: câu Bỏ qua của dòng chờ quá hạn. Một nguồn cho việc gửi (ghi câu này) và
+# việc quét tin báo điểm (nhận ra dòng chưa từng tới tay Zalo).
+LY_DO_QUA_HAN = "Quá %d giờ chưa gửi được." % CHO_TOI_DA_GIO
+
+
+def nguong_bao_diem(v):
+	"""Ô ngưỡng điểm của tin báo điểm -> số điểm tối thiểu. THUẦN.
+
+	Rỗng hay chữ thì về 50.000. Người gõ 0 thì hiểu là mọi khách CÓ điểm (từ 1),
+	vì khách 0 điểm không có gì để báo.
+	"""
+	return max(1, so_nguyen(v, NGUONG_BAO_DIEM))
+
+
+def dong_chan_bao_diem(trang_thai, loi):
+	"""Dòng tin báo điểm cũ có chặn gửi lại trong khoảng không gửi lại không. THUẦN.
+
+	Mọi dòng đều chặn (đã gửi, đang chờ, lỗi, bỏ qua vì hết điểm), TRỪ dòng bị bỏ
+	vì quá hạn chờ: dòng đó chưa từng tới tay Zalo (trần tin mỗi ngày hết chỗ),
+	chặn nó thì khách mất lượt báo điểm tới hết khoảng không gửi lại.
+	"""
+	return not (trang_thai == TT_BO and str(loi or "").strip() == LY_DO_QUA_HAN)
+
+
+def chon_bao_diem(ung_vien, nguong, con, la_gop=None):
+	"""Chọn khách nhận tin báo điểm lượt này. THUẦN.
+
+	ung_vien: danh sách (khách, điểm). Trả tên khách đủ ngưỡng, nhiều điểm gửi
+	trước, bỏ khách gộp (khách lẻ, giỏ chung), tối đa `con` khách.
+	"""
+	con = so_nguyen(con, 0)
+	if not con:
+		return []
+	ds = []
+	for kh, diem in ung_vien or []:
+		try:
+			d = float(diem or 0)
+		except (TypeError, ValueError):
+			continue
+		if not kh or d < nguong or (la_gop and la_gop(kh)):
+			continue
+		ds.append((d, kh))
+	ds.sort(key=lambda x: (-x[0], x[1]))
+	return [kh for _, kh in ds[:con]]
+
+
 # ================================================================ phần chạm hệ
 
 import frappe  # noqa: E402
@@ -909,6 +968,7 @@ def _ho_so(khach):
 		"ten": ten_goi(cu.get("customer_name") or khach),
 		"sdt84": sdt84(hs.get("sdt") or cu.get("mobile_no") or ""),
 		"dong_y": (hs.get("dy_zalo") or "") == "Đồng ý" and not int(hs.get("khong_quang_cao") or 0),
+		"kqc": 1 if int(hs.get("khong_quang_cao") or 0) else 0,
 		"diem": cu.get("vgb_diem") or 0,
 		"hang": cu.get("vgb_hang") or "",
 		"sinh_nhat": cu.get("vgb_sinh_nhat"),
@@ -1233,6 +1293,49 @@ def cho_hoan_diem(khach, ten_don, diem):
 	return _ghi_cho("hoan_diem", khoa_tin("hoan_diem", khach, moc=ten_don), khach, diem=diem)
 
 
+def quet_bao_diem(hom_nay):
+	"""v726: khách có từ ngưỡng điểm trở lên, chưa nhận tin báo điểm trong khoảng
+	không gửi lại -> dòng chờ. Mỗi lượt chỉ xếp đủ chỗ còn lại của trần tin ngày,
+	vì dòng chờ quá CHO_TOI_DA_GIO bị bỏ: xếp cả 2.000 khách một lần thì phần lớn
+	quá hạn trước khi tới lượt gửi."""
+	c = _cau_hinh("bao_diem") or {}
+	if not int(c.get("bat") or 0):
+		return 0
+	nguong = nguong_bao_diem(c.get("so_ngay"))
+	nhac = so_nguyen(c.get("nhac_lai_ngay"), 180)
+	dang_cho = frappe.db.count(DT_TIN, {"kich_ban": "bao_diem", "trang_thai": TT_CHO})
+	con = max(0, so_nguyen(c.get("tran_ngay"), MAC_DINH["tran_ngay"]) - dang_cho)
+	if not con:
+		return 0
+	# Đọc dư một khoảng cho khách gộp bị loại ở bước chọn (danh sách gộp chỉ vài mã).
+	rows = frappe.db.sql("""select c.name, c.vgb_diem from `tabCustomer` c
+		left join `tabVagabond Ho So CRM` h on h.name = c.name
+		where ifnull(c.disabled, 0) = 0 and ifnull(c.vgb_diem, 0) >= %s
+		and ifnull(h.khong_quang_cao, 0) = 0
+		and (ifnull(h.sdt, '') != '' or ifnull(c.mobile_no, '') != '')
+		and c.name not in (select t.khach from `tabVagabond Tin Zalo Khach` t
+			where t.kich_ban = 'bao_diem' and t.khach is not null and t.creation >= %s
+			and not (t.trang_thai = %s and t.loi = %s))
+		order by c.vgb_diem desc, c.name limit %s""",
+		(nguong, hom_nay - timedelta(days=nhac), TT_BO, LY_DO_QUA_HAN, con + 50))
+	n = 0
+	for kh in chon_bao_diem([(r[0], r[1]) for r in rows], nguong, con, _la_khach_gop):
+		n += 1 if _ghi_cho("bao_diem", khoa_tin("bao_diem", kh, moc=hom_nay), kh, diem=0) else 0
+	return n
+
+
+def _gia_tri_bao_diem(row, kh):
+	"""Tính lại lúc gửi: khách đã dùng điểm xuống dưới ngưỡng hay vừa vào Danh
+	sách không quảng cáo thì không gửi."""
+	if kh.get("kqc"):
+		return None, "Khách trong Danh sách không quảng cáo."
+	c = _cau_hinh("bao_diem") or {}
+	diem = float(kh.get("diem") or 0)
+	if diem < nguong_bao_diem(c.get("so_ngay")):
+		return None, "Khách không còn đủ số điểm để báo (đã dùng bớt điểm)."
+	return {"ten_khach": kh["ten"], "tong_diem": so_dep(diem), "hang": kh["hang"] or "Thành viên", "ma_khach": row.khach}, ""
+
+
 def _gia_tri_nhac_diem(row, kh):
 	"""Tính lại lúc gửi: khách đã dùng điểm từ lúc quét thì không nhắc nữa."""
 	from vagabond import diem_han, diem_web
@@ -1247,7 +1350,7 @@ def _gia_tri_nhac_diem(row, kh):
 	if not sh:
 		return None, "Khách không còn điểm sắp hết hạn."
 	return {"ten_khach": kh["ten"], "diem_het_han": so_dep(sh["diem"]), "ngay_het_han": sh["ngay"],
-		"tong_diem": so_dep(float(kh["diem"] or 0)), "hang": kh["hang"] or "Thành viên"}, ""
+		"tong_diem": so_dep(float(kh["diem"] or 0)), "hang": kh["hang"] or "Thành viên", "ma_khach": row.khach}, ""
 
 
 def _gia_tri_hoan_diem(row, kh):
@@ -1258,7 +1361,7 @@ def _gia_tri_hoan_diem(row, kh):
 
 # Kịch bản quét một lần mỗi ngày (theo ngày), theo thứ tự ưu tiên của KICH_BAN.
 QUET_THEO_NGAY = {
-	"nhac_diem": "quet_nhac_diem",
+	"nhac_diem": "quet_nhac_diem", "bao_diem": "quet_bao_diem",
 	"sinh_nhat": "quet_sinh_nhat", "nhac_dip": "quet_nhac_dip", "don_thu_hai": "quet_don_thu_hai",
 	"quay_lai": "quet_quay_lai", "quay_lai_2": "quet_quay_lai_2", "nhac_han": "quet_nhac_han",
 }
@@ -1478,7 +1581,7 @@ def _gui_mot(c, row):
 		ten_ud, dk = mo_ta_uu_dai(km, c.get("ten_uu_dai"), c.get("dieu_kien"))
 		gt = {"ten_khach": kh["ten"], "ten_uu_dai": ten_ud, "dieu_kien": dk, "han_dung": ngay_vn(han), "ma_voucher": ma_v}
 	else:
-		gt, loi = {"nhac_diem": _gia_tri_nhac_diem, "hoan_diem": _gia_tri_hoan_diem}.get(ma_kb, _gia_tri_sau_mua)(row, kh)
+		gt, loi = {"nhac_diem": _gia_tri_nhac_diem, "hoan_diem": _gia_tri_hoan_diem, "bao_diem": _gia_tri_bao_diem}.get(ma_kb, _gia_tri_sau_mua)(row, kh)
 		if loi:
 			_xong(row.name, TT_BO, loi)
 			return None
@@ -1562,7 +1665,7 @@ def gui_hang_doi():
 		# Dòng chờ quá hạn thì bỏ, voucher chưa phát nên không có gì phải thu hồi.
 		frappe.db.sql("""update `tabVagabond Tin Zalo Khach` set trang_thai = %s, loi = %s
 			where kich_ban = %s and trang_thai = %s and creation < %s""",
-			(TT_BO, "Quá %d giờ chưa gửi được." % CHO_TOI_DA_GIO, kb["ma"], TT_CHO, luc - timedelta(hours=CHO_TOI_DA_GIO)))
+			(TT_BO, LY_DO_QUA_HAN, kb["ma"], TT_CHO, luc - timedelta(hours=CHO_TOI_DA_GIO)))
 		frappe.db.commit()
 		duoc, ly_do = mau_san_sang(c)
 		if not duoc:
@@ -1953,6 +2056,7 @@ MAU_THU = {
 	"diem_tich": "9.000", "tong_diem": "25.400", "hang": "EXPLORER", "ten_uu_dai": "Giảm 10%",
 	"dieu_kien": "Dùng 1 lần cho 1 hoá đơn", "han_dung": "30/11/2026", "ma_voucher": "THUTHU",
 	"diem_het_han": "12.000", "ngay_het_han": "31/01/2027", "diem_hoan": "20.000", "ma_don": "DW-2611-00123",
+	"ma_khach": "KH-THU-0001",
 }
 
 
