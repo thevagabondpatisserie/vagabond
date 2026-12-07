@@ -59,6 +59,8 @@ export function lienKetMua(coMua, coTiec) {
   if (coMua) ra.push({k: 'season', ten: t('mm_dat_banh_cua_mua', 'Đặt bánh của mùa'), href: '#/in-season'});
   ra.push({k: 'uu_dai', ten: t('tab_uu_dai', 'Ưu đãi'), href: '#/uu-dai'});
   if (coTiec) ra.push({k: 'tiec', ten: t('tab_tiec', 'Tiệc'), href: '#/tiec'});
+  /* v728: trang Blog (trang riêng, không phải tab). */
+  ra.push({k: '', ten: t('mm_blog', 'Blog'), href: '/blog'});
   ra.push({k: '', ten: t('nut_thanh_vien', 'Thành viên'), href: '/thanh-vien'});
   /* v630: trang riêng cho quán, khách sạn, nhà hàng đặt sỉ (không phải tab). */
   ra.push({k: '', ten: t('ct630_banh_si', 'Bánh sỉ cho quán'), href: '/banh-si'});

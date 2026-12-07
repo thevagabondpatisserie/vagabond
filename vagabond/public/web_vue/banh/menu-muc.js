@@ -33,6 +33,11 @@ export const DUONG_MUC = {
   uu_dai: '#/uu-dai', tuyen_dung: '#/tuyen-dung',
 };
 export const duongMuc = tab => DUONG_MUC[tab] || '#/';
+/* v728 (anh Việt 07/12/2026): mục là TRANG RIÊNG (không phải màn của trang đặt bánh), đứng cuối nhóm
+   Trải nghiệm, số thứ tự nối tiếp. Bấm là mở trang đó, không đổi màn. Trang chỉ còn một mục (QR tại
+   bàn) thì không thêm. */
+export const MUC_NGOAI = [{tab: 'blog', khoa: 'mm_blog', ten: 'Blog', href: '/blog', nhom: 'trai_nghiem'}];
+const ngoaiCua = ds => ((ds || []).length > 1 ? MUC_NGOAI : []);
 
 export const nhomCua = tab => (NHOM_TRAI_NGHIEM.includes(tab) ? 'trai_nghiem' : 'giao_hang');
 
@@ -46,7 +51,9 @@ export function xepMuc(ds) {
    rỗng (vd. trang mở từ QR tại bàn chỉ còn một mục) không hiện tiêu đề nhóm. */
 export function chiaNhom(ds) {
   const xep = xepMuc(ds);
-  return NHOM.map(n => ({...n, muc: xep.map((m, i) => ({...m, so: String(i + 1).padStart(2, '0')})).filter(m => nhomCua(m.tab) === n.k)}))
+  const ngoai = ngoaiCua(ds).map((m, i) => ({tab: m.tab, nhan: t(m.khoa, m.ten), href: m.href, ngoai: true, nhom: m.nhom, so: String(xep.length + i + 1).padStart(2, '0')}));
+  return NHOM.map(n => ({...n, muc: xep.map((m, i) => ({...m, so: String(i + 1).padStart(2, '0')})).filter(m => nhomCua(m.tab) === n.k)
+    .concat(ngoai.filter(m => m.nhom === n.k))}))
     .filter(n => n.muc.length);
 }
 
@@ -54,7 +61,7 @@ export function chiaNhom(ds) {
    chi tiết một bánh, giỏ hàng) thì không ghi số. */
 export function soDangXem(ds, dang) {
   const xep = xepMuc(ds), i = xep.findIndex(m => m.tab === dang);
-  return i < 0 ? '' : String(i + 1).padStart(2, '0') + ' / ' + String(xep.length).padStart(2, '0');
+  return i < 0 ? '' : String(i + 1).padStart(2, '0') + ' / ' + String(xep.length + ngoaiCua(ds).length).padStart(2, '0');
 }
 
 const X = () => h('svg', {viewBox: '0 0 24 24', 'aria-hidden': 'true'}, [h('path', {d: 'M4 4l16 16M20 4L4 20'})]);
@@ -129,8 +136,8 @@ export const MenuMuc = {
           h('nav', {class: 'mm-ds', 'aria-label': t('vanh_nhan', 'Các mục của trang')}, nhom.map(n => h('div', {class: 'mm-nhom', key: n.k, 'data-nhom': n.k}, [
             h('p', {class: 'mm-nhom-ten'}, t(n.khoa, n.ten)),
             ...n.muc.map(m => h('a', {key: m.tab, class: 'mm-muc' + (m.tab === props.dang ? ' on' : '') + (m.lop ? ' ' + m.lop : ''),
-              href: props.href(duongMuc(m.tab)), 'data-tab': m.tab, 'aria-current': m.tab === props.dang ? 'page' : undefined,
-              onClick: e => chon(e, m)}, [h('span', {class: 'mm-so'}, m.so), h('span', {class: 'mm-ten'}, m.nhan)])),
+              href: m.ngoai ? m.href : props.href(duongMuc(m.tab)), 'data-tab': m.tab, 'aria-current': m.tab === props.dang ? 'page' : undefined,
+              onClick: m.ngoai ? undefined : e => chon(e, m)}, [h('span', {class: 'mm-so'}, m.so), h('span', {class: 'mm-ten'}, m.nhan)])),
           ]))),
           h('div', {class: 'mm-chan'}, [
             h('div', {class: 'mm-cot'}, [

@@ -202,7 +202,10 @@ def _phong_thuong_hieu():
 	# v693: nhan mv_ (banh mua Giang sinh, co chu "Bûche") la chu than cua tab In season,
 	# dung phong than nhu cac nhan sinh tu dong, khong ve bang Vagabond Sans.
 	# v715: nhan seo_ (tieu de, mo ta hien tren Google) khong ve tren man hinh nao.
-	chu = "".join(v["mac_dinh"] for k, v in NHAN.items() if not re.search(r"_[0-9a-f]{9}$|^mv_|^seo_", k)) + "".join(k.get("tieu_de", "") for k in MAC_DINH["khoi"])
+	# v728: nhan blog_ (trang Blog) ve bang phong he thong; chi chu BLOG lon (Latin khong dau) dung
+	# Vagabond Sans, ca ben duoi chot rieng chu do.
+	chu = "".join(v["mac_dinh"] for k, v in NHAN.items() if not re.search(r"_[0-9a-f]{9}$|^mv_|^seo_|^blog_", k)) + "".join(k.get("tieu_de", "") for k in MAC_DINH["khoi"])
+	chu += NHAN["blog_ten"]["mac_dinh"] + NHAN["blog_cuoi_tieu_de"]["mac_dinh"]
 	chu += "ăâđêôơưẠẢÃẤẦẨẪẬẮẰẲẴẶẸẺẼẾỀỂỄỆỈĨỊỌỎÕỐỒỔỖỘỚỜỞỠỢỤỦŨỨỪỬỮỰỲỴỶỸ"
 	thieu = sorted({c for c in chu if not c.isspace() and ord(c) not in cmap})
 	la("phông có đủ ký tự cho mọi nhãn và dấu tiếng Việt", thieu, [])

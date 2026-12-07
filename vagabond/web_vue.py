@@ -106,7 +106,36 @@ TEN_TIEM = "The Vagabond Pâtisserie"
 DIEN_THOAI = "+84931224334"
 
 
-def du_lieu_cau_truc(goc, anh, them=()):
+def gio_mo_cua_ld(chu):
+    """THUẦN (v728): "7:00 - 22:00" (ô giờ mở cửa của cửa hàng ở Biên tập web) thành "Mo-Su 07:00-22:00"
+    cho dữ liệu thông tin tiệm. Chữ dạng khác (nhiều khung, ghi chú) thì trả "" và không đưa lên."""
+    import re
+    m = re.fullmatch(r"\s*(\d{1,2})(?:[:hg](\d{2})?)?\s*-\s*(\d{1,2})(?:[:hg](\d{2})?)?\s*", str(chu or ""))
+    if not m:
+        return ""
+    a, b = int(m.group(1)), int(m.group(3))
+    if not (0 <= a < b <= 24):
+        return ""
+    return "Mo-Su %02d:%s-%02d:%s" % (a, m.group(2) or "00", b, m.group(4) or "00")
+
+
+def mang_xa_hoi_ld(nd):
+    """THUẦN (v728): link Facebook, Instagram, TikTok ở thẻ Liên hệ và link chỉ đường (Google Maps) của
+    cửa hàng đang hiện, cho ô sameAs của thông tin tiệm. Chỉ nhận link https."""
+    import re
+    nd = nd or {}
+    lh = nd.get('lien_he') or {}
+    ds = [lh.get(k) for k in ('facebook', 'instagram', 'tiktok')]
+    ds += [c.get('chi_duong') for c in ((nd.get('thong_tin') or {}).get('cua_hang') or []) if c and c.get('hien') and c.get('loai') != 'bep']
+    ra = []
+    for u in ds:
+        u = str(u or '').strip()
+        if re.match(r"^https://[^\s/@\\]+(/|$)", u) and not re.search(r"\s", u) and u not in ra:
+            ra.append(u)
+    return ra
+
+
+def du_lieu_cau_truc(goc, anh, them=(), nd=None):
     """THUẦN: khối JSON-LD cho Google (tên tiệm, địa chỉ, điện thoại, logo).
 
     them: các khối thêm của riêng trang (06/12/2026: ItemList bánh theo mùa của /in-season).
@@ -120,6 +149,15 @@ def du_lieu_cau_truc(goc, anh, them=()):
             "addressLocality": "Phường Sài Gòn", "addressRegion": "TP. Hồ Chí Minh", "addressCountry": "VN"},
         "hasMenu": goc + "/",
     }, {"@context": "https://schema.org", "@type": "WebSite", "name": TEN_TIEM, "url": goc + "/"}]
+    # v728: mạng xã hội, chỉ đường (sameAs) và giờ mở cửa lấy từ thẻ Liên hệ, thẻ Cửa hàng ở Biên tập web.
+    if nd:
+        cung = mang_xa_hoi_ld(nd)
+        if cung:
+            d[0]["sameAs"] = cung
+        gio = next((gio_mo_cua_ld(c.get('gio_mo_cua')) for c in ((nd.get('thong_tin') or {}).get('cua_hang') or [])
+            if c and c.get('hien') and c.get('loai') != 'bep' and gio_mo_cua_ld(c.get('gio_mo_cua'))), "")
+        if gio:
+            d[0]["openingHours"] = gio
     d += [x for x in them or () if x]
     return json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
 
@@ -191,6 +229,34 @@ def seo_banh(mien="order.thevagabondpatisserie.com", duong="/"):
         if m:
             tieu_de, mo_ta, anh, url = gm.tieu_de_trang(m), gm.mo_ta_trang(m), m.get('anh') or anh, gm.duong_cua(m, goc)
             h1 = m.get('ten') or h1
+            # v728 (anh Việt 07/12/2026, Semrush báo trùng title với trang /mon của cùng bánh): trang
+            # /in-season/<bánh> mang title "Đặt <tên bánh> <tên mùa>" và mô tả mở bằng câu đó; canonical
+            # vẫn về /mon. Câu mẫu Marketing sửa ở Biên tập web (nhóm Google).
+            try:
+                from vagabond import in_san_web as _isw, mua_vu
+                ten_mua = (mua_vu.hang_theo_mua() or {}).get('ten_mua') or ''
+                if ten_mua:
+                    rieng = _isw.seo_mua_banh(gm.chu_google(m.get('ten')), ten_mua, gm.chu_gia(m.get('gia') or 0), mo_ta, nhan)
+                    tieu_de, mo_ta = rieng['title'], rieng['description']
+            except Exception:
+                pass
+    # v728: trang một bánh (/banh/<bánh>), một ưu đãi, một vị trí tuyển có title, mô tả, H1 riêng;
+    # trang bánh có thêm dữ liệu Product. Không tìm ra thì giữ title chung như trước.
+    if d.count('/') == 2 and d.split('/')[1] in ('banh', 'uu-dai', 'tuyen-dung'):
+        try:
+            from vagabond import in_san_web as _isw
+            ct = _isw.seo_trang(d)
+        except Exception:
+            ct = None
+        if ct:
+            tieu_de, mo_ta, h1 = ct.get('title') or tieu_de, ct.get('description') or mo_ta, ct.get('h1') or ''
+            if ct.get('image'):
+                anh = ct['image'] if str(ct['image']).startswith('http') else goc + ct['image']
+            if ct.get('product'):
+                sp = dict(ct['product'])
+                sp['offers'] = dict(sp['offers'], url=url)
+                sp['image'] = [u if str(u).startswith('http') else goc + u for u in sp.get('image') or []]
+                them_ld.append(sp)
     # Thẻ H1 in sẵn vào trong #app: ẩn khỏi mắt kiểu máy đọc màn hình vẫn đọc được
     # (không display:none) để lúc đang tải không loé chữ lạ; Vue dựng xong thì tiêu
     # đề của chính màn đó thay vào. Dựng ngay tại đây vì các ca cũ nạp riêng hàm này.
@@ -206,7 +272,7 @@ def seo_banh(mien="order.thevagabondpatisserie.com", duong="/"):
             'h1_html': in_san or h1_html,
             'in_san': 1 if in_san else 0,
             'url': url,
-            'ld_json': du_lieu_cau_truc(goc, goc + SEO_ANH, them_ld)}
+            'ld_json': du_lieu_cau_truc(goc, goc + SEO_ANH, them_ld, nd)}
 
 
 # ------------------------------------------------------------ tráo /banh sang bản Vue

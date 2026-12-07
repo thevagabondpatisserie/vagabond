@@ -141,6 +141,17 @@ TON = {'banh': {'BAWC00139': 4, 'BAWC00140': 2, 'BAWC00122': 12}, 'nhom': [],
 	'dat_truoc': {'nhom': [{'ten': 'CANDLE', 'sizes': [{'cm': 12, 'ma': 'BAWC00139', 'gia': 650000, 'con': 6}, {'cm': 16, 'ma': 'BAWC00140', 'gia': 880000, 'con': 3}]},
 		{'ten': 'Kankin', 'sizes': [{'cm': 16, 'ma': 'BAWC00123', 'gia': 910000, 'con': 5}]},
 		{'ten': 'Phi Tử Tiếu', 'sizes': [{'cm': 12, 'ma': 'BAWC00135', 'gia': 660000, 'con': 8}, {'cm': 16, 'ma': 'BAWC00136', 'gia': 880000, 'con': 8}]}]}}
+# v728: bánh có bộ nội dung web GIẢ (thẻ Bánh) để chụp ảnh và so trang một bánh in sẵn. Bật bằng ?ct=mau.
+# CANDLE có sẵn hôm nay (bảng chi tiết mở trên màn Có sẵn hôm nay); Phi Tử Tiếu chỉ nhận đặt trước.
+_CT = {'tu_web': 1, 'di_ung': 'Sữa, trứng, gluten, hạt hạnh nhân.', 'bao_quan': 'Giữ lạnh 2 đến 6 độ C, dùng trong ngày.', 'kem_theo': None,
+	'anhs': ['/assets/vagabond/web_order/og-banh.jpg', '/assets/vagabond/web_order/tay-lam-banh-minh-hoa.jpg']}
+TON_CT = dict(TON, nhom=[dict(_CT, ten='CANDLE', mo_ta='Bánh mẫu sô cô la và hạt dẻ cười để chụp ảnh xem thử trang một bánh.', tang=['Mousse sô cô la: lớp kem nhẹ', 'Cốt bánh ca cao'],
+		sizes=[{'cm': 12, 'ma': 'BAWC00139', 'gia': 650000, 'con': 4}, {'cm': 16, 'ma': 'BAWC00140', 'gia': 880000, 'con': 2}])],
+	dat_truoc={'nhom': [dict(_CT, ten='CANDLE', mo_ta='Bánh mẫu sô cô la và hạt dẻ cười để chụp ảnh xem thử trang một bánh.', tang=['Mousse sô cô la: lớp kem nhẹ', 'Cốt bánh ca cao'],
+			sizes=[{'cm': 12, 'ma': 'BAWC00139', 'gia': 650000, 'con': 6}, {'cm': 16, 'ma': 'BAWC00140', 'gia': 880000, 'con': 3}]),
+		{'ten': 'Kankin', 'sizes': [{'cm': 16, 'ma': 'BAWC00123', 'gia': 910000, 'con': 5}]},
+		dict(_CT, ten='Phi Tử Tiếu', mo_ta='Bánh mẫu vải và hoa hồng để chụp ảnh xem thử trang một bánh chỉ nhận đặt trước.', tang=['Mousse vải', 'Thạch hoa hồng - lớp thạch mỏng'], di_ung='',
+			sizes=[{'cm': 12, 'ma': 'BAWC00135', 'gia': 660000, 'con': 8, 'con_mai': 0, 'con_xa': 8}, {'cm': 16, 'ma': 'BAWC00136', 'gia': 880000, 'con': 8, 'con_mai': 2, 'con_xa': 0}])]})
 MUA = {'co': 1, 'ten_mua': 'Trung thu 2026', 'den_ngay': '2026-10-20', 'mon': [
 	{'ma': 'TTHOP01', 'ten': 'Hộp Trăng Rằm', 'gia': 890000, 'con': 24, 'het': 0, 'anh': '/assets/vagabond/web_order/tay-lam-banh-minh-hoa.jpg',
 		'ruot': '1 x Dừa Bưởi Xí Muội, 80gram, 1 x Đậu Xanh Trà Xanh, 80gram'},
@@ -164,6 +175,11 @@ def noi_dung_uu_dai():
 	hn = datetime.datetime.now(ZoneInfo('Asia/Ho_Chi_Minh')).date()
 	d = lambda n: (hn + datetime.timedelta(days=n)).isoformat()
 	nd = noi_dung()
+	# v728: liên hệ và cửa hàng GIẢ để chân trang in sẵn có link mạng xã hội, giờ mở cửa, chỉ đường.
+	nd['lien_he'] = dict(nd.get('lien_he') or {}, email='chao@vagabond-thu.example', instagram='https://instagram.com/vagabond.thu', facebook='https://facebook.com/vagabond.thu',
+		zalo='https://zalo.me/vagabondthu', tiktok='https://www.tiktok.com/@vagabond.thu')
+	nd['thong_tin'] = {'cua_hang': [{'id': 'cua-hang-sai-gon', 'ten': 'Cửa hàng Sài Gòn', 'dia_chi': '9 Trần Cao Vân, P. Sài Gòn',
+		'gio_mo_cua': '7:00 - 22:00', 'hien': True, 'chi_duong': 'https://maps.app.goo.gl/vagabond'}]}
 	nd['khoi'] = [k for k in nd['khoi'] if k.get('loai') != 'uu_dai'] + [
 		{'id': 'erp-THU10', 'loai': 'uu_dai', 'vi_tri': 'uu_dai', 'hien': True, 'nguon': 'erp', 'tieu_de': 'Giảm 10% sinh nhật (thử)', 'noi_dung': 'Mừng sinh nhật cùng tiệm.',
 			'anh': '/assets/vagabond/web_order/og-banh.jpg', 'mo_ta_anh': 'Giảm 10% sinh nhật', 'nhom': 'Mã giảm giá', 'ma_uu_dai': 'THU10', 'don_toi_thieu': 500000,
@@ -190,7 +206,7 @@ def in_san_thu(q, duong=''):
 	if th.get('gio'):
 		bay = bay.replace(hour=int(th['gio'][0]), minute=0)
 	noel = os.environ.get('VGB_MUA') == 'noel' or 'vgb_mua=noel' in (q or '')
-	nguon = {'ton': lambda: tra_loi_get('co_the_ban_hom_nay', q), 'mua': lambda: (mua_noel() if noel else MUA), 'nd': (noi_dung_uu_dai if 'ud=mau' in (q or '') else noi_dung)}
+	nguon = {'ch': lambda: tra_loi_get('cau_hinh_web', q), 'ton': lambda: tra_loi_get('co_the_ban_hom_nay', q), 'mua': lambda: (mua_noel() if noel else MUA), 'nd': (noi_dung_uu_dai if 'ud=mau' in (q or '') else noi_dung)}
 	return in_san_web.html_trang(man, nguon, bay, lambda khoa: '/mon/' + khoa)
 
 
@@ -295,6 +311,8 @@ def tra_loi_get(phuong, q):
 		return {'vi_tri': the, 'cau_dong_y': td.CAU_DONG_Y, 'thang_luu': td.THANG_LUU, 'cau_hoi': form['cau_hoi'],
 			'phuc_loi': form['phuc_loi'], 'gioi_thieu': form['gioi_thieu'], 'buoc': tf.BUOC, 'cv_toi_da_mb': 8}
 	if phuong == 'co_the_ban_hom_nay':
+		if 'ct=mau' in (q or ''):
+			return TON_CT
 		if os.environ.get('VGB_DBT') == 'stollen':
 			# v671: máy chủ trả món của đợt riêng (kiem_banh._mon_dac_biet), không qua tồn hay Đủ decor.
 			return dict(TON, dac_biet=[{'ten': 'Bánh Stollen Cookie, Hũ 200 gr', 'anh': '/assets/vagabond/web_order/og-banh.jpg',

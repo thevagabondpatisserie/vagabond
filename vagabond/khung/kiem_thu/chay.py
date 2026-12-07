@@ -409,6 +409,10 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_zalo_bao_diem_726,
 	# v731 màu bánh Candle trên web (máy chủ chốt dòng màu) và lịch sử đơn thành viên đọc từ hoá đơn.
 	thu_mau_banh_731,
+	# v728 in sẵn trang một bánh, một ưu đãi, một vị trí tuyển; chân trang; llms.txt (anh Việt 07/12/2026).
+	thu_in_san_728,
+	# v728 Blog chuẩn SEO, Marketing tự viết và đăng (anh Việt 07/12/2026).
+	thu_blog_728,
 )
 
 

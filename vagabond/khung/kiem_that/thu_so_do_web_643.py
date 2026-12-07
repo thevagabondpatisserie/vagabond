@@ -7,9 +7,20 @@ Bench chạy từ dòng lệnh không có request nên resolve_path trả nguyê
 "sitemap.xml" và ca đỏ dù luật đúng. Ca dựng một request GET /sitemap.xml
 thật (cùng cách thu_phieu_thu_unc_534) rồi gọi đúng lối phục vụ trang của
 Frappe, đọc nội dung trả về."""
+from unittest.mock import patch
+
 import frappe
 
+from vagabond import blog, in_san_web
+from vagabond import google_merchant as gm
 from vagabond.khung.kiem_that.nen import ca, dung, la
+
+
+def _nguon_gia():
+	"""Codex #668: sơ đồ trang đọc danh sách bánh, trang chi tiết (tồn bánh, nội dung web) và bài Blog;
+	ca này chỉ kiểm luật định tuyến nên thay cả ba bằng danh sách rỗng, không đọc bản ghi thật."""
+	return [patch.object(gm, "mon_dua_google", lambda lam_moi=False: []), patch.object(in_san_web, "duong_chi_tiet_that", lambda: []),
+		patch.object(blog, "duong_so_do", lambda: [])]
 
 
 @ca("643 /sitemap.xml đi về sơ đồ của tiệm")
@@ -19,6 +30,9 @@ def _so_do():
 	from werkzeug.test import EnvironBuilder
 	from werkzeug.wrappers import Request
 
+	gia = _nguon_gia()
+	for v in gia:
+		v.start()
 	co_request_cu = hasattr(frappe.local, "request")
 	request_cu = getattr(frappe.local, "request", None)
 	form_cu = frappe.form_dict
@@ -39,8 +53,12 @@ def _so_do():
 		else:
 			del frappe.local.request
 		frappe.local.form_dict = form_cu
+		for v in gia:
+			v.stop()
 	from vagabond.www import vgb_sitemap
 
 	ctx = frappe._dict()
-	vgb_sitemap.get_context(ctx)
+	with patch.object(gm, "mon_dua_google", lambda lam_moi=False: []), patch.object(in_san_web, "duong_chi_tiet_that", lambda: []), \
+			patch.object(blog, "duong_so_do", lambda: []):
+		vgb_sitemap.get_context(ctx)
 	dung("bộ điều khiển dựng đúng sơ đồ", "https://thevagabondpatisserie.com/banh" in ctx.so_do and "frappe.cloud" not in ctx.so_do)

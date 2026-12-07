@@ -1,0 +1,135 @@
+/* v735 (anh Việt duyệt 07/12/2026): kiểu dáng trang Blog lấy nguyên từ bản vẽ (thư mục blog-seo, blog.css),
+   gói trong .trang-blog để không lẫn với trang khác. Chữ tiếng Việt dùng phông hệ thống (--sans);
+   Vagabond Sans (.chu-to) chỉ cho chữ Latin không dấu, chữ có dấu thì thêm .chu-viet.
+   Thêm ngoài bản vẽ: phông Vagabond Sans, nút Chép liên kết là button, chữ to chủ đề có dấu, trích dẫn
+   có nguồn, chân trang pháp lý, danh sách số, ô rỗng, kéo hàng chip bằng chuột. */
+@font-face{font-family:"Vagabond Sans";src:url("/assets/vagabond/mau_in/VagabondSans-Regular.otf") format("opentype");font-display:swap}
+.trang-blog{--bg:#000;--card:#0B0B0B;--cyan:#4FDBF2;--cyan-bright:#8EEAF8;--ink:#1A1A1A;--amber:#DB7E2A;--paper:#fff;--fog:rgba(255,255,255,.66);--fog-2:rgba(255,255,255,.52);--line:rgba(255,255,255,.16);--line-2:rgba(255,255,255,.08);--sans:-apple-system,"Inter",BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.trang-blog *{box-sizing:border-box;margin:0;padding:0}
+.trang-blog{font-family:var(--sans);background:var(--bg);color:var(--paper);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.trang-blog a{color:inherit}
+.trang-blog img{display:block;max-width:100%;height:auto}
+.trang-blog .dau{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line-2);position:sticky;top:0;background:rgba(0,0,0,.92);z-index:5}
+.trang-blog .dau .logo{display:flex;align-items:center;min-height:44px}
+.trang-blog .dau .logo img{height:26px;width:auto}
+.trang-blog .dau nav{display:flex;gap:8px}
+.trang-blog .chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;font-size:14px;text-decoration:none;white-space:nowrap}
+.trang-blog .chip.dang{background:var(--cyan);border-color:var(--cyan);color:var(--ink);font-weight:600}
+.trang-blog .chip b{font-weight:600;opacity:.7}
+.trang-blog .nut{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:12px;background:var(--cyan);color:var(--ink);font-weight:700;font-size:16px;text-decoration:none}
+.trang-blog .nut.vien{background:transparent;color:var(--paper);border:1px solid var(--line)}
+.trang-blog .vo{max-width:1180px;margin:0 auto;padding:0 16px}
+.trang-blog .nhan{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan)}
+.trang-blog .chu-to{font-family:"Vagabond Sans",var(--sans);font-weight:400;text-transform:uppercase;color:var(--cyan);line-height:.92;letter-spacing:.01em}
+.trang-blog .meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--fog)}
+.trang-blog .meta span+span::before{content:"·";margin-right:14px;color:var(--fog-2)}
+.trang-blog .duong{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;font-size:14px;color:var(--fog)}
+.trang-blog .duong a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:3px}
+.trang-blog .chan{margin-top:56px;border-top:1px solid var(--line-2);padding:28px 16px 40px;color:var(--fog);font-size:14px;text-align:center}
+.trang-blog .chan img{height:30px;margin:0 auto 10px}
+/* Danh sách bài */
+.trang-blog .dau-blog{padding:28px 0 8px}
+.trang-blog .dau-blog .chu-to{font-size:clamp(64px,19vw,150px);margin-top:6px}
+.trang-blog .dau-blog p{margin-top:12px;color:var(--fog);font-size:17px;max-width:560px}
+.trang-blog .hang-chip{display:flex;gap:8px;overflow-x:auto;padding:18px 0 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.trang-blog .hang-chip::-webkit-scrollbar{display:none}
+.trang-blog .noi-bat{display:grid;gap:18px;margin-top:18px;text-decoration:none}
+.trang-blog .noi-bat .anh{aspect-ratio:4/3;width:100%;object-fit:cover;border-radius:18px}
+.trang-blog .noi-bat h2{font-size:clamp(24px,6.4vw,38px);line-height:1.2;font-weight:700;margin-top:10px}
+.trang-blog .noi-bat p{color:var(--fog);margin-top:10px;font-size:16px}
+.trang-blog .noi-bat .meta{margin-top:12px}
+.trang-blog .luoi{display:grid;gap:26px;margin-top:40px}
+.trang-blog .the{display:grid;grid-template-columns:120px 1fr;gap:14px;text-decoration:none;align-items:start}
+.trang-blog .the img{width:120px;aspect-ratio:1/1;object-fit:cover;border-radius:14px}
+.trang-blog .the h3{font-size:17px;line-height:1.35;font-weight:700;margin-top:4px}
+.trang-blog .the .meta{margin-top:8px;font-size:13px}
+.trang-blog .the .nhan{font-size:12px}
+.trang-blog .tieu-muc{display:flex;align-items:baseline;justify-content:space-between;margin-top:48px;border-top:1px solid var(--line);padding-top:16px}
+.trang-blog .tieu-muc h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--fog)}
+.trang-blog .them{display:flex;justify-content:center;margin-top:30px}
+
+@media(min-width:900px){.trang-blog .noi-bat{grid-template-columns:1.25fr 1fr;align-items:center;gap:40px}
+.trang-blog .luoi{grid-template-columns:repeat(3,1fr);gap:34px 28px}
+.trang-blog .the{grid-template-columns:1fr}
+.trang-blog .the img{width:100%;aspect-ratio:4/3}
+.trang-blog .the h3{font-size:19px}
+
+}
+/* Một bài */
+.trang-blog .bai{max-width:720px;margin:0 auto;padding:0 16px}
+.trang-blog .bai-dau{padding-top:6px}
+.trang-blog .bai h1{font-size:clamp(30px,8vw,48px);line-height:1.15;font-weight:800;letter-spacing:-.01em;margin-top:10px}
+.trang-blog .bai .sapo{font-size:19px;line-height:1.6;color:var(--fog);margin-top:14px}
+.trang-blog .tac-gia{display:flex;align-items:center;gap:12px;margin-top:18px;padding:12px 0;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2)}
+.trang-blog .tac-gia .tron{width:44px;height:44px;border-radius:50%;background:var(--cyan);color:var(--ink);display:grid;place-items:center;font-family:"Vagabond Sans",var(--sans);font-size:22px}
+.trang-blog .tac-gia b{display:block;font-size:15px}
+.trang-blog .tac-gia .meta{font-size:13px}
+.trang-blog .anh-lon{margin:22px -16px 0}
+.trang-blog .anh-lon img{width:100%;aspect-ratio:16/10;object-fit:cover}
+.trang-blog figcaption{font-size:13px;color:var(--fog-2);margin-top:8px;padding:0 16px}
+.trang-blog .muc-luc{margin-top:26px;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.trang-blog .muc-luc summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:44px;font-weight:700;font-size:16px}
+.trang-blog .muc-luc ol{margin:4px 0 4px 20px;color:var(--fog)}
+.trang-blog .muc-luc li{padding:7px 0;font-size:15px}
+.trang-blog .muc-luc a{text-decoration:none}
+.trang-blog .noi-dung{font-size:17px;line-height:1.78;margin-top:8px}
+.trang-blog .noi-dung h2{font-size:25px;line-height:1.3;font-weight:800;margin:38px 0 10px;scroll-margin-top:70px}
+.trang-blog .noi-dung h3{font-size:19px;font-weight:700;margin:24px 0 6px}
+.trang-blog .noi-dung p{margin-top:14px;color:rgba(255,255,255,.86)}
+.trang-blog .noi-dung a{color:var(--cyan-bright);text-underline-offset:3px}
+.trang-blog .noi-dung figure{margin:26px 0}
+.trang-blog .noi-dung figure img{width:100%;border-radius:16px;aspect-ratio:3/2;object-fit:cover}
+.trang-blog .noi-dung figure figcaption{padding:0}
+.trang-blog .noi-dung ul{margin:12px 0 0 20px;color:rgba(255,255,255,.86)}
+.trang-blog .noi-dung li{margin-top:6px}
+.trang-blog .trich{margin:28px 0;padding:4px 0 4px 18px;border-left:3px solid var(--amber);font-size:21px;line-height:1.5;font-style:italic;color:var(--paper)}
+.trang-blog .y-chinh{margin-top:24px;background:rgba(79,219,242,.08);border:1px solid rgba(79,219,242,.3);border-radius:16px;padding:16px 18px}
+.trang-blog .y-chinh h2{font-size:13px!important;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);margin:0!important}
+.trang-blog .y-chinh ul{margin:8px 0 0 18px}
+.trang-blog .banh-bai{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;margin:26px 0;padding:12px;border:1px solid var(--line);border-radius:16px;text-decoration:none;background:var(--card)}
+.trang-blog .banh-bai img{width:96px;height:96px;object-fit:cover;border-radius:12px}
+.trang-blog .banh-bai b{display:block;font-size:17px}
+.trang-blog .banh-bai span{display:block;color:var(--fog);font-size:14px}
+.trang-blog .banh-bai em{display:inline-flex;align-items:center;min-height:40px;margin-top:4px;font-style:normal;color:var(--cyan-bright);font-weight:700;font-size:15px}
+.trang-blog .hoi-dap{margin-top:40px}
+.trang-blog .hoi-dap h2{font-size:25px;font-weight:800;margin-bottom:8px}
+.trang-blog .hoi-dap details{border-bottom:1px solid var(--line)}
+.trang-blog .hoi-dap summary{list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:56px;padding:8px 0;font-weight:700;font-size:16px}
+.trang-blog .hoi-dap summary::after{content:"+";color:var(--cyan);font-size:24px;font-weight:400}
+.trang-blog .hoi-dap details[open] summary::after{content:"\2212"}
+.trang-blog .hoi-dap p{color:var(--fog);padding-bottom:14px;font-size:16px}
+.trang-blog .the-tag{display:flex;flex-wrap:wrap;gap:8px;margin-top:30px}
+.trang-blog .chia-se{display:flex;gap:10px;margin-top:22px}
+.trang-blog .chia-se .nut{flex:1}
+.trang-blog .ket{margin-top:40px;border-radius:20px;padding:24px 20px;background:linear-gradient(140deg,#0c2a30,#000 70%);border:1px solid rgba(79,219,242,.3)}
+.trang-blog .ket .chu-to{font-size:46px}
+.trang-blog .ket p{color:var(--fog);margin:8px 0 16px}
+.trang-blog .ket .hai{display:grid;gap:10px}
+.trang-blog .lien-quan{max-width:1180px;margin:50px auto 0;padding:0 16px}
+.trang-blog .lien-quan .luoi{margin-top:18px}
+
+@media(min-width:900px){.trang-blog .anh-lon{margin:28px 0 0}
+.trang-blog .anh-lon img{border-radius:16px}
+.trang-blog .anh-lon figcaption{padding:0}
+.trang-blog .ket .hai{grid-template-columns:1fr 1fr}
+.trang-blog .bai h1{font-size:52px}
+
+}
+
+
+.trang-blog button.nut{font:inherit;font-weight:700;cursor:pointer;width:100%}
+.trang-blog .chu-to.chu-viet{font-family:var(--sans);font-weight:800;text-transform:none;letter-spacing:-.01em;line-height:1.1}
+.trang-blog .dau-blog .chu-to.chu-viet{font-size:clamp(40px,11vw,80px)}
+.trang-blog .ket .chu-to.chu-viet{font-size:30px}
+.trang-blog .nhan{text-decoration:none}
+.trang-blog .duong>span[aria-current]{color:var(--paper)}
+.trang-blog .trich cite{display:block;margin-top:8px;font-size:14px;font-style:normal;color:var(--fog)}
+.trang-blog .noi-dung ol{margin:12px 0 0 22px;color:rgba(255,255,255,.86)}
+.trang-blog .noi-dung .y-chinh{margin:26px 0}
+.trang-blog .noi-dung .y-chinh h2{margin:0}
+.trang-blog .luoi-ds{margin-top:20px}
+.trang-blog .rong{margin-top:32px;color:var(--fog)}
+.trang-blog .hang-chip.keo{cursor:grabbing;user-select:none}
+.trang-blog .chan .ct-web{border-top:0;padding:16px 0 0;text-align:center}
+.trang-blog .chan .ct-chinh-sach{justify-content:center}
+.trang-blog .the-tag .chip{cursor:default}
