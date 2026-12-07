@@ -689,6 +689,7 @@ CUA_NGO = {
 	# v718 Gắn sao kê cho bút toán và màn Sao kê chưa có chứng từ (kế toán).
 	"but_toan_sao_ke.py": ["bo_gan", "gan", "ung_vien"],
 	"sao_ke_cho.py": ["but_toan_cho", "danh_sach"],
+	"sao_ke_duyet.py": ["duyet_doi_tac", "duyet_loat", "ghi_tra_truoc", "goi_y_tra_truoc"],
 	"cong_no_ncc.py": ["bo_truoc_erp", "danh_sach", "duyet_truoc_erp", "khoan_da_tra", "lap_truoc_erp",
 		"luu_unc", "xem_truoc_erp"],
 	"cong_no.py": ["ds_khach_no", "ds_phieu", "ds_tien_da_ve", "gui_thu_da_nhan", "huy_phieu",

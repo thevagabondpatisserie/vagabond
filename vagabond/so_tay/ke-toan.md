@@ -638,13 +638,79 @@ Màn bày các khoản hai tin 08:00 của nhóm Kế toán đang nhắc, cộng
 **Vì sao bị chặn**
 | Hệ thống báo | Cách gỡ |
 |---|---|
-| Nhóm này không lập bút toán ở đây ... | Làm theo dòng Việc cần làm (phiếu thu đối tác, hoá đơn bán, Đối soát chi phí Meta, phiếu chi) |
+| Nhóm này không lập bút toán ở đây ... | Làm theo dòng Việc cần làm (tiền đối tác: Duyệt và ghi sổ; hoá đơn bán; chi phí Meta; phiếu chi) |
 | Đã ghi sổ bút toán ... nhưng chưa gắn được dòng sao kê ... | Mở bút toán, bấm Gắn sao kê và chọn đủ dòng |
 
 **Lưu ý**
 - Bấm Lưu nháp thì chưa gắn; ghi sổ xong mở bút toán, bấm Gắn dòng này.
 - Chip Khác số tiền: bấm để mở bút toán, chọn đủ dòng.
 - Chỉ tính khoản từ 01/11/2026 ở tài khoản chính công ty; không tính quỹ tạm ứng và tài khoản ảo của điểm bán.
+
+## Duyệt bút toán máy soạn cho tiền đối tác về
+Từ khoá: tiền đối tác về, quẹt thẻ Shinhan, Shinhan thanh toan cho MID, OnePay tạm ứng, Payoo, thu hộ, tài khoản chờ tiền về, máy soạn sẵn, duyệt cả loạt
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán có quyền ghi sổ | Sao kê chưa có chứng từ | [[Duyệt và ghi sổ]] |
+
+Máy nhận ra tiền đối tác về theo nội dung sao kê và soạn sẵn bút toán.
+
+**Các bước**
+1. Mở Kế toán, bấm Sao kê chưa có chứng từ. Dòng có chip Máy soạn sẵn là dòng máy đã soạn.
+2. Bấm dòng, xem khối Bút toán máy soạn.
+3. Bấm [[Duyệt và ghi sổ]]. Máy ghi sổ và gắn luôn dòng sao kê.
+4. Nhiều khoản: bấm nút Duyệt ... khoản máy soạn sẵn ở đầu màn, xem lại rồi bấm Duyệt và ghi sổ ... khoản. Khoản lỗi ghi lý do, khoản khác vẫn ghi.
+
+**Vì sao bị chặn**
+| Hệ thống báo | Cách gỡ |
+|---|---|
+| Hình thức ... chưa khai tài khoản chờ tiền về ... | Quản trị khai ở Desk, Mode of Payment, bảng Accounts |
+| Khoản này đã thuộc về .... | Khoản đã có chứng từ khác, xem chứng từ đó |
+| Tài khoản của bạn không có quyền duyệt ... | Nhờ Kế toán có quyền ghi sổ |
+
+**Hạch toán**
+| Nợ | Có | Khi nào |
+|---|---|---|
+| Tài khoản ngân hàng | Tài khoản chờ tiền về của đối tác | Bấm Duyệt và ghi sổ |
+
+**Lưu ý**
+- Phí đối tác giữ lại nằm ở tài khoản chờ tiền về tới khi có hoá đơn phí ([[Phí đối tác đã giữ lại]]).
+- Grab, ShopeeFood, Xanh SM chỉ có bút toán máy soạn khi đã khai tài khoản chờ tiền về.
+- Bấm lại không lập thêm bút toán. Ghi nhầm: huỷ bút toán ở màn Bút toán, dòng sao kê trở lại danh sách.
+
+## Ghi tiền khách trả trước (cọc) từ sao kê
+Từ khoá: tiền cọc, đặt cọc 50%, khách doanh nghiệp chuyển trước, trả trước, phiếu thanh toán hợp đồng, PTHD, số dư trả trước
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán có quyền ghi sổ | Sao kê chưa có chứng từ | [[Ghi là tiền khách trả trước]] |
+
+Khách chuyển cọc vào tài khoản công ty khi chưa có hoá đơn.
+
+**Các bước**
+1. Ở Sao kê chưa có chứng từ, bấm dòng có chip Chưa rõ, bấm [[Ghi là tiền khách trả trước]].
+2. Máy gợi ý phiếu thanh toán hợp đồng đang chờ thu đúng số tiền hoặc mã hợp đồng. Bấm phiếu đúng thì máy lấy luôn khách.
+3. Không có phiếu: bấm [[Chọn khách trả trước]], tìm và chọn khách.
+4. Đính ảnh chuyển khoản khách gửi (bắt buộc).
+5. Bấm [[Duyệt và ghi sổ]]. Máy ghi phiếu nạp trả trước, gắn sao kê; phiếu hợp đồng đã chọn chuyển Đã thu.
+
+**Vì sao bị chặn**
+| Hệ thống báo | Cách gỡ |
+|---|---|
+| Đính ảnh chuyển khoản ... | Đính ảnh khách gửi |
+| Phiếu thanh toán ... của khách khác. | Chọn đúng khách hoặc bỏ chọn phiếu |
+| Khoản ... lớn hơn số còn phải thu ... | Bỏ chọn hoặc chọn phiếu khác |
+| Khoản này thuộc nhóm ... | Làm theo dòng Việc cần làm |
+
+**Hạch toán**
+| Nợ | Có | Khi nào |
+|---|---|---|
+| Tài khoản ngân hàng | 131 của khách (ứng trước) | Bấm Duyệt và ghi sổ |
+
+**Lưu ý**
+- Không xuất hoá đơn lúc này. Ngày giao bánh, hoá đơn trừ vào số dư trả trước của khách (chip Số dư trả trước).
+- Phiếu nạp hiện trong Số dư trả trước của khách như phiếu nạp lập ở quầy.
+- Bấm lại khi đã ghi thì máy trả đúng phiếu cũ, không lập thêm.
 
 ## Đối chiếu hoá đơn mua với phiếu nhập kho và ghi sổ
 Từ khoá: đối chiếu hoá đơn mua, đối chiếu mua, nối phiếu nhập kho, khớp và ghi sổ, ghi sổ hoá đơn mua, purchase invoice, 3-way match, lệch tiền, hoá đơn nháp, 3311, 632

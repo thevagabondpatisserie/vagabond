@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v728
+- Duyệt bút toán máy soạn cho tiền đối tác về
+- Ghi tiền khách trả trước (cọc) từ sao kê
+
 ## v727
 - Chuyển tiền trước, giám đốc duyệt sau: máy tự ghi nhận đã thanh toán
 
