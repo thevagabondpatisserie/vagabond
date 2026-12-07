@@ -1025,3 +1025,31 @@ Từ v717 (giám đốc chốt 04/12/2026).
 **Lưu ý**
 - Tạo khoá mới thì khoá cũ hết dùng được.
 - Tắt ô Bật IndexNow: máy không gửi gì nữa.
+
+## Trang từng bánh, từng ưu đãi, từng vị trí tuyển: Google đọc được, có tiêu đề riêng
+Từ khoá: SEO, Google, Bing, trợ lý AI, llms.txt, trang bánh, ưu đãi, tuyển dụng, tiêu đề, mô tả, chân trang, Mini, đường link
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Biên tập web, thẻ Trang và chữ, nhóm Tiêu đề và mô tả trên Google; thẻ Bánh; thẻ Liên hệ; thẻ Cửa hàng | Lưu |
+
+Từ v727 (giám đốc chốt 07/12/2026). Khách thấy web như cũ.
+
+**Trước đây**
+- Trang của từng bánh, từng ưu đãi, từng vị trí tuyển là trang trống với Google, dùng chung một tiêu đề "Đặt bánh".
+
+**Từ nay**
+- Google, Bing và trợ lý AI đọc được tên, mô tả, cỡ và giá của từng bánh; điều kiện và hạn của từng ưu đãi; việc làm, lương, nơi làm của từng vị trí.
+- Mỗi trang có tiêu đề và mô tả riêng, máy tự ghép từ tên và nội dung. Bánh nào đã ghi ô Google ở thẻ Bánh thì dùng ô đó.
+- Trang bánh bản Mini có đường link chữ lấy từ tên bánh khi thẻ Bánh đã có đường link. Link theo mã cũ tự chuyển sang link mới.
+- Google đọc được chân trang, giờ mở cửa, link chỉ đường.
+- Web có thêm tệp /llms.txt tóm tắt tiệm cho trợ lý AI.
+
+**Bạn cần làm**
+1. Thẻ Cửa hàng: điền Giờ mở cửa dạng "7:00 - 22:00" và link Chỉ đường (Google Maps).
+2. Thẻ Liên hệ: kiểm link Facebook, Instagram, TikTok.
+3. Muốn đổi câu tiêu đề chung: sửa các ô "Google: tiêu đề trang một bánh", "một ưu đãi", "một vị trí tuyển". Giữ nguyên chỗ {ten}.
+4. Bánh nào cần tiêu đề riêng: ghi ở thẻ Bánh, ô Tiêu đề trên Google và Mô tả trên Google.
+
+**Lưu ý**
+- Bánh chưa có nội dung ở thẻ Bánh thì Google chỉ thấy tiêu đề, chưa thấy mô tả.

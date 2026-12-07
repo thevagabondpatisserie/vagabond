@@ -397,6 +397,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_chon_tien_ve_673, thu_can_tru_phi_673,
 	# v726 tin Zalo Báo điểm Club đang có; mẫu nhắc điểm đủ tham số ma_khach.
 	thu_zalo_bao_diem_726,
+	# v727 in sẵn trang một bánh, một ưu đãi, một vị trí tuyển; chân trang; llms.txt (anh Việt 07/12/2026).
+	thu_in_san_727,
 )
 
 

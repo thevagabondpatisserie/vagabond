@@ -106,7 +106,36 @@ TEN_TIEM = "The Vagabond Pâtisserie"
 DIEN_THOAI = "+84931224334"
 
 
-def du_lieu_cau_truc(goc, anh, them=()):
+def gio_mo_cua_ld(chu):
+    """THUẦN (v727): "7:00 - 22:00" (ô giờ mở cửa của cửa hàng ở Biên tập web) thành "Mo-Su 07:00-22:00"
+    cho dữ liệu thông tin tiệm. Chữ dạng khác (nhiều khung, ghi chú) thì trả "" và không đưa lên."""
+    import re
+    m = re.fullmatch(r"\s*(\d{1,2})(?:[:hg](\d{2})?)?\s*-\s*(\d{1,2})(?:[:hg](\d{2})?)?\s*", str(chu or ""))
+    if not m:
+        return ""
+    a, b = int(m.group(1)), int(m.group(3))
+    if not (0 <= a < b <= 24):
+        return ""
+    return "Mo-Su %02d:%s-%02d:%s" % (a, m.group(2) or "00", b, m.group(4) or "00")
+
+
+def mang_xa_hoi_ld(nd):
+    """THUẦN (v727): link Facebook, Instagram, TikTok ở thẻ Liên hệ và link chỉ đường (Google Maps) của
+    cửa hàng đang hiện, cho ô sameAs của thông tin tiệm. Chỉ nhận link https."""
+    import re
+    nd = nd or {}
+    lh = nd.get('lien_he') or {}
+    ds = [lh.get(k) for k in ('facebook', 'instagram', 'tiktok')]
+    ds += [c.get('chi_duong') for c in ((nd.get('thong_tin') or {}).get('cua_hang') or []) if c and c.get('hien') and c.get('loai') != 'bep']
+    ra = []
+    for u in ds:
+        u = str(u or '').strip()
+        if re.match(r"^https://[^\s/@\\]+(/|$)", u) and not re.search(r"\s", u) and u not in ra:
+            ra.append(u)
+    return ra
+
+
+def du_lieu_cau_truc(goc, anh, them=(), nd=None):
     """THUẦN: khối JSON-LD cho Google (tên tiệm, địa chỉ, điện thoại, logo).
 
     them: các khối thêm của riêng trang (06/12/2026: ItemList bánh theo mùa của /in-season).
@@ -120,6 +149,15 @@ def du_lieu_cau_truc(goc, anh, them=()):
             "addressLocality": "Phường Sài Gòn", "addressRegion": "TP. Hồ Chí Minh", "addressCountry": "VN"},
         "hasMenu": goc + "/",
     }, {"@context": "https://schema.org", "@type": "WebSite", "name": TEN_TIEM, "url": goc + "/"}]
+    # v727: mạng xã hội, chỉ đường (sameAs) và giờ mở cửa lấy từ thẻ Liên hệ, thẻ Cửa hàng ở Biên tập web.
+    if nd:
+        cung = mang_xa_hoi_ld(nd)
+        if cung:
+            d[0]["sameAs"] = cung
+        gio = next((gio_mo_cua_ld(c.get('gio_mo_cua')) for c in ((nd.get('thong_tin') or {}).get('cua_hang') or [])
+            if c and c.get('hien') and c.get('loai') != 'bep' and gio_mo_cua_ld(c.get('gio_mo_cua'))), "")
+        if gio:
+            d[0]["openingHours"] = gio
     d += [x for x in them or () if x]
     return json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
 
@@ -234,7 +272,7 @@ def seo_banh(mien="order.thevagabondpatisserie.com", duong="/"):
             'h1_html': in_san or h1_html,
             'in_san': 1 if in_san else 0,
             'url': url,
-            'ld_json': du_lieu_cau_truc(goc, goc + SEO_ANH, them_ld)}
+            'ld_json': du_lieu_cau_truc(goc, goc + SEO_ANH, them_ld, nd)}
 
 
 # ------------------------------------------------------------ tráo /banh sang bản Vue

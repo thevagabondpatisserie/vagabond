@@ -973,7 +973,7 @@ def trang_thai_banh(c, dm, nd, t, bay):
 				em = ""
 		nhan = (t("dat_banh_2540d6d0f", "Ø {gia_tri_a}cm{gia_tri_b}", {"gia_tri_a": "%g" % s["cm"], "gia_tri_b": " · " + kp if kp else ""}) if s["cm"]
 			else t("dat_banh_8a6c6356d", "1 cỡ") + (" · " + kp if kp else ""))
-		dong.append({"ma": s["id"], "gia": s["p"], "nhan": nhan, "kt": _t_mon(nd, s["id"], "kich_thuoc", ""), "em": em, "on": s is z})
+		dong.append({"ma": s["id"], "gia": s["p"], "nhan": nhan, "kt": _t_mon(nd, s["id"], "kich_thuoc", ""), "phu": em, "on": s is z})
 	return {"hom_nay": hom_nay, "chon": chon, "z": z, "tinh": tinh, "dong": dong,
 		"ten": _t_mon(nd, z["id"], "ten", c["k"]), "anhs": list(c.get("anhs") or ([c["img"]] if c.get("img") else []))[:5]}
 
@@ -1010,7 +1010,7 @@ def _bang_banh(c, dm, nd, t, bay):
 		e(t("dat_banh_0e619c4c4", "Giá bánh")), e(t("huong_size_nut", "Chọn cỡ bánh"))))
 	ra.append('<div class="sizes" id="s-sizes">%s</div>' % "".join('<button class="size%s" type="button" data-ma="%s"><b>%s</b><span>%s</span>%s%s</button>' % (
 		" on" if d["on"] else "", e(d["ma"]), e(tien_vn(d["gia"] or 0)), e(d["nhan"]), '<span class="size-kt">%s</span>' % e(d["kt"]) if d["kt"] else "",
-		"<em>%s</em>" % e(d["em"]) if d["em"] else "") for d in tt["dong"]))
+		"<em>%s</em>" % e(d["phu"]) if d["phu"] else "") for d in tt["dong"]))
 	ra.append('<div class="fine"><span>%s</span></div></div></section>' % e(t("dat_banh_c02f89b47", "Giá đã gồm thuế GTGT. Chưa gồm phí vận chuyển nếu có.")))
 	return "".join(ra)
 

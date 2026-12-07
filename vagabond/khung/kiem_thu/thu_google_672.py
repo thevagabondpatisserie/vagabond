@@ -447,9 +447,14 @@ def _so_do_mon():
 	la("trang bánh không trùng, bỏ mã rỗng", sd.trang_mon(ds), (("/mon/MOCHI%2F1", sd.UU_TIEN_MON), ("/mon/TART", sd.UU_TIEN_MON)))
 	la("đường trang khớp link trong tệp Google", [gm.GOC + d for d, _ in sd.trang_mon(ds)], [gm.duong_mon("MOCHI/1"), gm.duong_mon("TART")])
 	ctx = frappe._dict() if hasattr(frappe, "_dict") else type("C", (), {})()
-	with um.patch.object(gm, "mon_dua_google", lambda lam_moi=False: ds), um.patch.object(vs, "nowdate", lambda: "2026-11-18"):
+	# v727: sơ đồ trang có thêm trang một bánh, một ưu đãi, một vị trí tuyển (in_san_web.duong_chi_tiet_that).
+	from vagabond import in_san_web as isw
+	chi_tiet = ["/banh/candle", "/uu-dai/erp-THU10", "/tuyen-dung/VTT-0002", "/la/khong-nhan", "/banh/candle"]
+	with um.patch.object(gm, "mon_dua_google", lambda lam_moi=False: ds), um.patch.object(vs, "nowdate", lambda: "2026-11-18"), \
+			um.patch.object(isw, "duong_chi_tiet_that", lambda: chi_tiet):
 		vs.get_context(ctx)
 	loc = [e.text for e in ET.fromstring(ctx.so_do.encode()).findall("s:url/s:loc", ns)]
+	la("v727 có ba trang chi tiết, bỏ đường lạ và đường trùng", [u[len(gm.GOC):] for u in loc if u[len(gm.GOC):] in chi_tiet], ["/banh/candle", "/uu-dai/erp-THU10", "/tuyen-dung/VTT-0002"])
 	dung("vẫn có trang đặt bánh", gm.GOC + "/" in loc)
 	la("có hai trang bánh", [u for u in loc if "/mon/" in u], [gm.duong_mon("MOCHI/1"), gm.duong_mon("TART")])
 	duong = [u[len(gm.GOC):] for u in loc]
@@ -459,7 +464,7 @@ def _so_do_mon():
 	def hong(lam_moi=False):
 		raise RuntimeError("Pancake hỏng")
 	ctx2 = frappe._dict() if hasattr(frappe, "_dict") else type("C", (), {})()
-	with um.patch.object(gm, "mon_dua_google", hong), um.patch.object(vs, "nowdate", lambda: "2026-11-18"), \
+	with um.patch.object(gm, "mon_dua_google", hong), um.patch.object(vs, "nowdate", lambda: "2026-11-18"), um.patch.object(isw, "duong_chi_tiet_that", lambda: []), \
 			um.patch.object(frappe, "log_error", lambda **k: ghi.append(k), create=True), \
 			um.patch.object(frappe, "get_traceback", lambda: "", create=True):
 		vs.get_context(ctx2)

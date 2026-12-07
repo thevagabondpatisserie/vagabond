@@ -120,7 +120,7 @@ await ca('trang chi tiết: bốn ô tóm tắt, mục mô tả, Thu nhập đ�
   const o = tim(ct, n => String(n.props.class || '').startsWith('td-o')).map(chu);
   la('ô lương, nơi làm, hình thức', o.slice(0, 3), ['LươngTừ 7,5 triệu/tháng', 'Nơi làmXưởng sản xuất Tân Bình', 'Hình thứcToàn thời gian']);
   dung('ô hạn', /^Hạn nhận hồ sơ30\/11/.test(o[3]));
-  const muc = tim(ct, lop('td-muc')).map(m => chu(tim(m, n => n.the === 'h3')));
+  const muc = tim(ct, lop('td-muc')).map(m => chu(tim(m, n => n.the === 'h2')));
   la('các mục', muc, ['Bạn sẽ làm', 'Thời gian làm việc', 'Thu nhập', 'Chúng tôi cần', 'Quyền lợi']);
   dung('thu nhập đầy đủ (thử việc 85%)', chu(tim(ct, lop('td-thu-nhap'))).includes('thử việc 2 tháng, nhận 85% lương'));
   const ql = tim(ct, lop('td-ql'))[0].con.map(chu);
