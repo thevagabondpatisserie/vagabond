@@ -128,6 +128,43 @@ def _nhan_tk():
 	return ra
 
 
+def tk_cho_doi_tac(cty):
+	"""{khoá đối tác: (tài khoản chờ tiền về, nhãn, tên hình thức)} của một công ty (v728).
+
+	Tài khoản đọc ĐÚNG chỗ phí đối tác đã dùng (can_tru_phi._tk_cho): tài khoản khai cho hình thức
+	thanh toán của đối tác, chỉ khi không phải ngân hàng, tiền mặt, phải thu, phải trả. Chưa khai
+	thì đối tác đó không có khoá, máy không soạn bút toán."""
+	from vagabond import but_toan as bt
+	from vagabond import can_tru_phi as ctp
+
+	ra = {}
+	for k, v in ctp.DOI_TAC.items():
+		tk = ctp._tk_cho(cty, v[3]) if cty else None
+		if tk:
+			a = frappe.db.get_value("Account", tk, ["account_number", "account_name"], as_dict=True) or {}
+			ra[k] = (tk, "Chờ tiền về %s · %s" % (v[0], bt.nhan_tk(a.get("account_number"), a.get("account_name")) or tk), v[3])
+	return ra
+
+
+def cong_ty_cua_tk():
+	"""{Bank Account công ty: công ty}."""
+	return {r["name"]: r.get("company") or "" for r in bank_account_cong_ty()}
+
+
+def dong_cua(g, chieu, nhan=None, cty_tk=None, cho=None):
+	"""Một dòng của màn cho một khoản do tien_vao, tien_ra đọc: MỘT chỗ gọi tcc.dong_man, cho cả màn
+	và cửa duyệt (sao_ke_duyet đọc lại bút toán máy soạn ở đây, không tự tính lần hai).
+
+	cho: {công ty: tk_cho_doi_tac(công ty)} dùng chung trong một lượt, đọc thêm khi thiếu."""
+	nhan = _nhan_tk() if nhan is None else nhan
+	cty_tk = cong_ty_cua_tk() if cty_tk is None else cty_tk
+	cho = {} if cho is None else cho
+	cty = cty_tk.get(g.get("tk")) or ""
+	if chieu == VAO and cty not in cho:
+		cho[cty] = tk_cho_doi_tac(cty)
+	return tcc.dong_man(g, chieu, g["con"], nhan, cho.get(cty) if chieu == VAO else None)
+
+
 @frappe.whitelist()
 def danh_sach(chieu="", nhom="", so_ngay=0, tu_khoa=""):
 	"""Màn "Sao kê chưa có chứng từ": đúng các khoản tin 08:00 nhắc, cộng khoản mới dưới 24 giờ."""
@@ -135,14 +172,18 @@ def danh_sach(chieu="", nhom="", so_ngay=0, tu_khoa=""):
 
 	_quyen()
 	nhan = _nhan_tk()
+	cty_tk, cho = cong_ty_cua_tk(), {}
 	tk = tk_cong_ty()
-	tho = [tcc.dong_man(g, VAO, g["con"], nhan) for g in tien_vao(0, tk)] + \
-		[tcc.dong_man(g, RA, g["con"], nhan) for g in tien_ra(0, tk)]
+	tho = [dong_cua(g, VAO, nhan, cty_tk, cho) for g in tien_vao(0, tk)] + \
+		[dong_cua(g, RA, nhan, cty_tk, cho) for g in tien_ra(0, tk)]
 	from frappe.utils import nowdate
 
 	kq = tcc.loc_man(tho, chieu, nhom, so_ngay, tu_khoa, nowdate())
 	kq["rows"], kq["con_nua"] = kq["rows"][:TOI_DA_DONG], max(0, len(kq["rows"]) - TOI_DA_DONG)
-	kq.update(moc=tcc.MOC_NHAC, lap_duoc=1 if (bt.QUYEN_LAP & set(frappe.get_roles())) else 0)
+	vai = set(frappe.get_roles())
+	# v728: duyet_duoc là quyền ghi sổ (nút Duyệt và ghi sổ, duyệt cả loạt, ghi tiền khách trả trước).
+	kq.update(moc=tcc.MOC_NHAC, lap_duoc=1 if (bt.QUYEN_LAP & vai) else 0,
+		duyet_duoc=1 if (bt.QUYEN_GHI & vai) else 0)
 	return kq
 
 

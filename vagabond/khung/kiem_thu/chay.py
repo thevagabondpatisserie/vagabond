@@ -208,6 +208,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_ba_ca_bill_quay_628,
 	thu_tuyen_dung_631,
 	thu_onboard_699,
+	thu_onboard_728,
+	thu_tien_du_chinh_don_728,
 	thu_ho_so_nhan_su_701,
 	thu_thu_viec_702,
 	thu_chuyen_ho_so_703,
@@ -217,6 +219,12 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_nhan_su_them_712,
 	# v714 mở đúng màn hồ sơ thanh toán khi mã mới dùng chung dãy với phiếu chi (04/12/2026).
 	thu_mo_ho_so_714,
+	# v727 giám đốc duyệt hồ sơ APP đã chuyển tiền thì tự ghi nhận Đã thanh toán (anh Việt 07/12/2026).
+	thu_tu_ghi_nhan_727,
+	# v732 đề xuất món mới, Kế toán duyệt là máy cấp mã (anh Việt 07/12/2026).
+	thu_de_xuat_mon_732,
+	# v729 Chat tư vấn khách đa kênh (anh Việt duyệt 07/12/2026).
+	thu_hop_thu_729,
 	thu_tang_qua_v714,
 	thu_tim_cai_dat_721,
 	thu_diem_ban_631,
@@ -282,6 +290,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_chi_phi_242_674, thu_chi_phi_meta_674, thu_tien_chua_chung_tu_675,
 	# v718 gắn sao kê cho bút toán tay và màn Sao kê chưa có chứng từ (anh Việt 04/12/2026).
 	thu_sao_ke_but_toan_718,
+	# v728 duyệt một nút: tiền đối tác về, duyệt cả loạt, tiền khách trả trước (anh Việt 07/12/2026).
+	thu_sao_ke_duyet_728,
 	thu_the_banh_tru_giu_719,  # v719 thẻ bánh trừ đơn web đang giữ, đối chiếu đơn Pancake
 	# 22/11/2026 chốt chặn tự động và luật ba tầng (#607).
 	thu_chot_chan,
@@ -292,7 +302,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_dia_nia_theo_co_692,
 	thu_dung_cu_theo_banh_705,
 	# v707 sửa lỗi lượt nghiệm thu giao diện mới 02/12/2026 (#631 UI107 chip dạng nút, UI108 tới UI114).
-	thu_ui_b_sua_707,
+	thu_ui_b_sua_707, thu_cuon_ngang_727, thu_don_quay_727,
 	# v708 SEO mùa Giáng sinh: /in-season đổi title theo mùa, sitemap, robots.txt, ba ô SEO ở thẻ Bánh (anh Việt 02/12/2026).
 	thu_seo_mua_708,
 	# v714 in sẵn nội dung màn In season cho máy tìm kiếm và trợ lý AI, có công tắc ở Cài đặt (anh Việt 04/12/2026).
@@ -399,6 +409,12 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_zalo_bao_diem_726,
 	# v727 nhãn đã gỡ không chặn việc lưu ở Biên tập web (anh Việt 07/12/2026).
 	thu_nhan_da_go_727,
+	# v731 màu bánh Candle trên web (máy chủ chốt dòng màu) và lịch sử đơn thành viên đọc từ hoá đơn.
+	thu_mau_banh_731,
+	# v728 in sẵn trang một bánh, một ưu đãi, một vị trí tuyển; chân trang; llms.txt (anh Việt 07/12/2026).
+	thu_in_san_728,
+	# v728 Blog chuẩn SEO, Marketing tự viết và đăng (anh Việt 07/12/2026).
+	thu_blog_728,
 )
 
 

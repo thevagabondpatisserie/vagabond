@@ -1025,3 +1025,61 @@ Từ v717 (giám đốc chốt 04/12/2026).
 **Lưu ý**
 - Tạo khoá mới thì khoá cũ hết dùng được.
 - Tắt ô Bật IndexNow: máy không gửi gì nữa.
+
+## Trang từng bánh, từng ưu đãi, từng vị trí tuyển: Google đọc được, có tiêu đề riêng
+Từ khoá: SEO, Google, Bing, trợ lý AI, llms.txt, trang bánh, ưu đãi, tuyển dụng, tiêu đề, mô tả, chân trang, Mini, đường link
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Biên tập web, thẻ Trang và chữ, nhóm Tiêu đề và mô tả trên Google; thẻ Bánh; thẻ Liên hệ; thẻ Cửa hàng | Lưu |
+
+Từ v736 (giám đốc chốt 07/12/2026). Khách thấy web như cũ.
+
+**Trước đây**
+- Trang của từng bánh, từng ưu đãi, từng vị trí tuyển là trang trống với Google, dùng chung một tiêu đề "Đặt bánh".
+
+**Từ nay**
+- Google, Bing và trợ lý AI đọc được tên, mô tả, cỡ và giá của từng bánh; điều kiện và hạn của từng ưu đãi; việc làm, lương, nơi làm của từng vị trí.
+- Mỗi trang có tiêu đề và mô tả riêng, máy tự ghép từ tên và nội dung. Bánh nào đã ghi ô Google ở thẻ Bánh thì dùng ô đó.
+- Trang bánh bản Mini có đường link chữ lấy từ tên bánh khi thẻ Bánh đã có đường link. Link theo mã cũ tự chuyển sang link mới.
+- Google đọc được chân trang, giờ mở cửa, link chỉ đường.
+- Web có thêm tệp /llms.txt tóm tắt tiệm cho trợ lý AI.
+
+**Bạn cần làm**
+1. Thẻ Cửa hàng: điền Giờ mở cửa dạng "7:00 - 22:00" và link Chỉ đường (Google Maps).
+2. Thẻ Liên hệ: kiểm link Facebook, Instagram, TikTok.
+3. Muốn đổi câu tiêu đề chung: sửa các ô "Google: tiêu đề trang một bánh", "một ưu đãi", "một vị trí tuyển". Giữ nguyên chỗ {ten}.
+4. Bánh nào cần tiêu đề riêng: ghi ở thẻ Bánh, ô Tiêu đề trên Google và Mô tả trên Google.
+
+**Lưu ý**
+- Bánh chưa có nội dung ở thẻ Bánh thì Google chỉ thấy tiêu đề, chưa thấy mô tả.
+
+## Blog: viết, xem thử và đăng bài trong Biên tập web
+Từ khoá: Blog, bài viết, chủ đề, nháp, hẹn giờ, đăng bài, SEO, Google, đường link, ảnh đại diện, Hỏi đáp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Biên tập web, thẻ Blog | Lưu nháp, Xem thử, Đăng |
+
+Từ v736 (giám đốc chốt 07/12/2026).
+
+**Trước đây**
+- Web chưa có Blog.
+
+**Từ nay**
+- Web có trang /blog. Chân trang và bảng chọn mục (nhóm Trải nghiệm) có mục Blog.
+- Thẻ Blog liệt kê bài theo Nháp, Đã đăng, Hẹn giờ, có ô tìm.
+- Thân bài soạn theo khối: Đoạn văn, Tiêu đề mục (H2), Tiêu đề nhỏ (H3), Ảnh, Danh sách, Trích dẫn, Ý chính. Mục lục "Trong bài này" tự dựng từ H2. Phút đọc tự tính.
+- Bài nháp và bài hẹn giờ chưa tới giờ: khách và Google chưa thấy.
+- Đổi đường link của bài đã đăng: link cũ tự chuyển sang link mới.
+
+**Bạn cần làm**
+1. Bấm "Chủ đề", thêm vài chủ đề.
+2. Bấm "+ Viết bài mới": điền Tiêu đề, Sapo, Chủ đề, Ảnh đại diện và Mô tả ảnh (alt).
+3. Viết thân bài. Gắn bánh đang bán ở "Bánh nhắc trong bài", thêm câu hỏi thường gặp nếu có.
+4. Điền Tiêu đề trên Google (dưới 60 ký tự), Mô tả trên Google (dưới 155 ký tự).
+5. Bấm "Xem thử" để xem trang. Bấm "Đăng". Chọn ngày giờ sau bây giờ là hẹn giờ.
+
+**Lưu ý**
+- Ảnh nào cũng cần Mô tả ảnh (alt).
+- Xoá được bài Nháp. Bài đã đăng thì "Chuyển về nháp" trước.

@@ -12,8 +12,42 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v727
+## v737
 - Không đổi thao tác: sửa lỗi Biên tập web báo "Nhãn không có trong danh sách cho phép" khi lưu ở thẻ Trang và chữ.
+
+## v736
+- Trang từng bánh, từng ưu đãi, từng vị trí tuyển: Google đọc được, có tiêu đề riêng
+- Blog: viết, xem thử và đăng bài trong Biên tập web
+
+## v735
+- Chat tư vấn khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
+
+## v734
+- Chat tư vấn khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
+- Chat tư vấn khách: lên đơn và gửi QR thanh toán
+- Chat tư vấn khách: bật kênh và chọn cách trợ lý trả lời
+
+## v733
+- Duyệt bút toán máy soạn cho tiền đối tác về
+- Ghi tiền khách trả trước (cọc) từ sao kê
+- Lập bút toán tay theo định khoản mẫu
+
+## v732
+- Đề xuất món mới và Kế toán tạo mã
+
+## v731
+- Web đặt bánh: khách chọn màu bánh Candle
+- Trang thành viên: lịch sử đơn bánh đủ đơn online và mua tại cửa hàng
+
+## v728
+- Tài xế GreenSM huỷ đơn giao: tìm tài xế mới
+- Khách xin xuất hoá đơn công ty khi đặt giao trên web
+- Lướt hàng chip lọc trên máy tính
+- Đề xuất onboard người mới và gửi Phòng Nhân sự
+- Chuyển lại tiền dư khi khách trả OnePay ở đơn cũ
+
+## v727
+- Chuyển tiền trước, giám đốc duyệt sau: máy tự ghi nhận đã thanh toán
 
 ## v726
 - Báo điểm Club cho khách nhiều điểm

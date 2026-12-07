@@ -229,3 +229,20 @@ body.bt-che-do-moi header a{color:#fff}
 .bt-kem-hang.dang .bt-kem-tich{background:var(--bt-xanh-dam);border-color:var(--bt-xanh-dam);color:var(--bt-xanh-chu)}
 .bt-kem-size{padding:0 12px 12px;flex-wrap:wrap}
 #bt-moi .bt-kem-size{gap:8px}#bt-moi .bt-kem-size .bt-chip{min-height:44px;padding:8px 14px;font-size:15px}
+/* v728: thẻ Blog (bien-tap-blog.js). */
+.bt-blog-dong{justify-content:flex-start}
+.bt-blog-dong .bt-blog-anh{flex:0 0 72px;width:72px;height:72px;object-fit:cover;border-radius:10px;background:var(--bt-the);display:flex;align-items:center;justify-content:center}
+.bt-blog-form{max-width:880px}
+.bt-blog-khoi{margin:10px 0;padding:12px 14px;border:1px solid var(--bt-vien-2);border-radius:12px;background:var(--bt-the)}
+.bt-blog-khoi-dau{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.bt-blog-khoi-dau b{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--bt-xanh)}
+.bt-blog-them{margin:8px 0 4px}
+.bt-dem-chu{display:block;margin-top:4px;font-size:13px;opacity:.75}
+.bt-dem-chu.vuot{color:var(--bt-do);opacity:1}
+.bt-blog-mon{display:grid;gap:8px;margin:8px 0}
+.bt-blog-mon-the{display:flex;align-items:center;gap:12px;padding:8px 10px;border:1px solid var(--bt-vien-2);border-radius:10px}
+.bt-blog-mon-the img{width:48px;height:48px;object-fit:cover;border-radius:8px}
+.bt-blog-mon-the span{flex:1}
+.bt-blog-cap{margin:10px 0;padding:10px 12px;border-left:2px solid var(--bt-vien-2)}
+.bt-blog-nut{margin:16px 0 8px}
+.bt-tieu-de-form{margin:14px 0 4px;font-size:22px}

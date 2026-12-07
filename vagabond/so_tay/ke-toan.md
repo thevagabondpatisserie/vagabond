@@ -298,7 +298,7 @@ Từ khoá: bù trừ công nợ, cấn trừ 131 331, đối trừ công nợ, 
 **Các bước**
 1. Mở Bút toán, bấm [[Lập bút toán]], chọn [[Tự gõ từng dòng]]. Diễn giải ghi số biên bản.
 2. [[Thêm dòng]] 331, Bên Nợ, số tiền, mã nhà cung cấp.
-3. [[Thêm dòng]] 131, Bên Có, cùng số tiền, mã khách hàng.
+3. [[Thêm dòng]] 131, Bên Có, cùng số tiền, bấm [[Chọn khách hàng]] ngay dưới số tiền.
 4. Khung hiện Đã cân thì bấm [[Lưu và ghi sổ luôn]].
 5. Trên Desk mở Đối chiếu thanh toán: Loại đối tác Nhà cung cấp, đúng đối tác, Tài khoản Phải thu / Phải trả 331.
 6. Bấm [[desk:Lấy bút toán chưa đối chiếu]], chọn bút toán và hoá đơn mua, bấm [[desk:Phân bổ]] rồi [[desk:Đối chiếu]].
@@ -452,6 +452,34 @@ Từ khoá: duyệt APP, kế toán duyệt, giám đốc duyệt, ghi nhận đ
 - [[Bỏ đối chiếu]] chỉ làm được khi sao kê hết liên kết và hồ sơ không còn bút toán đã ghi sổ.
 - Không chuyển tiền thêm chỉ vì bút toán đã huỷ.
 
+## Chuyển tiền trước, giám đốc duyệt sau: máy tự ghi nhận đã thanh toán
+Từ khoá: chuyển tiền trước, duyệt sau, tự ghi nhận, đã duyệt chờ chuyển tiền, trễ hẹn, uỷ nhiệm chi, UNC, SePay
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, Giám đốc | Hồ sơ thanh toán (/ho-so-thanh-toan) | [[Giám đốc duyệt]] |
+
+**Các bước**
+1. Kế toán chuyển khoản, ghi mã hồ sơ vào nội dung chuyển khoản.
+2. Kế toán đính uỷ nhiệm chi lên hồ sơ, rồi bấm [[Kế toán duyệt]].
+3. Giám đốc bấm [[Giám đốc duyệt]]. Hồ sơ đã có uỷ nhiệm chi và sao kê ngân hàng mang mã hồ sơ, đúng số tiền thì máy ghi nhận Đã thanh toán ngay, ghi sổ và gửi thư báo cho nhà cung cấp.
+4. Máy báo "hồ sơ chờ kế toán ghi nhận thanh toán" kèm lý do thì hồ sơ ở Đã duyệt; kế toán xử lý theo lý do rồi bấm [[Ghi nhận đã thanh toán]].
+
+**Khi nào máy không tự ghi nhận**
+| Máy báo | Cách gỡ |
+|---|---|
+| Chưa đính uỷ nhiệm chi. ... | Kế toán đính UNC rồi bấm [[Ghi nhận đã thanh toán]] |
+| Chưa thấy dòng sao kê mang mã hồ sơ. ... | Chờ sao kê về, hoặc bấm [[Đối chiếu tay]] |
+| Dòng sao kê khớp theo mẫu nhà cung cấp, ... | Tiền điện, nước: kế toán bấm tay |
+| Khoản chi tách nhiều dòng sao kê. ... | Kế toán kiểm rồi bấm tay |
+| Dòng sao kê ... khác số phải chuyển ... | Kế toán kiểm lại số đã chuyển |
+| Hồ sơ có trừ tạm ứng, ... | Kế toán ghi nhận tay |
+| Tài khoản duyệt không có quyền kế toán ... | Kế toán bấm [[Ghi nhận đã thanh toán]] |
+
+**Lưu ý**
+- Bút toán giống hệt khi kế toán bấm [[Ghi nhận đã thanh toán]].
+- Máy chỉ tự ghi nhận lúc giám đốc bấm duyệt. Sao kê về sau đó thì kế toán bấm tay.
+
 ## Duyệt phiếu chi qua ba cấp
 Từ khoá: duyệt phiếu chi, phiếu chi, phiếu chi 3 cấp, ba cấp, payment entry, xác nhận hợp lệ, duyệt chi, xác nhận đã chuyển tiền, trả lại, AP Officer, FIN, UNC, workflow
 
@@ -521,7 +549,7 @@ Từ khoá: bút toán, bút toán tay, hạch toán tay, định khoản, journ
 1. Mở Bút toán, bấm [[Lập bút toán]].
 2. Chọn việc theo mẫu (Trích lương, Trích bảo hiểm, Chi trả lương, Phân bổ chi phí trả trước, Khấu trừ thuế GTGT, Nộp thuế, Phí ngân hàng, Rút tiền về quỹ, Nộp tiền mặt vào ngân hàng, Chuyển tiền giữa hai tài khoản ngân hàng, Kết chuyển chi phí sản xuất...) hoặc [[Tự gõ từng dòng]].
 3. Sửa Diễn giải, bấm ô ngày để chọn Ngày hạch toán.
-4. Điền số tiền. Dòng nền xám là máy tự tính cho cân. Dòng công nợ thì điền mã khách hoặc nhà cung cấp.
+4. Điền số tiền. Dòng nền xám là máy tự tính cho cân. Dòng công nợ (131, 331) bấm [[Chọn khách hàng]] hoặc [[Chọn nhà cung cấp]] ngay dưới số tiền, tìm theo tên.
 5. Bấm [[Thêm dòng]] để thêm tài khoản (gõ số hiệu hoặc tên, chọn Bên Nợ hay Bên Có).
 6. Khung hiện Đã cân thì bấm [[Lưu nháp]] hoặc [[Lưu và ghi sổ luôn]].
 
@@ -610,13 +638,81 @@ Màn bày các khoản hai tin 08:00 của nhóm Kế toán đang nhắc, cộng
 **Vì sao bị chặn**
 | Hệ thống báo | Cách gỡ |
 |---|---|
-| Nhóm này không lập bút toán ở đây ... | Làm theo dòng Việc cần làm (phiếu thu đối tác, hoá đơn bán, Đối soát chi phí Meta, phiếu chi) |
+| Nhóm này không lập bút toán ở đây ... | Làm theo dòng Việc cần làm (tiền đối tác: Duyệt và ghi sổ; hoá đơn bán; chi phí Meta; phiếu chi) |
 | Đã ghi sổ bút toán ... nhưng chưa gắn được dòng sao kê ... | Mở bút toán, bấm Gắn sao kê và chọn đủ dòng |
 
 **Lưu ý**
 - Bấm Lưu nháp thì chưa gắn; ghi sổ xong mở bút toán, bấm Gắn dòng này.
 - Chip Khác số tiền: bấm để mở bút toán, chọn đủ dòng.
 - Chỉ tính khoản từ 01/11/2026 ở tài khoản chính công ty; không tính quỹ tạm ứng và tài khoản ảo của điểm bán.
+
+## Duyệt bút toán máy soạn cho tiền đối tác về
+Từ khoá: tiền đối tác về, quẹt thẻ Shinhan, Shinhan thanh toan cho MID, OnePay tạm ứng, Payoo, thu hộ, tài khoản chờ tiền về, máy soạn sẵn, duyệt cả loạt
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán có quyền ghi sổ | Sao kê chưa có chứng từ | [[Duyệt và ghi sổ]] |
+
+Máy nhận ra tiền đối tác về theo nội dung sao kê và soạn sẵn bút toán.
+
+**Các bước**
+1. Mở Kế toán, bấm Sao kê chưa có chứng từ. Dòng có chip Máy soạn sẵn là dòng máy đã soạn.
+2. Bấm dòng, xem khối Bút toán máy soạn.
+3. Bấm [[Duyệt và ghi sổ]]. Máy ghi sổ và gắn luôn dòng sao kê.
+4. Nhiều khoản: bấm nút Duyệt ... khoản máy soạn sẵn ở đầu màn, xem lại rồi bấm Duyệt và ghi sổ ... khoản. Khoản lỗi ghi lý do, khoản khác vẫn ghi.
+
+**Vì sao bị chặn**
+| Hệ thống báo | Cách gỡ |
+|---|---|
+| Hình thức ... chưa khai tài khoản chờ tiền về ... | Quản trị khai ở Desk, Mode of Payment, bảng Accounts |
+| Khoản này đã thuộc về .... | Khoản đã có chứng từ khác, xem chứng từ đó |
+| Khoản này đã có bút toán ... | Mở bút toán đó, bấm Gắn sao kê |
+| Tài khoản của bạn không có quyền duyệt ... | Nhờ Kế toán có quyền ghi sổ |
+
+**Hạch toán**
+| Nợ | Có | Khi nào |
+|---|---|---|
+| Tài khoản ngân hàng | Tài khoản chờ tiền về của đối tác | Bấm Duyệt và ghi sổ |
+
+**Lưu ý**
+- Phí đối tác giữ lại nằm ở tài khoản chờ tiền về tới khi có hoá đơn phí ([[Phí đối tác đã giữ lại]]).
+- Grab, ShopeeFood, Xanh SM chỉ có bút toán máy soạn khi đã khai tài khoản chờ tiền về.
+- Bấm lại không lập thêm bút toán. Ghi nhầm: huỷ bút toán ở màn Bút toán, dòng sao kê trở lại danh sách.
+
+## Ghi tiền khách trả trước (cọc) từ sao kê
+Từ khoá: tiền cọc, đặt cọc 50%, khách doanh nghiệp chuyển trước, trả trước, phiếu thanh toán hợp đồng, PTHD, số dư trả trước
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán có quyền ghi sổ | Sao kê chưa có chứng từ | [[Ghi là tiền khách trả trước]] |
+
+Khách chuyển cọc vào tài khoản công ty khi chưa có hoá đơn.
+
+**Các bước**
+1. Ở Sao kê chưa có chứng từ, bấm dòng có chip Chưa rõ, bấm [[Ghi là tiền khách trả trước]].
+2. Máy gợi ý phiếu thanh toán hợp đồng đang chờ thu đúng số tiền hoặc mã hợp đồng. Bấm phiếu đúng thì máy lấy luôn khách.
+3. Không có phiếu: bấm [[Chọn khách trả trước]], tìm và chọn khách.
+4. Đính ảnh chuyển khoản khách gửi (bắt buộc).
+5. Bấm [[Duyệt và ghi sổ]]. Máy ghi phiếu nạp trả trước, gắn sao kê; phiếu hợp đồng đã chọn chuyển Đã thu.
+
+**Vì sao bị chặn**
+| Hệ thống báo | Cách gỡ |
+|---|---|
+| Đính ảnh chuyển khoản ... | Đính ảnh khách gửi |
+| Phiếu thanh toán ... của khách khác. | Chọn đúng khách hoặc bỏ chọn phiếu |
+| Khoản ... lớn hơn số còn phải thu ... | Bỏ chọn hoặc chọn phiếu khác |
+| Khoản này thuộc nhóm ... | Làm theo dòng Việc cần làm |
+
+**Hạch toán**
+| Nợ | Có | Khi nào |
+|---|---|---|
+| Tài khoản ngân hàng | 131 của khách (ứng trước) | Bấm Duyệt và ghi sổ |
+
+**Lưu ý**
+- Không xuất hoá đơn lúc này. Ngày giao bánh, hoá đơn trừ vào số dư trả trước của khách (chip Số dư trả trước).
+- Ghi nhầm: bỏ gắn sao kê, huỷ phiếu nạp (phiếu hợp đồng tự về Chờ thu) rồi ghi lại.
+- Phiếu nạp hiện trong Số dư trả trước như phiếu lập ở quầy.
+- Bấm lại khi đã ghi: máy trả phiếu cũ, không lập thêm.
 
 ## Đối chiếu hoá đơn mua với phiếu nhập kho và ghi sổ
 Từ khoá: đối chiếu hoá đơn mua, đối chiếu mua, nối phiếu nhập kho, khớp và ghi sổ, ghi sổ hoá đơn mua, purchase invoice, 3-way match, lệch tiền, hoá đơn nháp, 3311, 632

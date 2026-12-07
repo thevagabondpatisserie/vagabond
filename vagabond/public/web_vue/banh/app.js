@@ -162,6 +162,8 @@ export function khoiDong(goc = '#app') {
           const x = o.qty > 1 ? ' ' + t('dat_banh_67fba2f35', '×') + ' ' + o.qty : '';
           ra.push({k: o.id + 'b' + ra.length, nhan: kho.tenMonGio(o) + (o.cm ? ' · Ø ' + o.cm + 'cm' : '') + x, gia: kho.T.tienVN(o.price * o.qty)});
           o.adds.forEach(a => ra.push({k: a.id + 'a' + ra.length, nhan: '+ ' + a.n + x, gia: kho.T.tienVN(a.p * o.qty)}));
+          /* v731: màu bánh của từng chiếc, gộp theo màu. */
+          kho.T.demMauDong(o, kho.bangMau.value).forEach(m => ra.push({k: m.ma + 'm' + ra.length, nhan: '+ ' + t('mau_tt_ten', 'Màu bánh {mau}', {mau: m.mau}) + (m.sl > 1 ? ' ' + t('dat_banh_67fba2f35', '×') + ' ' + m.sl : ''), gia: kho.T.tienVN(m.gia * m.sl)}));
         });
         return ra;
       });
@@ -192,7 +194,7 @@ export function khoiDong(goc = '#app') {
           laBuche: g.loai === 'buche'};
       });
       const tienTom = n => kho.T.tienVN(n);
-      return {S, ND, kho, t, tMon, zaloTiem, LOGO, ANH_NEN, NUMS, ADDONS, DUNG_CU_DON, PAYS, HUONG_SIZE, THIEP_EP_KIM, ANH_CO, LOGO_TT, anhWeb, moHuongSize, dongHuongSize, tab, gioMo, coTiec, coTkr, coQuay, mucVanh, quayHien, tenQuayHaiDong, chuongQuay, nhacQr, gbDauHien, nhacQrHien, chinhSach, baoMat,
+      return {S, ND, TD, UD, kho, t, tMon, zaloTiem, LOGO, ANH_NEN, NUMS, ADDONS, DUNG_CU_DON, PAYS, HUONG_SIZE, THIEP_EP_KIM, ANH_CO, LOGO_TT, anhWeb, moHuongSize, dongHuongSize, tab, gioMo, coTiec, coTkr, coQuay, mucVanh, quayHien, tenQuayHaiDong, chuongQuay, nhacQr, gbDauHien, nhacQrHien, chinhSach, baoMat,
         ngayBan, theHomNay, theDatTruoc, chiTiet, anhChon, kichThuocDong, tomTatLich, hangTomTat, monMua, muaXem, tienTom, thuong,
         go, nav, navBack, hm: x => hrefMan(SACH, x), moBanh: c => nav('#/banh/' + kho.T.slug(c.k)), themNhanh, themVaoGio, suaDongGio, moGio, guiDon,
         moMua: g => nav('#/in-season/' + encodeURIComponent(g.khoa)), themTuMua, THIEP_MUA, tgl, gioMo2: () => nav('#/gio-hang'), mxh, chonNguoiNhan, cuonToi, dongYBo, nhapOMa, phimOMa, doiSoDt};

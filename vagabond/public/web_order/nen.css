@@ -39,7 +39,7 @@ header{position:sticky;top:0;z-index:40;background:rgba(0,0,0,.82);backdrop-filt
 .h1{margin-top:30px;font-family:'Vagabond Sans',var(--sans);font-size:clamp(52px,14vw,124px);line-height:.94;letter-spacing:.005em;text-transform:uppercase;color:var(--cyan)}
 .sec{display:flex;align-items:baseline;gap:16px;padding:38px 0 6px}
 .sec .n{font-size:13px;letter-spacing:.1em;color:var(--cyan)}
-.sec h3{font-family:var(--sans);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--fog);font-weight:400}
+.sec h3,.sec h2{font-family:var(--sans);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--fog);font-weight:400}
 .sec .rule{flex:1;height:1px;background:var(--line-2)}
 .btn{display:inline-block;margin-top:22px;background:var(--cyan);color:var(--ink-on-cyan,#1A1A1A);padding:14px 30px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;font-family:var(--sans);transition:filter .25s}
 .btn:hover{background:var(--cyan-bright)}

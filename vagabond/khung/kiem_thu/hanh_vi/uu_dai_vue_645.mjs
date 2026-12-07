@@ -114,7 +114,7 @@ await ca('chi tiết thẻ mã cố định: bốn ô, mã kèm nút chép, Chi 
   dung('ô thời gian', /^Thời gian\d\d\/\d\d\/2026 - /.test(o[1]));
   la('mã chép', chu(tim(ct, lop('ud-ma-chu'))), 'Mã ưu đãiSN10');
   la('nút chép', chu(tim(ct, lop('ud-chep'))), 'Chép mã');
-  la('các mục', tim(ct, lop('td-muc')).map(m => chu(tim(m, n => n.the === 'h3'))), ['Chi tiết', 'Điều kiện']);
+  la('các mục', tim(ct, lop('td-muc')).map(m => chu(tim(m, n => n.the === 'h2'))), ['Chi tiết', 'Điều kiện']);
   la('điều kiện', tim(ct, lop('td-muc'))[1].con[1].con.map(chu), ['Đơn từ 500.000 đ', 'Đặt bánh trên web: nhập mã ở bước thanh toán.']);
   const nut = tim(ct, lop('td-ung'))[0];
   la('nút đặt bánh', [nut.props.href, chu(nut)], ['#/dat-truoc', 'Đặt bánh ngay']);

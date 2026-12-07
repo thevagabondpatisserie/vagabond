@@ -1335,7 +1335,7 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
         assert.equal((await pm.locator('h1').innerText()).toLowerCase(),'giáng sinh (thử)');
         assert.deepEqual(await pm.locator('#muaLuoi a.card').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),
           ['/in-season/NOELBU01','/in-season/classic-panettone','/in-season/saigonettone','/in-season/NOELKH01'],'mỗi thẻ là một đường link tới trang bánh');
-        assert.deepEqual(await pm.locator('nav.mm-ds a').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),['/','/dat-truoc','/in-season','/uu-dai','/tuyen-dung']);
+        assert.deepEqual(await pm.locator('nav.mm-ds a').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),['/','/dat-truoc','/in-season','/uu-dai','/tuyen-dung','/blog'],'v728: trang Blog cuối nhóm Trải nghiệm');
         assert.ok((await pm.locator('#muaLuoi img').evaluateAll(a=>a.every(x=>x.getAttribute('alt')))),'ảnh có tên bánh');
         assert.match(await pm.locator('#muaLuoi').innerText(),/1\.600\.000 đ/);
       }
@@ -1380,7 +1380,7 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
       '/banh-si':['#siNgoai .si-dau','#siNgoai .si-dau *','#siCua','.si-gat button','#siDangKy','#siDangKy *','.si-ly-do','.si-ly-do li','.si-hoi','.si-chan']};
     /* Vị trí, cỡ và chữ của từng phần tử; thẻ bánh in sẵn là <a>, Vue là <button>, nên không so tên thẻ. Vành chuyển mục chỉ so khung. */
     const DO=ds=>{const o={};ds.forEach(s=>{[...document.querySelectorAll(s)].forEach((e,i)=>{const b=e.getBoundingClientRect();
-      o[s+'#'+i]=[Math.round(b.left),Math.round(b.top+scrollY),Math.round(b.width),Math.round(b.height),(s==='.mm-khung'||(e.children.length&&!(e.children.length===1&&e.children[0].tagName==='A'&&!e.children[0].children.length)))?'':e.textContent.replace(/\s+/g,' ').trim()].join('|');});});
+      o[s+'#'+i]=[Math.round(b.left),Math.round(b.top+(e.closest('.sheet')?0:scrollY)),Math.round(b.width),Math.round(b.height),(s==='.mm-khung'||(e.children.length&&!(e.children.length===1&&e.children[0].tagName==='A'&&!e.children[0].children.length)))?'':e.textContent.replace(/\s+/g,' ').trim()].join('|');});});
       o.ngang=document.documentElement.scrollWidth;return o;};
     const mo=async(js,w,man)=>{
       const c=await browser.newContext({viewport:{width:w,height:900},timezoneId:'Asia/Ho_Chi_Minh',javaScriptEnabled:js});
@@ -1419,7 +1419,7 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
       await m.c.close();
       const v=await mo(true,w,man);
       await v.p.locator(man==='/banh-si'?'#siNgoai':(man.startsWith('/in-season/')?'#sheetMua.open #sm-name':'.mm-thanh')).first().waitFor();
-      await v.p.waitForFunction(()=>!document.getElementById('vgb-in-san')); await v.p.waitForTimeout(400);
+      await v.p.waitForFunction(()=>!document.getElementById('vgb-in-san')); await v.p.waitForTimeout(/^\/(in-season|banh)\//.test(man)?1200:400);
       /* Toạ độ lẻ nửa điểm ảnh làm tròn có thể lệch 1 px giữa hai lần mở; chữ và số phần tử phải trùng hẳn. */
       /* Bảng chi tiết bánh chỉ in phần đầu (ảnh, tên, mô tả, size, giá, lịch nhận); phần chọn mua bên dưới Vue thêm vào làm cột chữ trên máy tính xê dịch tới 3 px. */
       const sau=await v.p.evaluate(DO,MAN[man]);
@@ -1449,6 +1449,77 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     const pc=await cu.newPage();
     for (const d of ['#/','#/dat-truoc','#/uu-dai','#/tuyen-dung']) { await pc.goto(url+'/web_moi/banh'+d); assert.equal((await pc.locator('#app').innerHTML()).trim(),'','tắt thì không in gì: '+d); }
     await cu.close();
+  });
+  await test('F69 v728 trang một bánh, một ưu đãi, một vị trí tuyển in sẵn: máy không chạy JS đọc được tên (H1), mô tả, cỡ và giá, điều kiện, việc làm; Vue dựng xong bố cục và chữ y nguyên',async()=>{
+    const hn=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    const gio=new Date(hn+'T10:00:00+07:00');
+    const BANH=['#sheet .hero-img','#s-img','#s-thumbs','#s-thumbs *','#s-name','#s-avail','#s-thong-tin','#s-thong-tin *','#s-huongsize','#s-sizes','#s-sizes *','#sheet .fine'];
+    /* Chân trang và khối cuối trang cũng in sẵn (link mạng xã hội, cửa hàng, chỉ đường). */
+    const CHAN=['[data-vgb-vi-tri="cuoi_trang"]','#chanTrang .ctr-moi','#chanTrang .ctr-moi *','#chanTrang .ctr-thuong-hieu','#chanTrang .ctr-thuong-hieu *','#chanTrang .ctr-muc[data-muc="cua_hang"]','#ctrCuaHang *','#chanTrang .ctr-muc[data-muc="lien_he"]','#chanTrang .ctr-muc[data-muc="mua"]','#ctrMua a','#ctrCamKet','#ctrCamKet li','#fPhapNhan','#fPhapNhan *'];
+    const BAI=l=>['header .hd','#ngayBan','.mm-khung','#'+l+' .sec-head .h1','#noi-'+l+' .td-chi-tiet','#noi-'+l+' .td-chi-tiet *'].concat(CHAN);
+    const MAN={'/banh/candle':BANH,'/banh/phi-tu-tieu':BANH,'/uu-dai/erp-THU10':BAI('uu_dai'),'/uu-dai/erp-QUA-THU':BAI('uu_dai'),'/uu-dai/ud-tay-thu':BAI('uu_dai'),'/tuyen-dung/VTT-0002':BAI('tuyen_dung'),'/tuyen-dung/VTT-0001':BAI('tuyen_dung')};
+    const DO=ds=>{const o={};ds.forEach(s=>{[...document.querySelectorAll(s)].forEach((e,i)=>{const b=e.getBoundingClientRect();
+      o[s+'#'+i]=[Math.round(b.left),Math.round(b.top+(e.closest('.sheet')?0:scrollY)),Math.round(b.width),Math.round(b.height),(s==='.mm-khung'||e.children.length)?'':e.textContent.replace(/\s+/g,' ').trim()].join('|');});});
+      o.ngang=document.documentElement.scrollWidth;return o;};
+    const mo=async(js,w,man)=>{
+      const c=await browser.newContext({viewport:{width:w,height:900},timezoneId:'Asia/Ho_Chi_Minh',javaScriptEnabled:js});
+      await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+      await c.route('**/api/method/vagabond.noi_dung_web.cong_khai*',r=>r.continue({url:url+'/api/method/vagabond.noi_dung_web.cong_khai?ud=mau'}));
+      await c.route('**/api/method/vagabond.kiem_banh.co_the_ban_hom_nay*',r=>r.continue({url:url+'/api/method/vagabond.kiem_banh.co_the_ban_hom_nay?ct=mau'}));
+      const p=await c.newPage(); const loi=[]; p.on('pageerror',e=>loi.push(e.message));
+      if (js) await p.clock.setFixedTime(gio);
+      await p.goto(url+'/web_moi/banh?in_san=1&ud=mau&ct=mau&gio=10&man='+encodeURIComponent(man)+'#'+man);
+      return {c,p,loi};};
+    for (const man of Object.keys(MAN)) for (const w of [390,1440]) {
+      const m=await mo(false,w,man); await m.p.locator('#vgb-in-san').waitFor({state:'attached'}); await m.p.waitForTimeout(300);
+      const truoc=await m.p.evaluate(DO,MAN[man]);
+      assert.ok(Object.keys(truoc).length>=8,'bản in sẵn của '+man+' có nội dung');
+      assert.equal(await m.p.locator('h1').count(),1,man+' in sẵn đúng một H1');
+      /* Thứ tự tiêu đề không nhảy cấp: tiêu đề đầu tiên là H1, sau đó mỗi bước xuống tối đa một cấp. */
+      const cap=await m.p.locator('h1,h2,h3,h4').evaluateAll(a=>a.map(x=>+x.tagName[1]));
+      assert.equal(cap[0],1,man+' tiêu đề đầu tiên trong mã là H1: '+cap.join(''));
+      assert.ok(cap.every((c,i)=>i===0||c-cap[i-1]<=1),man+' tiêu đề không nhảy cấp: '+cap.join(''));
+      if (w===390 && man==='/banh/candle') {
+        assert.equal(await m.p.locator('h1').innerText(),'CANDLE');
+        assert.match(await m.p.locator('#s-avail').innerText(),/Có sẵn hôm nay · Chỉ còn 6 bánh/i);
+        assert.match(await m.p.locator('#sheet').textContent(),/Bánh mẫu sô cô la và hạt dẻ cười[\s\S]*Mousse sô cô la[\s\S]*lớp kem nhẹ[\s\S]*Sữa, trứng, gluten[\s\S]*Giữ lạnh 2 đến 6 độ C[\s\S]*650\.000 đ[\s\S]*Ø 12cm[\s\S]*880\.000 đ[\s\S]*Ø 16cm/);
+        assert.equal(await m.p.locator('#sheet a.close').getAttribute('href'),'/','nút đóng về màn Có sẵn hôm nay');
+      }
+      if (w===390 && man==='/banh/phi-tu-tieu') {
+        assert.match(await m.p.locator('h1').innerText(),/^phi tử tiếu$/i);
+        assert.match(await m.p.locator('#s-avail').innerText(),/Đặt trước, nhận \d\d\/\d\d · Chỉ còn 8 bánh/i);
+        assert.match(await m.p.locator('#s-sizes').innerText(),/660\.000 đ[\s\S]*Đặt trước · Chỉ còn 8 bánh[\s\S]*880\.000 đ[\s\S]*hết ngày \d\d\/\d\d/i);
+      }
+      if (w===390 && man==='/uu-dai/erp-THU10') {
+        assert.equal(await m.p.locator('h1').innerText(),'Giảm 10% sinh nhật (thử)');
+        assert.match(await m.p.locator('#noi-uu_dai').innerText(),/Giảm 10%[\s\S]*Đặt bánh trên web[\s\S]*THU10[\s\S]*Chép mã[\s\S]*Mừng sinh nhật cùng tiệm[\s\S]*Đơn từ 500\.000 đ[\s\S]*Đặt bánh ngay/i);
+        assert.equal(await m.p.locator('#noi-uu_dai a.td-ung').getAttribute('href'),'/dat-truoc');
+      }
+      if (w===390 && man==='/uu-dai/erp-QUA-THU') assert.equal(await m.p.locator('#noi-uu_dai a.td-ung').count(),0,'ưu đãi chỉ dùng tại cửa hàng không mời đặt bánh trên web');
+      if (w===390 && man==='/uu-dai/ud-tay-thu') {
+        assert.deepEqual(await m.p.locator('#ctrMxh a').evaluateAll(a=>a.map(x=>x.getAttribute('data-mxh')+' '+x.getAttribute('href'))),
+          ['instagram https://instagram.com/vagabond.thu','facebook https://facebook.com/vagabond.thu','zalo https://zalo.me/vagabondthu','tiktok https://www.tiktok.com/@vagabond.thu'],'chân trang in sẵn link mạng xã hội của tiệm');
+        assert.equal(await m.p.locator('#ctrCuaHang a.ctr-chi-duong').getAttribute('href'),'https://maps.app.goo.gl/vagabond','chân trang in sẵn link chỉ đường (Google Maps)');
+        assert.match(await m.p.locator('#ctrCuaHang').innerText(),/9 Trần Cao Vân[\s\S]*7:00 - 22:00[\s\S]*Bếp trung tâm/i);
+      }
+      if (w===390 && man==='/tuyen-dung/VTT-0002') {
+        assert.match(await m.p.locator('h1').innerText(),/Nhân Viên Bán Hàng Online/i);
+        assert.match(await m.p.locator('#noi-tuyen_dung').innerText(),/Lương[\s\S]*Nơi làm[\s\S]*Hình thức[\s\S]*Hạn nhận hồ sơ[\s\S]*Quy trình chỉ 3 bước[\s\S]*Ứng tuyển ngay/i);
+        assert.equal(await m.p.locator('#noi-tuyen_dung a.td-ung').getAttribute('href'),'/ung-tuyen?vt=VTT-0002');
+      }
+      await m.c.close();
+      const v=await mo(true,w,man);
+      await v.p.locator(man.startsWith('/banh/')?'#sheet.open #s-name':'.td-chi-tiet h1').first().waitFor();
+      await v.p.waitForFunction(()=>!document.getElementById('vgb-in-san')); await v.p.waitForTimeout(/^\/(in-season|banh)\//.test(man)?1200:400);
+      assert.equal(await v.p.locator('h1:visible').count(),1,man+' sau khi Vue dựng khách vẫn thấy đúng một H1');
+      const sau=await v.p.evaluate(DO,MAN[man]);
+      /* Bảng chi tiết bánh chỉ in phần đầu (ảnh, tên, mô tả, cỡ, giá); phần chọn mua bên dưới Vue thêm vào làm cột chữ trên máy tính xê dịch vài px. */
+      const lech=Object.keys(Object.assign({},truoc,sau)).filter(k=>{const a=String(truoc[k]).split('|'),b=String(sau[k]).split('|');
+        return truoc[k]===undefined||sau[k]===undefined||a[4]!==b[4]||[0,1,2,3].some(i=>Math.abs(a[i]-b[i])>(man.startsWith('/banh/')&&k.indexOf('#s-name')!==0?4:1));}).map(k=>k+': in sẵn '+truoc[k]+' ¦ Vue '+sau[k]);
+      assert.deepEqual(lech.filter(k=>!k.startsWith('ngang')),[],'bố cục và chữ sau khi Vue dựng trùng bản in sẵn: '+man+' ở '+w+' px');
+      assert.equal(sau.ngang,truoc.ngang,'bề ngang trang không đổi');
+      assert.deepEqual(v.loi,[]); await v.c.close();
+    }
   });
   assert.deepEqual(errors,[]);
   console.log(`${passed} ca DOM đạt`);

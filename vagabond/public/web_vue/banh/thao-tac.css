@@ -40,7 +40,7 @@ html body .sheet .s-head{margin-top:20px;padding-top:0}
 html body .sheet .s-head h2{font-family:'Vagabond Sans',var(--sans);font-size:clamp(34px,4vw,54px);line-height:1.15;margin:0}
 html body .sheet .avail{margin-top:12px;letter-spacing:.06em;line-height:1.6}
 html body .sheet .sec{margin-top:24px;padding:0 0 6px}
-html body .sheet .sec h3{font-family:var(--sans);font-size:13px;letter-spacing:.08em;line-height:1.6}
+html body .sheet .sec h3,html body .sheet .sec h2{font-family:var(--sans);font-size:13px;letter-spacing:.08em;line-height:1.6}
 html body .sheet .fine{font-size:13px;line-height:1.7;margin-top:12px}
 html body .sheet .sizes{margin-top:12px;gap:8px}
 html body .sheet .size{flex:1;min-width:132px;border-radius:4px;padding:12px}

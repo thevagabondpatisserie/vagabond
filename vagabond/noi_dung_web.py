@@ -136,12 +136,27 @@ NHAN = {
     "seo_mt_chinh_sach_bao_mat": {"ten": "Google: mô tả trang Chính sách bảo mật (70 tới 160 ký tự)", "nhom": "seo", "nhieu_dong": True, "mac_dinh": "Chính sách bảo mật thông tin khách hàng của The Vagabond Pâtisserie: thông tin thu thập, mục đích sử dụng và quyền của khách khi đặt bánh online."},
     "seo_mt_dieu_khoan": {"ten": "Google: mô tả trang Điều khoản sử dụng (70 tới 160 ký tự)", "nhom": "seo", "nhieu_dong": True, "mac_dinh": "Điều khoản sử dụng và mua hàng tại The Vagabond Pâtisserie: đặt bánh, thanh toán, xác nhận đơn và trách nhiệm của các bên khi mua online."},
     "seo_mt_giao_hang_doi_tra": {"ten": "Google: mô tả trang Giao hàng và đổi trả (70 tới 160 ký tự)", "nhom": "seo", "nhieu_dong": True, "mac_dinh": "Chính sách giao hàng và đổi trả của The Vagabond Pâtisserie: khu vực và phí giao, thời gian nhận bánh, điều kiện đổi trả và hoàn tiền."},
+    # v728 (anh Việt 07/12/2026): title và mô tả của trang một bánh, một ưu đãi, một vị trí tuyển, và
+    # trang một bánh của mùa. Máy điền tên vào chỗ {ten}; thẻ Bánh đã ghi ô Google riêng thì ô đó thắng.
+    "seo_td_banh": {"ten": "Google: tiêu đề trang một bánh", "nhom": "seo", "mac_dinh": "Bánh {ten} · The Vagabond Pâtisserie"},
+    "seo_mt_banh": {"ten": "Google: câu mở mô tả trang một bánh (dùng khi mô tả bánh quá ngắn)", "nhom": "seo", "nhieu_dong": True, "mac_dinh": "Đặt bánh {ten} tại The Vagabond Pâtisserie, 9 Trần Cao Vân, Sài Gòn, giá từ {gia}."},
+    "seo_td_uu_dai_ct": {"ten": "Google: tiêu đề trang một ưu đãi", "nhom": "seo", "mac_dinh": "{ten} · Ưu đãi The Vagabond Pâtisserie"},
+    "seo_mt_uu_dai_ct": {"ten": "Google: câu mở mô tả trang một ưu đãi (dùng khi nội dung quá ngắn)", "nhom": "seo", "nhieu_dong": True, "mac_dinh": "Ưu đãi {ten} tại The Vagabond Pâtisserie, 9 Trần Cao Vân, Sài Gòn."},
+    "seo_td_tuyen_ct": {"ten": "Google: tiêu đề trang một vị trí tuyển", "nhom": "seo", "mac_dinh": "Tuyển {ten} · The Vagabond Pâtisserie"},
+    "seo_mt_tuyen_ct": {"ten": "Google: câu mở mô tả trang một vị trí tuyển (dùng khi nội dung quá ngắn)", "nhom": "seo", "nhieu_dong": True, "mac_dinh": "The Vagabond Pâtisserie tuyển {ten}, làm việc tại {noi}. Gửi hồ sơ trực tuyến trong 3 phút."},
+    "seo_td_mua_banh": {"ten": "Google: tiêu đề trang một bánh theo mùa (In season)", "nhom": "seo", "mac_dinh": "Đặt {ten} {mua} · The Vagabond Pâtisserie"},
+    "seo_mt_mua_banh": {"ten": "Google: câu mở mô tả trang một bánh theo mùa (In season)", "nhom": "seo", "nhieu_dong": True, "mac_dinh": "Đặt {ten} {mua} tại The Vagabond Pâtisserie, giá từ {gia}."},
 }
 DAI_NHAN = 300
 # Danh mục dùng chung với bản mặc định của web. Khóa ổn định qua các lần
 # sửa chữ để lịch sử đã xuất bản không mất liên kết với chỗ đang hiển thị.
 with (Path(__file__).parent / "public/web_order/chu-mac-dinh.json").open(encoding="utf-8") as _tep_chu:
     NHAN.update(json.load(_tep_chu))
+# v728: nhãn chữ cố định của hai trang Blog (Chuyện bánh, Trong bài này, Ý chính, Đọc tiếp...). MỘT nguồn
+# chữ mặc định ở blog.CHU_MAC_DINH; Marketing sửa ở thẻ Trang và chữ, nhóm Trang Blog.
+from vagabond import blog as _blog  # noqa: E402
+NHAN.update({_k: {"ten": _blog.TEN_NHAN[_k], "nhom": "blog", "mac_dinh": _v, **({"nhieu_dong": True} if _k in ("blog_gioi_thieu", "blog_cuoi_chu", "blog_mt") else {})}
+    for _k, _v in _blog.CHU_MAC_DINH.items()})
 RE_CHO_DIEN = re.compile(r"\{[a-z_]+\}")
 
 
@@ -1355,6 +1370,8 @@ def _nhom_nhan():
         "anh": "Ảnh trên trang",
         # v715: tiêu đề và mô tả hiện trên Google của từng trang, gom một nhóm để Marketing tìm ngay.
         "seo": "Tiêu đề và mô tả trên Google",
+        # v728: hai trang Blog.
+        "blog": "Trang Blog",
     }
 
 

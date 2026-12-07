@@ -112,6 +112,9 @@ TIN = {
 		"Thu mua gửi một khoản đã trả trước khi lên ERP, chờ kế toán duyệt.", "viec", "cong_no"),
 	"kt_cong_thuc_cho": ("Hoá đơn, kế toán", "Phiếu đề xuất công thức chờ lên mã",
 		"Bếp gửi phiếu đề xuất công thức (bánh mới hoặc điều chỉnh), chờ Kế toán tạo mã và công thức.", "viec", "san_xuat"),
+	# v732 (anh Việt 07/12/2026): đề xuất món mới thay nhóm Zalo tạo code (de_xuat_mon.py).
+	"kt_mon_moi_cho": ("Hoá đơn, kế toán", "Đề xuất món mới chờ tạo mã",
+		"Một nhân viên gửi đề xuất món mới (tên, nhóm, giá, thành phần), chờ Kế toán duyệt và tạo mã.", "viec", "ban_hang"),
 	"kt_hoan_tien": ("Hoá đơn, kế toán", "Yêu cầu hoàn tiền chờ chi",
 		"Sales gửi yêu cầu hoàn tiền cho khách, chờ kế toán chuyển khoản.", "viec", "cong_no"),
 	"kt_de_nghi_chi": ("Hoá đơn, kế toán", "Đề nghị chi chờ duyệt hoặc bị trả lại",
@@ -179,6 +182,9 @@ TIN = {
 	# v662 (anh Việt 15/11/2026): đơn đặt qua tab Tại quầy trên trang chủ, khách đã trả trước.
 	"bh_weborder_moi": ("Bán hàng, cửa hàng", "Đơn giao của quầy đã trả tiền, chờ xác nhận",
 		"Khách đặt qua tab Tại quầy trên web và đã trả online; quầy xác nhận ở màn Đơn giao của quầy.", "viec", "ban_hang"),
+	# v727 (Felix 07/12/2026): tài xế GreenSM huỷ chuyến đơn giao của quầy.
+	"bh_weborder_tx_huy": ("Bán hàng, cửa hàng", "Tài xế GreenSM huỷ đơn giao của quầy",
+		"Tài xế huỷ chuyến sau khi nhận; đơn về Đã xác nhận, quầy bấm Tìm tài xế mới ở màn Đơn giao của quầy.", "viec", "ban_hang"),
 	# v639 (anh Việt duyệt mẫu 05/11/2026): khách bấm chuông Gọi nhân viên trên trang bàn.
 	# v678 (anh Việt 20/11/2026): tiền chuyển khoản về đủ, máy tự chốt bill tạm tính.
 	"bh_ban_da_chuyen_khoan": ("Bán hàng, cửa hàng", "Bàn đã chuyển khoản, bill tự chốt",
@@ -222,11 +228,16 @@ TIN = {
 	"bh_banh_thieu_ngay_mai": ("Bán hàng, cửa hàng", "Bánh khách đặt ngày mai còn thiếu",
 		"17:00 và 21:00 (sửa được): món khách đặt ngày mai mà tồn và bếp đã lên chưa đủ.", "viec", "san_xuat"),
 	# v653 (anh Việt 12/11/2026): ảnh bánh và số còn bán, mỗi khi bảng Kiểm bánh đổi.
+	# v732: món mới đã có mã, hoặc đề xuất của Bán hàng bị trả lại (de_xuat_mon.py).
+	"bh_mon_moi": ("Bán hàng, cửa hàng", "Đề xuất món mới: đã có mã hoặc bị trả lại",
+		"Kế toán tạo mã cho món mới, hoặc trả lại đề xuất kèm lý do: tên món, mã, người đề xuất. Giá bán xem trên app.", "thong_bao", "ban_hang"),
 	"bh_banh_co_san": ("Bán hàng, cửa hàng", "Bánh có sẵn hôm nay, kèm ảnh bánh",
 		"Bảng Kiểm bánh hôm nay đổi số bán được (cách 15 phút, 08:00 tới 21:30): ảnh từng bánh, số còn.", "ban_tin", "ban_hang"),
 	# v656 (anh Việt 13/11): phiếu đề xuất công thức (de_xuat_cong_thuc.py).
 	"bep_cong_thuc_tra_lai": ("Bếp", "Kế toán trả lại phiếu đề xuất công thức",
 		"Kế toán trả phiếu đề xuất công thức về bếp kèm câu hỏi: tên bánh, câu kế toán hỏi.", "viec", "san_xuat"),
+	"bep_mon_moi": ("Bếp", "Đề xuất món mới: đã có mã hoặc bị trả lại",
+		"Kế toán tạo mã cho món Bếp đề xuất, hoặc trả lại kèm lý do: tên món, mã, người đề xuất.", "viec", "ban_hang"),
 	"bep_ke_hoach_sx": ("Bếp", "Kế hoạch sản xuất hôm nay (05:00)",
 		"05:00 sáng, kế hoạch sản xuất trong ngày đã sẵn, bếp đọc rồi chốt.", "viec", "san_xuat"),
 	"bep_tkr_da_coc": ("Bếp", "Đơn thiết kế riêng đã cọc, lên lịch bếp",
@@ -331,6 +342,9 @@ TIN = {
 	"mkt_banh_cho_anh": ("Marketing", "Bánh mới chờ ảnh trên web",
 		"Ngay khi có người bấm Đưa lên web, và 08:41 mỗi sáng còn bánh chưa có ảnh: khách chưa thấy các bánh này.", "viec", "don_web"),
 	# v645 (anh Việt duyệt 08/11/2026): tổng kết ưu đãi gửi khách qua Zalo (zalo_kich_ban.bao_cao_tuan).
+	# v732: món mới đã có mã, hoặc đề xuất của Marketing bị trả lại (de_xuat_mon.py).
+	"mkt_mon_moi": ("Marketing", "Đề xuất món mới: đã có mã hoặc bị trả lại",
+		"Kế toán tạo mã cho món mới, hoặc trả lại đề xuất của Marketing kèm lý do: tên món, mã, người đề xuất.", "thong_bao", "ban_hang"),
 	"mkt_bao_cao_uu_dai": ("Marketing", "Báo cáo ưu đãi Zalo (Thứ Hai 09:07)",
 		"Thứ Hai hằng tuần: tin đã gửi khách, mã đã phát và đã dùng, doanh thu từ mã, hiệu quả so với nhóm đối chứng.", "ban_tin", "ban_hang"),
 	# v646 (Minh Vũ báo 09/11/2026): Zalo từ chối tin cho khách vì dữ liệu không khớp mẫu.
@@ -441,6 +455,8 @@ def chu_chua_nhom(loai, chu_de, nguon=None, ma_tin=None):
 TIN_MOC = {
 	"mkt_bai_gd_duyet": "mkt_bai_cho_duyet",
 	"bh_weborder_moi": "bh_goi_mon_tai_ban",
+	# v727: nhóm đang nhận tin đơn giao mới nhận thêm tin tài xế GreenSM huỷ.
+	"bh_weborder_tx_huy": "bh_weborder_moi",
 	# v678: nhóm quầy đang nhận tin gọi món tại bàn nhận thêm tin bàn đã chuyển khoản.
 	"bh_ban_da_chuyen_khoan": "bh_goi_mon_tai_ban",
 	# v678: nhóm đang nhận tin hộp thư đối soát lỗi nhận thêm tin tệp đối soát đọc lỗi.

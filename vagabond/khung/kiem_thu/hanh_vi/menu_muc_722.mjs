@@ -75,7 +75,9 @@ await ca('chia nhóm: số thứ tự liền 01..N theo mục đang hiện; mụ
   const n = chiaNhom(TAM);
   la('hai nhóm', n.map(x => x.k), ['giao_hang', 'trai_nghiem']);
   la('Giao hàng', n[0].muc.map(m => m.so + ' ' + m.nhan), ['01 Bánh ổ hôm nay', '02 Đặt bánh ổ trước', '03 Đặt bánh của mùa', '04 Thiết kế riêng', '05 Giao bánh tại tiệm']);
-  la('Trải nghiệm', n[1].muc.map(m => m.so + ' ' + m.nhan), ['06 Vé sự kiện', '07 Ưu đãi', '08 Tuyển dụng']);
+  la('Trải nghiệm', n[1].muc.map(m => m.so + ' ' + m.nhan), ['06 Vé sự kiện', '07 Ưu đãi', '08 Tuyển dụng', '09 Blog']);
+  /* v728: Blog là trang riêng cuối nhóm Trải nghiệm: link thật tới /blog, không phải màn của trang. */
+  la('mục Blog', [n[1].muc[3].href, n[1].muc[3].ngoai], ['/blog', true]);
   /* Trang mở từ QR tại bàn: chỉ còn Giao bánh tại tiệm (app.js coQr), không hiện nhóm Trải nghiệm rỗng. */
   const qr = chiaNhom(DU.filter(m => m.tab === 'store'));
   la('QR tại bàn', qr.map(x => [x.k, x.muc.map(m => m.so)]), [['giao_hang', ['01']]]);
@@ -83,8 +85,9 @@ await ca('chia nhóm: số thứ tự liền 01..N theo mục đang hiện; mụ
 });
 
 await ca('thanh Đang xem: "03 / 08" theo mục đang hiện; màn không phải mục (chi tiết bánh, giỏ) thì không ghi số', () => {
-  la('mục mùa', soDangXem(TAM, 'season'), '03 / 08');
-  la('đủ 9 mục', soDangXem(DU, 'tuyen_dung'), '09 / 09');
+  la('mục mùa (8 màn và trang Blog)', soDangXem(TAM, 'season'), '03 / 09');
+  la('đủ 9 mục và trang Blog', soDangXem(DU, 'tuyen_dung'), '09 / 10');
+  la('QR tại bàn chỉ một mục: không thêm Blog', soDangXem(DU.filter(m => m.tab === 'store'), 'store'), '01 / 01');
   la('không phải mục', soDangXem(TAM, 'gio_hang'), '');
 });
 
@@ -102,12 +105,12 @@ await ca('bảng đóng: thanh ghi mục đang xem, các mục là liên kết �
   const {goc} = await gan(TAM, 'season');
   const thanh = mot(goc, lop('mm-thanh'), 'thanh');
   la('thanh', [chu(mot(thanh, lop('mm-dang-nhan'), 'dòng nhỏ')), chu(mot(thanh, lop('mm-dang-ten'), 'tên mục')), chu(mot(thanh, lop('mm-nut-mo'), 'nút'))],
-    ['Đang xem · 03 / 08', 'Đặt bánh của mùa', 'Tất cả mục']);
+    ['Đang xem · 03 / 09', 'Đặt bánh của mùa', 'Tất cả mục']);
   la('thanh báo đang đóng', [thanh.props['aria-expanded'], thanh.props['aria-haspopup']], ['false', 'dialog']);
   const bang = mot(goc, lop('mm-bang'), 'bảng');
   dung('bảng ẩn', bang.props.hidden === true);
   const muc = tim(bang, lop('mm-muc'));
-  la('liên kết đường thật', muc.map(a => a.props.href), ['/web/', '/web/dat-truoc', '/web/in-season', '/web/thiet-ke-rieng', '/web/in-store', '/web/ve-su-kien', '/web/uu-dai', '/web/tuyen-dung']);
+  la('liên kết đường thật', muc.map(a => a.props.href), ['/web/', '/web/dat-truoc', '/web/in-season', '/web/thiet-ke-rieng', '/web/in-store', '/web/ve-su-kien', '/web/uu-dai', '/web/tuyen-dung', '/blog']);
   la('mục đang xem', muc.filter(a => a.props['aria-current'] === 'page').map(a => a.props['data-tab']), ['season']);
   la('chỉ mục đang xem màu xanh', muc.filter(a => lop('on')(a)).map(a => a.props['data-tab']), ['season']);
   la('tên nhóm', tim(bang, lop('mm-nhom-ten')).map(chu), ['Giao hàng', 'Trải nghiệm', 'Dịch vụ', 'Liên hệ']);

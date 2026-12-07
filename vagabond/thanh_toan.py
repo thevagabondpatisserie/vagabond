@@ -157,6 +157,14 @@ def tao_va_gui(ma_don, kenh="zalo", sdt=None):
 
 	kenh: "zalo" (mac dinh), "whatsapp", hoac "ca_hai".
 	"""
+	c, doc, minh_tinh, s84, ten_khach = chuan_bi_yeu_cau(ma_don, sdt)
+	return _gui_yeu_cau(c, doc, ma_don, kenh, minh_tinh, s84, ten_khach)
+
+
+def chuan_bi_yeu_cau(ma_don, sdt=None):
+	"""v729: phan dung chung cua tao_va_gui va Hop thu khach (gui link QR vao hoi
+	thoai): doc don Pancake, dung lai hoac xin moi ma QR, ghi Yeu Cau TT. KHONG
+	gui tin nao. Tra (cai dat, yeu cau, so minh tinh, so 84 nhan tin, ten khach)."""
 	c = cfg()
 	k = key(c, "pancake_api_key")
 	if not (k and c.pancake_shop_id):
@@ -210,7 +218,15 @@ def tao_va_gui(ma_don, kenh="zalo", sdt=None):
 		doc.tinh_trang = "Cho thanh toan"
 		doc.insert(ignore_permissions=True)
 		frappe.db.commit()
+	return c, doc, minh_tinh, s84, ten_khach
 
+
+def link_yeu_cau(c, doc):
+	"""Duong dan trang QR cua mot yeu cau thanh toan."""
+	return _link(c, doc.ma_bam)
+
+
+def _gui_yeu_cau(c, doc, ma_don, kenh, minh_tinh, s84, ten_khach):
 	link = _link(c, doc.ma_bam)
 	ket = {}
 

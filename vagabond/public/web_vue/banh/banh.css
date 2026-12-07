@@ -490,7 +490,7 @@ html body .h1 em#bigDate{display:none}
 .td-o b{display:block;font-weight:400;font-size:15px;margin-top:3px;overflow-wrap:anywhere}
 .td-o-luong b{color:var(--cyan-bright,#8EEAF8)}
 .td-muc{margin-top:24px}
-.td-muc h3{font:600 13px var(--sans);letter-spacing:.1em;color:var(--fog);margin-bottom:10px;text-transform:uppercase}
+.td-muc h3,.td-muc h2{font:600 13px var(--sans);letter-spacing:.1em;color:var(--fog);margin-bottom:10px;text-transform:uppercase}
 .td-muc ul{list-style:none;margin:0;padding:0}
 .td-muc li{position:relative;padding-left:18px;font-size:14.5px;line-height:1.55;color:rgba(255,255,255,.86);margin-bottom:7px}
 .td-muc li:before{content:"";position:absolute;left:2px;top:9px;width:6px;height:6px;border-radius:50%;background:var(--cyan-bright,#8EEAF8)}
@@ -1207,3 +1207,26 @@ html body section.sheet.mua .cta button.btn:not(.btn-md):not(.btn-lg):not(.btn-x
 .ctr-cau-dong{display:block}
 .ctr-zalo{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px 0 7px;border:1px solid rgba(79,219,242,.5);border-radius:999px;color:var(--cyan);text-decoration:none;font-family:var(--sans);font-size:15px}
 .ctr-zalo img{width:28px;height:28px;border-radius:8px;display:block}
+/* v727 (Felix 07/12/2026): khối hoá đơn công ty trên form Đặt giao. Dòng báo tra mã số thuế:
+   xanh khi đã tìm thấy, đỏ khi sai độ dài, xám khi đang tra hay chưa gõ. */
+#gbWebVat{margin-top:14px}
+#gbWebVatKhoi{margin-top:4px}
+#gbWebMstBao.ok{color:var(--cyan)}
+#gbWebMstBao.do{color:#FF7A6B}
+/* v731 (anh Việt duyệt plan 07/12/2026): hàng Màu bánh của bánh Candle, ở bảng chi tiết bánh và ở
+   từng chiếc trong bước Thông tin đơn hàng. Viên chọn một: cao 48, chấm màu, tên màu, dòng phụ là
+   phụ phí theo đúng size. Đang chọn không tô đặc để chấm màu còn nhìn rõ. */
+.mau-banh{margin:18px 0 4px}
+.mb-nhan{margin-bottom:10px}
+.mb-nhan b{display:block;font:500 13px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--paper)}
+.mb-nhan span{display:block;margin-top:4px;font-size:13px;line-height:1.45;color:var(--fog)}
+.mb-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mb-chip{display:flex;min-width:0;align-items:center;gap:10px;min-height:48px;padding:6px 16px 6px 10px;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:transparent;color:var(--paper);text-align:left}
+.mb-chip.on{background:rgba(79,219,242,.10);border-color:var(--cyan);box-shadow:0 0 0 1px rgba(79,219,242,.5)}
+.mb-cham{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid rgba(255,255,255,.5)}
+.mb-cham.trong{border-style:dashed}
+.mb-chu{min-width:0}
+.mb-chu b{display:block;font:500 14px/1.25 var(--qualy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-chu small{display:block;font-size:13px;line-height:1.25;color:var(--fog);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-chip.on .mb-chu small{color:var(--cyan)}
+.lc-the .mb-chips{margin-bottom:6px}

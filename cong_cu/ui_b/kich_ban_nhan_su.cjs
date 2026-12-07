@@ -110,8 +110,12 @@ var VCL = function (ds) { return { message: { ds: ds, tong: ds.length, dem_loai:
 var OB = { message: {
   ma: 'OB-26-11-0001', ung_vien: 'UV-26-11-0007', trang_thai: 'Phòng Nhân sự đã duyệt', ban_luu: 6,
   phieu: { ho_ten: 'Phan Gia Huy', sdt: '0900000318', email: 'giahuy@example.com', bo_phan: 'Giao hàng - VGB', ten_bo_phan: 'Giao hàng', truong_bo_phan: 'Người phụ trách Giao hàng',
-    noi_lam: 'Bếp NVT', hinh_thuc: 'Toàn thời gian', ngay_bat_dau: '2026-12-01', luong_chinh_thuc: 7000000, ten_phu_cap: 'Xe máy cá nhân', phu_cap: 500000,
+    noi_lam: 'Bếp NVT', hinh_thuc: 'Toàn thời gian', phan_loai: 'Chính thức', cach_tinh_luong: 'Theo tháng', luong_gio: null,
+    ngay_bat_dau: '2026-12-01', luong_chinh_thuc: 7000000, ten_phu_cap: 'Xe máy cá nhân', phu_cap: 500000,
     ty_le_thu_viec: 85, thang_thu_viec: 2, het_thu_viec: '2027-01-31' },
+  /* v728: chip cách tính lương, hình thức, phân loại, nơi làm (tên điểm bịa). */
+  lua_chon: { cach_tinh_luong: ['Theo tháng', 'Theo giờ'], hinh_thuc: ['Toàn thời gian', 'Bán thời gian', 'Thời vụ'], phan_loai: ['Chính thức', 'Thực tập'],
+    noi_lam: ['Điểm Mẫu Một', 'Điểm Mẫu Hai', 'Xưởng sản xuất Mẫu', 'Bếp NVT'] },
   quyen: { luu: 1, de_xuat: 1, duyet: 0, tra_lai: 0, gui: 0, pns_duyet: 0, pns_tra_lai: 0 }, ghi_nhan_thay: 1, co_email_pns: 1, email_pns: ['nhansu@example.com'],
   email_tt: '', gui_lan: 1, ly_do_tra_lai: '', tra_lai_boi: '', xem_truoc: { tieu_de: 'Onboard nhân viên mới: Phan Gia Huy, bắt đầu 01/12/2026', than: '1. Họ và tên: Phan Gia Huy' },
   nhat_ky: [], ho_so: { ma: 'HSNS-26-11-0001', tt: 'Chưa gửi', nhan: ['Chưa gửi', 'y'], xong: 1, tong: 5, email_tt: 'loi' } } };
@@ -201,6 +205,29 @@ module.exports = [
     du_lieu: { 'vagabond.viec_can_lam.danh_sach': VCL([{ loai: 'onboard', ma: 'OB-26-11-0001', ung_vien: 'UV-26-11-0007', nhom: 'Onboard chờ Phòng Nhân sự duyệt',
       phu: 'Phan Gia Huy · Giao hàng', ngay: '2026-11-28', tt: 'cho_pns', nhan_tt: 'chờ Nhân sự', mau: '#c77700' }]),
       'vagabond.onboard.xem': OB } },
+  { ten: 'onboard-728-theo-gio', cho: '.gwrap',
+    mo: async function (t) { await t.click('.gt.vcl'); await t.waitForSelector('[data-v="0"]'); await t.click('[data-v="0"]'); await t.waitForSelector('[data-obctl]');
+      /* Cuộn tới khối chip mới để ảnh 390 px thấy đủ nơi làm, hình thức, phân loại, cách tính lương. */
+      await t.evaluate(function () { document.querySelector('[data-obnl]').scrollIntoView({ block: 'start' }); window.scrollBy(0, -150); }); await t.waitForTimeout(300); },
+    kiem: async function (t) {
+      var loi = [];
+      var d = await t.evaluate(function () {
+        var nho = [];
+        document.querySelectorAll('[data-obnl],[data-obht],[data-obpl],[data-obctl]').forEach(function (b) {
+          var q = b.getBoundingClientRect(), cs = parseFloat(getComputedStyle(b).fontSize);
+          if (q.height < 44 || cs < 13 || q.right > window.innerWidth + 0.5) nho.push(b.textContent + ' ' + Math.round(q.height) + 'px chữ ' + cs);
+        });
+        return { nho: nho, gio: !!document.getElementById('ob_luong_gio'), thang: !!document.getElementById('ob_luong'), tran: document.documentElement.scrollWidth > window.innerWidth + 1 };
+      });
+      if (d.nho.length) loi.push('chip nhỏ hơn chuẩn chạm hoặc tràn: ' + d.nho.join('; '));
+      if (!d.gio || d.thang) loi.push('Theo giờ phải hiện ô Lương giờ thay ô Lương chính thức');
+      if (d.tran) loi.push('màn tràn ngang');
+      return loi;
+    },
+    du_lieu: { 'vagabond.viec_can_lam.danh_sach': VCL([{ loai: 'onboard', ma: 'OB-26-11-0001', ung_vien: 'UV-26-11-0007', nhom: 'Onboard chờ Phòng Nhân sự duyệt',
+      phu: 'Phan Gia Huy · Giao hàng', ngay: '2026-11-28', tt: 'cho_pns', nhan_tt: 'chờ Nhân sự', mau: '#c77700' }]),
+      'vagabond.onboard.xem': { message: Object.assign({}, OB.message, { trang_thai: 'Nháp', ho_so: null, gui_lan: 0,
+        phieu: Object.assign({}, OB.message.phieu, { cach_tinh_luong: 'Theo giờ', luong_gio: 30000, luong_chinh_thuc: null, hinh_thuc: 'Bán thời gian', phan_loai: 'Thực tập', noi_lam: 'Điểm Mẫu Hai' }) }) } } },
   { ten: 'cai-dat-nhan-su', cho: '.gwrap', mo: moNhanSu('NSCD'), du_lieu: { 'vagabond.onboard.cai_dat_xem': CD } },
   { ten: 'thu-viec-cham', cho: '.gwrap',
     mo: async function (t) {

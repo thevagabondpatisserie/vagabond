@@ -35,6 +35,7 @@ GOI = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 
 # Danh sach cua ngo tung mo dun. Chot ngay 19/08/2026.
 CUA_NGO = {
+	"blog.py": ["ds_bien_tap", "luu_bai", "xoa_bai", "luu_chu_de", "xoa_chu_de"],
 	# v684: phí giao theo địa chỉ của trang đặt bánh (chốt danh sách cửa ngõ của mô đun).
 	"giao_hang.py": ["phi_giao"],
 	# v716 IndexNow cho Bing: hai nút ở Cài đặt Vagabond, máy chủ kiểm vai Quản trị hệ thống.
@@ -44,7 +45,7 @@ CUA_NGO = {
 	# #367: don dat banh tu website. tao_don va cau_hinh_web mo cho khach
 	# vang lai; cac ham con lai cua don_web la noi bo (hook, nhip, hang doi).
 	"don_hang.py": ["tao_don", "xem_uu_dai"],
-	"don_quay.py": ["danh_sach", "goi_xe", "gsm_bao_gia", "tao_don", "tu_choi", "xac_nhan", "xem_gia", "xong"],
+	"don_quay.py": ["danh_sach", "goi_xe", "gsm_bao_gia", "tai_xe_huy", "tao_don", "tu_choi", "xac_nhan", "xem_gia", "xong"],
 	"don_web.py": ["cau_hinh_web"],
 	# v586: trình biên tập theo thẻ (lưu từng mục, khách thấy ngay) và đăng ký tiệc.
 	"noi_dung_web.py": ["cong_khai", "doc_bang", "tai_anh", "luu", "san_pham_bien_tap",
@@ -117,7 +118,7 @@ CUA_NGO = {
 	"zalo_kich_ban.py": ["ds_kich_ban", "luu_kich_ban", "kiem_mau_zalo", "ds_tin", "gui_thu"],
 	# v621: trang thành viên. Mọi hàm mở cho khách vãng lai, tự xác thực bằng
 	# cookie phiên OTP; luu_ho_so, doi_anh, nhan_qua chỉ sửa hồ sơ của số đã xác thực.
-	"thanh_vien.py": ["san_sang", "gui_ma", "xac_thuc", "thoat", "toi", "the_le", "luu_ho_so", "doi_anh", "nhan_qua", "cap_vi_tv"],
+	"thanh_vien.py": ["san_sang", "gui_ma", "xac_thuc", "thoat", "toi", "don_them", "the_le", "luu_ho_so", "doi_anh", "nhan_qua", "cap_vi_tv"],
 	# v614 phân hệ Khách hàng (CRM), 58-crm.js.
 	"crm.py": ["dong_y_cua", "ghi_dong_y", "dat_khong_quang_cao", "so_dong_y", "ho_so_crm", "ghi_lien_he", "nhom_khach", "ds_khach_loc", "luu_bo_loc", "an_bo_loc", "ds_chien_dich", "doc_chien_dich", "luu_chien_dich", "duyet_kich_ban", "chot_chien_dich", "ket_thuc_chien_dich", "ds_sales", "ds_ctkm_ma", "tong_quan", "ds_goi_cua_toi", "ghi_ket_qua", "hieu_qua_chien_dich"],
 	# #296: chốt cả danh sách để cửa Lưu đơn không mất whitelist.
@@ -416,6 +417,8 @@ CUA_NGO = {
 	"cong_thuc.py": ["bo_nhap", "chi_tiet", "danh_sach", "dieu_chinh",
 		"ghi_so", "lich_su", "nhat_ky", "ban_da_xoa", "sua_nhap", "tao_moi", "xuat_excel"],
 	# v656 (anh Việt 13/11): phiếu đề xuất công thức, bếp gửi, Khải lên mã.
+	# v732 (anh Việt 07/12): đề xuất món mới, mọi tài khoản gửi, Kế toán duyệt là máy cấp mã.
+	"de_xuat_mon.py": ["cai_dat", "chi_tiet", "danh_sach", "duyet", "goi_y", "gui", "huy", "ma_du_kien", "tra_lai"],
 	"de_xuat_cong_thuc.py": ["chi_tiet", "danh_sach", "duyet_dieu_chinh", "ghi_so_tat_ca", "gia_ma", "goi_y_ma", "goi_y_size_dong",
 		"gui", "huy", "luu", "tao_nhap", "tra_lai", "tu_cong_thuc"],
 	# Loi ke toan mua hang, them 21/08/2026. `giu_tk_theo_phieu_nhap` la hook
@@ -685,10 +688,11 @@ CUA_NGO = {
 	"bao_cao_chu.py": ["xem_truoc"],
 	"kenh_zalo.py": ["dang_ky_webhook", "gui_thu", "kiem_webhook", "luu_bot", "nhan", "nhom_da_nhan_bot", "xem_truoc"],
 	# v552: man But toan them doi_tai_khoan (chi Dung doi ve Co tren nhap).
-	"but_toan.py": ["danh_sach", "danh_sach_mau", "doi_tai_khoan", "ghi_so", "huy", "tao", "tim_tai_khoan", "xem"],
+	"but_toan.py": ["danh_sach", "danh_sach_mau", "doi_tai_khoan", "ghi_so", "huy", "tao", "tim_ncc", "tim_tai_khoan", "xem"],
 	# v718 Gắn sao kê cho bút toán và màn Sao kê chưa có chứng từ (kế toán).
 	"but_toan_sao_ke.py": ["bo_gan", "gan", "ung_vien"],
 	"sao_ke_cho.py": ["but_toan_cho", "danh_sach"],
+	"sao_ke_duyet.py": ["duyet_doi_tac", "duyet_loat", "ghi_tra_truoc", "goi_y_tra_truoc"],
 	"cong_no_ncc.py": ["bo_truoc_erp", "danh_sach", "duyet_truoc_erp", "khoan_da_tra", "lap_truoc_erp",
 		"luu_unc", "xem_truoc_erp"],
 	"cong_no.py": ["ds_khach_no", "ds_phieu", "ds_tien_da_ve", "gui_thu_da_nhan", "huy_phieu",
@@ -874,6 +878,12 @@ CUA_NGO = {
 	# "Invalid Method" cho moi lan tim. Ngay 23/09/2026 v520 len site thieu
 	# decorator nay, o chon UOM chet toan he khoang mot tieng.
 	"tim_don_vi.py": ["tim_uom"],
+	# v729 Chat tư vấn khách đa kênh. meta là webhook Meta (khách vãng lai, kiểm chữ ký
+	# X-Hub-Signature-256); mọi hàm còn lại kiểm vai Sales ở máy chủ.
+	"hop_thu_khach.py": ["bo_du_thao", "bo_noi_khach", "cai_dat", "danh_sach", "dem", "doi_giai_doan", "doi_sales", "ds_sales", "ghi_chu", "giai_doan", "gui", "hua_nhan_lai", "luu_cai_dat", "luu_tru", "meta", "mo", "noi_khach", "thong_tin", "tim_khach"],
+	"hop_thu_don.py": ["bo_dia_chi", "gui_qr", "len_don", "luu_dia_chi", "luu_nhap", "mo_tao_don", "so_dia_chi", "tim_mon", "tra_phi", "xem_tong"],
+	"hop_thu_tro_ly.py": ["soan_lai"],
+	"hop_thu_thuan.py": [],
 }
 
 

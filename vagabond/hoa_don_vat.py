@@ -158,6 +158,23 @@ def thieu_ten_rieng(ten):
 	return not phan_rieng(ten)
 
 
+# ------------------------------------------------------------- ma so thue
+
+def chuan_mst(s):
+	"""Ma so thue ve dung dang cua Tong cuc Thue: 10 so (doanh nghiep), 12 so (ho kinh
+	doanh, ca nhan: so dinh danh ca nhan), 13 so viet 10 so - 3 so (chi nhanh).
+	Sai do dai tra chuoi rong. Ly do tung dang: xem ban_hang._chuan_mst.
+
+	v727: chuyen ve day (phep THUAN) de don giao cua quay (don_quay, kiem o cua nhap)
+	va phieu quay (ban_hang) dung CHUNG mot quy tac."""
+	so = re.sub(r"\D", "", str(s or ""))
+	if len(so) in (10, 12):
+		return so
+	if len(so) == 13:
+		return so[:10] + "-" + so[10:]
+	return ""
+
+
 # ------------------------------------------------------------- o email
 
 # v611 (anh Viet 25/10/2026): bill Pancake 95914 nam nhap ba ngay vi m-invoice

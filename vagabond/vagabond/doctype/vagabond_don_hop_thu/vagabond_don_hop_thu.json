@@ -1,0 +1,144 @@
+{
+ "actions": [],
+ "creation": "2026-12-07 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "module": "Vagabond",
+ "name": "Vagabond Don Hop Thu",
+ "modified": "2026-12-07 14:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "description": "Đơn Sales lập ở thẻ Tạo đơn của Chat tư vấn khách. Lên đơn thì hệ thống gửi sang Pancake POS và ghi mã đơn ở đây.",
+ "permissions": [
+  {
+   "role": "Sales User",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Sales Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "VGB - Quản lý cửa hàng",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "links": [],
+ "field_order": [
+  "hoi_thoai",
+  "khach",
+  "trang_thai",
+  "tong",
+  "sales",
+  "cb1",
+  "don_pancake",
+  "ma_don",
+  "gui_luc",
+  "gui_boi",
+  "link_tt",
+  "sb_dl",
+  "du_lieu"
+ ],
+ "fields": [
+  {
+   "fieldname": "hoi_thoai",
+   "fieldtype": "Link",
+   "label": "Hội thoại",
+   "options": "Vagabond Hoi Thoai",
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "khach",
+   "fieldtype": "Link",
+   "label": "Khách hàng",
+   "options": "Customer",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "options": "Nháp\nĐang gửi\nĐã lên đơn",
+   "default": "Nháp",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "tong",
+   "fieldtype": "Currency",
+   "label": "Khách cần trả",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "sales",
+   "fieldtype": "Link",
+   "label": "Sales chốt đơn",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "don_pancake",
+   "fieldtype": "Data",
+   "label": "Mã đơn Pancake (hệ thống)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ma_don",
+   "fieldtype": "Data",
+   "label": "Mã đơn",
+   "read_only": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "gui_luc",
+   "fieldtype": "Datetime",
+   "label": "Gửi Pancake lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "gui_boi",
+   "fieldtype": "Link",
+   "label": "Người lên đơn",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "link_tt",
+   "fieldtype": "Small Text",
+   "label": "Link thanh toán đã gửi",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_dl",
+   "fieldtype": "Section Break",
+   "label": "Dữ liệu đơn"
+  },
+  {
+   "fieldname": "du_lieu",
+   "fieldtype": "Long Text",
+   "label": "Dữ liệu đơn",
+   "read_only": 1
+  }
+ ],
+ "autoname": "DHT-.#####"
+}

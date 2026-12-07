@@ -1081,6 +1081,10 @@ doc_events["Payment Entry"]["on_submit"] = ([_cu_bo_sk] if isinstance(_cu_bo_sk,
 _cu_bo_sk = doc_events.setdefault("Payment Entry", {}).get("before_validate", [])
 doc_events["Payment Entry"]["before_validate"] = ([_cu_bo_sk] if isinstance(_cu_bo_sk, str) else list(_cu_bo_sk)) + ["vagabond.bo_sao_ke_luong.nguon_hoan_tien"]
 
+# v729 (Codex #670 vòng 3): huỷ phiếu nạp lập từ sao kê thì trừ lại phiếu thanh toán hợp đồng.
+_cu_huy_pe = doc_events.setdefault("Payment Entry", {}).get("on_cancel", [])
+doc_events["Payment Entry"]["on_cancel"] = ([_cu_huy_pe] if isinstance(_cu_huy_pe, str) else list(_cu_huy_pe)) + ["vagabond.sao_ke_duyet.khi_huy_phieu_nap"]
+
 # Frappe khóa phiếu trước validate, nên phải xin khóa BT ở biên Document.
 extend_doctype_class = {dt: ["vagabond.bo_sao_ke_document.KhoaBoSaoKe"] for dt in (
     "Vagabond Ho So TT", "Vagabond De Nghi Chi", "Vagabond Hoan Tien", "Vagabond Cong No")}
@@ -1260,6 +1264,12 @@ website_route_rules = list(website_route_rules) + [
 	{"from_route": "/sitemap.xml", "to_route": "vgb-sitemap.xml"},
 	# v708: /robots.txt của tiệm, thêm dòng Sitemap (xem www/vgb_robots.py).
 	{"from_route": "/robots.txt", "to_route": "vgb-robots.txt"},
+	# v728: trang Blog (xem blog.py). Chủ đề đứng trước luật một bài.
+	{"from_route": "/blog", "to_route": "vgb-blog"},
+	{"from_route": "/blog/chu-de/<vgb_chu_de>", "to_route": "vgb-blog"},
+	{"from_route": "/blog/<vgb_slug>", "to_route": "vgb-blog-bai"},
+	# v728: /llms.txt cho trợ lý AI (xem llms_web.py). Đứng TRƯỚC luật /<khoá>.txt của IndexNow.
+	{"from_route": "/llms.txt", "to_route": "vgb-llms.txt"},
 	# v716: tệp khoá IndexNow /<khoá>.txt (xem www/vgb_indexnow.py). Tên không trùng khoá thì 404.
 	{"from_route": "/<vgb_khoa>.txt", "to_route": "vgb-indexnow.txt"},
 	# v672 (anh Việt duyệt 18/11/2026): tệp bánh nổi bật và theo mùa cho Google Merchant
@@ -1341,8 +1351,14 @@ scheduler_events.setdefault("hourly", []).append("vagabond.tang_qua_don.dong_bo_
 # vụ, chương trình khuyến mãi, vị trí tuyển thì xếp trang liên quan vào hàng chờ (lưu Biên tập web
 # của một bánh gọi thẳng trong banh_web.luu). Hàm tự nuốt lỗi, không làm hỏng việc lưu.
 scheduler_events.setdefault("cron", {}).setdefault("*/10 * * * *", []).append("vagabond.indexnow.gui_hang_cho")
+# v728: bài Blog hẹn giờ vừa tới giờ thì xếp vào hàng chờ báo Bing (gửi ở nhịp IndexNow).
+scheduler_events.setdefault("cron", {}).setdefault("*/10 * * * *", []).append("vagabond.blog.bao_bai_toi_gio")
 for _dt_in, _ham_in in (("Vagabond Mua Vu", "vagabond.indexnow.khi_doi_mua"), ("Vagabond CTKM", "vagabond.indexnow.khi_doi_uu_dai"),
 		("Vagabond Vi Tri Tuyen", "vagabond.indexnow.khi_doi_tuyen_dung")):
 	for _sk_in in ("on_update", "on_trash"):
 		_cu_in = doc_events.setdefault(_dt_in, {}).get(_sk_in, [])
 		doc_events[_dt_in][_sk_in] = ([_cu_in] if isinstance(_cu_in, str) else list(_cu_in)) + [_ham_in]
+
+# v727 (Felix 07/12/2026): mỗi phút hỏi GreenSM chuyến đơn giao của quầy còn tài xế
+# không; huỷ thì báo quầy ngay. Không có chuyến đang chạy thì dừng sau một câu đếm.
+scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vagabond.don_quay.soat_tai_xe")

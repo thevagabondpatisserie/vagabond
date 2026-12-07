@@ -388,7 +388,7 @@ Chỉ cho đơn ĐÃ ghi sổ. [[Hoàn tiền]]: khách trả bánh, doanh thu b
 - Hoàn bao nhiêu phần trăm: việc này do giám đốc quyết.
 
 ## Chuyển lại tiền dư khi khách trả OnePay ở đơn cũ
-Từ khoá: tiền dư OnePay, huỷ bớt bánh, đơn bị tách, đơn làm lại, đơn cũ, trả trước OnePay, chưa thấy tiền dư, không ghi nhận phần dư
+Từ khoá: tiền dư OnePay, huỷ bớt bánh, đơn bị tách, đơn làm lại, đơn cũ, trả trước OnePay, chưa thấy tiền dư, không ghi nhận phần dư, đổi size, đổi món trên cùng đơn
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -398,7 +398,7 @@ Khách trả OnePay cả đơn rồi huỷ bớt món, món còn lại sang số
 
 **Các bước**
 1. Mở đơn mới, bấm [[Chuyển lại tiền dư]].
-2. Máy chưa thấy dư thì hiện bảng "Khách trả OnePay ở đơn cũ?". Chạm đơn cũ máy gợi ý, hoặc chạm [[Gõ số đơn Pancake cũ]] rồi gõ số.
+2. Máy chưa thấy dư thì hiện bảng "Khách trả OnePay ở đơn cũ?". Chạm đơn cũ máy gợi ý, hoặc chạm [[Gõ số đơn Pancake cũ]] rồi gõ số. Khách đổi size, đổi món ngay trên đơn này thì chạm [[Khách trả ngay trên đơn này]]: máy báo bảng kê OnePay đã về tới ngày nào; chờ bảng kê có đơn này rồi mở lại.
 3. Máy kiểm đơn cũ cùng số điện thoại khách và bảng kê OnePay đã về, rồi mở form với phần dư.
 4. Điền tài khoản khách, bấm [[Gửi duyệt]].
 
@@ -406,6 +406,7 @@ Khách trả OnePay cả đơn rồi huỷ bớt món, món còn lại sang số
 | Máy báo | Cách gỡ |
 |---|---|
 | Đơn ... chưa nhận dư đồng nào | Bảng kê OnePay thường về sau 1 ngày; mở lại hôm sau |
+| Tiền OnePay của đơn ... chưa có trong bảng kê | Không gõ số chính đơn; chờ bảng kê rồi mở lại |
 | Không cùng số điện thoại với khách | Kiểm lại số đơn cũ |
 | Tiền OnePay của đơn ... đã dùng cho phiếu ... | Một khoản chỉ trả lại một lần, xem phiếu đó |
 | Đơn ... còn hoá đơn ... của chính nó | Tiền thuộc hoá đơn đó, lập phiếu từ hoá đơn đó |
@@ -1071,6 +1072,7 @@ Máy gửi tin ngay khi việc xảy ra. Tin có đường dẫn thì bấm đ�
 | Đơn web lệch tổng tiền trên Pancake | Kiểm tổng trên Pancake trước khi gửi mã QR |
 | Không lấy được phí giao Ahamove | Báo phí cho khách khi gọi xác nhận |
 | Tài xế Ahamove huỷ hoặc giao thất bại | Phân công lại vận đơn |
+| Tài xế GreenSM huỷ đơn giao của quầy | Mở Đơn giao của quầy, bấm Tìm tài xế mới |
 | Thông tin xuất hoá đơn sai, đơn chưa ghi sổ | Sửa email, mã số thuế, tên người mua |
 | Đặt bàn mới / Đặt bàn còn 3 giờ mà chưa xác nhận | Mở Thông tin đặt bàn, xác nhận hoặc huỷ |
 | Đặt bàn đã xác nhận / đã huỷ | Chỉ để biết |
@@ -1964,7 +1966,7 @@ Khách đặt qua tab Tại quầy trên trang chủ, chọn Giao tận nơi ho�
 5. Khách nhận rồi bấm [[Đã giao xong]]. Chốt phiếu tạm tính bằng đúng cách khách đã trả trên web (Chuyển khoản hoặc OnePay).
 
 **Lưu ý**
-- Tài xế GreenSM huỷ chuyến thì máy CHƯA tự báo (GreenSM chưa có tài liệu báo trạng thái). Xem app GreenSM và gọi lại nếu cần.
+- Tài xế huỷ chuyến, khách xin hoá đơn công ty: xem hai mục riêng bên dưới.
 - Món chỉ lên đơn giao khi quản lý đã tick WEBORDER ở Biên tập menu.
 - Từ chối thì mã ưu đãi của đơn trả lại cho khách.
 
@@ -2232,3 +2234,181 @@ Trong phiếu, chạm ô Mẫu lời chúc, chọn dòng Thêm mẫu lời chúc
 - Thẻ viền đỏ nghĩa là phiếu chưa có số điện thoại nào để gọi khi giao.
 - Trên thẻ và trong phiếu, ô Khách của ai và Người làm hiện họ tên.
 - Tặng lẻ hằng ngày, đền bù cho khách: vẫn lập đơn tại quầy và chọn Hàng tặng như cũ, không cần mở đợt.
+
+## Tài xế GreenSM huỷ đơn giao: tìm tài xế mới
+Từ khoá: tài xế huỷ, GreenSM huỷ, tìm tài xế mới, gọi xe lại, đơn giao của quầy, weborder, tài xế báo huỷ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân, quản lý cửa hàng | App, Bán hàng, Đơn giao của quầy | [[Tìm tài xế mới]], [[Tài xế báo huỷ]] |
+
+Trước đây: tài xế GreenSM nhận chuyến rồi huỷ thì quầy không biết, đơn nằm im ở Đã gọi xe. Từ nay: mỗi phút máy hỏi GreenSM các chuyến đang chạy. Tài xế huỷ thì đơn về Đang làm với chip đỏ Tài xế đã huỷ, chuông quầy kêu, dải đỏ trên mọi màn ("N đơn giao tài xế đã huỷ, tìm tài xế mới") và tin Zalo nhóm cửa hàng.
+
+**Các bước**
+1. Bấm dải đỏ trên cùng hoặc mở Bán hàng, Đơn giao của quầy. Đơn tài xế huỷ đứng đầu danh sách.
+2. Bấm [[Tìm tài xế mới]], xem cước rồi bấm [[Gọi xe]]. Thẻ đơn hiện link theo dõi tài xế mới, chip đỏ mất.
+3. Tài xế gọi điện báo huỷ mà thẻ chưa đổi: trên thẻ Đã gọi xe bấm [[Tài xế báo huỷ]], kiểm trên app GreenSM chuyến cũ đã huỷ hẳn, rồi bấm [[Tài xế đã huỷ]] ở hộp hỏi lại. Sau đó làm bước 2.
+
+**Lưu ý**
+- Mã chuyến cũ máy giữ ở ô Mã đơn GreenSM đã huỷ trên đơn, để đối chiếu cước với GreenSM.
+- Tin Zalo tự tích cho nhóm đang nhận tin đơn giao mới. Nhóm khác muốn nhận thì quản lý tích tin Tài xế GreenSM huỷ đơn giao của quầy ở Cài đặt lõi.
+
+## Khách xin xuất hoá đơn công ty khi đặt giao trên web
+Từ khoá: hoá đơn công ty, hoá đơn đỏ, VAT, mã số thuế, MST, đặt giao, tab Tại quầy, weborder
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Khách; thu ngân, kế toán | Trang đặt bánh /banh, tab Tại quầy, Đặt giao; Đơn giao của quầy | ô [[Xuất hoá đơn công ty]] |
+
+Trước đây: khách muốn hoá đơn công ty phải ghi vào Ghi chú cho quầy, thu ngân gõ lại. Từ nay: form Đặt giao có ô tích Xuất hoá đơn công ty. Khách gõ mã số thuế thì máy tra và tự điền tên công ty, địa chỉ; khách thêm email nhận hoá đơn.
+
+**Các bước**
+1. Thẻ đơn ở màn Đơn giao của quầy có chip Xuất HĐ công ty kèm tên và mã số thuế; tin Zalo đơn mới có dòng khách xin hoá đơn công ty.
+2. Bấm [[Xác nhận]] như mọi đơn: phiếu tạm tính đã mang sẵn tên, mã số thuế, địa chỉ, email. Thu ngân không gõ lại.
+3. Chốt phiếu như thường lệ; hoá đơn điện tử đi theo luồng xuất hoá đơn công ty ở quầy.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Mã số thuế phải là 10 số, 12 số nếu là hộ kinh doanh, hoặc 13 số nếu là chi nhánh | Khách gõ lại mã số thuế |
+| Quý khách điền tên công ty để xuất hoá đơn | Khách điền tên công ty (tra không ra thì gõ tay) |
+| Email nhận hoá đơn chưa đúng | Khách sửa email hoặc để trống |
+
+## Lướt hàng chip lọc trên máy tính
+Từ khoá: chip lọc, nguồn, cách trả, lướt ngang, mũi tên, chuột, Hoá đơn hôm nay, không lướt được
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân, kế toán, mọi người dùng máy tính | Mọi màn có hàng chip lọc dài (Hoá đơn hôm nay, Vận đơn...) | [[›]], [[‹]] |
+
+Trước đây: trên máy tính hàng chip nguồn, cách trả dài hơn màn thì không lướt được bằng chuột. Từ nay: hàng nào dài hơn màn có nút tròn [[›]] ở mép phải và [[‹]] ở mép trái.
+
+**Các bước**
+1. Bấm [[›]] để xem các chip phía sau, [[‹]] để quay lại.
+2. Hoặc lăn chuột lên xuống khi trỏ chuột trên hàng chip, hay bấm giữ rồi kéo ngang.
+3. Trên điện thoại vẫn vuốt ngang như cũ.
+
+## Web đặt bánh: khách chọn màu bánh Candle
+Từ khoá: màu bánh, Candle, chọn bánh màu, phụ phí màu, xanh dương, đỏ, hồng, web đặt bánh, topping màu
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Khách; Sales, Bếp đọc đơn | Trang đặt bánh /banh, bảng chi tiết bánh Candle và bước Thông tin đơn hàng | hàng viên Màu bánh |
+
+Trước đây: khách muốn bánh Candle màu khác phải nhắn Sales, Sales thêm tay món Chọn bánh màu vào đơn. Từ nay: khách tự chọn màu trên web, hệ thống tự thêm đúng món Chọn bánh màu của cỡ bánh đó vào đơn, kèm phụ phí.
+
+**Các bước**
+1. Khách mở bánh Candle, chọn cỡ: dưới ô cỡ có hàng Màu bánh. Màu sẵn của bánh được chọn sẵn, không phụ phí; màu khác ghi rõ số tiền cộng thêm.
+2. Khách đặt nhiều bánh thì ở bước Thông tin đơn hàng mỗi chiếc có hàng Màu bánh riêng, đổi được từng chiếc.
+3. Đơn về Pancake có một dòng Chọn bánh màu cho từng chiếc Candle, ngay cả màu sẵn 0 đ; ghi chú in của từng chiếc có chữ màu bánh.
+4. Biên nhận của khách ghi màu ở dòng của từng chiếc; màu có phụ phí là một dòng có giá.
+
+**Lưu ý**
+- Màu và phụ phí lấy từ danh mục món: các món tên Chọn bánh màu, kèm màu và cỡ. Thêm màu mới hay đổi phụ phí thì Thu mua tạo hoặc sửa món đó, đặt giá bán; web tự hiện, không cần sửa phần mềm.
+- Cỡ nào chưa có món màu sẵn giá 0 đ thì web chưa mở chọn màu cho cỡ đó; khách cần màu thì nhắn Zalo như cũ.
+- Chỉ bánh Candle có hàng Màu bánh. Bánh khác đặt như cũ.
+- Khách bấm Mua lại ở trang Thành viên thì giỏ giữ đúng màu của đơn cũ; màu đã ngừng bán thì về màu sẵn.
+
+## Đề xuất món mới và Kế toán tạo mã
+Từ khoá: món mới, tạo code, tạo mã món, code món mới, đề xuất món, BANU, nhóm Zalo tạo code
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Đề xuất món mới | [[Gửi Kế toán tạo mã]] |
+| Kế toán | Việc cần làm, dòng Món mới chờ mã | [[Duyệt và tạo mã]] |
+
+Thay nhóm Zalo "Tạo code món mới".
+
+**Người đề xuất**
+1. Bán hàng, mục Menu (hoặc Sản xuất, Khách hàng & Marketing), bấm ô [[Đề xuất món mới]], rồi [[＋ Đề xuất món mới]].
+2. Chụp ảnh, gõ tên, chọn Nhóm món, ghi quy cách nếu có.
+3. Ghi giá bán, chưa chắc thì bấm [[Dùng giá gợi ý]]. Ghi thành phần, bấm [[Gửi Kế toán tạo mã]].
+
+**Kế toán**
+1. Việc cần làm, chạm dòng Món mới chờ mã. Đổi nhóm nếu cần, xem Mã dự kiến.
+2. Bấm [[Duyệt và tạo mã]]: hệ thống cấp mã, đặt giá, gắn ảnh, báo Zalo.
+3. Bấm [[Đồng bộ mã này sang Pancake]], rồi [[Đưa lên web]] nếu bán trên web.
+4. Sai giá hay thiếu thông tin thì bấm [[Trả lại người đề xuất]] và ghi lý do.
+
+**Lưu ý**
+- Giá do người đề xuất chốt; Kế toán không sửa giá, sai thì Trả lại.
+- Báo "Đã có mã": dùng mã cũ, chắc là món khác thì bấm Vẫn tạo mã mới.
+- Nhóm chưa có tiền tố: Kế toán điền ô Tiền tố mã (2 đến 6 chữ in hoa) một lần.
+- Tin Zalo cho Bán hàng, Marketing không ghi giá; giá xem trên màn Đề xuất món mới.
+
+## Chat tư vấn khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
+Từ khoá: chat tư vấn khách, tin nhắn khách, inbox, Messenger, Instagram, Zalo OA, WhatsApp, trả lời khách, thay Pancake, trợ lý soạn, câu mẫu
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách (/chat-tu-van-khach) | [[Gửi]], [[Câu mẫu]], [[Gửi món]], [[Việc khác]] |
+
+Tin khách nhắn Facebook, Instagram, Zalo OA, WhatsApp về chung một danh sách. Sales trả lời ngay trong app.
+
+**Các bước**
+1. Phân hệ Bán hàng, bấm [[Chat tư vấn khách]]. Chip lọc theo trạng thái, kênh, khoảng ngày.
+2. Chạm một hội thoại, gõ rồi bấm [[Gửi]]. [[Câu mẫu]] chọn câu có sẵn, [[Gửi món]] gửi tên và giá món.
+3. Khung "Trợ lý soạn sẵn, chờ duyệt": [[Gửi]] nếu đúng, [[Sửa]] để sửa rồi gửi, [[Bỏ]] nếu không dùng.
+4. Chưa trả lời được ngay: [[Việc khác]], [[Hứa nhắn lại]], chọn giờ nhắc.
+5. Bấm tên khách để mở thẻ [[Thông tin]]: hạng, điểm Club, món hay mua, ghi chú nội bộ. Ô Nhịp mua có chip đỏ "Quá N ngày" khi khách quá nhịp (nên nhắn chăm sóc), xanh "Đúng nhịp" khi chưa tới.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Không nhắn được lúc này | Khách nhắn quá 24 giờ (Zalo 7 ngày). Chờ khách nhắn lại hoặc gọi điện |
+| Câu có số tài khoản ngân hàng | Bấm [[Gửi QR]] để gửi mã thanh toán của đơn |
+| Chưa bật nhận tin trên kênh này | Quản lý Sales bật kênh ở Cài đặt Chat tư vấn khách |
+
+**Lưu ý**
+- Không gõ số tài khoản vào tin: hệ thống chặn để giữ an toàn cho trang Facebook.
+- Pancake dùng song song tới hết mùa Giáng sinh; tin cũ trước lúc bật kênh xem ở Pancake.
+
+## Chat tư vấn khách: lên đơn và gửi QR thanh toán
+Từ khoá: lên đơn từ tin nhắn, tạo đơn, sổ địa chỉ khách, tra phí giao, GreenSM, gửi QR, hoa hồng Sales, Pancake POS
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách (/chat-tu-van-khach), thẻ Tạo đơn | [[Lên đơn]], [[Tra phí]], [[Lưu nháp]], [[Gửi QR]] |
+
+Lên đơn trong hội thoại: đơn vào Pancake POS như đơn tạo tay, rồi gửi khách mã QR của đơn.
+
+**Các bước**
+1. Trong hội thoại bấm [[Lên đơn]] (hoặc mở khách, chọn thẻ [[Tạo đơn]]).
+2. Bấm [[Thêm món]], tìm món theo tên, chọn số lượng.
+3. Chọn [[Giao tận nơi]] hoặc [[Nhận tại quầy]]. Giao: chọn địa chỉ trong sổ địa chỉ hoặc [[Thêm địa chỉ mới]]; người nhận khác người đặt thì gõ tên, số người nhận.
+4. Bấm [[Tra phí]] để lấy phí giao từ GreenSM, hoặc nhập tay.
+5. Chọn cửa hàng, ngày nhận, khung giờ, cách trả tiền, Sales chốt đơn (nhận hoa hồng).
+6. Chưa đủ thì [[Lưu nháp]] (hệ thống cũng tự lưu). Đủ rồi bấm [[Tạo đơn]].
+7. Bấm [[Gửi QR]] để gửi khách mã QR của đơn.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Chưa chọn cửa hàng làm và giao bánh | Chọn cửa hàng ở ô Cửa hàng |
+| Chọn địa chỉ giao trước | Chọn hoặc thêm địa chỉ trong sổ địa chỉ rồi bấm [[Tra phí]] |
+| Giảm giá phải có lý do | Ghi lý do ở ô Lý do giảm |
+| Số điện thoại người nhận chưa đúng dạng | Sửa số người nhận, hoặc tích Giao cho chính người đặt |
+
+**Lưu ý**
+- Bấm Tạo đơn hai lần không ra hai đơn.
+- Đổi điểm Club chưa có ở màn này: đổi trên Pancake như cũ.
+
+## Chat tư vấn khách: bật kênh và chọn cách trợ lý trả lời
+Từ khoá: cài đặt chat tư vấn khách, bật kênh, webhook Meta, trợ lý AI, chế độ trợ lý, giờ làm việc, câu hẹn ngoài giờ, sổ tay Sales, câu mẫu
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý Sales, quản trị hệ thống | Chat tư vấn khách (/chat-tu-van-khach), nút bánh răng | [[Lưu cài đặt]] |
+
+Mọi kênh và trợ lý mặc định TẮT. Quản trị hệ thống bật nhận tin từng kênh trên Desk; Quản lý Sales chọn cách trợ lý làm việc trong app.
+
+**Các bước**
+1. Quản trị hệ thống mở Desk, tìm Vagabond Cai Dat Hop Thu, tích Bật Chat tư vấn khách và Nhận tin của từng kênh. Chỉ tích Trả lời ... từ hệ thống khi Sales đã sẵn sàng trả lời trong app.
+2. Facebook và Instagram: dán Verify token Messenger và App Secret của ứng dụng Meta, rồi khai đường nhận tin của ứng dụng Meta trỏ về hệ thống.
+3. Zalo OA, WhatsApp dùng kết nối đang có.
+4. Quản lý Sales mở Chat tư vấn khách, bấm nút bánh răng: chọn chế độ trợ lý (chỉ soạn, Sales bấm Gửi là mặc định), nhóm tin quan trọng luôn chờ duyệt, giờ làm việc, câu hẹn ngoài giờ, sổ tay Sales. Bấm [[Lưu cài đặt]].
+5. Câu mẫu: trong sổ tay Sales, mỗi câu mở đầu bằng dòng "## Tên câu". Sales bấm [[Câu mẫu]] trong hội thoại sẽ thấy các câu này.
+
+**Lưu ý**
+- Trợ lý không bao giờ gửi câu có số tài khoản. Mặc định tin nhận đơn, khiếu nại, hoàn tiền, đơn trên 3 triệu và câu có giảm giá luôn chờ Sales duyệt; nhóm Giảm giá không tắt được.
+- Chưa bật Chat tư vấn khách thì đầu danh sách hiện thẻ "Chat tư vấn khách đang tắt"; Sales vẫn trả lời trên Pancake như cũ.
