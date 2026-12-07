@@ -25,9 +25,12 @@ NHOM_VAO = (
 		# v718 (chị Dung lập đúng bút toán mà tin vẫn nhắc): nói rõ bước gắn sao kê.
 		"Kế toán lập bút toán chuyển tiền ở Bút toán rồi bấm Gắn sao kê.",
 		re.compile(r"NOI\s*BO|CHUYEN\s*TIEN\s*TU\s*SHINHAN", re.I)),
-	("doi_tac", "Tiền đối tác về (Grab, ShopeeFood, OnePay, Xanh SM, beFood, Payoo)",
-		"Kế toán lập phiếu thu tiền đối tác, gắn ở Đối chiếu ngân hàng.",
-		re.compile(r"GRAB|SHOPEE|AIRPAY|ONEPAY|\bGSM\b|BEFOOD|BE\s*GROUP|PAYOO", re.I)),
+	# v728 (chị Dung 07/12/2026): thêm tiền máy quẹt thẻ Shinhan về ("Shinhan thanh toan cho MID ...").
+	# Trước bản này dòng đó rơi vào Chưa rõ nguồn. Việc cần làm đổi theo nút máy soạn bút toán.
+	("doi_tac", "Tiền đối tác về (Grab, ShopeeFood, OnePay, Xanh SM, beFood, Payoo, thẻ Shinhan)",
+		"Máy soạn sẵn bút toán: kế toán mở Sao kê chưa có chứng từ, kiểm rồi bấm Duyệt và ghi sổ.",
+		re.compile(r"GRAB|SHOPEE|AIRPAY|ONEPAY|\bGSM\b|XANH\s*SM|GREEN\s*SM|BEFOOD|BE\s*GROUP|PAYOO|"
+			r"SHINHAN\s*THANH\s*TOAN\s*CHO\s*MID", re.I)),
 	("pancake", "Khách chuyển cho đơn Pancake chưa có bill",
 		"Sales tạo bill hoặc gắn ở Đối soát chuyển khoản.",
 		re.compile(r"S\d+O\d+T", re.I)),
@@ -49,6 +52,42 @@ NHOM_RA = (
 )
 KHAC_VAO = ("khac", "Chưa rõ nguồn", "Kế toán xác định từng khoản; đã lập bút toán thì mở bút toán, bấm Gắn sao kê:")
 KHAC_RA = ("khac", "Chưa rõ nội dung", "Kế toán xác định từng khoản; đã lập bút toán thì mở bút toán, bấm Gắn sao kê:")
+
+
+# v728: đối tác của một dòng tiền vào, theo nội dung sao kê. Khoá trùng `can_tru_phi.DOI_TAC`
+# (một nguồn cho hình thức thanh toán của đối tác). Dòng nhóm đối tác mà không khớp mẫu nào
+# (beFood) thì máy không soạn bút toán. Mẫu đứng trước thắng.
+DOI_TAC_SAO_KE = (
+	("shinhan", re.compile(r"SHINHAN\s*THANH\s*TOAN\s*CHO\s*MID", re.I)),
+	("onepay", re.compile(r"ONEPAY", re.I)),
+	("payoo", re.compile(r"PAYOO", re.I)),
+	("grab", re.compile(r"GRAB", re.I)),
+	("shopee", re.compile(r"SHOPEE|AIRPAY", re.I)),
+	("greensm", re.compile(r"\bGSM\b|XANH\s*SM|GREEN\s*SM", re.I)),
+)
+
+
+def doi_tac_cua(mo_ta):
+	"""Khoá đối tác của một dòng tiền vào nhóm đối tác, hoặc None. THUẦN."""
+	if nhom_cua(mo_ta, NHOM_VAO) != "doi_tac":
+		return None
+	s = str(mo_ta or "")
+	for k, mau in DOI_TAC_SAO_KE:
+		if mau.search(s):
+			return k
+	return None
+
+
+def but_toan_doi_tac(tk_ngan_hang, tk_cho, tien):
+	"""Hai dòng bút toán máy soạn cho tiền đối tác về. THUẦN.
+
+	Nợ tài khoản ngân hàng nhận tiền, Có tài khoản chờ tiền về của hình thức thanh toán đối tác,
+	đúng số tiền còn chưa có chứng từ của dòng sao kê. Phí đối tác giữ lại không nằm ở đây: phần
+	đó ở lại tài khoản chờ tiền về tới khi cấn hoá đơn phí (Phí đối tác đã giữ lại)."""
+	tien = round(_f(tien))
+	if not tk_ngan_hang or not tk_cho or tien <= 0 or tk_ngan_hang == tk_cho:
+		return []
+	return [{"tk": tk_ngan_hang, "no": tien, "co": 0}, {"tk": tk_cho, "no": 0, "co": tien}]
 
 
 def _f(x):
@@ -151,17 +190,31 @@ def _ten_nhom(chieu):
 	return bang, ten
 
 
-def dong_man(g, chieu, tien_con, nhan_tk=None):
+def dong_man(g, chieu, tien_con, nhan_tk=None, tk_cho=None):
 	"""Một dòng của màn, từ một khoản do sao_ke_cho đọc. THUẦN.
 
-	nhan_tk: {Bank Account: (nhãn gọn, tài khoản sổ cái)}."""
+	nhan_tk: {Bank Account: (nhãn gọn, tài khoản sổ cái)}.
+	tk_cho (v728): {khoá đối tác: (tài khoản chờ tiền về, nhãn tài khoản, tên hình thức)}; đối tác
+	chưa khai tài khoản thì không có khoá. Dòng tiền vào của đối tác có tài khoản chờ thì
+	may_soan = 1 và mang sẵn hai dòng bút toán máy soạn."""
 	bang, ten = _ten_nhom(chieu)
 	k = nhom_cua(g.get("mo_ta"), bang)
 	nh = (nhan_tk or {}).get(g.get("tk")) or ("Tài khoản công ty", "")
-	return {"name": g.get("ten"), "chieu": chieu, "tien": _f(tien_con), "ngay": str(g.get("ngay") or "")[:10],
+	ra = {"name": g.get("ten"), "chieu": chieu, "tien": _f(tien_con), "ngay": str(g.get("ngay") or "")[:10],
 		"mo_ta": re.sub(r"\s+", " ", str(g.get("mo_ta") or "")).strip(), "nhom": k, "ten_nhom": ten[k][0], "viec": ten[k][1],
 		"nhan_ngan_hang": nh[0], "tk": nh[1], "bank_account": g.get("tk") or "",
-		"but_toan_duoc": 1 if k in NHOM_BUT_TOAN and nh[1] else 0}
+		"but_toan_duoc": 1 if k in NHOM_BUT_TOAN and nh[1] else 0,
+		"doi_tac": "", "hinh_thuc": "", "may_soan": 0, "soan": []}
+	dt = doi_tac_cua(g.get("mo_ta")) if chieu == "vao" else None
+	if dt:
+		ra["doi_tac"] = dt
+		cho = (tk_cho or {}).get(dt)
+		ra["hinh_thuc"] = cho[2] if cho else ""
+		soan = but_toan_doi_tac(nh[1], cho[0], tien_con) if cho else []
+		if soan:
+			soan[0]["nhan"], soan[1]["nhan"] = nh[0], cho[1]
+			ra["may_soan"], ra["soan"] = 1, soan
+	return ra
 
 
 def _khop_tim(d, tu_khoa):
@@ -207,4 +260,25 @@ def loc_man(ds, chieu="", nhom="", so_ngay=0, tu_khoa="", hom_nay=""):
 		"dem_nhom": sorted((dem_nhom[k] for k in thu_tu), key=lambda x: (x["ma"] == "khac", -x["so"], x["ten"])),
 		"tong": {"vao": sum(_f(d["tien"]) for d in rows if d["chieu"] == "vao"),
 			"ra": sum(_f(d["tien"]) for d in rows if d["chieu"] == "ra")},
-		"so_dong": len(rows), "so_ngay": n}
+		"so_dong": len(rows), "so_ngay": n,
+		# v728: các khoản máy soạn sẵn trong ĐÚNG bộ lọc đang xem, cho nút duyệt cả loạt.
+		"may_soan": {"so": sum(1 for d in rows if d.get("may_soan")),
+			"tien": sum(_f(d["tien"]) for d in rows if d.get("may_soan"))}}
+
+
+def goi_y_phieu_hd(phieu, tien, mo_ta):
+	"""Phiếu thanh toán hợp đồng còn chờ thu có thể là chủ của khoản tiền cọc này (v728). THUẦN.
+
+	phieu: [{"name","ma_sach","con"}], ma_sach là mã hợp đồng đã rút gọn (thu_hop_dong.sach_ma_hd),
+	con là số còn phải thu của phiếu. Khớp khi nội dung sao kê mang mã hợp đồng, hoặc số còn phải
+	thu bằng đúng số tiền (lệch dưới 1 đ). Mã trong nội dung đứng trước; chỉ gợi ý, kế toán chọn."""
+	nd = re.sub(r"[^A-Z0-9]", "", str(mo_ta or "").upper())
+	t = _f(tien)
+	ra = []
+	for p in phieu or []:
+		co_ma = bool(p.get("ma_sach")) and len(p["ma_sach"]) >= 4 and p["ma_sach"] in nd
+		dung_tien = abs(_f(p.get("con")) - t) < 1
+		if co_ma or dung_tien:
+			ra.append(dict(p, co_ma=1 if co_ma else 0, dung_tien=1 if dung_tien else 0))
+	ra.sort(key=lambda p: (-p["co_ma"], -p["dung_tien"], str(p.get("name"))))
+	return ra

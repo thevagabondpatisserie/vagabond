@@ -200,6 +200,12 @@ def _kiem(quyen, viec):
 		frappe.throw("Tài khoản của bạn không có quyền %s." % viec)
 
 
+def loai_ben(kieu):
+	"""THUAN: tai khoan cong no thi dong phai chon ai: phai thu (131) la khach hang, phai tra (331) la
+	nha cung cap. Tai khoan khac khong chon. Mot nguon cho may chu ghi so va o chon tren man (v729)."""
+	return {"Receivable": "Customer", "Payable": "Supplier"}.get(kieu or "", "")
+
+
 def nhan_tk(so, ten):
 	"""THUAN: nhan tai khoan kem so hieu, vi du "331 - Phai tra cho nguoi ban".
 
@@ -254,6 +260,7 @@ def danh_sach_mau():
 				"nhan": d["nhan"],
 				"tu_tinh": cint(d.get("tu_tinh")),
 				"can_ben": 1 if tk and tk.get("account_type") in ("Receivable", "Payable") else 0,
+				"loai_ben": loai_ben(tk.get("account_type") if tk else None),
 			})
 		ra.append({
 			"k": m["k"], "ten": m["ten"], "icon": m["icon"], "mo_ta": m["mo_ta"],
@@ -283,6 +290,17 @@ def _tk_ngan_hang_cty(cty):
 
 
 @frappe.whitelist()
+def tim_ncc(tu_khoa=""):
+	"""v729: danh mục nhà cung cấp đang dùng cho ô chọn của dòng 331 trên màn Lập bút toán."""
+	_kiem(QUYEN_LAP, "lập bút toán")
+	from vagabond.gom_mua import loc_ncc
+
+	ds = frappe.get_all("Supplier", filters={"disabled": 0}, fields=["name", "supplier_name", "tax_id"],
+		order_by="supplier_name asc", limit_page_length=0)
+	return {"ds": loc_ncc(ds, tu_khoa)}
+
+
+@frappe.whitelist()
 def tim_tai_khoan(tu_khoa="", so_dong=40):
 	"""Goi y tai khoan de go tay. Chi tra ve tai khoan chi tiet, khong nhom."""
 	_kiem(QUYEN_XEM, "tra cứu tài khoản")
@@ -304,6 +322,7 @@ def tim_tai_khoan(tu_khoa="", so_dong=40):
 				"ma": x["name"], "ten": nhan_tk(x.get("account_number"), x["account_name"]),
 				"kieu": x["account_type"] or "", "loai": x["root_type"] or "",
 				"can_ben": 1 if x["account_type"] in ("Receivable", "Payable") else 0,
+				"loai_ben": loai_ben(x["account_type"]),
 			}
 			for x in ds
 		]
@@ -558,12 +577,13 @@ def tao(dong, ngay=None, dien_giai=None, mau=None, ghi_so=0):
 		}
 		kieu = frappe.db.get_value("Account", tk, "account_type")
 		if kieu in ("Receivable", "Payable"):
-			bl = x.get("ben_loai") or ("Customer" if kieu == "Receivable" else "Supplier")
+			bl = x.get("ben_loai") or loai_ben(kieu)
+			ai = "khách hàng" if bl == "Customer" else "nhà cung cấp"
 			if not x.get("ben"):
-				frappe.throw(
-					"Tài khoản %s là tài khoản công nợ, phải chọn %s."
-					% (tk, "khách hàng" if kieu == "Receivable" else "nhà cung cấp")
-				)
+				frappe.throw("Tài khoản %s là tài khoản công nợ, phải chọn %s." % (tk, ai))
+			# v729: mã chọn từ ô tìm vẫn kiểm lại ở máy chủ (luật mã danh mục, loại 12).
+			if bl not in ("Customer", "Supplier", "Employee", "Shareholder") or not frappe.db.exists(bl, x.get("ben")):
+				frappe.throw("Không thấy %s %s. Bấm ô chọn %s của dòng %s để chọn lại." % (ai, x.get("ben"), ai, tk))
 			hang["party_type"] = bl
 			hang["party"] = x.get("ben")
 		d.append("accounts", hang)

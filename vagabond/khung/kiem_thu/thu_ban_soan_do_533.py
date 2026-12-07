@@ -49,6 +49,7 @@ MAN_LAP_PHIEU = [
 	"scrDuChiXem",  # v653: dự chi công nợ, số trả Uyên sửa trước khi bấm Lưu
 	"scrDuChiThem", "scrLichChi",  # v654 Codex #561: form Thêm dự chi, Lịch chi hằng tháng
 	"scrDxSua",  # v656: phiếu đề xuất công thức (bánh mới, điều chỉnh)
+	"scrSaoKeChoTraTruoc",  # v728 Codex #670: ghi tiền khách trả trước từ dòng sao kê (21, trước 48)
 ]
 # Man lap phieu nam o phan SAU 48, duoc duyet tung ten (v600 Codex #486).
 # So phan 00-47 da het cho, ma man Phieu tinh gia thu thuoc 53-gia-von-tam.js.

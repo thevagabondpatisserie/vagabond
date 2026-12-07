@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v733
+- Duyệt bút toán máy soạn cho tiền đối tác về
+- Ghi tiền khách trả trước (cọc) từ sao kê
+- Lập bút toán tay theo định khoản mẫu
+
 ## v732
 - Đề xuất món mới và Kế toán tạo mã
 
