@@ -1,0 +1,1349 @@
+/* ==================== 95. Hộp thư khách (v729) ====================
+
+   Anh Việt giao 06/12/2026, duyệt đủ 9 bản vẽ 07/12/2026: Sales trả lời khách
+   Facebook, Instagram, Zalo OA, WhatsApp ngay trong app, xem tổng quan khách
+   và lên đơn cạnh hội thoại. Thay Pancake dần, giữ Pancake qua Noel.
+
+   Màn:
+     scrHopThu          danh sách hội thoại (máy rộng từ 1100 px: ba cột)
+     scrHoiThoai(ht)    một hội thoại, câu trợ lý soạn, ô soạn tin
+     scrKhachHt(ht, n)  thẻ Thông tin (n = 0) và Tạo đơn (n = 1)
+     scrGiaiDoanKhach   phễu giai đoạn và việc cần làm hôm nay
+     scrCaiDatTroLy     chế độ trợ lý, tin quan trọng, giờ làm, sổ tay Sales
+
+   Luật của màn này (máy chủ chặn lại lần nữa, đây chỉ là chỗ hiện):
+     - không bao giờ gõ số tài khoản ngân hàng vào chat: khách trả bằng mã QR
+       của đúng đơn (nút Gửi QR); máy chủ chặn câu có dãy số giống số tài khoản;
+     - hết cửa sổ nhắn của kênh thì khoá ô soạn, bảo Sales gọi hoặc nhắn Zalo;
+     - mỗi lần bấm Gửi mang một khoá gửi, bấm hai lần chỉ đi một tin.
+   Số đếm, tổng tiền, trạng thái đều do máy chủ tính; màn chỉ hiện. */
+
+var HTK_M = 'vagabond.hop_thu_khach.', HTK_D = 'vagabond.hop_thu_don.', HTK_T = 'vagabond.hop_thu_tro_ly.';
+var HTK_TEN_KENH = { facebook: 'Facebook', instagram: 'Instagram', zalo: 'Zalo', whatsapp: 'WhatsApp' };
+var HTK_LOGO = {
+  facebook: '/assets/vagabond/images/kenh-mxh/facebook.svg',
+  instagram: '/assets/vagabond/images/kenh-mxh/instagram.svg',
+  zalo: '/assets/vagabond/web_order/logo-kenh/zalo.png',
+  whatsapp: '/assets/vagabond/images/kenh-mxh/whatsapp.svg'
+};
+/* Bộ lọc danh sách, giữ khi quay lại màn. */
+var HTK_LOC = { tt: '', kenh: '', so_ngay: 1, tim: '', giai_doan: '' };
+var HTK_GD = { kenh: '', so_ngay: 7 };
+var HTK_MAY = 1100;
+
+function htkIc(ten, co) { return typeof uiBSvg === 'function' ? uiBSvg(ten, co || 18) : ''; }
+function htkLogo(k, co) {
+  co = co || 18;
+  return HTK_LOGO[k] ? '<img class="hk-lg" src="' + HTK_LOGO[k] + '" alt="' + h(HTK_TEN_KENH[k] || '') + '" width="' + co + '" height="' + co + '">' : '';
+}
+function htkChu(ten) {
+  var w = String(ten || '').replace(/^(chị|anh|cô|chú|bạn|em|ms\.?|mr\.?|mrs\.?)\s+/i, '').trim().split(/\s+/).filter(Boolean);
+  if (!w.length) return '?';
+  var a = w.length > 1 ? w[w.length - 2].charAt(0) + w[w.length - 1].charAt(0) : w[0].slice(0, 2);
+  return a.toUpperCase();
+}
+function htkAv(r, co) {
+  co = co || 46;
+  var ruot = r.anh_dai_dien ? '<img src="' + h(r.anh_dai_dien) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : h(htkChu(r.ten_hien));
+  return '<div class="hk-av" style="width:' + co + 'px;height:' + co + 'px;flex-basis:' + co + 'px">' + ruot +
+    (r.kenh ? '<span class="k">' + htkLogo(r.kenh, 14) + '</span>' : '') + '</div>';
+}
+function htkTt(mau, chu, ic) { return '<span class="hk-tt ' + mau + '">' + (ic ? htkIc(ic, 14) : '') + h(chu) + '</span>'; }
+/* Giờ của site (Việt Nam), máy chủ trả chuỗi 'YYYY-MM-DD HH:MM:SS'. */
+function htkNgay(s) {
+  if (!s) return null;
+  var m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?/);
+  if (!m) return null;
+  return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+}
+function htkLuc(s) {
+  var d = htkNgay(s);
+  if (!d) return '';
+  var giay = (Date.now() - d.getTime()) / 1000;
+  if (giay < 60) return 'Vừa xong';
+  if (giay < 3600) return Math.floor(giay / 60) + ' phút';
+  var nay = new Date(); nay.setHours(0, 0, 0, 0);
+  if (d >= nay) return Math.floor(giay / 3600) + ' giờ';
+  var qua = new Date(nay.getTime() - 86400000);
+  if (d >= qua) return 'Hôm qua';
+  return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2);
+}
+function htkGio(s) {
+  var d = htkNgay(s);
+  if (!d) return '';
+  var nay = new Date(); nay.setHours(0, 0, 0, 0);
+  var g = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  return d >= nay ? g : ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + ' ' + g;
+}
+function htkNgayVn(s) {
+  var d = htkNgay(s);
+  return d ? ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear() : '';
+}
+function htkLoi(e) { return (e && e.message) || 'Chưa làm được, thử lại sau ít phút.'; }
+function htkKhoa() { return 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
+function htkRong() { return (window.innerWidth || 390) >= HTK_MAY; }
+
+/* ---------- CSS: tiền tố hk- để không đụng lớp của màn khác ---------- */
+function htkCss() {
+  if (document.getElementById('hkCss')) return;
+  var st = document.createElement('style'); st.id = 'hkCss';
+  st.textContent = [
+    '.hk-lg{width:18px;height:18px;object-fit:contain;flex:none;vertical-align:middle}',
+    '.hk-tom{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:12px}',
+    '.hk-tom button{min-width:0;min-height:72px;border:1px solid var(--ui-line,#e4e7ec);border-radius:18px;background:rgba(255,255,255,.75);padding:8px 6px;text-align:center;color:var(--ui-ink,#121619);cursor:pointer}',
+    '.hk-tom button.on{border-color:var(--ui-ink,#121619);box-shadow:inset 0 0 0 1px var(--ui-ink,#121619)}',
+    '.hk-tom b{display:block;font-size:28px;font-weight:700;line-height:1.05}',
+    '.hk-tom span{display:block;font-size:13px;color:var(--ui-text-2,#5a6070);margin-top:2px}',
+    '.hk-tom .do b{color:var(--ui-loi,#c0392b)}.hk-tom .va b{color:var(--ui-cho,#b7791f)}',
+    '.hk-tim{display:flex;align-items:center;gap:8px;min-height:48px;border:1px solid var(--ui-line,#e4e7ec);border-radius:18px;background:#fff;padding:0 14px;margin:0 0 8px;color:var(--ui-text-3,#8a90a0)}',
+    '.hk-tim input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:15px;height:46px;color:var(--ui-ink,#121619)}',
+    '.hk-hang{display:flex;flex-wrap:nowrap;gap:8px;padding:0 12px 8px;margin:0 -12px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}',
+    '.hk-hang::-webkit-scrollbar{display:none}',
+    '.hk-hang .chip{flex:0 0 auto}',
+    /* Máy có chuột: hàng chip xuống dòng thay vì cuộn ngang (chuột không lướt ngang được, Felix báo 07/12/2026). */
+    '@media (hover:hover) and (pointer:fine){.hk-hang{flex-wrap:wrap;overflow:visible;margin:0;padding:0 0 8px}}',
+    '.hk-hang .chip,.hk-wrap .chip{min-height:44px;display:inline-flex;align-items:center;gap:6px;font-size:14px}',
+    '.hk-hang .chip b{font-weight:600;opacity:.7}',
+    '.hk-hang .chip[disabled],.hk-wrap .chip[disabled]{opacity:.45;cursor:not-allowed}',
+    '.hk-d{display:flex;gap:12px;padding:12px 14px;border-bottom:1px solid var(--ui-line,#eef0f3);min-height:44px;cursor:pointer;align-items:flex-start}',
+    '.hk-d:last-child{border-bottom:0}.hk-d.chon{background:rgba(79,219,242,.16)}',
+    '.hk-av{position:relative;border-radius:50%;background:#E3EEF0;color:var(--ui-robin-text,#0b7c93);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex:none}',
+    '.hk-av>img{width:100%;height:100%;border-radius:50%;object-fit:cover}',
+    '.hk-av .k{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px var(--ui-line,#e4e7ec)}',
+    '.hk-av .k img{width:14px;height:14px}',
+    '.hk-t{flex:1;min-width:0}',
+    '.hk-t .n{display:flex;justify-content:space-between;gap:8px;font-size:15px;font-weight:600;color:var(--ui-ink,#121619)}',
+    '.hk-t .n span{min-width:0;overflow-wrap:anywhere}',
+    '.hk-t .n i{font-style:normal;font-weight:400;font-size:13px;color:var(--ui-text-3,#8a90a0);flex:0 0 auto}',
+    '.hk-t .p{font-size:13px;color:var(--ui-text-2,#5a6070);margin:2px 0 6px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}',
+    '.hk-t .p.dam{color:var(--ui-ink,#121619);font-weight:600}',
+    '.hk-c{display:flex;flex-wrap:wrap;gap:6px}',
+    '.hk-tt{white-space:nowrap;display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;line-height:1;padding:6px 10px;border-radius:999px;border:1px solid transparent}',
+    '.hk-tt.do{color:var(--ui-loi,#c0392b);background:#FBEAE6}.hk-tt.va{color:var(--ui-cho,#9a6700);background:#FBF0DD}',
+    '.hk-tt.xa{color:var(--ui-xong,#12804a);background:#E2F3EA}.hk-tt.xm{color:#4a5058;background:#ECECEA}',
+    '.hk-tt.vi{color:var(--ui-text-2,#5a6070);background:transparent;border-color:var(--ui-line,#e4e7ec)}',
+    '.hk-tt.ai{color:var(--ui-midnight,#3b3b9a);background:#E9E9F7}',
+    '.hk-tb{padding:14px 16px;font-size:15px;line-height:1.5;color:var(--ui-text-2,#5a6070)}',
+    '.hk-tb b{color:var(--ui-ink,#121619)}',
+    '.hk-tb.loi{color:var(--ui-loi,#c0392b)}',
+    '.hk-dai{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 2px 12px}',
+    '.hk-dai .ten{font-size:15px;font-weight:600}',
+    '.hk-dai button.hk-tt{cursor:pointer;min-height:44px;padding:0 12px}',
+    '.hk-bb{max-width:82%;padding:10px 14px;border-radius:18px;font-size:15px;line-height:1.45;margin:0 0 4px;overflow-wrap:anywhere;white-space:pre-wrap}',
+    '.hk-bb.k{background:#fff;border:1px solid var(--ui-line,#e4e7ec);color:var(--ui-ink,#121619);border-bottom-left-radius:6px}',
+    '.hk-bb.t{background:var(--ui-ink,#121619);color:#fff;margin-left:auto;border-bottom-right-radius:6px}',
+    '.hk-bb.loi{background:#FBEAE6;color:var(--ui-loi,#c0392b);border:1px solid #f2c4b9}',
+    '.hk-bb img{display:block;max-width:220px;max-height:260px;border-radius:12px}',
+    '.hk-bg{font-size:13px;color:var(--ui-text-3,#8a90a0);margin:0 4px 12px}',
+    '.hk-bg.p{text-align:right}',
+    '.hk-goi{border:1.5px solid var(--ui-midnight,#3b3b9a);border-radius:22px;background:#F4F4FC;padding:12px 14px 14px;margin:8px 0 12px}',
+    '.hk-goi .h{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ui-midnight,#3b3b9a);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}',
+    '.hk-goi .nd{font-size:15px;line-height:1.45;color:var(--ui-ink,#121619);white-space:pre-wrap;overflow-wrap:anywhere}',
+    '.hk-goi .ng{font-size:13px;color:var(--ui-text-3,#8a90a0);margin:8px 0 12px}',
+    '.hk-goi .nu{display:flex;gap:8px;flex-wrap:wrap}',
+    '.hk-nb{min-height:44px;border-radius:999px;padding:0 16px;font-size:15px;font-weight:600;border:1px solid var(--ui-ink,#121619);background:transparent;color:var(--ui-ink,#121619);display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}',
+    '.hk-nb.c{background:var(--ui-ink,#121619);color:#fff;flex:1}',
+    '.hk-nb.d{border-color:var(--ui-line,#d0d5dd);color:var(--ui-text-2,#5a6070)}',
+    '.hk-nb[disabled]{opacity:.5;cursor:not-allowed}',
+    '.hk-soan{position:sticky;bottom:0;z-index:2;padding:8px 0 12px;background:var(--ui-bar-solid,#f6f7f9);border-top:1px solid var(--ui-line,#e4e7ec);margin-top:8px}',
+    '.hk-soan .viec{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}',
+    '.hk-soan .viec .chip{min-height:44px;padding:0 4px;font-size:13px;font-weight:600;justify-content:center;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}',
+    '.hk-soan .o{display:flex;gap:8px;align-items:flex-end}',
+    '.hk-soan textarea{flex:1;min-height:48px;max-height:160px;border:1px solid var(--ui-line,#d0d5dd);border-radius:22px;background:#fff;padding:12px 16px;font-size:15px;line-height:1.4;resize:none;font-family:inherit}',
+    '.hk-soan .gui{width:48px;height:48px;border-radius:50%;border:0;background:var(--ui-ink,#121619);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;font-size:20px}',
+    '.hk-soan .gui[disabled]{opacity:.4;cursor:not-allowed}',
+    '.hk-soan .nhac{font-size:13px;color:var(--ui-text-2,#5a6070);margin:0 0 8px;line-height:1.4}',
+    '.hk-soan .nhac.do{color:var(--ui-loi,#c0392b)}',
+    '.hk-sua{font-size:13px;color:var(--ui-midnight,#3b3b9a);margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}',
+    '.hk-tab{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:999px;background:rgba(18,22,25,.06);margin:0 0 12px}',
+    '.hk-tab button{min-height:44px;border:0;border-radius:999px;background:transparent;font-size:15px;font-weight:600;color:var(--ui-text-2,#5a6070);display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}',
+    '.hk-tab button.on{background:#fff;color:var(--ui-ink,#121619);box-shadow:0 1px 4px rgba(18,22,25,.12)}',
+    '.hk-hs{display:flex;gap:12px;align-items:center;padding:16px}',
+    '.hk-hs b.ten{font-size:17px;display:block}.hk-hs .phu{font-size:13px;color:var(--ui-text-2,#5a6070)}',
+    '.hk-o3{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--ui-line,#eef0f3)}',
+    '.hk-o3 div{padding:10px 6px;text-align:center;border-right:1px solid var(--ui-line,#eef0f3);min-width:0}.hk-o3 div:last-child{border-right:0}',
+    '.hk-o3 b{display:block;font-size:15px;overflow-wrap:anywhere}.hk-o3 span{font-size:13px;color:var(--ui-text-3,#8a90a0)}',
+    '.hk-hang2{padding:12px 16px 14px;border-top:1px solid var(--ui-line,#eef0f3)}',
+    '.hk-hang2 .hb{height:8px;border-radius:999px;background:rgba(18,22,25,.08);overflow:hidden;margin-bottom:6px}',
+    '.hk-hang2 .hb i{display:block;height:100%;background:var(--ui-xong,#12a150);border-radius:999px}',
+    '.hk-hang2 span{font-size:13px;color:var(--ui-text-2,#5a6070)}',
+    '.hk-th{display:grid;grid-template-columns:118px 1fr auto;column-gap:8px;align-items:center;min-height:40px;padding:0 16px}',
+    '.hk-th span{font-size:13px;color:var(--ui-text-2,#5a6070)}',
+    '.hk-th i{display:block;height:14px;border-radius:999px;background:var(--ui-robin,#4fdbf2);min-width:4px}',
+    '.hk-th b{font-size:13px;white-space:nowrap}',
+    '.hk-th small{font-size:13px;color:var(--ui-text-3,#8a90a0);grid-column:2/4;margin:-4px 0 4px;text-align:right}',
+    '.hk-g{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--ui-line,#eef0f3);min-height:56px}',
+    '.hk-g:last-child{border-bottom:0}',
+    '.hk-g.bam{cursor:pointer}',
+    '.hk-g .g{flex:1;min-width:0}.hk-g .g b{display:block;font-size:15px;font-weight:600;line-height:1.35}',
+    '.hk-g .g span{display:block;font-size:13px;color:var(--ui-text-2,#5a6070);line-height:1.4}',
+    '.hk-g .ph{font-size:15px;font-weight:600;white-space:nowrap}',
+    '.hk-g .mt{color:var(--ui-text-3,#8a90a0);flex:none}',
+    '.hk-g .imm{width:46px;height:46px;border-radius:12px;flex:none;object-fit:cover}',
+    '.hk-am{width:46px;height:46px;flex:0 0 46px;border-radius:14px;background:#E3EEF0;color:var(--ui-robin-text,#0b7c93);display:flex;align-items:center;justify-content:center}',
+    '.hk-wrap{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px}',
+    '.hk-gc{padding:12px 16px;font-size:15px;line-height:1.5;color:var(--ui-ink,#121619);white-space:pre-wrap;overflow-wrap:anywhere;border-bottom:1px solid var(--ui-line,#eef0f3)}',
+    '.hk-gc small{display:block;font-size:13px;color:var(--ui-text-3,#8a90a0);margin-top:4px}',
+    '.hk-nh{font-size:13px;color:var(--ui-text-3,#8a90a0);padding:4px 16px 12px;line-height:1.45}',
+    '.hk-sl{display:inline-flex;align-items:center;border:1px solid var(--ui-line,#d0d5dd);border-radius:999px;background:#fff;flex:none}',
+    '.hk-sl button{width:44px;height:44px;border:0;background:transparent;font-size:20px;color:var(--ui-ink,#121619);cursor:pointer}',
+    '.hk-sl b{min-width:24px;text-align:center;font-size:15px}',
+    '.hk-kv{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--ui-line,#eef0f3);font-size:15px;min-height:44px;align-items:center}',
+    '.hk-kv:last-child{border-bottom:0}.hk-kv span{color:var(--ui-text-2,#5a6070)}.hk-kv b{font-weight:600;text-align:right}',
+    '.hk-o{padding:8px 16px}',
+    '.hk-o label{display:block;font-size:13px;color:var(--ui-text-2,#5a6070);margin:0 0 4px}',
+    '.hk-o input,.hk-o textarea,.hk-o select{width:100%;box-sizing:border-box;min-height:46px;border:1px solid var(--ui-line,#d0d5dd);border-radius:12px;padding:10px 12px;font-size:15px;font-family:inherit;background:#fff}',
+    '.hk-o2{display:grid;grid-template-columns:1fr 1fr;gap:0}',
+    '.hk-tong{display:flex;justify-content:space-between;align-items:baseline;padding:14px 16px;font-size:17px;font-weight:700}',
+    '.hk-tong b{font-size:24px;font-weight:700}',
+    '.hk-thieu{margin:0 16px 12px;padding:10px 12px;border-radius:12px;background:#FBF0DD;color:#7a5200;font-size:13px;line-height:1.5}',
+    '.hk-cd{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--ui-line,#eef0f3);align-items:flex-start;min-height:44px;cursor:pointer}',
+    '.hk-cd:last-child{border-bottom:0}',
+    '.hk-cd .r{width:24px;height:24px;flex:0 0 24px;border-radius:50%;border:2px solid #AEB4B8;margin-top:2px;box-sizing:border-box}',
+    '.hk-cd.on{background:rgba(79,219,242,.14)}.hk-cd.on .r{border:7px solid var(--ui-ink,#121619)}',
+    '.hk-cd b{display:block;font-size:15px;font-weight:600}.hk-cd span{display:block;font-size:13px;color:var(--ui-text-2,#5a6070);line-height:1.45;margin-top:2px}',
+    '.hk-ct{width:52px;height:44px;flex:0 0 52px;display:flex;align-items:center;cursor:pointer;border:0;background:transparent;padding:0}',
+    '.hk-ct i{display:block;width:52px;height:32px;border-radius:999px;background:#C9CED1;position:relative}',
+    '.hk-ct i:after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .15s}',
+    '.hk-ct.on i{background:var(--ui-xong,#12a150)}.hk-ct.on i:after{left:23px}',
+    '.hk-ct[disabled]{opacity:.45;cursor:not-allowed}',
+    '.hk-pheu{padding:8px 16px 12px}',
+    '.hk-pheu .h{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}',
+    '.hk-pheu .h span{flex:0 0 112px;font-size:13px;color:var(--ui-text-2,#5a6070)}',
+    '.hk-pheu .h i{display:block;height:20px;border-radius:999px;background:var(--ui-robin,#4fdbf2);min-width:4px}',
+    '.hk-pheu .h b{font-size:15px;margin-left:4px;white-space:nowrap}',
+    '.hk-dtg{display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border-bottom:1px solid var(--ui-line,#eef0f3)}',
+    '.hk-dtg .dn{flex:0 0 52px;font-size:13px;color:var(--ui-text-3,#8a90a0);padding-top:2px}',
+    '.hk-dtg .db{flex:0 0 32px;height:32px;border-radius:50%;background:#E3EEF0;color:var(--ui-robin-text,#0b7c93);display:flex;align-items:center;justify-content:center}',
+    '.hk-dtg .dt{flex:1;min-width:0}.hk-dtg .dt b{display:block;font-size:15px;font-weight:600}',
+    '.hk-dtg .dt span{display:block;font-size:13px;color:var(--ui-text-2,#5a6070);line-height:1.4;overflow-wrap:anywhere}',
+    '.hk-dtg .ph{font-size:13px;white-space:nowrap}',
+    '.hk-buoc .b{cursor:pointer;min-height:44px}','.hk-buoc .so{font-weight:700!important;color:#4a5058!important}','.hk-buoc .xong .so,.hk-buoc .dang .so{color:#fff!important}',
+    '.hk-buoc .t{font-size:13px;text-align:center;margin-top:4px}',
+    '.hk-m3{display:grid;grid-template-columns:360px minmax(0,1fr) 400px;gap:12px;height:calc(100vh - 96px);height:calc(100dvh - 96px)}',
+    '.hk-m3>div{min-height:0;overflow-y:auto;overscroll-behavior:contain}',
+    '.hk-m3 .hk-bb{max-width:72%}',
+    /* Cột trái máy rộng: số đếm đã có trên chip, bỏ thẻ tóm tắt và tên kênh (còn logo) cho danh sách lên màn đầu. */
+    '.hk-m3 #hkC1 .hk-tomw,.hk-m3 #hkC1 .hk-kt{display:none}',
+    '.hk-m3 .hk-soan{background:var(--ui-bar-solid,#f6f7f9)}',
+    '.hk-shf{padding:8px 0 calc(env(safe-area-inset-bottom,0px) + 12px)}',
+    '.hk-shf .btn{margin:8px 16px 0;width:calc(100% - 32px)}',
+    '@media (max-width:420px){.hk-soan .viec .chip svg{display:none}}',
+    '@media (max-width:400px){.hk-th{grid-template-columns:100px 1fr auto}.hk-pheu .h span{flex-basis:96px}}'
+  ].join('\n');
+  document.head.appendChild(st);
+}
+
+/* Hộp nổi dưới đáy dùng chung cho các sheet có nội dung riêng (sổ địa chỉ,
+   tìm món, tìm khách). Trả {box, dong}. */
+function htkSheet(tieuDe, than) {
+  var ov = document.createElement('div'); ov.className = 'sh';
+  var box = document.createElement('div'); box.className = 'shb';
+  box.innerHTML = '<div class="shh"><b>' + h(tieuDe) + '</b><div class="x" role="button" tabindex="0" aria-label="Đóng" data-phim="1">&times;</div></div>' +
+    '<div class="hk-shb" style="overflow-y:auto;max-height:78vh">' + than + '</div>';
+  ov.appendChild(box); document.body.appendChild(ov);
+  function dong() { ov.remove(); }
+  ov.onclick = function (e) { if (e.target === ov) dong(); };
+  box.querySelector('.x').onclick = dong;
+  return { box: box, dong: dong };
+}
+
+/* Sheet tìm có hỏi máy chủ mỗi lần gõ (món, khách). o: {tieuDe, goiY, hoi(q) -> Promise[], dong(x) -> html, chon(x)}. */
+function htkSheetTim(o) {
+  var s = htkSheet(o.tieuDe, '<div style="padding:10px 14px 4px"><input class="nt" placeholder="' + h(o.goiY || 'Tìm nhanh...') + '" style="height:46px;padding:0 12px;width:100%;box-sizing:border-box"></div><div class="shl" role="listbox"></div>');
+  var inp = s.box.querySelector('input'), lst = s.box.querySelector('.shl');
+  var ds = [], luot = 0, hen = null;
+  async function nap(q) {
+    var n = ++luot;
+    lst.innerHTML = '<div class="hk-tb">Đang tìm...</div>';
+    try {
+      var r = await o.hoi(q);
+      if (n !== luot) return;
+      ds = r || [];
+      lst.innerHTML = ds.length ? ds.map(function (x, i) {
+        return '<div class="shi" role="option" tabindex="0" data-phim="1" data-i="' + i + '">' + o.dong(x) + '</div>';
+      }).join('') : '<div class="hk-tb">' + h(o.rong || 'Không tìm thấy. Gõ tên khác.') + '</div>';
+    } catch (e) {
+      if (n !== luot) return;
+      lst.innerHTML = '<div class="hk-tb loi">Chưa tìm được: ' + h(htkLoi(e)) + '</div>';
+    }
+  }
+  inp.oninput = function () { clearTimeout(hen); hen = setTimeout(function () { nap(inp.value.trim()); }, 300); };
+  lst.onclick = function (e) {
+    var r = e.target.closest('.shi'); if (!r) return;
+    var x = ds[+r.dataset.i]; s.dong(); o.chon(x);
+  };
+  nap(o.dau || '');
+  if (htkRong()) setTimeout(function () { inp.focus(); }, 60);
+  return s;
+}
+
+/* ==================== 1. Danh sách hội thoại ==================== */
+
+async function scrHopThu() {
+  htkCss();
+  if (htkRong()) return htkMay();
+  var conNay = vgbManNay(scrHopThu);
+  var than = frame('Hộp thư khách', '<div id="hkDs"><div class="hk-tb">Đang tải hộp thư...</div></div>', {
+    action: htkIc('settings', 20) || '⚙', onAction: function () { go(scrCaiDatTroLy); }
+  });
+  var el = than.querySelector('#hkDs');
+  await htkNapDs(el, {
+    con: conNay,
+    chon: function (ht) { go(function () { return scrHoiThoai(ht); }); }
+  });
+  htkHen(el, 30000, function () { return htkNapDs(el, { con: conNay, ngam: 1, chon: function (ht) { go(function () { return scrHoiThoai(ht); }); } }); });
+}
+
+/* Hẹn tải lại khi màn còn mở. Ẩn tab thì bỏ lượt. */
+function htkHen(el, ms, fn) {
+  var t = setTimeout(async function lap() {
+    if (!el.isConnected) return;
+    if (!document.hidden) { try { await fn(); } catch (e) { } }
+    if (el.isConnected) t = setTimeout(lap, ms);
+  }, ms);
+}
+
+/* o: {con, chon(ht), dangChon, ngam (tải lại không hiện Đang tải), them (trang sau)} */
+async function htkNapDs(el, o) {
+  var L = HTK_LOC;
+  if (!o.ngam && !o.them) el.innerHTML = '<div class="hk-tb">Đang tải hộp thư...</div>';
+  var d;
+  try {
+    d = await api(HTK_M + 'danh_sach', { tt: L.tt, kenh: L.kenh, so_ngay: L.so_ngay, tim: L.tim, giai_doan: L.giai_doan, bat_dau: o.them ? (el.hkDs || []).length : 0 });
+  } catch (e) {
+    if (o.con && !o.con()) return;
+    if (o.ngam) return;
+    el.innerHTML = '<div class="card"><div class="hk-tb loi">Chưa tải được hộp thư: ' + h(htkLoi(e)) + '</div>' +
+      '<div style="padding:0 16px 14px"><button class="hk-nb" data-lai>' + htkIc('refresh-cw', 16) + 'Thử lại</button></div></div>';
+    el.querySelector('[data-lai]').onclick = function () { htkNapDs(el, o); };
+    return;
+  }
+  if (o.con && !o.con()) return;
+  if (!el.isConnected) return;
+  /* Đang gõ trong ô tìm thì không vẽ lại cả khối (mất con trỏ). */
+  if (o.ngam && document.activeElement && el.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
+  el.hkDs = o.them ? (el.hkDs || []).concat(d.ds) : d.ds;
+  d.ds = el.hkDs;
+  htkVeDs(el, d, o);
+}
+
+function htkVeDs(el, d, o) {
+  var L = HTK_LOC;
+  var tom = d.tom || {};
+  function o3(ma, mau, so, chu) {
+    return '<button class="' + mau + (L.tt === ma ? ' on' : '') + '" data-tt="' + ma + '"><b>' + (so || 0) + '</b><span>' + chu + '</span></button>';
+  }
+  var html = '';
+  if (!d.bat) {
+    html += '<div class="card"><div class="hk-tb"><b>Hộp thư khách đang tắt.</b> Tin khách nhắn chưa về đây; Sales vẫn trả lời trên Pancake. ' +
+      'Quản trị hệ thống bật ở Cài đặt Hộp thư khách sau khi thử thật trên Trang.</div></div>';
+  }
+  html += '<div class="card hk-tomw"><div class="hk-tom">' + o3('chua_tra_loi', 'do', tom.chua_tra_loi, 'Chưa trả lời') +
+    o3('cho_thanh_toan', 'va', tom.cho_tt, 'Chờ thanh toán') + o3('hua_nhan_lai', 'va', tom.hua, 'Hứa nhắn lại') + '</div></div>' +
+    '<div class="card"><div class="hk-g bam" data-gd style="min-height:48px"><div class="g"><b>Giai đoạn khách</b><span>Phễu Mới hỏi tới Đã nhận, việc cần làm hôm nay</span></div><span class="mt">' + htkIc('chevron-right', 20) + '</span></div></div>';
+  html += '<div class="hk-tim">' + htkIc('search', 18) + '<input type="search" placeholder="Tìm tên, số điện thoại, nội dung" value="' + h(L.tim) + '" aria-label="Tìm hội thoại"></div>';
+  html += '<div class="hk-hang">' + (d.loc_tt || []).map(function (x) {
+    return '<button class="chip' + (L.tt === x.ma ? ' on' : '') + '" data-tt="' + x.ma + '">' + h(x.ten) + ' <b>' + ((d.dem_tt || {})[x.ma] || 0) + '</b></button>';
+  }).join('') + '</div>';
+  html += '<div class="hk-hang"><button class="chip' + (!L.kenh ? ' on' : '') + '" data-kenh="">Mọi kênh <b>' + ((d.dem_kenh || {})[''] || 0) + '</b></button>' +
+    (d.kenh || []).map(function (k) {
+      return '<button class="chip' + (L.kenh === k.ma ? ' on' : '') + '" data-kenh="' + k.ma + '" title="' + h(k.ten) + (k.nhan ? ': đang nhận tin' : ': chưa bật nhận tin') + '" aria-label="' + h(k.ten) + '">' +
+        htkLogo(k.ma, 16) + '<span class="hk-kt">' + h(k.ten) + '</span> <b>' + ((d.dem_kenh || {})[k.ma] || 0) + '</b></button>';
+    }).join('') + '</div>';
+  html += '<div class="hk-hang">' + (d.loc_ngay || []).map(function (x) {
+    return '<button class="chip' + (+L.so_ngay === +x.ma ? ' on' : '') + '" data-ngay="' + x.ma + '">' + h(x.ten) + '</button>';
+  }).join('') + (L.giai_doan ? '<button class="chip on" data-bogd>Giai đoạn: ' + h(L.giai_doan) + ' ✕</button>' : '') + '</div>';
+  if (d.ds.length) {
+    html += '<div class="card">' + d.ds.map(function (r) { return htkDong(r, o.dangChon && o.dangChon() === r.name); }).join('') + '</div>';
+    if (d.con_nua) html += '<button class="btn gh" data-them style="margin:4px 0 12px">Xem thêm hội thoại cũ hơn</button>';
+  } else {
+    html += '<div class="card"><div class="hk-tb">' + (d.bat ? 'Không có hội thoại nào khớp bộ lọc. Thử chip Mọi lúc hoặc Mọi kênh.' :
+      'Chưa có hội thoại nào. Khi hộp thư bật, tin khách nhắn Trang Facebook, Instagram, Zalo OA, WhatsApp sẽ hiện ở đây.') + '</div></div>';
+  }
+  el.innerHTML = html;
+  function lai() { el.hkDs = []; htkNapDs(el, { con: o.con, chon: o.chon, dangChon: o.dangChon }); }
+  el.querySelectorAll('[data-tt]').forEach(function (b) {
+    b.onclick = function () { L.tt = (L.tt === b.dataset.tt && b.tagName === 'BUTTON' && b.closest('.hk-tom')) ? '' : b.dataset.tt; lai(); };
+  });
+  el.querySelectorAll('[data-kenh]').forEach(function (b) { b.onclick = function () { L.kenh = b.dataset.kenh; lai(); }; });
+  el.querySelectorAll('[data-ngay]').forEach(function (b) { b.onclick = function () { L.so_ngay = +b.dataset.ngay; lai(); }; });
+  var bg = el.querySelector('[data-bogd]'); if (bg) bg.onclick = function () { L.giai_doan = ''; lai(); };
+  var gd = el.querySelector('[data-gd]'); if (gd) gd.onclick = function () { go(scrGiaiDoanKhach); };
+  var th = el.querySelector('[data-them]'); if (th) th.onclick = function () { th.disabled = true; htkNapDs(el, { con: o.con, chon: o.chon, dangChon: o.dangChon, them: 1 }); };
+  var inp = el.querySelector('.hk-tim input'), hen = null;
+  inp.oninput = function () {
+    clearTimeout(hen);
+    hen = setTimeout(function () {
+      L.tim = inp.value.trim();
+      el.hkDs = [];
+      htkNapDs(el, { con: o.con, chon: o.chon, dangChon: o.dangChon, ngam: 0 }).then(function () {
+        var i2 = el.querySelector('.hk-tim input');
+        if (i2) { i2.focus(); try { i2.setSelectionRange(i2.value.length, i2.value.length); } catch (e) { } }
+      });
+    }, 400);
+  };
+  el.querySelectorAll('.hk-d').forEach(function (r) {
+    r.onclick = function () {
+      el.querySelectorAll('.hk-d.chon').forEach(function (x) { x.classList.remove('chon'); });
+      if (o.dangChon) r.classList.add('chon');
+      o.chon(r.dataset.ht);
+    };
+  });
+}
+
+function htkDong(r, chon) {
+  var chip = [htkTt(r.tt_mau, r.tt_chu)];
+  if (+r.co_du_thao) chip.push(htkTt('ai', 'Trợ lý đã soạn', 'sparkles'));
+  if (r.tt === 'hua_nhan_lai' && r.hen_luc) chip.push(htkTt('vi', 'Nhắc ' + htkGio(r.hen_luc), 'clock'));
+  else if (r.tt === 'het_gio') chip.push(htkTt('vi', 'Gọi hoặc Zalo', 'phone'));
+  else if (r.giai_doan && r.tt !== 'cho_thanh_toan') chip.push(htkTt('vi', r.giai_doan));
+  if (+r.so_chua_doc > 0) chip.push(htkTt('do', r.so_chua_doc + ' tin mới'));
+  var truoc = r.tin_cuoi_chieu === 'Ra' ? 'Bạn: ' : '';
+  return '<div class="hk-d' + (chon ? ' chon' : '') + '" data-ht="' + h(r.name) + '" role="button" tabindex="0" data-phim="1">' + htkAv(r) +
+    '<div class="hk-t"><div class="n"><span>' + h(r.ten_hien || 'Khách') + '</span><i>' + h(htkLuc(r.tin_cuoi_luc)) + '</i></div>' +
+    '<div class="p' + (+r.cho_tra_loi ? ' dam' : '') + '">' + h(truoc + (r.tin_cuoi || '')) + '</div>' +
+    '<div class="hk-c">' + chip.join('') + '</div></div></div>';
+}
+
+/* ==================== 2. Hội thoại ==================== */
+
+async function scrHoiThoai(ht) {
+  htkCss();
+  var conNay = vgbManNay(scrHoiThoai);
+  var than = frame('Hội thoại', '<div id="hkHt"><div class="hk-tb">Đang tải hội thoại...</div></div>', {
+    action: htkIc('circle-user-round', 20) || '👤', onAction: function () { go(function () { return scrKhachHt(ht, 0); }); }
+  });
+  var el = than.querySelector('#hkHt');
+  await htkNapHt(el, ht, { con: conNay, cuon: than, khach: function (tab) { go(function () { return scrKhachHt(ht, tab); }); } });
+}
+
+/* o: {con, cuon (khung cuộn), khach(tab), sauGui} */
+async function htkNapHt(el, ht, o) {
+  var m;
+  try { m = await api(HTK_M + 'mo', { ht: ht }); }
+  catch (e) {
+    if (o.con && !o.con()) return;
+    el.innerHTML = '<div class="card"><div class="hk-tb loi">Chưa mở được hội thoại: ' + h(htkLoi(e)) + '</div>' +
+      '<div style="padding:0 16px 14px"><button class="hk-nb" data-lai>' + htkIc('refresh-cw', 16) + 'Thử lại</button></div></div>';
+    el.querySelector('[data-lai]').onclick = function () { htkNapHt(el, ht, o); };
+    return;
+  }
+  if (o.con && !o.con()) return;
+  if (!htkRong()) { try { document.querySelector('.vh b').textContent = m.ht.ten_hien || 'Hội thoại'; } catch (e) { } }
+  el.innerHTML = '<div class="hk-dai"></div><div class="hk-tinw"></div><div class="hk-soan"></div>';
+  el.hkM = m;
+  htkVeDaiTin(el, ht, o);
+  htkVeSoan(el, ht, o);
+  htkXuongDay(o.cuon);
+  htkHen(el, 15000, async function () {
+    var dangDay = htkODay(o.cuon);
+    var m2 = await api(HTK_M + 'mo', { ht: ht });
+    if (!el.isConnected) return;
+    var cu = el.hkM;
+    el.hkM = m2;
+    var doi = !cu || cu.tin.length !== m2.tin.length || (cu.tin.length && m2.tin.length && cu.tin[cu.tin.length - 1].name !== m2.tin[m2.tin.length - 1].name) ||
+      cu.du_thao.length !== m2.du_thao.length || cu.cua_so.mo !== m2.cua_so.mo ||
+      (cu.tin.length && m2.tin.length && cu.tin[cu.tin.length - 1].trang_thai !== m2.tin[m2.tin.length - 1].trang_thai);
+    if (!doi) return;
+    htkVeDaiTin(el, ht, o);
+    if (cu.cua_so.mo !== m2.cua_so.mo || cu.gui_bat !== m2.gui_bat) htkVeSoan(el, ht, o);
+    if (dangDay) htkXuongDay(o.cuon);
+  });
+}
+function htkODay(c) { return !c || (c.scrollHeight - c.scrollTop - c.clientHeight < 80); }
+function htkXuongDay(c) { if (c) setTimeout(function () { c.scrollTop = c.scrollHeight; }, 30); }
+
+function htkVeDaiTin(el, ht, o) {
+  var m = el.hkM, x = m.ht;
+  var dai = el.querySelector('.hk-dai'), tinw = el.querySelector('.hk-tinw');
+  dai.innerHTML = htkLogo(x.kenh, 18) + '<span class="ten">' + h(HTK_TEN_KENH[x.kenh] || '') + '</span>' +
+    htkTt(m.cua_so.mo ? 'xa' : 'xm', m.cua_so.chu, 'clock') +
+    '<button class="hk-tt vi" data-gdoi title="Đổi giai đoạn">' + h(x.giai_doan || 'Mới hỏi') + ' ' + htkIc('chevron-down', 14) + '</button>' +
+    '<button class="hk-tt vi" data-them title="Việc khác" aria-label="Việc khác">' + htkIc('ellipsis', 16) + '</button>';
+  dai.querySelector('[data-gdoi]').onclick = function () { htkDoiGd(ht, m.giai_doan, x.giai_doan, function () { htkNapLai(el, ht, o); }); };
+  dai.querySelector('[data-them]').onclick = function () { htkViecKhac(el, ht, o); };
+  var html = '';
+  if (m.con_cu) html += '<button class="btn gh" data-cu style="margin:0 0 12px">Xem tin cũ hơn</button>';
+  if (!m.tin.length) html += '<div class="hk-tb">Chưa có tin nào.</div>';
+  m.tin.forEach(function (t) {
+    var ra = t.chieu === 'Ra';
+    var nd = t.loai === 'Ảnh' && /^https?:\/\//.test(t.tep || '') ? '<img src="' + h(t.tep) + '" alt="Ảnh khách gửi" loading="lazy" referrerpolicy="no-referrer">' + (t.noi_dung ? h(t.noi_dung) : '') :
+      (t.noi_dung ? h(t.noi_dung) : '[' + h(t.loai || 'Tin') + ']');
+    var loi = t.trang_thai === 'Lỗi';
+    html += '<div class="hk-bb ' + (ra ? 't' : 'k') + (loi ? ' loi' : '') + '">' + nd + '</div>';
+    var phu = htkGio(t.luc);
+    if (ra) {
+      var ai = t.nguon === 'Trợ lý' ? 'Trợ lý soạn' + (t.ten_nguoi ? ', ' + t.ten_nguoi + ' duyệt' : ' và tự gửi') :
+        t.nguon === 'Trang hoặc Pancake' ? 'Gửi từ Pancake hoặc Trang' : t.nguon === 'Hệ thống' ? 'Hệ thống gửi' : (t.ten_nguoi || 'Sales');
+      phu = ai + ' · ' + phu;
+      if (t.trang_thai === 'Đang gửi') phu += ' · đang gửi';
+      if (loi) phu += ' · Chưa gửi được: ' + (t.loi || 'kênh từ chối');
+    }
+    html += '<div class="hk-bg' + (ra ? ' p' : '') + '">' + h(phu) + '</div>';
+  });
+  m.du_thao.forEach(function (d) {
+    html += '<div class="hk-goi" data-dt="' + h(d.name) + '"><div class="h">' + htkIc('sparkles', 16) + 'Trợ lý soạn sẵn, chờ duyệt</div>' +
+      (d.nhom_chu && d.nhom_chu.length ? '<div class="hk-c" style="margin-bottom:8px">' + d.nhom_chu.map(function (n) { return htkTt('va', n); }).join('') + '</div>' : '') +
+      '<div class="nd">' + h(d.noi_dung) + '</div>' +
+      (d.dua_tren ? '<div class="ng">Dựa trên: ' + h(d.dua_tren) + '</div>' : '<div class="ng"></div>') +
+      '<div class="nu"><button class="hk-nb c" data-g' + (m.cua_so.mo && m.gui_bat ? '' : ' disabled') + '>' + htkIc('check', 16) + 'Gửi</button>' +
+      '<button class="hk-nb" data-s>' + htkIc('pencil', 16) + 'Sửa</button><button class="hk-nb d" data-b>Bỏ</button></div></div>';
+  });
+  tinw.innerHTML = html;
+  var cu = tinw.querySelector('[data-cu]');
+  if (cu) cu.onclick = async function () {
+    cu.disabled = true;
+    try {
+      var r = await api(HTK_M + 'mo', { ht: ht, truoc: m.tin[0].luc });
+      m.tin = r.tin.concat(m.tin); m.con_cu = r.con_cu;
+      htkVeDaiTin(el, ht, o);
+    } catch (e) { toast(htkLoi(e)); cu.disabled = false; }
+  };
+  tinw.querySelectorAll('.hk-goi').forEach(function (g) {
+    var id = g.dataset.dt, d = m.du_thao.filter(function (x) { return x.name === id; })[0];
+    g.querySelector('[data-g]').onclick = function () { htkGui(el, ht, o, d.noi_dung, id, this); };
+    g.querySelector('[data-s]').onclick = function () {
+      var ta = el.querySelector('.hk-soan textarea');
+      if (!ta) return;
+      ta.value = d.noi_dung; ta.hkDuThao = id; ta.focus(); htkCaoTa(ta);
+      var s = el.querySelector('.hk-sua'); if (s) s.style.display = 'flex';
+    };
+    g.querySelector('[data-b]').onclick = async function () {
+      try { await api(HTK_M + 'bo_du_thao', { tin: id }); htkNapLai(el, ht, o); } catch (e) { toast(htkLoi(e)); }
+    };
+  });
+}
+
+async function htkNapLai(el, ht, o) {
+  try {
+    el.hkM = await api(HTK_M + 'mo', { ht: ht });
+    if (!el.isConnected) return;
+    htkVeDaiTin(el, ht, o);
+    htkVeSoan(el, ht, o);
+    htkXuongDay(o.cuon);
+  } catch (e) { toast(htkLoi(e)); }
+}
+
+function htkCaoTa(ta) { ta.style.height = 'auto'; ta.style.height = Math.min(160, ta.scrollHeight + 2) + 'px'; }
+
+function htkVeSoan(el, ht, o) {
+  var m = el.hkM, x = m.ht;
+  var soan = el.querySelector('.hk-soan');
+  var cu = soan.querySelector('textarea');
+  var giu = cu ? { v: cu.value, dt: cu.hkDuThao, k: cu.hkKhoa } : null;
+  var nhac = '';
+  var mo = m.cua_so.mo && m.gui_bat;
+  if (!m.gui_bat) nhac = '<div class="nhac">Kênh ' + h(HTK_TEN_KENH[x.kenh]) + ' chưa bật gửi trong hệ thống. Trả lời khách trên Pancake.</div>';
+  else if (!m.cua_so.mo) nhac = '<div class="nhac do">Đã hết giờ nhắn: ' + h(HTK_TEN_KENH[x.kenh]) + ' chỉ cho nhắn trong ' + (x.kenh === 'zalo' ? '7 ngày' : '24 giờ') +
+    ' kể từ tin cuối của khách. Gọi điện' + (x.sdt ? ' số ' + h(x.sdt) : '') + ' hoặc nhắn Zalo cho khách.</div>';
+  else if (!m.cua_so.mien_phi && x.kenh === 'zalo') nhac = '<div class="nhac">Quá 48 giờ từ tin cuối của khách: tin Zalo từ giờ có tính phí.</div>';
+  soan.innerHTML = nhac + '<div class="viec">' +
+    '<button class="chip" data-v="mau">' + htkIc('book-open', 16) + 'Câu mẫu</button>' +
+    '<button class="chip" data-v="mon">' + htkIc('cake', 16) + 'Gửi món</button>' +
+    '<button class="chip" data-v="don">' + htkIc('shopping-cart', 16) + 'Lên đơn</button>' +
+    '<button class="chip" data-v="qr">' + htkIc('scan', 16) + 'Gửi QR</button></div>' +
+    '<div class="hk-sua" style="display:none"><span>Đang sửa câu trợ lý soạn</span><button class="hk-nb d" data-bosua style="min-height:36px">Bỏ sửa</button></div>' +
+    '<div class="o"><textarea rows="1" placeholder="' + (mo ? 'Nhập tin nhắn' : 'Không nhắn được lúc này') + '" aria-label="Nội dung tin nhắn"' + (mo ? '' : ' disabled') + '></textarea>' +
+    '<button class="gui" aria-label="Gửi" data-gui' + (mo ? '' : ' disabled') + '>' + (htkIc('arrow-up', 20) || '↑') + '</button></div>';
+  var ta = soan.querySelector('textarea');
+  if (giu) { ta.value = giu.v; ta.hkDuThao = giu.dt; ta.hkKhoa = giu.k; if (giu.dt) soan.querySelector('.hk-sua').style.display = 'flex'; htkCaoTa(ta); }
+  ta.oninput = function () { htkCaoTa(ta); ta.hkKhoa = null; };
+  soan.querySelector('[data-bosua]').onclick = function () { ta.value = ''; ta.hkDuThao = null; ta.hkKhoa = null; soan.querySelector('.hk-sua').style.display = 'none'; htkCaoTa(ta); };
+  soan.querySelector('[data-gui]').onclick = function () { htkGui(el, ht, o, ta.value, ta.hkDuThao || null, this); };
+  ta.onkeydown = function (e) {
+    if (e.key === 'Enter' && !e.shiftKey && htkRong()) { e.preventDefault(); htkGui(el, ht, o, ta.value, ta.hkDuThao || null, soan.querySelector('[data-gui]')); }
+  };
+  soan.querySelectorAll('[data-v]').forEach(function (b) {
+    b.onclick = function () {
+      var v = b.dataset.v;
+      if (v === 'mau') return htkCauMau(m, ta);
+      if (v === 'mon') return htkGuiMon(ta);
+      if (v === 'don') return o.khach(1);
+      if (v === 'qr') return htkGuiQrNhanh(el, ht, o);
+    };
+  });
+}
+
+function htkChen(ta, chu) {
+  if (ta.disabled) { toast('Không nhắn được lúc này.'); return; }
+  ta.value = ta.value ? ta.value.replace(/\s+$/, '') + '\n' + chu : chu;
+  ta.hkKhoa = null; htkCaoTa(ta); ta.focus();
+}
+
+function htkCauMau(m, ta) {
+  if (!m.cau_mau || !m.cau_mau.length) {
+    toast('Chưa có câu mẫu. Quản lý Sales thêm ở Cài đặt trợ lý, mục Sổ tay Sales: mỗi câu mở đầu bằng dòng "## Tên câu".', 5000);
+    return;
+  }
+  sheet('Câu mẫu', m.cau_mau.map(function (c, i) {
+    return { label: c.ten, phu: c.chu.length > 90 ? c.chu.slice(0, 90) + '...' : c.chu, value: i, tim: c.chu };
+  }), null, function (it) { htkChen(ta, m.cau_mau[it.value].chu); }, true);
+}
+
+function htkGuiMon(ta) {
+  htkSheetTim({
+    tieuDe: 'Gửi món', goiY: 'Tìm món theo tên',
+    hoi: function (q) { return api(HTK_D + 'tim_mon', { tim: q }); },
+    dong: function (x) {
+      return anhMon(x.anh) + '<span style="flex:1;min-width:0">' + h(x.ten) + '<div style="color:#8a90a0;font-size:13px;margin-top:2px">' + money(x.gia) + ' đ</div></span>';
+    },
+    chon: function (x) { htkChen(ta, x.ten + ': ' + money(x.gia) + ' đ'); }
+  });
+}
+
+async function htkGui(el, ht, o, chu, duThao, nut) {
+  chu = String(chu || '').trim();
+  if (!chu) { toast('Chưa có nội dung để gửi.'); return; }
+  var ta = el.querySelector('.hk-soan textarea');
+  /* Khoá gửi giữ nguyên tới khi gửi xong: bấm lại sau lỗi mạng không ra hai tin. */
+  var khoa = (ta && ta.value.trim() === chu && ta.hkKhoa) || (nut && nut.hkKhoa) || htkKhoa();
+  if (ta && ta.value.trim() === chu) ta.hkKhoa = khoa;
+  if (nut) { nut.hkKhoa = khoa; nut.disabled = true; }
+  try {
+    await api(HTK_M + 'gui', { ht: ht, noi_dung: chu, khoa_gui: khoa, du_thao: duThao || '' });
+    if (ta && ta.value.trim() === chu) { ta.value = ''; ta.hkKhoa = null; ta.hkDuThao = null; htkCaoTa(ta); }
+    if (nut) nut.hkKhoa = null;
+    await htkNapLai(el, ht, o);
+    if (o.sauGui) o.sauGui();
+  } catch (e) {
+    toast(htkLoi(e), 5000);
+    if (nut) nut.disabled = false;
+  }
+}
+
+async function htkGuiQrNhanh(el, ht, o) {
+  var d;
+  try { d = await api(HTK_D + 'mo_tao_don', { ht: ht }); } catch (e) { toast(htkLoi(e)); return; }
+  var don = (d.da_len || [])[0];
+  if (!don) { toast('Chưa có đơn đã lên cho khách này. Bấm Lên đơn trước.', 4000); return; }
+  htkGuiQr(don, function () { htkNapLai(el, ht, o); });
+}
+
+async function htkGuiQr(don, xong) {
+  var ok = await confirmSheet('Gửi mã QR đơn ' + (don.ma_don || ''), 'Khách nhận link mở mã QR của đúng đơn này, số tiền ' + money(don.tong) + ' đ. Hệ thống không gửi số tài khoản.', 'Gửi mã QR');
+  if (!ok) return;
+  busy(true);
+  try {
+    var r = await api(HTK_D + 'gui_qr', { ma: don.name, khoa_gui: 'qr:' + don.name + ':' + (don.hkKhoa || (don.hkKhoa = htkKhoa())) });
+    toast(r.lech ? 'Đã gửi mã QR. Số tiền trên mã lệch đơn ' + money(r.lech) + ' đ, kiểm lại đơn trên Pancake.' : 'Đã gửi mã QR cho khách.', 4000);
+    if (xong) xong();
+  } catch (e) { toast(htkLoi(e), 5000); }
+  busy(false);
+}
+
+function htkDoiGd(ht, ds, cur, xong) {
+  sheet('Giai đoạn của lần hỏi này', (ds || []).map(function (g) { return { label: g.ma, phu: g.giai_thich, value: g.ma }; }), cur, async function (it) {
+    try { await api(HTK_M + 'doi_giai_doan', { ht: ht, giai_doan: it.value }); if (xong) xong(); }
+    catch (e) { toast(htkLoi(e)); }
+  });
+}
+
+function htkViecKhac(el, ht, o) {
+  var x = el.hkM.ht;
+  var ds = [
+    { label: +x.hua_nhan_lai ? 'Bỏ Hứa nhắn lại' : 'Hứa nhắn lại', phu: +x.hua_nhan_lai ? 'Khách đã chốt hoặc không cần nhắc nữa' : 'Khách hẹn báo sau: hệ thống nhắc ở mục Cần làm hôm nay', value: 'hua' },
+    { label: 'Sales phụ trách', phu: x.ten_sales ? 'Đang là ' + x.ten_sales : 'Chưa chia cho ai', value: 'sales' },
+    { label: 'Trợ lý soạn lại', phu: 'Soạn câu trả lời mới cho tin cuối của khách', value: 'soan' },
+    { label: 'Thông tin khách', phu: 'Hạng, điểm, lịch sử mua, nối hồ sơ khách', value: 'khach' },
+    { label: 'Cất hội thoại', phu: 'Ẩn khỏi hộp thư. Khách nhắn lại thì tự hiện lại', value: 'cat' }
+  ];
+  sheet('Việc khác', ds, null, async function (it) {
+    try {
+      if (it.value === 'hua') {
+        if (+x.hua_nhan_lai) await api(HTK_M + 'hua_nhan_lai', { ht: ht, bat: 0 });
+        else {
+          var gio = await htkChonGioHen();
+          if (gio === null) return;
+          await api(HTK_M + 'hua_nhan_lai', { ht: ht, bat: 1, hen_luc: gio });
+        }
+        toast('Đã lưu.');
+        return htkNapLai(el, ht, o);
+      }
+      if (it.value === 'sales') return htkChonSales(x.sales, async function (ma) { await api(HTK_M + 'doi_sales', { ht: ht, sales: ma }); toast('Đã đổi Sales phụ trách.'); htkNapLai(el, ht, o); });
+      if (it.value === 'soan') { await api(HTK_T + 'soan_lai', { ht: ht }); toast('Trợ lý đang soạn, câu mới hiện sau ít giây.'); setTimeout(function () { htkNapLai(el, ht, o); }, 6000); return; }
+      if (it.value === 'khach') return o.khach(0);
+      if (it.value === 'cat') {
+        if (!(await confirmSheet('Cất hội thoại', 'Hội thoại ẩn khỏi hộp thư. Khách nhắn tin mới thì tự hiện lại.', 'Cất hội thoại'))) return;
+        await api(HTK_M + 'luu_tru', { ht: ht, bat: 1 });
+        toast('Đã cất hội thoại.');
+        if (!htkRong()) back(); else scrHopThu();
+      }
+    } catch (e) { toast(htkLoi(e), 5000); }
+  });
+}
+
+/* Giờ nhắc của Hứa nhắn lại: chip chọn nhanh. Trả chuỗi 'YYYY-MM-DD HH:MM:SS' hoặc null khi đóng. */
+function htkChonGioHen() {
+  function chuoi(d) {
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) + ' ' +
+      ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':00';
+  }
+  var nay = new Date();
+  var c = [];
+  var a = new Date(nay.getTime() + 2 * 3600000); a.setMinutes(0, 0, 0); c.push({ label: 'Sau 2 giờ', phu: htkGio(chuoi(a)), value: chuoi(a) });
+  var b = new Date(nay); b.setHours(17, 0, 0, 0); if (b > nay) c.push({ label: 'Chiều nay 17:00', phu: 'Nhắc trong hôm nay', value: chuoi(b) });
+  var m = new Date(nay.getTime() + 86400000); m.setHours(9, 0, 0, 0); c.push({ label: 'Sáng mai 9:00', phu: htkNgayVn(chuoi(m)), value: chuoi(m) });
+  var t3 = new Date(nay.getTime() + 3 * 86400000); t3.setHours(9, 0, 0, 0); c.push({ label: 'Ba ngày nữa', phu: htkNgayVn(chuoi(t3)) + ' 9:00', value: chuoi(t3) });
+  return new Promise(function (res) {
+    var xong = 0;
+    var dong = sheet('Nhắc lại lúc nào', c, null, function (it) { xong = 1; res(it.value); });
+    /* Đóng hộp không chọn thì trả null. sheet() không báo lúc đóng nên dò hộp còn trên trang. */
+    var t = setInterval(function () { if (!document.querySelector('.sh')) { clearInterval(t); if (!xong) res(null); } }, 300);
+    return dong;
+  });
+}
+
+async function htkChonSales(cur, chon) {
+  var ds;
+  try { ds = await api(HTK_M + 'ds_sales', {}); } catch (e) { toast(htkLoi(e)); return; }
+  if (!ds.length) { toast('Chưa có tài khoản nào có vai Sales.'); return; }
+  sheet('Chọn Sales', ds.map(function (x) { return { label: x.ten, phu: 'Tài khoản Sales đang dùng', value: x.ma }; }), cur, function (it) {
+    Promise.resolve(chon(it.value)).catch(function (e) { toast(htkLoi(e), 5000); });
+  }, ds.length > 7);
+}
+
+/* ==================== 3. Khách: Thông tin / Tạo đơn ==================== */
+
+async function scrKhachHt(ht, tab) {
+  htkCss();
+  var conNay = vgbManNay(scrKhachHt);
+  var than = frame('Khách', '<div id="hkKh"><div class="hk-tb">Đang tải...</div></div>');
+  await htkVeKhach(than.querySelector('#hkKh'), ht, tab || 0, { con: conNay, chan: 1 });
+}
+
+/* o: {con, chan (1: thanh nút dưới đáy là khung .vf của frame), quaHt(ht)} */
+async function htkVeKhach(el, ht, tab, o) {
+  el.innerHTML = '<div class="hk-tab" role="tablist"><button role="tab" data-tab="0" class="' + (tab === 0 ? 'on' : '') + '">' + htkIc('circle-user-round', 18) + 'Thông tin</button>' +
+    '<button role="tab" data-tab="1" class="' + (tab === 1 ? 'on' : '') + '">' + htkIc('shopping-cart', 18) + 'Tạo đơn</button></div><div class="hk-kb"><div class="hk-tb">Đang tải...</div></div>';
+  el.querySelectorAll('[data-tab]').forEach(function (b) {
+    b.onclick = function () { if (+b.dataset.tab !== tab) htkVeKhach(el, ht, +b.dataset.tab, o); };
+  });
+  var kb = el.querySelector('.hk-kb');
+  if (tab === 0) await htkThongTin(kb, ht, o, function () { htkVeKhach(el, ht, 1, o); });
+  else await htkTaoDon(kb, ht, o);
+}
+
+function htkChanNut(o, html) {
+  /* Mobile: dùng thanh dưới đáy của frame. Máy rộng: nút nằm cuối cột. */
+  if (o.chan) {
+    var vf = document.querySelector('#vgb .vf');
+    if (!vf) { vf = document.createElement('div'); vf.className = 'vf'; document.getElementById('vgb').appendChild(vf); }
+    vf.innerHTML = html;
+    document.body.classList.add('vgb-co-vf');
+    return vf;
+  }
+  return null;
+}
+
+async function htkThongTin(kb, ht, o, sangTaoDon) {
+  var d;
+  try { d = await api(HTK_M + 'thong_tin', { ht: ht }); }
+  catch (e) {
+    if (o.con && !o.con()) return;
+    kb.innerHTML = '<div class="card"><div class="hk-tb loi">Chưa tải được thông tin khách: ' + h(htkLoi(e)) + '</div></div>';
+    return;
+  }
+  if (o.con && !o.con()) return;
+  var x = d.ht, k = d.khach, cr = d.crm || {};
+  if (!htkRong() && o.chan) { try { document.querySelector('.vh b').textContent = x.ten_hien || 'Khách'; } catch (e) { } }
+  var html = '';
+  if (!k) {
+    html += '<div class="card"><div class="hk-hs">' + htkAv({ ten_hien: x.ten_hien, kenh: x.kenh }, 56) + '<div style="flex:1;min-width:0"><b class="ten">' + h(x.ten_hien || 'Khách') + '</b>' +
+      '<span class="phu">' + h(x.sdt || 'Chưa có số điện thoại') + '</span><div class="hk-c" style="margin-top:6px">' + htkTt('va', 'Chưa nối hồ sơ') + '</div></div></div>' +
+      '<div class="hk-nh">Nối hội thoại vào hồ sơ khách để thấy hạng, điểm, lịch sử mua và dùng sổ địa chỉ. Hệ thống không tự nối theo tên, Sales bấm xác nhận.</div>' +
+      (d.goi_y_khach || []).map(function (g) {
+        return '<div class="hk-g bam" data-noi="' + h(g.khach) + '"><div class="hk-am">' + htkIc('user', 22) + '</div><div class="g"><b>' + h(g.ten) + '</b><span>Trùng số điện thoại trong hội thoại. Bấm để nối</span></div><span class="mt">' + htkIc('link', 18) + '</span></div>';
+      }).join('') +
+      '<div class="hk-g bam" data-timkh><div class="hk-am">' + htkIc('search', 22) + '</div><div class="g"><b>Tìm khách để nối</b><span>Theo số điện thoại hoặc tên</span></div><span class="mt">' + htkIc('chevron-right', 20) + '</span></div></div>';
+  } else {
+    var kh = k.khach || {}, the = k.the || {}, mn = k.mua_next || {}, mf = k.mua_fabi || {};
+    var soLan = (mn.so_don || 0) + (mf.so_don || 0), tien = (mn.tien || 0) + (mf.tien || 0);
+    var dau = [mn.lan_dau, mf.lan_dau].filter(Boolean).sort()[0] || '';
+    var cuoi = [mn.lan_cuoi, mf.lan_cuoi].filter(Boolean).sort().reverse()[0] || '';
+    var cachNgay = cuoi ? Math.max(0, Math.round((Date.now() - htkNgay(cuoi).getTime()) / 86400000)) : null;
+    var tyLe = the.con_thieu ? Math.round(100 * (the.tien_ky || 0) / ((the.tien_ky || 0) + the.con_thieu)) : 100;
+    html += '<div class="card"><div class="hk-hs">' + htkAv({ ten_hien: kh.customer_name, kenh: '' }, 56) + '<div style="flex:1;min-width:0"><b class="ten">' + h(kh.customer_name || kh.name) + '</b>' +
+      '<span class="phu">' + h([kh.mobile_no, kh.vgb_sinh_nhat ? 'sinh nhật ' + htkNgayVn(kh.vgb_sinh_nhat).slice(0, 5) : ''].filter(Boolean).join(' · ')) + '</span>' +
+      '<div class="hk-c" style="margin-top:6px">' + (k.hang && k.hang.ten_hang ? htkTt('xa', 'Hạng ' + k.hang.ten_hang) : htkTt('xm', 'Chưa có hạng')) +
+      (cr.nhom ? htkTt('vi', cr.nhom) : '') + '</div></div></div>' +
+      '<div class="hk-o3"><div><b>' + money(the.diem) + '</b><span>Điểm Club</span></div><div><b>' + money(tien) + ' đ</b><span>Đã mua</span></div><div><b>' + soLan + ' lần</b><span>' + (dau ? 'Từ ' + htkNgayVn(dau).slice(3) : 'Chưa mua') + '</span></div></div>' +
+      '<div class="hk-o3"><div><b>' + (cachNgay === null ? 'Chưa có' : cachNgay + ' ngày') + '</b><span>Lần cuối</span></div><div><b>' + (cr.nhip_ngay ? '~ ' + cr.nhip_ngay + ' ngày' : 'Chưa đủ') + '</b><span>Nhịp mua</span></div>' +
+      '<div><b>' + (soLan ? money(tien / soLan) + ' đ' : '0 đ') + '</b><span>Mỗi lần</span></div></div>' +
+      (the.hang_tiep ? '<div class="hk-hang2"><div class="hb"><i style="width:' + tyLe + '%"></i></div><span>Còn ' + money(the.con_thieu) + ' đ nữa lên Hạng ' + h(the.hang_tiep) + ' (' + (the.so_thang || 12) + ' tháng gần nhất)</span></div>' : '') + '</div>';
+    var noi = d.mua_o_dau || [];
+    if (noi.length) {
+      var max = Math.max.apply(null, noi.map(function (n) { return n.so; }).concat([1]));
+      html += '<div class="sec">Mua ở đâu</div><div class="card" style="padding:8px 0">' + noi.map(function (n) {
+        return '<div class="hk-th"><span>' + h(n.noi) + '</span><i style="width:' + Math.max(4, Math.round(100 * n.so / max)) + '%"></i><b>' + n.so + ' lần</b><small>' + money(n.tien) + ' đ</small></div>';
+      }).join('') + '<div class="hk-nh" style="padding-top:8px">Gộp hoá đơn trong hệ thống và lịch sử Fabi trước 08/2026. Đơn Grab, ShopeeFood chỉ ghép được khi có số điện thoại của khách.</div></div>';
+    }
+    if ((cr.mon || []).length) {
+      html += '<div class="sec">Món hay mua</div><div class="card">' + cr.mon.map(function (m) {
+        return '<div class="hk-g">' + anhMon(m.anh) + '<div class="g"><b>' + h(m.ten) + '</b><span>' + m.so_don + ' lần mua</span></div><div class="ph">' + num(m.sl) + '</div></div>';
+      }).join('') + '</div>';
+    }
+    if ((cr.dip || []).length) {
+      html += '<div class="sec">Dịp hay mua</div><div class="card"><div class="hk-wrap">' + cr.dip.map(function (p) { return htkTt('vi', p, 'gift'); }).join('') + '</div></div>';
+    }
+    var dy = cr.dong_y || {};
+    html += '<div class="sec">Ví ưu đãi và đồng ý nhận tin</div><div class="card">' +
+      ((d.vi || []).length ? d.vi.map(function (v) {
+        return '<div class="hk-g"><div class="hk-am">' + htkIc('ticket-percent', 22) + '</div><div class="g"><b>' + h(v.uu_dai || v.ten) + '</b><span>' + h([v.ten, v.han ? 'hết hạn ' + v.han : ''].filter(Boolean).join(' · ')) + '</span></div>' + htkTt('xa', 'Dùng được') + '</div>';
+      }).join('') : '<div class="hk-g"><div class="hk-am">' + htkIc('ticket-percent', 22) + '</div><div class="g"><b>Chưa có mã ưu đãi riêng</b><span>Mã sinh nhật, mã quà tặng của khách hiện ở đây</span></div></div>') +
+      '<div class="hk-g"><div class="hk-am">' + htkIc('circle-check', 22) + '</div><div class="g"><b>Nhận tin</b><span>' +
+      ['Zalo', 'Gọi điện', 'Email'].map(function (kk) { return kk + ': ' + (dy[kk] || 'Chưa hỏi'); }).join(' · ') + '</span></div></div></div>';
+  }
+  html += '<div class="sec">Các kênh của khách</div><div class="card">' + (d.kenh || []).map(function (c) {
+    return '<div class="hk-g' + (c.name !== ht && o.quaHt ? ' bam' : '') + '" data-kenhht="' + h(c.name) + '"><div class="hk-am" style="background:transparent">' + htkLogo(c.kenh, 28) + '</div><div class="g"><b>' + h(c.ten_kenh_khach || c.ten_kenh) + '</b><span>Tên ' + h(c.ten_kenh) +
+      (c.tin_cuoi_luc ? ' · tin cuối ' + h(htkLuc(c.tin_cuoi_luc)) : '') + '</span></div>' + htkTt(c.mo ? 'xa' : 'xm', c.con, 'clock') + '</div>';
+  }).join('') + (k ? '<div class="hk-nh" style="padding-top:8px">Kênh khác của khách tự hiện khi Sales nối hội thoại đó vào cùng hồ sơ.</div>' : '') + '</div>';
+  var gds = ['Mới hỏi', 'Tư vấn', 'Lên đơn', 'Thanh toán', 'Đã nhận'], cur = gds.indexOf(x.giai_doan || 'Mới hỏi');
+  html += '<div class="sec">Giai đoạn lần hỏi này</div><div class="card" style="padding:12px 8px"><div class="buoc hk-buoc">' + gds.map(function (g, i) {
+    return '<div class="b' + (i < cur ? ' xong' : i === cur ? ' dang' : '') + '" data-gd="' + h(g) + '" role="button" tabindex="0" data-phim="1"><div class="so">' + (i < cur ? '✓' : i + 1) + '</div><div class="t">' + h(g) + '</div></div>';
+  }).join('') + '</div></div>';
+  html += '<div class="sec">Ghi chú của Sales</div><div class="card">' + (d.ghi_chu || []).map(function (g) {
+    return '<div class="hk-gc">' + h(g.noi_dung) + '<small>' + h([g.nguon === 'Hệ thống' ? 'Hệ thống' : (g.ten_nguoi || ''), htkGio(g.luc)].filter(Boolean).join(' · ')) + '</small></div>';
+  }).join('') + '<div class="hk-o"><textarea rows="2" placeholder="Ghi chú mới: khẩu vị, giờ hay nhận, người hay đặt cùng..." aria-label="Ghi chú mới"></textarea></div>' +
+    '<div style="padding:0 16px 12px"><button class="hk-nb" data-ghichu>' + htkIc('pencil', 16) + 'Lưu ghi chú</button></div></div>';
+  if (k) {
+    var dtg = d.dong_thoi_gian || [];
+    var icon = function (r) {
+      if (r.loai === 'nhan') return 'message-circle';
+      if (r.loai === 'lien_he') return 'phone';
+      return /Grab|Shopee/.test(r.chu) ? 'bike' : /web/.test(r.chu) ? 'globe' : /quầy/.test(r.chu) ? 'utensils' : 'shopping-bag';
+    };
+    html += '<div class="sec">Dòng thời gian</div><div class="card">' + (dtg.length ? dtg.map(function (r) {
+      return '<div class="hk-dtg"><div class="dn">' + h(htkNgayVn(r.ngay).slice(0, 5)) + '</div><div class="db">' + htkIc(icon(r), 16) + '</div><div class="dt"><b>' + h(r.chu) + '</b><span>' + h(r.phu || '') + '</span></div>' +
+        (r.tien ? '<div class="ph">' + money(r.tien) + ' đ</div>' : '') + '</div>';
+    }).join('') : '<div class="hk-tb">Chưa có lần mua hay liên hệ nào.</div>') + '</div>';
+    var kh2 = cr.khac || {};
+    html += '<div class="card"><div class="hk-kv"><span>Đơn huỷ, trả hàng</span><b>' + (kh2.huy || 0) + ' huỷ · ' + (kh2.tra || 0) + ' trả</b></div>' +
+      '<div class="hk-kv" data-sales style="cursor:pointer"><span>Sales phụ trách</span><b>' + h(x.ten_sales || 'Chưa chia') + ' ›</b></div>' +
+      '<div class="hk-kv" data-bonoi style="cursor:pointer"><span>Hồ sơ khách</span><b>Đổi hoặc bỏ nối ›</b></div></div>';
+  } else {
+    html += '<div class="card"><div class="hk-kv" data-sales style="cursor:pointer"><span>Sales phụ trách</span><b>' + h(x.ten_sales || 'Chưa chia') + ' ›</b></div></div>';
+  }
+  kb.innerHTML = html;
+  function lai() { htkThongTin(kb, ht, o, sangTaoDon); }
+  kb.querySelectorAll('[data-noi]').forEach(function (b) {
+    b.onclick = async function () {
+      try { await api(HTK_M + 'noi_khach', { ht: ht, khach: b.dataset.noi }); toast('Đã nối hồ sơ khách.'); lai(); } catch (e) { toast(htkLoi(e), 5000); }
+    };
+  });
+  var tk = kb.querySelector('[data-timkh]'); if (tk) tk.onclick = function () { htkTimKhach(ht, x.sdt, lai); };
+  kb.querySelectorAll('[data-gd]').forEach(function (b) {
+    b.onclick = async function () {
+      try { await api(HTK_M + 'doi_giai_doan', { ht: ht, giai_doan: b.dataset.gd }); lai(); } catch (e) { toast(htkLoi(e)); }
+    };
+  });
+  if (o.quaHt) kb.querySelectorAll('[data-kenhht]').forEach(function (b) { if (b.dataset.kenhht !== ht) b.onclick = function () { o.quaHt(b.dataset.kenhht); }; });
+  kb.querySelector('[data-ghichu]').onclick = async function () {
+    var ta = kb.querySelector('.hk-o textarea'), v = ta.value.trim();
+    if (!v) { toast('Ghi chú trống.'); return; }
+    this.disabled = true;
+    try { await api(HTK_M + 'ghi_chu', { ht: ht, noi_dung: v }); toast('Đã lưu ghi chú.'); lai(); } catch (e) { toast(htkLoi(e)); this.disabled = false; }
+  };
+  var sl = kb.querySelector('[data-sales]'); if (sl) sl.onclick = function () { htkChonSales(x.sales, async function (ma) { await api(HTK_M + 'doi_sales', { ht: ht, sales: ma }); toast('Đã đổi Sales phụ trách.'); lai(); }); };
+  var bn = kb.querySelector('[data-bonoi]');
+  if (bn) bn.onclick = function () {
+    sheet('Hồ sơ khách của hội thoại', [
+      { label: 'Nối vào hồ sơ khác', phu: 'Nối nhầm người: tìm đúng khách theo số điện thoại', value: 'doi' },
+      { label: 'Bỏ nối hồ sơ', phu: 'Hội thoại trở về tên trên ' + (HTK_TEN_KENH[x.kenh] || 'kênh'), value: 'bo' }
+    ], null, async function (it) {
+      if (it.value === 'doi') return htkTimKhach(ht, x.sdt, lai);
+      try { await api(HTK_M + 'bo_noi_khach', { ht: ht }); toast('Đã bỏ nối.'); lai(); } catch (e) { toast(htkLoi(e)); }
+    });
+  };
+  htkChanNut(o, '<button class="btn" data-sangdon>Tạo đơn cho khách</button>');
+  var sd = document.querySelector('[data-sangdon]'); if (sd) sd.onclick = sangTaoDon;
+  if (!o.chan) {
+    kb.insertAdjacentHTML('beforeend', '<button class="btn" data-sangdon2 style="margin:4px 0 16px">Tạo đơn cho khách</button>');
+    kb.querySelector('[data-sangdon2]').onclick = sangTaoDon;
+  }
+}
+
+function htkTimKhach(ht, sdt, xong) {
+  htkSheetTim({
+    tieuDe: 'Nối hồ sơ khách', goiY: 'Số điện thoại hoặc tên khách', dau: sdt || '',
+    rong: 'Không tìm thấy khách. Gõ số điện thoại đầy đủ hơn.',
+    hoi: function (q) { return q.length < 2 ? Promise.resolve([]) : api(HTK_M + 'tim_khach', { tim: q }); },
+    dong: function (k) { return '<span style="flex:1;min-width:0">' + h(k.ten) + '<div style="color:#8a90a0;font-size:13px;margin-top:2px">' + h(k.sdt || 'Không có số') + '</div></span>'; },
+    chon: async function (k) {
+      if (!(await confirmSheet('Nối hồ sơ khách', 'Nối hội thoại này vào hồ sơ ' + k.ten + (k.sdt ? ' (' + k.sdt + ')' : '') + '?', 'Nối hồ sơ'))) return;
+      try { await api(HTK_M + 'noi_khach', { ht: ht, khach: k.khach }); toast('Đã nối hồ sơ khách.'); xong(); } catch (e) { toast(htkLoi(e), 5000); }
+    }
+  });
+}
+
+/* ---------- Tạo đơn ---------- */
+
+async function htkTaoDon(kb, ht, o) {
+  var d;
+  try { d = await api(HTK_D + 'mo_tao_don', { ht: ht }); }
+  catch (e) {
+    if (o.con && !o.con()) return;
+    kb.innerHTML = '<div class="card"><div class="hk-tb loi">Chưa mở được thẻ Tạo đơn: ' + h(htkLoi(e)) + '</div></div>';
+    return;
+  }
+  if (o.con && !o.con()) return;
+  var S2 = { d: d, p: d.p, ma: d.ma, tong: d.tong, thieu: null, dangLuu: 0 };
+  if (!S2.p.cua_hang && d.cua_hang.length === 1) S2.p.cua_hang = d.cua_hang[0].ma;
+  htkVeDon(kb, ht, S2, o);
+}
+
+function htkVeDon(kb, ht, S2, o) {
+  var d = S2.d, p = S2.p, x = d.ht;
+  var khoa = S2.ma && d.trang_thai !== 'Nháp';
+  function ct(ten, on, dis) { return '<button class="hk-ct' + (on ? ' on' : '') + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" data-ct="' + ten + '"' + (dis ? ' disabled' : '') + '><i></i></button>'; }
+  function o1(ten, nhan, gt, kieu, them) {
+    return '<div class="hk-o"><label for="hk_' + ten + '">' + nhan + '</label><input id="hk_' + ten + '" data-o="' + ten + '" type="' + (kieu || 'text') + '" value="' + h(gt == null ? '' : gt) + '"' + (them || '') + '></div>';
+  }
+  var ch = d.cua_hang.filter(function (c) { return c.ma === p.cua_hang; })[0];
+  var html = '';
+  if (khoa) {
+    html += '<div class="card"><div class="hk-tb"><b>Bản nháp đang gửi sang Pancake.</b> Bấm Kiểm lại đơn: hệ thống tìm đơn trên Pancake trước, không tạo đơn thứ hai.</div></div>';
+  }
+  (d.da_len || []).forEach(function (dl) {
+    html += '<div class="card"><div class="hk-g"><div class="hk-am">' + htkIc('receipt', 22) + '</div><div class="g"><b>Đơn ' + h(dl.ma_don) + ' · ' + money(dl.tong) + ' đ</b><span>Đã lên Pancake ' + h(htkGio(dl.gui_luc)) +
+      (dl.link_tt ? ' · đã gửi mã QR' : '') + '</span></div><button class="hk-nb" data-qr="' + h(dl.name) + '">' + htkIc('scan', 16) + (dl.link_tt ? 'Gửi lại QR' : 'Gửi QR') + '</button></div></div>';
+  });
+  html += '<div class="sec">Khách hàng</div><div class="card">' +
+    '<div class="hk-g">' + htkAv({ ten_hien: x.ten_kenh_khach || p.ten, kenh: x.kenh, anh_dai_dien: x.anh }, 40) + '<div class="g"><b>' + h(x.ten_kenh_khach || 'Khách ' + x.ten_kenh) + '</b><span>Tên ' + h(x.ten_kenh) + (x.khach ? ', đã nối hồ sơ khách' : ', chưa nối hồ sơ khách') + '</span></div>' +
+    htkTt(x.khach ? 'xa' : 'va', x.khach ? 'Đã nối hồ sơ' : 'Chưa nối') + '</div>' +
+    '<div class="hk-o2">' + o1('ten', 'Tên người đặt', p.ten) + o1('sdt', 'Số điện thoại', p.sdt, 'tel', ' inputmode="tel"') + '</div></div>';
+  html += '<div class="sec">Nhận bánh</div><div class="card"><div class="hk-wrap">' +
+    '<button class="chip' + (!+p.tai_quay ? ' on' : '') + '" data-quay="0">' + htkIc('truck', 16) + 'Giao tận nơi</button>' +
+    '<button class="chip' + (+p.tai_quay ? ' on' : '') + '" data-quay="1">' + htkIc('store', 16) + 'Nhận tại quầy</button></div>' +
+    '<div class="hk-g bam" data-cuahang><div class="hk-am">' + htkIc('store', 22) + '</div><div class="g"><b>' + h(ch ? ch.nhan : 'Chọn cửa hàng') + '</b><span>' +
+    (+p.tai_quay ? 'Khách tới lấy ở cửa hàng này' : 'Cửa hàng làm và giao bánh') + '</span></div><span class="mt">' + htkIc('chevron-right', 20) + '</span></div>';
+  if (!+p.tai_quay) {
+    html += '<div class="hk-g bam" data-sodc><div class="hk-am">' + htkIc('map-pin', 22) + '</div><div class="g"><b>' + h(p.dia_chi ? (p.ten_dc || 'Địa chỉ giao') : 'Chọn hoặc nhập địa chỉ giao') + '</b><span>' +
+      h(p.dia_chi || (x.khach ? 'Mở sổ địa chỉ của khách' : 'Nhập địa chỉ (nối hồ sơ khách để lưu sổ địa chỉ)')) + '</span></div><span class="mt">' + htkIc('chevron-right', 20) + '</span></div>' +
+      '<div class="hk-g"><div class="g"><b>Người nhận là người đặt</b><span>' + (+p.nguoi_nhan_la_nguoi_dat ? 'Giao cho chính người đặt' : 'Đang tắt: người nhận riêng') + '</span></div>' + ct('nguoi_nhan_la_nguoi_dat', +p.nguoi_nhan_la_nguoi_dat) + '</div>' +
+      (+p.nguoi_nhan_la_nguoi_dat ? '' : '<div class="hk-o2">' + o1('ten_nhan', 'Tên người nhận', p.ten_nhan) + o1('sdt_nhan', 'Số người nhận', p.sdt_nhan, 'tel', ' inputmode="tel"') + '</div>');
+  }
+  html += '</div>';
+  html += '<div class="sec">Món</div><div class="card">' + (p.mon || []).map(function (m, i) {
+    return '<div class="hk-g">' + anhMon(m.anh) + '<div class="g"><b>' + h(m.ten) + '</b><span>' + money(m.gia) + ' đ</span></div>' +
+      '<div class="hk-sl"><button data-bot="' + i + '" aria-label="Bớt">−</button><b>' + m.sl + '</b><button data-them="' + i + '" aria-label="Thêm">+</button></div></div>';
+  }).join('') + '<div class="hk-g bam" data-themmon><div class="hk-am" style="background:transparent;border:1px dashed #AEB4B8">' + htkIc('plus', 18) + '</div><div class="g"><b>Thêm món</b><span>Tìm theo tên, có ảnh và giá niêm yết</span></div></div></div>';
+  var homNay = new Date(); var minNgay = homNay.getFullYear() + '-' + ('0' + (homNay.getMonth() + 1)).slice(-2) + '-' + ('0' + homNay.getDate()).slice(-2);
+  html += '<div class="sec">Ngày giờ nhận</div><div class="card">' + o1('ngay', 'Ngày nhận', p.ngay, 'date', ' min="' + minNgay + '"') +
+    '<div class="hk-wrap">' + (d.khung_gio || []).map(function (k) { return '<button class="chip' + (p.khung_gio === k ? ' on' : '') + '" data-khung="' + h(k) + '">' + h(k) + '</button>'; }).join('') + '</div></div>';
+  html += '<div class="sec">Thanh toán</div><div class="card"><div class="hk-wrap">' + d.thanh_toan.map(function (t) {
+    return '<button class="chip' + (p.thanh_toan === t.ma ? ' on' : '') + '" data-tt="' + t.ma + '"' + (t.dung ? '' : ' disabled title="Chưa mở"') + '>' + h(t.ten) + '</button>';
+  }).join('') + '</div><div class="hk-nh">' + h((d.thanh_toan.filter(function (t) { return t.ma === p.thanh_toan; })[0] || {}).giai_thich || 'Chọn cách khách trả tiền.') +
+    ' Thẻ qua link chưa mở cho hộp thư: cần Kế toán duyệt cách ghi sổ.</div>';
+  if (!+p.tai_quay) {
+    html += '<div class="hk-g"><div class="hk-am">' + htkIc('truck', 22) + '</div><div class="g"><b>Phí giao ' + money(p.phi_giao) + ' đ</b><span>' + h(p.phi_nguon || 'Nhập tay hoặc bấm Tra phí') + '</span></div>' +
+      '<button class="hk-nb" data-traphi>' + htkIc('refresh-cw', 16) + 'Tra phí</button></div>' +
+      o1('phi_giao', 'Phí giao (đ)', p.phi_giao || '', 'text', ' inputmode="numeric"') +
+      '<div class="hk-g"><div class="g"><b>Miễn phí giao hàng</b><span>Tiệm chịu phí, khách không trả</span></div>' + ct('mien_phi', +p.mien_phi) + '</div>';
+  }
+  html += o1('giam', 'Giảm giá (đ)', p.giam || '', 'text', ' inputmode="numeric"') +
+    (+p.giam ? o1('ly_do_giam', 'Lý do giảm (bắt buộc)', p.ly_do_giam) : '') +
+    '<div class="hk-g"><div class="g"><b>Điểm Club của khách: ' + money(d.diem_club) + '</b><span>Hộp thư chưa trừ điểm. Khách dùng điểm ở quầy hoặc trên web.</span></div></div>' +
+    '<div class="hk-g"><div class="g"><b>Xuất hoá đơn VAT</b><span>Tra mã số thuế, điền sẵn tên công ty</span></div>' + ct('vat', +p.vat) + '</div>';
+  if (+p.vat) {
+    html += '<div class="hk-o" style="display:flex;gap:8px;align-items:flex-end"><div style="flex:1"><label for="hk_mst">Mã số thuế</label><input id="hk_mst" data-o="mst" inputmode="numeric" value="' + h(p.mst || '') + '"></div>' +
+      '<button class="hk-nb" data-tramst style="flex:none">Tra</button></div>' +
+      o1('ten_cty', 'Tên công ty', p.ten_cty) + o1('dia_chi_cty', 'Địa chỉ công ty', p.dia_chi_cty) + o1('email_hd', 'Email nhận hoá đơn', p.email_hd, 'email');
+  }
+  html += '</div>';
+  var sl = (d.sales || []).filter(function (s) { return s.ma === p.sales; })[0];
+  html += '<div class="sec">Thông tin khác</div><div class="card">' +
+    '<div class="hk-g bam" data-chonsales>' + htkAv({ ten_hien: sl ? sl.ten : '?' }, 40) + '<div class="g"><b>Sales chốt đơn: ' + h(sl ? sl.ten : 'chưa chọn') + '</b><span>Người nhận hoa hồng của đơn. Mặc định người đang trả lời.</span></div><span class="mt">' + htkIc('chevron-right', 20) + '</span></div>' +
+    '<div class="hk-kv"><span>Nguồn đơn</span><b>' + h(x.nguon || '') + '</b></div>' +
+    o1('loi_chuc', 'Lời chúc in trên cờ', p.loi_chuc) + o1('ghi_chu', 'Ghi chú nội bộ', p.ghi_chu) +
+    '<div class="hk-wrap">' + ['Quà tặng', 'Khách quen', 'Giao gấp'].concat((p.the || []).filter(function (t) { return ['Quà tặng', 'Khách quen', 'Giao gấp'].indexOf(t) < 0; })).map(function (t) {
+      return '<button class="chip' + ((p.the || []).indexOf(t) >= 0 ? ' on' : '') + '" data-the="' + h(t) + '">' + htkIc('tag', 14) + h(t) + '</button>';
+    }).join('') + '<button class="chip" data-themthe>' + htkIc('plus', 14) + 'Thêm thẻ</button></div><div class="hk-nh">Thẻ ghi vào ghi chú đơn trên Pancake.</div></div>';
+  html += '<div class="card hk-tongw"></div>';
+  kb.innerHTML = html;
+  htkVeTong(kb, S2);
+  if (khoa) kb.querySelectorAll('input,button.chip,.hk-sl button,.hk-ct').forEach(function (e) { e.disabled = true; });
+
+  var hen = null;
+  function doi(ve) {
+    clearTimeout(hen);
+    if (ve) htkVeDon(kb, ht, S2, o);
+    hen = setTimeout(async function () {
+      try {
+        var r = await api(HTK_D + 'xem_tong', { du_lieu: JSON.stringify(p) });
+        S2.tong = r.tong; S2.thieu = (r.loi || []).concat(r.thieu || []);
+        if (kb.isConnected) htkVeTong(kb, S2);
+      } catch (e) { }
+    }, 350);
+    /* Tự lưu nháp lên máy chủ 4 giây sau lần sửa cuối: Sales rời màn giữa chừng
+       (khách gọi, chuyển hội thoại) thì mở lại vẫn còn đúng đơn đang soạn. */
+    clearTimeout(S2.henLuu);
+    if (!khoa) S2.henLuu = setTimeout(function () { if (kb.isConnected) htkLuuNhap(ht, S2, 1); }, 4000);
+  }
+  S2.doi = doi;
+  kb.querySelectorAll('[data-o]').forEach(function (inp) {
+    inp.onchange = inp.oninput = function () {
+      var k = inp.dataset.o, v = inp.value;
+      if (k === 'phi_giao' || k === 'giam') {
+        var so = parseInt(String(v).replace(/\D/g, ''), 10) || 0;
+        var coLyDo = !!+p.giam;
+        p[k] = so;
+        if (k === 'phi_giao') p.phi_nguon = so ? 'Nhập tay' : '';
+        if (k === 'giam' && (!!so) !== coLyDo && inp.type) { doi(true); setTimeout(function () { var i2 = kb.querySelector('[data-o="giam"]'); if (i2) { i2.focus(); } }, 0); return; }
+      } else p[k] = v;
+      doi(false);
+    };
+  });
+  kb.querySelectorAll('[data-ct]').forEach(function (b) {
+    b.onclick = function () { var k = b.dataset.ct; p[k] = +p[k] ? 0 : 1; doi(true); };
+  });
+  kb.querySelectorAll('[data-quay]').forEach(function (b) { b.onclick = function () { p.tai_quay = +b.dataset.quay; doi(true); }; });
+  kb.querySelectorAll('[data-khung]').forEach(function (b) { b.onclick = function () { p.khung_gio = b.dataset.khung; doi(true); }; });
+  kb.querySelectorAll('[data-tt]').forEach(function (b) { b.onclick = function () { if (!b.disabled) { p.thanh_toan = b.dataset.tt; doi(true); } }; });
+  kb.querySelectorAll('[data-the]').forEach(function (b) {
+    b.onclick = function () {
+      p.the = p.the || [];
+      var i = p.the.indexOf(b.dataset.the);
+      if (i >= 0) p.the.splice(i, 1); else p.the.push(b.dataset.the);
+      doi(true);
+    };
+  });
+  var tt = kb.querySelector('[data-themthe]');
+  if (tt) tt.onclick = async function () {
+    var v = await promptSheet('Thêm thẻ cho đơn', 'Ví dụ: Quà doanh nghiệp');
+    if (v) { p.the = p.the || []; if (p.the.indexOf(v.slice(0, 40)) < 0) p.the.push(v.slice(0, 40)); doi(true); }
+  };
+  kb.querySelectorAll('[data-bot],[data-them]').forEach(function (b) {
+    b.onclick = function () {
+      var i = +(b.dataset.bot !== undefined ? b.dataset.bot : b.dataset.them);
+      p.mon[i].sl = Math.max(0, (+p.mon[i].sl || 0) + (b.dataset.bot !== undefined ? -1 : 1));
+      if (!p.mon[i].sl) p.mon.splice(i, 1);
+      doi(true);
+    };
+  });
+  var tm = kb.querySelector('[data-themmon]');
+  if (tm && !khoa) tm.onclick = function () {
+    htkSheetTim({
+      tieuDe: 'Thêm món', goiY: 'Tìm món theo tên',
+      hoi: function (q) { return api(HTK_D + 'tim_mon', { tim: q }); },
+      dong: function (m) { return anhMon(m.anh) + '<span style="flex:1;min-width:0">' + h(m.ten) + '<div style="color:#8a90a0;font-size:13px;margin-top:2px">' + money(m.gia) + ' đ</div></span>'; },
+      chon: function (m) {
+        p.mon = p.mon || [];
+        var co = p.mon.filter(function (z) { return z.ma === m.ma; })[0];
+        if (co) co.sl = (+co.sl || 0) + 1; else p.mon.push({ ma: m.ma, sl: 1, ten: m.ten, gia: m.gia, anh: m.anh });
+        doi(true);
+      }
+    });
+  };
+  var chs = kb.querySelector('[data-cuahang]');
+  if (chs && !khoa) chs.onclick = function () {
+    if (!d.cua_hang.length) { toast('Chưa có cửa hàng nào đang nhận đơn. Báo quản trị hệ thống.'); return; }
+    sheet('Cửa hàng', d.cua_hang.map(function (c) { return { label: c.nhan, phu: c.dia_chi || 'Cửa hàng đang nhận đơn', value: c.ma }; }), p.cua_hang, function (it) { p.cua_hang = it.value; doi(true); });
+  };
+  var sdc = kb.querySelector('[data-sodc]'); if (sdc && !khoa) sdc.onclick = function () { htkSoDiaChi(x.khach, p, function () { doi(true); }); };
+  var cs = kb.querySelector('[data-chonsales]');
+  if (cs && !khoa) cs.onclick = function () {
+    sheet('Sales chốt đơn', (d.sales || []).map(function (s) { return { label: s.ten, phu: 'Nhận hoa hồng của đơn này', value: s.ma }; }), p.sales, function (it) { p.sales = it.value; doi(true); }, (d.sales || []).length > 7);
+  };
+  var tp = kb.querySelector('[data-traphi]');
+  if (tp && !khoa) tp.onclick = async function () {
+    if (!p.dia_chi) { toast('Chọn địa chỉ giao trước.'); return; }
+    tp.disabled = true;
+    try {
+      var r = await api(HTK_D + 'tra_phi', { cua_hang: p.cua_hang || '', dia_chi: p.dia_chi, lat: p.lat || '', lng: p.lng || '' });
+      p.phi_giao = r.phi; p.phi_nguon = r.nguon; doi(true);
+    } catch (e) { toast(htkLoi(e), 5000); tp.disabled = false; }
+  };
+  var tmst = kb.querySelector('[data-tramst]');
+  if (tmst && !khoa) tmst.onclick = async function () {
+    tmst.disabled = true;
+    try {
+      var r = await api('vagabond.api.tra_mst', { mst: p.mst || '' });
+      if (r && r.ok) { p.mst = String(r.ma_so_thue || p.mst).replace(/\D/g, ''); p.ten_cty = r.ten || ''; p.dia_chi_cty = r.dia_chi || ''; doi(true); }
+      else toast(r && r.ly_do === 'khong_tim_thay' ? 'Không tìm thấy mã số thuế này. Điền tên công ty bằng tay.' : 'Mã số thuế có 10, 12 hoặc 13 chữ số.', 4000);
+    } catch (e) { toast(htkLoi(e)); }
+    tmst.disabled = false;
+  };
+  kb.querySelectorAll('[data-qr]').forEach(function (b) {
+    b.onclick = function () {
+      var dl = (d.da_len || []).filter(function (z) { return z.name === b.dataset.qr; })[0];
+      htkGuiQr(dl, function () { htkTaoDonLai(kb, ht, o); });
+    };
+  });
+
+  var nut = khoa ? '<button class="btn" data-lendon>Kiểm lại đơn</button>' :
+    '<div style="display:flex;gap:8px"><button class="btn gh" data-luu style="flex:1">Lưu nháp</button><button class="btn" data-lendon style="flex:1.4">Tạo đơn</button></div>';
+  var vf = htkChanNut(o, nut);
+  var cho = vf || kb;
+  if (!vf) { kb.insertAdjacentHTML('beforeend', '<div class="hk-chanmay" style="margin:4px 0 16px">' + nut + '</div>'); cho = kb.querySelector('.hk-chanmay'); }
+  var bl = cho.querySelector('[data-luu]');
+  if (bl) bl.onclick = async function () { bl.disabled = true; var ok = await htkLuuNhap(ht, S2); bl.disabled = false; if (ok) toast('Đã lưu nháp.'); };
+  cho.querySelector('[data-lendon]').onclick = async function () {
+    var b = this; b.disabled = true;
+    try {
+      if (!khoa && !(await htkLuuNhap(ht, S2))) return;
+      busy(true);
+      var r = await api(HTK_D + 'len_don', { ma: S2.ma });
+      busy(false);
+      toast(r.loi_nhan || 'Đã gửi.', 5000);
+      if (r.ok && p.thanh_toan === 'chuyen_khoan') {
+        var d2 = await api(HTK_D + 'mo_tao_don', { ht: ht });
+        var don = (d2.da_len || []).filter(function (z) { return z.ma_don === r.ma_don; })[0];
+        if (don) await htkGuiQr(don);
+      }
+      htkTaoDonLai(kb, ht, o);
+    } catch (e) {
+      busy(false);
+      toast(htkLoi(e), 6000);
+      htkTaoDonLai(kb, ht, o);
+    } finally { b.disabled = false; }
+  };
+}
+
+async function htkTaoDonLai(kb, ht, o) { if (kb.isConnected) await htkTaoDon(kb, ht, o); }
+
+function htkVeTong(kb, S2) {
+  var w = kb.querySelector('.hk-tongw'); if (!w) return;
+  var t = S2.tong || {};
+  var phan = ['Món ' + money(t.tien_mon) + ' đ'];
+  if (t.phi_khach) phan.push('phí giao ' + money(t.phi_khach) + ' đ');
+  if (t.giam) phan.push('giảm ' + money(t.giam) + ' đ');
+  w.innerHTML = '<div class="hk-tong"><span>Khách cần trả</span><b>' + money(t.tong) + ' đ</b></div>' +
+    '<div class="hk-nh">' + h(phan.join(' + ').replace('+ giảm', '- giảm')) + '. Giá theo bảng giá niêm yết trong hệ thống. Khách nhận mã QR của đúng đơn này, không gửi số tài khoản.</div>' +
+    (S2.thieu && S2.thieu.length ? '<div class="hk-thieu"><b>Còn thiếu trước khi tạo đơn:</b><br>' + S2.thieu.map(h).join('<br>') + '</div>' : '');
+}
+
+async function htkLuuNhap(ht, S2, im) {
+  clearTimeout(S2.henLuu);
+  if (S2.dangLuu) return false;
+  S2.dangLuu = 1;
+  try {
+    var r = await api(HTK_D + 'luu_nhap', { ht: ht, ma: S2.ma || '', du_lieu: JSON.stringify(S2.p) });
+    S2.ma = r.ma; S2.thieu = r.thieu;
+    return true;
+  } catch (e) { if (!im) toast(htkLoi(e), 6000); return false; }
+  finally { S2.dangLuu = 0; }
+}
+
+/* ---------- Sổ địa chỉ ---------- */
+
+async function htkSoDiaChi(khach, p, xong) {
+  if (!khach) return htkFormDiaChi(null, p, null, xong);
+  var ds;
+  try { ds = await api(HTK_D + 'so_dia_chi', { khach: khach }); } catch (e) { toast(htkLoi(e)); return; }
+  function ve(s, ds) {
+    var w = s.box.querySelector('.hk-shb');
+    w.innerHTML = (ds.length ? ds.map(function (a, i) {
+      var nhan = a.nguoi_nhan ? a.nguoi_nhan + (a.sdt_nhan ? ' · ' + a.sdt_nhan : '') : '';
+      return '<div class="hk-g bam" data-i="' + i + '"><div class="hk-am">' + htkIc('map-pin', 22) + '</div><div class="g"><b>' + h(a.ten_goi) + '</b><span>' + h(a.dia_chi) + '</span>' +
+        (nhan ? '<span>Người nhận: ' + h(nhan) + '</span>' : '') +
+        '<div class="hk-c" style="margin-top:6px">' + (+a.mac_dinh ? htkTt('xa', 'Mặc định') : '') + (a.so_lan ? htkTt('vi', 'Đã giao ' + a.so_lan + ' lần') : '') + '</div></div>' +
+        '<button class="hk-nb d" data-sua="' + i + '" style="flex:none" aria-label="Sửa địa chỉ">' + htkIc('pencil', 16) + '</button></div>';
+    }).join('') : '<div class="hk-tb">Khách chưa có địa chỉ nào trong sổ. Thêm địa chỉ mới, hoặc tạo đơn giao: địa chỉ của đơn tự vào sổ.</div>') +
+      '<div class="hk-shf"><button class="btn" data-moi>Thêm địa chỉ mới</button></div>';
+    w.querySelectorAll('.hk-g[data-i]').forEach(function (r) {
+      r.onclick = function (e) {
+        if (e.target.closest('[data-sua]')) return;
+        var a = ds[+r.dataset.i];
+        p.ma_dia_chi = a.name; p.dia_chi = a.dia_chi; p.ten_dc = a.ten_goi; p.lat = a.lat; p.lng = a.lng;
+        if (a.nguoi_nhan && a.nguoi_nhan !== p.ten) { p.nguoi_nhan_la_nguoi_dat = 0; p.ten_nhan = a.nguoi_nhan; p.sdt_nhan = a.sdt_nhan || ''; }
+        p.phi_giao = 0; p.phi_nguon = '';
+        s.dong(); xong();
+      };
+    });
+    w.querySelectorAll('[data-sua]').forEach(function (b) {
+      b.onclick = function () { s.dong(); htkFormDiaChi(khach, p, ds[+b.dataset.sua], xong); };
+    });
+    w.querySelector('[data-moi]').onclick = function () { s.dong(); htkFormDiaChi(khach, p, null, xong); };
+  }
+  var s = htkSheet('Sổ địa chỉ của khách', '');
+  ve(s, ds);
+}
+
+/* Thêm hoặc sửa một địa chỉ. khach rỗng: chỉ điền vào đơn, không lưu sổ. */
+function htkFormDiaChi(khach, p, a, xong) {
+  a = a || {};
+  function o1(k, nhan, v, kieu) { return '<div class="hk-o"><label>' + nhan + '</label><input data-f="' + k + '" type="' + (kieu || 'text') + '" value="' + h(v || '') + '"></div>'; }
+  var s = htkSheet(a.name ? 'Sửa địa chỉ' : khach ? 'Thêm địa chỉ' : 'Địa chỉ giao',
+    (khach ? o1('ten_goi', 'Tên gọi (Nhà, Công ty, Nhà ba mẹ...)', a.ten_goi) : '') +
+    '<div class="hk-o"><label>Địa chỉ đầy đủ</label><textarea data-f="dia_chi" rows="2">' + h(a.dia_chi || (khach ? '' : p.dia_chi || '')) + '</textarea></div>' +
+    (khach ? o1('ghi_chu', 'Ghi chú cho tài xế', a.ghi_chu) + o1('nguoi_nhan', 'Người nhận ở địa chỉ này', a.nguoi_nhan) + o1('sdt_nhan', 'Số người nhận', a.sdt_nhan, 'tel') +
+      '<div class="hk-g"><div class="g"><b>Đặt làm mặc định</b><span>Tự chọn khi tạo đơn mới</span></div><button class="hk-ct' + (+a.mac_dinh ? ' on' : '') + '" data-md role="switch"><i></i></button></div>' : '') +
+    '<div class="hk-shf"><button class="btn" data-luu>' + (khach ? 'Lưu vào sổ và chọn' : 'Dùng địa chỉ này') + '</button>' +
+    (a.name ? '<button class="btn gh" data-xoa>Xoá khỏi sổ</button>' : '') + '</div>');
+  var b = s.box;
+  var md = b.querySelector('[data-md]'); if (md) md.onclick = function () { md.classList.toggle('on'); };
+  function gt(k) { var e = b.querySelector('[data-f="' + k + '"]'); return e ? e.value.trim() : ''; }
+  b.querySelector('[data-luu]').onclick = async function () {
+    var dc = gt('dia_chi');
+    if (dc.length < 8) { toast('Địa chỉ quá ngắn.'); return; }
+    if (!khach) { p.dia_chi = dc; p.ma_dia_chi = ''; p.ten_dc = ''; p.lat = null; p.lng = null; p.phi_giao = 0; p.phi_nguon = ''; s.dong(); xong(); return; }
+    this.disabled = true;
+    try {
+      var r = await api(HTK_D + 'luu_dia_chi', { du_lieu: JSON.stringify({ ma: a.name || '', khach: khach, ten_goi: gt('ten_goi'), dia_chi: dc, ghi_chu: gt('ghi_chu'),
+        nguoi_nhan: gt('nguoi_nhan'), sdt_nhan: gt('sdt_nhan'), mac_dinh: md && md.classList.contains('on') ? 1 : 0, lat: a.dia_chi === dc ? a.lat : '', lng: a.dia_chi === dc ? a.lng : '' }) });
+      var moi = (r.ds || []).filter(function (z) { return z.name === r.ma; })[0] || {};
+      p.ma_dia_chi = r.ma; p.dia_chi = moi.dia_chi || dc; p.ten_dc = moi.ten_goi; p.lat = moi.lat; p.lng = moi.lng; p.phi_giao = 0; p.phi_nguon = '';
+      if (moi.nguoi_nhan && moi.nguoi_nhan !== p.ten) { p.nguoi_nhan_la_nguoi_dat = 0; p.ten_nhan = moi.nguoi_nhan; p.sdt_nhan = moi.sdt_nhan || ''; }
+      s.dong(); xong();
+    } catch (e) { toast(htkLoi(e), 5000); this.disabled = false; }
+  };
+  var xo = b.querySelector('[data-xoa]');
+  if (xo) xo.onclick = async function () {
+    if (!(await confirmSheet('Xoá địa chỉ', 'Xoá "' + (a.ten_goi || '') + '" khỏi sổ địa chỉ của khách? Đơn cũ không đổi.', 'Xoá địa chỉ', true))) return;
+    try {
+      await api(HTK_D + 'bo_dia_chi', { ma: a.name });
+      if (p.ma_dia_chi === a.name) { p.ma_dia_chi = ''; p.dia_chi = ''; p.ten_dc = ''; }
+      s.dong(); xong();
+    } catch (e) { toast(htkLoi(e)); }
+  };
+}
+
+/* ==================== 4. Máy rộng: ba cột ==================== */
+
+async function htkMay() {
+  var conNay = vgbManNay(scrHopThu);
+  var than = frame('Hộp thư khách', '<div class="hk-m3"><div id="hkC1"></div><div id="hkC2"><div class="card"><div class="hk-tb">Chọn một hội thoại bên trái.</div></div></div><div id="hkC3"></div></div>', {
+    action: htkIc('settings', 20) || '⚙', onAction: function () { go(scrCaiDatTroLy); }
+  });
+  var c1 = than.querySelector('#hkC1'), c2 = than.querySelector('#hkC2'), c3 = than.querySelector('#hkC3');
+  var chon = '';
+  function mo(ht) {
+    chon = ht;
+    c2.innerHTML = '<div class="hk-tb">Đang tải hội thoại...</div>';
+    var o = { cuon: c2, khach: function (tab) { htkVeKhach(c3, ht, tab, { quaHt: mo }); }, sauGui: function () { htkNapDs(c1, oDs); } };
+    o.con = function () { return chon === ht && c2.isConnected; };
+    htkNapHt(c2, ht, o);
+    htkVeKhach(c3, ht, 0, { con: o.con, quaHt: mo });
+  }
+  var oDs = { con: conNay, chon: mo, dangChon: function () { return chon; } };
+  await htkNapDs(c1, oDs);
+  htkHen(c1, 30000, function () { return htkNapDs(c1, { con: conNay, chon: mo, dangChon: oDs.dangChon, ngam: 1 }); });
+  if (!chon && c1.hkDs && c1.hkDs.length) {
+    mo(c1.hkDs[0].name);
+    var r = c1.querySelector('.hk-d'); if (r) r.classList.add('chon');
+  }
+}
+
+/* ==================== 5. Giai đoạn khách ==================== */
+
+async function scrGiaiDoanKhach() {
+  htkCss();
+  var conNay = vgbManNay(scrGiaiDoanKhach);
+  var than = frame('Giai đoạn khách', '<div id="hkGd"><div class="hk-tb">Đang tải...</div></div>');
+  var el = than.querySelector('#hkGd');
+  var d;
+  try { d = await api(HTK_M + 'giai_doan', { kenh: HTK_GD.kenh, so_ngay: HTK_GD.so_ngay }); }
+  catch (e) {
+    if (!conNay()) return;
+    el.innerHTML = '<div class="card"><div class="hk-tb loi">Chưa tải được: ' + h(htkLoi(e)) + '</div></div>';
+    return;
+  }
+  if (!conNay()) return;
+  var tong = d.pheu.reduce(function (a, x) { return a + x.so; }, 0);
+  var max = Math.max.apply(null, d.pheu.map(function (x) { return x.so; }).concat([d.hua, 1]));
+  var html = '<div class="hk-hang"><button class="chip' + (!HTK_GD.kenh ? ' on' : '') + '" data-kenh="">Mọi kênh</button>' + d.kenh.map(function (k) {
+    return '<button class="chip' + (HTK_GD.kenh === k.ma ? ' on' : '') + '" data-kenh="' + k.ma + '">' + htkLogo(k.ma, 16) + h(k.ten) + '</button>';
+  }).join('') + '</div><div class="hk-hang">' + d.loc_ngay.map(function (x) {
+    return '<button class="chip' + (+HTK_GD.so_ngay === +x.ma ? ' on' : '') + '" data-ngay="' + x.ma + '">' + h(x.ten) + '</button>';
+  }).join('') + '</div>';
+  html += '<div class="card hk-pheu">' + d.pheu.map(function (x) {
+    return '<div class="h" data-gd="' + h(x.ma) + '" role="button" tabindex="0" data-phim="1" title="' + h(x.giai_thich) + '"><span>' + h(x.ma) + '</span><i style="width:' + Math.round(140 * x.so / max) + 'px"></i><b>' + x.so + '</b></div>';
+  }).join('') + '<div class="h" data-hua role="button" tabindex="0" data-phim="1"><span>Hứa nhắn lại</span><i style="width:' + Math.round(140 * d.hua / max) + 'px;background:var(--ui-cho,#e0a43a)"></i><b>' + d.hua + '</b></div>' +
+    '<div class="hk-nh" style="padding:8px 0 0">Bấm một dòng để xem khách ở giai đoạn đó. ' + (tong ? (d.pheu[4].so + ' trên ' + tong + ' lần hỏi đã nhận bánh.') : 'Chưa có lần hỏi nào trong khoảng này.') + '</div></div>';
+  html += '<div class="sec">Cần làm hôm nay <i>· ' + d.can_lam.length + ' khách</i></div><div class="card">' +
+    (d.can_lam.length ? d.can_lam.map(function (r) { return htkDong(r); }).join('') : '<div class="hk-tb">Không còn khách nào cần làm. Chưa trả lời, hứa nhắn lại tới giờ và chờ thanh toán quá 1 giờ sẽ hiện ở đây.</div>') + '</div>';
+  el.innerHTML = html;
+  el.querySelectorAll('[data-kenh]').forEach(function (b) { b.onclick = function () { HTK_GD.kenh = b.dataset.kenh; scrGiaiDoanKhach(); }; });
+  el.querySelectorAll('[data-ngay]').forEach(function (b) { b.onclick = function () { HTK_GD.so_ngay = +b.dataset.ngay; scrGiaiDoanKhach(); }; });
+  el.querySelectorAll('[data-gd]').forEach(function (b) {
+    b.onclick = function () { HTK_LOC.giai_doan = b.dataset.gd; HTK_LOC.tt = ''; HTK_LOC.kenh = HTK_GD.kenh; HTK_LOC.so_ngay = HTK_GD.so_ngay; back(); };
+  });
+  var hu = el.querySelector('[data-hua]'); if (hu) hu.onclick = function () { HTK_LOC.giai_doan = ''; HTK_LOC.tt = 'hua_nhan_lai'; HTK_LOC.kenh = HTK_GD.kenh; HTK_LOC.so_ngay = HTK_GD.so_ngay; back(); };
+  el.querySelectorAll('.hk-d').forEach(function (r) { r.onclick = function () { var ht = r.dataset.ht; go(function () { return scrHoiThoai(ht); }); }; });
+}
+
+/* ==================== 6. Cài đặt trợ lý ==================== */
+
+async function scrCaiDatTroLy() {
+  htkCss();
+  var conNay = vgbManNay(scrCaiDatTroLy);
+  var than = frame('Trợ lý trả lời khách', '<div id="hkCd"><div class="hk-tb">Đang tải cài đặt...</div></div>');
+  var el = than.querySelector('#hkCd');
+  var c;
+  try { c = await api(HTK_M + 'cai_dat', {}); }
+  catch (e) {
+    if (!conNay()) return;
+    el.innerHTML = '<div class="card"><div class="hk-tb loi">Chưa tải được cài đặt: ' + h(htkLoi(e)) + '</div></div>';
+    return;
+  }
+  if (!conNay()) return;
+  htkVeCaiDat(el, c);
+}
+
+function htkVeCaiDat(el, c) {
+  var sua = !!c.duoc_sua;
+  var html = '';
+  if (!sua) html += '<div class="card"><div class="hk-tb">Bạn đang xem. Chỉ giám đốc, quản lý Sales và quản trị hệ thống sửa được cài đặt này.</div></div>';
+  html += '<div class="card"><div class="hk-g"><div class="g"><b>Bật trợ lý</b><span>' + (c.tro_ly_bat ? 'Đang bật: trợ lý soạn câu trả lời cho tin khách mới' : 'Đang tắt: Sales tự trả lời mọi tin') + '</span></div>' +
+    '<button class="hk-ct' + (c.tro_ly_bat ? ' on' : '') + '" role="switch" aria-checked="' + (c.tro_ly_bat ? 'true' : 'false') + '" data-trolybat' + (sua ? '' : ' disabled') + '><i></i></button></div></div>';
+  html += '<div class="sec">Trợ lý trả lời thế nào</div><div class="card">' + c.che_do_ds.map(function (x) {
+    return '<div class="hk-cd' + (c.che_do === x.ma ? ' on' : '') + '" data-chedo="' + x.ma + '" role="radio" aria-checked="' + (c.che_do === x.ma) + '" tabindex="0"><div class="r"></div><div><b>' + h(x.ten) + '</b><span>' + h(x.giai_thich) + '</span></div></div>';
+  }).join('') + '</div>';
+  html += '<div class="sec">Tin quan trọng luôn chờ duyệt</div><div class="card">' + c.quan_trong_ds.map(function (x) {
+    var on = c.quan_trong.indexOf(x.ma) >= 0 || !!x.luon;
+    return '<div class="hk-g"><div class="g"><b>' + h(x.ten) + '</b><span>' + h(x.giai_thich) + (x.luon ? ' Luôn chờ duyệt, không tắt được.' : '') + '</span></div>' +
+      '<button class="hk-ct' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" aria-label="' + h(x.ten) + '" data-qt="' + x.ma + '"' + (x.luon || !sua ? ' disabled' : '') + '><i></i></button></div>';
+  }).join('') + '<div class="hk-nh" style="padding-top:8px">Tin thuộc nhóm đang bật luôn chờ Sales duyệt, ở mọi chế độ.</div></div>';
+  html += '<div class="sec">Trợ lý không bao giờ</div><div class="card"><div class="hk-gc" style="border:0">' +
+    '· Gửi số tài khoản ngân hàng (chỉ gửi mã QR hoặc link thanh toán của đơn).\n· Hứa giảm giá ngoài chương trình đang chạy.\n· Nhận đơn quá số bánh còn nhận của ngày đó.\n· Trả lời khi không chắc: chuyển cho Sales kèm câu hẹn.</div></div>';
+  html += '<div class="sec">Tự gửi theo kênh</div><div class="card">' + c.kenh.map(function (k) {
+    var on = c.tu_dong_kenh.indexOf(k.ma) >= 0;
+    var tt = !k.nhan ? 'Chưa bật nhận tin trên kênh này' : !k.gui ? 'Đang nhận tin, chưa bật gửi' : on ? 'Trợ lý được tự gửi theo chế độ ở trên' : 'Trợ lý chỉ soạn, Sales bấm Gửi';
+    return '<div class="hk-g"><div class="hk-am" style="background:transparent">' + htkLogo(k.ma, 28) + '</div><div class="g"><b>' + h(k.ten) + '</b><span>' + tt + '</span></div>' +
+      '<button class="hk-ct' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" data-tudong="' + k.ma + '"' + (sua ? '' : ' disabled') + '><i></i></button></div>';
+  }).join('') + '<div class="hk-nh">Bật nhận và gửi từng kênh do quản trị hệ thống làm trên Desk, Cài đặt Hộp thư khách, sau khi thử thật trên Trang. Kênh tắt tự gửi thì mọi câu trợ lý soạn đều chờ Sales duyệt.</div></div>';
+  html += '<div class="sec">Giờ trợ lý làm việc</div><div class="card"><div class="hk-o2">' +
+    '<div class="hk-o"><label>Từ</label><input type="time" data-o="gio_tu" value="' + h(c.gio_tu) + '"' + (sua ? '' : ' disabled') + '></div>' +
+    '<div class="hk-o"><label>Đến</label><input type="time" data-o="gio_den" value="' + h(c.gio_den) + '"' + (sua ? '' : ' disabled') + '></div></div>' +
+    '<div class="hk-o"><label>Câu hẹn ngoài giờ (gửi một lần mỗi ngày cho mỗi khách)</label><textarea rows="3" data-o="cau_hen"' + (sua ? '' : ' disabled') + '>' + h(c.cau_hen) + '</textarea></div></div>';
+  html += '<div class="sec">Trợ lý học từ đâu</div><div class="card">' +
+    '<div class="hk-kv"><span>Bảng giá, món đang bán trong hệ thống</span>' + htkTt('xa', 'Tự lấy') + '</div>' +
+    '<div class="hk-kv"><span>Sổ tay Sales (bên dưới)</span>' + htkTt(c.so_tay ? 'xa' : 'va', c.so_tay ? 'Đã có' : 'Chưa có') + '</div>' +
+    '<div class="hk-o"><label>Sổ tay Sales: giá, chính sách giao, câu hay trả lời. Mỗi câu mẫu mở đầu bằng dòng "## Tên câu" để Sales chèn nhanh.</label>' +
+    '<textarea rows="10" data-o="so_tay"' + (sua ? '' : ' disabled') + ' placeholder="## Chào khách mới&#10;Dạ The Vagabond chào mình ạ...">' + h(c.so_tay) + '</textarea></div></div>';
+  if (sua) {
+    html += '<div class="sec">Kết nối Meta</div><div class="card">' +
+      '<div class="hk-kv"><span>Hộp thư khách</span>' + htkTt(c.bat ? 'xa' : 'xm', c.bat ? 'Đang bật' : 'Đang tắt') + '</div>' +
+      '<div class="hk-kv"><span>Khoá xác minh Meta</span>' + htkTt(c.co_khoa_meta ? 'xa' : 'xm', c.co_khoa_meta ? 'Đã khai' : 'Chưa khai') + '</div>' +
+      '<div class="hk-o"><label>Địa chỉ nhận tin dán vào Meta (Webhook)</label><input readonly value="' + h(location.origin + c.cua_nhan_meta) + '"></div></div>';
+  }
+  el.innerHTML = html;
+  if (sua) {
+    el.querySelector('[data-trolybat]').onclick = function () { c.tro_ly_bat = c.tro_ly_bat ? 0 : 1; htkVeCaiDat(el, htkGiuO(el, c)); };
+    el.querySelectorAll('[data-chedo]').forEach(function (b) { b.onclick = function () { c.che_do = b.dataset.chedo; htkVeCaiDat(el, htkGiuO(el, c)); }; });
+    el.querySelectorAll('[data-qt]').forEach(function (b) {
+      b.onclick = function () { if (b.disabled) return; var i = c.quan_trong.indexOf(b.dataset.qt); if (i >= 0) c.quan_trong.splice(i, 1); else c.quan_trong.push(b.dataset.qt); htkVeCaiDat(el, htkGiuO(el, c)); };
+    });
+    el.querySelectorAll('[data-tudong]').forEach(function (b) {
+      b.onclick = function () { var i = c.tu_dong_kenh.indexOf(b.dataset.tudong); if (i >= 0) c.tu_dong_kenh.splice(i, 1); else c.tu_dong_kenh.push(b.dataset.tudong); htkVeCaiDat(el, htkGiuO(el, c)); };
+    });
+    var vf = htkChanNut({ chan: 1 }, '<button class="btn" data-luucd>Lưu cài đặt</button>');
+    vf.querySelector('[data-luucd]').onclick = async function () {
+      htkGiuO(el, c);
+      var b = this; b.disabled = true;
+      try {
+        var r = await api(HTK_M + 'luu_cai_dat', { du_lieu: JSON.stringify({ tro_ly_bat: c.tro_ly_bat, che_do: c.che_do, quan_trong: c.quan_trong, tu_dong_kenh: c.tu_dong_kenh,
+          gio_tu: c.gio_tu, gio_den: c.gio_den, cau_hen: c.cau_hen, so_tay: c.so_tay }) });
+        toast('Đã lưu cài đặt trợ lý.');
+        htkVeCaiDat(el, r);
+      } catch (e) { toast(htkLoi(e), 5000); }
+      b.disabled = false;
+    };
+  }
+}
+/* Chép giá trị đang gõ trong các ô vào c trước khi vẽ lại (bấm chip không mất chữ). */
+function htkGiuO(el, c) {
+  el.querySelectorAll('[data-o]').forEach(function (i) { c[i.dataset.o] = i.value; });
+  return c;
+}

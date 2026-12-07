@@ -42,7 +42,10 @@ JS = os.path.join(GOI, "public", "js")
 DAI_TU = re.compile(r"(?<![A-Za-zÀ-ỹ0-9._])[Ee]m(?![A-Za-zÀ-ỹ_])")
 
 CHUA_TEP_PY = {"mau_chuan.py"}
-CHUA_HANG = ("LOI_NHAN_MAU", "LOI_NHAN_HD_MAU")
+# v729: LUAT_SALES_GUI_KHACH (hop_thu_tro_ly.py) là lời dặn trợ lý soạn câu SALES
+# GỬI KHÁCH trong Hộp thư khách; tiệm tự xưng "em" với khách là đúng phép,
+# không phải hệ thống xưng với người dùng.
+CHUA_HANG = ("LOI_NHAN_MAU", "LOI_NHAN_HD_MAU", "LUAT_SALES_GUI_KHACH")
 
 CAU_SALES_GUI_KHACH = {
 	"Anh chị xem giúp em phần Điều 2 rồi phản hồi trước thứ Sáu ạ.",

@@ -298,7 +298,11 @@ def _thu_tu():
 		# Duyệt, Xếp lịch, Bảng chấm công, Cài đặt chấm công không có form lập phiếu nhiều ô.
 		"87-cham-cong.js", "88-duyet-ns.js", "89-xep-lich.js", "90-bang-cong.js", "91-cai-dat-cham-cong.js", "92-dang-ky-ca.js", "93-quyen-ns.js",
 		# v712: màn gom Cài đặt nhân sự và Báo cáo nhân sự chỉ đọc, không có form lập phiếu.
-		"94-nhan-su-them.js"])
+		"94-nhan-su-them.js",
+		# v729: Hộp thư khách. Thẻ Tạo đơn CỐ Ý không lưu nháp trên máy: nháp đơn là bản ghi
+		# trên máy chủ (nút Lưu nháp, tự lưu 4 giây sau lần sửa cuối), Sales khác mở cùng
+		# hội thoại cũng thấy; máy quầy dùng chung không giữ địa chỉ, số điện thoại khách.
+		"95-hop-thu.js"])
 	for t in _boc():
 		tep = [n for n, ma in CAC_PHAN.items() if re.search(r"^(?:async )?function %s\(" % t, ma, re.M)]
 		if t in SAU_48_DUOC_BOC:

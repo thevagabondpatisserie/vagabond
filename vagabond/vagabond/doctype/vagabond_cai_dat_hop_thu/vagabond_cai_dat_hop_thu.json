@@ -1,0 +1,183 @@
+{
+ "actions": [],
+ "creation": "2026-12-07 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "module": "Vagabond",
+ "name": "Vagabond Cai Dat Hop Thu",
+ "modified": "2026-12-07 14:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "description": "Cài đặt Hộp thư khách: kênh nhận và gửi tin, khoá Meta, chế độ trợ lý trả lời khách.",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1
+  },
+  {
+   "role": "Sales Manager",
+   "read": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "links": [],
+ "field_order": [
+  "bat",
+  "sb_kenh",
+  "fb_nhan",
+  "ig_nhan",
+  "zl_nhan",
+  "wa_nhan",
+  "cb_kenh",
+  "fb_gui",
+  "ig_gui",
+  "zl_gui",
+  "wa_gui",
+  "sb_meta",
+  "meta_verify_token",
+  "meta_app_secret",
+  "sb_tro_ly",
+  "tro_ly_bat",
+  "che_do",
+  "quan_trong",
+  "tu_dong_kenh",
+  "cb_tl",
+  "gio_tu",
+  "gio_den",
+  "cau_hen",
+  "so_tay"
+ ],
+ "fields": [
+  {
+   "fieldname": "bat",
+   "fieldtype": "Check",
+   "label": "Bật Hộp thư khách",
+   "description": "Tắt thì hệ thống không ghi tin mới từ các kênh."
+  },
+  {
+   "fieldname": "sb_kenh",
+   "fieldtype": "Section Break",
+   "label": "Kênh"
+  },
+  {
+   "fieldname": "fb_nhan",
+   "fieldtype": "Check",
+   "label": "Nhận tin Facebook"
+  },
+  {
+   "fieldname": "ig_nhan",
+   "fieldtype": "Check",
+   "label": "Nhận tin Instagram"
+  },
+  {
+   "fieldname": "zl_nhan",
+   "fieldtype": "Check",
+   "label": "Nhận tin Zalo OA"
+  },
+  {
+   "fieldname": "wa_nhan",
+   "fieldtype": "Check",
+   "label": "Nhận tin WhatsApp"
+  },
+  {
+   "fieldname": "cb_kenh",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "fb_gui",
+   "fieldtype": "Check",
+   "label": "Trả lời Facebook từ hệ thống"
+  },
+  {
+   "fieldname": "ig_gui",
+   "fieldtype": "Check",
+   "label": "Trả lời Instagram từ hệ thống"
+  },
+  {
+   "fieldname": "zl_gui",
+   "fieldtype": "Check",
+   "label": "Trả lời Zalo OA từ hệ thống"
+  },
+  {
+   "fieldname": "wa_gui",
+   "fieldtype": "Check",
+   "label": "Trả lời WhatsApp từ hệ thống"
+  },
+  {
+   "fieldname": "sb_meta",
+   "fieldtype": "Section Break",
+   "label": "Khoá Meta (Messenger, Instagram)"
+  },
+  {
+   "fieldname": "meta_verify_token",
+   "fieldtype": "Password",
+   "label": "Verify token Messenger",
+   "description": "Chuỗi tự đặt, dán y hệt vào ô Verify token khi đăng ký Webhook trên ứng dụng Meta."
+  },
+  {
+   "fieldname": "meta_app_secret",
+   "fieldtype": "Password",
+   "label": "App Secret của ứng dụng Meta",
+   "description": "Để trống thì dùng App Secret của mục WhatsApp (cùng một ứng dụng Meta)."
+  },
+  {
+   "fieldname": "sb_tro_ly",
+   "fieldtype": "Section Break",
+   "label": "Trợ lý trả lời khách"
+  },
+  {
+   "fieldname": "tro_ly_bat",
+   "fieldtype": "Check",
+   "label": "Bật trợ lý soạn câu trả lời"
+  },
+  {
+   "fieldname": "che_do",
+   "fieldtype": "Select",
+   "label": "Chế độ",
+   "options": "Duyệt từng tin\nDuyệt tin quan trọng\nTự động",
+   "default": "Duyệt từng tin"
+  },
+  {
+   "fieldname": "quan_trong",
+   "fieldtype": "Small Text",
+   "label": "Nhóm tin quan trọng luôn chờ duyệt"
+  },
+  {
+   "fieldname": "tu_dong_kenh",
+   "fieldtype": "Small Text",
+   "label": "Kênh trợ lý được tự gửi"
+  },
+  {
+   "fieldname": "cb_tl",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "gio_tu",
+   "fieldtype": "Data",
+   "label": "Giờ làm việc từ",
+   "default": "08:00"
+  },
+  {
+   "fieldname": "gio_den",
+   "fieldtype": "Data",
+   "label": "Giờ làm việc đến",
+   "default": "21:00"
+  },
+  {
+   "fieldname": "cau_hen",
+   "fieldtype": "Small Text",
+   "label": "Câu hẹn ngoài giờ"
+  },
+  {
+   "fieldname": "so_tay",
+   "fieldtype": "Long Text",
+   "label": "Sổ tay trả lời khách",
+   "description": "Quy tắc tư vấn, câu mẫu, chính sách giao, đổi trả. Trợ lý đọc mục này mỗi lần soạn."
+  }
+ ],
+ "issingle": 1
+}

@@ -1,0 +1,1057 @@
+# -*- coding: utf-8 -*-
+"""v729 Hộp thư khách đa kênh: phần chạm hệ (nhận tin, gửi tin, danh sách).
+
+Đọc hop_thu_thuan.py trước: luật cửa sổ nhắn, chặn số tài khoản, ba chế độ
+trợ lý đều nằm ở đó. Tệp này chỉ ghi, đọc và gọi mạng.
+
+Đường đi của một tin khách:
+  Meta / Zalo gửi sự kiện có chữ ký -> `meta`, `whatsapp.webhook`,
+  `zalo_oa.nhan_su_kien` -> `ghi_tin` (trùng mã tin thì bỏ, khoá hội thoại
+  rồi mới cập nhật) -> trợ lý soạn ở hàng đợi nền (hop_thu_tro_ly.py).
+Đường đi của một tin trả lời: màn Hội thoại -> `gui` (chặn số tài khoản,
+kiểm cửa sổ, khoá chống gửi hai lần) -> API chính thức của kênh.
+
+Mọi kênh mặc định TẮT. Quản trị hệ thống bật từng kênh nhận, từng kênh gửi ở
+Cài đặt Hộp thư khách, sau khi thử thật trên Trang (anh Việt: giữ Pancake qua
+Noel, chặng 1 chỉ đọc song song).
+
+Dữ liệu chat là dữ liệu cá nhân của khách: chỉ vai Sales, quản lý cửa hàng
+và quản trị đọc được (VAI_XEM), mỗi tin gửi đi ghi người gửi.
+"""
+
+import json
+import secrets
+
+import frappe
+from frappe.utils import cint, get_datetime, now_datetime
+
+from vagabond import hop_thu_thuan as t
+
+DT_HT = "Vagabond Hoi Thoai"
+DT_TIN = "Vagabond Tin Nhan"
+DT_DC = "Vagabond Dia Chi Khach"
+DT_CD = "Vagabond Cai Dat Hop Thu"
+VAI_XEM = ("Sales User", "Sales Manager", "System Manager", "VGB - Quản lý cửa hàng")
+VAI_CAI = ("Sales Manager", "System Manager", "Giám đốc")
+O_KENH = {"facebook": ("fb_nhan", "fb_gui"), "instagram": ("ig_nhan", "ig_gui"),
+	"zalo": ("zl_nhan", "zl_gui"), "whatsapp": ("wa_nhan", "wa_gui")}
+TRANG_DS = 50
+TRANG_TIN = 60
+SU_KIEN = "vgb_hop_thu"
+TRAN_TIN = 2000  # Messenger nhận tối đa 2000 ký tự một tin.
+
+
+# ---------------------------------------------------------------- quyền, cài đặt
+
+def _co(vai):
+	return bool(set(vai) & set(frappe.get_roles()))
+
+
+def _kiem():
+	if not _co(VAI_XEM):
+		frappe.throw("Tài khoản của bạn chưa được mở Hộp thư khách. Báo quản trị hệ thống cấp vai Sales.",
+			frappe.PermissionError)
+
+
+def cd():
+	return frappe.get_doc(DT_CD)
+
+
+def _khoa_cd(c, o):
+	from vagabond.lib import key
+
+	try:
+		return key(c, o)
+	except Exception:
+		return ""
+
+
+def nhan_bat(c, kenh):
+	return bool(cint(c.get("bat"))) and bool(cint(c.get(O_KENH[kenh][0])))
+
+
+def gui_bat(c, kenh):
+	return bool(cint(c.get("bat"))) and bool(cint(c.get(O_KENH[kenh][1])))
+
+
+# ---------------------------------------------------------------- thời gian
+
+def _luc(ms):
+	"""Mốc của kênh (mili giây UTC) -> giờ site. Mốc lạ (lệch quá xa) thì lấy giờ hiện tại."""
+	from datetime import datetime, timedelta, timezone
+
+	from frappe.utils import convert_utc_to_system_timezone
+
+	bay_gio = now_datetime()
+	try:
+		d = datetime.fromtimestamp(int(ms) / 1000.0, tz=timezone.utc).replace(tzinfo=None)
+		d = convert_utc_to_system_timezone(d).replace(tzinfo=None)
+	except Exception:
+		return bay_gio
+	if d > bay_gio + timedelta(minutes=5) or d < bay_gio - timedelta(days=30):
+		return bay_gio
+	return d
+
+
+def _giay(dt):
+	return int(get_datetime(dt).timestamp()) if dt else 0
+
+
+def _han(kenh, luc):
+	from datetime import timedelta
+
+	return get_datetime(luc) + timedelta(hours=t.CUA_SO_GIO[kenh])
+
+
+def _sql_luc(dt):
+	return get_datetime(dt).strftime("%Y-%m-%d %H:%M:%S")
+
+
+# ---------------------------------------------------------------- ghi tin vào
+
+def _hoi_thoai_cua(tin, tao=True):
+	"""Tên hội thoại của tin, khoá dòng. Chưa có thì tạo (hai sự kiện cùng lúc:
+	một bên tạo, bên kia gặp trùng khoá thì đọc lại)."""
+	khoa = "%s:%s:%s" % (tin["kenh"], tin["ma_kenh"], tin["ma_khach"])
+	ten = frappe.db.get_value(DT_HT, {"khoa": khoa}, "name", for_update=True)
+	if ten or not tao:
+		return ten, False
+	d = frappe.get_doc({
+		"doctype": DT_HT, "khoa": khoa, "kenh": tin["kenh"], "ma_kenh": tin["ma_kenh"],
+		"ma_khach_kenh": tin["ma_khach"], "ten_kenh_khach": tin.get("ten") or "",
+		"ten_hien": tin.get("ten") or "Khách %s" % t.TEN_KENH[tin["kenh"]], "giai_doan": "Mới hỏi",
+		"nguon_qc": tin.get("quang_cao") or "",
+	})
+	try:
+		d.insert(ignore_permissions=True)
+	except frappe.DuplicateEntryError:
+		return frappe.db.get_value(DT_HT, {"khoa": khoa}, "name", for_update=True), False
+	return d.name, True
+
+
+def _la_vong_cua_minh(ht, tin):
+	"""Tin vọng (Trang gửi đi) trùng câu hệ thống vừa gửi trong 10 phút: bỏ,
+	vì dòng tin đó đã có (Meta gửi vọng có khi tới trước khi mình kịp ghi mã tin)."""
+	if tin["chieu"] != "Ra":
+		return False
+	from datetime import timedelta
+
+	return bool(frappe.db.exists(DT_TIN, {
+		"hoi_thoai": ht, "chieu": "Ra", "nguon": ["in", ["Sales", "Trợ lý", "Hệ thống"]],
+		"noi_dung": tin["noi_dung"], "luc": [">=", now_datetime() - timedelta(minutes=10)]}))
+
+
+def ghi_tin(tin):
+	"""Ghi một tin từ kênh vào sổ. Trả tên tin vừa ghi, hoặc "" (kênh tắt, tin
+	trùng, tin vọng của chính mình). Gọi trong giao dịch của cửa nhận."""
+	c = cd()
+	if tin.get("kenh") not in t.KENH or not nhan_bat(c, tin["kenh"]):
+		return ""
+	ma_tin = "%s:%s" % (tin["kenh"], tin["ma_tin"])
+	if frappe.db.exists(DT_TIN, {"ma_tin": ma_tin}):
+		return ""
+	ht, moi = _hoi_thoai_cua(tin)
+	if not ht or _la_vong_cua_minh(ht, tin):
+		return ""
+	luc = _luc(tin.get("luc_ms"))
+	vao = tin["chieu"] == "Vào"
+	d = frappe.get_doc({
+		"doctype": DT_TIN, "hoi_thoai": ht, "chieu": tin["chieu"], "loai": tin.get("loai") or "Chữ",
+		"noi_dung": tin.get("noi_dung") or "", "tep": tin.get("tep") or "", "ma_tin": ma_tin, "luc": luc,
+		"nguon": "Khách" if vao else "Trang hoặc Pancake", "trang_thai": "Đã nhận" if vao else "Đã gửi",
+	})
+	try:
+		d.insert(ignore_permissions=True)
+	except frappe.DuplicateEntryError:
+		return ""
+	h = frappe.db.get_value(DT_HT, ht, ["tin_cuoi_luc", "khach_nhan_cuoi", "so_chua_doc", "giai_doan", "khach", "sdt"],
+		as_dict=True) or {}
+	moi_nhat = not h.get("tin_cuoi_luc") or get_datetime(h["tin_cuoi_luc"]) <= luc
+	cap = {}
+	if moi_nhat:
+		cap.update({"tin_cuoi": t.xem_truoc(tin["chieu"], tin.get("noi_dung"), tin.get("loai")),
+			"tin_cuoi_luc": luc, "tin_cuoi_chieu": tin["chieu"], "luu_tru": 0})
+	if vao:
+		if not h.get("khach_nhan_cuoi") or get_datetime(h["khach_nhan_cuoi"]) <= luc:
+			cap.update({"khach_nhan_cuoi": luc, "han_nhan": _han(tin["kenh"], luc)})
+		if moi_nhat:
+			cap["cho_tra_loi"] = 1
+		cap["so_chua_doc"] = cint(h.get("so_chua_doc")) + 1
+		# Lần hỏi mới sau khi đơn cũ đã xong: giai đoạn quay về Mới hỏi.
+		if h.get("giai_doan") == "Đã nhận":
+			cap["giai_doan"] = "Mới hỏi"
+		if not h.get("khach") and not h.get("sdt"):
+			so = t.tim_sdt(tin.get("noi_dung"))
+			if so:
+				cap["sdt"] = so
+	elif moi_nhat:
+		cap["cho_tra_loi"] = 0
+	if tin.get("quang_cao"):
+		cap["nguon_qc"] = tin["quang_cao"]
+	if tin.get("ten") and moi:
+		cap["ten_kenh_khach"] = tin["ten"]
+	if cap:
+		frappe.db.set_value(DT_HT, ht, cap, update_modified=True)
+	if moi:
+		_noi_san(ht, tin)
+		frappe.enqueue("vagabond.hop_thu_khach.lay_ten", queue="short", ht=ht, enqueue_after_commit=True,
+			job_id="hop_thu_ten_" + ht, deduplicate=True)
+	if vao and cint(c.get("tro_ly_bat")):
+		frappe.enqueue("vagabond.hop_thu_tro_ly.soan", queue="short", ht=ht, enqueue_after_commit=True,
+			job_id="hop_thu_soan_" + ht, deduplicate=True)
+	frappe.publish_realtime(SU_KIEN, {"ht": ht}, after_commit=True)
+	return d.name
+
+
+def _noi_san(ht, tin):
+	"""Hội thoại mới mà kênh đã cho biết khách là ai thì nối sẵn:
+	- Zalo: người quan tâm OA đã tự chia sẻ số điện thoại (zalo_oa.py ghi khách);
+	- WhatsApp: mã khách chính là số điện thoại, chỉ ghi số để Sales xác nhận nối."""
+	if tin["kenh"] == "zalo":
+		from vagabond.zalo_oa import DT_QUAN_TAM
+
+		q = frappe.db.get_value(DT_QUAN_TAM, tin["ma_khach"], ["khach", "sdt", "ten_zalo"], as_dict=True)
+		if q and q.get("khach"):
+			_gan_khach(ht, q["khach"], q.get("sdt") or "")
+		elif q and q.get("ten_zalo"):
+			frappe.db.set_value(DT_HT, ht, {"ten_kenh_khach": q["ten_zalo"], "ten_hien": q["ten_zalo"]})
+	elif tin["kenh"] == "whatsapp":
+		from vagabond.lib import sdt
+
+		so = sdt(tin["ma_khach"])
+		if so:
+			frappe.db.set_value(DT_HT, ht, "sdt", so)
+
+
+def _gan_khach(ht, khach, so=""):
+	ten = frappe.db.get_value("Customer", khach, "customer_name") or khach
+	if not so:
+		so = frappe.db.get_value("Customer", khach, "mobile_no") or ""
+	from vagabond.lib import sdt
+
+	frappe.db.set_value(DT_HT, ht, {"khach": khach, "ten_hien": ten, "sdt": sdt(so) or so})
+
+
+# ---------------------------------------------------------------- cửa nhận
+
+def _tra(chu, ma=200):
+	from werkzeug.wrappers import Response
+
+	return Response(chu, status=ma, mimetype="text/plain")
+
+
+@frappe.whitelist(allow_guest=True, methods=["GET", "POST"])
+def meta(**_ts):
+	"""Cửa nhận sự kiện Messenger và Instagram của Meta.
+
+	GET: Meta kiểm đường dẫn (hub.verify_token phải khớp ô Verify token).
+	POST: kiểm X-Hub-Signature-256 bằng App Secret, sai thì 401 không ghi gì.
+	Lỗi xử lý thì ghi Error Log và vẫn trả 200, để Meta không bắn lại mãi
+	(Meta tắt webhook của ứng dụng nếu lỗi kéo dài).
+	"""
+	import hmac
+
+	from vagabond import whatsapp
+	from vagabond.lib import cfg
+
+	c = cd()
+	req = frappe.request
+	if req is not None and req.method == "GET":
+		fd = frappe.form_dict or {}
+		vt = _khoa_cd(c, "meta_verify_token")
+		if vt and fd.get("hub.mode") == "subscribe" and hmac.compare_digest(str(fd.get("hub.verify_token") or ""), vt):
+			return _tra(str(fd.get("hub.challenge") or ""))
+		return _tra("forbidden", 403)
+	than = req.get_data() if req is not None else b""
+	bi_mat = _khoa_cd(c, "meta_app_secret") or _khoa_cd(cfg(), "wa_app_secret")
+	if not whatsapp.chu_ky_dung(than, frappe.get_request_header("X-Hub-Signature-256") or "", bi_mat):
+		return _tra("chu ky sai", 401)
+	try:
+		goi = json.loads(than.decode("utf-8") or "{}")
+		for tin in t.doc_meta(goi):
+			ghi_tin(tin)
+		frappe.db.commit()
+	except Exception:
+		frappe.db.rollback()
+		frappe.log_error(title="Hộp thư khách: xử lý sự kiện Meta", message=frappe.get_traceback())
+	return _tra("ok")
+
+
+def nhan_whatsapp(goi):
+	"""Gọi từ whatsapp.webhook sau khi chữ ký đã đúng."""
+	n = 0
+	for tin in t.doc_whatsapp(goi):
+		if ghi_tin(tin):
+			n += 1
+	return n
+
+
+def nhan_zalo(goi):
+	"""Gọi từ zalo_oa.nhan_su_kien sau khi chữ ký đã đúng."""
+	n = 0
+	for tin in t.doc_zalo(goi):
+		if ghi_tin(tin):
+			n += 1
+	return n
+
+
+def lay_ten(ht):
+	"""Việc nền: tên và ảnh đại diện của khách trên kênh (Facebook, Instagram, Zalo).
+	Lỗi thì để nguyên tên tạm, không làm hỏng gì."""
+	h = frappe.db.get_value(DT_HT, ht, ["kenh", "ma_khach_kenh", "khach", "ten_kenh_khach"], as_dict=True)
+	if not h:
+		return
+	ten, anh = "", ""
+	try:
+		if h.kenh in ("facebook", "instagram"):
+			tok = _token_trang()
+			truong = "first_name,last_name,profile_pic" if h.kenh == "facebook" else "name,username,profile_pic"
+			j = _graph("GET", h.ma_khach_kenh, tok, params={"fields": truong})
+			ten = (j.get("name") or " ".join(x for x in (j.get("last_name"), j.get("first_name")) if x) or j.get("username") or "")
+			anh = j.get("profile_pic") or ""
+		elif h.kenh == "zalo":
+			ok, _loi, j = _zalo_get("user/detail", {"data": json.dumps({"user_id": h.ma_khach_kenh})})
+			d = (j or {}).get("data") or {}
+			ten = d.get("display_name") or ""
+			anh = (d.get("avatars") or {}).get("240") or d.get("avatar") or ""
+	except Exception:
+		frappe.log_error(title="Hộp thư khách: chưa lấy được tên khách", message=frappe.get_traceback())
+		return
+	cap = {}
+	if ten:
+		cap["ten_kenh_khach"] = ten[:140]
+		if not h.khach:
+			cap["ten_hien"] = ten[:140]
+	if anh:
+		cap["anh_dai_dien"] = anh[:1000]
+	if cap:
+		frappe.db.set_value(DT_HT, ht, cap, update_modified=False)
+		frappe.db.commit()
+		frappe.publish_realtime(SU_KIEN, {"ht": ht})
+
+
+# ---------------------------------------------------------------- gọi kênh
+
+class LoiGui(Exception):
+	pass
+
+
+def _token_trang():
+	from vagabond import mxh
+
+	try:
+		return mxh._trang_hieu(mxh._cfg(), mxh.HIEU_VGB)["token"]
+	except mxh.LoiDang as e:
+		raise LoiGui(e.chu)
+
+
+def _graph(phuong_thuc, duong, tok, params=None, than=None):
+	import requests
+
+	from vagabond import mxh
+	from vagabond.lib import giau_khoa
+
+	p = dict(params or {})
+	p["access_token"] = tok
+	try:
+		r = requests.request(phuong_thuc, "%s/%s" % (mxh.GRAPH, duong), params=p, json=than, timeout=20)
+		j = r.json() if r.content else {}
+	except Exception:
+		frappe.log_error(title="Hộp thư khách: lỗi mạng khi gọi Meta", message=giau_khoa(frappe.get_traceback()))
+		raise LoiGui("Chưa gọi được Meta (mất kết nối). Bấm gửi lại sau ít phút.")
+	if r.status_code >= 400 or (isinstance(j, dict) and j.get("error")):
+		raise LoiGui(mxh.loi_de_hieu("Facebook", j))
+	return j if isinstance(j, dict) else {}
+
+
+def _zalo_get(duong, params):
+	import requests
+
+	from vagabond import zalo
+	from vagabond.lib import TIMEOUT
+	from vagabond.zalo_oa import OA_API, ket_qua_zalo
+
+	from vagabond.lib import cfg
+
+	tok = zalo.token(cfg())
+	r = requests.get("%s/%s" % (OA_API, duong), headers={"access_token": tok}, params=params, timeout=TIMEOUT)
+	j = r.json() if r.content else {}
+	ok, loi = ket_qua_zalo(j)
+	return ok, loi, j
+
+
+def _gui_kenh(h, chu):
+	"""Gửi một tin chữ qua API chính thức của kênh. Trả mã tin của kênh; lỗi thì ném LoiGui."""
+	if frappe.flags.get("vagabond_kiem_that"):
+		raise LoiGui("Đang chạy kiểm thử tích hợp, không gửi tin ra ngoài.")
+	if h.kenh in ("facebook", "instagram"):
+		tok = _token_trang()
+		j = _graph("POST", "me/messages", tok, than={"recipient": {"id": h.ma_khach_kenh},
+			"messaging_type": "RESPONSE", "message": {"text": chu}})
+		return str(j.get("message_id") or "")
+	if h.kenh == "zalo":
+		from vagabond import zalo_oa
+
+		ok, loi, j = zalo_oa._post("message/cs", {"recipient": {"user_id": h.ma_khach_kenh}, "message": {"text": chu}})
+		if not ok:
+			raise LoiGui("Zalo chưa nhận tin: %s" % (loi or "lỗi không rõ"))
+		return str(((j or {}).get("data") or {}).get("message_id") or "")
+	if h.kenh == "whatsapp":
+		from vagabond import whatsapp
+		from vagabond.lib import cfg, key
+
+		c = cfg()
+		phone_id, tok = whatsapp.chi_so(c.get("wa_phone_id")), key(c, "wa_token")
+		if not (phone_id and tok):
+			raise LoiGui("Chưa điền Phone Number ID hoặc token WhatsApp trong Cài đặt lõi và API.")
+		ma, j = whatsapp._goi("POST", "%s/messages" % phone_id, tok, {"messaging_product": "whatsapp",
+			"to": whatsapp.chi_so(h.ma_khach_kenh), "type": "text", "text": {"body": chu}})
+		if ma not in (200, 201) or (j or {}).get("error"):
+			raise LoiGui("WhatsApp chưa nhận tin: %s" % (((j or {}).get("error") or {}).get("message") or "lỗi không rõ"))
+		return str((((j or {}).get("messages") or [{}])[0]).get("id") or "")
+	raise LoiGui("Kênh lạ.")
+
+
+# ---------------------------------------------------------------- gửi
+
+def kiem_truoc_gui(h, chu, c, bay_gio):
+	"""Câu chặn trước khi gửi, hoặc "" nếu gửi được. Dùng chung cho Sales gửi
+	tay, trợ lý tự gửi và tin QR, để không đường nào lọt."""
+	chu = str(chu or "").strip()
+	if not chu:
+		return "Tin trống."
+	if len(chu) > TRAN_TIN:
+		return "Tin dài quá %d ký tự, tách thành hai tin." % TRAN_TIN
+	so = t.so_tai_khoan_trong(chu)
+	if so:
+		return ("Tin có dãy số %s giống số tài khoản ngân hàng nên hệ thống không gửi. Gửi mã QR hoặc link "
+			"thanh toán của đơn thay cho số tài khoản." % so)
+	if not gui_bat(c, h.kenh):
+		return ("Kênh %s chưa bật trả lời từ hệ thống (đang chạy song song với Pancake). Trả lời trên Pancake, "
+			"hoặc nhờ quản trị hệ thống bật ở Cài đặt Hộp thư khách." % t.TEN_KENH[h.kenh])
+	cs = t.cua_so(h.kenh, _giay(h.khach_nhan_cuoi), _giay(bay_gio))
+	if not cs["mo"]:
+		return ("Đã quá thời gian được nhắn của %s (khách nhắn lần cuối quá %d giờ). Gọi điện hoặc nhắn Zalo cho khách."
+			% (t.TEN_KENH[h.kenh], t.CUA_SO_GIO[h.kenh]))
+	return ""
+
+
+def gui_trong_khoa(ht, chu, nguon, nguoi, khoa_gui, du_thao=None):
+	"""Gửi một tin. Khoá hội thoại, ghi dòng Đang gửi và commit TRƯỚC khi gọi
+	kênh: bấm hai lần (cùng khoa_gui) thì lần sau trả dòng đã có, không gửi lại.
+	Trả dict {ok, tin, loi}."""
+	frappe.db.sql("select name from `tab%s` where name = %%s for update" % DT_HT, ht)
+	h = frappe.db.get_value(DT_HT, ht, "*", as_dict=True)
+	if not h:
+		frappe.throw("Không tìm thấy hội thoại.")
+	if khoa_gui:
+		cu = frappe.db.get_value(DT_TIN, {"hoi_thoai": ht, "khoa_gui": khoa_gui}, ["name", "trang_thai", "loi"], as_dict=True)
+		if cu and cu.trang_thai == "Lỗi":
+			# Lần trước kênh đã TỪ CHỐI (chắc chắn chưa tới khách): nhả khoá để
+			# bấm lại gửi được, dòng lỗi cũ giữ trong lịch sử.
+			frappe.db.set_value(DT_TIN, cu.name, "khoa_gui", "")
+		elif cu:
+			return {"ok": 1 if cu.trang_thai == "Đã gửi" else 0, "tin": cu.name, "lap": 1,
+				"loi": "" if cu.trang_thai == "Đã gửi" else "Tin trước đang gửi, chờ vài giây rồi mở lại hội thoại."}
+	c = cd()
+	bay_gio = now_datetime()
+	chan = kiem_truoc_gui(h, chu, c, bay_gio)
+	if chan:
+		frappe.throw(chan, title="Chưa gửi được")
+	chu = str(chu).strip()
+	if du_thao:
+		d = frappe.get_doc(DT_TIN, du_thao)
+		if d.hoi_thoai != ht or d.trang_thai != "Chờ duyệt":
+			frappe.throw("Câu trợ lý soạn này đã được gửi hoặc bỏ. Mở lại hội thoại.")
+		if (d.noi_dung or "").strip() != chu:
+			nguon = "Sales"
+		d.update({"noi_dung": chu, "trang_thai": "Đang gửi", "nguon": nguon, "nguoi": nguoi, "luc": bay_gio,
+			"khoa_gui": khoa_gui or "", "loi": ""})
+		d.save(ignore_permissions=True)
+	else:
+		d = frappe.get_doc({"doctype": DT_TIN, "hoi_thoai": ht, "chieu": "Ra", "loai": "Chữ", "noi_dung": chu,
+			"ma_tin": "gui:" + secrets.token_hex(10), "luc": bay_gio, "nguon": nguon, "nguoi": nguoi,
+			"trang_thai": "Đang gửi", "khoa_gui": khoa_gui or ""})
+		d.insert(ignore_permissions=True)
+	frappe.db.commit()
+	try:
+		ma = _gui_kenh(h, chu)
+	except LoiGui as e:
+		frappe.db.set_value(DT_TIN, d.name, {"trang_thai": "Lỗi", "loi": str(e)[:500]})
+		frappe.db.commit()
+		return {"ok": 0, "tin": d.name, "loi": str(e)}
+	cap = {"trang_thai": "Đã gửi"}
+	if ma and not frappe.db.exists(DT_TIN, {"ma_tin": "%s:%s" % (h.kenh, ma)}):
+		cap["ma_tin"] = "%s:%s" % (h.kenh, ma)
+	frappe.db.set_value(DT_TIN, d.name, cap)
+	ht_cap = {"tin_cuoi": t.xem_truoc("Ra", chu), "tin_cuoi_luc": bay_gio, "tin_cuoi_chieu": "Ra",
+		"cho_tra_loi": 0, "so_chua_doc": 0}
+	if h.giai_doan == "Mới hỏi":
+		ht_cap["giai_doan"] = "Tư vấn"
+	if not h.sales and nguoi and nguoi != "Guest":
+		ht_cap["sales"] = nguoi
+	frappe.db.set_value(DT_HT, ht, ht_cap, update_modified=True)
+	_tinh_du_thao(ht)
+	frappe.db.commit()
+	frappe.publish_realtime(SU_KIEN, {"ht": ht})
+	return {"ok": 1, "tin": d.name, "loi": ""}
+
+
+def _tinh_du_thao(ht):
+	co = 1 if frappe.db.exists(DT_TIN, {"hoi_thoai": ht, "trang_thai": "Chờ duyệt"}) else 0
+	frappe.db.set_value(DT_HT, ht, "co_du_thao", co, update_modified=False)
+
+
+@frappe.whitelist(methods=["POST"])
+def gui(ht=None, noi_dung=None, khoa_gui=None, du_thao=None):
+	"""Sales gửi tin (hoặc gửi câu trợ lý soạn, có thể đã sửa)."""
+	_kiem()
+	kq = gui_trong_khoa(str(ht or ""), noi_dung, "Trợ lý" if du_thao else "Sales", frappe.session.user,
+		str(khoa_gui or "")[:60], str(du_thao or "") or None)
+	if not kq["ok"]:
+		frappe.throw(kq["loi"] or "Kênh chưa nhận tin.", title="Chưa gửi được")
+	return kq
+
+
+@frappe.whitelist(methods=["POST"])
+def bo_du_thao(tin=None):
+	_kiem()
+	d = frappe.get_doc(DT_TIN, tin)
+	if d.trang_thai == "Chờ duyệt":
+		frappe.db.set_value(DT_TIN, d.name, {"trang_thai": "Đã bỏ", "nguoi": frappe.session.user})
+		_tinh_du_thao(d.hoi_thoai)
+		frappe.db.commit()
+	return {"ok": 1}
+
+
+# ---------------------------------------------------------------- danh sách
+
+def _ds_dong(r, bay_gio_giay):
+	r = dict(r)
+	han = _giay(r.get("han_nhan"))
+	r["tt"] = t.trang_thai_dong(dict(r, han_nhan=han), bay_gio_giay)
+	r["tt_chu"], r["tt_mau"] = t.TT_DONG[r["tt"]]
+	r["con"] = t.chu_con_lai(han - bay_gio_giay) if han > bay_gio_giay else "Hết giờ nhắn"
+	r["tin_cuoi_luc"] = str(r.get("tin_cuoi_luc") or "")
+	r["han_nhan"] = str(r.get("han_nhan") or "")
+	r["hen_luc"] = str(r.get("hen_luc") or "")
+	return r
+
+
+COT_DS = ("name", "kenh", "ten_hien", "ten_kenh_khach", "anh_dai_dien", "khach", "sdt", "sales", "giai_doan",
+	"hua_nhan_lai", "hen_luc", "tin_cuoi", "tin_cuoi_luc", "tin_cuoi_chieu", "han_nhan", "cho_tra_loi",
+	"so_chua_doc", "co_du_thao")
+
+
+@frappe.whitelist()
+def danh_sach(tt="", kenh="", so_ngay=1, tim="", bat_dau=0, giai_doan=""):
+	"""Màn Hộp thư khách: dòng hội thoại kèm số đếm từng chip trên ĐỦ bộ lọc."""
+	_kiem()
+	bay_gio = now_datetime()
+	bg = _sql_luc(bay_gio)
+	so_ngay = cint(so_ngay)
+	if so_ngay not in t.LOC_NGAY:
+		so_ngay = 1
+	tt = tt if tt in t.LOC_TT else ""
+	kenh = kenh if kenh in t.KENH else ""
+	gd = giai_doan if giai_doan in t.GIAI_DOAN else ""
+	nguoi = frappe.session.user
+	try:
+		where, ts = t.dk_loc(tt, kenh, so_ngay, tim, nguoi, bg, gd)
+	except ValueError:
+		frappe.throw("Bộ lọc không hợp lệ.")
+	bat_dau = max(0, cint(bat_dau))
+	dong = frappe.db.sql("select %s from `tab%s` h where %s order by h.tin_cuoi_luc desc, h.name desc limit %%s offset %%s"
+		% (", ".join("h." + x for x in COT_DS), DT_HT, where), tuple(ts) + (TRANG_DS + 1, bat_dau), as_dict=True)
+	con = 1 if len(dong) > TRANG_DS else 0
+	dong = dong[:TRANG_DS]
+	g = _giay(bay_gio)
+	dem_tt = {}
+	for ma in t.LOC_TT:
+		w, p = t.dk_loc(ma, kenh, so_ngay, tim, nguoi, bg, gd)
+		dem_tt[ma] = cint(frappe.db.sql("select count(*) from `tab%s` h where %s" % (DT_HT, w), tuple(p))[0][0])
+	w, p = t.dk_loc(tt, "", so_ngay, tim, nguoi, bg, gd)
+	dem_kenh = {"": 0}
+	for k, n in frappe.db.sql("select h.kenh, count(*) from `tab%s` h where %s group by h.kenh" % (DT_HT, w), tuple(p)):
+		dem_kenh[k] = cint(n)
+		dem_kenh[""] += cint(n)
+	ten_sales = _ten_nguoi([r.sales for r in dong])
+	ra = []
+	for r in dong:
+		x = _ds_dong(r, g)
+		x["ten_sales"] = ten_sales.get(r.sales or "", "")
+		ra.append(x)
+	c = cd()
+	return {
+		"ds": ra, "con_nua": con, "bat_dau": bat_dau, "dem_tt": dem_tt, "dem_kenh": dem_kenh, "giai_doan": gd,
+		"tom": {"chua_tra_loi": dem_tt.get(t.TT_CHUA_TRA_LOI, 0), "cho_tt": dem_tt.get(t.TT_CHO_TT, 0),
+			"hua": dem_tt.get(t.TT_HUA, 0)},
+		"loc_tt": [{"ma": m, "ten": t.TEN_LOC_TT[m]} for m in t.LOC_TT],
+		"loc_ngay": [{"ma": m, "ten": t.TEN_LOC_NGAY[m]} for m in t.LOC_NGAY],
+		"kenh": [{"ma": k, "ten": t.TEN_KENH[k], "nhan": 1 if nhan_bat(c, k) else 0} for k in t.KENH],
+		"bat": cint(c.get("bat")), "duoc_cai": 1 if _co(VAI_CAI) else 0,
+	}
+
+
+@frappe.whitelist()
+def dem():
+	"""Số trên ô Hộp thư khách ở trang chủ: hội thoại chưa trả lời. Hộp thư chưa
+	bật hoặc người không có vai Sales thì 0, không báo lỗi trên trang chủ."""
+	if not _co(VAI_XEM) or not cint(cd().get("bat")):
+		return {"so": 0}
+	w, p = t.dk_loc(t.TT_CHUA_TRA_LOI, "", 0, "", frappe.session.user, _sql_luc(now_datetime()))
+	return {"so": cint(frappe.db.sql("select count(*) from `tab%s` h where %s" % (DT_HT, w), tuple(p))[0][0])}
+
+
+def _ten_nguoi(ds):
+	ds = list({x for x in ds if x})
+	if not ds:
+		return {}
+	return dict(frappe.db.sql("select name, full_name from `tabUser` where name in %s", (tuple(ds),)))
+
+
+# ---------------------------------------------------------------- một hội thoại
+
+@frappe.whitelist()
+def mo(ht=None, truoc=None):
+	"""Màn Hội thoại: đầu trang, tin nhắn (60 tin mới nhất, `truoc` để xem tin
+	cũ hơn), câu trợ lý đang chờ duyệt, ghi chú nội bộ. Mở là đọc hết tin."""
+	_kiem()
+	h = frappe.db.get_value(DT_HT, ht, "*", as_dict=True)
+	if not h:
+		frappe.throw("Không tìm thấy hội thoại.")
+	loc = {"hoi_thoai": ht, "trang_thai": ["not in", ["Chờ duyệt", "Đã bỏ"]], "chieu": ["!=", "Nội bộ"]}
+	if truoc:
+		loc["luc"] = ["<", truoc]
+	tin = frappe.get_all(DT_TIN, filters=loc, fields=["name", "chieu", "loai", "noi_dung", "tep", "luc", "nguon",
+		"nguoi", "trang_thai", "loi", "dua_tren"], order_by="luc desc, creation desc", limit_page_length=TRANG_TIN + 1)
+	con_cu = 1 if len(tin) > TRANG_TIN else 0
+	tin = list(reversed(tin[:TRANG_TIN]))
+	du_thao = frappe.get_all(DT_TIN, filters={"hoi_thoai": ht, "trang_thai": "Chờ duyệt"},
+		fields=["name", "noi_dung", "dua_tren", "nhom", "luc"], order_by="luc desc", limit_page_length=3)
+	ghi_chu = frappe.get_all(DT_TIN, filters={"hoi_thoai": ht, "chieu": "Nội bộ"},
+		fields=["name", "noi_dung", "tep", "luc", "nguoi"], order_by="luc desc", limit_page_length=20)
+	ten = _ten_nguoi([x.nguoi for x in tin] + [x.nguoi for x in ghi_chu] + [h.sales])
+	for x in tin + ghi_chu:
+		x["ten_nguoi"] = ten.get(x.nguoi or "", "")
+		x["luc"] = str(x.luc or "")
+	for x in du_thao:
+		x["luc"] = str(x.luc or "")
+		x["nhom_chu"] = [dict((a, b) for a, b, _ in t.NHOM_QUAN_TRONG).get(m, m) for m in (x.nhom or "").split(",") if m]
+	if cint(h.so_chua_doc) and not truoc:
+		frappe.db.set_value(DT_HT, ht, "so_chua_doc", 0, update_modified=False)
+		frappe.db.commit()
+	bay_gio = now_datetime()
+	cs = t.cua_so(h.kenh, _giay(h.khach_nhan_cuoi), _giay(bay_gio))
+	c = cd()
+	h = _ds_dong({k: h.get(k) for k in COT_DS + ("ma_khach_kenh", "nguon_qc", "khach_nhan_cuoi")}, _giay(bay_gio))
+	h["khach_nhan_cuoi"] = str(h.get("khach_nhan_cuoi") or "")
+	h["ten_sales"] = ten.get(h.get("sales") or "", "")
+	return {
+		"ht": h, "tin": tin, "con_cu": con_cu, "du_thao": du_thao, "ghi_chu": ghi_chu,
+		"cua_so": cs, "gui_bat": 1 if gui_bat(c, h["kenh"]) else 0,
+		"giai_doan": [{"ma": g, "giai_thich": t.GIAI_THICH_GIAI_DOAN[g]} for g in t.GIAI_DOAN],
+		"cau_mau": cau_mau(c),
+	}
+
+
+def cau_mau(c):
+	"""Câu mẫu Sales chèn nhanh: mỗi đoạn trong sổ tay mở đầu bằng '## Tên câu'."""
+	ra, ten, dong = [], "", []
+	for d in str(c.get("so_tay") or "").splitlines():
+		if d.startswith("## "):
+			if ten and "\n".join(dong).strip():
+				ra.append({"ten": ten, "chu": "\n".join(dong).strip()})
+			ten, dong = d[3:].strip(), []
+		elif ten:
+			dong.append(d)
+	if ten and "\n".join(dong).strip():
+		ra.append({"ten": ten, "chu": "\n".join(dong).strip()})
+	return ra[:40]
+
+
+@frappe.whitelist(methods=["POST"])
+def doi_giai_doan(ht=None, giai_doan=None):
+	_kiem()
+	if giai_doan not in t.GIAI_DOAN:
+		frappe.throw("Giai đoạn không hợp lệ.")
+	frappe.db.set_value(DT_HT, ht, {"giai_doan": giai_doan, "hua_nhan_lai": 0 if giai_doan == "Đã nhận" else
+		cint(frappe.db.get_value(DT_HT, ht, "hua_nhan_lai"))})
+	frappe.db.commit()
+	return {"ok": 1}
+
+
+@frappe.whitelist(methods=["POST"])
+def hua_nhan_lai(ht=None, bat=1, hen_luc=None):
+	"""Bật hoặc tắt Hứa nhắn lại. Bật thì ghi giờ nhắc (để trống: tối nay 17:00)."""
+	_kiem()
+	bat = cint(bat)
+	cap = {"hua_nhan_lai": bat}
+	if bat:
+		cap["hen_luc"] = get_datetime(hen_luc) if hen_luc else None
+	else:
+		cap["hen_luc"] = None
+	frappe.db.set_value(DT_HT, ht, cap)
+	frappe.db.commit()
+	return {"ok": 1}
+
+
+@frappe.whitelist(methods=["POST"])
+def ghi_chu(ht=None, noi_dung=None, tep=None):
+	"""Ghi chú nội bộ của Sales (khách không thấy). Có thể kèm ảnh đã tải lên."""
+	_kiem()
+	nd = str(noi_dung or "").strip()
+	if not nd and not tep:
+		frappe.throw("Ghi chú trống.")
+	if not frappe.db.exists(DT_HT, ht):
+		frappe.throw("Không tìm thấy hội thoại.")
+	d = frappe.get_doc({"doctype": DT_TIN, "hoi_thoai": ht, "chieu": "Nội bộ", "loai": "Ảnh" if tep and not nd else "Chữ",
+		"noi_dung": nd[:4000], "tep": str(tep or "")[:1000], "ma_tin": "noi:" + secrets.token_hex(10),
+		"luc": now_datetime(), "nguon": "Sales", "nguoi": frappe.session.user, "trang_thai": "Đã nhận"})
+	d.insert(ignore_permissions=True)
+	frappe.db.commit()
+	return {"ok": 1, "tin": d.name}
+
+
+@frappe.whitelist()
+def tim_khach(tim=None):
+	"""Tìm khách để nối hội thoại: theo số điện thoại hoặc tên. Tối đa 20 khách."""
+	_kiem()
+	from vagabond.lib import sdt, sdt_so
+
+	q = str(tim or "").strip()
+	if len(q) < 2:
+		return []
+	so = sdt_so(q)
+	if so:
+		ds = frappe.db.sql("""select name, customer_name, mobile_no from `tabCustomer`
+			where disabled = 0 and (mobile_no like %s or name like %s) limit 20""", ("%" + so, "%" + so + "%"), as_dict=True)
+	else:
+		from vagabond import tim_kiem
+
+		khop = tim_kiem.ten_khop("Customer", q, ["name", "customer_name", "mobile_no"], 20) or []
+		ds = frappe.get_all("Customer", filters={"name": ["in", khop or ["__khong__"]], "disabled": 0},
+			fields=["name", "customer_name", "mobile_no"], limit_page_length=20)
+	return [{"khach": x.name, "ten": x.customer_name, "sdt": sdt(x.mobile_no) or x.mobile_no or ""} for x in ds]
+
+
+@frappe.whitelist(methods=["POST"])
+def noi_khach(ht=None, khach=None):
+	"""Sales xác nhận hội thoại này là của khách nào. Chỉ người bấm mới nối;
+	không bao giờ tự nối theo tên."""
+	_kiem()
+	if not frappe.db.exists(DT_HT, ht):
+		frappe.throw("Không tìm thấy hội thoại.")
+	if not khach or not frappe.db.exists("Customer", khach):
+		frappe.throw("Không có khách hàng %s." % (khach or "(trống)"))
+	from vagabond.khach_hang import la_khach_gop
+
+	if la_khach_gop(khach):
+		frappe.throw("Đây là mã khách lẻ dùng chung của quầy, không nối hội thoại vào được. Chọn đúng hồ sơ của khách.")
+	_gan_khach(ht, khach)
+	frappe.db.commit()
+	return {"ok": 1}
+
+
+@frappe.whitelist(methods=["POST"])
+def bo_noi_khach(ht=None):
+	_kiem()
+	h = frappe.db.get_value(DT_HT, ht, ["ten_kenh_khach", "kenh"], as_dict=True)
+	if not h:
+		frappe.throw("Không tìm thấy hội thoại.")
+	frappe.db.set_value(DT_HT, ht, {"khach": None, "ten_hien": h.ten_kenh_khach or "Khách %s" % t.TEN_KENH[h.kenh]})
+	frappe.db.commit()
+	return {"ok": 1}
+
+
+@frappe.whitelist(methods=["POST"])
+def doi_sales(ht=None, sales=None):
+	_kiem()
+	if sales and not frappe.db.exists("User", {"name": sales, "enabled": 1}):
+		frappe.throw("Không có tài khoản %s." % sales)
+	frappe.db.set_value(DT_HT, ht, "sales", sales or None)
+	frappe.db.commit()
+	return {"ok": 1}
+
+
+@frappe.whitelist(methods=["POST"])
+def luu_tru(ht=None, bat=1):
+	_kiem()
+	frappe.db.set_value(DT_HT, ht, "luu_tru", 1 if cint(bat) else 0)
+	frappe.db.commit()
+	return {"ok": 1}
+
+
+@frappe.whitelist()
+def ds_sales():
+	"""Người được chọn làm Sales phụ trách hay Sales chốt đơn: tài khoản đang
+	dùng có vai Sales."""
+	_kiem()
+	ds = frappe.db.sql("""select distinct u.name, u.full_name from `tabUser` u
+		join `tabHas Role` r on r.parent = u.name and r.parenttype = 'User'
+		where u.enabled = 1 and u.user_type = 'System User' and r.role in ('Sales User', 'Sales Manager')
+		order by u.full_name""", as_dict=True)
+	return [{"ma": x.name, "ten": x.full_name or x.name} for x in ds]
+
+
+# ---------------------------------------------------------------- giai đoạn khách
+
+@frappe.whitelist()
+def giai_doan(kenh="", so_ngay=7):
+	"""Màn Giai đoạn khách: số hội thoại từng giai đoạn và việc cần làm hôm nay."""
+	_kiem()
+	from datetime import timedelta
+
+	bay_gio = now_datetime()
+	so_ngay = cint(so_ngay)
+	if so_ngay not in t.LOC_NGAY:
+		so_ngay = 7
+	kenh = kenh if kenh in t.KENH else ""
+	w, p = t.dk_loc("", kenh, so_ngay, "", "", _sql_luc(bay_gio))
+	dem = dict(frappe.db.sql("select h.giai_doan, count(*) from `tab%s` h where %s group by h.giai_doan" % (DT_HT, w), tuple(p)))
+	hua = cint(frappe.db.sql("select count(*) from `tab%s` h where %s and h.hua_nhan_lai = 1" % (DT_HT, w), tuple(p))[0][0])
+	w2, p2 = t.dk_loc("", kenh, 0, "", "", _sql_luc(bay_gio))
+	cuoi_ngay = _sql_luc(bay_gio.replace(hour=23, minute=59, second=59))
+	can = frappe.db.sql(
+		"""select %s from `tab%s` h where %s and (
+			(h.hua_nhan_lai = 1 and (h.hen_luc is null or h.hen_luc <= %%s))
+			or (h.giai_doan = 'Thanh toán' and h.tin_cuoi_luc <= %%s)
+			or (h.cho_tra_loi = 1))
+		order by h.cho_tra_loi desc, h.hen_luc asc, h.tin_cuoi_luc desc limit 100"""
+		% (", ".join("h." + x for x in COT_DS), DT_HT, w2),
+		tuple(p2) + (cuoi_ngay, _sql_luc(bay_gio - timedelta(hours=1))), as_dict=True)
+	g = _giay(bay_gio)
+	return {
+		"pheu": [{"ma": gd, "so": cint(dem.get(gd)), "giai_thich": t.GIAI_THICH_GIAI_DOAN[gd]} for gd in t.GIAI_DOAN],
+		"hua": hua,
+		"can_lam": [_ds_dong(r, g) for r in can],
+		"kenh": [{"ma": k, "ten": t.TEN_KENH[k]} for k in t.KENH],
+		"loc_ngay": [{"ma": m, "ten": t.TEN_LOC_NGAY[m]} for m in t.LOC_NGAY],
+	}
+
+
+# ---------------------------------------------------------------- thông tin khách
+
+@frappe.whitelist()
+def thong_tin(ht=None):
+	"""Thẻ Thông tin: tổng quan khách lấy từ hồ sơ khách và trang thành viên
+	(hạng, điểm, đã mua, mua ở đâu, món hay mua, dịp, ví ưu đãi, đồng ý nhận tin),
+	các kênh của khách, dòng thời gian. Chưa nối hồ sơ thì chỉ có phần kênh."""
+	_kiem()
+	h = frappe.db.get_value(DT_HT, ht, ["name", "kenh", "khach", "sdt", "ten_hien", "ten_kenh_khach", "giai_doan",
+		"sales", "khach_nhan_cuoi", "han_nhan"], as_dict=True)
+	if not h:
+		frappe.throw("Không tìm thấy hội thoại.")
+	bay_gio = now_datetime()
+	ra = {"ht": {k: str(v) if k in ("khach_nhan_cuoi", "han_nhan") and v else v for k, v in h.items()}, "khach": None}
+	kenh = frappe.get_all(DT_HT, filters={"khach": h.khach} if h.khach else {"name": ht},
+		fields=["name", "kenh", "ten_kenh_khach", "khach_nhan_cuoi", "tin_cuoi_luc"], order_by="tin_cuoi_luc desc",
+		limit_page_length=10)
+	for k in kenh:
+		cs = t.cua_so(k.kenh, _giay(k.khach_nhan_cuoi), _giay(bay_gio))
+		k["con"] = cs["chu"]
+		k["mo"] = cs["mo"]
+		k["ten_kenh"] = t.TEN_KENH[k.kenh]
+		k["khach_nhan_cuoi"] = str(k.khach_nhan_cuoi or "")
+		k["tin_cuoi_luc"] = str(k.tin_cuoi_luc or "")
+	ra["kenh"] = kenh
+	ra["ghi_chu"] = ghi_chu_cua(ht, h.khach)
+	ten = _ten_nguoi([x.nguoi for x in ra["ghi_chu"]] + [h.sales])
+	for x in ra["ghi_chu"]:
+		x["ten_nguoi"] = ten.get(x.nguoi or "", "")
+	ra["ht"]["ten_sales"] = ten.get(h.sales or "", "")
+	if h.sdt and not h.khach:
+		from vagabond.lib import sdt_so
+
+		so = sdt_so(h.sdt)
+		goi_y = frappe.db.sql("select name, customer_name from `tabCustomer` where disabled = 0 and mobile_no like %s limit 3",
+			("%" + so,), as_dict=True) if so else []
+		ra["goi_y_khach"] = [{"khach": x.name, "ten": x.customer_name} for x in goi_y]
+	if not h.khach:
+		return ra
+	from vagabond import crm, khach_hang
+
+	hs = khach_hang.ho_so(h.khach)
+	try:
+		crm_hs = crm.ho_so_crm(h.khach)
+	except frappe.PermissionError:
+		crm_hs = {}
+	ra["khach"] = hs
+	ra["crm"] = crm_hs
+	ra["mua_o_dau"] = mua_o_dau(h.khach)
+	ra["dong_thoi_gian"] = dong_thoi_gian(h.khach)
+	ra["vi"] = _vi_uu_dai(h.khach)
+	ra["so_dia_chi"] = frappe.db.count(DT_DC, {"khach": h.khach})
+	return ra
+
+
+def ghi_chu_cua(ht, khach):
+	"""Ghi chú nội bộ của Sales: của mọi hội thoại cùng khách (đã nối hồ sơ),
+	hoặc của riêng hội thoại này. 20 ghi chú mới nhất."""
+	if khach:
+		cac_ht = frappe.get_all(DT_HT, filters={"khach": khach}, pluck="name", limit_page_length=20) or [ht]
+	else:
+		cac_ht = [ht]
+	ds = frappe.get_all(DT_TIN, filters={"hoi_thoai": ["in", cac_ht], "chieu": "Nội bộ"},
+		fields=["name", "noi_dung", "tep", "luc", "nguoi", "nguon"], order_by="luc desc", limit_page_length=20)
+	for x in ds:
+		x["luc"] = str(x.luc or "")
+	return ds
+
+
+def mua_o_dau(khach):
+	"""Khách mua ở đâu: theo nguồn đơn và điểm bán của hoá đơn đã ghi sổ (cùng
+	cột báo cáo BC03 dùng), cộng lịch sử Fabi cũ thành một dòng riêng."""
+	from vagabond import diem_ban
+
+	ds = frappe.db.sql(
+		"""select ifnull(custom_nguon, '') nguon, ifnull(vgb_quay, '') quay, count(*) so, sum(grand_total) tien
+		from `tabSales Invoice` where customer = %s and docstatus = 1 and ifnull(vgb_huy, 0) = 0
+		and ifnull(is_return, 0) = 0 group by 1, 2""", (khach,), as_dict=True)
+	ten = diem_ban.ten_diem()
+	gom = {}
+	for r in ds:
+		k = ten_noi_mua(r.nguon, ten.get(r.quay, r.quay))
+		o = gom.setdefault(k, {"noi": k, "so": 0, "tien": 0})
+		o["so"] += cint(r.so)
+		o["tien"] += int(r.tien or 0)
+	f = frappe.db.get_value("Customer", khach, ["vgb_so_don_cu", "vgb_chi_tieu_cu"], as_dict=True) if frappe.db.has_column(
+		"Customer", "vgb_so_don_cu") else None
+	if f and cint(f.vgb_so_don_cu):
+		gom["Lịch sử Fabi"] = {"noi": "Lịch sử Fabi (trước 08/2026)", "so": cint(f.vgb_so_don_cu), "tien": int(f.vgb_chi_tieu_cu or 0)}
+	return sorted(gom.values(), key=lambda x: -x["so"])
+
+
+def ten_noi_mua(nguon, ten_diem):
+	"""Tên dòng 'mua ở đâu' từ nguồn đơn và điểm bán. THUẦN."""
+	n = t.bo_dau(nguon)
+	if "grab" in n:
+		return "Grab"
+	if "shopee" in n:
+		return "ShopeeFood"
+	if "web" in n:
+		return "Đặt trên web"
+	if "facebook" in n or n in ("fb", "messenger"):
+		return "Facebook"
+	if "zalo" in n:
+		return "Zalo"
+	if "instagram" in n:
+		return "Instagram"
+	if ten_diem:
+		return "Tại quầy %s" % ten_diem
+	return nguon or "Khác"
+
+
+def dong_thoi_gian(khach, so=20):
+	"""Mọi lần mua (hoá đơn đã ghi sổ) và liên hệ (gọi, nhắn) của khách, mới nhất trước."""
+	from vagabond import diem_ban
+
+	ten = diem_ban.ten_diem()
+	hd = frappe.db.sql(
+		"""select s.name, s.posting_date ngay, s.grand_total tien, ifnull(s.custom_nguon, '') nguon, ifnull(s.vgb_quay, '') quay,
+		(select group_concat(i.item_name separator ', ') from `tabSales Invoice Item` i where i.parent = s.name) mon
+		from `tabSales Invoice` s where s.customer = %s and s.docstatus = 1 and ifnull(s.vgb_huy, 0) = 0
+		order by s.posting_date desc, s.creation desc limit %s""", (khach, so), as_dict=True)
+	ra = [{"ngay": str(r.ngay), "loai": "mua", "chu": ten_noi_mua(r.nguon, ten.get(r.quay, r.quay)),
+		"phu": (r.mon or "")[:160], "tien": int(r.tien or 0), "ma": r.name} for r in hd]
+	lh = frappe.get_all("Vagabond Lien He Khach", filters={"khach": khach}, fields=["kenh", "ket_qua", "luc"],
+		order_by="luc desc", limit_page_length=so)
+	ra += [{"ngay": str(x.luc or "")[:10], "loai": "lien_he", "chu": x.kenh or "Liên hệ", "phu": x.ket_qua or ""} for x in lh]
+	ht = frappe.get_all(DT_HT, filters={"khach": khach}, fields=["kenh", "tin_cuoi", "tin_cuoi_luc"],
+		order_by="tin_cuoi_luc desc", limit_page_length=so)
+	ra += [{"ngay": str(x.tin_cuoi_luc or "")[:10], "loai": "nhan", "chu": "Nhắn " + t.TEN_KENH.get(x.kenh, x.kenh),
+		"phu": x.tin_cuoi or ""} for x in ht]
+	ra.sort(key=lambda x: x["ngay"], reverse=True)
+	return ra[:so]
+
+
+def _vi_uu_dai(khach):
+	"""Mã ưu đãi riêng của khách còn dùng được (đọc như trang thành viên)."""
+	try:
+		from frappe.utils import getdate
+
+		from vagabond import thanh_vien
+
+		return [x for x in thanh_vien._vi(khach, getdate()) if x.get("trang_thai") == "dung_duoc"]
+	except Exception:
+		return []
+
+
+# ---------------------------------------------------------------- cài đặt
+
+@frappe.whitelist()
+def cai_dat():
+	"""Màn Cài đặt trợ lý trả lời khách. Không bao giờ trả khoá ra ngoài."""
+	_kiem()
+	c = cd()
+	ma_che_do = dict((v, k) for k, v in t.TEN_CHE_DO.items()).get(c.get("che_do") or "", t.CHE_DO_MAC_DINH)
+	return {
+		"bat": cint(c.get("bat")),
+		"kenh": [{"ma": k, "ten": t.TEN_KENH[k], "nhan": 1 if cint(c.get(O_KENH[k][0])) else 0,
+			"gui": 1 if cint(c.get(O_KENH[k][1])) else 0} for k in t.KENH],
+		"tro_ly_bat": cint(c.get("tro_ly_bat")),
+		"che_do": ma_che_do,
+		"che_do_ds": [{"ma": m, "ten": t.TEN_CHE_DO[m], "giai_thich": t.GIAI_THICH_CHE_DO[m]} for m in t.CHE_DO],
+		"quan_trong": doc_ds(c.get("quan_trong"), t.QUAN_TRONG_MAC_DINH),
+		"quan_trong_ds": [{"ma": a, "ten": b, "giai_thich": g, "luon": 1 if a in t.QUAN_TRONG_LUON else 0}
+			for a, b, g in t.NHOM_QUAN_TRONG],
+		"tu_dong_kenh": doc_ds(c.get("tu_dong_kenh"), ()),
+		"gio_tu": c.get("gio_tu") or t.GIO_LAM_MAC_DINH[0],
+		"gio_den": c.get("gio_den") or t.GIO_LAM_MAC_DINH[1],
+		"cau_hen": c.get("cau_hen") or t.CAU_HEN_MAC_DINH,
+		"so_tay": c.get("so_tay") or "",
+		"co_khoa_meta": 1 if _khoa_cd(c, "meta_verify_token") else 0,
+		"duoc_sua": 1 if _co(VAI_CAI) else 0,
+		"cua_nhan_meta": "/api/method/vagabond.hop_thu_khach.meta",
+	}
+
+
+def doc_ds(v, mac_dinh):
+	"""Ô danh sách lưu dạng JSON. Ô chưa từng lưu (None) thì lấy mặc định; danh
+	sách rỗng là người dùng đã chọn bỏ hết, giữ nguyên rỗng."""
+	if v is None or v == "":
+		return list(mac_dinh)
+	try:
+		x = json.loads(v)
+	except ValueError:
+		return list(mac_dinh)
+	return [str(i) for i in x] if isinstance(x, list) else list(mac_dinh)
+
+
+@frappe.whitelist(methods=["POST"])
+def luu_cai_dat(du_lieu=None):
+	"""Lưu chế độ trợ lý, nhóm tin quan trọng, kênh tự gửi, giờ làm, sổ tay.
+	Bật kênh nhận, gửi và khoá Meta do quản trị hệ thống khai trên Desk."""
+	_kiem()
+	if not _co(VAI_CAI):
+		frappe.throw("Chỉ giám đốc, quản lý Sales và quản trị hệ thống sửa được cài đặt trợ lý.", frappe.PermissionError)
+	d = json.loads(du_lieu) if isinstance(du_lieu, str) else (du_lieu or {})
+	c = cd()
+	if d.get("che_do") is not None:
+		if d["che_do"] not in t.CHE_DO:
+			frappe.throw("Chế độ không hợp lệ.")
+		c.che_do = t.TEN_CHE_DO[d["che_do"]]
+	if d.get("tro_ly_bat") is not None:
+		c.tro_ly_bat = 1 if cint(d["tro_ly_bat"]) else 0
+	if d.get("quan_trong") is not None:
+		qt = [m for m in d["quan_trong"] if m in t.MA_QUAN_TRONG]
+		c.quan_trong = json.dumps(sorted(set(qt) | set(t.QUAN_TRONG_LUON)))
+	if d.get("tu_dong_kenh") is not None:
+		c.tu_dong_kenh = json.dumps([k for k in d["tu_dong_kenh"] if k in t.KENH])
+	for o in ("gio_tu", "gio_den"):
+		if d.get(o) is not None:
+			v = str(d[o]).strip()
+			if not t.gio_hop_le(v):
+				frappe.throw("Giờ làm việc phải dạng 08:00, từ 00:00 tới 23:59.")
+			c.set(o, v)
+	if d.get("cau_hen") is not None:
+		chu = str(d["cau_hen"]).strip()
+		if t.so_tai_khoan_trong(chu):
+			frappe.throw("Câu hẹn có dãy số giống số tài khoản ngân hàng, bỏ dãy số đó đi.")
+		c.cau_hen = chu
+	if d.get("so_tay") is not None:
+		c.so_tay = str(d["so_tay"])[:60000]
+	c.flags.ignore_permissions = True
+	c.save()
+	frappe.db.commit()
+	return cai_dat()

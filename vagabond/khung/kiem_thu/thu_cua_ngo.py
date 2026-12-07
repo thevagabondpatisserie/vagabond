@@ -874,6 +874,12 @@ CUA_NGO = {
 	# "Invalid Method" cho moi lan tim. Ngay 23/09/2026 v520 len site thieu
 	# decorator nay, o chon UOM chet toan he khoang mot tieng.
 	"tim_don_vi.py": ["tim_uom"],
+	# v729 Hộp thư khách đa kênh. meta là webhook Meta (khách vãng lai, kiểm chữ ký
+	# X-Hub-Signature-256); mọi hàm còn lại kiểm vai Sales ở máy chủ.
+	"hop_thu_khach.py": ["bo_du_thao", "bo_noi_khach", "cai_dat", "danh_sach", "dem", "doi_giai_doan", "doi_sales", "ds_sales", "ghi_chu", "giai_doan", "gui", "hua_nhan_lai", "luu_cai_dat", "luu_tru", "meta", "mo", "noi_khach", "thong_tin", "tim_khach"],
+	"hop_thu_don.py": ["bo_dia_chi", "gui_qr", "len_don", "luu_dia_chi", "luu_nhap", "mo_tao_don", "so_dia_chi", "tim_mon", "tra_phi", "xem_tong"],
+	"hop_thu_tro_ly.py": ["soan_lai"],
+	"hop_thu_thuan.py": [],
 }
 
 

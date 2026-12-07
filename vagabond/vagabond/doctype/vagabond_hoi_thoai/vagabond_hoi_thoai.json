@@ -1,0 +1,233 @@
+{
+ "actions": [],
+ "creation": "2026-12-07 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "module": "Vagabond",
+ "name": "Vagabond Hoi Thoai",
+ "modified": "2026-12-07 14:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "description": "Hội thoại của khách trên Facebook, Instagram, Zalo OA, WhatsApp (Hộp thư khách). Hệ thống ghi từ sự kiện của kênh.",
+ "permissions": [
+  {
+   "role": "Sales User",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Sales Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "VGB - Quản lý cửa hàng",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "tin_cuoi_luc",
+ "sort_order": "DESC",
+ "states": [],
+ "links": [],
+ "field_order": [
+  "kenh",
+  "ten_hien",
+  "khach",
+  "sdt",
+  "sales",
+  "giai_doan",
+  "hua_nhan_lai",
+  "hen_luc",
+  "cb1",
+  "khoa",
+  "ma_kenh",
+  "ma_khach_kenh",
+  "ten_kenh_khach",
+  "anh_dai_dien",
+  "nguon_qc",
+  "luu_tru",
+  "sb_tin",
+  "tin_cuoi",
+  "tin_cuoi_luc",
+  "tin_cuoi_chieu",
+  "cb2",
+  "khach_nhan_cuoi",
+  "han_nhan",
+  "cho_tra_loi",
+  "so_chua_doc",
+  "co_du_thao"
+ ],
+ "fields": [
+  {
+   "fieldname": "kenh",
+   "fieldtype": "Select",
+   "label": "Kênh",
+   "options": "facebook\ninstagram\nzalo\nwhatsapp",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "ten_hien",
+   "fieldtype": "Data",
+   "label": "Tên hiển thị",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "khach",
+   "fieldtype": "Link",
+   "label": "Khách hàng",
+   "options": "Customer",
+   "search_index": 1
+  },
+  {
+   "fieldname": "sdt",
+   "fieldtype": "Data",
+   "label": "Số điện thoại",
+   "search_index": 1
+  },
+  {
+   "fieldname": "sales",
+   "fieldtype": "Link",
+   "label": "Sales phụ trách",
+   "options": "User"
+  },
+  {
+   "fieldname": "giai_doan",
+   "fieldtype": "Select",
+   "label": "Giai đoạn",
+   "options": "Mới hỏi\nTư vấn\nLên đơn\nThanh toán\nĐã nhận",
+   "default": "Mới hỏi",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "hua_nhan_lai",
+   "fieldtype": "Check",
+   "label": "Hứa nhắn lại"
+  },
+  {
+   "fieldname": "hen_luc",
+   "fieldtype": "Datetime",
+   "label": "Nhắc lại lúc"
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "khoa",
+   "fieldtype": "Data",
+   "label": "Khoá hội thoại",
+   "unique": 1,
+   "read_only": 1,
+   "description": "kênh:mã Trang hoặc OA:mã khách trên kênh"
+  },
+  {
+   "fieldname": "ma_kenh",
+   "fieldtype": "Data",
+   "label": "Mã Trang, OA hoặc số WhatsApp",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ma_khach_kenh",
+   "fieldtype": "Data",
+   "label": "Mã khách trên kênh",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ten_kenh_khach",
+   "fieldtype": "Data",
+   "label": "Tên khách trên kênh",
+   "read_only": 1
+  },
+  {
+   "fieldname": "anh_dai_dien",
+   "fieldtype": "Small Text",
+   "label": "Ảnh đại diện",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguon_qc",
+   "fieldtype": "Data",
+   "label": "Quảng cáo khách bấm",
+   "read_only": 1
+  },
+  {
+   "fieldname": "luu_tru",
+   "fieldtype": "Check",
+   "label": "Lưu trữ"
+  },
+  {
+   "fieldname": "sb_tin",
+   "fieldtype": "Section Break",
+   "label": "Tin nhắn"
+  },
+  {
+   "fieldname": "tin_cuoi",
+   "fieldtype": "Data",
+   "label": "Tin cuối",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tin_cuoi_luc",
+   "fieldtype": "Datetime",
+   "label": "Tin cuối lúc",
+   "read_only": 1,
+   "search_index": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "tin_cuoi_chieu",
+   "fieldtype": "Select",
+   "label": "Chiều tin cuối",
+   "options": "Vào\nRa\nNội bộ",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "khach_nhan_cuoi",
+   "fieldtype": "Datetime",
+   "label": "Khách nhắn lần cuối",
+   "read_only": 1
+  },
+  {
+   "fieldname": "han_nhan",
+   "fieldtype": "Datetime",
+   "label": "Hết giờ nhắn lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cho_tra_loi",
+   "fieldtype": "Check",
+   "label": "Chưa trả lời",
+   "read_only": 1
+  },
+  {
+   "fieldname": "so_chua_doc",
+   "fieldtype": "Int",
+   "label": "Số tin chưa đọc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "co_du_thao",
+   "fieldtype": "Check",
+   "label": "Trợ lý đã soạn",
+   "read_only": 1
+  }
+ ],
+ "autoname": "HT-.######",
+ "title_field": "ten_hien",
+ "track_changes": 1
+}

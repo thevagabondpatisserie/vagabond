@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v729
+- Hộp thư khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
+- Hộp thư khách: lên đơn và gửi QR thanh toán
+- Hộp thư khách: bật kênh và chọn cách trợ lý trả lời
+
 ## v727
 - Chuyển tiền trước, giám đốc duyệt sau: máy tự ghi nhận đã thanh toán
 

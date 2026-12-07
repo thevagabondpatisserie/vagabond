@@ -255,6 +255,17 @@ def nhan_su_kien():
 		frappe.db.rollback()
 		frappe.log_error(title="Vagabond: Zalo OA xử lý sự kiện", message=frappe.get_traceback())
 		return {"ok": 1, "loai": "loi"}
+	# v729 Hộp thư khách: tin khách nhắn OA (user_send_*) và tin OA gửi đi
+	# (oa_send_*). Giao dịch riêng, lỗi ở đây không ảnh hưởng phần quan tâm OA.
+	try:
+		from vagabond import hop_thu_khach
+
+		if hop_thu_khach.nhan_zalo(goi):
+			loai = loai or "tin_nhan"
+		frappe.db.commit()
+	except Exception:
+		frappe.db.rollback()
+		frappe.log_error(title="Hộp thư khách: xử lý tin Zalo OA", message=frappe.get_traceback())
 	return {"ok": 1, "loai": loai}
 
 
