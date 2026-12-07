@@ -2932,10 +2932,18 @@ async function hsHanh(k, hs) {
   }
   if (k === 'huy' && !await xacNhan('Huỷ hồ sơ ' + hs.ma + '?')) return;
   if (k === 'gd' && !await xacNhan('Giám đốc duyệt chi ' + money(hs.tong_tien) + ' đ cho ' + (hs.ten_ncc || hs.ncc) + '?' +
-    (hs.loai === 'Hoan ung' ? '\n\nDuyệt xong máy sẽ lập hoá đơn mua cho từng khoản trong hồ sơ. Đây là lúc số liệu vào sổ.' : ''))) return;
+    (hs.loai === 'Hoan ung' ? '\n\nDuyệt xong máy sẽ lập hoá đơn mua cho từng khoản trong hồ sơ. Đây là lúc số liệu vào sổ.' : '') +
+    '\n\nNếu kế toán đã chuyển tiền, đã đính uỷ nhiệm chi và sao kê ngân hàng mang mã hồ sơ đúng số tiền, máy ghi nhận Đã thanh toán luôn.')) return;
   busy(true);
-  try { await api('vagabond.ho_so_tt.duyet', { name: hs.ma, buoc: k, ly_do: ly }); busy(false); toast('Đã cập nhật'); }
+  var kqDuyet = null;
+  try { kqDuyet = await api('vagabond.ho_so_tt.duyet', { name: hs.ma, buoc: k, ly_do: ly }); busy(false); }
   catch (e) { busy(false); return baoTin((e && e.message) || 'Lỗi'); }
+  /* v727: giám đốc duyệt hồ sơ mà kế toán đã chuyển tiền thì máy tự ghi nhận. */
+  var tuGhi = (kqDuyet && kqDuyet.tu_ghi_nhan) || null;
+  if (tuGhi && tuGhi.ok) baoTin('Đã duyệt. Uỷ nhiệm chi và sao kê ngân hàng đã khớp nên hồ sơ đã chuyển sang Đã thanh toán' + (tuGhi.but_toan ? ' (bút toán ' + tuGhi.but_toan + ')' : '') + '.' +
+    (tuGhi.thu && !tuGhi.thu.gui ? '\n\nThư báo nhà cung cấp chưa gửi: ' + (tuGhi.thu.vi_sao || 'không rõ lý do') + ' Kế toán mở hồ sơ bấm Gửi thư báo.' : ''));
+  else if (tuGhi && tuGhi.vi_sao) baoTin('Đã duyệt, hồ sơ chờ kế toán ghi nhận thanh toán: ' + tuGhi.vi_sao);
+  else toast('Đã cập nhật');
   hsMoDong = {};
   go(function () { scrHoSoTTView(hs.ma); }, true);
 }

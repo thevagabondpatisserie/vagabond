@@ -1548,7 +1548,13 @@ function hoanChonDonCu(don, t) {
   });
   ds.push({ value: '', icon: '⌨️', label: 'Gõ số đơn Pancake cũ',
     phu: 'Số đơn khách đã trả trước khi huỷ bớt món hoặc làm lại đơn' });
+  /* v728 (Loan Anh 07/12): khách đổi size ngay trên đơn này, không có đơn cũ.
+     Máy nói vì sao chưa thấy dư (bảng kê OnePay chưa về) thay vì để Sales gõ số
+     của chính đơn rồi gặp câu từ chối khó hiểu. */
+  if (t.chinh_don) ds.unshift({ value: '=', icon: '🧾', label: 'Khách trả ngay trên đơn này',
+    phu: 'Đổi món, đổi size trên cùng đơn, không có đơn cũ' });
   sheet('Chưa thấy tiền dư. Khách trả OnePay ở đơn cũ?', ds, null, async function (it) {
+    if (it.value === '=') return baoTin(t.chinh_don, 'Chưa thấy tiền dư');
     var so = it.value;
     if (!so) so = await promptSheet('Số đơn Pancake cũ khách đã trả', 'Ví dụ 97615');
     if (so) hoanMoFormDu(don, so);

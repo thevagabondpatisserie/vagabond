@@ -208,6 +208,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_ba_ca_bill_quay_628,
 	thu_tuyen_dung_631,
 	thu_onboard_699,
+	thu_onboard_728,
+	thu_tien_du_chinh_don_728,
 	thu_ho_so_nhan_su_701,
 	thu_thu_viec_702,
 	thu_chuyen_ho_so_703,
@@ -217,6 +219,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_nhan_su_them_712,
 	# v714 mở đúng màn hồ sơ thanh toán khi mã mới dùng chung dãy với phiếu chi (04/12/2026).
 	thu_mo_ho_so_714,
+	# v727 giám đốc duyệt hồ sơ APP đã chuyển tiền thì tự ghi nhận Đã thanh toán (anh Việt 07/12/2026).
+	thu_tu_ghi_nhan_727,
 	thu_tang_qua_v714,
 	thu_tim_cai_dat_721,
 	thu_diem_ban_631,

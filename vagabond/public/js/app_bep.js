@@ -23601,7 +23601,13 @@ function hoanChonDonCu(don, t) {
   });
   ds.push({ value: '', icon: '⌨️', label: 'Gõ số đơn Pancake cũ',
     phu: 'Số đơn khách đã trả trước khi huỷ bớt món hoặc làm lại đơn' });
+  /* v728 (Loan Anh 07/12): khách đổi size ngay trên đơn này, không có đơn cũ.
+     Máy nói vì sao chưa thấy dư (bảng kê OnePay chưa về) thay vì để Sales gõ số
+     của chính đơn rồi gặp câu từ chối khó hiểu. */
+  if (t.chinh_don) ds.unshift({ value: '=', icon: '🧾', label: 'Khách trả ngay trên đơn này',
+    phu: 'Đổi món, đổi size trên cùng đơn, không có đơn cũ' });
   sheet('Chưa thấy tiền dư. Khách trả OnePay ở đơn cũ?', ds, null, async function (it) {
+    if (it.value === '=') return baoTin(t.chinh_don, 'Chưa thấy tiền dư');
     var so = it.value;
     if (!so) so = await promptSheet('Số đơn Pancake cũ khách đã trả', 'Ví dụ 97615');
     if (so) hoanMoFormDu(don, so);
@@ -28514,7 +28520,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '727';
+var APPVER = '728';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -43575,10 +43581,18 @@ async function hsHanh(k, hs) {
   }
   if (k === 'huy' && !await xacNhan('Huỷ hồ sơ ' + hs.ma + '?')) return;
   if (k === 'gd' && !await xacNhan('Giám đốc duyệt chi ' + money(hs.tong_tien) + ' đ cho ' + (hs.ten_ncc || hs.ncc) + '?' +
-    (hs.loai === 'Hoan ung' ? '\n\nDuyệt xong máy sẽ lập hoá đơn mua cho từng khoản trong hồ sơ. Đây là lúc số liệu vào sổ.' : ''))) return;
+    (hs.loai === 'Hoan ung' ? '\n\nDuyệt xong máy sẽ lập hoá đơn mua cho từng khoản trong hồ sơ. Đây là lúc số liệu vào sổ.' : '') +
+    '\n\nNếu kế toán đã chuyển tiền, đã đính uỷ nhiệm chi và sao kê ngân hàng mang mã hồ sơ đúng số tiền, máy ghi nhận Đã thanh toán luôn.')) return;
   busy(true);
-  try { await api('vagabond.ho_so_tt.duyet', { name: hs.ma, buoc: k, ly_do: ly }); busy(false); toast('Đã cập nhật'); }
+  var kqDuyet = null;
+  try { kqDuyet = await api('vagabond.ho_so_tt.duyet', { name: hs.ma, buoc: k, ly_do: ly }); busy(false); }
   catch (e) { busy(false); return baoTin((e && e.message) || 'Lỗi'); }
+  /* v727: giám đốc duyệt hồ sơ mà kế toán đã chuyển tiền thì máy tự ghi nhận. */
+  var tuGhi = (kqDuyet && kqDuyet.tu_ghi_nhan) || null;
+  if (tuGhi && tuGhi.ok) baoTin('Đã duyệt. Uỷ nhiệm chi và sao kê ngân hàng đã khớp nên hồ sơ đã chuyển sang Đã thanh toán' + (tuGhi.but_toan ? ' (bút toán ' + tuGhi.but_toan + ')' : '') + '.' +
+    (tuGhi.thu && !tuGhi.thu.gui ? '\n\nThư báo nhà cung cấp chưa gửi: ' + (tuGhi.thu.vi_sao || 'không rõ lý do') + ' Kế toán mở hồ sơ bấm Gửi thư báo.' : ''));
+  else if (tuGhi && tuGhi.vi_sao) baoTin('Đã duyệt, hồ sơ chờ kế toán ghi nhận thanh toán: ' + tuGhi.vi_sao);
+  else toast('Đã cập nhật');
   hsMoDong = {};
   go(function () { scrHoSoTTView(hs.ma); }, true);
 }
@@ -81250,11 +81264,21 @@ function obHetThuViec(ngay, thang) {
 }
 /* THUẦN: các ô vào email đang khác bản máy chủ (Codex #633: Kế toán vừa có quyền
    tuyển dụng vừa có quyền duyệt sửa lương rồi bấm Duyệt thì hệ thống duyệt số cũ). */
-var OB_O_KHOA = ['ho_ten', 'sdt', 'email', 'bo_phan', 'truong_bo_phan', 'ngay_bat_dau', 'luong_chinh_thuc', 'ten_phu_cap', 'phu_cap', 'ty_le_thu_viec', 'thang_thu_viec'];
+var OB_O_KHOA = ['ho_ten', 'sdt', 'email', 'bo_phan', 'truong_bo_phan', 'noi_lam', 'hinh_thuc', 'phan_loai', 'ngay_bat_dau',
+  'cach_tinh_luong', 'luong_chinh_thuc', 'luong_gio', 'ten_phu_cap', 'phu_cap', 'ty_le_thu_viec', 'thang_thu_viec'];
+/* v728: cùng luật onboard.cach_tinh và nang_phan_loai (phiếu cũ không có cách tính lương là
+   Theo tháng; Thực tập ghi ở ô hình thức cũ là phân loại nhân viên). */
+function obCachTinh(v) { return v === 'Theo giờ' ? 'Theo giờ' : 'Theo tháng'; }
+function obNangPl(p) {
+  var ht = String((p && p.hinh_thuc) || '').trim(), pl = String((p && p.phan_loai) || '').trim();
+  return ht === 'Thực tập' ? { hinh_thuc: '', phan_loai: pl || 'Thực tập' } : { hinh_thuc: ht, phan_loai: pl };
+}
 function obDoi(tay, goc) {
   if (!tay || !goc) return [];
+  tay = Object.assign({}, tay, obNangPl(tay)); goc = Object.assign({}, goc, obNangPl(goc));
   var c = function (k, v) {
-    if (['luong_chinh_thuc', 'phu_cap', 'ty_le_thu_viec', 'thang_thu_viec'].indexOf(k) >= 0) return (v == null || v === '') ? '' : String(+v);
+    if (k === 'cach_tinh_luong') return obCachTinh(v);
+    if (['luong_chinh_thuc', 'luong_gio', 'phu_cap', 'ty_le_thu_viec', 'thang_thu_viec'].indexOf(k) >= 0) return (v == null || v === '') ? '' : String(+v);
     return String(v == null ? '' : v).trim().slice(0, k === 'ngay_bat_dau' ? 10 : 500);
   };
   return OB_O_KHOA.filter(function (k) { return c(k, tay[k]) !== c(k, goc[k]); });
@@ -81271,6 +81295,7 @@ function obDocO(k) {
     var v = g('ob_' + f); if (v != null) s[f] = v.trim();
   });
   var l = g('ob_luong'); if (l != null) s.luong_chinh_thuc = obSoTien(l);
+  var lg = g('ob_luong_gio'); if (lg != null) s.luong_gio = obSoTien(lg);
   var pc = g('ob_phu_cap'); if (pc != null) s.phu_cap = obSoTien(pc);
   var tl = g('ob_ty_le'); if (tl != null) s.ty_le_thu_viec = tl.trim() === '' ? null : +tl.replace(',', '.');
   return s;
@@ -81308,7 +81333,7 @@ function obVe(kq) {
   }).join('');
   var dau = '<div class="card" style="padding:16px">' +
     '<div style="font-size:20px;font-weight:700;color:var(--ui-ink,#101828);overflow-wrap:anywhere">' + h(s.ho_ten || '') + '</div>' +
-    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px">' + h([s.ten_bo_phan, s.hinh_thuc, s.noi_lam].filter(Boolean).join(' · ')) + '</div>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px">' + h([s.ten_bo_phan, obNangPl(s).hinh_thuc, obNangPl(s).phan_loai, s.noi_lam].filter(Boolean).join(' · ')) + '</div>' +
     '<div style="margin-top:8px">' + (tt ? obChip(tt === 'Trả lại' ? 'Bị trả lại' : tt, OB_TT_MAU[tt] || 'y') : obChip('Chưa đề xuất', 'r')) +
     (kq.email_tt === 'loi' ? ' ' + obChip('Gửi chưa được', 'r') : '') + '</div>' +
     '<div style="display:flex;flex-direction:row;gap:4px;margin-top:12px">' + buoc + '</div></div>';
@@ -81330,26 +81355,41 @@ function obVe(kq) {
     var chipTh = [0, 1, 2, 3, 4, 5, 6].map(function (n) {
       return posChipNut('data-obthang="' + n + '"', n ? n + ' tháng' : 'Không', +s.thang_thu_viec === n, false, '#0d9488').replace('style="', 'style="min-height:44px;');
     }).join('');
+    var lc = kq.lua_chon || {};
+    var chipLc = function (attr, ds, chon, mau) {
+      return kmHangChip((ds || []).map(function (x) {
+        return posChipNut(attr + '="' + h(x) + '"', h(x), chon === x, false, mau).replace('style="', 'style="min-height:44px;');
+      }).join(''));
+    };
+    var theoGio = obCachTinh(s.cach_tinh_luong) === 'Theo giờ';
     than = '<div class="card" style="padding:4px 16px 16px"><div style="font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--ui-text-3,#667085);margin-top:12px">ĐIỀN SẴN TỪ HỒ SƠ VÀ VỊ TRÍ TUYỂN</div>' +
       nhan('Họ và tên') + o('ob_ho_ten', s.ho_ten, ' maxlength="140"') +
       nhan('Số điện thoại') + o('ob_sdt', s.sdt, ' inputmode="tel" maxlength="20"') +
       nhan('Email', 'Hệ thống gửi lời mời tạo tài khoản và hoàn thiện hồ sơ tới email này.') + o('ob_email', s.email, ' type="email" maxlength="140"') +
       nhan('Bộ phận') + '<button type="button" data-obbp="1" style="margin:0;min-height:46px;width:100%;text-align:left;padding:8px 12px;border-radius:10px;border:1.5px solid #d0d5dd;background:#fff;cursor:pointer;font-size:15px">' +
       (s.ten_bo_phan ? h(s.ten_bo_phan) : '<span style="color:var(--ui-text-3,#98a2b3)">Chọn bộ phận</span>') + ' <span style="float:right;color:var(--ui-text-3,#98a2b3)">›</span></button>' +
-      nhan('Trưởng bộ phận', 'Người phụ trách trực tiếp, ghi như đang ghi trong tin onboard.') + o('ob_truong_bo_phan', s.truong_bo_phan, ' maxlength="140"') + '</div>' +
+      nhan('Trưởng bộ phận', 'Người phụ trách trực tiếp, ghi như đang ghi trong tin onboard.') + o('ob_truong_bo_phan', s.truong_bo_phan, ' maxlength="140"') +
+      nhan('Nơi làm', 'Điểm bán hoặc xưởng người mới đến làm.') + chipLc('data-obnl', lc.noi_lam, s.noi_lam, '#4338ca') +
+      nhan('Hình thức làm việc', 'Điền sẵn từ vị trí tuyển, sửa nếu người mới làm khác.') + chipLc('data-obht', lc.hinh_thuc, s.hinh_thuc, '#0d9488') +
+      nhan('Phân loại nhân viên', 'Nhân viên chính thức hay nhân viên thực tập.') + chipLc('data-obpl', lc.phan_loai, s.phan_loai, '#0d9488') + '</div>' +
       '<div class="card" style="padding:4px 16px 16px"><div style="font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--ui-text-3,#667085);margin-top:12px">NGÀY VÀ LƯƠNG</div>' +
       nhan('Ngày bắt đầu tính lương') + o('ob_ngay_bat_dau', s.ngay_bat_dau, ' type="date"') +
-      nhan('Lương chính thức', 'Đồng một tháng.') + o('ob_luong', obTienO(s.luong_chinh_thuc), ' inputmode="numeric" placeholder="Ví dụ 7.000.000"') +
+      nhan('Cách tính lương', 'Theo tháng là lương cố định một tháng; theo giờ là lương giờ nhân số giờ công.') + chipLc('data-obctl', lc.cach_tinh_luong, obCachTinh(s.cach_tinh_luong), '#0d9488') +
+      (theoGio ? nhan('Lương giờ', 'Đồng một giờ công.') + o('ob_luong_gio', obTienO(s.luong_gio), ' inputmode="numeric" placeholder="Ví dụ 30.000"')
+        : nhan('Lương chính thức', 'Đồng một tháng.') + o('ob_luong', obTienO(s.luong_chinh_thuc), ' inputmode="numeric" placeholder="Ví dụ 7.000.000"')) +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div>' + nhan('Tên phụ cấp') + o('ob_ten_phu_cap', s.ten_phu_cap, ' maxlength="140" placeholder="Xe máy cá nhân"') + '</div>' +
       '<div>' + nhan('Phụ cấp') + o('ob_phu_cap', obTienO(s.phu_cap), ' inputmode="numeric" placeholder="0"') + '</div></div>' +
-      nhan('Lương thử việc', 'Phần trăm lương chính thức. Mặc định đặt trong Cài đặt nhân sự.') + o('ob_ty_le', s.ty_le_thu_viec, ' inputmode="decimal"') +
+      nhan('Lương thử việc', 'Phần trăm lương ' + (theoGio ? 'giờ' : 'chính thức') + '. Mặc định đặt trong Cài đặt nhân sự.') + o('ob_ty_le', s.ty_le_thu_viec, ' inputmode="decimal"') +
       nhan('Thời gian thử việc') + kmHangChip(chipTh) +
       '<div data-obhet="1" style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:8px">' + (het ? 'Hết thử việc ' + obDmy(het) + '.' : (+s.thang_thu_viec ? 'Chọn ngày bắt đầu để thấy ngày hết thử việc.' : 'Không thử việc.')) + '</div></div>';
   } else {
     than = '<div class="card" style="padding:8px 16px 12px">' +
       xem('Họ và tên', s.ho_ten) + xem('Số điện thoại', s.sdt) + xem('Email', s.email) + xem('Bộ phận', s.ten_bo_phan) +
-      xem('Trưởng bộ phận', s.truong_bo_phan) + xem('Bắt đầu tính lương', obDmy(s.ngay_bat_dau)) +
-      xem('Lương chính thức', s.luong_chinh_thuc ? money(s.luong_chinh_thuc) + ' đ' : '') +
+      xem('Trưởng bộ phận', s.truong_bo_phan) + xem('Nơi làm', s.noi_lam) + xem('Hình thức làm việc', obNangPl(s).hinh_thuc) +
+      xem('Phân loại nhân viên', obNangPl(s).phan_loai) + xem('Bắt đầu tính lương', obDmy(s.ngay_bat_dau)) +
+      xem('Cách tính lương', obCachTinh(s.cach_tinh_luong)) +
+      (obCachTinh(s.cach_tinh_luong) === 'Theo giờ' ? xem('Lương giờ', s.luong_gio ? money(s.luong_gio) + ' đ/giờ' : '')
+        : xem('Lương chính thức', s.luong_chinh_thuc ? money(s.luong_chinh_thuc) + ' đ' : '')) +
       (+s.phu_cap ? xem('Phụ cấp ' + (s.ten_phu_cap || '').toLowerCase(), money(s.phu_cap) + ' đ') : '') +
       xem('Lương thử việc', s.ty_le_thu_viec != null ? String(s.ty_le_thu_viec).replace('.', ',') + '%' : '') +
       xem('Thử việc', +s.thang_thu_viec ? s.thang_thu_viec + ' tháng, tới ' + obDmy(s.het_thu_viec || het) : 'Không thử việc') + '</div>';
@@ -81451,6 +81491,10 @@ function obVe(kq) {
     var t;
     if (e.target.closest('[data-obduyet],[data-obgui],[data-obpns],[data-obchep]') && chanKhiSua()) return;
     if ((t = e.target.closest('[data-obthang]'))) { obDocO(k); obTay.thang_thu_viec = +t.getAttribute('data-obthang'); veLai(); return; }
+    var chipO = { 'data-obnl': 'noi_lam', 'data-obht': 'hinh_thuc', 'data-obpl': 'phan_loai', 'data-obctl': 'cach_tinh_luong' };
+    for (var a in chipO) {
+      if ((t = e.target.closest('[' + a + ']'))) { obDocO(k); obTay[chipO[a]] = t.getAttribute(a); veLai(); return; }
+    }
     if (e.target.closest('[data-obbp]')) {
       obDocO(k);
       var bp = ((tdKq && tdKq.bo_phan) || []).map(function (x) { return { value: x.k, label: x.ten }; });

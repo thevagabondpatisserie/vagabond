@@ -151,7 +151,8 @@ def _don_cu_sai():
 	si = _si()
 	for nhan, kw, don, chu in (
 		("khác số điện thoại", dict(sdt_pancake="0909000000"), "97615", "không cùng số điện thoại"),
-		("chính đơn này", {}, "97790", "chính hoá đơn này"),
+		# v728: câu nói rõ bảng kê OnePay của chính đơn chưa về (Loan Anh 07/12).
+		("chính đơn này", {}, "97790", "Tiền OnePay của đơn 97790 chưa có trong bảng kê"),
 		("còn hoá đơn riêng", dict(si_cua_don_cu=[dict(name="HDB-26-11-02000", custom_pancake_display_id="97615",
 			remarks="")]), "97615", "HDB-26-11-02000"),
 		# Codex #580: hoá đơn cũ chỉ ghi số đơn ở ghi chú vẫn là chủ của khoản đó.
@@ -233,7 +234,7 @@ def _man():
 	except Exception:
 		kq = {"dat": 0, "hong": 1, "loi": [(r.stderr or r.stdout)[:500]]}
 	la("hỏng", kq["loi"], [])
-	la("đạt đủ", kq["dat"], 4)
+	la("đạt đủ", kq["dat"], 6)  # v728 thêm 2 ca khách trả ngay trên đơn
 
 
 # ---------------------------------------------------------- Codex #580 vòng 1

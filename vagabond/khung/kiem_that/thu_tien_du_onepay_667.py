@@ -71,6 +71,10 @@ def _xem_that():
 		t = khong_nem("xem chưa chọn", lambda: hoan_tien.xem_tien_du(hd.name)) or {}
 		la("mời chọn đơn cũ", t.get("cho_chon_don_cu"), 1)
 		dung("gợi ý có 97615", "97615" in [g["so"] for g in t.get("goi_y_don_cu") or []])
+		# v728: câu cho lựa chọn "Khách trả ngay trên đơn này"; câu đọc ngày bảng kê chạy thật, không ghi Error Log.
+		dung("có câu chính đơn", "97790" in (t.get("chinh_don") or ""))
+		with patch.object(frappe, "log_error", side_effect=AssertionError("doc ngay bang ke loi")):
+			khong_nem("đọc ngày bảng kê OnePay trên bảng thật", hoan_tien._ngay_bang_ke_onepay)
 		t = khong_nem("xem đã chọn", lambda: hoan_tien.xem_tien_du(hd.name, don_cu="97615")) or {}
 	la("phần dư", (t.get("duoc"), flt(t.get("tran"))), (1, float(DU)))
 
