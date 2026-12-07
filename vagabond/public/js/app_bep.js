@@ -28514,7 +28514,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '725';
+var APPVER = '726';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -68874,7 +68874,8 @@ async function crmZlBat(ma) {
   var k = crmZlTim(ma), bat = !+k.bat;
   if (bat) {
     /* v645: chữ hỏi theo loại kịch bản (mã có sẵn thì không phát mã mới). */
-    var cau = k.kieu === 'co_san' ? 'Máy sẽ gửi mã cho khách đã đồng ý nhận tin Zalo, tối đa ' + money(k.tran_ngay) + ' tin mỗi ngày.'
+    /* v726: câu do máy chủ soạn theo đúng kịch bản (cau_bat_kich_ban); thiếu thì dùng câu cũ. */
+    var cau = k.cau_bat ? k.cau_bat : k.kieu === 'co_san' ? 'Máy sẽ gửi mã cho khách đã đồng ý nhận tin Zalo, tối đa ' + money(k.tran_ngay) + ' tin mỗi ngày.'
       : +k.km ? 'Máy sẽ phát voucher và gửi tin cho khách đã đồng ý nhận tin Zalo, tối đa ' + money(k.tran_ngay) + ' tin mỗi ngày.'
       : 'Máy sẽ gửi tin cho mỗi đơn khách nhận từ bây giờ, tối đa ' + money(k.tran_ngay) + ' tin mỗi ngày.';
     if (!await hoiCo('Bật kịch bản', k.ten + '\n\n' + cau + (+k.san_sang || +k.mau_duyet ? '' : '\n\nMẫu tin chưa được Zalo duyệt: máy chờ tới khi duyệt mới gửi.'), 'Bật')) return;

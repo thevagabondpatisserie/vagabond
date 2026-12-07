@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v726
+- Báo điểm Club cho khách nhiều điểm
+
 ## v725
 - Không đổi thao tác: trang từng bánh (/mon) hiện câu mô tả soạn cho Google thay câu mẫu, có đường dẫn về trang mùa và danh sách bánh cùng mùa; trang /in-season có thêm danh sách bánh cho Google đọc.
 

@@ -319,6 +319,27 @@ Từ bản 645 có thêm các kịch bản dưới, mặc định TẮT. Mỗi k
 - Thứ tự ưu tiên khi hạn mức ít: đền bù, sinh nhật, nhắc dịp, đơn thứ hai, giới thiệu, mời quay lại, nhắc hạn.
 - Nội dung mẫu đề xuất ở tài liệu ưu đãi Zalo tự động. Mức ưu đãi: việc này do giám đốc quyết.
 
+## Báo điểm Club cho khách nhiều điểm
+Từ khoá: báo điểm, điểm Club, điểm hiện có, khách nhiều điểm, nhắc dùng điểm, tin Zalo báo điểm, ngưỡng điểm, đặt bánh bằng điểm
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý Sales, Marketing | Tin Zalo tự động (/tin-zalo-tu-dong) | [[Cài đặt]], [[Gửi thử]] |
+
+Kịch bản Báo điểm Club đang có gửi khách có từ số điểm đã đặt trở lên (mặc định 50.000 điểm) một tin báo số điểm và hạng, kèm nút Dùng điểm đặt bánh về trang In-season. Mặc định TẮT.
+
+**Các bước**
+1. Marketing đăng ký mẫu Zalo Báo điểm The Vagabond Club, chờ Zalo duyệt, lấy ID mẫu.
+2. Phân hệ Khách hàng & Marketing, bấm [[Tin Zalo tự động]], thẻ Báo điểm Club đang có, bấm [[Cài đặt]].
+3. Dán mã mẫu. Ô GỬI KHÁCH CÓ TỪ (ĐIỂM): mức điểm tối thiểu. Ô KHÔNG GỬI LẠI TRONG (NGÀY): mặc định 180. Chọn trần tin mỗi ngày, bấm [[Lưu cài đặt]].
+4. Bấm [[Gửi thử]] về số của mình, đọc tin rồi mới bật công tắc.
+
+**Lưu ý**
+- Khách nhiều điểm được gửi trước. Mỗi ngày máy chỉ xếp đủ số tin còn trong trần ngày, khách còn lại gửi các ngày sau.
+- Lúc gửi máy đọc lại điểm: khách đã dùng bớt điểm xuống dưới mức thì không gửi. Khách trong Danh sách không quảng cáo thì không gửi.
+- Tin chỉ báo điểm đang có, không nói điểm sắp hết hạn. Tin Nhắc điểm sắp hết hạn là kịch bản riêng.
+- Gửi cho bao nhiêu khách, mức điểm nào: việc này do giám đốc quyết.
+
 ## Đọc báo cáo ưu đãi Zalo thứ Hai
 Từ khoá: báo cáo ưu đãi, báo cáo tuần, hiệu quả voucher, mã đã dùng, doanh thu từ mã, nhóm đối chứng, Marketing
 
