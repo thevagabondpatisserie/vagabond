@@ -2337,7 +2337,15 @@ def duyet(name, buoc, ly_do=""):
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
 	_ghi_vet(doc.name, "%s bởi %s%s" % (buoc, toi, (" - " + ly_do) if ly_do else ""))
-	return {"ok": 1, "trang_thai": doc.trang_thai, "nhan": NHAN.get(doc.trang_thai)}
+	ra = {"ok": 1, "trang_thai": doc.trang_thai, "nhan": NHAN.get(doc.trang_thai)}
+	if buoc == "gd" and doc.trang_thai == TT_DA_DUYET:
+		# v727: kế toán đã chuyển tiền trước thì duyệt xong là xong.
+		from vagabond.tu_ghi_nhan_app import thu_sau_duyet
+		ra["tu_ghi_nhan"] = thu_sau_duyet(doc.name)
+		if ra["tu_ghi_nhan"].get("ok"):
+			ra["trang_thai"] = TT_DA_TRA
+			ra["nhan"] = NHAN.get(TT_DA_TRA)
+	return ra
 
 
 def _ghi_vet(name, viec):
@@ -2444,7 +2452,21 @@ def kiem_sepay(name=None):
 
 @frappe.whitelist()
 def danh_dau_da_tra(name, ngay=None, ma_giao_dich=None, phuong_thuc="Chuyển khoản", tao_but_toan=1, gui_thu=1, ly_do_som=None):
+	"""Cửa của kế toán: kiểm vai rồi ghi nhận. Thân ở `_ghi_nhan_da_tra`.
+
+	v727: tách vai ra khỏi thân để đường tự ghi nhận lúc giám đốc duyệt
+	(tu_ghi_nhan_app, anh Việt chọn 07/12/2026) đi CÙNG một thân, không chép.
+	"""
+	_kiem(VAI_FIN, "ghi nhận thanh toán")
+	return _ghi_nhan_da_tra(name, ngay=ngay, ma_giao_dich=ma_giao_dich, phuong_thuc=phuong_thuc,
+		tao_but_toan=tao_but_toan, gui_thu=gui_thu, ly_do_som=ly_do_som)
+
+
+def _ghi_nhan_da_tra(name, ngay=None, ma_giao_dich=None, phuong_thuc="Chuyển khoản", tao_but_toan=1, gui_thu=1, ly_do_som=None):
 	"""Ghi nhận đã chuyển tiền, và sinh Payment Entry để clear công nợ.
+
+	Không kiểm vai: chỉ gọi từ `danh_dau_da_tra` (vai kế toán) hoặc
+	`tu_ghi_nhan_app.thu_sau_duyet` (ngay sau khi giám đốc duyệt).
 
 	Bút toán mới là thứ thật sự xoá nợ trên sổ; hồ sơ chỉ là chứng từ đề
 	nghị. Nếu ERPNext từ chối bút toán thì hồ sơ vẫn ở Đã duyệt để kế toán
@@ -2465,7 +2487,6 @@ def danh_dau_da_tra(name, ngay=None, ma_giao_dich=None, phuong_thuc="Chuyển kh
 	"""
 	from vagabond.tra_tien_app import dem_unc, du_unc, loi_thieu_unc
 
-	_kiem(VAI_FIN, "ghi nhận thanh toán")
 	# DUONG BO QUA BUT TOAN DA DONG (Codex #225 R2). Giu ten tham so de
 	# caller cu nhan duoc cau bao ro, thay vi coi request cu la yeu cau khac.
 	if not cint(tao_but_toan):
