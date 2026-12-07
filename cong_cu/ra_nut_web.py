@@ -8,7 +8,11 @@ kiểu lỗi đó ở MỌI nút, không chỉ nút gửi:
   - nút hẹp hơn bề rộng chữ của chính nó (bị flex ép co);
   - vùng bấm dưới 44 px (AGENTS.md điều 13);
   - chữ tràn khỏi nút;
-  - trang cuộn ngang.
+  - trang cuộn ngang;
+  - nút nằm ngoài khung nhìn theo chiều ngang (v734, Codex #674: thanh tab dưới
+    của trang Thành viên trượt nửa ra ngoài màn máy tính);
+  - nhãn sửa ở Biên tập web không áp lên trang (v734, Codex #674: trang Ứng
+    tuyển có nhãn đầu trang nhưng chưa nạp chu.js).
 
 Mỗi trang chụp hai lần: bình thường, và sau khi nhét một câu báo lỗi dài vào
 mọi ô thông báo ([role=status], [aria-live], các ô *Hint, .thong-bao) để giả
@@ -43,9 +47,13 @@ LOI_DAI = ("Chưa gửi được đơn. Hệ thống bán hàng của chúng tô
 TRANG_WWW = {
 	'/dat-ban': ('vagabond/www/dat-ban.html', ['#dat-ban']),
 	'/thanh-vien': ('vagabond/www/thanh-vien.html', ['#dang-nhap', '#ho-so', '#xac-thuc']),
+	'/ung-tuyen': ('vagabond/www/ung-tuyen.html', []),
 	'/chinh-sach-bao-mat': ('vagabond/www/chinh-sach.html', []),
 	'/banh/xong/thu': ('vagabond/www/banh/xong.html', []),
 }
+
+# v734: khách đã đăng nhập trang Thành viên (dữ liệu GIẢ), cho cảnh www:/thanh-vien#club.
+THANH_VIEN_MAU = json.loads((GOC / 'cong_cu/thanh_vien_mau.json').read_text())
 
 CAU_HINH_DAT_BAN = {'bat': 1, 'ten_co_so': 'Cửa hàng Sài Gòn', 'dia_chi': '9 Trần Cao Vân, P. Sài Gòn', 'hom_nay': '2026-10-17',
 	'toi_da_khach': 20, 'dip': ['Sinh nhật', 'Kỷ niệm', 'Gặp gỡ công việc'], 'khu_vuc': ['Trong nhà', 'Ngoài trời', 'Bàn ghế cao'],
@@ -78,6 +86,12 @@ JS_DO = r"""(nguong) => {
     if (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflowX !== 'auto') ra.push({loai: 'chu_tran', nut: ten(e)});
     const nho = Math.min(r.width, r.height);
     if (nho < nguong - 0.5 && !e.closest('[data-cho-phep-nho]')) ra.push({loai: 'vung_bam_nho', nut: ten(e), rong: Math.round(r.width), cao: Math.round(r.height)});
+    // v734: nút trượt ra ngoài khung nhìn (trừ khi nằm trong băng cuộn ngang hay khung cắt có chủ ý).
+    let cuonNgang = false;
+    for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) {
+      const ox = getComputedStyle(a).overflowX; if (ox === 'auto' || ox === 'scroll' || ox === 'hidden' || ox === 'clip') { cuonNgang = true; break; } }
+    if (!cuonNgang && (r.left < -1 || r.right > innerWidth + 1))
+      ra.push({loai: 'nut_ngoai_khung', nut: ten(e), trai: Math.round(r.left), phai: Math.round(r.right), khung: innerWidth});
   }
   const tt = document.getElementById('trang-thai');
   if (tt && tt.classList.contains('loi')) { const r = tt.getBoundingClientRect();
@@ -108,7 +122,7 @@ def dung_www(tep, hien):
 	return html
 
 
-def mo_canh(page, url, canh):
+def mo_canh(page, url, canh, nhan=None):
 	page.unroute_all()
 	page.route('**/*', lambda r: r.continue_() if r.request.url.startswith(url) else r.abort())
 	if canh.startswith('www:'):
@@ -118,9 +132,17 @@ def mo_canh(page, url, canh):
 		page.route(url + duong, lambda r: r.fulfill(status=200, content_type='text/html; charset=utf-8', body=html))
 		page.route('**/api/method/vagabond.dat_ban.cau_hinh*', lambda r: r.fulfill(status=200, content_type='application/json',
 			body=json.dumps({'message': CAU_HINH_DAT_BAN}, ensure_ascii=False)))
+		if buoc == 'club':
+			page.route('**/api/method/vagabond.thanh_vien.*', lambda r: r.fulfill(status=200, content_type='application/json',
+				body=json.dumps({'message': THANH_VIEN_MAU.get(r.request.url.split('?')[0].rsplit('.', 1)[-1], {'ok': 1})}, ensure_ascii=False)))
+		if nhan:
+			page.route('**/api/method/vagabond.noi_dung_web.cong_khai*', lambda r: r.fulfill(status=200, content_type='application/json',
+				body=json.dumps({'message': {'nhan': nhan, 'lien_he': {}}}, ensure_ascii=False)))
 		page.goto(url + duong, wait_until='networkidle')
 		page.wait_for_timeout(300)
-		if buoc == 'loi':
+		if buoc == 'club':
+			page.wait_for_selector('body.tv-club')
+		elif buoc == 'loi':
 			# Khách điền tên, số rồi bấm Gửi ở cuối trang mà quên chọn giờ: dòng báo phải lọt vào khung nhìn.
 			page.locator('#ten').fill('Khách fixture')
 			page.locator('#sdt').fill('0900000000')
@@ -165,7 +187,22 @@ def mo_canh(page, url, canh):
 
 CANH = ['cu:trang-chu', 'cu:chi-tiet', 'cu:huong-size', 'cu:in-store', 'cu:gio-giao', 'cu:gio-tu-lay', 'cu:gui-loi',
 	'vue:trang-chu', 'vue:chi-tiet', 'vue:huong-size', 'vue:gio-giao', 'vue:gui-loi',
-	'www:/dat-ban', 'www:/dat-ban#loi', 'www:/thanh-vien', 'www:/chinh-sach-bao-mat', 'www:/banh/xong/thu']
+	'www:/dat-ban', 'www:/dat-ban#loi', 'www:/thanh-vien', 'www:/thanh-vien#club', 'www:/ung-tuyen', 'www:/chinh-sach-bao-mat',
+	'www:/banh/xong/thu']
+
+CHU_SUA = 'Nhãn sửa'
+
+
+def kiem_nhan(page, url, duong):
+	"""v734: trang Jinja có [data-vgb-chu] thì nhãn soạn ở Biên tập web phải hiện trên trang."""
+	import re
+	khoa = sorted(set(re.findall(r'data-vgb-chu="([^"]+)"', (GOC / TRANG_WWW[duong][0]).read_text())))
+	if not khoa:
+		return []
+	mo_canh(page, url, 'www:' + duong, nhan={k: CHU_SUA for k in khoa})
+	page.wait_for_timeout(300)
+	sai = page.evaluate("(chu) => [...document.querySelectorAll('[data-vgb-chu]')].filter(e => e.textContent !== chu).map(e => e.dataset.vgbChu)", CHU_SUA)
+	return [{'loai': 'nhan_khong_ap', 'khoa': k} for k in sai]
 
 
 def chay(cong, anh, nguong=44, chi=None):
@@ -194,6 +231,15 @@ def chay(cong, anh, nguong=44, chi=None):
 							ket.append({'canh': canh, 'rong': rong, 'bao_loi': co_loi, 'o_bao': so_o, **kq})
 						except Exception as e:
 							ket.append({'canh': canh, 'rong': rong, 'bao_loi': co_loi, 'so_nut': 0, 'loi': [{'loai': 'khong_mo_duoc', 'chi_tiet': str(e)[:200]}]})
+						finally:
+							page.close()
+				if rong == 390:
+					for duong in [d for d in TRANG_WWW if not chi or any(('www:' + d).startswith(x) for x in chi)]:
+						page = ctx.new_page()
+						try:
+							ket.append({'canh': 'nhan:' + duong, 'rong': rong, 'bao_loi': False, 'so_nut': 0, 'loi': kiem_nhan(page, url, duong)})
+						except Exception as e:
+							ket.append({'canh': 'nhan:' + duong, 'rong': rong, 'bao_loi': False, 'so_nut': 0, 'loi': [{'loai': 'khong_mo_duoc', 'chi_tiet': str(e)[:200]}]})
 						finally:
 							page.close()
 				ctx.close()

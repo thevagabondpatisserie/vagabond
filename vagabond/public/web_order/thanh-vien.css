@@ -125,7 +125,7 @@
 .xm{font:13px var(--qualy);letter-spacing:.12em;text-transform:uppercase;color:var(--cyan-bright)}
 .ba-o{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.trang-dich-vu .chips button{min-height:40px;padding:0 12px;letter-spacing:.02em;text-transform:none;font-size:13.5px}
+.trang-dich-vu .chips button{min-height:44px;padding:0 12px;letter-spacing:.02em;text-transform:none;font-size:13.5px}
 .trang-dich-vu .chips button[aria-pressed=true]{background:rgba(79,219,242,.1);color:var(--cyan-bright);border-color:var(--cyan-bright)}
 .dong-y{display:grid!important;grid-template-columns:26px 1fr;gap:12px;align-items:start;margin:22px 0 4px!important;padding:14px;border:1px solid var(--cyan-dim);background:rgba(79,219,242,.06);cursor:pointer}
 .trang-dich-vu .dong-y input{width:22px;height:22px;min-height:0;margin:2px 0 0;accent-color:var(--cyan)}

@@ -552,7 +552,7 @@ export const MAU = `
 
     <!-- v731: màu bánh, chỉ hiện ở bánh có bảng màu máy chủ trả (bánh Candle). -->
     <div class="mau-banh" id="s-mau" v-if="kho.mauSheet.value.length">
-      <div class="mb-nhan" id="s-mau-nhan"><b>{{ t('mau_nhan','Màu bánh') }}</b><span>{{ t('mau_nhan_phu','Mỗi bánh một màu. Đặt nhiều bánh thì đổi màu từng bánh ở bước Thông tin đơn hàng.') }}</span></div>
+      <div class="mb-nhan" id="s-mau-nhan"><b>{{ t('mau_nhan','Màu bánh') }}</b><span>{{ t('mau_nhan_phu','Chọn màu chocolate để phun lên bánh, mặc định là màu xanh dương') }}</span></div>
       <div class="mb-chips" role="radiogroup" aria-labelledby="s-mau-nhan"><button v-for="m in kho.mauSheet.value" :key="m.ma" type="button" role="radio" class="mb-chip" :class="{on: m.on}" :aria-checked="m.on ? 'true' : 'false'" :data-mau="m.ma" @click="kho.chonMauSheet(m.mau)"><i class="mb-cham" :class="{trong: !m.hex}" :style="m.hex ? {background: m.hex} : null" aria-hidden="true"></i><span class="mb-chu"><b>{{ m.mau }}</b><small>{{ m.phu }}</small></span></button></div>
     </div>
 

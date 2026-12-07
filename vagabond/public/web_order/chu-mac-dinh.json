@@ -3205,6 +3205,11 @@
     "nhom": "thanh_vien",
     "mac_dinh": "Thành viên"
   },
+  "dv_nav_khach_si": {
+    "ten": "Thanh điều hướng: Khách sỉ",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Khách sỉ"
+  },
   "huong_size_nut": {
     "ten": "Nút Cách chọn size",
     "nhom": "dat_banh",
@@ -9880,7 +9885,7 @@
   "mau_nhan_phu": {
     "ten": "Màu bánh: dòng giải thích ở trang bánh",
     "nhom": "dat_banh",
-    "mac_dinh": "Mỗi bánh một màu. Đặt nhiều bánh thì đổi màu từng bánh ở bước Thông tin đơn hàng."
+    "mac_dinh": "Chọn màu chocolate để phun lên bánh, mặc định là màu xanh dương"
   },
   "mau_goc_phu": {
     "ten": "Màu bánh: dòng phụ của màu không phụ phí",

@@ -1,0 +1,286 @@
+{
+ "_ghi_chu": "Dữ liệu GIẢ cho cảnh www:/thanh-vien#club của cong_cu/ra_nut_web.py (khách đã đăng nhập).",
+ "san_sang": {
+  "otp": 1,
+  "qua": {
+   "mo": 0
+  },
+  "anh_club": []
+ },
+ "toi": {
+  "ok": 1,
+  "ten": "Khách mẫu",
+  "sdt": "0900000000",
+  "diem": 12000,
+  "co_ho_so": true,
+  "don_loi": false,
+  "don_chua_mo": false,
+  "don": [
+   {
+    "ma_don": "90001",
+    "luc_tao": "2026-12-05T03:00:00",
+    "ngay_dat": "2026-12-05",
+    "ngay_giao": "",
+    "trang_thai": "Đang chuẩn bị",
+    "mau_trang_thai": "vang",
+    "tong": 880000,
+    "dia_chi": "",
+    "mon": [
+     {
+      "ma": "M0",
+      "ten": "Bánh mẫu, size 16cm",
+      "sl": 1,
+      "hinh": "/assets/vagabond/web_order/og-banh.jpg"
+     }
+    ]
+   },
+   {
+    "ma_don": "90002",
+    "luc_tao": "2026-11-27T03:00:00",
+    "ngay_dat": "2026-11-27",
+    "ngay_giao": "",
+    "trang_thai": "Đã giao",
+    "mau_trang_thai": "xanh",
+    "tong": 650000,
+    "dia_chi": "",
+    "mon": [
+     {
+      "ma": "M0",
+      "ten": "Bánh mẫu, size 12cm",
+      "sl": 1,
+      "hinh": "/assets/vagabond/web_order/og-banh.jpg"
+     }
+    ]
+   }
+  ],
+  "hang": {
+   "ten_hang": "VOYAGER",
+   "anh": "",
+   "mo_ta": "",
+   "giam_gia": 0,
+   "tich_diem": 3
+  },
+  "diem_dung_duoc": 1,
+  "ho_so": {
+   "ten": "Khách mẫu",
+   "sinh_nhat": {
+    "ngay": "",
+    "thang": "",
+    "nam": ""
+   },
+   "email": "",
+   "so_thich": [],
+   "dong_y_zalo": 0,
+   "anh_mau": ""
+  },
+  "anh": "",
+  "muc": {
+   "du": 3,
+   "tong": 5,
+   "thieu_qua": [
+    "sinh_nhat",
+    "dong_y"
+   ]
+  },
+  "qua": {
+   "mo": 0
+  },
+  "vi": [
+   {
+    "ma": "MAU-0001",
+    "ten": "Quà sinh nhật",
+    "uu_dai": "Tặng 1 bánh nhóm Bánh lạnh",
+    "dieu_kien": "Tối đa 185.000 đ",
+    "han": "20/12/2026",
+    "trang_thai": "dung_duoc",
+    "ngay_dung": ""
+   }
+  ],
+  "ma_tv": "KL000001",
+  "tu_nam": "2025",
+  "tu_thang": "03/2025",
+  "vi_cho": 0,
+  "tien_do": {
+   "da_mua": 13750000,
+   "so_thang": 12,
+   "hang_tiep": "VAGABONDER",
+   "con_thieu": 6250000,
+   "ty_le": 0.6875
+  },
+  "the_le": {
+   "hang": [
+    {
+     "ten_hang": "EXPLORER",
+     "chi_tieu_tu": 0,
+     "so_thang_xet": 12,
+     "tich_diem": 2,
+     "giam_gia": 0,
+     "dac_quyen": []
+    },
+    {
+     "ten_hang": "VOYAGER",
+     "chi_tieu_tu": 10000000,
+     "so_thang_xet": 12,
+     "tich_diem": 3,
+     "giam_gia": 0,
+     "dac_quyen": [
+      "Quà sinh nhật thành viên: tặng 1 bánh entremet"
+     ]
+    },
+    {
+     "ten_hang": "VAGABONDER",
+     "chi_tieu_tu": 20000000,
+     "so_thang_xet": 12,
+     "tich_diem": 5,
+     "giam_gia": 0,
+     "dac_quyen": [
+      "Quà sinh nhật thành viên: tặng 1 bánh entremet"
+     ]
+    }
+   ],
+   "hang_moi": [
+    {
+     "ten_hang": "AMBASSADOR",
+     "chi_tieu_tu": 0,
+     "so_thang_xet": 12,
+     "tich_diem": 0,
+     "giam_gia": 10,
+     "dac_quyen": [
+      "Quà sinh nhật thành viên: tặng 1 bánh entremet"
+     ],
+     "moi": 1
+    }
+   ],
+   "qua_sn": {
+    "ten": "Quà sinh nhật thành viên: tặng 1 bánh entremet",
+    "nhom": "Bánh lạnh",
+    "toi_da": 185000,
+    "hang": [
+     "VOYAGER",
+     "VAGABONDER",
+     "AMBASSADOR"
+    ],
+    "truoc": 3,
+    "han": 15
+   },
+   "luat": {
+    "tran_pt": 50,
+    "toi_thieu": 10000,
+    "han_thang": 12,
+    "cach_han": "Cuon chieu",
+    "nhac_ngay": 30,
+    "so_thang_hang": 12,
+    "nhan_diem": []
+   },
+   "sap_het": {
+    "diem": 12000,
+    "ngay": "30/12/2026"
+   },
+   "lan_tich": {
+    "ds": [
+     {
+      "diem": 12000,
+      "ngay_tich": "29/12/2025",
+      "ngay_het": "30/12/2026"
+     }
+    ],
+    "khac": {
+     "diem": 0,
+     "so": 0
+    },
+    "tong": 12000
+   }
+  }
+ },
+ "the_le": {
+  "ok": 1,
+  "the_le": {
+   "hang": [
+    {
+     "ten_hang": "EXPLORER",
+     "chi_tieu_tu": 0,
+     "so_thang_xet": 12,
+     "tich_diem": 2,
+     "giam_gia": 0,
+     "dac_quyen": []
+    },
+    {
+     "ten_hang": "VOYAGER",
+     "chi_tieu_tu": 10000000,
+     "so_thang_xet": 12,
+     "tich_diem": 3,
+     "giam_gia": 0,
+     "dac_quyen": [
+      "Quà sinh nhật thành viên: tặng 1 bánh entremet"
+     ]
+    },
+    {
+     "ten_hang": "VAGABONDER",
+     "chi_tieu_tu": 20000000,
+     "so_thang_xet": 12,
+     "tich_diem": 5,
+     "giam_gia": 0,
+     "dac_quyen": [
+      "Quà sinh nhật thành viên: tặng 1 bánh entremet"
+     ]
+    }
+   ],
+   "hang_moi": [
+    {
+     "ten_hang": "AMBASSADOR",
+     "chi_tieu_tu": 0,
+     "so_thang_xet": 12,
+     "tich_diem": 0,
+     "giam_gia": 10,
+     "dac_quyen": [
+      "Quà sinh nhật thành viên: tặng 1 bánh entremet"
+     ],
+     "moi": 1
+    }
+   ],
+   "qua_sn": {
+    "ten": "Quà sinh nhật thành viên: tặng 1 bánh entremet",
+    "nhom": "Bánh lạnh",
+    "toi_da": 185000,
+    "hang": [
+     "VOYAGER",
+     "VAGABONDER",
+     "AMBASSADOR"
+    ],
+    "truoc": 3,
+    "han": 15
+   },
+   "luat": {
+    "tran_pt": 50,
+    "toi_thieu": 10000,
+    "han_thang": 12,
+    "cach_han": "Cuon chieu",
+    "nhac_ngay": 30,
+    "so_thang_hang": 12,
+    "nhan_diem": []
+   },
+   "sap_het": {
+    "diem": 12000,
+    "ngay": "30/12/2026"
+   },
+   "lan_tich": {
+    "ds": [
+     {
+      "diem": 12000,
+      "ngay_tich": "29/12/2025",
+      "ngay_het": "30/12/2026"
+     }
+    ],
+    "khac": {
+     "diem": 0,
+     "so": 0
+    },
+    "tong": 12000
+   }
+  }
+ },
+ "cap_vi_tv": {
+  "ok": 1,
+  "moi": []
+ }
+}

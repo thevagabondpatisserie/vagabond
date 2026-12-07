@@ -422,3 +422,22 @@ Từ khoá: lịch sử đơn, đơn bánh, thành viên, không thấy đơn, t
 **Từ nay:** thẻ Đơn bánh lấy từ hoá đơn của chính khách trên hệ thống: đơn đặt online ghi số đơn, đơn mua tại cửa hàng ghi Mua tại cửa hàng. Mới nhất ở trên, mỗi lần hiện 20 đơn, bấm nút Xem thêm đơn cũ hơn để xem tiếp. Ô Đơn bánh ở trang chính là tổng số đơn. Nút Mua lại chỉ có ở đơn đặt online.
 
 **Bạn cần làm:** khách báo thiếu một lần mua tại cửa hàng thì kiểm hoá đơn đó đã gắn đúng khách chưa (thu ngân chọn khách lúc tính tiền); hoá đơn không gắn khách thì không vào lịch sử. Đơn đã huỷ và tờ trả hàng không hiện. Đơn vừa đặt online hiện ngay, trạng thái giao cập nhật theo Sales.
+
+## Trang Thành viên, Đặt bàn, Ứng tuyển: giao diện theo trang chủ
+Từ khoá: thành viên, đặt bàn, ứng tuyển, giao diện, trang chủ, Khách sỉ, đầu trang, Club
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Khách; Sales, Chăm sóc khách hướng dẫn khách | Trang thành viên /thanh-vien, đặt bàn /dat-ban, ứng tuyển /ung-tuyen | viên Đặt bàn, Khách sỉ, Thành viên ở đầu trang |
+
+Trước đây: khách đăng nhập thành viên thấy một trang khác hẳn trang chủ (nền xám, khối góc vuông, đầu trang chữ nhỏ). Từ nay: ba trang dùng cùng giao diện với trang đặt bánh: nền đen, đầu trang có ba viên Đặt bàn, Khách sỉ, Thành viên, thẻ bo góc, bốn tab dưới là một thanh nổi viền xanh.
+
+**Các bước**
+1. Khách bấm logo The Vagabond ở góc trái để về trang chọn bánh.
+2. Viên đang xem tô xanh đặc; bấm viên khác để chuyển trang.
+3. Nội dung, chữ và các bước thao tác của ba trang giữ nguyên như trước.
+
+**Lưu ý**
+- Đầu trang không còn chữ Chọn bánh; khách hỏi đường về trang chọn bánh thì hướng dẫn bấm logo.
+- Chế độ sáng của trang Thành viên (nếu khách đang bật) giữ nguyên như cũ.
+

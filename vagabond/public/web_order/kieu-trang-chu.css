@@ -1,0 +1,168 @@
+/* v734 (anh Việt chọn bản vẽ A, 07/12/2026): trang Thành viên, Đặt bàn, Ứng tuyển theo hệ giao diện
+   trang chủ /banh: nền đen có quầng xanh, đầu trang ba viên dịch vụ, nút chính kiểu "vệ tinh", thẻ bo góc,
+   bốn tab dưới là trụ nổi viền xanh. Tệp nạp SAU thanh-vien.css, dat-ban.css, ung-tuyen.css nên chỉ đè kiểu
+   dáng, không đổi bố cục hay chữ. Chế độ sáng (tv-sang) giữ nguyên. */
+body.tv-club:not(.tv-sang){--night:#000;--the:#0B0B0B;--bo:24px;background:#000}
+body.tv-club:not(.tv-sang)::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(56% 46% at 70% 26%,rgba(79,219,242,.11),transparent 66%),radial-gradient(72% 62% at 14% 86%,rgba(79,219,242,.055),transparent 70%)}
+body.tv-club main,body.tv-club header{position:relative;z-index:2}
+body.tv-club:not(.tv-sang) header{position:sticky;z-index:40;background:rgba(0,0,0,.82);border-bottom:1px solid var(--line-2)}
+
+/* Đầu trang: logo + ba viên dịch vụ như trang chủ; trang đang xem tô đặc. */
+.trang-dich-vu .dv-nav{gap:6px}
+.trang-dich-vu .dv-nav a{position:relative;isolation:isolate;min-height:44px;height:44px;padding:0 11px;font:500 13px/1.3 var(--sans);letter-spacing:.02em;text-transform:none;color:var(--cyan);white-space:nowrap}
+.trang-dich-vu .dv-nav a::before{content:"";position:absolute;z-index:-1;inset:6px 0;border:1px solid rgba(79,219,242,.5);border-radius:999px;background:rgba(79,219,242,.06)}
+.trang-dich-vu .dv-nav a[aria-current=page]{color:var(--ink-on-cyan)}
+.trang-dich-vu .dv-nav a[aria-current=page]::before{background:var(--cyan);border-color:var(--cyan)}
+
+/* Dải Thành viên / Mã */
+.tv-club .vach{border-bottom:0;padding:18px 0 4px}
+.tv-club .vach .nhan{color:var(--cyan);letter-spacing:.1em;text-transform:uppercase;font-family:var(--sans)}
+.tv-club .vach #vach-phai{color:var(--fog);border:1px solid var(--line);border-radius:999px;padding:7px 12px;letter-spacing:.06em}
+
+/* Lời chào */
+.tv-club .cl-chao .av{border-radius:50%;box-shadow:0 0 0 3px #000,0 0 0 4px rgba(79,219,242,.5)}
+.tv-club .cl-chao{grid-template-columns:60px 1fr;gap:18px;padding-left:4px}
+.tv-club .cl-hang{font-size:68px;margin-top:18px}
+
+/* Hành trình: giữ quỹ đạo, khối chi tiêu thành thẻ bo */
+.tv-club .ht-ht.la{box-shadow:0 0 0 6px #000,0 0 0 7px var(--cl)}
+.tv-club .ht-ht.tren{background:#000}
+.tv-club .ht-chi{border:1px solid var(--line);border-radius:var(--bo);background:var(--the);padding:18px}
+.tv-club .ht-thanh,.tv-club .ht-thanh b{height:6px;border-radius:999px}
+
+/* Khối điểm: thẻ xanh bo góc, nút chính kiểu vệ tinh (đảo màu trên nền xanh) */
+.tv-club .cl-diem{border-radius:var(--bo);padding:24px 22px 22px}
+.tv-club .cl-diem-so{font:400 72px/.95 'Vagabond Sans',var(--sans);letter-spacing:.02em}
+.tv-club .cl-diem-het{border-radius:16px}
+.tv-club .cl-nut-den{position:relative;isolation:isolate;min-height:52px;margin-top:14px;padding:0 60px 0 24px;border:1px solid var(--muc);border-radius:999px;background:transparent;color:#fff;
+  font:600 14px/1.2 var(--sans);letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+.tv-club .cl-nut-den::before{content:"";position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;right:52px;border-radius:999px;background:var(--muc)}
+.tv-club .cl-nut-den::after{content:"";position:absolute;top:4px;bottom:4px;right:4px;width:42px;border-radius:50%;
+  background:var(--muc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 17L17 7M9 7h8v8' fill='none' stroke='%234FDBF2' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
+
+/* Ba số: ba thẻ bo */
+.tv-club .so3{border:0;gap:8px;margin-top:14px}
+.tv-club .so3>div,.tv-club .so3>div+div{border:1px solid var(--line);border-radius:18px;background:var(--the);padding:14px 14px 12px}
+.tv-club .so3>div:last-child{border:1px solid var(--line)}
+.tv-club .so3 .nhan{color:var(--fog);letter-spacing:.06em}
+.tv-club .so3 b{font-size:36px}
+
+/* Thẻ hạng, luật điểm */
+.tv-club .t1-the{border-radius:var(--bo);border-color:var(--line);background:var(--the)}
+.tv-club .t1-the.la{background:var(--cl)}
+.tv-club .t1-the.tiep{border:1px dashed rgba(79,219,242,.7)}
+.tv-club .t1-ghi,.tv-club .u3-the{border-radius:18px;border-color:var(--line);background:var(--the)}
+.tv-club .u3-moc.gan .u3-the{border-color:var(--cl)}
+.tv-club .u3-tong{border-radius:18px}
+.tv-club .u3-moc.gan .u3-cham{box-shadow:0 0 0 4px #000,0 0 0 5px var(--cl)}
+.tv-club .u3-moc.khac .u3-cham{background:#000}
+.tv-club .cl-nhan{color:var(--cyan);font-family:var(--sans);letter-spacing:.1em;text-transform:uppercase}
+
+/* Nhãn mục và tiêu đề: kiểu "01 / CÓ SẴN" + chữ Vagabond Sans xanh của trang chủ */
+.tv-club:not(.tv-sang) .ngoac{font:13px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);margin:30px 0 8px}
+.tv-club:not(.tv-sang) .ngoac:before,.tv-club:not(.tv-sang) .ngoac:after{content:""}
+.tv-club:not(.tv-sang) .tieu-de{color:var(--cyan)!important;text-transform:uppercase;font-size:44px!important;letter-spacing:.02em}
+
+/* Nút: chính = viên xanh có vành và mặt trăng; phụ = viên viền xanh */
+body.tv-club:not(.tv-sang) .tv button.chinh,body.tv-club:not(.tv-sang) #nut-gui,body.tv-club:not(.tv-sang) #nut-xac-thuc{position:relative;isolation:isolate;min-height:52px;padding:0 60px 0 24px;border:1px solid var(--cyan);border-radius:999px;background:transparent;color:var(--ink-on-cyan);
+  font:600 16px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase}
+body.tv-club:not(.tv-sang) .tv button.chinh::before,body.tv-club:not(.tv-sang) #nut-gui::before,body.tv-club:not(.tv-sang) #nut-xac-thuc::before{content:"";position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;right:52px;border-radius:999px;background:var(--cyan)}
+body.tv-club:not(.tv-sang) .tv button.chinh::after,body.tv-club:not(.tv-sang) #nut-gui::after,body.tv-club:not(.tv-sang) #nut-xac-thuc::after{content:"";position:absolute;top:4px;bottom:4px;right:4px;width:42px;border-radius:50%;
+  background:var(--cyan) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 17L17 7M9 7h8v8' fill='none' stroke='%231A1A1A' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
+body.tv-club:not(.tv-sang) .tv :is(button.vien,.nut-vien,.mua-lai){min-height:48px;border:1px solid rgba(79,219,242,.5);border-radius:999px;background:rgba(79,219,242,.06);color:var(--cyan);font:500 13px/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase}
+body.tv-club:not(.tv-sang) .tv #thoat{border-color:var(--line);background:transparent;color:var(--fog)}
+
+/* Ô nhập, ô chọn, chip sở thích */
+body.tv-club:not(.tv-sang) .tv :is(input:not([type=checkbox]),select){border-radius:16px;border-color:rgba(255,255,255,.2);background:var(--the);min-height:52px;padding:12px 16px}
+body.tv-club:not(.tv-sang) :is(#gui-ma,#xac-thuc) input{border-radius:16px;border-color:rgba(255,255,255,.3);background:var(--the);height:56px}
+body.tv-club:not(.tv-sang) .tv .chips button{min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,.2);border-radius:999px;color:rgba(255,255,255,.8);font:13.5px var(--qualy)}
+body.tv-club:not(.tv-sang) .tv .chips button[aria-pressed=true]{background:var(--cyan);border-color:var(--cyan);color:var(--ink-on-cyan);box-shadow:0 0 0 3px #000,0 0 0 4px rgba(79,219,242,.5)}
+.tv-club:not(.tv-sang) .dong-y{border-radius:18px;border-color:rgba(79,219,242,.5)}
+.tv-club:not(.tv-sang) .dong-y input{border-radius:6px}
+.tv-club .gia-tri{border:1px solid var(--line);border-radius:16px;padding:0 16px;min-height:52px;background:var(--the)}
+.tv-club .o-khoa .nhan,.tv-club .o-ngay .nhan,.tv-club .o-st .nhan,.tv-club #form-ho-so label>span{font-family:var(--sans)}
+.tv-club .hs-av .av{border-radius:50%;box-shadow:0 0 0 3px #000,0 0 0 4px rgba(79,219,242,.5)}
+.tv-club.trang-dich-vu .banh-av button{border-radius:50%;width:56px;height:56px;min-height:56px}
+.tv-club.trang-dich-vu .banh-av button[aria-pressed=true]{outline:0;box-shadow:0 0 0 3px #000,0 0 0 4px var(--cyan)}
+
+/* Ví quà */
+.tv-club .the-tv{border-radius:var(--bo);background:var(--the);border:1px solid rgba(79,219,242,.35)}
+.tv-club .qr{border-radius:16px}
+.tv-club .chip-hang{border-radius:999px;border-color:rgba(79,219,242,.5);color:var(--cyan);min-height:30px;padding:0 12px}
+.tv-club .ve{border-radius:18px;background:var(--the);border:1px solid var(--line);grid-template-columns:118px 1fr}
+.tv-club .ve:before,.tv-club .ve:after{background:#000;left:109px;border:1px solid var(--line)}
+.tv-club .ve-trai b{font-size:22px;line-height:1.05}
+.tv-club .ve-chan{flex-wrap:wrap}
+.tv-club .ve-chan code{font-size:14px;letter-spacing:.12em;white-space:nowrap}
+.tv-club .chip-tt{border-radius:999px;padding:5px 12px;white-space:nowrap;letter-spacing:.04em;text-transform:none}
+.tv-club .chip-tt.xanh{background:rgba(79,219,242,.12);border-color:rgba(79,219,242,.5);color:var(--cyan)}
+.tv-club .diem-ve{border:1px solid var(--line);border-radius:18px;background:var(--the);padding:16px;align-items:center}
+
+/* Đơn bánh: mỗi đơn một thẻ bo, tên bánh trắng như thẻ bánh trang chủ */
+.tv-club .hai a{border-radius:18px;border-color:rgba(79,219,242,.5);background:rgba(79,219,242,.06)}
+.tv-club .hai .nhan{color:var(--cyan)}
+.tv-club .hai b{font-size:26px}
+.tv-club #don .don{border:1px solid var(--line);border-radius:var(--bo);background:var(--the);padding:18px;margin:14px 0 0}
+.tv-club #don .don h3{font:400 16px var(--qualy);color:#fff}
+.tv-club #don .tong{color:var(--cyan);font-size:20px;margin-top:2px}
+.tv-club .trang-thai-don{border-radius:999px;padding:5px 12px;font-size:13px;white-space:nowrap}
+.tv-club .trang-thai-don.xanh{background:rgba(79,219,242,.12)}
+.tv-club .trang-thai-don.vang{background:rgba(219,126,42,.14)}
+.tv-club .mon-don .ph{border-radius:14px;border-color:var(--line)}
+.tv-club .mon-don .c-name{color:#fff;font-size:20px}
+.tv-club .mon-don p{color:var(--fog);font-size:14px}
+.tv-club .mua-lai{margin-top:16px}
+
+/* Bốn tab dưới: trụ nổi viền xanh như trụ Zalo, tab đang xem là viên xanh */
+/* Codex #674: trụ nổi chỉ kéo sát hai mép trên điện thoại; từ 760 px giữ cách căn giữa 560 px của thanh-vien.css (left:50% cộng translateX), nếu ghi left:12px ở đây thì thanh trượt nửa ra ngoài màn. */
+body.tv-club:not(.tv-sang) .tab-duoi{padding:5px;gap:2px;border:1px solid var(--cyan);border-radius:28px;background:rgba(2,10,10,.92)}
+@media(max-width:759px){body.tv-club:not(.tv-sang) .tab-duoi{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom))}}
+@media(min-width:760px){body.tv-club:not(.tv-sang) .tab-duoi{bottom:calc(16px + env(safe-area-inset-bottom))}}
+.tv-club.trang-dich-vu .tab-duoi button,.tv-club.trang-dich-vu .tab-duoi button[aria-pressed=true]{min-height:54px;border-radius:22px;gap:3px;padding:4px 0}
+.tv-club.trang-dich-vu .tab-duoi button[aria-pressed=true]{background:var(--cyan);color:var(--ink-on-cyan)}
+.tv-club .tab-duoi button[aria-pressed=true] .ic{background:var(--ink-on-cyan)}
+
+/* Màn đăng nhập */
+.tv-club .cl-anh{gap:6px;padding:0 20px;background:transparent;height:290px;margin-top:16px}
+.tv-club .cl-o1{border-radius:24px}
+.tv-club .cl-o2{border-radius:24px}
+.tv-club .cl-o3{border-radius:24px;padding:14px}
+.tv-club .cl-dk{border-radius:999px!important;padding:8px 8px 8px 20px!important;border-color:var(--line)!important}
+.tv-club .cl-dk i{background:rgba(79,219,242,.06);border-color:rgba(79,219,242,.5);min-height:40px;padding:5px 16px;font:500 13px var(--sans);letter-spacing:.12em;text-transform:uppercase}
+.tv-club .ho-tro{text-align:center}
+.tv-club .ho-tro a{padding:0 16px 0 14px;margin-left:8px;border:1px solid rgba(79,219,242,.5);border-radius:999px;color:var(--cyan)}
+
+/* ===== Đặt bàn và Ứng tuyển: cùng đầu trang, cùng nền, cùng hệ nút ===== */
+body.trang-dich-vu:not(.tv-club){background:#000}
+body.trang-dich-vu:not(.tv-club)::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(56% 46% at 70% 26%,rgba(79,219,242,.11),transparent 66%),radial-gradient(72% 62% at 14% 86%,rgba(79,219,242,.055),transparent 70%)}
+body.trang-dich-vu main,body.trang-dich-vu header{position:relative;z-index:2}
+body.trang-dich-vu header{position:sticky;z-index:40}
+.trang-dich-vu .dv-nav{display:flex;align-items:center}
+.trang-dich-vu .db .db-lien a{border:1px solid rgba(79,219,242,.5);border-radius:999px;background:rgba(79,219,242,.06);color:var(--cyan);font:500 13px/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;padding:0 16px}
+.trang-dich-vu .db .db-so{font-size:13px}
+.trang-dich-vu .db .db-buoc h2{color:var(--cyan)}
+.trang-dich-vu .db .db-form button{border-color:rgba(255,255,255,.2);border-radius:18px;color:rgba(255,255,255,.8)}
+.trang-dich-vu .db .db-ngay{gap:8px;padding:5px 5px 8px;margin:0 -5px}
+.trang-dich-vu .db .db-ngay button[aria-pressed=true],.trang-dich-vu .db .db-gio-ds button[aria-pressed=true]{background:var(--cyan);border-color:var(--cyan);color:var(--ink-on-cyan);box-shadow:0 0 0 3px #000,0 0 0 4px rgba(79,219,242,.5)}
+.trang-dich-vu .db .db-ngay button[aria-pressed=true] :is(small,b,span){color:var(--ink-on-cyan)}
+.trang-dich-vu .db .db-gio-ds{gap:8px}
+.trang-dich-vu .db .db-khu button[aria-pressed=true]{background:rgba(79,219,242,.10);border-color:var(--cyan);box-shadow:0 0 0 1px rgba(79,219,242,.5)}
+.trang-dich-vu .db .db-chip button,.trang-dich-vu .db .db-them button{border-radius:999px;padding:0 16px}
+.trang-dich-vu .db .db-chip button[aria-pressed=true]{background:var(--cyan);border-color:var(--cyan);color:var(--ink-on-cyan);box-shadow:0 0 0 3px #000,0 0 0 4px rgba(79,219,242,.5)}
+.trang-dich-vu .db .db-dem{border-radius:999px;border-color:rgba(255,255,255,.2);padding:3px}
+.trang-dich-vu .db .db-dem button{border-radius:50%;width:44px;min-height:44px}
+.trang-dich-vu .db .db-dem button:last-child{background:var(--cyan);color:var(--ink-on-cyan);box-shadow:0 0 0 3px #000,0 0 0 4px var(--cyan)}
+.trang-dich-vu .db .db-dem button:first-child{border:1px solid rgba(255,255,255,.2);background:#0B0B0B}
+.trang-dich-vu .db :is(input:not([type=number]),textarea){border-radius:16px;border-color:rgba(255,255,255,.2);background:#0B0B0B;padding:12px 16px}
+.trang-dich-vu .db .db-chot button#gui{position:relative;isolation:isolate;min-height:52px;border:1px solid var(--cyan);border-radius:999px;background:transparent;color:var(--ink-on-cyan);font:600 16px/1.2 var(--sans);letter-spacing:.06em}
+.trang-dich-vu .db .db-chot{background:rgba(6,6,6,.94);border-top:1px solid var(--cyan-dim)}
+.trang-dich-vu .db .db-chot button#gui{max-width:62%;padding:8px 22px;background:var(--cyan);font-size:14px}
+/* Ứng tuyển: đã bo tròn sẵn, chỉ đổi nút chính và chip đang chọn cho cùng hệ */
+.trang-dich-vu .ut .chips button[aria-pressed=true]{background:var(--cyan);border-color:var(--cyan);color:var(--ink-on-cyan);box-shadow:0 0 0 3px #000,0 0 0 4px rgba(79,219,242,.5)}
+.trang-dich-vu .ut-x{border-color:var(--cyan);color:var(--cyan);background:rgba(0,0,0,.6)}
+.ut-buoc{color:var(--cyan)!important}
+.ut-h1{text-transform:uppercase}
+.trang-dich-vu .db .db-ngay button{flex-basis:64px}
+.trang-dich-vu .db .db-ngay{padding-left:6px;margin-left:-6px}

@@ -856,6 +856,7 @@ dong_chi_tiet_banh
 dung_cu_gio
 dung_cu_thiep_gio
 dv_nav_dat_ban
+dv_nav_khach_si
 dv_nav_nhan
 dv_nav_thanh_vien
 gc_chon_nhanh
