@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v727
+- Không đổi thao tác: sửa lỗi Biên tập web báo "Nhãn không có trong danh sách cho phép" khi lưu ở thẻ Trang và chữ.
+
 ## v726
 - Báo điểm Club cho khách nhiều điểm
 

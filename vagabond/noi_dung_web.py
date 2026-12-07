@@ -162,6 +162,24 @@ def anh_nhan_hop_le(v):
     return isinstance(v, str) and bool(RE_ANH_NHAN.fullmatch(v))
 
 
+# v727: khoá ĐÃ GỠ khỏi sổ nhãn. Gỡ một khoá khỏi NHAN (hay chu-mac-dinh.json) thì PHẢI thêm nó vào
+# đây: nội dung đã lưu trên site có thể còn giữ khoá đó, thiếu ở đây thì mọi lần lưu ở Biên tập
+# web bị chặn. Ca thu_nhan_da_go_727 đối chiếu với danh sách khoá đã phát hành để bắt việc quên.
+NHAN_DA_GO = frozenset((
+    # v722 vẽ lại trang Khách sỉ.
+    "bsi_dang_nhap", "bsi_dk_tieu_de", "bsi_dn_tieu_de", "bsi_goi", "bsi_meta_phai", "bsi_meta_trai", "bsi_tieu_de",
+    "ct630_thuong_hieu", "db630_goi",
+))
+
+
+def bo_nhan_da_go(nhan):
+    """Bỏ các khoá ĐÃ GỠ (NHAN_DA_GO) khỏi bộ nhãn ĐÃ LƯU. Khoá lạ khác vẫn bị từ chối. THUẦN, không sửa bản gốc.
+    Không phải dict thì trả nguyên để _chuan_hoa_nhan báo lỗi như cũ."""
+    if not isinstance(nhan, dict):
+        return nhan
+    return {k: v for k, v in nhan.items() if k not in NHAN_DA_GO}
+
+
 def _chuan_hoa_nhan(nhan):
     if not isinstance(nhan, dict) or set(nhan) - set(NHAN):
         raise ValueError("Nhãn không có trong danh sách cho phép. Tải lại trang biên tập.")
@@ -570,6 +588,11 @@ def chuan_hoa(du_lieu):
     if "chinh_sach" in du_lieu:
         _chuan_hoa_chinh_sach(du_lieu["chinh_sach"])
     if "nhan" in du_lieu:
+        # v727: nhãn đã gỡ khỏi sổ nhãn (trang vẽ lại không còn dùng) mà nội dung đã lưu còn
+        # giữ thì bỏ đi (chỉ các khoá trong NHAN_DA_GO), không chặn việc lưu. Trước đây một khoá cũ làm MỌI lần lưu ở Biên tập
+        # web báo "Nhãn không có trong danh sách cho phép". Khoá lạ do người gửi lên (luu_nhan)
+        # vẫn bị từ chối ở ap_nhan.
+        du_lieu = dict(du_lieu, nhan=bo_nhan_da_go(du_lieu["nhan"]))
         _chuan_hoa_nhan(du_lieu["nhan"])
     kiem_san_pham(du_lieu.get("san_pham", {}))
     du_lieu = copy.deepcopy(du_lieu)
