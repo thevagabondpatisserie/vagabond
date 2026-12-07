@@ -123,7 +123,8 @@ def _trang_mon():
 	co = _mon(mo_ta_gg="  " + rieng + "  ")
 	la("đã điền ô riêng: dùng ô riêng, không cắt 160 ký tự", gm.mo_ta_trang(co), gm.chu_google(rieng))
 	dung("ô riêng có trần 300 ký tự", len(_mon(mo_ta_gg="y" * 900)["mo_ta_gg"]) == 300)
-	la("mô tả bánh khách thấy không đổi theo ô riêng", co["mo_ta"], m["mo_ta"])
+	# v725 (06/12/2026) đổi luật này: bánh không có mô tả trong ERP thì thân trang dùng câu cho Google.
+	la("v725: mô tả trống thì thân trang dùng ô riêng thay câu mẫu", co["mo_ta"], gm.chu_google(rieng))
 	la("chỉ sửa nguyên chữ Buche", gm.chu_google("Buche Bucheron buche"), "Bûche Bucheron buche")
 	la("bản ghi nhớ cũ chưa có ô riêng vẫn dựng được trang", gm.mo_ta_trang({"ten": "A", "mo_ta": "b" * 200}), "b" * 160)
 	dong = {f["fieldname"] for f in json.loads((GOC / "vagabond/vagabond/doctype/vagabond_mua_vu_dong/vagabond_mua_vu_dong.json").read_text())["fields"]}
@@ -164,8 +165,10 @@ def _giu_trang_mon():
 	la("không có mùa", gm.mon_theo_mua({"co": 0, "mon": []}), [])
 	mau = (GOC / "vagabond/www/mon.html").read_text()
 	than = mau.split("<body", 1)[1]
-	dung("không thêm mục nội dung mới vào thân trang", "<section" not in than and "<h2" not in than and than.count("<p ") == 2)
-	dung("thân trang vẫn đủ tên, giá, tình trạng, mô tả, nút đặt", all(x in than for x in ("<h1>{{ ten }}</h1>", "{{ gia }}", "{{ tinh_trang }}", "{{ mo_ta }}", "Đặt bánh trên trang của tiệm")))
+	# v725 (06/12/2026) đổi luật này: thêm đúng hai mục, đường dẫn mục và bánh cùng nhóm (xem thu_seo_noel_725).
+	dung("v725: chỉ thêm đường dẫn mục và mục bánh cùng nhóm", than.count("<section") == 1 and 'class="mon-cung"' in than
+		and than.count("<nav") == 1 and 'class="mon-duong"' in than and than.count("<h2") == 1 and than.count("<p ") == 2)
+	dung("thân trang vẫn đủ tên, giá, tình trạng, mô tả, nút đặt", all(x in than for x in ("<h1>{{ ten }}</h1>", "{{ gia }}", "{{ tinh_trang }}", "{{ mo_ta }}", "{{ chu_nut_dat }}")))
 
 
 @ca("v708 /in-season/<bánh>: title, description riêng theo bánh, canonical về /mon/<mã>")

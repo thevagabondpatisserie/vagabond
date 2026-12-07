@@ -303,6 +303,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_indexnow_716,
 	# v722 thanh Đang xem và bảng chọn mục thay Vành nghiêng; web không đưa số điện thoại, hỗ trợ qua Zalo OA (anh Việt 05/12/2026).
 	thu_menu_muc_722,
+	# v725 SEO bánh Giáng sinh: trang /mon có mô tả thật, đường dẫn mục, bánh cùng nhóm; ItemList ở /in-season (06/12/2026).
+	thu_seo_noel_725,
 	thu_tang_qua_len_don_709,
 	# v693 đệm 30 giây hai hàm trang khách gọi theo nhịp (sự cố hết trần máy chủ 25/11/2026).
 	thu_bo_dem_web_693,

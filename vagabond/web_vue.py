@@ -106,9 +106,10 @@ TEN_TIEM = "The Vagabond Pâtisserie"
 DIEN_THOAI = "+84931224334"
 
 
-def du_lieu_cau_truc(goc, anh):
+def du_lieu_cau_truc(goc, anh, them=()):
     """THUẦN: khối JSON-LD cho Google (tên tiệm, địa chỉ, điện thoại, logo).
 
+    them: các khối thêm của riêng trang (06/12/2026: ItemList bánh theo mùa của /in-season).
     Trả chuỗi đã chặn "</" để nhúng thẳng vào thẻ script mà không đóng thẻ sớm."""
     import json
     d = [{
@@ -119,6 +120,7 @@ def du_lieu_cau_truc(goc, anh):
             "addressLocality": "Phường Sài Gòn", "addressRegion": "TP. Hồ Chí Minh", "addressCountry": "VN"},
         "hasMenu": goc + "/",
     }, {"@context": "https://schema.org", "@type": "WebSite", "name": TEN_TIEM, "url": goc + "/"}]
+    d += [x for x in them or () if x]
     return json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
 
 
@@ -156,6 +158,15 @@ def seo_banh(mien="order.thevagabondpatisserie.com", duong="/"):
         s = mua_vu_web.seo_trang_mua()
         tieu_de, mo_ta = s.get('title') or tieu_de, s.get('description') or mo_ta
         h1 = s.get('h1') or ''
+    # 06/12/2026: trang /in-season có thêm khối ItemList trỏ trang /mon của từng bánh,
+    # để Google nối trang mùa với trang bánh. Đọc hỏng thì trang chạy như cũ.
+    them_ld = []
+    if d == '/in-season':
+        try:
+            from vagabond import google_merchant as gm
+            them_ld.append(gm.ds_mua_ld(gm.mon_dua_google(), goc))
+        except Exception:
+            them_ld = []
     # v714, v715 (anh Việt 04/12/2026): in sẵn nội dung màn đang mở (bánh, giá, ảnh, link,
     # ưu đãi, vị trí tuyển) cho máy không chạy JS. Chỉ khi công tắc ở Cài đặt bật và màn
     # đó có bản in sẵn; rỗng thì trang chạy như cũ. Nạp ngay tại đây vì các ca cũ nạp
@@ -195,7 +206,7 @@ def seo_banh(mien="order.thevagabondpatisserie.com", duong="/"):
             'h1_html': in_san or h1_html,
             'in_san': 1 if in_san else 0,
             'url': url,
-            'ld_json': du_lieu_cau_truc(goc, goc + SEO_ANH)}
+            'ld_json': du_lieu_cau_truc(goc, goc + SEO_ANH, them_ld)}
 
 
 # ------------------------------------------------------------ tráo /banh sang bản Vue

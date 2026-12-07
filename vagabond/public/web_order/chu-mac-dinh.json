@@ -9810,5 +9810,60 @@
     "ten": "Bánh sỉ: Cần hỏi thêm?",
     "nhom": "banh_si",
     "mac_dinh": "Cần hỏi thêm?"
+  },
+  "mon725_trang_chu": {
+    "ten": "Trang từng bánh: chữ link Trang chủ ở đường dẫn",
+    "nhom": "san_pham",
+    "mac_dinh": "Trang chủ"
+  },
+  "mon725_nhom_mua": {
+    "ten": "Trang từng bánh: tên mục bánh theo mùa (đường dẫn, tiêu đề danh sách bánh cùng mùa)",
+    "nhom": "san_pham",
+    "mac_dinh": "Bánh theo mùa"
+  },
+  "mon725_nhom_tuan": {
+    "ten": "Trang từng bánh: tiêu đề danh sách bánh đặc biệt tuần này",
+    "nhom": "san_pham",
+    "mac_dinh": "Đặc biệt tuần này"
+  },
+  "mon725_duong_dan": {
+    "ten": "Trang từng bánh: nhãn đọc màn hình của đường dẫn",
+    "nhom": "san_pham",
+    "mac_dinh": "Đường dẫn"
+  },
+  "mon725_chip_mua": {
+    "ten": "Trang từng bánh: chip của bánh theo mùa",
+    "nhom": "san_pham",
+    "mac_dinh": "Theo mùa"
+  },
+  "mon725_chip_tuan": {
+    "ten": "Trang từng bánh: chip của bánh đặc biệt tuần này",
+    "nhom": "san_pham",
+    "mac_dinh": "Đặc biệt tuần này"
+  },
+  "mon725_con": {
+    "ten": "Trang từng bánh: tình trạng còn nhận đặt",
+    "nhom": "san_pham",
+    "mac_dinh": "Đang nhận đặt"
+  },
+  "mon725_het": {
+    "ten": "Trang từng bánh: tình trạng đã hết",
+    "nhom": "san_pham",
+    "mac_dinh": "Đã hết đợt này"
+  },
+  "mon725_sap_mo": {
+    "ten": "Trang từng bánh: tình trạng sắp mở đặt",
+    "nhom": "san_pham",
+    "mac_dinh": "Sắp mở đặt"
+  },
+  "mon725_mo_dat": {
+    "ten": "Trang từng bánh: giờ mở đặt ({gio} là giờ, {ngay} là ngày)",
+    "nhom": "san_pham",
+    "mac_dinh": "Mở đặt từ {gio} ngày {ngay}"
+  },
+  "mon725_nut_dat": {
+    "ten": "Trang từng bánh: nút đặt bánh",
+    "nhom": "san_pham",
+    "mac_dinh": "Đặt bánh trên trang của The Vagabond"
   }
 }
