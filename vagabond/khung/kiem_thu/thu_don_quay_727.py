@@ -286,9 +286,9 @@ def _noi_day_727():
 	dung("dem_cho trả web_huy", '"web_huy": don_quay.dem_tx_huy(d["ma"])' in gmb)
 	hk = io.open(os.path.join(GOI, "hooks.py"), encoding="utf-8").read()
 	cay = ast.parse(hk)
-	se = next(n for n in cay.body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "scheduler_events")
-	cron = ast.literal_eval(se.value)["cron"]
-	dung("lịch mỗi phút", "vagabond.don_quay.soat_tai_xe" in cron["* * * * *"])
+	goi = [n for n in ast.walk(cay) if isinstance(n, ast.Call) and getattr(n.func, "attr", "") == "append"
+		and n.args and getattr(n.args[0], "value", "") == "vagabond.don_quay.soat_tai_xe"]
+	dung("lịch mỗi phút", len(goi) == 1 and getattr(goi[0].func.value.args[0], "value", "") == "* * * * *")
 	la("tin trong danh mục", (kz.TIN[d.MA_TIN_TX_HUY][0], kz.TIN[d.MA_TIN_TX_HUY][3], kz.TIN[d.MA_TIN_TX_HUY][4]),
 		("Bán hàng, cửa hàng", "viec", "ban_hang"))
 	la("mốc", kz.TIN_MOC[d.MA_TIN_TX_HUY], "bh_weborder_moi")
