@@ -11,7 +11,7 @@ import frappe
 
 from vagabond import banh_web
 from vagabond import google_merchant as gm
-from vagabond import in_san_web, indexnow, kiem_banh, mua_vu, noi_dung_web
+from vagabond import blog, in_san_web, indexnow, kiem_banh, mua_vu, noi_dung_web
 from vagabond.khung.kiem_that.nen import ca, dung, la
 from vagabond.khung.kiem_that.thu_indexnow_716 import _lay
 
@@ -105,7 +105,10 @@ class _NguonCa(object):
 			patch.object(gm, "_dac_biet", self._ghi("google_merchant._dac_biet", [])),
 			patch.object(gm, "_theo_mua", self._ghi("google_merchant._theo_mua", [])),
 			# Ô Google của thẻ Bánh (đọc bản ghi thẻ Bánh thật): ca không có thẻ nào.
-			patch.object(banh_web, "seo_theo_ma", lambda *a, **k: {})]
+			patch.object(banh_web, "seo_theo_ma", lambda *a, **k: {}),
+			# Codex #668: sơ đồ trang và IndexNow nay đọc cả bài Blog; ca không có bài (ca Blog tự thay bằng bài giả).
+			patch.object(blog, "bai_cong_khai", lambda lam_moi=False: []),
+			patch.object(blog, "chu_de_ds", lambda: [])]
 		that = frappe.cache()
 		self.truoc = {k: (that.smembers(k) if k == "vgb_indexnow_cho" else that.get_value(k)) for k in KHOA_THAT}
 		self.v.append(patch.object(frappe, "cache", _DemCa(that)))

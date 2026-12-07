@@ -160,7 +160,9 @@ def _hang_cho_that():
 				return ra
 			with patch.object(type(kho), "smembers", lambda self, k: smembers_roi_co_nguoi_luu(k)):
 				kq = n.gui_hang_cho()
-			la("đọc ra link mới của mọi size và /in-season", kq["urls"], ["https://thevagabondpatisserie.com/in-season",
+			# Codex #668 P2: v728 gửi kèm trang một bánh (/banh/...) khi hàng chờ có khoá bánh; đường đó là đường giả của ca.
+			la("đọc ra link mới của mọi size, trang một bánh và /in-season", kq["urls"], ["https://thevagabondpatisserie.com/banh/banh-kiem-716-ct",
+				"https://thevagabondpatisserie.com/in-season",
 				"https://thevagabondpatisserie.com/mon/KT716-B", "https://thevagabondpatisserie.com/mon/banh-kiem-716"])
 			la("chỉ còn mục xếp trong lúc gửi", sorted(x.decode() if isinstance(x, bytes) else x for x in kho.smembers(khoa_cho)), ["/tuyen-dung"])
 		finally:
