@@ -178,6 +178,9 @@ def _seo():
 	the = s.seo_chi_tiet("/banh/banh-thu-a", NGUON, BAY, {"seo_td_banh": "{ten} tại Vagabond"}, {"GIA140": {"tieu_de": "Tiêu đề Marketing ghi", "mo_ta": "Mô tả Marketing ghi ở thẻ Bánh."}})
 	la("ô Google của thẻ Bánh thắng câu ghép", (the["title"], the["description"]), ("Tiêu đề Marketing ghi", "Mô tả Marketing ghi ở thẻ Bánh."))
 	la("Marketing sửa câu mẫu ở sổ nhãn thì dùng câu đó", s.seo_chi_tiet("/banh/thu-b-moi", NGUON, BAY, {"seo_td_banh": "{ten} tại Vagabond"}, {})["title"], "Thử B <Mới> tại Vagabond")
+	ngan = dict(TON, nhom=[], banh={}, dat_truoc={"nhom": [dict(_CT, ten="Bánh Thử A", mo_ta="Mô tả ngắn.", sizes=[{"cm": 12, "ma": "GIA139", "gia": 650000, "con": 6}])]})
+	la("mô tả bánh quá ngắn: câu mẫu đứng trước cho đủ 70 ký tự", s.seo_chi_tiet("/banh/banh-thu-a", dict(NGUON, ton=lambda: ngan), BAY)["description"],
+		"Đặt bánh Thử A tại The Vagabond Pâtisserie, 9 Trần Cao Vân, Sài Gòn, giá từ 650.000 đ. Mô tả ngắn.")
 	la("không phải trang chi tiết, không tìm ra: None", [s.seo_chi_tiet(d, NGUON, BAY) for d in ("/", "/uu-dai", "/banh/khong-co", "/uu-dai/ud-het", "/tuyen-dung/vt2", "/mon/x")], [None] * 6)
 	dai = "Tên rất dài " * 8
 	la("tên dài: title bỏ dần phần đuôi, không quá 65", [len(s.tieu_de_seo("{ten} · Ưu đãi The Vagabond Pâtisserie", x)) <= 65 for x in ("Ngắn", "Tên vừa phải của một ưu đãi mùa lễ hội", dai)], [True] * 3)
@@ -220,6 +223,8 @@ def _chan_trang():
 def _so_do():
 	ds = s.duong_chi_tiet(NGUON, BAY)
 	la("các trang chi tiết khách đang mở được", ds, ["/banh/banh-thu-a", "/banh/thu-b-moi", "/banh/chua-co-the", "/uu-dai/erp-THU10", "/uu-dai/erp-QUA", "/tuyen-dung/VT-THU-1"])
+	het = dict(TON, chi_hien=0, banh={}, nhom=[], dat_truoc={"nhom": [dict(_CT, ten="Bánh Thử A", mo_ta=MO_TA_A, sizes=[{"cm": 12, "ma": "GIA139", "gia": 650000, "con": 6}])]})
+	la("bánh trong danh mục nền nhưng không còn nhận đặt thì không vào sơ đồ trang", [d for d in s.duong_chi_tiet(dict(NGUON, ton=lambda: het), BAY) if d.startswith("/banh/")], ["/banh/banh-thu-a"])
 	la("vào sơ đồ trang với mức ưu tiên theo loại", so_do_web.trang_chi_tiet(ds + ["/app/x", "/banh/", "/banh/a/b"])[::2], (("/banh/banh-thu-a", "0.7"), ("/banh/chua-co-the", "0.7"), ("/uu-dai/erp-QUA", "0.5")))
 	idx = (GOC / "vagabond/indexnow.py").read_text()
 	dung("IndexNow: sơ đồ trang gồm trang chi tiết; đổi ưu đãi, tuyển dụng, bánh thì gửi kèm trang chi tiết cùng loại", "so_do_web.trang_chi_tiet(in_san_web.duong_chi_tiet_that())" in idx
