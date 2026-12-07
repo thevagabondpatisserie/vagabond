@@ -87,6 +87,17 @@ const kq = {};
   kq.mua_lai_gop = gui(k);
 }
 
+/* 4c. Codex #673 vòng 2: giỏ đã có Candle 16 màu sẵn, khách thêm cùng bánh với màu Đỏ (gộp vào dòng đã có),
+   rồi thêm hai chiếc Hồng nữa. Chiếc mới phải giữ màu vừa chọn, chiếc cũ giữ nguyên. */
+{
+  const k = taoKho(moiTruong()); k.S.cauHinh = {mau_banh: BANG};
+  k.moBanh(candle(k)); k.setSize('BAWC00140'); await nextTick(); k.addToCart();
+  k.moBanh(candle(k)); k.setSize('BAWC00140'); await nextTick(); k.chonMauSheet('Đỏ'); k.addToCart();
+  k.moBanh(candle(k)); k.setSize('BAWC00140'); await nextTick(); k.chonMauSheet('Hồng'); k.doiSoLuong(1); k.addToCart();
+  await nextTick();
+  kq.them_trung = Object.assign(gui(k), {so_dong: k.S.CART.length, so_luong: k.S.CART[0].qty});
+}
+
 /* 5. Bảng màu rỗng (máy chủ đọc hỏng): Candle đặt như trước, không dòng màu. */
 {
   const k = taoKho(moiTruong()); k.S.cauHinh = {mau_banh: {}};

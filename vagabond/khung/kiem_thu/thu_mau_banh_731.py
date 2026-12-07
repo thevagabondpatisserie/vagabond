@@ -257,10 +257,13 @@ def _():
 		kq["mua_lai_gop"]["chiec"], [["BAWC00140", "MAU16-HONG"], ["BAWC00140", "MAU16-DO"], ["BAWC00140", ""]])
 	la("Codex #673 mua lại gộp: dòng màu gửi đi", sorted(_gon([h for h in kq["mua_lai_gop"]["hang"] if h["variation_id"].startswith("MAU")])),
 		[("MAU16-DO", 1), ("MAU16-GOC", 1), ("MAU16-HONG", 1)])
+	la("Codex #673 vòng 2: thêm cùng bánh vào dòng đã có thì chiếc mới giữ màu vừa chọn, chiếc cũ giữ nguyên",
+		(kq["them_trung"]["so_dong"], kq["them_trung"]["so_luong"], [m for _ma, m in kq["them_trung"]["chiec"]]),
+		(1, 4, ["MAU16-GOC", "MAU16-DO", "MAU16-HONG", "MAU16-HONG"]))
 	la("bảng rỗng: không hàng Màu bánh, không dòng màu", (kq["rong"]["so_mau"], len(kq["rong"]["gui"]["hang"])), (0, 1))
 	gia = {"BAWC00135": kq["khac"]["gia"], "BAWC00139": 650000, "BAWC00140": 880000, "BAWC00141": 1100000}
 	gia.update({d["ma"]: d["gia"] for ds in BANG.values() for d in ds})
-	for ten in ("hai_do", "mot_do_mot_goc", "doi_size", "doi_mau_bang", "mua_lai", "mua_lai_gop"):
+	for ten in ("hai_do", "mot_do_mot_goc", "doi_size", "doi_mau_bang", "mua_lai", "mua_lai_gop", "them_trung"):
 		g = kq[ten] if "hang" in kq[ten] else kq[ten]["sau"]
 		chiec = [{"ma": ma, "mau": mau} for ma, mau in g["chiec"]]
 		hang, _ch = mb.chot(mb.bo_dong_mau(g["hang"], BANG), chiec, BANG)

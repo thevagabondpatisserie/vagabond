@@ -476,9 +476,15 @@ export function themVaoGio(gio, o) {
   const key = cartKey(o);
   const hit = gio.find(x => cartKey(x) === key);
   if (hit) {
+    /* v681: chiếc mới nối sau các chiếc đã có, không đè lời chúc của chiếc cũ.
+       Codex #673 vòng 2: nối chiếc TRƯỚC rồi mới tăng số lượng. Trang theo dõi số lượng và bù ngay chiếc
+       trống (đồng bộ tức thì); tăng số trước thì chiếc trống chiếm chỗ, chiếc mới mang màu bị cắt ở cuối. */
+    if (laDongBanh(hit)) {
+      dongBoChiec(hit);
+      hit.chiec = hit.chiec.concat(Array.isArray(o.chiec) ? o.chiec.slice(0, o.qty) : []);
+    }
     hit.qty += o.qty;
-    /* v681: chiếc mới nối sau các chiếc đã có, không đè lời chúc của chiếc cũ. */
-    if (laDongBanh(hit)) { hit.chiec = (Array.isArray(hit.chiec) ? hit.chiec : []).concat(Array.isArray(o.chiec) ? o.chiec : []); dongBoChiec(hit); }
+    dongBoChiec(hit);
   } else { dongBoChiec(o); gio.push(o); }
   return hit || null;
 }
