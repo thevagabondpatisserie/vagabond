@@ -2350,7 +2350,7 @@ Tin khách nhắn Facebook, Instagram, Zalo OA, WhatsApp về chung một danh s
 2. Chạm một hội thoại, gõ rồi bấm [[Gửi]]. [[Câu mẫu]] chọn câu có sẵn, [[Gửi món]] gửi tên và giá món.
 3. Khung "Trợ lý soạn sẵn, chờ duyệt": [[Gửi]] nếu đúng, [[Sửa]] để sửa rồi gửi, [[Bỏ]] nếu không dùng.
 4. Chưa trả lời được ngay: [[Việc khác]], [[Hứa nhắn lại]], chọn giờ nhắc.
-5. Bấm tên khách để mở thẻ [[Thông tin]]: hạng, điểm Club, món hay mua, ghi chú nội bộ.
+5. Bấm tên khách để mở thẻ [[Thông tin]]: hạng, điểm Club, món hay mua, ghi chú nội bộ. Ô Nhịp mua có chip đỏ "Quá N ngày" khi khách quá nhịp (nên nhắn chăm sóc), xanh "Đúng nhịp" khi chưa tới.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
