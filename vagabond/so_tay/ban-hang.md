@@ -2298,7 +2298,7 @@ Từ khoá: màu bánh, Candle, chọn bánh màu, phụ phí màu, xanh dương
 Trước đây: khách muốn bánh Candle màu khác phải nhắn Sales, Sales thêm tay món Chọn bánh màu vào đơn. Từ nay: khách tự chọn màu trên web, hệ thống tự thêm đúng món Chọn bánh màu của cỡ bánh đó vào đơn, kèm phụ phí.
 
 **Các bước**
-1. Khách mở bánh Candle, chọn cỡ: dưới ô cỡ có hàng Màu bánh. Màu sẵn của bánh được chọn sẵn, không phụ phí; màu khác ghi rõ số tiền cộng thêm.
+1. Khách mở bánh Candle, chọn cỡ: dưới ô cỡ có hàng Màu bánh (màu chocolate phun lên bánh). Màu sẵn của bánh được chọn sẵn, không phụ phí; màu khác ghi rõ số tiền cộng thêm.
 2. Khách đặt nhiều bánh thì ở bước Thông tin đơn hàng mỗi chiếc có hàng Màu bánh riêng, đổi được từng chiếc.
 3. Đơn về Pancake có một dòng Chọn bánh màu cho từng chiếc Candle, ngay cả màu sẵn 0 đ; ghi chú in của từng chiếc có chữ màu bánh.
 4. Biên nhận của khách ghi màu ở dòng của từng chiếc; màu có phụ phí là một dòng có giá.

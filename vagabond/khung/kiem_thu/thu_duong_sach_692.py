@@ -90,7 +90,11 @@ def _qr():
 def _khong_banh_thang():
 	html = (GOC / "www/ung-tuyen.html").read_text()
 	la("ứng tuyển không còn /banh#", html.count("/banh#"), 0)
-	la("ứng tuyển về danh sách vị trí", html.count('href="/tuyen-dung"'), 3)
+	# v732 (anh Việt chọn bản vẽ A): đầu trang ứng tuyển dùng ba viên dịch vụ như trang chủ, bỏ chữ Tuyển dụng;
+	# lối về danh sách vị trí vẫn là nút mũi tên đầu form và nút Xem các vị trí khác.
+	la("ứng tuyển về danh sách vị trí", html.count('href="/tuyen-dung"'), 2)
+	dung("nút mũi tên về danh sách", 'id="ve-ds" href="/tuyen-dung"' in html)
+	dung("nút Xem các vị trí khác", 'class="ut-nut-vien" href="/tuyen-dung"' in html)
 	for p in ("public/web_vue/banh/noi-dung.js", "public/web_vue/banh/mau.js"):
 		s = (GOC / p).read_text()
 		la(p + " không còn href cứng #/", s.count("href: '#/") + s.count('href="#/'), 0)
