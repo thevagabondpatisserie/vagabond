@@ -11,7 +11,7 @@
  "search_fields": "tieu_de",
  "sort_field": "modified",
  "sort_order": "DESC",
- "modified": "2026-12-07 14:30:00.000000",
+ "modified": "2026-12-07 21:30:00.000000",
  "description": "v728: một bài Blog của web khách",
  "field_order": [
   "tieu_de",
@@ -44,7 +44,8 @@
    "label": "Tiêu đề",
    "fieldtype": "Data",
    "reqd": 1,
-   "in_list_view": 1
+   "in_list_view": 1,
+   "length": 150
   },
   {
    "fieldname": "slug",
@@ -92,7 +93,8 @@
    "fieldname": "tac_gia",
    "label": "Tác giả",
    "fieldtype": "Data",
-   "description": "Để trống là Bếp The Vagabond."
+   "description": "Để trống là Bếp The Vagabond.",
+   "length": 150
   },
   {
    "fieldname": "sec_anh",
@@ -102,17 +104,20 @@
   {
    "fieldname": "anh",
    "label": "Ảnh đại diện",
-   "fieldtype": "Data"
+   "fieldtype": "Data",
+   "length": 200
   },
   {
    "fieldname": "anh_alt",
    "label": "Mô tả ảnh (alt)",
-   "fieldtype": "Data"
+   "fieldtype": "Data",
+   "length": 200
   },
   {
    "fieldname": "anh_chu_thich",
    "label": "Chú thích ảnh",
-   "fieldtype": "Data"
+   "fieldtype": "Data",
+   "length": 300
   },
   {
    "fieldname": "anh_rong",

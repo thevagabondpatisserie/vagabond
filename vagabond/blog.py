@@ -542,6 +542,8 @@ def chuan_bai(bai, slug_khac=(), cu=None):
 	if anh and not anh_hop_le(anh):
 		raise ValueError("Ảnh đại diện phải là ảnh PNG, JPG hoặc WebP tải lên từ trình biên tập.")
 	anh_alt = gon(bai.get("anh_alt"))
+	if len(anh_alt) > TRAN["alt"]:
+		raise ValueError("Mô tả ảnh đại diện (alt) dài quá %d ký tự." % TRAN["alt"])
 	if anh and not anh_alt:
 		raise ValueError("Ảnh đại diện cần mô tả ảnh (alt) cho Google và người dùng trình đọc màn hình.")
 	trang_thai_ = DANG if bai.get("trang_thai") == DANG else NHAP

@@ -141,3 +141,9 @@ def _doctype():
 		doc.reload()
 		la("đọc lại bài của ca", (doc.slug, doc.trang_thai, blog.bai_tu_ban_ghi(doc.as_dict())["khoi"]), ("bai-ghi-kiem-728", blog.DANG, [{"loai": "doan", "chu": "Đoạn giả."}]))
 		dung("lưu bài thì xếp /blog, đường bài và chủ đề báo Bing", any({"/blog", "/blog/bai-ghi-kiem-728", "/blog/chu-de/chu-de-ghi-728"} <= set(x) for x in gui))
+		# Codex #668 P2 vòng 3: chuỗi dài nhất bộ lọc nhận thì cơ sở dữ liệu cũng chứa được.
+		dai = blog.chuan_bai({"tieu_de": "Bài Dài Kiểm 728 " + "t" * 133, "slug": "bai-dai-kiem-728", "tac_gia": "g" * 150, "anh": "/files/kt728" + "a" * 146 + ".jpeg",
+			"anh_alt": "x" * 200, "anh_chu_thich": "c" * 300, "khoi": [{"loai": "doan", "chu": "Đoạn giả."}]})
+		d2 = frappe.get_doc(dict(dai, doctype=blog.DT_BAI)).insert(ignore_permissions=True)
+		d2.reload()
+		la("ô dài lưu đủ", [len(d2.get(k) or "") for k in ("tieu_de", "tac_gia", "anh", "anh_alt", "anh_chu_thich")], [150, 150, 163, 200, 300])

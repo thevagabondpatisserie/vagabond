@@ -178,6 +178,22 @@ def _ban_ve():
 	la("chữ đầu tác giả", [b.chu_dau(x) for x in ("Đầu bếp Thử", "ánh", "")], ["D", "A", "V"])
 
 
+@ca("Codex #668 P2 vòng 3: mọi ô Data của hai doctype Blog chứa được chuỗi dài nhất mà bộ lọc máy chủ nhận (Data không khai length chỉ chứa 140)")
+def _suc_chua():
+	import json as js
+	TRAN_O = {"Vagabond Bai Blog": {"tieu_de": b.TRAN["tieu_de"], "tac_gia": b.TRAN["tieu_de"], "anh_alt": b.TRAN["alt"], "anh_chu_thich": b.TRAN["chu_thich"],
+			"seo_tieu_de": b.TRAN["seo_td"], "slug": 80, "anh": len("/files/") + 151 + len(".jpeg")},
+		"Vagabond Chu De Blog": {"ten": 60, "slug": 80}}
+	for tep, dt in (("vagabond_bai_blog", "Vagabond Bai Blog"), ("vagabond_chu_de_blog", "Vagabond Chu De Blog")):
+		d = js.loads((GOC / "vagabond/vagabond/doctype" / tep / (tep + ".json")).read_text(encoding="utf-8"))
+		data = {x["fieldname"]: x.get("length") or 140 for x in d["fields"] if x["fieldtype"] == "Data"}
+		la(dt + ": ô Data nào cũng có giới hạn đầu vào", sorted(set(data) - set(TRAN_O[dt])), [])
+		la(dt + ": sức chứa đủ cho đầu vào dài nhất", {k: (TRAN_O[dt][k], v) for k, v in data.items() if TRAN_O[dt][k] > v}, {})
+	dai = b.chuan_bai({"tieu_de": "t" * 150, "tac_gia": "g" * 150, "anh": "/files/" + "a" * 151 + ".jpeg", "anh_alt": "x" * 200, "anh_chu_thich": "c" * 300})
+	la("chuỗi dài nhất qua bộ lọc", [len(dai[k]) for k in ("tieu_de", "tac_gia", "anh", "anh_alt", "anh_chu_thich")], [150, 150, 163, 200, 300])
+	nem("mô tả ảnh đại diện quá 200 ký tự", lambda: b.chuan_bai({"tieu_de": "Bài", "anh": "/files/a.jpg", "anh_alt": "x" * 201}), ValueError)
+
+
 @ca("v728 Blog: sơ đồ trang ghi ngày sửa riêng của bài; /blog, chủ đề, bài đúng ưu tiên; đường lạ bỏ qua")
 def _so_do():
 	tr = so_do_web.trang_blog([("/blog", "2026-12-07"), ("/blog/chu-de/nguyen-lieu", "2026-12-05"), ("/blog/bai-a", "2026-12-01"), ("/khac", "2026-12-01")])
