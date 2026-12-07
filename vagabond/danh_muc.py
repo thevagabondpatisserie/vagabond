@@ -407,6 +407,31 @@ def tao(
 	return kq
 
 
+def _bang_gia_ban_chung(doc):
+	"""Bảng giá ERPNext dùng cho Giá bán chuẩn của món mới (như Item.add_price):
+	bảng giá mặc định của dòng Item Defaults, không có thì Selling Settings, rồi
+	Standard Selling."""
+	for d in getattr(doc, "item_defaults", None) or []:
+		if getattr(d, "default_price_list", None):
+			return d.default_price_list
+	ra = frappe.db.sql("select value from `tabSingles` where doctype='Selling Settings' and field='selling_price_list'")
+	if ra and ra[0][0]:
+		return ra[0][0]
+	return frappe.db.get_value("Price List", "Standard Selling", "name")
+
+
+def _dat_gia_chung(doc, gia):
+	"""Giá bán chung của món vừa mở mã: một dòng Item Price và ô standard_rate.
+	Tạo bằng ignore_permissions vì nơi gọi mo_ma đã tự kiểm vai."""
+	bl = _bang_gia_ban_chung(doc)
+	if bl:
+		import erpnext
+		frappe.get_doc({"doctype": "Item Price", "price_list": bl, "item_code": doc.name, "uom": doc.stock_uom,
+			"currency": erpnext.get_default_currency(), "price_list_rate": gia}).insert(ignore_permissions=True)
+	frappe.db.set_value("Item", doc.name, "standard_rate", gia, update_modified=False)
+	doc.standard_rate = gia
+
+
 def mo_ma(
 	nhom=None,
 	loai=None,
@@ -506,14 +531,18 @@ def mo_ma(
 		# Quy cach cua hang mua vao khong vao ten thi phai nam o mot cho doc
 		# duoc, khong thi mat luon thong tin nguoi tao vua go.
 		doc.description = ("%s\nQuy cách: %s" % (doc.description, qc)).strip()
-	if flt(gia_ban):
-		doc.standard_rate = flt(gia_ban)
+	# v730 (bench #672): KHÔNG đặt standard_rate trước insert. after_insert của ERPNext
+	# (Item.add_price) tự tạo Item Price mà không bỏ qua quyền, nên người có vai Kế toán
+	# không có quyền tạo Item Price bị lỗi Không đủ quyền giữa chừng. Giá bán chung đặt
+	# sau insert ở _dat_gia_chung, cùng bảng giá ERPNext sẽ chọn.
 	if bep and _co_truong("Item", "custom_bep_phu_trach"):
 		doc.set("custom_bep_phu_trach", bep)
 	if anh:
 		doc.image = str(anh).strip()
 	doc.flags.ignore_permissions = True
 	doc.insert()
+	if flt(gia_ban):
+		_dat_gia_chung(doc, flt(gia_ban))
 	for d_diem, g in gia_rieng.values():
 		diem_ban.dat_gia_diem(d_diem, doc.name, g)
 	if doc.name != ma:
