@@ -1354,3 +1354,7 @@ for _dt_in, _ham_in in (("Vagabond Mua Vu", "vagabond.indexnow.khi_doi_mua"), ("
 	for _sk_in in ("on_update", "on_trash"):
 		_cu_in = doc_events.setdefault(_dt_in, {}).get(_sk_in, [])
 		doc_events[_dt_in][_sk_in] = ([_cu_in] if isinstance(_cu_in, str) else list(_cu_in)) + [_ham_in]
+
+# v727 (Felix 07/12/2026): mỗi phút hỏi GreenSM chuyến đơn giao của quầy còn tài xế
+# không; huỷ thì báo quầy ngay. Không có chuyến đang chạy thì dừng sau một câu đếm.
+scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vagabond.don_quay.soat_tai_xe")

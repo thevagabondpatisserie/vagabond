@@ -61,6 +61,9 @@ O_TAT_MIEN_PHI = "weborder_tat_mien_phi"
 # Trả trước bắt buộc: không có tiền mặt.
 PT_TRA_TRUOC = ("bank", "card", "atm")
 
+O_TX_HUY = "vgb_tx_huy_luc"
+O_GSM_CU = "vgb_gsm_cu"
+
 TRUONG_MOI = {
 	DT: [
 		{"fieldname": "vgb_sec_weborder", "label": "Đơn giao của quầy (WEBORDER)", "fieldtype": "Section Break",
@@ -92,6 +95,13 @@ TRUONG_MOI = {
 		{"fieldname": "vgb_gsm_link", "label": "Link theo dõi tài xế", "fieldtype": "Data", "insert_after": "vgb_gsm_id",
 			"read_only": 1, "no_copy": 1},
 		{"fieldname": "vgb_gsm_phi", "label": "Cước GreenSM tiệm trả", "fieldtype": "Currency", "insert_after": "vgb_gsm_link",
+			"read_only": 1, "no_copy": 1},
+		# v727 (Felix 07/12/2026): tài xế GreenSM huỷ sau khi nhận. Đơn về Đã xác nhận để quầy
+		# Tìm tài xế mới; mã xe cũ giữ lại để đối chiếu cước với GreenSM.
+		{"fieldname": O_TX_HUY, "label": "Tài xế huỷ lúc", "fieldtype": "Datetime", "insert_after": "vgb_gsm_phi",
+			"read_only": 1, "no_copy": 1,
+			"description": "Tài xế GreenSM huỷ chuyến (máy tự thấy hoặc quầy bấm Tài xế báo huỷ). Trống lại khi đã gọi được xe mới."},
+		{"fieldname": O_GSM_CU, "label": "Mã đơn GreenSM đã huỷ", "fieldtype": "Small Text", "insert_after": O_TX_HUY,
 			"read_only": 1, "no_copy": 1},
 	],
 	"Vagabond Settings": [
@@ -211,6 +221,8 @@ CHUYEN = {
 	"tu_choi": ((TT_CHO_TRA, TT_CHO_XN), TT_TU_CHOI),
 	"goi_xe": ((TT_XN,), TT_GOI_XE),
 	"xong": ((TT_XN, TT_GOI_XE), TT_XONG),
+	# v727: tài xế huỷ sau khi nhận chuyến: đơn về Đã xác nhận để gọi xe mới.
+	"tai_xe_huy": ((TT_GOI_XE,), TT_XN),
 }
 
 
@@ -306,6 +318,37 @@ def so_da_doi(kq, raw):
 	return (not kq.get("tu_lay")) and so(raw.get("phi_da_xem")) != kq.get("phi")
 
 
+# v727 (Felix 07/12/2026): khách xin hoá đơn công ty ngay trên form Đặt giao, thay vì ghi tay
+# vào Ghi chú cho quầy. Kiểm ở CỬA NHẬP bằng đúng luật của phiếu quầy (ban_hang.tao_don_tay):
+# mã số thuế 10, 12, 13 số; có mã thì phải có tên riêng (không chỉ "Công ty TNHH"); email đúng
+# dạng m-invoice nhận. Lỗi trả về câu cho khách, không để quầy xác nhận rồi mới vấp.
+def doc_hoa_don(hd):
+	"""(thông tin hoá đơn đã chuẩn hoá hoặc None, câu lỗi hoặc ""). THUẦN.
+
+	hd là khối khách gửi: {tax_code, name, address, email}. Không gửi, hay gửi rỗng, là
+	khách không xin hoá đơn công ty (None, "")."""
+	from vagabond import hoa_don_vat
+
+	if not isinstance(hd, dict):
+		return None, ""
+	raw = str(hd.get("tax_code") or "").strip()
+	ten = re.sub(r"\s+", " ", str(hd.get("name") or "")).strip()[:200]
+	dia_chi = re.sub(r"\s+", " ", str(hd.get("address") or "")).strip()[:300]
+	email = str(hd.get("email") or "").strip()[:140]
+	if not (raw or ten or dia_chi or email):
+		return None, ""
+	mst = hoa_don_vat.chuan_mst(raw)
+	if not mst:
+		return None, "Mã số thuế phải là 10 số, 12 số nếu là hộ kinh doanh, hoặc 13 số nếu là chi nhánh."
+	if hoa_don_vat.thieu_ten_rieng(ten):
+		return None, "Quý khách điền đủ tên công ty để xuất hoá đơn."
+	if email:
+		loi = hoa_don_vat.loi_email_hd(email)
+		if loi:
+			return None, "Email nhận hoá đơn chưa đúng: " + loi
+	return {"tax_code": mst, "name": ten, "address": dia_chi, "email": email}, ""
+
+
 def tong_phai_thu(r, snap):
 	"""Tổng khách đã được báo và đã trả cho đơn: tiền món - giảm + phí giao. THUẦN."""
 	uu = (snap or {}).get("uu_dai") or {}
@@ -331,6 +374,14 @@ def the_don(r, snap, anh=None):
 		"hen": int(r.get("vgb_hen_phut") or 0), "ghi_chu": (snap or {}).get("ghi_chu") or "",
 		"gsm_link": r.get("vgb_gsm_link") or "", "bill": r.get("vgb_bill_quay") or "",
 		"can_hoan": 1 if r.get("vgb_can_hoan") else 0, "ly_do": r.get("vgb_ly_do_quay") or "",
+		# v727: tài xế GreenSM huỷ, đơn chờ quầy Tìm tài xế mới.
+		"tx_huy": 1 if (r.get(O_TX_HUY) and r.get("vgb_tt_quay") == TT_XN) else 0,
+		# Mã chuyến GreenSM thẻ đang hiện, gửi kèm nút Tài xế báo huỷ (không in ra màn).
+		"gsm": r.get("vgb_gsm_id") or "",
+		# v727: khách xin hoá đơn công ty (tên, mã số thuế) để quầy biết trước khi chốt phiếu.
+		"xhd": ({"ten": ((snap or {}).get("hoa_don") or {}).get("name") or "",
+			"mst": ((snap or {}).get("hoa_don") or {}).get("tax_code") or ""}
+			if ((snap or {}).get("hoa_don") or {}).get("tax_code") else None),
 	}
 
 
@@ -342,9 +393,39 @@ def soan_tin_moi(ten, ten_diem, r, snap, link):
 		("Tự lấy tại quầy" if r.get("tu_lay") else "Giao tới: %s" % ((snap or {}).get("dia_chi") or "")),
 		"Món: %s" % (mon or "xem trên app"),
 		"Khách đã trả online. Xác nhận hoặc từ chối trong 5 phút."]
+	if ((snap or {}).get("hoa_don") or {}).get("tax_code"):
+		# v727: khách xin hoá đơn công ty; phiếu tạm tính lúc Xác nhận đã mang sẵn thông tin.
+		dong.insert(3, "Khách xin xuất hoá đơn công ty (đã điền trên web).")
 	if link:
 		dong.append(link)
 	return "Đơn giao mới %s · %s" % (ten, ten_diem), dong
+
+
+def gsm_da_huy(trang_thai):
+	"""v727: trạng thái đơn GreenSM (GET /orders/<mã>) là huỷ chưa. GreenSM chưa công bố
+	bảng trạng thái cho tiệm; mọi trạng thái có chữ CANCEL (CANCELLED, CANCELED,
+	DRIVER_CANCELLED...) coi là huỷ. THUẦN."""
+	return "CANCEL" in str(trang_thai or "").upper()
+
+
+def ghi_tai_xe_huy(r, luc):
+	"""v727: các ô đổi khi tài xế huỷ: về Đã xác nhận, gỡ mã xe, link, cước của chuyến
+	hỏng để Gọi xe chạy lại, giữ mã cũ ở O_GSM_CU. THUẦN."""
+	cu = [x.strip() for x in str(r.get(O_GSM_CU) or "").split(",") if x.strip()]
+	if r.get("vgb_gsm_id") and str(r.get("vgb_gsm_id")) not in cu:
+		cu.append(str(r.get("vgb_gsm_id")))
+	return {"vgb_tt_quay": CHUYEN["tai_xe_huy"][1], "vgb_gsm_id": None, "vgb_gsm_link": None, "vgb_gsm_phi": 0,
+		O_TX_HUY: luc, O_GSM_CU: ", ".join(cu)}
+
+
+def soan_tin_tx_huy(ten, ten_diem, r, snap, tu_may, link):
+	"""v727: tin Zalo nhóm cửa hàng khi tài xế GreenSM huỷ đơn giao. THUẦN."""
+	dong = ["Khách: %s" % (r.get("ho_ten") or ""), "Giao tới: %s" % ((snap or {}).get("dia_chi") or ""),
+		("GreenSM báo tài xế đã huỷ chuyến." if tu_may else "Quầy bấm Tài xế báo huỷ."),
+		"Mở màn Đơn giao của quầy, bấm Tìm tài xế mới."]
+	if link:
+		dong.append(link)
+	return "Tài xế huỷ đơn giao %s · %s" % (ten, ten_diem), dong
 
 
 # ------------------------------------------------------------- phần chạm hệ
@@ -602,6 +683,9 @@ def tao_don(don=None):
 	sdt = re.sub(r"\D", "", str(raw.get("dien_thoai") or ""))
 	if not ten or len(sdt) < 9:
 		return {"ok": 0, "cau": "Quý khách điền tên và số điện thoại."}
+	hoa_don, loi_hd = doc_hoa_don(raw.get("hoa_don"))
+	if loi_hd:
+		return {"ok": 0, "cau": loi_hd}
 	d = _diem_giao(raw.get("diem"))
 	if not d:
 		return {"ok": 0, "cau": "Quầy này chưa nhận đơn giao. Quý khách chọn quầy khác."}
@@ -672,7 +756,7 @@ def tao_don(don=None):
 			"dia_chi": kq["dia_chi"] if not kq["tu_lay"] else (d.get("dia_chi") or ""),
 			"diem_lay_ten": (d.get("ten_ngan") or d["ten"]) if kq["tu_lay"] else "",
 			"ngay_nhan": "", "ghi_chu": str(raw.get("ghi_chu") or "").strip()[:300], "ghi_chu_in": "", "the": [],
-			"hoa_don": None, "thanh_toan": pt, "gioi_thieu_sdt": "", "phi": phi, "thieu_gia": [],
+			"hoa_don": hoa_don, "thanh_toan": pt, "gioi_thieu_sdt": "", "phi": phi, "thieu_gia": [],
 			"uu_dai": {"ma": kq["ma"], "giam": kq["giam"], "ap": kq["uu"].get("ap") or []} if kq["giam"] else None,
 			"weborder": {"diem": d["ma"], "ten_diem": d.get("ten_ngan") or d["ten"],
 				"dong": [dict(x, tc_chu=goi_mon_ban.mo_ta_tc(goi_mon_ban.tc_hien(x))) for x in kq["dong"]],
@@ -787,7 +871,8 @@ def danh_sach(diem=None, ngay=None):
 	ds = frappe.get_all(DT, filters={"vgb_kenh": KENH, "vgb_diem": d["ma"], "vgb_tt_quay": ["!=", TT_CHO_TRA],
 		"creation": [">=", add_days(now_datetime(), -so_ngay)]},
 		fields=["name", "creation", "ho_ten", "dien_thoai", "tu_lay", "tien_banh", "snapshot", "vgb_tt_quay", "vgb_hen_phut",
-			"vgb_tt_da_thu", "vgb_tt_cach", "vgb_gsm_link", "vgb_bill_quay", "vgb_can_hoan", "vgb_ly_do_quay"],
+			"vgb_tt_da_thu", "vgb_tt_cach", "vgb_gsm_link", "vgb_bill_quay", "vgb_can_hoan", "vgb_ly_do_quay", O_TX_HUY,
+			"vgb_gsm_id"],
 		order_by="creation asc", limit_page_length=0)
 	thu_tu = {TT_CHO_XN: 0, TT_XN: 1, TT_GOI_XE: 2, TT_XONG: 3, TT_TU_CHOI: 4}
 	snaps = [(r, _snap(r)) for r in ds]
@@ -795,7 +880,9 @@ def danh_sach(diem=None, ngay=None):
 		anh = goi_mon_ban._anh_mon(sorted({x.get("ma") for _, sn in snaps for x in mon_tu_snapshot(sn) if x.get("ma")}))
 	except Exception:
 		anh = {}
-	the = sorted((the_don(r, sn, anh) for r, sn in snaps), key=lambda x: (thu_tu.get(x["tt"], 9), x["luc"]))
+	# v727: đơn tài xế vừa huỷ lên đầu, trước cả đơn chờ xác nhận.
+	the = sorted((the_don(r, sn, anh) for r, sn in snaps),
+		key=lambda x: (-1 if x.get("tx_huy") else thu_tu.get(x["tt"], 9), x["luc"]))
 	return {"ds": the, "diem": d["ma"], "ten_diem": d.get("ten_ngan") or d["ten"], "hen": list(PHUT_HEN), "ngay": so_ngay,
 		"ly_do": list(LY_DO_TU_CHOI), "cac_diem": [{"ma": x["ma"], "ten": x.get("ten_ngan") or x["ten"]} for x in cac]}
 
@@ -804,6 +891,14 @@ def dem_cho(ma_diem):
 	"""Số đơn giao chờ xác nhận của điểm, cho dải chờ trên mọi màn (goi_mon_ban.dem_cho)."""
 	try:
 		return frappe.db.count(DT, {"vgb_kenh": KENH, "vgb_diem": ma_diem, "vgb_tt_quay": TT_CHO_XN})
+	except Exception:
+		return 0
+
+
+def dem_tx_huy(ma_diem):
+	"""v727: số đơn giao tài xế đã huỷ, chờ quầy Tìm tài xế mới (dải chờ, chuông)."""
+	try:
+		return frappe.db.count(DT, {"vgb_kenh": KENH, "vgb_diem": ma_diem, "vgb_tt_quay": TT_XN, O_TX_HUY: ["is", "set"]})
 	except Exception:
 		return 0
 
@@ -860,6 +955,16 @@ def _mot_luot(ma, ham, *args):
 		_nha(ten_khoa)
 
 
+def _xhd_phieu(snap):
+	"""Bốn ô hoá đơn công ty cho ban_hang.tao_don_tay từ khối khách đã gửi. Kiểm lại bằng đúng
+	doc_hoa_don: đơn lập trước khi luật đổi mà nay không hợp lệ thì phiếu để trống, kế toán điền
+	như đơn quầy thường, chứ không chặn quầy xác nhận đơn khách đã trả."""
+	hd, loi = doc_hoa_don((snap or {}).get("hoa_don"))
+	if not hd:
+		return {}
+	return {"xhd_ten": hd["name"], "xhd_mst": hd["tax_code"], "xhd_dia_chi": hd["address"], "xhd_email": hd["email"]}
+
+
 def _xac_nhan_trong_khoa(ma, phut):
 	from frappe.utils import now_datetime
 
@@ -893,7 +998,9 @@ def _xac_nhan_trong_khoa(ma, phut):
 			nguon=_nguon_bill(d), quay=d["ma"], ma_don=goi_mon_ban.ma_bill_moi(d["ma"], sr.choice),
 			ten_khach=r.get("ho_ten") or "Khách đặt web", dien_thoai=r.get("dien_thoai") or "",
 			items=goi_mon_ban.dong_hoa_don(dong), tam_tinh=1, so_ban=("Web " + str(ma))[-12:], ghi_chu=gc,
-			giam_gia=int(uu.get("giam") or 0), phi_ship=int(phi.get("phi_khach") or 0))
+			giam_gia=int(uu.get("giam") or 0), phi_ship=int(phi.get("phi_khach") or 0),
+			# v727: khách đã điền hoá đơn công ty trên web (kiểm ở tao_don): thu ngân không gõ lại.
+			**_xhd_phieu(snap))
 	finally:
 		frappe.flags.vgb_gia_chot = False
 		frappe.flags.vgb_nguon_luat = None
@@ -1063,10 +1170,102 @@ def _goi_xe_trong_khoa(ma, ma_gia):
 	cache_set("vgb:weborder:gsm:%s" % ma, "", 1)
 	dd = (kq or {}).get("data") or {}
 	frappe.db.set_value(DT, ma, {"vgb_tt_quay": moi, "vgb_gsm_id": str(dd.get("id") or ""),
-		"vgb_gsm_link": str(dd.get("tracking_url") or ""), "vgb_gsm_phi": float(giu["bg"].get("tong") or 0)},
-		update_modified=False)
+		"vgb_gsm_link": str(dd.get("tracking_url") or ""), "vgb_gsm_phi": float(giu["bg"].get("tong") or 0),
+		# v727: đã có tài xế mới thì đơn thôi báo "tài xế đã huỷ".
+		O_TX_HUY: None}, update_modified=False)
 	frappe.db.commit()
 	return {"ok": 1, "tt": moi, "link": str(dd.get("tracking_url") or "")}
+
+
+@frappe.whitelist(methods=["POST"])
+def tai_xe_huy(ma=None, gsm=None):
+	"""v727 (Felix 07/12/2026): quầy bấm Tài xế báo huỷ trên đơn Đã gọi xe (tài xế gọi
+	báo, hoặc app GreenSM báo trước khi máy kịp thấy). Đơn về Đã xác nhận, quầy Tìm tài xế mới.
+	gsm: mã chuyến thẻ đang hiện (Codex #666): màn cũ của chuyến đã thay không gỡ chuyến mới."""
+	_kiem_quyen()
+	return _mot_luot(ma, _tx_huy_trong_khoa, ma, str(gsm or ""), False)
+
+
+def _tx_huy_trong_khoa(ma, ma_gsm, tu_may=True):
+	"""Đọc lại dưới khoá, chỉ gỡ đúng chuyến người gọi đã thấy (ma_gsm). Lượt máy tự soát
+	(tu_may) gặp đơn đã đổi chuyến hay đổi trạng thái thì dừng im; quầy bấm từ màn cũ thì báo
+	màn cũ, không ghi, không báo (H8 loại 4)."""
+	from frappe.utils import now_datetime
+
+	r = _doc_khoa(ma)
+	moi = chuyen_duoc(r.get("vgb_tt_quay"), "tai_xe_huy")
+	dung_chuyen = bool(ma_gsm) and str(r.get("vgb_gsm_id") or "") == str(ma_gsm)
+	if not (moi and dung_chuyen):
+		if tu_may:
+			return {"ok": 0}
+		frappe.throw(cau_khong_chuyen(ma, r.get("vgb_tt_quay")) if not moi else
+			"Đơn %s đã gọi chuyến xe khác, màn này vừa cũ. Tải lại danh sách." % ma)
+	frappe.db.set_value(DT, ma, ghi_tai_xe_huy(r, now_datetime()), update_modified=False)
+	_bao_tx_huy(ma, r, tu_may)
+	frappe.db.commit()
+	return {"ok": 1, "tt": moi}
+
+
+def _bao_tx_huy(ma, r, tu_may):
+	try:
+		from vagabond import kenh_zalo
+		from vagabond.lien_ket_app import goc_app
+
+		d = _diem_giao(r.get("vgb_diem")) or {"ten": r.get("vgb_diem") or ""}
+		tieu_de, dong = soan_tin_tx_huy(ma, d.get("ten_ngan") or d.get("ten"), r, _snap(r), tu_may, goc_app() + "/ban-tai-quay")
+		kenh_zalo.bao_hoac_ghi_loi("viec", "ban_hang", tieu_de, dong,
+			khoa="weborder-tx-huy:%s:%s" % (ma, r.get("vgb_gsm_id") or ""), nguon=ma, ma_tin="bh_weborder_tx_huy")
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "don_quay: báo tài xế huỷ %s" % ma)
+
+
+MA_TIN_TX_HUY = "bh_weborder_tx_huy"
+# H8 loại 2: mỗi phút hỏi tối đa chừng này chuyến, mới nhất trước; chuyến gọi quá
+# SOAT_NGAY ngày không hỏi nữa (đơn treo cũ không chặn đơn mới).
+SOAT_TOI_DA = 20
+SOAT_NGAY = 2
+
+
+def soat_tai_xe():
+	"""v727, lịch mỗi phút: hỏi GreenSM trạng thái các chuyến đơn giao đang Đã gọi xe;
+	chuyến đã huỷ thì đơn về Đã xác nhận, chuông quầy kêu, tin Zalo nhóm cửa hàng.
+	Không có chuyến nào đang chạy thì dừng sau một câu đếm."""
+	from frappe.utils import add_days, now_datetime
+
+	ds = frappe.get_all(DT, filters={"vgb_kenh": KENH, "vgb_tt_quay": TT_GOI_XE, "vgb_gsm_id": ["is", "set"],
+		"creation": [">=", add_days(now_datetime(), -SOAT_NGAY)]}, fields=["name", "vgb_gsm_id"],
+		order_by="creation desc", limit_page_length=SOAT_TOI_DA)
+	if not ds:
+		return 0
+	from vagabond import greensm
+	from vagabond.lib import cfg
+
+	c = cfg()
+	if not greensm.co_khoa(c) or greensm.dang_thu(c):
+		return 0
+	huy = 0
+	for r in ds:
+		try:
+			kq = greensm.goi(c, "/orders/" + str(r["vgb_gsm_id"]), phuong_thuc="GET")
+			if not gsm_da_huy(((kq or {}).get("data") or {}).get("status")):
+				continue
+			if (_mot_luot(r["name"], _tx_huy_trong_khoa, r["name"], str(r["vgb_gsm_id"]), True) or {}).get("ok"):
+				huy += 1
+		except Exception:
+			frappe.db.rollback()
+			_ghi_loi_soat(r["name"])
+	return huy
+
+
+def _ghi_loi_soat(ten):
+	"""GreenSM lỗi kéo dài thì nhịp mỗi phút chỉ để một Error Log mỗi giờ cho mỗi đơn."""
+	from vagabond.lib import cache_get, cache_set
+
+	khoa = "vgb:weborder:soat-loi:%s" % ten
+	if cache_get(khoa):
+		return
+	cache_set(khoa, "1", 3600)
+	frappe.log_error(frappe.get_traceback()[-2000:], "don_quay: soát tài xế GreenSM %s" % ten)
 
 
 def gieo_khung_ma():

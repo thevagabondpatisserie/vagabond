@@ -43,7 +43,9 @@ BANG_HET = (
 def _du(**k):
 	d = {"ho_ten": "Phan Gia Huy", "sdt": "0900000318", "email": "giahuy@example.com", "bo_phan": "Giao hàng - VGB",
 		"truong_bo_phan": "Người phụ trách Giao hàng", "ngay_bat_dau": "2026-12-01", "luong_chinh_thuc": 7000000,
-		"ten_phu_cap": "Xe máy cá nhân", "phu_cap": 500000}
+		"ten_phu_cap": "Xe máy cá nhân", "phu_cap": 500000,
+		# v728: nơi làm, hình thức, phân loại vào email (dữ liệu giả).
+		"noi_lam": "Điểm bán Mẫu", "hinh_thuc": "Toàn thời gian", "phan_loai": "Chính thức"}
 	d.update(k)
 	return d
 
@@ -138,27 +140,27 @@ def _doi():
 		["ngay_bat_dau", "luong_chinh_thuc"])
 
 
-@ca("v699 email onboard: đúng 8 mục của tin nhắn tay, tiền có dấu chấm, bản cập nhật ghi rõ mục đổi")
+@ca("v699 email onboard: đủ mục (v728 thêm nơi làm, hình thức, phân loại: 11 mục), tiền có dấu chấm, bản cập nhật ghi rõ mục đổi")
 def _email():
 	p = dict(_du(ten_bo_phan="Giao hàng", ty_le_thu_viec=85.0, thang_thu_viec=2), het_thu_viec="2027-01-31")
 	td, than = ob.van_ban(p, {})
 	la("tiêu đề mặc định", td, "Onboard nhân viên mới: Phan Gia Huy, bắt đầu 01/12/2026")
 	dong = [d for d in than.split("\n") if re.match(r"^\d+\. ", d)]
-	la("đúng 8 mục, đúng thứ tự", [d.split(".")[0] for d in dong], [str(i) for i in range(1, 9)])
+	la("đúng 11 mục, đúng thứ tự", [d.split(".")[0] for d in dong], [str(i) for i in range(1, 12)])
 	dung("bộ phận hiện tên, không hiện mã", "Bộ phận: Giao hàng, trưởng bộ phận" in than and "- VGB" not in than)
 	dung("lương có dấu chấm và phụ cấp", "7.000.000 đ/tháng, phụ cấp xe máy cá nhân 500.000 đ/tháng" in than)
-	dung("thử việc 85%", "7. Lương thử việc: 85% lương chính thức" in than)
-	dung("thời gian thử việc tới ngày hết", "8. Thời gian thử việc: 2 tháng từ 01/12/2026, tới 31/01/2027" in than)
+	dung("thử việc 85%", "10. Lương thử việc: 85% lương chính thức" in than)
+	dung("thời gian thử việc tới ngày hết", "11. Thời gian thử việc: 2 tháng từ 01/12/2026, tới 31/01/2027" in than)
 	td2, than2 = ob.van_ban(p, {}, doi=["luong_chinh_thuc"], lan=2)
 	dung("bản cập nhật có dấu ở tiêu đề", td2.startswith("[Cập nhật lần 1] "))
 	dung("bản cập nhật nói mục đổi", "Bản cập nhật: đổi lương chính thức." in than2)
 	td3, _ = ob.van_ban(p, {"tieu_de_email": "Onboard {ho_ten} {sai_cho}"})
 	la("mẫu tiêu đề sai chỗ trống thì dùng mẫu sẵn", td3, td)
 	_, than4 = ob.van_ban(dict(p, thang_thu_viec=0), {})
-	dung("0 tháng ghi không thử việc", "8. Thời gian thử việc: không thử việc" in than4)
+	dung("0 tháng ghi không thử việc", "11. Thời gian thử việc: không thử việc" in than4)
 	html = ob.thu_html(td, than)
-	dung("thư đi qua khuôn chung và đủ 8 nhãn", all(n in html for n in ("Họ và tên", "Số điện thoại", "Email", "Bộ phận",
-		"Ngày bắt đầu tính lương", "Lương chính thức", "Lương thử việc", "Thời gian thử việc")))
+	dung("thư đi qua khuôn chung và đủ 11 nhãn", all(n in html for n in ("Họ và tên", "Số điện thoại", "Email", "Bộ phận",
+		"Nơi làm", "Hình thức làm việc", "Phân loại nhân viên", "Ngày bắt đầu tính lương", "Lương chính thức", "Lương thử việc", "Thời gian thử việc")))
 	dung("thoát HTML trong ô người gõ", "&lt;b&gt;" in ob.thu_html(td, ob.van_ban(dict(p, ho_ten="<b>A</b>"), {})[1]))
 
 

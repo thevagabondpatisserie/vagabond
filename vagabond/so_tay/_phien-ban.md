@@ -12,9 +12,16 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v728
+## v729
 - Trang từng bánh, từng ưu đãi, từng vị trí tuyển: Google đọc được, có tiêu đề riêng
 - Blog: viết, xem thử và đăng bài trong Biên tập web
+
+## v728
+- Tài xế GreenSM huỷ đơn giao: tìm tài xế mới
+- Khách xin xuất hoá đơn công ty khi đặt giao trên web
+- Lướt hàng chip lọc trên máy tính
+- Đề xuất onboard người mới và gửi Phòng Nhân sự
+- Chuyển lại tiền dư khi khách trả OnePay ở đơn cũ
 
 ## v727
 - Chuyển tiền trước, giám đốc duyệt sau: máy tự ghi nhận đã thanh toán
