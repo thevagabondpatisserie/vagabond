@@ -41,7 +41,8 @@ TREO_PHUT = 30  # "Đang gửi" quá 30 phút: lượt gọi đã chết
 TRUONG_MOI = {
 	DT: [
 		{"fieldname": "vgb_sec_zxn", "label": "Tin Zalo xác nhận đơn", "fieldtype": "Section Break",
-			"insert_after": "vgb_gsm_phi", "collapsible": 1},
+			# v727: sau hai ô tài xế huỷ của đơn giao quầy (don_quay.O_GSM_CU).
+			"insert_after": "vgb_gsm_cu", "collapsible": 1},
 		{"fieldname": O_TT, "label": "Tin xác nhận", "fieldtype": "Select",
 			"options": "\n" + "\n".join(TT), "insert_after": "vgb_sec_zxn", "read_only": 1, "no_copy": 1,
 			"in_standard_filter": 1,

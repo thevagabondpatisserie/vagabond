@@ -52,7 +52,9 @@ def _ung_vien(bp):
 def _du(bp, **k):
 	d = {"ho_ten": "Nguyễn Văn Thử", "sdt": "0900000111", "email": "thu@example.com", "bo_phan": bp,
 		"truong_bo_phan": "Người phụ trách thử", "ngay_bat_dau": "2026-12-01", "luong_chinh_thuc": 7000000,
-		"ten_phu_cap": "Xe máy cá nhân", "phu_cap": 500000}
+		"ten_phu_cap": "Xe máy cá nhân", "phu_cap": 500000,
+		# v728: nơi làm lấy đúng nơi làm của vị trí tuyển giả do _ung_vien tạo.
+		"noi_lam": "Bếp thử", "hinh_thuc": "Toàn thời gian", "phan_loai": "Chính thức"}
 	d.update(k)
 	return json.dumps(d)
 
@@ -198,6 +200,25 @@ def _quyen():
 		dung("tài khoản không mang vai Phòng Nhân sự phải bị chặn", False)
 	except frappe.ValidationError:
 		pass
+
+
+@ca("v728 onboard trên ERPNext thật: theo giờ lưu lương giờ và bỏ trống lương tháng; nơi làm ngoài danh sách bị chặn ở cửa lưu; Thực tập ở ô hình thức cũ thành phân loại")
+def _v728():
+	bp = _bo_phan()
+	uv = _ung_vien(bp)
+	ob.cai_dat_luu(json.dumps({"email_phong_nhan_su": "nhansu-thu@example.com"}))
+	try:
+		ob.luu(uv, _du(bp, noi_lam="Nơi không có thật KT728"), 0, 0)
+		dung("nơi làm lạ phải bị chặn", False)
+	except frappe.ValidationError:
+		pass
+	la("nơi làm lạ không tạo phiếu", frappe.db.count(ob.DT, {"ung_vien": uv}), 0)
+	r = ob.luu(uv, _du(bp, cach_tinh_luong="Theo giờ", luong_gio=30000, hinh_thuc="Thực tập", phan_loai=""), 0, 0)
+	g = frappe.db.get_value(ob.DT, r["ma"], ["cach_tinh_luong", "luong_gio", "luong_chinh_thuc", "hinh_thuc", "phan_loai", "noi_lam"], as_dict=True)
+	la("lưu đúng cách tính, lương giờ, lương tháng trống, phân loại", (g.cach_tinh_luong, float(g.luong_gio), float(g.luong_chinh_thuc or 0), g.hinh_thuc, g.phan_loai, g.noi_lam),
+		("Theo giờ", 30000.0, 0.0, "", "Thực tập", "Bếp thử"))
+	dung("email xem trước ghi lương giờ", "30.000 đ/giờ" in r["xem_truoc"]["than"])
+	la("chip nơi làm có nơi của vị trí", "Bếp thử" in r["lua_chon"]["noi_lam"], True)
 
 
 @ca("v699 xoá theo hạn lưu trên ERPNext thật: phiếu chưa được Phòng Nhân sự duyệt xoá lương và thông tin cá nhân")

@@ -89,7 +89,7 @@ SAU_48_DUOC_BOC = {"gvtManPhieu": "53-gia-von-tam.js",
 	# v703: gửi yêu cầu nhân sự ở 87, ghép bằng dat() vào ycKhoiPhuc, màn tự ghép lúc dựng.
 	"scrYc": "87-cham-cong.js",
 	# v730: phiếu Đề xuất món mới ở 95, ghép bằng dat() vào dxmKhoiPhuc, màn tự ghép lúc dựng.
-	"scrDxmPhieu": "95-de-xuat-mon.js"}
+	"scrDxmPhieu": "96-de-xuat-mon.js"}
 # Man ten giong man lap phieu nhung CO Y khong boc, kem ly do.
 MIEN = {
 	# v662: bài đăng mạng xã hội tạo bản nháp trên máy chủ ngay khi mở, tự lưu sau mỗi lần gõ (bai_dang.luu).
@@ -302,8 +302,10 @@ def _thu_tu():
 		"87-cham-cong.js", "88-duyet-ns.js", "89-xep-lich.js", "90-bang-cong.js", "91-cai-dat-cham-cong.js", "92-dang-ky-ca.js", "93-quyen-ns.js",
 		# v712: màn gom Cài đặt nhân sự và Báo cáo nhân sự chỉ đọc, không có form lập phiếu.
 		"94-nhan-su-them.js",
+		# v727: nút mũi tên, lăn và kéo chuột cho hàng chip lọc; không có màn, không có ô nhập.
+		"95-cuon-ngang.js",
 		# v730: Đề xuất món mới; phiếu scrDxmPhieu được bọc ở danh sách trên.
-		"95-de-xuat-mon.js"])
+		"96-de-xuat-mon.js"])
 	for t in _boc():
 		tep = [n for n, ma in CAC_PHAN.items() if re.search(r"^(?:async )?function %s\(" % t, ma, re.M)]
 		if t in SAU_48_DUOC_BOC:

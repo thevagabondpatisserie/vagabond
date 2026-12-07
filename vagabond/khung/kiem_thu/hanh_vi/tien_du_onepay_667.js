@@ -105,6 +105,25 @@ function la(nhan, a, b) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new
     var tao = x.goi.filter(function (c) { return c[0] === 'api' && c[1] === 'vagabond.hoan_tien.tao_tien_du'; });
     la('không có ô đơn cũ', 'don_cu' in tao[0][2], false);
   });
+  await ca('v728 khách đổi size ngay trên đơn: bảng chọn có Khách trả ngay trên đơn này ở đầu; chạm thì báo vì sao chưa dư, không hỏi lại máy chủ', async function () {
+    var x = dung(null, function (m, a) {
+      var r = mayChu(m, a); if (!a.don_cu) { r.goi_y_don_cu = []; r.chinh_don = 'Tiền OnePay của đơn 99001 chưa có trong bảng kê OnePay'; } return r;
+    }, function (items) { return items[0]; });
+    await x.g.hoanMoFormDu({ name: 'HDB-3' });
+    await nghi();
+    var s = x.goi.filter(function (c) { return c[0] === 'sheet'; });
+    la('lựa chọn đầu và ô gõ tay', s[0][2].map(function (i) { return i.label; }), ['Khách trả ngay trên đơn này', 'Gõ số đơn Pancake cũ']);
+    var b = x.goi.filter(function (c) { return c[0] === 'baoTin'; });
+    la('báo câu của máy chủ', [b.length, b[0][1]], [1, 'Tiền OnePay của đơn 99001 chưa có trong bảng kê OnePay']);
+    la('chỉ hỏi máy chủ một lần', x.goi.filter(function (c) { return c[0] === 'api'; }).length, 1);
+  });
+  await ca('v728 máy chủ cũ không trả câu chính đơn: bảng chọn như trước', async function () {
+    var x = dung(null, mayChu, function () { return null; });
+    await x.g.hoanMoFormDu({ name: 'HDB-4' });
+    await nghi();
+    var s = x.goi.filter(function (c) { return c[0] === 'sheet'; });
+    la('không có lựa chọn chính đơn', s[0][2].map(function (i) { return i.value; }), ['97615', '']);
+  });
   console.log(JSON.stringify(ket));
   process.exit(ket.hong ? 1 : 0);
 })();

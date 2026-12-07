@@ -171,7 +171,10 @@ function doTrongTrang(thamSo) {
     }
     if (!khuat && rc.top >= 0 && rc.bottom <= window.innerHeight && rc.left >= 0 && rc.right <= window.innerWidth) {
       var e = document.elementFromPoint(cx, cy);
-      if (e && e !== n && !n.contains(e) && !e.contains(n)) r.che.push(nhan(n) + ' bị ' + nhan(e) + ' che');
+      /* v727: nút ‹ › dính mép hàng chip (95-cuon-ngang.js) che chip đang lướt khuất mép của chính
+         hàng đó là đúng ý: bấm nút là chip lướt vào. Chỉ bỏ qua đúng trường hợp cùng hàng. */
+      var muiCungHang = e && e.classList && e.classList.contains('cn-mui') && e.parentElement && e.parentElement.contains(n);
+      if (e && e !== n && !n.contains(e) && !e.contains(n) && !muiCungHang) r.che.push(nhan(n) + ' bị ' + nhan(e) + ' che');
     }
   });
   function mau(s) {

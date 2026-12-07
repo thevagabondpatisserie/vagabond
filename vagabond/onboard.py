@@ -65,14 +65,24 @@ MAC_DINH = {
 }
 
 # Các ô vào email. Đổi một ô trong số này sau khi đã duyệt thì phiếu về Chờ duyệt.
-O_KHOA = ("ho_ten", "sdt", "email", "bo_phan", "truong_bo_phan", "ngay_bat_dau", "luong_chinh_thuc",
+O_KHOA = ("ho_ten", "sdt", "email", "bo_phan", "truong_bo_phan", "noi_lam", "hinh_thuc", "phan_loai",
+	"ngay_bat_dau", "cach_tinh_luong", "luong_chinh_thuc", "luong_gio",
 	"ten_phu_cap", "phu_cap", "ty_le_thu_viec", "thang_thu_viec")
 TEN_O = {
 	"ho_ten": "Họ và tên", "sdt": "Số điện thoại", "email": "Email", "bo_phan": "Bộ phận",
 	"truong_bo_phan": "Trưởng bộ phận", "ngay_bat_dau": "Ngày bắt đầu tính lương",
 	"luong_chinh_thuc": "Lương chính thức", "ten_phu_cap": "Tên phụ cấp", "phu_cap": "Phụ cấp",
 	"ty_le_thu_viec": "Lương thử việc", "thang_thu_viec": "Thời gian thử việc",
+	"noi_lam": "Nơi làm", "hinh_thuc": "Hình thức làm việc", "phan_loai": "Phân loại nhân viên",
+	"cach_tinh_luong": "Cách tính lương", "luong_gio": "Lương giờ",
 }
+
+# v728 (anh Việt 07/12/2026): cách tính lương, hình thức làm việc, phân loại nhân viên.
+THEO_THANG, THEO_GIO = "Theo tháng", "Theo giờ"
+CACH_TINH_LUONG = (THEO_THANG, THEO_GIO)
+HINH_THUC_LAM = ("Toàn thời gian", "Bán thời gian", "Thời vụ")
+PHAN_LOAI = ("Chính thức", "Thực tập")
+TOI_DA_LUONG_GIO = 10000000
 
 RE_EMAIL = re.compile(r"^[^@\s,;]+@[^@\s,;]+\.[^@\s,;]+$")
 TOI_DA_LUONG = 1000000000
@@ -210,8 +220,16 @@ def chuan_phieu(du_lieu, cai_dat, de_xuat=False):
 	cd = lay_cai_dat(cai_dat)
 	ra = {}
 	for k, toi_da in (("ho_ten", 140), ("sdt", 20), ("bo_phan", 140), ("truong_bo_phan", 140),
-			("ten_phu_cap", 140), ("noi_lam", 140), ("hinh_thuc", 60)):
+			("ten_phu_cap", 140), ("noi_lam", 140), ("hinh_thuc", 60), ("phan_loai", 60), ("cach_tinh_luong", 20)):
 		ra[k] = str(d.get(k) or "").strip()[:toi_da]
+	ra.update(nang_phan_loai(ra))
+	if ra["hinh_thuc"] and ra["hinh_thuc"] not in HINH_THUC_LAM:
+		return "Hình thức làm việc chọn một trong: %s." % ", ".join(HINH_THUC_LAM), {}
+	if ra["phan_loai"] and ra["phan_loai"] not in PHAN_LOAI:
+		return "Phân loại nhân viên chọn một trong: %s." % ", ".join(PHAN_LOAI), {}
+	if ra["cach_tinh_luong"] and ra["cach_tinh_luong"] not in CACH_TINH_LUONG:
+		return "Cách tính lương chọn Theo tháng hoặc Theo giờ.", {}
+	ra["cach_tinh_luong"] = cach_tinh(ra["cach_tinh_luong"])
 	ra["email"] = str(d.get("email") or "").strip().lower()
 	if ra["email"] and not RE_EMAIL.match(ra["email"]):
 		return "Email của người mới chưa đúng.", {}
@@ -219,11 +237,17 @@ def chuan_phieu(du_lieu, cai_dat, de_xuat=False):
 	if d.get("ngay_bat_dau") and not nbd:
 		return "Ngày bắt đầu tính lương chưa đúng.", {}
 	ra["ngay_bat_dau"] = str(nbd) if nbd else None
-	for k, ten in (("luong_chinh_thuc", "Lương chính thức"), ("phu_cap", "Phụ cấp")):
+	for k, ten, tran in (("luong_chinh_thuc", "Lương chính thức", TOI_DA_LUONG), ("phu_cap", "Phụ cấp", TOI_DA_LUONG),
+			("luong_gio", "Lương giờ", TOI_DA_LUONG_GIO)):
 		v = _so(d.get(k))
-		if v == "loi" or (v is not None and (v < 0 or v > TOI_DA_LUONG)):
+		if v == "loi" or (v is not None and (v < 0 or v > tran)):
 			return "%s chưa đúng." % ten, {}
 		ra[k] = v
+	# Một cách tính lương một ô số: ô của cách kia bỏ trống để email và đối chiếu không lẫn.
+	if ra["cach_tinh_luong"] == THEO_GIO:
+		ra["luong_chinh_thuc"] = None
+	else:
+		ra["luong_gio"] = None
 	tl = _so(d.get("ty_le_thu_viec"))
 	if tl is None:
 		tl = float(cd["ty_le_thu_viec"])
@@ -240,20 +264,41 @@ def chuan_phieu(du_lieu, cai_dat, de_xuat=False):
 	if ra["phu_cap"] and not ra["ten_phu_cap"]:
 		return "Ghi tên phụ cấp (ví dụ Xe máy cá nhân).", {}
 	if de_xuat:
-		thieu = [TEN_O[k] for k in ("ho_ten", "sdt", "email", "bo_phan", "truong_bo_phan", "ngay_bat_dau")
-			if not ra.get(k)]
-		if not ra.get("luong_chinh_thuc"):
+		thieu = [TEN_O[k] for k in ("ho_ten", "sdt", "email", "bo_phan", "truong_bo_phan", "noi_lam",
+			"hinh_thuc", "phan_loai", "ngay_bat_dau") if not ra.get(k)]
+		if ra["cach_tinh_luong"] == THEO_GIO and not ra.get("luong_gio"):
+			thieu.append("Lương giờ")
+		if ra["cach_tinh_luong"] == THEO_THANG and not ra.get("luong_chinh_thuc"):
 			thieu.append("Lương chính thức")
 		if thieu:
 			return "Còn thiếu: %s." % ", ".join(thieu), {}
 	return "", ra
 
 
+def cach_tinh(v):
+	"""THUẦN: cách tính lương của phiếu. Phiếu tạo trước v728 không có ô này: tính theo tháng
+	như mọi phiếu cũ (sổ mẫu lỗi loại 5)."""
+	v = str(v or "").strip()
+	return v if v in CACH_TINH_LUONG else THEO_THANG
+
+
+def nang_phan_loai(p):
+	"""THUẦN: phiếu và vị trí tuyển cũ ghi Thực tập vào ô hình thức. Từ v728 Thực tập là
+	phân loại nhân viên, hình thức chỉ còn Toàn thời gian, Bán thời gian, Thời vụ."""
+	ht = str(p.get("hinh_thuc") or "").strip()
+	pl = str(p.get("phan_loai") or "").strip()
+	if ht == "Thực tập":
+		return {"hinh_thuc": "", "phan_loai": pl or "Thực tập"}
+	return {"hinh_thuc": ht, "phan_loai": pl}
+
+
 def doi_khoa(cu, moi):
 	"""THUẦN: các ô vào email đã đổi giữa hai bản. So theo giá trị chuẩn hoá: 7000000
 	và 7000000.0 là một; ngày so theo chuỗi YYYY-MM-DD."""
 	def chuan(k, v):
-		if k in ("luong_chinh_thuc", "phu_cap", "ty_le_thu_viec"):
+		if k == "cach_tinh_luong":
+			return cach_tinh(v)
+		if k in ("luong_chinh_thuc", "phu_cap", "ty_le_thu_viec", "luong_gio"):
 			try:
 				return round(float(v or 0), 2)
 			except (TypeError, ValueError):
@@ -266,7 +311,9 @@ def doi_khoa(cu, moi):
 		if k == "ngay_bat_dau":
 			return str(v or "")[:10]
 		return str(v or "").strip()
-	cu, moi = cu or {}, moi or {}
+	cu, moi = dict(cu or {}), dict(moi or {})
+	cu.update(nang_phan_loai(cu))
+	moi.update(nang_phan_loai(moi))
 	return [k for k in O_KHOA if chuan(k, cu.get(k)) != chuan(k, moi.get(k))]
 
 
@@ -352,7 +399,8 @@ def _so_dep(v):
 
 
 def van_ban(p, cai_dat, doi=None, lan=1):
-	"""THUẦN: tiêu đề và thân email onboard, đúng 8 mục của tin nhắn tay hiện nay.
+	"""THUẦN: tiêu đề và thân email onboard: 8 mục của tin nhắn tay cũ, từ v728 thêm nơi làm,
+	hình thức làm việc, phân loại nhân viên và cách tính lương (11 mục).
 	Bản gửi lại (lan > 1) ghi rõ mục nào đổi. Trả (tiêu đề, thân chữ thường)."""
 	cd = lay_cai_dat(cai_dat)
 	try:
@@ -362,20 +410,25 @@ def van_ban(p, cai_dat, doi=None, lan=1):
 		td = MAC_DINH["tieu_de_email"].format(ho_ten=p.get("ho_ten") or "", ngay_bat_dau=_dmy(p.get("ngay_bat_dau")))
 	if lan > 1:
 		td = "[Cập nhật lần %d] %s" % (lan - 1, td)
-	luong = _tien(p.get("luong_chinh_thuc")) + "/tháng"
+	theo_gio = cach_tinh(p.get("cach_tinh_luong")) == THEO_GIO
+	luong = (_tien(p.get("luong_gio")) + "/giờ, tính theo giờ công") if theo_gio else (_tien(p.get("luong_chinh_thuc")) + "/tháng")
 	if float(p.get("phu_cap") or 0) > 0:
 		luong += ", phụ cấp %s %s/tháng" % ((p.get("ten_phu_cap") or "").lower(), _tien(p.get("phu_cap")))
 	th = int(p.get("thang_thu_viec") or 0)
+	pl = nang_phan_loai(p)
 	dong = [
 		"1. Họ và tên: %s" % (p.get("ho_ten") or ""),
 		"2. Số điện thoại: %s" % (p.get("sdt") or ""),
 		"3. Email: %s" % (p.get("email") or ""),
 		"4. Bộ phận: %s, trưởng bộ phận: %s" % (p.get("ten_bo_phan") or p.get("bo_phan") or "", p.get("truong_bo_phan") or ""),
-		"5. Ngày bắt đầu tính lương: %s" % _dmy(p.get("ngay_bat_dau")),
-		"6. Lương chính thức: %s" % luong,
-		"7. Lương thử việc: %s%% lương chính thức" % _so_dep(p.get("ty_le_thu_viec")),
-		("8. Thời gian thử việc: %d tháng từ %s, tới %s" % (th, _dmy(p.get("ngay_bat_dau")), _dmy(p.get("het_thu_viec"))))
-			if th else "8. Thời gian thử việc: không thử việc",
+		"5. Nơi làm: %s" % (p.get("noi_lam") or ""),
+		"6. Hình thức làm việc: %s" % (pl["hinh_thuc"] or ""),
+		"7. Phân loại nhân viên: %s" % (pl["phan_loai"] or ""),
+		"8. Ngày bắt đầu tính lương: %s" % _dmy(p.get("ngay_bat_dau")),
+		"9. Lương chính thức: %s" % luong,
+		"10. Lương thử việc: %s%% lương chính thức" % _so_dep(p.get("ty_le_thu_viec")),
+		("11. Thời gian thử việc: %d tháng từ %s, tới %s" % (th, _dmy(p.get("ngay_bat_dau")), _dmy(p.get("het_thu_viec"))))
+			if th else "11. Thời gian thử việc: không thử việc",
 	]
 	dau = [str(cd["loi_mo_dau"] or "").strip()] if str(cd["loi_mo_dau"] or "").strip() else []
 	if lan > 1 and doi:
@@ -428,7 +481,7 @@ def an_danh():
 	"""THUẦN: ghi đè khi hồ sơ ứng viên tới hạn xoá thông tin (tuyen_dung.xoa_het_han).
 	Phiếu chưa được Phòng Nhân sự duyệt không giữ thông tin cá nhân hay lương."""
 	return {"ho_ten": "Hồ sơ đã xoá theo hạn lưu", "sdt": "", "email": "", "truong_bo_phan": "",
-		"luong_chinh_thuc": 0, "phu_cap": 0, "ten_phu_cap": "", "noi_dung_gui": "", "ly_do_tra_lai": "",
+		"luong_chinh_thuc": 0, "luong_gio": 0, "phu_cap": 0, "ten_phu_cap": "", "noi_dung_gui": "", "ly_do_tra_lai": "",
 		"da_an_danh": 1}
 
 
@@ -523,8 +576,9 @@ def _dien_san(ung_vien):
 	vt = vt or {}
 	cd = _cai_dat()
 	return {"ho_ten": uv.get("ho_ten") or "", "sdt": uv.get("sdt") or "", "email": uv.get("email") or "",
-		"bo_phan": vt.get("bo_phan") or "", "ten_bo_phan": _ten_bp(vt.get("bo_phan")), "truong_bo_phan": "", "noi_lam": vt.get("noi_lam") or "", "hinh_thuc": vt.get("hinh_thuc") or "",
-		"ngay_bat_dau": None, "luong_chinh_thuc": None, "ten_phu_cap": "", "phu_cap": None,
+		"bo_phan": vt.get("bo_phan") or "", "ten_bo_phan": _ten_bp(vt.get("bo_phan")), "truong_bo_phan": "", "noi_lam": vt.get("noi_lam") or "",
+		"hinh_thuc": nang_phan_loai(vt)["hinh_thuc"] or "", "phan_loai": nang_phan_loai(vt)["phan_loai"] or "Chính thức",
+		"ngay_bat_dau": None, "cach_tinh_luong": THEO_THANG, "luong_chinh_thuc": None, "luong_gio": None, "ten_phu_cap": "", "phu_cap": None,
 		"ty_le_thu_viec": float(cd["ty_le_thu_viec"]), "thang_thu_viec": int(cd["thang_thu_viec"]),
 		"het_thu_viec": None, "ten_vi_tri": uv.get("ten_vi_tri") or ""}
 
@@ -558,7 +612,9 @@ def _cho_man(doc=None, ung_vien=None):
 	co_td = _co_tuyen_dung()
 	co_tk = bool(cd["tai_khoan_phong_nhan_su"])
 	tt = doc.trang_thai if doc else ""
-	p = {k: (doc.get(k) if doc else None) for k in O_KHOA + ("ten_bo_phan", "noi_lam", "hinh_thuc", "het_thu_viec")} if doc else _dien_san(ung_vien)
+	p = {k: (doc.get(k) if doc else None) for k in O_KHOA + ("ten_bo_phan", "het_thu_viec")} if doc else _dien_san(ung_vien)
+	p.update(nang_phan_loai(p))
+	p["cach_tinh_luong"] = cach_tinh(p.get("cach_tinh_luong"))
 	for k in ("ngay_bat_dau", "het_thu_viec"):
 		if p.get(k):
 			p[k] = str(p[k])[:10]
@@ -579,7 +635,39 @@ def _cho_man(doc=None, ung_vien=None):
 		"nhat_ky": [{"luc": str(x.luc or "")[:16], "nguoi": x.nguoi, "viec": x.viec, "ghi_chu": x.ghi_chu or ""}
 			for x in (doc.nhat_ky if doc else [])],
 		"ho_so": _ho_so_tom_tat(doc),
+		"lua_chon": {"cach_tinh_luong": list(CACH_TINH_LUONG), "hinh_thuc": list(HINH_THUC_LAM),
+			"phan_loai": list(PHAN_LOAI), "noi_lam": ds_noi_lam(_noi_lam_mau(), p.get("noi_lam"))},
 	}
+
+
+def ds_noi_lam(mau, hien_tai=None):
+	"""THUẦN: chip nơi làm: các điểm bán có quầy và xưởng (cùng nguồn màn Vị trí tuyển),
+	cộng nơi làm đang ghi trên phiếu hay vị trí nếu không nằm trong danh sách."""
+	ra = [str(x).strip() for x in (mau or []) if str(x or "").strip()]
+	ht = str(hien_tai or "").strip()
+	if ht and ht not in ra:
+		ra.append(ht)
+	return ra
+
+
+def _noi_lam_mau():
+	from vagabond.tuyen_dung import _noi_lam_mau as mau
+	return mau()
+
+
+def _kiem_noi_lam(noi_lam, ung_vien, doc):
+	"""Nơi làm người dùng chọn phải là nơi trong danh sách chip (sổ mẫu lỗi loại 12): điểm
+	bán, xưởng, hoặc nơi đang ghi trên vị trí tuyển của ứng viên hay trên phiếu."""
+	if not noi_lam:
+		return
+	duoc = set(_noi_lam_mau())
+	vi_tri = frappe.db.get_value(UV, ung_vien, "vi_tri")
+	if vi_tri:
+		duoc.add(str(frappe.db.get_value(VT, vi_tri, "noi_lam") or "").strip())
+	if doc:
+		duoc.add(str(doc.get("noi_lam") or "").strip())
+	if noi_lam not in duoc:
+		frappe.throw("Nơi làm %s không có trong danh sách điểm làm. Chọn lại nơi làm." % noi_lam)
 
 
 def _ho_so_tom_tat(doc):
@@ -629,6 +717,7 @@ def luu(ung_vien=None, du_lieu=None, ban_luu=None, de_xuat=0):
 	if loi:
 		frappe.throw(loi)
 	_kiem_bo_phan(gt.get("bo_phan"))
+	_kiem_noi_lam(gt.get("noi_lam"), ung_vien, doc)
 	gt["ten_bo_phan"] = _ten_bp(gt.get("bo_phan"))
 	if doc:
 		# v701 Codex #635: hồ sơ nhân sự đã gửi duyệt bằng email cũ thì không nhận đổi email.
