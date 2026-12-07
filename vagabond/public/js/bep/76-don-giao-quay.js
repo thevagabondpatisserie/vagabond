@@ -28,7 +28,8 @@ function dqTien(n) { return (n === null || n === undefined) ? 'chưa rõ' : mone
 function dqViec(x) {
   if (x.tt === 'Chờ quầy xác nhận') return ['xac_nhan', 'tu_choi'];
   if (x.tt === 'Đã xác nhận') return x.tu_lay ? ['xong'] : ['goi_xe', 'xong'];
-  if (x.tt === 'Đã gọi xe') return ['xong'];
+  /* v727: tài xế huỷ mà máy chưa thấy (tài xế gọi báo) thì quầy tự bấm. */
+  if (x.tt === 'Đã gọi xe') return ['tx_huy', 'xong'];
   return [];
 }
 /* THUẦN: chữ thường bỏ dấu để tìm (gõ "lan" ra "Lân", "le loi" ra "Lê Lợi"). */
@@ -82,7 +83,8 @@ async function scrDonGiaoQuay(diem) {
 }
 
 function dqThe(x) {
-  var m = DQ_MAU[x.tt] || ['#f6f8fc', '#4a5061', x.tt];
+  /* v727 (Felix 07/12/2026): tài xế GreenSM huỷ chuyến: chip đỏ, nút Tìm tài xế mới. */
+  var m = x.tx_huy ? ['#fdecec', '#9b1c1c', 'Tài xế đã huỷ'] : (DQ_MAU[x.tt] || ['#f6f8fc', '#4a5061', x.tt]);
   var mon = (x.mon || []).map(function (d) {
     return '<div style="display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.45;margin:3px 0">' + anhMon(d.anh) +
       '<b style="flex:none;min-width:26px">' + d.sl + '×</b><span style="min-width:0">' + h(d.ten) +
@@ -91,16 +93,23 @@ function dqThe(x) {
   var nut = dqViec(x).map(function (v) {
     if (v === 'xac_nhan') return '<button class="btn" data-dqxn="' + h(x.ma) + '" style="flex:1;min-height:48px">Xác nhận</button>';
     if (v === 'tu_choi') return '<button class="btn gh" data-dqtc="' + h(x.ma) + '" style="flex:1;min-height:48px">Từ chối</button>';
-    if (v === 'goi_xe') return '<button class="btn" data-dqxe="' + h(x.ma) + '" style="flex:1;min-height:48px">Gọi xe GreenSM</button>';
+    if (v === 'goi_xe') return '<button class="btn" data-dqxe="' + h(x.ma) + '" style="flex:1;min-height:48px">' + (x.tx_huy ? 'Tìm tài xế mới' : 'Gọi xe GreenSM') + '</button>';
+    if (v === 'tx_huy') return '<button class="btn gh" data-dqtxhuy="' + h(x.ma) + '" data-dqgsm="' + h(x.gsm || '') + '" style="flex:1;min-height:48px">Tài xế báo huỷ</button>';
     return '<button class="btn gh" data-dqxong="' + h(x.ma) + '" style="flex:1;min-height:48px">Đã giao xong</button>';
   }).join('');
-  return '<div class="card" data-dq="' + h(x.ma) + '" style="padding:12px 13px;margin-bottom:10px">' +
+  return '<div class="card" data-dq="' + h(x.ma) + '" style="padding:12px 13px;margin-bottom:10px' + (x.tx_huy ? ';border:1.5px solid #fca5a5' : '') + '">' +
     '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="flex:1;font-size:15.5px;min-width:0;overflow-wrap:anywhere">' + h(x.ten) + ' · ' + h(x.ma) + '</b>' +
     '<span style="flex:none;background:' + m[0] + ';color:' + m[1] + ';font-weight:700;font-size:13px;border-radius:999px;padding:4px 10px">' + h(m[2]) + '</span></div>' +
     '<div style="font-size:13.5px;color:#4a5061;line-height:1.5;margin-bottom:6px">' + (x.tu_lay ? 'Khách tự lấy tại quầy' : 'Giao tới: ' + h(x.dia_chi)) +
     ' · <a href="tel:' + h(x.sdt) + '" style="color:#0B7C93">' + h(x.sdt) + '</a> · đặt lúc ' + h(String(x.luc).slice(11, 16)) +
-    (x.hen ? ' · hẹn ' + x.hen + ' phút' : '') + '</div>' + mon +
+    (x.hen ? ' · hẹn ' + x.hen + ' phút' : '') + '</div>' +
+    (x.tx_huy ? '<div data-dqtxbao="1" style="font-size:13.5px;color:#9b1c1c;background:#fdecec;border-radius:8px;padding:7px 10px;margin-bottom:6px;line-height:1.45">' +
+      'Tài xế GreenSM đã huỷ chuyến. Bấm Tìm tài xế mới để gọi xe khác.</div>' : '') + mon +
     (x.ghi_chu ? '<div style="font-size:13px;color:#93370d;background:#fef0c7;border-radius:8px;padding:6px 9px;margin-top:6px">' + h(x.ghi_chu) + '</div>' : '') +
+    /* v727 (Felix 07/12/2026): khách xin hoá đơn công ty trên web; phiếu tạm tính đã mang sẵn. */
+    (x.xhd ? '<div data-dqxhd="1" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;line-height:1.45;margin-top:6px">' +
+      '<span style="flex:none;background:#E4F9FD;color:#0B7C93;font-weight:700;font-size:13px;border-radius:999px;padding:4px 10px">Xuất HĐ công ty</span>' +
+      '<span style="min-width:0;overflow-wrap:anywhere">' + h(x.xhd.ten) + ' · MST ' + h(x.xhd.mst) + '</span></div>' : '') +
     '<div style="font-size:13.5px;margin-top:8px;line-height:1.5">Đã trả ' + dqTien(x.da_thu) + ' qua ' + h(x.cach_thu || 'chuyển khoản') +
     (x.tu_lay ? '' : ' · phí giao ' + (x.mien_phi ? 'miễn phí' : dqTien(x.phi))) + (x.giam ? ' · giảm ' + dqTien(x.giam) : '') + '</div>' +
     (x.gsm_link ? '<div style="margin-top:6px"><a href="' + h(x.gsm_link) + '" target="_blank" rel="noopener" style="color:#0B7C93;font-weight:700;font-size:14px;display:inline-flex;align-items:center;min-height:44px">Theo dõi tài xế ↗</a></div>' : '') +
@@ -222,6 +231,11 @@ async function dqBam(e) {
     var ma3 = x.getAttribute('data-dqxong');
     if (!(await confirmSheet('Đã giao xong', 'Khách đã nhận đơn ' + ma3 + '.', 'Đã giao xong'))) return;
     return dqGoi('xong', { ma: ma3 }, 'Đã ghi đã giao.');
+  }
+  if ((x = e.target.closest('[data-dqtxhuy]'))) {
+    var ma5 = x.getAttribute('data-dqtxhuy'), gsm5 = x.getAttribute('data-dqgsm') || '';
+    if (!(await confirmSheet('Tài xế báo huỷ', 'Đơn ' + ma5 + ' về Đang làm để Tìm tài xế mới. Kiểm trên app GreenSM chuyến cũ đã huỷ hẳn, tránh hai xe cùng tới.', 'Tài xế đã huỷ', true))) return;
+    return dqGoi('tai_xe_huy', { ma: ma5, gsm: gsm5 }, 'Đã ghi tài xế huỷ. Bấm Tìm tài xế mới trên thẻ đơn.');
   }
   if ((x = e.target.closest('[data-dqxe]'))) {
     var ma4 = x.getAttribute('data-dqxe');

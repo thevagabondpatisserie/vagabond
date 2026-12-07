@@ -3,7 +3,7 @@
  "name": "Vagabond Onboard",
  "module": "Vagabond",
  "engine": "InnoDB",
- "modified": "2026-11-28 23:00:00.000000",
+ "modified": "2026-12-07 14:00:00.000000",
  "autoname": "OB-.YY.-.MM.-.####",
  "track_changes": 1,
  "title_field": "ho_ten",
@@ -78,13 +78,20 @@
   {
    "fieldname": "noi_lam",
    "fieldtype": "Data",
-   "label": "Điểm làm",
+   "label": "Nơi làm",
    "read_only": 1
   },
   {
    "fieldname": "hinh_thuc",
    "fieldtype": "Data",
-   "label": "Loại nhân viên",
+   "label": "Hình thức làm việc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "phan_loai",
+   "fieldtype": "Select",
+   "label": "Phân loại nhân viên",
+   "options": "\nChính thức\nThực tập",
    "read_only": 1
   },
   {
@@ -99,9 +106,22 @@
    "label": "Lương"
   },
   {
+   "fieldname": "cach_tinh_luong",
+   "fieldtype": "Select",
+   "label": "Cách tính lương",
+   "options": "\nTheo tháng\nTheo giờ",
+   "read_only": 1
+  },
+  {
    "fieldname": "luong_chinh_thuc",
    "fieldtype": "Currency",
    "label": "Lương chính thức (đ/tháng)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "luong_gio",
+   "fieldtype": "Currency",
+   "label": "Lương giờ (đ/giờ)",
    "read_only": 1
   },
   {
@@ -344,9 +364,12 @@
   "truong_bo_phan",
   "noi_lam",
   "hinh_thuc",
+  "phan_loai",
   "ngay_bat_dau",
   "sec_luong",
+  "cach_tinh_luong",
   "luong_chinh_thuc",
+  "luong_gio",
   "ten_phu_cap",
   "phu_cap",
   "ty_le_thu_viec",

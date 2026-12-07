@@ -7644,6 +7644,12 @@
     "mac_dinh": "Quý khách điền tên.",
     "nhieu_dong": false
   },
+  "web_giao_thieu_cty": {
+    "ten": "Đặt giao: thiếu tên công ty khi xin hoá đơn",
+    "nhom": "dat_banh",
+    "mac_dinh": "Quý khách điền tên công ty để xuất hoá đơn.",
+    "nhieu_dong": false
+  },
   "web_giao_chua_gia": {
     "ten": "Đặt giao: Chưa báo được tổng tiền. Quý khách thử lại sau ít phút.",
     "nhom": "dat_banh",

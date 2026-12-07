@@ -1257,7 +1257,9 @@ def dem_cho(diem=None):
 
 	# v662: số đơn giao của quầy đã trả tiền chờ xác nhận, cho dải chờ trên mọi màn.
 	return {"so": len(the), "ds": the, "ly_do": list(LY_DO_TU_CHOI), "tro_giup": _tro_giup_cho(d, bay),
-		"web": don_quay.dem_cho(d["ma"])}
+		"web": don_quay.dem_cho(d["ma"]),
+		# v727: đơn giao tài xế GreenSM đã huỷ, chờ quầy Tìm tài xế mới.
+		"web_huy": don_quay.dem_tx_huy(d["ma"])}
 
 
 def _tro_giup_cho(d, bay):
