@@ -2232,3 +2232,30 @@ Trong phiếu, chạm ô Mẫu lời chúc, chọn dòng Thêm mẫu lời chúc
 - Thẻ viền đỏ nghĩa là phiếu chưa có số điện thoại nào để gọi khi giao.
 - Trên thẻ và trong phiếu, ô Khách của ai và Người làm hiện họ tên.
 - Tặng lẻ hằng ngày, đền bù cho khách: vẫn lập đơn tại quầy và chọn Hàng tặng như cũ, không cần mở đợt.
+
+## Đề xuất món mới và Kế toán tạo mã
+Từ khoá: món mới, tạo code, tạo mã món, code món mới, đề xuất món, BANU, nhóm Zalo tạo code
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Đề xuất món mới | [[Gửi Kế toán tạo mã]] |
+| Kế toán | Việc cần làm, dòng Món mới chờ mã | [[Duyệt và tạo mã]] |
+
+Thay nhóm Zalo "Tạo code món mới".
+
+**Người đề xuất**
+1. Bán hàng, mục Menu (hoặc Sản xuất, Khách hàng & Marketing), bấm ô [[Đề xuất món mới]], rồi [[＋ Đề xuất món mới]].
+2. Chụp ảnh, gõ tên, chọn Nhóm món, ghi quy cách nếu có.
+3. Ghi giá bán, chưa chắc thì bấm [[Dùng giá gợi ý]]. Ghi thành phần, bấm [[Gửi Kế toán tạo mã]].
+
+**Kế toán**
+1. Việc cần làm, chạm dòng Món mới chờ mã. Đổi nhóm nếu cần, xem Mã dự kiến.
+2. Bấm [[Duyệt và tạo mã]]: hệ thống cấp mã, đặt giá, gắn ảnh, báo Zalo.
+3. Bấm [[Đồng bộ mã này sang Pancake]], rồi [[Đưa lên web]] nếu bán trên web.
+4. Sai giá hay thiếu thông tin thì bấm [[Trả lại người đề xuất]] và ghi lý do.
+
+**Lưu ý**
+- Giá do người đề xuất chốt; Kế toán không sửa giá, sai thì Trả lại.
+- Báo "Đã có mã": dùng mã cũ, chắc là món khác thì bấm Vẫn tạo mã mới.
+- Nhóm chưa có tiền tố: Kế toán điền ô Tiền tố mã (2 đến 6 chữ in hoa) một lần.
+- Tin Zalo cho Bán hàng, Marketing không ghi giá; giá xem trên màn Đề xuất món mới.

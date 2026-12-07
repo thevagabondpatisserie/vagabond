@@ -324,6 +324,12 @@ def tim_trung(ten=None, quy_cach=None, nhom=None, loai=None, so_dong=8):
 	phieu nhap kho va lich su ban hang da tro toi.
 	"""
 	_kiem_quyen()
+	return _tim_trung(ten=ten, quy_cach=quy_cach, nhom=nhom, loai=loai, so_dong=so_dong)
+
+
+def _tim_trung(ten=None, quy_cach=None, nhom=None, loai=None, so_dong=8):
+	"""Than cua tim_trung, khong kiem cong ban hang: v730 de_xuat_mon goi cho
+	moi tai khoan (anh Viet 07/12/2026: ai cung gui de xuat mon moi duoc)."""
 	day_du = _ten_day_du(_loai(loai), ten, quy_cach)
 	goc = chuan_ten(day_du)
 	if len(goc) < 3:
@@ -395,7 +401,32 @@ def tao(
 	_kiem_quyen()
 	if not _duoc_tao():
 		frappe.throw("Chỉ kế toán, thu mua hoặc giám đốc mới mở được mã hàng mới.")
+	kq = mo_ma(nhom=nhom, loai=loai, ten=ten, quy_cach=quy_cach, gia_ban=gia_ban, bep=bep, mo_ta=mo_ta,
+		dvt=dvt, tien_to=tien_to, bo_qua_trung=bo_qua_trung, gia_diem=gia_diem)
+	frappe.db.commit()
+	return kq
 
+
+def mo_ma(
+	nhom=None,
+	loai=None,
+	ten=None,
+	quy_cach=None,
+	gia_ban=None,
+	bep=None,
+	mo_ta=None,
+	dvt=None,
+	tien_to=None,
+	bo_qua_trung=0,
+	gia_diem=None,
+	anh=None,
+):
+	"""Than mo mot ma hang moi, MOT nguon cho moi duong cap ma thanh pham.
+
+	Khong kiem vai va khong commit: noi goi tu kiem vai cua minh (tao o tren:
+	ke toan, thu mua, giam doc; v730 de_xuat_mon.duyet: Ke toan duyet de xuat
+	mon moi) va de giao dich cua minh quyet. anh (v730): anh mon nguoi de xuat
+	da tai len, gan vao o image cua ma."""
 	nhom = str(nhom or "").strip()
 	if not nhom:
 		frappe.throw("Chưa chọn nhóm món.")
@@ -415,7 +446,7 @@ def tao(
 	day_du = _ten_day_du(l, ten, qc)
 
 	if not cint(bo_qua_trung):
-		trung = [t for t in tim_trung(ten=ten, quy_cach=qc, nhom=nhom, loai=loai) if t["muc"] >= 3]
+		trung = [t for t in _tim_trung(ten=ten, quy_cach=qc, nhom=nhom, loai=loai) if t["muc"] >= 3]
 		if trung:
 			frappe.throw(
 				"Đã có mã %s tên \"%s\" (nhóm %s). Dùng lại mã đó, hoặc bấm Tạo "
@@ -479,11 +510,12 @@ def tao(
 		doc.standard_rate = flt(gia_ban)
 	if bep and _co_truong("Item", "custom_bep_phu_trach"):
 		doc.set("custom_bep_phu_trach", bep)
+	if anh:
+		doc.image = str(anh).strip()
 	doc.flags.ignore_permissions = True
 	doc.insert()
 	for d_diem, g in gia_rieng.values():
 		diem_ban.dat_gia_diem(d_diem, doc.name, g)
-	frappe.db.commit()
 	if doc.name != ma:
 		# Khong im lang: ma tren man hinh va ma trong kho phai la mot.
 		frappe.msgprint(
