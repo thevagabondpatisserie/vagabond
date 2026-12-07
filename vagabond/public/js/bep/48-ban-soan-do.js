@@ -891,7 +891,7 @@ sdKhai('de_xuat_ct', 'scrDxSua', {
   tieuDe: sdTieuDe('#dxTen', 'ten_banh'),
   luu: ['vagabond.de_xuat_cong_thuc.luu', 'vagabond.de_xuat_cong_thuc.gui']
 });
-/* v730: Đề xuất món mới (96-de-xuat-mon.js, sau 48). Phiếu nằm ở DXM.f; dat() để
+/* v732: Đề xuất món mới (96-de-xuat-mon.js, sau 48). Phiếu nằm ở DXM.f; dat() để
    vào dxmKhoiPhuc, màn tự ghép lúc dựng. Chỉ giữ nháp khi phiếu còn sửa được (mới,
    hoặc bị Trả lại). Gửi Kế toán thành công là xong nháp trên máy. */
 sdKhai('de_xuat_mon', 'scrDxmPhieu', {

@@ -221,8 +221,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_mo_ho_so_714,
 	# v727 giám đốc duyệt hồ sơ APP đã chuyển tiền thì tự ghi nhận Đã thanh toán (anh Việt 07/12/2026).
 	thu_tu_ghi_nhan_727,
-	# v730 đề xuất món mới, Kế toán duyệt là máy cấp mã (anh Việt 07/12/2026).
-	thu_de_xuat_mon_730,
+	# v732 đề xuất món mới, Kế toán duyệt là máy cấp mã (anh Việt 07/12/2026).
+	thu_de_xuat_mon_732,
 	thu_tang_qua_v714,
 	thu_tim_cai_dat_721,
 	thu_diem_ban_631,
@@ -403,6 +403,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_chon_tien_ve_673, thu_can_tru_phi_673,
 	# v726 tin Zalo Báo điểm Club đang có; mẫu nhắc điểm đủ tham số ma_khach.
 	thu_zalo_bao_diem_726,
+	# v731 màu bánh Candle trên web (máy chủ chốt dòng màu) và lịch sử đơn thành viên đọc từ hoá đơn.
+	thu_mau_banh_731,
 )
 
 

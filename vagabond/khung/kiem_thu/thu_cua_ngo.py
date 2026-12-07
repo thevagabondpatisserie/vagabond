@@ -117,7 +117,7 @@ CUA_NGO = {
 	"zalo_kich_ban.py": ["ds_kich_ban", "luu_kich_ban", "kiem_mau_zalo", "ds_tin", "gui_thu"],
 	# v621: trang thành viên. Mọi hàm mở cho khách vãng lai, tự xác thực bằng
 	# cookie phiên OTP; luu_ho_so, doi_anh, nhan_qua chỉ sửa hồ sơ của số đã xác thực.
-	"thanh_vien.py": ["san_sang", "gui_ma", "xac_thuc", "thoat", "toi", "the_le", "luu_ho_so", "doi_anh", "nhan_qua", "cap_vi_tv"],
+	"thanh_vien.py": ["san_sang", "gui_ma", "xac_thuc", "thoat", "toi", "don_them", "the_le", "luu_ho_so", "doi_anh", "nhan_qua", "cap_vi_tv"],
 	# v614 phân hệ Khách hàng (CRM), 58-crm.js.
 	"crm.py": ["dong_y_cua", "ghi_dong_y", "dat_khong_quang_cao", "so_dong_y", "ho_so_crm", "ghi_lien_he", "nhom_khach", "ds_khach_loc", "luu_bo_loc", "an_bo_loc", "ds_chien_dich", "doc_chien_dich", "luu_chien_dich", "duyet_kich_ban", "chot_chien_dich", "ket_thuc_chien_dich", "ds_sales", "ds_ctkm_ma", "tong_quan", "ds_goi_cua_toi", "ghi_ket_qua", "hieu_qua_chien_dich"],
 	# #296: chốt cả danh sách để cửa Lưu đơn không mất whitelist.
@@ -416,7 +416,7 @@ CUA_NGO = {
 	"cong_thuc.py": ["bo_nhap", "chi_tiet", "danh_sach", "dieu_chinh",
 		"ghi_so", "lich_su", "nhat_ky", "ban_da_xoa", "sua_nhap", "tao_moi", "xuat_excel"],
 	# v656 (anh Việt 13/11): phiếu đề xuất công thức, bếp gửi, Khải lên mã.
-	# v730 (anh Việt 07/12): đề xuất món mới, mọi tài khoản gửi, Kế toán duyệt là máy cấp mã.
+	# v732 (anh Việt 07/12): đề xuất món mới, mọi tài khoản gửi, Kế toán duyệt là máy cấp mã.
 	"de_xuat_mon.py": ["cai_dat", "chi_tiet", "danh_sach", "duyet", "goi_y", "gui", "huy", "ma_du_kien", "tra_lai"],
 	"de_xuat_cong_thuc.py": ["chi_tiet", "danh_sach", "duyet_dieu_chinh", "ghi_so_tat_ca", "gia_ma", "goi_y_ma", "goi_y_size_dong",
 		"gui", "huy", "luu", "tao_nhap", "tra_lai", "tu_cong_thuc"],

@@ -1,8 +1,8 @@
-/* v730: chụp và đo màn Đề xuất món mới (danh sách, phiếu mới, Kế toán duyệt, đã có mã,
+/* v732: chụp và đo màn Đề xuất món mới (danh sách, phiếu mới, Kế toán duyệt, đã có mã,
  * trả lại, đổi nhóm) trên Chromium 390x844. Chạy ĐÚNG app_bep.js đã ghép, API giả lập,
  * dữ liệu giả. Đo: không cuộn ngang, nút và ô cao từ 44 điểm, chữ từ 13 điểm (chip
  * hàng lọc dùng chung posChipNut lên 44 điểm ở giao diện mới ui-b, không đo ở đây).
- * Chạy: node cong_cu/chup_de_xuat_mon_730.cjs /thu/muc/anh
+ * Chạy: node cong_cu/chup_de_xuat_mon_732.cjs /thu/muc/anh
  */
 'use strict';
 const fs = require('fs'), path = require('path');

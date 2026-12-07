@@ -1388,7 +1388,7 @@ function vgbGomNhom() {
   /* Ô cho bộ phận Bếp (anh Việt 18/08/2026: "các bạn nhân sự Bếp đang bị
      nghẽn ở khâu nhận hàng"). Không khoá theo vai: ai có khai Kho phụ trách
      thì thấy hàng về kho mình, ai chưa khai thì màn tự nói phải làm gì. */
-  /* v730 (anh Việt 07/12/2026): mọi tài khoản gửi đề xuất món mới, không khoá
+  /* v732 (anh Việt 07/12/2026): mọi tài khoản gửi đề xuất món mới, không khoá
      theo vai. Ô nằm ở Bán hàng mục Menu, Sản xuất mục Công thức, Khách hàng &
      Marketing mục Web đặt bánh: người ra món ở bộ phận nào cũng thấy. */
   VGB_HUB.DXMON = {

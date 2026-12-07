@@ -5878,7 +5878,7 @@ function vgbGomNhom() {
   /* Ô cho bộ phận Bếp (anh Việt 18/08/2026: "các bạn nhân sự Bếp đang bị
      nghẽn ở khâu nhận hàng"). Không khoá theo vai: ai có khai Kho phụ trách
      thì thấy hàng về kho mình, ai chưa khai thì màn tự nói phải làm gì. */
-  /* v730 (anh Việt 07/12/2026): mọi tài khoản gửi đề xuất món mới, không khoá
+  /* v732 (anh Việt 07/12/2026): mọi tài khoản gửi đề xuất món mới, không khoá
      theo vai. Ô nằm ở Bán hàng mục Menu, Sản xuất mục Công thức, Khách hàng &
      Marketing mục Web đặt bánh: người ra món ở bộ phận nào cũng thấy. */
   VGB_HUB.DXMON = {
@@ -28530,7 +28530,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '730';
+var APPVER = '732';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -62484,7 +62484,7 @@ sdKhai('de_xuat_ct', 'scrDxSua', {
   tieuDe: sdTieuDe('#dxTen', 'ten_banh'),
   luu: ['vagabond.de_xuat_cong_thuc.luu', 'vagabond.de_xuat_cong_thuc.gui']
 });
-/* v730: Đề xuất món mới (96-de-xuat-mon.js, sau 48). Phiếu nằm ở DXM.f; dat() để
+/* v732: Đề xuất món mới (96-de-xuat-mon.js, sau 48). Phiếu nằm ở DXM.f; dat() để
    vào dxmKhoiPhuc, màn tự ghép lúc dựng. Chỉ giữ nháp khi phiếu còn sửa được (mới,
    hoặc bị Trả lại). Gửi Kế toán thành công là xong nháp trên máy. */
 sdKhai('de_xuat_mon', 'scrDxmPhieu', {
@@ -85091,7 +85091,7 @@ function cnHen() {
   window.addEventListener('resize', cnHen);
   cnHen();
 })();
-/* ================= v730 Đề xuất món mới (anh Việt duyệt ảnh 07/12/2026) =================
+/* ================= v732 Đề xuất món mới (anh Việt duyệt ảnh 07/12/2026) =================
 
    Thay nhóm Zalo "Tạo code món mới". Mọi tài khoản gửi đề xuất: ảnh món, tên,
    nhóm, quy cách, giá bán (người đề xuất chốt, hệ thống gợi ý), thành phần.

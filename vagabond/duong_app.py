@@ -125,7 +125,7 @@ MAN = (
 	("GMBQR", "In QR tại bàn", None),
 	# v640: biên tập menu theo điểm bán (bien_tap_menu.py, 68-bien-tap-menu.js).
 	("BTM", "Biên tập menu", None),
-	# v730: đề xuất món mới, mọi tài khoản gửi, Kế toán duyệt là máy cấp mã (de_xuat_mon.py, 96-de-xuat-mon.js).
+	# v732: đề xuất món mới, mọi tài khoản gửi, Kế toán duyệt là máy cấp mã (de_xuat_mon.py, 96-de-xuat-mon.js).
 	("DXMON", "Đề xuất món mới", None),
 	# v614 phân hệ Khách hàng (crm.py, 58-crm.js).
 	("CRMGOI", "Danh sách gọi của tôi", None),

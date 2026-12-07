@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Đề xuất món mới: ai cũng gửi, Kế toán duyệt là máy cấp mã (v730, anh Việt 07/12/2026).
+"""Đề xuất món mới: ai cũng gửi, Kế toán duyệt là máy cấp mã (v732, anh Việt 07/12/2026).
 
 Vì sao có tệp này
 -----------------

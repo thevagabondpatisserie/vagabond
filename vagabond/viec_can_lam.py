@@ -91,7 +91,7 @@ LOAI_PHIEU = (
 	("hoa_don_thu", "Hoá đơn nhà cung cấp trong hộp thư", "📧"),
 	# v656 (anh Việt 13/11): phiếu đề xuất công thức, bếp gửi, Khải lên mã.
 	("de_xuat_ct", "Đề xuất công thức", "📝"),
-	# v730 (anh Việt 07/12): đề xuất món mới, mọi tài khoản gửi, Kế toán duyệt là máy cấp mã.
+	# v732 (anh Việt 07/12): đề xuất món mới, mọi tài khoản gửi, Kế toán duyệt là máy cấp mã.
 	("de_xuat_mon", "Món mới chờ mã", "🆕"),
 	# v666 (anh Việt 17/11): bài đăng gửi giám đốc duyệt; bài giám đốc trả lại cho Marketing.
 	("bai_dang", "Bài đăng mạng xã hội", "📣"),
@@ -147,7 +147,7 @@ VIEC_THEO_NGUOI = ("ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon")
 # công ty) và người mới chưa có gói chức vụ không mang vai bán hàng, trước đây bị cổng
 # chặn hoặc chỉ thấy việc giao đích danh nên không thấy việc onboard, hồ sơ của mình.
 VIEC_KHONG_CAN_BAN_HANG = ("onboard", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon")
-# v730: de_xuat_mon cũng tự lọc theo người (de_xuat_mon.viec): Kế toán thấy đề xuất chờ
+# v732: de_xuat_mon cũng tự lọc theo người (de_xuat_mon.viec): Kế toán thấy đề xuất chờ
 # tạo mã, người đề xuất thấy phiếu của mình bị trả lại. Mọi tài khoản gửi đề xuất được
 # (anh Việt 07/12/2026), nên người không mang vai bán hàng cũng phải thấy phiếu bị trả.
 
@@ -874,7 +874,7 @@ def _viec_de_xuat_ct(vai):
 
 
 def _viec_de_xuat_mon(nguoi, vai):
-	"""v730: đề xuất món mới đúng bước của người xem (de_xuat_mon.viec)."""
+	"""v732: đề xuất món mới đúng bước của người xem (de_xuat_mon.viec)."""
 	from vagabond import de_xuat_mon
 	return de_xuat_mon.viec(set(vai), nguoi)
 
@@ -916,7 +916,7 @@ def _co_viec_nhan_su(nguoi, vai):
 		from vagabond import thu_viec
 		if thu_viec.co_viec(nguoi, vai):
 			return True
-		# v730: Kế toán nhận đề xuất món mới, hoặc người đề xuất có phiếu bị trả lại.
+		# v732: Kế toán nhận đề xuất món mới, hoặc người đề xuất có phiếu bị trả lại.
 		from vagabond import de_xuat_mon
 		if de_xuat_mon.co_viec(nguoi, vai):
 			return True

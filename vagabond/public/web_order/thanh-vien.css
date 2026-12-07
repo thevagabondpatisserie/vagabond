@@ -380,3 +380,6 @@ body.tv-club:not(.tv-sang) #nut-gui,body.tv-club:not(.tv-sang) #nut-xac-thuc{min
 .tv-club.trang-dich-vu .tab-duoi button,.tv-club.trang-dich-vu .tab-duoi button[aria-pressed=true]{font-size:13px;letter-spacing:.01em;text-transform:none;white-space:nowrap}
 .tv-club .ho-tro a{display:inline-flex;align-items:center;min-height:44px}
 @media(prefers-reduced-motion:reduce){.tv-club .t1-day{scroll-behavior:auto}}
+
+/* v731: nút xem đơn cũ hơn ở cuối lịch sử đơn. */
+.don-xem-them{margin-top:20px;width:100%;min-height:48px}

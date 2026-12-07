@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v730: đề xuất món mới, Kế toán duyệt là máy cấp mã (anh Việt 07/12/2026).
+"""v732: đề xuất món mới, Kế toán duyệt là máy cấp mã (anh Việt 07/12/2026).
 
 Mọi tài khoản gửi được, người đề xuất chốt giá, máy gợi ý giá. Dữ liệu giả.
 """
@@ -9,7 +9,7 @@ from vagabond import de_xuat_mon as dx
 from vagabond.khung.kiem_thu.nen import ca, dung, la, nem
 
 
-@ca("v730 đọc giá: chấm, đ, vnd, ô trống là None, chữ lạ thì lỗi")
+@ca("v732 đọc giá: chấm, đ, vnd, ô trống là None, chữ lạ thì lỗi")
 def _doc_gia():
 	la("85.000", dx.doc_gia("85.000"), 85000)
 	la("85000 đ", dx.doc_gia("85000 đ"), 85000)
@@ -22,7 +22,7 @@ def _doc_gia():
 	nem("có chữ", lambda: dx.doc_gia("85k"), ValueError)
 
 
-@ca("v730 chuẩn phiếu: giá 0 và giá trống đều là lỗi, không bị thay mặc định")
+@ca("v732 chuẩn phiếu: giá 0 và giá trống đều là lỗi, không bị thay mặc định")
 def _chuan():
 	tot = {"ten_mon": "Bánh thử nghiệm", "nhom": "Bánh lạnh", "gia_ban": "95.000"}
 	s, loi = dx.chuan_phieu(tot)
@@ -43,7 +43,7 @@ def _chuan():
 	la("dữ liệu rỗng đủ ba lỗi", len(loi), 3)
 
 
-@ca("v730 gợi ý giá: món gần tên trước, rồi trung vị nhóm, làm tròn 5.000, không có dữ liệu thì None")
+@ca("v732 gợi ý giá: món gần tên trước, rồi trung vị nhóm, làm tròn 5.000, không có dữ liệu thì None")
 def _goi_y():
 	la("không dữ liệu", dx.goi_y_gia([], []), None)
 	la("giá 0 bị bỏ", dx.goi_y_gia([0, None], [{"gia": 0}]), None)
@@ -65,7 +65,7 @@ def _goi_y():
 	la("làm tròn xuống", dx.lam_tron(72400), 70000)
 
 
-@ca("v730 quyền nút theo trạng thái và người xem")
+@ca("v732 quyền nút theo trạng thái và người xem")
 def _quyen():
 	q = dx.quyen(None, False, False)
 	la("phiếu mới", (q["sua"], q["gui"], q["huy"], q["duyet"]), (True, True, False, False))
@@ -82,7 +82,7 @@ def _quyen():
 		la("đã xong hoặc huỷ không còn nút: " + tt, any(q.values()), False)
 
 
-@ca("v730 việc cần làm: chờ thì về Kế toán, trả lại thì về người gửi")
+@ca("v732 việc cần làm: chờ thì về Kế toán, trả lại thì về người gửi")
 def _viec():
 	la("chờ, kế toán", dx.ma_viec(dx.TT_CHO, True, False), True)
 	la("chờ, người gửi", dx.ma_viec(dx.TT_CHO, False, True), False)
@@ -91,7 +91,7 @@ def _viec():
 	la("xong", dx.ma_viec(dx.TT_XONG, True, True), False)
 
 
-@ca("v730 tin Zalo: đúng nhóm, không trùng, tin bộ phận không mang tiền")
+@ca("v732 tin Zalo: đúng nhóm, không trùng, tin bộ phận không mang tiền")
 def _tin():
 	la("bếp", dx.tin_da_duyet(("Bếp",)), ["bh_mon_moi", "mkt_mon_moi", "bep_mon_moi"])
 	la("marketing không trùng", dx.tin_da_duyet(("Marketing",)), ["bh_mon_moi", "mkt_mon_moi"])
@@ -109,7 +109,7 @@ def _tin():
 		dung("mã tin đã đăng ký: " + m, m in kz.TIN)
 
 
-@ca("v730 tiền và json")
+@ca("v732 tiền và json")
 def _phu():
 	la("tiền", dx.tien(1234567), "1.234.567")
 	la("tiền rỗng", dx.tien(None), "0")
@@ -117,12 +117,12 @@ def _phu():
 	la("json hỏng", dx.doc_json("{x"), {})
 
 
-@ca("v730 Codex #672 P1: tải lại app rồi mở đề xuất từ Phiếu đang soạn dở: phiếu mới ghép nháp; phiếu Trả lại đọc lại máy chủ rồi ghép; phiếu đã gửi lại thì giữ bản máy chủ")
+@ca("v732 Codex #672 P1: tải lại app rồi mở đề xuất từ Phiếu đang soạn dở: phiếu mới ghép nháp; phiếu Trả lại đọc lại máy chủ rồi ghép; phiếu đã gửi lại thì giữ bản máy chủ")
 def _mo_lai_nhap():
 	import json
 	import os
 	import subprocess
-	goi = os.path.normpath(os.path.join(os.path.dirname(__file__), "hanh_vi", "de_xuat_mon_ban_nhap_730.js"))
+	goi = os.path.normpath(os.path.join(os.path.dirname(__file__), "hanh_vi", "de_xuat_mon_ban_nhap_732.js"))
 	r = subprocess.run(["node", goi], capture_output=True)
 	la("node chạy được: " + r.stderr.decode("utf-8")[:300], r.returncode, 0)
 	k = json.loads(r.stdout.decode("utf-8"))

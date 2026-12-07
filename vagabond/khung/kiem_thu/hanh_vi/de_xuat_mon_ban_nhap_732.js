@@ -1,8 +1,8 @@
-/* v730 Codex #672 P1: tải lại app rồi mở đề xuất món mới từ Phiếu đang soạn dở.
+/* v732 Codex #672 P1: tải lại app rồi mở đề xuất món mới từ Phiếu đang soạn dở.
  * Nạp NGUYÊN app_bep.js như trang /bep (cách tang_qua_714.js), máy chủ giả trả lời
  * theo tên hàm, hai lần nạp app dùng chung một localStorage. Dữ liệu giả.
  *
- *   node de_xuat_mon_ban_nhap_730.js                    in JSON kết quả
+ *   node de_xuat_mon_ban_nhap_732.js                    in JSON kết quả
  *   NGUON_APP=/tmp/app_bep_cu.js node ...               chạy trên app ghép bản cũ để thấy đỏ
  */
 'use strict';

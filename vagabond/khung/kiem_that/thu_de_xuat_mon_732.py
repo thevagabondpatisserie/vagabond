@@ -1,4 +1,4 @@
-"""v730 Đề xuất món mới: ca tích hợp THẬT trên ERPNext (Codex #672 P1).
+"""v732 Đề xuất món mới: ca tích hợp THẬT trên ERPNext (Codex #672 P1).
 
 Tầng khung chốt phép thuần (gợi ý giá, quyền nút, tin Zalo). Tầng này hỏi điều
 bản giả không trả lời được: cổng quyền phía máy chủ với tài khoản thật (người
@@ -26,7 +26,7 @@ from vagabond.khung.kiem_that.nen import ca, dung, la
 def _nguoi(email, vai):
 	"""Tài khoản giả, System User thật (phải có vai vào bàn làm việc, xem thu_bang_sang_351)."""
 	if not frappe.db.exists("User", email):
-		u = frappe.get_doc({"doctype": "User", "email": email, "first_name": "Kiểm thử 730",
+		u = frappe.get_doc({"doctype": "User", "email": email, "first_name": "Kiểm thử 732",
 			"send_welcome_email": 0, "user_type": "System User", "roles": [{"role": r} for r in vai]})
 		u.flags.ignore_permissions = True
 		u.insert(ignore_permissions=True)
@@ -83,22 +83,22 @@ def _the_gioi():
 	_uom("Cái")
 	tag = "".join(random.choice(string.ascii_uppercase) for _ in range(4))
 	w = {"tag": tag, "tien_to": "KX" + tag,
-		"nhom": _nhom("KT730 Nhóm %s" % tag),
-		"nguoi": _nguoi("kt730-de-xuat-%s@example.invalid" % tag.lower(), ["Projects User"]),
-		"khac": _nguoi("kt730-khac-%s@example.invalid" % tag.lower(), ["Projects User"]),
-		"ke_toan": _nguoi("kt730-ke-toan-%s@example.invalid" % tag.lower(), ["Accounts Manager"])}
+		"nhom": _nhom("KT732 Nhóm %s" % tag),
+		"nguoi": _nguoi("kt732-de-xuat-%s@example.invalid" % tag.lower(), ["Projects User"]),
+		"khac": _nguoi("kt732-khac-%s@example.invalid" % tag.lower(), ["Projects User"]),
+		"ke_toan": _nguoi("kt732-ke-toan-%s@example.invalid" % tag.lower(), ["Accounts Manager"])}
 	w["du_lieu"] = {"ten_mon": "Bánh Kiểm Thử %s" % tag, "nhom": w["nhom"], "quy_cach": "size 16",
-		"gia_ban": "95.000", "anh": "/files/kt730-%s.jpg" % tag.lower(), "thanh_phan": "Bột giả, bơ giả"}
+		"gia_ban": "95.000", "anh": "/files/kt732-%s.jpg" % tag.lower(), "thanh_phan": "Bột giả, bơ giả"}
 	return w
 
 
 def _dem_that(tag):
 	"""Số phiếu đề xuất và mã hàng KHÔNG thuộc ca (bản ghi thật)."""
 	return (frappe.db.sql("select count(*) from `tab%s` where ten_mon not like %%s" % dx.DT, ("%" + tag + "%",))[0][0],
-		frappe.db.sql("select count(*) from `tabItem` where item_group not like %s", ("KT730%",))[0][0])
+		frappe.db.sql("select count(*) from `tabItem` where item_group not like %s", ("KT732%",))[0][0])
 
 
-@ca("v730 đề xuất món mới: cổng quyền thật (người đề xuất, người khác, Kế toán, khách vãng lai) và Duyệt tạo đúng Item với nhóm, giá, ảnh")
+@ca("v732 đề xuất món mới: cổng quyền thật (người đề xuất, người khác, Kế toán, khách vãng lai) và Duyệt tạo đúng Item với nhóm, giá, ảnh")
 def _de_xuat_duyet():
 	w = _the_gioi()
 	truoc = _dem_that(w["tag"])
@@ -148,7 +148,7 @@ def _de_xuat_duyet():
 	la("bản ghi thật giữ nguyên (phiếu đề xuất, mã hàng ngoài ca)", _dem_that(w["tag"]), truoc)
 
 
-@ca("v730 trả lại và gửi lại: chỉ Kế toán trả lại, chỉ người đề xuất gửi lại, phiếu về Chờ Kế toán; người đề xuất huỷ được")
+@ca("v732 trả lại và gửi lại: chỉ Kế toán trả lại, chỉ người đề xuất gửi lại, phiếu về Chờ Kế toán; người đề xuất huỷ được")
 def _tra_lai_gui_lai():
 	w = _the_gioi()
 	truoc = _dem_that(w["tag"])

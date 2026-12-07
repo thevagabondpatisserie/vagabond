@@ -1,4 +1,4 @@
-/* ================= v730 Đề xuất món mới (anh Việt duyệt ảnh 07/12/2026) =================
+/* ================= v732 Đề xuất món mới (anh Việt duyệt ảnh 07/12/2026) =================
 
    Thay nhóm Zalo "Tạo code món mới". Mọi tài khoản gửi đề xuất: ảnh món, tên,
    nhóm, quy cách, giá bán (người đề xuất chốt, hệ thống gợi ý), thành phần.

@@ -409,3 +409,16 @@ Sau khi đăng nhập, khách thấy:
 - Ghi chú quà sinh nhật: quà, tiền tối đa, lịch gửi mã. Lịch lấy từ kịch bản Chúc mừng sinh nhật kèm voucher (từ 14/11/2026: gửi trước 3 ngày, mã dùng 15 ngày); chương trình phát vào Ví quà theo tháng sinh nhật thì ghi "nhận mã trong tháng sinh nhật". Kịch bản tắt hay quà hết hạn thì trang không hứa.
 
 **Bạn cần làm:** khách hỏi điểm khi nào hết hạn thì chỉ khối Dùng điểm thế nào. Khách AMBASSADOR không có khối điểm vì hạng này giảm thẳng trên hoá đơn, ưu đãi nằm trên thẻ hạng. Đổi lịch gửi quà thì sửa kịch bản Zalo, trang tự đổi.
+
+## Trang thành viên: lịch sử đơn bánh đủ đơn online và mua tại cửa hàng
+Từ khoá: lịch sử đơn, đơn bánh, thành viên, không thấy đơn, thiếu đơn, mua tại cửa hàng, xem thêm, mua lại
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Khách (nhân viên hướng dẫn) | Web /thanh-vien, thẻ Đơn bánh | nút Xem thêm đơn cũ hơn, nút Mua lại |
+
+**Trước đây:** thẻ Đơn bánh chỉ lấy 30 đơn online tìm theo số điện thoại, khách mua nhiều thì thiếu đơn mới, đơn mua tại cửa hàng không hiện.
+
+**Từ nay:** thẻ Đơn bánh lấy từ hoá đơn của chính khách trên hệ thống: đơn đặt online ghi số đơn, đơn mua tại cửa hàng ghi Mua tại cửa hàng. Mới nhất ở trên, mỗi lần hiện 20 đơn, bấm nút Xem thêm đơn cũ hơn để xem tiếp. Ô Đơn bánh ở trang chính là tổng số đơn. Nút Mua lại chỉ có ở đơn đặt online.
+
+**Bạn cần làm:** khách báo thiếu một lần mua tại cửa hàng thì kiểm hoá đơn đó đã gắn đúng khách chưa (thu ngân chọn khách lúc tính tiền); hoá đơn không gắn khách thì không vào lịch sử. Đơn đã huỷ và tờ trả hàng không hiện. Đơn vừa đặt online hiện ngay, trạng thái giao cập nhật theo Sales.

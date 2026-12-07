@@ -112,7 +112,7 @@ TIN = {
 		"Thu mua gửi một khoản đã trả trước khi lên ERP, chờ kế toán duyệt.", "viec", "cong_no"),
 	"kt_cong_thuc_cho": ("Hoá đơn, kế toán", "Phiếu đề xuất công thức chờ lên mã",
 		"Bếp gửi phiếu đề xuất công thức (bánh mới hoặc điều chỉnh), chờ Kế toán tạo mã và công thức.", "viec", "san_xuat"),
-	# v730 (anh Việt 07/12/2026): đề xuất món mới thay nhóm Zalo tạo code (de_xuat_mon.py).
+	# v732 (anh Việt 07/12/2026): đề xuất món mới thay nhóm Zalo tạo code (de_xuat_mon.py).
 	"kt_mon_moi_cho": ("Hoá đơn, kế toán", "Đề xuất món mới chờ tạo mã",
 		"Một nhân viên gửi đề xuất món mới (tên, nhóm, giá, thành phần), chờ Kế toán duyệt và tạo mã.", "viec", "ban_hang"),
 	"kt_hoan_tien": ("Hoá đơn, kế toán", "Yêu cầu hoàn tiền chờ chi",
@@ -228,7 +228,7 @@ TIN = {
 	"bh_banh_thieu_ngay_mai": ("Bán hàng, cửa hàng", "Bánh khách đặt ngày mai còn thiếu",
 		"17:00 và 21:00 (sửa được): món khách đặt ngày mai mà tồn và bếp đã lên chưa đủ.", "viec", "san_xuat"),
 	# v653 (anh Việt 12/11/2026): ảnh bánh và số còn bán, mỗi khi bảng Kiểm bánh đổi.
-	# v730: món mới đã có mã, hoặc đề xuất của Bán hàng bị trả lại (de_xuat_mon.py).
+	# v732: món mới đã có mã, hoặc đề xuất của Bán hàng bị trả lại (de_xuat_mon.py).
 	"bh_mon_moi": ("Bán hàng, cửa hàng", "Đề xuất món mới: đã có mã hoặc bị trả lại",
 		"Kế toán tạo mã cho món mới, hoặc trả lại đề xuất kèm lý do: tên món, mã, người đề xuất. Giá bán xem trên app.", "thong_bao", "ban_hang"),
 	"bh_banh_co_san": ("Bán hàng, cửa hàng", "Bánh có sẵn hôm nay, kèm ảnh bánh",
@@ -342,7 +342,7 @@ TIN = {
 	"mkt_banh_cho_anh": ("Marketing", "Bánh mới chờ ảnh trên web",
 		"Ngay khi có người bấm Đưa lên web, và 08:41 mỗi sáng còn bánh chưa có ảnh: khách chưa thấy các bánh này.", "viec", "don_web"),
 	# v645 (anh Việt duyệt 08/11/2026): tổng kết ưu đãi gửi khách qua Zalo (zalo_kich_ban.bao_cao_tuan).
-	# v730: món mới đã có mã, hoặc đề xuất của Marketing bị trả lại (de_xuat_mon.py).
+	# v732: món mới đã có mã, hoặc đề xuất của Marketing bị trả lại (de_xuat_mon.py).
 	"mkt_mon_moi": ("Marketing", "Đề xuất món mới: đã có mã hoặc bị trả lại",
 		"Kế toán tạo mã cho món mới, hoặc trả lại đề xuất của Marketing kèm lý do: tên món, mã, người đề xuất.", "thong_bao", "ban_hang"),
 	"mkt_bao_cao_uu_dai": ("Marketing", "Báo cáo ưu đãi Zalo (Thứ Hai 09:07)",

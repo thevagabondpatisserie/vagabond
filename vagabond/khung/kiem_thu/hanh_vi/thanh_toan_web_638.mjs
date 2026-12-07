@@ -395,5 +395,20 @@ await ca('v684 đơn huỷ: dải xám thay tiến trình, có Nhắn The Vagabo
   la('không nút trả tiền', [!!theoId(h.goc, 'bn-tt'), !!theoId(h.goc, 'nut-mo-app'), !!theoId(h.goc, 'nut-the')], [false, false, false]);
 });
 
+await ca('v731 thẻ ĐƠN HÀNG: chiếc có màu bánh thì màu đứng đầu dòng của chiếc; chiếc không màu và đơn cũ giữ nguyên; chữ Màu theo bảng chữ', async () => {
+  const D = bienNhan(ttCho());
+  Object.assign(D.bien_nhan, {dong: [
+    {loai: 'banh', ma: 'BAWC00140', ten: 'CANDLE · Ø 16cm', sl: 2, gia: '1.760.000 đ', chiec: [{co: false, loi_chuc: '', thiep: '', loi_thiep: '', mau: 'Đỏ'}, {co: true, loi_chuc: 'Happy 30', thiep: '', loi_thiep: '', mau: 'Xanh Dương'}]},
+    {loai: 'them', ma: 'MAU16-DO', ten: 'Chọn bánh màu Đỏ, Size 16 cm', sl: 1, gia: '120.000 đ'},
+    {loai: 'banh', ma: 'BAWC00135', ten: 'Epi · Ø 12cm', sl: 1, gia: '660.000 đ', chiec: [{co: false, loi_chuc: '', thiep: '', loi_thiep: ''}]}]});
+  const d = chu(theoId((await veBienNhan(D)).goc, 'bn-don'));
+  dung('màu đứng đầu từng chiếc', d.includes('Màu Đỏ · Không cờ · Không thiệp') && d.includes('Màu Xanh Dương · Cờ: “Happy 30”'));
+  dung('màu có phụ phí là dòng có giá', d.includes('Chọn bánh màu Đỏ, Size 16 cm') && d.includes('120.000 đ'));
+  la('chỉ hai chiếc có chữ Màu', d.split('Màu ').length - 1, 2);
+  D.nhan = Object.assign({}, D.nhan, {bn731_mau: 'Bánh màu {mau}'});
+  const s2 = chu(theoId((await veBienNhan(D)).goc, 'bn-don'));
+  dung('chữ theo bảng chữ', s2.includes('Bánh màu Đỏ · Không cờ') && !s2.includes('Màu Đỏ ·'));
+});
+
 console.log(dat + ' ca dat, ' + hong + ' ca hong, tong ' + (dat + hong) + ' ca.');
 process.exit(hong ? 1 : 0);

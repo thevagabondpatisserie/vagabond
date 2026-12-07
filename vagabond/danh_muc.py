@@ -328,7 +328,7 @@ def tim_trung(ten=None, quy_cach=None, nhom=None, loai=None, so_dong=8):
 
 
 def _tim_trung(ten=None, quy_cach=None, nhom=None, loai=None, so_dong=8):
-	"""Than cua tim_trung, khong kiem cong ban hang: v730 de_xuat_mon goi cho
+	"""Than cua tim_trung, khong kiem cong ban hang: v732 de_xuat_mon goi cho
 	moi tai khoan (anh Viet 07/12/2026: ai cung gui de xuat mon moi duoc)."""
 	day_du = _ten_day_du(_loai(loai), ten, quy_cach)
 	goc = chuan_ten(day_du)
@@ -449,8 +449,8 @@ def mo_ma(
 	"""Than mo mot ma hang moi, MOT nguon cho moi duong cap ma thanh pham.
 
 	Khong kiem vai va khong commit: noi goi tu kiem vai cua minh (tao o tren:
-	ke toan, thu mua, giam doc; v730 de_xuat_mon.duyet: Ke toan duyet de xuat
-	mon moi) va de giao dich cua minh quyet. anh (v730): anh mon nguoi de xuat
+	ke toan, thu mua, giam doc; v732 de_xuat_mon.duyet: Ke toan duyet de xuat
+	mon moi) va de giao dich cua minh quyet. anh (v732): anh mon nguoi de xuat
 	da tai len, gan vao o image cua ma."""
 	nhom = str(nhom or "").strip()
 	if not nhom:
@@ -531,7 +531,7 @@ def mo_ma(
 		# Quy cach cua hang mua vao khong vao ten thi phai nam o mot cho doc
 		# duoc, khong thi mat luon thong tin nguoi tao vua go.
 		doc.description = ("%s\nQuy cách: %s" % (doc.description, qc)).strip()
-	# v730 (bench #672): KHÔNG đặt standard_rate trước insert. after_insert của ERPNext
+	# v732 (bench #672): KHÔNG đặt standard_rate trước insert. after_insert của ERPNext
 	# (Item.add_price) tự tạo Item Price mà không bỏ qua quyền, nên người có vai Kế toán
 	# không có quyền tạo Item Price bị lỗi Không đủ quyền giữa chừng. Giá bán chung đặt
 	# sau insert ở _dat_gia_chung, cùng bảng giá ERPNext sẽ chọn.

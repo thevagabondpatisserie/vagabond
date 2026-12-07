@@ -1,4 +1,4 @@
-"""v730 Phiếu Đề xuất món mới (anh Việt 07/12/2026). Mọi việc lưu đi qua
+"""v732 Phiếu Đề xuất món mới (anh Việt 07/12/2026). Mọi việc lưu đi qua
 vagabond/de_xuat_mon.py (màn Đề xuất món mới trên app); form Desk chỉ để xem."""
 
 import frappe
