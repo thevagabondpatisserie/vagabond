@@ -84984,11 +84984,42 @@ async function scrDxMon() {
   if (sa) sa.onclick = function () { DXM.trang = DXM.trang + 1; go(scrDxMon, true); };
 }
 
-function dxmMoi() {
-  DXM.f = { name: '', ten_mon: '', nhom: '', quy_cach: '', gia_ban: '', anh: '', thanh_phan: '', mo_ta: '', trang_thai: null,
+function dxmTrang() {
+  return { name: '', ten_mon: '', nhom: '', quy_cach: '', gia_ban: '', anh: '', thanh_phan: '', mo_ta: '', trang_thai: null,
     quyen: { sua: true, gui: true } };
+}
+
+function dxmMoi() {
+  DXM.f = dxmTrang();
   DXM.goiY = null;
   go(function () { return scrDxmPhieu(''); });
+}
+
+/* Codex #672 P1: chỉ ghép lại các ô người đề xuất gõ được. Mã phiếu, trạng thái,
+   quyền luôn lấy từ máy chủ hoặc phiếu trắng, không lấy từ bản nháp. */
+var DXM_O_SUA = ['ten_mon', 'nhom', 'quy_cach', 'gia_ban', 'anh', 'thanh_phan', 'mo_ta'];
+function dxmGhepNhap(f, kp) {
+  DXM_O_SUA.forEach(function (k) { if (kp && kp[k] !== undefined && kp[k] !== null) f[k] = kp[k]; });
+  return f;
+}
+
+/* Mở lại bản nháp sau khi tải lại app (từ Phiếu đang soạn dở): DXM.f trống hoặc là
+   phiếu khác. Phiếu đã gửi thì đọc lại trạng thái và quyền hiện tại; còn sửa được
+   mới ghép nháp. Trả lời muộn (người dùng đã sang màn khác) bị bỏ. */
+async function dxmNapLaiNhap(name, kp) {
+  var lan = DXM.lanNap = (DXM.lanNap || 0) + 1, r;
+  frame('Đề xuất món mới', '<div class="emp"><div class="e1">⏳</div><div class="e2">Đang mở lại đề xuất...</div></div>');
+  try { r = await api('vagabond.de_xuat_mon.chi_tiet', { name: name }); }
+  catch (e) {
+    if (lan !== DXM.lanNap) return;
+    toast(errMsg(e), 6000);
+    return go(scrDxMon, true);
+  }
+  if (lan !== DXM.lanNap) return;
+  DXM.f = Object.assign({}, r, { gia_ban: r.gia_ban ? money(r.gia_ban) : '' });
+  DXM.goiY = null;
+  dxmKhoiPhuc = kp;
+  return scrDxmPhieu(name);
 }
 
 async function dxmMo(name) {
@@ -85103,8 +85134,15 @@ async function dxmTaiAnh() {
 
 /* ---------------- phiếu ---------------- */
 function scrDxmPhieu(name) {
-  if (dxmKhoiPhuc && DXM.f && DXM.f.quyen && DXM.f.quyen.sua) { Object.assign(DXM.f, dxmKhoiPhuc); }
+  name = name || '';
+  var kp = dxmKhoiPhuc;
   dxmKhoiPhuc = null;
+  if (kp && (!DXM.f || (DXM.f.name || '') !== name)) {
+    if (name) return dxmNapLaiNhap(name, kp);
+    DXM.f = dxmTrang();
+    DXM.goiY = null;
+  }
+  if (kp && DXM.f && DXM.f.quyen && DXM.f.quyen.sua) dxmGhepNhap(DXM.f, kp);
   var f = DXM.f;
   if (!f) { go(scrDxMon, true); return; }
   var q = f.quyen || {}, sua = !!q.sua, tieuDe = 'Đề xuất món mới';

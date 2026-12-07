@@ -115,3 +115,26 @@ def _phu():
 	la("tiền rỗng", dx.tien(None), "0")
 	la("json chuỗi", dx.doc_json('{"a": 1}'), {"a": 1})
 	la("json hỏng", dx.doc_json("{x"), {})
+
+
+@ca("v730 Codex #672 P1: tải lại app rồi mở đề xuất từ Phiếu đang soạn dở: phiếu mới ghép nháp; phiếu Trả lại đọc lại máy chủ rồi ghép; phiếu đã gửi lại thì giữ bản máy chủ")
+def _mo_lai_nhap():
+	import json
+	import os
+	import subprocess
+	goi = os.path.normpath(os.path.join(os.path.dirname(__file__), "hanh_vi", "de_xuat_mon_ban_nhap_730.js"))
+	r = subprocess.run(["node", goi], capture_output=True)
+	la("node chạy được: " + r.stderr.decode("utf-8")[:300], r.returncode, 0)
+	k = json.loads(r.stdout.decode("utf-8"))
+	la("không nổ ngầm", k["no_nen"], [])
+	m = k["moi"]
+	la("phiếu mới: mở lại đúng màn với chữ đã gõ, không đọc máy chủ",
+		(m["so_nhap"], m["loai"], m["co_phieu"], m["ten"], m["gia"], m["sua"], m["ve_ten"], "de_xuat_mon.chi_tiet" in m["goi"]),
+		(1, "de_xuat_mon", True, "Bánh Giả Nháp Mới", "85.000", True, True, False))
+	t = k["tra_lai"]
+	la("phiếu Trả lại: đọc lại máy chủ, ghép chữ đã sửa; mã phiếu, trạng thái lấy từ máy chủ",
+		(t["co_phieu"], t["name"], t["tt"], t["ten"], t["gia"], t["sua"], "de_xuat_mon.chi_tiet" in t["goi"]),
+		(True, "DXM-GIA-0001", "Trả lại", "Bánh Giả Đã Sửa", "95.000", True, True))
+	d = k["da_gui"]
+	la("phiếu đã gửi lại ở máy khác: không ghép nháp, giữ bản máy chủ, không sửa được",
+		(d["name"], d["tt"], d["ten"], d["sua"]), ("DXM-GIA-0001", "Chờ Kế toán", "Bánh Giả Trên Máy Chủ", False))
