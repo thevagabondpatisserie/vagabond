@@ -67,9 +67,10 @@
   let bai = null, goc = '', dau = '', slugTay = false;
   let cdSua = null;
   let dangTai = null;
+  let khoaLuu = false;    // Codex #668 P2: đang chờ máy chủ lưu bài thì khoá cả biểu mẫu.
 
   function dangDoi() { return man === 'sua' && bai && JSON.stringify(bai) !== goc; }
-  function datLai() { man = 'ds'; bai = null; goc = ''; cdSua = null; }
+  function datLai() { man = 'ds'; bai = null; goc = ''; cdSua = null; khoaLuu = false; }
 
   function ve(ctx) {
     const {tao} = ctx;
@@ -248,7 +249,14 @@
     g.append(ctx.muc(7, 'Đăng bài'));
     g.append(ctx.o('Ngày giờ đăng (giờ Việt Nam). Chọn giờ sau bây giờ là hẹn giờ.', choO(bai.ngay_dang), v => { bai.ngay_dang = tuO(v); }, {kieu: 'datetime-local', ten: 'blog_ngay_dang'}));
     const nut = tao('div', 'bt-hang-nut bt-blog-nut');
+    /* Codex #668 P2: lưu xong máy dựng lại biểu mẫu từ bản máy chủ trả về. Gõ thêm trong lúc chờ mạng thì
+       chữ đó mất mà không báo, nên khoá mọi ô, mọi nút của biểu mẫu từ lúc gửi tới lúc có trả lời; lỗi
+       thì mở lại, bản đang soạn còn nguyên. */
     const luu = (trangThai, xong, moXem) => async () => {
+      if (khoaLuu) return;
+      khoaLuu = true;
+      g.setAttribute('aria-busy', 'true');
+      g.querySelectorAll('input,textarea,select,button').forEach(x => { x.disabled = true; });
       const ban = JSON.parse(JSON.stringify(bai));
       ban.trang_thai = trangThai;
       if (trangThai === 'Đăng' && !ban.ngay_dang) ban.ngay_dang = tuO(bayVN());
@@ -261,6 +269,7 @@
         ctx.bao(xong(moi));
         if (cua) cua.location = '/blog/' + encodeURIComponent(moi.slug) + (moi.tt === 'da_dang' ? '' : '?xem_thu=1');
       } catch (e) { if (cua) cua.close(); ctx.bao(e.message, true); }
+      khoaLuu = false;
       ctx.ve();
     };
     const dangCo = bai.trang_thai === 'Đăng';

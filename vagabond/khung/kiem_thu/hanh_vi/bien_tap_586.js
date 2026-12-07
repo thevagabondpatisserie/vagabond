@@ -188,6 +188,22 @@ function appMoi(tuy) {
     dung('dang sua thi trinh bien tap biet', app.g.VgbBlogBT.dangDoi());
   });
 
+  await ca('Codex #668 P2 the Blog: dang cho may chu luu thi khoa moi o, moi nut; may chu loi thi mo lai, chu dang soan con nguyen', async function () {
+    var app = appMoi({loi: {luu_bai: 'Mất mạng'}}); await nghi();
+    await app.the('blog'); await nghi();
+    await app.bam(app.mot('[data-sua-bai="b2"]'));
+    await app.go(app.oTen('blog_tieu_de'), 'Tiêu đề trước khi lưu');
+    app.mot('[data-blog-nhap]').dispatchEvent(dg.suKien('click', {}, app.mot('[data-blog-nhap]')));
+    var o = app.oTen('blog_tieu_de');
+    dung('dang luu: o tieu de bi khoa', o.disabled === true);
+    dung('dang luu: nut Dang bi khoa', app.mot('[data-blog-dang]').disabled === true);
+    await nghi();
+    bang('loi: van o bai dang soan, chu con nguyen, o mo lai', [app.oTen('blog_tieu_de').value, !!app.oTen('blog_tieu_de').disabled, app.g.VgbBlogBT.dangDoi()], ['Tiêu đề trước khi lưu', false, true]);
+    dung('bao loi', app.bao() === 'Mất mạng');
+    await app.bam(app.mot('[data-blog-nhap]'));
+    dung('loi xong bam lai van gui duoc', app.dem('luu_bai') === 2);
+  });
+
   await ca('Bang mau trang thai chung voi may chu', async function () {
     var app = appMoi(); await nghi();
     var sai = MAU_TT.ca.filter(function (c) { return JSON.stringify(app.g.VgbBienTapMoi.trangThai(c[0], MAU_TT.hom_nay)) !== JSON.stringify([c[1], c[2]]); });

@@ -24,7 +24,8 @@ def gan(context, tr, loai, khong_index=False):
 	e = blog.e
 	context.tieu_de = e(tr["title"])
 	context.mo_ta = e(tr["description"])
-	context.canonical = e(tr["canonical"])
+	# Không đặt tên "canonical": Frappe tự ghi đè biến đó bằng địa chỉ của nó (bench #668 bắt được).
+	context.duong_chuan = e(tr["canonical"])
 	context.anh = e(tr.get("anh") or blog.GOC + "/assets/vagabond/web_order/og-banh.jpg")
 	context.og_loai = loai
 	context.truoc = e(tr.get("prev") or "")

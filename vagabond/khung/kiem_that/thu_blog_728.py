@@ -104,7 +104,8 @@ def _bai_mot():
 	with _NguonBlog():
 		ma, h, _l = _goi("blog/bai-kiem-728-3")
 		la("mã trả về", ma, 200)
-		for chu in ("<h1>Bài Kiểm 728 số 3</h1>", "Sapo giả của ca kiểm 728, bài số 3.", "Bếp The Vagabond", "bl-muc-luc", 'href="#muc-mot"',
+		for chu in ("<h1>Bài Kiểm 728 số 3</h1>", '<link rel="canonical" href="https://thevagabondpatisserie.com/blog/bai-kiem-728-3">',
+				'<meta property="og:url" content="https://thevagabondpatisserie.com/blog/bai-kiem-728-3">', "Sapo giả của ca kiểm 728, bài số 3.", "Bếp The Vagabond", "bl-muc-luc", 'href="#muc-mot"',
 				'<meta property="og:type" content="article">', '<meta property="article:published_time" content="2026-12-03T09:00:00+07:00">',
 				'"@type": "BlogPosting"', '"@type": "BreadcrumbList"', '"@type": "FAQPage"', 'href="/mon/banh-kiem-728"', "500.000",
 				'fetchpriority="high"', "Đọc tiếp", "https://zalo.me/kiem-728"):
