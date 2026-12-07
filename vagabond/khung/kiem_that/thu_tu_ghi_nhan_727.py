@@ -81,3 +81,48 @@ def _khong_tu_ghi():
 		la("%s: hoá đơn còn nợ" % ten, float(frappe.db.get_value("Purchase Invoice", hd.name, "outstanding_amount")), 4830000.0)
 		g.reload()
 		dung("%s: sao kê chưa đối chiếu" % ten, g.status != "Reconciled")
+
+
+GIAM_DOC_THU = "gd727@vagabond.test"
+
+
+def _giam_doc_thu():
+	"""Tài khoản GIẢ chỉ có vai AP Giám đốc (Codex #665 P1: vai thật trên site)."""
+	if not frappe.db.exists("Role", "AP Giám đốc"):
+		r = frappe.get_doc({"doctype": "Role", "role_name": "AP Giám đốc", "desk_access": 1})
+		r.insert(ignore_permissions=True)
+		_DA_TAO.append(("Role", r.name))
+	if not frappe.db.exists("User", GIAM_DOC_THU):
+		u = frappe.get_doc({"doctype": "User", "email": GIAM_DOC_THU, "first_name": "Giám đốc thử 727",
+			"send_welcome_email": 0, "user_type": "System User", "roles": [{"role": "AP Giám đốc"}]})
+		u.flags.ignore_permissions = True
+		u.insert(ignore_permissions=True)
+		_DA_TAO.append(("User", u.name))
+	vai = set(frappe.get_roles(GIAM_DOC_THU))
+	dung("tài khoản thử có vai giám đốc", "AP Giám đốc" in vai)
+	dung("tài khoản thử không có vai kế toán", not (vai & hs.VAI_FIN))
+	return GIAM_DOC_THU
+
+
+@ca("v727 Codex #665: tài khoản chỉ có vai giám đốc duyệt vẫn tự ghi nhận, bút toán đúng Nợ 331 Có ngân hàng")
+def _chi_vai_giam_doc():
+	tien = 2650000
+	hd, h, g = _cho_giam_doc(tien)
+	ai = _giam_doc_thu()
+	frappe.set_user(ai)
+	try:
+		kq, bo = _duyet(h)
+	finally:
+		frappe.set_user("Administrator")
+	tu = kq.get("tu_ghi_nhan") or {}
+	la("tự ghi nhận dưới vai giám đốc (lý do nếu hỏng: %s)" % tu.get("vi_sao"), tu.get("ok"), 1)
+	la("hồ sơ Đã thanh toán", frappe.db.get_value(DT, h.name, "trang_thai"), hs.TT_DA_TRA)
+	la("một bút toán", len(bo), 1)
+	tk_nh = frappe.db.get_value("Bank Account", g.bank_account, "account")
+	gl = frappe.get_all("GL Entry", filters={"voucher_type": bo[0]["doctype"], "voucher_no": bo[0]["name"], "is_cancelled": 0},
+		fields=["account", "debit", "credit"]) if bo else []
+	la("Nợ 331 của hoá đơn", sorted((r.account, float(r.debit)) for r in gl if float(r.debit) > 0), [(hd.credit_to, float(tien))])
+	la("Có tài khoản ngân hàng", sorted((r.account, float(r.credit)) for r in gl if float(r.credit) > 0), [(tk_nh, float(tien))])
+	g.reload()
+	la("sao kê đã đối chiếu lõi", g.status, "Reconciled")
+	dung("cờ miễn vai không còn sau lượt", not frappe.flags.get("vgb_tu_ghi_nhan_ho_so"))

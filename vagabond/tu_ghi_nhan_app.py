@@ -69,6 +69,22 @@ def ly_do_chua_tu_ghi(da_duyet, phai_chuyen, tam_ung, co_can_ung, so_unc, co_gd,
 	return ""
 
 
+# Cờ theo request, chỉ `thu_sau_duyet` đặt và gỡ. frappe.flags không nhận từ
+# tham số HTTP nên người gọi API không tự đặt được.
+CO_HO_SO = "vgb_tu_ghi_nhan_ho_so"
+
+
+def duoc_mien_vai_luu(co_ho_so, ten, trang_thai_moi, co_bo_kiem):
+	"""Lần lưu hồ sơ này có được bỏ kiểm vai kế toán ở `kiem_luu` không. THUẦN.
+
+	Codex #665 P1: tài khoản chỉ có vai giám đốc thì `kiem_luu` chặn lần lưu
+	gán mã sao kê, cả lượt tự ghi nhận lùi. Chỉ miễn khi đủ ba điều: đang
+	trong lượt tự ghi nhận của ĐÚNG hồ sơ này, hồ sơ đang sang Đã thanh toán,
+	và thân ghi nhận đã đối chiếu bộ chứng từ trong cùng giao dịch.
+	"""
+	return bool(co_ho_so) and co_ho_so == ten and trang_thai_moi == "Da thanh toan" and bool(co_bo_kiem)
+
+
 def _tien(v):
 	return "{:,.0f}".format(float(v or 0)).replace(",", ".")
 
@@ -93,7 +109,9 @@ def thu_sau_duyet(name):
 			hs._ghi_vet(name, "Chưa tự ghi nhận đã thanh toán khi duyệt: %s" % vi_sao)
 			return {"ok": 0, "vi_sao": vi_sao}
 		gd = frappe.flags.get("vgb_tu_ghi_nhan_gd")
+		frappe.flags[CO_HO_SO] = name
 		kq = hs._ghi_nhan_da_tra(name, ma_giao_dich=gd, gui_thu=1)
+		frappe.flags.pop(CO_HO_SO, None)
 		hs._ghi_vet(name, "Tự ghi nhận đã thanh toán khi giám đốc duyệt: đã có UNC và dòng sao kê %s đúng số tiền." % gd)
 		thu = kq.get("thu") or {}
 		if not thu.get("gui"):
@@ -111,6 +129,7 @@ def thu_sau_duyet(name):
 		return {"ok": 0, "vi_sao": vi_sao}
 	finally:
 		frappe.flags.pop("vgb_tu_ghi_nhan_gd", None)
+		frappe.flags.pop(CO_HO_SO, None)
 
 
 def _xet(name):

@@ -493,7 +493,12 @@ def kiem_luu(doc):
 	if ma == ma_cu and not mo_lai:
 		return
 	from vagabond import ho_so_tt as hs
-	hs._kiem(hs.VAI_FIN, "gán hoặc bỏ đối chiếu giao dịch ngân hàng")
+	from vagabond.tu_ghi_nhan_app import CO_HO_SO, duoc_mien_vai_luu
+	# v727 (Codex #665): lượt tự ghi nhận khi giám đốc duyệt chạy dưới tài
+	# khoản giám đốc; chỉ miễn đúng lần lưu đó, mọi kiểm bộ sao kê vẫn chạy.
+	if not duoc_mien_vai_luu(frappe.flags.get(CO_HO_SO), doc.name, doc.trang_thai,
+			doc.flags.get("vgb_bo_chung_tu_da_kiem")):
+		hs._kiem(hs.VAI_FIN, "gán hoặc bỏ đối chiếu giao dịch ngân hàng")
 	if doc.trang_thai not in (hs.TT_DA_DUYET, hs.TT_DA_TRA):
 		frappe.throw("Dùng Bỏ đối chiếu để mở lại hồ sơ về Đã duyệt sau khi huỷ bút toán.")
 	if ma_cu or mo_lai:
