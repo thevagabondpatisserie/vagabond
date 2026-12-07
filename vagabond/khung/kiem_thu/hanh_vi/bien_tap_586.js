@@ -207,6 +207,25 @@ function appMoi(tuy) {
     bang('luu mang anh vua tai', [app.dem('luu_bai'), app.cuoi('luu_bai').bai.anh], [1, '/files/blog-treo.png']);
   });
 
+  await ca('Codex #668 P2 vong 6 the Blog: dang sua chu de ma doi the hay ve danh sach thi hoi; Thoi o hop hoi giu nguyen chu dang go', async function () {
+    var app = appMoi(); await nghi();
+    await app.the('blog'); await nghi();
+    await app.bam(app.mot('[data-blog-chu-de]'));
+    await app.bam(app.mot('[data-them-chu-de]'));
+    dung('mo form chua go gi: chua co thay doi', !app.g.VgbBlogBT.dangDoi());
+    await app.go(app.oTen('cd_ten'), 'Nguyên liệu');
+    await app.go(app.oTen('cd_mo_ta'), 'Bơ, bột, vani.');
+    dung('go xong: co thay doi', app.g.VgbBlogBT.dangDoi());
+    await app.bam(app.mot('[data-cd-lui]'));
+    dung('ve danh sach: hoi', app.tim('[data-hop-thoi]').length === 1);
+    await app.bam(app.mot('[data-hop-thoi]'));
+    bang('Thoi: chu dang go con nguyen', [app.oTen('cd_ten').value, app.oTen('cd_slug').value, app.oTen('cd_mo_ta').value], ['Nguyên liệu', 'nguyen-lieu', 'Bơ, bột, vani.']);
+    app.mot('[data-the="chu"]').dispatchEvent(dg.suKien('click', {}, app.mot('[data-the="chu"]'))); await nghi();
+    dung('doi the: hoi', app.tim('[data-hop-thoi]').length === 1);
+    await app.bam(app.mot('[data-hop-thoi]'));
+    dung('Thoi: van o form chu de', app.oTen('cd_ten').value === 'Nguyên liệu');
+  });
+
   await ca('Codex #668 P2 vong 5 the Blog: anh dang tai thi bam Danh sach bai khong roi man soan; tai xong anh nam trong bai, van bao chua luu', async function () {
     var treo = { tai_anh: null };
     var app = appMoi({ treo: treo }); await nghi();

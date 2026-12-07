@@ -66,6 +66,8 @@
   let ttLoc = '', tim = '';
   let bai = null, goc = '', dau = '', slugTay = false;
   let cdSua = null;
+  let cdGoc = '';         // Codex #668 P2 vòng 6: bản gốc của chủ đề đang sửa, để biết có thay đổi chưa lưu.
+  function moCd(x) { cdSua = x; cdGoc = x ? JSON.stringify(x) : ''; }
   let dangTai = null;
   let khoaLuu = false;    // Codex #668 P2: đang chờ máy chủ lưu bài thì khoá cả biểu mẫu.
 
@@ -81,8 +83,11 @@
     return true;
   }
 
-  function dangDoi() { return man === 'sua' && bai && JSON.stringify(bai) !== goc; }
-  function datLai() { man = 'ds'; bai = null; goc = ''; cdSua = null; khoaLuu = false; }
+  function dangDoi() {
+    if (man === 'sua' && bai) return JSON.stringify(bai) !== goc;
+    return man === 'chu_de' && !!cdSua && JSON.stringify(cdSua) !== cdGoc;
+  }
+  function datLai() { man = 'ds'; bai = null; goc = ''; moCd(null); khoaLuu = false; }
 
   function ve(ctx) {
     const {tao} = ctx;
@@ -107,7 +112,7 @@
     const viet = tao('button', 'bt-nut chinh', '+ Viết bài mới'); viet.type = 'button'; viet.dataset.blogMoi = '1';
     viet.onclick = () => { moBai(null); ctx.ve(); };
     const cd = tao('button', 'bt-nut vien', 'Chủ đề (' + D.chu_de.length + ')'); cd.type = 'button'; cd.dataset.blogChuDe = '1';
-    cd.onclick = () => { man = 'chu_de'; cdSua = null; ctx.ve(); };
+    cd.onclick = () => { man = 'chu_de'; moCd(null); ctx.ve(); };
     const o = tao('input', 'bt-tim'); o.type = 'search'; o.placeholder = 'Tìm tên bài, đường link, chủ đề, #tag'; o.value = tim;
     o.setAttribute('aria-label', 'Tìm bài'); o.setAttribute('name', 'tim_bai');
     dauDs.append(viet, cd, o);
@@ -338,17 +343,19 @@
   function manChuDe(ctx) {
     const {tao} = ctx;
     const g = tao('div', 'bt-blog-cd');
-    const lui = tao('button', 'bt-nut vien nho', '← Danh sách bài'); lui.type = 'button'; lui.onclick = () => { if (ctx.choXong && ctx.choXong()) return; man = 'ds'; cdSua = null; ctx.ve(); };
+    const lui = tao('button', 'bt-nut vien nho', '← Danh sách bài'); lui.type = 'button'; lui.dataset.cdLui = '1';
+    /* Rời màn chủ đề, mở chủ đề khác hay thêm chủ đề mới khi đang sửa dở: hỏi trước như màn soạn bài. */
+    lui.onclick = async () => { if (ctx.choXong && ctx.choXong()) return; if (!await ctx.roiDi()) return; man = 'ds'; moCd(null); ctx.ve(); };
     g.append(lui, tao('h2', 'bt-tieu-de-form', 'Chủ đề'), tao('p', 'bt-chu-phu', 'Chủ đề thành chip lọc ở trang Blog và có trang riêng /blog/chu-de/<đường link>. Chủ đề chưa có bài đã đăng thì chưa hiện với khách.'));
     const them = tao('button', 'bt-nut chinh', '+ Thêm chủ đề'); them.type = 'button'; them.dataset.themChuDe = '1';
-    them.onclick = () => { cdSua = {name: '', ten: '', slug: '', mo_ta: '', thu_tu: D.chu_de.length}; ctx.ve(); };
+    them.onclick = async () => { if (!await ctx.roiDi()) return; moCd({name: '', ten: '', slug: '', mo_ta: '', thu_tu: D.chu_de.length}); ctx.ve(); };
     g.append(them);
     const dem = {}; D.bai.forEach(b => { dem[b.chu_de] = (dem[b.chu_de] || 0) + 1; });
     D.chu_de.forEach(c => {
       if (cdSua && cdSua.name === c.name) { g.append(formChuDe(ctx)); return; }
       const d = tao('article', 'bt-dong'); d.dataset.chuDe = c.name;
       const trai = tao('div', 'bt-dong-trai'); trai.append(tao('h3', 'bt-ten', c.ten), tao('p', 'bt-meta', '/blog/chu-de/' + c.slug + ' · ' + (dem[c.name] || 0) + ' bài'));
-      const s = tao('button', 'bt-nut vien', 'Sửa'); s.type = 'button'; s.onclick = () => { cdSua = Object.assign({}, c); ctx.ve(); };
+      const s = tao('button', 'bt-nut vien', 'Sửa'); s.type = 'button'; s.dataset.suaChuDe = c.name; s.onclick = async () => { if (!await ctx.roiDi()) return; moCd(Object.assign({}, c)); ctx.ve(); };
       const x = tao('button', 'bt-nut chu-do', 'Xoá'); x.type = 'button';
       x.onclick = async () => {
         if (!await ctx.hoi('Xoá chủ đề "' + c.ten + '"?', 'Chỉ xoá được chủ đề chưa có bài nào.', 'Xoá', true)) return;
@@ -373,10 +380,10 @@
     const luu = tao('button', 'bt-nut chinh', 'Lưu chủ đề'); luu.type = 'button'; luu.dataset.luuChuDe = '1';
     luu.onclick = async () => {
       if (await quaChot(ctx, async () => {
-        try { D = await ctx.api('luu_chu_de', {chu_de: cdSua}, 'blog'); cdSua = null; ctx.bao('Đã lưu chủ đề.'); } catch (e) { ctx.bao(e.message, true); }
+        try { D = await ctx.api('luu_chu_de', {chu_de: cdSua}, 'blog'); moCd(null); ctx.bao('Đã lưu chủ đề.'); } catch (e) { ctx.bao(e.message, true); }
       })) ctx.ve();
     };
-    const thoi = tao('button', 'bt-nut vien', 'Thôi'); thoi.type = 'button'; thoi.onclick = () => { cdSua = null; ctx.ve(); };
+    const thoi = tao('button', 'bt-nut vien', 'Thôi'); thoi.type = 'button'; thoi.onclick = () => { moCd(null); ctx.ve(); };
     nut.append(luu, thoi); f.append(nut);
     return f;
   }
