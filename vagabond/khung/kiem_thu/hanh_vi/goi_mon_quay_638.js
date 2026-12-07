@@ -85,6 +85,7 @@ function moApp(o) {
     inMoCuaSoNeuCan: function (vai) { var w = { vai: vai, dong: 0, close: function () { w.dong = 1; } }; cuaSo.push(w); return o.chanPopup ? 'chan' : w; },
     inTo: function (vai, tieuDe, html, rong, cham, w) { giay.push({ vai: vai, tieuDe: tieuDe, html: html, w: w }); return Promise.resolve('trinh-duyet'); },
     scrPosBill: function (ten) { di.push('bill:' + ten); },
+    scrDonGiaoQuay: function (d) { di.push('dongiao:' + d); },
     go: function (fn) { fn(); },
     frame: function (tieuDe, html, opt) {
       tai.body.children = [];
@@ -97,7 +98,7 @@ function moApp(o) {
     api: function (duong, ts) {
       goi.push({ duong: duong, ts: ts });
       if (duong === 'vagabond.goi_mon_ban.dem_cho') return Promise.resolve({ so: cho.length, ds: JSON.parse(JSON.stringify(cho)), ly_do: ['Hết món', 'Quầy quá đông', 'Khác'],
-        tro_giup: JSON.parse(JSON.stringify(o.troGiup || [])) });
+        tro_giup: JSON.parse(JSON.stringify(o.troGiup || [])), web: o.web || 0, web_huy: o.webHuy ? o.webHuy.n : 0 });
       if (duong === 'vagabond.goi_mon_ban.xong_tro_giup') return Promise.resolve({ ok: 1, ban: 5 });
       if (duong === 'vagabond.goi_mon_ban.nhan') {
         if (o.nhanLoi) return Promise.reject(new Error(o.nhanLoi));
@@ -411,6 +412,25 @@ function bamTrong(goc, chon) { var el = goc.querySelector(chon); if (!el) throw 
     bang('nghe luôn', m.keu.length, truoc + 1);
     bamTrong(sh, '[data-gmbdong]');
     dung('đã đóng', !m.tai.getElementById('gmbChonChuong'));
+  });
+
+  await ca('v727 (Felix 07/12) tài xế GreenSM huỷ: dải ĐỎ "1 đơn giao tài xế đã huỷ, tìm tài xế mới", chuông kêu; hỏi lại cùng số thì không kêu thêm, thêm đơn huỷ thì kêu; bấm dải mở thẳng màn Đơn giao của quầy', async function () {
+    var wh = { n: 1 };
+    var m = moApp({ cho: [], webHuy: wh });
+    manQuay(m);
+    m.g.gmbBatDau('TCV');
+    await choDen(function () { return chu(m.tai.getElementById('gmbDai')).indexOf('tài xế đã huỷ') >= 0; });
+    var dai = m.tai.getElementById('gmbDai');
+    dung('dải có chữ', chu(dai).indexOf('1 đơn giao tài xế đã huỷ, tìm tài xế mới') >= 0);
+    dung('dải đỏ', dai.innerHTML.indexOf('#fef2f2') >= 0);
+    bang('chuông kêu', m.keu.length, 1);
+    m.g.GMB_LUC = 0; await m.g.gmbHoi();
+    bang('cùng số không kêu thêm trong 1 phút', m.keu.length, 1);
+    wh.n = 2; await m.g.gmbHoi();
+    bang('thêm đơn huỷ thì kêu ngay, không chờ đủ 1 phút', m.keu.length, 2);
+    dung('dải đổi số', chu(m.tai.getElementById('gmbDai')).indexOf('2 đơn giao tài xế đã huỷ') >= 0);
+    bamTrong(m.tai.getElementById('gmbDai'), '[data-gmbmo]');
+    bang('mở màn Đơn giao', m.di[m.di.length - 1], 'dongiao:TCV');
   });
 
   console.log('\n' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');

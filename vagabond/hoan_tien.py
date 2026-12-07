@@ -344,13 +344,46 @@ def _sdt_don_pancake(ma_don):
 	return (o.get("shipping_address") or {}).get("phone_number") or o.get("bill_phone_number") or ""
 
 
+def _dmy_vn(v):
+	m = re.match(r"^(\d{4})-(\d{2})-(\d{2})", str(v or ""))
+	return "%s/%s/%s" % (m.group(3), m.group(2), m.group(1)) if m else ""
+
+
+def cau_chinh_don(so, onepay, tong_don, ngay_moi=None):
+	"""THUẦN (v728): câu cho Sales khi khách trả OnePay ngay trên đơn này (đổi món, đổi
+	size trên cùng đơn) mà máy chưa thấy phần dư. Tiền OnePay chỉ tính khi bảng kê
+	OnePay về (anh Việt chốt v667), nên chưa có bảng kê thì nói chờ, có rồi thì nói số."""
+	if flt(onepay) > 0.5:
+		return ("Bảng kê OnePay đã ghi %s đ cho đơn %s, không vượt tổng đơn %s đ nên không có phần dư. "
+			"Khách đã được hoàn một phần qua OnePay thì không lập phiếu nữa; còn thấy lệch thì báo Kế toán kiểm bảng kê."
+			% (_tien_vn(onepay), so, _tien_vn(tong_don)))
+	moi = (" Bảng kê mới nhất máy đã đọc tới ngày %s." % _dmy_vn(ngay_moi)) if _dmy_vn(ngay_moi) else ""
+	return ("Tiền OnePay của đơn %s chưa có trong bảng kê OnePay nên máy chưa tính được phần dư.%s "
+		"Khách đổi món, đổi size ngay trên đơn này thì không cần gõ số đơn: khi bảng kê có đơn này về, "
+		"mở lại Chuyển lại tiền dư là thấy phần dư." % (so, moi))
+
+
+def _ngay_bang_ke_onepay():
+	"""Ngày giao dịch mới nhất trong bảng kê OnePay máy đã đọc. Không đọc được thì None."""
+	try:
+		from vagabond.doi_soat_vendor import DT_DONG
+
+		r = frappe.db.sql("select max(ngay) from `tab%s` where vendor='OnePay'" % DT_DONG)
+		return str(r[0][0]) if r and r[0] and r[0][0] else None
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "hoan_tien: doc ngay bang ke OnePay")
+		return None
+
+
 def _kiem_don_cu(si, don_cu, khoa=False):
 	"""Số đơn cũ Sales chọn có dùng được cho hoá đơn này không. Ném lỗi nói rõ."""
 	so = so_don_hop_le(don_cu)
 	if not so:
 		frappe.throw("Số đơn cũ chỉ gồm chữ số, ví dụ 97615.")
 	if so == _so_don_cua_si(si):
-		frappe.throw("Đó là số đơn của chính hoá đơn này, không phải đơn cũ.")
+		# v728 (Loan Anh 07/12/2026): đổi size ngay trên đơn rồi chuyển lại tiền dư,
+		# gõ số của chính đơn. Nói rõ vì sao máy chưa thấy dư và khi nào mở lại được.
+		frappe.throw(cau_chinh_don(so, _onepay_da_ve(si)[0], flt(si.grand_total), _ngay_bang_ke_onepay()))
 	# Đơn cũ còn hoá đơn của chính nó thì tiền thuộc về hoá đơn đó. Số đơn đọc
 	# đúng một cách với đối soát (ô số đơn, hoá đơn cũ thì ghi chú), Codex #580.
 	hd = _hoa_don_cua_don(so, si.name)
@@ -1178,6 +1211,10 @@ def xem_tien_du(si_name=None, don_cu=None):
 	# OnePay chưa nối hợp với đơn này: cho Sales chọn đơn cũ.
 	goi_y = goi_y_don_cu(si) if not (duoc or cu or don_cu) else []
 	cho_chon = not (duoc or cu or don_cu) and (goi_y or str(si.get("vgb_pt_thanh_toan") or "") == "OnePay")
+	# v728: lựa chọn "Khách trả ngay trên đơn này" trên màn chọn đơn cũ nói rõ vì sao chưa dư.
+	so_minh = _so_don_cua_si(si)
+	chinh_don = cau_chinh_don(so_minh, _onepay_da_ve(si)[0], flt(si.grand_total), _ngay_bang_ke_onepay()) \
+		if cho_chon and so_minh else ""
 	return {
 		"duoc": 1 if duoc and not cu else 0,
 		"tran": tran,
@@ -1194,6 +1231,7 @@ def xem_tien_du(si_name=None, don_cu=None):
 		"onepay": _onepay_da_ve(si, don_cu)[0],
 		"goi_y_don_cu": goi_y,
 		"cho_chon_don_cu": 1 if cho_chon else 0,
+		"chinh_don": chinh_don,
 	}
 
 

@@ -47,7 +47,9 @@ function kqMan(tt, quyen, them) {
   Object.keys(quyen || {}).forEach(function (k) { q[k] = quyen[k]; });
   return Object.assign({ ma: tt ? 'OB-26-11-0001' : '', ung_vien: 'UV-26-11-0007', trang_thai: tt, ban_luu: tt ? 3 : 0, phieu: JSON.parse(JSON.stringify(PHIEU)),
     quyen: q, ghi_nhan_thay: 1, co_email_pns: 1, email_pns: ['nhansu@example.com'], email_tt: '', gui_lan: 0, ly_do_tra_lai: '', tra_lai_boi: '',
-    xem_truoc: { tieu_de: 'Onboard nhân viên mới: Phan Gia Huy, bắt đầu 01/12/2026', than: '1. Họ và tên: Phan Gia Huy' }, nhat_ky: [] }, them || {});
+    xem_truoc: { tieu_de: 'Onboard nhân viên mới: Phan Gia Huy, bắt đầu 01/12/2026', than: '1. Họ và tên: Phan Gia Huy' }, nhat_ky: [],
+    lua_chon: { cach_tinh_luong: ['Theo tháng', 'Theo giờ'], hinh_thuc: ['Toàn thời gian', 'Bán thời gian', 'Thời vụ'], phan_loai: ['Chính thức', 'Thực tập'],
+      noi_lam: ['Điểm bán Mẫu', 'Xưởng Mẫu', 'Bếp NVT'] } }, them || {});
 }
 var XEM = null, LUU_TRA = null, CD = null;
 
@@ -237,6 +239,47 @@ async function mo(vai, kq) { XEM = kq; LUU_TRA = null; var m = dungMoi(vai); awa
     await n.g.scrNsCaiDat(); await tick();
     dung('người không có quyền thấy khoá', chu(n.khung).indexOf('chỉ mở cho Kế toán và giám đốc') >= 0);
     bang('không gọi máy chủ', n.goi.length, 0);
+  });
+
+  await ca('v728 phiếu mới: chọn Theo giờ thì ô đổi thành Lương giờ, giữ ô đã gõ; chọn nơi làm, hình thức, phân loại bằng chip rồi Đề xuất gửi đúng', async function () {
+    var m = await mo(['VGB - Tuyển dụng'], kqMan('', { luu: 1, de_xuat: 1 }, { phieu: Object.assign({}, PHIEU, { cach_tinh_luong: 'Theo tháng', phan_loai: 'Chính thức' }) }));
+    dung('ban đầu có ô lương tháng, không ô lương giờ', !!m.g.document.getElementById('ob_luong') && !m.g.document.getElementById('ob_luong_gio'));
+    dung('chip Theo tháng đang chọn', q(m.khung, '[data-obctl="Theo tháng"]').hasAttribute('data-chipchon'));
+    dung('nơi làm không có ô gõ tay', !m.g.document.getElementById('ob_noi_lam'));
+    m.g.document.getElementById('ob_ngay_bat_dau').value = '2026-12-01';
+    m.g.document.getElementById('ob_truong_bo_phan').value = 'Người phụ trách';
+    bam(q(m.khung, '[data-obctl="Theo giờ"]')); await tick(); await tick();
+    dung('đổi sang ô lương giờ', !!m.g.document.getElementById('ob_luong_gio') && !m.g.document.getElementById('ob_luong'));
+    bang('giữ ngày đã gõ', m.g.document.getElementById('ob_ngay_bat_dau').value, '2026-12-01');
+    dung('lương thử việc nói theo lương giờ', chu(m.khung).indexOf('Phần trăm lương giờ') >= 0);
+    m.g.document.getElementById('ob_luong_gio').value = '30.000';
+    bam(q(m.khung, '[data-obnl="Xưởng Mẫu"]')); await tick(); await tick();
+    bam(q(m.khung, '[data-obht="Bán thời gian"]')); await tick(); await tick();
+    bam(q(m.khung, '[data-obpl="Thực tập"]')); await tick(); await tick();
+    bang('giữ lương giờ đã gõ sau khi vẽ lại', m.g.document.getElementById('ob_luong_gio').value, '30.000');
+    bam(q(m.khung, '[data-obdexuat]')); await tick();
+    var du = JSON.parse(goiTen(m, 'luu')[0].ts.du_lieu);
+    bang('gửi đúng bốn mục và lương giờ', [du.cach_tinh_luong, du.luong_gio, du.noi_lam, du.hinh_thuc, du.phan_loai],
+      ['Theo giờ', 30000, 'Xưởng Mẫu', 'Bán thời gian', 'Thực tập']);
+  });
+
+  await ca('v728 chip mới cao từ 44 điểm; phiếu chỉ đọc theo giờ hiện Lương giờ và phân loại; phiếu cũ (Thực tập ở ô hình thức, không cách tính) không tính là đã sửa', async function () {
+    var m = await mo(['VGB - Tuyển dụng'], kqMan('', { luu: 1, de_xuat: 1 }));
+    ['data-obnl', 'data-obht', 'data-obpl', 'data-obctl'].forEach(function (a) {
+      var ds = m.khung.querySelectorAll('[' + a + ']');
+      dung(a + ' có chip', ds.length >= 2);
+      ds.forEach(function (x) { dung(a + ' cao 44', /min-height:44px/.test(x.getAttribute('style') || '')); });
+    });
+    var ph = Object.assign({}, PHIEU, { cach_tinh_luong: 'Theo giờ', luong_gio: 30000, luong_chinh_thuc: null, hinh_thuc: 'Bán thời gian', phan_loai: 'Thực tập' });
+    var x = await mo(['VGB - Tuyển dụng'], kqMan('Đã gửi Phòng Nhân sự', {}, { phieu: ph }));
+    var c = chu(x.khung);
+    dung('chỉ đọc hiện lương giờ', c.indexOf('Lương giờ') >= 0 && c.indexOf('30.000 đ/giờ') >= 0 && c.indexOf('Lương chính thức') < 0);
+    dung('chỉ đọc hiện phân loại và hình thức', c.indexOf('Thực tập') >= 0 && c.indexOf('Bán thời gian') >= 0);
+    var cu = Object.assign({}, PHIEU, { hinh_thuc: 'Thực tập', ngay_bat_dau: '2026-12-01', luong_chinh_thuc: 7000000, truong_bo_phan: 'Người phụ trách' });
+    bang('phiếu cũ mở lại không có mục đổi', x.g.obDoi(Object.assign({}, cu, { hinh_thuc: '', phan_loai: 'Thực tập', cach_tinh_luong: 'Theo tháng' }), cu), []);
+    var k = await mo(['Accounts Manager'], kqMan('Chờ duyệt', { luu: 1, de_xuat: 1, duyet: 1, tra_lai: 1 }, { phieu: cu }));
+    bam(q(k.khung, '[data-obduyet]')); await tick();
+    bang('phiếu cũ duyệt được ngay, không bị chặn vì sửa', goiTen(k, 'duyet').length, 1);
   });
 
   console.log('v699 Onboard app: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');

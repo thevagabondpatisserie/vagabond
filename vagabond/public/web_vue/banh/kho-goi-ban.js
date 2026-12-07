@@ -474,7 +474,9 @@ export function taoGoiBan(moiTruong, S) {
     /* v662 WEBORDER: đặt từ tab Tại quầy trên trang chủ, quầy giao hoặc khách tự lấy.
        diem: quầy của giỏ (đổi quầy thì giỏ cũ bỏ). gia: số máy chủ báo lần gần nhất. */
     web: {diem: '', tuLay: false, ten: '', sdt: '', diaChi: '', lat: null, lng: null, goiY: [], ma: '', pt: 'bank',
-      dongY: false, ghiChu: '', gia: null, dangXem: false, dangGui: false, loi: '', nonce: ''},
+      dongY: false, ghiChu: '', gia: null, dangXem: false, dangGui: false, loi: '', nonce: '',
+      /* v727 (Felix 07/12/2026): xuất hoá đơn công ty ngay trên form, cùng khối với trang Đặt bánh. */
+      vat: false, mst: '', cty: '', dcCty: '', mailCty: '', mstBao: '', mstLoai: ''},
   });
 
   const khoaLuu = () => (G.link ? 'vgb-goi-ban-' + G.link.diem + '-' + G.link.ban : '');
@@ -1085,6 +1087,40 @@ export function taoGoiBan(moiTruong, S) {
     watch(() => G.gio.map(x => x.khoa + ':' + x.sl).join(','), () => { if (G.moGio && cheDo.value === 'giao') xemGiaWeb(); });
   }
   let luotDat = null;
+  /* v727: gõ mã số thuế thì tra tên, địa chỉ công ty (cùng hàm máy chủ với trang Đặt bánh,
+     vagabond.api.tra_mst). Lượt tra cũ về muộn sau khi khách đã gõ mã khác thì bỏ. */
+  let mstHenWeb = null, luotMstWeb = 0;
+  function traMstWeb() {
+    const w = G.web;
+    const raw = String(w.mst || '').replace(/[^0-9]/g, '');
+    if (raw !== w.mst) w.mst = raw;
+    huyHen(mstHenWeb);
+    const luot = ++luotMstWeb;
+    if (raw.length !== 10 && raw.length !== 12 && raw.length !== 13) {
+      w.mstLoai = raw ? 'do' : '';
+      w.mstBao = raw ? t('mst_sai_do_dai', 'Mã số thuế phải là 10 số, 12 số nếu là hộ kinh doanh, hoặc 13 số nếu là chi nhánh.') : '';
+      return null;
+    }
+    w.mstLoai = ''; w.mstBao = t('dat_banh_6566710b9', 'Đang tra mã số thuế...');
+    return new Promise(xong => {
+      mstHenWeb = hen(async () => {
+        let d = null;
+        try { d = await doc('vagabond.api.tra_mst', {mst: raw}); } catch (e) { d = null; }
+        if (luot !== luotMstWeb) return xong(null);
+        if (d && d.ok && d.ten) {
+          w.cty = d.ten; w.dcCty = d.dia_chi || '';
+          w.mstLoai = 'ok'; w.mstBao = t('dat_banh_0f9188544', 'Đã tìm thấy') + ' ' + d.ten + '.';
+        } else {
+          w.mstLoai = ''; w.mstBao = t('dat_banh_179f87055', 'Không tra được mã số thuế này. Quý khách điền tay tên và địa chỉ công ty, kế toán sẽ kiểm tra lại.');
+        }
+        xong(d);
+      }, 600);
+    });
+  }
+  /* Khối hoá đơn gửi máy chủ: không tích thì null (máy chủ kiểm lại bằng don_quay.doc_hoa_don). */
+  const hoaDonWeb = () => (G.web.vat ? {tax_code: String(G.web.mst || '').replace(/[^0-9]/g, ''), name: String(G.web.cty || '').trim(),
+    address: String(G.web.dcCty || '').trim(), email: String(G.web.mailCty || '').trim()} : null);
+
   function datWeb() {
     if (luotDat) return luotDat;
     luotDat = datWebMotLan().finally(() => { luotDat = null; });
@@ -1096,6 +1132,11 @@ export function taoGoiBan(moiTruong, S) {
     if (!String(w.ten || '').trim()) { w.loi = t('web_giao_thieu_ten', 'Quý khách điền tên.'); return null; }
     if (String(w.sdt || '').replace(/\D/g, '').length < 9) { w.loi = t('dat_banh_971b60e8f', 'Số điện thoại chưa đúng'); return null; }
     if (!w.tuLay && String(w.diaChi || '').trim().length < 8) { w.loi = t('dat_banh_147c2c4a9', 'Quý khách điền địa chỉ giao'); return null; }
+    if (w.vat) {
+      const so = String(w.mst || '').replace(/[^0-9]/g, '').length;
+      if (so !== 10 && so !== 12 && so !== 13) { w.loi = t('mst_sai_do_dai', 'Mã số thuế phải là 10 số, 12 số nếu là hộ kinh doanh, hoặc 13 số nếu là chi nhánh.'); return null; }
+      if (!String(w.cty || '').trim()) { w.loi = t('web_giao_thieu_cty', 'Quý khách điền tên công ty để xuất hoá đơn.'); return null; }
+    }
     if (!w.dongY) { w.loi = t('dat_banh_ea9153cee', 'Quý khách chọn ô đồng ý ngay trên nút gửi.'); return null; }
     if (!w.gia) await xemGiaWeb(true);
     if (!w.gia || tongWeb.value === null) { w.loi = w.loi || t('web_giao_chua_gia', 'Chưa báo được tổng tiền. Quý khách thử lại sau ít phút.'); return null; }
@@ -1103,7 +1144,7 @@ export function taoGoiBan(moiTruong, S) {
     w.dangGui = true; w.loi = '';
     const than = Object.assign(thanWeb(), {ho_ten: String(w.ten || '').trim(), ghi_chu: String(w.ghiChu || '').trim().slice(0, 300),
       thanh_toan: w.pt, nonce: w.nonce, dong_y: true, tien_hang_da_xem: Number(w.gia.tien_hang) || 0,
-      giam_da_xem: Number(w.gia.giam) || 0, phi_da_xem: w.tuLay ? null : w.gia.phi});
+      giam_da_xem: Number(w.gia.giam) || 0, phi_da_xem: w.tuLay ? null : w.gia.phi, hoa_don: hoaDonWeb()});
     let m = null;
     try { m = await ghi('vagabond.don_quay.tao_don', {don: JSON.stringify(than)}); } catch (e) { m = null; }
     w.dangGui = false;
@@ -1118,7 +1159,7 @@ export function taoGoiBan(moiTruong, S) {
   }
 
   return {G, cheDo, nhanBan, soMon, tong, barMo, quayCua, toppingQuay, macDinh, kiemLink, conThem, daChon, coBangChon, bamThem, moBangChon, chonBienThe,
-    xemGiaWeb, goiYDiaChiWeb, chonGoiYWeb, tongWeb, datWeb, goiYQuayHien, thanhMienPhiQuay, themGoiYQuay, napGoiYQuay,
+    xemGiaWeb, goiYDiaChiWeb, chonGoiYWeb, tongWeb, datWeb, traMstWeb, hoaDonWeb, goiYQuayHien, thanhMienPhiQuay, themGoiYQuay, napGoiYQuay,
     chonTc, chonTp, doiSlChon, giaChon, tongChon, xongChon, them, doiSl, kiemGt, goiMon, hoiTrangThai, cauDon, chuTuyChon,
     moChuong, dongChuong, goiNhanVien, tom, barDon, moDon, dongDon, moTra, dongTra, guiTra,
     chonCach, napCk, hoiCk, chepCk, moApp,
