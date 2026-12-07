@@ -469,7 +469,7 @@ export function taoKho(moiTruong) {
     return b && typeof b === 'object' && !Array.isArray(b) ? b : {};
   });
   const hexMau = ten => MAU_BANH_HEX[String(ten || '').toLocaleLowerCase('vi')] || '';
-  const chuGiaMau = gia => (gia > 0 ? '+' + T.tienVN(gia) : t('mau_goc_phu', 'màu sẵn của bánh'));
+  const chuGiaMau = gia => (gia > 0 ? '+' + T.tienVN(gia) : t('mau_goc_phu', 'màu sẵn'));
   const mauSheet = computed(() => {
     const ds = curSize.value ? (bangMau.value[curSize.value.id] || []) : [];
     if (!Array.isArray(ds) || !ds.length) return [];

@@ -9885,7 +9885,7 @@
   "mau_goc_phu": {
     "ten": "Màu bánh: dòng phụ của màu không phụ phí",
     "nhom": "dat_banh",
-    "mac_dinh": "màu sẵn của bánh"
+    "mac_dinh": "màu sẵn"
   },
   "mau_gio": {
     "ten": "Giỏ: dòng màu bánh ({ds})",

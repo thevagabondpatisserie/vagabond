@@ -38,11 +38,12 @@ function toi(them) {
 function tieuDe(t) { return t.tim('don').querySelectorAll('.don').map(function (x) { return chu(x.querySelector('h3')); }); }
 
 (async function () {
-  await ca('lịch sử có đơn online lẫn đơn mua tại cửa hàng: đơn online ghi số đơn, đơn tại cửa hàng ghi "Mua tại cửa hàng", không hiện mã nội bộ; ô Đơn bánh là tổng máy chủ đếm', async function () {
+  await ca('lịch sử có đơn online lẫn đơn mua tại cửa hàng: đơn online ghi số đơn, đơn tại cửa hàng ghi "Mua tại cửa hàng" và không có nút Mua lại; ô Đơn bánh là tổng máy chủ đếm', async function () {
     var ds = [don(1, { ngay_dat: '2026-11-27' }), don(2, { kenh: 'tiem', ma_don: '', ngay_dat: '2026-11-20' })];
     var t = await K.dungTrang({ san_sang: SS, toi: toi({ don: ds, so_don: 37 }), cap_vi_tv: { ok: 1, moi: [] } }, '');
     bang('hai dòng', tieuDe(t), ['Đơn 90001 · 27/11/2026', 'Mua tại cửa hàng · 20/11/2026']);
     bang('ô Đơn bánh', chu(t.tim('so-don')), '37');
+    bang('chỉ đơn online có nút Mua lại', t.tim('don').querySelectorAll('.don').map(function (x) { return x.querySelectorAll('.mua-lai').length; }), [1, 0]);
     dung('không còn nút Xem thêm khi máy chủ báo hết', !t.tim('don-xem-them'));
   });
 

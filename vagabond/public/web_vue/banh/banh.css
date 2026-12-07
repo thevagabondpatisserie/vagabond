@@ -1220,12 +1220,13 @@ html body section.sheet.mua .cta button.btn:not(.btn-md):not(.btn-lg):not(.btn-x
 .mb-nhan{margin-bottom:10px}
 .mb-nhan b{display:block;font:500 13px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--paper)}
 .mb-nhan span{display:block;margin-top:4px;font-size:13px;line-height:1.45;color:var(--fog)}
-.mb-chips{display:flex;flex-wrap:wrap;gap:8px}
-.mb-chip{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:6px 16px 6px 10px;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:transparent;color:var(--paper);text-align:left}
+.mb-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mb-chip{display:flex;min-width:0;align-items:center;gap:10px;min-height:48px;padding:6px 16px 6px 10px;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:transparent;color:var(--paper);text-align:left}
 .mb-chip.on{background:rgba(79,219,242,.10);border-color:var(--cyan);box-shadow:0 0 0 1px rgba(79,219,242,.5)}
 .mb-cham{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid rgba(255,255,255,.5)}
 .mb-cham.trong{border-style:dashed}
-.mb-chu b{display:block;font:500 14px/1.25 var(--qualy);white-space:nowrap}
-.mb-chu small{display:block;font-size:13px;line-height:1.25;color:var(--fog);white-space:nowrap}
+.mb-chu{min-width:0}
+.mb-chu b{display:block;font:500 14px/1.25 var(--qualy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-chu small{display:block;font-size:13px;line-height:1.25;color:var(--fog);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mb-chip.on .mb-chu small{color:var(--cyan)}
 .lc-the .mb-chips{margin-bottom:6px}

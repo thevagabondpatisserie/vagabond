@@ -136,12 +136,12 @@ def _():
 		goi.append((dt, kw.get("fields")))
 		if kw["filters"]["item_name"][1].startswith("Chọn bánh màu"):
 			return DANH_MUC
-		return [_mon("BAWC00140", "Bánh Ổ CANDLE, size 16cm", 880000), _mon("BAWC00199", "Bánh Ổ CANDLELIGHT khác, size 16cm", 1)]
+		return [_mon("BAWC00140", "Bánh Ổ CANDLE, size 16cm", 880000), _mon("BAWC00199", "Bánh Ổ CANDLELIGHT khác, size 16cm", 1),
+			_mon("BAWC00198", "Bánh Ổ Candle không ghi cỡ", 1)]
 	try:
 		frappe.get_all = get_all
-		with um.patch("vagabond.kiem_banh._tach_ten_size", lambda ten: (ten.split(",")[0].replace("Bánh Ổ ", ""), 16)), \
-				um.patch("vagabond.banh_web.khoa_banh", lambda ten: "candle" if ten.strip().lower() == "candle" else "khac"):
-			bang = mb.doc_bang()
+		# Tên món đi qua đúng hai hàm thật của trang đặt bánh (tách cỡ, khoá bánh).
+		bang = mb.doc_bang()
 	finally:
 		frappe.get_all = cu
 	la("chỉ bánh Candle, đúng cỡ", {k: [d["ma"] for d in v] for k, v in bang.items()}, {"BAWC00140": ["MAU16-GOC", "MAU16-DO", "MAU16-HONG"]})
@@ -222,7 +222,7 @@ def _():
 	kq = json.loads(_node("mau_banh_730.mjs", json.dumps(mb.cho_web(BANG), ensure_ascii=False)))
 	la("bánh khác không có hàng Màu bánh", (kq["khac"]["so_mau"], kq["khac"]["nut"] == kq["khac"]["gia"], len(kq["khac"]["gui"]["hang"])), (0, True, 1))
 	la("bảng chi tiết: màu gốc chọn sẵn", kq["sheet"]["mau"],
-		[["Xanh Dương", 0, True, "màu sẵn của bánh"], ["Đỏ", 120000, False, "+120.000 đ"], ["Hồng", 120000, False, "+120.000 đ"]])
+		[["Xanh Dương", 0, True, "màu sẵn"], ["Đỏ", 120000, False, "+120.000 đ"], ["Hồng", 120000, False, "+120.000 đ"]])
 	la("nút Thêm cộng phụ phí màu", (kq["sheet"]["nut_goc"], kq["sheet"]["nut_do"]), (880000, 1000000))
 	la("mã màu của cỡ khác bị từ chối", kq["mot_do_mot_goc"]["sau_ma_sai"], "MAU16-DO")
 	la("giỏ hiện màu từng chiếc", kq["mot_do_mot_goc"]["dong_gio"], ["Đỏ", "Xanh Dương"])

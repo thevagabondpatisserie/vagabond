@@ -109,7 +109,8 @@
       const ten=tao('div','');ten.append(tao('h4',m.ten||m.ma||(chuWeb("thanh_vien_50b133f3b", "Món bánh"))),tao('p',(chuWeb("thanh_vien_0433ae990", "Số lượng:") + " ")+m.sl));ten.children[0].className='c-name';
       mon.append(khung,ten);dong.append(mon);
     });
-    if((o.mon||[]).some(m=>m.ma)){const nut=tao('button',C('tv7_mua_lai','Mua lại'));nut.type='button';nut.className='nut-vien cyan mua-lai';nut.onclick=()=>muaLai(o);dong.append(nut);}
+    /* v730: món mua tại cửa hàng phần lớn không đặt được trên web, nên đơn tại cửa hàng không có nút Mua lại. */
+    if(o.kenh!=='tiem'&&(o.mon||[]).some(m=>m.ma)){const nut=tao('button',C('tv7_mua_lai','Mua lại'));nut.type='button';nut.className='nut-vien cyan mua-lai';nut.onclick=()=>muaLai(o);dong.append(nut);}
     g.append(dong);
   }
   /* v730: lịch sử lấy từ hoá đơn của khách, mỗi lần 20 đơn. Nút Xem thêm lấy tiếp đơn cũ hơn;
