@@ -450,7 +450,7 @@ async function htkNapHt(el, ht, o) {
     var m2 = await api(HTK_M + 'mo', { ht: ht });
     if (!conLuot()) return;
     var cu = el.hkM;
-    el.hkM = m2;
+    el.hkM = htkGiuCu(cu, m2);
     var doi = !cu || cu.tin.length !== m2.tin.length || (cu.tin.length && m2.tin.length && cu.tin[cu.tin.length - 1].name !== m2.tin[m2.tin.length - 1].name) ||
       cu.du_thao.length !== m2.du_thao.length || cu.cua_so.mo !== m2.cua_so.mo ||
       (cu.tin.length && m2.tin.length && cu.tin[cu.tin.length - 1].trang_thai !== m2.tin[m2.tin.length - 1].trang_thai);
@@ -460,6 +460,38 @@ async function htkNapHt(el, ht, o) {
     if (dangDay) htkXuongDay(o.cuon);
   }, conLuot);
 }
+/* Xem tin cũ hơn. Kiểm theo LƯỢT mở hội thoại (el.hkLuot), không theo đối tượng dữ liệu: bộ hẹn
+   15 giây thay el.hkM mỗi nhịp. Ghép vào dữ liệu đang dùng, bỏ tin trùng (Codex #671 vòng 4). */
+async function htkTaiCu(el, ht, o, nut) {
+  var luot = el.hkLuot, m = el.hkM;
+  if (!m || !m.tin.length) return;
+  nut.disabled = true;
+  try {
+    var r = await api(HTK_M + 'mo', { ht: ht, truoc: m.tin[0].luc });
+    nut.disabled = false;
+    if (!el.isConnected || el.hkLuot !== luot || el.hkHt !== ht) return;
+    var mm = el.hkM, co = {};
+    mm.tin.forEach(function (x) { co[x.name] = 1; });
+    mm.tin = r.tin.filter(function (x) { return !co[x.name]; }).concat(mm.tin);
+    mm.con_cu = r.con_cu;
+    htkVeDaiTin(el, ht, o);
+  } catch (e) { toast(htkLoi(e)); nut.disabled = false; }
+}
+
+/* Dữ liệu mới của hội thoại (bộ hẹn, nạp lại sau khi gửi) chỉ có các tin mới nhất: giữ lại tin
+   cũ hơn Sales đã tải, để danh sách không tự ngắn lại. */
+function htkGiuCu(cu, moi) {
+  if (!cu || !cu.tin.length || !moi.tin.length) return moi;
+  var dau = moi.tin[0], co = {};
+  moi.tin.forEach(function (x) { co[x.name] = 1; });
+  var i = -1;
+  cu.tin.forEach(function (x, k) { if (x.name === dau.name) i = k; });
+  if (i <= 0) return moi;
+  moi.tin = cu.tin.slice(0, i).filter(function (x) { return !co[x.name]; }).concat(moi.tin);
+  moi.con_cu = cu.con_cu;
+  return moi;
+}
+
 function htkODay(c) { return !c || (c.scrollHeight - c.scrollTop - c.clientHeight < 80); }
 function htkXuongDay(c) { if (c) setTimeout(function () { c.scrollTop = c.scrollHeight; }, 30); }
 
@@ -502,16 +534,7 @@ function htkVeDaiTin(el, ht, o) {
   });
   tinw.innerHTML = html;
   var cu = tinw.querySelector('[data-cu]');
-  if (cu) cu.onclick = async function () {
-    cu.disabled = true;
-    try {
-      var r = await api(HTK_M + 'mo', { ht: ht, truoc: m.tin[0].luc });
-      /* Khung đã sang hội thoại khác hay đã nạp lại trong lúc chờ: thôi, không vẽ tin cũ của lượt này. */
-      if (!el.isConnected || el.hkHt !== ht || el.hkM !== m) return;
-      m.tin = r.tin.concat(m.tin); m.con_cu = r.con_cu;
-      htkVeDaiTin(el, ht, o);
-    } catch (e) { toast(htkLoi(e)); cu.disabled = false; }
-  };
+  if (cu) cu.onclick = function () { htkTaiCu(el, ht, o, cu); };
   tinw.querySelectorAll('.hk-goi').forEach(function (g) {
     var id = g.dataset.dt, d = m.du_thao.filter(function (x) { return x.name === id; })[0];
     g.querySelector('[data-g]').onclick = function () { htkGui(el, ht, o, d.noi_dung, id, this); };
@@ -531,7 +554,7 @@ async function htkNapLai(el, ht, o) {
   try {
     var m = await api(HTK_M + 'mo', { ht: ht });
     if (!el.isConnected || el.hkHt !== ht || (o.con && !o.con())) return;
-    el.hkM = m;
+    el.hkM = htkGiuCu(el.hkM, m);
     htkVeDaiTin(el, ht, o);
     htkVeSoan(el, ht, o);
     htkXuongDay(o.cuon);
@@ -730,7 +753,7 @@ async function htkVeKhach(el, ht, tab, o) {
   /* Mỗi lần vẽ cột khách là một lượt. Chờ lưu nháp xong thì kiểm lại: Sales đã chọn hội thoại
      khác hay bấm thẻ khác thì lượt này thôi, không thay cột (Codex #671 vòng 3). */
   var luot = el.hkLuotKh = {};
-  await htkXaNhap();
+  await htkXaNhap(ht);
   if (el.hkLuotKh !== luot || (o.con && !o.con())) return;
   el.innerHTML = '<div class="hk-tab" role="tablist"><button role="tab" data-tab="0" class="' + (tab === 0 ? 'on' : '') + '">' + htkIc('circle-user-round', 18) + 'Thông tin</button>' +
     '<button role="tab" data-tab="1" class="' + (tab === 1 ? 'on' : '') + '">' + htkIc('shopping-cart', 18) + 'Tạo đơn</button></div><div class="hk-kb"><div class="hk-tb">Đang tải...</div></div>';
@@ -1134,10 +1157,15 @@ function htkVeTong(kb, S2) {
 /* Nháp đơn đang chờ tự lưu (một cái cho cả app). Rời thẻ Tạo đơn, đổi hội thoại, ẩn trang
    thì lưu ngay, không bỏ (Codex #671): nháp nằm trên máy chủ, không giữ trên máy quầy. */
 var HTK_NHAP = null;
-function htkXaNhap() {
+/* Lượt lưu đang chạy theo hội thoại: mở lại thẻ Tạo đơn của hội thoại đó phải chờ lưu xong rồi
+   mới đọc nháp (Codex #671 vòng 4). Hội thoại khác không phải chờ. */
+var HTK_LUU = {};
+function htkXaNhap(ht) {
   var x = HTK_NHAP;
   HTK_NHAP = null;
-  return x ? htkLuuNhap(x.ht, x.S2, 1) : Promise.resolve(true);
+  var p = x ? htkLuuNhap(x.ht, x.S2, 1) : Promise.resolve(true);
+  if (ht && HTK_LUU[ht]) return Promise.all([p, HTK_LUU[ht]]).then(function (r) { return r[0]; });
+  return p;
 }
 if (typeof window !== 'undefined' && window.addEventListener && !window.htkNghe) {
   window.htkNghe = 1;
@@ -1157,6 +1185,7 @@ function htkLuuNhap(ht, S2, im) {
     } catch (e) { if (!im) toast(htkLoi(e), 6000); return false; }
   });
   S2.luuP = lan;
+  var het = HTK_LUU[ht] = Promise.all([HTK_LUU[ht], lan]).then(function (r) { if (HTK_LUU[ht] === het) delete HTK_LUU[ht]; return r[1]; });
   return lan;
 }
 

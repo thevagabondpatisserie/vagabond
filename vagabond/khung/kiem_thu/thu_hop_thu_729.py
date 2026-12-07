@@ -617,4 +617,8 @@ def _luot_man_may():
 	la("chờ lưu nháp của A rồi chọn B: cột khách chỉ vẽ B", k.get("cot_khach_khi_doi_ht"), [["thong_tin", "B"]])
 	la("chờ lưu nháp rồi bấm thẻ khác: chỉ vẽ thẻ bấm sau", k.get("cot_khach_khi_doi_the"), [["thong_tin", "A"]])
 	la("chờ lưu nháp rồi rời màn Khách: không vẽ", k.get("man_da_roi"), [])
+	# Vòng 4: mở lại Tạo đơn chờ lượt lưu đang chạy; xem tin cũ hơn theo lượt mở, không theo dữ liệu.
+	la("mở lại Tạo đơn: đọc nháp SAU khi lượt lưu xong", k.get("mo_lai_sau_luu"), ["d.luu_nhap", "xong:d.luu_nhap", "tao_don"])
+	la("xem tin cũ khi bộ hẹn vừa thay dữ liệu: vẫn ghép, nút mở lại", k.get("tai_cu"), {"tin": ["C-t0", "C-t1"], "nut_khoa": False})
+	la("bộ hẹn sau đó không làm mất tin cũ, không vẽ lại", k.get("hen_giu_cu"), {"tin": ["C-t0", "C-t1"], "ve": 0})
 	la("lưu nối tiếp: lần sau dùng mã nháp lần trước", k.get("luu_noi_tiep"), {"ket_qua": [True, True], "ma_gui": ["", "DHT-1"]})

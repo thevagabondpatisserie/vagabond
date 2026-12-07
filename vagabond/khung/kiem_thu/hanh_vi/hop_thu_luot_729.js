@@ -4,6 +4,8 @@
  *   2. Nháp thẻ Tạo đơn: rời thẻ (đổi thẻ, đổi hội thoại) thì lưu ngay trước khi nạp lại, kể cả khi
  *      khung đã rời trang; hai lần lưu chồng nhau thì lần sau dùng mã nháp của lần trước.
  *   3. (vòng 3) Đang chờ lưu nháp của A mà Sales chọn B hoặc bấm thẻ khác: lượt cũ không vẽ đè cột khách.
+ *   4. (vòng 4) Mở lại thẻ Tạo đơn khi lượt lưu còn chạy thì chờ lưu xong mới đọc nháp; xem tin cũ hơn
+ *      không bị bỏ khi bộ hẹn vừa thay dữ liệu, và bộ hẹn không làm mất tin cũ đã tải.
  *
  *   node hop_thu_luot_729.js [đường 96-hop-thu.js]     in JSON kết quả
  */
@@ -31,6 +33,7 @@ var goi = [];
 var traLoi = {};      /* ht -> dữ liệu mo */
 var cho = [];         /* lời gọi api đang treo (để trả muộn) */
 var treo = false;
+var ghiXong = false;   /* ghi cả lúc lời gọi treo được trả (để so thứ tự) */
 
 function el(ten) {
   return { ten: ten, isConnected: true, innerHTML: '', hkM: null,
@@ -46,7 +49,7 @@ var ctx = {
   api: function (ten, a) {
     goi.push([ten, JSON.parse(JSON.stringify(a || {}))]);
     var kq = ten === 'm.mo' ? traLoi[a.ht] : ten === 'd.luu_nhap' ? { ma: a.ma || 'DHT-1', thieu: [] } : {};
-    if (treo) return new Promise(function (ok) { cho.push(function () { ok(kq); }); });
+    if (treo) return new Promise(function (ok) { cho.push(function () { if (ghiXong) goi.push(['xong:' + ten]); ok(kq); }); });
     return Promise.resolve(kq);
   },
   toast: function () {}, h: function (x) { return String(x); }, htkLoi: function (e) { return String(e); },
@@ -56,8 +59,8 @@ var ctx = {
   htkTaoDon: function (kb, ht) { goi.push(['tao_don', ht]); return Promise.resolve(); }
 };
 vm.createContext(ctx);
-vm.runInContext(khoiNhap() + ['htkHen', 'htkNapHt', 'htkNapLai', 'htkLuuNhap', 'htkVeKhach'].map(cat).join('\n') +
-  '\nthis.htkHen = htkHen; this.htkNapHt = htkNapHt; this.htkNapLai = htkNapLai; this.htkLuuNhap = htkLuuNhap; this.htkVeKhach = htkVeKhach;' +
+vm.runInContext(khoiNhap() + ['htkHen', 'htkNapHt', 'htkNapLai', 'htkLuuNhap', 'htkVeKhach', 'htkTaiCu', 'htkGiuCu'].map(cat).join('\n') +
+  '\nthis.htkHen = htkHen; this.htkNapHt = htkNapHt; this.htkNapLai = htkNapLai; this.htkLuuNhap = htkLuuNhap; this.htkVeKhach = htkVeKhach; this.htkTaiCu = htkTaiCu;' +
   '\nthis.datNhap = function (x) { HTK_NHAP = x; }; this.docNhap = function () { return HTK_NHAP; };', ctx);
 
 function mo(ten) { return { ht: { name: ten, ten_hien: ten }, tin: [{ name: ten + '-t1', trang_thai: 'Đã nhận' }], du_thao: [], cua_so: { mo: 1 }, gui_bat: 1 }; }
@@ -143,9 +146,10 @@ async function chayHen() {
   ctx.datNhap({ ht: 'A', S2: { p: { ten: 'Chị Thử' }, ma: '' } });
   var p1 = ctx.htkVeKhach(c3, 'A', 1, { con: conA }); await xa();
   treo = false;
-  await ctx.htkVeKhach(c3, 'A', 0, { con: conA }); await xa();
+  /* Cùng hội thoại: lượt sau chờ lượt lưu đang chạy (vòng 4), nên trả lời lưu rồi mới chờ cả hai. */
+  var p2 = ctx.htkVeKhach(c3, 'A', 0, { con: conA }); await xa();
   cho.splice(0).forEach(function (f) { f(); });
-  await p1; await xa();
+  await p1; await p2; await xa();
   kq.cot_khach_khi_doi_the = goi.filter(function (g) { return g[0] !== 'd.luu_nhap'; });
   /* 3c. Điện thoại: mỗi màn Khách một khung riêng. Chờ lưu nháp thì Sales bấm lùi (màn không còn
      hiệu lực): khung cũ không vẽ, không gọi tải thông tin. */
@@ -156,5 +160,33 @@ async function chayHen() {
   cho.splice(0).forEach(function (f) { f(); });
   await p3; await xa();
   kq.man_da_roi = goi.filter(function (g) { return g[0] !== 'd.luu_nhap'; });
+
+  /* 4a. Rời thẻ Tạo đơn (lượt lưu đang chạy, máy chủ trả chậm) rồi mở lại Tạo đơn ngay. */
+  chonC = 'A'; goi = []; treo = true; ghiXong = true;
+  ctx.datNhap({ ht: 'A', S2: { p: { ten: 'Chị Thử', ghi_chu: 'mới' }, ma: 'DHT-1' } });
+  var q1 = ctx.htkVeKhach(c3, 'A', 0, { con: conA }); await xa();
+  treo = false;
+  var q2 = ctx.htkVeKhach(c3, 'A', 1, { con: conA }); await xa();
+  cho.splice(0).forEach(function (f) { f(); });
+  await q1; await q2; await xa(); ghiXong = false;
+  kq.mo_lai_sau_luu = goi.map(function (g) { return g[0]; });
+
+  /* 4b. Bấm xem tin cũ hơn; trong lúc chờ, bộ hẹn 15 giây thay dữ liệu (không có tin mới). */
+  var c4 = el('c4'); traLoi.C = mo('C');
+  await ctx.htkNapHt(c4, 'C', {}); await xa();
+  /* Trang tin cũ trả trùng một tin đang có (cùng mốc giờ): không được hiện hai lần. */
+  traLoi.C = { tin: [{ name: 'C-t0', trang_thai: 'Đã nhận' }, { name: 'C-t1', trang_thai: 'Đã nhận' }], con_cu: 0 };
+  treo = true;
+  var nut = { disabled: false };
+  var pc = ctx.htkTaiCu(c4, 'C', {}, nut); await xa();
+  c4.hkM = mo('C');
+  treo = false;
+  cho.splice(0).forEach(function (f) { f(); });
+  await pc; await xa();
+  kq.tai_cu = { tin: c4.hkM ? c4.hkM.tin.map(function (x) { return x.name; }) : [], nut_khoa: nut.disabled };
+  /* 4c. Bộ hẹn sau đó trả 50 tin mới nhất (không có tin cũ): tin cũ đã tải vẫn còn, không vẽ lại. */
+  traLoi.C = mo('C'); c4.ve = [];
+  await chayHen();
+  kq.hen_giu_cu = { tin: c4.hkM.tin.map(function (x) { return x.name; }), ve: c4.ve.length };
   console.log(JSON.stringify(kq));
 })().catch(function (e) { console.log(JSON.stringify({ loi: String(e && e.stack || e) })); });
