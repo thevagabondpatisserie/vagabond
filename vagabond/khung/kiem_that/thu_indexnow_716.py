@@ -15,7 +15,7 @@ from unittest.mock import patch
 
 import frappe
 
-from vagabond import banh_web
+from vagabond import banh_web, blog, in_san_web, kiem_banh, mua_vu, noi_dung_web
 from vagabond import google_merchant as gm
 from vagabond import indexnow as n
 from vagabond.khung.kiem_that.nen import ca, dung, la
@@ -24,6 +24,10 @@ KHOA = "khoa-kiem-716-0123456789abcdef"
 ROBOTS_GIA = "User-agent: *\nDisallow: /app\n# robots-kiem-716"
 BANH_GIA = [{"ma": "KT716-A", "the": "banh-kiem-716", "duong": "banh-kiem-716", "gia": 200000, "ten": "Bánh kiểm 716"},
 	{"ma": "KT716-B", "the": "banh-kiem-716", "duong": "", "gia": 100000, "ten": "Bánh kiểm 716 Mini"}]
+
+
+DUONG_CHI_TIET_GIA = ["/banh/banh-kiem-716-ct"]
+BLOG_GIA = [("/blog", "2026-12-07"), ("/blog/bai-kiem-716", "2026-12-06")]
 
 
 class _NguonCa(object):
@@ -52,7 +56,16 @@ class _NguonCa(object):
 			patch.object(gm, "mon_dua_google", lambda lam_moi=False: [dict(x) for x in BANH_GIA]),
 			patch.object(gm, "_dac_biet", self._ghi("google_merchant._dac_biet")),
 			patch.object(gm, "_theo_mua", self._ghi("google_merchant._theo_mua")),
-			patch.object(banh_web, "seo_theo_ma", self._ghi("banh_web.seo_theo_ma"))]
+			patch.object(banh_web, "seo_theo_ma", self._ghi("banh_web.seo_theo_ma")),
+			# Codex #668 P1 vòng 3: v728 thêm hai nguồn vào sơ đồ trang (trang chi tiết, Blog). Ca thay bằng
+			# đường GIẢ, và chặn các nguồn nghiệp vụ thật phía sau chúng (tồn bánh, nội dung web, Mùa vụ, bài Blog).
+			patch.object(in_san_web, "duong_chi_tiet_that", lambda: list(DUONG_CHI_TIET_GIA)),
+			patch.object(blog, "duong_so_do", lambda: list(BLOG_GIA)),
+			patch.object(kiem_banh, "co_the_ban_hom_nay", self._ghi("kiem_banh.co_the_ban_hom_nay")),
+			patch.object(noi_dung_web, "cong_khai", self._ghi("noi_dung_web.cong_khai")),
+			patch.object(mua_vu, "hang_theo_mua", self._ghi("mua_vu.hang_theo_mua")),
+			patch.object(blog, "bai_cong_khai", self._ghi("blog.bai_cong_khai")),
+			patch.object(blog, "chu_de_ds", self._ghi("blog.chu_de_ds"))]
 		for v in self.v:
 			v.start()
 		return self
@@ -108,6 +121,7 @@ def _tep_khoa():
 		la("robots.txt dựng từ nội dung giả của ca, thêm dòng Sitemap", (ma, "# robots-kiem-716" in chu, "Sitemap:" in chu), (200, True, True))
 		ma, chu = _lay("sitemap.xml")
 		la("sitemap.xml vẫn mở, có trang bánh của ca", (ma, "/mon/banh-kiem-716</loc>" in chu, "/mon/KT716-B</loc>" in chu), (200, True, True))
+		la("sơ đồ trang lấy trang chi tiết và Blog từ đường giả của ca", ("/banh/banh-kiem-716-ct</loc>" in chu, "/blog/bai-kiem-716</loc>" in chu), (True, True))
 	with patch.object(n, "_cai_dat", lambda: {"bat": 0, "khoa": ""}):
 		la("chưa có khoá", _lay(KHOA + ".txt")[0], 404)
 
@@ -146,7 +160,9 @@ def _hang_cho_that():
 				return ra
 			with patch.object(type(kho), "smembers", lambda self, k: smembers_roi_co_nguoi_luu(k)):
 				kq = n.gui_hang_cho()
-			la("đọc ra link mới của mọi size và /in-season", kq["urls"], ["https://thevagabondpatisserie.com/in-season",
+			# Codex #668 P2: v728 gửi kèm trang một bánh (/banh/...) khi hàng chờ có khoá bánh; đường đó là đường giả của ca.
+			la("đọc ra link mới của mọi size, trang một bánh và /in-season", kq["urls"], ["https://thevagabondpatisserie.com/banh/banh-kiem-716-ct",
+				"https://thevagabondpatisserie.com/in-season",
 				"https://thevagabondpatisserie.com/mon/KT716-B", "https://thevagabondpatisserie.com/mon/banh-kiem-716"])
 			la("chỉ còn mục xếp trong lúc gửi", sorted(x.decode() if isinstance(x, bytes) else x for x in kho.smembers(khoa_cho)), ["/tuyen-dung"])
 		finally:

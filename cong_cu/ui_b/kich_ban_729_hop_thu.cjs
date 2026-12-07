@@ -1,0 +1,143 @@
+/* v729 Chat tư vấn khách: chụp và đo sáu màn bằng ĐÚNG app_bep.js với máy chủ giả.
+ * Dữ liệu bịa (tên, số điện thoại, món, tiền), không lấy từ site thật. Giờ máy chụp cố định
+ * 20/11/2026 09:30, nên mốc giờ dưới đây quanh mốc đó.
+ *
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_729_hop_thu.cjs --che-do bat \
+ *     --khung 390x844 --ra /tmp/anh729
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_729_hop_thu.cjs --che-do bat \
+ *     --khung 1366x768 --man may-ba-cot --ra /tmp/anh729
+ */
+'use strict';
+function dong(name, kenh, ten, tin, luc, tt, mau, them) {
+  return Object.assign({ name: name, kenh: kenh, ten_hien: ten, ten_kenh_khach: ten, anh_dai_dien: '', khach: '', sdt: '', sales: '', giai_doan: 'Tư vấn',
+    hua_nhan_lai: 0, hen_luc: '', tin_cuoi: tin, tin_cuoi_luc: luc, tin_cuoi_chieu: 'Vào', han_nhan: '2026-11-21 09:00:00', cho_tra_loi: tt === 'chua_tra_loi' ? 1 : 0,
+    so_chua_doc: 0, co_du_thao: 0, tt: tt, tt_chu: { chua_tra_loi: 'Chưa trả lời', cho_thanh_toan: 'Chờ thanh toán', hua_nhan_lai: 'Hứa nhắn lại', het_gio: 'Hết giờ nhắn', da_tra_loi: 'Đã trả lời' }[tt],
+    tt_mau: mau, con: 'Còn 23 giờ', ten_sales: '' }, them || {});
+}
+var DS = [
+  dong('HT-1', 'facebook', 'Chị Thu Hà', 'Chị mua làm quà, 2 hộp, giao ngày 24 được không em?', '2026-11-20 09:28:00', 'chua_tra_loi', 'do', { co_du_thao: 1, so_chua_doc: 1 }),
+  dong('HT-2', 'zalo', 'Anh Quốc Bảo', 'Em gửi anh mã QR của đơn ạ', '2026-11-20 09:16:00', 'cho_thanh_toan', 'va', { tin_cuoi_chieu: 'Ra', giai_doan: 'Thanh toán' }),
+  dong('HT-3', 'whatsapp', 'Ms. Emily Carter', 'Do you deliver to Thao Dien on Dec 25?', '2026-11-20 08:52:00', 'chua_tra_loi', 'do'),
+  dong('HT-4', 'instagram', 'Chị Mai Phương', 'Để chị bàn lại với anh nhà rồi báo em nha', '2026-11-20 08:30:00', 'hua_nhan_lai', 'va', { hua_nhan_lai: 1, hen_luc: '2026-11-20 17:00:00' }),
+  dong('HT-5', 'facebook', 'Chị Ngọc Lan', 'Chị chuyển rồi nha, cảm ơn em', '2026-11-20 07:30:00', 'da_tra_loi', 'xa', { giai_doan: 'Đã nhận' }),
+  dong('HT-6', 'facebook', 'Anh Đức Minh', 'Bánh khúc cây có giá bao nhiêu?', '2026-11-19 08:00:00', 'het_gio', 'xm', { han_nhan: '2026-11-20 08:00:00', con: 'Hết giờ nhắn' })
+];
+var LOC_TT = [['', 'Tất cả'], ['chua_tra_loi', 'Chưa trả lời'], ['cua_toi', 'Của tôi'], ['hua_nhan_lai', 'Hứa nhắn lại'], ['cho_thanh_toan', 'Chờ thanh toán'], ['het_gio', 'Hết giờ nhắn']];
+var KENH = [['facebook', 'Facebook'], ['instagram', 'Instagram'], ['zalo', 'Zalo'], ['whatsapp', 'WhatsApp']];
+var NGAY = [[1, 'Hôm nay'], [7, '7 ngày'], [30, '30 ngày'], [0, 'Mọi lúc']];
+var DANH_SACH = { message: {
+  ds: DS, con_nua: 0, bat_dau: 0, giai_doan: '',
+  dem_tt: { '': 42, chua_tra_loi: 6, cua_toi: 8, hua_nhan_lai: 5, cho_thanh_toan: 4, het_gio: 3 },
+  dem_kenh: { '': 42, facebook: 21, instagram: 6, zalo: 12, whatsapp: 3 }, tom: { chua_tra_loi: 6, cho_tt: 4, hua: 5 },
+  loc_tt: LOC_TT.map(function (x) { return { ma: x[0], ten: x[1] }; }), loc_ngay: NGAY.map(function (x) { return { ma: x[0], ten: x[1] }; }),
+  kenh: KENH.map(function (x) { return { ma: x[0], ten: x[1], nhan: 1 }; }), bat: 1, duoc_cai: 1 } };
+var GD = ['Mới hỏi', 'Tư vấn', 'Lên đơn', 'Thanh toán', 'Đã nhận'];
+var MO = { message: {
+  ht: Object.assign({}, DS[0], { ma_khach_kenh: 'psid-gia', nguon_qc: 'Panettone', khach_nhan_cuoi: '2026-11-20 09:28:00', ten_sales: 'Sales ca sáng', sdt: '0900000123' }),
+  tin: [
+    { name: 'T1', chieu: 'Vào', loai: 'Chữ', noi_dung: 'Giá bánh Panettone là bao nhiêu?', luc: '2026-11-20 09:12:00', nguon: 'Khách', trang_thai: 'Đã nhận' },
+    { name: 'T2', chieu: 'Ra', loai: 'Chữ', noi_dung: 'Dạ Panettone mùa Noel năm nay có 3 vị: Classic 780.000 đ, Saigonettone 780.000 đ, Tiramittone 800.000 đ. Chị định dùng hay làm quà tặng ạ?', luc: '2026-11-20 09:13:00', nguon: 'Trợ lý', ten_nguoi: 'Sales ca sáng', trang_thai: 'Đã gửi' },
+    { name: 'T3', chieu: 'Vào', loai: 'Chữ', noi_dung: 'Chị mua làm quà, 2 hộp, giao ngày 24 được không em?', luc: '2026-11-20 09:28:00', nguon: 'Khách', trang_thai: 'Đã nhận' }
+  ], con_cu: 0,
+  du_thao: [{ name: 'D1', noi_dung: 'Dạ được ạ. Ngày 24/12 bên em còn nhận giao từ 10:30 đến 17:00. Làm quà thì Classic Panettone là vị dễ tặng nhất ạ. Chị cho em xin khu vực giao để em báo phí nhé.', dua_tren: 'Sổ tay Sales, bảng giá, lịch giao', nhom: 'nhan_don', nhom_chu: ['Nhận đơn'], luc: '2026-11-20 09:28:30' }],
+  ghi_chu: [], cua_so: { mo: 1, con_giay: 86000, mien_phi: 1, chu: 'Còn 23 giờ' }, gui_bat: 1,
+  giai_doan: GD.map(function (g) { return { ma: g, giai_thich: 'Giải thích ' + g }; }),
+  cau_mau: [{ ten: 'Chào khách mới', chu: 'Dạ The Vagabond chào mình ạ.' }]
+} };
+var THONG_TIN = { message: {
+  ht: { name: 'HT-1', kenh: 'facebook', khach: 'KH-THU-1', sdt: '0900000123', ten_hien: 'Chị Thu Hà', ten_kenh_khach: 'Thu Hà Nguyễn', giai_doan: 'Tư vấn', sales: 'sales@vagabond.thu', ten_sales: 'Sales ca sáng' },
+  khach: {
+    khach: { name: 'KH-THU-1', customer_name: 'Chị Thu Hà', mobile_no: '0900000123', vgb_sinh_nhat: '1990-08-14' },
+    hang: { ten_hang: 'Vàng' },
+    the: { tien_ky: 5600000, so_thang: 12, hang_tiep: 'Kim cương', con_thieu: 2160000, diem: 86000 },
+    mua_next: { so_don: 9, tien: 6200000, lan_dau: '2026-08-02', lan_cuoi: '2026-11-08', trung_binh: 688000 },
+    mua_fabi: { so_don: 5, tien: 3640000, lan_dau: '2024-03-10', lan_cuoi: '2026-06-01', trung_binh: 728000 }
+  },
+  crm: { nhom: 'Trung thành', nhip_ngay: 45, dong_y: { 'Zalo': 'Đồng ý', 'Gọi điện': 'Đồng ý', 'Email': 'Chưa hỏi' },
+    mon: [{ item_code: 'M1', ten: 'Classic Panettone', sl: 3, so_don: 2, anh: '' }, { item_code: 'M2', ten: 'Croissant bơ', sl: 9, so_don: 5, anh: '' }],
+    dip: ['Giáng sinh', 'Sinh nhật'], khac: { huy: 1, tra: 0 } },
+  mua_o_dau: [{ noi: 'Tại quầy D1', so: 6, tien: 2380000 }, { noi: 'Đặt trên web', so: 3, tien: 2630000 }, { noi: 'Facebook', so: 2, tien: 2390000 }, { noi: 'Grab', so: 1, tien: 500000 }],
+  dong_thoi_gian: [
+    { ngay: '2026-11-20', loai: 'nhan', chu: 'Nhắn Facebook', phu: 'Chị mua làm quà, 2 hộp' },
+    { ngay: '2026-11-08', loai: 'mua', chu: 'Tại quầy D1', phu: 'Croissant bơ, Latte nóng', tien: 185000 },
+    { ngay: '2026-11-02', loai: 'mua', chu: 'Grab', phu: 'Bánh lát x 4', tien: 500000 }
+  ],
+  vi: [{ ma: 'SN-THU', ten: 'Quà sinh nhật', uu_dai: 'Giảm 10% sinh nhật', han: '31/12/2026', trang_thai: 'dung_duoc' }],
+  kenh: [{ name: 'HT-1', kenh: 'facebook', ten_kenh_khach: 'Thu Hà Nguyễn', ten_kenh: 'Facebook', con: 'Còn 23 giờ', mo: 1, tin_cuoi_luc: '2026-11-20 09:28:00' },
+    { name: 'HT-9', kenh: 'zalo', ten_kenh_khach: 'Hà Thu', ten_kenh: 'Zalo', con: 'Hết giờ nhắn', mo: 0, tin_cuoi_luc: '2026-11-02 10:00:00' }],
+  ghi_chu: [{ name: 'G1', noi_dung: 'Thích vị chua nhẹ. Hay mua làm quà cho đối tác.', luc: '2026-11-10 10:00:00', nguon: 'Sales', ten_nguoi: 'Sales ca sáng' }],
+  so_dia_chi: 2
+} };
+var MO_TAO_DON = { message: {
+  ma: 'DHT-00001', trang_thai: 'Nháp',
+  p: { ten: 'Chị Thu Hà', sdt: '0900000123', nguoi_nhan_la_nguoi_dat: 0, ten_nhan: 'Cô Lan', sdt_nhan: '0900000789', ma_dia_chi: 'DC1', ten_dc: 'Nhà ba mẹ',
+    dia_chi: '5 Hẻm Minh Hoạ, Phường Giả Định, Thủ Đức', cua_hang: 'D1', tai_quay: 0, ngay: '2026-12-24', khung_gio: '13h - 15h', thanh_toan: 'chuyen_khoan',
+    phi_giao: 62000, phi_nguon: 'GreenSM · 8,4 km · 09:16', mien_phi: 0, giam: 0, vat: 0, sales: 'sales@vagabond.thu', loi_chuc: 'Merry Christmas', ghi_chu: 'Gọi cô Lan trước 30 phút', the: ['Quà tặng'],
+    mon: [{ ma: 'M1', sl: 2, ten: 'Classic Panettone 680gr', gia: 780000, anh: '' }, { ma: 'M3', sl: 1, ten: 'Thiệp chúc mừng', gia: 17000, anh: '' }] },
+  tong: { tien_mon: 1577000, phi_khach: 62000, giam: 0, diem: 0, tong: 1639000 },
+  da_len: [], ht: { kenh: 'facebook', ten_kenh: 'Facebook', khach: 'KH-THU-1', ten_kenh_khach: 'Thu Hà Nguyễn', anh: '', nguon: 'Facebook · quảng cáo Panettone' },
+  so_dia_chi: [], cua_hang: [{ ma: 'D1', nhan: 'Cửa hàng D1', ngan: 'D1', dia_chi: '1 Đường Mẫu, Quận 1' }, { ma: 'NVHTN', nhan: 'Cửa hàng NVHTN', ngan: 'NVHTN', dia_chi: '2 Đường Mẫu' }],
+  khung_gio: ['9h - 11h', '11h - 13h', '13h - 15h', '15h - 17h', '17h - 19h'],
+  thanh_toan: [{ ma: 'chuyen_khoan', ten: 'Chuyển khoản QR', giai_thich: 'Gửi mã QR của đúng đơn này vào hội thoại.', dung: 1 },
+    { ma: 'the', ten: 'Thẻ qua link', giai_thich: 'Gửi link thanh toán thẻ của đơn.', dung: 0 }, { ma: 'tien_mat', ten: 'Tiền mặt', giai_thich: 'Khách trả khi nhận bánh.', dung: 1 }],
+  sales: [{ ma: 'sales@vagabond.thu', ten: 'Sales ca sáng' }], diem_club: 86000
+} };
+var SO_DC = { message: [
+  { name: 'DC1', ten_goi: 'Nhà ba mẹ', dia_chi: '5 Hẻm Minh Hoạ, Phường Giả Định, Thủ Đức', nguoi_nhan: 'Cô Lan', sdt_nhan: '0900000789', mac_dinh: 1, so_lan: 3 },
+  { name: 'DC2', ten_goi: 'Công ty', dia_chi: '9 Đường Thử, Phường Mẫu, Quận 3', nguoi_nhan: '', sdt_nhan: '', mac_dinh: 0, so_lan: 1 }] };
+var GIAI_DOAN = { message: {
+  pheu: GD.map(function (g, i) { return { ma: g, so: [38, 21, 9, 7, 26][i], giai_thich: 'Giải thích ' + g }; }), hua: 12,
+  can_lam: [DS[3], DS[1], DS[5]], kenh: KENH.map(function (x) { return { ma: x[0], ten: x[1] }; }), loc_ngay: NGAY.map(function (x) { return { ma: x[0], ten: x[1] }; }) } };
+var CAI_DAT = { message: {
+  bat: 1, kenh: KENH.map(function (x, i) { return { ma: x[0], ten: x[1], nhan: i < 3 ? 1 : 0, gui: i < 2 ? 1 : 0 }; }), tro_ly_bat: 1, che_do: 'duyet_tung_tin',
+  che_do_ds: [{ ma: 'duyet_tung_tin', ten: 'Duyệt từng tin', giai_thich: 'Trợ lý soạn sẵn, Sales bấm Gửi mới tới khách. Nên dùng mùa Noel và lúc mới bật.' },
+    { ma: 'duyet_quan_trong', ten: 'Duyệt tin quan trọng', giai_thich: 'Trợ lý tự trả lời câu hỏi thường gặp (giá, vị, giờ giao). Tin quan trọng chờ Sales duyệt.' },
+    { ma: 'tu_dong', ten: 'Tự động', giai_thich: 'Trợ lý tự trả lời mọi tin trong giờ làm việc. Việc ngoài quy định chuyển cho Sales.' }],
+  quan_trong: ['nhan_don', 'khieu_nai', 'hoan_tien', 'don_lon', 'giam_gia'],
+  quan_trong_ds: [['nhan_don', 'Nhận đơn'], ['khieu_nai', 'Khiếu nại'], ['hoan_tien', 'Hoàn tiền'], ['don_lon', 'Đơn trên 3 triệu'], ['giam_gia', 'Giảm giá'], ['tieng_anh', 'Tiếng Anh'], ['doanh_nghiep', 'Quà doanh nghiệp']]
+    .map(function (x) { return { ma: x[0], ten: x[1], giai_thich: 'Giải thích.', luon: x[0] === 'giam_gia' ? 1 : 0 }; }),
+  tu_dong_kenh: [], gio_tu: '08:00', gio_den: '21:00', cau_hen: 'Dạ tiệm đã nhận tin của mình. Sáng mai từ 8 giờ Sales sẽ trả lời mình ngay ạ.',
+  so_tay: '## Chào khách mới\nDạ The Vagabond chào mình ạ.', co_khoa_meta: 1, duoc_sua: 1, cua_nhan_meta: '/api/method/vagabond.hop_thu_khach.meta' } };
+
+var DU_LIEU = {
+  'vagabond.hop_thu_khach.dem': { message: { so: 6 } },
+  'vagabond.hop_thu_khach.danh_sach': DANH_SACH,
+  'vagabond.hop_thu_khach.mo': MO,
+  'vagabond.hop_thu_khach.thong_tin': THONG_TIN,
+  'vagabond.hop_thu_khach.giai_doan': GIAI_DOAN,
+  'vagabond.hop_thu_khach.cai_dat': CAI_DAT,
+  'vagabond.hop_thu_don.mo_tao_don': MO_TAO_DON,
+  'vagabond.hop_thu_don.xem_tong': { message: { tong: MO_TAO_DON.message.tong, mon: [], loi: [], thieu: [] } },
+  'vagabond.hop_thu_don.so_dia_chi': SO_DC
+};
+
+async function moHopThu(t) {
+  await t.fill('.vgbtim', 'chat tư vấn');
+  await t.waitForSelector('#vgbKQ .hub');
+  await t.evaluate(function () {
+    var h = Array.prototype.slice.call(document.querySelectorAll('#vgbKQ .hub')).filter(function (x) { return (x.innerText || '').indexOf('Chat tư vấn khách') >= 0; })[0];
+    h.click();
+  });
+  await t.waitForSelector('.hk-d, .hk-tb', { timeout: 10000 });
+  await t.waitForTimeout(500);
+}
+async function moHoiThoai(t) { await moHopThu(t); await t.click('.hk-d'); await t.waitForSelector('.hk-goi'); await t.waitForTimeout(500); }
+async function moKhach(t, tab) {
+  await moHoiThoai(t);
+  await t.click('#vgbAct');
+  await t.waitForSelector('.hk-tab');
+  if (tab) { await t.click('.hk-tab [data-tab="1"]'); await t.waitForSelector('.hk-tongw .hk-tong'); }
+  else await t.waitForSelector('.hk-o3');
+  await t.waitForTimeout(500);
+}
+
+module.exports = [
+  { ten: 'hop-thu', cho: '.gwrap', du_lieu: DU_LIEU, mo: moHopThu },
+  { ten: 'hoi-thoai', cho: '.gwrap', du_lieu: DU_LIEU, mo: moHoiThoai },
+  { ten: 'thong-tin', cho: '.gwrap', du_lieu: DU_LIEU, mo: function (t) { return moKhach(t, 0); } },
+  { ten: 'tao-don', cho: '.gwrap', du_lieu: DU_LIEU, mo: function (t) { return moKhach(t, 1); } },
+  { ten: 'so-dia-chi', cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) { await moKhach(t, 1); await t.click('[data-sodc]'); await t.waitForSelector('.sh .hk-g'); await t.waitForTimeout(300); } },
+  { ten: 'giai-doan', cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) { await moHopThu(t); await t.click('[data-gd]'); await t.waitForSelector('.hk-pheu'); await t.waitForTimeout(400); } },
+  { ten: 'cai-dat', cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) { await moHopThu(t); await t.click('#vgbAct'); await t.waitForSelector('.hk-cd'); await t.waitForTimeout(400); } },
+  { ten: 'may-ba-cot', cho: '.gwrap', du_lieu: DU_LIEU, chi: ['1366x768', '1440x900'], mo: async function (t) { await moHopThu(t); await t.waitForSelector('#hkC3 .hk-o3'); await t.waitForTimeout(500); } }
+];

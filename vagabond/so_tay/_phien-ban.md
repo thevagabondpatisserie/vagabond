@@ -12,9 +12,21 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v734
+## v738
 - Trang Thành viên, Đặt bàn, Ứng tuyển: giao diện theo trang chủ
 - Web đặt bánh: khách chọn màu bánh Candle
+
+## v736
+- Trang từng bánh, từng ưu đãi, từng vị trí tuyển: Google đọc được, có tiêu đề riêng
+- Blog: viết, xem thử và đăng bài trong Biên tập web
+
+## v735
+- Chat tư vấn khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
+
+## v734
+- Chat tư vấn khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
+- Chat tư vấn khách: lên đơn và gửi QR thanh toán
+- Chat tư vấn khách: bật kênh và chọn cách trợ lý trả lời
 
 ## v733
 - Duyệt bút toán máy soạn cho tiền đối tác về

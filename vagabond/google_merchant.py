@@ -144,15 +144,36 @@ def chon_trang_chinh(ds):
 		if m.get("the") and (m["the"] not in lon or m["gia"] > lon[m["the"]]["gia"]):
 			lon[m["the"]] = m
 	da = set()
+	phu = []
 	for m in ds:
 		c = lon.get(m.get("the"))
 		if c is not None and c is not m:
 			m.update(tieu_de_gg="", mo_ta_gg="", duong="", chinh=c["ma"])
+			phu.append((m, c))
 		elif m.get("duong"):
 			if m["duong"] in da:
 				m["duong"] = ""
 			da.add(m["duong"])
+	# v728 (anh Việt 07/12/2026): trang size phụ (bản Mini) cũng mang đường dẫn chữ khi thẻ Bánh đã có
+	# đường link: lấy từ chính tên bánh của size đó (mini-classic-panettone). Link theo mã cũ tự chuyển
+	# 301 (tim_trang). Trùng đường khác hoặc tên không ra chữ thì giữ link theo mã.
+	ma_dang_dung = set(m["ma"].lower() for m in ds)
+	for m, c in phu:
+		d = duong_tu_ten(m.get("ten")) if c.get("duong") else ""
+		if d and d not in da and d.lower() not in ma_dang_dung:
+			m["duong"] = d
+			da.add(d)
 	return ds
+
+
+def duong_tu_ten(ten):
+	"""THUẦN: đường dẫn chữ từ tên bánh: bỏ chữ "Bánh" đầu tên và phần quy cách sau dấu phẩy,
+	bỏ dấu, nối bằng gạch. "Bánh Mini Classic Panettone, 250 gr/bánh" thành mini-classic-panettone."""
+	import unicodedata
+
+	goc = re.sub(r"^bánh\s+", "", str(ten or "").split(",")[0].strip(), flags=re.I)
+	khong_dau = "".join(ch for ch in unicodedata.normalize("NFD", goc.lower()) if not unicodedata.combining(ch)).replace("đ", "d")
+	return chuan_duong(re.sub(r"[^a-z0-9]+", "-", khong_dau).strip("-"))
 
 
 def trang_chinh(ds, m):

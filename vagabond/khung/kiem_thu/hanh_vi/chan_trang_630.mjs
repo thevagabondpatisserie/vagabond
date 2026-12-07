@@ -238,13 +238,15 @@ await ca('nút Chọn bánh về đúng danh sách bánh đang xem (mặc địn
   la('chọn bánh', di, ['today', 'order']);
   la('đặt bàn', mot(goc, id('ctrDatBan'), 'nút Đặt bàn').props.href, '/dat-ban');
   const a = tim(tim(goc, n => n.props['data-muc'] === 'mua')[0], n => n.the === 'a');
-  la('các mục', a.map(n => chu(n)), ['Bánh ổ hôm nay', 'Đặt bánh ổ trước', 'Ưu đãi', 'Thành viên', 'Bánh sỉ cho quán', 'Tuyển dụng']);
+  la('các mục', a.map(n => chu(n)), ['Bánh ổ hôm nay', 'Đặt bánh ổ trước', 'Ưu đãi', 'Blog', 'Thành viên', 'Bánh sỉ cho quán', 'Tuyển dụng']);
   di.length = 0; let chan = 0;
   a[1].props.onClick({preventDefault: () => { chan++; }});
   la('bấm Đặt bánh ổ trước', [di, chan], [['order'], 1]);
-  la('Thành viên là trang riêng, không có tab', [a[3].props.href, a[3].props.onClick], ['/thanh-vien', undefined]);
+  /* v728: Blog là trang riêng /blog. */
+  la('Blog là trang riêng, không có tab', [a[3].props.href, a[3].props.onClick], ['/blog', undefined]);
+  la('Thành viên là trang riêng, không có tab', [a[4].props.href, a[4].props.onClick], ['/thanh-vien', undefined]);
   /* v630: Bánh sỉ là trang riêng /banh-si, không phải tab của trang đặt bánh. */
-  la('Bánh sỉ là trang riêng, không có tab', [a[4].props.href, a[4].props.onClick], ['/banh-si', undefined]);
+  la('Bánh sỉ là trang riêng, không có tab', [a[5].props.href, a[5].props.onClick], ['/banh-si', undefined]);
 });
 
 await ca('mọi khoá chữ chân trang gọi lúc vẽ đều có trong sổ nhãn, chữ mặc định trùng sổ nhãn', async () => {
@@ -272,7 +274,7 @@ for n in cay.body:
   ND.khoi = [{id: 'tiec1', loai: 'tiec', hien: true, tieu_de: 'Tiệc thử', bat_dau: '2099-01-01'}];
   const {goc: goc0} = await gan(kho0);
   la('mục khi có mùa và tiệc', tim(tim(goc0, n => n.props['data-muc'] === 'mua')[0], n => n.the === 'a').map(n => n.props.href),
-    ['#/', '#/dat-truoc', '#/in-season', '#/uu-dai', '#/tiec', '/thanh-vien', '/banh-si', '#/tuyen-dung']);
+    ['#/', '#/dat-truoc', '#/in-season', '#/uu-dai', '#/tiec', '/blog', '/thanh-vien', '/banh-si', '#/tuyen-dung']);
   ND.khoi = [];
   /* v675: miễn phí giao trong bán kính thì chân trang nói rõ số km. */
   const {kho: khoKm} = dungKho({...CAU_HINH, mien_phi_km: 7});

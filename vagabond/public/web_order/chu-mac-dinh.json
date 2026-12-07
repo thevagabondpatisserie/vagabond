@@ -9931,5 +9931,10 @@
     "ten": "Đơn bánh: khi chưa có đơn nào",
     "nhom": "thanh_vien",
     "mac_dinh": "Chưa có đơn nào để hiển thị."
+  },
+  "mm_blog": {
+    "ten": "Bảng chọn mục và chân trang: mục Blog",
+    "nhom": "dat_banh",
+    "mac_dinh": "Blog"
   }
 }

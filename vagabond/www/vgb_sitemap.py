@@ -19,4 +19,17 @@ def get_context(context):
 	except Exception:
 		frappe.log_error(title="Sơ đồ trang: không đọc được danh sách bánh cho Google", message=frappe.get_traceback())
 		mon = ()
-	context.so_do = so_do_web.xml_so_do(nowdate(), trang=so_do_web.TRANG_CONG_KHAI + mon)
+	# v728: trang một bánh, một ưu đãi, một vị trí tuyển (đọc hỏng thì bỏ phần này).
+	try:
+		from vagabond import in_san_web
+		chi_tiet = so_do_web.trang_chi_tiet(in_san_web.duong_chi_tiet_that())
+	except Exception:
+		chi_tiet = ()
+	# v728: trang Blog, chủ đề có bài và từng bài đã đăng, kèm ngày sửa (đọc hỏng thì bỏ phần này).
+	try:
+		from vagabond import blog
+		bai = so_do_web.trang_blog(blog.duong_so_do())
+	except Exception:
+		frappe.log_error(title="Sơ đồ trang: không đọc được bài Blog", message=frappe.get_traceback())
+		bai = ()
+	context.so_do = so_do_web.xml_so_do(nowdate(), trang=so_do_web.TRANG_CONG_KHAI + mon + chi_tiet + bai)

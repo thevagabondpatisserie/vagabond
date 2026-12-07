@@ -70,7 +70,7 @@ def _html():
 	dung("hạn đặt và lịch nhận", ">Nhận đặt tới hết 31/12 · còn 27 ngày<" in h and ">Panettone: nhận thứ 2, thứ 4, thứ 6, đặt trước ít nhất 3 ngày · Bûche: đặt trước ít nhất 2 ngày<" in h)
 	dung("ngày bán theo giờ tiệm", '<p class="ngay-ban" id="ngayBan">Thứ 6, 04/12</p>' in h)
 	la("các mục có đường sạch, mục đang xem được đánh dấu", re.findall(r'<a class="mm-muc[^"]*" href="(/[a-z-]*)"( aria-current="page")?>', h.split('class="mm-ds"')[1].split("</nav>")[0]),
-		[("/", ""), ("/dat-truoc", ""), ("/in-season", ' aria-current="page"'), ("/uu-dai", ""), ("/tuyen-dung", "")])
+		[("/", ""), ("/dat-truoc", ""), ("/in-season", ' aria-current="page"'), ("/uu-dai", ""), ("/tuyen-dung", ""), ("/blog", "")])
 	# v722 (anh Việt 05/12/2026): web không đưa số điện thoại; thanh Đang xem ghi đúng mục đang xem.
 	dung("không có số điện thoại", "tel:" not in h and "0931" not in h)
 	dung("thanh Đang xem ghi mục đang xem", '<span class="mm-dang-ten">Đặt bánh của mùa</span>' in h and "Tất cả mục" in h)
@@ -122,6 +122,8 @@ def _khop_trang():
 	dung("loại có lịch nhận trùng trang", "LOAI_MUA_CO_LUAT = ['panettone', 'buche']" in thuan and s.LOAI_MUA_CO_LUAT == ("panettone", "buche"))
 	men = (thu_muc / "banh/menu-muc.js").read_text()
 	la("đường các mục trùng bảng chọn mục (menu-muc.js DUONG_MUC)", [d for d, _k, _m in s.MUC if "'#%s'" % d not in men], [])
+	# v728: trang riêng cuối nhóm Trải nghiệm trùng menu-muc.js MUC_NGOAI.
+	la("trang riêng trùng bảng chọn mục", [d for d, k, m in s.MUC_NGOAI if "tab: '%s', khoa: '%s', ten: '%s', href: '%s', nhom: 'trai_nghiem'" % (d.strip("/"), k, m, d) not in men], [])
 	la("nhóm Trải nghiệm trùng bảng chọn mục", [d for d in s.MUC_TRAI_NGHIEM if ("'%s'" % d.strip("/").replace("-", "_")) not in men.split("NHOM_TRAI_NGHIEM = ")[1].split(";")[0]], [])
 	from vagabond import ten_mien
 	la("link các mục là đường sạch của trang", [d for d, _k, _m in s.MUC if d != "/" and d.strip("/") not in ten_mien.DUONG_SPA], [])

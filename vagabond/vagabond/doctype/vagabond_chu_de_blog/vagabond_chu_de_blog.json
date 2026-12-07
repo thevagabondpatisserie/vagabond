@@ -1,0 +1,67 @@
+{
+ "doctype": "DocType",
+ "name": "Vagabond Chu De Blog",
+ "module": "Vagabond",
+ "custom": 0,
+ "istable": 0,
+ "autoname": "hash",
+ "engine": "InnoDB",
+ "track_changes": 1,
+ "title_field": "ten",
+ "search_fields": "ten",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "modified": "2026-12-07 14:30:00.000000",
+ "description": "v728: một chủ đề của Blog",
+ "field_order": [
+  "ten",
+  "slug",
+  "mo_ta",
+  "thu_tu"
+ ],
+ "fields": [
+  {
+   "fieldname": "ten",
+   "label": "Tên chủ đề",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "slug",
+   "label": "Đường link",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1,
+   "description": "Chủ đề mở ở /blog/chu-de/<đường link>."
+  },
+  {
+   "fieldname": "mo_ta",
+   "label": "Mô tả",
+   "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "thu_tu",
+   "label": "Thứ tự",
+   "fieldtype": "Int",
+   "default": "0"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Marketing",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  }
+ ]
+}

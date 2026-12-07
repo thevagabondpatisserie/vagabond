@@ -2335,3 +2335,80 @@ Thay nhóm Zalo "Tạo code món mới".
 - Báo "Đã có mã": dùng mã cũ, chắc là món khác thì bấm Vẫn tạo mã mới.
 - Nhóm chưa có tiền tố: Kế toán điền ô Tiền tố mã (2 đến 6 chữ in hoa) một lần.
 - Tin Zalo cho Bán hàng, Marketing không ghi giá; giá xem trên màn Đề xuất món mới.
+
+## Chat tư vấn khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
+Từ khoá: chat tư vấn khách, tin nhắn khách, inbox, Messenger, Instagram, Zalo OA, WhatsApp, trả lời khách, thay Pancake, trợ lý soạn, câu mẫu
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách (/chat-tu-van-khach) | [[Gửi]], [[Câu mẫu]], [[Gửi món]], [[Việc khác]] |
+
+Tin khách nhắn Facebook, Instagram, Zalo OA, WhatsApp về chung một danh sách. Sales trả lời ngay trong app.
+
+**Các bước**
+1. Phân hệ Bán hàng, bấm [[Chat tư vấn khách]]. Chip lọc theo trạng thái, kênh, khoảng ngày.
+2. Chạm một hội thoại, gõ rồi bấm [[Gửi]]. [[Câu mẫu]] chọn câu có sẵn, [[Gửi món]] gửi tên và giá món.
+3. Khung "Trợ lý soạn sẵn, chờ duyệt": [[Gửi]] nếu đúng, [[Sửa]] để sửa rồi gửi, [[Bỏ]] nếu không dùng.
+4. Chưa trả lời được ngay: [[Việc khác]], [[Hứa nhắn lại]], chọn giờ nhắc.
+5. Bấm tên khách để mở thẻ [[Thông tin]]: hạng, điểm Club, món hay mua, ghi chú nội bộ. Ô Nhịp mua có chip đỏ "Quá N ngày" khi khách quá nhịp (nên nhắn chăm sóc), xanh "Đúng nhịp" khi chưa tới.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Không nhắn được lúc này | Khách nhắn quá 24 giờ (Zalo 7 ngày). Chờ khách nhắn lại hoặc gọi điện |
+| Câu có số tài khoản ngân hàng | Bấm [[Gửi QR]] để gửi mã thanh toán của đơn |
+| Chưa bật nhận tin trên kênh này | Quản lý Sales bật kênh ở Cài đặt Chat tư vấn khách |
+
+**Lưu ý**
+- Không gõ số tài khoản vào tin: hệ thống chặn để giữ an toàn cho trang Facebook.
+- Pancake dùng song song tới hết mùa Giáng sinh; tin cũ trước lúc bật kênh xem ở Pancake.
+
+## Chat tư vấn khách: lên đơn và gửi QR thanh toán
+Từ khoá: lên đơn từ tin nhắn, tạo đơn, sổ địa chỉ khách, tra phí giao, GreenSM, gửi QR, hoa hồng Sales, Pancake POS
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách (/chat-tu-van-khach), thẻ Tạo đơn | [[Lên đơn]], [[Tra phí]], [[Lưu nháp]], [[Gửi QR]] |
+
+Lên đơn trong hội thoại: đơn vào Pancake POS như đơn tạo tay, rồi gửi khách mã QR của đơn.
+
+**Các bước**
+1. Trong hội thoại bấm [[Lên đơn]] (hoặc mở khách, chọn thẻ [[Tạo đơn]]).
+2. Bấm [[Thêm món]], tìm món theo tên, chọn số lượng.
+3. Chọn [[Giao tận nơi]] hoặc [[Nhận tại quầy]]. Giao: chọn địa chỉ trong sổ địa chỉ hoặc [[Thêm địa chỉ mới]]; người nhận khác người đặt thì gõ tên, số người nhận.
+4. Bấm [[Tra phí]] để lấy phí giao từ GreenSM, hoặc nhập tay.
+5. Chọn cửa hàng, ngày nhận, khung giờ, cách trả tiền, Sales chốt đơn (nhận hoa hồng).
+6. Chưa đủ thì [[Lưu nháp]] (hệ thống cũng tự lưu). Đủ rồi bấm [[Tạo đơn]].
+7. Bấm [[Gửi QR]] để gửi khách mã QR của đơn.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Chưa chọn cửa hàng làm và giao bánh | Chọn cửa hàng ở ô Cửa hàng |
+| Chọn địa chỉ giao trước | Chọn hoặc thêm địa chỉ trong sổ địa chỉ rồi bấm [[Tra phí]] |
+| Giảm giá phải có lý do | Ghi lý do ở ô Lý do giảm |
+| Số điện thoại người nhận chưa đúng dạng | Sửa số người nhận, hoặc tích Giao cho chính người đặt |
+
+**Lưu ý**
+- Bấm Tạo đơn hai lần không ra hai đơn.
+- Đổi điểm Club chưa có ở màn này: đổi trên Pancake như cũ.
+
+## Chat tư vấn khách: bật kênh và chọn cách trợ lý trả lời
+Từ khoá: cài đặt chat tư vấn khách, bật kênh, webhook Meta, trợ lý AI, chế độ trợ lý, giờ làm việc, câu hẹn ngoài giờ, sổ tay Sales, câu mẫu
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý Sales, quản trị hệ thống | Chat tư vấn khách (/chat-tu-van-khach), nút bánh răng | [[Lưu cài đặt]] |
+
+Mọi kênh và trợ lý mặc định TẮT. Quản trị hệ thống bật nhận tin từng kênh trên Desk; Quản lý Sales chọn cách trợ lý làm việc trong app.
+
+**Các bước**
+1. Quản trị hệ thống mở Desk, tìm Vagabond Cai Dat Hop Thu, tích Bật Chat tư vấn khách và Nhận tin của từng kênh. Chỉ tích Trả lời ... từ hệ thống khi Sales đã sẵn sàng trả lời trong app.
+2. Facebook và Instagram: dán Verify token Messenger và App Secret của ứng dụng Meta, rồi khai đường nhận tin của ứng dụng Meta trỏ về hệ thống.
+3. Zalo OA, WhatsApp dùng kết nối đang có.
+4. Quản lý Sales mở Chat tư vấn khách, bấm nút bánh răng: chọn chế độ trợ lý (chỉ soạn, Sales bấm Gửi là mặc định), nhóm tin quan trọng luôn chờ duyệt, giờ làm việc, câu hẹn ngoài giờ, sổ tay Sales. Bấm [[Lưu cài đặt]].
+5. Câu mẫu: trong sổ tay Sales, mỗi câu mở đầu bằng dòng "## Tên câu". Sales bấm [[Câu mẫu]] trong hội thoại sẽ thấy các câu này.
+
+**Lưu ý**
+- Trợ lý không bao giờ gửi câu có số tài khoản. Mặc định tin nhận đơn, khiếu nại, hoàn tiền, đơn trên 3 triệu và câu có giảm giá luôn chờ Sales duyệt; nhóm Giảm giá không tắt được.
+- Chưa bật Chat tư vấn khách thì đầu danh sách hiện thẻ "Chat tư vấn khách đang tắt"; Sales vẫn trả lời trên Pancake như cũ.

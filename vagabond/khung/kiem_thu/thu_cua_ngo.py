@@ -35,6 +35,7 @@ GOI = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 
 # Danh sach cua ngo tung mo dun. Chot ngay 19/08/2026.
 CUA_NGO = {
+	"blog.py": ["ds_bien_tap", "luu_bai", "xoa_bai", "luu_chu_de", "xoa_chu_de"],
 	# v684: phí giao theo địa chỉ của trang đặt bánh (chốt danh sách cửa ngõ của mô đun).
 	"giao_hang.py": ["phi_giao"],
 	# v716 IndexNow cho Bing: hai nút ở Cài đặt Vagabond, máy chủ kiểm vai Quản trị hệ thống.
@@ -877,6 +878,12 @@ CUA_NGO = {
 	# "Invalid Method" cho moi lan tim. Ngay 23/09/2026 v520 len site thieu
 	# decorator nay, o chon UOM chet toan he khoang mot tieng.
 	"tim_don_vi.py": ["tim_uom"],
+	# v729 Chat tư vấn khách đa kênh. meta là webhook Meta (khách vãng lai, kiểm chữ ký
+	# X-Hub-Signature-256); mọi hàm còn lại kiểm vai Sales ở máy chủ.
+	"hop_thu_khach.py": ["bo_du_thao", "bo_noi_khach", "cai_dat", "danh_sach", "dem", "doi_giai_doan", "doi_sales", "ds_sales", "ghi_chu", "giai_doan", "gui", "hua_nhan_lai", "luu_cai_dat", "luu_tru", "meta", "mo", "noi_khach", "thong_tin", "tim_khach"],
+	"hop_thu_don.py": ["bo_dia_chi", "gui_qr", "len_don", "luu_dia_chi", "luu_nhap", "mo_tao_don", "so_dia_chi", "tim_mon", "tra_phi", "xem_tong"],
+	"hop_thu_tro_ly.py": ["soan_lai"],
+	"hop_thu_thuan.py": [],
 }
 
 

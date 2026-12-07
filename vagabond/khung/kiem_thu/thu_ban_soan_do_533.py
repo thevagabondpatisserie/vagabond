@@ -306,7 +306,11 @@ def _thu_tu():
 		# v727: nút mũi tên, lăn và kéo chuột cho hàng chip lọc; không có màn, không có ô nhập.
 		"95-cuon-ngang.js",
 		# v732: Đề xuất món mới; phiếu scrDxmPhieu được bọc ở danh sách trên.
-		"96-de-xuat-mon.js"])
+		"96-de-xuat-mon.js",
+		# v729: Chat tư vấn khách. Thẻ Tạo đơn CỐ Ý không lưu nháp trên máy: nháp đơn là bản ghi
+		# trên máy chủ (nút Lưu nháp, tự lưu 4 giây sau lần sửa cuối), Sales khác mở cùng
+		# hội thoại cũng thấy; máy quầy dùng chung không giữ địa chỉ, số điện thoại khách.
+		"97-hop-thu.js"])
 	for t in _boc():
 		tep = [n for n, ma in CAC_PHAN.items() if re.search(r"^(?:async )?function %s\(" % t, ma, re.M)]
 		if t in SAU_48_DUOC_BOC:
