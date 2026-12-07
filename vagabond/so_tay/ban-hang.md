@@ -2288,6 +2288,27 @@ Trước đây: trên máy tính hàng chip nguồn, cách trả dài hơn màn 
 2. Hoặc lăn chuột lên xuống khi trỏ chuột trên hàng chip, hay bấm giữ rồi kéo ngang.
 3. Trên điện thoại vẫn vuốt ngang như cũ.
 
+## Web đặt bánh: khách chọn màu bánh Candle
+Từ khoá: màu bánh, Candle, chọn bánh màu, phụ phí màu, xanh dương, đỏ, hồng, web đặt bánh, topping màu
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Khách; Sales, Bếp đọc đơn | Trang đặt bánh /banh, bảng chi tiết bánh Candle và bước Thông tin đơn hàng | hàng viên Màu bánh |
+
+Trước đây: khách muốn bánh Candle màu khác phải nhắn Sales, Sales thêm tay món Chọn bánh màu vào đơn. Từ nay: khách tự chọn màu trên web, hệ thống tự thêm đúng món Chọn bánh màu của cỡ bánh đó vào đơn, kèm phụ phí.
+
+**Các bước**
+1. Khách mở bánh Candle, chọn cỡ: dưới ô cỡ có hàng Màu bánh. Màu sẵn của bánh được chọn sẵn, không phụ phí; màu khác ghi rõ số tiền cộng thêm.
+2. Khách đặt nhiều bánh thì ở bước Thông tin đơn hàng mỗi chiếc có hàng Màu bánh riêng, đổi được từng chiếc.
+3. Đơn về Pancake có một dòng Chọn bánh màu cho từng chiếc Candle, ngay cả màu sẵn 0 đ; ghi chú in của từng chiếc có chữ màu bánh.
+4. Biên nhận của khách ghi màu ở dòng của từng chiếc; màu có phụ phí là một dòng có giá.
+
+**Lưu ý**
+- Màu và phụ phí lấy từ danh mục món: các món tên Chọn bánh màu, kèm màu và cỡ. Thêm màu mới hay đổi phụ phí thì Thu mua tạo hoặc sửa món đó, đặt giá bán; web tự hiện, không cần sửa phần mềm.
+- Cỡ nào chưa có món màu sẵn giá 0 đ thì web chưa mở chọn màu cho cỡ đó; khách cần màu thì nhắn Zalo như cũ.
+- Chỉ bánh Candle có hàng Màu bánh. Bánh khác đặt như cũ.
+- Khách bấm Mua lại ở trang Thành viên thì giỏ giữ đúng màu của đơn cũ; màu đã ngừng bán thì về màu sẵn.
+
 ## Chat tư vấn khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
 Từ khoá: chat tư vấn khách, tin nhắn khách, inbox, Messenger, Instagram, Zalo OA, WhatsApp, trả lời khách, thay Pancake, trợ lý soạn, câu mẫu
 

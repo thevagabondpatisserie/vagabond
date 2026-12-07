@@ -87,33 +87,61 @@
   }
 
   /* ---------- đơn bánh (giữ nguyên cách vẽ #245/#300) ---------- */
+  function veMotDon(g, o) {
+    const dong=tao('article','');dong.className='don';
+    if(o.khoa)dong.setAttribute('data-don',o.khoa);
+    const dau=tao('div','');dau.className='hang-ngang';
+    const ngay=/^(\d{4})-(\d{2})-(\d{2})$/.exec(o.ngay_dat||'');
+    /* v731: đơn mua tại cửa hàng không có số đơn online, ghi rõ là mua tại cửa hàng. */
+    const ten=o.kenh==='tiem'||!o.ma_don?C('tv731_tai_tiem','Mua tại cửa hàng'):(chuWeb("thanh_vien_0df913f30", "Đơn") + " ")+o.ma_don;
+    dau.append(tao('h3',ten+(ngay?' · '+ngay[3]+'/'+ngay[2]+'/'+ngay[1]:'')));
+    const nhan=tao('span',o.trang_thai||(chuWeb("thanh_vien_c5be72c3f", "Chúng tôi đang cập nhật trạng thái")));
+    nhan.className='trang-thai-don '+(['xanh','vang','xam'].includes(o.mau_trang_thai)?o.mau_trang_thai:'xam');
+    dau.append(nhan);dong.append(dau);
+    const tong=tao('p',Number(o.tong||0).toLocaleString('vi-VN')+' đ');tong.className='tong';dong.append(tong);
+    (o.mon||[]).forEach(m=>{
+      const mon=tao('div','');mon.className='mon-don';
+      const khung=tao('div','🍰');khung.className='ph';
+      if(/^(\/files\/|\/assets\/|https:\/\/)/.test(m.hinh||'')){
+        const anh=tao('img','');anh.alt=m.ten||(chuWeb("thanh_vien_d592564f9", "Ảnh món"));anh.loading='lazy';anh.src=m.hinh;
+        anh.onerror=()=>khung.replaceChildren(tao('span','🍰'));khung.replaceChildren();khung.append(anh);
+      }
+      const ten=tao('div','');ten.append(tao('h4',m.ten||m.ma||(chuWeb("thanh_vien_50b133f3b", "Món bánh"))),tao('p',(chuWeb("thanh_vien_0433ae990", "Số lượng:") + " ")+m.sl));ten.children[0].className='c-name';
+      mon.append(khung,ten);dong.append(mon);
+    });
+    /* v731: món mua tại cửa hàng phần lớn không đặt được trên web, nên đơn tại cửa hàng không có nút Mua lại. */
+    if(o.kenh!=='tiem'&&(o.mon||[]).some(m=>m.ma)){const nut=tao('button',C('tv7_mua_lai','Mua lại'));nut.type='button';nut.className='nut-vien cyan mua-lai';nut.onclick=()=>muaLai(o);dong.append(nut);}
+    g.append(dong);
+  }
+  /* v731: lịch sử lấy từ hoá đơn của khách, mỗi lần 20 đơn. Nút Xem thêm lấy tiếp đơn cũ hơn;
+     máy chủ báo còn hay hết (don_con_nua), trang không tự đoán. */
+  function veNutXemThem(g, d) {
+    const cu=tim('don-xem-them');if(cu)cu.remove();
+    if(!d.don_con_nua)return;
+    const nut=tao('button',C('tv731_xem_them','Xem thêm đơn cũ hơn'));nut.type='button';nut.id='don-xem-them';nut.className='nut-vien don-xem-them';
+    nut.onclick=async()=>{
+      nut.disabled=true;nut.textContent=C('tv731_dang_tai','Đang tải...');
+      try{
+        const r=await api('don_them',{bat_dau:d.don_da_doc||0});
+        /* Codex #673: máy chủ đọc lỗi trang kế (ok 1 kèm don_loi) không phải là hết đơn: giữ nút để bấm lại. */
+        if(!r.ok||r.don_loi)throw new Error('');
+        const co=new Set((d.don||[]).map(o=>o.khoa).filter(Boolean));
+        const moi=(r.don||[]).filter(o=>!o.khoa||!co.has(o.khoa));
+        d.don=(d.don||[]).concat(moi);d.don_da_doc=(d.don_da_doc||0)+(r.don||[]).length;d.don_con_nua=r.don_con_nua;
+        nut.remove();moi.forEach(o=>veMotDon(g,o));veNutXemThem(g,d);
+      }catch(e){nut.disabled=false;nut.textContent=C('tv731_xem_them','Xem thêm đơn cũ hơn');bao(C('tv731_them_loi','Chưa tải được đơn cũ hơn. Quý khách thử lại.'),true);}
+    };
+    g.append(nut);
+  }
   function veDon(d) {
     const g=tim('don');g.replaceChildren();
     if(d.don_chua_mo){g.append(tao('p',(chuWeb("thanh_vien_ed802e9dd", "Lịch sử đơn hàng chưa khả dụng. Liên hệ chúng tôi nếu quý khách cần tra cứu."))));}
     else if(d.don_loi){g.append(tao('p',(chuWeb("thanh_vien_9337f4dde", "Chưa tải được lịch sử đơn. Quý khách thử lại sau"))));const nut=tao('button',(chuWeb("thanh_vien_e353f2f3d", "Thử lại")));nut.type='button';nut.onclick=()=>hoSo().catch(()=>bao((chuWeb("thanh_vien_9337f4dde", "Chưa tải được lịch sử đơn. Quý khách thử lại sau")),true));g.append(nut);}
-    else if(!d.don.length)g.append(tao('p',(chuWeb("thanh_vien_276b0b7ce", "Chưa có đơn đặt online để hiển thị."))));
-    d.don.forEach(o=>{
-      const dong=tao('article','');dong.className='don';
-      const dau=tao('div','');dau.className='hang-ngang';
-      const ngay=/^(\d{4})-(\d{2})-(\d{2})$/.exec(o.ngay_dat||'');
-      dau.append(tao('h3',(chuWeb("thanh_vien_0df913f30", "Đơn") + " ")+o.ma_don+(ngay?' · '+ngay[3]+'/'+ngay[2]+'/'+ngay[1]:'')));
-      const nhan=tao('span',o.trang_thai||(chuWeb("thanh_vien_c5be72c3f", "Chúng tôi đang cập nhật trạng thái")));
-      nhan.className='trang-thai-don '+(['xanh','vang','xam'].includes(o.mau_trang_thai)?o.mau_trang_thai:'xam');
-      dau.append(nhan);dong.append(dau);
-      const tong=tao('p',Number(o.tong||0).toLocaleString('vi-VN')+' đ');tong.className='tong';dong.append(tong);
-      (o.mon||[]).forEach(m=>{
-        const mon=tao('div','');mon.className='mon-don';
-        const khung=tao('div','🍰');khung.className='ph';
-        if(/^(\/files\/|\/assets\/|https:\/\/)/.test(m.hinh||'')){
-          const anh=tao('img','');anh.alt=m.ten||(chuWeb("thanh_vien_d592564f9", "Ảnh món"));anh.loading='lazy';anh.src=m.hinh;
-          anh.onerror=()=>khung.replaceChildren(tao('span','🍰'));khung.replaceChildren();khung.append(anh);
-        }
-        const ten=tao('div','');ten.append(tao('h4',m.ten||m.ma||(chuWeb("thanh_vien_50b133f3b", "Món bánh"))),tao('p',(chuWeb("thanh_vien_0433ae990", "Số lượng:") + " ")+m.sl));ten.children[0].className='c-name';
-        mon.append(khung,ten);dong.append(mon);
-      });
-      if((o.mon||[]).some(m=>m.ma)){const nut=tao('button',C('tv7_mua_lai','Mua lại'));nut.type='button';nut.className='nut-vien cyan mua-lai';nut.onclick=()=>muaLai(o);dong.append(nut);}
-      g.append(dong);
-    });
+    else if(!d.don.length)g.append(tao('p',C('tv731_don_rong','Chưa có đơn nào để hiển thị.')));
+    /* Số hoá đơn đã đọc ở trang đầu: máy chủ đọc 20 hoá đơn mỗi trang, đơn vừa đặt chưa có hoá đơn không tính. */
+    if(d.don_da_doc==null)d.don_da_doc=d.don_con_nua?20:0;
+    d.don.forEach(o=>veMotDon(g,o));
+    veNutXemThem(g,d);
   }
 
   /* ---------- ví quà ---------- */
@@ -397,8 +425,14 @@
      đã ngừng bán thì trang Chọn bánh tự bỏ. */
   function muaLai(o) {
     const them = {};
+    /* v731: dòng "Chọn bánh màu ..." của đơn cũ không phải món khách tự thêm vào giỏ. Máy chủ
+       đánh dấu sẵn (m.mau = [tên màu, cỡ]); trang gom tên màu theo cỡ bánh, gửi kèm dòng bánh
+       để trang Chọn bánh chọn lại đúng màu cho từng chiếc. */
+    const mauCo = {};
     (o.mon || []).forEach(m => { const id = String(m.ma || '').trim(); const sl = parseInt(m.sl, 10);
+      if (Array.isArray(m.mau)) { const co = String(m.mau[1] || ''); for (let i = 0; i < Math.min(99, sl || 0); i++) (mauCo[co] = mauCo[co] || []).push(String(m.mau[0] || '')); return; }
       if (id && sl > 0) them[id] = Math.min(99, (them[id] || 0) + sl); });
+    const coMau = Object.keys(mauCo).length > 0;
     const ds = Object.keys(them);
     if (!ds.length) { bao(C('tv7_mua_lai_rong', 'Đơn này không còn món để mua lại.'), true); return; }
     try {
@@ -408,8 +442,24 @@
       if (!d || !Array.isArray(d.gio)) d = { gio: [] };
       ds.forEach(id => {
         const cu = d.gio.find(x => x && x.id === id && x.cm !== 0);
-        if (cu) cu.qty = Math.min(99, (parseInt(cu.qty, 10) || 0) + them[id]);
-        else d.gio.push({ id, qty: them[id], cm: 1, nguon: 'order' });
+        if (cu) {
+          const truoc = parseInt(cu.qty, 10) || 0;
+          cu.qty = Math.min(99, truoc + them[id]);
+          /* Codex #673: bánh đã có sẵn trong giỏ thì màu của đơn mua lại nối SAU các chiếc đang có.
+             Ô đầu để trống cho chiếc cũ giữ nguyên màu; tên màu mới theo cỡ đứng sau. */
+          if (coMau) {
+            const cuCo = cu.mau_co && typeof cu.mau_co === 'object' ? cu.mau_co : {};
+            const cuTen = Array.isArray(cu.mau_ten) ? cu.mau_ten : [];
+            const moi = {};
+            Object.keys(Object.assign({}, cuCo, mauCo)).forEach(co => {
+              const dau = (Array.isArray(cuCo[co]) ? cuCo[co] : cuTen).slice(0, truoc);
+              while (dau.length < truoc) dau.push('');
+              moi[co] = dau.concat(mauCo[co] || []).slice(0, 99);
+            });
+            cu.mau_co = moi;
+          }
+        }
+        else d.gio.push(Object.assign({ id, qty: them[id], cm: 1, nguon: 'order' }, coMau ? { mau_co: mauCo } : {}));
       });
       d.luc = Date.now();
       kho.setItem('vgb-gio-v1', JSON.stringify(d));
@@ -448,7 +498,8 @@
     veU3(tim('dung-diem'), dungDuoc ? tl : null, d.diem, true);
     const muc = d.muc || { du: 0, tong: 5, thieu_qua: [] };
     /* Anh Việt 14/11/2026: ô Voucher hiện "00" trông như lỗi chữ. Số đếm ghi đúng số, không đệm số 0. */
-    tim('so-don').textContent = String((d.don || []).length);
+    /* v731: số đơn là tổng máy chủ đếm, không phải số dòng đang hiện (lịch sử chia trang). */
+    tim('so-don').textContent = String(d.so_don != null ? d.so_don : (d.don || []).length);
     tim('so-vc').textContent = String((d.vi || []).filter(v => v.trang_thai === 'dung_duoc').length);
     tim('so-hs').textContent = muc.du + '/' + muc.tong;
     const q = d.qua || {};
