@@ -257,7 +257,7 @@ Từ khoá: tiền vào chưa gắn chứng từ, tiền ra chưa có chứng t�
 Hai tin 08:00 chỉ nhắc khoản từ 01/11/2026. Khoản cũ hơn không nhắc nữa, cần thì xem ở Đối chiếu ngân hàng. Tin gom theo nhóm việc, nhóm nhiều tiền đứng trước, mỗi nhóm ghi sẵn việc cần làm. Nhóm Chưa rõ nguồn, Chưa rõ nội dung đứng cuối, kể 5 khoản lớn nhất.
 
 **Các nhóm**
-- Tiền vào: Chuyển nội bộ giữa tài khoản công ty; Tiền đối tác về (Grab, ShopeeFood, OnePay, Xanh SM, beFood, Payoo); Khách chuyển cho đơn Pancake chưa có bill; Chưa rõ nguồn.
+- Tiền vào: Chuyển nội bộ giữa tài khoản công ty; Tiền đối tác về (Grab, ShopeeFood, OnePay, Xanh SM, beFood, Payoo, thẻ Shinhan); Khách chuyển cho đơn Pancake chưa có bill; Chưa rõ nguồn.
 - Tiền ra: Trả nhà cung cấp chưa nối phiếu chi; Trừ thẻ Visa (Meta, phần mềm, phí ngoại tệ); Nộp thuế, phí nhà nước; Chưa rõ nội dung.
 
 **Lưu ý**
