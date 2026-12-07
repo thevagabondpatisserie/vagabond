@@ -78333,7 +78333,7 @@ function dqThe(x) {
     if (v === 'xac_nhan') return '<button class="btn" data-dqxn="' + h(x.ma) + '" style="flex:1;min-height:48px">Xác nhận</button>';
     if (v === 'tu_choi') return '<button class="btn gh" data-dqtc="' + h(x.ma) + '" style="flex:1;min-height:48px">Từ chối</button>';
     if (v === 'goi_xe') return '<button class="btn" data-dqxe="' + h(x.ma) + '" style="flex:1;min-height:48px">' + (x.tx_huy ? 'Tìm tài xế mới' : 'Gọi xe GreenSM') + '</button>';
-    if (v === 'tx_huy') return '<button class="btn gh" data-dqtxhuy="' + h(x.ma) + '" style="flex:1;min-height:48px">Tài xế báo huỷ</button>';
+    if (v === 'tx_huy') return '<button class="btn gh" data-dqtxhuy="' + h(x.ma) + '" data-dqgsm="' + h(x.gsm || '') + '" style="flex:1;min-height:48px">Tài xế báo huỷ</button>';
     return '<button class="btn gh" data-dqxong="' + h(x.ma) + '" style="flex:1;min-height:48px">Đã giao xong</button>';
   }).join('');
   return '<div class="card" data-dq="' + h(x.ma) + '" style="padding:12px 13px;margin-bottom:10px' + (x.tx_huy ? ';border:1.5px solid #fca5a5' : '') + '">' +
@@ -78472,9 +78472,9 @@ async function dqBam(e) {
     return dqGoi('xong', { ma: ma3 }, 'Đã ghi đã giao.');
   }
   if ((x = e.target.closest('[data-dqtxhuy]'))) {
-    var ma5 = x.getAttribute('data-dqtxhuy');
+    var ma5 = x.getAttribute('data-dqtxhuy'), gsm5 = x.getAttribute('data-dqgsm') || '';
     if (!(await confirmSheet('Tài xế báo huỷ', 'Đơn ' + ma5 + ' về Đang làm để Tìm tài xế mới. Kiểm trên app GreenSM chuyến cũ đã huỷ hẳn, tránh hai xe cùng tới.', 'Tài xế đã huỷ', true))) return;
-    return dqGoi('tai_xe_huy', { ma: ma5 }, 'Đã ghi tài xế huỷ. Bấm Tìm tài xế mới trên thẻ đơn.');
+    return dqGoi('tai_xe_huy', { ma: ma5, gsm: gsm5 }, 'Đã ghi tài xế huỷ. Bấm Tìm tài xế mới trên thẻ đơn.');
   }
   if ((x = e.target.closest('[data-dqxe]'))) {
     var ma4 = x.getAttribute('data-dqxe');

@@ -41,7 +41,7 @@ var DS = [
   don('DW-2611-00001', 'Chờ quầy xác nhận', 'Lan', '0909123456', false, 117000),
   don('DW-2611-00002', 'Chờ quầy xác nhận', 'Lân Nguyễn', '0912000111', true, 95000, 'Trà lài'),
   don('DW-2611-00003', 'Đã xác nhận', 'Minh', '0933444555', false, 140000),
-  don('DW-2611-00004', 'Đã gọi xe', 'Hoa', '0977888999', false, 210000),
+  Object.assign(don('DW-2611-00004', 'Đã gọi xe', 'Hoa', '0977888999', false, 210000), { gsm: 'G4' }),
   don('DW-2611-00005', 'Đã giao', 'Tuấn', '0988777666', true, 85000),
   don('DW-2611-00006', 'Từ chối', 'Lan', '0909123456', false, 60000),
 ];
@@ -158,11 +158,17 @@ function app(traDs) {
     dung('thẻ Đã xác nhận thường', /data-dqxe="DW-2611-00003"[^>]*>Gọi xe GreenSM</.test(the('DW-2611-00003')) && the('DW-2611-00003').indexOf('Tài xế đã huỷ') < 0);
     var t4 = the('DW-2611-00004');
     dung('Đã gọi xe có Tài xế báo huỷ', /data-dqtxhuy="DW-2611-00004"[^>]*>Tài xế báo huỷ</.test(t4) && t4.indexOf('data-dqxong="DW-2611-00004"') >= 0);
+    dung('nút mang mã chuyến đang hiện (Codex #666)', t4.indexOf('data-dqgsm="G4"') >= 0);
     (hh.match(/<button class="btn[^"]*" data-dq(xe|txhuy|xong)="[^"]*"[^>]*>/g) || []).forEach(function (b) { dung('nút cao 48: ' + b.slice(0, 50), b.indexOf('min-height:48px') >= 0); });
   });
 
-  await ca('v727 bấm Tài xế báo huỷ: hỏi lại (nút đỏ); Quay lại thì không gọi máy chủ; đồng ý thì gọi don_quay.tai_xe_huy đúng mã rồi tải lại danh sách', async function () {
+  await ca('v727 bấm Tài xế báo huỷ: hỏi lại (nút đỏ); Quay lại thì không gọi máy chủ; đồng ý thì gọi don_quay.tai_xe_huy đúng mã đơn và mã chuyến thẻ đang hiện (Codex #666) rồi tải lại danh sách', async function () {
     var a = app(); var hoi = [];
+    var bam1 = a.bam; a.bam = async function (thuoc, gt) {
+      var el = { getAttribute: function (k) { return k === thuoc ? String(gt) : (k === 'data-dqgsm' ? 'G4' : null); },
+        closest: function (sel) { return sel === '[' + thuoc + ']' ? el : null; } };
+      await a.man.nghe.click({ target: el }); await nghi();
+    }; void bam1;
     a.g.confirmSheet = function (t, m, ok, dg) { hoi.push([t, ok, !!dg]); return Promise.resolve(hoi.length > 1); };
     await a.g.scrDonGiaoQuay(); await nghi();
     var truoc = a.goi.length;
@@ -170,7 +176,7 @@ function app(traDs) {
     bang('hỏi lại', hoi[0], ['Tài xế báo huỷ', 'Tài xế đã huỷ', true]);
     bang('Quay lại: không gọi', a.goi.length, truoc);
     await a.bam('data-dqtxhuy', 'DW-2611-00004'); await nghi();
-    bang('gọi đúng cửa', a.goi[truoc], ['vagabond.don_quay.tai_xe_huy', { ma: 'DW-2611-00004' }]);
+    bang('gọi đúng cửa, kèm mã chuyến', a.goi[truoc], ['vagabond.don_quay.tai_xe_huy', { ma: 'DW-2611-00004', gsm: 'G4' }]);
     bang('tải lại danh sách', a.goi[truoc + 1][0], 'vagabond.don_quay.danh_sach');
   });
 

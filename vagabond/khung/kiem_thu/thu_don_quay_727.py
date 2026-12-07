@@ -170,7 +170,7 @@ def _tay_tx_huy_727():
 	d = _dq()
 	vet = t662._Vet()
 	r = t662._ban_ghi_xn(vgb_tt_quay=d.TT_GOI_XE, vgb_gsm_id="G1")
-	kq = t662._chay(_moi_truong_huy(vet, r), lambda: d.tai_xe_huy("DW-2611-00001"))
+	kq = t662._chay(_moi_truong_huy(vet, r), lambda: d.tai_xe_huy("DW-2611-00001", "G1"))
 	la("kết quả", kq, {"ok": 1, "tt": d.TT_XN})
 	la("thứ tự: khoá, ghi, báo, commit, nhả", [x if isinstance(x, str) else x[0] for x in vet.su][-5:],
 		["khoa", "set", "bao", "commit", "nha"])
@@ -181,7 +181,7 @@ def _tay_tx_huy_727():
 		vet = t662._Vet()
 		loi = ""
 		try:
-			t662._chay(_moi_truong_huy(vet, t662._ban_ghi_xn(vgb_tt_quay=tt)), lambda: d.tai_xe_huy("DW-2611-00001"))
+			t662._chay(_moi_truong_huy(vet, t662._ban_ghi_xn(vgb_tt_quay=tt)), lambda: d.tai_xe_huy("DW-2611-00001", "G1"))
 		except Exception as e:
 			loi = str(e)
 		dung("%s: báo màn cũ" % tt, "màn này vừa cũ" in loi)
@@ -254,7 +254,7 @@ def _soat_727():
 		um.patch.object(d, "_mot_luot", side_effect=lambda ma, ham, *a: chuyen.append((ma, a)) or {"ok": 1})]
 	la("một chuyến huỷ", t662._chay(ps, d.soat_tai_xe), 1)
 	la("hỏi đủ ba chuyến bằng GET", [x[0] for x in hoi], ["/orders/G3", "/orders/G2", "/orders/G1"])
-	la("chỉ chuyển chuyến huỷ, mang mã chuyến", chuyen, [("WO-3", ("WO-3", "G3"))])
+	la("chỉ chuyển chuyến huỷ, mang mã chuyến, là lượt máy", chuyen, [("WO-3", ("WO-3", "G3", True))])
 	la("mới nhất trước, có trần", (loc["order_by"], loc["limit"]), ("creation desc", d.SOAT_TOI_DA))
 	la("lọc đúng kênh, Đã gọi xe, có mã xe, trong hạn", (loc["filters"]["vgb_kenh"], loc["filters"]["vgb_tt_quay"],
 		loc["filters"]["vgb_gsm_id"], loc["filters"]["creation"][0]), (d.KENH, d.TT_GOI_XE, ["is", "set"], ">="))
@@ -305,3 +305,20 @@ def _noi_day_727():
 	from vagabond import tin_xac_nhan_don as tx
 
 	la("mục tin Zalo xác nhận đứng sau hai ô mới", tx.TRUONG_MOI[d.DT][0]["insert_after"], d.O_GSM_CU)
+
+
+@ca("Codex #666 (H8 loại 4, 8): thẻ cũ của chuyến G1 bấm Tài xế báo huỷ sau khi máy đã thấy G1 huỷ và quầy đã gọi G2: báo màn cũ, KHÔNG gỡ G2, không báo nhóm; thiếu mã chuyến cũng không gỡ; thẻ đơn mang mã chuyến đang hiện")
+def _codex666_man_cu_727():
+	d = _dq()
+	for gui in ("G1", "", None):
+		vet = t662._Vet()
+		r = t662._ban_ghi_xn(vgb_tt_quay=d.TT_GOI_XE, vgb_gsm_id="G2", vgb_gsm_link="https://x/g2")
+		loi = ""
+		try:
+			t662._chay(_moi_truong_huy(vet, r), lambda: d.tai_xe_huy("DW-2611-00001", gui))
+		except Exception as e:
+			loi = str(e)
+		dung("mã %r: báo đã gọi chuyến khác" % (gui,), "đã gọi chuyến xe khác" in loi)
+		dung("mã %r: không ghi, không báo, vẫn nhả khoá" % (gui,), not any(isinstance(x, tuple) and x[0] in ("set", "bao") for x in vet.su)
+			and vet.su[-1][0] == "nha")
+	la("thẻ mang mã chuyến", d.the_don({"name": "WO-1", "vgb_tt_quay": d.TT_GOI_XE, "vgb_gsm_id": "G2"}, {})["gsm"], "G2")

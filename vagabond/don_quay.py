@@ -376,6 +376,8 @@ def the_don(r, snap, anh=None):
 		"can_hoan": 1 if r.get("vgb_can_hoan") else 0, "ly_do": r.get("vgb_ly_do_quay") or "",
 		# v727: tài xế GreenSM huỷ, đơn chờ quầy Tìm tài xế mới.
 		"tx_huy": 1 if (r.get(O_TX_HUY) and r.get("vgb_tt_quay") == TT_XN) else 0,
+		# Mã chuyến GreenSM thẻ đang hiện, gửi kèm nút Tài xế báo huỷ (không in ra màn).
+		"gsm": r.get("vgb_gsm_id") or "",
 		# v727: khách xin hoá đơn công ty (tên, mã số thuế) để quầy biết trước khi chốt phiếu.
 		"xhd": ({"ten": ((snap or {}).get("hoa_don") or {}).get("name") or "",
 			"mst": ((snap or {}).get("hoa_don") or {}).get("tax_code") or ""}
@@ -869,7 +871,8 @@ def danh_sach(diem=None, ngay=None):
 	ds = frappe.get_all(DT, filters={"vgb_kenh": KENH, "vgb_diem": d["ma"], "vgb_tt_quay": ["!=", TT_CHO_TRA],
 		"creation": [">=", add_days(now_datetime(), -so_ngay)]},
 		fields=["name", "creation", "ho_ten", "dien_thoai", "tu_lay", "tien_banh", "snapshot", "vgb_tt_quay", "vgb_hen_phut",
-			"vgb_tt_da_thu", "vgb_tt_cach", "vgb_gsm_link", "vgb_bill_quay", "vgb_can_hoan", "vgb_ly_do_quay", O_TX_HUY],
+			"vgb_tt_da_thu", "vgb_tt_cach", "vgb_gsm_link", "vgb_bill_quay", "vgb_can_hoan", "vgb_ly_do_quay", O_TX_HUY,
+			"vgb_gsm_id"],
 		order_by="creation asc", limit_page_length=0)
 	thu_tu = {TT_CHO_XN: 0, TT_XN: 1, TT_GOI_XE: 2, TT_XONG: 3, TT_TU_CHOI: 4}
 	snaps = [(r, _snap(r)) for r in ds]
@@ -1175,26 +1178,30 @@ def _goi_xe_trong_khoa(ma, ma_gia):
 
 
 @frappe.whitelist(methods=["POST"])
-def tai_xe_huy(ma=None):
+def tai_xe_huy(ma=None, gsm=None):
 	"""v727 (Felix 07/12/2026): quầy bấm Tài xế báo huỷ trên đơn Đã gọi xe (tài xế gọi
-	báo, hoặc app GreenSM báo trước khi máy kịp thấy). Đơn về Đã xác nhận, quầy Tìm tài xế mới."""
+	báo, hoặc app GreenSM báo trước khi máy kịp thấy). Đơn về Đã xác nhận, quầy Tìm tài xế mới.
+	gsm: mã chuyến thẻ đang hiện (Codex #666): màn cũ của chuyến đã thay không gỡ chuyến mới."""
 	_kiem_quyen()
-	return _mot_luot(ma, _tx_huy_trong_khoa, ma, None)
+	return _mot_luot(ma, _tx_huy_trong_khoa, ma, str(gsm or ""), False)
 
 
-def _tx_huy_trong_khoa(ma, ma_gsm):
-	"""Đọc lại dưới khoá. ma_gsm: lượt máy tự soát truyền mã chuyến nó vừa hỏi; đơn đã
-	đổi chuyến (quầy vừa gọi xe mới) hay đổi trạng thái thì lượt máy dừng im, không ném lỗi."""
+def _tx_huy_trong_khoa(ma, ma_gsm, tu_may=True):
+	"""Đọc lại dưới khoá, chỉ gỡ đúng chuyến người gọi đã thấy (ma_gsm). Lượt máy tự soát
+	(tu_may) gặp đơn đã đổi chuyến hay đổi trạng thái thì dừng im; quầy bấm từ màn cũ thì báo
+	màn cũ, không ghi, không báo (H8 loại 4)."""
 	from frappe.utils import now_datetime
 
 	r = _doc_khoa(ma)
 	moi = chuyen_duoc(r.get("vgb_tt_quay"), "tai_xe_huy")
-	if ma_gsm is not None and (not moi or str(r.get("vgb_gsm_id") or "") != str(ma_gsm)):
-		return {"ok": 0}
-	if not moi:
-		frappe.throw(cau_khong_chuyen(ma, r.get("vgb_tt_quay")))
+	dung_chuyen = bool(ma_gsm) and str(r.get("vgb_gsm_id") or "") == str(ma_gsm)
+	if not (moi and dung_chuyen):
+		if tu_may:
+			return {"ok": 0}
+		frappe.throw(cau_khong_chuyen(ma, r.get("vgb_tt_quay")) if not moi else
+			"Đơn %s đã gọi chuyến xe khác, màn này vừa cũ. Tải lại danh sách." % ma)
 	frappe.db.set_value(DT, ma, ghi_tai_xe_huy(r, now_datetime()), update_modified=False)
-	_bao_tx_huy(ma, r, ma_gsm is not None)
+	_bao_tx_huy(ma, r, tu_may)
 	frappe.db.commit()
 	return {"ok": 1, "tt": moi}
 
@@ -1242,7 +1249,7 @@ def soat_tai_xe():
 			kq = greensm.goi(c, "/orders/" + str(r["vgb_gsm_id"]), phuong_thuc="GET")
 			if not gsm_da_huy(((kq or {}).get("data") or {}).get("status")):
 				continue
-			if (_mot_luot(r["name"], _tx_huy_trong_khoa, r["name"], str(r["vgb_gsm_id"])) or {}).get("ok"):
+			if (_mot_luot(r["name"], _tx_huy_trong_khoa, r["name"], str(r["vgb_gsm_id"]), True) or {}).get("ok"):
 				huy += 1
 		except Exception:
 			frappe.db.rollback()
