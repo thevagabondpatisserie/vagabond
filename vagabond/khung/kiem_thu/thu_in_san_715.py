@@ -204,7 +204,7 @@ def _banh_si_va_duong():
 		for d in ("/", "/banh", "/dat-truoc", "/in-season", "/in-season/GIA003", "/uu-dai", "/tuyen-dung", "/banh-si")}
 	la("mỗi đường dẫn một màn", dau, {"/": ["today"], "/banh": ["today"], "/dat-truoc": ["order"], "/in-season": ["season"], "/in-season/GIA003": ["season", "sheetMua"],
 		"/uu-dai": ["uu_dai"], "/tuyen-dung": ["tuyen_dung"], "/banh-si": ["siNgoai", "siCua"]})
-	# v727: trang một ưu đãi, một vị trí tuyển, một bánh đã in sẵn (ca thu_in_san_727); đường không có thẻ đang hiện vẫn rỗng.
+	# v728: trang một ưu đãi, một vị trí tuyển, một bánh đã in sẵn (ca thu_in_san_728); đường không có thẻ đang hiện vẫn rỗng.
 	la("màn khác không in sẵn", [s.html_trang(d, nguon, BAY) for d in ("/in-store", "/gio-hang", "/uu-dai/khong-co", "/tuyen-dung/KHONG-CO", "/banh/khong-co", "/in-season/a/b")], [""] * 6)
 	la("công tắc: /in-season dùng ô v714, các màn còn lại dùng ô mới", [s.cong_tac_cua(d) for d in ("/in-season", "/", "/dat-truoc", "/in-season/GIA003", "/uu-dai", "/banh-si")],
 		["web_in_san", "web_in_san_khac", "web_in_san_khac", "web_in_san_khac", "web_in_san_khac", "web_in_san_khac"])
@@ -249,7 +249,7 @@ def _khop_trang():
 		lop |= set(x for c in re.findall(r'class="([^"%]+)', _than(s.html_trang(d, nguon, BAY, lambda k: "/mon/" + k))) for x in c.split())
 	dung("đủ nhiều lớp để phép so có nghĩa", len(lop) >= 110)
 	# Ba lớp trang ghép lúc chạy ('web-' + loại khối, 'cm-' + loại thẻ, {open: ...}) nên không có nguyên chữ trong khuôn.
-	# v727: chân trang ghép lớp của từng cột bằng 'ctr-' + tên mục (chan-trang.js muc).
+	# v728: chân trang ghép lớp của từng cột bằng 'ctr-' + tên mục (chan-trang.js muc).
 	GHEP = ("web-thong_bao", "cm-tuyen_dung", "open", "ctr-cua-hang", "ctr-lien-he", "ctr-mua", "ctr-chinh-sach", "mo")
 	dung("khuôn có đúng ba chỗ ghép lớp đó", "'web-khoi web-' + k.loai" in khuon and "'cm-the cm-' + loai" in khuon and 'id="sheetMua" :class="{open: S.trang===\'mua\'}"' in khuon)
 	la("lớp CSS đều có trong khuôn của trang", sorted(x for x in lop if not re.search(r"[\"' .]%s[\"' :,]" % re.escape(x), khuon) and x not in GHEP), [])
@@ -292,7 +292,7 @@ def _seo_trang():
 	sua = _seo("/uu-dai", {"seo_td_uu_dai": " Ưu đãi tháng 12 · X ", "seo_mt_uu_dai": "Mô tả Marketing viết."})
 	la("Marketing sửa ở sổ nhãn thì dùng chữ đó", (sua["title"], sua["description"]), ("Ưu đãi tháng 12 · X", "Mô tả Marketing viết."))
 	la("ô để trống hoặc chỉ dấu cách thì về câu mặc định", _seo("/uu-dai", {"seo_td_uu_dai": "  "})["title"], "Ưu đãi · The Vagabond Pâtisserie")
-	# v727: thêm các câu MẪU có chỗ điền {ten} cho trang chi tiết (ca thu_in_san_727); ở đây chỉ xét câu đủ của từng trang.
+	# v728: thêm các câu MẪU có chỗ điền {ten} cho trang chi tiết (ca thu_in_san_728); ở đây chỉ xét câu đủ của từng trang.
 	ds = sorted(k for k in noi_dung_web.NHAN if k.startswith("seo_mt_") and "{" not in noi_dung_web.NHAN[k]["mac_dinh"])
 	la("đủ mười mô tả", ds, sorted("seo_mt_" + k for k in ("trang_chu", "dat_truoc", "uu_dai", "tuyen_dung", "dat_ban", "thanh_vien", "ung_tuyen",
 		"chinh_sach_bao_mat", "dieu_khoan", "giao_hang_doi_tra")))

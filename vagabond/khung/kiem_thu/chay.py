@@ -217,6 +217,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_nhan_su_them_712,
 	# v714 mở đúng màn hồ sơ thanh toán khi mã mới dùng chung dãy với phiếu chi (04/12/2026).
 	thu_mo_ho_so_714,
+	# v727 giám đốc duyệt hồ sơ APP đã chuyển tiền thì tự ghi nhận Đã thanh toán (anh Việt 07/12/2026).
+	thu_tu_ghi_nhan_727,
 	thu_tang_qua_v714,
 	thu_tim_cai_dat_721,
 	thu_diem_ban_631,
@@ -397,8 +399,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_chon_tien_ve_673, thu_can_tru_phi_673,
 	# v726 tin Zalo Báo điểm Club đang có; mẫu nhắc điểm đủ tham số ma_khach.
 	thu_zalo_bao_diem_726,
-	# v727 in sẵn trang một bánh, một ưu đãi, một vị trí tuyển; chân trang; llms.txt (anh Việt 07/12/2026).
-	thu_in_san_727,
+	# v728 in sẵn trang một bánh, một ưu đãi, một vị trí tuyển; chân trang; llms.txt (anh Việt 07/12/2026).
+	thu_in_san_728,
 )
 
 

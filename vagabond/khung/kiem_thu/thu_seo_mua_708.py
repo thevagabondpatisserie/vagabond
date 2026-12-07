@@ -245,26 +245,26 @@ def _ds_the():
 	return gm.gop_mon([gm.gan_the(mon, seo)])
 
 
-@ca("v708 bánh nhiều size: ba ô của thẻ Bánh áp cho trang của size lớn; bản Mini giữ tên và canonical của mình; v727 bản Mini mang đường dẫn chữ từ tên, mã cũ chuyển 301")
+@ca("v708 bánh nhiều size: ba ô của thẻ Bánh áp cho trang của size lớn; bản Mini giữ tên và canonical của mình; v728 bản Mini mang đường dẫn chữ từ tên, mã cũ chuyển 301")
 def _trang_chinh():
 	ds = _ds_the()
 	b, mini, lon, d = (gm.tim(ds, "BASS-THU-%d" % i) for i in (1, 3, 2, 4))
 	la("size lớn mang tiêu đề, mô tả, link của thẻ", (gm.tieu_de_trang(lon), gm.mo_ta_trang(lon), gm.duong_cua(lon)),
 		("Panettone Thử trên Google", "Mô tả thẻ", "https://thevagabondpatisserie.com/mon/panettone-thu"))
-	la("bản Mini: tên của mình, đường dẫn chữ từ tên (v727)", (gm.tieu_de_trang(mini), gm.duong_cua(mini), mini["chinh"]),
+	la("bản Mini: tên của mình, đường dẫn chữ từ tên (v728)", (gm.tieu_de_trang(mini), gm.duong_cua(mini), mini["chinh"]),
 		("Bánh Panettone Thử Mini · The Vagabond Pâtisserie", "https://thevagabondpatisserie.com/mon/panettone-thu-mini", "BASS-THU-2"))
-	la("v727 đường dẫn chữ từ tên: bỏ chữ Bánh và quy cách sau dấu phẩy", [gm.duong_tu_ten(x) for x in ("Bánh Mini Classic Panettone, 250 gr/bánh", "Bánh Mini Saigonettone, 250 gr/bánh", "Bûche Rừng Thông", "Bánh", "")],
+	la("v728 đường dẫn chữ từ tên: bỏ chữ Bánh và quy cách sau dấu phẩy", [gm.duong_tu_ten(x) for x in ("Bánh Mini Classic Panettone, 250 gr/bánh", "Bánh Mini Saigonettone, 250 gr/bánh", "Bûche Rừng Thông", "Bánh", "")],
 		["mini-classic-panettone", "mini-saigonettone", "buche-rung-thong", "banh", ""])
 	phu = [{"ma": "L1", "ten": "Bánh A", "gia": 9, "the": "t", "duong": "", "tieu_de_gg": "", "mo_ta_gg": "", "chinh": ""}, {"ma": "L2", "ten": "Bánh A Mini", "gia": 3, "the": "t", "duong": "", "tieu_de_gg": "", "mo_ta_gg": "", "chinh": ""},
 		{"ma": "L3", "ten": "Bánh B", "gia": 9, "the": "u", "duong": "banh-b", "tieu_de_gg": "", "mo_ta_gg": "", "chinh": ""}, {"ma": "L4", "ten": "Bánh B", "gia": 3, "the": "u", "duong": "banh-b", "tieu_de_gg": "", "mo_ta_gg": "", "chinh": ""}]
 	gm.chon_trang_chinh(phu)
-	la("v727 thẻ chưa có đường link thì bản Mini giữ link theo mã; tên trùng đường của size lớn thì cũng giữ mã", [m["duong"] for m in phu], ["", "", "banh-b", ""])
+	la("v728 thẻ chưa có đường link thì bản Mini giữ link theo mã; tên trùng đường của size lớn thì cũng giữ mã", [m["duong"] for m in phu], ["", "", "banh-b", ""])
 	la("thẻ ghi sai dạng và thẻ đứng sau ghi trùng link dùng link theo mã", (gm.duong_cua(b), gm.duong_cua(d)),
 		("https://thevagabondpatisserie.com/mon/BASS-THU-1", "https://thevagabondpatisserie.com/mon/BASS-THU-4"))
 	la("mở bằng link mới: ra size lớn, không chuyển", gm.tim_trang(ds, "panettone-thu"), (lon, False))
 	la("mở bằng mã của size lớn: chuyển sang link mới", gm.tim_trang(ds, "BASS-THU-2"), (lon, True))
-	la("v727 mở bằng mã của bản Mini: chuyển sang đường dẫn chữ", gm.tim_trang(ds, "BASS-THU-3"), (mini, True))
-	la("v727 mở bằng đường dẫn chữ của bản Mini: ra đúng bản Mini, không chuyển", gm.tim_trang(ds, "panettone-thu-mini"), (mini, False))
+	la("v728 mở bằng mã của bản Mini: chuyển sang đường dẫn chữ", gm.tim_trang(ds, "BASS-THU-3"), (mini, True))
+	la("v728 mở bằng đường dẫn chữ của bản Mini: ra đúng bản Mini, không chuyển", gm.tim_trang(ds, "panettone-thu-mini"), (mini, False))
 	la("link không có thật", gm.tim_trang(ds, "khong-co"), (None, False))
 	dung("tệp gửi Google: size lớn và bản Mini đều theo đường dẫn chữ", "<link>https://thevagabondpatisserie.com/mon/panettone-thu</link>" in gm.xml_tep(ds)
 		and "<link>https://thevagabondpatisserie.com/mon/panettone-thu-mini</link>" in gm.xml_tep(ds))

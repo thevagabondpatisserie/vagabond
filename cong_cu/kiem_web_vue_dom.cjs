@@ -1450,7 +1450,7 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     for (const d of ['#/','#/dat-truoc','#/uu-dai','#/tuyen-dung']) { await pc.goto(url+'/web_moi/banh'+d); assert.equal((await pc.locator('#app').innerHTML()).trim(),'','tắt thì không in gì: '+d); }
     await cu.close();
   });
-  await test('F69 v727 trang một bánh, một ưu đãi, một vị trí tuyển in sẵn: máy không chạy JS đọc được tên (H1), mô tả, cỡ và giá, điều kiện, việc làm; Vue dựng xong bố cục và chữ y nguyên',async()=>{
+  await test('F69 v728 trang một bánh, một ưu đãi, một vị trí tuyển in sẵn: máy không chạy JS đọc được tên (H1), mô tả, cỡ và giá, điều kiện, việc làm; Vue dựng xong bố cục và chữ y nguyên',async()=>{
     const hn=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
     const gio=new Date(hn+'T10:00:00+07:00');
     const BANH=['#sheet .hero-img','#s-img','#s-thumbs','#s-thumbs *','#s-name','#s-avail','#s-thong-tin','#s-thong-tin *','#s-huongsize','#s-sizes','#s-sizes *','#sheet .fine'];

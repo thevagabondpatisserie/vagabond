@@ -1,4 +1,4 @@
-"""/llms.txt của tiệm (v727, luật định tuyến trong hooks.py trỏ về đây). Xem llms_web.py."""
+"""/llms.txt của tiệm (v728, luật định tuyến trong hooks.py trỏ về đây). Xem llms_web.py."""
 import frappe
 
 no_cache = 1

@@ -1261,7 +1261,7 @@ website_route_rules = list(website_route_rules) + [
 	# v708: /robots.txt của tiệm, thêm dòng Sitemap (xem www/vgb_robots.py).
 	{"from_route": "/robots.txt", "to_route": "vgb-robots.txt"},
 	# v716: tệp khoá IndexNow /<khoá>.txt (xem www/vgb_indexnow.py). Tên không trùng khoá thì 404.
-	# v727: /llms.txt cho trợ lý AI (xem llms_web.py). Đứng TRƯỚC luật /<khoá>.txt của IndexNow.
+	# v728: /llms.txt cho trợ lý AI (xem llms_web.py). Đứng TRƯỚC luật /<khoá>.txt của IndexNow.
 	{"from_route": "/llms.txt", "to_route": "vgb-llms.txt"},
 	{"from_route": "/<vgb_khoa>.txt", "to_route": "vgb-indexnow.txt"},
 	# v672 (anh Việt duyệt 18/11/2026): tệp bánh nổi bật và theo mùa cho Google Merchant

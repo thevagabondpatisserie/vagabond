@@ -154,7 +154,7 @@ def chon_trang_chinh(ds):
 			if m["duong"] in da:
 				m["duong"] = ""
 			da.add(m["duong"])
-	# v727 (anh Việt 07/12/2026): trang size phụ (bản Mini) cũng mang đường dẫn chữ khi thẻ Bánh đã có
+	# v728 (anh Việt 07/12/2026): trang size phụ (bản Mini) cũng mang đường dẫn chữ khi thẻ Bánh đã có
 	# đường link: lấy từ chính tên bánh của size đó (mini-classic-panettone). Link theo mã cũ tự chuyển
 	# 301 (tim_trang). Trùng đường khác hoặc tên không ra chữ thì giữ link theo mã.
 	ma_dang_dung = set(m["ma"].lower() for m in ds)

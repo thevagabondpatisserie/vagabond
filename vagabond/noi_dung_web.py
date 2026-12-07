@@ -136,7 +136,7 @@ NHAN = {
     "seo_mt_chinh_sach_bao_mat": {"ten": "Google: mô tả trang Chính sách bảo mật (70 tới 160 ký tự)", "nhom": "seo", "nhieu_dong": True, "mac_dinh": "Chính sách bảo mật thông tin khách hàng của The Vagabond Pâtisserie: thông tin thu thập, mục đích sử dụng và quyền của khách khi đặt bánh online."},
     "seo_mt_dieu_khoan": {"ten": "Google: mô tả trang Điều khoản sử dụng (70 tới 160 ký tự)", "nhom": "seo", "nhieu_dong": True, "mac_dinh": "Điều khoản sử dụng và mua hàng tại The Vagabond Pâtisserie: đặt bánh, thanh toán, xác nhận đơn và trách nhiệm của các bên khi mua online."},
     "seo_mt_giao_hang_doi_tra": {"ten": "Google: mô tả trang Giao hàng và đổi trả (70 tới 160 ký tự)", "nhom": "seo", "nhieu_dong": True, "mac_dinh": "Chính sách giao hàng và đổi trả của The Vagabond Pâtisserie: khu vực và phí giao, thời gian nhận bánh, điều kiện đổi trả và hoàn tiền."},
-    # v727 (anh Việt 07/12/2026): title và mô tả của trang một bánh, một ưu đãi, một vị trí tuyển, và
+    # v728 (anh Việt 07/12/2026): title và mô tả của trang một bánh, một ưu đãi, một vị trí tuyển, và
     # trang một bánh của mùa. Máy điền tên vào chỗ {ten}; thẻ Bánh đã ghi ô Google riêng thì ô đó thắng.
     "seo_td_banh": {"ten": "Google: tiêu đề trang một bánh", "nhom": "seo", "mac_dinh": "Bánh {ten} · The Vagabond Pâtisserie"},
     "seo_mt_banh": {"ten": "Google: câu mở mô tả trang một bánh (dùng khi mô tả bánh quá ngắn)", "nhom": "seo", "nhieu_dong": True, "mac_dinh": "Đặt bánh {ten} tại The Vagabond Pâtisserie, 9 Trần Cao Vân, Sài Gòn, giá từ {gia}."},

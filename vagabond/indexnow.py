@@ -139,7 +139,7 @@ def duong_so_do():
 	except Exception:
 		frappe.log_error(title="IndexNow: không đọc được danh sách bánh của sơ đồ trang", message=frappe.get_traceback())
 		mon = ()
-	# v727: trang một bánh, một ưu đãi, một vị trí tuyển cũng nằm trong sơ đồ trang.
+	# v728: trang một bánh, một ưu đãi, một vị trí tuyển cũng nằm trong sơ đồ trang.
 	try:
 		from vagabond import in_san_web
 
@@ -305,7 +305,7 @@ def gui_hang_cho():
 		if mua:
 			so_do = duong_so_do()
 			duong += [d for d in so_do if d.startswith("/mon/")]
-		# v727: đổi ưu đãi, vị trí tuyển, một bánh thì gửi kèm các trang chi tiết cùng loại.
+		# v728: đổi ưu đãi, vị trí tuyển, một bánh thì gửi kèm các trang chi tiết cùng loại.
 		dau = [x + "/" for x in ("/uu-dai", "/tuyen-dung") if x in duong] + (["/banh/"] if banh else [])
 		if dau:
 			so_do = so_do if so_do is not None else duong_so_do()

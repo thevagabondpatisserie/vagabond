@@ -55,7 +55,7 @@ UU_TIEN_CHI_TIET = {"banh": "0.7", "uu-dai": "0.5", "tuyen-dung": "0.4"}
 
 
 def trang_chi_tiet(ds):
-	"""THUẦN (v727): trang một bánh /banh/<bánh>, một ưu đãi, một vị trí tuyển vào sơ đồ trang.
+	"""THUẦN (v728): trang một bánh /banh/<bánh>, một ưu đãi, một vị trí tuyển vào sơ đồ trang.
 	ds là in_san_web.duong_chi_tiet (các trang khách đang mở được). Đường lạ thì bỏ."""
 	ra, da = [], set()
 	for d in ds or ():

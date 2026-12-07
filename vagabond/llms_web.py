@@ -1,4 +1,4 @@
-"""v727 (anh Việt 07/12/2026): tệp /llms.txt cho trợ lý AI: tóm tắt tiệm (tên, địa chỉ, giờ mở cửa),
+"""v728 (anh Việt 07/12/2026): tệp /llms.txt cho trợ lý AI: tóm tắt tiệm (tên, địa chỉ, giờ mở cửa),
 các nhóm bánh, cách đặt và link các trang chính. Mọi dòng lấy từ dữ liệu đang chạy (cửa hàng và câu
 chữ ở Biên tập web, bánh đang bán, bánh của mùa), không có danh sách viết tay ở đây nên tự đổi theo
 dữ liệu. Phép thuần: llms_txt. Phần chạm Frappe ở www/vgb_llms.py."""

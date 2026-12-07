@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v727 (anh Việt 07/12/2026, Semrush Site Audit báo 18 trang chi tiết là vỏ trống với máy không
+"""v728 (anh Việt 07/12/2026, Semrush Site Audit báo 18 trang chi tiết là vỏ trống với máy không
 chạy JavaScript): in sẵn trang một bánh (/banh/<bánh>), một ưu đãi (/uu-dai/<mã>), một vị trí tuyển
 (/tuyen-dung/<mã>); mỗi trang một H1 là tên, title và mô tả riêng, bánh có dữ liệu Product; chân
 trang in sẵn link mạng xã hội và chỉ đường; tiêu đề không nhảy cấp; /llms.txt; trang bánh Mini mang
@@ -83,7 +83,7 @@ def _moi(h):
 	return json.loads(m.group(1)) if m else None
 
 
-@ca("v727 trang một bánh: bảng chi tiết phủ trên màn danh sách; tên là H1; tình trạng, mô tả, tầng hương, dị ứng, bảo quản, các cỡ và giá theo dữ liệu; chữ lạ được thoát")
+@ca("v728 trang một bánh: bảng chi tiết phủ trên màn danh sách; tên là H1; tình trạng, mô tả, tầng hương, dị ứng, bảo quản, các cỡ và giá theo dữ liệu; chữ lạ được thoát")
 def _banh():
 	a = _html("/banh/banh-thu-a")
 	dung("bánh có sẵn hôm nay mở trên màn Có sẵn hôm nay, bảng đứng trước màn danh sách", a.index('id="sheet"') < a.index('<main id="today"') and 'href="/" aria-label="Đóng chi tiết bánh"' in a)
@@ -113,7 +113,7 @@ def _banh():
 	la("nhãn Marketing đã sửa ở chân trang đi kèm dữ liệu mồi", sua["nhan"].get("ct630_cua_hang"), "Tiệm của chúng tôi")
 
 
-@ca("v727 trang một ưu đãi, một vị trí tuyển: tên là H1, tên chuyên mục nhường H1; điều kiện, hạn, mã; việc làm, lương, nơi làm, hạn, nút ứng tuyển; thẻ hết hạn không in")
+@ca("v728 trang một ưu đãi, một vị trí tuyển: tên là H1, tên chuyên mục nhường H1; điều kiện, hạn, mã; việc làm, lương, nơi làm, hạn, nút ứng tuyển; thẻ hết hạn không in")
 def _muc():
 	u = _html("/uu-dai/erp-THU10")
 	la("đúng một H1 là tên ưu đãi (đã thoát)", re.findall(r"<h1[^>]*>(.*?)</h1>", u), ["Giảm 10% &lt;thử&gt;"])
@@ -136,7 +136,7 @@ def _muc():
 	la("thẻ hết hạn, thẻ không có, vị trí soạn tay không có mã: không in gì", [_html(d) for d in ("/uu-dai/ud-het", "/uu-dai/khong-co", "/tuyen-dung/vt2", "/tuyen-dung/KHONG")], [""] * 4)
 
 
-@ca("v727 mọi màn in sẵn: đúng một H1, tiêu đề đầu tiên là H1 và không nhảy cấp; khuôn trang dùng H2 cho tiêu đề mục, CSS giữ nguyên kiểu chữ")
+@ca("v728 mọi màn in sẵn: đúng một H1, tiêu đề đầu tiên là H1 và không nhảy cấp; khuôn trang dùng H2 cho tiêu đề mục, CSS giữ nguyên kiểu chữ")
 def _cap_tieu_de():
 	for d in ("/", "/dat-truoc", "/in-season", "/in-season/classic-thu", "/uu-dai", "/tuyen-dung") + TRANG:
 		cap = [int(x) for x in re.findall(r"<h([1-6])[\s>]", _than(_html(d)))]
@@ -158,7 +158,7 @@ def _cap_tieu_de():
 	la("kiểu chữ tên bánh trùng luật CSS của trang", dict(x.split(":", 1) for x in s.KIEU_TEN_BANH.split(";")), luat)
 
 
-@ca("v727 title, mô tả, H1 riêng của trang chi tiết: title tối đa 65, mô tả 70 tới 155, không trùng; ô Google của thẻ Bánh thắng; bánh có dữ liệu Product")
+@ca("v728 title, mô tả, H1 riêng của trang chi tiết: title tối đa 65, mô tả 70 tới 155, không trùng; ô Google của thẻ Bánh thắng; bánh có dữ liệu Product")
 def _seo():
 	ds = {d: s.seo_chi_tiet(d, NGUON, BAY, {}, None) for d in TRANG + ("/banh/chua-co-the",)}
 	la("title", {d: v["title"] for d, v in ds.items()}, {"/banh/banh-thu-a": "Bánh Thử A · The Vagabond Pâtisserie", "/banh/thu-b-moi": "Bánh Thử B <Mới> · The Vagabond Pâtisserie",
@@ -194,7 +194,7 @@ def _seo():
 	la("tám câu mẫu nằm trong sổ nhãn, nhóm Google, trùng câu mặc định của mô đun", ({k: v["mac_dinh"] for k, v in nhan.items()}, set(v.get("nhom") for v in nhan.values())), (s.SEO_MAU, {"seo"}))
 
 
-@ca("v727 chân trang và cuối trang in sẵn: link Instagram, Facebook, TikTok, Zalo OA, chỉ đường, giờ mở cửa, miễn phí giao, chính sách; thông tin tiệm có sameAs và giờ mở cửa")
+@ca("v728 chân trang và cuối trang in sẵn: link Instagram, Facebook, TikTok, Zalo OA, chỉ đường, giờ mở cửa, miễn phí giao, chính sách; thông tin tiệm có sameAs và giờ mở cửa")
 def _chan_trang():
 	h = _html("/uu-dai/erp-THU10")
 	i = h.index('<footer class="ctr"')
@@ -219,7 +219,7 @@ def _chan_trang():
 	dung("chưa có link và giờ thì không thêm ô rỗng", "sameAs" not in tron and "openingHours" not in tron)
 
 
-@ca("v727 sơ đồ trang, IndexNow và llms.txt: trang chi tiết đang mở vào sơ đồ trang; llms.txt tự dựng từ dữ liệu; bánh Mini mang đường dẫn chữ")
+@ca("v728 sơ đồ trang, IndexNow và llms.txt: trang chi tiết đang mở vào sơ đồ trang; llms.txt tự dựng từ dữ liệu; bánh Mini mang đường dẫn chữ")
 def _so_do():
 	ds = s.duong_chi_tiet(NGUON, BAY)
 	la("các trang chi tiết khách đang mở được", ds, ["/banh/banh-thu-a", "/banh/thu-b-moi", "/banh/chua-co-the", "/uu-dai/erp-THU10", "/uu-dai/erp-QUA", "/tuyen-dung/VT-THU-1"])

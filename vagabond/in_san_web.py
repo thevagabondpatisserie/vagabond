@@ -540,7 +540,7 @@ def tron_mon(cakes, nhom):
 		c["sizes"].sort(key=lambda x: x["cm"] or 0)
 		if g.get("anh"):
 			c["img"] = g["anh"]
-		# v727: nội dung thẻ Bánh (ảnh, mô tả, tầng hương, dị ứng, bảo quản) cho bảng chi tiết bánh,
+		# v728: nội dung thẻ Bánh (ảnh, mô tả, tầng hương, dị ứng, bảo quản) cho bảng chi tiết bánh,
 		# cùng luật với thuan.js tronMon.
 		if g.get("anhs"):
 			c["anhs"] = list(g["anhs"])
@@ -733,7 +733,7 @@ def html_hom_nay(ton, nd=None, bay=None, gio_ton="", the_ten="h1", them=""):
 			"none" if the else "block", e(t("dat_banh_b69d165f8", "Hôm nay đã hết bánh")),
 			e(t("dat_banh_2da45f7bd", "Bánh ra lò mỗi sáng và thường hết trong ngày.")), e(t("dat_banh_5e7da44cb", "Đặt bánh ổ trước")))]
 	moi = dict(_moi_nd(nd, t, _ma_cua(dm["cakes"]), _khoi_cua_man(nd, "today")), ton=ton, gio_ton=gio_ton)
-	# v727: bảng chi tiết bánh (them) đứng trước <main> để H1 của trang (tên bánh) đi trước các tiêu đề
+	# v728: bảng chi tiết bánh (them) đứng trước <main> để H1 của trang (tên bánh) đi trước các tiêu đề
 	# mục của màn phía sau; bảng phủ kín màn hình nên vị trí trong mã không đổi thứ khách thấy.
 	return ra[0] + (them(t) if callable(them) else them) + "".join(ra[1:]) + the_moi(moi)
 
@@ -787,7 +787,7 @@ def html_dat_truoc(ton, nd=None, bay=None, gio_ton="", the_ten="h1", them=""):
 		muc("dat_banh_32096c2e0", "C", "dat_banh_29bae8a2d", "Bánh ổ sinh nhật"),
 		'<div class="grid" id="grid-cake">%s</div></div></main>' % (_the_banh_html(the, t) or rong)]
 	moi = dict(_moi_nd(nd, t, _ma_cua(dm["cakes"]), _khoi_cua_man(nd, "order")), ton=ton, gio_ton=gio_ton)
-	# v727: bảng chi tiết bánh (them) đứng trước <main> để H1 của trang (tên bánh) đi trước các tiêu đề
+	# v728: bảng chi tiết bánh (them) đứng trước <main> để H1 của trang (tên bánh) đi trước các tiêu đề
 	# mục của màn phía sau; bảng phủ kín màn hình nên vị trí trong mã không đổi thứ khách thấy.
 	return ra[0] + (them(t) if callable(them) else them) + "".join(ra[1:]) + the_moi(moi)
 
@@ -914,7 +914,7 @@ def html_chuyen_muc(loai, nd=None, bay=None):
 	return "".join(ra) + the_moi(_moi_nd(nd, t, (), _khoi_cua_man(nd, loai, (loai,)), them))
 
 
-# ---------------------------------------------------------------- trang một bánh, một ưu đãi, một vị trí tuyển (v727)
+# ---------------------------------------------------------------- trang một bánh, một ưu đãi, một vị trí tuyển (v728)
 # Anh Việt 07/12/2026 (Semrush: 18 trang chi tiết là vỏ trống với máy không chạy JS). Mỗi trang in
 # sẵn đúng thứ Vue sẽ dựng: bảng chi tiết bánh (mau.js #sheet) phủ trên màn danh sách, hoặc bài chi
 # tiết ưu đãi, vị trí tuyển (noi-dung.js ChiTietUuDai, ChiTietTuyen). Tên bánh, ưu đãi, vị trí là H1.
@@ -1179,7 +1179,7 @@ def html_muc_chi_tiet(loai, nd, khoa, bay=None):
 	return "".join(ra) + the_moi(_moi_nd(nd, t, (), _khoi_cua_man(nd, loai, (loai,)), them))
 
 
-# ---------------------------------------------------------------- title, mô tả, dữ liệu Product của trang chi tiết (v727)
+# ---------------------------------------------------------------- title, mô tả, dữ liệu Product của trang chi tiết (v728)
 TIEM = "The Vagabond Pâtisserie"
 SEO_MAU = {  # câu mặc định khi sổ nhãn chưa có (ca cũ nạp riêng mô đun này); chữ thật ở noi_dung_web.NHAN
 	"seo_td_banh": "Bánh {ten} · The Vagabond Pâtisserie",
@@ -1345,7 +1345,7 @@ def html_banh_si(nd=None):
 
 
 # ---------------------------------------------------------------- chọn màn theo đường dẫn
-# ---------------------------------------------------------------- cuối trang và chân trang (v727)
+# ---------------------------------------------------------------- cuối trang và chân trang (v728)
 # Anh Việt 07/12/2026: chân trang in sẵn link Facebook, Instagram, TikTok, chỉ đường của tiệm. Chép
 # chan-trang.js ChanTrang ở NHỊP ĐẦU của Vue (cấu hình trang chưa về: chưa có dòng miễn phí giao và
 # mục Chính sách), cộng các khối Marketing đặt cuối trang (hỏi đáp), để Vue dựng xong không xê dịch.
@@ -1486,7 +1486,7 @@ def chuan_duong(duong):
 def html_trang(duong, nguon, bay=None, duong_mon=None):
 	"""THUẦN: HTML in sẵn của một đường dẫn, hoặc rỗng nếu màn đó không in sẵn. nguon là ba hàm
 	đọc dữ liệu {"ton", "mua", "nd"} (đúng các hàm trang đang gọi); duong_mon(khoa) trả link
-	trang /mon của một bánh theo mùa. v727: mọi màn của trang đặt bánh có thêm khối cuối trang và
+	trang /mon của một bánh theo mùa. v728: mọi màn của trang đặt bánh có thêm khối cuối trang và
 	chân trang (trang Bánh sỉ có chân trang riêng, không thêm)."""
 	d = chuan_duong(duong)
 	bay = bay or datetime.datetime.now()
@@ -1526,7 +1526,7 @@ def _html_man(d, nguon, bay, duong_mon):
 		return html_mua_chi_tiet(nguon["mua"](), nguon["nd"](), khoa, bay, duong_mon(khoa) if duong_mon else "")
 	if d in ("/uu-dai", "/tuyen-dung"):
 		return html_chuyen_muc(d[1:].replace("-", "_"), nguon["nd"](), bay)
-	# v727: trang một bánh, một ưu đãi, một vị trí tuyển.
+	# v728: trang một bánh, một ưu đãi, một vị trí tuyển.
 	if d.count("/") == 2 and d.split("/")[1] in ("banh", "uu-dai", "tuyen-dung"):
 		muc, khoa = d.split("/")[1], unquote(d.split("/")[2])
 		if muc == "banh":

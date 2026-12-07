@@ -141,7 +141,7 @@ TON = {'banh': {'BAWC00139': 4, 'BAWC00140': 2, 'BAWC00122': 12}, 'nhom': [],
 	'dat_truoc': {'nhom': [{'ten': 'CANDLE', 'sizes': [{'cm': 12, 'ma': 'BAWC00139', 'gia': 650000, 'con': 6}, {'cm': 16, 'ma': 'BAWC00140', 'gia': 880000, 'con': 3}]},
 		{'ten': 'Kankin', 'sizes': [{'cm': 16, 'ma': 'BAWC00123', 'gia': 910000, 'con': 5}]},
 		{'ten': 'Phi Tử Tiếu', 'sizes': [{'cm': 12, 'ma': 'BAWC00135', 'gia': 660000, 'con': 8}, {'cm': 16, 'ma': 'BAWC00136', 'gia': 880000, 'con': 8}]}]}}
-# v727: bánh có bộ nội dung web GIẢ (thẻ Bánh) để chụp ảnh và so trang một bánh in sẵn. Bật bằng ?ct=mau.
+# v728: bánh có bộ nội dung web GIẢ (thẻ Bánh) để chụp ảnh và so trang một bánh in sẵn. Bật bằng ?ct=mau.
 # CANDLE có sẵn hôm nay (bảng chi tiết mở trên màn Có sẵn hôm nay); Phi Tử Tiếu chỉ nhận đặt trước.
 _CT = {'tu_web': 1, 'di_ung': 'Sữa, trứng, gluten, hạt hạnh nhân.', 'bao_quan': 'Giữ lạnh 2 đến 6 độ C, dùng trong ngày.', 'kem_theo': None,
 	'anhs': ['/assets/vagabond/web_order/og-banh.jpg', '/assets/vagabond/web_order/tay-lam-banh-minh-hoa.jpg']}
@@ -175,7 +175,7 @@ def noi_dung_uu_dai():
 	hn = datetime.datetime.now(ZoneInfo('Asia/Ho_Chi_Minh')).date()
 	d = lambda n: (hn + datetime.timedelta(days=n)).isoformat()
 	nd = noi_dung()
-	# v727: liên hệ và cửa hàng GIẢ để chân trang in sẵn có link mạng xã hội, giờ mở cửa, chỉ đường.
+	# v728: liên hệ và cửa hàng GIẢ để chân trang in sẵn có link mạng xã hội, giờ mở cửa, chỉ đường.
 	nd['lien_he'] = dict(nd.get('lien_he') or {}, email='chao@vagabond-thu.example', instagram='https://instagram.com/vagabond.thu', facebook='https://facebook.com/vagabond.thu',
 		zalo='https://zalo.me/vagabondthu', tiktok='https://www.tiktok.com/@vagabond.thu')
 	nd['thong_tin'] = {'cua_hang': [{'id': 'cua-hang-sai-gon', 'ten': 'Cửa hàng Sài Gòn', 'dia_chi': '9 Trần Cao Vân, P. Sài Gòn',

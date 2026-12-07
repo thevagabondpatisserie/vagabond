@@ -107,7 +107,7 @@ DIEN_THOAI = "+84931224334"
 
 
 def gio_mo_cua_ld(chu):
-    """THUẦN (v727): "7:00 - 22:00" (ô giờ mở cửa của cửa hàng ở Biên tập web) thành "Mo-Su 07:00-22:00"
+    """THUẦN (v728): "7:00 - 22:00" (ô giờ mở cửa của cửa hàng ở Biên tập web) thành "Mo-Su 07:00-22:00"
     cho dữ liệu thông tin tiệm. Chữ dạng khác (nhiều khung, ghi chú) thì trả "" và không đưa lên."""
     import re
     m = re.fullmatch(r"\s*(\d{1,2})(?:[:hg](\d{2})?)?\s*-\s*(\d{1,2})(?:[:hg](\d{2})?)?\s*", str(chu or ""))
@@ -120,7 +120,7 @@ def gio_mo_cua_ld(chu):
 
 
 def mang_xa_hoi_ld(nd):
-    """THUẦN (v727): link Facebook, Instagram, TikTok ở thẻ Liên hệ và link chỉ đường (Google Maps) của
+    """THUẦN (v728): link Facebook, Instagram, TikTok ở thẻ Liên hệ và link chỉ đường (Google Maps) của
     cửa hàng đang hiện, cho ô sameAs của thông tin tiệm. Chỉ nhận link https."""
     import re
     nd = nd or {}
@@ -149,7 +149,7 @@ def du_lieu_cau_truc(goc, anh, them=(), nd=None):
             "addressLocality": "Phường Sài Gòn", "addressRegion": "TP. Hồ Chí Minh", "addressCountry": "VN"},
         "hasMenu": goc + "/",
     }, {"@context": "https://schema.org", "@type": "WebSite", "name": TEN_TIEM, "url": goc + "/"}]
-    # v727: mạng xã hội, chỉ đường (sameAs) và giờ mở cửa lấy từ thẻ Liên hệ, thẻ Cửa hàng ở Biên tập web.
+    # v728: mạng xã hội, chỉ đường (sameAs) và giờ mở cửa lấy từ thẻ Liên hệ, thẻ Cửa hàng ở Biên tập web.
     if nd:
         cung = mang_xa_hoi_ld(nd)
         if cung:
@@ -229,7 +229,7 @@ def seo_banh(mien="order.thevagabondpatisserie.com", duong="/"):
         if m:
             tieu_de, mo_ta, anh, url = gm.tieu_de_trang(m), gm.mo_ta_trang(m), m.get('anh') or anh, gm.duong_cua(m, goc)
             h1 = m.get('ten') or h1
-            # v727 (anh Việt 07/12/2026, Semrush báo trùng title với trang /mon của cùng bánh): trang
+            # v728 (anh Việt 07/12/2026, Semrush báo trùng title với trang /mon của cùng bánh): trang
             # /in-season/<bánh> mang title "Đặt <tên bánh> <tên mùa>" và mô tả mở bằng câu đó; canonical
             # vẫn về /mon. Câu mẫu Marketing sửa ở Biên tập web (nhóm Google).
             try:
@@ -240,7 +240,7 @@ def seo_banh(mien="order.thevagabondpatisserie.com", duong="/"):
                     tieu_de, mo_ta = rieng['title'], rieng['description']
             except Exception:
                 pass
-    # v727: trang một bánh (/banh/<bánh>), một ưu đãi, một vị trí tuyển có title, mô tả, H1 riêng;
+    # v728: trang một bánh (/banh/<bánh>), một ưu đãi, một vị trí tuyển có title, mô tả, H1 riêng;
     # trang bánh có thêm dữ liệu Product. Không tìm ra thì giữ title chung như trước.
     if d.count('/') == 2 and d.split('/')[1] in ('banh', 'uu-dai', 'tuyen-dung'):
         try:
