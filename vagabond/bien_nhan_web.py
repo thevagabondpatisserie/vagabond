@@ -50,6 +50,8 @@ def dong_don(snap):
 	Thiệp ép kim đã nằm trong từng chiếc nên không thành dòng riêng khi đơn có
 	ghi từng chiếc VÀ thiệp miễn phí; thiệp có giá vẫn là một dòng có giá để các
 	dòng cộng lại khớp tiền bánh. Đơn cũ (không có khoá chiec) giữ dòng như cũ.
+	Màu bánh (v730) theo cùng luật: màu ghi trong từng chiếc, màu gốc 0 đ không
+	thành dòng riêng, màu có phụ phí là một dòng có giá.
 	"""
 	snap = snap or {}
 	chiec = snap.get("chiec")
@@ -57,6 +59,7 @@ def dong_don(snap):
 	theo_ma = {}
 	for c in chiec or []:
 		theo_ma.setdefault(str(c.get("ma") or ""), []).append(c)
+	ma_mau = {str(c.get("mau")) for c in chiec or [] if c.get("mau")}
 	ra, tang = [], []
 	for m in snap.get("mon") or []:
 		ma = str(m.get("ma") or "")
@@ -80,6 +83,11 @@ def dong_don(snap):
 		# (Codex #606: bánh 450.000 đ + thiệp 15.000 đ phải thấy đủ 465.000 đ).
 		if ma == MA_THIEP_EP_KIM and co_chiec and not gia:
 			continue
+		# v730: màu bánh đã ghi trong từng chiếc (khoá mau là mã món màu). Màu gốc
+		# 0 đ không thành dòng riêng; màu có phụ phí vẫn là dòng có giá để các dòng
+		# cộng lại khớp tiền bánh, cùng luật với thiệp ép kim ở trên.
+		if ma in ma_mau and not gia:
+			continue
 		ra.append({"loai": "them", "ma": ma, "ten": m.get("ten") or ma, "sl": sl,
 			"gia": dinh_tien(gia * sl) if gia else ""})
 	if tang:
@@ -91,12 +99,18 @@ def _chiec(c):
 	co = c.get("co") is not False
 	loi_chuc = str(c.get("loi_chuc") or "").strip() if co else ""
 	thiep = c.get("thiep") if c.get("thiep") in MA_THIEP else ""
-	return {
+	ra = {
 		"co": co,
 		"loi_chuc": loi_chuc,
 		"thiep": thiep,
 		"loi_thiep": str(c.get("loi_thiep") or "").strip() if thiep else "",
 	}
+	# v730: TÊN màu bánh khách chọn. Chỉ bánh có bảng màu mới có khoá này, đơn
+	# của bánh khác và đơn cũ giữ nguyên dạng.
+	mau = str(c.get("mau_ten") or "").strip() if c.get("mau") else ""
+	if mau:
+		ra["mau"] = mau
+	return ra
 
 
 def nhan_banh(snap, viet_tat):

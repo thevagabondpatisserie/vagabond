@@ -9865,5 +9865,60 @@
     "ten": "Trang từng bánh: nút đặt bánh",
     "nhom": "san_pham",
     "mac_dinh": "Đặt bánh trên trang của The Vagabond"
+  },
+  "mau_nhan": {
+    "ten": "Màu bánh: tên mục",
+    "nhom": "dat_banh",
+    "mac_dinh": "Màu bánh"
+  },
+  "mau_nhan_phu": {
+    "ten": "Màu bánh: dòng giải thích ở trang bánh",
+    "nhom": "dat_banh",
+    "mac_dinh": "Mỗi bánh một màu. Đặt nhiều bánh thì đổi màu từng bánh ở bước Thông tin đơn hàng."
+  },
+  "mau_goc_phu": {
+    "ten": "Màu bánh: dòng phụ của màu không phụ phí",
+    "nhom": "dat_banh",
+    "mac_dinh": "màu sẵn của bánh"
+  },
+  "mau_gio": {
+    "ten": "Giỏ: dòng màu bánh ({ds})",
+    "nhom": "dat_banh",
+    "mac_dinh": "Màu bánh: {ds}"
+  },
+  "mau_tt_ten": {
+    "ten": "Tóm tắt đơn: dòng màu bánh ({mau})",
+    "nhom": "dat_banh",
+    "mac_dinh": "Màu bánh {mau}"
+  },
+  "bn730_mau": {
+    "ten": "Biên nhận mới: màu bánh của từng chiếc ({mau})",
+    "nhom": "bien_nhan",
+    "mac_dinh": "Màu {mau}"
+  },
+  "tv730_tai_tiem": {
+    "ten": "Đơn bánh: tên đơn mua tại cửa hàng",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Mua tại cửa hàng"
+  },
+  "tv730_xem_them": {
+    "ten": "Đơn bánh: nút xem đơn cũ hơn",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Xem thêm đơn cũ hơn"
+  },
+  "tv730_dang_tai": {
+    "ten": "Đơn bánh: chữ lúc đang tải đơn cũ hơn",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Đang tải..."
+  },
+  "tv730_them_loi": {
+    "ten": "Đơn bánh: báo chưa tải được đơn cũ hơn",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Chưa tải được đơn cũ hơn. Quý khách thử lại."
+  },
+  "tv730_don_rong": {
+    "ten": "Đơn bánh: khi chưa có đơn nào",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Chưa có đơn nào để hiển thị."
   }
 }

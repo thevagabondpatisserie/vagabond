@@ -231,8 +231,9 @@ export function cartKey(o) {
 export function lineUnit(o) { return o.price + (o.adds || []).reduce((a, x) => a + x.p, 0); }
 export function cartCount(gio) { return gio.reduce((a, x) => a + x.qty, 0); }
 /* v681: tiền một dòng giỏ gồm thiệp ép kim của từng chiếc (giá máy chủ trả, cau_hinh_web). */
-export function tienDong(o, giaThiep = 0) { return lineUnit(o) * o.qty + soEpKim(o) * (Number(giaThiep) || 0); }
-export function cartTotal(gio, giaThiep = 0) { return gio.reduce((a, x) => a + tienDong(x, giaThiep), 0); }
+/* v730: cộng phụ phí màu bánh của từng chiếc (bảng màu máy chủ trả, cau_hinh_web). */
+export function tienDong(o, giaThiep = 0, bangMau = null) { return lineUnit(o) * o.qty + soEpKim(o) * (Number(giaThiep) || 0) + tienMau(o, bangMau); }
+export function cartTotal(gio, giaThiep = 0, bangMau = null) { return gio.reduce((a, x) => a + tienDong(x, giaThiep, bangMau), 0); }
 
 /* ---------------- Từng chiếc bánh (v681, BẢN 2 mục 2.0, 2.1) ----------------
    Mỗi CHIẾC bánh (không phải mỗi dòng giỏ) giữ lời chúc, cờ, loại thiệp, lời
@@ -256,13 +257,14 @@ export function taoIdChiec(luc = Date.now()) {
   demChiec = (demChiec + 1) % 1679616;
   return 'c' + Number(luc).toString(36) + demChiec.toString(36) + Math.floor(Math.random() * 1296).toString(36);
 }
-export function chiecMoi(id) { return {id: id || taoIdChiec(), co: true, wish: '', thiep: 'khong', loi_thiep: ''}; }
+export function chiecMoi(id) { return {id: id || taoIdChiec(), co: true, wish: '', thiep: 'khong', loi_thiep: '', mau: ''}; }
 export function chuanChiec(x) {
   /* Một chiếc đọc từ giỏ lưu hay từ đâu không tin được: kẹp độ dài, loại thiệp hợp lệ. */
   x = x && typeof x === 'object' ? x : {};
   const id = typeof x.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(x.id) ? x.id : taoIdChiec();
   return {id, co: x.co !== false, wish: String(x.wish || '').slice(0, LOI_CHUC_TOI_DA),
-    thiep: LOAI_THIEP.includes(x.thiep) ? x.thiep : 'khong', loi_thiep: String(x.loi_thiep || '').slice(0, LOI_THIEP_TOI_DA)};
+    thiep: LOAI_THIEP.includes(x.thiep) ? x.thiep : 'khong', loi_thiep: String(x.loi_thiep || '').slice(0, LOI_THIEP_TOI_DA),
+    mau: typeof x.mau === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(x.mau) ? x.mau : ''};
 }
 /* Chiếc đã có lời chúc hoặc thiệp: bỏ chiếc này phải hỏi lại khách. */
 export function chiecCoNoiDung(c) { return !!c && (!!String(c.wish || '').trim() || c.thiep !== 'khong' || !!String(c.loi_thiep || '').trim()); }
@@ -281,6 +283,43 @@ export function dongBoChiec(o, taoId = taoIdChiec) {
     if (khongCamCo(o)) { c.co = false; c.wish = ''; }
   });
   return o;
+}
+/* ---------------- Màu bánh (v730, anh Việt duyệt plan 07/12/2026) ----------------
+   Bánh Candle chọn màu theo TỪNG CHIẾC. bang là bảng máy chủ trả (cau_hinh_web.mau_banh):
+   {mã bánh: [{ma, mau, gia}]}, phần tử đầu là màu gốc 0 đ. Chiếc giữ MÃ món màu ở c.mau;
+   để trống hoặc mã không thuộc bảng của bánh thì tính màu gốc (máy chủ chốt cùng luật,
+   mau_banh.chot; ca thu_mau_banh_730 chạy cùng bộ số). */
+export function mauCuaDong(bang, o) {
+  const ds = bang && o ? bang[o.id] : null;
+  return laDongBanh(o) && Array.isArray(ds) && ds.length ? ds : [];
+}
+export function mauChiec(bang, o, c) {
+  const ds = mauCuaDong(bang, o);
+  return ds.length ? (ds.find(d => d.ma === (c && c.mau)) || ds[0]) : null;
+}
+export function tienMau(o, bang) {
+  if (!mauCuaDong(bang, o).length || !Array.isArray(o.chiec)) return 0;
+  return o.chiec.reduce((a, c) => a + (Number(mauChiec(bang, o, c).gia) || 0), 0);
+}
+/* Màu của các chiếc trong một dòng, gộp theo màu, giữ thứ tự bảng: [{ma, mau, gia, sl}]. */
+export function demMauDong(o, bang) {
+  const ds = mauCuaDong(bang, o);
+  if (!ds.length || !Array.isArray(o.chiec)) return [];
+  const dem = {};
+  o.chiec.forEach(c => { const m = mauChiec(bang, o, c); dem[m.ma] = (dem[m.ma] || 0) + 1; });
+  return ds.filter(d => dem[d.ma]).map(d => ({ma: d.ma, mau: d.mau, gia: Number(d.gia) || 0, sl: dem[d.ma]}));
+}
+/* Mã món màu cùng TÊN màu ở bánh khác cỡ (khách đổi size khi sửa dòng giỏ): giữ màu đã chọn. */
+export function maMauTheoTen(bang, id, ten) {
+  const ds = bang && Array.isArray(bang[id]) ? bang[id] : [];
+  const x = ds.find(d => d.mau === ten);
+  return x ? x.ma : '';
+}
+export function doiMauTheoCo(bang, idCu, idMoi, chiec) {
+  if (idCu === idMoi) return chiec;
+  const cu = bang && Array.isArray(bang[idCu]) ? bang[idCu] : [];
+  (chiec || []).forEach(c => { const d = cu.find(x => x.ma === c.mau); c.mau = d ? maMauTheoTen(bang, idMoi, d.mau) : ''; });
+  return chiec;
 }
 export function soEpKim(o) { return laDongBanh(o) && Array.isArray(o.chiec) ? o.chiec.filter(c => c.thiep === 'ep_kim').length : 0; }
 export function soThiepNho(o) { return laDongBanh(o) && Array.isArray(o.chiec) ? o.chiec.filter(c => c.thiep === 'nho').length : 0; }
@@ -311,7 +350,7 @@ export function chiecGui(gio, tenFn = o => o.k) {
     if (!laDongBanh(o) || !Array.isArray(o.chiec)) return;
     const ten = String(tenFn(o) || o.k || '') + (o.cm ? ' · Ø ' + o.cm + 'cm' : '');
     o.chiec.forEach(c => ra.push({ma: o.id, ten, co: c.co !== false, loi_chuc: c.co === false ? '' : String(c.wish || '').trim(),
-      thiep: c.thiep, loi_thiep: c.thiep === 'khong' ? '' : String(c.loi_thiep || '').trim()}));
+      thiep: c.thiep, loi_thiep: c.thiep === 'khong' ? '' : String(c.loi_thiep || '').trim(), mau: String(c.mau || '')}));
   });
   return ra;
 }
@@ -411,7 +450,7 @@ export function gomDcCu(gio, dc, tranGio, rieng) {
   });
   return chuanDcDon(ra, tr);
 }
-export function hangGui(gio, dc, rieng) {
+export function hangGui(gio, dc, rieng, bangMau) {
   /* v589: MỘT nguồn cho danh sách món gửi máy chủ, dùng chung lúc gửi đơn và
      lúc hỏi ưu đãi. Gộp dòng trùng mã. Dĩa, nĩa tặng chỉ đi kèm khi giỏ có món. */
   const qty = {};
@@ -421,6 +460,8 @@ export function hangGui(gio, dc, rieng) {
     /* v681: thiệp ép kim TÍNH LẠI TỪ ĐẦU theo số chiếc đang chọn, không cộng dồn. */
     const ek = soEpKim(o);
     if (ek) qty[MA_THIEP_EP_KIM] = (qty[MA_THIEP_EP_KIM] || 0) + ek;
+    /* v730: mỗi chiếc Candle một dòng món màu (kể cả màu gốc 0 đ), tính lại từ đầu. */
+    demMauDong(o, bangMau).forEach(m => { qty[m.ma] = (qty[m.ma] || 0) + m.sl; });
   });
   if (gio.length) {
     const x = chuanDcDon(dc, tranDcGio(gio, rieng));

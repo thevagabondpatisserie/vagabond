@@ -162,6 +162,8 @@ export function khoiDong(goc = '#app') {
           const x = o.qty > 1 ? ' ' + t('dat_banh_67fba2f35', '×') + ' ' + o.qty : '';
           ra.push({k: o.id + 'b' + ra.length, nhan: kho.tenMonGio(o) + (o.cm ? ' · Ø ' + o.cm + 'cm' : '') + x, gia: kho.T.tienVN(o.price * o.qty)});
           o.adds.forEach(a => ra.push({k: a.id + 'a' + ra.length, nhan: '+ ' + a.n + x, gia: kho.T.tienVN(a.p * o.qty)}));
+          /* v730: màu bánh của từng chiếc, gộp theo màu. */
+          kho.T.demMauDong(o, kho.bangMau.value).forEach(m => ra.push({k: m.ma + 'm' + ra.length, nhan: '+ ' + t('mau_tt_ten', 'Màu bánh {mau}', {mau: m.mau}) + (m.sl > 1 ? ' ' + t('dat_banh_67fba2f35', '×') + ' ' + m.sl : ''), gia: kho.T.tienVN(m.gia * m.sl)}));
         });
         return ra;
       });

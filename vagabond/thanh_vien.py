@@ -405,18 +405,10 @@ def toi():
 		['ten_hang','anh','mo_ta','giam_gia','tich_diem'], as_dict=True) if kh.get('vgb_hang') else None
 	from vagabond.diem_otp import _so_du
 	diem = _so_du(kh['name']) if kh else 0
-	c = cfg(); k = key(c, 'pancake_api_key')
-	don, don_loi = [], False
-	don_chua_mo = not (k and c.pancake_shop_id)
-	if k and c.pancake_shop_id:
-		try:
-			don = _dn()._don_pancake(c, k, noi_dia, bao_loi=True)
-			don_loi = False
-		except Exception:
-			# Điểm/hạng vẫn đọc được; lỗi nguồn đơn không được giả làm lịch sử rỗng.
-			don_loi = True
+	ls = _lich_su(kh.get('name'), noi_dia)
 	ra = {'ok':1, 'ten':kh.get('customer_name',''), 'sdt':noi_dia, 'hang':hang,
-		'diem':diem, 'don':don, 'don_loi':don_loi, 'don_chua_mo':don_chua_mo, 'co_ho_so':bool(kh)}
+		'diem':diem, 'don':ls['don'], 'don_con_nua':ls['con_nua'], 'so_don':ls['so_don'],
+		'don_loi':ls['loi'], 'don_chua_mo':ls['chua_mo'], 'co_ho_so':bool(kh)}
 	ra.update(_phan_moi(kh, noi_dia))
 	ra['the_le'] = _the_le(kh.get('name'))
 	# v658: hạng không được dùng điểm (diem_web.HANG_CAM_TIEU, cùng luật quầy và
@@ -424,6 +416,51 @@ def toi():
 	from vagabond.diem_web import HANG_CAM_TIEU
 	ra['diem_dung_duoc'] = 0 if str((hang or {}).get('ten_hang') or kh.get('vgb_hang') or '').strip().upper() in HANG_CAM_TIEU else 1
 	return ra
+
+
+def _lich_su(khach, noi_dia, bat_dau=0):
+	"""v730: lịch sử đơn lấy từ hoá đơn của khách trên hệ thống (đủ đơn online và
+	mua tại tiệm); Pancake chỉ bổ sung trạng thái giao và đơn vừa đặt (trang đầu).
+
+	Trả {"don", "con_nua", "so_don", "loi", "chua_mo"}. Lỗi nguồn không được giả
+	làm lịch sử rỗng: Pancake hỏng mà không có hoá đơn nào để hiện thì báo lỗi.
+	"""
+	from vagabond import lich_su_don
+
+	c = cfg(); k = key(c, 'pancake_api_key')
+	co_pk = bool(k and c.pancake_shop_id)
+	don_pk, pk_loi = [], False
+	if co_pk and not bat_dau:
+		try:
+			don_pk = _dn()._don_pancake(c, k, noi_dia, bao_loi=True)
+		except Exception:
+			pk_loi = True
+	try:
+		ls = lich_su_don.trang(khach, bat_dau, don_pk)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "thanh_vien: đọc lịch sử đơn")
+		return {'don': [], 'con_nua': 0, 'so_don': 0, 'loi': True, 'chua_mo': False}
+	ls['loi'] = bool(pk_loi and not ls['don'])
+	ls['chua_mo'] = bool(not co_pk and not khach)
+	return ls
+
+
+@frappe.whitelist(allow_guest=True)
+@rate_limit(limit=60, seconds=600)
+def don_them(bat_dau=0):
+	"""v730: trang kế của lịch sử đơn (nút Xem thêm). Khách lấy theo phiên đăng
+	nhập, không nhận mã khách hay số điện thoại từ trình duyệt."""
+	_khong_cache()
+	so = _so_phien()
+	if not so:
+		return {'ok':0,'ly_do':'chua_dang_nhap'}
+	noi_dia = _dn()._sdt_noi_dia(so)
+	kh, ly = _khach_cua_so(noi_dia)
+	if ly:
+		return {'ok':0,'ly_do':ly}
+	from frappe.utils import cint
+	ls = _lich_su((kh or {}).get('name'), noi_dia, max(1, cint(bat_dau)))
+	return {'ok':1, 'don':ls['don'], 'don_con_nua':ls['con_nua'], 'so_don':ls['so_don'], 'don_loi':ls['loi']}
 
 
 def _the_le(khach=None):

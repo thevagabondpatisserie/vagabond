@@ -652,12 +652,22 @@ def tao_don(don=None):
 	# v681: lời chúc, cờ, thiệp theo từng chiếc. Số thiệp ép kim BAPK00002 máy
 	# chủ CHỐT bằng đúng số chiếc chọn ép kim, trước mọi phép tính tiền, ưu đãi
 	# và khoá chống trùng. Trang cũ không gửi khoá chiec thì giữ giỏ như cũ.
-	from vagabond import chiec_banh
+	# v730: màu bánh Candle. Dòng món màu trình duyệt gửi bị bỏ TRƯỚC khi chuẩn
+	# chiếc và tính dĩa, nĩa (tên món màu có chữ "Size 16 cm", để lại thì bị đếm
+	# thành một chiếc bánh); giỏ chỉ còn món màu là giỏ rỗng.
+	from vagabond import chiec_banh, mau_banh
 
+	bang_mau = mau_banh.doc_bang_an_toan()
+	hang = mau_banh.bo_dong_mau(hang, bang_mau)
+	if not hang:
+		return {"ok": 0, "ly_do": "gio_hang_rong"}
 	chiec = chiec_banh.chuan_chiec(don.get("chiec"), hang)
 	hang = chiec_banh.chot_thiep_ep_kim(hang, chiec)
 	# v692: dĩa, nĩa tặng không vượt trần theo cỡ bánh, chốt cùng chỗ với thiệp ép kim.
 	hang = _chot_dung_cu(hang)
+	# v730: mỗi chiếc Candle một dòng món màu, máy chủ tính lại từ đầu theo từng
+	# chiếc, trước mọi phép tính tiền, ưu đãi và khoá chống trùng.
+	hang, chiec = mau_banh.chot(hang, chiec, bang_mau)
 
 	ten = (don.get("ho_ten") or "").strip()
 	dien_thoai = _so(don.get("dien_thoai"))
@@ -868,11 +878,23 @@ def tao_don(don=None):
 	# Doi ma hang sang UUID truoc khi gui. Thieu mot ma la dung lai bao ngay,
 	# con hon de Pancake tu choi ca don voi loi chung chung. Lam TRUOC khi ghi
 	# ban ghi: loi o day la chac chan chua co don nao.
-	for h in hang:
+	# v730: món màu GỐC (0 đ) mà Pancake chưa có thì bỏ dòng đó và ghi lỗi cho kỹ
+	# thuật, không chặn đơn bánh (dòng 0 đ không đổi tiền; màu vẫn nằm ở ghi chú in).
+	mau_goc = mau_banh.ma_mau_goc(bang_mau)
+	bo_mau_goc = []
+	for i, h in enumerate(hang):
 		vid = _uuid_tu_ma(c, k, h["variation_id"])
+		if not vid and h["variation_id"] in mau_goc:
+			bo_mau_goc.append(i)
+			continue
 		if not vid:
 			return {"ok": 0, "ly_do": "khong_tim_thay_ma_hang", "ma": h["variation_id"]}
 		h["variation_id"] = vid
+	if bo_mau_goc:
+		frappe.log_error(title="Vagabond: đơn web bỏ dòng màu bánh gốc",
+			message="Pancake chưa có món màu gốc: " + ", ".join(hang[i]["variation_id"] for i in bo_mau_goc))
+		hang = [h for i, h in enumerate(hang) if i not in bo_mau_goc]
+		hang_goc = [h for i, h in enumerate(hang_goc) if i not in bo_mau_goc]
 
 	nguoi_nhan = (don.get("nguoi_nhan") or {}) if isinstance(don.get("nguoi_nhan"), dict) else {}
 	shop_id = c.pancake_shop_id
