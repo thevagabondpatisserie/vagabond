@@ -35,10 +35,12 @@ def gan(context, tr, loai, khong_index=False):
 	context.khong_index = khong_index
 	context.json_ld = tr["ld"]
 	context.noi_dung = tr["html"]
+	# v735: chân trang theo bản vẽ (logo, câu chân trang), kèm dòng pháp nhân và chính sách như mọi trang khách.
 	try:
-		context.chan_trang = trang_khach.chan_trang_html(don_web.PHAP_NHAN, {}, noi_dung_web.chinh_sach_dang_hien())
+		phap_ly = trang_khach.chan_trang_html(don_web.PHAP_NHAN, {}, noi_dung_web.chinh_sach_dang_hien())
 	except Exception:
-		context.chan_trang = ""
+		phap_ly = ""
+	context.chan_trang = blog.chan_trang(blog._chu(nhan()), phap_ly)
 
 
 def _co_quyen_xem_thu():

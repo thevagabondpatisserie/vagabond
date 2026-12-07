@@ -37,14 +37,16 @@ RE_ANH = re.compile(r"^/files/[A-Za-z0-9][A-Za-z0-9._-]{0,150}\.(?:png|jpe?g|web
 RE_SLUG = re.compile(r"^[a-z0-9](?:[a-z0-9-]{1,78})[a-z0-9]$")
 CHU_MAC_DINH = {  # nhãn trên hai trang mới; chữ thật trong sổ nhãn (noi_dung_web.NHAN, nhóm Trang Blog)
 	"blog_ten": "Blog", "blog_nhan": "Chuyện bánh", "blog_trang_chu": "Trang chủ", "blog_duong_dan": "Đường dẫn",
-	"blog_gioi_thieu": "Chuyện bếp, nguyên liệu và những chiếc bánh của The Vagabond Pâtisserie ở Sài Gòn.",
+	"blog_gioi_thieu": "Câu chuyện từ bếp The Vagabond: hiểu về bánh, bánh theo mùa và cách thưởng thức trọn vị.",
 	"blog_tat_ca": "Tất cả", "blog_chu_de": "Chủ đề", "blog_noi_bat": "Bài nổi bật", "blog_bai_moi": "Bài mới", "blog_xem_them": "Xem thêm bài",
 	"blog_rong": "Chưa có bài viết nào trong mục này.", "blog_y_chinh": "Ý chính", "blog_trong_bai": "Trong bài này",
 	"blog_banh_nhac": "Bánh nhắc trong bài", "blog_xem_dat": "Xem và đặt bánh", "blog_hoi_dap": "Câu hỏi thường gặp",
 	"blog_chia_se": "Chia sẻ", "blog_chia_se_zalo": "Chia sẻ Zalo", "blog_chep": "Chép liên kết", "blog_da_chep": "Đã chép liên kết",
-	"blog_cuoi_tieu_de": "Thèm một chiếc bánh rồi?", "blog_cuoi_chu": "Đặt bánh online, nhận tại tiệm ở trung tâm Sài Gòn hoặc giao tận nơi.",
+	"blog_cuoi_tieu_de": "The Vagabond", "blog_cuoi_chu": "Bánh ra lò mỗi sáng. Đặt trước để giữ bánh cho quý khách.",
 	"blog_dat_banh": "Đặt bánh", "blog_nhan_zalo": "Nhắn Zalo", "blog_doc_tiep": "Đọc tiếp", "blog_phut_doc": "{so} phút đọc",
 	"blog_tac_gia": "Bếp The Vagabond", "blog_trang_sau": "Trang sau", "blog_trang_truoc": "Trang trước",
+	# v735 (bản vẽ anh Việt duyệt 07/12/2026)
+	"blog_phut": "{so} phút", "blog_tat_ca_bai": "Tất cả bài", "blog_chan": "Nhà sáng tạo bánh ngọt tại Sài Gòn từ 2015",
 	"blog_td": "Blog · The Vagabond Pâtisserie",
 	"blog_mt": "Chuyện bánh Pháp, nguyên liệu và bếp của The Vagabond Pâtisserie, tiệm bánh ngọt thủ công ở trung tâm Sài Gòn.",
 }
@@ -58,10 +60,12 @@ TEN_NHAN = {
 	"blog_xem_them": "Blog: nút Xem thêm bài", "blog_rong": "Blog: câu khi chưa có bài", "blog_y_chinh": "Bài viết: tiêu đề khối Ý chính",
 	"blog_trong_bai": "Bài viết: tiêu đề mục lục", "blog_banh_nhac": "Bài viết: tiêu đề Bánh nhắc trong bài", "blog_xem_dat": "Bài viết: chữ trên thẻ bánh",
 	"blog_hoi_dap": "Bài viết: tiêu đề Câu hỏi thường gặp", "blog_chia_se": "Bài viết: tên vùng chia sẻ (máy đọc màn hình)", "blog_chia_se_zalo": "Bài viết: nút Chia sẻ Zalo",
-	"blog_chep": "Bài viết: nút Chép liên kết", "blog_da_chep": "Bài viết: câu sau khi chép liên kết", "blog_cuoi_tieu_de": "Bài viết: tiêu đề khung cuối bài",
+	"blog_chep": "Bài viết: nút Chép liên kết", "blog_da_chep": "Bài viết: câu sau khi chép liên kết", "blog_cuoi_tieu_de": "Bài viết: chữ lớn khung cuối bài (chữ Latin không dấu)",
 	"blog_cuoi_chu": "Bài viết: câu trong khung cuối bài", "blog_dat_banh": "Bài viết: nút Đặt bánh", "blog_nhan_zalo": "Bài viết: nút Nhắn Zalo",
 	"blog_doc_tiep": "Bài viết: tiêu đề Đọc tiếp", "blog_phut_doc": "Blog: số phút đọc (giữ {so})", "blog_tac_gia": "Bài viết: tác giả mặc định",
 	"blog_trang_sau": "Blog: chữ Trang sau", "blog_trang_truoc": "Blog: chữ Trang trước",
+	"blog_phut": "Blog: số phút đọc trên thẻ bài nhỏ (giữ {so})", "blog_tat_ca_bai": "Bài viết: nút Tất cả bài ở Đọc tiếp",
+	"blog_chan": "Blog: câu ở chân trang",
 	"blog_td": "Google: tiêu đề trang Blog", "blog_mt": "Google: mô tả trang Blog (70 tới 160 ký tự)",
 }
 
@@ -338,13 +342,13 @@ def html_khoi(k, ids):
 	if loai == "h3":
 		return "<h3>%s</h3>" % dong_chu(k["chu"])
 	if loai == "anh":
-		return '<figure class="bl-hinh">%s%s</figure>' % (the_anh(k["url"], k["alt"], k.get("rong", 0), k.get("cao", 0)),
+		return '<figure>%s%s</figure>' % (the_anh(k["url"], k["alt"], k.get("rong", 0), k.get("cao", 0)),
 			"<figcaption>%s</figcaption>" % e(k["chu_thich"]) if k.get("chu_thich") else "")
 	if loai == "ds":
 		the = "ol" if k.get("kieu") == "so" else "ul"
 		return "<%s>%s</%s>" % (the, "".join("<li>%s</li>" % dong_chu(d) for d in k["dong"]), the)
 	if loai == "trich":
-		return "<blockquote><p>%s</p>%s</blockquote>" % (dong_chu(k["chu"]), "<cite>%s</cite>" % e(k["nguon"]) if k.get("nguon") else "")
+		return '<blockquote class="trich">%s%s</blockquote>' % (dong_chu(k["chu"]), "<cite>%s</cite>" % e(k["nguon"]) if k.get("nguon") else "")
 	return ""
 
 
@@ -357,17 +361,24 @@ def tach_y_chinh(khoi):
 
 
 def html_y_chinh(k, t):
-	return '<aside class="bl-y-chinh" aria-label="%s"><p class="bl-y-chinh-ten">%s</p><ul>%s</ul></aside>' % (
-		e(t("blog_y_chinh")), e(t("blog_y_chinh")), "".join("<li>%s</li>" % dong_chu(d) for d in k["dong"]))
+	return '<section class="y-chinh"><h2>%s</h2><ul>%s</ul></section>' % (e(t("blog_y_chinh")), "".join("<li>%s</li>" % dong_chu(d) for d in k["dong"]))
 
 
-def html_than(khoi, t):
-	"""THUẦN: HTML của thân bài (không gồm khối Ý chính đầu tiên). H2 mang id cho mục lục."""
+def html_than(khoi, t, chen=""):
+	"""THUẦN: HTML của thân bài (không gồm khối Ý chính đầu tiên). H2 mang id cho mục lục.
+	chen: thẻ Bánh nhắc trong bài; như bản vẽ, đứng ngay trước tiêu đề mục (H2) cuối khi bài có từ hai
+	H2, không thì cuối thân bài."""
 	_, con = tach_y_chinh(khoi)
 	ids = [i for i, _c in muc_luc(khoi)]
+	h2 = [i for i, k in enumerate(con) if k["loai"] == "h2"]
+	cho = h2[-1] if chen and len(h2) >= 2 else None
 	ra = []
-	for k in con:
+	for i, k in enumerate(con):
+		if i == cho:
+			ra.append(chen)
 		ra.append(html_y_chinh(k, t) if k["loai"] == "y_chinh" else html_khoi(k, ids))
+	if chen and cho is None:
+		ra.append(chen)
 	return "".join(ra)
 
 
@@ -581,6 +592,28 @@ def chuan_chu_de(cd, slug_khac=()):
 
 
 # ------------------------------------------------------------------ dựng trang (THUẦN)
+# v735: dựng đúng bản vẽ anh Việt duyệt 07/12/2026 (ds.html, bai.html, blog.css trong thư mục bản vẽ
+# blog-seo). Tên lớp giữ như bản vẽ; blog.css gói mọi quy tắc trong .trang-blog.
+LOGO = "/assets/vagabond/web_order/logo-trang.png"
+
+
+def la_chu_latin(s):
+	"""Vagabond Sans chỉ có chữ Latin không dấu: chữ khác dùng phông hệ thống."""
+	return bool(s) and all(ord(c) < 128 for c in s)
+
+
+def dau_trang(t, la_bai=False):
+	"""Đầu trang: logo, nút Blog (ở trang một bài) và nút Đặt bánh."""
+	nut = ('<a class="chip" href="/blog">%s</a>' % e(t("blog_ten")) if la_bai else "") + '<a class="chip dang" href="/dat-truoc">%s</a>' % e(t("blog_dat_banh"))
+	return ('<header class="dau"><a class="logo" href="/"><img src="%s" alt="The Vagabond Pâtisserie" width="63" height="26"></a>'
+		'<nav aria-label="%s">%s</nav></header>') % (LOGO, e(t("blog_ten")), nut)
+
+
+def chan_trang(t, phap_ly=""):
+	"""Chân trang theo bản vẽ (logo, câu chân trang); phap_ly: dòng pháp nhân và chính sách của web."""
+	return '<footer class="chan"><img src="%s" alt="" width="73" height="30">%s%s</footer>' % (LOGO, e(t("blog_chan")), phap_ly or "")
+
+
 def _duong_dan(t, muc):
 	"""Đường dẫn Trang chủ / Blog / ...; mục cuối không phải link (trang đang xem)."""
 	ra = []
@@ -588,19 +621,26 @@ def _duong_dan(t, muc):
 		if i:
 			ra.append('<span aria-hidden="true">/</span>')
 		ra.append('<a href="%s">%s</a>' % (e(u), e(ten)) if u else '<span aria-current="page">%s</span>' % e(ten))
-	return '<nav class="bl-duong" aria-label="%s">%s</nav>' % (e(t("blog_duong_dan")), "".join(ra))
+	return '<nav class="duong" aria-label="%s">%s</nav>' % (e(t("blog_duong_dan")), "".join(ra))
 
 
-def _the_bai(x, chu_de, t, lop, tai_ngay=False):
+def _meta(*o):
+	return '<div class="meta">%s</div>' % "".join("<span>%s</span>" % x for x in o if x)
+
+
+def _ngay(x):
+	return '<time datetime="%s">%s</time>' % (e(iso(x.get("ngay_dang"))), e(ngay_vn(x.get("ngay_dang"))))
+
+
+def _the_bai(x, chu_de, t, co_ngay=True, tai_ngay=False):
+	"""Thẻ bài nhỏ: điện thoại ảnh vuông 120 px bên trái, máy tính lưới 3 cột ảnh 4:3."""
 	cd = chu_de.get(x.get("chu_de")) or {}
 	anh = x.get("anh") or ""
-	return ('<article class="%s"><a class="bl-the-lk" href="%s">%s<div class="bl-the-chu">%s<h3>%s</h3>%s'
-		'<p class="bl-the-meta">%s · %s</p></div></a></article>') % (
-		lop, e(duong_bai(x["slug"])),
-		'<div class="bl-the-anh">%s</div>' % the_anh(anh, x.get("anh_alt") or x.get("tieu_de"), x.get("anh_rong") or 0, x.get("anh_cao") or 0, tai_ngay) if anh else "",
-		'<p class="bl-the-cd">%s</p>' % e(cd.get("ten")) if cd else "", e(x.get("tieu_de")),
-		'<p class="bl-the-sapo">%s</p>' % e(cat_chu(x.get("sapo"), 160)) if x.get("sapo") else "",
-		e(ngay_vn(x.get("ngay_dang"))), e(t("blog_phut_doc", {"so": phut_doc(x)})))
+	phut = e(t("blog_phut" if co_ngay else "blog_phut_doc", {"so": phut_doc(x)}))
+	return '<a class="the" href="%s">%s<div>%s<h3>%s</h3>%s</div></a>' % (
+		e(duong_bai(x["slug"])), the_anh(anh, x.get("anh_alt") or x.get("tieu_de"), x.get("anh_rong") or 0, x.get("anh_cao") or 0, tai_ngay) if anh else "",
+		'<span class="nhan">%s</span>' % e(cd.get("ten")) if cd else "", e(x.get("tieu_de")),
+		_meta(_ngay(x) if co_ngay else "", phut))
 
 
 def trang_ds(ds, chu_de, cd_dang=None, trang=1, nhan=None, goc=GOC):
@@ -628,28 +668,42 @@ def trang_ds(ds, chu_de, cd_dang=None, trang=1, nhan=None, goc=GOC):
 		tieu_de, mo_ta = t("blog_td"), t("blog_mt")
 	if trang > 1:
 		tieu_de = cat_chu("%s · %d" % (tieu_de, trang), 70)
-	chips = ['<a class="bl-chip%s" href="%s"%s>%s <span>%d</span></a>' % ("" if cd_dang else " on", "/blog", "" if cd_dang else ' aria-current="page"', e(t("blog_tat_ca")), len(ds))]
+	chips = ['<a class="chip%s" href="/blog"%s>%s <b>%d</b></a>' % ("" if cd_dang else " dang", "" if cd_dang else ' aria-current="page"', e(t("blog_tat_ca")), len(ds))]
 	for c, so in dem_chu_de(ds, chu_de):
 		on = bool(cd_dang) and c["name"] == cd_dang["name"]
-		chips.append('<a class="bl-chip%s" href="%s"%s>%s <span>%d</span></a>' % (" on" if on else "", e(duong_chu_de(c["slug"])), ' aria-current="page"' if on else "", e(c["ten"]), so))
+		chips.append('<a class="chip%s" href="%s"%s>%s <b>%d</b></a>' % (" dang" if on else "", e(duong_chu_de(c["slug"])), ' aria-current="page"' if on else "", e(c["ten"]), so))
 	muc = [(t("blog_trang_chu"), "/"), (t("blog_ten"), "/blog" if cd_dang else "")] + ([(ten, "")] if cd_dang else [])
-	ra = ['<main class="bl bl-ds">', _duong_dan(t, muc), '<header class="bl-dau"><p class="bl-nhan">%s</p>' % e(t("blog_nhan")),
-		'<h1 class="bl-h1%s">%s</h1>' % (" bl-h1-latin" if not cd_dang else "", e(ten)),
-		'<p class="bl-gioi-thieu">%s</p></header>' % e(cd_dang.get("mo_ta") if cd_dang and cd_dang.get("mo_ta") else t("blog_gioi_thieu")),
-		'<nav class="bl-chips" aria-label="%s">%s</nav>' % (e(t("blog_chu_de")), "".join(chips))]
+	ra = [dau_trang(t), '<main class="vo"><div class="dau-blog">', _duong_dan(t, muc), '<span class="nhan">%s</span>' % e(t("blog_nhan")),
+		'<h1 class="%s">%s</h1>' % ("chu-to" if la_chu_latin(ten) else "chu-to chu-viet", e(ten)),
+		'<p>%s</p></div>' % e(cd_dang.get("mo_ta") if cd_dang and cd_dang.get("mo_ta") else t("blog_gioi_thieu")),
+		'<nav class="hang-chip" aria-label="%s">%s</nav>' % (e(t("blog_chu_de")), "".join(chips))]
 	if noi_bat:
-		ra.append('<section class="bl-noi-bat" aria-label="%s">%s</section>' % (e(t("blog_noi_bat")), _the_bai(noi_bat, theo_ten, t, "bl-the bl-the-lon", True)))
+		cd = theo_ten.get(noi_bat.get("chu_de")) or {}
+		nhan_nb = " · ".join(x for x in (cd.get("ten"), t("blog_noi_bat") if noi_bat.get("noi_bat") else t("blog_bai_moi")) if x)
+		ra.append('<a class="noi-bat" href="%s">%s<div><span class="nhan">%s</span><h2>%s</h2>%s%s</div></a>' % (
+			e(duong_bai(noi_bat["slug"])),
+			the_anh(noi_bat["anh"], noi_bat.get("anh_alt") or noi_bat["tieu_de"], noi_bat.get("anh_rong") or 0, noi_bat.get("anh_cao") or 0, True, "anh") if noi_bat.get("anh") else "",
+			e(nhan_nb), e(noi_bat["tieu_de"]), "<p>%s</p>" % e(cat_chu(noi_bat["sapo"], 160)) if noi_bat.get("sapo") else "",
+			_meta(_ngay(noi_bat), e(t("blog_phut_doc", {"so": phut_doc(noi_bat)})))))
 	if trong_trang:
-		ra.append('<section class="bl-moi"><h2 class="bl-h2">%s</h2><div class="bl-luoi">%s</div></section>' % (
-			e(t("blog_bai_moi")), "".join(_the_bai(x, theo_ten, t, "bl-the", not noi_bat and i == 0) for i, x in enumerate(trong_trang))))
+		ra.append('<section><div class="tieu-muc"><h2>%s</h2></div><div class="luoi luoi-ds">%s</div></section>' % (
+			e(t("blog_bai_moi")), "".join(_the_bai(x, theo_ten, t, True, not noi_bat and i == 0) for i, x in enumerate(trong_trang))))
 	elif not noi_bat:
-		ra.append('<p class="bl-rong">%s</p>' % e(t("blog_rong")))
+		ra.append('<p class="rong">%s</p>' % e(t("blog_rong")))
 	if trang < so_trang:
-		ra.append('<nav class="bl-phan-trang"><a class="bl-nut-vien" href="%s" rel="next">%s</a></nav>' % (e(duong_ds(slug_cd, trang + 1)), e(t("blog_xem_them"))))
+		ra.append('<div class="them"><a class="nut vien" href="%s" rel="next">%s</a></div>' % (e(duong_ds(slug_cd, trang + 1)), e(t("blog_xem_them"))))
 	ra.append("</main>")
 	return {"title": tieu_de, "description": mo_ta, "canonical": url, "anh": anh_tuyet_doi((noi_bat or (trong_trang or [{}])[0]).get("anh"), goc),
 		"prev": duong_ds(slug_cd, trang - 1, goc) if trang > 1 else "", "next": duong_ds(slug_cd, trang + 1, goc) if trang < so_trang else "",
 		"html": "".join(ra), "ld": ld_script(json_ld_ds(([noi_bat] if noi_bat else []) + trong_trang, tieu_de, url, mo_ta, goc, nhan, cd_dang))}
+
+
+def chu_dau(ten):
+	"""Chữ trong vòng tròn tác giả: tác giả mặc định là V (The Vagabond); người khác là chữ đầu tên, bỏ dấu."""
+	import unicodedata
+	s = unicodedata.normalize("NFD", gon(ten).replace("Đ", "D").replace("đ", "d"))
+	s = "".join(c for c in s if unicodedata.category(c) != "Mn")
+	return (s[:1] or "V").upper()
 
 
 def trang_bai(bai, chu_de=None, mon=(), doc_tiep_=(), chu_de_theo_ten=None, nhan=None, zalo="", goc=GOC):
@@ -660,50 +714,51 @@ def trang_bai(bai, chu_de=None, mon=(), doc_tiep_=(), chu_de_theo_ten=None, nhan
 	khoi = bai.get("khoi") or []
 	y, _con = tach_y_chinh(khoi)
 	ml = muc_luc(khoi)
+	if bai.get("hoi_dap"):
+		ml = ml + [("hoi-dap", t("blog_hoi_dap"))]
 	muc = [(t("blog_trang_chu"), "/"), (t("blog_ten"), "/blog")]
 	if chu_de:
 		muc.append((chu_de["ten"], duong_chu_de(chu_de["slug"])))
-	tac_gia = gon(bai.get("tac_gia")) or t("blog_tac_gia")
-	ra = ['<main class="bl bl-bai"><article class="bl-cot">', _duong_dan(t, muc), "<header class=\"bl-bai-dau\">"]
+	tac_gia = gon(bai.get("tac_gia"))
+	ra = [dau_trang(t, True), '<main><article class="bai"><div class="bai-dau">', _duong_dan(t, muc)]
 	if chu_de:
-		ra.append('<a class="bl-nhan bl-nhan-cd" href="%s">%s</a>' % (e(duong_chu_de(chu_de["slug"])), e(chu_de["ten"])))
+		ra.append('<a class="nhan" href="%s">%s</a>' % (e(duong_chu_de(chu_de["slug"])), e(chu_de["ten"])))
 	ra.append("<h1>%s</h1>" % e(bai["tieu_de"]))
 	if bai.get("sapo"):
-		ra.append('<p class="bl-sapo">%s</p>' % e(bai["sapo"]))
-	ra.append('<p class="bl-tac-gia"><span class="bl-ten-tg">%s</span><span aria-hidden="true"> · </span><time datetime="%s">%s</time><span aria-hidden="true"> · </span><span>%s</span></p></header>' % (
-		e(tac_gia), e(iso(bai.get("ngay_dang"))), e(ngay_vn(bai.get("ngay_dang"))), e(t("blog_phut_doc", {"so": phut_doc(bai)}))))
+		ra.append('<p class="sapo">%s</p>' % e(bai["sapo"]))
+	ra.append('<div class="tac-gia"><div class="tron" aria-hidden="true">%s</div><div><b>%s</b>%s</div></div></div>' % (
+		e(chu_dau(tac_gia) if tac_gia else "V"), e(tac_gia or t("blog_tac_gia")), _meta(_ngay(bai), e(t("blog_phut_doc", {"so": phut_doc(bai)})))))
 	if bai.get("anh"):
-		ra.append('<figure class="bl-hinh bl-hinh-dau">%s%s</figure>' % (the_anh(bai["anh"], bai.get("anh_alt") or bai["tieu_de"], bai.get("anh_rong") or 0, bai.get("anh_cao") or 0, True, "bl-anh-dau"),
+		ra.append('<figure class="anh-lon">%s%s</figure>' % (the_anh(bai["anh"], bai.get("anh_alt") or bai["tieu_de"], bai.get("anh_rong") or 0, bai.get("anh_cao") or 0, True),
 			"<figcaption>%s</figcaption>" % e(bai["anh_chu_thich"]) if bai.get("anh_chu_thich") else ""))
 	if y:
 		ra.append(html_y_chinh(y, t))
 	if len(ml) >= 2:
-		ra.append('<nav class="bl-muc-luc" aria-labelledby="bl-ml"><p class="bl-muc-luc-ten" id="bl-ml">%s</p><ol>%s</ol></nav>' % (
+		ra.append('<details class="muc-luc" open><summary>%s <span aria-hidden="true">&#9662;</span></summary><ol>%s</ol></details>' % (
 			e(t("blog_trong_bai")), "".join('<li><a href="#%s">%s</a></li>' % (e(i), e(c)) for i, c in ml)))
-	ra.append('<div class="bl-than">%s</div>' % html_than(khoi, t))
-	if mon:
-		ra.append('<section class="bl-mon" aria-labelledby="bl-mon-h"><h2 class="bl-h2" id="bl-mon-h">%s</h2><div class="bl-mon-ds">%s</div></section>' % (
-			e(t("blog_banh_nhac")), "".join(('<a class="bl-mon-the" href="%s">%s<span class="bl-mon-chu"><b>%s</b><span>%s</span>'
-				'<span class="bl-mon-nut">%s</span></span></a>') % (e(m["duong"]),
-				'<img src="%s" alt="%s" width="96" height="96" loading="lazy">' % (e(m["anh"]), e(m["ten"])) if m.get("anh") else "",
-				e(m["ten"]), e(m["gia"]), e(t("blog_xem_dat"))) for m in mon)))
+	banh = "".join(('<a class="banh-bai" href="%s">%s<div><b>%s</b><span>%s</span><em>%s &#8250;</em></div></a>') % (e(m["duong"]),
+		'<img src="%s" alt="%s" width="96" height="96" loading="lazy">' % (e(m["anh"]), e(m["ten"])) if m.get("anh") else "",
+		e(m["ten"]), e(" · ".join(x for x in (t("blog_banh_nhac"), m.get("gia")) if x)), e(t("blog_xem_dat"))) for m in mon or ())
+	ra.append('<div class="noi-dung">%s</div>' % html_than(khoi, t, banh))
 	if bai.get("hoi_dap"):
-		ra.append('<section class="bl-hoi-dap" aria-labelledby="bl-hd-h"><h2 class="bl-h2" id="bl-hd-h">%s</h2>%s</section>' % (
-			e(t("blog_hoi_dap")), "".join('<details><summary>%s</summary><div class="bl-dap">%s</div></details>' % (e(x["hoi"]),
-				"".join("<p>%s</p>" % dong_chu(d) for d in x["dap"].split("\n") if d.strip())) for x in bai["hoi_dap"])))
+		ra.append('<section class="hoi-dap" id="hoi-dap"><h2>%s</h2>%s</section>' % (
+			e(t("blog_hoi_dap")), "".join('<details%s><summary>%s</summary>%s</details>' % (" open" if i == 0 else "", e(x["hoi"]),
+				"".join("<p>%s</p>" % dong_chu(d) for d in x["dap"].split("\n") if d.strip())) for i, x in enumerate(bai["hoi_dap"]))))
 	if bai.get("tag"):
-		ra.append('<p class="bl-tag">%s</p>' % "".join('<span>#%s</span>' % e(x) for x in bai["tag"]))
+		ra.append('<div class="the-tag">%s</div>' % "".join('<span class="chip">#%s</span>' % e(x) for x in bai["tag"]))
 	zalo_chia = "https://zalo.me/share?url=" + quote(url, safe="")
-	ra.append(('<div class="bl-chia-se" aria-label="%s"><a class="bl-nut-vien" href="%s" target="_blank" rel="noopener" data-chia-zalo>%s</a>'
-		'<button type="button" class="bl-nut-vien" data-chep="%s" data-da-chep="%s">%s</button></div>') % (
+	ra.append(('<div class="chia-se" role="group" aria-label="%s"><a class="nut vien" href="%s" target="_blank" rel="noopener" data-chia-zalo>%s</a>'
+		'<button type="button" class="nut vien" data-chep="%s" data-da-chep="%s">%s</button></div>') % (
 		e(t("blog_chia_se")), e(zalo_chia), e(t("blog_chia_se_zalo")), e(url), e(t("blog_da_chep")), e(t("blog_chep"))))
-	ra.append(('<aside class="bl-cuoi"><p class="bl-cuoi-tieu-de">%s</p><p>%s</p><div class="bl-cuoi-nut"><a class="bl-nut" href="/dat-truoc">%s</a>'
-		'<a class="bl-nut-vien" href="%s" target="_blank" rel="noopener">%s</a></div></aside>') % (e(t("blog_cuoi_tieu_de")), e(t("blog_cuoi_chu")),
+	cuoi = t("blog_cuoi_tieu_de")
+	ra.append(('<section class="ket" aria-label="%s"><div class="%s">%s</div><p>%s</p><div class="hai"><a class="nut" href="/dat-truoc">%s</a>'
+		'<a class="nut vien" href="%s" target="_blank" rel="noopener">%s</a></div></section>') % (e(t("blog_dat_banh")),
+		"chu-to" if la_chu_latin(cuoi) else "chu-to chu-viet", e(cuoi), e(t("blog_cuoi_chu")),
 		e(t("blog_dat_banh")), e(zalo or "https://zalo.me/thevagabondsaigon"), e(t("blog_nhan_zalo"))))
 	ra.append("</article>")
 	if doc_tiep_:
-		ra.append('<section class="bl-doc-tiep" aria-labelledby="bl-dt-h"><h2 class="bl-h2" id="bl-dt-h">%s</h2><div class="bl-luoi">%s</div></section>' % (
-			e(t("blog_doc_tiep")), "".join(_the_bai(x, chu_de_theo_ten or {}, t, "bl-the") for x in doc_tiep_)))
+		ra.append('<section class="lien-quan"><div class="tieu-muc"><h2>%s</h2><a class="chip" href="/blog">%s</a></div><div class="luoi">%s</div></section>' % (
+			e(t("blog_doc_tiep")), e(t("blog_tat_ca_bai")), "".join(_the_bai(x, chu_de_theo_ten or {}, t, False) for x in doc_tiep_)))
 	ra.append("</main>")
 	return {"title": tieu_de_bai(bai), "description": mo_ta_bai(bai), "canonical": url, "anh": anh_tuyet_doi(bai.get("anh"), goc),
 		"html": "".join(ra), "ld": ld_script(json_ld_bai(bai, chu_de, goc, nhan)), "ngay_dang": iso(bai.get("ngay_dang")), "ngay_sua": iso(bai.get("ngay_sua") or bai.get("ngay_dang"))}

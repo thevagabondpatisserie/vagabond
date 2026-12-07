@@ -122,27 +122,27 @@ def _trang_ds():
 	ds = b.xep_bai([_bai(i, "cd1" if i % 2 else "cd2") for i in range(1, 13)] + [_bai(20, noi_bat=1, ngay_dang="2026-11-01 08:00:00")])
 	t1 = b.trang_ds(ds, CD, None, 1, {})
 	h = t1["html"]
-	dung("bài đánh dấu nổi bật đứng riêng ở đầu dù cũ hơn", re.search(r'class="bl-noi-bat"[^>]*><article[^>]*><a class="bl-the-lk" href="/blog/bai-thu-20"', h))
+	dung("bài đánh dấu nổi bật đứng riêng ở đầu dù cũ hơn", re.search(r'<a class="noi-bat" href="/blog/bai-thu-20">', h) and h.index('class="noi-bat"') < h.index('class="the"'))
 	la("một H1", len(re.findall(r"<h1", h)), 1)
-	dung("H1 Blog chữ Latin", '<h1 class="bl-h1 bl-h1-latin">Blog</h1>' in h)
-	dung("chip có đếm", ">Tất cả <span>13</span>" in h and ">Bánh Giáng sinh <span>" in h and 'href="/blog/chu-de/nguyen-lieu"' in h)
+	dung("H1 Blog chữ Latin dùng Vagabond Sans (chu-to)", '<h1 class="chu-to">Blog</h1>' in h)
+	dung("chip có đếm", ">Tất cả <b>13</b>" in h and ">Bánh Giáng sinh <b>" in h and 'href="/blog/chu-de/nguyen-lieu"' in h)
 	dung("chủ đề chưa có bài không hiện", "chu-de-trong" not in h)
 	dung("lọc bằng đường riêng, không dùng #", 'href="#' not in h)
-	la("nổi bật và 9 bài", h.count("<article"), 10)
+	la("nổi bật và 9 bài", (h.count('class="noi-bat"'), h.count('class="the"')), (1, 9))
 	la("canonical và next", (t1["canonical"], t1["next"], t1["prev"]), ("https://thevagabondpatisserie.com/blog", "https://thevagabondpatisserie.com/blog?trang=2", ""))
 	dung("nút Xem thêm", 'href="/blog?trang=2" rel="next"' in h)
 	ld = json.loads(t1["ld"])
 	la("CollectionPage và ItemList 10 bài", (ld[0]["@type"], len(ld[0]["mainEntity"]["itemListElement"])), ("CollectionPage", 10))
 	t2 = b.trang_ds(ds, CD, None, 2, {})
-	la("trang 2", (t2["canonical"][-8:], t2["prev"][-5:], t2["next"], t2["html"].count("<article")), ("?trang=2", "/blog", "", 3))
+	la("trang 2", (t2["canonical"][-8:], t2["prev"][-5:], t2["next"], t2["html"].count('class="the"')), ("?trang=2", "/blog", "", 3))
 	dung("trang ngoài khoảng là 404", b.trang_ds(ds, CD, None, 3, {}) is None)
 	tc = b.trang_ds(ds, CD, CD[1], 1, {})
-	dung("trang chủ đề: H1 là tên chủ đề, mô tả chủ đề, không có bài nổi bật", "<h1 class=\"bl-h1\">Nguyên liệu</h1>" in tc["html"] and "Bơ, bột, vani." in tc["html"] and "bl-noi-bat" not in tc["html"])
+	dung("trang chủ đề: H1 là tên chủ đề, mô tả chủ đề, không có bài nổi bật", "<h1 class=\"chu-to chu-viet\">Nguyên liệu</h1>" in tc["html"] and "Bơ, bột, vani." in tc["html"] and "noi-bat" not in tc["html"])
 	la("canonical trang chủ đề", tc["canonical"], "https://thevagabondpatisserie.com/blog/chu-de/nguyen-lieu")
 	dung("title vừa 65 ký tự", len(tc["title"]) <= 65 and len(t1["title"]) <= 65)
 	dung("mô tả vừa 155 ký tự", 70 <= len(t1["description"]) <= 155)
-	dung("ảnh đầu tải ngay, còn lại lazy, đủ width height", 'fetchpriority="high"' in h and h.count('loading="lazy"') == 9 and h.count("width=") == 10)
-	dung("blog rỗng vẫn có trang", "bl-rong" in b.trang_ds([], CD, None, 1, {})["html"])
+	dung("ảnh đầu tải ngay, còn lại lazy, đủ width height", 'fetchpriority="high"' in h and h.count('loading="lazy"') == 9 and h.count('width="1600" height="1000"') == 10)
+	dung("blog rỗng vẫn có trang", 'class="rong"' in b.trang_ds([], CD, None, 1, {})["html"])
 
 
 @ca("v728 Blog: trang một bài: đường dẫn, nhãn chủ đề, H1, sapo, tác giả mặc định, ngày, phút đọc, ảnh đầu tải ngay có chú thích, Ý chính, mục lục, bánh nhắc tới /mon có giá thật, FAQ mở đóng, #tag, Chia sẻ Zalo, Chép liên kết, khung cuối có Zalo OA không số điện thoại, Đọc tiếp")
@@ -156,13 +156,26 @@ def _trang_bai():
 	la("một H1", re.findall(r"<h1[^>]*>(.*?)</h1>", h), ["Bài thử số 1"])
 	la("tiêu đề không nhảy cấp", [int(c) for c in re.findall(r"<h([1-6])", h)][:4], [1, 2, 2, 2])
 	for chu in ('href="/blog/chu-de/banh-giang-sinh"', "Sapo thử 1.", b.TAC_GIA_MAC_DINH, '<time datetime="2026-12-02T09:00:00+07:00">02/12/2026</time>', "1 phút đọc",
-			"Chú thích &lt;thử&gt;", "bl-y-chinh", '<a href="#phan-mot">Phần một</a>', 'href="/mon/classic-panettone"', "780.000 ₫", "<details><summary>Hỏi?</summary>",
-			"#panettone", "https://zalo.me/share?url=https%3A%2F%2Fthevagabondpatisserie.com%2Fblog%2Fbai-thu-1", "data-chep=", "https://zalo.me/kiem-thu", "bl-doc-tiep"):
+			"Chú thích &lt;thử&gt;", '<section class="y-chinh"><h2>Ý chính</h2>', '<a href="#phan-mot">Phần một</a>', 'href="/mon/classic-panettone"', "780.000 ₫", "<details open><summary>Hỏi?</summary>", '<a href="#hoi-dap">Câu hỏi thường gặp</a>', '<section class="hoi-dap" id="hoi-dap">',
+			"#panettone", "https://zalo.me/share?url=https%3A%2F%2Fthevagabondpatisserie.com%2Fblog%2Fbai-thu-1", "data-chep=", "https://zalo.me/kiem-thu", 'class="lien-quan"', '<header class="dau">', '<a class="chip" href="/blog">Blog</a>', '<div class="tron" aria-hidden="true">V</div>'):
 		dung("bài có: " + chu, chu in h)
-	dung("ảnh đầu tải ngay, ảnh giữa lazy", re.search(r'<img[^>]*bl-anh-dau[^>]*fetchpriority="high"|<img[^>]*fetchpriority="high"[^>]*bl-anh-dau', h) and 'src="/files/giua.jpg" alt="Ảnh giữa" width="1600" height="1067" loading="lazy"' in h)
+	dung("ảnh đầu tải ngay, ảnh giữa lazy", re.search(r'<figure class="anh-lon"><img [^>]*fetchpriority="high"', h) and 'src="/files/giua.jpg" alt="Ảnh giữa" width="1600" height="1067" loading="lazy"' in h)
 	dung("không có số điện thoại", not re.search(r"(?:\+84|0)\d{9}", h))
 	la("title và canonical", (t["title"], t["canonical"]), ("Bài thử số 1 · The Vagabond Pâtisserie", "https://thevagabondpatisserie.com/blog/bai-thu-1"))
 	la("đọc tiếp: cùng chủ đề trước", [y["name"] for y in b.doc_tiep([_bai(5, "cd2"), _bai(6), _bai(1), _bai(7), _bai(8, "cd2")], x)], ["b6", "b7", "b5"])
+
+
+@ca("v735 bản vẽ Blog: thẻ Bánh nhắc trong bài đứng trước tiêu đề mục cuối (bài có từ hai H2), không thì cuối thân bài; chữ có dấu không dùng Vagabond Sans; vòng tác giả lấy chữ đầu bỏ dấu")
+def _ban_ve():
+	banh = '<a class="banh-bai">B</a>'
+	k = [{"loai": "h2", "chu": "Một"}, {"loai": "doan", "chu": "a"}, {"loai": "h2", "chu": "Hai"}, {"loai": "doan", "chu": "b"}, {"loai": "h2", "chu": "Ba"}]
+	h = b.html_than(k, b._chu({}), banh)
+	dung("trước H2 cuối", h.index(banh) < h.index(">Ba</h2>") and h.index(banh) > h.index(">Hai</h2>"))
+	h = b.html_than(k[:2], b._chu({}), banh)
+	dung("một H2 thì cuối thân bài", h.endswith(banh))
+	la("không có bánh thì không chèn gì", b.html_than(k, b._chu({})).count("banh-bai"), 0)
+	la("chữ Latin", [b.la_chu_latin(x) for x in ("Blog", "The Vagabond", "Bánh", "")], [True, True, False, False])
+	la("chữ đầu tác giả", [b.chu_dau(x) for x in ("Đầu bếp Thử", "ánh", "")], ["D", "A", "V"])
 
 
 @ca("v728 Blog: sơ đồ trang ghi ngày sửa riêng của bài; /blog, chủ đề, bài đúng ưu tiên; đường lạ bỏ qua")

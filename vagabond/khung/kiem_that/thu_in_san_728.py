@@ -118,8 +118,11 @@ class _NguonCa(object):
 			v.stop()
 		if loai is None:
 			la("không nguồn thật nào bị đọc trong ca", self.ngoai, [])
+			# Khoá thật có hạn sống (60 tới 600 giây) nên có thể tự hết trong lúc ca chạy: chấp nhận giá trị cũ
+			# hoặc rỗng, chỉ bắt khi Redis thật mang giá trị khác (ca đã ghi vào). Bench #668 đỏ vì so cứng.
 			that = frappe.cache()
-			la("khoá đệm công khai trên Redis thật giữ nguyên", {k: (that.smembers(k) if k == "vgb_indexnow_cho" else that.get_value(k)) for k in KHOA_THAT}, self.truoc)
+			sau = {k: (that.smembers(k) if k == "vgb_indexnow_cho" else that.get_value(k)) for k in KHOA_THAT}
+			la("khoá đệm công khai trên Redis thật không mang giá trị do ca ghi", {k: v for k, v in sau.items() if v not in (self.truoc[k], None, set())}, {})
 
 
 @ca("728 /llms.txt dựng từ dữ liệu giả của ca: tên tiệm, cửa hàng, bánh, các trang chính; tệp khoá IndexNow vẫn chạy riêng; sơ đồ trang có trang chi tiết")

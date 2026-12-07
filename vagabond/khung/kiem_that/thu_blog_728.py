@@ -88,7 +88,7 @@ def _ds():
 	with _NguonBlog():
 		ma, h, _l = _goi("blog")
 		la("mã trả về", ma, 200)
-		for chu in ('<h1 class="bl-h1 bl-h1-latin">Blog</h1>', "Chủ đề Kiểm 728 <span>3</span>", 'href="/blog/bai-kiem-728-3"', 'href="/blog/bai-kiem-728-1"',
+		for chu in ('<h1 class="chu-to">Blog</h1>', "Chủ đề Kiểm 728 <b>3</b>", 'href="/assets/vagabond/web_order/blog.css', 'href="/blog/bai-kiem-728-3"', 'href="/blog/bai-kiem-728-1"',
 				'<link rel="canonical" href="https://thevagabondpatisserie.com/blog">', '<meta property="og:type" content="website">', '"@type": "CollectionPage"',
 				'<meta name="description"', "Chính sách Kiểm 728"):
 			dung("/blog có: " + chu, chu in h)
@@ -105,7 +105,7 @@ def _bai_mot():
 		ma, h, _l = _goi("blog/bai-kiem-728-3")
 		la("mã trả về", ma, 200)
 		for chu in ("<h1>Bài Kiểm 728 số 3</h1>", '<link rel="canonical" href="https://thevagabondpatisserie.com/blog/bai-kiem-728-3">',
-				'<meta property="og:url" content="https://thevagabondpatisserie.com/blog/bai-kiem-728-3">', "Sapo giả của ca kiểm 728, bài số 3.", "Bếp The Vagabond", "bl-muc-luc", 'href="#muc-mot"',
+				'<meta property="og:url" content="https://thevagabondpatisserie.com/blog/bai-kiem-728-3">', "Sapo giả của ca kiểm 728, bài số 3.", "Bếp The Vagabond", '<details class="muc-luc" open>', 'href="#muc-mot"',
 				'<meta property="og:type" content="article">', '<meta property="article:published_time" content="2026-12-03T09:00:00+07:00">',
 				'"@type": "BlogPosting"', '"@type": "BreadcrumbList"', '"@type": "FAQPage"', 'href="/mon/banh-kiem-728"', "500.000",
 				'fetchpriority="high"', "Đọc tiếp", "https://zalo.me/kiem-728"):

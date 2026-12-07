@@ -4,7 +4,7 @@
    - nút Chia sẻ Zalo mở hộp chia sẻ của Zalo (link sẵn trong href, tắt JS vẫn chạy). */
 (function () {
   'use strict';
-  document.querySelectorAll('.bl-chips').forEach(function (g) {
+  document.querySelectorAll('.hang-chip').forEach(function (g) {
     var x0 = 0, l0 = 0, dang = false, da = false;
     g.addEventListener('pointerdown', function (e) {
       if (e.pointerType !== 'mouse' || g.scrollWidth <= g.clientWidth) return;
@@ -19,8 +19,12 @@
     window.addEventListener('pointerup', function () { dang = false; g.classList.remove('keo'); });
     /* Vừa kéo xong thì không coi là bấm vào chip. */
     g.addEventListener('click', function (e) { if (da) { e.preventDefault(); da = false; } }, true);
-    var on = g.querySelector('.on');
-    if (on && on.scrollIntoView && g.scrollWidth > g.clientWidth) g.scrollLeft = Math.max(0, on.offsetLeft - 16);
+    var on = g.querySelector('.dang');
+    /* Chip đang chọn nằm khuất bên phải thì cuộn tới; đã thấy thì để yên (không cắt mép chip đầu). */
+    if (on && g.scrollWidth > g.clientWidth) {
+      var x = on.getBoundingClientRect().left - g.getBoundingClientRect().left;
+      if (x + on.offsetWidth > g.clientWidth) g.scrollLeft += x - 16;
+    }
   });
   document.querySelectorAll('[data-chep]').forEach(function (b) {
     var goc = b.textContent;
