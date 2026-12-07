@@ -401,6 +401,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_chon_tien_ve_673, thu_can_tru_phi_673,
 	# v726 tin Zalo Báo điểm Club đang có; mẫu nhắc điểm đủ tham số ma_khach.
 	thu_zalo_bao_diem_726,
+	# v731 màu bánh Candle trên web (máy chủ chốt dòng màu) và lịch sử đơn thành viên đọc từ hoá đơn.
+	thu_mau_banh_731,
 )
 
 

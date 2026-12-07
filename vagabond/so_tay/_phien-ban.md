@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v731
+- Web đặt bánh: khách chọn màu bánh Candle
+- Trang thành viên: lịch sử đơn bánh đủ đơn online và mua tại cửa hàng
+
 ## v728
 - Tài xế GreenSM huỷ đơn giao: tìm tài xế mới
 - Khách xin xuất hoá đơn công ty khi đặt giao trên web

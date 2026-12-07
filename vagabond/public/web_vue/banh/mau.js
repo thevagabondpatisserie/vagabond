@@ -226,6 +226,11 @@ export const MAU = `
     <div class="lc-ds">
       <div class="lc-the" v-for="x in kho.dsChiec.value" :key="x.c.id" :id="'lc-' + x.c.id">
         <div class="lc-dau"><img :src="x.o.img" alt=""><div><b>{{ x.ten }}</b><small>{{ x.phu }}</small></div></div>
+        <!-- v731: màu của ĐÚNG chiếc này (bánh Candle). -->
+        <template v-if="x.mau.length">
+        <div class="lc-nhan" :id="'lcm-' + x.c.id">{{ t('mau_nhan','Màu bánh') }}</div>
+        <div class="mb-chips" role="radiogroup" :aria-labelledby="'lcm-' + x.c.id" :data-mau-chiec="x.c.id"><button v-for="m in x.mau" :key="m.ma" type="button" role="radio" class="mb-chip" :class="{on: m.on}" :aria-checked="m.on ? 'true' : 'false'" :data-mau="m.ma" @click="kho.datMau(x.c.id, m.ma)"><i class="mb-cham" :class="{trong: !m.hex}" :style="m.hex ? {background: m.hex} : null" aria-hidden="true"></i><span class="mb-chu"><b>{{ m.mau }}</b><small>{{ m.phu }}</small></span></button></div>
+        </template>
         <template v-if="x.coCo">
         <div class="lc-nhan" :id="'lcn-' + x.c.id">{{ t('lc_co_nhan','Cờ cắm lời chúc') }}</div>
         <div class="hai-nua" role="radiogroup" :aria-labelledby="'lcn-' + x.c.id">
@@ -544,6 +549,12 @@ export const MAU = `
     <div class="sec"><span class="n">01</span><h3><span>{{ t('dat_banh_0e619c4c4','Giá bánh') }}</span></h3><i class="rule"></i><button type="button" class="huong-size" id="s-huongsize" @click="moHuongSize" aria-haspopup="dialog" aria-controls="huongSize"><i aria-hidden="true">?</i><span>{{ t('huong_size_nut','Chọn cỡ bánh') }}</span></button></div>
     <div class="sizes" id="s-sizes"><button v-for="z in kichThuocDong" :key="z.s.id" class="size" :class="{on: z.s.id===S.curSizeId}" @click="kho.setSize(z.s.id)"><b>{{ z.gia }}</b><span>{{ z.nhan }}</span><span v-if="z.kt" class="size-kt">{{ z.kt }}</span><em v-if="z.em">{{ z.em }}</em></button></div>
     <div class="fine"><span>{{ t('dat_banh_c02f89b47','Giá đã gồm thuế GTGT. Chưa gồm phí vận chuyển nếu có.') }}</span></div>
+
+    <!-- v731: màu bánh, chỉ hiện ở bánh có bảng màu máy chủ trả (bánh Candle). -->
+    <div class="mau-banh" id="s-mau" v-if="kho.mauSheet.value.length">
+      <div class="mb-nhan" id="s-mau-nhan"><b>{{ t('mau_nhan','Màu bánh') }}</b><span>{{ t('mau_nhan_phu','Mỗi bánh một màu. Đặt nhiều bánh thì đổi màu từng bánh ở bước Thông tin đơn hàng.') }}</span></div>
+      <div class="mb-chips" role="radiogroup" aria-labelledby="s-mau-nhan"><button v-for="m in kho.mauSheet.value" :key="m.ma" type="button" role="radio" class="mb-chip" :class="{on: m.on}" :aria-checked="m.on ? 'true' : 'false'" :data-mau="m.ma" @click="kho.chonMauSheet(m.mau)"><i class="mb-cham" :class="{trong: !m.hex}" :style="m.hex ? {background: m.hex} : null" aria-hidden="true"></i><span class="mb-chu"><b>{{ m.mau }}</b><small>{{ m.phu }}</small></span></button></div>
+    </div>
 
     <div class="chon-so-luong"><span id="s-qty-label">{{ t('so_luong_banh','Số lượng bánh') }}</span><div class="qty"><button type="button" id="s-minus" :disabled="S.soLuong<=1" @click="kho.doiSoLuong(-1)" :aria-label="t('giam_so_luong','Giảm số lượng')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><output id="s-qty" aria-labelledby="s-qty-label" aria-live="polite">{{ S.soLuong }}</output><button type="button" @click="kho.doiSoLuong(1)" :aria-label="t('tang_so_luong','Tăng số lượng')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div></div>
     <!-- v598 (port v597): khách tưởng phải mua thêm hộp, túi (Minh Vũ báo). Khung này luôn hiện, không gấp, nói rõ đồ đã có sẵn trong giá bánh. -->
