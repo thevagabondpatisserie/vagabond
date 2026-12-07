@@ -115,7 +115,10 @@ scheduler_events = {
 		# Mua vu la hang co han muc cung, mot don ve muon la mot lan sales
 		# hua nham voi khach, nen nhip nay dat sat hon 5 phut cua kiem banh
 		# theo ngay. Ham tu bo qua khi khong co mua nao dang ban.
-		"* * * * *": ["vagabond.mua_vu.dong_bo_tu_dong"],
+		"* * * * *": ["vagabond.mua_vu.dong_bo_tu_dong",
+			# v727 (Felix 07/12/2026): hỏi GreenSM chuyến đơn giao của quầy còn tài xế
+			# không; huỷ thì báo quầy ngay. Không có chuyến đang chạy thì dừng sau một câu đếm.
+			"vagabond.don_quay.soat_tai_xe"],
 		# Khach sua don ben Pancake (dia chi, mon, tien) luc nao cung duoc,
 		# nen ca kiem banh lan van don phai tu bam theo, khong doi ai bam nut.
 		"*/5 * * * *": [

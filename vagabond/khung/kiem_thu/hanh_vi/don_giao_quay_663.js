@@ -145,6 +145,35 @@ function app(traDs) {
     bang('mở bảng chọn', mo, 1);
   });
 
+  await ca('v727 (Felix 07/12) tài xế huỷ: thẻ chip đỏ "Tài xế đã huỷ", dòng báo, nút Tìm tài xế mới (gọi lại đúng luồng Gọi xe); thẻ Đã xác nhận thường vẫn là Gọi xe GreenSM; thẻ Đã gọi xe có nút Tài xế báo huỷ, mọi nút cao từ 48 điểm', async function () {
+    var huy = don('DW-2612-00007', 'Đã xác nhận', 'Vy', '0901000222', false, 150000); huy.tx_huy = 1;
+    var a = app(function () { return { ds: DS.concat([huy]), diem: 'TCV', ten_diem: 'District 1', cac_diem: [], hen: [10], ly_do: ['Hết món'] }; });
+    await a.g.scrDonGiaoQuay(); await nghi();
+    var hh = a.man.html;
+    var the = function (ma) { var i = hh.indexOf('data-dq="' + ma + '"'); var j = hh.indexOf('data-dq="', i + 5); return hh.slice(i, j < 0 ? undefined : j); };
+    var t7 = the('DW-2612-00007');
+    dung('chip đỏ', t7.indexOf('Tài xế đã huỷ</span>') >= 0 && t7.indexOf('#9b1c1c') >= 0);
+    dung('dòng báo', t7.indexOf('data-dqtxbao') >= 0);
+    dung('nút Tìm tài xế mới', /data-dqxe="DW-2612-00007"[^>]*>Tìm tài xế mới</.test(t7));
+    dung('thẻ Đã xác nhận thường', /data-dqxe="DW-2611-00003"[^>]*>Gọi xe GreenSM</.test(the('DW-2611-00003')) && the('DW-2611-00003').indexOf('Tài xế đã huỷ') < 0);
+    var t4 = the('DW-2611-00004');
+    dung('Đã gọi xe có Tài xế báo huỷ', /data-dqtxhuy="DW-2611-00004"[^>]*>Tài xế báo huỷ</.test(t4) && t4.indexOf('data-dqxong="DW-2611-00004"') >= 0);
+    (hh.match(/<button class="btn[^"]*" data-dq(xe|txhuy|xong)="[^"]*"[^>]*>/g) || []).forEach(function (b) { dung('nút cao 48: ' + b.slice(0, 50), b.indexOf('min-height:48px') >= 0); });
+  });
+
+  await ca('v727 bấm Tài xế báo huỷ: hỏi lại (nút đỏ); Quay lại thì không gọi máy chủ; đồng ý thì gọi don_quay.tai_xe_huy đúng mã rồi tải lại danh sách', async function () {
+    var a = app(); var hoi = [];
+    a.g.confirmSheet = function (t, m, ok, dg) { hoi.push([t, ok, !!dg]); return Promise.resolve(hoi.length > 1); };
+    await a.g.scrDonGiaoQuay(); await nghi();
+    var truoc = a.goi.length;
+    await a.bam('data-dqtxhuy', 'DW-2611-00004');
+    bang('hỏi lại', hoi[0], ['Tài xế báo huỷ', 'Tài xế đã huỷ', true]);
+    bang('Quay lại: không gọi', a.goi.length, truoc);
+    await a.bam('data-dqtxhuy', 'DW-2611-00004'); await nghi();
+    bang('gọi đúng cửa', a.goi[truoc], ['vagabond.don_quay.tai_xe_huy', { ma: 'DW-2611-00004' }]);
+    bang('tải lại danh sách', a.goi[truoc + 1][0], 'vagabond.don_quay.danh_sach');
+  });
+
   console.log('\n' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong.');
   process.exitCode = ket.hong ? 1 : 0;
 })();

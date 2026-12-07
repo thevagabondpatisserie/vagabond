@@ -28514,7 +28514,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '726';
+var APPVER = '727';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -72567,6 +72567,8 @@ function coQuyenGmbQr() {
 var GMB_NHIP = null, GMB_DIEM = '', GMB_DS = [], GMB_TG = [], GMB_LY_DO = [], GMB_DA_THAY = {}, GMB_LUC = 0;
 /* v662: số đơn giao của quầy (WEBORDER) đã trả tiền, chờ xác nhận (dem_cho trả `web`). */
 var GMB_WEB = 0, GMB_WEB_CU = 0;
+/* v727 (Felix 07/12/2026): số đơn giao tài xế GreenSM đã huỷ, chờ quầy Tìm tài xế mới (dem_cho trả `web_huy`). */
+var GMB_WH = 0, GMB_WH_CU = 0;
 /* v655 (Dễ báo 13/11/2026, anh Việt chọn A): đơn gọi món tại bàn và khách bấm
    chuông phải thấy ở MỌI màn của app, không chỉ màn Tính tiền. Máy đã mở quầy
    (đã vào Tính tiền hay Hoá đơn hôm nay một lần) thì cứ hỏi máy chủ, ở màn nào
@@ -72628,7 +72630,7 @@ function gmbDung() {
   if (GMB_NHIP) clearInterval(GMB_NHIP);
   if (GMB_VE) clearInterval(GMB_VE);
   GMB_NHIP = null; GMB_VE = null;
-  GMB_DS = []; GMB_TG = []; GMB_WEB = 0; GMB_WEB_CU = 0;
+  GMB_DS = []; GMB_TG = []; GMB_WEB = 0; GMB_WEB_CU = 0; GMB_WH = 0; GMB_WH_CU = 0;
   var noi = document.getElementById('gmbNoi');
   if (noi) noi.remove();
   gmbTieuDe(0);
@@ -72647,7 +72649,7 @@ function gmbTieuDe(n) {
 }
 function gmbVeLai() {
   var dai = document.getElementById('gmbDai'), noi = document.getElementById('gmbNoi');
-  var can = GMB_DS.length + GMB_TG.length + GMB_WEB;
+  var can = GMB_DS.length + GMB_TG.length + GMB_WEB + GMB_WH;
   /* Màn vừa vẽ lại (chỗ dải mới, dải cũ bị xoá) hay còn cả hai: vẽ lại. */
   if ((can && ((dai || noi) !== GMB_VE_EL || (dai && noi))) || (!can && noi)) gmbVeDai();
   gmbTieuDe(can);
@@ -72663,12 +72665,13 @@ async function gmbHoi() {
   GMB_TG = (kq && kq.tro_giup) || [];
   GMB_LY_DO = (kq && kq.ly_do) || [];
   GMB_WEB = Number(kq && kq.web) || 0;
-  var moi = GMB_DS.concat(GMB_TG).some(function (x) { return !GMB_DA_THAY[x.ma]; }) || GMB_WEB > GMB_WEB_CU;
-  GMB_WEB_CU = GMB_WEB;
+  GMB_WH = Number(kq && kq.web_huy) || 0;
+  var moi = GMB_DS.concat(GMB_TG).some(function (x) { return !GMB_DA_THAY[x.ma]; }) || GMB_WEB > GMB_WEB_CU || GMB_WH > GMB_WH_CU;
+  GMB_WEB_CU = GMB_WEB; GMB_WH_CU = GMB_WH;
   GMB_DS.concat(GMB_TG).forEach(function (x) { GMB_DA_THAY[x.ma] = 1; });
   gmbVeDai();
   var bayGio = Date.now();
-  if (gmbCanKeu(gmbChuongBat(), moi, GMB_DS.length + GMB_TG.length + GMB_WEB, GMB_LUC_KEU, bayGio)) {
+  if (gmbCanKeu(gmbChuongBat(), moi, GMB_DS.length + GMB_TG.length + GMB_WEB + GMB_WH, GMB_LUC_KEU, bayGio)) {
     GMB_LUC_KEU = bayGio;
     gmbKeu();
   }
@@ -72678,7 +72681,7 @@ function gmbVeDai() {
   var dai = document.getElementById('gmbDai');
   var noi = document.getElementById('gmbNoi');
   if (dai && noi) { noi.remove(); noi = null; }
-  if (!GMB_DS.length && !GMB_TG.length && !GMB_WEB) {
+  if (!GMB_DS.length && !GMB_TG.length && !GMB_WEB && !GMB_WH) {
     if (dai) dai.innerHTML = '';
     if (noi) noi.remove();
     GMB_VE_EL = null;
@@ -72697,18 +72700,21 @@ function gmbVeDai() {
     dai = noi;
   }
   GMB_VE_EL = dai;
-  gmbTieuDe(GMB_DS.length + GMB_TG.length + GMB_WEB);
+  gmbTieuDe(GMB_DS.length + GMB_TG.length + GMB_WEB + GMB_WH);
   var ban = GMB_DS.map(function (x) { return 'Bàn ' + x.ban; });
   var phu = ban.slice(0, 4).join(', ') + (ban.length > 4 ? ' và ' + (ban.length - 4) + ' bàn nữa' : '');
   var tg = GMB_TG.map(function (x) { return 'Bàn ' + x.ban + ' ' + gmbLyDoNgan(x.ly_do); });
   var dong1 = [GMB_DS.length ? GMB_DS.length + ' đơn gọi món tại bàn đang chờ nhận' : '',
     GMB_TG.length ? GMB_TG.length + ' bàn cần trợ giúp' : '',
+    GMB_WH ? GMB_WH + ' đơn giao tài xế đã huỷ, tìm tài xế mới' : '',
     GMB_WEB ? GMB_WEB + ' đơn giao đã trả tiền chờ xác nhận' : ''].filter(Boolean).join(' · ');
   var dong2 = (GMB_DS.length ? phu : '') + (GMB_DS.length && GMB_TG.length ? ' · ' : '') + tg.slice(0, 3).join(', ') +
     (tg.length > 3 ? ' và ' + (tg.length - 3) + ' bàn nữa' : '');
   var bat = gmbChuongBat();
-  var mau = GMB_TG.length ? 'background:#fef2f2;border:1.5px solid #fca5a5' : 'background:#fff7ed;border:1.5px solid #fdba74';
-  var chu = GMB_TG.length ? '#991b1b' : '#9a3412';
+  /* v727: tài xế huỷ là việc gấp như khách cần trợ giúp: dải đỏ. */
+  var gap = GMB_TG.length || GMB_WH;
+  var mau = gap ? 'background:#fef2f2;border:1.5px solid #fca5a5' : 'background:#fff7ed;border:1.5px solid #fdba74';
+  var chu = gap ? '#991b1b' : '#9a3412';
   dai.innerHTML = '<div class="card" style="padding:11px 13px;' + mau + ';display:flex;flex-direction:row;align-items:center;gap:10px">' +
     '<button data-gmbmo="1" style="flex:1;min-width:0;text-align:left;background:none;border:0;padding:4px 0;min-height:44px;cursor:pointer;color:' + chu + '">' +
     '<div style="font-weight:800;font-size:15px">🔔 ' + h(dong1) + '</div>' +
@@ -72721,7 +72727,7 @@ function gmbVeDai() {
     if (e.target.closest('[data-gmbchon]')) { gmbMoChonChuong(); return; }
     if (e.target.closest('[data-gmbmo]')) {
       /* Chỉ có đơn giao chờ: mở thẳng màn Đơn giao của quầy. */
-      if (GMB_WEB && !GMB_DS.length && !GMB_TG.length) return go(function () { scrDonGiaoQuay(GMB_DIEM); });
+      if ((GMB_WEB || GMB_WH) && !GMB_DS.length && !GMB_TG.length) return go(function () { scrDonGiaoQuay(GMB_DIEM); });
       gmbMoDs();
     }
   };
@@ -72789,6 +72795,8 @@ function gmbMoDs() {
   function ve() {
     ov.innerHTML = '<div class="shb" style="padding:16px 14px calc(env(safe-area-inset-bottom,0px) + 16px);max-height:88vh;overflow:auto">' +
       '<div class="shh" style="padding:0 0 10px"><b>Gọi món tại bàn · ' + h((posQuay && (posQuay.ten_ngan || posQuay.ten)) || GMB_DIEM) + '</b><div class="x" data-gmbdong="1">&times;</div></div>' +
+      (GMB_WH ? '<button data-gmbweb="1" style="width:100%;min-height:48px;margin-bottom:10px;border:1.5px solid #fca5a5;background:#fef2f2;color:#991b1b;font-weight:700;font-size:14.5px;border-radius:12px;cursor:pointer">🛵 ' +
+        GMB_WH + ' đơn giao tài xế đã huỷ · tìm tài xế mới</button>' : '') +
       (GMB_WEB ? '<button data-gmbweb="1" style="width:100%;min-height:48px;margin-bottom:10px;border:1.5px solid #7FE5F6;background:#E4F9FD;color:#0B7C93;font-weight:700;font-size:14.5px;border-radius:12px;cursor:pointer">🛵 ' +
         GMB_WEB + ' đơn giao đã trả tiền chờ xác nhận · mở</button>' : '') +
       GMB_TG.map(gmbTheTroGiup).join('') +
@@ -78259,7 +78267,8 @@ function dqTien(n) { return (n === null || n === undefined) ? 'chưa rõ' : mone
 function dqViec(x) {
   if (x.tt === 'Chờ quầy xác nhận') return ['xac_nhan', 'tu_choi'];
   if (x.tt === 'Đã xác nhận') return x.tu_lay ? ['xong'] : ['goi_xe', 'xong'];
-  if (x.tt === 'Đã gọi xe') return ['xong'];
+  /* v727: tài xế huỷ mà máy chưa thấy (tài xế gọi báo) thì quầy tự bấm. */
+  if (x.tt === 'Đã gọi xe') return ['tx_huy', 'xong'];
   return [];
 }
 /* THUẦN: chữ thường bỏ dấu để tìm (gõ "lan" ra "Lân", "le loi" ra "Lê Lợi"). */
@@ -78313,7 +78322,8 @@ async function scrDonGiaoQuay(diem) {
 }
 
 function dqThe(x) {
-  var m = DQ_MAU[x.tt] || ['#f6f8fc', '#4a5061', x.tt];
+  /* v727 (Felix 07/12/2026): tài xế GreenSM huỷ chuyến: chip đỏ, nút Tìm tài xế mới. */
+  var m = x.tx_huy ? ['#fdecec', '#9b1c1c', 'Tài xế đã huỷ'] : (DQ_MAU[x.tt] || ['#f6f8fc', '#4a5061', x.tt]);
   var mon = (x.mon || []).map(function (d) {
     return '<div style="display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.45;margin:3px 0">' + anhMon(d.anh) +
       '<b style="flex:none;min-width:26px">' + d.sl + '×</b><span style="min-width:0">' + h(d.ten) +
@@ -78322,15 +78332,18 @@ function dqThe(x) {
   var nut = dqViec(x).map(function (v) {
     if (v === 'xac_nhan') return '<button class="btn" data-dqxn="' + h(x.ma) + '" style="flex:1;min-height:48px">Xác nhận</button>';
     if (v === 'tu_choi') return '<button class="btn gh" data-dqtc="' + h(x.ma) + '" style="flex:1;min-height:48px">Từ chối</button>';
-    if (v === 'goi_xe') return '<button class="btn" data-dqxe="' + h(x.ma) + '" style="flex:1;min-height:48px">Gọi xe GreenSM</button>';
+    if (v === 'goi_xe') return '<button class="btn" data-dqxe="' + h(x.ma) + '" style="flex:1;min-height:48px">' + (x.tx_huy ? 'Tìm tài xế mới' : 'Gọi xe GreenSM') + '</button>';
+    if (v === 'tx_huy') return '<button class="btn gh" data-dqtxhuy="' + h(x.ma) + '" style="flex:1;min-height:48px">Tài xế báo huỷ</button>';
     return '<button class="btn gh" data-dqxong="' + h(x.ma) + '" style="flex:1;min-height:48px">Đã giao xong</button>';
   }).join('');
-  return '<div class="card" data-dq="' + h(x.ma) + '" style="padding:12px 13px;margin-bottom:10px">' +
+  return '<div class="card" data-dq="' + h(x.ma) + '" style="padding:12px 13px;margin-bottom:10px' + (x.tx_huy ? ';border:1.5px solid #fca5a5' : '') + '">' +
     '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="flex:1;font-size:15.5px;min-width:0;overflow-wrap:anywhere">' + h(x.ten) + ' · ' + h(x.ma) + '</b>' +
     '<span style="flex:none;background:' + m[0] + ';color:' + m[1] + ';font-weight:700;font-size:13px;border-radius:999px;padding:4px 10px">' + h(m[2]) + '</span></div>' +
     '<div style="font-size:13.5px;color:#4a5061;line-height:1.5;margin-bottom:6px">' + (x.tu_lay ? 'Khách tự lấy tại quầy' : 'Giao tới: ' + h(x.dia_chi)) +
     ' · <a href="tel:' + h(x.sdt) + '" style="color:#0B7C93">' + h(x.sdt) + '</a> · đặt lúc ' + h(String(x.luc).slice(11, 16)) +
-    (x.hen ? ' · hẹn ' + x.hen + ' phút' : '') + '</div>' + mon +
+    (x.hen ? ' · hẹn ' + x.hen + ' phút' : '') + '</div>' +
+    (x.tx_huy ? '<div data-dqtxbao="1" style="font-size:13.5px;color:#9b1c1c;background:#fdecec;border-radius:8px;padding:7px 10px;margin-bottom:6px;line-height:1.45">' +
+      'Tài xế GreenSM đã huỷ chuyến. Bấm Tìm tài xế mới để gọi xe khác.</div>' : '') + mon +
     (x.ghi_chu ? '<div style="font-size:13px;color:#93370d;background:#fef0c7;border-radius:8px;padding:6px 9px;margin-top:6px">' + h(x.ghi_chu) + '</div>' : '') +
     /* v727 (Felix 07/12/2026): khách xin hoá đơn công ty trên web; phiếu tạm tính đã mang sẵn. */
     (x.xhd ? '<div data-dqxhd="1" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;line-height:1.45;margin-top:6px">' +
@@ -78457,6 +78470,11 @@ async function dqBam(e) {
     var ma3 = x.getAttribute('data-dqxong');
     if (!(await confirmSheet('Đã giao xong', 'Khách đã nhận đơn ' + ma3 + '.', 'Đã giao xong'))) return;
     return dqGoi('xong', { ma: ma3 }, 'Đã ghi đã giao.');
+  }
+  if ((x = e.target.closest('[data-dqtxhuy]'))) {
+    var ma5 = x.getAttribute('data-dqtxhuy');
+    if (!(await confirmSheet('Tài xế báo huỷ', 'Đơn ' + ma5 + ' về Đang làm để Tìm tài xế mới. Kiểm trên app GreenSM chuyến cũ đã huỷ hẳn, tránh hai xe cùng tới.', 'Tài xế đã huỷ', true))) return;
+    return dqGoi('tai_xe_huy', { ma: ma5 }, 'Đã ghi tài xế huỷ. Bấm Tìm tài xế mới trên thẻ đơn.');
   }
   if ((x = e.target.closest('[data-dqxe]'))) {
     var ma4 = x.getAttribute('data-dqxe');
