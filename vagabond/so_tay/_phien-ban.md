@@ -16,6 +16,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Trang Thành viên, Đặt bàn, Ứng tuyển: giao diện theo trang chủ
 - Web đặt bánh: khách chọn màu bánh Candle
 
+## v737
+- Không đổi thao tác: sửa lỗi Biên tập web báo "Nhãn không có trong danh sách cho phép" khi lưu ở thẻ Trang và chữ.
+
 ## v736
 - Trang từng bánh, từng ưu đãi, từng vị trí tuyển: Google đọc được, có tiêu đề riêng
 - Blog: viết, xem thử và đăng bài trong Biên tập web
