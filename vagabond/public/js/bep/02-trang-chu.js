@@ -735,11 +735,11 @@ var VGB_NHOM = [
   },
   {
     k: 'SX', ten: 'Sản xuất', icon: '🧑‍🍳',
-    keys: ['Manufacture', 'KIT', 'MFG', 'KHSX', 'BTPO', 'CTBOM', 'TIEC'],
+    keys: ['Manufacture', 'KIT', 'MFG', 'KHSX', 'BTPO', 'CTBOM', 'TIEC', 'DXMON'],
     nhom: [
       { t: 'Việc bếp hôm nay', p: '', keys: ['KIT', 'Manufacture', 'MFG'] },
       { t: 'Kế hoạch', p: '', keys: ['KHSX', 'TIEC'] },
-      { t: 'Công thức', p: '', keys: ['CTBOM', 'BTPO'] }
+      { t: 'Công thức', p: '', keys: ['CTBOM', 'BTPO', 'DXMON'] }
     ]
   },
   { k: 'NK', ten: 'Nhập kho', icon: '📥', keys: ['RCV', 'NHANDC', 'NBANH'] },
@@ -755,10 +755,10 @@ var VGB_NHOM = [
   { k: 'KK', ten: 'Kiểm kê', icon: '🧮', keys: ['KK', 'STOCK', 'TONCHANG'] },
   {
     k: 'BH', ten: 'Bán hàng', icon: '🎂',
-    keys: ['KBD', 'KBM', 'POS', 'HDG', 'OTP', 'KM', 'CN', 'SOTANG', 'SODU', 'DATBAN', 'DDT', 'KSK', 'BSI', 'BSIKH', 'DTREO', 'DSCK', 'PHHUY', 'BNTM', 'GMBQR', 'BTM', 'DGQ', 'TQV'],
+    keys: ['KBD', 'KBM', 'POS', 'HDG', 'OTP', 'KM', 'CN', 'SOTANG', 'SODU', 'DATBAN', 'DDT', 'KSK', 'BSI', 'BSIKH', 'DTREO', 'DSCK', 'PHHUY', 'BNTM', 'GMBQR', 'BTM', 'DGQ', 'TQV', 'DXMON'],
     nhom: [
       { t: 'Bán và thu tiền', p: 'việc của quầy', keys: ['POS', 'DGQ', 'DTREO', 'DSCK', 'BNTM'] },
-      { t: 'Menu', p: 'món, nhóm, tuỳ chọn trên web và quầy', keys: ['BTM'] },
+      { t: 'Menu', p: 'món, nhóm, tuỳ chọn trên web và quầy', keys: ['BTM', 'DXMON'] },
       { t: 'Bánh và tồn', p: 'đầu ngày', keys: ['KBD', 'KBM'] },
       { t: 'Khách hàng', p: 'đặt bàn, đặt trước, sự kiện và công nợ', keys: ['DATBAN', 'DDT', 'KSK', 'CN', 'SOTANG', 'SODU', 'TQV'] },
       { t: 'Bánh sỉ', p: 'quán, khách sạn đặt trên web', keys: ['BSI', 'BSIKH'] },
@@ -770,14 +770,14 @@ var VGB_NHOM = [
      mẫu 27/10/2026. */
   {
     k: 'KHG', ten: 'Khách hàng & Marketing', icon: '💝',
-    keys: ['CRMGOI', 'KH', 'CRMNHOM', 'CRMDY', 'CRMCD', 'CRMHQ', 'CRMZL', 'BAIDANG', 'QCMETA', 'MONDK'],
+    keys: ['CRMGOI', 'KH', 'CRMNHOM', 'CRMDY', 'CRMCD', 'CRMHQ', 'CRMZL', 'BAIDANG', 'QCMETA', 'MONDK', 'DXMON'],
     nhom: [
       { t: 'Việc hôm nay', p: '', keys: ['CRMGOI'] },
       { t: 'Hồ sơ khách', p: '', keys: ['KH', 'CRMNHOM', 'CRMDY'] },
       { t: 'Chiến dịch', p: '', keys: ['CRMCD', 'CRMHQ'] },
       { t: 'Tin tự động', p: '', keys: ['CRMZL'] },
       { t: 'Mạng xã hội', p: '', keys: ['BAIDANG', 'QCMETA'] },
-      { t: 'Web đặt bánh', p: '', keys: ['MONDK'] }
+      { t: 'Web đặt bánh', p: '', keys: ['MONDK', 'DXMON'] }
     ]
   },
   {
@@ -1388,6 +1388,13 @@ function vgbGomNhom() {
   /* Ô cho bộ phận Bếp (anh Việt 18/08/2026: "các bạn nhân sự Bếp đang bị
      nghẽn ở khâu nhận hàng"). Không khoá theo vai: ai có khai Kho phụ trách
      thì thấy hàng về kho mình, ai chưa khai thì màn tự nói phải làm gì. */
+  /* v732 (anh Việt 07/12/2026): mọi tài khoản gửi đề xuất món mới, không khoá
+     theo vai. Ô nằm ở Bán hàng mục Menu, Sản xuất mục Công thức, Khách hàng &
+     Marketing mục Web đặt bánh: người ra món ở bộ phận nào cũng thấy. */
+  VGB_HUB.DXMON = {
+    cnt: 0,
+    html: vgbODong('DXMON', '🆕', 'Đề xuất món mới', 'Gửi Kế toán tên món, nhóm, giá, ảnh; Kế toán duyệt là hệ thống cấp mã')
+  };
   VGB_HUB.NHANDC = {
     cnt: 0,
     html: vgbODong('NHANDC', '📦', 'Hàng chuyển về kho tôi', 'Kho khác vừa chuyển gì sang bộ phận mình')
@@ -1929,7 +1936,7 @@ function vclIcon(l) {
     kiem_ke: '🧮', sai_kho: '⚠️', ycmh: '🛒', de_nghi_chi: '🧾', hoan_tien: '💸',
     ho_so_tt: '🏦', don_mua: '⚠️', tang_qua: '🎁',
     nop_quy: '💵', hang_tang: '🎁', doi_soat_duyet: '📨', goi_y: '📌',
-    ke_hoach_sx: '📋', ghi_nhan_sx: '✅', ycsx_thieu: '🎂', gom_mua: '🧺', ycmh_nhap: '🛒', du_chi: '📅', hoa_don_thu: '📧', de_xuat_ct: '📝', bai_dang: '📣', onboard: '🧑‍💼', ho_so_nv: '🪪', thu_viec: '⭐', yeu_cau_ns: '🗓️'
+    ke_hoach_sx: '📋', ghi_nhan_sx: '✅', ycsx_thieu: '🎂', gom_mua: '🧺', ycmh_nhap: '🛒', du_chi: '📅', hoa_don_thu: '📧', de_xuat_ct: '📝', de_xuat_mon: '🆕', bai_dang: '📣', onboard: '🧑‍💼', ho_so_nv: '🪪', thu_viec: '⭐', yeu_cau_ns: '🗓️'
   }[l] || '';
 }
 
@@ -2005,6 +2012,7 @@ function vclMo(x) {
   if (l === 'ycmh_nhap') return go(function () { scrMRView(x.ma, typeOf('Purchase')); });
   /* v656: phiếu đề xuất công thức chờ Khải, hoặc bị trả về bếp: mở thẳng phiếu. */
   if (l === 'de_xuat_ct') return dxMo(x.ma);
+  if (l === 'de_xuat_mon') return dxmMo(x.ma);
   /* v666: bài đăng chờ giám đốc duyệt, hoặc bị giám đốc trả lại: mở thẳng bài. */
   if (l === 'bai_dang') return go(function () { return scrBaiDangSoan(x.ma); });
   /* v699: phiếu onboard chờ duyệt, chờ gửi, chờ Phòng Nhân sự hoặc bị trả lại. */
@@ -2181,6 +2189,7 @@ var VGB_DUONG = {
   'danh-muc-san-pham': 'CDSP',
   'danh-sach-goi-cua-toi': 'CRMGOI',
   'danh-sach-thanh-toan-noi-bo': 'DSTTNB',
+  'de-xuat-mon-moi': 'DXMON',
   'diem-ban': 'CDDB',
   'doanh-so': 'DS',
   'doi-chieu-mua': 'DCM',
@@ -2488,6 +2497,7 @@ function vgbGo(k) {
   if (k === 'POS') return go(scrPosChonQuay);
   if (k === 'GMBQR') return go(scrGmbInQr);
   if (k === 'BTM') return go(scrBienTapMenu);
+  if (k === 'DXMON') return go(scrDxMon);
   if (k === 'DGQ') return go(function () { scrDonGiaoQuay(); });
   if (k === 'TQV') return go(scrTqDot);
   /* v614 phân hệ Khách hàng (58-crm.js). */
