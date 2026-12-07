@@ -452,6 +452,33 @@ Từ khoá: duyệt APP, kế toán duyệt, giám đốc duyệt, ghi nhận đ
 - [[Bỏ đối chiếu]] chỉ làm được khi sao kê hết liên kết và hồ sơ không còn bút toán đã ghi sổ.
 - Không chuyển tiền thêm chỉ vì bút toán đã huỷ.
 
+## Chuyển tiền trước, giám đốc duyệt sau: máy tự ghi nhận đã thanh toán
+Từ khoá: chuyển tiền trước, duyệt sau, tự ghi nhận, đã duyệt chờ chuyển tiền, trễ hẹn, uỷ nhiệm chi, UNC, SePay
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, Giám đốc | Hồ sơ thanh toán (/ho-so-thanh-toan) | [[Giám đốc duyệt]] |
+
+**Các bước**
+1. Kế toán chuyển khoản, ghi mã hồ sơ vào nội dung chuyển khoản.
+2. Kế toán đính uỷ nhiệm chi lên hồ sơ, rồi bấm [[Kế toán duyệt]].
+3. Giám đốc bấm [[Giám đốc duyệt]]. Hồ sơ đã có uỷ nhiệm chi và sao kê ngân hàng mang mã hồ sơ, đúng số tiền thì máy ghi nhận Đã thanh toán ngay, ghi sổ và gửi thư báo cho nhà cung cấp.
+4. Máy báo "hồ sơ chờ kế toán ghi nhận thanh toán" kèm lý do thì hồ sơ ở Đã duyệt; kế toán xử lý theo lý do rồi bấm [[Ghi nhận đã thanh toán]].
+
+**Khi nào máy không tự ghi nhận**
+| Máy báo | Cách gỡ |
+|---|---|
+| Chưa đính uỷ nhiệm chi. ... | Kế toán đính UNC rồi bấm [[Ghi nhận đã thanh toán]] |
+| Chưa thấy dòng sao kê mang mã hồ sơ. ... | Chờ sao kê về, hoặc bấm [[Đối chiếu tay]] |
+| Dòng sao kê khớp theo mẫu nhà cung cấp, ... | Tiền điện, nước: kế toán bấm tay |
+| Khoản chi tách nhiều dòng sao kê. ... | Kế toán kiểm rồi bấm tay |
+| Dòng sao kê ... khác số phải chuyển ... | Kế toán kiểm lại số đã chuyển |
+| Hồ sơ có trừ tạm ứng, ... | Kế toán ghi nhận tay |
+
+**Lưu ý**
+- Bút toán giống hệt khi kế toán bấm [[Ghi nhận đã thanh toán]].
+- Máy chỉ tự ghi nhận lúc giám đốc bấm duyệt. Sao kê về sau đó thì kế toán bấm tay.
+
 ## Duyệt phiếu chi qua ba cấp
 Từ khoá: duyệt phiếu chi, phiếu chi, phiếu chi 3 cấp, ba cấp, payment entry, xác nhận hợp lệ, duyệt chi, xác nhận đã chuyển tiền, trả lại, AP Officer, FIN, UNC, workflow
 
