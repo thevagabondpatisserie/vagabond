@@ -11,7 +11,7 @@
  "search_fields": "tieu_de",
  "sort_field": "modified",
  "sort_order": "DESC",
- "modified": "2026-12-07 21:30:00.000000",
+ "modified": "2026-12-07 21:45:00.000000",
  "description": "v728: một bài Blog của web khách",
  "field_order": [
   "tieu_de",
@@ -36,7 +36,8 @@
   "sec_seo",
   "seo_tieu_de",
   "seo_mo_ta",
-  "slug_cu"
+  "slug_cu",
+  "da_tung_dang"
  ],
  "fields": [
   {
@@ -177,6 +178,15 @@
    "label": "Đường link cũ (chuyển 301)",
    "fieldtype": "Small Text",
    "read_only": 1
+  },
+  {
+   "fieldname": "da_tung_dang",
+   "label": "Đã từng đăng",
+   "fieldtype": "Check",
+   "read_only": 1,
+   "hidden": 1,
+   "default": "0",
+   "description": "Bài từng lưu ở trạng thái Đăng. Đổi đường link sau đó (kể cả khi đã chuyển về nháp) thì link cũ vẫn chuyển 301."
   }
  ],
  "permissions": [

@@ -519,7 +519,7 @@ def bai_tu_ban_ghi(d):
 		"khoi": js(d.get("than"), []), "mon": js(d.get("mon"), []), "hoi_dap": js(d.get("hoi_dap"), []), "tag": js(d.get("tag"), []),
 		"seo_tieu_de": d.get("seo_tieu_de") or "", "seo_mo_ta": d.get("seo_mo_ta") or "", "tac_gia": d.get("tac_gia") or "",
 		"trang_thai": d.get("trang_thai") or NHAP, "ngay_dang": d.get("ngay_dang"), "ngay_sua": d.get("ngay_sua") or d.get("modified"),
-		"noi_bat": 1 if d.get("noi_bat") else 0, "slug_cu": js(d.get("slug_cu"), [])}
+		"noi_bat": 1 if d.get("noi_bat") else 0, "slug_cu": js(d.get("slug_cu"), []), "da_tung_dang": 1 if d.get("da_tung_dang") else 0}
 
 
 def chuan_bai(bai, slug_khac=(), cu=None):
@@ -559,8 +559,11 @@ def chuan_bai(bai, slug_khac=(), cu=None):
 	seo_td, seo_mt = gon(bai.get("seo_tieu_de")), gon(bai.get("seo_mo_ta"))
 	if len(seo_td) > TRAN["seo_td"] or len(seo_mt) > TRAN["seo_mt"]:
 		raise ValueError("Tiêu đề trên Google tối đa %d ký tự, mô tả tối đa %d ký tự." % (TRAN["seo_td"], TRAN["seo_mt"]))
+	# Codex #668 P2: bài từng đăng (kể cả đã chuyển về nháp) đổi đường link thì giữ link cũ để chuyển 301;
+	# bài chưa đăng lần nào đổi link thoải mái. Bản đã lưu không ghi dấu (bài cũ) thì xét trạng thái lúc đó.
+	tung_dang = bool(cu) and bool(cu.get("da_tung_dang") or cu.get("trang_thai") == DANG)
 	slug_cu = [x for x in ((cu or {}).get("slug_cu") or []) if x != slug]
-	if cu and cu.get("slug") and cu["slug"] != slug and cu.get("trang_thai") == DANG and cu["slug"] not in slug_cu:
+	if tung_dang and cu.get("slug") and cu["slug"] != slug and cu["slug"] not in slug_cu:
 		slug_cu.append(cu["slug"])
 	for ten, tran in (("sapo", "sapo"), ("anh_chu_thich", "chu_thich"), ("tac_gia", "tieu_de")):
 		if len(gon(bai.get(ten))) > TRAN[tran]:
@@ -571,7 +574,7 @@ def chuan_bai(bai, slug_khac=(), cu=None):
 		"hoi_dap": json.dumps(chuan_hoi_dap(bai.get("hoi_dap") or []), ensure_ascii=False), "tag": json.dumps(chuan_tag(bai.get("tag") or []), ensure_ascii=False),
 		"seo_tieu_de": seo_td, "seo_mo_ta": seo_mt, "tac_gia": gon(bai.get("tac_gia")), "trang_thai": trang_thai_,
 		"ngay_dang": ngay.strftime("%Y-%m-%d %H:%M:%S") if ngay else None, "noi_bat": 1 if bai.get("noi_bat") else 0,
-		"slug_cu": json.dumps(slug_cu, ensure_ascii=False)}
+		"slug_cu": json.dumps(slug_cu, ensure_ascii=False), "da_tung_dang": 1 if tung_dang or trang_thai_ == DANG else 0}
 
 
 def chuan_chu_de(cd, slug_khac=()):
@@ -782,7 +785,7 @@ def bay_gio():
 
 
 O_BAI = ["name", "slug", "tieu_de", "sapo", "chu_de", "anh", "anh_alt", "anh_chu_thich", "anh_rong", "anh_cao", "than", "mon", "hoi_dap", "tag",
-	"seo_tieu_de", "seo_mo_ta", "tac_gia", "trang_thai", "ngay_dang", "noi_bat", "slug_cu", "modified"]
+	"seo_tieu_de", "seo_mo_ta", "tac_gia", "trang_thai", "ngay_dang", "noi_bat", "slug_cu", "da_tung_dang", "modified"]
 
 
 def chu_de_ds():

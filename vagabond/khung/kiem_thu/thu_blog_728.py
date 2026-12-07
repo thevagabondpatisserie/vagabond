@@ -53,6 +53,14 @@ def _slug_cu():
 	cu = {"slug": "cu", "trang_thai": b.DANG, "slug_cu": []}
 	la("đã đăng đổi slug", json.loads(b.chuan_bai({"tieu_de": "Mới", "slug": "moi-ne"}, (), cu)["slug_cu"]), ["cu"])
 	la("nháp đổi slug", json.loads(b.chuan_bai({"tieu_de": "Mới", "slug": "moi-ne"}, (), dict(cu, trang_thai=b.NHAP))["slug_cu"]), [])
+	# Codex #668 P2: đăng, chuyển về nháp, đổi link rồi đăng lại: link đã chia sẻ vẫn chuyển 301.
+	b1 = b.chuan_bai({"tieu_de": "Bài", "slug": "link-dau", "trang_thai": b.DANG, "ngay_dang": "2026-12-01 09:00", "khoi": [{"loai": "doan", "chu": "x"}]})
+	la("đăng thì ghi dấu đã từng đăng", b1["da_tung_dang"], 1)
+	b2 = b.chuan_bai({"tieu_de": "Bài", "slug": "link-dau"}, (), dict(b1, slug_cu=[], trang_thai=b.DANG))
+	la("chuyển về nháp vẫn giữ dấu", (b2["trang_thai"], b2["da_tung_dang"]), (b.NHAP, 1))
+	b3 = b.chuan_bai({"tieu_de": "Bài", "slug": "link-moi"}, (), dict(b2, slug_cu=[]))
+	la("nháp từng đăng đổi link: link cũ vào danh sách chuyển", json.loads(b3["slug_cu"]), ["link-dau"])
+	la("bài chưa đăng lần nào", b.chuan_bai({"tieu_de": "Bài"})["da_tung_dang"], 0)
 	la("quay về slug cũ", json.loads(b.chuan_bai({"tieu_de": "Mới", "slug": "cu-a"}, (), {"slug": "moi-ne", "trang_thai": b.DANG, "slug_cu": ["cu-a"]})["slug_cu"]), ["moi-ne"])
 
 
