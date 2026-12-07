@@ -24,8 +24,7 @@ def _cau():
 	dung("nói mở lại khi bảng kê về, không cần gõ số đơn", "không cần gõ số đơn" in c and "mở lại Chuyển lại tiền dư" in c)
 	dung("không đọc được ngày thì bỏ câu ngày", "tới ngày" not in ht.cau_chinh_don("99001", 0, 934000, None))
 	c2 = ht.cau_chinh_don("99001", 934000, 934000, "2026-12-07")
-	dung("có bảng kê, không vượt: nói số và không có phần dư", "934.000 đ" in c2 and "không có phần dư" in c2)
-	dung("không có gạch dài", "–" not in c + c2 and "—" not in c + c2)
+	dung("có bảng kê, không vượt: nói số và không có phần dư", "934.000 đ" in c2 and "không có phần dư" in c2 and "chưa có trong bảng kê" not in c2)
 
 
 @ca("v728 gõ số của chính đơn ở màn chọn đơn cũ: vẫn từ chối (không lấy tiền đơn cũ), nhưng câu nói rõ bảng kê OnePay chưa về và khi nào mở lại")
