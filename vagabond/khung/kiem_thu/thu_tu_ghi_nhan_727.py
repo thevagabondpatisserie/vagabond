@@ -27,6 +27,7 @@ def _xet(**doi):
 def _dieu_kien():
 	la("đủ điều kiện", _xet(), "")
 	la("lệch đúng 1 đồng vẫn đủ", _xet(tien_gd=4830001), "")
+	la("dòng còn nguyên đủ", _xet(tien_con_lai=4830000), "")
 	for ten, doi, chu in [
 		("chưa duyệt", dict(da_duyet=False), "chưa ở bước Đã duyệt"),
 		("thiếu UNC", dict(so_unc=0), "uỷ nhiệm chi"),
@@ -41,6 +42,8 @@ def _dieu_kien():
 		("số phải chuyển hỏng", dict(phai_chuyen=None), "Chưa tính được"),
 		# Codex #665, bench 23a2601: ERPNext chặn đọc tài khoản kế toán dưới vai giám đốc.
 		("người duyệt không có vai kế toán", dict(co_vai_ke_toan=False), "không có quyền kế toán"),
+		# Codex #665 vòng 2: dòng đã có phần dùng cho chứng từ khác.
+		("dòng còn thiếu phần", dict(tien_con_lai=2000000), "phần dùng cho chứng từ khác"),
 	]:
 		ly = _xet(**doi)
 		dung("%s: phải chặn, nhận '%s'" % (ten, ly), chu in ly)
@@ -143,3 +146,27 @@ def _chi_buoc_gd():
 			pass
 	la("không vai kế toán thì không vào thân", than.call_count, 0)
 
+
+
+@ca("v727 Codex #665 vòng 2: so số tiền GỐC của dòng sao kê, không so tổng phần phân bổ của bộ")
+def _tien_goc():
+	from vagabond import bo_sao_ke_db as bs
+	from vagabond import doi_chieu_app as dc
+	from vagabond import tra_tien_app as tt
+
+	def thu(goc_rut, con):
+		goc = _Ho(name="BT-GIA-10", withdrawal=goc_rut)
+		tong = _Ho(name="BT-GIA-10", withdrawal=5000000, flags=frappe._dict(bo_sao_ke=[goc], theo_mau=False))
+		doc = _Ho(name="APP-GIA-10", trang_thai=hs.TT_DA_DUYET, flags=frappe._dict())
+		with patch.object(frappe, "get_doc", return_value=doc), \
+				patch.object(hs, "_so_phai_chuyen", return_value={"tong": 5000000, "tam_ung": 0, "con": 5000000}), \
+				patch.object(hs, "_do_chinh_xac", return_value=0), patch.object(dc, "chon", return_value=tong), \
+				patch.object(tt, "dem_unc", return_value=1), patch.object(bs, "con_lai", return_value=con), \
+				patch.object(frappe, "get_roles", return_value=["Accounts User"]):
+			ly = tg._xet("APP-GIA-10")
+		frappe.flags.pop("vgb_tu_ghi_nhan_gd", None)
+		return ly
+
+	dung("dòng gốc 10 triệu, bộ phân bổ 5 triệu: phải chặn", "khác số phải chuyển" in thu(10000000, 5000000))
+	la("dòng gốc 5 triệu còn nguyên: cho", thu(5000000, 5000000), "")
+	dung("dòng gốc 5 triệu, chứng từ khác đã giữ 1 triệu: chặn", "chứng từ khác" in thu(5000000, 4000000))

@@ -36,7 +36,7 @@ thời gian của hồ sơ và trả về cho màn hình. Lượt duyệt KHÔNG
 DUNG_SAI = 1.0
 
 
-def ly_do_chua_tu_ghi(da_duyet, phai_chuyen, tam_ung, co_can_ung, so_unc, co_gd, theo_mau, so_dong, tien_gd, co_vai_ke_toan=True):
+def ly_do_chua_tu_ghi(da_duyet, phai_chuyen, tam_ung, co_can_ung, so_unc, co_gd, theo_mau, so_dong, tien_gd, co_vai_ke_toan=True, tien_con_lai=None):
 	"""Vì sao chưa tự ghi nhận được. Chuỗi rỗng là được. THUẦN.
 
 	Mỗi điều kiện trả một câu nói việc kế toán cần làm, theo đúng thứ tự
@@ -47,6 +47,11 @@ def ly_do_chua_tu_ghi(da_duyet, phai_chuyen, tam_ung, co_can_ung, so_unc, co_gd,
 	chối đọc tài khoản kế toán lúc lập phiếu chi ("User don't have
 	permissions to select/read this account"). Máy không nâng quyền thay
 	người duyệt; trả việc về kế toán.
+
+	`tien_gd` là số tiền GỐC của dòng sao kê, không phải tổng phần phân bổ
+	mà `bo_sao_ke_db.chon` trả (Codex #665 vòng 2: dòng 10 triệu còn 5 triệu
+	khả dụng từng lọt qua phép so). `tien_con_lai` là phần dòng đó chưa ai
+	dùng; phải còn nguyên cả dòng.
 	"""
 	if not da_duyet:
 		return "Hồ sơ chưa ở bước Đã duyệt."
@@ -75,6 +80,13 @@ def ly_do_chua_tu_ghi(da_duyet, phai_chuyen, tam_ung, co_can_ung, so_unc, co_gd,
 		tien = 0.0
 	if abs(tien - phai) > DUNG_SAI:
 		return "Dòng sao kê %s đ khác số phải chuyển %s đ. Kế toán kiểm lại." % (_tien(tien), _tien(phai))
+	if tien_con_lai is not None:
+		try:
+			con = float(tien_con_lai)
+		except (TypeError, ValueError):
+			con = 0.0
+		if abs(con - tien) > DUNG_SAI:
+			return "Dòng sao kê đã có phần dùng cho chứng từ khác. Kế toán kiểm rồi bấm Ghi nhận đã thanh toán."
 	return ""
 
 
@@ -135,6 +147,12 @@ def _xet(name):
 	so = hs._so_phai_chuyen(doc, hs._do_chinh_xac())
 	gd = doi_chieu_app.chon(doc)
 	bo = (gd.flags.get("bo_sao_ke") or [gd]) if gd else []
+	# Dòng GỐC, không phải bản tổng hợp của bo_sao_ke_db.chon (Codex #665 vòng 2).
+	goc = bo[0] if len(bo) == 1 else None
+	con_lai = None
+	if goc is not None:
+		from vagabond import bo_sao_ke_db as bs
+		con_lai = bs.con_lai(goc, doc)
 	vi_sao = ly_do_chua_tu_ghi(
 		da_duyet=doc.trang_thai == hs.TT_DA_DUYET,
 		phai_chuyen=so["con"],
@@ -144,7 +162,8 @@ def _xet(name):
 		co_gd=bool(gd),
 		theo_mau=bool(gd and gd.flags.get("theo_mau")),
 		so_dong=len(bo),
-		tien_gd=flt(gd.withdrawal) if gd else 0,
+		tien_gd=flt(goc.withdrawal) if goc is not None else 0,
+		tien_con_lai=con_lai,
 		co_vai_ke_toan=bool(hs.VAI_FIN & set(frappe.get_roles())),
 	)
 	if not vi_sao:
