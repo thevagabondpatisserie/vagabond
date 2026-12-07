@@ -1,4 +1,4 @@
-"""v730 bench: lịch sử đơn của thành viên đọc hoá đơn bằng câu SQL thật.
+"""v731 bench: lịch sử đơn của thành viên đọc hoá đơn bằng câu SQL thật.
 
 Tầng khung dùng bảng hoá đơn giả nên không thấy câu SQL sai cột hay sai cú
 pháp MariaDB (các cột vgb_huy, custom_pancake_display_id, custom_pancake_id
@@ -21,7 +21,7 @@ from vagabond.khung.kiem_that.thu_cua_thue_243 import _mon, _nen
 
 def _khach(i):
 	kh = frappe.get_doc({
-		"doctype": "Customer", "customer_name": "Khách lịch sử 730 %02d %s" % (i, frappe.generate_hash(length=5)),
+		"doctype": "Customer", "customer_name": "Khách lịch sử 731 %02d %s" % (i, frappe.generate_hash(length=5)),
 		"customer_type": "Individual",
 		"customer_group": frappe.db.get_value("Customer Group", {"is_group": 0}, "name"),
 		"territory": frappe.db.get_value("Territory", {"is_group": 0}, "name"),
@@ -41,14 +41,14 @@ def _hd(cty, mau, khach, mon, ngay, so_don=""):
 	return hd.name
 
 
-@ca("v730 site: lịch sử đơn đọc đúng hoá đơn của khách bằng SQL thật (đơn online nháp và hoá đơn đã ghi sổ hiện; nháp tại cửa hàng, đã huỷ, của khách khác không hiện)")
+@ca("v731 site: lịch sử đơn đọc đúng hoá đơn của khách bằng SQL thật (đơn online nháp và hoá đơn đã ghi sổ hiện; nháp tại cửa hàng, đã huỷ, của khách khác không hiện)")
 def _lich_su():
 	dung("đủ cột hoá đơn", all(frappe.db.has_column("Sales Invoice", c) for c in ("vgb_huy", "custom_pancake_display_id", "custom_pancake_id")))
 	cty, tk, mau = _nen()
 	mon = _mon(tk)
 	kh1, kh2 = _khach(1), _khach(2)
 	duoi = frappe.generate_hash(length=8)
-	so_a, so_c, so_k = "KT730A-" + duoi, "KT730C-" + duoi, "KT730K-" + duoi
+	so_a, so_c, so_k = "KT731A-" + duoi, "KT731C-" + duoi, "KT731K-" + duoi
 	ten = {}
 	if not khong_nem("dựng hoá đơn nháp", lambda: ten.update(
 			a=_hd(cty, mau, kh1, mon, "2026-11-27", so_a), b=_hd(cty, mau, kh1, mon, "2026-11-26"),
@@ -70,18 +70,18 @@ def _lich_su():
 	mon_hd = khong_nem("đọc dòng hàng", lambda: ls._doc_mon([ten["a"], ten["d"]]))
 	la("dòng hàng", (mon_hd or {}).get(ten["a"]), [{"ma": mon, "ten": "Món kiểm thuế app", "sl": 2}])
 	la("đơn Pancake đã có hoá đơn, kể cả đã huỷ; không lẫn khách khác",
-		khong_nem("tra số đơn đã có", lambda: ls._ma_da_co(kh1, [so_a, so_c, so_k, "KT730-KHONG-CO"])), sorted([so_a, so_c]))
+		khong_nem("tra số đơn đã có", lambda: ls._ma_da_co(kh1, [so_a, so_c, so_k, "KT731-KHONG-CO"])), sorted([so_a, so_c]))
 
 	pk = [{"ma_don": so_a, "ma_hien": so_a, "ngay_dat": "2026-11-26", "trang_thai": "Đang giao", "mau_trang_thai": "vang", "tong": 900000, "mon": []},
 		{"ma_don": so_c, "ma_hien": so_c, "ngay_dat": "2026-11-24", "trang_thai": "Đã giao", "mau_trang_thai": "xanh", "tong": 900000, "mon": []},
-		{"ma_don": "KT730M-" + duoi, "ma_hien": "KT730M-" + duoi, "ngay_dat": "2026-12-07", "trang_thai": "Đơn mới", "mau_trang_thai": "vang", "tong": 500000,
+		{"ma_don": "KT731M-" + duoi, "ma_hien": "KT731M-" + duoi, "ngay_dat": "2026-12-07", "trang_thai": "Đơn mới", "mau_trang_thai": "vang", "tong": 500000,
 			"mon": [{"ma": mon, "ten": "Món kiểm thuế app", "sl": 1}]}]
 	t = khong_nem("trang đầu lịch sử", lambda: ls.trang(kh1, 0, pk, "2026-12-07"))
 	if not t:
 		return
 	la("ba dòng: đơn vừa đặt, đơn online ghép trạng thái Pancake, đơn tại cửa hàng",
 		[(d["ma_don"], d["kenh"], d["trang_thai"]) for d in t["don"]],
-		[("KT730M-" + duoi, "online", "Đơn mới"), (so_a, "online", "Đang giao"), ("", "tiem", "Hoàn tất")])
+		[("KT731M-" + duoi, "online", "Đơn mới"), (so_a, "online", "Đang giao"), ("", "tiem", "Hoàn tất")])
 	la("tổng số đơn và hết trang", (t["so_don"], t["con_nua"]), (3, 0))
 	la("tiền hoá đơn", t["don"][1]["tong"], 900000)
 	dung("không lộ số hoá đơn nội bộ", all(ten[k] not in frappe.as_json(t) for k in ten))

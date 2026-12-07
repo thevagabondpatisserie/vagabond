@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v730 (anh Việt duyệt plan 07/12/2026): màu bánh Candle trên web và lịch sử
+"""v731 (anh Việt duyệt plan 07/12/2026): màu bánh Candle trên web và lịch sử
 đơn bánh của thành viên.
 
 Màu bánh: danh mục có các món "Chọn bánh màu <màu>, Size <cỡ> cm"; Sales thêm
@@ -7,7 +7,7 @@ món đó thành một dòng riêng dưới bánh Candle. Trang khách cho chọ
 từng chiếc, máy chủ CHỐT lại dòng món màu từ danh sách chiếc (không tin dòng
 màu và số lượng trình duyệt gửi), cùng cách với thiệp ép kim v681.
 
-Lịch sử đơn: trước v730 trang hỏi Pancake 30 kết quả trang đầu nên khách mua
+Lịch sử đơn: trước v731 trang hỏi Pancake 30 kết quả trang đầu nên khách mua
 nhiều mất đơn mới và không thấy đơn mua tại cửa hàng. Nay đọc hoá đơn của
 đúng khách, chia trang 20 đơn.
 
@@ -70,7 +70,7 @@ def _gon(hang):
 
 # ------------------------------------------------------------------ màu bánh: thuần
 
-@ca("v730 màu bánh: đọc tên món 'Chọn bánh màu <màu>, Size <cỡ> cm' chịu hoa thường, khoảng trắng; tên món khác không phải món màu")
+@ca("v731 màu bánh: đọc tên món 'Chọn bánh màu <màu>, Size <cỡ> cm' chịu hoa thường, khoảng trắng; tên món khác không phải món màu")
 def _():
 	la("chuẩn", mb.tach_mon_mau("Chọn bánh màu Xanh Dương, Size 16 cm"), ("Xanh Dương", 16))
 	la("hoa thường, thừa trắng", mb.tach_mon_mau("  chọn bánh  màu  Đỏ ,size 12cm "), ("Đỏ", 12))
@@ -79,7 +79,7 @@ def _():
 	la("rỗng", (mb.tach_mon_mau(""), mb.tach_mon_mau(None)), (None, None))
 
 
-@ca("v730 bảng màu: màu gốc 0 đ đứng đầu mỗi cỡ; cỡ không có màu gốc (30 cm chỉ có Đỏ) không mở chọn màu; món trùng màu giữ một; giá âm hay giá rác bị bỏ")
+@ca("v731 bảng màu: màu gốc 0 đ đứng đầu mỗi cỡ; cỡ không có màu gốc (30 cm chỉ có Đỏ) không mở chọn màu; món trùng màu giữ một; giá âm hay giá rác bị bỏ")
 def _():
 	theo_co = mb.bang_theo_co(DANH_MUC + [_mon("MAU16-DO-2", "Chọn bánh màu đỏ, Size 16 cm", 999000),
 		_mon("MAU16-AM", "Chọn bánh màu Tím, Size 16 cm", -5), _mon("MAU16-RAC", "Chọn bánh màu Đen, Size 16 cm", "abc")])
@@ -92,7 +92,7 @@ def _():
 	la("danh mục chưa có món màu", mb.bang_theo_ma(CO, mb.bang_theo_co([])), {})
 
 
-@ca("v730 máy chủ chốt màu: mỗi chiếc Candle đúng một dòng màu; dòng màu và số lượng trình duyệt gửi bị bỏ; màu của cỡ khác hay mã lạ về màu gốc; chiếc gửi thiếu tính màu gốc")
+@ca("v731 máy chủ chốt màu: mỗi chiếc Candle đúng một dòng màu; dòng màu và số lượng trình duyệt gửi bị bỏ; màu của cỡ khác hay mã lạ về màu gốc; chiếc gửi thiếu tính màu gốc")
 def _():
 	gui = _hang(("BAWC00140", 3), ("MAU16-DO", 9), ("MAU18-DO", 2), ("BAPK00005", 1))
 	sach = mb.bo_dong_mau(gui, BANG)
@@ -116,14 +116,14 @@ def _():
 	la("bảng rỗng", (_gon(hang), ch), ([("BAWC00140", 1)], [{"ma": "BAWC00140"}]))
 
 
-@ca("v730 chiếc bánh: khoá mau trình duyệt gửi được giữ (cắt 40 ký tự), chiếc không gửi thì rỗng")
+@ca("v731 chiếc bánh: khoá mau trình duyệt gửi được giữ (cắt 40 ký tự), chiếc không gửi thì rỗng")
 def _():
 	ra = cb.chuan_chiec([{"ma": "BAWC00140", "mau": " MAU16-DO "}, {"ma": "BAWC00140", "mau": "x" * 90}, {"ma": "BAWC00140"}],
 		[{"variation_id": "BAWC00140", "quantity": 3}])
 	la("ba chiếc", [c["mau"] for c in ra], ["MAU16-DO", "x" * 40, ""])
 
 
-@ca("v730 một nguồn giá: bảng màu gửi trang khách và giá tính đơn cùng đọc ô giá bán của món (standard_rate), không nơi nào tự đặt số")
+@ca("v731 một nguồn giá: bảng màu gửi trang khách và giá tính đơn cùng đọc ô giá bán của món (standard_rate), không nơi nào tự đặt số")
 def _():
 	nguon = (GOC / "vagabond/mau_banh.py").read_text(encoding="utf-8")
 	for so in ("100000", "120000", "150000", "100_000", "120_000", "150_000", "100.000", "120.000", "150.000"):
@@ -166,7 +166,7 @@ def _dong(vet):
 	return [(x["variation_id"].replace("uuid-", ""), x["quantity"]) for x in vet.body["items"]]
 
 
-@ca("v730 tao_don THẬT: trình duyệt gửi 9 dòng Đỏ cho 2 bánh Candle, chỉ một chiếc chọn Đỏ thì Pancake nhận một Đỏ và một màu gốc; ảnh chụp ghi màu từng chiếc; dĩa nĩa tặng không bị tên 'Size 16 cm' của món màu đội lên")
+@ca("v731 tao_don THẬT: trình duyệt gửi 9 dòng Đỏ cho 2 bánh Candle, chỉ một chiếc chọn Đỏ thì Pancake nhận một Đỏ và một màu gốc; ảnh chụp ghi màu từng chiếc; dĩa nĩa tặng không bị tên 'Size 16 cm' của món màu đội lên")
 def _():
 	vet, goi = _tao_don(BANG)
 	kq = goi(items=_hang(("BAWC00140", 2), ("MAU16-DO", 9), ("BAPK00020", 20), ("BAPK00018", 20)),
@@ -184,7 +184,7 @@ def _():
 	dung("ảnh chụp bánh không màu không mang khoá màu", all("mau" not in c for c in json.loads(vet0.truong["snapshot"])["chiec"]))
 
 
-@ca("v730 tao_don THẬT: màu gốc 0 đ chưa có bên Pancake thì bỏ dòng đó và ghi lỗi cho kỹ thuật, đơn vẫn đi; màu có phụ phí chưa có bên Pancake thì dừng đơn, không âm thầm bỏ tiền")
+@ca("v731 tao_don THẬT: màu gốc 0 đ chưa có bên Pancake thì bỏ dòng đó và ghi lỗi cho kỹ thuật, đơn vẫn đi; màu có phụ phí chưa có bên Pancake thì dừng đơn, không âm thầm bỏ tiền")
 def _():
 	vet, goi = _tao_don(BANG, pancake_thieu=("MAU16-GOC",))
 	kq = goi(items=_hang(("BAWC00140", 2)), chiec=[{"ma": "BAWC00140", "co": False, "mau": "MAU16-DO"}, {"ma": "BAWC00140", "co": False}])
@@ -199,7 +199,7 @@ def _():
 	dung("chưa gửi Pancake", "post" not in vet2.su)
 
 
-@ca("v730 tao_don THẬT: giỏ chỉ có dòng món màu (không có bánh) là giỏ rỗng; bánh không có bảng màu đặt như trước")
+@ca("v731 tao_don THẬT: giỏ chỉ có dòng món màu (không có bánh) là giỏ rỗng; bánh không có bảng màu đặt như trước")
 def _():
 	vet, goi = _tao_don(BANG)
 	kq = goi(items=_hang(("MAU16-DO", 2)))
@@ -217,9 +217,9 @@ def _node(tep, *tham_so):
 	return r.stdout
 
 
-@ca("v730 trang đặt bánh chạy thật (hanh_vi/mau_banh_730.mjs): chọn màu ở bảng chi tiết, đổi màu từng chiếc, đổi size giữ màu theo tên, tải lại trang, mua lại; dòng trang gửi và tiền trang tính TRÙNG số máy chủ chốt")
+@ca("v731 trang đặt bánh chạy thật (hanh_vi/mau_banh_731.mjs): chọn màu ở bảng chi tiết, đổi màu từng chiếc, đổi size giữ màu theo tên, tải lại trang, mua lại; dòng trang gửi và tiền trang tính TRÙNG số máy chủ chốt")
 def _():
-	kq = json.loads(_node("mau_banh_730.mjs", json.dumps(mb.cho_web(BANG), ensure_ascii=False)))
+	kq = json.loads(_node("mau_banh_731.mjs", json.dumps(mb.cho_web(BANG), ensure_ascii=False)))
 	la("bánh khác không có hàng Màu bánh", (kq["khac"]["so_mau"], kq["khac"]["nut"] == kq["khac"]["gia"], len(kq["khac"]["gui"]["hang"])), (0, True, 1))
 	la("bảng chi tiết: màu gốc chọn sẵn", kq["sheet"]["mau"],
 		[["Xanh Dương", 0, True, "màu sẵn"], ["Đỏ", 120000, False, "+120.000 đ"], ["Hồng", 120000, False, "+120.000 đ"]])
@@ -241,7 +241,7 @@ def _():
 		la(ten + ": tiền trang tính trùng tiền máy chủ", sum(gia[ma] * sl for ma, sl in _gon(hang)), g["tien"])
 
 
-@ca("v730 cấu hình trang khách có bảng màu; đọc danh mục hỏng thì trả bảng rỗng và ghi lỗi, không làm hỏng cả cấu hình")
+@ca("v731 cấu hình trang khách có bảng màu; đọc danh mục hỏng thì trả bảng rỗng và ghi lỗi, không làm hỏng cả cấu hình")
 def _():
 	from vagabond import don_web
 	with um.patch.object(mb, "doc_bang", lambda: BANG):
@@ -257,7 +257,7 @@ def _():
 
 # ------------------------------------------------------------------ biên nhận
 
-@ca("v730 biên nhận: màu ghi theo từng chiếc; màu gốc 0 đ không thành dòng riêng; màu có phụ phí là dòng có giá để các dòng cộng lại khớp tiền bánh; đơn cũ không có màu giữ nguyên dạng")
+@ca("v731 biên nhận: màu ghi theo từng chiếc; màu gốc 0 đ không thành dòng riêng; màu có phụ phí là dòng có giá để các dòng cộng lại khớp tiền bánh; đơn cũ không có màu giữ nguyên dạng")
 def _():
 	snap = {"mon": [{"ma": "BAWC00140", "ten": "Bánh Ổ CANDLE, size 16cm", "sl": 2, "gia": 880000},
 			{"ma": "MAU16-GOC", "ten": "Chọn bánh màu Xanh Dương, Size 16 cm", "sl": 1, "gia": 0},
@@ -274,7 +274,7 @@ def _():
 	la("dòng 0 đ khác vẫn hiện", [d["ma"] for d in bn.dong_don({"mon": [{"ma": "QUA-1", "ten": "Quà", "sl": 1, "gia": 0}], "chiec": []})], ["QUA-1"])
 	js = (GOC / "vagabond/public/web_vue/trang/app.js").read_text(encoding="utf-8")
 	chu = json.loads((GOC / "vagabond/public/web_order/chu-mac-dinh.json").read_text(encoding="utf-8"))
-	dung("trang biên nhận lấy chữ màu từ bảng chữ", "chu('bn730_mau'" in js and chu["bn730_mau"]["nhom"] == "bien_nhan")
+	dung("trang biên nhận lấy chữ màu từ bảng chữ", "chu('bn731_mau'" in js and chu["bn731_mau"]["nhom"] == "bien_nhan")
 
 
 # ------------------------------------------------------------------ lịch sử đơn: thuần
@@ -292,7 +292,7 @@ def _pk(ma, ngay, trang_thai="Đang giao", mau="vang", **them):
 	return d
 
 
-@ca("v730 lịch sử đơn: hoá đơn online ghép trạng thái Pancake cùng số đơn; đơn tại cửa hàng không có số đơn; không có Pancake thì đơn đã qua ngày là Hoàn tất, chưa tới ngày là Đang chuẩn bị")
+@ca("v731 lịch sử đơn: hoá đơn online ghép trạng thái Pancake cùng số đơn; đơn tại cửa hàng không có số đơn; không có Pancake thì đơn đã qua ngày là Hoàn tất, chưa tới ngày là Đang chuẩn bị")
 def _():
 	hd = [_hd(1, "2026-12-09", "97001"), _hd(2, "2026-12-01", "96950"), _hd(3, "2026-11-20"), _hd(4, "2026-12-07", "", ma_pk="pk-4")]
 	don = ls.ghep(hd, {"HD-GIA-001": [{"ma": "BAWC00139", "ten": "Bánh thử", "sl": 2}]}, [_pk("96950", "2026-11-29", "Đã giao", "xanh")], "2026-12-07")
@@ -309,7 +309,7 @@ def _():
 	la("cuối tháng, cuối năm", (ls.trang_thai_hoa_don("online", "2026-12-31", "2026-12-31")["nhan"], ls.trang_thai_hoa_don("online", "2026-12-31", "2027-01-01")["nhan"]), ("Đang chuẩn bị", "Hoàn tất"))
 
 
-@ca("v730 lịch sử đơn: đơn vừa đặt chưa có hoá đơn vẫn hiện từ Pancake; đơn Pancake đã có hoá đơn ở trang sau (hoặc hoá đơn đã huỷ) không hiện hai lần; đơn Pancake đã huỷ không đưa lên như đơn mới")
+@ca("v731 lịch sử đơn: đơn vừa đặt chưa có hoá đơn vẫn hiện từ Pancake; đơn Pancake đã có hoá đơn ở trang sau (hoặc hoá đơn đã huỷ) không hiện hai lần; đơn Pancake đã huỷ không đưa lên như đơn mới")
 def _():
 	hd = [_hd(1, "2026-12-01", "96950")]
 	pk = [_pk("97100", "2026-12-07", "Đơn mới"), _pk("96950", "2026-11-29"), _pk("90010", "2026-09-18", "Đã giao", "xanh"),
@@ -320,7 +320,7 @@ def _():
 	la("khoá từng dòng khác nhau", len({d["khoa"] for d in don}), 3)
 
 
-@ca("v730 lịch sử đơn: dòng hàng gộp cùng mã trong một hoá đơn, giữ thứ tự, bỏ phí giao hàng và dòng số lượng 0")
+@ca("v731 lịch sử đơn: dòng hàng gộp cùng mã trong một hoá đơn, giữ thứ tự, bỏ phí giao hàng và dòng số lượng 0")
 def _():
 	dong = [{"parent": "A", "item_code": "BAWC00139", "item_name": "Bánh thử", "qty": 1}, {"parent": "A", "item_code": "PHI-GIAO", "item_name": "Phí giao", "qty": 1},
 		{"parent": "A", "item_code": "BAWC00139", "item_name": "Bánh thử", "qty": 2}, {"parent": "A", "item_code": "BKMN00011", "item_name": "", "qty": 1.0},
@@ -349,7 +349,7 @@ class _Kho:
 			_gan_anh=lambda don: don)
 
 
-@ca("v730 lịch sử đơn 45 hoá đơn: ba trang 20, 20, 5 không sót, không lặp; trang cuối báo hết; khách khác không lẫn vào; tổng số đơn đúng 45")
+@ca("v731 lịch sử đơn 45 hoá đơn: ba trang 20, 20, 5 không sót, không lặp; trang cuối báo hết; khách khác không lẫn vào; tổng số đơn đúng 45")
 def _():
 	hd = [_hd(i, "2026-%02d-%02d" % (9 + i // 20, 1 + i % 20), str(96000 + i) if i % 3 else "", kh="KH-GIA-1") for i in range(45)]
 	hd += [_hd(100 + i, "2026-11-%02d" % (1 + i), str(97000 + i), kh="KH-GIA-2") for i in range(5)]
@@ -366,7 +366,7 @@ def _():
 	la("mỗi lượt đọc dư một dòng để biết còn trang sau", [g[2] for g in kho.goi], [21, 21, 21])
 
 
-@ca("v730 lịch sử đơn: đơn Pancake cũ đã có hoá đơn ở trang hai không chen lên trang đầu; đơn vừa đặt cộng vào tổng số đơn; khách chưa có hồ sơ chỉ có đơn Pancake")
+@ca("v731 lịch sử đơn: đơn Pancake cũ đã có hoá đơn ở trang hai không chen lên trang đầu; đơn vừa đặt cộng vào tổng số đơn; khách chưa có hồ sơ chỉ có đơn Pancake")
 def _():
 	hd = [_hd(i, "2026-11-%02d" % (28 - i), str(96000 + i), kh="KH-GIA-1") for i in range(25)]
 	kho = _Kho(hd)
@@ -393,7 +393,7 @@ class _D(dict):
 	__getattr__ = dict.get
 
 
-@ca("v730 cửa thành viên: Pancake hỏng mà có hoá đơn thì lịch sử vẫn hiện; Pancake hỏng và không có gì để hiện thì báo lỗi, không giả làm lịch sử rỗng; đọc hoá đơn hỏng thì báo lỗi")
+@ca("v731 cửa thành viên: Pancake hỏng mà có hoá đơn thì lịch sử vẫn hiện; Pancake hỏng và không có gì để hiện thì báo lỗi, không giả làm lịch sử rỗng; đọc hoá đơn hỏng thì báo lỗi")
 def _():
 	tv = _tv()
 
@@ -419,7 +419,7 @@ def _():
 		la("chưa có hồ sơ", tv._lich_su(None, "0900000001")["chua_mo"], True)
 
 
-@ca("v730 nút Xem thêm (don_them): khách lấy theo phiên đăng nhập, không nhận mã khách từ trình duyệt; chưa đăng nhập thì từ chối; trang sau không gọi Pancake; vị trí rác về trang hai")
+@ca("v731 nút Xem thêm (don_them): khách lấy theo phiên đăng nhập, không nhận mã khách từ trình duyệt; chưa đăng nhập thì từ chối; trang sau không gọi Pancake; vị trí rác về trang hai")
 def _():
 	tv = _tv()
 	import inspect
@@ -460,7 +460,7 @@ def _():
 			frappe.utils.cint = cu
 
 
-@ca("v730 đơn Pancake mang số đơn hiển thị (ma_hien) cùng cách lấy với hoá đơn, để lịch sử ghép đúng")
+@ca("v731 đơn Pancake mang số đơn hiển thị (ma_hien) cùng cách lấy với hoá đơn, để lịch sử ghép đúng")
 def _():
 	nguon = (GOC / "vagabond/dang_nhap.py").read_text(encoding="utf-8")
 	dung("ma_hien theo display_id", '"ma_hien": str(o.get("display_id") or o.get("id") or "")' in nguon)
@@ -468,7 +468,7 @@ def _():
 	dung("hoá đơn lấy cùng cách", 'did = str(o.get("display_id") or o.get("id") or "")' in hd)
 
 
-@ca("v730 trang thành viên chạy thật trong node (hanh_vi/thanh_vien_730.js): đơn tại cửa hàng, Xem thêm không lặp, lỗi mạng bấm lại được, Mua lại giữ màu")
+@ca("v731 trang thành viên chạy thật trong node (hanh_vi/thanh_vien_731.js): đơn tại cửa hàng, Xem thêm không lặp, lỗi mạng bấm lại được, Mua lại giữ màu")
 def _():
-	out = _node("thanh_vien_730.js")
+	out = _node("thanh_vien_731.js")
 	dung("đủ 6 ca", "6 ca đạt, 0 ca hỏng" in out)

@@ -1,4 +1,4 @@
-/* Bo ca kiem HANH VI v730: lich su don banh cua thanh vien lay tu hoa don cua
+/* Bo ca kiem HANH VI v731: lich su don banh cua thanh vien lay tu hoa don cua
  * khach (du don online va mua tai cua hang), chia trang 20 don co nut Xem them,
  * va nut Mua lai giu dung mau banh cua don cu.
  *
@@ -6,7 +6,7 @@
  * (tv_khung.js). Khach mo trang, bam dung nut; khong goi ham noi bo.
  * Du lieu la du lieu GIA cung dang.
  *
- * Chay:  node vagabond/khung/kiem_thu/hanh_vi/thanh_vien_730.js
+ * Chay:  node vagabond/khung/kiem_thu/hanh_vi/thanh_vien_731.js
  */
 'use strict';
 var K = require('./tv_khung.js');
@@ -104,7 +104,7 @@ function tieuDe(t) { return t.tim('don').querySelectorAll('.don').map(function (
     bang('chuyển trang', t.g.location.href, '/banh');
   });
 
-  await ca('Mua lại đơn không có màu: giỏ như trước v730, không kèm khoá màu', async function () {
+  await ca('Mua lại đơn không có màu: giỏ như trước v731, không kèm khoá màu', async function () {
     var kho = {};
     var t = await K.dungTrang({ san_sang: SS, toi: toi({ don: [don(1)], so_don: 1 }), cap_vi_tv: { ok: 1, moi: [] } }, '');
     t.g.sessionStorage = { getItem: function (k) { return kho[k] || null; }, setItem: function (k, v) { kho[k] = v; } };
@@ -112,7 +112,7 @@ function tieuDe(t) { return t.tim('don').querySelectorAll('.don').map(function (
     bang('dòng giỏ', JSON.parse(kho['vgb-gio-v1']).gio, [{ id: 'BAWC00139', qty: 1, cm: 1, nguon: 'order' }]);
   });
 
-  console.log('Bo ca kiem HANH VI v730 (lich su don tu hoa don, Xem them, Mua lai giu mau)');
+  console.log('Bo ca kiem HANH VI v731 (lich su don tu hoa don, Xem them, Mua lai giu mau)');
   ket.loi.forEach(function (l) { console.log('  HONG ' + l); });
   console.log(ket.dat + ' ca đạt, ' + ket.hong + ' ca hỏng, tổng ' + (ket.dat + ket.hong) + ' ca.');
   process.exit(ket.hong ? 1 : 0);

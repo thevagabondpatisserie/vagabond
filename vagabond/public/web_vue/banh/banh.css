@@ -1213,7 +1213,7 @@ html body section.sheet.mua .cta button.btn:not(.btn-md):not(.btn-lg):not(.btn-x
 #gbWebVatKhoi{margin-top:4px}
 #gbWebMstBao.ok{color:var(--cyan)}
 #gbWebMstBao.do{color:#FF7A6B}
-/* v730 (anh Việt duyệt plan 07/12/2026): hàng Màu bánh của bánh Candle, ở bảng chi tiết bánh và ở
+/* v731 (anh Việt duyệt plan 07/12/2026): hàng Màu bánh của bánh Candle, ở bảng chi tiết bánh và ở
    từng chiếc trong bước Thông tin đơn hàng. Viên chọn một: cao 48, chấm màu, tên màu, dòng phụ là
    phụ phí theo đúng size. Đang chọn không tô đặc để chấm màu còn nhìn rõ. */
 .mau-banh{margin:18px 0 4px}

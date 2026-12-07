@@ -419,7 +419,7 @@ def toi():
 
 
 def _lich_su(khach, noi_dia, bat_dau=0):
-	"""v730: lịch sử đơn lấy từ hoá đơn của khách trên hệ thống (đủ đơn online và
+	"""v731: lịch sử đơn lấy từ hoá đơn của khách trên hệ thống (đủ đơn online và
 	mua tại tiệm); Pancake chỉ bổ sung trạng thái giao và đơn vừa đặt (trang đầu).
 
 	Trả {"don", "con_nua", "so_don", "loi", "chua_mo"}. Lỗi nguồn không được giả
@@ -448,7 +448,7 @@ def _lich_su(khach, noi_dia, bat_dau=0):
 @frappe.whitelist(allow_guest=True)
 @rate_limit(limit=60, seconds=600)
 def don_them(bat_dau=0):
-	"""v730: trang kế của lịch sử đơn (nút Xem thêm). Khách lấy theo phiên đăng
+	"""v731: trang kế của lịch sử đơn (nút Xem thêm). Khách lấy theo phiên đăng
 	nhập, không nhận mã khách hay số điện thoại từ trình duyệt."""
 	_khong_cache()
 	so = _so_phien()

@@ -1,10 +1,10 @@
-/* v730: màu bánh Candle trên trang đặt bánh (anh Việt duyệt plan 07/12/2026).
+/* v731: màu bánh Candle trên trang đặt bánh (anh Việt duyệt plan 07/12/2026).
 
    Chạy THẬT kho trang đặt bánh (kho-banh.js) với Vue thật: khách mở bánh Candle, chọn
    màu, thêm vào giỏ, đổi màu từng chiếc, sửa size, tải lại trang, mua lại từ trang
-   Thành viên. In JSON kết quả; thu_mau_banh_730.py đọc và so với số máy chủ chốt.
+   Thành viên. In JSON kết quả; thu_mau_banh_731.py đọc và so với số máy chủ chốt.
    Mã món màu và giá là dữ liệu GIẢ cùng dạng danh mục.
-   Chạy: node vagabond/khung/kiem_thu/hanh_vi/mau_banh_730.mjs */
+   Chạy: node vagabond/khung/kiem_thu/hanh_vi/mau_banh_731.mjs */
 import {reactive, nextTick} from '../../../public/web_vue/lib/vue.esm-browser.prod.js';
 import {taoKho} from '../../../public/web_vue/banh/kho-banh.js';
 import {t0} from '../../../public/web_vue/kho/thuan.js';

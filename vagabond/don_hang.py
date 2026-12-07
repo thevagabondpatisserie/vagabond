@@ -652,7 +652,7 @@ def tao_don(don=None):
 	# v681: lời chúc, cờ, thiệp theo từng chiếc. Số thiệp ép kim BAPK00002 máy
 	# chủ CHỐT bằng đúng số chiếc chọn ép kim, trước mọi phép tính tiền, ưu đãi
 	# và khoá chống trùng. Trang cũ không gửi khoá chiec thì giữ giỏ như cũ.
-	# v730: màu bánh Candle. Dòng món màu trình duyệt gửi bị bỏ TRƯỚC khi chuẩn
+	# v731: màu bánh Candle. Dòng món màu trình duyệt gửi bị bỏ TRƯỚC khi chuẩn
 	# chiếc và tính dĩa, nĩa (tên món màu có chữ "Size 16 cm", để lại thì bị đếm
 	# thành một chiếc bánh); giỏ chỉ còn món màu là giỏ rỗng.
 	from vagabond import chiec_banh, mau_banh
@@ -665,7 +665,7 @@ def tao_don(don=None):
 	hang = chiec_banh.chot_thiep_ep_kim(hang, chiec)
 	# v692: dĩa, nĩa tặng không vượt trần theo cỡ bánh, chốt cùng chỗ với thiệp ép kim.
 	hang = _chot_dung_cu(hang)
-	# v730: mỗi chiếc Candle một dòng món màu, máy chủ tính lại từ đầu theo từng
+	# v731: mỗi chiếc Candle một dòng món màu, máy chủ tính lại từ đầu theo từng
 	# chiếc, trước mọi phép tính tiền, ưu đãi và khoá chống trùng.
 	hang, chiec = mau_banh.chot(hang, chiec, bang_mau)
 
@@ -878,7 +878,7 @@ def tao_don(don=None):
 	# Doi ma hang sang UUID truoc khi gui. Thieu mot ma la dung lai bao ngay,
 	# con hon de Pancake tu choi ca don voi loi chung chung. Lam TRUOC khi ghi
 	# ban ghi: loi o day la chac chan chua co don nao.
-	# v730: món màu GỐC (0 đ) mà Pancake chưa có thì bỏ dòng đó và ghi lỗi cho kỹ
+	# v731: món màu GỐC (0 đ) mà Pancake chưa có thì bỏ dòng đó và ghi lỗi cho kỹ
 	# thuật, không chặn đơn bánh (dòng 0 đ không đổi tiền; màu vẫn nằm ở ghi chú in).
 	mau_goc = mau_banh.ma_mau_goc(bang_mau)
 	bo_mau_goc = []

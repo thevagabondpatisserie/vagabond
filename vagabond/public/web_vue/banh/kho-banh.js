@@ -47,7 +47,7 @@ export function taoKho(moiTruong) {
     gioCho: {mua: [], banh: []}, daPhucHoi: false,
     /* bảng chi tiết đang mở */
     cur: null, curSizeId: '', soLuong: 1, wish: '', nia: 0, dia: 0, thiep: 0, nums: [], adds: [], dongDangSua: -1, huongSize: false,
-    /* v730: màu bánh đang chọn ở bảng chi tiết (TÊN màu, vì đổi size thì mã món màu đổi); mauBanhDau: màu lúc mở để sửa dòng giỏ. */
+    /* v731: màu bánh đang chọn ở bảng chi tiết (TÊN màu, vì đổi size thì mã món màu đổi); mauBanhDau: màu lúc mở để sửa dòng giỏ. */
     mauBanh: '', mauBanhDau: '',
     /* v693: thẻ mùa vụ đang mở: {khoa, ma (size đang chọn), sl, sot: {mã: số hũ mỗi bánh}}. */
     muaXem: null,
@@ -461,7 +461,7 @@ export function taoKho(moiTruong) {
     ADDONS.filter(a => S.adds.includes(a.id)).forEach(a => ra.push({n: t(a.k, a.n), id: a.id, p: a.p}));
     return ra;
   });
-  /* v730 (anh Việt duyệt plan 07/12/2026): màu bánh. Bảng màu máy chủ trả theo mã bánh
+  /* v731 (anh Việt duyệt plan 07/12/2026): màu bánh. Bảng màu máy chủ trả theo mã bánh
      ({mã bánh: [{ma, mau, gia}]}, phần tử đầu là màu gốc 0 đ); bánh không có trong bảng
      thì không hiện hàng Màu bánh. Tiền thật và dòng món màu máy chủ chốt lại. */
   const bangMau = computed(() => {
@@ -550,14 +550,14 @@ export function taoKho(moiTruong) {
     const o = {k: c.k, img: c.img, id: sz.id, cm: sz.cm, price: sz.p, nguon: S.tab === 'today' ? 'today' : 'order',
       wish: '', adds: phuKienChon.value.map(x => ({...x})), qty: S.soLuong,
       dung_cu: T.chuanDungCu({}), chiec: []};
-    /* v730: mã món màu của màu đang chọn cho ĐÚNG size này ('' khi bánh không có màu). */
+    /* v731: mã món màu của màu đang chọn cho ĐÚNG size này ('' khi bánh không có màu). */
     const maMau = mauSheetChon.value ? mauSheetChon.value.ma : '';
     if (S.dongDangSua >= 0) {
       const cu = S.CART[S.dongDangSua];
       o.chiec = cu && Array.isArray(cu.chiec) ? cu.chiec.map(c => ({...c})) : [];
       const mat = o.chiec.slice(o.qty).filter(T.chiecCoNoiDung).length;
       const luu = () => {
-        /* v730: khách đổi màu ở bảng này thì mọi chiếc của dòng theo màu mới; không đổi thì
+        /* v731: khách đổi màu ở bảng này thì mọi chiếc của dòng theo màu mới; không đổi thì
            từng chiếc giữ màu riêng (đổi size thì giữ theo tên màu). Chiếc thêm mới theo màu đang chọn. */
         if (S.mauBanh !== S.mauBanhDau) o.chiec.forEach(c => { c.mau = maMau; });
         else if (cu) T.doiMauTheoCo(bangMau.value, cu.id, o.id, o.chiec);
@@ -743,7 +743,7 @@ export function taoKho(moiTruong) {
     const kem = T.laDongMua(o) ? kemCho(gMua ? gMua.g.kem_theo : null, o.loai, o.id, o.nhan).map(a => t(a.k, a.n)) : [];
     if (kem.length) ex.push([thuong(t('mv_gio_kem', 'Đã gồm: {ds}', {ds: kem.join(', ')}))]);
     if (o.adds.length) ex.push([thuong(t('dat_banh_2c04193c6', 'Thêm: {gia_tri_a}', {gia_tri_a: T.tenAddsGop(o.adds)}))]);
-    /* v730: màu của từng chiếc, gộp theo màu, kèm phụ phí. */
+    /* v731: màu của từng chiếc, gộp theo màu, kèm phụ phí. */
     const dm = T.demMauDong(o, bangMau.value);
     if (dm.length) ex.push([thuong(t('mau_gio', 'Màu bánh: {ds}', {ds: dm.map(m => m.mau + (o.qty > 1 ? ' × ' + m.sl : '') + (m.gia ? ' (+' + T.tienVN(m.gia * m.sl) + ')' : '')).join(', ')}))]);
     return {i, o, ten: tenMonGio(o), phu: o.goi_y ? t('gy_dong_phu', 'Giao kèm cùng chuyến, mã {ma}', {ma: o.id})
@@ -1212,7 +1212,7 @@ export function taoKho(moiTruong) {
       const x = gom[a.id] || (gom[a.id] = {ten: a.n, sl: 0, p: a.p}); x.sl += o.qty;
     }));
     const them = Object.keys(gom).map(id => ({k: id, ten: gom[id].ten, sl: gom[id].sl, gia: T.tienVN(gom[id].p * gom[id].sl)}));
-    /* v730: mỗi màu bánh một dòng, như dòng món màu trên đơn. */
+    /* v731: mỗi màu bánh một dòng, như dòng món màu trên đơn. */
     S.CART.forEach(o => T.demMauDong(o, bangMau.value).forEach(m => {
       const x = them.find(y => y.k === m.ma);
       if (x) { x.sl += m.sl; x.gia = T.tienVN(m.gia * x.sl); }
@@ -1469,7 +1469,7 @@ export function taoKho(moiTruong) {
         const dc = T.chuDungCuNiaDia(o);
         o.chiec.forEach((c, j) => {
           const bits = [ten];
-          /* v730: màu của đúng chiếc này (kể cả màu gốc) để bếp không phải dò dòng món màu. */
+          /* v731: màu của đúng chiếc này (kể cả màu gốc) để bếp không phải dò dòng món màu. */
           const mc = T.mauChiec(bangMau.value, o, c);
           if (mc) bits.push(`màu bánh: ${mc.mau}`);
           /* v693: Panettone không có cờ nên không ghi gì về cờ; thiệp mùa vụ gọi đúng tên thiệp trong hộp. */
@@ -1846,7 +1846,7 @@ export function taoKho(moiTruong) {
     /* v681: giữ nguyên lời chúc, cờ, thiệp từng chiếc; giỏ bản trước thì chuyển sang từng chiếc. */
     return T.chiecTuDongCu({k: c.k, img: c.img, id: z.id, cm: z.cm, price: z.p, nguon: o.nguon === 'today' ? 'today' : 'order', qty: o.qty,
       wish: String(o.wish || '').slice(0, 60), adds, dung_cu: T.chuanDungCu(o.dung_cu), chiec: Array.isArray(o.chiec) ? o.chiec : undefined,
-      /* v730: Mua lại từ trang Thành viên gửi TÊN màu của đơn cũ theo cỡ bánh (mau_co); gắn vào
+      /* v731: Mua lại từ trang Thành viên gửi TÊN màu của đơn cũ theo cỡ bánh (mau_co); gắn vào
          từng chiếc khi bảng màu về (ganMauCho). mau_ten là dạng đã gắn theo dòng, còn chờ bảng màu. */
       ...(mauTen ? {mau_ten: mauTen.slice(0, 99).map(x => String(x || '').slice(0, 40))} : {})});
   }

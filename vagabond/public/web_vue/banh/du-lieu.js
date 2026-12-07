@@ -140,7 +140,7 @@ export const HUONG_SIZE = [
 
 /* Nến số BAPK00003..12 và phụ kiện mua thêm (nhóm BAPK Pancake). */
 export const NUMS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => ({n, id: 'BAPK000' + String(3 + n).padStart(2, '0'), ka: 'anh_nen_so_' + n, p: 17000, img: ANH_NEN_SO[n]}));
-/* v730: chấm màu của hàng Màu bánh, theo TÊN màu trong danh mục món (viết thường). Màu
+/* v731: chấm màu của hàng Màu bánh, theo TÊN màu trong danh mục món (viết thường). Màu
    chưa có ở đây vẫn chọn được, chỉ không có chấm. Danh sách màu và giá máy chủ trả. */
 export const MAU_BANH_HEX = {'xanh dương': '#5B9BD5', 'đỏ': '#D8342C', 'hồng': '#F2A7C3', 'xanh lá': '#6DBE7B', 'vàng': '#F4CF4E', 'đen': '#1A1A1A', 'tím': '#9B7FD1'};
 export const ADDONS = [

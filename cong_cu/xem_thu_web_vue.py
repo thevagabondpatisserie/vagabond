@@ -312,7 +312,7 @@ def tra_loi_get(phuong, q):
 	if phuong == 'con_tren_quay_web':
 		return QUAY
 	if phuong == 'cau_hinh_web':
-		# v730 (VGB_MAU=1): bảng màu bánh Candle như máy chủ trả, để chụp hàng Màu bánh.
+		# v731 (VGB_MAU=1): bảng màu bánh Candle như máy chủ trả, để chụp hàng Màu bánh.
 		return dict(CAU_HINH, mau_banh=MAU_BANH) if os.environ.get('VGB_MAU') == '1' else CAU_HINH
 	if phuong == 'phi_giao':
 		return {'ok': True, 'total_fee': 42000, 'distance': 5.2, 'diem_lay': 'Bep Vagabond', 'theo_gio': True}

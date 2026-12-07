@@ -9897,32 +9897,32 @@
     "nhom": "dat_banh",
     "mac_dinh": "Màu bánh {mau}"
   },
-  "bn730_mau": {
+  "bn731_mau": {
     "ten": "Biên nhận mới: màu bánh của từng chiếc ({mau})",
     "nhom": "bien_nhan",
     "mac_dinh": "Màu {mau}"
   },
-  "tv730_tai_tiem": {
+  "tv731_tai_tiem": {
     "ten": "Đơn bánh: tên đơn mua tại cửa hàng",
     "nhom": "thanh_vien",
     "mac_dinh": "Mua tại cửa hàng"
   },
-  "tv730_xem_them": {
+  "tv731_xem_them": {
     "ten": "Đơn bánh: nút xem đơn cũ hơn",
     "nhom": "thanh_vien",
     "mac_dinh": "Xem thêm đơn cũ hơn"
   },
-  "tv730_dang_tai": {
+  "tv731_dang_tai": {
     "ten": "Đơn bánh: chữ lúc đang tải đơn cũ hơn",
     "nhom": "thanh_vien",
     "mac_dinh": "Đang tải..."
   },
-  "tv730_them_loi": {
+  "tv731_them_loi": {
     "ten": "Đơn bánh: báo chưa tải được đơn cũ hơn",
     "nhom": "thanh_vien",
     "mac_dinh": "Chưa tải được đơn cũ hơn. Quý khách thử lại."
   },
-  "tv730_don_rong": {
+  "tv731_don_rong": {
     "ten": "Đơn bánh: khi chưa có đơn nào",
     "nhom": "thanh_vien",
     "mac_dinh": "Chưa có đơn nào để hiển thị."

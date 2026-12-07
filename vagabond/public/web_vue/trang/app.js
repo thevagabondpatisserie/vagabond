@@ -254,8 +254,8 @@ export function taoTrang(D, mt = {}) {
       : (c.loi_chuc ? chu('bn684_co', 'Cờ') + ': “' + c.loi_chuc + '”' : chu('bn684_co_trong', 'Cờ chưa ghi lời chúc'));
     const thiep = c.thiep === 'nho' ? chu('bn684_thiep_nho', 'Thiệp nhỏ')
       : (c.thiep === 'ep_kim' ? chu('bn684_thiep_ep_kim', 'Thiệp ép kim') : chu('bn684_khong_thiep', 'Không thiệp'));
-    /* v730: màu bánh khách chọn đứng đầu dòng của chiếc, bánh không có màu thì không hiện. */
-    const mau = c.mau ? chu('bn730_mau', 'Màu {mau}').replace('{mau}', c.mau) : '';
+    /* v731: màu bánh khách chọn đứng đầu dòng của chiếc, bánh không có màu thì không hiện. */
+    const mau = c.mau ? chu('bn731_mau', 'Màu {mau}').replace('{mau}', c.mau) : '';
     return [mau, co, thiep + (c.thiep && c.loi_thiep ? ': “' + c.loi_thiep + '”' : '')].filter(Boolean).join(' · ');
   }
   function chuTang(muc) {

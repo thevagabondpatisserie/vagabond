@@ -231,7 +231,7 @@ export function cartKey(o) {
 export function lineUnit(o) { return o.price + (o.adds || []).reduce((a, x) => a + x.p, 0); }
 export function cartCount(gio) { return gio.reduce((a, x) => a + x.qty, 0); }
 /* v681: tiền một dòng giỏ gồm thiệp ép kim của từng chiếc (giá máy chủ trả, cau_hinh_web). */
-/* v730: cộng phụ phí màu bánh của từng chiếc (bảng màu máy chủ trả, cau_hinh_web). */
+/* v731: cộng phụ phí màu bánh của từng chiếc (bảng màu máy chủ trả, cau_hinh_web). */
 export function tienDong(o, giaThiep = 0, bangMau = null) { return lineUnit(o) * o.qty + soEpKim(o) * (Number(giaThiep) || 0) + tienMau(o, bangMau); }
 export function cartTotal(gio, giaThiep = 0, bangMau = null) { return gio.reduce((a, x) => a + tienDong(x, giaThiep, bangMau), 0); }
 
@@ -284,11 +284,11 @@ export function dongBoChiec(o, taoId = taoIdChiec) {
   });
   return o;
 }
-/* ---------------- Màu bánh (v730, anh Việt duyệt plan 07/12/2026) ----------------
+/* ---------------- Màu bánh (v731, anh Việt duyệt plan 07/12/2026) ----------------
    Bánh Candle chọn màu theo TỪNG CHIẾC. bang là bảng máy chủ trả (cau_hinh_web.mau_banh):
    {mã bánh: [{ma, mau, gia}]}, phần tử đầu là màu gốc 0 đ. Chiếc giữ MÃ món màu ở c.mau;
    để trống hoặc mã không thuộc bảng của bánh thì tính màu gốc (máy chủ chốt cùng luật,
-   mau_banh.chot; ca thu_mau_banh_730 chạy cùng bộ số). */
+   mau_banh.chot; ca thu_mau_banh_731 chạy cùng bộ số). */
 export function mauCuaDong(bang, o) {
   const ds = bang && o ? bang[o.id] : null;
   return laDongBanh(o) && Array.isArray(ds) && ds.length ? ds : [];
@@ -460,7 +460,7 @@ export function hangGui(gio, dc, rieng, bangMau) {
     /* v681: thiệp ép kim TÍNH LẠI TỪ ĐẦU theo số chiếc đang chọn, không cộng dồn. */
     const ek = soEpKim(o);
     if (ek) qty[MA_THIEP_EP_KIM] = (qty[MA_THIEP_EP_KIM] || 0) + ek;
-    /* v730: mỗi chiếc Candle một dòng món màu (kể cả màu gốc 0 đ), tính lại từ đầu. */
+    /* v731: mỗi chiếc Candle một dòng món màu (kể cả màu gốc 0 đ), tính lại từ đầu. */
     demMauDong(o, bangMau).forEach(m => { qty[m.ma] = (qty[m.ma] || 0) + m.sl; });
   });
   if (gio.length) {

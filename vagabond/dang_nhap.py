@@ -233,7 +233,7 @@ def _don_pancake(c, k, sdt_noi_dia, gioi_han=30, bao_loi=False):
 		ra.append(
 			{
 				"ma_don": str(o.get("id") or o.get("system_id") or ""),
-				# v730: số đơn nhân viên và khách nhìn thấy, cùng cách lấy với hoá đơn
+				# v731: số đơn nhân viên và khách nhìn thấy, cùng cách lấy với hoá đơn
 				# (ban_hang._upsert_hoa_don) để lịch sử thành viên ghép đúng hoá đơn.
 				"ma_hien": str(o.get("display_id") or o.get("id") or ""),
 				"luc_tao": o.get("inserted_at") or "",

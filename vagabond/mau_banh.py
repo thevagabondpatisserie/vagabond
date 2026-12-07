@@ -1,4 +1,4 @@
-"""v730 (anh Việt duyệt plan 07/12/2026): khách chọn MÀU BÁNH cho bánh Candle trên web.
+"""v731 (anh Việt duyệt plan 07/12/2026): khách chọn MÀU BÁNH cho bánh Candle trên web.
 
 Danh mục món đã có sẵn mỗi màu, mỗi cỡ một món "Chọn bánh màu <màu>, Size <cỡ> cm"
 (nhóm Topping cho món bánh), Sales vẫn thêm thành một dòng riêng dưới bánh Candle.

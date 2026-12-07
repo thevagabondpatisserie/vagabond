@@ -670,7 +670,7 @@ def cau_hinh_web():
 		# v681: giá hiện hành của thiệp ép kim (món BAPK00002 trên ERPNext). Trang
 		# khách chỉ hiện số này; tiền thật máy chủ tính lại ở tao_don.
 		"gia_thiep_ep_kim": gia_thiep_ep_kim(),
-		# v730: bảng màu bánh theo mã bánh (bánh Candle), đọc từ danh mục món. Trang
+		# v731: bảng màu bánh theo mã bánh (bánh Candle), đọc từ danh mục món. Trang
 		# khách chỉ hiện; dòng món màu và tiền thật máy chủ chốt lại ở tao_don.
 		"mau_banh": _mau_banh_web(),
 	}

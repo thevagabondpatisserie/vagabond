@@ -1,11 +1,11 @@
-"""Lịch sử đơn của thành viên trên trang /thanh-vien (v730).
+"""Lịch sử đơn của thành viên trên trang /thanh-vien (v731).
 
-Trước v730 trang hỏi thẳng Pancake "tìm theo số điện thoại", chỉ lấy 30 kết quả
+Trước v731 trang hỏi thẳng Pancake "tìm theo số điện thoại", chỉ lấy 30 kết quả
 của trang đầu: khách mua nhiều thì đơn mới rơi ra ngoài, đơn mua tại tiệm không
 bao giờ hiện (anh Việt báo 07/12/2026: hồ sơ có hoá đơn tới cuối tháng 11 mà
 trang dừng ở giữa tháng 9).
 
-Từ v730:
+Từ v731:
   - nguồn chính là HOÁ ĐƠN BÁN của đúng khách đó trên hệ thống (đơn online lẫn
     mua tại tiệm), mới nhất ở trên, mỗi trang TRANG dòng, có "Xem thêm";
   - Pancake chỉ còn bổ sung trạng thái giao cho đơn online và đưa lên đơn vừa
@@ -232,7 +232,7 @@ def _gan_anh(don):
 	for o in don:
 		for m in o["mon"]:
 			m["hinh"] = anh.get(m["ma"], "") or m.get("hinh") or ""
-			# Dòng "Chọn bánh màu ..." (v730): đánh dấu [tên màu, cỡ] để nút Mua lại
+			# Dòng "Chọn bánh màu ..." (v731): đánh dấu [tên màu, cỡ] để nút Mua lại
 			# chọn lại đúng màu, trang khách không tự đọc tên món.
 			mau = mau_banh.tach_mon_mau(m.get("ten"))
 			if mau:
