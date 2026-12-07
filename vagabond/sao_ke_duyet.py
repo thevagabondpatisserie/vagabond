@@ -32,6 +32,24 @@ JE = "Journal Entry"
 PE = "Payment Entry"
 TOI_DA_LOAT = 50
 
+# Phiếu nạp lập từ sao kê nhớ phiếu thanh toán hợp đồng nó đã cộng tiền vào (Codex #670 vòng 3):
+# huỷ phiếu nạp thì máy trừ đúng số đó ra khỏi phiếu, đưa về Chờ thu để ghi lại cho đúng.
+O_PHIEU_HD = "vgb_phieu_thu_hd"
+TRUONG_MOI = {
+	PE: [
+		{
+			"fieldname": O_PHIEU_HD,
+			"label": "Phiếu thanh toán hợp đồng",
+			"fieldtype": "Link",
+			"options": "Vagabond Thu Hop Dong",
+			"insert_after": "vgb_ma_lan_nap",
+			"read_only": 1,
+			"no_copy": 1,
+			"description": "Máy ghi. Phiếu nạp này đã cộng tiền vào phiếu thanh toán hợp đồng nào; huỷ phiếu nạp thì máy trừ lại.",
+		},
+	],
+}
+
 
 def _tien_vn(x):
 	return "{:,.0f}".format(flt(x)).replace(",", ".")
@@ -331,6 +349,8 @@ def _ghi_tra_truoc(giao_dich, khach, anh, phieu_hd):
 	pe.set(tt.CO, 1)
 	pe.set(tt.O_NGUON, ng["ma"])
 	pe.set(tt.O_MA_LAN, _ma_lan_sk(g))
+	if p:
+		pe.set(O_PHIEU_HD, p.name)
 	pe.remarks = ("Khách %s trả trước %s đ, chuyển khoản vào tài khoản công ty, sao kê %s.%s" % (
 		khach, _tien_vn(tien), g.reference_number or g.name,
 		(" Phiếu thanh toán hợp đồng %s." % phieu_hd) if p else ""))[:1000]
@@ -366,6 +386,38 @@ def _ghi_tra_truoc(giao_dich, khach, anh, phieu_hd):
 	return {"ok": 1, "ma": pe.name,
 		"loi_nhan": "Đã ghi sổ phiếu nạp trả trước %s cho khách %s, %s đ, và gắn dòng sao kê.%s" % (
 			pe.name, khach, _tien_vn(tien), (" Phiếu %s chuyển %s." % (p.name, thd.NHAN_TT.get(p.trang_thai, p.trang_thai))) if p else "")}
+
+
+def da_thu_sau_huy(da_thu, tien, so_tien, tt_cu, tt_cho, tt_da_thu):
+	"""Phép thuần: số đã thu và trạng thái phiếu thanh toán hợp đồng sau khi huỷ phiếu nạp `tien`.
+	Không xuống dưới 0. Phiếu đã huỷ giữ trạng thái huỷ."""
+	con = max(0.0, flt(da_thu) - flt(tien))
+	if tt_cu not in (tt_cho, tt_da_thu):
+		return con, tt_cu
+	return con, (tt_da_thu if con >= flt(so_tien) - 1 and con > 0 else tt_cho)
+
+
+def khi_huy_phieu_nap(doc, method=None):
+	"""Payment Entry on_cancel: phiếu nạp lập từ sao kê có kèm phiếu thanh toán hợp đồng thì trừ lại
+	đúng số tiền đã cộng vào phiếu đó, dưới khoá phiếu."""
+	ma = doc.get(O_PHIEU_HD)
+	if not ma:
+		return
+	from vagabond import thu_hop_dong as thd
+	if not frappe.db.get_value(thd.DT, ma, "name", for_update=True):
+		return
+	p = frappe.get_doc(thd.DT, ma)
+	tien = flt(doc.paid_amount)
+	moi, tt_moi = da_thu_sau_huy(p.da_thu, tien, p.so_tien, p.trang_thai, thd.TT_CHO, thd.TT_DA_THU)
+	p.da_thu = moi
+	p.trang_thai = tt_moi
+	if moi <= 0:
+		p.ma_giao_dich = ""
+		p.ngay_thu = None
+	p.flags.ignore_permissions = True
+	p.save(ignore_permissions=True)
+	p.add_comment("Comment", "Huỷ phiếu nạp %s: trừ lại %s đ, phiếu còn ghi đã thu %s đ, %s." % (
+		doc.name, _tien_vn(tien), _tien_vn(moi), thd.NHAN_TT.get(tt_moi, tt_moi)))
 
 
 @frappe.whitelist(methods=["POST"])

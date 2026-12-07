@@ -237,3 +237,40 @@ def _ben_131():
 	je = frappe.get_doc("Journal Entry", kq["ma"])
 	la("dòng 131 mang đúng khách", [(r.account, r.party_type, r.party, flt(r.credit_in_account_currency)) for r in je.accounts if r.account == tk131],
 		[(tk131, "Customer", kh, 1500000.0)])
+
+
+@ca("v729 bench (Codex #670 vòng 3): ghi tiền khách trả trước kèm phiếu hợp đồng, bỏ gắn, huỷ phiếu nạp thì phiếu hợp đồng về Chờ thu, đã thu 0; ghi lại đúng khách thì Đã thu lại; bản sao của phiếu nạp không mang phiếu hợp đồng; phiếu hợp đồng khác giữ nguyên")
+def _huy_phieu_nap():
+	a, b = _hai_tk()
+	with _DongBo([a], [a, b]):
+		kh = _khach()
+		ph = _phieu_hd(kh, 18000000)
+		ph_khac = _phieu_hd(kh, 7000000)
+		g = _sao_ke(a, vao=18000000, noi_dung="TT KIEM THAT 729 DEPOSIT CAKES HUY PHIEU")
+		kq = skd.ghi_tra_truoc(g.name, kh, ANH, ph)
+		_DA_TAO.append(("Payment Entry", kq["ma"]))
+		pe = frappe.get_doc("Payment Entry", kq["ma"])
+		la("phiếu nạp nhớ phiếu hợp đồng", pe.get(skd.O_PHIEU_HD), ph)
+		la("phiếu hợp đồng Đã thu", (frappe.db.get_value(thd.DT, ph, "trang_thai"), flt(frappe.db.get_value(thd.DT, ph, "da_thu"))), (thd.TT_DA_THU, 18000000.0))
+		dung("bản sao phiếu nạp không mang phiếu hợp đồng", not frappe.copy_doc(pe).get(skd.O_PHIEU_HD))
+
+		bt = frappe.get_doc("Bank Transaction", g.name)
+		for r in list(bt.payment_entries):
+			if r.payment_entry == pe.name:
+				bt.remove_payment_entry(r)
+		bt.flags.ignore_permissions = True
+		bt.save(ignore_permissions=True)
+		pe.reload()
+		pe.flags.ignore_permissions = True
+		pe.cancel()
+		p = frappe.get_doc(thd.DT, ph)
+		la("huỷ phiếu nạp: phiếu hợp đồng về Chờ thu, đã thu 0, xoá mã giao dịch", (p.trang_thai, flt(p.da_thu), p.ma_giao_dich or "", p.ngay_thu), (thd.TT_CHO, 0.0, "", None))
+		la("sổ cái phiếu nạp đã huỷ", _so_cai_pe(pe.name), [])
+		la("phiếu hợp đồng khác giữ nguyên", (frappe.db.get_value(thd.DT, ph_khac, "trang_thai"), flt(frappe.db.get_value(thd.DT, ph_khac, "da_thu"))), (thd.TT_CHO, 0.0))
+
+		lai = skd.ghi_tra_truoc(g.name, kh, ANH, ph)
+		_DA_TAO.append(("Payment Entry", lai["ma"]))
+		dung("ghi lại sau huỷ lập phiếu mới", lai["ma"] != pe.name and not lai.get("da_lam_roi"))
+		p = frappe.get_doc(thd.DT, ph)
+		la("ghi lại: phiếu hợp đồng Đã thu đúng một lần tiền", (p.trang_thai, flt(p.da_thu)), (thd.TT_DA_THU, 18000000.0))
+		la("dòng sao kê gắn phiếu mới", _gan(g), (0.0, [("Payment Entry", lai["ma"], 18000000.0)]))

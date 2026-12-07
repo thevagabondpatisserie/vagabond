@@ -124,3 +124,16 @@ def _loai_ben():
 	from vagabond import but_toan as BT
 
 	la("ba loại", [BT.loai_ben(k) for k in ("Receivable", "Payable", "Bank", "", None)], ["Customer", "Supplier", "", "", ""])
+
+
+@ca("v729 Codex #670 vòng 3: huỷ phiếu nạp trừ lại phiếu thanh toán hợp đồng: Đã thu về Chờ thu, thu một phần còn phần cũ, không xuống dưới 0, phiếu đã huỷ giữ Đã huỷ (sao_ke_duyet.da_thu_sau_huy)")
+def _huy_phieu_nap():
+	from vagabond import sao_ke_duyet as SKD
+
+	f = lambda *a: SKD.da_thu_sau_huy(*a, "Cho thu", "Da thu")
+	la("đã thu đủ rồi huỷ", f(25000000, 25000000, 25000000, "Da thu"), (0.0, "Cho thu"))
+	la("hai lần thu, huỷ một", f(25000000, 10000000, 25000000, "Da thu"), (15000000.0, "Cho thu"))
+	la("huỷ lớn hơn số đã thu", f(5000000, 10000000, 25000000, "Cho thu"), (0.0, "Cho thu"))
+	la("còn đủ sau huỷ (thu dư trước đó)", f(30000000, 5000000, 25000000, "Da thu"), (25000000.0, "Da thu"))
+	la("phiếu đã huỷ giữ nguyên trạng thái", f(25000000, 25000000, 25000000, "Huy"), (0.0, "Huy"))
+	la("phiếu 0 đồng không thành Đã thu", f(0, 0, 0, "Cho thu"), (0.0, "Cho thu"))

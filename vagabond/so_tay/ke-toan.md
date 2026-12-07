@@ -710,8 +710,9 @@ Khách chuyển cọc vào tài khoản công ty khi chưa có hoá đơn.
 
 **Lưu ý**
 - Không xuất hoá đơn lúc này. Ngày giao bánh, hoá đơn trừ vào số dư trả trước của khách (chip Số dư trả trước).
-- Phiếu nạp hiện trong Số dư trả trước của khách như phiếu nạp lập ở quầy.
-- Bấm lại khi đã ghi thì máy trả đúng phiếu cũ, không lập thêm.
+- Ghi nhầm: bỏ gắn sao kê, huỷ phiếu nạp (phiếu hợp đồng tự về Chờ thu) rồi ghi lại.
+- Phiếu nạp hiện trong Số dư trả trước như phiếu lập ở quầy.
+- Bấm lại khi đã ghi: máy trả phiếu cũ, không lập thêm.
 
 ## Đối chiếu hoá đơn mua với phiếu nhập kho và ghi sổ
 Từ khoá: đối chiếu hoá đơn mua, đối chiếu mua, nối phiếu nhập kho, khớp và ghi sổ, ghi sổ hoá đơn mua, purchase invoice, 3-way match, lệch tiền, hoá đơn nháp, 3311, 632
