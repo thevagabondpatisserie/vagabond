@@ -533,4 +533,5 @@ vagabond.patches.v727_tin_tai_xe_huy
 vagabond.patches.dong_bo_cau_truc #v728
 vagabond.patches.dong_bo_cau_truc #v731
 vagabond.patches.dong_bo_cau_truc #v732
+vagabond.patches.dong_bo_cau_truc #v733
 vagabond.patches.dong_bo_cau_truc #v734

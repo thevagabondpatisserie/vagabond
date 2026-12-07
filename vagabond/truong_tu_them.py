@@ -256,6 +256,11 @@ def dung():
 	from vagabond import tra_truoc_khach
 
 	_dung_nhom(tra_truoc_khach.TRUONG_MOI, "tra_truoc_khach")
+	# v729: Payment Entry nhớ phiếu thanh toán hợp đồng (ghi tiền khách trả trước từ sao kê).
+	# Sau tra_truoc_khach vì ô chèn sau ô Mã lần gửi phiếu nạp.
+	from vagabond import sao_ke_duyet
+
+	_dung_nhom(sao_ke_duyet.TRUONG_MOI, "sao_ke_duyet")
 	# v630: đơn thiết kế riêng trên web (mã đơn, cọc, bảng kê trên phiếu đặt;
 	# dòng sao kê đã chiếm trên phiếu thu). Sau dat_banh vì neo vào vgb_phieu_dat.
 	from vagabond import thiet_ke_rieng

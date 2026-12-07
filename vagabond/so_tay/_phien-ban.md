@@ -16,6 +16,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Trang Thành viên, Đặt bàn, Ứng tuyển: giao diện theo trang chủ
 - Web đặt bánh: khách chọn màu bánh Candle
 
+## v733
+- Duyệt bút toán máy soạn cho tiền đối tác về
+- Ghi tiền khách trả trước (cọc) từ sao kê
+- Lập bút toán tay theo định khoản mẫu
+
 ## v732
 - Đề xuất món mới và Kế toán tạo mã
 
