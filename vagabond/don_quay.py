@@ -306,6 +306,37 @@ def so_da_doi(kq, raw):
 	return (not kq.get("tu_lay")) and so(raw.get("phi_da_xem")) != kq.get("phi")
 
 
+# v727 (Felix 07/12/2026): khách xin hoá đơn công ty ngay trên form Đặt giao, thay vì ghi tay
+# vào Ghi chú cho quầy. Kiểm ở CỬA NHẬP bằng đúng luật của phiếu quầy (ban_hang.tao_don_tay):
+# mã số thuế 10, 12, 13 số; có mã thì phải có tên riêng (không chỉ "Công ty TNHH"); email đúng
+# dạng m-invoice nhận. Lỗi trả về câu cho khách, không để quầy xác nhận rồi mới vấp.
+def doc_hoa_don(hd):
+	"""(thông tin hoá đơn đã chuẩn hoá hoặc None, câu lỗi hoặc ""). THUẦN.
+
+	hd là khối khách gửi: {tax_code, name, address, email}. Không gửi, hay gửi rỗng, là
+	khách không xin hoá đơn công ty (None, "")."""
+	from vagabond import hoa_don_vat
+
+	if not isinstance(hd, dict):
+		return None, ""
+	raw = str(hd.get("tax_code") or "").strip()
+	ten = re.sub(r"\s+", " ", str(hd.get("name") or "")).strip()[:200]
+	dia_chi = re.sub(r"\s+", " ", str(hd.get("address") or "")).strip()[:300]
+	email = str(hd.get("email") or "").strip()[:140]
+	if not (raw or ten or dia_chi or email):
+		return None, ""
+	mst = hoa_don_vat.chuan_mst(raw)
+	if not mst:
+		return None, "Mã số thuế phải là 10 số, 12 số nếu là hộ kinh doanh, hoặc 13 số nếu là chi nhánh."
+	if hoa_don_vat.thieu_ten_rieng(ten):
+		return None, "Quý khách điền đủ tên công ty để xuất hoá đơn."
+	if email:
+		loi = hoa_don_vat.loi_email_hd(email)
+		if loi:
+			return None, "Email nhận hoá đơn chưa đúng: " + loi
+	return {"tax_code": mst, "name": ten, "address": dia_chi, "email": email}, ""
+
+
 def tong_phai_thu(r, snap):
 	"""Tổng khách đã được báo và đã trả cho đơn: tiền món - giảm + phí giao. THUẦN."""
 	uu = (snap or {}).get("uu_dai") or {}
@@ -331,6 +362,10 @@ def the_don(r, snap, anh=None):
 		"hen": int(r.get("vgb_hen_phut") or 0), "ghi_chu": (snap or {}).get("ghi_chu") or "",
 		"gsm_link": r.get("vgb_gsm_link") or "", "bill": r.get("vgb_bill_quay") or "",
 		"can_hoan": 1 if r.get("vgb_can_hoan") else 0, "ly_do": r.get("vgb_ly_do_quay") or "",
+		# v727: khách xin hoá đơn công ty (tên, mã số thuế) để quầy biết trước khi chốt phiếu.
+		"xhd": ({"ten": ((snap or {}).get("hoa_don") or {}).get("name") or "",
+			"mst": ((snap or {}).get("hoa_don") or {}).get("tax_code") or ""}
+			if ((snap or {}).get("hoa_don") or {}).get("tax_code") else None),
 	}
 
 
@@ -342,6 +377,9 @@ def soan_tin_moi(ten, ten_diem, r, snap, link):
 		("Tự lấy tại quầy" if r.get("tu_lay") else "Giao tới: %s" % ((snap or {}).get("dia_chi") or "")),
 		"Món: %s" % (mon or "xem trên app"),
 		"Khách đã trả online. Xác nhận hoặc từ chối trong 5 phút."]
+	if ((snap or {}).get("hoa_don") or {}).get("tax_code"):
+		# v727: khách xin hoá đơn công ty; phiếu tạm tính lúc Xác nhận đã mang sẵn thông tin.
+		dong.insert(3, "Khách xin xuất hoá đơn công ty (đã điền trên web).")
 	if link:
 		dong.append(link)
 	return "Đơn giao mới %s · %s" % (ten, ten_diem), dong
@@ -602,6 +640,9 @@ def tao_don(don=None):
 	sdt = re.sub(r"\D", "", str(raw.get("dien_thoai") or ""))
 	if not ten or len(sdt) < 9:
 		return {"ok": 0, "cau": "Quý khách điền tên và số điện thoại."}
+	hoa_don, loi_hd = doc_hoa_don(raw.get("hoa_don"))
+	if loi_hd:
+		return {"ok": 0, "cau": loi_hd}
 	d = _diem_giao(raw.get("diem"))
 	if not d:
 		return {"ok": 0, "cau": "Quầy này chưa nhận đơn giao. Quý khách chọn quầy khác."}
@@ -672,7 +713,7 @@ def tao_don(don=None):
 			"dia_chi": kq["dia_chi"] if not kq["tu_lay"] else (d.get("dia_chi") or ""),
 			"diem_lay_ten": (d.get("ten_ngan") or d["ten"]) if kq["tu_lay"] else "",
 			"ngay_nhan": "", "ghi_chu": str(raw.get("ghi_chu") or "").strip()[:300], "ghi_chu_in": "", "the": [],
-			"hoa_don": None, "thanh_toan": pt, "gioi_thieu_sdt": "", "phi": phi, "thieu_gia": [],
+			"hoa_don": hoa_don, "thanh_toan": pt, "gioi_thieu_sdt": "", "phi": phi, "thieu_gia": [],
 			"uu_dai": {"ma": kq["ma"], "giam": kq["giam"], "ap": kq["uu"].get("ap") or []} if kq["giam"] else None,
 			"weborder": {"diem": d["ma"], "ten_diem": d.get("ten_ngan") or d["ten"],
 				"dong": [dict(x, tc_chu=goi_mon_ban.mo_ta_tc(goi_mon_ban.tc_hien(x))) for x in kq["dong"]],
@@ -860,6 +901,16 @@ def _mot_luot(ma, ham, *args):
 		_nha(ten_khoa)
 
 
+def _xhd_phieu(snap):
+	"""Bốn ô hoá đơn công ty cho ban_hang.tao_don_tay từ khối khách đã gửi. Kiểm lại bằng đúng
+	doc_hoa_don: đơn lập trước khi luật đổi mà nay không hợp lệ thì phiếu để trống, kế toán điền
+	như đơn quầy thường, chứ không chặn quầy xác nhận đơn khách đã trả."""
+	hd, loi = doc_hoa_don((snap or {}).get("hoa_don"))
+	if not hd:
+		return {}
+	return {"xhd_ten": hd["name"], "xhd_mst": hd["tax_code"], "xhd_dia_chi": hd["address"], "xhd_email": hd["email"]}
+
+
 def _xac_nhan_trong_khoa(ma, phut):
 	from frappe.utils import now_datetime
 
@@ -893,7 +944,9 @@ def _xac_nhan_trong_khoa(ma, phut):
 			nguon=_nguon_bill(d), quay=d["ma"], ma_don=goi_mon_ban.ma_bill_moi(d["ma"], sr.choice),
 			ten_khach=r.get("ho_ten") or "Khách đặt web", dien_thoai=r.get("dien_thoai") or "",
 			items=goi_mon_ban.dong_hoa_don(dong), tam_tinh=1, so_ban=("Web " + str(ma))[-12:], ghi_chu=gc,
-			giam_gia=int(uu.get("giam") or 0), phi_ship=int(phi.get("phi_khach") or 0))
+			giam_gia=int(uu.get("giam") or 0), phi_ship=int(phi.get("phi_khach") or 0),
+			# v727: khách đã điền hoá đơn công ty trên web (kiểm ở tao_don): thu ngân không gõ lại.
+			**_xhd_phieu(snap))
 	finally:
 		frappe.flags.vgb_gia_chot = False
 		frappe.flags.vgb_nguon_luat = None

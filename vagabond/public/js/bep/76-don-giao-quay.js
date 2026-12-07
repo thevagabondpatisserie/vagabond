@@ -101,6 +101,10 @@ function dqThe(x) {
     ' · <a href="tel:' + h(x.sdt) + '" style="color:#0B7C93">' + h(x.sdt) + '</a> · đặt lúc ' + h(String(x.luc).slice(11, 16)) +
     (x.hen ? ' · hẹn ' + x.hen + ' phút' : '') + '</div>' + mon +
     (x.ghi_chu ? '<div style="font-size:13px;color:#93370d;background:#fef0c7;border-radius:8px;padding:6px 9px;margin-top:6px">' + h(x.ghi_chu) + '</div>' : '') +
+    /* v727 (Felix 07/12/2026): khách xin hoá đơn công ty trên web; phiếu tạm tính đã mang sẵn. */
+    (x.xhd ? '<div data-dqxhd="1" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;line-height:1.45;margin-top:6px">' +
+      '<span style="flex:none;background:#E4F9FD;color:#0B7C93;font-weight:700;font-size:13px;border-radius:999px;padding:4px 10px">Xuất HĐ công ty</span>' +
+      '<span style="min-width:0;overflow-wrap:anywhere">' + h(x.xhd.ten) + ' · MST ' + h(x.xhd.mst) + '</span></div>' : '') +
     '<div style="font-size:13.5px;margin-top:8px;line-height:1.5">Đã trả ' + dqTien(x.da_thu) + ' qua ' + h(x.cach_thu || 'chuyển khoản') +
     (x.tu_lay ? '' : ' · phí giao ' + (x.mien_phi ? 'miễn phí' : dqTien(x.phi))) + (x.giam ? ' · giảm ' + dqTien(x.giam) : '') + '</div>' +
     (x.gsm_link ? '<div style="margin-top:6px"><a href="' + h(x.gsm_link) + '" target="_blank" rel="noopener" style="color:#0B7C93;font-weight:700;font-size:14px;display:inline-flex;align-items:center;min-height:44px">Theo dõi tài xế ↗</a></div>' : '') +

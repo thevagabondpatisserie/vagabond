@@ -60,6 +60,8 @@ function tim(n, dk, ra = []) { if (!n || !n.con) return ra; if (n.the && dk(n)) 
 const theoId = (goc, i) => tim(goc, n => n.props.id === i)[0];
 const cho = async () => { for (let i = 0; i < 5; i++) { await nextTick(); await new Promise(r => setTimeout(r, 0)); } };
 function go(n, gt) { n.value = gt; (n.nghe.input || []).forEach(f => f({target: n})); }
+/* Gõ vào ô có @input: v-model nghe qua addEventListener, @input là thuộc tính onInput. */
+function goVa(n, gt) { go(n, gt); if (n.props.onInput) n.props.onInput({target: n}); }
 const bam = async n => { dung('có nút để bấm', n); n.props.onClick(); await cho(); };
 
 /* v-model của Vue hỏi document.activeElement lúc cập nhật ô; trình duyệt nào
@@ -99,7 +101,7 @@ function moiTruong({xemGia = th => ({ok: 1, tien_hang: 125000, giam: 0, phi: 220
     ngauNhien: n => Array.from({length: n}, () => 7)
   };
   const chayHen = async () => { await nextTick(); const ds = hen.splice(0); for (const x of ds) await x.f(); await cho(); };
-  return {mt, vet, chayHen, mang};
+  return {mt, vet, chayHen, mang, hen};
 }
 
 async function moTrang(o = {}) {
@@ -146,7 +148,8 @@ await ca('Đặt giao: + hai món, mở giỏ hỏi giá máy chủ, gõ tên s�
   await cho();
   await kho.goiBan.xemGiaWeb(true); await cho();
   dung('dòng phí giao', chu(theoId(goc, 'gbGio')).includes('22.000'));
-  await bam(tim(theoId(goc, 'gbGio'), n => n.the === 'button' && n.props.role === 'checkbox')[0]);
+  /* v727: giỏ có thêm ô tích Xuất hoá đơn cho công ty, nên bấm đúng ô đồng ý theo id. */
+  await bam(theoId(goc, 'gbWebDongY'));
   await bam(theoId(goc, 'gbDatWeb'));
   const gui = vet.filter(x => x[1] === 'vagabond.don_quay.tao_don');
   la('gửi một lần', gui.length, 1);
@@ -226,6 +229,63 @@ await ca('v670 combo cho đơn giao: chỉ combo máy chủ cho bán Giao (cờ 
   await kho.goiBan.datWeb(); await cho();
   const gui = vet.filter(x => x[1] === 'vagabond.don_quay.tao_don');
   la('gửi đúng mã combo', JSON.parse(gui[0][2].don).mon.map(x => [x.ma, x.sl]), [['KMCB0001', 1]]);
+});
+
+/* ---------- v727 (Felix 07/12/2026): xuất hoá đơn công ty ngay trên form Đặt giao ---------- */
+await ca('v727 hoá đơn công ty: chưa tích thì không có ô và gửi hoa_don null; tích, gõ mã số thuế thì tra tên địa chỉ, gửi đủ bốn ô; mã sai độ dài hay thiếu tên công ty thì không gửi', async () => {
+  const {goc, kho, vet, chayHen, mang} = await moTrang();
+  mang['vagabond.api.tra_mst'] = th => (th.mst === '0100000000' ? {ok: 1, ten: 'CÔNG TY TNHH MẪU', dia_chi: '1 Đường Mẫu, TP HCM'} : {ok: 0});
+  const G = kho.goiBan.G;
+  await bam(nutThem(goc).find(n => n.props['data-them'] === 'BAWC00115'));
+  await bam(theoId(goc, 'gbXemGio'));
+  dung('có ô tích Xuất hoá đơn cho công ty', chu(theoId(goc, 'gbWebVat')).includes('Xuất hoá đơn cho công ty'));
+  dung('chưa tích: không có khối ô', !theoId(goc, 'gbWebVatKhoi'));
+  G.web.ten = 'Lan'; G.web.sdt = '0909123456'; G.web.tuLay = true; G.web.dongY = true;
+  await kho.goiBan.xemGiaWeb(true);
+  await kho.goiBan.datWeb(); await cho();
+  let gui = vet.filter(x => x[1] === 'vagabond.don_quay.tao_don');
+  la('không tích: hoa_don null', JSON.parse(gui[0][2].don).hoa_don, null);
+  /* Đơn mới: tích, gõ mã sai độ dài. */
+  await bam(nutThem(goc).find(n => n.props['data-them'] === 'BAWC00115'));
+  G.web.dongY = true;
+  await bam(theoId(goc, 'gbWebVat'));
+  dung('tích: hiện khối ô', !!theoId(goc, 'gbWebVatKhoi'));
+  goVa(theoId(goc, 'gb-web-mst'), '01000'); await cho();
+  la('mã 5 số: báo sai độ dài, lớp đỏ', [chu(theoId(goc, 'gbWebMstBao')).includes('10 số'), theoId(goc, 'gbWebMstBao').props.class], [true, 'hint do']);
+  await kho.goiBan.xemGiaWeb(true);
+  await kho.goiBan.datWeb(); await cho();
+  la('mã sai: không gửi', vet.filter(x => x[1] === 'vagabond.don_quay.tao_don').length, 1);
+  dung('câu lỗi mã số thuế', G.web.loi.includes('Mã số thuế'));
+  /* Gõ đủ (kèm dấu cách, gạch): máy bỏ ký tự lạ rồi tra. */
+  goVa(theoId(goc, 'gb-web-mst'), '0100 000 000'); await cho(); await chayHen();
+  la('tra xong: tự điền tên, địa chỉ, báo đã tìm thấy', [G.web.mst, G.web.cty, G.web.dcCty, chu(theoId(goc, 'gbWebMstBao')).includes('Đã tìm thấy'), theoId(goc, 'gbWebMstBao').props.class],
+    ['0100000000', 'CÔNG TY TNHH MẪU', '1 Đường Mẫu, TP HCM', true, 'hint ok']);
+  G.web.cty = '  ';
+  await kho.goiBan.datWeb(); await cho();
+  la('thiếu tên công ty: không gửi', vet.filter(x => x[1] === 'vagabond.don_quay.tao_don').length, 1);
+  la('câu thiếu tên', G.web.loi, 'Quý khách điền tên công ty để xuất hoá đơn.');
+  go(theoId(goc, 'gb-web-cty'), 'Công ty TNHH Mẫu'); go(theoId(goc, 'gb-web-mail-cty'), ' ketoan@mau.vn '); await cho();
+  await kho.goiBan.datWeb(); await cho();
+  gui = vet.filter(x => x[1] === 'vagabond.don_quay.tao_don');
+  la('gửi đủ bốn ô (đã cắt khoảng trắng)', JSON.parse(gui[1][2].don).hoa_don,
+    {tax_code: '0100000000', name: 'Công ty TNHH Mẫu', address: '1 Đường Mẫu, TP HCM', email: 'ketoan@mau.vn'});
+});
+
+await ca('v727 tra mã số thuế: lượt tra cũ về muộn sau khi khách đã gõ mã khác thì không điền đè (H8 loại 8)', async () => {
+  const {kho, mang, hen} = await moTrang();
+  const G = kho.goiBan.G;
+  const cho2 = [];
+  mang['vagabond.api.tra_mst'] = th => new Promise(r => cho2.push({th, r}));
+  hen.splice(0);
+  G.web.vat = true; G.web.mst = '0100000000';
+  kho.goiBan.traMstWeb(); hen.shift().f();
+  G.web.mst = '0200000000';
+  kho.goiBan.traMstWeb(); hen.shift().f();
+  await cho();
+  la('hai lượt tra đúng hai mã', cho2.map(x => x.th.mst), ['0100000000', '0200000000']);
+  cho2[1].r({ok: 1, ten: 'CÔNG TY MỚI', dia_chi: 'B'}); await cho();
+  cho2[0].r({ok: 1, ten: 'CÔNG TY CŨ', dia_chi: 'A'}); await cho();
+  la('giữ kết quả mã mới', [G.web.cty, G.web.dcCty], ['CÔNG TY MỚI', 'B']);
 });
 
 console.log('\n' + dat + ' ca dat, ' + hong + ' ca hong');

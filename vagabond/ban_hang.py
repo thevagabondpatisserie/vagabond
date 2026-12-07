@@ -1390,15 +1390,11 @@ def _chuan_mst(s):
 	Bat duoc 12/08/2026 tren don HDB-2026-01520, chi nhanh ACV Long Thanh.
 
 	Tra chuoi rong neu khong phai 10, 12 hoac 13 so.
+
+	v727: than ham nam o hoa_don_vat.chuan_mst (phep thuan), dung chung voi don giao
+	cua quay tren web.
 	"""
-	so = re.sub(r"\D", "", str(s or ""))
-	if len(so) == 10:
-		return so
-	if len(so) == 12:
-		return so
-	if len(so) == 13:
-		return so[:10] + "-" + so[10:]
-	return ""
+	return hoa_don_vat.chuan_mst(s)
 
 
 def _so_hop_le(m):

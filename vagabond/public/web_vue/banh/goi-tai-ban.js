@@ -164,11 +164,26 @@ export const MAU_GOI_BAN_NOI = `
             <input id="gb-web-ma" maxlength="40" autocomplete="off" v-model="G.web.ma" @blur="gb.xemGiaWeb()"></div>
           <div class="fld"><label for="gb-web-ghi"><span>{{ t('goi_ban_ghi_chu','Ghi chú cho quầy') }}</span></label>
             <textarea id="gb-web-ghi" rows="2" maxlength="300" v-model="G.web.ghiChu"></textarea></div>
+          <!-- v727 (Felix 07/12/2026): hoá đơn công ty, cùng khối và cùng chữ với trang Đặt bánh. -->
+          <button type="button" class="chk" id="gbWebVat" :class="{on: G.web.vat}" role="checkbox" :aria-checked="G.web.vat ? 'true' : 'false'" aria-controls="gbWebVatKhoi" @click="G.web.vat=!G.web.vat"><span class="bx">{{ G.web.vat ? '✓' : '' }}</span>
+            <span class="tx"><span>{{ t('dat_banh_2b9cdf192','Xuất hoá đơn cho công ty') }}</span><small><span>{{ t('dat_banh_2f21d2762','Điền mã số thuế, hệ thống tự lấy tên và địa chỉ công ty') }}</span></small></span></button>
+          <div id="gbWebVatKhoi" v-if="G.web.vat">
+            <div class="fld"><label for="gb-web-mst"><span>{{ t('dat_banh_bf1686a9c','Mã số thuế') }}</span></label>
+              <input id="gb-web-mst" inputmode="numeric" maxlength="14" autocomplete="off" :placeholder="t('dat_banh_980763cf3','10 hoặc 13 số')" v-model="G.web.mst" @input="gb.traMstWeb()">
+              <div class="hint" id="gbWebMstBao" :class="G.web.mstLoai">{{ G.web.mstBao || t('dat_banh_e90c92c6b','Gõ đủ mã số thuế, hệ thống sẽ tra tên công ty.') }}</div></div>
+            <div class="fld"><label for="gb-web-cty"><span>{{ t('dat_banh_24db39d3b','Tên công ty') }}</span></label>
+              <input id="gb-web-cty" maxlength="200" autocomplete="organization" :placeholder="t('dat_banh_e22f738f9','Tự điền sau khi tra mã số thuế')" v-model="G.web.cty"></div>
+            <div class="fld"><label for="gb-web-dc-cty"><span>{{ t('dat_banh_8f0343ae6','Địa chỉ trên hoá đơn') }}</span></label>
+              <input id="gb-web-dc-cty" maxlength="300" autocomplete="off" :placeholder="t('dat_banh_e22f738f9','Tự điền sau khi tra mã số thuế')" v-model="G.web.dcCty"></div>
+            <div class="fld"><label for="gb-web-mail-cty"><span>{{ t('dat_banh_36311276d','Email nhận hoá đơn') }}</span></label>
+              <input id="gb-web-mail-cty" type="email" inputmode="email" maxlength="140" autocomplete="email" :placeholder="t('dat_banh_0995a8a86','ketoan@congty.vn')" v-model="G.web.mailCty"></div>
+            <div class="hint"><span>{{ t('dat_banh_f10e63e4f','Tên và địa chỉ lấy từ dữ liệu của Cục Thuế. Quý khách sửa lại được nếu công ty vừa đổi thông tin.') }}</span></div>
+          </div>
           <div class="gb-web-pt" role="group" :aria-label="t('web_giao_thanh_toan','Thanh toán')">
             <button v-for="p in ptWeb" :key="p.k" type="button" class="pick" :class="{on: G.web.pt===p.k}" :aria-pressed="String(G.web.pt===p.k)" @click="G.web.pt=p.k"><b>{{ t(p.kn, p.n) }}</b><span>{{ t(p.kd, p.d) }}</span></button>
           </div>
           <p class="gb-phu">{{ t('web_giao_tra_truoc','Đơn giao trả trước. Tiền về, quầy xác nhận và báo giờ xong; quầy hết món thì The Vagabond hoàn tiền cho quý khách.') }}</p>
-          <button type="button" class="chk" :class="{on: G.web.dongY}" role="checkbox" :aria-checked="G.web.dongY ? 'true' : 'false'" @click="G.web.dongY=!G.web.dongY"><span class="bx">{{ G.web.dongY ? '✓' : '' }}</span>
+          <button type="button" class="chk" id="gbWebDongY" :class="{on: G.web.dongY}" role="checkbox" :aria-checked="G.web.dongY ? 'true' : 'false'" @click="G.web.dongY=!G.web.dongY"><span class="bx">{{ G.web.dongY ? '✓' : '' }}</span>
             <span class="tx"><span>{{ t('web_giao_dong_y','Tôi đồng ý để The Vagabond dùng tên, số điện thoại, địa chỉ này để giao đơn.') }}</span></span></button>
         </template>
       </div>
