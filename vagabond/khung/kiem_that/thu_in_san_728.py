@@ -2,13 +2,14 @@
 sơ đồ trang có trang chi tiết; title riêng của trang chi tiết không làm ngã trang khi không tìm ra.
 
 Codex #668 (P1): ca không đọc bản ghi thật. `_NguonCa` thay bốn nguồn mà các trang này đọc (bánh bán
-hôm nay và đặt trước, nội dung web đã xuất bản, Mùa vụ, danh sách bánh gửi Google) bằng dữ liệu GIẢ
+hôm nay và đặt trước, nội dung web đã xuất bản, Mùa vụ, danh sách bánh gửi Google, ô Google của thẻ Bánh) bằng dữ liệu GIẢ
 của ca, và chốt cuối ca rằng các nguồn thật không bị gọi lần nào. Ca không ghi gì xuống cơ sở dữ liệu;
 bộ nhớ đệm của ca dùng khoá riêng và xoá khi xong."""
 from unittest.mock import patch
 
 import frappe
 
+from vagabond import banh_web
 from vagabond import google_merchant as gm
 from vagabond import in_san_web, indexnow, kiem_banh, mua_vu, noi_dung_web
 from vagabond.khung.kiem_that.nen import ca, dung, la
@@ -47,7 +48,9 @@ class _NguonCa(object):
 			patch.object(mua_vu, "hang_theo_mua", lambda *a, **k: MUA_GIA),
 			patch.object(gm, "mon_dua_google", lambda lam_moi=False: [dict(x) for x in BANH_GOOGLE]),
 			patch.object(gm, "_dac_biet", self._ghi("google_merchant._dac_biet", [])),
-			patch.object(gm, "_theo_mua", self._ghi("google_merchant._theo_mua", []))]
+			patch.object(gm, "_theo_mua", self._ghi("google_merchant._theo_mua", [])),
+			# Ô Google của thẻ Bánh (đọc bản ghi thẻ Bánh thật): ca không có thẻ nào.
+			patch.object(banh_web, "seo_theo_ma", lambda *a, **k: {})]
 		for v in self.v:
 			v.start()
 		self._xoa_dem()
