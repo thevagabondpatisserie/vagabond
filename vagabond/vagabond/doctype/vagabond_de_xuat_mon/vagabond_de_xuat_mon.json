@@ -1,0 +1,185 @@
+{
+ "actions": [],
+ "autoname": "format:DXM-{YY}-{MM}-{####}",
+ "creation": "2026-12-07 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "ten_mon",
+  "nhom",
+  "quy_cach",
+  "gia_ban",
+  "gia_goi_y",
+  "cb1",
+  "trang_thai",
+  "nguoi_de_xuat",
+  "ngay_gui",
+  "nguoi_duyet",
+  "ngay_duyet",
+  "ma_mon",
+  "sb1",
+  "anh",
+  "thanh_phan",
+  "mo_ta",
+  "ly_do_tra"
+ ],
+ "fields": [
+  {
+   "fieldname": "ten_mon",
+   "fieldtype": "Data",
+   "label": "Tên món",
+   "in_list_view": 1,
+   "reqd": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "nhom",
+   "fieldtype": "Link",
+   "label": "Nhóm món",
+   "options": "Item Group",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "quy_cach",
+   "fieldtype": "Data",
+   "label": "Quy cách hoặc size",
+   "read_only": 1
+  },
+  {
+   "fieldname": "gia_ban",
+   "fieldtype": "Currency",
+   "label": "Giá bán người đề xuất chốt",
+   "read_only": 1
+  },
+  {
+   "fieldname": "gia_goi_y",
+   "fieldtype": "Currency",
+   "label": "Giá hệ thống gợi ý lúc gửi",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "options": "Chờ Kế toán\nTrả lại\nĐã tạo mã\nĐã huỷ",
+   "default": "Chờ Kế toán",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi_de_xuat",
+   "fieldtype": "Link",
+   "label": "Người đề xuất",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ngay_gui",
+   "fieldtype": "Datetime",
+   "label": "Ngày gửi",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi_duyet",
+   "fieldtype": "Link",
+   "label": "Kế toán xử lý",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ngay_duyet",
+   "fieldtype": "Datetime",
+   "label": "Ngày tạo mã",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ma_mon",
+   "fieldtype": "Link",
+   "label": "Mã món đã tạo",
+   "options": "Item",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb1",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "anh",
+   "fieldtype": "Attach Image",
+   "label": "Ảnh món",
+   "read_only": 1
+  },
+  {
+   "fieldname": "thanh_phan",
+   "fieldtype": "Small Text",
+   "label": "Thành phần",
+   "read_only": 1
+  },
+  {
+   "fieldname": "mo_ta",
+   "fieldtype": "Small Text",
+   "label": "Mô tả ngắn",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ly_do_tra",
+   "fieldtype": "Small Text",
+   "label": "Kế toán trả lại vì",
+   "read_only": 1
+  }
+ ],
+ "image_field": "anh",
+ "links": [],
+ "modified": "2026-12-07 14:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond De Xuat Mon",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "print": 1,
+   "report": 1,
+   "export": 1,
+   "delete": 1,
+   "share": 1
+  },
+  {
+   "role": "VGB - Quản lý công thức",
+   "read": 1,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "AP Giám đốc",
+   "read": 1,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "title_field": "ten_mon"
+}

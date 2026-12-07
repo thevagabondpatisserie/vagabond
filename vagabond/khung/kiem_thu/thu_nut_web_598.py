@@ -58,7 +58,7 @@ def _():
 	dung("không cho job DOM được phép lỗi", "continue-on-error" not in wf)
 
 
-@ca("v732 (Codex #674) chốt: trang có nhãn sửa được thì nạp chu.js trước mã trang; công cụ rà có cảnh đăng nhập và Ứng tuyển")
+@ca("v734 (Codex #674) chốt: trang có nhãn sửa được thì nạp chu.js trước mã trang; công cụ rà có cảnh đăng nhập và Ứng tuyển")
 def _():
 	# Phép đo thật: cong_cu/ra_nut_web.py (nút ngoài khung nhìn ở 1440 px, nhãn Biên tập web áp lên trang).
 	co = 0

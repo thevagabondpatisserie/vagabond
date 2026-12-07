@@ -9,9 +9,9 @@ kiểu lỗi đó ở MỌI nút, không chỉ nút gửi:
   - vùng bấm dưới 44 px (AGENTS.md điều 13);
   - chữ tràn khỏi nút;
   - trang cuộn ngang;
-  - nút nằm ngoài khung nhìn theo chiều ngang (v732, Codex #674: thanh tab dưới
+  - nút nằm ngoài khung nhìn theo chiều ngang (v734, Codex #674: thanh tab dưới
     của trang Thành viên trượt nửa ra ngoài màn máy tính);
-  - nhãn sửa ở Biên tập web không áp lên trang (v732, Codex #674: trang Ứng
+  - nhãn sửa ở Biên tập web không áp lên trang (v734, Codex #674: trang Ứng
     tuyển có nhãn đầu trang nhưng chưa nạp chu.js).
 
 Mỗi trang chụp hai lần: bình thường, và sau khi nhét một câu báo lỗi dài vào
@@ -52,7 +52,7 @@ TRANG_WWW = {
 	'/banh/xong/thu': ('vagabond/www/banh/xong.html', []),
 }
 
-# v732: khách đã đăng nhập trang Thành viên (dữ liệu GIẢ), cho cảnh www:/thanh-vien#club.
+# v734: khách đã đăng nhập trang Thành viên (dữ liệu GIẢ), cho cảnh www:/thanh-vien#club.
 THANH_VIEN_MAU = json.loads((GOC / 'cong_cu/thanh_vien_mau.json').read_text())
 
 CAU_HINH_DAT_BAN = {'bat': 1, 'ten_co_so': 'Cửa hàng Sài Gòn', 'dia_chi': '9 Trần Cao Vân, P. Sài Gòn', 'hom_nay': '2026-10-17',
@@ -86,7 +86,7 @@ JS_DO = r"""(nguong) => {
     if (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflowX !== 'auto') ra.push({loai: 'chu_tran', nut: ten(e)});
     const nho = Math.min(r.width, r.height);
     if (nho < nguong - 0.5 && !e.closest('[data-cho-phep-nho]')) ra.push({loai: 'vung_bam_nho', nut: ten(e), rong: Math.round(r.width), cao: Math.round(r.height)});
-    // v732: nút trượt ra ngoài khung nhìn (trừ khi nằm trong băng cuộn ngang hay khung cắt có chủ ý).
+    // v734: nút trượt ra ngoài khung nhìn (trừ khi nằm trong băng cuộn ngang hay khung cắt có chủ ý).
     let cuonNgang = false;
     for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) {
       const ox = getComputedStyle(a).overflowX; if (ox === 'auto' || ox === 'scroll' || ox === 'hidden' || ox === 'clip') { cuonNgang = true; break; } }
@@ -194,7 +194,7 @@ CHU_SUA = 'Nhãn sửa'
 
 
 def kiem_nhan(page, url, duong):
-	"""v732: trang Jinja có [data-vgb-chu] thì nhãn soạn ở Biên tập web phải hiện trên trang."""
+	"""v734: trang Jinja có [data-vgb-chu] thì nhãn soạn ở Biên tập web phải hiện trên trang."""
 	import re
 	khoa = sorted(set(re.findall(r'data-vgb-chu="([^"]+)"', (GOC / TRANG_WWW[duong][0]).read_text())))
 	if not khoa:
