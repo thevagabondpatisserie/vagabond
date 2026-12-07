@@ -69,6 +69,18 @@
   let dangTai = null;
   let khoaLuu = false;    // Codex #668 P2: đang chờ máy chủ lưu bài thì khoá cả biểu mẫu.
 
+  /* Codex #668 P2 vòng 2: mọi lần gọi máy chủ của thẻ Blog đi qua đây. Ảnh còn đang tải lên (chốt chung
+     của trình biên tập) thì chưa gửi: gửi lúc đó là lưu bài thiếu ảnh, rồi kết quả tải ảnh ghi vào bản
+     cũ đã bị thay. Trong lúc chờ máy chủ thì bật chốt chung, không đổi thẻ, không tải ảnh khác. */
+  async function quaChot(ctx, lam) {
+    if (khoaLuu) return false;
+    if (ctx.dangBan && ctx.dangBan()) { ctx.bao('Ảnh đang tải lên. Chờ tải xong rồi bấm lại.', true); return false; }
+    khoaLuu = true;
+    if (ctx.khoa) ctx.khoa(true);
+    try { await lam(); } finally { khoaLuu = false; if (ctx.khoa) ctx.khoa(false); }
+    return true;
+  }
+
   function dangDoi() { return man === 'sua' && bai && JSON.stringify(bai) !== goc; }
   function datLai() { man = 'ds'; bai = null; goc = ''; cdSua = null; khoaLuu = false; }
 
@@ -253,24 +265,23 @@
        chữ đó mất mà không báo, nên khoá mọi ô, mọi nút của biểu mẫu từ lúc gửi tới lúc có trả lời; lỗi
        thì mở lại, bản đang soạn còn nguyên. */
     const luu = (trangThai, xong, moXem) => async () => {
-      if (khoaLuu) return;
-      khoaLuu = true;
-      g.setAttribute('aria-busy', 'true');
-      g.querySelectorAll('input,textarea,select,button').forEach(x => { x.disabled = true; });
-      const ban = JSON.parse(JSON.stringify(bai));
-      ban.trang_thai = trangThai;
-      if (trangThai === 'Đăng' && !ban.ngay_dang) ban.ngay_dang = tuO(bayVN());
-      const cua = moXem ? window.open('', '_blank') : null;
-      try {
-        const kq = await ctx.api('luu_bai', {bai: ban, dau: dau}, 'blog');
-        D = kq.bang;
-        const moi = D.bai.find(x => x.name === kq.name);
-        moBai(moi);
-        ctx.bao(xong(moi));
-        if (cua) cua.location = '/blog/' + encodeURIComponent(moi.slug) + (moi.tt === 'da_dang' ? '' : '?xem_thu=1');
-      } catch (e) { if (cua) cua.close(); ctx.bao(e.message, true); }
-      khoaLuu = false;
-      ctx.ve();
+      const gui = await quaChot(ctx, async () => {
+        g.setAttribute('aria-busy', 'true');
+        g.querySelectorAll('input,textarea,select,button').forEach(x => { x.disabled = true; });
+        const ban = JSON.parse(JSON.stringify(bai));
+        ban.trang_thai = trangThai;
+        if (trangThai === 'Đăng' && !ban.ngay_dang) ban.ngay_dang = tuO(bayVN());
+        const cua = moXem ? window.open('', '_blank') : null;
+        try {
+          const kq = await ctx.api('luu_bai', {bai: ban, dau: dau}, 'blog');
+          D = kq.bang;
+          const moi = D.bai.find(x => x.name === kq.name);
+          moBai(moi);
+          ctx.bao(xong(moi));
+          if (cua) cua.location = '/blog/' + encodeURIComponent(moi.slug) + (moi.tt === 'da_dang' ? '' : '?xem_thu=1');
+        } catch (e) { if (cua) cua.close(); ctx.bao(e.message, true); }
+      });
+      if (gui) ctx.ve();
     };
     const dangCo = bai.trang_thai === 'Đăng';
     const bNhap = tao('button', 'bt-nut vien', dangCo ? 'Chuyển về nháp' : 'Lưu nháp'); bNhap.type = 'button'; bNhap.dataset.blogNhap = '1';
@@ -284,8 +295,9 @@
       const x = tao('button', 'bt-nut chu-do', 'Xoá bài nháp'); x.type = 'button'; x.dataset.blogXoa = '1';
       x.onclick = async () => {
         if (!await ctx.hoi('Xoá bài "' + (bai.tieu_de || '') + '"?', 'Bài nháp sẽ mất hẳn, không khôi phục được.', 'Xoá', true)) return;
-        try { D = await ctx.api('xoa_bai', {name: bai.name}, 'blog'); datLai(); ctx.bao('Đã xoá bài nháp.'); } catch (e) { ctx.bao(e.message, true); }
-        ctx.ve();
+        if (await quaChot(ctx, async () => {
+          try { D = await ctx.api('xoa_bai', {name: bai.name}, 'blog'); datLai(); ctx.bao('Đã xoá bài nháp.'); } catch (e) { ctx.bao(e.message, true); }
+        })) ctx.ve();
       };
       nut.append(x);
     }
@@ -338,8 +350,9 @@
       const x = tao('button', 'bt-nut chu-do', 'Xoá'); x.type = 'button';
       x.onclick = async () => {
         if (!await ctx.hoi('Xoá chủ đề "' + c.ten + '"?', 'Chỉ xoá được chủ đề chưa có bài nào.', 'Xoá', true)) return;
-        try { D = await ctx.api('xoa_chu_de', {name: c.name}, 'blog'); ctx.bao('Đã xoá chủ đề.'); } catch (e) { ctx.bao(e.message, true); }
-        ctx.ve();
+        if (await quaChot(ctx, async () => {
+          try { D = await ctx.api('xoa_chu_de', {name: c.name}, 'blog'); ctx.bao('Đã xoá chủ đề.'); } catch (e) { ctx.bao(e.message, true); }
+        })) ctx.ve();
       };
       const phai = tao('div', 'bt-hang-nut'); phai.append(s, x);
       d.append(trai, phai); g.append(d);
@@ -357,8 +370,9 @@
     const nut = tao('div', 'bt-hang-nut');
     const luu = tao('button', 'bt-nut chinh', 'Lưu chủ đề'); luu.type = 'button'; luu.dataset.luuChuDe = '1';
     luu.onclick = async () => {
-      try { D = await ctx.api('luu_chu_de', {chu_de: cdSua}, 'blog'); cdSua = null; ctx.bao('Đã lưu chủ đề.'); } catch (e) { ctx.bao(e.message, true); }
-      ctx.ve();
+      if (await quaChot(ctx, async () => {
+        try { D = await ctx.api('luu_chu_de', {chu_de: cdSua}, 'blog'); cdSua = null; ctx.bao('Đã lưu chủ đề.'); } catch (e) { ctx.bao(e.message, true); }
+      })) ctx.ve();
     };
     const thoi = tao('button', 'bt-nut vien', 'Thôi'); thoi.type = 'button'; thoi.onclick = () => { cdSua = null; ctx.ve(); };
     nut.append(luu, thoi); f.append(nut);

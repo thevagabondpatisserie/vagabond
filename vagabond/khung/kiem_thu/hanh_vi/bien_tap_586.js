@@ -99,6 +99,8 @@ function appMoi(tuy) {
     var a = cau && cau.body ? (typeof cau.body === 'string' ? JSON.parse(cau.body) : cau.body) : null;
     goi.push({ ham: ham, a: a });
     if (tuy.loi && tuy.loi[ham]) return loi(tuy.loi[ham]);
+    /* Codex #668: treo một lần gọi tới khi ca tự nhả (tuy.treo[ham]() sau khi gọi). */
+    if (tuy.treo && ham in tuy.treo) return new Promise(function (r) { tuy.treo[ham] = function () { r(tra({ url: '/files/blog-treo.png' })); }; });
     /* v728: thẻ Blog gọi mô đun blog (blog.ds_bien_tap trùng tên hàm với thẻ Bánh). */
     if (String(url).indexOf('vagabond.blog.') >= 0) {
       if (ham === 'ds_bien_tap') return tra(JSON.parse(JSON.stringify(BL)));
@@ -186,6 +188,23 @@ function appMoi(tuy) {
     dung('bao da dang: ' + app.bao(), app.bao() === 'Đã đăng. Khách thấy bài ở /blog/buche-de-noel-la-gi.');
     await app.go(app.oTen('blog_sapo'), 'Sapo mới');
     dung('dang sua thi trinh bien tap biet', app.g.VgbBlogBT.dangDoi());
+  });
+
+  await ca('Codex #668 P2 vong 2 the Blog: anh dai dien con dang tai thi bam Luu nhap khong gui bai thieu anh; tai xong luu thi bai mang anh', async function () {
+    var treo = { tai_anh: null };
+    var app = appMoi({ treo: treo }); await nghi();
+    await app.the('blog'); await nghi();
+    await app.bam(app.mot('[data-sua-bai="b2"]'));
+    var tep = app.mot('[data-tep-anh="anh"]');
+    tep.files = [{ name: 'dai-dien.png', size: 300000 }];
+    var dangTai = tep.onchange(); await nghi();
+    await app.bam(app.mot('[data-blog-nhap]'));
+    bang('anh dang tai: chua gui luu_bai', app.dem('luu_bai'), 0);
+    dung('bao cho anh tai xong', app.bao().indexOf('Ảnh đang tải lên') === 0);
+    treo.tai_anh(); await dangTai; await nghi();
+    dung('tai xong: dang soan co thay doi', app.g.VgbBlogBT.dangDoi());
+    await app.bam(app.mot('[data-blog-nhap]'));
+    bang('luu mang anh vua tai', [app.dem('luu_bai'), app.cuoi('luu_bai').bai.anh], [1, '/files/blog-treo.png']);
   });
 
   await ca('Codex #668 P2 the Blog: dang cho may chu luu thi khoa moi o, moi nut; may chu loi thi mo lai, chu dang soan con nguyen', async function () {

@@ -1675,7 +1675,8 @@
     ve();
   }
   /* v728: khung dùng chung cho thẻ Blog (bien-tap-blog.js). */
-  const CTX_BLOG = {api, tao, bao, hoi, o, chip, congTac, oAnh, muc, ve: () => ve(), roiDi};
+  /* Codex #668 P2 vòng 2: thẻ Blog dùng chung chốt đang lưu, đang tải ảnh (ban, khoa) với các thẻ khác. */
+  const CTX_BLOG = {api, tao, bao, hoi, o, chip, congTac, oAnh, muc, ve: () => ve(), roiDi, dangBan: () => ban, khoa};
   function batDau() {
     const ve2 = $('bt-ve-moi'); if (ve2) ve2.onclick = () => moNangCao(false);
     if (window.addEventListener) window.addEventListener('beforeunload', e => { if (dangDoi()) { e.preventDefault(); e.returnValue = ''; } });
