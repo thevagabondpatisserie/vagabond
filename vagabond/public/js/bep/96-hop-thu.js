@@ -651,6 +651,8 @@ async function htkGui(el, ht, o, chu, duThao, nut) {
 async function htkGuiQrNhanh(el, ht, o) {
   var d;
   try { d = await api(HTK_D + 'mo_tao_don', { ht: ht }); } catch (e) { toast(htkLoi(e)); return; }
+  /* Sales đã sang hội thoại khác trong lúc chờ: không hỏi gửi QR của khách cũ trên màn khách mới. */
+  if (!el.isConnected || el.hkHt !== ht || (o.con && !o.con())) return;
   var don = (d.da_len || [])[0];
   if (!don) { toast('Chưa có đơn đã lên cho khách này. Bấm Lên đơn trước.', 4000); return; }
   htkGuiQr(don, function () { htkNapLai(el, ht, o); });
@@ -753,6 +755,9 @@ async function htkVeKhach(el, ht, tab, o) {
   /* Mỗi lần vẽ cột khách là một lượt. Chờ lưu nháp xong thì kiểm lại: Sales đã chọn hội thoại
      khác hay bấm thẻ khác thì lượt này thôi, không thay cột (Codex #671 vòng 3). */
   var luot = el.hkLuotKh = {};
+  /* Thẻ Tạo đơn đang mở (nếu có) hết hiệu lực ngay: lời trả muộn của nó (tra phí, tra mã số
+     thuế, tính tổng...) không được sửa nháp hay vẽ lại nữa (Codex #671 vòng 5). */
+  if (HTK_S2) { HTK_S2.dong = 1; HTK_S2 = null; }
   await htkXaNhap(ht);
   if (el.hkLuotKh !== luot || (o.con && !o.con())) return;
   el.innerHTML = '<div class="hk-tab" role="tablist"><button role="tab" data-tab="0" class="' + (tab === 0 ? 'on' : '') + '">' + htkIc('circle-user-round', 18) + 'Thông tin</button>' +
@@ -929,12 +934,17 @@ async function htkTaoDon(kb, ht, o) {
   }
   if (!kb.isConnected || (o.con && !o.con())) return;
   var S2 = { d: d, p: d.p, ma: d.ma, tong: d.tong, thieu: null };
+  if (HTK_S2) HTK_S2.dong = 1;
+  HTK_S2 = S2;
   if (!S2.p.cua_hang && d.cua_hang.length === 1) S2.p.cua_hang = d.cua_hang[0].ma;
   htkVeDon(kb, ht, S2, o);
 }
 
 function htkVeDon(kb, ht, S2, o) {
   var d = S2.d, p = S2.p, x = d.ht;
+  /* Lượt mở thẻ này còn hiệu lực: mọi lời trả muộn (sau await) và mọi lần sửa đều kiểm trước
+     khi đụng nháp hay vẽ lại. */
+  function song() { return !S2.dong && kb.isConnected; }
   var khoa = S2.ma && d.trang_thai !== 'Nháp';
   function ct(ten, on, dis) { return '<button class="hk-ct' + (on ? ' on' : '') + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" data-ct="' + ten + '"' + (dis ? ' disabled' : '') + '><i></i></button>'; }
   function o1(ten, nhan, gt, kieu, them) {
@@ -1007,11 +1017,13 @@ function htkVeDon(kb, ht, S2, o) {
 
   var hen = null;
   function doi(ve) {
+    if (!song()) return;
     clearTimeout(hen);
     if (ve) htkVeDon(kb, ht, S2, o);
     hen = setTimeout(async function () {
       try {
         var r = await api(HTK_D + 'xem_tong', { du_lieu: JSON.stringify(p) });
+        if (!song()) return;
         S2.tong = r.tong; S2.thieu = (r.loi || []).concat(r.thieu || []);
         if (kb.isConnected) htkVeTong(kb, S2);
       } catch (e) { }
@@ -1052,7 +1064,7 @@ function htkVeDon(kb, ht, S2, o) {
   var tt = kb.querySelector('[data-themthe]');
   if (tt) tt.onclick = async function () {
     var v = await promptSheet('Thêm thẻ cho đơn', 'Ví dụ: Quà doanh nghiệp');
-    if (v) { p.the = p.the || []; if (p.the.indexOf(v.slice(0, 40)) < 0) p.the.push(v.slice(0, 40)); doi(true); }
+    if (v && song()) { p.the = p.the || []; if (p.the.indexOf(v.slice(0, 40)) < 0) p.the.push(v.slice(0, 40)); doi(true); }
   };
   kb.querySelectorAll('[data-bot],[data-them]').forEach(function (b) {
     b.onclick = function () {
@@ -1079,12 +1091,12 @@ function htkVeDon(kb, ht, S2, o) {
   var chs = kb.querySelector('[data-cuahang]');
   if (chs && !khoa) chs.onclick = function () {
     if (!d.cua_hang.length) { toast('Chưa có cửa hàng nào đang nhận đơn. Báo quản trị hệ thống.'); return; }
-    sheet('Cửa hàng', d.cua_hang.map(function (c) { return { label: c.nhan, phu: c.dia_chi || 'Cửa hàng đang nhận đơn', value: c.ma }; }), p.cua_hang, function (it) { p.cua_hang = it.value; doi(true); });
+    sheet('Cửa hàng', d.cua_hang.map(function (c) { return { label: c.nhan, phu: c.dia_chi || 'Cửa hàng đang nhận đơn', value: c.ma }; }), p.cua_hang, function (it) { if (!song()) return; p.cua_hang = it.value; doi(true); });
   };
   var sdc = kb.querySelector('[data-sodc]'); if (sdc && !khoa) sdc.onclick = function () { htkSoDiaChi(x.khach, p, function () { doi(true); }); };
   var cs = kb.querySelector('[data-chonsales]');
   if (cs && !khoa) cs.onclick = function () {
-    sheet('Sales chốt đơn', (d.sales || []).map(function (s) { return { label: s.ten, phu: 'Nhận hoa hồng của đơn này', value: s.ma }; }), p.sales, function (it) { p.sales = it.value; doi(true); }, (d.sales || []).length > 7);
+    sheet('Sales chốt đơn', (d.sales || []).map(function (s) { return { label: s.ten, phu: 'Nhận hoa hồng của đơn này', value: s.ma }; }), p.sales, function (it) { if (!song()) return; p.sales = it.value; doi(true); }, (d.sales || []).length > 7);
   };
   var tp = kb.querySelector('[data-traphi]');
   if (tp && !khoa) tp.onclick = async function () {
@@ -1092,6 +1104,7 @@ function htkVeDon(kb, ht, S2, o) {
     tp.disabled = true;
     try {
       var r = await api(HTK_D + 'tra_phi', { cua_hang: p.cua_hang || '', dia_chi: p.dia_chi, lat: p.lat || '', lng: p.lng || '' });
+      if (!song()) return;
       p.phi_giao = r.phi; p.phi_nguon = r.nguon; doi(true);
     } catch (e) { toast(htkLoi(e), 5000); tp.disabled = false; }
   };
@@ -1100,6 +1113,7 @@ function htkVeDon(kb, ht, S2, o) {
     tmst.disabled = true;
     try {
       var r = await api('vagabond.api.tra_mst', { mst: p.mst || '' });
+      if (!song()) return;
       if (r && r.ok) { p.mst = String(r.ma_so_thue || p.mst).replace(/\D/g, ''); p.ten_cty = r.ten || ''; p.dia_chi_cty = r.dia_chi || ''; doi(true); }
       else toast(r && r.ly_do === 'khong_tim_thay' ? 'Không tìm thấy mã số thuế này. Điền tên công ty bằng tay.' : 'Mã số thuế có 10, 12 hoặc 13 chữ số.', 4000);
     } catch (e) { toast(htkLoi(e)); }
@@ -1127,7 +1141,7 @@ function htkVeDon(kb, ht, S2, o) {
       var r = await api(HTK_D + 'len_don', { ma: S2.ma });
       busy(false);
       toast(r.loi_nhan || 'Đã gửi.', 5000);
-      if (r.ok && p.thanh_toan === 'chuyen_khoan') {
+      if (r.ok && p.thanh_toan === 'chuyen_khoan' && song()) {
         var d2 = await api(HTK_D + 'mo_tao_don', { ht: ht });
         var don = (d2.da_len || []).filter(function (z) { return z.ma_don === r.ma_don; })[0];
         if (don) await htkGuiQr(don);
@@ -1157,6 +1171,8 @@ function htkVeTong(kb, S2) {
 /* Nháp đơn đang chờ tự lưu (một cái cho cả app). Rời thẻ Tạo đơn, đổi hội thoại, ẩn trang
    thì lưu ngay, không bỏ (Codex #671): nháp nằm trên máy chủ, không giữ trên máy quầy. */
 var HTK_NHAP = null;
+/* Thẻ Tạo đơn đang mở (một cái cho cả app). */
+var HTK_S2 = null;
 /* Lượt lưu đang chạy theo hội thoại: mở lại thẻ Tạo đơn của hội thoại đó phải chờ lưu xong rồi
    mới đọc nháp (Codex #671 vòng 4). Hội thoại khác không phải chờ. */
 var HTK_LUU = {};

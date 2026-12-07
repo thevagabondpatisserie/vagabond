@@ -599,6 +599,23 @@ def _phi_tai_quay():
 	la("giao tận nơi giữ phí", p2["phi_giao"], 62000)
 
 
+@ca("v729 Codex #671 vòng 5 (chạy thật thẻ Tạo đơn trên DOM giả): Tra phí hay Tra mã số thuế trả lời sau khi Sales đã chuyển thẻ rồi mở lại Tạo đơn thì KHÔNG ghi đè nháp mới, không thay thanh nút của lượt mới")
+def _tao_don_tra_muon():
+	import os
+	import subprocess
+
+	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "hop_thu_don_729.js")
+	r = subprocess.run(["node", tep], capture_output=True, timeout=60)
+	la("node chạy được", r.returncode, 0)
+	k = json.loads(r.stdout.decode("utf-8") or "{}")
+	for nut in ("tra_phi", "tra_mst"):
+		la("%s trả muộn: nháp trên máy chủ giữ ghi chú vừa sửa, thanh nút giữ lượt mới" % nut, k.get(nut),
+			{"may_ghi_chu": "mới", "ve_lai_the_cu": 0, "doi_thanh_nut": 0, "nhap_cho": None})
+	la("Tra phí trả lời khi Sales đang ở thẻ Thông tin: thanh nút đáy giữ của Thông tin, không lưu nháp lại", k.get("o_thong_tin"),
+		{"nut_day": "Thông tin", "luu_them": 0})
+	la("bấm Tạo đơn khi Tra phí đang chờ: thẻ vẽ lại cùng khung, lời trả cũ không ghi đè nháp mới", k.get("tao_don_lai"),
+		{"may_ghi_chu": "mới", "len_don": 1})
+
 @ca("v729 Codex #671 (chạy thật 96-hop-thu.js trong node): đổi hội thoại trên màn máy tính thì bộ hẹn và lời trả muộn của hội thoại cũ không vẽ đè; rời thẻ Tạo đơn thì nháp lưu ngay trước khi nạp lại; hai lần lưu nối tiếp dùng đúng mã nháp")
 def _luot_man_may():
 	import os
