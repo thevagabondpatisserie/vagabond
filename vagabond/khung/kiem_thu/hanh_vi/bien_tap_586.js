@@ -207,6 +207,23 @@ function appMoi(tuy) {
     bang('luu mang anh vua tai', [app.dem('luu_bai'), app.cuoi('luu_bai').bai.anh], [1, '/files/blog-treo.png']);
   });
 
+  await ca('Codex #668 P2 vong 5 the Blog: anh dang tai thi bam Danh sach bai khong roi man soan; tai xong anh nam trong bai, van bao chua luu', async function () {
+    var treo = { tai_anh: null };
+    var app = appMoi({ treo: treo }); await nghi();
+    await app.the('blog'); await nghi();
+    await app.bam(app.mot('[data-sua-bai="b2"]'));
+    var tep = app.mot('[data-tep-anh="anh"]');
+    tep.files = [{ name: 'dai-dien.png', size: 300000 }];
+    var dangTai = tep.onchange(); await nghi();
+    await app.bam(app.mot('[data-blog-lui]'));
+    dung('van o man soan', app.tim('[data-blog-lui]').length === 1 && app.tim('[data-blog-moi]').length === 0);
+    dung('bao cho tai xong', app.bao().indexOf('Chờ xong') >= 0);
+    treo.tai_anh(); await dangTai; await nghi();
+    dung('tai xong: dang soan co thay doi', app.g.VgbBlogBT.dangDoi());
+    await app.bam(app.mot('[data-blog-nhap]'));
+    bang('luu mang anh vua tai', app.cuoi('luu_bai').bai.anh, '/files/blog-treo.png');
+  });
+
   await ca('Codex #668 P2 the Blog: dang cho may chu luu thi khoa moi o, moi nut; may chu loi thi mo lai, chu dang soan con nguyen', async function () {
     var app = appMoi({loi: {luu_bai: 'Mất mạng'}}); await nghi();
     await app.the('blog'); await nghi();

@@ -191,7 +191,9 @@
     const {tao} = ctx;
     const g = tao('form', 'bt-form bt-blog-form'); g.noValidate = true; g.onsubmit = e => e.preventDefault();
     const lui = tao('button', 'bt-nut vien nho', '← Danh sách bài'); lui.type = 'button'; lui.dataset.blogLui = '1';
-    lui.onclick = async () => { if (!await ctx.roiDi()) return; datLai(); ctx.ve(); };
+    /* Codex #668 P2 vòng 5: ảnh còn đang tải lên thì chưa rời màn soạn (rời lúc đó thì ảnh tải xong ghi
+       vào bản đã bỏ, mở lại bài không có ảnh mà không báo). Cùng chốt chung với đổi thẻ (choXong). */
+    lui.onclick = async () => { if (ctx.choXong && ctx.choXong()) return; if (!await ctx.roiDi()) return; datLai(); ctx.ve(); };
     g.append(lui, tao('h2', 'bt-tieu-de-form', bai.name ? 'Sửa bài' : 'Viết bài mới'));
 
     g.append(ctx.muc(1, 'Bài viết'));
@@ -336,7 +338,7 @@
   function manChuDe(ctx) {
     const {tao} = ctx;
     const g = tao('div', 'bt-blog-cd');
-    const lui = tao('button', 'bt-nut vien nho', '← Danh sách bài'); lui.type = 'button'; lui.onclick = () => { man = 'ds'; cdSua = null; ctx.ve(); };
+    const lui = tao('button', 'bt-nut vien nho', '← Danh sách bài'); lui.type = 'button'; lui.onclick = () => { if (ctx.choXong && ctx.choXong()) return; man = 'ds'; cdSua = null; ctx.ve(); };
     g.append(lui, tao('h2', 'bt-tieu-de-form', 'Chủ đề'), tao('p', 'bt-chu-phu', 'Chủ đề thành chip lọc ở trang Blog và có trang riêng /blog/chu-de/<đường link>. Chủ đề chưa có bài đã đăng thì chưa hiện với khách.'));
     const them = tao('button', 'bt-nut chinh', '+ Thêm chủ đề'); them.type = 'button'; them.dataset.themChuDe = '1';
     them.onclick = () => { cdSua = {name: '', ten: '', slug: '', mo_ta: '', thu_tu: D.chu_de.length}; ctx.ve(); };
