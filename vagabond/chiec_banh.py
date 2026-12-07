@@ -60,6 +60,9 @@ def chuan_chiec(ds, hang):
 			"loi_thiep": _chu(x.get("loi_thiep"), LOI_THIEP_TOI_DA) if thiep != "khong" else "",
 			# Tên như trên web lúc đặt ("Epi · Ø 12cm"), chỉ để hiện lại ở biên nhận.
 			"ten_web": _chu(x.get("ten"), 120),
+			# v731: mã món màu khách chọn cho chiếc này (bánh Candle). Chỉ là lời khách
+			# gửi: mau_banh.chot kiểm lại theo bảng màu của đúng bánh, sai thì về màu gốc.
+			"mau": _chu(x.get("mau"), 40),
 		})
 	return ra
 
