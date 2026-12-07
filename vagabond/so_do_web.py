@@ -51,6 +51,21 @@ def trang_mon(ds):
 	return tuple(ra)
 
 
+UU_TIEN_CHI_TIET = {"banh": "0.7", "uu-dai": "0.5", "tuyen-dung": "0.4"}
+
+
+def trang_chi_tiet(ds):
+	"""THUẦN (v727): trang một bánh /banh/<bánh>, một ưu đãi, một vị trí tuyển vào sơ đồ trang.
+	ds là in_san_web.duong_chi_tiet (các trang khách đang mở được). Đường lạ thì bỏ."""
+	ra, da = [], set()
+	for d in ds or ():
+		p = str(d or "").split("/")
+		if len(p) == 3 and not p[0] and p[1] in UU_TIEN_CHI_TIET and p[2] and d not in da:
+			da.add(d)
+			ra.append((d, UU_TIEN_CHI_TIET[p[1]]))
+	return tuple(ra)
+
+
 def xml_so_do(ngay, goc=GOC, trang=TRANG_CONG_KHAI):
 	"""THUẦN: chuỗi XML sơ đồ trang. ngay dạng YYYY-MM-DD."""
 	dong = ['<?xml version="1.0" encoding="UTF-8"?>',

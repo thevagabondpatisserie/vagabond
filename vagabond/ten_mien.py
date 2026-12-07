@@ -70,7 +70,7 @@ def la_duong_spa(duong):
 # Duong dan KHONG BAO GIO bi dinh vao, du o mien nao. Xem dieu 3 o tren.
 CHUA_RA = (
 	"/api/", "/assets/", "/files/", "/private/", "/socket.io/",
-	"/.well-known/", "/robots.txt", "/favicon.ico", "/sitemap.xml", "/google-merchant.xml",
+	"/.well-known/", "/robots.txt", "/llms.txt", "/favicon.ico", "/sitemap.xml", "/google-merchant.xml",
 	"/manifest.json", "/sw.js", "/login", "/update-password",
 )
 

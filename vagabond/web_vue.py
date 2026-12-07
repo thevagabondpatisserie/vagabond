@@ -191,6 +191,34 @@ def seo_banh(mien="order.thevagabondpatisserie.com", duong="/"):
         if m:
             tieu_de, mo_ta, anh, url = gm.tieu_de_trang(m), gm.mo_ta_trang(m), m.get('anh') or anh, gm.duong_cua(m, goc)
             h1 = m.get('ten') or h1
+            # v727 (anh Việt 07/12/2026, Semrush báo trùng title với trang /mon của cùng bánh): trang
+            # /in-season/<bánh> mang title "Đặt <tên bánh> <tên mùa>" và mô tả mở bằng câu đó; canonical
+            # vẫn về /mon. Câu mẫu Marketing sửa ở Biên tập web (nhóm Google).
+            try:
+                from vagabond import in_san_web as _isw, mua_vu
+                ten_mua = (mua_vu.hang_theo_mua() or {}).get('ten_mua') or ''
+                if ten_mua:
+                    rieng = _isw.seo_mua_banh(gm.chu_google(m.get('ten')), ten_mua, gm.chu_gia(m.get('gia') or 0), mo_ta, nhan)
+                    tieu_de, mo_ta = rieng['title'], rieng['description']
+            except Exception:
+                pass
+    # v727: trang một bánh (/banh/<bánh>), một ưu đãi, một vị trí tuyển có title, mô tả, H1 riêng;
+    # trang bánh có thêm dữ liệu Product. Không tìm ra thì giữ title chung như trước.
+    if d.count('/') == 2 and d.split('/')[1] in ('banh', 'uu-dai', 'tuyen-dung'):
+        try:
+            from vagabond import in_san_web as _isw
+            ct = _isw.seo_trang(d)
+        except Exception:
+            ct = None
+        if ct:
+            tieu_de, mo_ta, h1 = ct.get('title') or tieu_de, ct.get('description') or mo_ta, ct.get('h1') or ''
+            if ct.get('image'):
+                anh = ct['image'] if str(ct['image']).startswith('http') else goc + ct['image']
+            if ct.get('product'):
+                sp = dict(ct['product'])
+                sp['offers'] = dict(sp['offers'], url=url)
+                sp['image'] = [u if str(u).startswith('http') else goc + u for u in sp.get('image') or []]
+                them_ld.append(sp)
     # Thẻ H1 in sẵn vào trong #app: ẩn khỏi mắt kiểu máy đọc màn hình vẫn đọc được
     # (không display:none) để lúc đang tải không loé chữ lạ; Vue dựng xong thì tiêu
     # đề của chính màn đó thay vào. Dựng ngay tại đây vì các ca cũ nạp riêng hàm này.

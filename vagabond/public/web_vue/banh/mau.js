@@ -13,11 +13,11 @@ export const MAU = `
 <p class="ngay-ban" id="ngayBan">{{ ngayBan }}</p>
 <menu-muc :muc="mucVanh" :dang="tab" :logo="LOGO" :href="hm" @chon="go"/>
 
-<section class="wrap" id="uu_dai" :hidden="tab!=='uu_dai'"><header class="sec-head"><h1 class="h1">{{ t('tab_uu_dai','Ưu đãi') }}</h1></header><chuyen-muc v-if="tab==='uu_dai'" loai="uu_dai"/></section>
+<section class="wrap" id="uu_dai" :hidden="tab!=='uu_dai'"><header class="sec-head"><component :is="UD.mo ? 'div' : 'h1'" class="h1">{{ t('tab_uu_dai','Ưu đãi') }}</component></header><chuyen-muc v-if="tab==='uu_dai'" loai="uu_dai"/></section>
 <section class="wrap" id="tiec" :hidden="tab!=='tiec'"><ve-su-kien v-if="tab==='tiec'"/></section>
 <section class="wrap" id="dac_biet" :hidden="tab!=='dac_biet'"><dac-biet-tuan v-if="tab==='dac_biet'" :kho="kho" :mo="moBanh"/></section>
 <section class="wrap" id="thiet_ke_rieng" :hidden="tab!=='thiet_ke_rieng'"><thiet-ke-rieng v-if="tab==='thiet_ke_rieng'"/></section>
-<section class="wrap" id="tuyen_dung" :hidden="tab!=='tuyen_dung'"><header class="sec-head"><h1 class="h1">{{ t('tab_tuyen_dung','Tuyển dụng') }}</h1></header><chuyen-muc v-if="tab==='tuyen_dung'" loai="tuyen_dung"/></section>
+<section class="wrap" id="tuyen_dung" :hidden="tab!=='tuyen_dung'"><header class="sec-head"><component :is="TD.mo ? 'div' : 'h1'" class="h1">{{ t('tab_tuyen_dung','Tuyển dụng') }}</component></header><chuyen-muc v-if="tab==='tuyen_dung'" loai="tuyen_dung"/></section>
 
 <main id="season" :hidden="tab!=='season'">
   <div class="noi-dung-theo-tab" data-vgb-vi-tri="season"><khoi-noi-dung vi-tri="season"/></div>
@@ -150,13 +150,13 @@ export const MAU = `
     <h1 class="h1"><tieu-de-muc vi-tri="order" :dong="['Đặt','bánh trước']"/></h1>
   </section>
   <div class="wrap">
-    <div class="sec"><span class="n"><span>{{ t('dat_banh_6dcd4ce23','A') }}</span></span><h3><span>{{ t('dat_banh_41d54a1aa','Ngày nhận bánh') }}</span></h3><i class="rule"></i></div>
+    <div class="sec"><span class="n"><span>{{ t('dat_banh_6dcd4ce23','A') }}</span></span><h2><span>{{ t('dat_banh_41d54a1aa','Ngày nhận bánh') }}</span></h2><i class="rule"></i></div>
     <div class="rail" id="rail"><button v-for="d in kho.ngayRailDatTruoc.value" :key="d.i" class="day" :class="{on: d.on, best: d.best, off: d.off}" @click="kho.pick(d.i)"><span>{{ d.ten }}</span><b>{{ d.ngay }}</b></button></div>
     <div class="note hom-nay-goi"><a :href="hm('#/')" @click.prevent="nav('#/')">{{ t('can_banh_hom_nay','Cần bánh hôm nay? Xem mục Bánh ổ hôm nay') }} →</a></div>
-    <div class="sec"><span class="n"><span>{{ t('dat_banh_ae4f281df','B') }}</span></span><h3><span>{{ t('dat_banh_722864cac','Khung giờ nhận') }}</span></h3><i class="rule"></i></div>
+    <div class="sec"><span class="n"><span>{{ t('dat_banh_ae4f281df','B') }}</span></span><h2><span>{{ t('dat_banh_722864cac','Khung giờ nhận') }}</span></h2><i class="rule"></i></div>
     <div class="rail" id="slots"><button v-for="k in kho.khungRail.value" :key="k.i" class="slot" :class="{on: k.on, off: k.off}" @click="kho.pickSlot(k.i)" :disabled="k.off" :aria-disabled="k.off ? 'true' : null">{{ k.t }}</button></div>
     <div class="note" id="orderNote"><dong-chu :phan="kho.ghiChuDatTruoc.value"/></div>
-    <div class="sec"><span class="n"><span>{{ t('dat_banh_32096c2e0','C') }}</span></span><h3><span>{{ t('dat_banh_29bae8a2d','Bánh ổ sinh nhật') }}</span></h3><i class="rule"></i></div>
+    <div class="sec"><span class="n"><span>{{ t('dat_banh_32096c2e0','C') }}</span></span><h2><span>{{ t('dat_banh_29bae8a2d','Bánh ổ sinh nhật') }}</span></h2><i class="rule"></i></div>
     <div class="grid" id="grid-cake">
       <div class="card-o" v-for="x in theDatTruoc" :key="x.c.k">
         <button class="card" @click="moBanh(x.c)">
@@ -193,7 +193,7 @@ export const MAU = `
   </div></div>
   <div class="wrap" style="padding-bottom:140px" v-if="gioMo || S.guiXong">
 
-    <div class="sec"><span class="n">01</span><h3><span>{{ t('dat_banh_f257f0ff4','Giỏ bánh') }}</span></h3><i class="rule"></i></div>
+    <div class="sec"><span class="n">01</span><h2><span>{{ t('dat_banh_f257f0ff4','Giỏ bánh') }}</span></h2><i class="rule"></i></div>
     <ul class="cart" id="cartList">
       <li v-if="!S.CART.length" class="cart-empty">{{ t('dat_banh_b5f223212','Giỏ chưa có bánh nào.') }}</li>
       <li v-for="d in kho.dongGio.value" :key="d.i + '|' + d.o.id" class="dg">
@@ -222,7 +222,7 @@ export const MAU = `
 
     <!-- v681 (BẢN 2 mục 2.1): mỗi CHIẾC bánh một thẻ lời chúc và thiệp. -->
     <template v-if="kho.dsChiec.value.length">
-    <div class="sec" id="c-loi-chuc"><span class="n">02</span><h3><span>{{ kho.coChiecCamCo.value ? t('lc_tieu_de','Lời chúc và thiệp') : t('mv_thiep_tieu_de','Thiệp') }}</span></h3><i class="rule"></i></div>
+    <div class="sec" id="c-loi-chuc"><span class="n">02</span><h2><span>{{ kho.coChiecCamCo.value ? t('lc_tieu_de','Lời chúc và thiệp') : t('mv_thiep_tieu_de','Thiệp') }}</span></h2><i class="rule"></i></div>
     <div class="lc-ds">
       <div class="lc-the" v-for="x in kho.dsChiec.value" :key="x.c.id" :id="'lc-' + x.c.id">
         <div class="lc-dau"><img :src="x.o.img" alt=""><div><b>{{ x.ten }}</b><small>{{ x.phu }}</small></div></div>
@@ -265,7 +265,7 @@ export const MAU = `
     </div>
     </template>
 
-    <div class="sec"><span class="n">03</span><h3><span>{{ t('dat_banh_73b0921c0','Ngày và giờ nhận') }}</span></h3><i class="rule"></i></div>
+    <div class="sec"><span class="n">03</span><h2><span>{{ t('dat_banh_73b0921c0','Ngày và giờ nhận') }}</span></h2><i class="rule"></i></div>
     <div class="tomtat" id="c-tomtat" v-if="kho.hienTomTat.value"><div class="tt-doc"><span>{{ t('dat_banh_9e6a654ba','Thời gian nhận') }}</span><b>{{ tomTatLich }}</b></div><button type="button" class="tt-doi" @click="kho.doiLich()">{{ t('dat_banh_2d141c148','Thay đổi') }}</button></div>
     <div id="c-chon" v-else>
       <div class="rail" id="c-days"><button v-for="d in kho.ngayRail.value" :key="d.i" class="day" :class="{on: d.on, best: d.best, off: d.off}" @click="kho.pick(d.i)"><span>{{ d.ten }}</span><b>{{ d.ngay }}</b></button></div>
@@ -273,14 +273,14 @@ export const MAU = `
     </div>
     <div class="note" id="c-prep"><dong-chu :phan="kho.ghiChuGio.value"/></div>
 
-    <div class="sec"><span class="n">04</span><h3><span>{{ t('dat_banh_8e8a333b5','Nhận bánh bằng cách nào') }}</span></h3><i class="rule"></i></div>
+    <div class="sec"><span class="n">04</span><h2><span>{{ t('dat_banh_8e8a333b5','Nhận bánh bằng cách nào') }}</span></h2><i class="rule"></i></div>
     <div class="seg">
       <button id="m-ship" :class="{on: S.CO.mode==='ship'}" @click="kho.setMode('ship')"><b><span>{{ t('dat_banh_391958765','Giao tận nơi') }}</span></b><span><span>{{ t('dat_banh_456ce7b1c','Bếp gọi xe giao tới địa chỉ') }}</span></span></button>
       <button id="m-pick" :class="{on: S.CO.mode==='pick'}" :hidden="!S.PICKUPS.length" @click="kho.setMode('pick')"><b><span>{{ t('dat_banh_ba7ce36b2','Tự đến lấy') }}</span></b><span><span>{{ t('dat_banh_61aacce28','Lấy tại một trong hai địa điểm') }}</span></span></button>
     </div>
     <div id="pickList" :style="{display: S.CO.mode==='pick' ? 'block' : 'none', marginTop: '12px'}"><button v-for="x in S.PICKUPS" :key="x.id" class="pick" :class="{on: S.CO.pickupId===x.id}" @click="kho.setPickup(x.id)"><b>{{ x.n }}</b><span>{{ x.a }}</span></button></div>
 
-    <div class="sec"><span class="n">05</span><h3><span>{{ t('dat_banh_bd76ef893','Người đặt') }}</span></h3><i class="rule"></i></div>
+    <div class="sec"><span class="n">05</span><h2><span>{{ t('dat_banh_bd76ef893','Người đặt') }}</span></h2><i class="rule"></i></div>
     <div class="fld"><label><span>{{ t('dat_banh_58f52301a','Số điện thoại') }}</span></label>
       <input id="f-phone" type="tel" inputmode="numeric" :placeholder="t('dat_banh_639307e29','09xx xxx xxx')" v-model="S.f.phone" @input="kho.lookupPhone()">
       <div class="hint" id="phoneHint" v-if="!kho.theThanhVien.value"><dong-chu v-if="S.goi.phone" :phan="S.goi.phone"/><template v-else>{{ t('dat_banh_4602d2995','Quý khách có thể nhập địa chỉ mới. Địa chỉ đã lưu chỉ hiện sau khi xác thực thành viên.') }}</template></div>
@@ -313,7 +313,7 @@ export const MAU = `
     </div>
 
     <div id="addrBlock" :style="{display: S.CO.mode==='ship' ? 'block' : 'none'}">
-      <div class="sec"><span class="n">06</span><h3><span>{{ t('dat_banh_19d05166b','Địa chỉ nhận') }}</span></h3><i class="rule"></i></div>
+      <div class="sec"><span class="n">06</span><h2><span>{{ t('dat_banh_19d05166b','Địa chỉ nhận') }}</span></h2><i class="rule"></i></div>
       <div id="savedAddr"><button v-for="a in kho.diaChiLuu.value" :key="a.i" class="pick" :class="{on: a.on}" @click="kho.selAddr(a.i)"><b>{{ a.dau }}</b><span>{{ a.duoi }}</span></button></div>
       <!-- v684 (BẢN 2 mục 2.3): ô gõ tìm phường mới thay ô chọn 20 khu vực. Gõ tên phường mới,
            tên quận cũ hay phường cũ, không dấu cũng tìm được. Không có phí dự kiến: phí tính theo địa chỉ. -->
@@ -341,7 +341,7 @@ export const MAU = `
       </div>
     </div>
 
-    <div class="sec"><span class="n">07</span><h3><span>{{ t('dat_banh_449171c11','Người nhận') }}</span></h3><i class="rule"></i></div>
+    <div class="sec"><span class="n">07</span><h2><span>{{ t('dat_banh_449171c11','Người nhận') }}</span></h2><i class="rule"></i></div>
     <!-- v681 (BẢN 2 mục 2.4): chọn MỘT người nhận (nút tròn); Bánh tặng là ô vuông riêng. -->
     <div class="nhan-nho" id="nn-nhan">{{ t('nn_ai_nhan','AI NHẬN BÁNH') }}</div>
     <div role="radiogroup" aria-labelledby="nn-nhan">
@@ -358,7 +358,7 @@ export const MAU = `
     <button class="chk" id="c-gift" :class="{on: S.CO.gift}" role="checkbox" :aria-checked="S.CO.gift ? 'true' : 'false'" @click="tgl('gift')"><span class="bx">{{ S.CO.gift ? '✓' : '' }}</span>
       <span class="tx"><span>{{ t('dat_banh_6f5611da8','Bánh tặng, không gửi kèm hoá đơn') }}</span><small><span>{{ t('dat_banh_c5e99412b','Bếp sẽ bỏ hoá đơn ra khỏi hộp') }}</span></small></span></button>
 
-    <div class="sec"><span class="n">08</span><h3><span>{{ t('gc_tieu_de','Ghi chú cho bếp và người giao') }}</span></h3><i class="rule"></i></div>
+    <div class="sec"><span class="n">08</span><h2><span>{{ t('gc_tieu_de','Ghi chú cho bếp và người giao') }}</span></h2><i class="rule"></i></div>
     <!-- v681 (BẢN 2 mục 2.5): viên chọn nhanh chạy theo MÃ, nhãn sửa ở trình biên tập. -->
     <div class="nhan-nho">{{ t('gc_chon_nhanh','CHỌN NHANH, CHỌN NHIỀU CŨNG ĐƯỢC') }}</div>
     <div class="gc-ds" id="gcDs"><button v-for="x in kho.gcHien.value" :key="x.ma" type="button" class="gc-vien" :data-gc="x.ma" :class="{on: S.CO.gc.includes(x.ma)}" :aria-pressed="S.CO.gc.includes(x.ma) ? 'true' : 'false'" @click="kho.doiGc(x.ma)"><i aria-hidden="true">{{ S.CO.gc.includes(x.ma) ? '✓' : '+' }}</i><span>{{ t(x.k, x.n) }}</span></button></div>
@@ -367,7 +367,7 @@ export const MAU = `
     <p class="gc-bao" role="status" v-if="S.goi.gcGio">{{ S.goi.gcGio }}</p>
     <div class="fld"><label for="f-note"><span>{{ S.CO.gc.includes('di_ung') ? t('gc_khac_di_ung','GHI RÕ DỊ ỨNG VÀ GHI CHÚ KHÁC (BẮT BUỘC)') : t('gc_khac','GHI CHÚ KHÁC (KHÔNG BẮT BUỘC)') }}</span></label><textarea id="f-note" :placeholder="S.CO.gc.includes('di_ung') ? t('gc_goi_di_ung','Ghi rõ dị ứng với gì…') : t('gc_goi_khac','Yêu cầu khác cho bếp hoặc người giao...')" v-model="S.f.note"></textarea></div>
 
-    <div class="sec"><span class="n">09</span><h3><span>{{ t('dat_banh_05ecd1510','Hoá đơn') }}</span></h3><i class="rule"></i></div>
+    <div class="sec"><span class="n">09</span><h2><span>{{ t('dat_banh_05ecd1510','Hoá đơn') }}</span></h2><i class="rule"></i></div>
     <button class="chk" id="c-vat" :class="{on: S.CO.vat}" role="checkbox" :aria-checked="S.CO.vat ? 'true' : 'false'" @click="tgl('vat')" :aria-expanded="S.CO.vat ? 'true' : 'false'" aria-controls="vatBlock"><span class="bx">{{ S.CO.vat ? '✓' : '' }}</span>
       <span class="tx"><span>{{ t('dat_banh_2b9cdf192','Xuất hoá đơn cho công ty') }}</span><small><span>{{ t('dat_banh_2f21d2762','Điền mã số thuế, hệ thống tự lấy tên và địa chỉ công ty') }}</span></small></span></button>
     <div id="vatBlock" :style="{display: S.CO.vat ? 'block' : 'none'}">
@@ -383,7 +383,7 @@ export const MAU = `
       <div class="hint"><span>{{ t('dat_banh_f10e63e4f','Tên và địa chỉ lấy từ dữ liệu của Cục Thuế. Quý khách sửa lại được nếu công ty vừa đổi thông tin.') }}</span></div>
     </div>
 
-    <div class="sec"><span class="n">10</span><h3><span>{{ t('dat_banh_9d5a6614c','Thanh toán') }}</span></h3><i class="rule"></i></div>
+    <div class="sec"><span class="n">10</span><h2><span>{{ t('dat_banh_9d5a6614c','Thanh toán') }}</span></h2><i class="rule"></i></div>
     <!-- v681 (BẢN 2 mục 2.7): mỗi cách trả một dòng: biểu tượng, tên, logo, nút tròn. Logo là tệp trong repo (logo-tt/), thay tệp là xong. -->
     <div id="payList" role="radiogroup" :aria-label="t('dat_banh_9d5a6614c','Thanh toán')"><button v-for="x in kho.paysHien.value" :key="x.k" type="button" role="radio" class="pt-dong" :class="{on: S.CO.pay===x.k}" :aria-checked="S.CO.pay===x.k ? 'true' : 'false'" :data-pt="x.k" @click="S.CO.pay=x.k; S.CO.payBao=false">
       <span class="pt-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><template v-if="x.ic === 'landmark'"><path d="M3 21h18M5 18V10M9.5 18V10M14.5 18V10M19 18V10M12 3l8.5 4.5h-17z"/></template><template v-else-if="x.ic === 'credit-card'"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6.5 15h4"/></template><template v-else><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h4.5a2 2 0 0 1 1.6.8l.8 1a2.6 2.6 0 0 0 4.2 0l.8-1a2 2 0 0 1 1.6-.8H21M3 14h18"/></template></svg></span>
@@ -446,18 +446,18 @@ export const MAU = `
     <details class="tuy-chon" id="sm-thong-tin" v-if="muaXem.coNoiDung" :key="'ttm' + muaXem.g.khoa" open>
       <summary><span>{{ t('chi_tiet_huong_vi','Mô tả và hương vị') }}</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></summary>
       <div class="desc" id="sm-desc" v-if="muaXem.moTa">{{ muaXem.moTa }}</div>
-      <div id="sm-layers" v-if="muaXem.tang.length"><h3 class="h-sec"><template v-if="muaXem.laBuche">{{ t('dat_banh_f84afdac6','Tầng hương') }} <em>{{ t('dat_banh_17a765496','lớp vị') }}</em></template><template v-else>{{ t('mv_nguyen_lieu','Nguyên liệu') }} <em>{{ t('mv_nguyen_lieu_chinh','chính') }}</em></template></h3>
+      <div id="sm-layers" v-if="muaXem.tang.length"><h2 class="h-sec"><template v-if="muaXem.laBuche">{{ t('dat_banh_f84afdac6','Tầng hương') }} <em>{{ t('dat_banh_17a765496','lớp vị') }}</em></template><template v-else>{{ t('mv_nguyen_lieu','Nguyên liệu') }} <em>{{ t('mv_nguyen_lieu_chinh','chính') }}</em></template></h2>
         <div class="layers"><div class="layer" v-for="(l,i) in muaXem.tang" :key="i"><span class="i">{{ String(i+1).padStart(2,'0') }}</span><div><b>{{ l }}</b></div></div></div></div>
-      <div class="them-tt" id="sm-di-ung" v-if="muaXem.diUng"><h3 class="h-sec">{{ t('ct675_di_ung','Thành phần dễ gây dị ứng') }}</h3><p>{{ muaXem.diUng }}</p></div>
-      <div class="them-tt" id="sm-bao-quan" v-if="muaXem.baoQuan"><h3 class="h-sec">{{ t('ct675_bao_quan','Bảo quản và sử dụng') }}</h3><p>{{ muaXem.baoQuan }}</p></div>
+      <div class="them-tt" id="sm-di-ung" v-if="muaXem.diUng"><h2 class="h-sec">{{ t('ct675_di_ung','Thành phần dễ gây dị ứng') }}</h2><p>{{ muaXem.diUng }}</p></div>
+      <div class="them-tt" id="sm-bao-quan" v-if="muaXem.baoQuan"><h2 class="h-sec">{{ t('ct675_bao_quan','Bảo quản và sử dụng') }}</h2><p>{{ muaXem.baoQuan }}</p></div>
     </details>
 
     <template v-if="muaXem.sizes.length > 1">
-      <div class="sec"><span class="n">01</span><h3><span>{{ t('mv_chon_size','Chọn size bánh') }}</span></h3><i class="rule"></i></div>
+      <div class="sec"><span class="n">01</span><h2><span>{{ t('mv_chon_size','Chọn size bánh') }}</span></h2><i class="rule"></i></div>
       <div class="sizes" id="sm-sizes"><button v-for="z in muaXem.sizes" :key="z.s.ma" class="size" :class="{on: z.on}" :disabled="!!z.s.het" :data-ma="z.s.ma" @click="kho.setSizeMua(z.s.ma)"><b>{{ z.gia }}</b><span>{{ z.nhan }}{{ z.kp ? ' · ' + z.kp : '' }}</span><span v-if="z.kt" class="size-kt">{{ z.kt }}</span><em>{{ z.em }}</em></button></div>
     </template>
     <template v-else>
-      <div class="sec"><span class="n">01</span><h3><span>{{ t('dat_banh_71efef066','Giá') }}</span></h3><i class="rule"></i></div>
+      <div class="sec"><span class="n">01</span><h2><span>{{ t('dat_banh_71efef066','Giá') }}</span></h2><i class="rule"></i></div>
       <div id="sm-gia" style="font-size:22px;margin-top:14px"><b style="font-weight:400">{{ tienTom(muaXem.z.gia||0) }}</b></div>
       <div class="size-hop" id="sm-size" v-if="muaXem.co.kt || muaXem.co.kp"><span class="size-hop-nhan">{{ t('kt703_size','Size bánh') }}</span><b v-if="muaXem.co.kt">{{ muaXem.co.kt }}</b><span v-if="muaXem.co.kp">{{ muaXem.co.kp }}</span></div>
     </template>
@@ -467,18 +467,18 @@ export const MAU = `
     <div class="chon-so-luong" v-if="!muaXem.z.het"><span id="sm-qty-label">{{ t('so_luong_banh','Số lượng bánh') }}</span><div class="qty"><button type="button" id="sm-minus" :disabled="muaXem.sl<=1" @click="kho.doiSlMua(-1)" :aria-label="t('giam_so_luong','Giảm số lượng')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><output id="sm-qty" aria-labelledby="sm-qty-label" aria-live="polite">{{ muaXem.sl }}</output><button type="button" id="sm-plus" @click="kho.doiSlMua(1)" :aria-label="t('tang_so_luong','Tăng số lượng')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div></div>
 
     <div id="sm-khoiruot" v-if="muaXem.ruot.length">
-      <div class="sec"><span class="n">02</span><h3><span>{{ t('dat_banh_488b179ee','Trong hộp có gì') }}</span></h3><i class="rule"></i></div>
+      <div class="sec"><span class="n">02</span><h2><span>{{ t('dat_banh_488b179ee','Trong hộp có gì') }}</span></h2><i class="rule"></i></div>
       <div class="mua-ruot" id="sm-ruot"><div v-for="(r,i) in muaXem.ruot" :key="i"><b>{{ r[0] }}</b><span>{{ r[1] }}</span></div></div>
     </div>
     <template v-if="muaXem.kem.length">
-      <div class="sec"><span class="n">02</span><h3><span>{{ t('pk_co_san_tieu_de','Kèm theo mỗi bánh') }}</span></h3><i class="rule"></i></div>
+      <div class="sec"><span class="n">02</span><h2><span>{{ t('pk_co_san_tieu_de','Kèm theo mỗi bánh') }}</span></h2><i class="rule"></i></div>
       <div class="co-san">
         <div class="co-san-mo">{{ t('pk_co_san_mo_ta','Đã nằm trong giá bánh, quý khách không phải mua thêm.') }}</div>
         <ul class="acc" id="sm-acc"><li v-for="a in muaXem.kem" :key="a.ma" :data-kem="a.ma"><img v-if="anhWeb(a.ka, a.i)" :src="anhWeb(a.ka, a.i)" alt=""><span v-else class="acc-chu" aria-hidden="true">{{ t(a.k, a.n).split(' ')[0] }}</span><span class="nm">{{ t(a.k, a.n) }}<small v-if="t(a.ks, a.sub)">{{ t(a.ks, a.sub) }}</small></span></li></ul></div>
     </template>
     <!-- v693: sốt chấm bán kèm Panettone, tối đa 2 hũ mỗi bánh; mã sốt khai ở Mùa vụ, chưa khai thì không có mục này. -->
     <template v-if="muaXem.sot.length">
-      <div class="sec"><span class="n">03</span><h3><span>{{ t('mv_sot_tieu_de','Sốt chấm đi kèm') }}</span></h3><i class="rule"></i></div>
+      <div class="sec"><span class="n">03</span><h2><span>{{ t('mv_sot_tieu_de','Sốt chấm đi kèm') }}</span></h2><i class="rule"></i></div>
       <div class="dc-don mua-sot" id="sm-sot">
         <div class="dc-mo">{{ t('mv_sot_mo_ta','Chọn tối đa {so} hũ cho mỗi bánh. Đặt nhiều bánh thì số hũ nhân theo số bánh.',{so:kho.sotMoiBanh.value}) }}</div>
         <ul class="acc dc-ds"><li v-for="x in muaXem.sot" :key="x.y.ma" :data-sot="x.y.ma"><img v-if="x.y.anh" :src="x.y.anh" alt=""><span v-else class="acc-chu" aria-hidden="true">{{ t('mv_sot_chu','Sốt') }}</span><span class="nm">{{ x.ten }}<small>{{ x.gia }}</small></span>
@@ -535,20 +535,20 @@ export const MAU = `
     <details class="tuy-chon" id="s-thong-tin" :key="'tt' + chiTiet.c.k">
       <summary><span>{{ t('chi_tiet_huong_vi','Mô tả và hương vị') }}</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></summary>
       <div class="desc" id="s-desc">{{ chiTiet.moTa }}</div><div id="s-layers">
-        <template v-if="chiTiet.tang"><h3 class="h-sec">{{ t('dat_banh_f84afdac6','Tầng hương') }} <em>{{ t('dat_banh_17a765496','lớp vị') }}</em></h3><div class="layers"><div class="layer" v-for="(l,i) in chiTiet.tang" :key="i"><span class="i">{{ String(i+1).padStart(2,'0') }}</span><div><b>{{ l[0] }}</b><i>{{ l[1] }}</i></div></div></div></template>
+        <template v-if="chiTiet.tang"><h2 class="h-sec">{{ t('dat_banh_f84afdac6','Tầng hương') }} <em>{{ t('dat_banh_17a765496','lớp vị') }}</em></h2><div class="layers"><div class="layer" v-for="(l,i) in chiTiet.tang" :key="i"><span class="i">{{ String(i+1).padStart(2,'0') }}</span><div><b>{{ l[0] }}</b><i>{{ l[1] }}</i></div></div></div></template>
         <div v-else class="fine" style="margin-top:20px">{{ t('dat_banh_b96013446','Mô tả và tầng hương lớp vị của món này đang được cập nhật.') }}</div></div>
-      <div class="them-tt" id="s-di-ung" v-if="chiTiet.diUng"><h3 class="h-sec">{{ t('ct675_di_ung','Thành phần dễ gây dị ứng') }}</h3><p>{{ chiTiet.diUng }}</p></div>
-      <div class="them-tt" id="s-bao-quan" v-if="chiTiet.baoQuan"><h3 class="h-sec">{{ t('ct675_bao_quan','Bảo quản và sử dụng') }}</h3><p>{{ chiTiet.baoQuan }}</p></div>
+      <div class="them-tt" id="s-di-ung" v-if="chiTiet.diUng"><h2 class="h-sec">{{ t('ct675_di_ung','Thành phần dễ gây dị ứng') }}</h2><p>{{ chiTiet.diUng }}</p></div>
+      <div class="them-tt" id="s-bao-quan" v-if="chiTiet.baoQuan"><h2 class="h-sec">{{ t('ct675_bao_quan','Bảo quản và sử dụng') }}</h2><p>{{ chiTiet.baoQuan }}</p></div>
     </details>
 
-    <div class="sec"><span class="n">01</span><h3><span>{{ t('dat_banh_0e619c4c4','Giá bánh') }}</span></h3><i class="rule"></i><button type="button" class="huong-size" id="s-huongsize" @click="moHuongSize" aria-haspopup="dialog" aria-controls="huongSize"><i aria-hidden="true">?</i><span>{{ t('huong_size_nut','Chọn cỡ bánh') }}</span></button></div>
+    <div class="sec"><span class="n">01</span><h2><span>{{ t('dat_banh_0e619c4c4','Giá bánh') }}</span></h2><i class="rule"></i><button type="button" class="huong-size" id="s-huongsize" @click="moHuongSize" aria-haspopup="dialog" aria-controls="huongSize"><i aria-hidden="true">?</i><span>{{ t('huong_size_nut','Chọn cỡ bánh') }}</span></button></div>
     <div class="sizes" id="s-sizes"><button v-for="z in kichThuocDong" :key="z.s.id" class="size" :class="{on: z.s.id===S.curSizeId}" @click="kho.setSize(z.s.id)"><b>{{ z.gia }}</b><span>{{ z.nhan }}</span><span v-if="z.kt" class="size-kt">{{ z.kt }}</span><em v-if="z.em">{{ z.em }}</em></button></div>
     <div class="fine"><span>{{ t('dat_banh_c02f89b47','Giá đã gồm thuế GTGT. Chưa gồm phí vận chuyển nếu có.') }}</span></div>
 
     <div class="chon-so-luong"><span id="s-qty-label">{{ t('so_luong_banh','Số lượng bánh') }}</span><div class="qty"><button type="button" id="s-minus" :disabled="S.soLuong<=1" @click="kho.doiSoLuong(-1)" :aria-label="t('giam_so_luong','Giảm số lượng')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><output id="s-qty" aria-labelledby="s-qty-label" aria-live="polite">{{ S.soLuong }}</output><button type="button" @click="kho.doiSoLuong(1)" :aria-label="t('tang_so_luong','Tăng số lượng')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div></div>
     <!-- v598 (port v597): khách tưởng phải mua thêm hộp, túi (Minh Vũ báo). Khung này luôn hiện, không gấp, nói rõ đồ đã có sẵn trong giá bánh. -->
     <template v-if="chiTiet.kem.length">
-    <div class="sec"><span class="n">02</span><h3><span>{{ t('pk_co_san_tieu_de','Kèm theo mỗi bánh') }}</span></h3><i class="rule"></i></div>
+    <div class="sec"><span class="n">02</span><h2><span>{{ t('pk_co_san_tieu_de','Kèm theo mỗi bánh') }}</span></h2><i class="rule"></i></div>
     <div class="co-san">
       <div class="co-san-mo">{{ t('pk_co_san_mo_ta','Đã nằm trong giá bánh, quý khách không phải mua thêm.') }}</div>
       <ul class="acc" id="s-acc"><li v-for="a in chiTiet.kem" :key="a.ma" :data-kem="a.ma"><img v-if="anhWeb(a.ka, a.i)" :src="anhWeb(a.ka, a.i)" alt=""><span v-else class="acc-chu" aria-hidden="true">{{ t(a.k, a.n).split(' ')[0] }}</span><span class="nm">{{ t(a.k, a.n) }}<small v-if="t(a.ks, a.sub)">{{ t(a.ks, a.sub) }}</small></span></li></ul></div>

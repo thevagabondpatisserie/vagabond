@@ -413,7 +413,7 @@ const MucViec = {
     const ds = this.m.dong || [], gon = this.dau && !this.mo && ds.length > VIEC_HIEN + 1;
     const hien = gon ? ds.slice(0, VIEC_HIEN) : ds;
     return h('section', {class: 'td-muc'}, [
-      h('h3', null, this.m.tieu_de),
+      h('h2', null, this.m.tieu_de),
       h('ul', null, hien.map(x => h('li', null, x))),
       gon ? h('button', {class: 'td-them', type: 'button', 'aria-expanded': 'false', onClick: () => { this.mo = true; }},
         t('td_xem_them', 'Xem thêm {so} việc', {so: ds.length - hien.length}) + ' ▾') : null
@@ -426,7 +426,7 @@ export const ChiTietTuyen = {
   render() {
     const k = this.k, anh = anhTuyen(k), ql = quyenLoi(k, ND.tuyen_dung_chung);
     const muc = (k.muc || []).length ? k.muc.map((m, i) => h(MucViec, {m, dau: i === 0, key: i}))
-      : (k.noi_dung ? [h('section', {class: 'td-muc'}, [h('h3', null, t('td_ban_se_lam', 'Bạn sẽ làm')), h(DoanGap, {chu: k.noi_dung})])] : []);
+      : (k.noi_dung ? [h('section', {class: 'td-muc'}, [h('h2', null, t('td_ban_se_lam', 'Bạn sẽ làm')), h(DoanGap, {chu: k.noi_dung})])] : []);
     const ungTuyen = anToan(k.lien_ket) ? k.lien_ket : '/ung-tuyen?vt=' + encodeURIComponent(k.ma);
     return h('article', {class: 'td-chi-tiet' + lopChon(k), 'data-khoi': k.id, 'data-vt': k.ma}, [
       h('div', {class: 'td-hero'}, [
@@ -439,9 +439,9 @@ export const ChiTietTuyen = {
       h('div', {class: 'td-luoi'}, oTomTat(k, this.homNay).map(o => h('div', {class: 'td-o' + (o.lop ? ' td-o-' + o.lop : '')}, [h('span', null, o.nhan), h('b', null, o.chu)]))),
       ...muc,
       /* Ô Lương chỉ có chỗ cho bản gọn; câu lương đầy đủ (thử việc, part-time) đọc ở đây. */
-      k.luong && k.luong !== k.luong_gon ? h('section', {class: 'td-muc td-thu-nhap'}, [h('h3', null, t('td_thu_nhap', 'Thu nhập')), h('p', null, k.luong)]) : null,
-      (k.can || []).length ? h('section', {class: 'td-muc'}, [h('h3', null, t('td_can', 'Chúng tôi cần')), h('ul', null, k.can.map(x => h('li', null, x)))]) : null,
-      ql.length ? h('section', {class: 'td-muc'}, [h('h3', null, t('td_quyen_loi', 'Quyền lợi')), h('div', {class: 'td-ql'}, ql.map(x => h('span', null, x)))]) : null,
+      k.luong && k.luong !== k.luong_gon ? h('section', {class: 'td-muc td-thu-nhap'}, [h('h2', null, t('td_thu_nhap', 'Thu nhập')), h('p', null, k.luong)]) : null,
+      (k.can || []).length ? h('section', {class: 'td-muc'}, [h('h2', null, t('td_can', 'Chúng tôi cần')), h('ul', null, k.can.map(x => h('li', null, x)))]) : null,
+      ql.length ? h('section', {class: 'td-muc'}, [h('h2', null, t('td_quyen_loi', 'Quyền lợi')), h('div', {class: 'td-ql'}, ql.map(x => h('span', null, x)))]) : null,
       h('section', {class: 'td-quy'}, [
         h('b', null, t('td_quy_tieu_de', 'Quy trình chỉ 3 bước')),
         h('p', null, t('td_quy_chu', 'Gửi hồ sơ khoảng 3 phút, không bắt buộc có CV. Quản lý bộ phận gọi lại để hẹn phỏng vấn.')),
@@ -573,8 +573,8 @@ export const ChiTietUuDai = {
           h('h1', null, k.tieu_de)])]),
       h('div', {class: 'td-luoi'}, oUuDai(k).map(o => h('div', {class: 'td-o' + (o.lop ? ' td-o-' + o.lop : '')}, [h('span', null, o.nhan), h('b', null, o.chu)]))),
       k.ma_uu_dai ? h(ChepMa, {ma: k.ma_uu_dai, key: k.ma_uu_dai}) : null,
-      k.noi_dung ? h('section', {class: 'td-muc'}, [h('h3', null, t('ud_chi_tiet', 'Chi tiết')), h(DoanGap, {chu: k.noi_dung})]) : null,
-      dsDk.length ? h('section', {class: 'td-muc'}, [h('h3', null, t('ud_dieu_kien', 'Điều kiện')), h('ul', null, dsDk.map(x => h('li', null, x)))]) : null,
+      k.noi_dung ? h('section', {class: 'td-muc'}, [h('h2', null, t('ud_chi_tiet', 'Chi tiết')), h(DoanGap, {chu: k.noi_dung})]) : null,
+      dsDk.length ? h('section', {class: 'td-muc'}, [h('h2', null, t('ud_dieu_kien', 'Điều kiện')), h('ul', null, dsDk.map(x => h('li', null, x)))]) : null,
       duong ? h('div', {class: 'td-day'}, [h('a', {class: 'td-ung', href: rieng ? duong : hrefSach(duong),
         onClick: rieng ? undefined : e => { e.preventDefault(); diToi(duong); }}, rieng ? (k.nut || t('xem_chi_tiet_muc', 'Xem chi tiết')) : t('ud_dat_banh', 'Đặt bánh ngay'))]) : null
     ]);

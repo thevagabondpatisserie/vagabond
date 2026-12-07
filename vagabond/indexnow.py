@@ -139,7 +139,14 @@ def duong_so_do():
 	except Exception:
 		frappe.log_error(title="IndexNow: không đọc được danh sách bánh của sơ đồ trang", message=frappe.get_traceback())
 		mon = ()
-	return [d for d, _u in tuple(so_do_web.TRANG_CONG_KHAI) + tuple(mon)]
+	# v727: trang một bánh, một ưu đãi, một vị trí tuyển cũng nằm trong sơ đồ trang.
+	try:
+		from vagabond import in_san_web
+
+		chi_tiet = so_do_web.trang_chi_tiet(in_san_web.duong_chi_tiet_that())
+	except Exception:
+		chi_tiet = ()
+	return [d for d, _u in tuple(so_do_web.TRANG_CONG_KHAI) + tuple(mon) + tuple(chi_tiet)]
 
 
 def xep_hang(ds, banh=(), mua=False):
@@ -294,8 +301,15 @@ def gui_hang_cho():
 		if not _cai_dat()["bat"]:
 			return None
 		duong, banh, mua = tach_hang_cho(x.decode() if isinstance(x, bytes) else str(x) for x in tho)
+		so_do = None
 		if mua:
-			duong += [d for d in duong_so_do() if d.startswith("/mon/")]
+			so_do = duong_so_do()
+			duong += [d for d in so_do if d.startswith("/mon/")]
+		# v727: đổi ưu đãi, vị trí tuyển, một bánh thì gửi kèm các trang chi tiết cùng loại.
+		dau = [x + "/" for x in ("/uu-dai", "/tuyen-dung") if x in duong] + (["/banh/"] if banh else [])
+		if dau:
+			so_do = so_do if so_do is not None else duong_so_do()
+			duong += [d for d in so_do if any(d.startswith(x) for x in dau)]
 		if banh:
 			from vagabond import google_merchant as gm
 
