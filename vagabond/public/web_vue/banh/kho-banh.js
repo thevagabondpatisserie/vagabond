@@ -10,7 +10,7 @@
    quảng cáo), để bộ kiểm chạy được trong node và tua được đồng hồ. */
 import {reactive, computed, watch} from '../lib/vue.esm-browser.prod.js';
 import * as T from '../kho/thuan.js';
-import {CONFIG, SLOTS, cakesGoc, NUMS, ADDONS, PICKUPS_GOC, LY_DO, TEN_DIEM, NHAN_MAC_DINH,
+import {CONFIG, SLOTS, cakesGoc, NUMS, ADDONS, MAU_BANH_HEX, PICKUPS_GOC, LY_DO, TEN_DIEM, NHAN_MAC_DINH,
   THE_XUAT_HOA_DON, THE_BANH_TANG, DAYS, PAYS, THIEP_EP_KIM, GHI_CHU_NHANH, THE_VIET_THIEP, kemCho} from './du-lieu.js';
 import {thuong, dam, mau, lienKet, cauCoSo, noi} from './chu-giau.js';
 import {taoGoiBan, cauDn} from './kho-goi-ban.js';
@@ -47,6 +47,8 @@ export function taoKho(moiTruong) {
     gioCho: {mua: [], banh: []}, daPhucHoi: false,
     /* bảng chi tiết đang mở */
     cur: null, curSizeId: '', soLuong: 1, wish: '', nia: 0, dia: 0, thiep: 0, nums: [], adds: [], dongDangSua: -1, huongSize: false,
+    /* v731: màu bánh đang chọn ở bảng chi tiết (TÊN màu, vì đổi size thì mã món màu đổi); mauBanhDau: màu lúc mở để sửa dòng giỏ. */
+    mauBanh: '', mauBanhDau: '',
     /* v693: thẻ mùa vụ đang mở: {khoa, ma (size đang chọn), sl, sot: {mã: số hũ mỗi bánh}}. */
     muaXem: null,
     CO: {mode: 'ship', pickupId: 'bep-tan-son-hoa', pay: 'bank', other: false, gift: false, vat: false, dongy: false, uudai: false,
@@ -441,7 +443,7 @@ export function taoKho(moiTruong) {
   /* ---------------- bảng chi tiết bánh ---------------- */
   const curSize = computed(() => S.cur ? (S.cur.sizes.find(s => s.id === S.curSizeId) || null) : null);
   function moBanh(c) {
-    S.cur = c; S.soLuong = 1; S.nums = []; S.adds = []; S.huongSize = false;
+    S.cur = c; S.soLuong = 1; S.nums = []; S.adds = []; S.huongSize = false; S.mauBanh = ''; S.mauBanhDau = '';
     const avail = kichThuocDangBan(c);
     S.curSizeId = (avail[0] || c.sizes[0]).id;
     suKien('ViewContent', {content_ids: c.sizes.map(s => s.id), content_type: 'product', content_name: c.k,
@@ -459,7 +461,24 @@ export function taoKho(moiTruong) {
     ADDONS.filter(a => S.adds.includes(a.id)).forEach(a => ra.push({n: t(a.k, a.n), id: a.id, p: a.p}));
     return ra;
   });
-  const tienNutThem = computed(() => curSize.value ? (curSize.value.p + phuKienChon.value.reduce((a, x) => a + x.p, 0)) * S.soLuong : 0);
+  /* v731 (anh Việt duyệt plan 07/12/2026): màu bánh. Bảng màu máy chủ trả theo mã bánh
+     ({mã bánh: [{ma, mau, gia}]}, phần tử đầu là màu gốc 0 đ); bánh không có trong bảng
+     thì không hiện hàng Màu bánh. Tiền thật và dòng món màu máy chủ chốt lại. */
+  const bangMau = computed(() => {
+    const b = S.cauHinh && S.cauHinh.mau_banh;
+    return b && typeof b === 'object' && !Array.isArray(b) ? b : {};
+  });
+  const hexMau = ten => MAU_BANH_HEX[String(ten || '').toLocaleLowerCase('vi')] || '';
+  const chuGiaMau = gia => (gia > 0 ? '+' + T.tienVN(gia) : t('mau_goc_phu', 'màu sẵn'));
+  const mauSheet = computed(() => {
+    const ds = curSize.value ? (bangMau.value[curSize.value.id] || []) : [];
+    if (!Array.isArray(ds) || !ds.length) return [];
+    const chon = (ds.find(d => d.mau === S.mauBanh) || ds[0]).ma;
+    return ds.map(d => ({ma: d.ma, mau: d.mau, gia: Number(d.gia) || 0, phu: chuGiaMau(Number(d.gia) || 0), hex: hexMau(d.mau), on: d.ma === chon}));
+  });
+  const mauSheetChon = computed(() => mauSheet.value.find(m => m.on) || null);
+  function chonMauSheet(ten) { if (mauSheet.value.some(m => m.mau === ten)) S.mauBanh = ten; }
+  const tienNutThem = computed(() => curSize.value ? (curSize.value.p + phuKienChon.value.reduce((a, x) => a + x.p, 0) + (mauSheetChon.value ? mauSheetChon.value.gia : 0)) * S.soLuong : 0);
   /* v677 (Codex và anh Việt 19/11/2026: chọn nhận 20/11, thẻ Tira-Missing-U ghi
      còn 10, mở chi tiết ghi 1): số bánh đặt trước còn nhận của mã `id` cho ĐÚNG
      ngày đang chọn. MỘT phép cho thẻ, danh sách cỡ, màn chi tiết và giới hạn giỏ.
@@ -531,12 +550,20 @@ export function taoKho(moiTruong) {
     const o = {k: c.k, img: c.img, id: sz.id, cm: sz.cm, price: sz.p, nguon: S.tab === 'today' ? 'today' : 'order',
       wish: '', adds: phuKienChon.value.map(x => ({...x})), qty: S.soLuong,
       dung_cu: T.chuanDungCu({}), chiec: []};
+    /* v731: mã món màu của màu đang chọn cho ĐÚNG size này ('' khi bánh không có màu). */
+    const maMau = mauSheetChon.value ? mauSheetChon.value.ma : '';
     if (S.dongDangSua >= 0) {
       const cu = S.CART[S.dongDangSua];
-      o.chiec = cu && Array.isArray(cu.chiec) ? cu.chiec.slice() : [];
+      o.chiec = cu && Array.isArray(cu.chiec) ? cu.chiec.map(c => ({...c})) : [];
       const mat = o.chiec.slice(o.qty).filter(T.chiecCoNoiDung).length;
       const luu = () => {
+        /* v731: khách đổi màu ở bảng này thì mọi chiếc của dòng theo màu mới; không đổi thì
+           từng chiếc giữ màu riêng (đổi size thì giữ theo tên màu). Chiếc thêm mới theo màu đang chọn. */
+        if (S.mauBanh !== S.mauBanhDau) o.chiec.forEach(c => { c.mau = maMau; });
+        else if (cu) T.doiMauTheoCo(bangMau.value, cu.id, o.id, o.chiec);
+        const coSan = o.chiec.length;
         T.dongBoChiec(o);
+        o.chiec.slice(coSan).forEach(c => { c.mau = maMau; });
         S.CART.splice(S.dongDangSua, 1, o); S.dongDangSua = -1;
         toast(t('gio_da_sua', 'Đã cập nhật bánh trong giỏ'));
       };
@@ -548,6 +575,7 @@ export function taoKho(moiTruong) {
       luu();
       return 'sua';
     }
+    if (maMau) o.chiec = Array.from({length: o.qty}, () => Object.assign(T.chiecMoi(), {mau: maMau}));
     const hit = T.themVaoGio(S.CART, o);
     suKien('AddToCart', {content_ids: [o.id], contents: [{id: o.id, quantity: o.qty}], content_type: 'product', value: T.lineUnit(o) * o.qty, currency: 'VND'});
     toast(hit ? t('them_so_luong_banh', 'Đã thêm {so} bánh, giỏ có {tong} bánh', {so: o.qty, tong: T.cartCount(S.CART)})
@@ -588,6 +616,8 @@ export function taoKho(moiTruong) {
     S.dongDangSua = i; S.soLuong = o.qty; S.curSizeId = o.id;
     S.nums = o.adds.map(a => NUMS.find(n => n.id === a.id)?.n).filter(n => n !== undefined);
     S.adds = o.adds.filter(a => !NUMS.some(n => n.id === a.id)).map(a => a.id);
+    const m0 = T.mauChiec(bangMau.value, o, (o.chiec || [])[0]);
+    S.mauBanh = S.mauBanhDau = m0 ? m0.mau : '';
     return c;
   }
 
@@ -598,7 +628,7 @@ export function taoKho(moiTruong) {
     const g = S.cauHinh ? Number(S.cauHinh.gia_thiep_ep_kim) : NaN;
     return Number.isFinite(g) && g >= 0 ? g : THIEP_EP_KIM.p;
   });
-  const tienBanh = computed(() => T.cartTotal(S.CART, giaThiep.value));
+  const tienBanh = computed(() => T.cartTotal(S.CART, giaThiep.value, bangMau.value));
   function cartQty(i, d) {
     const o = S.CART[i]; if (!o) return;
     /* v681: giảm là bỏ chiếc CUỐI. Chiếc đó có lời chúc hoặc thiệp thì hỏi lại. */
@@ -635,7 +665,9 @@ export function taoKho(moiTruong) {
     S.CART.forEach((o, i) => {
       if (!T.laDongBanh(o) || !Array.isArray(o.chiec)) return;
       /* v693: mua = hàng mùa vụ (chỉ thiệp miễn phí); coCo = có cờ lời chúc (Panettone không). */
+      const dsMau = T.mauCuaDong(bangMau.value, o);
       o.chiec.forEach((c, j) => ra.push({o, c, i, j, ten: tenMonGio(o), mua: T.laDongMua(o), coCo: !T.khongCamCo(o), loai: T.laDongMua(o) ? o.loai : '',
+        mau: dsMau.map(d => ({ma: d.ma, mau: d.mau, phu: chuGiaMau(Number(d.gia) || 0), hex: hexMau(d.mau), on: T.mauChiec(bangMau.value, o, c).ma === d.ma})),
         phu: (o.cm ? 'Ø ' + o.cm + 'cm · ' : '') + t('chiec_phu', 'bánh {so}/{tong}', {so: j + 1, tong: o.qty})}));
     });
     return ra;
@@ -643,6 +675,7 @@ export function taoKho(moiTruong) {
   const timChiec = id => { for (const o of S.CART) { const c = (o.chiec || []).find(x => x.id === id); if (c) return c; } return null; };
   const dongCuaChiec = id => S.CART.find(o => (o.chiec || []).some(x => x.id === id)) || null;
   function datCo(id, co) { const c = timChiec(id); if (c && !T.khongCamCo(dongCuaChiec(id))) c.co = !!co; }
+  function datMau(id, ma) { const c = timChiec(id), o = dongCuaChiec(id); if (c && T.mauCuaDong(bangMau.value, o).some(d => d.ma === ma)) c.mau = ma; }
   function datThiep(id, loai) { const c = timChiec(id); if (c && T.LOAI_THIEP.includes(loai) && !(loai === 'ep_kim' && T.laDongMua(dongCuaChiec(id)))) c.thiep = loai; }
   /* Có chiếc nào còn cờ lời chúc không: tiêu đề mục là "Lời chúc và thiệp" hay chỉ "Thiệp". */
   const coChiecCamCo = computed(() => dsChiec.value.some(x => x.coCo));
@@ -710,10 +743,13 @@ export function taoKho(moiTruong) {
     const kem = T.laDongMua(o) ? kemCho(gMua ? gMua.g.kem_theo : null, o.loai, o.id, o.nhan).map(a => t(a.k, a.n)) : [];
     if (kem.length) ex.push([thuong(t('mv_gio_kem', 'Đã gồm: {ds}', {ds: kem.join(', ')}))]);
     if (o.adds.length) ex.push([thuong(t('dat_banh_2c04193c6', 'Thêm: {gia_tri_a}', {gia_tri_a: T.tenAddsGop(o.adds)}))]);
+    /* v731: màu của từng chiếc, gộp theo màu, kèm phụ phí. */
+    const dm = T.demMauDong(o, bangMau.value);
+    if (dm.length) ex.push([thuong(t('mau_gio', 'Màu bánh: {ds}', {ds: dm.map(m => m.mau + (o.qty > 1 ? ' × ' + m.sl : '') + (m.gia ? ' (+' + T.tienVN(m.gia * m.sl) + ')' : '')).join(', ')}))]);
     return {i, o, ten: tenMonGio(o), phu: o.goi_y ? t('gy_dong_phu', 'Giao kèm cùng chuyến, mã {ma}', {ma: o.id})
       : T.laDongMua(o) && o.nhan ? t('mv_gio_ma', 'Mã {ma}', {ma: o.id})
       : (o.cm ? t('dat_banh_7498bc8a8', 'Ø {gia_tri_a}cm · mã {gia_tri_b}', {gia_tri_a: o.cm, gia_tri_b: o.id}) : t('gio_ma_mot_co', 'Một cỡ, mã {ma}', {ma: o.id})),
-      ex, tien: T.tienVN(T.tienDong(o, giaThiep.value))};
+      ex, tien: T.tienVN(T.tienDong(o, giaThiep.value, bangMau.value))};
   }));
 
   /* ---------------- ưu đãi (v589) ---------------- */
@@ -722,7 +758,7 @@ export function taoKho(moiTruong) {
   /* Số giảm tuỳ giỏ, mã, số điện thoại (lượt mỗi khách) và ngày nhận (lượt
      mỗi ngày): bốn thứ nằm trong khoá, đổi là hỏi lại (Codex #460). */
   /* v645: thêm lượt xác thực số (S.CO.dd.lan): xác thực xong thì hỏi lại để máy chủ thấy phiên. */
-  const khoaUuDai = computed(() => JSON.stringify([T.hangGui(S.CART, S.DC, dcRieng), S.CO.uuMa || '', sdtUuDai(), ngayUuDai(), S.CO.dd.lan, !!S.CO.dungDiem]));
+  const khoaUuDai = computed(() => JSON.stringify([T.hangGui(S.CART, S.DC, dcRieng, bangMau.value), S.CO.uuMa || '', sdtUuDai(), ngayUuDai(), S.CO.dd.lan, !!S.CO.dungDiem]));
   const uuHienTai = computed(() => (S.CO.uu && S.CO.uu.khoa === khoaUuDai.value ? S.CO.uu : null));
   /* Codex #605: thẻ Thành viên, ưu đãi đơn đầu, điểm chỉ để HIỆN; trong lúc hỏi lại (bật điểm,
      sửa giỏ) giữ phản hồi gần nhất của CÙNG số, không để thẻ nháy mất hay coi như chưa xác thực.
@@ -739,7 +775,7 @@ export function taoKho(moiTruong) {
     if (!S.CART.length) return;
     let m = null;
     try {
-      m = await ghi('vagabond.don_hang.xem_uu_dai', {don: JSON.stringify({items: T.hangGui(S.CART, S.DC, dcRieng), ma_uu_dai: S.CO.uuMa || '', dien_thoai: sdtUuDai(), ngay_nhan: ngayUuDai(), dung_diem: S.CO.dungDiem ? 1 : 0})});
+      m = await ghi('vagabond.don_hang.xem_uu_dai', {don: JSON.stringify({items: T.hangGui(S.CART, S.DC, dcRieng, bangMau.value), ma_uu_dai: S.CO.uuMa || '', dien_thoai: sdtUuDai(), ngay_nhan: ngayUuDai(), dung_diem: S.CO.dungDiem ? 1 : 0})});
     } catch (e) { m = null; }
     if (S.CO.uuDangHoi !== khoa) return; /* đã có lần hỏi mới hơn */
     S.CO.uuTv = S.CO.uu = {khoa, giam: (m && m.ok) ? (Number(m.giam) || 0) : 0, ap: (m && m.ok && m.ap) || [],
@@ -1176,6 +1212,12 @@ export function taoKho(moiTruong) {
       const x = gom[a.id] || (gom[a.id] = {ten: a.n, sl: 0, p: a.p}); x.sl += o.qty;
     }));
     const them = Object.keys(gom).map(id => ({k: id, ten: gom[id].ten, sl: gom[id].sl, gia: T.tienVN(gom[id].p * gom[id].sl)}));
+    /* v731: mỗi màu bánh một dòng, như dòng món màu trên đơn. */
+    S.CART.forEach(o => T.demMauDong(o, bangMau.value).forEach(m => {
+      const x = them.find(y => y.k === m.ma);
+      if (x) { x.sl += m.sl; x.gia = T.tienVN(m.gia * x.sl); }
+      else them.push({k: m.ma, ten: t('mau_tt_ten', 'Màu bánh {mau}', {mau: m.mau}) + (o.cm ? ' · Ø ' + o.cm + 'cm' : ''), sl: m.sl, gia: T.tienVN(m.gia * m.sl)});
+    }));
     const ek = soThiepEpKim.value;
     if (ek) them.unshift({k: THIEP_EP_KIM.id, ten: t(THIEP_EP_KIM.k, THIEP_EP_KIM.n), sl: ek, gia: T.tienVN(ek * giaThiep.value)});
     const nh = nhanNgayDangChon();
@@ -1427,6 +1469,9 @@ export function taoKho(moiTruong) {
         const dc = T.chuDungCuNiaDia(o);
         o.chiec.forEach((c, j) => {
           const bits = [ten];
+          /* v731: màu của đúng chiếc này (kể cả màu gốc) để bếp không phải dò dòng món màu. */
+          const mc = T.mauChiec(bangMau.value, o, c);
+          if (mc) bits.push(`màu bánh: ${mc.mau}`);
           /* v693: Panettone không có cờ nên không ghi gì về cờ; thiệp mùa vụ gọi đúng tên thiệp trong hộp. */
           if (!T.khongCamCo(o)) bits.push(c.co === false ? 'không cắm cờ' : `lời chúc: ${String(c.wish || '').trim()}`);
           if (c.thiep !== 'khong') {
@@ -1470,7 +1515,7 @@ export function taoKho(moiTruong) {
       nguoi_nhan: S.CO.other ? {ho_ten: (S.f.rname || '').trim(), dien_thoai: (S.f.rphone || '').trim()} : null,
       tu_lay: tuLay, dia_chi: diaChi, phuong: tuLay ? '' : (S.CO.phuong || ''),
       lat: S.CO.pickedLoc ? S.CO.pickedLoc.lat : null, lng: S.CO.pickedLoc ? S.CO.pickedLoc.lng : null,
-      items: T.hangGui(S.CART, S.DC, dcRieng), tags, ngay_nhan: mocGioNhan(),
+      items: T.hangGui(S.CART, S.DC, dcRieng, bangMau.value), tags, ngay_nhan: mocGioNhan(),
       goi_y: S.CART.filter(o => o.goi_y).map(o => o.id),
       /* v681: từng chiếc bánh và mã viên ghi chú (máy chủ lưu vào bản ghi đơn web, chốt số thiệp ép kim). */
       chiec: T.chiecGui(S.CART, tenMonGio), ghi_chu_nhanh: gcMa, gio_tre_nhat: gcMa.includes('gio_tre_nhat') ? S.CO.gcGio : '',
@@ -1796,10 +1841,27 @@ export function taoKho(moiTruong) {
       const x = ADDONS.find(y => y.id === a.id) || (a.id === THIEP_EP_KIM.id ? THIEP_EP_KIM : null);
       return x ? {id: x.id, n: t(x.k, x.n), p: x.p} : null;
     }).filter(Boolean);
+    const mauCo = o.mau_co && typeof o.mau_co === 'object' ? o.mau_co[z.cm] : null;
+    /* Codex #673: mau_co là bản trang Thành viên vừa ghi (đã nối sau các chiếc đang có), nên đứng trước
+       mau_ten còn chờ từ lần trước. */
+    const mauTen = Array.isArray(mauCo) ? mauCo : (Array.isArray(o.mau_ten) ? o.mau_ten : null);
     /* v681: giữ nguyên lời chúc, cờ, thiệp từng chiếc; giỏ bản trước thì chuyển sang từng chiếc. */
     return T.chiecTuDongCu({k: c.k, img: c.img, id: z.id, cm: z.cm, price: z.p, nguon: o.nguon === 'today' ? 'today' : 'order', qty: o.qty,
-      wish: String(o.wish || '').slice(0, 60), adds, dung_cu: T.chuanDungCu(o.dung_cu), chiec: Array.isArray(o.chiec) ? o.chiec : undefined});
+      wish: String(o.wish || '').slice(0, 60), adds, dung_cu: T.chuanDungCu(o.dung_cu), chiec: Array.isArray(o.chiec) ? o.chiec : undefined,
+      /* v731: Mua lại từ trang Thành viên gửi TÊN màu của đơn cũ theo cỡ bánh (mau_co); gắn vào
+         từng chiếc khi bảng màu về (ganMauCho). mau_ten là dạng đã gắn theo dòng, còn chờ bảng màu. */
+      ...(mauTen ? {mau_ten: mauTen.slice(0, 99).map(x => String(x || '').slice(0, 40))} : {})});
   }
+  function ganMauCho() {
+    const b = bangMau.value;
+    if (!Object.keys(b).length) return;
+    S.CART.forEach(o => {
+      if (!Array.isArray(o.mau_ten)) return;
+      if (Array.isArray(o.chiec)) o.chiec.forEach((c, j) => { if (!c.mau && o.mau_ten[j]) c.mau = T.maMauTheoTen(b, o.id, o.mau_ten[j]); });
+      delete o.mau_ten;
+    });
+  }
+  watch(() => [bangMau.value, S.CART.length], ganMauCho, {flush: 'sync'});
   /* v668 (Codex #581 vòng 2, 3): dòng thêm từ gợi ý là hàng đặt trước. Giỏ có bánh Có
      sẵn hôm nay, kể cả dòng lưu còn chờ danh mục máy chủ, thì bỏ dòng gợi ý để giỏ không
      trộn hai loại. Gọi ở MỌI đường đưa dòng lưu vào giỏ: phục hồi ngay và gắn sau khi
@@ -1960,7 +2022,7 @@ export function taoKho(moiTruong) {
     curSize, moBanh, dongBanh, setSize, doiSoLuong, toggleNum, clearNums, toggleAdd, phuKienChon, tienNutThem,
     gioiHanNhan, soDatTruoc, chuHetNgay, addToCart, themNhanh, suaDongGio,
     soBanh, tienBanh, cartQty, cartRemove, doiDc, tranDc, dongGio,
-    giaThiep, dsChiec, datCo, datThiep, batThiep, moMauCo, chiecMauCo, soThiepEpKim, dongYBo, giuLai,
+    giaThiep, bangMau, mauSheet, chonMauSheet, datMau, dsChiec, datCo, datThiep, batThiep, moMauCo, chiecMauCo, soThiepEpKim, dongYBo, giuLai,
     gcHien, gioTreChon, doiGc, chonGioTre, theTomTat, khoaUuDai, uuHienTai, giam, xemUuDai, apMaUuDai, goiYMa,
     theDonDau, guiMaDonDau, xacThucDonDau, theDiem, dungDiem, tienDiem, theThanhVien, daXacThuc, nhapMa, xoaLuiMa, doiSo,
     mienPhi, quoteShip, apPhiGiao, setMode, phuongDangChon, goiYPhuong, theoPhuong, moPhuong, goPhuong, dongPhuong, chonPhuong, boPhuong, diemNhanChon, setPickup, capNhatDiemNhan, tong, dongMienPhi,

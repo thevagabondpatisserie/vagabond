@@ -125,6 +125,8 @@ MAN = (
 	("GMBQR", "In QR tại bàn", None),
 	# v640: biên tập menu theo điểm bán (bien_tap_menu.py, 68-bien-tap-menu.js).
 	("BTM", "Biên tập menu", None),
+	# v732: đề xuất món mới, mọi tài khoản gửi, Kế toán duyệt là máy cấp mã (de_xuat_mon.py, 96-de-xuat-mon.js).
+	("DXMON", "Đề xuất món mới", None),
 	# v614 phân hệ Khách hàng (crm.py, 58-crm.js).
 	("CRMGOI", "Danh sách gọi của tôi", None),
 	("CRMNHOM", "Nhóm khách", None),
@@ -297,6 +299,8 @@ MAN = (
 	("ACC", "Tài khoản của tôi", None),
 	("OTP", "Mã OTP", None),
 	("TQV", "Tặng quà khách VIP", None),
+	# v729: Chat tư vấn khách đa kênh (hop_thu_khach.py, 97-hop-thu.js).
+	("HTK", "Chat tư vấn khách", "chat-tu-van-khach"),
 
 	# --- Man chung
 	("VCL", "Việc cần làm", None),

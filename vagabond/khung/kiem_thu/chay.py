@@ -221,6 +221,10 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_mo_ho_so_714,
 	# v727 giám đốc duyệt hồ sơ APP đã chuyển tiền thì tự ghi nhận Đã thanh toán (anh Việt 07/12/2026).
 	thu_tu_ghi_nhan_727,
+	# v732 đề xuất món mới, Kế toán duyệt là máy cấp mã (anh Việt 07/12/2026).
+	thu_de_xuat_mon_732,
+	# v729 Chat tư vấn khách đa kênh (anh Việt duyệt 07/12/2026).
+	thu_hop_thu_729,
 	thu_tang_qua_v714,
 	thu_tim_cai_dat_721,
 	thu_diem_ban_631,
@@ -286,6 +290,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_chi_phi_242_674, thu_chi_phi_meta_674, thu_tien_chua_chung_tu_675,
 	# v718 gắn sao kê cho bút toán tay và màn Sao kê chưa có chứng từ (anh Việt 04/12/2026).
 	thu_sao_ke_but_toan_718,
+	# v728 duyệt một nút: tiền đối tác về, duyệt cả loạt, tiền khách trả trước (anh Việt 07/12/2026).
+	thu_sao_ke_duyet_728,
 	thu_the_banh_tru_giu_719,  # v719 thẻ bánh trừ đơn web đang giữ, đối chiếu đơn Pancake
 	# 22/11/2026 chốt chặn tự động và luật ba tầng (#607).
 	thu_chot_chan,
@@ -401,6 +407,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_chon_tien_ve_673, thu_can_tru_phi_673,
 	# v726 tin Zalo Báo điểm Club đang có; mẫu nhắc điểm đủ tham số ma_khach.
 	thu_zalo_bao_diem_726,
+	# v731 màu bánh Candle trên web (máy chủ chốt dòng màu) và lịch sử đơn thành viên đọc từ hoá đơn.
+	thu_mau_banh_731,
 	# v728 in sẵn trang một bánh, một ưu đãi, một vị trí tuyển; chân trang; llms.txt (anh Việt 07/12/2026).
 	thu_in_san_728,
 	# v728 Blog chuẩn SEO, Marketing tự viết và đăng (anh Việt 07/12/2026).

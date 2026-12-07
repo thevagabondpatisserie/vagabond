@@ -1033,7 +1033,7 @@ Từ khoá: SEO, Google, Bing, trợ lý AI, llms.txt, trang bánh, ưu đãi, t
 |---|---|---|
 | Marketing | Biên tập web, thẻ Trang và chữ, nhóm Tiêu đề và mô tả trên Google; thẻ Bánh; thẻ Liên hệ; thẻ Cửa hàng | Lưu |
 
-Từ v729 (giám đốc chốt 07/12/2026). Khách thấy web như cũ.
+Từ v735 (giám đốc chốt 07/12/2026). Khách thấy web như cũ.
 
 **Trước đây**
 - Trang của từng bánh, từng ưu đãi, từng vị trí tuyển là trang trống với Google, dùng chung một tiêu đề "Đặt bánh".
@@ -1061,7 +1061,7 @@ Từ khoá: Blog, bài viết, chủ đề, nháp, hẹn giờ, đăng bài, SEO
 |---|---|---|
 | Marketing | Biên tập web, thẻ Blog | Lưu nháp, Xem thử, Đăng |
 
-Từ v729 (giám đốc chốt 07/12/2026).
+Từ v735 (giám đốc chốt 07/12/2026).
 
 **Trước đây**
 - Web chưa có Blog.

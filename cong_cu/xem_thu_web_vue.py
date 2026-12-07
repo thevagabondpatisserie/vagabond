@@ -286,6 +286,14 @@ QUAY_GY = {'cap_nhat': '2026-11-17 16:41:00', 'quay': [{'ma': 'TCV', 'ten': 'The
 	'topping': []}]}
 
 
+def _mau_thu(co, phi):
+	return [{'ma': 'MAU%d-%d' % (co, i), 'mau': ten, 'gia': 0 if i == 0 else phi}
+		for i, ten in enumerate(['Xanh Dương', 'Đỏ', 'Hồng', 'Xanh Lá', 'Vàng', 'Đen', 'Tím'])]
+
+
+MAU_BANH = {'BAWC00139': _mau_thu(12, 100000), 'BAWC00140': _mau_thu(16, 120000), 'BAWC00141': _mau_thu(18, 150000)}
+
+
 def tra_loi_get(phuong, q):
 	gy = os.environ.get('VGB_GY') == '1'
 	if gy and phuong == 'goi_y_dat_truoc':
@@ -322,7 +330,8 @@ def tra_loi_get(phuong, q):
 	if phuong == 'con_tren_quay_web':
 		return QUAY
 	if phuong == 'cau_hinh_web':
-		return CAU_HINH
+		# v731 (VGB_MAU=1): bảng màu bánh Candle như máy chủ trả, để chụp hàng Màu bánh.
+		return dict(CAU_HINH, mau_banh=MAU_BANH) if os.environ.get('VGB_MAU') == '1' else CAU_HINH
 	if phuong == 'phi_giao':
 		return {'ok': True, 'total_fee': 42000, 'distance': 5.2, 'diem_lay': 'Bep Vagabond', 'theo_gio': True}
 	if phuong == 'goi_y_dia_chi':
