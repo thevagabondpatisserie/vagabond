@@ -56,3 +56,31 @@ def _():
 	dung("cảnh gửi lỗi chọn ngày theo vị trí, không theo chữ ngày (CI chạy ngày nào cũng mở được)", "has_text='19/10'" not in nguon)
 	dung("job dom-khach chạy thao tác DOM trang cũ và Vue", "dom-khach:" in wf and "node cong_cu/kiem_web_vue_dom.cjs" in wf)
 	dung("không cho job DOM được phép lỗi", "continue-on-error" not in wf)
+
+
+@ca("v732 (Codex #674) chốt: trang có nhãn sửa được thì nạp chu.js trước mã trang; công cụ rà có cảnh đăng nhập và Ứng tuyển")
+def _():
+	# Phép đo thật: cong_cu/ra_nut_web.py (nút ngoài khung nhìn ở 1440 px, nhãn Biên tập web áp lên trang).
+	co = 0
+	# Trang bản Vue (www/web_moi) nhận nhãn qua mô đun Vue của chúng, không qua chu.js.
+	for tep in sorted(t for t in (GOC / "www").rglob("*.html") if "web_moi" not in t.parts):
+		s = tep.read_text()
+		if not re.search(r'data-vgb-(chu|aria-label|placeholder|title|alt)="', s):
+			continue
+		co += 1
+		chu = s.find("/web_order/chu.js")
+		dung(str(tep.relative_to(GOC)) + " nạp chu.js", chu >= 0)
+		ma_trang = [m.start() for m in re.finditer(r'<script src="/assets/vagabond/web_order/(?!chu\.js)[^"]+\.js', s)]
+		dung(str(tep.relative_to(GOC)) + " chu.js nạp trước mã trang", chu >= 0 and all(chu < i for i in ma_trang))
+	dung("có trang để chốt (%d)" % co, co >= 3)
+	cay = ast.parse((REPO / "cong_cu/ra_nut_web.py").read_text())
+	canh = next(ast.literal_eval(n.value) for n in cay.body if isinstance(n, ast.Assign) and any(getattr(t, "id", "") == "CANH" for t in n.targets))
+	for c in ("www:/thanh-vien#club", "www:/ung-tuyen"):
+		dung("có cảnh " + c, c in canh)
+	nguon = (REPO / "cong_cu/ra_nut_web.py").read_text()
+	dung("công cụ đo nút ngoài khung nhìn", "nut_ngoai_khung" in nguon)
+	dung("công cụ đo nhãn không áp", "nhan_khong_ap" in nguon)
+	css = (GOC / "public/web_order/kieu-trang-chu.css").read_text()
+	dung("left:12px của thanh tab chỉ áp dưới 760 px",
+		"@media(max-width:759px){body.tv-club:not(.tv-sang) .tab-duoi{left:12px;right:12px;" in css
+		and not re.search(r"(^|\})body\.tv-club:not\(\.tv-sang\) \.tab-duoi\{[^}]*left:", css))

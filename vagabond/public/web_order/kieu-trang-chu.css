@@ -115,7 +115,10 @@ body.tv-club:not(.tv-sang) .tv .chips button[aria-pressed=true]{background:var(-
 .tv-club .mua-lai{margin-top:16px}
 
 /* Bốn tab dưới: trụ nổi viền xanh như trụ Zalo, tab đang xem là viên xanh */
-body.tv-club:not(.tv-sang) .tab-duoi{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:5px;gap:2px;border:1px solid var(--cyan);border-radius:28px;background:rgba(2,10,10,.92)}
+/* Codex #674: trụ nổi chỉ kéo sát hai mép trên điện thoại; từ 760 px giữ cách căn giữa 560 px của thanh-vien.css (left:50% cộng translateX), nếu ghi left:12px ở đây thì thanh trượt nửa ra ngoài màn. */
+body.tv-club:not(.tv-sang) .tab-duoi{padding:5px;gap:2px;border:1px solid var(--cyan);border-radius:28px;background:rgba(2,10,10,.92)}
+@media(max-width:759px){body.tv-club:not(.tv-sang) .tab-duoi{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom))}}
+@media(min-width:760px){body.tv-club:not(.tv-sang) .tab-duoi{bottom:calc(16px + env(safe-area-inset-bottom))}}
 .tv-club.trang-dich-vu .tab-duoi button,.tv-club.trang-dich-vu .tab-duoi button[aria-pressed=true]{min-height:54px;border-radius:22px;gap:3px;padding:4px 0}
 .tv-club.trang-dich-vu .tab-duoi button[aria-pressed=true]{background:var(--cyan);color:var(--ink-on-cyan)}
 .tv-club .tab-duoi button[aria-pressed=true] .ic{background:var(--ink-on-cyan)}
