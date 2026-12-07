@@ -100,7 +100,7 @@ function appMoi(tuy) {
     goi.push({ ham: ham, a: a });
     if (tuy.loi && tuy.loi[ham]) return loi(tuy.loi[ham]);
     /* Codex #668: treo một lần gọi tới khi ca tự nhả (tuy.treo[ham]() sau khi gọi). */
-    if (tuy.treo && ham in tuy.treo) return new Promise(function (r) { tuy.treo[ham] = function () { r(tra({ url: '/files/blog-treo.png' })); }; });
+    if (tuy.treo && ham in tuy.treo) return new Promise(function (r) { tuy.treo[ham] = function (m) { r(tra(m || { url: '/files/blog-treo.png' })); }; });
     /* v728: thẻ Blog gọi mô đun blog (blog.ds_bien_tap trùng tên hàm với thẻ Bánh). */
     if (String(url).indexOf('vagabond.blog.') >= 0) {
       if (ham === 'ds_bien_tap') return tra(JSON.parse(JSON.stringify(BL)));
@@ -205,6 +205,19 @@ function appMoi(tuy) {
     dung('tai xong: dang soan co thay doi', app.g.VgbBlogBT.dangDoi());
     await app.bam(app.mot('[data-blog-nhap]'));
     bang('luu mang anh vua tai', [app.dem('luu_bai'), app.cuoi('luu_bai').bai.anh], [1, '/files/blog-treo.png']);
+  });
+
+  await ca('Codex #668 P2 vong 7 the Blog: dang cho may chu luu chu de thi khoa o va nut cua the Blog; xong thi mo lai', async function () {
+    var treo = { luu_chu_de: null };
+    var app = appMoi({ treo: treo }); await nghi();
+    await app.the('blog'); await nghi();
+    await app.bam(app.mot('[data-blog-chu-de]'));
+    await app.bam(app.mot('[data-them-chu-de]'));
+    await app.go(app.oTen('cd_ten'), 'Nguyên liệu');
+    app.mot('[data-luu-chu-de]').dispatchEvent(dg.suKien('click', {}, app.mot('[data-luu-chu-de]'))); await nghi();
+    bang('dang luu: o ten, o mo ta, nut ve danh sach bi khoa', [app.oTen('cd_ten').disabled, app.oTen('cd_mo_ta').disabled, app.mot('[data-cd-lui]').disabled], [true, true, true]);
+    treo.luu_chu_de({ chu_de: [{ name: 'cd-moi', ten: 'Nguyên liệu', slug: 'nguyen-lieu', mo_ta: '', thu_tu: 1 }], bai: [], mon: [], tran: {} }); await nghi(); await nghi();
+    dung('luu xong: ve danh sach chu de, nut mo lai', app.tim('[data-chu-de="cd-moi"]').length === 1 && !app.mot('[data-cd-lui]').disabled);
   });
 
   await ca('Codex #668 P2 vong 6 the Blog: dang sua chu de ma doi the hay ve danh sach thi hoi; Thoi o hop hoi giu nguyen chu dang go', async function () {

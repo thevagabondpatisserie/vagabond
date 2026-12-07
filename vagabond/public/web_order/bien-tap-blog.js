@@ -79,6 +79,10 @@
     if (ctx.dangBan && ctx.dangBan()) { ctx.bao('Ảnh đang tải lên. Chờ tải xong rồi bấm lại.', true); return false; }
     khoaLuu = true;
     if (ctx.khoa) ctx.khoa(true);
+    /* Codex #668 P2 vòng 7: khoá mọi ô, mọi nút của thẻ Blog tới lúc máy chủ trả lời (gõ thêm lúc chờ
+       thì chữ đó mất khi màn dựng lại từ bản máy chủ). Xong thì ctx.ve() dựng lại, các ô mở lại. */
+    const vung = typeof document === 'object' && document.querySelector('.bt-blog');
+    if (vung) vung.querySelectorAll('input,textarea,select,button').forEach(x => { x.disabled = true; });
     try { await lam(); } finally { khoaLuu = false; if (ctx.khoa) ctx.khoa(false); }
     return true;
   }
