@@ -12,7 +12,7 @@ import frappe
 from vagabond import blog, don_web, indexnow, noi_dung_web
 from vagabond import google_merchant as gm
 from vagabond.khung.kiem_that.nen import ca, dung, la
-from vagabond.khung.kiem_that.thu_in_san_728 import _NguonCa
+from vagabond.khung.kiem_that.thu_in_san_728 import _DemCa, _NguonCa
 
 CD = [frappe._dict(name="kt728-cd", ten="Chủ đề Kiểm 728", slug="chu-de-kiem-728", mo_ta="Mô tả chủ đề giả của ca 728.", thu_tu=0)]
 
@@ -131,7 +131,9 @@ def _so_do():
 @ca("728 Blog: hai doctype nhận bài và chủ đề đúng dạng (ghi trong điểm lưu, đọc lại đúng bản ghi của ca); lưu thì xếp đường báo Bing")
 def _doctype():
 	gui = []
-	with patch.object(indexnow, "xep_hang", lambda ds, *a, **k: gui.append(list(ds))), patch.object(gm, "mon_dua_google", lambda lam_moi=False: []):
+	# Lưu bài xoá đệm Blog và danh sách bánh Google: làm trên bộ nhớ đệm riêng của ca, không chạm Redis thật.
+	with patch.object(indexnow, "xep_hang", lambda ds, *a, **k: gui.append(list(ds))), patch.object(gm, "mon_dua_google", lambda lam_moi=False: []), \
+			patch.object(frappe, "cache", _DemCa(frappe.cache())):
 		cd = frappe.get_doc(dict(blog.chuan_chu_de({"ten": "Chủ đề Ghi 728", "slug": "chu-de-ghi-728"}), doctype=blog.DT_CHU_DE)).insert(ignore_permissions=True)
 		o = blog.chuan_bai({"tieu_de": "Bài Ghi Kiểm 728", "slug": "bai-ghi-kiem-728", "chu_de": cd.name, "trang_thai": blog.DANG, "ngay_dang": "2026-12-07 09:00",
 			"khoi": [{"loai": "doan", "chu": "Đoạn giả."}], "tag": ["kiem-728"]})

@@ -30,8 +30,63 @@ BANH_GOOGLE = [{"ma": "KT728-M", "the": "kt728", "duong": "banh-kiem-728", "gia"
 DUONG_CA = ["/banh/banh-kiem-728", "/uu-dai/ud728", "/tuyen-dung/VT-KT-728"]
 
 
+class _DemCa(object):
+	"""Codex #668 P1 vòng 2: bộ nhớ đệm riêng của ca. Mọi khoá của app (tiền tố "vgb_": llms.txt, trang in
+	sẵn, Blog, danh sách bánh Google, hàng chờ IndexNow) đọc ghi trong từ điển của ca, không chạm khoá
+	đang phục vụ khách trên Redis. Khoá của Frappe (phiên, trang web lõi) vẫn đi Redis thật."""
+
+	def __init__(self, that):
+		self.that, self.d = that, {}
+
+	def __call__(self):
+		return self
+
+	def __getattr__(self, ten):
+		return getattr(self.that, ten)
+
+	@staticmethod
+	def _cua_app(k):
+		return isinstance(k, str) and k.startswith("vgb_")
+
+	def get_value(self, k, *a, **kw):
+		return self.d.get(k) if self._cua_app(k) else self.that.get_value(k, *a, **kw)
+
+	def set_value(self, k, v, *a, **kw):
+		if self._cua_app(k):
+			self.d[k] = v
+			return None
+		return self.that.set_value(k, v, *a, **kw)
+
+	def delete_value(self, k, *a, **kw):
+		ds = k if isinstance(k, (list, tuple)) else [k]
+		that = [x for x in ds if not self._cua_app(x)]
+		for x in ds:
+			if self._cua_app(x):
+				self.d.pop(x, None)
+		if that:
+			self.that.delete_value(that if isinstance(k, (list, tuple)) else that[0], *a, **kw)
+
+	def sadd(self, k, *v):
+		if not self._cua_app(k):
+			return self.that.sadd(k, *v)
+		self.d.setdefault(k, set()).update(v)
+
+	def smembers(self, k):
+		return set(self.d.get(k) or ()) if self._cua_app(k) else self.that.smembers(k)
+
+	def srem(self, k, *v):
+		if not self._cua_app(k):
+			return self.that.srem(k, *v)
+		self.d.setdefault(k, set()).difference_update(v)
+
+
+# Khoá công khai mà ca từng ghi đè (Codex #668 P1 vòng 2): ca chốt chúng giữ nguyên trên Redis thật.
+KHOA_THAT = ("vgb_llms_txt", "vgb_blog_cong_khai", "vgb_indexnow_cho")
+
+
 class _NguonCa(object):
-	"""Dữ liệu GIẢ thay cho bốn nguồn thật; ghi lại mọi lần nguồn thật bị gọi."""
+	"""Dữ liệu GIẢ thay cho bốn nguồn thật; ghi lại mọi lần nguồn thật bị gọi. Bộ nhớ đệm của app dùng
+	_DemCa, không xoá, không ghi khoá thật."""
 
 	def __init__(self):
 		self.ngoai = []
@@ -51,21 +106,20 @@ class _NguonCa(object):
 			patch.object(gm, "_theo_mua", self._ghi("google_merchant._theo_mua", [])),
 			# Ô Google của thẻ Bánh (đọc bản ghi thẻ Bánh thật): ca không có thẻ nào.
 			patch.object(banh_web, "seo_theo_ma", lambda *a, **k: {})]
+		that = frappe.cache()
+		self.truoc = {k: (that.smembers(k) if k == "vgb_indexnow_cho" else that.get_value(k)) for k in KHOA_THAT}
+		self.v.append(patch.object(frappe, "cache", _DemCa(that)))
 		for v in self.v:
 			v.start()
-		self._xoa_dem()
 		return self
-
-	def _xoa_dem(self):
-		for k in ["vgb_llms_txt"] + [in_san_web.KHOA_DEM + "seo" + d for d in DUONG_CA + ["/banh/khong-co-banh-nay-728", "/uu-dai/khong-co-728"]]:
-			frappe.cache().delete_value(k)
 
 	def __exit__(self, loai, *a):
 		for v in self.v:
 			v.stop()
-		self._xoa_dem()
 		if loai is None:
 			la("không nguồn thật nào bị đọc trong ca", self.ngoai, [])
+			that = frappe.cache()
+			la("khoá đệm công khai trên Redis thật giữ nguyên", {k: (that.smembers(k) if k == "vgb_indexnow_cho" else that.get_value(k)) for k in KHOA_THAT}, self.truoc)
 
 
 @ca("728 /llms.txt dựng từ dữ liệu giả của ca: tên tiệm, cửa hàng, bánh, các trang chính; tệp khoá IndexNow vẫn chạy riêng; sơ đồ trang có trang chi tiết")
