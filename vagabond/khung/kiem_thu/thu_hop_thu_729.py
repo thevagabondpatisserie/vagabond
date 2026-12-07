@@ -613,6 +613,7 @@ def _tao_don_tra_muon():
 			{"may_ghi_chu": "mới", "ve_lai_the_cu": 0, "doi_thanh_nut": 0, "nhap_cho": None})
 	la("Tra phí trả lời khi Sales đang ở thẻ Thông tin: thanh nút đáy giữ của Thông tin, không lưu nháp lại", k.get("o_thong_tin"),
 		{"nut_day": "Thông tin", "luu_them": 0})
+	la("đọc lại đơn để hỏi gửi QR mà Sales đã sang Thông tin: không hỏi gửi QR", k.get("qr_sau_doc_lai"), {"hoi_qr": [], "doc_lai": 1})
 	la("bấm Tạo đơn khi Tra phí đang chờ: thẻ vẽ lại cùng khung, lời trả cũ không ghi đè nháp mới", k.get("tao_don_lai"),
 		{"may_ghi_chu": "mới", "len_don": 1})
 

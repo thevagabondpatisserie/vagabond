@@ -86223,7 +86223,8 @@ function htkVeDon(kb, ht, S2, o) {
       if (r.ok && p.thanh_toan === 'chuyen_khoan' && song()) {
         var d2 = await api(HTK_D + 'mo_tao_don', { ht: ht });
         var don = (d2.da_len || []).filter(function (z) { return z.ma_don === r.ma_don; })[0];
-        if (don) await htkGuiQr(don);
+        /* Kiểm lại SAU khi chờ: Sales có thể đã chuyển thẻ hay hội thoại (Codex #671 vòng 6). */
+        if (don && song()) await htkGuiQr(don);
       }
       htkTaoDonLai(kb, ht, o);
     } catch (e) {

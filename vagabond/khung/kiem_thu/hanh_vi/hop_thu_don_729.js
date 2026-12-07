@@ -40,6 +40,8 @@ var hen = [];
 var goi = [];
 var cho = [];
 var may = { p: null };   /* nháp trên máy chủ */
+var giuMo = false;       /* giữ lời trả mo_tao_don (đọc lại đơn sau Tạo đơn) */
+var hoiQr = [];
 
 function duLieu() {
   return {
@@ -65,7 +67,11 @@ var ctx = {
   HTK_M: 'm.', HTK_D: 'd.',
   api: function (ten, a) {
     goi.push(ten);
-    if (ten === 'd.mo_tao_don') return Promise.resolve(duLieu());
+    if (ten === 'd.mo_tao_don') {
+      var dl = duLieu();
+      if (giuMo) { dl.da_len = [{ name: 'DHT-1', ma_don: '9001', tong: 0 }]; return new Promise(function (ok) { cho.push(function () { ok(dl); }); }); }
+      return Promise.resolve(dl);
+    }
     if (ten === 'd.luu_nhap') { may.p = JSON.parse(a.du_lieu); return Promise.resolve({ ma: 'DHT-1', thieu: [] }); }
     if (ten === 'd.len_don') return Promise.resolve({ ok: 1, ma_don: '9001', loi_nhan: 'Đã lên đơn' });
     if (ten === 'd.xem_tong') return Promise.resolve({ tong: {}, loi: [], thieu: [] });
@@ -80,7 +86,7 @@ var ctx = {
   htkGio: function () { return ''; }, htkLoi: function (e) { return String(e); },
   /* Thẻ Thông tin giả: như thật, trên điện thoại thay thanh nút đáy bằng nút Tạo đơn cho khách. */
   htkThongTin: function (kb, ht, o) { kb.innerHTML = '<div class="card">Thông tin</div>'; if (o.chan) vf.innerHTML = '<button class="btn" data-sangdon>Tạo đơn cho khách</button>'; return Promise.resolve(); },
-  htkSoDiaChi: function () {}, htkGuiQr: function () { return Promise.resolve(); }
+  htkSoDiaChi: function () {}, htkGuiQr: function (don) { hoiQr.push(don.ma_don); return Promise.resolve(); }
 };
 vm.createContext(ctx);
 vm.runInContext(dongVar('HTK_S2') + khoiNhap() + ['htkLuuNhap', 'htkVeKhach', 'htkChanNut', 'htkTaoDon', 'htkTaoDonLai', 'htkVeDon', 'htkVeTong'].map(cat).join('\n') +
@@ -144,8 +150,23 @@ async function kichBanOThongTin() {
     luu_them: goi.filter(function (g) { return g === 'd.luu_nhap'; }).length - luu };
 }
 
+/* Tạo đơn chuyển khoản: đang đọc lại đơn để hỏi gửi QR thì Sales chuyển sang Thông tin. */
+async function kichBanQr() {
+  hen = []; goi = []; cho = []; hoiQr = [];
+  may.p = { ten: 'Chị Thử', dia_chi: '1 Lê Lợi', mon: [], ghi_chu: 'cũ', tai_quay: 0, nguoi_nhan_la_nguoi_dat: 1, cua_hang: 'D1', thanh_toan: 'chuyen_khoan' };
+  var el = tl.createElement('div'); tl.body.appendChild(el);
+  await ctx.htkVeKhach(el, 'A', 1, { chan: 1 }); await xa();
+  giuMo = true;
+  var pd = bam(vf, '[data-lendon]'); await xa();
+  giuMo = false;
+  bam(el, '[data-tab="0"]'); await xa();
+  cho.splice(0).forEach(function (f) { f(); }); await pd; await xa();
+  return { hoi_qr: hoiQr.slice(), doc_lai: goi.filter(function (g) { return g === 'd.mo_tao_don'; }).length >= 2 ? 1 : 0 };
+}
+
 (async function () {
   var kq = {};
+  kq.qr_sau_doc_lai = await kichBanQr();
   kq.o_thong_tin = await kichBanOThongTin();
   kq.tao_don_lai = await kichBanTaoDon();
   kq.tra_phi = await kichBan('[data-traphi]');
