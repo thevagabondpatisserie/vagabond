@@ -1,0 +1,171 @@
+{
+ "actions": [],
+ "creation": "2026-12-07 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "module": "Vagabond",
+ "name": "Vagabond Tin Nhan",
+ "modified": "2026-12-07 14:30:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "description": "Từng tin nhắn của một hội thoại trong Chat tư vấn khách: tin khách gửi, tin tiệm trả lời, câu trợ lý soạn, ghi chú nội bộ của Sales.",
+ "permissions": [
+  {
+   "role": "Sales User",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Sales Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "VGB - Quản lý cửa hàng",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "luc",
+ "sort_order": "DESC",
+ "states": [],
+ "links": [],
+ "field_order": [
+  "hoi_thoai",
+  "chieu",
+  "loai",
+  "noi_dung",
+  "tep",
+  "cb1",
+  "ma_tin",
+  "luc",
+  "nguon",
+  "nguoi",
+  "trang_thai",
+  "loi",
+  "dua_tren",
+  "nhom",
+  "tra_loi_tin",
+  "khoa_gui"
+ ],
+ "fields": [
+  {
+   "fieldname": "hoi_thoai",
+   "fieldtype": "Link",
+   "label": "Hội thoại",
+   "options": "Vagabond Hoi Thoai",
+   "reqd": 1,
+   "search_index": 1,
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "chieu",
+   "fieldtype": "Select",
+   "label": "Chiều",
+   "options": "Vào\nRa\nNội bộ",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "loai",
+   "fieldtype": "Select",
+   "label": "Loại",
+   "options": "Chữ\nẢnh\nTệp\nNhãn dán\nVị trí\nKhác",
+   "default": "Chữ",
+   "read_only": 1
+  },
+  {
+   "fieldname": "noi_dung",
+   "fieldtype": "Text",
+   "label": "Nội dung",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tep",
+   "fieldtype": "Small Text",
+   "label": "Đường dẫn tệp",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "ma_tin",
+   "fieldtype": "Data",
+   "label": "Mã tin",
+   "unique": 1,
+   "read_only": 1,
+   "description": "kênh:mã tin của kênh; tin nội bộ có mã riêng của hệ thống"
+  },
+  {
+   "fieldname": "luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc",
+   "read_only": 1,
+   "search_index": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "nguon",
+   "fieldtype": "Select",
+   "label": "Ai gửi",
+   "options": "Khách\nSales\nTrợ lý\nTrang hoặc Pancake\nHệ thống",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi",
+   "fieldtype": "Link",
+   "label": "Người gửi",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "options": "Đã nhận\nĐã gửi\nĐang gửi\nChờ duyệt\nLỗi\nĐã bỏ\nChưa rõ",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "loi",
+   "fieldtype": "Small Text",
+   "label": "Lỗi",
+   "read_only": 1
+  },
+  {
+   "fieldname": "dua_tren",
+   "fieldtype": "Small Text",
+   "label": "Trợ lý dựa trên",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nhom",
+   "fieldtype": "Data",
+   "label": "Nhóm tin quan trọng",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tra_loi_tin",
+   "fieldtype": "Data",
+   "label": "Trả lời cho tin khách",
+   "read_only": 1,
+   "description": "Tin khách mà câu trợ lý soạn trả lời; khách nhắn thêm thì câu soạn không tự gửi."
+  },
+  {
+   "fieldname": "khoa_gui",
+   "fieldtype": "Data",
+   "label": "Khoá chống gửi hai lần",
+   "read_only": 1,
+   "search_index": 1
+  }
+ ],
+ "autoname": "hash"
+}

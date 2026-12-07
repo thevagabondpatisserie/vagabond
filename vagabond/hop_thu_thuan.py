@@ -1,0 +1,823 @@
+# -*- coding: utf-8 -*-
+"""v729 Chat tư vấn khách đa kênh: phần THUẦN (không chạm Frappe, không gọi mạng).
+
+Anh Việt giao 06/12/2026, duyệt đủ bản vẽ 07/12/2026: Sales trả lời khách
+Facebook, Instagram, Zalo OA, WhatsApp ngay trong app, hồ sơ khách gộp một
+nơi, trợ lý soạn câu trả lời, lên đơn ngay cạnh hội thoại. Thay Pancake dần,
+giữ Pancake qua Noel.
+
+Điều kiện cứng của anh: KHÔNG được để Trang Facebook bị khoá. Nên:
+  - chỉ dùng API chính thức (Messenger Platform, Instagram Messaging,
+    WhatsApp Cloud API, Zalo OA Open API), không giả lập trình duyệt;
+  - chỉ nhắn trong cửa sổ cho phép của từng kênh (`cua_so`), hết giờ thì
+    màn hình bảo Sales gọi điện hoặc nhắn Zalo;
+  - KHÔNG BAO GIỜ gửi số tài khoản ngân hàng vào chat (Trang cũ bị khoá vì
+    nghi vấn rửa tiền). `so_tai_khoan_trong` chặn ở cửa gửi, kể cả câu
+    Sales tự gõ; khách trả tiền bằng mã QR hoặc link thanh toán của đơn.
+
+Mọi hàm ở đây nhận dữ liệu thô, trả dữ liệu thô để ca kiểm tầng khung gọi
+thẳng. Phần chạm hệ ở hop_thu.py, hop_thu_don.py, hop_thu_tro_ly.py.
+"""
+
+import re
+import unicodedata
+
+KENH = ("facebook", "instagram", "zalo", "whatsapp")
+TEN_KENH = {"facebook": "Facebook", "instagram": "Instagram", "zalo": "Zalo", "whatsapp": "WhatsApp"}
+
+# Cửa sổ được nhắn tính từ tin cuối của KHÁCH (giờ).
+# - Messenger, Instagram: 24 giờ (chuẩn của Meta). Ngoài 24 giờ phải có thẻ
+#   tin (HUMAN_AGENT cần Meta xét duyệt), nên hệ thống không gửi.
+# - WhatsApp: 24 giờ phiên chăm sóc; ngoài đó chỉ gửi được tin mẫu.
+# - Zalo OA: tin tư vấn gửi được trong 7 ngày sau tương tác của khách, trong
+#   48 giờ đầu không tính phí (bảng giá gói Tăng trưởng).
+CUA_SO_GIO = {"facebook": 24, "instagram": 24, "whatsapp": 24, "zalo": 168}
+MIEN_PHI_GIO = {"facebook": 24, "instagram": 24, "whatsapp": 24, "zalo": 48}
+
+GIAI_DOAN = ("Mới hỏi", "Tư vấn", "Lên đơn", "Thanh toán", "Đã nhận")
+GIAI_THICH_GIAI_DOAN = {
+	"Mới hỏi": "Khách vừa nhắn, chưa ai tư vấn.",
+	"Tư vấn": "Sales đang trả lời câu hỏi về món, giá, ngày giao.",
+	"Lên đơn": "Đang lập đơn cho khách, chưa gửi mã thanh toán.",
+	"Thanh toán": "Đã gửi mã QR hoặc link, chờ khách trả tiền.",
+	"Đã nhận": "Khách đã nhận bánh hoặc đơn đã xong.",
+}
+
+# Chip trạng thái của một dòng hội thoại: (mã, chữ, màu). Màu theo chuẩn 2b:
+# đỏ cần xử, vàng chờ, xanh xong, xám hết hạn.
+TT_CHUA_TRA_LOI = "chua_tra_loi"
+TT_HUA = "hua_nhan_lai"
+TT_CHO_TT = "cho_thanh_toan"
+TT_HET_GIO = "het_gio"
+TT_DA_TRA_LOI = "da_tra_loi"
+TT_DONG = {
+	TT_CHUA_TRA_LOI: ("Chưa trả lời", "do"),
+	TT_HUA: ("Hứa nhắn lại", "va"),
+	TT_CHO_TT: ("Chờ thanh toán", "va"),
+	TT_HET_GIO: ("Hết giờ nhắn", "xm"),
+	TT_DA_TRA_LOI: ("Đã trả lời", "xa"),
+}
+# Chip lọc hàng một, theo thứ tự trên màn. "cua_toi": Sales phụ trách là mình.
+LOC_TT = ("", TT_CHUA_TRA_LOI, "cua_toi", TT_HUA, TT_CHO_TT, TT_HET_GIO)
+TEN_LOC_TT = {"": "Tất cả", TT_CHUA_TRA_LOI: "Chưa trả lời", "cua_toi": "Của tôi", TT_HUA: "Hứa nhắn lại",
+	TT_CHO_TT: "Chờ thanh toán", TT_HET_GIO: "Hết giờ nhắn"}
+# Chip khoảng ngày (theo tin cuối): số ngày, 0 là mọi lúc.
+LOC_NGAY = (1, 7, 30, 0)
+TEN_LOC_NGAY = {1: "Hôm nay", 7: "7 ngày", 30: "30 ngày", 0: "Mọi lúc"}
+
+LOAI_TIN = ("Chữ", "Ảnh", "Tệp", "Nhãn dán", "Vị trí", "Khác")
+CHIEU = ("Vào", "Ra", "Nội bộ")
+
+# Ba chế độ của trợ lý (anh Việt chọn Duyệt từng tin lúc mới bật).
+CHE_DO = ("duyet_tung_tin", "duyet_quan_trong", "tu_dong")
+TEN_CHE_DO = {
+	"duyet_tung_tin": "Duyệt từng tin",
+	"duyet_quan_trong": "Duyệt tin quan trọng",
+	"tu_dong": "Tự động",
+}
+GIAI_THICH_CHE_DO = {
+	"duyet_tung_tin": "Trợ lý soạn sẵn, Sales bấm Gửi mới tới khách. Nên dùng mùa Noel và lúc mới bật.",
+	"duyet_quan_trong": "Trợ lý tự trả lời câu hỏi thường gặp (giá, vị, giờ giao). Tin quan trọng chờ Sales duyệt.",
+	"tu_dong": "Trợ lý tự trả lời mọi tin trong giờ làm việc. Việc ngoài quy định chuyển cho Sales.",
+}
+CHE_DO_MAC_DINH = "duyet_tung_tin"
+# Chủ đề trợ lý tự trả lời được ở chế độ Duyệt tin quan trọng.
+CHU_DE_THUONG = ("hoi_gia", "hoi_vi", "gio_giao", "chao_hoi")
+
+# Nhóm tin quan trọng: luôn chờ Sales duyệt dù chế độ nào. (mã, chip, giải thích)
+NHOM_QUAN_TRONG = (
+	("nhan_don", "Nhận đơn", "Khách chốt đơn, đổi ngày, đổi món."),
+	("khieu_nai", "Khiếu nại", "Khách chê bánh, giao trễ, giao sai."),
+	("hoan_tien", "Hoàn tiền", "Khách xin huỷ đơn hoặc trả lại tiền."),
+	("don_lon", "Đơn trên 3 triệu", "Trong tin có số tiền từ 3.000.000 đ."),
+	("giam_gia", "Giảm giá", "Câu trả lời có nhắc giảm giá, tặng kèm."),
+	("tieng_anh", "Tiếng Anh", "Khách viết tiếng Anh."),
+	("doanh_nghiep", "Quà doanh nghiệp", "Công ty đặt quà, xin hoá đơn VAT."),
+)
+MA_QUAN_TRONG = tuple(x[0] for x in NHOM_QUAN_TRONG)
+# Bốn nhóm bật sẵn (bản vẽ 6 anh duyệt). Giảm giá luôn bật, không tắt được.
+QUAN_TRONG_MAC_DINH = ("nhan_don", "khieu_nai", "hoan_tien", "don_lon", "giam_gia")
+QUAN_TRONG_LUON = ("giam_gia",)
+DON_LON = 3000000
+
+GIO_LAM_MAC_DINH = ("08:00", "21:00")
+CAU_HEN_MAC_DINH = ("Dạ tiệm đã nhận tin của mình. Ngoài giờ làm việc nên sáng mai từ 8 giờ "
+	"Sales sẽ trả lời mình ngay ạ. Cảm ơn mình đã nhắn The Vagabond ❤️")
+
+# Hình thức thanh toán của thẻ Tạo đơn (giá trị lưu, chữ chip, giải thích).
+THANH_TOAN = (
+	("chuyen_khoan", "Chuyển khoản QR", "Gửi mã QR của đúng đơn này vào hội thoại."),
+	("the", "Thẻ qua link", "Gửi link thanh toán thẻ của đơn."),
+	("tien_mat", "Tiền mặt", "Khách trả khi nhận bánh."),
+)
+MA_THANH_TOAN = tuple(x[0] for x in THANH_TOAN)
+
+
+# ---------------------------------------------------------------- chữ
+
+def bo_dau(s):
+	"""Chữ thường bỏ dấu tiếng Việt (đ thành d), để so khớp từ khoá."""
+	s = unicodedata.normalize("NFD", str(s or "").lower())
+	s = "".join(c for c in s if unicodedata.category(c) != "Mn")
+	return s.replace("đ", "d")
+
+
+def _co_tu(chu_bo_dau, tu_khoa):
+	"""Có từ khoá đứng riêng (không nằm giữa một từ khác)."""
+	for t in tu_khoa:
+		if re.search(r"(?<![a-z0-9])" + re.escape(t) + r"(?![a-z0-9])", chu_bo_dau):
+			return True
+	return False
+
+
+# ---------------------------------------------------------------- số tài khoản
+
+_URL = re.compile(r"(?i)\bhttps?://\S+|\bwww\.\S+")
+# Link ảnh QR do trang ngoài dựng từ số tài khoản (VietQR, SePay...) chở luôn số
+# tài khoản trong đường dẫn: chặn như gõ số tài khoản. Link trang QR của đơn
+# (order.thevagabondpatisserie.com/tt?m=...) chỉ mang mã băm, không chặn.
+_URL_LO_TK = re.compile(r"(?i)(vietqr|sepay|payos|casso|qrcode|qr\.|/qr/|[?&](acc|account|accountno|stk|bank)=)")
+_CUM_SO = re.compile(r"\d(?:[\d .\-]*\d)?")
+_TIEN = re.compile(r"^\d{1,3}(?:[.,]\d{3})+$")
+_SAU_TIEN = re.compile(r"^\s*(?:đ|d\b|vnd|vnđ|k\b|nghin|ngan|tr\b|trieu|dong)", re.I)
+TU_KHOA_TK = ("stk", "tk", "ck", "so tk", "so tai khoan", "tai khoan", "tk ngan hang", "account number", "acc no",
+	"a/c", "bank account", "chuyen vao", "ck vao", "chuyen khoan vao", "so the")
+NGAN_HANG = ("vietcombank", "vcb", "techcombank", "tcb", "mbbank", "mb bank", "acb", "vietinbank", "bidv",
+	"agribank", "tpbank", "vpbank", "sacombank", "shinhan", "hdbank", "ocb", "vib", "msb", "eximbank",
+	"seabank", "lpbank", "momo", "zalopay", "timo", "cake by vpbank", "nam a bank", "abbank", "pvcombank")
+DAU_SO_DI_DONG = frozenset(
+	"32 33 34 35 36 37 38 39 52 55 56 58 59 70 76 77 78 79 "
+	"81 82 83 84 85 86 87 88 89 90 91 92 93 94 96 97 98 99".split())
+
+
+def _la_so_dien_thoai(so):
+	"""Chuỗi chữ số trông như số di động Việt Nam (cùng bảng đầu số với lib.sdt)."""
+	if so.startswith("84") and len(so) == 11:
+		so = "0" + so[2:]
+	return len(so) == 10 and so[0] == "0" and so[1:3] in DAU_SO_DI_DONG
+
+
+def so_tai_khoan_trong(chu):
+	"""Cụm chữ số trông như số tài khoản ngân hàng trong một câu, hoặc "".
+
+	Chặn khi:
+	  - có cụm từ 8 tới 19 chữ số (cho phép cách bằng dấu cách, chấm, gạch)
+	    mà không phải số điện thoại và không phải số tiền; hoặc
+	  - câu có từ khoá tài khoản hay tên ngân hàng VÀ có cụm từ 6 chữ số.
+	Bỏ qua đường dẫn (link thanh toán, link món) và số tiền viết kiểu
+	1.250.000 đ, 680k, 12 triệu.
+	"""
+	for u in _URL.findall(str(chu or "")):
+		if _URL_LO_TK.search(u):
+			return u
+	s = _URL.sub(" ", str(chu or ""))
+	tho = bo_dau(s)
+	co_tu_khoa = _co_tu(tho, TU_KHOA_TK) or _co_tu(tho, NGAN_HANG)
+	for m in _CUM_SO.finditer(s):
+		cum = m.group(0).strip(" .-")
+		so = re.sub(r"\D", "", cum)
+		if len(so) < 6:
+			continue
+		# Số tiền (1.250.000 hay 680k, dưới một tỷ) và ngày kiểu 2026-12-24 không phải số tài khoản.
+		if (_TIEN.match(cum.replace(" ", "")) and len(so) <= 9) or _SAU_TIEN.match(s[m.end():m.end() + 8]):
+			continue
+		if re.match(r"^\d{4}-\d{1,2}-\d{1,2}$", cum):
+			continue
+		if _la_so_dien_thoai(so) and not co_tu_khoa:
+			continue
+		if 8 <= len(so) <= 19:
+			return cum
+		if co_tu_khoa:
+			return cum
+	return ""
+
+
+# ---------------------------------------------------------------- cửa sổ nhắn
+
+def cua_so(kenh, khach_nhan_cuoi, bay_gio):
+	"""Cửa sổ được nhắn của một hội thoại. THUẦN.
+
+	khach_nhan_cuoi, bay_gio là số giây (epoch). Khách chưa nhắn lần nào thì
+	không mở cửa sổ. Trả {mo, con_giay, mien_phi, con_gio_chu}.
+	"""
+	gio = CUA_SO_GIO.get(kenh)
+	if not gio or not khach_nhan_cuoi:
+		return {"mo": 0, "con_giay": 0, "mien_phi": 0, "chu": "Hết giờ nhắn"}
+	con = int(khach_nhan_cuoi + gio * 3600 - bay_gio)
+	if con <= 0:
+		return {"mo": 0, "con_giay": 0, "mien_phi": 0, "chu": "Hết giờ nhắn"}
+	mien_phi = 1 if bay_gio - khach_nhan_cuoi < MIEN_PHI_GIO.get(kenh, gio) * 3600 else 0
+	return {"mo": 1, "con_giay": con, "mien_phi": mien_phi, "chu": chu_con_lai(con)}
+
+
+def chu_con_lai(giay):
+	"""'Còn 23 giờ', 'Còn 40 phút', 'Còn 3 ngày'."""
+	giay = int(giay or 0)
+	if giay <= 0:
+		return "Hết giờ nhắn"
+	if giay >= 2 * 86400:
+		return "Còn %d ngày" % (giay // 86400)
+	if giay >= 3600:
+		return "Còn %d giờ" % (giay // 3600)
+	return "Còn %d phút" % max(1, giay // 60)
+
+
+def trang_thai_dong(ht, bay_gio):
+	"""Chip chính của một dòng hội thoại. ht: dict có cho_tra_loi, hua_nhan_lai,
+	giai_doan, han_nhan (epoch hết cửa sổ). Ưu tiên: hết giờ (không nhắn được
+	nữa) > chưa trả lời > hứa nhắn lại > chờ thanh toán > đã trả lời."""
+	ht = ht or {}
+	het = not ht.get("han_nhan") or int(ht.get("han_nhan")) <= bay_gio
+	if het and (ht.get("cho_tra_loi") or ht.get("hua_nhan_lai")):
+		return TT_HET_GIO
+	if ht.get("cho_tra_loi"):
+		return TT_CHUA_TRA_LOI
+	if ht.get("hua_nhan_lai"):
+		return TT_HUA
+	if ht.get("giai_doan") == "Thanh toán":
+		return TT_CHO_TT
+	if het:
+		return TT_HET_GIO
+	return TT_DA_TRA_LOI
+
+
+def dk_loc(tt, kenh, so_ngay, tim, nguoi, bay_gio_sql, giai_doan=""):
+	"""Mệnh đề WHERE (chuỗi, tham số) cho danh sách hội thoại. THUẦN.
+
+	Mọi bộ lọc chạy trong SQL để số đếm và danh sách khớp nhau trên ĐỦ dữ
+	liệu (sổ mẫu lỗi loại 2), không lọc sau khi đã cắt trang.
+	bay_gio_sql: chuỗi 'YYYY-MM-DD HH:MM:SS' giờ của site.
+	"""
+	dk, ts = ["ifnull(h.luu_tru, 0) = 0"], []
+	if kenh:
+		if kenh not in KENH:
+			raise ValueError("kênh lạ")
+		dk.append("h.kenh = %s")
+		ts.append(kenh)
+	if so_ngay:
+		dk.append("h.tin_cuoi_luc >= date_sub(%s, interval %s day)")
+		ts.extend([bay_gio_sql, int(so_ngay)])
+	if tt == TT_CHUA_TRA_LOI:
+		dk.append("h.cho_tra_loi = 1 and h.han_nhan > %s")
+		ts.append(bay_gio_sql)
+	elif tt == TT_HUA:
+		dk.append("h.hua_nhan_lai = 1")
+	elif tt == TT_CHO_TT:
+		dk.append("h.giai_doan = 'Thanh toán'")
+	elif tt == TT_HET_GIO:
+		dk.append("(h.han_nhan is null or h.han_nhan <= %s) and (h.cho_tra_loi = 1 or h.hua_nhan_lai = 1)")
+		ts.append(bay_gio_sql)
+	elif tt == "cua_toi":
+		dk.append("h.sales = %s")
+		ts.append(nguoi or "")
+	elif tt:
+		raise ValueError("bộ lọc lạ")
+	if giai_doan:
+		if giai_doan not in GIAI_DOAN:
+			raise ValueError("giai đoạn lạ")
+		dk.append("h.giai_doan = %s")
+		ts.append(giai_doan)
+	tim = str(tim or "").strip()
+	if tim:
+		so = re.sub(r"\D", "", tim)
+		if len(so) >= 4 and re.match(r"^[\d\s+.\-]+$", tim):
+			dk.append("h.sdt like %s")
+			ts.append("%" + so[-9:] + "%")
+		else:
+			for t in tim.split()[:5]:
+				dk.append("(h.ten_hien like %s or h.tin_cuoi like %s)")
+				ts.extend(["%" + t + "%", "%" + t + "%"])
+	return " and ".join(dk), ts
+
+
+# ---------------------------------------------------------------- đọc sự kiện
+
+def _loai_tep(t):
+	t = str(t or "").lower()
+	if t in ("image", "photo", "gif"):
+		return "Ảnh"
+	if t == "sticker":
+		return "Nhãn dán"
+	if t in ("location",):
+		return "Vị trí"
+	if t in ("file", "video", "audio", "document", "voice"):
+		return "Tệp"
+	return "Khác"
+
+
+def _chu_tep(loai):
+	return {"Ảnh": "[Ảnh]", "Nhãn dán": "[Nhãn dán]", "Vị trí": "[Vị trí]", "Tệp": "[Tệp đính kèm]"}.get(loai, "[Tin khác]")
+
+
+def _tin(kenh, ma_kenh, ma_khach, ma_tin, chieu, luc_ms, noi_dung="", loai="Chữ", tep="", ten="", quang_cao="",
+		tu_app=""):
+	return {
+		"kenh": kenh, "ma_kenh": str(ma_kenh or ""), "ma_khach": str(ma_khach or ""),
+		"ma_tin": str(ma_tin or ""), "chieu": chieu, "luc_ms": int(luc_ms or 0),
+		"noi_dung": str(noi_dung or "")[:4000], "loai": loai, "tep": str(tep or "")[:1000],
+		"ten": str(ten or "")[:140], "quang_cao": str(quang_cao or "")[:140], "tu_app": str(tu_app or ""),
+	}
+
+
+def doc_meta(goi):
+	"""Gói sự kiện Messenger hoặc Instagram -> danh sách tin. THUẦN.
+
+	object "page" là Messenger, "instagram" là Instagram, cùng dạng
+	entry[].messaging[]. Tin vọng (is_echo) là tin Trang gửi đi, có thể từ
+	Pancake hay từ chính hệ thống: ghi chiều Ra để lịch sử đủ, trùng mã tin
+	thì cửa ghi bỏ qua. Sự kiện đã xem, đã nhận thì bỏ.
+	"""
+	goi = goi if isinstance(goi, dict) else {}
+	vat = goi.get("object")
+	kenh = {"page": "facebook", "instagram": "instagram"}.get(vat)
+	if not kenh:
+		return []
+	ra = []
+	for e in goi.get("entry") or []:
+		ma_kenh = str(e.get("id") or "")
+		for m in e.get("messaging") or []:
+			gui = str((m.get("sender") or {}).get("id") or "")
+			nhan = str((m.get("recipient") or {}).get("id") or "")
+			luc = m.get("timestamp") or 0
+			ref = m.get("referral") or {}
+			msg = m.get("message") or {}
+			qc = str(ref.get("ad_id") or (msg.get("referral") or {}).get("ad_id") or ref.get("ref") or "")
+			if msg:
+				if msg.get("is_deleted"):
+					continue
+				echo = bool(msg.get("is_echo"))
+				ma_khach = nhan if echo else gui
+				chieu = "Ra" if echo else "Vào"
+				chu = msg.get("text") or ""
+				tep_ds = msg.get("attachments") or []
+				if chu or not tep_ds:
+					ra.append(_tin(kenh, ma_kenh or (gui if echo else nhan), ma_khach, msg.get("mid"), chieu, luc, chu,
+						"Chữ", "", quang_cao=qc, tu_app=msg.get("app_id") or ""))
+				for i, t in enumerate(tep_ds):
+					loai = _loai_tep(t.get("type"))
+					ra.append(_tin(kenh, ma_kenh or (gui if echo else nhan), ma_khach,
+						"%s#%d" % (msg.get("mid"), i) if (chu or i) else msg.get("mid"), chieu, luc, _chu_tep(loai),
+						loai, ((t.get("payload") or {}).get("url") or ""), quang_cao=qc, tu_app=msg.get("app_id") or ""))
+			elif m.get("postback"):
+				pb = m["postback"]
+				ra.append(_tin(kenh, ma_kenh or nhan, gui, pb.get("mid") or "pb:%s:%s" % (gui, luc), "Vào", luc,
+					pb.get("title") or pb.get("payload") or "[Khách bấm nút]", quang_cao=qc))
+	return [t for t in ra if t["ma_khach"] and t["ma_tin"]]
+
+
+def doc_whatsapp(goi):
+	"""Gói sự kiện WhatsApp Cloud API -> danh sách tin vào. THUẦN.
+	Tin trạng thái (đã gửi, đã đọc) bỏ qua."""
+	ra = []
+	for e in (goi or {}).get("entry") or []:
+		for ch in e.get("changes") or []:
+			v = ch.get("value") or {}
+			ma_kenh = str((v.get("metadata") or {}).get("phone_number_id") or "")
+			ten = {}
+			for c in v.get("contacts") or []:
+				ten[str(c.get("wa_id") or "")] = ((c.get("profile") or {}).get("name") or "")
+			for m in v.get("messages") or []:
+				t = m.get("type")
+				so = str(m.get("from") or "")
+				luc = int(m.get("timestamp") or 0) * 1000
+				if t == "text":
+					chu, loai = (m.get("text") or {}).get("body") or "", "Chữ"
+				elif t == "button":
+					chu, loai = (m.get("button") or {}).get("text") or "", "Chữ"
+				elif t == "interactive":
+					it = m.get("interactive") or {}
+					chu = ((it.get("button_reply") or {}).get("title") or (it.get("list_reply") or {}).get("title") or "")
+					loai = "Chữ"
+				else:
+					loai = _loai_tep(t)
+					chu = ((m.get(t) or {}).get("caption") if isinstance(m.get(t), dict) else "") or _chu_tep(loai)
+				ra.append(_tin("whatsapp", ma_kenh, so, m.get("id"), "Vào", luc, chu, loai, ten=ten.get(so, "")))
+	return [t for t in ra if t["ma_khach"] and t["ma_tin"]]
+
+
+def doc_zalo(goi):
+	"""Sự kiện Zalo OA -> danh sách tin (0 hoặc 1). THUẦN.
+
+	user_send_* là khách nhắn OA (chiều Vào); oa_send_* là OA nhắn khách, kể
+	cả nhắn từ trang quản lý OA hay từ hệ thống (chiều Ra). Sự kiện khác (quan
+	tâm, đã xem) do zalo_oa.py lo.
+	"""
+	goi = goi if isinstance(goi, dict) else {}
+	ten_sk = str(goi.get("event_name") or "")
+	if ten_sk.startswith("user_send_"):
+		chieu, ma_khach, ma_kenh = "Vào", (goi.get("sender") or {}).get("id"), (goi.get("recipient") or {}).get("id")
+	elif ten_sk.startswith("oa_send_"):
+		chieu, ma_khach, ma_kenh = "Ra", (goi.get("recipient") or {}).get("id"), (goi.get("sender") or {}).get("id")
+	else:
+		return []
+	msg = goi.get("message") or {}
+	kieu = ten_sk.split("_send_", 1)[1]
+	tep_ds = msg.get("attachments") or []
+	if kieu == "text" or (msg.get("text") and not tep_ds):
+		chu, loai, tep = msg.get("text") or "", "Chữ", ""
+	else:
+		t0 = tep_ds[0] if tep_ds else {}
+		loai = _loai_tep(t0.get("type") or kieu)
+		tep = ((t0.get("payload") or {}).get("url") or (t0.get("payload") or {}).get("thumbnail") or "")
+		chu = msg.get("text") or _chu_tep(loai)
+	try:
+		luc = int(goi.get("timestamp") or 0)
+	except (TypeError, ValueError):
+		luc = 0
+	t = _tin("zalo", ma_kenh, ma_khach, msg.get("msg_id"), chieu, luc, chu, loai, tep)
+	return [t] if t["ma_khach"] and t["ma_tin"] else []
+
+
+def xem_truoc(chieu, noi_dung, loai="Chữ"):
+	"""Dòng xem trước trong danh sách: tin Ra có chữ 'Bạn:' đứng đầu."""
+	chu = " ".join(str(noi_dung or "").split())
+	if not chu:
+		chu = _chu_tep(loai)
+	return (("Bạn: " if chieu == "Ra" else "") + chu)[:140]
+
+
+def tim_sdt(chu):
+	"""Số di động Việt Nam đầu tiên khách gõ trong tin (dạng 0xxxxxxxxx) hoặc "".
+	Dùng để gợi ý nối hồ sơ khách; Sales vẫn phải bấm xác nhận."""
+	for m in _CUM_SO.finditer(str(chu or "")):
+		so = re.sub(r"\D", "", m.group(0))
+		if so.startswith("84") and len(so) == 11:
+			so = "0" + so[2:]
+		if _la_so_dien_thoai(so):
+			return so
+	return ""
+
+
+# ---------------------------------------------------------------- trợ lý
+
+def la_tieng_anh(chu):
+	"""Tin viết tiếng Anh: không có chữ có dấu tiếng Việt và có từ tiếng Anh thường gặp."""
+	s = str(chu or "")
+	if not s.strip():
+		return False
+	if any(unicodedata.normalize("NFD", c) != c or c in "đĐ" for c in s):
+		return False
+	tu = set(re.findall(r"[a-z']+", s.lower()))
+	return len(tu & {"the", "do", "you", "is", "can", "i", "a", "deliver", "price", "how", "much", "what",
+		"please", "cake", "order", "want", "have", "hi", "hello", "thanks", "thank", "would", "like"}) >= 2
+
+
+TU_NHAN_DON = ("chot don", "len don", "dat banh", "dat don", "xac nhan don", "doi ngay", "doi mon", "dat coc",
+	"chot", "lay 2", "lay 1", "lay 3", "dat 1", "dat 2")
+TU_KHIEU_NAI = ("khieu nai", "that vong", "khong hai long", "giao tre", "tre qua", "giao sai", "sai mon", "bi hu",
+	"bi be", "bi mop", "hu roi", "chan qua", "te qua", "do qua", "bi chua", "co toc", "co vat la")
+TU_HOAN_TIEN = ("hoan tien", "tra tien lai", "tra lai tien", "huy don", "refund", "cancel")
+TU_DOANH_NGHIEP = ("cong ty", "doanh nghiep", "hoa don do", "xuat hoa don", "vat", "qua tang nhan vien",
+	"so luong lon", "dat si", "corporate", "company", "invoice")
+TU_GIAM_GIA = ("giam gia", "giam", "khuyen mai", "tang kem", "uu dai", "voucher", "discount", "freeship",
+	"mien phi giao", "%")
+
+
+def _co_so_tien_lon(chu, nguong=DON_LON):
+	for m in re.finditer(r"(\d{1,3}(?:[.,]\d{3})+|\d+)\s*(trieu|tr\b|k\b|d\b|đ|vnd)?", bo_dau(chu)):
+		so = int(re.sub(r"\D", "", m.group(1)) or 0)
+		don_vi = (m.group(2) or "").strip()
+		if don_vi in ("trieu", "tr"):
+			so *= 1000000
+		elif don_vi == "k":
+			so *= 1000
+		if so >= nguong:
+			return True
+	return False
+
+
+def nhom_quan_trong(tin_khach, tra_loi):
+	"""Các nhóm tin quan trọng (mã trong MA_QUAN_TRONG) mà cặp tin này dính. THUẦN."""
+	k, t = bo_dau(tin_khach), bo_dau(tra_loi)
+	ra = []
+	if _co_tu(k, TU_NHAN_DON):
+		ra.append("nhan_don")
+	if _co_tu(k, TU_KHIEU_NAI):
+		ra.append("khieu_nai")
+	if _co_tu(k, TU_HOAN_TIEN):
+		ra.append("hoan_tien")
+	if _co_so_tien_lon(tin_khach) or _co_so_tien_lon(tra_loi):
+		ra.append("don_lon")
+	if _co_tu(t, TU_GIAM_GIA) or "%" in str(tra_loi or ""):
+		ra.append("giam_gia")
+	if la_tieng_anh(tin_khach):
+		ra.append("tieng_anh")
+	if _co_tu(k, TU_DOANH_NGHIEP):
+		ra.append("doanh_nghiep")
+	return ra
+
+
+def trong_gio(hhmm, tu, den):
+	"""hhmm 'HH:MM' nằm trong [tu, den). den nhỏ hơn tu là ca qua đêm."""
+	def phut(s):
+		m = re.match(r"^(\d{1,2}):(\d{2})$", str(s or "").strip())
+		return int(m.group(1)) * 60 + int(m.group(2)) if m else None
+	p, a, b = phut(hhmm), phut(tu), phut(den)
+	if p is None or a is None or b is None or a == b:
+		return True
+	return a <= p < b if a < b else (p >= a or p < b)
+
+
+def gio_hop_le(s):
+	"""'HH:MM' từ 00:00 tới 23:59."""
+	m = re.match(r"^(\d{2}):(\d{2})$", str(s or ""))
+	return bool(m) and int(m.group(1)) < 24 and int(m.group(2)) < 60
+
+
+def quyet_gui(che_do, kenh_tu_dong, nhom, nhom_bat, can_nguoi, chu_de, trong_gio_lam):
+	"""Câu trợ lý soạn: 'cho_duyet', 'tu_gui' hay 'hen' (ngoài giờ: gửi câu hẹn,
+	câu soạn chờ Sales sáng mai). THUẦN.
+
+	- Duyệt từng tin, hoặc kênh chưa bật tự trả lời: luôn chờ duyệt.
+	- Trợ lý tự báo cần người, hay dính nhóm quan trọng đang bật: chờ duyệt.
+	- Duyệt tin quan trọng: chỉ tự gửi câu hỏi thường gặp (CHU_DE_THUONG).
+	- Tự động: tự gửi mọi câu còn lại.
+	"""
+	if che_do not in CHE_DO or che_do == "duyet_tung_tin" or not kenh_tu_dong:
+		return "cho_duyet"
+	if not trong_gio_lam:
+		return "hen"
+	bat = set(nhom_bat or ()) | set(QUAN_TRONG_LUON)
+	if can_nguoi or (set(nhom or ()) & bat):
+		return "cho_duyet"
+	if che_do == "duyet_quan_trong" and chu_de not in CHU_DE_THUONG:
+		return "cho_duyet"
+	return "tu_gui"
+
+
+def cap_sau_gui(nhan_cuoi_truoc, h_moi, chu, bay_gio, nguoi):
+	"""Phần ghi lên hội thoại sau khi kênh nhận tin. THUẦN.
+
+	nhan_cuoi_truoc: mốc khách nhắn cuối đọc TRƯỚC khi gọi kênh; h_moi: hội
+	thoại đọc lại trong khoá SAU khi gọi kênh. Khách nhắn thêm trong lúc chờ
+	kênh (mốc đổi) thì giữ nguyên Chưa trả lời, số chưa đọc và tin cuối của
+	khách; tin cuối chỉ ghi khi không lùi thời gian (Codex #671)."""
+	h_moi = h_moi or {}
+	cap = {}
+	khach_nhan_them = (h_moi.get("khach_nhan_cuoi") or None) != (nhan_cuoi_truoc or None)
+	cuoi = h_moi.get("tin_cuoi_luc")
+	if not khach_nhan_them and (not cuoi or cuoi <= bay_gio):
+		cap.update({"tin_cuoi": xem_truoc("Ra", chu), "tin_cuoi_luc": bay_gio, "tin_cuoi_chieu": "Ra",
+			"cho_tra_loi": 0, "so_chua_doc": 0})
+	if h_moi.get("giai_doan") == "Mới hỏi":
+		cap["giai_doan"] = "Tư vấn"
+	if not h_moi.get("sales") and nguoi and nguoi != "Guest":
+		cap["sales"] = nguoi
+	return cap
+
+
+def doc_tra_loi_tro_ly(chu):
+	"""Đọc câu trả lời JSON của mô hình. Hỏng định dạng thì coi như cần người.
+	Trả {tra_loi, chu_de, can_nguoi, dua_tren, giai_doan}."""
+	import json
+
+	s = str(chu or "").strip()
+	m = re.search(r"\{.*\}", s, re.S)
+	try:
+		d = json.loads(m.group(0)) if m else {}
+	except ValueError:
+		d = {}
+	if not isinstance(d, dict):
+		d = {}
+	gd = str(d.get("giai_doan") or "")
+	return {
+		"tra_loi": str(d.get("tra_loi") or "").strip()[:2000],
+		"chu_de": str(d.get("chu_de") or "khac"),
+		"can_nguoi": 1 if (d.get("can_nguoi") or not d.get("tra_loi")) else 0,
+		"dua_tren": str(d.get("dua_tren") or "")[:300],
+		"giai_doan": gd if gd in GIAI_DOAN else "",
+	}
+
+
+# ---------------------------------------------------------------- đơn
+
+def tinh_tong(mon, phi_giao=0, mien_phi=0, giam=0, diem=0):
+	"""Số tiền của thẻ Tạo đơn. MỘT nơi tính cho cả màn hình và lúc lên đơn.
+	mon: [{gia, sl}]. Giảm và điểm không vượt tiền món."""
+	tien_mon = sum(max(0, int(float(x.get("gia") or 0))) * max(0, int(x.get("sl") or 0)) for x in (mon or []))
+	phi = 0 if int(mien_phi or 0) else max(0, int(float(phi_giao or 0)))
+	giam = max(0, min(int(float(giam or 0)), tien_mon))
+	diem = max(0, min(int(float(diem or 0)), tien_mon - giam))
+	return {"tien_mon": tien_mon, "phi_khach": phi, "giam": giam, "diem": diem,
+		"tong": tien_mon - giam - diem + phi}
+
+
+def thieu_de_len_don(p):
+	"""Mọi chỗ còn thiếu của bản nháp đơn, trả một lượt để Sales sửa một lần."""
+	p = p or {}
+	thieu = []
+	if not str(p.get("ten") or "").strip():
+		thieu.append("Chưa có tên người đặt.")
+	if not _la_so_dien_thoai(re.sub(r"\D", "", str(p.get("sdt") or ""))):
+		thieu.append("Số điện thoại người đặt chưa đúng dạng.")
+	if not [x for x in (p.get("mon") or []) if int(x.get("sl") or 0) > 0]:
+		thieu.append("Chưa chọn món.")
+	if not str(p.get("cua_hang") or "").strip():
+		thieu.append("Chưa chọn cửa hàng làm và giao bánh.")
+	if not p.get("tai_quay"):
+		if len(str(p.get("dia_chi") or "").strip()) < 8:
+			thieu.append("Chưa có địa chỉ giao.")
+		if not p.get("nguoi_nhan_la_nguoi_dat"):
+			if not str(p.get("ten_nhan") or "").strip():
+				thieu.append("Chưa có tên người nhận.")
+			if not _la_so_dien_thoai(re.sub(r"\D", "", str(p.get("sdt_nhan") or ""))):
+				thieu.append("Số điện thoại người nhận chưa đúng dạng.")
+	if not re.match(r"^\d{4}-\d{2}-\d{2}$", str(p.get("ngay") or "")):
+		thieu.append("Chưa chọn ngày nhận.")
+	if not str(p.get("khung_gio") or "").strip():
+		thieu.append("Chưa chọn khung giờ nhận.")
+	if p.get("thanh_toan") not in MA_THANH_TOAN:
+		thieu.append("Chưa chọn cách thanh toán.")
+	if int(float(p.get("giam") or 0)) > 0 and not str(p.get("ly_do_giam") or "").strip():
+		thieu.append("Giảm giá phải có lý do.")
+	if not str(p.get("sales") or "").strip():
+		thieu.append("Chưa chọn Sales chốt đơn.")
+	return thieu
+
+
+DAU_NHAP = "Mã nháp chat tư vấn: "
+
+
+def ghi_chu_don(p, ma_nhap, ten_sales, nguon_chu, ten_cua_hang=""):
+	"""Ghi chú nội bộ của đơn Pancake. Dòng đầu mang mã nháp để lần bấm sau
+	tìm lại đơn đã vào Pancake mà phản hồi rơi giữa đường (một nháp một đơn)."""
+	p = p or {}
+	dong = [DAU_NHAP + str(ma_nhap)]
+	if ten_cua_hang:
+		dong.append(("Nhận tại quầy: %s" if p.get("tai_quay") else "Cửa hàng làm và giao: %s") % ten_cua_hang)
+	if ten_sales:
+		dong.append("Sales chốt đơn: %s" % ten_sales)
+	if nguon_chu:
+		dong.append("Nguồn: %s" % nguon_chu)
+	tt = dict((a, b) for a, b, _ in THANH_TOAN).get(p.get("thanh_toan"), "")
+	if tt:
+		dong.append("Thanh toán: %s" % tt)
+	if int(float(p.get("giam") or 0)) > 0:
+		dong.append("Giảm %s đ: %s" % ("{:,}".format(int(float(p.get("giam")))).replace(",", "."), str(p.get("ly_do_giam") or "").strip()))
+	if p.get("vat"):
+		dong.append("Khách lấy hoá đơn VAT")
+	the = [str(x).strip() for x in (p.get("the") or []) if str(x).strip()][:10]
+	if the:
+		dong.append("Thẻ: %s" % ", ".join(the))
+	if str(p.get("ghi_chu") or "").strip():
+		dong.append(str(p.get("ghi_chu")).strip())
+	return "\n".join(dong)
+
+
+def than_don_pancake(p, hang, shop_id, ma_nhap, ten_sales="", nguon_chu="", moc_pancake=None, nguon_tk="",
+		phi_doi_tac=None, cua_hang=None):
+	"""Thân đơn gửi Pancake POS (cùng dạng đơn web, don_hang.tao_don). THUẦN.
+
+	hang: [{variation_id (UUID), quantity}] đã đổi mã. shipping_fee là tiền
+	tiệm THU của khách, partner_fee là tiền tiệm TRẢ bên giao: gửi cả hai
+	(bài học đơn 91429 ngày 06/08/2026).
+	"""
+	p = p or {}
+	ten = str(p.get("ten") or "").strip()
+	sdt = re.sub(r"\D", "", str(p.get("sdt") or ""))
+	tai_quay = bool(p.get("tai_quay"))
+	if p.get("nguoi_nhan_la_nguoi_dat"):
+		ten_nhan, sdt_nhan = ten, sdt
+	else:
+		ten_nhan = str(p.get("ten_nhan") or "").strip() or ten
+		sdt_nhan = re.sub(r"\D", "", str(p.get("sdt_nhan") or "")) or sdt
+	ch = cua_hang or {}
+	# Nhận tại quầy: địa chỉ đơn là địa chỉ cửa hàng, như đơn web tự đến lấy.
+	dia_chi = str(ch.get("dia_chi") or "").strip() if tai_quay else str(p.get("dia_chi") or "").strip()
+	tong = tinh_tong(p.get("mon"), p.get("phi_giao"), p.get("mien_phi"), p.get("giam"), p.get("diem"))
+	body = {
+		"shop_id": int(shop_id),
+		"bill_full_name": ten,
+		"bill_phone_number": sdt,
+		"shipping_address": {"full_name": ten_nhan, "phone_number": sdt_nhan, "address": dia_chi, "full_address": dia_chi},
+		"items": [{"variation_id": h["variation_id"], "quantity": int(h["quantity"])} for h in (hang or [])],
+		"note": ghi_chu_don(p, ma_nhap, ten_sales, nguon_chu, ch.get("nhan") or ""),
+		"note_print": str(p.get("loi_chuc") or "").strip(),
+		"shipping_fee": 0 if tai_quay else tong["phi_khach"],
+		"partner_fee": 0 if tai_quay else int(float(p.get("phi_giao") or 0) if phi_doi_tac is None else phi_doi_tac),
+		"received_at_shop": tai_quay,
+		"status": 0,
+	}
+	if p.get("mien_phi") and not tai_quay:
+		body["is_free_shipping"] = True
+	if moc_pancake:
+		body["estimate_delivery_date"] = moc_pancake
+	# Thẻ ghi vào ghi chú đơn, không gửi ô tags: thẻ đơn Pancake là danh mục
+	# riêng có mã, gửi chữ lạ có thể bị Pancake từ chối cả đơn.
+	nguon_tk = str(nguon_tk or "").strip()
+	if nguon_tk:
+		try:
+			body["account"] = int(nguon_tk)
+		except ValueError:
+			body["account_name"] = nguon_tk
+	return body
+
+
+def moc_giao(ngay, khung_gio):
+	"""'2026-12-24T13:00' từ ngày và khung '13h - 15h' (giờ Việt Nam)."""
+	if not re.match(r"^\d{4}-\d{2}-\d{2}$", str(ngay or "")):
+		return ""
+	m = re.match(r"^(\d{1,2})h", str(khung_gio or ""))
+	return "%sT%02d:00" % (ngay, int(m.group(1)) if m else 0)
+
+
+def cau_gui_qr(ma_don, so_tien, link):
+	"""Tin gửi khách kèm link mã QR của đơn. KHÔNG có số tài khoản."""
+	tien = "{:,}".format(int(so_tien or 0)).replace(",", ".")
+	return ("Dạ tiệm gửi mình mã QR thanh toán đơn %s, số tiền %s đ. Mình bấm link để mở mã QR, "
+		"quét bằng app ngân hàng là xong ạ: %s" % (ma_don, tien, link))
+
+
+def cau_gui_the(ma_don, so_tien, link):
+	tien = "{:,}".format(int(so_tien or 0)).replace(",", ".")
+	return ("Dạ tiệm gửi mình link thanh toán thẻ cho đơn %s, số tiền %s đ: %s" % (ma_don, tien, link))
+
+
+def tim_don_cua_nhap(ds_don, ma_nhap):
+	"""Đơn Pancake mang dấu của bản nháp (dòng 'Mã nháp chat tư vấn: DHT-...' trong
+	ghi chú), bỏ đơn đã huỷ. Trả (pancake_id, display_id) hoặc (None, None)."""
+	dau = DAU_NHAP + str(ma_nhap)
+	for d in ds_don or []:
+		if not isinstance(d, dict):
+			continue
+		if dau not in [x.strip() for x in str(d.get("note") or "").splitlines()]:
+			continue
+		try:
+			tt = int(d.get("status") or 0)
+		except (TypeError, ValueError):
+			tt = 0
+		if tt in (6, 7):
+			continue
+		ma = d.get("id") or d.get("system_id")
+		if ma:
+			return str(ma), str(d.get("display_id") or ma)
+	return None, None
+
+
+def _toa_do(v):
+	try:
+		x = float(v)
+	except (TypeError, ValueError):
+		return None
+	return x if -180 <= x <= 180 else None
+
+
+def chuan_nhap(d, ma_mon_hop_le, sales_hop_le, cua_hang_hop_le=None):
+	"""Làm sạch bản nháp đơn từ màn hình. Mã món, Sales, cách thanh toán không
+	có trong danh mục thì bỏ hoặc trả lỗi; giá món KHÔNG nhận từ màn hình (máy
+	chủ đọc lại giá niêm yết). Trả (bản sạch, danh sách lỗi)."""
+	d = d if isinstance(d, dict) else {}
+	loi = []
+	mon = []
+	for x in d.get("mon") or []:
+		ma = str((x or {}).get("ma") or "").strip()
+		try:
+			sl = int(x.get("sl") or 0)
+		except (TypeError, ValueError):
+			sl = 0
+		if not ma or sl <= 0:
+			continue
+		if ma not in ma_mon_hop_le:
+			loi.append("Món %s không có trong danh mục đang bán." % ma)
+			continue
+		mon.append({"ma": ma, "sl": min(sl, 999)})
+	sales = str(d.get("sales") or "").strip()
+	if sales and sales not in sales_hop_le:
+		loi.append("Sales chốt đơn không phải tài khoản Sales đang dùng.")
+		sales = ""
+	tt = d.get("thanh_toan") if d.get("thanh_toan") in MA_THANH_TOAN else ""
+
+	def so(v):
+		try:
+			return max(0, int(float(v or 0)))
+		except (TypeError, ValueError):
+			return 0
+
+	def chu(v, n=300):
+		return str(v or "").strip()[:n]
+
+	sach = {
+		"ten": chu(d.get("ten"), 140), "sdt": re.sub(r"\D", "", str(d.get("sdt") or ""))[:15],
+		"dia_chi": chu(d.get("dia_chi"), 500), "ma_dia_chi": chu(d.get("ma_dia_chi"), 40),
+		"lat": _toa_do(d.get("lat")), "lng": _toa_do(d.get("lng")),
+		"nguoi_nhan_la_nguoi_dat": 1 if d.get("nguoi_nhan_la_nguoi_dat") else 0,
+		"ten_nhan": chu(d.get("ten_nhan"), 140), "sdt_nhan": re.sub(r"\D", "", str(d.get("sdt_nhan") or ""))[:15],
+		"cua_hang": chu(d.get("cua_hang"), 40), "mon": mon, "tai_quay": 1 if d.get("tai_quay") else 0,
+		"ngay": chu(d.get("ngay"), 10), "khung_gio": chu(d.get("khung_gio"), 20), "thanh_toan": tt,
+		# Nhận tại quầy thì không có phí giao: chuẩn hoá MỘT lần ở đây để màn hình,
+		# bản nháp và đơn Pancake cùng một tổng (Codex #671).
+		"phi_giao": 0 if d.get("tai_quay") else so(d.get("phi_giao")),
+		"phi_nguon": "" if d.get("tai_quay") else chu(d.get("phi_nguon"), 120),
+		"mien_phi": 1 if d.get("mien_phi") and not d.get("tai_quay") else 0, "giam": so(d.get("giam")),
+		"ly_do_giam": chu(d.get("ly_do_giam"), 200),
+		"diem": 0, "vat": 1 if d.get("vat") else 0, "mst": re.sub(r"\D", "", str(d.get("mst") or ""))[:14],
+		"ten_cty": chu(d.get("ten_cty"), 200), "dia_chi_cty": chu(d.get("dia_chi_cty"), 300),
+		"email_hd": chu(d.get("email_hd"), 140), "sales": sales, "loi_chuc": chu(d.get("loi_chuc"), 200),
+		"ghi_chu": chu(d.get("ghi_chu"), 500), "the": [chu(x, 40) for x in (d.get("the") or []) if chu(x, 40)][:10],
+	}
+	if cua_hang_hop_le is not None and sach["cua_hang"] and sach["cua_hang"] not in cua_hang_hop_le:
+		loi.append("Cửa hàng đã chọn không còn nhận đơn. Chọn lại cửa hàng.")
+		sach["cua_hang"] = ""
+	if sach["vat"] and len(sach["mst"]) not in (10, 12, 13, 14):
+		loi.append("Mã số thuế phải có 10, 12 hoặc 13 chữ số.")
+	return sach, loi
