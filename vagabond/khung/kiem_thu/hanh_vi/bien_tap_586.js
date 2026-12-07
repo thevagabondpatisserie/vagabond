@@ -84,6 +84,12 @@ function appMoi(tuy) {
   (tuy.themKhoi || []).forEach(function (k) { B.khoi.unshift(k); B.dau[k.id] = dau(k); });
   var goi = [];
   var taiLai = 0;
+  /* v728: dữ liệu GIẢ của thẻ Blog: một bài nháp, một bài đã đăng, một bài hẹn giờ. */
+  var BL = {chu_de: [{name: 'cd1', ten: 'Bánh Giáng sinh', slug: 'banh-giang-sinh', mo_ta: '', thu_tu: 0}],
+    mon: [{khoa: 'classic-panettone', ten: 'Classic Panettone', anh: '', gia: '780.000 ₫'}], tran: {},
+    bai: [{name: 'b1', tieu_de: 'Panettone là gì', slug: 'panettone-la-gi', chu_de: 'cd1', tt: 'da_dang', trang_thai: 'Đăng', ngay_dang: '2026-12-01 09:00:00', khoi: [], mon: [], hoi_dap: [], tag: ['panettone'], slug_cu: [], dau: 'd1'},
+      {name: 'b2', tieu_de: 'Bơ AOP', slug: 'bo-aop', chu_de: '', tt: 'nhap', trang_thai: 'Nháp', ngay_dang: '', khoi: [], mon: [], hoi_dap: [], tag: [], slug_cu: [], dau: 'd1'},
+      {name: 'b3', tieu_de: 'Vani Tahiti', slug: 'vani-tahiti', chu_de: '', tt: 'hen_gio', trang_thai: 'Đăng', ngay_dang: '2026-12-20 09:00:00', khoi: [], mon: [], hoi_dap: [], tag: [], slug_cu: [], dau: 'd1'}]};
   tl.getElementById('tai-lai').onclick = function () { taiLai++; };
   function tra(msg) { return Promise.resolve({ ok: true, status: 200, json: function () { return Promise.resolve({ message: msg }); } }); }
   function loi(chu) { return Promise.resolve({ ok: false, status: 417, json: function () { return Promise.resolve({ exc: 'x', _server_messages: JSON.stringify([JSON.stringify({ message: chu })]) }); } }); }
@@ -93,6 +99,17 @@ function appMoi(tuy) {
     var a = cau && cau.body ? (typeof cau.body === 'string' ? JSON.parse(cau.body) : cau.body) : null;
     goi.push({ ham: ham, a: a });
     if (tuy.loi && tuy.loi[ham]) return loi(tuy.loi[ham]);
+    /* v728: thẻ Blog gọi mô đun blog (blog.ds_bien_tap trùng tên hàm với thẻ Bánh). */
+    if (String(url).indexOf('vagabond.blog.') >= 0) {
+      if (ham === 'ds_bien_tap') return tra(JSON.parse(JSON.stringify(BL)));
+      if (ham === 'luu_bai') {
+        var bai = Object.assign({}, a.bai, {name: a.bai.name || 'BL-MOI', dau: 'd2'});
+        bai.tt = bai.trang_thai !== 'Đăng' ? 'nhap' : (bai.ngay_dang > '2027' ? 'hen_gio' : 'da_dang');
+        BL.bai = BL.bai.filter(function (x) { return x.name !== bai.name; }).concat([bai]);
+        return tra({name: bai.name, bang: JSON.parse(JSON.stringify(BL))});
+      }
+      throw new Error('may chu gia khong biet blog.' + ham);
+    }
     if (ham === 'bang_moi') return tra(JSON.parse(JSON.stringify(B)));
     if (ham === 'luu_muc') {
       var i = B.khoi.findIndex(function (k) { return k.id === a.muc.id; });
@@ -126,6 +143,7 @@ function appMoi(tuy) {
   g.window = g;
   vm.createContext(g);
   vm.runInContext(doc('chuyen-muc.js'), g, { filename: 'chuyen-muc.js' });
+  vm.runInContext(doc('bien-tap-blog.js'), g, { filename: 'bien-tap-blog.js' });
   vm.runInContext(doc('bien-tap-moi.js'), g, { filename: 'bien-tap-moi.js' });
   var app = {
     g: g, tl: tl, goi: goi, B: function () { return B; }, taiLai: function () { return taiLai; },
@@ -144,6 +162,32 @@ function appMoi(tuy) {
 }
 
 (async function () {
+  await ca('v728 the Blog: chip trang thai co dem, tim, viet bai moi: duong link tu sinh khong dau, them khoi, Dang gui KHOI (khong HTML) kem ngay gio; roi man dang soan thi hoi', async function () {
+    var app = appMoi(); await nghi();
+    await app.the('blog'); await nghi();
+    bang('chip co dem', app.tim('[data-loc-blog]').map(function (b) { return b.textContent; }), ['Tất cả · 3', 'Nháp · 1', 'Đã đăng · 1', 'Hẹn giờ · 1']);
+    await app.bam(app.mot('[data-loc-blog="hen_gio"]'));
+    bang('loc hen gio', app.tim('[data-bai]').map(function (d) { return d.dataset.bai; }), ['b3']);
+    await app.bam(app.mot('[data-loc-blog="tat_ca"]'));
+    var o = app.mot('[name="tim_bai"]'); await app.go(o, '#PANETTONE');
+    bang('tim theo #tag khong phan biet hoa thuong', app.tim('[data-bai]').map(function (d) { return d.dataset.bai; }), ['b1']);
+    await app.bam(app.mot('[data-blog-moi]'));
+    await app.go(app.oTen('blog_tieu_de'), 'Bûche de Noël là gì?');
+    bang('duong link tu sinh', app.oTen('blog_slug').value, 'buche-de-noel-la-gi');
+    await app.go(app.oTen('blog_khoi_0'), '<b>Đoạn</b> **đầu**');
+    await app.bam(app.mot('[data-them-khoi="h2"]'));
+    await app.go(app.oTen('blog_khoi_1'), 'Mục một');
+    await app.go(app.oTen('blog_seo_tieu_de'), new Array(62).join('a'));
+    dung('dem ky tu vuot goi y thi doi mau', app.tim('.bt-dem-chu.vuot').length === 1);
+    await app.bam(app.mot('[data-blog-dang]')); await nghi();
+    var gui = app.cuoi('luu_bai').bai;
+    bang('gui khoi, khong HTML', gui.khoi, [{loai: 'doan', chu: '<b>Đoạn</b> **đầu**'}, {loai: 'h2', chu: 'Mục một'}]);
+    bang('dang kem ngay gio', [gui.trang_thai, /^\d{4}-\d\d-\d\d \d\d:\d\d:00$/.test(gui.ngay_dang), gui.slug], ['Đăng', true, 'buche-de-noel-la-gi']);
+    dung('bao da dang: ' + app.bao(), app.bao() === 'Đã đăng. Khách thấy bài ở /blog/buche-de-noel-la-gi.');
+    await app.go(app.oTen('blog_sapo'), 'Sapo mới');
+    dung('dang sua thi trinh bien tap biet', app.g.VgbBlogBT.dangDoi());
+  });
+
   await ca('Bang mau trang thai chung voi may chu', async function () {
     var app = appMoi(); await nghi();
     var sai = MAU_TT.ca.filter(function (c) { return JSON.stringify(app.g.VgbBienTapMoi.trangThai(c[0], MAU_TT.hom_nay)) !== JSON.stringify([c[1], c[2]]); });
@@ -157,7 +201,8 @@ function appMoi(tuy) {
     /* v644: thêm thẻ Bánh ngay sau Ưu đãi (ảnh, mô tả, tầng hương vị từng bánh). */
     /* v647: thêm thẻ Banner ngay sau Ưu đãi. */
     /* v667: thẻ Cuối tuần (đợt Đặc biệt tuần này) đứng sau Sự kiện. */
-    bang('12 o the', app.tim('[data-the]').map(function (b) { return b.dataset.the; }), ['uu_dai', 'banner', 'banh', 'tiec', 'dac_biet_tuan', 'thiet_ke_rieng', 'tuyen_dung', 'cau_hoi', 'cua_hang', 'chu', 'lien_he', 'nang_cao']);
+    /* v728: thẻ Blog đứng trước Trang và chữ. */
+    bang('13 o the', app.tim('[data-the]').map(function (b) { return b.dataset.the; }), ['uu_dai', 'banner', 'banh', 'tiec', 'dac_biet_tuan', 'thiet_ke_rieng', 'tuyen_dung', 'cau_hoi', 'cua_hang', 'blog', 'chu', 'lien_he', 'nang_cao']);
     dung('dem uu dai tu ERP', String(app.mot('[data-the="uu_dai"]').textContent).indexOf('Ưu đãi2') === 0);
     bang('khong hien uu dai go tay', app.tim('[data-muc]').length, 0);
     var u1 = String(app.mot('[data-muc-erp="SN10"]').textContent);

@@ -9865,5 +9865,10 @@
     "ten": "Trang từng bánh: nút đặt bánh",
     "nhom": "san_pham",
     "mac_dinh": "Đặt bánh trên trang của The Vagabond"
+  },
+  "mm_blog": {
+    "ten": "Bảng chọn mục và chân trang: mục Blog",
+    "nhom": "dat_banh",
+    "mac_dinh": "Blog"
   }
 }

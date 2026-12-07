@@ -34,6 +34,8 @@
     {k: 'tuyen_dung', ten: 'Tuyển dụng', mo: 'Lấy từ app ERP, đổi ảnh từng vị trí ở đây', them: '+ Thêm vị trí', luu: 'Lưu vị trí', ten_muc: 'vị trí', dau: 'Danh sách tuyển dụng'},
     {k: 'cau_hoi', ten: 'Câu hỏi ứng tuyển', mo: 'Câu hỏi trong form ứng tuyển, phúc lợi chung'},
     {k: 'cua_hang', ten: 'Cửa hàng', mo: 'Địa chỉ, giờ mở cửa, hotline, chỉ đường', them: '+ Thêm cửa hàng', luu: 'Lưu cửa hàng', ten_muc: 'cửa hàng', dau: 'Danh sách cửa hàng'},
+    /* v728 (anh Việt duyệt 07/12/2026): Marketing tự viết, xem thử và đăng bài Blog (bien-tap-blog.js). */
+    {k: 'blog', ten: 'Blog', mo: 'Viết, xem thử và đăng bài; chủ đề'},
     {k: 'chu', ten: 'Trang và chữ', mo: 'Tiêu đề từng trang, khẩu hiệu, chân trang, câu nhắc, ảnh nhỏ trên trang'},
     {k: 'lien_he', ten: 'Liên hệ', mo: 'Điện thoại, email, mạng xã hội, công ty'},
   ];
@@ -188,6 +190,7 @@
     if (sua) return JSON.stringify(sua.muc) !== sua.goc;
     if (fSua && JSON.stringify(fSua) !== fGoc) return true;
     if (bSua && JSON.stringify(bSua) !== bGoc) return true;
+    if (window.VgbBlogBT && window.VgbBlogBT.dangDoi()) return true;
     return lhDoi || Object.keys(chuSua).length > 0;
   }
   async function roiDi() {
@@ -222,7 +225,7 @@
       b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(t.k === the)); b.dataset.the = t.k;
       const dau = tao('span', 'bt-ten-the', t.ten); const so = demThe(t.k); if (so) dau.append(tao('span', 'bt-dem', so));
       b.append(dau, tao('span', 'bt-mo-the', t.mo));
-      b.onclick = async () => { if (t.k === the && !sua) return; if (choXong()) return; if (!await roiDi()) return; the = t.k; sua = null; chuSua = {}; lhDoi = false; timMuc = ''; fSua = null; fMo = -1; bSua = null; bGoc = ''; BB = null; bBao = ''; ve(); };
+      b.onclick = async () => { if (t.k === the && !sua) return; if (choXong()) return; if (!await roiDi()) return; the = t.k; sua = null; chuSua = {}; lhDoi = false; timMuc = ''; fSua = null; fMo = -1; bSua = null; bGoc = ''; BB = null; bBao = ''; if (window.VgbBlogBT) window.VgbBlogBT.datLai(); ve(); };
       g.append(b);
     });
     const nc = tao('button', 'bt-o-the bt-nang-cao'); nc.type = 'button'; nc.dataset.the = 'nang_cao';
@@ -242,6 +245,7 @@
     else if (the === 'lien_he') noi = formLienHe();
     else if (the === 'cau_hoi') noi = theCauHoi();
     else if (the === 'banh') noi = theBanh();
+    else if (the === 'blog') noi = window.VgbBlogBT ? window.VgbBlogBT.ve(CTX_BLOG) : tao('p', 'bt-rong', 'Chưa tải được màn Blog. Tải lại trang.');
     else noi = theChu();
     g.append(noi);
     /* Việc cần phần tử đã nằm trong trang (khung xem trước) chạy sau khi gắn. */
@@ -1670,6 +1674,8 @@
     finally { khoa(false); }
     ve();
   }
+  /* v728: khung dùng chung cho thẻ Blog (bien-tap-blog.js). */
+  const CTX_BLOG = {api, tao, bao, hoi, o, chip, congTac, oAnh, muc, ve: () => ve(), roiDi};
   function batDau() {
     const ve2 = $('bt-ve-moi'); if (ve2) ve2.onclick = () => moNangCao(false);
     if (window.addEventListener) window.addEventListener('beforeunload', e => { if (dangDoi()) { e.preventDefault(); e.returnValue = ''; } });

@@ -1,7 +1,7 @@
 {
  "ghi_chu": "Cấu hình bộ tự kiểm SEO (cong_cu/kiem_seo.cjs). Sửa ngưỡng và danh sách trang ở đây, không cần đụng code.",
  "mien": "thevagabondpatisserie.com",
- "trang_them": ["/banh", "/banh-si", "/dat-ban", "/thanh-vien", "/ung-tuyen"],
+ "trang_them": ["/banh", "/banh-si", "/dat-ban", "/thanh-vien", "/ung-tuyen", "/blog"],
  "mon_ma_cu": ["/mon/BASS00061", "/mon/BASS00063"],
  "may_doc": {
   "Googlebot": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",

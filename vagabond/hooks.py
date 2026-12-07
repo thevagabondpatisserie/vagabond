@@ -1260,9 +1260,13 @@ website_route_rules = list(website_route_rules) + [
 	{"from_route": "/sitemap.xml", "to_route": "vgb-sitemap.xml"},
 	# v708: /robots.txt của tiệm, thêm dòng Sitemap (xem www/vgb_robots.py).
 	{"from_route": "/robots.txt", "to_route": "vgb-robots.txt"},
-	# v716: tệp khoá IndexNow /<khoá>.txt (xem www/vgb_indexnow.py). Tên không trùng khoá thì 404.
+	# v728: trang Blog (xem blog.py). Chủ đề đứng trước luật một bài.
+	{"from_route": "/blog", "to_route": "vgb-blog"},
+	{"from_route": "/blog/chu-de/<vgb_chu_de>", "to_route": "vgb-blog"},
+	{"from_route": "/blog/<vgb_slug>", "to_route": "vgb-blog-bai"},
 	# v728: /llms.txt cho trợ lý AI (xem llms_web.py). Đứng TRƯỚC luật /<khoá>.txt của IndexNow.
 	{"from_route": "/llms.txt", "to_route": "vgb-llms.txt"},
+	# v716: tệp khoá IndexNow /<khoá>.txt (xem www/vgb_indexnow.py). Tên không trùng khoá thì 404.
 	{"from_route": "/<vgb_khoa>.txt", "to_route": "vgb-indexnow.txt"},
 	# v672 (anh Việt duyệt 18/11/2026): tệp bánh nổi bật và theo mùa cho Google Merchant
 	# Center, và trang từng bánh làm trang đích (google_merchant.py).
@@ -1343,6 +1347,8 @@ scheduler_events.setdefault("hourly", []).append("vagabond.tang_qua_don.dong_bo_
 # vụ, chương trình khuyến mãi, vị trí tuyển thì xếp trang liên quan vào hàng chờ (lưu Biên tập web
 # của một bánh gọi thẳng trong banh_web.luu). Hàm tự nuốt lỗi, không làm hỏng việc lưu.
 scheduler_events.setdefault("cron", {}).setdefault("*/10 * * * *", []).append("vagabond.indexnow.gui_hang_cho")
+# v728: bài Blog hẹn giờ vừa tới giờ thì xếp vào hàng chờ báo Bing (gửi ở nhịp IndexNow).
+scheduler_events.setdefault("cron", {}).setdefault("*/10 * * * *", []).append("vagabond.blog.bao_bai_toi_gio")
 for _dt_in, _ham_in in (("Vagabond Mua Vu", "vagabond.indexnow.khi_doi_mua"), ("Vagabond CTKM", "vagabond.indexnow.khi_doi_uu_dai"),
 		("Vagabond Vi Tri Tuyen", "vagabond.indexnow.khi_doi_tuyen_dung")):
 	for _sk_in in ("on_update", "on_trash"):

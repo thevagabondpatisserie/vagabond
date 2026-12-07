@@ -146,7 +146,14 @@ def duong_so_do():
 		chi_tiet = so_do_web.trang_chi_tiet(in_san_web.duong_chi_tiet_that())
 	except Exception:
 		chi_tiet = ()
-	return [d for d, _u in tuple(so_do_web.TRANG_CONG_KHAI) + tuple(mon) + tuple(chi_tiet)]
+	# v728: trang Blog và từng bài đã đăng.
+	try:
+		from vagabond import blog
+
+		bai = so_do_web.trang_blog(blog.duong_so_do())
+	except Exception:
+		bai = ()
+	return [x[0] for x in tuple(so_do_web.TRANG_CONG_KHAI) + tuple(mon) + tuple(chi_tiet) + tuple(bai)]
 
 
 def xep_hang(ds, banh=(), mua=False):

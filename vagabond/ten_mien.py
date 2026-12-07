@@ -89,6 +89,8 @@ DAU_KHACH = ("/dat-ban", "/thanh-vien", "/banh", "/tt", "/xhd", "/ong-trang", "/
 	"/banh-si", "/web_moi/banh-si",
 	# v672: trang từng bánh /mon/<mã hàng>, trang đích của Google Merchant.
 	"/mon",
+	# v728: trang Blog.
+	"/blog",
 	"/web_moi/banh", "/web_moi/chinh-sach-bao-mat", "/web_moi/dieu-khoan", "/web_moi/giao-hang-doi-tra")
 # Mien Desk: khong khai o day, xem `_la_desk`.
 

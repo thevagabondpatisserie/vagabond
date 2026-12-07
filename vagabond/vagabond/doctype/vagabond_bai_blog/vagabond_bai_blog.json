@@ -1,0 +1,193 @@
+{
+ "doctype": "DocType",
+ "name": "Vagabond Bai Blog",
+ "module": "Vagabond",
+ "custom": 0,
+ "istable": 0,
+ "autoname": "hash",
+ "engine": "InnoDB",
+ "track_changes": 1,
+ "title_field": "tieu_de",
+ "search_fields": "tieu_de",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "modified": "2026-12-07 14:30:00.000000",
+ "description": "v728: một bài Blog của web khách",
+ "field_order": [
+  "tieu_de",
+  "slug",
+  "trang_thai",
+  "ngay_dang",
+  "noi_bat",
+  "chu_de",
+  "sapo",
+  "tac_gia",
+  "sec_anh",
+  "anh",
+  "anh_alt",
+  "anh_chu_thich",
+  "anh_rong",
+  "anh_cao",
+  "sec_than",
+  "than",
+  "mon",
+  "hoi_dap",
+  "tag",
+  "sec_seo",
+  "seo_tieu_de",
+  "seo_mo_ta",
+  "slug_cu"
+ ],
+ "fields": [
+  {
+   "fieldname": "tieu_de",
+   "label": "Tiêu đề",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "slug",
+   "label": "Đường link",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1,
+   "description": "Bài mở ở /blog/<đường link>. Chữ thường không dấu, số, gạch nối."
+  },
+  {
+   "fieldname": "trang_thai",
+   "label": "Trạng thái",
+   "fieldtype": "Select",
+   "options": "Nháp\nĐăng",
+   "default": "Nháp",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Nháp: khách và Google không thấy. Đăng: khách thấy từ Ngày đăng (ngày đăng sau bây giờ là hẹn giờ)."
+  },
+  {
+   "fieldname": "ngay_dang",
+   "label": "Ngày đăng",
+   "fieldtype": "Datetime"
+  },
+  {
+   "fieldname": "noi_bat",
+   "label": "Bài nổi bật",
+   "fieldtype": "Check",
+   "default": "0"
+  },
+  {
+   "fieldname": "chu_de",
+   "label": "Chủ đề",
+   "fieldtype": "Link",
+   "options": "Vagabond Chu De Blog",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "sapo",
+   "label": "Sapo",
+   "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "tac_gia",
+   "label": "Tác giả",
+   "fieldtype": "Data",
+   "description": "Để trống là Bếp The Vagabond."
+  },
+  {
+   "fieldname": "sec_anh",
+   "label": "Ảnh đại diện",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "anh",
+   "label": "Ảnh đại diện",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "anh_alt",
+   "label": "Mô tả ảnh (alt)",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "anh_chu_thich",
+   "label": "Chú thích ảnh",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "anh_rong",
+   "label": "Rộng ảnh",
+   "fieldtype": "Int",
+   "read_only": 1
+  },
+  {
+   "fieldname": "anh_cao",
+   "label": "Cao ảnh",
+   "fieldtype": "Int",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_than",
+   "label": "Nội dung",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "than",
+   "label": "Thân bài (khối)",
+   "fieldtype": "Long Text",
+   "description": "Danh sách khối có cấu trúc, soạn ở Biên tập web. Không sửa tay."
+  },
+  {
+   "fieldname": "mon",
+   "label": "Bánh nhắc trong bài",
+   "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "hoi_dap",
+   "label": "Hỏi đáp",
+   "fieldtype": "Long Text"
+  },
+  {
+   "fieldname": "tag",
+   "label": "Thẻ #",
+   "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "sec_seo",
+   "label": "Trên Google",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "seo_tieu_de",
+   "label": "Tiêu đề trên Google",
+   "fieldtype": "Data"
+  },
+  {
+   "fieldname": "seo_mo_ta",
+   "label": "Mô tả trên Google",
+   "fieldtype": "Small Text"
+  },
+  {
+   "fieldname": "slug_cu",
+   "label": "Đường link cũ (chuyển 301)",
+   "fieldtype": "Small Text",
+   "read_only": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Marketing",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  }
+ ]
+}

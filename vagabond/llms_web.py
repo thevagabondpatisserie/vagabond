@@ -9,7 +9,7 @@ TIEM = "The Vagabond Pâtisserie"
 # Trang chính và khoá câu mô tả của trang đó trong sổ nhãn (noi_dung_web.NHAN, nhóm Google).
 TRANG = (("/", "seo_td_trang_chu", "seo_mt_trang_chu"), ("/dat-truoc", "seo_td_dat_truoc", "seo_mt_dat_truoc"), ("/in-season", "", ""),
 	("/uu-dai", "seo_td_uu_dai", "seo_mt_uu_dai"), ("/dat-ban", "", "seo_mt_dat_ban"), ("/thanh-vien", "", "seo_mt_thanh_vien"),
-	("/banh-si", "", ""), ("/tuyen-dung", "seo_td_tuyen_dung", "seo_mt_tuyen_dung"), ("/giao-hang-doi-tra", "", "seo_mt_giao_hang_doi_tra"))
+	("/banh-si", "", ""), ("/tuyen-dung", "seo_td_tuyen_dung", "seo_mt_tuyen_dung"), ("/blog", "blog_td", "blog_mt"), ("/giao-hang-doi-tra", "", "seo_mt_giao_hang_doi_tra"))
 TEN_TRANG = {"/in-season": "tab_season", "/dat-ban": "nut_dat_ban", "/thanh-vien": "nut_thanh_vien", "/banh-si": "ct630_banh_si"}
 
 

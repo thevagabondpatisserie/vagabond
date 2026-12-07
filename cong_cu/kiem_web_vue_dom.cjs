@@ -1335,7 +1335,7 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
         assert.equal((await pm.locator('h1').innerText()).toLowerCase(),'giáng sinh (thử)');
         assert.deepEqual(await pm.locator('#muaLuoi a.card').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),
           ['/in-season/NOELBU01','/in-season/classic-panettone','/in-season/saigonettone','/in-season/NOELKH01'],'mỗi thẻ là một đường link tới trang bánh');
-        assert.deepEqual(await pm.locator('nav.mm-ds a').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),['/','/dat-truoc','/in-season','/uu-dai','/tuyen-dung']);
+        assert.deepEqual(await pm.locator('nav.mm-ds a').evaluateAll(a=>a.map(x=>x.getAttribute('href'))),['/','/dat-truoc','/in-season','/uu-dai','/tuyen-dung','/blog'],'v728: trang Blog cuối nhóm Trải nghiệm');
         assert.ok((await pm.locator('#muaLuoi img').evaluateAll(a=>a.every(x=>x.getAttribute('alt')))),'ảnh có tên bánh');
         assert.match(await pm.locator('#muaLuoi').innerText(),/1\.600\.000 đ/);
       }

@@ -46,6 +46,9 @@ ANH_NEN = "/assets/vagabond/web_order/anh-bia.jpg"
 MUC = (("/", "mm_banh_o_hom_nay", "Bánh ổ hôm nay"), ("/dat-truoc", "mm_dat_banh_o_truoc", "Đặt bánh ổ trước"),
 	("/in-season", "mm_dat_banh_cua_mua", "Đặt bánh của mùa"), ("/uu-dai", "tab_uu_dai", "Ưu đãi"), ("/tuyen-dung", "tab_tuyen_dung", "Tuyển dụng"))
 MUC_TRAI_NGHIEM = ("/uu-dai", "/tuyen-dung")
+# v728: trang riêng (không phải màn của trang đặt bánh) đứng cuối nhóm Trải nghiệm, số nối tiếp
+# (menu-muc.js MUC_NGOAI).
+MUC_NGOAI = (("/blog", "mm_blog", "Blog"),)
 SO_ANH_TAI_NGAY = 2
 ID_MOI = "vgb-in-san"
 # du-lieu.js CONFIG, SLOTS; kho-banh.js SO_NGAY_RAIL, SO_NGAY_DAT_TRUOC, lechMacDinh, pickedSlot.
@@ -296,7 +299,8 @@ def _menu_muc(t, dang):
 		nhom.append('<div class="mm-nhom" data-nhom="%s"><p class="mm-nhom-ten">%s</p>%s</div>' % (k, e(t(khoa, mac)), "".join(
 			'<a class="mm-muc%s" href="%s"%s><span class="mm-so">%02d</span><span class="mm-ten">%s</span></a>' % (
 				" on" if duong == dang else "", duong, ' aria-current="page"' if duong == dang else "", MUC.index((duong, kk, mm)) + 1, e(t(kk, mm)))
-			for duong, kk, mm in ds)))
+			for duong, kk, mm in ds) + ("".join('<a class="mm-muc" href="%s"><span class="mm-so">%02d</span><span class="mm-ten">%s</span></a>' % (
+				duong, len(MUC) + i + 1, e(t(kk, mm))) for i, (duong, kk, mm) in enumerate(MUC_NGOAI)) if k == "trai_nghiem" else "")))
 	return "".join(['<div class="mm-khung"><button type="button" class="mm-thanh" id="mmThanh" aria-haspopup="dialog" aria-expanded="false" aria-controls="mmBang">',
 		'<span class="mm-dang"><span class="mm-dang-nhan">%s</span><span class="mm-dang-ten">%s</span></span>' % (
 			e(t("mm_dang_xem", "Đang xem")), e(ten or t("mm_chon_muc", "Chọn mục"))),
@@ -1420,7 +1424,7 @@ def chan_trang(nd, t, bay, co_mua=False, cau_hinh=None):
 	mua = [("today", t("mm_banh_o_hom_nay", "Bánh ổ hôm nay"), "/"), ("order", t("mm_dat_banh_o_truoc", "Đặt bánh ổ trước"), "/dat-truoc")]
 	if co_mua:
 		mua.append(("season", t("mm_dat_banh_cua_mua", "Đặt bánh của mùa"), "/in-season"))
-	mua += [("uu_dai", t("tab_uu_dai", "Ưu đãi"), "/uu-dai"), ("", t("nut_thanh_vien", "Thành viên"), "/thanh-vien"),
+	mua += [("uu_dai", t("tab_uu_dai", "Ưu đãi"), "/uu-dai"), ("", t("mm_blog", "Blog"), "/blog"), ("", t("nut_thanh_vien", "Thành viên"), "/thanh-vien"),
 		("", t("ct630_banh_si", "Bánh sỉ cho quán"), "/banh-si"), ("tuyen_dung", t("tab_tuyen_dung", "Tuyển dụng"), "/tuyen-dung")]
 	# ch: phần cấu hình trang mà chân trang dùng (mốc miễn phí giao, bán kính, các trang chính sách đang hiện).
 	cfg = cau_hinh or {}

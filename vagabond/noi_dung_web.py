@@ -152,6 +152,11 @@ DAI_NHAN = 300
 # sửa chữ để lịch sử đã xuất bản không mất liên kết với chỗ đang hiển thị.
 with (Path(__file__).parent / "public/web_order/chu-mac-dinh.json").open(encoding="utf-8") as _tep_chu:
     NHAN.update(json.load(_tep_chu))
+# v728: nhãn chữ cố định của hai trang Blog (Chuyện bánh, Trong bài này, Ý chính, Đọc tiếp...). MỘT nguồn
+# chữ mặc định ở blog.CHU_MAC_DINH; Marketing sửa ở thẻ Trang và chữ, nhóm Trang Blog.
+from vagabond import blog as _blog  # noqa: E402
+NHAN.update({_k: {"ten": _blog.TEN_NHAN[_k], "nhom": "blog", "mac_dinh": _v, **({"nhieu_dong": True} if _k in ("blog_gioi_thieu", "blog_cuoi_chu", "blog_mt") else {})}
+    for _k, _v in _blog.CHU_MAC_DINH.items()})
 RE_CHO_DIEN = re.compile(r"\{[a-z_]+\}")
 
 
@@ -1342,6 +1347,8 @@ def _nhom_nhan():
         "anh": "Ảnh trên trang",
         # v715: tiêu đề và mô tả hiện trên Google của từng trang, gom một nhóm để Marketing tìm ngay.
         "seo": "Tiêu đề và mô tả trên Google",
+        # v728: hai trang Blog.
+        "blog": "Trang Blog",
     }
 
 

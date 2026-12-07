@@ -1053,3 +1053,33 @@ Từ v728 (giám đốc chốt 07/12/2026). Khách thấy web như cũ.
 
 **Lưu ý**
 - Bánh chưa có nội dung ở thẻ Bánh thì Google chỉ thấy tiêu đề, chưa thấy mô tả.
+
+## Blog: viết, xem thử và đăng bài trong Biên tập web
+Từ khoá: Blog, bài viết, chủ đề, nháp, hẹn giờ, đăng bài, SEO, Google, đường link, ảnh đại diện, Hỏi đáp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Biên tập web, thẻ Blog | Lưu nháp, Xem thử, Đăng |
+
+Từ v728 (giám đốc chốt 07/12/2026).
+
+**Trước đây**
+- Web chưa có Blog.
+
+**Từ nay**
+- Web có trang /blog. Chân trang và bảng chọn mục (nhóm Trải nghiệm) có mục Blog.
+- Thẻ Blog liệt kê bài theo Nháp, Đã đăng, Hẹn giờ, có ô tìm.
+- Thân bài soạn theo khối: Đoạn văn, Tiêu đề mục (H2), Tiêu đề nhỏ (H3), Ảnh, Danh sách, Trích dẫn, Ý chính. Mục lục "Trong bài này" tự dựng từ H2. Phút đọc tự tính.
+- Bài nháp và bài hẹn giờ chưa tới giờ: khách và Google chưa thấy.
+- Đổi đường link của bài đã đăng: link cũ tự chuyển sang link mới.
+
+**Bạn cần làm**
+1. Bấm "Chủ đề", thêm vài chủ đề.
+2. Bấm "+ Viết bài mới": điền Tiêu đề, Sapo, Chủ đề, Ảnh đại diện và Mô tả ảnh (alt).
+3. Viết thân bài. Gắn bánh đang bán ở "Bánh nhắc trong bài", thêm câu hỏi thường gặp nếu có.
+4. Điền Tiêu đề trên Google (dưới 60 ký tự), Mô tả trên Google (dưới 155 ký tự).
+5. Bấm "Xem thử" để xem trang. Bấm "Đăng". Chọn ngày giờ sau bây giờ là hẹn giờ.
+
+**Lưu ý**
+- Ảnh nào cũng cần Mô tả ảnh (alt).
+- Xoá được bài Nháp. Bài đã đăng thì "Chuyển về nháp" trước.

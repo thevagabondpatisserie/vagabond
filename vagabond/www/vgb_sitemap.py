@@ -25,4 +25,11 @@ def get_context(context):
 		chi_tiet = so_do_web.trang_chi_tiet(in_san_web.duong_chi_tiet_that())
 	except Exception:
 		chi_tiet = ()
-	context.so_do = so_do_web.xml_so_do(nowdate(), trang=so_do_web.TRANG_CONG_KHAI + mon + chi_tiet)
+	# v728: trang Blog, chủ đề có bài và từng bài đã đăng, kèm ngày sửa (đọc hỏng thì bỏ phần này).
+	try:
+		from vagabond import blog
+		bai = so_do_web.trang_blog(blog.duong_so_do())
+	except Exception:
+		frappe.log_error(title="Sơ đồ trang: không đọc được bài Blog", message=frappe.get_traceback())
+		bai = ()
+	context.so_do = so_do_web.xml_so_do(nowdate(), trang=so_do_web.TRANG_CONG_KHAI + mon + chi_tiet + bai)

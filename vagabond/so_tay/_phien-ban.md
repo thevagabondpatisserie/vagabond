@@ -14,6 +14,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v728
 - Trang từng bánh, từng ưu đãi, từng vị trí tuyển: Google đọc được, có tiêu đề riêng
+- Blog: viết, xem thử và đăng bài trong Biên tập web
 
 ## v727
 - Chuyển tiền trước, giám đốc duyệt sau: máy tự ghi nhận đã thanh toán

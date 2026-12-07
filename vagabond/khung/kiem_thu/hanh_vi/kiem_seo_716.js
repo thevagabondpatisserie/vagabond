@@ -82,7 +82,7 @@ ca('so voi moc (Codex #653): trang trong moc khong co ket qua, hoac mat khoi so 
   var du = [{duong: '/', ma: 200, h1: ['A'], title: 't', chu: 500}, {duong: '/dat-truoc', ma: 200, h1: ['D'], title: 't', chu: 400}, {duong: '/banh', ma: 200, h1: ['B'], title: 't', chu: 300}];
   bang('trang van mo nhung roi khoi so do trang', k.soMoc(du, moc, ch, ['/banh', '/']), ['/dat-truoc: không còn trong sơ đồ trang']);
   bang('/banh nam trong trang_them, khong can co trong so do trang', k.soMoc(du, moc, ch, ['/', '/dat-truoc']), []);
-  bang('danh sach can doc gom ca trang trong moc', k.duongCanDoc(['/banh'], ch, moc), ['/banh', '/banh-si', '/dat-ban', '/thanh-vien', '/ung-tuyen', '/', '/dat-truoc']);
+  bang('danh sach can doc gom ca trang trong moc', k.duongCanDoc(['/banh'], ch, moc), ['/banh', '/banh-si', '/dat-ban', '/thanh-vien', '/ung-tuyen', '/blog', '/', '/dat-truoc']);
 });
 ca('che do pr thieu tep moc thi bao loi, khong ngam cho qua (Codex #653)', function () {
   var r = require('child_process').spawnSync(process.execPath, [path.join(GOC, 'cong_cu', 'kiem_seo.cjs'), '--goc', 'http://127.0.0.1:9', '--che-do', 'pr',
@@ -97,7 +97,8 @@ ca('lan kiem moi sang: khach khong mo duoc trang hoac khong thay H1 la loi moi; 
 });
 ca('cau hinh: nguong va danh sach trang dung yeu cau', function () {
   bang('nguong', ch.nguong, {title_ngan_nhat: 30, title_dai_nhat: 65, mo_ta_ngan_nhat: 70, mo_ta_dai_nhat: 160, chu_giam_qua: 0.5});
-  bang('trang them', ch.trang_them, ['/banh', '/banh-si', '/dat-ban', '/thanh-vien', '/ung-tuyen']);
+  /* v728: trang Blog vào danh sách tự kiểm. */
+  bang('trang them', ch.trang_them, ['/banh', '/banh-si', '/dat-ban', '/thanh-vien', '/ung-tuyen', '/blog']);
   bang('bot', ch.bot_khong_duoc_chan, ['Googlebot', 'Bingbot', 'GPTBot', 'OAI-SearchBot', 'PerplexityBot', 'ClaudeBot', 'Google-Extended']);
   bang('hai link /mon ma cu', ch.mon_ma_cu.length, 2); bang('gia Googlebot va Bingbot', Object.keys(ch.may_doc), ['Googlebot', 'Bingbot']);
 });

@@ -66,13 +66,31 @@ def trang_chi_tiet(ds):
 	return tuple(ra)
 
 
+UU_TIEN_BLOG = {"/blog": "0.6", "chu-de": "0.4", "bai": "0.6"}
+
+
+def trang_blog(ds):
+	"""THUẦN (v728): [(đường, ngày sửa)] của blog.duong_so_do thành (đường, ưu tiên, ngày sửa)."""
+	ra = []
+	for d, ngay in ds or ():
+		p = str(d or "").split("/")
+		if d == "/blog":
+			ra.append((d, UU_TIEN_BLOG["/blog"], ngay))
+		elif len(p) >= 3 and p[1] == "blog" and p[2]:
+			ra.append((d, UU_TIEN_BLOG["chu-de" if p[2] == "chu-de" else "bai"], ngay))
+	return tuple(ra)
+
+
 def xml_so_do(ngay, goc=GOC, trang=TRANG_CONG_KHAI):
 	"""THUẦN: chuỗi XML sơ đồ trang. ngay dạng YYYY-MM-DD."""
 	dong = ['<?xml version="1.0" encoding="UTF-8"?>',
 		'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-	for duong, uu_tien in trang:
+	# v728: một trang có thể mang ngày sửa riêng (bài Blog): (đường, ưu tiên, ngày sửa).
+	for x in trang:
+		duong, uu_tien = x[0], x[1]
+		lastmod = x[2] if len(x) > 2 and x[2] else ngay
 		dong.append("<url><loc>%s</loc><lastmod>%s</lastmod><priority>%s</priority></url>"
-			% (escape(goc.rstrip("/") + duong), escape(str(ngay)), uu_tien))
+			% (escape(goc.rstrip("/") + duong), escape(str(lastmod)), uu_tien))
 	dong.append("</urlset>")
 	return "\n".join(dong) + "\n"
 
