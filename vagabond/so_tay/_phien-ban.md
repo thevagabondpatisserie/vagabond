@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v732
+- Đề xuất món mới và Kế toán tạo mã
+
 ## v731
 - Web đặt bánh: khách chọn màu bánh Candle
 - Trang thành viên: lịch sử đơn bánh đủ đơn online và mua tại cửa hàng

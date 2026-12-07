@@ -221,6 +221,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_mo_ho_so_714,
 	# v727 giám đốc duyệt hồ sơ APP đã chuyển tiền thì tự ghi nhận Đã thanh toán (anh Việt 07/12/2026).
 	thu_tu_ghi_nhan_727,
+	# v732 đề xuất món mới, Kế toán duyệt là máy cấp mã (anh Việt 07/12/2026).
+	thu_de_xuat_mon_732,
 	thu_tang_qua_v714,
 	thu_tim_cai_dat_721,
 	thu_diem_ban_631,
