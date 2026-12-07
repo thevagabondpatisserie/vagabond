@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v737
+- Không đổi thao tác: sửa lỗi Biên tập web báo "Nhãn không có trong danh sách cho phép" khi lưu ở thẻ Trang và chữ.
+
 ## v736
 - Trang từng bánh, từng ưu đãi, từng vị trí tuyển: Google đọc được, có tiêu đề riêng
 - Blog: viết, xem thử và đăng bài trong Biên tập web
