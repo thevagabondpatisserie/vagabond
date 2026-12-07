@@ -70,7 +70,17 @@ class _Doi:
 		frappe.set_user(self.cu)
 
 
+def _uom(ten):
+	"""Đơn vị "Cái" mà máy cấp mã dùng cho nhóm chưa có món (site thật có sẵn, bench cài mới thì không)."""
+	if not frappe.db.exists("UOM", ten):
+		u = frappe.get_doc({"doctype": "UOM", "uom_name": ten, "must_be_whole_number": 1})
+		u.insert(ignore_permissions=True)
+		nen._DA_TAO.append(("UOM", u.name))
+	return ten
+
+
 def _the_gioi():
+	_uom("Cái")
 	tag = "".join(random.choice(string.ascii_uppercase) for _ in range(4))
 	w = {"tag": tag, "tien_to": "KX" + tag,
 		"nhom": _nhom("KT730 Nhóm %s" % tag),
