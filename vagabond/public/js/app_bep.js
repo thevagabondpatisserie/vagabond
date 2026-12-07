@@ -85585,6 +85585,8 @@ function htkVeDaiTin(el, ht, o) {
     cu.disabled = true;
     try {
       var r = await api(HTK_M + 'mo', { ht: ht, truoc: m.tin[0].luc });
+      /* Khung đã sang hội thoại khác hay đã nạp lại trong lúc chờ: thôi, không vẽ tin cũ của lượt này. */
+      if (!el.isConnected || el.hkHt !== ht || el.hkM !== m) return;
       m.tin = r.tin.concat(m.tin); m.con_cu = r.con_cu;
       htkVeDaiTin(el, ht, o);
     } catch (e) { toast(htkLoi(e)); cu.disabled = false; }
@@ -85804,7 +85806,11 @@ async function scrKhachHt(ht, tab) {
 
 /* o: {con, chan (1: thanh nút dưới đáy là khung .vf của frame), quaHt(ht)} */
 async function htkVeKhach(el, ht, tab, o) {
+  /* Mỗi lần vẽ cột khách là một lượt. Chờ lưu nháp xong thì kiểm lại: Sales đã chọn hội thoại
+     khác hay bấm thẻ khác thì lượt này thôi, không thay cột (Codex #671 vòng 3). */
+  var luot = el.hkLuotKh = {};
   await htkXaNhap();
+  if (el.hkLuotKh !== luot || (o.con && !o.con())) return;
   el.innerHTML = '<div class="hk-tab" role="tablist"><button role="tab" data-tab="0" class="' + (tab === 0 ? 'on' : '') + '">' + htkIc('circle-user-round', 18) + 'Thông tin</button>' +
     '<button role="tab" data-tab="1" class="' + (tab === 1 ? 'on' : '') + '">' + htkIc('shopping-cart', 18) + 'Tạo đơn</button></div><div class="hk-kb"><div class="hk-tb">Đang tải...</div></div>';
   el.querySelectorAll('[data-tab]').forEach(function (b) {
@@ -85831,11 +85837,11 @@ async function htkThongTin(kb, ht, o, sangTaoDon) {
   var d;
   try { d = await api(HTK_M + 'thong_tin', { ht: ht }); }
   catch (e) {
-    if (o.con && !o.con()) return;
+    if (!kb.isConnected || (o.con && !o.con())) return;
     kb.innerHTML = '<div class="card"><div class="hk-tb loi">Chưa tải được thông tin khách: ' + h(htkLoi(e)) + '</div></div>';
     return;
   }
-  if (o.con && !o.con()) return;
+  if (!kb.isConnected || (o.con && !o.con())) return;
   var x = d.ht, k = d.khach, cr = d.crm || {};
   if (!htkRong() && o.chan) { try { document.querySelector('.vh b').textContent = x.ten_hien || 'Khách'; } catch (e) { } }
   var html = '';
@@ -85973,11 +85979,11 @@ async function htkTaoDon(kb, ht, o) {
   var d;
   try { d = await api(HTK_D + 'mo_tao_don', { ht: ht }); }
   catch (e) {
-    if (o.con && !o.con()) return;
+    if (!kb.isConnected || (o.con && !o.con())) return;
     kb.innerHTML = '<div class="card"><div class="hk-tb loi">Chưa mở được thẻ Tạo đơn: ' + h(htkLoi(e)) + '</div></div>';
     return;
   }
-  if (o.con && !o.con()) return;
+  if (!kb.isConnected || (o.con && !o.con())) return;
   var S2 = { d: d, p: d.p, ma: d.ma, tong: d.tong, thieu: null };
   if (!S2.p.cua_hang && d.cua_hang.length === 1) S2.p.cua_hang = d.cua_hang[0].ma;
   htkVeDon(kb, ht, S2, o);
@@ -86320,7 +86326,7 @@ async function htkMay() {
     htkXaNhap();
     chon = ht;
     c2.innerHTML = '<div class="hk-tb">Đang tải hội thoại...</div>';
-    var o = { cuon: c2, khach: function (tab) { htkVeKhach(c3, ht, tab, { quaHt: mo }); }, sauGui: function () { htkNapDs(c1, oDs); } };
+    var o = { cuon: c2, khach: function (tab) { htkVeKhach(c3, ht, tab, { con: o.con, quaHt: mo }); }, sauGui: function () { htkNapDs(c1, oDs); } };
     o.con = function () { return chon === ht && c2.isConnected; };
     htkNapHt(c2, ht, o);
     htkVeKhach(c3, ht, 0, { con: o.con, quaHt: mo });

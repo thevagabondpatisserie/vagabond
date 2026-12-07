@@ -541,6 +541,30 @@ def _chua_ro():
 	la("trợ lý tự gửi chưa rõ: KHÔNG trả về Chờ duyệt", (r["trang_thai"], r["khoa_gui"]), ("Chưa rõ", "k-1"))
 
 
+@ca("v729 Codex #671 vòng 3: tin vọng của Trang tới TRONG lúc chờ kênh trả lời thì dòng thành Đã gửi; mất phản hồi sau đó KHÔNG ghi đè thành Chưa rõ hay Lỗi")
+def _vong_khi_dang_gui():
+	for loi, ten in (("chua_ro", "mất phản hồi"), ("tu_choi", "kênh báo lỗi")):
+		kho = Kho(CD_BAT)
+		_ht_mo(kho)
+		kho.bang["Vagabond Hoi Thoai"]["HT-1"]["khoa"] = "facebook:PAGE1:U1"
+		ghi = []
+
+		def kenh(h, c):
+			# Cửa nhận ghi tin vọng (Trang gửi đi, cùng câu) khi dòng còn Đang gửi.
+			ghi.append(hk.ghi_tin(t._tin("facebook", "PAGE1", "U1", "mid-7", "Ra",
+				int((BAY_GIO - dt.timedelta(hours=7)).timestamp() * 1000), "Dạ có ạ")))
+			raise (hk.LoiChuaRo if loi == "chua_ro" else hk.LoiGui)("hết giờ")
+		with Moi(kho) as hk, um.patch.object(hk, "_gui_kenh", kenh):
+			kq = hk.gui_trong_khoa("HT-1", "Dạ có ạ", "Sales", "s@x", "k1")
+			lap = hk.gui_trong_khoa("HT-1", "Dạ có ạ", "Sales", "s@x", "k1")
+		r = kho.bang["Vagabond Tin Nhan"][kq["tin"]]
+		la("%s: tin vọng không thành dòng mới" % ten, (ghi, len(kho.bang["Vagabond Tin Nhan"])), ([""], 1))
+		la("%s: dòng giữ Đã gửi, có mã tin" % ten, (r["trang_thai"], r["ma_tin"]), ("Đã gửi", "facebook:mid-7"))
+		la("%s: báo gửi được, bấm lại trả dòng cũ" % ten, (kq["ok"], kq.get("chua_ro"), lap["ok"], lap.get("lap")), (1, None, 1, 1))
+		h = kho.bang["Vagabond Hoi Thoai"]["HT-1"]
+		la("%s: hội thoại hết chờ trả lời" % ten, (h["cho_tra_loi"], h["giai_doan"]), (0, "Tư vấn"))
+
+
 @ca("v729 Codex #671: trợ lý tự gửi mà khách đã nhắn thêm sau tin câu soạn trả lời thì KHÔNG gửi, câu soạn nằm Chờ duyệt")
 def _tu_gui_tin_moi():
 	from vagabond import hop_thu_tro_ly as tl
@@ -589,4 +613,8 @@ def _luot_man_may():
 	la("đang hỏi lại A thì chuyển B: lời trả của A không vẽ", k.get("ve_khi_dang_hoi"), [])
 	la("lời trả muộn của A không đè B", k.get("tra_muon_khong_de"), "B")
 	la("rời thẻ: lưu nháp trước khi vẽ thẻ mới", (k.get("thu_tu_khi_roi_the"), k.get("con_nhap_cho")), (["d.luu_nhap", "thong_tin"], 0))
+	# Vòng 3: lượt vẽ cột khách chờ lưu nháp xong thì kiểm lại lượt, không vẽ đè lượt mới.
+	la("chờ lưu nháp của A rồi chọn B: cột khách chỉ vẽ B", k.get("cot_khach_khi_doi_ht"), [["thong_tin", "B"]])
+	la("chờ lưu nháp rồi bấm thẻ khác: chỉ vẽ thẻ bấm sau", k.get("cot_khach_khi_doi_the"), [["thong_tin", "A"]])
+	la("chờ lưu nháp rồi rời màn Khách: không vẽ", k.get("man_da_roi"), [])
 	la("lưu nối tiếp: lần sau dùng mã nháp lần trước", k.get("luu_noi_tiep"), {"ket_qua": [True, True], "ma_gui": ["", "DHT-1"]})

@@ -142,10 +142,12 @@ def _la_vong_cua_minh(ht, tin):
 
 
 def _xac_nhan_chua_ro(ht, tin, ma_tin):
-	"""Tin vọng của Trang trùng câu đang Chưa rõ: kênh đã gửi thật, ghi Đã gửi."""
+	"""Tin vọng của Trang trùng câu đang Chưa rõ hoặc CÒN Đang gửi (vọng tới trước
+	khi lời gọi kênh trả về, Codex #671 vòng 3): kênh đã gửi thật, ghi Đã gửi.
+	Cửa gửi đọc lại dòng sau khoá nên không ghi đè xác nhận này."""
 	from datetime import timedelta
 
-	r = frappe.get_all(DT_TIN, filters={"hoi_thoai": ht, "chieu": "Ra", "trang_thai": "Chưa rõ",
+	r = frappe.get_all(DT_TIN, filters={"hoi_thoai": ht, "chieu": "Ra", "trang_thai": ["in", ["Chưa rõ", "Đang gửi"]],
 		"noi_dung": tin["noi_dung"], "luc": [">=", now_datetime() - timedelta(minutes=10)]},
 		fields=["name"], order_by="luc desc", limit_page_length=1)
 	if r:
@@ -525,16 +527,20 @@ def gui_trong_khoa(ht, chu, nguon, nguoi, khoa_gui, du_thao=None, tin_khach_cuoi
 	frappe.db.commit()
 	try:
 		ma = _gui_kenh(h, chu)
-	except LoiChuaRo as e:
-		# Giữ khoa_gui: bấm lại cùng câu trả lời Chưa rõ, không gửi lần hai. Tin vọng
-		# của Trang (cùng câu) tới sau sẽ chuyển dòng này thành Đã gửi.
-		frappe.db.set_value(DT_TIN, d.name, {"trang_thai": "Chưa rõ", "loi": str(e)[:500]})
-		frappe.db.commit()
-		return {"ok": 0, "tin": d.name, "loi": str(e), "chua_ro": 1}
 	except LoiGui as e:
-		frappe.db.set_value(DT_TIN, d.name, {"trang_thai": "Lỗi", "loi": str(e)[:500]})
-		frappe.db.commit()
-		return {"ok": 0, "tin": d.name, "loi": str(e)}
+		# Tin vọng của Trang có thể đã tới TRONG lúc chờ kênh và ghi dòng này Đã gửi
+		# (_xac_nhan_chua_ro): khoá dòng, đọc lại rồi mới ghi, không đè xác nhận đó.
+		if frappe.db.get_value(DT_TIN, d.name, "trang_thai", for_update=True) != "Đã gửi":
+			if isinstance(e, LoiChuaRo):
+				# Giữ khoa_gui: bấm lại cùng câu trả lời Chưa rõ, không gửi lần hai. Tin
+				# vọng cùng câu tới sau sẽ chuyển dòng này thành Đã gửi.
+				frappe.db.set_value(DT_TIN, d.name, {"trang_thai": "Chưa rõ", "loi": str(e)[:500]})
+				frappe.db.commit()
+				return {"ok": 0, "tin": d.name, "loi": str(e), "chua_ro": 1}
+			frappe.db.set_value(DT_TIN, d.name, {"trang_thai": "Lỗi", "loi": str(e)[:500]})
+			frappe.db.commit()
+			return {"ok": 0, "tin": d.name, "loi": str(e)}
+		ma = None
 	cap = {"trang_thai": "Đã gửi"}
 	if ma and not frappe.db.exists(DT_TIN, {"ma_tin": "%s:%s" % (h.kenh, ma)}):
 		cap["ma_tin"] = "%s:%s" % (h.kenh, ma)
@@ -572,7 +578,9 @@ def gui(ht=None, noi_dung=None, khoa_gui=None, du_thao=None):
 def bo_du_thao(tin=None):
 	_kiem()
 	d = frappe.get_doc(DT_TIN, tin)
-	if d.trang_thai == "Chờ duyệt":
+	# Khoá hội thoại như cửa gửi rồi đọc lại: trợ lý có thể vừa nhận câu này để tự gửi.
+	frappe.db.sql("select name from `tab%s` where name = %%s for update" % DT_HT, d.hoi_thoai)
+	if frappe.db.get_value(DT_TIN, d.name, "trang_thai", for_update=True) == "Chờ duyệt":
 		frappe.db.set_value(DT_TIN, d.name, {"trang_thai": "Đã bỏ", "nguoi": frappe.session.user})
 		_tinh_du_thao(d.hoi_thoai)
 		frappe.db.commit()
