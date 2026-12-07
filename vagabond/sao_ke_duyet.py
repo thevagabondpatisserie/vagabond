@@ -401,7 +401,9 @@ def khi_huy_phieu_nap(doc, method=None):
 	"""Payment Entry on_cancel: phiếu nạp lập từ sao kê có kèm phiếu thanh toán hợp đồng thì trừ lại
 	đúng số tiền đã cộng vào phiếu đó, dưới khoá phiếu."""
 	ma = doc.get(O_PHIEU_HD)
-	if not ma:
+	# Bản sửa (Amend) trên Desk chép cả ô no_copy; nó không cộng tiền vào phiếu hợp đồng nên huỷ
+	# nó cũng không được trừ. Chỉ phiếu máy lập từ sao kê (không có amended_from) mới trừ lại.
+	if not ma or doc.get("amended_from"):
 		return
 	from vagabond import thu_hop_dong as thd
 	if not frappe.db.get_value(thd.DT, ma, "name", for_update=True):

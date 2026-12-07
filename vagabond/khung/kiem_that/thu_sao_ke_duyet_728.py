@@ -241,7 +241,7 @@ def _ben_131():
 		[(tk131, "Customer", kh, 1500000.0)])
 
 
-@ca("v729 bench (Codex #670 vòng 3): ghi tiền khách trả trước kèm phiếu hợp đồng, bỏ gắn, huỷ phiếu nạp thì phiếu hợp đồng về Chờ thu, đã thu 0; ghi lại đúng khách thì Đã thu lại; bản sao của phiếu nạp không mang phiếu hợp đồng; phiếu hợp đồng khác giữ nguyên")
+@ca("v729 bench (Codex #670 vòng 3): ghi tiền khách trả trước kèm phiếu hợp đồng, bỏ gắn, huỷ phiếu nạp thì phiếu hợp đồng về Chờ thu, đã thu 0; ghi lại đúng khách thì Đã thu lại; huỷ bản sửa (Amend) không trừ lần nữa; phiếu hợp đồng khác giữ nguyên")
 def _huy_phieu_nap():
 	a, b = _hai_tk()
 	with _DongBo([a], [a, b]):
@@ -254,7 +254,11 @@ def _huy_phieu_nap():
 		pe = frappe.get_doc("Payment Entry", kq["ma"])
 		la("phiếu nạp nhớ phiếu hợp đồng", pe.get(skd.O_PHIEU_HD), ph)
 		la("phiếu hợp đồng Đã thu", (frappe.db.get_value(thd.DT, ph, "trang_thai"), flt(frappe.db.get_value(thd.DT, ph, "da_thu"))), (thd.TT_DA_THU, 18000000.0))
-		dung("bản sao phiếu nạp không mang phiếu hợp đồng", not frappe.copy_doc(pe).get(skd.O_PHIEU_HD))
+		# Amend trên Desk chép cả ô no_copy: huỷ bản sửa không được trừ phiếu hợp đồng lần nữa.
+		ban_sua = frappe.copy_doc(pe)
+		ban_sua.amended_from = pe.name
+		skd.khi_huy_phieu_nap(ban_sua)
+		la("huỷ bản sửa (Amend) không trừ phiếu hợp đồng", (frappe.db.get_value(thd.DT, ph, "trang_thai"), flt(frappe.db.get_value(thd.DT, ph, "da_thu"))), (thd.TT_DA_THU, 18000000.0))
 
 		bt = frappe.get_doc("Bank Transaction", g.name)
 		for r in list(bt.payment_entries):
