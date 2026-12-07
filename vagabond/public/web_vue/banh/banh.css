@@ -1207,3 +1207,9 @@ html body section.sheet.mua .cta button.btn:not(.btn-md):not(.btn-lg):not(.btn-x
 .ctr-cau-dong{display:block}
 .ctr-zalo{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px 0 7px;border:1px solid rgba(79,219,242,.5);border-radius:999px;color:var(--cyan);text-decoration:none;font-family:var(--sans);font-size:15px}
 .ctr-zalo img{width:28px;height:28px;border-radius:8px;display:block}
+/* v727 (Felix 07/12/2026): khối hoá đơn công ty trên form Đặt giao. Dòng báo tra mã số thuế:
+   xanh khi đã tìm thấy, đỏ khi sai độ dài, xám khi đang tra hay chưa gõ. */
+#gbWebVat{margin-top:14px}
+#gbWebVatKhoi{margin-top:4px}
+#gbWebMstBao.ok{color:var(--cyan)}
+#gbWebMstBao.do{color:#FF7A6B}

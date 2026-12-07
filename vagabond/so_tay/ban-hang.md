@@ -388,7 +388,7 @@ Chỉ cho đơn ĐÃ ghi sổ. [[Hoàn tiền]]: khách trả bánh, doanh thu b
 - Hoàn bao nhiêu phần trăm: việc này do giám đốc quyết.
 
 ## Chuyển lại tiền dư khi khách trả OnePay ở đơn cũ
-Từ khoá: tiền dư OnePay, huỷ bớt bánh, đơn bị tách, đơn làm lại, đơn cũ, trả trước OnePay, chưa thấy tiền dư, không ghi nhận phần dư
+Từ khoá: tiền dư OnePay, huỷ bớt bánh, đơn bị tách, đơn làm lại, đơn cũ, trả trước OnePay, chưa thấy tiền dư, không ghi nhận phần dư, đổi size, đổi món trên cùng đơn
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -398,7 +398,7 @@ Khách trả OnePay cả đơn rồi huỷ bớt món, món còn lại sang số
 
 **Các bước**
 1. Mở đơn mới, bấm [[Chuyển lại tiền dư]].
-2. Máy chưa thấy dư thì hiện bảng "Khách trả OnePay ở đơn cũ?". Chạm đơn cũ máy gợi ý, hoặc chạm [[Gõ số đơn Pancake cũ]] rồi gõ số.
+2. Máy chưa thấy dư thì hiện bảng "Khách trả OnePay ở đơn cũ?". Chạm đơn cũ máy gợi ý, hoặc chạm [[Gõ số đơn Pancake cũ]] rồi gõ số. Khách đổi size, đổi món ngay trên đơn này thì chạm [[Khách trả ngay trên đơn này]]: máy báo bảng kê OnePay đã về tới ngày nào; chờ bảng kê có đơn này rồi mở lại.
 3. Máy kiểm đơn cũ cùng số điện thoại khách và bảng kê OnePay đã về, rồi mở form với phần dư.
 4. Điền tài khoản khách, bấm [[Gửi duyệt]].
 
@@ -406,6 +406,7 @@ Khách trả OnePay cả đơn rồi huỷ bớt món, món còn lại sang số
 | Máy báo | Cách gỡ |
 |---|---|
 | Đơn ... chưa nhận dư đồng nào | Bảng kê OnePay thường về sau 1 ngày; mở lại hôm sau |
+| Tiền OnePay của đơn ... chưa có trong bảng kê | Không gõ số chính đơn; chờ bảng kê rồi mở lại |
 | Không cùng số điện thoại với khách | Kiểm lại số đơn cũ |
 | Tiền OnePay của đơn ... đã dùng cho phiếu ... | Một khoản chỉ trả lại một lần, xem phiếu đó |
 | Đơn ... còn hoá đơn ... của chính nó | Tiền thuộc hoá đơn đó, lập phiếu từ hoá đơn đó |
@@ -1071,6 +1072,7 @@ Máy gửi tin ngay khi việc xảy ra. Tin có đường dẫn thì bấm đ�
 | Đơn web lệch tổng tiền trên Pancake | Kiểm tổng trên Pancake trước khi gửi mã QR |
 | Không lấy được phí giao Ahamove | Báo phí cho khách khi gọi xác nhận |
 | Tài xế Ahamove huỷ hoặc giao thất bại | Phân công lại vận đơn |
+| Tài xế GreenSM huỷ đơn giao của quầy | Mở Đơn giao của quầy, bấm Tìm tài xế mới |
 | Thông tin xuất hoá đơn sai, đơn chưa ghi sổ | Sửa email, mã số thuế, tên người mua |
 | Đặt bàn mới / Đặt bàn còn 3 giờ mà chưa xác nhận | Mở Thông tin đặt bàn, xác nhận hoặc huỷ |
 | Đặt bàn đã xác nhận / đã huỷ | Chỉ để biết |
@@ -1964,7 +1966,7 @@ Khách đặt qua tab Tại quầy trên trang chủ, chọn Giao tận nơi ho�
 5. Khách nhận rồi bấm [[Đã giao xong]]. Chốt phiếu tạm tính bằng đúng cách khách đã trả trên web (Chuyển khoản hoặc OnePay).
 
 **Lưu ý**
-- Tài xế GreenSM huỷ chuyến thì máy CHƯA tự báo (GreenSM chưa có tài liệu báo trạng thái). Xem app GreenSM và gọi lại nếu cần.
+- Tài xế huỷ chuyến, khách xin hoá đơn công ty: xem hai mục riêng bên dưới.
 - Món chỉ lên đơn giao khi quản lý đã tick WEBORDER ở Biên tập menu.
 - Từ chối thì mã ưu đãi của đơn trả lại cho khách.
 
@@ -2232,6 +2234,59 @@ Trong phiếu, chạm ô Mẫu lời chúc, chọn dòng Thêm mẫu lời chúc
 - Thẻ viền đỏ nghĩa là phiếu chưa có số điện thoại nào để gọi khi giao.
 - Trên thẻ và trong phiếu, ô Khách của ai và Người làm hiện họ tên.
 - Tặng lẻ hằng ngày, đền bù cho khách: vẫn lập đơn tại quầy và chọn Hàng tặng như cũ, không cần mở đợt.
+
+## Tài xế GreenSM huỷ đơn giao: tìm tài xế mới
+Từ khoá: tài xế huỷ, GreenSM huỷ, tìm tài xế mới, gọi xe lại, đơn giao của quầy, weborder, tài xế báo huỷ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân, quản lý cửa hàng | App, Bán hàng, Đơn giao của quầy | [[Tìm tài xế mới]], [[Tài xế báo huỷ]] |
+
+Trước đây: tài xế GreenSM nhận chuyến rồi huỷ thì quầy không biết, đơn nằm im ở Đã gọi xe. Từ nay: mỗi phút máy hỏi GreenSM các chuyến đang chạy. Tài xế huỷ thì đơn về Đang làm với chip đỏ Tài xế đã huỷ, chuông quầy kêu, dải đỏ trên mọi màn ("N đơn giao tài xế đã huỷ, tìm tài xế mới") và tin Zalo nhóm cửa hàng.
+
+**Các bước**
+1. Bấm dải đỏ trên cùng hoặc mở Bán hàng, Đơn giao của quầy. Đơn tài xế huỷ đứng đầu danh sách.
+2. Bấm [[Tìm tài xế mới]], xem cước rồi bấm [[Gọi xe]]. Thẻ đơn hiện link theo dõi tài xế mới, chip đỏ mất.
+3. Tài xế gọi điện báo huỷ mà thẻ chưa đổi: trên thẻ Đã gọi xe bấm [[Tài xế báo huỷ]], kiểm trên app GreenSM chuyến cũ đã huỷ hẳn, rồi bấm [[Tài xế đã huỷ]] ở hộp hỏi lại. Sau đó làm bước 2.
+
+**Lưu ý**
+- Mã chuyến cũ máy giữ ở ô Mã đơn GreenSM đã huỷ trên đơn, để đối chiếu cước với GreenSM.
+- Tin Zalo tự tích cho nhóm đang nhận tin đơn giao mới. Nhóm khác muốn nhận thì quản lý tích tin Tài xế GreenSM huỷ đơn giao của quầy ở Cài đặt lõi.
+
+## Khách xin xuất hoá đơn công ty khi đặt giao trên web
+Từ khoá: hoá đơn công ty, hoá đơn đỏ, VAT, mã số thuế, MST, đặt giao, tab Tại quầy, weborder
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Khách; thu ngân, kế toán | Trang đặt bánh /banh, tab Tại quầy, Đặt giao; Đơn giao của quầy | ô [[Xuất hoá đơn công ty]] |
+
+Trước đây: khách muốn hoá đơn công ty phải ghi vào Ghi chú cho quầy, thu ngân gõ lại. Từ nay: form Đặt giao có ô tích Xuất hoá đơn công ty. Khách gõ mã số thuế thì máy tra và tự điền tên công ty, địa chỉ; khách thêm email nhận hoá đơn.
+
+**Các bước**
+1. Thẻ đơn ở màn Đơn giao của quầy có chip Xuất HĐ công ty kèm tên và mã số thuế; tin Zalo đơn mới có dòng khách xin hoá đơn công ty.
+2. Bấm [[Xác nhận]] như mọi đơn: phiếu tạm tính đã mang sẵn tên, mã số thuế, địa chỉ, email. Thu ngân không gõ lại.
+3. Chốt phiếu như thường lệ; hoá đơn điện tử đi theo luồng xuất hoá đơn công ty ở quầy.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Mã số thuế phải là 10 số, 12 số nếu là hộ kinh doanh, hoặc 13 số nếu là chi nhánh | Khách gõ lại mã số thuế |
+| Quý khách điền tên công ty để xuất hoá đơn | Khách điền tên công ty (tra không ra thì gõ tay) |
+| Email nhận hoá đơn chưa đúng | Khách sửa email hoặc để trống |
+
+## Lướt hàng chip lọc trên máy tính
+Từ khoá: chip lọc, nguồn, cách trả, lướt ngang, mũi tên, chuột, Hoá đơn hôm nay, không lướt được
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân, kế toán, mọi người dùng máy tính | Mọi màn có hàng chip lọc dài (Hoá đơn hôm nay, Vận đơn...) | [[›]], [[‹]] |
+
+Trước đây: trên máy tính hàng chip nguồn, cách trả dài hơn màn thì không lướt được bằng chuột. Từ nay: hàng nào dài hơn màn có nút tròn [[›]] ở mép phải và [[‹]] ở mép trái.
+
+**Các bước**
+1. Bấm [[›]] để xem các chip phía sau, [[‹]] để quay lại.
+2. Hoặc lăn chuột lên xuống khi trỏ chuột trên hàng chip, hay bấm giữ rồi kéo ngang.
+3. Trên điện thoại vẫn vuốt ngang như cũ.
 
 ## Chat tư vấn khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
 Từ khoá: chat tư vấn khách, tin nhắn khách, inbox, Messenger, Instagram, Zalo OA, WhatsApp, trả lời khách, thay Pancake, trợ lý soạn, câu mẫu

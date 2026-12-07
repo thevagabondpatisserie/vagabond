@@ -208,6 +208,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_ba_ca_bill_quay_628,
 	thu_tuyen_dung_631,
 	thu_onboard_699,
+	thu_onboard_728,
+	thu_tien_du_chinh_don_728,
 	thu_ho_so_nhan_su_701,
 	thu_thu_viec_702,
 	thu_chuyen_ho_so_703,
@@ -296,7 +298,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_dia_nia_theo_co_692,
 	thu_dung_cu_theo_banh_705,
 	# v707 sửa lỗi lượt nghiệm thu giao diện mới 02/12/2026 (#631 UI107 chip dạng nút, UI108 tới UI114).
-	thu_ui_b_sua_707,
+	thu_ui_b_sua_707, thu_cuon_ngang_727, thu_don_quay_727,
 	# v708 SEO mùa Giáng sinh: /in-season đổi title theo mùa, sitemap, robots.txt, ba ô SEO ở thẻ Bánh (anh Việt 02/12/2026).
 	thu_seo_mua_708,
 	# v714 in sẵn nội dung màn In season cho máy tìm kiếm và trợ lý AI, có công tắc ở Cài đặt (anh Việt 04/12/2026).

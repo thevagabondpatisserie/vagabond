@@ -145,7 +145,7 @@ def _tinh_tong():
 	la("giảm vượt tiền món", t.tinh_tong(mon, 0, 0, 9999999)["giam"], 1577000)
 	import os
 	goc = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-	js = open(os.path.join(goc, "public", "js", "bep", "95-hop-thu.js"), encoding="utf-8").read()
+	js = open(os.path.join(goc, "public", "js", "bep", "96-hop-thu.js"), encoding="utf-8").read()
 	dung("màn Tạo đơn hỏi máy chủ xem_tong", "hop_thu_don.' + 'xem_tong" in js.replace("HTK_D + 'xem_tong", "hop_thu_don.' + 'xem_tong"))
 	dung("màn không nhân giá với số lượng", ".gia * " not in js and "gia*" not in js and "* m.gia" not in js)
 
@@ -575,7 +575,7 @@ def _phi_tai_quay():
 	la("giao tận nơi giữ phí", p2["phi_giao"], 62000)
 
 
-@ca("v729 Codex #671 (chạy thật 95-hop-thu.js trong node): đổi hội thoại trên màn máy tính thì bộ hẹn và lời trả muộn của hội thoại cũ không vẽ đè; rời thẻ Tạo đơn thì nháp lưu ngay trước khi nạp lại; hai lần lưu nối tiếp dùng đúng mã nháp")
+@ca("v729 Codex #671 (chạy thật 96-hop-thu.js trong node): đổi hội thoại trên màn máy tính thì bộ hẹn và lời trả muộn của hội thoại cũ không vẽ đè; rời thẻ Tạo đơn thì nháp lưu ngay trước khi nạp lại; hai lần lưu nối tiếp dùng đúng mã nháp")
 def _luot_man_may():
 	import os
 	import subprocess

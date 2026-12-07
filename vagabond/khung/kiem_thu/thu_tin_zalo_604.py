@@ -59,6 +59,8 @@ NOI_PHAT = {
 	("don_web.py", "_bao_sales"): "bh_don_web_treo",
 	("ton_don_web.py", "bao_loi"): "bh_ton_web_loi",
 	("van_don.py", "_bao_tai_xe_huy"): "bh_ahamove_huy",
+	# v727: tài xế GreenSM huỷ chuyến đơn giao của quầy.
+	("don_quay.py", "_bao_tx_huy"): "bh_weborder_tx_huy",
 	("dat_ban.py", "bao_dat_ban_moi"): "bh_dat_ban",
 	("tiec_web.py", "bao_moi"): "bh_tiec",
 	("don_hang.py", "_bao_lech_tong_pancake"): "bh_pancake_lech_tong",
@@ -222,7 +224,7 @@ def _danh_muc():
 	# v662: thêm 2 tin Marketing cho bài đăng mạng xã hội (anh Việt 15/11/2026).
 	# v666: thêm 1 tin Marketing: giám đốc duyệt hoặc trả lại bài đăng (anh Việt 17/11/2026).
 	la("đủ 113 tin (23 tới v606, 21 tin kho và thu mua v609, 11 tin v611, 12 tin v613, 2 tin v619, 2 tin v622, "
-		"6 tin v628, 2 tin quỹ tiền mặt v628, 8 tin v630, 1 tin v633, 2 tin v638, 2 tin v639, 9 tin v641, 1 tin v644, 1 tin v645, 10 tin v646, 1 tin v647, 2 tin v653 dự chi và bánh có sẵn, 2 tin v656 đề xuất công thức, 2 tin v662 bài đăng mạng xã hội, 1 tin v663 đơn giao của quầy, 1 tin v666 giám đốc duyệt bài đăng, 1 tin v674 đọc chi phí Meta dừng, 1 tin v678 bàn đã chuyển khoản; v678 tin tệp đối soát đọc lỗi chuyển từ Kế toán sang Hệ thống, không đổi số; 1 tin v712 nhắc quên chấm công)", len(kz.TIN), 125)
+		"6 tin v628, 2 tin quỹ tiền mặt v628, 8 tin v630, 1 tin v633, 2 tin v638, 2 tin v639, 9 tin v641, 1 tin v644, 1 tin v645, 10 tin v646, 1 tin v647, 2 tin v653 dự chi và bánh có sẵn, 2 tin v656 đề xuất công thức, 2 tin v662 bài đăng mạng xã hội, 1 tin v663 đơn giao của quầy, 1 tin v666 giám đốc duyệt bài đăng, 1 tin v674 đọc chi phí Meta dừng, 1 tin v678 bàn đã chuyển khoản; v678 tin tệp đối soát đọc lỗi chuyển từ Kế toán sang Hệ thống, không đổi số; 1 tin v712 nhắc quên chấm công; 1 tin v727 tài xế GreenSM huỷ đơn giao)", len(kz.TIN), 126)
 	la("chín bộ phận đúng thứ tự (v622 thêm Nhân sự, v644 thêm Marketing)", kz.BO_PHAN, ("Ban giám đốc", "Hoá đơn, kế toán", "Bán hàng, cửa hàng", "Bếp", "Thu mua", "Kho", "Nhân sự", "Marketing", "Hệ thống"))
 	# Luật tiền (anh Việt 22/10/2026): tin Kho, Bếp không nói tiền; chỉ Thu mua, Kế toán.
 	for ma, v in kz.TIN.items():
@@ -623,6 +625,8 @@ def _patch_map():
 		"bh_khach_can_tro_giup",
 		# v662: tin đơn giao của quầy đã trả tiền, chưa có bản vá; tích tay cho nhóm quầy.
 		"bh_weborder_moi",
+		# v727: tin tài xế GreenSM huỷ đơn giao; bản vá v727_tin_tai_xe_huy tích theo mốc bh_weborder_moi.
+		"bh_weborder_tx_huy",
 		# v678: bàn đã chuyển khoản, bill tự chốt; bản vá v678 tích cho nhóm đang nhận tin gọi món.
 		"bh_ban_da_chuyen_khoan",
 		# v641: tin đối soát qua hộp thư doisoat@, chưa có bản vá; anh Việt tích tay cho nhóm Kế toán.

@@ -179,6 +179,9 @@ TIN = {
 	# v662 (anh Việt 15/11/2026): đơn đặt qua tab Tại quầy trên trang chủ, khách đã trả trước.
 	"bh_weborder_moi": ("Bán hàng, cửa hàng", "Đơn giao của quầy đã trả tiền, chờ xác nhận",
 		"Khách đặt qua tab Tại quầy trên web và đã trả online; quầy xác nhận ở màn Đơn giao của quầy.", "viec", "ban_hang"),
+	# v727 (Felix 07/12/2026): tài xế GreenSM huỷ chuyến đơn giao của quầy.
+	"bh_weborder_tx_huy": ("Bán hàng, cửa hàng", "Tài xế GreenSM huỷ đơn giao của quầy",
+		"Tài xế huỷ chuyến sau khi nhận; đơn về Đã xác nhận, quầy bấm Tìm tài xế mới ở màn Đơn giao của quầy.", "viec", "ban_hang"),
 	# v639 (anh Việt duyệt mẫu 05/11/2026): khách bấm chuông Gọi nhân viên trên trang bàn.
 	# v678 (anh Việt 20/11/2026): tiền chuyển khoản về đủ, máy tự chốt bill tạm tính.
 	"bh_ban_da_chuyen_khoan": ("Bán hàng, cửa hàng", "Bàn đã chuyển khoản, bill tự chốt",
@@ -441,6 +444,8 @@ def chu_chua_nhom(loai, chu_de, nguon=None, ma_tin=None):
 TIN_MOC = {
 	"mkt_bai_gd_duyet": "mkt_bai_cho_duyet",
 	"bh_weborder_moi": "bh_goi_mon_tai_ban",
+	# v727: nhóm đang nhận tin đơn giao mới nhận thêm tin tài xế GreenSM huỷ.
+	"bh_weborder_tx_huy": "bh_weborder_moi",
 	# v678: nhóm quầy đang nhận tin gọi món tại bàn nhận thêm tin bàn đã chuyển khoản.
 	"bh_ban_da_chuyen_khoan": "bh_goi_mon_tai_ban",
 	# v678: nhóm đang nhận tin hộp thư đối soát lỗi nhận thêm tin tệp đối soát đọc lỗi.

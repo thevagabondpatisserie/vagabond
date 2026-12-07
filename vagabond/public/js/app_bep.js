@@ -4734,7 +4734,7 @@ async function tcDungHtml(can) {
          anh Việt duyệt mẫu 27/10/2026.
          v709 (#644, anh Việt 02/12/2026): ô Tặng quà khách VIP trở về phân hệ
          Bán hàng, "vì bên đó cần hơn": Sales là người liên hệ khách và lên đơn tặng. */
-      /* v729 Chat tư vấn khách đa kênh (95-hop-thu.js), anh Việt duyệt bản vẽ 07/12/2026. */
+      /* v729 Chat tư vấn khách đa kênh (96-hop-thu.js), anh Việt duyệt bản vẽ 07/12/2026. */
       card('💬', 'Chat tư vấn khách', 'Facebook, Instagram, Zalo, WhatsApp: trả lời khách, lên đơn', htk, 'HTK') +
       (isSales() ? card('🎁', 'Tặng quà khách VIP', 'Danh sách tặng theo đợt, liên hệ khách, lên đơn tặng', 0, 'TQV') : '') +
         card('🔐', 'Mã OTP quản lý', 'Cấp mã cho nhân viên sửa hoặc xoá hoá đơn', 0, 'OTP') +
@@ -23609,7 +23609,13 @@ function hoanChonDonCu(don, t) {
   });
   ds.push({ value: '', icon: '⌨️', label: 'Gõ số đơn Pancake cũ',
     phu: 'Số đơn khách đã trả trước khi huỷ bớt món hoặc làm lại đơn' });
+  /* v728 (Loan Anh 07/12): khách đổi size ngay trên đơn này, không có đơn cũ.
+     Máy nói vì sao chưa thấy dư (bảng kê OnePay chưa về) thay vì để Sales gõ số
+     của chính đơn rồi gặp câu từ chối khó hiểu. */
+  if (t.chinh_don) ds.unshift({ value: '=', icon: '🧾', label: 'Khách trả ngay trên đơn này',
+    phu: 'Đổi món, đổi size trên cùng đơn, không có đơn cũ' });
   sheet('Chưa thấy tiền dư. Khách trả OnePay ở đơn cũ?', ds, null, async function (it) {
+    if (it.value === '=') return baoTin(t.chinh_don, 'Chưa thấy tiền dư');
     var so = it.value;
     if (!so) so = await promptSheet('Số đơn Pancake cũ khách đã trả', 'Ví dụ 97615');
     if (so) hoanMoFormDu(don, so);
@@ -72583,6 +72589,8 @@ function coQuyenGmbQr() {
 var GMB_NHIP = null, GMB_DIEM = '', GMB_DS = [], GMB_TG = [], GMB_LY_DO = [], GMB_DA_THAY = {}, GMB_LUC = 0;
 /* v662: số đơn giao của quầy (WEBORDER) đã trả tiền, chờ xác nhận (dem_cho trả `web`). */
 var GMB_WEB = 0, GMB_WEB_CU = 0;
+/* v727 (Felix 07/12/2026): số đơn giao tài xế GreenSM đã huỷ, chờ quầy Tìm tài xế mới (dem_cho trả `web_huy`). */
+var GMB_WH = 0, GMB_WH_CU = 0;
 /* v655 (Dễ báo 13/11/2026, anh Việt chọn A): đơn gọi món tại bàn và khách bấm
    chuông phải thấy ở MỌI màn của app, không chỉ màn Tính tiền. Máy đã mở quầy
    (đã vào Tính tiền hay Hoá đơn hôm nay một lần) thì cứ hỏi máy chủ, ở màn nào
@@ -72644,7 +72652,7 @@ function gmbDung() {
   if (GMB_NHIP) clearInterval(GMB_NHIP);
   if (GMB_VE) clearInterval(GMB_VE);
   GMB_NHIP = null; GMB_VE = null;
-  GMB_DS = []; GMB_TG = []; GMB_WEB = 0; GMB_WEB_CU = 0;
+  GMB_DS = []; GMB_TG = []; GMB_WEB = 0; GMB_WEB_CU = 0; GMB_WH = 0; GMB_WH_CU = 0;
   var noi = document.getElementById('gmbNoi');
   if (noi) noi.remove();
   gmbTieuDe(0);
@@ -72663,7 +72671,7 @@ function gmbTieuDe(n) {
 }
 function gmbVeLai() {
   var dai = document.getElementById('gmbDai'), noi = document.getElementById('gmbNoi');
-  var can = GMB_DS.length + GMB_TG.length + GMB_WEB;
+  var can = GMB_DS.length + GMB_TG.length + GMB_WEB + GMB_WH;
   /* Màn vừa vẽ lại (chỗ dải mới, dải cũ bị xoá) hay còn cả hai: vẽ lại. */
   if ((can && ((dai || noi) !== GMB_VE_EL || (dai && noi))) || (!can && noi)) gmbVeDai();
   gmbTieuDe(can);
@@ -72679,12 +72687,13 @@ async function gmbHoi() {
   GMB_TG = (kq && kq.tro_giup) || [];
   GMB_LY_DO = (kq && kq.ly_do) || [];
   GMB_WEB = Number(kq && kq.web) || 0;
-  var moi = GMB_DS.concat(GMB_TG).some(function (x) { return !GMB_DA_THAY[x.ma]; }) || GMB_WEB > GMB_WEB_CU;
-  GMB_WEB_CU = GMB_WEB;
+  GMB_WH = Number(kq && kq.web_huy) || 0;
+  var moi = GMB_DS.concat(GMB_TG).some(function (x) { return !GMB_DA_THAY[x.ma]; }) || GMB_WEB > GMB_WEB_CU || GMB_WH > GMB_WH_CU;
+  GMB_WEB_CU = GMB_WEB; GMB_WH_CU = GMB_WH;
   GMB_DS.concat(GMB_TG).forEach(function (x) { GMB_DA_THAY[x.ma] = 1; });
   gmbVeDai();
   var bayGio = Date.now();
-  if (gmbCanKeu(gmbChuongBat(), moi, GMB_DS.length + GMB_TG.length + GMB_WEB, GMB_LUC_KEU, bayGio)) {
+  if (gmbCanKeu(gmbChuongBat(), moi, GMB_DS.length + GMB_TG.length + GMB_WEB + GMB_WH, GMB_LUC_KEU, bayGio)) {
     GMB_LUC_KEU = bayGio;
     gmbKeu();
   }
@@ -72694,7 +72703,7 @@ function gmbVeDai() {
   var dai = document.getElementById('gmbDai');
   var noi = document.getElementById('gmbNoi');
   if (dai && noi) { noi.remove(); noi = null; }
-  if (!GMB_DS.length && !GMB_TG.length && !GMB_WEB) {
+  if (!GMB_DS.length && !GMB_TG.length && !GMB_WEB && !GMB_WH) {
     if (dai) dai.innerHTML = '';
     if (noi) noi.remove();
     GMB_VE_EL = null;
@@ -72713,18 +72722,21 @@ function gmbVeDai() {
     dai = noi;
   }
   GMB_VE_EL = dai;
-  gmbTieuDe(GMB_DS.length + GMB_TG.length + GMB_WEB);
+  gmbTieuDe(GMB_DS.length + GMB_TG.length + GMB_WEB + GMB_WH);
   var ban = GMB_DS.map(function (x) { return 'Bàn ' + x.ban; });
   var phu = ban.slice(0, 4).join(', ') + (ban.length > 4 ? ' và ' + (ban.length - 4) + ' bàn nữa' : '');
   var tg = GMB_TG.map(function (x) { return 'Bàn ' + x.ban + ' ' + gmbLyDoNgan(x.ly_do); });
   var dong1 = [GMB_DS.length ? GMB_DS.length + ' đơn gọi món tại bàn đang chờ nhận' : '',
     GMB_TG.length ? GMB_TG.length + ' bàn cần trợ giúp' : '',
+    GMB_WH ? GMB_WH + ' đơn giao tài xế đã huỷ, tìm tài xế mới' : '',
     GMB_WEB ? GMB_WEB + ' đơn giao đã trả tiền chờ xác nhận' : ''].filter(Boolean).join(' · ');
   var dong2 = (GMB_DS.length ? phu : '') + (GMB_DS.length && GMB_TG.length ? ' · ' : '') + tg.slice(0, 3).join(', ') +
     (tg.length > 3 ? ' và ' + (tg.length - 3) + ' bàn nữa' : '');
   var bat = gmbChuongBat();
-  var mau = GMB_TG.length ? 'background:#fef2f2;border:1.5px solid #fca5a5' : 'background:#fff7ed;border:1.5px solid #fdba74';
-  var chu = GMB_TG.length ? '#991b1b' : '#9a3412';
+  /* v727: tài xế huỷ là việc gấp như khách cần trợ giúp: dải đỏ. */
+  var gap = GMB_TG.length || GMB_WH;
+  var mau = gap ? 'background:#fef2f2;border:1.5px solid #fca5a5' : 'background:#fff7ed;border:1.5px solid #fdba74';
+  var chu = gap ? '#991b1b' : '#9a3412';
   dai.innerHTML = '<div class="card" style="padding:11px 13px;' + mau + ';display:flex;flex-direction:row;align-items:center;gap:10px">' +
     '<button data-gmbmo="1" style="flex:1;min-width:0;text-align:left;background:none;border:0;padding:4px 0;min-height:44px;cursor:pointer;color:' + chu + '">' +
     '<div style="font-weight:800;font-size:15px">🔔 ' + h(dong1) + '</div>' +
@@ -72737,7 +72749,7 @@ function gmbVeDai() {
     if (e.target.closest('[data-gmbchon]')) { gmbMoChonChuong(); return; }
     if (e.target.closest('[data-gmbmo]')) {
       /* Chỉ có đơn giao chờ: mở thẳng màn Đơn giao của quầy. */
-      if (GMB_WEB && !GMB_DS.length && !GMB_TG.length) return go(function () { scrDonGiaoQuay(GMB_DIEM); });
+      if ((GMB_WEB || GMB_WH) && !GMB_DS.length && !GMB_TG.length) return go(function () { scrDonGiaoQuay(GMB_DIEM); });
       gmbMoDs();
     }
   };
@@ -72805,6 +72817,8 @@ function gmbMoDs() {
   function ve() {
     ov.innerHTML = '<div class="shb" style="padding:16px 14px calc(env(safe-area-inset-bottom,0px) + 16px);max-height:88vh;overflow:auto">' +
       '<div class="shh" style="padding:0 0 10px"><b>Gọi món tại bàn · ' + h((posQuay && (posQuay.ten_ngan || posQuay.ten)) || GMB_DIEM) + '</b><div class="x" data-gmbdong="1">&times;</div></div>' +
+      (GMB_WH ? '<button data-gmbweb="1" style="width:100%;min-height:48px;margin-bottom:10px;border:1.5px solid #fca5a5;background:#fef2f2;color:#991b1b;font-weight:700;font-size:14.5px;border-radius:12px;cursor:pointer">🛵 ' +
+        GMB_WH + ' đơn giao tài xế đã huỷ · tìm tài xế mới</button>' : '') +
       (GMB_WEB ? '<button data-gmbweb="1" style="width:100%;min-height:48px;margin-bottom:10px;border:1.5px solid #7FE5F6;background:#E4F9FD;color:#0B7C93;font-weight:700;font-size:14.5px;border-radius:12px;cursor:pointer">🛵 ' +
         GMB_WEB + ' đơn giao đã trả tiền chờ xác nhận · mở</button>' : '') +
       GMB_TG.map(gmbTheTroGiup).join('') +
@@ -78275,7 +78289,8 @@ function dqTien(n) { return (n === null || n === undefined) ? 'chưa rõ' : mone
 function dqViec(x) {
   if (x.tt === 'Chờ quầy xác nhận') return ['xac_nhan', 'tu_choi'];
   if (x.tt === 'Đã xác nhận') return x.tu_lay ? ['xong'] : ['goi_xe', 'xong'];
-  if (x.tt === 'Đã gọi xe') return ['xong'];
+  /* v727: tài xế huỷ mà máy chưa thấy (tài xế gọi báo) thì quầy tự bấm. */
+  if (x.tt === 'Đã gọi xe') return ['tx_huy', 'xong'];
   return [];
 }
 /* THUẦN: chữ thường bỏ dấu để tìm (gõ "lan" ra "Lân", "le loi" ra "Lê Lợi"). */
@@ -78329,7 +78344,8 @@ async function scrDonGiaoQuay(diem) {
 }
 
 function dqThe(x) {
-  var m = DQ_MAU[x.tt] || ['#f6f8fc', '#4a5061', x.tt];
+  /* v727 (Felix 07/12/2026): tài xế GreenSM huỷ chuyến: chip đỏ, nút Tìm tài xế mới. */
+  var m = x.tx_huy ? ['#fdecec', '#9b1c1c', 'Tài xế đã huỷ'] : (DQ_MAU[x.tt] || ['#f6f8fc', '#4a5061', x.tt]);
   var mon = (x.mon || []).map(function (d) {
     return '<div style="display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.45;margin:3px 0">' + anhMon(d.anh) +
       '<b style="flex:none;min-width:26px">' + d.sl + '×</b><span style="min-width:0">' + h(d.ten) +
@@ -78338,16 +78354,23 @@ function dqThe(x) {
   var nut = dqViec(x).map(function (v) {
     if (v === 'xac_nhan') return '<button class="btn" data-dqxn="' + h(x.ma) + '" style="flex:1;min-height:48px">Xác nhận</button>';
     if (v === 'tu_choi') return '<button class="btn gh" data-dqtc="' + h(x.ma) + '" style="flex:1;min-height:48px">Từ chối</button>';
-    if (v === 'goi_xe') return '<button class="btn" data-dqxe="' + h(x.ma) + '" style="flex:1;min-height:48px">Gọi xe GreenSM</button>';
+    if (v === 'goi_xe') return '<button class="btn" data-dqxe="' + h(x.ma) + '" style="flex:1;min-height:48px">' + (x.tx_huy ? 'Tìm tài xế mới' : 'Gọi xe GreenSM') + '</button>';
+    if (v === 'tx_huy') return '<button class="btn gh" data-dqtxhuy="' + h(x.ma) + '" data-dqgsm="' + h(x.gsm || '') + '" style="flex:1;min-height:48px">Tài xế báo huỷ</button>';
     return '<button class="btn gh" data-dqxong="' + h(x.ma) + '" style="flex:1;min-height:48px">Đã giao xong</button>';
   }).join('');
-  return '<div class="card" data-dq="' + h(x.ma) + '" style="padding:12px 13px;margin-bottom:10px">' +
+  return '<div class="card" data-dq="' + h(x.ma) + '" style="padding:12px 13px;margin-bottom:10px' + (x.tx_huy ? ';border:1.5px solid #fca5a5' : '') + '">' +
     '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="flex:1;font-size:15.5px;min-width:0;overflow-wrap:anywhere">' + h(x.ten) + ' · ' + h(x.ma) + '</b>' +
     '<span style="flex:none;background:' + m[0] + ';color:' + m[1] + ';font-weight:700;font-size:13px;border-radius:999px;padding:4px 10px">' + h(m[2]) + '</span></div>' +
     '<div style="font-size:13.5px;color:#4a5061;line-height:1.5;margin-bottom:6px">' + (x.tu_lay ? 'Khách tự lấy tại quầy' : 'Giao tới: ' + h(x.dia_chi)) +
     ' · <a href="tel:' + h(x.sdt) + '" style="color:#0B7C93">' + h(x.sdt) + '</a> · đặt lúc ' + h(String(x.luc).slice(11, 16)) +
-    (x.hen ? ' · hẹn ' + x.hen + ' phút' : '') + '</div>' + mon +
+    (x.hen ? ' · hẹn ' + x.hen + ' phút' : '') + '</div>' +
+    (x.tx_huy ? '<div data-dqtxbao="1" style="font-size:13.5px;color:#9b1c1c;background:#fdecec;border-radius:8px;padding:7px 10px;margin-bottom:6px;line-height:1.45">' +
+      'Tài xế GreenSM đã huỷ chuyến. Bấm Tìm tài xế mới để gọi xe khác.</div>' : '') + mon +
     (x.ghi_chu ? '<div style="font-size:13px;color:#93370d;background:#fef0c7;border-radius:8px;padding:6px 9px;margin-top:6px">' + h(x.ghi_chu) + '</div>' : '') +
+    /* v727 (Felix 07/12/2026): khách xin hoá đơn công ty trên web; phiếu tạm tính đã mang sẵn. */
+    (x.xhd ? '<div data-dqxhd="1" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;line-height:1.45;margin-top:6px">' +
+      '<span style="flex:none;background:#E4F9FD;color:#0B7C93;font-weight:700;font-size:13px;border-radius:999px;padding:4px 10px">Xuất HĐ công ty</span>' +
+      '<span style="min-width:0;overflow-wrap:anywhere">' + h(x.xhd.ten) + ' · MST ' + h(x.xhd.mst) + '</span></div>' : '') +
     '<div style="font-size:13.5px;margin-top:8px;line-height:1.5">Đã trả ' + dqTien(x.da_thu) + ' qua ' + h(x.cach_thu || 'chuyển khoản') +
     (x.tu_lay ? '' : ' · phí giao ' + (x.mien_phi ? 'miễn phí' : dqTien(x.phi))) + (x.giam ? ' · giảm ' + dqTien(x.giam) : '') + '</div>' +
     (x.gsm_link ? '<div style="margin-top:6px"><a href="' + h(x.gsm_link) + '" target="_blank" rel="noopener" style="color:#0B7C93;font-weight:700;font-size:14px;display:inline-flex;align-items:center;min-height:44px">Theo dõi tài xế ↗</a></div>' : '') +
@@ -78469,6 +78492,11 @@ async function dqBam(e) {
     var ma3 = x.getAttribute('data-dqxong');
     if (!(await confirmSheet('Đã giao xong', 'Khách đã nhận đơn ' + ma3 + '.', 'Đã giao xong'))) return;
     return dqGoi('xong', { ma: ma3 }, 'Đã ghi đã giao.');
+  }
+  if ((x = e.target.closest('[data-dqtxhuy]'))) {
+    var ma5 = x.getAttribute('data-dqtxhuy'), gsm5 = x.getAttribute('data-dqgsm') || '';
+    if (!(await confirmSheet('Tài xế báo huỷ', 'Đơn ' + ma5 + ' về Đang làm để Tìm tài xế mới. Kiểm trên app GreenSM chuyến cũ đã huỷ hẳn, tránh hai xe cùng tới.', 'Tài xế đã huỷ', true))) return;
+    return dqGoi('tai_xe_huy', { ma: ma5, gsm: gsm5 }, 'Đã ghi tài xế huỷ. Bấm Tìm tài xế mới trên thẻ đơn.');
   }
   if ((x = e.target.closest('[data-dqxe]'))) {
     var ma4 = x.getAttribute('data-dqxe');
@@ -81244,11 +81272,21 @@ function obHetThuViec(ngay, thang) {
 }
 /* THUẦN: các ô vào email đang khác bản máy chủ (Codex #633: Kế toán vừa có quyền
    tuyển dụng vừa có quyền duyệt sửa lương rồi bấm Duyệt thì hệ thống duyệt số cũ). */
-var OB_O_KHOA = ['ho_ten', 'sdt', 'email', 'bo_phan', 'truong_bo_phan', 'ngay_bat_dau', 'luong_chinh_thuc', 'ten_phu_cap', 'phu_cap', 'ty_le_thu_viec', 'thang_thu_viec'];
+var OB_O_KHOA = ['ho_ten', 'sdt', 'email', 'bo_phan', 'truong_bo_phan', 'noi_lam', 'hinh_thuc', 'phan_loai', 'ngay_bat_dau',
+  'cach_tinh_luong', 'luong_chinh_thuc', 'luong_gio', 'ten_phu_cap', 'phu_cap', 'ty_le_thu_viec', 'thang_thu_viec'];
+/* v728: cùng luật onboard.cach_tinh và nang_phan_loai (phiếu cũ không có cách tính lương là
+   Theo tháng; Thực tập ghi ở ô hình thức cũ là phân loại nhân viên). */
+function obCachTinh(v) { return v === 'Theo giờ' ? 'Theo giờ' : 'Theo tháng'; }
+function obNangPl(p) {
+  var ht = String((p && p.hinh_thuc) || '').trim(), pl = String((p && p.phan_loai) || '').trim();
+  return ht === 'Thực tập' ? { hinh_thuc: '', phan_loai: pl || 'Thực tập' } : { hinh_thuc: ht, phan_loai: pl };
+}
 function obDoi(tay, goc) {
   if (!tay || !goc) return [];
+  tay = Object.assign({}, tay, obNangPl(tay)); goc = Object.assign({}, goc, obNangPl(goc));
   var c = function (k, v) {
-    if (['luong_chinh_thuc', 'phu_cap', 'ty_le_thu_viec', 'thang_thu_viec'].indexOf(k) >= 0) return (v == null || v === '') ? '' : String(+v);
+    if (k === 'cach_tinh_luong') return obCachTinh(v);
+    if (['luong_chinh_thuc', 'luong_gio', 'phu_cap', 'ty_le_thu_viec', 'thang_thu_viec'].indexOf(k) >= 0) return (v == null || v === '') ? '' : String(+v);
     return String(v == null ? '' : v).trim().slice(0, k === 'ngay_bat_dau' ? 10 : 500);
   };
   return OB_O_KHOA.filter(function (k) { return c(k, tay[k]) !== c(k, goc[k]); });
@@ -81265,6 +81303,7 @@ function obDocO(k) {
     var v = g('ob_' + f); if (v != null) s[f] = v.trim();
   });
   var l = g('ob_luong'); if (l != null) s.luong_chinh_thuc = obSoTien(l);
+  var lg = g('ob_luong_gio'); if (lg != null) s.luong_gio = obSoTien(lg);
   var pc = g('ob_phu_cap'); if (pc != null) s.phu_cap = obSoTien(pc);
   var tl = g('ob_ty_le'); if (tl != null) s.ty_le_thu_viec = tl.trim() === '' ? null : +tl.replace(',', '.');
   return s;
@@ -81302,7 +81341,7 @@ function obVe(kq) {
   }).join('');
   var dau = '<div class="card" style="padding:16px">' +
     '<div style="font-size:20px;font-weight:700;color:var(--ui-ink,#101828);overflow-wrap:anywhere">' + h(s.ho_ten || '') + '</div>' +
-    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px">' + h([s.ten_bo_phan, s.hinh_thuc, s.noi_lam].filter(Boolean).join(' · ')) + '</div>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px">' + h([s.ten_bo_phan, obNangPl(s).hinh_thuc, obNangPl(s).phan_loai, s.noi_lam].filter(Boolean).join(' · ')) + '</div>' +
     '<div style="margin-top:8px">' + (tt ? obChip(tt === 'Trả lại' ? 'Bị trả lại' : tt, OB_TT_MAU[tt] || 'y') : obChip('Chưa đề xuất', 'r')) +
     (kq.email_tt === 'loi' ? ' ' + obChip('Gửi chưa được', 'r') : '') + '</div>' +
     '<div style="display:flex;flex-direction:row;gap:4px;margin-top:12px">' + buoc + '</div></div>';
@@ -81324,26 +81363,41 @@ function obVe(kq) {
     var chipTh = [0, 1, 2, 3, 4, 5, 6].map(function (n) {
       return posChipNut('data-obthang="' + n + '"', n ? n + ' tháng' : 'Không', +s.thang_thu_viec === n, false, '#0d9488').replace('style="', 'style="min-height:44px;');
     }).join('');
+    var lc = kq.lua_chon || {};
+    var chipLc = function (attr, ds, chon, mau) {
+      return kmHangChip((ds || []).map(function (x) {
+        return posChipNut(attr + '="' + h(x) + '"', h(x), chon === x, false, mau).replace('style="', 'style="min-height:44px;');
+      }).join(''));
+    };
+    var theoGio = obCachTinh(s.cach_tinh_luong) === 'Theo giờ';
     than = '<div class="card" style="padding:4px 16px 16px"><div style="font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--ui-text-3,#667085);margin-top:12px">ĐIỀN SẴN TỪ HỒ SƠ VÀ VỊ TRÍ TUYỂN</div>' +
       nhan('Họ và tên') + o('ob_ho_ten', s.ho_ten, ' maxlength="140"') +
       nhan('Số điện thoại') + o('ob_sdt', s.sdt, ' inputmode="tel" maxlength="20"') +
       nhan('Email', 'Hệ thống gửi lời mời tạo tài khoản và hoàn thiện hồ sơ tới email này.') + o('ob_email', s.email, ' type="email" maxlength="140"') +
       nhan('Bộ phận') + '<button type="button" data-obbp="1" style="margin:0;min-height:46px;width:100%;text-align:left;padding:8px 12px;border-radius:10px;border:1.5px solid #d0d5dd;background:#fff;cursor:pointer;font-size:15px">' +
       (s.ten_bo_phan ? h(s.ten_bo_phan) : '<span style="color:var(--ui-text-3,#98a2b3)">Chọn bộ phận</span>') + ' <span style="float:right;color:var(--ui-text-3,#98a2b3)">›</span></button>' +
-      nhan('Trưởng bộ phận', 'Người phụ trách trực tiếp, ghi như đang ghi trong tin onboard.') + o('ob_truong_bo_phan', s.truong_bo_phan, ' maxlength="140"') + '</div>' +
+      nhan('Trưởng bộ phận', 'Người phụ trách trực tiếp, ghi như đang ghi trong tin onboard.') + o('ob_truong_bo_phan', s.truong_bo_phan, ' maxlength="140"') +
+      nhan('Nơi làm', 'Điểm bán hoặc xưởng người mới đến làm.') + chipLc('data-obnl', lc.noi_lam, s.noi_lam, '#4338ca') +
+      nhan('Hình thức làm việc', 'Điền sẵn từ vị trí tuyển, sửa nếu người mới làm khác.') + chipLc('data-obht', lc.hinh_thuc, s.hinh_thuc, '#0d9488') +
+      nhan('Phân loại nhân viên', 'Nhân viên chính thức hay nhân viên thực tập.') + chipLc('data-obpl', lc.phan_loai, s.phan_loai, '#0d9488') + '</div>' +
       '<div class="card" style="padding:4px 16px 16px"><div style="font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--ui-text-3,#667085);margin-top:12px">NGÀY VÀ LƯƠNG</div>' +
       nhan('Ngày bắt đầu tính lương') + o('ob_ngay_bat_dau', s.ngay_bat_dau, ' type="date"') +
-      nhan('Lương chính thức', 'Đồng một tháng.') + o('ob_luong', obTienO(s.luong_chinh_thuc), ' inputmode="numeric" placeholder="Ví dụ 7.000.000"') +
+      nhan('Cách tính lương', 'Theo tháng là lương cố định một tháng; theo giờ là lương giờ nhân số giờ công.') + chipLc('data-obctl', lc.cach_tinh_luong, obCachTinh(s.cach_tinh_luong), '#0d9488') +
+      (theoGio ? nhan('Lương giờ', 'Đồng một giờ công.') + o('ob_luong_gio', obTienO(s.luong_gio), ' inputmode="numeric" placeholder="Ví dụ 30.000"')
+        : nhan('Lương chính thức', 'Đồng một tháng.') + o('ob_luong', obTienO(s.luong_chinh_thuc), ' inputmode="numeric" placeholder="Ví dụ 7.000.000"')) +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div>' + nhan('Tên phụ cấp') + o('ob_ten_phu_cap', s.ten_phu_cap, ' maxlength="140" placeholder="Xe máy cá nhân"') + '</div>' +
       '<div>' + nhan('Phụ cấp') + o('ob_phu_cap', obTienO(s.phu_cap), ' inputmode="numeric" placeholder="0"') + '</div></div>' +
-      nhan('Lương thử việc', 'Phần trăm lương chính thức. Mặc định đặt trong Cài đặt nhân sự.') + o('ob_ty_le', s.ty_le_thu_viec, ' inputmode="decimal"') +
+      nhan('Lương thử việc', 'Phần trăm lương ' + (theoGio ? 'giờ' : 'chính thức') + '. Mặc định đặt trong Cài đặt nhân sự.') + o('ob_ty_le', s.ty_le_thu_viec, ' inputmode="decimal"') +
       nhan('Thời gian thử việc') + kmHangChip(chipTh) +
       '<div data-obhet="1" style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:8px">' + (het ? 'Hết thử việc ' + obDmy(het) + '.' : (+s.thang_thu_viec ? 'Chọn ngày bắt đầu để thấy ngày hết thử việc.' : 'Không thử việc.')) + '</div></div>';
   } else {
     than = '<div class="card" style="padding:8px 16px 12px">' +
       xem('Họ và tên', s.ho_ten) + xem('Số điện thoại', s.sdt) + xem('Email', s.email) + xem('Bộ phận', s.ten_bo_phan) +
-      xem('Trưởng bộ phận', s.truong_bo_phan) + xem('Bắt đầu tính lương', obDmy(s.ngay_bat_dau)) +
-      xem('Lương chính thức', s.luong_chinh_thuc ? money(s.luong_chinh_thuc) + ' đ' : '') +
+      xem('Trưởng bộ phận', s.truong_bo_phan) + xem('Nơi làm', s.noi_lam) + xem('Hình thức làm việc', obNangPl(s).hinh_thuc) +
+      xem('Phân loại nhân viên', obNangPl(s).phan_loai) + xem('Bắt đầu tính lương', obDmy(s.ngay_bat_dau)) +
+      xem('Cách tính lương', obCachTinh(s.cach_tinh_luong)) +
+      (obCachTinh(s.cach_tinh_luong) === 'Theo giờ' ? xem('Lương giờ', s.luong_gio ? money(s.luong_gio) + ' đ/giờ' : '')
+        : xem('Lương chính thức', s.luong_chinh_thuc ? money(s.luong_chinh_thuc) + ' đ' : '')) +
       (+s.phu_cap ? xem('Phụ cấp ' + (s.ten_phu_cap || '').toLowerCase(), money(s.phu_cap) + ' đ') : '') +
       xem('Lương thử việc', s.ty_le_thu_viec != null ? String(s.ty_le_thu_viec).replace('.', ',') + '%' : '') +
       xem('Thử việc', +s.thang_thu_viec ? s.thang_thu_viec + ' tháng, tới ' + obDmy(s.het_thu_viec || het) : 'Không thử việc') + '</div>';
@@ -81445,6 +81499,10 @@ function obVe(kq) {
     var t;
     if (e.target.closest('[data-obduyet],[data-obgui],[data-obpns],[data-obchep]') && chanKhiSua()) return;
     if ((t = e.target.closest('[data-obthang]'))) { obDocO(k); obTay.thang_thu_viec = +t.getAttribute('data-obthang'); veLai(); return; }
+    var chipO = { 'data-obnl': 'noi_lam', 'data-obht': 'hinh_thuc', 'data-obpl': 'phan_loai', 'data-obctl': 'cach_tinh_luong' };
+    for (var a in chipO) {
+      if ((t = e.target.closest('[' + a + ']'))) { obDocO(k); obTay[chipO[a]] = t.getAttribute(a); veLai(); return; }
+    }
     if (e.target.closest('[data-obbp]')) {
       obDocO(k);
       var bp = ((tdKq && tdKq.bo_phan) || []).map(function (x) { return { value: x.k, label: x.ten }; });
@@ -84860,6 +84918,165 @@ async function nsXuat(loai, thamSo) {
 function nsNutXuat(attr, chu) {
   return '<div style="margin:0 12px 8px"><button type="button" ' + attr + ' style="width:100%;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #98a2b3;background:#fff;color:#175cd3;font-size:14px;font-weight:700;cursor:pointer">⬇ ' + h(chu || 'Xuất Excel') + '</button></div>';
 }
+/* ---------- v727 Hàng chip lướt ngang bằng chuột và nút mũi tên (Felix, 07/12/2026) ----------
+   Mọi hàng chip lọc dùng lớp .cuon-ngang (Hoá đơn hôm nay, Vận đơn, Doanh số, Bill quầy,
+   Khách, Nhân sự...) giấu thanh cuộn cho gọn (v618). Trên điện thoại vuốt ngang được (v723),
+   nhưng trên máy tính chuột không vuốt được nên các chip phía sau bị che (ảnh màn hoá đơn
+   quầy 06/12: chip "Trả: ..." khuất mép phải).
+
+   Phần này gắn cho MỌI hàng .cuon-ngang đang tràn:
+     1. nút tròn › ở mép phải khi còn chip bị che bên phải, ‹ ở mép trái khi đã lướt sang;
+        mỗi lần bấm lướt gần một khung. Nút dính mép (position:sticky) nên nằm ngay trong
+        hàng, không đổi cấu trúc thẻ cha (luật ui-b :has(> .lochang) vẫn đúng);
+     2. lăn chuột dọc trên hàng thì hàng lướt ngang (chỉ khi hàng còn lướt được về phía đó,
+        hết hàng thì trang cuộn như thường);
+     3. kéo chuột trên hàng cũng lướt; lần nhả chuột sau khi kéo không tính là bấm chip.
+   Hàng không tràn thì không có mũi tên. Điện thoại vẫn vuốt như cũ.
+   Kiểm: vagabond/khung/kiem_thu/thu_cuon_ngang_727.py (phép thuần) và
+   cong_cu/ui_b/kich_ban_727_cuon_ngang.cjs (Chromium có CSS). */
+
+/* THUẦN: hàng có tràn không, và còn chip bị che bên trái, bên phải không (lệch 2 điểm cho
+   phép làm tròn của trình duyệt ở màn có tỉ lệ điểm ảnh lẻ). */
+function cnTrangThai(trai, rong, khung) {
+  var tran = rong > khung + 2;
+  return { tran: tran, trai: tran && trai > 2, phai: tran && trai + khung < rong - 2 };
+}
+
+/* THUẦN: mỗi lần bấm mũi tên lướt gần một khung, chừa một chip cuối để người xem không mất chỗ. */
+function cnBuoc(khung) {
+  return Math.max(120, Math.round(khung * 0.8));
+}
+
+/* THUẦN: bánh xe chuột: số điểm cần lướt ngang, 0 là để trang tự cuộn (hết hàng về phía đó,
+   hoặc người dùng đã lăn ngang sẵn bằng touchpad). */
+function cnLanChuot(dx, dy, trai, rong, khung) {
+  if (Math.abs(dx) >= Math.abs(dy)) return 0;
+  var tt = cnTrangThai(trai, rong, khung);
+  if (dy > 0 && !tt.phai) return 0;
+  if (dy < 0 && !tt.trai) return 0;
+  return dy;
+}
+
+var CN_CSS = '.cn-mui{position:sticky;z-index:3;flex:0 0 auto;align-self:center;display:none;align-items:center;justify-content:center;' +
+  'width:44px;height:44px;min-width:44px;border-radius:50%;border:1.5px solid #d7dce5;background:#fff;color:#0B7C93;font-size:22px;' +
+  'font-weight:800;line-height:1;padding:0;cursor:pointer;box-shadow:0 2px 8px rgba(15,23,42,.18);font-family:inherit}' +
+  '.cn-mui:focus-visible{outline:3px solid #52d8f0;outline-offset:1px}' +
+  '.cn-trai{left:0;order:-1;margin-right:-6px}.cn-phai{right:0;order:9999;margin-left:auto}' +
+  '.cn-co-trai>.cn-trai,.cn-co-phai>.cn-phai{display:inline-flex}' +
+  '.cuon-ngang.cn-dang-keo{cursor:grabbing;user-select:none}.cuon-ngang.cn-dang-keo *{cursor:grabbing}';
+
+/* Mép dính của position:sticky tính từ mép trong lớp đệm của hàng, nên hàng có padding thì
+   chip lọt qua khe giữa nút và mép hàng. Kéo nút ra đúng bằng lớp đệm. */
+function cnDatMep(hang) {
+  var cs = getComputedStyle(hang);
+  var t = hang.querySelector(':scope > .cn-trai'), p = hang.querySelector(':scope > .cn-phai');
+  if (t) t.style.left = (-parseFloat(cs.paddingLeft) || 0) + 'px';
+  if (p) p.style.right = (-parseFloat(cs.paddingRight) || 0) + 'px';
+}
+
+function cnVe(hang) {
+  var tt = cnTrangThai(hang.scrollLeft, hang.scrollWidth, hang.clientWidth);
+  hang.classList.toggle('cn-co-trai', tt.trai);
+  hang.classList.toggle('cn-co-phai', tt.phai);
+  cnDatMep(hang);
+}
+
+function cnNut(huong) {
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'cn-mui cn-' + (huong < 0 ? 'trai' : 'phai');
+  b.setAttribute('data-cnmui', String(huong));
+  b.setAttribute('aria-label', huong < 0 ? 'Xem chip phía trước' : 'Xem chip phía sau');
+  b.textContent = huong < 0 ? '‹' : '›';
+  return b;
+}
+
+function cnGan(hang) {
+  if (hang.getAttribute('data-cn')) {
+    /* Màn vẽ lại riêng phần chip trong hàng (innerHTML) thì hai nút mất: gắn lại. */
+    if (!hang.querySelector(':scope > [data-cnmui]')) { hang.insertBefore(cnNut(-1), hang.firstChild); hang.appendChild(cnNut(1)); }
+    return cnVe(hang);
+  }
+  /* Hàng chưa tràn (hoặc đang ẩn, display:contents) thì chưa gắn gì; lần vẽ sau xét lại. */
+  if (!(hang.clientWidth > 0) || hang.scrollWidth <= hang.clientWidth + 2) return;
+  hang.setAttribute('data-cn', '1');
+  hang.insertBefore(cnNut(-1), hang.firstChild);
+  hang.appendChild(cnNut(1));
+  hang.addEventListener('scroll', function () { cnVe(hang); }, { passive: true });
+  hang.addEventListener('click', function (e) {
+    var m = e.target.closest && e.target.closest('[data-cnmui]');
+    if (!m || m.parentNode !== hang) return;
+    e.stopPropagation();
+    e.preventDefault();
+    var buoc = cnBuoc(hang.clientWidth) * Number(m.getAttribute('data-cnmui'));
+    try { hang.scrollBy({ left: buoc, behavior: 'smooth' }); } catch (er) { hang.scrollLeft += buoc; }
+  });
+  hang.addEventListener('wheel', function (e) {
+    var d = cnLanChuot(e.deltaX, e.deltaY, hang.scrollLeft, hang.scrollWidth, hang.clientWidth);
+    if (!d) return;
+    e.preventDefault();
+    hang.scrollLeft += d;
+  }, { passive: false });
+  /* Kéo bằng chuột (bút và ngón tay đã có vuốt sẵn của trình duyệt). */
+  var keo = null;
+  hang.addEventListener('pointerdown', function (e) {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    keo = { x: e.clientX, trai: hang.scrollLeft, da: false };
+  });
+  hang.addEventListener('pointermove', function (e) {
+    if (!keo) return;
+    var dx = e.clientX - keo.x;
+    if (!keo.da && Math.abs(dx) < 6) return;
+    keo.da = true;
+    hang.classList.add('cn-dang-keo');
+    hang.scrollLeft = keo.trai - dx;
+  });
+  function tha() {
+    if (!keo) return;
+    var daKeo = keo.da;
+    keo = null;
+    hang.classList.remove('cn-dang-keo');
+    if (daKeo) hang.setAttribute('data-cnvuakeo', '1');
+  }
+  hang.addEventListener('pointerup', tha);
+  hang.addEventListener('pointerleave', tha);
+  /* Nhả chuột sau khi kéo thì trình duyệt vẫn phát click lên chip dưới con trỏ: chặn đúng
+     một click đó, ở pha bắt, trước khi màn (b.onclick) đọc được. */
+  hang.addEventListener('click', function (e) {
+    if (!hang.getAttribute('data-cnvuakeo')) return;
+    hang.removeAttribute('data-cnvuakeo');
+    e.stopPropagation();
+    e.preventDefault();
+  }, true);
+  cnVe(hang);
+}
+
+var CN_HEN = 0;
+function cnQuet() {
+  CN_HEN = 0;
+  var ds = document.querySelectorAll('.cuon-ngang');
+  for (var i = 0; i < ds.length; i++) cnGan(ds[i]);
+}
+function cnHen() {
+  if (CN_HEN) return;
+  CN_HEN = (window.requestAnimationFrame || function (f) { return setTimeout(f, 16); })(cnQuet);
+}
+
+(function cnKhoiDong() {
+  if (typeof document === 'undefined' || !document.head) return;
+  var s = document.createElement('style'); s.id = 'cn-css'; s.textContent = CN_CSS; document.head.appendChild(s);
+  if (typeof MutationObserver !== 'undefined' && document.body) {
+    new MutationObserver(function (ds) {
+      for (var i = 0; i < ds.length; i++) {
+        /* Bỏ qua chính hai nút mũi tên vừa gắn, kẻo quét lặp vô hạn. */
+        var n = ds[i].addedNodes;
+        for (var j = 0; j < n.length; j++) if (!(n[j].classList && n[j].classList.contains('cn-mui'))) return cnHen();
+      }
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+  window.addEventListener('resize', cnHen);
+  cnHen();
+})();
 /* ==================== 95. Chat tư vấn khách (v729) ====================
 
    Anh Việt giao 06/12/2026, duyệt đủ 9 bản vẽ 07/12/2026: Sales trả lời khách

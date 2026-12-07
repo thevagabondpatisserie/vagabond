@@ -243,20 +243,20 @@ Từ khoá: hạn lưu hồ sơ, xoá hồ sơ ứng viên, dữ liệu cá nhâ
 - Ứng viên xin xoá sớm thì báo giám đốc. Việc này do giám đốc quyết.
 
 ## Đề xuất onboard người mới và gửi Phòng Nhân sự
-Từ khoá: onboard, nhận việc, gửi Adecco, Phòng Nhân sự, lương thử việc, 85%, thử việc 2 tháng
+Từ khoá: onboard, nhận việc, gửi Adecco, Phòng Nhân sự, lương thử việc, 85%, thử việc 2 tháng, lương giờ, thực tập
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Quản lý được xem Tuyển dụng; Kế toán, giám đốc duyệt | Tuyển dụng (/tuyen-dung), mở hồ sơ ứng viên | [[Đề xuất onboard]] [[Duyệt]] [[Gửi Phòng Nhân sự]] |
 
-Thay tin nhắn onboard gõ tay. Hệ thống điền sẵn 8 mục từ hồ sơ ứng viên và vị trí tuyển.
+Thay tin nhắn onboard gõ tay. Email có 11 mục, điền sẵn từ hồ sơ ứng viên và vị trí tuyển.
 
 **Các bước**
 1. Ứng viên ở Đề nghị nhận việc hoặc Đã nhận việc: bấm [[Đề xuất onboard]] ngay trên thẻ ở danh sách, hoặc dưới tên ở trang chi tiết.
-2. Ghi trưởng bộ phận, ngày bắt đầu, lương, phụ cấp; bấm [[Đề xuất onboard]].
+2. Chọn chip nơi làm, hình thức, phân loại; [[Theo tháng]] ghi lương tháng, [[Theo giờ]] ghi lương giờ. Ghi trưởng bộ phận, ngày bắt đầu; bấm [[Đề xuất onboard]].
 3. Kế toán hoặc giám đốc mở Việc cần làm, bấm [[Duyệt]] hoặc [[Trả lại]] kèm lý do.
 4. Duyệt xong, xem trước email, bấm [[Gửi Phòng Nhân sự]] (hoặc [[Chép để dán Zalo]]).
-5. Phòng Nhân sự bấm [[Duyệt onboard]]. Chưa có tài khoản Phòng Nhân sự thì Kế toán hoặc giám đốc bấm [[Ghi nhận Nhân sự đã duyệt]] theo email trả lời.
+5. Phòng Nhân sự bấm [[Duyệt onboard]], ứng viên tự sang Đã nhận việc. Chưa có tài khoản Phòng Nhân sự thì Kế toán hoặc giám đốc bấm [[Ghi nhận Nhân sự đã duyệt]] theo email trả lời.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -267,7 +267,6 @@ Thay tin nhắn onboard gõ tay. Hệ thống điền sẵn 8 mục từ hồ s�
 
 **Lưu ý**
 - Phiếu có lương: chỉ quản lý tuyển dụng, Kế toán, giám đốc, Phòng Nhân sự mở được.
-- Phòng Nhân sự duyệt xong thì ứng viên tự sang Đã nhận việc.
 - Chip [[Chưa onboard]] trên danh sách lọc người còn sót; nhãn đỏ Gửi chưa được là email lỗi.
 
 ## Cài đặt nhân sự: email Phòng Nhân sự và thử việc mặc định
