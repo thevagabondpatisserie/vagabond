@@ -666,6 +666,7 @@ Máy nhận ra tiền đối tác về theo nội dung sao kê và soạn sẵn 
 |---|---|
 | Hình thức ... chưa khai tài khoản chờ tiền về ... | Quản trị khai ở Desk, Mode of Payment, bảng Accounts |
 | Khoản này đã thuộc về .... | Khoản đã có chứng từ khác, xem chứng từ đó |
+| Khoản này đã có bút toán ... | Mở bút toán đó, bấm Gắn sao kê |
 | Tài khoản của bạn không có quyền duyệt ... | Nhờ Kế toán có quyền ghi sổ |
 
 **Hạch toán**

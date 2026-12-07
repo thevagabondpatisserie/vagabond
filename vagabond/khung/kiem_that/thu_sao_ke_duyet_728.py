@@ -22,6 +22,7 @@ import unittest.mock as um
 import frappe
 from frappe.utils import flt, today
 
+from vagabond import but_toan_sao_ke as bsk
 from vagabond import sao_ke_cho
 from vagabond import sao_ke_duyet as skd
 from vagabond import thu_hop_dong as thd
@@ -99,6 +100,15 @@ def _doi_tac():
 		lai = skd.duyet_doi_tac(g.name)
 		la("bấm lại: trả đúng bút toán cũ", (lai.get("da_lam_roi"), lai["ma"]), (1, je.name))
 		la("vẫn một bút toán ghi sổ cho dòng", frappe.db.count("Journal Entry", {"cheque_no": g.name, "docstatus": 1}), 1)
+
+		# Codex #670: bỏ gắn sao kê rồi duyệt lại (một nút hay cả loạt) không được ghi sổ lần hai.
+		bsk.bo_gan(je.name, g.name)
+		la("bỏ gắn: dòng trả lại đủ tiền", _gan(g), (41000000.0, []))
+		_nem("duyệt lại sau khi bỏ gắn", lambda: skd.duyet_doi_tac(g.name), je.name)
+		kq2 = skd.duyet_loat(json.dumps([g.name]))
+		dung("duyệt cả loạt sau khi bỏ gắn: báo bút toán cũ", not kq2["so_ok"] and je.name in kq2["rows"][0].get("loi", ""))
+		la("bỏ gắn rồi duyệt lại: vẫn một bút toán, dòng chưa gắn", (frappe.db.count("Journal Entry", {"cheque_no": g.name, "docstatus": 1}), _gan(g)),
+			(1, (41000000.0, [])))
 		la("đối chiếu của dòng sao kê ngoài ca giữ nguyên", _doi_chieu_khac([g.name]), khac)
 
 
@@ -186,5 +196,17 @@ def _tra_truoc():
 		lai = skd.ghi_tra_truoc(g.name, kh, ANH, ph)
 		la("bấm lại: trả đúng phiếu cũ", (lai.get("da_lam_roi"), lai["ma"]), (1, pe.name))
 		la("vẫn một phiếu", dem(), 1)
+
+		# Codex #670 (cùng loại với bút toán): bỏ gắn sao kê của phiếu nạp rồi ghi lại không lập phiếu thứ hai.
+		bt = frappe.get_doc("Bank Transaction", g.name)
+		for r in list(bt.payment_entries):
+			if r.payment_entry == pe.name:
+				bt.remove_payment_entry(r)
+		bt.flags.ignore_permissions = True
+		bt.save(ignore_permissions=True)
+		la("bỏ gắn phiếu nạp: dòng trả lại đủ tiền", _gan(g), (25000000.0, []))
+		_nem("ghi lại sau khi bỏ gắn", lambda: skd.ghi_tra_truoc(g.name, kh, ANH, ""), pe.name)
+		_nem("ghi lại cho khách khác sau khi bỏ gắn", lambda: skd.ghi_tra_truoc(g.name, kh2, ANH, ""), pe.name)
+		la("bỏ gắn rồi ghi lại: vẫn một phiếu", dem(), 1)
 		la("đối chiếu của dòng sao kê ngoài ca giữ nguyên", _doi_chieu_khac([g.name, gd.name]), khac)
 		la("ngày phiếu là ngày sao kê", str(pe.posting_date), str(today()))

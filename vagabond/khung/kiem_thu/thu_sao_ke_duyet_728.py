@@ -111,3 +111,9 @@ def _doc_ds():
 def _hanh_vi():
 	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/sao_ke_duyet_728.js"], cwd=GOC, capture_output=True, text=True, timeout=180)
 	dung("ca hành vi đạt:\n" + (r.stdout + r.stderr)[-1500:], r.returncode == 0 and "0 ca hong" in r.stdout)
+
+
+@ca("v728 Codex #670: màn Tiền khách trả trước có bản nháp tự lưu: mở lại còn khách, phiếu hợp đồng; ảnh không lưu; ghi sổ xong xoá nháp (hanh_vi/sao_ke_tra_truoc_ban_nhap_728.js)")
+def _ban_nhap():
+	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/sao_ke_tra_truoc_ban_nhap_728.js"], cwd=GOC, capture_output=True, text=True, timeout=180)
+	dung("ca bản nháp đạt:\n" + (r.stdout + r.stderr)[-1500:], r.returncode == 0 and "PASS 728" in r.stdout)

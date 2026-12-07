@@ -923,7 +923,7 @@ async function scrSaoKeChoLoat(ds, tongSo) {
 var skcTt = null;
 
 async function scrSaoKeChoTraTruoc() {
-  var t = skcTt; if (!t) return back();
+  var t = skcTt; if (!t || !t.r) return back();
   var r = t.r, td = 'Tiền khách trả trước';
   if (!t.goi_y) {
     frame(td, '<div class="emp"><div class="e1">⏳</div><div>Đang tìm phiếu thanh toán hợp đồng...</div></div>');

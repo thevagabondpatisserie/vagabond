@@ -73,6 +73,37 @@ def _gan_cua(g, doctype):
 	return [r.payment_entry for r in g.payment_entries if r.payment_document == doctype]
 
 
+def _ma_lan_sk(g):
+	"""Mã lần của phiếu nạp trả trước lập từ dòng sao kê: cố định theo dòng, để bấm lại hay bỏ gắn rồi
+	ghi lại vẫn tìm thấy phiếu cũ (Codex #670)."""
+	return "sk-" + g.name.lower()
+
+
+def _chung_tu_cu(g, doctype):
+	"""Chứng từ còn hiệu lực đã lập từ dòng sao kê này, KHÔNG phụ thuộc dòng còn gắn hay đã bỏ gắn.
+
+	Bút toán mang mã dòng ở cheque_no; phiếu nạp mang mã lần cố định. Trả (tên, đang gắn với dòng)."""
+	from vagabond import tra_truoc_khach as tt
+
+	if doctype == JE:
+		ds = frappe.get_all(JE, filters={"cheque_no": g.name, "docstatus": 1}, pluck="name", order_by="name asc")
+	else:
+		ds = frappe.get_all(PE, filters={tt.O_MA_LAN: _ma_lan_sk(g), tt.CO: 1, "docstatus": 1}, pluck="name", order_by="name asc")
+	if not ds:
+		return None, False
+	gan = set(_gan_cua(g, doctype))
+	for x in ds:
+		if x in gan:
+			return x, True
+	return ds[0], False
+
+
+def _bao_da_co(g, ma, loai):
+	"""Đã có chứng từ còn hiệu lực từ lần duyệt trước nhưng dòng sao kê đã bị bỏ gắn: không ghi sổ lần hai."""
+	frappe.throw(("Khoản này đã có %s %s ghi sổ từ lần duyệt trước, dòng sao kê đã bị bỏ gắn. Không lập thêm để khỏi "
+		"ghi sổ hai lần. Mở %s %s để gắn lại sao kê; nếu %s đó sai thì huỷ nó rồi duyệt lại.") % (loai, ma, loai, ma, loai))
+
+
 def _kiem_dong_vao(g):
 	"""Dòng tiền vào tài khoản chính công ty, đã xác nhận, VND, còn tiền, chưa thuộc chứng từ nào."""
 	from vagabond import but_toan_sao_ke as bsk
@@ -115,11 +146,12 @@ def _duyet_doi_tac(giao_dich):
 	from vagabond import but_toan_sao_ke as bsk
 
 	g = _khoa_dong(giao_dich)
-	if _con_lai(g) <= 0.5:
-		cu = [x for x in _gan_cua(g, JE) if frappe.db.get_value(JE, x, "cheque_no") == g.name]
-		if cu:
-			return {"ok": 1, "da_lam_roi": 1, "ma": cu[0],
-				"loi_nhan": "Khoản này đã ghi sổ ở bút toán %s rồi, không lập thêm." % cu[0]}
+	cu, dang_gan = _chung_tu_cu(g, JE)
+	if cu and dang_gan:
+		return {"ok": 1, "da_lam_roi": 1, "ma": cu,
+			"loi_nhan": "Khoản này đã ghi sổ ở bút toán %s rồi, không lập thêm." % cu}
+	if cu:
+		_bao_da_co(g, cu, "bút toán")
 	_kiem_dong_vao(g)
 	r = _dong_man(g)
 	if not r.get("doi_tac"):
@@ -238,11 +270,15 @@ def _ghi_tra_truoc(giao_dich, khach, anh, phieu_hd):
 
 	khach = (khach or "").strip()
 	g = _khoa_dong(giao_dich)
-	if _con_lai(g) <= 0.5:
-		for x in _gan_cua(g, PE):
-			if frappe.db.get_value(PE, x, [tt.CO, "party"]) == (1, khach):
-				return {"ok": 1, "da_lam_roi": 1, "ma": x,
-					"loi_nhan": "Khoản này đã ghi sổ ở phiếu nạp %s rồi, không lập thêm." % x}
+	cu, dang_gan = _chung_tu_cu(g, PE)
+	if cu and dang_gan:
+		ai = frappe.db.get_value(PE, cu, "party")
+		if ai != khach:
+			frappe.throw("Khoản này đã ghi là tiền trả trước của khách %s ở phiếu nạp %s. Ghi nhầm khách thì huỷ phiếu nạp đó rồi ghi lại." % (ai, cu))
+		return {"ok": 1, "da_lam_roi": 1, "ma": cu,
+			"loi_nhan": "Khoản này đã ghi sổ ở phiếu nạp %s rồi, không lập thêm." % cu}
+	if cu:
+		_bao_da_co(g, cu, "phiếu nạp")
 	_kiem_dong_vao(g)
 	nhom = tcc.nhom_cua(g.description, tcc.NHOM_VAO)
 	if nhom != "khac":
@@ -294,7 +330,7 @@ def _ghi_tra_truoc(giao_dich, khach, anh, phieu_hd):
 	pe.bank_account = g.bank_account
 	pe.set(tt.CO, 1)
 	pe.set(tt.O_NGUON, ng["ma"])
-	pe.set(tt.O_MA_LAN, "sk-" + frappe.generate_hash(length=24).lower())
+	pe.set(tt.O_MA_LAN, _ma_lan_sk(g))
 	pe.remarks = ("Khách %s trả trước %s đ, chuyển khoản vào tài khoản công ty, sao kê %s.%s" % (
 		khach, _tien_vn(tien), g.reference_number or g.name,
 		(" Phiếu thanh toán hợp đồng %s." % phieu_hd) if p else ""))[:1000]

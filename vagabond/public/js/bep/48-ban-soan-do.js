@@ -800,6 +800,18 @@ sdKhai('nap_tra_truoc', 'scrSoDuNap', {
   },
   luu: ['vagabond.tra_truoc_khach.tao_phieu_nap']
 });
+/* v728 Codex #670: ghi tiền khách trả trước từ dòng sao kê. Giữ dòng sao kê, khách, phiếu thanh toán
+   hợp đồng đã chọn; gợi ý phiếu đọc lại từ máy chủ. Ảnh chuyển khoản chưa gửi không lưu (luật chung). */
+sdKhai('sao_ke_tra_truoc', 'scrSaoKeChoTraTruoc', {
+  ten: 'Tiền khách trả trước từ sao kê',
+  lay: function () { return skcTt ? { r: skcTt.r, khach: skcTt.khach, anh: skcTt.anh, phieu: skcTt.phieu } : null; },
+  dat: function (v) { skcTt = { r: v.r, khach: v.khach || null, anh: v.anh || [], phieu: v.phieu || '' }; },
+  ma: function () { return (skcTt && skcTt.r && skcTt.r.name) || ''; },
+  tieuDe: function (v) {
+    return v && v.r ? (v.khach ? (v.khach.ten || v.khach.ma) + ' · ' : '') + money(v.r.tien) + ' đ' : '';
+  },
+  luu: ['vagabond.sao_ke_duyet.ghi_tra_truoc']
+});
 sdKhai('khai_sx', 'scrMfgDeclare', {
   ten: 'Khai nguyên liệu sản xuất', lay: function () { return mfgD; }, dat: function (v) { mfgD = v; },
   ma: function () { return (mfgD && mfgD.code) || ''; }, tieuDe: sdTieuDe('name', 'code'),
@@ -1008,6 +1020,7 @@ scrXkPvNew = sdBoc('chot_kho_diem', 'scrXkPvNew', scrXkPvNew);
 scrRecvDoc = sdBoc('nhap_kho', 'scrRecvDoc', scrRecvDoc);
 scrNhpDon = sdBoc('nhan_hang', 'scrNhpDon', scrNhpDon);
 scrMfgDeclare = sdBoc('khai_sx', 'scrMfgDeclare', scrMfgDeclare);
+scrSaoKeChoTraTruoc = sdBoc('sao_ke_tra_truoc', 'scrSaoKeChoTraTruoc', scrSaoKeChoTraTruoc);
 gvtManPhieu = sdBoc('gia_thu', 'gvtManPhieu', gvtManPhieu);
 scrSoDuNap = sdBoc('nap_tra_truoc', 'scrSoDuNap', scrSoDuNap);
 scrCrmCd = sdBoc('chien_dich', 'scrCrmCd', scrCrmCd);
