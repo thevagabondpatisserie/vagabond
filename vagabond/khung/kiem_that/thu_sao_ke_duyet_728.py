@@ -150,7 +150,13 @@ def _khach():
 
 
 def _phieu_hd(khach, so_tien):
-	p = frappe.get_doc({"doctype": thd.DT, "ma_phieu": "PTHD-KIEM-728-" + frappe.generate_hash(length=5), "hop_dong": "HD-KIEM-728",
+	# Hợp đồng giả của ca: phiếu thật luôn nối hợp đồng thật, lưu phiếu kiểm liên kết (bench #670 lượt 1).
+	hd = frappe.get_doc({"doctype": thd.DT_HD, "ten": "Hợp đồng kiểm 728", "so_hop_dong": "HD-KIEM-728", "khach_hang": khach})
+	hd.flags.ignore_links = True
+	hd.flags.ignore_mandatory = True
+	hd.insert(ignore_permissions=True)
+	_DA_TAO.append((hd.doctype, hd.name))
+	p = frappe.get_doc({"doctype": thd.DT, "ma_phieu": "PTHD-KIEM-728-" + frappe.generate_hash(length=5), "hop_dong": hd.name,
 		"so_hop_dong": "HD-KIEM-728", "khach_hang": khach, "ten_khach": "Khách kiểm 728", "so_tien": so_tien, "da_thu": 0,
 		"trang_thai": thd.TT_CHO, "gia_tri_hd": so_tien * 2, "muc_pt": 50})
 	p.name = p.ma_phieu
