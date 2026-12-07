@@ -104,7 +104,7 @@ def _giam_doc_thu():
 	return GIAM_DOC_THU
 
 
-@ca("v727 Codex #665: tài khoản chỉ có vai giám đốc duyệt vẫn tự ghi nhận, bút toán đúng Nợ 331 Có ngân hàng")
+@ca("v727 Codex #665: tài khoản chỉ có vai giám đốc duyệt thì không tự ghi sổ, giữ Đã duyệt; kế toán bấm tay thì ghi sổ đúng")
 def _chi_vai_giam_doc():
 	tien = 2650000
 	hd, h, g = _cho_giam_doc(tien)
@@ -115,14 +115,19 @@ def _chi_vai_giam_doc():
 	finally:
 		frappe.set_user("Administrator")
 	tu = kq.get("tu_ghi_nhan") or {}
-	la("tự ghi nhận dưới vai giám đốc (lý do nếu hỏng: %s)" % tu.get("vi_sao"), tu.get("ok"), 1)
-	la("hồ sơ Đã thanh toán", frappe.db.get_value(DT, h.name, "trang_thai"), hs.TT_DA_TRA)
-	la("một bút toán", len(bo), 1)
+	la("duyệt xong", kq.get("ok"), 1)
+	la("không tự ghi nhận", tu.get("ok"), 0)
+	dung("lý do nói quyền kế toán, nhận '%s'" % tu.get("vi_sao"), "quyền kế toán" in (tu.get("vi_sao") or ""))
+	la("hồ sơ giữ Đã duyệt", frappe.db.get_value(DT, h.name, "trang_thai"), hs.TT_DA_DUYET)
+	la("chữ ký giám đốc là tài khoản thử", frappe.db.get_value(DT, h.name, "gd_boi"), ai)
+	la("không bút toán", bo, [])
+	# Kế toán bấm tay sau đó: cùng hồ sơ ghi sổ đúng, chứng minh hồ sơ không kẹt.
+	hs.danh_dau_da_tra(h.name, gui_thu=0)
+	bo = hs._but_toan_cua_ho_so(h.name)
+	_DA_TAO.extend((b["doctype"], b["name"]) for b in bo)
+	la("kế toán ghi nhận được", frappe.db.get_value(DT, h.name, "trang_thai"), hs.TT_DA_TRA)
 	tk_nh = frappe.db.get_value("Bank Account", g.bank_account, "account")
 	gl = frappe.get_all("GL Entry", filters={"voucher_type": bo[0]["doctype"], "voucher_no": bo[0]["name"], "is_cancelled": 0},
 		fields=["account", "debit", "credit"]) if bo else []
 	la("Nợ 331 của hoá đơn", sorted((r.account, float(r.debit)) for r in gl if float(r.debit) > 0), [(hd.credit_to, float(tien))])
 	la("Có tài khoản ngân hàng", sorted((r.account, float(r.credit)) for r in gl if float(r.credit) > 0), [(tk_nh, float(tien))])
-	g.reload()
-	la("sao kê đã đối chiếu lõi", g.status, "Reconciled")
-	dung("cờ miễn vai không còn sau lượt", not frappe.flags.get("vgb_tu_ghi_nhan_ho_so"))

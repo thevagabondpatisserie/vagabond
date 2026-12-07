@@ -474,6 +474,7 @@ Từ khoá: chuyển tiền trước, duyệt sau, tự ghi nhận, đã duyệt
 | Khoản chi tách nhiều dòng sao kê. ... | Kế toán kiểm rồi bấm tay |
 | Dòng sao kê ... khác số phải chuyển ... | Kế toán kiểm lại số đã chuyển |
 | Hồ sơ có trừ tạm ứng, ... | Kế toán ghi nhận tay |
+| Tài khoản duyệt không có quyền kế toán ... | Kế toán bấm [[Ghi nhận đã thanh toán]] |
 
 **Lưu ý**
 - Bút toán giống hệt khi kế toán bấm [[Ghi nhận đã thanh toán]].

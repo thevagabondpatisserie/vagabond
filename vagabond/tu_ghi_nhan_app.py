@@ -36,14 +36,23 @@ thời gian của hồ sơ và trả về cho màn hình. Lượt duyệt KHÔNG
 DUNG_SAI = 1.0
 
 
-def ly_do_chua_tu_ghi(da_duyet, phai_chuyen, tam_ung, co_can_ung, so_unc, co_gd, theo_mau, so_dong, tien_gd):
+def ly_do_chua_tu_ghi(da_duyet, phai_chuyen, tam_ung, co_can_ung, so_unc, co_gd, theo_mau, so_dong, tien_gd, co_vai_ke_toan=True):
 	"""Vì sao chưa tự ghi nhận được. Chuỗi rỗng là được. THUẦN.
 
 	Mỗi điều kiện trả một câu nói việc kế toán cần làm, theo đúng thứ tự
 	người ta sẽ kiểm trên hồ sơ.
+
+	`co_vai_ke_toan` (Codex #665, bench 23a2601): bút toán chạy dưới tài
+	khoản người duyệt. Tài khoản chỉ có vai giám đốc thì chính ERPNext từ
+	chối đọc tài khoản kế toán lúc lập phiếu chi ("User don't have
+	permissions to select/read this account"). Máy không nâng quyền thay
+	người duyệt; trả việc về kế toán.
 	"""
 	if not da_duyet:
 		return "Hồ sơ chưa ở bước Đã duyệt."
+	if not co_vai_ke_toan:
+		return ("Tài khoản duyệt không có quyền kế toán nên máy không tự ghi sổ. "
+			"Kế toán bấm Ghi nhận đã thanh toán.")
 	try:
 		phai = float(phai_chuyen)
 	except (TypeError, ValueError):
@@ -67,22 +76,6 @@ def ly_do_chua_tu_ghi(da_duyet, phai_chuyen, tam_ung, co_can_ung, so_unc, co_gd,
 	if abs(tien - phai) > DUNG_SAI:
 		return "Dòng sao kê %s đ khác số phải chuyển %s đ. Kế toán kiểm lại." % (_tien(tien), _tien(phai))
 	return ""
-
-
-# Cờ theo request, chỉ `thu_sau_duyet` đặt và gỡ. frappe.flags không nhận từ
-# tham số HTTP nên người gọi API không tự đặt được.
-CO_HO_SO = "vgb_tu_ghi_nhan_ho_so"
-
-
-def duoc_mien_vai_luu(co_ho_so, ten, trang_thai_moi, co_bo_kiem):
-	"""Lần lưu hồ sơ này có được bỏ kiểm vai kế toán ở `kiem_luu` không. THUẦN.
-
-	Codex #665 P1: tài khoản chỉ có vai giám đốc thì `kiem_luu` chặn lần lưu
-	gán mã sao kê, cả lượt tự ghi nhận lùi. Chỉ miễn khi đủ ba điều: đang
-	trong lượt tự ghi nhận của ĐÚNG hồ sơ này, hồ sơ đang sang Đã thanh toán,
-	và thân ghi nhận đã đối chiếu bộ chứng từ trong cùng giao dịch.
-	"""
-	return bool(co_ho_so) and co_ho_so == ten and trang_thai_moi == "Da thanh toan" and bool(co_bo_kiem)
 
 
 def _tien(v):
@@ -109,9 +102,7 @@ def thu_sau_duyet(name):
 			hs._ghi_vet(name, "Chưa tự ghi nhận đã thanh toán khi duyệt: %s" % vi_sao)
 			return {"ok": 0, "vi_sao": vi_sao}
 		gd = frappe.flags.get("vgb_tu_ghi_nhan_gd")
-		frappe.flags[CO_HO_SO] = name
 		kq = hs._ghi_nhan_da_tra(name, ma_giao_dich=gd, gui_thu=1)
-		frappe.flags.pop(CO_HO_SO, None)
 		hs._ghi_vet(name, "Tự ghi nhận đã thanh toán khi giám đốc duyệt: đã có UNC và dòng sao kê %s đúng số tiền." % gd)
 		thu = kq.get("thu") or {}
 		if not thu.get("gui"):
@@ -129,7 +120,6 @@ def thu_sau_duyet(name):
 		return {"ok": 0, "vi_sao": vi_sao}
 	finally:
 		frappe.flags.pop("vgb_tu_ghi_nhan_gd", None)
-		frappe.flags.pop(CO_HO_SO, None)
 
 
 def _xet(name):
@@ -155,6 +145,7 @@ def _xet(name):
 		theo_mau=bool(gd and gd.flags.get("theo_mau")),
 		so_dong=len(bo),
 		tien_gd=flt(gd.withdrawal) if gd else 0,
+		co_vai_ke_toan=bool(hs.VAI_FIN & set(frappe.get_roles())),
 	)
 	if not vi_sao:
 		frappe.flags["vgb_tu_ghi_nhan_gd"] = gd.name
