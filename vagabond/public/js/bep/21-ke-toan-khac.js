@@ -417,7 +417,7 @@ async function btChonMau() {
   btNgay = today();
   btDienGiai = m ? m.ten : '';
   btDong = m ? m.dong.filter(function (x) { return x.tk_day_du; }).map(function (x) {
-    return { tk: x.tk_day_du, ten: x.tk + ' - ' + x.ten_tk, ben: x.ben, nhan: x.nhan, so: 0, tu_tinh: x.tu_tinh, can_ben: x.can_ben, ben_ten: '' };
+    return { tk: x.tk_day_du, ten: x.tk + ' - ' + x.ten_tk, ben: x.ben, nhan: x.nhan, so: 0, tu_tinh: x.tu_tinh, can_ben: x.can_ben, loai_ben: x.loai_ben || '', ben_ten: '' };
   }) : [];
   go(scrBtLap);
 }
@@ -458,7 +458,8 @@ function scrBtLap() {
       '<input class="tin" data-btso="' + i + '" type="tel" inputmode="numeric" style="margin:8px 0 0;text-align:right' + (x.tu_tinh ? ';background:#f3f4f6' : '') + '" ' +
       (x.tu_tinh ? 'readonly ' : '') + 'value="' + (x.so ? money(x.so) : '') + '" placeholder="0">' +
       (x.tu_tinh ? '<div style="font-size:13px;color:#475467;margin-top:4px">Dòng này hệ thống tự tính cho cân</div>' : '') +
-      (x.can_ben ? '<input class="tin" data-btben="' + i + '" style="margin:6px 0 0" value="' + h(x.ben_ten || '') + '" placeholder="Mã khách hàng hoặc nhà cung cấp">' : '') +
+      (x.can_ben ? '<button class="btn gh" data-btben="' + i + '" style="margin:6px 0 0;min-height:44px;text-align:left;font-size:13px">' +
+        (x.ben_ten ? '👤 ' + h(x.ben_hien || x.ben_ten) + ' · ' + h(x.ben_ten) + ' (bấm để đổi)' : '🔍 ' + btNhanBen(x)) + '</button>' : '') +
       '</div>';
   });
   html += '<button class="btn gh" id="btThem" style="margin-top:12px">➕ Thêm dòng</button></div>';
@@ -488,7 +489,7 @@ function scrBtLap() {
     };
   });
   Array.prototype.forEach.call(document.querySelectorAll('[data-btben]'), function (el) {
-    el.onchange = function () { btDong[+el.getAttribute('data-btben')].ben_ten = el.value.trim(); };
+    el.onclick = function () { btChonBen(btDong[+el.getAttribute('data-btben')]); };
   });
   Array.prototype.forEach.call(document.querySelectorAll('[data-btxoa]'), function (el) {
     el.onclick = function () { btDong.splice(+el.getAttribute('data-btxoa'), 1); go(scrBtLap, true); };
@@ -515,15 +516,53 @@ async function btThemDong() {
     [{ k: 'no', nhan: 'Bên Nợ', mo_ta: 'Tăng tài sản, tăng chi phí, giảm nợ phải trả.', icon: '🔺' },
      { k: 'co', nhan: 'Bên Có', mo_ta: 'Tăng nợ phải trả, tăng doanh thu, giảm tài sản.', icon: '🔻' }], null);
   if (!ben) return;
-  btDong.push({ tk: tk, ten: r.ten || tk, ben: ben, nhan: r.ten || tk, so: 0, tu_tinh: 0, can_ben: r.can_ben, ben_ten: '' });
+  btDong.push({ tk: tk, ten: r.ten || tk, ben: ben, nhan: r.ten || tk, so: 0, tu_tinh: 0, can_ben: r.can_ben, loai_ben: r.loai_ben || '', ben_ten: '' });
   go(scrBtLap, true);
 }
 
+
+/* v729 (chị Dung 07/12/2026): dòng tài khoản công nợ (131, 331) chọn khách hàng hay nhà cung cấp bằng ô tìm,
+   không gõ tay mã. Loại bên do máy chủ trả theo loại tài khoản (but_toan.loai_ben). Bản nháp cũ chưa có loại
+   thì hỏi một lần. */
+function btNhanBen(x) {
+  return x.loai_ben === 'Customer' ? 'Chọn khách hàng' : (x.loai_ben === 'Supplier' ? 'Chọn nhà cung cấp' : 'Chọn khách hàng hoặc nhà cung cấp');
+}
+async function btChonBen(x) {
+  if (!x) return;
+  var loai = x.loai_ben;
+  if (!loai) {
+    loai = await hoiChon('Dòng này của ai', 'Tài khoản công nợ phải ghi rõ đối tượng.',
+      [{ k: 'Customer', nhan: 'Khách hàng', mo_ta: 'Phải thu khách hàng (131).', icon: '👤' },
+       { k: 'Supplier', nhan: 'Nhà cung cấp', mo_ta: 'Phải trả người bán (331).', icon: '🏭' }], null);
+    if (!loai) return;
+  }
+  if (loai === 'Customer') {
+    return sheetTimKhach('Chọn khách hàng cho dòng ' + (x.nhan || x.ten), function (k) {
+      x.loai_ben = 'Customer'; x.ben_ten = k.name; x.ben_hien = k.customer_name || k.name;
+      go(scrBtLap, true);
+    });
+  }
+  var d;
+  busy(true);
+  try { d = await api('vagabond.but_toan.tim_ncc', {}); }
+  catch (e) { busy(false); return baoTin((e && e.message) || 'Chưa tải được danh mục nhà cung cấp. Thoát ra rồi mở lại.'); }
+  busy(false);
+  var ds = (d && d.ds) || [];
+  if (!ds.length) return baoTin('Danh mục chưa có nhà cung cấp nào đang dùng. Thêm ở màn Nhà cung cấp rồi chọn lại.');
+  var ma = await hoiChon('Chọn nhà cung cấp cho dòng ' + (x.nhan || x.ten), 'Gõ vài chữ tên hoặc mã số thuế để tìm nhanh.',
+    ds.map(function (n) { return { k: n.ncc, nhan: n.ten, mo_ta: n.mst ? 'MST ' + n.mst : '' }; }), null);
+  if (!ma) return;
+  var n = ds.filter(function (q) { return q.ncc === ma; })[0] || {};
+  x.loai_ben = 'Supplier'; x.ben_ten = ma; x.ben_hien = n.ten || ma;
+  go(scrBtLap, true);
+}
 
 async function btGui(ghi) {
   var t = btTinhTuDong();
   if (Math.abs(t.lech) >= 1 || !t.no) return baoTin('Bút toán chưa cân, chưa lưu được.');
   var dung = btDong.filter(function (x) { return (+x.so || 0) > 0; });
+  var thieu = dung.filter(function (x) { return +x.can_ben && !x.ben_ten; })[0];
+  if (thieu) return baoTin('Dòng ' + (thieu.nhan || thieu.ten) + ' là tài khoản công nợ: bấm ' + btNhanBen(thieu) + ' ngay dưới số tiền rồi lưu lại.');
   var mo = dung.map(function (x) {
     return (x.ben === 'no' ? 'Nợ ' : 'Có ') + x.ten + ': ' + money(x.so) + ' đ';
   }).join('\n');

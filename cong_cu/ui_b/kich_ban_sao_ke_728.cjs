@@ -42,11 +42,28 @@ async function moSk(t) {
 }
 async function moDong(t, i) { await moSk(t); await t.click('[data-skc="' + i + '"]'); await t.waitForTimeout(400); }
 
+var DS_BT = { message: { tat_ca: 0, so_dong: 0, so_ngay: 60, con_nua: 0, lap_duoc: 1, ghi_duoc: 1, tong: 0, dem: { nhap: 0, da_ghi: 0, da_huy: 0, chua_gan: 0, da_gan: 0 }, rows: [] } };
+var MAU_BT = { message: { lap_duoc: 1, tk_ngan_hang: [], mau: [{ k: 'coc_mau', ten: 'Khách cọc mẫu', icon: '💰', mo_ta: 'Mẫu chụp màn: Nợ ngân hàng, Có phải thu khách, Có phải trả nhà cung cấp.', thieu_tk: [], chon_ngan_hang: 0,
+  dong: [{ tk: '11211', tk_day_du: MB, ten_tk: 'Tiền gửi MB Mẫu', ben: 'no', nhan: 'Tiền vào MB', tu_tinh: 0, can_ben: 0, loai_ben: '' },
+    { tk: '131', tk_day_du: '131 - Phải thu khách hàng - TV', ten_tk: 'Phải thu khách hàng', ben: 'co', nhan: 'Phải thu khách hàng', tu_tinh: 0, can_ben: 1, loai_ben: 'Customer' },
+    { tk: '331', tk_day_du: '331 - Phải trả người bán - TV', ten_tk: 'Phải trả người bán', ben: 'co', nhan: 'Phải trả người bán', tu_tinh: 0, can_ben: 1, loai_ben: 'Supplier' }] }] } };
+async function moBtLap(t) {
+  await t.click('.gt[data-nhom="KT"]');
+  await t.waitForSelector('[data-go="BT"]');
+  await t.click('[data-go="BT"]');
+  await t.waitForSelector('#btMoi');
+  await t.click('#btMoi');
+  await t.waitForSelector('[data-hc="coc_mau"]');
+  await t.click('[data-hc="coc_mau"]');
+  await t.waitForTimeout(400);
+}
+
 module.exports = [
   { ten: 'v728-sao-ke-ds', cho: '.gwrap', mo: moSk, du_lieu: dl() },
   { ten: 'v728-sao-ke-shinhan', cho: '.gwrap', mo: function (t) { return moDong(t, 0); }, du_lieu: dl() },
   { ten: 'v728-sao-ke-grab-chua-khai', cho: '.gwrap', mo: function (t) { return moDong(t, 2); }, du_lieu: dl() },
   { ten: 'v728-sao-ke-loat', cho: '.gwrap', mo: async function (t) { await moSk(t); await t.click('#skcLoat'); await t.waitForTimeout(400); }, du_lieu: dl() },
   { ten: 'v728-sao-ke-tra-truoc', cho: '.gwrap', mo: async function (t) { await moDong(t, 3); await t.click('#skcTraTruoc'); await t.waitForTimeout(500); await t.click('[data-skctp="0"]'); await t.waitForTimeout(300); },
-    du_lieu: dl({ 'vagabond.sao_ke_duyet.goi_y_tra_truoc': GY }) }
+    du_lieu: dl({ 'vagabond.sao_ke_duyet.goi_y_tra_truoc': GY }) },
+  { ten: 'v729-but-toan-chon-ben', cho: '.gwrap', mo: moBtLap, du_lieu: dl({ 'vagabond.but_toan.danh_sach': DS_BT, 'vagabond.but_toan.danh_sach_mau': MAU_BT }) }
 ];

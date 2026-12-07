@@ -216,3 +216,24 @@ def _tra_truoc():
 		la("bỏ gắn rồi ghi lại: vẫn một phiếu", dem(), 1)
 		la("đối chiếu của dòng sao kê ngoài ca giữ nguyên", _doi_chieu_khac([g.name, gd.name]), khac)
 		la("ngày phiếu là ngày sao kê", str(pe.posting_date), str(today()))
+
+
+@ca("v729 bench (chị Dung 07/12): Lập bút toán dòng 131 phải chọn khách có thật; mã khách không có thì chặn bằng câu tiếng Việt, không sinh bút toán; mã đúng thì Có 131 đúng khách")
+def _ben_131():
+	from vagabond import but_toan as bt
+
+	a, b = _hai_tk()
+	kh = _khach()
+	tk131 = frappe.db.get_value("Account", {"company": frappe.db.get_value("Account", a.account, "company"),
+		"account_type": "Receivable", "is_group": 0}, "name")
+	dung("có tài khoản phải thu trên bench", bool(tk131))
+	dong = lambda ben: json.dumps([{"tk": a.account, "no": 1500000, "co": 0, "ben": ""}, {"tk": tk131, "no": 0, "co": 1500000, "ben": ben}])
+	truoc = frappe.db.count("Journal Entry")
+	_nem("chưa chọn khách", lambda: bt.tao(dong(""), mau="", ghi_so=0), "phải chọn khách hàng")
+	_nem("mã khách không có", lambda: bt.tao(dong("KH-KHONG-CO-729"), mau="", ghi_so=0), "Không thấy khách hàng")
+	la("bị chặn: không bút toán nào", frappe.db.count("Journal Entry"), truoc)
+	kq = bt.tao(dong(kh), mau="", ghi_so=0)
+	_DA_TAO.append(("Journal Entry", kq["ma"]))
+	je = frappe.get_doc("Journal Entry", kq["ma"])
+	la("dòng 131 mang đúng khách", [(r.account, r.party_type, r.party, flt(r.credit_in_account_currency)) for r in je.accounts if r.account == tk131],
+		[(tk131, "Customer", kh, 1500000.0)])

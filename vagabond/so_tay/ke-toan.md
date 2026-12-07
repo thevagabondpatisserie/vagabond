@@ -298,7 +298,7 @@ Từ khoá: bù trừ công nợ, cấn trừ 131 331, đối trừ công nợ, 
 **Các bước**
 1. Mở Bút toán, bấm [[Lập bút toán]], chọn [[Tự gõ từng dòng]]. Diễn giải ghi số biên bản.
 2. [[Thêm dòng]] 331, Bên Nợ, số tiền, mã nhà cung cấp.
-3. [[Thêm dòng]] 131, Bên Có, cùng số tiền, mã khách hàng.
+3. [[Thêm dòng]] 131, Bên Có, cùng số tiền, bấm [[Chọn khách hàng]] ngay dưới số tiền.
 4. Khung hiện Đã cân thì bấm [[Lưu và ghi sổ luôn]].
 5. Trên Desk mở Đối chiếu thanh toán: Loại đối tác Nhà cung cấp, đúng đối tác, Tài khoản Phải thu / Phải trả 331.
 6. Bấm [[desk:Lấy bút toán chưa đối chiếu]], chọn bút toán và hoá đơn mua, bấm [[desk:Phân bổ]] rồi [[desk:Đối chiếu]].
@@ -549,7 +549,7 @@ Từ khoá: bút toán, bút toán tay, hạch toán tay, định khoản, journ
 1. Mở Bút toán, bấm [[Lập bút toán]].
 2. Chọn việc theo mẫu (Trích lương, Trích bảo hiểm, Chi trả lương, Phân bổ chi phí trả trước, Khấu trừ thuế GTGT, Nộp thuế, Phí ngân hàng, Rút tiền về quỹ, Nộp tiền mặt vào ngân hàng, Chuyển tiền giữa hai tài khoản ngân hàng, Kết chuyển chi phí sản xuất...) hoặc [[Tự gõ từng dòng]].
 3. Sửa Diễn giải, bấm ô ngày để chọn Ngày hạch toán.
-4. Điền số tiền. Dòng nền xám là máy tự tính cho cân. Dòng công nợ thì điền mã khách hoặc nhà cung cấp.
+4. Điền số tiền. Dòng nền xám là máy tự tính cho cân. Dòng công nợ (131, 331) bấm [[Chọn khách hàng]] hoặc [[Chọn nhà cung cấp]] ngay dưới số tiền, tìm theo tên.
 5. Bấm [[Thêm dòng]] để thêm tài khoản (gõ số hiệu hoặc tên, chọn Bên Nợ hay Bên Có).
 6. Khung hiện Đã cân thì bấm [[Lưu nháp]] hoặc [[Lưu và ghi sổ luôn]].
 

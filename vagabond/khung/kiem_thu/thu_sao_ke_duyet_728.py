@@ -117,3 +117,10 @@ def _hanh_vi():
 def _ban_nhap():
 	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/sao_ke_tra_truoc_ban_nhap_728.js"], cwd=GOC, capture_output=True, text=True, timeout=180)
 	dung("ca bản nháp đạt:\n" + (r.stdout + r.stderr)[-1500:], r.returncode == 0 and "PASS 728" in r.stdout)
+
+
+@ca("v729 (chị Dung): tài khoản phải thu thì dòng chọn khách hàng, phải trả thì nhà cung cấp, tài khoản khác không chọn (but_toan.loai_ben)")
+def _loai_ben():
+	from vagabond import but_toan as BT
+
+	la("ba loại", [BT.loai_ben(k) for k in ("Receivable", "Payable", "Bank", "", None)], ["Customer", "Supplier", "", "", ""])

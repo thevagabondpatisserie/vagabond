@@ -224,6 +224,31 @@ function SK(rows, them) {
     bang('gửi khách mới, không kèm phiếu của khách cũ', [t.khach, t.phieu_hd], ['KH-KHAC', '']);
   });
 
+  await ca('v729 (chị Dung): dòng 131 chọn khách bằng ô tìm, dòng 331 chọn nhà cung cấp; chưa chọn thì không gửi; gửi đúng mã đã chọn', async function () {
+    TRA = { 'vagabond.but_toan.tao': { ok: 1, ma: 'PKT-MAU-31', loi_nhan: 'Đã lập' },
+      'vagabond.but_toan.tim_ncc': { ds: [{ ncc: 'NCC-MAU-1', ten: 'Nhà cung cấp Mẫu', mst: '0000000001' }] } };
+    var m = dungMoi();
+    vm.runInNewContext("btMau = null; btNgay = '2026-12-06'; btDienGiai = 'Cọc mẫu'; btTuSaoKe = null; btDong = [" +
+      "{ tk: '11211 - Tiền gửi MB Mẫu - TV', ten: 'MB', ben: 'no', nhan: 'Tiền vào MB', so: 25000000, tu_tinh: 0, can_ben: 0, ben_ten: '' }," +
+      "{ tk: '131 - Phải thu khách hàng - TV', ten: '131 - Phải thu khách hàng', ben: 'co', nhan: 'Phải thu khách', so: 20000000, tu_tinh: 0, can_ben: 1, loai_ben: 'Customer', ben_ten: '' }," +
+      "{ tk: '331 - Phải trả người bán - TV', ten: '331 - Phải trả người bán', ben: 'co', nhan: 'Phải trả NCC', so: 5000000, tu_tinh: 0, can_ben: 1, loai_ben: 'Supplier', ben_ten: '' }];", m.g);
+    await m.g.go(m.g.scrBtLap); await tick();
+    var nut = m.khung.querySelectorAll('[data-btben]');
+    bang('ô chọn là nút, không ô gõ', nut.map(function (n) { return n.tagName.toLowerCase(); }), ['button', 'button']);
+    dung('nút nói đúng chọn gì', chu(nut[0]).indexOf('Chọn khách hàng') >= 0 && chu(nut[1]).indexOf('Chọn nhà cung cấp') >= 0);
+    bam(m.tai.getElementById('btLuuGhi')); await tick(); await tick();
+    dung('chưa chọn khách: không gửi, nói cách làm', !goiCua(m, 'vagabond.but_toan.tao').length && m.tin.join(' ').indexOf('Chọn khách hàng') >= 0);
+    m.g._khach = [{ name: 'KH-MAU-1', customer_name: 'Công ty Mẫu Một' }];
+    bam(m.khung.querySelectorAll('[data-btben]')[0]); await tick();
+    m.g._chon = ['NCC-MAU-1'];
+    bam(m.khung.querySelectorAll('[data-btben]')[1]); await tick(); await tick();
+    nut = m.khung.querySelectorAll('[data-btben]');
+    dung('hiện tên và mã đã chọn', chu(nut[0]).indexOf('Công ty Mẫu Một · KH-MAU-1') >= 0 && chu(nut[1]).indexOf('Nhà cung cấp Mẫu · NCC-MAU-1') >= 0);
+    bam(m.tai.getElementById('btLuuGhi')); await tick(); await tick();
+    var t = goiCua(m, 'vagabond.but_toan.tao')[0].ts;
+    bang('gửi đúng mã từng dòng', JSON.parse(t.dong).map(function (x) { return x.ben; }), ['', 'KH-MAU-1', 'NCC-MAU-1']);
+  });
+
   console.log('\n  v728 Duyệt sao kê một nút: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');
   process.exit(ket.hong ? 1 : 0);
 })();
