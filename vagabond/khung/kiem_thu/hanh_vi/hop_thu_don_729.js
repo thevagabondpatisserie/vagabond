@@ -1,11 +1,11 @@
-/* v729 Codex #671 vòng 5: chạy THẬT thẻ Tạo đơn của 96-hop-thu.js (htkVeKhach, htkTaoDon,
+/* v729 Codex #671 vòng 5: chạy THẬT thẻ Tạo đơn của 97-hop-thu.js (htkVeKhach, htkTaoDon,
  * htkVeDon, lưu nháp) trên DOM giả của bộ hành vi.
  *
  *   Sales bấm Tra phí (GreenSM trả chậm), chuyển sang Thông tin, mở lại Tạo đơn và sửa ghi chú.
  *   Lời trả của lượt cũ tới sau: không được ghi đè nháp mới, không được vẽ lại thẻ cũ.
  *   Cùng đường đó cho Tra mã số thuế. Trên điện thoại, thanh nút dưới đáy giữ nút của lượt mới.
  *
- *   node hop_thu_don_729.js [đường 96-hop-thu.js]     in JSON kết quả
+ *   node hop_thu_don_729.js [đường 97-hop-thu.js]     in JSON kết quả
  */
 'use strict';
 var fs = require('fs');
@@ -13,7 +13,7 @@ var path = require('path');
 var vm = require('vm');
 var dg = require('./dom_gia.js');
 
-var TEP = process.argv[2] || path.resolve(__dirname, '..', '..', '..', 'public', 'js', 'bep', '96-hop-thu.js');
+var TEP = process.argv[2] || path.resolve(__dirname, '..', '..', '..', 'public', 'js', 'bep', '97-hop-thu.js');
 var src = fs.readFileSync(TEP, 'utf8');
 
 function cat(ten) {

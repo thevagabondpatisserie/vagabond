@@ -41,6 +41,7 @@ MAN_LAP_PHIEU = [
 	"scrObPhieu",  # v699: phiếu onboard nhân viên mới
 	"scrDgtv",  # v702 Codex #636: phiếu đánh giá thử việc
 	"scrYc",  # v703: gửi yêu cầu nhân sự (lý do, giờ bổ sung công)
+	"scrDxmPhieu",  # v732: đề xuất món mới (tên, nhóm, giá, thành phần)
 	"scrTdViTri", "scrTdThemHs",  # v622: thêm, sửa vị trí tuyển dụng; thêm hồ sơ ứng viên tay
 	"scrQuyKiem", "scrQuyNop",  # v628 Codex #527 vòng 2: kiểm quỹ, nộp tiền mặt vào ngân hàng
 	"scrQuyChotDau",  # v635 Codex #536 vòng 2: chốt số dư đầu quỹ
@@ -86,7 +87,9 @@ SAU_48_DUOC_BOC = {"gvtManPhieu": "53-gia-von-tam.js",
 	# v702 Codex #636: Phiếu đánh giá thử việc ở 84, ghép bằng dat() vào dgKhoiPhuc, màn tự ghép lúc dựng.
 	"scrDgtv": "84-thu-viec.js",
 	# v703: gửi yêu cầu nhân sự ở 87, ghép bằng dat() vào ycKhoiPhuc, màn tự ghép lúc dựng.
-	"scrYc": "87-cham-cong.js"}
+	"scrYc": "87-cham-cong.js",
+	# v732: phiếu Đề xuất món mới ở 95, ghép bằng dat() vào dxmKhoiPhuc, màn tự ghép lúc dựng.
+	"scrDxmPhieu": "96-de-xuat-mon.js"}
 # Man ten giong man lap phieu nhung CO Y khong boc, kem ly do.
 MIEN = {
 	# v662: bài đăng mạng xã hội tạo bản nháp trên máy chủ ngay khi mở, tự lưu sau mỗi lần gõ (bai_dang.luu).
@@ -301,10 +304,12 @@ def _thu_tu():
 		"94-nhan-su-them.js",
 		# v727: nút mũi tên, lăn và kéo chuột cho hàng chip lọc; không có màn, không có ô nhập.
 		"95-cuon-ngang.js",
+		# v732: Đề xuất món mới; phiếu scrDxmPhieu được bọc ở danh sách trên.
+		"96-de-xuat-mon.js",
 		# v729: Chat tư vấn khách. Thẻ Tạo đơn CỐ Ý không lưu nháp trên máy: nháp đơn là bản ghi
 		# trên máy chủ (nút Lưu nháp, tự lưu 4 giây sau lần sửa cuối), Sales khác mở cùng
 		# hội thoại cũng thấy; máy quầy dùng chung không giữ địa chỉ, số điện thoại khách.
-		"96-hop-thu.js"])
+		"97-hop-thu.js"])
 	for t in _boc():
 		tep = [n for n, ma in CAC_PHAN.items() if re.search(r"^(?:async )?function %s\(" % t, ma, re.M)]
 		if t in SAU_48_DUOC_BOC:

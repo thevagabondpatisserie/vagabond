@@ -1,4 +1,4 @@
-/* v729 Codex #671: chạy THẬT các hàm của 96-hop-thu.js trong node (không DOM thật, không mạng).
+/* v729 Codex #671: chạy THẬT các hàm của 97-hop-thu.js trong node (không DOM thật, không mạng).
  *   1. Màn máy tính dùng lại một khung cho nhiều hội thoại: bộ hẹn 15 giây và lời trả muộn của
  *      hội thoại cũ không được vẽ đè hội thoại đang mở (htkHen, htkNapHt, htkNapLai).
  *   2. Nháp thẻ Tạo đơn: rời thẻ (đổi thẻ, đổi hội thoại) thì lưu ngay trước khi nạp lại, kể cả khi
@@ -7,13 +7,13 @@
  *   4. (vòng 4) Mở lại thẻ Tạo đơn khi lượt lưu còn chạy thì chờ lưu xong mới đọc nháp; xem tin cũ hơn
  *      không bị bỏ khi bộ hẹn vừa thay dữ liệu, và bộ hẹn không làm mất tin cũ đã tải.
  *
- *   node hop_thu_luot_729.js [đường 96-hop-thu.js]     in JSON kết quả
+ *   node hop_thu_luot_729.js [đường 97-hop-thu.js]     in JSON kết quả
  */
 'use strict';
 var fs = require('fs');
 var path = require('path');
 var vm = require('vm');
-var TEP = process.argv[2] || path.resolve(__dirname, '..', '..', '..', 'public', 'js', 'bep', '96-hop-thu.js');
+var TEP = process.argv[2] || path.resolve(__dirname, '..', '..', '..', 'public', 'js', 'bep', '97-hop-thu.js');
 var src = fs.readFileSync(TEP, 'utf8');
 
 function cat(ten) {
