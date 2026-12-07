@@ -640,3 +640,21 @@ def _luot_man_may():
 	la("xem tin cũ khi bộ hẹn vừa thay dữ liệu: vẫn ghép, nút mở lại", k.get("tai_cu"), {"tin": ["C-t0", "C-t1"], "nut_khoa": False})
 	la("bộ hẹn sau đó không làm mất tin cũ, không vẽ lại", k.get("hen_giu_cu"), {"tin": ["C-t0", "C-t1"], "ve": 0})
 	la("lưu nối tiếp: lần sau dùng mã nháp lần trước", k.get("luu_noi_tiep"), {"ket_qua": [True, True], "ma_gui": ["", "DHT-1"]})
+
+
+@ca("v735 (anh Việt 07/12): thẻ Thông tin, ô Nhịp mua hiện chip đỏ Quá N ngày khi khách chưa quay lại lâu hơn nhịp, chip xanh Đúng nhịp khi chưa tới; chưa có nhịp hay chưa mua thì không hiện (chạy thật htkThongTin)")
+def _nhip_mua_chua_quay_lai():
+	import os
+	import subprocess
+
+	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "hop_thu_nhip_735.js")
+	r = subprocess.run(["node", tep], capture_output=True, timeout=60)
+	la("node chạy được", r.returncode, 0)
+	k = json.loads(r.stdout.decode("utf-8") or "{}")
+	la("không lỗi khi vẽ", k.get("loi"), None)
+	la("45 ngày chưa quay lại, nhịp 30: đỏ Quá 15 ngày", k.get("qua_nhip"), ["do", "Quá 15 ngày"])
+	la("20 ngày, nhịp 30: xanh Đúng nhịp", k.get("dung_nhip"), ["xa", "Đúng nhịp"])
+	la("đúng bằng nhịp vẫn là Đúng nhịp", k.get("bang_nhip"), ["xa", "Đúng nhịp"])
+	la("mua một lần, chưa có nhịp: không chip", k.get("chua_co_nhip"), None)
+	la("chưa mua: không chip", k.get("chua_mua"), None)
+	la("phép thuần", k.get("thuan"), [{"mau": "do", "chu": "Quá 1 ngày"}, {"mau": "xa", "chu": "Đúng nhịp"}, None, None])

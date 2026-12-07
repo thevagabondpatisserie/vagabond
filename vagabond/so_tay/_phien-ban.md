@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v735
+- Chat tư vấn khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
+
 ## v734
 - Chat tư vấn khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
 - Chat tư vấn khách: lên đơn và gửi QR thanh toán

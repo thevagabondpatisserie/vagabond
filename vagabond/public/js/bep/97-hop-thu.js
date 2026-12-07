@@ -79,6 +79,13 @@ function htkNgayVn(s) {
   var d = htkNgay(s);
   return d ? ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear() : '';
 }
+/* v735 (anh Việt 07/12): ô Nhịp mua cũng cho biết khách chưa quay lại bao lâu so với nhịp. THUẦN.
+ * Chưa có nhịp (dưới hai lần mua) hoặc chưa mua thì không hiện gì. */
+function htkSoNhip(cachNgay, nhip) {
+  if (cachNgay === null || cachNgay === undefined || !nhip) return null;
+  if (cachNgay > nhip) return { mau: 'do', chu: 'Quá ' + (cachNgay - nhip) + ' ngày' };
+  return { mau: 'xa', chu: 'Đúng nhịp' };
+}
 function htkLoi(e) { return (e && e.message) || 'Chưa làm được, thử lại sau ít phút.'; }
 function htkKhoa() { return 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
 function htkRong() { return (window.innerWidth || 390) >= HTK_MAY; }
@@ -163,6 +170,7 @@ function htkCss() {
     '.hk-o3{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--ui-line,#eef0f3)}',
     '.hk-o3 div{padding:10px 6px;text-align:center;border-right:1px solid var(--ui-line,#eef0f3);min-width:0}.hk-o3 div:last-child{border-right:0}',
     '.hk-o3 b{display:block;font-size:15px;overflow-wrap:anywhere}.hk-o3 span{font-size:13px;color:var(--ui-text-3,#8a90a0)}',
+    '.hk-o3 .hk-nhip{padding:6px 0 0;border:0}.hk-o3 .hk-nhip .hk-tt{padding:4px 8px}',
     '.hk-hang2{padding:12px 16px 14px;border-top:1px solid var(--ui-line,#eef0f3)}',
     '.hk-hang2 .hb{height:8px;border-radius:999px;background:rgba(18,22,25,.08);overflow:hidden;margin-bottom:6px}',
     '.hk-hang2 .hb i{display:block;height:100%;background:var(--ui-xong,#12a150);border-radius:999px}',
@@ -814,7 +822,7 @@ async function htkThongTin(kb, ht, o, sangTaoDon) {
       '<div class="hk-c" style="margin-top:6px">' + (k.hang && k.hang.ten_hang ? htkTt('xa', 'Hạng ' + k.hang.ten_hang) : htkTt('xm', 'Chưa có hạng')) +
       (cr.nhom ? htkTt('vi', cr.nhom) : '') + '</div></div></div>' +
       '<div class="hk-o3"><div><b>' + money(the.diem) + '</b><span>Điểm Club</span></div><div><b>' + money(tien) + ' đ</b><span>Đã mua</span></div><div><b>' + soLan + ' lần</b><span>' + (dau ? 'Từ ' + htkNgayVn(dau).slice(3) : 'Chưa mua') + '</span></div></div>' +
-      '<div class="hk-o3"><div><b>' + (cachNgay === null ? 'Chưa mua' : cachNgay + ' ngày') + '</b><span>Chưa quay lại</span></div><div><b>' + (cr.nhip_ngay ? '~ ' + cr.nhip_ngay + ' ngày' : 'Chưa đủ') + '</b><span>Nhịp mua</span></div>' +
+      '<div class="hk-o3"><div><b>' + (cachNgay === null ? 'Chưa mua' : cachNgay + ' ngày') + '</b><span>Chưa quay lại</span></div><div><b>' + (cr.nhip_ngay ? '~ ' + cr.nhip_ngay + ' ngày' : 'Chưa đủ') + '</b><span>Nhịp mua</span>' + (function (sn) { return sn ? '<div class="hk-nhip">' + htkTt(sn.mau, sn.chu) + '</div>' : ''; })(htkSoNhip(cachNgay, cr.nhip_ngay)) + '</div>' +
       '<div><b>' + (soLan ? money(tien / soLan) + ' đ' : '0 đ') + '</b><span>Mỗi lần</span></div></div>' +
       (the.hang_tiep ? '<div class="hk-hang2"><div class="hb"><i style="width:' + tyLe + '%"></i></div><span>Còn ' + money(the.con_thieu) + ' đ nữa lên Hạng ' + h(the.hang_tiep) + ' (' + (the.so_thang || 12) + ' tháng gần nhất)</span></div>' : '') + '</div>';
     var noi = d.mua_o_dau || [];
