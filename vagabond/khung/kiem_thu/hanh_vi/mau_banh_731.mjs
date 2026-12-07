@@ -77,6 +77,16 @@ const kq = {};
   kq.mua_lai = gui(k);
 }
 
+/* 4b. Codex #673: Mua lại khi bánh đã có trong giỏ. Ô trống ở đầu là chiếc cũ, giữ nguyên màu đang có. */
+{
+  const kho = {'vgb-gio-v1': JSON.stringify({luc: new Date('2026-12-07T09:59:00+07:00').getTime(),
+    gio: [{id: 'BAWC00140', qty: 3, cm: 16, nguon: 'order', chiec: [{id: 'c1', mau: 'MAU16-HONG'}], mau_ten: ['Đỏ'],
+      mau_co: {16: ['', 'Đỏ', 'Màu Đã Ngừng']}}]})};
+  const k = taoKho(moiTruong(kho)); k.phucHoiGio(); await nextTick();
+  k.S.cauHinh = {mau_banh: BANG}; await nextTick();
+  kq.mua_lai_gop = gui(k);
+}
+
 /* 5. Bảng màu rỗng (máy chủ đọc hỏng): Candle đặt như trước, không dòng màu. */
 {
   const k = taoKho(moiTruong()); k.S.cauHinh = {mau_banh: {}};

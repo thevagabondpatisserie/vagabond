@@ -1842,7 +1842,9 @@ export function taoKho(moiTruong) {
       return x ? {id: x.id, n: t(x.k, x.n), p: x.p} : null;
     }).filter(Boolean);
     const mauCo = o.mau_co && typeof o.mau_co === 'object' ? o.mau_co[z.cm] : null;
-    const mauTen = Array.isArray(o.mau_ten) ? o.mau_ten : (Array.isArray(mauCo) ? mauCo : null);
+    /* Codex #673: mau_co là bản trang Thành viên vừa ghi (đã nối sau các chiếc đang có), nên đứng trước
+       mau_ten còn chờ từ lần trước. */
+    const mauTen = Array.isArray(mauCo) ? mauCo : (Array.isArray(o.mau_ten) ? o.mau_ten : null);
     /* v681: giữ nguyên lời chúc, cờ, thiệp từng chiếc; giỏ bản trước thì chuyển sang từng chiếc. */
     return T.chiecTuDongCu({k: c.k, img: c.img, id: z.id, cm: z.cm, price: z.p, nguon: o.nguon === 'today' ? 'today' : 'order', qty: o.qty,
       wish: String(o.wish || '').slice(0, 60), adds, dung_cu: T.chuanDungCu(o.dung_cu), chiec: Array.isArray(o.chiec) ? o.chiec : undefined,

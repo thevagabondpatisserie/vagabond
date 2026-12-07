@@ -123,7 +123,8 @@
       nut.disabled=true;nut.textContent=C('tv731_dang_tai','Đang tải...');
       try{
         const r=await api('don_them',{bat_dau:d.don_da_doc||0});
-        if(!r.ok)throw new Error('');
+        /* Codex #673: máy chủ đọc lỗi trang kế (ok 1 kèm don_loi) không phải là hết đơn: giữ nút để bấm lại. */
+        if(!r.ok||r.don_loi)throw new Error('');
         const co=new Set((d.don||[]).map(o=>o.khoa).filter(Boolean));
         const moi=(r.don||[]).filter(o=>!o.khoa||!co.has(o.khoa));
         d.don=(d.don||[]).concat(moi);d.don_da_doc=(d.don_da_doc||0)+(r.don||[]).length;d.don_con_nua=r.don_con_nua;
@@ -441,7 +442,23 @@
       if (!d || !Array.isArray(d.gio)) d = { gio: [] };
       ds.forEach(id => {
         const cu = d.gio.find(x => x && x.id === id && x.cm !== 0);
-        if (cu) cu.qty = Math.min(99, (parseInt(cu.qty, 10) || 0) + them[id]);
+        if (cu) {
+          const truoc = parseInt(cu.qty, 10) || 0;
+          cu.qty = Math.min(99, truoc + them[id]);
+          /* Codex #673: bánh đã có sẵn trong giỏ thì màu của đơn mua lại nối SAU các chiếc đang có.
+             Ô đầu để trống cho chiếc cũ giữ nguyên màu; tên màu mới theo cỡ đứng sau. */
+          if (coMau) {
+            const cuCo = cu.mau_co && typeof cu.mau_co === 'object' ? cu.mau_co : {};
+            const cuTen = Array.isArray(cu.mau_ten) ? cu.mau_ten : [];
+            const moi = {};
+            Object.keys(Object.assign({}, cuCo, mauCo)).forEach(co => {
+              const dau = (Array.isArray(cuCo[co]) ? cuCo[co] : cuTen).slice(0, truoc);
+              while (dau.length < truoc) dau.push('');
+              moi[co] = dau.concat(mauCo[co] || []).slice(0, 99);
+            });
+            cu.mau_co = moi;
+          }
+        }
         else d.gio.push(Object.assign({ id, qty: them[id], cm: 1, nguon: 'order' }, coMau ? { mau_co: mauCo } : {}));
       });
       d.luc = Date.now();

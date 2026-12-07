@@ -209,6 +209,29 @@ def _():
 	la("bánh khác không có dòng màu", [d for d in _dong(vet) if d[0].startswith("MAU")], [])
 
 
+
+@ca("v731 Codex #673: khoá chống trùng chỉ theo dữ liệu khách gửi, không theo việc đọc được bảng màu hay không (gửi lại lúc bảng màu đọc hỏng vẫn ra đúng khoá cũ, không đặt trùng); đổi màu một chiếc thì khoá đổi")
+def _():
+	def khoa(bang, **don):
+		vet, goi = _tao_don(bang)
+		la("đơn thành", goi(**don).get("ok"), 1)
+		return vet.truong["khoa_chong_trung"], _dong(vet)
+	# Trang mở từ trước v731: không gửi dòng màu, không gửi màu từng chiếc. Máy chủ tự thêm màu gốc.
+	cu = dict(items=_hang(("BAWC00140", 2), ("BAPK00020", 4)), chiec=[{"ma": "BAWC00140", "co": False}, {"ma": "BAWC00140", "co": False}])
+	k1, d1 = khoa(BANG, **cu)
+	k2, d2 = khoa({}, **cu)
+	dung("lần đầu có dòng màu gốc, lần đọc hỏng thì không", ("MAU16-GOC", 2) in d1 and not any(m.startswith("MAU") for m, _sl in d2))
+	la("trang cũ: cùng yêu cầu cùng khoá dù bảng màu đọc hỏng", k2, k1)
+	# Trang mới gửi đúng dòng màu: đọc được hay không vẫn một khoá.
+	moi = dict(items=_hang(("BAWC00140", 2), ("MAU16-DO", 1), ("MAU16-GOC", 1), ("BAPK00020", 20), ("BAPK00018", 20)),
+		chiec=[{"ma": "BAWC00140", "co": False, "mau": "MAU16-DO"}, {"ma": "BAWC00140", "co": False, "mau": "MAU16-GOC"}])
+	la("trang mới: cùng yêu cầu cùng khoá dù bảng màu đọc hỏng", khoa({}, **moi)[0], khoa(BANG, **moi)[0])
+	# Khách đổi chiếc thứ hai sang Đỏ rồi gửi lại: là đơn khác.
+	doi = dict(items=_hang(("BAWC00140", 2), ("MAU16-DO", 2)),
+		chiec=[{"ma": "BAWC00140", "co": False, "mau": "MAU16-DO"}, {"ma": "BAWC00140", "co": False, "mau": "MAU16-DO"}])
+	dung("đổi màu thì khoá đổi", khoa(BANG, **doi)[0] != khoa(BANG, **moi)[0])
+
+
 # ------------------------------------------------------------------ trang khách và máy chủ cùng số
 
 def _node(tep, *tham_so):
@@ -230,10 +253,14 @@ def _():
 	la("đổi màu ở bảng: mọi chiếc theo màu mới, chiếc thêm cũng vậy", kq["doi_mau_bang"]["chiec"], [["BAWC00141", "MAU18-HONG"]] * 3)
 	la("tải lại trang giữ màu từng chiếc", kq["tai_lai"]["sau"]["chiec"], [["BAWC00140", "MAU16-DO"], ["BAWC00140", "MAU16-GOC"]])
 	la("mua lại: màu còn bán thì giữ, màu đã ngừng về màu gốc", kq["mua_lai"]["hang"][1:], [{"variation_id": "MAU16-GOC", "quantity": 1}, {"variation_id": "MAU16-DO", "quantity": 1}])
+	la("Codex #673 mua lại gộp vào dòng đã có: chiếc cũ giữ màu, chiếc thêm theo màu đơn cũ, màu đã ngừng về màu gốc",
+		kq["mua_lai_gop"]["chiec"], [["BAWC00140", "MAU16-HONG"], ["BAWC00140", "MAU16-DO"], ["BAWC00140", ""]])
+	la("Codex #673 mua lại gộp: dòng màu gửi đi", sorted(_gon([h for h in kq["mua_lai_gop"]["hang"] if h["variation_id"].startswith("MAU")])),
+		[("MAU16-DO", 1), ("MAU16-GOC", 1), ("MAU16-HONG", 1)])
 	la("bảng rỗng: không hàng Màu bánh, không dòng màu", (kq["rong"]["so_mau"], len(kq["rong"]["gui"]["hang"])), (0, 1))
 	gia = {"BAWC00135": kq["khac"]["gia"], "BAWC00139": 650000, "BAWC00140": 880000, "BAWC00141": 1100000}
 	gia.update({d["ma"]: d["gia"] for ds in BANG.values() for d in ds})
-	for ten in ("hai_do", "mot_do_mot_goc", "doi_size", "doi_mau_bang", "mua_lai"):
+	for ten in ("hai_do", "mot_do_mot_goc", "doi_size", "doi_mau_bang", "mua_lai", "mua_lai_gop"):
 		g = kq[ten] if "hang" in kq[ten] else kq[ten]["sau"]
 		chiec = [{"ma": ma, "mau": mau} for ma, mau in g["chiec"]]
 		hang, _ch = mb.chot(mb.bo_dong_mau(g["hang"], BANG), chiec, BANG)
@@ -417,6 +444,12 @@ def _():
 			um.patch.object(ls, "trang", lambda kh, bd, pk: {"don": list(don) if kh else [], "con_nua": 0, "so_don": 1 if kh else 0}):
 		la("có hồ sơ", (tv._lich_su("KH-GIA-1", "0900000001")["chua_mo"], len(tv._lich_su("KH-GIA-1", "0900000001")["don"])), (False, 1))
 		la("chưa có hồ sơ", tv._lich_su(None, "0900000001")["chua_mo"], True)
+	# Bench PR #673 (cửa web_khach_245): chưa nối Pancake mà khách có hồ sơ nhưng chưa có hoá đơn nào thì
+	# không được nói "chưa có đơn": đơn online chưa thành hoá đơn không đọc được, nên báo chưa khả dụng.
+	with um.patch.object(tv, "cfg", lambda: _D(pancake_shop_id="")), um.patch.object(tv, "key", lambda c, f: ""), \
+			um.patch.object(ls, "trang", lambda kh, bd, pk: {"don": [], "con_nua": 0, "so_don": 0}):
+		r = tv._lich_su("KH-GIA-1", "0900000001")
+		la("có hồ sơ, chưa có hoá đơn, chưa nối Pancake", (r["chua_mo"], r["loi"], r["don"]), (True, False, []))
 
 
 @ca("v731 nút Xem thêm (don_them): khách lấy theo phiên đăng nhập, không nhận mã khách từ trình duyệt; chưa đăng nhập thì từ chối; trang sau không gọi Pancake; vị trí rác về trang hai")
@@ -471,4 +504,4 @@ def _():
 @ca("v731 trang thành viên chạy thật trong node (hanh_vi/thanh_vien_731.js): đơn tại cửa hàng, Xem thêm không lặp, lỗi mạng bấm lại được, Mua lại giữ màu")
 def _():
 	out = _node("thanh_vien_731.js")
-	dung("đủ 6 ca", "6 ca đạt, 0 ca hỏng" in out)
+	dung("đủ 8 ca", "8 ca đạt, 0 ca hỏng" in out)

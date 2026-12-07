@@ -657,6 +657,7 @@ def tao_don(don=None):
 	# thành một chiếc bánh); giỏ chỉ còn món màu là giỏ rỗng.
 	from vagabond import chiec_banh, mau_banh
 
+	hang_khach = hang
 	bang_mau = mau_banh.doc_bang_an_toan()
 	hang = mau_banh.bo_dong_mau(hang, bang_mau)
 	if not hang:
@@ -665,8 +666,16 @@ def tao_don(don=None):
 	hang = chiec_banh.chot_thiep_ep_kim(hang, chiec)
 	# v692: dĩa, nĩa tặng không vượt trần theo cỡ bánh, chốt cùng chỗ với thiệp ép kim.
 	hang = _chot_dung_cu(hang)
+	# Codex #673: khoá chống trùng tính trên giỏ KHÁCH GỬI (chốt thiệp và dĩa, nĩa như
+	# trước v731), không tính trên dòng màu máy chủ thêm. Bảng màu là trạng thái máy chủ:
+	# lần gửi lại mà đọc bảng hỏng thì dòng màu gốc không còn, khoá lệch, đơn bị đặt trùng.
+	# Không dòng nào bị bỏ thì giỏ đang có chính là giỏ khách gửi đã chốt, khỏi tính lại.
+	if len(hang_khach) == len(mau_banh.bo_dong_mau(hang_khach, bang_mau)):
+		hang_khoa = hang
+	else:
+		hang_khoa = _chot_dung_cu(chiec_banh.chot_thiep_ep_kim(hang_khach, chiec_banh.chuan_chiec(don.get("chiec"), hang_khach)))
 	# v731: mỗi chiếc Candle một dòng món màu, máy chủ tính lại từ đầu theo từng
-	# chiếc, trước mọi phép tính tiền, ưu đãi và khoá chống trùng.
+	# chiếc, trước mọi phép tính tiền và ưu đãi.
 	hang, chiec = mau_banh.chot(hang, chiec, bang_mau)
 
 	ten = (don.get("ho_ten") or "").strip()
@@ -697,7 +706,7 @@ def tao_don(don=None):
 	# phép kiểm dữ liệu khách gửi (lần gửi lại mang đúng dữ liệu đó); mọi phép
 	# kiểm theo trạng thái máy chủ có thể đổi, kể cả cấu hình Pancake, phải ở
 	# dưới đây (Codex #461 vòng 2).
-	khoa = don_web.khoa_chong_trung(dien_thoai, hang, ngay, nonce)
+	khoa = don_web.khoa_chong_trung(dien_thoai, hang_khoa, ngay, nonce)
 	trung = don_web.tim_trung(khoa)
 	if trung:
 		return don_web.phan_hoi(trung, nonce, trung=True)

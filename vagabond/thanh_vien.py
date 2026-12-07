@@ -441,7 +441,9 @@ def _lich_su(khach, noi_dia, bat_dau=0):
 		frappe.log_error(frappe.get_traceback(), "thanh_vien: đọc lịch sử đơn")
 		return {'don': [], 'con_nua': 0, 'so_don': 0, 'loi': True, 'chua_mo': False}
 	ls['loi'] = bool(pk_loi and not ls['don'])
-	ls['chua_mo'] = bool(not co_pk and not khach)
+	# Chưa nối Pancake thì đơn online chưa thành hoá đơn không đọc được: không có gì để hiện thì báo
+	# "chưa khả dụng" như trước v731, không nói khách chưa có đơn. Có hoá đơn thì vẫn hiện.
+	ls['chua_mo'] = bool(not co_pk and not ls['don'])
 	return ls
 
 

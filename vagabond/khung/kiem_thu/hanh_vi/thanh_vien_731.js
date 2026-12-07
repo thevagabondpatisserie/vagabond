@@ -83,6 +83,37 @@ function tieuDe(t) { return t.tim('don').querySelectorAll('.don').map(function (
     bang('bấm lại thì ra đơn', tieuDe(t).length, 21);
   });
 
+  await ca('Codex #673: Xem thêm mà máy chủ báo đọc lỗi (ok 1, don_loi) thì không coi là hết đơn: báo cho khách, nút còn để bấm lại, vị trí đọc tiếp giữ nguyên', async function () {
+    var dau = [];
+    for (var i = 1; i <= 20; i++) dau.push(don(i));
+    var lan = 0;
+    var t = await K.dungTrang({ san_sang: SS, toi: toi({ don: dau, don_con_nua: 1, so_don: 30 }), cap_vi_tv: { ok: 1, moi: [] },
+      don_them: function () { lan++; return lan === 1 ? { ok: 1, don: [], don_con_nua: 0, so_don: 0, don_loi: true } : { ok: 1, don: [don(21)], don_con_nua: 0 }; } }, '');
+    t.tim('don-xem-them').onclick(); await K.nghi(4);
+    bang('giữ 20 đơn', tieuDe(t).length, 20);
+    var nut = t.tim('don-xem-them');
+    dung('nút còn và bấm được', nut && !nut.disabled && chu(nut) === 'Xem thêm đơn cũ hơn');
+    nut.onclick(); await K.nghi(4);
+    bang('bấm lại thì ra đơn', tieuDe(t).length, 21);
+    bang('hai lượt đều đọc từ đơn thứ 21', t.cac('don_them').map(function (x) { return x.a.bat_dau; }), [20, 20]);
+  });
+
+  await ca('Codex #673: Mua lại khi bánh đã có sẵn trong giỏ: số lượng cộng thêm, màu của đơn mua lại nối sau các chiếc đang có (ô đầu để trống cho chiếc cũ giữ màu)', async function () {
+    var kho = { 'vgb-gio-v1': JSON.stringify({ luc: 1, gio: [{ id: 'BAWC00140', qty: 1, cm: 16, nguon: 'order', chiec: [{ id: 'c1', mau: 'MAU16-GOC' }] }] }) };
+    var d = don(1, { mon: [{ ma: 'BAWC00140', ten: 'Bánh nến thử, size 16cm', sl: 2 },
+      { ma: 'BATP00021', ten: 'Chọn bánh màu Đỏ, Size 16 cm', sl: 2, mau: ['Đỏ', 16] }] });
+    var t = await K.dungTrang({ san_sang: SS, toi: toi({ don: [d], so_don: 1 }), cap_vi_tv: { ok: 1, moi: [] } }, '');
+    t.g.sessionStorage = { getItem: function (k) { return kho[k] || null; }, setItem: function (k, v) { kho[k] = v; } };
+    t.tl.body.querySelectorAll('.mua-lai')[0].onclick();
+    var gio = JSON.parse(kho['vgb-gio-v1']).gio;
+    bang('một dòng, ba chiếc', gio.map(function (x) { return [x.id, x.qty]; }), [['BAWC00140', 3]]);
+    bang('màu nối sau chiếc cũ', gio[0].mau_co, { 16: ['', 'Đỏ', 'Đỏ'] });
+    bang('chiếc cũ giữ nguyên', gio[0].chiec, [{ id: 'c1', mau: 'MAU16-GOC' }]);
+    /* Mua lại lần nữa khi dòng còn màu chờ gắn: nối tiếp, không đè. */
+    t.tl.body.querySelectorAll('.mua-lai')[0].onclick();
+    bang('lần hai nối tiếp', JSON.parse(kho['vgb-gio-v1']).gio[0].mau_co, { 16: ['', 'Đỏ', 'Đỏ', 'Đỏ', 'Đỏ'] });
+  });
+
   await ca('chưa có đơn nào: câu rỗng không còn nói riêng đơn online', async function () {
     var t = await K.dungTrang({ san_sang: SS, toi: toi(), cap_vi_tv: { ok: 1, moi: [] } }, '');
     bang('câu rỗng', chu(t.tim('don')), 'Chưa có đơn nào để hiển thị.');
