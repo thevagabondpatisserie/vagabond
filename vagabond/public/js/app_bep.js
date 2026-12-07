@@ -85130,6 +85130,18 @@ function dxmCauGoiY(g) {
   return ra;
 }
 
+/* Codex #672 vòng 2 (loại 8): mọi trả lời chậm chỉ được vẽ khi người dùng còn
+   đứng đúng màn lúc gửi. Dấu gồm lượt của màn đề xuất (tăng ở mỗi lần vào màn
+   danh sách, lập mới, mở phiếu, mở nháp) và nấc đang ở đỉnh ngăn màn: rời màn,
+   lùi, về trang chủ hay lập phiếu khác đều làm dấu cũ hết hiệu lực. */
+function dxmDau(moi) {
+  if (moi) DXM.luot = (DXM.luot || 0) + 1;
+  return { l: DXM.luot || 0, top: S.stack[S.stack.length - 1], n: S.stack.length };
+}
+function dxmConDung(d) {
+  return !!d && d.l === (DXM.luot || 0) && S.stack[S.stack.length - 1] === d.top && S.stack.length === d.n;
+}
+
 async function dxmCai() {
   if (!DXM.cai) DXM.cai = await api('vagabond.de_xuat_mon.cai_dat', {});
   return DXM.cai;
@@ -85137,20 +85149,20 @@ async function dxmCai() {
 
 /* ---------------- danh sách ---------------- */
 async function scrDxMon() {
-  var lan = DXM.lanDs = (DXM.lanDs || 0) + 1, kq;
+  var lan = DXM.lanDs = (DXM.lanDs || 0) + 1, dau = dxmDau(true), kq;
   frame('Đề xuất món mới', '<div class="emp"><div class="e1">⏳</div><div class="e2">Đang đọc đề xuất...</div></div>');
   try {
     await dxmCai();
     kq = await api('vagabond.de_xuat_mon.danh_sach', { trang_thai: DXM.tt || null, nhom: DXM.nhom || null, ky: DXM.ky || null,
       tu: DXM.tu || null, den: DXM.den || null, tim: DXM.tim || '', trang: DXM.trang || 1 });
   } catch (e) {
-    if (lan !== DXM.lanDs) return;
+    if (lan !== DXM.lanDs || !dxmConDung(dau)) return;
     var bl = frame('Đề xuất món mới', '<div class="emp"><div class="e1">⚠️</div><div class="e2">' + h(errMsg(e)) + '</div>' +
       '<button class="btn gh" id="dxmLai" style="' + DXM_NUT + ';margin-top:12px">Thử lại</button></div>');
     var nl = bl.querySelector('#dxmLai'); if (nl) nl.onclick = function () { go(scrDxMon, true); };
     return;
   }
-  if (lan !== DXM.lanDs) return;
+  if (lan !== DXM.lanDs || !dxmConDung(dau)) return;
   DXM.ds = kq.ds || [];
   var demTt = Object.assign({}, kq.dem_tt || {}), demNhom = Object.assign({}, kq.dem_nhom || {});
   demTt.tat_ca = Object.keys(kq.dem_tt || {}).reduce(function (a, k) { return a + (kq.dem_tt[k] || 0); }, 0);
@@ -85207,6 +85219,7 @@ function dxmTrang() {
 }
 
 function dxmMoi() {
+  dxmDau(true);
   DXM.f = dxmTrang();
   DXM.goiY = null;
   go(function () { return scrDxmPhieu(''); });
@@ -85224,15 +85237,15 @@ function dxmGhepNhap(f, kp) {
    phiếu khác. Phiếu đã gửi thì đọc lại trạng thái và quyền hiện tại; còn sửa được
    mới ghép nháp. Trả lời muộn (người dùng đã sang màn khác) bị bỏ. */
 async function dxmNapLaiNhap(name, kp) {
-  var lan = DXM.lanNap = (DXM.lanNap || 0) + 1, r;
+  var lan = DXM.lanNap = (DXM.lanNap || 0) + 1, dau = dxmDau(true), r;
   frame('Đề xuất món mới', '<div class="emp"><div class="e1">⏳</div><div class="e2">Đang mở lại đề xuất...</div></div>');
   try { r = await api('vagabond.de_xuat_mon.chi_tiet', { name: name }); }
   catch (e) {
-    if (lan !== DXM.lanNap) return;
+    if (lan !== DXM.lanNap || !dxmConDung(dau)) return;
     toast(errMsg(e), 6000);
     return go(scrDxMon, true);
   }
-  if (lan !== DXM.lanNap) return;
+  if (lan !== DXM.lanNap || !dxmConDung(dau)) return;
   DXM.f = Object.assign({}, r, { gia_ban: r.gia_ban ? money(r.gia_ban) : '' });
   DXM.goiY = null;
   dxmKhoiPhuc = kp;
@@ -85240,9 +85253,11 @@ async function dxmNapLaiNhap(name, kp) {
 }
 
 async function dxmMo(name) {
+  var dau = dxmDau(true);
   busy(1);
   try { var r = await api('vagabond.de_xuat_mon.chi_tiet', { name: name }); busy(0); }
-  catch (e) { busy(0); return toast(errMsg(e), 6000); }
+  catch (e) { busy(0); if (dxmConDung(dau)) toast(errMsg(e), 6000); return; }
+  if (!dxmConDung(dau)) return;
   DXM.f = Object.assign({}, r, { gia_ban: r.gia_ban ? money(r.gia_ban) : '' });
   DXM.goiY = null;
   go(function () { return scrDxmPhieu(name); });
@@ -85365,7 +85380,9 @@ function scrDxmPhieu(name) {
   var q = f.quyen || {}, sua = !!q.sua, tieuDe = 'Đề xuất món mới';
   if (!DXM.cai) {
     frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div class="e2">Đang đọc nhóm món...</div></div>');
-    dxmCai().then(function () { scrDxmPhieu(name); }, function (e) {
+    var dauCai = dxmDau(false);
+    dxmCai().then(function () { if (dxmConDung(dauCai)) scrDxmPhieu(name); }, function (e) {
+      if (!dxmConDung(dauCai)) return;
       frame(tieuDe, '<div class="emp"><div class="e1">⚠️</div><div class="e2">' + h(errMsg(e)) + '</div></div>');
     });
     return;
@@ -85489,13 +85506,14 @@ function dxmChonNhomKt() {
     f.ma_du_kien = '';
     f.tien_to = null;
     scrDxmPhieu(f.name || '');
+    var dauNhom = dxmDau(false);
     api('vagabond.de_xuat_mon.ma_du_kien', { nhom: nhom }).then(function (r) {
-      if (DXM.f !== f || f.nhom !== nhom) return;
+      if (DXM.f !== f || f.nhom !== nhom || !dxmConDung(dauNhom)) return;
       var m = r || {};
       f.tien_to = m.tien_to || '';
       f.ma_du_kien = m.ma_du_kien || '';
       scrDxmPhieu(f.name || '');
-    }, function (e) { toast(errMsg(e)); });
+    }, function (e) { if (dxmConDung(dauNhom)) toast(errMsg(e)); });
   }, true);
 }
 

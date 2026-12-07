@@ -58,8 +58,14 @@ function appMoi(khoChung) {
   g.__api = function (m, a) {
     goi.push(m.replace('vagabond.', ''));
     if (m === 'vagabond.de_xuat_mon.cai_dat') return Promise.resolve({ nhom: ['Nhóm Giả', 'Nhóm Giả Hai'], la_duyet: 0 });
-    if (m === 'vagabond.de_xuat_mon.chi_tiet') return Promise.resolve(phieu());
+    if (m === 'vagabond.de_xuat_mon.chi_tiet') {
+      /* Máy chủ chậm: giữ trả lời tới khi ca gọi g.__nha(). */
+      if (g.__cham) return new Promise(function (ok) { g.__nha = function () { ok(phieu()); }; });
+      return Promise.resolve(phieu());
+    }
     if (m === 'vagabond.de_xuat_mon.danh_sach') return Promise.resolve({ ds: [], con_nua: 0, dem_tt: {}, dem_nhom: {}, la_duyet: 0 });
+    /* Trang chủ đọc vài danh sách: trả mảng rỗng cho các hàm đọc danh sách. */
+    if (m === 'frappe.client.get_list' || m === 'vagabond.ghim.lay' || m === 'vagabond.khung.ds.danh_ba') return Promise.resolve([]);
     return Promise.resolve({});
   };
   vm.createContext(g);
@@ -112,6 +118,36 @@ const NO_NEN = [];
     /* 3. Cùng bản nháp, nhưng phiếu đã được gửi lại ở máy khác (Chờ Kế toán): không ghép nháp. */
     MAY_CHU.tt = 'Chờ Kế toán';
     kq.da_gui = await moLai(kho);
+  }
+  /* 4. Codex #672 vòng 2: mở nháp phiếu Trả lại trên mạng chậm, chưa trả lời đã
+     quay lại lập đề xuất mới và gõ; trả lời cũ về sau không được đè phiếu mới. */
+  {
+    MAY_CHU.tt = 'Trả lại';
+    const kho = khoMoi();
+    const a = appMoi(kho);
+    a.chay('dxmMo')('DXM-GIA-0001'); await nghi();
+    a.chay('DXM.f.ten_mon = "Bánh Giả Nháp Cũ"; sdLuuNgay();');
+    const b = appMoi(kho);
+    const ds = b.chay('sdDs()');
+    b.g.__cham = true;
+    b.chay('sdMoLai')(ds[0].khoa); await nghi();
+    b.chay('back')(); await nghi();
+    b.chay('dxmMoi()'); await nghi();
+    b.chay('DXM.f.ten_mon = "Bánh Giả Mới Đang Gõ";');
+    const ve = b.chay('window.VE.length');
+    b.g.__nha(); await nghi(); await nghi();
+    kq.cham_moi = Object.assign({ ve_them: b.chay('window.VE.length') - ve }, doc(b));
+    /* 5. Mở phiếu từ danh sách trên mạng chậm rồi về trang chủ: không vẽ phiếu lên trang chủ. */
+    const c = appMoi(khoMoi());
+    c.g.__cham = true;
+    c.chay('go')(c.chay('scrHome')); await nghi();
+    c.chay('go')(c.chay('scrDxMon')); await nghi();
+    c.chay('dxmMo')('DXM-GIA-0001'); await nghi();
+    c.chay('back')(); await nghi();
+    const ve2 = c.chay('window.VE.length');
+    c.g.__nha(); await nghi(); await nghi();
+    kq.cham_roi = { ve_them: c.chay('window.VE.length') - ve2, co_phieu: !!c.chay('DXM.f'),
+      man: (c.chay('window.VE').slice(-1)[0] || '').split('|')[0], dinh_la_trang_chu: c.chay('S.stack[S.stack.length - 1] === scrHome') };
   }
   kq.no_nen = NO_NEN;
   process.stdout.write(JSON.stringify(kq));

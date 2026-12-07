@@ -138,3 +138,9 @@ def _mo_lai_nhap():
 	d = k["da_gui"]
 	la("phiếu đã gửi lại ở máy khác: không ghép nháp, giữ bản máy chủ, không sửa được",
 		(d["name"], d["tt"], d["ten"], d["sua"]), ("DXM-GIA-0001", "Chờ Kế toán", "Bánh Giả Trên Máy Chủ", False))
+	c = k["cham_moi"]
+	la("Codex #672 vòng 2: mở nháp trên mạng chậm rồi lập đề xuất mới: trả lời cũ không đè phiếu đang gõ, không vẽ lại",
+		(c["ve_them"], c["name"], c["ten"], c["tt"], c["sua"]), (0, "", "Bánh Giả Mới Đang Gõ", None, True))
+	r = k["cham_roi"]
+	la("Codex #672 vòng 2: mở phiếu trên mạng chậm rồi về trang chủ: không vẽ phiếu lên trang chủ, không đặt phiếu",
+		(r["ve_them"], r["co_phieu"], r["dinh_la_trang_chu"]), (0, False, True))
