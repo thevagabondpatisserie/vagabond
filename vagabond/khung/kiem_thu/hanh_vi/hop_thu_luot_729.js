@@ -1,0 +1,127 @@
+/* v729 Codex #671: chạy THẬT các hàm của 95-hop-thu.js trong node (không DOM thật, không mạng).
+ *   1. Màn máy tính dùng lại một khung cho nhiều hội thoại: bộ hẹn 15 giây và lời trả muộn của
+ *      hội thoại cũ không được vẽ đè hội thoại đang mở (htkHen, htkNapHt, htkNapLai).
+ *   2. Nháp thẻ Tạo đơn: rời thẻ (đổi thẻ, đổi hội thoại) thì lưu ngay trước khi nạp lại, kể cả khi
+ *      khung đã rời trang; hai lần lưu chồng nhau thì lần sau dùng mã nháp của lần trước.
+ *
+ *   node hop_thu_luot_729.js [đường 95-hop-thu.js]     in JSON kết quả
+ */
+'use strict';
+var fs = require('fs');
+var path = require('path');
+var vm = require('vm');
+var TEP = process.argv[2] || path.resolve(__dirname, '..', '..', '..', 'public', 'js', 'bep', '95-hop-thu.js');
+var src = fs.readFileSync(TEP, 'utf8');
+
+function cat(ten) {
+  var m = new RegExp('\\n(async )?function ' + ten + '\\(').exec(src);
+  /* Mã cũ chưa có hàm: hàm rỗng để ca đỏ ở phép so, không ném lỗi. */
+  if (!m) return 'function ' + ten + '() { return Promise.resolve(null); }\n';
+  return src.slice(m.index + 1, src.indexOf('\n}\n', m.index) + 3);
+}
+function khoiNhap() {
+  var i = src.indexOf('\nvar HTK_NHAP');
+  if (i < 0) return 'var HTK_NHAP = null;\n';
+  return src.slice(i + 1, src.indexOf('\n}\n', i) + 3);
+}
+
+var hen = [];
+var goi = [];
+var traLoi = {};      /* ht -> dữ liệu mo */
+var cho = [];         /* lời gọi api đang treo (để trả muộn) */
+var treo = false;
+
+function el(ten) {
+  return { ten: ten, isConnected: true, innerHTML: '', hkM: null,
+    querySelector: function () { return { onclick: null, isConnected: true }; }, querySelectorAll: function () { return []; } };
+}
+var ctx = {
+  console: console, Promise: Promise, JSON: JSON,
+  setTimeout: function (f, ms) { hen.push({ f: f, ms: ms }); return hen.length; },
+  clearTimeout: function (i) { if (hen[i - 1]) hen[i - 1].f = null; },
+  document: { hidden: false, querySelector: function () { return null; }, addEventListener: function () {} },
+  window: { addEventListener: function () {} },
+  HTK_M: 'm.', HTK_D: 'd.',
+  api: function (ten, a) {
+    goi.push([ten, JSON.parse(JSON.stringify(a || {}))]);
+    var kq = ten === 'm.mo' ? traLoi[a.ht] : ten === 'd.luu_nhap' ? { ma: a.ma || 'DHT-1', thieu: [] } : {};
+    if (treo) return new Promise(function (ok) { cho.push(function () { ok(kq); }); });
+    return Promise.resolve(kq);
+  },
+  toast: function () {}, h: function (x) { return String(x); }, htkLoi: function (e) { return String(e); },
+  htkRong: function () { return true; }, htkVeDaiTin: function (e) { (e.ve = e.ve || []).push(e.hkM.ht.name); },
+  htkVeSoan: function () {}, htkXuongDay: function () {}, htkODay: function () { return true; }, htkIc: function () { return ''; },
+  htkThongTin: function () { goi.push(['thong_tin']); return Promise.resolve(); },
+  htkTaoDon: function () { goi.push(['tao_don']); return Promise.resolve(); }
+};
+vm.createContext(ctx);
+vm.runInContext(khoiNhap() + ['htkHen', 'htkNapHt', 'htkNapLai', 'htkLuuNhap', 'htkVeKhach'].map(cat).join('\n') +
+  '\nthis.htkHen = htkHen; this.htkNapHt = htkNapHt; this.htkNapLai = htkNapLai; this.htkLuuNhap = htkLuuNhap; this.htkVeKhach = htkVeKhach;' +
+  '\nthis.datNhap = function (x) { HTK_NHAP = x; }; this.docNhap = function () { return HTK_NHAP; };', ctx);
+
+function mo(ten) { return { ht: { name: ten, ten_hien: ten }, tin: [{ name: ten + '-t1', trang_thai: 'Đã nhận' }], du_thao: [], cua_so: { mo: 1 }, gui_bat: 1 }; }
+traLoi.A = mo('A'); traLoi.B = mo('B');
+async function xa() { for (var i = 0; i < 5; i++) await new Promise(function (r) { setImmediate(r); }); }
+async function chayHen() {
+  var ds = hen.splice(0);
+  for (var i = 0; i < ds.length; i++) if (ds[i].f) { ds[i].f(); await xa(); }
+}
+
+(async function () {
+  var kq = {};
+  /* 1a. Mở A rồi chuyển sang B trên cùng khung: chạy bộ hẹn, khung phải giữ B. */
+  var c2 = el('c2'), chon = 'A';
+  var oA = { con: function () { return chon === 'A'; } };
+  await ctx.htkNapHt(c2, 'A', oA); await xa();
+  chon = 'B';
+  var oB = { con: function () { return chon === 'B'; } };
+  await ctx.htkNapHt(c2, 'B', oB); await xa();
+  traLoi.A = mo('A'); traLoi.A.tin.push({ name: 'A-t2', trang_thai: 'Đã nhận' });
+  traLoi.B = mo('B'); traLoi.B.tin.push({ name: 'B-t2', trang_thai: 'Đã nhận' });
+  c2.ve = [];
+  await chayHen(); await chayHen();
+  kq.ve_sau_khi_chuyen = c2.ve.slice();
+  kq.khung_giu_hoi_thoai_moi = c2.hkM.ht.name;
+  /* 1b. A -> B -> A: chỉ còn MỘT vòng hỏi lại cho mỗi nhịp. */
+  chon = 'A'; await ctx.htkNapHt(c2, 'A', oA); await xa();
+  goi = [];
+  await chayHen();
+  kq.so_lan_hoi_mot_nhip = goi.filter(function (g) { return g[0] === 'm.mo'; }).length;
+  /* 1b2. Đang hỏi lại A thì chuyển sang B: lời trả của lượt hỏi A tới sau không vẽ. */
+  chon = 'A'; await ctx.htkNapHt(c2, 'A', oA); await xa();
+  hen.splice(0, hen.length - 1);
+  treo = true;
+  var nhip = hen.splice(0)[0]; nhip.f(); await xa();
+  chon = 'B'; treo = false;
+  await ctx.htkNapHt(c2, 'B', oB); await xa();
+  c2.ve = [];
+  cho.splice(0).forEach(function (f) { f(); }); await xa();
+  kq.ve_khi_dang_hoi = c2.ve.slice();
+  /* 1c. Lời trả muộn của htkNapLai(A) tới khi khung đã sang B: không ghi đè. */
+  treo = true;
+  var p = ctx.htkNapLai(c2, 'A', oA);
+  chon = 'B'; treo = false;
+  await ctx.htkNapHt(c2, 'B', oB); await xa();
+  cho.splice(0).forEach(function (f) { f(); });
+  await p; await xa();
+  kq.tra_muon_khong_de = c2.hkM.ht.name;
+
+  /* 2a. Rời thẻ Tạo đơn khi khung đã rời trang: vẽ thẻ mới thì nháp đang chờ được lưu TRƯỚC. */
+  goi = [];
+  var S2 = { p: { ten: 'Chị Thử' }, ma: '' };
+  ctx.datNhap({ ht: 'A', S2: S2 });
+  await ctx.htkVeKhach(el('c3'), 'A', 0, {}); await xa();
+  kq.thu_tu_khi_roi_the = goi.map(function (g) { return g[0]; });
+  kq.con_nhap_cho = ctx.docNhap() ? 1 : 0;
+  /* 2b. Hai lần lưu chồng nhau: lần sau chờ lần trước, dùng mã nháp vừa có. */
+  goi = []; treo = true;
+  var S3 = { p: { ten: 'Anh Thử' }, ma: '' };
+  var l1 = ctx.htkLuuNhap('B', S3, 1), l2 = ctx.htkLuuNhap('B', S3, 1);
+  await xa(); treo = false;
+  cho.splice(0).forEach(function (f) { f(); });
+  var k1 = await l1; await xa();
+  cho.splice(0).forEach(function (f) { f(); });
+  var k2 = await l2;
+  kq.luu_noi_tiep = { ket_qua: [k1, k2], ma_gui: goi.filter(function (g) { return g[0] === 'd.luu_nhap'; }).map(function (g) { return g[1].ma; }) };
+  console.log(JSON.stringify(kq));
+})().catch(function (e) { console.log(JSON.stringify({ loi: String(e && e.stack || e) })); });

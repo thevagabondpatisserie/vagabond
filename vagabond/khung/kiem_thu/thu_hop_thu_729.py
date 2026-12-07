@@ -1,4 +1,4 @@
-"""v729 Hộp thư khách đa kênh (anh Việt duyệt bản vẽ 07/12/2026).
+"""v729 Chat tư vấn khách đa kênh (anh Việt duyệt bản vẽ 07/12/2026).
 
 Ca kiểm tầng khung:
   - phép thuần (hop_thu_thuan): chặn số tài khoản, cửa sổ nhắn, bộ lọc,
@@ -157,7 +157,7 @@ def _than_don():
 		"the": ["Quà tặng"], "loi_chuc": "Merry Christmas", "tai_quay": 0}
 	b = t.than_don_pancake(p, [{"variation_id": "U1", "quantity": 2}], "67", "DHT-00001", "Sales Thử", "Facebook",
 		cua_hang={"nhan": "Cửa hàng D1", "dia_chi": "1 Đường Mẫu"})
-	dung("dòng đầu là mã nháp", b["note"].splitlines()[0] == "Mã nháp hộp thư: DHT-00001")
+	dung("dòng đầu là mã nháp", b["note"].splitlines()[0] == "Mã nháp chat tư vấn: DHT-00001")
 	dung("ghi cửa hàng", "Cửa hàng làm và giao: Cửa hàng D1" in b["note"])
 	dung("thẻ trong ghi chú", "Thẻ: Quà tặng" in b["note"])
 	dung("không gửi tags", "tags" not in b)
@@ -166,9 +166,9 @@ def _than_don():
 	q = t.than_don_pancake(dict(p, tai_quay=1), [], "67", "DHT-2", cua_hang={"nhan": "Cửa hàng D1", "dia_chi": "1 Đường Mẫu"})
 	la("tại quầy: địa chỉ cửa hàng, không phí", (q["shipping_address"]["address"], q["shipping_fee"], q["received_at_shop"]), ("1 Đường Mẫu", 0, True))
 	dung("tại quầy ghi chú", "Nhận tại quầy: Cửa hàng D1" in q["note"])
-	ds = [{"id": "A", "display_id": "9001", "status": 6, "note": "Mã nháp hộp thư: DHT-00001"},
-		{"id": "B", "display_id": "9002", "status": 0, "note": "Mã nháp hộp thư: DHT-000011"},
-		{"id": "C", "display_id": "9003", "status": 1, "note": "x\nMã nháp hộp thư: DHT-00001\ny"}]
+	ds = [{"id": "A", "display_id": "9001", "status": 6, "note": "Mã nháp chat tư vấn: DHT-00001"},
+		{"id": "B", "display_id": "9002", "status": 0, "note": "Mã nháp chat tư vấn: DHT-000011"},
+		{"id": "C", "display_id": "9003", "status": 1, "note": "x\nMã nháp chat tư vấn: DHT-00001\ny"}]
 	la("tìm đúng đơn của nháp, bỏ đơn huỷ và mã gần giống", t.tim_don_cua_nhap(ds, "DHT-00001"), ("C", "9003"))
 	dung("câu QR không có số tài khoản", not t.so_tai_khoan_trong(t.cau_gui_qr("9003", 1639000, "https://order.thevagabondpatisserie.com/tt?m=ab12cd")))
 
@@ -180,7 +180,7 @@ class LoiTrung(Exception):
 
 
 class Kho:
-	"""Kho giả trong bộ nhớ cho ba doctype của hộp thư. Đủ phép lọc bằng, in,
+	"""Kho giả trong bộ nhớ cho ba doctype của Chat tư vấn khách. Đủ phép lọc bằng, in,
 	not in, !=, >= mà mã nghiệp vụ dùng."""
 
 	def __init__(self, cd=None):
@@ -252,6 +252,8 @@ class Kho:
 
 	def get_all(self, dtp, filters=None, fields=None, order_by=None, limit_page_length=None, pluck=None, **k):
 		ds = [Doi(r) for r in self.tim(dtp, filters)]
+		if order_by and order_by.startswith("luc desc"):
+			ds.sort(key=lambda r: r.get("luc") or dt.datetime.min, reverse=True)
 		if pluck:
 			return [r[pluck] for r in ds]
 		return ds[:limit_page_length] if limit_page_length else ds
@@ -479,3 +481,112 @@ def _tu_gui_hong():
 		r = kho.bang["Vagabond Tin Nhan"]["D1"]
 		la("kết quả tự gửi ok=%d" % ok, kq, ok)
 		la("trạng thái câu soạn ok=%d" % ok, (r["trang_thai"], r["khoa_gui"]), mong)
+
+
+@ca("v729 Codex #671: khách nhắn thêm TRONG lúc kênh đang nhận tin Sales gửi thì hội thoại vẫn Chưa trả lời, số chưa đọc và tin cuối của khách giữ nguyên")
+def _khach_nhan_trong_luc_gui():
+	kho = Kho(CD_BAT)
+	_ht_mo(kho)
+	moi = BAY_GIO + dt.timedelta(seconds=3)
+
+	def kenh(h, c):
+		# Cửa nhận (webhook) ghi tin mới của khách trong lúc mình chờ Meta trả lời.
+		kho.bang["Vagabond Hoi Thoai"]["HT-1"].update({"khach_nhan_cuoi": moi, "tin_cuoi": "Huỷ đơn giúp em", "tin_cuoi_luc": moi,
+			"tin_cuoi_chieu": "Vào", "cho_tra_loi": 1, "so_chua_doc": 1})
+		return "mid-1"
+	with Moi(kho) as hk, um.patch.object(hk, "_gui_kenh", kenh):
+		kq = hk.gui_trong_khoa("HT-1", "Dạ có ạ", "Sales", "s@x", "k1")
+	h = kho.bang["Vagabond Hoi Thoai"]["HT-1"]
+	la("gửi được", kq["ok"], 1)
+	la("tin khách mới vẫn chờ trả lời", (h["cho_tra_loi"], h["so_chua_doc"], h["tin_cuoi"], h["tin_cuoi_luc"]),
+		(1, 1, "Huỷ đơn giúp em", moi))
+	la("vẫn sang Tư vấn và nhận Sales", (h["giai_doan"], h["sales"]), ("Tư vấn", "s@x"))
+	# Mốc Meta ghi cho tin khách có thể SỚM hơn lúc mình bắt đầu gửi (khách gõ trước khi Sales bấm):
+	# chỉ mốc khách nhắn cuối đổi mới cho biết khách đã nhắn thêm.
+	som = BAY_GIO - dt.timedelta(seconds=2)
+	la("tin khách mốc sớm hơn lúc gửi vẫn giữ chờ", t.cap_sau_gui(BAY_GIO - dt.timedelta(hours=1), {"khach_nhan_cuoi": som,
+		"tin_cuoi_luc": som, "giai_doan": "Tư vấn", "sales": "a"}, "Dạ", BAY_GIO, "b"), {})
+	la("không có tin khách mới: xoá chờ như cũ", t.cap_sau_gui(BAY_GIO, {"khach_nhan_cuoi": BAY_GIO, "tin_cuoi_luc": BAY_GIO,
+		"giai_doan": "Tư vấn", "sales": "a"}, "Dạ", BAY_GIO, "b"), {"tin_cuoi": "Bạn: Dạ", "tin_cuoi_luc": BAY_GIO,
+		"tin_cuoi_chieu": "Ra", "cho_tra_loi": 0, "so_chua_doc": 0})
+
+
+@ca("v729 Codex #671: mất phản hồi sau khi gửi (hết giờ chờ) thì dòng Chưa rõ, GIỮ khoá: bấm lại cùng câu không gửi lần hai; tin vọng cùng câu chuyển thành Đã gửi")
+def _chua_ro():
+	kho = Kho(CD_BAT)
+	_ht_mo(kho)
+	lan = []
+
+	def kenh(h, c):
+		lan.append(c)
+		raise hk.LoiChuaRo(hk.CHU_CHUA_RO)
+	with Moi(kho) as hk, um.patch.object(hk, "_gui_kenh", kenh):
+		a = hk.gui_trong_khoa("HT-1", "Dạ có ạ", "Sales", "s@x", "k1")
+		b = hk.gui_trong_khoa("HT-1", "Dạ có ạ", "Sales", "s@x", "k1")
+		la("hai lần bấm, kênh chỉ được gọi một lần", (a["ok"], b["ok"], b.get("lap"), b.get("chua_ro"), len(lan)), (0, 0, 1, 1, 1))
+		r = kho.bang["Vagabond Tin Nhan"][a["tin"]]
+		la("dòng Chưa rõ giữ khoá", (r["trang_thai"], r["khoa_gui"]), ("Chưa rõ", "k1"))
+		hk._xac_nhan_chua_ro("HT-1", {"noi_dung": "Dạ có ạ"}, "facebook:mid-9")
+		la("tin vọng tới: Đã gửi, có mã tin", (r["trang_thai"], r["ma_tin"]), ("Đã gửi", "facebook:mid-9"))
+	from vagabond import hop_thu_tro_ly as tl
+
+	kho = Kho(CD_BAT)
+	_ht_mo(kho)
+	kho.bang["Vagabond Tin Nhan"]["D1"] = {"name": "D1", "hoi_thoai": "HT-1", "chieu": "Ra", "noi_dung": "Dạ ạ",
+		"trang_thai": "Chưa rõ", "khoa_gui": "k-1"}
+	with Moi(kho) as hk, um.patch.object(hk, "gui_trong_khoa", lambda *a: {"ok": 0, "tin": "D1", "chua_ro": 1}), \
+			um.patch.object(hk, "_tinh_du_thao", lambda ht: None):
+		tl._tu_gui("HT-1", "Dạ ạ", "k-1", "D1")
+	r = kho.bang["Vagabond Tin Nhan"]["D1"]
+	la("trợ lý tự gửi chưa rõ: KHÔNG trả về Chờ duyệt", (r["trang_thai"], r["khoa_gui"]), ("Chưa rõ", "k-1"))
+
+
+@ca("v729 Codex #671: trợ lý tự gửi mà khách đã nhắn thêm sau tin câu soạn trả lời thì KHÔNG gửi, câu soạn nằm Chờ duyệt")
+def _tu_gui_tin_moi():
+	from vagabond import hop_thu_tro_ly as tl
+
+	for them, mong_goi, mong_tt in ((0, 1, "Đã gửi"), (1, 0, "Chờ duyệt")):
+		kho = Kho(CD_BAT)
+		_ht_mo(kho)
+		kho.bang["Vagabond Tin Nhan"]["T1"] = {"name": "T1", "hoi_thoai": "HT-1", "chieu": "Vào", "noi_dung": "Giá Panettone?",
+			"luc": BAY_GIO - dt.timedelta(minutes=5), "trang_thai": "Đã nhận"}
+		kho.bang["Vagabond Tin Nhan"]["D1"] = {"name": "D1", "doctype": "Vagabond Tin Nhan", "hoi_thoai": "HT-1", "chieu": "Ra",
+			"noi_dung": "Dạ 780.000 đ ạ", "trang_thai": "Chờ duyệt", "tra_loi_tin": "T1", "luc": BAY_GIO - dt.timedelta(minutes=4)}
+		if them:
+			kho.bang["Vagabond Tin Nhan"]["T2"] = {"name": "T2", "hoi_thoai": "HT-1", "chieu": "Vào", "noi_dung": "Thôi huỷ đơn giúp em",
+				"luc": BAY_GIO - dt.timedelta(minutes=1), "trang_thai": "Đã nhận"}
+		goi = []
+		with Moi(kho) as hk, um.patch.object(hk, "_gui_kenh", lambda h, c: goi.append(c) or "x"):
+			tl._tu_gui("HT-1", "Dạ 780.000 đ ạ", "tl:D1", "D1", "T1")
+		la("khách nhắn thêm=%d: số lần gọi kênh" % them, len(goi), mong_goi)
+		la("khách nhắn thêm=%d: câu soạn" % them, kho.bang["Vagabond Tin Nhan"]["D1"]["trang_thai"], mong_tt)
+
+
+@ca("v729 Codex #671: nhận tại quầy thì phí giao về 0 ở MỘT nơi chuẩn hoá: tổng màn hình, nháp và đơn Pancake bằng nhau")
+def _phi_tai_quay():
+	d = {"ten": "Chị Thử", "sdt": "0900000123", "mon": [{"ma": "M1", "sl": 1}], "tai_quay": 1, "phi_giao": 62000,
+		"mien_phi": 1, "thanh_toan": "chuyen_khoan", "sales": "s@x", "cua_hang": "D1"}
+	p, loi = t.chuan_nhap(d, {"M1"}, {"s@x"}, {"D1"})
+	la("phí về 0", (p["phi_giao"], p["mien_phi"]), (0, 0))
+	mon = [{"ma": "M1", "sl": 1, "gia": 780000}]
+	la("tổng màn hình", t.tinh_tong(mon, p["phi_giao"], p["mien_phi"], p["giam"], 0)["tong"], 780000)
+	d["tai_quay"] = 0
+	p2, _ = t.chuan_nhap(d, {"M1"}, {"s@x"}, {"D1"})
+	la("giao tận nơi giữ phí", p2["phi_giao"], 62000)
+
+
+@ca("v729 Codex #671 (chạy thật 95-hop-thu.js trong node): đổi hội thoại trên màn máy tính thì bộ hẹn và lời trả muộn của hội thoại cũ không vẽ đè; rời thẻ Tạo đơn thì nháp lưu ngay trước khi nạp lại; hai lần lưu nối tiếp dùng đúng mã nháp")
+def _luot_man_may():
+	import os
+	import subprocess
+
+	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "hop_thu_luot_729.js")
+	r = subprocess.run(["node", tep], capture_output=True, timeout=60)
+	la("node chạy được", r.returncode, 0)
+	k = json.loads(r.stdout.decode("utf-8") or "{}")
+	la("sau khi chuyển sang B chỉ vẽ B", k.get("ve_sau_khi_chuyen"), ["B"])
+	la("A, B rồi A: mỗi nhịp chỉ một lần hỏi lại", k.get("so_lan_hoi_mot_nhip"), 1)
+	la("đang hỏi lại A thì chuyển B: lời trả của A không vẽ", k.get("ve_khi_dang_hoi"), [])
+	la("lời trả muộn của A không đè B", k.get("tra_muon_khong_de"), "B")
+	la("rời thẻ: lưu nháp trước khi vẽ thẻ mới", (k.get("thu_tu_khi_roi_the"), k.get("con_nhap_cho")), (["d.luu_nhap", "thong_tin"], 0))
+	la("lưu nối tiếp: lần sau dùng mã nháp lần trước", k.get("luu_noi_tiep"), {"ket_qua": [True, True], "ma_gui": ["", "DHT-1"]})

@@ -367,7 +367,7 @@ def webhook(**_ts):
 	except Exception:
 		frappe.db.rollback()
 		frappe.log_error(title="Vagabond: WhatsApp xử lý sự kiện", message=frappe.get_traceback())
-	# v729 Hộp thư khách: ghi tin khách nhắn vào hội thoại. Giao dịch riêng, sau
+	# v729 Chat tư vấn khách: ghi tin khách nhắn vào hội thoại. Giao dịch riêng, sau
 	# khi phần Ngừng nhận ưu đãi đã lưu: lỗi ở đây không làm mất việc gỡ đồng ý.
 	try:
 		from vagabond import hop_thu_khach
@@ -376,5 +376,5 @@ def webhook(**_ts):
 		frappe.db.commit()
 	except Exception:
 		frappe.db.rollback()
-		frappe.log_error(title="Hộp thư khách: xử lý tin WhatsApp", message=frappe.get_traceback())
+		frappe.log_error(title="Chat tư vấn khách: xử lý tin WhatsApp", message=frappe.get_traceback())
 	return Response("ok", mimetype="text/plain")

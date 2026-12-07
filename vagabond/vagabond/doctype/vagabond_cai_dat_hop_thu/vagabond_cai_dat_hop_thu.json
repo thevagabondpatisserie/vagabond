@@ -8,7 +8,7 @@
  "modified": "2026-12-07 14:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
- "description": "Cài đặt Hộp thư khách: kênh nhận và gửi tin, khoá Meta, chế độ trợ lý trả lời khách.",
+ "description": "Cài đặt Chat tư vấn khách: kênh nhận và gửi tin, khoá Meta, chế độ trợ lý trả lời khách.",
  "permissions": [
   {
    "role": "System Manager",
@@ -55,7 +55,7 @@
   {
    "fieldname": "bat",
    "fieldtype": "Check",
-   "label": "Bật Hộp thư khách",
+   "label": "Bật Chat tư vấn khách",
    "description": "Tắt thì hệ thống không ghi tin mới từ các kênh."
   },
   {

@@ -1,4 +1,4 @@
-"""Hội thoại của khách trên Facebook, Instagram, Zalo OA, WhatsApp (Hộp thư khách) (v729)."""
+"""Hội thoại của khách trên Facebook, Instagram, Zalo OA, WhatsApp (Chat tư vấn khách) (v729)."""
 from frappe.model.document import Document
 
 

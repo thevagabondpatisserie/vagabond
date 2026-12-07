@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v729 Hộp thư khách đa kênh: phần chạm hệ (nhận tin, gửi tin, danh sách).
+"""v729 Chat tư vấn khách đa kênh: phần chạm hệ (nhận tin, gửi tin, danh sách).
 
 Đọc hop_thu_thuan.py trước: luật cửa sổ nhắn, chặn số tài khoản, ba chế độ
 trợ lý đều nằm ở đó. Tệp này chỉ ghi, đọc và gọi mạng.
@@ -12,7 +12,7 @@ trợ lý đều nằm ở đó. Tệp này chỉ ghi, đọc và gọi mạng.
 kiểm cửa sổ, khoá chống gửi hai lần) -> API chính thức của kênh.
 
 Mọi kênh mặc định TẮT. Quản trị hệ thống bật từng kênh nhận, từng kênh gửi ở
-Cài đặt Hộp thư khách, sau khi thử thật trên Trang (anh Việt: giữ Pancake qua
+Cài đặt Chat tư vấn khách, sau khi thử thật trên Trang (anh Việt: giữ Pancake qua
 Noel, chặng 1 chỉ đọc song song).
 
 Dữ liệu chat là dữ liệu cá nhân của khách: chỉ vai Sales, quản lý cửa hàng
@@ -49,7 +49,7 @@ def _co(vai):
 
 def _kiem():
 	if not _co(VAI_XEM):
-		frappe.throw("Tài khoản của bạn chưa được mở Hộp thư khách. Báo quản trị hệ thống cấp vai Sales.",
+		frappe.throw("Tài khoản của bạn chưa được mở Chat tư vấn khách. Báo quản trị hệ thống cấp vai Sales.",
 			frappe.PermissionError)
 
 
@@ -141,6 +141,17 @@ def _la_vong_cua_minh(ht, tin):
 		"noi_dung": tin["noi_dung"], "luc": [">=", now_datetime() - timedelta(minutes=10)]}))
 
 
+def _xac_nhan_chua_ro(ht, tin, ma_tin):
+	"""Tin vọng của Trang trùng câu đang Chưa rõ: kênh đã gửi thật, ghi Đã gửi."""
+	from datetime import timedelta
+
+	r = frappe.get_all(DT_TIN, filters={"hoi_thoai": ht, "chieu": "Ra", "trang_thai": "Chưa rõ",
+		"noi_dung": tin["noi_dung"], "luc": [">=", now_datetime() - timedelta(minutes=10)]},
+		fields=["name"], order_by="luc desc", limit_page_length=1)
+	if r:
+		frappe.db.set_value(DT_TIN, r[0].name, {"trang_thai": "Đã gửi", "loi": "", "ma_tin": ma_tin})
+
+
 def ghi_tin(tin):
 	"""Ghi một tin từ kênh vào sổ. Trả tên tin vừa ghi, hoặc "" (kênh tắt, tin
 	trùng, tin vọng của chính mình). Gọi trong giao dịch của cửa nhận."""
@@ -151,7 +162,10 @@ def ghi_tin(tin):
 	if frappe.db.exists(DT_TIN, {"ma_tin": ma_tin}):
 		return ""
 	ht, moi = _hoi_thoai_cua(tin)
-	if not ht or _la_vong_cua_minh(ht, tin):
+	if not ht:
+		return ""
+	if _la_vong_cua_minh(ht, tin):
+		_xac_nhan_chua_ro(ht, tin, ma_tin)
 		return ""
 	luc = _luc(tin.get("luc_ms"))
 	vao = tin["chieu"] == "Vào"
@@ -273,7 +287,7 @@ def meta(**_ts):
 		frappe.db.commit()
 	except Exception:
 		frappe.db.rollback()
-		frappe.log_error(title="Hộp thư khách: xử lý sự kiện Meta", message=frappe.get_traceback())
+		frappe.log_error(title="Chat tư vấn khách: xử lý sự kiện Meta", message=frappe.get_traceback())
 	return _tra("ok")
 
 
@@ -315,7 +329,7 @@ def lay_ten(ht):
 			ten = d.get("display_name") or ""
 			anh = (d.get("avatars") or {}).get("240") or d.get("avatar") or ""
 	except Exception:
-		frappe.log_error(title="Hộp thư khách: chưa lấy được tên khách", message=frappe.get_traceback())
+		frappe.log_error(title="Chat tư vấn khách: chưa lấy được tên khách", message=frappe.get_traceback())
 		return
 	cap = {}
 	if ten:
@@ -333,7 +347,16 @@ def lay_ten(ht):
 # ---------------------------------------------------------------- gọi kênh
 
 class LoiGui(Exception):
-	pass
+	"""Kênh TỪ CHỐI tin: chắc chắn chưa tới khách, bấm lại gửi được."""
+
+
+class LoiChuaRo(LoiGui):
+	"""Mất phản hồi SAU khi yêu cầu đã đi (hết giờ chờ, lỗi đọc trả lời): kênh có
+	thể đã gửi cho khách. Giữ khoá gửi, không cho gửi lại cùng câu (Codex #671)."""
+
+
+CHU_CHUA_RO = ("Chưa biết khách đã nhận tin chưa (mất phản hồi từ kênh). Xem tin trên Messenger, Zalo hoặc "
+	"Pancake; khách chưa nhận thì sửa câu rồi gửi lại.")
 
 
 def _token_trang():
@@ -355,10 +378,18 @@ def _graph(phuong_thuc, duong, tok, params=None, than=None):
 	p["access_token"] = tok
 	try:
 		r = requests.request(phuong_thuc, "%s/%s" % (mxh.GRAPH, duong), params=p, json=than, timeout=20)
-		j = r.json() if r.content else {}
-	except Exception:
-		frappe.log_error(title="Hộp thư khách: lỗi mạng khi gọi Meta", message=giau_khoa(frappe.get_traceback()))
+	except requests.exceptions.ConnectTimeout:
+		# Chưa nối được tới Meta: yêu cầu chưa đi, chắc chắn chưa gửi.
 		raise LoiGui("Chưa gọi được Meta (mất kết nối). Bấm gửi lại sau ít phút.")
+	except Exception:
+		frappe.log_error(title="Chat tư vấn khách: lỗi mạng khi gọi Meta", message=giau_khoa(frappe.get_traceback()))
+		raise LoiChuaRo(CHU_CHUA_RO)
+	try:
+		j = r.json() if r.content else {}
+	except ValueError:
+		if r.status_code < 400:
+			raise LoiChuaRo(CHU_CHUA_RO)
+		j = {}
 	if r.status_code >= 400 or (isinstance(j, dict) and j.get("error")):
 		raise LoiGui(mxh.loi_de_hieu("Facebook", j))
 	return j if isinstance(j, dict) else {}
@@ -393,6 +424,8 @@ def _gui_kenh(h, chu):
 		from vagabond import zalo_oa
 
 		ok, loi, j = zalo_oa._post("message/cs", {"recipient": {"user_id": h.ma_khach_kenh}, "message": {"text": chu}})
+		if not ok and loi == "Không gọi được Zalo":
+			raise LoiChuaRo(CHU_CHUA_RO)
 		if not ok:
 			raise LoiGui("Zalo chưa nhận tin: %s" % (loi or "lỗi không rõ"))
 		return str(((j or {}).get("data") or {}).get("message_id") or "")
@@ -406,6 +439,9 @@ def _gui_kenh(h, chu):
 			raise LoiGui("Chưa điền Phone Number ID hoặc token WhatsApp trong Cài đặt lõi và API.")
 		ma, j = whatsapp._goi("POST", "%s/messages" % phone_id, tok, {"messaging_product": "whatsapp",
 			"to": whatsapp.chi_so(h.ma_khach_kenh), "type": "text", "text": {"body": chu}})
+		if not ma:
+			# whatsapp._goi trả 0 khi lỗi mạng: không biết Meta đã nhận chưa.
+			raise LoiChuaRo(CHU_CHUA_RO)
 		if ma not in (200, 201) or (j or {}).get("error"):
 			raise LoiGui("WhatsApp chưa nhận tin: %s" % (((j or {}).get("error") or {}).get("message") or "lỗi không rõ"))
 		return str((((j or {}).get("messages") or [{}])[0]).get("id") or "")
@@ -428,7 +464,7 @@ def kiem_truoc_gui(h, chu, c, bay_gio):
 			"thanh toán của đơn thay cho số tài khoản." % so)
 	if not gui_bat(c, h.kenh):
 		return ("Kênh %s chưa bật trả lời từ hệ thống (đang chạy song song với Pancake). Trả lời trên Pancake, "
-			"hoặc nhờ quản trị hệ thống bật ở Cài đặt Hộp thư khách." % t.TEN_KENH[h.kenh])
+			"hoặc nhờ quản trị hệ thống bật ở Cài đặt Chat tư vấn khách." % t.TEN_KENH[h.kenh])
 	cs = t.cua_so(h.kenh, _giay(h.khach_nhan_cuoi), _giay(bay_gio))
 	if not cs["mo"]:
 		return ("Đã quá thời gian được nhắn của %s (khách nhắn lần cuối quá %d giờ). Gọi điện hoặc nhắn Zalo cho khách."
@@ -436,14 +472,25 @@ def kiem_truoc_gui(h, chu, c, bay_gio):
 	return ""
 
 
-def gui_trong_khoa(ht, chu, nguon, nguoi, khoa_gui, du_thao=None):
+def _tin_khach_cuoi(ht):
+	r = frappe.get_all(DT_TIN, filters={"hoi_thoai": ht, "chieu": "Vào"}, fields=["name"],
+		order_by="luc desc, creation desc", limit_page_length=1)
+	return r[0].name if r else ""
+
+
+def gui_trong_khoa(ht, chu, nguon, nguoi, khoa_gui, du_thao=None, tin_khach_cuoi=None):
 	"""Gửi một tin. Khoá hội thoại, ghi dòng Đang gửi và commit TRƯỚC khi gọi
 	kênh: bấm hai lần (cùng khoa_gui) thì lần sau trả dòng đã có, không gửi lại.
-	Trả dict {ok, tin, loi}."""
+	tin_khach_cuoi (trợ lý tự gửi): tin khách mà câu soạn trả lời; khách đã nhắn
+	thêm thì KHÔNG gửi, câu soạn nằm lại chờ Sales (Codex #671).
+	Trả dict {ok, tin, loi, chua_ro, bo_qua}."""
 	frappe.db.sql("select name from `tab%s` where name = %%s for update" % DT_HT, ht)
 	h = frappe.db.get_value(DT_HT, ht, "*", as_dict=True)
 	if not h:
 		frappe.throw("Không tìm thấy hội thoại.")
+	if tin_khach_cuoi and _tin_khach_cuoi(ht) != tin_khach_cuoi:
+		return {"ok": 0, "tin": du_thao or "", "bo_qua": 1,
+			"loi": "Khách vừa nhắn thêm sau câu trợ lý soạn: câu soạn chờ Sales duyệt."}
 	if khoa_gui:
 		cu = frappe.db.get_value(DT_TIN, {"hoi_thoai": ht, "khoa_gui": khoa_gui}, ["name", "trang_thai", "loi"], as_dict=True)
 		if cu and cu.trang_thai == "Lỗi":
@@ -452,7 +499,9 @@ def gui_trong_khoa(ht, chu, nguon, nguoi, khoa_gui, du_thao=None):
 			frappe.db.set_value(DT_TIN, cu.name, "khoa_gui", "")
 		elif cu:
 			return {"ok": 1 if cu.trang_thai == "Đã gửi" else 0, "tin": cu.name, "lap": 1,
-				"loi": "" if cu.trang_thai == "Đã gửi" else "Tin trước đang gửi, chờ vài giây rồi mở lại hội thoại."}
+				"chua_ro": 1 if cu.trang_thai == "Chưa rõ" else 0,
+				"loi": "" if cu.trang_thai == "Đã gửi" else CHU_CHUA_RO if cu.trang_thai == "Chưa rõ"
+					else "Tin trước đang gửi, chờ vài giây rồi mở lại hội thoại."}
 	c = cd()
 	bay_gio = now_datetime()
 	chan = kiem_truoc_gui(h, chu, c, bay_gio)
@@ -476,6 +525,12 @@ def gui_trong_khoa(ht, chu, nguon, nguoi, khoa_gui, du_thao=None):
 	frappe.db.commit()
 	try:
 		ma = _gui_kenh(h, chu)
+	except LoiChuaRo as e:
+		# Giữ khoa_gui: bấm lại cùng câu trả lời Chưa rõ, không gửi lần hai. Tin vọng
+		# của Trang (cùng câu) tới sau sẽ chuyển dòng này thành Đã gửi.
+		frappe.db.set_value(DT_TIN, d.name, {"trang_thai": "Chưa rõ", "loi": str(e)[:500]})
+		frappe.db.commit()
+		return {"ok": 0, "tin": d.name, "loi": str(e), "chua_ro": 1}
 	except LoiGui as e:
 		frappe.db.set_value(DT_TIN, d.name, {"trang_thai": "Lỗi", "loi": str(e)[:500]})
 		frappe.db.commit()
@@ -484,13 +539,13 @@ def gui_trong_khoa(ht, chu, nguon, nguoi, khoa_gui, du_thao=None):
 	if ma and not frappe.db.exists(DT_TIN, {"ma_tin": "%s:%s" % (h.kenh, ma)}):
 		cap["ma_tin"] = "%s:%s" % (h.kenh, ma)
 	frappe.db.set_value(DT_TIN, d.name, cap)
-	ht_cap = {"tin_cuoi": t.xem_truoc("Ra", chu), "tin_cuoi_luc": bay_gio, "tin_cuoi_chieu": "Ra",
-		"cho_tra_loi": 0, "so_chua_doc": 0}
-	if h.giai_doan == "Mới hỏi":
-		ht_cap["giai_doan"] = "Tư vấn"
-	if not h.sales and nguoi and nguoi != "Guest":
-		ht_cap["sales"] = nguoi
-	frappe.db.set_value(DT_HT, ht, ht_cap, update_modified=True)
+	# Khoá và đọc lại hội thoại SAU lời gọi kênh: khách có thể đã nhắn thêm trong
+	# lúc chờ (commit trước khi gọi kênh đã nhả khoá).
+	frappe.db.sql("select name from `tab%s` where name = %%s for update" % DT_HT, ht)
+	h2 = frappe.db.get_value(DT_HT, ht, ["khach_nhan_cuoi", "tin_cuoi_luc", "giai_doan", "sales"], as_dict=True) or {}
+	ht_cap = t.cap_sau_gui(h.khach_nhan_cuoi, h2, chu, bay_gio, nguoi)
+	if ht_cap:
+		frappe.db.set_value(DT_HT, ht, ht_cap, update_modified=True)
 	_tinh_du_thao(ht)
 	frappe.db.commit()
 	frappe.publish_realtime(SU_KIEN, {"ht": ht})
@@ -545,7 +600,7 @@ COT_DS = ("name", "kenh", "ten_hien", "ten_kenh_khach", "anh_dai_dien", "khach",
 
 @frappe.whitelist()
 def danh_sach(tt="", kenh="", so_ngay=1, tim="", bat_dau=0, giai_doan=""):
-	"""Màn Hộp thư khách: dòng hội thoại kèm số đếm từng chip trên ĐỦ bộ lọc."""
+	"""Màn Chat tư vấn khách: dòng hội thoại kèm số đếm từng chip trên ĐỦ bộ lọc."""
 	_kiem()
 	bay_gio = now_datetime()
 	bg = _sql_luc(bay_gio)
@@ -595,7 +650,7 @@ def danh_sach(tt="", kenh="", so_ngay=1, tim="", bat_dau=0, giai_doan=""):
 
 @frappe.whitelist()
 def dem():
-	"""Số trên ô Hộp thư khách ở trang chủ: hội thoại chưa trả lời. Hộp thư chưa
+	"""Số trên ô Chat tư vấn khách ở trang chủ: hội thoại chưa trả lời. Chat tư vấn chưa
 	bật hoặc người không có vai Sales thì 0, không báo lỗi trên trang chủ."""
 	if not _co(VAI_XEM) or not cint(cd().get("bat")):
 		return {"so": 0}

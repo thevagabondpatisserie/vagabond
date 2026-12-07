@@ -43,7 +43,7 @@ DAI_TU = re.compile(r"(?<![A-Za-zÀ-ỹ0-9._])[Ee]m(?![A-Za-zÀ-ỹ_])")
 
 CHUA_TEP_PY = {"mau_chuan.py"}
 # v729: LUAT_SALES_GUI_KHACH (hop_thu_tro_ly.py) là lời dặn trợ lý soạn câu SALES
-# GỬI KHÁCH trong Hộp thư khách; tiệm tự xưng "em" với khách là đúng phép,
+# GỬI KHÁCH trong Chat tư vấn khách; tiệm tự xưng "em" với khách là đúng phép,
 # không phải hệ thống xưng với người dùng.
 CHUA_HANG = ("LOI_NHAN_MAU", "LOI_NHAN_HD_MAU", "LUAT_SALES_GUI_KHACH")
 

@@ -8,7 +8,7 @@
  "modified": "2026-12-07 14:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
- "description": "Hội thoại của khách trên Facebook, Instagram, Zalo OA, WhatsApp (Hộp thư khách). Hệ thống ghi từ sự kiện của kênh.",
+ "description": "Hội thoại của khách trên Facebook, Instagram, Zalo OA, WhatsApp (Chat tư vấn khách). Hệ thống ghi từ sự kiện của kênh.",
  "permissions": [
   {
    "role": "Sales User",

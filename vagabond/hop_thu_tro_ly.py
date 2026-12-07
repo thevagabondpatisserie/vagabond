@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v729 Trợ lý soạn câu trả lời khách trong Hộp thư khách.
+"""v729 Trợ lý soạn câu trả lời khách trong Chat tư vấn khách.
 
 Dùng chung khoá API và tên mô hình của Trợ lý trong app (Cài đặt, mục Trợ lý),
 không thêm khoá mới. Mỗi tin khách mới, việc nền `soan` đọc 20 tin gần nhất,
@@ -76,7 +76,7 @@ def _goi(c_goc, he_thong, nguoi):
 
 def _dem_hom_nay():
 	return frappe.db.count(hop_thu.DT_TIN, {"nguon": "Trợ lý", "luc": [">=", now_datetime().strftime("%Y-%m-%d 00:00:00")],
-		"trang_thai": ["in", ["Chờ duyệt", "Đã gửi", "Đã bỏ", "Lỗi", "Đang gửi"]]})
+		"trang_thai": ["in", ["Chờ duyệt", "Đã gửi", "Đã bỏ", "Lỗi", "Đang gửi", "Chưa rõ"]]})
 
 
 def soan(ht, ep=0):
@@ -92,7 +92,7 @@ def soan(ht, ep=0):
 	if not h or not (cint(h.cho_tra_loi) or cint(ep)):
 		return ""
 	tin = frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": ht, "chieu": ["!=", "Nội bộ"],
-		"trang_thai": ["not in", ["Chờ duyệt", "Đã bỏ", "Lỗi"]]}, fields=["chieu", "noi_dung", "luc"],
+		"trang_thai": ["not in", ["Chờ duyệt", "Đã bỏ", "Lỗi"]]}, fields=["name", "chieu", "noi_dung", "luc"],
 		order_by="luc desc", limit_page_length=SO_TIN)
 	tin = list(reversed(tin))
 	vao = [x for x in tin if x.chieu == "Vào"]
@@ -112,19 +112,19 @@ def soan(ht, ep=0):
 	try:
 		kq = t.doc_tra_loi_tro_ly(_goi(cfg(), he_thong, hoi))
 	except Exception:
-		frappe.log_error(title="Hộp thư khách: trợ lý chưa soạn được", message=frappe.get_traceback())
+		frappe.log_error(title="Chat tư vấn khách: trợ lý chưa soạn được", message=frappe.get_traceback())
 		return ""
 	tra_loi = kq["tra_loi"]
 	if not tra_loi:
 		return ""
 	if t.so_tai_khoan_trong(tra_loi):
 		# Luật cứng: câu có số tài khoản thì bỏ hẳn, không cho Sales bấm gửi nhầm.
-		frappe.log_error(title="Hộp thư khách: trợ lý soạn câu có số tài khoản, đã bỏ", message=ht)
+		frappe.log_error(title="Chat tư vấn khách: trợ lý soạn câu có số tài khoản, đã bỏ", message=ht)
 		return ""
 	nhom = t.nhom_quan_trong(vao[-1].noi_dung, tra_loi)
 	d = frappe.get_doc({"doctype": hop_thu.DT_TIN, "hoi_thoai": ht, "chieu": "Ra", "loai": "Chữ", "noi_dung": tra_loi,
 		"ma_tin": "soan:" + secrets.token_hex(10), "luc": bay_gio, "nguon": "Trợ lý", "trang_thai": "Chờ duyệt",
-		"dua_tren": kq["dua_tren"] or "Sổ tay trả lời khách, bảng giá", "nhom": ",".join(nhom)})
+		"dua_tren": kq["dua_tren"] or "Sổ tay trả lời khách, bảng giá", "nhom": ",".join(nhom), "tra_loi_tin": vao[-1].name})
 	d.insert(ignore_permissions=True)
 	frappe.db.set_value(hop_thu.DT_HT, ht, "co_du_thao", 1, update_modified=False)
 	frappe.db.commit()
@@ -134,20 +134,22 @@ def soan(ht, ep=0):
 		hop_thu.doc_ds(c.get("quan_trong"), t.QUAN_TRONG_MAC_DINH), kq["can_nguoi"], kq["chu_de"],
 		t.trong_gio(bay_gio.strftime("%H:%M"), c.get("gio_tu") or t.GIO_LAM_MAC_DINH[0], c.get("gio_den") or t.GIO_LAM_MAC_DINH[1]))
 	if quyet == "tu_gui":
-		_tu_gui(ht, tra_loi, "tl:" + d.name, d.name)
+		_tu_gui(ht, tra_loi, "tl:" + d.name, d.name, vao[-1].name)
 	elif quyet == "hen":
 		_gui_cau_hen(ht, c, bay_gio)
 	return d.name
 
 
-def _tu_gui(ht, chu, khoa, du_thao=None):
+def _tu_gui(ht, chu, khoa, du_thao=None, tin_khach=None):
+	"""tin_khach: tin khách mà câu soạn trả lời. Cửa gửi kiểm lại trong khoá hội
+	thoại: khách đã nhắn thêm (có khi là huỷ đơn, khiếu nại) thì không tự gửi."""
 	try:
-		kq = hop_thu.gui_trong_khoa(ht, chu, "Trợ lý" if du_thao else "Hệ thống", None, khoa, du_thao)
+		kq = hop_thu.gui_trong_khoa(ht, chu, "Trợ lý" if du_thao else "Hệ thống", None, khoa, du_thao, tin_khach)
 	except frappe.ValidationError:
 		# Bị chặn ở cửa gửi (kênh chưa bật, hết giờ nhắn): câu soạn nằm lại chờ Sales.
 		frappe.db.rollback()
 		return 0
-	if not kq.get("ok") and du_thao:
+	if not kq.get("ok") and du_thao and not kq.get("bo_qua") and not kq.get("chua_ro"):
 		# Kênh từ chối khi tự gửi: trả câu về hàng chờ duyệt để Sales thấy và gửi tay.
 		frappe.db.set_value(hop_thu.DT_TIN, du_thao, {"trang_thai": "Chờ duyệt", "khoa_gui": ""})
 		hop_thu._tinh_du_thao(ht)

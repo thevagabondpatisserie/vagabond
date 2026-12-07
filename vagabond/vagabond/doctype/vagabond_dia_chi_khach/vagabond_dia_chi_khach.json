@@ -8,7 +8,7 @@
  "modified": "2026-12-07 14:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
- "description": "Sổ địa chỉ của khách: tên gợi nhớ, người nhận và số điện thoại riêng, địa chỉ mặc định. Dùng ở thẻ Tạo đơn của Hộp thư khách.",
+ "description": "Sổ địa chỉ của khách: tên gợi nhớ, người nhận và số điện thoại riêng, địa chỉ mặc định. Dùng ở thẻ Tạo đơn của Chat tư vấn khách.",
  "permissions": [
   {
    "role": "Sales User",

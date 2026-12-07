@@ -5,10 +5,10 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Tin Nhan",
- "modified": "2026-12-07 14:00:00.000000",
+ "modified": "2026-12-07 14:30:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
- "description": "Từng tin nhắn của một hội thoại trong Hộp thư khách: tin khách gửi, tin tiệm trả lời, câu trợ lý soạn, ghi chú nội bộ của Sales.",
+ "description": "Từng tin nhắn của một hội thoại trong Chat tư vấn khách: tin khách gửi, tin tiệm trả lời, câu trợ lý soạn, ghi chú nội bộ của Sales.",
  "permissions": [
   {
    "role": "Sales User",
@@ -50,6 +50,7 @@
   "loi",
   "dua_tren",
   "nhom",
+  "tra_loi_tin",
   "khoa_gui"
  ],
  "fields": [
@@ -129,7 +130,7 @@
    "fieldname": "trang_thai",
    "fieldtype": "Select",
    "label": "Trạng thái",
-   "options": "Đã nhận\nĐã gửi\nĐang gửi\nChờ duyệt\nLỗi\nĐã bỏ",
+   "options": "Đã nhận\nĐã gửi\nĐang gửi\nChờ duyệt\nLỗi\nĐã bỏ\nChưa rõ",
    "read_only": 1,
    "in_list_view": 1
   },
@@ -150,6 +151,13 @@
    "fieldtype": "Data",
    "label": "Nhóm tin quan trọng",
    "read_only": 1
+  },
+  {
+   "fieldname": "tra_loi_tin",
+   "fieldtype": "Data",
+   "label": "Trả lời cho tin khách",
+   "read_only": 1,
+   "description": "Tin khách mà câu trợ lý soạn trả lời; khách nhắn thêm thì câu soạn không tự gửi."
   },
   {
    "fieldname": "khoa_gui",

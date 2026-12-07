@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v729 Thẻ Tạo đơn của Hộp thư khách: lên đơn Pancake POS ngay cạnh hội thoại.
+"""v729 Thẻ Tạo đơn của Chat tư vấn khách: lên đơn Pancake POS ngay cạnh hội thoại.
 
 Vì sao vẫn lên đơn trên Pancake POS
 -----------------------------------
@@ -15,13 +15,13 @@ Ba hàng rào (giống tang_qua_don.py):
    máy chủ soi lại SAU khi khoá bản nháp. Giá món đọc lại từ hồ sơ món, không
    nhận giá từ màn hình; mã món, Sales chốt đơn kiểm lại ở cửa ghi.
 2. MỘT NHÁP MỘT ĐƠN: đóng dấu Đang gửi và commit TRƯỚC khi gọi Pancake; mất
-   phản hồi thì lần bấm sau đi tìm đơn theo dòng "Mã nháp hộp thư" trong ghi
+   phản hồi thì lần bấm sau đi tìm đơn theo dòng "Mã nháp chat tư vấn" trong ghi
    chú, không gửi lại.
 3. KHÔNG SỐ TÀI KHOẢN TRONG CHAT: nút Gửi QR gửi LINK trang mã QR của đúng đơn
    qua cửa gửi chung (hop_thu.gui_trong_khoa chặn mọi dãy giống số tài khoản).
 
 Chưa làm ở chặng này (ghi trong PR): trừ điểm Club và link thanh toán thẻ cho
-đơn hộp thư. Hai việc đó đụng sổ điểm và cách khớp tiền thẻ, cần Kế toán duyệt.
+đơn chat tư vấn. Hai việc đó đụng sổ điểm và cách khớp tiền thẻ, cần Kế toán duyệt.
 """
 
 import json
@@ -263,7 +263,7 @@ def luu_dia_chi(du_lieu=None):
 		cu.update(gt)
 		cu.save(ignore_permissions=True)
 	else:
-		cu = frappe.get_doc(dict(gt, doctype=hop_thu.DT_DC, khach=khach, nguon="Hộp thư khách"))
+		cu = frappe.get_doc(dict(gt, doctype=hop_thu.DT_DC, khach=khach, nguon="Chat tư vấn khách"))
 		cu.insert(ignore_permissions=True)
 	if gt["mac_dinh"]:
 		frappe.db.sql("update `tab%s` set mac_dinh = 0 where khach = %%s and name != %%s" % hop_thu.DT_DC, (khach, cu.name))
@@ -299,7 +299,7 @@ def _ghi_so_dia_chi(khach, p):
 	frappe.get_doc({"doctype": hop_thu.DT_DC, "khach": khach, "ten_goi": "Địa chỉ giao", "dia_chi": p["dia_chi"],
 		"nguoi_nhan": p.get("ten_nhan") if nhan_rieng else p.get("ten"), "sdt_nhan": p.get("sdt_nhan") if nhan_rieng else p.get("sdt"),
 		"lat": p.get("lat") or None, "lng": p.get("lng") or None, "so_lan": 1, "lan_cuoi": nowdate(),
-		"nguon": "Đơn hộp thư", "mac_dinh": 0 if frappe.db.exists(hop_thu.DT_DC, {"khach": khach}) else 1}).insert(ignore_permissions=True)
+		"nguon": "Đơn chat tư vấn", "mac_dinh": 0 if frappe.db.exists(hop_thu.DT_DC, {"khach": khach}) else 1}).insert(ignore_permissions=True)
 
 
 # ---------------------------------------------------------------- lên đơn
@@ -330,7 +330,7 @@ def _gan_don(d, ht, p, pid, did):
 	try:
 		_ghi_so_dia_chi(h.get("khach"), p)
 	except Exception:
-		frappe.log_error(title="Hộp thư khách: chưa ghi được sổ địa chỉ", message=frappe.get_traceback())
+		frappe.log_error(title="Chat tư vấn khách: chưa ghi được sổ địa chỉ", message=frappe.get_traceback())
 	_ghi_noi_bo(ht, "Đã lên đơn %s trên Pancake, khách cần trả %s đ." % (did, "{:,}".format(int(d.tong or 0)).replace(",", ".")))
 	frappe.db.commit()
 

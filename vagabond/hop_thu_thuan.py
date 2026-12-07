@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v729 Hộp thư khách đa kênh: phần THUẦN (không chạm Frappe, không gọi mạng).
+"""v729 Chat tư vấn khách đa kênh: phần THUẦN (không chạm Frappe, không gọi mạng).
 
 Anh Việt giao 06/12/2026, duyệt đủ bản vẽ 07/12/2026: Sales trả lời khách
 Facebook, Instagram, Zalo OA, WhatsApp ngay trong app, hồ sơ khách gộp một
@@ -545,6 +545,27 @@ def quyet_gui(che_do, kenh_tu_dong, nhom, nhom_bat, can_nguoi, chu_de, trong_gio
 	return "tu_gui"
 
 
+def cap_sau_gui(nhan_cuoi_truoc, h_moi, chu, bay_gio, nguoi):
+	"""Phần ghi lên hội thoại sau khi kênh nhận tin. THUẦN.
+
+	nhan_cuoi_truoc: mốc khách nhắn cuối đọc TRƯỚC khi gọi kênh; h_moi: hội
+	thoại đọc lại trong khoá SAU khi gọi kênh. Khách nhắn thêm trong lúc chờ
+	kênh (mốc đổi) thì giữ nguyên Chưa trả lời, số chưa đọc và tin cuối của
+	khách; tin cuối chỉ ghi khi không lùi thời gian (Codex #671)."""
+	h_moi = h_moi or {}
+	cap = {}
+	khach_nhan_them = (h_moi.get("khach_nhan_cuoi") or None) != (nhan_cuoi_truoc or None)
+	cuoi = h_moi.get("tin_cuoi_luc")
+	if not khach_nhan_them and (not cuoi or cuoi <= bay_gio):
+		cap.update({"tin_cuoi": xem_truoc("Ra", chu), "tin_cuoi_luc": bay_gio, "tin_cuoi_chieu": "Ra",
+			"cho_tra_loi": 0, "so_chua_doc": 0})
+	if h_moi.get("giai_doan") == "Mới hỏi":
+		cap["giai_doan"] = "Tư vấn"
+	if not h_moi.get("sales") and nguoi and nguoi != "Guest":
+		cap["sales"] = nguoi
+	return cap
+
+
 def doc_tra_loi_tro_ly(chu):
 	"""Đọc câu trả lời JSON của mô hình. Hỏng định dạng thì coi như cần người.
 	Trả {tra_loi, chu_de, can_nguoi, dua_tren, giai_doan}."""
@@ -614,7 +635,7 @@ def thieu_de_len_don(p):
 	return thieu
 
 
-DAU_NHAP = "Mã nháp hộp thư: "
+DAU_NHAP = "Mã nháp chat tư vấn: "
 
 
 def ghi_chu_don(p, ma_nhap, ten_sales, nguon_chu, ten_cua_hang=""):
@@ -713,7 +734,7 @@ def cau_gui_the(ma_don, so_tien, link):
 
 
 def tim_don_cua_nhap(ds_don, ma_nhap):
-	"""Đơn Pancake mang dấu của bản nháp (dòng 'Mã nháp hộp thư: DHT-...' trong
+	"""Đơn Pancake mang dấu của bản nháp (dòng 'Mã nháp chat tư vấn: DHT-...' trong
 	ghi chú), bỏ đơn đã huỷ. Trả (pancake_id, display_id) hoặc (None, None)."""
 	dau = DAU_NHAP + str(ma_nhap)
 	for d in ds_don or []:
@@ -783,8 +804,12 @@ def chuan_nhap(d, ma_mon_hop_le, sales_hop_le, cua_hang_hop_le=None):
 		"ten_nhan": chu(d.get("ten_nhan"), 140), "sdt_nhan": re.sub(r"\D", "", str(d.get("sdt_nhan") or ""))[:15],
 		"cua_hang": chu(d.get("cua_hang"), 40), "mon": mon, "tai_quay": 1 if d.get("tai_quay") else 0,
 		"ngay": chu(d.get("ngay"), 10), "khung_gio": chu(d.get("khung_gio"), 20), "thanh_toan": tt,
-		"phi_giao": so(d.get("phi_giao")), "phi_nguon": chu(d.get("phi_nguon"), 120),
-		"mien_phi": 1 if d.get("mien_phi") else 0, "giam": so(d.get("giam")), "ly_do_giam": chu(d.get("ly_do_giam"), 200),
+		# Nhận tại quầy thì không có phí giao: chuẩn hoá MỘT lần ở đây để màn hình,
+		# bản nháp và đơn Pancake cùng một tổng (Codex #671).
+		"phi_giao": 0 if d.get("tai_quay") else so(d.get("phi_giao")),
+		"phi_nguon": "" if d.get("tai_quay") else chu(d.get("phi_nguon"), 120),
+		"mien_phi": 1 if d.get("mien_phi") and not d.get("tai_quay") else 0, "giam": so(d.get("giam")),
+		"ly_do_giam": chu(d.get("ly_do_giam"), 200),
 		"diem": 0, "vat": 1 if d.get("vat") else 0, "mst": re.sub(r"\D", "", str(d.get("mst") or ""))[:14],
 		"ten_cty": chu(d.get("ten_cty"), 200), "dia_chi_cty": chu(d.get("dia_chi_cty"), 300),
 		"email_hd": chu(d.get("email_hd"), 140), "sales": sales, "loi_chuc": chu(d.get("loi_chuc"), 200),

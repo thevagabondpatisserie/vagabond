@@ -8,7 +8,7 @@
  "modified": "2026-12-07 14:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
- "description": "Đơn Sales lập ở thẻ Tạo đơn của Hộp thư khách. Lên đơn thì hệ thống gửi sang Pancake POS và ghi mã đơn ở đây.",
+ "description": "Đơn Sales lập ở thẻ Tạo đơn của Chat tư vấn khách. Lên đơn thì hệ thống gửi sang Pancake POS và ghi mã đơn ở đây.",
  "permissions": [
   {
    "role": "Sales User",

@@ -4695,7 +4695,7 @@ async function tcDungHtml(can) {
   if (isSales()) {
     var dsn = 0, dtn = 0, phCho = 0, phTreo = 0, dbn = 0;
     /* v611: số đặt bàn còn chờ xác nhận, máy chủ đếm (dat_ban.dem_cho_xac_nhan). */
-    /* v729: số hội thoại khách chưa trả lời trên ô Hộp thư khách (máy chủ đếm, hộp thư tắt thì 0). */
+    /* v729: số hội thoại khách chưa trả lời trên ô Chat tư vấn khách (máy chủ đếm, hộp thư tắt thì 0). */
     var htk = 0;
     try { htk = (await tcGoi(can, 'hop_thu_khach.dem', function () { return api('vagabond.hop_thu_khach.dem', {}); }, {})).so || 0; } catch (e) { }
     if (coQuyenDatBan()) { try { dbn = (await tcGoi(can, 'dat_ban.dem_cho_xac_nhan', function () { return api('vagabond.dat_ban.dem_cho_xac_nhan', {}); }, {})).so || 0; } catch (e) { } }
@@ -4734,8 +4734,8 @@ async function tcDungHtml(can) {
          anh Việt duyệt mẫu 27/10/2026.
          v709 (#644, anh Việt 02/12/2026): ô Tặng quà khách VIP trở về phân hệ
          Bán hàng, "vì bên đó cần hơn": Sales là người liên hệ khách và lên đơn tặng. */
-      /* v729 Hộp thư khách đa kênh (95-hop-thu.js), anh Việt duyệt bản vẽ 07/12/2026. */
-      card('💬', 'Hộp thư khách', 'Facebook, Instagram, Zalo, WhatsApp: trả lời khách, lên đơn', htk, 'HTK') +
+      /* v729 Chat tư vấn khách đa kênh (95-hop-thu.js), anh Việt duyệt bản vẽ 07/12/2026. */
+      card('💬', 'Chat tư vấn khách', 'Facebook, Instagram, Zalo, WhatsApp: trả lời khách, lên đơn', htk, 'HTK') +
       (isSales() ? card('🎁', 'Tặng quà khách VIP', 'Danh sách tặng theo đợt, liên hệ khách, lên đơn tặng', 0, 'TQV') : '') +
         card('🔐', 'Mã OTP quản lý', 'Cấp mã cho nhân viên sửa hoặc xoá hoá đơn', 0, 'OTP') +
       /* v638: mã QR dán bàn để khách tự gọi món (66-goi-mon-tai-ban.js). */
@@ -6665,6 +6665,7 @@ var VGB_DUONG = {
   'cai-dat-tu-dong-hoa': 'CDTDH',
   'canh-bao-thanh-toan': 'CBTT',
   'cham-cong': 'NSCC',
+  'chat-tu-van-khach': 'HTK',
   'chi-phi-quang-cao-meta': 'QCMETA',
   'chi-phi-van-don': 'CPX',
   'chien-dich': 'CRMCD',
@@ -6711,7 +6712,6 @@ var VGB_DUONG = {
   'hoa-hong-gioi-thieu': 'HHGT',
   'hoan-tien': 'HT',
   'hop-dong': 'HDG',
-  'hop-thu-khach': 'HTK',
   'huong-dan-che-bien': 'HDCB',
   'in-qr-tai-ban': 'GMBQR',
   'khach-hang': 'KH',
@@ -84860,7 +84860,7 @@ async function nsXuat(loai, thamSo) {
 function nsNutXuat(attr, chu) {
   return '<div style="margin:0 12px 8px"><button type="button" ' + attr + ' style="width:100%;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #98a2b3;background:#fff;color:#175cd3;font-size:14px;font-weight:700;cursor:pointer">⬇ ' + h(chu || 'Xuất Excel') + '</button></div>';
 }
-/* ==================== 95. Hộp thư khách (v729) ====================
+/* ==================== 95. Chat tư vấn khách (v729) ====================
 
    Anh Việt giao 06/12/2026, duyệt đủ 9 bản vẽ 07/12/2026: Sales trả lời khách
    Facebook, Instagram, Zalo OA, WhatsApp ngay trong app, xem tổng quan khách
@@ -85144,9 +85144,10 @@ function htkSheetTim(o) {
 
 async function scrHopThu() {
   htkCss();
+  htkXaNhap();
   if (htkRong()) return htkMay();
   var conNay = vgbManNay(scrHopThu);
-  var than = frame('Hộp thư khách', '<div id="hkDs"><div class="hk-tb">Đang tải hộp thư...</div></div>', {
+  var than = frame('Chat tư vấn khách', '<div id="hkDs"><div class="hk-tb">Đang tải hội thoại...</div></div>', {
     action: htkIc('settings', 20) || '⚙', onAction: function () { go(scrCaiDatTroLy); }
   });
   var el = than.querySelector('#hkDs');
@@ -85154,29 +85155,32 @@ async function scrHopThu() {
     con: conNay,
     chon: function (ht) { go(function () { return scrHoiThoai(ht); }); }
   });
-  htkHen(el, 30000, function () { return htkNapDs(el, { con: conNay, ngam: 1, chon: function (ht) { go(function () { return scrHoiThoai(ht); }); } }); });
+  htkHen(el, 30000, function () { return htkNapDs(el, { con: conNay, ngam: 1, chon: function (ht) { go(function () { return scrHoiThoai(ht); }); } }); }, conNay);
 }
 
 /* Hẹn tải lại khi màn còn mở. Ẩn tab thì bỏ lượt. */
-function htkHen(el, ms, fn) {
+/* con(): lượt này còn hiệu lực không (màn máy tính dùng lại một khung cho nhiều
+   hội thoại, nên khung còn trên trang chưa đủ: Codex #671). */
+function htkHen(el, ms, fn, con) {
+  function con2() { return el.isConnected && (!con || con()); }
   var t = setTimeout(async function lap() {
-    if (!el.isConnected) return;
+    if (!con2()) return;
     if (!document.hidden) { try { await fn(); } catch (e) { } }
-    if (el.isConnected) t = setTimeout(lap, ms);
+    if (con2()) t = setTimeout(lap, ms);
   }, ms);
 }
 
 /* o: {con, chon(ht), dangChon, ngam (tải lại không hiện Đang tải), them (trang sau)} */
 async function htkNapDs(el, o) {
   var L = HTK_LOC;
-  if (!o.ngam && !o.them) el.innerHTML = '<div class="hk-tb">Đang tải hộp thư...</div>';
+  if (!o.ngam && !o.them) el.innerHTML = '<div class="hk-tb">Đang tải hội thoại...</div>';
   var d;
   try {
     d = await api(HTK_M + 'danh_sach', { tt: L.tt, kenh: L.kenh, so_ngay: L.so_ngay, tim: L.tim, giai_doan: L.giai_doan, bat_dau: o.them ? (el.hkDs || []).length : 0 });
   } catch (e) {
     if (o.con && !o.con()) return;
     if (o.ngam) return;
-    el.innerHTML = '<div class="card"><div class="hk-tb loi">Chưa tải được hộp thư: ' + h(htkLoi(e)) + '</div>' +
+    el.innerHTML = '<div class="card"><div class="hk-tb loi">Chưa tải được danh sách hội thoại: ' + h(htkLoi(e)) + '</div>' +
       '<div style="padding:0 16px 14px"><button class="hk-nb" data-lai>' + htkIc('refresh-cw', 16) + 'Thử lại</button></div></div>';
     el.querySelector('[data-lai]').onclick = function () { htkNapDs(el, o); };
     return;
@@ -85198,8 +85202,8 @@ function htkVeDs(el, d, o) {
   }
   var html = '';
   if (!d.bat) {
-    html += '<div class="card"><div class="hk-tb"><b>Hộp thư khách đang tắt.</b> Tin khách nhắn chưa về đây; Sales vẫn trả lời trên Pancake. ' +
-      'Quản trị hệ thống bật ở Cài đặt Hộp thư khách sau khi thử thật trên Trang.</div></div>';
+    html += '<div class="card"><div class="hk-tb"><b>Chat tư vấn khách đang tắt.</b> Tin khách nhắn chưa về đây; Sales vẫn trả lời trên Pancake. ' +
+      'Quản trị hệ thống bật ở Cài đặt Chat tư vấn khách sau khi thử thật trên Trang.</div></div>';
   }
   html += '<div class="card hk-tomw"><div class="hk-tom">' + o3('chua_tra_loi', 'do', tom.chua_tra_loi, 'Chưa trả lời') +
     o3('cho_thanh_toan', 'va', tom.cho_tt, 'Chờ thanh toán') + o3('hua_nhan_lai', 'va', tom.hua, 'Hứa nhắn lại') + '</div></div>' +
@@ -85221,7 +85225,7 @@ function htkVeDs(el, d, o) {
     if (d.con_nua) html += '<button class="btn gh" data-them style="margin:4px 0 12px">Xem thêm hội thoại cũ hơn</button>';
   } else {
     html += '<div class="card"><div class="hk-tb">' + (d.bat ? 'Không có hội thoại nào khớp bộ lọc. Thử chip Mọi lúc hoặc Mọi kênh.' :
-      'Chưa có hội thoại nào. Khi hộp thư bật, tin khách nhắn Trang Facebook, Instagram, Zalo OA, WhatsApp sẽ hiện ở đây.') + '</div></div>';
+      'Chưa có hội thoại nào. Khi Chat tư vấn khách bật, tin khách nhắn Trang Facebook, Instagram, Zalo OA, WhatsApp sẽ hiện ở đây.') + '</div></div>';
   }
   el.innerHTML = html;
   function lai() { el.hkDs = []; htkNapDs(el, { con: o.con, chon: o.chon, dangChon: o.dangChon }); }
@@ -85272,6 +85276,7 @@ function htkDong(r, chon) {
 
 async function scrHoiThoai(ht) {
   htkCss();
+  htkXaNhap();
   var conNay = vgbManNay(scrHoiThoai);
   var than = frame('Hội thoại', '<div id="hkHt"><div class="hk-tb">Đang tải hội thoại...</div></div>', {
     action: htkIc('circle-user-round', 20) || '👤', onAction: function () { go(function () { return scrKhachHt(ht, 0); }); }
@@ -85295,13 +85300,17 @@ async function htkNapHt(el, ht, o) {
   if (!htkRong()) { try { document.querySelector('.vh b').textContent = m.ht.ten_hien || 'Hội thoại'; } catch (e) { } }
   el.innerHTML = '<div class="hk-dai"></div><div class="hk-tinw"></div><div class="hk-soan"></div>';
   el.hkM = m;
+  /* Mỗi lần mở là một lượt: bộ hẹn và lời trả muộn của lượt cũ không được vẽ đè lượt mới. */
+  var luot = el.hkLuot = {};
+  el.hkHt = ht;
+  function conLuot() { return el.isConnected && el.hkLuot === luot && (!o.con || o.con()); }
   htkVeDaiTin(el, ht, o);
   htkVeSoan(el, ht, o);
   htkXuongDay(o.cuon);
   htkHen(el, 15000, async function () {
     var dangDay = htkODay(o.cuon);
     var m2 = await api(HTK_M + 'mo', { ht: ht });
-    if (!el.isConnected) return;
+    if (!conLuot()) return;
     var cu = el.hkM;
     el.hkM = m2;
     var doi = !cu || cu.tin.length !== m2.tin.length || (cu.tin.length && m2.tin.length && cu.tin[cu.tin.length - 1].name !== m2.tin[m2.tin.length - 1].name) ||
@@ -85311,7 +85320,7 @@ async function htkNapHt(el, ht, o) {
     htkVeDaiTin(el, ht, o);
     if (cu.cua_so.mo !== m2.cua_so.mo || cu.gui_bat !== m2.gui_bat) htkVeSoan(el, ht, o);
     if (dangDay) htkXuongDay(o.cuon);
-  });
+  }, conLuot);
 }
 function htkODay(c) { return !c || (c.scrollHeight - c.scrollTop - c.clientHeight < 80); }
 function htkXuongDay(c) { if (c) setTimeout(function () { c.scrollTop = c.scrollHeight; }, 30); }
@@ -85332,7 +85341,7 @@ function htkVeDaiTin(el, ht, o) {
     var ra = t.chieu === 'Ra';
     var nd = t.loai === 'Ảnh' && /^https?:\/\//.test(t.tep || '') ? '<img src="' + h(t.tep) + '" alt="Ảnh khách gửi" loading="lazy" referrerpolicy="no-referrer">' + (t.noi_dung ? h(t.noi_dung) : '') :
       (t.noi_dung ? h(t.noi_dung) : '[' + h(t.loai || 'Tin') + ']');
-    var loi = t.trang_thai === 'Lỗi';
+    var loi = t.trang_thai === 'Lỗi' || t.trang_thai === 'Chưa rõ';
     html += '<div class="hk-bb ' + (ra ? 't' : 'k') + (loi ? ' loi' : '') + '">' + nd + '</div>';
     var phu = htkGio(t.luc);
     if (ra) {
@@ -85340,7 +85349,8 @@ function htkVeDaiTin(el, ht, o) {
         t.nguon === 'Trang hoặc Pancake' ? 'Gửi từ Pancake hoặc Trang' : t.nguon === 'Hệ thống' ? 'Hệ thống gửi' : (t.ten_nguoi || 'Sales');
       phu = ai + ' · ' + phu;
       if (t.trang_thai === 'Đang gửi') phu += ' · đang gửi';
-      if (loi) phu += ' · Chưa gửi được: ' + (t.loi || 'kênh từ chối');
+      if (t.trang_thai === 'Lỗi') phu += ' · Chưa gửi được: ' + (t.loi || 'kênh từ chối');
+      else if (t.trang_thai === 'Chưa rõ') phu += ' · Chưa biết khách đã nhận chưa: xem trên Messenger, Zalo hoặc Pancake trước khi gửi lại';
     }
     html += '<div class="hk-bg' + (ra ? ' p' : '') + '">' + h(phu) + '</div>';
   });
@@ -85379,8 +85389,9 @@ function htkVeDaiTin(el, ht, o) {
 
 async function htkNapLai(el, ht, o) {
   try {
-    el.hkM = await api(HTK_M + 'mo', { ht: ht });
-    if (!el.isConnected) return;
+    var m = await api(HTK_M + 'mo', { ht: ht });
+    if (!el.isConnected || el.hkHt !== ht || (o.con && !o.con())) return;
+    el.hkM = m;
     htkVeDaiTin(el, ht, o);
     htkVeSoan(el, ht, o);
     htkXuongDay(o.cuon);
@@ -85508,7 +85519,7 @@ function htkViecKhac(el, ht, o) {
     { label: 'Sales phụ trách', phu: x.ten_sales ? 'Đang là ' + x.ten_sales : 'Chưa chia cho ai', value: 'sales' },
     { label: 'Trợ lý soạn lại', phu: 'Soạn câu trả lời mới cho tin cuối của khách', value: 'soan' },
     { label: 'Thông tin khách', phu: 'Hạng, điểm, lịch sử mua, nối hồ sơ khách', value: 'khach' },
-    { label: 'Cất hội thoại', phu: 'Ẩn khỏi hộp thư. Khách nhắn lại thì tự hiện lại', value: 'cat' }
+    { label: 'Cất hội thoại', phu: 'Ẩn khỏi danh sách. Khách nhắn lại thì tự hiện lại', value: 'cat' }
   ];
   sheet('Việc khác', ds, null, async function (it) {
     try {
@@ -85526,7 +85537,7 @@ function htkViecKhac(el, ht, o) {
       if (it.value === 'soan') { await api(HTK_T + 'soan_lai', { ht: ht }); toast('Trợ lý đang soạn, câu mới hiện sau ít giây.'); setTimeout(function () { htkNapLai(el, ht, o); }, 6000); return; }
       if (it.value === 'khach') return o.khach(0);
       if (it.value === 'cat') {
-        if (!(await confirmSheet('Cất hội thoại', 'Hội thoại ẩn khỏi hộp thư. Khách nhắn tin mới thì tự hiện lại.', 'Cất hội thoại'))) return;
+        if (!(await confirmSheet('Cất hội thoại', 'Hội thoại ẩn khỏi danh sách. Khách nhắn tin mới thì tự hiện lại.', 'Cất hội thoại'))) return;
         await api(HTK_M + 'luu_tru', { ht: ht, bat: 1 });
         toast('Đã cất hội thoại.');
         if (!htkRong()) back(); else scrHopThu();
@@ -85576,6 +85587,7 @@ async function scrKhachHt(ht, tab) {
 
 /* o: {con, chan (1: thanh nút dưới đáy là khung .vf của frame), quaHt(ht)} */
 async function htkVeKhach(el, ht, tab, o) {
+  await htkXaNhap();
   el.innerHTML = '<div class="hk-tab" role="tablist"><button role="tab" data-tab="0" class="' + (tab === 0 ? 'on' : '') + '">' + htkIc('circle-user-round', 18) + 'Thông tin</button>' +
     '<button role="tab" data-tab="1" class="' + (tab === 1 ? 'on' : '') + '">' + htkIc('shopping-cart', 18) + 'Tạo đơn</button></div><div class="hk-kb"><div class="hk-tb">Đang tải...</div></div>';
   el.querySelectorAll('[data-tab]').forEach(function (b) {
@@ -85630,7 +85642,7 @@ async function htkThongTin(kb, ht, o, sangTaoDon) {
       '<div class="hk-c" style="margin-top:6px">' + (k.hang && k.hang.ten_hang ? htkTt('xa', 'Hạng ' + k.hang.ten_hang) : htkTt('xm', 'Chưa có hạng')) +
       (cr.nhom ? htkTt('vi', cr.nhom) : '') + '</div></div></div>' +
       '<div class="hk-o3"><div><b>' + money(the.diem) + '</b><span>Điểm Club</span></div><div><b>' + money(tien) + ' đ</b><span>Đã mua</span></div><div><b>' + soLan + ' lần</b><span>' + (dau ? 'Từ ' + htkNgayVn(dau).slice(3) : 'Chưa mua') + '</span></div></div>' +
-      '<div class="hk-o3"><div><b>' + (cachNgay === null ? 'Chưa có' : cachNgay + ' ngày') + '</b><span>Lần cuối</span></div><div><b>' + (cr.nhip_ngay ? '~ ' + cr.nhip_ngay + ' ngày' : 'Chưa đủ') + '</b><span>Nhịp mua</span></div>' +
+      '<div class="hk-o3"><div><b>' + (cachNgay === null ? 'Chưa mua' : cachNgay + ' ngày') + '</b><span>Chưa quay lại</span></div><div><b>' + (cr.nhip_ngay ? '~ ' + cr.nhip_ngay + ' ngày' : 'Chưa đủ') + '</b><span>Nhịp mua</span></div>' +
       '<div><b>' + (soLan ? money(tien / soLan) + ' đ' : '0 đ') + '</b><span>Mỗi lần</span></div></div>' +
       (the.hang_tiep ? '<div class="hk-hang2"><div class="hb"><i style="width:' + tyLe + '%"></i></div><span>Còn ' + money(the.con_thieu) + ' đ nữa lên Hạng ' + h(the.hang_tiep) + ' (' + (the.so_thang || 12) + ' tháng gần nhất)</span></div>' : '') + '</div>';
     var noi = d.mua_o_dau || [];
@@ -85749,7 +85761,7 @@ async function htkTaoDon(kb, ht, o) {
     return;
   }
   if (o.con && !o.con()) return;
-  var S2 = { d: d, p: d.p, ma: d.ma, tong: d.tong, thieu: null, dangLuu: 0 };
+  var S2 = { d: d, p: d.p, ma: d.ma, tong: d.tong, thieu: null };
   if (!S2.p.cua_hang && d.cua_hang.length === 1) S2.p.cua_hang = d.cua_hang[0].ma;
   htkVeDon(kb, ht, S2, o);
 }
@@ -85796,7 +85808,7 @@ function htkVeDon(kb, ht, S2, o) {
   html += '<div class="sec">Thanh toán</div><div class="card"><div class="hk-wrap">' + d.thanh_toan.map(function (t) {
     return '<button class="chip' + (p.thanh_toan === t.ma ? ' on' : '') + '" data-tt="' + t.ma + '"' + (t.dung ? '' : ' disabled title="Chưa mở"') + '>' + h(t.ten) + '</button>';
   }).join('') + '</div><div class="hk-nh">' + h((d.thanh_toan.filter(function (t) { return t.ma === p.thanh_toan; })[0] || {}).giai_thich || 'Chọn cách khách trả tiền.') +
-    ' Thẻ qua link chưa mở cho hộp thư: cần Kế toán duyệt cách ghi sổ.</div>';
+    ' Thẻ qua link chưa mở ở màn này: cần Kế toán duyệt cách ghi sổ.</div>';
   if (!+p.tai_quay) {
     html += '<div class="hk-g"><div class="hk-am">' + htkIc('truck', 22) + '</div><div class="g"><b>Phí giao ' + money(p.phi_giao) + ' đ</b><span>' + h(p.phi_nguon || 'Nhập tay hoặc bấm Tra phí') + '</span></div>' +
       '<button class="hk-nb" data-traphi>' + htkIc('refresh-cw', 16) + 'Tra phí</button></div>' +
@@ -85805,7 +85817,7 @@ function htkVeDon(kb, ht, S2, o) {
   }
   html += o1('giam', 'Giảm giá (đ)', p.giam || '', 'text', ' inputmode="numeric"') +
     (+p.giam ? o1('ly_do_giam', 'Lý do giảm (bắt buộc)', p.ly_do_giam) : '') +
-    '<div class="hk-g"><div class="g"><b>Điểm Club của khách: ' + money(d.diem_club) + '</b><span>Hộp thư chưa trừ điểm. Khách dùng điểm ở quầy hoặc trên web.</span></div></div>' +
+    '<div class="hk-g"><div class="g"><b>Điểm Club của khách: ' + money(d.diem_club) + '</b><span>Màn này chưa trừ điểm. Khách dùng điểm ở quầy hoặc trên web.</span></div></div>' +
     '<div class="hk-g"><div class="g"><b>Xuất hoá đơn VAT</b><span>Tra mã số thuế, điền sẵn tên công ty</span></div>' + ct('vat', +p.vat) + '</div>';
   if (+p.vat) {
     html += '<div class="hk-o" style="display:flex;gap:8px;align-items:flex-end"><div style="flex:1"><label for="hk_mst">Mã số thuế</label><input id="hk_mst" data-o="mst" inputmode="numeric" value="' + h(p.mst || '') + '"></div>' +
@@ -85837,10 +85849,10 @@ function htkVeDon(kb, ht, S2, o) {
         if (kb.isConnected) htkVeTong(kb, S2);
       } catch (e) { }
     }, 350);
-    /* Tự lưu nháp lên máy chủ 4 giây sau lần sửa cuối: Sales rời màn giữa chừng
-       (khách gọi, chuyển hội thoại) thì mở lại vẫn còn đúng đơn đang soạn. */
+    /* Tự lưu nháp lên máy chủ 1,5 giây sau lần sửa cuối, kể cả khi thẻ đã đóng; rời màn
+       trước lúc đó thì htkXaNhap lưu ngay. Mở lại vẫn còn đúng đơn đang soạn. */
     clearTimeout(S2.henLuu);
-    if (!khoa) S2.henLuu = setTimeout(function () { if (kb.isConnected) htkLuuNhap(ht, S2, 1); }, 4000);
+    if (!khoa) { HTK_NHAP = { ht: ht, S2: S2 }; S2.henLuu = setTimeout(htkXaNhap, 1500); }
   }
   S2.doi = doi;
   kb.querySelectorAll('[data-o]').forEach(function (inp) {
@@ -85975,16 +85987,33 @@ function htkVeTong(kb, S2) {
     (S2.thieu && S2.thieu.length ? '<div class="hk-thieu"><b>Còn thiếu trước khi tạo đơn:</b><br>' + S2.thieu.map(h).join('<br>') + '</div>' : '');
 }
 
-async function htkLuuNhap(ht, S2, im) {
+/* Nháp đơn đang chờ tự lưu (một cái cho cả app). Rời thẻ Tạo đơn, đổi hội thoại, ẩn trang
+   thì lưu ngay, không bỏ (Codex #671): nháp nằm trên máy chủ, không giữ trên máy quầy. */
+var HTK_NHAP = null;
+function htkXaNhap() {
+  var x = HTK_NHAP;
+  HTK_NHAP = null;
+  return x ? htkLuuNhap(x.ht, x.S2, 1) : Promise.resolve(true);
+}
+if (typeof window !== 'undefined' && window.addEventListener && !window.htkNghe) {
+  window.htkNghe = 1;
+  window.addEventListener('pagehide', function () { htkXaNhap(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) htkXaNhap(); });
+}
+
+/* Lưu nối tiếp: lần sau chờ lần trước xong để dùng đúng mã nháp, không lần nào bị bỏ. */
+function htkLuuNhap(ht, S2, im) {
   clearTimeout(S2.henLuu);
-  if (S2.dangLuu) return false;
-  S2.dangLuu = 1;
-  try {
-    var r = await api(HTK_D + 'luu_nhap', { ht: ht, ma: S2.ma || '', du_lieu: JSON.stringify(S2.p) });
-    S2.ma = r.ma; S2.thieu = r.thieu;
-    return true;
-  } catch (e) { if (!im) toast(htkLoi(e), 6000); return false; }
-  finally { S2.dangLuu = 0; }
+  if (HTK_NHAP && HTK_NHAP.S2 === S2) HTK_NHAP = null;
+  var lan = (S2.luuP || Promise.resolve()).then(async function () {
+    try {
+      var r = await api(HTK_D + 'luu_nhap', { ht: ht, ma: S2.ma || '', du_lieu: JSON.stringify(S2.p) });
+      S2.ma = r.ma; S2.thieu = r.thieu;
+      return true;
+    } catch (e) { if (!im) toast(htkLoi(e), 6000); return false; }
+  });
+  S2.luuP = lan;
+  return lan;
 }
 
 /* ---------- Sổ địa chỉ ---------- */
@@ -86065,12 +86094,13 @@ function htkFormDiaChi(khach, p, a, xong) {
 
 async function htkMay() {
   var conNay = vgbManNay(scrHopThu);
-  var than = frame('Hộp thư khách', '<div class="hk-m3"><div id="hkC1"></div><div id="hkC2"><div class="card"><div class="hk-tb">Chọn một hội thoại bên trái.</div></div></div><div id="hkC3"></div></div>', {
+  var than = frame('Chat tư vấn khách', '<div class="hk-m3"><div id="hkC1"></div><div id="hkC2"><div class="card"><div class="hk-tb">Chọn một hội thoại bên trái.</div></div></div><div id="hkC3"></div></div>', {
     action: htkIc('settings', 20) || '⚙', onAction: function () { go(scrCaiDatTroLy); }
   });
   var c1 = than.querySelector('#hkC1'), c2 = than.querySelector('#hkC2'), c3 = than.querySelector('#hkC3');
   var chon = '';
   function mo(ht) {
+    htkXaNhap();
     chon = ht;
     c2.innerHTML = '<div class="hk-tb">Đang tải hội thoại...</div>';
     var o = { cuon: c2, khach: function (tab) { htkVeKhach(c3, ht, tab, { quaHt: mo }); }, sauGui: function () { htkNapDs(c1, oDs); } };
@@ -86080,7 +86110,7 @@ async function htkMay() {
   }
   var oDs = { con: conNay, chon: mo, dangChon: function () { return chon; } };
   await htkNapDs(c1, oDs);
-  htkHen(c1, 30000, function () { return htkNapDs(c1, { con: conNay, chon: mo, dangChon: oDs.dangChon, ngam: 1 }); });
+  htkHen(c1, 30000, function () { return htkNapDs(c1, { con: conNay, chon: mo, dangChon: oDs.dangChon, ngam: 1 }); }, conNay);
   if (!chon && c1.hkDs && c1.hkDs.length) {
     mo(c1.hkDs[0].name);
     var r = c1.querySelector('.hk-d'); if (r) r.classList.add('chon');
@@ -86164,7 +86194,7 @@ function htkVeCaiDat(el, c) {
     var tt = !k.nhan ? 'Chưa bật nhận tin trên kênh này' : !k.gui ? 'Đang nhận tin, chưa bật gửi' : on ? 'Trợ lý được tự gửi theo chế độ ở trên' : 'Trợ lý chỉ soạn, Sales bấm Gửi';
     return '<div class="hk-g"><div class="hk-am" style="background:transparent">' + htkLogo(k.ma, 28) + '</div><div class="g"><b>' + h(k.ten) + '</b><span>' + tt + '</span></div>' +
       '<button class="hk-ct' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" data-tudong="' + k.ma + '"' + (sua ? '' : ' disabled') + '><i></i></button></div>';
-  }).join('') + '<div class="hk-nh">Bật nhận và gửi từng kênh do quản trị hệ thống làm trên Desk, Cài đặt Hộp thư khách, sau khi thử thật trên Trang. Kênh tắt tự gửi thì mọi câu trợ lý soạn đều chờ Sales duyệt.</div></div>';
+  }).join('') + '<div class="hk-nh">Bật nhận và gửi từng kênh do quản trị hệ thống làm trên Desk, Cài đặt Chat tư vấn khách, sau khi thử thật trên Trang. Kênh tắt tự gửi thì mọi câu trợ lý soạn đều chờ Sales duyệt.</div></div>';
   html += '<div class="sec">Giờ trợ lý làm việc</div><div class="card"><div class="hk-o2">' +
     '<div class="hk-o"><label>Từ</label><input type="time" data-o="gio_tu" value="' + h(c.gio_tu) + '"' + (sua ? '' : ' disabled') + '></div>' +
     '<div class="hk-o"><label>Đến</label><input type="time" data-o="gio_den" value="' + h(c.gio_den) + '"' + (sua ? '' : ' disabled') + '></div></div>' +
@@ -86176,7 +86206,7 @@ function htkVeCaiDat(el, c) {
     '<textarea rows="10" data-o="so_tay"' + (sua ? '' : ' disabled') + ' placeholder="## Chào khách mới&#10;Dạ The Vagabond chào mình ạ...">' + h(c.so_tay) + '</textarea></div></div>';
   if (sua) {
     html += '<div class="sec">Kết nối Meta</div><div class="card">' +
-      '<div class="hk-kv"><span>Hộp thư khách</span>' + htkTt(c.bat ? 'xa' : 'xm', c.bat ? 'Đang bật' : 'Đang tắt') + '</div>' +
+      '<div class="hk-kv"><span>Chat tư vấn khách</span>' + htkTt(c.bat ? 'xa' : 'xm', c.bat ? 'Đang bật' : 'Đang tắt') + '</div>' +
       '<div class="hk-kv"><span>Khoá xác minh Meta</span>' + htkTt(c.co_khoa_meta ? 'xa' : 'xm', c.co_khoa_meta ? 'Đã khai' : 'Chưa khai') + '</div>' +
       '<div class="hk-o"><label>Địa chỉ nhận tin dán vào Meta (Webhook)</label><input readonly value="' + h(location.origin + c.cua_nhan_meta) + '"></div></div>';
   }

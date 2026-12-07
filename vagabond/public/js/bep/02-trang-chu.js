@@ -205,7 +205,7 @@ async function tcDungHtml(can) {
   if (isSales()) {
     var dsn = 0, dtn = 0, phCho = 0, phTreo = 0, dbn = 0;
     /* v611: số đặt bàn còn chờ xác nhận, máy chủ đếm (dat_ban.dem_cho_xac_nhan). */
-    /* v729: số hội thoại khách chưa trả lời trên ô Hộp thư khách (máy chủ đếm, hộp thư tắt thì 0). */
+    /* v729: số hội thoại khách chưa trả lời trên ô Chat tư vấn khách (máy chủ đếm, hộp thư tắt thì 0). */
     var htk = 0;
     try { htk = (await tcGoi(can, 'hop_thu_khach.dem', function () { return api('vagabond.hop_thu_khach.dem', {}); }, {})).so || 0; } catch (e) { }
     if (coQuyenDatBan()) { try { dbn = (await tcGoi(can, 'dat_ban.dem_cho_xac_nhan', function () { return api('vagabond.dat_ban.dem_cho_xac_nhan', {}); }, {})).so || 0; } catch (e) { } }
@@ -244,8 +244,8 @@ async function tcDungHtml(can) {
          anh Việt duyệt mẫu 27/10/2026.
          v709 (#644, anh Việt 02/12/2026): ô Tặng quà khách VIP trở về phân hệ
          Bán hàng, "vì bên đó cần hơn": Sales là người liên hệ khách và lên đơn tặng. */
-      /* v729 Hộp thư khách đa kênh (95-hop-thu.js), anh Việt duyệt bản vẽ 07/12/2026. */
-      card('💬', 'Hộp thư khách', 'Facebook, Instagram, Zalo, WhatsApp: trả lời khách, lên đơn', htk, 'HTK') +
+      /* v729 Chat tư vấn khách đa kênh (95-hop-thu.js), anh Việt duyệt bản vẽ 07/12/2026. */
+      card('💬', 'Chat tư vấn khách', 'Facebook, Instagram, Zalo, WhatsApp: trả lời khách, lên đơn', htk, 'HTK') +
       (isSales() ? card('🎁', 'Tặng quà khách VIP', 'Danh sách tặng theo đợt, liên hệ khách, lên đơn tặng', 0, 'TQV') : '') +
         card('🔐', 'Mã OTP quản lý', 'Cấp mã cho nhân viên sửa hoặc xoá hoá đơn', 0, 'OTP') +
       /* v638: mã QR dán bàn để khách tự gọi món (66-goi-mon-tai-ban.js). */
@@ -2175,6 +2175,7 @@ var VGB_DUONG = {
   'cai-dat-tu-dong-hoa': 'CDTDH',
   'canh-bao-thanh-toan': 'CBTT',
   'cham-cong': 'NSCC',
+  'chat-tu-van-khach': 'HTK',
   'chi-phi-quang-cao-meta': 'QCMETA',
   'chi-phi-van-don': 'CPX',
   'chien-dich': 'CRMCD',
@@ -2221,7 +2222,6 @@ var VGB_DUONG = {
   'hoa-hong-gioi-thieu': 'HHGT',
   'hoan-tien': 'HT',
   'hop-dong': 'HDG',
-  'hop-thu-khach': 'HTK',
   'huong-dan-che-bien': 'HDCB',
   'in-qr-tai-ban': 'GMBQR',
   'khach-hang': 'KH',

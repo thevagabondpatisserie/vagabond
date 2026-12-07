@@ -297,8 +297,8 @@ MAN = (
 	("ACC", "Tài khoản của tôi", None),
 	("OTP", "Mã OTP", None),
 	("TQV", "Tặng quà khách VIP", None),
-	# v729: Hộp thư khách đa kênh (hop_thu_khach.py, 95-hop-thu.js).
-	("HTK", "Hộp thư khách", "hop-thu-khach"),
+	# v729: Chat tư vấn khách đa kênh (hop_thu_khach.py, 95-hop-thu.js).
+	("HTK", "Chat tư vấn khách", "chat-tu-van-khach"),
 
 	# --- Man chung
 	("VCL", "Việc cần làm", None),

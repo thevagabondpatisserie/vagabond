@@ -1,4 +1,4 @@
-/* v729 Hộp thư khách: chụp và đo sáu màn bằng ĐÚNG app_bep.js với máy chủ giả.
+/* v729 Chat tư vấn khách: chụp và đo sáu màn bằng ĐÚNG app_bep.js với máy chủ giả.
  * Dữ liệu bịa (tên, số điện thoại, món, tiền), không lấy từ site thật. Giờ máy chụp cố định
  * 20/11/2026 09:30, nên mốc giờ dưới đây quanh mốc đó.
  *
@@ -112,10 +112,10 @@ var DU_LIEU = {
 };
 
 async function moHopThu(t) {
-  await t.fill('.vgbtim', 'hộp thư');
+  await t.fill('.vgbtim', 'chat tư vấn');
   await t.waitForSelector('#vgbKQ .hub');
   await t.evaluate(function () {
-    var h = Array.prototype.slice.call(document.querySelectorAll('#vgbKQ .hub')).filter(function (x) { return (x.innerText || '').indexOf('Hộp thư khách') >= 0; })[0];
+    var h = Array.prototype.slice.call(document.querySelectorAll('#vgbKQ .hub')).filter(function (x) { return (x.innerText || '').indexOf('Chat tư vấn khách') >= 0; })[0];
     h.click();
   });
   await t.waitForSelector('.hk-d, .hk-tb', { timeout: 10000 });
