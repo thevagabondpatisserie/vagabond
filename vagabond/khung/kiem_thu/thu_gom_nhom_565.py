@@ -108,7 +108,8 @@ def _():
 	# v712: thêm khoá Báo cáo nhân sự (17 khoá); ba ô cài đặt cũ gom vào ô Cài đặt nhân sự nên số ô
 	# hiện trên màn giảm, khoá cũ giữ để đường dẫn cũ vẫn mở được.
 	m = {x["k"]: x for x in _bang_nhom()["nhom"]}
-	for k, so in (("NK", 3), ("KK", 3), ("NS", 17)):
+	# v741: thêm ô Mời nhân viên (18 khoá, chỉ Kế toán, giám đốc, Phòng Nhân sự thấy), không gom.
+	for k, so in (("NK", 3), ("KK", 3), ("NS", 18)):
 		dung("phân hệ %s không khai nhóm" % k, not m[k].get("nhom"))
 		la("phân hệ %s vẫn đúng %d ô" % (k, so), len(m[k]["keys"]), so)
 

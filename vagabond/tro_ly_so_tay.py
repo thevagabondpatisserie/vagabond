@@ -66,9 +66,36 @@ def bo_dau(t):
 	return t.replace("\u0111", "d").replace("\u0110", "d").lower()
 
 
+# Cách gõ khác của CÙNG một chữ, đổi về chữ sổ tay dùng TRƯỚC khi bỏ dấu.
+#
+# Anh Việt hỏi trợ lý 08/12/2026 "gởi mail cho nhân sự onboard ở đâu" và
+# nhận "chưa có tài liệu", trong khi mục "Đề xuất onboard người mới và gửi
+# Phòng Nhân sự" có sẵn. Câu có 5 chữ chính, mục chỉ phủ 3 (nhân, sự,
+# onboard), dưới ngưỡng 4: "gởi" bỏ dấu thành "goi" chứ không phải "gui", còn
+# "mail" là một chữ khác "email".
+#
+# Đổi "gởi" ở dạng CÓ DẤU vì bỏ dấu rồi thì "goi" trùng với "gọi" (gọi xe)
+# và "gói" (gói chức vụ), đổi lúc đó là làm sai hai chữ kia.
+BIEN_THE_CO_DAU = (("gởi", "gửi"),)
+
+# Chữ đã bỏ dấu, đổi sau khi tách chữ. Chỉ để chữ KHÔNG có nghĩa thứ hai.
+BIEN_THE_TU = {"mail": "email"}
+
+
+def _chuan_bien_the(t):
+	"""Đổi cách gõ khác về chữ sổ tay dùng, giữ dấu. THUẦN."""
+	import unicodedata
+
+	t = unicodedata.normalize("NFC", str(t or "")).lower()
+	for cu, moi in BIEN_THE_CO_DAU:
+		t = re.sub(r"(?<!\w)%s(?!\w)" % re.escape(cu), moi, t)
+	return t
+
+
 def tu_khoa(t):
 	"""Bộ từ khoá của một câu, đã bỏ dấu và bỏ từ quá phổ biến. THUẦN."""
-	tu = re.findall(r"[a-z0-9]+", bo_dau(t))
+	tu = re.findall(r"[a-z0-9]+", bo_dau(_chuan_bien_the(t)))
+	tu = [BIEN_THE_TU.get(x, x) for x in tu]
 	return {x for x in tu if len(x) > 1 and x not in TU_BO}
 
 
