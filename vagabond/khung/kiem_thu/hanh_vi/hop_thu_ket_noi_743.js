@@ -93,8 +93,13 @@ function nhanh() { return new Promise(function (ok) { setImmediate(ok); }); }
   var p = el.querySelector('[data-luukn]').onclick();
   var truoc = el.innerHTML;
   doc.body.children.length = 0; el.parentNode = null;
+  /* Codex #680 vòng 3: mở lại màn trước khi lời trả về, màn mới không bị khoá. */
+  var elMoi = moi();
+  ctx.htkVeCaiDat(elMoi, cd(1));
+  var moTruoc = soMo(elMoi);
   hoan.ok(kn(1)); await p; await nhanh();
   kq.tra_muon = { ve: el.innerHTML !== truoc, toast: toasts.length };
+  kq.mo_lai_khi_dang_luu = { mo_truoc: moTruoc, mo_sau: soMo(elMoi), nut: elMoi.querySelector('[data-luukn]').textContent };
   hoan = null;
 
   toasts = [];

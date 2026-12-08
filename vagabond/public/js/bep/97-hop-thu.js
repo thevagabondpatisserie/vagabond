@@ -1404,7 +1404,7 @@ function htkVeCaiDat(el, c) {
     '<div class="hk-kv"><span>Sổ tay Sales (bên dưới)</span>' + htkTt(c.so_tay ? 'xa' : 'va', c.so_tay ? 'Đã có' : 'Chưa có') + '</div>' +
     '<div class="hk-o"><label>Sổ tay Sales: giá, chính sách giao, câu hay trả lời. Mỗi câu mẫu mở đầu bằng dòng "## Tên câu" để Sales chèn nhanh.</label>' +
     '<textarea rows="10" data-o="so_tay"' + (sua ? '' : ' disabled') + ' placeholder="## Chào khách mới&#10;Dạ The Vagabond chào mình ạ...">' + h(c.so_tay) + '</textarea></div></div>';
-  if (sua) html += htkKetNoiHtml(c);
+  if (sua) html += htkKetNoiHtml(c, !!el.hkKnLuu);
   el.innerHTML = html;
   if (sua) {
     el.querySelector('[data-trolybat]').onclick = function () { c.tro_ly_bat = c.tro_ly_bat ? 0 : 1; htkVeCaiDat(el, htkGiuO(el, c)); };
@@ -1450,20 +1450,19 @@ var HTK_KN_KHOA = [
   { o: 'meta_verify_token', ten: 'Verify token Messenger', mo: 'Chuỗi tự đặt, không dấu cách. Dán y hệt vào ô Xác minh mã khi khai Webhook trên Meta.' },
   { o: 'meta_app_secret', ten: 'App Secret của ứng dụng Meta', mo: 'Lấy ở Meta for Developers, ứng dụng Vagabond ERP, Cài đặt ứng dụng, Thông tin cơ bản, Khoá bí mật của ứng dụng.' }
 ];
-/* Đang chờ máy chủ lưu mục Kết nối kênh: mọi lần vẽ lại trong lúc này khoá công tắc, ô
-   khoá và nút Lưu kết nối, để thay đổi mới không bị lời trả của lần lưu trước xoá mất
-   (Codex #680 vòng 2). */
-var HTK_KN_LUU = 0;
 function htkKnTt(kn, k) {
   if (!kn.bat) return 'Chat tư vấn khách đang tắt';
   if (k.nhan && k.gui) return 'Nhận tin và trả lời trong app';
   if (k.nhan) return 'Chỉ nhận tin, trả lời trên Pancake';
   return 'Đang tắt';
 }
-function htkKetNoiHtml(c) {
+/* dang: màn này đang chờ máy chủ lưu mục Kết nối kênh (cờ el.hkKnLuu gắn theo màn, sống
+   qua các lần vẽ lại, không dính sang màn mở sau): khoá công tắc, ô khoá và nút Lưu kết
+   nối để lời trả của lần lưu không xoá thay đổi mới (Codex #680 vòng 2, 3). */
+function htkKetNoiHtml(c, dang) {
   var kn = c.ket_noi;
   if (!kn) return '';
-  var sua = !!kn.sua, khoa = kn.khoa || {}, nhap = kn.nhap || {}, dang = !!HTK_KN_LUU;
+  var sua = !!kn.sua, khoa = kn.khoa || {}, nhap = kn.nhap || {};
   var dis = sua && !dang ? '' : ' disabled';
   var html = '<div class="sec">Kết nối kênh</div><div class="card">';
   if (!sua) html += '<div class="hk-tb">Chỉ quản trị hệ thống bật kênh và khai khoá. Bạn đang xem tình trạng.</div>';
@@ -1507,7 +1506,7 @@ function htkKetNoiGan(el, c) {
   if (!kn || !kn.sua) return;
   el.querySelectorAll('[data-kn]').forEach(function (b) {
     b.onclick = function () {
-      if (HTK_KN_LUU) return;
+      if (el.hkKnLuu) return;
       var o = b.dataset.kn;
       if (o === 'bat') kn.bat = kn.bat ? 0 : 1;
       else kn.kenh.forEach(function (k) { if (k.o_nhan === o) k.nhan = k.nhan ? 0 : 1; if (k.o_gui === o) k.gui = k.gui ? 0 : 1; });
@@ -1520,16 +1519,16 @@ function htkKetNoiGan(el, c) {
   if (cdl) cdl.onclick = function () { vgbGo('CDLOI'); };
   var luu = el.querySelector('[data-luukn]');
   if (luu) luu.onclick = async function () {
-    if (HTK_KN_LUU) return;
+    if (el.hkKnLuu) return;
     htkKnGiu(el, kn);
     var goi = { bat: kn.bat };
     kn.kenh.forEach(function (k) { goi[k.o_nhan] = k.nhan; goi[k.o_gui] = k.gui; });
     HTK_KN_KHOA.forEach(function (x) { var v = (kn.nhap[x.o] || '').trim(); if (v) goi[x.o] = v; });
-    HTK_KN_LUU = 1;
+    el.hkKnLuu = 1;
     htkVeCaiDat(el, htkGiuO(el, c));
     var r = null, loi = null;
     try { r = await api(HTK_M + 'luu_ket_noi', { du_lieu: JSON.stringify(goi) }); } catch (e) { loi = e; }
-    HTK_KN_LUU = 0;
+    el.hkKnLuu = 0;
     if (!el.isConnected) return;
     /* Vẽ lại bản đang hiện (Lưu cài đặt có thể đã thay bản trong lúc chờ). */
     var cur = htkGiuO(el, el.hkCd || c);
