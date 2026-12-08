@@ -59,19 +59,19 @@ def _mon_dang_ban():
 def _goi(c_goc, he_thong, nguoi):
 	import requests
 
-	from vagabond import tro_ly
+	from vagabond import mo_hinh_ai, tro_ly
 	from vagabond.lib import key
 
 	khoa = key(c_goc, "tro_ly_khoa")
 	if not khoa:
 		raise ValueError("Chưa khai khoá API cho trợ lý trong màn Cài đặt.")
-	mo_hinh = (c_goc.get("tro_ly_mo_hinh") or "").strip() or tro_ly.MO_HINH_MAC_DINH
+	mo_hinh = mo_hinh_ai.chon_mo_hinh(c_goc.get("tro_ly_mo_hinh"))
 	r = requests.post(tro_ly.API, headers={"x-api-key": khoa, "anthropic-version": tro_ly.BAN_API,
-		"content-type": "application/json"}, data=json.dumps({"model": mo_hinh, "max_tokens": DAI_TRA_LOI,
-		"temperature": 0, "system": he_thong, "messages": [{"role": "user", "content": nguoi}]}), timeout=CHO_MO_HINH)
+		"content-type": "application/json"}, data=json.dumps(mo_hinh_ai.than_yeu_cau(mo_hinh, he_thong, nguoi,
+		DAI_TRA_LOI, 0)), timeout=CHO_MO_HINH)
 	if r.status_code >= 400:
 		raise ValueError("Mô hình trả lỗi %s: %s" % (r.status_code, r.text[:300]))
-	return "\n".join(x.get("text") or "" for x in (r.json().get("content") or []) if x.get("type") == "text")
+	return mo_hinh_ai.doc_chu(r.json())
 
 
 def _dem_hom_nay():

@@ -12,8 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v745
+## v746
 - Quản lý đơn hàng đặt trước: mọi đơn theo ngày nhận và điểm bán
+
+## v745
+- Không đổi thao tác: AI đọc hồ sơ ứng viên, trợ lý hướng dẫn, AI soạn chữ bài đăng và trợ lý soạn câu trả lời khách chuyển sang mô hình Claude Sonnet 5.5 vì Anthropic đã ngừng Sonnet 4.5 từ 30/11/2026. Hồ sơ đang báo lỗi mô hình thì bấm Chấm lại.
 
 ## v744
 - Hoá đơn tách một món thành nhiều dòng
