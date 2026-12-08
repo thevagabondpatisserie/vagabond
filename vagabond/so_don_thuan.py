@@ -217,10 +217,11 @@ def chot_ngay(rows, ngay_vd, tu, den):
 		r = dict(r)
 		pid = str(r.get("pancake_id") or "")
 		v = (ngay_vd or {}).get(pid) if pid else None
-		if v and str(v[0] or "")[:10] and str(v[0])[:10] != r.get("ngay"):
+		# Ngày và giờ chốt độc lập: Sales có thể chỉ đổi giờ trong cùng ngày (Codex #682 v2).
+		if v and str(v[0] or "")[:10]:
 			r["ngay"] = str(v[0])[:10]
-			if v[1]:
-				r["gio"] = v[1]
+		if v and v[1]:
+			r["gio"] = v[1]
 		if r.get("khoa") in da or not trong_khoang(r.get("ngay"), tu, den):
 			continue
 		da.add(r.get("khoa"))
@@ -250,8 +251,11 @@ def gop_van_don(rows, ds_vd):
 			# Tiền thu khi giao: Van Don (thu hộ Pancake) là nguồn hiện hành khi đã có.
 			if v.get("tien_thu_ho") is not None:
 				goc["thu"] = v.get("tien_thu_ho")
-			if not goc.get("loi_chuc") and v["dong"].get("loi_chuc"):
-				goc["loi_chuc"] = v["dong"]["loi_chuc"]
+			# Lịch giao (giờ, địa chỉ) và lời chúc Sales sửa trên Pancake thì Van Don
+			# đổi theo, đơn gốc không: Van Don thắng khi có giá trị (cùng loại Codex #682 v2).
+			for k in ("gio", "dia_chi", "loi_chuc"):
+				if v["dong"].get(k):
+					goc[k] = v["dong"][k]
 			if not goc.get("diem") and v["dong"].get("diem"):
 				goc["diem"] = v["dong"]["diem"]
 			continue

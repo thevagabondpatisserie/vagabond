@@ -676,3 +676,28 @@ process.stdout.write(JSON.stringify({ tre: loc.length, dem: sddDemNgay(rows, HN)
 	la("đếm chip khớp lọc", (kq["dem"]["tre_giao"], kq["dem"]["hom_nay"], kq["dem"]["ngay_mai"], kq["dem"]["tat_ca"]), (1, 1, 1, 3))
 	la("tổng cần thu", kq["thu"], 750000)
 	la("chip ngày: Trễ giao thay Đã qua", kq["chip"], ["hom_nay", "ngay_mai", "7_ngay", "tre_giao"])
+
+
+@ca("v746 đổi giờ, địa chỉ, lời chúc trên Pancake trong CÙNG ngày: dòng chat theo Van Don (Codex #682 vòng 2); ngày, giờ chốt độc lập")
+def _doi_gio_cung_ngay():
+	b = _bang()
+	b["Van Don"][0].update({"tag_gio": "17h - 19h", "dia_chi": "9 Đường Mới", "ghi_chu_in": "Lời chúc mới"})
+	kq, _ = _chay(b)
+	r = {x["ma"]: x for x in kq["rows"]}["91001"]
+	la("giờ, địa chỉ, lời chúc theo Van Don", (r["gio"], r["dia_chi"], r["loi_chuc"]), ("17h - 19h", "9 Đường Mới", "Lời chúc mới"))
+	la("ngày giữ", r["ngay"], _ngay(HOM_NAY, 20))
+	# Van Don trống giờ, lời chúc: giữ giá trị của đơn gốc, không xoá.
+	b2 = _bang()
+	p1 = json.loads(b2["Vagabond Don Hop Thu"][0]["du_lieu"])
+	p1["loi_chuc"] = "Chúc gốc"
+	b2["Vagabond Don Hop Thu"][0]["du_lieu"] = json.dumps(p1)
+	kq2, _ = _chay(b2)
+	r2 = {x["ma"]: x for x in kq2["rows"]}["91001"]
+	la("Van Don trống thì giữ của đơn", (r2["gio"], r2["loi_chuc"], r2["dia_chi"]), ("13h - 15h", "Chúc gốc", "1 Đường Giả"))
+	d = _ngay(HOM_NAY, 3)
+	la("thuần: cùng ngày khác giờ vẫn chốt giờ",
+		[x["gio"] for x in t.chot_ngay([{"khoa": "web:1", "ngay": d, "gio": "10:00", "pancake_id": "P"}], {"P": (d, "15:00")}, d, d)],
+		["15:00"])
+	la("thuần: Van Don không có giờ thì giữ giờ đơn",
+		[x["gio"] for x in t.chot_ngay([{"khoa": "web:1", "ngay": d, "gio": "10:00", "pancake_id": "P"}], {"P": (d, "")}, d, d)],
+		["10:00"])
