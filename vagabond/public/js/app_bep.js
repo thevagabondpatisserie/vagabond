@@ -4968,7 +4968,7 @@ async function tcDungHtml(can) {
       '' : '') +
       (ccDy ? card('✅', 'Cấp quản lý duyệt đơn', 'Mọi yêu cầu chờ duyệt ở một danh sách: nghỉ, đi muộn, đổi ca, bổ sung công, ca phát sinh', +ccTt.cho_duyet || 0, 'NSDY') : '') +
       (ccXl ? card('🗓️', 'Xếp lịch', 'Xếp ca theo tuần, nhận ca nhân viên đăng ký, chép tuần trước, gửi lịch', +ccTt.dang_ky || 0, 'NSXL') : '') +
-      /* v751 (anh Việt 08/12): Công việc của ca, chấm điểm, điểm tháng; mọi người quản lý trong phạm vi. */
+      /* v752 (anh Việt 08/12): Công việc của ca, chấm điểm, điểm tháng; mọi người quản lý trong phạm vi. */
       (ccQl ? card('☑', 'Công việc', 'Việc của từng ca: ai đã làm, ảnh và video bằng chứng, chấm điểm, việc không làm được', 0, 'NSCV') : '') +
       (ccBc ? card('📋', 'Bảng chấm công', 'Hôm nay ai vào, ai trễ; bảng công tháng, khoá kỳ, xuất Excel', 0, 'NSBC') : '') +
       /* v712 (anh Việt 03/12): báo cáo tổng quan cho Kế toán và giám đốc. */
@@ -20441,8 +20441,10 @@ async function scrPosDs() {
     if (ct) { posLocNg = ct.getAttribute('data-png'); return go(scrPosDs, true); }
     ct = e.target.closest('[data-phd]');
     if (ct) { posLocHd = ct.getAttribute('data-phd'); return go(scrPosDs, true); }
-    if (e.target.id === 'posDsMoi') return go(scrPosQuay);
-    if (e.target.id === 'posDsChotCa') return go(scrPosChotCa);
+    /* v750: giao dien moi boc bieu tuong dau nut vao the con, bam trung
+       bieu tuong thi e.target la the con: doc theo closest. */
+    if (e.target.closest('#posDsMoi')) return go(scrPosQuay);
+    if (e.target.closest('#posDsChotCa')) return go(scrPosChotCa);
     var r = e.target.closest('[data-bill]');
     if (r) go(function () { scrPosBill(r.dataset.bill); });
   };
@@ -28566,7 +28568,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '751';
+var APPVER = '752';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -30164,8 +30166,19 @@ function posSheetMaVc() {
 var posTreTim = null;
 function posNoiTimKhach() {
   var o = document.getElementById('posTen');
-  var hop = document.getElementById('posTenGoi');
-  if (!o || !hop) return;
+  var goc = document.getElementById('posTenGoi');
+  /* v750 (Felix 08/12/2026 "nhap ten, ma khach, MST hay SDT deu khong tim ra"):
+     o tim khach nam trong the .card. Giao dien moi cho the .card lop kinh mo
+     (backdrop-filter), ma cha co backdrop-filter thi position:fixed cua con
+     tinh theo THE chu khong theo man hinh: danh sach bi day xuong duoi va bi
+     overflow:hidden cua the cat mat, may chu tra du khach ma thu ngan khong
+     thay dong nao. Danh sach goi y nay dat thang vao body, ngoai moi the. */
+  var cu = document.getElementById('posTenNoi');
+  if (cu && cu.parentNode) cu.parentNode.removeChild(cu);
+  if (!o || !goc) return;
+  var hop = document.createElement('div');
+  hop.id = 'posTenNoi';
+  document.body.appendChild(hop);
   var nBo = document.getElementById('posBoKhach');
   if (nBo) nBo.onclick = async function () {
     posDoc();
@@ -30181,7 +30194,22 @@ function posNoiTimKhach() {
     posDon.kmKq = null;
     go(scrPosQuay, true);
   };
-  function dong() { hop.innerHTML = ''; }
+  function dong() {
+    hop.innerHTML = '';
+    /* Man tinh tien da ve lai hoac da roi man: bo luon hop noi cu. */
+    if (!document.body.contains(o) && hop.parentNode) hop.parentNode.removeChild(hop);
+  }
+  /* Codex #687 P2: roi man bang nut Back cua trinh duyet (popstate) thi man
+     bi thay ma o dang go KHONG phat blur; hop nam trong body nen van noi tren
+     man moi. Theo doi cay DOM: o tim roi khoi trang la go hop ngay. */
+  if (typeof MutationObserver === 'function') {
+    var theoDoi = new MutationObserver(function () {
+      if (document.body.contains(o)) return;
+      theoDoi.disconnect();
+      dong();
+    });
+    theoDoi.observe(document.body, { childList: true, subtree: true });
+  }
   /* Hop goi y phai NOI TREN mat kinh chu khong nam trong the .card: CSS cua
      app dat .card{overflow:hidden} nen danh sach dai bi cat cut, tren dien
      thoai gan nhu khong thay gi (anh Viet 12/08/2026 - "vẫn chưa xổ ra danh
@@ -30219,6 +30247,7 @@ function posNoiTimKhach() {
     neo(hop.firstElementChild);
     hop.querySelectorAll('[data-kchon]').forEach(function (el) {
       el.onclick = async function () {
+        if (!document.body.contains(o)) return dong();
         var ma = el.getAttribute('data-kchon');
         var k = ds.filter(function (x) { return x.name === ma; })[0] || {};
         posDoc();
@@ -30242,8 +30271,15 @@ function posNoiTimKhach() {
   async function tim(q) {
     try {
       var kq = await api('vagabond.cong_no.tim_khach', { tu_khoa: q });
+      if (!document.body.contains(o)) return dong();
       ve((kq && kq.khach) || []);
-    } catch (e) { dong(); }
+    } catch (e) {
+      /* Truoc day loi may chu thi lang lang dong hop: thu ngan tuong khong
+         co khach. Nay noi ro loi de con bao quan ly. */
+      if (!document.body.contains(o)) return dong();
+      hop.innerHTML = '<div style="background:#fff;border:1.5px solid #f3c1bd;border-radius:10px;padding:11px 13px;font-size:13px;color:#b3261e;box-shadow:0 6px 18px rgba(16,24,40,.12)">Chưa tìm được khách: ' + h(errMsg(e)) + '</div>';
+      neo(hop.firstElementChild);
+    }
   }
   o.oninput = function () {
     if (posTreTim) clearTimeout(posTreTim);
@@ -54657,10 +54693,15 @@ function tqGanSuKien(b, dm, p) {
     if (tqc) { p.nhan_tai_quay = tqc.dataset.tq === '1' ? 1 : 0; return tqVe(dm, p); }
     var x = e.target.closest('[data-xoamon]');
     if (x) { p.mon.splice(parseInt(x.dataset.xoamon, 10), 1); return tqVe(dm, p); }
-    if (e.target.id === 'tqThemMon') return tqChonMonQua(dm, p);
-    if (e.target.id === 'tqLuu') return tqLuu(p, 0);
-    if (e.target.id === 'tqLuuTiep') return tqLuu(p, 1);
+    if (e.target.closest('#tqThemMon')) return tqChonMonQua(dm, p);
   };
+  /* v750 (Felix 08/12/2026 "em khong bam luu duoc"): nut Luu nam o thanh
+     day (.vf) cua frame, NGOAI than man b, nen b.onclick khong bao gio thay
+     cu bam. Gan thang vao nut. */
+  var nLuu = document.getElementById('tqLuu');
+  if (nLuu) nLuu.onclick = function () { tqLuu(p, 0); };
+  var nLuuTiep = document.getElementById('tqLuuTiep');
+  if (nLuuTiep) nLuuTiep.onclick = function () { tqLuu(p, 1); };
   b.addEventListener('input', function (e) {
     var s = e.target.closest('[data-sl]');
     if (s) p.mon[parseInt(s.dataset.sl, 10)].so_luong = parseInt(s.value, 10) || 1;
@@ -83738,7 +83779,7 @@ function ccChupAnh(cam, canh) {
     var xong = 0;
     function ok(v) { if (!xong) { xong = 1; ok0(v); } }
     var i = document.createElement('input');
-    /* v751: ảnh bằng chứng Công việc chụp bằng camera sau, cạnh dài 1024 điểm ảnh. */
+    /* v752: ảnh bằng chứng Công việc chụp bằng camera sau, cạnh dài 1024 điểm ảnh. */
     i.type = 'file'; i.accept = 'image/*'; i.setAttribute('capture', cam || 'user'); i.style.display = 'none';
     i.onchange = function () {
       var f = i.files && i.files[0];
@@ -83838,7 +83879,7 @@ function ccVe() {
   }
   if (!kq.dong_y) { ccVeDongY(); return; }
   var ca = kq.ca, nut = kq.nut || {}, ra = nut.viec === 'ra';
-  /* v751: còn việc của ca chặn Ra ca thì nút xám, ghi số việc còn lại; thẻ việc ngay dưới. */
+  /* v752: còn việc của ca chặn Ra ca thì nút xám, ghi số việc còn lại; thẻ việc ngay dưới. */
   var conViec = ccConViec(kq);
   var mau = conViec ? '#d0d5dd' : (ra ? '#c2410c' : '#15803d');
   var dk = (kq.dk || []).map(function (x) {
@@ -83943,7 +83984,7 @@ async function ccBam(e) {
   finally { ccDang = 0; }
 }
 
-/* ---------- v751 Công việc của ca trên màn Chấm công ----------
+/* ---------- v752 Công việc của ca trên màn Chấm công ----------
    Anh Việt duyệt 08/12/2026 (ảnh duyệt 1 tới 5, chốt 1A 2A): việc của ca hiện ngay dưới nút chấm;
    còn việc chặn Ra ca thì nút Ra ca xám "Còn N việc". Việc không làm được thì bấm Không làm được và
    ghi lý do, vẫn Ra ca được, quản lý xét sau. Máy chủ: cong_viec.py (chặn lại lúc ghi Ra ca). */
@@ -85615,7 +85656,7 @@ var NSG_NHOM = [
     { t: 'Bộ phận và người phụ trách', p: 'Ai thuộc bộ phận nào, ai duyệt yêu cầu', tu: 'bo phan phu trach quay bep', mo: function () { nsgMoCdc('bp'); } }] },
   { k: 'quyen', i: '🔐', t: 'Quyền', muc: [
     { t: 'Quyền nhân sự', p: 'Ai được dùng Cấp quản lý duyệt đơn, Xếp lịch, Bảng chấm công, Nhân viên', tu: 'phan quyen gan quyen duyet don', mo: function () { go(scrQuyenNs); } }] },
-  /* v751 (anh Việt 08/12/2026): Công việc như iPOS HRM, xong việc của ca mới Ra ca. */
+  /* v752 (anh Việt 08/12/2026): Công việc như iPOS HRM, xong việc của ca mới Ra ca. */
   { k: 'viec', i: '📋', t: 'Công việc', muc: [
     { t: 'Giao việc tự động', p: 'Việc lặp lại theo ca, bộ phận, chức vụ, nhân viên; khung giờ, vi phạm', tu: 'giao viec tu dong checklist cong viec', moi: 1, mo: function () { go(scrCvCai); } },
     { t: 'Mẫu công việc', p: 'Lưu bộ việc hay dùng: mở cửa, đóng cửa, vệ sinh tuần', tu: 'mau cong viec', moi: 1, mo: function () { go(scrCvCai); } },
@@ -85765,7 +85806,7 @@ function nsNutXuat(attr, chu) {
   return '<div style="margin:0 12px 8px"><button type="button" ' + attr + ' style="width:100%;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #98a2b3;background:#fff;color:#175cd3;font-size:14px;font-weight:700;cursor:pointer">⬇ ' + h(chu || 'Xuất Excel') + '</button></div>';
 }
 
-/* ==================== v751 Công việc (giao việc tự động, chấm điểm, điểm tháng) ====================
+/* ==================== v752 Công việc (giao việc tự động, chấm điểm, điểm tháng) ====================
    Anh Việt 08/12/2026: phần Công việc như iPOS HRM, nhân viên xong việc của ca mới Ra ca. Duyệt ảnh
    duyet-1 tới 5, chốt 1A (Không làm được kèm lý do vẫn Ra ca, quản lý xét sau) và 2A (vi phạm ghi số
    lần, số tiền để trừ vào thưởng hay KPI, không trừ lương). Góp ý thêm: hiện tên người bấm Đã xong,

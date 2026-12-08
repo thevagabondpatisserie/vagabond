@@ -1248,7 +1248,7 @@ def cua_toi(tb=None):
 
 
 def _viec_cua_ca(hs, ca, bg):
-	"""v751: thẻ Việc của ca trên màn Chấm công. Lỗi đọc việc không được làm hỏng màn chấm công."""
+	"""v752: thẻ Việc của ca trên màn Chấm công. Lỗi đọc việc không được làm hỏng màn chấm công."""
 	try:
 		from vagabond import cong_viec
 		return cong_viec.cho_cua_toi(hs, ca, bg)
@@ -1340,7 +1340,7 @@ def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None):
 		r = _tao_phat_sinh(hs, bg, diem, cd)
 		viec = "vao"
 	if viec == "ra":
-		# v751: việc của ca chưa xong (công tắc "Xong việc mới được Ra ca") thì không ghi Ra ca.
+		# v752: việc của ca chưa xong (công tắc "Xong việc mới được Ra ca") thì không ghi Ra ca.
 		# Đang giữ khoá người, lịch đọc SAU khoá.
 		from vagabond import cong_viec
 		cong_viec.kiem_ra_ca([x for x in (r, r2) if x])

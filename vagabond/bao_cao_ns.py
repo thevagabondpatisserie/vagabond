@@ -19,7 +19,7 @@ NHOM_CD = ("chung", "ho_so", "thu_viec", "diem", "ca", "cham", "yc", "bp", "quye
 
 
 def tinh_trang_gom(cd, tho, so_mau=0, hh=None, viec=None):
-	"""THUẦN: nhãn (chữ, màu) của 11 nhóm (v751 thêm Công việc; viec: khối cong_viec đã gộp mặc định) trong ô Cài đặt nhân sự. cd: cài đặt chấm công đã gộp mặc
+	"""THUẦN: nhãn (chữ, màu) của 11 nhóm (v752 thêm Công việc; viec: khối cong_viec đã gộp mặc định) trong ô Cài đặt nhân sự. cd: cài đặt chấm công đã gộp mặc
 	định; tho: các ô Cài đặt nhân sự đã lưu (ô chưa lưu là None); hh: nhãn nhóm hoa hồng đã tính sẵn.
 	Màu: g đã khai (kể cả đang dùng mặc định), r còn thiếu, x chưa khai."""
 	tho = tho if isinstance(tho, dict) else {}
@@ -44,7 +44,7 @@ def tinh_trang_gom(cd, tho, so_mau=0, hh=None, viec=None):
 
 
 def nhan_cong_viec(viec):
-	"""THUẦN: nhãn nhóm Công việc (v751): số cấu hình đang bật, công tắc chặn Ra ca."""
+	"""THUẦN: nhãn nhóm Công việc (v752): số cấu hình đang bật, công tắc chặn Ra ca."""
 	if not viec:
 		return ("Chưa khai", "x")
 	bat = len([q for q in viec.get("quy_tac") or [] if q.get("hoat_dong", 1)])

@@ -1,10 +1,10 @@
-/* Ca kiểm HÀNH VI v751: Công việc của ca (87-cham-cong.js, 94-nhan-su-them.js).
+/* Ca kiểm HÀNH VI v752: Công việc của ca (87-cham-cong.js, 94-nhan-su-them.js).
  *
  * Anh Việt duyệt 08/12/2026: việc của ca hiện dưới nút chấm; còn việc chặn thì nút Ra ca xám
  * "Còn N việc"; Không làm được vẫn Ra ca (1A). Nạp THẬT cả hai phần vào node với khung màn giả,
  * vẽ màn bằng dữ liệu giả rồi kiểm HTML và trạng thái.
  *
- * Chạy:  node vagabond/khung/kiem_thu/hanh_vi/cong_viec_751.js
+ * Chạy:  node vagabond/khung/kiem_thu/hanh_vi/cong_viec_752.js
  */
 'use strict';
 

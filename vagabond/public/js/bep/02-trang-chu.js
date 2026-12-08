@@ -478,7 +478,7 @@ async function tcDungHtml(can) {
       '' : '') +
       (ccDy ? card('✅', 'Cấp quản lý duyệt đơn', 'Mọi yêu cầu chờ duyệt ở một danh sách: nghỉ, đi muộn, đổi ca, bổ sung công, ca phát sinh', +ccTt.cho_duyet || 0, 'NSDY') : '') +
       (ccXl ? card('🗓️', 'Xếp lịch', 'Xếp ca theo tuần, nhận ca nhân viên đăng ký, chép tuần trước, gửi lịch', +ccTt.dang_ky || 0, 'NSXL') : '') +
-      /* v751 (anh Việt 08/12): Công việc của ca, chấm điểm, điểm tháng; mọi người quản lý trong phạm vi. */
+      /* v752 (anh Việt 08/12): Công việc của ca, chấm điểm, điểm tháng; mọi người quản lý trong phạm vi. */
       (ccQl ? card('☑', 'Công việc', 'Việc của từng ca: ai đã làm, ảnh và video bằng chứng, chấm điểm, việc không làm được', 0, 'NSCV') : '') +
       (ccBc ? card('📋', 'Bảng chấm công', 'Hôm nay ai vào, ai trễ; bảng công tháng, khoá kỳ, xuất Excel', 0, 'NSBC') : '') +
       /* v712 (anh Việt 03/12): báo cáo tổng quan cho Kế toán và giám đốc. */

@@ -322,6 +322,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v725 SEO bánh Giáng sinh: trang /mon có mô tả thật, đường dẫn mục, bánh cùng nhóm; ItemList ở /in-season (06/12/2026).
 	thu_seo_noel_725,
 	thu_tang_qua_len_don_709,
+	# v750 ô tìm khách trên màn Tính tiền và nút Lưu phiếu tặng quà ở giao diện mới (Felix 08/12/2026).
+	thu_tim_khach_luu_tang_qua_750,
 	# v693 đệm 30 giây hai hàm trang khách gọi theo nhịp (sự cố hết trần máy chủ 25/11/2026).
 	thu_bo_dem_web_693,
 	# v694 nhập kho: hỏi lại dòng chưa đánh dấu Đã đếm (giám đốc chốt 26/11/2026).
@@ -432,8 +434,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_chon_mo_hinh_746,
 	# v750 mời nhân viên từ đề xuất onboard đã duyệt, chức vụ cấp quyền, nút Chấm công lớn (anh Việt 08/12/2026).
 	thu_moi_nv_onboard_750,
-	# v751 Công việc của ca, xong việc mới được Ra ca, điểm tháng (anh Việt 08/12/2026).
-	thu_cong_viec_751,
+	# v752 Công việc của ca, xong việc mới được Ra ca, điểm tháng (anh Việt 08/12/2026).
+	thu_cong_viec_752,
 )
 
 

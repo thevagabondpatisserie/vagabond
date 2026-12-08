@@ -768,7 +768,7 @@ MIEN = {
 	# v741: lời mời nhân viên, vài chục dòng; có ba hàng chip có đếm và ô tìm riêng như màn Nhân viên
 	# (85-nhan-vien.js), không phải sổ chứng từ để tra.
 	"scrMoiNv": KHONG_PHAI,
-	# v751: việc của ca trong một ngày tới một tháng, máy chủ đã lọc theo phạm vi quản lý; có ba hàng
+	# v752: việc của ca trong một ngày tới một tháng, máy chủ đã lọc theo phạm vi quản lý; có ba hàng
 	# chip có đếm và ô tìm riêng như màn Nhân viên; sổ để tra là Điểm hoàn thành việc, xuất Excel.
 	"scrCv": KHONG_PHAI,
 }

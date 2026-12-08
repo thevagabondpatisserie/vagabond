@@ -330,7 +330,7 @@ def _xuat():
 	dung("gửi sai dạng bị chặn", bc.loc_theo_chi(ds, "A", "k")[0] and bc.loc_theo_chi(ds, ["x"] * 5001, "k")[0])
 
 
-@ca("v712 Cài đặt nhân sự gom: đủ 11 nhóm (v751 thêm Công việc) có nhãn và màu; thiếu email Phòng Nhân sự là đỏ; chưa gán quyền là xám; có mẫu lịch thì nhóm Ca và lịch nói số mẫu; nhắc quên chấm bật hay tắt đều hiện")
+@ca("v712 Cài đặt nhân sự gom: đủ 11 nhóm (v752 thêm Công việc) có nhãn và màu; thiếu email Phòng Nhân sự là đỏ; chưa gán quyền là xám; có mẫu lịch thì nhóm Ca và lịch nói số mẫu; nhắc quên chấm bật hay tắt đều hiện")
 def _gom():
 	cd = cc.lay_cai_dat({})
 	t = bc.tinh_trang_gom(cd, {})
@@ -343,7 +343,7 @@ def _gom():
 	t2 = bc.tinh_trang_gom(cd2, {"email_phong_nhan_su": "nhansu@example.com", "muc_ho_so": "{}"}, 2, ("Đã khai bậc", "g"))
 	la("đã khai", (t2["chung"], t2["ho_so"], t2["ca"], t2["cham"], t2["quyen"], t2["hh"]), (("Đã khai", "g"), ("Đã chỉnh", "g"),
 		("Đã khai 1 ca, 2 mẫu lịch", "g"), ("Nhắc quên chấm: bật", "g"), ("Đã gán 1 tài khoản", "g"), ("Đã khai bậc", "g")))
-	la("v751 nhóm Công việc", (t["viec"], bc.nhan_cong_viec({"cai_dat": {"chan_ra": 1}, "quy_tac": [{"hoat_dong": 1}, {"hoat_dong": 0}]})),
+	la("v752 nhóm Công việc", (t["viec"], bc.nhan_cong_viec({"cai_dat": {"chan_ra": 1}, "quy_tac": [{"hoat_dong": 1}, {"hoat_dong": 0}]})),
 		(("Chưa khai", "x"), ("1 cấu hình, có chặn Ra ca", "g")))
 
 

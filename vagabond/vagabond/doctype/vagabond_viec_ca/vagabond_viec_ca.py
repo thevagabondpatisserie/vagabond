@@ -1,4 +1,4 @@
-"""Một việc của ca (Công việc, v751): việc cấu hình Giao việc tự động dựng cho một dòng lịch hoặc
+"""Một việc của ca (Công việc, v752): việc cấu hình Giao việc tự động dựng cho một dòng lịch hoặc
 một nhóm cùng ca, cùng điểm. Nhân viên đánh dấu Đã xong (kèm ảnh, video) hay Không làm được."""
 import frappe
 from frappe.model.document import Document

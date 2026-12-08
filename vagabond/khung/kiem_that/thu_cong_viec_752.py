@@ -1,4 +1,4 @@
-"""v751 Công việc của ca trên ERPNext THẬT: dựng việc từ lịch, chặn Ra ca, đánh dấu, chấm điểm.
+"""v752 Công việc của ca trên ERPNext THẬT: dựng việc từ lịch, chặn Ra ca, đánh dấu, chấm điểm.
 
 Tầng khung chốt phép thuần (dựng việc, trạng thái, điểm, chặn). Tầng này hỏi điều bản giả không trả
 lời được: doctype Vagabond Viec Ca ghi và đọc lại đúng, ô khoa duy nhất giữ một dòng khi dựng hai lần,
@@ -41,7 +41,7 @@ def _viec(lich):
 	return {v.ma_viec: v for v in ds}
 
 
-@ca("v751 Công việc trên ERPNext thật: dựng việc một lần dù gọi hai lần; Ra ca bị chặn khi còn việc; Đã xong cần ảnh thì phải có ảnh; Không làm được vẫn Ra ca (1A); bấm lại không ghi đè")
+@ca("v752 Công việc trên ERPNext thật: dựng việc một lần dù gọi hai lần; Ra ca bị chặn khi còn việc; Đã xong cần ảnh thì phải có ảnh; Không làm được vẫn Ra ca (1A); bấm lại không ghi đè")
 def _chan_ra():
 	tag = uuid.uuid4().hex[:6]
 	hs, nv, bp, _t, _d = _chuyen(tag)
@@ -103,7 +103,7 @@ def _chan_ra():
 	la("việc thật trên site giữ nguyên", frappe.db.count(cv.DT, {"diem": ["!=", "d-kt"]}), that)
 
 
-@ca("v751 chấm điểm và điểm tháng trên ERPNext thật: không tự chấm việc của mình; quản lý khác chấm 8; Không làm được chờ xét không tính; video lưu riêng tư và xoá khi quá hạn giữ; việc chưa làm của cấu hình bị bỏ thì thôi giao")
+@ca("v752 chấm điểm và điểm tháng trên ERPNext thật: không tự chấm việc của mình; quản lý khác chấm 8; Không làm được chờ xét không tính; video lưu riêng tư và xoá khi quá hạn giữ; việc chưa làm của cấu hình bị bỏ thì thôi giao")
 def _diem():
 	tag = uuid.uuid4().hex[:6]
 	hs, nv, bp, _t, _d = _chuyen(tag)

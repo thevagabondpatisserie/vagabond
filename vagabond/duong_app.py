@@ -170,7 +170,7 @@ MAN = (
 	("NSQ", "Quyền nhân sự", "quyen-nhan-su"),
 	# v712: báo cáo nhân sự tổng quan (bao_cao_ns.py, 94-nhan-su-them.js).
 	("NSBAO", "Báo cáo nhân sự", "bao-cao-nhan-su"),
-	# v751: Công việc của ca, điểm hoàn thành việc (cong_viec.py, 87-cham-cong.js, 94-nhan-su-them.js).
+	# v752: Công việc của ca, điểm hoàn thành việc (cong_viec.py, 87-cham-cong.js, 94-nhan-su-them.js).
 	("NSCV", "Công việc", "cong-viec"),
 	("NSCVD", "Điểm hoàn thành việc", "diem-viec"),
 	("VD", "Vận đơn", None),

@@ -1,4 +1,4 @@
-"""Ca kiểm v751: Công việc của ca (giao việc tự động, xong việc mới được Ra ca, điểm tháng).
+"""Ca kiểm v752: Công việc của ca (giao việc tự động, xong việc mới được Ra ca, điểm tháng).
 
 Anh Việt duyệt 08/12/2026 (ảnh duyệt 1 tới 5): chốt 1A (Không làm được kèm lý do vẫn Ra ca, quản lý
 xét sau), 2A (vi phạm ghi số lần, số tiền để trừ vào thưởng hay KPI, không trừ lương). Góp ý thêm:
@@ -44,7 +44,7 @@ def _v(**k):
 	return v
 
 
-@ca("v751 cài đặt: mặc định bật chặn Ra ca, mức đạt 8, giữ video 30 ngày; 0 là 0, ô ngoài khoảng về mặc định")
+@ca("v752 cài đặt: mặc định bật chặn Ra ca, mức đạt 8, giữ video 30 ngày; 0 là 0, ô ngoài khoảng về mặc định")
 def _cai_dat():
 	cd = cv.lay_cai_dat({})["cai_dat"]
 	la("mặc định", (cd["chan_ra"], cd["muc_dat"], cd["giu_video_ngay"], cd["bao_khong"]), (1, 8, 30, 1))
@@ -57,7 +57,7 @@ def _cai_dat():
 	la("lưu 0 và False", (loi, x["cai_dat"]["muc_dat"], x["cai_dat"]["chan_ra"]), ("", 0, 0))
 
 
-@ca("v751 cấu hình: mã danh mục kiểm lại ở đường ghi, giao theo nhân viên luôn là việc riêng, khung giờ đủ hai đầu, tiền trong trần")
+@ca("v752 cấu hình: mã danh mục kiểm lại ở đường ghi, giao theo nhân viên luôn là việc riêng, khung giờ đủ hai đầu, tiền trong trần")
 def _quy_tac():
 	loi, _g = cv.chuan_quy_tac({"ten": "X", "viec": ["A"], "doi_tuong": "ca", "gia_tri": ["CA-LA"]}, DM, "2026-12-08")
 	dung("ca lạ bị chặn: " + loi, "không còn trong danh mục" in loi)
@@ -81,7 +81,7 @@ def _quy_tac():
 	dung("bằng chứng lạ: " + loi, "không hợp lệ" in loi)
 
 
-@ca("v751 mốc áp: cấu hình mới hay vừa sửa áp từ lúc lưu (không dựng việc cho ca đã qua); không đổi thì giữ mốc cũ; mốc người gửi lên không tin")
+@ca("v752 mốc áp: cấu hình mới hay vừa sửa áp từ lúc lưu (không dựng việc cho ca đã qua); không đổi thì giữ mốc cũ; mốc người gửi lên không tin")
 def _moc_ap():
 	du = {"quy_tac": [{"ten": "A", "viec": ["Lau bàn"], "doi_tuong": "ca", "gia_tri": ["FT"], "tu_ngay": "2026-01-01", "tu_luc": "2026-01-01 00:00:00"}]}
 	loi, k1 = cv.kiem_khoi(du, {}, DM, "2026-12-08", "2026-12-08 21:00:00")
@@ -99,7 +99,7 @@ def _moc_ap():
 	la("ca tới 22:30 vẫn có việc", len(cv.viec_can_tao([_r("LC-1", "NV-A")], [g], {})), 1)
 
 
-@ca("v751 dựng việc: việc chung một nhóm ca chỉ một dòng, việc riêng mỗi người một dòng; ca phát sinh, chưa vào ca (khi bật) không có việc")
+@ca("v752 dựng việc: việc chung một nhóm ca chỉ một dòng, việc riêng mỗi người một dòng; ca phát sinh, chưa vào ca (khi bật) không có việc")
 def _dung_viec():
 	ds = [_r("LC-1", "NV-A"), _r("LC-2", "NV-B"), _r("LC-3", "NV-C", diem="d2")]
 	chung = cv.viec_can_tao(ds, [_q()], {})
@@ -123,7 +123,7 @@ def _dung_viec():
 	dung("khác điểm", not cv.la_thanh_vien(v, ds[2], ""))
 
 
-@ca("v751 khung giờ: bỏ trống là giờ ca; ca qua đêm, khung sau nửa đêm tính sang ngày hôm sau")
+@ca("v752 khung giờ: bỏ trống là giờ ca; ca qua đêm, khung sau nửa đêm tính sang ngày hôm sau")
 def _han():
 	t1, t2 = cv.han_viec({}, _r("LC-1", "NV-A"))
 	la("trong giờ ca", (str(t1), str(t2)), ("2026-12-08 14:00:00", "2026-12-08 22:30:00"))
@@ -136,7 +136,7 @@ def _han():
 	la("vắt nửa đêm", (str(t1), str(t2)), ("2026-12-08 23:30:00", "2026-12-09 00:30:00"))
 
 
-@ca("v751 trạng thái và điểm: 10 đúng hạn, 5 muộn, 0 quá hạn; quản lý chấm lại thắng; Không làm được chờ xét không tính điểm")
+@ca("v752 trạng thái và điểm: 10 đúng hạn, 5 muộn, 0 quá hạn; quản lý chấm lại thắng; Không làm được chờ xét không tính điểm")
 def _tinh():
 	bg = "2026-12-08 22:00:00"
 	la("chưa làm", cv.tinh_viec(_v(), bg)["k"], "chua")
@@ -159,7 +159,7 @@ def _tinh():
 	la("không chấp nhận", (t["k"], t["diem"], t["vi_pham"], t["tien"]), ("khong_nhan", 0, 1, 50000))
 
 
-@ca("v751 chặn Ra ca (1A): Chưa làm chặn; Đã xong, Xong muộn, Không làm được đều mở; công tắc chung tắt hay cấu hình không chặn thì thôi")
+@ca("v752 chặn Ra ca (1A): Chưa làm chặn; Đã xong, Xong muộn, Không làm được đều mở; công tắc chung tắt hay cấu hình không chặn thì thôi")
 def _chan():
 	ds = [_v(name="a", ten_viec="Tắt đèn"), _v(name="b", trang_thai=cv.XONG), _v(name="c", trang_thai=cv.KHONG), _v(name="d", chan_ra=0, ten_viec="Lau kính")]
 	la("chỉ việc chưa làm có chặn", [v["name"] for v in cv.con_chan(ds, {"chan_ra": 1})], ["a"])
@@ -173,7 +173,7 @@ def _chan():
 	la("quá hạn không cho muộn", cv.xong_hay_muon(_v(cho_muon=0), "2026-12-08 22:30:01"), None)
 
 
-@ca("v751 kiem_ra_ca: còn việc chặn thì ném lỗi trước khi ghi Ra ca; công tắc tắt, Không làm được, không có dòng lịch thì cho ra")
+@ca("v752 kiem_ra_ca: còn việc chặn thì ném lỗi trước khi ghi Ra ca; công tắc tắt, Không làm được, không có dòng lịch thì cho ra")
 def _kiem_ra_ca():
 	class Chan(Exception):
 		pass
@@ -204,7 +204,7 @@ def _kiem_ra_ca():
 		cv.cai_dat, cv.dam_bao, cv.viec_cua_dong, cv.frappe.throw = goc
 
 
-@ca("v751 điểm tháng: việc xong tính cho người bấm; việc chung chưa làm tính cho cả nhóm; dưới mức đúng ngưỡng")
+@ca("v752 điểm tháng: việc xong tính cho người bấm; việc chung chưa làm tính cho cả nhóm; dưới mức đúng ngưỡng")
 def _diem_thang():
 	bg = "2026-12-31 23:00:00"
 	viec = [
@@ -224,7 +224,7 @@ def _diem_thang():
 	la("đúng 10 với mức 10 là đạt", d["NV-A"]["dat"], 1)
 
 
-@ca("v751 tệp bằng chứng: video mp4 hay webm tối đa 8 MB, ảnh JPEG tối đa 600 KB; tệp khác bị chặn")
+@ca("v752 tệp bằng chứng: video mp4 hay webm tối đa 8 MB, ảnh JPEG tối đa 600 KB; tệp khác bị chặn")
 def _tep():
 	mp4 = b"\x00\x00\x00\x18ftypmp42" + b"\x00" * 100
 	loi, x = cv.doc_tep_video("data:video/mp4;base64," + base64.b64encode(mp4).decode())
@@ -241,7 +241,7 @@ def _tep():
 	dung("png bị chặn", "JPEG" in loi)
 
 
-@ca("v751 bỏ việc khỏi cấu hình: đúng các cặp (cấu hình, việc) thôi giao; tắt cấu hình cũng thôi giao")
+@ca("v752 bỏ việc khỏi cấu hình: đúng các cặp (cấu hình, việc) thôi giao; tắt cấu hình cũng thôi giao")
 def _bi_bo():
 	a = {"quy_tac": [{"ma": "q1", "hoat_dong": 1, "viec": [{"ma": "v1"}, {"ma": "v2"}]}, {"ma": "q2", "hoat_dong": 1, "viec": [{"ma": "v9"}]}]}
 	b = {"quy_tac": [{"ma": "q1", "hoat_dong": 1, "viec": [{"ma": "v1"}]}, {"ma": "q2", "hoat_dong": 0, "viec": [{"ma": "v9"}]}]}
@@ -249,7 +249,7 @@ def _bi_bo():
 	la("không đổi", cv.viec_bi_bo(a, a), set())
 
 
-@ca("v751 mốc ngày: chip Hôm qua, 7 ngày, Tháng này; tháng 2 năm thường, tháng 31 ngày; nhắc trước hạn đúng khoảng")
+@ca("v752 mốc ngày: chip Hôm qua, 7 ngày, Tháng này; tháng 2 năm thường, tháng 31 ngày; nhắc trước hạn đúng khoảng")
 def _ngay():
 	hn = datetime.date(2026, 3, 1)
 	la("hôm qua qua tháng", cv.khoang("hom_qua", hn), (datetime.date(2026, 2, 28), datetime.date(2026, 2, 28)))
@@ -263,7 +263,7 @@ def _ngay():
 	la("đã nhắc thì thôi", cv.can_nhac(dict(v, nhac=1), "2026-12-08 22:20:00"), False)
 
 
-@ca("v751 nối vào chấm công: Ra ca gọi kiem_ra_ca SAU khoá người, màn Chấm công có thẻ việc; giờ chạy nền và mã tin Zalo đã khai")
+@ca("v752 nối vào chấm công: Ra ca gọi kiem_ra_ca SAU khoá người, màn Chấm công có thẻ việc; giờ chạy nền và mã tin Zalo đã khai")
 def _noi():
 	src = (GOC / "vagabond" / "cham_cong.py").read_text()
 	i_ra = src.index('cong_viec.kiem_ra_ca([x for x in (r, r2) if x])')
@@ -281,9 +281,9 @@ def _noi():
 	dung("mọi mã tin dùng đều đã khai", mau and all(m in kz.TIN for m in mau))
 
 
-@ca("v751 màn Công việc chạy thật (hanh_vi/cong_viec_751.js)")
+@ca("v752 màn Công việc chạy thật (hanh_vi/cong_viec_752.js)")
 def _man():
-	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/cong_viec_751.js"], cwd=GOC, capture_output=True, text=True, timeout=120)
+	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/cong_viec_752.js"], cwd=GOC, capture_output=True, text=True, timeout=120)
 	la(r.stdout[-1500:] + r.stderr[-1500:], r.returncode, 0)
 	so = re.search(r"(\d+) ca dat, 0 ca hong", r.stdout)
 	dung("đủ số ca", so and int(so.group(1)) >= 8)

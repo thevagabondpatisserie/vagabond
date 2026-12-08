@@ -1,4 +1,4 @@
-"""Công việc của ca: giao việc tự động, đánh dấu xong có ảnh hoặc video, chấm điểm, chặn Ra ca (v751).
+"""Công việc của ca: giao việc tự động, đánh dấu xong có ảnh hoặc video, chấm điểm, chặn Ra ca (v752).
 
 Anh Việt 08/12/2026: thêm phần Công việc như iPOS HRM (Danh sách công việc, Giao việc tự động
 theo nhân viên, bộ phận, ca làm việc, chức vụ; khung giờ phải xong; vi phạm; Mẫu công việc) và

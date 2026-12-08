@@ -338,7 +338,7 @@ TIN = {
 	# v712 (anh Việt 03/12/2026): nhắc quên chấm công (cham_cong.nhac_quen_cham), bật ở Cài đặt chấm công.
 	"ns_quen_cham": ("Nhân sự", "Nhắc quên chấm công",
 		"Tới giờ ca mà chưa chấm vào, hoặc hết ca chưa chấm ra: tên người và ca, mỗi ca nhắc một lần cho mỗi đầu.", "viec", "tuyen_dung"),
-	# v751 (anh Việt duyệt 08/12/2026): Công việc của ca (cong_viec.py).
+	# v752 (anh Việt duyệt 08/12/2026): Công việc của ca (cong_viec.py).
 	"ns_viec_nhac": ("Nhân sự", "Nhắc việc của ca sắp hết hạn",
 		"Trước hạn 15 hoặc 30 phút (theo cấu hình Giao việc tự động): việc còn Chưa làm, tên người và ca.", "viec", "tuyen_dung"),
 	"ns_viec_khong": ("Nhân sự", "Việc của ca không làm được",
@@ -387,7 +387,7 @@ TIN = {
 DIEU_KIEN = {
 	# v712: tin nhắc quên chấm công bị giữ qua giờ im; mọi người trong tin đã chấm hoặc ca đã qua thì bỏ.
 	"quen_cham": "vagabond.cham_cong.con_quen_cham",
-	# v751: nhắc việc của ca đã xong, đã báo không làm được hoặc đã quá hạn thì bỏ.
+	# v752: nhắc việc của ca đã xong, đã báo không làm được hoặc đã quá hạn thì bỏ.
 	"viec_chua_xong": "vagabond.cong_viec.con_viec_chua_xong",
 	"cho_duyet_truoc_erp": "vagabond.cong_no_ncc.con_cho_duyet_truoc_erp",
 	# v597: đặt bàn, đăng ký tiệc đã có người xác nhận hoặc huỷ thì không nhắc nữa.

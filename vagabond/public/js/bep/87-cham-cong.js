@@ -88,7 +88,7 @@ function ccChupAnh(cam, canh) {
     var xong = 0;
     function ok(v) { if (!xong) { xong = 1; ok0(v); } }
     var i = document.createElement('input');
-    /* v751: ảnh bằng chứng Công việc chụp bằng camera sau, cạnh dài 1024 điểm ảnh. */
+    /* v752: ảnh bằng chứng Công việc chụp bằng camera sau, cạnh dài 1024 điểm ảnh. */
     i.type = 'file'; i.accept = 'image/*'; i.setAttribute('capture', cam || 'user'); i.style.display = 'none';
     i.onchange = function () {
       var f = i.files && i.files[0];
@@ -188,7 +188,7 @@ function ccVe() {
   }
   if (!kq.dong_y) { ccVeDongY(); return; }
   var ca = kq.ca, nut = kq.nut || {}, ra = nut.viec === 'ra';
-  /* v751: còn việc của ca chặn Ra ca thì nút xám, ghi số việc còn lại; thẻ việc ngay dưới. */
+  /* v752: còn việc của ca chặn Ra ca thì nút xám, ghi số việc còn lại; thẻ việc ngay dưới. */
   var conViec = ccConViec(kq);
   var mau = conViec ? '#d0d5dd' : (ra ? '#c2410c' : '#15803d');
   var dk = (kq.dk || []).map(function (x) {
@@ -293,7 +293,7 @@ async function ccBam(e) {
   finally { ccDang = 0; }
 }
 
-/* ---------- v751 Công việc của ca trên màn Chấm công ----------
+/* ---------- v752 Công việc của ca trên màn Chấm công ----------
    Anh Việt duyệt 08/12/2026 (ảnh duyệt 1 tới 5, chốt 1A 2A): việc của ca hiện ngay dưới nút chấm;
    còn việc chặn Ra ca thì nút Ra ca xám "Còn N việc". Việc không làm được thì bấm Không làm được và
    ghi lý do, vẫn Ra ca được, quản lý xét sau. Máy chủ: cong_viec.py (chặn lại lúc ghi Ra ca). */
