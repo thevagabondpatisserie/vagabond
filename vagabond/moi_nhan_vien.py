@@ -344,6 +344,11 @@ def moi(du_lieu=None):
 	if not frappe.db.sql("select get_lock(%s, 10)", (khoa,))[0][0]:
 		frappe.throw("Đang gửi lời mời cho email này. Đợi một chút rồi mở lại danh sách.")
 	try:
+		# Codex #678 vòng 2: tài khoản có sẵn mà đang tắt (ví dụ vừa huỷ lời mời) thì người được mời
+		# không đăng nhập được; chặn ở đây cho cả hai loại, không báo "đã gửi".
+		if frappe.db.get_value("User", p["email"], "enabled") in (0, "0"):
+			frappe.throw("Tài khoản %s đang tắt nên người được mời không đăng nhập được. Bật lại ở Quản lý người dùng "
+				"rồi gửi lời mời lại." % p["email"])
 		if p["loai"] == "pns":
 			return _moi_pns(p)
 		return _moi_nv(p)
@@ -399,6 +404,12 @@ def _moi_pns(p):
 		"loi_nhan": "Đã gửi lời mời Phòng Nhân sự tới %s. Chọn tài khoản này ở Cài đặt nhân sự, ô Tài khoản Phòng Nhân sự." % p["email"]}
 
 
+def _chan_tat(nguoi):
+	"""Gửi lại, chép lời mời cho tài khoản đang tắt thì người đó vẫn không vào được: báo rõ."""
+	if nguoi and frappe.db.get_value("User", nguoi, "enabled") in (0, "0"):
+		frappe.throw("Tài khoản %s đang tắt. Bật lại ở Quản lý người dùng rồi gửi lại lời mời." % nguoi)
+
+
 def _mo(k):
 	"""(loại, hồ sơ hoặc None, tài khoản). k là tên hồ sơ hoặc 'pns:<email>'."""
 	from vagabond import ho_so_nhan_su as hs_m
@@ -420,6 +431,7 @@ def gui_lai(k=None):
 	"""Gửi lại email mời. Người chưa vào app thì thư có link đặt mật khẩu mới."""
 	from vagabond import ho_so_nhan_su as hs_m
 	loai, doc, nguoi = _mo(k)
+	_chan_tat(nguoi)
 	if loai == "pns":
 		moi_tao = not _dang_nhap(nguoi)
 		_gui(nguoi, nguoi, moi_tao, {"ho_ten": frappe.utils.get_fullname(nguoi)}, True, "User", nguoi)
@@ -444,6 +456,7 @@ def chep_zalo(k=None):
 	loai, doc, nguoi = _mo(k)
 	if not nguoi:
 		frappe.throw("Hồ sơ chưa có tài khoản app. Mở ở ô Nhân viên, bấm Mời tạo tài khoản app.")
+	_chan_tat(nguoi)
 	lk = "" if _dang_nhap(nguoi) else _lk_mk(nguoi)
 	if loai == "pns":
 		return {"chu": van_ban_zalo(frappe.utils.get_fullname(nguoi), "", None, lk, _dia_chi_app(), True)}

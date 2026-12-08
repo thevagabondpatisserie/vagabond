@@ -69,6 +69,10 @@ def _moi_nv():
 	mnv.huy(ma)
 	dung("huỷ xoá hồ sơ", not frappe.db.exists(hs.DT, ma))
 	la("huỷ tắt tài khoản vừa tạo", int(frappe.db.get_value("User", email, "enabled")), 0)
+	# Codex #678 vòng 2: mời lại email vừa huỷ (tài khoản đang tắt) bị chặn, không tạo hồ sơ.
+	_bi_chan("mời lại email có tài khoản đang tắt", lambda: mnv.moi(json.dumps({"loai": "nhan_vien", "ho_ten": "Mời Lại", "email": email,
+		"bo_phan": bp})), frappe.ValidationError)
+	la("không tạo hồ sơ khi tài khoản tắt", frappe.db.count(hs.DT, {"email": email}), 0)
 
 
 @ca("v741 mời nhân viên bằng email đã có tài khoản: dùng lại tài khoản; huỷ chỉ xoá lời mời, không tắt tài khoản")
@@ -98,6 +102,13 @@ def _moi_pns():
 	mnv.huy("pns:" + email)
 	la("huỷ gỡ vai", _vai(email), [])
 	la("huỷ tắt tài khoản do lời mời tạo", int(frappe.db.get_value("User", email, "enabled")), 0)
+	_bi_chan("mời lại Phòng Nhân sự khi tài khoản đang tắt", lambda: mnv.moi(json.dumps({"loai": "pns", "ho_ten": "Lại", "email": email})),
+		frappe.ValidationError)
+	la("không gán lại vai khi tài khoản tắt", _vai(email), [])
+	frappe.get_doc("User", email).add_roles(VAI_PNS)
+	for ten, goi in (("gửi lại", lambda: mnv.gui_lai("pns:" + email)), ("chép Zalo", lambda: mnv.chep_zalo("pns:" + email))):
+		_bi_chan("%s cho tài khoản đang tắt" % ten, goi, frappe.ValidationError)
+	frappe.get_doc("User", email).remove_roles(VAI_PNS)
 
 	# Codex #678: tài khoản có sẵn (chưa đăng nhập, không vai, ví dụ người chờ hoàn thiện hồ sơ)
 	# được mời nhầm làm Phòng Nhân sự rồi huỷ: chỉ gỡ vai, tài khoản vẫn bật.
