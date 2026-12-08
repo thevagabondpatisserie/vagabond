@@ -1163,12 +1163,16 @@ def ngan_hang_chon():
 # ------------------------------------------------------------- tạo từ onboard
 
 def tao_tu_onboard(ob):
-	"""Gọi từ onboard._sau_khi_pns_duyet (mốc kích hoạt duy nhất, chỗ gọi đã khoá dòng phiếu).
+	"""Gọi từ onboard._sau_khi_pns_duyet và từ màn Mời nhân viên (v750, mời ngay khi Kế toán duyệt);
+	cả hai chỗ gọi đã khoá dòng phiếu.
 	Tạo hồ sơ, tài khoản app và gửi email mời. Duyệt lại onboard thì chỉ cập nhật bộ phận,
 	ngày đi làm của hồ sơ chưa duyệt; không tạo hồ sơ thứ hai, không gửi lại email."""
+	from vagabond.moi_nhan_vien import loai_nv_tu_onboard
 	co_ban = {"ho_ten": ob.ho_ten or "", "sdt": ob.sdt or "", "bo_phan": ob.bo_phan or None,
 		"ten_bo_phan": ob.ten_bo_phan or "", "ngay_bat_dau": ob.ngay_bat_dau, "het_thu_viec": ob.het_thu_viec,
-		"ung_vien": ob.ung_vien}
+		"ung_vien": ob.ung_vien, "chi_nhanh": ob.get("noi_lam") or "",
+		# v750: loại nhân viên theo cách tính lương của đề xuất (chấm công đọc ô này).
+		"loai_nv": loai_nv_tu_onboard(ob.get("cach_tinh_luong"), ob.get("hinh_thuc"))}
 	ma = frappe.db.get_value(DT, {"onboard": ob.name}, "name")
 	email = str(ob.email or "").strip().lower()
 	if ma:

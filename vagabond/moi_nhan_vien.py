@@ -41,6 +41,18 @@ TEN_TT = {k: (t, m) for k, t, m in TRANG_THAI}
 
 RE_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[a-z]{2,}$")
 
+# v750 (anh Việt 08/12/2026, chọn 3A): chức vụ như iPOS HRM, và chức vụ quản lý tự cấp quyền.
+# Quản lý bộ phận: Quyền nhân sự (duyệt đơn, xếp lịch, bảng chấm công, xem nhân viên) trong bộ
+# phận của người đó. Quản lý điểm bán: người phụ trách điểm làm (chi nhánh) đã chọn. Quản lý nhân
+# sự: Quyền nhân sự toàn tiệm. Chỉ THÊM quyền, không bớt quyền ai đang có.
+CHUC_VU = (("nhan_vien", "Nhân viên"), ("ql_bo_phan", "Quản lý bộ phận"), ("ql_diem", "Quản lý điểm bán"),
+	("ql_nhan_su", "Quản lý nhân sự"))
+TEN_CV = dict(CHUC_VU)
+# Loại nhân viên như iPOS HRM; chấm công đọc chữ "Toàn..." để biết người toàn thời gian.
+LOAI_NV = ("Toàn thời gian", "Bán thời gian")
+# Đề xuất onboard ở các bước này là Kế toán hoặc giám đốc đã duyệt (anh chọn 2A: mời được ngay).
+OB_MOI_DUOC = ("Đã duyệt", "Đã gửi Phòng Nhân sự", "Phòng Nhân sự đã duyệt")
+
 
 def _chu(v, toi_da):
 	return " ".join(str(v or "").split())[:toi_da]
@@ -79,9 +91,17 @@ def kiem_moi(du_lieu, bo_phan_co, diem_co):
 	if sdt and not re.match(r"^\+?[0-9]{8,14}$", sdt):
 		return "Số điện thoại chưa đúng.", None
 	ra = {"loai": loai, "ho_ten": ho_ten, "email": email, "sdt": sdt, "bo_phan": "", "diem": "", "ten_diem": "",
-		"ngay_bat_dau": None}
+		"ngay_bat_dau": None, "chuc_vu": "", "loai_nv": ""}
 	if loai == "pns":
 		return "", ra
+	loi, cv = kiem_chuc_vu(d.get("chuc_vu"))
+	if loi:
+		return loi, None
+	ra["chuc_vu"] = cv
+	lnv = str(d.get("loai_nv") or "").strip()
+	if lnv not in LOAI_NV:
+		return "Chưa chọn loại nhân viên (toàn thời gian hay bán thời gian).", None
+	ra["loai_nv"] = lnv
 	bp = str(d.get("bo_phan") or "").strip()
 	if not bp:
 		return "Chưa chọn bộ phận.", None
@@ -98,7 +118,84 @@ def kiem_moi(du_lieu, bo_phan_co, diem_co):
 	if ngay is False:
 		return "Ngày bắt đầu chưa đúng.", None
 	ra["ngay_bat_dau"] = ngay
+	if cv == "ql_diem" and not ra["diem"]:
+		return "Quản lý điểm bán cần chọn chi nhánh người đó phụ trách.", None
 	return "", ra
+
+
+def kiem_chuc_vu(v):
+	"""THUẦN: (câu lỗi, khoá chức vụ). Trống là Nhân viên."""
+	cv = str(v or "").strip() or "nhan_vien"
+	if cv not in TEN_CV:
+		return "Chức vụ không hợp lệ. Chọn lại chức vụ.", None
+	return "", cv
+
+
+def loai_nv_tu_onboard(cach_tinh_luong, hinh_thuc=None):
+	"""THUẦN: loại nhân viên của người mời từ đề xuất onboard. Lương theo giờ là bán thời gian,
+	lương theo tháng là toàn thời gian (như iPOS HRM); phiếu cũ chưa có cách tính lương thì đọc
+	hình thức làm việc."""
+	c = str(cach_tinh_luong or "").strip()
+	if c == "Theo giờ":
+		return "Bán thời gian"
+	if c == "Theo tháng":
+		return "Toàn thời gian"
+	h = str(hinh_thuc or "").strip()
+	if h == "Toàn thời gian":
+		return "Toàn thời gian"
+	return "Bán thời gian" if h else ""
+
+
+def diem_theo_ten(ten, diem_co):
+	"""THUẦN: mã điểm làm có tên đúng nơi làm trên đề xuất onboard (không phân biệt hoa thường)."""
+	t = " ".join(str(ten or "").split()).lower()
+	if not t:
+		return ""
+	for ma, ten_diem in (diem_co or {}).items():
+		if " ".join(str(ten_diem or "").split()).lower() == t:
+			return ma
+	return ""
+
+
+def them_quyen(tho, nguoi, chuc_vu, bo_phan, diem):
+	"""THUẦN: cấp quyền theo chức vụ vào khối Cài đặt chấm công thô. Trả (khối mới, có đổi không,
+	câu báo). Chỉ thêm: người đã có quyền rộng hơn giữ nguyên, điểm đã có người khác phụ trách thì
+	không đè (báo để Kế toán đổi ở Cài đặt chấm công). Không đụng khối gốc."""
+	import json
+	tho = json.loads(json.dumps(tho or {}))
+	if chuc_vu in ("ql_bo_phan", "ql_nhan_su"):
+		q = tho.get("quyen")
+		if not isinstance(q, dict):
+			q = {}
+		cu = q.get(nguoi) if isinstance(q.get(nguoi), dict) else {}
+		moi = {k: 1 for k in ("duyet", "xep_lich", "bang_cong", "nhan_vien")}
+		cu_bp = [b for b in (cu.get("bo_phan") or []) if isinstance(b, str)]
+		co_quyen = any(cu.get(k) for k in moi)
+		if chuc_vu == "ql_nhan_su" or (co_quyen and not cu_bp):
+			bp = []
+		else:
+			bp = sorted(set(cu_bp) | {bo_phan})
+		ra = dict(cu)
+		ra.update(moi)
+		ra["bo_phan"] = bp
+		if ra == cu:
+			return tho, False, ""
+		q[nguoi] = ra
+		tho["quyen"] = q
+		return tho, True, "Đã cấp quyền %s trong Quyền nhân sự." % ("toàn tiệm" if not bp else "bộ phận đã chọn")
+	if chuc_vu == "ql_diem":
+		for d in tho.get("diem") or []:
+			if isinstance(d, dict) and d.get("ma") == diem:
+				pt = str(d.get("phu_trach") or "")
+				if pt == nguoi:
+					return tho, False, ""
+				if pt:
+					return tho, False, ("Điểm %s đã có người phụ trách nên chưa đổi. Cần đổi thì Kế toán sửa ở "
+						"Cài đặt chấm công, Điểm làm." % (d.get("ten") or diem))
+				d["phu_trach"] = nguoi
+				return tho, True, "Đã đặt người này phụ trách điểm %s." % (d.get("ten") or diem)
+		return tho, False, "Không thấy điểm làm đã chọn trong Cài đặt chấm công nên chưa cấp quyền phụ trách."
+	return tho, False, ""
 
 
 def trang_thai(hs_tt, da_dang_nhap, bat, la_pns=False):
@@ -322,8 +419,38 @@ def danh_sach():
 			"tt": trang_thai(None, bool(x.last_login or x.last_active), int(x.enabled or 0), True), "email_tt": ""})
 	dong.sort(key=lambda d: d["ngay_moi"], reverse=True)
 	nv, p = _quyen()
-	return {"dong": dong, "hom_nay": str(frappe.utils.nowdate()), "bo_phan": _ds_bo_phan(),
-		"diem": [{"k": k, "ten": t} for k, t in _diem_co().items()], "moi_pns": 1 if p else 0}
+	return {"dong": dong, "cho_moi": _cho_moi(), "hom_nay": str(frappe.utils.nowdate()), "bo_phan": _ds_bo_phan(),
+		"diem": [{"k": k, "ten": t} for k, t in _diem_co().items()], "moi_pns": 1 if p else 0,
+		"chuc_vu": [{"k": k, "t": t} for k, t in CHUC_VU], "loai_nv": list(LOAI_NV)}
+
+
+def _cho_moi():
+	"""v750: đề xuất onboard Kế toán hoặc giám đốc đã duyệt mà chưa có hồ sơ nhân sự (chưa mời).
+	Có lương: màn này chỉ mở cho Kế toán, giám đốc và Phòng Nhân sự, đúng những người đọc
+	email onboard."""
+	from vagabond import ho_so_nhan_su as hs_m
+	from vagabond import onboard as ob_m
+	rows = frappe.get_all(ob_m.DT, filters={"trang_thai": ["in", list(OB_MOI_DUOC)], "da_an_danh": 0},
+		fields=["name", "ho_ten", "email", "sdt", "bo_phan", "ten_bo_phan", "noi_lam", "ngay_bat_dau", "cach_tinh_luong",
+			"hinh_thuc", "phan_loai", "luong_chinh_thuc", "luong_gio", "thang_thu_viec", "ty_le_thu_viec", "nguoi_duyet",
+			"luc_duyet", "trang_thai"], order_by="luc_duyet desc", limit_page_length=0)
+	if not rows:
+		return []
+	co = set(frappe.get_all(hs_m.DT, filters={"onboard": ["in", [r.name for r in rows]]}, pluck="onboard", limit_page_length=0))
+	ra = []
+	for r in rows:
+		if r.name in co:
+			continue
+		cach = ob_m.cach_tinh(r.cach_tinh_luong)
+		ra.append({"ma": r.name, "ho_ten": r.ho_ten or "", "email": (r.email or "").strip().lower(), "sdt": r.sdt or "",
+			"bo_phan": r.bo_phan or "", "ten_bo_phan": r.ten_bo_phan or "", "noi_lam": r.noi_lam or "",
+			"ngay_bat_dau": str(r.ngay_bat_dau or "")[:10], "cach_tinh_luong": cach, "hinh_thuc": r.hinh_thuc or "",
+			"phan_loai": r.phan_loai or "", "loai_nv": loai_nv_tu_onboard(cach, r.hinh_thuc),
+			"luong": float((r.luong_gio if cach == ob_m.THEO_GIO else r.luong_chinh_thuc) or 0),
+			"thang_thu_viec": int(r.thang_thu_viec or 0), "ty_le_thu_viec": float(r.ty_le_thu_viec or 0),
+			"nguoi_duyet": frappe.utils.get_fullname(r.nguoi_duyet) if r.nguoi_duyet else "",
+			"ngay_duyet": str(r.luc_duyet or "")[:10], "nhan_tt": "Kế toán đã duyệt" if r.trang_thai == ob_m.DA_DUYET else r.trang_thai})
+	return ra
 
 
 @frappe.whitelist(methods=["POST"])
@@ -337,9 +464,12 @@ def moi(du_lieu=None):
 		except ValueError:
 			d = {}
 	_kiem(pns=isinstance(d, dict) and d.get("loai") == "pns")
+	if isinstance(d, dict) and d.get("onboard"):
+		return _moi_tu_onboard(d)
 	loi, p = kiem_moi(d, _bo_phan_co(), _diem_co())
 	if loi:
 		frappe.throw(loi)
+	_kiem_cap_chuc_vu(p["chuc_vu"])
 	_khoa_email(p["email"])
 	# Codex #678 vòng 2: tài khoản có sẵn mà đang tắt (ví dụ vừa huỷ lời mời) thì người được mời
 	# không đăng nhập được; chặn ở đây cho cả hai loại, không báo "đã gửi". Đọc hiện thời (for
@@ -387,14 +517,104 @@ def _moi_nv(p):
 	doc.update({"onboard": None, "nguon": NGUON_MOI, "ho_ten": p["ho_ten"], "ten_khong_dau": hs_m.slug(p["ho_ten"]),
 		"email": p["email"], "sdt": p["sdt"], "nguoi_dung": nguoi, "tai_khoan_moi": 1 if moi_tao else 0,
 		"bo_phan": p["bo_phan"], "ten_bo_phan": p["ten_bo_phan"], "chi_nhanh": p["ten_diem"],
-		"ngay_bat_dau": p["ngay_bat_dau"], "trang_thai": hs_m.CHUA_GUI, "ban_luu": 0})
+		"ngay_bat_dau": p["ngay_bat_dau"], "trang_thai": hs_m.CHUA_GUI, "ban_luu": 0,
+		"chuc_vu": TEN_CV[p["chuc_vu"]], "loai_nv": p["loai_nv"]})
 	hs_m._ghi_nk(doc, "Mời nhân viên vào app", "Tạo tài khoản app mới" if moi_tao else "Dùng tài khoản app đã có")
 	doc.flags.vgb_ho_so = True
 	doc.insert(ignore_permissions=True)
+	bao = _cap_quyen(nguoi, p["chuc_vu"], p["bo_phan"], p["diem"])
+	if bao:
+		hs_m._ghi_nk(doc, "Cấp quyền theo chức vụ " + TEN_CV[p["chuc_vu"]], bao)
+		hs_m._luu(doc)
 	q = _gui(p["email"], nguoi, moi_tao, p, False, hs_m.DT, doc.name)
 	frappe.db.set_value(hs_m.DT, doc.name, "email_moi", q, update_modified=False)
 	return {"ok": 1, "k": doc.name, "tai_khoan_moi": 1 if moi_tao else 0,
-		"loi_nhan": "Đã gửi lời mời tới %s." % p["email"] + ("" if moi_tao else " Email này đã có tài khoản app nên thư không có nút đặt mật khẩu.")}
+		"loi_nhan": " ".join(x for x in ("Đã gửi lời mời tới %s." % p["email"],
+			"" if moi_tao else "Email này đã có tài khoản app nên thư không có nút đặt mật khẩu.", bao) if x)}
+
+
+def _kiem_cap_chuc_vu(cv):
+	"""Chức vụ quản lý cấp quyền (Quyền nhân sự, phụ trách điểm): chỉ Kế toán và giám đốc chọn được,
+	đúng những người sửa được Cài đặt nhân sự. Phòng Nhân sự mời được Nhân viên."""
+	if cv != "nhan_vien" and not _quyen()[1]:
+		frappe.throw("Chức vụ quản lý cấp quyền duyệt và xếp lịch nên chỉ Kế toán và giám đốc chọn được. "
+			"Chọn Nhân viên, hoặc nhờ Kế toán mời.", frappe.PermissionError)
+
+
+def _cap_quyen(nguoi, cv, bo_phan, diem):
+	"""Cấp quyền theo chức vụ (them_quyen). Khoá cài đặt chấm công tới khi giao dịch kết thúc rồi
+	mới đọc khối cài đặt, để không ghi đè bản người khác vừa lưu."""
+	if not nguoi or cv == "nhan_vien":
+		return ""
+	from vagabond import cham_cong
+	if not frappe.db.sql("select get_lock('vgb_cai_dat_cham_cong', 10)")[0][0]:
+		frappe.throw("Đang có người lưu cài đặt chấm công. Đợi vài giây rồi bấm lại.")
+
+	def nha():
+		try:
+			frappe.db.sql("select release_lock('vgb_cai_dat_cham_cong')")
+		except Exception:
+			pass
+	frappe.db.after_commit.add(nha)
+	frappe.db.after_rollback.add(nha)
+	tho = cham_cong._cd_tho()
+	moi_tho, doi, bao = them_quyen(tho, nguoi, cv, bo_phan, diem)
+	if doi:
+		cham_cong._ghi_cd(tho, moi_tho)
+	return bao
+
+
+def _moi_tu_onboard(d):
+	"""v750 (anh chọn 2A): mời người mới ngay khi Kế toán hoặc giám đốc duyệt đề xuất onboard. Mọi
+	thông tin lấy từ đề xuất, màn chỉ gửi mã đề xuất và chức vụ. Tạo hồ sơ bằng đúng hàm của bước
+	Phòng Nhân sự duyệt (ho_so_nhan_su.tao_tu_onboard): Phòng Nhân sự duyệt sau thì thấy hồ sơ
+	đã có, không tạo hồ sơ thứ hai, không gửi thư mời lần hai."""
+	from vagabond import ho_so_nhan_su as hs_m
+	from vagabond import onboard as ob_m
+	loi, cv = kiem_chuc_vu(d.get("chuc_vu"))
+	if loi:
+		frappe.throw(loi)
+	_kiem_cap_chuc_vu(cv)
+	ob = ob_m._doc_khoa(str(d.get("onboard") or ""))
+	if ob.da_an_danh:
+		frappe.throw("Đề xuất onboard này đã xoá thông tin theo hạn lưu.")
+	if ob.trang_thai not in OB_MOI_DUOC:
+		frappe.throw("Đề xuất onboard %s đang %s, chưa được Kế toán hoặc giám đốc duyệt nên chưa mời được." % (
+			ob.name, ob.trang_thai or "Nháp"))
+	email = str(ob.email or "").strip().lower()
+	if not RE_EMAIL.match(email):
+		frappe.throw("Đề xuất onboard chưa có email đúng của người mới. Sửa email ở đề xuất onboard rồi mời.")
+	_khoa_email(email)
+	co = frappe.db.get_value(hs_m.DT, {"onboard": ob.name}, ["name", "ho_ten"], as_dict=True)
+	if co:
+		frappe.throw("Người này đã được mời (hồ sơ %s). Gửi lại lời mời trong danh sách Đã mời." % (co.ho_ten or co.name))
+	khac = frappe.db.sql("select name, ho_ten, trang_thai from `tab%s` where email=%%s or nguoi_dung=%%s limit 1 for update" % hs_m.DT,
+		(email, email), as_dict=True)
+	if khac:
+		frappe.throw("Email %s đã có hồ sơ nhân sự của %s (%s). Mở ở ô Nhân viên, không mời lại." % (
+			email, khac[0].ho_ten or "", khac[0].trang_thai or ""))
+	r = frappe.db.sql("select enabled from `tabUser` where name=%s for update", (email,))
+	if r and int(r[0][0] or 0) == 0:
+		frappe.throw("Tài khoản %s đang tắt nên người được mời không đăng nhập được. Bật lại ở Quản lý người dùng "
+			"rồi gửi lời mời lại." % email)
+	diem = ""
+	if cv == "ql_diem":
+		diem = diem_theo_ten(ob.noi_lam, _diem_co())
+		if not diem:
+			frappe.throw("Nơi làm trên đề xuất onboard không khớp điểm làm nào trong Cài đặt chấm công nên chưa "
+				"cấp được Quản lý điểm bán. Chọn chức vụ khác hoặc sửa nơi làm ở đề xuất onboard.")
+	ma = hs_m.tao_tu_onboard(ob)
+	doc = hs_m._doc_khoa(ma)
+	doc.chuc_vu = TEN_CV[cv]
+	hs_m._ghi_nk(doc, "Mời từ màn Mời nhân viên", "Chức vụ " + TEN_CV[cv])
+	bao = _cap_quyen(doc.nguoi_dung, cv, doc.bo_phan, diem)
+	if bao:
+		hs_m._ghi_nk(doc, "Cấp quyền theo chức vụ " + TEN_CV[cv], bao)
+	hs_m._luu(doc)
+	ob_m._ghi_nk(ob, "Mời người mới vào app", email)
+	ob_m._luu(ob)
+	return {"ok": 1, "k": ma, "tai_khoan_moi": int(doc.tai_khoan_moi or 0),
+		"loi_nhan": " ".join(x for x in ("Đã gửi lời mời tới %s." % email, bao) if x)}
 
 
 def _moi_pns(p):

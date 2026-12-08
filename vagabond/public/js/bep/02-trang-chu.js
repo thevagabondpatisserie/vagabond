@@ -2105,13 +2105,27 @@ function vgbVeTimNhom(nh, tu) {
   kq.innerHTML = '<div class="sec">' + tim.length + ' mục khớp</div><div class="card">' + r + '</div>';
 }
 
+/* Nút Chấm công lớn đầu phân hệ Nhân sự: cao 112 điểm, chữ 28 điểm, tương phản cao. */
+function vgbNutChamCong() {
+  return '<button type="button" data-go="NSCC" aria-label="Chấm công" style="display:flex;flex-direction:row;align-items:center;gap:16px;width:100%;' +
+    'min-height:112px;margin:0 0 14px;padding:18px 20px;border:0;border-radius:22px;cursor:pointer;text-align:left;' +
+    'background:linear-gradient(135deg,#0e7490,#14b8a6);color:#fff;box-shadow:0 8px 22px rgba(14,116,144,.35)">' +
+    '<span aria-hidden="true" style="flex:none;width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:40px">🕘</span>' +
+    '<span style="flex:1;min-width:0"><span style="display:block;font-size:28px;font-weight:800;line-height:1.15">Chấm công</span>' +
+    '<span style="display:block;font-size:17px;font-weight:600;margin-top:6px;opacity:.95">Bấm để vào ca, ra ca</span></span>' +
+    '<span aria-hidden="true" style="flex:none;font-size:34px;font-weight:700">›</span></button>';
+}
+
 function scrNhom(nh) {
   vgbCss();
   /* v565: ve theo nhom. vgbChiaNhom lo phan quyet dinh, cho nay chi ve.
      Phan he khong khai nhom (Nhap kho, Kiem ke, Nhan su - ba o mot man) thi
      tra ve dung mot nhom khong ten, va ve ra y het ban truoc v565. */
-  var nhom = vgbChiaNhom(nh, function (k) { return !!VGB_HUB[k]; });
-  var html = '';
+  /* v750 (anh Việt 08/12/2026: "chuyển nút Chấm công lên đầu, thật to, có người lớn tuổi"): phân hệ
+     Nhân sự đặt Chấm công thành nút lớn trên cùng, không lặp lại trong danh sách. */
+  var nutLon = nh.k === 'NS' && VGB_HUB.NSCC;
+  var nhom = vgbChiaNhom(nh, function (k) { return !!VGB_HUB[k] && !(nutLon && k === 'NSCC'); });
+  var html = nutLon ? vgbNutChamCong() : '';
   for (var i = 0; i < nhom.length; i++) {
     var g = nhom[i], rows = '';
     for (var j = 0; j < g.keys.length; j++) rows += VGB_HUB[g.keys[j]].html;
