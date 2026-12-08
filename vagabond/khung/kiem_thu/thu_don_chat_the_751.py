@@ -196,3 +196,22 @@ def _tt_node():
 	goc = Path(__file__).resolve().parents[3]
 	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/tt_app_751.js"], cwd=str(goc), text=True, capture_output=True, timeout=60)
 	dung("node: " + (r.stderr or r.stdout)[-400:], r.returncode == 0 and "TT751" in r.stdout)
+
+
+@ca("v751 Codex #688 vòng 2: trong khoá (khoa=True) mọi lần đọc Sales Order của tom_tat, tom_tat_the là đọc có khoá (for update), để đơn vừa huỷ ở phiên khác không còn hiện 'cho'; ngoài khoá thì đọc thường")
+def _doc_trong_khoa():
+	doc = []
+
+	def get_value(dt, ten, truong, as_dict=False, for_update=False, **k):
+		doc.append((dt, bool(for_update)))
+		return Doi(name="SO-8", vgb_cht_ma="CHT2612D0008", vgb_cht_tt=dce.PT_THE, rounded_total=100, grand_total=100, docstatus=1,
+			status="To Deliver and Bill", customer="KH", customer_name="Chị Thử", per_billed=0)
+	with um.patch("vagabond.ung_truoc_don.ds_phieu", lambda ten, khoa=False: []), \
+			um.patch.object(frappe, "db", Doi(get_value=get_value), create=True):
+		dce.tom_tat_the("SO-8", khoa=True)
+		trong = list(doc)
+		del doc[:]
+		dce.tom_tat_the("SO-8")
+		ngoai = list(doc)
+	la("trong khoá: hai lần đọc phiếu đặt đều có khoá", trong, [(dce.SO, True), (dce.SO, True)])
+	la("ngoài khoá: đọc thường", ngoai, [(dce.SO, False), (dce.SO, False)])

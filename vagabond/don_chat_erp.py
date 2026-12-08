@@ -358,8 +358,10 @@ def tom_tat(so_name, khoa=False):
 	"""Tiền của một phiếu đặt chat: đọc phiếu thu chưa huỷ (một nguồn ung_truoc_don)."""
 	from vagabond import ung_truoc_don as utd
 
+	# Codex #688 vòng 2: trong khoá phải đọc có khoá (for update), không thì REPEATABLE
+	# READ trả ảnh chụp cũ và đơn vừa huỷ ở phiên khác vẫn hiện còn hiệu lực.
 	so = frappe.db.get_value(SO, so_name, ["name", "vgb_cht_ma", "vgb_cht_tt", "rounded_total", "grand_total", "docstatus",
-		"status"], as_dict=True)
+		"status"], as_dict=True, for_update=khoa)
 	if not so:
 		return None
 	tong = flt(so.rounded_total) or flt(so.grand_total)
@@ -378,7 +380,8 @@ def tom_tat_the(so_name, khoa=False):
 	"""tom_tat theo khuôn onepay_dat (ma, khach, tong, con_lai, trang_thai) để trang
 	/tra-the và ghi nhận OnePay dùng chung cho đơn chat (v751)."""
 	tt = tom_tat(so_name, khoa=khoa)
-	so = frappe.db.get_value(SO, so_name, ["customer_name", "customer", "per_billed", "status"], as_dict=True) or {}
+	so = frappe.db.get_value(SO, so_name, ["customer_name", "customer", "per_billed", "status"], as_dict=True,
+		for_update=khoa) or {}
 	da_giao = flt(so.get("per_billed")) >= 100 or so.get("status") == "Completed"
 	return {"ma": (tt or {}).get("ma"), "khach": so.get("customer_name") or so.get("customer") or "",
 		"tong": flt((tt or {}).get("tong")), "con_lai": flt((tt or {}).get("con_lai")), "trang_thai": trang_thai_the(tt, da_giao)}
