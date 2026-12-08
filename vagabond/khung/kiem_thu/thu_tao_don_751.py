@@ -89,6 +89,19 @@ def _thuan():
 		["9 Đường Mới"])
 
 
+@ca("v751 gom Vận đơn: mỗi địa chỉ giữ nguyên cặp toạ độ của MỘT vận đơn, đếm số lần, không cắt số địa chỉ (Codex #689)")
+def _gom_van_don():
+	ds = [{"dia_chi": "1 Đường Thử, Phường Thử", "lat": None, "lng": None, "ngay_giao": "2026-11-30", "nguoi_nhan": "Mới"},
+		{"dia_chi": "1 duong thu phuong thu", "lat": 10.8, "lng": 106.6, "ngay_giao": "2026-11-20", "nguoi_nhan": "Giữa"},
+		{"dia_chi": "1 Đường Thử, Phường Thử", "lat": 10.7, "lng": 106.8, "ngay_giao": "2026-11-10", "nguoi_nhan": "Cũ"},
+		{"dia_chi": "2 Đường Khác, Phường Thử", "lat": 10.9, "lng": None, "ngay_giao": "2026-11-25"}]
+	g = sdc.gom_van_don(ds)
+	la("cặp toạ độ của cùng một dòng (mới nhất có toạ độ), không ghép hai dòng", (g[0]["lat"], g[0]["lng"], g[0]["nguoi_nhan"]), (10.8, 106.6, "Giữa"))
+	la("đếm số lần, lần cuối là dòng mới nhất", (g[0]["so_lan"], g[0]["lan_cuoi"]), (3, "2026-11-30"))
+	la("thiếu một nửa toạ độ thì không lấy", (g[1]["lat"], g[1]["lng"]), (None, None))
+	la("không cắt số địa chỉ", len(sdc.gom_van_don([{"dia_chi": "%d Đường Thử Số" % i} for i in range(30)])), 30)
+
+
 @ca("v751 phường từ Goong: ưu tiên ô compound, thiếu thì đọc chữ địa chỉ")
 def _phuong_goong():
 	la("compound", sdc.phuong_tinh({"compound": {"commune": "Phường Thử", "province": "Hồ Chí Minh"}, "formatted_address": "x"}),
@@ -124,13 +137,11 @@ class Kho:
 			self.khoa.append(a)
 			return []
 		if "tabVan Don" in q:
+			# Như SQL thật: từng dòng cùng số, mới nhất trước, có LIMIT.
 			duoi = a[0].lstrip("%")
-			nhom = {}
-			for v in self.van_don:
-				if v["sdt"].endswith(duoi) and v.get("dia_chi"):
-					g = nhom.setdefault(v["dia_chi"], dict(v, so_lan=0))
-					g["so_lan"] += 1
-			return [Doi(dict(g, lan_cuoi=g.get("ngay_giao"))) for g in nhom.values()]
+			ds = [Doi(v) for v in self.van_don if v["sdt"].endswith(duoi) and v.get("dia_chi")]
+			ds.sort(key=lambda v: str(v.get("ngay_giao") or ""), reverse=True)
+			return ds[:int(q.split("limit")[-1])]
 		if "tabCustomer" in q:
 			return [Doi(name=m, mobile_no=x["mobile_no"]) for m, x in self.khach.items() if not x.get("disabled") and x.get("mobile_no")]
 		return []
@@ -241,6 +252,11 @@ def _tran_va_noi():
 	with Moi(kho, pc):
 		la("thêm tối đa 20", sdc.gom_cho_khach("KH-1"), 20)
 		la("lượt sau thêm phần còn lại", sdc.gom_cho_khach("KH-1"), 10)
+	kho = Kho({"KH-1": {"mobile_no": "0900000001"}})
+	kho.van_don = [{"sdt": "0900000001", "dia_chi": "%d Đường Vận Đơn, Phường Thử" % i, "ngay_giao": "2026-11-%02d" % (i % 28 + 1)} for i in range(30)]
+	with Moi(kho, {"khach": []}):
+		la("Vận đơn 30 địa chỉ: lượt đầu 20 (Codex #689)", sdc.gom_cho_khach("KH-1"), 20)
+		la("Vận đơn: lượt sau lấy 10 địa chỉ còn lại", sdc.gom_cho_khach("KH-1"), 10)
 	hd = []
 	kho2 = Kho()
 	from vagabond import hop_thu_khach as hk
@@ -320,4 +336,8 @@ def _hanh_vi():
 	la("tin mới trong khung chat: tải lại danh sách ngay", kq.get("tin_moi"), 1)
 	la("ô cửa hàng không còn chữ Pickup: giao tận nơi là nơi làm và giao", kq.get("ten_cua_hang"),
 		{"giao": "Làm và giao từ 9TCV", "tai_quay": "Khách nhận tại 9TCV"})
+	la("Codex #689: chi tiết địa chỉ tới sau khi Sales gõ tiếp: không ghi đè chữ, phường, toạ độ", kq.get("chi_tiet_cu", {}).get("go_tiep"),
+		{"chu": "15 Đường Mới lầu 2", "phuong": "Phường Cũ", "lat": None})
+	la("Codex #689: kết quả mới không có phường, tỉnh: hai ô rỗng, không giữ của địa chỉ trước", kq.get("chi_tiet_cu", {}).get("khong_phuong"),
+		{"phuong": "", "tinh": "", "lat": 10.9})
 	la("hàng chip một dòng: lăn chuột lướt ngang, tới mép thì trả cho trang", kq.get("luot_ngang"), [120, 300, 2, 2])

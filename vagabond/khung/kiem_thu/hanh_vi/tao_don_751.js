@@ -41,6 +41,8 @@ var goi = [];
 var cho = [];          /* lời trả gợi ý Goong đang giữ */
 var thieuMay = null;   /* máy chủ trả gì cho xem_tong */
 var napDs = 0;
+var ctGiu = null;      /* đặt thì lời trả chi tiết địa chỉ bị giữ, trả bằng choCt */
+var choCt = [];
 
 var tl = dg.taiLieuGia();
 var vgb = tl.createElement('div'); vgb.setAttribute('id', 'vgb'); tl.body.appendChild(vgb);
@@ -74,6 +76,7 @@ var ctx = {
       return new Promise(function (ok) { cho.push(function () { ok({ suggestions: [{ mo_ta: q + ' (gợi ý)', place_id: 'P-' + q }] }); }); });
     }
     if (ten === 'vagabond.dia_chi.chi_tiet_dia_chi') {
+      if (ctGiu) return new Promise(function (ok) { choCt.push(function () { ok(ctGiu); }); });
       return Promise.resolve({ dia_chi: '12 Đường Thử, Phường Thử Một, Thành phố Thử', lat: 10.5, lng: 106.5, phuong: 'Phường Thử Một', tinh: 'Thành phố Thử' });
     }
     if (ten === 'm.mo') return Promise.resolve(may.m);
@@ -200,6 +203,38 @@ function luotNgang() {
   return [a, b, c, chan];
 }
 
+/* Codex #689: lời trả chi tiết tới SAU khi Sales đã gõ tiếp thì không ghi đè; kết quả mới không có
+   phường, tỉnh thì hai ô thành rỗng, không giữ phường của địa chỉ trước. */
+async function chiTietCu() {
+  hen = []; cho = []; choCt = [];
+  var p = { dia_chi: '9 Đường Cũ, Phường Cũ', phuong: 'Phường Cũ', tinh: 'Tỉnh Cũ', lat: 10.1, lng: 106.1 };
+  async function moVaChon() {
+    ctx.htkFormDiaChi('', p, null, function () {});
+    var b = tl.body.children[tl.body.children.length - 1];
+    var ta = b.querySelector('[data-f="dia_chi"]');
+    ta.value = '15 Đường Mới'; ta.oninput();
+    await chayHen(); cho.splice(0).forEach(function (f) { f(); }); await xa();
+    var bam = b.querySelector('[data-gy]').querySelector('[data-i="0"]').onclick();
+    return { b: b, ta: ta, bam: bam };
+  }
+  /* 1. Sales gõ tiếp khi chi tiết đang chờ */
+  ctGiu = { dia_chi: '15 Đường Mới, Phường Mới', lat: 10.9, lng: 106.9, phuong: 'Phường Mới', tinh: 'Tỉnh Mới' };
+  var m = await moVaChon();
+  m.ta.value = '15 Đường Mới lầu 2'; m.ta.oninput(); hen = [];
+  choCt.splice(0).forEach(function (f) { f(); }); await m.bam; await xa();
+  var r1 = { chu: m.ta.value, phuong: m.b.querySelector('[data-f="phuong"]').value };
+  await m.b.querySelector('[data-luu]').onclick(); await xa();
+  r1.lat = p.lat;
+  /* 2. kết quả mới không có phường, tỉnh */
+  p.phuong = 'Phường Cũ'; p.tinh = 'Tỉnh Cũ';
+  ctGiu = { dia_chi: '15 Đường Mới, Thành phố Thử', lat: 10.9, lng: 106.9 };
+  m = await moVaChon();
+  choCt.splice(0).forEach(function (f) { f(); }); await m.bam; await xa();
+  await m.b.querySelector('[data-luu]').onclick(); await xa();
+  ctGiu = null;
+  return { go_tiep: r1, khong_phuong: { phuong: p.phuong, tinh: p.tinh, lat: p.lat } };
+}
+
 (async function () {
   var kq = await theTaoDon();
   var dc = await oDiaChi();
@@ -207,5 +242,6 @@ function luotNgang() {
   kq.tin_moi = await tinMoi();
   kq.ten_cua_hang = await tenCuaHang();
   kq.luot_ngang = luotNgang();
+  kq.chi_tiet_cu = await chiTietCu();
   console.log(JSON.stringify(kq));
 })().catch(function (e) { console.log(JSON.stringify({ loi: String(e && e.stack || e) })); });

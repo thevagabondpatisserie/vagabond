@@ -91,6 +91,38 @@ def sdt_cua_pancake(kh):
 	return so
 
 
+def gom_van_don(ds):
+	"""THUẦN: các dòng Vận đơn của một số điện thoại (mới nhất trước) gom theo địa chỉ (khoa_dia_chi).
+	Mỗi địa chỉ lấy NGUYÊN một dòng đại diện: dòng mới nhất có toạ độ (cả cặp lat, lng của cùng dòng),
+	không có thì dòng mới nhất; đếm số lần giao. Không cắt số địa chỉ: lượt gom sau lấy được phần còn
+	lại sau khi lọc trùng (Codex #689)."""
+	nhom, thu_tu = {}, []
+	for r in ds or []:
+		dc = str(r.get("dia_chi") or "").strip()
+		k = khoa_dia_chi(dc)
+		if len(dc) < 8 or not k:
+			continue
+		g = nhom.get(k)
+		if g is None:
+			g = nhom[k] = {"dai_dien": r, "so_lan": 0, "lan_cuoi": r.get("ngay_giao")}
+			thu_tu.append(k)
+		g["so_lan"] += 1
+		if r.get("lat") not in (None, "") and r.get("lng") not in (None, "") and g["dai_dien"].get("lat") in (None, ""):
+			g["dai_dien"] = r
+	ra = []
+	for i, k in enumerate(thu_tu):
+		g, r = nhom[k], nhom[k]["dai_dien"]
+		co_toa = r.get("lat") not in (None, "") and r.get("lng") not in (None, "")
+		ra.append({"dia_chi": str(r.get("dia_chi") or "").strip()[:500], "phuong": r.get("phuong") or "",
+			"lat": r.get("lat") if co_toa else None, "lng": r.get("lng") if co_toa else None,
+			"nguoi_nhan": r.get("nguoi_nhan") or "", "sdt_nhan": r.get("sdt_nhan") or "",
+			"so_lan": g["so_lan"], "lan_cuoi": str(g["lan_cuoi"] or "") or None, "_i": i})
+	ra.sort(key=lambda x: (-x["so_lan"], x["_i"]))
+	for x in ra:
+		x.pop("_i")
+	return ra
+
+
 def can_them(da_co, moi):
 	"""THUẦN: lọc các địa chỉ mới chưa có trong sổ (theo khoa_dia_chi), giữ thứ tự."""
 	da = {khoa_dia_chi(x) for x in da_co or []}
@@ -153,11 +185,12 @@ def _van_don_theo_sdt(so):
 	c = chin_so(so)
 	if not c:
 		return []
-	ds = frappe.db.sql("""select dia_chi, max(phuong) phuong, max(lat) lat, max(lng) lng, max(nguoi_nhan) nguoi_nhan,
-		max(sdt_nhan) sdt_nhan, count(*) so_lan, max(ngay_giao) lan_cuoi
-		from `tabVan Don` where sdt like %s and ifnull(dia_chi, '') != '' group by dia_chi
-		order by so_lan desc, lan_cuoi desc limit 20""", ("%" + c,), as_dict=True)
-	return [dict(x, so_lan=int(x.so_lan or 0), lan_cuoi=str(x.lan_cuoi or "") or None) for x in ds]
+	# Đọc từng dòng (mới nhất trước) rồi gom trong Python: mỗi địa chỉ giữ nguyên cặp toạ độ của một
+	# Vận đơn, không ghép max(lat), max(lng) của hai dòng khác nhau (Codex #689).
+	ds = frappe.db.sql("""select dia_chi, phuong, lat, lng, nguoi_nhan, sdt_nhan, ngay_giao
+		from `tabVan Don` where sdt like %s and ifnull(dia_chi, '') != ''
+		order by ngay_giao desc, creation desc limit 2000""", ("%" + c,), as_dict=True)
+	return gom_van_don(ds)
 
 
 def gom_cho_khach(khach, chi_khi_trong=False):

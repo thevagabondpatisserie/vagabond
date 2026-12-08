@@ -87606,16 +87606,20 @@ function htkFormDiaChi(khach, p, a, xong) {
       gy.hidden = false;
       gy.querySelectorAll('[data-i]').forEach(function (nut) {
         nut.onclick = async function () {
-          var x = ds[+nut.dataset.i]; gy.hidden = true; luot++;
-          ta.value = x.mo_ta; toa.dc = x.mo_ta;
-          try {
-            var ct = await api('vagabond.dia_chi.chi_tiet_dia_chi', { place_id: x.place_id });
-            if (!b.isConnected) return;
+          var x = ds[+nut.dataset.i]; gy.hidden = true;
+          var lanCt = ++luot;
+          ta.value = x.mo_ta; toa.dc = x.mo_ta; toa.lat = null; toa.lng = null;
+          veToa();
+          var ct = null;
+          try { ct = await api('vagabond.dia_chi.chi_tiet_dia_chi', { place_id: x.place_id }); } catch (e) { ct = null; }
+          /* Codex #689: Sales gõ tiếp hoặc chọn dòng khác trong lúc chờ thì lời trả này đã cũ, không ghi đè. */
+          if (!b.isConnected || lanCt !== luot) return;
+          if (ct) {
             if (ct.dia_chi) { ta.value = ct.dia_chi; toa.dc = ct.dia_chi; }
             toa.lat = ct.lat || null; toa.lng = ct.lng || null;
-            if (ct.phuong) dat('phuong', ct.phuong);
-            if (ct.tinh) dat('tinh', ct.tinh);
-          } catch (e) { toa.lat = null; toa.lng = null; }
+            /* Codex #689: phường, tỉnh theo đúng kết quả mới, kể cả rỗng; không giữ của địa chỉ trước. */
+            dat('phuong', ct.phuong || ''); dat('tinh', ct.tinh || '');
+          }
           veToa();
         };
       });
