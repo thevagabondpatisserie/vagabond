@@ -210,6 +210,14 @@ def _vai(u=None):
 	return set(frappe.get_roles(u))
 
 
+# Vai Frappe tự gán theo loại tài khoản (Desk User cho System User từ v15), không phải vai nghiệp vụ.
+VAI_TU_DONG = {"All", "Guest", "Administrator", "Desk User"}
+
+
+def _vai_nghiep_vu(u):
+	return _vai(u) - VAI_TU_DONG
+
+
 def _quyen(vai=None):
 	"""(mời nhân viên được, mời Phòng Nhân sự được). Kế toán, giám đốc mời cả hai; Phòng Nhân sự
 	mời nhân viên."""
@@ -463,7 +471,7 @@ def huy(k=None):
 		u.remove_roles(VAI_PNS)
 		# Chỉ tắt tài khoản do chính lời mời tạo và không còn vai nào; tài khoản có sẵn (người
 		# đang chờ hoàn thiện hồ sơ qua onboard...) chỉ bị gỡ vai Phòng Nhân sự.
-		if tao and not (_vai(nguoi) - {"All", "Guest"}):
+		if tao and not _vai_nghiep_vu(nguoi):
 			frappe.db.set_value("User", nguoi, "enabled", 0)
 		frappe.defaults.clear_default(key=nguoi, parent=PNS_TAO)
 		return {"ok": 1, "cau": cau}
@@ -472,7 +480,7 @@ def huy(k=None):
 	ok, cau = huy_duoc(doc.trang_thai, vao, int(doc.tai_khoan_moi or 0))
 	if not ok:
 		frappe.throw(cau)
-	if nguoi and int(doc.tai_khoan_moi or 0) and not (_vai(nguoi) - {"All", "Guest"}):
+	if nguoi and int(doc.tai_khoan_moi or 0) and not _vai_nghiep_vu(nguoi):
 		frappe.db.set_value("User", nguoi, "enabled", 0)
 	frappe.delete_doc(hs_m.DT, doc.name, ignore_permissions=True, force=True)
 	return {"ok": 1, "cau": cau}

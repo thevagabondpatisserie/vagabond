@@ -23,7 +23,8 @@ from vagabond.khung.kiem_that.thu_onboard_699 import _bo_phan
 
 
 def _vai(u):
-	return sorted(set(frappe.get_roles(u)) - {"All", "Guest"})
+	"""Vai nghiệp vụ: bỏ vai Frappe tự gán (Desk User cho System User, bench 08/12 thấy thật)."""
+	return sorted(mnv._vai_nghiep_vu(u))
 
 
 def _user(email, vai=()):
