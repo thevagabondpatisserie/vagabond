@@ -30,7 +30,7 @@ var a = NEN.indexOf('var CSS = `') + 'var CSS = `'.length, CSS = NEN.slice(a, NE
 var TL = doc('35-tro-ly.js');
 var HAM = ['h', 'num', 'sheet', 'vgbChuan', 'vgbKhop'].map(function (t) { return layHam(NEN, t); })
   .concat([layHam(doc('02-trang-chu.js'), 'vgbBoDau'), layHam(doc('09-tinh-tien-quay.js'), 'posChipNut'), layHam(doc('13-khuyen-mai.js'), 'kmHangChip')])
-  .concat(['var tlcD = null;', layHam(TL, 'scrTroLyCaiDat'), layHam(TL, 'tlcVe'), layHam(TL, 'tlcChonMh'), layHam(TL, 'tlcLuu')])
+  .concat(['var tlcD = null;', layHam(TL, 'scrTroLyCaiDat'), layHam(TL, 'tlcVe'), layHam(TL, 'tlcGiuO'), layHam(TL, 'tlcChonMh'), layHam(TL, 'tlcLuu')])
   .join('\n');
 var STUB = [
   'var root = document.getElementById("vgb"); var GUI = null; var CD = null; var BAO = [];',
@@ -137,11 +137,42 @@ async function chay() {
   // 6. Cảnh báo tự thay mô hình bị ngừng.
   await trang.evaluate('CD = cd({mo_hinh_canh_bao:{cu:"Claude Sonnet 5.5", moi:"Claude Sonnet 6"}}); scrTroLyCaiDat();');
   await trang.waitForTimeout(150);
-  await trang.evaluate('document.getElementById("tlcMhCanh").scrollIntoView({block:"center"})');
-  await doDo('746-4-canh-bao', '#tlcMhCanh');
+  await trang.evaluate('document.getElementById("tlcMhThe").scrollIntoView({block:"center"})');
+  await doDo('746-4-canh-bao', '#tlcMhThe');
   dung('khung cảnh báo nói bản đang tự dùng', (await trang.textContent('#tlcMhCanh')).indexOf('Claude Sonnet 6') >= 0);
-  dung('thẻ nói đang tạm dùng bản thay thế', (await trang.textContent('#tlcMhThe')).indexOf('Đang tạm dùng Claude Sonnet 6') >= 0);
+  dung('cảnh báo nằm trong thẻ bấm, một dòng (luật 2b.17)', await trang.evaluate('!!document.querySelector("[data-tlcmh] #tlcMhCanh") && document.getElementById("tlcMhCanh").getBoundingClientRect().height < 44'));
+  dung('giải thích dài thu vào Xem thêm', await trang.evaluate('(function(){var x=document.querySelector("#tlcMhThe details"); return !!x && !x.open && x.textContent.indexOf("tắt cảnh báo") >= 0;})()'));
+
+  await trang.evaluate('document.getElementById("tlcMhThe").scrollIntoView({block:"center"})');
   await chup('746-4-canh-bao');
+
+  // 7. Codex #684: gõ khoá mới, sửa hạn mức, bật tắt rồi chọn mô hình: các ô đang gõ không bị trả về cũ, Lưu gửi đủ.
+  await trang.evaluate('CD = cd(); GUI = null; scrTroLyCaiDat();');
+  await trang.waitForTimeout(150);
+  await trang.fill('#tlcKhoa', 'khoa-moi-gia');
+  await trang.fill('#tlcNgay', '45');
+  await trang.fill('#tlcThang', '2000');
+  await trang.click('[data-tlcmh]');
+  await trang.waitForTimeout(150);
+  await trang.click('.shi:has-text("Claude Haiku 5.5")');
+  await trang.waitForTimeout(150);
+  dung('khoá đang gõ còn sau khi vẽ lại', (await trang.inputValue('#tlcKhoa')) === 'khoa-moi-gia');
+  dung('hạn mức ngày còn', (await trang.inputValue('#tlcNgay')) === '45');
+  dung('hạn mức tháng còn', (await trang.inputValue('#tlcThang')) === '2000');
+  await trang.click('#tlcLuu');
+  await trang.waitForTimeout(150);
+  var g = await trang.evaluate('GUI');
+  dung('Lưu gửi đủ: ' + JSON.stringify(g), g && g.khoa === 'khoa-moi-gia' && String(g.luot_ngay) === '45' && String(g.luot_thang) === '2000' && g.mo_hinh === 'claude-haiku-5-5' && g.bat === 1);
+
+  // 8. Cùng loại: bấm Đang bật/Đang tắt cũng vẽ lại màn, các ô đang gõ phải còn.
+  await trang.evaluate('CD = cd(); GUI = null; scrTroLyCaiDat();');
+  await trang.waitForTimeout(150);
+  await trang.fill('#tlcKhoa', 'khoa-hai-gia');
+  await trang.fill('#tlcNgay', '12');
+  await trang.click('[data-tlcbat]');
+  await trang.waitForTimeout(100);
+  dung('bật tắt giữ khoá đang gõ', (await trang.inputValue('#tlcKhoa')) === 'khoa-hai-gia');
+  dung('bật tắt giữ hạn mức', (await trang.inputValue('#tlcNgay')) === '12');
 
   await b.close();
   if (loi.length) hong.push('lỗi trang: ' + loi.slice(0, 3).join(' | '));
