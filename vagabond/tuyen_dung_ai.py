@@ -386,8 +386,8 @@ def _lay_anh(du_lieu, kieu, doc_pdf, anh_ai):
 
 def _goi(khoa, mo_hinh, he, hoi, khoi_tep):
 	noi = ([khoi_tep] if khoi_tep else []) + [{"type": "text", "text": hoi}]
-	r = requests.post(API, headers={"x-api-key": khoa, "anthropic-version": BAN_API, "content-type": "application/json"},
-		data=json.dumps(mo_hinh_ai.than_yeu_cau(mo_hinh, he, noi, TOKEN_TRA_LOI, 0)), timeout=CHO_GIAY)
+	r, mo_hinh = mo_hinh_ai.goi(requests, khoa, mo_hinh,
+		lambda m: mo_hinh_ai.than_yeu_cau(m, he, noi, TOKEN_TRA_LOI, 0), CHO_GIAY, API)
 	if r.status_code >= 400:
 		from vagabond import tro_ly_loi
 		try:

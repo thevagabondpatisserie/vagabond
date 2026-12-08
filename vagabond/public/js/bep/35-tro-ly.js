@@ -368,10 +368,24 @@ function tlcVe() {
     (d.bao_loi_thang_nay ? ' Có ' + num(d.bao_loi_thang_nay) + ' câu bị báo là chưa hữu ích.' : '') +
     '</div></div>';
 
-  html += '<div class="sec">Mô hình</div><div class="card" style="padding:12px 14px">' +
-    '<input class="tin" id="tlcMoHinh" value="' + h(d.mo_hinh || '') + '" placeholder="' + h(d.mo_hinh_mac_dinh) + '" style="width:100%">' +
-    '<div style="font-size:11.5px;color:#98a2b3;margin-top:7px;line-height:1.6">' +
-    'Để trống thì dùng ' + h(d.mo_hinh_mac_dinh) + '. Chỉ đổi khi bộ phận kỹ thuật dặn.</div></div>';
+  /* v746 (anh Việt 08/12/2026): chọn mô hình từ danh sách Anthropic, không gõ tay; một ô chung cho mọi việc dùng AI. */
+  var mh = d.mo_hinh || '';
+  html += '<div class="sec">Mô hình AI</div>';
+  if (d.mo_hinh_canh_bao) {
+    html += '<div class="card" id="tlcMhCanh" style="padding:12px 14px;border:1px solid #fcd34d;background:#fffbeb;font-size:13px;color:#92400e;line-height:1.6">' +
+      '⚠️ ' + h(d.mo_hinh_canh_bao.cu) + ' đã bị Anthropic ngừng. Hệ thống đang tự dùng <b>' + h(d.mo_hinh_canh_bao.moi) + '</b>. ' +
+      'Chọn lại mô hình rồi bấm Lưu cấu hình để tắt cảnh báo.</div>';
+  }
+  html += '<div class="card" id="tlcMhThe" style="padding:6px 14px 12px">' +
+    '<div role="button" tabindex="0" data-phim="1" data-tlcmh="1" style="display:flex;align-items:center;gap:10px;min-height:56px;cursor:pointer">' +
+    '<span style="flex:1;min-width:0"><b style="font-size:15px;color:#111827">' + h(mh ? (d.mo_hinh_ten || mh) : 'Theo hệ thống') + '</b>' +
+    '<div style="font-size:13px;color:#6b7280;margin-top:2px;line-height:1.5">' +
+    h((d.mo_hinh_canh_bao && !tlcD.doiMh) ? 'Đang tạm dùng ' + d.mo_hinh_canh_bao.moi + '.'
+      : (mh ? 'Chọn riêng.' : 'Đang dùng ' + (d.mo_hinh_mac_dinh_ten || d.mo_hinh_mac_dinh) + '.') + (tlcD.doiMh ? ' Chưa lưu.' : '')) +
+    '</div></span><span aria-hidden="true" style="color:#98a2b3;font-size:22px">›</span></div>' +
+    '<div style="font-size:13px;color:#6b7280;line-height:1.6;border-top:1px solid #f0f2f5;padding-top:9px">' +
+    'Áp chung cho trợ lý hướng dẫn, đọc hồ sơ ứng viên, AI soạn chữ bài đăng và trợ lý trả lời khách. ' +
+    'Mô hình đang dùng bị Anthropic ngừng thì hệ thống tự chuyển sang bản mới nhất cùng dòng và hiện cảnh báo ở đây.</div></div>';
 
   html += '<div class="sec">Ai được hỏi</div>' +
     '<div class="card" style="padding:12px 14px;font-size:13px;color:#374151;line-height:1.7">' +
@@ -385,8 +399,32 @@ function tlcVe() {
   b.onclick = function (e) {
     var t = e.target.closest('[data-tlcbat]');
     if (t) { tlcD.bat = tlcD.bat ? 0 : 1; return tlcVe(); }
+    if (e.target.closest('[data-tlcmh]')) return tlcChonMh();
   };
   document.getElementById('tlcLuu').onclick = tlcLuu;
+}
+
+/* v746: mở danh sách mô hình đọc thẳng từ Anthropic (chỉ có bản còn phục vụ). */
+async function tlcChonMh() {
+  var kq = null;
+  busy(true);
+  try { kq = await api('vagabond.tro_ly.danh_sach_mo_hinh', {}); }
+  catch (e) { busy(false); return baoTin((e && e.message) || 'Không đọc được danh sách mô hình. Thử lại sau ít phút.'); }
+  busy(false);
+  var ds = (kq && kq.ds) || [];
+  if (!ds.length) return baoTin((kq && kq.loi) || 'Anthropic chưa trả về mô hình nào cho khoá này. Kiểm tra khoá API rồi thử lại.');
+  var items = [{ value: '', label: 'Theo hệ thống (' + (tlcD.mo_hinh_mac_dinh_ten || tlcD.mo_hinh_mac_dinh) + ')',
+    phu: 'Khuyên dùng. Hệ thống tự đổi sang bản mới khi bản đang dùng bị ngừng.' }];
+  ds.forEach(function (x) {
+    items.push({ value: x.id, label: x.ten + (x.mac_dinh ? ' (mặc định)' : ''), phu: x.mo_ta, tim: x.id });
+  });
+  sheet('Chọn mô hình AI', items, tlcD.mo_hinh || '', function (it) {
+    if ((it.value || '') === (tlcD.mo_hinh || '')) return;
+    tlcD.mo_hinh = it.value || '';
+    tlcD.mo_hinh_ten = it.value ? it.label.replace(/ \(mặc định\)$/, '') : '';
+    tlcD.doiMh = 1;
+    tlcVe();
+  }, items.length > 8);
 }
 
 async function tlcLuu() {
@@ -396,7 +434,8 @@ async function tlcLuu() {
     tlcD = await api('vagabond.tro_ly.luu_cai_dat', {
       bat: tlcD.bat ? 1 : 0,
       khoa: khoa,
-      mo_hinh: (document.getElementById('tlcMoHinh') || {}).value || '',
+      /* Trống là giữ nguyên; 'theo_he_thong' là bỏ mô hình riêng (tro_ly.MO_HINH_THEO_HE_THONG). */
+      mo_hinh: tlcD.doiMh ? (tlcD.mo_hinh || 'theo_he_thong') : '',
       luot_ngay: (document.getElementById('tlcNgay') || {}).value || 0,
       luot_thang: (document.getElementById('tlcThang') || {}).value || 0
     });
