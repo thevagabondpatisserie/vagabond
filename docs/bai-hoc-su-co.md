@@ -3240,3 +3240,9 @@ Khách bấm quảng cáo Facebook vào web thì đường dẫn có `fbclid` d�
 - Giao diện mới (`uiBGoEp`) đẩy mọi `button` đứng cạnh khối chữ hẹp xuống hàng riêng, rộng cả hàng. Ô chọn dựng bằng `button` trong hàng có ô số 118 điểm nên rơi lên một hàng riêng, nhìn không biết để chọn. Ô chọn trong dòng danh sách dùng `span role="checkbox" tabindex="0" data-phim="1"`, hàng tự dựng flex không xuống dòng. Ca node không có CSS nên không thấy lỗi này: `cong_cu/ui_b/kiem_du_chi.cjs` đo vị trí thật trên Chromium.
 - Đợt nháp giữ luôn hoá đơn chưa chọn (số trả 0) nên đợt thứ hai trong tháng không còn hoá đơn nào. Chỉ dòng đang chọn trả mới giữ hoá đơn; lưu và gửi duyệt đọc đợt khác sau khi khoá hoá đơn.
 - Chip lọc chỉ ẩn hiện khi màn có ô tìm (đợt từ ngưỡng số dòng trở lên): đợt ít hoá đơn bấm chip không thấy gì đổi. Phép lọc phải chạy sau mỗi lần vẽ, không gắn vào sự có mặt của ô tìm.
+
+## 08/12/2026 (v744, #679): hoá đơn tách một mã thành nhiều dòng, Nối phiếu kẹt "Dòng trùng ... Purchase Receipt Item"
+
+- Ca thật: nhà cung cấp cà phê tách cà phê mix thành hai dòng 3 Kg và 7 Kg cùng giá, cùng một mã; phiếu nhập một dòng 10 Kg. Máy nối hai dòng vào cùng một dòng phiếu. ERPNext v16 cấm: `TransactionBase.validate_with_previous_doc` với "Purchase Receipt Item" không có `allow_duplicate_prev_row_id` (khác "Purchase Order Item"). Mã cũ cũng sinh trùng ở đường chia phiếu (6 + 4 vào 5 + 5). Bộ giả không bắt được, cần ca bench chốt lõi chặn.
+- Bài học 1: mọi chỗ gán `pr_detail` phải giữ bất biến "mỗi dòng phiếu nhập một dòng hoá đơn trên tờ"; ca kiểm chốt bất biến đó, không chỉ chốt số dòng đã nối.
+- Bài học 2 (Codex #679): gộp dòng là bỏ hẳn dòng sau, nên mọi trạng thái riêng của dòng bị bỏ mất theo: dấu Món máy đoán chưa chốt (hàng rào chặn ghi sổ), liên kết đơn mua. Trước khi gộp hay xoá một dòng, liệt kê mọi ô trạng thái của doctype con (ô lõi liên kết nguồn và ô `vgb_*`) và chỉ gộp dòng không mang trạng thái riêng.

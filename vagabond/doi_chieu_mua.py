@@ -897,6 +897,139 @@ def chia_luong_vao_phieu(can, ds):
 	return ra
 
 
+# Các ô phải giống hệt nhau thì mới gộp hai dòng hoá đơn làm một: cùng món,
+# cùng đơn vị và hệ số, cùng kho, cùng tài khoản, cùng mẫu thuế. Khác một ô
+# là hai dòng mang hai nghĩa kế toán khác nhau, gộp là sai sổ.
+_O_GOP = ("item_code", "uom", "warehouse", "expense_account", "item_tax_template",
+	"cost_center", "project", "vgb_dvt_ncc")
+
+# Dòng mang một trong các ô liên kết này là dòng có NGUỒN riêng (đơn mua,
+# đơn bán, đề nghị mua, tài sản, lô, chi phí phân kỳ). Gộp là xoá liên kết
+# của dòng bị bỏ (Codex #679: hai dòng nối PO-A và PO-B thành hai dòng PO-A,
+# `mua_hang.xem_po` mất hoá đơn của PO-B). Dòng như vậy KHÔNG gộp.
+_O_NGUON = ("purchase_order", "po_detail", "sales_order", "so_detail",
+	"material_request", "material_request_item", "purchase_receipt", "pr_detail",
+	"asset_location", "is_fixed_asset", "batch_no", "serial_no",
+	"serial_and_batch_bundle", "enable_deferred_expense", "wip_composite_asset")
+
+
+def gop_duoc_dong(d):
+	"""Dòng được phép vào phép gộp hay không. THUẦN.
+
+	Gộp là bỏ hẳn các dòng sau, nên mọi trạng thái RIÊNG của dòng bị bỏ đều
+	mất theo. Hai loại trạng thái không được mất:
+	  * liên kết nguồn (`_O_NGUON`);
+	  * dấu Món máy đoán chưa chốt (`vgb_mon_may_doan`, hoặc lời đoán cũ
+	    nằm trong mô tả): đó là hàng rào chặn ghi sổ của
+	    `dvt_mua.chan_ghi_so_may_doan` (Codex #679: gộp làm mất dấu của
+	    dòng 2, Nối phiếu vô tình bỏ qua bước chốt Món và quy đổi).
+	"""
+	if not (d.get("item_code") or "").strip():
+		return False
+	if any(d.get(o) for o in _O_NGUON):
+		return False
+	return not dvt_mua.dong_may_doan_chua_chot([d])
+
+
+def khoa_gop_dong(d):
+	"""Khoá để biết hai dòng hoá đơn gộp được làm một hay không. THUẦN.
+
+	Đơn giá KHÔNG nằm trong khoá mà so riêng ở `gia_gop_duoc`, vì đơn giá đọc
+	từ hoá đơn điện tử có thể lệch nhau phần lẻ cuối.
+	"""
+	return tuple(str(d.get(o) or "").strip() for o in _O_GOP) + (
+		round(dvt_mua.he_so(d.get("conversion_factor")), 9),
+		round(flt(d.get("discount_percentage")), 6),
+	)
+
+
+def gia_gop_duoc(ds):
+	"""Các dòng cùng đơn giá (lệch dưới nửa xu) thì mới gộp. THUẦN."""
+	gia = [flt(d.get("rate")) for d in ds]
+	return bool(gia) and max(gia) - min(gia) < 0.005
+
+
+def gop_dong_cung_ma(dong, dp):
+	"""Gộp các dòng hoá đơn cùng món, cùng đơn vị, cùng đơn giá. THUẦN.
+
+	CA THẬT COMCO HDM-26-11-00140 (Thu mua báo 08/12/2026)
+	--------------------------------------------------------------------
+	Hoá đơn tách cà phê mix thành hai dòng 3 Kg và 7 Kg cùng đơn giá, cả
+	hai gắn cùng một mã cà phê. Phiếu nhập PNK-2026-00639 nhận 10 Kg trên
+	MỘT dòng. Máy nối cả hai dòng hoá đơn vào cùng dòng phiếu đó, và ERPNext
+	v16 chặn: PurchaseInvoice.validate_with_previous_doc đặt "Purchase
+	Receipt Item" là is_child_table mà KHÔNG có allow_duplicate_prev_row_id
+	(khác "Purchase Order Item"), nên TransactionBase ném "Duplicate row
+	{0} with same {1}". Thu mua kẹt, không có đường ra.
+
+	Nên gộp hai dòng đó làm một trước khi nối. Dòng gộp giữ đúng tổng số
+	lượng, và thành tiền phải bằng ĐÚNG tổng thành tiền máy ghi của các
+	dòng gốc, tới từng đồng. Không ra đúng thì không gộp, để bước nối báo
+	rõ bằng tiếng Việt.
+
+	`dong`: các dòng CHƯA nối phiếu, theo thứ tự trên tờ. `dp`: số lẻ (đơn
+	giá, tiền, số lượng) của tờ. Trả về danh sách nhóm
+	[(dong_giu, [dong_bo...], sl, gia, tien)], chưa đổi gì trên dòng.
+	"""
+	from vagabond import minvoice_chung_tu as mc
+
+	nhom = {}
+	thu_tu = []
+	for d in dong:
+		if not gop_duoc_dong(d):
+			continue
+		k = khoa_gop_dong(d)
+		if k not in nhom:
+			nhom[k] = []
+			thu_tu.append(k)
+		nhom[k].append(d)
+	ra = []
+	for k in thu_tu:
+		ds = nhom[k]
+		if len(ds) < 2 or not gia_gop_duoc(ds):
+			continue
+		if any(flt(d.get("qty")) <= 0 for d in ds):
+			continue
+		dp_gia, dp_tien = dp[0], dp[1]
+		dp_sl = dp[2] if len(dp) > 2 else None
+		sl = flt(sum(flt(d.get("qty")) for d in ds), dp_sl)
+		tien = flt(sum(mc.tien_dong_may_ghi(d.get("qty"), d.get("rate"), dp_gia, dp_tien, dp_sl)
+			for d in ds), dp_tien)
+		gia = mc.gia_cho_dung_thanh_tien(sl, flt(ds[0].get("rate")), tien, dp_gia, dp_tien, dp_sl)
+		if abs(mc.tien_dong_may_ghi(sl, gia, dp_gia, dp_tien, dp_sl) - tien) > 0.0001:
+			continue
+		ra.append((ds[0], ds[1:], sl, gia, tien))
+	return ra
+
+
+def cau_trung_dong_phieu(idx, ten, idx_kia, phieu):
+	"""Câu báo khi hai dòng hoá đơn cùng rơi vào một dòng phiếu nhập. THUẦN.
+
+	Thay câu lõi "Duplicate row 2 with same Purchase Receipt Item" bằng việc
+	cần làm. Tới được đây là hai dòng KHÔNG gộp được (khác đơn giá, kho, tài
+	khoản hoặc thuế), nên thường là gắn nhầm mã.
+	"""
+	return ("Dòng %d: món %s cùng mã hàng với dòng %d và cùng rơi vào một dòng "
+		"của phiếu nhập %s, nhưng hai dòng khác đơn giá (hoặc khác kho, tài khoản, "
+		"thuế) nên máy không gộp được. Nếu là hai món khác nhau: nhờ kế toán mở tờ "
+		"nháp, bấm \"Sửa mã theo hóa đơn gốc\" để chọn đúng món cho dòng này, rồi "
+		"nối lại. Nếu đúng là một món: nhờ kế toán xem lại đơn giá hai dòng với "
+		"hoá đơn."
+		% (idx, ten, idx_kia, phieu))
+
+
+def cau_dong_gop(dau, bo):
+	"""Dòng diễn giải ghi lại các dòng hoá đơn gốc đã gộp. THUẦN."""
+	phan = []
+	for d in [dau] + list(bo):
+		# Ten nha cung cap ghi (ten_hang_ncc), cung thu tu voi
+		# dung_lai_hddt.ten_ncc_cua_dong: item_name da bi doi theo Mon.
+		ten = str(d.get("ten_hang_ncc") or d.get("item_name") or d.get("item_code") or "").strip()
+		phan.append("%s %g %s" % (ten,
+			flt(d.get("qty")), d.get("uom") or ""))
+	return "Gộp %d dòng hoá đơn cùng mã, cùng đơn giá: %s." % (len(phan), "; ".join(phan))
+
+
 def _da_dung_o_hoa_don_khac(kho, ten_hd):
 	"""Hoá đơn ĐÃ GHI SỔ nào đang chiếm lượng của từng dòng phiếu nhập.
 
@@ -1031,10 +1164,51 @@ def _do_chinh_xac_cua(doc):
 	return mc.do_chinh_xac(doc, goc)
 
 
+def _gop_truoc_khi_noi(doc, kho):
+	"""Gộp dòng cùng món, cùng giá khi tổng của chúng nằm vừa phiếu nhập.
+
+	Xem `gop_dong_cung_ma`. Chỉ gộp dòng CHƯA nối, chỉ khi phiếu đang chọn
+	còn đủ lượng cho cả nhóm: không vừa thì gộp cũng chẳng nối được, giữ
+	nguyên tờ như hoá đơn. Trả về câu báo cho màn hình.
+	"""
+	cho = [d for d in doc.items if not (d.get("purchase_receipt") or "").strip()]
+	dem = {}
+	for d in cho:
+		if gop_duoc_dong(d):
+			k = khoa_gop_dong(d)
+			dem[k] = dem.get(k, 0) + 1
+	if not any(n > 1 for n in dem.values()):
+		return []
+	bao = []
+	bo_het = []
+	for dau, bo, sl, gia, tien in gop_dong_cung_ma(cho, _do_chinh_xac_cua(doc)):
+		hs = dvt_mua.he_so(dau.get("conversion_factor"))
+		ds = [dict(r) for r in kho.get(dau.get("item_code"), [])
+			if dvt_mua.xet_don_vi(dau.get("uom"), hs, r.get("uom"), r["hs"]) != dvt_mua.DVT_LECH]
+		if not chia_luong_vao_phieu(dvt_mua.ton(sl, hs), ds):
+			continue
+		cau = cau_dong_gop(dau, bo)
+		dau.qty = sl
+		dau.rate = gia
+		dau.price_list_rate = gia
+		dau.amount = tien
+		mo_ta = (dau.get("description") or "").strip()
+		# Câu gộp đặt TRƯỚC mô tả cũ: đuôi "(đơn vị)" của mô tả là chỗ
+		# dvt_mua.dvt_tren_hoa_don đọc lại đơn vị gốc của nhà cung cấp.
+		dau.description = (cau + "<br>" + mo_ta) if mo_ta else cau
+		bo_het.extend(bo)
+		bao.append("Dòng %d: %s" % (dau.idx, cau))
+	if bo_het:
+		bo_id = {id(x) for x in bo_het}
+		doc.set("items", [x for x in doc.items if id(x) not in bo_id])
+	return bao
+
+
 def _noi(doc, phieu, chi_tiet=False):
 	"""Chia dòng qua các phiếu đủ lượng rồi dùng cùng cửa kiểm đơn vị/giá."""
 	kho = _kho_con_lai(doc, phieu)
 	da_go = _go_noi_cu(doc, kho)
+	da_gop = _gop_truoc_khi_noi(doc, kho)
 	# Bản kế hoạch riêng: lần nối thật bên dưới chỉ tiêu lượng đúng một lần.
 	du_kien = {ma: [dict(r) for r in ds] for ma, ds in kho.items()}
 	from vagabond import minvoice_chung_tu as mc
@@ -1087,6 +1261,7 @@ def _noi(doc, phieu, chi_tiet=False):
 	kq = _noi_tung_dong(doc, phieu, chi_tiet, kho)
 	if chi_tiet:
 		kq["da_go_noi_cu"] = da_go
+		kq["da_gop"] = da_gop
 	return kq
 
 
@@ -1121,6 +1296,14 @@ def _noi_tung_dong(doc, phieu, chi_tiet=False, kho=None):
 		loi.append(cau)
 		xep.append({"idx": idx, "item_code": ma or "",
 			"qua_kho": 0 if _khong_qua_kho(ma) else 1, "cau": cau})
+
+	# ERPNext v16 cấm hai dòng hoá đơn trỏ cùng một dòng phiếu nhập
+	# (TransactionBase.validate_with_previous_doc, "Duplicate row {0} with
+	# same {1}"). Ghi lại dòng phiếu đã có chủ trên tờ để không nối trùng.
+	chu_dong = {}
+	for d in doc.items:
+		if (d.get("purchase_receipt") or "").strip() and d.get("pr_detail"):
+			chu_dong.setdefault(d.pr_detail, d.idx)
 
 	da_noi = 0
 	for d in doc.items:
@@ -1163,10 +1346,18 @@ def _noi_tung_dong(doc, phieu, chi_tiet=False, kho=None):
 		can = dvt_mua.ton(d.get("qty"), hs_hd)
 		dvt_kho = d.get("stock_uom") or (ds[0].get("stock_uom") if ds else "") or ""
 		chon = None
+		trung = None
 		for r in ds:
 			if r["con"] >= can - 0.0001 and dvt_mua.xet_don_vi(d.get("uom"), hs_hd, r.get("uom"), r["hs"]) != dvt_mua.DVT_LECH:
+				if r["name"] in chu_dong:
+					trung = trung or r
+					continue
 				chon = r
 				break
+		if not chon and trung:
+			_ghi(d.idx, d.item_code, cau_trung_dong_phieu(
+				d.idx, d.item_name or d.item_code, chu_dong[trung["name"]], trung["phieu"]))
+			continue
 		if not chon:
 			co = sum(r["con"] for r in ds)
 			if not ds:
@@ -1283,6 +1474,7 @@ def _noi_tung_dong(doc, phieu, chi_tiet=False, kho=None):
 		chon["con"] -= can
 		d.purchase_receipt = chon["phieu"]
 		d.pr_detail = chon["name"]
+		chu_dong.setdefault(chon["name"], d.idx)
 		da_noi += 1
 
 	if not chi_tiet:
@@ -1357,7 +1549,11 @@ def noi_phieu(name, phieu=None, ghi_so=0, tk=None):
 	# ro ra chu khong chan. Hang rao chi con o buoc GHI SO, va chi cho dong
 	# HANG THAT - vi hang that ma khong co phieu nhap thi gia von sai.
 	doc.flags.ignore_permissions = True
-	doc.save()
+	try:
+		doc.save()
+	except frappe.ValidationError as e:
+		_dich_loi_trung_dong(e)
+		raise
 	frappe.db.commit()
 
 	# DEM LAI TREN TO, dung dem tren cai doc cam tren tay truoc khi luu.
@@ -1381,6 +1577,7 @@ def noi_phieu(name, phieu=None, ghi_so=0, tk=None):
 			"so_dong_da_noi": kq["da_noi"],
 			"con_lai": con_lai, "khong_qua_kho": bo_qua,
 			"da_go_noi_cu": kq.get("da_go_noi_cu") or [],
+			"da_gop": kq.get("da_gop") or [],
 			"loi_nhan": _loi_nhan_noi(kq),
 		}
 
@@ -1403,9 +1600,35 @@ def noi_phieu(name, phieu=None, ghi_so=0, tk=None):
 	}
 
 
+def la_loi_trung_dong(cau):
+	"""Câu lõi ERPNext "Duplicate row {0} with same {1}", cả bản dịch. THUẦN."""
+	s = str(cau or "")
+	return ("Duplicate row" in s or "Dòng trùng" in s) and "Purchase Receipt Item" in s
+
+
+def _dich_loi_trung_dong(e):
+	"""Câu lõi tiếng Anh thành việc cần làm, giữ nguyên lớp lỗi gốc."""
+	if not la_loi_trung_dong(e):
+		return
+	frappe.clear_last_message()
+	frappe.throw(
+		"Hai dòng hoá đơn đang trỏ cùng một dòng phiếu nhập, ERPNext không cho "
+		"lưu. Bấm \"Nối phiếu\" lại để máy gộp các dòng cùng mã, cùng đơn giá; "
+		"dòng nào khác giá thì nhờ kế toán sửa mã hàng cho đúng món. Lỗi gốc: %s"
+		% e,
+		exc=e.__class__,
+		title="Hai dòng hoá đơn trùng một dòng phiếu nhập",
+	)
+
+
 def _loi_nhan_noi(kq):
 	"""Mot cau cho man hinh, noi ro da lam gi va con gi."""
 	p = ["Đã nối %d dòng vào phiếu nhập." % kq["da_noi"]]
+	if kq.get("da_gop"):
+		p.append(
+			"Đã gộp %d nhóm dòng hoá đơn cùng mã hàng, cùng đơn giá thành một dòng "
+			"để khớp một dòng phiếu nhập; tổng tiền giữ nguyên." % len(kq["da_gop"])
+		)
 	if kq.get("da_go_noi_cu"):
 		p.append(
 			"Đã gỡ %d dấu nối cũ vì lượng đó đã bị hoá đơn khác ghi sổ lấy mất, "

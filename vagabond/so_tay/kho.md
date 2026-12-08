@@ -177,6 +177,27 @@ Các câu máy báo khi nối phiếu và cách gỡ.
 **Lưu ý**
 - Giá trên hoá đơn khác giá phiếu nhập thì vẫn ghi sổ được, nhưng phải là kế toán ghi.
 
+## Hoá đơn tách một món thành nhiều dòng
+Từ khoá: hoá đơn nhiều dòng một mã, tách dòng, gộp dòng, dòng trùng, trùng dòng phiếu nhập, cà phê mix, Purchase Receipt Item
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kế toán | Đối chiếu mua (/doi-chieu-mua) | [[Nối phiếu, chuyển kế toán ghi sổ]] |
+
+Nhà cung cấp có khi xuất một món thành nhiều dòng (ví dụ cà phê mix ghi 3 Kg loại này, 7 Kg loại kia), còn phiếu nhập kho chỉ có một dòng 10 Kg.
+
+**Các bước**
+1. Chọn phiếu nhập như thường, bấm [[Nối phiếu, chuyển kế toán ghi sổ]].
+2. Các dòng cùng mã hàng, cùng đơn vị, cùng đơn giá được máy gộp thành một dòng. Diễn giải ghi tên từng dòng gốc. Tổng tiền và thuế giữ nguyên.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Dòng N: món ... cùng mã hàng với dòng M và cùng rơi vào một dòng của phiếu nhập | Hai dòng khác đơn giá nên máy không gộp, thường là hai món khác nhau gắn nhầm một mã. Kế toán mở tờ nháp trên Desk, bấm "Sửa mã theo hóa đơn gốc" chọn đúng món cho dòng đó, rồi nối lại |
+
+**Lưu ý**
+- Không lập thêm phiếu nhập cho phần đã nhận, không xoá tờ hoá đơn.
+
 ## Hoá đơn điều chỉnh giảm của nhà cung cấp
 Từ khoá: hoá đơn điều chỉnh, điều chỉnh giảm, hoá đơn âm, giảm trừ, xuất sai giá, hoá đơn gốc, debit note
 
