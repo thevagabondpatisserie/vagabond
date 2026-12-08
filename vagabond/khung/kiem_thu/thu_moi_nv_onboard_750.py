@@ -135,3 +135,41 @@ def _nut():
 	la(r.stdout[-1500:] + r.stderr[-1500:], r.returncode, 0)
 	so = re.search(r"(\d+) ca dat, 0 ca hong", r.stdout)
 	dung("đủ số ca", so and int(so.group(1)) >= 6)
+
+
+@ca("Codex #686 dấu quyền: ghi đúng dòng trước, sau và điểm vừa nhận; hoàn lại trả đúng như trước khi mời")
+def _dau_hoan():
+	truoc = {"quyen": {U: {"duyet": 1, "xep_lich": 0, "bang_cong": 0, "nhan_vien": 0, "bo_phan": ["QUAY"]}}}
+	sau, _d, _b = m.them_quyen(truoc, U, "ql_bo_phan", "BEP", "")
+	dau = m.dau_quyen(truoc, sau, U, "")
+	la("trước", dau["quyen_truoc"], truoc["quyen"][U])
+	la("sau", dau["quyen_sau"], sau["quyen"][U])
+	ve, doi, bao = m.hoan_quyen(sau, U, dau)
+	dung("đổi", doi and "thu lại" in bao)
+	la("về đúng như trước", ve, truoc)
+	moi, _d, _b = m.them_quyen({}, U, "ql_nhan_su", "BEP", "")
+	ve2, doi2, _b = m.hoan_quyen(moi, U, m.dau_quyen({}, moi, U, ""))
+	dung("người chưa có quyền: xoá dòng", doi2 and U not in ve2["quyen"])
+
+
+@ca("Codex #686 hoàn lại không đụng quyền người khác đã sửa sau lời mời; điểm chỉ bỏ khi vẫn là người này phụ trách")
+def _hoan_an_toan():
+	sau, _d, _b = m.them_quyen({}, U, "ql_bo_phan", "BEP", "")
+	dau = m.dau_quyen({}, sau, U, "")
+	sua = copy.deepcopy(sau)
+	sua["quyen"][U]["bo_phan"] = ["BEP", "QUAY"]
+	ve, doi, bao = m.hoan_quyen(sua, U, dau)
+	dung("giữ nguyên, có báo", not doi and ve == sua and "giữ nguyên" in bao)
+	tho = {"diem": [{"ma": "d1", "ten": "Quầy Giả Một", "phu_trach": ""}]}
+	sau2, _d, _b = m.them_quyen(tho, U, "ql_diem", "BEP", "d1")
+	dau2 = m.dau_quyen(tho, sau2, U, "d1")
+	la("dấu có điểm", dau2["diem"], "d1")
+	ve2, doi2, _b = m.hoan_quyen(sau2, U, dau2)
+	dung("bỏ phụ trách", doi2 and ve2["diem"][0]["phu_trach"] == "")
+	khac = copy.deepcopy(sau2)
+	khac["diem"][0]["phu_trach"] = "khac@vi-du.vn"
+	ve3, doi3, _b = m.hoan_quyen(khac, U, dau2)
+	dung("người khác đã nhận điểm thì giữ", not doi3 and ve3["diem"][0]["phu_trach"] == "khac@vi-du.vn")
+	da_co = {"diem": [{"ma": "d1", "ten": "Quầy Giả Một", "phu_trach": U}]}
+	la("đã phụ trách từ trước: dấu không ghi điểm", m.dau_quyen(da_co, da_co, U, "d1")["diem"], "")
+	la("dấu rỗng không đổi gì", m.hoan_quyen(sau, U, None)[:2], (sau, False))

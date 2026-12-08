@@ -129,3 +129,79 @@ def _pns_khong_cap():
 	la("không cấp quyền nào", cd["tho"]["quyen"], {})
 	la("chức vụ Nhân viên, loại nhân viên ghi vào hồ sơ", tuple(frappe.db.get_value(hs.DT, kq["k"], ["chuc_vu", "loai_nv"])),
 		("Nhân viên", "Toàn thời gian"))
+
+
+@ca("Codex #686 P1: huỷ lời mời Quản lý nhân sự của tài khoản có sẵn thu lại quyền đã cấp, giữ quyền có từ trước và tài khoản vẫn bật")
+def _huy_thu_quyen():
+	tag = uuid.uuid4().hex[:8]
+	bp = _bo_phan()
+	email = "huyq%s@example.com" % tag
+	u = frappe.get_doc({"doctype": "User", "email": email, "first_name": "Người thử", "send_welcome_email": 0})
+	u.insert(ignore_permissions=True)
+	nen._DA_TAO.append(("User", email))
+	khac = {"duyet": 1, "xep_lich": 0, "bang_cong": 0, "nhan_vien": 0, "bo_phan": ["KHAC"]}
+	cd = _cd_ca()
+	cd["tho"]["quyen"] = {"nguoi-khac@example.com": dict(khac)}
+	with um.patch.object(cc, "_cd_tho", lambda: cd["tho"]), um.patch.object(cc, "_ghi_cd", lambda cu, m: cd.update(tho=m)):
+		kq = mnv.moi(json.dumps({"loai": "nhan_vien", "ho_ten": "Huỷ Thử %s" % tag, "email": email, "bo_phan": bp,
+			"loai_nv": "Toàn thời gian", "chuc_vu": "ql_nhan_su"}))
+		nen._DA_TAO.append((hs.DT, kq["k"]))
+		la("đã cấp toàn tiệm", (cd["tho"]["quyen"].get(email) or {}).get("bo_phan"), [])
+		r = mnv.huy(kq["k"])
+	dung("huỷ xoá hồ sơ", not frappe.db.exists(hs.DT, kq["k"]))
+	dung("thu lại quyền: %s" % cd["tho"]["quyen"], email not in cd["tho"]["quyen"])
+	la("quyền người khác giữ nguyên", cd["tho"]["quyen"]["nguoi-khac@example.com"], khac)
+	la("tài khoản có sẵn vẫn bật", int(frappe.db.get_value("User", email, "enabled")), 1)
+	dung("câu báo", "thu lại" in (r.get("cau") or ""))
+	dung("xoá dấu", not frappe.db.get_default(email, parent=mnv.QUYEN_MOI))
+
+
+@ca("Codex #686 P2: thư mời từ đề xuất không vào hàng đợi thì dừng cả lượt, không báo đã gửi")
+def _thu_loi():
+	tag = uuid.uuid4().hex[:8]
+	bp = _bo_phan()
+	email = "thuloi%s@example.com" % tag
+	r = _ob_da_duyet(bp, email)
+	nen._DA_TAO.append(("User", email))
+	cu = frappe.flags.vagabond_kiem_that
+	try:
+		frappe.flags.vagabond_kiem_that = False
+		# Gửi thư hỏng: _gui_thu_moi ghi lỗi rồi đi tiếp, hồ sơ không có dòng hàng đợi email.
+		with um.patch.object(hs, "_gui_thu_moi", lambda doc, moi: None):
+			try:
+				mnv.moi(json.dumps({"loai": "nhan_vien", "onboard": r["ma"], "chuc_vu": "nhan_vien"}))
+				dung("phải dừng khi thư chưa đi", False)
+			except frappe.ValidationError as e:
+				frappe.clear_messages()
+				dung("câu báo chưa gửi: %s" % e, "Chưa gửi được email mời" in str(e))
+	finally:
+		frappe.flags.vagabond_kiem_that = cu
+		for ma in frappe.get_all(hs.DT, filters={"onboard": r["ma"]}, pluck="name"):
+			nen._DA_TAO.append((hs.DT, ma))
+
+
+@ca("Codex #686 P2: sửa email đề xuất sau khi mời Quản lý bộ phận, Phòng Nhân sự duyệt: quyền chuyển sang email đúng, email cũ không còn quyền")
+def _doi_email_chuyen_quyen():
+	tag = uuid.uuid4().hex[:8]
+	bp = _bo_phan()
+	sai, dung_email = "sai%s@example.com" % tag, "dung%s@example.com" % tag
+	ob.cai_dat_luu(json.dumps({"email_phong_nhan_su": "nhansu-thu@example.com", "dong_gui_ke_toan": 0}))
+	uv = _ung_vien(bp)
+	r = ob.luu(uv, _du(bp, email=sai), 0, 1)
+	r = ob.duyet(r["ma"], r["ban_luu"])
+	ma_ob = r["ma"]
+	cd = _cd_ca()
+	with um.patch.object(cc, "_cd_tho", lambda: cd["tho"]), um.patch.object(cc, "_ghi_cd", lambda cu, m: cd.update(tho=m)):
+		kq = mnv.moi(json.dumps({"loai": "nhan_vien", "onboard": ma_ob, "chuc_vu": "ql_bo_phan"}))
+		nen._DA_TAO.append((hs.DT, kq["k"]))
+		nen._DA_TAO.append(("User", sai))
+		la("email sai đang có quyền", (cd["tho"]["quyen"].get(sai) or {}).get("bo_phan"), [bp])
+		r = ob.luu(uv, _du(bp, email=dung_email), frappe.db.get_value(ob.DT, ma_ob, "ban_luu"), 1)
+		r = ob.duyet(ma_ob, r["ban_luu"])
+		r = ob.gui(ma_ob, r["ban_luu"])
+		r = ob.pns_duyet(ma_ob, r["ban_luu"])
+		nen._DA_TAO.append(("User", dung_email))
+	la("hồ sơ sang email đúng", frappe.db.get_value(hs.DT, kq["k"], "nguoi_dung"), dung_email)
+	dung("email sai hết quyền: %s" % cd["tho"]["quyen"], sai not in cd["tho"]["quyen"])
+	la("email đúng có quyền bộ phận", (cd["tho"]["quyen"].get(dung_email) or {}).get("bo_phan"), [bp])
+	la("vẫn một hồ sơ", frappe.db.count(hs.DT, {"onboard": ma_ob}), 1)

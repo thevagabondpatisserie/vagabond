@@ -198,6 +198,52 @@ def them_quyen(tho, nguoi, chuc_vu, bo_phan, diem):
 	return tho, False, ""
 
 
+def dau_quyen(truoc, sau, nguoi, diem):
+	"""THUẦN: dấu phần quyền một lời mời đã cấp (Codex #686): dòng Quyền nhân sự trước và sau của
+	người đó, và điểm làm vừa nhận phụ trách. Huỷ lời mời hay đổi email đề xuất dùng dấu này để
+	thu lại đúng phần đã cấp, không đụng quyền có từ trước."""
+	def q(t):
+		v = ((t or {}).get("quyen") or {}).get(nguoi)
+		return v if isinstance(v, dict) else None
+	def pt(t):
+		for d in (t or {}).get("diem") or []:
+			if isinstance(d, dict) and d.get("ma") == diem:
+				return str(d.get("phu_trach") or "")
+		return ""
+	return {"quyen_truoc": q(truoc), "quyen_sau": q(sau),
+		"diem": diem if diem and pt(sau) == nguoi and pt(truoc) != nguoi else ""}
+
+
+def hoan_quyen(tho, nguoi, dau):
+	"""THUẦN: thu lại phần quyền lời mời đã cấp theo dấu. Trả (khối mới, có đổi không, câu báo).
+	Dòng Quyền nhân sự chỉ trả về như trước khi mời nếu vẫn đúng như lúc lời mời ghi; ai đó đã
+	sửa sau đó thì giữ nguyên và báo. Không đụng khối gốc."""
+	import json
+	tho = json.loads(json.dumps(tho or {}))
+	dau = dau if isinstance(dau, dict) else {}
+	doi, bao = False, []
+	sau = dau.get("quyen_sau")
+	if sau is not None:
+		q = tho.get("quyen") if isinstance(tho.get("quyen"), dict) else {}
+		if q.get(nguoi) == sau:
+			if dau.get("quyen_truoc") is None:
+				q.pop(nguoi, None)
+			else:
+				q[nguoi] = dau["quyen_truoc"]
+			tho["quyen"] = q
+			doi = True
+			bao.append("Đã thu lại quyền trong Quyền nhân sự.")
+		elif q.get(nguoi) != dau.get("quyen_truoc"):
+			bao.append("Quyền nhân sự của tài khoản này đã được sửa sau lời mời nên giữ nguyên; cần thì sửa ở Cài đặt nhân sự.")
+	if dau.get("diem"):
+		for d in tho.get("diem") or []:
+			if isinstance(d, dict) and d.get("ma") == dau["diem"] and d.get("phu_trach") == nguoi:
+				d["phu_trach"] = ""
+				doi = True
+				bao.append("Đã bỏ người phụ trách điểm %s." % (d.get("ten") or dau["diem"]))
+	return tho, doi, " ".join(bao)
+
+
 def trang_thai(hs_tt, da_dang_nhap, bat, la_pns=False):
 	"""THUẦN: khoá trạng thái của một lời mời.
 
@@ -300,6 +346,8 @@ TIEU_DE = "Mời bạn vào app nhân viên - The Vagabond Pâtisserie"
 
 # ------------------------------------------------------------- chạm hệ
 
+import json  # noqa: E402
+
 import frappe  # noqa: E402
 
 
@@ -363,6 +411,8 @@ def _dang_nhap(nguoi):
 
 
 PNS_TAO = "__vgb_moi_pns_tao"
+# Dấu phần quyền một lời mời đã cấp, theo tài khoản (Codex #686).
+QUYEN_MOI = "__vgb_moi_quyen"
 
 
 def _gui(email, nguoi, moi, p, la_pns, ref_dt, ref_name):
@@ -547,6 +597,18 @@ def _cap_quyen(nguoi, cv, bo_phan, diem):
 	if not nguoi or cv == "nhan_vien":
 		return ""
 	from vagabond import cham_cong
+	_khoa_cd()
+	tho = cham_cong._cd_tho()
+	moi_tho, doi, bao = them_quyen(tho, nguoi, cv, bo_phan, diem)
+	if doi:
+		cham_cong._ghi_cd(tho, moi_tho)
+		# Dấu phần đã cấp để huỷ lời mời, đổi email đề xuất thu lại đúng phần này (Codex #686).
+		frappe.db.set_default(nguoi, json.dumps(dau_quyen(tho, moi_tho, nguoi, diem), ensure_ascii=False), parent=QUYEN_MOI)
+	return bao
+
+
+def _khoa_cd():
+	"""Khoá cài đặt chấm công tới khi giao dịch kết thúc (không nhả trong finally, Codex #678 vòng 3)."""
 	if not frappe.db.sql("select get_lock('vgb_cai_dat_cham_cong', 10)")[0][0]:
 		frappe.throw("Đang có người lưu cài đặt chấm công. Đợi vài giây rồi bấm lại.")
 
@@ -557,11 +619,41 @@ def _cap_quyen(nguoi, cv, bo_phan, diem):
 			pass
 	frappe.db.after_commit.add(nha)
 	frappe.db.after_rollback.add(nha)
+
+
+def _doc_dau(nguoi):
+	try:
+		d = json.loads(frappe.db.get_default(nguoi, parent=QUYEN_MOI) or "null")
+	except ValueError:
+		d = None
+	return d if isinstance(d, dict) else None
+
+
+def _thu_quyen(nguoi):
+	"""Thu lại phần quyền lời mời đã cấp cho tài khoản này (huỷ lời mời, đổi email đề xuất)."""
+	dau = _doc_dau(nguoi) if nguoi else None
+	if not dau:
+		return ""
+	from vagabond import cham_cong
+	_khoa_cd()
 	tho = cham_cong._cd_tho()
-	moi_tho, doi, bao = them_quyen(tho, nguoi, cv, bo_phan, diem)
+	moi_tho, doi, bao = hoan_quyen(tho, nguoi, dau)
 	if doi:
 		cham_cong._ghi_cd(tho, moi_tho)
+	frappe.defaults.clear_default(key=nguoi, parent=QUYEN_MOI)
 	return bao
+
+
+def chuyen_quyen(cu, moi, chuc_vu_chu, bo_phan):
+	"""Gọi từ ho_so_nhan_su._doi_email (Codex #686): đề xuất sửa email, hồ sơ chuyển sang tài khoản
+	đúng thì phần quyền lời mời đã cấp cũng chuyển theo: thu lại ở tài khoản cũ, cấp cho tài khoản
+	mới theo chức vụ trên hồ sơ. Trả câu ghi nhật ký."""
+	dau = _doc_dau(cu) if cu and cu != moi else None
+	if not dau:
+		return ""
+	cv = {t: k for k, t in CHUC_VU}.get(chuc_vu_chu or "", "nhan_vien")
+	bao = _thu_quyen(cu)
+	return " ".join(x for x in (bao, _cap_quyen(moi, cv, bo_phan, dau.get("diem") or "")) if x)
 
 
 def _moi_tu_onboard(d):
@@ -605,6 +697,12 @@ def _moi_tu_onboard(d):
 				"cấp được Quản lý điểm bán. Chọn chức vụ khác hoặc sửa nơi làm ở đề xuất onboard.")
 	ma = hs_m.tao_tu_onboard(ob)
 	doc = hs_m._doc_khoa(ma)
+	# Codex #686: tao_tu_onboard ghi lỗi gửi thư rồi đi tiếp (đúng cho bước Phòng Nhân sự duyệt).
+	# Ở đây thư chưa vào hàng đợi thì DỪNG cả lượt như mời thủ công: không lưu hồ sơ, không cấp
+	# quyền, không báo đã gửi; đề xuất còn ở mục chờ mời để bấm lại.
+	if not doc.email_moi and not frappe.flags.vagabond_kiem_that:
+		frappe.throw("Chưa gửi được email mời tới %s nên chưa tạo lời mời. Kiểm email ở đề xuất onboard rồi bấm Mời "
+			"lại; vẫn lỗi thì báo quản trị xem hộp thư gửi đi." % email)
 	doc.chuc_vu = TEN_CV[cv]
 	hs_m._ghi_nk(doc, "Mời từ màn Mời nhân viên", "Chức vụ " + TEN_CV[cv])
 	bao = _cap_quyen(doc.nguoi_dung, cv, doc.bo_phan, diem)
@@ -727,6 +825,9 @@ def huy(k=None):
 	ok, cau = huy_duoc(doc.trang_thai, vao, int(doc.tai_khoan_moi or 0))
 	if not ok:
 		frappe.throw(cau)
+	# Codex #686: thu lại quyền chức vụ quản lý lời mời đã cấp; tài khoản có sẵn vẫn bật nên không
+	# thu thì người bị huỷ lời mời vẫn duyệt đơn, xem nhân viên được.
+	cau = " ".join(x for x in (cau, _thu_quyen(nguoi)) if x)
 	if nguoi and int(doc.tai_khoan_moi or 0) and not _vai_nghiep_vu(nguoi):
 		frappe.db.set_value("User", nguoi, "enabled", 0)
 	frappe.delete_doc(hs_m.DT, doc.name, ignore_permissions=True, force=True)

@@ -1223,6 +1223,11 @@ def _doi_email(doc, email, co_ban):
 	doc.tai_khoan_moi = 1 if moi else 0
 	doc.email_moi = ""
 	_ghi_nk(doc, "Đổi email người mới, gửi lại email mời", email)
+	# Codex #686: quyền chức vụ quản lý cấp lúc mời đi theo tài khoản đúng.
+	from vagabond.moi_nhan_vien import chuyen_quyen
+	bao = chuyen_quyen(cu, nguoi, doc.get("chuc_vu"), doc.bo_phan)
+	if bao:
+		_ghi_nk(doc, "Chuyển quyền theo chức vụ sang email mới", bao)
 	if cu and cu != nguoi and cu_moi and not frappe.db.exists(DT, {"nguoi_dung": cu, "name": ["!=", doc.name]}) \
 			and not (set(frappe.get_roles(cu)) - {"All", "Guest"}):
 		frappe.db.set_value("User", cu, "enabled", 0)
