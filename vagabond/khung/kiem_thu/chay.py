@@ -420,6 +420,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# Trợ lý hiểu "gởi" là "gửi", "mail" là "email" (anh Việt 08/12/2026, câu onboard).
 	thu_tro_ly_bien_the,
 	thu_moi_nhan_vien_741,
+	# v745 tên mô hình AI một nguồn; Sonnet 4.5 đã ngừng (anh Việt 08/12/2026, Hồ sơ ứng viên).
+	thu_mo_hinh_ai_745,
 )
 
 
