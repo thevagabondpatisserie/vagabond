@@ -717,6 +717,27 @@ Từ khoá: cài đặt trợ lý, khoá API, API key, Anthropic, hạn mức, l
 - Màn có số lượt đã hỏi tháng này, hôm nay, và số câu bị báo chưa hữu ích.
 - Ô Mô hình chỉ đổi khi bộ phận kỹ thuật dặn. Mở trợ lý cho thêm người thì báo kỹ thuật.
 
+## Nối tin Facebook, Instagram, Zalo vào Chat tư vấn khách
+Từ khoá: nối kênh, webhook, đăng ký nhận tin Trang, Instagram, Messenger, Zalo OA, OA Secret Key, token nhắn tin
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản trị hệ thống, giám đốc | Chat tư vấn khách, bánh răng, Trợ lý trả lời khách | [[Đăng ký nhận tin Trang]] |
+
+**Các bước**
+1. Facebook, Instagram: tạo lại token người dùng hệ thống Vagabond ERP, tích thêm pages_messaging, pages_manage_metadata, instagram_manage_messages; dán vào Cài đặt lõi và API.
+2. Mở Chat tư vấn khách, bấm bánh răng, mục Kết nối Meta, bấm [[Đăng ký nhận tin Trang]].
+3. Zalo: dán OA Secret Key vào Cài đặt lõi và API, ô Khoá bí mật OA (OA Secret Key).
+4. Trên Desk, Cài đặt Chat tư vấn khách: tích Bật và ô nhận, gửi của từng kênh.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Token Facebook thiếu quyền nhắn tin. | Làm lại bước 1 |
+
+**Lưu ý**
+- Khi ứng dụng Meta chưa qua xét duyệt, chỉ tin của tài khoản có vai trò trong ứng dụng về được.
+
 ## Trang chủ app và cách tìm màn hình
 Từ khoá: trang chủ, tìm màn hình, không thấy nút, không thấy màn, menu, phân hệ, ô lớn, đường dẫn, địa chỉ màn, ở đâu, home
 

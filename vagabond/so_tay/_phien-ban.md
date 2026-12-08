@@ -13,7 +13,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 
 ## v739
-- Không đổi thao tác: điểm nhận sự kiện Zalo OA trả 200 cho lượt gửi thử khi chưa khai OA Secret Key (để lưu được Webhook URL trên Zalo Developers), không xử lý gì cho tới khi có khoá.
+- Nối tin Facebook, Instagram, Zalo vào Chat tư vấn khách
 
 ## v738
 - Trang Thành viên, Đặt bàn, Ứng tuyển: giao diện theo trang chủ

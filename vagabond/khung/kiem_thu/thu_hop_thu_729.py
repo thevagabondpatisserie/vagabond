@@ -658,3 +658,83 @@ def _nhip_mua_chua_quay_lai():
 	la("mua một lần, chưa có nhịp: không chip", k.get("chua_co_nhip"), None)
 	la("chưa mua: không chip", k.get("chua_mua"), None)
 	la("phép thuần", k.get("thuan"), [{"mau": "do", "chu": "Quá 1 ngày"}, {"mau": "xa", "chu": "Đúng nhịp"}, None, None])
+
+
+@ca("v739 (anh Việt 08/12, nối tin Instagram): nút Đăng ký nhận tin Trang gọi POST /{trang}/subscribed_apps bằng token Trang; chỉ vai được sửa cài đặt bấm được; lỗi Meta ra câu nói việc cần làm, không lộ token")
+def _dang_ky_trang():
+	from vagabond import mxh
+
+	ok, chu = t.ket_qua_dang_ky_trang({"success": True})
+	la("thuần: Meta xác nhận", (ok, chu), (True, ""))
+	la("thuần: success false không tính là đạt", t.ket_qua_dang_ky_trang({"success": False})[0], False)
+	la("thuần: mất mạng", t.ket_qua_dang_ky_trang(None)[1].startswith("Chưa gọi được Meta"), True)
+	la("thuần: token hỏng", "hết hạn" in t.ket_qua_dang_ky_trang({"error": {"code": 190}})[1], True)
+	for ma in (200, 10, "3"):
+		chu = t.ket_qua_dang_ky_trang({"error": {"code": ma, "message": "x"}})[1]
+		la("thuần: thiếu quyền mã %s nói đủ quyền cần tích" % ma, ("thiếu quyền nhắn tin" in chu, "instagram_manage_messages" in chu), (True, True))
+	la("thuần: lỗi khác giữ câu Meta", t.ket_qua_dang_ky_trang({"error": {"code": 1, "message": "Lỗi lạ"}})[1], "Meta chưa nhận đăng ký: Lỗi lạ")
+
+	TOK = "TOKEN-TRANG-GIA"
+	goi = []
+
+	def dung_req(tra=None, nem_loi=False):
+		def post(url, params=None, timeout=None, **k):
+			goi.append((url, dict(params or {}), timeout))
+			if nem_loi:
+				raise IOError("mat mang")
+			return types.SimpleNamespace(content=b"x", json=lambda: tra)
+		return types.SimpleNamespace(post=post)
+
+	trang = {"id": "PAGE1", "ten": "Trang Giả", "token": TOK, "ig": {"id": "IG1", "username": "tiem_gia"}}
+
+	def chay(vai, tra=None, nem_loi=False, loi_trang=None):
+		del goi[:]
+
+		def trang_hieu(c, hieu):
+			if loi_trang:
+				raise mxh.LoiDang(loi_trang)
+			return dict(trang)
+		with Moi(Kho(), vai=vai) as hk, um.patch.dict(sys.modules, {"requests": dung_req(tra, nem_loi)}), \
+				um.patch.object(mxh, "_cfg", lambda: {}), um.patch.object(mxh, "_trang_hieu", trang_hieu):
+			return hk.dang_ky_trang()
+
+	def loi_cua(f):
+		try:
+			f()
+		except Exception as e:
+			return type(e).__name__, str(e)
+		return None, ""
+
+	la("Sales thường không bấm được", loi_cua(lambda: chay(("Sales User",), {"success": True}))[1].startswith("Chỉ giám đốc, quản lý Sales"), True)
+	la("Sales thường: không gọi Meta", goi, [])
+	r = chay(("Sales Manager",), {"success": True})
+	la("đạt: trả tên Trang và Instagram", r, {"ok": 1, "trang": "Trang Giả", "ig": "tiem_gia"})
+	la("đạt: gọi đúng Trang, đúng trường, có giờ chờ", (goi[0][0], goi[0][1].get("subscribed_fields"), goi[0][2]),
+		(mxh.GRAPH + "/PAGE1/subscribed_apps", t.TRUONG_TRANG, 20))
+	la("đạt: token Trang chỉ đi trong lời gọi Meta, không trả ra màn", TOK in json.dumps(r), False)
+	k, chu = loi_cua(lambda: chay(("System Manager",), {"error": {"code": 200, "message": "x"}}))
+	la("thiếu quyền: báo lỗi, câu nói việc cần làm, không lộ token", (k, "thiếu quyền nhắn tin" in chu, TOK in chu), ("ValidationError", True, False))
+	k, chu = loi_cua(lambda: chay(("Sales User", "Giám đốc"), nem_loi=True))
+	la("mất mạng: câu bấm lại", (k, chu.startswith("Chưa gọi được Meta")), ("ValidationError", True))
+	k, chu = loi_cua(lambda: chay(("Sales Manager",), loi_trang="Chưa có token Facebook, Instagram ở Cài đặt lõi và API. Đăng tay bài này."))
+	la("chưa có token: không gọi Meta, nói chỗ khai", (k, goi, "Cài đặt lõi và API" in chu), ("ValidationError", [], True))
+
+
+@ca("v739: màn Cài đặt trợ lý, mục Kết nối Meta có nút Đăng ký nhận tin Trang cho người được sửa; bấm thì khoá nút, báo tên Trang và Instagram, lỗi thì báo câu lỗi và mở lại nút (chạy thật htkVeCaiDat)")
+def _nut_dang_ky_trang():
+	import os
+	import subprocess
+
+	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "hop_thu_dk_trang_739.js")
+	r = subprocess.run(["node", tep], capture_output=True, timeout=60)
+	la("node chạy được", r.returncode, 0)
+	k = json.loads(r.stdout.decode("utf-8") or "{}")
+	la("không lỗi khi vẽ", k.get("loi"), None)
+	la("có nút và dòng giải thích", (k.get("co_nut"), k.get("co_giai_thich")), (True, True))
+	la("người chỉ xem không thấy nút", k.get("xem_khong_nut"), True)
+	la("đang bấm: khoá nút, đổi chữ", k.get("dang_bam"), [True, "Đang đăng ký..."])
+	la("gọi đúng hàm", k.get("goi"), ["vagabond.hop_thu_khach.dang_ky_trang"])
+	la("báo đạt có tên Trang và Instagram", k.get("bao_dat"), ["Đã đăng ký nhận tin Trang Trang Giả, Instagram @tiem_gia."])
+	la("Trang chưa nối Instagram thì nói rõ", k.get("chua_noi_ig"), ["Đã đăng ký nhận tin Trang Trang Giả, Trang chưa nối Instagram."])
+	la("lỗi: báo câu lỗi của hệ thống", k.get("bao_loi"), ["Token Facebook thiếu quyền nhắn tin."])
+	la("xong hay lỗi đều mở lại nút", (k.get("sau_bam"), k.get("sau_loi")), ([False, "Đăng ký nhận tin Trang"], [False, "Đăng ký nhận tin Trang"]))

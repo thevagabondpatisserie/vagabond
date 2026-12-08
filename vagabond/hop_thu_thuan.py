@@ -821,3 +821,35 @@ def chuan_nhap(d, ma_mon_hop_le, sales_hop_le, cua_hang_hop_le=None):
 	if sach["vat"] and len(sach["mst"]) not in (10, 12, 13, 14):
 		loi.append("Mã số thuế phải có 10, 12 hoặc 13 chữ số.")
 	return sach, loi
+
+
+# v739 (anh Việt 08/12/2026, nối tin Instagram): Trang phải đăng ký ứng dụng thì Meta
+# mới gửi tin Messenger, Instagram về. Instagram chỉ cần Trang đăng ký một trường bất kỳ;
+# trường tin Instagram khai ở mục Webhooks của ứng dụng trên Meta.
+TRUONG_TRANG = "messages,messaging_postbacks,message_echoes"
+QUYEN_NHAN_TIN = "pages_messaging, pages_manage_metadata, instagram_basic, instagram_manage_messages"
+
+
+def ket_qua_dang_ky_trang(j):
+	"""THUẦN: (đạt, câu cho người bấm) từ trả lời của POST /{trang}/subscribed_apps.
+	j None: chưa gọi được Meta (mất mạng, hết giờ)."""
+	if j is None:
+		return False, "Chưa gọi được Meta (mất kết nối). Bấm lại sau ít phút."
+	j = j if isinstance(j, dict) else {}
+	loi = j.get("error")
+	if not isinstance(loi, dict):
+		if j.get("success") is True:
+			return True, ""
+		return False, "Meta chưa xác nhận đăng ký. Bấm lại sau ít phút."
+	try:
+		ma = int(loi.get("code"))
+	except (TypeError, ValueError):
+		ma = None
+	if ma in (190, 102, 463, 467):
+		return False, ("Token Facebook hết hạn hoặc bị thu hồi. Quản trị hệ thống tạo token mới cho người dùng "
+			"hệ thống Vagabond ERP, dán vào Cài đặt lõi và API, mục Đăng bài mạng xã hội.")
+	if ma in (10, 200, 283, 299, 3):
+		return False, ("Token Facebook thiếu quyền nhắn tin. Quản trị hệ thống tạo lại token cho người dùng hệ thống "
+			"Vagabond ERP, tích thêm " + QUYEN_NHAN_TIN + ", dán vào Cài đặt lõi và API.")
+	tin = str(loi.get("error_user_msg") or loi.get("message") or "").strip()
+	return False, ("Meta chưa nhận đăng ký: %s" % tin[:200]) if tin else "Meta chưa nhận đăng ký. Bấm lại sau ít phút."
