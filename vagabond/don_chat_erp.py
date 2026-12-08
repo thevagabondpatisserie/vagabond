@@ -120,7 +120,14 @@ def ghi_chu(p, ma_nhap, ten_sales, nguon_chu, ten_cua_hang=""):
 	if not p.get("tai_quay"):
 		dong.append("Giao tới: %s" % str(p.get("dia_chi") or "").strip())
 	dong.append("Nhận ngày %s, khung %s" % (str(p.get("ngay") or ""), str(p.get("khung_gio") or "")))
+	if loi_chuc(p):
+		dong.append("Lời chúc in trên cờ: %s" % loi_chuc(p))
 	return "\n".join(dong)[:3000]
+
+
+def loi_chuc(p):
+	"""Lời chúc in trên cờ của thẻ Tạo đơn (cùng trần 200 ký tự như bản nháp). THUẦN."""
+	return str((p or {}).get("loi_chuc") or "").strip()[:200]
 
 
 def ma_don_sepay(ma, lan):
@@ -205,6 +212,10 @@ TRUONG_MOI = {
 		# lượt bấm lọt qua khoá hàng của bản nháp.
 		{"fieldname": "vgb_cht_nhap", "label": "Mã nháp chat tư vấn", "fieldtype": "Data", "insert_after": "vgb_cht_khung",
 			"read_only": 1, "hidden": 1, "no_copy": 1, "unique": 1},
+		# Codex #683: đường Pancake đưa lời chúc vào note_print; đơn ERP giữ ở ô riêng
+		# cho bộ phận làm bánh đọc và in.
+		{"fieldname": "vgb_cht_loi_chuc", "label": "Lời chúc in trên cờ", "fieldtype": "Small Text", "insert_after": "vgb_cht_nhap",
+			"read_only": 1, "no_copy": 1, "description": "Sales ghi ở thẻ Tạo đơn của Chat tư vấn khách."},
 	],
 	YC: [
 		{"fieldname": "vgb_ngan_hang", "label": "Ngân hàng nhận (đơn ERP)", "fieldtype": "Data", "insert_after": "ghi_chu",
@@ -306,6 +317,7 @@ def lap_phieu_dat(ma_nhap, p, khach, ten_sales, nguon_chu, cua_hang):
 		so.vgb_cht_tai_quay = 1 if p.get("tai_quay") else 0
 		so.vgb_cht_khung = str(p.get("khung_gio") or "")[:40]
 		so.vgb_cht_nhap = ma_nhap
+		so.vgb_cht_loi_chuc = loi_chuc(p)
 		for x in d["dong"]:
 			kho = _kho_mac_dinh(x["item_code"], cty)
 			so.append("items", dict(x, warehouse=kho) if kho else x)

@@ -75,6 +75,10 @@ def _ghi_chu():
 		dung("có: " + chu, chu in g)
 	dung("không có số tài khoản", not t.so_tai_khoan_trong(g))
 	dung("tại quầy: không dòng Giao tới", "Giao tới" not in dce.ghi_chu(_p(tai_quay=1), "DHT-9", "", ""))
+	# Codex #683: lời chúc không được rơi mất khi lên đơn ERP.
+	dung("có lời chúc", "Lời chúc in trên cờ: Chúc mừng sinh nhật Bé Na" in dce.ghi_chu(_p(loi_chuc=" Chúc mừng sinh nhật Bé Na "), "DHT-9", "", ""))
+	dung("không lời chúc thì không dòng", "Lời chúc" not in dce.ghi_chu(_p(), "DHT-9", "", ""))
+	la("ô lời chúc", (dce.loi_chuc(_p(loi_chuc="  Chúc mừng ")), dce.loi_chuc(_p()), len(dce.loi_chuc(_p(loi_chuc="a" * 300)))), ("Chúc mừng", "", 200))
 
 
 @ca("v747 tiền của đơn: phiếu nháp đã chiếm sao kê tính là đã chuyển nhưng chưa ghi sổ; phiếu huỷ không tính; còn phải thu không âm")

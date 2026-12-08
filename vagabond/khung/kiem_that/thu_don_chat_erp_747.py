@@ -34,7 +34,6 @@ from vagabond.khung.kiem_that.nen import ca, dung, khong_nem, la
 from vagabond.khung.kiem_that.thu_cua_thue_243 import _mon
 from vagabond.khung.kiem_that.thu_ho_so_tt_v445 import _tk_ngan_hang
 from vagabond.khung.kiem_that.thu_sepay_mb_247 import _tai_khoan_cong_ty_moi
-from vagabond.khung.kiem_that.thu_thiet_ke_rieng_630 import _sao_ke, _tien_mat
 
 VA_GIA = "963NQD747"
 
@@ -50,12 +49,36 @@ def _sepay_gia(goi):
 	return tao
 
 
-def _sao_ke_va(ba, tien, noi_dung, ma_sepay):
-	"""Dòng sao kê tiền vào tài khoản ảo: nội dung khách gõ KHÔNG mang mã, mã đơn
-	nằm ở vgb_ma_sepay (webhook SePay ghi từ trường code)."""
-	g = _sao_ke(ba, tien, noi_dung)
-	frappe.db.set_value("Bank Transaction", g.name, "vgb_ma_sepay", ma_sepay, update_modified=False)
+def _sao_ke(ba, tien, noi_dung, ma_sepay=""):
+	"""Dòng sao kê của RIÊNG ca, trên tài khoản ngân hàng của ca. Không khai vào
+	bản đồ SePay thật (Codex #683, loại 15): bộ khớp được cho phép tài khoản của ca
+	bằng _cho_phep. ma_sepay: tiền vào tài khoản ảo, nội dung khách gõ KHÔNG mang
+	mã, mã đơn nằm ở vgb_ma_sepay (webhook SePay ghi từ trường code)."""
+	ref = "FTKT747" + frappe.generate_hash(length=10)
+	g = _luu(frappe.get_doc({"doctype": "Bank Transaction", "date": today(), "bank_account": ba,
+		"deposit": tien, "withdrawal": 0, "currency": "VND", "description": noi_dung,
+		"reference_number": ref, "transaction_id": ref, "vgb_ma_sepay": ma_sepay}))
+	g.submit()
 	return g
+
+
+def _cho_phep(ba):
+	"""Bộ khớp chỉ được gắn tiền ở tài khoản của ca, không đọc hay sửa cấu hình SePay thật."""
+	return patch("vagabond.doi_soat_sepay.tai_khoan_duoc_khop", lambda: {ba})
+
+
+def _mop_ck():
+	"""Phương thức Chuyển khoản: chỉ TẠO MỚI khi site chưa có, không sửa bản ghi thật."""
+	if not frappe.db.exists("Mode of Payment", dce.PT_CK):
+		_luu(frappe.get_doc({"doctype": "Mode of Payment", "mode_of_payment": dce.PT_CK, "type": "Bank"}))
+
+
+def _cau_hinh_that():
+	"""Ảnh chụp cấu hình thanh toán thật mà ca không được đổi."""
+	mop = frappe.db.sql("""select parent, company, default_account from `tabMode of Payment Account`
+		order by parent, company, default_account""")
+	sp = frappe.db.sql("""select field, value from `tabSingles` where doctype='SePay Settings' order by field""")
+	return (mop, sp)
 
 
 def _luu(d):
@@ -89,7 +112,8 @@ def _ban_nhap(ma, tt="chuyen_khoan"):
 	return {"ten": "Khách Kiểm", "sdt": "0900000747", "nguoi_nhan_la_nguoi_dat": 1, "tai_quay": 0,
 		"dia_chi": "12 Đường Thử, Phường Kiểm", "cua_hang": "KT747", "ngay": str(add_days(today(), 3)), "khung_gio": "13h - 15h",
 		"thanh_toan": tt, "sales": "Administrator", "mon": [{"ma": ma, "sl": 2, "gia": 27000}], "phi_giao": 30000,
-		"mien_phi": 0, "giam": 4000, "ly_do_giam": "Khách quen", "the": []}
+		"mien_phi": 0, "giam": 4000, "ly_do_giam": "Khách quen", "the": [],
+		"loi_chuc": "Chúc mừng sinh nhật kiểm 747"}
 
 
 def _lap(ma_nhap, p, khach, nap):
@@ -103,8 +127,9 @@ def _lap(ma_nhap, p, khach, nap):
 
 @ca("v747 đơn chat lên thẳng ERP: phiếu đặt CHT đúng tổng thẻ Tạo đơn, chưa bút toán, một nháp một phiếu; QR mã CHT đúng số; sao kê đủ thì một phiếu thu nháp, chạy lại không lập đôi; tiền mặt không khớp sao kê")
 def _vong_doi():
+	truoc = _cau_hinh_that()
 	ct = nen.cong_ty()
-	_tien_mat(ct)
+	_mop_ck()
 	ma = _mon(None)
 	nap = _mau_thue(ct)
 	khach = _khach()
@@ -117,8 +142,8 @@ def _vong_doi():
 	mong = t.tinh_tong(p["mon"], p["phi_giao"], p["mien_phi"], p["giam"], 0)["tong"]
 	la("tổng phiếu đặt = tổng thẻ Tạo đơn", (so.docstatus, flt(so.rounded_total) or flt(so.grand_total)), (1, float(mong)))
 	dung("mã CHT đúng dạng", bool(dce.RE_MA.fullmatch(so.vgb_cht_ma or "")))
-	la("ô phiếu đặt", (so.vgb_cht_tt, so.vgb_cht_diem, so.vgb_cht_khung, so.customer, str(so.delivery_date)),
-		(dce.PT_CK, "KT747", "13h - 15h", khach, p["ngay"]))
+	la("ô phiếu đặt", (so.vgb_cht_tt, so.vgb_cht_diem, so.vgb_cht_khung, so.customer, str(so.delivery_date), so.vgb_cht_loi_chuc),
+		(dce.PT_CK, "KT747", "13h - 15h", khach, p["ngay"], "Chúc mừng sinh nhật kiểm 747"))
 	la("dòng: hai món + phí giao", [(d.item_code, flt(d.qty), flt(d.rate)) for d in so.items][-1][2], 30000.0)
 	la("chưa có bút toán", frappe.db.count("GL Entry", {"voucher_no": so.name}), 0)
 	lai = _lap(nhap, p, khach, nap)
@@ -138,11 +163,13 @@ def _vong_doi():
 		(mong, so.vgb_cht_ma, True, True, True, so.vgb_cht_ma, yc.name, [("ba-kiem-747", so.vgb_cht_ma, mong)]))
 
 	_sao_ke(ba, mong - 10000, "MBVCB.%s chuyen thieu" % so.vgb_cht_ma)
-	la("chuyển thiếu không lập phiếu", khong_nem("khớp thiếu", lambda: dce.khop_don(so.name)), 0)
+	with _cho_phep(ba):
+		la("chuyển thiếu không lập phiếu", khong_nem("khớp thiếu", lambda: dce.khop_don(so.name)), 0)
 	# Tiền vào tài khoản ảo: nội dung khách gõ đã sửa mất mã, mã nằm ở vgb_ma_sepay.
-	g = _sao_ke_va(ba, mong, "MBVCB.chuyen tien banh sinh nhat", so.vgb_cht_ma)
-	khong_nem("nhịp quét chỉ phiếu của ca", lambda: dce.quet(chi_phieu=[so.name]))
-	la("chạy lại không lập đôi", khong_nem("khớp lại", lambda: dce.khop_don(so.name)), 0)
+	g = _sao_ke(ba, mong, "MBVCB.chuyen tien banh sinh nhat", so.vgb_cht_ma)
+	with _cho_phep(ba):
+		khong_nem("nhịp quét chỉ phiếu của ca", lambda: dce.quet(chi_phieu=[so.name]))
+		la("chạy lại không lập đôi", khong_nem("khớp lại", lambda: dce.khop_don(so.name)), 0)
 	pe = frappe.get_all("Payment Entry", filters={"vgb_phieu_dat": so.name, "docstatus": ["<", 2]},
 		fields=["name", "docstatus", "paid_amount", "vgb_gd_tkr", "mode_of_payment"])
 	for x in pe:
@@ -166,4 +193,6 @@ def _vong_doi():
 	so2 = _lap("KT747-" + frappe.generate_hash(length=12), p2, khach, nap)
 	if so2:
 		_sao_ke(ba, mong, "MBVCB.%s tien mat" % so2.vgb_cht_ma)
-		la("phiếu Tiền mặt không khớp sao kê", (so2.vgb_cht_tt, khong_nem("khớp tiền mặt", lambda: dce.khop_don(so2.name))), (dce.PT_TM, 0))
+		with _cho_phep(ba):
+			la("phiếu Tiền mặt không khớp sao kê", (so2.vgb_cht_tt, khong_nem("khớp tiền mặt", lambda: dce.khop_don(so2.name))), (dce.PT_TM, 0))
+	la("cấu hình thanh toán thật và SePay Settings giữ nguyên", _cau_hinh_that(), truoc)
