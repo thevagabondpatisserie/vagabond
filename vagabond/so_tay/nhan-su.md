@@ -297,31 +297,52 @@ Một chỗ đặt nơi nhận email onboard và số mặc định của phiế
 - Đổi số mặc định chỉ áp cho phiếu mới, phiếu đã lập giữ số của nó.
 
 ## Mời nhân viên và tài khoản Phòng Nhân sự
-Từ khoá: mời nhân viên, mời tài khoản, mời tài khoản Phòng Nhân sự, link đăng ký, tài khoản chấm công, gửi lại lời mời, mời Phòng Nhân sự, tài khoản Adecco, VGB - Phòng Nhân sự
+Từ khoá: mời nhân viên, mời tài khoản, mời tài khoản Phòng Nhân sự, link đăng ký, tài khoản chấm công, gửi lại lời mời, mời Phòng Nhân sự, tài khoản Adecco, VGB - Phòng Nhân sự, mời thủ công, nhân viên cũ, loại nhân viên
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Kế toán, giám đốc, Phòng Nhân sự | Mời nhân viên (/moi-nhan-vien) | [[Mời nhân viên]] [[Gửi lời mời]] |
 
-Mời từng người bằng email có link riêng: đặt mật khẩu, điền hồ sơ, được duyệt là chấm công.
+Mời từng người bằng email có link riêng: đặt mật khẩu, điền hồ sơ, được duyệt là chấm công. Người mới tuyển thì mời từ đề xuất onboard (mục dưới).
 
-**Các bước**
-1. Nhân sự, bấm ô Mời nhân viên, bấm [[Mời nhân viên]].
-2. Chọn Loại tài khoản: Nhân viên, hoặc Phòng Nhân sự (chỉ Kế toán, giám đốc).
-3. Điền Họ và tên, Email; nhân viên chọn thêm Bộ phận, Điểm làm, Ngày bắt đầu. Bấm [[Gửi lời mời]].
-4. Người mới đặt mật khẩu, điền hồ sơ, bấm [[Gửi duyệt]]; duyệt xong là chấm công được.
-5. Tài khoản Phòng Nhân sự: chọn ở Cài đặt nhân sự, ô Tài khoản Phòng Nhân sự.
+**Nhân viên cũ: mời thủ công**
+1. Nhân sự, ô Mời nhân viên, bấm [[Mời nhân viên]], chọn Mời thủ công.
+2. Điền Họ và tên, Email, Ngày gia nhập công ty, Chi nhánh, Bộ phận, Chức vụ, Loại nhân viên. Bấm [[Gửi lời mời]].
+3. Không có ô lương: lương nhân viên cũ Phòng Nhân sự giữ.
 
-**Trên từng dòng**
+**Tài khoản Phòng Nhân sự** (chỉ Kế toán, giám đốc): bấm [[Mời nhân viên]], chọn Tài khoản Phòng Nhân sự; rồi chọn tài khoản ở Cài đặt nhân sự.
+
+**Trên từng dòng đã mời**
 | Nút | Khi nào |
 |---|---|
 | [[Gửi lại lời mời]] | Chưa nhận thư, link hết hạn |
-| [[Chép lời mời để dán Zalo]] | Gửi riêng qua Zalo |
+| [[Chép lời mời để dán Zalo]] | Gửi riêng qua Zalo; tạo link mới, link email cũ hết dùng |
 | [[Huỷ lời mời]] | Mời nhầm, người đó chưa vào app |
 
+## Mời người mới từ đề xuất onboard và chức vụ
+Từ khoá: mời từ onboard, onboard đã duyệt chờ mời, mời người mới, chức vụ, quản lý bộ phận, quản lý điểm bán, quản lý nhân sự, cấp quyền
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc, Phòng Nhân sự | Mời nhân viên, mục Onboard đã duyệt, chờ mời | [[Mời]] [[Gửi lời mời]] |
+
+**Các bước**
+1. Kế toán hoặc giám đốc duyệt [[Đề xuất onboard]] xong là người đó hiện ở mục Onboard đã duyệt, chờ mời.
+2. Bấm [[Mời]]. Tên, email, ngày vào, chi nhánh, bộ phận, loại nhân viên, lương, thử việc lấy từ đề xuất, không nhập lại.
+3. Chọn Chức vụ, bấm [[Gửi lời mời]]. Phòng Nhân sự duyệt onboard sau thì không gửi thư mời lần hai.
+
+**Chức vụ khi gửi lời mời**
+| Chức vụ | Quyền tự cấp |
+|---|---|
+| Nhân viên | Không thêm quyền |
+| Quản lý bộ phận | Quyền nhân sự trong bộ phận đó |
+| Quản lý điểm bán | Phụ trách chi nhánh đã chọn |
+| Quản lý nhân sự | Quyền nhân sự toàn tiệm |
+
 **Lưu ý**
-- Cần lương, thử việc thì đi [[Đề xuất onboard]] ở Tuyển dụng.
-- Chép lời mời Zalo tạo link mới, link trong email cũ hết dùng.
+- Chức vụ quản lý chỉ Kế toán, giám đốc chọn được. Chỉ thêm quyền, không bớt.
+- Chi nhánh đã có người phụ trách thì giữ người cũ, sửa ở Cài đặt chấm công.
+- Đề xuất chưa có email thì màn báo đỏ: thêm email ở đề xuất rồi duyệt lại.
 
 ## Hoàn thiện hồ sơ nhân sự của người mới
 Từ khoá: hồ sơ nhân sự, người mới, căn cước, CCCD, tài khoản nhận lương, bằng THPT, sơ yếu lý lịch, giấy khám sức khoẻ
@@ -490,6 +511,8 @@ Từ khoá: chấm công, vào ca, ra ca, wifi công ty, định vị, chụp �
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Mọi nhân viên | Trang chủ, Của tôi, Chấm công (/cham-cong) | [[Vào ca]], [[Ra ca]] |
+
+Nút [[Chấm công]] lớn ở đầu phân hệ Nhân sự.
 
 **Các bước**
 1. Lần đầu: đọc Đồng ý dữ liệu chấm công, tích các ô đồng ý, bấm [[Xác nhận và tiếp tục]].

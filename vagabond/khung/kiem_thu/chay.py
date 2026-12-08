@@ -432,6 +432,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_mo_hinh_ai_745,
 	# v746 ô chọn mô hình AI, tự thay khi mô hình bị ngừng (anh Việt 08/12/2026).
 	thu_chon_mo_hinh_746,
+	# v750 mời nhân viên từ đề xuất onboard đã duyệt, chức vụ cấp quyền, nút Chấm công lớn (anh Việt 08/12/2026).
+	thu_moi_nv_onboard_750,
 )
 
 

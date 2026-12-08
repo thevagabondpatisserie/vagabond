@@ -6595,13 +6595,27 @@ function vgbVeTimNhom(nh, tu) {
   kq.innerHTML = '<div class="sec">' + tim.length + ' mục khớp</div><div class="card">' + r + '</div>';
 }
 
+/* Nút Chấm công lớn đầu phân hệ Nhân sự: cao 112 điểm, chữ 28 điểm, tương phản cao. */
+function vgbNutChamCong() {
+  return '<button type="button" data-go="NSCC" aria-label="Chấm công" style="display:flex;flex-direction:row;align-items:center;gap:16px;width:100%;' +
+    'min-height:112px;margin:0 0 14px;padding:18px 20px;border:0;border-radius:22px;cursor:pointer;text-align:left;' +
+    'background:linear-gradient(135deg,#0e7490,#14b8a6);color:#fff;box-shadow:0 8px 22px rgba(14,116,144,.35)">' +
+    '<span aria-hidden="true" style="flex:none;width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:40px">🕘</span>' +
+    '<span style="flex:1;min-width:0"><span style="display:block;font-size:28px;font-weight:800;line-height:1.15">Chấm công</span>' +
+    '<span style="display:block;font-size:17px;font-weight:600;margin-top:6px;opacity:.95">Bấm để vào ca, ra ca</span></span>' +
+    '<span aria-hidden="true" style="flex:none;font-size:34px;font-weight:700">›</span></button>';
+}
+
 function scrNhom(nh) {
   vgbCss();
   /* v565: ve theo nhom. vgbChiaNhom lo phan quyet dinh, cho nay chi ve.
      Phan he khong khai nhom (Nhap kho, Kiem ke, Nhan su - ba o mot man) thi
      tra ve dung mot nhom khong ten, va ve ra y het ban truoc v565. */
-  var nhom = vgbChiaNhom(nh, function (k) { return !!VGB_HUB[k]; });
-  var html = '';
+  /* v750 (anh Việt 08/12/2026: "chuyển nút Chấm công lên đầu, thật to, có người lớn tuổi"): phân hệ
+     Nhân sự đặt Chấm công thành nút lớn trên cùng, không lặp lại trong danh sách. */
+  var nutLon = nh.k === 'NS' && VGB_HUB.NSCC;
+  var nhom = vgbChiaNhom(nh, function (k) { return !!VGB_HUB[k] && !(nutLon && k === 'NSCC'); });
+  var html = nutLon ? vgbNutChamCong() : '';
   for (var i = 0; i < nhom.length; i++) {
     var g = nhom[i], rows = '';
     for (var j = 0; j < g.keys.length; j++) rows += VGB_HUB[g.keys[j]].html;
@@ -28548,7 +28562,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '750';
+var APPVER = '751';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -87822,6 +87836,18 @@ var MNV_TT = [
   { k: 'cho_duyet', t: 'Chờ duyệt', m: 'r' }, { k: 'vao_lam', t: 'Đã vào làm', m: 'g' }, { k: 'tat', t: 'Tài khoản tắt', m: 'x' }
 ];
 var MNV_NGAY = [{ k: '', t: 'Mọi lúc' }, { k: '7', t: '7 ngày' }, { k: '30', t: '30 ngày' }, { k: '90', t: '90 ngày' }];
+/* v750 (anh Việt 08/12/2026, giống iPOS HRM): chức vụ và loại nhân viên trên lời mời. Chức vụ quản lý
+   tự cấp quyền (anh chọn 3A, máy chủ moi_nhan_vien.them_quyen); chỉ Kế toán, giám đốc chọn được. */
+var MNV_CHUC_VU = [
+  { k: 'nhan_vien', t: 'Nhân viên', p: 'Chấm công, xem lịch, gửi đơn của mình.' },
+  { k: 'ql_bo_phan', t: 'Quản lý bộ phận', p: 'Duyệt đơn, xếp lịch người trong bộ phận mình.' },
+  { k: 'ql_diem', t: 'Quản lý điểm bán', p: 'Duyệt đơn, xếp lịch người làm ở điểm bán mình.' },
+  { k: 'ql_nhan_su', t: 'Quản lý nhân sự', p: 'Xem mọi nhân viên, bảng chấm công, báo cáo nhân sự.' }
+];
+var MNV_LOAI_NV = [
+  { k: 'Toàn thời gian', t: 'Toàn thời gian', p: 'Lương theo tháng.' },
+  { k: 'Bán thời gian', t: 'Bán thời gian', p: 'Lương theo giờ.' }
+];
 var mnvLocS = { tt: '', bp: '', ngay: '', tim: '' };
 var mnvKq = null;
 
@@ -87919,8 +87945,17 @@ function mnvVe() {
         '<span style="color:var(--ui-text-3,#98a2b3);font-size:20px">›</span></div>';
     }).join('') + '</div>';
   }
+  var cho = kq.cho_moi || [];
+  var choHtml = cho.length ? '<div class="sec">Onboard đã duyệt, chờ mời <i>' + cho.length + ' người</i></div><div class="card" style="padding:0 12px">' + cho.map(function (r, i) {
+    return '<div style="display:flex;flex-direction:row;align-items:center;gap:12px;min-height:64px;padding:12px 0;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' +
+      '<span aria-hidden="true" style="flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#e0e7ff;color:#3730a3;font-weight:700;font-size:15px">' + h(tdChuCai(r.ho_ten)) + '</span>' +
+      '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828);overflow-wrap:anywhere">' + h(r.ho_ten) + '</div>' +
+      '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:2px;overflow-wrap:anywhere">' + h([r.ten_bo_phan, r.noi_lam, r.ngay_bat_dau ? 'bắt đầu ' + obDmy(r.ngay_bat_dau) : ''].filter(Boolean).join(' · ')) + '</div>' +
+      '<div style="margin-top:6px">' + dgChip(r.nhan_tt || 'Kế toán đã duyệt', 'g') + '</div></div>' +
+      '<button type="button" class="btn" data-mnvob="' + i + '" style="flex:none;width:auto;margin:0;min-height:44px;padding:0 18px">Mời</button></div>';
+  }).join('') + '</div><div class="sec">Đã mời</div>' : '';
   var html = '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:0 16px 8px;line-height:1.5">Mời từng người bằng email có link riêng. ' +
-    'Người được mời đặt mật khẩu, hoàn thiện hồ sơ nhân sự, được duyệt là chấm công được.</div>' + nut + tim + loc3 + dong + '<div style="height:20px"></div>';
+    'Người được mời đặt mật khẩu, hoàn thiện hồ sơ nhân sự, được duyệt là chấm công được.</div>' + nut + choHtml + tim + loc3 + dong + '<div style="height:20px"></div>';
   var k = frame('Mời nhân viên', html);
   var o = k.querySelector('#mnv_tim');
   if (o) {
@@ -87932,13 +87967,44 @@ function mnvVe() {
   }
   k.onclick = function (e) {
     var t;
-    if (e.target.closest('[data-mnvmoi]')) { go(function () { return scrMoiNvForm(); }); return; }
+    if ((t = e.target.closest('[data-mnvob]'))) { mnvForm = mnvTuOnboard(cho[+t.getAttribute('data-mnvob')]); go(function () { return scrMoiNvForm(); }); return; }
+    if (e.target.closest('[data-mnvmoi]')) { mnvChonCach(cho); return; }
     if ((t = e.target.closest('[data-mnvtt]'))) { mnvLocS.tt = t.getAttribute('data-mnvtt'); mnvVe(); return; }
     if ((t = e.target.closest('[data-mnvbp]'))) { mnvLocS.bp = t.getAttribute('data-mnvbp'); mnvVe(); return; }
     if ((t = e.target.closest('[data-mnvngay]'))) { mnvLocS.ngay = t.getAttribute('data-mnvngay'); mnvVe(); return; }
     if (e.target.closest('[data-mnvbo]')) { mnvLocS = { tt: '', bp: '', ngay: '', tim: '' }; mnvVe(); return; }
     if ((t = e.target.closest('[data-mnvdong]'))) mnvMo(ds[+t.getAttribute('data-mnvdong')]);
   };
+}
+
+/* Ba cách mời: từ đề xuất onboard đã duyệt (điền sẵn), thủ công cho nhân viên cũ, Phòng Nhân sự. */
+function mnvChonCach(cho) {
+  var ds = [{ value: 'ob', icon: '📋', label: 'Từ đề xuất onboard đã duyệt', phu: cho.length ? cho.length + ' người chờ mời, thông tin điền sẵn' : 'Chưa có đề xuất nào đã duyệt mà chưa mời' },
+    { value: 'tay', icon: '✍️', label: 'Mời thủ công', phu: 'Nhân viên cũ, không có đề xuất onboard' }];
+  if (+(mnvKq || {}).moi_pns) ds.push({ value: 'pns', icon: '🏢', label: 'Tài khoản Phòng Nhân sự', phu: 'Đơn vị dịch vụ nhân sự bên ngoài' });
+  sheet('Mời nhân viên', ds, '', function (it) {
+    if (it.value === 'ob') {
+      if (!cho.length) { toast('Chưa có đề xuất onboard nào đã duyệt mà chưa mời.', 4000); return; }
+      sheet('Chọn đề xuất onboard đã duyệt', cho.map(function (r, i) { return { value: String(i), label: r.ho_ten, phu: [r.ten_bo_phan, r.noi_lam].filter(Boolean).join(' · ') }; }), '', function (x) {
+        mnvForm = mnvTuOnboard(cho[+x.value]); go(function () { return scrMoiNvForm(); });
+      }, true);
+      return;
+    }
+    mnvForm = mnvFormMoi(it.value);
+    go(function () { return scrMoiNvForm(); });
+  });
+}
+function mnvFormMoi(nguon) {
+  return { nguon: nguon, loai: nguon === 'pns' ? 'pns' : 'nhan_vien', ho_ten: '', email: '', sdt: '', bo_phan: '', ten_bo_phan: '', diem: '', ngay_bat_dau: '',
+    chuc_vu: 'nhan_vien', loai_nv: '', ob: null };
+}
+/* THUẦN: form mời điền sẵn từ một đề xuất onboard đã duyệt. */
+function mnvTuOnboard(r) {
+  var f = mnvFormMoi('ob');
+  if (!r) return f;
+  f.ob = r; f.ho_ten = r.ho_ten || ''; f.email = r.email || ''; f.sdt = r.sdt || ''; f.bo_phan = r.bo_phan || ''; f.ten_bo_phan = r.ten_bo_phan || '';
+  f.ngay_bat_dau = r.ngay_bat_dau || ''; f.loai_nv = r.loai_nv || '';
+  return f;
 }
 
 /* Việc trên một lời mời: chỉ hiện việc làm được ở trạng thái đó. */
@@ -88004,40 +88070,69 @@ async function scrMoiNvZalo(r) {
 var mnvForm = null;
 function scrMoiNvForm() {
   var kq = mnvKq || {};
-  if (!mnvForm) mnvForm = { loai: 'nhan_vien', ho_ten: '', email: '', sdt: '', bo_phan: '', ten_bo_phan: '', diem: '', ngay_bat_dau: '' };
-  var s = mnvForm, laPns = s.loai === 'pns';
+  if (!mnvForm) mnvForm = mnvFormMoi('tay');
+  var s = mnvForm, laPns = s.loai === 'pns', tuOb = s.nguon === 'ob' && s.ob;
   var nhan = function (t, phu) {
     return '<div style="font-size:14px;font-weight:700;color:var(--ui-ink,#101828);margin:14px 0 6px">' + t + '</div>' +
       (phu ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:-2px 0 6px;line-height:1.45">' + phu + '</div>' : '');
   };
   var o = function (id, gt, them) { return '<input class="nt" id="' + id + '" style="height:46px" value="' + h(gt || '') + '"' + (them || '') + '>'; };
-  var chipLoai = kmHangChip([['nhan_vien', 'Nhân viên', 1], ['pns', 'Phòng Nhân sự', +kq.moi_pns]].filter(function (x) { return x[2]; }).map(function (x) {
-    return posChipNut('data-mnvloai="' + x[0] + '"', x[1], s.loai === x[0], false, '#0d9488').replace('style="', 'style="min-height:44px;');
-  }).join(''));
-  var chipDiem = kmHangChip([{ k: '', ten: 'Chưa chọn' }].concat(kq.diem || []).map(function (x) {
-    return posChipNut('data-mnvdiem="' + h(x.k) + '"', h(x.ten), s.diem === x.k, false, '#4338ca').replace('style="', 'style="min-height:44px;');
-  }).join(''));
-  var than = '<div class="card" style="padding:4px 16px 16px">' +
-    nhan('Loại tài khoản', laPns ? 'Phòng Nhân sự là đơn vị dịch vụ nhân sự bên ngoài: tài khoản chỉ duyệt onboard, duyệt hồ sơ, đánh giá thử việc.'
-      : 'Nhân viên của tiệm: chấm công, xem lịch, gửi đơn và hoàn thiện hồ sơ nhân sự.') + chipLoai +
-    nhan('Họ và tên', 'Ghi như trên giấy tờ.') + o('mnv_ho_ten', s.ho_ten, ' maxlength="140" autocomplete="off"') +
-    nhan('Email', 'Là tên đăng nhập. Thư mời có link đặt mật khẩu gửi tới đây.') + o('mnv_email', s.email, ' type="email" inputmode="email" maxlength="140" autocomplete="off"') +
-    nhan('Số điện thoại', 'Bỏ trống được.') + o('mnv_sdt', s.sdt, ' inputmode="tel" maxlength="20"') +
-    (laPns ? '' :
-      nhan('Bộ phận', 'Chọn trong danh mục bộ phận.') + '<button type="button" data-mnvbpchon="1" style="margin:0;min-height:46px;width:100%;text-align:left;padding:8px 12px;border-radius:10px;border:1.5px solid #d0d5dd;background:#fff;cursor:pointer;font-size:15px">' +
-        (s.ten_bo_phan ? h(s.ten_bo_phan) : '<span style="color:var(--ui-text-3,#98a2b3)">Chọn bộ phận</span>') + ' <span style="float:right;color:var(--ui-text-3,#98a2b3)">›</span></button>' +
-      ((kq.diem || []).length ? nhan('Điểm làm', 'Nơi người này đến làm, theo Cài đặt chấm công.') + chipDiem : '') +
-      nhan('Ngày bắt đầu', 'Bỏ trống được. Có ngày thì Việc cần làm nhắc người đó gửi hồ sơ trước ngày này.') + o('mnv_ngay', s.ngay_bat_dau, ' type="date"')) +
-    '</div><div style="font-size:13px;color:var(--ui-text-2,#475467);margin:0 16px 16px;line-height:1.5">Không có ô lương. Người cần ghi lương, thử việc đi đường Đề xuất onboard ở Tuyển dụng.</div>';
+  var chips = function (attr, ds, dang, mau) {
+    return kmHangChip(ds.map(function (x) {
+      return posChipNut(attr + '="' + h(x.k) + '"', h(x.t), dang === x.k, false, mau).replace('style="', 'style="min-height:44px;');
+    }).join(''));
+  };
+  var phuCua = function (ds, k) { var x = ds.filter(function (y) { return y.k === k; })[0]; return x ? x.p : ''; };
+  var chipDiem = chips('data-mnvdiem', [{ k: '', t: 'Chưa chọn' }].concat((kq.diem || []).map(function (x) { return { k: x.k, t: x.ten }; })), s.diem, '#4338ca');
+  /* Chức vụ quản lý cấp quyền duyệt, xếp lịch: chỉ Kế toán, giám đốc (moi_pns) thấy; máy chủ chặn lần nữa. */
+  var dsCv = +kq.moi_pns ? MNV_CHUC_VU : MNV_CHUC_VU.slice(0, 1);
+  var chucVu = nhan('Chức vụ', phuCua(MNV_CHUC_VU, s.chuc_vu) + (+kq.moi_pns ? (s.chuc_vu !== 'nhan_vien' ? ' Tự cấp quyền trong Quyền nhân sự khi gửi lời mời.' : '') : ' Chức vụ quản lý do Kế toán hoặc giám đốc chọn.')) +
+    chips('data-mnvcv', dsCv, s.chuc_vu, '#0d9488');
+  var than;
+  if (tuOb) {
+    var r = s.ob, dong = function (t, v) {
+      return '<div style="display:flex;flex-direction:row;gap:12px;padding:10px 0;border-top:1px solid #f2f4f7;font-size:14px">' +
+        '<div style="flex:none;width:42%;color:var(--ui-text-2,#475467)">' + t + '</div><div style="flex:1;min-width:0;font-weight:600;color:var(--ui-ink,#101828);overflow-wrap:anywhere">' + (v ? h(v) : '<span style="color:#98a2b3;font-weight:400">Chưa có</span>') + '</div></div>';
+    };
+    var loaiNv = MNV_LOAI_NV.filter(function (x) { return x.k === r.loai_nv; })[0];
+    than = '<div class="card" style="padding:12px 16px">' +
+      '<div style="display:flex;flex-direction:row;align-items:center;gap:8px;margin-bottom:6px"><span style="font-size:18px">📋</span><div style="flex:1;font-size:14px;font-weight:700">Lấy từ đề xuất onboard</div>' + dgChip(r.nhan_tt || 'Kế toán đã duyệt', 'g') + '</div>' +
+      '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-bottom:6px;line-height:1.45">' + h([r.nguoi_duyet ? 'Duyệt bởi ' + r.nguoi_duyet : '', r.ngay_duyet ? obDmy(r.ngay_duyet) : ''].filter(Boolean).join(', ')) +
+        '. Cần sửa thì sửa ở đề xuất onboard.</div>' +
+      dong('Họ và tên', r.ho_ten) + dong('Email', r.email) + dong('Số điện thoại', r.sdt) + dong('Ngày gia nhập công ty', obDmy(r.ngay_bat_dau)) + dong('Chi nhánh', r.noi_lam) +
+      dong('Bộ phận', r.ten_bo_phan) + dong('Loại nhân viên', loaiNv ? loaiNv.t + ' (' + loaiNv.p.replace('.', '').toLowerCase() + ')' : r.hinh_thuc) +
+      dong('Phân loại', r.phan_loai) + dong('Mức lương chính thức', r.luong ? money(r.luong) + (r.cach_tinh_luong === 'Theo giờ' ? ' đ/giờ' : ' đ/tháng') : '') +
+      dong('Thử việc', r.thang_thu_viec ? r.thang_thu_viec + ' tháng, ' + r.ty_le_thu_viec + '% lương' : 'Không thử việc') + '</div>' +
+      (r.email ? '' : '<div class="card" style="padding:12px 16px;border:1.5px solid #fecaca;background:#fef2f2;font-size:14px;line-height:1.45;color:#991b1b">' +
+        'Đề xuất chưa có email người mới nên chưa gửi được thư mời. Mở đề xuất onboard ở Tuyển dụng, thêm email rồi duyệt lại.</div>') +
+      '<div class="card" style="padding:4px 16px 16px">' + chucVu + '</div>';
+  } else {
+    than = '<div class="card" style="padding:4px 16px 16px">' +
+      (laPns ? '<div style="font-size:14px;font-weight:700;margin:14px 0 2px">Tài khoản Phòng Nhân sự</div>' :
+        '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:14px 0 0;line-height:1.45">Mời thủ công cho nhân viên cũ. Người mới tuyển thì mời từ đề xuất onboard đã duyệt để không nhập lại.</div>') +
+      nhan('Họ và tên', 'Ghi như trên giấy tờ.') + o('mnv_ho_ten', s.ho_ten, ' maxlength="140" autocomplete="off"') +
+      nhan('Email', 'Là tên đăng nhập. Thư mời có link đặt mật khẩu gửi tới đây.') + o('mnv_email', s.email, ' type="email" inputmode="email" maxlength="140" autocomplete="off"') +
+      nhan('Số điện thoại', 'Bỏ trống được.') + o('mnv_sdt', s.sdt, ' inputmode="tel" maxlength="20"') +
+      (laPns ? '' :
+        nhan('Ngày gia nhập công ty', 'Ngày bắt đầu làm ở tiệm.') + o('mnv_ngay', s.ngay_bat_dau, ' type="date"') +
+        ((kq.diem || []).length ? nhan('Chi nhánh', 'Nơi người này làm, theo Cài đặt chấm công.') + chipDiem : '') +
+        nhan('Bộ phận', 'Chọn trong danh mục bộ phận.') + '<button type="button" data-mnvbpchon="1" style="margin:0;min-height:46px;width:100%;text-align:left;padding:8px 12px;border-radius:10px;border:1.5px solid #d0d5dd;background:#fff;cursor:pointer;font-size:15px">' +
+          (s.ten_bo_phan ? h(s.ten_bo_phan) : '<span style="color:var(--ui-text-3,#98a2b3)">Chọn bộ phận</span>') + ' <span style="float:right;color:var(--ui-text-3,#98a2b3)">›</span></button>' +
+        chucVu +
+        nhan('Loại nhân viên', phuCua(MNV_LOAI_NV, s.loai_nv) || 'Toàn thời gian lương tháng, bán thời gian lương giờ.') + chips('data-mnvlnv', MNV_LOAI_NV, s.loai_nv, '#075985')) +
+      '</div>' + (laPns ? '' : '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:0 16px 16px;line-height:1.5">Không nhập lương ở đây. Lương người mới ghi ở Đề xuất onboard; lương nhân viên cũ Phòng Nhân sự giữ.</div>');
+  }
   var k = frame('Mời nhân viên', than, { footer: '<button type="button" class="btn" data-mnvgui="1" style="margin:0;min-height:48px">Gửi lời mời</button>' });
   var doc = function () {
     var g = function (id) { var x = document.querySelector('#' + id); return x ? x.value : ''; };
-    s.ho_ten = g('mnv_ho_ten'); s.email = g('mnv_email'); s.sdt = g('mnv_sdt');
+    if (tuOb) return;
+    s.email = g('mnv_email'); s.ho_ten = g('mnv_ho_ten'); s.sdt = g('mnv_sdt');
     if (!laPns) s.ngay_bat_dau = g('mnv_ngay');
   };
   var bam = async function (e) {
     var t;
-    if ((t = e.target.closest('[data-mnvloai]'))) { doc(); s.loai = t.getAttribute('data-mnvloai'); scrMoiNvForm(); return; }
+    if ((t = e.target.closest('[data-mnvcv]'))) { doc(); s.chuc_vu = t.getAttribute('data-mnvcv'); scrMoiNvForm(); return; }
+    if ((t = e.target.closest('[data-mnvlnv]'))) { doc(); s.loai_nv = t.getAttribute('data-mnvlnv'); scrMoiNvForm(); return; }
     if ((t = e.target.closest('[data-mnvdiem]'))) { doc(); s.diem = t.getAttribute('data-mnvdiem'); scrMoiNvForm(); return; }
     if (e.target.closest('[data-mnvbpchon]')) {
       doc();
@@ -88048,14 +88143,19 @@ function scrMoiNvForm() {
     }
     if (e.target.closest('[data-mnvgui]')) {
       doc();
+      if (tuOb && !s.ob.email) { toast('Đề xuất onboard chưa có email người mới. Thêm email ở đề xuất rồi duyệt lại.', 5000); return; }
       var thieu = !String(s.ho_ten).trim() ? 'Chưa nhập họ tên.' : (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(String(s.email).trim()) ? 'Email chưa đúng.' :
-        (!laPns && !s.bo_phan ? 'Chưa chọn bộ phận.' : ''));
+        (!laPns && !s.bo_phan ? 'Chưa chọn bộ phận.' : (!laPns && !tuOb && !s.loai_nv ? 'Chưa chọn loại nhân viên.' :
+        (!laPns && !tuOb && s.chuc_vu === 'ql_diem' && !s.diem ? 'Quản lý điểm bán cần chọn chi nhánh.' : ''))));
       if (thieu) { toast(thieu, 3500); return; }
       if (!await hoiCo('Gửi lời mời cho ' + s.ho_ten + '?', 'Máy tạo tài khoản app (email đã có tài khoản thì dùng tài khoản đó) và gửi email mời tới ' + s.email + '.', 'Gửi lời mời')) return;
       busy(true);
       try {
-        var kq2 = await api('vagabond.moi_nhan_vien.moi', { du_lieu: JSON.stringify({ loai: s.loai, ho_ten: s.ho_ten, email: s.email, sdt: s.sdt,
-          bo_phan: laPns ? '' : s.bo_phan, diem: laPns ? '' : s.diem, ngay_bat_dau: laPns ? '' : s.ngay_bat_dau }) });
+        /* Mời từ đề xuất: chỉ gửi mã đề xuất và chức vụ, máy chủ đọc mọi ô từ đề xuất đã duyệt. */
+        var gui = tuOb ? { loai: 'nhan_vien', onboard: s.ob.ma, chuc_vu: s.chuc_vu } : { loai: s.loai, ho_ten: s.ho_ten, email: s.email, sdt: s.sdt,
+          bo_phan: laPns ? '' : s.bo_phan, diem: laPns ? '' : s.diem, ngay_bat_dau: laPns ? '' : s.ngay_bat_dau,
+          chuc_vu: laPns ? '' : s.chuc_vu, loai_nv: laPns ? '' : s.loai_nv };
+        var kq2 = await api('vagabond.moi_nhan_vien.moi', { du_lieu: JSON.stringify(gui) });
         busy(false);
         toast(kq2.loi_nhan || 'Đã gửi lời mời.', 5000);
         mnvForm = null; mnvKq = null; go(scrMoiNv, true);
