@@ -22,7 +22,7 @@ from vagabond import thanh_toan_web_thuan as ttt
 from vagabond.doi_soat_vendor import DT_DONG
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, khong_nem, la
-from vagabond.khung.kiem_that.thu_cua_thue_243 import _mon, _nen
+from vagabond.khung.kiem_that.thu_cua_thue_243 import _mon
 
 SO = "7390001"
 DU = 220000
@@ -34,12 +34,27 @@ def _luu(d):
 	return d
 
 
+def _khach():
+	"""Khách riêng của ca: phiếu chi ghi sổ vào phải thu của khách này, không của khách thật."""
+	return _luu(frappe.get_doc({"doctype": "Customer", "customer_name": "Khách kiểm 740 " + frappe.generate_hash(length=6),
+		"customer_type": "Individual", "customer_group": frappe.db.get_value("Customer Group", {"is_group": 0}, "name"),
+		"territory": frappe.db.get_value("Territory", {"is_group": 0}, "name")})).name
+
+
+def _cau_hinh_thue(ct):
+	"""Cấu hình thuế chung của site, để chứng minh ca không sửa (Codex #677 vòng 2)."""
+	return (frappe.db.get_single_value("Accounts Settings", "add_taxes_from_taxes_and_charges_template"),
+		frappe.db.get_single_value("Accounts Settings", "add_taxes_from_item_tax_template"),
+		sorted(frappe.get_all("Sales Taxes and Charges Template", filters={"company": ct, "is_default": 1}, pluck="name")))
+
+
 def _don():
-	ct, tk, _ = _nen()
-	a = _mon(tk)
+	# Codex #677 vòng 2 (loại 15): không gọi _nen() của ca thuế 243 (sửa Accounts
+	# Settings và mẫu thuế mặc định thật). Món, khách, hoá đơn đều của riêng ca.
+	ct = nen.cong_ty()
+	a = _mon(None)
 	hd = frappe.get_doc(dict(
-		doctype="Sales Invoice", company=ct, currency="VND", conversion_rate=1,
-		customer=frappe.db.get_value("Customer", {"disabled": 0, "is_internal_customer": 0}, "name"),
+		doctype="Sales Invoice", company=ct, currency="VND", conversion_rate=1, customer=_khach(),
 		custom_pancake_display_id=SO, remarks="Pancake #%s - Khách kiểm - 0900000739" % SO,
 		items=[dict(item_code=a, qty=1, rate=934000)],
 	))
@@ -84,6 +99,7 @@ def _tk_ngan_hang(ct):
 
 @ca("v740 thật: đơn web khách trả thẻ OnePay dư 220.000 (bảng kê mang mã đơn web): xem thấy dư, lập phiếu, phiếu chi ghi sổ Nợ phải thu khách, Có tiền gửi ngân hàng đúng 220.000")
 def _tien_du_don_web():
+	thue_truoc = _cau_hinh_thue(nen.cong_ty())
 	kq_dung = khong_nem("dựng đơn, đơn web, dòng bảng kê", _don)
 	if not kq_dung:
 		return
@@ -133,3 +149,4 @@ def _tien_du_don_web():
 		[(gl, 0.0, float(DU))])
 	# Loại 15: tiền khách đã trả chỉ đọc đúng dòng bảng kê của ca, không lẫn dòng thật nào trên site.
 	la("chỉ đọc dòng của ca", hoan_tien._onepay_da_ve(hd)[1], [dong.ma_tham_chieu])
+	la("cấu hình thuế chung và mẫu thuế mặc định của site giữ nguyên", _cau_hinh_thue(hd.company), thue_truoc)
