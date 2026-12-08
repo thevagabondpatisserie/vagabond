@@ -20421,8 +20421,10 @@ async function scrPosDs() {
     if (ct) { posLocNg = ct.getAttribute('data-png'); return go(scrPosDs, true); }
     ct = e.target.closest('[data-phd]');
     if (ct) { posLocHd = ct.getAttribute('data-phd'); return go(scrPosDs, true); }
-    if (e.target.id === 'posDsMoi') return go(scrPosQuay);
-    if (e.target.id === 'posDsChotCa') return go(scrPosChotCa);
+    /* v749: giao dien moi boc bieu tuong dau nut vao the con, bam trung
+       bieu tuong thi e.target la the con: doc theo closest. */
+    if (e.target.closest('#posDsMoi')) return go(scrPosQuay);
+    if (e.target.closest('#posDsChotCa')) return go(scrPosChotCa);
     var r = e.target.closest('[data-bill]');
     if (r) go(function () { scrPosBill(r.dataset.bill); });
   };
@@ -28546,7 +28548,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '748';
+var APPVER = '749';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -30144,8 +30146,19 @@ function posSheetMaVc() {
 var posTreTim = null;
 function posNoiTimKhach() {
   var o = document.getElementById('posTen');
-  var hop = document.getElementById('posTenGoi');
-  if (!o || !hop) return;
+  var goc = document.getElementById('posTenGoi');
+  /* v749 (Felix 08/12/2026 "nhap ten, ma khach, MST hay SDT deu khong tim ra"):
+     o tim khach nam trong the .card. Giao dien moi cho the .card lop kinh mo
+     (backdrop-filter), ma cha co backdrop-filter thi position:fixed cua con
+     tinh theo THE chu khong theo man hinh: danh sach bi day xuong duoi va bi
+     overflow:hidden cua the cat mat, may chu tra du khach ma thu ngan khong
+     thay dong nao. Danh sach goi y nay dat thang vao body, ngoai moi the. */
+  var cu = document.getElementById('posTenNoi');
+  if (cu && cu.parentNode) cu.parentNode.removeChild(cu);
+  if (!o || !goc) return;
+  var hop = document.createElement('div');
+  hop.id = 'posTenNoi';
+  document.body.appendChild(hop);
   var nBo = document.getElementById('posBoKhach');
   if (nBo) nBo.onclick = async function () {
     posDoc();
@@ -30161,7 +30174,11 @@ function posNoiTimKhach() {
     posDon.kmKq = null;
     go(scrPosQuay, true);
   };
-  function dong() { hop.innerHTML = ''; }
+  function dong() {
+    hop.innerHTML = '';
+    /* Man tinh tien da ve lai hoac da roi man: bo luon hop noi cu. */
+    if (!document.body.contains(o) && hop.parentNode) hop.parentNode.removeChild(hop);
+  }
   /* Hop goi y phai NOI TREN mat kinh chu khong nam trong the .card: CSS cua
      app dat .card{overflow:hidden} nen danh sach dai bi cat cut, tren dien
      thoai gan nhu khong thay gi (anh Viet 12/08/2026 - "vẫn chưa xổ ra danh
@@ -30222,8 +30239,15 @@ function posNoiTimKhach() {
   async function tim(q) {
     try {
       var kq = await api('vagabond.cong_no.tim_khach', { tu_khoa: q });
+      if (!document.body.contains(o)) return dong();
       ve((kq && kq.khach) || []);
-    } catch (e) { dong(); }
+    } catch (e) {
+      /* Truoc day loi may chu thi lang lang dong hop: thu ngan tuong khong
+         co khach. Nay noi ro loi de con bao quan ly. */
+      if (!document.body.contains(o)) return dong();
+      hop.innerHTML = '<div style="background:#fff;border:1.5px solid #f3c1bd;border-radius:10px;padding:11px 13px;font-size:13px;color:#b3261e;box-shadow:0 6px 18px rgba(16,24,40,.12)">Chưa tìm được khách: ' + h(errMsg(e)) + '</div>';
+      neo(hop.firstElementChild);
+    }
   }
   o.oninput = function () {
     if (posTreTim) clearTimeout(posTreTim);
@@ -54637,10 +54661,15 @@ function tqGanSuKien(b, dm, p) {
     if (tqc) { p.nhan_tai_quay = tqc.dataset.tq === '1' ? 1 : 0; return tqVe(dm, p); }
     var x = e.target.closest('[data-xoamon]');
     if (x) { p.mon.splice(parseInt(x.dataset.xoamon, 10), 1); return tqVe(dm, p); }
-    if (e.target.id === 'tqThemMon') return tqChonMonQua(dm, p);
-    if (e.target.id === 'tqLuu') return tqLuu(p, 0);
-    if (e.target.id === 'tqLuuTiep') return tqLuu(p, 1);
+    if (e.target.closest('#tqThemMon')) return tqChonMonQua(dm, p);
   };
+  /* v749 (Felix 08/12/2026 "em khong bam luu duoc"): nut Luu nam o thanh
+     day (.vf) cua frame, NGOAI than man b, nen b.onclick khong bao gio thay
+     cu bam. Gan thang vao nut. */
+  var nLuu = document.getElementById('tqLuu');
+  if (nLuu) nLuu.onclick = function () { tqLuu(p, 0); };
+  var nLuuTiep = document.getElementById('tqLuuTiep');
+  if (nLuuTiep) nLuuTiep.onclick = function () { tqLuu(p, 1); };
   b.addEventListener('input', function (e) {
     var s = e.target.closest('[data-sl]');
     if (s) p.mon[parseInt(s.dataset.sl, 10)].so_luong = parseInt(s.value, 10) || 1;
