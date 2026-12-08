@@ -1522,10 +1522,11 @@ function htkKetNoiGan(el, c) {
     try {
       var r = await api(HTK_M + 'luu_ket_noi', { du_lieu: JSON.stringify(goi) });
       if (!el.isConnected) return;
+      htkGiuO(el, c);
       c.ket_noi = r; c.bat = r.bat; c.co_khoa_meta = (r.khoa || {}).meta_verify_token ? 1 : 0;
       c.kenh = (c.kenh || []).map(function (k) { var m = r.kenh.filter(function (x) { return x.ma === k.ma; })[0]; return m ? Object.assign({}, k, { nhan: m.nhan, gui: m.gui }) : k; });
       toast('Đã lưu kết nối kênh.');
-      htkVeCaiDat(el, htkGiuO(el, c));
+      htkVeCaiDat(el, c);
     } catch (e) {
       toast(htkLoi(e), 8000);
       if (luu.isConnected) { luu.disabled = false; luu.textContent = 'Lưu kết nối'; }
@@ -1535,5 +1536,6 @@ function htkKetNoiGan(el, c) {
 /* Chép giá trị đang gõ trong các ô vào c trước khi vẽ lại (bấm chip không mất chữ). */
 function htkGiuO(el, c) {
   el.querySelectorAll('[data-o]').forEach(function (i) { c[i.dataset.o] = i.value; });
+  if (c.ket_noi) htkKnGiu(el, c.ket_noi); /* khoá đang gõ ở mục Kết nối kênh */
   return c;
 }

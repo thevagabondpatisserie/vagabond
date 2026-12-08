@@ -39,7 +39,8 @@ function kn(sua) {
     }) };
 }
 function cd(sua) {
-  return { duoc_sua: 1, bat: 1, tro_ly_bat: 0, che_do: 'a', che_do_ds: [], quan_trong: [], quan_trong_ds: [],
+  return { duoc_sua: 1, bat: 1, tro_ly_bat: 0, che_do: 'a', che_do_ds: [{ ma: 'a', ten: 'Chế độ A', giai_thich: 'Giả' }, { ma: 'b', ten: 'Chế độ B', giai_thich: 'Giả' }],
+    quan_trong: [], quan_trong_ds: [{ ma: 'gia', ten: 'Hỏi giá', giai_thich: 'Giả' }],
     kenh: [{ ma: 'facebook', ten: 'Facebook', nhan: 1, gui: 1 }, { ma: 'instagram', ten: 'Instagram', nhan: 0, gui: 0 }],
     tu_dong_kenh: [], gio_tu: '08:00', gio_den: '21:00', cau_hen: '', so_tay: '', co_khoa_meta: 0,
     cua_nhan_meta: '/api/method/x', ket_noi: kn(sua) };
@@ -74,13 +75,15 @@ function nhanh() { return new Promise(function (ok) { setImmediate(ok); }); }
   var ig = c.ket_noi.kenh[1];
   kq.bam_ig = { ig_nhan: ig.nhan, ig_gui: ig.gui, go_con: el.querySelector('[data-knkhoa="meta_verify_token"]').value };
 
+  el.querySelector('[data-o="cau_hen"]').value = 'Câu hẹn đang gõ';
   var r = kn(1); r.kenh[1].nhan = 1; r.khoa.meta_verify_token = 1;
   traApi = r;
   await el.querySelector('[data-luukn]').onclick();
   var a = goiApi[goiApi.length - 1];
   kq.goi = a[0] === 'vagabond.hop_thu_khach.luu_ket_noi' ? JSON.parse(a[1].du_lieu) : a;
   var nhan = el.querySelector('[data-knkhoa="meta_verify_token"]').parentNode.querySelector('label').innerHTML;
-  kq.sau_luu = { chip: /Đã khai/.test(nhan) ? 'Đã khai' : 'khác', o_trong: el.querySelector('[data-knkhoa="meta_verify_token"]').value === '', toast: toasts[toasts.length - 1] };
+  kq.sau_luu = { chip: /Đã khai/.test(nhan) ? 'Đã khai' : 'khác', o_trong: el.querySelector('[data-knkhoa="meta_verify_token"]').value === '', toast: toasts[toasts.length - 1],
+    cau_hen: el.querySelector('[data-o="cau_hen"]').value };
 
   /* Bấm lưu rồi rời màn trước khi máy chủ trả lời. */
   toasts = [];
@@ -127,5 +130,19 @@ function nhanh() { return new Promise(function (ok) { setImmediate(ok); }); }
   traApi = cd(1);
   await bamLuuCd(el);
   kq.luu_cd_khong_doi = { toast: toasts[toasts.length - 1] };
+
+  /* Codex #680 vòng 1: gõ khoá rồi bấm nút khác của màn (Bật trợ lý, chế độ, nhóm tin, tự gửi)
+     thì màn vẽ lại; chữ khoá đang gõ phải còn. */
+  var giu = {};
+  [['trolybat', '[data-trolybat]'], ['chedo', '[data-chedo]'], ['quan_trong', '[data-qt]'], ['tu_dong', '[data-tudong]']].forEach(function (x) {
+    el = moi(); c = cd(1);
+    ctx.htkVeCaiDat(el, c);
+    el.querySelector('[data-knkhoa="meta_app_secret"]').value = 'bi-mat-' + x[0];
+    var n = el.querySelector(x[1]);
+    if (!n) { giu[x[0]] = 'không có nút'; return; }
+    n.onclick();
+    giu[x[0]] = el.querySelector('[data-knkhoa="meta_app_secret"]').value;
+  });
+  kq.giu_khi_ve_lai = giu;
   console.log(JSON.stringify(kq));
 })().catch(function (e) { console.log(JSON.stringify({ loi: String(e && e.stack || e) })); });

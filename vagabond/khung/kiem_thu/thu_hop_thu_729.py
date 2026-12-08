@@ -823,7 +823,7 @@ def _ket_noi_kenh():
 	la("tắt Chat: công tắc khác và khoá giữ nguyên", (cd["bat"], cd["ig_nhan"], cd.mat.get("meta_verify_token"), cd.mat.get("meta_app_secret")), (0, 1, "token-moi", BI_MAT))
 
 
-@ca("v743: mục Kết nối kênh trên màn chạy thật htkVeCaiDat: bấm công tắc đổi đúng ô, chữ khoá đang gõ không mất khi vẽ lại, Lưu kết nối gửi đúng gói, khoá trống không gửi, người không phải quản trị chỉ xem; lời trả muộn sau khi rời màn không vẽ; bấm Lưu cài đặt không làm mất thay đổi chưa lưu của mục Kết nối kênh")
+@ca("v743: mục Kết nối kênh trên màn chạy thật htkVeCaiDat: bấm công tắc đổi đúng ô, chữ khoá đang gõ không mất khi vẽ lại, Lưu kết nối gửi đúng gói, khoá trống không gửi, người không phải quản trị chỉ xem; lời trả muộn sau khi rời màn không vẽ; bấm Lưu cài đặt hay nút khác của màn không làm mất thay đổi chưa lưu của mục Kết nối kênh")
 def _ket_noi_kenh_man():
 	import os
 	import subprocess
@@ -837,7 +837,7 @@ def _ket_noi_kenh_man():
 	la("không phải quản trị: công tắc khoá, không ô khoá, không nút lưu", k.get("chi_xem"), {"cong_tac_mo": 0, "o_khoa": 0, "nut_luu": False, "bao": True})
 	la("bấm Nhận Instagram: đổi đúng ô, chữ khoá đang gõ còn", k.get("bam_ig"), {"ig_nhan": 1, "ig_gui": 0, "go_con": "khoa-dang-go"})
 	la("Lưu kết nối: gói gửi đi", k.get("goi"), {"bat": 1, "fb_nhan": 1, "fb_gui": 1, "ig_nhan": 1, "ig_gui": 0, "zl_nhan": 0, "zl_gui": 0, "wa_nhan": 0, "wa_gui": 0, "meta_verify_token": "khoa-dang-go"})
-	la("sau lưu: vẽ theo máy chủ, ô khoá trống, báo đã lưu", k.get("sau_luu"), {"chip": "Đã khai", "o_trong": True, "toast": "Đã lưu kết nối kênh."})
+	la("sau lưu: vẽ theo máy chủ, ô khoá trống, báo đã lưu", k.get("sau_luu"), {"chip": "Đã khai", "o_trong": True, "toast": "Đã lưu kết nối kênh.", "cau_hen": "Câu hẹn đang gõ"})
 	la("lời trả muộn sau khi rời màn: không vẽ, không báo", k.get("tra_muon"), {"ve": False, "toast": 0})
 	la("lưu lỗi: báo lỗi, mở lại nút", k.get("luu_loi"), {"toast": "Chỉ quản trị hệ thống bật kênh và khai khoá được.", "nut": [False, "Lưu kết nối"]})
 	nhac = "Đã lưu cài đặt trợ lý. Mục Kết nối kênh chưa lưu: bấm Lưu kết nối."
@@ -846,3 +846,5 @@ def _ket_noi_kenh_man():
 	la("gõ khoá rồi bấm Lưu cài đặt: chữ đang gõ còn, nhắc bấm Lưu kết nối",
 		k.get("luu_cd_dang_go"), {"go_con": "bi-mat-dang-go", "toast": nhac})
 	la("Lưu cài đặt khi mục Kết nối kênh không đổi: báo như cũ", k.get("luu_cd_khong_doi"), {"toast": "Đã lưu cài đặt trợ lý."})
+	la("Codex #680: gõ khoá rồi bấm Bật trợ lý, chọn chế độ, nhóm tin, tự gửi: chữ khoá đang gõ còn", k.get("giu_khi_ve_lai"),
+		{"trolybat": "bi-mat-trolybat", "chedo": "bi-mat-chedo", "quan_trong": "bi-mat-quan_trong", "tu_dong": "bi-mat-tu_dong"})
