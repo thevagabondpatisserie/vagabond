@@ -49,7 +49,7 @@ def _moi_nv():
 	tag = uuid.uuid4().hex[:8]
 	bp = _bo_phan()
 	email = "mnv%s@example.com" % tag
-	r = mnv.moi(json.dumps({"loai": "nhan_vien", "ho_ten": "Kiểm Thử Mời %s" % tag, "email": email.upper(), "bo_phan": bp}))
+	r = mnv.moi(json.dumps({"loai": "nhan_vien", "ho_ten": "Kiểm Thử Mời %s" % tag, "email": email.upper(), "bo_phan": bp, "loai_nv": "Toàn thời gian"}))
 	ma = r["k"]
 	nen._DA_TAO.append((hs.DT, ma))
 	nen._DA_TAO.append(("User", email))
@@ -62,11 +62,11 @@ def _moi_nv():
 	la("khoá email giữ tới hết giao dịch", frappe.db.sql("select is_used_lock(%s) = connection_id()", ("vgb_moi_nv:" + email,))[0][0], 1)
 	la("tài khoản không có vai nào", _vai(email), [])
 	la("đúng một hồ sơ", frappe.db.count(hs.DT, {"email": email}), 1)
-	_bi_chan("mời lại cùng email", lambda: mnv.moi(json.dumps({"loai": "nhan_vien", "ho_ten": "Lần hai", "email": email, "bo_phan": bp})),
+	_bi_chan("mời lại cùng email", lambda: mnv.moi(json.dumps({"loai": "nhan_vien", "ho_ten": "Lần hai", "email": email, "bo_phan": bp, "loai_nv": "Toàn thời gian"})),
 		frappe.ValidationError)
 	la("mời lại không tạo hồ sơ thứ hai", frappe.db.count(hs.DT, {"email": email}), 1)
 	_bi_chan("bộ phận không có trong danh mục", lambda: mnv.moi(json.dumps({"loai": "nhan_vien", "ho_ten": "Sai bộ phận",
-		"email": "khac%s@example.com" % tag, "bo_phan": "Khong Co %s" % tag})), frappe.ValidationError)
+		"email": "khac%s@example.com" % tag, "bo_phan": "Khong Co %s" % tag, "loai_nv": "Toàn thời gian"})), frappe.ValidationError)
 	la("người mới thấy việc Hoàn thiện hồ sơ", [x["nhom"] for x in hs.viec(email, set(frappe.get_roles(email)), chi_ma=[ma])],
 		["Hoàn thiện hồ sơ nhân sự"])
 	mnv.huy(ma)
@@ -74,7 +74,7 @@ def _moi_nv():
 	la("huỷ tắt tài khoản vừa tạo", int(frappe.db.get_value("User", email, "enabled")), 0)
 	# Codex #678 vòng 2: mời lại email vừa huỷ (tài khoản đang tắt) bị chặn, không tạo hồ sơ.
 	_bi_chan("mời lại email có tài khoản đang tắt", lambda: mnv.moi(json.dumps({"loai": "nhan_vien", "ho_ten": "Mời Lại", "email": email,
-		"bo_phan": bp})), frappe.ValidationError)
+		"bo_phan": bp, "loai_nv": "Toàn thời gian"})), frappe.ValidationError)
 	la("không tạo hồ sơ khi tài khoản tắt", frappe.db.count(hs.DT, {"email": email}), 0)
 
 
@@ -83,7 +83,7 @@ def _moi_nv_co_san():
 	tag = uuid.uuid4().hex[:8]
 	bp = _bo_phan()
 	email = _user("mnvcu%s@example.com" % tag)
-	r = mnv.moi(json.dumps({"loai": "nhan_vien", "ho_ten": "Kiểm Thử Có Sẵn %s" % tag, "email": email, "bo_phan": bp}))
+	r = mnv.moi(json.dumps({"loai": "nhan_vien", "ho_ten": "Kiểm Thử Có Sẵn %s" % tag, "email": email, "bo_phan": bp, "loai_nv": "Toàn thời gian"}))
 	nen._DA_TAO.append((hs.DT, r["k"]))
 	la("báo dùng tài khoản có sẵn", r["tai_khoan_moi"], 0)
 	la("hồ sơ ghi tài khoản có sẵn", int(frappe.db.get_value(hs.DT, r["k"], "tai_khoan_moi")), 0)
@@ -133,7 +133,7 @@ def _quyen():
 	la_ai = _user("laq%s@example.com" % tag)
 	try:
 		frappe.set_user(pns)
-		r = mnv.moi(json.dumps({"loai": "nhan_vien", "ho_ten": "Mời Bởi Nhân Sự %s" % tag, "email": "nvq%s@example.com" % tag, "bo_phan": bp}))
+		r = mnv.moi(json.dumps({"loai": "nhan_vien", "ho_ten": "Mời Bởi Nhân Sự %s" % tag, "email": "nvq%s@example.com" % tag, "bo_phan": bp, "loai_nv": "Toàn thời gian"}))
 		nen._DA_TAO.append((hs.DT, r["k"]))
 		nen._DA_TAO.append(("User", "nvq%s@example.com" % tag))
 		dung("Phòng Nhân sự mời được nhân viên", bool(frappe.db.exists(hs.DT, r["k"])))
@@ -141,7 +141,7 @@ def _quyen():
 		dung("không tạo tài khoản khi bị chặn", not frappe.db.exists("User", "pnsx%s@example.com" % tag))
 		frappe.set_user(la_ai)
 		for ten, goi in (("danh_sach", mnv.danh_sach),
-				("moi", lambda: mnv.moi(json.dumps({"loai": "nhan_vien", "ho_ten": "X", "email": "nvx%s@example.com" % tag, "bo_phan": bp}))),
+				("moi", lambda: mnv.moi(json.dumps({"loai": "nhan_vien", "ho_ten": "X", "email": "nvx%s@example.com" % tag, "bo_phan": bp, "loai_nv": "Toàn thời gian"}))),
 				("gui_lai", lambda: mnv.gui_lai(r["k"])), ("chep_zalo", lambda: mnv.chep_zalo(r["k"])), ("huy", lambda: mnv.huy(r["k"]))):
 			_bi_chan("người lạ gọi %s" % ten, goi)
 	finally:

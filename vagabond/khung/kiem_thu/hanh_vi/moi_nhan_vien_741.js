@@ -52,7 +52,16 @@ var DS = {
   hom_nay: '2026-12-08',
   bo_phan: [{ k: 'BEP', ten: 'Bếp' }, { k: 'QUAY', ten: 'Quầy' }],
   diem: [{ k: 'D1', ten: 'Quầy Giả Một' }],
-  moi_pns: 1
+  moi_pns: 1,
+  /* v750: đề xuất onboard Kế toán đã duyệt, chưa mời (moi_nhan_vien._cho_moi). */
+  cho_moi: [
+    { ma: 'OB-GIA-1', ho_ten: 'Ngô Thanh Tâm', email: 'tam.ngo@vi-du.vn', sdt: '0900000123', bo_phan: 'QUAY', ten_bo_phan: 'Quầy', noi_lam: 'Quầy Giả Một',
+      ngay_bat_dau: '2026-12-15', cach_tinh_luong: 'Theo tháng', hinh_thuc: 'Toàn thời gian', phan_loai: 'Chính thức', loai_nv: 'Toàn thời gian',
+      luong: 7000000, thang_thu_viec: 2, ty_le_thu_viec: 85, nguoi_duyet: 'Kế Toán Giả', ngay_duyet: '2026-12-08', nhan_tt: 'Kế toán đã duyệt' },
+    { ma: 'OB-GIA-2', ho_ten: 'Lý Văn Bình', email: '', sdt: '', bo_phan: 'BEP', ten_bo_phan: 'Bếp', noi_lam: '', ngay_bat_dau: '', cach_tinh_luong: 'Theo giờ',
+      hinh_thuc: 'Bán thời gian', phan_loai: 'Chính thức', loai_nv: 'Bán thời gian', luong: 28000, thang_thu_viec: 0, ty_le_thu_viec: 100,
+      nguoi_duyet: 'Kế Toán Giả', ngay_duyet: '2026-12-07', nhan_tt: 'Đã gửi Phòng Nhân sự' }
+  ]
 };
 var TRA = {}, LOI = {};
 
@@ -210,10 +219,14 @@ var KT = ['Accounts Manager'], PNS = ['VGB - Phòng Nhân sự'];
     dung('nút chép', !!q(m.khung, '[data-mnvchep]'));
   });
 
-  await ca('form mời nhân viên: thiếu bộ phận bị chặn tại màn, chọn bộ phận qua hộp có tìm, gửi đúng dữ liệu', async function () {
+  await ca('form mời thủ công: thiếu bộ phận, loại nhân viên bị chặn tại màn, chọn bộ phận qua hộp có tìm, gửi đúng dữ liệu kèm chức vụ', async function () {
     var m = await mo(KT);
     bam(q(m.khung, '[data-mnvmoi]')); await tick();
+    dung('hộp chọn cách mời', chu(sheet(m)).indexOf('Mời thủ công') >= 0 && chu(sheet(m)).indexOf('Từ đề xuất onboard đã duyệt') >= 0);
+    bam(q(sheet(m), '[data-i="1"]')); await tick();
     bang('màn form', m.g._t, 'Mời nhân viên');
+    dung('không còn dòng giải thích Phòng Nhân sự', chu(m.khung).indexOf('đơn vị dịch vụ nhân sự bên ngoài') < 0);
+    dung('không có ô lương', !m.g.document.getElementById('mnv_luong') && chu(m.khung).indexOf('Không nhập lương ở đây') >= 0);
     m.g.document.getElementById('mnv_ho_ten').value = 'Đỗ Bảo Ngọc';
     m.g.document.getElementById('mnv_email').value = 'ngoc.do@vi-du.vn';
     bam(q(m.khung, '[data-mnvgui]')); await tick();
@@ -226,23 +239,30 @@ var KT = ['Accounts Manager'], PNS = ['VGB - Phòng Nhân sự'];
     dung('hiện tên bộ phận', chu(q(m.khung, '[data-mnvbpchon]')).indexOf('Quầy') >= 0);
     bam(q(m.khung, '[data-mnvdiem="D1"]')); await tick();
     m.g.document.getElementById('mnv_ngay').value = '2026-12-15';
+    bam(q(m.khung, '[data-mnvgui]')); await tick();
+    dung('chặn thiếu loại nhân viên', m.toast.indexOf('Chưa chọn loại nhân viên.') >= 0);
+    bang('vẫn chưa gọi moi', goiTen(m, 'moi').length, 0);
+    bam(q(m.khung, '[data-mnvlnv="Bán thời gian"]')); await tick();
+    bam(q(m.khung, '[data-mnvcv="ql_bo_phan"]')); await tick();
+    dung('câu cấp quyền', chu(m.khung).indexOf('Tự cấp quyền trong Quyền nhân sự') >= 0);
+    bang('giữ ngày sau khi vẽ lại', m.g.document.getElementById('mnv_ngay').value, '2026-12-15');
     TRA.moi = { ok: 1, loi_nhan: 'Đã gửi lời mời tới ngoc.do@vi-du.vn.' };
     bam(q(m.khung, '[data-mnvgui]')); await tick(); await tick();
     var g = goiTen(m, 'moi');
     bang('gọi moi một lần', g.length, 1);
-    bang('dữ liệu', JSON.parse(g[0].ts.du_lieu), { loai: 'nhan_vien', ho_ten: 'Đỗ Bảo Ngọc', email: 'ngoc.do@vi-du.vn', sdt: '', bo_phan: 'QUAY', diem: 'D1', ngay_bat_dau: '2026-12-15' });
+    bang('dữ liệu', JSON.parse(g[0].ts.du_lieu), { loai: 'nhan_vien', ho_ten: 'Đỗ Bảo Ngọc', email: 'ngoc.do@vi-du.vn', sdt: '', bo_phan: 'QUAY', diem: 'D1', ngay_bat_dau: '2026-12-15',
+      chuc_vu: 'ql_bo_phan', loai_nv: 'Bán thời gian' });
     dung('báo', m.toast.indexOf('Đã gửi lời mời tới ngoc.do@vi-du.vn.') >= 0);
     bang('về danh sách', m.g._t, 'Mời nhân viên');
     dung('form đã xoá', m.g.mnvForm === null);
   });
 
-  await ca('form mời Phòng Nhân sự: ẩn bộ phận, điểm, ngày; gửi không kèm bộ phận dù đã chọn trước đó', async function () {
+  await ca('form mời Phòng Nhân sự: ẩn bộ phận, điểm, ngày, không còn dòng giải thích; gửi không kèm bộ phận', async function () {
     var m = await mo(KT);
     m.g.mnvForm = null;
     bam(q(m.khung, '[data-mnvmoi]')); await tick();
-    bam(q(m.khung, '[data-mnvbpchon]')); await tick();
-    bam(q(sheet(m), '[data-i="0"]')); await tick();
-    bam(q(m.khung, '[data-mnvloai="pns"]')); await tick();
+    bam(q(sheet(m), '[data-i="2"]')); await tick();
+    dung('không còn dòng giải thích Phòng Nhân sự', chu(m.khung).indexOf('đơn vị dịch vụ nhân sự bên ngoài') < 0);
     dung('ẩn bộ phận', !q(m.khung, '[data-mnvbpchon]') && !m.g.document.getElementById('mnv_ngay'));
     m.g.document.getElementById('mnv_ho_ten').value = 'Phòng Nhân sự Giả';
     m.g.document.getElementById('mnv_email').value = 'ns2@doi-tac.vn';
@@ -257,7 +277,9 @@ var KT = ['Accounts Manager'], PNS = ['VGB - Phòng Nhân sự'];
       var m = await mo(PNS);
       m.g.mnvForm = null;
       bam(q(m.khung, '[data-mnvmoi]')); await tick();
-      dung('không chip pns', !q(m.khung, '[data-mnvloai="pns"]') && !!q(m.khung, '[data-mnvloai="nhan_vien"]'));
+      dung('hộp không có Phòng Nhân sự', chu(sheet(m)).indexOf('Tài khoản Phòng Nhân sự') < 0);
+      bam(q(sheet(m), '[data-i="1"]')); await tick();
+      dung('chỉ chức vụ Nhân viên', !!q(m.khung, '[data-mnvcv="nhan_vien"]') && !q(m.khung, '[data-mnvcv="ql_bo_phan"]') && !q(m.khung, '[data-mnvcv="ql_nhan_su"]'));
     } finally { DS = cu; }
   });
 
@@ -265,6 +287,8 @@ var KT = ['Accounts Manager'], PNS = ['VGB - Phòng Nhân sự'];
     var m = await mo(KT);
     m.g.mnvForm = null;
     bam(q(m.khung, '[data-mnvmoi]')); await tick();
+    bam(q(sheet(m), '[data-i="1"]')); await tick();
+    bam(q(m.khung, '[data-mnvlnv="Toàn thời gian"]')); await tick();
     m.g.document.getElementById('mnv_ho_ten').value = 'Đỗ Bảo Ngọc';
     m.g.document.getElementById('mnv_email').value = 'ngoc.do@vi-du.vn';
     bam(q(m.khung, '[data-mnvbpchon]')); await tick();
@@ -274,6 +298,50 @@ var KT = ['Accounts Manager'], PNS = ['VGB - Phòng Nhân sự'];
     dung('báo lỗi', m.toast.join('|').indexOf('đã có hồ sơ nhân sự') >= 0);
     dung('còn form', !!q(m.khung, '[data-mnvgui]'));
     bang('giữ tên', m.g.mnvForm.ho_ten, 'Đỗ Bảo Ngọc');
+  });
+
+  await ca('v750 mục Onboard đã duyệt, chờ mời: mỗi người một nút Mời, có chip trạng thái đề xuất', async function () {
+    var m = await mo(KT);
+    var c = chu(m.khung);
+    dung('tiêu đề mục', c.indexOf('Onboard đã duyệt, chờ mời') >= 0 && c.indexOf('2 người') >= 0);
+    bang('hai nút Mời', qa(m.khung, '[data-mnvob]').length, 2);
+    dung('chip', c.indexOf('Kế toán đã duyệt') >= 0 && c.indexOf('Đã gửi Phòng Nhân sự') >= 0);
+    dung('không hiện mã đề xuất', c.indexOf('OB-GIA-1') < 0);
+  });
+
+  await ca('v750 mời từ đề xuất: form điền sẵn chỉ đọc (có lương), chỉ gửi mã đề xuất và chức vụ', async function () {
+    var m = await mo(KT);
+    bam(q(m.khung, '[data-mnvob="0"]')); await tick();
+    var c = chu(m.khung);
+    dung('lấy từ đề xuất', c.indexOf('Lấy từ đề xuất onboard') >= 0 && c.indexOf('Ngô Thanh Tâm') >= 0 && c.indexOf('tam.ngo@vi-du.vn') >= 0);
+    dung('lương và thử việc', c.indexOf('7.000.000') >= 0 && c.indexOf('2 tháng, 85% lương') >= 0);
+    dung('loại nhân viên', c.indexOf('Toàn thời gian (lương theo tháng)') >= 0);
+    dung('không ô gõ tên, email', !m.g.document.getElementById('mnv_ho_ten') && !m.g.document.getElementById('mnv_email'));
+    bam(q(m.khung, '[data-mnvcv="ql_diem"]')); await tick();
+    TRA.moi = { ok: 1, loi_nhan: 'Đã gửi lời mời tới tam.ngo@vi-du.vn.' };
+    bam(q(m.khung, '[data-mnvgui]')); await tick(); await tick();
+    var g = goiTen(m, 'moi');
+    bang('gọi một lần', g.length, 1);
+    bang('dữ liệu', JSON.parse(g[0].ts.du_lieu), { loai: 'nhan_vien', onboard: 'OB-GIA-1', chuc_vu: 'ql_diem' });
+    dung('hỏi trước có tên', m.hoi.join('|').indexOf('Ngô Thanh Tâm') >= 0);
+  });
+
+  await ca('v750 đề xuất chưa có email: báo đỏ, bấm Gửi lời mời không gọi máy chủ', async function () {
+    var m = await mo(KT);
+    bam(q(m.khung, '[data-mnvob="1"]')); await tick();
+    dung('báo đỏ', chu(m.khung).indexOf('Đề xuất chưa có email người mới') >= 0);
+    bam(q(m.khung, '[data-mnvgui]')); await tick();
+    bang('không gọi moi', goiTen(m, 'moi').length, 0);
+    dung('toast', m.toast.join('|').indexOf('chưa có email') >= 0);
+  });
+
+  await ca('v750 hộp chọn cách mời: Từ đề xuất onboard mở danh sách người chờ, chọn một người ra form điền sẵn', async function () {
+    var m = await mo(KT);
+    bam(q(m.khung, '[data-mnvmoi]')); await tick();
+    bam(q(sheet(m), '[data-i="0"]')); await tick();
+    dung('hộp người chờ', chu(sheet(m)).indexOf('Lý Văn Bình') >= 0);
+    bam(q(sheet(m), '[data-i="0"]')); await tick();
+    dung('form điền sẵn', chu(m.khung).indexOf('Lấy từ đề xuất onboard') >= 0 && chu(m.khung).indexOf('Ngô Thanh Tâm') >= 0);
   });
 
   console.log('\n' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');

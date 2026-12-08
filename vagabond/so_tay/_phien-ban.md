@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v750
+- Mời nhân viên và tài khoản Phòng Nhân sự
+- Mời người mới từ đề xuất onboard và chức vụ
+- Chấm công: vào ca, ra ca
+
 ## v749
 - Nối tin Facebook, Instagram, Zalo vào Chat tư vấn khách
 

@@ -850,8 +850,12 @@ def _sau_khi_pns_duyet(doc):
 		frappe.db.set_value(UV, doc.ung_vien, {"trang_thai": UV_NHAN_VIEC, "xu_ly_boi": _ten(frappe.session.user),
 			"xu_ly_luc": _bay_gio()})
 	from vagabond import ho_so_nhan_su
+	# v750: người mới có thể đã được mời ngay khi Kế toán duyệt (màn Mời nhân viên): hồ sơ đã có
+	# thì tao_tu_onboard chỉ cập nhật, không gửi thư mời lần hai.
+	da_moi = frappe.db.exists(ho_so_nhan_su.DT, {"onboard": doc.name})
 	ma = ho_so_nhan_su.tao_tu_onboard(doc)
-	_ghi_nk(doc, "Tạo hồ sơ nhân sự, mời người mới hoàn thiện", ma)
+	_ghi_nk(doc, "Hồ sơ nhân sự đã có từ lúc mời, không gửi thư mời lần hai" if da_moi else
+		"Tạo hồ sơ nhân sự, mời người mới hoàn thiện", ma)
 
 
 @frappe.whitelist(methods=["POST"])

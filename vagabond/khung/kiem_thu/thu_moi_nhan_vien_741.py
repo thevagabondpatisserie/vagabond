@@ -15,7 +15,7 @@ from vagabond import moi_nhan_vien as m
 BP = {"BEP", "QUAY"}
 DIEM = {"D1": "Quầy Giả Một"}
 NV = {"loai": "nhan_vien", "ho_ten": "  Phan   Gia Huy ", "email": "Huy.Gia@Vi-du.vn", "sdt": "090 000 0412",
-	"bo_phan": "BEP", "diem": "D1", "ngay_bat_dau": "2026-12-15"}
+	"bo_phan": "BEP", "diem": "D1", "ngay_bat_dau": "2026-12-15", "loai_nv": "Toàn thời gian"}
 
 
 @ca("v741 form mời nhân viên: đủ ô thì sạch, họ tên gọn khoảng trắng, email viết thường, số điện thoại bỏ dấu cách")
@@ -139,4 +139,4 @@ def _app():
 	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/moi_nhan_vien_741.js"], cwd=goc, capture_output=True, text=True, timeout=120)
 	la(r.stdout[-1500:] + r.stderr[-1500:], r.returncode, 0)
 	so = re.search(r"(\d+) ca dat, 0 ca hong", r.stdout)
-	dung("đủ số ca", so and int(so.group(1)) >= 14)
+	dung("đủ số ca", so and int(so.group(1)) >= 18)
