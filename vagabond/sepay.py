@@ -35,6 +35,7 @@ Nguyen tac
 
 import hmac
 import json
+import re
 
 import frappe
 from frappe.utils import cint, flt
@@ -483,6 +484,22 @@ def _tu_choi(ma, loi):
 	return {"success": False, "message": loi}
 
 
+def ma_sepay_cua(code):
+	"""Mã đơn SePay gửi kèm giao dịch (tài khoản ảo theo đơn, v747). THUẦN.
+	Chỉ giữ chữ và số, tối đa 32 ký tự; rỗng khi không có."""
+	return re.sub(r"[^0-9A-Za-z]", "", str(code or ""))[:32]
+
+
+def _bu_ma_sepay(ma_gd, code):
+	ma = ma_sepay_cua(code)
+	if not ma or not frappe.db.has_column(BT, "vgb_ma_sepay"):
+		return
+	ten = frappe.db.get_value(BT, {"transaction_id": ma_gd, "docstatus": 1}, "name")
+	if ten and not frappe.db.get_value(BT, ten, "vgb_ma_sepay"):
+		frappe.db.set_value(BT, ten, "vgb_ma_sepay", ma, update_modified=False)
+		frappe.db.commit()
+
+
 def _webhook():
 	if not cint(cfg().get("sepay_bat")):
 		return _tu_choi(403, "Diem nhan SePay dang tat trong Cai dat.")
@@ -530,7 +547,9 @@ def _webhook():
 		if cint(da_co) != 1:
 			return _tu_choi(409, "Sao kê cùng mã chưa được ghi nhận hợp lệ. Cần kiểm tra chứng từ cũ.")
 		# Nhip keo hang gio da lay truoc, hoac SePay gui lai. Ca hai truong
-		# hop deu la binh thuong, khong phai loi.
+		# hop deu la binh thuong, khong phai loi. Dong do nhip keo lap thi
+		# chua co ma don tai khoan ao: bu vao (chi khi o con trong).
+		_bu_ma_sepay(ma, goi.get("code"))
 		return {"success": True, "message": "Giao dich %s da co trong so." % ma}
 
 	so_tk = _so_tk_chuan(goi.get("accountNumber"))
@@ -556,6 +575,7 @@ def _webhook():
 		"description": goi.get("content") or goi.get("description") or "",
 		"reference_number": goi.get("referenceCode") or "",
 		"transaction_id": ma,
+		"vgb_ma_sepay": ma_sepay_cua(goi.get("code")),
 	})
 	bt.insert(ignore_permissions=True)
 	bt.submit()
@@ -712,6 +732,7 @@ def nap_bu(so_tk="", tu_ngay="", den_ngay="", so_trang=40, that=0):
 				"description": t.get("transaction_content") or "",
 				"reference_number": t.get("reference_number") or "",
 				"transaction_id": TIEN_TO + str(tid),
+				"vgb_ma_sepay": ma_sepay_cua(t.get("code")),
 			})
 			bt.insert(ignore_permissions=True)
 			bt.submit()

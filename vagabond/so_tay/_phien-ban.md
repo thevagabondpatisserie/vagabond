@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v747
+- Chat tư vấn khách: lên đơn thẳng vào ERP, mã đơn CHT
+
 ## v746
 - Cài đặt trợ lý (khoá, hạn mức lượt hỏi, mô hình AI)
 

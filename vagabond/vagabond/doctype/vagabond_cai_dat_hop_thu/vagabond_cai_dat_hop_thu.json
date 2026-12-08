@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Cai Dat Hop Thu",
- "modified": "2026-12-07 14:00:00.000000",
+ "modified": "2026-12-08 17:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Cài đặt Chat tư vấn khách: kênh nhận và gửi tin, khoá Meta, chế độ trợ lý trả lời khách.",
@@ -27,6 +27,8 @@
  "links": [],
  "field_order": [
   "bat",
+  "len_don_erp",
+  "sepay_va_tk",
   "sb_kenh",
   "fb_nhan",
   "ig_nhan",
@@ -57,6 +59,19 @@
    "fieldtype": "Check",
    "label": "Bật Chat tư vấn khách",
    "description": "Tắt thì hệ thống không ghi tin mới từ các kênh."
+  },
+  {
+   "fieldname": "len_don_erp",
+   "fieldtype": "Check",
+   "label": "Lên đơn chat vào ERP",
+   "description": "Bật: nút Tạo đơn lập phiếu đặt ERP mã CHT, mã QR chuyển khoản vào tài khoản công ty, SePay khớp tiền, kế toán ghi sổ phiếu thu. Tắt: đơn vẫn gửi sang Pancake như cũ."
+  },
+  {
+   "fieldname": "sepay_va_tk",
+   "fieldtype": "Data",
+   "label": "Tài khoản ảo theo đơn: mã tài khoản Shinhan trên SePay",
+   "depends_on": "len_don_erp",
+   "description": "Mã (UUID) tài khoản Shinhan doanh nghiệp trên SePay đã được SePay bật tài khoản ảo theo đơn hàng. Mỗi đơn chat ERP xin một số tài khoản ảo riêng, chỉ nhận đúng số tiền. Trống thì nút Gửi QR báo chưa khai."
   },
   {
    "fieldname": "sb_kenh",

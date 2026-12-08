@@ -47,6 +47,7 @@ CHI_DANG_BAN = {
 	("pickup.py", "ds"): "điểm khách nhận bánh trên web",
 	("banh_si.py", "_ds_diem"): "nơi khách sỉ nhận bánh",
 	("thiet_ke_rieng.py", "_ds_diem"): "nơi khách nhận bánh thiết kế riêng",
+	("don_chat_erp.py", "_quay"): "quầy không két nhận chuyển khoản đơn chat (như banh_si._quay), chọn trong các điểm đang bán",
 	("tuyen_dung.py", "_noi_lam_mau"): "nơi làm việc đang tuyển",
 	("thu_khung.py", "_cac_quay"): "chân thư: địa chỉ các quầy đang mở",
 	("kiem_kho.py", "_diem_co_quay"): "tồn có thể bán của quầy đang bán, đẩy sang Pancake",

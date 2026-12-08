@@ -311,6 +311,11 @@ def dung():
 		banh_si.dam_bao()
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "truong_tu_them: bảng giá sỉ theo khách")
+	# v747 đơn chat lên thẳng ERP: mã CHT trên phiếu đặt (neo sau ô đơn sỉ nên
+	# đứng sau nhóm banh_si), tên ngân hàng nhận trên yêu cầu thanh toán.
+	from vagabond import don_chat_erp
+
+	_dung_nhom(don_chat_erp.TRUONG_MOI, "don_chat_erp")
 	# Nhet phuong thuc thanh toan moi cua ma nguon vao cau hinh DA LUU tren
 	# site. Khong co buoc nay thi them mot dong vao MAC_DINH chi co tac dung
 	# tren site trong - xem `pt_thanh_toan.bo_sung_mac_dinh`.

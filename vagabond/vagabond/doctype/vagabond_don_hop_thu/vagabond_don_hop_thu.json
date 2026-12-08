@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Don Hop Thu",
- "modified": "2026-12-07 14:00:00.000000",
+ "modified": "2026-12-08 17:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Đơn Sales lập ở thẻ Tạo đơn của Chat tư vấn khách. Lên đơn thì hệ thống gửi sang Pancake POS và ghi mã đơn ở đây.",
@@ -44,6 +44,7 @@
   "cb1",
   "don_pancake",
   "ma_don",
+  "phieu_dat",
   "gui_luc",
   "gui_boi",
   "link_tt",
@@ -108,6 +109,15 @@
    "read_only": 1,
    "in_list_view": 1,
    "search_index": 1
+  },
+  {
+   "fieldname": "phieu_dat",
+   "fieldtype": "Link",
+   "options": "Sales Order",
+   "label": "Phiếu đặt ERP",
+   "read_only": 1,
+   "search_index": 1,
+   "description": "Đơn lên thẳng ERP (không qua Pancake): phiếu đặt mang mã CHT. Trống là đơn Pancake."
   },
   {
    "fieldname": "gui_luc",
