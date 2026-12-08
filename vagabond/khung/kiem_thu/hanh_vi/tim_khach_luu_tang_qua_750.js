@@ -38,11 +38,17 @@ var KHACH = [{ name: 'KL900001', customer_name: 'Khách Giả Định', mobile_n
 
 function boiCanh(mayChu) {
   var goi = [];
+  /* MutationObserver giả: ghi lại hàm theo dõi để ca gọi khi cây DOM đổi. */
+  var theoDoi = [];
+  function MO(f) { this.f = f; this.tat = false; theoDoi.push(this); }
+  MO.prototype.observe = function () {};
+  MO.prototype.disconnect = function () { this.tat = true; };
   var g = {
     console: console, JSON: JSON, Math: Math, Number: Number, String: String, Object: Object, Array: Array,
     Promise: Promise, Error: Error, RegExp: RegExp, setTimeout: function (f) { f(); return 1; }, clearTimeout: function () {},
     document: domGia.taiLieuGia(), innerHeight: 800,
-    __goi: goi,
+    __goi: goi, MutationObserver: MO,
+    __domDoi: function () { theoDoi.slice().forEach(function (m) { if (!m.tat) m.f([]); }); },
     __api: function (m, a) {
       goi.push({ m: m, a: a });
       var r = mayChu[m];
@@ -94,6 +100,16 @@ async function caTimKhach(loi) {
     dong[0].click();
     await nghi();
     kq.chon_khach = g.posDon.khach_ma;
+  }
+  /* Codex #687 P2: hộp đang mở, rời màn bằng nút Back (màn bị thay, ô KHÔNG
+     phát blur). Hộp phải tự gỡ khi ô tìm rời khỏi trang. */
+  if (!loi) {
+    o.dispatchEvent(domGia.suKien('input', {}, o));
+    await nghi();
+    kq.co_dong_truoc_khi_roi = tl.getElementById('posTenNoi') ? tl.getElementById('posTenNoi').querySelectorAll('[data-kchon]').length : 0;
+    the.remove();
+    g.__domDoi();
+    kq.so_hop_sau_khi_roi_man = tl.body.querySelectorAll('#posTenNoi').length;
   }
   /* Vẽ lại màn (thẻ cũ bị thay): lần gắn sau không để sót hộp gợi ý cũ. */
   the.remove();

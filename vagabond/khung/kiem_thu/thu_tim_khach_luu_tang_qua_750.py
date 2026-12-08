@@ -43,6 +43,13 @@ def _tim_khach_ngoai_the():
 	la("vẽ lại màn không để sót hộp gợi ý cũ", k["so_hop_sau_ve_lai"], 1)
 
 
+@ca("v750 Codex #687 P2: danh sách gợi ý đang mở mà rời màn Tính tiền bằng nút Back (ô tìm không phát blur) thì hộp gợi ý tự gỡ khỏi trang")
+def _roi_man_go_hop():
+	k = _kq()["tim_khach"]
+	la("trước khi rời màn hộp đang có dòng khách", k["co_dong_truoc_khi_roi"], 1)
+	la("rời màn: không còn hộp gợi ý nào trong body", k["so_hop_sau_khi_roi_man"], 0)
+
+
 @ca("v750 Felix 08/12: máy chủ báo lỗi khi tìm khách thì hộp gợi ý nói rõ lỗi, không lặng lẽ đóng như không có khách")
 def _tim_khach_loi_noi_ra():
 	k = _kq()["tim_khach_loi"]

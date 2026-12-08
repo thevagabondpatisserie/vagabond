@@ -354,6 +354,17 @@ function posNoiTimKhach() {
     /* Man tinh tien da ve lai hoac da roi man: bo luon hop noi cu. */
     if (!document.body.contains(o) && hop.parentNode) hop.parentNode.removeChild(hop);
   }
+  /* Codex #687 P2: roi man bang nut Back cua trinh duyet (popstate) thi man
+     bi thay ma o dang go KHONG phat blur; hop nam trong body nen van noi tren
+     man moi. Theo doi cay DOM: o tim roi khoi trang la go hop ngay. */
+  if (typeof MutationObserver === 'function') {
+    var theoDoi = new MutationObserver(function () {
+      if (document.body.contains(o)) return;
+      theoDoi.disconnect();
+      dong();
+    });
+    theoDoi.observe(document.body, { childList: true, subtree: true });
+  }
   /* Hop goi y phai NOI TREN mat kinh chu khong nam trong the .card: CSS cua
      app dat .card{overflow:hidden} nen danh sach dai bi cat cut, tren dien
      thoai gan nhu khong thay gi (anh Viet 12/08/2026 - "vẫn chưa xổ ra danh
@@ -391,6 +402,7 @@ function posNoiTimKhach() {
     neo(hop.firstElementChild);
     hop.querySelectorAll('[data-kchon]').forEach(function (el) {
       el.onclick = async function () {
+        if (!document.body.contains(o)) return dong();
         var ma = el.getAttribute('data-kchon');
         var k = ds.filter(function (x) { return x.name === ma; })[0] || {};
         posDoc();
