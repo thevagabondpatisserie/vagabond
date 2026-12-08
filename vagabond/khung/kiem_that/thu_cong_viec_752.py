@@ -147,3 +147,11 @@ def _diem():
 		n = cv._thoi_giao({("q-kt", "v-den")}, chi_ma=[x.name for x in vb.values()] + [v["v-den"].name])
 		la("thôi giao một việc chưa làm của ngày mai, việc đã báo hôm nay giữ nguyên", (n, sorted(_viec([b])), frappe.db.get_value(cv.DT, v["v-den"].name, "trang_thai")),
 			(1, ["v-ban"], cv.KHONG))
+		# Codex #690: ca đã huỷ hợp lệ (bỏ người khỏi ca trước giờ vào) thì việc chưa làm không tính điểm.
+		kq0 = cv.lam_diem_thang(mai[:7], None, (True, set(), set()), [b], bay_gio="%s 23:00:00" % mai)
+		la("ca ngày mai quá hạn chưa làm: 0 điểm", [(x["nhan_vien"], x["tb"]) for x in kq0["nguoi"]], [(nv[0], 0.0)])
+		with patch.object(cc, "_kiem_quan_ly", lambda *a, **k: None):
+			cc.xep_bo(b)
+		la("dòng lịch đã huỷ", frappe.db.get_value(cc.DT_LICH, b, "trang_thai"), cc.HUY)
+		kq1 = cv.lam_diem_thang(mai[:7], None, (True, set(), set()), [b], bay_gio="%s 23:00:00" % mai)
+		la("ca đã huỷ không tính điểm, không vào danh sách dưới mức", kq1["nguoi"], [])

@@ -782,9 +782,10 @@ def chon_ca_cham(dong, bay_gio, cd):
 
 def nut_cham(dong, bay_gio, cd):
 	"""THUẦN: chữ nút lớn và ca đang nói tới cho màn Chấm công."""
-	viec, r, _r2 = chon_ca_cham(dong, bay_gio, cd)
+	viec, r, r2 = chon_ca_cham(dong, bay_gio, cd)
 	if viec == "ra":
-		return {"viec": "ra", "chu": "Ra ca", "ca": r}
+		# v752: ca2 là ca nối tiếp mà lượt Ra này ghi luôn (thẻ Việc của ca phải hiện cả việc của nó).
+		return {"viec": "ra", "chu": "Ra ca", "ca": r, "ca2": r2}
 	if viec == "vao":
 		return {"viec": "vao", "chu": "Vào ca", "ca": r}
 	return {"viec": "phat_sinh", "chu": "Vào ca phát sinh", "ca": None}
@@ -1243,7 +1244,7 @@ def cua_toi(tb=None):
 		"dong_y": dy, "phien_ban_dong_y": PHIEN_BAN_DONG_Y, "chup_anh": cd["chup_anh"] and bool((dy or {}).get("anh")),
 		"anh_dang_ky": anh_dk.get("anh_dang_ky_tt") or "",
 		"gan_day": [_cho_man_dong(r, t, hn) for r, t in reversed(tinh) if t["k"] not in ("sap_toi",)][:7],
-		"tb_tt": tb_tt, "kiem": cd["kiem"], "viec": _viec_cua_ca(hs, ca, bg),
+		"tb_tt": tb_tt, "kiem": cd["kiem"], "viec": _viec_cua_ca(hs, [x for x in (ca, nut.get("ca2")) if x], bg),
 	}
 
 

@@ -84015,6 +84015,11 @@ function ccTheViec(cv) {
     '<div aria-hidden="true" style="height:8px;border-radius:99px;background:#f2f4f7;margin:6px 0"><div style="height:8px;border-radius:99px;background:#15803d;width:' + Math.round(100 * xong / Math.max(1, tong)) + '%"></div></div>' + dong +
     '<div style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.5;padding:6px 0 4px">Bấm vào việc để đánh dấu Đã xong. Việc không làm được thì chọn Không làm được và ghi lý do, quản lý sẽ xem.</div></div>';
 }
+/* THUẦN: vì sao chưa bấm Đã xong được: chưa tới đầu khung giờ (Codex #690) hay đã quá hạn. */
+function ccCauKhongXong(v) {
+  if (v.chua_toi) return 'Chưa tới giờ làm việc này (từ ' + v.chua_toi + '). Tới giờ đó mới bấm Đã xong được.';
+  return 'Việc này đã quá hạn và không cho xong muộn. Chọn Không làm được và ghi lý do.';
+}
 /* THUẦN: các lựa chọn trong hộp của một việc. Trả [{k, ic, t, p, mau}]. */
 function ccLuaChonViec(v) {
   var ra = [];
@@ -84047,7 +84052,7 @@ function ccMoViec(ma) {
     return;
   }
   var lc = ccLuaChonViec(v);
-  var than = dau + (+v.duoc_xong ? '' : '<div style="font-size:14px;color:#b42318;margin-bottom:8px;line-height:1.5">Việc này đã quá hạn và không cho xong muộn. Chọn Không làm được và ghi lý do.</div>') +
+  var than = dau + (+v.duoc_xong ? '' : '<div style="font-size:14px;color:#b42318;margin-bottom:8px;line-height:1.5">' + h(ccCauKhongXong(v)) + '</div>') +
     lc.map(function (o) {
       return '<div role="button" tabindex="0" data-phim="1" data-ccvc="' + o.k + '" style="display:flex;flex-direction:row;align-items:center;gap:12px;min-height:64px;padding:8px 4px;border-top:1px solid #f2f4f7;cursor:pointer">' +
         '<span aria-hidden="true" style="font-size:24px;width:34px;text-align:center">' + o.ic + '</span><div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:700;color:' + (o.mau || 'var(--ui-ink,#101828)') + '">' + h(o.t) + '</div>' +

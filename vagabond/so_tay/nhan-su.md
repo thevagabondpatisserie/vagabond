@@ -774,6 +774,7 @@ Thẻ chỉ hiện khi Kế toán hoặc giám đốc đã tạo cấu hình ở
 
 **Lưu ý**
 - Còn việc Chưa làm thì nút Ra ca màu xám, ghi "Còn N việc"; bấm vào sẽ báo tên các việc còn lại.
+- Việc có khung giờ (ví dụ 21:45 - 22:30) thì chưa tới giờ chưa bấm Đã xong được. Làm hai ca liền nhau thì thẻ hiện việc của cả hai ca.
 - Việc chung của ca: một người trong ca làm là xong cho cả ca, dòng hiện tên người đã làm.
 - Quá hạn mà cấu hình không cho xong muộn thì chỉ còn chọn Không làm được.
 - Xong muộn, không xong hay lý do không được chấp nhận có thể ghi vi phạm; vi phạm trừ vào thưởng hoặc KPI, không trừ lương.

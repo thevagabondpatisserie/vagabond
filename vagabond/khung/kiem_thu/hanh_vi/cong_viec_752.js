@@ -167,5 +167,15 @@ ca('Giao việc tự động: lọc Đang bật, Đã tắt, giao theo; tóm t�
   dung('rút tên', g.cvTomTen(['A', 'B', 'C', 'D', 'E']) === 'A, B, C và 2 người nữa');
 });
 
+ca('Codex #690: chưa tới giờ thì hộp nói giờ bắt đầu, chỉ còn Không làm được; quá hạn thì nói quá hạn', function () {
+  var g = moi();
+  var c = g.ccCauKhongXong({ chua_toi: '21:45', duoc_xong: 0 });
+  dung('chưa tới giờ: ' + c, c.indexOf('Chưa tới giờ') === 0 && c.indexOf('21:45') > 0);
+  var q = g.ccCauKhongXong({ chua_toi: '', duoc_xong: 0 });
+  dung('quá hạn: ' + q, q.indexOf('quá hạn') > 0);
+  var k = g.ccLuaChonViec({ bang_chung: '', duoc_xong: 0, chua_toi: '21:45' }).map(function (x) { return x.k; });
+  dung('chưa tới giờ chỉ còn Không làm được: ' + k, k.join() === 'khong');
+});
+
 console.log('\n' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');
 process.exit(ket.hong ? 1 : 0);

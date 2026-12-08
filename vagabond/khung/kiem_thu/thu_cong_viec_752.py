@@ -204,6 +204,75 @@ def _kiem_ra_ca():
 		cv.cai_dat, cv.dam_bao, cv.viec_cua_dong, cv.frappe.throw = goc
 
 
+@ca("v752 Codex #690: chưa tới đầu khung giờ thì chưa bấm Đã xong được; tới giờ thì được")
+def _chua_toi():
+	v = _v(han_tu="2026-12-08 21:45:00", han_den="2026-12-08 22:00:00")
+	la("14:00 chưa tới giờ", cv.chua_toi_gio(v, "2026-12-08 14:00:00"), "21:45")
+	la("21:45 tới giờ", cv.chua_toi_gio(v, "2026-12-08 21:45:00"), "")
+	la("không có khung", cv.chua_toi_gio(_v(han_tu=None), "2026-12-08 14:00:00"), "")
+	from vagabond.khung.kiem_thu.nen import Doi
+	m = cv.cho_man_nv(Doi(dict(v, ten_viec="Tắt đèn", bang_chung="", ho_ten_xong="", ly_do="", cach="chung")), "2026-12-08 14:00:00")
+	la("màn nhân viên: chưa cho xong, nói giờ bắt đầu", (m["duoc_xong"], m["chua_toi"]), (0, "21:45"))
+	m = cv.cho_man_nv(Doi(dict(v, ten_viec="Tắt đèn", bang_chung="", ho_ten_xong="", ly_do="", cach="chung")), "2026-12-08 21:50:00")
+	la("trong khung thì cho xong", (m["duoc_xong"], m["chua_toi"]), (1, ""))
+	src = (GOC / "vagabond" / "cong_viec.py").read_text()
+	i = src.index("def _danh_dau(")
+	dung("đường ghi kiểm đầu khung trước khi ghi Xong", src.index("chua_toi_gio(v, bg)", i) < src.index('gt["trang_thai"] = tt', i))
+
+
+@ca("v752 Codex #690: người chịu việc theo lịch hiện tại: đổi người, ca huỷ, nghỉ đã duyệt; quản lý bộ phận chỉ thấy người trong phạm vi")
+def _nguoi_chiu():
+	a = _r("L1", "NV-A", bo_phan="BP Quầy")
+	b = _r("L2", "NV-B", bo_phan="BP Bếp")
+	chung = _v(name="c1", nhom="ca:FT", ngay="2026-12-08", diem="d1", cach="chung", bo_phan="BP Quầy")
+	rieng = _v(name="r1", nhom="lc:L1", ngay="2026-12-08", diem="d1", cach="rieng", nhan_vien="NV-A", bo_phan="BP Quầy")
+	la("việc chung: cả hai bộ phận", cv.nguoi_cua_viec(chung, [a, b], {}, set()), ["NV-A", "NV-B"])
+	la("việc riêng: người trên dòng", cv.nguoi_cua_viec(rieng, [a, b], {}, set()), ["NV-A"])
+	doi = dict(a, nhan_vien="NV-C")
+	la("dòng đổi người (Làm thay): người mới", cv.nguoi_cua_viec(rieng, [doi, b], {}, set()), ["NV-C"])
+	la("ca đã huỷ (không còn trong lịch Đã gửi): không ai", cv.nguoi_cua_viec(rieng, [b], {}, set()), [])
+	la("nghỉ đã duyệt: không ai", cv.nguoi_cua_viec(rieng, [a, b], {}, {"L1"}), [])
+	la("việc chung bỏ người nghỉ", cv.nguoi_cua_viec(chung, [a, b], {}, {"L2"}), ["NV-A"])
+	bg = "2026-12-09 01:00:00"
+	tv = {"r1": cv.nguoi_cua_viec(rieng, [doi, b], {}, set())}
+	kq = cv.diem_thang([rieng], tv, bg, 8)
+	la("quá hạn: người mới chịu, người cũ không", sorted(kq), ["NV-C"])
+	la("ca huỷ: không ai chịu điểm", cv.diem_thang([rieng], {"r1": []}, bg, 8), {})
+	tv = {"c1": ["NV-A", "NV-B"]}
+	trong = {("NV-A", "2026-12-08", "d1")}
+	la("quản lý Quầy: chỉ người Quầy", sorted(cv.diem_thang([chung], tv, bg, 8, trong)), ["NV-A"])
+	la("xem mọi nơi: cả hai", sorted(cv.diem_thang([chung], tv, bg, 8)), ["NV-A", "NV-B"])
+	xong = _v(name="x1", nhom="ca:FT", ngay="2026-12-08", diem="d1", cach="chung", trang_thai=cv.XONG, nv_xong="NV-B",
+		luc_xong="2026-12-08 22:00:00")
+	la("việc người Bếp bấm xong: quản lý Quầy không thấy", cv.diem_thang([xong], {"x1": ["NV-A", "NV-B"]}, bg, 8, trong), {})
+
+
+@ca("v752 Codex #690: hai ca nối tiếp: nút Ra ca nói cả ca sau, thẻ việc hiện đủ việc của cả hai ca")
+def _noi_tiep():
+	from vagabond import cham_cong as cc
+	from vagabond.khung.kiem_thu.nen import Doi
+	cd = {"vao_som_phut": 30, "ra_muon_phut": 60, "noi_tiep": 1}
+	a = _r("L1", "NV-A", gio_vao="06:00", gio_ra="14:00", vao_luc="2026-12-08 06:00:00", ra_luc=None)
+	b = _r("L2", "NV-A", gio_vao="14:00", gio_ra="22:00", vao_luc=None, ra_luc=None)
+	n = cc.nut_cham([a, b], "2026-12-08 21:00:00", cd)
+	la("Ra ca ghi cho cả hai ca", (n["viec"], n["ca"]["name"], (n.get("ca2") or {}).get("name")), ("ra", "L1", "L2"))
+	goc = (cv.cai_dat, cv.dam_bao, cv.viec_cua_dong)
+	viec = {"L1": [Doi(_v(name="v1", ten_viec="Việc ca sáng", trang_thai=cv.XONG))],
+		"L2": [Doi(_v(name="v2", ten_viec="Việc ca chiều", han_tu=None, ten_ca="", bang_chung="", ho_ten_xong="", ly_do=""))]}
+	for x in viec["L1"]:
+		x.update({"han_tu": None, "bang_chung": "", "ho_ten_xong": "", "ly_do": ""})
+	try:
+		cv.cai_dat = lambda: {"cai_dat": {"chan_ra": 1}, "quy_tac": []}
+		cv.dam_bao = lambda ds, c=None: 0
+		cv.viec_cua_dong = lambda r, chuc_vu=None: viec.get(r["name"], [])
+		the = cv.cho_cua_toi(None, [n["ca"], n["ca2"]], "2026-12-08 21:00:00")
+		la("thẻ có việc của cả hai ca", sorted(x["ma"] for x in the["ds"]), ["v1", "v2"])
+		la("số việc còn chặn gồm ca sau", (the["tong"], the["xong"], the["con_chan"]), (2, 1, 1))
+		dung("câu chặn nói việc ca sau: " + the["cau_chan"], "Việc ca chiều" in the["cau_chan"])
+	finally:
+		cv.cai_dat, cv.dam_bao, cv.viec_cua_dong = goc
+
+
 @ca("v752 điểm tháng: việc xong tính cho người bấm; việc chung chưa làm tính cho cả nhóm; dưới mức đúng ngưỡng")
 def _diem_thang():
 	bg = "2026-12-31 23:00:00"
@@ -214,7 +283,8 @@ def _diem_thang():
 		_v(name="4", trang_thai=cv.KHONG, nv_xong="NV-C"),
 		_v(name="5", nhan_vien="NV-C", cach="rieng", han_den="2026-12-11 22:30:00"),
 	]
-	tv = {"3": ["NV-A", "NV-B"]}
+	# Việc riêng: người chịu đọc theo lịch hiện tại (nguoi_cua_viec), không theo tên chép lúc dựng (Codex #690).
+	tv = {"3": ["NV-A", "NV-B"], "5": ["NV-C"]}
 	d = cv.diem_thang(viec, tv, bg, 8)
 	la("A: 10 và 0", (d["NV-A"]["so"], d["NV-A"]["tb"], d["NV-A"]["dat"]), (2, 5.0, 0))
 	la("B: 5 và 0, vi phạm 2", (d["NV-B"]["tb"], d["NV-B"]["vi_pham"], d["NV-B"]["tien"], d["NV-B"]["muon_khong"]), (2.5, 2, 70000, 2))
@@ -269,7 +339,7 @@ def _noi():
 	i_ra = src.index('cong_viec.kiem_ra_ca([x for x in (r, r2) if x])')
 	dung("chặn trước khi ghi Ra ca", i_ra < src.index('_ghi_dong(r.name, {"ra_luc": bg'))
 	dung("sau khi đọc lịch sau khoá", src.index("Đọc lịch SAU khoá") < i_ra)
-	dung("thẻ việc trên màn", '"viec": _viec_cua_ca(hs, ca, bg)' in src)
+	dung("thẻ việc trên màn có cả ca nối tiếp", '"viec": _viec_cua_ca(hs, [x for x in (ca, nut.get("ca2")) if x], bg)' in src)
 	hk = (GOC / "vagabond" / "hooks.py").read_text()
 	for h in ("vagabond.cong_viec.dung_hang_ngay", "vagabond.cong_viec.xoa_video_cu", "vagabond.cong_viec.nhac_truoc_han"):
 		dung("lịch " + h, h in hk)
