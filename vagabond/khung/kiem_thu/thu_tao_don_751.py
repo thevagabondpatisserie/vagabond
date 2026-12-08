@@ -66,6 +66,11 @@ def _chuan_nhap():
 def _thuan():
 	la("so trùng bỏ dấu và dấu câu", sdc.khoa_dia_chi("12 Đường Thử, P. Thạnh Mỹ"), sdc.khoa_dia_chi("12 duong thu p thanh my"))
 	dung("địa chỉ khác số nhà là khác", sdc.khoa_dia_chi("12 Đường Thử") != sdc.khoa_dia_chi("13 Đường Thử"))
+	dung("Codex #689: 1/23 và 12/3 là hai nhà", sdc.khoa_dia_chi("1/23 Đường Thử, Phường Thử") != sdc.khoa_dia_chi("12/3 Đường Thử, Phường Thử"))
+	dung("1 23 và 12 3 là hai nhà", sdc.khoa_dia_chi("1 23 Đường Thử") != sdc.khoa_dia_chi("12 3 Đường Thử"))
+	la("khoảng trắng quanh / không tính", sdc.khoa_dia_chi("1 / 23 Đường Thử"), sdc.khoa_dia_chi("1/23 đường thử"))
+	la("Codex #689: can_them giữ cả hai nhà", len(sdc.can_them([], [{"dia_chi": "1/23 Đường Thử, Phường Thử"}, {"dia_chi": "12/3 Đường Thử, Phường Thử"}])), 2)
+	la("Codex #689: gom Vận đơn không gộp hai nhà", len(sdc.gom_van_don([{"dia_chi": "1/23 Đường Thử, Phường Thử"}, {"dia_chi": "12/3 Đường Thử, Phường Thử"}])), 2)
 	la("chín số cuối", (sdc.chin_so("+84 900-000-001"), sdc.chin_so("0900000001"), sdc.chin_so("12345")), ("900000001", "900000001", ""))
 	la("tách phường, tỉnh (địa chỉ mới)", sdc.tach_phuong("12 Đường Thử, Phường Thử Một, Thành phố Hồ Chí Minh"),
 		("Phường Thử Một", "Thành phố Hồ Chí Minh"))

@@ -32,9 +32,12 @@ def _bo_dau(s):
 
 
 def khoa_dia_chi(s):
-	"""THUẦN: khoá so trùng hai địa chỉ: bỏ dấu, chữ thường, chỉ giữ chữ và số.
+	"""THUẦN: khoá so trùng hai địa chỉ: bỏ dấu, chữ thường, dấu câu thành một khoảng trắng,
+	GIỮ ranh giới giữa các từ và dấu "/" của số nhà (Codex #689: "1/23" và "12/3" là hai nhà).
 	"38 Tạ Hiện, P. Thạnh Mỹ Lợi" và "38 ta hien p thanh my loi" là một."""
-	return re.sub(r"[^a-z0-9]+", "", _bo_dau(s).lower())
+	s = re.sub(r"[^a-z0-9/]+", " ", _bo_dau(s).lower())
+	s = re.sub(r"\s*/\s*", "/", s)
+	return re.sub(r"\s+", " ", s).strip()
 
 
 def chin_so(s):
