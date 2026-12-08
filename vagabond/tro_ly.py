@@ -59,7 +59,7 @@ import frappe
 import requests
 from frappe.utils import cint, nowdate
 
-from vagabond import tro_ly_so_tay, tro_ly_loi
+from vagabond import mo_hinh_ai, tro_ly_so_tay, tro_ly_loi
 from vagabond.lib import cfg, key
 from vagabond.vai_cua_hang import VAI_QLCH
 
@@ -73,7 +73,8 @@ QUYEN_HOI = {"System Manager", "Giám đốc", "AP Giám đốc", "Accounts Mana
 
 API = "https://api.anthropic.com/v1/messages"
 BAN_API = "2023-06-01"
-MO_HINH_MAC_DINH = "claude-sonnet-4-5"
+# Ten mo hinh mac dinh gom mot nguon o mo_hinh_ai.py (v745).
+MO_HINH_MAC_DINH = mo_hinh_ai.MO_HINH_MAC_DINH
 
 # Nhiet do THAP NHAT. Anh Viet chot 26/08/2026 de chong bia. Muc 0 nghia la
 # cung mot cau hoi thi cung mot cau tra loi, va mo hinh bam sat tu lieu thay
@@ -195,17 +196,13 @@ def _goi_mo_hinh(c, cau_hoi, tu_lieu, man):
 	khoa = key(c, "tro_ly_khoa")
 	if not khoa:
 		frappe.throw("Chưa khai khoá API cho trợ lý trong màn Cài đặt.")
-	mo_hinh = (c.get("tro_ly_mo_hinh") or "").strip() or MO_HINH_MAC_DINH
+	mo_hinh = mo_hinh_ai.chon_mo_hinh(c.get("tro_ly_mo_hinh"))
 	nguoi = cau_hoi
 	if man:
 		nguoi = "Người hỏi đang mở màn hình: %s\n\n%s" % (man, cau_hoi)
-	than = {
-		"model": mo_hinh,
-		"max_tokens": DAI_TRA_LOI,
-		"temperature": NHIET_DO,
-		"system": LUAT + tu_lieu,
-		"messages": [{"role": "user", "content": nguoi}],
-	}
+	# Nhiet do 0 chi gui duoc cho doi mo hinh cu; doi moi (Sonnet 5.5...) tra 400
+	# neu gui, nen than_yeu_cau tu bo. Chong bia van dua vao LUAT va tu lieu.
+	than = mo_hinh_ai.than_yeu_cau(mo_hinh, LUAT + tu_lieu, nguoi, DAI_TRA_LOI, NHIET_DO)
 	try:
 		r = requests.post(
 			API,
@@ -233,10 +230,7 @@ def _goi_mo_hinh(c, cau_hoi, tu_lieu, man):
 			than = r.text[:2000]
 		frappe.throw(tro_ly_loi.loi_mo_hinh(r.status_code, than, mo_hinh),
 			title="Trợ lý không gọi được mô hình")
-	goi = r.json()
-	cac_doan = [x.get("text") or "" for x in (goi.get("content") or [])
-		if x.get("type") == "text"]
-	return ("\n".join(cac_doan).strip() or KHONG_BIET), mo_hinh
+	return (mo_hinh_ai.doc_chu(r.json()).strip() or KHONG_BIET), mo_hinh
 
 
 @frappe.whitelist()

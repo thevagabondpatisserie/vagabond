@@ -265,15 +265,17 @@ except ImportError:  # máy CI không có requests; phần thuần vẫn kiểm 
 
 import frappe
 
+from vagabond import mo_hinh_ai
+
 API = "https://api.anthropic.com/v1/messages"
 BAN_API = "2023-06-01"
 
 
 def _khoa_mo_hinh():
 	from vagabond.lib import cfg, key
-	from vagabond.tro_ly import MO_HINH_MAC_DINH
+	from vagabond.mo_hinh_ai import chon_mo_hinh
 	c = cfg()
-	return key(c, "tro_ly_khoa"), ((c.get("tro_ly_mo_hinh") or "").strip() or MO_HINH_MAC_DINH)
+	return key(c, "tro_ly_khoa"), chon_mo_hinh(c.get("tro_ly_mo_hinh"))
 
 
 def xep_doc(doc, method=None):
@@ -385,8 +387,7 @@ def _lay_anh(du_lieu, kieu, doc_pdf, anh_ai):
 def _goi(khoa, mo_hinh, he, hoi, khoi_tep):
 	noi = ([khoi_tep] if khoi_tep else []) + [{"type": "text", "text": hoi}]
 	r = requests.post(API, headers={"x-api-key": khoa, "anthropic-version": BAN_API, "content-type": "application/json"},
-		data=json.dumps({"model": mo_hinh, "max_tokens": TOKEN_TRA_LOI, "temperature": 0, "system": he,
-			"messages": [{"role": "user", "content": noi}]}), timeout=CHO_GIAY)
+		data=json.dumps(mo_hinh_ai.than_yeu_cau(mo_hinh, he, noi, TOKEN_TRA_LOI, 0)), timeout=CHO_GIAY)
 	if r.status_code >= 400:
 		from vagabond import tro_ly_loi
 		try:
@@ -394,7 +395,7 @@ def _goi(khoa, mo_hinh, he, hoi, khoi_tep):
 		except Exception:
 			than = r.text[:2000]
 		raise RuntimeError(tro_ly_loi.loi_mo_hinh(r.status_code, than, mo_hinh))
-	return "\n".join(x.get("text") or "" for x in (r.json().get("content") or []) if x.get("type") == "text")
+	return mo_hinh_ai.doc_chu(r.json())
 
 
 def doc_ho_so(ten):
