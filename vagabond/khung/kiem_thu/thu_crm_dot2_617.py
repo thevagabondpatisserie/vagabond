@@ -475,7 +475,7 @@ def _xu_ly():
 		la("số rác: không ghi đồng ý", len(dy), 1)
 
 
-@ca("v617 điểm nhận OA: chữ ký sai thì 401, không xử lý gì; đúng thì xử lý và commit")
+@ca("v617 điểm nhận OA: chữ ký sai thì 401, không xử lý gì; đúng thì xử lý và commit. v739: chưa khai OA Secret Key thì trả 200 cho lượt gửi thử của Zalo, vẫn không xử lý")
 def _diem_nhan():
 	fr = zalo_oa.frappe
 	than = '{"event_name":"follow","timestamp":"17","follower":{"id":"U1"}}'
@@ -497,6 +497,19 @@ def _diem_nhan():
 		else:
 			la("đúng chữ ký: xử lý", (kq, len(xl)), ({"ok": 1, "loai": "quan_tam"}, 1))
 	dung("đã commit", cm)
+	# v739: chưa khai khoá (khoá rỗng hoặc chỉ dấu cách): 200, không xử lý, không commit.
+	for khoa_rong in ("", "  "):
+		xl.clear()
+		cm.clear()
+		fr.local.response = {}
+		with um.patch.object(fr, "request", req, create=True), \
+				um.patch.object(fr, "get_request_header", lambda k: "mac=gi-cung-duoc", create=True), \
+				um.patch.object(zalo_oa, "_cfg", lambda: cfg), \
+				um.patch("vagabond.lib.key", lambda c, f, kr=khoa_rong: kr), \
+				um.patch.object(zalo_oa, "xu_ly_su_kien", lambda g: xl.append(g) or "quan_tam"), \
+				um.patch.object(fr.db, "commit", lambda: cm.append(1)):
+			kq = zalo_oa.nhan_su_kien()
+		la("chưa có khoá %r: 200, không xử lý" % khoa_rong, (fr.local.response.get("http_status_code"), kq, xl, cm), (200, {"ok": 0}, [], []))
 
 
 @ca("v617 gửi OA nền: khách đủ điều kiện thì gửi và ghi Đã gửi kèm nhật ký liên hệ; khách rút đồng ý thì Bỏ qua không gọi Zalo; Zalo lỗi thì ghi Lỗi kèm câu")
