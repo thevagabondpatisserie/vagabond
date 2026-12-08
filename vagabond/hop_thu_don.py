@@ -150,7 +150,7 @@ def xem_tong(du_lieu=None):
 	hop_thu._kiem()
 	p, loi = _sach(du_lieu)
 	return {"tong": t.tinh_tong(p["mon"], p["phi_giao"], p["mien_phi"], p["giam"], 0), "mon": p["mon"], "loi": loi,
-		"thieu": t.thieu_de_len_don(p)}
+		"thieu": t.thieu_de_len_don(p), "o_thieu": [o for o, _c in t.o_thieu(p)]}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -179,7 +179,7 @@ def luu_nhap(ht=None, ma=None, du_lieu=None):
 			"du_lieu": luu, "tong": tong, "sales": p["sales"] or None})
 		d.insert(ignore_permissions=True)
 	frappe.db.commit()
-	return {"ok": 1, "ma": d.name, "tong": tong, "thieu": t.thieu_de_len_don(p)}
+	return {"ok": 1, "ma": d.name, "tong": tong, "thieu": t.thieu_de_len_don(p), "o_thieu": [o for o, _c in t.o_thieu(p)]}
 
 
 # ---------------------------------------------------------------- phí giao
@@ -226,7 +226,7 @@ def tra_phi(cua_hang=None, dia_chi=None, lat=None, lng=None):
 
 def so_dia_chi_cua(khach):
 	ds = frappe.get_all(hop_thu.DT_DC, filters={"khach": khach}, fields=["name", "ten_goi", "dia_chi", "ghi_chu",
-		"nguoi_nhan", "sdt_nhan", "mac_dinh", "so_lan", "lan_cuoi", "nguon", "lat", "lng"],
+		"nguoi_nhan", "sdt_nhan", "mac_dinh", "so_lan", "lan_cuoi", "nguon", "lat", "lng", "phuong", "tinh", "dia_chi_cu"],
 		order_by="mac_dinh desc, lan_cuoi desc, modified desc", limit_page_length=50)
 	for x in ds:
 		x["lan_cuoi"] = str(x.lan_cuoi or "")
@@ -238,7 +238,15 @@ def so_dia_chi(khach=None):
 	hop_thu._kiem()
 	if not khach or not frappe.db.exists("Customer", khach):
 		frappe.throw("Chưa nối hồ sơ khách nên chưa có sổ địa chỉ.")
-	return so_dia_chi_cua(khach)
+	ds = so_dia_chi_cua(khach)
+	if not ds:
+		# v751 (anh Việt 08/12): sổ trống thì gom địa chỉ cũ của khách (Pancake, Vận đơn) một lần.
+		from vagabond import so_dia_chi as sdc
+
+		if sdc.gom_cho_khach(khach, chi_khi_trong=True):
+			frappe.db.commit()
+			ds = so_dia_chi_cua(khach)
+	return ds
 
 
 @frappe.whitelist(methods=["POST"])
@@ -255,7 +263,9 @@ def luu_dia_chi(du_lieu=None):
 	gt = {"ten_goi": str(d.get("ten_goi") or "").strip()[:140] or "Địa chỉ giao", "dia_chi": dia_chi[:500],
 		"ghi_chu": str(d.get("ghi_chu") or "").strip()[:140], "nguoi_nhan": str(d.get("nguoi_nhan") or "").strip()[:140],
 		"sdt_nhan": "".join(ch for ch in str(d.get("sdt_nhan") or "") if ch.isdigit())[:15],
-		"mac_dinh": 1 if d.get("mac_dinh") else 0}
+		"mac_dinh": 1 if d.get("mac_dinh") else 0,
+		"phuong": str(d.get("phuong") or "").strip()[:140], "tinh": str(d.get("tinh") or "").strip()[:140],
+		"dia_chi_cu": str(d.get("dia_chi_cu") or "").strip()[:500]}
 	for o in ("lat", "lng"):
 		try:
 			gt[o] = float(d[o]) if d.get(o) not in (None, "") else None
@@ -305,6 +315,7 @@ def _ghi_so_dia_chi(khach, p):
 	frappe.get_doc({"doctype": hop_thu.DT_DC, "khach": khach, "ten_goi": "Địa chỉ giao", "dia_chi": p["dia_chi"],
 		"nguoi_nhan": p.get("ten_nhan") if nhan_rieng else p.get("ten"), "sdt_nhan": p.get("sdt_nhan") if nhan_rieng else p.get("sdt"),
 		"lat": p.get("lat") or None, "lng": p.get("lng") or None, "so_lan": 1, "lan_cuoi": nowdate(),
+		"phuong": p.get("phuong") or "", "tinh": p.get("tinh") or "", "dia_chi_cu": p.get("dia_chi_cu") or "",
 		"nguon": "Đơn chat tư vấn", "mac_dinh": 0 if frappe.db.exists(hop_thu.DT_DC, {"khach": khach}) else 1}).insert(ignore_permissions=True)
 
 

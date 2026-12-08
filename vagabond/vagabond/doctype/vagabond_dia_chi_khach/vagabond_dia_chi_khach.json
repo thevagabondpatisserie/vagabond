@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Dia Chi Khach",
- "modified": "2026-12-07 14:00:00.000000",
+ "modified": "2026-12-08 23:30:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Sổ địa chỉ của khách: tên gợi nhớ, người nhận và số điện thoại riêng, địa chỉ mặc định. Dùng ở thẻ Tạo đơn của Chat tư vấn khách.",
@@ -47,6 +47,9 @@
   "khach",
   "ten_goi",
   "dia_chi",
+  "phuong",
+  "tinh",
+  "dia_chi_cu",
   "ghi_chu",
   "mac_dinh",
   "cb1",
@@ -79,6 +82,21 @@
    "fieldtype": "Small Text",
    "label": "Địa chỉ",
    "reqd": 1
+  },
+  {
+   "fieldname": "phuong",
+   "fieldtype": "Data",
+   "label": "Phường hoặc xã"
+  },
+  {
+   "fieldname": "tinh",
+   "fieldtype": "Data",
+   "label": "Tỉnh hoặc thành phố"
+  },
+  {
+   "fieldname": "dia_chi_cu",
+   "fieldtype": "Small Text",
+   "label": "Địa chỉ cũ (quận, phường trước sáp nhập)"
   },
   {
    "fieldname": "ghi_chu",

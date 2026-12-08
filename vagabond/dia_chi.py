@@ -93,6 +93,9 @@ def chi_tiet_dia_chi(place_id=None):
 	res = (r.json() or {}).get("result") or {}
 	loc = (res.get("geometry") or {}).get("location") or {}
 	out = {"dia_chi": res.get("formatted_address"), "lat": loc.get("lat"), "lng": loc.get("lng")}
+	from vagabond.so_dia_chi import phuong_tinh
+
+	out.update(phuong_tinh(res))
 	cache_set(ck, json.dumps(out), 86400)
 	return out
 

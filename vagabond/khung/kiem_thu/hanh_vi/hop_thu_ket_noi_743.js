@@ -24,6 +24,8 @@ var ctx = {
   toast: function (m) { toasts.push(m); },
   vgbGo: function () {},
   api: function (m, a) {
+    /* v751: mục Sổ địa chỉ khách đọc tiến độ nhập khi màn vẽ; không thuộc mục Kết nối kênh. */
+    if (m === 'vagabond.so_dia_chi.tien_do') return Promise.resolve({});
     goiApi.push([m, a]);
     if (hoan) return new Promise(function (ok) { hoan.ok = ok; });
     return traApi instanceof Error ? Promise.reject(traApi) : Promise.resolve(traApi);

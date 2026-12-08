@@ -247,6 +247,9 @@ def _gan_khach(ht, khach, so=""):
 	from vagabond.lib import sdt
 
 	frappe.db.set_value(DT_HT, ht, {"khach": khach, "ten_hien": ten, "sdt": sdt(so) or so})
+	# v751 (anh Việt 08/12): nối khách là sổ địa chỉ tự có địa chỉ cũ (Vận đơn, Pancake).
+	frappe.enqueue("vagabond.so_dia_chi.gom_nen", queue="short", khach=khach, enqueue_after_commit=True,
+		job_id="gom_dc_" + khach, deduplicate=True)
 
 
 # ---------------------------------------------------------------- cửa nhận
