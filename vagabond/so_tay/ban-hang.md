@@ -2394,36 +2394,34 @@ Lên đơn trong hội thoại: đơn vào Pancake POS như đơn tạo tay, r�
 - Đổi điểm Club chưa có ở màn này: đổi trên Pancake như cũ.
 
 ## Chat tư vấn khách: lên đơn thẳng vào ERP, mã đơn CHT
-Từ khoá: lên đơn ERP, không qua Pancake, phiếu đặt, mã CHT, tài khoản ảo, mã QR, khớp tiền SePay, phiếu thu chờ ghi sổ
+Từ khoá: lên đơn ERP, không qua Pancake, phiếu đặt, mã CHT, tài khoản ảo, mã QR, khớp tiền SePay, phiếu thu chờ ghi sổ, thẻ qua link, OnePay, app ngân hàng
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Chat tư vấn khách, thẻ Tạo đơn | [[Tạo đơn]], [[Gửi QR]] |
+| Sales | Chat tư vấn khách, thẻ Tạo đơn | [[Tạo đơn]], [[Gửi QR]], [[Gửi link thẻ]] |
 | Quản trị hệ thống | Chat tư vấn khách, bánh răng, mục Kết nối kênh | [[Lưu kết nối]] |
 
 Công tắc Lên đơn chat vào ERP bật thì nút Tạo đơn lập phiếu đặt trong ERP (mã CHT), không gửi sang Pancake.
 
 **Các bước**
 1. Quản trị hệ thống bật Lên đơn chat vào ERP, bấm [[Lưu kết nối]].
-2. Sales điền thẻ Tạo đơn, chọn Chuyển khoản QR hoặc Tiền mặt, bấm [[Tạo đơn]]. Đơn hiện "Đã lên ERP" kèm mã CHT.
-3. Chuyển khoản: bấm [[Gửi QR]]. Máy xin SePay một tài khoản ảo riêng cho đơn, đúng số tiền, hạn 3 ngày. Khách nhận link mở mã QR.
-4. Tiền về tài khoản ảo: mỗi 5 phút máy lập phiếu thu chờ kế toán ghi sổ, ghi một dòng nội bộ vào hội thoại.
+2. Sales điền thẻ Tạo đơn, chọn Chuyển khoản QR, Thẻ qua link hoặc Tiền mặt, bấm [[Tạo đơn]]. Đơn hiện "Đã lên ERP" kèm mã CHT.
+3. Chuyển khoản: bấm [[Gửi QR]]. Mã QR vào tài khoản ảo của đơn, chưa có thì tài khoản công ty kèm nội dung mã CHT. Khách mở link, bấm nút app ngân hàng là app điền sẵn số tiền.
+4. Thẻ: bấm [[Gửi link thẻ]]. Khách trả thẻ xong, phiếu thu OnePay tự ghi sổ cho đơn.
+5. Tiền về tài khoản: mỗi 5 phút máy lập phiếu thu chờ kế toán ghi sổ.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Thẻ qua link chưa mở cho đơn lên thẳng ERP | Chọn Chuyển khoản QR hoặc Tiền mặt |
-| Chưa khai tài khoản ảo theo đơn | Báo quản trị hệ thống |
 | Ngân hàng Shinhan chưa trả lời | Chờ vài phút, bấm [[Gửi QR]] lại |
+| Thanh toán thẻ OnePay đang tắt | Báo quản trị hệ thống |
 
 **Hạch toán**
 | Nợ | Có | Khi nào |
 |---|---|---|
 | Không có bút toán | | Khi bấm Tạo đơn |
 | Tiền gửi ngân hàng | Phải thu khách (ứng trước) | Kế toán ghi sổ phiếu thu |
-
-**Lưu ý**
-- Tài khoản ảo chỉ nhận đúng số tiền của đơn. Khách sửa nội dung chuyển khoản vẫn khớp đúng đơn.
+| Tài khoản của hình thức OnePay | Phải thu khách (ứng trước) | Khách trả thẻ xong (tự ghi sổ) |
 
 ## Chat tư vấn khách: bật kênh và chọn cách trợ lý trả lời
 Từ khoá: cài đặt chat tư vấn khách, bật kênh, webhook Meta, trợ lý AI, chế độ trợ lý, giờ làm việc, câu hẹn ngoài giờ, sổ tay Sales, câu mẫu

@@ -29,8 +29,9 @@ import re
 
 # Mã đơn đặt trước nhận trả thẻ -> ô mang mã trên phiếu đặt. Thêm loại đơn mới
 # (đơn quầy D1, bánh sỉ) là thêm một dòng ở đây, cùng mẫu ở RE_MA_DON.
-LOAI = {"TKR": "vgb_tkr_ma"}
-RE_MA_DON = re.compile(r"^(TKR[0-9]{8})$")
+LOAI = {"TKR": "vgb_tkr_ma", "CHT": "vgb_cht_ma"}
+# v751: đơn Chat tư vấn khách lên thẳng ERP (don_chat_erp) trả Thẻ qua link.
+RE_MA_DON = re.compile(r"^(TKR[0-9]{8}|CHT[0-9]{4}D[0-9]{4})$")
 TRUONG_NK = "vgb_onepay_gd"
 
 
@@ -129,13 +130,25 @@ def link_don(ma):
 	return link_khach(op.duong_trang(ma, op.khoa_phieu(ma)))
 
 
+def _la_don_chat(ten):
+	return bool(frappe.db.get_value(SO, ten, "vgb_cht_ma"))
+
+
 def _tom_tat(ten, khoa=False):
+	if _la_don_chat(ten):
+		from vagabond.don_chat_erp import tom_tat_the
+
+		return tom_tat_the(ten, khoa=khoa)
 	from vagabond.thiet_ke_rieng import tom_tat
 
 	return tom_tat(ten, khoa=khoa)
 
 
 def _khoa(ten):
+	if _la_don_chat(ten):
+		from vagabond.don_chat_erp import khoa_phieu
+
+		return khoa_phieu(ten)
 	from vagabond.thiet_ke_rieng import _khoa_don
 
 	_khoa_don(ten)

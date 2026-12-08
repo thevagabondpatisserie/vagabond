@@ -229,6 +229,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_so_don_745,
 	# v747 đơn chat lên thẳng ERP, phiếu đặt mã CHT (anh Việt duyệt 08/12/2026).
 	thu_don_chat_erp_747,
+	thu_don_chat_the_751,
 	# v749 tin Zalo OA không vào Chat tư vấn khách: chữ ký theo App ID trong tin (anh Việt 08/12/2026).
 	thu_zalo_ky_748,
 	thu_tang_qua_v714,
