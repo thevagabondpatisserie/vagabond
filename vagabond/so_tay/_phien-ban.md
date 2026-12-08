@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v743
+- Nối tin Facebook, Instagram, Zalo vào Chat tư vấn khách
+
 ## v741
 - Đề xuất onboard người mới và gửi Phòng Nhân sự
 - Mời nhân viên và tài khoản Phòng Nhân sự

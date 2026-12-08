@@ -722,18 +722,21 @@ Từ khoá: nối kênh, webhook, đăng ký nhận tin Trang, Instagram, Messen
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Quản trị hệ thống, giám đốc | Chat tư vấn khách, bánh răng, Trợ lý trả lời khách | [[Đăng ký nhận tin Trang]] |
+| Quản trị hệ thống | Chat tư vấn khách, bánh răng, mục Kết nối kênh | [[Lưu kết nối]], [[Đăng ký nhận tin Trang]] |
 
 **Các bước**
 1. Facebook, Instagram: tạo lại token người dùng hệ thống Vagabond ERP, tích thêm pages_messaging, pages_manage_metadata, instagram_manage_messages; dán vào Cài đặt lõi và API.
-2. Mở Chat tư vấn khách, bấm bánh răng, mục Kết nối Meta, bấm [[Đăng ký nhận tin Trang]].
-3. Zalo: dán OA Secret Key vào Cài đặt lõi và API, ô Khoá bí mật OA (OA Secret Key).
-4. Trên Desk, Cài đặt Chat tư vấn khách: tích Bật và ô nhận, gửi của từng kênh.
+2. Mở Chat tư vấn khách, bấm bánh răng, kéo xuống mục Kết nối kênh. Gõ Verify token và App Secret, bấm [[Lưu kết nối]].
+3. Trên Meta for Developers, thẻ Cài đặt API Messenger và thẻ Cài đặt Instagram: dán URL gọi lại và Verify token như ở bước 2.
+4. Bấm [[Đăng ký nhận tin Trang]].
+5. Zalo: dán OA Secret Key vào Cài đặt lõi và API, ô Khoá bí mật OA (OA Secret Key).
+6. Ở mục Kết nối kênh: bật Chat tư vấn khách, bật Nhận và Trả lời của từng kênh, bấm [[Lưu kết nối]].
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
 | Token Facebook thiếu quyền nhắn tin. | Làm lại bước 1 |
+| Chỉ quản trị hệ thống bật kênh và khai khoá được. | Nhờ quản trị hệ thống làm bước 2 và 6 |
 
 **Lưu ý**
 - Khi ứng dụng Meta chưa qua xét duyệt, chỉ tin của tài khoản có vai trò trong ứng dụng về được.

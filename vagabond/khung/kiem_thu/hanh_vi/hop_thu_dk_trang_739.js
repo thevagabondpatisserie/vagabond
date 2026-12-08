@@ -29,7 +29,9 @@ vm.runInContext(src, ctx);
 
 function cd(sua) {
   return { duoc_sua: sua, bat: 0, tro_ly_bat: 0, che_do: 'a', che_do_ds: [], quan_trong: [], quan_trong_ds: [], kenh: [],
-    tu_dong_kenh: [], gio_tu: '08:00', gio_den: '21:00', cau_hen: '', so_tay: '', co_khoa_meta: 0, cua_nhan_meta: '/api/method/x' };
+    tu_dong_kenh: [], gio_tu: '08:00', gio_den: '21:00', cau_hen: '', so_tay: '', co_khoa_meta: 0, cua_nhan_meta: '/api/method/x',
+    /* v743: nút nằm trong mục Kết nối kênh, máy chủ trả ket_noi cho người được sửa cài đặt */
+    ket_noi: { sua: 0, bat: 0, kenh: [], khoa: {} } };
 }
 function ve(sua) {
   var nut = {};
