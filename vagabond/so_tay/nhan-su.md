@@ -243,20 +243,20 @@ Từ khoá: hạn lưu hồ sơ, xoá hồ sơ ứng viên, dữ liệu cá nhâ
 - Ứng viên xin xoá sớm thì báo giám đốc. Việc này do giám đốc quyết.
 
 ## Đề xuất onboard người mới và gửi Phòng Nhân sự
-Từ khoá: onboard, nhận việc, gửi Adecco, Phòng Nhân sự, lương thử việc, 85%, thử việc 2 tháng, lương giờ, thực tập
+Từ khoá: onboard, nhận việc, gửi Adecco, Phòng Nhân sự, gửi email onboard, lương thử việc, 85%, thử việc 2 tháng, lương giờ, thực tập
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Quản lý được xem Tuyển dụng; Kế toán, giám đốc duyệt | Tuyển dụng (/tuyen-dung), mở hồ sơ ứng viên | [[Đề xuất onboard]] [[Duyệt]] [[Gửi Phòng Nhân sự]] |
 
-Thay tin nhắn onboard gõ tay. Email có 11 mục, điền sẵn từ hồ sơ ứng viên và vị trí tuyển.
+Email 11 mục điền sẵn từ hồ sơ ứng viên.
 
 **Các bước**
-1. Ứng viên ở Đề nghị nhận việc hoặc Đã nhận việc: bấm [[Đề xuất onboard]] ngay trên thẻ ở danh sách, hoặc dưới tên ở trang chi tiết.
+1. Ứng viên ở Đề nghị nhận việc hoặc Đã nhận việc: bấm [[Đề xuất onboard]] trên thẻ ở danh sách hoặc dưới tên ở trang chi tiết.
 2. Chọn chip nơi làm, hình thức, phân loại; [[Theo tháng]] ghi lương tháng, [[Theo giờ]] ghi lương giờ. Ghi trưởng bộ phận, ngày bắt đầu; bấm [[Đề xuất onboard]].
 3. Kế toán hoặc giám đốc mở Việc cần làm, bấm [[Duyệt]] hoặc [[Trả lại]] kèm lý do.
 4. Duyệt xong, xem trước email, bấm [[Gửi Phòng Nhân sự]] (hoặc [[Chép để dán Zalo]]).
-5. Phòng Nhân sự bấm [[Duyệt onboard]], ứng viên tự sang Đã nhận việc. Chưa có tài khoản Phòng Nhân sự thì Kế toán hoặc giám đốc bấm [[Ghi nhận Nhân sự đã duyệt]] theo email trả lời.
+5. Phòng Nhân sự bấm [[Duyệt onboard]], ứng viên tự sang Đã nhận việc. Chưa có tài khoản Phòng Nhân sự thì Kế toán hoặc giám đốc bấm [[Ghi nhận Nhân sự đã duyệt]].
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -268,6 +268,7 @@ Thay tin nhắn onboard gõ tay. Email có 11 mục, điền sẵn từ hồ sơ
 **Lưu ý**
 - Phiếu có lương: chỉ quản lý tuyển dụng, Kế toán, giám đốc, Phòng Nhân sự mở được.
 - Chip [[Chưa onboard]] trên danh sách lọc người còn sót; nhãn đỏ Gửi chưa được là email lỗi.
+- Email đi từ hộp thư gửi mặc định, thư trả lời về đó.
 
 ## Cài đặt nhân sự: email Phòng Nhân sự và thử việc mặc định
 Từ khoá: cài đặt nhân sự, email Phòng Nhân sự, Adecco, tài khoản Phòng Nhân sự, lương thử việc mặc định, thời gian thử việc
@@ -289,11 +290,38 @@ Một chỗ đặt nơi nhận email onboard và số mặc định của phiế
 | Máy báo | Cách gỡ |
 |---|---|
 | Email Phòng Nhân sự chưa đúng | Sửa địa chỉ được nêu |
-| Tài khoản này chưa có chức vụ VGB - Phòng Nhân sự | Quản trị hệ thống gán chức vụ trong Quản lý người dùng rồi chọn lại |
+| Tài khoản này chưa có chức vụ VGB - Phòng Nhân sự | Mời ở ô Mời nhân viên, loại Phòng Nhân sự, rồi chọn lại |
 
 **Lưu ý**
 - Danh sách tài khoản chỉ hiện tài khoản mang chức vụ VGB - Phòng Nhân sự.
 - Đổi số mặc định chỉ áp cho phiếu mới, phiếu đã lập giữ số của nó.
+
+## Mời nhân viên và tài khoản Phòng Nhân sự
+Từ khoá: mời nhân viên, mời tài khoản, mời tài khoản Phòng Nhân sự, link đăng ký, tài khoản chấm công, gửi lại lời mời, mời Phòng Nhân sự, tài khoản Adecco, VGB - Phòng Nhân sự
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc, Phòng Nhân sự | Mời nhân viên (/moi-nhan-vien) | [[Mời nhân viên]] [[Gửi lời mời]] |
+
+Mời từng người bằng email có link riêng: đặt mật khẩu, điền hồ sơ, được duyệt là chấm công.
+
+**Các bước**
+1. Nhân sự, bấm ô Mời nhân viên, bấm [[Mời nhân viên]].
+2. Chọn Loại tài khoản: Nhân viên, hoặc Phòng Nhân sự (chỉ Kế toán, giám đốc).
+3. Điền Họ và tên, Email; nhân viên chọn thêm Bộ phận, Điểm làm, Ngày bắt đầu. Bấm [[Gửi lời mời]].
+4. Người mới đặt mật khẩu, điền hồ sơ, bấm [[Gửi duyệt]]; duyệt xong là chấm công được.
+5. Tài khoản Phòng Nhân sự: chọn ở Cài đặt nhân sự, ô Tài khoản Phòng Nhân sự.
+
+**Trên từng dòng**
+| Nút | Khi nào |
+|---|---|
+| [[Gửi lại lời mời]] | Chưa nhận thư, link hết hạn |
+| [[Chép lời mời để dán Zalo]] | Gửi riêng qua Zalo |
+| [[Huỷ lời mời]] | Mời nhầm, người đó chưa vào app |
+
+**Lưu ý**
+- Cần lương, thử việc thì đi [[Đề xuất onboard]] ở Tuyển dụng.
+- Chép lời mời Zalo tạo link mới, link trong email cũ hết dùng.
 
 ## Hoàn thiện hồ sơ nhân sự của người mới
 Từ khoá: hồ sơ nhân sự, người mới, căn cước, CCCD, tài khoản nhận lương, bằng THPT, sơ yếu lý lịch, giấy khám sức khoẻ
