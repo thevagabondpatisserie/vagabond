@@ -290,36 +290,38 @@ Một chỗ đặt nơi nhận email onboard và số mặc định của phiế
 | Máy báo | Cách gỡ |
 |---|---|
 | Email Phòng Nhân sự chưa đúng | Sửa địa chỉ được nêu |
-| Tài khoản này chưa có chức vụ VGB - Phòng Nhân sự | Quản trị hệ thống gán chức vụ trong Quản lý người dùng rồi chọn lại |
+| Tài khoản này chưa có chức vụ VGB - Phòng Nhân sự | Mời ở ô Mời nhân viên, loại Phòng Nhân sự, rồi chọn lại |
 
 **Lưu ý**
 - Danh sách tài khoản chỉ hiện tài khoản mang chức vụ VGB - Phòng Nhân sự.
 - Đổi số mặc định chỉ áp cho phiếu mới, phiếu đã lập giữ số của nó.
 
-## Mời tài khoản cho Phòng Nhân sự
-Từ khoá: tài khoản Phòng Nhân sự, mời Phòng Nhân sự, mời Adecco, tài khoản Adecco, VGB - Phòng Nhân sự, chưa có tài khoản nào mang chức vụ
+## Mời nhân viên và tài khoản Phòng Nhân sự
+Từ khoá: mời nhân viên, mời tài khoản, mời tài khoản Phòng Nhân sự, link đăng ký, tài khoản chấm công, gửi lại lời mời, mời Phòng Nhân sự, tài khoản Adecco, VGB - Phòng Nhân sự
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Chủ công ty (quản trị hệ thống) | Desk, Người dùng (/app/user/new) | [[desk:Lưu]] |
+| Kế toán, giám đốc, Phòng Nhân sự | Mời nhân viên (/moi-nhan-vien) | [[Mời nhân viên]] [[Gửi lời mời]] |
 
-Phòng Nhân sự là đơn vị dịch vụ nhân sự bên ngoài. Có tài khoản thì họ tự bấm [[Duyệt onboard]] trong Việc cần làm, không cần Kế toán ghi nhận thay.
+Mời từng người bằng email có link riêng: đặt mật khẩu, điền hồ sơ, được duyệt là chấm công.
 
 **Các bước**
-1. Trên Desk mở /app/user/new, điền Email (email công việc của người bên Phòng Nhân sự) và Họ tên, bấm [[desk:Lưu]].
-2. Ở phần Vai trò của tài khoản vừa tạo, chỉ tick VGB - Phòng Nhân sự, bấm [[desk:Lưu]]. <!-- kiểm: tên phần Vai trò trên form Người dùng của Desk tiếng Việt -->
-3. Máy gửi thư đặt mật khẩu tới email đó.
-4. Mở Nhân sự, Cài đặt nhân sự, bấm ô Tài khoản Phòng Nhân sự, chọn tài khoản, bấm [[Lưu cài đặt]].
+1. Nhân sự, bấm ô Mời nhân viên, bấm [[Mời nhân viên]].
+2. Chọn Loại tài khoản: Nhân viên, hoặc Phòng Nhân sự (chỉ Kế toán, giám đốc).
+3. Điền Họ và tên, Email; nhân viên chọn thêm Bộ phận, Điểm làm, Ngày bắt đầu. Bấm [[Gửi lời mời]].
+4. Người mới đặt mật khẩu, điền hồ sơ, bấm [[Gửi duyệt]]; duyệt xong là chấm công được.
+5. Tài khoản Phòng Nhân sự: chọn ở Cài đặt nhân sự, ô Tài khoản Phòng Nhân sự.
 
-**Vì sao bị chặn**
-| Máy báo | Cách gỡ |
+**Trên từng dòng**
+| Nút | Khi nào |
 |---|---|
-| Chưa có tài khoản nào mang chức vụ VGB - Phòng Nhân sự | Làm bước 1 và 2 rồi mở lại Cài đặt nhân sự |
+| [[Gửi lại lời mời]] | Chưa nhận thư, link hết hạn |
+| [[Chép lời mời để dán Zalo]] | Gửi riêng qua Zalo |
+| [[Huỷ lời mời]] | Mời nhầm, người đó chưa vào app |
 
 **Lưu ý**
-- Màn Mời tài khoản mới chưa có gói chức vụ cho Phòng Nhân sự, nên tạo trên Desk.
-- Chỉ tick một vai VGB - Phòng Nhân sự: người bên ngoài không cần quyền bán hàng, kho, kế toán.
-- Mời nhân viên của tiệm thì dùng [[Mời tài khoản mới]] trong Quản lý người dùng. Người mới qua onboard thì máy tự tạo tài khoản sau khi Phòng Nhân sự duyệt.
+- Cần lương, thử việc thì đi [[Đề xuất onboard]] ở Tuyển dụng.
+- Chép lời mời Zalo tạo link mới, link trong email cũ hết dùng.
 
 ## Hoàn thiện hồ sơ nhân sự của người mới
 Từ khoá: hồ sơ nhân sự, người mới, căn cước, CCCD, tài khoản nhận lương, bằng THPT, sơ yếu lý lịch, giấy khám sức khoẻ

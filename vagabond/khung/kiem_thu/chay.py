@@ -417,6 +417,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_blog_728,
 	# Trợ lý hiểu "gởi" là "gửi", "mail" là "email" (anh Việt 08/12/2026, câu onboard).
 	thu_tro_ly_bien_the,
+	thu_moi_nhan_vien_741,
 )
 
 

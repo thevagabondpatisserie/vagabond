@@ -156,6 +156,8 @@ MAN = (
 	# v701: hồ sơ nhân sự người mới tự hoàn thiện (ho_so_nhan_su.py, 83-ho-so-nhan-su.js).
 	("HSNS", "Hồ sơ nhân sự của tôi", "ho-so-nhan-su"),
 	("NSNV", "Nhân viên", "nhan-vien"),
+	# v741: mời nhân viên (moi_nhan_vien.py, 98-moi-nhan-vien.js).
+	("NSMOI", "Mời nhân viên", "moi-nhan-vien"),
 	# v703: chấm công, lịch làm việc, duyệt, xếp lịch, bảng công (cham_cong.py, yeu_cau_ns.py, 87 tới 91).
 	("NSCC", "Chấm công", "cham-cong"),
 	("NSLV", "Lịch làm việc", "lich-lam-viec"),

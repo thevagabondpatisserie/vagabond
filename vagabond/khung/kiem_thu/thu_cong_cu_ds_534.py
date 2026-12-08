@@ -765,6 +765,9 @@ MIEN = {
 	# v678: màn chi tiết một bill; ds_quay chỉ là sheet chọn chương trình
 	# khuyến mãi đang bật cho quầy (vài dòng), không phải sổ để tra.
 	"scrPosBill": KHONG_PHAI,
+	# v741: lời mời nhân viên, vài chục dòng; có ba hàng chip có đếm và ô tìm riêng như màn Nhân viên
+	# (85-nhan-vien.js), không phải sổ chứng từ để tra.
+	"scrMoiNv": KHONG_PHAI,
 }
 DOT1 = ("scrCongNo", "scrDuyetTang")
 

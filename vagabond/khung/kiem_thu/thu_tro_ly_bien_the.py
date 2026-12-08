@@ -22,7 +22,8 @@ from vagabond.khung.kiem_thu.thu_tro_ly import T
 CAU_BIEN_THE = (
 	("gởi mail cho nhân sự onboard ở đâu", "Đề xuất onboard người mới và gửi Phòng Nhân sự"),
 	("Gởi e-mail onboard cho Adecco", "Đề xuất onboard người mới và gửi Phòng Nhân sự"),
-	("mời tài khoản Phòng Nhân sự ở đâu", "Mời tài khoản cho Phòng Nhân sự"),
+	("mời tài khoản Phòng Nhân sự ở đâu", "Mời nhân viên và tài khoản Phòng Nhân sự"),
+	("link đăng ký chấm công cho nhân viên mới", "Mời nhân viên và tài khoản Phòng Nhân sự"),
 )
 
 
