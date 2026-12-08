@@ -12,8 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v749
+## v750
 - Không đổi thao tác: ô tìm khách trên màn Tính tiền lại xổ danh sách khách ở giao diện mới (gõ tên, mã khách, MST hay số điện thoại), báo rõ khi máy chủ lỗi; nút Lưu và Lưu và thêm khách tiếp theo trên phiếu Thêm khách nhận quà bấm được lại; nút Hoá đơn mới, Chốt ca trên danh sách hoá đơn bấm trúng biểu tượng cũng chạy.
+
+## v749
+- Nối tin Facebook, Instagram, Zalo vào Chat tư vấn khách
 
 ## v748
 - Quản lý đơn hàng đặt trước: mọi đơn theo ngày nhận và điểm bán

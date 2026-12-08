@@ -570,7 +570,7 @@ async function scrPosDs() {
     if (ct) { posLocNg = ct.getAttribute('data-png'); return go(scrPosDs, true); }
     ct = e.target.closest('[data-phd]');
     if (ct) { posLocHd = ct.getAttribute('data-phd'); return go(scrPosDs, true); }
-    /* v749: giao dien moi boc bieu tuong dau nut vao the con, bam trung
+    /* v750: giao dien moi boc bieu tuong dau nut vao the con, bam trung
        bieu tuong thi e.target la the con: doc theo closest. */
     if (e.target.closest('#posDsMoi')) return go(scrPosQuay);
     if (e.target.closest('#posDsChotCa')) return go(scrPosChotCa);

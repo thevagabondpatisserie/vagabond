@@ -894,7 +894,7 @@ function tqGanSuKien(b, dm, p) {
     if (x) { p.mon.splice(parseInt(x.dataset.xoamon, 10), 1); return tqVe(dm, p); }
     if (e.target.closest('#tqThemMon')) return tqChonMonQua(dm, p);
   };
-  /* v749 (Felix 08/12/2026 "em khong bam luu duoc"): nut Luu nam o thanh
+  /* v750 (Felix 08/12/2026 "em khong bam luu duoc"): nut Luu nam o thanh
      day (.vf) cua frame, NGOAI than man b, nen b.onclick khong bao gio thay
      cu bam. Gan thang vao nut. */
   var nLuu = document.getElementById('tqLuu');

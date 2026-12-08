@@ -1,4 +1,4 @@
-/* v749 (Felix 08/12/2026): hai lỗi bấm trên giao diện mới.
+/* v750 (Felix 08/12/2026): hai lỗi bấm trên giao diện mới.
  *
  * 1. Ô tìm khách trên màn Tính tiền: máy chủ trả đủ khách nhưng danh sách gợi ý
  *    nằm trong thẻ .card có kính mờ (backdrop-filter), nên position:fixed tính
@@ -11,7 +11,7 @@
  * Nạp NGUYÊN tệp nguồn 13-khuyen-mai.js, 34-crm-tang-qua.js, 10-bill-quay.js
  * (phần cần), dữ liệu giả. In JSON kết quả từng ca; ca Python đọc và chốt.
  *
- *   node tim_khach_luu_tang_qua_749.js
+ *   node tim_khach_luu_tang_qua_750.js
  */
 'use strict';
 var fs = require('fs');

@@ -20421,7 +20421,7 @@ async function scrPosDs() {
     if (ct) { posLocNg = ct.getAttribute('data-png'); return go(scrPosDs, true); }
     ct = e.target.closest('[data-phd]');
     if (ct) { posLocHd = ct.getAttribute('data-phd'); return go(scrPosDs, true); }
-    /* v749: giao dien moi boc bieu tuong dau nut vao the con, bam trung
+    /* v750: giao dien moi boc bieu tuong dau nut vao the con, bam trung
        bieu tuong thi e.target la the con: doc theo closest. */
     if (e.target.closest('#posDsMoi')) return go(scrPosQuay);
     if (e.target.closest('#posDsChotCa')) return go(scrPosChotCa);
@@ -28548,7 +28548,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '749';
+var APPVER = '750';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -30147,7 +30147,7 @@ var posTreTim = null;
 function posNoiTimKhach() {
   var o = document.getElementById('posTen');
   var goc = document.getElementById('posTenGoi');
-  /* v749 (Felix 08/12/2026 "nhap ten, ma khach, MST hay SDT deu khong tim ra"):
+  /* v750 (Felix 08/12/2026 "nhap ten, ma khach, MST hay SDT deu khong tim ra"):
      o tim khach nam trong the .card. Giao dien moi cho the .card lop kinh mo
      (backdrop-filter), ma cha co backdrop-filter thi position:fixed cua con
      tinh theo THE chu khong theo man hinh: danh sach bi day xuong duoi va bi
@@ -54663,7 +54663,7 @@ function tqGanSuKien(b, dm, p) {
     if (x) { p.mon.splice(parseInt(x.dataset.xoamon, 10), 1); return tqVe(dm, p); }
     if (e.target.closest('#tqThemMon')) return tqChonMonQua(dm, p);
   };
-  /* v749 (Felix 08/12/2026 "em khong bam luu duoc"): nut Luu nam o thanh
+  /* v750 (Felix 08/12/2026 "em khong bam luu duoc"): nut Luu nam o thanh
      day (.vf) cua frame, NGOAI than man b, nen b.onclick khong bao gio thay
      cu bam. Gan thang vao nut. */
   var nLuu = document.getElementById('tqLuu');
@@ -87683,6 +87683,14 @@ var HTK_KN_KHOA = [
   { o: 'meta_verify_token', ten: 'Verify token Messenger', mo: 'Chuỗi tự đặt, không dấu cách. Dán y hệt vào ô Xác minh mã khi khai Webhook trên Meta.' },
   { o: 'meta_app_secret', ten: 'App Secret của ứng dụng Meta', mo: 'Lấy ở Meta for Developers, ứng dụng Vagabond ERP, Cài đặt ứng dụng, Thông tin cơ bản, Khoá bí mật của ứng dụng.' }
 ];
+/* v749 (anh Việt 08/12/2026, tin "Hi em" không vào ERP): lần gần nhất Zalo gửi tin về
+   máy chủ, khớp chữ ký hay bị từ chối vì sao, để biết ngay chỗ tắc. */
+function htkZaloKy(z) {
+  if (!z || !z.luc) return '<div class="hk-kv"><span>Tin Zalo gửi về</span>' + htkTt('xm', 'Chưa có tin') + '</div>';
+  if (z.dung) return '<div class="hk-kv"><span>Tin Zalo gửi về lúc ' + h(htkGio(z.luc)) + '</span>' + htkTt('xa', 'Nhận được') + '</div>';
+  return '<div class="hk-kv"><span>Tin Zalo gửi về lúc ' + h(htkGio(z.luc)) + '</span>' + htkTt('do', 'Bị từ chối') + '</div>' +
+    '<div class="hk-nh" style="padding:4px 16px 8px;color:var(--ui-loi,#c0392b)">' + h(z.chu || 'Chữ ký của Zalo không khớp.') + '</div>';
+}
 function htkKnTt(kn, k) {
   if (!kn.bat) return 'Chat tư vấn khách đang tắt';
   if (k.nhan && k.gui) return 'Nhận tin và trả lời trong app';
@@ -87723,7 +87731,8 @@ function htkKetNoiHtml(c, dang) {
     '<div class="hk-o"><button class="btn gh" data-dktrang style="width:100%">Đăng ký nhận tin Trang</button></div>';
   html += '<div class="sec2" style="padding:12px 16px 0;font-weight:600">Zalo OA</div>' +
     '<div class="hk-kv"><span>Khoá bí mật OA (OA Secret Key)</span>' + htkTt(khoa.zalo_oa_khoa_webhook ? 'xa' : 'xm', khoa.zalo_oa_khoa_webhook ? 'Đã khai' : 'Chưa khai') + '</div>' +
-    '<div class="hk-nh" style="padding:4px 16px 8px">Khoá Zalo khai ở Cài đặt lõi và API, nhóm Tin nhắn và cảnh báo.</div>';
+    '<div class="hk-nh" style="padding:4px 16px 8px">Khoá Zalo khai ở Cài đặt lõi và API, nhóm Tin nhắn và cảnh báo.</div>' +
+    htkZaloKy(kn.zalo_ky);
   if (sua) html += '<div class="hk-o"><button class="btn gh" data-cdloi style="width:100%">Mở Cài đặt lõi và API</button></div>' +
     '<div class="hk-o"><button class="btn" data-luukn style="width:100%"' + (dang ? ' disabled>Đang lưu...' : '>Lưu kết nối') + '</button></div>';
   return html + '</div>';

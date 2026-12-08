@@ -1,4 +1,4 @@
-"""v749 (Felix 08/12/2026, quầy TCV): hai lỗi bấm trên giao diện mới.
+"""v750 (Felix 08/12/2026, quầy TCV): hai lỗi bấm trên giao diện mới.
 
 1. Ô tìm khách trên màn Tính tiền: gõ tên, mã khách, MST hay số điện thoại
    không thấy khách nào dù máy chủ trả đủ. Thẻ .card ở giao diện mới có kính
@@ -8,7 +8,7 @@
 2. Phiếu Thêm khách nhận quà: nút Lưu ở thanh đáy (.vf) nằm ngoài thân màn,
    mà sự kiện bấm chỉ gắn trên thân màn, nên bấm Lưu không làm gì.
 
-Các ca chạy NGUYÊN tệp nguồn bằng node (hanh_vi/tim_khach_luu_tang_qua_749.js),
+Các ca chạy NGUYÊN tệp nguồn bằng node (hanh_vi/tim_khach_luu_tang_qua_750.js),
 dữ liệu giả, rồi chốt kết quả ở đây.
 """
 
@@ -25,7 +25,7 @@ _KQ = {}
 def _kq():
 	if not _KQ:
 		r = subprocess.run(
-			["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "tim_khach_luu_tang_qua_749.js")],
+			["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "tim_khach_luu_tang_qua_750.js")],
 			capture_output=True,
 		)
 		la("node chạy được: " + r.stderr.decode("utf-8")[:300], r.returncode, 0)
@@ -33,7 +33,7 @@ def _kq():
 	return _KQ
 
 
-@ca("v749 Felix 08/12: gõ mã khách vào ô tìm khách trên màn Tính tiền thì hộp gợi ý nằm thẳng trong body, ngoài thẻ .card kính mờ, hiện đúng khách và bấm được để gắn khách")
+@ca("v750 Felix 08/12: gõ mã khách vào ô tìm khách trên màn Tính tiền thì hộp gợi ý nằm thẳng trong body, ngoài thẻ .card kính mờ, hiện đúng khách và bấm được để gắn khách")
 def _tim_khach_ngoai_the():
 	k = _kq()["tim_khach"]
 	la("hộp gợi ý có, là con trực tiếp của body, không nằm trong thẻ",
@@ -43,13 +43,13 @@ def _tim_khach_ngoai_the():
 	la("vẽ lại màn không để sót hộp gợi ý cũ", k["so_hop_sau_ve_lai"], 1)
 
 
-@ca("v749 Felix 08/12: máy chủ báo lỗi khi tìm khách thì hộp gợi ý nói rõ lỗi, không lặng lẽ đóng như không có khách")
+@ca("v750 Felix 08/12: máy chủ báo lỗi khi tìm khách thì hộp gợi ý nói rõ lỗi, không lặng lẽ đóng như không có khách")
 def _tim_khach_loi_noi_ra():
 	k = _kq()["tim_khach_loi"]
 	la("hộp gợi ý hiện câu lỗi của máy chủ", (k["co_hop"], k["hop_la_con_body"], k["chu"], k["so_dong"]), (True, True, True, 0))
 
 
-@ca("v749 Felix 08/12: phiếu Thêm khách nhận quà điền đủ, bấm nút Lưu ở thanh đáy (ngoài thân màn) thì thật sự gọi vagabond.tang_qua.luu và báo Đã lưu")
+@ca("v750 Felix 08/12: phiếu Thêm khách nhận quà điền đủ, bấm nút Lưu ở thanh đáy (ngoài thân màn) thì thật sự gọi vagabond.tang_qua.luu và báo Đã lưu")
 def _luu_tang_qua():
 	k = _kq()["luu_tang_qua"]
 	la("màn vẽ được", k["loi_ve"], "")
