@@ -421,7 +421,10 @@ def chu_trong_khoa(gds, tru_phieu=None):
 
 
 def dien_dong(g):
-	g["mo_ta"] = "%s %s" % (g.get("description") or "", g.get("reference_number") or "")
+	# vgb_ma_sepay: mã đơn SePay gửi kèm khi tiền vào tài khoản ảo theo đơn
+	# (v747). Nội dung chuyển khoản khách gõ có thể không còn mã, mã nằm ở đây.
+	g["mo_ta"] = "%s %s %s" % (g.get("description") or "", g.get("reference_number") or "",
+		g.get("vgb_ma_sepay") or "")
 	g["tien"] = flt(g.get("deposit"))
 	g["ma_tham_chieu"] = g.get("reference_number") or g.get("transaction_id") or g.get("name")
 	return g
@@ -430,11 +433,16 @@ def dien_dong(g):
 def gd_mang_ma(ma):
 	"""Các dòng sao kê có thể mang mã, đọc ảnh chụp để TÌM. Quyết ở `loc_dong_sao_ke`
 	trên bản đọc hiện tại trong khoá; điều kiện SQL ở đây chỉ để bớt dòng đọc."""
+	# Ô do after_migrate thêm (v747); trước khi có ô thì đọc như cũ.
+	kiem = getattr(frappe.db, "has_column", None)
+	co_va = bool(kiem and kiem("Bank Transaction", "vgb_ma_sepay"))
 	ds = frappe.db.sql(
 		"""select name, date, deposit, withdrawal, description, reference_number, bank_account, transaction_id,
-		docstatus, currency, unallocated_amount
+		docstatus, currency, unallocated_amount{cot}
 		from `tabBank Transaction` where docstatus = 1 and deposit > 0
-		and (upper(description) like %(m)s or upper(reference_number) like %(m)s)""",
+		and (upper(description) like %(m)s or upper(reference_number) like %(m)s{dk})""".format(
+			cot=", vgb_ma_sepay" if co_va else "",
+			dk=" or upper(vgb_ma_sepay) like %(m)s" if co_va else ""),
 		{"m": "%" + ma + "%"}, as_dict=True)
 	return [dien_dong(g) for g in ds]
 

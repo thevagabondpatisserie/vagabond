@@ -238,7 +238,7 @@ def _throw(msg, exc=None, **k):
 PE = type("PermissionError", (Exception,), {})
 
 
-def _vao(bang, vai=("Sales User",), mac_dinh="", tkr=None, si=None):
+def _vao(bang, vai=("Sales User",), mac_dinh="", tkr=None, si=None, cht=None):
 	import vagabond as goi
 	from vagabond import so_don
 
@@ -265,6 +265,8 @@ def _vao(bang, vai=("Sales User",), mac_dinh="", tkr=None, si=None):
 		um.patch.object(goi, "banh_si", si_mod, create=True),
 		um.patch.object(goi, "diem_ban", db, create=True),
 	]
+	if cht is not None:
+		va += [um.patch.dict("sys.modules", {"vagabond.don_chat_erp": cht}), um.patch.object(goi, "don_chat_erp", cht, create=True)]
 	return so_don, b, va, PE
 
 
@@ -701,3 +703,66 @@ def _doi_gio_cung_ngay():
 	la("thuần: Van Don không có giờ thì giữ giờ đơn",
 		[x["gio"] for x in t.chot_ngay([{"khoa": "web:1", "ngay": d, "gio": "10:00", "pancake_id": "P"}], {"P": (d, "")}, d, d)],
 		["10:00"])
+
+
+def _cht_gia(tien, hoi):
+	"""don_chat_erp giả: hằng số lấy từ mô đun thật, tom_tat trả theo bảng của ca."""
+	from vagabond import don_chat_erp as that
+
+	def tom_tat(so, khoa=False):
+		hoi.append(so)
+		return tien.get(so)
+	return types.SimpleNamespace(SO=that.SO, PT_TM=that.PT_TM, PT_CK=that.PT_CK, tom_tat=tom_tat)
+
+
+def _bang_cht():
+	from vagabond import don_chat_erp as that
+
+	d5 = _ngay(HOM_NAY, 5)
+	bg = _bang()
+
+	def dht(i, pt, so, ngay=d5):
+		return {"name": "DHT-E%d" % i, "trang_thai": "Đã lên đơn", "tong": 1, "ma_don": "CHT-0000%d" % i, "don_pancake": "",
+			"phieu_dat": so, "hoi_thoai": "HT-E%d" % i, "modified": HOM_NAY + " 09:00:00",
+			"du_lieu": json.dumps({"ngay": ngay, "khung_gio": "9h - 11h", "cua_hang": "TCV", "tai_quay": 1, "ten": "Khách ERP %d" % i,
+				"thanh_toan": pt, "mon": [{"ma": "M1", "ten": "Bánh A", "sl": 1}]})}
+	bg["Vagabond Don Hop Thu"] += [dht(1, "tien_mat", "SO-1"), dht(2, "chuyen_khoan", "SO-2"), dht(3, "chuyen_khoan", "SO-3"),
+		dht(4, "tien_mat", "SO-4"), dht(5, "tien_mat", "SO-5"), dht(6, "tien_mat", "SO-6"), dht(7, "tien_mat", "SO-7", _ngay(HOM_NAY, -1))]
+	bg["Sales Order"] = [{"name": "SO-%d" % i, "per_billed": 100 if i == 5 else 0, "status": "To Deliver and Bill"} for i in range(1, 8)]
+	tm, ck = that.PT_TM, that.PT_CK
+	tien = {
+		"SO-1": {"tong": 400000, "con_lai": 300000, "cach": tm, "huy": 0},
+		"SO-2": {"tong": 500000, "con_lai": 500000, "cach": ck, "huy": 0},
+		"SO-3": {"tong": 350000, "con_lai": 0, "cach": ck, "huy": 0},
+		"SO-4": {"tong": 200000, "con_lai": 200000, "cach": tm, "huy": 1},
+		"SO-5": {"tong": 250000, "con_lai": 250000, "cach": tm, "huy": 0},
+		"SO-7": {"tong": 300000, "con_lai": 300000, "cach": tm, "huy": 0},
+	}
+	return bg, tien
+
+
+@ca("v748 đơn chat lên thẳng ERP (mã CHT, không có Van Don): tiền, đã trả, huỷ, đã giao, cần thu đọc theo phiếu đặt (don_chat_erp.tom_tat)")
+def _don_chat_erp():
+	bg, tien = _bang_cht()
+	hoi = []
+	kq, _ = _chay(bg, cht=_cht_gia(tien, hoi))
+	theo = {r["ma"]: r for r in kq["rows"]}
+	la("tiền mặt đã cọc: thu phần còn lại", (theo["CHT-00001"]["tt"], theo["CHT-00001"]["thu"], theo["CHT-00001"]["tien"]),
+		("cho_giao", 300000, 400000))
+	la("chuyển khoản chưa trả: chờ thanh toán, không thu khi giao", (theo["CHT-00002"]["tt"], theo["CHT-00002"]["thu"]), ("cho_tt", 0))
+	la("chuyển khoản đã trả đủ: chờ giao", (theo["CHT-00003"]["tt"], theo["CHT-00003"]["thu"]), ("cho_giao", 0))
+	la("phiếu đặt huỷ", (theo["CHT-00004"]["tt"], theo["CHT-00004"]["thu"]), ("da_huy", 0))
+	la("phiếu đặt đã ra hoá đơn: đã giao", (theo["CHT-00005"]["tt"], theo["CHT-00005"]["thu"]), ("da_giao", 0))
+	la("không đọc được phiếu: giữ cách cũ (tiền mặt thu tổng của bản nháp)", (theo["CHT-00006"]["tt"], theo["CHT-00006"]["thu"]),
+		("cho_giao", 1))
+	la("qua ngày nhận chưa giao: trễ", theo["CHT-00007"]["tre"], 1)
+	la("đã giao không trễ", theo["CHT-00005"]["tre"], 0)
+	la("mỗi phiếu đọc một lần, chỉ phiếu của đơn chat", sorted(hoi), ["SO-%d" % i for i in range(1, 8)])
+	la("không thành dòng Pancake trùng", len([r for r in kq["rows"] if str(r["ma"]).startswith("CHT-")]), 7)
+	la("điểm, giờ từ bản nháp", (theo["CHT-00001"]["diem"], theo["CHT-00001"]["gio"]), ("TCV", "9h - 11h"))
+	# Đơn chat Pancake cũ (không có phiếu đặt) giữ đường Van Don, không gọi tom_tat.
+	la("đơn Pancake cũ giữ nguyên", theo["91001"]["nguon"], "chat")
+	# Tổng cần thu của ngày chỉ cộng đơn còn thu: 300.000 (SO-1) + 1 (SO-6, bản nháp).
+	la("tổng cần thu ngày", sum(r["thu"] or 0 for r in kq["rows"] if r["ngay"] == _ngay(HOM_NAY, 5) and str(r["ma"]).startswith("CHT-")),
+		300001)
+	la("thuần: None giữ dòng", t.ap_phieu_dat({"thu": 9}, None, False, True), {"thu": 9})

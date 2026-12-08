@@ -1241,6 +1241,8 @@ website_route_rules = list(website_route_rules) + [
 	{"from_route": "/banh-si", "to_route": "web_moi/banh-si"},
 ]
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.banh_si.quet")
+# v747 đơn chat lên thẳng ERP: khớp tiền chuyển khoản mang mã CHT (bộ máy chung ung_truoc_don.khop).
+scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.don_chat_erp.quet")
 # v633: giao dịch thẻ OnePay chưa có kết quả sau 15 phút thì hỏi lại OnePay (QueryDR).
 scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("vagabond.onepay.quet")
 # v638: khách đặt bánh trên web trả ngay. Mỗi 5 phút khớp sao kê cho đơn chọn

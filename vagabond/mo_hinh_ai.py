@@ -95,3 +95,191 @@ def doc_chu(goi):
 	"""THUẦN: ghép các khối chữ của câu trả lời; bỏ khối suy nghĩ và khối khác."""
 	return "\n".join(x.get("text") or "" for x in ((goi or {}).get("content") or [])
 		if isinstance(x, dict) and x.get("type") == "text")
+
+
+# ==================== v746: ô chọn mô hình, tự thay khi bị ngừng ====================
+#
+# Anh Việt 08/12/2026: "Lỡ sonnet 5.5 cũng bị khai tử thì sao? Em làm ô trong
+# cài đặt để anh chọn mô hình được không?". Hai việc:
+# - Màn Cài đặt trợ lý chọn mô hình từ danh sách Anthropic trả về (GET
+#   /v1/models), không gõ tay. Danh sách đó chỉ có mô hình còn phục vụ.
+# - Mô hình đang dùng bị ngừng (404 not_found_error): hệ thống tự gọi lại MỘT
+#   lần bằng bản mới nhất cùng dòng, ghi Error Log và để cảnh báo trên màn
+#   Cài đặt, AI không bị tắt.
+
+API_DS = "https://api.anthropic.com/v1/models"
+# Đọc đủ danh sách (Codex loại 2: không chỉ trang đầu). Mỗi trang 100.
+TRANG = 100
+TRAN_TRANG = 10
+KHOA_CANH_BAO = "vgb_mo_hinh_tu_thay"
+GIU_CANH_BAO = 30 * 86400
+
+_DONG = re.compile(r"^claude-(?:\d+-\d+-|\d+-)?(opus|sonnet|haiku|fable|mythos)\b")
+MO_TA_DONG = {
+	"sonnet": "Cân bằng giữa chất lượng và chi phí.",
+	"opus": "Hiểu sâu, viết kỹ hơn. Chậm hơn và đắt hơn Sonnet.",
+	"haiku": "Nhanh và rẻ nhất. Hợp câu trả lời ngắn, dễ sai ở việc khó.",
+	"fable": "Mạnh nhất, đắt nhất. Chỉ dùng khi bộ phận kỹ thuật dặn.",
+	"mythos": "Chỉ dành cho tổ chức được Anthropic xác minh.",
+}
+THU_TU_DONG = {"sonnet": 0, "opus": 1, "haiku": 2, "fable": 3, "mythos": 4}
+
+
+def dong_cua(mo_hinh):
+	"""THUẦN: dòng mô hình (sonnet, opus, haiku, fable, mythos) hoặc ""."""
+	m = _DONG.match(str(mo_hinh or "").strip().lower())
+	return m.group(1) if m else ""
+
+
+def ten_hien(mo_hinh):
+	"""THUẦN: tên đọc được, ví dụ claude-sonnet-5-5 thành Claude Sonnet 5.5."""
+	m = str(mo_hinh or "").strip()
+	k = re.match(r"^claude-(opus|sonnet|haiku|fable|mythos)-(\d+)(?:-(\d{1,2}))?(?:-\d{8})?$", m.lower())
+	if not k:
+		return m
+	return "Claude %s %s%s" % (k.group(1).capitalize(), k.group(2), ("." + k.group(3)) if k.group(3) else "")
+
+
+def loc_danh_sach(cac_trang):
+	"""THUẦN: gộp các trang /v1/models thành danh sách cho ô chọn.
+
+	Bỏ mô hình không thuộc Claude, mô hình trong DA_NGUNG, mô hình trùng id.
+	Xếp theo dòng (Sonnet, Opus, Haiku...) rồi mới nhất trước."""
+	ra, da = [], set()
+	for trang in cac_trang or []:
+		for x in ((trang or {}).get("data") or []):
+			i = str((x or {}).get("id") or "").strip()
+			d = dong_cua(i)
+			if not i or not d or i in da or i.lower() in DA_NGUNG:
+				continue
+			da.add(i)
+			ra.append({"id": i, "ten": str(x.get("display_name") or "").strip() or ten_hien(i),
+				"mo_ta": MO_TA_DONG.get(d, ""), "dong": d, "tao": str(x.get("created_at") or ""),
+				"mac_dinh": 1 if i == MO_HINH_MAC_DINH else 0})
+	ra.sort(key=lambda r: r["tao"], reverse=True)
+	ra.sort(key=lambda r: THU_TU_DONG.get(r["dong"], 9))
+	return ra
+
+
+def ban_thay_the(mo_hinh, danh_sach):
+	"""THUẦN: mô hình thay cho một tên bị ngừng hoặc không có.
+
+	Ưu tiên: bảng DA_NGUNG, rồi bản mới nhất CÙNG DÒNG còn trong danh sách,
+	rồi mặc định nếu còn trong danh sách, rồi bản Sonnet mới nhất. Danh sách
+	rỗng (không đọc được) thì trả mặc định; khi đó lần gọi lại có thể vẫn hỏng
+	và người gọi nhận lỗi gốc."""
+	cu = str(mo_hinh or "").strip().lower()
+	co = [r for r in (danh_sach or []) if r.get("id") and r["id"].lower() != cu]
+	ids = [r["id"] for r in co]
+	if cu in DA_NGUNG and (not ids or DA_NGUNG[cu] in ids):
+		return DA_NGUNG[cu]
+	d = dong_cua(cu)
+	cung = sorted([r for r in co if r.get("dong") == d], key=lambda r: r.get("tao") or "", reverse=True)
+	if d and cung:
+		return cung[0]["id"]
+	if not ids:
+		return MO_HINH_MAC_DINH
+	if MO_HINH_MAC_DINH in ids:
+		return MO_HINH_MAC_DINH
+	son = sorted([r for r in co if r.get("dong") == "sonnet"], key=lambda r: r.get("tao") or "", reverse=True)
+	return (son or co)[0]["id"]
+
+
+def khong_co_mo_hinh(ma, than):
+	"""THUẦN: lỗi trả về có phải "không có mô hình này" (bị ngừng, gõ sai) không."""
+	try:
+		ma = int(ma)
+	except Exception:
+		ma = 0
+	loi = (than or {}).get("error") if isinstance(than, dict) else None
+	kieu = (loi or {}).get("type") if isinstance(loi, dict) else ""
+	chu = str((loi or {}).get("message") or "").lower() if isinstance(loi, dict) else str(than or "").lower()
+	return ma == 404 and (kieu == "not_found_error" or "model" in chu) and "model" in chu
+
+
+def lay_danh_sach(rq, khoa, cho=15):
+	"""Đọc mọi trang /v1/models. Trả (danh sách đã lọc, câu lỗi hoặc "")."""
+	cac_trang, sau = [], None
+	for _ in range(TRAN_TRANG):
+		tham = {"limit": TRANG}
+		if sau:
+			tham["after_id"] = sau
+		r = rq.get(API_DS, params=tham, headers={"x-api-key": khoa, "anthropic-version": "2023-06-01"}, timeout=cho)
+		if r.status_code >= 400:
+			try:
+				than = r.json()
+			except Exception:
+				than = (r.text or "")[:500]
+			from vagabond import tro_ly_loi
+			return loc_danh_sach(cac_trang), tro_ly_loi.loi_mo_hinh(r.status_code, than)
+		j = r.json() or {}
+		cac_trang.append(j)
+		if not j.get("has_more") or not j.get("last_id"):
+			break
+		sau = j.get("last_id")
+	return loc_danh_sach(cac_trang), ""
+
+
+def goi(rq, khoa, mo_hinh, dung_than, cho, api="https://api.anthropic.com/v1/messages"):
+	"""Gọi /v1/messages. Mô hình không có (bị ngừng) thì tự gọi lại MỘT lần bằng
+	bản thay thế, ghi cảnh báo. Trả (phản hồi, tên mô hình thật đã dùng).
+
+	dung_than(ten_mo_hinh) dựng thân yêu cầu cho đúng tên đó (đời mới, đời cũ
+	khác nhau). Lỗi mạng để người gọi tự bắt như trước."""
+	tieu_de = {"x-api-key": khoa, "anthropic-version": "2023-06-01", "content-type": "application/json"}
+	# Đã biết tên này bị ngừng (cảnh báo còn hạn): gọi thẳng bản thay thế, khỏi
+	# mất một lượt 404 ở mọi câu hỏi cho tới khi người quản lý chọn lại.
+	da_thay = doc_canh_bao()
+	if da_thay and da_thay.get("cu") == mo_hinh and da_thay.get("moi"):
+		mo_hinh = da_thay["moi"]
+	r = rq.post(api, headers=tieu_de, data=_json(dung_than(mo_hinh)), timeout=cho)
+	if r.status_code != 404:
+		return r, mo_hinh
+	try:
+		than = r.json()
+	except Exception:
+		than = r.text
+	if not khong_co_mo_hinh(r.status_code, than):
+		return r, mo_hinh
+	try:
+		ds, _loi = lay_danh_sach(rq, khoa)
+	except Exception:
+		ds = []
+	moi = ban_thay_the(mo_hinh, ds)
+	r2 = rq.post(api, headers=tieu_de, data=_json(dung_than(moi)), timeout=cho)
+	if r2.status_code < 400:
+		_ghi_canh_bao(mo_hinh, moi)
+		return r2, moi
+	return r, mo_hinh
+
+
+def _json(v):
+	import json
+	return json.dumps(v)
+
+
+def _ghi_canh_bao(cu, moi):
+	"""Ghi Error Log và cảnh báo cho màn Cài đặt trợ lý. Hỏng thì bỏ qua."""
+	try:
+		import frappe
+		frappe.cache().set_value(KHOA_CANH_BAO, {"cu": cu, "moi": moi}, expires_in_sec=GIU_CANH_BAO)
+		frappe.log_error("Mô hình %s không còn, hệ thống tự dùng %s." % (cu, moi), "mo_hinh_ai: tu doi mo hinh")
+	except Exception:
+		pass
+
+
+def doc_canh_bao():
+	try:
+		import frappe
+		v = frappe.cache().get_value(KHOA_CANH_BAO)
+		return v if isinstance(v, dict) and v.get("cu") else None
+	except Exception:
+		return None
+
+
+def xoa_canh_bao():
+	try:
+		import frappe
+		frappe.cache().delete_value(KHOA_CANH_BAO)
+	except Exception:
+		pass

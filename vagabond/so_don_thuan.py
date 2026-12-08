@@ -265,13 +265,39 @@ def gop_van_don(rows, ds_vd):
 	return ra
 
 
+def ap_phieu_dat(r, tien, da_giao, tien_mat):
+	"""Đơn chat lên thẳng ERP (v747, mã CHT) không có Van Don: tổng, còn phải thu
+	và huỷ đọc từ phiếu đặt qua don_chat_erp.tom_tat (MỘT nguồn tiền của đơn chat
+	ERP); da_giao khi phiếu đặt đã ra hoá đơn. THUẦN.
+
+	tien: kết quả tom_tat (None là không đọc được phiếu: giữ dòng như cũ).
+	Tiền mặt: quầy thu phần còn lại khi trao bánh. Chuyển khoản còn thiếu là chờ
+	thanh toán, không thu khi giao."""
+	if not tien:
+		return r
+	con = max(0, int(round(float(tien.get("con_lai") or 0))))
+	if tien.get("tong") is not None:
+		r["tien"] = tien.get("tong")
+	r["thu"] = con if tien_mat else 0
+	if tien.get("huy"):
+		r["_erp_tt"] = "da_huy"
+	elif da_giao:
+		r["_erp_tt"] = "da_giao"
+	else:
+		r["_erp_tt"] = "cho_giao" if tien_mat or con <= 0 else "cho_tt"
+	return r
+
+
 def chot_tt(r):
 	"""Tính lại trạng thái dòng chat/web sau khi gộp Van Don, rồi bỏ khoá phụ.
 
-	Đơn chat chưa có cách biết khách đã chuyển khoản ngoài Van Don: khi đã có
-	Van Don mà tiền thu hộ về 0 là khách đã trả."""
+	Đơn chat lên thẳng ERP (mã CHT) theo phiếu đặt (ap_phieu_dat). Đơn chat qua
+	Pancake chỉ biết khách đã chuyển khoản qua Van Don: đã có Van Don mà tiền thu
+	hộ về 0 là khách đã trả."""
 	vd_tt = r.get("_vd_tt") or ""
-	if r.get("nguon") == "chat" and "_d_tt" in r:
+	if r.get("nguon") == "chat" and r.get("_erp_tt"):
+		r["tt"] = r["_erp_tt"]
+	elif r.get("nguon") == "chat" and "_d_tt" in r:
 		cod = r.get("_vd_cod")
 		da_tra = bool(r.get("vd")) and cod is not None and float(cod or 0) <= 0
 		r["tt"] = tt_chat(r.get("_d_tt"), r.get("_pt"), da_tra, vd_tt)

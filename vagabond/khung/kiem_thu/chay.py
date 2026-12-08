@@ -227,6 +227,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_hop_thu_729,
 	# v745 Quản lý đơn hàng đặt trước (anh Việt 08/12/2026).
 	thu_so_don_745,
+	# v747 đơn chat lên thẳng ERP, phiếu đặt mã CHT (anh Việt duyệt 08/12/2026).
+	thu_don_chat_erp_747,
 	thu_tang_qua_v714,
 	thu_tim_cai_dat_721,
 	thu_diem_ban_631,
@@ -424,6 +426,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_moi_nhan_vien_741,
 	# v745 tên mô hình AI một nguồn; Sonnet 4.5 đã ngừng (anh Việt 08/12/2026, Hồ sơ ứng viên).
 	thu_mo_hinh_ai_745,
+	# v746 ô chọn mô hình AI, tự thay khi mô hình bị ngừng (anh Việt 08/12/2026).
+	thu_chon_mo_hinh_746,
 )
 
 

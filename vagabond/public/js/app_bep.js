@@ -28546,7 +28546,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '746';
+var APPVER = '748';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -55706,7 +55706,7 @@ function tlcVe() {
         '<div style="font-size:12px;color:#6b7280;line-height:1.6;margin-top:3px">' +
         'Lấy khoá trong trang quản trị tài khoản Anthropic rồi dán vào ô dưới.</div>') +
     '<input class="tin" id="tlcKhoa" type="password" autocomplete="new-password" ' +
-    'placeholder="' + (d.co_khoa ? 'Để trống là giữ nguyên khoá cũ' : 'Dán khoá API vào đây') + '" ' +
+    'value="' + h(d.nhapKhoa || '') + '" placeholder="' + (d.co_khoa ? 'Để trống là giữ nguyên khoá cũ' : 'Dán khoá API vào đây') + '" ' +
     'style="width:100%;margin-top:9px"></div>';
 
   html += '<div class="sec">Hạn mức dùng</div><div class="card" style="padding:12px 14px">' +
@@ -55722,10 +55722,24 @@ function tlcVe() {
     (d.bao_loi_thang_nay ? ' Có ' + num(d.bao_loi_thang_nay) + ' câu bị báo là chưa hữu ích.' : '') +
     '</div></div>';
 
-  html += '<div class="sec">Mô hình</div><div class="card" style="padding:12px 14px">' +
-    '<input class="tin" id="tlcMoHinh" value="' + h(d.mo_hinh || '') + '" placeholder="' + h(d.mo_hinh_mac_dinh) + '" style="width:100%">' +
-    '<div style="font-size:11.5px;color:#98a2b3;margin-top:7px;line-height:1.6">' +
-    'Để trống thì dùng ' + h(d.mo_hinh_mac_dinh) + '. Chỉ đổi khi bộ phận kỹ thuật dặn.</div></div>';
+  /* v746 (anh Việt 08/12/2026): chọn mô hình từ danh sách Anthropic, không gõ tay; một ô chung cho mọi việc dùng AI.
+     Luật 2b.17 (Codex #684): thẻ bấm đứng trước; cảnh báo chỉ một dòng ngắn trong thẻ, giải thích thu vào "Xem thêm". */
+  var mh = d.mo_hinh || '', cb = (d.mo_hinh_canh_bao && !tlcD.doiMh) ? d.mo_hinh_canh_bao : null;
+  html += '<div class="sec">Mô hình AI</div>' +
+    '<div class="card" id="tlcMhThe" style="padding:6px 14px 4px">' +
+    '<div role="button" tabindex="0" data-phim="1" data-tlcmh="1" style="display:flex;align-items:center;gap:10px;min-height:56px;cursor:pointer">' +
+    '<span style="flex:1;min-width:0"><b style="font-size:15px;color:#111827">' + h(mh ? (d.mo_hinh_ten || mh) : 'Theo hệ thống') + '</b>' +
+    (cb
+      ? '<div id="tlcMhCanh" style="font-size:13px;color:#b45309;margin-top:2px;line-height:1.5">⚠️ Bản này đã ngừng, đang tạm dùng ' + h(cb.moi) + '.</div>'
+      : '<div style="font-size:13px;color:#6b7280;margin-top:2px;line-height:1.5">' +
+        h((mh ? 'Chọn riêng.' : 'Đang dùng ' + (d.mo_hinh_mac_dinh_ten || d.mo_hinh_mac_dinh) + '.') + (tlcD.doiMh ? ' Chưa lưu.' : '')) + '</div>') +
+    '</span><span aria-hidden="true" style="color:#98a2b3;font-size:22px">›</span></div>' +
+    '<details style="border-top:1px solid #f0f2f5;font-size:13px;color:#6b7280;line-height:1.6">' +
+    '<summary style="min-height:44px;display:flex;align-items:center;cursor:pointer">Xem thêm</summary>' +
+    '<div style="padding:0 0 10px">' +
+    (cb ? h(cb.cu) + ' đã bị Anthropic ngừng nên hệ thống tự chuyển sang ' + h(cb.moi) + '. Chạm thẻ trên, chọn lại mô hình rồi bấm Lưu cấu hình để tắt cảnh báo.<br>' : '') +
+    'Áp chung cho trợ lý hướng dẫn, đọc hồ sơ ứng viên, AI soạn chữ bài đăng và trợ lý trả lời khách. ' +
+    'Mô hình đang dùng bị ngừng thì hệ thống tự chuyển sang bản mới nhất cùng dòng và báo ở thẻ này.</div></details></div>';
 
   html += '<div class="sec">Ai được hỏi</div>' +
     '<div class="card" style="padding:12px 14px;font-size:13px;color:#374151;line-height:1.7">' +
@@ -55738,9 +55752,43 @@ function tlcVe() {
 
   b.onclick = function (e) {
     var t = e.target.closest('[data-tlcbat]');
-    if (t) { tlcD.bat = tlcD.bat ? 0 : 1; return tlcVe(); }
+    if (t) { tlcGiuO(); tlcD.bat = tlcD.bat ? 0 : 1; return tlcVe(); }
+    if (e.target.closest('[data-tlcmh]')) return tlcChonMh();
   };
   document.getElementById('tlcLuu').onclick = tlcLuu;
+}
+
+/* v746 (Codex #684, loại 8): vẽ lại màn thì đọc các ô đang gõ dở vào tlcD trước, kẻo khoá mới và hạn mức
+   vừa sửa bị trả về giá trị cũ rồi bấm Lưu thì mất. Lưu xong tlcD lấy lại từ máy chủ nên nhapKhoa tự hết. */
+function tlcGiuO() {
+  var k = document.getElementById('tlcKhoa'), n = document.getElementById('tlcNgay'), t = document.getElementById('tlcThang');
+  if (k) tlcD.nhapKhoa = k.value;
+  if (n && n.value !== '') tlcD.luot_ngay = n.value;
+  if (t && t.value !== '') tlcD.luot_thang = t.value;
+}
+
+/* v746: mở danh sách mô hình đọc thẳng từ Anthropic (chỉ có bản còn phục vụ). */
+async function tlcChonMh() {
+  var kq = null;
+  busy(true);
+  try { kq = await api('vagabond.tro_ly.danh_sach_mo_hinh', {}); }
+  catch (e) { busy(false); return baoTin((e && e.message) || 'Không đọc được danh sách mô hình. Thử lại sau ít phút.'); }
+  busy(false);
+  var ds = (kq && kq.ds) || [];
+  if (!ds.length) return baoTin((kq && kq.loi) || 'Anthropic chưa trả về mô hình nào cho khoá này. Kiểm tra khoá API rồi thử lại.');
+  var items = [{ value: '', label: 'Theo hệ thống (' + (tlcD.mo_hinh_mac_dinh_ten || tlcD.mo_hinh_mac_dinh) + ')',
+    phu: 'Khuyên dùng. Hệ thống tự đổi sang bản mới khi bản đang dùng bị ngừng.' }];
+  ds.forEach(function (x) {
+    items.push({ value: x.id, label: x.ten + (x.mac_dinh ? ' (mặc định)' : ''), phu: x.mo_ta, tim: x.id });
+  });
+  sheet('Chọn mô hình AI', items, tlcD.mo_hinh || '', function (it) {
+    if ((it.value || '') === (tlcD.mo_hinh || '')) return;
+    tlcD.mo_hinh = it.value || '';
+    tlcD.mo_hinh_ten = it.value ? it.label.replace(/ \(mặc định\)$/, '') : '';
+    tlcD.doiMh = 1;
+    tlcGiuO();
+    tlcVe();
+  }, items.length > 8);
 }
 
 async function tlcLuu() {
@@ -55750,7 +55798,8 @@ async function tlcLuu() {
     tlcD = await api('vagabond.tro_ly.luu_cai_dat', {
       bat: tlcD.bat ? 1 : 0,
       khoa: khoa,
-      mo_hinh: (document.getElementById('tlcMoHinh') || {}).value || '',
+      /* Trống là giữ nguyên; 'theo_he_thong' là bỏ mô hình riêng (tro_ly.MO_HINH_THEO_HE_THONG). */
+      mo_hinh: tlcD.doiMh ? (tlcD.mo_hinh || 'theo_he_thong') : '',
       luot_ngay: (document.getElementById('tlcNgay') || {}).value || 0,
       luot_thang: (document.getElementById('tlcThang') || {}).value || 0
     });
@@ -86826,7 +86875,9 @@ async function htkGuiQr(don, xong) {
   busy(true);
   try {
     var r = await api(HTK_D + 'gui_qr', { ma: don.name, khoa_gui: 'qr:' + don.name + ':' + (don.hkKhoa || (don.hkKhoa = htkKhoa())) });
-    toast(r.lech ? 'Đã gửi mã QR. Số tiền trên mã lệch đơn ' + money(r.lech) + ' đ, kiểm lại đơn trên Pancake.' : 'Đã gửi mã QR cho khách.', 4000);
+    /* v747: đơn ERP (phieu_dat) có mã QR bằng phần còn phải thu, lệch là khách đã chuyển một phần. */
+    toast(!r.lech ? 'Đã gửi mã QR cho khách.' : don.phieu_dat ? 'Đã gửi mã QR phần còn phải thu ' + money(r.so_tien) + ' đ.' :
+      'Đã gửi mã QR. Số tiền trên mã lệch đơn ' + money(r.lech) + ' đ, kiểm lại đơn trên Pancake.', 4000);
     if (xong) xong();
   } catch (e) { toast(htkLoi(e), 5000); }
   busy(false);
@@ -87118,7 +87169,7 @@ function htkVeDon(kb, ht, S2, o) {
     html += '<div class="card"><div class="hk-tb"><b>Bản nháp đang gửi sang Pancake.</b> Bấm Kiểm lại đơn: hệ thống tìm đơn trên Pancake trước, không tạo đơn thứ hai.</div></div>';
   }
   (d.da_len || []).forEach(function (dl) {
-    html += '<div class="card"><div class="hk-g"><div class="hk-am">' + htkIc('receipt', 22) + '</div><div class="g"><b>Đơn ' + h(dl.ma_don) + ' · ' + money(dl.tong) + ' đ</b><span>Đã lên Pancake ' + h(htkGio(dl.gui_luc)) +
+    html += '<div class="card"><div class="hk-g"><div class="hk-am">' + htkIc('receipt', 22) + '</div><div class="g"><b>Đơn ' + h(dl.ma_don) + ' · ' + money(dl.tong) + ' đ</b><span>' + (dl.phieu_dat ? 'Đã lên ERP ' : 'Đã lên Pancake ') + h(htkGio(dl.gui_luc)) +
       (dl.link_tt ? ' · đã gửi mã QR' : '') + '</span></div><button class="hk-nb" data-qr="' + h(dl.name) + '">' + htkIc('scan', 16) + (dl.link_tt ? 'Gửi lại QR' : 'Gửi QR') + '</button></div></div>';
   });
   html += '<div class="sec">Khách hàng</div><div class="card">' +
@@ -87171,7 +87222,7 @@ function htkVeDon(kb, ht, S2, o) {
     o1('loi_chuc', 'Lời chúc in trên cờ', p.loi_chuc) + o1('ghi_chu', 'Ghi chú nội bộ', p.ghi_chu) +
     '<div class="hk-wrap">' + ['Quà tặng', 'Khách quen', 'Giao gấp'].concat((p.the || []).filter(function (t) { return ['Quà tặng', 'Khách quen', 'Giao gấp'].indexOf(t) < 0; })).map(function (t) {
       return '<button class="chip' + ((p.the || []).indexOf(t) >= 0 ? ' on' : '') + '" data-the="' + h(t) + '">' + htkIc('tag', 14) + h(t) + '</button>';
-    }).join('') + '<button class="chip" data-themthe>' + htkIc('plus', 14) + 'Thêm thẻ</button></div><div class="hk-nh">Thẻ ghi vào ghi chú đơn trên Pancake.</div></div>';
+    }).join('') + '<button class="chip" data-themthe>' + htkIc('plus', 14) + 'Thêm thẻ</button></div><div class="hk-nh">' + (d.erp ? 'Thẻ ghi vào ghi chú phiếu đặt ERP.' : 'Thẻ ghi vào ghi chú đơn trên Pancake.') + '</div></div>';
   html += '<div class="card hk-tongw"></div>';
   kb.innerHTML = html;
   htkVeTong(kb, S2);
@@ -87587,7 +87638,7 @@ function htkVeCaiDat(el, c) {
           gio_tu: c.gio_tu, gio_den: c.gio_den, cau_hen: c.cau_hen, so_tay: c.so_tay }) });
         /* Công tắc, khoá ở mục Kết nối kênh lưu bằng nút riêng: chưa lưu thì giữ trên màn và nhắc. */
         var kn = c.ket_noi, doi = kn && kn.sua && htkKnDoi(el, kn);
-        if (doi && r.ket_noi) { r.ket_noi.bat = kn.bat; r.ket_noi.kenh = kn.kenh; r.ket_noi.nhap = kn.nhap; r.ket_noi.doi = 1; }
+        if (doi && r.ket_noi) { r.ket_noi.bat = kn.bat; r.ket_noi.len_don_erp = kn.len_don_erp; r.ket_noi.kenh = kn.kenh; r.ket_noi.nhap = kn.nhap; r.ket_noi.doi = 1; }
         toast(doi ? 'Đã lưu cài đặt trợ lý. Mục Kết nối kênh chưa lưu: bấm Lưu kết nối.' : 'Đã lưu cài đặt trợ lý.', doi ? 8000 : undefined);
         htkVeCaiDat(el, r);
       } catch (e) { toast(htkLoi(e), 5000); }
@@ -87621,6 +87672,9 @@ function htkKetNoiHtml(c, dang) {
   if (!sua) html += '<div class="hk-tb">Chỉ quản trị hệ thống bật kênh và khai khoá. Bạn đang xem tình trạng.</div>';
   html += '<div class="hk-g"><div class="g"><b>Bật Chat tư vấn khách</b><span>' + (kn.bat ? 'Đang bật: hệ thống ghi tin mới của các kênh đang nhận' : 'Đang tắt: hệ thống không ghi tin mới từ kênh nào') + '</span></div>' +
     '<button class="hk-ct' + (kn.bat ? ' on' : '') + '" role="switch" aria-checked="' + (kn.bat ? 'true' : 'false') + '" aria-label="Bật Chat tư vấn khách" data-kn="bat"' + dis + '><i></i></button></div>';
+  /* v747 (anh Việt 08/12): đơn ở thẻ Tạo đơn lên thẳng ERP thay cho Pancake. */
+  html += '<div class="hk-g"><div class="g"><b>Lên đơn chat vào ERP</b><span>' + (kn.len_don_erp ? 'Đang bật: Tạo đơn lập phiếu đặt ERP mã CHT, mã QR tài khoản ảo riêng của đơn, kế toán ghi sổ phiếu thu' : 'Đang tắt: Tạo đơn vẫn gửi đơn sang Pancake') + '</span></div>' +
+    '<button class="hk-ct' + (kn.len_don_erp ? ' on' : '') + '" role="switch" aria-checked="' + (kn.len_don_erp ? 'true' : 'false') + '" aria-label="Lên đơn chat vào ERP" data-kn="len_don_erp"' + dis + '><i></i></button></div>';
   html += kn.kenh.map(function (k) {
     return '<div class="hk-g"><div class="hk-am" style="background:transparent">' + htkLogo(k.ma, 28) + '</div><div class="g"><b>' + h(k.ten) + '</b><span>' + htkKnTt(kn, k) + '</span></div>' +
       '<div class="hk-sw"><button class="hk-ct' + (k.nhan ? ' on' : '') + '" role="switch" aria-checked="' + (k.nhan ? 'true' : 'false') + '" aria-label="Nhận tin ' + h(k.ten) + '" data-kn="' + k.o_nhan + '"' + dis + '><i></i></button><span>Nhận</span></div>' +
@@ -87662,6 +87716,7 @@ function htkKetNoiGan(el, c) {
       if (el.hkKnLuu) return;
       var o = b.dataset.kn;
       if (o === 'bat') kn.bat = kn.bat ? 0 : 1;
+      else if (o === 'len_don_erp') kn.len_don_erp = kn.len_don_erp ? 0 : 1;
       else kn.kenh.forEach(function (k) { if (k.o_nhan === o) k.nhan = k.nhan ? 0 : 1; if (k.o_gui === o) k.gui = k.gui ? 0 : 1; });
       kn.doi = 1;
       htkKnGiu(el, kn);
@@ -87674,7 +87729,7 @@ function htkKetNoiGan(el, c) {
   if (luu) luu.onclick = async function () {
     if (el.hkKnLuu) return;
     htkKnGiu(el, kn);
-    var goi = { bat: kn.bat };
+    var goi = { bat: kn.bat, len_don_erp: kn.len_don_erp ? 1 : 0 };
     kn.kenh.forEach(function (k) { goi[k.o_nhan] = k.nhan; goi[k.o_gui] = k.gui; });
     HTK_KN_KHOA.forEach(function (x) { var v = (kn.nhap[x.o] || '').trim(); if (v) goi[x.o] = v; });
     el.hkKnLuu = 1;

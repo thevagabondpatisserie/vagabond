@@ -12,7 +12,7 @@
 import json
 
 import frappe
-from frappe.utils import add_days, nowdate
+from frappe.utils import add_days, flt, nowdate
 
 from vagabond import so_don_thuan as t
 
@@ -86,7 +86,7 @@ def _doc_chat(tu, den, ds_diem, pids=None):
 		loc["don_pancake"] = ["in", list(pids)]
 	ra = []
 	for d in frappe.get_all(DT, filters=loc,
-			fields=["name", "trang_thai", "tong", "ma_don", "don_pancake", "du_lieu", "hoi_thoai"], limit_page_length=0):
+			fields=["name", "trang_thai", "tong", "ma_don", "don_pancake", "du_lieu", "hoi_thoai", "phieu_dat"], limit_page_length=0):
 		try:
 			p = json.loads(d.du_lieu or "{}")
 		except ValueError:
@@ -101,7 +101,26 @@ def _doc_chat(tu, den, ds_diem, pids=None):
 			ghi_chu=p.get("ghi_chu"), thu=d.tong if p.get("thanh_toan") == "tien_mat" else 0,
 			loi_chuc=p.get("loi_chuc"), sales=p.get("sales"))
 		r.update({"_d_tt": d.trang_thai, "_pt": p.get("thanh_toan") or ""})
+		if d.get("phieu_dat"):
+			r["_so"] = d.phieu_dat
 		ra.append(r)
+	return _ap_phieu_dat(ra)
+
+
+def _ap_phieu_dat(ra):
+	"""Dòng chat lên thẳng ERP (mã CHT): tiền, trạng thái theo phiếu đặt."""
+	ds = sorted({r["_so"] for r in ra if r.get("_so")})
+	if not ds:
+		return ra
+	from vagabond import don_chat_erp
+
+	giao = {s.name: flt(s.per_billed) >= 100 or s.status == "Completed" for s in frappe.get_all(don_chat_erp.SO,
+		filters={"name": ["in", ds]}, fields=["name", "per_billed", "status"], limit_page_length=0)}
+	for r in ra:
+		so = r.pop("_so", None)
+		if so:
+			tien = don_chat_erp.tom_tat(so)
+			t.ap_phieu_dat(r, tien, giao.get(so, False), bool(tien) and tien.get("cach") == don_chat_erp.PT_TM)
 	return ra
 
 

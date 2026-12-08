@@ -2393,6 +2393,38 @@ Lên đơn trong hội thoại: đơn vào Pancake POS như đơn tạo tay, r�
 - Bấm Tạo đơn hai lần không ra hai đơn.
 - Đổi điểm Club chưa có ở màn này: đổi trên Pancake như cũ.
 
+## Chat tư vấn khách: lên đơn thẳng vào ERP, mã đơn CHT
+Từ khoá: lên đơn ERP, không qua Pancake, phiếu đặt, mã CHT, tài khoản ảo, mã QR, khớp tiền SePay, phiếu thu chờ ghi sổ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách, thẻ Tạo đơn | [[Tạo đơn]], [[Gửi QR]] |
+| Quản trị hệ thống | Chat tư vấn khách, bánh răng, mục Kết nối kênh | [[Lưu kết nối]] |
+
+Công tắc Lên đơn chat vào ERP bật thì nút Tạo đơn lập phiếu đặt trong ERP (mã CHT), không gửi sang Pancake.
+
+**Các bước**
+1. Quản trị hệ thống bật Lên đơn chat vào ERP, bấm [[Lưu kết nối]].
+2. Sales điền thẻ Tạo đơn, chọn Chuyển khoản QR hoặc Tiền mặt, bấm [[Tạo đơn]]. Đơn hiện "Đã lên ERP" kèm mã CHT.
+3. Chuyển khoản: bấm [[Gửi QR]]. Máy xin SePay một tài khoản ảo riêng cho đơn, đúng số tiền, hạn 3 ngày. Khách nhận link mở mã QR.
+4. Tiền về tài khoản ảo: mỗi 5 phút máy lập phiếu thu chờ kế toán ghi sổ, ghi một dòng nội bộ vào hội thoại.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Thẻ qua link chưa mở cho đơn lên thẳng ERP | Chọn Chuyển khoản QR hoặc Tiền mặt |
+| Chưa khai tài khoản ảo theo đơn | Báo quản trị hệ thống |
+| Ngân hàng Shinhan chưa trả lời | Chờ vài phút, bấm [[Gửi QR]] lại |
+
+**Hạch toán**
+| Nợ | Có | Khi nào |
+|---|---|---|
+| Không có bút toán | | Khi bấm Tạo đơn |
+| Tiền gửi ngân hàng | Phải thu khách (ứng trước) | Kế toán ghi sổ phiếu thu |
+
+**Lưu ý**
+- Tài khoản ảo chỉ nhận đúng số tiền của đơn. Khách sửa nội dung chuyển khoản vẫn khớp đúng đơn.
+
 ## Chat tư vấn khách: bật kênh và chọn cách trợ lý trả lời
 Từ khoá: cài đặt chat tư vấn khách, bật kênh, webhook Meta, trợ lý AI, chế độ trợ lý, giờ làm việc, câu hẹn ngoài giờ, sổ tay Sales, câu mẫu
 

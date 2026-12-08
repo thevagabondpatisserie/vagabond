@@ -302,6 +302,10 @@ def xem(m=None):
 	c = cfg()
 	q = _doc_qr(d.get("qr_text") or "")
 	stk = d.get("stk_ao") or q.get("stk") or ""
+	# v747 đơn chat lên thẳng ERP: mã QR vào tài khoản công ty (không phải tài
+	# khoản ảo Pancake), tên ngân hàng và chủ tài khoản ghi ngay trên yêu cầu.
+	rieng = frappe.db.get_value("Vagabond Yeu Cau TT", d["name"], ["vgb_ngan_hang", "vgb_chu_tk"], as_dict=True) \
+		if frappe.db.has_column("Vagabond Yeu Cau TT", "vgb_ngan_hang") else None
 	return {
 		"ok": 1,
 		"ma_don": d["ma_don"],
@@ -313,9 +317,9 @@ def xem(m=None):
 		"noi_dung_ck": d["noi_dung_ck"],
 		"tinh_trang": d["tinh_trang"],
 		"ngan_hang": {
-			"ten": (c.get("ngan_hang_hien_thi") or "").strip(),
+			"ten": ((rieng or {}).get("vgb_ngan_hang") or c.get("ngan_hang_hien_thi") or "").strip(),
 			"stk": stk,
-			"chu_tk": (c.get("ngan_hang_ten") or "").strip(),
+			"chu_tk": ((rieng or {}).get("vgb_chu_tk") or c.get("ngan_hang_ten") or "").strip(),
 		},
 		"qr_text": d.get("qr_text") or "",
 	}
