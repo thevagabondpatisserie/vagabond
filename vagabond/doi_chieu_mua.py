@@ -901,7 +901,34 @@ def chia_luong_vao_phieu(can, ds):
 # cùng đơn vị và hệ số, cùng kho, cùng tài khoản, cùng mẫu thuế. Khác một ô
 # là hai dòng mang hai nghĩa kế toán khác nhau, gộp là sai sổ.
 _O_GOP = ("item_code", "uom", "warehouse", "expense_account", "item_tax_template",
-	"cost_center", "project")
+	"cost_center", "project", "vgb_dvt_ncc")
+
+# Dòng mang một trong các ô liên kết này là dòng có NGUỒN riêng (đơn mua,
+# đơn bán, đề nghị mua, tài sản, lô, chi phí phân kỳ). Gộp là xoá liên kết
+# của dòng bị bỏ (Codex #679: hai dòng nối PO-A và PO-B thành hai dòng PO-A,
+# `mua_hang.xem_po` mất hoá đơn của PO-B). Dòng như vậy KHÔNG gộp.
+_O_NGUON = ("purchase_order", "po_detail", "sales_order", "so_detail",
+	"material_request", "material_request_item", "purchase_receipt", "pr_detail",
+	"asset_location", "is_fixed_asset", "batch_no", "serial_no",
+	"serial_and_batch_bundle", "enable_deferred_expense", "wip_composite_asset")
+
+
+def gop_duoc_dong(d):
+	"""Dòng được phép vào phép gộp hay không. THUẦN.
+
+	Gộp là bỏ hẳn các dòng sau, nên mọi trạng thái RIÊNG của dòng bị bỏ đều
+	mất theo. Hai loại trạng thái không được mất:
+	  * liên kết nguồn (`_O_NGUON`);
+	  * dấu Món máy đoán chưa chốt (`vgb_mon_may_doan`, hoặc lời đoán cũ
+	    nằm trong mô tả): đó là hàng rào chặn ghi sổ của
+	    `dvt_mua.chan_ghi_so_may_doan` (Codex #679: gộp làm mất dấu của
+	    dòng 2, Nối phiếu vô tình bỏ qua bước chốt Món và quy đổi).
+	"""
+	if not (d.get("item_code") or "").strip():
+		return False
+	if any(d.get(o) for o in _O_NGUON):
+		return False
+	return not dvt_mua.dong_may_doan_chua_chot([d])
 
 
 def khoa_gop_dong(d):
@@ -949,7 +976,7 @@ def gop_dong_cung_ma(dong, dp):
 	nhom = {}
 	thu_tu = []
 	for d in dong:
-		if not (d.get("item_code") or "").strip():
+		if not gop_duoc_dong(d):
 			continue
 		k = khoa_gop_dong(d)
 		if k not in nhom:
@@ -1147,7 +1174,7 @@ def _gop_truoc_khi_noi(doc, kho):
 	cho = [d for d in doc.items if not (d.get("purchase_receipt") or "").strip()]
 	dem = {}
 	for d in cho:
-		if (d.get("item_code") or "").strip():
+		if gop_duoc_dong(d):
 			k = khoa_gop_dong(d)
 			dem[k] = dem.get(k, 0) + 1
 	if not any(n > 1 for n in dem.values()):

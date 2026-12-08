@@ -186,3 +186,38 @@ def _nhan_loi():
 	dung("bản tiếng Anh", dc.la_loi_trung_dong("Duplicate row 2 with same Purchase Receipt Item"))
 	dung("bản dịch trên site", dc.la_loi_trung_dong("Dòng trùng 2 với cùng Purchase Receipt Item"))
 	dung("đơn đặt hàng thì không", not dc.la_loi_trung_dong("Duplicate row 2 with same Purchase Order"))
+
+
+@ca("v742 Codex #679 P1: dòng Món máy đoán chưa chốt không bị gộp mất dấu chặn ghi sổ")
+def _giu_dau_may_doan():
+	from vagabond import dvt_mua
+	t = To(name="PI", items=[_dong(3), _dong(7, ten="B", vgb_mon_may_doan="CAPHE")])
+	t.set("items", t.items)
+	truoc = dvt_mua.dong_may_doan_chua_chot(t.items)
+	la("trước khi nối: dòng 2 chờ chốt", [i for i, _ in truoc], [2])
+	with _gia_lap(_phieu(10)):
+		ra = dc._noi(t, ["P0"], True)
+	la("không gộp", ra["da_gop"], [])
+	la("dấu chờ chốt còn nguyên sau khi nối", [m for _, m in dvt_mua.dong_may_doan_chua_chot(t.items)], ["CAPHE"])
+	dung("không trùng", _khong_trung(t))
+	# Lời đoán kiểu cũ nằm trong mô tả, dòng chưa có mã thì đã không vào nhóm;
+	# dòng có cờ trên ô riêng là đường chính, chốt ở trên.
+	dung("dòng chờ chốt không được gộp", not dc.gop_duoc_dong(_dong(7, vgb_mon_may_doan="CAPHE")))
+
+
+@ca("v742 Codex #679 P2: dòng nối hai đơn mua khác nhau giữ riêng, không chuyển liên kết PO")
+def _giu_lien_ket_po():
+	t = To(name="PI", items=[_dong(3, purchase_order="PO-A", po_detail="POI-A"),
+		_dong(7, ten="B", purchase_order="PO-B", po_detail="POI-B")])
+	t.set("items", t.items)
+	with _gia_lap(_phieu(3, 7)):
+		ra = dc._noi(t, ["P0", "P1"], True)
+	la("không gộp", ra["da_gop"], [])
+	la("mỗi dòng giữ đúng đơn mua của mình",
+		[(d.purchase_order, d.po_detail, d.qty) for d in t.items],
+		[("PO-A", "POI-A", 3), ("PO-B", "POI-B", 7)])
+	dung("không trùng", _khong_trung(t))
+	for o in ("sales_order", "material_request", "batch_no", "is_fixed_asset"):
+		dung("dòng có %s không gộp" % o, not dc.gop_duoc_dong(_dong(3, **{o: "X" if o != "is_fixed_asset" else 1})))
+	la("khác đơn vị gốc nhà cung cấp không gộp", dc.gop_dong_cung_ma(
+		[_dong(3, vgb_dvt_ncc="Kg"), _dong(7, vgb_dvt_ncc="Bao")], (2, 0, 3)), [])
