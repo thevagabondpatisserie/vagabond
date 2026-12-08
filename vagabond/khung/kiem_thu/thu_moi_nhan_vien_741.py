@@ -104,7 +104,7 @@ def _zalo():
 	dung("không link thì bước cuối là 2", t2.splitlines()[-1].startswith("2. "))
 	t3 = m.van_ban_zalo("NS Giả", "", None, "https://x.vn/k", "https://app.vi-du.vn", la_pns=True)
 	dung("PNS không nói hồ sơ, chấm công", "vai Phòng Nhân sự" in t3 and "chấm công" not in t3 and "hồ sơ" not in t3)
-	dung("không gạch dài", "–" not in t + t2 + t3 and "—" not in t + t2 + t3)
+	dung("không gạch dài", chr(0x2013) not in t + t2 + t3 and chr(0x2014) not in t + t2 + t3)
 
 
 @ca("v741 email mời: đủ hai nút, tên được thoát HTML, PNS không có bước chấm công")
@@ -118,7 +118,7 @@ def _email():
 	e2 = m.thu_html("NS Giả", "", "", None, "", "https://app.vi-du.vn", la_pns=True, goc_anh="")
 	dung("PNS không link thì không nút đặt mật khẩu", "Đặt mật khẩu" not in e2 and "Bước 1." in e2 and "Bước 2." not in e2)
 	dung("PNS nói vai", "Phòng Nhân sự" in e2 and "chấm công" not in e2)
-	dung("không gạch dài", "–" not in e + e2 and "—" not in e + e2)
+	dung("không gạch dài", chr(0x2013) not in e + e2 and chr(0x2014) not in e + e2)
 
 
 @ca("v741 màn Mời nhân viên trên app chạy thật trong DOM giả (hanh_vi/moi_nhan_vien_741.js)")
