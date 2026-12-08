@@ -105,12 +105,18 @@ def _gop():
 	la("chưa có Van Don, chuyển khoản là chờ thanh toán", ra[0]["tt"], "cho_tt")
 
 
-@ca("v745 khoảng ngày: mặc định 7 ngày qua tới 60 ngày tới, đảo khi ngược, cắt khi quá 92 ngày, chuỗi lạ về mặc định")
+@ca("v745 khoảng ngày: mặc định 7 ngày qua tới 60 ngày tới, đảo khi ngược, cắt khi quá 92 ngày, chuỗi lạ về mặc định; qua năm, 28/02, nửa đêm")
 def _khoang():
 	la("mặc định", t.chuan_khoang(None, None, HOM_NAY, _ngay), ("2026-12-01", "2027-02-06"))
 	la("đảo", t.chuan_khoang("2026-12-20", "2026-12-10", HOM_NAY, _ngay), ("2026-12-10", "2026-12-20"))
 	la("cắt", t.chuan_khoang("2026-12-01", "2027-12-01", HOM_NAY, _ngay), ("2026-12-01", "2027-03-03"))
 	la("chuỗi lạ", t.chuan_khoang("hôm qua", "x' or 1=1", HOM_NAY, _ngay), ("2026-12-01", "2027-02-06"))
+	# Mốc ngày (loại 6): qua năm, 28/02, nửa đêm.
+	la("cắt qua 28/02", t.chuan_khoang("2027-01-01", "2027-12-31", HOM_NAY, _ngay), ("2027-01-01", "2027-04-03"))
+	la("28/02 tới 01/03", t.chuan_khoang("2027-02-28", "2027-03-01", HOM_NAY, _ngay), ("2027-02-28", "2027-03-01"))
+	la("23:59 ngày 31/12 trong ngày 31/12", t.trong_khoang("2026-12-31 23:59:59", "2026-12-31", "2026-12-31"), True)
+	la("00:00 ngày 01/01 không lọt vào năm cũ", t.trong_khoang("2027-01-01 00:00:00", "2026-12-01", "2026-12-31"), False)
+	la("khoảng qua năm", t.trong_khoang("2027-01-01", "2026-12-31", "2027-01-02"), True)
 
 
 @ca("v745 số cần chuẩn bị: cộng theo món qua mọi đơn, bỏ đơn huỷ, nhiều trước")
