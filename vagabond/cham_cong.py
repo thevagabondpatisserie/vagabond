@@ -1243,8 +1243,18 @@ def cua_toi(tb=None):
 		"dong_y": dy, "phien_ban_dong_y": PHIEN_BAN_DONG_Y, "chup_anh": cd["chup_anh"] and bool((dy or {}).get("anh")),
 		"anh_dang_ky": anh_dk.get("anh_dang_ky_tt") or "",
 		"gan_day": [_cho_man_dong(r, t, hn) for r, t in reversed(tinh) if t["k"] not in ("sap_toi",)][:7],
-		"tb_tt": tb_tt, "kiem": cd["kiem"],
+		"tb_tt": tb_tt, "kiem": cd["kiem"], "viec": _viec_cua_ca(hs, ca, bg),
 	}
+
+
+def _viec_cua_ca(hs, ca, bg):
+	"""v751: thẻ Việc của ca trên màn Chấm công. Lỗi đọc việc không được làm hỏng màn chấm công."""
+	try:
+		from vagabond import cong_viec
+		return cong_viec.cho_cua_toi(hs, ca, bg)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "cham_cong: doc viec cua ca")
+		return None
 
 
 def _diem_cham(cd, ca, hs):
@@ -1329,6 +1339,11 @@ def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None):
 	if viec == "phat_sinh":
 		r = _tao_phat_sinh(hs, bg, diem, cd)
 		viec = "vao"
+	if viec == "ra":
+		# v751: việc của ca chưa xong (công tắc "Xong việc mới được Ra ca") thì không ghi Ra ca.
+		# Đang giữ khoá người, lịch đọc SAU khoá.
+		from vagabond import cong_viec
+		cong_viec.kiem_ra_ca([x for x in (r, r2) if x])
 	if viec == "vao":
 		_ghi_dong(r.name, {"vao_luc": bg, "diem": r.diem or diem, "cho_xac_nhan": 1 if cho_xn else int(r.cho_xac_nhan or 0)})
 		lich = r.name

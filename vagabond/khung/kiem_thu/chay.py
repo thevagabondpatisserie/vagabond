@@ -432,6 +432,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_chon_mo_hinh_746,
 	# v750 mời nhân viên từ đề xuất onboard đã duyệt, chức vụ cấp quyền, nút Chấm công lớn (anh Việt 08/12/2026).
 	thu_moi_nv_onboard_750,
+	# v751 Công việc của ca, xong việc mới được Ra ca, điểm tháng (anh Việt 08/12/2026).
+	thu_cong_viec_751,
 )
 
 

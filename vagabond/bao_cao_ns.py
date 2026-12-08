@@ -15,11 +15,11 @@ from vagabond import cham_cong as cc
 
 # ------------------------------------------------------------- thuần: tình trạng nhóm cài đặt
 
-NHOM_CD = ("chung", "ho_so", "thu_viec", "diem", "ca", "cham", "yc", "bp", "quyen", "hh")
+NHOM_CD = ("chung", "ho_so", "thu_viec", "diem", "ca", "cham", "yc", "bp", "quyen", "viec", "hh")
 
 
-def tinh_trang_gom(cd, tho, so_mau=0, hh=None):
-	"""THUẦN: nhãn (chữ, màu) của 10 nhóm trong ô Cài đặt nhân sự. cd: cài đặt chấm công đã gộp mặc
+def tinh_trang_gom(cd, tho, so_mau=0, hh=None, viec=None):
+	"""THUẦN: nhãn (chữ, màu) của 11 nhóm (v751 thêm Công việc; viec: khối cong_viec đã gộp mặc định) trong ô Cài đặt nhân sự. cd: cài đặt chấm công đã gộp mặc
 	định; tho: các ô Cài đặt nhân sự đã lưu (ô chưa lưu là None); hh: nhãn nhóm hoa hồng đã tính sẵn.
 	Màu: g đã khai (kể cả đang dùng mặc định), r còn thiếu, x chưa khai."""
 	tho = tho if isinstance(tho, dict) else {}
@@ -38,8 +38,19 @@ def tinh_trang_gom(cd, tho, so_mau=0, hh=None):
 		"yc": tt["loai_nghi"],
 		"bp": tt["bo_phan"],
 		"quyen": ("Đã gán %d tài khoản" % quyen, "g") if quyen else ("Chưa gán ai", "x"),
+		"viec": nhan_cong_viec(viec),
 		"hh": tuple(hh) if hh else ("Chưa khai", "x"),
 	}
+
+
+def nhan_cong_viec(viec):
+	"""THUẦN: nhãn nhóm Công việc (v751): số cấu hình đang bật, công tắc chặn Ra ca."""
+	if not viec:
+		return ("Chưa khai", "x")
+	bat = len([q for q in viec.get("quy_tac") or [] if q.get("hoat_dong", 1)])
+	if not bat:
+		return ("Chưa giao việc nào", "x")
+	return ("%d cấu hình, %s chặn Ra ca" % (bat, "có" if (viec.get("cai_dat") or {}).get("chan_ra") else "không"), "g")
 
 
 # ------------------------------------------------------------- thuần: báo cáo tổng quan
@@ -247,7 +258,12 @@ def cai_dat_tong_quan():
 			hh = ("Bậc cần xem lại", "r") if kpi.kiem_bac(cf.get("bac"), cf.get("san")) else ("Đã khai bậc", "g")
 	except Exception:
 		hh = None
-	tinh = tinh_trang_gom(cc._cd(), onboard._cai_dat_tho(), len(cc._mau_tho()), hh)
+	try:
+		from vagabond import cong_viec
+		viec = cong_viec.cai_dat()
+	except Exception:
+		viec = None
+	tinh = tinh_trang_gom(cc._cd(), onboard._cai_dat_tho(), len(cc._mau_tho()), hh, viec)
 	return {"tinh": {k: list(v) for k, v in tinh.items()}}
 
 
