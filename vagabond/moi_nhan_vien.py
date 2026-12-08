@@ -340,29 +340,43 @@ def moi(du_lieu=None):
 	loi, p = kiem_moi(d, _bo_phan_co(), _diem_co())
 	if loi:
 		frappe.throw(loi)
-	khoa = "vgb_moi_nv:" + p["email"]
+	_khoa_email(p["email"])
+	# Codex #678 vòng 2: tài khoản có sẵn mà đang tắt (ví dụ vừa huỷ lời mời) thì người được mời
+	# không đăng nhập được; chặn ở đây cho cả hai loại, không báo "đã gửi". Đọc hiện thời (for
+	# update) để thấy đúng bản đã commit của lượt trước, không đọc ảnh chụp cũ.
+	r = frappe.db.sql("select enabled from `tabUser` where name=%s for update", (p["email"],))
+	if r and int(r[0][0] or 0) == 0:
+		frappe.throw("Tài khoản %s đang tắt nên người được mời không đăng nhập được. Bật lại ở Quản lý người dùng "
+			"rồi gửi lời mời lại." % p["email"])
+	if p["loai"] == "pns":
+		return _moi_pns(p)
+	return _moi_nv(p)
+
+
+def _khoa_email(email):
+	"""Khoá theo email giữ tới khi giao dịch KẾT THÚC (Codex #678 vòng 3): nhả trong finally thì lượt
+	thứ hai lấy được khoá khi hồ sơ của lượt đầu chưa commit, đọc thấy chưa có rồi tạo hồ sơ thứ hai."""
+	khoa = "vgb_moi_nv:" + email
 	if not frappe.db.sql("select get_lock(%s, 10)", (khoa,))[0][0]:
 		frappe.throw("Đang gửi lời mời cho email này. Đợi một chút rồi mở lại danh sách.")
-	try:
-		# Codex #678 vòng 2: tài khoản có sẵn mà đang tắt (ví dụ vừa huỷ lời mời) thì người được mời
-		# không đăng nhập được; chặn ở đây cho cả hai loại, không báo "đã gửi".
-		if frappe.db.get_value("User", p["email"], "enabled") in (0, "0"):
-			frappe.throw("Tài khoản %s đang tắt nên người được mời không đăng nhập được. Bật lại ở Quản lý người dùng "
-				"rồi gửi lời mời lại." % p["email"])
-		if p["loai"] == "pns":
-			return _moi_pns(p)
-		return _moi_nv(p)
-	finally:
-		frappe.db.sql("select release_lock(%s)", (khoa,))
+
+	def nha():
+		try:
+			frappe.db.sql("select release_lock(%s)", (khoa,))
+		except Exception:
+			pass
+	frappe.db.after_commit.add(nha)
+	frappe.db.after_rollback.add(nha)
 
 
 def _moi_nv(p):
 	from vagabond import ho_so_nhan_su as hs_m
 	from vagabond.onboard import _kiem_bo_phan, _ten_bp
 	_kiem_bo_phan(p["bo_phan"])
-	co = frappe.db.get_value(hs_m.DT, {"email": p["email"]}, ["name", "ho_ten", "trang_thai"], as_dict=True)
-	if not co and frappe.db.exists("User", p["email"]):
-		co = frappe.db.get_value(hs_m.DT, {"nguoi_dung": p["email"]}, ["name", "ho_ten", "trang_thai"], as_dict=True)
+	# Đọc hiện thời sau khoá (for update), không đọc ảnh chụp đầu giao dịch.
+	co = frappe.db.sql("select name, ho_ten, trang_thai from `tab%s` where email=%%s or nguoi_dung=%%s limit 1 for update" % hs_m.DT,
+		(p["email"], p["email"]), as_dict=True)
+	co = co[0] if co else None
 	if co:
 		frappe.throw("Email %s đã có hồ sơ nhân sự của %s (%s). Mở ở ô Nhân viên, không mời lại." % (
 			p["email"], co.ho_ten or "", co.trang_thai or ""))

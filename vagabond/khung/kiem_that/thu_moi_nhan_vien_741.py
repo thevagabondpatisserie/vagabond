@@ -57,6 +57,9 @@ def _moi_nv():
 	la("hồ sơ đúng nguồn, tài khoản, trạng thái", (h.nguon, h.nguoi_dung, int(h.tai_khoan_moi), h.trang_thai, h.bo_phan, h.email),
 		(mnv.NGUON_MOI, email, 1, hs.CHUA_GUI, bp, email))
 	la("tài khoản mới đang bật", int(frappe.db.get_value("User", email, "enabled")), 1)
+	# Codex #678 vòng 3: khoá email còn giữ sau khi hàm trả về (nhả lúc giao dịch kết thúc), để lượt
+	# mời thứ hai đợi tới khi hồ sơ của lượt đầu đã commit.
+	la("khoá email giữ tới hết giao dịch", frappe.db.sql("select is_used_lock(%s) = connection_id()", ("vgb_moi_nv:" + email,))[0][0], 1)
 	la("tài khoản không có vai nào", _vai(email), [])
 	la("đúng một hồ sơ", frappe.db.count(hs.DT, {"email": email}), 1)
 	_bi_chan("mời lại cùng email", lambda: mnv.moi(json.dumps({"loai": "nhan_vien", "ho_ten": "Lần hai", "email": email, "bo_phan": bp})),
