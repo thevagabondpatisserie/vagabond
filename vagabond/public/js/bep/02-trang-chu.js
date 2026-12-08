@@ -246,6 +246,8 @@ async function tcDungHtml(can) {
          Bán hàng, "vì bên đó cần hơn": Sales là người liên hệ khách và lên đơn tặng. */
       /* v729 Chat tư vấn khách đa kênh (97-hop-thu.js), anh Việt duyệt bản vẽ 07/12/2026. */
       card('💬', 'Chat tư vấn khách', 'Facebook, Instagram, Zalo, WhatsApp: trả lời khách, lên đơn', htk, 'HTK') +
+      /* v745 (anh Việt 08/12/2026): mọi đơn theo ngày nhận và điểm bán, ngay dưới Chat tư vấn khách. */
+      (coQuyenSdd() ? card('📒', 'Quản lý đơn hàng đặt trước', 'Mọi đơn theo ngày nhận và điểm bán: chat, web, Pancake, thiết kế riêng, sỉ', 0, 'QLDT') : '') +
       (isSales() ? card('🎁', 'Tặng quà khách VIP', 'Danh sách tặng theo đợt, liên hệ khách, lên đơn tặng', 0, 'TQV') : '') +
         card('🔐', 'Mã OTP quản lý', 'Cấp mã cho nhân viên sửa hoặc xoá hoá đơn', 0, 'OTP') +
       /* v638: mã QR dán bàn để khách tự gọi món (66-goi-mon-tai-ban.js). */
@@ -762,9 +764,9 @@ var VGB_NHOM = [
   { k: 'KK', ten: 'Kiểm kê', icon: '🧮', keys: ['KK', 'STOCK', 'TONCHANG'] },
   {
     k: 'BH', ten: 'Bán hàng', icon: '🎂',
-    keys: ['KBD', 'KBM', 'POS', 'HDG', 'OTP', 'KM', 'CN', 'SOTANG', 'SODU', 'DATBAN', 'DDT', 'KSK', 'BSI', 'BSIKH', 'DTREO', 'DSCK', 'PHHUY', 'BNTM', 'GMBQR', 'BTM', 'DGQ', 'TQV', 'DXMON', 'HTK'],
+    keys: ['KBD', 'KBM', 'POS', 'HDG', 'OTP', 'KM', 'CN', 'SOTANG', 'SODU', 'DATBAN', 'DDT', 'KSK', 'BSI', 'BSIKH', 'DTREO', 'DSCK', 'PHHUY', 'BNTM', 'GMBQR', 'BTM', 'DGQ', 'TQV', 'DXMON', 'HTK', 'QLDT'],
     nhom: [
-      { t: 'Tin nhắn khách', p: 'Facebook, Instagram, Zalo, WhatsApp', keys: ['HTK'] },
+      { t: 'Tin nhắn khách', p: 'Facebook, Instagram, Zalo, WhatsApp', keys: ['HTK', 'QLDT'] },
       { t: 'Bán và thu tiền', p: 'việc của quầy', keys: ['POS', 'DGQ', 'DTREO', 'DSCK', 'BNTM'] },
       { t: 'Menu', p: 'món, nhóm, tuỳ chọn trên web và quầy', keys: ['BTM', 'DXMON'] },
       { t: 'Bánh và tồn', p: 'đầu ngày', keys: ['KBD', 'KBM'] },
@@ -2280,6 +2282,7 @@ var VGB_DUONG = {
   'phi-book-app': 'PHIAPP',
   'phieu-hoan-tien': 'PHHUY',
   'phuong-thuc-thanh-toan': 'CDPT',
+  'quan-ly-don-hang-dat-truoc': 'QLDT',
   'quy-tien-mat-cong-ty': 'TCQUY',
   'quyen-nhan-su': 'NSQ',
   'quyen-quay': 'CDQQ',
@@ -2495,6 +2498,7 @@ function vgbGo(k) {
   if (k === 'TCCHO') return go(scrHoSoTT);
   if (k === 'TCTT') return go(scrSoDuTraTruoc);
   if (k === 'HTK') return go(scrHopThu);
+  if (k === 'QLDT') return go(scrSoDonDatTruoc);
   if (k === 'DATBAN') return go(scrDatBan);
   if (k === 'DDT') return go(scrDonDatTruoc);
   if (k === 'KSK') return go(scrKhachSuKien);

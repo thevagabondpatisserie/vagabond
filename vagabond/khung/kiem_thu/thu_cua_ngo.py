@@ -885,6 +885,10 @@ CUA_NGO = {
 	"hop_thu_don.py": ["bo_dia_chi", "gui_qr", "len_don", "luu_dia_chi", "luu_nhap", "mo_tao_don", "so_dia_chi", "tim_mon", "tra_phi", "xem_tong"],
 	"hop_thu_tro_ly.py": ["soan_lai"],
 	"hop_thu_thuan.py": [],
+	# v745 Quản lý đơn hàng đặt trước: danh_sach chỉ đọc, kiểm vai Sales, cửa hàng, kế toán,
+	# giám đốc; luu_diem_giao_web chỉ giám đốc, trưởng Sales, quản trị hệ thống.
+	"so_don.py": ["danh_sach", "luu_diem_giao_web"],
+	"so_don_thuan.py": [],
 }
 
 

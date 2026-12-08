@@ -1,0 +1,278 @@
+# -*- coding: utf-8 -*-
+"""v745 Quản lý đơn hàng đặt trước: phần THUẦN (không chạm Frappe).
+
+Anh Việt 08/12/2026: "Đơn hàng khi lên cho ngày nào thì sẽ nằm trong danh sách
+đơn hàng của điểm bán (trong tương lai) luôn, kể cả đơn web". Anh chọn màn mới
+gộp mọi nguồn, đặt ngay dưới ô Chat tư vấn khách, tên "Quản lý đơn hàng đặt trước".
+
+Màn CHỈ ĐỂ XEM. Mỗi dòng mở đúng màn gốc để xử lý (Vận đơn, Đơn giao của quầy,
+Đơn đặt trước, Đơn sỉ web, Chat tư vấn khách), không thêm nơi sửa đơn thứ hai.
+
+Nguồn đọc thẳng trong ERP, không chờ Pancake (anh Việt 08/12 chọn thôi lên đơn
+chat qua Pancake; việc đó làm ở thread riêng):
+  - chat: Vagabond Don Hop Thu đã lên đơn, ngày nhận và cửa hàng trong du_lieu;
+  - web: Vagabond Don Web (trang đặt bánh), ngày nhận ngay_nhan;
+  - quay: Vagabond Don Web kênh WEBORDER (giao ngay), ngày là ngày đặt;
+  - dat_truoc: đơn bánh thiết kế riêng (thiet_ke_rieng.ds_don);
+  - si: đơn sỉ web (banh_si.ds_don), chưa gắn điểm bán;
+  - pancake: Van Don kéo từ Pancake mà không thuộc đơn chat hay đơn web nào
+    (Sales lên tay trên Pancake, đơn tặng).
+
+Một đơn chat hay web đã có Van Don thì GỘP về một dòng: nguồn và điểm theo đơn
+gốc, trạng thái giao theo Van Don. Không đếm hai lần.
+"""
+
+import re
+import unicodedata
+
+# Trạng thái chung trên màn (chip có đếm). Màu theo bảng chung 2b.3.
+TT = (
+	("cho_tt", "Chờ thanh toán"),
+	("cho_giao", "Chờ giao"),
+	("can_xu", "Cần xử lý"),
+	("da_giao", "Đã giao"),
+	("da_huy", "Đã huỷ"),
+)
+NHAN_TT = dict(TT)
+
+NGUON = (
+	("chat", "Chat"),
+	("web", "Web"),
+	("quay", "Web tại quầy"),
+	("dat_truoc", "Thiết kế riêng"),
+	("si", "Sỉ"),
+	("pancake", "Pancake"),
+)
+NHAN_NGUON = dict(NGUON)
+
+# Cửa sổ đọc mặc định: 7 ngày đã qua tới 60 ngày tới. Màn cho chọn ngày lẻ.
+NGAY_LUI = 7
+NGAY_TOI = 60
+# Khoảng tối đa một lần đọc, chặn ai đó gửi khoảng cả năm.
+KHOANG_TOI_DA = 92
+
+# Dòng ghi chú do thẻ Tạo đơn của Chat tư vấn khách viết (hop_thu_thuan.ghi_chu_don).
+DAU_CUA_HANG = ("Nhận tại quầy:", "Cửa hàng làm và giao:")
+
+# Màn gốc của từng nguồn (khoá điều hướng của app /bep).
+MAN_GOC = {"chat": "HTK", "web": "VD", "pancake": "VD", "quay": "DGQ", "dat_truoc": "DDT", "si": "BSI"}
+
+
+def bo_dau(s):
+	s = unicodedata.normalize("NFD", str(s or "")).replace("đ", "d").replace("Đ", "D")
+	s = "".join(c for c in s if unicodedata.category(c) != "Mn").lower()
+	return re.sub(r"[^a-z0-9]+", " ", s).strip()
+
+
+def _ten_cua(d):
+	"""Các cách gọi một điểm: mã, tên, tên ngắn, nhãn pickup ("Pickup tại 9TCV")."""
+	ra = []
+	for k in ("ma", "ten", "ten_ngan", "ngan", "nhan"):
+		v = bo_dau(d.get(k))
+		if v and v not in ra:
+			ra.append(v)
+	return ra
+
+
+def diem_theo_ten(ten, ds_diem):
+	"""Mã điểm có tên trùng (bỏ dấu, hoa thường) với chữ cho trước, không có thì rỗng.
+
+	So TRỌN tên, không so một phần: "District 1" không được khớp "District 10"."""
+	t = bo_dau(ten)
+	if not t:
+		return ""
+	for d in ds_diem or []:
+		if t in _ten_cua(d):
+			return str(d.get("ma") or "")
+	return ""
+
+
+def diem_theo_ghi_chu(ghi_chu, ds_diem):
+	"""Đơn Pancake do thẻ Tạo đơn của Chat tư vấn khách lên có dòng
+	"Cửa hàng làm và giao: X" hoặc "Nhận tại quầy: X". Đọc X ra mã điểm."""
+	for dong in str(ghi_chu or "").splitlines():
+		dong = dong.strip()
+		for dau in DAU_CUA_HANG:
+			if dong.startswith(dau):
+				ma = diem_theo_ten(dong[len(dau):], ds_diem)
+				if ma:
+					return ma
+	return ""
+
+
+def _dau_dia_chi(s):
+	"""Phần số nhà và tên đường (trước dấu phẩy đầu), đã bỏ dấu."""
+	return bo_dau(str(s or "").split(",")[0])
+
+
+def diem_theo_dia_chi(dia_chi, ds_diem):
+	"""Đơn web tự lấy: địa chỉ đơn là địa chỉ cửa hàng (trình biên tập web).
+	Khớp khi số nhà và tên đường trùng; trùng hai điểm thì không đoán."""
+	dau = _dau_dia_chi(dia_chi)
+	if not dau:
+		return ""
+	khop = [str(d.get("ma") or "") for d in ds_diem or [] if _dau_dia_chi(d.get("dia_chi")) == dau]
+	return khop[0] if len(khop) == 1 else ""
+
+
+def gio_tu_khung(khung):
+	"""'13h - 15h' giữ nguyên; rỗng thì rỗng."""
+	return str(khung or "").strip()
+
+
+def gio_tu_datetime(v):
+	"""'2026-12-24 13:00:00' -> '13:00'; 00:00 coi như chưa hẹn giờ."""
+	m = re.search(r"(\d{2}):(\d{2})", str(v or "")[10:])
+	if not m or (m.group(1), m.group(2)) == ("00", "00"):
+		return ""
+	return "%s:%s" % (m.group(1), m.group(2))
+
+
+def tt_van_don(trang_thai):
+	"""Trạng thái giao của Van Don ra trạng thái chung; rỗng nếu chưa biết."""
+	t = str(trang_thai or "").strip()
+	if t in ("Chờ giao", "Đang giao", "Chờ khách lấy"):
+		return "cho_giao"
+	if t == "Đã giao":
+		return "da_giao"
+	if t == "Không giao được":
+		return "can_xu"
+	if t in ("Huỷ", "Hủy"):
+		return "da_huy"
+	return ""
+
+
+def tt_chat(d_trang_thai, thanh_toan, da_tra, vd_tt=""):
+	"""Đơn chat: huỷ hay giao theo Van Don khi đã có; còn lại chờ thanh toán
+	nếu khách chọn chuyển khoản/thẻ mà chưa trả, ngược lại chờ giao."""
+	g = tt_van_don(vd_tt)
+	if g in ("da_giao", "da_huy", "can_xu"):
+		return g
+	if str(d_trang_thai or "") != "Đã lên đơn":
+		return "cho_tt"
+	if thanh_toan in ("chuyen_khoan", "the") and not da_tra:
+		return "cho_tt"
+	return "cho_giao"
+
+
+def tt_web(trang_thai, tt_thu, thanh_toan, vd_tt=""):
+	"""Đơn web: huỷ khi Don Web đã huỷ; giao theo Van Don; chưa thu online mà
+	khách chọn trả online thì chờ thanh toán."""
+	if str(trang_thai or "") == "Da huy":
+		return "da_huy"
+	g = tt_van_don(vd_tt)
+	if g in ("da_giao", "da_huy", "can_xu"):
+		return g
+	# Mã cách trả của đơn web (thanh_toan_web_thuan): bank, card, atm trả trước;
+	# cash là đơn cũ trả khi nhận.
+	tra_online = str(thanh_toan or "").strip().lower() in ("bank", "card", "atm")
+	if tra_online and str(tt_thu or "") != "Da thu":
+		return "cho_tt"
+	return "cho_giao"
+
+
+TT_QUAY = {"Chờ trả tiền": "cho_tt", "Chờ quầy xác nhận": "can_xu", "Đã xác nhận": "cho_giao", "Đã gọi xe": "cho_giao",
+	"Đã giao": "da_giao", "Từ chối": "da_huy"}
+TT_TKR = {"cho_coc": "cho_tt", "da_coc": "cho_giao", "du_tien": "cho_giao", "da_giao": "da_giao", "da_huy": "da_huy"}
+TT_SI = {"cho_tt": "cho_tt", "cho_giao": "cho_giao", "da_giao": "da_giao", "da_huy": "da_huy"}
+
+
+def dong(nguon, ma, ngay, khach, mon, diem="", gio="", tt="cho_giao", nhan_tt=None, tu_lay=0, mo="", sdt="",
+		dia_chi="", pancake_id="", tien=None, ghi_chu=""):
+	"""Một dòng chung của màn. mon: [{ma, ten, sl}]."""
+	return {
+		"khoa": "%s:%s" % (nguon, ma), "nguon": nguon, "nhan_nguon": NHAN_NGUON.get(nguon, nguon), "ma": str(ma or ""),
+		"ngay": str(ngay or "")[:10], "gio": gio or "", "khach": str(khach or "").strip(), "sdt": str(sdt or ""),
+		"mon": [{"ma": str(m.get("ma") or ""), "ten": str(m.get("ten") or m.get("ma") or ""),
+			"sl": int(float(m.get("sl") or 0))} for m in (mon or []) if (m.get("ten") or m.get("ma"))],
+		"diem": diem or "", "tu_lay": 1 if tu_lay else 0, "dia_chi": str(dia_chi or ""),
+		"tt": tt, "nhan_tt": nhan_tt or NHAN_TT.get(tt, ""), "mo": mo or "", "man": MAN_GOC.get(nguon, ""),
+		"pancake_id": str(pancake_id or ""), "tien": tien, "ghi_chu": str(ghi_chu or "")[:200],
+	}
+
+
+def gop_van_don(rows, ds_vd):
+	"""Gộp Van Don vào dòng chat/web cùng đơn Pancake; Van Don còn lại thành
+	dòng nguồn Pancake. Trả danh sách mới, không đổi danh sách vào.
+
+	ds_vd: [{pancake_id, trang_thai, ...dòng đã dựng sẵn ở khoá 'dong'}]."""
+	theo_id = {}
+	ra = []
+	for r in rows or []:
+		r = dict(r)
+		if r.get("pancake_id"):
+			theo_id[r["pancake_id"]] = r
+		ra.append(r)
+	for v in ds_vd or []:
+		pid = str(v.get("pancake_id") or "")
+		goc = theo_id.get(pid) if pid else None
+		if goc is not None:
+			goc["vd"] = v.get("name") or ""
+			goc["_vd_tt"] = v.get("trang_thai") or ""
+			goc["_vd_cod"] = v.get("tien_thu_ho")
+			if not goc.get("diem") and v["dong"].get("diem"):
+				goc["diem"] = v["dong"]["diem"]
+			continue
+		ra.append(v["dong"])
+	for r in ra:
+		chot_tt(r)
+	return ra
+
+
+def chot_tt(r):
+	"""Tính lại trạng thái dòng chat/web sau khi gộp Van Don, rồi bỏ khoá phụ.
+
+	Đơn chat chưa có cách biết khách đã chuyển khoản ngoài Van Don: khi đã có
+	Van Don mà tiền thu hộ về 0 là khách đã trả."""
+	vd_tt = r.get("_vd_tt") or ""
+	if r.get("nguon") == "chat" and "_d_tt" in r:
+		cod = r.get("_vd_cod")
+		da_tra = bool(r.get("vd")) and cod is not None and float(cod or 0) <= 0
+		r["tt"] = tt_chat(r.get("_d_tt"), r.get("_pt"), da_tra, vd_tt)
+	elif r.get("nguon") == "web" and "_web_tt" in r:
+		r["tt"] = tt_web(r.get("_web_tt"), r.get("_thu"), r.get("_pt"), vd_tt)
+	if r.get("nguon") in ("chat", "web"):
+		r["nhan_tt"] = NHAN_TT.get(r["tt"], "")
+	for k in [k for k in r if k.startswith("_")]:
+		r.pop(k)
+	return r
+
+
+def trong_khoang(ngay, tu, den):
+	n = str(ngay or "")[:10]
+	return bool(n) and str(tu) <= n <= str(den)
+
+
+def chuan_khoang(tu, den, hom_nay, add_days):
+	"""(tu, den) hợp lệ: mặc định 7 ngày qua tới 60 ngày tới; đảo nếu ngược;
+	khoảng dài quá KHOANG_TOI_DA thì cắt. add_days(ngay, n) -> 'YYYY-MM-DD'."""
+	ok = lambda s: bool(re.match(r"^\d{4}-\d{2}-\d{2}$", str(s or "")))
+	tu = str(tu) if ok(tu) else add_days(hom_nay, -NGAY_LUI)
+	den = str(den) if ok(den) else add_days(hom_nay, NGAY_TOI)
+	if tu > den:
+		tu, den = den, tu
+	gioi_han = add_days(tu, KHOANG_TOI_DA)
+	if den > gioi_han:
+		den = gioi_han
+	return tu, den
+
+
+def tong_mon(rows):
+	"""Số bánh cần chuẩn bị theo món, bỏ đơn huỷ: [{ma, ten, sl}] nhiều trước."""
+	dem = {}
+	for r in rows or []:
+		if r.get("tt") == "da_huy":
+			continue
+		for m in r.get("mon") or []:
+			k = m.get("ma") or m.get("ten")
+			if not k:
+				continue
+			x = dem.setdefault(k, {"ma": m.get("ma") or "", "ten": m.get("ten") or k, "sl": 0})
+			x["sl"] += int(m.get("sl") or 0)
+	return sorted(dem.values(), key=lambda x: (-x["sl"], x["ten"]))
+
+
+def sap_xep(rows):
+	"""Theo ngày nhận, giờ, rồi mã; đơn huỷ xuống cuối ngày của nó."""
+	return sorted(rows or [], key=lambda r: (r.get("ngay") or "9999", 1 if r.get("tt") == "da_huy" else 0,
+		r.get("gio") or "99", r.get("ma") or ""))

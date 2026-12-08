@@ -225,6 +225,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_de_xuat_mon_732,
 	# v729 Chat tư vấn khách đa kênh (anh Việt duyệt 07/12/2026).
 	thu_hop_thu_729,
+	# v745 Quản lý đơn hàng đặt trước (anh Việt 08/12/2026).
+	thu_so_don_745,
 	thu_tang_qua_v714,
 	thu_tim_cai_dat_721,
 	thu_diem_ban_631,

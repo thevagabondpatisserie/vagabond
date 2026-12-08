@@ -841,14 +841,15 @@ def _bo_sung_don_da_co(ds, ngay, c, k, loi, doi_chieu=None):
 	return list(bang.values())
 
 
-def _dong_bo_pancake(ngay=None):
+def _dong_bo_pancake(ngay=None, den=None):
 	# Cùng khoá giữa cron và nút tay; savepoint bảo vệ cả ngày lẫn bảng món.
 	# Frappe filelock dùng site_path/locks, đã được dùng ở đồng bộ Sales.
+	# v745: den là ngày cuối của một khúc nhiều ngày (so_don.dong_bo_xa kéo đơn xa).
 	from frappe.utils.synchronization import filelock
 	with filelock("vagabond_van_don_pancake", timeout=1):
 		frappe.db.savepoint("dong_bo_van_don")
 		try:
-			ra = _dong_bo_pancake_ruot(ngay)
+			ra = _dong_bo_pancake_ruot(ngay, den)
 			frappe.db.commit()
 			return ra
 		except Exception:
@@ -856,8 +857,11 @@ def _dong_bo_pancake(ngay=None):
 			raise
 
 
-def _dong_bo_pancake_ruot(ngay=None):
-	"""Ruot cua dong_bo_pancake, khong kiem quyen - de scheduler goi duoc."""
+def _dong_bo_pancake_ruot(ngay=None, den=None):
+	"""Ruot cua dong_bo_pancake, khong kiem quyen - de scheduler goi duoc.
+
+	v745: den (tuỳ chọn) kéo cả khúc từ ngay tới hết ngày den trong MỘT lượt
+	hỏi Pancake. Đơn đã có trong Van Don vẫn đi đúng luật đổi ngày, huỷ."""
 	ngay = str(ngay or nowdate())
 	c = cfg()
 	k = key(c, "pancake_api_key")
@@ -865,6 +869,8 @@ def _dong_bo_pancake_ruot(ngay=None):
 		frappe.throw("Chưa điền khoá Pancake trong Vagabond Settings.")
 
 	dau, cuoi = _khoang_unix(ngay)
+	if den and str(den) > ngay:
+		cuoi = _khoang_unix(str(den))[1]
 	loi, doi_chieu = [], {}
 	try:
 		ds = _bo_sung_don_da_co(_keo_don(c, k, "estimate_delivery_date", dau, cuoi), ngay, c, k, loi, doi_chieu)

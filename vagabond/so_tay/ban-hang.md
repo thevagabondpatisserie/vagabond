@@ -2412,3 +2412,33 @@ Mọi kênh và trợ lý mặc định TẮT. Quản trị hệ thống bật n
 **Lưu ý**
 - Trợ lý không bao giờ gửi câu có số tài khoản. Mặc định tin nhận đơn, khiếu nại, hoàn tiền, đơn trên 3 triệu và câu có giảm giá luôn chờ Sales duyệt; nhóm Giảm giá không tắt được.
 - Chưa bật Chat tư vấn khách thì đầu danh sách hiện thẻ "Chat tư vấn khách đang tắt"; Sales vẫn trả lời trên Pancake như cũ.
+
+## Quản lý đơn hàng đặt trước: mọi đơn theo ngày nhận và điểm bán
+Từ khoá: đơn đặt trước, đơn tương lai, đơn ngày mai, đơn của điểm bán, sổ đơn, danh sách đơn, đơn web, đơn chat, cần chuẩn bị bao nhiêu bánh
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quản lý cửa hàng, Kế toán, giám đốc | Bán hàng, ô Quản lý đơn hàng đặt trước | [[Mở ở màn ...]] |
+
+Mọi đơn có ngày nhận (Chat tư vấn khách, trang đặt bánh, Pancake, thiết kế riêng, sỉ web, web tại quầy) nằm đúng ngày nhận, kể cả ngày xa. Màn chỉ để xem; xử lý ở màn gốc.
+
+**Các bước**
+1. Bán hàng, bấm ô Quản lý đơn hàng đặt trước (dưới Chat tư vấn khách).
+2. Chọn chip điểm bán (máy nhớ), rồi chip ngày. Ngày khác bấm [[Chọn một ngày]].
+3. Khối Cần chuẩn bị: tổng bánh theo món, không tính đơn huỷ.
+4. Bấm một đơn, rồi [[Mở ở màn ...]] để xử lý.
+
+**Đơn nằm ở điểm nào**
+| Nguồn | Điểm bán |
+|---|---|
+| Chat tư vấn khách | Cửa hàng chọn ở thẻ Tạo đơn |
+| Web tự lấy | Điểm khách chọn |
+| Web giao tận nơi | Điểm chọn ở bánh răng của màn |
+| Pancake | Điểm pickup ở Vận đơn, hoặc cửa hàng trong ghi chú |
+| Thiết kế riêng | Điểm nhận khách chọn |
+| Sỉ web | Chưa gắn điểm |
+
+**Lưu ý**
+- Đơn chưa biết điểm nằm ở chip Chưa rõ điểm.
+- Đơn Pancake ngày xa về sau tối đa 30 phút.
+- Vàng Chờ thanh toán: chọn chuyển khoản hoặc thẻ mà chưa thấy tiền về.
