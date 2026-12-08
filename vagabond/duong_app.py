@@ -303,6 +303,8 @@ MAN = (
 	("TQV", "Tặng quà khách VIP", None),
 	# v729: Chat tư vấn khách đa kênh (hop_thu_khach.py, 97-hop-thu.js).
 	("HTK", "Chat tư vấn khách", "chat-tu-van-khach"),
+	# v745: mọi đơn theo ngày nhận và điểm bán (so_don.py, 63-don-dat-truoc.js, cuối tệp).
+	("QLDT", "Quản lý đơn hàng đặt trước", None),
 
 	# --- Man chung
 	("VCL", "Việc cần làm", None),

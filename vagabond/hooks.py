@@ -163,6 +163,10 @@ scheduler_events = {
 		# cu; hai duong idempotent nen chay song song mot thoi gian de doi
 		# chieu roi tat kich ban cu.
 		"7,22,37,52 * * * *": ["vagabond.minvoice_dong_bo.dong_bo_tu_dong"],
+		# v745 Quản lý đơn hàng đặt trước: kéo đơn Pancake từ ngày kia tới 30
+		# ngày tới về Van Don (nhịp 5 phút chỉ kéo hôm nay và ngày mai). Lệch
+		# phút với nhịp 5 phút để ít đụng khoá chung vagabond_van_don_pancake.
+		"18,48 * * * *": ["vagabond.so_don.dong_bo_xa"],
 		# BUOC HAI, va no da tung bi quen mat (them 31/08/2026).
 		#
 		# Keo ve moi la nua viec: hoa don nam trong bang MInvoice Invoice
