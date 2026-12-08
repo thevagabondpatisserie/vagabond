@@ -12,8 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v751
+## v752
 - Chat tư vấn khách: lên đơn thẳng vào ERP, mã đơn CHT
+
+## v751
+- Không đổi thao tác: ô tìm khách trên màn Tính tiền lại xổ danh sách khách ở giao diện mới (gõ tên, mã khách, MST hay số điện thoại), báo rõ khi máy chủ lỗi; nút Lưu và Lưu và thêm khách tiếp theo trên phiếu Thêm khách nhận quà bấm được lại; nút Hoá đơn mới, Chốt ca trên danh sách hoá đơn bấm trúng biểu tượng cũng chạy.
 
 ## v750
 - Mời nhân viên và tài khoản Phòng Nhân sự
