@@ -53,7 +53,6 @@ mà không đưa tư liệu là mời nó bịa, và bịa về một phần m�
 rất thật vì không ai đối chiếu được.
 """
 
-import json
 
 import frappe
 import requests
@@ -202,15 +201,11 @@ def _goi_mo_hinh(c, cau_hoi, tu_lieu, man):
 		nguoi = "Người hỏi đang mở màn hình: %s\n\n%s" % (man, cau_hoi)
 	# Nhiet do 0 chi gui duoc cho doi mo hinh cu; doi moi (Sonnet 5.5...) tra 400
 	# neu gui, nen than_yeu_cau tu bo. Chong bia van dua vao LUAT va tu lieu.
-	than = mo_hinh_ai.than_yeu_cau(mo_hinh, LUAT + tu_lieu, nguoi, DAI_TRA_LOI, NHIET_DO)
+	# v746: mo hinh bi ngung thi goi() tu goi lai bang ban thay the.
 	try:
-		r = requests.post(
-			API,
-			headers={"x-api-key": khoa, "anthropic-version": BAN_API,
-				"content-type": "application/json"},
-			data=json.dumps(than),
-			timeout=CHO_MO_HINH,
-		)
+		r, mo_hinh = mo_hinh_ai.goi(requests, khoa, mo_hinh,
+			lambda m: mo_hinh_ai.than_yeu_cau(m, LUAT + tu_lieu, nguoi, DAI_TRA_LOI, NHIET_DO),
+			CHO_MO_HINH, API)
 	except (requests.Timeout, requests.ConnectionError) as e:
 		# 03/10/2026 v556: truoc day dung TIMEOUT chung 12 giay cua lib. Tu
 		# khi co so tay (v554) tu lieu dai hon nen cau tra loi hay qua 12 giay,
@@ -309,6 +304,11 @@ def cai_dat():
 		"co_khoa": 1 if key(c, "tro_ly_khoa") else 0,
 		"mo_hinh": (c.get("tro_ly_mo_hinh") or "").strip(),
 		"mo_hinh_mac_dinh": MO_HINH_MAC_DINH,
+		# v746: ten doc duoc cho the dang chon, va canh bao khi he thong vua tu
+		# thay mo hinh bi ngung.
+		"mo_hinh_ten": mo_hinh_ai.ten_hien((c.get("tro_ly_mo_hinh") or "").strip()),
+		"mo_hinh_mac_dinh_ten": mo_hinh_ai.ten_hien(MO_HINH_MAC_DINH),
+		"mo_hinh_canh_bao": _canh_bao_mo_hinh(),
 		"luot_ngay": ngay,
 		"luot_thang": thang,
 		"da_hoi_hom_nay": _dem({"ngay": hom_nay}),
@@ -316,6 +316,54 @@ def cai_dat():
 		"bao_loi_thang_nay": _dem({"ngay": [">=", hom_nay[:8] + "01"], "bao_loi": 1}),
 		"vai_duoc_hoi": sorted(QUYEN_HOI),
 	}
+
+
+# v746: gui chu nay len la bo mo hinh rieng, quay ve mac dinh cua he thong. O
+# mo hinh de TRONG van la giu nguyen, nhu o khoa.
+MO_HINH_THEO_HE_THONG = "theo_he_thong"
+
+
+def _canh_bao_mo_hinh():
+	v = mo_hinh_ai.doc_canh_bao()
+	if not v:
+		return None
+	return {"cu": mo_hinh_ai.ten_hien(v.get("cu")), "moi": mo_hinh_ai.ten_hien(v.get("moi"))}
+
+
+def _kiem_mo_hinh(m, khoa):
+	"""Kiem lai ten mo hinh o duong ghi: phai co trong danh sach Anthropic tra ve.
+
+	Khong doc duoc danh sach (mat mang, chua co khoa) thi chi nhan ten dung
+	dang Claude, de khoi chan viec luu cac o khac."""
+	if not mo_hinh_ai.dong_cua(m) or m.lower() in mo_hinh_ai.DA_NGUNG:
+		frappe.throw("Mô hình \"%s\" không dùng được. Bấm ô Mô hình và chọn trong danh sách." % m)
+	if not khoa:
+		return m
+	try:
+		ds, loi = mo_hinh_ai.lay_danh_sach(requests, khoa)
+	except Exception:
+		return m
+	if ds and m not in [x["id"] for x in ds]:
+		frappe.throw("Anthropic không còn mô hình \"%s\". Bấm ô Mô hình và chọn trong danh sách." % m)
+	return m
+
+
+@frappe.whitelist()
+def danh_sach_mo_hinh():
+	"""v746: danh sach mo hinh con phuc vu, doc thang tu Anthropic, cho o chon."""
+	_quyen_sua()
+	c = cfg()
+	khoa = key(c, "tro_ly_khoa")
+	if not khoa:
+		return {"ds": [], "loi": "Chưa khai khoá API nên chưa đọc được danh sách mô hình. Dán khoá ở mục Khoá API rồi lưu trước."}
+	try:
+		ds, loi = mo_hinh_ai.lay_danh_sach(requests, khoa)
+	except (requests.Timeout, requests.ConnectionError):
+		return {"ds": [], "loi": "Không nối được tới Anthropic. Thử lại sau ít phút."}
+	if loi:
+		frappe.log_error(loi[:2000], "tro_ly: doc danh sach mo hinh")
+	return {"ds": ds, "loi": loi, "dang_chon": (c.get("tro_ly_mo_hinh") or "").strip(),
+		"mac_dinh": MO_HINH_MAC_DINH}
 
 
 @frappe.whitelist()
@@ -336,8 +384,13 @@ def luu_cai_dat(bat=None, khoa=None, mo_hinh=None, luot_ngay=None, luot_thang=No
 	elif k:
 		d.tro_ly_khoa = k
 	m = str(mo_hinh or "").strip()
-	if m:
-		d.tro_ly_mo_hinh = m
+	if m == MO_HINH_THEO_HE_THONG:
+		d.tro_ly_mo_hinh = ""
+		mo_hinh_ai.xoa_canh_bao()
+	elif m:
+		khoa_kiem = "" if k.lower() in ("xoa", "xoá") else (k or key(d, "tro_ly_khoa"))
+		d.tro_ly_mo_hinh = _kiem_mo_hinh(m, khoa_kiem)
+		mo_hinh_ai.xoa_canh_bao()
 	n = cint(luot_ngay)
 	if n > 0:
 		d.tro_ly_luot_ngay = n

@@ -422,6 +422,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_moi_nhan_vien_741,
 	# v745 tên mô hình AI một nguồn; Sonnet 4.5 đã ngừng (anh Việt 08/12/2026, Hồ sơ ứng viên).
 	thu_mo_hinh_ai_745,
+	# v746 ô chọn mô hình AI, tự thay khi mô hình bị ngừng (anh Việt 08/12/2026).
+	thu_chon_mo_hinh_746,
 )
 
 

@@ -693,8 +693,8 @@ Các ô này quyết định gọi xe thật hay thử, và web báo phí giao c
 **Lưu ý**
 - Đổi các ô này: việc này do giám đốc quyết.
 
-## Cài đặt trợ lý (khoá, hạn mức lượt hỏi)
-Từ khoá: cài đặt trợ lý, khoá API, API key, Anthropic, hạn mức, lượt hỏi mỗi ngày, lượt mỗi tháng, bật tắt trợ lý, mô hình, model
+## Cài đặt trợ lý (khoá, hạn mức lượt hỏi, mô hình AI)
+Từ khoá: cài đặt trợ lý, khoá API, API key, Anthropic, hạn mức, lượt hỏi mỗi ngày, lượt mỗi tháng, bật tắt trợ lý, mô hình, model, chọn mô hình AI, Sonnet, Opus, Haiku, mô hình bị ngừng
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -705,7 +705,8 @@ Từ khoá: cài đặt trợ lý, khoá API, API key, Anthropic, hạn mức, l
 2. Bấm [[Đang bật]] hoặc [[Đang tắt]] để bật tắt trợ lý.
 3. Khoá API: dán khoá mới vào ô. Để trống là giữ khoá cũ; gõ chữ xoá rồi lưu là gỡ hẳn.
 4. Hạn mức dùng: sửa Mỗi người một ngày và Cả tiệm một tháng.
-5. Bấm [[Lưu cấu hình]].
+5. Mô hình AI: chạm thẻ mô hình, chọn trong danh sách Anthropic trả về. Chọn Theo hệ thống là dùng bản khuyên dùng.
+6. Bấm [[Lưu cấu hình]].
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -715,7 +716,9 @@ Từ khoá: cài đặt trợ lý, khoá API, API key, Anthropic, hạn mức, l
 **Lưu ý**
 - Khoá đã lưu không xem lại được, kể cả giám đốc.
 - Màn có số lượt đã hỏi tháng này, hôm nay, và số câu bị báo chưa hữu ích.
-- Ô Mô hình chỉ đổi khi bộ phận kỹ thuật dặn. Để trống là dùng bản mặc định của hệ thống; điền tên mô hình Anthropic đã ngừng thì hệ thống tự gọi bản thay thế. Mở trợ lý cho thêm người thì báo kỹ thuật.
+- Mô hình AI áp chung cho trợ lý hướng dẫn, đọc hồ sơ ứng viên, AI soạn chữ bài đăng và trợ lý trả lời khách. Danh sách chỉ có mô hình Anthropic còn phục vụ; cần khai khoá API trước thì mới mở được danh sách.
+- Mô hình đang dùng bị Anthropic ngừng thì hệ thống tự chuyển sang bản mới nhất cùng dòng, AI vẫn chạy, và màn này hiện khung vàng cảnh báo. Chọn lại mô hình rồi lưu là tắt cảnh báo.
+- Mở trợ lý cho thêm người thì báo kỹ thuật.
 
 ## Nối tin Facebook, Instagram, Zalo vào Chat tư vấn khách
 Từ khoá: nối kênh, webhook, đăng ký nhận tin Trang, Instagram, Messenger, Zalo OA, OA Secret Key, token nhắn tin
