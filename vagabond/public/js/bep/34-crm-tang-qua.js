@@ -892,10 +892,15 @@ function tqGanSuKien(b, dm, p) {
     if (tqc) { p.nhan_tai_quay = tqc.dataset.tq === '1' ? 1 : 0; return tqVe(dm, p); }
     var x = e.target.closest('[data-xoamon]');
     if (x) { p.mon.splice(parseInt(x.dataset.xoamon, 10), 1); return tqVe(dm, p); }
-    if (e.target.id === 'tqThemMon') return tqChonMonQua(dm, p);
-    if (e.target.id === 'tqLuu') return tqLuu(p, 0);
-    if (e.target.id === 'tqLuuTiep') return tqLuu(p, 1);
+    if (e.target.closest('#tqThemMon')) return tqChonMonQua(dm, p);
   };
+  /* v750 (Felix 08/12/2026 "em khong bam luu duoc"): nut Luu nam o thanh
+     day (.vf) cua frame, NGOAI than man b, nen b.onclick khong bao gio thay
+     cu bam. Gan thang vao nut. */
+  var nLuu = document.getElementById('tqLuu');
+  if (nLuu) nLuu.onclick = function () { tqLuu(p, 0); };
+  var nLuuTiep = document.getElementById('tqLuuTiep');
+  if (nLuuTiep) nLuuTiep.onclick = function () { tqLuu(p, 1); };
   b.addEventListener('input', function (e) {
     var s = e.target.closest('[data-sl]');
     if (s) p.mon[parseInt(s.dataset.sl, 10)].so_luong = parseInt(s.value, 10) || 1;

@@ -321,8 +321,19 @@ function posSheetMaVc() {
 var posTreTim = null;
 function posNoiTimKhach() {
   var o = document.getElementById('posTen');
-  var hop = document.getElementById('posTenGoi');
-  if (!o || !hop) return;
+  var goc = document.getElementById('posTenGoi');
+  /* v750 (Felix 08/12/2026 "nhap ten, ma khach, MST hay SDT deu khong tim ra"):
+     o tim khach nam trong the .card. Giao dien moi cho the .card lop kinh mo
+     (backdrop-filter), ma cha co backdrop-filter thi position:fixed cua con
+     tinh theo THE chu khong theo man hinh: danh sach bi day xuong duoi va bi
+     overflow:hidden cua the cat mat, may chu tra du khach ma thu ngan khong
+     thay dong nao. Danh sach goi y nay dat thang vao body, ngoai moi the. */
+  var cu = document.getElementById('posTenNoi');
+  if (cu && cu.parentNode) cu.parentNode.removeChild(cu);
+  if (!o || !goc) return;
+  var hop = document.createElement('div');
+  hop.id = 'posTenNoi';
+  document.body.appendChild(hop);
   var nBo = document.getElementById('posBoKhach');
   if (nBo) nBo.onclick = async function () {
     posDoc();
@@ -338,7 +349,22 @@ function posNoiTimKhach() {
     posDon.kmKq = null;
     go(scrPosQuay, true);
   };
-  function dong() { hop.innerHTML = ''; }
+  function dong() {
+    hop.innerHTML = '';
+    /* Man tinh tien da ve lai hoac da roi man: bo luon hop noi cu. */
+    if (!document.body.contains(o) && hop.parentNode) hop.parentNode.removeChild(hop);
+  }
+  /* Codex #687 P2: roi man bang nut Back cua trinh duyet (popstate) thi man
+     bi thay ma o dang go KHONG phat blur; hop nam trong body nen van noi tren
+     man moi. Theo doi cay DOM: o tim roi khoi trang la go hop ngay. */
+  if (typeof MutationObserver === 'function') {
+    var theoDoi = new MutationObserver(function () {
+      if (document.body.contains(o)) return;
+      theoDoi.disconnect();
+      dong();
+    });
+    theoDoi.observe(document.body, { childList: true, subtree: true });
+  }
   /* Hop goi y phai NOI TREN mat kinh chu khong nam trong the .card: CSS cua
      app dat .card{overflow:hidden} nen danh sach dai bi cat cut, tren dien
      thoai gan nhu khong thay gi (anh Viet 12/08/2026 - "vẫn chưa xổ ra danh
@@ -376,6 +402,7 @@ function posNoiTimKhach() {
     neo(hop.firstElementChild);
     hop.querySelectorAll('[data-kchon]').forEach(function (el) {
       el.onclick = async function () {
+        if (!document.body.contains(o)) return dong();
         var ma = el.getAttribute('data-kchon');
         var k = ds.filter(function (x) { return x.name === ma; })[0] || {};
         posDoc();
@@ -399,8 +426,15 @@ function posNoiTimKhach() {
   async function tim(q) {
     try {
       var kq = await api('vagabond.cong_no.tim_khach', { tu_khoa: q });
+      if (!document.body.contains(o)) return dong();
       ve((kq && kq.khach) || []);
-    } catch (e) { dong(); }
+    } catch (e) {
+      /* Truoc day loi may chu thi lang lang dong hop: thu ngan tuong khong
+         co khach. Nay noi ro loi de con bao quan ly. */
+      if (!document.body.contains(o)) return dong();
+      hop.innerHTML = '<div style="background:#fff;border:1.5px solid #f3c1bd;border-radius:10px;padding:11px 13px;font-size:13px;color:#b3261e;box-shadow:0 6px 18px rgba(16,24,40,.12)">Chưa tìm được khách: ' + h(errMsg(e)) + '</div>';
+      neo(hop.firstElementChild);
+    }
   }
   o.oninput = function () {
     if (posTreTim) clearTimeout(posTreTim);
