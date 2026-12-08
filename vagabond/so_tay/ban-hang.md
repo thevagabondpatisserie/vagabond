@@ -2424,16 +2424,17 @@ Mọi đơn có ngày nhận (Chat tư vấn khách, trang đặt bánh, Pancake
 
 **Các bước**
 1. Bán hàng, bấm ô Quản lý đơn hàng đặt trước (dưới Chat tư vấn khách).
-2. Chọn chip điểm bán (máy nhớ), rồi chip ngày. Ngày khác bấm [[Chọn một ngày]].
+2. Chọn chip điểm bán (máy nhớ), rồi chip ngày. Ngày khác bấm [[Chọn một ngày]]. Dòng đỏ "đơn trễ giao" hay chip Trễ giao: đơn đã qua ngày nhận (7 ngày gần nhất) mà chưa giao xong.
 3. Khối Cần chuẩn bị: tổng bánh theo món, không tính đơn huỷ.
-4. Bấm một đơn, rồi [[Mở ở màn ...]] để xử lý.
+4. Mỗi dòng có ✍️ lời chúc và 💵 tiền thu khi giao; tiêu đề ngày cộng tiền cần thu.
+5. Bấm một đơn (có Sales phụ trách), rồi [[Mở ở màn ...]] để xử lý.
 
 **Đơn nằm ở điểm nào**
 | Nguồn | Điểm bán |
 |---|---|
 | Chat tư vấn khách | Cửa hàng chọn ở thẻ Tạo đơn |
 | Web tự lấy | Điểm khách chọn |
-| Web giao tận nơi | Điểm chọn ở bánh răng của màn |
+| Web giao tận nơi | District 1 (mặc định), đổi ở bánh răng của màn |
 | Pancake | Điểm pickup ở Vận đơn, hoặc cửa hàng trong ghi chú |
 | Thiết kế riêng | Điểm nhận khách chọn |
 | Sỉ web | Chưa gắn điểm |

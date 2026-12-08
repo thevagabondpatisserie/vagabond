@@ -792,7 +792,7 @@ def _doc_hang_doi(ids, khoa, ttl, gioi_han, han, c, k, bang, loi):
 	return kq
 
 
-def _bo_sung_don_da_co(ds, ngay, c, k, loi, doi_chieu=None):
+def _bo_sung_don_da_co(ds, ngay, c, k, loi, doi_chieu=None, den=None):
 	"""#237/93405: 1.325 đơn quá hạn không được đứng trước ngày Sales xem.
 
 	Hai hàng có cursor riêng. Ngày đang xem được ưu tiên 16 lượt/12 giây;
@@ -800,6 +800,10 @@ def _bo_sung_don_da_co(ds, ngay, c, k, loi, doi_chieu=None):
 	Phần ngày không dùng hết được nhường lại cho quá hạn, tổng tối đa20 lượt.
 	Hạn thời gian là hạn bắt đầu request; timeout mạng cũng bị giới hạn theo
 	phần còn lại. Không coi đây là hạn cứng cho toàn bộ giao dịch/mạng.
+
+	v745: den là ngày cuối của khúc nhiều ngày (so_don.dong_bo_xa). Hàng đối
+	chiếu đọc lại theo ID MỌI vận đơn trong cả khúc, không chỉ ngày đầu: đơn đã
+	dời ra ngoài cửa sổ kéo thì danh sách Pancake không còn trả về nữa.
 	"""
 	if not isinstance(ds, list):
 		raise ValueError("Pancake trả sai danh sách đơn.")
@@ -824,12 +828,13 @@ def _bo_sung_don_da_co(ds, ngay, c, k, loi, doi_chieu=None):
 		cu = frappe.get_all("Van Don", filters={**loc, "ngay_giao": dieu_kien},
 			fields=["pancake_id"], limit_page_length=0)
 		return {str(d.pancake_id).strip() for d in cu if d.pancake_id} - set(bang) - loi_id
-	trong_ngay = lay_ids(ngay)
+	nhieu_ngay = bool(den) and str(den) > ngay
+	trong_ngay = lay_ids(["between", [ngay, str(den)]] if nhieu_ngay else ngay)
 	# Xem một ngày khác không chen vào tiến độ hàng quá hạn của cron hôm nay.
 	qua_han = (lay_ids(["<", hom_nay]) - trong_ngay) if ngay == hom_nay else set()
 	bat_dau = time.monotonic()
 	khoa = "van_don_237_v2:" + str(c.pancake_shop_id) + ":"
-	kq_ngay = _doc_hang_doi(trong_ngay, khoa + "ngay:" + ngay, 30 * 86400,
+	kq_ngay = _doc_hang_doi(trong_ngay, khoa + "ngay:" + ngay + ((".." + str(den)) if nhieu_ngay else ""), 30 * 86400,
 		16 if qua_han else 20, bat_dau + (12 if qua_han else 15), c, k, bang, loi)
 	# Không gắn ngày/TTL cho cursor quá hạn. Frappe Redis set_value nhận
 	# expires_in_sec=None: qua nửa đêm vẫn tiếp tục đúng vòng đang đọc.
@@ -873,7 +878,8 @@ def _dong_bo_pancake_ruot(ngay=None, den=None):
 		cuoi = _khoang_unix(str(den))[1]
 	loi, doi_chieu = [], {}
 	try:
-		ds = _bo_sung_don_da_co(_keo_don(c, k, "estimate_delivery_date", dau, cuoi), ngay, c, k, loi, doi_chieu)
+		ds = _bo_sung_don_da_co(_keo_don(c, k, "estimate_delivery_date", dau, cuoi), ngay, c, k, loi, doi_chieu,
+			den=den if den and str(den) > ngay else None)
 	except Exception:
 		frappe.log_error(frappe.get_traceback().replace(k, "***"), "van_don: dong bo Pancake")
 		frappe.throw("Pancake chưa trả dữ liệu, anh chị vui lòng thử lại sau ít phút.")

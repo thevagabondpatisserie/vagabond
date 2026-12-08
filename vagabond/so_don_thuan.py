@@ -178,8 +178,12 @@ TT_SI = {"cho_tt": "cho_tt", "cho_giao": "cho_giao", "da_giao": "da_giao", "da_h
 
 
 def dong(nguon, ma, ngay, khach, mon, diem="", gio="", tt="cho_giao", nhan_tt=None, tu_lay=0, mo="", sdt="",
-		dia_chi="", pancake_id="", tien=None, ghi_chu=""):
-	"""Một dòng chung của màn. mon: [{ma, ten, sl}]."""
+		dia_chi="", pancake_id="", tien=None, ghi_chu="", thu=None, loi_chuc="", sales=""):
+	"""Một dòng chung của màn. mon: [{ma, ten, sl}].
+
+	thu: tiền quầy hay shipper phải thu khi trao bánh (None là nguồn không theo
+	dõi, như sỉ trả sau); chốt một lần ở chot_thu. loi_chuc: chữ viết lên bánh
+	(cột Ghi chú để in của Pancake). sales: tên Sales phụ trách."""
 	return {
 		"khoa": "%s:%s" % (nguon, ma), "nguon": nguon, "nhan_nguon": NHAN_NGUON.get(nguon, nguon), "ma": str(ma or ""),
 		"ngay": str(ngay or "")[:10], "gio": gio or "", "khach": str(khach or "").strip(), "sdt": str(sdt or ""),
@@ -188,7 +192,40 @@ def dong(nguon, ma, ngay, khach, mon, diem="", gio="", tt="cho_giao", nhan_tt=No
 		"diem": diem or "", "tu_lay": 1 if tu_lay else 0, "dia_chi": str(dia_chi or ""),
 		"tt": tt, "nhan_tt": nhan_tt or NHAN_TT.get(tt, ""), "mo": mo or "", "man": MAN_GOC.get(nguon, ""),
 		"pancake_id": str(pancake_id or ""), "tien": tien, "ghi_chu": str(ghi_chu or "")[:200],
+		"thu": thu, "loi_chuc": str(loi_chuc or "").strip()[:200], "sales": str(sales or "").strip(),
 	}
+
+
+def chot_diem_giao_web(gia_tri, mac_dinh, khong_chon):
+	"""Giá trị ô điểm đơn web giao: ô trống (chưa từng lưu) là mặc định anh chốt;
+	dấu khong_chon là người quản lý đã chọn "Chưa chọn" (trả rỗng)."""
+	v = str(gia_tri if gia_tri is not None else "").strip().upper()
+	if not v:
+		return mac_dinh
+	if v == khong_chon:
+		return ""
+	return v
+
+
+def chot_ngay(rows, ngay_vd, tu, den):
+	"""Ngày nhận hiện hành của đơn chat, web: ngày giao trên Van Don cùng mã
+	Pancake. Sales dời lịch trên Pancake thì Van Don đổi theo (_theo_ngay_giao),
+	đơn gốc giữ ngày cũ. ngay_vd: {pancake_id: (ngay, gio)}. Trả dòng còn trong
+	khoảng [tu, den] theo ngày hiện hành, bỏ dòng trùng khoá."""
+	ra, da = [], set()
+	for r in rows or []:
+		r = dict(r)
+		pid = str(r.get("pancake_id") or "")
+		v = (ngay_vd or {}).get(pid) if pid else None
+		if v and str(v[0] or "")[:10] and str(v[0])[:10] != r.get("ngay"):
+			r["ngay"] = str(v[0])[:10]
+			if v[1]:
+				r["gio"] = v[1]
+		if r.get("khoa") in da or not trong_khoang(r.get("ngay"), tu, den):
+			continue
+		da.add(r.get("khoa"))
+		ra.append(r)
+	return ra
 
 
 def gop_van_don(rows, ds_vd):
@@ -210,6 +247,11 @@ def gop_van_don(rows, ds_vd):
 			goc["vd"] = v.get("name") or ""
 			goc["_vd_tt"] = v.get("trang_thai") or ""
 			goc["_vd_cod"] = v.get("tien_thu_ho")
+			# Tiền thu khi giao: Van Don (thu hộ Pancake) là nguồn hiện hành khi đã có.
+			if v.get("tien_thu_ho") is not None:
+				goc["thu"] = v.get("tien_thu_ho")
+			if not goc.get("loi_chuc") and v["dong"].get("loi_chuc"):
+				goc["loi_chuc"] = v["dong"]["loi_chuc"]
 			if not goc.get("diem") and v["dong"].get("diem"):
 				goc["diem"] = v["dong"]["diem"]
 			continue
@@ -236,6 +278,25 @@ def chot_tt(r):
 	for k in [k for k in r if k.startswith("_")]:
 		r.pop(k)
 	return r
+
+
+def chot_thu(r):
+	"""Tiền cần thu khi giao của MỘT dòng, nơi duy nhất màn đọc (dòng, tổng ngày):
+	đơn đã giao hay huỷ là 0; số âm về 0; nguồn không theo dõi giữ None."""
+	v = r.get("thu")
+	if v is None:
+		return r
+	try:
+		v = float(v)
+	except (TypeError, ValueError):
+		v = 0.0
+	r["thu"] = 0 if r.get("tt") in ("da_giao", "da_huy") or v <= 0 else int(round(v))
+	return r
+
+
+def tre_giao(r, hom_nay):
+	"""Đơn đã qua ngày nhận mà chưa xong (chip Trễ giao, như thẻ của Pancake)."""
+	return str(r.get("ngay") or "")[:10] < str(hom_nay)[:10] and r.get("tt") in ("cho_tt", "cho_giao", "can_xu")
 
 
 def trong_khoang(ngay, tu, den):

@@ -361,6 +361,36 @@ def _quyen():
 			v.stop()
 
 
+@ca("v745 điểm đơn web giao: ô chưa từng lưu là District 1 (anh chốt 08/12); chọn Chưa chọn lưu dấu riêng và đọc ra rỗng; mã khác giữ nguyên")
+def _diem_giao_web_mac_dinh():
+	from vagabond import so_don
+
+	la("thuần: trống là mặc định", t.chot_diem_giao_web("", "TCV", "-"), "TCV")
+	la("thuần: None là mặc định", t.chot_diem_giao_web(None, "TCV", "-"), "TCV")
+	la("thuần: dấu chưa chọn là rỗng", t.chot_diem_giao_web("-", "TCV", "-"), "")
+	la("thuần: mã khác giữ", t.chot_diem_giao_web(" nvhtn ", "TCV", "-"), "NVHTN")
+	la("mặc định là TCV", so_don.DIEM_GIAO_WEB_MAC_DINH, "TCV")
+	luu = {}
+	so_don_, b, va, PE = _vao(_bang(), vai=("Giám đốc",))
+	# Bỏ bản giả diem_giao_web của _vao: ca này đọc thật qua cfg_o.
+	va = [v for v in va if getattr(v, "attribute", "") != "diem_giao_web"]
+	va += [um.patch.object(frappe.db, "set_single_value", lambda dtp, o, v: luu.__setitem__(o, v), create=True),
+		um.patch.object(frappe.db, "commit", lambda: None, create=True),
+		um.patch.object(frappe.db, "get_single_value", lambda dtp, o: luu.get(o), create=True)]
+	for v in va:
+		v.start()
+	try:
+		la("chưa lưu: District 1", so_don.diem_giao_web(), "TCV")
+		so_don.luu_diem_giao_web("")
+		la("lưu Chưa chọn thì ô mang dấu riêng", luu.get(so_don.O_DIEM_GIAO_WEB), "-")
+		la("đọc lại Chưa chọn", so_don.diem_giao_web(), "")
+		so_don.luu_diem_giao_web("nvhtn")
+		la("đọc lại NVHTN", so_don.diem_giao_web(), "NVHTN")
+	finally:
+		for v in reversed(va):
+			v.stop()
+
+
 # ================================================================ kéo đơn xa
 
 @ca("v745 kéo đơn xa: các khúc 7 ngày phủ kín từ ngày kia tới 30 ngày tới, không chồng, không hở; xoay vòng đủ mọi khúc")
@@ -438,3 +468,211 @@ def _ruot_khuc():
 	_, cuoi = van_don._khoang_unix("2026-12-16")
 	la("khúc", hoi[0], ("estimate_delivery_date", dau, cuoi))
 	la("một ngày", hoi[1], ("estimate_delivery_date",) + van_don._khoang_unix("2026-12-10"))
+
+
+@ca("v745 van_don: khúc nhiều ngày thì hàng đối chiếu đọc lại theo ID mọi vận đơn trong CẢ khúc, khoá con trỏ riêng của khúc; một ngày giữ như cũ")
+def _doi_chieu_ca_khuc():
+	from vagabond import van_don
+
+	hoi, hang = [], []
+
+	def get_all(dtp, filters=None, **k):
+		hoi.append(filters.get("ngay_giao"))
+		return []
+
+	def doc(ids, khoa, *a):
+		hang.append(khoa)
+		return {"da_thu": 0}
+
+	vi = [um.patch.object(frappe, "get_all", get_all, create=True), um.patch.object(van_don, "_doc_hang_doi", doc),
+		um.patch.object(van_don, "nowdate", lambda: "2026-12-08")]
+	for v in vi:
+		v.start()
+	try:
+		c = Doi(pancake_shop_id="1")
+		van_don._bo_sung_don_da_co([], "2026-12-10", c, "k", [], None, den="2026-12-16")
+		van_don._bo_sung_don_da_co([], "2026-12-10", c, "k", [])
+		van_don._bo_sung_don_da_co([], "2026-12-10", c, "k", [], None, den="2026-12-10")
+	finally:
+		for v in reversed(vi):
+			v.stop()
+	la("khúc đọc cả bảy ngày", hoi[0], ["between", ["2026-12-10", "2026-12-16"]])
+	la("một ngày", hoi[1], "2026-12-10")
+	la("den bằng ngày đầu là một ngày", hoi[2], "2026-12-10")
+	dung("khoá con trỏ của khúc khác khoá của ngày", hang[0] != hang[2] and hang[0].endswith("2026-12-10..2026-12-16"))
+	la("ruột truyền den xuống hàng đối chiếu", _den_tu_ruot(van_don), "2026-12-16")
+
+
+def _den_tu_ruot(van_don):
+	nhan = []
+	vi = [um.patch.object(van_don, "cfg", lambda: Doi(pancake_shop_id="1")), um.patch.object(van_don, "key", lambda c, f: "k"),
+		um.patch.object(van_don, "_keo_don", lambda *a: []),
+		um.patch.object(van_don, "_bo_sung_don_da_co", lambda ds, *a, **k: nhan.append(k.get("den")) or ds)]
+	for v in vi:
+		v.start()
+	try:
+		van_don._dong_bo_pancake_ruot("2026-12-10", "2026-12-16")
+	finally:
+		for v in reversed(vi):
+			v.stop()
+	return nhan[0]
+
+
+def _bang_doi_lich():
+	"""Đơn web nhận ngày +5 mà Sales dời trên Pancake sang +8; đơn chat ngày +30
+	dời về +6. Van Don mang ngày mới (như _theo_ngay_giao), đơn gốc giữ ngày cũ."""
+	b = _bang()
+	d5, d8, d30, d6 = _ngay(HOM_NAY, 5), _ngay(HOM_NAY, 8), _ngay(HOM_NAY, 30), _ngay(HOM_NAY, 6)
+	b["Vagabond Don Web"].append({"name": "DW-7", "trang_thai": "Da nhan", "ho_ten": "Khách Dời", "ngay_nhan": d5 + " 10:00:00",
+		"tu_lay": 1, "thanh_toan": "bank", "vgb_kenh": None, "vgb_tt_trang_thai": "Da thu", "pancake_id": "P7",
+		"pancake_display_id": "91007", "snapshot": json.dumps({"diem_lay_ten": "District 1", "mon": []})})
+	b["Vagabond Don Hop Thu"].append({"name": "DHT-8", "trang_thai": "Đã lên đơn", "ma_don": "91008", "don_pancake": "P8",
+		"hoi_thoai": "HT-8", "modified": _ngay(HOM_NAY, -200) + " 09:00:00",
+		"du_lieu": json.dumps({"ngay": d30, "cua_hang": "TCV", "ten": "Khách Chat Dời", "mon": []})})
+	b["Van Don"] += [
+		{"name": "VD-7", "ma_don": "91007", "ngay_giao": d8, "tag_gio": "15h - 17h", "trang_thai": "Chờ khách lấy",
+			"kenh": "Khách tự lấy", "pancake_id": "P7", "tien_thu_ho": 0, "la_dieu_chuyen": 0, "ghi_chu": ""},
+		{"name": "VD-8", "ma_don": "91008", "ngay_giao": d6, "trang_thai": "Chờ giao", "kenh": "Shipper nội bộ",
+			"pancake_id": "P8", "tien_thu_ho": 0, "la_dieu_chuyen": 0, "ghi_chu": ""}]
+	return b
+
+
+@ca("v745 dời lịch trên Pancake: đơn web, chat nằm theo ngày Van Don hiện hành, MỘT dòng, giữ nguồn gốc, dù xem khoảng nào")
+def _doi_lich():
+	d5, d8, d30, d6 = _ngay(HOM_NAY, 5), _ngay(HOM_NAY, 8), _ngay(HOM_NAY, 30), _ngay(HOM_NAY, 6)
+
+	def xem(tu=None, den=None):
+		kq = _chay_khoang(_bang_doi_lich(), tu, den)
+		return [(r["ma"], r["nguon"], r["ngay"]) for r in kq["rows"] if r["ma"] in ("91007", "91008")]
+
+	la("mặc định: theo ngày mới, nguồn gốc", sorted(xem()), [("91007", "web", d8), ("91008", "chat", d6)])
+	la("ngày gốc của đơn web không còn đơn", xem(d5, d5), [])
+	la("ngày mới của đơn web: dòng web, không thành Pancake", xem(d8, d8), [("91007", "web", d8)])
+	la("ngày gốc của đơn chat không còn đơn", xem(d30, d30), [])
+	la("ngày mới của đơn chat: dòng chat", xem(d6, d6), [("91008", "chat", d6)])
+	kq = _chay_khoang(_bang_doi_lich(), d8, d8)
+	la("giờ theo Van Don", [r["gio"] for r in kq["rows"] if r["ma"] == "91007"], ["15h - 17h"])
+	la("thuần: trùng khoá chỉ giữ một", len(t.chot_ngay([{"khoa": "web:1", "ngay": d5}] * 2, {}, d5, d5)), 1)
+
+
+# ================================================================ bốn mục học từ Pancake (anh chọn 08/12)
+
+def _bang_pancake():
+	"""Đơn chat trả tiền mặt (thu đủ khi giao, có lời chúc, Sales), đơn web trả
+	tiền mặt chưa thu, đơn web đã thu thẻ, Van Don thu hộ, đơn trễ chưa giao."""
+	b = _bang()
+	d3, hq = _ngay(HOM_NAY, 3), _ngay(HOM_NAY, -2)
+	b["Vagabond Don Hop Thu"] += [
+		{"name": "DHT-TM", "trang_thai": "Đã lên đơn", "tong": 450000, "ma_don": "92001", "don_pancake": "",
+			"hoi_thoai": "HT-TM", "modified": HOM_NAY + " 09:00:00", "du_lieu": json.dumps({"ngay": d3, "cua_hang": "TCV",
+			"ten": "Khách Tiền Mặt", "thanh_toan": "tien_mat", "loi_chuc": "Mừng sinh nhật Bé Na", "sales": "sales.thu@vagabond.thu",
+			"mon": []})},
+		{"name": "DHT-TRE", "trang_thai": "Đã lên đơn", "tong": 300000, "ma_don": "92002", "don_pancake": "",
+			"hoi_thoai": "HT-TRE", "modified": HOM_NAY + " 09:00:00", "du_lieu": json.dumps({"ngay": hq, "cua_hang": "TCV",
+			"ten": "Khách Trễ", "thanh_toan": "tien_mat", "mon": []})},
+	]
+	b["Vagabond Don Hop Thu"].append({"name": "DHT-CK", "trang_thai": "Đã lên đơn", "tong": 700000, "ma_don": "92005",
+		"don_pancake": "", "hoi_thoai": "HT-CK", "modified": HOM_NAY + " 09:00:00", "du_lieu": json.dumps({"ngay": d3,
+		"cua_hang": "TCV", "ten": "Khách Chuyển Khoản", "thanh_toan": "chuyen_khoan", "mon": []})})
+	b["Vagabond Don Web"] += [
+		{"name": "DW-TM", "trang_thai": "Da nhan", "ho_ten": "Web Tiền Mặt", "ngay_nhan": d3 + " 10:00:00", "tu_lay": 1,
+			"thanh_toan": "cash", "tien_banh": 260000, "vgb_kenh": None, "vgb_tt_trang_thai": "", "pancake_id": "",
+			"pancake_display_id": "92003", "snapshot": json.dumps({"ghi_chu_in": "Happy Birthday", "mon": []})},
+		{"name": "DW-THE", "trang_thai": "Da nhan", "ho_ten": "Web Thẻ", "ngay_nhan": d3 + " 11:00:00", "tu_lay": 1,
+			"thanh_toan": "card", "tien_banh": 900000, "vgb_kenh": None, "vgb_tt_trang_thai": "Da thu", "pancake_id": "",
+			"pancake_display_id": "92004", "snapshot": json.dumps({"mon": []})},
+	]
+	b["Van Don"][1]["ghi_chu_in"] = "Chúc mừng khai trương"
+	b["User"] = [{"name": "sales.thu@vagabond.thu", "full_name": "Sales Ca Sáng"}]
+	return b
+
+
+@ca("v745 tiền cần thu khi giao: tiền mặt thu đủ; đã trả online không thu; Van Don thu hộ là nguồn hiện hành; đơn đã giao, huỷ về 0; sỉ không theo dõi")
+def _tien_can_thu():
+	kq, _ = _chay(_bang_pancake())
+	theo = {r["ma"]: r for r in kq["rows"]}
+	la("chat tiền mặt", theo["92001"]["thu"], 450000)
+	la("web tiền mặt chưa thu", theo["92003"]["thu"], 260000)
+	la("web đã thu thẻ", theo["92004"]["thu"], 0)
+	la("Pancake tay: thu hộ Van Don", theo["91009"]["thu"], 100000)
+	la("chat chuyển khoản gộp Van Don thu hộ 0", theo["91001"]["thu"], 0)
+	la("chat chuyển khoản chưa có Van Don: không thu khi giao", theo["92005"]["thu"], 0)
+	# Chat tiền mặt 780.000 nhưng Van Don thu hộ còn 500.000 (khách cọc trước): Van Don thắng.
+	bg = _bang_pancake()
+	p1 = json.loads(bg["Vagabond Don Hop Thu"][0]["du_lieu"])
+	p1["thanh_toan"] = "tien_mat"
+	bg["Vagabond Don Hop Thu"][0]["du_lieu"] = json.dumps(p1)
+	bg["Van Don"][0]["tien_thu_ho"] = 500000
+	kq2, _ = _chay(bg)
+	la("gộp Van Don: thu theo thu hộ", {r["ma"]: r for r in kq2["rows"]}["91001"]["thu"], 500000)
+	la("thuần: đã giao về 0", t.chot_thu({"thu": 500000, "tt": "da_giao"})["thu"], 0)
+	la("thuần: huỷ về 0", t.chot_thu({"thu": 500000, "tt": "da_huy"})["thu"], 0)
+	la("thuần: âm về 0", t.chot_thu({"thu": -5, "tt": "cho_giao"})["thu"], 0)
+	la("thuần: không theo dõi giữ None", t.chot_thu({"thu": None, "tt": "cho_giao"})["thu"], None)
+	la("thuần: chữ lạ về 0", t.chot_thu({"thu": "x", "tt": "cho_giao"})["thu"], 0)
+
+
+@ca("v745 lời chúc và Sales phụ trách: lời chúc từ thẻ Tạo đơn, ô ghi chú in của web, Van Don; Sales hiện họ tên, không hiện email")
+def _loi_chuc_sales():
+	kq, _ = _chay(_bang_pancake())
+	theo = {r["ma"]: r for r in kq["rows"]}
+	la("chat", (theo["92001"]["loi_chuc"], theo["92001"]["sales"]), ("Mừng sinh nhật Bé Na", "Sales Ca Sáng"))
+	la("web", theo["92003"]["loi_chuc"], "Happy Birthday")
+	la("Pancake tay", theo["91009"]["loi_chuc"], "Chúc mừng khai trương")
+	dung("không lộ email", all("@" not in (r.get("sales") or "") for r in kq["rows"]))
+
+
+@ca("v745 trễ giao: đã qua ngày nhận mà chưa giao xong mới là trễ; đã giao, huỷ, hôm nay không trễ")
+def _tre_giao():
+	kq, _ = _chay(_bang_pancake())
+	theo = {r["ma"]: r for r in kq["rows"]}
+	la("đơn hôm qua chưa giao", theo["92002"]["tre"], 1)
+	la("đơn tương lai", theo["92001"]["tre"], 0)
+	hq = _ngay(HOM_NAY, -1)
+	la("thuần", [t.tre_giao({"ngay": hq, "tt": x}, HOM_NAY) for x in ("cho_tt", "cho_giao", "can_xu", "da_giao", "da_huy")],
+		[True, True, True, False, False])
+	la("thuần: hôm nay không trễ", t.tre_giao({"ngay": HOM_NAY, "tt": "cho_giao"}, HOM_NAY), False)
+
+
+def _ham_js(src, ten):
+	"""Cắt nguyên văn một hàm JS (đếm ngoặc) để chạy trong node."""
+	i = src.index("function %s(" % ten)
+	j = src.index("{", i)
+	sau = 0
+	for k in range(j, len(src)):
+		sau += {"{": 1, "}": -1}.get(src[k], 0)
+		if sau == 0:
+			return src[i:k + 1]
+	raise AssertionError("không cắt được %s" % ten)
+
+
+@ca("v745 màn: chip Trễ giao lọc đúng cờ của máy chủ, đếm khớp danh sách; tổng cần thu chỉ cộng số dương (chạy thật mã của màn trong node)")
+def _js_tre_thu():
+	import os
+	import subprocess
+
+	goc = os.path.join(os.path.dirname(__file__), "..", "..", "public", "js", "bep")
+	src = open(os.path.join(goc, "63-don-dat-truoc.js"), encoding="utf-8").read()
+	nen_ds = open(os.path.join(goc, "15-khuon-danh-sach.js"), encoding="utf-8").read()
+	ma = "\n".join([_ham_js(nen_ds, "dsTrongKhoangToi")] + [_ham_js(src, x) for x in ("sddKhoangNgay", "sddTrongNgay", "sddDemNgay", "sddTongThu")])
+	ma += """
+var HN = '2026-12-08';
+var rows = [
+  { ngay: '2026-12-06', tt: 'cho_giao', tre: 1, thu: 300000 },
+  { ngay: '2026-12-06', tt: 'da_giao', tre: 0, thu: 0 },
+  { ngay: '2026-12-08', tt: 'cho_giao', tre: 0, thu: 450000 },
+  { ngay: '2026-12-09', tt: 'cho_tt', tre: 0, thu: null },
+  { ngay: '2026-12-20', tt: 'cho_giao', tre: 0, thu: -1 }
+];
+var loc = rows.filter(function (r) { return sddTrongNgay(r, 'tre_giao', HN); });
+process.stdout.write(JSON.stringify({ tre: loc.length, dem: sddDemNgay(rows, HN), thu: sddTongThu(rows),
+  homNay: rows.filter(function (r) { return sddTrongNgay(r, 'hom_nay', HN); }).length,
+  chip: sddKhoangNgay().map(function (x) { return x.k; }) }));
+"""
+	r = subprocess.run(["node", "-e", ma], capture_output=True, text=True, timeout=60)
+	la("node chạy", r.returncode, 0)
+	kq = json.loads(r.stdout)
+	la("lọc Trễ giao", kq["tre"], 1)
+	la("đếm chip khớp lọc", (kq["dem"]["tre_giao"], kq["dem"]["hom_nay"], kq["dem"]["ngay_mai"], kq["dem"]["tat_ca"]), (1, 1, 1, 3))
+	la("tổng cần thu", kq["thu"], 750000)
+	la("chip ngày: Trễ giao thay Đã qua", kq["chip"], ["hom_nay", "ngay_mai", "7_ngay", "tre_giao"])
