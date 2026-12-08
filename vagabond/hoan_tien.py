@@ -261,7 +261,7 @@ def tien_onepay_cua_don(cac_so, dong, si_name):
 	chọn). Dòng nào mang số đơn trong đó, hoặc kế toán đã nối vào chính hoá
 	đơn này, thì tính; dòng đã nối vào hoá đơn KHÁC thì không (tiền của đơn
 	khác). Trả (tổng, các mã giao dịch)."""
-	from vagabond.doi_soat_khop import so_don_onepay
+	from vagabond.doi_soat_khop import so_don_dong_onepay
 
 	so = {str(x) for x in cac_so or [] if str(x or "").strip()}
 	tong, ma = 0.0, []
@@ -269,7 +269,7 @@ def tien_onepay_cua_don(cac_so, dong, si_name):
 		noi = str(d.get("sales_invoice") or "").strip()
 		if noi and noi != si_name:
 			continue
-		if noi == si_name or so_don_onepay(d.get("ma_tham_chieu")) in so:
+		if noi == si_name or so_don_dong_onepay(d) in so:
 			tong += flt(d.get("tien_hang"))
 			ma.append(str(d.get("ma_tham_chieu") or ""))
 	return round(tong, 0), ma
@@ -292,13 +292,16 @@ def _dong_onepay(cac_so, si_name):
 	giao dịch mua (loai "ban") lẫn hoàn qua OnePay (loai "hoan", số âm), để tiền
 	còn giữ của khách là số RÒNG (Codex #580). Đọc đủ, không giới hạn số dòng."""
 	from vagabond.doi_soat_khop import DA_THAY
-	from vagabond.doi_soat_vendor import DT_DONG, DT_NGUON
+	from vagabond.doi_soat_vendor import DT_DONG, DT_NGUON, gan_so_don_web, ma_onepay_don_web
 
 	if not frappe.db.exists("DocType", DT_DONG):
 		return []
 	truong = ["name", "ma_tham_chieu", "tien_hang", "sales_invoice", "ngay", "trang_thai_khop", "nguon"]
 	ra, thay = [], set()
 	loc = [{"sales_invoice": si_name}] + [{"ma_tham_chieu": ["like", "%%O%sT%%" % s]} for s in cac_so if s]
+	# v740 (Loan Anh 08/12/2026, đơn 99272): khách trả thẻ ngay trên web thì
+	# bảng kê mang mã đơn web DW...-<lần>, không mang số đơn Pancake.
+	loc += [{"ma_tham_chieu": ["like", t + "%"]} for t in ma_onepay_don_web(cac_so)]
 	for f in loc:
 		f.update({"vendor": "OnePay", "loai": ["in", list(LOAI_ONEPAY)], "trang_thai_khop": ["!=", DA_THAY]})
 		for r in frappe.get_all(DT_DONG, filters=f, fields=truong, limit_page_length=0):
@@ -308,7 +311,7 @@ def _dong_onepay(cac_so, si_name):
 	nguon = sorted({str(r.get("nguon")) for r in ra if r.get("nguon")})
 	tu_choi = frappe.get_all(DT_NGUON, filters={"name": ["in", nguon], "duong_vao": "Từ chối"},
 		pluck="name", limit_page_length=0) if nguon else []
-	return dong_hieu_luc(ra, tu_choi)
+	return gan_so_don_web(dong_hieu_luc(ra, tu_choi))
 
 
 def _onepay_da_ve(si, don_cu=""):
@@ -436,12 +439,12 @@ def chon_goi_y(dong, don_cua_khach, so_cua_hd, tong_don, tu_ngay, toi_da=5):
 	#580), khác đơn của hoá đơn, còn dòng OnePay chưa nối hoá đơn nào, tiền
 	ròng (mua trừ hoàn) lớn hơn đơn này, từ `tu_ngay`. Lọc phạm vi TRƯỚC rồi
 	mới cắt `toi_da`, đơn của khách khác không chiếm chỗ. THUẦN."""
-	from vagabond.doi_soat_khop import so_don_onepay
+	from vagabond.doi_soat_khop import so_don_dong_onepay
 
 	cua_khach = {str(x) for x in don_cua_khach or [] if str(x or "").strip()} - {str(so_cua_hd or "")}
 	gom = {}
 	for d in dong_hieu_luc(dong):
-		so = so_don_onepay(d.get("ma_tham_chieu"))
+		so = so_don_dong_onepay(d)
 		if so not in cua_khach or str(d.get("sales_invoice") or "").strip():
 			continue
 		g = gom.setdefault(so, {"so": so, "tien": 0.0, "ngay": ""})
