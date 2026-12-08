@@ -15,7 +15,6 @@ Câu tự gửi đi qua đúng cửa gửi của Sales (hop_thu.gui_trong_khoa):
 khoản, kiểm cửa sổ nhắn, kiểm kênh đã bật trả lời. Không có đường gửi riêng.
 """
 
-import json
 import secrets
 
 import frappe
@@ -66,9 +65,8 @@ def _goi(c_goc, he_thong, nguoi):
 	if not khoa:
 		raise ValueError("Chưa khai khoá API cho trợ lý trong màn Cài đặt.")
 	mo_hinh = mo_hinh_ai.chon_mo_hinh(c_goc.get("tro_ly_mo_hinh"))
-	r = requests.post(tro_ly.API, headers={"x-api-key": khoa, "anthropic-version": tro_ly.BAN_API,
-		"content-type": "application/json"}, data=json.dumps(mo_hinh_ai.than_yeu_cau(mo_hinh, he_thong, nguoi,
-		DAI_TRA_LOI, 0)), timeout=CHO_MO_HINH)
+	r, mo_hinh = mo_hinh_ai.goi(requests, khoa, mo_hinh,
+		lambda m: mo_hinh_ai.than_yeu_cau(m, he_thong, nguoi, DAI_TRA_LOI, 0), CHO_MO_HINH, tro_ly.API)
 	if r.status_code >= 400:
 		raise ValueError("Mô hình trả lỗi %s: %s" % (r.status_code, r.text[:300]))
 	return mo_hinh_ai.doc_chu(r.json())

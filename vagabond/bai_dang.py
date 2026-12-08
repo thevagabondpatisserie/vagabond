@@ -1728,9 +1728,9 @@ def soan_ai(ma=None, ban_luu=None, kenh=None):
 	if requests is None:
 		frappe.throw("Máy chủ thiếu thư viện gọi mạng.")
 	try:
-		r = requests.post("https://api.anthropic.com/v1/messages",
-			headers={"x-api-key": khoa, "anthropic-version": "2023-06-01", "content-type": "application/json"},
-			data=json.dumps(mo_hinh_ai.than_yeu_cau(mo_hinh, loi_dan_ai(_giong_van(), hieu), noi, 5000, 0.7)), timeout=110)
+		he = loi_dan_ai(_giong_van(), hieu)
+		r, mo_hinh = mo_hinh_ai.goi(requests, khoa, mo_hinh,
+			lambda m: mo_hinh_ai.than_yeu_cau(m, he, noi, 5000, 0.7), 110)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "bai_dang: AI soạn chữ không gọi được")
 		frappe.throw("AI chưa trả lời kịp. Bấm AI soạn chữ lần nữa sau ít phút.")
