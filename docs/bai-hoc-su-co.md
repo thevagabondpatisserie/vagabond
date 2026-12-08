@@ -3241,7 +3241,7 @@ Khách bấm quảng cáo Facebook vào web thì đường dẫn có `fbclid` d�
 - Đợt nháp giữ luôn hoá đơn chưa chọn (số trả 0) nên đợt thứ hai trong tháng không còn hoá đơn nào. Chỉ dòng đang chọn trả mới giữ hoá đơn; lưu và gửi duyệt đọc đợt khác sau khi khoá hoá đơn.
 - Chip lọc chỉ ẩn hiện khi màn có ô tìm (đợt từ ngưỡng số dòng trở lên): đợt ít hoá đơn bấm chip không thấy gì đổi. Phép lọc phải chạy sau mỗi lần vẽ, không gắn vào sự có mặt của ô tìm.
 
-## 08/12/2026 (v742, #679): hoá đơn tách một mã thành nhiều dòng, Nối phiếu kẹt "Dòng trùng ... Purchase Receipt Item"
+## 08/12/2026 (v744, #679): hoá đơn tách một mã thành nhiều dòng, Nối phiếu kẹt "Dòng trùng ... Purchase Receipt Item"
 
 - Ca thật: nhà cung cấp cà phê tách cà phê mix thành hai dòng 3 Kg và 7 Kg cùng giá, cùng một mã; phiếu nhập một dòng 10 Kg. Máy nối hai dòng vào cùng một dòng phiếu. ERPNext v16 cấm: `TransactionBase.validate_with_previous_doc` với "Purchase Receipt Item" không có `allow_duplicate_prev_row_id` (khác "Purchase Order Item"). Mã cũ cũng sinh trùng ở đường chia phiếu (6 + 4 vào 5 + 5). Bộ giả không bắt được, cần ca bench chốt lõi chặn.
 - Bài học 1: mọi chỗ gán `pr_detail` phải giữ bất biến "mỗi dòng phiếu nhập một dòng hoá đơn trên tờ"; ca kiểm chốt bất biến đó, không chỉ chốt số dòng đã nối.

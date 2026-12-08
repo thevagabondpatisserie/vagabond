@@ -853,3 +853,47 @@ def ket_qua_dang_ky_trang(j):
 			"Vagabond ERP, tích thêm " + QUYEN_NHAN_TIN + ", dán vào Cài đặt lõi và API.")
 	tin = str(loi.get("error_user_msg") or loi.get("message") or "").strip()
 	return False, ("Meta chưa nhận đăng ký: %s" % tin[:200]) if tin else "Meta chưa nhận đăng ký. Bấm lại sau ít phút."
+
+
+# v743 (anh Việt 08/12/2026): bật kênh và khai khoá Meta làm ngay trên màn Trợ lý trả
+# lời khách, mục Kết nối kênh, thay cho trang Desk (anh không mở được Desk).
+O_KET_NOI_BAT = ("bat", "fb_nhan", "fb_gui", "ig_nhan", "ig_gui", "zl_nhan", "zl_gui", "wa_nhan", "wa_gui")
+O_KET_NOI_KHOA = ("meta_verify_token", "meta_app_secret")
+TEN_KHOA = {"meta_verify_token": "Verify token Messenger", "meta_app_secret": "App Secret của ứng dụng Meta"}
+
+
+def kiem_ket_noi(d):
+	"""THUẦN: lọc gói Lưu kết nối gửi lên -> (ô cần ghi, danh sách lỗi).
+
+	Công tắc chỉ nhận 0 hoặc 1. Khoá để trống là GIỮ khoá cũ (khoá không bao giờ
+	gửi xuống máy nên ô luôn trống khi mở); muốn gỡ thì gửi tên ô trong xoa_khoa.
+	Ô lạ thì báo lỗi, không lặng lẽ bỏ qua."""
+	d = d if isinstance(d, dict) else {}
+	ra, loi = {}, []
+	for k, v in d.items():
+		if k == "xoa_khoa":
+			continue
+		if k in O_KET_NOI_BAT:
+			if v in (0, 1, "0", "1", True, False):
+				ra[k] = 1 if v in (1, "1", True) else 0
+			else:
+				loi.append("Công tắc %s chỉ nhận bật hoặc tắt." % k)
+		elif k in O_KET_NOI_KHOA:
+			chu = "" if v is None else str(v).strip()
+			if not chu:
+				continue
+			if len(chu) > 200 or re.search(r"\s", chu):
+				loi.append("%s không được có dấu cách và dài tối đa 200 ký tự." % TEN_KHOA[k])
+				continue
+			ra[k] = chu
+		else:
+			loi.append("Ô %s không sửa ở đây được." % k)
+	for k in d.get("xoa_khoa") or []:
+		if k in O_KET_NOI_KHOA:
+			if k in ra:
+				loi.append("%s: vừa gõ khoá mới vừa chọn gỡ, chọn một." % TEN_KHOA[k])
+			else:
+				ra[k] = ""
+		else:
+			loi.append("Không gỡ được khoá ở ô %s." % k)
+	return ra, loi
