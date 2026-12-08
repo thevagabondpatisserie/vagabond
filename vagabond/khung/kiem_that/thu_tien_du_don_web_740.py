@@ -1,4 +1,4 @@
-"""v739 ca TÍCH HỢP: tiền nộp thừa của khoản OnePay khách trả thẻ ngay trên web.
+"""v740 ca TÍCH HỢP: tiền nộp thừa của khoản OnePay khách trả thẻ ngay trên web.
 
 Codex #677 vòng 1: đường mới đọc bảng kê theo MÃ ĐƠN WEB (DW...-<lần>) rồi
 quyết định số tiền được lập phiếu nộp thừa, tới phiếu chi. Tầng khung chốt
@@ -82,7 +82,7 @@ def _tk_ngan_hang(ct):
 	return ba.name, gl
 
 
-@ca("v739 thật: đơn web khách trả thẻ OnePay dư 220.000 (bảng kê mang mã đơn web): xem thấy dư, lập phiếu, phiếu chi ghi sổ Nợ phải thu khách, Có tiền gửi ngân hàng đúng 220.000")
+@ca("v740 thật: đơn web khách trả thẻ OnePay dư 220.000 (bảng kê mang mã đơn web): xem thấy dư, lập phiếu, phiếu chi ghi sổ Nợ phải thu khách, Có tiền gửi ngân hàng đúng 220.000")
 def _tien_du_don_web():
 	kq_dung = khong_nem("dựng đơn, đơn web, dòng bảng kê", _don)
 	if not kq_dung:
@@ -94,7 +94,7 @@ def _tien_du_don_web():
 		t = khong_nem("xem tiền dư", lambda: hoan_tien.xem_tien_du(hd.name)) or {}
 		la("thấy dư ngay, không cần chọn đơn cũ", (t.get("duoc"), flt(t.get("tran")), flt(t.get("onepay"))),
 			(1, float(DU), flt(hd.grand_total) + DU))
-		kq = khong_nem("lập phiếu", lambda: hoan_tien.tao_tien_du(hd.name, ly_do="Khac", dien_giai="Ca kiểm v739",
+		kq = khong_nem("lập phiếu", lambda: hoan_tien.tao_tien_du(hd.name, ly_do="Khac", dien_giai="Ca kiểm v740",
 			so_tien=DU, ten_tk="KHACH KIEM", so_tk="0123456789", ngan_hang=nh)) or {}
 	if kq.get("ho_so"):
 		nen._DA_TAO.append((hoan_tien.DT, kq["ho_so"]))

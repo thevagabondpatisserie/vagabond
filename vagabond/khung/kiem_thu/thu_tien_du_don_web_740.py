@@ -1,4 +1,4 @@
-"""v739 Chuyển lại tiền dư và Đối soát cho khoản OnePay trả ngay trên web.
+"""v740 Chuyển lại tiền dư và Đối soát cho khoản OnePay trả ngay trên web.
 
 Loan Anh 08/12/2026: đơn Pancake đặt từ web, khách trả thẻ OnePay ngay trên
 web nhiều hơn tổng đơn (đổi size sau). Bảng kê OnePay mang MÃ ĐƠN WEB
@@ -37,7 +37,7 @@ def _uv(name, so_don, tien, ngay="2026-12-06"):
 	return dict(name=name, ngay=ngay, tien=tien, ma=[""] + ([so_don] if so_don else []), so_don=so_don, tien_to="")
 
 
-@ca("v739 THUẦN mã OnePay của đơn web: DW + 9 số hoặc WO + 11 số, gạch, số lần trả; dạng khác thì rỗng")
+@ca("v740 THUẦN mã OnePay của đơn web: DW + 9 số hoặc WO + 11 số, gạch, số lần trả; dạng khác thì rỗng")
 def _():
 	la("đơn đặt bánh web", K.ma_don_web_onepay("DW261200001-1"), "DW261200001")
 	la("chữ thường, khoảng trắng, lần 12", K.ma_don_web_onepay(" dw261200001-12 "), "DW261200001")
@@ -46,7 +46,7 @@ def _():
 		"DW2612000011-1", "", None)], ["", "", "", "", "", ""])
 
 
-@ca("v739 THUẦN số đơn của một dòng bảng kê: mã link Pancake trước, không có thì số đơn của đơn web máy chủ đã gắn")
+@ca("v740 THUẦN số đơn của một dòng bảng kê: mã link Pancake trước, không có thì số đơn của đơn web máy chủ đã gắn")
 def _():
 	la("link Pancake", K.so_don_dong_onepay(dict(ma_tham_chieu="S67355O90002T101010")), "90002")
 	la("đơn web đã gắn số", K.so_don_dong_onepay(dict(ma_tham_chieu="DW261200001-1", so_don_web="90001")), "90001")
@@ -54,7 +54,7 @@ def _():
 	la("chưa gắn", K.so_don_dong_onepay(dict(ma_tham_chieu="DW261200001-1")), "")
 
 
-@ca("v739 Đối soát: khoản thẻ trên web của đơn 90001 nối đúng hoá đơn của 90001 (Lệch tiền vì khách trả dư), không nối theo tiền vào hoá đơn đơn khác cùng số tiền")
+@ca("v740 Đối soát: khoản thẻ trên web của đơn 90001 nối đúng hoá đơn của 90001 (Lệch tiền vì khách trả dư), không nối theo tiền vào hoá đơn đơn khác cùng số tiền")
 def _():
 	uv = [_uv("HDB-A", "90001", 934000), _uv("HDB-B", "90009", 1154000, ngay="2026-12-05")]
 	kq = K.khop_hoa_don("onepay", [_d("DW261200001-1", 1154000, so_don_web="90001")], uv)
@@ -70,7 +70,7 @@ def _():
 		K.la_ung_vien("onepay", _d("DW261200001-1", 1154000, so_don_web="90001"), uv[1])), (True, False))
 
 
-@ca("v739 Chuyển lại tiền dư: khoản thẻ trên web 1.154.000 của đơn 90001 tính vào tiền khách đã trả, dư 220.000; dòng đã nối hoá đơn khác thì không")
+@ca("v740 Chuyển lại tiền dư: khoản thẻ trên web 1.154.000 của đơn 90001 tính vào tiền khách đã trả, dư 220.000; dòng đã nối hoá đơn khác thì không")
 def _():
 	d = dict(DONG_WEB, so_don_web="90001")
 	tong, ma = ht.tien_onepay_cua_don(["90001"], [d], SI)
@@ -119,7 +119,7 @@ def _fr(don_web, dong):
 	return fr, hoi
 
 
-@ca("v739 đọc bảng kê cho hoá đơn của đơn 90001: tìm thêm theo mã đơn web DW261200001-, gắn số đơn, tính đủ 1.154.000; đơn web khác số không lẫn vào")
+@ca("v740 đọc bảng kê cho hoá đơn của đơn 90001: tìm thêm theo mã đơn web DW261200001-, gắn số đơn, tính đủ 1.154.000; đơn web khác số không lẫn vào")
 def _():
 	don_web = [dict(name="DW-2612-00001", pancake_display_id="90001"), dict(name="DW-2612-00002", pancake_display_id="90002")]
 	dong = [DONG_WEB, dict(DONG_WEB, name="w2", ma_tham_chieu="DW261200002-1", tien_hang=500000),
@@ -134,7 +134,7 @@ def _():
 	dung("mọi câu đọc lấy cả mua và hoàn", all(f.get("loai") == ["in", ["ban", "hoan"]] for f in hoi["dong"]))
 
 
-@ca("v739 gắn số đơn web theo lô 500: 1.200 dòng đọc đủ; đơn web không có hoặc chưa có mã Pancake thì để rỗng")
+@ca("v740 gắn số đơn web theo lô 500: 1.200 dòng đọc đủ; đơn web không có hoặc chưa có mã Pancake thì để rỗng")
 def _():
 	don_web = [dict(name="DW-2612-%05d" % i, pancake_display_id=str(91000 + i)) for i in range(1, 1201)]
 	don_web.append(dict(name="WO-261208-00001", pancake_display_id=""))
@@ -149,7 +149,7 @@ def _():
 	la("số đơn đọc ra", [K.so_don_dong_onepay(d) for d in dong[1200:]], ["", "", "90002"])
 
 
-@ca("v739 Đối soát chạy thật lượt nối của nguồn OnePay: khoản thẻ trên web của đơn 90001 nối hoá đơn của 90001, không nối theo tiền vào hoá đơn đơn khác cùng tiền")
+@ca("v740 Đối soát chạy thật lượt nối của nguồn OnePay: khoản thẻ trên web của đơn 90001 nối hoá đơn của 90001, không nối theo tiền vào hoá đơn đơn khác cùng tiền")
 def _():
 	dong = [_D(name="R1", loai="ban", ngay="2026-12-05", ma_tham_chieu="DW261200001-1", tien_hang=1154000, giam_gia=0,
 		thuc_nhan=0, trang_thai_khop="Không thấy chứng từ", sales_invoice=None, xac_nhan_boi=None)]

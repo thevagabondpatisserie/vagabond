@@ -895,7 +895,7 @@ def _noi_hoa_don_ban(nguon, dong):
 	can_khop = [d for d in dong if d.name not in xac_nhan]
 	dong_ds = [dict(_tien_dong(d), loai=d.loai, ngay=str(d.ngay), ma_tham_chieu=d.ma_tham_chieu or "") for d in can_khop]
 	if kieu == "onepay":
-		# v739: khoản trả thẻ trên web mang mã đơn web, gắn số đơn Pancake của đơn đó.
+		# v740: khoản trả thẻ trên web mang mã đơn web, gắn số đơn Pancake của đơn đó.
 		gan_so_don_web(dong_ds)
 	kq = khop.khop_hoa_don(kieu, dong_ds, uv)
 	for i, d in enumerate(can_khop):
@@ -913,7 +913,7 @@ DT_DON_WEB = "Vagabond Don Web"
 
 
 def gan_so_don_web(dong):
-	"""v739: dòng bảng kê OnePay mang mã đơn web (DW261209108-1, khách trả thẻ
+	"""v740: dòng bảng kê OnePay mang mã đơn web (DW261209108-1, khách trả thẻ
 	ngay trên web) thì gắn số đơn Pancake của đơn web vào ô "so_don_web", để
 	khop.so_don_dong_onepay đọc ra số đơn như dòng S<shop>O<số>T. Đơn web chưa
 	có mã Pancake (hay đơn giao của quầy, không có Pancake) thì để rỗng. Đọc
@@ -938,7 +938,7 @@ def gan_so_don_web(dong):
 
 
 def ma_onepay_don_web(cac_so):
-	"""v739: tiền tố mã giao dịch OnePay (DW261209108-) của các đơn web mang
+	"""v740: tiền tố mã giao dịch OnePay (DW261209108-) của các đơn web mang
 	các số đơn Pancake này, để đọc dòng bảng kê của khoản trả thẻ trên web."""
 	from vagabond import thanh_toan_web_thuan as ttt
 

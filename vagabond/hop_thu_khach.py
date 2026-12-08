@@ -1069,6 +1069,41 @@ def cai_dat():
 	}
 
 
+@frappe.whitelist(methods=["POST"])
+def dang_ky_trang():
+	"""Nút "Đăng ký nhận tin Trang" (màn Cài đặt trợ lý, mục Kết nối Meta).
+
+	POST /{trang}/subscribed_apps bằng token Trang lấy từ token người dùng hệ thống
+	ở Cài đặt lõi và API. Không có bước này Meta không gửi tin Messenger, Instagram
+	của Trang về cửa nhận. Bấm lại nhiều lần không sao: Meta ghi đè cùng một đăng ký.
+	Không trả token ra ngoài."""
+	_kiem()
+	if not _co(VAI_CAI):
+		frappe.throw("Chỉ giám đốc, quản lý Sales và quản trị hệ thống đăng ký nhận tin được.", frappe.PermissionError)
+	import requests
+
+	from vagabond import mxh
+
+	try:
+		tr = mxh._trang_hieu(mxh._cfg(), mxh.HIEU_VGB)
+	except mxh.LoiDang as e:
+		frappe.throw(e.chu)
+	try:
+		r = requests.post("%s/%s/subscribed_apps" % (mxh.GRAPH, tr["id"]), timeout=20,
+			params={"subscribed_fields": t.TRUONG_TRANG, "access_token": tr["token"]})
+		try:
+			j = r.json() if r.content else {}
+		except ValueError:
+			j = {}
+	except Exception:
+		j = None
+	ok, chu = t.ket_qua_dang_ky_trang(j)
+	if not ok:
+		frappe.throw(chu)
+	ig = (tr.get("ig") or {}).get("username") or ""
+	return {"ok": 1, "trang": tr.get("ten") or "", "ig": ig}
+
+
 def doc_ds(v, mac_dinh):
 	"""Ô danh sách lưu dạng JSON. Ô chưa từng lưu (None) thì lấy mặc định; danh
 	sách rỗng là người dùng đã chọn bỏ hết, giữ nguyên rỗng."""

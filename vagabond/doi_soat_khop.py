@@ -158,7 +158,7 @@ def _ma_khop(kieu, ma_nguon, ma_hd):
 	if kieu == "onepay":
 		# v655: mã OnePay S<shop>O<số đơn Pancake>T<giờ>; hoá đơn mang số đơn
 		# Pancake (so_don_pancake). Chỉ so số đơn, không so mã nguyên.
-		# v739: lượt nối dùng so_don_dong_onepay (đọc cả số đơn của đơn web).
+		# v740: lượt nối dùng so_don_dong_onepay (đọc cả số đơn của đơn web).
 		so = so_don_onepay(a)
 		return bool(so) and so == _so(b)
 	return False
@@ -174,7 +174,7 @@ def so_don_onepay(ma):
 	return m.group(1).lstrip("0") if m and m.group(1).strip("0") else ""
 
 
-# v739 (Loan Anh 08/12/2026, đơn Pancake 99272): khách trả thẻ OnePay ngay
+# v740 (Loan Anh 08/12/2026, đơn Pancake 99272): khách trả thẻ OnePay ngay
 # trên web thì bảng kê OnePay mang MÃ ĐƠN WEB (DW261209108-1: mã Don Web bỏ
 # gạch, sau gạch là lần trả), không mang S<shop>O<số đơn>T. Máy chủ đọc số
 # đơn Pancake của đơn web (Vagabond Don Web.pancake_display_id) gắn vào ô
@@ -191,7 +191,7 @@ def ma_don_web_onepay(ma):
 
 def so_don_dong_onepay(d):
 	"""Số đơn Pancake của MỘT dòng bảng kê OnePay. THUẦN, MỘT nguồn cho đối
-	soát (nối hoá đơn) và Chuyển lại tiền dư (v739): mã S<shop>O<số>T của link
+	soát (nối hoá đơn) và Chuyển lại tiền dư (v740): mã S<shop>O<số>T của link
 	Pancake, không có thì số đơn Pancake của đơn web máy chủ đã gắn (so_don_web).
 	Không có cả hai thì rỗng (dòng chỉ nối theo tiền)."""
 	return so_don_onepay(d.get("ma_tham_chieu")) or so_don_pancake(d.get("so_don_web"))
@@ -382,7 +382,7 @@ def _hop_ma(kieu, d, u, cho_lech):
 	if _lech_ngay(u["ngay"], d["ngay"]) > cho_lech:
 		return False
 	if kieu == "onepay":
-		# v739: số đơn của dòng đọc một nguồn (so_don_dong_onepay), cả dòng đơn web.
+		# v740: số đơn của dòng đọc một nguồn (so_don_dong_onepay), cả dòng đơn web.
 		so = so_don_dong_onepay(d)
 		return bool(so) and any(so == _so(m) for m in u["ma"])
 	return any(_ma_khop(kieu, d["ma_tham_chieu"], m) for m in u["ma"])

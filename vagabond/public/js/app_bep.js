@@ -28538,7 +28538,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '739';
+var APPVER = '740';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -87211,7 +87211,9 @@ function htkVeCaiDat(el, c) {
     html += '<div class="sec">Kết nối Meta</div><div class="card">' +
       '<div class="hk-kv"><span>Chat tư vấn khách</span>' + htkTt(c.bat ? 'xa' : 'xm', c.bat ? 'Đang bật' : 'Đang tắt') + '</div>' +
       '<div class="hk-kv"><span>Khoá xác minh Meta</span>' + htkTt(c.co_khoa_meta ? 'xa' : 'xm', c.co_khoa_meta ? 'Đã khai' : 'Chưa khai') + '</div>' +
-      '<div class="hk-o"><label>Địa chỉ nhận tin dán vào Meta (Webhook)</label><input readonly value="' + h(location.origin + c.cua_nhan_meta) + '"></div></div>';
+      '<div class="hk-o"><label>Địa chỉ nhận tin dán vào Meta (Webhook)</label><input readonly value="' + h(location.origin + c.cua_nhan_meta) + '"></div>' +
+      '<div class="hk-g"><div class="g"><b>Đăng ký nhận tin Trang</b><span>Cho Meta gửi tin Messenger và Instagram của Trang về đây. Bấm sau khi tạo lại token Facebook có quyền nhắn tin; bấm lại nhiều lần không sao.</span></div></div>' +
+      '<div class="hk-o"><button class="btn gh" data-dktrang style="width:100%">Đăng ký nhận tin Trang</button></div></div>';
   }
   el.innerHTML = html;
   if (sua) {
@@ -87223,6 +87225,15 @@ function htkVeCaiDat(el, c) {
     el.querySelectorAll('[data-tudong]').forEach(function (b) {
       b.onclick = function () { var i = c.tu_dong_kenh.indexOf(b.dataset.tudong); if (i >= 0) c.tu_dong_kenh.splice(i, 1); else c.tu_dong_kenh.push(b.dataset.tudong); htkVeCaiDat(el, htkGiuO(el, c)); };
     });
+    var dk = el.querySelector('[data-dktrang]');
+    if (dk) dk.onclick = async function () {
+      dk.disabled = true; dk.textContent = 'Đang đăng ký...';
+      try {
+        var r = await api(HTK_M + 'dang_ky_trang', {});
+        toast('Đã đăng ký nhận tin Trang ' + (r.trang || '') + (r.ig ? ', Instagram @' + r.ig : ', Trang chưa nối Instagram') + '.', 5000);
+      } catch (e) { toast(htkLoi(e), 8000); }
+      dk.disabled = false; dk.textContent = 'Đăng ký nhận tin Trang';
+    };
     var vf = htkChanNut({ chan: 1 }, '<button class="btn" data-luucd>Lưu cài đặt</button>');
     vf.querySelector('[data-luucd]').onclick = async function () {
       htkGiuO(el, c);

@@ -299,7 +299,7 @@ def _dong_onepay(cac_so, si_name):
 	truong = ["name", "ma_tham_chieu", "tien_hang", "sales_invoice", "ngay", "trang_thai_khop", "nguon"]
 	ra, thay = [], set()
 	loc = [{"sales_invoice": si_name}] + [{"ma_tham_chieu": ["like", "%%O%sT%%" % s]} for s in cac_so if s]
-	# v739 (Loan Anh 08/12/2026, đơn 99272): khách trả thẻ ngay trên web thì
+	# v740 (Loan Anh 08/12/2026, đơn 99272): khách trả thẻ ngay trên web thì
 	# bảng kê mang mã đơn web DW...-<lần>, không mang số đơn Pancake.
 	loc += [{"ma_tham_chieu": ["like", t + "%"]} for t in ma_onepay_don_web(cac_so)]
 	for f in loc:
