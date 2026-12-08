@@ -16,6 +16,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Đề xuất onboard người mới và gửi Phòng Nhân sự
 - Mời nhân viên và tài khoản Phòng Nhân sự
 
+## v740
+- Không đổi thao tác: Chuyển lại tiền dư và Đối soát nhận khoản OnePay khách trả thẻ ngay trên web (bảng kê mang mã đơn web), cùng nút, cùng màn.
+
 ## v739
 - Nối tin Facebook, Instagram, Zalo vào Chat tư vấn khách
 
