@@ -22,6 +22,7 @@ import frappe
 DT_DC = "Vagabond Dia Chi Khach"
 KHOA_TIEN_DO = "vagabond:nhap_dc_pancake"
 CO_TRANG = 100
+KENH_TU_LAY = "Khách tự lấy"
 
 
 # ---------------------------------------------------------------- phép thuần
@@ -38,6 +39,24 @@ def khoa_dia_chi(s):
 	s = re.sub(r"[^a-z0-9/]+", " ", _bo_dau(s).lower())
 	s = re.sub(r"\s*/\s*", "/", s)
 	return re.sub(r"\s+", " ", s).strip()
+
+
+def _dau_dia_chi(s):
+	"""THUẦN: số nhà và tên đường (đoạn trước dấu phẩy đầu) đã chuẩn hoá, rỗng nếu đoạn đó không có
+	chữ số hoặc dưới ba từ (như "Tầng 1"), để không coi nhầm mọi địa chỉ "Tầng 1, ..." là cửa hàng."""
+	k = khoa_dia_chi(str(s or "").split(",")[0])
+	return k if re.search(r"\d", k) and len(k.split()) >= 3 else ""
+
+
+def la_dia_chi_cua_hang(dc, ds_ch):
+	"""THUẦN: địa chỉ này là địa chỉ một cửa hàng của tiệm (đơn khách tự lấy ghi địa chỉ cửa hàng
+	vào Vận đơn và vào sổ Pancake). Khớp cả địa chỉ, hoặc khớp số nhà và tên đường (Codex #689)."""
+	k, d = khoa_dia_chi(dc), _dau_dia_chi(dc)
+	for ch in ds_ch or []:
+		kc = khoa_dia_chi(ch)
+		if kc and (k == kc or (d and d == _dau_dia_chi(ch))):
+			return True
+	return False
 
 
 def chin_so(s):
@@ -98,9 +117,11 @@ def gom_van_don(ds):
 	"""THUẦN: các dòng Vận đơn của một số điện thoại (mới nhất trước) gom theo địa chỉ (khoa_dia_chi).
 	Mỗi địa chỉ lấy NGUYÊN một dòng đại diện: dòng mới nhất có toạ độ (cả cặp lat, lng của cùng dòng),
 	không có thì dòng mới nhất; đếm số lần giao. Không cắt số địa chỉ: lượt gom sau lấy được phần còn
-	lại sau khi lọc trùng (Codex #689)."""
+	lại sau khi lọc trùng (Codex #689). Bỏ Vận đơn khách tự lấy: địa chỉ trên đó là địa chỉ cửa hàng."""
 	nhom, thu_tu = {}, []
 	for r in ds or []:
+		if r.get("kenh") == KENH_TU_LAY:
+			continue
 		dc = str(r.get("dia_chi") or "").strip()
 		k = khoa_dia_chi(dc)
 		if len(dc) < 8 or not k:
@@ -126,13 +147,14 @@ def gom_van_don(ds):
 	return ra
 
 
-def can_them(da_co, moi):
-	"""THUẦN: lọc các địa chỉ mới chưa có trong sổ (theo khoa_dia_chi), giữ thứ tự."""
+def can_them(da_co, moi, ds_ch=()):
+	"""THUẦN: lọc các địa chỉ mới chưa có trong sổ (theo khoa_dia_chi), giữ thứ tự. Bỏ địa chỉ cửa hàng
+	(ds_ch): một nguồn lọc cho cả Vận đơn lẫn Pancake (Codex #689)."""
 	da = {khoa_dia_chi(x) for x in da_co or []}
 	ra = []
 	for x in moi or []:
 		k = khoa_dia_chi(x.get("dia_chi"))
-		if k and k not in da:
+		if k and k not in da and not la_dia_chi_cua_hang(x.get("dia_chi"), ds_ch):
 			da.add(k)
 			ra.append(x)
 	return ra
@@ -140,13 +162,22 @@ def can_them(da_co, moi):
 
 # ---------------------------------------------------------------- chạm hệ
 
-def _them_vao_so(khach, ds, nguon):
-	"""Ghi các địa chỉ chưa có vào sổ của khách. Trả số dòng đã thêm."""
+def _dia_chi_cua_hang():
+	"""Địa chỉ mọi điểm bán, kể cả điểm đã tắt (đơn tự lấy cũ vẫn mang địa chỉ điểm đó)."""
+	from vagabond import diem_ban
+
+	return [d.get("dia_chi") for d in diem_ban.ds() if d.get("dia_chi")]
+
+
+def _them_vao_so(khach, ds, nguon, ds_ch=None):
+	"""Ghi các địa chỉ chưa có vào sổ của khách, bỏ địa chỉ cửa hàng. Trả số dòng đã thêm."""
 	if not khach or not ds:
 		return 0
+	if ds_ch is None:
+		ds_ch = _dia_chi_cua_hang()
 	frappe.db.sql("select name from `tabCustomer` where name = %s for update", khach)
 	da_co = frappe.get_all(DT_DC, filters={"khach": khach}, pluck="dia_chi", limit_page_length=500)
-	moi = can_them(da_co, ds)
+	moi = can_them(da_co, ds, ds_ch)
 	co_md = bool(da_co)
 	for i, x in enumerate(moi[:20]):
 		phuong, tinh = x.get("phuong") or "", x.get("tinh") or ""
@@ -190,9 +221,10 @@ def _van_don_theo_sdt(so):
 		return []
 	# Đọc từng dòng (mới nhất trước) rồi gom trong Python: mỗi địa chỉ giữ nguyên cặp toạ độ của một
 	# Vận đơn, không ghép max(lat), max(lng) của hai dòng khác nhau (Codex #689).
-	ds = frappe.db.sql("""select dia_chi, phuong, lat, lng, nguoi_nhan, sdt_nhan, ngay_giao
-		from `tabVan Don` where sdt like %s and ifnull(dia_chi, '') != ''
-		order by ngay_giao desc, creation desc limit 2000""", ("%" + c,), as_dict=True)
+	# Bỏ Vận đơn khách tự lấy ngay trong câu đọc để chúng không chiếm chỗ của LIMIT (Codex #689).
+	ds = frappe.db.sql("""select dia_chi, phuong, lat, lng, nguoi_nhan, sdt_nhan, ngay_giao, kenh
+		from `tabVan Don` where sdt like %s and ifnull(dia_chi, '') != '' and ifnull(kenh, '') != %s
+		order by ngay_giao desc, creation desc limit 2000""", ("%" + c, KENH_TU_LAY), as_dict=True)
 	return gom_van_don(ds)
 
 
@@ -205,8 +237,9 @@ def gom_cho_khach(khach, chi_khi_trong=False):
 	so = frappe.db.get_value("Customer", khach, "mobile_no") or ""
 	if not chin_so(so):
 		return 0
-	n = _them_vao_so(khach, _van_don_theo_sdt(so), "Vận đơn")
-	n += _them_vao_so(khach, _pancake_theo_sdt(so), "Pancake")
+	ds_ch = _dia_chi_cua_hang()
+	n = _them_vao_so(khach, _van_don_theo_sdt(so), "Vận đơn", ds_ch)
+	n += _them_vao_so(khach, _pancake_theo_sdt(so), "Pancake", ds_ch)
 	return n
 
 
@@ -273,6 +306,7 @@ def _nhap_nen():
 		frappe.cache().set_value(KHOA_TIEN_DO, dict(td, dang_chay=0, loi="Chưa khai khoá Pancake trong Cài đặt."), expires_in_sec=7 * 86400)
 		return
 	bd = _ban_do_khach()
+	ds_ch = _dia_chi_cua_hang()
 	trang = 1
 	while True:
 		try:
@@ -292,7 +326,7 @@ def _nhap_nen():
 			if not ma or not dc or la_khach_gop(ma):
 				continue
 			try:
-				n = _them_vao_so(ma, dc, "Pancake")
+				n = _them_vao_so(ma, dc, "Pancake", ds_ch)
 				frappe.db.commit()
 			except Exception:
 				frappe.db.rollback()

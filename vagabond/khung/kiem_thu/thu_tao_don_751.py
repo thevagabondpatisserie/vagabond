@@ -107,6 +107,36 @@ def _gom_van_don():
 	la("không cắt số địa chỉ", len(sdc.gom_van_don([{"dia_chi": "%d Đường Thử Số" % i} for i in range(30)])), 30)
 
 
+@ca("v752 không đưa địa chỉ cửa hàng vào sổ: bỏ Vận đơn khách tự lấy, bỏ địa chỉ trùng cửa hàng ở mọi nguồn (Codex #689)")
+def _bo_cua_hang():
+	ds = [{"dia_chi": "9 Đường Cửa Hàng Thử, Phường Thử", "kenh": "Khách tự lấy", "ngay_giao": "2026-11-30"},
+		{"dia_chi": "5 Đường Nhà Khách, Phường Thử", "kenh": "Shipper nội bộ", "ngay_giao": "2026-11-01"}]
+	la("gom Vận đơn bỏ dòng khách tự lấy", [x["dia_chi"] for x in sdc.gom_van_don(ds)], ["5 Đường Nhà Khách, Phường Thử"])
+	ch = CUA_HANG_GIA
+	dung("khớp cả địa chỉ", sdc.la_dia_chi_cua_hang("9 duong cua hang thu, phuong thu, thanh pho thu", ch))
+	dung("khớp số nhà và tên đường, phần sau viết khác", sdc.la_dia_chi_cua_hang("9 Đường Cửa Hàng Thử, P. Thử, TP Thử", ch))
+	dung("số nhà khác là nhà khác", not sdc.la_dia_chi_cua_hang("19 Đường Cửa Hàng Thử, Phường Thử", ch))
+	dung("đoạn đầu ngắn như Tầng 1 không khớp bừa", not sdc.la_dia_chi_cua_hang("Tầng 1, 5 Đường Khác", ["Tầng 1, 9 Đường Cửa Hàng Thử"]))
+	la("lọc sổ bỏ địa chỉ cửa hàng", [x["dia_chi"] for x in sdc.can_them([], [{"dia_chi": "9 Đường Cửa Hàng Thử, Phường Thử"},
+		{"dia_chi": "5 Đường Nhà Khách, Phường Thử"}], ch)], ["5 Đường Nhà Khách, Phường Thử"])
+	kho = Kho({"KH-1": {"mobile_no": "0900000001"}})
+	kho.van_don = [{"sdt": "0900000001", "dia_chi": "9 Đường Cửa Hàng Thử, Phường Thử, Thành phố Thử", "kenh": "Khách tự lấy",
+			"ngay_giao": "2026-11-%02d" % (i + 1)} for i in range(5)] + [
+		{"sdt": "0900000001", "dia_chi": "5 Đường Nhà Khách, Phường Thử", "kenh": "Shipper nội bộ", "ngay_giao": "2026-10-01"}]
+	pc = {"khach": [_kh_pancake("0900000001", "9 Đường Cửa Hàng Thử, P. Thử, TP Thử", "7 Đường Nhà Mới, Phường Thử")]}
+	with Moi(kho, pc):
+		la("chỉ thêm địa chỉ giao thật", sdc.gom_cho_khach("KH-1"), 2)
+	la("sổ không có địa chỉ cửa hàng; mặc định là nhà khách", [(r["dia_chi"], r["mac_dinh"]) for r in kho.so],
+		[("5 Đường Nhà Khách, Phường Thử", 1), ("7 Đường Nhà Mới, Phường Thử", 0)])
+	# Khách hay tự lấy: hơn 2000 Vận đơn tự lấy mới hơn không được chiếm chỗ của LIMIT.
+	kho = Kho({"KH-1": {"mobile_no": "0900000001"}})
+	kho.van_don = [{"sdt": "0900000001", "dia_chi": "9 Đường Cửa Hàng Thử, Phường Thử", "kenh": "Khách tự lấy",
+		"ngay_giao": "2026-11-%02d" % (i % 28 + 1)} for i in range(2100)] + [
+		{"sdt": "0900000001", "dia_chi": "5 Đường Nhà Khách, Phường Thử", "kenh": "Shipper nội bộ", "ngay_giao": "2026-01-01"}]
+	with Moi(kho, {"khach": []}):
+		la("2100 đơn tự lấy mới hơn: vẫn lấy được địa chỉ giao cũ", sdc.gom_cho_khach("KH-1"), 1)
+
+
 @ca("v751 phường từ Goong: ưu tiên ô compound, thiếu thì đọc chữ địa chỉ")
 def _phuong_goong():
 	la("compound", sdc.phuong_tinh({"compound": {"commune": "Phường Thử", "province": "Hồ Chí Minh"}, "formatted_address": "x"}),
@@ -144,7 +174,8 @@ class Kho:
 		if "tabVan Don" in q:
 			# Như SQL thật: từng dòng cùng số, mới nhất trước, có LIMIT.
 			duoi = a[0].lstrip("%")
-			ds = [Doi(v) for v in self.van_don if v["sdt"].endswith(duoi) and v.get("dia_chi")]
+			ds = [Doi(v) for v in self.van_don if v["sdt"].endswith(duoi) and v.get("dia_chi")
+				and ("ifnull(kenh" not in q or (v.get("kenh") or "") != a[1])]
 			ds.sort(key=lambda v: str(v.get("ngay_giao") or ""), reverse=True)
 			return ds[:int(q.split("limit")[-1])]
 		if "tabCustomer" in q:
@@ -185,9 +216,12 @@ def _nem(msg, exc=None, *a, **k):
 	raise (exc or frappe.ValidationError)(msg)
 
 
+CUA_HANG_GIA = ["9 Đường Cửa Hàng Thử, Phường Thử, Thành phố Thử"]
+
+
 class Moi:
 	def __init__(self, kho, pancake=None, vai=("System Manager",), hang_doi=None):
-		self.va = kho.vao(vai)
+		self.va = kho.vao(vai) + [um.patch.object(sdc, "_dia_chi_cua_hang", lambda: list(CUA_HANG_GIA), create=True)]
 		self.pancake = pancake if pancake is not None else {}
 		self.hang_doi = hang_doi if hang_doi is not None else []
 		self.goi = []
