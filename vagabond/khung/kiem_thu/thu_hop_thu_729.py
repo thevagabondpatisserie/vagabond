@@ -738,3 +738,111 @@ def _nut_dang_ky_trang():
 	la("Trang chưa nối Instagram thì nói rõ", k.get("chua_noi_ig"), ["Đã đăng ký nhận tin Trang Trang Giả, Trang chưa nối Instagram."])
 	la("lỗi: báo câu lỗi của hệ thống", k.get("bao_loi"), ["Token Facebook thiếu quyền nhắn tin."])
 	la("xong hay lỗi đều mở lại nút", (k.get("sau_bam"), k.get("sau_loi")), ([False, "Đăng ký nhận tin Trang"], [False, "Đăng ký nhận tin Trang"]))
+
+
+class _CdKhoa(dict):
+	"""Trang Cài đặt Chat tư vấn khách giả có ô khoá như Frappe: khoá lưu riêng, đọc qua
+	get_password; save() với khoá rỗng là gỡ, khoá khác rỗng là ghi đè."""
+
+	KHOA = ("meta_verify_token", "meta_app_secret")
+
+	def __init__(self, d=None, mat=None):
+		super().__init__(d or {})
+		self.mat = dict(mat or {})
+		self.luu = 0
+		self.flags = types.SimpleNamespace()
+		for k in self.KHOA:
+			self[k] = "*****" if self.mat.get(k) else ""
+
+	def set(self, k, v):
+		self[k] = v
+
+	def get_password(self, k, raise_exception=False):
+		return self.mat.get(k) or ""
+
+	def save(self, **k):
+		self.luu += 1
+		for o in self.KHOA:
+			v = self.get(o)
+			if not v:
+				self.mat.pop(o, None)
+			elif v != "*****":
+				self.mat[o] = v
+				self[o] = "*****"
+
+
+@ca("v743 (anh Việt 08/12, không mở được Desk): mục Kết nối kênh trên màn Trợ lý trả lời khách bật tắt kênh, khai Verify token và App Secret Meta; chỉ quản trị hệ thống sửa; khoá để trống là giữ, không bao giờ trả chữ khoá ra màn")
+def _ket_noi_kenh():
+	from vagabond import lib
+
+	ra, loi = t.kiem_ket_noi({"bat": 1, "fb_nhan": "1", "ig_gui": False, "meta_verify_token": "  ma-moi  ", "meta_app_secret": ""})
+	la("thuần: công tắc ép 0/1, khoá cắt cách, khoá rỗng bỏ qua", (ra, loi), ({"bat": 1, "fb_nhan": 1, "ig_gui": 0, "meta_verify_token": "ma-moi"}, []))
+	la("thuần: công tắc lạ báo lỗi", len(t.kiem_ket_noi({"bat": "co"})[1]), 1)
+	la("thuần: ô lạ báo lỗi, không lặng lẽ ghi", t.kiem_ket_noi({"tro_ly_bat": 1}), ({}, ["Ô tro_ly_bat không sửa ở đây được."]))
+	la("thuần: khoá có dấu cách bị chặn", len(t.kiem_ket_noi({"meta_verify_token": "ab cd"})[1]), 1)
+	la("thuần: gỡ khoá", t.kiem_ket_noi({"xoa_khoa": ["meta_app_secret"]}), ({"meta_app_secret": ""}, []))
+	la("thuần: vừa gõ vừa gỡ thì báo", len(t.kiem_ket_noi({"meta_app_secret": "x", "xoa_khoa": ["meta_app_secret"]})[1]), 1)
+	la("thuần: không gỡ được ô không phải khoá", len(t.kiem_ket_noi({"xoa_khoa": ["bat"]})[1]), 1)
+
+	BI_MAT = "BI-MAT-GIA-123"
+	cfg_gia = _CdKhoa()
+	cfg_gia.mat = {"wa_app_secret": "WA-GIA"}
+
+	def chay(vai, ham, cd):
+		kho = Kho()
+		kho.cd = cd
+		with Moi(kho, vai=vai) as hk, um.patch.object(lib, "cfg", lambda: cfg_gia):
+			return ham(hk)
+
+	def loi_cua(f):
+		try:
+			return None, f()
+		except Exception as e:
+			return str(e), None
+
+	cd = _CdKhoa({"bat": 0, "fb_nhan": 0, "fb_gui": 0}, mat={"meta_app_secret": BI_MAT})
+	r = chay(("Sales Manager",), lambda hk: hk.cai_dat(), cd)
+	kn = r["ket_noi"]
+	la("Sales Manager: thấy tình trạng, không sửa được", kn["sua"], 0)
+	la("cờ khoá: App Secret đã khai, Verify token chưa, WhatsApp có", (kn["khoa"]["meta_app_secret"], kn["khoa"]["meta_verify_token"], kn["khoa"]["wa_app_secret"]), (1, 0, 1))
+	la("không trả chữ khoá ra màn", BI_MAT in json.dumps(r) or "WA-GIA" in json.dumps(r), False)
+	la("đủ bốn kênh kèm tên ô", [(k["ma"], k["o_nhan"], k["o_gui"]) for k in kn["kenh"]],
+		[("facebook", "fb_nhan", "fb_gui"), ("instagram", "ig_nhan", "ig_gui"), ("zalo", "zl_nhan", "zl_gui"), ("whatsapp", "wa_nhan", "wa_gui")])
+	goi = json.dumps({"bat": 1, "ig_nhan": 1, "meta_verify_token": "token-moi"})
+	e, _ = loi_cua(lambda: chay(("Sales Manager",), lambda hk: hk.luu_ket_noi(goi), cd))
+	la("Sales Manager không lưu được, không ghi gì", (e or "").startswith("Chỉ quản trị hệ thống"), True)
+	la("Sales Manager: trang không bị lưu", cd.luu, 0)
+	r = chay(("System Manager",), lambda hk: hk.luu_ket_noi(goi), cd)
+	la("quản trị: ghi công tắc và Verify token", (cd["bat"], cd["ig_nhan"], cd.mat.get("meta_verify_token")), (1, 1, "token-moi"))
+	la("quản trị: App Secret để trống vẫn giữ khoá cũ", cd.mat.get("meta_app_secret"), BI_MAT)
+	la("trả lại mục kết nối mới, có cờ khoá, không có chữ khoá", (r["bat"], r["khoa"]["meta_verify_token"], "token-moi" in json.dumps(r), BI_MAT in json.dumps(r)), (1, 1, False, False))
+	la("trả lại: kênh Instagram nhận bật", [k["nhan"] for k in r["kenh"] if k["ma"] == "instagram"], [1])
+	e, _ = loi_cua(lambda: chay(("System Manager",), lambda hk: hk.luu_ket_noi(json.dumps({"bat": 1, "che_do": "x"})), cd))
+	la("gói có ô lạ: báo lỗi, không lưu nửa chừng", (bool(e), cd.luu), (True, 1))
+	chay(("System Manager",), lambda hk: hk.luu_ket_noi(json.dumps({"bat": 0})), cd)
+	la("tắt Chat: công tắc khác và khoá giữ nguyên", (cd["bat"], cd["ig_nhan"], cd.mat.get("meta_verify_token"), cd.mat.get("meta_app_secret")), (0, 1, "token-moi", BI_MAT))
+
+
+@ca("v743: mục Kết nối kênh trên màn chạy thật htkVeCaiDat: bấm công tắc đổi đúng ô, chữ khoá đang gõ không mất khi vẽ lại, Lưu kết nối gửi đúng gói, khoá trống không gửi, người không phải quản trị chỉ xem; lời trả muộn sau khi rời màn không vẽ; bấm Lưu cài đặt không làm mất thay đổi chưa lưu của mục Kết nối kênh")
+def _ket_noi_kenh_man():
+	import os
+	import subprocess
+
+	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "hop_thu_ket_noi_743.js")
+	r = subprocess.run(["node", tep], capture_output=True, timeout=60)
+	la("node chạy được", r.returncode, 0)
+	k = json.loads(r.stdout.decode("utf-8") or "{}")
+	la("không lỗi khi vẽ", k.get("loi"), None)
+	la("quản trị: có công tắc bật được, ô khoá, nút Lưu kết nối", k.get("quan_tri"), {"cong_tac_mo": 9, "o_khoa": 2, "nut_luu": True})
+	la("không phải quản trị: công tắc khoá, không ô khoá, không nút lưu", k.get("chi_xem"), {"cong_tac_mo": 0, "o_khoa": 0, "nut_luu": False, "bao": True})
+	la("bấm Nhận Instagram: đổi đúng ô, chữ khoá đang gõ còn", k.get("bam_ig"), {"ig_nhan": 1, "ig_gui": 0, "go_con": "khoa-dang-go"})
+	la("Lưu kết nối: gói gửi đi", k.get("goi"), {"bat": 1, "fb_nhan": 1, "fb_gui": 1, "ig_nhan": 1, "ig_gui": 0, "zl_nhan": 0, "zl_gui": 0, "wa_nhan": 0, "wa_gui": 0, "meta_verify_token": "khoa-dang-go"})
+	la("sau lưu: vẽ theo máy chủ, ô khoá trống, báo đã lưu", k.get("sau_luu"), {"chip": "Đã khai", "o_trong": True, "toast": "Đã lưu kết nối kênh."})
+	la("lời trả muộn sau khi rời màn: không vẽ, không báo", k.get("tra_muon"), {"ve": False, "toast": 0})
+	la("lưu lỗi: báo lỗi, mở lại nút", k.get("luu_loi"), {"toast": "Chỉ quản trị hệ thống bật kênh và khai khoá được.", "nut": [False, "Lưu kết nối"]})
+	nhac = "Đã lưu cài đặt trợ lý. Mục Kết nối kênh chưa lưu: bấm Lưu kết nối."
+	la("bấm công tắc Kết nối kênh rồi bấm Lưu cài đặt: công tắc giữ trên màn, nhắc bấm Lưu kết nối",
+		k.get("luu_cd_con_doi"), {"ig_gui": "true", "toast": nhac})
+	la("gõ khoá rồi bấm Lưu cài đặt: chữ đang gõ còn, nhắc bấm Lưu kết nối",
+		k.get("luu_cd_dang_go"), {"go_con": "bi-mat-dang-go", "toast": nhac})
+	la("Lưu cài đặt khi mục Kết nối kênh không đổi: báo như cũ", k.get("luu_cd_khong_doi"), {"toast": "Đã lưu cài đặt trợ lý."})

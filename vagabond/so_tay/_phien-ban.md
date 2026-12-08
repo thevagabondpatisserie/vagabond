@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v743
+- Nối tin Facebook, Instagram, Zalo vào Chat tư vấn khách
+
 ## v740
 - Không đổi thao tác: Chuyển lại tiền dư và Đối soát nhận khoản OnePay khách trả thẻ ngay trên web (bảng kê mang mã đơn web), cùng nút, cùng màn.
 

@@ -33,6 +33,7 @@ DT_DC = "Vagabond Dia Chi Khach"
 DT_CD = "Vagabond Cai Dat Hop Thu"
 VAI_XEM = ("Sales User", "Sales Manager", "System Manager", "VGB - Quản lý cửa hàng")
 VAI_CAI = ("Sales Manager", "System Manager", "Giám đốc")
+VAI_KET_NOI = ("System Manager",)
 O_KENH = {"facebook": ("fb_nhan", "fb_gui"), "instagram": ("ig_nhan", "ig_gui"),
 	"zalo": ("zl_nhan", "zl_gui"), "whatsapp": ("wa_nhan", "wa_gui")}
 TRANG_DS = 50
@@ -1066,12 +1067,55 @@ def cai_dat():
 		"co_khoa_meta": 1 if _khoa_cd(c, "meta_verify_token") else 0,
 		"duoc_sua": 1 if _co(VAI_CAI) else 0,
 		"cua_nhan_meta": "/api/method/vagabond.hop_thu_khach.meta",
+		"ket_noi": _ket_noi(c),
+	}
+
+
+def _ket_noi(c):
+	"""Mục Kết nối kênh (v743): công tắc từng kênh và cờ đã khai khoá. Không bao giờ
+	trả chữ của khoá. Chỉ quản trị hệ thống sửa được (như quyền ghi trang Desk)."""
+	from vagabond.lib import cfg
+
+	s = cfg()
+	return {
+		"sua": 1 if _co(VAI_KET_NOI) else 0,
+		"bat": cint(c.get("bat")),
+		"kenh": [{"ma": k, "ten": t.TEN_KENH[k], "o_nhan": O_KENH[k][0], "o_gui": O_KENH[k][1],
+			"nhan": 1 if cint(c.get(O_KENH[k][0])) else 0, "gui": 1 if cint(c.get(O_KENH[k][1])) else 0} for k in t.KENH],
+		"khoa": {
+			"meta_verify_token": 1 if _khoa_cd(c, "meta_verify_token") else 0,
+			"meta_app_secret": 1 if _khoa_cd(c, "meta_app_secret") else 0,
+			# Ô App Secret trống thì điểm nhận Meta dùng App Secret của mục WhatsApp.
+			"wa_app_secret": 1 if _khoa_cd(s, "wa_app_secret") else 0,
+			"zalo_oa_khoa_webhook": 1 if _khoa_cd(s, "zalo_oa_khoa_webhook") else 0,
+		},
 	}
 
 
 @frappe.whitelist(methods=["POST"])
+def luu_ket_noi(du_lieu=None):
+	"""Nút "Lưu kết nối" (màn Trợ lý trả lời khách, mục Kết nối kênh): bật tắt kênh,
+	khai Verify token và App Secret của Meta. Chỉ quản trị hệ thống. Khoá để trống là
+	giữ khoá cũ. Trả lại mục Kết nối kênh, không trả khoá."""
+	_kiem()
+	if not _co(VAI_KET_NOI):
+		frappe.throw("Chỉ quản trị hệ thống bật kênh và khai khoá được.", frappe.PermissionError)
+	d = json.loads(du_lieu) if isinstance(du_lieu, str) else (du_lieu or {})
+	thay, loi = t.kiem_ket_noi(d)
+	if loi:
+		frappe.throw(" ".join(loi))
+	c = cd()
+	for k, v in thay.items():
+		c.set(k, v)
+	c.flags.ignore_permissions = True
+	c.save()
+	frappe.db.commit()
+	return _ket_noi(cd())
+
+
+@frappe.whitelist(methods=["POST"])
 def dang_ky_trang():
-	"""Nút "Đăng ký nhận tin Trang" (màn Cài đặt trợ lý, mục Kết nối Meta).
+	"""Nút "Đăng ký nhận tin Trang" (màn Cài đặt trợ lý, mục Kết nối kênh).
 
 	POST /{trang}/subscribed_apps bằng token Trang lấy từ token người dùng hệ thống
 	ở Cài đặt lõi và API. Không có bước này Meta không gửi tin Messenger, Instagram
@@ -1119,7 +1163,7 @@ def doc_ds(v, mac_dinh):
 @frappe.whitelist(methods=["POST"])
 def luu_cai_dat(du_lieu=None):
 	"""Lưu chế độ trợ lý, nhóm tin quan trọng, kênh tự gửi, giờ làm, sổ tay.
-	Bật kênh nhận, gửi và khoá Meta do quản trị hệ thống khai trên Desk."""
+	Bật kênh nhận, gửi và khoá Meta lưu bằng nút Lưu kết nối (luu_ket_noi), không ở đây."""
 	_kiem()
 	if not _co(VAI_CAI):
 		frappe.throw("Chỉ giám đốc, quản lý Sales và quản trị hệ thống sửa được cài đặt trợ lý.", frappe.PermissionError)

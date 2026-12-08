@@ -210,6 +210,7 @@ function htkCss() {
     '.hk-cd .r{width:24px;height:24px;flex:0 0 24px;border-radius:50%;border:2px solid #AEB4B8;margin-top:2px;box-sizing:border-box}',
     '.hk-cd.on{background:rgba(79,219,242,.14)}.hk-cd.on .r{border:7px solid var(--ui-ink,#121619)}',
     '.hk-cd b{display:block;font-size:15px;font-weight:600}.hk-cd span{display:block;font-size:13px;color:var(--ui-text-2,#5a6070);line-height:1.45;margin-top:2px}',
+    '.hk-sw{display:flex;flex-direction:column;align-items:center;flex:0 0 auto;font-size:13px;color:var(--ui-text-2,#5a6070);line-height:1.1}',
     '.hk-ct{width:52px;height:44px;flex:0 0 52px;display:flex;align-items:center;cursor:pointer;border:0;background:transparent;padding:0}',
     '.hk-ct i{display:block;width:52px;height:32px;border-radius:999px;background:#C9CED1;position:relative}',
     '.hk-ct i:after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .15s}',
@@ -1392,7 +1393,7 @@ function htkVeCaiDat(el, c) {
     var tt = !k.nhan ? 'Chưa bật nhận tin trên kênh này' : !k.gui ? 'Đang nhận tin, chưa bật gửi' : on ? 'Trợ lý được tự gửi theo chế độ ở trên' : 'Trợ lý chỉ soạn, Sales bấm Gửi';
     return '<div class="hk-g"><div class="hk-am" style="background:transparent">' + htkLogo(k.ma, 28) + '</div><div class="g"><b>' + h(k.ten) + '</b><span>' + tt + '</span></div>' +
       '<button class="hk-ct' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" data-tudong="' + k.ma + '"' + (sua ? '' : ' disabled') + '><i></i></button></div>';
-  }).join('') + '<div class="hk-nh">Bật nhận và gửi từng kênh do quản trị hệ thống làm trên Desk, Cài đặt Chat tư vấn khách, sau khi thử thật trên Trang. Kênh tắt tự gửi thì mọi câu trợ lý soạn đều chờ Sales duyệt.</div></div>';
+  }).join('') + '<div class="hk-nh">Bật nhận và trả lời từng kênh ở mục Kết nối kênh cuối màn này (quản trị hệ thống), sau khi thử thật trên Trang. Kênh tắt tự gửi thì mọi câu trợ lý soạn đều chờ Sales duyệt.</div></div>';
   html += '<div class="sec">Giờ trợ lý làm việc</div><div class="card"><div class="hk-o2">' +
     '<div class="hk-o"><label>Từ</label><input type="time" data-o="gio_tu" value="' + h(c.gio_tu) + '"' + (sua ? '' : ' disabled') + '></div>' +
     '<div class="hk-o"><label>Đến</label><input type="time" data-o="gio_den" value="' + h(c.gio_den) + '"' + (sua ? '' : ' disabled') + '></div></div>' +
@@ -1402,14 +1403,7 @@ function htkVeCaiDat(el, c) {
     '<div class="hk-kv"><span>Sổ tay Sales (bên dưới)</span>' + htkTt(c.so_tay ? 'xa' : 'va', c.so_tay ? 'Đã có' : 'Chưa có') + '</div>' +
     '<div class="hk-o"><label>Sổ tay Sales: giá, chính sách giao, câu hay trả lời. Mỗi câu mẫu mở đầu bằng dòng "## Tên câu" để Sales chèn nhanh.</label>' +
     '<textarea rows="10" data-o="so_tay"' + (sua ? '' : ' disabled') + ' placeholder="## Chào khách mới&#10;Dạ The Vagabond chào mình ạ...">' + h(c.so_tay) + '</textarea></div></div>';
-  if (sua) {
-    html += '<div class="sec">Kết nối Meta</div><div class="card">' +
-      '<div class="hk-kv"><span>Chat tư vấn khách</span>' + htkTt(c.bat ? 'xa' : 'xm', c.bat ? 'Đang bật' : 'Đang tắt') + '</div>' +
-      '<div class="hk-kv"><span>Khoá xác minh Meta</span>' + htkTt(c.co_khoa_meta ? 'xa' : 'xm', c.co_khoa_meta ? 'Đã khai' : 'Chưa khai') + '</div>' +
-      '<div class="hk-o"><label>Địa chỉ nhận tin dán vào Meta (Webhook)</label><input readonly value="' + h(location.origin + c.cua_nhan_meta) + '"></div>' +
-      '<div class="hk-g"><div class="g"><b>Đăng ký nhận tin Trang</b><span>Cho Meta gửi tin Messenger và Instagram của Trang về đây. Bấm sau khi tạo lại token Facebook có quyền nhắn tin; bấm lại nhiều lần không sao.</span></div></div>' +
-      '<div class="hk-o"><button class="btn gh" data-dktrang style="width:100%">Đăng ký nhận tin Trang</button></div></div>';
-  }
+  if (sua) html += htkKetNoiHtml(c);
   el.innerHTML = html;
   if (sua) {
     el.querySelector('[data-trolybat]').onclick = function () { c.tro_ly_bat = c.tro_ly_bat ? 0 : 1; htkVeCaiDat(el, htkGiuO(el, c)); };
@@ -1420,6 +1414,7 @@ function htkVeCaiDat(el, c) {
     el.querySelectorAll('[data-tudong]').forEach(function (b) {
       b.onclick = function () { var i = c.tu_dong_kenh.indexOf(b.dataset.tudong); if (i >= 0) c.tu_dong_kenh.splice(i, 1); else c.tu_dong_kenh.push(b.dataset.tudong); htkVeCaiDat(el, htkGiuO(el, c)); };
     });
+    htkKetNoiGan(el, c);
     var dk = el.querySelector('[data-dktrang]');
     if (dk) dk.onclick = async function () {
       dk.disabled = true; dk.textContent = 'Đang đăng ký...';
@@ -1436,12 +1431,106 @@ function htkVeCaiDat(el, c) {
       try {
         var r = await api(HTK_M + 'luu_cai_dat', { du_lieu: JSON.stringify({ tro_ly_bat: c.tro_ly_bat, che_do: c.che_do, quan_trong: c.quan_trong, tu_dong_kenh: c.tu_dong_kenh,
           gio_tu: c.gio_tu, gio_den: c.gio_den, cau_hen: c.cau_hen, so_tay: c.so_tay }) });
-        toast('Đã lưu cài đặt trợ lý.');
+        /* Công tắc, khoá ở mục Kết nối kênh lưu bằng nút riêng: chưa lưu thì giữ trên màn và nhắc. */
+        var kn = c.ket_noi, doi = kn && kn.sua && htkKnDoi(el, kn);
+        if (doi && r.ket_noi) { r.ket_noi.bat = kn.bat; r.ket_noi.kenh = kn.kenh; r.ket_noi.nhap = kn.nhap; r.ket_noi.doi = 1; }
+        toast(doi ? 'Đã lưu cài đặt trợ lý. Mục Kết nối kênh chưa lưu: bấm Lưu kết nối.' : 'Đã lưu cài đặt trợ lý.', doi ? 8000 : undefined);
         htkVeCaiDat(el, r);
       } catch (e) { toast(htkLoi(e), 5000); }
       b.disabled = false;
     };
   }
+}
+/* v743 (anh Việt 08/12/2026): mục Kết nối kênh. Bật tắt từng kênh, khai Verify token và
+   App Secret của Meta ngay trong app thay cho trang Desk. Chỉ quản trị hệ thống sửa
+   được; người khác thấy tình trạng. Khoá không bao giờ xuống máy: ô luôn trống, gõ
+   khoá mới để đổi, để trống là giữ khoá cũ. */
+var HTK_KN_KHOA = [
+  { o: 'meta_verify_token', ten: 'Verify token Messenger', mo: 'Chuỗi tự đặt, không dấu cách. Dán y hệt vào ô Xác minh mã khi khai Webhook trên Meta.' },
+  { o: 'meta_app_secret', ten: 'App Secret của ứng dụng Meta', mo: 'Lấy ở Meta for Developers, ứng dụng Vagabond ERP, Cài đặt ứng dụng, Thông tin cơ bản, Khoá bí mật của ứng dụng.' }
+];
+function htkKnTt(kn, k) {
+  if (!kn.bat) return 'Chat tư vấn khách đang tắt';
+  if (k.nhan && k.gui) return 'Nhận tin và trả lời trong app';
+  if (k.nhan) return 'Chỉ nhận tin, trả lời trên Pancake';
+  return 'Đang tắt';
+}
+function htkKetNoiHtml(c) {
+  var kn = c.ket_noi;
+  if (!kn) return '';
+  var sua = !!kn.sua, khoa = kn.khoa || {}, nhap = kn.nhap || {};
+  var dis = sua ? '' : ' disabled';
+  var html = '<div class="sec">Kết nối kênh</div><div class="card">';
+  if (!sua) html += '<div class="hk-tb">Chỉ quản trị hệ thống bật kênh và khai khoá. Bạn đang xem tình trạng.</div>';
+  html += '<div class="hk-g"><div class="g"><b>Bật Chat tư vấn khách</b><span>' + (kn.bat ? 'Đang bật: hệ thống ghi tin mới của các kênh đang nhận' : 'Đang tắt: hệ thống không ghi tin mới từ kênh nào') + '</span></div>' +
+    '<button class="hk-ct' + (kn.bat ? ' on' : '') + '" role="switch" aria-checked="' + (kn.bat ? 'true' : 'false') + '" aria-label="Bật Chat tư vấn khách" data-kn="bat"' + dis + '><i></i></button></div>';
+  html += kn.kenh.map(function (k) {
+    return '<div class="hk-g"><div class="hk-am" style="background:transparent">' + htkLogo(k.ma, 28) + '</div><div class="g"><b>' + h(k.ten) + '</b><span>' + htkKnTt(kn, k) + '</span></div>' +
+      '<div class="hk-sw"><button class="hk-ct' + (k.nhan ? ' on' : '') + '" role="switch" aria-checked="' + (k.nhan ? 'true' : 'false') + '" aria-label="Nhận tin ' + h(k.ten) + '" data-kn="' + k.o_nhan + '"' + dis + '><i></i></button><span>Nhận</span></div>' +
+      '<div class="hk-sw"><button class="hk-ct' + (k.gui ? ' on' : '') + '" role="switch" aria-checked="' + (k.gui ? 'true' : 'false') + '" aria-label="Trả lời ' + h(k.ten) + ' từ hệ thống" data-kn="' + k.o_gui + '"' + dis + '><i></i></button><span>Trả lời</span></div></div>';
+  }).join('');
+  html += '<div class="hk-nh" style="padding:8px 16px">Nhận: tin khách nhắn kênh đó hiện trong Chat tư vấn khách. Trả lời: Sales gửi được tin từ app; tắt thì trả lời trên Pancake.</div>';
+  html += '<div class="sec2" style="padding:12px 16px 0;font-weight:600">Facebook và Instagram (Meta)</div>';
+  html += HTK_KN_KHOA.map(function (x) {
+    var co = !!khoa[x.o];
+    var mo = x.mo + (x.o === 'meta_app_secret' && !co ? (khoa.wa_app_secret ? ' Đang để trống: dùng App Secret của mục WhatsApp.' : ' Mục WhatsApp cũng chưa có App Secret.') : '');
+    return '<div class="hk-o"><label>' + h(x.ten) + ' ' + htkTt(co ? 'xa' : 'xm', co ? 'Đã khai' : 'Chưa khai') + '</label>' +
+      (sua ? '<input type="password" autocomplete="new-password" data-knkhoa="' + x.o + '" value="' + h(nhap[x.o] || '') + '" placeholder="' + (co ? 'Đã khai. Gõ khoá mới để đổi' : 'Chưa khai. Gõ khoá rồi bấm Lưu kết nối') + '">' : '') +
+      '<div class="hk-nh" style="padding:4px 0 0">' + h(mo) + '</div></div>';
+  }).join('');
+  html += '<div class="hk-o"><label>Địa chỉ nhận tin dán vào Meta (URL gọi lại)</label><input readonly value="' + h(location.origin + c.cua_nhan_meta) + '"></div>';
+  html += '<div class="hk-g"><div class="g"><b>Đăng ký nhận tin Trang</b><span>Cho Meta gửi tin Messenger và Instagram của Trang về đây. Bấm sau khi tạo lại token Facebook có quyền nhắn tin; bấm lại nhiều lần không sao.</span></div></div>' +
+    '<div class="hk-o"><button class="btn gh" data-dktrang style="width:100%">Đăng ký nhận tin Trang</button></div>';
+  html += '<div class="sec2" style="padding:12px 16px 0;font-weight:600">Zalo OA</div>' +
+    '<div class="hk-kv"><span>Khoá bí mật OA (OA Secret Key)</span>' + htkTt(khoa.zalo_oa_khoa_webhook ? 'xa' : 'xm', khoa.zalo_oa_khoa_webhook ? 'Đã khai' : 'Chưa khai') + '</div>' +
+    '<div class="hk-nh" style="padding:4px 16px 8px">Khoá Zalo khai ở Cài đặt lõi và API, nhóm Tin nhắn và cảnh báo.</div>';
+  if (sua) html += '<div class="hk-o"><button class="btn gh" data-cdloi style="width:100%">Mở Cài đặt lõi và API</button></div>' +
+    '<div class="hk-o"><button class="btn" data-luukn style="width:100%">Lưu kết nối</button></div>';
+  return html + '</div>';
+}
+function htkKnGiu(el, kn) {
+  kn.nhap = kn.nhap || {};
+  el.querySelectorAll('[data-knkhoa]').forEach(function (i) { kn.nhap[i.dataset.knkhoa] = i.value; });
+}
+/* Mục Kết nối kênh có thay đổi chưa bấm Lưu kết nối: đã bấm công tắc hoặc đang gõ khoá. */
+function htkKnDoi(el, kn) {
+  htkKnGiu(el, kn);
+  return !!kn.doi || HTK_KN_KHOA.some(function (x) { return !!(kn.nhap[x.o] || '').trim(); });
+}
+function htkKetNoiGan(el, c) {
+  var kn = c.ket_noi;
+  if (!kn || !kn.sua) return;
+  el.querySelectorAll('[data-kn]').forEach(function (b) {
+    b.onclick = function () {
+      var o = b.dataset.kn;
+      if (o === 'bat') kn.bat = kn.bat ? 0 : 1;
+      else kn.kenh.forEach(function (k) { if (k.o_nhan === o) k.nhan = k.nhan ? 0 : 1; if (k.o_gui === o) k.gui = k.gui ? 0 : 1; });
+      kn.doi = 1;
+      htkKnGiu(el, kn);
+      htkVeCaiDat(el, htkGiuO(el, c));
+    };
+  });
+  var cdl = el.querySelector('[data-cdloi]');
+  if (cdl) cdl.onclick = function () { vgbGo('CDLOI'); };
+  var luu = el.querySelector('[data-luukn]');
+  if (luu) luu.onclick = async function () {
+    htkKnGiu(el, kn);
+    var goi = { bat: kn.bat };
+    kn.kenh.forEach(function (k) { goi[k.o_nhan] = k.nhan; goi[k.o_gui] = k.gui; });
+    HTK_KN_KHOA.forEach(function (x) { var v = (kn.nhap[x.o] || '').trim(); if (v) goi[x.o] = v; });
+    luu.disabled = true; luu.textContent = 'Đang lưu...';
+    try {
+      var r = await api(HTK_M + 'luu_ket_noi', { du_lieu: JSON.stringify(goi) });
+      if (!el.isConnected) return;
+      c.ket_noi = r; c.bat = r.bat; c.co_khoa_meta = (r.khoa || {}).meta_verify_token ? 1 : 0;
+      c.kenh = (c.kenh || []).map(function (k) { var m = r.kenh.filter(function (x) { return x.ma === k.ma; })[0]; return m ? Object.assign({}, k, { nhan: m.nhan, gui: m.gui }) : k; });
+      toast('Đã lưu kết nối kênh.');
+      htkVeCaiDat(el, htkGiuO(el, c));
+    } catch (e) {
+      toast(htkLoi(e), 8000);
+      if (luu.isConnected) { luu.disabled = false; luu.textContent = 'Lưu kết nối'; }
+    }
+  };
 }
 /* Chép giá trị đang gõ trong các ô vào c trước khi vẽ lại (bấm chip không mất chữ). */
 function htkGiuO(el, c) {
