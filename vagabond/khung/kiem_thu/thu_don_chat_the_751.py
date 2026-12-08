@@ -186,3 +186,13 @@ def _tao_don_the():
 		the = [x for x in r["thanh_toan"] if x["ma"] == "the"]
 		la("bật ERP=%s: Thẻ qua link dùng được" % bat, (the[0]["dung"] if the else None, r["erp"]), (mong, bat))
 		la("bật ERP=%s: Chuyển khoản luôn dùng được" % bat, [x["dung"] for x in r["thanh_toan"] if x["ma"] == "chuyen_khoan"], [1])
+
+
+@ca("v751 trang /tt chạy thật trong node: đầu tiên chỉ app tự điền, bỏ link ngoài dl.vietqr.io; Codex #688: bấm Ngân hàng khác mở đủ app, không xoá danh sách")
+def _tt_node():
+	import subprocess
+	from pathlib import Path
+
+	goc = Path(__file__).resolve().parents[3]
+	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/tt_app_751.js"], cwd=str(goc), text=True, capture_output=True, timeout=60)
+	dung("node: " + (r.stderr or r.stdout)[-400:], r.returncode == 0 and "TT751" in r.stdout)

@@ -179,15 +179,17 @@
       h += '<div class="luu">Chuyển tay thì giữ nguyên nội dung <b>' + esc(d.noi_dung_ck) + '</b> để tiệm nhận tiền ngay cho đơn của anh chị.</div>';
       $('#than').innerHTML = h;
 
-      var b;
-      if ((b = $('#ttStk'))) b.onclick = function () { chep(nh.stk || '', 'số tài khoản'); };
-      if ((b = $('#ttNd'))) b.onclick = function () { chep(d.noi_dung_ck || '', 'nội dung'); };
-      if ((b = $('#ttThem'))) b.onclick = function () {
-        $('#ttApp').innerHTML = app.map(function (a) { return nutApp(a, d.noi_dung_ck); }).join('');
-        b.remove();
+      /* Codex #688: mỗi nút một biến riêng. Dùng chung một biến thì hàm bấm của
+         Ngân hàng khác đọc phải phần tử gán sau cùng (#ttApp) và xoá mất danh sách. */
+      var nutStk = $('#ttStk'), nutNd = $('#ttNd'), nutThem = $('#ttThem'), dsApp = $('#ttApp');
+      if (nutStk) nutStk.onclick = function () { chep(nh.stk || '', 'số tài khoản'); };
+      if (nutNd) nutNd.onclick = function () { chep(d.noi_dung_ck || '', 'nội dung'); };
+      if (nutThem && dsApp) nutThem.onclick = function () {
+        dsApp.innerHTML = app.map(function (a) { return nutApp(a, d.noi_dung_ck); }).join('');
+        nutThem.remove();
       };
       /* App không tự điền nội dung: chép sẵn nội dung trước khi mở app để khách dán. */
-      if ((b = $('#ttApp'))) b.addEventListener('click', function (e) {
+      if (dsApp) dsApp.addEventListener('click', function (e) {
         var a = e.target && e.target.closest ? e.target.closest('a') : null;
         if (a && a.getAttribute('data-dien') !== '1') chep(a.getAttribute('data-nd') || '', 'nội dung');
       });
