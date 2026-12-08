@@ -244,9 +244,13 @@ def nhan_su_kien():
 		goi = json.loads(than or "{}")
 	except ValueError:
 		goi = {}
+	khoa = key(c, "zalo_oa_khoa_webhook")
 	if not chu_ky_dung((c.get("zalo_app_id") or "").strip(), than, (goi or {}).get("timestamp"),
-			key(c, "zalo_oa_khoa_webhook"), frappe.get_request_header("X-ZEvent-Signature") or ""):
-		frappe.local.response["http_status_code"] = 401
+			khoa, frappe.get_request_header("X-ZEvent-Signature") or ""):
+		# v739 (anh Việt 08/12/2026): Zalo chỉ lưu Webhook URL khi lượt gửi thử trả 200,
+		# mà OA Secret Key chỉ hiện SAU khi lưu được. Chưa khai khoá thì trả 200 nhưng
+		# KHÔNG xử lý gì; đã khai khoá mà chữ ký sai thì vẫn 401 như cũ.
+		frappe.local.response["http_status_code"] = 200 if not (khoa or "").strip() else 401
 		return {"ok": 0}
 	try:
 		loai = xu_ly_su_kien(goi)
