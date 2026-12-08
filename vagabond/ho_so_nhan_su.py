@@ -1366,7 +1366,8 @@ def viec(nguoi, vai, chi_ma=None):
 				"cho_duyet", "ho_so")
 	if _co_tuyen_dung():
 		for r in frappe.get_all(DT, filters=dict(loc0, trang_thai=["in", dang]), fields=F, limit_page_length=0):
-			if r.nguoi_dung == nguoi or r.nguon == NGUON_IPOS:
+			# Người mời ở ô Mời nhân viên (nguồn "Mời nhân viên") không có phiếu onboard để mở.
+			if r.nguoi_dung == nguoi or r.nguon in (NGUON_IPOS, "Mời nhân viên"):
 				continue
 			tt, _cau = han_hoan_thien(r.ngay_bat_dau, cd["nhac_truoc_ngay"], hn)
 			if tt in ("sap_han", "qua_han"):

@@ -104,6 +104,11 @@ MIEN = {
 	"scrHuongDanSoan": "soạn hướng dẫn, không phải lập phiếu",
 	"scrDiemBanSua": "màn cài đặt", "scrHangSua": "màn cài đặt", "scrMayInSua": "màn cài đặt",
 	"scrPtSua": "màn cài đặt", "scrTaiKhoanSua": "màn cài đặt",
+	# v741 Mời nhân viên: danh sách và màn chữ dán Zalo không có ô gõ. Form mời năm ô gửi một lần, chữ đã
+	# gõ giữ trong bộ nhớ khi vẽ lại; CỐ Ý không lưu nháp trên máy vì có email, số điện thoại người mới.
+	"scrMoiNv": "danh sách lời mời, không có ô gõ ngoài ô tìm",
+	"scrMoiNvZalo": "màn chữ chỉ đọc để chép dán Zalo",
+	"scrMoiNvForm": "form năm ô gửi một lần, không giữ email, số điện thoại người mới trên máy dùng chung",
 }
 
 
@@ -310,7 +315,9 @@ def _thu_tu():
 		# v729: Chat tư vấn khách. Thẻ Tạo đơn CỐ Ý không lưu nháp trên máy: nháp đơn là bản ghi
 		# trên máy chủ (nút Lưu nháp, tự lưu 4 giây sau lần sửa cuối), Sales khác mở cùng
 		# hội thoại cũng thấy; máy quầy dùng chung không giữ địa chỉ, số điện thoại khách.
-		"97-hop-thu.js"])
+		"97-hop-thu.js",
+		# v741: Mời nhân viên; form mời khai miễn ở MIEN.
+		"98-moi-nhan-vien.js"])
 	for t in _boc():
 		tep = [n for n, ma in CAC_PHAN.items() if re.search(r"^(?:async )?function %s\(" % t, ma, re.M)]
 		if t in SAU_48_DUOC_BOC:
