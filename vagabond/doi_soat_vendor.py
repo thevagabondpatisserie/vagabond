@@ -894,6 +894,9 @@ def _noi_hoa_don_ban(nguon, dong):
 	# "chiếm" một hoá đơn cùng tiền khác của dòng chưa nối.
 	can_khop = [d for d in dong if d.name not in xac_nhan]
 	dong_ds = [dict(_tien_dong(d), loai=d.loai, ngay=str(d.ngay), ma_tham_chieu=d.ma_tham_chieu or "") for d in can_khop]
+	if kieu == "onepay":
+		# v739: khoản trả thẻ trên web mang mã đơn web, gắn số đơn Pancake của đơn đó.
+		gan_so_don_web(dong_ds)
 	kq = khop.khop_hoa_don(kieu, dong_ds, uv)
 	for i, d in enumerate(can_khop):
 		r = kq.get(i)
@@ -904,6 +907,46 @@ def _noi_hoa_don_ban(nguon, dong):
 			cap.update(xac_nhan_boi=None, xac_nhan_luc=None, ghi_chu_khop=("Hoá đơn %s đã xác nhận trước đây nay không còn "
 				"hợp lệ (đã huỷ hoặc đổi tiền); xem lại. " % d.sales_invoice) + (r["ghi_chu"] or ""))
 		frappe.db.set_value(DT_DONG, d.name, cap, update_modified=False)
+
+
+DT_DON_WEB = "Vagabond Don Web"
+
+
+def gan_so_don_web(dong):
+	"""v739: dòng bảng kê OnePay mang mã đơn web (DW261209108-1, khách trả thẻ
+	ngay trên web) thì gắn số đơn Pancake của đơn web vào ô "so_don_web", để
+	khop.so_don_dong_onepay đọc ra số đơn như dòng S<shop>O<số>T. Đơn web chưa
+	có mã Pancake (hay đơn giao của quầy, không có Pancake) thì để rỗng. Đọc
+	đủ, theo lô 500. Trả lại chính danh sách."""
+	from vagabond import thanh_toan_web_thuan as ttt
+
+	theo_ten = {}
+	for d in dong or []:
+		ma = khop.ma_don_web_onepay(d.get("ma_tham_chieu"))
+		if ma and ttt.ten_dw(ma):
+			theo_ten.setdefault(ttt.ten_dw(ma), []).append(d)
+	if not theo_ten or not frappe.db.exists("DocType", DT_DON_WEB):
+		return dong
+	ten = sorted(theo_ten)
+	for i in range(0, len(ten), 500):
+		for r in frappe.get_all(DT_DON_WEB, filters={"name": ["in", ten[i:i + 500]]},
+				fields=["name", "pancake_display_id"], limit_page_length=0):
+			so = khop.so_don_pancake(r.get("pancake_display_id"))
+			for d in theo_ten.get(r.name, []):
+				d["so_don_web"] = so
+	return dong
+
+
+def ma_onepay_don_web(cac_so):
+	"""v739: tiền tố mã giao dịch OnePay (DW261209108-) của các đơn web mang
+	các số đơn Pancake này, để đọc dòng bảng kê của khoản trả thẻ trên web."""
+	from vagabond import thanh_toan_web_thuan as ttt
+
+	so = sorted({str(x) for x in cac_so or [] if str(x or "").strip()})
+	if not so or not frappe.db.exists("DocType", DT_DON_WEB):
+		return []
+	ten = frappe.get_all(DT_DON_WEB, filters={"pancake_display_id": ["in", so]}, pluck="name", limit_page_length=0)
+	return sorted({ttt.ma_dw(t) + "-" for t in ten if ttt.ma_dw(t)})
 
 
 def _kieu_nguon(ten):
