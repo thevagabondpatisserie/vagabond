@@ -256,6 +256,13 @@ def _noi_tiep():
 	b = _r("L2", "NV-A", gio_vao="14:00", gio_ra="22:00", vao_luc=None, ra_luc=None)
 	n = cc.nut_cham([a, b], "2026-12-08 21:00:00", cd)
 	la("Ra ca ghi cho cả hai ca", (n["viec"], n["ca"]["name"], (n.get("ca2") or {}).get("name")), ("ra", "L1", "L2"))
+	# Codex #690 vòng 2: ca sau chưa có giờ vào (lượt Ra ca mới ghi); cấu hình "Chỉ giao khi đã Vào ca"
+	# vẫn phải giao việc ca sau trước khi cho Ra ca, theo giờ vào tự động là giờ bắt đầu ca sau.
+	la("ca sau coi như vào lúc bắt đầu ca", str(n["ca2"]["vao_luc"])[:16], "2026-12-08 14:00")
+	la("dòng gốc không bị sửa", b["vao_luc"], None)
+	la("cấu hình Chỉ giao khi đã Vào ca vẫn giao việc ca sau", len(cv.viec_can_tao([n["ca2"]], [_q(chi_khi_vao=1)], {})), 2)
+	la("ca đã có giờ vào giữ nguyên", cc.ca_noi_tiep_da_vao(dict(b, vao_luc="2026-12-08 14:05:00"))["vao_luc"], "2026-12-08 14:05:00")
+	la("không có ca sau", cc.ca_noi_tiep_da_vao(None), None)
 	goc = (cv.cai_dat, cv.dam_bao, cv.viec_cua_dong)
 	viec = {"L1": [Doi(_v(name="v1", ten_viec="Việc ca sáng", trang_thai=cv.XONG))],
 		"L2": [Doi(_v(name="v2", ten_viec="Việc ca chiều", han_tu=None, ten_ca="", bang_chung="", ho_ten_xong="", ly_do=""))]}
@@ -336,7 +343,7 @@ def _ngay():
 @ca("v752 nối vào chấm công: Ra ca gọi kiem_ra_ca SAU khoá người, màn Chấm công có thẻ việc; giờ chạy nền và mã tin Zalo đã khai")
 def _noi():
 	src = (GOC / "vagabond" / "cham_cong.py").read_text()
-	i_ra = src.index('cong_viec.kiem_ra_ca([x for x in (r, r2) if x])')
+	i_ra = src.index('cong_viec.kiem_ra_ca([x for x in (r, ca_noi_tiep_da_vao(r2)) if x])')
 	dung("chặn trước khi ghi Ra ca", i_ra < src.index('_ghi_dong(r.name, {"ra_luc": bg'))
 	dung("sau khi đọc lịch sau khoá", src.index("Đọc lịch SAU khoá") < i_ra)
 	dung("thẻ việc trên màn có cả ca nối tiếp", '"viec": _viec_cua_ca(hs, [x for x in (ca, nut.get("ca2")) if x], bg)' in src)

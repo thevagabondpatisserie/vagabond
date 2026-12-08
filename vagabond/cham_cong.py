@@ -780,12 +780,23 @@ def chon_ca_cham(dong, bay_gio, cd):
 	return "phat_sinh", None, None
 
 
+def ca_noi_tiep_da_vao(r2):
+	"""THUẦN: dòng ca nối tiếp như lúc lượt Ra ca ghi xong: chưa có giờ vào thì vào ở giờ bắt đầu ca
+	(đúng giá trị _cham ghi). Dùng cho giao việc và chặn Ra ca TRƯỚC khi ghi, để cấu hình "Chỉ giao
+	khi đã Vào ca" vẫn giao việc ca sau (Codex #690 vòng 2)."""
+	if not r2 or r2.get("vao_luc"):
+		return r2
+	bd2, _kt = khung_ca(r2.get("ngay"), r2.get("gio_vao"), r2.get("gio_ra"))
+	x = dict(r2, vao_luc=bd2)
+	return type(r2)(x) if isinstance(r2, dict) and type(r2) is not dict else x
+
+
 def nut_cham(dong, bay_gio, cd):
 	"""THUẦN: chữ nút lớn và ca đang nói tới cho màn Chấm công."""
 	viec, r, r2 = chon_ca_cham(dong, bay_gio, cd)
 	if viec == "ra":
 		# v752: ca2 là ca nối tiếp mà lượt Ra này ghi luôn (thẻ Việc của ca phải hiện cả việc của nó).
-		return {"viec": "ra", "chu": "Ra ca", "ca": r, "ca2": r2}
+		return {"viec": "ra", "chu": "Ra ca", "ca": r, "ca2": ca_noi_tiep_da_vao(r2)}
 	if viec == "vao":
 		return {"viec": "vao", "chu": "Vào ca", "ca": r}
 	return {"viec": "phat_sinh", "chu": "Vào ca phát sinh", "ca": None}
@@ -1344,7 +1355,7 @@ def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None):
 		# v752: việc của ca chưa xong (công tắc "Xong việc mới được Ra ca") thì không ghi Ra ca.
 		# Đang giữ khoá người, lịch đọc SAU khoá.
 		from vagabond import cong_viec
-		cong_viec.kiem_ra_ca([x for x in (r, r2) if x])
+		cong_viec.kiem_ra_ca([x for x in (r, ca_noi_tiep_da_vao(r2)) if x])
 	if viec == "vao":
 		_ghi_dong(r.name, {"vao_luc": bg, "diem": r.diem or diem, "cho_xac_nhan": 1 if cho_xn else int(r.cho_xac_nhan or 0)})
 		lich = r.name
