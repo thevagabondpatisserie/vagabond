@@ -127,6 +127,15 @@ def huy_duoc(hs_tt, da_dang_nhap, tai_khoan_moi):
 	return True, "" if tai_khoan_moi else "Tài khoản có từ trước nên chỉ xoá lời mời, không tắt tài khoản."
 
 
+def email_tt(nguon, email_moi, trang_thai_hang_doi):
+	"""THUẦN: chip email của một lời mời. Lời mời trực tiếp mà chưa có dòng hàng đợi email là thư
+	chưa đi (Codex #678): báo lỗi để người mời bấm Gửi lại, không im lặng như đã gửi."""
+	if email_moi:
+		from vagabond.onboard import tinh_trang_email
+		return tinh_trang_email(trang_thai_hang_doi)
+	return "loi" if nguon == NGUON_MOI else ""
+
+
 def _dmy(v):
 	n = _ngay(v)
 	return n.strftime("%d/%m/%Y") if n else ""
@@ -248,8 +257,12 @@ def _dang_nhap(nguoi):
 	return bool(r.get("last_login") or r.get("last_active"))
 
 
+PNS_TAO = "__vgb_moi_pns_tao"
+
+
 def _gui(email, nguoi, moi, p, la_pns, ref_dt, ref_name):
-	"""Gửi email mời. Trả tên dòng hàng đợi email (rỗng khi lỗi, lỗi ghi Error Log)."""
+	"""Gửi email mời. Trả tên dòng hàng đợi email. Lỗi thì DỪNG cả lượt (Codex #678): không báo
+	"đã gửi" khi thư chưa đi; lượt mời lùi lại hết nên người mời bấm Gửi lời mời lại được."""
 	if frappe.flags.vagabond_kiem_that:
 		return ""
 	try:
@@ -262,7 +275,8 @@ def _gui(email, nguoi, moi, p, la_pns, ref_dt, ref_name):
 			"reference_name": ref_name}, "name", order_by="creation desc") or ""
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "moi_nhan_vien: gui thu moi")
-		return ""
+		frappe.throw("Chưa gửi được email mời tới %s nên chưa tạo lời mời. Kiểm địa chỉ email rồi bấm gửi lại; "
+			"vẫn lỗi thì báo quản trị xem hộp thư gửi đi." % email)
 
 
 @frappe.whitelist()
@@ -270,7 +284,7 @@ def danh_sach():
 	"""Danh sách lời mời cho màn Mời nhân viên. Không có giấy tờ, lương, số tài khoản."""
 	_kiem()
 	from vagabond import ho_so_nhan_su as hs_m
-	from vagabond.onboard import VAI_PNS, tinh_trang_email
+	from vagabond.onboard import VAI_PNS
 	hs = frappe.get_all(hs_m.DT, or_filters=[["email_moi", "is", "set"], ["nguon", "=", NGUON_MOI]],
 		fields=["name", "ho_ten", "email", "bo_phan", "ten_bo_phan", "chi_nhanh", "ngay_bat_dau", "trang_thai", "nguoi_dung",
 			"nguon", "onboard", "tai_khoan_moi", "email_moi", "creation"], limit_page_length=0)
@@ -290,7 +304,7 @@ def danh_sach():
 			"bo_phan": r.bo_phan or "", "ten_bo_phan": r.ten_bo_phan or "", "diem": r.chi_nhanh or "",
 			"ngay_moi": str(r.creation)[:10], "ngay_bat_dau": str(r.ngay_bat_dau or "")[:10],
 			"nguon": "Mời trực tiếp" if r.nguon == NGUON_MOI else ("Onboard" if r.onboard else (r.nguon or "")),
-			"tt": tt, "email_tt": tinh_trang_email(eq.get(r.email_moi)) if r.email_moi else ""})
+			"tt": tt, "email_tt": email_tt(r.nguon, r.email_moi, eq.get(r.email_moi))})
 	for p in sorted(set(pns)):
 		x = u.get(p)
 		if not x:
@@ -365,6 +379,8 @@ def _moi_pns(p):
 			"last_name": phan[-1] if len(phan) > 1 else "", "user_type": "System User", "enabled": 1, "send_welcome_email": 0})
 		u.flags.ignore_permissions = True
 		u.insert(ignore_permissions=True)
+		# Dấu "tài khoản do lời mời này tạo": huỷ lời mời chỉ tắt tài khoản có dấu (Codex #678).
+		frappe.db.set_default(p["email"], "1", parent=PNS_TAO)
 	elif VAI_PNS in _vai(p["email"]):
 		frappe.throw("Email %s đã là tài khoản Phòng Nhân sự. Cần thì bấm Gửi lại lời mời trong danh sách." % p["email"])
 	u = frappe.get_doc("User", p["email"])
@@ -405,12 +421,9 @@ def gui_lai(k=None):
 	if not nguoi:
 		frappe.throw("Hồ sơ chưa có tài khoản app. Mở ở ô Nhân viên, bấm Mời tạo tài khoản app.")
 	moi_tao = not _dang_nhap(nguoi)
-	if doc.nguon == NGUON_MOI:
-		p = {"ho_ten": doc.ho_ten, "ten_bo_phan": doc.ten_bo_phan, "ten_diem": doc.chi_nhanh, "ngay_bat_dau": doc.ngay_bat_dau}
-		doc.email_moi = _gui(doc.email, nguoi, moi_tao, p, False, hs_m.DT, doc.name)
-	else:
-		hs_m._gui_thu_moi(doc, moi_tao)
-		doc.email_moi = frappe.db.get_value(hs_m.DT, doc.name, "email_moi") or doc.email_moi
+	# Một mẫu thư cho mọi nguồn, và lỗi gửi thì dừng có câu chữ (Codex #678), không nuốt lỗi.
+	p = {"ho_ten": doc.ho_ten, "ten_bo_phan": doc.ten_bo_phan, "ten_diem": doc.chi_nhanh, "ngay_bat_dau": doc.ngay_bat_dau}
+	doc.email_moi = _gui(doc.email, nguoi, moi_tao, p, False, hs_m.DT, doc.name) or doc.email_moi
 	hs_m._ghi_nk(doc, "Gửi lại lời mời", doc.email)
 	hs_m._luu(doc)
 	return {"ok": 1}
@@ -441,15 +454,19 @@ def huy(k=None):
 	loai, doc, nguoi = _mo(k)
 	vao = _dang_nhap(nguoi)
 	if loai == "pns":
-		ok, cau = huy_duoc(None, vao, True)
+		tao = frappe.db.get_default(nguoi, parent=PNS_TAO) == "1"
+		ok, cau = huy_duoc(None, vao, tao)
 		if not ok:
 			frappe.throw(cau)
 		u = frappe.get_doc("User", nguoi)
 		u.flags.ignore_permissions = True
 		u.remove_roles(VAI_PNS)
-		if not (_vai(nguoi) - {"All", "Guest"}):
+		# Chỉ tắt tài khoản do chính lời mời tạo và không còn vai nào; tài khoản có sẵn (người
+		# đang chờ hoàn thiện hồ sơ qua onboard...) chỉ bị gỡ vai Phòng Nhân sự.
+		if tao and not (_vai(nguoi) - {"All", "Guest"}):
 			frappe.db.set_value("User", nguoi, "enabled", 0)
-		return {"ok": 1}
+		frappe.defaults.clear_default(key=nguoi, parent=PNS_TAO)
+		return {"ok": 1, "cau": cau}
 	if doc.nguon != NGUON_MOI:
 		frappe.throw("Lời mời này đi theo onboard hoặc chuyển hồ sơ từ iPOS, không huỷ ở đây được.")
 	ok, cau = huy_duoc(doc.trang_thai, vao, int(doc.tai_khoan_moi or 0))

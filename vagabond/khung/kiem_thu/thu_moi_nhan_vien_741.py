@@ -93,6 +93,15 @@ def _huy():
 	la("PNS chưa vào app thì được", m.huy_duoc(None, False, True)[0], True)
 
 
+@ca("v741 Codex #678: chip email: lời mời trực tiếp chưa có thư trong hàng đợi là lỗi, không im lặng")
+def _email_tt():
+	la("mời trực tiếp, chưa có thư", m.email_tt(m.NGUON_MOI, "", None), "loi")
+	la("onboard chưa có thư thì để trống", m.email_tt("", "", None), "")
+	la("đã gửi", m.email_tt(m.NGUON_MOI, "EQ-1", "Sent"), "da_gui")
+	la("hàng đợi báo lỗi", m.email_tt(m.NGUON_MOI, "EQ-1", "Error"), "loi")
+	la("đang gửi", m.email_tt(m.NGUON_MOI, "EQ-1", "Not Sent"), "dang_gui")
+
+
 @ca("v741 lời mời dán Zalo: có link đặt mật khẩu thì 3 bước; tài khoản có sẵn thì không có link")
 def _zalo():
 	t = m.van_ban_zalo("Phan Gia Huy", "Bếp", "2026-12-15", "https://app.vi-du.vn/dat-mk?k=abc", "https://app.vi-du.vn")
