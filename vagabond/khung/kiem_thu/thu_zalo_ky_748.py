@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v748: tin Zalo OA không vào Chat tư vấn khách (anh Việt 08/12/2026).
+"""v749: tin Zalo OA không vào Chat tư vấn khách (anh Việt 08/12/2026).
 
 Anh nhắn "Hi em" vào OA lúc 19:49, Zalo báo đã nhận nhưng hệ thống không có tin. Nút
 Test của Zalo Developers báo "Không thể kết nối với webhook": điểm nhận trả 401 vì chữ
@@ -38,7 +38,7 @@ class D(dict):
 	__getattr__ = dict.get
 
 
-@ca("v748 chữ ký Zalo: App ID trong tin khác ô Cài đặt vẫn khớp; khoá sai, thân bị sửa, thiếu chữ ký vẫn từ chối; lý do từ chối đúng")
+@ca("v749 chữ ký Zalo: App ID trong tin khác ô Cài đặt vẫn khớp; khoá sai, thân bị sửa, thiếu chữ ký vẫn từ chối; lý do từ chối đúng")
 def _ky_app_id():
 	than = '{"app_id":"app-oa","event_name":"user_send_text","timestamp":"17"}'
 	ky = _ky("app-oa", than, "17", KHOA)
@@ -59,7 +59,7 @@ def _ky_app_id():
 		(True, True, True, True, False))
 
 
-@ca("v748 cách ký Zalo: thử thân gốc, thân viết gọn (giữ dấu hay \\u), HMAC, mốc trong thân hay ở đầu thư; báo đúng tên cách khớp; khoá sai thì không cách nào khớp")
+@ca("v749 cách ký Zalo: thử thân gốc, thân viết gọn (giữ dấu hay \\u), HMAC, mốc trong thân hay ở đầu thư; báo đúng tên cách khớp; khoá sai thì không cách nào khớp")
 def _cach_ky():
 	import hmac as hm
 
@@ -101,7 +101,7 @@ def _goi(than, ky, khoa, bo_nho, nhat_ky, xl, moc=""):
 	return kq, fr.local.response.get("http_status_code"), dk
 
 
-@ca("v748 điểm nhận Zalo: tin ký bằng app giữ Webhook (khác ô Cài đặt) được nhận và ghi Nhận được; khoá sai thì 401, ghi Bị từ chối kèm lý do, một dòng Error Log trong 10 phút, không lộ khoá")
+@ca("v749 điểm nhận Zalo: tin ký bằng app giữ Webhook (khác ô Cài đặt) được nhận và ghi Nhận được; khoá sai thì 401, ghi Bị từ chối kèm lý do, một dòng Error Log trong 10 phút, không lộ khoá")
 def _diem_nhan():
 	than = '{"app_id":"app-oa","event_name":"user_send_text","timestamp":"17","sender":{"id":"U1"},"message":{"msg_id":"m1","text":"Hi em"}}'
 	bo, nk, xl = {}, [], []
@@ -125,7 +125,7 @@ def _diem_nhan():
 	la("chưa khai khoá: 200 như v739, dấu ghi lý do chưa khai khoá", (kq, ma, dk["ly_do"]), ({"ok": 0}, 200, "chua_khoa"))
 
 
-@ca("v748 mục Kết nối kênh: dòng Tin Zalo gửi về hiện Chưa có tin, Nhận được hay Bị từ chối kèm câu lý do, cho cả người chỉ xem (chạy thật htkKetNoiHtml)")
+@ca("v749 mục Kết nối kênh: dòng Tin Zalo gửi về hiện Chưa có tin, Nhận được hay Bị từ chối kèm câu lý do, cho cả người chỉ xem (chạy thật htkKetNoiHtml)")
 def _man():
 	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "zalo_ky_748.js")
 	r = subprocess.run(["node", tep], capture_output=True, timeout=60)
@@ -134,7 +134,7 @@ def _man():
 	la("ba trạng thái", k, {"chua_co": True, "nhan": True, "tu_choi": {"dong": True, "ly_do": True}, "khong_chu": True})
 
 
-@ca("v748 _ket_noi trả dấu Zalo cho màn, không trả khoá")
+@ca("v749 _ket_noi trả dấu Zalo cho màn, không trả khoá")
 def _ket_noi():
 	z = {"dung": 0, "ly_do": "khoa_sai", "chu": "x", "luc": "2026-12-08 19:49:05", "su_kien": "user_send_text"}
 	with um.patch.object(zalo_oa, "dau_ky", lambda: z), \

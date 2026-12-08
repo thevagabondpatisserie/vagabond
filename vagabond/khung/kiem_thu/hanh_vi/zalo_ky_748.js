@@ -1,4 +1,4 @@
-/* v748 (anh Việt 08/12/2026): mục Kết nối kênh nói lần gần nhất Zalo gửi tin về, nhận
+/* v749 (anh Việt 08/12/2026): mục Kết nối kênh nói lần gần nhất Zalo gửi tin về, nhận
  * được hay bị từ chối vì sao. Chạy THẬT htkKetNoiHtml của 97-hop-thu.js, không mạng.
  *
  *   node zalo_ky_748.js [đường 97-hop-thu.js]     in JSON kết quả

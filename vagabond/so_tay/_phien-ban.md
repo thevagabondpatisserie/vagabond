@@ -12,8 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v748
+## v749
 - Nối tin Facebook, Instagram, Zalo vào Chat tư vấn khách
+
+## v748
+- Quản lý đơn hàng đặt trước: mọi đơn theo ngày nhận và điểm bán
 
 ## v747
 - Chat tư vấn khách: lên đơn thẳng vào ERP, mã đơn CHT

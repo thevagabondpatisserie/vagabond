@@ -1090,7 +1090,7 @@ def _ket_noi(c):
 			"wa_app_secret": 1 if _khoa_cd(s, "wa_app_secret") else 0,
 			"zalo_oa_khoa_webhook": 1 if _khoa_cd(s, "zalo_oa_khoa_webhook") else 0,
 		},
-		# v748: lần gần nhất Zalo gửi sự kiện về, khớp chữ ký hay bị từ chối vì sao.
+		# v749: lần gần nhất Zalo gửi sự kiện về, khớp chữ ký hay bị từ chối vì sao.
 		"zalo_ky": _dau_ky_zalo(),
 	}
 

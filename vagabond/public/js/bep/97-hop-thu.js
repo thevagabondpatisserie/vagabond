@@ -1452,7 +1452,7 @@ var HTK_KN_KHOA = [
   { o: 'meta_verify_token', ten: 'Verify token Messenger', mo: 'Chuỗi tự đặt, không dấu cách. Dán y hệt vào ô Xác minh mã khi khai Webhook trên Meta.' },
   { o: 'meta_app_secret', ten: 'App Secret của ứng dụng Meta', mo: 'Lấy ở Meta for Developers, ứng dụng Vagabond ERP, Cài đặt ứng dụng, Thông tin cơ bản, Khoá bí mật của ứng dụng.' }
 ];
-/* v748 (anh Việt 08/12/2026, tin "Hi em" không vào ERP): lần gần nhất Zalo gửi tin về
+/* v749 (anh Việt 08/12/2026, tin "Hi em" không vào ERP): lần gần nhất Zalo gửi tin về
    máy chủ, khớp chữ ký hay bị từ chối vì sao, để biết ngay chỗ tắc. */
 function htkZaloKy(z) {
   if (!z || !z.luc) return '<div class="hk-kv"><span>Tin Zalo gửi về</span>' + htkTt('xm', 'Chưa có tin') + '</div>';

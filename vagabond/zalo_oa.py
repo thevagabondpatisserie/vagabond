@@ -18,7 +18,7 @@ Luật Zalo (đọc kỹ trước khi đổi):
     7 ngày sau khi khách tương tác (quan tâm OA là một tương tác).
   - Điểm nhận sự kiện xác thực bằng chữ ký X-ZEvent-Signature:
     sha256(app_id + thân yêu cầu + timestamp + khoá bí mật OA). app_id là của
-    ứng dụng giữ Webhook (lấy trong thân tin, v748). Không có khoá trong Cài
+    ứng dụng giữ Webhook (lấy trong thân tin, v749). Không có khoá trong Cài
     đặt thì không nhận gì.
 
 Định dạng thân yêu cầu theo tài liệu Open API v3 của Zalo; TRƯỚC KHI bật kênh
@@ -67,7 +67,7 @@ def chu_ky_dung(app_id, than, thoi_diem, khoa, chu_ky_gui):
 def ds_app_kiem(app_tin, app_cd):
 	"""App ID dùng để kiểm chữ ký, theo thứ tự thử. THUẦN.
 
-	v748 (anh Việt 08/12/2026, tin "Hi em" không vào ERP): Zalo ký bằng App ID của
+	v749 (anh Việt 08/12/2026, tin "Hi em" không vào ERP): Zalo ký bằng App ID của
 	ứng dụng giữ Webhook, ghi sẵn trong thân tin (app_id). Ô Zalo App ID ở Cài đặt có
 	thể là ứng dụng khác (ứng dụng gửi ZNS) nên thử cả hai. Không mở cửa cho ai giả:
 	chữ ký vẫn cần đúng OA Secret Key."""
@@ -90,7 +90,7 @@ def _than_gon(than, ascii_):
 def cach_ky(app_tin, app_cd, than, cac_moc, khoa, chu_ky_gui):
 	"""Tên cách ký khớp với chữ ký Zalo gửi, hoặc "" khi không cách nào khớp. THUẦN.
 
-	v748 (anh Việt 08/12/2026): khoá trên hệ thống đã khớp khoá trên trang Zalo (tự ký
+	v749 (anh Việt 08/12/2026): khoá trên hệ thống đã khớp khoá trên trang Zalo (tự ký
 	tin thử thì nhận), nhưng tin thật của Zalo vẫn bị từ chối, nên tài liệu Zalo có
 	thể không đúng từng chữ với cách ký thật. Thử các cách hay gặp; cách nào cũng cần
 	đúng OA Secret Key nên không mở cửa cho ai giả. Cách khớp được ghi lại (dau_ky)
@@ -345,7 +345,7 @@ def _chi_tiet_tin(than, ky, moc_dau):
 
 
 def _ghi_dau_ky(dung, goi, ly_do, chi_tiet=None):
-	"""v748: ghi lần gần nhất Zalo gửi sự kiện về (khớp chữ ký hay bị từ chối, lý do), để
+	"""v749: ghi lần gần nhất Zalo gửi sự kiện về (khớp chữ ký hay bị từ chối, lý do), để
 	mục Kết nối kênh nói ngay vì sao tin Zalo chưa vào. Bị từ chối thì ghi Error Log, tối
 	đa mỗi 10 phút một dòng cho cùng lý do. Không ghi khoá, không ghi chữ ký. Lỗi ở đây
 	không được làm hỏng điểm nhận."""
