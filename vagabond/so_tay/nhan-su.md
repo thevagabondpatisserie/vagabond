@@ -243,20 +243,20 @@ Từ khoá: hạn lưu hồ sơ, xoá hồ sơ ứng viên, dữ liệu cá nhâ
 - Ứng viên xin xoá sớm thì báo giám đốc. Việc này do giám đốc quyết.
 
 ## Đề xuất onboard người mới và gửi Phòng Nhân sự
-Từ khoá: onboard, nhận việc, gửi Adecco, Phòng Nhân sự, lương thử việc, 85%, thử việc 2 tháng, lương giờ, thực tập
+Từ khoá: onboard, nhận việc, gửi Adecco, Phòng Nhân sự, gửi email onboard, lương thử việc, 85%, thử việc 2 tháng, lương giờ, thực tập
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Quản lý được xem Tuyển dụng; Kế toán, giám đốc duyệt | Tuyển dụng (/tuyen-dung), mở hồ sơ ứng viên | [[Đề xuất onboard]] [[Duyệt]] [[Gửi Phòng Nhân sự]] |
 
-Thay tin nhắn onboard gõ tay. Email có 11 mục, điền sẵn từ hồ sơ ứng viên và vị trí tuyển.
+Email 11 mục điền sẵn từ hồ sơ ứng viên.
 
 **Các bước**
-1. Ứng viên ở Đề nghị nhận việc hoặc Đã nhận việc: bấm [[Đề xuất onboard]] ngay trên thẻ ở danh sách, hoặc dưới tên ở trang chi tiết.
+1. Ứng viên ở Đề nghị nhận việc hoặc Đã nhận việc: bấm [[Đề xuất onboard]] trên thẻ ở danh sách hoặc dưới tên ở trang chi tiết.
 2. Chọn chip nơi làm, hình thức, phân loại; [[Theo tháng]] ghi lương tháng, [[Theo giờ]] ghi lương giờ. Ghi trưởng bộ phận, ngày bắt đầu; bấm [[Đề xuất onboard]].
 3. Kế toán hoặc giám đốc mở Việc cần làm, bấm [[Duyệt]] hoặc [[Trả lại]] kèm lý do.
 4. Duyệt xong, xem trước email, bấm [[Gửi Phòng Nhân sự]] (hoặc [[Chép để dán Zalo]]).
-5. Phòng Nhân sự bấm [[Duyệt onboard]], ứng viên tự sang Đã nhận việc. Chưa có tài khoản Phòng Nhân sự thì Kế toán hoặc giám đốc bấm [[Ghi nhận Nhân sự đã duyệt]] theo email trả lời.
+5. Phòng Nhân sự bấm [[Duyệt onboard]], ứng viên tự sang Đã nhận việc. Chưa có tài khoản Phòng Nhân sự thì Kế toán hoặc giám đốc bấm [[Ghi nhận Nhân sự đã duyệt]].
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -268,6 +268,7 @@ Thay tin nhắn onboard gõ tay. Email có 11 mục, điền sẵn từ hồ sơ
 **Lưu ý**
 - Phiếu có lương: chỉ quản lý tuyển dụng, Kế toán, giám đốc, Phòng Nhân sự mở được.
 - Chip [[Chưa onboard]] trên danh sách lọc người còn sót; nhãn đỏ Gửi chưa được là email lỗi.
+- Email đi từ hộp thư gửi mặc định, thư trả lời về đó.
 
 ## Cài đặt nhân sự: email Phòng Nhân sự và thử việc mặc định
 Từ khoá: cài đặt nhân sự, email Phòng Nhân sự, Adecco, tài khoản Phòng Nhân sự, lương thử việc mặc định, thời gian thử việc
@@ -294,6 +295,31 @@ Một chỗ đặt nơi nhận email onboard và số mặc định của phiế
 **Lưu ý**
 - Danh sách tài khoản chỉ hiện tài khoản mang chức vụ VGB - Phòng Nhân sự.
 - Đổi số mặc định chỉ áp cho phiếu mới, phiếu đã lập giữ số của nó.
+
+## Mời tài khoản cho Phòng Nhân sự
+Từ khoá: tài khoản Phòng Nhân sự, mời Phòng Nhân sự, mời Adecco, tài khoản Adecco, VGB - Phòng Nhân sự, chưa có tài khoản nào mang chức vụ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Chủ công ty (quản trị hệ thống) | Desk, Người dùng (/app/user/new) | [[desk:Lưu]] |
+
+Phòng Nhân sự là đơn vị dịch vụ nhân sự bên ngoài. Có tài khoản thì họ tự bấm [[Duyệt onboard]] trong Việc cần làm, không cần Kế toán ghi nhận thay.
+
+**Các bước**
+1. Trên Desk mở /app/user/new, điền Email (email công việc của người bên Phòng Nhân sự) và Họ tên, bấm [[desk:Lưu]].
+2. Ở phần Vai trò của tài khoản vừa tạo, chỉ tick VGB - Phòng Nhân sự, bấm [[desk:Lưu]]. <!-- kiểm: tên phần Vai trò trên form Người dùng của Desk tiếng Việt -->
+3. Máy gửi thư đặt mật khẩu tới email đó.
+4. Mở Nhân sự, Cài đặt nhân sự, bấm ô Tài khoản Phòng Nhân sự, chọn tài khoản, bấm [[Lưu cài đặt]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Chưa có tài khoản nào mang chức vụ VGB - Phòng Nhân sự | Làm bước 1 và 2 rồi mở lại Cài đặt nhân sự |
+
+**Lưu ý**
+- Màn Mời tài khoản mới chưa có gói chức vụ cho Phòng Nhân sự, nên tạo trên Desk.
+- Chỉ tick một vai VGB - Phòng Nhân sự: người bên ngoài không cần quyền bán hàng, kho, kế toán.
+- Mời nhân viên của tiệm thì dùng [[Mời tài khoản mới]] trong Quản lý người dùng. Người mới qua onboard thì máy tự tạo tài khoản sau khi Phòng Nhân sự duyệt.
 
 ## Hoàn thiện hồ sơ nhân sự của người mới
 Từ khoá: hồ sơ nhân sự, người mới, căn cước, CCCD, tài khoản nhận lương, bằng THPT, sơ yếu lý lịch, giấy khám sức khoẻ

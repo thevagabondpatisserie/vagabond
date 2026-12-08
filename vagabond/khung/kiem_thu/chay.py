@@ -415,6 +415,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_in_san_728,
 	# v728 Blog chuẩn SEO, Marketing tự viết và đăng (anh Việt 07/12/2026).
 	thu_blog_728,
+	# Trợ lý hiểu "gởi" là "gửi", "mail" là "email" (anh Việt 08/12/2026, câu onboard).
+	thu_tro_ly_bien_the,
 )
 
 
