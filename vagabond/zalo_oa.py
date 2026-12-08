@@ -17,8 +17,9 @@ Luật Zalo (đọc kỹ trước khi đổi):
   - Tin hỏi thông tin (request_user_info) là tin tư vấn, chỉ gửi được trong
     7 ngày sau khi khách tương tác (quan tâm OA là một tương tác).
   - Điểm nhận sự kiện xác thực bằng chữ ký X-ZEvent-Signature:
-    sha256(app_id + thân yêu cầu + timestamp + khoá bí mật OA). Không có khoá
-    trong Cài đặt thì không nhận gì.
+    sha256(app_id + thân yêu cầu + timestamp + khoá bí mật OA). app_id là của
+    ứng dụng giữ Webhook (lấy trong thân tin, v749). Không có khoá trong Cài
+    đặt thì không nhận gì.
 
 Định dạng thân yêu cầu theo tài liệu Open API v3 của Zalo; TRƯỚC KHI bật kênh
 trong Cài đặt, dùng nút "Gửi thử tin OA" của chiến dịch gửi vào UID thử để
@@ -61,6 +62,106 @@ def chu_ky_dung(app_id, than, thoi_diem, khoa, chu_ky_gui):
 		than = than.decode("utf-8")
 	mau = hashlib.sha256(("%s%s%s%s" % (app_id or "", than or "", thoi_diem or "", khoa)).encode("utf-8")).hexdigest()
 	return hmac.compare_digest(mau, gui.lower())
+
+
+def ds_app_kiem(app_tin, app_cd):
+	"""App ID dùng để kiểm chữ ký, theo thứ tự thử. THUẦN.
+
+	v749 (anh Việt 08/12/2026, tin "Hi em" không vào ERP): Zalo ký bằng App ID của
+	ứng dụng giữ Webhook, ghi sẵn trong thân tin (app_id). Ô Zalo App ID ở Cài đặt có
+	thể là ứng dụng khác (ứng dụng gửi ZNS) nên thử cả hai. Không mở cửa cho ai giả:
+	chữ ký vẫn cần đúng OA Secret Key."""
+	ra = []
+	for a in (app_tin, app_cd):
+		a = str(a or "").strip()
+		if a and a not in ra:
+			ra.append(a)
+	return ra
+
+
+def _than_gon(than, ascii_):
+	"""Thân tin viết lại gọn (không dấu cách) như máy gửi tự dựng lại JSON. THUẦN."""
+	try:
+		return json.dumps(json.loads(than or "{}"), separators=(",", ":"), ensure_ascii=ascii_)
+	except (TypeError, ValueError):
+		return None
+
+
+def cach_ky(app_tin, app_cd, than, cac_moc, khoa, chu_ky_gui):
+	"""Tên cách ký khớp với chữ ký Zalo gửi, hoặc "" khi không cách nào khớp. THUẦN.
+
+	v749 (anh Việt 08/12/2026): khoá trên hệ thống đã khớp khoá trên trang Zalo (tự ký
+	tin thử thì nhận), nhưng tin thật của Zalo vẫn bị từ chối, nên tài liệu Zalo có
+	thể không đúng từng chữ với cách ký thật. Thử các cách hay gặp; cách nào cũng cần
+	đúng OA Secret Key nên không mở cửa cho ai giả. Cách khớp được ghi lại (dau_ky)
+	để đọc ra cách đúng rồi bỏ các cách thừa.
+	  goc:   sha256(app_id + thân gốc + timestamp + khoá), theo tài liệu Zalo
+	  gon:   như goc, thân viết lại gọn, giữ chữ có dấu
+	  gon_a: như goc, thân viết lại gọn, chữ có dấu thành \\uXXXX
+	  hmac:  HMAC-SHA256(khoá, app_id + thân gốc + timestamp)
+	"""
+	khoa = (khoa or "").strip()
+	gui = (chu_ky_gui or "").strip()
+	if gui.lower().startswith("mac="):
+		gui = gui[4:]
+	gui = gui.strip().lower()
+	if not khoa or not gui:
+		return ""
+	if isinstance(than, bytes):
+		than = than.decode("utf-8")
+	than = than or ""
+	cac_than = (("goc", than), ("gon", _than_gon(than, False)), ("gon_a", _than_gon(than, True)))
+	moc_ds = []
+	for m in cac_moc or ():
+		m = "" if m is None else str(m).strip()
+		if m not in moc_ds:
+			moc_ds.append(m)
+	for a in ds_app_kiem(app_tin, app_cd):
+		for m in moc_ds:
+			for ten, t in cac_than:
+				if t is None:
+					continue
+				mau = hashlib.sha256(("%s%s%s%s" % (a, t, m, khoa)).encode("utf-8")).hexdigest()
+				if hmac.compare_digest(mau, gui):
+					return ten
+			mau = hmac.new(khoa.encode("utf-8"), ("%s%s%s" % (a, than, m)).encode("utf-8"), hashlib.sha256).hexdigest()
+			if hmac.compare_digest(mau, gui):
+				return "hmac"
+	return ""
+
+
+def chu_ky_khop(app_tin, app_cd, than, thoi_diem, khoa, chu_ky_gui):
+	"""Chữ ký khớp theo một cách của cach_ky. THUẦN."""
+	return bool(cach_ky(app_tin, app_cd, than, (thoi_diem,), khoa, chu_ky_gui))
+
+
+LY_DO_KY = {
+	"chua_khoa": "Chưa khai OA Secret Key: hệ thống bỏ qua tin Zalo. Dán khoá ở Cài đặt lõi và API, nhóm Tin nhắn và cảnh báo.",
+	"thieu_ky": "Tin tới không có chữ ký của Zalo nên bị bỏ qua.",
+	"khoa_sai": ("OA Secret Key đã khai không khớp với Zalo nên tin bị từ chối. Mở Zalo Developers, ứng dụng giữ "
+		"Webhook, mục Webhook, chép lại OA Secret Key rồi dán ở Cài đặt lõi và API."),
+}
+
+
+def ly_do_ky(co_khoa, chu_ky_gui):
+	"""Mã lý do khi chữ ký không khớp (khoá trong LY_DO_KY). THUẦN."""
+	if not co_khoa:
+		return "chua_khoa"
+	if not str(chu_ky_gui or "").strip():
+		return "thieu_ky"
+	return "khoa_sai"
+
+
+def can_ghi_loi(truoc, ly_do, bay_gio_s, cach_s=600):
+	"""Lần từ chối này có cần ghi Error Log không. THUẦN. Lần trước cũng bị từ chối cùng
+	lý do trong cach_s giây thì thôi, để Zalo bắn lại không làm ngập nhật ký."""
+	truoc = truoc if isinstance(truoc, dict) else {}
+	if truoc.get("dung") or truoc.get("ly_do") != ly_do:
+		return True
+	try:
+		return bay_gio_s - float(truoc.get("luc_s") or 0) >= cach_s
+	except (TypeError, ValueError):
+		return True
 
 
 def doc_su_kien(goi):
@@ -228,6 +329,62 @@ def xu_ly_su_kien(goi):
 
 
 
+KHOA_DAU_KY = "vagabond:zalo_oa_dau_ky"
+
+
+def _chi_tiet_tin(than, ky, moc_dau):
+	"""Dáng của tin Zalo gửi tới, để đọc ra cách ký: tên các đầu thư X-, độ dài thân,
+	dạng chữ ký, có mốc ở đầu thư không. Không ghi khoá, không ghi chữ ký."""
+	try:
+		dau = sorted(k for k in (frappe.request.headers.keys() if frappe.request else ()) if str(k).lower().startswith("x-"))
+	except Exception:
+		dau = []
+	k = (ky or "").strip()
+	return {"dau_thu": ", ".join(dau)[:300], "do_dai_than": len(than or ""), "mac": 1 if k.lower().startswith("mac=") else 0,
+		"do_dai_ky": len(k), "moc_dau_thu": 1 if (moc_dau or "").strip() else 0}
+
+
+def _ghi_dau_ky(dung, goi, ly_do, chi_tiet=None):
+	"""v749: ghi lần gần nhất Zalo gửi sự kiện về (khớp chữ ký hay bị từ chối, lý do), để
+	mục Kết nối kênh nói ngay vì sao tin Zalo chưa vào. Bị từ chối thì ghi Error Log, tối
+	đa mỗi 10 phút một dòng cho cùng lý do. Không ghi khoá, không ghi chữ ký. Lỗi ở đây
+	không được làm hỏng điểm nhận."""
+	import time
+
+	from frappe.utils import now_datetime
+
+	try:
+		bay_gio = time.time()
+		r = frappe.cache()
+		truoc = r.get_value(KHOA_DAU_KY)
+		r.set_value(KHOA_DAU_KY, {"dung": 1 if dung else 0, "ly_do": ly_do, "luc": str(now_datetime())[:19],
+			"luc_s": bay_gio, "su_kien": str(goi.get("event_name") or "")[:60], "chi_tiet": chi_tiet or {}},
+			expires_in_sec=30 * 86400)
+		if not dung and can_ghi_loi(truoc, ly_do, bay_gio):
+			frappe.log_error(title="Zalo OA: từ chối sự kiện (%s)" % ly_do, message="\n".join((
+				LY_DO_KY.get(ly_do, ly_do),
+				"Sự kiện: %s" % (goi.get("event_name") or ""),
+				"App ID trong tin: %s" % (goi.get("app_id") or "(không có)"),
+				"App ID ở Cài đặt khớp App ID trong tin: %s" % (
+					"có" if str(goi.get("app_id") or "").strip() == str(_cfg().get("zalo_app_id") or "").strip() else "không"),
+				"Dáng tin: %s" % json.dumps(chi_tiet or {}, ensure_ascii=False),
+			)))
+	except Exception:
+		pass
+
+
+def dau_ky():
+	"""Lần gần nhất Zalo gửi sự kiện về: {"dung", "ly_do", "chu", "luc", "su_kien"} hoặc None."""
+	try:
+		d = frappe.cache().get_value(KHOA_DAU_KY)
+	except Exception:
+		return None
+	if not isinstance(d, dict):
+		return None
+	return {"dung": 1 if d.get("dung") else 0, "ly_do": d.get("ly_do") or "", "chu": LY_DO_KY.get(d.get("ly_do") or "", ""),
+		"luc": d.get("luc") or "", "su_kien": d.get("su_kien") or "", "chi_tiet": d.get("chi_tiet") or {}}
+
+
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 def nhan_su_kien():
 	"""Điểm nhận sự kiện của Zalo OA (đăng ký đường dẫn này trên Zalo Developers).
@@ -244,14 +401,20 @@ def nhan_su_kien():
 		goi = json.loads(than or "{}")
 	except ValueError:
 		goi = {}
+	goi = goi if isinstance(goi, dict) else {}
 	khoa = key(c, "zalo_oa_khoa_webhook")
-	if not chu_ky_dung((c.get("zalo_app_id") or "").strip(), than, (goi or {}).get("timestamp"),
-			khoa, frappe.get_request_header("X-ZEvent-Signature") or ""):
+	ky = frappe.get_request_header("X-ZEvent-Signature") or ""
+	moc_dau = frappe.get_request_header("X-ZEvent-Timestamp") or ""
+	cach = cach_ky(goi.get("app_id"), c.get("zalo_app_id"), than, (goi.get("timestamp"), moc_dau), khoa, ky)
+	if not cach:
 		# v739 (anh Việt 08/12/2026): Zalo chỉ lưu Webhook URL khi lượt gửi thử trả 200,
 		# mà OA Secret Key chỉ hiện SAU khi lưu được. Chưa khai khoá thì trả 200 nhưng
 		# KHÔNG xử lý gì; đã khai khoá mà chữ ký sai thì vẫn 401 như cũ.
-		frappe.local.response["http_status_code"] = 200 if not (khoa or "").strip() else 401
+		co_khoa = bool((khoa or "").strip())
+		_ghi_dau_ky(False, goi, ly_do_ky(co_khoa, ky), _chi_tiet_tin(than, ky, moc_dau))
+		frappe.local.response["http_status_code"] = 200 if not co_khoa else 401
 		return {"ok": 0}
+	_ghi_dau_ky(True, goi, "", dict(_chi_tiet_tin(than, ky, moc_dau), cach=cach))
 	try:
 		loai = xu_ly_su_kien(goi)
 		frappe.db.commit()

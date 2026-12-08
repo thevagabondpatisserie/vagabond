@@ -734,12 +734,14 @@ Từ khoá: nối kênh, webhook, đăng ký nhận tin Trang, Instagram, Messen
 4. Bấm [[Đăng ký nhận tin Trang]].
 5. Zalo: dán OA Secret Key vào Cài đặt lõi và API, ô Khoá bí mật OA (OA Secret Key).
 6. Ở mục Kết nối kênh: bật Chat tư vấn khách, bật Nhận và Trả lời của từng kênh, bấm [[Lưu kết nối]].
+7. Nhắn thử vào OA: dòng "Tin Zalo gửi về" ở mục Kết nối kênh phải là Nhận được.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
 | Token Facebook thiếu quyền nhắn tin. | Làm lại bước 1 |
 | Chỉ quản trị hệ thống bật kênh và khai khoá được. | Nhờ quản trị hệ thống làm bước 2 và 6 |
+| Tin Zalo gửi về: Bị từ chối | Chép lại OA Secret Key ở mục Webhook trên Zalo Developers, dán lại rồi làm bước 7 |
 
 **Lưu ý**
 - Khi ứng dụng Meta chưa qua xét duyệt, chỉ tin của tài khoản có vai trò trong ứng dụng về được.
