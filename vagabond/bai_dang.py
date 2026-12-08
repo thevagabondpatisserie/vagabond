@@ -32,6 +32,7 @@ import random
 import re
 from datetime import datetime, timedelta
 
+from vagabond import mo_hinh_ai
 from vagabond.mxh import GG_TRAN, HIEU, co_so_dien_thoai, HIEU_SO, HIEU_VGB, TH_TOI_DA_PHAN, TH_TRAN_PHAN, chuan_hieu, tach_threads
 
 # ------------------------------------------------------------ phần thuần
@@ -1729,8 +1730,7 @@ def soan_ai(ma=None, ban_luu=None, kenh=None):
 	try:
 		r = requests.post("https://api.anthropic.com/v1/messages",
 			headers={"x-api-key": khoa, "anthropic-version": "2023-06-01", "content-type": "application/json"},
-			data=json.dumps({"model": mo_hinh, "max_tokens": 5000, "temperature": 0.7, "system": loi_dan_ai(_giong_van(), hieu),
-				"messages": [{"role": "user", "content": noi}]}), timeout=110)
+			data=json.dumps(mo_hinh_ai.than_yeu_cau(mo_hinh, loi_dan_ai(_giong_van(), hieu), noi, 5000, 0.7)), timeout=110)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "bai_dang: AI soạn chữ không gọi được")
 		frappe.throw("AI chưa trả lời kịp. Bấm AI soạn chữ lần nữa sau ít phút.")
@@ -1742,7 +1742,7 @@ def soan_ai(ma=None, ban_luu=None, kenh=None):
 			than = r.text[:2000]
 		frappe.log_error(str(than)[:2000], "bai_dang: AI soạn chữ lỗi")
 		frappe.throw(tro_ly_loi.loi_mo_hinh(r.status_code, than, mo_hinh))
-	viet = "\n".join(x.get("text") or "" for x in (r.json().get("content") or []) if x.get("type") == "text")
+	viet = mo_hinh_ai.doc_chu(r.json())
 	ket = doc_tra_loi_ai(viet, can)
 	if not ket:
 		frappe.throw("AI trả lời chưa đúng dạng. Bấm AI soạn chữ lần nữa.")

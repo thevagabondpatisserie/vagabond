@@ -715,7 +715,7 @@ Từ khoá: cài đặt trợ lý, khoá API, API key, Anthropic, hạn mức, l
 **Lưu ý**
 - Khoá đã lưu không xem lại được, kể cả giám đốc.
 - Màn có số lượt đã hỏi tháng này, hôm nay, và số câu bị báo chưa hữu ích.
-- Ô Mô hình chỉ đổi khi bộ phận kỹ thuật dặn. Mở trợ lý cho thêm người thì báo kỹ thuật.
+- Ô Mô hình chỉ đổi khi bộ phận kỹ thuật dặn. Để trống là dùng bản mặc định của hệ thống; điền tên mô hình Anthropic đã ngừng thì hệ thống tự gọi bản thay thế. Mở trợ lý cho thêm người thì báo kỹ thuật.
 
 ## Nối tin Facebook, Instagram, Zalo vào Chat tư vấn khách
 Từ khoá: nối kênh, webhook, đăng ký nhận tin Trang, Instagram, Messenger, Zalo OA, OA Secret Key, token nhắn tin
