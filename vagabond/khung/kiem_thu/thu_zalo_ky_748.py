@@ -59,13 +59,36 @@ def _ky_app_id():
 		(True, True, True, True, False))
 
 
-def _goi(than, ky, khoa, bo_nho, nhat_ky, xl):
+@ca("v748 cách ký Zalo: thử thân gốc, thân viết gọn (giữ dấu hay \\u), HMAC, mốc trong thân hay ở đầu thư; báo đúng tên cách khớp; khoá sai thì không cách nào khớp")
+def _cach_ky():
+	import hmac as hm
+
+	than = '{"app_id": "app-oa", "event_name": "user_send_text", "timestamp": "17", "message": {"text": "Chào bánh"}}'
+	gon = json.dumps(json.loads(than), separators=(",", ":"), ensure_ascii=False)
+	gon_a = json.dumps(json.loads(than), separators=(",", ":"))
+	h = lambda x: "mac=" + hashlib.sha256(x.encode("utf-8")).hexdigest()
+	ca_ = {
+		"goc": h("app-oa" + than + "17" + KHOA),
+		"gon": h("app-oa" + gon + "17" + KHOA),
+		"gon_a": h("app-oa" + gon_a + "17" + KHOA),
+		"hmac": hm.new(KHOA.encode("utf-8"), ("app-oa" + than + "17").encode("utf-8"), hashlib.sha256).hexdigest(),
+	}
+	la("mỗi cách ra đúng tên", {k: zalo_oa.cach_ky("app-oa", "", than, ("17",), KHOA, v) for k, v in ca_.items()},
+		{k: k for k in ca_})
+	la("khoá sai: không cách nào khớp", [zalo_oa.cach_ky("app-oa", "", than, ("17",), "khoa-khac", v) for v in ca_.values()], [""] * 4)
+	ky_dau = h("app-oa" + than + "99" + KHOA)
+	la("mốc ở đầu thư khác mốc trong thân: thử cả hai", (zalo_oa.cach_ky("app-oa", "", than, ("17", "99"), KHOA, ky_dau),
+		zalo_oa.cach_ky("app-oa", "", than, ("17",), KHOA, ky_dau)), ("goc", ""))
+	la("thân không phải JSON: vẫn thử cách gốc, không lỗi", zalo_oa.cach_ky("a", "", "x", ("1",), KHOA, h("ax1" + KHOA)), "goc")
+
+
+def _goi(than, ky, khoa, bo_nho, nhat_ky, xl, moc=""):
 	fr = zalo_oa.frappe
 	fr.local.response = {}
 	r = types.SimpleNamespace(get_value=lambda k: bo_nho.get(k), set_value=lambda k, v, expires_in_sec=None: bo_nho.__setitem__(k, v))
 	req = types.SimpleNamespace(get_data=lambda as_text=False: than)
 	with um.patch.object(fr, "request", req, create=True), \
-			um.patch.object(fr, "get_request_header", lambda k: ky if k == "X-ZEvent-Signature" else "", create=True), \
+			um.patch.object(fr, "get_request_header", lambda k: {"X-ZEvent-Signature": ky, "X-ZEvent-Timestamp": moc}.get(k, ""), create=True), \
 			um.patch.object(fr, "cache", lambda: r), \
 			um.patch.object(fr, "log_error", lambda title=None, message=None, **k: nhat_ky.append((title, message)), create=True), \
 			um.patch.object(zalo_oa, "_cfg", lambda: D(zalo_app_id="app-zns")), \
@@ -94,6 +117,10 @@ def _diem_nhan():
 	la("Zalo bắn lại trong 10 phút: không thêm dòng Error Log", len(nk), 1)
 	lo = json.dumps(bo, ensure_ascii=False) + json.dumps(nk, ensure_ascii=False)
 	dung("bộ nhớ đệm và Error Log không có khoá, không có chữ ký", KHOA not in lo and "mac=" not in lo)
+	xl.clear()
+	kq, ma, dk = _goi(than, _ky("app-oa", than, "99", KHOA), KHOA, {}, [], xl, moc="99")
+	la("mốc ở đầu thư X-ZEvent-Timestamp: nhận, ghi cách ký", (kq, len(xl), dk["chi_tiet"].get("cach"), dk["chi_tiet"].get("moc_dau_thu")),
+		({"ok": 1, "loai": "tin_nhan"}, 1, "goc", 1))
 	kq, ma, dk = _goi(than, "", "", {}, [], xl)
 	la("chưa khai khoá: 200 như v739, dấu ghi lý do chưa khai khoá", (kq, ma, dk["ly_do"]), ({"ok": 0}, 200, "chua_khoa"))
 
