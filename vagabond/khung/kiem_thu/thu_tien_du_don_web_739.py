@@ -164,3 +164,8 @@ def _():
 	with patch.object(V, "frappe", fr), patch.object(V, "_ung_vien_hd", lambda *a: [dict(u) for u in uv]):
 		V._noi_hoa_don_ban(SimpleNamespace(mau="onepay_ngay", company="CT", name="N1"), dong)
 	la("nối hoá đơn của đơn 90001", (ghi["R1"]["trang_thai_khop"], ghi["R1"]["sales_invoice"]), ("Lệch tiền", "HDB-A"))
+
+
+@ca("Codex #677 vòng 1 (P2): chiều đối chiếu ngược bill -> báo cáo đối tác không đọc kênh OnePay, nên danh sách chờ chọn không có dòng OnePay; thêm OnePay vào thì phải gắn số đơn web cho danh sách đó (ca này đỏ để nhắc)")
+def _():
+	dung("KIEU_BILL không có onepay: " + ", ".join(V.KIEU_BILL), "onepay" not in V.KIEU_BILL)
