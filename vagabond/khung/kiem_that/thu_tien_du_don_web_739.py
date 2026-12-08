@@ -71,11 +71,11 @@ def _tk_ngan_hang(ct):
 	"""Bank Account công ty của riêng ca (tk chi của Cài đặt trên site thật không đụng)."""
 	from vagabond.ngan_hang import chuan_hoa_hoac_bao
 
-	gl = frappe.db.get_value("Account", {"company": ct, "account_type": "Bank", "is_group": 0}, "name")
-	if not gl:
-		cha = frappe.db.get_value("Account", {"company": ct, "root_type": "Asset", "is_group": 1}, "name", order_by="lft desc")
-		gl = _luu(frappe.get_doc(dict(doctype="Account", company=ct, account_name="KT739 Tiền gửi ngân hàng",
-			parent_account=cha, account_currency="VND", account_type="Bank", is_group=0))).name
+	# Tài khoản sổ cái riêng của ca: một tài khoản sổ cái chỉ gắn được một Bank Account.
+	cha = (frappe.db.get_value("Account", {"company": ct, "account_type": "Bank", "is_group": 0}, "parent_account")
+		or frappe.db.get_value("Account", {"company": ct, "root_type": "Asset", "is_group": 1}, "name", order_by="lft desc"))
+	gl = _luu(frappe.get_doc(dict(doctype="Account", company=ct, account_name="KT739 Tiền gửi " + frappe.generate_hash(length=6),
+		parent_account=cha, account_currency="VND", account_type="Bank", is_group=0))).name
 	ba = _luu(frappe.get_doc({"doctype": "Bank Account", "account_name": "KT739 " + frappe.generate_hash(length=6),
 		"bank": chuan_hoa_hoac_bao("MB"), "company": ct, "is_company_account": 1, "account": gl,
 		"bank_account_no": "739" + frappe.generate_hash(length=9)}))
