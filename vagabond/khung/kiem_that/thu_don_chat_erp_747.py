@@ -116,8 +116,23 @@ def _ban_nhap(ma, tt="chuyen_khoan"):
 		"loi_chuc": "Chúc mừng sinh nhật kiểm 747"}
 
 
-def _lap(ma_nhap, p, khach, nap):
-	with patch("vagabond.hoa_don_thue_vnd.nap_mau_thue", nap):
+def _ma_ca():
+	"""Không gian mã RIÊNG của ca (Codex #683 vòng 2, loại 15): tháng 00 không bao giờ
+	là mã thật, nên ca không đọc, không khoá phiếu đặt CHT thật, và dò sao kê theo
+	mã của ca không chạm dòng sao kê thật. Thay cho don_chat_erp._ma_moi."""
+	import secrets
+
+	for _ in range(50):
+		ma = "CHT0000D%04d" % secrets.randbelow(10000)
+		if not frappe.db.exists("Sales Order", {"vgb_cht_ma": ma}):
+			return ma
+	raise AssertionError("không sinh được mã riêng của ca")
+
+
+def _lap(ma_nhap, p, khach, nap, phi):
+	"""Lập phiếu đặt qua đúng cửa của app; mã đơn và món phí giao là của riêng ca."""
+	with patch("vagabond.hoa_don_thue_vnd.nap_mau_thue", nap), patch.object(dce, "_ma_moi", _ma_ca), \
+			patch("vagabond.ban_hang._item_phi_giao", lambda: phi):
 		so = khong_nem("lập phiếu đặt", lambda: dce.lap_phieu_dat(ma_nhap, p, khach, "Sales Kiểm", "Facebook", {"nhan": "Điểm kiểm"}))
 	if so:
 		nen._DA_TAO.append(("Sales Order", so.name))
@@ -131,22 +146,25 @@ def _vong_doi():
 	ct = nen.cong_ty()
 	_mop_ck()
 	ma = _mon(None)
+	phi = _mon(None)
 	nap = _mau_thue(ct)
 	khach = _khach()
 	ba = _tai_khoan_cong_ty_moi(_tk_ngan_hang(ct)).name
 	nhap = "KT747-" + frappe.generate_hash(length=12)
 	p = _ban_nhap(ma)
-	so = _lap(nhap, p, khach, nap)
+	so = _lap(nhap, p, khach, nap, phi)
 	if not so:
 		return
 	mong = t.tinh_tong(p["mon"], p["phi_giao"], p["mien_phi"], p["giam"], 0)["tong"]
 	la("tổng phiếu đặt = tổng thẻ Tạo đơn", (so.docstatus, flt(so.rounded_total) or flt(so.grand_total)), (1, float(mong)))
-	dung("mã CHT đúng dạng", bool(dce.RE_MA.fullmatch(so.vgb_cht_ma or "")))
+	dung("mã CHT đúng dạng, trong không gian mã riêng của ca", bool(dce.RE_MA.fullmatch(so.vgb_cht_ma or ""))
+		and so.vgb_cht_ma.startswith("CHT0000D"))
+	la("dòng phí giao là món của ca", [d.item_code for d in so.items][-1], phi)
 	la("ô phiếu đặt", (so.vgb_cht_tt, so.vgb_cht_diem, so.vgb_cht_khung, so.customer, str(so.delivery_date), so.vgb_cht_loi_chuc),
 		(dce.PT_CK, "KT747", "13h - 15h", khach, p["ngay"], "Chúc mừng sinh nhật kiểm 747"))
 	la("dòng: hai món + phí giao", [(d.item_code, flt(d.qty), flt(d.rate)) for d in so.items][-1][2], 30000.0)
 	la("chưa có bút toán", frappe.db.count("GL Entry", {"voucher_no": so.name}), 0)
-	lai = _lap(nhap, p, khach, nap)
+	lai = _lap(nhap, p, khach, nap, phi)
 	la("cùng bản nháp trả đúng phiếu cũ", (lai.name if lai else None, frappe.db.count("Sales Order", {"vgb_cht_nhap": nhap})),
 		(so.name, 1))
 
@@ -190,7 +208,7 @@ def _vong_doi():
 		dung("phải chặn gửi QR khi đã đủ tiền", False)
 
 	p2 = _ban_nhap(ma, "tien_mat")
-	so2 = _lap("KT747-" + frappe.generate_hash(length=12), p2, khach, nap)
+	so2 = _lap("KT747-" + frappe.generate_hash(length=12), p2, khach, nap, phi)
 	if so2:
 		_sao_ke(ba, mong, "MBVCB.%s tien mat" % so2.vgb_cht_ma)
 		with _cho_phep(ba):
