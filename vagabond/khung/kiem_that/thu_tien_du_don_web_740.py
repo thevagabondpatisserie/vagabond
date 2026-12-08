@@ -23,6 +23,7 @@ from vagabond.doi_soat_vendor import DT_DONG
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, khong_nem, la
 from vagabond.khung.kiem_that.thu_cua_thue_243 import _mon
+from vagabond.hang_tang_so_cai import tai_khoan
 
 SO = "7390001"
 DU = 220000
@@ -53,8 +54,15 @@ def _don():
 	# Settings và mẫu thuế mặc định thật). Món, khách, hoá đơn đều của riêng ca.
 	ct = nen.cong_ty()
 	a = _mon(None)
+	# Mẫu thuế riêng của ca, KHÔNG mặc định, chọn thẳng trên hoá đơn (luật thuế của app cho phép).
+	tk = tai_khoan(ct, "33311", "Liability")
+	mau = _luu(frappe.get_doc(dict(doctype="Sales Taxes and Charges Template", title="KIEM740-" + frappe.generate_hash(length=8),
+		company=ct, is_default=0, taxes=[dict(charge_type="On Net Total", account_head=tk,
+		description="VAT đã gồm giá", rate=8, included_in_print_rate=1)])))
 	hd = frappe.get_doc(dict(
 		doctype="Sales Invoice", company=ct, currency="VND", conversion_rate=1, customer=_khach(),
+		taxes_and_charges=mau.name, taxes=[dict(charge_type="On Net Total", account_head=tk,
+		description="VAT đã gồm giá", rate=8, included_in_print_rate=1)],
 		custom_pancake_display_id=SO, remarks="Pancake #%s - Khách kiểm - 0900000739" % SO,
 		items=[dict(item_code=a, qty=1, rate=934000)],
 	))
