@@ -87178,6 +87178,7 @@ async function scrCaiDatTroLy() {
 }
 
 function htkVeCaiDat(el, c) {
+  el.hkCd = c; /* bản cài đặt đang hiện, cho lời trả muộn của Lưu kết nối vẽ đúng bản */
   var sua = !!c.duoc_sua;
   var html = '';
   if (!sua) html += '<div class="card"><div class="hk-tb">Bạn đang xem. Chỉ giám đốc, quản lý Sales và quản trị hệ thống sửa được cài đặt này.</div></div>';
@@ -87254,6 +87255,10 @@ var HTK_KN_KHOA = [
   { o: 'meta_verify_token', ten: 'Verify token Messenger', mo: 'Chuỗi tự đặt, không dấu cách. Dán y hệt vào ô Xác minh mã khi khai Webhook trên Meta.' },
   { o: 'meta_app_secret', ten: 'App Secret của ứng dụng Meta', mo: 'Lấy ở Meta for Developers, ứng dụng Vagabond ERP, Cài đặt ứng dụng, Thông tin cơ bản, Khoá bí mật của ứng dụng.' }
 ];
+/* Đang chờ máy chủ lưu mục Kết nối kênh: mọi lần vẽ lại trong lúc này khoá công tắc, ô
+   khoá và nút Lưu kết nối, để thay đổi mới không bị lời trả của lần lưu trước xoá mất
+   (Codex #680 vòng 2). */
+var HTK_KN_LUU = 0;
 function htkKnTt(kn, k) {
   if (!kn.bat) return 'Chat tư vấn khách đang tắt';
   if (k.nhan && k.gui) return 'Nhận tin và trả lời trong app';
@@ -87263,8 +87268,8 @@ function htkKnTt(kn, k) {
 function htkKetNoiHtml(c) {
   var kn = c.ket_noi;
   if (!kn) return '';
-  var sua = !!kn.sua, khoa = kn.khoa || {}, nhap = kn.nhap || {};
-  var dis = sua ? '' : ' disabled';
+  var sua = !!kn.sua, khoa = kn.khoa || {}, nhap = kn.nhap || {}, dang = !!HTK_KN_LUU;
+  var dis = sua && !dang ? '' : ' disabled';
   var html = '<div class="sec">Kết nối kênh</div><div class="card">';
   if (!sua) html += '<div class="hk-tb">Chỉ quản trị hệ thống bật kênh và khai khoá. Bạn đang xem tình trạng.</div>';
   html += '<div class="hk-g"><div class="g"><b>Bật Chat tư vấn khách</b><span>' + (kn.bat ? 'Đang bật: hệ thống ghi tin mới của các kênh đang nhận' : 'Đang tắt: hệ thống không ghi tin mới từ kênh nào') + '</span></div>' +
@@ -87280,7 +87285,7 @@ function htkKetNoiHtml(c) {
     var co = !!khoa[x.o];
     var mo = x.mo + (x.o === 'meta_app_secret' && !co ? (khoa.wa_app_secret ? ' Đang để trống: dùng App Secret của mục WhatsApp.' : ' Mục WhatsApp cũng chưa có App Secret.') : '');
     return '<div class="hk-o"><label>' + h(x.ten) + ' ' + htkTt(co ? 'xa' : 'xm', co ? 'Đã khai' : 'Chưa khai') + '</label>' +
-      (sua ? '<input type="password" autocomplete="new-password" data-knkhoa="' + x.o + '" value="' + h(nhap[x.o] || '') + '" placeholder="' + (co ? 'Đã khai. Gõ khoá mới để đổi' : 'Chưa khai. Gõ khoá rồi bấm Lưu kết nối') + '">' : '') +
+      (sua ? '<input type="password" autocomplete="new-password" data-knkhoa="' + x.o + '"' + (dang ? ' disabled' : '') + ' value="' + h(nhap[x.o] || '') + '" placeholder="' + (co ? 'Đã khai. Gõ khoá mới để đổi' : 'Chưa khai. Gõ khoá rồi bấm Lưu kết nối') + '">' : '') +
       '<div class="hk-nh" style="padding:4px 0 0">' + h(mo) + '</div></div>';
   }).join('');
   html += '<div class="hk-o"><label>Địa chỉ nhận tin dán vào Meta (URL gọi lại)</label><input readonly value="' + h(location.origin + c.cua_nhan_meta) + '"></div>';
@@ -87290,7 +87295,7 @@ function htkKetNoiHtml(c) {
     '<div class="hk-kv"><span>Khoá bí mật OA (OA Secret Key)</span>' + htkTt(khoa.zalo_oa_khoa_webhook ? 'xa' : 'xm', khoa.zalo_oa_khoa_webhook ? 'Đã khai' : 'Chưa khai') + '</div>' +
     '<div class="hk-nh" style="padding:4px 16px 8px">Khoá Zalo khai ở Cài đặt lõi và API, nhóm Tin nhắn và cảnh báo.</div>';
   if (sua) html += '<div class="hk-o"><button class="btn gh" data-cdloi style="width:100%">Mở Cài đặt lõi và API</button></div>' +
-    '<div class="hk-o"><button class="btn" data-luukn style="width:100%">Lưu kết nối</button></div>';
+    '<div class="hk-o"><button class="btn" data-luukn style="width:100%"' + (dang ? ' disabled>Đang lưu...' : '>Lưu kết nối') + '</button></div>';
   return html + '</div>';
 }
 function htkKnGiu(el, kn) {
@@ -87307,6 +87312,7 @@ function htkKetNoiGan(el, c) {
   if (!kn || !kn.sua) return;
   el.querySelectorAll('[data-kn]').forEach(function (b) {
     b.onclick = function () {
+      if (HTK_KN_LUU) return;
       var o = b.dataset.kn;
       if (o === 'bat') kn.bat = kn.bat ? 0 : 1;
       else kn.kenh.forEach(function (k) { if (k.o_nhan === o) k.nhan = k.nhan ? 0 : 1; if (k.o_gui === o) k.gui = k.gui ? 0 : 1; });
@@ -87319,23 +87325,28 @@ function htkKetNoiGan(el, c) {
   if (cdl) cdl.onclick = function () { vgbGo('CDLOI'); };
   var luu = el.querySelector('[data-luukn]');
   if (luu) luu.onclick = async function () {
+    if (HTK_KN_LUU) return;
     htkKnGiu(el, kn);
     var goi = { bat: kn.bat };
     kn.kenh.forEach(function (k) { goi[k.o_nhan] = k.nhan; goi[k.o_gui] = k.gui; });
     HTK_KN_KHOA.forEach(function (x) { var v = (kn.nhap[x.o] || '').trim(); if (v) goi[x.o] = v; });
-    luu.disabled = true; luu.textContent = 'Đang lưu...';
-    try {
-      var r = await api(HTK_M + 'luu_ket_noi', { du_lieu: JSON.stringify(goi) });
-      if (!el.isConnected) return;
-      htkGiuO(el, c);
-      c.ket_noi = r; c.bat = r.bat; c.co_khoa_meta = (r.khoa || {}).meta_verify_token ? 1 : 0;
-      c.kenh = (c.kenh || []).map(function (k) { var m = r.kenh.filter(function (x) { return x.ma === k.ma; })[0]; return m ? Object.assign({}, k, { nhan: m.nhan, gui: m.gui }) : k; });
-      toast('Đã lưu kết nối kênh.');
-      htkVeCaiDat(el, c);
-    } catch (e) {
-      toast(htkLoi(e), 8000);
-      if (luu.isConnected) { luu.disabled = false; luu.textContent = 'Lưu kết nối'; }
+    HTK_KN_LUU = 1;
+    htkVeCaiDat(el, htkGiuO(el, c));
+    var r = null, loi = null;
+    try { r = await api(HTK_M + 'luu_ket_noi', { du_lieu: JSON.stringify(goi) }); } catch (e) { loi = e; }
+    HTK_KN_LUU = 0;
+    if (!el.isConnected) return;
+    /* Vẽ lại bản đang hiện (Lưu cài đặt có thể đã thay bản trong lúc chờ). */
+    var cur = htkGiuO(el, el.hkCd || c);
+    if (loi) {
+      toast(htkLoi(loi), 8000);
+      htkVeCaiDat(el, cur);
+      return;
     }
+    cur.ket_noi = r; cur.bat = r.bat; cur.co_khoa_meta = (r.khoa || {}).meta_verify_token ? 1 : 0;
+    cur.kenh = (cur.kenh || []).map(function (k) { var m = r.kenh.filter(function (x) { return x.ma === k.ma; })[0]; return m ? Object.assign({}, k, { nhan: m.nhan, gui: m.gui }) : k; });
+    toast('Đã lưu kết nối kênh.');
+    htkVeCaiDat(el, cur);
   };
 }
 /* Chép giá trị đang gõ trong các ô vào c trước khi vẽ lại (bấm chip không mất chữ). */

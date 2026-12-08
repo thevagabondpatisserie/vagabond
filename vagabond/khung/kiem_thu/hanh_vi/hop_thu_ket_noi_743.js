@@ -101,9 +101,34 @@ function nhanh() { return new Promise(function (ok) { setImmediate(ok); }); }
   el = moi(); c = cd(1);
   ctx.htkVeCaiDat(el, c);
   traApi = new Error('Chỉ quản trị hệ thống bật kênh và khai khoá được.');
+  await el.querySelector('[data-luukn]').onclick();
   var nut = el.querySelector('[data-luukn]');
-  await nut.onclick();
-  kq.luu_loi = { toast: toasts[0], nut: [!!nut.disabled, nut.textContent] };
+  kq.luu_loi = { toast: toasts[0], nut: [!!nut.disabled, nut.textContent], cong_tac_mo: soMo(el) };
+
+  /* Codex #680 vòng 2: bấm Lưu kết nối, mạng chậm. Trong lúc chờ: công tắc, ô khoá, nút lưu
+     khoá lại, kể cả khi màn vẽ lại vì nút khác (Bật trợ lý). Bấm công tắc không đổi gì.
+     Lời trả về vẽ đúng trạng thái máy chủ, mở lại công tắc. */
+  toasts = []; goiApi = [];
+  el = moi(); c = cd(1);
+  ctx.htkVeCaiDat(el, c);
+  hoan = {};
+  p = el.querySelector('[data-luukn]').onclick();
+  var dang = { cong_tac_mo: soMo(el), o_khoa_khoa: el.querySelector('[data-knkhoa="meta_app_secret"]').getAttribute('disabled') !== null,
+    nut: [el.querySelector('[data-luukn]').getAttribute('disabled') !== null, el.querySelector('[data-luukn]').textContent] };
+  el.querySelector('[data-trolybat]').onclick();
+  dang.sau_ve_lai_mo = soMo(el);
+  el.querySelector('[data-kn="ig_nhan"]').onclick();
+  dang.ig_sau_bam = c.ket_noi.kenh[1].nhan;
+  await el.querySelector('[data-luukn]').onclick();
+  el.querySelector('[data-o="cau_hen"]').value = 'Gõ trong lúc chờ';
+  dang.goi_luu = goiApi.filter(function (x) { return x[0] === 'vagabond.hop_thu_khach.luu_ket_noi'; }).length;
+  var rr = kn(1); rr.kenh[1].nhan = 1;
+  hoan.ok(rr); await p; await nhanh();
+  hoan = null;
+  dang.sau = { cong_tac_mo: soMo(el), ig_nhan: el.querySelector('[data-kn="ig_nhan"]').getAttribute('aria-checked'),
+    tro_ly_bat: el.querySelector('[data-trolybat]').getAttribute('aria-checked'),
+    cau_hen: el.querySelector('[data-o="cau_hen"]').value, toast: toasts[toasts.length - 1] };
+  kq.dang_luu = dang;
 
   /* Bấm công tắc, gõ khoá rồi bấm Lưu cài đặt (nút dưới đáy): máy chủ trả trạng thái cũ
      của mục Kết nối kênh, màn phải giữ thay đổi chưa lưu và nhắc bấm Lưu kết nối. */
