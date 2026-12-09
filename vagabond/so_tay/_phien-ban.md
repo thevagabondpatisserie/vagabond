@@ -16,6 +16,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Ô Bếp làm trên Kiểm bánh chỉ bên Sales nhập
 - BTP sẵn và Đủ decor trừ ngay khi bếp nhập Bếp làm
 
+## v762
+- Không đổi thao tác: nút Đặt bàn, Khách sỉ, Thành viên trên đầu trang web khách không còn hiện vòng viền thứ hai khi rê chuột hay chọn bằng bàn phím.
+
 ## v761
 - Chat tư vấn khách: gửi form đặt bánh để khách tự điền
 

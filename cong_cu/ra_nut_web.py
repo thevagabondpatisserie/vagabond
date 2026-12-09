@@ -11,6 +11,8 @@ kiểu lỗi đó ở MỌI nút, không chỉ nút gửi:
   - trang cuộn ngang;
   - nút nằm ngoài khung nhìn theo chiều ngang (v734, Codex #674: thanh tab dưới
     của trang Thành viên trượt nửa ra ngoài màn máy tính);
+  - nút có viên vẽ bằng ::before lùi vào trong hiện vòng thứ hai khi rê chuột
+    hay chọn bằng bàn phím (v762, ảnh anh Việt 09/12/2026: nút Khách sỉ);
   - nhãn sửa ở Biên tập web không áp lên trang (v734, Codex #674: trang Ứng
     tuyển có nhãn đầu trang nhưng chưa nạp chu.js).
 
@@ -106,6 +108,59 @@ JS_BAO_LOI = r"""(loi) => {
   o.forEach(e => { e.hidden = false; e.innerHTML = '<b>' + loi.split('.')[0] + '.</b> ' + loi.split('.').slice(1).join('.'); });
   return o.size;
 }"""
+
+
+# v762 (ảnh anh Việt 09/12/2026): nút có viên nhìn thấy vẽ bằng ::before lùi vào trong vùng
+# bấm 44 px (Đặt bàn, Khách sỉ, Thành viên). Khi rê chuột hay chọn bằng bàn phím, nếu chính
+# vùng bấm hiện viền, vòng sáng hay bóng thì thành hai vòng lồng nhau. Tìm mọi nút như vậy.
+JS_VIEN_LUI = r"""() => {
+  const ra = [];
+  let i = 0;
+  for (const e of document.querySelectorAll('a[href], button, [role=button], summary')) {
+    const r = e.getBoundingClientRect(), s = getComputedStyle(e);
+    if (r.width < 4 || r.height < 4 || s.visibility === 'hidden' || s.display === 'none') continue;
+    const b = getComputedStyle(e, '::before');
+    if (b.content === 'none' || b.content === 'normal' || b.display === 'none' || b.position !== 'absolute') continue;
+    if (b.borderTopStyle === 'none' || b.borderTopWidth === '0px') continue;
+    if ([b.top, b.right, b.bottom, b.left].every(x => x === '0px')) continue;
+    e.setAttribute('data-ra-vien', ++i);
+    ra.push(i);
+  }
+  return ra;
+}"""
+
+JS_VONG = r"""(i) => {
+  const e = document.querySelector('[data-ra-vien="' + i + '"]');
+  const s = getComputedStyle(e);
+  const trong = c => c === 'rgba(0, 0, 0, 0)' || c === 'transparent';
+  const ten = (e.innerText || e.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+  return {ten, vien: s.borderTopStyle !== 'none' && s.borderTopWidth !== '0px' && !trong(s.borderTopColor) ? s.borderTopWidth + ' ' + s.borderTopColor : '',
+    vong: s.outlineStyle !== 'none' && s.outlineWidth !== '0px' ? s.outlineStyle + ' ' + s.outlineWidth : '',
+    bong: s.boxShadow !== 'none' ? s.boxShadow : ''};
+}"""
+
+
+def kiem_vong_lech(page):
+	"""v762: nút có viên ::before lùi vào trong không được hiện vòng của chính vùng bấm khi
+	rê chuột hay khi chọn bằng bàn phím (vòng thứ hai lệch khỏi viên)."""
+	loi = []
+	for i in page.evaluate(JS_VIEN_LUI):
+		yen = page.evaluate(JS_VONG, i)
+		nut = page.locator('[data-ra-vien="%d"]' % i)
+		for tt in ('re_chuot', 'ban_phim'):
+			if tt == 're_chuot':
+				nut.hover(force=True, timeout=2000)
+			else:
+				page.keyboard.press('Shift')
+				nut.evaluate('e => e.focus()')
+			page.wait_for_timeout(50)
+			co = page.evaluate(JS_VONG, i)
+			for k in ('vien', 'vong', 'bong'):
+				if co[k] and co[k] != yen[k]:
+					loi.append({'loai': 'vong_lech', 'nut': yen['ten'], 'trang_thai': tt, k: co[k]})
+			page.mouse.move(0, 0)
+			page.evaluate('() => document.activeElement && document.activeElement.blur()')
+	return loi
 
 
 def dung_www(tep, hien):
@@ -225,6 +280,9 @@ def chay(cong, anh, nguong=44, chi=None):
 							so_o = page.evaluate(JS_BAO_LOI, LOI_DAI) if co_loi else 0
 							page.wait_for_timeout(100)
 							kq = page.evaluate(JS_DO, nguong)
+							# Bản cũ (cu:, trang/banh.html) chỉ để so, không còn phát cho khách.
+							if not co_loi and not canh.startswith('cu:'):
+								kq['loi'] += kiem_vong_lech(page)
 							ten = '%s-%s-%d' % (canh.replace(':', '_').replace('/', '_'), 'baoloi' if co_loi else 'thuong', rong)
 							if anh:
 								page.screenshot(path=str(Path(anh) / (ten + '.png')), full_page=True)
