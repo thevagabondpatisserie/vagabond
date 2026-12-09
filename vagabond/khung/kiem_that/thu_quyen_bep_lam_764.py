@@ -1,7 +1,7 @@
-"""v763 trên ERPNext thật: ô Bếp làm trên Kiem Banh Ngay chỉ bên Sales sửa.
+"""v764 trên ERPNext thật: ô Bếp làm trên Kiem Banh Ngay chỉ bên Sales sửa.
 
 Người dùng tạm của ca: một bếp (Bếp phó + Stock User, vai Stock User có quyền ghi
-doctype nên chỉ luật v763 chặn được) và một Sales (Sales User). Bảng Kiểm bánh
+doctype nên chỉ luật v764 chặn được) và một Sales (Sales User). Bảng Kiểm bánh
 ở ngày xa, mã hàng riêng của ca. Bảng BTP Banh O KHÔNG lưu lại cả singleton
 (Codex #700 vòng 1, loại 15): chỉ chèn một dòng con riêng của ca, các dòng thật
 được chụp trước và so lại sau. Mốc `cap_nhat_luc` của singleton (btp.tru_vo_theo_sx
@@ -37,7 +37,7 @@ def _singles_btp():
 def _chen_dong_btp(rieng):
 	"""Chèn một dòng con của ca vào BTP Banh O, không đọc hay lưu lại singleton."""
 	d = frappe.get_doc({"doctype": "BTP Banh O Dong", "parent": "BTP Banh O", "parenttype": "BTP Banh O",
-		"parentfield": "dong", "idx": 9999, "ma_hang": rieng, "ten_banh": "Bánh v763",
+		"parentfield": "dong", "idx": 9999, "ma_hang": rieng, "ten_banh": "Bánh v764",
 		"so_btp": 10, "so_decor": 10, "decor_da_lam": 0})
 	d.db_insert()
 	_DA_TAO.append((d.doctype, d.name))
@@ -46,17 +46,17 @@ def _chen_dong_btp(rieng):
 def _nguoi(nhan, vai):
 	for v in vai:
 		_vai(v)
-	u = frappe.get_doc({"doctype": "User", "email": "kiem763-%s-%s@example.invalid" % (nhan, frappe.generate_hash(length=8)),
-		"first_name": "Kiểm 763 " + nhan, "enabled": 1, "send_welcome_email": 0,
+	u = frappe.get_doc({"doctype": "User", "email": "kiem764-%s-%s@example.invalid" % (nhan, frappe.generate_hash(length=8)),
+		"first_name": "Kiểm 764 " + nhan, "enabled": 1, "send_welcome_email": 0,
 		"roles": [{"role": v} for v in vai]}).insert(ignore_permissions=True)
 	_DA_TAO.append((u.doctype, u.name))
 	return u.name
 
 
-@ca("v763 thật: bếp (Bếp phó, Stock User) sửa Bếp làm bị chặn bằng lỗi quyền, sửa Huỷ được; Sales sửa Bếp làm được; số trong CSDL đúng")
+@ca("v764 thật: bếp (Bếp phó, Stock User) sửa Bếp làm bị chặn bằng lỗi quyền, sửa Huỷ được; Sales sửa Bếp làm được; số trong CSDL đúng")
 def _():
 	b, ma = _bang_moi()
-	rieng = ma + "-V763"
+	rieng = ma + "-V764"
 	that_truoc = _dong_btp_that(rieng)
 	singles_truoc = _singles_btp()
 	ghi_moc = []
@@ -69,7 +69,7 @@ def _():
 		return goc_set(dt, *a, **k)
 
 	_chen_dong_btp(rieng)
-	b.append("dong", {"ma_hang": ma, "ten_banh": "Bánh v763", "ton_d1": 2})
+	b.append("dong", {"ma_hang": ma, "ten_banh": "Bánh v764", "ton_d1": 2})
 	b.insert(ignore_permissions=True)
 	_DA_TAO.append((b.doctype, b.name))
 	frappe.db.set_value("Kiem Banh Dong", b.dong[0].name, "ma_hang", rieng, update_modified=False)

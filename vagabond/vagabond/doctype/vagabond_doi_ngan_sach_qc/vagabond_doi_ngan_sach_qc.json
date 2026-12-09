@@ -1,0 +1,167 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-09 18:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "loai",
+  "ket_qua",
+  "ma_goi_y",
+  "nguoi",
+  "luc",
+  "col_1",
+  "tai_khoan",
+  "chien_dich",
+  "ten_chien_dich",
+  "ngan_sach_cu",
+  "ngan_sach_moi",
+  "ngan_sach_doc_lai",
+  "loi"
+ ],
+ "fields": [
+  {
+   "fieldname": "loai",
+   "fieldtype": "Select",
+   "label": "Thao tác",
+   "read_only": 1,
+   "options": "Áp dụng\nĐã chỉnh\nBỏ qua",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "ket_qua",
+   "fieldtype": "Select",
+   "label": "Kết quả",
+   "read_only": 1,
+   "options": "Thành công\nChưa khớp\nLỗi\nĐã ghi",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "ma_goi_y",
+   "fieldtype": "Data",
+   "label": "Gợi ý",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi",
+   "fieldtype": "Link",
+   "label": "Người bấm",
+   "read_only": 1,
+   "options": "User",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "tai_khoan",
+   "fieldtype": "Data",
+   "label": "Tài khoản quảng cáo",
+   "read_only": 1
+  },
+  {
+   "fieldname": "chien_dich",
+   "fieldtype": "Data",
+   "label": "Mã chiến dịch",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "ten_chien_dich",
+   "fieldtype": "Data",
+   "label": "Chiến dịch hoặc gợi ý",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ngan_sach_cu",
+   "fieldtype": "Float",
+   "label": "Ngân sách ngày trước khi đổi",
+   "read_only": 1,
+   "precision": "0"
+  },
+  {
+   "fieldname": "ngan_sach_moi",
+   "fieldtype": "Float",
+   "label": "Ngân sách ngày mới",
+   "read_only": 1,
+   "precision": "0"
+  },
+  {
+   "fieldname": "ngan_sach_doc_lai",
+   "fieldtype": "Float",
+   "label": "Ngân sách đọc lại từ Meta",
+   "read_only": 1,
+   "precision": "0",
+   "description": "Số Meta trả về sau khi đổi; khác số mới là Chưa khớp."
+  },
+  {
+   "fieldname": "loi",
+   "fieldtype": "Small Text",
+   "label": "Lỗi Meta",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-09 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Doi Ngan Sach QC",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Marketing",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Giám đốc",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "AP Giám đốc",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  }
+ ],
+ "sort_field": "luc",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "in_create": 1,
+ "title_field": "ten_chien_dich",
+ "description": "Nhật ký nút Áp dụng, Đã chỉnh, Bỏ qua trên thẻ Gợi ý của màn Quảng cáo Meta. Hệ thống ghi, không sửa tay."
+}

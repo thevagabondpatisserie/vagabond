@@ -1210,7 +1210,7 @@ Từ khoá: BTP sẵn, đủ decor, vỏ bánh, bếp làm, trừ BTP, còn nh�
 Từ v649 (Sales đề xuất, giám đốc duyệt 11/11/2026) bánh bếp làm xong trừ vỏ BTP ngay, không chờ chốt sổ.
 
 **Các bước**
-1. Sales nhập số ô Bếp làm (từ v763 chỉ bên Sales nhập ô này). Máy trừ ngay đúng số đó vào BTP sẵn và Đủ decor.
+1. Sales nhập số ô Bếp làm (từ v764 chỉ bên Sales nhập ô này). Máy trừ ngay đúng số đó vào BTP sẵn và Đủ decor.
 2. Nhập nhầm, sửa bớt ô Bếp làm thì máy cộng lại đúng phần bớt.
 3. Bếp đếm lại tủ thì nhập lại ô BTP sẵn và Đủ decor: số đếm là gốc mới, chỉ bánh làm sau đó mới trừ tiếp.
 4. Cuối ngày bấm Chốt ngày như cũ: chốt sổ chỉ chuyển tồn, KHÔNG trừ BTP nữa.
@@ -1320,7 +1320,7 @@ Từ khoá: bếp làm, ô bếp làm, nhập lộn ô, khoá ô bếp làm, kh�
 |---|---|---|
 | Sales, quản lý cửa hàng nhập; Bếp xem | Kiểm bánh (/kiem-banh) | Ô Bếp làm trong khối Hôm nay tại quầy |
 
-Từ v763 (Sales báo bếp nhập lộn ô, giám đốc duyệt 09/12/2026).
+Từ v764 (Sales báo bếp nhập lộn ô, giám đốc duyệt 09/12/2026).
 
 **Trước đây:** ai mở được Kiểm bánh cũng sửa được ô Bếp làm, nên bếp có lúc nhập lộn ô.
 **Từ nay:**

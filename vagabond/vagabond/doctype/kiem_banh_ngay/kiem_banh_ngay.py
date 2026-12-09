@@ -146,7 +146,7 @@ class KiemBanhNgay(Document):
 		return ra
 
 	def _chan_sua_sx(self):
-		"""v763 (Loan Anh 09/12/2026): ô Bếp làm chỉ bên Sales nhập. Chặn ở
+		"""v764 (Loan Anh 09/12/2026): ô Bếp làm chỉ bên Sales nhập. Chặn ở
 		tầng doctype để màn Kiểm bánh, Desk và API document cùng một luật;
 		màn chỉ ẩn bút chì theo cờ `sua_sx`. Đồng bộ, chốt ngày của máy không
 		đổi Bếp làm nên không bị chặn."""

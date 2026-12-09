@@ -368,6 +368,9 @@ TIN = {
 	# v674 (anh Việt 18/11/2026): đọc chi phí quảng cáo Meta (quang_cao_meta.py) bị dừng.
 	"mkt_meta_loi": ("Marketing", "Đọc chi phí quảng cáo Meta bị dừng",
 		"Mã Meta hết hạn, thiếu quyền hoặc bị từ chối: số chi quảng cáo ngừng cập nhật. Mỗi lỗi báo một lần mỗi ngày.", "canh_bao", "he_thong"),
+	# v762 (anh Việt 09/12/2026): gợi ý quảng cáo Meta tuần (quang_cao_meta_gio.py).
+	"mkt_meta_goi_y": ("Marketing", "Gợi ý quảng cáo Meta (Thứ Hai 08:17)",
+		"Thứ Hai: tối đa 3 gợi ý từ số 14 ngày (ngân sách chiến dịch, khung giờ tốn tiền, khung giờ tốt).", "ban_tin", "ban_hang"),
 	"ht_email_loi": ("Hệ thống", "Email của tiệm không gửi được",
 		"Trong một giờ có từ 5 thư lỗi; báo lại sau 3 giờ nếu còn lỗi.", "canh_bao", "he_thong"),
 	"ht_phat_hanh": ("Hệ thống", "Bản tin cập nhật app sau mỗi deploy",

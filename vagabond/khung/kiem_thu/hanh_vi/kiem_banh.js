@@ -193,7 +193,7 @@ function ngayDiaPhuong(d) {
   return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
 }
 
-/* v763: `sua_sx` là cờ máy chủ trả theo vai người đang mở (ô Bếp làm chỉ bên
+/* v764: `sua_sx` là cờ máy chủ trả theo vai người đang mở (ô Bếp làm chỉ bên
    Sales sửa). Mặc định 1 như người bán hàng, ca nào cần bếp thì truyền 0. */
 function bangCua(ds, tinh_trang, sua_sx) {
   return {
@@ -398,7 +398,7 @@ ca('cot khac (san xuat) van doc theo cach cu, khong bi doi chinh sach lay', asyn
 });
 
 
-/* ---------- v763: o Bep lam chi ben Sales sua (Loan Anh 09/12/2026) ---------- */
+/* ---------- v764: o Bep lam chi ben Sales sua (Loan Anh 09/12/2026) ---------- */
 
 ca('nguoi khong co vai Sales: o Bep lam khong but chi, bam vao bao ly do, KHONG mo o nhap, KHONG goi luu_o', async function () {
   var m = await moMan({ bang: function () { return bangCua([dong({ ton_d1: 2, sx: 1, sx_ai: 'Loan Anh 21:16' })], null, 0); } });

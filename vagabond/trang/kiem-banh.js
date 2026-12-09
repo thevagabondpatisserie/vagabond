@@ -348,7 +348,7 @@ var KB_LOC = (function () {
 					+ '<div class="kb-phep">' + phepTinh(d) + "</div></div>"
 					+ '<div class="kb-so kb-l3">'
 					/* v653: dưới ô Bếp làm hiện ai sửa lần gần nhất ("Hân 21:05"). */
-					/* v763 (Loan Anh 09/12/2026): ô Bếp làm chỉ bên Sales sửa. Máy chủ quyết qua cờ
+					/* v764 (Loan Anh 09/12/2026): ô Bếp làm chỉ bên Sales sửa. Máy chủ quyết qua cờ
 					   sua_sx và tự chặn lại khi lưu; người khác thấy số, không có bút chì. */
 					+ o(d, "sx", "Bếp làm " + NGAY_CHON.slice(8, 10) + "/" + NGAY_CHON.slice(5, 7), d.sx, suaSx(), suaSx() ? "" : "khoa-sx",
 						d.sx_ai ? '<div class="kb-nguon kb-ai">' + chuSach(d.sx_ai) + "</div>" : "")

@@ -1096,7 +1096,7 @@ def bang(ngay=None):
 		"ngay": str(ngay),
 		"co_so": 1,
 		"tinh_trang": doc.tinh_trang,
-		# v763: ô Bếp làm chỉ bên Sales sửa; màn ẩn bút chì theo cờ này.
+		# v764: ô Bếp làm chỉ bên Sales sửa; màn ẩn bút chì theo cờ này.
 		"sua_sx": int(quyen_kiem_banh.phien_sua_bep_lam()),
 		"dong_bo_luc": str(doc.dong_bo_luc or ""),
 		"chot_luc": str(doc.chot_luc or ""),
@@ -1170,7 +1170,7 @@ def luu_o(ngay, ma_hang, truong, gia_tri):
 	if truong not in SUA_DUOC:
 		frappe.throw("Cot nay may tu dem, khong sua tay duoc")
 	if truong == "sx":
-		# v763: chặn sớm ở cửa, lớp doctype chặn lại lần nữa cho Desk, API.
+		# v764: chặn sớm ở cửa, lớp doctype chặn lại lần nữa cho Desk, API.
 		quyen_kiem_banh.chan_neu_khong_duoc()
 	chan_ngay_da_qua(ngay)
 	doc = frappe.get_doc("Kiem Banh Ngay", "KB-%s" % getdate(ngay))

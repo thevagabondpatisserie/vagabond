@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Ai được sửa ô Bếp làm trên màn Kiểm bánh (v763).
+"""Ai được sửa ô Bếp làm trên màn Kiểm bánh (v764).
 
 Loan Anh (Sales) báo 09/12/2026: bếp nhập lộn ô Bếp làm. Anh Việt duyệt cho
 riêng bên Sales nhập ô này. Đọc vai thật trên site 09/12: mọi nhân viên đều

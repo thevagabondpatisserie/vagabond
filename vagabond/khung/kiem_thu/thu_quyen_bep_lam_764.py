@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v763: ô Bếp làm trên màn Kiểm bánh chỉ bên Sales sửa.
+"""v764: ô Bếp làm trên màn Kiểm bánh chỉ bên Sales sửa.
 
 Loan Anh (Sales) báo 09/12/2026: bếp nhập lộn ô Bếp làm. Đọc vai thật trên
 site cùng ngày: MỌI nhân viên đều mang vai "Bộ phận đặt hàng", vai này có
@@ -82,7 +82,7 @@ def _bang(**kw):
 # ------------------------------------------------------------- phép thuần
 
 
-@ca("v763 vai được sửa ô Bếp làm: Sales, quản lý cửa hàng, quản trị; bếp và kho thì không")
+@ca("v764 vai được sửa ô Bếp làm: Sales, quản lý cửa hàng, quản trị; bếp và kho thì không")
 def _():
 	d = quyen_kiem_banh.duoc_sua_bep_lam
 	dung("Sales User", d(VAI_SALES))
@@ -101,7 +101,7 @@ def _():
 # --------------------------------------------------------- cửa luu_o
 
 
-@ca("v763 bếp gõ ô Bếp làm qua luu_o: bị chặn bằng lỗi quyền, số không đổi, không lưu")
+@ca("v764 bếp gõ ô Bếp làm qua luu_o: bị chặn bằng lỗi quyền, số không đổi, không lưu")
 def _():
 	b = _bang(sx=1)
 	with CuaGia(**{"KB-2026-08-15": b}), Vai(VAI_BEP):
@@ -110,7 +110,7 @@ def _():
 	la("không lưu lần nào", b.so_lan_luu, 0)
 
 
-@ca("v763 kho (Stock User) gõ ô Bếp làm qua luu_o cũng bị chặn")
+@ca("v764 kho (Stock User) gõ ô Bếp làm qua luu_o cũng bị chặn")
 def _():
 	b = _bang(sx=0)
 	with CuaGia(**{"KB-2026-08-15": b}), Vai(VAI_KHO):
@@ -118,7 +118,7 @@ def _():
 	la("số Bếp làm giữ nguyên", b.dong[0].sx, 0)
 
 
-@ca("v763 Sales và quản lý cửa hàng gõ ô Bếp làm: lưu được, Bán được tính lại")
+@ca("v764 Sales và quản lý cửa hàng gõ ô Bếp làm: lưu được, Bán được tính lại")
 def _():
 	for vai in (VAI_SALES, VAI_QLCH):
 		b = _bang(sx=1)
@@ -129,7 +129,7 @@ def _():
 		la("Bán được = tồn 2 + Bếp làm 4 (%s)" % vai[0], b.dong[0].co_the_ban, 6)
 
 
-@ca("v763 bếp vẫn sửa được Huỷ và Tồn như cũ (chỉ khoá ô Bếp làm)")
+@ca("v764 bếp vẫn sửa được Huỷ và Tồn như cũ (chỉ khoá ô Bếp làm)")
 def _():
 	b = _bang(sx=1)
 	with CuaGia(**{"KB-2026-08-15": b}), Vai(VAI_BEP):
@@ -143,7 +143,7 @@ def _():
 # ---------------------------------------- lớp doctype: Desk, API document
 
 
-@ca("v763 bếp sửa Bếp làm thẳng trên bản ghi (Desk, API) cũng bị chặn ở validate")
+@ca("v764 bếp sửa Bếp làm thẳng trên bản ghi (Desk, API) cũng bị chặn ở validate")
 def _():
 	b = _bang(sx=1)
 	b.dong[0].sx = 7
@@ -156,7 +156,7 @@ def _():
 		nem("dòng mới có Bếp làm cũng chặn", b2.validate, LoiQuyen)
 
 
-@ca("v763 lưu của máy hay của bếp không đổi Bếp làm thì không bị chặn")
+@ca("v764 lưu của máy hay của bếp không đổi Bếp làm thì không bị chặn")
 def _():
 	b = _bang(sx=3)
 	b.dong[0].da_dat = 2  # đồng bộ Pancake đổi cột máy đếm
@@ -173,7 +173,7 @@ def _():
 # ------------------------------------------------- cờ sua_sx cho màn
 
 
-@ca("v763 bảng trả cờ sua_sx theo vai người đang mở")
+@ca("v764 bảng trả cờ sua_sx theo vai người đang mở")
 def _():
 	for vai, mong in ((VAI_BEP, 0), (VAI_KHO, 0), (VAI_SALES, 1), (VAI_QLCH, 1), (["System Manager"], 1)):
 		b = _bang(sx=1)
