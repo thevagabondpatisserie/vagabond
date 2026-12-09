@@ -2419,6 +2419,23 @@ Từ khoá: ô viền đỏ, còn thiếu trước khi tạo đơn, gợi ý đ�
 - Chip Của tôi đứng thứ hai: hội thoại mình phụ trách (người trả lời đầu tiên tự thành Sales phụ trách).
 - Mỗi hàng chip một dòng; máy tính lăn chuột trên hàng để xem chip còn lại. Nút Giai đoạn nằm cạnh ô tìm.
 
+## Chat tư vấn khách: xem lại đơn đã đặt và tiền của đơn
+Từ khoá: xem lại đơn, đơn đã đặt, đã trả tiền, chờ khách trả, khách đã chuyển khoản, giai đoạn thanh toán, gửi lại QR
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách, tab Thông tin và thẻ Tạo đơn | Bấm vào đơn để xem lại |
+
+**Cách dùng**
+1. Tab Thông tin có mục Đơn đã đặt: các đơn đã lên từ Chat tư vấn khách của khách, mới nhất trước. Bấm một đơn để xem lại món, ngày, khung giờ, cách nhận, địa chỉ, người nhận, lời chúc, cách trả.
+2. Mỗi đơn có chip tiền: Đã trả tiền (xanh), Chờ khách trả (vàng, đã gửi mã), Chưa gửi mã trả (vàng), Trả khi nhận, Đã huỷ.
+3. Thẻ Tạo đơn cũng hiện chip tiền trên từng đơn đã lên. Đơn đã trả thì không còn nút [[Gửi lại QR]].
+4. Khách chuyển khoản theo mã QR: tối đa 5 phút sau khi tiền về sao kê, đơn thành Đã trả tiền, hội thoại rời giai đoạn Thanh toán sang Đã nhận và có một dòng nội bộ báo Sales.
+
+**Lưu ý**
+- Bảng xem lại chỉ để xem. Đơn Pancake cần sửa thì sửa trên Pancake POS.
+- Khách chuyển khoản sai nội dung (không theo mã QR) thì hệ thống không nhận ra. Kế toán xác nhận đã nhận tiền thì đơn cũng thành Đã trả tiền.
+
 ## Chat tư vấn khách: Điền từ chat
 Từ khoá: điền từ chat, trợ lý điền đơn, AI điền, kiểm lại, viền vàng, đã kiểm, món chưa khớp
 
