@@ -562,3 +562,4 @@ vagabond.patches.dong_bo_cau_truc #v759
 vagabond.patches.dong_bo_cau_truc #v760
 vagabond.patches.dong_bo_cau_truc #v761
 vagabond.patches.dong_bo_cau_truc #v762
+vagabond.patches.dong_bo_cau_truc #v763

@@ -78,6 +78,11 @@ html body nav.dich-vu a:hover::before{background:rgba(79,219,242,.12)}
    lệch khỏi viên nhìn thấy 32 px nên thành hai vòng lồng nhau. Nay vòng nằm sát mép viên. */
 html body nav.dich-vu a:focus-visible{outline:none}
 html body nav.dich-vu a:focus-visible::before{border:2px solid var(--vt-xanh);background:rgba(79,219,242,.12)}
+/* v762 (ảnh anh Việt 09/12/2026, máy tính, chuột đang trỏ vào Khách sỉ): cua-hang.css có
+   ".dich-vu a:hover{border-color:cyan}" mạnh hơn dòng border-color:transparent ở trên, nên
+   khi rê chuột viền thật của vùng bấm 44 px sáng lên thành vòng thứ hai quanh viên 32 px.
+   Mọi trạng thái giữ viền vùng bấm trong suốt; chỉ viên ::before đổi màu. */
+html body nav.dich-vu a:is(:hover,:focus,:focus-visible,:active){border-color:transparent}
 /* Áp dụng mã: viên xanh đặc, chữ INK, quầng đen rồi xanh. */
 html body button.btn-xs{
   border:0;border-radius:999px;background:var(--vt-xanh);color:var(--vt-ink);
