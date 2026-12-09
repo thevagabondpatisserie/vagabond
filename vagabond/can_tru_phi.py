@@ -28,15 +28,17 @@ DOI_TAC = {
 	"grab": ("GrabFood", "GrabFood", "GrabFood", "GrabFood"),
 	"shopee": ("ShopeeFood", "ShopeeFood", "ShopeeFood", "ShopeeFood"),
 	"greensm": ("Xanh SM Ngon", "Xanh SM Ngon", "GreenSM Food", "GreenSM Food"),
+	# v764: beFood (đối soát tải tay, hình thức thanh toán BeFood).
+	"befood": ("beFood", "beFood", "BeFood", "BeFood"),
 	"onepay": ("OnePay", "OnePay", "OnePay", "OnePay"),
 	"payoo": ("Thẻ Payoo", "Payoo", "Payoo", "Thẻ - Payoo"),
 	"shinhan": ("Thẻ Shinhan POS", "Shinhan POS", "Shinhan POS", "Thẻ - ShinhanBank"),
 }
-THU_TU = ("grab", "shopee", "greensm", "onepay", "payoo", "shinhan")
+THU_TU = ("grab", "shopee", "greensm", "befood", "onepay", "payoo", "shinhan")
 # Loại phí: theo đơn (hoa hồng sàn, phí thẻ) đi với dòng bán/hoàn; phí kỳ
 # (quảng cáo Grab) là dòng không gắn đơn của báo cáo.
 LOAI = {"don": ("Phí theo đơn", ("ban", "hoan")), "ky": ("Phí kỳ, quảng cáo", ("phi_ky",))}
-_TU_KHOA = (("grab", r"grab"), ("shopee", r"shopee"), ("greensm", r"xanh ?sm|green ?sm|gsm"),
+_TU_KHOA = (("grab", r"grab"), ("shopee", r"shopee"), ("greensm", r"xanh ?sm|green ?sm|gsm"), ("befood", r"be ?food"),
 	("onepay", r"onepay"), ("payoo", r"payoo"), ("shinhan", r"shinhan"))
 
 

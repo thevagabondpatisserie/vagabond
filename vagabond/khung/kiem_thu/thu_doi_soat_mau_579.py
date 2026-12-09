@@ -692,7 +692,9 @@ def _():
 	la("PDF: ba dòng đầu có chữ", M.dau_tep(t), ["SAO KE THE", "Ky: 09/2026", "Ngay | Noi dung"])
 	la("qua doc() cũng mang ba dòng", M.doc(t)["them"]["dau_tep"], ["SAO KE THE", "Ky: 09/2026", "Ngay | Noi dung"])
 	ds = M.nguon_suc_khoe()
-	la("mười nguồn, Shinhan thẻ một dòng", (len(ds), ds.count(("Thẻ tín dụng Shinhan", "the"))), (10, 1))
+	# v764: thêm beFood thành mười một nguồn.
+	la("mười một nguồn, Shinhan thẻ một dòng", (len(ds), ds.count(("Thẻ tín dụng Shinhan", "the"))), (11, 1))
+	dung("beFood là nguồn tiền bán", ("beFood", "ban") in ds)
 	la("bảng gõ tay ghi cùng tên nguồn với PDF", next(t for k, _a, _b, t, _n in M.MAU if k == "the_shinhan_bang"), "Thẻ tín dụng Shinhan")
 	kq = M.doc(_luoi("SHB_x.xlsx", ("sheet", THE_BANG)))
 	la("vendor lưu vào nguồn là tên nguồn chung", kq["vendor"], "Thẻ tín dụng Shinhan")
