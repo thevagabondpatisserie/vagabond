@@ -70,7 +70,8 @@
   }
   window.fbq('init', px);
   window.fbq('track', 'PageView');
-  if (ev.ban && ev.event_id && !doc('vgb_ev_' + ev.event_id)) {
+  /* v762: máy đặt hộ thì máy chủ trả meta false, không bắn Pixel. */
+  if (ev.ban && ev.meta !== false && ev.event_id && !doc('vgb_ev_' + ev.event_id)) {
     window.fbq('trackCustom', 'GuiDon',
       {value: Number(ev.gia_tri) || 0, currency: 'VND', content_ids: ev.ma_mon || [], content_type: 'product'},
       {eventID: String(ev.event_id)});

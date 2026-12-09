@@ -43,6 +43,8 @@ def _chon():
 	la("chữ 'Bento' không phải sàn Be", X.chon_nguon(_hd(custom_nguon="Bento"))[0], "chat")
 	for k in ("Khách lẻ Online", "Khách bán lẻ", "Khách vãng lai", "", None):
 		la("khách chung %r" % k, X.chon_nguon(_hd(customer=k))[1], "khach_chung")
+	la("Codex #698: khách nhóm sỉ, đơn tay không mã BSI-", X.chon_nguon(_hd(custom_pancake_id="", khach_si=True))[1], "ban_si")
+	la("giỏ dùng chung theo danh sách khach_hang", X.chon_nguon(_hd(khach_chung=True))[1], "khach_chung")
 	la("tắt chat", X.chon_nguon(_hd(bat_chat=0)), (None, "tat_chat"))
 	la("tắt quầy", X.chon_nguon(_hd(vgb_quay="TCV", bat_quay=0)), (None, "tat_quay"))
 	la("tắt chat không chặn quầy", X.chon_nguon(_hd(vgb_quay="TCV", bat_chat=0))[0], "physical_store")
@@ -74,10 +76,11 @@ class _Doc(Doi):
 		return dict.get(self, k, d)
 
 
-def _chay_hook(doc, ct=None, co_web=False, px="123", tk="tk"):
+def _chay_hook(doc, ct=None, co_web=False, px="123", tk="tk", loai_khach=None):
 	vet = []
 	fr = X.frappe
 	with um.patch.object(X, "_cong_tac", lambda: ct or {"bat_chat": 1, "bat_quay": 1}), \
+			um.patch.object(X, "_loai_khach", lambda k: loai_khach or {"khach_si": False, "khach_chung": False}), \
 			um.patch.object(X, "_token", lambda: tk), \
 			um.patch.object(X.M, "pixel_id", lambda: px), \
 			um.patch.object(X, "_co_don_web", lambda d: co_web), \
@@ -100,6 +103,7 @@ def _hook():
 	la("thiếu Pixel", _chay_hook(doc, px=""), [])
 	la("thiếu token", _chay_hook(doc, tk=""), [])
 	la("đơn web", _chay_hook(doc, co_web=True), [])
+	la("Codex #698: khách nhóm sỉ không xếp", _chay_hook(doc, loai_khach={"khach_si": True, "khach_chung": False}), [])
 	X.frappe.flags.vagabond_kiem_that = True
 	try:
 		la("ca bench thì im", _chay_hook(doc), [])
@@ -248,6 +252,48 @@ def _dang_ky():
 	import inspect
 	from vagabond import truong_tu_them
 	dung("đăng ký trường", '_dung_nhom(meta_don_that.TRUONG_MOI, "meta_don_that")' in inspect.getsource(truong_tu_them.dung))
+
+
+@ca("v762 Meta đơn thật (Codex #698): nhận khách sỉ theo nhóm khách bằng khach_hang._la_si, giỏ chung theo khach_hang.la_khach_gop")
+def _loai_khach():
+	import sys
+	import types
+	gia = types.SimpleNamespace(_la_si=lambda n: n == "Khách sỉ B2B", la_khach_gop=lambda m: m == "Khách lẻ Online")
+	nhom = {"K-SI": "Khách sỉ B2B", "K-LE": "Cá nhân", "Khách lẻ Online": "Cá nhân"}
+	with um.patch.dict(sys.modules, {"vagabond.khach_hang": gia}), \
+			um.patch.object(X.frappe.db, "get_value", lambda dt, ten, truong: nhom.get(ten)):
+		import vagabond
+		with um.patch.object(vagabond, "khach_hang", gia, create=True):
+			la("khách sỉ", X._loai_khach("K-SI"), {"khach_si": True, "khach_chung": False})
+			la("khách lẻ", X._loai_khach("K-LE"), {"khach_si": False, "khach_chung": False})
+			la("giỏ chung", X._loai_khach("Khách lẻ Online"), {"khach_si": False, "khach_chung": True})
+			la("không khách", X._loai_khach(""), {"khach_si": False, "khach_chung": True})
+
+
+@ca("v762 đơn web đặt hộ (Codex #698): biên nhận trả meta false cho máy đặt hộ, đọc hỏng thì coi như máy khách")
+def _bien_nhan_meta():
+	b = {"name": "DW-1", "fbp": "fb.1.1765000000000.1234567890", "fbc": None, "dien_thoai": SDT}
+	with um.patch.object(W, "_so_khach_cung_may", lambda *a, **k: 1):
+		la("máy đặt hộ", W._may_dat_ho_don(b), True)
+	with um.patch.object(W, "_so_khach_cung_may", lambda *a, **k: 0):
+		la("máy khách", W._may_dat_ho_don(b), False)
+
+	def _hong(*a, **k):
+		raise RuntimeError("csdl")
+	with um.patch.object(W, "_so_khach_cung_may", _hong):
+		la("đọc hỏng", W._may_dat_ho_don(b), False)
+
+	def _mo(so_khac):
+		dong = Doi(name="DW-1", trang_thai="Moi", tien_banh=450000, snapshot="{}", event_id_gui_don="ev-1",
+			fbp=b["fbp"], fbc=None, dien_thoai=SDT)
+		with um.patch.object(W, "token_hop_le", lambda t: True), \
+				um.patch.object(W.frappe, "get_all", lambda *a, **k: [dong]), \
+				um.patch.object(W, "tom_tat_bien_nhan", lambda *a, **k: {}), \
+				um.patch.object(W, "anh_mon_bien_nhan", lambda *a, **k: {}), \
+				um.patch.object(W, "_so_khach_cung_may", lambda *a, **k: so_khac):
+			return W.bien_nhan_theo_token("t")["su_kien"]
+	la("biên nhận máy đặt hộ: meta false", _mo(2)["meta"], False)
+	la("biên nhận máy khách: meta true, vẫn bán", (_mo(0)["meta"], _mo(0)["ban"]), (True, True))
 
 
 # ------------------------------------------------------------------ đơn web Sales đặt hộ

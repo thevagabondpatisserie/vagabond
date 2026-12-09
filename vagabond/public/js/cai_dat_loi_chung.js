@@ -185,6 +185,7 @@ var VGB_ZALO_TIN = {
 	mkt_bai_dang_den_gio: ['Marketing', 'Đến giờ đăng tay bài đăng', 'Bài đã duyệt và hẹn giờ tới giờ đăng: các kênh chưa tự đăng được chờ Marketing đăng tay.'],
 	mkt_bai_gd_duyet: ['Marketing', 'Giám đốc duyệt hoặc trả lại bài đăng', 'Giám đốc vừa duyệt, đồng ý nội dung hoặc trả lại kèm góp ý một bài đăng gửi giám đốc duyệt.'],
 	mkt_meta_loi: ['Marketing', 'Đọc chi phí quảng cáo Meta bị dừng', 'Mã Meta hết hạn, thiếu quyền hoặc bị từ chối: số chi quảng cáo ngừng cập nhật. Mỗi lỗi báo một lần mỗi ngày.'],
+	mkt_meta_goi_y: ['Marketing', 'Gợi ý quảng cáo Meta (Thứ Hai 08:17)', 'Thứ Hai: tối đa 3 gợi ý từ số 14 ngày (ngân sách chiến dịch, khung giờ tốn tiền, khung giờ tốt).'],
 	ht_email_loi: ['Hệ thống', 'Email của tiệm không gửi được', 'Trong một giờ có từ 5 thư lỗi; báo lại sau 3 giờ nếu còn lỗi.'],
 	ht_phat_hanh: ['Hệ thống', 'Bản tin cập nhật app sau mỗi deploy', 'App vừa lên bản mới: thêm gì, bộ phận cần làm gì.'],
 	ht_ds_hop_thu_loi: ['Hệ thống', 'Không đọc được hộp thư đối soát doisoat@', 'Đọc hộp thư đối soát lỗi 2 lần liên tiếp (sai mật khẩu, hộp thư đầy, mất kết nối).'],

@@ -389,6 +389,10 @@ def dung():
 	from vagabond import meta_don_that
 
 	_dung_nhom(meta_don_that.TRUONG_MOI, "meta_don_that")
+	# v762: mã sửa ngân sách cho nút Áp dụng, đứng SAU nhóm meta_don_that.
+	from vagabond import quang_cao_meta_gio
+
+	_dung_nhom(quang_cao_meta_gio.TRUONG_MOI, "quang_cao_meta_gio")
 	# O ly do tra va anh hang loi tren phieu nhap mua tra lai.
 	from vagabond import tra_ncc
 

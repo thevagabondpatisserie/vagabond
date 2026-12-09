@@ -858,6 +858,14 @@ def _so_khach_cung_may(ten, fbp, fbc, sdt, ngay=30):
 	return int((r and r[0][0]) or 0)
 
 
+def _may_dat_ho_don(b):
+	"""Đơn này đặt từ máy đã đặt cho số khác. Đọc hỏng thì coi như máy khách."""
+	try:
+		return may_dat_ho(_so_khach_cung_may(b.get("name"), b.get("fbp"), b.get("fbc"), b.get("dien_thoai")))
+	except Exception:
+		return False
+
+
 def gui_capi(ten, loai, ip=None, ua=None):
 	"""Gửi một sự kiện Conversions API, thử lại ba lần giãn cách.
 
@@ -1002,7 +1010,7 @@ def bien_nhan_theo_token(token):
 		return None
 	ds = frappe.get_all(DOCTYPE, filters={"token_hash": bam(token)},
 		fields=["name", "trang_thai", "tien_banh", "trang_thai_phi", "snapshot", "thanh_toan",
-			"event_id_gui_don", "creation"],
+			"event_id_gui_don", "creation", "fbp", "fbc", "dien_thoai"],
 		limit_page_length=1, ignore_permissions=True)
 	if not ds:
 		return None
@@ -1037,6 +1045,9 @@ def bien_nhan_theo_token(token):
 			# v664 (Codex #575): GA4 cần số lượng, ba bánh cùng mã là quantity 3.
 			"mon_sl": mon_su_kien(snap),
 			"ban": b.get("trang_thai") != "Da huy",
+			# v762 (Codex #698): máy đặt hộ (Sales đặt cho khách) không bắn Pixel
+			# GuiDon: Meta sẽ coi máy Sales là người mua. CAPI vẫn gửi số khách.
+			"meta": not _may_dat_ho_don(b),
 		},
 	}
 

@@ -40,3 +40,22 @@ def _():
 	fbp = "fb.1.1765000000000." + str(abs(hash(ten)) % 10 ** 10)
 	la("cookie mới chưa đặt cho ai", don_web._so_khach_cung_may(ten, fbp, None, "0900000762"), 0)
 	la("khách không có thì rỗng", meta_don_that._sdt_email(ten), ("", ""))
+
+
+@ca("v762 site: nhật ký đổi ngân sách chỉ hệ thống ghi được; khoá get_lock dùng cho nút Áp dụng chạy trên MariaDB; ô mã sửa có trong Cài đặt")
+def _():
+	from vagabond import quang_cao_meta_gio as G
+
+	dung("ô mã sửa", frappe.get_meta("Vagabond Settings").has_field("meta_ads_ma_sua"))
+	ma = "KT762-" + frappe.generate_hash(length=8)
+	try:
+		frappe.get_doc(dict(doctype=G.DT_NK, loai="Bỏ qua", ma_goi_y=ma, ket_qua="Đã ghi")).insert(ignore_permissions=True)
+		dung("ghi tay bị chặn", False)
+	except frappe.PermissionError:
+		pass
+	ten = G._ghi_nk(loai="Bỏ qua", ma_goi_y=ma, ten_chien_dich="Gợi ý giả của ca", ket_qua="Đã ghi")
+	la("ghi được qua hệ thống", frappe.db.get_value(G.DT_NK, ten, ["loai", "nguoi"]), ("Bỏ qua", frappe.session.user))
+	la("đọc lại trạng thái gợi ý", (G._trang_thai_goi_y([ma]).get(ma) or {}).get("loai"), "Bỏ qua")
+	khoa = "vgb_qc_ns_" + ma
+	la("lấy khoá", int(frappe.db.sql("select get_lock(%s, 1)", (khoa,))[0][0]), 1)
+	la("nhả khoá", int(frappe.db.sql("select release_lock(%s)", (khoa,))[0][0]), 1)

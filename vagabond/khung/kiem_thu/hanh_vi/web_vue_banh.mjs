@@ -81,6 +81,22 @@ await ca('#471 Pixel biên nhận gỡ token trước PageView, GuiDon khớp ev
   bienNhan(D, win); la('không gỡ được token thì không Meta', events.length, n);
 });
 
+await ca('v762 Codex #698: máy đặt hộ (meta false) không bắn Pixel GuiDon, đơn của khách vẫn bắn', async () => {
+  const ve = (meta) => {
+    const events = [], storage = new Map();
+    const win = {location: {pathname: '/web_moi/banh/xong/SECRET'},
+      history: {replaceState(a,b,path) { win.location.pathname = path; }},
+      sessionStorage: {getItem:k=>storage.get(k), setItem:(k,v)=>storage.set(k,v)},
+      fbq: (...args) => events.push(args)};
+    bienNhan({bien_nhan:{ma:'DW-THU', mon:[], tong:'100.000 đ'}, pixel_id:'123',
+      su_kien:{event_id:'uuid-762', ban:true, gia_tri:100000, ma_mon:['BANH'], meta}}, win);
+    return events.filter(x => x[0] === 'trackCustom').length;
+  };
+  la('máy đặt hộ', ve(false), 0);
+  la('máy của khách', ve(true), 1);
+  la('máy chủ cũ chưa có ô meta', ve(undefined), 1);
+});
+
 await ca('#471 nhấp kép và mất phản hồi: giữ nonce, một đơn, trả biên nhận cũ', async () => {
   const don = new Map(), gui = []; let tha;
   const {mt} = moiTruong('2026-10-11T08:00:00', {

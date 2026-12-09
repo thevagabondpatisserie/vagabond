@@ -1309,6 +1309,8 @@ scheduler_events.setdefault("cron", {}).setdefault("17 3 * * *", []).append("vag
 #  - Mọi bút toán có dòng gắn khoản 242 (app, Desk, Hạch toán tay): không cho
 #    phân bổ vượt nguyên giá. Bút toán không gắn khoản thì hook không làm gì.
 scheduler_events.setdefault("cron", {}).setdefault("13 7 * * *", []).append("vagabond.quang_cao_meta.dong_bo_tu_dong")
+# v762: sáng thứ Hai 08:17 gửi nhóm Zalo Marketing tối đa 3 gợi ý quảng cáo Meta từ số 14 ngày (chỉ đọc).
+scheduler_events.setdefault("cron", {}).setdefault("17 8 * * 1", []).append("vagabond.quang_cao_meta_gio.gui_goi_y_tuan")
 scheduler_events.setdefault("cron", {}).setdefault("47 2 * * *", []).append("vagabond.chi_phi_242.quet_tu_dong")
 for _event in ("before_submit", "before_update_after_submit"):
     _old = doc_events.setdefault("Journal Entry", {}).get(_event, [])

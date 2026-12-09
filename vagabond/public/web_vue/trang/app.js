@@ -66,7 +66,8 @@ export function bienNhan(D, win = window) {
       script.src = 'https://connect.facebook.net/en_US/fbevents.js'; win.document.head.appendChild(script);
     }
     win.fbq('init', px); win.fbq('track', 'PageView');
-    if (ev.ban && ev.event_id && !doc('vgb_ev_' + ev.event_id)) {
+    /* v762: máy đặt hộ (Sales đặt cho khách) thì máy chủ trả meta false, không bắn Pixel. */
+    if (ev.ban && ev.meta !== false && ev.event_id && !doc('vgb_ev_' + ev.event_id)) {
       win.fbq('trackCustom', 'GuiDon', {value: Number(ev.gia_tri) || 0, currency: 'VND',
         content_ids: ev.ma_mon || [], content_type: 'product'}, {eventID: String(ev.event_id)});
       ghi('vgb_ev_' + ev.event_id, '1');

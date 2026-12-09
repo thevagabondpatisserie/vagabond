@@ -25,7 +25,7 @@ Cách làm
     gửi thêm ở đây là đếm hai lần;
   * đơn sàn (GrabFood, ShopeeFood...): số điện thoại bị sàn che, không phải
     khách của quảng cáo mình;
-  * khách bán sỉ (mã BSI-), khách chung (Khách lẻ, Khách vãng lai) và khách
+  * khách bán sỉ (mã BSI- hay nhóm khách sỉ), khách chung (Khách lẻ, Khách vãng lai) và khách
     không có số điện thoại;
   * khách nằm trong Danh sách không quảng cáo của CRM.
 - Hai công tắc trong Cài đặt, mặc định TẮT: gửi đơn chat, gửi đơn quầy.
@@ -54,7 +54,8 @@ def chon_nguon(hd):
 	"""Hoá đơn này gửi về Meta theo nguồn nào, hay không gửi. THUẦN.
 
 	hd: dict gồm is_return, docstatus, grand_total, customer, vgb_quay, custom_nguon,
-	custom_pancake_id, co_don_web (đã có Vagabond Don Web), bat_chat, bat_quay.
+	custom_pancake_id, co_don_web (đã có Vagabond Don Web), khach_si (nhóm khách
+	sỉ), khach_chung (giỏ dùng chung như Khách lẻ Online), bat_chat, bat_quay.
 	Trả (nguon hoặc None, lý do)."""
 	if int(hd.get("docstatus") or 0) != 1:
 		return None, "chua_ghi_so"
@@ -65,11 +66,11 @@ def chon_nguon(hd):
 	if hd.get("co_don_web"):
 		return None, "don_web_gui_rieng"
 	pid = str(hd.get("custom_pancake_id") or "")
-	if pid.startswith("BSI-"):
+	if pid.startswith("BSI-") or hd.get("khach_si"):
 		return None, "ban_si"
 	if RE_SAN.search(str(hd.get("custom_nguon") or "")):
 		return None, "don_san"
-	if not str(hd.get("customer") or "").strip() or RE_KHACH_CHUNG.search(str(hd.get("customer") or "")):
+	if hd.get("khach_chung") or not str(hd.get("customer") or "").strip() or RE_KHACH_CHUNG.search(str(hd.get("customer") or "")):
 		return None, "khach_chung"
 	if str(hd.get("vgb_quay") or "").strip():
 		return (NGUON_QUAY, "") if hd.get("bat_quay") else (None, "tat_quay")
@@ -140,6 +141,17 @@ def _co_don_web(doc):
 		or frappe.db.exists(DT_DON_WEB, {"pancake_id": ["in", ma]}))
 
 
+def _loai_khach(khach):
+	"""Khách sỉ theo nhóm khách (đơn tay của khách sỉ không có mã BSI-, Codex #698),
+	giỏ dùng chung theo danh sách của khach_hang. Một nguồn: khach_hang._la_si."""
+	from vagabond import khach_hang
+
+	if not khach:
+		return {"khach_si": False, "khach_chung": True}
+	nhom = frappe.db.get_value("Customer", khach, "customer_group")
+	return {"khach_si": bool(khach_hang._la_si(nhom)), "khach_chung": bool(khach_hang.la_khach_gop(khach))}
+
+
 def _cong_tac():
 	from vagabond.lib import cfg_o
 
@@ -160,6 +172,7 @@ def khi_ghi_so_hoa_don(doc, method=None):
 			"custom_nguon", "custom_pancake_id")}
 		hd.update(ct)
 		hd["co_don_web"] = _co_don_web(doc)
+		hd.update(_loai_khach(doc.get("customer")))
 		nguon, _ = chon_nguon(hd)
 		if not nguon:
 			return

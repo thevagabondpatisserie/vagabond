@@ -14,6 +14,8 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v762
 - Gửi đơn thật về Meta để quảng cáo học đúng
+- Quảng cáo Meta: chiến dịch, khung giờ, gợi ý ngân sách
+- Tạo mã truy cập Meta cho hệ thống
 
 ## v760
 - Chat tư vấn khách: Điền từ chat
