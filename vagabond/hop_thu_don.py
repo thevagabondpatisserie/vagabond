@@ -151,10 +151,25 @@ NGAY_QUET_TIEN = 30  # đơn gửi mã trả quá 30 ngày không còn giữ h�
 
 
 def _du_lieu(x):
+	"""Dữ liệu của đơn ĐÃ LÊN: giữ tên, giá, ảnh đã lưu lúc lên đơn (Codex #693: giá danh mục
+	đổi hay món ngừng bán không được đổi giá đơn cũ); chỉ bổ sung ô còn thiếu từ danh mục."""
 	try:
-		return _them_gia(json.loads(x.get("du_lieu") or "{}") or {})
+		p = json.loads(x.get("du_lieu") or "{}") or {}
 	except ValueError:
 		return {}
+	mon = [m for m in p.get("mon") or [] if isinstance(m, dict) and m.get("ma")]
+	thieu = [m for m in mon if m.get("gia") is None or not m.get("ten") or not m.get("anh")]
+	if thieu:
+		gia = _gia_mon([m["ma"] for m in thieu])
+		for m in thieu:
+			g = gia.get(m["ma"]) or {}
+			if m.get("gia") is None:
+				m["gia"] = g.get("gia") or 0
+			if not m.get("ten"):
+				m["ten"] = g.get("ten") or m["ma"]
+			if not m.get("anh"):
+				m["anh"] = g.get("anh") or ""
+	return p
 
 
 def _sao_ke_khop(yc):

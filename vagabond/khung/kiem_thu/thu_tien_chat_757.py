@@ -218,6 +218,13 @@ def _tien():
 		dict(_sk("BT-8"), description="ABCD 1234-EFGH 5679")])
 	la("lọc SQL giữ dòng có dấu phân cách, khớp đúng một dòng", _chay(kho, hd._sao_ke_khop, Doi(_yc("Y7", "90007"))), "BT-7")
 	la("mẫu lọc đặt % giữa từng ký tự", t.mau_loc_ck("ab-12 cd34"), "%A%B%1%2%C%D%3%4%")
+	# Codex #693: đơn đã lên giữ giá, tên đã lưu lúc lên đơn (giá danh mục đổi, món ngừng bán);
+	# chỉ ô còn thiếu mới lấy từ danh mục; giá 0 đã lưu vẫn là 0.
+	x = {"du_lieu": json.dumps({"mon": [{"ma": "M1", "sl": 1, "ten": "Bánh cũ", "gia": 900000, "anh": "/a.jpg"},
+		{"ma": "M2", "sl": 2, "gia": 0}, {"ma": "M3", "sl": 1}]})}
+	p = _chay(kho, hd._du_lieu, x)
+	la("giữ giá đã lưu, bổ sung ô thiếu", [(m["ten"], m["gia"], m["anh"]) for m in p["mon"]],
+		[("Bánh cũ", 900000, "/a.jpg"), ("Tên M2", 0, ""), ("Tên M3", 1000, "")])
 	la("chỉ đọc: không ghi gì", kho.ghi, [])
 
 
