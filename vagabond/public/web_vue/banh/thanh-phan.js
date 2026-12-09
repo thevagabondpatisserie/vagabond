@@ -1,6 +1,7 @@
 /* Thành phần nhỏ dùng chung cho trang đặt bánh bản Vue. */
 import {h} from '../lib/vue.esm-browser.prod.js';
 import {ANH_NEN} from './du-lieu.js';
+import {t} from '../kho/chu.js';
 
 /* Một câu nhiều mảnh (chu-giau.js). KHÔNG có v-html: chữ marketing luôn là chữ. */
 export const DongChu = {
@@ -39,5 +40,46 @@ export const AnhMon = {
   render() {
     return h('img', {loading: this.lazy ? 'lazy' : undefined, src: this.hong ? ANH_NEN : (this.src || ANH_NEN), alt: this.alt,
       onError: () => { if (!this.hong) this.hong = true; }});
+  }
+};
+
+/* v756 (anh Việt duyệt 09/12/2026): hàng cuộn ngang có mũi tên ‹ › (chỉ máy tính dùng
+   chuột, CSS .rail-mui) và câu nhắc ngày cuối còn nhận được, chỉ hiện khi hàng tràn.
+   Loan Anh tưởng ngày 23, 24/12 bị khoá vì hàng ngày giấu thanh cuộn. */
+export const RailCuon = {
+  name: 'RailCuon',
+  props: {idRail: String, cuoi: {type: String, default: ''}},
+  data() { return {tran: false, dau: true, het: false}; },
+  mounted() {
+    this.do_();
+    if (typeof ResizeObserver === 'function') { this.ro = new ResizeObserver(() => this.do_()); this.ro.observe(this.$refs.r); }
+  },
+  updated() { this.do_(); },
+  unmounted() { if (this.ro) this.ro.disconnect(); },
+  methods: {
+    do_() {
+      const r = this.$refs.r;
+      if (!r) return;
+      const tran = r.scrollWidth > r.clientWidth + 4, dau = r.scrollLeft < 4, het = r.scrollLeft + r.clientWidth >= r.scrollWidth - 4;
+      if (tran !== this.tran) this.tran = tran;
+      if (dau !== this.dau) this.dau = dau;
+      if (het !== this.het) this.het = het;
+    },
+    cuon(huong) { const r = this.$refs.r; if (r) r.scrollBy({left: huong * Math.max(120, r.clientWidth * 0.8), behavior: 'smooth'}); }
+  },
+  render() {
+    const mui = (lop, huong, tat, nhan) => h('button', {type: 'button', class: 'rail-mui ' + lop, disabled: tat, 'aria-label': nhan, onClick: () => this.cuon(huong)},
+      [h('svg', {'aria-hidden': 'true', viewBox: '0 0 24 24'}, [h('path', {d: huong < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'})])]);
+    return [
+      h('div', {class: 'rail-bao'}, [
+        h('div', {class: 'rail', id: this.idRail, ref: 'r', onScroll: () => this.do_()}, this.$slots.default ? this.$slots.default() : []),
+        this.tran ? mui('t', -1, this.dau, t('rail_lui', 'Xem ngày trước')) : null,
+        this.tran ? mui('p', 1, this.het, t('rail_toi', 'Xem thêm ngày')) : null
+      ]),
+      this.tran && this.cuoi ? h('div', {class: 'note rail-nhac'}, [
+        h('span', {class: 'rn-may'}, t('rail_nhac_may', 'Nhận được tới hết {ngay}. Bấm › để xem thêm ngày.', {ngay: this.cuoi})),
+        h('span', {class: 'rn-dt'}, t('rail_nhac_dt', 'Nhận được tới hết {ngay}. Vuốt sang trái để xem thêm ngày.', {ngay: this.cuoi}))
+      ]) : null
+    ];
   }
 };

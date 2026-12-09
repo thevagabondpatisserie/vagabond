@@ -1521,6 +1521,46 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
       assert.deepEqual(v.loi,[]); await v.c.close();
     }
   });
+  await test('F70 v757 lịch tháng ở Thông tin đơn hàng: nút ngày thứ k là đúng hôm nay + k, tuần 7 ô bắt đầu Thứ 2, ô 44 điểm, 390 px không tràn; tab Đặt bánh trước có mũi tên trên máy tính, câu nhắc ngày cuối, điện thoại không mũi tên',async()=>{
+    /* Loan Anh 09/12/2026: hàng ngày cuộn ngang giấu thanh cuộn, máy tính chỉ thấy tới 22/12. Dữ liệu GIẢ của mua_noel (hết mùa = hôm nay + 40). */
+    for (const [w,h,dt] of [[390,844,true],[1280,860,false]]) {
+      const c=await browser.newContext({viewport:{width:w,height:h},timezoneId:'Asia/Ho_Chi_Minh',hasTouch:dt,isMobile:dt});
+      await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+      await c.route('**/api/method/vagabond.mua_vu.hang_theo_mua*',r=>r.continue({url:url+'/api/method/vagabond.mua_vu.hang_theo_mua?vgb_mua=noel'}));
+      const p=await c.newPage(); const loi=[]; p.on('pageerror',e=>loi.push(e.message));
+      await p.goto(url+'/web_moi/banh#/in-season/NOELBU01'); await p.locator('#sheetMua.open').waitFor();
+      await p.locator('#sm-cta').click(); await p.waitForURL(/#\/in-season$/); await p.locator('#bar .go').click(); await p.locator('#checkout.open').waitFor();
+      const lich=await p.evaluate(()=>{const g=new Date();g.setHours(0,0,0,0);const dm=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
+        return {nut:[...document.querySelectorAll('#c-days .day')].map((b,i)=>{const d=new Date(g);d.setDate(g.getDate()+i);return {nhan:b.getAttribute('aria-label'),so:b.querySelector('b').textContent.trim(),mong:dm(d),thu:(d.getDay()+6)%7,cot:[...b.parentElement.children].indexOf(b),h:b.getBoundingClientRect().height,w:b.getBoundingClientRect().width};}),
+          hang:[...document.querySelectorAll('#c-days .lich-luoi')].map(x=>x.children.length), rail:document.querySelectorAll('#c-days.rail,#c-days .rail').length,
+          tran:document.querySelector('#checkout').scrollWidth-document.querySelector('#checkout').clientWidth, rong:document.querySelector('#c-days').getBoundingClientRect().right};});
+      assert.equal(lich.nut.length,41,'đủ 41 ngày tới hết mùa');
+      assert.equal(lich.rail,0,'không còn hàng cuộn ngang ở mục 03');
+      assert(lich.hang.length>=6&&lich.hang.every(n=>n===7),'mỗi tuần 7 ô: '+lich.hang);
+      lich.nut.forEach((x,i)=>{assert(x.nhan.endsWith(x.mong),'nút '+i+' là '+x.nhan+', phải là '+x.mong); assert.equal(Number(x.so),Number(x.mong.slice(0,2)));
+        assert.equal(x.cot,x.thu,'ngày '+x.mong+' phải ở cột thứ '+x.thu+' (Thứ 2 là cột 0)'); assert(x.h>=44&&x.w>=44,'ô '+x.mong+' nhỏ hơn 44 điểm');});
+      assert(lich.tran<=0&&lich.rong<=w,'không tràn ngang ở '+w+' px');
+      const sang=await p.evaluate(()=>[...document.querySelectorAll('#c-days .day')].map((b,i)=>b.classList.contains('off')?-1:i).filter(i=>i>=0));
+      const k=sang[sang.length-1];
+      await p.locator('#c-days .day').nth(k).click();
+      assert.equal(await p.locator('#c-days .day.on').count(),1); assert.equal(await p.locator('#c-days .day').nth(k).getAttribute('aria-pressed'),'true');
+      assert.match(await p.locator('#c-prep').innerText(),new RegExp(lich.nut[k].mong.replace('/','\\/')),'chọn ngày cuối mùa trên lịch thì câu dưới lịch theo đúng ngày');
+      const noel=lich.nut.findIndex(x=>x.mong==='24/12');
+      if (noel>=0) assert.match(await p.locator('#c-days .day').nth(noel).innerText(),/Noel/);
+      /* Tab Đặt bánh trước: giỏ Bûche giữ hàng cuộn, có câu nhắc ngày cuối; mũi tên chỉ trên máy dùng chuột. */
+      await p.goto(url+'/web_moi/banh#/dat-truoc'); await p.locator('#rail .day').first().waitFor(); await p.waitForTimeout(300);
+      const r=await p.evaluate(()=>{const r=document.querySelector('#rail');return {tran:r.scrollWidth>r.clientWidth,mui:[...document.querySelectorAll('.rail-mui')].map(m=>getComputedStyle(m).display),nhac:document.querySelector('.rail-nhac')?.innerText||'',cuoi:[...r.querySelectorAll('.day:not(.off) b')].pop().textContent.trim()};});
+      assert(r.tran,'hàng ngày tràn (giỏ có bánh mùa)');
+      assert.match(r.nhac,new RegExp('Nhận được tới hết '+r.cuoi.replace('/','\\/')+'\\. '+(dt?'Vuốt sang trái':'Bấm ›')));
+      if (dt) assert.deepEqual(r.mui,['none','none'],'điện thoại không có mũi tên che chữ ngày');
+      else {
+        assert.deepEqual(r.mui,['grid','grid']); assert.equal(await p.locator('.rail-mui.t').isDisabled(),true,'đang ở đầu hàng thì ‹ tắt');
+        await p.locator('.rail-mui.p').click(); await p.waitForFunction(()=>document.querySelector('#rail').scrollLeft>200);
+        await p.waitForFunction(()=>!document.querySelector('.rail-mui.t').disabled);
+      }
+      assert.deepEqual(loi,[]); await c.close();
+    }
+  });
   assert.deepEqual(errors,[]);
   console.log(`${passed} ca DOM đạt`);
 } finally {if(browser)await browser.close();server.kill();}})().catch(e=>{console.error(e);process.exitCode=1;});

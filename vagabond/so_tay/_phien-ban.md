@@ -15,6 +15,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v760
 - Chat tư vấn khách: gửi form đặt bánh để khách tự điền
 
+## v759
+- Web đặt bánh: chọn ngày nhận trên lịch tháng
+
 ## v758
 - Chat tư vấn khách: xem lại đơn đã đặt và tiền của đơn
 

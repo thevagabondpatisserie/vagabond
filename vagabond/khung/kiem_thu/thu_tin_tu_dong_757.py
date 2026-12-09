@@ -327,7 +327,7 @@ def _man_node():
 	la("gói lưu: link", [x["url"] for x in luu.get("link") or []], ["https://g.page/r/mot/review", "https://g.page/r/cu/review"])
 	la("gói lưu: không còn ô cau_hen, giữ sổ tay", (luu.get("co_cau_hen"), luu.get("so_tay")), (False, "Sổ tay đang gõ"))
 	la("ô soạn", k.get("soan"), {"so_chip": 7, "goi": "Gọi: Chị", "khoa_bao": "Khách có tin khiếu nại.", "goi_api": 0, "sheet": 0})
-	la("gợi ý mời", k.get("goi_y"), {"lop": "chip goi", "chu": "Mời đánh giá"})
+	la("gợi ý mời (v760: nhãn ngắn, viền xanh báo khách khen)", k.get("goi_y"), {"lop": "chip goi", "chu": "Đánh giá"})
 	la("mời", k.get("moi"), {"cua_hang": "Q3", "co_khoa": True, "mac_dinh": "Q3", "toast": "Đã gửi lời mời đánh giá."})
 	la("chip Gọi khách", k.get("xung"), {"ds": ["Anh", "Chị", "Để máy đoán"], "chip": "Gọi: Anh", "toast": "Từ giờ gọi khách là anh."})
 
