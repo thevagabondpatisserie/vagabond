@@ -52,7 +52,7 @@ export function taoKho(moiTruong) {
     /* v693: thẻ mùa vụ đang mở: {khoa, ma (size đang chọn), sl, sot: {mã: số hũ mỗi bánh}}. */
     muaXem: null,
     CO: {mode: 'ship', pickupId: 'bep-tan-son-hoa', pay: 'bank', other: false, gift: false, vat: false, dongy: false, uudai: false,
-      ship: null, shipTrangThai: null, shipKm: null, payBao: false, phuong: '', phTim: '', phMo: false, nonce: '', daBaoDat: '', addrList: [], addrSel: -1, pickedLoc: null,
+      ship: null, shipTrangThai: null, shipKm: null, payBao: false, phuong: '', phTim: '', phMo: false, nonce: '', daBaoDat: '', addrList: [], addrSel: -1, pickedLoc: null, nnSo: null,
       ngoaiVung: false, uuMa: '', uu: null, uuDangHoi: null,
       /* v645 ưu đãi đơn đầu tiên trên web: bước xác thực số qua Zalo. */
       dd: {buoc: 'nut', ma: '', loi: '', bao: '', dangGui: false, lan: 0, cho: 0, daXac: '', xacSo: ''}, uuTv: null,
@@ -1350,7 +1350,21 @@ export function taoKho(moiTruong) {
     S.CO.addrSel = i; S.goiY = []; S.f.addr = a.full_address;
     /* v761: địa chỉ trong sổ của form có toạ độ thì tính phí giao theo đúng toạ độ đó. */
     S.CO.pickedLoc = (a.lat != null && a.lng != null && a.lat !== '' && a.lng !== '') ? {lat: Number(a.lat), lng: Number(a.lng)} : null;
+    if (dangForm()) nguoiNhanTheoSo(a);
     phuongTheoDiaChi(S.f.addr); quoteShip();
+  }
+  /* v761 (Codex #697): địa chỉ trong sổ có người nhận riêng thì điền luôn người nhận (số đã che,
+     máy chủ thay số thật trong sổ khi gửi kèm mã sổ). Đổi sang địa chỉ khác thì chỉ gỡ người nhận
+     do sổ điền; khách đã tự gõ người nhận thì giữ nguyên. */
+  function nguoiNhanTheoSo(a) {
+    const cu = S.CO.nnSo;
+    const doSoDien = cu && S.CO.other && S.f.rname === cu.rname && S.f.rphone === cu.rphone;
+    if (doSoDien) { S.CO.other = false; S.f.rname = ''; S.f.rphone = ''; }
+    S.CO.nnSo = null;
+    if (anForm('nguoi_nhan') || !a || !a.nguoi_nhan || !a.phone_number) return;
+    if (S.CO.other && !doSoDien && (S.f.rname || S.f.rphone)) return;
+    S.CO.other = true; S.f.rname = a.nguoi_nhan; S.f.rphone = a.phone_number;
+    S.CO.nnSo = {rname: a.nguoi_nhan, rphone: a.phone_number};
   }
   let lanDiaChi = 0;
   function goiYDiaChi() {
@@ -1441,6 +1455,8 @@ export function taoKho(moiTruong) {
   async function guiDonMotLan() {
     /* Trả về {buoc} cho lớp giao diện cuộn tới ô cần sửa. */
     dongHoNhich();
+    /* v761 (Codex #697): link form đã dùng hay hết dùng thì trang này không gửi đơn nữa. */
+    if (S.FORM && S.FORM.khoa) { S.goi.gui = [thuong(S.FORM.loi || lyDo('form_da_gui'))]; toast(S.FORM.loi || lyDo('form_da_gui')); return {buoc: 'loi'}; }
     if (!S.CART.length) { toast(t('dat_banh_28c1cf2d1', 'Giỏ chưa có bánh nào')); return {buoc: 'gio'}; }
     /* v649: giỏ cũ lưu từ trước có cả hai loại bánh thì nhờ khách tách đơn. */
     if (T.gioTron(S.CART)) { toast(cauTachDon('co_hom_nay')); return {buoc: 'gio'}; }
@@ -1609,7 +1625,9 @@ export function taoKho(moiTruong) {
       }
       /* v761: link form vừa hết hạn, đã gửi hay bị thay: trang báo ngay trên đầu form, nút gửi khoá. */
       if (m && /^form_/.test(m.ly_do || '') && S.FORM) {
-        S.FORM = {ma: S.FORM.ma, loi: lyDo(m.ly_do)};
+        /* Codex #697: địa chỉ trong sổ không còn thì giữ form cho khách chọn lại; link hết dùng (đã gửi,
+           hết hạn, bị thay) thì KHOÁ gửi trên trang: không tự đổi giỏ đang điền thành đơn web thường. */
+        if (m.ly_do !== 'form_dia_chi') S.FORM = {ma: S.FORM.ma, loi: lyDo(m.ly_do), khoa: true};
         S.dangGui = false;
         S.goi.gui = [thuong(lyDo(m.ly_do))];
         return {buoc: 'loi', don};
@@ -1955,7 +1973,9 @@ export function taoKho(moiTruong) {
     let m = null;
     try { m = await ghi('vagabond.form_khach.mo_form', {ma}); } catch (e) { m = null; }
     if (!m) { S.FORM = {ma, loi: t('form_chua_mo', 'Chưa mở được form lúc này. Quý khách tải lại trang sau ít phút.')}; return S.FORM; }
-    if (!m.ok) { S.FORM = {ma, loi: lyDo(m.ly_do) || String(m.chu || '')}; return S.FORM; }
+    /* Codex #697: link đã gửi đơn thì khoá gửi trên trang này (tránh đơn trùng); lỗi khác vẫn cho đặt
+       như đơn web thường. */
+    if (!m.ok) { S.FORM = {ma, loi: lyDo(m.ly_do) || String(m.chu || ''), khoa: m.ly_do === 'form_da_gui'}; return S.FORM; }
     const an = Array.isArray(m.an) ? m.an.filter(x => ['nguoi_nhan', 'hoa_don', 'ghi_chu'].includes(x)) : [];
     S.FORM = {ma, ok: true, tieu_de: String(m.tieu_de || ''), loi_dan: String(m.loi_dan || ''), an, het_han: String(m.het_han || '')};
     const mon = (Array.isArray(m.mon) ? m.mon : []).filter(o => o && typeof o.id === 'string' && Number.isInteger(o.qty) && o.qty > 0 && o.qty <= 99);
@@ -1972,8 +1992,8 @@ export function taoKho(moiTruong) {
     if (an.includes('ghi_chu')) { S.f.note = ''; S.CO.gc = []; S.CO.gcGio = ''; }
     S.CO.addrList = (Array.isArray(m.dia_chi) ? m.dia_chi : []).filter(a => a && a.dia_chi).slice(0, 20).map(a => ({
       full_name: String(a.ten_goi || a.nguoi_nhan || t('form_dia_chi', 'Địa chỉ đã lưu')), phone_number: String(a.sdt_nhan || ''),
-      full_address: String(a.dia_chi), ma: String(a.ma || ''), lat: a.lat, lng: a.lng}));
-    S.CO.addrSel = -1; S.goi.phone = null;
+      full_address: String(a.dia_chi), ma: String(a.ma || ''), lat: a.lat, lng: a.lng, nguoi_nhan: String(a.nguoi_nhan || '').slice(0, 120)}));
+    S.CO.addrSel = -1; S.goi.phone = null; S.CO.nnSo = null;
     if (S.CO.addrList.length) { S.f.addr = ''; selAddr(0); }
     return S.FORM;
   }

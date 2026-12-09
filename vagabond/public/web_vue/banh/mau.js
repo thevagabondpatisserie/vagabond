@@ -195,7 +195,8 @@ export const MAU = `
     <!-- v761: form đặt bánh Sales gửi từ Chat tư vấn khách: tiêu đề, lời dặn, hạn link Sales chỉnh ở Cài đặt trợ lý. -->
     <div v-if="S.FORM" class="form-dau" id="formDau" :class="{loi: !!S.FORM.loi}" role="status">
       <b v-if="S.FORM.dangTai">{{ t('form_dang_mo','Đang mở form đặt bánh...') }}</b>
-      <template v-else-if="S.FORM.loi"><b>{{ S.FORM.loi }}</b><p>{{ t('form_van_dat','Quý khách vẫn đặt được như đơn web thường ở bên dưới.') }}</p></template>
+      <template v-else-if="S.FORM.loi && S.FORM.khoa"><b>{{ S.FORM.loi }}</b></template>
+      <template v-else-if="S.FORM.loi"><b>{{ S.FORM.loi }}</b><p v-if="!S.FORM.ok">{{ t('form_van_dat','Quý khách vẫn đặt được như đơn web thường ở bên dưới.') }}</p></template>
       <template v-else><b>{{ S.FORM.tieu_de }}</b><p v-if="S.FORM.loi_dan">{{ S.FORM.loi_dan }}</p><small v-if="kho.hanForm.value">{{ t('form_han','Link dùng được tới {luc}.', {luc: kho.hanForm.value}) }}</small></template>
     </div>
 

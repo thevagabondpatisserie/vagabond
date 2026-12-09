@@ -174,6 +174,10 @@ def _nhap():
 	la("tự lấy: tại quầy, không địa chỉ, không sổ", (q["tai_quay"], q["dia_chi"], "ma_dia_chi" in q, q["cua_hang"]), (1, "", False, "KT1"))
 	la("chuyển khoản", q["thanh_toan"], "chuyen_khoan")
 	la("người nhận là người đặt", q["nguoi_nhan_la_nguoi_dat"], 1)
+	# Codex #697: khách tự lấy tại điểm khác cửa hàng trong Nháp của Sales thì ghi đúng điểm khách chọn.
+	r = F.vao_nhap(dict(SNAP, tu_lay=True, nguoi_nhan=None), {"cua_hang": "KT2"}, "KT1", "DW-0003")
+	la("tự lấy: điểm khách chọn thắng cửa hàng nháp", r["cua_hang"], "KT1")
+	la("tự lấy, chưa khớp điểm nào: giữ cửa hàng nháp", F.vao_nhap(dict(SNAP, tu_lay=True), {"cua_hang": "KT2"}, "", "DW-0004")["cua_hang"], "KT2")
 
 
 @ca("v761 tin Gửi form đặt bánh: có trong Tin tự động gửi khách, Sales bấm, chữ mặc định lưu được, bắt buộc ô [Link form]")

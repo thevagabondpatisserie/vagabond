@@ -61,11 +61,27 @@ await ca('mở link form: giỏ là bánh Sales chọn, tên, số điền sẵn
   /* Khách chọn địa chỉ thứ hai, chọn ngày giờ, gửi. */
   k.selAddr(1);
   la('địa chỉ thứ hai không toạ độ', [k.S.f.addr, k.S.CO.pickedLoc], ['5 Đường Giả, Phường Thử', null]);
+  /* Codex #697: địa chỉ trong sổ có người nhận riêng thì điền luôn người nhận (số che, máy chủ thay số thật). */
+  la('người nhận theo sổ', [k.S.CO.other, k.S.f.rname, k.S.f.rphone], [true, 'Lê Thử', '0912 *** 678']);
+  k.selAddr(0);
+  la('chọn lại địa chỉ không người nhận: bỏ người nhận sổ vừa điền', [k.S.CO.other, k.S.f.rname, k.S.f.rphone], [false, '', '']);
+  k.selAddr(1);
   k.S.CART[0].chiec.forEach(c => { c.co = false; }); chonNgay(k); k.S.CO.dongy = true;
   k.S.CO.vat = true; k.S.f.mst = '0300000000';
   la('gửi được', (await k.submitOrder()).buoc, 'xong');
   la('thân gửi mang mã form, mã sổ, không gửi hoá đơn đã ẩn', [gui[0].form, gui[0].ma_dia_chi, gui[0].hoa_don, gui[0].dia_chi],
     [MA, 'DC-2', null, '5 Đường Giả, Phường Thử']);
+  la('thân gửi có người nhận của sổ', gui[0].nguoi_nhan, {ho_ten: 'Lê Thử', dien_thoai: '0912 *** 678'});
+});
+
+await ca('khách tự sửa người nhận rồi chọn địa chỉ khác: giữ chữ khách gõ', async () => {
+  let k;
+  const {mt} = moiTruong({'vagabond.form_khach.mo_form': () => MO(k)});
+  k = taoKho(mt);
+  await k.napForm(MA);
+  k.selAddr(1); k.S.f.rname = 'Người Khác'; k.S.f.rphone = '0901111222';
+  k.selAddr(0);
+  la('giữ người nhận khách gõ', [k.S.CO.other, k.S.f.rname, k.S.f.rphone], [true, 'Người Khác', '0901111222']);
 });
 
 await ca('khách sửa chữ địa chỉ đã chọn: không gửi mã sổ (máy chủ không thay bằng bản trong sổ)', async () => {
@@ -98,14 +114,41 @@ await ca('link hết hạn lúc mở: báo khách, đặt như đơn web thườ
 
 await ca('máy chủ báo form đã gửi lúc khách bấm gửi: đầu trang đổi câu báo, không chuyển sang biên nhận', async () => {
   let k;
-  const {mt} = moiTruong({'vagabond.form_khach.mo_form': () => MO(k),
+  const {mt, vet} = moiTruong({'vagabond.form_khach.mo_form': () => MO(k),
     'vagabond.don_hang.tao_don': () => ({ok: 0, ly_do: 'form_da_gui'})});
   k = taoKho(mt);
   await k.napForm(MA);
   k.S.CART[0].chiec.forEach(c => { c.co = false; }); chonNgay(k); k.S.CO.dongy = true;
   la('dừng ở lỗi', (await k.submitOrder()).buoc, 'loi');
   la('câu báo', k.S.FORM.loi, 'Đơn từ link này đã gửi tới chúng tôi. Quý khách cần đổi gì xin nhắn chúng tôi.');
-  dung('nút gửi mở lại', !k.S.dangGui && !k.S.guiXong);
+  dung('không treo nút', !k.S.dangGui && !k.S.guiXong);
+  /* Codex #697: thẻ thứ hai của cùng link bấm gửi lại không được thành đơn web thường (đơn trùng). */
+  la('bấm lại vẫn chặn', (await k.submitOrder()).buoc, 'loi');
+  la('chỉ hỏi máy chủ một lần', vet.filter(x => x[1] === 'vagabond.don_hang.tao_don').length, 1);
+  dung('khoá form', k.S.FORM.khoa);
+});
+
+await ca('mở link đã gửi đơn: khoá gửi, không mời đặt như đơn web thường', async () => {
+  const {mt, vet} = moiTruong({'vagabond.form_khach.mo_form': () => ({ok: 0, ly_do: 'form_da_gui'})});
+  const k = taoKho(mt);
+  const f = await k.napForm(MA);
+  dung('khoá', f.khoa);
+  k.moBanh(banhDau(k)); k.addToCart(); k.S.CART[0].chiec.forEach(c => { c.co = false; }); chonNgay(k);
+  Object.assign(k.S.f, {name: 'Khách', phone: '0901234567', addr: '12 Đường Giả'}); k.S.CO.dongy = true;
+  la('không gửi', (await k.submitOrder()).buoc, 'loi');
+  la('không hỏi máy chủ', vet.filter(x => x[1] === 'vagabond.don_hang.tao_don').length, 0);
+});
+
+await ca('máy chủ báo địa chỉ trong sổ không còn: giữ form, khách chọn lại rồi gửi được', async () => {
+  let k, lan = 0;
+  const {mt} = moiTruong({'vagabond.form_khach.mo_form': () => MO(k),
+    'vagabond.don_hang.tao_don': () => (++lan === 1 ? {ok: 0, ly_do: 'form_dia_chi'} : {ok: 1, duong_dan: '/banh/xong/' + 'a'.repeat(43)})});
+  k = taoKho(mt);
+  await k.napForm(MA);
+  k.S.CART[0].chiec.forEach(c => { c.co = false; }); chonNgay(k); k.S.CO.dongy = true;
+  la('lần đầu báo lỗi', (await k.submitOrder()).buoc, 'loi');
+  dung('vẫn ở chế độ form, không khoá', k.dangForm() && !k.S.FORM.khoa);
+  la('chọn lại rồi gửi được', (await k.submitOrder()).buoc, 'xong');
 });
 
 console.log('form_khach_761: ' + dat + ' đạt, ' + hong + ' hỏng');

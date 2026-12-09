@@ -258,7 +258,8 @@ def vao_nhap(snap, cu, cua_hang_mac, don_web, them=None):
 			for m in snap.get("mon") or [] if isinstance(m, dict) and m.get("ma")],
 		"tai_quay": 1 if tu_lay else 0,
 		"dia_chi": "" if tu_lay else str(snap.get("dia_chi") or ""),
-		"cua_hang": cu.get("cua_hang") or cua_hang_mac or "",
+		# Codex #697: tự lấy thì điểm khách chọn (cua_hang_mac do _cua_hang dò) thắng cửa hàng nháp.
+		"cua_hang": (cua_hang_mac or cu.get("cua_hang") or "") if tu_lay else (cu.get("cua_hang") or cua_hang_mac or ""),
 		"ngay": ngay[:10], "khung_gio": _khung(ngay),
 		"phi_giao": int(phi.get("phi_khach") or 0), "mien_phi": 1 if phi.get("mien_phi") else 0,
 		"giam": int(uu.get("giam") or 0),
