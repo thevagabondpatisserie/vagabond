@@ -259,6 +259,7 @@ function htkCss() {
     /* v757 Tin tự động gửi khách (Cài đặt trợ lý) và hai chip mới ở ô soạn. */
     '.hk-td{padding:12px 16px;border-bottom:1px solid var(--ui-line,#eef0f3)}',
     '.hk-td .hk-g{padding:0;border:0}',
+    '.hk-td .g b .hk-tt{display:inline-flex;width:auto;flex:none;vertical-align:middle;margin-left:6px}',
     '.hk-td .xem{font-size:14px;color:var(--ui-text-2,#5a6070);line-height:1.45;margin:6px 0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}',
     '.hk-td .hk-nb{min-height:44px;font-size:14px;padding:0 14px}',
     '.hk-tdx{background:#F1F7FF;border-radius:14px;margin:0 16px 12px;padding:12px 14px;font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}',

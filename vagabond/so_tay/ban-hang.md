@@ -2437,6 +2437,28 @@ Từ khoá: điền từ chat, trợ lý điền đơn, AI điền, kiểm lại
 - Địa chỉ trợ lý điền chưa có vị trí: bấm vào ô địa chỉ, chọn dòng gợi ý rồi Tra phí.
 - Nút chỉ hiện khi quản trị hệ thống đã khai khoá trợ lý ở Cài đặt, mục Trợ lý. Mỗi ngày cả tiệm có 300 lượt.
 
+## Chat tư vấn khách: tin tự động gửi khách và mời đánh giá Google
+Từ khoá: tin tự động, câu hẹn ngoài giờ, tin QR, xác nhận đơn, đã nhận tiền, gọi xe, link theo dõi, tài xế huỷ, giao xong, bánh sẵn sàng, đánh giá Google, xưng anh chị
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý Sales | Chat tư vấn khách, bánh răng, mục Tin tự động gửi khách | [[Sửa chữ]], [[Xong]], [[Lưu cài đặt]] |
+| Sales | Chat tư vấn khách, ô soạn của hội thoại | [[Đánh giá]], chip Gọi |
+
+**Bật tin, sửa chữ**
+1. Tin máy tự gửi có công tắc, tin mới mặc định tắt. Tin ghi "Sales bấm" chỉ gửi khi Sales bấm nút.
+2. Bấm [[Sửa chữ]], chạm chip ô như [Mã đơn] để chèn, xem khung Khách sẽ thấy. Bấm [[Xong]] rồi [[Lưu cài đặt]].
+3. Ô [anh/chị] máy đổi thành anh hoặc chị. Không viết "mình".
+4. Tin Mời đánh giá Google: dán link đánh giá của từng cửa hàng (https://).
+
+**Sales**
+- Chip Gọi: chọn Anh, Chị hoặc Để máy đoán (theo hồ sơ khách, cách khách tự xưng).
+- Bấm [[Đánh giá]], chọn cửa hàng. Khách vừa khen thì chip sáng, đổi thành Mời đánh giá. Khoá khi khách khiếu nại, hoàn tiền trong 7 ngày hoặc đã mời trong 90 ngày. Không kèm quà.
+
+**Lưu ý**
+- Tin gọi xe, giao xong, bánh sẵn sàng chỉ cho đơn lên từ chat. Tin Đã nhận tiền chỉ khi bật Lên đơn chat vào ERP.
+- Quá giờ nhắn (24 giờ, Zalo 7 ngày) máy không gửi, ghi dòng nội bộ "Chưa gửi tin ...": Sales gọi khách.
+
 ## Chat tư vấn khách: lên đơn thẳng vào ERP, mã đơn CHT
 Từ khoá: lên đơn ERP, không qua Pancake, phiếu đặt, mã CHT, tài khoản ảo, mã QR, khớp tiền SePay, phiếu thu chờ ghi sổ, thẻ qua link, OnePay, app ngân hàng
 

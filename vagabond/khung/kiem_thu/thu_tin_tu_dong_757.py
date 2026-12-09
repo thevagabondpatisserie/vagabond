@@ -330,3 +330,16 @@ def _man_node():
 	la("gợi ý mời", k.get("goi_y"), {"lop": "chip goi", "chu": "Mời đánh giá"})
 	la("mời", k.get("moi"), {"cua_hang": "Q3", "co_khoa": True, "mac_dinh": "Q3", "toast": "Đã gửi lời mời đánh giá."})
 	la("chip Gọi khách", k.get("xung"), {"ds": ["Anh", "Chị", "Để máy đoán"], "chip": "Gọi: Anh", "toast": "Từ giờ gọi khách là anh."})
+
+
+@ca("v757 mời đánh giá: Vận đơn của đơn chat giao không được trong 7 ngày cũng khoá nút, dù khách chưa nhắn phàn nàn")
+def _danh_gia_van_don_loi():
+	from vagabond import tin_tu_dong as td
+
+	k = _kho(link={"Q3": LINK})
+	_don(k)
+	k.bang["Van Don"] = {"VD-1": {"name": "VD-1", "pancake_id": "P-77", "trang_thai": "Không giao được", "modified": BAY_GIO - dt.timedelta(days=1)}}
+	with MoiTd(k):
+		la("giao không được: khoá", td.danh_gia("HT-1")["duoc"], 0)
+		k.bang["Van Don"]["VD-1"]["modified"] = BAY_GIO - dt.timedelta(days=9)
+		la("quá 7 ngày: mời được", td.danh_gia("HT-1")["duoc"], 1)
