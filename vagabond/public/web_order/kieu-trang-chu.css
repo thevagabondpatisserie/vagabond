@@ -14,6 +14,11 @@ body.tv-club:not(.tv-sang) header{position:sticky;z-index:40;background:rgba(0,0
 .trang-dich-vu .dv-nav a::before{content:"";position:absolute;z-index:-1;inset:6px 0;border:1px solid rgba(79,219,242,.5);border-radius:999px;background:rgba(79,219,242,.06)}
 .trang-dich-vu .dv-nav a[aria-current=page]{color:var(--ink-on-cyan)}
 .trang-dich-vu .dv-nav a[aria-current=page]::before{background:var(--cyan);border-color:var(--cyan)}
+/* v762 (cùng lỗi ảnh anh Việt 09/12/2026 trên trang đặt bánh): vòng chọn bằng bàn phím của thanh-vien.css vẽ quanh vùng bấm 44 px, lệch khỏi viên 32 px nên thành hai vòng. Vòng nằm sát mép viên; viên đang ở trang này (nền xanh) có quầng đen rồi xanh. */
+.trang-dich-vu .dv-nav a:focus-visible{outline:none}
+.trang-dich-vu .dv-nav a:focus-visible::before{border:2px solid var(--cyan)}
+.trang-dich-vu .dv-nav a:not([aria-current=page]):focus-visible::before{background:rgba(79,219,242,.12)}
+.trang-dich-vu .dv-nav a[aria-current=page]:focus-visible::before{box-shadow:0 0 0 2px #000,0 0 0 3px var(--cyan)}
 
 /* Dải Thành viên / Mã */
 .tv-club .vach{border-bottom:0;padding:18px 0 4px}
