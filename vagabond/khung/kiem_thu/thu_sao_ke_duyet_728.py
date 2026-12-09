@@ -32,7 +32,7 @@ def _nhom_shinhan():
 	dung("việc cần làm nói nút Duyệt và ghi sổ", "Duyệt và ghi sổ" in [v for k, _t, v, _m in T.NHOM_VAO if k == "doi_tac"][0])
 
 
-@ca("v728: đối tác của dòng tiền vào theo nội dung sao kê, khoá trùng phí đối tác (can_tru_phi.DOI_TAC); beFood và dòng ngoài nhóm đối tác không có đối tác")
+@ca("v728: đối tác của dòng tiền vào theo nội dung sao kê, khoá trùng phí đối tác (can_tru_phi.DOI_TAC); dòng ngoài nhóm đối tác không có đối tác (v765: beFood có đối tác)")
 def _doi_tac():
 	from vagabond import can_tru_phi as P
 
@@ -40,7 +40,7 @@ def _doi_tac():
 		("Grab TT 100000001 2000000000000001 The Vagabond Patisserie Cafe", "grab"),
 		("SHOPEEPAY CHUYEN TIEN 1000000000000000001 ShopeeFood thanh toan tu don", "shopee"),
 		("kt00000001+GSM TT tien rut vi MC 051126", "greensm"), ("XANH SM NGON THANH TOAN KY MAU", "greensm"),
-		("1000001 beFood thanh toan ky 05112026 06112026", None), (COC, None),
+		("1000001 beFood thanh toan ky 05112026 06112026", "befood"), (COC, None),
 		("VAGABOND CHUYEN TIEN NOI BO TU SHINHAN QUA MB KT00001", None),
 		("VAGABOND CHUYEN TIEN NOI BO TIEN ONEPAY VE MB KT00002", None)]
 	la("đối tác từng dòng", [T.doi_tac_cua(m) for m, _k in mau], [k for _m, k in mau])

@@ -1347,6 +1347,33 @@ Từ khoá: hộp thư đối soát, doisoat, email đối soát, ShopeeFood, Gr
 - Dòng lỗi có Máy đọc được: "...": còn lỗi thì gửi nguyên câu đó cho kỹ thuật.
 - Shinhan ký số hỏng từ phía ngân hàng; máy nhận theo xác nhận của Gmail. Thư cũ: bấm [[Kiểm lại thư]].
 
+## Đối soát beFood: tải tay Báo cáo kinh doanh
+Từ khoá: beFood, befood, Be Food, báo cáo kinh doanh, tải tay, mẫu chưa nhận, đối soát beFood, 1317, phải thu đối tác beFood
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Nhận file đối soát | [[Chọn file từ thiết bị]], [[Nhận ... dòng, gửi giám đốc duyệt]] |
+
+beFood không gửi file đối soát qua email. Kế toán tải tệp Báo cáo kinh doanh (.xlsx) trên trang quản lý cửa hàng beFood rồi đưa vào máy.
+
+**Các bước**
+1. Trên trang beFood, tải Báo cáo kinh doanh của ngày hoặc khoảng ngày cần đối soát, giữ nguyên tệp .xlsx.
+2. Mở Nhận file đối soát, bấm [[Chọn file từ thiết bị]], chọn tệp vừa tải.
+3. Máy ghi mẫu beFood, số đơn thành công, tiền hàng, phí, thu nhập. Bấm nút Nhận để gửi giám đốc duyệt.
+4. Máy nối từng đơn với bill nguồn BeFood theo mã đơn 8 số thu ngân đã gõ.
+5. Tiền beFood về ngân hàng ("beFood thanh toan ky ..."): ở Sao kê chưa có chứng từ máy soạn sẵn Nợ ngân hàng, Có 1317 Phải thu đối tác - Befood; kiểm rồi bấm [[Duyệt và ghi sổ]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Mẫu chưa nhận | Tệp tải trước bản này: tải lại đúng tệp đó, máy đọc lại vào nguồn cũ |
+| Tệp beFood có Khoản cấn trừ (hay Khoản cộng thêm) ... | Máy chưa có mẫu cho khoản này; kế toán kiểm tay với beFood |
+| Giá trị sau KM trừ các khoản phí, thuế khác thu nhập tạm tính | Kiểm dòng đó trên trang beFood |
+
+**Lưu ý**
+- Đơn không thành công có thu nhập 0 thì máy bỏ qua.
+- Bill BeFood chưa có báo cáo thì hiện Chờ báo cáo ở màn Bill chưa khớp đối tác, không gửi tin nhắc.
+
 ## Đối chiếu tiền về của đối tác giao đồ ăn
 Từ khoá: tiền về, lệch tiền về, chưa thấy tiền về, cần chọn tiền về, ShopeeFood, GrabFood, Payoo, OnePay, sao kê, SePay, chờ tiền về
 

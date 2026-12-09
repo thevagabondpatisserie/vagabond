@@ -69,6 +69,8 @@ TIEN_TO_THEO_KIEU = {"grab": {"nguon": "GF-", "pt": "GD-"}}
 NGUON_THEO_KIEU = {
 	"grab": ("GrabFood", "Grab", "Grab Online"), "shopee": ("ShopeeFood",),
 	"greensm": ("GreenSM Food", "GreenSM"),
+	# v765: bill beFood mang nguồn đơn BeFood (ban_hang: "Be" -> "BeFood").
+	"befood": ("BeFood",),
 }
 
 
@@ -1034,7 +1036,7 @@ def _gan_so_don_pancake(ra, meta):
 
 # ------------------------------------------------------------ v647 bill -> báo cáo đối tác
 
-KIEU_BILL = ("shinhan", "payoo", "grab", "shopee", "greensm")
+KIEU_BILL = ("shinhan", "payoo", "grab", "shopee", "greensm", "befood")
 NGAY_BILL = 14
 
 
@@ -1152,7 +1154,8 @@ def diem_doi_tac():
 	from vagabond import doi_soat_mau as m
 
 	ra = {}
-	for kieu, bang in (("grab", m.GRAB_DIEM), ("shopee", m.SHOPEE_DIEM), ("greensm", m.GREENSM_DIEM)):
+	for kieu, bang in (("grab", m.GRAB_DIEM), ("shopee", m.SHOPEE_DIEM), ("greensm", m.GREENSM_DIEM),
+			("befood", m.BEFOOD_DIEM)):
 		ra[kieu] = {v for v in bang.values() if v}
 	return ra
 

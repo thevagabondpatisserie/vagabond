@@ -112,6 +112,29 @@ def _doi_tac():
 		la("đối chiếu của dòng sao kê ngoài ca giữ nguyên", _doi_chieu_khac([g.name]), khac)
 
 
+@ca("v765 bench (Codex #701): tiền beFood về: màn xếp nhóm đối tác beFood, máy soạn Nợ ngân hàng / Có tài khoản chờ của hình thức BeFood; Duyệt và ghi sổ đúng số, gắn đủ dòng sao kê; người chỉ có quyền lập bị chặn")
+def _befood():
+	a, b = _hai_tk()
+	cho = _tk_cho(b.account)
+	ds = {"befood": (cho, "Chờ tiền về beFood kiểm", "BeFood")}
+	with _DongBo([a], [a, b]), um.patch.object(sao_ke_cho, "tk_cho_doi_tac", lambda cty: dict(ds)):
+		g = _sao_ke(a, vao=3230000, noi_dung="1000764 beFood thanh toan ky 01122026 02122026 KIEM THAT")
+		khac = _doi_chieu_khac([g.name])
+		r = [x for x in sao_ke_cho.danh_sach()["rows"] if x["name"] == g.name]
+		la("màn: nhóm đối tác, beFood, máy soạn, hai dòng", [(x["nhom"], x["doi_tac"], x["may_soan"], [(y["tk"], y["no"], y["co"]) for y in x["soan"]]) for x in r],
+			[("doi_tac", "befood", 1, [(a.account, 3230000, 0), (cho, 0, 3230000)])])
+		with um.patch.object(frappe, "get_roles", lambda *x, **k: ["Accounts User"]):
+			_nem("người chỉ có quyền lập", lambda: skd.duyet_doi_tac(g.name), "không có quyền")
+		la("bị chặn: không bút toán nào", frappe.db.count("Journal Entry", {"cheque_no": g.name}), 0)
+		kq = skd.duyet_doi_tac(g.name)
+		_DA_TAO.append(("Journal Entry", kq["ma"]))
+		je = frappe.get_doc("Journal Entry", kq["ma"])
+		la("bút toán đã ghi sổ, số tham chiếu là dòng sao kê", (je.docstatus, je.cheque_no), (1, g.name))
+		la("sổ cái: Nợ ngân hàng, Có chờ tiền về BeFood, đúng số", _so_cai(je.name), sorted([(a.account, 3230000.0, 0.0), (cho, 0.0, 3230000.0)]))
+		la("dòng sao kê gắn đủ vào đúng bút toán", _gan(g), (0.0, [("Journal Entry", je.name, 3230000.0)]))
+		la("đối chiếu của dòng sao kê ngoài ca giữ nguyên", _doi_chieu_khac([g.name]), khac)
+
+
 @ca("v728 bench: duyệt cả loạt: hai khoản OnePay ghi sổ; khoản Grab chưa khai tài khoản chờ và khoản đã có chủ báo lý do, không sinh chứng từ")
 def _loat():
 	a, b = _hai_tk()
