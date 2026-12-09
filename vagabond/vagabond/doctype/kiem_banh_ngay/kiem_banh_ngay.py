@@ -7,6 +7,7 @@ class KiemBanhNgay(Document):
 	def validate(self):
 		self._chan_huy_am()
 		self._giu_nguon_ton()
+		self._chan_sua_sx()
 		self._ghi_nguoi_sx()
 		# "Co the ban" TINH o day, khong tin so tu ngoai gui vao.
 		# Ton dau mang dau CONG (chot voi anh Viet 01/08): banh hom qua van
@@ -130,6 +131,30 @@ class KiemBanhNgay(Document):
 			sx_moi, sx_cu = int(d.get("sx") or 0), int((c.get("sx") if c is not None else 0) or 0)
 			if sx_moi != sx_cu and d.get("ma_hang"):
 				btp.ghi_nhat_ky(d.get("ma_hang"), d.get("ten_banh"), "sx", sx_cu, sx_moi, "sua_bep_lam", nguon=self.name)
+
+	def _sx_doi(self):
+		"""Các mã có ô Bếp làm đổi so với bản trong CSDL. Dòng mới có Bếp
+		làm khác 0 cũng tính là đổi. So cùng cách với _ghi_nguoi_sx."""
+		truoc = self._ban_truoc()
+		cu = {d.get("name"): d for d in (getattr(truoc, "dong", None) or []) if d.get("name")}
+		ra = []
+		for d in self.dong:
+			c = cu.get(d.get("name"))
+			sx_moi, sx_cu = int(d.get("sx") or 0), int((c.get("sx") if c is not None else 0) or 0)
+			if sx_moi != sx_cu:
+				ra.append(d.get("ma_hang"))
+		return ra
+
+	def _chan_sua_sx(self):
+		"""v764 (Loan Anh 09/12/2026): ô Bếp làm chỉ bên Sales nhập. Chặn ở
+		tầng doctype để màn Kiểm bánh, Desk và API document cùng một luật;
+		màn chỉ ẩn bút chì theo cờ `sua_sx`. Đồng bộ, chốt ngày của máy không
+		đổi Bếp làm nên không bị chặn."""
+		if not self._sx_doi():
+			return
+		from vagabond import quyen_kiem_banh
+
+		quyen_kiem_banh.chan_neu_khong_duoc()
 
 	def _ghi_nguoi_sx(self):
 		"""v653 (sự cố Tira 18cm 12/11/2026): ô Bếp làm ghi ai sửa, lúc nào.

@@ -1205,12 +1205,12 @@ Từ khoá: BTP sẵn, đủ decor, vỏ bánh, bếp làm, trừ BTP, còn nh�
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Bếp nhập; Sales, quản lý xem | Kiểm bánh hôm nay (/kiem-banh) | Ô Bếp làm, ô BTP sẵn, ô Đủ decor |
+| Sales nhập Bếp làm, bếp nhập BTP; quản lý xem | Kiểm bánh hôm nay (/kiem-banh) | Ô Bếp làm, ô BTP sẵn, ô Đủ decor |
 
 Từ v649 (Sales đề xuất, giám đốc duyệt 11/11/2026) bánh bếp làm xong trừ vỏ BTP ngay, không chờ chốt sổ.
 
 **Các bước**
-1. Bếp nhập số ô Bếp làm. Máy trừ ngay đúng số đó vào BTP sẵn và Đủ decor.
+1. Sales nhập số ô Bếp làm (từ v764 chỉ bên Sales nhập ô này). Máy trừ ngay đúng số đó vào BTP sẵn và Đủ decor.
 2. Nhập nhầm, sửa bớt ô Bếp làm thì máy cộng lại đúng phần bớt.
 3. Bếp đếm lại tủ thì nhập lại ô BTP sẵn và Đủ decor: số đếm là gốc mới, chỉ bánh làm sau đó mới trừ tiếp.
 4. Cuối ngày bấm Chốt ngày như cũ: chốt sổ chỉ chuyển tồn, KHÔNG trừ BTP nữa.
@@ -1312,6 +1312,30 @@ Từ v723 (Sales báo web lấy số theo đợt Refill thay BTP sẵn, giám đ
 
 **Lưu ý**
 - Bánh đã có đợt Refill vẫn hiện trên web như bánh khác, không mở thêm ngày theo đợt.
+
+## Ô Bếp làm trên Kiểm bánh chỉ bên Sales nhập
+Từ khoá: bếp làm, ô bếp làm, nhập lộn ô, khoá ô bếp làm, không sửa được bếp làm, không có bút chì, quyền kiểm bánh, chỉ sales nhập
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quản lý cửa hàng nhập; Bếp xem | Kiểm bánh (/kiem-banh) | Ô Bếp làm trong khối Hôm nay tại quầy |
+
+Từ v764 (Sales báo bếp nhập lộn ô, giám đốc duyệt 09/12/2026).
+
+**Trước đây:** ai mở được Kiểm bánh cũng sửa được ô Bếp làm, nên bếp có lúc nhập lộn ô.
+**Từ nay:**
+- Ô Bếp làm chỉ người có vai bán hàng (Sales User, Sales Manager), Quản lý cửa hàng, Giám đốc và quản trị sửa được.
+- Người khác vẫn thấy số và tên người nhập, nhưng ô không có bút chì; bấm vào hiện câu "Ô Bếp làm do bên Sales nhập".
+- Sửa trên Desk hay gọi thẳng cũng bị chặn.
+- Ô Huỷ và các ô Tồn giữ như cũ.
+
+**Bạn cần làm**
+1. Sales: nhập ô Bếp làm khi nhận bánh từ bếp ra quầy.
+2. Bếp: cần đổi số Bếp làm thì báo bạn Sales đang ca.
+
+**Lưu ý**
+- Máy vẫn trừ BTP sẵn và Đủ decor ngay khi Sales nhập ô Bếp làm, như trước.
+- Nhân viên Sales mà không sửa được ô này thì báo quản trị gắn vai Sales User.
 
 ## Chuyển khoản - Shinhan tại quầy
 Từ khoá: chuyển khoản Shinhan, tài khoản Shinhan, mã QR Shinhan, phương thức thanh toán, đối soát SePay, tiền về sai ngân hàng
