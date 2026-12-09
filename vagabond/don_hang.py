@@ -678,6 +678,16 @@ def tao_don(don=None):
 	# chiếc, trước mọi phép tính tiền và ưu đãi.
 	hang, chiec = mau_banh.chot(hang, chiec, bang_mau)
 
+	# v761: đơn khách tự điền qua form Chat tư vấn khách. Địa chỉ chọn trong sổ thì máy
+	# chủ thay bằng bản trong sổ (trang chỉ có số người nhận đã che), ô Sales ẩn thì bỏ,
+	# TRƯỚC mọi phép kiểm địa chỉ. Lỗi form trả sau phép tìm trùng bên dưới.
+	form_ten, form_loi, form_so = None, None, None
+	if don.get("form"):
+		from vagabond import form_khach
+
+		form_ten, form_loi = form_khach.doc_form(don)
+		form_so = don.pop("_so_dia_chi", None)
+
 	ten = (don.get("ho_ten") or "").strip()
 	dien_thoai = _so(don.get("dien_thoai"))
 	if not ten or len(dien_thoai) < 9:
@@ -710,6 +720,10 @@ def tao_don(don=None):
 	trung = don_web.tim_trung(khoa)
 	if trung:
 		return don_web.phan_hoi(trung, nonce, trung=True)
+	if don.get("form"):
+		form_loi = form_loi or (form_khach.kiem_form(form_ten) if form_ten else "form_khong_co")
+		if form_loi:
+			return {"ok": 0, "ly_do": form_loi}
 
 	c = cfg()
 	k = key(c, "pancake_api_key")
@@ -954,6 +968,10 @@ def tao_don(don=None):
 		body["note_print"] = _them_dong(body.get("note_print"), chu_mp)
 		body["note"] = _them_dong(body.get("note"), chu_mp)
 
+	if form_ten:
+		ten_sales = frappe.db.get_value("User", frappe.db.get_value(form_khach.DT, form_ten, "sales"), "full_name") or ""
+		body["note"] = _them_dong(body.get("note"), form_khach.F.dong_sales(ten_sales))
+
 	nguon = str(c.pancake_order_source_id or "").strip()
 	if nguon:
 		try:
@@ -1141,6 +1159,13 @@ def tao_don(don=None):
 			"trinh_duyet": ua,
 			"snapshot": json.dumps(snapshot, ensure_ascii=False),
 		})
+		if form_ten:
+			# v761: đánh dấu form Đã gửi dưới khoá dòng form, cùng giao dịch với bản ghi đơn:
+			# hai thẻ trình duyệt cùng gửi một form thì chỉ một đơn qua.
+			form_loi = form_khach.chot_form(form_ten, ban_ghi.name)
+			if form_loi:
+				frappe.db.rollback()
+				return {"ok": 0, "ly_do": form_loi}
 		if so_diem:
 			# v652: trừ điểm trong cùng giao dịch với bản ghi, dưới khoá dòng khách.
 			if diem_web.giu_diem(ban_ghi.name, dv["khach"], so_diem, tien_banh - giam) != so_diem:
@@ -1227,6 +1252,14 @@ def tao_don(don=None):
 		_tra_uu_dai_khi_tu_choi(kq, ma_uu_dai, giu_ma, ban_ghi.name)
 	if so_diem:
 		_tra_diem_khi_tu_choi(kq, ban_ghi.name)
+
+	if form_ten:
+		# v761: Pancake từ chối thì form mở lại cho khách sửa; nhận (hay chưa rõ) thì ghi đơn
+		# vào hội thoại như Sales vừa lên đơn. Không bao giờ làm hỏng đơn của khách.
+		if kq["ket_qua"] == "tu_choi":
+			form_khach.tra_lai(form_ten)
+		else:
+			form_khach.sau_dat(form_ten, ban_ghi.name, don_web.phan_hoi(ban_ghi, nonce)["duong_dan"], form_so)
 
 	if kq["ket_qua"] == "tu_choi":
 		return {"ok": 0, "ly_do": kq["ly_do"]}
