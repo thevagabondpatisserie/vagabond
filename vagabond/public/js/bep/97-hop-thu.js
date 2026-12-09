@@ -1289,7 +1289,7 @@ function htkVeDon(kb, ht, S2, o) {
       /* Lời trả tới muộn: Sales đã rời thẻ hay mở hội thoại khác thì bỏ, không điền nhầm nháp. */
       if (!song()) return;
       var da = htkGhepAi(p, r.dien || {});
-      S2.goi_y_mon = r.goi_y_mon || [];
+      S2.goi_y_mon = htkLocGoiY(r.goi_y_mon, p);
       var chua = (r.chua_khop || []).length ? ' Món chưa khớp: ' + r.chua_khop.join(', ') + '. Thêm bằng nút Thêm món.' : '';
       if (S2.goi_y_mon.length) chua += ' Khách nhắc món chưa rõ loại: chọn ở mục Món.';
       toast((da.length ? 'Trợ lý đã điền ' + da.length + ' ô. Kiểm các ô viền xanh trước khi Tạo đơn.' : 'Trợ lý không thấy thêm thông tin cho các ô còn trống.') + chua, 6000);
@@ -1455,6 +1455,12 @@ function htkGoiYMon(ds) {
           '<span class="mt">' + htkIc('plus', 18) + '</span></div>';
       }).join('');
   }).join('');
+}
+/* THUẦN (Codex #696): bỏ gợi ý đã xử lý: một món trong gợi ý đã có trong đơn (Sales chọn rồi, hay tự thêm)
+   thì bấm Điền từ chat lại không đưa ra nữa, tránh cộng số lượng lần hai. */
+function htkLocGoiY(ds, p) {
+  var co = (p.mon || []).map(function (m) { return m.ma; });
+  return (ds || []).filter(function (g) { return !(g.ds || []).some(function (m) { return co.indexOf(m.ma) >= 0; }); });
 }
 /* THUẦN: thêm món Sales chọn từ gợi ý (Sales tự chọn nên không viền AI). */
 function htkThemMonGoiY(p, m, sl) {

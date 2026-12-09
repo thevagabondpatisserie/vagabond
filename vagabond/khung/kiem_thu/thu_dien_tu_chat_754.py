@@ -226,6 +226,7 @@ def _hanh_vi():
 	la("v759 gợi ý món trong mục Món", kq.get("goi_y"), {"so_dong": 2, "chu": ["Panettone Nhỏ", "Panettone Lớn"],
 		"nhan": 'Khách nhắc "Panettone" x2: chọn đúng món'})
 	la("v759 bấm gợi ý: thêm đúng món, đúng số lượng, gợi ý biến mất", kq.get("goi_y_sau"), {"con": 0, "mon": ["M2x2", "M8x2"]})
+	la("Codex #696: Điền từ chat lần hai không đưa lại gợi ý đã chọn", kq.get("goi_y_lan2"), {"con": 0, "mon": ["M2x2", "M8x2"]})
 	la("nháp lưu danh sách ô trợ lý điền", kq.get("nhap_luu"), ["dia_chi", "khung_gio", "loi_chuc", "mon", "ngay"])
 	la("Sales sửa ô ngày: viền ô đó tắt", kq.get("sua_mot_o"), ["dia_chi", "khung_gio", "loi_chuc", "mon"])
 	la("bấm Đã kiểm: hết viền vàng, nháp rỗng, nút ẩn", kq.get("da_kiem"), {"vang": [], "nhap": [], "nut": 0})

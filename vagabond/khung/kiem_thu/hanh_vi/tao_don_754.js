@@ -82,7 +82,7 @@ var ctx = {
       return Promise.resolve({ dia_chi: '12 Đường Thử, Phường Thử Một, Thành phố Thử', lat: 10.5, lng: 106.5, phuong: 'Phường Thử Một', tinh: 'Thành phố Thử' });
     }
     if (ten === 'm.mo') return Promise.resolve(may.m);
-    if (ten === 'd.dien_tu_chat') return new Promise(function (ok) { choAi.push(function () { ok(may.dien); }); });
+    if (ten === 'd.dien_tu_chat') return new Promise(function (ok) { choAi.push(function () { ok(JSON.parse(JSON.stringify(may.dien))); }); });
     return Promise.resolve({});
   },
   toast: function (c) { thongBao.push(c); }, busy: function () {}, sheet: function () {}, promptSheet: function () { return Promise.resolve(''); },
@@ -101,7 +101,7 @@ var ctx = {
 };
 vm.createContext(ctx);
 vm.runInContext(dongVar('HTK_S2') + khoiNhap() + ['htkLuuNhap', 'htkVeKhach', 'htkChanNut', 'htkTaoDon', 'htkTaoDonLai', 'htkVeDon', 'htkVeTong',
-  'htkTenCh', 'htkOThieu', 'htkOCua', 'htkOTim', 'htkDanhDau', 'htkGhepAi', 'htkBoAi', 'htkGoiYMon', 'htkThemMonGoiY', 'htkSalesChon'].map(cat).join('\n') +
+  'htkTenCh', 'htkOThieu', 'htkOCua', 'htkOTim', 'htkDanhDau', 'htkGhepAi', 'htkBoAi', 'htkGoiYMon', 'htkThemMonGoiY', 'htkLocGoiY', 'htkSalesChon'].map(cat).join('\n') +
   '\nthis.htkVeKhach = htkVeKhach; this.htkOTim = htkOTim; this.htkGhepAi = htkGhepAi;', ctx);
 
 async function xa() { for (var i = 0; i < 6; i++) await new Promise(function (r) { setImmediate(r); }); }
@@ -161,6 +161,11 @@ async function dienTuChat() {
   kb.querySelector('[data-goiy="0:1"]').onclick(); await xa(); await chayHen();
   kb = el.querySelector('.hk-kb');
   kq.goi_y_sau = { con: kb.querySelectorAll('[data-goiy]').length, mon: (may.p.mon || []).map(function (m) { return m.ma + 'x' + m.sl; }) };
+  /* Codex #696: bấm Điền từ chat lại, máy chủ trả đúng gợi ý cũ: không hiện lại, không cộng số lượng lần hai. */
+  kb.querySelector('[data-dienai]').onclick(); await xa();
+  choAi.splice(0).forEach(function (f) { f(); }); await xa(); await xa(); await chayHen();
+  kb = el.querySelector('.hk-kb');
+  kq.goi_y_lan2 = { con: kb.querySelectorAll('[data-goiy]').length, mon: (may.p.mon || []).map(function (m) { return m.ma + 'x' + m.sl; }) };
   return kq;
 }
 
