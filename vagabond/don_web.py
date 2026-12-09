@@ -365,6 +365,12 @@ def fb_hop_le(v):
 	return bool(RE_FB.match(str(v or "")))
 
 
+def may_dat_ho(so_khach_khac):
+	"""Một máy (cookie _fbp hay _fbc) đã đặt đơn cho số điện thoại khác thì là máy
+	đặt hộ (Sales, quầy), không phải máy của khách. THUẦN."""
+	return int(so_khach_khac or 0) >= 1
+
+
 def sdt_quoc_te(sdt):
 	"""0931224334 -> 84931224334, dạng Meta đòi trước khi băm. Không đọc được thì rỗng."""
 	x = _chu_so(sdt)
@@ -840,6 +846,18 @@ def _unix(dt):
 	return int(d.timestamp())
 
 
+def _so_khach_cung_may(ten, fbp, fbc, sdt, ngay=30):
+	"""Số số điện thoại KHÁC đã đặt web từ cùng cookie Meta trong 30 ngày."""
+	khoa = [(o, v) for o, v in (("fbp", fbp), ("fbc", fbc)) if fb_hop_le(v)]
+	if not khoa:
+		return 0
+	dk = " or ".join("%s=%%s" % o for o, _ in khoa)
+	r = frappe.db.sql("""select count(distinct dien_thoai) from `tab%s`
+		where name!=%%s and (%s) and ifnull(dien_thoai,'')!=%%s and creation >= %%s""" % (DOCTYPE, dk),
+		tuple([ten] + [v for _, v in khoa] + [str(sdt or ""), add_to_date(now_datetime(), days=-ngay)]))
+	return int((r and r[0][0]) or 0)
+
+
 def gui_capi(ten, loai, ip=None, ua=None):
 	"""Gửi một sự kiện Conversions API, thử lại ba lần giãn cách.
 
@@ -865,8 +883,14 @@ def gui_capi(ten, loai, ip=None, ua=None):
 		ev, luc, gia_tri = d.event_id_gui_don, _unix(d.creation), d.tien_banh
 	else:
 		ev, luc, gia_tri = d.event_id_mua_hang, _unix(d.ghi_so_luc or now_datetime()), d.gia_tri_ghi_so
+	fbp, fbc, ua_gui, ip_gui = d.fbp, d.fbc, ua or d.trinh_duyet, ip
+	if may_dat_ho(_so_khach_cung_may(ten, d.fbp, d.fbc, d.dien_thoai)):
+		# v762: máy này đã đặt cho khách khác (Sales đặt web hộ). Gửi cookie, IP
+		# của máy Sales thì Meta tưởng Sales là người mua và học sai. Chỉ gửi số
+		# điện thoại khách đã băm.
+		fbp = fbc = ua_gui = ip_gui = None
 	goi = goi_su_kien(loai, ev, luc, gia_tri, ma_mon, sdt=nguoi.get("dien_thoai"), email=nguoi.get("email"),
-		fbp=d.fbp, fbc=d.fbc, trinh_duyet=ua or d.trinh_duyet, ip=ip)
+		fbp=fbp, fbc=fbc, trinh_duyet=ua_gui, ip=ip_gui)
 	than = {"data": [goi]}
 	ma_thu = str(cfg_o("meta_test_event_code") or "").strip()
 	if ma_thu:

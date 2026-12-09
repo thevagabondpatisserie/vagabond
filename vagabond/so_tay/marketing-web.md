@@ -707,6 +707,29 @@ Mỗi sáng hệ thống đọc số Meta đã tiêu hôm qua của từng tài 
 - Chip Còn điều chỉnh: Meta còn sửa số vài ngày gần nhất, hệ thống đọc lại và ghi thay số cũ.
 - Ngày chia theo múi giờ của tài khoản quảng cáo.
 
+## Gửi đơn thật về Meta để quảng cáo học đúng
+Từ khoá: đơn thật, chiến dịch học sai, Conversions API, CAPI, Purchase, lượt mua, đơn chat, đơn quầy, Sales đặt hộ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, quản trị hệ thống | Cài đặt lõi và API, mục Gửi đơn thật về Meta | Lưu thay đổi |
+
+Khách bấm quảng cáo rồi nhắn tin cho Sales lên đơn, hay ghé tiệm mua, thì Meta không biết, nên chiến dịch học sai. Bật công tắc thì mỗi hoá đơn đã ghi sổ của khách có số điện thoại được báo Meta một lượt mua, chỉ kèm số điện thoại (và email) đã mã hoá cùng số tiền.
+
+**Các bước**
+1. Mở Cài đặt lõi và API, mục Gửi đơn thật về Meta.
+2. Tích Gửi đơn chat đã ghi sổ về Meta, và nếu muốn thì tích Gửi đơn quầy của khách có số điện thoại về Meta.
+3. Bấm Lưu thay đổi. Hoá đơn ghi sổ sau lúc này tới Meta trong vài phút (Events Manager, sự kiện Purchase).
+
+**Không báo Meta**
+- Đơn web khách tự đặt: đã tự báo, báo lại là đếm hai lần.
+- Đơn Grab, Shopee, Be; khách bán sỉ, Khách lẻ, Khách vãng lai, khách không có số.
+- Khách trong Danh sách không quảng cáo; hoá đơn trả hàng, hoá đơn 0 đồng.
+
+**Lưu ý**
+- Sales đặt web hộ trên máy tiệm: hệ thống chỉ gửi số khách, không gửi thông tin máy, để Meta không tưởng Sales là người mua.
+- Cần sẵn Meta Pixel ID và token Conversions API của đơn web. Hai công tắc mặc định tắt.
+
 ## Tạo mã truy cập Meta cho hệ thống
 Từ khoá: mã truy cập Meta, token Meta, người dùng hệ thống, system user, Business Manager, ads_read
 

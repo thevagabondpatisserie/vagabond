@@ -964,7 +964,10 @@ del _event, _fn, _old
 #    nhom Sales qua Lark (anh Viet chon Lark 25/09/2026).
 _cu_dw = doc_events.setdefault("Sales Invoice", {}).get("on_submit", [])
 doc_events["Sales Invoice"]["on_submit"] = ([_cu_dw] if isinstance(_cu_dw, str) else list(_cu_dw)) + [
-	"vagabond.don_web.khi_ghi_so_hoa_don"
+	"vagabond.don_web.khi_ghi_so_hoa_don",
+	# v762: hoá đơn đơn chat, đơn quầy (không phải đơn web) báo Meta lượt mua thật,
+	# chỉ kèm số điện thoại đã băm; hai công tắc trong Cài đặt, mặc định tắt.
+	"vagabond.meta_don_that.khi_ghi_so_hoa_don",
 ]
 del _cu_dw
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.don_web.doi_soat_tu_dong")

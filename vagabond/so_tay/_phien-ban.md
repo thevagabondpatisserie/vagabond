@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v762
+- Gửi đơn thật về Meta để quảng cáo học đúng
+
 ## v760
 - Chat tư vấn khách: Điền từ chat
 
