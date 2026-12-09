@@ -17,6 +17,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Quảng cáo Meta: chiến dịch, khung giờ, gợi ý ngân sách
 - Tạo mã truy cập Meta cho hệ thống
 
+## v761
+- Chat tư vấn khách: gửi form đặt bánh để khách tự điền
+
 ## v760
 - Chat tư vấn khách: Điền từ chat
 

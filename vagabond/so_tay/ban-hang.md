@@ -2496,6 +2496,24 @@ Từ khoá: tin tự động, câu hẹn ngoài giờ, tin QR, xác nhận đơn
 - Tin gọi xe, giao xong, bánh sẵn sàng chỉ cho đơn lên từ chat. Tin Đã nhận tiền chỉ khi bật Lên đơn chat vào ERP.
 - Quá giờ nhắn (24 giờ, Zalo 7 ngày) máy không gửi, ghi dòng nội bộ "Chưa gửi tin ...": Sales gọi khách.
 
+## Chat tư vấn khách: gửi form đặt bánh để khách tự điền
+Từ khoá: gửi form, form đặt bánh, khách tự điền, link đặt bánh, botcake form, link hết hạn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách, khung soạn tin | [[Gửi form]] |
+
+**Cách dùng**
+1. Muốn điền sẵn bánh thì chọn bánh ở thẻ Tạo đơn trước (không cần bấm Tạo đơn). Bấm [[Gửi form]], đọc lại rồi bấm [[Gửi form]].
+2. Khách bấm link là mở trang đặt bánh đã điền sẵn bánh, tên, số và sổ địa chỉ: khách chạm chọn địa chỉ, chọn ngày giờ, lời chúc rồi bấm [[Gửi đơn]].
+3. Khách gửi là đơn lên luôn như đơn web. Thẻ Tạo đơn hiện đơn, hội thoại có dòng nội bộ "Khách tự điền form...", giai đoạn sang Thanh toán. [[Gửi lại QR]] gửi lại link biên nhận có mã QR.
+4. Giám đốc, quản lý Sales chỉnh ở bánh răng, mục Form đặt bánh gửi khách: tiêu đề, lời dặn, hạn link (12 giờ, 24 giờ, 3 ngày), ô Người nhận, Hoá đơn công ty, Ghi chú Hiện hay Ẩn.
+
+**Lưu ý**
+- Link dùng một lần; gửi form mới thì link cũ hết dùng. Link hết hạn thì trang báo khách nhắn lấy link mới.
+- Chỉ điền sẵn được bánh đang bán trên web. Sổ địa chỉ chỉ có khi hội thoại đã nối hồ sơ khách.
+- Đơn cần sửa thì sửa trên Pancake POS như đơn web.
+
 ## Chat tư vấn khách: lên đơn thẳng vào ERP, mã đơn CHT
 Từ khoá: lên đơn ERP, không qua Pancake, phiếu đặt, mã CHT, tài khoản ảo, mã QR, khớp tiền SePay, phiếu thu chờ ghi sổ, thẻ qua link, OnePay, app ngân hàng
 

@@ -898,6 +898,11 @@ CUA_NGO = {
 	# dữ liệu giả; moi_danh_gia gửi qua cửa gửi chung, máy chủ xét lại điều kiện mời.
 	"tin_tu_dong.py": ["luu_xung_ho", "moi_danh_gia", "xem_thu"],
 	"tin_tu_dong_thuan.py": [],
+	# v761 Form đặt bánh gửi khách tự điền: tao_form kiểm vai Sales (hop_thu_khach._kiem);
+	# mo_form là cửa khách (allow_guest, rate_limit), chìa khoá là mã ngẫu nhiên trong link,
+	# máy chủ chỉ giữ mã băm, link hết hạn và dùng một lần.
+	"form_khach.py": ["mo_form", "tao_form"],
+	"form_khach_thuan.py": [],
 }
 
 

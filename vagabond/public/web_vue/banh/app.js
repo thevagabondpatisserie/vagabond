@@ -264,7 +264,8 @@ export function khoiDong(goc = '#app') {
       return;
     }
     if (/^\/gio-hang/.test(h)) {
-      if (!S.CART.length) { nav('#/', true); return; }
+      /* v761: link form hỏng hay hết hạn vẫn mở trang này để khách đọc câu báo ở đầu trang. */
+      if (!S.CART.length && !S.FORM) { nav('#/', true); return; }
       S.cur = null; kho.dongMuaXem(); S.trang = 'gio';
       if (truocDo !== 'gio') { kho.moGio(); nextTick(() => { const co = document.getElementById('checkout'); if (co) co.scrollTop = 0; }); }
       return;
@@ -424,6 +425,10 @@ export function khoiDong(goc = '#app') {
     e.preventDefault(); nav(a.getAttribute('href')); window.scrollTo(0, 0);
   });
   apDuongDan();
+  /* v761: link form đặt bánh Sales gửi từ Chat tư vấn khách (?f=<mã>): mở thẳng trang Thông tin
+     đơn hàng khi máy chủ đã trả bánh, tên, số, sổ địa chỉ để điền sẵn. */
+  const maForm = new URLSearchParams(location.search).get('f');
+  if (maForm && !laXemThu(window)) kho.napForm(maForm).then(() => nav('#/gio-hang', true));
   napNoiDung().then(() => {
     if (ND.diem_nhan) kho.capNhatDiemNhan(ND.diem_nhan);
     /* Link chia sẻ #/thiet-ke-rieng/<mã> mở trước khi nội dung về: chọn sẵn size sau khi có tác phẩm. */

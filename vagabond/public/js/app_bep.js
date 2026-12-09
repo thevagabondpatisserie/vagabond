@@ -87407,6 +87407,8 @@ function htkCss() {
     '.hk-tdx{background:#F1F7FF;border-radius:14px;margin:0 16px 12px;padding:12px 14px;font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}',
     '.hk-tdl{color:var(--ui-loi,#c0392b);font-size:13px;line-height:1.45;padding:0 16px 8px}',
     '.hk-soan .viec.v6{grid-template-columns:repeat(3,1fr)}',
+    '.hk-soan .viec.v7{grid-template-columns:repeat(4,1fr)}',
+    '.hk-soan .viec.v7 .chip{padding:0 4px;white-space:nowrap}',
     '.hk-soan .viec .chip.goi{border-color:var(--ui-xong,#12804a);color:var(--ui-xong,#12804a)}',
     '@media (max-width:420px){.hk-soan .viec .chip svg{display:none}}',
     '@media (max-width:400px){.hk-th{grid-template-columns:100px 1fr auto}.hk-pheu .h span{flex-basis:96px}}'
@@ -87772,13 +87774,15 @@ function htkVeSoan(el, ht, o) {
     ' kể từ tin cuối của khách. Gọi điện' + (x.sdt ? ' số ' + h(x.sdt) : '') + ' hoặc nhắn Zalo cho khách.</div>';
   else if (!m.cua_so.mien_phi && x.kenh === 'zalo') nhac = '<div class="nhac">Quá 48 giờ từ tin cuối của khách: tin Zalo từ giờ có tính phí.</div>';
   var dg = m.danh_gia || {}, xung = m.xung || 'anh/chị';
-  soan.innerHTML = nhac + '<div class="viec v6">' +
+  soan.innerHTML = nhac + '<div class="viec v7">' +
     '<button class="chip" data-v="mau">' + htkIc('book-open', 16) + 'Câu mẫu</button>' +
     '<button class="chip" data-v="mon">' + htkIc('cake', 16) + 'Gửi món</button>' +
     '<button class="chip" data-v="don">' + htkIc('shopping-cart', 16) + 'Lên đơn</button>' +
+    /* v761: Gửi form đặt bánh để khách tự điền (link riêng, khách gửi là đơn lên luôn). */
+    '<button class="chip" data-v="form" aria-label="Gửi form đặt bánh cho khách tự điền">' + htkIc('clipboard-list', 16) + 'Gửi form</button>' +
     '<button class="chip" data-v="qr">' + htkIc('scan', 16) + 'Gửi QR</button>' +
-    /* v757: Mời đánh giá Google (Sales bấm; viền xanh khi khách vừa khen) và chip Gọi khách anh/chị. */
-    '<button class="chip' + (dg.goi_y ? ' goi' : '') + '" data-v="dg" aria-label="Mời đánh giá Google' + (dg.goi_y ? ', khách vừa khen' : '') + '">' + htkIc('star', 16) + (dg.goi_y ? 'Mời đánh giá' : 'Đánh giá') + '</button>' +
+    /* v757: Mời đánh giá Google (Sales bấm; viền xanh khi khách vừa khen) và chip Gọi khách anh/chị.  v761: nhãn luôn "Đánh giá" để hàng 7 chip không xuống dòng; viền xanh vẫn báo khách vừa khen. */
+    '<button class="chip' + (dg.goi_y ? ' goi' : '') + '" data-v="dg" aria-label="Mời đánh giá Google' + (dg.goi_y ? ', khách vừa khen' : '') + '">' + htkIc('star', 16) + 'Đánh giá' + '</button>' +
     '<button class="chip" data-v="xung" aria-label="Gọi khách là ' + h(xung) + '">' + htkIc('user', 16) + 'Gọi: ' + h(xung.charAt(0).toUpperCase() + xung.slice(1)) + '</button></div>' +
     '<div class="hk-sua" style="display:none"><span>Đang sửa câu trợ lý soạn</span><button class="hk-nb d" data-bosua style="min-height:36px">Bỏ sửa</button></div>' +
     '<div class="o"><textarea rows="1" placeholder="' + (mo ? 'Nhập tin nhắn' : 'Không nhắn được lúc này') + '" aria-label="Nội dung tin nhắn"' + (mo ? '' : ' disabled') + '></textarea>' +
@@ -87798,6 +87802,7 @@ function htkVeSoan(el, ht, o) {
       if (v === 'mon') return htkGuiMon(ta);
       if (v === 'don') return o.khach(1);
       if (v === 'qr') return htkGuiQrNhanh(el, ht, o);
+      if (v === 'form') return htkGuiForm(el, ht, o, mo);
       if (v === 'dg') return htkMoiDanhGia(el, ht, o);
       if (v === 'xung') return htkChonXung(el, ht, o);
     };
@@ -87821,6 +87826,22 @@ function htkChonXung(el, ht, o) {
       toast('Từ giờ gọi khách là ' + r.xung + '.');
     } catch (e) { toast(htkLoi(e), 5000); }
   });
+}
+
+/* v761 Gửi form đặt bánh: khách nhận link riêng mở trang đặt bánh đã điền sẵn bánh trong thẻ Tạo đơn,
+   tên, số và sổ địa chỉ; khách gửi là đơn lên luôn (anh Việt chọn 09/12), hiện trong thẻ Tạo đơn. */
+async function htkGuiForm(el, ht, o, mo) {
+  if (!mo) { toast('Không nhắn được lúc này nên chưa gửi được form.', 4000); return; }
+  var ok = await confirmSheet('Gửi form đặt bánh', 'Khách nhận link riêng mở trang đặt bánh, đã điền sẵn bánh trong thẻ Tạo đơn, tên, số điện thoại và sổ địa chỉ của khách. ' +
+    'Khách chọn địa chỉ, ngày giờ rồi bấm Gửi đơn là đơn lên luôn, hiện trong thẻ Tạo đơn.\nLink dùng một lần; gửi form mới thì link cũ hết dùng.', 'Gửi form');
+  if (!ok) return;
+  var khoa = htkKhoa();
+  try {
+    var r = await api('vagabond.form_khach.tao_form', { ht: ht, khoa_gui: khoa });
+    var m = /(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec((r && r.het_han) || '');
+    toast(m ? 'Đã gửi form. Link dùng được tới ' + m[4] + ':' + m[5] + ' ngày ' + m[3] + '/' + m[2] + '.' : 'Đã gửi form cho khách.', 5000);
+    if (el.isConnected && el.hkHt === ht && !(o.con && !o.con())) await htkNapLai(el, ht, o);
+  } catch (e) { toast(htkLoi(e), 6000); }
 }
 
 /* v757 Mời đánh giá Google: tin riêng, Sales bấm khi khách đã vui lòng (anh Việt 09/12: không gắn vào
@@ -88954,6 +88975,7 @@ function htkVeCaiDat(el, c) {
     '<div class="hk-o"><label>Đến</label><input type="time" data-o="gio_den" value="' + h(c.gio_den) + '"' + (sua ? '' : ' disabled') + '></div></div>' +
     '<div class="hk-nh" style="padding-top:4px">Ngoài giờ này trợ lý gửi Câu hẹn ngoài giờ (mục bên dưới).</div></div>';
   html += htkTinTdHtml(c, sua);
+  html += htkFormCdHtml(c, sua);
   html += '<div class="sec">Trợ lý học từ đâu</div><div class="card">' +
     '<div class="hk-kv"><span>Bảng giá, món đang bán trong hệ thống</span>' + htkTt('xa', 'Tự lấy') + '</div>' +
     '<div class="hk-kv"><span>Sổ tay Sales (bên dưới)</span>' + htkTt(c.so_tay ? 'xa' : 'va', c.so_tay ? 'Đã có' : 'Chưa có') + '</div>' +
@@ -88972,6 +88994,7 @@ function htkVeCaiDat(el, c) {
       b.onclick = function () { var i = c.tu_dong_kenh.indexOf(b.dataset.tudong); if (i >= 0) c.tu_dong_kenh.splice(i, 1); else c.tu_dong_kenh.push(b.dataset.tudong); htkVeCaiDat(el, htkGiuO(el, c)); };
     });
     htkTinTdGan(el, c);
+    htkFormCdGan(el, c);
     htkKetNoiGan(el, c);
     htkNhapDcGan(el);
     var dk = el.querySelector('[data-dktrang]');
@@ -88989,7 +89012,8 @@ function htkVeCaiDat(el, c) {
       var b = this; b.disabled = true;
       try {
         var r = await api(HTK_M + 'luu_cai_dat', { du_lieu: JSON.stringify({ tro_ly_bat: c.tro_ly_bat, che_do: c.che_do, quan_trong: c.quan_trong, tu_dong_kenh: c.tu_dong_kenh,
-          gio_tu: c.gio_tu, gio_den: c.gio_den, so_tay: c.so_tay, tin_tu_dong: htkTinTdGoi(c), link_danh_gia: c.link_danh_gia || [] }) });
+          gio_tu: c.gio_tu, gio_den: c.gio_den, so_tay: c.so_tay, tin_tu_dong: htkTinTdGoi(c), link_danh_gia: c.link_danh_gia || [],
+          form_khach: htkFormCdGoi(c) }) });
         /* Công tắc, khoá ở mục Kết nối kênh lưu bằng nút riêng: chưa lưu thì giữ trên màn và nhắc. */
         var kn = c.ket_noi, doi = kn && kn.sua && htkKnDoi(el, kn);
         if (doi && r.ket_noi) { r.ket_noi.bat = kn.bat; r.ket_noi.len_don_erp = kn.len_don_erp; r.ket_noi.kenh = kn.kenh; r.ket_noi.nhap = kn.nhap; r.ket_noi.doi = 1; }
@@ -89144,6 +89168,47 @@ function htkTinTdGan(el, c) {
   });
 }
 
+/* v761 mục Form đặt bánh gửi khách: tiêu đề, lời dặn, hạn link, ô Hiện hay Ẩn. Ngày giờ, địa chỉ,
+   lời chúc luôn có (thiếu thì không giao, bếp không viết bánh được) nên không có công tắc. */
+function htkFormCdHtml(c, sua) {
+  var f = c.form_khach;
+  if (!f) return '';
+  var tat = sua ? '' : ' disabled';
+  return '<div class="sec">Form đặt bánh gửi khách</div><div class="card">' +
+    '<div class="hk-nh" style="padding-top:12px">Sales bấm Gửi form trên hội thoại: khách nhận link riêng mở trang đặt bánh đã điền sẵn bánh trong thẻ Tạo đơn, tên, số và sổ địa chỉ. Khách gửi là đơn lên luôn.</div>' +
+    '<div class="hk-o"><label>Tiêu đề trên form</label><input data-fk="tieu_de" maxlength="80" value="' + h(f.tieu_de) + '"' + tat + '></div>' +
+    '<div class="hk-o"><label>Lời dặn khách, hiện dưới tiêu đề (để trống là không hiện)</label><textarea rows="3" data-fk="loi_dan" maxlength="300"' + tat + '>' + h(f.loi_dan) + '</textarea></div>' +
+    '<div class="hk-o"><label>Link dùng được trong</label></div><div class="hk-wrap" style="padding-top:0" role="radiogroup" aria-label="Link dùng được trong">' + (f.han_ds || []).map(function (x) {
+      var on = f.han_gio === x.gio;
+      return '<button class="chip' + (on ? ' on' : '') + '" role="radio" aria-checked="' + on + '" data-fkhan="' + x.gio + '"' + tat + '>' + h(x.ten) + '</button>';
+    }).join('') + '</div>' +
+    '<div class="hk-o"><label>Ô trên form</label></div>' + (f.o_ds || []).map(function (x) {
+      var v = (f.o || {})[x.ma] || 'hien';
+      return '<div class="hk-g"><div class="g"><b>' + h(x.ten) + '</b><span>' + h(x.giai_thich) + '</span></div><div style="display:flex;gap:6px;flex:none">' +
+        ['hien', 'an'].map(function (k) {
+          return '<button class="chip' + (v === k ? ' on' : '') + '" aria-pressed="' + (v === k) + '" data-fko="' + h(x.ma) + '" data-fkv="' + k + '"' + tat + '>' + (k === 'hien' ? 'Hiện' : 'Ẩn') + '</button>';
+        }).join('') + '</div></div>';
+    }).join('') +
+    '<div class="hk-nh" style="padding-top:8px">Bánh, tên, số điện thoại, ngày giờ nhận và địa chỉ luôn có trên form. Lời chúc luôn hiện vì bếp cần để viết bánh. ' +
+    'Gửi form mới cho cùng khách thì link cũ hết dùng.</div></div>';
+}
+
+function htkFormCdGan(el, c) {
+  var f = c.form_khach;
+  if (!f) return;
+  el.querySelectorAll('[data-fkhan]').forEach(function (b) {
+    b.onclick = function () { htkGiuO(el, c); f.han_gio = Number(b.dataset.fkhan); htkVeCaiDat(el, c); };
+  });
+  el.querySelectorAll('[data-fko]').forEach(function (b) {
+    b.onclick = function () { htkGiuO(el, c); f.o = f.o || {}; f.o[b.dataset.fko] = b.dataset.fkv; htkVeCaiDat(el, c); };
+  });
+}
+
+function htkFormCdGoi(c) {
+  var f = c.form_khach;
+  return f ? { tieu_de: f.tieu_de, loi_dan: f.loi_dan, han_gio: f.han_gio, o: f.o || {} } : undefined;
+}
+
 /* Gói gửi máy chủ: {mã: {bat, chu}}. Tin Sales bấm không có công tắc. */
 function htkTinTdGoi(c) {
   var r = {};
@@ -89204,6 +89269,7 @@ function htkSuaTinTd(el, c, ma) {
 
 function htkGiuO(el, c) {
   el.querySelectorAll('[data-o]').forEach(function (i) { c[i.dataset.o] = i.value; });
+  if (c.form_khach) el.querySelectorAll('[data-fk]').forEach(function (i) { c.form_khach[i.dataset.fk] = i.value; });
   if (c.ket_noi) htkKnGiu(el, c.ket_noi); /* khoá đang gõ ở mục Kết nối kênh */
   return c;
 }

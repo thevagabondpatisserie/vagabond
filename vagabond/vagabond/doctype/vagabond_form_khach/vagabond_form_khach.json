@@ -1,0 +1,146 @@
+{
+ "actions": [],
+ "creation": "2026-12-09 16:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "module": "Vagabond",
+ "name": "Vagabond Form Khach",
+ "modified": "2026-12-09 16:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "autoname": "FKH-.#####",
+ "description": "Form đặt bánh Sales gửi khách từ Chat tư vấn khách. Khách mở link riêng (hạn 24 giờ, dùng một lần), chọn bánh, địa chỉ, ngày giờ rồi gửi; đơn đi đúng đường đơn web.",
+ "permissions": [
+  {
+   "role": "Sales User",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Sales Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "VGB - Quản lý cửa hàng",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "links": [],
+ "track_changes": 0,
+ "field_order": [
+  "hoi_thoai",
+  "khach",
+  "sales",
+  "trang_thai",
+  "het_han",
+  "cb1",
+  "ma_bam",
+  "mo_luc",
+  "gui_luc",
+  "don_web",
+  "nhap",
+  "sb1",
+  "du_lieu"
+ ],
+ "fields": [
+  {
+   "fieldname": "hoi_thoai",
+   "fieldtype": "Link",
+   "label": "Hội thoại",
+   "options": "Vagabond Hoi Thoai",
+   "reqd": 1,
+   "search_index": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "khach",
+   "fieldtype": "Link",
+   "label": "Khách hàng",
+   "options": "Customer"
+  },
+  {
+   "fieldname": "sales",
+   "fieldtype": "Link",
+   "label": "Sales gửi",
+   "options": "User",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "options": "Chờ khách điền\nĐã gửi\nĐã huỷ",
+   "default": "Chờ khách điền",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "het_han",
+   "fieldtype": "Datetime",
+   "label": "Hết hạn lúc",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "ma_bam",
+   "fieldtype": "Data",
+   "label": "Mã băm của link",
+   "unique": 1,
+   "read_only": 1,
+   "description": "Chỉ lưu mã băm, không lưu link khách mở."
+  },
+  {
+   "fieldname": "mo_luc",
+   "fieldtype": "Datetime",
+   "label": "Khách mở lần đầu lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "gui_luc",
+   "fieldtype": "Datetime",
+   "label": "Khách gửi lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "don_web",
+   "fieldtype": "Link",
+   "label": "Đơn web",
+   "options": "Vagabond Don Web",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nhap",
+   "fieldtype": "Link",
+   "label": "Đơn của chat",
+   "options": "Vagabond Don Hop Thu",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb1",
+   "fieldtype": "Section Break",
+   "label": "Dữ liệu điền sẵn"
+  },
+  {
+   "fieldname": "du_lieu",
+   "fieldtype": "Long Text",
+   "label": "Dữ liệu điền sẵn",
+   "read_only": 1
+  }
+ ]
+}
