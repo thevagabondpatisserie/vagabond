@@ -1371,3 +1371,5 @@ for _dt_in, _ham_in in (("Vagabond Mua Vu", "vagabond.indexnow.khi_doi_mua"), ("
 # v727 (Felix 07/12/2026): mỗi phút hỏi GreenSM chuyến đơn giao của quầy còn tài xế
 # không; huỷ thì báo quầy ngay. Không có chuyến đang chạy thì dừng sau một câu đếm.
 scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vagabond.don_quay.soat_tai_xe")
+# v757 Chat tư vấn khách: đơn đã trả đủ tiền (sao kê hay phiếu thu) thì hội thoại rời giai đoạn Thanh toán.
+scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.hop_thu_don.quet_tien_chat")
