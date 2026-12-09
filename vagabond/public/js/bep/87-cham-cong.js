@@ -267,13 +267,20 @@ async function ccBam(e) {
   if (!e.target.closest('[data-cccham]')) return;
   if (ccDang && Date.now() - ccDang < 120000) return;
   if (kq.chan) { toast(kq.chan, 5000); return; }
-  if (ccConViec(kq)) {
-    toast(kq.viec.cau_chan || 'Còn việc của ca chưa xong.', 6000);
-    var the = document.querySelector('[data-ccthe-viec]');
-    if (the) try { the.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (x) { }
-    return;
-  }
   ccDang = Date.now();
+  if (ccConViec(kq)) {
+    /* Codex #690: việc chung có thể vừa được người khác bấm Đã xong ở máy khác: đọc lại trước khi chặn. */
+    try { kq = ccKq = await api('vagabond.cham_cong.cua_toi', { tb: ccMaTb() }); ccVe(); }
+    catch (er0) { ccDang = 0; toast(errMsg(er0), 5000); return; }
+    if (ccConViec(kq)) {
+      ccDang = 0;
+      toast(kq.viec.cau_chan || 'Còn việc của ca chưa xong.', 6000);
+      var the = document.querySelector('[data-ccthe-viec]');
+      if (the) try { the.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (x) { }
+      return;
+    }
+    if (kq.chan) { ccDang = 0; toast(kq.chan, 5000); return; }
+  }
   try {
     var ts = { tb: ccMaTb(), ten_tb: String(navigator.userAgent || '').slice(0, 140) };
     /* v720: mở máy ảnh trước, ngay trong lượt bấm; lấy vị trí sau khi đã có ảnh. */

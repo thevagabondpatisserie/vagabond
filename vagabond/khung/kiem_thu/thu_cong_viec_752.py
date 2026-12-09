@@ -245,6 +245,16 @@ def _nguoi_chiu():
 	xong = _v(name="x1", nhom="ca:FT", ngay="2026-12-08", diem="d1", cach="chung", trang_thai=cv.XONG, nv_xong="NV-B",
 		luc_xong="2026-12-08 22:00:00")
 	la("việc người Bếp bấm xong: quản lý Quầy không thấy", cv.diem_thang([xong], {"x1": ["NV-A", "NV-B"]}, bg, 8, trong), {})
+	# Codex #690 vòng 4: việc chung chép bộ phận của dòng đầu (Quầy); quản lý Bếp vẫn thấy việc vì có
+	# thành viên Bếp, và điểm người Bếp bấm xong vẫn vào báo cáo của quản lý Bếp.
+	bep = lambda r: r.get("bo_phan") == "BP Bếp"
+	quay = lambda r: r.get("bo_phan") == "BP Quầy"
+	dung("quản lý Bếp thấy việc chung có thành viên Bếp", cv.trong_pham_vi_viec(chung, None, [a, b], {}, bep))
+	dung("quản lý Quầy thấy (bộ phận trên việc)", cv.trong_pham_vi_viec(chung, None, [a, b], {}, quay))
+	dung("không có thành viên Bếp thì quản lý Bếp không thấy", not cv.trong_pham_vi_viec(chung, None, [a], {}, bep))
+	dung("việc riêng của người Quầy: quản lý Bếp không thấy", not cv.trong_pham_vi_viec(rieng, None, [a, b], {}, bep))
+	la("điểm người Bếp bấm xong vào báo cáo quản lý Bếp", sorted(cv.diem_thang([xong], {"x1": ["NV-A", "NV-B"]}, bg, 8,
+		{("NV-B", "2026-12-08", "d1")})), ["NV-B"])
 
 
 @ca("v752 Codex #690: hai ca nối tiếp: nút Ra ca nói cả ca sau, thẻ việc hiện đủ việc của cả hai ca")

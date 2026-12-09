@@ -33,6 +33,19 @@ def _cv_ca():
 	return cv.lay_cai_dat({"cai_dat": {"chan_ra": 1, "bao_khong": 0}, "quy_tac": [q], "mau": []})
 
 
+def _gui(ngay, bp, ma):
+	"""Gửi lịch qua hàm thật nhưng chỉ trên các dòng lịch do ca tạo (Codex #690: gui_lich đọc cả
+	tuần của bộ phận, dòng Nháp thật không gán điểm làm cũng bị chuyển Đã gửi)."""
+	goc = cc.dong_lich
+	with patch.object(cc, "dong_lich", lambda loc, chi_ma=None: goc(loc, list(ma))):
+		return cc.gui_lich(ngay, "d-kt", bp)
+
+
+def _nhap_that(ma):
+	"""Số dòng lịch Nháp thật (ngoài các dòng của ca) để chứng minh ca không đổi lịch thật."""
+	return frappe.db.count(cc.DT_LICH, {"trang_thai": cc.NHAP, "name": ["not in", list(ma) or [""]]})
+
+
 def _viec(lich):
 	ds = frappe.get_all(cv.DT, filters={"lich_ca": ["in", lich]}, fields=["name", "ma_viec", "trang_thai"], limit_page_length=0)
 	for v in ds:
@@ -57,7 +70,9 @@ def _chan_ra():
 			patch.object(cc, "quan_ly_cua", lambda *a, **k: (True, set(), set())), patch.object(cv, "cai_dat", lambda: cvc):
 		a = cc._xep_them(nay, "sang-kt", nv[0], "d-kt")["ma"]
 		nen._DA_TAO.append((cc.DT_LICH, a))
-		cc.gui_lich(nay, "d-kt", bp)
+		nhap = _nhap_that([a])
+		la("gửi đúng một dòng lịch của ca", _gui(nay, bp, [a])["so"], 1)
+		la("lịch Nháp thật giữ nguyên", _nhap_that([a]), nhap)
 		r = cc._cham(ho, dy, cd, tb, None, None, None, "Máy thử", bay_gio="%s 06:05:00" % nay)
 		la("vào ca", r["loai"], "Vào ca")
 		dong = cc.dong_lich({"name": a})
@@ -119,8 +134,10 @@ def _diem():
 		a = cc._xep_them(nay, "sang-kt", nv[0], "d-kt")["ma"]
 		b = cc._xep_them(mai, "sang-kt", nv[0], "d-kt")["ma"]
 		nen._DA_TAO += [(cc.DT_LICH, a), (cc.DT_LICH, b)]
-		cc.gui_lich(nay, "d-kt", bp)
-		cc.gui_lich(mai, "d-kt", bp)
+		nhap = _nhap_that([a, b])
+		_gui(nay, bp, [a, b])
+		_gui(mai, bp, [a, b])
+		la("lịch Nháp thật giữ nguyên", _nhap_that([a, b]), nhap)
 		cv.dam_bao(cc.dong_lich({"name": ["in", [a, b]]}), cvc)
 		v = _viec([a])
 		mp4 = b"\x00\x00\x00\x18ftypmp42" + b"\x00" * 64

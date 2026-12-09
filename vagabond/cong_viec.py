@@ -901,6 +901,33 @@ def _trong(v, pv):
 	return _cc()._trong_pham_vi({"bo_phan": v.get("bo_phan"), "diem": v.get("diem")}, pv)
 
 
+def trong_pham_vi_viec(v, pv, dong, chuc_vu_cua, trong_dong):
+	"""THUẦN: việc v có trong phạm vi người xem không. Việc riêng: theo bộ phận, điểm chép trên việc.
+	Việc chung (Codex #690): bộ phận trên việc chỉ là của dòng lịch đầu tiên, nên xét thêm mọi dòng
+	lịch thành viên của nhóm (dong: dòng Đã gửi cùng ngày, điểm; trong_dong(r): dòng r trong phạm vi)."""
+	if trong_dong({"bo_phan": v.get("bo_phan"), "diem": v.get("diem")}):
+		return True
+	if v.get("cach") != "chung":
+		return False
+	return any(trong_dong(r) for r in dong if la_thanh_vien(v, r, (chuc_vu_cua or {}).get(r.get("nhan_vien")) or ""))
+
+
+def _loc_pham_vi(ds, pv, chi_lich=None):
+	"""Các việc trong phạm vi pv; việc chung xét theo dòng lịch thành viên (một nguồn cho danh sách,
+	chi tiết, tệp, chấm điểm, điểm tháng)."""
+	cc = _cc()
+	if pv[0]:
+		return list(ds)
+	can = [v for v in ds if v.get("cach") == "chung" and not _trong(v, pv)]
+	dong, cv = [], {}
+	if can:
+		dong = cc.dong_lich({"ngay": ["in", sorted({_ngay(v["ngay"]) for v in can})], "diem": ["in", sorted({v.get("diem") or "" for v in can})],
+			"trang_thai": cc.DA_GUI}, chi_lich)
+		cv = _chuc_vu_cua({r.nhan_vien for r in dong})
+	tr = lambda r: cc._trong_pham_vi(r, pv)
+	return [v for v in ds if trong_pham_vi_viec(v, pv, [r for r in dong if str(_ngay(r.ngay)) == str(_ngay(v["ngay"]))], cv, tr)]
+
+
 def _dam_bao_khoang(tu, den, pv, chi_ma=None):
 	"""Dựng việc cho các dòng lịch Đã gửi trong khoảng (chỉ tới hôm nay), trong phạm vi người xem."""
 	cc = _cc()
@@ -972,8 +999,8 @@ def danh_sach(ngay=None, diem=None, tt=None, chi_lich=None):
 	loc = {"ngay": ["between", [tu, den]]}
 	if chi is not None:
 		loc["lich_ca"] = ["in", list(chi) or [""]]
-	ds = [v for v in frappe.get_all(DT, filters=loc, fields=F_VIEC, order_by="ngay desc, han_den asc, name asc", limit_page_length=0)
-		if _trong(v, pv)]
+	ds = _loc_pham_vi(frappe.get_all(DT, filters=loc, fields=F_VIEC, order_by="ngay desc, han_den asc, name asc", limit_page_length=0),
+		pv, chi)
 	tv, _trong_nv = _thanh_vien(ds, chi)
 	dong = [_cho_man_ql(v, bg, tv) for v in ds]
 	cd = cc._cd()
@@ -994,7 +1021,7 @@ def chi_tiet(ma=None):
 	cc = _cc()
 	pv = _pham_vi()
 	v = frappe.db.get_value(DT, ma, F_VIEC, as_dict=True)
-	if not v or not _trong(v, pv):
+	if not v or not _loc_pham_vi([v], pv):
 		frappe.throw("Không tìm thấy việc hoặc việc ngoài phạm vi của bạn.", frappe.PermissionError)
 	bg = cc._bay_gio()
 	tv, _trong_nv = _thanh_vien([v])
@@ -1022,7 +1049,7 @@ def xem_tep(ma=None):
 	if not v or not v.tep:
 		frappe.throw("Việc này không có ảnh hay video.")
 	hs = _hs()
-	if not ((hs and _dong_cua_toi_cho(v, hs)) or (_cc().la_quan_ly() and _trong(v, _cc().quan_ly_cua()))):
+	if not ((hs and _dong_cua_toi_cho(v, hs)) or (_cc().la_quan_ly() and _loc_pham_vi([v], _cc().quan_ly_cua()))):
 		frappe.throw("Bạn không xem được tệp này.", frappe.PermissionError)
 	f = frappe.get_doc("File", {"file_url": v.tep})
 	import base64
@@ -1039,7 +1066,7 @@ def cham_diem(ma=None, diem=None, nhan_xet=None, xet=None):
 	k = _khoa(ma)
 	try:
 		v = frappe._dict(_doc_khoa(ma))
-		if not _trong(v, pv):
+		if not _loc_pham_vi([v], pv):
 			frappe.throw("Việc ngoài phạm vi của bạn.", frappe.PermissionError)
 		hs = cc.toi()
 		if hs and v.nv_xong and hs.nhan_vien == v.nv_xong and not cc.la_ke_toan_gd():
@@ -1082,7 +1109,7 @@ def lam_diem_thang(thang, bo_phan=None, pv=None, chi_lich=None, bay_gio=None):
 	loc = {"ngay": ["between", [tu, den]]}
 	if chi_lich is not None:
 		loc["lich_ca"] = ["in", list(chi_lich) or [""]]
-	ds = [v for v in frappe.get_all(DT, filters=loc, fields=F_VIEC, limit_page_length=0) if _trong(v, pv)]
+	ds = _loc_pham_vi(frappe.get_all(DT, filters=loc, fields=F_VIEC, limit_page_length=0), pv, chi_lich)
 	tv, trong = _thanh_vien(ds, chi_lich, pv)
 	cv = cai_dat()
 	tong = diem_thang(ds, tv, bg, cv["cai_dat"]["muc_dat"], trong)

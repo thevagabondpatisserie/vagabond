@@ -67,13 +67,35 @@ ca('còn việc chặn: nút Ra ca xám, ghi "Còn 1 việc", chip đỏ và câ
   dung('2/3 xong', html.indexOf('2/3 xong') >= 0);
 });
 
-ca('bấm nút Ra ca khi còn việc: không gọi máy chủ chấm, báo câu chặn', function () {
+var cho = [];
+function caHua(ten, ham) {
+  cho.push(Promise.resolve().then(ham).then(function () { ket.dat++; console.log('  DAT   ' + ten); },
+    function (e) { ket.hong++; console.log('  HONG  ' + ten + '\n        ' + e.message); }));
+}
+function bamCham(g) { return g.ccBam({ target: { closest: function (s) { return s === '[data-cccham]' ? {} : null; } } }); }
+
+caHua('bấm nút Ra ca khi còn việc: đọc lại máy chủ, vẫn còn việc thì không chấm, báo câu chặn', function () {
   var g = moi(), goi = [];
-  g.api = function (m) { goi.push(m); return Promise.resolve({}); };
+  g.api = function (m) { goi.push(m); return Promise.resolve(m === 'vagabond.cham_cong.cua_toi' ? ccKq(BA) : {}); };
   g.ccKq = ccKq(BA);
-  g.ccBam({ target: { closest: function (s) { return s === '[data-cccham]' ? {} : null; } } });
-  dung('không gọi cham: ' + goi.join(','), goi.indexOf('vagabond.cham_cong.cham') < 0);
-  dung('báo câu chặn', g.ra.toast[0] === BA.cau_chan);
+  return bamCham(g).then(function () {
+    dung('đọc lại trước khi chặn: ' + goi.join(','), goi[0] === 'vagabond.cham_cong.cua_toi');
+    dung('không gọi cham: ' + goi.join(','), goi.indexOf('vagabond.cham_cong.cham') < 0);
+    dung('báo câu chặn', g.ra.toast[0] === BA.cau_chan);
+    dung('nhả khoá bấm', !g.ccDang);
+  });
+});
+
+caHua('Codex #690: việc chung vừa được người khác xong ở máy khác: đọc lại thấy hết việc thì chấm Ra ca luôn, không bắt mở lại màn', function () {
+  var g = moi(), goi = [], moiKq = ccKq(Object.assign({}, BA, { con_chan: 0, cau_chan: '' }));
+  moiKq.kiem = 'wifi';
+  g.api = function (m) { goi.push(m); return Promise.resolve(m === 'vagabond.cham_cong.cua_toi' ? moiKq : { loai: 'Ra ca', luc: '22:00' }); };
+  g.ccBienNhan = function () { return 'Đã Ra ca'; };
+  g.ccKq = ccKq(BA);
+  return bamCham(g).then(function () {
+    dung('đọc lại rồi chấm: ' + goi.join(','), goi.join(',') === 'vagabond.cham_cong.cua_toi,vagabond.cham_cong.cham');
+    dung('không báo chặn: ' + g.ra.toast.join('|'), g.ra.toast.indexOf(BA.cau_chan) < 0);
+  });
 });
 
 ca('việc Không làm được không chặn (1A): hết việc chưa làm thì nút Ra ca màu cam, chip xanh đủ việc', function () {
@@ -177,5 +199,7 @@ ca('Codex #690: chưa tới giờ thì hộp nói giờ bắt đầu, chỉ còn
   dung('chưa tới giờ chỉ còn Không làm được: ' + k, k.join() === 'khong');
 });
 
-console.log('\n' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');
-process.exit(ket.hong ? 1 : 0);
+Promise.all(cho).then(function () {
+  console.log('\n' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');
+  process.exit(ket.hong ? 1 : 0);
+});
