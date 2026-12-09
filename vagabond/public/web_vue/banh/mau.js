@@ -192,6 +192,13 @@ export const MAU = `
     <b id="co-title"><span>{{ t('dat_banh_74ed5c7f8','Thông tin đơn hàng') }}</span></b>
   </div></div>
   <div class="wrap" style="padding-bottom:140px" v-if="gioMo || S.guiXong">
+    <!-- v761: form đặt bánh Sales gửi từ Chat tư vấn khách: tiêu đề, lời dặn, hạn link Sales chỉnh ở Cài đặt trợ lý. -->
+    <div v-if="S.FORM" class="form-dau" id="formDau" :class="{loi: !!S.FORM.loi}" role="status">
+      <b v-if="S.FORM.dangTai">{{ t('form_dang_mo','Đang mở form đặt bánh...') }}</b>
+      <template v-else-if="S.FORM.loi && S.FORM.khoa"><b>{{ S.FORM.loi }}</b></template>
+      <template v-else-if="S.FORM.loi"><b>{{ S.FORM.loi }}</b><p v-if="!S.FORM.ok">{{ t('form_van_dat','Quý khách vẫn đặt được như đơn web thường ở bên dưới.') }}</p></template>
+      <template v-else><b>{{ S.FORM.tieu_de }}</b><p v-if="S.FORM.loi_dan">{{ S.FORM.loi_dan }}</p><small v-if="kho.hanForm.value">{{ t('form_han','Link dùng được tới {luc}.', {luc: kho.hanForm.value}) }}</small></template>
+    </div>
 
     <div class="sec"><span class="n">01</span><h2><span>{{ t('dat_banh_f257f0ff4','Giỏ bánh') }}</span></h2><i class="rule"></i></div>
     <ul class="cart" id="cartList">
@@ -358,6 +365,7 @@ export const MAU = `
       </div>
     </div>
 
+    <template v-if="!kho.anForm('nguoi_nhan')">
     <div class="sec"><span class="n">07</span><h2><span>{{ t('dat_banh_449171c11','Người nhận') }}</span></h2><i class="rule"></i></div>
     <!-- v681 (BẢN 2 mục 2.4): chọn MỘT người nhận (nút tròn); Bánh tặng là ô vuông riêng. -->
     <div class="nhan-nho" id="nn-nhan">{{ t('nn_ai_nhan','AI NHẬN BÁNH') }}</div>
@@ -374,7 +382,9 @@ export const MAU = `
     <div class="nhan-nho">{{ t('nn_gui_tang','GỬI TẶNG') }}</div>
     <button class="chk" id="c-gift" :class="{on: S.CO.gift}" role="checkbox" :aria-checked="S.CO.gift ? 'true' : 'false'" @click="tgl('gift')"><span class="bx">{{ S.CO.gift ? '✓' : '' }}</span>
       <span class="tx"><span>{{ t('dat_banh_6f5611da8','Bánh tặng, không gửi kèm hoá đơn') }}</span><small><span>{{ t('dat_banh_c5e99412b','Bếp sẽ bỏ hoá đơn ra khỏi hộp') }}</span></small></span></button>
+    </template>
 
+    <template v-if="!kho.anForm('ghi_chu')">
     <div class="sec"><span class="n">08</span><h2><span>{{ t('gc_tieu_de','Ghi chú cho bếp và người giao') }}</span></h2><i class="rule"></i></div>
     <!-- v681 (BẢN 2 mục 2.5): viên chọn nhanh chạy theo MÃ, nhãn sửa ở trình biên tập. -->
     <div class="nhan-nho">{{ t('gc_chon_nhanh','CHỌN NHANH, CHỌN NHIỀU CŨNG ĐƯỢC') }}</div>
@@ -383,7 +393,9 @@ export const MAU = `
       <div class="gc-gio-ds" role="radiogroup" aria-labelledby="gcGioNhan"><button v-for="g in kho.gioTreChon.value" :key="g" type="button" role="radio" class="gc-gio-nut" :class="{on: S.CO.gcGio === g}" :aria-checked="S.CO.gcGio === g ? 'true' : 'false'" @click="kho.chonGioTre(g)">{{ g }}</button></div></div>
     <p class="gc-bao" role="status" v-if="S.goi.gcGio">{{ S.goi.gcGio }}</p>
     <div class="fld"><label for="f-note"><span>{{ S.CO.gc.includes('di_ung') ? t('gc_khac_di_ung','GHI RÕ DỊ ỨNG VÀ GHI CHÚ KHÁC (BẮT BUỘC)') : t('gc_khac','GHI CHÚ KHÁC (KHÔNG BẮT BUỘC)') }}</span></label><textarea id="f-note" :placeholder="S.CO.gc.includes('di_ung') ? t('gc_goi_di_ung','Ghi rõ dị ứng với gì…') : t('gc_goi_khac','Yêu cầu khác cho bếp hoặc người giao...')" v-model="S.f.note"></textarea></div>
+    </template>
 
+    <template v-if="!kho.anForm('hoa_don')">
     <div class="sec"><span class="n">09</span><h2><span>{{ t('dat_banh_05ecd1510','Hoá đơn') }}</span></h2><i class="rule"></i></div>
     <button class="chk" id="c-vat" :class="{on: S.CO.vat}" role="checkbox" :aria-checked="S.CO.vat ? 'true' : 'false'" @click="tgl('vat')" :aria-expanded="S.CO.vat ? 'true' : 'false'" aria-controls="vatBlock"><span class="bx">{{ S.CO.vat ? '✓' : '' }}</span>
       <span class="tx"><span>{{ t('dat_banh_2b9cdf192','Xuất hoá đơn cho công ty') }}</span><small><span>{{ t('dat_banh_2f21d2762','Điền mã số thuế, hệ thống tự lấy tên và địa chỉ công ty') }}</span></small></span></button>
@@ -399,6 +411,7 @@ export const MAU = `
       <div class="fld"><label><span>{{ t('dat_banh_8f0343ae6','Địa chỉ trên hoá đơn') }}</span></label><input id="f-caddr" :placeholder="t('dat_banh_e22f738f9','Tự điền sau khi tra mã số thuế')" v-model="S.f.caddr"></div>
       <div class="hint"><span>{{ t('dat_banh_f10e63e4f','Tên và địa chỉ lấy từ dữ liệu của Cục Thuế. Quý khách sửa lại được nếu công ty vừa đổi thông tin.') }}</span></div>
     </div>
+    </template>
 
     <div class="sec"><span class="n">10</span><h2><span>{{ t('dat_banh_9d5a6614c','Thanh toán') }}</span></h2><i class="rule"></i></div>
     <!-- v681 (BẢN 2 mục 2.7): mỗi cách trả một dòng: biểu tượng, tên, logo, nút tròn. Logo là tệp trong repo (logo-tt/), thay tệp là xong. -->
@@ -444,7 +457,7 @@ export const MAU = `
       <span class="tx"><span>{{ t('uu_dai_nhan_tin','Tôi muốn nhận tin món mới và ưu đãi dịp lễ của The Vagabond Pâtisserie qua Zalo hoặc gọi điện. Tôi đổi ý lúc nào cũng được.') }}</span><small>{{ t('uu_dai_khong_bat_buoc','Không bắt buộc, không tích vẫn đặt bánh bình thường.') }}</small></span></button>
 
     <div class="cta">
-      <button class="btn" id="btnSend" style="width:100%" v-show="!S.guiXong || S.dangGui" :disabled="S.dangGui" :style="{opacity: S.dangGui ? .55 : 1, pointerEvents: S.dangGui ? 'none' : 'auto'}" @click="guiDon()">{{ S.dangGui ? t('dat_banh_848d6282f','Đang gửi đơn...') : t('dat_banh_df2154067','Gửi yêu cầu đặt bánh') }}</button>
+      <button class="btn" id="btnSend" style="width:100%" v-show="!S.guiXong || S.dangGui" :disabled="S.dangGui" :style="{opacity: S.dangGui ? .55 : 1, pointerEvents: S.dangGui ? 'none' : 'auto'}" @click="guiDon()">{{ S.dangGui ? t('dat_banh_848d6282f','Đang gửi đơn...') : (kho.dangForm() ? t('form_nut_gui','Gửi đơn') : t('dat_banh_df2154067','Gửi yêu cầu đặt bánh')) }}</button>
       <div id="sendHint" style="margin-top:12px;font-size:13px;line-height:1.6"><dong-chu v-if="S.goi.gui" :phan="S.goi.gui"/></div>
       <div class="noi-dung-dat-xong" data-vgb-vi-tri="dat_xong" v-if="S.guiXong && !S.dangGui"><khoi-noi-dung vi-tri="dat_xong"/></div>
     </div>

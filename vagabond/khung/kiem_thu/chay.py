@@ -241,6 +241,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tien_chat_757,
 	# v759 Sổ địa chỉ giữ địa chỉ trợ lý điền (anh Việt 09/12/2026).
 	thu_so_dia_chi_759,
+	# v761 form đặt bánh gửi khách tự điền từ Chat tư vấn khách (anh Việt chọn 09/12/2026).
+	thu_form_khach_761,
 	thu_tang_qua_v714,
 	thu_tim_cai_dat_721,
 	thu_diem_ban_631,
