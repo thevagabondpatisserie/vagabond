@@ -1,4 +1,4 @@
-/* v765 (anh Việt duyệt 09/12/2026, chọn hai nút): nút Gửi món của Chat tư vấn khách. Chạy THẬT
+/* v766 (anh Việt duyệt 09/12/2026, chọn hai nút): nút Gửi món của Chat tư vấn khách. Chạy THẬT
  * htkVeSoan, htkGuiMon, htkXemTruocMon và htkVeDaiTin của 97-hop-thu.js trên DOM giả (dom_gia.js),
  * API giả, không mạng. Mỗi khoá in true khi đúng.
  *
@@ -10,7 +10,7 @@
  *   5. Hết giờ nhắn: không mở sheet, báo lý do.
  *   6. Khung chat vẽ tin Thẻ món thành thẻ có ảnh kèm số thẻ; tin Thẻ món lỗi vẽ như tin thường.
  *
- *   node gui_mon_765.js [đường 97-hop-thu.js]
+ *   node gui_mon_766.js [đường 97-hop-thu.js]
  */
 'use strict';
 var fs = require('fs');

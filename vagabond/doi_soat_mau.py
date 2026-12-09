@@ -1948,6 +1948,133 @@ def doc_the_shinhan_bang(tep, mau):
 	return kq
 
 
+# ============================================================ BEFOOD
+
+# v765 (chị Dung 09/12/2026): beFood không gửi báo cáo qua email; kế toán tải
+# tay tệp "Báo cáo kinh doanh" (beFood_<...>_BaoCaoKinhDoanh_<từ>_<đến>.xlsx)
+# tải từ trang quản lý cửa hàng beFood. Ô tiền là chữ số đồng nguyên
+# ("165000"), ô khấu trừ ở phần tổng ghi "- 0". Một tệp có thể gồm nhiều cửa
+# hàng; điểm bán nhận theo chữ trong tên cửa hàng (không chép mã cửa hàng thật).
+BEFOOD_DIEM = {"tran cao van": "TCV"}
+
+_BEFOOD = dict(ngay=["thoi gian dat hang"], cua_hang=["id cua hang"], ten_ch=["ten cua hang"],
+	ma=["ma don hang"], trang_thai=["trang thai don hang"], niem_yet=["gia tri don hang theo gia niem yet"],
+	truoc_km=["gia tri don hang (truoc km)"], km=["km tu nguoi ban"], sau_km=["gia tri don hang sau km"],
+	phi_dv=["phi dv tmdt"], vat=["thue vat"], pit=["thue pit"], nhan=["thu nhap tam tinh"])
+# Cột có thể vắng ở bản xuất khác; có thì phải đọc được, khác 0 thì vào phép kiểm.
+_BEFOOD_PHU = dict(dong_tai_tro="dong tai tro", thuc_day="phi thuc day hien thi", bepoint="tai tro bepoint")
+
+
+def diem_befood(ten_cua_hang):
+	"""THUẦN. Điểm bán của một cửa hàng beFood theo tên, hoặc "" khi chưa rõ."""
+	s = chuan(ten_cua_hang)
+	thay = {d for chu_, d in BEFOOD_DIEM.items() if chu_ in s}
+	return thay.pop() if len(thay) == 1 else ""
+
+
+def nhan_befood(tep):
+	for t in _trang_luoi(tep):
+		if tim_tieu_de(t["o"], _BEFOOD, 60)[0] is not None:
+			return "befood"
+	return None
+
+
+def _befood_tong(o, r0):
+	"""Phần "Chi tiết doanh thu" phía trên bảng đơn: {nhãn chuẩn: [ô]}."""
+	ra = {}
+	for h in o[:r0]:
+		k = chuan(o_tai(h, 0))
+		if k and k not in ra:
+			ra[k] = list(h[1:])
+	return ra
+
+
+def doc_befood(tep, mau):
+	"""beFood: bảng "Chi tiết đơn hàng", mỗi dòng một đơn.
+
+	Tiền hàng = Giá trị đơn hàng sau KM (khách trả cho món, sau khuyến mại người
+	bán). Giảm giá = giá niêm yết trừ giá trị sau KM, để tiền so với bill
+	(khop.tien_so_sanh) là giá niêm yết; bill ghi giá đã giảm hay ghi thực nhận
+	vẫn khớp theo các cách so phụ của sàn. Phí = tiền hàng trừ thu nhập tạm
+	tính; phải bằng Phí DV TMĐT + VAT + PIT + phí thúc đẩy hiển thị (lệch quá
+	1 đồng là lỗi dòng, không đoán). Đơn không thành công thu nhập 0 thì bỏ qua;
+	khác 0 là lỗi dòng. Tổng kiểm là dòng "Đơn thành công" phần trên."""
+	o = next(t["o"] for t in _trang_luoi(tep) if tim_tieu_de(t["o"], _BEFOOD, 60)[0] is not None)
+	r0, cot = tim_tieu_de(o, _BEFOOD, 60)
+	tieu_de = [chuan(v) for v in o[r0]]
+	phu = {k: next((c for c, v in enumerate(tieu_de) if v == ten), None) for k, ten in _BEFOOD_PHU.items()}
+	kq = ket_qua(mau, "ban", "beFood", "BEFOOD")
+	tong = _befood_tong(o, r0)
+	ky = " ".join(chu(v) for v in (tong.get("thoi gian") or []))
+	m = re.search(r"(\d{4}-\d{2}-\d{2})\s*(?:đến|den|-)\s*(\d{4}-\d{2}-\d{2})", ky)
+	if m:
+		kq["tu_ngay"], kq["den_ngay"] = ngay(m.group(1), "Thời gian"), ngay(m.group(2), "Thời gian")
+	bo_qua = 0
+	for r in range(r0 + 1, len(o)):
+		h = o[r]
+		if dong_trong(h):
+			continue
+		try:
+			ma = chu(o_tai(h, cot["ma"]))
+			if not ma:
+				raise LoiDong("Thiếu Mã đơn hàng.")
+			tt = chuan(o_tai(h, cot["trang_thai"]))
+			nhan = tien_dong_shopee(o_tai(h, cot["nhan"]), "Thu nhập tạm tính", cho_rong=True)
+			if tt != "thanh cong":
+				if nhan:
+					raise LoiDong("Đơn trạng thái %s mà có thu nhập; chưa có mẫu, giữ để xem." % chu(o_tai(h, cot["trang_thai"])))
+				bo_qua += 1
+				continue
+			ng, gio = ngay_gio(o_tai(h, cot["ngay"]), "Thời gian đặt hàng")
+			niem_yet = tien_dong_shopee(o_tai(h, cot["niem_yet"]), "Giá trị đơn hàng theo giá niêm yết")
+			truoc = tien_dong_shopee(o_tai(h, cot["truoc_km"]), "Giá trị đơn hàng (Trước KM)")
+			km = tien_dong_shopee(o_tai(h, cot["km"]), "KM từ người bán", cho_rong=True)
+			sau = tien_dong_shopee(o_tai(h, cot["sau_km"]), "Giá trị đơn hàng sau KM")
+			phi_dv = tien_dong_shopee(o_tai(h, cot["phi_dv"]), "Phí DV TMĐT", cho_rong=True)
+			vat = tien_dong_shopee(o_tai(h, cot["vat"]), "Thuế VAT", cho_rong=True)
+			pit = tien_dong_shopee(o_tai(h, cot["pit"]), "Thuế PIT", cho_rong=True)
+			them = {k: tien_dong_shopee(o_tai(h, c), "Cột phụ", cho_rong=True) if c is not None else 0 for k, c in phu.items()}
+			if min(niem_yet, truoc, km, sau, phi_dv, vat, pit, *them.values()) < 0 or nhan > sau:
+				raise LoiDong("Dòng có số âm hoặc thu nhập lớn hơn giá trị sau KM; chưa có mẫu hoàn/điều chỉnh, giữ để xem.")
+			if sau not in (truoc - km, truoc - km - them["dong_tai_tro"]) or niem_yet < sau:
+				raise LoiDong("Giá trị trước KM trừ KM từ người bán khác giá trị sau KM; kiểm dòng gốc.")
+			phi = sau - nhan
+			if abs(phi - (phi_dv + vat + pit + them["thuc_day"])) > 1:
+				raise LoiDong("Giá trị sau KM trừ các khoản phí, thuế khác thu nhập tạm tính quá 1 đồng; kiểm dòng gốc.")
+			ten_ch = chu(o_tai(h, cot["ten_ch"]))
+			kq["dong"].append(dong_moi(
+				ma_su_kien=ma, merchant=chu(o_tai(h, cot["cua_hang"])), diem_ban=diem_befood(ten_ch), ngay=ng, gio=gio,
+				loai="ban", ma_don=ma, ma_tham_chieu=ma, tien_hang=sau, giam_gia=niem_yet - sau, phi=phi,
+				thuc_nhan=nhan, thue=vat + pit, mo_ta="beFood"))
+		except LoiDong as e:
+			them_loi(kq, r + 1, e, h)
+	if bo_qua:
+		kq["canh_bao"].append("Bỏ qua %s đơn không thành công (thu nhập 0)." % bo_qua)
+	thanh_cong = tong.get("don thanh cong")
+	if thanh_cong is None:
+		kq["loi"].append("Không thấy dòng 'Đơn thành công' trong phần Chi tiết doanh thu của beFood.")
+	else:
+		try:
+			# Cột của phần tổng: Tổng số đơn, giá niêm yết, giá trị đơn, KM, sau KM, phí, thu nhập.
+			v = (thanh_cong + [None] * 7)[:7]
+			kiem_tong(kq, dict(so_dong=int(tien_dong_shopee(v[0], "Tổng số đơn")),
+				tien_hang=tien_dong_shopee(v[4], "Giá trị đơn hàng sau khuyến mại"),
+				thuc_nhan=tien_dong_shopee(v[6], "Thu nhập")), truong=("tien_hang", "thuc_nhan"))
+		except LoiDong as e:
+			kq["loi"].append("Dòng 'Đơn thành công' đọc lỗi: %s" % e)
+	for nhan_, ten in (("khoan cong them", "Khoản cộng thêm"), ("khoan can tru", "Khoản cấn trừ"),
+			("thue vat", "Thuế VAT"), ("thue pit", "Thuế PIT")):
+		o_ = next((x for x in tong.get(nhan_) or [] if not rong(x)), None)
+		try:
+			so = tien_dong_shopee(o_, ten, cho_rong=True)
+		except LoiDong as e:
+			kq["loi"].append("Dòng '%s' đọc lỗi: %s" % (ten, e))
+			continue
+		if so:
+			kq["loi"].append("Tệp beFood có %s %s đồng ở phần tổng; máy chưa có mẫu cho khoản này, kế toán kiểm tay." % (ten, _so_vn(abs(so))))
+	return khep_ky(kq)
+
+
 # ============================================================ BẢNG MẪU
 
 MAU = [
@@ -1958,6 +2085,7 @@ MAU = [
 	("shopeefood", nhan_shopee, doc_shopee, "ShopeeFood", "ban"),
 	("greensm_ngon", nhan_greensm, doc_greensm, "Xanh SM Ngon", "ban"),
 	("grabfood", nhan_grab, doc_grab, "GrabFood", "ban"),
+	("befood", nhan_befood, doc_befood, "beFood", "ban"),
 	("be", nhan_be, doc_be, "Be for Business", "chuyen"),
 	("grab_business", nhan_grab_business, doc_grab_business, "Grab for Business", "chuyen"),
 	("xanh_taxi", nhan_xanh_taxi, doc_xanh_taxi, "Xanh SM doanh nghiệp", "chuyen"),
@@ -1971,7 +2099,7 @@ TEN_MAU = {
 	"payoo_the": "Payoo thẻ", "payoo_qr": "Payoo QR", "onepay_ngay": "OnePay tạm ứng ngày",
 	"onepay_thang": "OnePay chi tiết tháng", "onepay_bbds": "OnePay biên bản tháng",
 	"shinhan_ngay": "Shinhan POS ngày", "shinhan_thang": "Shinhan POS tháng", "shopeefood": "ShopeeFood",
-	"greensm_ngon": "Xanh SM Ngon", "grabfood": "GrabFood", "be": "Be for Business",
+	"greensm_ngon": "Xanh SM Ngon", "grabfood": "GrabFood", "befood": "beFood", "be": "Be for Business",
 	"grab_business": "Grab for Business", "grab_business_cu": "Grab for Business (kiểu cũ)",
 	"xanh_taxi": "Xanh SM doanh nghiệp", "the_shinhan": "Thẻ tín dụng Shinhan", "the_shinhan_bang": "Thẻ tín dụng Shinhan (bảng gõ tay)",
 }

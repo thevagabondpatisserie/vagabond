@@ -1,9 +1,9 @@
-/* v765 Gửi món dạng thẻ có ảnh của Chat tư vấn khách: chụp bằng ĐÚNG app_bep.js với máy chủ giả.
+/* v766 Gửi món dạng thẻ có ảnh của Chat tư vấn khách: chụp bằng ĐÚNG app_bep.js với máy chủ giả.
  * Dùng lại dữ liệu bịa của kich_ban_729_hop_thu.cjs, thêm lời trả mon_de_gui và một tin Thẻ món đã gửi.
  * Ảnh món là ảnh trong repo (web_order), không lấy dữ liệu từ site thật.
  *
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_765_gui_mon.cjs --che-do bat \
- *     --khung 390x844 --ra /tmp/anh765
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_766_gui_mon.cjs --che-do bat \
+ *     --khung 390x844 --ra /tmp/anh766
  */
 'use strict';
 var fs = require('fs');

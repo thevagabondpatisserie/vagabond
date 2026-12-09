@@ -151,6 +151,9 @@ def _ma_khop(kieu, ma_nguon, ma_hd):
 		return len(sb) >= 4 and sa.endswith(sb)
 	if kieu == "greensm":
 		return _so(b.replace("XSM-", "")) == _so(a) and _so(a) != "" or b.replace("XSM-", "") == a
+	if kieu == "befood":
+		# v765: thu ngân gõ đủ 8 số mã đơn beFood (pt_thanh_toan.MAC_DINH).
+		return _so(a) != "" and _so(a) == _so(b)
 	if kieu == "payoo":
 		return a == b or (len(b) >= 4 and a.endswith(b))
 	if kieu == "shinhan":
@@ -209,12 +212,12 @@ def so_don_pancake(ma_don=None, ghi_chu=None):
 	return m.group(1).lstrip("0") if m and m.group(1).strip("0") else ""
 
 
-KIEU_THEO_MAU = {"grabfood": "grab", "shopeefood": "shopee", "greensm_ngon": "greensm",
+KIEU_THEO_MAU = {"grabfood": "grab", "shopeefood": "shopee", "greensm_ngon": "greensm", "befood": "befood",
 	"payoo_the": "payoo", "payoo_qr": "payoo", "shinhan_ngay": "shinhan", "shinhan_thang": "shinhan",
 	"onepay_ngay": "onepay", "onepay_thang": "onepay"}
 
 # Số ngày lệch tối đa giữa ngày trên báo cáo vendor và ngày hoá đơn.
-LECH_NGAY = {"grab": 0, "shopee": 0, "greensm": 0, "payoo": 1, "shinhan": 1, "onepay": 3}
+LECH_NGAY = {"grab": 0, "shopee": 0, "greensm": 0, "befood": 0, "payoo": 1, "shinhan": 1, "onepay": 3}
 # v655: nối THEO MÃ được nới khoảng ngày (có mã thì không sợ nhầm). OnePay:
 # khách trả trước, đơn nhận vài ngày tới vài tuần sau mới có hoá đơn.
 LECH_NGAY_MA = {"onepay": 45}
@@ -237,12 +240,13 @@ def ma_rieng_cua_dong(kieu, d):
 def tien_so_sanh(kieu, dong):
 	"""Tiền trên hoá đơn tương ứng với dòng vendor: sàn thì trị giá trước
 	khuyến mại quán chịu (hoá đơn ghi giá menu), cổng thẻ thì số quẹt."""
-	if kieu in ("grab", "shopee", "greensm"):
+	if kieu in SAN:
 		return dong["tien_hang"] + dong["giam_gia"]
 	return dong["tien_hang"]
 
 
-SAN = ("grab", "shopee", "greensm")
+# v765: beFood là sàn như ShopeeFood (bill ghi giá menu, giá đã giảm hoặc thực nhận).
+SAN = ("grab", "shopee", "greensm", "befood")
 
 
 def cung_tien(kieu, d, u):
@@ -429,6 +433,8 @@ MAU_TIEN_VE = {
 	"grabfood": r"^grab tt",
 	"shopeefood": r"shopeefood thanh toan",
 	"greensm_ngon": r"xanh ?sm|gsm|green ?sm",
+	# v765: "<mã> beFood thanh toan ky 05112026 06112026".
+	"befood": r"befood",
 	"shinhan": r"",
 }
 
@@ -457,10 +463,18 @@ def _ngay_iso(y, m, d):
 		return None
 
 
+# v765 (Codex #701): nội dung CÓ ghi kỳ nhưng ngày không tồn tại hay khoảng đảo
+# là dấu sai, khác với nội dung không ghi kỳ. Bộ đọc kỳ trả KY_SAI; thuoc_ky coi
+# giao dịch đó không thuộc báo cáo nào (không tự nhận, không đoán).
+KY_SAI = "ky_sai"
+
+
 def _ky_shopee(nd):
 	r = re.search(r"thanh toan tu dong\s+(\d{1,2})[ ./-]+(\d{1,2})[ ./-]+(\d{4})", nd)
-	n = r and _ngay_iso(r.group(3), r.group(2), r.group(1))
-	return (n, n) if n else None
+	if not r:
+		return None
+	n = _ngay_iso(r.group(3), r.group(2), r.group(1))
+	return (n, n) if n else KY_SAI
 
 
 def _ky_payoo(nd):
@@ -468,13 +482,15 @@ def _ky_payoo(nd):
 	if r:
 		den = _ngay_iso(r.group(5), r.group(4), r.group(3))
 		if not den:
-			return None
+			return KY_SAI
 		y = int(r.group(5)) - (1 if int(r.group(2)) > int(r.group(4)) else 0)
 		tu = _ngay_iso(y, r.group(2), r.group(1))
-		return (tu, den) if tu and tu <= den else None
+		return (tu, den) if tu and tu <= den else KY_SAI
 	r = re.search(r"ngay\s*(\d{1,2})[./](\d{1,2})[./](\d{4})", nd)
-	n = r and _ngay_iso(r.group(3), r.group(2), r.group(1))
-	return (n, n) if n else None
+	if not r:
+		return None
+	n = _ngay_iso(r.group(3), r.group(2), r.group(1))
+	return (n, n) if n else KY_SAI
 
 
 # Một kỳ OnePay dài nhất (cuối tuần, nghỉ lễ) khi nội dung bị cắt mất phần "den".
@@ -488,14 +504,26 @@ def _ky_onepay(nd):
 		return None
 	tu = _ngay_iso(r.group(4), r.group(3), r.group(2))
 	if not tu:
-		return None
+		return KY_SAI
 	den = _ngay_iso(r.group(8), r.group(7), r.group(6)) if r.group(5) else None
+	if r.group(5) and not den:
+		return KY_SAI
 	if not den:
 		den = date.fromordinal(date.fromisoformat(tu).toordinal() + ONEPAY_KY_TOI_DA).isoformat()
-	return (tu, den) if tu <= den else None
+	return (tu, den) if tu <= den else KY_SAI
 
 
-KY_NOI_DUNG = {"shopeefood": _ky_shopee, "payoo": _ky_payoo, "onepay": _ky_onepay}
+def _ky_befood(nd):
+	"""v765: "befood thanh toan ky 05112026 06112026" (ngày liền tám số, từ rồi đến)."""
+	r = re.search(r"befood thanh toan ky\s+(\d{2})(\d{2})(\d{4})(?:\s+(\d{2})(\d{2})(\d{4}))?", nd)
+	if not r:
+		return None
+	tu = _ngay_iso(r.group(3), r.group(2), r.group(1))
+	den = _ngay_iso(r.group(6), r.group(5), r.group(4)) if r.group(4) else tu
+	return (tu, den) if tu and den and tu <= den else KY_SAI
+
+
+KY_NOI_DUNG = {"shopeefood": _ky_shopee, "payoo": _ky_payoo, "onepay": _ky_onepay, "befood": _ky_befood}
 
 # Cửa hàng GrabFood: tài khoản nguồn "GRABFOOD:<mã cửa hàng>" và chữ tên cửa
 # hàng có thể hiện trong nội dung chuyển khoản (đã bỏ dấu, chữ thường).
@@ -510,10 +538,21 @@ def _bo_dau(s):
 	return re.sub(r"\s+", " ", "".join(c for c in s if unicodedata.category(c) != "Mn"))
 
 
-def khoang_ky_noi_dung(mau, mo_ta):
-	"""(từ, đến) của kỳ ghi trong nội dung chuyển khoản, hoặc None. THUẦN."""
+def _ky_doc(mau, mo_ta):
+	"""(từ, đến), KY_SAI hoặc None. THUẦN, một chỗ gọi bộ đọc kỳ."""
 	f = KY_NOI_DUNG.get(nhom_tien_ve(mau))
 	return f(_bo_dau(mo_ta)) if f else None
+
+
+def khoang_ky_noi_dung(mau, mo_ta):
+	"""(từ, đến) của kỳ ghi trong nội dung chuyển khoản, hoặc None (kể cả kỳ sai). THUẦN."""
+	k = _ky_doc(mau, mo_ta)
+	return None if k == KY_SAI else k
+
+
+def ky_sai_noi_dung(mau, mo_ta):
+	"""v765: nội dung có ghi kỳ mà ngày không tồn tại hay khoảng đảo. THUẦN."""
+	return _ky_doc(mau, mo_ta) == KY_SAI
 
 
 def ngay_ky_noi_dung(mau, mo_ta):
@@ -551,6 +590,9 @@ def thuoc_ky(mau, mo_ta, ky=None, ma_chuyen="", tai_khoan=""):
 		cua_ta = str(tai_khoan or "").split(":", 1)[-1]
 		if ch and cua_ta in GRAB_CUA_HANG and ch != cua_ta:
 			return False
+	if ky_sai_noi_dung(mau, mo_ta):
+		# v765 (Codex #701): kỳ ghi sai thì không phải "không ghi kỳ"; không tự nhận.
+		return False
 	k = khoang_ky_noi_dung(mau, mo_ta)
 	if not k or not (ky and ky[0] and ky[1]):
 		return None
@@ -836,7 +878,7 @@ TT_BILL_CAN_XU_LY = (TT_BILL_LECH, TT_BILL_SAI_MA, TT_BILL_KHONG_CO)
 # ngày là phủ mọi điểm. Đối tác còn lại gửi theo từng cửa hàng.
 KIEU_PHU_MOI_DIEM = ("payoo", "shinhan")
 TEN_KIEU = {"payoo": "Thẻ Payoo", "shinhan": "Thẻ Shinhan POS", "grab": "GrabFood", "shopee": "ShopeeFood",
-	"greensm": "Xanh SM Ngon"}
+	"greensm": "Xanh SM Ngon", "befood": "beFood"}
 
 
 def _cong_ngay(d, n):

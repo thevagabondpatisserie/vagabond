@@ -176,6 +176,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_doi_soat_tep,
 	thu_doi_soat_mau_579,
 	thu_doi_soat_khop_579,
+	thu_doi_soat_befood_765,
 	thu_doi_soat_thu_641,
 	thu_zalo_phat_hanh_585,
 	thu_kho_quyen_585,
@@ -244,7 +245,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v761 form đặt bánh gửi khách tự điền từ Chat tư vấn khách (anh Việt chọn 09/12/2026).
 	thu_form_khach_761,
 	# v764 Gửi món dạng thẻ có ảnh, hai nút Xem và đặt trên web, Đặt qua tin nhắn (anh Việt duyệt 09/12/2026).
-	thu_gui_mon_765,
+	thu_gui_mon_766,
 	thu_tang_qua_v714,
 	thu_tim_cai_dat_721,
 	thu_diem_ban_631,

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v765: nút Gửi món của Chat tư vấn khách gửi thẻ có ảnh (anh Việt duyệt 09/12/2026, chọn hai nút).
+"""v766: nút Gửi món của Chat tư vấn khách gửi thẻ có ảnh (anh Việt duyệt 09/12/2026, chọn hai nút).
 
 Sales tick một hoặc nhiều món, xem trước, gửi. Mỗi thẻ: ảnh, tên, giá, hai dòng mô tả, nút
 "Xem và đặt trên web" và "Đặt qua tin nhắn". Ca chốt:
@@ -10,7 +10,7 @@ Sales tick một hoặc nhiều món, xem trước, gửi. Mỗi thẻ: ảnh, t
   - cửa gui_mon: kiểm quyền, kiểm lại mã món ở cửa ghi, mỗi tin một khoá riêng, lỗi giữa chừng báo
     đã gửi mấy tin và bấm lại giữ đúng khoá;
   - gui_trong_khoa ghi loại Thẻ món và dữ liệu thẻ, gửi đúng thân tin của kênh;
-  - màn hình chạy thật trong node (hanh_vi/gui_mon_765.js).
+  - màn hình chạy thật trong node (hanh_vi/gui_mon_766.js).
 
 Mọi tên món, giá, đường link, mã trong ca là dữ liệu giả.
 """
@@ -37,7 +37,7 @@ def _nut(msg):
 	return msg["attachment"]["payload"]["elements"]
 
 
-@ca("v765 Messenger: câu kèm rồi MỘT băng chuyền, mỗi thẻ tiêu đề tên giá, mô tả, ảnh, hai nút; món không ảnh thì thẻ không ảnh")
+@ca("v766 Messenger: câu kèm rồi MỘT băng chuyền, mỗi thẻ tiêu đề tên giá, mô tả, ảnh, hai nút; món không ảnh thì thẻ không ảnh")
 def _messenger():
 	g = t.goi_the_mon("facebook", [M1, M2], "Dạ tiệm gửi chị 2 món ạ.")
 	la("hai tin: chữ rồi thẻ", [x["loai"] for x in g], ["Chữ", "Thẻ món"])
@@ -61,7 +61,7 @@ def _messenger():
 	dung("Instagram: cùng khuôn, không có default_action", "default_action" not in ig[0] and len(ig[0]["buttons"]) == 2)
 
 
-@ca("v765 giới hạn chữ: tên dài thì cắt tên giữ giá, tiêu đề và mô tả tối đa 80 ký tự")
+@ca("v766 giới hạn chữ: tên dài thì cắt tên giữ giá, tiêu đề và mô tả tối đa 80 ký tự")
 def _gioi_han():
 	m = dict(M1, ten="Bánh " + "rất dài " * 20, mo_ta="Mô tả " + "dài " * 40)
 	g = t.goi_the_mon("facebook", [m], "")
@@ -72,7 +72,7 @@ def _gioi_han():
 	la("tiền", [t.chu_tien(x) for x in (0, 1000, 1234567, "x", None, 29999.6)], ["0 đ", "1.000 đ", "1.234.567 đ", "0 đ", "0 đ", "30.000 đ"])
 
 
-@ca("v765 Zalo: mỗi món một tin ảnh kèm chữ (không ảnh thì chữ), rồi một tin có nút web từng món và nút Đặt qua tin nhắn, tối đa 5 nút")
+@ca("v766 Zalo: mỗi món một tin ảnh kèm chữ (không ảnh thì chữ), rồi một tin có nút web từng món và nút Đặt qua tin nhắn, tối đa 5 nút")
 def _zalo():
 	g = t.goi_the_mon("zalo", [M1, M2], "Dạ tiệm gửi ạ.")
 	la("ba tin", [x["loai"] for x in g], ["Thẻ món", "Thẻ món", "Chữ"])
@@ -92,7 +92,7 @@ def _zalo():
 	la("không câu kèm: câu mặc định", g[-1]["msg"]["text"], "Dạ tiệm gửi 6 món ạ.")
 
 
-@ca("v765 WhatsApp: câu kèm, rồi mỗi món một tin ảnh có nút trả lời Đặt qua tin nhắn, link web trong thân tin")
+@ca("v766 WhatsApp: câu kèm, rồi mỗi món một tin ảnh có nút trả lời Đặt qua tin nhắn, link web trong thân tin")
 def _whatsapp():
 	g = t.goi_the_mon("whatsapp", [M1, M2], "Dạ tiệm gửi ạ.")
 	la("ba tin", [x["loai"] for x in g], ["Chữ", "Thẻ món", "Thẻ món"])
@@ -106,7 +106,7 @@ def _whatsapp():
 	la("kênh lạ: không gửi gì", t.goi_the_mon("tiktok", [M1], "x"), [])
 
 
-@ca("v765 chọn món: bỏ rỗng, bỏ trùng, giữ thứ tự; chưa chọn hay quá 10 món thì báo")
+@ca("v766 chọn món: bỏ rỗng, bỏ trùng, giữ thứ tự; chưa chọn hay quá 10 món thì báo")
 def _chon():
 	la("trùng, rỗng", t.chon_mon_hop_le(["M2", " M1 ", "", "M2", None]), (["M2", "M1"], ""))
 	la("một mã dạng chữ", t.chon_mon_hop_le("M1"), (["M1"], ""))
@@ -115,7 +115,7 @@ def _chon():
 	la("đúng 10", len(t.chon_mon_hop_le(["M%d" % i for i in range(10)])[0]), 10)
 
 
-@ca("v765 khách bấm Đặt qua tin nhắn: Messenger, Instagram (postback) và WhatsApp (nút trả lời) hiện tên món; nút khác giữ chữ nút")
+@ca("v766 khách bấm Đặt qua tin nhắn: Messenger, Instagram (postback) và WhatsApp (nút trả lời) hiện tên món; nút khác giữ chữ nút")
 def _bam_nut():
 	for vat, kenh in (("page", "facebook"), ("instagram", "instagram")):
 		goi = {"object": vat, "entry": [{"id": "TRANG", "messaging": [{"sender": {"id": "KH"}, "recipient": {"id": "TRANG"}, "timestamp": 1,
@@ -132,7 +132,7 @@ def _bam_nut():
 	la("WhatsApp danh sách: chữ mục", t.doc_whatsapp(wa)[0]["noi_dung"], "Mục A")
 
 
-@ca("v765 tin vọng băng chuyền của Trang: chữ khớp đúng dòng đã gửi, loại Thẻ món; ảnh vọng thường không đổi")
+@ca("v766 tin vọng băng chuyền của Trang: chữ khớp đúng dòng đã gửi, loại Thẻ món; ảnh vọng thường không đổi")
 def _vong():
 	g = t.goi_the_mon("facebook", [M1, M2], "")[0]
 	goi = {"object": "page", "entry": [{"id": "TRANG", "messaging": [{"sender": {"id": "TRANG"}, "recipient": {"id": "KH"}, "timestamp": 1,
@@ -184,7 +184,7 @@ def _gui_mon(mon, kenh="facebook", hong=None, chu_kem="Dạ tiệm gửi ạ.", 
 	return kq, ghi
 
 
-@ca("v765 cửa gui_mon: kiểm quyền, kiểm lại mã món, mỗi tin một khoá riêng theo thứ tự; lỗi giữa chừng báo đã gửi mấy tin")
+@ca("v766 cửa gui_mon: kiểm quyền, kiểm lại mã món, mỗi tin một khoá riêng theo thứ tự; lỗi giữa chừng báo đã gửi mấy tin")
 def _cua():
 	kq, g = _gui_mon(json.dumps(["M1", "M2"]))
 	la("kết quả", kq, {"ok": 1, "so_tin": 2, "so_mon": 2})
@@ -248,7 +248,7 @@ def _gui_trong_khoa(kenh, goi):
 
 
 
-@ca("v765 Codex #702: câu kèm đã tới, thẻ lỗi, Sales xoá câu kèm rồi gửi lại: thẻ vẫn có khoá riêng, không bị coi là đã gửi")
+@ca("v766 Codex #702: câu kèm đã tới, thẻ lỗi, Sales xoá câu kèm rồi gửi lại: thẻ vẫn có khoá riêng, không bị coi là đã gửi")
 def _xoa_cau_kem_gui_lai():
 	for kenh in ("facebook", "instagram", "whatsapp", "zalo"):
 		kq1, g1 = _gui_mon(["M1", "M2"], kenh=kenh, hong=1, chu_kem="Dạ tiệm gửi ạ.")
@@ -260,7 +260,7 @@ def _xoa_cau_kem_gui_lai():
 			bool(chua) and all(k in the2 and k not in g1["da_toi"] for k in chua))
 		dung(kenh + ": thẻ lần sau không dùng khoá của câu kèm đã tới", not (set(the2) & {x[3] for x in g1["gui"] if x[4] == "Chữ"}))
 
-@ca("v765 gui_trong_khoa: tin thẻ ghi loại Thẻ món, dữ liệu thẻ, gửi đúng thân tin của kênh; tin chữ như cũ")
+@ca("v766 gui_trong_khoa: tin thẻ ghi loại Thẻ món, dữ liệu thẻ, gửi đúng thân tin của kênh; tin chữ như cũ")
 def _ghi():
 	g = t.goi_the_mon("facebook", [M1], "")[0]
 	d, msg, kq = _gui_trong_khoa("facebook", g)
@@ -295,7 +295,7 @@ def _gui_kenh(kenh, msg):
 	return ma, ghi.get("than")
 
 
-@ca("v765 _gui_kenh: có thân tin của kênh thì gửi đúng thân đó, không có thì gửi chữ như cũ (cả bốn kênh)")
+@ca("v766 _gui_kenh: có thân tin của kênh thì gửi đúng thân đó, không có thì gửi chữ như cũ (cả bốn kênh)")
 def _kenh():
 	for kenh in ("facebook", "instagram"):
 		msg = t.goi_the_mon(kenh, [M1], "")[0]["msg"]
@@ -311,9 +311,9 @@ def _kenh():
 	la("whatsapp chữ", _gui_kenh("whatsapp", None)[1]["text"], {"body": "Chào"})
 
 
-@ca("v765 màn Gửi món chạy thật trong node: tick nhiều món, xem trước, gửi đúng mã và khoá, thẻ hiện lại trong khung chat")
+@ca("v766 màn Gửi món chạy thật trong node: tick nhiều món, xem trước, gửi đúng mã và khoá, thẻ hiện lại trong khung chat")
 def _man():
-	tep = os.path.join(os.path.dirname(__file__), "hanh_vi", "gui_mon_765.js")
+	tep = os.path.join(os.path.dirname(__file__), "hanh_vi", "gui_mon_766.js")
 	r = subprocess.run(["node", tep], capture_output=True, text=True, timeout=60)
 	dung("node chạy được: " + (r.stderr or "")[-300:], r.returncode == 0)
 	if r.returncode != 0:
