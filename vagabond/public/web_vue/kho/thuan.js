@@ -736,3 +736,47 @@ export const SL_MA_TOI_DA = 20;
 export function maVuotSl(gio, tran = SL_MA_TOI_DA) {
   return hangGui(gio || [], null).filter(h => h.quantity > tran).map(h => h.variation_id);
 }
+/* v756 (anh Việt duyệt 09/12/2026, Loan Anh báo "chỉ chọn được tới 22/12"): trang Thông
+   tin đơn hàng hiện ngày nhận thành LỊCH THÁNG thay hàng cuộn ngang, để khách thấy hết
+   ngày nhận được trong một màn. Phép thuần: xếp các ngày của lịch (ngay: [{i, on, off,
+   best}], i là số ngày tính từ hôm nay `moc`) vào lưới tháng, tuần bắt đầu Thứ 2.
+   Mỗi tháng có ngày của lịch thì có một khối; chỉ giữ các tuần có ít nhất một ngày
+   của lịch. Ô ngoài lịch là {d, ngoai: true}. Ô của lịch giữ nguyên thứ tự i, nên ngày
+   thứ k của lịch luôn là nút .day thứ k trong khối (các ca DOM bấm theo thứ tự đó).
+   nhan(iso) trả chữ nhỏ dưới số ngày ('' khi không có). */
+export function lichThang(ngay, moc, nhan) {
+  const goc = moc ? new Date(moc) : new Date();
+  goc.setHours(0, 0, 0, 0);
+  const theoIso = new Map();
+  (ngay || []).forEach(x => {
+    const d = new Date(goc); d.setDate(goc.getDate() + (Number(x.i) || 0));
+    theoIso.set(isoNgay(d), {x, d});
+  });
+  const thang = [];
+  [...theoIso.values()].forEach(({d}) => {
+    const k = d.getFullYear() * 12 + d.getMonth();
+    if (!thang.includes(k)) thang.push(k);
+  });
+  thang.sort((a, b) => a - b);
+  return thang.map(k => {
+    const nam = Math.floor(k / 12), th = k % 12;
+    const dau = new Date(nam, th, 1);
+    const lech = (dau.getDay() + 6) % 7;
+    const soNgay = new Date(nam, th + 1, 0).getDate();
+    const o = [];
+    for (let j = 0; j < lech; j++) o.push({trong: true});
+    for (let d = 1; d <= soNgay; d++) {
+      const iso = isoNgay(new Date(nam, th, d));
+      const c = theoIso.get(iso);
+      const ghi = nhan ? (nhan(iso) || '') : '';
+      o.push(c ? {d, iso, i: c.x.i, on: !!c.x.on, off: !!c.x.off, ten: c.x.ten || '', ngay: c.x.ngay || '', ghi} : {d, iso, ngoai: true, ghi: ''});
+    }
+    while (o.length % 7) o.push({trong: true});
+    const tuan = [];
+    for (let j = 0; j < o.length; j += 7) {
+      const hang = o.slice(j, j + 7);
+      if (hang.some(c => c.i !== undefined)) tuan.push(hang);
+    }
+    return {nam, thang: th + 1, tuan};
+  });
+}

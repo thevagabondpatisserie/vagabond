@@ -10,6 +10,7 @@ import {createRenderer, nextTick} from '../../../public/web_vue/lib/vue.esm-brow
 import {taoKho} from '../../../public/web_vue/banh/kho-banh.js';
 import {MAU} from '../../../public/web_vue/banh/mau.js';
 import {t0} from '../../../public/web_vue/kho/thuan.js';
+import {RailCuon} from '../../../public/web_vue/banh/thanh-phan.js';
 
 let dat = 0, hong = 0;
 const loi = [];
@@ -51,7 +52,8 @@ const {createApp} = createRenderer({
 });
 const chu = n => (n == null ? '' : n.chu != null ? n.chu : (n.con || []).map(chu).join(''));
 function tim(n, dk, ra = []) { if (!n || !n.con) return ra; if (n.the && dk(n)) ra.push(n); n.con.forEach(x => tim(x, dk, ra)); return ra; }
-const DAU = MAU.indexOf('<div class="rail" id="rail">'), CUOI = MAU.indexOf('<div class="note" id="orderNote">');
+/* v757: hàng ngày tab Đặt bánh trước bọc trong rail-cuon (mũi tên, câu nhắc ngày cuối). */
+const DAU = MAU.indexOf('<rail-cuon id-rail="rail"'), CUOI = MAU.indexOf('<div class="note" id="orderNote">');
 dung('cắt được lịch tab Đặt bánh trước', DAU > 0 && CUOI > DAU);
 const LICH = MAU.slice(DAU, CUOI);
 
@@ -60,7 +62,7 @@ await ca('1. Tab Đặt bánh trước: lịch bắt đầu từ Ngày mai 12/11
   const k = taoKho(mt);
   k.S.tab = 'order';
   const goc = nut('goc');
-  createApp({template: '<div>' + LICH + '</div>', setup: () => ({S: k.S, kho: k, t: t0, nav: () => {}, hm: x => x})}).mount(goc);
+  createApp({components: {RailCuon}, template: '<div>' + LICH + '</div>', setup: () => ({S: k.S, kho: k, t: t0, nav: () => {}, hm: x => x})}).mount(goc);
   await nextTick();
   const ngay = tim(goc, n => n.the === 'button' && /\bday\b/.test(n.props.class || '')).map(n => chu(n));
   la('ô đầu là Ngày mai 12/11', ngay[0], 'Ngày mai12/11');

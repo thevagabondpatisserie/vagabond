@@ -1120,6 +1120,12 @@ lc_thiep_nho
 lc_thieu
 lc_tieu_de
 lc_xem_mau
+lich_dang_chon
+lich_khong_nhan
+lich_nhan_duoc
+lich_noel
+lich_ten_thang
+lich_thu
 luu_banh
 ma_so_thue
 ma_uu_dai
@@ -1278,6 +1284,10 @@ quay_dong_con
 quay_dong_loai
 quay_lai_chon_banh
 quay_rong
+rail_lui
+rail_nhac_dt
+rail_nhac_may
+rail_toi
 refill_co_tu
 refill_hoac
 refill_khoang
