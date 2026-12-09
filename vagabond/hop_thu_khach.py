@@ -586,7 +586,7 @@ def gui(ht=None, noi_dung=None, khoa_gui=None, du_thao=None):
 def gui_mon(ht=None, mon=None, chu_kem=None, khoa_gui=None):
 	"""v764 (anh Việt duyệt 09/12/2026): Sales tick một hoặc nhiều món, gửi khách thẻ có ảnh, giá, mô tả
 	và hai nút "Xem và đặt trên web", "Đặt qua tin nhắn". Một lần bấm có thể ra nhiều tin (câu kèm, băng
-	chuyền, hay mỗi món một tin ở Zalo, WhatsApp): mỗi tin một khoá gửi riêng (khoa_gui:số thứ tự), nên
+	chuyền, hay mỗi món một tin ở Zalo, WhatsApp): mỗi tin một khoá gửi riêng theo vai tin (khoa_gui:chu, :the, :mon:i, :nut), nên
 	bấm lại sau lỗi chỉ gửi những tin chưa đi, không gửi trùng tin đã tới khách."""
 	_kiem()
 	from vagabond import hop_thu_don
@@ -607,8 +607,8 @@ def gui_mon(ht=None, mon=None, chu_kem=None, khoa_gui=None):
 	goi_ds = t.goi_the_mon(kenh, the, str(chu_kem or "").strip()[:TRAN_TIN])
 	khoa = str(khoa_gui or "")[:50] or secrets.token_hex(8)
 	da = 0
-	for i, g in enumerate(goi_ds):
-		kq = gui_trong_khoa(ht, g["chu"], "Sales", frappe.session.user, "%s:%d" % (khoa, i), goi=g)
+	for g in goi_ds:
+		kq = gui_trong_khoa(ht, g["chu"], "Sales", frappe.session.user, "%s:%s" % (khoa, g["vai"]), goi=g)
 		if not kq["ok"]:
 			truoc = ("Đã gửi %d trên %d tin. " % (da, len(goi_ds))) if da else ""
 			frappe.throw(truoc + (kq["loi"] or "Kênh chưa nhận tin.") + (" Bấm gửi lại: tin đã tới khách không gửi lại."

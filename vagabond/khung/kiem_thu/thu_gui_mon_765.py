@@ -157,13 +157,14 @@ def _gui_mon(mon, kenh="facebook", hong=None, chu_kem="Dạ tiệm gửi ạ.", 
 	from vagabond import hop_thu_don as hd
 	from vagabond import hop_thu_khach as hk
 
-	ghi = {"kiem": 0, "gui": []}
+	ghi = {"kiem": 0, "gui": [], "da_toi": set()}
 	the = the if the is not None else [M1, M2]
 
 	def gtk(ht, chu, nguon, nguoi, khoa_gui, du_thao=None, tin_khach_cuoi=None, goi=None):
 		ghi["gui"].append((ht, chu, nguon, khoa_gui, goi["loai"]))
-		if hong is not None and int(khoa_gui.rsplit(":", 1)[1]) == hong:
+		if hong is not None and len(ghi["gui"]) - 1 == hong:
 			return {"ok": 0, "tin": "T", "loi": "Kênh từ chối."}
+		ghi["da_toi"].add(khoa_gui)
 		return {"ok": 1, "tin": "T", "loi": ""}
 
 	va = [um.patch.object(hk, "_kiem", lambda: ghi.__setitem__("kiem", ghi["kiem"] + 1)),
@@ -188,10 +189,10 @@ def _cua():
 	kq, g = _gui_mon(json.dumps(["M1", "M2"]))
 	la("kết quả", kq, {"ok": 1, "so_tin": 2, "so_mon": 2})
 	la("đã kiểm quyền", g["kiem"], 1)
-	la("gửi đúng thứ tự, khoá riêng", [(x[3], x[4]) for x in g["gui"]], [("K1:0", "Chữ"), ("K1:1", "Thẻ món")])
+	la("gửi đúng thứ tự, khoá riêng theo vai tin", [(x[3], x[4]) for x in g["gui"]], [("K1:chu", "Chữ"), ("K1:the", "Thẻ món")])
 	la("người gửi là Sales", g["gui"][0][2], "Sales")
 	kq, g = _gui_mon(["M1", "M2"], kenh="zalo")
-	la("Zalo ba tin", [(x[3], x[4]) for x in g["gui"]], [("K1:0", "Thẻ món"), ("K1:1", "Thẻ món"), ("K1:2", "Chữ")])
+	la("Zalo ba tin", [(x[3], x[4]) for x in g["gui"]], [("K1:mon:0", "Thẻ món"), ("K1:mon:1", "Thẻ món"), ("K1:nut", "Chữ")])
 	kq, g = _gui_mon(["M1", "M9"])
 	dung("mã không còn bán: báo, không gửi gì", "M9 không còn bán" in str(kq) and not g["gui"])
 	kq, g = _gui_mon("[]")
@@ -245,6 +246,19 @@ def _gui_trong_khoa(kenh, goi):
 			v.stop()
 	return ghi["doc"], ghi["msg"], kq
 
+
+
+@ca("v765 Codex #702: câu kèm đã tới, thẻ lỗi, Sales xoá câu kèm rồi gửi lại: thẻ vẫn có khoá riêng, không bị coi là đã gửi")
+def _xoa_cau_kem_gui_lai():
+	for kenh in ("facebook", "instagram", "whatsapp", "zalo"):
+		kq1, g1 = _gui_mon(["M1", "M2"], kenh=kenh, hong=1, chu_kem="Dạ tiệm gửi ạ.")
+		dung(kenh + ": lần đầu lỗi giữa chừng", str(kq1).startswith("LỖI"))
+		kq2, g2 = _gui_mon(["M1", "M2"], kenh=kenh, chu_kem="")
+		the2 = [x[3] for x in g2["gui"] if x[4] == "Thẻ món"]
+		chua = [x[3] for x in g1["gui"] if x[4] == "Thẻ món" and x[3] not in g1["da_toi"]]
+		dung(kenh + ": thẻ chưa tới lần đầu vẫn được gửi ở lần sau (khoá không trùng tin đã tới)",
+			bool(chua) and all(k in the2 and k not in g1["da_toi"] for k in chua))
+		dung(kenh + ": thẻ lần sau không dùng khoá của câu kèm đã tới", not (set(the2) & {x[3] for x in g1["gui"] if x[4] == "Chữ"}))
 
 @ca("v765 gui_trong_khoa: tin thẻ ghi loại Thẻ món, dữ liệu thẻ, gửi đúng thân tin của kênh; tin chữ như cũ")
 def _ghi():

@@ -1271,14 +1271,16 @@ def goi_the_mon(kenh, mon, chu_kem=""):
 	"""Các tin phải gửi cho một lần Gửi món. THUẦN.
 
 	mon: [{ma, ten, gia, anh (https hoặc rỗng), mo_ta, link}]. Trả danh sách tin theo thứ tự gửi,
-	mỗi tin {"loai", "chu" (lưu sổ), "the" (thẻ để app vẽ), "msg" (thân tin đúng khuôn của kênh)}.
+	mỗi tin {"vai", "loai", "chu" (lưu sổ), "the" (thẻ để app vẽ), "msg" (thân tin đúng khuôn của kênh)}.
+	"vai" là phần đuôi khoá gửi của tin, cố định theo vai tin (câu kèm, băng chuyền, món thứ i, tin nút)
+	chứ không theo số thứ tự, để xoá câu kèm rồi gửi lại thì thẻ không mượn khoá của câu kèm đã tới (Codex #702).
 	Câu gửi kèm rỗng thì không có tin chữ đầu (Messenger, Instagram, WhatsApp) hoặc tin nút dùng câu mặc định (Zalo).
 	"""
 	chu_kem = str(chu_kem or "").strip()
 	ra = []
 	if kenh in ("facebook", "instagram"):
 		if chu_kem:
-			ra.append({"loai": "Chữ", "chu": chu_kem, "the": [], "msg": {"text": chu_kem}})
+			ra.append({"vai": "chu", "loai": "Chữ", "chu": chu_kem, "the": [], "msg": {"text": chu_kem}})
 		el = []
 		for m in mon:
 			e = {"title": tieu_de_the(m)}
@@ -1294,12 +1296,12 @@ def goi_the_mon(kenh, mon, chu_kem=""):
 			nut.append({"type": "postback", "title": NUT_DAT, "payload": _payload_dat(m.get("ten"))})
 			e["buttons"] = nut
 			el.append(e)
-		ra.append({"loai": "Thẻ món", "chu": tom_tat_the([tieu_de_the(m) for m in mon]), "the": [the_hien(m) for m in mon],
+		ra.append({"vai": "the", "loai": "Thẻ món", "chu": tom_tat_the([tieu_de_the(m) for m in mon]), "the": [the_hien(m) for m in mon],
 			"msg": {"attachment": {"type": "template", "payload": {"template_type": "generic",
 				"image_aspect_ratio": "horizontal", "elements": el}}}})
 		return ra
 	if kenh == "zalo":
-		for m in mon:
+		for i, m in enumerate(mon):
 			chu = tieu_de_the(m) + ("\n" + phu_the(m) if phu_the(m) else "")
 			if m.get("anh"):
 				msg = {"text": chu, "attachment": {"type": "template", "payload": {"template_type": "media",
@@ -1307,19 +1309,19 @@ def goi_the_mon(kenh, mon, chu_kem=""):
 			else:
 				msg = {"text": chu}
 			# Chữ lưu sổ là đúng chữ đã gửi: tin vọng oa_send_* của Zalo mang chữ này, khớp dòng đã có.
-			ra.append({"loai": "Thẻ món", "chu": chu, "the": [the_hien(m)], "msg": msg})
+			ra.append({"vai": "mon:%d" % i, "loai": "Thẻ món", "chu": chu, "the": [the_hien(m)], "msg": msg})
 		co_link = [m for m in mon if m.get("link")][:TRAN_NUT_ZALO - 1]
 		nut = [{"title": _cat("Xem " + (m.get("ten") or "") + " trên web", 100), "type": "oa.open.url",
 			"payload": {"url": m["link"]}} for m in co_link]
 		nut.append({"title": NUT_DAT, "type": "oa.query.show", "payload": _payload_dat(", ".join(m.get("ten") or "" for m in mon))})
 		chu = chu_kem or "Dạ tiệm gửi %d món ạ." % len(mon)
-		ra.append({"loai": "Chữ", "chu": chu, "the": [], "msg": {"text": chu, "attachment": {"type": "template",
+		ra.append({"vai": "nut", "loai": "Chữ", "chu": chu, "the": [], "msg": {"text": chu, "attachment": {"type": "template",
 			"payload": {"buttons": nut}}}})
 		return ra
 	if kenh == "whatsapp":
 		if chu_kem:
-			ra.append({"loai": "Chữ", "chu": chu_kem, "the": [], "msg": {"type": "text", "text": {"body": chu_kem}}})
-		for m in mon:
+			ra.append({"vai": "chu", "loai": "Chữ", "chu": chu_kem, "the": [], "msg": {"type": "text", "text": {"body": chu_kem}}})
+		for i, m in enumerate(mon):
 			than = "*" + tieu_de_the(m) + "*" + ("\n" + phu_the(m) if phu_the(m) else "")
 			if m.get("link"):
 				than += "\n" + NUT_WEB + ": " + m["link"]
@@ -1327,7 +1329,7 @@ def goi_the_mon(kenh, mon, chu_kem=""):
 				"action": {"buttons": [{"type": "reply", "reply": {"id": _payload_dat(m.get("ten")), "title": NUT_DAT}}]}}
 			if m.get("anh"):
 				it["header"] = {"type": "image", "image": {"link": m["anh"]}}
-			ra.append({"loai": "Thẻ món", "chu": tom_tat_the([tieu_de_the(m)]), "the": [the_hien(m)],
+			ra.append({"vai": "mon:%d" % i, "loai": "Thẻ món", "chu": tom_tat_the([tieu_de_the(m)]), "the": [the_hien(m)],
 				"msg": {"type": "interactive", "interactive": it}})
 		return ra
 	return []
