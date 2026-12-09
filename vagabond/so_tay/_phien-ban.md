@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v755
+- Chat tư vấn khách: Điền từ chat
+
 ## v754
 - Việc của ca: xong việc mới được Ra ca
 - Công việc: theo dõi, chấm điểm, điểm tháng

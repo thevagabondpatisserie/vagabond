@@ -234,6 +234,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_zalo_ky_748,
 	# v751 thẻ Tạo đơn: ô thiếu viền đỏ, sổ địa chỉ tự gom và nhập từ Pancake, phường tách riêng (anh Việt 08/12/2026).
 	thu_tao_don_751,
+	# v754 nút Điền từ chat trên thẻ Tạo đơn, ô trợ lý điền viền vàng (anh Việt 08/12/2026).
+	thu_dien_tu_chat_754,
 	thu_tang_qua_v714,
 	thu_tim_cai_dat_721,
 	thu_diem_ban_631,

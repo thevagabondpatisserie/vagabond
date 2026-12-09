@@ -55,7 +55,7 @@ def _mon_dang_ban():
 	return "\n".join("- %s: %s đ" % (r.ten, "{:,}".format(int(r.gia or 0)).replace(",", ".")) for r in ds)
 
 
-def _goi(c_goc, he_thong, nguoi):
+def _goi(c_goc, he_thong, nguoi, dai=DAI_TRA_LOI):
 	import requests
 
 	from vagabond import mo_hinh_ai, tro_ly
@@ -66,7 +66,7 @@ def _goi(c_goc, he_thong, nguoi):
 		raise ValueError("Chưa khai khoá API cho trợ lý trong màn Cài đặt.")
 	mo_hinh = mo_hinh_ai.chon_mo_hinh(c_goc.get("tro_ly_mo_hinh"))
 	r, mo_hinh = mo_hinh_ai.goi(requests, khoa, mo_hinh,
-		lambda m: mo_hinh_ai.than_yeu_cau(m, he_thong, nguoi, DAI_TRA_LOI, 0), CHO_MO_HINH, tro_ly.API)
+		lambda m: mo_hinh_ai.than_yeu_cau(m, he_thong, nguoi, dai, 0), CHO_MO_HINH, tro_ly.API)
 	if r.status_code >= 400:
 		raise ValueError("Mô hình trả lỗi %s: %s" % (r.status_code, r.text[:300]))
 	return mo_hinh_ai.doc_chu(r.json())

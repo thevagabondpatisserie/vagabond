@@ -98,7 +98,7 @@ var ctx = {
 };
 vm.createContext(ctx);
 vm.runInContext(dongVar('HTK_S2') + khoiNhap() + ['htkLuuNhap', 'htkVeKhach', 'htkChanNut', 'htkTaoDon', 'htkTaoDonLai', 'htkVeDon', 'htkVeTong',
-  'htkTenCh', 'htkOThieu', 'htkOCua', 'htkOTim', 'htkDanhDau', 'htkFormDiaChi', 'htkNapHt', 'htkLuotNgang'].map(cat).join('\n') +
+  'htkTenCh', 'htkOThieu', 'htkOCua', 'htkOTim', 'htkDanhDau', 'htkGhepAi', 'htkBoAi', 'htkSalesChon', 'htkFormDiaChi', 'htkNapHt', 'htkLuotNgang'].map(cat).join('\n') +
   '\nthis.htkVeKhach = htkVeKhach; this.htkFormDiaChi = htkFormDiaChi; this.htkOTim = htkOTim; this.htkNapHt = htkNapHt; this.htkLuotNgang = htkLuotNgang;', ctx);
 
 async function xa() { for (var i = 0; i < 6; i++) await new Promise(function (r) { setImmediate(r); }); }
