@@ -158,3 +158,28 @@ def _():
 	dung("có trong danh sách chọn đối tác của phí", "befood" in P.THU_TU)
 	la("hoá đơn phí beFood đoán đúng đối tác", P.doan_doi_tac("Công ty Mẫu", "Phí dịch vụ beFood tháng 11"), "befood")
 	la("cước Be for Business không phải beFood", P.doan_doi_tac("Công ty Be Mẫu", "Cước vận chuyển tháng 11"), None)
+
+
+@ca("v764 Codex #701: nội dung ghi kỳ mà ngày không tồn tại hay khoảng đảo thì không tự nhận tiền về (mọi nguồn có kỳ trong nội dung), khác nội dung không ghi kỳ")
+def _():
+	ky = ("2026-12-07", "2026-12-07")
+	sai = [("befood", "1000001 beFood thanh toan ky 31022026 01032026"), ("befood", "1000001 beFood thanh toan ky 08122026 07122026"),
+		("shopeefood", "SHOPEEPAY ShopeeFood thanh toan tu dong 31 02 2026"),
+		("payoo_the", "Payoo TT TD ngay 30.02 31.02.2026.VAGABOND TONG"), ("payoo_qr", "PAYOO TT TD NGAY 31.02.2026.VAGABOND TONG"),
+		("onepay_ngay", "PVS0000001 OnePay tam ung VAGABOND QT 17h 31 02 26 den 17h 01 03 26"),
+		("onepay_ngay", "PVS0000001 OnePay tam ung VAGABOND QT 17h 06 12 26 den 17h 31 02 26")]
+	for mau, nd in sai:
+		la("kỳ sai %s: không thuộc kỳ" % mau, (K.ky_sai_noi_dung(mau, nd), K.thuoc_ky(mau, nd, ky)), (True, False))
+		gd = [dict(name="G1", ngay="2026-12-08", tien=323000, mo_ta=nd)]
+		tt, ds, _gc = K.khop_ngan_hang(mau, 323000, "2026-12-07", "2026-12-10", gd, ky=ky)
+		la("kỳ sai %s: không tự nhận dù trùng tiền" % mau, (tt, ds), ("Chưa thấy tiền về", []))
+	khong = [("befood", "1000001 beFood chuyen tien"), ("shopeefood", "SHOPEEPAY ShopeeFood thanh toan tu dong"),
+		("onepay_ngay", "PVS0000001 OnePay tam ung VAGABOND QT 17h 06 12 26 den 17")]
+	for mau, nd in khong:
+		la("không ghi kỳ (hay kỳ bị cắt) %s: không phải kỳ sai" % mau, K.ky_sai_noi_dung(mau, nd), False)
+	gd = [dict(name="G1", ngay="2026-12-08", tien=323000, mo_ta="1000001 beFood chuyen tien")]
+	la("beFood không ghi kỳ, trùng tiền: luật cũ vẫn nhận", K.khop_ngan_hang("befood", 323000, "2026-12-07", "2026-12-10", gd, ky=ky)[:2],
+		("Đã thấy tiền về", ["G1"]))
+	gd = [dict(name="G1", ngay="2026-12-08", tien=323000, mo_ta="1000001 beFood thanh toan ky 07122026 07122026")]
+	la("beFood đúng kỳ, trùng tiền: nhận", K.khop_ngan_hang("befood", 323000, "2026-12-07", "2026-12-10", gd, ky=ky)[:2],
+		("Đã thấy tiền về", ["G1"]))

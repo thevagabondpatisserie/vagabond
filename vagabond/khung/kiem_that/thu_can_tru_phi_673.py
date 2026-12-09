@@ -32,9 +32,9 @@ def _tk_cho(ct):
 
 
 @contextmanager
-def _cau_hinh(tk):
+def _cau_hinh(tk, pt=PT):
 	goc = thu_tien.tk_tien_thu
-	with patch.object(thu_tien, "tk_tien_thu", lambda ct, pt: (tk, None) if pt == PT else goc(ct, pt)):
+	with patch.object(thu_tien, "tk_tien_thu", lambda ct, x: (tk, None) if x == pt else goc(ct, x)):
 		yield
 
 
@@ -44,13 +44,13 @@ def _ncc():
 	return _luu(ncc).name
 
 
-def _nguon_dong(ct, dong):
-	n = _luu(frappe.get_doc(dict(doctype="Vagabond Doi Soat Nguon", company=ct, nhom="Tiền bán", vendor=P.DOI_TAC[DT][1],
+def _nguon_dong(ct, dong, dt=DT):
+	n = _luu(frappe.get_doc(dict(doctype="Vagabond Doi Soat Nguon", company=ct, nhom="Tiền bán", vendor=P.DOI_TAC[dt][1],
 		tu_ngay=str(get_first_day(today())), den_ngay=today(), trang_thai="Đã nhận", kenh_nhan="Tải tay",
 		xac_nhan_luc=frappe.utils.now_datetime())))
 	for loai, phi, si in dong:
 		_luu(frappe.get_doc(dict(doctype="Vagabond Doi Soat Dong", nguon=n.name, company=ct, nhom="Tiền bán",
-			vendor=P.DOI_TAC[DT][1], khoa="KT673-" + frappe.generate_hash(length=12), ngay=today(), loai=loai,
+			vendor=P.DOI_TAC[dt][1], khoa="KT673-" + frappe.generate_hash(length=12), ngay=today(), loai=loai,
 			ma_don="KT673-" + frappe.generate_hash(length=6), phi=phi, sales_invoice=si or None)))
 
 
@@ -149,6 +149,41 @@ def _chi_tk():
 			phieu.cancel()
 			pi.reload()
 			la("huỷ: 331 hồi lại", flt(pi.outstanding_amount), 300000.0)
+	finally:
+		if phieu:
+			_don_tep(phieu)
+
+
+@ca("v764 thật (Codex #701): phí beFood theo đối soát beFood: phiếu lập từ dòng nguồn beFood, tài khoản chờ của hình thức BeFood; ghi sổ Nợ 331 / Có tài khoản chờ BeFood đúng số; nguồn Grab cùng kỳ không lọt vào; huỷ hoàn nguyên")
+def _befood():
+	ct = _nen()[0]
+	tk = _tk_cho(ct)
+	tk_grab = _tk_cho(ct)
+	_nguon_dong(ct, [("ban", 150000, None), ("ban", 100000, None)], dt="befood")
+	_nguon_dong(ct, [("ban", 777000, None)])  # nguồn Grab cùng kỳ: không được tính cho beFood
+	pi = _hoa_don_mua(250000, _ncc())
+	tu, den = str(get_first_day(today())), today()
+	phieu = None
+	try:
+		with _cau_hinh(tk, P.DOI_TAC["befood"][3]), _cau_hinh(tk_grab):
+			dx = P.de_xuat(hoa_don=pi.name, doi_tac="befood", loai="don", tu=tu, den=den)
+			dung("đề xuất lập được: %s" % dx.get("ly_do"), dx.get("lap_duoc"))
+			kq = P.lap(hoa_don=pi.name, doi_tac="befood", loai="don", tu=tu, den=den)
+			phieu = frappe.get_doc(P.DT, kq["name"])
+			_DA_TAO.append((phieu.doctype, phieu.name))
+			la("phiếu mang sàn BeFood", phieu.san, "BeFood")
+			la("không hoá đơn bán, một dòng tài khoản chờ BeFood đúng phí đối soát beFood", (len(phieu.ban), [(x.tai_khoan, flt(x.so_tien)) for x in phieu.tk]),
+				(0, [(tk, 250000.0)]))
+			kq = P.xac_nhan(phieu.name)
+			la("đã cấn trừ", kq["trang_thai"], "Đã cấn trừ")
+			_DA_TAO.append(("Journal Entry", kq["but_toan"]))
+			la("sổ cái: Nợ 331, Có tài khoản chờ BeFood", _gl(kq["but_toan"]), sorted([(pi.credit_to, pi.supplier, 250000.0, 0.0), (tk, "", 0.0, 250000.0)]))
+			pi.reload()
+			la("331 hết nợ", flt(pi.outstanding_amount), 0.0)
+			phieu = frappe.get_doc(P.DT, phieu.name)
+			phieu.cancel()
+			pi.reload()
+			la("huỷ: bút toán đảo, 331 hồi lại", (frappe.db.get_value("Journal Entry", kq["but_toan"], "docstatus"), flt(pi.outstanding_amount)), (2, 250000.0))
 	finally:
 		if phieu:
 			_don_tep(phieu)
