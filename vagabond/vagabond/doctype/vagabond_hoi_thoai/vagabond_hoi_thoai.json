@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Hoi Thoai",
- "modified": "2026-12-07 14:00:00.000000",
+ "modified": "2026-12-09 12:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Hội thoại của khách trên Facebook, Instagram, Zalo OA, WhatsApp (Chat tư vấn khách). Hệ thống ghi từ sự kiện của kênh.",
@@ -40,6 +40,7 @@
   "ten_hien",
   "khach",
   "sdt",
+  "xung_ho",
   "sales",
   "giai_doan",
   "hua_nhan_lai",
@@ -93,6 +94,13 @@
    "fieldtype": "Data",
    "label": "Số điện thoại",
    "search_index": 1
+  },
+  {
+   "fieldname": "xung_ho",
+   "fieldtype": "Select",
+   "label": "Gọi khách là",
+   "options": "\nAnh\nChị",
+   "description": "Sales chọn trên hội thoại. Trống: máy đoán theo hồ sơ khách và cách khách tự xưng, không rõ thì gọi anh/chị."
   },
   {
    "fieldname": "sales",

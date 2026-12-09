@@ -236,6 +236,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tao_don_751,
 	# v754 nút Điền từ chat trên thẻ Tạo đơn, ô trợ lý điền viền vàng (anh Việt 08/12/2026).
 	thu_dien_tu_chat_754,
+	# v757 tin tự động gửi khách gom vào Cài đặt trợ lý, xưng anh/chị, mời đánh giá Google (anh Việt 09/12/2026).
+	thu_tin_tu_dong_757,
 	thu_tang_qua_v714,
 	thu_tim_cai_dat_721,
 	thu_diem_ban_631,
