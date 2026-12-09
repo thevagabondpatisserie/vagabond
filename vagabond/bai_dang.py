@@ -33,7 +33,7 @@ import re
 from datetime import datetime, timedelta
 
 from vagabond import mo_hinh_ai
-from vagabond.mxh import GG_TRAN, HIEU, co_so_dien_thoai, HIEU_SO, HIEU_VGB, TH_TOI_DA_PHAN, TH_TRAN_PHAN, chuan_hieu, tach_threads
+from vagabond.mxh import GG_TRAN, HIEU, co_so_dien_thoai, HIEU_SO, HIEU_VGB, TH_TOI_DA_PHAN, TH_TRAN_PHAN, chuan_hieu, hop_cat, tach_threads
 
 # ------------------------------------------------------------ phần thuần
 
@@ -124,6 +124,18 @@ CO_FB = {
 }
 TEN_LUOI_FB = {"2:1": "ngang", "1:2": "dọc", "1:1": "vuông"}
 SAI_SO_KHUNG = 0.03
+
+# v755 ảnh mờ (Minh Vũ báo 09/12/2026: ảnh đầu bài mờ, ảnh sau rõ). Nguyên nhân: tệp ảnh
+# đầu tải lên chỉ rộng 511 px (poster 511x768) trong khi Instagram, Threads, Facebook
+# hiện ảnh rộng 1080 px, nên ảnh bị phóng to hơn hai lần và chữ mảnh trên poster nhoè.
+# Ngưỡng tính trên ảnh SAU KHI cắt đúng khung kênh (cắt 4:5 hay 1:1 làm ảnh hẹp thêm).
+# Phóng to hơn 1,5 lần (rộng dưới 720 px) thì chặn duyệt; hơn 1,25 lần (dưới 864 px)
+# thì nhắc. Dưới 1,25 lần mắt khó thấy, không nhắc cho đỡ ồn (ảnh đơn dọc 960 px của bảng
+# Facebook vẫn qua).
+RONG_HIEN = 1080
+TY_PHONG_CHAN = 1.5
+TY_PHONG_NHAC = 1.25
+KENH_KIEM_RONG = ("fb", "ig", "th")
 
 GIO_VANG_MAC_DINH = ("07:30", "11:30", "19:30")
 CACH_TRUNG_PHUT = 120
@@ -285,7 +297,82 @@ def anh_cho_kenh(anh, kenh, kieu=KIEU_BAI):
 	o = bo_cuc_fb(ds) if kenh == "fb" and kieu == KIEU_BAI else [can] * len(ds)
 	ra = []
 	for a, k in zip(ds, o):
-		ra.append({"ten": a.get("ten"), "url": a.get("url"), "khung": k, "cat": a.get("khung") != k})
+		r = rong_sau_cat(a.get("rong"), a.get("cao"), k)
+		ng = nguong_rong(kenh, k, len(ds), kieu)
+		ra.append({"ten": a.get("ten"), "url": a.get("url"), "khung": k, "cat": a.get("khung") != k,
+			"rong": a.get("rong"), "cao": a.get("cao"), "rong_ra": r, "nguong": ng, "mo": muc_mo(r, ng)})
+	return ra
+
+
+def rong_sau_cat(rong, cao, khung):
+	"""THUẦN: chiều rộng (px) của ảnh sau khi hệ thống cắt giữa về khung. Không rõ cỡ thì 0."""
+	try:
+		r, c = int(rong or 0), int(cao or 0)
+	except (TypeError, ValueError):
+		return 0
+	if r <= 0 or c <= 0:
+		return 0
+	hop = hop_cat(r, c, khung) if khung else None
+	return (hop[2] - hop[0]) if hop else r
+
+
+def nguong_rong(kenh, khung, n=1, kieu=KIEU_BAI):
+	"""THUẦN: chiều rộng tối thiểu để ảnh không bị phóng to trên kênh. Instagram, Threads,
+	Story hiện ảnh rộng 1080 px. Ô lưới Facebook lấy cỡ nhỏ hơn giữa 1080 và cỡ nên làm
+	trong bảng (ảnh đơn dọc 960, hai ảnh dọc 600). Zalo OA, Google Posts không kiểm (0)."""
+	if kenh not in KENH_KIEM_RONG:
+		return 0
+	if kenh == "fb" and kieu == KIEU_BAI:
+		co = co_fb(n, khung)
+		try:
+			return min(RONG_HIEN, int(co.split("x")[0])) if co else RONG_HIEN
+		except (TypeError, ValueError):
+			return RONG_HIEN
+	return RONG_HIEN
+
+
+def muc_mo(rong_ra, nguong):
+	"""THUẦN: 0 rõ, không rõ cỡ hoặc phóng to dưới 1,25 lần; 1 hơi nhỏ (nhắc); 2 phóng to
+	hơn 1,5 lần, chữ trên ảnh sẽ nhoè (chặn duyệt)."""
+	if not rong_ra or not nguong or rong_ra * TY_PHONG_NHAC >= nguong:
+		return 0
+	return 2 if rong_ra * TY_PHONG_CHAN < nguong else 1
+
+
+def kiem_anh_mo(anh, kenh, kieu=KIEU_BAI):
+	"""THUẦN: mỗi ảnh quá nhỏ cho kênh nào thì một dòng bảng Kiểm, gom các kênh của cùng
+	ảnh. Mức nặng nhất trong các kênh quyết định chặn hay nhắc."""
+	gom = {}
+	for k in kenh or []:
+		for i, a in enumerate(anh_cho_kenh(anh, k, kieu)):
+			if not a["mo"]:
+				continue
+			g = gom.setdefault(i, {"kenh": [], "mo": 0, "rong_ra": a["rong_ra"], "nguong": 0, "a": a})
+			g["kenh"].append(KENH[k]["ten"])
+			g["mo"] = max(g["mo"], a["mo"])
+			g["rong_ra"] = min(g["rong_ra"], a["rong_ra"])
+			g["nguong"] = max(g["nguong"], a["nguong"])
+	ra = []
+	goi = "Xin designer xuất lại ảnh rộng ít nhất %d px (bài Instagram 4:5 nên làm 1080x1350) rồi thay ảnh."
+	for i in sorted(gom):
+		g = gom[i]
+		if g["mo"] != 2:
+			continue
+		a = g["a"]
+		ra.append({"muc": "chan", "chu": "Ảnh %d sẽ mờ: %s hiện rộng %d px, ảnh chỉ rộng %d px sau khi cắt" % (
+			i + 1, ", ".join(g["kenh"]), g["nguong"], g["rong_ra"]),
+			"goi_y": ("Tệp đang %sx%s px, lên kênh bị phóng to hơn %s lần nên chữ trên ảnh nhoè. " % (
+				a.get("rong"), a.get("cao"), str(TY_PHONG_CHAN).replace(".", ","))) + goi % g["nguong"],
+			"nut": ["anh", "Thay ảnh"]})
+	nhac = [i for i in sorted(gom) if gom[i]["mo"] == 1]
+	if nhac:
+		kenh_nhac = []
+		for i in nhac:
+			kenh_nhac += [t for t in gom[i]["kenh"] if t not in kenh_nhac]
+		ra.append({"muc": "nhac", "chu": "Ảnh %s hơi nhỏ cho %s" % (", ".join(str(i + 1) for i in nhac), ", ".join(kenh_nhac)),
+			"goi_y": "Sau khi cắt ảnh chỉ rộng %s px, kênh hiện rộng %d px nên ảnh hơi mềm. " % (
+				", ".join(str(r) for r in sorted(set(gom[i]["rong_ra"] for i in nhac))), max(gom[i]["nguong"] for i in nhac)) + goi % RONG_HIEN,
+			"nut": ["anh", "Sửa ảnh"]})
 	return ra
 
 
@@ -430,6 +517,8 @@ def kiem_bai(bai, bay_gio, trung_gio=None, anh_cu=None, tu=None):
 			ra.append({"muc": "nhac", "chu": "Story Facebook không hiện chữ kèm theo", "goi_y": "Chữ và lời mời đặt bánh phải in sẵn trên ảnh."})
 	elif anh and "fb" in kenh:
 		ra.extend(kiem_anh_fb(anh))
+	if anh:
+		ra.extend(kiem_anh_mo(anh, kenh, kieu))
 	hen = _dt(bai.get("hen_luc"))
 	if hen and bay_gio and hen <= bay_gio:
 		ra.append({"muc": "chan", "chu": "Giờ hẹn %s đã qua" % hen.strftime("%H:%M %d/%m"), "goi_y": "Chọn giờ mới hoặc Ngay khi duyệt.", "nut": ["gio", "Đổi giờ"]})
@@ -460,8 +549,8 @@ def kiem_bai(bai, bay_gio, trung_gio=None, anh_cu=None, tu=None):
 
 
 def kiem_anh_fb(anh):
-	"""THUẦN: nhắc theo bảng cỡ ảnh Facebook. Ảnh lệch ô lưới (hệ thống sẽ cắt)
-	và ảnh nhỏ hơn cỡ khuyên dùng. Ảnh không rõ cỡ thì không nhắc cỡ."""
+	"""THUẦN: nhắc theo bảng cỡ ảnh Facebook: ảnh lệch ô lưới (hệ thống sẽ cắt). Ảnh nhỏ
+	(sẽ mờ) kiểm chung mọi kênh ở kiem_anh_mo từ v755."""
 	ra = []
 	n = len(anh)
 	o = bo_cuc_fb(anh)
@@ -472,21 +561,6 @@ def kiem_anh_fb(anh):
 		goi = "; ".join("ảnh %d khung %s (%s)" % (i + 1, o[i], co_fb(n, o[i])) for i in cat)
 		ra.append({"muc": "nhac", "chu": "Facebook sẽ cắt ảnh %s cho đúng lưới %s" % (so, luoi.strip()),
 			"goi_y": "Nên làm %s. Hệ thống cắt giữa ảnh, chữ ở mép có thể mất." % goi, "nut": ["anh", "Sửa ảnh"]})
-	# Ngưỡng nhắc mờ là 1080 px (cỡ phổ biến của ảnh mạng xã hội); cỡ trong bảng
-	# là cỡ NÊN làm, ghi ở câu gợi ý, không nhắc mọi ảnh 1080 (quá ồn).
-	can = 1080
-	nho = []
-	for i, a in enumerate(anh):
-		try:
-			dai = max(int(a.get("rong") or 0), int(a.get("cao") or 0))
-		except (TypeError, ValueError):
-			dai = 0
-		if dai and dai < can:
-			nho.append(i + 1)
-	if nho:
-		ra.append({"muc": "nhac", "chu": "Ảnh %s nhỏ hơn cỡ Facebook khuyên dùng" % ", ".join(str(i) for i in nho),
-			"goi_y": "Ảnh dưới %d px dễ bị mờ. Cỡ nên làm: %s." % (can, ", ".join(sorted(set(
-				"%s %s" % (k, co_fb(n, k)) for k in o)))), "nut": ["anh", "Sửa ảnh"]})
 	return ra
 
 

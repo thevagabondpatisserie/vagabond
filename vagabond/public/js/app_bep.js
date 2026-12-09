@@ -28562,7 +28562,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '753';
+var APPVER = '755';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -77949,7 +77949,7 @@ function bdAnhFb(anh) {
   return '<div style="position:relative;width:100%;padding-top:' + l.cao + '%;background:#fff">' + l.o.map(function (o, i) {
     var a = anh[i]; if (!a) return '';
     var them = (i === l.o.length - 1 && anh.length > l.o.length) ? '<span style="position:absolute;inset:0;background:rgba(0,0,0,.45);color:#fff;font-size:26px;font-weight:800;display:flex;align-items:center;justify-content:center">+' + (anh.length - l.o.length) + '</span>' : '';
-    return '<span style="position:absolute;left:' + o.x + '%;top:' + o.y + '%;width:' + o.w + '%;height:' + o.h + '%;box-sizing:border-box;border:1px solid #fff;background:#f2f4f7 center/cover no-repeat url(' + h(a.url) + ')">' + them + '</span>';
+    return '<span style="position:absolute;left:' + o.x + '%;top:' + o.y + '%;width:' + o.w + '%;height:' + o.h + '%;box-sizing:border-box;border:1px solid #fff;background:#f2f4f7 center/cover no-repeat url(' + h(a.url) + ')">' + them + bdNhanMo(a, 'left:4px;bottom:4px') + '</span>';
   }).join('') + '</div>' + '<div style="font-size:13px;color:#667085;padding:4px 12px 0">Lưới dự kiến; Facebook tự xếp theo ảnh đầu.</div>';
 }
 function bdAnhBang(anh, khung, story) {
@@ -77960,7 +77960,15 @@ function bdAnhBang(anh, khung, story) {
       '<span style="position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:4px">' + anh.slice(0, 10).map(function (x, i) {
         return '<span style="width:6px;height:6px;border-radius:50%;background:' + (i ? 'rgba(255,255,255,.6)' : '#fff') + '"></span>';
       }).join('') + '</span>' : '') +
-    (a.cat ? '<span style="position:absolute;left:8px;top:8px;background:#fffaeb;color:#93370d;font-size:13px;font-weight:700;border-radius:999px;padding:3px 9px">Ảnh cắt tự động ' + h(khung) + '</span>' : '') + '</div>';
+    (a.cat ? '<span style="position:absolute;left:8px;top:8px;background:#fffaeb;color:#93370d;font-size:13px;font-weight:700;border-radius:999px;padding:3px 9px">Ảnh cắt tự động ' + h(khung) + '</span>' : '') +
+    bdNhanMo(a, 'left:8px;bottom:22px') + '</div>';
+}
+/* v755: ảnh quá hẹp cho kênh (máy chủ tính sau khi cắt, a.mo 1 hơi nhỏ, 2 sẽ mờ). */
+function bdNhanMo(a, viTri) {
+  if (!a || !a.mo) return '';
+  var nang = a.mo === 2;
+  return '<span title="Ảnh rộng ' + (a.rong_ra || 0) + ' px, kênh hiện rộng ' + (a.nguong || 0) + ' px" style="position:absolute;' + viTri + ';background:' + (nang ? '#fef3f2' : '#fffaeb') + ';color:' + (nang ? '#b42318' : '#93370d') +
+    ';font-size:13px;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap">' + (nang ? 'Ảnh nhỏ, sẽ mờ' : 'Ảnh hơi nhỏ') + '</span>';
 }
 
 /* Xem trước một kênh, dựng giống bài thật trên kênh đó. Chữ sửa thẳng tại chỗ. */
@@ -78612,21 +78620,32 @@ function bdChonAnh() {
     if (!(await bdLuuChac())) return;
     /* Ảnh thuộc về bài lúc chọn ảnh: mã bài và số lần lưu giữ theo bài đó suốt vòng tải,
        kể cả khi người dùng đã sang bài khác giữa chừng (H8 loại 8). */
-    var ma = BD.bai.name, dl = null, loi = 0;
+    var ma = BD.bai.name, dl = null, loi = 0, hep = 0;
     for (var i = 0; i < tep.length; i++) {
       busy(true);
       try {
         var url = await bdTaiTep(tep[i], ma);
         dl = await api(BD_P + 'them_anh', { ma: ma, ban_luu: BD.banMa[ma] != null ? BD.banMa[ma] : BD.ban, file_url: url });
+        hep += bdAnhHep(dl, url);
         if (dl && dl.bai) BD.banMa[ma] = dl.bai.ban_luu;
         if (dl.xung_dot) { busy(false); toast('Bài vừa được sửa ở máy khác, đã nạp bản mới nhất. Tải lại ảnh còn thiếu.', 4000); return bdVeLai(dl); }
         if (BD.bai && BD.bai.name === ma) bdNhanBai(dl);
       } catch (e) { loi++; bdLoi(e); }
       busy(false);
     }
-    if (dl) { toast(loi ? 'Đã tải ' + (tep.length - loi) + '/' + tep.length + ' ảnh' : 'Đã tải ' + tep.length + ' ảnh'); bdVeLai(dl); }
+    if (dl) {
+      toast((loi ? 'Đã tải ' + (tep.length - loi) + '/' + tep.length + ' ảnh' : 'Đã tải ' + tep.length + ' ảnh') +
+        (hep ? '. ' + hep + ' ảnh rộng dưới ' + BD_RONG_HIEN + ' px sẽ mờ trên Instagram, Facebook: xin designer bản lớn hơn' : ''), hep ? 6000 : undefined);
+      bdVeLai(dl);
+    }
   }
   inp.click();
+}
+/* v755: ảnh vừa gắn hẹp hơn cỡ kênh hiện (1080 px) thì báo ngay lúc tải, khỏi đợi bảng Kiểm. */
+var BD_RONG_HIEN = 1080;
+function bdAnhHep(dl, url) {
+  var a = ((dl && dl.bai && dl.bai.anh) || []).filter(function (x) { return x.url === url; })[0];
+  return a && a.rong && a.rong < BD_RONG_HIEN ? 1 : 0;
 }
 async function bdTaiTep(f, ma) {
   var fd = new FormData();

@@ -294,6 +294,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bai_dang_662, thu_bai_dang_664, thu_bai_dang_666, thu_bai_dang_668, thu_bai_dang_670, thu_don_quay_670,
 	# v672 Bài đăng: giọng viết, bài mẫu cho AI, Threads tách chuỗi, kênh Sonneto.
 	thu_bai_dang_672,
+	# v755 ảnh đầu bài lên kênh bị mờ: chặn ảnh hẹp theo từng kênh, gửi nguyên tệp JPEG.
+	thu_anh_mo_755,
 	# v672 Google: tệp Merchant và trang từng bánh, kênh Google Posts.
 	thu_google_672,
 	thu_chi_phi_242_674, thu_chi_phi_meta_674, thu_tien_chua_chung_tu_675,

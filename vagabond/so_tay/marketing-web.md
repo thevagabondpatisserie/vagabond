@@ -651,7 +651,34 @@ Từ khoá: cỡ ảnh, kích thước ảnh, Facebook, lưới ảnh, ảnh b�
 | Story, Reels | 1080x1920 |
 
 **Lưu ý**
-- Ảnh lệch ô lưới: bảng Kiểm nhắc "Facebook sẽ cắt ảnh ..." kèm cỡ nên làm. Ảnh dưới 1080 px: nhắc dễ bị mờ. Chỉ nhắc, vẫn duyệt được.
+- Ảnh lệch ô lưới: bảng Kiểm nhắc "Facebook sẽ cắt ảnh ..." kèm cỡ nên làm. Chỉ nhắc, vẫn duyệt được.
+- Ảnh quá nhỏ sẽ mờ: xem mục "Ảnh bài đăng bị mờ: cỡ ảnh tối thiểu".
+
+
+## Ảnh bài đăng bị mờ: cỡ ảnh tối thiểu
+Từ khoá: ảnh mờ, ảnh vỡ, ảnh nhoè, giảm chất lượng ảnh, ảnh đầu bị mờ, cỡ ảnh Instagram, 1080, ảnh nhỏ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Bài đăng mạng xã hội (/bai-dang), bảng KIỂM TRƯỚC KHI DUYỆT | [[Thay ảnh]] |
+
+Instagram, Threads và Facebook hiện ảnh rộng 1080 px. Ảnh hẹp hơn bị kênh phóng to, chữ mảnh trên poster nhoè. Hệ thống đo chiều rộng của ảnh SAU KHI cắt đúng khung kênh (Instagram 4:5, ô lưới Facebook), không đo cạnh dài.
+
+| Ảnh sau khi cắt | Bảng Kiểm | Trên ảnh xem trước |
+|---|---|---|
+| Rộng dưới 720 px (phóng to hơn 1,5 lần) | Đỏ "Ảnh N sẽ mờ", khoá nút Duyệt | Nhãn đỏ "Ảnh nhỏ, sẽ mờ" |
+| Rộng 720 tới 863 px | Vàng "Ảnh N hơi nhỏ", đọc rồi vẫn duyệt được | Nhãn vàng "Ảnh hơi nhỏ" |
+| Rộng từ 864 px | Không nhắc | Không nhãn |
+
+**Các bước khi bị đỏ**
+1. Xin designer xuất lại ảnh rộng ít nhất 1080 px. Bài Instagram nên làm 1080x1350 (4:5), ô vuông 1080x1080.
+2. Trên bài, chạm ảnh bị đỏ, chọn Bỏ ảnh khỏi bài. Bấm ＋ Thêm ảnh để tải ảnh mới, rồi chạm ảnh mới, chọn Đưa lên đầu nếu đó là ảnh bìa.
+3. Bảng Kiểm hết dòng đỏ thì Duyệt.
+
+**Lưu ý**
+- Tải ảnh rộng dưới 1080 px lên bài thì hệ thống báo ngay số ảnh sẽ mờ.
+- Ảnh tải từ Zalo, Messenger hay ảnh chụp màn hình thường đã bị nén nhỏ: lấy tệp gốc designer xuất.
+- Ảnh JPEG đúng khung kênh được gửi nguyên tệp lên kênh, hệ thống không nén lại. Ảnh phải cắt hay xoay thì hệ thống nén lại ở chất lượng cao nhất có thể.
 
 
 ## Chi phí quảng cáo Meta theo ngày
