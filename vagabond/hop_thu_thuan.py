@@ -1110,6 +1110,12 @@ def _chu_so(x):
 	return re.sub(r"[^0-9A-Z]", "", str(x or "").upper())
 
 
+def mau_loc_ck(nd):
+	"""THUẦN: mẫu LIKE lọc trước dòng sao kê cho nội dung đã chuẩn hoá: % giữa từng ký tự,
+	để mô tả có dấu cách, gạch chèn giữa mã vẫn lọt qua; khop_sao_ke quyết định sau."""
+	return "%" + "%".join(_chu_so(nd)) + "%"
+
+
 def khop_sao_ke(noi_dung, so_tien, dong):
 	"""THUẦN: dòng sao kê có phải tiền khách trả cho mã QR này: nội dung chuyển khoản
 	(bỏ dấu cách, gạch, viết hoa) nằm trong mô tả hay số tham chiếu, và tiền vào ít nhất

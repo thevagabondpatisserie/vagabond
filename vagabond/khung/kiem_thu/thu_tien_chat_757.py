@@ -16,6 +16,7 @@ Mọi tên, số điện thoại, địa chỉ, mã đơn, nội dung chuyển k
 import datetime
 import json
 import os
+import re
 import subprocess
 import unittest.mock as um
 
@@ -91,8 +92,9 @@ def _ve_don():
 class _Kho:
 	"""Bảng giả: hội thoại, đơn chat, yêu cầu QR, sao kê. Ghi lại mọi lần ghi."""
 
-	def __init__(self, ht, don, yc, sao_ke, gd_khi_khoa=None, yc_khi_khoa=None):
+	def __init__(self, ht, don, yc, sao_ke, gd_khi_khoa=None, yc_khi_khoa=None, don_khi_khoa=None):
 		self.ht = ht
+		self.don_khi_khoa = don_khi_khoa or []
 		self.don = don
 		self.yc = yc
 		self.sao_ke = sao_ke
@@ -121,14 +123,22 @@ class _Kho:
 	def sql(self, q, a=None, as_dict=False, **k):
 		if "`tabBank Transaction`" in q:
 			assert "docstatus = 1" in q and "creation >=" in q
-			m = a["m"].strip("%")
+			# LIKE thật: % khớp chuỗi bất kỳ, so không phân biệt hoa thường.
+			m = re.compile("^" + ".*".join(re.escape(p) for p in a["m"].split("%")) + "$", re.S | re.I)
 			return [Doi(g) for g in self.sao_ke if g["creation"] >= a["tu"] and g["deposit"] >= a["tien"]
-				and (m in g["description"].upper() or m in g["reference_number"].upper())]
+				and (m.match(g["description"].upper()) or m.match(g["reference_number"].upper()))]
 		if "Vagabond Yeu Cau TT" in q and "for update" in q:
 			for y in self.yc:
 				if y["name"] in self.yc_khi_khoa:
 					y["tinh_trang"] = self.yc_khi_khoa[y["name"]]
+			if "ma_don in" in q:
+				return [Doi(y) for y in self.yc if y["ma_don"] in a["ma"] and y["tinh_trang"] != "Da huy"]
 			return [(y["tinh_trang"],) for y in self.yc if y["name"] == a[0]]
+		if "Vagabond Don Hop Thu" in q and "for update" in q:
+			self.don.extend(self.don_khi_khoa)
+			self.don_khi_khoa = []
+			return [Doi(x) for x in self.don if x["hoi_thoai"] == a["ht"] and x["trang_thai"] == "Đã lên đơn"
+				and x["gui_luc"] >= a["moc"]]
 		if "Vagabond Hoi Thoai" in q and "for update" in q:
 			if self.gd_khi_khoa is not None:
 				return [(self.gd_khi_khoa,)]
@@ -203,6 +213,11 @@ def _tien():
 		{"D1": "da_tra", "D2": "da_tra", "D3": "cho_tra", "D4": "khi_nhan", "D5": "da_tra", "D6": "cho_tra"})
 	la("đơn khớp sao kê ghi cặp yêu cầu, dòng", kq["D2"]["yc_khop"], [("Y2", "BT-1")])
 	la("dòng sao kê có trước lúc tạo mã không khớp", kq["D3"]["yc_khop"], [])
+	# Codex #693: ngân hàng chèn dấu cách, gạch vào giữa mã: bước lọc SQL vẫn giữ dòng đó.
+	kho = _Kho([], [], [], [dict(_sk("BT-7"), description="MBVCB.123 ABCD 1234-EFGH 5678 chuyen tien"),
+		dict(_sk("BT-8"), description="ABCD 1234-EFGH 5679")])
+	la("lọc SQL giữ dòng có dấu phân cách, khớp đúng một dòng", _chay(kho, hd._sao_ke_khop, Doi(_yc("Y7", "90007"))), "BT-7")
+	la("mẫu lọc đặt % giữa từng ký tự", t.mau_loc_ck("ab-12 cd34"), "%A%B%1%2%C%D%3%4%")
 	la("chỉ đọc: không ghi gì", kho.ghi, [])
 
 
@@ -237,8 +252,28 @@ def _quet_bien():
 	# Yêu cầu QR vừa bị lượt khác huỷ (mã mới) giữa lúc đọc và lúc khoá: không ghi đè thành Đã thanh toán.
 	ht = [{"name": "HT-1", "giai_doan": "Thanh toán"}]
 	kho = _Kho(ht, [_don("D1", "90001")], [_yc("Y1", "90001")], [_sk("BT-1")], yc_khi_khoa={"Y1": "Da huy"})
-	_chay(kho, hd.quet_tien_chat, ["HT-1"])
-	la("đọc lại yêu cầu sau khoá", kho.yc[0]["tinh_trang"], "Da huy")
+	so = _chay(kho, hd.quet_tien_chat, ["HT-1"])
+	# Codex #693: yêu cầu huỷ giữa chừng thì đơn không còn tính là đã trả, hội thoại giữ Thanh toán.
+	la("yêu cầu huỷ giữa chừng: không ghi đè, hội thoại giữ, không dòng nội bộ",
+		[kho.yc[0]["tinh_trang"], so, ht[0]["giai_doan"], len(kho.tin)], ["Da huy", 0, "Thanh toán", 0])
+	# Sales lên thêm một đơn chưa trả giữa lúc đọc nhanh và lúc khoá: đọc lại đơn sau khoá.
+	ht = [{"name": "HT-1", "giai_doan": "Thanh toán"}]
+	kho = _Kho(ht, [_don("D1", "90001")], [_yc("Y1", "90001"), _yc("Y9", "90009", nd="ZZZZ9999YYYY8888")], [_sk("BT-1")],
+		don_khi_khoa=[_don("D9", "90009")])
+	la("đơn mới lên giữa chừng: hội thoại giữ Thanh toán", [_chay(kho, hd.quet_tien_chat, ["HT-1"]), ht[0]["giai_doan"]],
+		[0, "Thanh toán"])
+	# Đơn ERP: phiếu đặt đọc có khoá trong nhịp; phiếu vừa huỷ ở lượt khác thì không chuyển.
+	ht = [{"name": "HT-1", "giai_doan": "Thanh toán"}]
+	kho = _Kho(ht, [_don("D5", "CHT2612D0001", phieu="SO-5")], [], [])
+
+	def tt(so, khoa=False):
+		return {"da_chuyen": 0 if khoa else 870000, "con_lai": 870000 if khoa else 0, "huy": 0}
+
+	la("đơn ERP đọc lại phiếu đặt sau khoá", [_chay(kho, hd.quet_tien_chat, ["HT-1"], tom_tat=tt), ht[0]["giai_doan"]],
+		[0, "Thanh toán"])
+	kho = _Kho(ht, [_don("D5", "CHT2612D0001", phieu="SO-5")], [], [])
+	la("đơn ERP đã trả đủ: chuyển", [_chay(kho, hd.quet_tien_chat, ["HT-1"],
+		tom_tat=lambda so, khoa=False: {"da_chuyen": 870000, "con_lai": 0, "huy": 0}), ht[0]["giai_doan"]], [1, "Đã nhận"])
 	cu = datetime.datetime(2026, 11, 1, 9, 0)
 	ht = [{"name": "HT-1", "giai_doan": "Thanh toán"}]
 	kho = _Kho(ht, [_don("D1", "90001"), _don("D0", "80000", luc=cu)], [_yc("Y1", "90001"), _yc("Y0", "80000", nd="ZZZZ9999YYYY8888")],

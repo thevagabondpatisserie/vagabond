@@ -164,10 +164,12 @@ def _sao_ke_khop(yc):
 	nd = t._chu_so(yc.get("noi_dung_ck"))
 	if len(nd) < 8:
 		return None
+	# Codex #693: ngân hàng có thể chèn dấu cách, gạch vào giữa mã ("ABCD 1234-EFGH"). Mẫu lọc
+	# SQL đặt % giữa từng ký tự để giữ MỌI dòng mà phép khớp chuẩn hoá phía sau chấp nhận.
 	ds = frappe.db.sql("""select name, deposit, description, reference_number from `tabBank Transaction`
 		where docstatus = 1 and deposit >= %(tien)s and creation >= %(tu)s
 		and (upper(description) like %(m)s or upper(reference_number) like %(m)s)
-		order by creation limit 20""", {"tien": flt(yc.get("so_tien")), "tu": yc.get("creation"), "m": "%" + nd + "%"},
+		order by creation limit 200""", {"tien": flt(yc.get("so_tien")), "tu": yc.get("creation"), "m": t.mau_loc_ck(nd)},
 		as_dict=True)
 	for g in ds:
 		if t.khop_sao_ke(yc.get("noi_dung_ck"), yc.get("so_tien"), g):
@@ -175,16 +177,25 @@ def _sao_ke_khop(yc):
 	return None
 
 
-def tien_cac_don(ds):
+def tien_cac_don(ds, khoa=False):
 	"""Tiền của các đơn đã lên (dòng Don Hop Thu kèm p đã đọc ở khoá "_p"). Một nguồn
 	cho chip trên thẻ, bảng xem lại đơn và nhịp chuyển giai đoạn. Chỉ đọc.
+	khoa: đọc có khoá (for update) yêu cầu QR và phiếu đặt, cho nhịp chuyển giai đoạn.
 	Trả {tên nháp: {tt_tien..., "yc_khop": [(yêu cầu, dòng sao kê)]}}."""
 	ra = {}
 	ma_pc = [str(x.ma_don) for x in ds if x.get("ma_don") and not x.get("phieu_dat")]
 	yc = {}
 	if ma_pc:
-		for y in frappe.get_all("Vagabond Yeu Cau TT", filters={"ma_don": ["in", ma_pc], "tinh_trang": ["!=", "Da huy"]},
-				fields=["name", "ma_don", "so_tien", "noi_dung_ck", "tinh_trang", "creation"], limit_page_length=0):
+		if khoa:
+			# Codex #693: trong khoá phải đọc có khoá, không thì REPEATABLE READ trả ảnh chụp
+			# cũ và yêu cầu vừa huỷ ở lượt khác vẫn được tính là đã trả.
+			cac_yc = frappe.db.sql("""select name, ma_don, so_tien, noi_dung_ck, tinh_trang, creation
+				from `tabVagabond Yeu Cau TT` where ma_don in %(ma)s and tinh_trang != 'Da huy' for update""",
+				{"ma": tuple(ma_pc)}, as_dict=True)
+		else:
+			cac_yc = frappe.get_all("Vagabond Yeu Cau TT", filters={"ma_don": ["in", ma_pc], "tinh_trang": ["!=", "Da huy"]},
+				fields=["name", "ma_don", "so_tien", "noi_dung_ck", "tinh_trang", "creation"], limit_page_length=0)
+		for y in cac_yc:
 			yc.setdefault(str(y.ma_don), []).append(y)
 	for x in ds:
 		p = x.get("_p") or {}
@@ -193,7 +204,7 @@ def tien_cac_don(ds):
 		if x.get("phieu_dat"):
 			from vagabond import don_chat_erp
 
-			tt = don_chat_erp.tom_tat(x.phieu_dat) or {}
+			tt = don_chat_erp.tom_tat(x.phieu_dat, khoa=khoa) or {}
 			huy = bool(tt.get("huy"))
 			da = bool(tt) and flt(tt.get("da_chuyen")) > 0 and flt(tt.get("con_lai")) <= 0
 		elif pt != "tien_mat":
@@ -267,26 +278,43 @@ def quet_tien_chat(chi_ht=None):
 	return so
 
 
-def _quet_mot_ht(ht, moc):
-	ds = frappe.get_all(DT, filters={"hoi_thoai": ht, "trang_thai": "Đã lên đơn", "gui_luc": [">=", moc]},
+def _don_quet(ht, moc, khoa=False):
+	"""Đơn đã lên của hội thoại, gửi mã trong 30 ngày. khoa: đọc có khoá sau khi đã khoá
+	hội thoại, để đơn Sales vừa lên ở lượt khác không bị bỏ sót."""
+	if khoa:
+		return frappe.db.sql("""select name, ma_don, tong, gui_luc, link_tt, phieu_dat, du_lieu from `tab%s`
+			where hoi_thoai = %%(ht)s and trang_thai = 'Đã lên đơn' and gui_luc >= %%(moc)s for update""" % DT,
+			{"ht": ht, "moc": moc}, as_dict=True)
+	return frappe.get_all(DT, filters={"hoi_thoai": ht, "trang_thai": "Đã lên đơn", "gui_luc": [">=", moc]},
 		fields=["name", "ma_don", "tong", "gui_luc", "link_tt", "phieu_dat", "du_lieu"], limit_page_length=0)
+
+
+def _quet_mot_ht(ht, moc):
+	# Lượt đọc không khoá chỉ để lọc nhanh: không có gì để làm thì không giữ khoá hội thoại.
+	ds = _don_quet(ht, moc)
 	if not ds:
 		return 0
 	for x in ds:
 		x["_p"] = _du_lieu(x)
 	tien = tien_cac_don(ds)
+	if not any(r.get("yc_khop") for r in tien.values()) and not t.ht_da_tra_het(list(tien.values())):
+		return 0
+	# Codex #693: mọi số dùng để quyết định đọc lại SAU khoá. Thứ tự khoá: hội thoại, đơn,
+	# yêu cầu QR (cùng thứ tự các lượt gửi tin của Sales, không khoá chéo).
+	gd = frappe.db.sql("select giai_doan from `tab%s` where name=%%s for update" % hop_thu.DT_HT, (ht,))
+	ds = _don_quet(ht, moc, khoa=True)
+	for x in ds:
+		x["_p"] = _du_lieu(x)
+	tien = tien_cac_don(ds, khoa=True)
 	for x in ds:
 		for yc, g in (tien.get(x.name) or {}).get("yc_khop") or []:
-			# Khoá yêu cầu rồi đọc lại: lượt Kế toán bấm Đã nhận tiền cùng lúc không ghi đè.
+			# Lượt Kế toán bấm Đã nhận tiền cùng lúc không bị ghi đè.
 			cur = frappe.db.sql("select tinh_trang from `tabVagabond Yeu Cau TT` where name=%s for update", (yc,))
 			if cur and cur[0][0] == "Cho thanh toan":
 				frappe.db.set_value("Vagabond Yeu Cau TT", yc, {"tinh_trang": "Da thanh toan", "tra_luc": now_datetime(),
 					"ghi_chu": "Khớp dòng sao kê %s (Chat tư vấn khách)" % g})
-	if not t.ht_da_tra_het(list(tien.values())):
-		return 0
-	# Khoá hội thoại rồi đọc lại giai đoạn: Sales vừa đổi tay thì không đè.
-	gd = frappe.db.sql("select giai_doan from `tab%s` where name=%%s for update" % hop_thu.DT_HT, (ht,))
-	if not gd or gd[0][0] != "Thanh toán":
+	# Sales vừa đổi giai đoạn tay thì không đè.
+	if not gd or gd[0][0] != "Thanh toán" or not t.ht_da_tra_het(list(tien.values())):
 		return 0
 	frappe.db.set_value(hop_thu.DT_HT, ht, "giai_doan", "Đã nhận")
 	ma = ", ".join(sorted(str(x.ma_don) for x in ds if (tien.get(x.name) or {}).get("ma") == "da_tra"))
