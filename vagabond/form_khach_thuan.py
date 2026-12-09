@@ -188,23 +188,22 @@ def goi_mo(cau_hinh, dien_san, so, het_han_chu):
 	}
 
 
-def thay_dia_chi(don, dong):
-	"""Đơn form chọn địa chỉ trong sổ (ma_dia_chi): máy chủ thay địa chỉ, toạ độ và người
-	nhận bằng bản trong sổ (trang chỉ có số đã che). Sửa thẳng don. dong: dòng sổ địa chỉ
-	của ĐÚNG khách của form, hoặc None. Trả mã lỗi hay None."""
+def thay_dia_chi(don, dong, dong_nn=None):
+	"""Đơn form chọn địa chỉ trong sổ (ma_dia_chi): máy chủ thay địa chỉ, toạ độ bằng bản trong
+	sổ. Người nhận lấy từ sổ (trang chỉ có số đã che) khôi phục số thật theo dong_nn (mã
+	ma_nguoi_nhan, Codex #697 vòng 2: khách đổi sang tự lấy hay sửa chữ địa chỉ vẫn giữ người
+	nhận của sổ), không có thì theo dong. Sửa thẳng don. dong, dong_nn: dòng sổ của ĐÚNG khách
+	của form, hoặc None. Trả mã lỗi hay None."""
 	nn = don.get("nguoi_nhan") if isinstance(don.get("nguoi_nhan"), dict) else None
-	if not dong:
-		if nn and la_so_che(nn.get("dien_thoai")):
-			return "form_dia_chi"
-		return None
-	if not don.get("tu_lay"):
+	if dong and not don.get("tu_lay"):
 		don["dia_chi"] = str(dong.get("dia_chi") or "").strip()
 		don["lat"], don["lng"] = dong.get("lat"), dong.get("lng")
 	if nn and la_so_che(nn.get("dien_thoai")):
-		if not dong.get("sdt_nhan"):
+		nguon = dong_nn or dong
+		if not nguon or not nguon.get("sdt_nhan"):
 			return "form_dia_chi"
-		nn["dien_thoai"] = str(dong.get("sdt_nhan"))
-		nn["ho_ten"] = str(nn.get("ho_ten") or dong.get("nguoi_nhan") or "").strip()
+		nn["dien_thoai"] = str(nguon.get("sdt_nhan"))
+		nn["ho_ten"] = str(nn.get("ho_ten") or nguon.get("nguoi_nhan") or "").strip()
 	return None
 
 

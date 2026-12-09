@@ -74,6 +74,25 @@ await ca('mở link form: giỏ là bánh Sales chọn, tên, số điền sẵn
   la('thân gửi có người nhận của sổ', gui[0].nguoi_nhan, {ho_ten: 'Lê Thử', dien_thoai: '0912 *** 678'});
 });
 
+await ca('người nhận theo sổ rồi đổi sang tự lấy hay sửa địa chỉ: gửi mã sổ của người nhận riêng, máy chủ khôi phục số thật', async () => {
+  const gui = [];
+  let k;
+  const {mt} = moiTruong({'vagabond.form_khach.mo_form': () => MO(k),
+    'vagabond.don_hang.tao_don': th => { gui.push(JSON.parse(th.don)); return {ok: 1, duong_dan: '/banh/xong/' + 'a'.repeat(43)}; }});
+  k = taoKho(mt);
+  await k.napForm(MA);
+  k.selAddr(1); k.S.f.addr = '5 Đường Giả, Phường Thử, lầu 3';
+  k.S.CART[0].chiec.forEach(c => { c.co = false; }); chonNgay(k); k.S.CO.dongy = true;
+  la('sửa địa chỉ gửi được', (await k.submitOrder()).buoc, 'xong');
+  la('mã người nhận, không mã địa chỉ', [gui[0].ma_nguoi_nhan, 'ma_dia_chi' in gui[0], gui[0].nguoi_nhan.dien_thoai], ['DC-2', false, '0912 *** 678']);
+  /* Khách tự sửa số người nhận thì không gửi mã người nhận. */
+  const k2 = taoKho(mt);
+  k = k2; await k2.napForm(MA); k2.selAddr(1); k2.S.f.rphone = '0901111222';
+  k2.S.CART[0].chiec.forEach(c => { c.co = false; }); chonNgay(k2); k2.S.CO.dongy = true;
+  la('số gõ tay gửi được', (await k2.submitOrder()).buoc, 'xong');
+  dung('không mã người nhận', !('ma_nguoi_nhan' in gui[1]));
+});
+
 await ca('khách tự sửa người nhận rồi chọn địa chỉ khác: giữ chữ khách gõ', async () => {
   let k;
   const {mt} = moiTruong({'vagabond.form_khach.mo_form': () => MO(k)});

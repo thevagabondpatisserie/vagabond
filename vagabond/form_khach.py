@@ -147,13 +147,18 @@ def doc_form(don):
 		return None, "form_khong_co"
 	ch = cau_hinh()
 	F.bo_o_an(don, ch)
-	ma_dc = str(don.get("ma_dia_chi") or "").strip()
-	don.pop("ma_dia_chi", None)
-	dong = None
-	if ma_dc and f.khach:
-		dong = frappe.db.get_value(hop_thu.DT_DC, {"name": ma_dc, "khach": f.khach},
+	ma_dc = str(don.pop("ma_dia_chi", None) or "").strip()
+	ma_nn = str(don.pop("ma_nguoi_nhan", None) or "").strip()
+
+	def _dong(ma):
+		if not ma or not f.khach:
+			return None
+		return frappe.db.get_value(hop_thu.DT_DC, {"name": ma, "khach": f.khach},
 			["name", "dia_chi", "lat", "lng", "nguoi_nhan", "sdt_nhan"], as_dict=True)
-	loi = F.thay_dia_chi(don, dong)
+
+	dong = _dong(ma_dc)
+	dong_nn = dong if ma_nn and ma_nn == ma_dc else _dong(ma_nn)
+	loi = F.thay_dia_chi(don, dong, dong_nn)
 	if dong and not don.get("tu_lay"):
 		don["_so_dia_chi"] = {"ma_dia_chi": dong.name, "lat": dong.lat, "lng": dong.lng}
 	return f.name, loi

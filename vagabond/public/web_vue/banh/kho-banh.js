@@ -1364,7 +1364,7 @@ export function taoKho(moiTruong) {
     if (anForm('nguoi_nhan') || !a || !a.nguoi_nhan || !a.phone_number) return;
     if (S.CO.other && !doSoDien && (S.f.rname || S.f.rphone)) return;
     S.CO.other = true; S.f.rname = a.nguoi_nhan; S.f.rphone = a.phone_number;
-    S.CO.nnSo = {rname: a.nguoi_nhan, rphone: a.phone_number};
+    S.CO.nnSo = {rname: a.nguoi_nhan, rphone: a.phone_number, ma: a.ma};
   }
   let lanDiaChi = 0;
   function goiYDiaChi() {
@@ -1575,6 +1575,10 @@ export function taoKho(moiTruong) {
       don.form = S.FORM.ma;
       const a = S.CO.addrList[S.CO.addrSel];
       if (!tuLay && a && a.ma && a.full_address === diaChi) don.ma_dia_chi = a.ma;
+      /* Codex #697 vòng 2: người nhận vẫn đúng như sổ điền (số che) thì gửi mã sổ riêng cho người
+         nhận, kể cả khi khách đổi sang tự lấy hay sửa chữ địa chỉ; máy chủ khôi phục số thật. */
+      const nn = S.CO.nnSo;
+      if (don.nguoi_nhan && nn && nn.ma && S.f.rname === nn.rname && S.f.rphone === nn.rphone) don.ma_nguoi_nhan = nn.ma;
       const an = S.FORM.an || [];
       if (an.includes('nguoi_nhan')) don.nguoi_nhan = null;
       if (an.includes('hoa_don')) don.hoa_don = null;

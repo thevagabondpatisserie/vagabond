@@ -130,6 +130,13 @@ def _thay():
 	la("tự lấy không đổi địa chỉ", (F.thay_dia_chi(d4, dong), d4["dia_chi"]), (None, ""))
 	d5 = {"dia_chi": "x", "nguoi_nhan": {"ho_ten": "A", "dien_thoai": "0912 *** 678"}}
 	la("sổ không có số người nhận", F.thay_dia_chi(d5, Doi(SO[1])), "form_dia_chi")
+	# Codex #697 vòng 2: người nhận lấy từ sổ nhưng khách đổi sang tự lấy hay sửa chữ địa chỉ:
+	# mã sổ của người nhận tách khỏi mã thay địa chỉ, số thật vẫn được khôi phục.
+	d6 = {"tu_lay": True, "dia_chi": "", "nguoi_nhan": {"ho_ten": "Lê Thử", "dien_thoai": "0912 *** 678"}}
+	la("tự lấy, người nhận theo sổ", (F.thay_dia_chi(d6, None, dong), d6["dia_chi"], d6["nguoi_nhan"]["dien_thoai"]), (None, "", "0912000678"))
+	d7 = {"dia_chi": "khách sửa chữ", "lat": None, "nguoi_nhan": {"ho_ten": "Lê Thử", "dien_thoai": "0912 *** 678"}}
+	la("sửa địa chỉ, người nhận theo sổ: giữ chữ khách gõ", (F.thay_dia_chi(d7, None, dong), d7["dia_chi"], d7["nguoi_nhan"]["dien_thoai"]),
+		(None, "khách sửa chữ", "0912000678"))
 
 
 @ca("v761 bỏ ô Sales ẩn ở máy chủ (trang cũ, gọi thẳng): người nhận, hoá đơn, ghi chú")
@@ -294,6 +301,13 @@ def _doc():
 	don2 = {"form": ma, "ma_dia_chi": "DC-X", "dia_chi": "Nhà khách khác", "nguoi_nhan": {"ho_ten": "A", "dien_thoai": "0988 *** 999"}}
 	la("địa chỉ của khách khác: chặn", _voi(kho, fk.doc_form, don2), ("FKH-2", "form_dia_chi"))
 	dung("không lấy số của khách khác", "0988000999" not in json.dumps(don2))
+	# Codex #697 vòng 2: tự lấy, người nhận theo sổ: mã người nhận riêng, chỉ của đúng khách.
+	don3 = {"form": ma, "tu_lay": True, "dia_chi": "", "ma_nguoi_nhan": "DC-2", "nguoi_nhan": {"ho_ten": "Lê Thử", "dien_thoai": "0912 *** 678"}}
+	la("tự lấy, người nhận theo sổ", (_voi(kho, fk.doc_form, don3), don3["nguoi_nhan"]["dien_thoai"], "ma_nguoi_nhan" in don3, "_so_dia_chi" in don3),
+		(("FKH-2", None), "0912000678", False, False))
+	don4 = {"form": ma, "tu_lay": True, "ma_nguoi_nhan": "DC-X", "nguoi_nhan": {"ho_ten": "A", "dien_thoai": "0988 *** 999"}}
+	la("mã người nhận của khách khác: chặn", _voi(kho, fk.doc_form, don4), ("FKH-2", "form_dia_chi"))
+	dung("không lấy số người nhận của khách khác", "0988000999" not in json.dumps(don4))
 	la("mã sai", _voi(kho, fk.doc_form, {"form": "sai dang"}), (None, "form_khong_co"))
 	la("không có form", _voi(kho, fk.doc_form, {}), (None, None))
 
