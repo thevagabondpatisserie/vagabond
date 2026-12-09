@@ -538,7 +538,8 @@ def _yeu_cau_tk_cong_ty(tt, con, cu, sdt, ten_khach, bay_gio):
 
 def _khi_tien_ve(so_name, ma):
 	"""Lần đầu tiền về: trang QR thành Đã thanh toán, ghi một dòng nội bộ vào hội
-	thoại để Sales biết, không gửi gì cho khách."""
+	thoại để Sales biết. v757: tin Đã nhận tiền gửi khách khi tin đó đang bật ở Cài
+	đặt trợ lý (mặc định tắt), xếp sau commit nên lượt khớp tiền rollback thì không gửi."""
 	for x in frappe.get_all(YC, filters={"ma_don": ma, "tinh_trang": "Cho thanh toan"}, pluck="name", limit_page_length=0):
 		frappe.db.set_value(YC, x, {"tinh_trang": "Da thanh toan", "tra_luc": now_datetime()})
 	nhap = frappe.db.get_value(SO, so_name, "vgb_cht_nhap")
@@ -551,6 +552,10 @@ def _khi_tien_ve(so_name, ma):
 			"noi_dung": "Khách đã chuyển khoản đơn %s, máy đã lập phiếu thu chờ kế toán ghi sổ." % ma,
 			"ma_tin": "noi:" + secrets.token_hex(10), "luc": now_datetime(), "nguon": "Hệ thống",
 			"nguoi": "Administrator", "trang_thai": "Đã nhận"}).insert(ignore_permissions=True)
+		# v757: tin Đã nhận tiền (nếu bật) gửi khách trong việc nền.
+		from vagabond import tin_tu_dong
+
+		tin_tu_dong.sau_nhan_tien(so_name, ma)
 
 
 def khop_don(so_name):

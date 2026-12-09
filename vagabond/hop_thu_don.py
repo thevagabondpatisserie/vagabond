@@ -157,7 +157,11 @@ def _gui_link_the(d, khoa_gui=None):
 	from vagabond import don_chat_erp
 
 	tt, link = don_chat_erp.link_the(d.phieu_dat)
-	kq = hop_thu.gui_trong_khoa(d.hoi_thoai, t.cau_gui_the(tt["ma"], tt["con_lai"], link), "Sales", frappe.session.user,
+	from vagabond import tin_tu_dong
+
+	chu = tin_tu_dong.soan("the", d.hoi_thoai, {"[Mã đơn]": tt["ma"], "[Số tiền]": tin_tu_dong.T.so_tien(tt["con_lai"]),
+		"[Link thẻ]": link})
+	kq = hop_thu.gui_trong_khoa(d.hoi_thoai, chu, "Sales", frappe.session.user,
 		str(khoa_gui or ("the:%s:%s" % (d.name, int(tt["con_lai"]))))[:60])
 	if not kq["ok"]:
 		frappe.throw(kq["loi"] or "Kênh chưa nhận tin.", title="Chưa gửi được link thẻ")
@@ -458,6 +462,10 @@ def _gan_don(d, ht, p, pid, did, phieu_dat=None):
 		frappe.log_error(title="Chat tư vấn khách: chưa ghi được sổ địa chỉ", message=frappe.get_traceback())
 	_ghi_noi_bo(ht, "Đã lên đơn %s %s, khách cần trả %s đ." % (did, "trong ERP" if phieu_dat else "trên Pancake",
 		"{:,}".format(int(d.tong or 0)).replace(",", ".")))
+	# v757: tin Xác nhận đơn (nếu bật) gửi trong việc nền sau khi lượt này ghi xong.
+	from vagabond import tin_tu_dong
+
+	tin_tu_dong.sau_len_don(d, p)
 	frappe.db.commit()
 
 
@@ -618,7 +626,11 @@ def gui_qr(ma=None, khoa_gui=None):
 	else:
 		c, yc, _minh, _s84, _ten = thanh_toan.chuan_bi_yeu_cau(d.ma_don, p.get("sdt"))
 		link = thanh_toan.link_yeu_cau(c, yc)
-	kq = hop_thu.gui_trong_khoa(d.hoi_thoai, t.cau_gui_qr(d.ma_don, yc.so_tien, link), "Sales", frappe.session.user,
+	from vagabond import tin_tu_dong
+
+	chu = tin_tu_dong.soan("qr", d.hoi_thoai, {"[Mã đơn]": d.ma_don, "[Số tiền]": tin_tu_dong.T.so_tien(yc.so_tien),
+		"[Link QR]": link})
+	kq = hop_thu.gui_trong_khoa(d.hoi_thoai, chu, "Sales", frappe.session.user,
 		str(khoa_gui or ("qr:%s:%s" % (d.name, yc.name)))[:60])
 	if not kq["ok"]:
 		frappe.throw(kq["loi"] or "Kênh chưa nhận tin.", title="Chưa gửi được mã QR")

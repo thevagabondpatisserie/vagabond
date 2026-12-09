@@ -546,20 +546,26 @@ def quyet_gui(che_do, kenh_tu_dong, nhom, nhom_bat, can_nguoi, chu_de, trong_gio
 	return "tu_gui"
 
 
-def cap_sau_gui(nhan_cuoi_truoc, h_moi, chu, bay_gio, nguoi):
+def cap_sau_gui(nhan_cuoi_truoc, h_moi, chu, bay_gio, nguoi, thong_bao=0):
 	"""Phần ghi lên hội thoại sau khi kênh nhận tin. THUẦN.
 
 	nhan_cuoi_truoc: mốc khách nhắn cuối đọc TRƯỚC khi gọi kênh; h_moi: hội
 	thoại đọc lại trong khoá SAU khi gọi kênh. Khách nhắn thêm trong lúc chờ
 	kênh (mốc đổi) thì giữ nguyên Chưa trả lời, số chưa đọc và tin cuối của
-	khách; tin cuối chỉ ghi khi không lùi thời gian (Codex #671)."""
+	khách; tin cuối chỉ ghi khi không lùi thời gian (Codex #671).
+	thong_bao (v757, Codex #694): tin máy tự gửi (nguồn Hệ thống: câu hẹn ngoài giờ,
+	tin theo sự kiện) không phải câu trả lời: giữ Chưa trả lời, số chưa đọc, giai
+	đoạn và Sales phụ trách, chỉ cập nhật tin cuối."""
 	h_moi = h_moi or {}
 	cap = {}
 	khach_nhan_them = (h_moi.get("khach_nhan_cuoi") or None) != (nhan_cuoi_truoc or None)
 	cuoi = h_moi.get("tin_cuoi_luc")
 	if not khach_nhan_them and (not cuoi or cuoi <= bay_gio):
-		cap.update({"tin_cuoi": xem_truoc("Ra", chu), "tin_cuoi_luc": bay_gio, "tin_cuoi_chieu": "Ra",
-			"cho_tra_loi": 0, "so_chua_doc": 0})
+		cap.update({"tin_cuoi": xem_truoc("Ra", chu), "tin_cuoi_luc": bay_gio, "tin_cuoi_chieu": "Ra"})
+		if not thong_bao:
+			cap.update({"cho_tra_loi": 0, "so_chua_doc": 0})
+	if thong_bao:
+		return cap
 	if h_moi.get("giai_doan") == "Mới hỏi":
 		cap["giai_doan"] = "Tư vấn"
 	if not h_moi.get("sales") and nguoi and nguoi != "Guest":
@@ -891,18 +897,6 @@ def moc_giao(ngay, khung_gio):
 		return ""
 	m = re.match(r"^(\d{1,2})h", str(khung_gio or ""))
 	return "%sT%02d:00" % (ngay, int(m.group(1)) if m else 0)
-
-
-def cau_gui_qr(ma_don, so_tien, link):
-	"""Tin gửi khách kèm link mã QR của đơn. KHÔNG có số tài khoản."""
-	tien = "{:,}".format(int(so_tien or 0)).replace(",", ".")
-	return ("Dạ tiệm gửi mình mã QR thanh toán đơn %s, số tiền %s đ. Mình bấm link để mở mã QR, "
-		"quét bằng app ngân hàng là xong ạ: %s" % (ma_don, tien, link))
-
-
-def cau_gui_the(ma_don, so_tien, link):
-	tien = "{:,}".format(int(so_tien or 0)).replace(",", ".")
-	return ("Dạ tiệm gửi mình link thanh toán thẻ cho đơn %s, số tiền %s đ: %s" % (ma_don, tien, link))
 
 
 def tim_don_cua_nhap(ds_don, ma_nhap):
