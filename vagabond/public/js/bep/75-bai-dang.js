@@ -1275,13 +1275,13 @@ function bdChonAnh() {
     if (!(await bdLuuChac())) return;
     /* Ảnh thuộc về bài lúc chọn ảnh: mã bài và số lần lưu giữ theo bài đó suốt vòng tải,
        kể cả khi người dùng đã sang bài khác giữa chừng (H8 loại 8). */
-    var ma = BD.bai.name, dl = null, loi = 0, moTai = [];
+    var ma = BD.bai.name, dl = null, loi = 0, daTai = [];
     for (var i = 0; i < tep.length; i++) {
       busy(true);
       try {
         var url = await bdTaiTep(tep[i], ma);
         dl = await api(BD_P + 'them_anh', { ma: ma, ban_luu: BD.banMa[ma] != null ? BD.banMa[ma] : BD.ban, file_url: url });
-        moTai.push(bdAnhMoTai(dl, url));
+        daTai.push(url);
         if (dl && dl.bai) BD.banMa[ma] = dl.bai.ban_luu;
         if (dl.xung_dot) { busy(false); toast('Bài vừa được sửa ở máy khác, đã nạp bản mới nhất. Tải lại ảnh còn thiếu.', 4000); return bdVeLai(dl); }
         if (BD.bai && BD.bai.name === ma) bdNhanBai(dl);
@@ -1289,7 +1289,7 @@ function bdChonAnh() {
       busy(false);
     }
     if (dl) {
-      var baoMo = bdChuAnhMo(moTai);
+      var baoMo = bdBaoMoTai(dl, daTai);
       toast((loi ? 'Đã tải ' + (tep.length - loi) + '/' + tep.length + ' ảnh' : 'Đã tải ' + tep.length + ' ảnh') + baoMo, baoMo ? 6000 : undefined);
       bdVeLai(dl);
     }
@@ -1310,6 +1310,12 @@ function bdAnhMoTai(dl, url) {
     });
   });
   return { mo: mo, kenh: kenh };
+}
+/* Báo mờ cho các ảnh vừa tải, tính từ trạng thái CUỐI của bài (dl sau lượt tải cuối):
+   thêm ảnh có thể đổi ảnh Story được chọn hay lưới Facebook, nên không gom mức mờ của
+   các lượt giữa chừng (Codex #692 vòng 2). */
+function bdBaoMoTai(dl, urls) {
+  return bdChuAnhMo((urls || []).map(function (u) { return bdAnhMoTai(dl, u); }));
 }
 /* Câu nối sau "Đã tải N ảnh": rỗng khi mọi ảnh vừa tải đủ cỡ. */
 function bdChuAnhMo(ds) {

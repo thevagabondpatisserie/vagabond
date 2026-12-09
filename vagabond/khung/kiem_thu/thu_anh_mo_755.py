@@ -175,8 +175,8 @@ def _story_vi_tri():
 	la("ảnh trùng tên (dữ liệu cũ) vẫn đúng vị trí", [a["so"] for a in x.anh_cho_kenh([_a(1, 1080, 1350), _a(1, 540, 960)], "ig", x.KIEU_STORY)], [1])
 
 
-def _dl(anh, kenh):
-	return {"bai": {"anh": anh, "cho_kenh": {k: x.anh_cho_kenh(anh, k) for k in kenh}}}
+def _dl(anh, kenh, kieu=None):
+	return {"bai": {"anh": anh, "cho_kenh": {k: x.anh_cho_kenh(anh, k, kieu or x.KIEU_BAI) for k in kenh}}}
 
 
 @ca("v755 Codex #692: báo lúc tải ảnh (chạy thật bdAnhMoTai, bdChuAnhMo) theo mức mờ máy chủ: 960x1200 chỉ Facebook không báo, Zalo không báo, 511x768 lên Instagram báo sẽ mờ")
@@ -187,6 +187,9 @@ def _bao_tai():
 		"ig_511": {"dl": _dl([_a(1, 511, 768), _a(2, 1080, 1350)], ["ig", "th"]), "urls": ["/files/a1.jpg", "/files/a2.jpg"], "k": "ig"},
 		"ig_720": {"dl": _dl([_a(1, 720, 880)], ["ig"]), "urls": ["/files/a1.jpg"], "k": "ig"},
 		"fb_ig_1000": {"dl": _dl([_a(1, 1000, 1000)], ["fb", "ig"]), "urls": ["/files/a1.jpg"], "k": "fb"},
+		# Codex #692 vòng 2: tải cùng lúc 511x768 rồi 1080x1920 cho Story Instagram. Trạng thái
+		# cuối chọn ảnh 9:16 đủ cỡ để đăng nên không báo mờ.
+		"story_hai": {"dl": _dl([_a(1, 511, 768), _a(2, 1080, 1920)], ["ig"], x.KIEU_STORY), "urls": ["/files/a1.jpg", "/files/a2.jpg"], "k": "ig"},
 	}
 	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "anh_mo_755.js")
 	r = subprocess.run(["node", tep], input=json.dumps(vao).encode("utf-8"), capture_output=True, timeout=60)
@@ -198,3 +201,4 @@ def _bao_tai():
 	la("nhãn trên ảnh xem trước", k["ig_511"]["nhan"], ["Ảnh nhỏ, sẽ mờ", ""])
 	la("720x880: hơi nhỏ", (k["ig_720"]["chu"], k["ig_720"]["nhan"]), (". 1 ảnh hơi nhỏ cho Instagram, xem bảng Kiểm", ["Ảnh hơi nhỏ"]))
 	la("vuông 1000: Facebook đủ cỡ nên chỉ nêu Instagram", k["fb_ig_1000"]["chu"], ". 1 ảnh hơi nhỏ cho Instagram, xem bảng Kiểm")
+	la("Story tải hai ảnh, trạng thái cuối dùng ảnh 9:16 đủ cỡ: không báo mờ", k["story_hai"]["chu"], "")

@@ -27,14 +27,13 @@ function layKhai(ten) {
 }
 var ctx = { h: function (s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); } };
 vm.createContext(ctx);
-vm.runInContext([layKhai('BD_KENH'), layHam('bdKenh'), layHam('bdAnhMoTai'), layHam('bdChuAnhMo'), layHam('bdNhanMo')].join('\n') +
-  '\nthis.bdAnhMoTai = bdAnhMoTai; this.bdChuAnhMo = bdChuAnhMo; this.bdNhanMo = bdNhanMo;', ctx);
+vm.runInContext([layKhai('BD_KENH'), layHam('bdKenh'), layHam('bdAnhMoTai'), layHam('bdChuAnhMo'), layHam('bdBaoMoTai'), layHam('bdNhanMo')].join('\n') +
+  '\nthis.bdAnhMoTai = bdAnhMoTai; this.bdChuAnhMo = bdChuAnhMo; this.bdBaoMoTai = bdBaoMoTai; this.bdNhanMo = bdNhanMo;', ctx);
 
 var vao = JSON.parse(fs.readFileSync(0, 'utf8'));
 var ra = {};
 Object.keys(vao).forEach(function (ten) {
   var c = vao[ten];
-  var ds = c.urls.map(function (u) { return ctx.bdAnhMoTai(c.dl, u); });
-  ra[ten] = { chu: ctx.bdChuAnhMo(ds), nhan: ((c.dl.bai.cho_kenh || {})[c.k] || []).map(function (a) { return ctx.bdNhanMo(a, 'left:0').replace(/<[^>]+>/g, ''); }) };
+  ra[ten] = { chu: ctx.bdBaoMoTai(c.dl, c.urls), nhan: ((c.dl.bai.cho_kenh || {})[c.k] || []).map(function (a) { return ctx.bdNhanMo(a, 'left:0').replace(/<[^>]+>/g, ''); }) };
 });
 process.stdout.write(JSON.stringify(ra));
