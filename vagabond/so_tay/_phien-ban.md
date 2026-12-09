@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v762
+- Không đổi thao tác: nút Đặt bàn, Khách sỉ, Thành viên trên đầu trang đặt bánh không còn hiện vòng viền thứ hai khi rê chuột.
+
 ## v760
 - Chat tư vấn khách: Điền từ chat
 
