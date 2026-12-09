@@ -852,6 +852,7 @@ CUA_NGO = {
 	# v674 Chi phí quảng cáo Meta theo ngày (Marketing). dong_bo_tu_dong chạy theo lịch,
 	# dong_bo_tai_khoan đọc mã bí mật: KHÔNG mở ra ngoài.
 	"quang_cao_meta.py": ["chi_tiet_ngay", "doc_lai_ngay", "tong_quan"],
+	"quang_cao_meta_gio.py": ["ap_dung", "danh_dau", "tong_hop"],
 	# v674 khuôn bút toán nháp theo tháng: chỉ gọi từ hai mô đun trên.
 	"but_toan_nhap.py": [],
 	# v507: chot kho diem ban. Cung de ra Material Issue nhu hai man tren,

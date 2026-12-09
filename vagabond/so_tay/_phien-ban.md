@@ -15,6 +15,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v764
 - Đối soát beFood: tải tay Báo cáo kinh doanh
 
+## v763
+- Gửi đơn thật về Meta để quảng cáo học đúng
+- Quảng cáo Meta: chiến dịch, khung giờ, gợi ý ngân sách
+- Tạo mã truy cập Meta cho hệ thống
+
 ## v762
 - Không đổi thao tác: nút Đặt bàn, Khách sỉ, Thành viên trên đầu trang web khách không còn hiện vòng viền thứ hai khi rê chuột hay chọn bằng bàn phím.
 

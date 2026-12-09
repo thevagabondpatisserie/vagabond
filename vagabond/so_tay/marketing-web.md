@@ -688,12 +688,12 @@ Từ khoá: chi phí quảng cáo, Meta ads, Facebook ads, Instagram ads, chi ti
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Marketing, giám đốc | Chi phí quảng cáo Meta (/chi-phi-quang-cao-meta) | [[Đọc lại từ Meta]] |
+| Marketing, giám đốc | Quảng cáo Meta (/chi-phi-quang-cao-meta), thẻ Ngày | [[Đọc lại từ Meta]] |
 
 Mỗi sáng hệ thống đọc số Meta đã tiêu hôm qua của từng tài khoản quảng cáo và chiến dịch, đặt cạnh doanh thu web. Đây là số tham khảo, chưa phải số trừ thẻ.
 
 **Các bước**
-1. Mở Chi phí quảng cáo Meta (phân hệ Khách hàng và Marketing).
+1. Mở Quảng cáo Meta (phân hệ Khách hàng và Marketing), thẻ Ngày.
 2. Chọn khoảng ngày, tài khoản quảng cáo trên hàng chip.
 3. Chạm một ngày để xem chi theo chiến dịch.
 
@@ -706,6 +706,57 @@ Mỗi sáng hệ thống đọc số Meta đã tiêu hôm qua của từng tài 
 **Lưu ý**
 - Chip Còn điều chỉnh: Meta còn sửa số vài ngày gần nhất, hệ thống đọc lại và ghi thay số cũ.
 - Ngày chia theo múi giờ của tài khoản quảng cáo.
+
+## Gửi đơn thật về Meta để quảng cáo học đúng
+Từ khoá: đơn thật, chiến dịch học sai, Conversions API, CAPI, Purchase, lượt mua, đơn chat, đơn quầy, Sales đặt hộ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, quản trị hệ thống | Cài đặt lõi và API, mục Gửi đơn thật về Meta | Lưu thay đổi |
+
+Khách bấm quảng cáo rồi nhắn tin cho Sales lên đơn, hay ghé tiệm mua, thì Meta không biết, nên chiến dịch học sai. Bật công tắc thì mỗi hoá đơn đã ghi sổ của khách có số điện thoại được báo Meta một lượt mua, chỉ kèm số điện thoại (và email) đã mã hoá cùng số tiền.
+
+**Các bước**
+1. Mở Cài đặt lõi và API, mục Gửi đơn thật về Meta.
+2. Tích Gửi đơn chat đã ghi sổ về Meta, và nếu muốn thì tích Gửi đơn quầy của khách có số điện thoại về Meta.
+3. Bấm Lưu thay đổi. Hoá đơn ghi sổ sau lúc này tới Meta trong vài phút (Events Manager, sự kiện Purchase).
+
+**Không báo Meta**
+- Đơn web khách tự đặt: đã tự báo, báo lại là đếm hai lần.
+- Đơn Grab, Shopee, Be; khách bán sỉ, Khách lẻ, Khách vãng lai, khách không có số.
+- Khách trong Danh sách không quảng cáo; hoá đơn trả hàng, hoá đơn 0 đồng.
+
+**Lưu ý**
+- Sales đặt web hộ trên máy tiệm: hệ thống chỉ gửi số khách, không gửi thông tin máy, để Meta không tưởng Sales là người mua.
+- Cần sẵn Meta Pixel ID và token Conversions API của đơn web. Hai công tắc mặc định tắt.
+
+## Quảng cáo Meta: chiến dịch, khung giờ, gợi ý ngân sách
+Từ khoá: quảng cáo Meta, khung giờ, giờ vàng, chiến dịch tốn tiền, gợi ý ngân sách, Áp dụng, tăng ngân sách, giảm ngân sách, Ads Manager
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, giám đốc | Quảng cáo Meta, thẻ Chiến dịch, Khung giờ, Gợi ý | [[Áp dụng]], [[Đã chỉnh]], [[Bỏ qua]] |
+
+Màn đọc số Meta lúc mở (giữ 1 giờ) bằng mã hệ thống, không phải đăng nhập lại. Đơn thật là lượt mua Meta khớp được.
+
+**Các bước**
+1. Mở Quảng cáo Meta, chọn tài khoản và khoảng ngày (7, 14, 30 ngày, Tháng này).
+2. Thẻ Chiến dịch: chip Ra khách tốt, Theo dõi, Tốn tiền so với giá mỗi đơn chung.
+3. Thẻ Khung giờ: tiền và tin nhắn theo 7 khung. Meta không trả đơn web theo giờ nên khung so theo giá mỗi tin.
+4. Thẻ Gợi ý: tối đa 3 gợi ý có số làm căn cứ. Bấm Áp dụng để đổi ngân sách ngày của chiến dịch trên Meta; gợi ý khung giờ thì chỉnh trong Ads Manager rồi bấm Đã chỉnh.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Mỗi lần chỉ được đổi tối đa 20% | Đổi từng bước, tuần sau xem lại |
+| Chiến dịch này vừa đổi ngân sách trong 24 giờ qua | Chờ Meta học xong rồi đổi tiếp |
+| Chip Chưa xác minh | Xem ngân sách trong Ads Manager, 24 giờ sau mới đổi tiếp |
+| Ngân sách trên Meta đang là ..., khác số trên màn | Ai đó vừa đổi trong Ads Manager: mở lại màn |
+| Không có nút Áp dụng | Giám đốc dán Mã sửa ngân sách ở Cài đặt lõi và API |
+
+**Lưu ý**
+- Sáng thứ Hai 08:17 nhóm Zalo nhận tin Gợi ý quảng cáo Meta nhận gợi ý 14 ngày.
+- Mọi lần Áp dụng, Đã chỉnh, Bỏ qua ghi người bấm và số trước, sau.
 
 ## Tạo mã truy cập Meta cho hệ thống
 Từ khoá: mã truy cập Meta, token Meta, người dùng hệ thống, system user, Business Manager, ads_read
@@ -722,6 +773,11 @@ Chỉ giám đốc làm, một lần. Hệ thống chỉ cần quyền xem số 
 3. Tạo mã truy cập, chọn quyền ads_read.
 4. Mở Cài đặt lõi và API trên app, mục Chi phí quảng cáo Meta: dán mã, điền tài khoản quảng cáo (act_ và dãy số), ngày bắt đầu đọc, số ngày đọc lại.
 5. Bật ô Bật đọc chi phí quảng cáo Meta hằng ngày, bấm nút Lưu thay đổi ở chân màn.
+
+**Mã sửa ngân sách (nút Áp dụng)**
+1. Cùng người dùng hệ thống, gán tài khoản quảng cáo với quyền Quản lý chiến dịch.
+2. Tạo mã truy cập mới, chọn quyền ads_management.
+3. Dán vào ô Mã sửa ngân sách quảng cáo ở Cài đặt lõi và API, mục Nút Áp dụng ngân sách quảng cáo Meta, bấm Lưu thay đổi. Để trống thì màn chỉ gợi ý.
 
 **Lưu ý**
 - Không gửi mã qua Zalo hay email cho ai. Mã chỉ dán vào ô Cài đặt.

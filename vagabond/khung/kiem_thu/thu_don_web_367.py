@@ -1631,6 +1631,8 @@ def _():
 	dung("Pixel trống thì không nạp gì", not any(x.startswith(("nap-script", "fbq")) for x in r4["vet"]))
 	r5 = _chay_bien_nhan(dict(d, su_kien=dict(d["su_kien"], ban=False)))
 	dung("đơn đã huỷ không bắn GuiDon", not any("GuiDon" in x for x in r5["vet"]))
+	r6 = _chay_bien_nhan(dict(d, su_kien=dict(d["su_kien"], meta=False)))
+	dung("v762 Codex #698: máy đặt hộ không bắn GuiDon", not any("GuiDon" in x for x in r6["vet"]))
 
 
 # ------------------------------------------------ R. token đi trọn một vòng
@@ -1659,7 +1661,7 @@ def _():
 	g = dict(frappe=fr, DOCTYPE="Vagabond Don Web", json=json, _khoa_bi_mat=lambda: KHOA,
 		sinh_muoi=don_web.sinh_muoi, sinh_event_id=don_web.sinh_event_id, sinh_token=don_web.sinh_token,
 		bam=don_web.bam, token_hop_le=don_web.token_hop_le, tom_tat_bien_nhan=don_web.tom_tat_bien_nhan,
-		mon_su_kien=don_web.mon_su_kien)
+		mon_su_kien=don_web.mon_su_kien, _may_dat_ho_don=lambda b: False)
 	tao = nap("don_web.py", "tao_ban_ghi", g)
 	g["token_cua"] = nap("don_web.py", "token_cua", g)
 	ph = nap("don_web.py", "phan_hoi", g)
