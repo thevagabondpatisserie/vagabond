@@ -12,9 +12,9 @@ var GOC_TD = K729.filter(function (m) { return m.ten === 'tao-don'; })[0];
 function sao(x) { return JSON.parse(JSON.stringify(x)); }
 var DU = sao(GOC.du_lieu);
 var XEM = [
-  { name: 'DHT-A', ma_don: '90001', tong: 890000, gui_luc: '2026-12-09 12:03:00', noi_len: 'Pancake', ten: 'Chị Minh Hoạ', sdt: '0900000456',
+  { name: 'DHT-A', ma_don: '90001', tong: 820000, gui_luc: '2026-12-09 12:03:00', noi_len: 'Pancake', ten: 'Chị Minh Hoạ', sdt: '0900000456',
     ngay: '2026-12-24', khung_gio: '13h - 15h', tai_quay: 0, cua_hang: 'Làm và giao từ 9TCV', dia_chi: '12 Đường Minh Hoạ, Phường Giả Định, Thành phố Hồ Chí Minh',
-    nguoi_nhan: 'Anh Nhận Hộ · 0900000789', mon: [{ ten: 'Bûche Minh Hoạ', sl: 1, gia: 650000, anh: '' }, { ten: 'Nến số 3', sl: 2, gia: 110000, anh: '' }], phi_giao: 20000,
+    nguoi_nhan: 'Anh Nhận Hộ · 0900000789', mon: [{ ten: 'Bûche Minh Hoạ', sl: 1, gia: 650000, anh: '' }, { ten: 'Nến số 3', sl: 2, gia: 110000, anh: '' }], phi_giao: 0, mien_phi: 1, giam: 50000,
     loi_chuc: 'Merry Christmas', ghi_chu: 'Gọi trước 30 phút', thanh_toan: 'Chuyển khoản QR', tien: { ma: 'da_tra', chu: 'Đã trả tiền', mau: 'xa' } },
   { name: 'DHT-B', ma_don: '90002', tong: 450000, gui_luc: '2026-12-08 18:20:00', noi_len: 'Pancake', ten: 'Chị Minh Hoạ', sdt: '0900000456',
     ngay: '2026-12-20', khung_gio: '9h - 11h', tai_quay: 1, cua_hang: 'Khách nhận tại 9TCV', dia_chi: '', nguoi_nhan: '',

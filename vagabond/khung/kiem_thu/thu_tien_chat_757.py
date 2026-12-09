@@ -83,6 +83,12 @@ def _ve_don():
 	v = t.ve_don(dict(d, phieu_dat="SO-1"), q, t.tt_tien("tien_mat", False), {"D1": "9TCV"})
 	la("tại quầy", [v["cua_hang"], v["dia_chi"], v["nguoi_nhan"], v["phi_giao"], v["noi_len"]],
 		["Khách nhận tại 9TCV", "", "", 0, "ERP"])
+	# Codex #693: miễn phí giao và giảm giá theo MỘT nơi tính tinh_tong, khớp tổng đơn đã lưu.
+	v = t.ve_don(d, dict(p, mon=[{"ma": "M1", "sl": 1, "gia": 100000}], phi_giao=30000, mien_phi=1, giam=10000),
+		t.tt_tien("chuyen_khoan", False))
+	la("miễn phí giao, giảm giá", [v["phi_giao"], v["mien_phi"], v["giam"]], [0, 1, 10000])
+	v = t.ve_don(d, dict(p, phi_giao=30000, mien_phi=0, giam=0), t.tt_tien("chuyen_khoan", False))
+	la("phí giao thường, không giảm", [v["phi_giao"], v["mien_phi"], v["giam"]], [30000, 0, 0])
 	v = t.ve_don(d, {}, t.tt_tien("", False))
 	la("dữ liệu rỗng không lỗi", [v["ngay"], v["mon"], v["cua_hang"], v["thanh_toan"]], ["", [], "", ""])
 
@@ -320,3 +326,4 @@ def _hanh_vi():
 	la("bấm đơn nhận tại quầy: không có dòng địa chỉ", kq.get("xem_thong_tin"), {"tieu_de": "Đơn 90002", "co_quay": 1, "khong_dia_chi": 1})
 	la("chưa có đơn: có câu giải thích", kq.get("rong"), 1)
 	la("dòng phụ khi thiếu ngày", kq.get("nhan_don"), "Chưa có ngày nhận · Nhận tại quầy")
+	la("bảng xem lại: miễn phí giao, giảm giá", kq.get("mien_phi"), {"mien": 1, "giam": 1, "khong_phi_goc": 1})

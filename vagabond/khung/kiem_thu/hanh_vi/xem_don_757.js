@@ -111,7 +111,7 @@ var ctx = {
 vm.createContext(ctx);
 vm.runInContext(dongVar('HTK_S2') + khoiNhap() + ['htkLuuNhap', 'htkVeKhach', 'htkChanNut', 'htkTaoDon', 'htkTaoDonLai', 'htkVeDon', 'htkVeTong',
   'htkTenCh', 'htkOThieu', 'htkOCua', 'htkOTim', 'htkDanhDau', 'htkGhepAi', 'htkBoAi', 'htkSalesChon', 'htkThongTin', 'htkDonDaDat', 'htkNhanDon', 'htkXemDon',
-  'htkNgay', 'htkNgayVn'].map(cat).join('\n') + '\nthis.htkVeKhach = htkVeKhach; this.htkNhanDon = htkNhanDon;', ctx);
+  'htkNgay', 'htkNgayVn'].map(cat).join('\n') + '\nthis.htkVeKhach = htkVeKhach; this.htkNhanDon = htkNhanDon; this.htkXemDon = htkXemDon;', ctx);
 
 async function xa() { for (var i = 0; i < 6; i++) await new Promise(function (r) { setImmediate(r); }); }
 function chuCua(e) { return e ? String(e.textContent || '') : ''; }
@@ -145,5 +145,11 @@ function bangMo() { var ds = tl.body.querySelectorAll('.shb'); return ds.length 
   kb = el.querySelector('.hk-kb');
   kq.rong = chuCua(kb).indexOf('Chưa có đơn nào lên từ Chat tư vấn khách') >= 0 ? 1 : 0;
   kq.nhan_don = ctx.htkNhanDon({ ngay: '', khung_gio: '', tai_quay: 1 });
+  /* Miễn phí giao, giảm giá: bảng ghi Miễn phí và dòng Giảm giá, không hiện phí gốc. */
+  ctx.htkXemDon(Object.assign({}, DON_TRA, { phi_giao: 0, mien_phi: 1, giam: 10000 })); await xa();
+  b = bangMo();
+  kq.mien_phi = { mien: chuCua(b).indexOf('Miễn phí') >= 0 ? 1 : 0, giam: chuCua(b).indexOf('-10000 đ') >= 0 ? 1 : 0,
+    khong_phi_goc: chuCua(b).indexOf('20000 đ') < 0 ? 1 : 0 };
+  b.remove();
   console.log(JSON.stringify(kq));
 })().catch(function (e) { console.log(JSON.stringify({ loi: String(e && e.stack || e) })); });

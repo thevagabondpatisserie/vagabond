@@ -1039,7 +1039,8 @@ function htkXemDon(x) {
   }).join('') || '<div class="hk-tb">Đơn không có món.</div>';
   var than = '<div class="card"><div class="hk-g"><div class="hk-am">' + htkIc('receipt', 22) + '</div><div class="g"><b>' + money(x.tong) + ' đ</b><span>Lên ' + h(x.noi_len) + ' ' + h(htkGio(x.gui_luc)) + '</span></div>' +
       (tien.chu ? htkTt(tien.mau, tien.chu) : '') + '</div></div>' +
-    '<div class="sec">Món</div><div class="card">' + mon + kv('Phí giao', x.phi_giao ? money(x.phi_giao) + ' đ' : '') + '</div>' +
+    '<div class="sec">Món</div><div class="card">' + mon + kv('Phí giao', x.mien_phi ? 'Miễn phí' : (x.phi_giao ? money(x.phi_giao) + ' đ' : '')) +
+      kv('Giảm giá', x.giam ? '-' + money(x.giam) + ' đ' : '') + '</div>' +
     '<div class="sec">Nhận bánh</div><div class="card">' + kv('Ngày nhận', x.ngay ? htkNgayVn(x.ngay) : 'Chưa có') + kv('Khung giờ', x.khung_gio) +
       kv('Cách nhận', x.tai_quay ? 'Nhận tại quầy' : 'Giao tận nơi') + kv('Cửa hàng', x.cua_hang) + kv('Địa chỉ giao', x.dia_chi) + kv('Người nhận', x.nguoi_nhan) + '</div>' +
     '<div class="sec">Khách và thanh toán</div><div class="card">' + kv('Người đặt', [x.ten, x.sdt].filter(Boolean).join(' · ')) + kv('Thanh toán', x.thanh_toan) +

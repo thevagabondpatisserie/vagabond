@@ -1141,6 +1141,9 @@ def ve_don(d, p, tien, ten_cua_hang=None):
 	tt = dict((a, b) for a, b, _ in THANH_TOAN).get(p.get("thanh_toan"), "")
 	mon = [{"ten": str(m.get("ten") or m.get("ma") or ""), "sl": int(m.get("sl") or 0), "gia": int(m.get("gia") or 0),
 		"anh": m.get("anh") or ""} for m in p.get("mon") or [] if isinstance(m, dict)]
+	# Codex #693: phí khách trả, giảm giá lấy từ MỘT nơi tính tinh_tong (như lúc lên đơn), không đọc phí gốc.
+	phi_goc = 0 if tai_quay else int(float(p.get("phi_giao") or 0))
+	tg = tinh_tong(mon, phi_goc, p.get("mien_phi"), p.get("giam"), 0)
 	return {
 		"name": d.get("name"), "ma_don": str(d.get("ma_don") or ""), "tong": int(d.get("tong") or 0),
 		"gui_luc": str(d.get("gui_luc") or ""), "noi_len": "ERP" if d.get("phieu_dat") else "Pancake",
@@ -1149,6 +1152,7 @@ def ve_don(d, p, tien, ten_cua_hang=None):
 		"cua_hang": ("Khách nhận tại " if tai_quay else "Làm và giao từ ") + ch if ch else "",
 		"dia_chi": "" if tai_quay else str(p.get("dia_chi") or ""),
 		"nguoi_nhan": (str(p.get("ten_nhan") or "") + (" · " + str(p.get("sdt_nhan")) if p.get("sdt_nhan") else "")) if nhan_khac else "",
-		"mon": mon, "phi_giao": int(p.get("phi_giao") or 0) if not tai_quay else 0, "loi_chuc": str(p.get("loi_chuc") or ""),
+		"mon": mon, "phi_giao": tg["phi_khach"], "mien_phi": 1 if phi_goc > 0 and not tg["phi_khach"] else 0,
+		"giam": tg["giam"], "loi_chuc": str(p.get("loi_chuc") or ""),
 		"ghi_chu": str(p.get("ghi_chu") or ""), "thanh_toan": tt, "tien": tien,
 	}
