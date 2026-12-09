@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Tin Nhan",
- "modified": "2026-12-07 14:30:00.000000",
+ "modified": "2026-12-09 21:40:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Từng tin nhắn của một hội thoại trong Chat tư vấn khách: tin khách gửi, tin tiệm trả lời, câu trợ lý soạn, ghi chú nội bộ của Sales.",
@@ -41,6 +41,7 @@
   "loai",
   "noi_dung",
   "tep",
+  "the_mon",
   "cb1",
   "ma_tin",
   "luc",
@@ -76,7 +77,7 @@
    "fieldname": "loai",
    "fieldtype": "Select",
    "label": "Loại",
-   "options": "Chữ\nẢnh\nTệp\nNhãn dán\nVị trí\nKhác",
+   "options": "Chữ\nẢnh\nTệp\nNhãn dán\nVị trí\nKhác\nThẻ món",
    "default": "Chữ",
    "read_only": 1
   },
@@ -91,6 +92,14 @@
    "fieldtype": "Small Text",
    "label": "Đường dẫn tệp",
    "read_only": 1
+  },
+  {
+   "fieldname": "the_mon",
+   "fieldtype": "Long Text",
+   "label": "Thẻ món đã gửi",
+   "read_only": 1,
+   "hidden": 1,
+   "description": "v764: ảnh, tên, giá, mô tả, link của các thẻ món trong tin (JSON), để app vẽ lại."
   },
   {
    "fieldname": "cb1",
