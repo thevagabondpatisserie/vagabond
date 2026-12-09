@@ -1,11 +1,11 @@
 """v747 Lên đơn chat thẳng vào ERP (anh Việt duyệt 08/12/2026, bật sau Noel).
 
 Ca kiểm tầng khung:
-  - phép thuần của don_chat_erp: mã CHT theo tháng, cách trả (thẻ chưa mở),
+  - phép thuần của don_chat_erp: mã CHT theo tháng, cách trả (v751: thẻ qua link mở, đi OnePay),
     dòng phiếu đặt và tổng từ MỘT nơi tính (hop_thu_thuan.tinh_tong), ghi chú;
   - hop_thu_don.len_don trên kho giả: công tắc tắt thì không đụng đường ERP;
-    bật thì lập phiếu đặt, KHÔNG gọi Pancake, bấm lại trả đơn cũ, thẻ qua link
-    và nháp đang ở Pancake bị chặn trước khi lập phiếu;
+    bật thì lập phiếu đặt, KHÔNG gọi Pancake, bấm lại trả đơn cũ,
+    nháp đang ở Pancake bị chặn trước khi lập phiếu;
   - gui_qr đơn ERP đi đường yeu_cau_qr (mã QR tại máy), không xin QR Pancake,
     câu gửi khách không có số tài khoản.
 Dữ liệu giả cùng dạng, không đụng site.
@@ -43,11 +43,11 @@ def _ma():
 		not t.so_tai_khoan_trong(t.cau_gui_qr(dce.ma_tiep_theo("CHT2612D0041", "2026-12-08"), 1175000, "https://order.thevagabondpatisserie.com/tt?m=ab12cd")))
 
 
-@ca("v747 cách trả: Chuyển khoản QR và Tiền mặt mở; Thẻ qua link chưa mở cho đơn ERP có câu nói chọn cách khác; trống thì báo chưa chọn")
+@ca("v747 cách trả: Chuyển khoản QR, Tiền mặt và (v751) Thẻ qua link mở, thẻ ghi phương thức OnePay; trống thì báo chưa chọn")
 def _cach_tra():
 	la("chuyển khoản", dce.cach_tra("chuyen_khoan"), ("Chuyển khoản", ""))
 	la("tiền mặt", dce.cach_tra("tien_mat"), ("Tiền mặt", ""))
-	dung("thẻ bị chặn có câu", "Thẻ qua link chưa mở" in dce.cach_tra("the")[1])
+	la("thẻ đi OnePay", dce.cach_tra("the"), ("OnePay", ""))
 	la("trống", dce.cach_tra(None), ("", "Chưa chọn cách thanh toán."))
 
 
@@ -136,13 +136,13 @@ def _len_don_erp():
 	la("bấm lại: trả đơn cũ", (r2.get("ma_don"), r2.get("lap"), lap2, gui2), ("CHT2612D0003", 1, [], []))
 
 
-@ca("v747 Tạo đơn ERP bị chặn TRƯỚC khi lập phiếu: thẻ qua link chưa mở; nháp đang gửi Pancake từ lúc chưa bật; thiếu thông tin báo một lượt")
+@ca("v747 Tạo đơn ERP bị chặn TRƯỚC khi lập phiếu: nháp đang gửi Pancake từ lúc chưa bật; thiếu thông tin báo một lượt. v751: Thẻ qua link lập phiếu, không gửi Pancake")
 def _len_don_chan():
 	kho = Kho(CD_BAT)
 	_ht_mo(kho)
 	_don(kho, "DHT-3", thanh_toan="the")
 	r, lap, gui, _g = _chay_len_don(kho, "DHT-3")
-	dung("thẻ bị chặn: " + r.get("loi", ""), "Thẻ qua link chưa mở" in r.get("loi", "") and not lap and not gui)
+	la("thẻ lập phiếu đặt, không Pancake: " + str(r.get("loi", "")), (r.get("ok"), [x[2] for x in lap], gui), (1, ["the"], []))
 	_don(kho, "DHT-4", "Đang gửi")
 	r, lap, gui, _g = _chay_len_don(kho, "DHT-4")
 	dung("nháp đang ở Pancake: " + r.get("loi", ""), "đã gửi sang Pancake" in r.get("loi", "") and not lap and not gui)
@@ -259,17 +259,9 @@ def _va_sao_ke():
 	dung("dòng cũ không có ô vẫn đọc được", not co_ma(g["mo_ta"], "CHT2612D0008"))
 
 
-@ca("v747 xin tài khoản ảo: chưa khai mã tài khoản Shinhan trên SePay thì chặn có câu, không gọi SePay; SePay báo trùng mã thì tự lấy lần kế tiếp")
+@ca("v747 xin tài khoản ảo: SePay báo trùng mã thì tự lấy lần kế tiếp (v751: chưa khai tài khoản ảo thì đi tài khoản công ty, ca thu_don_chat_the_751)")
 def _va_xin():
 	goi = []
-	with um.patch.object(dce, "_tk_va", lambda: ""), um.patch.object(dce, "_tao_don_sepay", lambda *a: goi.append(a)), \
-			um.patch.object(frappe, "throw", lambda m, *a, **k: (_ for _ in ()).throw(ValueError(m)), create=True):
-		try:
-			dce.yeu_cau_qr("SO-1", "0900000747", "Chị Thử")
-			dung("phải chặn", False)
-		except ValueError as e:
-			dung("câu chặn", "Chưa khai tài khoản ảo" in str(e))
-	la("không gọi SePay", goi, [])
 	tl = [(409, {}), (409, {}), (200, {"data": {"order_code": "CHT2612D0008L3", "va_number": "963NQD3", "amount": 1175000,
 		"expired_at": "2026-12-11 10:00:00"}})]
 

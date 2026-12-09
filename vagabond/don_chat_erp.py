@@ -55,9 +55,14 @@ CD = "Vagabond Cai Dat Hop Thu"
 NGUON_TK = "Chat tư vấn khách"
 PT_CK = "Chuyển khoản"
 PT_TM = "Tiền mặt"
+# v751 (anh Việt 08/12 "em chốt luôn cách ghi sổ"): Thẻ qua link đi đúng đường
+# OnePay của đơn đặt trước tại quầy anh đã duyệt (v637, onepay_dat): OnePay báo
+# thành công thì GHI SỔ NGAY phiếu thu ứng trước của đúng phiếu đặt, phương thức
+# OnePay, quầy Sales Online, biên nhận OnePay đính kèm.
+PT_THE = "OnePay"
 # Cách thanh toán của thẻ Tạo đơn -> cách trả ghi trên phiếu đặt. "the" (thẻ qua
 # link) CHƯA mở cho đơn ERP: không có mặt ở đây thì cach_tra trả lỗi.
-CACH_TRA = {"chuyen_khoan": PT_CK, "tien_mat": PT_TM}
+CACH_TRA = {"chuyen_khoan": PT_CK, "tien_mat": PT_TM, "the": PT_THE}
 LECH = 1.0
 
 
@@ -76,8 +81,6 @@ def cach_tra(ma_tt):
 	ten = CACH_TRA.get(ma_tt)
 	if ten:
 		return ten, ""
-	if ma_tt == "the":
-		return "", "Thẻ qua link chưa mở cho đơn lên thẳng ERP. Chọn Chuyển khoản QR hoặc Tiền mặt."
 	return "", "Chưa chọn cách thanh toán."
 
 
@@ -355,13 +358,56 @@ def tom_tat(so_name, khoa=False):
 	"""Tiền của một phiếu đặt chat: đọc phiếu thu chưa huỷ (một nguồn ung_truoc_don)."""
 	from vagabond import ung_truoc_don as utd
 
+	# Codex #688 vòng 2: trong khoá phải đọc có khoá (for update), không thì REPEATABLE
+	# READ trả ảnh chụp cũ và đơn vừa huỷ ở phiên khác vẫn hiện còn hiệu lực.
 	so = frappe.db.get_value(SO, so_name, ["name", "vgb_cht_ma", "vgb_cht_tt", "rounded_total", "grand_total", "docstatus",
-		"status"], as_dict=True)
+		"status"], as_dict=True, for_update=khoa)
 	if not so:
 		return None
 	tong = flt(so.rounded_total) or flt(so.grand_total)
 	return dict(tom_tat_tien(tong, utd.ds_phieu(so_name, khoa=khoa)), ma=so.vgb_cht_ma, cach=so.vgb_cht_tt,
 		phieu_dat=so.name, huy=1 if int(so.docstatus or 0) == 2 or so.status in ("Closed", "Cancelled") else 0)
+
+
+def trang_thai_the(tt, da_giao):
+	"""Khuôn trạng thái onepay_dat đọc (da_huy, da_giao, cho) từ tom_tat. THUẦN."""
+	if not tt or tt.get("huy"):
+		return "da_huy"
+	return "da_giao" if da_giao else "cho"
+
+
+def tom_tat_the(so_name, khoa=False):
+	"""tom_tat theo khuôn onepay_dat (ma, khach, tong, con_lai, trang_thai) để trang
+	/tra-the và ghi nhận OnePay dùng chung cho đơn chat (v751)."""
+	tt = tom_tat(so_name, khoa=khoa)
+	so = frappe.db.get_value(SO, so_name, ["customer_name", "customer", "per_billed", "status"], as_dict=True,
+		for_update=khoa) or {}
+	da_giao = flt(so.get("per_billed")) >= 100 or so.get("status") == "Completed"
+	return {"ma": (tt or {}).get("ma"), "khach": so.get("customer_name") or so.get("customer") or "",
+		"tong": flt((tt or {}).get("tong")), "con_lai": flt((tt or {}).get("con_lai")), "trang_thai": trang_thai_the(tt, da_giao)}
+
+
+def khoa_phieu(so_name):
+	r = frappe.db.sql("select name from `tabSales Order` where name=%s and ifnull(vgb_cht_ma,'')!='' for update", (so_name,))
+	if not r:
+		frappe.throw("Không có phiếu đặt chat %s." % so_name)
+
+
+def link_the(so_name):
+	"""Link trang trả thẻ OnePay của phiếu đặt chat trả thẻ (gửi khách qua chat)."""
+	from vagabond import onepay as op
+	from vagabond import onepay_dat
+
+	tt = tom_tat(so_name)
+	if not tt or tt["huy"]:
+		frappe.throw("Phiếu đặt đã huỷ hoặc đóng, không gửi link thẻ.")
+	if tt["cach"] != PT_THE:
+		frappe.throw("Đơn này không chọn Thẻ qua link.")
+	if int(tt["con_lai"]) <= 0:
+		frappe.throw("Đơn %s đã nhận đủ tiền, không cần gửi link nữa." % tt["ma"])
+	if not op.dung_duoc():
+		frappe.throw("Thanh toán thẻ OnePay đang tắt. Bật ở Cài đặt lõi và API, mục Thanh toán thẻ OnePay.")
+	return tt, onepay_dat.link_don(tt["ma"])
 
 
 def _tk_va():
@@ -404,9 +450,6 @@ def yeu_cau_qr(so_name, sdt, ten_khach):
 	from vagabond.lib import sdt84
 
 	ba = _tk_va()
-	if not ba:
-		frappe.throw("Chưa khai tài khoản ảo theo đơn (mã tài khoản Shinhan trên SePay) trong Cài đặt Chat tư vấn khách. "
-			"Báo quản trị hệ thống.", title="Chưa gửi được mã QR")
 	frappe.db.sql("select name from `tabSales Order` where name=%s for update", (so_name,))
 	tt = tom_tat(so_name, khoa=True)
 	if not tt or tt["huy"]:
@@ -422,6 +465,8 @@ def yeu_cau_qr(so_name, sdt, ten_khach):
 	ten = dung_lai_yeu_cau([dict(x, vgb_het_han=get_datetime(x.vgb_het_han) if x.vgb_het_han else None) for x in cu], con, bay_gio)
 	if ten:
 		return frappe.get_doc(YC, ten)
+	if not ba:
+		return _yeu_cau_tk_cong_ty(tt, con, cu, sdt, ten_khach, bay_gio)
 	lan = 1 + frappe.db.count(YC, {"ma_don": tt["ma"], "vgb_sepay_don": ["is", "set"]})
 	# 409 (trùng mã): lượt trước đã xin được ở SePay nhưng chưa lưu được ở đây
 	# (lỗi giữa chừng, lùi giao dịch). Đếm lại sẽ ra cùng số lần, nên tự lấy lần
@@ -460,6 +505,33 @@ def yeu_cau_qr(so_name, sdt, ten_khach):
 	doc.vgb_sepay_don = d["order_code"]
 	doc.vgb_het_han = han
 	doc.gui_luc = bay_gio
+	doc.insert(ignore_permissions=True)
+	return doc
+
+
+def _yeu_cau_tk_cong_ty(tt, con, cu, sdt, ten_khach, bay_gio):
+	"""v751: chưa khai tài khoản ảo theo đơn (SePay chưa bật cho Shinhan) thì mã QR
+	vào tài khoản nhận tiền của nguồn Chat tư vấn khách, nội dung = mã CHT; bộ khớp
+	dò mã trong nội dung sao kê như bánh sỉ, thiết kế riêng. Khách sửa mất mã thì
+	kế toán gán tay ở màn Sao kê chưa có chứng từ."""
+	import secrets
+
+	from vagabond import qr_chuyen_khoan, tai_khoan
+	from vagabond.lib import sdt84
+
+	tk = tai_khoan.tk_cho(NGUON_TK, _quay()) or {}
+	try:
+		chuoi = qr_chuyen_khoan.ma_qr(tk, con, tt["ma"])
+	except ValueError as e:
+		frappe.throw("Chưa dựng được mã QR: %s" % e)
+	for x in cu:
+		frappe.db.set_value(YC, x.name, "tinh_trang", "Da huy")
+	doc = frappe.new_doc(YC)
+	doc.update({"ma_don": tt["ma"], "ma_bam": secrets.token_urlsafe(16), "sdt": sdt84(sdt) or "",
+		"ten_khach": str(ten_khach or "")[:140], "so_tien": con, "tien_hang": tt["tong"], "phi_giao": 0,
+		"da_tra": tt["da_chuyen"], "noi_dung_ck": tt["ma"], "stk_ao": tk.get("stk") or "", "qr_text": chuoi,
+		"tinh_trang": "Cho thanh toan", "vgb_ngan_hang": tk.get("bank") or "", "vgb_chu_tk": tk.get("ten") or "",
+		"gui_luc": bay_gio})
 	doc.insert(ignore_permissions=True)
 	return doc
 
