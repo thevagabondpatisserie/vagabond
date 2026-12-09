@@ -83,12 +83,13 @@ function ccViTri() {
    v720: phải gọi NGAY trong lượt bấm, trước mọi lần chờ: iPhone bỏ qua lệnh mở máy ảnh khi lượt bấm đã qua.
    Huỷ máy ảnh thì trả chuỗi rỗng (sự kiện cancel; máy cũ không có thì dựa vào lúc trang lấy lại tiêu điểm),
    để nút chấm không đứng yên mãi. */
-function ccChupAnh() {
+function ccChupAnh(cam, canh) {
   return new Promise(function (ok0) {
     var xong = 0;
     function ok(v) { if (!xong) { xong = 1; ok0(v); } }
     var i = document.createElement('input');
-    i.type = 'file'; i.accept = 'image/*'; i.setAttribute('capture', 'user'); i.style.display = 'none';
+    /* v752: ảnh bằng chứng Công việc chụp bằng camera sau, cạnh dài 1024 điểm ảnh. */
+    i.type = 'file'; i.accept = 'image/*'; i.setAttribute('capture', cam || 'user'); i.style.display = 'none';
     i.onchange = function () {
       var f = i.files && i.files[0];
       if (!f) return ok('');
@@ -96,7 +97,7 @@ function ccChupAnh() {
       fr.onload = function () {
         var im = new Image();
         im.onload = function () {
-          var k = Math.min(1, 640 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+          var k = Math.min(1, (canh || 640) / Math.max(im.width, im.height)), c = document.createElement('canvas');
           c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
           c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
           ok(c.toDataURL('image/jpeg', 0.72));
@@ -187,20 +188,24 @@ function ccVe() {
   }
   if (!kq.dong_y) { ccVeDongY(); return; }
   var ca = kq.ca, nut = kq.nut || {}, ra = nut.viec === 'ra';
-  var mau = ra ? '#c2410c' : '#15803d';
+  /* v752: còn việc của ca chặn Ra ca thì nút xám, ghi số việc còn lại; thẻ việc ngay dưới. */
+  var conViec = ccConViec(kq);
+  var mau = conViec ? '#d0d5dd' : (ra ? '#c2410c' : '#15803d');
   var dk = (kq.dk || []).map(function (x) {
     return ccChip((x.ok === 1 ? '✓ ' : (x.ok === 0 ? '✕ ' : '')) + x.chu, x.ok === 1 ? 'g' : (x.ok === 0 ? 'r' : 'x'));
   }).join('');
+  if (kq.viec && ra && +kq.viec.chan_bat) dk += conViec ? ccChip('✕ Còn ' + conViec + ' việc của ca', 'r') : ccChip('✓ Xong ' + kq.viec.xong + '/' + kq.viec.tong + ' việc', 'g');
   var cach = (kq.dk || []).filter(function (x) { return x.ok === 0 && x.cach; }).map(function (x) { return x.cach; });
   var dau = '<div class="card" style="padding:16px;text-align:center">' +
     '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h(ca ? (ca.ten_ngay + (ca.diem ? ' · ' + ca.diem : '')) : 'Chưa có ca trong lịch lúc này') + '</div>' +
     '<div style="font-size:18px;font-weight:700;color:var(--ui-ink,#101828);margin-top:2px">' + h(ca ? ca.ten_ca + ' ' + ca.gio : 'Chấm lúc này là Ca phát sinh, chờ quản lý duyệt') + '</div>' +
     (ra && ca && ca.vao ? '<div style="margin-top:8px">' + ccChip('Đã vào ca ' + ca.vao, 'g') + '</div>' : '') +
-    '<button type="button" data-cccham="1" aria-label="' + h(nut.chu) + '" style="margin:16px auto 12px;width:188px;height:188px;border-radius:50%;border:0;background:' + mau +
-    ';color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(16,24,40,.18);cursor:pointer">' +
-    '<span style="font-size:26px;font-weight:700">' + h(nut.chu || 'Vào ca') + '</span><span style="font-size:15px;margin-top:4px">' + h(String(kq.bay_gio || '').slice(11, 16)) + '</span></button>' +
+    '<button type="button" data-cccham="1" aria-label="' + h(nut.chu + (conViec ? ', còn ' + conViec + ' việc của ca' : '')) + '"' + (conViec ? ' aria-disabled="true"' : '') + ' style="margin:16px auto 12px;width:188px;height:188px;border-radius:50%;border:0;background:' + mau +
+    ';color:' + (conViec ? '#344054' : '#fff') + ';display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:' + (conViec ? 'none' : '0 8px 24px rgba(16,24,40,.18)') + ';cursor:pointer">' +
+    '<span style="font-size:26px;font-weight:700">' + h(nut.chu || 'Vào ca') + '</span><span style="font-size:15px;margin-top:4px">' + h(conViec ? 'Còn ' + conViec + ' việc' : String(kq.bay_gio || '').slice(11, 16)) + '</span></button>' +
     '<div style="display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;justify-content:center">' + dk + '</div>' +
     (kq.chan ? '<div style="font-size:14px;color:#b42318;margin-top:10px;line-height:1.5">' + h(kq.chan) + '</div>' :
+      conViec ? '<div style="font-size:14px;color:#b42318;margin-top:10px;line-height:1.5">Xong hết việc của ca mới Ra ca được. Còn ' + conViec + ' việc ở ngay dưới.</div>' :
       (cach.length ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:10px;line-height:1.5">' + h(cach[0]) + '</div>' :
         '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:10px">' + (+kq.chup_anh ? 'Bấm nút, chụp một ảnh là xong.' : 'Bấm nút là xong.') + '</div>')) + '</div>';
   var anhDk = '';
@@ -223,7 +228,7 @@ function ccVe() {
         '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">' + h(r.ten_ngay + ' · ' + r.ten_ca) + '</div>' +
         '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h((r.vao ? 'Vào ' + r.vao : 'Chưa chấm vào') + ' · ' + (r.ra ? 'Ra ' + r.ra : 'Chưa chấm ra')) + '</div></div>' + ccChip(r.chu, r.mau) + '</div>';
     }).join('') : '<div style="font-size:14px;color:var(--ui-text-2,#475467);padding:10px 0 14px">Chưa có ca nào trong 7 ngày qua.</div>') + '</div>';
-  var k = frame('Chấm công', dau + anhDk + ds + '<div style="height:20px"></div>', {
+  var k = frame('Chấm công', dau + ccTheViec(kq.viec) + anhDk + ds + '<div style="height:20px"></div>', {
     footer: '<div style="display:flex;flex-direction:row;gap:8px"><button type="button" class="btn gh" data-cclich="1" style="flex:1;min-height:48px">Lịch làm việc</button>' +
       '<button type="button" class="btn gh" data-ccbs="1" style="flex:1;min-height:48px">Bổ sung công</button></div>'
   });
@@ -257,10 +262,28 @@ async function ccBam(e) {
     catch (er) { toast(errMsg(er), 5000); }
     return;
   }
+  var tv = e.target.closest('[data-ccviec]');
+  if (tv) { ccMoViec(tv.getAttribute('data-ccviec')); return; }
   if (!e.target.closest('[data-cccham]')) return;
   if (ccDang && Date.now() - ccDang < 120000) return;
   if (kq.chan) { toast(kq.chan, 5000); return; }
   ccDang = Date.now();
+  if (ccConViec(kq)) {
+    /* Codex #690: việc chung có thể vừa được người khác bấm Đã xong ở máy khác: đọc lại trước khi chặn. */
+    try { kq = ccKq = await api('vagabond.cham_cong.cua_toi', { tb: ccMaTb() }); ccVe(); }
+    catch (er0) { ccDang = 0; toast(errMsg(er0), 5000); return; }
+    if (ccConViec(kq)) {
+      ccDang = 0;
+      toast(kq.viec.cau_chan || 'Còn việc của ca chưa xong.', 6000);
+      var the = document.querySelector('[data-ccthe-viec]');
+      if (the) try { the.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (x) { }
+      return;
+    }
+    if (kq.chan) { ccDang = 0; toast(kq.chan, 5000); return; }
+    /* Codex #690: sau một lượt chờ máy chủ, iPhone không cho mở máy ảnh nữa (v720 mở máy ảnh ngay trong
+       lượt bấm). Cần chụp ảnh thì xin bấm lại để máy ảnh mở trong lượt bấm mới. */
+    if (+kq.chup_anh) { ccDang = 0; toast('Việc của ca đã xong hết. Bấm Ra ca lại để chụp ảnh và chấm.', 5000); return; }
+  }
   try {
     var ts = { tb: ccMaTb(), ten_tb: String(navigator.userAgent || '').slice(0, 140) };
     /* v720: mở máy ảnh trước, ngay trong lượt bấm; lấy vị trí sau khi đã có ảnh. */
@@ -278,6 +301,183 @@ async function ccBam(e) {
     go(scrCc, true);
   } catch (er) { toast(errMsg(er), 6000); go(scrCc, true); }
   finally { ccDang = 0; }
+}
+
+/* ---------- v752 Công việc của ca trên màn Chấm công ----------
+   Anh Việt duyệt 08/12/2026 (ảnh duyệt 1 tới 5, chốt 1A 2A): việc của ca hiện ngay dưới nút chấm;
+   còn việc chặn Ra ca thì nút Ra ca xám "Còn N việc". Việc không làm được thì bấm Không làm được và
+   ghi lý do, vẫn Ra ca được, quản lý xét sau. Máy chủ: cong_viec.py (chặn lại lúc ghi Ra ca). */
+var CC_VIDEO_GIAY = 30, CC_VIDEO_TOI_DA = 8 * 1024 * 1024;
+/* THUẦN: số việc còn chặn Ra ca (0 khi nút đang là Vào ca, công tắc chung tắt hay không có việc). */
+function ccConViec(kq) {
+  var v = (kq || {}).viec;
+  if (!v || !+v.chan_bat || ((kq.nut || {}).viec !== 'ra')) return 0;
+  return +v.con_chan || 0;
+}
+/* THUẦN: thẻ "Việc của ca trước khi Ra ca". */
+function ccTheViec(cv) {
+  if (!cv || !(cv.ds || []).length) return '';
+  var tong = +cv.tong || cv.ds.length, xong = +cv.xong || 0;
+  var dong = cv.ds.map(function (v, i) {
+    var o = (v.k === 'xong' || v.k === 'xong_muon') ? '<span aria-hidden="true" style="flex:none;width:30px;height:30px;border-radius:50%;background:#15803d;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700">✓</span>'
+      : (v.tt === 'Không làm được') ? '<span aria-hidden="true" style="flex:none;width:30px;height:30px;border-radius:50%;background:#fef3f2;color:#b42318;border:2px solid #fda29b;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700">!</span>'
+        : '<span aria-hidden="true" style="flex:none;width:30px;height:30px;border-radius:50%;border:2px solid ' + (v.k === 'qua_han' ? '#f04438' : '#98a2b3') + ';background:#fff"></span>';
+    var phu = 'Hạn ' + v.han + (v.bang_chung === 'anh' ? ' · cần chụp ảnh' : (v.bang_chung === 'video' ? ' · cần video hoặc ảnh' : '')) +
+      (v.ai_xong ? ' · ' + v.ai_xong : '') + (v.ly_do ? ' · ' + v.ly_do : '');
+    var gach = (v.k === 'xong' || v.k === 'xong_muon');
+    return '<div role="button" tabindex="0" data-phim="1" data-ccviec="' + h(v.ma) + '" style="display:flex;flex-direction:row;align-items:center;gap:12px;min-height:60px;padding:8px 0;cursor:pointer;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' + o +
+      '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700;color:' + (gach ? '#667085;text-decoration:line-through' : 'var(--ui-ink,#101828)') + '">' + h(v.ten) + '</div>' +
+      '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h(phu) + '</div></div>' + ccChip(v.chu, v.mau) + '</div>';
+  }).join('');
+  return '<div class="card" data-ccthe-viec="1" style="padding:4px 16px 8px"><div style="display:flex;flex-direction:row;align-items:center;gap:8px;margin:10px 0 2px">' +
+    '<div style="flex:1;font-size:13px;font-weight:700;color:var(--ui-text-2,#667085)">VIỆC CỦA CA TRƯỚC KHI RA CA</div>' + ccChip(xong + '/' + tong + ' xong', xong >= tong ? 'g' : 'y') + '</div>' +
+    '<div aria-hidden="true" style="height:8px;border-radius:99px;background:#f2f4f7;margin:6px 0"><div style="height:8px;border-radius:99px;background:#15803d;width:' + Math.round(100 * xong / Math.max(1, tong)) + '%"></div></div>' + dong +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.5;padding:6px 0 4px">Bấm vào việc để đánh dấu Đã xong. Việc không làm được thì chọn Không làm được và ghi lý do, quản lý sẽ xem.</div></div>';
+}
+/* THUẦN: vì sao chưa bấm Đã xong được: chưa tới đầu khung giờ (Codex #690) hay đã quá hạn. */
+function ccCauKhongXong(v) {
+  if (v.chua_toi) return 'Chưa tới giờ làm việc này (từ ' + v.chua_toi + '). Tới giờ đó mới bấm Đã xong được.';
+  return 'Việc này đã quá hạn và không cho xong muộn. Chọn Không làm được và ghi lý do.';
+}
+/* THUẦN: các lựa chọn trong hộp của một việc. Trả [{k, ic, t, p, mau}]. */
+function ccLuaChonViec(v) {
+  var ra = [];
+  if (+v.duoc_xong) {
+    if (v.bang_chung === 'anh') ra.push({ k: 'anh', ic: '📷', t: 'Chụp ảnh và Đã xong', p: 'Một ảnh là đủ' });
+    else if (v.bang_chung === 'video') {
+      ra.push({ k: 'video', ic: '▶', t: 'Quay video và Đã xong', p: 'Tối đa ' + CC_VIDEO_GIAY + ' giây, app tự nén trước khi gửi' });
+      ra.push({ k: 'anh', ic: '📷', t: 'Chụp ảnh và Đã xong', p: 'Khi không quay được video' });
+    } else {
+      ra.push({ k: 'xong', ic: '✅', t: 'Đã xong', p: 'Không cần ảnh' });
+      ra.push({ k: 'anh', ic: '📷', t: 'Chụp ảnh và Đã xong', p: 'Gửi kèm ảnh cho quản lý xem' });
+      ra.push({ k: 'video', ic: '▶', t: 'Quay video và Đã xong', p: 'Tối đa ' + CC_VIDEO_GIAY + ' giây' });
+    }
+  }
+  ra.push({ k: 'khong', ic: '⚠️', t: 'Không làm được', p: 'Ghi lý do, quản lý xem sau. Vẫn Ra ca được.', mau: '#b42318' });
+  return ra;
+}
+var ccViecDang = 0;
+function ccMoViec(ma) {
+  var v = (((ccKq || {}).viec || {}).ds || []).filter(function (x) { return x.ma === ma; })[0];
+  if (!v) return;
+  var dau = '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:-4px 0 10px">Hạn ' + h(v.han) + (+v.chung ? ' · một người trong ca làm là xong' : '') + '</div>';
+  if (v.tt !== 'Chưa làm') {
+    var k0 = hopKhung(v.ten, dau + '<div style="display:flex;flex-direction:row;align-items:center;gap:8px">' + ccChip(v.chu, v.mau) + '</div>' +
+      '<div style="font-size:14px;color:var(--ui-ink,#101828);margin-top:10px;line-height:1.5">' + h((v.tt === 'Không làm được' ? 'Người báo: ' : 'Người làm: ') + (v.ai_xong || '')) + '</div>' +
+      (v.ly_do ? '<div style="font-size:14px;color:#b42318;margin-top:6px;line-height:1.5">Lý do: ' + h(v.ly_do) + '</div>' : ''),
+      '<button class="btn gh" data-ccvx="1" style="flex:1;margin:0;min-height:48px">Đóng</button>');
+    k0.box.onclick = function (e) { if (e.target.closest('.x') || e.target.closest('[data-ccvx]')) k0.dong(); };
+    k0.ov.onclick = function (e) { if (e.target === k0.ov) k0.dong(); };
+    return;
+  }
+  var lc = ccLuaChonViec(v);
+  var than = dau + (+v.duoc_xong ? '' : '<div style="font-size:14px;color:#b42318;margin-bottom:8px;line-height:1.5">' + h(ccCauKhongXong(v)) + '</div>') +
+    lc.map(function (o) {
+      return '<div role="button" tabindex="0" data-phim="1" data-ccvc="' + o.k + '" style="display:flex;flex-direction:row;align-items:center;gap:12px;min-height:64px;padding:8px 4px;border-top:1px solid #f2f4f7;cursor:pointer">' +
+        '<span aria-hidden="true" style="font-size:24px;width:34px;text-align:center">' + o.ic + '</span><div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:700;color:' + (o.mau || 'var(--ui-ink,#101828)') + '">' + h(o.t) + '</div>' +
+        '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h(o.p) + '</div></div><span aria-hidden="true" style="color:#475467">›</span></div>';
+    }).join('');
+  var k = hopKhung(v.ten, than, '');
+  k.ov.onclick = function (e) { if (e.target === k.ov) k.dong(); };
+  k.box.onclick = function (e) {
+    if (e.target.closest('.x')) { k.dong(); return; }
+    var c = e.target.closest('[data-ccvc]');
+    if (!c) return;
+    var loai = c.getAttribute('data-ccvc');
+    k.dong();
+    /* Máy ảnh, máy quay phải mở NGAY trong lượt bấm (iPhone bỏ lệnh mở khi lượt bấm đã qua). */
+    if (loai === 'anh') { ccGuiViec(v, 'xong', ccChupAnh('environment', 1024).then(function (a) { return a ? { anh: a } : null; })); return; }
+    if (loai === 'video') { ccGuiViec(v, 'xong', ccQuayVideo().then(function (a) { return a ? { video: a } : null; })); return; }
+    if (loai === 'xong') { ccGuiViec(v, 'xong', Promise.resolve({})); return; }
+    ccGuiViec(v, 'khong', hoiChu('Không làm được', h(v.ten) + '. Ghi lý do để quản lý xem, ví dụ: hết khăn lau, đã báo quản lý.', '',
+      { nhieu_dong: 1, bat_buoc: 1, nut: 'Gửi', kiem: function (x) { return x.length < 3 ? 'Ghi rõ lý do (ít nhất vài chữ).' : ''; } })
+      .then(function (ly) { return ly ? { ly_do: ly } : null; }));
+  };
+}
+async function ccGuiViec(v, viec, cho) {
+  var them = await cho;
+  if (!them) { toast(viec === 'khong' ? 'Chưa gửi, việc vẫn là Chưa làm.' : 'Chưa có ảnh hay video nên việc vẫn là Chưa làm.', 3500); return; }
+  if (ccViecDang) return;
+  ccViecDang = 1;
+  toast(them.video ? 'Đang gửi video...' : 'Đang gửi...', 3000);
+  try {
+    var r = await api('vagabond.cong_viec.danh_dau', Object.assign({ ma: v.ma, viec: viec }, them));
+    toast(+r.da_co ? 'Việc này đã có người đánh dấu trước: ' + ((r.viec || {}).chu || '') + '.' : (viec === 'khong' ? 'Đã báo Không làm được. Quản lý sẽ xem.' : 'Đã đánh dấu ' + ((r.viec || {}).chu || 'Đã xong') + '.'), 4000);
+  } catch (e) { toast(errMsg(e) || 'Chưa gửi được. Kiểm mạng rồi bấm lại.', 6000); }
+  finally { ccViecDang = 0; go(scrCc, true); }
+}
+/* Video bằng chứng: quay ngay trong app bằng camera sau, 640x480, khoảng 700 kbps, tự dừng ở 30 giây
+   (30 giây chừng 2,6 MB). Máy không quay được trong app thì chọn video có sẵn (tối đa 8 MB).
+   Hộp quay gắn vào body (thẻ .card có backdrop-filter cắt phần tử position:fixed). */
+function ccQuayVideo() {
+  return new Promise(function (ok0) {
+    var xong = 0, luong = null, ghi = null, phan = [], hen = null, dem = null;
+    function ok(v) {
+      if (xong) return; xong = 1;
+      try { if (hen) clearTimeout(hen); if (dem) clearInterval(dem); } catch (e) { }
+      try { if (luong) luong.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { }
+      try { ov.remove(); } catch (e) { }
+      ok0(v);
+    }
+    var ov = document.createElement('div');
+    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Quay video bằng chứng');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#101828;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end';
+    ov.innerHTML = '<video data-ccvid="1" autoplay muted playsinline style="flex:1;min-height:0;width:100%;object-fit:cover;background:#000"></video>' +
+      '<div style="padding:12px 16px calc(env(safe-area-inset-bottom,0px) + 14px);background:#101828;color:#fff">' +
+      '<div data-ccvtt="1" style="font-size:15px;text-align:center;min-height:22px;margin-bottom:10px">Đang mở máy quay...</div>' +
+      '<div style="display:flex;flex-direction:row;gap:8px"><button type="button" class="btn gh" data-ccvthoi="1" style="flex:1;margin:0;min-height:48px">Thôi</button>' +
+      '<button type="button" class="btn" data-ccvquay="1" style="flex:2;margin:0;min-height:48px;opacity:.45">Bắt đầu quay</button></div>' +
+      '<button type="button" data-ccvchon="1" style="display:block;width:100%;min-height:44px;margin-top:8px;border:0;background:none;color:#84caff;font-size:14px;font-weight:700">Chọn video có sẵn trong máy</button></div>';
+    document.body.appendChild(ov);
+    var vid = ov.querySelector('[data-ccvid]'), tt = ov.querySelector('[data-ccvtt]'), nut = ov.querySelector('[data-ccvquay]');
+    function docBlob(b) {
+      if (!b || !b.size) return ok('');
+      if (b.size > CC_VIDEO_TOI_DA) { toast('Video quá 8 MB. Quay ngắn hơn hoặc quay trong app.', 5000); return ok(''); }
+      var fr = new FileReader();
+      fr.onload = function () { ok(String(fr.result || '')); };
+      fr.onerror = function () { ok(''); };
+      fr.readAsDataURL(b);
+    }
+    function kieu() {
+      var ds = ['video/mp4', 'video/webm;codecs=vp8', 'video/webm'];
+      for (var i = 0; i < ds.length; i++) { try { if (MediaRecorder.isTypeSupported(ds[i])) return ds[i]; } catch (e) { } }
+      return '';
+    }
+    ov.onclick = function (e) {
+      if (e.target.closest('[data-ccvthoi]')) { try { if (ghi && ghi.state !== 'inactive') { ghi.onstop = null; ghi.stop(); } } catch (x) { } ok(''); return; }
+      if (e.target.closest('[data-ccvchon]')) {
+        var i = document.createElement('input');
+        i.type = 'file'; i.accept = 'video/*'; i.style.display = 'none';
+        i.onchange = function () { docBlob(i.files && i.files[0]); };
+        document.body.appendChild(i); i.click();
+        setTimeout(function () { try { i.remove(); } catch (x) { } }, 60000);
+        return;
+      }
+      if (!e.target.closest('[data-ccvquay]') || !luong) return;
+      if (ghi && ghi.state === 'recording') { ghi.stop(); return; }
+      var k = kieu();
+      try { ghi = new MediaRecorder(luong, k ? { mimeType: k, videoBitsPerSecond: 700000 } : { videoBitsPerSecond: 700000 }); }
+      catch (x) { tt.textContent = 'Máy này không quay trong app được. Chọn video có sẵn.'; return; }
+      ghi.ondataavailable = function (ev) { if (ev.data && ev.data.size) phan.push(ev.data); };
+      ghi.onstop = function () { tt.textContent = 'Đang nén và gửi...'; docBlob(new Blob(phan, { type: (ghi.mimeType || k || 'video/mp4').split(';')[0] })); };
+      ghi.start(1000);
+      var con = CC_VIDEO_GIAY;
+      nut.textContent = 'Dừng và gửi'; tt.textContent = 'Đang quay · còn ' + con + ' giây';
+      dem = setInterval(function () { con--; if (con >= 0) tt.textContent = 'Đang quay · còn ' + con + ' giây'; }, 1000);
+      hen = setTimeout(function () { try { if (ghi.state === 'recording') ghi.stop(); } catch (x) { } }, CC_VIDEO_GIAY * 1000);
+    };
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) || typeof MediaRecorder === 'undefined') {
+      tt.textContent = 'Máy này không quay trong app được. Chọn video có sẵn.';
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false })
+      .then(function (s) {
+        if (xong) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+        luong = s; vid.srcObject = s;
+        nut.style.opacity = '1'; tt.textContent = 'Bấm Bắt đầu quay, tối đa ' + CC_VIDEO_GIAY + ' giây';
+      })
+      .catch(function () { tt.textContent = 'Chưa mở được máy quay (chưa cho phép camera). Chọn video có sẵn.'; });
+  });
 }
 
 /* ---------- màn Lịch làm việc ---------- */

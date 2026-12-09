@@ -756,3 +756,43 @@ Từ khoá: nhắc quên chấm công, quên chấm vào, quên chấm ra, tin z
 - Mỗi ca nhắc một lần cho mỗi đầu. Người đã duyệt nghỉ ca đó không bị nhắc.
 - Người làm hai ca nối tiếp không bị nhắc ở giữa hai ca; hết ca sau chưa chấm ra mới nhắc.
 - Tin theo giờ im của nhóm Zalo.
+
+## Việc của ca: xong việc mới được Ra ca
+Từ khoá: công việc, việc của ca, checklist, ra ca, không làm được, chụp ảnh việc, quay video việc
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Chấm công (/cham-cong), thẻ Việc của ca trước khi Ra ca | [[Đã xong]], [[Chụp ảnh và Đã xong]], [[Quay video và Đã xong]], [[Không làm được]] |
+
+Thẻ chỉ hiện khi Kế toán hoặc giám đốc đã tạo cấu hình ở Cài đặt nhân sự, nhóm Công việc, [[Giao việc tự động]], và ca của bạn đã có trong lịch đã gửi.
+
+**Các bước**
+1. Mở [[Chấm công]]. Dưới nút tròn có thẻ VIỆC CỦA CA TRƯỚC KHI RA CA, mỗi việc một dòng kèm hạn.
+2. Làm xong việc nào thì bấm vào dòng đó, chọn [[Đã xong]]. Việc ghi "cần chụp ảnh" thì chọn [[Chụp ảnh và Đã xong]]; việc cần video thì [[Quay video và Đã xong]], quay tối đa 30 giây rồi bấm [[Dừng và gửi]].
+3. Việc không làm được (hết đồ, máy hỏng) thì chọn [[Không làm được]], ghi lý do, bấm [[Gửi]]. Quản lý xem lý do sau.
+4. Hết việc Chưa làm thì nút [[Ra ca]] đổi màu cam, bấm Ra ca như thường.
+
+**Lưu ý**
+- Còn việc Chưa làm thì nút Ra ca màu xám, ghi "Còn N việc"; bấm vào sẽ báo tên các việc còn lại.
+- Việc có khung giờ (ví dụ 21:45 - 22:30) thì chưa tới giờ chưa bấm Đã xong được. Làm hai ca liền nhau thì thẻ hiện việc của cả hai ca.
+- Việc chung của ca: một người trong ca làm là xong cho cả ca, dòng hiện tên người đã làm.
+- Quá hạn mà cấu hình không cho xong muộn thì chỉ còn chọn Không làm được.
+- Xong muộn, không xong hay lý do không được chấp nhận có thể ghi vi phạm; vi phạm trừ vào thưởng hoặc KPI, không trừ lương.
+
+## Công việc: theo dõi, chấm điểm, điểm tháng
+Từ khoá: công việc, giao việc tự động, chấm điểm việc, điểm hoàn thành việc, mẫu công việc, đánh giá
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người phụ trách bộ phận, quầy, người được gán Quyền nhân sự, Kế toán, giám đốc | Nhân sự > Công việc (/cong-viec) | [[Lưu điểm]], [[Lưu xét lý do]], [[Xuất Excel]], [[Đưa vào đánh giá]] |
+| Kế toán, giám đốc | Cài đặt nhân sự, nhóm Công việc, [[Giao việc tự động]] | [[+ Thêm cấu hình]], [[Lưu]], [[Mẫu công việc]] |
+
+**Các bước**
+1. Kế toán, giám đốc: [[Giao việc tự động]], [[+ Thêm cấu hình]]: tên, các việc (chọn Ảnh hoặc Video nếu cần), Giao cho, Lặp lại, Khung giờ, vi phạm, rồi [[Lưu]]. Bộ việc hay dùng thì lưu thành [[Mẫu công việc]].
+2. Quản lý mở [[Công việc]], bấm một việc để xem người làm, ảnh, video; chấm 10, 8, 5 hay 0 rồi [[Lưu điểm]]. Việc Không làm được thì Chấp nhận hoặc Không chấp nhận lý do.
+3. Cuối tháng mở [[Điểm hoàn thành việc]]: chip Dưới mức (mặc định dưới 8). [[Xuất Excel]] hoặc [[Đưa vào đánh giá]] gửi nhóm Nhân sự trên Zalo.
+
+**Lưu ý**
+- Máy tự cho 10 khi đúng hạn, 5 khi muộn, 0 khi quá hạn. Không tự chấm việc của mình.
+- Cấu hình mới hay vừa sửa áp từ lúc lưu. Xoá hay tắt thì việc chưa làm từ hôm nay thôi giao.
+- Video tự xoá sau 30 ngày.
