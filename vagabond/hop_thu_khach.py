@@ -923,6 +923,10 @@ def thong_tin(ht=None):
 		k["tin_cuoi_luc"] = str(k.tin_cuoi_luc or "")
 	ra["kenh"] = kenh
 	ra["ghi_chu"] = ghi_chu_cua(ht, h.khach)
+	# v757: xem lại đơn đã đặt ngay trên màn chat (góp ý quầy 09/12).
+	from vagabond import hop_thu_don
+
+	ra["don"] = hop_thu_don.don_da_dat(ht, h.khach)
 	ten = _ten_nguoi([x.nguoi for x in ra["ghi_chu"]] + [h.sales])
 	for x in ra["ghi_chu"]:
 		x["ten_nguoi"] = ten.get(x.nguoi or "", "")

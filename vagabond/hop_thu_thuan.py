@@ -40,7 +40,7 @@ GIAI_THICH_GIAI_DOAN = {
 	"Tư vấn": "Sales đang trả lời câu hỏi về món, giá, ngày giao.",
 	"Lên đơn": "Đang lập đơn cho khách, chưa gửi mã thanh toán.",
 	"Thanh toán": "Đã gửi mã QR hoặc link, chờ khách trả tiền.",
-	"Đã nhận": "Khách đã nhận bánh hoặc đơn đã xong.",
+	"Đã nhận": "Khách đã trả đủ tiền đơn hoặc đã nhận bánh; lần hỏi này xong.",
 }
 
 # Chip trạng thái của một dòng hội thoại: (mã, chữ, màu). Màu theo chuẩn 2b:
@@ -1075,3 +1075,80 @@ def kiem_ket_noi(d):
 		else:
 			loi.append("Không gỡ được khoá ở ô %s." % k)
 	return ra, loi
+
+
+# ---------------------------------------------------------------- v757 tiền và xem lại đơn đã đặt
+# Góp ý 09/12 (quầy): khách đã chuyển khoản mà thẻ Tạo đơn vẫn "đã gửi mã QR", chip
+# hội thoại vẫn Thanh toán; và không xem lại được đơn đã đặt ngay trên màn chat.
+# Tiền của đơn Pancake đọc theo dòng sao kê mang nội dung chuyển khoản của mã QR
+# (Pancake có lúc không tự đánh dấu đơn đã trả); đơn ERP đọc phiếu thu (tom_tat).
+
+TIEN = {
+	"da_tra": ("Đã trả tiền", "xa"),
+	"cho_tra": ("Chờ khách trả", "va"),
+	"chua_gui": ("Chưa gửi mã trả", "va"),
+	"khi_nhan": ("Trả khi nhận", "vi"),
+	"da_huy": ("Đã huỷ", "xm"),
+}
+
+
+def tt_tien(thanh_toan, da_tra, co_link=False, huy=False):
+	"""THUẦN: trạng thái tiền của MỘT đơn đã lên, cho chip trên thẻ và bảng xem lại đơn.
+	Trả {ma, chu, mau}."""
+	if huy:
+		ma = "da_huy"
+	elif da_tra:
+		ma = "da_tra"
+	elif thanh_toan == "tien_mat":
+		ma = "khi_nhan"
+	else:
+		ma = "cho_tra" if co_link else "chua_gui"
+	return {"ma": ma, "chu": TIEN[ma][0], "mau": TIEN[ma][1]}
+
+
+def _chu_so(x):
+	return re.sub(r"[^0-9A-Z]", "", str(x or "").upper())
+
+
+def khop_sao_ke(noi_dung, so_tien, dong):
+	"""THUẦN: dòng sao kê có phải tiền khách trả cho mã QR này: nội dung chuyển khoản
+	(bỏ dấu cách, gạch, viết hoa) nằm trong mô tả hay số tham chiếu, và tiền vào ít nhất
+	bằng số của mã. Nội dung rỗng hay ngắn hơn 8 ký tự thì không khớp (tránh khớp nhầm)."""
+	nd = _chu_so(noi_dung)
+	if len(nd) < 8:
+		return False
+	if float((dong or {}).get("deposit") or 0) < float(so_tien or 0) or float(so_tien or 0) <= 0:
+		return False
+	return nd in _chu_so((dong or {}).get("description")) or nd in _chu_so((dong or {}).get("reference_number"))
+
+
+def ht_da_tra_het(ds_tien):
+	"""THUẦN: hội thoại ở giai đoạn Thanh toán chuyển sang Đã nhận khi MỌI đơn trả
+	online (chuyển khoản, thẻ) đã gửi mã trong hội thoại đều đã trả, và có ít nhất một
+	đơn như vậy. ds_tien: [{ma}] của tt_tien; đơn huỷ và đơn trả khi nhận không tính."""
+	tinh = [x for x in ds_tien or [] if x.get("ma") in ("da_tra", "cho_tra", "chua_gui")]
+	return bool(tinh) and all(x["ma"] == "da_tra" for x in tinh)
+
+
+def ve_don(d, p, tien, ten_cua_hang=None):
+	"""THUẦN: một đơn đã lên cho bảng xem lại (thẻ Tạo đơn, tab Thông tin). d: dòng
+	Don Hop Thu (name, ma_don, tong, gui_luc, phieu_dat, link_tt); p: du_lieu đã thêm
+	giá món; tien: tt_tien. Không trả mã nội bộ nào ngoài mã đơn khách thấy."""
+	p = p or {}
+	tai_quay = 1 if p.get("tai_quay") else 0
+	ch = (ten_cua_hang or {}).get(str(p.get("cua_hang") or "").strip().upper(), "")
+	nhan_khac = not p.get("nguoi_nhan_la_nguoi_dat") and not tai_quay and (p.get("ten_nhan") or p.get("sdt_nhan"))
+	tt = dict((a, b) for a, b, _ in THANH_TOAN).get(p.get("thanh_toan"), "")
+	mon = [{"ten": str(m.get("ten") or m.get("ma") or ""), "sl": int(m.get("sl") or 0), "gia": int(m.get("gia") or 0),
+		"anh": m.get("anh") or ""} for m in p.get("mon") or [] if isinstance(m, dict)]
+	return {
+		"name": d.get("name"), "ma_don": str(d.get("ma_don") or ""), "tong": int(d.get("tong") or 0),
+		"gui_luc": str(d.get("gui_luc") or ""), "noi_len": "ERP" if d.get("phieu_dat") else "Pancake",
+		"ten": str(p.get("ten") or ""), "sdt": str(p.get("sdt") or ""), "ngay": str(p.get("ngay") or "")[:10],
+		"khung_gio": str(p.get("khung_gio") or ""), "tai_quay": tai_quay,
+		"cua_hang": ("Khách nhận tại " if tai_quay else "Làm và giao từ ") + ch if ch else "",
+		"dia_chi": "" if tai_quay else str(p.get("dia_chi") or ""),
+		"nguoi_nhan": (str(p.get("ten_nhan") or "") + (" · " + str(p.get("sdt_nhan")) if p.get("sdt_nhan") else "")) if nhan_khac else "",
+		"mon": mon, "phi_giao": int(p.get("phi_giao") or 0) if not tai_quay else 0, "loi_chuc": str(p.get("loi_chuc") or ""),
+		"ghi_chu": str(p.get("ghi_chu") or ""), "thanh_toan": tt, "tien": tien,
+	}
