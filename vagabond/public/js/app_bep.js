@@ -80253,6 +80253,9 @@ async function scrQcMeta() {
 var QCG_P = 'vagabond.quang_cao_meta_gio.';
 var QCG_LOAI = { tot: ['#ecfdf3', '#067647', 'Ra khách tốt'], theo: ['#fffaeb', '#b54708', 'Theo dõi'], ton: ['#fef3f2', '#b42318', 'Tốn tiền'], xam: ['#f2f4f7', '#475467', 'Nhận biết'] };
 var QCG_TT = { 'Áp dụng': ['#ecfdf3', '#067647', 'Đã áp dụng'], 'Đã chỉnh': ['#ecfdf3', '#067647', 'Đã chỉnh'], 'Bỏ qua': ['#f2f4f7', '#475467', 'Đã bỏ qua'] };
+/* Nhật ký Áp dụng chưa xong: Lỗi (ngân sách chưa đổi, cho bấm lại), Chưa khớp (có thể đã đổi, chờ 24 giờ). */
+var QCG_KQ = { 'Lỗi': ['#fef3f2', '#b42318', 'Áp dụng lỗi', 'Meta chưa nhận ngân sách mới, ngân sách vẫn như cũ.'],
+  'Chưa khớp': ['#fffaeb', '#b54708', 'Chưa xác minh', 'Đã gửi nhưng chưa đọc lại được số mới. Mở Ads Manager kiểm ngân sách; 24 giờ sau mới đổi tiếp được.'] };
 function qcgChip(m) { return qcmChipMau({ x: m }, 'x', m[2]); }
 function qcgTr(v) { return (Math.round((+v || 0) / 100000) / 10).toLocaleString('vi-VN') + ' tr'; }
 function qcgK(v) { return Math.round((+v || 0) / 1000).toLocaleString('vi-VN') + 'k'; }
@@ -80305,7 +80308,7 @@ async function qcmScrMoi() {
     }).join('')) +
     cp2HangChip([['7', '7 ngày'], ['14', '14 ngày'], ['30', '30 ngày'], ['thang', 'Tháng này']].map(function (x) { return cp2Chip('data-qcgn', x[0], x[1], QCM.n === x[0]); }).join(''));
   if (QCM.tab === 'cd') html += qcgTheCd(d, kq);
-  else if (QCM.tab === 'gio') html += qcgTheGio(d, kq);
+  else if (QCM.tab === 'gio') html += qcgTheGio(d);
   else html += qcgTheGy(d);
   b = frame(tieuDe, html);
   b.onclick = async function (ev) {
@@ -80337,26 +80340,33 @@ function qcgTheCd(d, kq) {
       '<div style="font-size:13px;color:#667085;margin-top:2px">' + (c.ngan_sach_ngay ? 'Ngân sách ngày ' + qcgK(c.ngan_sach_ngay) : 'Ngân sách đặt ở nhóm quảng cáo') + '</div></div>';
   }).join('') + '</div>';
 }
-function qcgTheGio(d, kq) {
-  var g = d.gio || [], t = d.tong || {}, cs = d.chi_so;
-  var tongKq = g.reduce(function (a, x) { return a + x[cs]; }, 0), tongTien = g.reduce(function (a, x) { return a + x.tien; }, 0);
+function qcgTheGio(d) {
+  /* Meta không trả lượt mua web (Pixel) khi chia theo giờ: khung giờ so theo giá mỗi tin nhắn,
+     chỉ tính tiền của chiến dịch có ra tin. Giờ chỉ có chiến dịch khác thì xám, không coi là tốn. */
+  var g = d.gio || [];
+  function cong(k) { return g.reduce(function (a, x) { return a + (x[k] || 0); }, 0); }
+  var tongTin = cong('tin'), tongTien = cong('tien'), tienTin = cong('tien_tin');
   if (!tongTien) return '<div class="emp"><div class="e1">📭</div><div>Khoảng ngày này Meta chưa tiêu đồng nào.</div></div>';
-  var tb = tongKq ? tongTien / tongKq : 0, max = Math.max.apply(null, g.map(function (x) { return x.tien; })) || 1;
-  function mau(x) { if (!x[cs]) return x.tien ? '#f04438' : '#d0d5dd'; var c = x.tien / x[cs]; return c <= 0.8 * tb ? '#12b76a' : c >= 1.5 * tb ? '#f04438' : '#fdb022'; }
+  var tb = tongTin ? tienTin / tongTin : 0, max = Math.max.apply(null, g.map(function (x) { return x.tien; })) || 1;
+  function mau(x) {
+    if (!x.tien || !x.tien_tin || !tongTin) return '#d0d5dd';
+    if (!x.tin) return '#f04438';
+    var c = x.tien_tin / x.tin; return c <= 0.8 * tb ? '#12b76a' : c >= 1.5 * tb ? '#f04438' : '#fdb022';
+  }
   var cot = '<div class="card" style="padding:12px 14px"><div style="font-size:14.5px;font-weight:800;margin-bottom:2px">Tiền tiêu theo từng giờ</div>' +
-    '<div style="font-size:13px;color:#667085;margin-bottom:8px">Cột càng cao càng tiêu nhiều. Màu theo giá mỗi ' + kq + ' so với mức chung ' + qcgK(tb) + '.</div>' +
+    '<div style="font-size:13px;color:#667085;margin-bottom:8px">Cột càng cao càng tiêu nhiều. Màu theo giá mỗi tin nhắn so với mức chung ' + qcgK(tb) + '. Meta không trả số đơn web theo giờ nên khung giờ so theo tin nhắn.</div>' +
     '<div style="display:flex;align-items:flex-end;gap:2px;height:90px">' + g.map(function (x) {
       return '<span title="' + x.gio + 'h" style="flex:1;height:' + Math.max(4, Math.round(x.tien * 86 / max)) + 'px;background:' + mau(x) + ';border-radius:3px 3px 0 0"></span>';
     }).join('') + '</div>' +
     '<div style="display:flex;justify-content:space-between;font-size:13px;color:#667085;margin-top:4px"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>23h</span></div>' +
-    '<div style="display:flex;gap:12px;font-size:13px;margin-top:8px;flex-wrap:wrap">' + [['#12b76a', 'Rẻ hơn mức chung'], ['#fdb022', 'Gần mức chung'], ['#f04438', 'Đắt hoặc chưa ra ' + kq]].map(function (x) {
+    '<div style="display:flex;gap:12px;font-size:13px;margin-top:8px;flex-wrap:wrap">' + [['#12b76a', 'Rẻ hơn mức chung'], ['#fdb022', 'Gần mức chung'], ['#f04438', 'Đắt hoặc chưa ra tin'], ['#d0d5dd', 'Không có chiến dịch tin nhắn']].map(function (x) {
       return '<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:' + x[0] + '"></i> ' + x[1] + '</span>';
     }).join('') + '</div></div>';
   var dong = (d.khung || []).map(function (k) {
     return '<div style="display:flex;gap:10px;align-items:center;min-height:64px;border-bottom:1px solid #f2f4f7;padding:8px 0">' +
       '<span style="flex:0 0 76px;font-size:15px;font-weight:800">' + k.dau + 'h-' + k.cuoi + 'h</span>' +
       '<span style="flex:1;min-width:0"><span style="display:block;font-size:14.5px;font-weight:700">' + qcgTr(k.tien) + ' · ' + k.phan_tram + '% tiền</span>' +
-      '<span style="display:block;font-size:13px;color:#667085">' + k.tin + ' tin' + (k.tin ? ', ' + qcgK(k.tien / k.tin) + '/tin' : '') + ' · ' + k.don + ' đơn' + (k.don ? ', ' + qcgK(k.tien / k.don) + '/đơn' : '') + '</span></span>' +
+      '<span style="display:block;font-size:13px;color:#667085">' + (k.tien_tin ? k.tin + ' tin' + (k.tin ? ', ' + qcgK(k.tien_tin / k.tin) + '/tin' : '') : 'Không có chiến dịch tin nhắn') + '</span></span>' +
       qcgChip(QCG_LOAI[k.loai] || QCG_LOAI.theo) + '</div>';
   }).join('');
   return cot + '<div class="card" style="padding:4px 12px">' + dong + '</div>' +
@@ -80368,12 +80378,15 @@ function qcgTheGy(d) {
     (d.co_ma_sua ? ' Nút Áp dụng đổi ngân sách ngày trên Meta, mỗi lần tối đa 20%, mỗi chiến dịch một lần trong 24 giờ.' : ' Chưa có mã sửa ngân sách nên chưa có nút Áp dụng: Marketing chỉnh trong Ads Manager rồi bấm Đã chỉnh.') + '</div>';
   if (!ds.length) return dau + '<div class="emp"><div class="e1">✅</div><div>Chưa có gợi ý: các chiến dịch và khung giờ đang gần mức chung.</div></div>';
   return dau + ds.map(function (g, i) {
-    var tt = g.trang_thai, nut = '';
-    if (tt) nut = '<div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap">' + qcgChip(QCG_TT[tt.loai] || QCG_TT['Bỏ qua']) +
-      '<span style="font-size:13px;color:#667085">' + h(tt.luc.slice(11, 16) + ' ' + ngayNgan(tt.luc.slice(0, 10))) + (tt.ket_qua && tt.ket_qua !== 'Thành công' && tt.ket_qua !== 'Đã ghi' ? ' · ' + h(tt.ket_qua) : '') + '</span></div>';
-    else if (g.hanh_dong && d.duoc_ap) nut = '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn" data-qcgap="' + i + '" style="margin:0;flex:1;min-height:44px">Áp dụng</button>' +
+    var tt = g.trang_thai, nut = '', kq = tt && tt.loai === 'Áp dụng' ? QCG_KQ[tt.ket_qua] : null;
+    if (tt) nut = '<div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap">' + qcgChip(kq || QCG_TT[tt.loai] || QCG_TT['Bỏ qua']) +
+      '<span style="font-size:13px;color:#667085">' + h(tt.luc.slice(11, 16) + ' ' + ngayNgan(tt.luc.slice(0, 10))) + '</span></div>' +
+      (kq ? '<div style="font-size:13px;color:' + kq[1] + ';margin-top:4px">' + h(kq[3]) + '</div>' : '');
+    /* Áp dụng lỗi: ngân sách chưa đổi, vẫn cho bấm lại hoặc bỏ qua. */
+    var choBam = !tt || (kq && tt.ket_qua === 'Lỗi');
+    if (choBam && g.hanh_dong && d.duoc_ap) nut += '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn" data-qcgap="' + i + '" style="margin:0;flex:1;min-height:44px">Áp dụng</button>' +
       '<button type="button" class="btn gh" data-qcgdd="' + i + '" data-loai="Bỏ qua" style="margin:0;flex:1;min-height:44px">Bỏ qua</button></div>';
-    else if (d.duoc_danh_dau) nut = '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn" data-qcgdd="' + i + '" data-loai="Đã chỉnh" style="margin:0;flex:1;min-height:44px">Đã chỉnh</button>' +
+    else if (choBam && d.duoc_danh_dau) nut += '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn" data-qcgdd="' + i + '" data-loai="Đã chỉnh" style="margin:0;flex:1;min-height:44px">Đã chỉnh</button>' +
       '<button type="button" class="btn gh" data-qcgdd="' + i + '" data-loai="Bỏ qua" style="margin:0;flex:1;min-height:44px">Bỏ qua</button></div>';
     return '<div class="card" style="padding:12px 14px"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1;min-width:0;font-size:15px;word-break:break-word">' + h(g.tieu_de) + '</b>' + qcgChip(QCG_LOAI[g.loai] || QCG_LOAI.theo) + '</div>' +
       '<div style="font-size:13.5px;color:#475467;margin-top:6px;line-height:1.45">' + h(g.ly_do) + '</div>' + nut + '</div>';

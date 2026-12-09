@@ -10,15 +10,20 @@ anh chọn đường API bằng mã người dùng hệ thống, nằm ngay tron
 
 Cách làm
 --------------------------------------------------------------------
-- Đọc Meta lúc mở màn (không lưu bảng mới): một lời gọi insights theo giờ cho cả
-  tài khoản, một lời gọi theo chiến dịch, một lời gọi danh sách chiến dịch để biết
+- Đọc Meta lúc mở màn (không lưu bảng mới): một lời gọi insights theo giờ từng
+  chiến dịch, một lời gọi theo chiến dịch, một lời gọi danh sách chiến dịch để biết
   ngân sách ngày. Kết quả giữ đệm 1 giờ. Dùng mã đọc (ads_read) của màn Chi phí
   quảng cáo Meta.
+- Meta KHÔNG trả lượt mua ngoài Meta (Pixel, web, Conversions API) khi chia theo
+  giờ (breakdown loại 1 trong tài liệu Insights API). Vì vậy khung giờ không có số
+  đơn: so theo giá mỗi tin nhắn, chỉ tính tiền của chiến dịch có ra tin trong
+  khoảng. Cả khoảng không có tin thì mọi khung là Theo dõi, không coi thiếu số là 0
+  đơn (Codex #698 vòng 2).
 - "Đơn" là lượt mua Meta ghi nhận (Pixel và Conversions API). Từ v762 gồm cả đơn
   chat, đơn quầy đã báo về Meta (meta_don_that.py), nên đây là đơn thật.
-- Xếp loại khung giờ, chiến dịch so với giá mỗi đơn chung của cả khoảng: rẻ hơn
-  20% là Ra khách tốt, đắt hơn 50% hoặc tiêu nhiều mà không ra đơn là Tốn tiền.
-  Ít hơn 5 đơn cả khoảng thì so theo tin nhắn.
+- Xếp loại chiến dịch so với giá mỗi đơn chung của cả khoảng: rẻ hơn 20% là Ra
+  khách tốt, đắt hơn 50% hoặc tiêu nhiều mà không ra đơn là Tốn tiền. Ít hơn 5 đơn
+  cả khoảng thì so theo tin nhắn. Khung giờ luôn so theo tin nhắn (xem trên).
 - Gợi ý tối đa 3, dựng từ số (không bịa): tăng 20% ngân sách chiến dịch tốt nhất,
   giảm 20% chiến dịch tốn nhất, khung giờ tốn tiền, khung giờ tốt.
 - Nút Áp dụng đổi NGÂN SÁCH NGÀY của chiến dịch thật trên Meta, có chặn:
@@ -27,7 +32,9 @@ Cách làm
   * mỗi lần đổi không quá 20%, mỗi chiến dịch tối đa một lần trong 24 giờ;
   * đọc lại ngân sách trên Meta dưới khoá trước khi đổi; khác số người dùng đã
     thấy thì dừng (ai đó vừa đổi trong Ads Manager);
-  * đổi xong đọc lại từ Meta, ghi nhật ký người bấm, số cũ, số mới, số đọc lại.
+  * đổi xong đọc lại từ Meta, ghi nhật ký người bấm, số cũ, số mới, số đọc lại;
+  * lần gửi chưa xác minh được (đọc lại lệch, lỗi mạng lúc gửi) ghi Chưa khớp và
+    vẫn tính vào 24 giờ chờ, vì Meta có thể đã đổi thật.
 - Khung giờ chỉ là gợi ý: Meta chỉ chặn giờ ở nhóm quảng cáo dùng ngân sách trọn
   đời, máy không tự đổi lịch. Marketing chỉnh rồi bấm Đã chỉnh để lưu lại.
 
@@ -47,6 +54,9 @@ MUA = ("omni_purchase", "purchase", "offsite_conversion.fb_pixel_purchase")
 MUC_TIEU_NHAN_BIET = {"OUTCOME_AWARENESS", "BRAND_AWARENESS", "REACH", "VIDEO_VIEWS"}
 DANG_CHAY = {"ACTIVE"}
 MIN_DON = 5
+# Nhật ký Áp dụng tính vào 24 giờ chờ: đã đổi, hoặc đã gửi mà chưa xác minh được.
+KQ_DA_GUI = ("Thành công", "Chưa khớp")
+DEM = "vgb_qcm_gio2"
 
 
 def _so(v):
@@ -78,17 +88,29 @@ def gio_tu_nhan(s):
 	return g if 0 <= g <= 23 else None
 
 
+def gio_rong():
+	return [{"gio": g, "tien": 0, "tin": 0, "tien_tin": 0} for g in range(24)]
+
+
 def gop_gio(dong):
-	"""24 giờ, mỗi giờ tiền, tin, đơn. Giờ Meta không trả là 0. THUẦN."""
-	ra = [{"gio": g, "tien": 0, "tin": 0, "don": 0} for g in range(24)]
+	"""24 giờ, mỗi giờ tiền, tin, và tiền của chiến dịch có ra tin trong cả khoảng
+	(tien_tin). Không có số đơn: Meta không trả lượt mua ngoài Meta khi chia theo giờ,
+	thiếu số không được hiểu là 0 đơn. Dòng không có campaign_id coi là một chiến
+	dịch. THUẦN."""
+	ra, ds, tin_cd = gio_rong(), [], {}
 	for r in dong or []:
 		g = gio_tu_nhan(r.get("hourly_stats_aggregated_by_advertiser_time_zone"))
 		if g is None:
 			continue
-		kq = rut_ket_qua(r.get("actions"), r.get("action_values"))
-		ra[g]["tien"] += int(round(_so(r.get("spend"))))
-		ra[g]["tin"] += kq["tin"]
-		ra[g]["don"] += kq["don"]
+		cd = str(r.get("campaign_id") or "")
+		tin = rut_ket_qua(r.get("actions"))["tin"]
+		ds.append((g, cd, int(round(_so(r.get("spend")))), tin))
+		tin_cd[cd] = tin_cd.get(cd, 0) + tin
+	for g, cd, tien, tin in ds:
+		ra[g]["tien"] += tien
+		ra[g]["tin"] += tin
+		if tin_cd.get(cd):
+			ra[g]["tien_tin"] += tien
 	return ra
 
 
@@ -123,17 +145,29 @@ def tong(ds):
 	return t
 
 
-def gop_khung(gio24, chi=None):
-	"""Bảy khung giờ, mỗi khung tiền, phần trăm tiền, tin, đơn, loại. THUẦN."""
-	t = tong(gio24)
-	chi = chi or chi_so(t["don"])
-	tb = (t["tien"] / t[chi]) if t[chi] else 0
+def _cong(ds, k):
+	return sum(int(x.get(k) or 0) for x in ds or [])
+
+
+def gia_tin_khung(ds):
+	"""Giá mỗi tin chung của các giờ (khung): tiền chiến dịch ra tin chia số tin. THUẦN."""
+	tin = _cong(ds, "tin")
+	return _cong(ds, "tien_tin") / tin if tin else 0
+
+
+def gop_khung(gio24):
+	"""Bảy khung giờ, mỗi khung tiền, phần trăm tiền, tin, tiền chiến dịch ra tin,
+	loại. So theo giá mỗi tin của chiến dịch ra tin; cả khoảng không có tin thì mọi
+	khung là Theo dõi. THUẦN."""
+	tien, tin, tien_tin = _cong(gio24, "tien"), _cong(gio24, "tin"), _cong(gio24, "tien_tin")
+	tb = gia_tin_khung(gio24)
 	ra = []
 	for a, b in KHUNG:
-		s = tong([g for g in gio24 if a <= g["gio"] < b])
-		s.update(dau=a, cuoi=b, phan_tram=int(round(s["tien"] * 100.0 / t["tien"])) if t["tien"] else 0,
-			loai=xep_loai(s["tien"], s[chi], tb, t["tien"]))
-		ra.append(s)
+		s = [g for g in gio24 or [] if a <= g["gio"] < b]
+		k = {"dau": a, "cuoi": b, "tien": _cong(s, "tien"), "tin": _cong(s, "tin"), "tien_tin": _cong(s, "tien_tin")}
+		k["phan_tram"] = int(round(k["tien"] * 100.0 / tien)) if tien else 0
+		k["loai"] = xep_loai(k["tien_tin"], k["tin"], tb, tien_tin) if tin else "theo"
+		ra.append(k)
 	return ra
 
 
@@ -230,23 +264,28 @@ def goi_y(khung, cds, so_ngay, chi=None):
 		else:
 			ra.append({"ma": "xem:%s" % c["ma"], "loai": "ton", "tieu_de": "Xem lại chiến dịch %s" % c["ten"],
 				"ly_do": ly + ". Ngân sách đặt ở nhóm quảng cáo nên chỉnh trong Ads Manager.", "hanh_dong": None})
+	# Khung giờ so theo tin nhắn của chiến dịch ra tin (Meta không trả đơn theo giờ).
+	tbk = gia_tin_khung(khung)
 	kt = [k for k in khung if k.get("loai") == "ton"]
-	kt.sort(key=lambda k: -k["tien"])
+	kt.sort(key=lambda k: -k["tien_tin"])
 	if kt:
 		k = kt[0]
 		ra.append({"ma": "khung:%d-%d" % (k["dau"], k["cuoi"]), "loai": "ton",
 			"tieu_de": "Bớt tiền khung %dh-%dh" % (k["dau"], k["cuoi"]),
-			"ly_do": "%dh-%dh tiêu %s (%d%% tiền) trong %d ngày, ra %d đơn và %d tin. Chỉ chặn được giờ ở nhóm quảng cáo dùng ngân sách trọn đời." % (
-				k["dau"], k["cuoi"], _tr(k["tien"]), k["phan_tram"], so_ngay, k["don"], k["tin"]), "hanh_dong": None})
+			"ly_do": "%dh-%dh chiến dịch tin nhắn tiêu %s trong %d ngày, %s (mức chung %s mỗi tin). "
+				"Chỉ chặn được giờ ở nhóm quảng cáo dùng ngân sách trọn đời." % (
+				k["dau"], k["cuoi"], _tr(k["tien_tin"]), so_ngay,
+				("ra %d tin, %s mỗi tin" % (k["tin"], _k(k["tien_tin"] / k["tin"]))) if k["tin"] else "chưa ra tin nào",
+				_k(tbk)), "hanh_dong": None})
 	kg = [k for k in khung if k.get("loai") == "tot"]
-	kg.sort(key=lambda k: -k[chi])
+	kg.sort(key=lambda k: -k["tin"])
 	if kg:
 		k = kg[0]
 		ra.append({"ma": "khung:%d-%d" % (k["dau"], k["cuoi"]), "loai": "tot",
 			"tieu_de": "Dồn tiền vào khung %dh-%dh" % (k["dau"], k["cuoi"]),
-			"ly_do": "%dh-%dh ra %d trên %d %s, %s mỗi %s, rẻ hơn mức chung %s." % (
-				k["dau"], k["cuoi"], k[chi], sum(x[chi] for x in khung), ten_kq,
-				_k(k["tien"] / k[chi]) if k[chi] else "0k", ten_kq, _k(tb)), "hanh_dong": None})
+			"ly_do": "%dh-%dh ra %d trên %d tin, %s mỗi tin, rẻ hơn mức chung %s." % (
+				k["dau"], k["cuoi"], k["tin"], _cong(khung, "tin"), _k(k["tien_tin"] / k["tin"]), _k(tbk)),
+			"hanh_dong": None})
 	return ra[:3]
 
 
@@ -329,13 +368,13 @@ def _doc_trang(url, params, ma):
 
 def _doc_meta(tk, tu, den, ma, phien):
 	"""Ba lời gọi đọc cho một tài khoản, giữ đệm 1 giờ."""
-	khoa = "vgb_qcm_gio:%s:%s:%s" % (tk, tu, den)
+	khoa = "%s:%s:%s:%s" % (DEM, tk, tu, den)
 	dem = frappe.cache().get_value(khoa)
 	if dem:
 		return dem
 	goc = "https://%s/%s/%s" % (Q.HOST, phien, tk)
 	tr = json.dumps({"since": str(tu), "until": str(den)})
-	gio = _doc_trang(goc + "/insights", {"level": "account", "fields": "spend,actions,action_values", "time_range": tr,
+	gio = _doc_trang(goc + "/insights", {"level": "campaign", "fields": "campaign_id,spend,actions", "time_range": tr,
 		"breakdowns": "hourly_stats_aggregated_by_advertiser_time_zone", "limit": Q.GIOI_HAN_TRANG, "access_token": ma}, ma)
 	ins = _doc_trang(goc + "/insights", {"level": "campaign", "time_range": tr, "limit": Q.GIOI_HAN_TRANG,
 		"fields": "campaign_id,campaign_name,objective,spend,actions,action_values,clicks", "access_token": ma}, ma)
@@ -351,7 +390,7 @@ def _gom(tks, tu, den):
 	if not ma:
 		frappe.throw("Chưa có mã truy cập Meta. Giám đốc dán ở Cài đặt lõi và API, mục Chi phí quảng cáo Meta.")
 	phien = Q._phien_ban()
-	gio = [{"gio": g, "tien": 0, "tin": 0, "don": 0} for g in range(24)]
+	gio = gio_rong()
 	cds, loi, luc = [], [], []
 	for tk in tks:
 		try:
@@ -360,7 +399,7 @@ def _gom(tks, tu, den):
 			loi.append("%s: %s" % (tk, Q.CAU_LOI.get(e.loai) or str(e)))
 			continue
 		for g in d["gio"]:
-			for k in ("tien", "tin", "don"):
+			for k in ("tien", "tin", "tien_tin"):
 				gio[g["gio"]][k] += g[k]
 		for c in d["cd"]:
 			cds.append(dict(c, tai_khoan=tk))
@@ -387,7 +426,7 @@ def tong_hop(so_ngay=14, tai_khoan=None, tu=None, den=None):
 	gio, cds, loi, luc = _gom(tks, tu, den)
 	t = tong(cds)
 	chi = chi_so(t["don"])
-	khung = gop_khung(gio, chi)
+	khung = gop_khung(gio)
 	xep_loai_cd(cds, chi)
 	so_ngay = (den - tu).days + 1
 	gy = goi_y(khung, cds, so_ngay, chi)
@@ -428,7 +467,8 @@ def _doc_ngan_sach(cd, ma, phien):
 
 def _dat_ngan_sach(cd, moi, ma, phien):
 	if Q.requests is None:
-		raise Q.LoiMeta(Q.LOI_MANG, "Máy chủ thiếu thư viện requests.")
+		# Chưa gửi gì đi: lỗi chắc chắn, không phải Chưa khớp.
+		raise Q.LoiMeta(Q.LOI_TU_CHOI, "Máy chủ thiếu thư viện requests.")
 	url = "https://%s/%s/%s" % (Q.HOST, phien, cd)
 	try:
 		r = Q.requests.post(url, data={"daily_budget": str(int(moi)), "access_token": ma}, timeout=Q.HAN_GIO,
@@ -466,9 +506,11 @@ def ap_dung(tai_khoan, chien_dich, cu, moi, ma_goi_y=None):
 	if not (frappe.db.sql("select get_lock(%s, 10)", (khoa,)) or [[0]])[0][0]:
 		frappe.throw("Đang có người đổi ngân sách chiến dịch này. Thử lại sau ít phút.")
 	try:
-		if frappe.db.exists(DT_NK, {"chien_dich": cd, "loai": "Áp dụng", "ket_qua": "Thành công",
+		# Tính cả lần đã gửi mà chưa xác minh (Chưa khớp): Meta có thể đã đổi thật (Codex #698 vòng 2).
+		if frappe.db.exists(DT_NK, {"chien_dich": cd, "loai": "Áp dụng", "ket_qua": ["in", list(KQ_DA_GUI)],
 				"luc": [">=", add_to_date(now_datetime(), hours=-CACH_GIO_AP)]}):
-			frappe.throw("Chiến dịch này vừa đổi ngân sách trong 24 giờ qua. Chờ Meta học xong rồi mới đổi tiếp.")
+			frappe.throw("Chiến dịch này vừa đổi ngân sách (hoặc đã gửi mà chưa xác minh được) trong 24 giờ qua. "
+				"Xem số trong Ads Manager, chờ Meta học xong rồi mới đổi tiếp.")
 		phien = Q._phien_ban()
 		try:
 			hien = _doc_ngan_sach(cd, ma, phien)
@@ -484,9 +526,15 @@ def ap_dung(tai_khoan, chien_dich, cu, moi, ma_goi_y=None):
 		try:
 			_dat_ngan_sach(cd, moi, ma, phien)
 		except Q.LoiMeta as e:
+			# Lỗi mạng, máy chủ Meta lỗi: lời gọi có thể đã tới Meta. Ghi Chưa khớp để vẫn chờ 24 giờ.
+			mo_ho = e.loai in (Q.LOI_MANG, Q.LOI_MAY_CHU)
 			_ghi_nk(loai="Áp dụng", ma_goi_y=str(ma_goi_y or "")[:140], tai_khoan=tk, chien_dich=cd, ten_chien_dich=ten,
-				ngan_sach_cu=cu, ngan_sach_moi=moi, ket_qua="Lỗi", loi=str(e)[:300])
+				ngan_sach_cu=cu, ngan_sach_moi=moi, ket_qua="Chưa khớp" if mo_ho else "Lỗi", loi=str(e)[:300])
 			frappe.db.commit()
+			frappe.cache().delete_keys("%s:%s" % (DEM, tk))
+			if mo_ho:
+				frappe.throw("Không chắc Meta đã nhận ngân sách mới (%s). Mở Ads Manager kiểm lại; 24 giờ sau mới đổi tiếp được."
+					% (Q.CAU_LOI.get(e.loai) or str(e)))
 			frappe.throw("Meta chưa nhận ngân sách mới: %s" % (Q.CAU_LOI.get(e.loai) or str(e)))
 		try:
 			doc_lai = int(float(_doc_ngan_sach(cd, ma, phien).get("daily_budget") or 0))
@@ -497,7 +545,7 @@ def ap_dung(tai_khoan, chien_dich, cu, moi, ma_goi_y=None):
 			ngan_sach_cu=cu, ngan_sach_moi=moi, ngan_sach_doc_lai=doc_lai, ket_qua=kq)
 		# Ghi chắc nhật ký TRƯỚC khi nhả khoá: người bấm sau phải thấy lần đổi này (chặn 24 giờ).
 		frappe.db.commit()
-		frappe.cache().delete_keys("vgb_qcm_gio:%s" % tk)
+		frappe.cache().delete_keys("%s:%s" % (DEM, tk))
 		return {"ok": 1 if kq == "Thành công" else 0, "doc_lai": doc_lai, "nhat_ky": ten_nk,
 			"loi_nhan": ("Meta đã nhận ngân sách mới %s mỗi ngày." % _k(moi)) if kq == "Thành công"
 				else "Đã gửi nhưng đọc lại Meta chưa thấy số mới. Mở Ads Manager kiểm lại."}
@@ -521,7 +569,7 @@ def gui_goi_y_tuan():
 				continue
 			t = tong(cds)
 			chi = chi_so(t["don"])
-			khung = gop_khung(gio, chi)
+			khung = gop_khung(gio)
 			xep_loai_cd(cds, chi)
 			dong = soan_tin_tuan((tt.get(tk) or {}).get("ten") or tk, goi_y(khung, cds, 14, chi))
 			if dong:

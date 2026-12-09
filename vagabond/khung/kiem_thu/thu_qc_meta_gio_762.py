@@ -11,6 +11,7 @@ phải ghi chắc trước khi nhả khoá. Dữ liệu là dữ liệu giả c�
 
 import json
 import os
+import re
 import subprocess
 import unittest.mock as um
 
@@ -51,9 +52,38 @@ def _gio():
 		{"hourly_stats_aggregated_by_advertiser_time_zone": "rác", "spend": "999999"},
 	])
 	la("24 giờ", len(g), 24)
-	la("cộng dồn 9h", g[9], {"gio": 9, "tien": 150000, "tin": 4, "don": 2})
+	la("cộng dồn 9h", g[9], {"gio": 9, "tien": 150000, "tin": 4, "tien_tin": 150000})
 	la("giờ rác không cộng vào đâu", sum(x["tien"] for x in g), 150000)
-	la("giờ không có là 0", g[3], {"gio": 3, "tien": 0, "tin": 0, "don": 0})
+	la("giờ không có là 0", g[3], {"gio": 3, "tien": 0, "tin": 0, "tien_tin": 0})
+	dung("không có số đơn theo giờ (Meta không trả)", all("don" not in x for x in g))
+
+
+def _dong_gio(gio, cd, tien, tin=0, mua=0):
+	a, v = _act(tin=tin, mua=mua)
+	return {"hourly_stats_aggregated_by_advertiser_time_zone": "%02d:00:00 - %02d:59:59" % (gio, gio),
+		"campaign_id": cd, "spend": str(tien), "actions": a, "action_values": v}
+
+
+@ca("v762 QC Meta khung giờ (Codex #698 vòng 2): Meta không trả đơn web theo giờ; giờ chỉ có chiến dịch web không bị coi là tốn tiền, so theo tin của chiến dịch ra tin")
+def _gio_khong_don():
+	# Chiến dịch 21 ra tin (sáng, chiều); chiến dịch 22 chạy chuyển đổi web, tiêu nhiều lúc đêm, giờ Meta không trả lượt mua.
+	dong = [_dong_gio(10, "21", 600000, tin=20), _dong_gio(16, "21", 400000, tin=20), _dong_gio(1, "22", 900000)]
+	g = X.gop_gio(dong)
+	la("tiền chiến dịch ra tin", (g[1]["tien"], g[1]["tien_tin"], g[16]["tien_tin"]), (900000, 0, 400000))
+	k = {(x["dau"], x["cuoi"]): x for x in X.gop_khung(g)}
+	la("khung đêm chỉ có chiến dịch web: Theo dõi, không Tốn tiền", k[(0, 6)]["loai"], "theo")
+	la("khung chiều rẻ hơn mức chung", k[(15, 18)]["loai"], "tot")
+	la("phần trăm vẫn theo tổng tiền", k[(0, 6)]["phan_tram"], 47)
+	gy = X.goi_y(list(k.values()), [], 14)
+	dung("không gợi ý bớt tiền khung đêm", not [x for x in gy if x["ma"] == "khung:0-6"])
+	dung("gợi ý dồn tiền khung chiều theo tin", [x for x in gy if x["ma"] == "khung:15-18" and "tin" in x["ly_do"]])
+	# Cả khoảng không có tin nhắn nào: không đủ để xếp khung, mọi khung Theo dõi.
+	k2 = X.gop_khung(X.gop_gio([_dong_gio(1, "22", 900000, mua=3), _dong_gio(10, "22", 100000, mua=1)]))
+	la("không tin nào: mọi khung Theo dõi", {x["loai"] for x in k2}, {"theo"})
+	la("không tin nào: không gợi ý khung", X.goi_y(k2, [], 14), [])
+	# Chiến dịch tin nhắn tiêu nhiều lúc đêm mà không ra tin thì vẫn là Tốn tiền.
+	k3 = {(x["dau"], x["cuoi"]): x for x in X.gop_khung(X.gop_gio(dong + [_dong_gio(2, "21", 300000)]))}
+	la("chiến dịch tin nhắn tiêu đêm không ra tin: Tốn tiền", k3[(0, 6)]["loai"], "ton")
 
 
 @ca("v762 QC Meta: xếp loại so với giá chung: rẻ hơn 20% tốt, đắt hơn 50% tốn, tiêu nhiều không ra là tốn, tiêu ít chưa ra là theo dõi")
@@ -69,19 +99,20 @@ def _xep():
 
 
 def _gio24(ds):
-	g = [{"gio": i, "tien": 0, "tin": 0, "don": 0} for i in range(24)]
-	for i, tien, tin, don in ds:
-		g[i] = {"gio": i, "tien": tien, "tin": tin, "don": don}
+	"""(giờ, tiền, tin): mọi tiền là của chiến dịch ra tin."""
+	g = X.gio_rong()
+	for i, tien, tin in ds:
+		g[i] = {"gio": i, "tien": tien, "tin": tin, "tien_tin": tien}
 	return g
 
 
 @ca("v762 QC Meta: bảy khung giờ cộng đúng, phần trăm tiền, khung đêm tốn tiền, khung chiều tốt")
 def _khung():
-	g = _gio24([(1, 300000, 5, 0), (16, 400000, 20, 8), (17, 300000, 15, 6), (10, 1000000, 30, 6)])
+	g = _gio24([(1, 300000, 1), (16, 400000, 20), (17, 300000, 15), (10, 1000000, 15)])
 	k = X.gop_khung(g)
 	la("bảy khung", [(x["dau"], x["cuoi"]) for x in k], list(X.KHUNG))
 	d = {(x["dau"], x["cuoi"]): x for x in k}
-	la("khung 15-18", (d[(15, 18)]["tien"], d[(15, 18)]["don"], d[(15, 18)]["phan_tram"]), (700000, 14, 35))
+	la("khung 15-18", (d[(15, 18)]["tien"], d[(15, 18)]["tin"], d[(15, 18)]["phan_tram"]), (700000, 35, 35))
 	la("khung đêm", d[(0, 6)]["loai"], "ton")
 	la("khung chiều", d[(15, 18)]["loai"], "tot")
 	la("khung không tiêu", d[(21, 24)]["loai"], "theo")
@@ -127,7 +158,7 @@ def _cd():
 @ca("v762 QC Meta: gợi ý tối đa 3, tăng chiến dịch tốt đang chạy có ngân sách, giảm chiến dịch tốn; số mới qua được chặn 20%")
 def _goi_y():
 	cds = _cds()
-	k = X.gop_khung(_gio24([(1, 300000, 5, 0), (16, 400000, 20, 8), (10, 1000000, 30, 6)]), "don")
+	k = X.gop_khung(_gio24([(1, 300000, 1), (16, 400000, 40), (10, 1000000, 30)]))
 	g = X.goi_y(k, cds, 14)
 	la("tối đa 3", len(g), 3)
 	la("thứ tự", [x["ma"] for x in g], ["tang:11", "giam:12", "khung:0-6"])
@@ -170,7 +201,7 @@ class _Loi(Exception):
 
 
 def _ap(roles=("Marketing",), ma="MA-SUA-GIA", khoa=1, vua_doi=False, hien=None, dat_loi=None, doc_lai=360000,
-		cu=300000, moi=360000):
+		cu=300000, moi=360000, dat_loai=None):
 	"""Chạy ap_dung với Frappe giả, ghi vết từng bước theo thứ tự."""
 	vet = []
 	db = X.frappe.db
@@ -190,7 +221,7 @@ def _ap(roles=("Marketing",), ma="MA-SUA-GIA", khoa=1, vua_doi=False, hien=None,
 	def dat(cd, m, mk, p):
 		vet.append(("dat", cd, m))
 		if dat_loi:
-			raise X.Q.LoiMeta(X.Q.LOI_TU_CHOI, dat_loi)
+			raise X.Q.LoiMeta(dat_loai or X.Q.LOI_TU_CHOI, dat_loi)
 
 	def ghi(**gt):
 		vet.append(("nk", gt.get("ket_qua"), gt.get("ngan_sach_doc_lai")))
@@ -208,7 +239,7 @@ def _ap(roles=("Marketing",), ma="MA-SUA-GIA", khoa=1, vua_doi=False, hien=None,
 			um.patch.object(X, "_doc_ngan_sach", doc), um.patch.object(X, "_dat_ngan_sach", dat), \
 			um.patch.object(X, "_ghi_nk", ghi), \
 			um.patch.object(db, "sql", sql), \
-			um.patch.object(db, "exists", lambda *a, **k: vua_doi), \
+			um.patch.object(db, "exists", vua_doi if callable(vua_doi) else (lambda *a, **k: vua_doi)), \
 			um.patch.object(db, "commit", lambda: vet.append(("commit",))), \
 			um.patch.object(X.frappe, "cache", lambda: um.Mock()):
 		try:
@@ -241,6 +272,37 @@ def _ap_chan():
 		la(nhan + ": không gọi Meta", [v for v in vet if v[0] in ("doc", "dat")], [])
 	ra, vet = _ap(vua_doi=True)
 	dung("bị chặn vẫn nhả khoá", "release_lock" in vet[-1][1])
+
+
+def _nk_gan(ket_qua):
+	"""db.exists giả: trong 24 giờ có MỘT nhật ký Áp dụng với ket_qua cho trước; trả đúng như bộ lọc thật."""
+	def exists(dt, f, *a, **k):
+		kq = f.get("ket_qua")
+		khop = ket_qua in kq[1] if isinstance(kq, (list, tuple)) and kq and kq[0] == "in" else kq == ket_qua
+		return f.get("loai") == "Áp dụng" and khop
+	return exists
+
+
+@ca("v762 QC Meta Áp dụng (Codex #698 vòng 2): lần trước Chưa khớp (Meta có thể đã đổi) vẫn chặn 24 giờ; lần trước Lỗi thì cho bấm lại")
+def _ap_chua_khop_chan():
+	ra, vet = _ap(vua_doi=_nk_gan("Chưa khớp"))
+	dung("Chưa khớp: bị chặn 24 giờ", isinstance(ra, tuple) and "24 giờ" in ra[1])
+	la("Chưa khớp: không gọi Meta", [v for v in vet if v[0] in ("doc", "dat")], [])
+	ra, vet = _ap(vua_doi=_nk_gan("Thành công"))
+	dung("Thành công: bị chặn 24 giờ", isinstance(ra, tuple) and "24 giờ" in ra[1])
+	ra, vet = _ap(vua_doi=_nk_gan("Lỗi"))
+	la("Lỗi: được đổi lại", (ra["ok"], [v[0] for v in vet if v[0] == "dat"]), (1, ["dat"]))
+
+
+@ca("v762 QC Meta Áp dụng (Codex #698 vòng 2): lỗi mạng hay máy chủ Meta lúc gửi thì ghi Chưa khớp (vẫn chờ 24 giờ), Meta từ chối rõ thì ghi Lỗi")
+def _ap_loi_mang():
+	for loai in (X.Q.LOI_MANG, X.Q.LOI_MAY_CHU):
+		ra, vet = _ap(dat_loi="hết giờ", dat_loai=loai)
+		la(loai + ": ghi Chưa khớp", [v[1] for v in vet if v[0] == "nk"], ["Chưa khớp"])
+		dung(loai + ": báo không chắc, kiểm Ads Manager", isinstance(ra, tuple) and "Không chắc" in ra[1] and "Ads Manager" in ra[1])
+		la(loai + ": commit trước khi nhả khoá", [v[0] for v in vet][-2:], ["commit", "sql"])
+	ra, vet = _ap(dat_loi="ngân sách quá thấp", dat_loai=X.Q.LOI_TU_CHOI)
+	la("từ chối: ghi Lỗi", [v[1] for v in vet if v[0] == "nk"], ["Lỗi"])
 
 
 @ca("v762 QC Meta Áp dụng: Meta đang khác số trên màn, hay chiến dịch thuộc tài khoản khác thì dừng, không đặt số mới")
@@ -321,11 +383,11 @@ def _node(vao):
 
 def _du_lieu(duoc_ap=1, trang_thai=None):
 	cds = _cds()
-	k = X.gop_khung(_gio24([(1, 300000, 5, 0), (16, 400000, 20, 8), (10, 1000000, 30, 6)]), "don")
+	k = X.gop_khung(_gio24([(1, 300000, 1), (16, 400000, 40), (10, 1000000, 30)]))
 	g = X.goi_y(k, cds, 14)
 	if trang_thai:
 		g[0]["trang_thai"] = trang_thai
-	return {"chi_so": "don", "goi_y": g, "chien_dich": cds, "khung": k, "gio": _gio24([(1, 300000, 5, 0), (16, 400000, 20, 8)]),
+	return {"chi_so": "don", "goi_y": g, "chien_dich": cds, "khung": k, "gio": _gio24([(1, 300000, 1), (16, 400000, 40)]),
 		"tong": X.tong(cds), "duoc_ap": duoc_ap, "co_ma_sua": duoc_ap, "duoc_danh_dau": 1}
 
 
@@ -335,6 +397,8 @@ def _man_gy():
 		"co_ma": {"ve": "qcgTheGy", "d": _du_lieu(1)},
 		"khong_ma": {"ve": "qcgTheGy", "d": _du_lieu(0)},
 		"da_ap": {"ve": "qcgTheGy", "d": _du_lieu(1, {"loai": "Áp dụng", "ket_qua": "Thành công", "luc": "2026-12-09 10:00", "nguoi": "a"})},
+		"ap_loi": {"ve": "qcgTheGy", "d": _du_lieu(1, {"loai": "Áp dụng", "ket_qua": "Lỗi", "luc": "2026-12-09 10:00", "nguoi": "a"})},
+		"chua_khop": {"ve": "qcgTheGy", "d": _du_lieu(1, {"loai": "Áp dụng", "ket_qua": "Chưa khớp", "luc": "2026-12-09 10:00", "nguoi": "a"})},
 	})
 	la("có mã: 2 nút Áp dụng (tăng, giảm)", ra["co_ma"].count("data-qcgap="), 2)
 	la("có mã: khung giờ có Đã chỉnh", ra["co_ma"].count(">Đã chỉnh<"), 1)
@@ -343,6 +407,13 @@ def _man_gy():
 	dung("không mã: nói vì sao", "Chưa có mã sửa ngân sách" in ra["khong_ma"])
 	la("đã áp dụng: còn 1 nút Áp dụng", ra["da_ap"].count("data-qcgap="), 1)
 	dung("đã áp dụng: chip trạng thái", "Đã áp dụng" in ra["da_ap"])
+	# Codex #698 vòng 2: nhật ký Lỗi không được hiện như đã xong.
+	dung("áp dụng lỗi: không hiện Đã áp dụng", "Đã áp dụng" not in ra["ap_loi"] and "Áp dụng lỗi" in ra["ap_loi"])
+	la("áp dụng lỗi: vẫn còn 2 nút Áp dụng", ra["ap_loi"].count("data-qcgap="), 2)
+	dung("áp dụng lỗi: nói ngân sách chưa đổi", "ngân sách vẫn như cũ" in ra["ap_loi"])
+	dung("chưa khớp: chip Chưa xác minh, không Đã áp dụng", "Chưa xác minh" in ra["chua_khop"] and "Đã áp dụng" not in ra["chua_khop"])
+	la("chưa khớp: không cho bấm lại", ra["chua_khop"].count("data-qcgap="), 1)
+	dung("chưa khớp: bảo kiểm Ads Manager", "Ads Manager" in ra["chua_khop"])
 
 
 @ca("v762 QC Meta màn (nạp hàm thật): Chiến dịch có chip đếm theo loại, lọc đúng, lọc rỗng có Bỏ lọc; Khung giờ đủ 7 dòng")
@@ -350,12 +421,17 @@ def _man_cd():
 	d = _du_lieu()
 	ra = _node({"tat_ca": {"ve": "qcgTheCd", "d": d}, "ton": {"ve": "qcgTheCd", "d": d, "loai": "ton"},
 		"tot_rong": {"ve": "qcgTheCd", "d": dict(d, chien_dich=[c for c in d["chien_dich"] if c["loai"] != "tot"]), "loai": "tot"},
-		"gio": {"ve": "qcgTheGio", "d": d}})
+		"gio": {"ve": "qcgTheGio", "d": d},
+		"gio_web": {"ve": "qcgTheGio", "d": dict(d, gio=X.gop_gio([_dong_gio(1, "22", 900000), _dong_gio(10, "21", 100000, tin=5)]),
+			khung=X.gop_khung(X.gop_gio([_dong_gio(1, "22", 900000), _dong_gio(10, "21", 100000, tin=5)])))}})
 	dung("chip đếm Tốn tiền 2", "Tốn tiền 2</button>" in ra["tat_ca"])
 	la("lọc Tốn tiền còn 2 dòng", ra["ton"].count("Ngân sách"), 2)
 	dung("ngân sách ở nhóm nói rõ", "Ngân sách đặt ở nhóm quảng cáo" in ra["tat_ca"])
 	dung("lọc rỗng có Bỏ lọc", "data-qcgbo" in ra["tot_rong"])
 	la("bảy khung", ra["gio"].count("% tiền"), 7)
+	dung("khung giờ không có số đơn, giá mỗi đơn", "/đơn" not in ra["gio"] and not re.search(r"\d+ đơn", ra["gio"]))
+	dung("nói vì sao so theo tin", "không trả số đơn web theo giờ" in ra["gio"])
+	dung("khung chỉ có chiến dịch web nói rõ", "Không có chiến dịch tin nhắn" in ra["gio_web"])
 
 
 @ca("v762 QC Meta màn (nạp hàm thật): bấm Áp dụng hỏi lại có số cũ, số mới; không đồng ý thì không gọi máy chủ; đồng ý gọi đúng tham số")

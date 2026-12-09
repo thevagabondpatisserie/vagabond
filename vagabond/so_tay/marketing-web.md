@@ -742,7 +742,7 @@ Màn đọc số Meta lúc mở (giữ 1 giờ) bằng mã hệ thống, không 
 **Các bước**
 1. Mở Quảng cáo Meta, chọn tài khoản và khoảng ngày (7, 14, 30 ngày, Tháng này).
 2. Thẻ Chiến dịch: chip Ra khách tốt, Theo dõi, Tốn tiền so với giá mỗi đơn chung.
-3. Thẻ Khung giờ: tiền và đơn theo 7 khung trong ngày.
+3. Thẻ Khung giờ: tiền và tin nhắn theo 7 khung. Meta không trả đơn web theo giờ nên khung so theo giá mỗi tin.
 4. Thẻ Gợi ý: tối đa 3 gợi ý có số làm căn cứ. Bấm Áp dụng để đổi ngân sách ngày của chiến dịch trên Meta; gợi ý khung giờ thì chỉnh trong Ads Manager rồi bấm Đã chỉnh.
 
 **Vì sao bị chặn**
@@ -750,6 +750,7 @@ Màn đọc số Meta lúc mở (giữ 1 giờ) bằng mã hệ thống, không 
 |---|---|
 | Mỗi lần chỉ được đổi tối đa 20% | Đổi từng bước, tuần sau xem lại |
 | Chiến dịch này vừa đổi ngân sách trong 24 giờ qua | Chờ Meta học xong rồi đổi tiếp |
+| Chip Chưa xác minh | Xem ngân sách trong Ads Manager, 24 giờ sau mới đổi tiếp |
 | Ngân sách trên Meta đang là ..., khác số trên màn | Ai đó vừa đổi trong Ads Manager: mở lại màn |
 | Không có nút Áp dụng | Giám đốc dán Mã sửa ngân sách ở Cài đặt lõi và API |
 
