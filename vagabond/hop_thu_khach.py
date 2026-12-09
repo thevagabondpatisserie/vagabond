@@ -553,7 +553,7 @@ def gui_trong_khoa(ht, chu, nguon, nguoi, khoa_gui, du_thao=None, tin_khach_cuoi
 	# lúc chờ (commit trước khi gọi kênh đã nhả khoá).
 	frappe.db.sql("select name from `tab%s` where name = %%s for update" % DT_HT, ht)
 	h2 = frappe.db.get_value(DT_HT, ht, ["khach_nhan_cuoi", "tin_cuoi_luc", "giai_doan", "sales"], as_dict=True) or {}
-	ht_cap = t.cap_sau_gui(h.khach_nhan_cuoi, h2, chu, bay_gio, nguoi)
+	ht_cap = t.cap_sau_gui(h.khach_nhan_cuoi, h2, chu, bay_gio, nguoi, thong_bao=1 if nguon == "Hệ thống" else 0)
 	if ht_cap:
 		frappe.db.set_value(DT_HT, ht, ht_cap, update_modified=True)
 	_tinh_du_thao(ht)

@@ -124,7 +124,9 @@ def doc_cai(v, chu_cu=None):
 		x = luu.get(m[0]) if isinstance(luu.get(m[0]), dict) else {}
 		bat = x.get("bat")
 		chu = x.get("chu")
-		if not (isinstance(chu, str) and chu.strip()):
+		if not (isinstance(chu, str) and chu.strip()) and m[0] not in luu:
+			# Chữ cũ chỉ dùng khi tin chưa từng lưu ở mục mới: lưu chữ mặc định (không ghi
+			# khoá chu) thì mặc định thắng (Codex #694).
 			chu = (chu_cu or {}).get(m[0])
 		tin[m[0]] = {
 			"bat": None if m[3] == "sales" else (m[4] if bat is None else (1 if bat else 0)),

@@ -343,3 +343,33 @@ def _danh_gia_van_don_loi():
 		la("giao không được: khoá", td.danh_gia("HT-1")["duoc"], 0)
 		k.bang["Van Don"]["VD-1"]["modified"] = BAY_GIO - dt.timedelta(days=9)
 		la("quá 7 ngày: mời được", td.danh_gia("HT-1")["duoc"], 1)
+
+
+@ca("v757 Codex #694: tin máy tự gửi (sự kiện, câu hẹn ngoài giờ) là thông báo, không phải trả lời: hội thoại vẫn Chưa trả lời, số chưa đọc giữ nguyên, giai đoạn không đổi; Sales gửi tay thì vẫn hết chờ")
+def _thong_bao_giu_cho():
+	from vagabond import hop_thu_tro_ly as tl
+	from vagabond import tin_tu_dong as td
+
+	for ten, lam in (("Đã giao xong", lambda hk: td.gui_su_kien("giao_xong", "HT-1", {"[Mã đơn]": "CHT2612D0001"}, "td:gg:VD-1")),
+			("câu hẹn ngoài giờ", lambda hk: tl._gui_cau_hen("HT-1", hk.cd(), BAY_GIO))):
+		k = _kho({"giao_xong": {"bat": 1}})
+		k.bang["Vagabond Hoi Thoai"]["HT-1"].update({"so_chua_doc": 2})
+		with MoiTd(k) as hk, um.patch.object(hk, "_gui_kenh", lambda h, c: "mid"):
+			lam(hk)
+		h = k.bang["Vagabond Hoi Thoai"]["HT-1"]
+		la("giữ chờ: " + ten, (h["cho_tra_loi"], h["so_chua_doc"], h["giai_doan"], h["sales"]), (1, 2, "Mới hỏi", None))
+		la("đã gửi: " + ten, [x["trang_thai"] for x in _tin(k)], ["Đã gửi"])
+	k = _kho()
+	with MoiTd(k) as hk, um.patch.object(hk, "_gui_kenh", lambda h, c: "mid"):
+		hk.gui_trong_khoa("HT-1", "Dạ có ạ", "Sales", "s@x", "k1")
+	la("Sales trả lời thì hết chờ", k.bang["Vagabond Hoi Thoai"]["HT-1"]["cho_tra_loi"], 0)
+
+
+@ca("v757 Codex #694: câu hẹn đã sửa ở ô cũ chỉ dùng khi chưa lưu mục mới; bấm Về chữ mặc định rồi Lưu thì dùng chữ mặc định")
+def _hen_cu_sau_luu():
+	cu = T.doc_cai("", {"hen": "Câu hẹn cũ cho [anh/chị]."})
+	la("chưa lưu mục mới: dùng câu cũ", (cu["tin"]["hen"]["chu"], cu["tin"]["hen"]["da_sua"]), ("Câu hẹn cũ cho [anh/chị].", 1))
+	j, loi = T.kiem_luu(cu, {"tin": {"hen": {"chu": T.mau("hen")[7]}}})
+	la("lưu được", loi, [])
+	moi = T.doc_cai(j, {"hen": "Câu hẹn cũ cho [anh/chị]."})
+	la("đọc lại: chữ mặc định", (moi["tin"]["hen"]["chu"], moi["tin"]["hen"]["da_sua"]), (T.mau("hen")[7], 0))
