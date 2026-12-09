@@ -78626,13 +78626,13 @@ function bdChonAnh() {
     if (!(await bdLuuChac())) return;
     /* Ảnh thuộc về bài lúc chọn ảnh: mã bài và số lần lưu giữ theo bài đó suốt vòng tải,
        kể cả khi người dùng đã sang bài khác giữa chừng (H8 loại 8). */
-    var ma = BD.bai.name, dl = null, loi = 0, hep = 0;
+    var ma = BD.bai.name, dl = null, loi = 0, moTai = [];
     for (var i = 0; i < tep.length; i++) {
       busy(true);
       try {
         var url = await bdTaiTep(tep[i], ma);
         dl = await api(BD_P + 'them_anh', { ma: ma, ban_luu: BD.banMa[ma] != null ? BD.banMa[ma] : BD.ban, file_url: url });
-        hep += bdAnhHep(dl, url);
+        moTai.push(bdAnhMoTai(dl, url));
         if (dl && dl.bai) BD.banMa[ma] = dl.bai.ban_luu;
         if (dl.xung_dot) { busy(false); toast('Bài vừa được sửa ở máy khác, đã nạp bản mới nhất. Tải lại ảnh còn thiếu.', 4000); return bdVeLai(dl); }
         if (BD.bai && BD.bai.name === ma) bdNhanBai(dl);
@@ -78640,18 +78640,35 @@ function bdChonAnh() {
       busy(false);
     }
     if (dl) {
-      toast((loi ? 'Đã tải ' + (tep.length - loi) + '/' + tep.length + ' ảnh' : 'Đã tải ' + tep.length + ' ảnh') +
-        (hep ? '. ' + hep + ' ảnh rộng dưới ' + BD_RONG_HIEN + ' px sẽ mờ trên Instagram, Facebook: xin designer bản lớn hơn' : ''), hep ? 6000 : undefined);
+      var baoMo = bdChuAnhMo(moTai);
+      toast((loi ? 'Đã tải ' + (tep.length - loi) + '/' + tep.length + ' ảnh' : 'Đã tải ' + tep.length + ' ảnh') + baoMo, baoMo ? 6000 : undefined);
       bdVeLai(dl);
     }
   }
   inp.click();
 }
-/* v755: ảnh vừa gắn hẹp hơn cỡ kênh hiện (1080 px) thì báo ngay lúc tải, khỏi đợi bảng Kiểm. */
-var BD_RONG_HIEN = 1080;
-function bdAnhHep(dl, url) {
-  var a = ((dl && dl.bai && dl.bai.anh) || []).filter(function (x) { return x.url === url; })[0];
-  return a && a.rong && a.rong < BD_RONG_HIEN ? 1 : 0;
+/* v755: ảnh vừa gắn quá nhỏ cho kênh đã chọn thì báo ngay lúc tải, khỏi đợi bảng Kiểm.
+   Mức mờ lấy đúng từ máy chủ (cho_kenh[k][i].mo, cùng nguồn với bảng Kiểm), không tự
+   tính lại ngưỡng ở đây (Codex #692). Trả { mo: mức nặng nhất, kenh: [tên kênh] }. */
+function bdAnhMoTai(dl, url) {
+  var ck = (dl && dl.bai && dl.bai.cho_kenh) || {}, mo = 0, kenh = [];
+  Object.keys(ck).forEach(function (k) {
+    (ck[k] || []).forEach(function (a) {
+      if (a.url !== url || !a.mo) return;
+      mo = Math.max(mo, a.mo);
+      var ten = bdKenh(k).ten;
+      if (kenh.indexOf(ten) < 0) kenh.push(ten);
+    });
+  });
+  return { mo: mo, kenh: kenh };
+}
+/* Câu nối sau "Đã tải N ảnh": rỗng khi mọi ảnh vừa tải đủ cỡ. */
+function bdChuAnhMo(ds) {
+  var nang = (ds || []).filter(function (x) { return x && x.mo === 2; }), nhe = (ds || []).filter(function (x) { return x && x.mo === 1; });
+  var ten = function (l) { var r = []; l.forEach(function (x) { x.kenh.forEach(function (t) { if (r.indexOf(t) < 0) r.push(t); }); }); return r.join(', '); };
+  if (nang.length) return '. ' + nang.length + ' ảnh quá nhỏ, sẽ mờ trên ' + ten(nang) + ': xin designer bản rộng từ 1080 px';
+  if (nhe.length) return '. ' + nhe.length + ' ảnh hơi nhỏ cho ' + ten(nhe) + ', xem bảng Kiểm';
+  return '';
 }
 async function bdTaiTep(f, ma) {
   var fd = new FormData();

@@ -662,23 +662,25 @@ Từ khoá: ảnh mờ, ảnh vỡ, ảnh nhoè, giảm chất lượng ảnh, �
 |---|---|---|
 | Marketing | Bài đăng mạng xã hội (/bai-dang), bảng KIỂM TRƯỚC KHI DUYỆT | [[Thay ảnh]] |
 
-Instagram, Threads và Facebook hiện ảnh rộng 1080 px. Ảnh hẹp hơn bị kênh phóng to, chữ mảnh trên poster nhoè. Hệ thống đo chiều rộng của ảnh SAU KHI cắt đúng khung kênh (Instagram 4:5, ô lưới Facebook), không đo cạnh dài.
+Instagram, Threads và Facebook hiện ảnh rộng 1080 px. Ảnh hẹp hơn bị kênh phóng to, chữ mảnh trên poster nhoè. Hệ thống đo chiều rộng của ảnh SAU KHI cắt đúng khung kênh (Instagram 4:5, ô lưới Facebook, Story 9:16), không đo cạnh dài. Zalo OA, Google Posts không đo.
 
 | Ảnh sau khi cắt | Bảng Kiểm | Trên ảnh xem trước |
 |---|---|---|
-| Rộng dưới 720 px (phóng to hơn 1,5 lần) | Đỏ "Ảnh N sẽ mờ", khoá nút Duyệt | Nhãn đỏ "Ảnh nhỏ, sẽ mờ" |
-| Rộng 720 tới 863 px | Vàng "Ảnh N hơi nhỏ", đọc rồi vẫn duyệt được | Nhãn vàng "Ảnh hơi nhỏ" |
+| Rộng dưới 720 px (phóng to hơn 1,5 lần) | Vàng "Ảnh N sẽ mờ: ..." | Nhãn đỏ "Ảnh nhỏ, sẽ mờ" |
+| Rộng 720 tới 863 px | Vàng "Ảnh N hơi nhỏ cho ..." | Nhãn vàng "Ảnh hơi nhỏ" |
 | Rộng từ 864 px | Không nhắc | Không nhãn |
 
-**Các bước khi bị đỏ**
+Cả hai chỉ nhắc, đọc rồi vẫn duyệt được.
+
+**Các bước khi có nhắc "sẽ mờ"**
 1. Xin designer xuất lại ảnh rộng ít nhất 1080 px. Bài Instagram nên làm 1080x1350 (4:5), ô vuông 1080x1080.
-2. Trên bài, chạm ảnh bị đỏ, chọn Bỏ ảnh khỏi bài. Bấm ＋ Thêm ảnh để tải ảnh mới, rồi chạm ảnh mới, chọn Đưa lên đầu nếu đó là ảnh bìa.
-3. Bảng Kiểm hết dòng đỏ thì Duyệt.
+2. Trên bài, chạm ảnh có nhãn "Ảnh nhỏ, sẽ mờ", chọn Bỏ ảnh khỏi bài. Bấm ＋ Thêm ảnh để tải ảnh mới, rồi chạm ảnh mới, chọn Đưa lên đầu nếu đó là ảnh bìa.
+3. Bảng Kiểm hết dòng "sẽ mờ" thì Duyệt.
 
 **Lưu ý**
-- Tải ảnh rộng dưới 1080 px lên bài thì hệ thống báo ngay số ảnh sẽ mờ.
-- Ảnh tải từ Zalo, Messenger hay ảnh chụp màn hình thường đã bị nén nhỏ: lấy tệp gốc designer xuất.
-- Ảnh JPEG đúng khung kênh được gửi nguyên tệp lên kênh, hệ thống không nén lại. Ảnh phải cắt hay xoay thì hệ thống nén lại ở chất lượng cao nhất có thể.
+- Tải ảnh quá nhỏ cho kênh đã chọn thì hệ thống báo ngay "N ảnh quá nhỏ, sẽ mờ trên ...".
+- Ảnh tải từ Zalo, Messenger thường đã bị nén nhỏ: lấy tệp gốc designer xuất.
+- Ảnh JPEG đúng khung được gửi nguyên tệp lên kênh, không nén lại.
 
 
 ## Chi phí quảng cáo Meta theo ngày

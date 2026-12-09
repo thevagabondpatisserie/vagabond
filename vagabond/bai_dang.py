@@ -129,11 +129,11 @@ SAI_SO_KHUNG = 0.03
 # đầu tải lên chỉ rộng 511 px (poster 511x768) trong khi Instagram, Threads, Facebook
 # hiện ảnh rộng 1080 px, nên ảnh bị phóng to hơn hai lần và chữ mảnh trên poster nhoè.
 # Ngưỡng tính trên ảnh SAU KHI cắt đúng khung kênh (cắt 4:5 hay 1:1 làm ảnh hẹp thêm).
-# Phóng to hơn 1,5 lần (rộng dưới 720 px) thì chặn duyệt; hơn 1,25 lần (dưới 864 px)
-# thì nhắc. Dưới 1,25 lần mắt khó thấy, không nhắc cho đỡ ồn (ảnh đơn dọc 960 px của bảng
+# Phóng to hơn 1,5 lần (rộng dưới 720 px) thì báo "sẽ mờ"; hơn 1,25 lần (dưới 864 px)
+# thì báo "hơi nhỏ". Cả hai CHỈ NHẮC, đọc rồi vẫn duyệt được (anh Việt chốt 09/12/2026). Dưới 1,25 lần mắt khó thấy, không nhắc cho đỡ ồn (ảnh đơn dọc 960 px của bảng
 # Facebook vẫn qua).
 RONG_HIEN = 1080
-TY_PHONG_CHAN = 1.5
+TY_PHONG_MO = 1.5
 TY_PHONG_NHAC = 1.25
 KENH_KIEM_RONG = ("fb", "ig", "th")
 
@@ -287,20 +287,28 @@ def anh_cho_kenh(anh, kenh, kieu=KIEU_BAI):
 	giữa ảnh, và màn ghi rõ "ảnh cắt tự động" để Marketing kiểm. Story chỉ một
 	ảnh: ưu tiên ảnh 9:16 đầu tiên, không có thì cắt ảnh đầu."""
 	can = khung_kenh(kenh, kieu)
+	# "so": thứ tự ảnh trong bài (từ 0), giữ qua bước lọc Story, Google để bảng Kiểm báo
+	# đúng "Ảnh N" (Codex #692).
+	so = list(range(len(anh or [])))
 	ds = list(anh or [])
 	if kieu == KIEU_STORY:
-		dung = [a for a in ds if a.get("khung") == can]
-		ds = dung[:1] or ds[:1]
+		dung = [i for i, a in enumerate(ds) if a.get("khung") == can]
+		so = dung[:1] or so[:1]
 	elif kenh == "gg":
-		ds = ds[:1]
+		so = so[:1]
+	ds = [ds[i] for i in so]
 	# v668: Facebook theo lưới đúng số ảnh, không còn cắt mọi ảnh thành vuông.
 	o = bo_cuc_fb(ds) if kenh == "fb" and kieu == KIEU_BAI else [can] * len(ds)
 	ra = []
-	for a, k in zip(ds, o):
-		r = rong_sau_cat(a.get("rong"), a.get("cao"), k)
+	for i, a, k in zip(so, ds, o):
+		cat = a.get("khung") != k
+		# Codex #692: ảnh đã nhận khung trong sai số 3% thì đường đăng bài gửi nguyên ảnh, không
+		# cắt; chiều rộng phải theo đúng quyết định cắt đó (720x880 là 4:5, rộng 720). Story
+		# thì mxh.dang_fb, dang_ig luôn cắt đúng 9:16 nên đo theo ảnh đã cắt.
+		r = rong_sau_cat(a.get("rong"), a.get("cao"), k if (cat or kieu == KIEU_STORY) else "")
 		ng = nguong_rong(kenh, k, len(ds), kieu)
-		ra.append({"ten": a.get("ten"), "url": a.get("url"), "khung": k, "cat": a.get("khung") != k,
-			"rong": a.get("rong"), "cao": a.get("cao"), "rong_ra": r, "nguong": ng, "mo": muc_mo(r, ng)})
+		ra.append({"ten": a.get("ten"), "url": a.get("url"), "khung": k, "cat": cat,
+			"rong": a.get("rong"), "cao": a.get("cao"), "rong_ra": r, "nguong": ng, "mo": muc_mo(r, ng), "so": i})
 	return ra
 
 
@@ -332,21 +340,24 @@ def nguong_rong(kenh, khung, n=1, kieu=KIEU_BAI):
 
 
 def muc_mo(rong_ra, nguong):
-	"""THUẦN: 0 rõ, không rõ cỡ hoặc phóng to dưới 1,25 lần; 1 hơi nhỏ (nhắc); 2 phóng to
-	hơn 1,5 lần, chữ trên ảnh sẽ nhoè (chặn duyệt)."""
+	"""THUẦN: 0 rõ, không rõ cỡ hoặc phóng to dưới 1,25 lần; 1 hơi nhỏ; 2 phóng to hơn
+	1,5 lần, chữ trên ảnh sẽ nhoè. Mức chỉ quyết câu chữ, bảng Kiểm đều là nhắc."""
 	if not rong_ra or not nguong or rong_ra * TY_PHONG_NHAC >= nguong:
 		return 0
-	return 2 if rong_ra * TY_PHONG_CHAN < nguong else 1
+	return 2 if rong_ra * TY_PHONG_MO < nguong else 1
 
 
 def kiem_anh_mo(anh, kenh, kieu=KIEU_BAI):
-	"""THUẦN: mỗi ảnh quá nhỏ cho kênh nào thì một dòng bảng Kiểm, gom các kênh của cùng
-	ảnh. Mức nặng nhất trong các kênh quyết định chặn hay nhắc."""
+	"""THUẦN: dòng nhắc cho ảnh quá nhỏ: mỗi ảnh "sẽ mờ" một dòng (gom các kênh), các ảnh
+	"hơi nhỏ" gom một dòng. Chỉ nhắc, không chặn duyệt (anh Việt chốt 09/12/2026)."""
 	gom = {}
+	# Codex #692: Story chỉ đăng một ảnh đã chọn (có thể là ảnh 2); số thứ tự lấy "so"
+	# (vị trí trong bài), không lấy vị trí trong danh sách đã lọc của kênh.
 	for k in kenh or []:
-		for i, a in enumerate(anh_cho_kenh(anh, k, kieu)):
+		for a in anh_cho_kenh(anh, k, kieu):
 			if not a["mo"]:
 				continue
+			i = a["so"]
 			g = gom.setdefault(i, {"kenh": [], "mo": 0, "rong_ra": a["rong_ra"], "nguong": 0, "a": a})
 			g["kenh"].append(KENH[k]["ten"])
 			g["mo"] = max(g["mo"], a["mo"])
@@ -359,10 +370,10 @@ def kiem_anh_mo(anh, kenh, kieu=KIEU_BAI):
 		if g["mo"] != 2:
 			continue
 		a = g["a"]
-		ra.append({"muc": "chan", "chu": "Ảnh %d sẽ mờ: %s hiện rộng %d px, ảnh chỉ rộng %d px sau khi cắt" % (
+		ra.append({"muc": "nhac", "chu": "Ảnh %d sẽ mờ: %s hiện rộng %d px, ảnh chỉ rộng %d px sau khi cắt" % (
 			i + 1, ", ".join(g["kenh"]), g["nguong"], g["rong_ra"]),
 			"goi_y": ("Tệp đang %sx%s px, lên kênh bị phóng to hơn %s lần nên chữ trên ảnh nhoè. " % (
-				a.get("rong"), a.get("cao"), str(TY_PHONG_CHAN).replace(".", ","))) + goi % g["nguong"],
+				a.get("rong"), a.get("cao"), str(TY_PHONG_MO).replace(".", ","))) + goi % g["nguong"],
 			"nut": ["anh", "Thay ảnh"]})
 	nhac = [i for i in sorted(gom) if gom[i]["mo"] == 1]
 	if nhac:
