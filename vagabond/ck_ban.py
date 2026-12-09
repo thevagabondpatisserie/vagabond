@@ -65,6 +65,17 @@ def ds_app(tk, tien, noi_dung, ma_nh):
 	return ra
 
 
+def app_theo_bin(bin_, stk, tien, noi_dung):
+	"""v751 Nút mở app ngân hàng cho trang /tt từ BIN (hay mã, tên) ngân hàng của
+	mã QR. THUẦN. Rỗng khi không biết ngân hàng: không đoán."""
+	from vagabond.tai_khoan import ma_theo_ten_ngan_hang
+
+	ma_nh = pt_ck.ma_nh_vietqr(ma_theo_ten_ngan_hang(bin_))
+	if not ma_nh:
+		return []
+	return ds_app({"stk": stk}, tien, noi_dung, ma_nh)
+
+
 def tt_cho_khach(b, ket_qua_chot=None):
 	"""Trạng thái chuyển khoản gửi trang khách. THUẦN.
 

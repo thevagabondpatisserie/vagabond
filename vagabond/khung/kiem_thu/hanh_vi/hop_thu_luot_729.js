@@ -59,7 +59,7 @@ var ctx = {
   htkTaoDon: function (kb, ht) { goi.push(['tao_don', ht]); return Promise.resolve(); }
 };
 vm.createContext(ctx);
-vm.runInContext(khoiNhap() + ['htkHen', 'htkNapHt', 'htkNapLai', 'htkLuuNhap', 'htkVeKhach', 'htkTaiCu', 'htkGiuCu'].map(cat).join('\n') +
+vm.runInContext(khoiNhap() + ['htkHen', 'htkNapHt', 'htkNapLai', 'htkLuuNhap', 'htkVeKhach', 'htkTaiCu', 'htkGiuCu', 'htkOThieu'].map(cat).join('\n') +
   '\nthis.htkHen = htkHen; this.htkNapHt = htkNapHt; this.htkNapLai = htkNapLai; this.htkLuuNhap = htkLuuNhap; this.htkVeKhach = htkVeKhach; this.htkTaiCu = htkTaiCu;' +
   '\nthis.datNhap = function (x) { HTK_NHAP = x; }; this.docNhap = function () { return HTK_NHAP; };', ctx);
 
