@@ -97,9 +97,15 @@ def mo_tao_don(ht=None):
 	nhap = frappe.get_all(DT, filters={"hoi_thoai": ht, "trang_thai": ["in", ["Nháp", "Đang gửi"]]},
 		fields=["name", "du_lieu", "trang_thai", "modified"], order_by="modified desc", limit_page_length=1)
 	da_len = frappe.get_all(DT, filters={"hoi_thoai": ht, "trang_thai": "Đã lên đơn"},
-		fields=["name", "ma_don", "tong", "gui_luc", "link_tt", "phieu_dat"], order_by="gui_luc desc", limit_page_length=5)
+		fields=["name", "ma_don", "tong", "gui_luc", "link_tt", "phieu_dat", "du_lieu"], order_by="gui_luc desc", limit_page_length=5)
 	for x in da_len:
 		x["gui_luc"] = str(x.gui_luc or "")
+		# v751: đơn ERP trả Thẻ qua link thì nút là Gửi link thẻ, không phải Gửi QR.
+		try:
+			x["the"] = 1 if x.phieu_dat and (json.loads(x.du_lieu or "{}") or {}).get("thanh_toan") == "the" else 0
+		except ValueError:
+			x["the"] = 0
+		x.pop("du_lieu", None)
 	p = None
 	if nhap:
 		try:
@@ -119,6 +125,8 @@ def mo_tao_don(ht=None):
 			if m.nguoi_nhan and m.nguoi_nhan != ten:
 				p.update({"nguoi_nhan_la_nguoi_dat": 0, "ten_nhan": m.nguoi_nhan, "sdt_nhan": m.sdt_nhan or ""})
 	tong = t.tinh_tong(p.get("mon"), p.get("phi_giao"), p.get("mien_phi"), p.get("giam"), 0)
+	# v751: Thẻ qua link chỉ mở cho đơn lên thẳng ERP (OnePay ghi sổ như đơn đặt trước).
+	erp = _erp_bat()
 	diem = 0
 	if h.khach:
 		diem = int(frappe.db.get_value("Customer", h.khach, "vgb_diem") or 0) if frappe.db.has_column("Customer", "vgb_diem") else 0
@@ -128,9 +136,25 @@ def mo_tao_don(ht=None):
 			"ten_kenh_khach": h.ten_kenh_khach or "", "anh": h.anh_dai_dien or "", "nguon": nguon_chu(h)},
 		"so_dia_chi": so_dia_chi_cua(h.khach) if h.khach else [],
 		"cua_hang": pickup.ds(), "khung_gio": list(tang_qua_don.KHUNG_GIO),
-		"thanh_toan": [{"ma": a, "ten": b, "giai_thich": g, "dung": 1 if a != "the" else 0} for a, b, g in t.THANH_TOAN],
-		"sales": hop_thu.ds_sales(), "diem_club": diem, "erp": _erp_bat(),
+		"thanh_toan": [{"ma": a, "ten": b, "giai_thich": g, "dung": 1 if a != "the" or erp else 0} for a, b, g in t.THANH_TOAN],
+		"sales": hop_thu.ds_sales(), "diem_club": diem, "erp": erp,
 	}
+
+
+def _gui_link_the(d, khoa_gui=None):
+	"""v751 Đơn ERP trả Thẻ qua link: gửi khách link trang trả thẻ OnePay của phiếu
+	đặt. OnePay báo thành công thì onepay_dat ghi sổ phiếu thu (đường đã duyệt v637)."""
+	from vagabond import don_chat_erp
+
+	tt, link = don_chat_erp.link_the(d.phieu_dat)
+	kq = hop_thu.gui_trong_khoa(d.hoi_thoai, t.cau_gui_the(tt["ma"], tt["con_lai"], link), "Sales", frappe.session.user,
+		str(khoa_gui or ("the:%s:%s" % (d.name, int(tt["con_lai"]))))[:60])
+	if not kq["ok"]:
+		frappe.throw(kq["loi"] or "Kênh chưa nhận tin.", title="Chưa gửi được link thẻ")
+	frappe.db.set_value(DT, d.name, "link_tt", link)
+	frappe.db.set_value(hop_thu.DT_HT, d.hoi_thoai, "giai_doan", "Thanh toán")
+	frappe.db.commit()
+	return {"ok": 1, "link": link, "so_tien": int(tt["con_lai"]), "lech": int(d.tong or 0) - int(tt["con_lai"]), "the": 1}
 
 
 def _erp_bat():
@@ -498,6 +522,8 @@ def gui_qr(ma=None, khoa_gui=None):
 	if d.trang_thai != "Đã lên đơn" or not d.ma_don:
 		frappe.throw("Đơn chưa lên. Bấm Tạo đơn trước.")
 	p = json.loads(d.du_lieu or "{}")
+	if d.phieu_dat and p.get("thanh_toan") == "the":
+		return _gui_link_the(d, khoa_gui)
 	if p.get("thanh_toan") != "chuyen_khoan":
 		frappe.throw("Đơn này chọn %s, không gửi mã QR." % dict((a, b) for a, b, _ in t.THANH_TOAN).get(p.get("thanh_toan"), "cách khác"))
 	if d.phieu_dat:

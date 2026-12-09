@@ -322,7 +322,17 @@ def xem(m=None):
 			"chu_tk": ((rieng or {}).get("vgb_chu_tk") or c.get("ngan_hang_ten") or "").strip(),
 		},
 		"qr_text": d.get("qr_text") or "",
+		# v751 (anh Việt 08/12): nút mở thẳng app ngân hàng, điền sẵn số tiền và
+		# nội dung (cùng bảng app và đường dẫn với trang đặt bánh, pt_ck.link_app).
+		"app": cac_app(q.get("bin"), stk, int(d["so_tien"] or 0), d["noi_dung_ck"]),
 	}
+
+
+def cac_app(bin_, stk, tien, noi_dung):
+	"""Nút mở app ngân hàng cho trang /tt (một nguồn: ck_ban.app_theo_bin)."""
+	from vagabond.ck_ban import app_theo_bin
+
+	return app_theo_bin(bin_, stk, tien, noi_dung)
 
 
 @frappe.whitelist()
