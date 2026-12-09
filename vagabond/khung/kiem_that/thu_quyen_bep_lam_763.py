@@ -2,8 +2,9 @@
 
 Người dùng tạm của ca: một bếp (Bếp phó + Stock User, vai Stock User có quyền ghi
 doctype nên chỉ luật v763 chặn được) và một Sales (Sales User). Bảng Kiểm bánh
-ở ngày xa, mã hàng riêng của ca, bảng BTP Banh O thay bằng dòng fixture của ca
-(khung rollback). Không gọi luu_o vì cửa đó commit giữa chừng."""
+ở ngày xa, mã hàng riêng của ca. Bảng BTP Banh O KHÔNG lưu lại cả singleton
+(Codex #700 vòng 1, loại 15): chỉ chèn một dòng con riêng của ca, các dòng thật
+được chụp trước và so lại sau. Không gọi luu_o vì cửa đó commit giữa chừng."""
 import frappe
 
 from vagabond import quyen_kiem_banh
@@ -15,6 +16,21 @@ def _vai(ten):
 	if not frappe.db.exists("Role", ten):
 		r = frappe.get_doc({"doctype": "Role", "role_name": ten, "desk_access": 1}).insert(ignore_permissions=True)
 		_DA_TAO.append((r.doctype, r.name))
+
+
+def _dong_btp_that(rieng):
+	"""Mọi dòng BTP thật (không phải dòng của ca), để so trước và sau."""
+	return frappe.db.sql("""select name, ma_hang, so_btp, so_decor, decor_da_lam from `tabBTP Banh O Dong`
+		where parent = 'BTP Banh O' and parenttype = 'BTP Banh O' and ma_hang != %s order by name""", rieng)
+
+
+def _chen_dong_btp(rieng):
+	"""Chèn một dòng con của ca vào BTP Banh O, không đọc hay lưu lại singleton."""
+	d = frappe.get_doc({"doctype": "BTP Banh O Dong", "parent": "BTP Banh O", "parenttype": "BTP Banh O",
+		"parentfield": "dong", "idx": 9999, "ma_hang": rieng, "ten_banh": "Bánh v763",
+		"so_btp": 10, "so_decor": 10, "decor_da_lam": 0})
+	d.db_insert()
+	_DA_TAO.append((d.doctype, d.name))
 
 
 def _nguoi(nhan, vai):
@@ -31,10 +47,8 @@ def _nguoi(nhan, vai):
 def _():
 	b, ma = _bang_moi()
 	rieng = ma + "-V763"
-	kho = frappe.get_single("BTP Banh O")
-	kho.set("dong", [])
-	kho.append("dong", {"ma_hang": rieng, "ten_banh": "Bánh v763", "so_btp": 10, "so_decor": 10})
-	kho.save(ignore_permissions=True)
+	that_truoc = _dong_btp_that(rieng)
+	_chen_dong_btp(rieng)
 	b.append("dong", {"ma_hang": ma, "ten_banh": "Bánh v763", "ton_d1": 2})
 	b.insert(ignore_permissions=True)
 	_DA_TAO.append((b.doctype, b.name))
@@ -69,3 +83,4 @@ def _():
 	la("ghi đúng người nhập là Sales", r[3], sales)
 	so = frappe.db.sql("""select so_btp from `tabBTP Banh O Dong` where parent = 'BTP Banh O' and ma_hang = %s""", rieng)
 	la("BTP sẵn trừ đúng 3 lần Sales nhập, lần bếp bị chặn không trừ", int(so[0][0]), 7)
+	la("mọi dòng BTP thật giữ nguyên", _dong_btp_that(rieng), that_truoc)
