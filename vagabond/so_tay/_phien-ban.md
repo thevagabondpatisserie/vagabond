@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v754
+- Chat tư vấn khách: Điền từ chat
+
 ## v753
 - Chat tư vấn khách: ô còn thiếu, địa chỉ gợi ý và sổ địa chỉ tự có
 

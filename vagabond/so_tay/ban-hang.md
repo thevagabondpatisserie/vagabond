@@ -2419,6 +2419,24 @@ Từ khoá: ô viền đỏ, còn thiếu trước khi tạo đơn, gợi ý đ�
 - Chip Của tôi đứng thứ hai: hội thoại mình phụ trách (người trả lời đầu tiên tự thành Sales phụ trách).
 - Mỗi hàng chip một dòng; máy tính lăn chuột trên hàng để xem chip còn lại. Nút Giai đoạn nằm cạnh ô tìm.
 
+## Chat tư vấn khách: Điền từ chat
+Từ khoá: điền từ chat, trợ lý điền đơn, AI điền, kiểm lại, viền vàng, đã kiểm, món chưa khớp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách, thẻ Tạo đơn | [[Điền từ chat]], [[Đã kiểm]] |
+
+**Cách dùng**
+1. Mở hội thoại, chọn thẻ Tạo đơn, bấm [[Điền từ chat]]. Trợ lý đọc 40 tin gần nhất.
+2. Trợ lý chỉ điền ô còn trống: tên, số điện thoại, nhận tại quầy hay giao, địa chỉ, người nhận, ngày, khung giờ, món, lời chúc, ghi chú. Chữ bạn đã gõ giữ nguyên.
+3. Ô trợ lý điền có viền vàng, ghi AI điền, kiểm lại. Sửa ô nào thì viền ô đó tắt. Kiểm xong cả thẻ thì bấm [[Đã kiểm]].
+4. Món khách nói mà trợ lý chưa khớp mã thì hiện trong thông báo: thêm bằng [[Thêm món]].
+5. Bấm [[Tạo đơn]] như thường. Trợ lý không tự tạo đơn.
+
+**Lưu ý**
+- Địa chỉ trợ lý điền chưa có vị trí: bấm vào ô địa chỉ, chọn dòng gợi ý rồi Tra phí.
+- Nút chỉ hiện khi quản trị hệ thống đã khai khoá trợ lý ở Cài đặt, mục Trợ lý. Mỗi ngày cả tiệm có 300 lượt.
+
 ## Chat tư vấn khách: lên đơn thẳng vào ERP, mã đơn CHT
 Từ khoá: lên đơn ERP, không qua Pancake, phiếu đặt, mã CHT, tài khoản ảo, mã QR, khớp tiền SePay, phiếu thu chờ ghi sổ, thẻ qua link, OnePay, app ngân hàng
 

@@ -137,8 +137,18 @@ def mo_tao_don(ht=None):
 		"so_dia_chi": so_dia_chi_cua(h.khach) if h.khach else [],
 		"cua_hang": pickup.ds(), "khung_gio": list(tang_qua_don.KHUNG_GIO),
 		"thanh_toan": [{"ma": a, "ten": b, "giai_thich": g, "dung": 1 if a != "the" or erp else 0} for a, b, g in t.THANH_TOAN],
-		"sales": hop_thu.ds_sales(), "diem_club": diem, "erp": erp,
+		"sales": hop_thu.ds_sales(), "diem_club": diem, "erp": erp, "ai": _co_ai(),
 	}
+
+
+def _co_ai():
+	"""Nút Điền từ chat chỉ hiện khi trợ lý đã có khoá API."""
+	from vagabond.lib import cfg, key
+
+	try:
+		return 1 if key(cfg(), "tro_ly_khoa") else 0
+	except Exception:
+		return 0
 
 
 def _gui_link_the(d, khoa_gui=None):
@@ -204,6 +214,78 @@ def luu_nhap(ht=None, ma=None, du_lieu=None):
 		d.insert(ignore_permissions=True)
 	frappe.db.commit()
 	return {"ok": 1, "ma": d.name, "tong": tong, "thieu": t.thieu_de_len_don(p), "o_thieu": [o for o, _c in t.o_thieu(p)]}
+
+
+# ---------------------------------------------------------------- v754 Điền từ chat
+
+SO_TIN_DIEN = 40
+DAI_DIEN = 1200
+TRAN_DIEN_NGAY = 300  # số lần bấm Điền từ chat một ngày cho cả tiệm, chặn tiền API chạy quá tay
+KHOA_DEM_DIEN = "vagabond:dien_tu_chat:"
+
+
+def _mon_cho_ai():
+	"""Món đang bán cho trợ lý chọn mã: món bán trong 90 ngày qua và món mới sửa trong 30 ngày
+	(món mùa vụ chưa bán lần nào). Tối đa 300 món."""
+	return frappe.db.sql("""select it.name ma, it.item_name ten, it.standard_rate gia from `tabItem` it
+		where it.disabled = 0 and it.is_sales_item = 1 and it.has_variants = 0 and ifnull(it.standard_rate, 0) > 0
+		and (it.modified >= date_sub(curdate(), interval 30 day) or exists (select 1 from `tabSales Invoice Item` i
+			join `tabSales Invoice` s on s.name = i.parent where i.item_code = it.name and s.docstatus = 1
+			and s.posting_date >= date_sub(curdate(), interval 90 day)))
+		order by it.modified desc limit 300""", as_dict=True)
+
+
+def _dem_dien():
+	"""Tăng và trả số lần Điền từ chat hôm nay (bộ nhớ đệm, hết hạn sau hai ngày)."""
+	from frappe.utils import nowdate
+
+	k = KHOA_DEM_DIEN + nowdate()
+	n = int(frappe.cache().get_value(k) or 0) + 1
+	frappe.cache().set_value(k, n, expires_in_sec=2 * 86400)
+	return n
+
+
+@frappe.whitelist(methods=["POST"])
+def dien_tu_chat(ht=None):
+	"""Nút "Điền từ chat" trên thẻ Tạo đơn: trợ lý đọc 40 tin gần nhất, trả các ô đọc được đã làm
+	sạch. KHÔNG lưu nháp, KHÔNG lên đơn: màn hình chỉ điền vào ô còn trống, viền vàng để Sales kiểm."""
+	hop_thu._kiem()
+	from frappe.utils import nowdate
+
+	from vagabond import hop_thu_tro_ly, tang_qua_don
+	from vagabond.lib import cfg, key
+
+	if not frappe.db.exists(hop_thu.DT_HT, ht):
+		frappe.throw("Không tìm thấy hội thoại.")
+	c = cfg()
+	if not key(c, "tro_ly_khoa"):
+		frappe.throw("Trợ lý chưa có khoá API nên chưa điền được. Báo quản trị hệ thống khai khoá ở Cài đặt, mục Trợ lý.")
+	tin = frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": ht, "chieu": ["!=", "Nội bộ"],
+		"trang_thai": ["not in", ["Chờ duyệt", "Đã bỏ", "Lỗi"]]}, fields=["chieu", "noi_dung", "luc"],
+		order_by="luc desc", limit_page_length=SO_TIN_DIEN)
+	tin = [x for x in reversed(tin) if str(x.noi_dung or "").strip()]
+	if not tin:
+		frappe.throw("Hội thoại chưa có tin nhắn để trợ lý đọc. Điền tay các ô.")
+	if _dem_dien() > TRAN_DIEN_NGAY:
+		frappe.throw("Hôm nay đã dùng hết %d lượt Điền từ chat của tiệm. Điền tay các ô, mai dùng lại." % TRAN_DIEN_NGAY)
+	ds_mon = _mon_cho_ai()
+	hom_nay = nowdate()
+	hoi = "Hôm nay: %s.\nKHUNG GIỜ GIAO: %s.\n\nMÓN (mã | tên | giá):\n%s\n\nHỘI THOẠI (cũ trước, mới sau):\n%s" % (
+		hom_nay, ", ".join(tang_qua_don.KHUNG_GIO),
+		"\n".join("%s | %s | %s" % (m.ma, m.ten or m.ma, int(m.gia or 0)) for m in ds_mon) or "(chưa có)",
+		"\n".join("%s: %s" % ("Khách" if x.chieu == "Vào" else "Tiệm", str(x.noi_dung)[:800]) for x in tin))
+	try:
+		chu = hop_thu_tro_ly._goi(c, t.LUAT_DIEN_DON, hoi, DAI_DIEN)
+	except Exception:
+		frappe.log_error(title="Chat tư vấn khách: Điền từ chat chưa đọc được", message=frappe.get_traceback())
+		frappe.throw("Trợ lý chưa đọc được hội thoại lúc này. Thử lại sau ít phút hoặc điền tay.")
+	dien, chua = t.doc_ai_dien(chu, {m.ma for m in ds_mon}, tang_qua_don.KHUNG_GIO, hom_nay)
+	if dien.get("mon"):
+		_them_gia(dien)
+		dien["mon"] = [x for x in dien["mon"] if x.get("gia")]
+		if not dien["mon"]:
+			dien.pop("mon")
+	return {"dien": dien, "chua_khop": chua}
 
 
 # ---------------------------------------------------------------- phí giao

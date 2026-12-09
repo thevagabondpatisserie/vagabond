@@ -882,7 +882,7 @@ CUA_NGO = {
 	# v729 Chat tư vấn khách đa kênh. meta là webhook Meta (khách vãng lai, kiểm chữ ký
 	# X-Hub-Signature-256); mọi hàm còn lại kiểm vai Sales ở máy chủ.
 	"hop_thu_khach.py": ["bo_du_thao", "bo_noi_khach", "cai_dat", "dang_ky_trang", "danh_sach", "dem", "doi_giai_doan", "doi_sales", "ds_sales", "ghi_chu", "giai_doan", "gui", "hua_nhan_lai", "luu_cai_dat", "luu_ket_noi", "luu_tru", "meta", "mo", "noi_khach", "thong_tin", "tim_khach"],
-	"hop_thu_don.py": ["bo_dia_chi", "gui_qr", "len_don", "luu_dia_chi", "luu_nhap", "mo_tao_don", "so_dia_chi", "tim_mon", "tra_phi", "xem_tong"],
+	"hop_thu_don.py": ["bo_dia_chi", "dien_tu_chat", "gui_qr", "len_don", "luu_dia_chi", "luu_nhap", "mo_tao_don", "so_dia_chi", "tim_mon", "tra_phi", "xem_tong"],
 	# v751 sổ địa chỉ khách: nhập từ Pancake chỉ quản trị hệ thống, việc nền; tien_do chỉ đọc tiến độ.
 	"so_dia_chi.py": ["nhap_tu_pancake", "tien_do"],
 	"hop_thu_tro_ly.py": ["soan_lai"],
