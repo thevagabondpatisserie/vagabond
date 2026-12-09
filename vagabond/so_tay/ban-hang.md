@@ -2456,7 +2456,7 @@ Từ khoá: xem lại đơn, đơn đã đặt, đã trả tiền, chờ khách 
 - Khách chuyển khoản sai nội dung (không theo mã QR) thì hệ thống không nhận ra. Kế toán xác nhận đã nhận tiền thì đơn cũng thành Đã trả tiền.
 
 ## Chat tư vấn khách: Điền từ chat
-Từ khoá: điền từ chat, trợ lý điền đơn, AI điền, kiểm lại, viền vàng, đã kiểm, món chưa khớp
+Từ khoá: điền từ chat, trợ lý điền đơn, AI điền, kiểm lại, viền xanh, đã kiểm, món chưa khớp, khách nhắc món, sổ địa chỉ, đang chọn cho đơn này
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -2465,12 +2465,13 @@ Từ khoá: điền từ chat, trợ lý điền đơn, AI điền, kiểm lại
 **Cách dùng**
 1. Mở hội thoại, chọn thẻ Tạo đơn, bấm [[Điền từ chat]]. Trợ lý đọc 40 tin gần nhất.
 2. Trợ lý chỉ điền ô còn trống: tên, số điện thoại, nhận tại quầy hay giao, địa chỉ, người nhận, ngày, khung giờ, món, lời chúc, ghi chú. Chữ bạn đã gõ giữ nguyên.
-3. Ô trợ lý điền có viền vàng, ghi AI điền, kiểm lại. Sửa ô nào thì viền ô đó tắt. Kiểm xong cả thẻ thì bấm [[Đã kiểm]].
-4. Món khách nói mà trợ lý chưa khớp mã thì hiện trong thông báo: thêm bằng [[Thêm món]].
+3. Ô trợ lý điền có viền xanh dương và biểu tượng AI lấp lánh, ghi AI điền, kiểm lại. Sửa ô nào thì viền ô đó tắt. Kiểm xong cả thẻ thì bấm [[Đã kiểm]].
+4. Khách nói tên chung (vd. Panettone): một món khớp thì trợ lý thêm luôn; nhiều cỡ thì mục Món hiện dòng Khách nhắc, bấm đúng món để thêm. Món không khớp thì hiện trong thông báo: thêm bằng [[Thêm món]].
 5. Bấm [[Tạo đơn]] như thường. Trợ lý không tự tạo đơn.
 
 **Lưu ý**
 - Địa chỉ trợ lý điền chưa có vị trí: bấm vào ô địa chỉ, chọn dòng gợi ý rồi Tra phí.
+- Mở sổ địa chỉ: địa chỉ trợ lý điền đứng đầu, mục Đang chọn cho đơn này. Bấm dòng đó để giữ; bấm bút để sửa, chọn gợi ý có phường và lưu vào sổ của khách. Bấm địa chỉ cũ bên dưới là đổi sang địa chỉ cũ.
 - Nút chỉ hiện khi quản trị hệ thống đã khai khoá trợ lý ở Cài đặt, mục Trợ lý. Mỗi ngày cả tiệm có 300 lượt.
 
 ## Chat tư vấn khách: tin tự động gửi khách và mời đánh giá Google

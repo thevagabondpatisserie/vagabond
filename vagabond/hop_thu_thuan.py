@@ -735,10 +735,11 @@ def sdt_viet_nam(s):
 	return so if _la_so_dien_thoai(so) else ""
 
 
-def doc_ai_dien(chu, ma_mon, khung, hom_nay, tran_ngay=180):
+def doc_ai_dien(chu, ma_mon, khung, hom_nay, tran_ngay=180, chua_sl=None):
 	"""THUẦN: đọc JSON trích đơn của mô hình và làm sạch. Giá trị nào không đúng dạng thì bỏ, không
 	điền sai vào nháp. ma_mon: tập mã món đang bán; khung: các khung giờ giao; hom_nay: "YYYY-MM-DD".
-	Trả (dien, chua_khop): dien chỉ có ô đọc được; chua_khop là tên món khách nói mà chưa khớp mã."""
+	Trả (dien, chua_khop): dien chỉ có ô đọc được; chua_khop là tên món khách nói mà chưa khớp mã.
+	chua_sl: danh sách truyền vào để nhận thêm (tên, số lượng) của từng món chưa khớp (v759)."""
 	import datetime
 	import json
 
@@ -802,6 +803,8 @@ def doc_ai_dien(chu, ma_mon, khung, hom_nay, tran_ngay=180):
 			ten_mon = chu_(x.get("ten") or ma, 80)
 			if ten_mon:
 				chua.append(ten_mon)
+				if chua_sl is not None:
+					chua_sl.append((ten_mon, sl))
 	if thu_tu:
 		dien["mon"] = [{"ma": ma, "sl": mon[ma]} for ma in thu_tu]
 	lc = chu_(d.get("loi_chuc"), 200)
@@ -1108,6 +1111,19 @@ def mau_loc_ck(nd):
 	"""THUẦN: mẫu LIKE lọc trước dòng sao kê cho nội dung đã chuẩn hoá: % giữa từng ký tự,
 	để mô tả có dấu cách, gạch chèn giữa mã vẫn lọt qua; khop_sao_ke quyết định sau."""
 	return "%" + "%".join(_chu_so(nd)) + "%"
+
+
+def xep_mon_chua_khop(ten, sl, ds, tran=4):
+	"""THUẦN (v759, anh Việt 09/12): khách nhắc món mà trợ lý chưa chọn được mã (vd. "Panettone").
+	ds: món đang bán tìm theo tên đó. Một món khớp thì thêm luôn; nhiều món thì để Sales chọn một
+	trong tối đa `tran` món; không món nào thì báo chưa khớp như cũ.
+	Trả ("them", {ma, sl}) | ("chon", {ten, sl, ds}) | ("khong", ten)."""
+	ds = [m for m in ds or [] if isinstance(m, dict) and m.get("ma")]
+	if len(ds) == 1:
+		return "them", {"ma": ds[0]["ma"], "sl": sl}
+	if ds:
+		return "chon", {"ten": ten, "sl": sl, "ds": ds[:tran]}
+	return "khong", ten
 
 
 def khop_sao_ke(noi_dung, so_tien, dong):
