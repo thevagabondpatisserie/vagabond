@@ -1449,6 +1449,25 @@ Từ v678 (giám đốc yêu cầu 20/11/2026).
 **Bạn cần làm**
 1. Sales: khách hỏi vì sao không thêm được bánh thì kiểm ngày nhận khách đã chọn, gợi ý ngày còn bánh.
 
+## Web đặt bánh: chọn ngày nhận trên lịch tháng
+Từ khoá: lịch tháng, ngày nhận, chỉ chọn được tới 22/12, không thấy ngày 23 24, hàng ngày cuộn ngang, mũi tên, bánh mùa, Noel, thông tin đơn hàng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Khách trên web; Sales | Trang đặt bánh: Thông tin đơn hàng (bấm Xem giỏ), tab Đặt bánh trước | Ô ngày trên lịch; nút ‹ › |
+
+Từ v757 (Sales báo 09/12/2026, giám đốc duyệt ảnh).
+
+**Trước đây:** ngày nhận là một hàng cuộn ngang không có thanh cuộn. Trên máy tính chỉ thấy tới khoảng 22/12, ai cũng tưởng 23, 24/12 bị khoá, dù ngày vẫn mở.
+**Từ nay:**
+- Mục 03 Ngày và giờ nhận ở trang Thông tin đơn hàng là lịch tháng, tuần bắt đầu Thứ 2. Thấy hết ngày nhận được trong một màn; mùa kéo sang tháng sau thì có thêm khối tháng bên dưới.
+- Ô sáng là ngày nhận được, ô mờ viền đứt là ngày không nhận (chưa đủ ngày đặt trước, sai thứ của Panettone, hết mùa, ngày đã đủ bánh). Ô xanh là ngày đang chọn. Ngày 24, 25/12 có chữ Noel.
+- Tab Đặt bánh trước vẫn là hàng ngày cuộn ngang. Trên máy tính có nút ‹ › hai đầu; dưới hàng có câu "Nhận được tới hết ...", điện thoại thì vuốt sang trái.
+- Luật ngày nhận không đổi: ngày kết thúc mùa vẫn chỉnh ở Mùa vụ, ô Đến ngày.
+
+**Bạn cần làm**
+1. Sales: khách nói không thấy ngày thì hướng dẫn mở giỏ, xem lịch ở mục 03, ngày nào sáng là chọn được.
+
 ## Web đặt bánh: thẻ bánh trừ đơn web đang giữ, đơn huỷ bên Pancake tự huỷ trên web
 Từ khoá: thẻ còn bánh mà không đặt được, chỉ còn 1 bánh, hết ngày, đơn web đang giữ, nhả bánh, xoá đơn Pancake, huỷ đơn Pancake, sửa món, dời ngày, đơn web đã huỷ
 

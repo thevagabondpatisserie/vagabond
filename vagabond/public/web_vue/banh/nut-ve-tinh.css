@@ -414,3 +414,41 @@ html body .nut-cho{width:44px;height:44px}
 /* Chữ chỉ cho máy đọc màn hình (nút chỉ có biểu tượng vẫn giữ chữ trong HTML). */
 html body .chi-may-doc{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
   clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* v756 (anh Việt duyệt 09/12/2026): trang Thông tin đơn hàng chọn ngày nhận trên LỊCH THÁNG
+   (#c-days .lich), tab Đặt bánh trước giữ hàng cuộn nhưng có mũi tên và câu nhắc ngày cuối.
+   Ô ngày cao 48 điểm, cột chia đều 7, 390 px không tràn. */
+html body .lich{padding:12px 0 4px}
+html body .lich-khoi+.lich-khoi{margin-top:16px}
+html body .lich-ten{font:600 16px/1.3 var(--sans);letter-spacing:.04em;margin:0 0 10px}
+html body :is(.lich-thu,.lich-luoi){display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+html body .lich-luoi+.lich-luoi{margin-top:6px}
+html body .lich-thu{margin-bottom:6px}
+html body .lich-thu i{font-style:normal;text-align:center;font-size:13px;color:var(--fog-2,rgba(255,255,255,.52))}
+html body .lich .day{min-width:0;width:auto;min-height:48px;padding:4px 0;margin:0;border:1px solid rgba(255,255,255,.2);border-radius:12px;
+  background:transparent;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:.2s}
+html body .lich .day b{margin:0;font-size:17px;line-height:1.1;color:inherit}
+html body .lich .day small{margin:2px 0 0;font-size:13px;letter-spacing:0;line-height:1;color:var(--vt-xanh);white-space:nowrap}
+html body .lich .day.off{opacity:.35;border-style:dashed}
+html body .lich .day.on{background:var(--vt-xanh);border-color:var(--vt-xanh);color:var(--vt-ink);box-shadow:0 0 0 2px #000,0 0 0 3px rgba(79,219,242,.5)}
+html body .lich .day.on *{color:var(--vt-ink)}
+html body .lich-o{display:flex;align-items:center;justify-content:center;min-height:48px;font-style:normal;font-size:17px}
+html body .lich-o.ngoai{border:1px dashed rgba(255,255,255,.2);border-radius:12px;opacity:.35}
+html body .lich-chu{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px;font-size:13px;color:var(--fog-2,rgba(255,255,255,.6))}
+html body .lich-chu span{display:inline-flex;align-items:center;gap:6px}
+html body .lich-chu u{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid rgba(255,255,255,.3);text-decoration:none}
+html body .lich-chu u.c{background:var(--vt-xanh);border-color:var(--vt-xanh)}
+html body .lich-chu u.m{opacity:.4;border-style:dashed}
+@media(min-width:700px){html body .lich{max-width:520px}html body .lich .day,html body .lich-o{min-height:52px}}
+html body .rail-bao{position:relative}
+html body .rail-mui{display:none}
+html body .rail-nhac .rn-may{display:none}
+@media(hover:hover) and (pointer:fine){
+  html body .rail-mui{display:grid;place-items:center;position:absolute;top:calc(50% + 5px);transform:translateY(-50%);z-index:3;
+    width:44px;height:44px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.86);color:#fff;cursor:pointer}
+  html body .rail-mui svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  html body .rail-mui.t{left:-8px}html body .rail-mui.p{right:-8px}
+  html body .rail-mui:disabled{opacity:0;pointer-events:none}
+  html body .rail-nhac .rn-may{display:inline}html body .rail-nhac .rn-dt{display:none}
+}
+html body .rail-nhac{color:var(--vt-xanh)}

@@ -151,7 +151,7 @@ export const MAU = `
   </section>
   <div class="wrap">
     <div class="sec"><span class="n"><span>{{ t('dat_banh_6dcd4ce23','A') }}</span></span><h2><span>{{ t('dat_banh_41d54a1aa','Ngày nhận bánh') }}</span></h2><i class="rule"></i></div>
-    <div class="rail" id="rail"><button v-for="d in kho.ngayRailDatTruoc.value" :key="d.i" class="day" :class="{on: d.on, best: d.best, off: d.off}" @click="kho.pick(d.i)"><span>{{ d.ten }}</span><b>{{ d.ngay }}</b></button></div>
+    <rail-cuon id-rail="rail" :cuoi="kho.ngayCuoiDatTruoc.value"><button v-for="d in kho.ngayRailDatTruoc.value" :key="d.i" class="day" :class="{on: d.on, best: d.best, off: d.off}" @click="kho.pick(d.i)"><span>{{ d.ten }}</span><b>{{ d.ngay }}</b></button></rail-cuon>
     <div class="note hom-nay-goi"><a :href="hm('#/')" @click.prevent="nav('#/')">{{ t('can_banh_hom_nay','Cần bánh hôm nay? Xem mục Bánh ổ hôm nay') }} →</a></div>
     <div class="sec"><span class="n"><span>{{ t('dat_banh_ae4f281df','B') }}</span></span><h2><span>{{ t('dat_banh_722864cac','Khung giờ nhận') }}</span></h2><i class="rule"></i></div>
     <div class="rail" id="slots"><button v-for="k in kho.khungRail.value" :key="k.i" class="slot" :class="{on: k.on, off: k.off}" @click="kho.pickSlot(k.i)" :disabled="k.off" :aria-disabled="k.off ? 'true' : null">{{ k.t }}</button></div>
@@ -273,7 +273,19 @@ export const MAU = `
     <div class="sec"><span class="n">03</span><h2><span>{{ t('dat_banh_73b0921c0','Ngày và giờ nhận') }}</span></h2><i class="rule"></i></div>
     <div class="tomtat" id="c-tomtat" v-if="kho.hienTomTat.value"><div class="tt-doc"><span>{{ t('dat_banh_9e6a654ba','Thời gian nhận') }}</span><b>{{ tomTatLich }}</b></div><button type="button" class="tt-doi" @click="kho.doiLich()">{{ t('dat_banh_2d141c148','Thay đổi') }}</button></div>
     <div id="c-chon" v-else>
-      <div class="rail" id="c-days"><button v-for="d in kho.ngayRail.value" :key="d.i" class="day" :class="{on: d.on, best: d.best, off: d.off}" @click="kho.pick(d.i)"><span>{{ d.ten }}</span><b>{{ d.ngay }}</b></button></div>
+      <div class="lich" id="c-days">
+        <div class="lich-khoi" v-for="m in kho.lichNhan.value" :key="m.nam * 12 + m.thang">
+          <div class="lich-ten">{{ t('lich_ten_thang','Tháng {thang} · {nam}',{thang: m.thang, nam: m.nam}) }}</div>
+          <div class="lich-thu" aria-hidden="true"><i v-for="x in t('lich_thu','T2,T3,T4,T5,T6,T7,CN').split(',')" :key="x">{{ x }}</i></div>
+          <div class="lich-luoi" v-for="(w, k) in m.tuan" :key="k">
+            <template v-for="(c, j) in w" :key="c.iso || ('o' + j)">
+              <button v-if="c.i !== undefined" type="button" class="day" :class="{on: c.on, off: c.off}" :aria-label="c.ten + ' ' + c.ngay" :aria-pressed="c.on ? 'true' : 'false'" @click="kho.pick(c.i)"><b>{{ c.d }}</b><small v-if="c.ghi">{{ c.ghi }}</small></button>
+              <i v-else class="lich-o" :class="{ngoai: c.ngoai}" aria-hidden="true">{{ c.ngoai ? c.d : '' }}</i>
+            </template>
+          </div>
+        </div>
+        <div class="lich-chu"><span><u class="c"></u>{{ t('lich_dang_chon','Đang chọn') }}</span><span><u></u>{{ t('lich_nhan_duoc','Nhận được') }}</span><span><u class="m"></u>{{ t('lich_khong_nhan','Không nhận') }}</span></div>
+      </div>
       <div class="rail" id="c-slots"><button v-for="k in kho.khungRail.value" :key="k.i" class="slot" :class="{on: k.on, off: k.off}" @click="kho.pickSlot(k.i)" :disabled="k.off" :aria-disabled="k.off ? 'true' : null">{{ k.t }}</button></div>
     </div>
     <div class="note" id="c-prep"><dong-chu :phan="kho.ghiChuGio.value"/></div>

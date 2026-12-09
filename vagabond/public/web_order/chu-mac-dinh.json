@@ -9936,5 +9936,55 @@
     "ten": "Bảng chọn mục và chân trang: mục Blog",
     "nhom": "dat_banh",
     "mac_dinh": "Blog"
+  },
+  "lich_ten_thang": {
+    "ten": "Lịch ngày nhận (Thông tin đơn hàng): tên tháng ({thang}, {nam})",
+    "nhom": "dat_banh",
+    "mac_dinh": "Tháng {thang} · {nam}"
+  },
+  "lich_thu": {
+    "ten": "Lịch ngày nhận: tên các thứ, cách nhau bằng dấu phẩy, bắt đầu Thứ 2",
+    "nhom": "dat_banh",
+    "mac_dinh": "T2,T3,T4,T5,T6,T7,CN"
+  },
+  "lich_noel": {
+    "ten": "Lịch ngày nhận: chữ nhỏ dưới ngày 24, 25/12",
+    "nhom": "dat_banh",
+    "mac_dinh": "Noel"
+  },
+  "lich_dang_chon": {
+    "ten": "Lịch ngày nhận: chú thích ô đang chọn",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đang chọn"
+  },
+  "lich_nhan_duoc": {
+    "ten": "Lịch ngày nhận: chú thích ô nhận được",
+    "nhom": "dat_banh",
+    "mac_dinh": "Nhận được"
+  },
+  "lich_khong_nhan": {
+    "ten": "Lịch ngày nhận: chú thích ô không nhận",
+    "nhom": "dat_banh",
+    "mac_dinh": "Không nhận"
+  },
+  "rail_lui": {
+    "ten": "Hàng ngày nhận (tab Đặt bánh trước): tên nút mũi tên trái cho máy đọc",
+    "nhom": "dat_banh",
+    "mac_dinh": "Xem ngày trước"
+  },
+  "rail_toi": {
+    "ten": "Hàng ngày nhận: tên nút mũi tên phải cho máy đọc",
+    "nhom": "dat_banh",
+    "mac_dinh": "Xem thêm ngày"
+  },
+  "rail_nhac_may": {
+    "ten": "Hàng ngày nhận: câu nhắc trên máy tính ({ngay} là ngày cuối nhận được)",
+    "nhom": "dat_banh",
+    "mac_dinh": "Nhận được tới hết {ngay}. Bấm › để xem thêm ngày."
+  },
+  "rail_nhac_dt": {
+    "ten": "Hàng ngày nhận: câu nhắc trên điện thoại ({ngay} là ngày cuối nhận được)",
+    "nhom": "dat_banh",
+    "mac_dinh": "Nhận được tới hết {ngay}. Vuốt sang trái để xem thêm ngày."
   }
 }

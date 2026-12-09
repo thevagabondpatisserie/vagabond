@@ -280,6 +280,13 @@ export function taoKho(moiTruong) {
      Hôm nay ở đây thì số hiện theo BTP của bếp, không phải bánh có trong tủ).
      v671: chỉ còn ngày mai, cộng ngày của mẻ refill và của đợt đang có trong giỏ. */
   const ngayRailDatTruoc = computed(() => ngayRail.value.filter(d => ngayCuaTabTruoc(d.i)));
+  /* v756 (anh Việt duyệt 09/12/2026): trang Thông tin đơn hàng xếp ngayRail vào lịch tháng
+     (thuan.js lichThang). Chữ nhỏ dưới số ngày 24, 25/12. Ngày kết thúc mùa không ghi trong
+     ô (chữ 13 điểm không vừa ô 44 điểm): ngày sau đó đã mờ và câu dưới lịch nói "Mùa này
+     nhận bánh tới hết ...". Tab Đặt bánh trước giữ hàng cuộn, nhắc ngày cuối còn nhận được. */
+  const nhanLich = iso => (iso.slice(5) === '12-24' || iso.slice(5) === '12-25' ? t('lich_noel', 'Noel') : '');
+  const lichNhan = computed(() => T.lichThang(ngayRail.value, bay(), nhanLich));
+  const ngayCuoiDatTruoc = computed(() => { const c = ngayRailDatTruoc.value.filter(d => !d.off); return c.length ? c[c.length - 1].ngay : ''; });
   const khungRail = computed(() => SLOTS.map((s, i) => {
     const off = !slotOk(picked.value, s);
     return {i, t: s.t, off, on: i === S.pickedSlot && !off};
@@ -2016,7 +2023,7 @@ export function taoKho(moiTruong) {
       && navigator.clipboard ? navigator.clipboard.writeText(s) : null))}, S);
 
   return {S, T, goiBan, picked, slotOk, firstOk, ngayDangChon, slotDangChon, gioHopLe, daChot, hienTomTat, nhanNgayDangChon, chotDon, veHomNay,
-    ngayRail, ngayRailDatTruoc, homNayBiChan, khungRail, pick, pickSlot, nhanRefill, doiLich, mocGioNhan, ghiChuDatTruoc, ghiChuGio, fixSlot,
+    ngayRail, ngayRailDatTruoc, lichNhan, ngayCuoiDatTruoc, homNayBiChan, khungRail, pick, pickSlot, nhanRefill, doiLich, mocGioNhan, ghiChuDatTruoc, ghiChuGio, fixSlot,
     dotDbt, maDbt, lucDbt, goiYGio, thanhMienPhiGio, themGoiY, napGoiY,
     coTruoc, banhHomNay, banhDatTruoc, tongTon, kichThuocDangBan, dongTrangThai, ghiChuHomNay, theBanh,
     curSize, moBanh, dongBanh, setSize, doiSoLuong, toggleNum, clearNums, toggleAdd, phuKienChon, tienNutThem,
