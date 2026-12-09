@@ -384,6 +384,15 @@ def dung():
 	_dung_nhom(chi_phi_242.TRUONG_MOI, "chi_phi_242")
 	_dung_nhom(but_toan_nhap.TRUONG_MOI, "but_toan_nhap")
 	_dung_nhom(quang_cao_meta.TRUONG_MOI, "quang_cao_meta")
+	# v762: công tắc gửi đơn thật về Meta, ô giờ đã báo trên hoá đơn. Đặt SAU
+	# nhóm quang_cao_meta vì ô đầu đứng ngay sau meta_ads_trang_thai.
+	from vagabond import meta_don_that
+
+	_dung_nhom(meta_don_that.TRUONG_MOI, "meta_don_that")
+	# v762: mã sửa ngân sách cho nút Áp dụng, đứng SAU nhóm meta_don_that.
+	from vagabond import quang_cao_meta_gio
+
+	_dung_nhom(quang_cao_meta_gio.TRUONG_MOI, "quang_cao_meta_gio")
 	# O ly do tra va anh hang loi tren phieu nhap mua tra lai.
 	from vagabond import tra_ncc
 

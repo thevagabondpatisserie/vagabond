@@ -4806,7 +4806,7 @@ async function tcDungHtml(can) {
       (coQuyenBaiDang() ? card('🗓️', 'Bài đăng mạng xã hội', 'Lịch đăng Facebook, Instagram, Threads, Zalo OA: tải ảnh, AI soạn chữ, duyệt', 0, 'BAIDANG') : '') +
       /* v668 Gợi ý mua thêm (78-mon-di-kem.js): duyệt cặp Món đi kèm, mức giữ tại bếp, kết quả. */
       /* v674 Chi phí quảng cáo Meta theo ngày (80-chi-phi-meta.js): số tham khảo cho Marketing. */
-      (coQuyenQcMeta() ? card('📈', 'Chi phí quảng cáo Meta', 'Số Meta đã tiêu theo ngày, cạnh doanh thu web', 0, 'QCMETA') : '') +
+      (coQuyenQcMeta() ? card('📈', 'Quảng cáo Meta', 'Tiền tiêu theo ngày, chiến dịch, khung giờ và gợi ý ngân sách', 0, 'QCMETA') : '') +
       (coQuyenMonDiKem() ? card('🥐', 'Món đi kèm', 'Duyệt món gợi ý mua thêm trên web, mức giữ bánh khô tại bếp, kết quả', 0, 'MONDK') : '') + '</div>';
   }
   /* Anh Viet 14/08/2026: doi ten nut 'Hop dong event, catering' thanh
@@ -6694,7 +6694,6 @@ var VGB_DUONG = {
   'canh-bao-thanh-toan': 'CBTT',
   'cham-cong': 'NSCC',
   'chat-tu-van-khach': 'HTK',
-  'chi-phi-quang-cao-meta': 'QCMETA',
   'chi-phi-van-don': 'CPX',
   'chien-dich': 'CRMCD',
   'chuong-thong-bao': 'CHUONG',
@@ -6791,6 +6790,7 @@ var VGB_DUONG = {
   'phieu-hoan-tien': 'PHHUY',
   'phuong-thuc-thanh-toan': 'CDPT',
   'quan-ly-don-hang-dat-truoc': 'QLDT',
+  'quang-cao-meta': 'QCMETA',
   'quy-tien-mat-cong-ty': 'TCQUY',
   'quyen-nhan-su': 'NSQ',
   'quyen-quay': 'CDQQ',
@@ -28568,7 +28568,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '762';
+var APPVER = '763';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -80156,7 +80156,7 @@ async function cp2SheetThang(ky) {
    Máy chủ chốt mọi con số (QT-19). */
 var QCM_P = 'vagabond.quang_cao_meta.';
 var DSM_P = 'vagabond.chi_phi_meta.';
-var QCM = { khoang: '30', tk: '', tt: '', luot: 0 };
+var QCM = { khoang: '30', tk: '', tt: '', luot: 0, tab: 'ngay', n: '14', loai: '', soGy: null };
 var DSM = { tt: '', bt: '', so: '6', luot: 0 };
 var QCM_QUYEN = ['System Manager', 'Marketing', 'Giám đốc', 'AP Giám đốc', 'Accounts Manager', 'Accounts User', 'AP Kiểm soát (FIN)', 'Vagabond Bao cao'];
 function coQuyenQcMeta() { return QCM_QUYEN.some(function (v) { return hasRole(v); }); }
@@ -80188,15 +80188,16 @@ function qcmKhoang(k) {
 }
 
 async function scrQcMeta() {
-  var tieuDe = 'Chi phí quảng cáo Meta';
-  frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc chi phí quảng cáo...</div></div>');
+  if (QCM.tab !== 'ngay') return qcmScrMoi();
+  var tieuDe = 'Quảng cáo Meta';
+  frame(tieuDe, qcmTabs() + '<div class="emp"><div class="e1">⏳</div><div>Đang đọc chi phí quảng cáo...</div></div>').onclick = qcmBamTab;
   var luot = QCM.luot = QCM.luot + 1, d;
   var kh = qcmKhoang(QCM.khoang);
   try { d = await api(QCM_P + 'tong_quan', { tu: kh[0], den: kh[1], tai_khoan: QCM.tk, trang_thai: QCM.tt }); }
   catch (e) {
     if (luot !== QCM.luot) return;
-    frame(tieuDe, '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e) || 'Không đọc được.') + '</div><button class="btn gh" id="qcmLai" style="margin-top:12px;min-height:48px">Thử lại</button></div>');
-    var l = document.getElementById('qcmLai'); if (l) l.onclick = function () { scrQcMeta(); };
+    var bl = frame(tieuDe, qcmTabs() + '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e) || 'Không đọc được.') + '</div><button class="btn gh" id="qcmLai" style="margin-top:12px;min-height:48px">Thử lại</button></div>');
+    bl.onclick = qcmBamTab;
     return;
   }
   if (luot !== QCM.luot) return;
@@ -80206,7 +80207,7 @@ async function scrQcMeta() {
   (d.tai_khoan || []).forEach(function (t) { if (t.loi) canh.push(['#fef3f2', '#b42318', t.ten + ': ' + t.loi]); });
   if (ch.bat && !d.co_nhom_nhan) canh.push(['#fffaeb', '#b54708', 'Chưa có nhóm Zalo nhận tin "Đọc chi phí quảng cáo Meta bị dừng": lỗi chỉ hiện ở màn này.']);
   var dem = d.dem || {};
-  var html = '<div class="card" style="padding:12px 14px"><div style="display:flex;gap:8px;text-align:center">' +
+  var html = qcmTabs() + '<div class="card" style="padding:12px 14px"><div style="display:flex;gap:8px;text-align:center">' +
     '<div style="flex:1;min-width:0"><div style="font-size:13px;color:#667085">Meta đã tiêu</div><div style="font-size:16px;font-weight:800;word-break:break-word">' + qcmTien(d.tong_chi) + '</div></div>' +
     '<div style="flex:1;min-width:0"><div style="font-size:13px;color:#667085">Doanh thu web</div><div style="font-size:16px;font-weight:800">' + money(d.tong_doanh_thu_web) + ' đ</div></div></div>' +
     '<div style="font-size:13px;color:#667085;text-align:center;margin-top:6px">' + ngayNgan(d.tu) + ' tới ' + ngayNgan(d.den) + '. Số Meta báo đã tiêu là số tham khảo, chưa phải số trừ thẻ.</div></div>' +
@@ -80237,11 +80238,174 @@ async function scrQcMeta() {
   if (dl) dl.onclick = async function () { dl.disabled = true; try { var r = await api(QCM_P + 'doc_lai_ngay', {}); toast(r.loi_nhan); } catch (e) { toast(errMsg(e)); } dl.disabled = false; };
   b.onclick = function (e) {
     var n;
+    if ((n = e.target.closest('[data-qcmtab]'))) { QCM.tab = n.getAttribute('data-qcmtab'); return scrQcMeta(); }
     if ((n = e.target.closest('[data-qcmtt]'))) { QCM.tt = n.getAttribute('data-qcmtt'); return scrQcMeta(); }
     if ((n = e.target.closest('[data-qcmtk]'))) { QCM.tk = n.getAttribute('data-qcmtk'); return scrQcMeta(); }
     if ((n = e.target.closest('[data-qcmkh]'))) { QCM.khoang = n.getAttribute('data-qcmkh'); return scrQcMeta(); }
     if ((n = e.target.closest('[data-qcmngay]'))) return qcmNgay(n.getAttribute('data-qcmngay'));
   };
+}
+
+/* v762 Màn Quảng cáo Meta (anh Việt duyệt 09/12/2026, ảnh duyệt 1 tới 4, chọn B "Có nút Áp dụng").
+   Bốn thẻ: Ngày (số đã tiêu theo ngày, như v674), Chiến dịch, Khung giờ, Gợi ý. Ba thẻ sau đọc Meta
+   lúc mở màn qua vagabond.quang_cao_meta_gio.tong_hop (máy chủ giữ đệm 1 giờ, chốt mọi con số và
+   xếp loại). Nút Áp dụng đổi ngân sách ngày thật trên Meta: máy chủ chặn 20%, 24 giờ, đọc lại. */
+var QCG_P = 'vagabond.quang_cao_meta_gio.';
+var QCG_LOAI = { tot: ['#ecfdf3', '#067647', 'Ra khách tốt'], theo: ['#fffaeb', '#b54708', 'Theo dõi'], ton: ['#fef3f2', '#b42318', 'Tốn tiền'], xam: ['#f2f4f7', '#475467', 'Nhận biết'] };
+var QCG_TT = { 'Áp dụng': ['#ecfdf3', '#067647', 'Đã áp dụng'], 'Đã chỉnh': ['#ecfdf3', '#067647', 'Đã chỉnh'], 'Bỏ qua': ['#f2f4f7', '#475467', 'Đã bỏ qua'] };
+/* Nhật ký Áp dụng chưa xong: Lỗi (ngân sách chưa đổi, cho bấm lại), Chưa khớp (có thể đã đổi, chờ 24 giờ). */
+var QCG_KQ = { 'Lỗi': ['#fef3f2', '#b42318', 'Áp dụng lỗi', 'Meta chưa nhận ngân sách mới, ngân sách vẫn như cũ.'],
+  'Chưa khớp': ['#fffaeb', '#b54708', 'Chưa xác minh', 'Đã gửi nhưng chưa đọc lại được số mới. Mở Ads Manager kiểm ngân sách; 24 giờ sau mới đổi tiếp được.'] };
+function qcgChip(m) { return qcmChipMau({ x: m }, 'x', m[2]); }
+function qcgTr(v) { return (Math.round((+v || 0) / 100000) / 10).toLocaleString('vi-VN') + ' tr'; }
+function qcgK(v) { return Math.round((+v || 0) / 1000).toLocaleString('vi-VN') + 'k'; }
+function qcmTabs() {
+  var gy = QCM.soGy == null ? 'Gợi ý' : 'Gợi ý ' + QCM.soGy;
+  return '<div style="display:grid;grid-template-columns:1fr 1.3fr 1.3fr 1fr;gap:4px;padding:4px;border-radius:999px;background:rgba(18,22,25,.06);margin:0 0 10px">' +
+    [['ngay', 'Ngày'], ['cd', 'Chiến dịch'], ['gio', 'Khung giờ'], ['gy', gy]].map(function (x) {
+      var on = QCM.tab === x[0];
+      return '<button type="button" data-qcmtab="' + x[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '" style="min-height:44px;border:0;border-radius:999px;font:inherit;font-size:14px;font-weight:' + (on ? 800 : 600) +
+        ';background:' + (on ? '#fff' : 'transparent') + ';color:' + (on ? '#121619' : '#475467') + (on ? ';box-shadow:0 1px 4px rgba(18,22,25,.12)' : '') + ';padding:0 4px;white-space:nowrap">' + h(x[1]) + '</button>';
+    }).join('') + '</div>';
+}
+/* Bấm thẻ khi màn còn đang tải hoặc báo lỗi: chuyển thẻ ngay, lượt tải cũ trả về muộn tự bỏ (QCM.luot). */
+function qcmBamTab(ev) {
+  var n = ev.target.closest('[data-qcmtab]');
+  if (n) { QCM.tab = n.getAttribute('data-qcmtab'); return scrQcMeta(); }
+  if (ev.target.closest('#qcmLai') || ev.target.closest('#qcgLai')) return scrQcMeta();
+}
+function qcgKhoang() {
+  if (QCM.n !== 'thang') return { so_ngay: QCM.n };
+  var hn = new Date(), hq = new Date(hn.getTime() - 86400000), dau = new Date(hn.getFullYear(), hn.getMonth(), 1);
+  if (dau > hq) dau = new Date(hq.getFullYear(), hq.getMonth(), 1);
+  return { tu: qcmIso(dau), den: qcmIso(hq) };
+}
+async function qcmScrMoi() {
+  var tieuDe = 'Quảng cáo Meta';
+  frame(tieuDe, qcmTabs() + '<div class="emp"><div class="e1">⏳</div><div>Đang đọc số từ Meta...</div></div>').onclick = qcmBamTab;
+  var luot = QCM.luot = QCM.luot + 1, d, b;
+  try { d = await api(QCG_P + 'tong_hop', Object.assign({ tai_khoan: QCM.tk }, qcgKhoang())); }
+  catch (e) {
+    if (luot !== QCM.luot) return;
+    b = frame(tieuDe, qcmTabs() + '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e) || 'Không đọc được số từ Meta.') + '</div><button class="btn gh" id="qcgLai" style="margin-top:12px;min-height:48px">Thử lại</button></div>');
+    b.onclick = qcmBamTab;
+    return;
+  }
+  if (luot !== QCM.luot) return;
+  QCM.soGy = (d.goi_y || []).length;
+  var t = d.tong || {}, kq = d.chi_so === 'don' ? 'đơn' : 'tin';
+  var html = '<div class="card" style="padding:10px 14px;display:flex;flex-direction:row;gap:10px;align-items:center;background:#ecfdf3"><div style="font-size:20px">🔗</div>' +
+    '<div style="flex:1;font-size:13.5px;color:#067647;line-height:1.4"><b>Đã nối Meta bằng mã hệ thống</b>, không phải đăng nhập lại.' + (d.luc ? ' Số đọc lúc ' + h(d.luc.slice(11, 16)) + ' ' + ngayNgan(d.luc.slice(0, 10)) + '.' : '') + '</div></div>' +
+    (d.loi || []).map(function (x) { return '<div style="background:#fef3f2;color:#b42318;border-radius:12px;padding:9px 12px;font-size:13.5px;margin:0 0 8px">' + h(x) + '</div>'; }).join('') +
+    '<div class="card" style="padding:12px 14px"><div style="display:flex;gap:6px;text-align:center">' +
+    [['Đã tiêu', qcgTr(t.tien)], ['Tin nhắn mới', (t.tin || 0).toLocaleString('vi-VN')], ['Đơn thật', (t.don || 0).toLocaleString('vi-VN')], ['Doanh thu', qcgTr(t.doanh_thu)]].map(function (x) {
+      return '<div style="flex:1;min-width:0"><div style="font-size:13px;color:#667085;line-height:1.25">' + x[0] + '</div><div style="font-size:16px;font-weight:800">' + x[1] + '</div></div>';
+    }).join('') + '</div><div style="font-size:13px;color:#667085;text-align:center;margin-top:6px">' + ngayNgan(d.tu) + ' tới ' + ngayNgan(d.den) +
+    ' · Đơn thật là lượt mua Meta khớp được: đơn web, và đơn chat, đơn quầy khi đã bật Gửi đơn thật về Meta.</div></div>' +
+    qcmTabs() +
+    cp2HangChip([['', 'Mọi tài khoản']].concat((d.tai_khoan || []).map(function (x) { return [x.ma, (x.ten || x.ma).slice(0, 14)]; })).map(function (x) {
+      return cp2Chip('data-qcmtk', x[0], x[1], QCM.tk === x[0]);
+    }).join('')) +
+    cp2HangChip([['7', '7 ngày'], ['14', '14 ngày'], ['30', '30 ngày'], ['thang', 'Tháng này']].map(function (x) { return cp2Chip('data-qcgn', x[0], x[1], QCM.n === x[0]); }).join(''));
+  if (QCM.tab === 'cd') html += qcgTheCd(d, kq);
+  else if (QCM.tab === 'gio') html += qcgTheGio(d);
+  else html += qcgTheGy(d);
+  b = frame(tieuDe, html);
+  b.onclick = async function (ev) {
+    var n;
+    if ((n = ev.target.closest('[data-qcmtab]'))) { QCM.tab = n.getAttribute('data-qcmtab'); return scrQcMeta(); }
+    if ((n = ev.target.closest('[data-qcmtk]'))) { QCM.tk = n.getAttribute('data-qcmtk'); return scrQcMeta(); }
+    if ((n = ev.target.closest('[data-qcgn]'))) { QCM.n = n.getAttribute('data-qcgn'); return scrQcMeta(); }
+    if ((n = ev.target.closest('[data-qcgloai]'))) { QCM.loai = n.getAttribute('data-qcgloai'); return scrQcMeta(); }
+    if ((n = ev.target.closest('[data-qcgbo]'))) { QCM.loai = ''; return scrQcMeta(); }
+    if ((n = ev.target.closest('[data-qcgdd]'))) return qcgDanhDau(n, d);
+    if ((n = ev.target.closest('[data-qcgap]'))) return qcgApDung(n, d);
+  };
+}
+function qcgTheCd(d, kq) {
+  var ds = d.chien_dich || [], dem = { '': ds.length };
+  ds.forEach(function (c) { dem[c.loai] = (dem[c.loai] || 0) + 1; });
+  var hien = ds.filter(function (c) { return !QCM.loai || c.loai === QCM.loai; });
+  var chip = cp2HangChip([['', 'Tất cả'], ['tot', 'Ra khách tốt'], ['theo', 'Theo dõi'], ['ton', 'Tốn tiền'], ['xam', 'Nhận biết']].map(function (x) {
+    return cp2Chip('data-qcgloai', x[0], x[1], QCM.loai === x[0], dem[x[0]] || 0);
+  }).join(''));
+  if (!ds.length) return chip + '<div class="emp"><div class="e1">📭</div><div>Khoảng ngày này không có chiến dịch nào tiêu tiền.</div></div>';
+  if (!hien.length) return chip + '<div class="emp"><div class="e1">🔎</div><div>Không có chiến dịch nào khớp bộ lọc.</div><button class="btn gh" data-qcgbo="1" style="margin-top:12px;min-height:48px">Bỏ lọc</button></div>';
+  return chip + '<div class="card" style="padding:4px 12px">' + hien.map(function (c) {
+    var gia = c[d.chi_so] ? c.tien / c[d.chi_so] : 0;
+    return '<div style="border-bottom:1px solid #f2f4f7;padding:10px 0;min-height:64px">' +
+      '<div style="display:flex;gap:8px;align-items:center"><span style="flex:1;min-width:0;font-size:14.5px;font-weight:700;word-break:break-word">' + h(c.ten) + '</span>' + qcgChip(QCG_LOAI[c.loai] || QCG_LOAI.theo) + '</div>' +
+      '<div style="font-size:13px;color:#667085;margin-top:2px">Tiêu ' + qcgTr(c.tien) + ' · ' + c.tin + ' tin · ' + c.bam.toLocaleString('vi-VN') + ' lượt bấm' + (c.dang_chay ? '' : ' · đã dừng') + '</div>' +
+      '<div style="font-size:13.5px;margin-top:2px"><b>' + c.don + ' đơn, ' + qcgTr(c.doanh_thu) + '</b>' + (c[d.chi_so] ? ' · ' + qcgK(gia) + ' mỗi ' + kq : ' · chưa ra ' + kq) + '</div>' +
+      '<div style="font-size:13px;color:#667085;margin-top:2px">' + (c.ngan_sach_ngay ? 'Ngân sách ngày ' + qcgK(c.ngan_sach_ngay) : 'Ngân sách đặt ở nhóm quảng cáo') + '</div></div>';
+  }).join('') + '</div>';
+}
+function qcgTheGio(d) {
+  /* Meta không trả lượt mua web (Pixel) khi chia theo giờ: khung giờ so theo giá mỗi tin nhắn,
+     chỉ tính tiền của chiến dịch có ra tin. Giờ chỉ có chiến dịch khác thì xám, không coi là tốn. */
+  var g = d.gio || [];
+  function cong(k) { return g.reduce(function (a, x) { return a + (x[k] || 0); }, 0); }
+  var tongTin = cong('tin'), tongTien = cong('tien'), tienTin = cong('tien_tin');
+  if (!tongTien) return '<div class="emp"><div class="e1">📭</div><div>Khoảng ngày này Meta chưa tiêu đồng nào.</div></div>';
+  var tb = tongTin ? tienTin / tongTin : 0, max = Math.max.apply(null, g.map(function (x) { return x.tien; })) || 1;
+  function mau(x) {
+    if (!x.tien || !x.tien_tin || !tongTin) return '#d0d5dd';
+    if (!x.tin) return '#f04438';
+    var c = x.tien_tin / x.tin; return c <= 0.8 * tb ? '#12b76a' : c >= 1.5 * tb ? '#f04438' : '#fdb022';
+  }
+  var cot = '<div class="card" style="padding:12px 14px"><div style="font-size:14.5px;font-weight:800;margin-bottom:2px">Tiền tiêu theo từng giờ</div>' +
+    '<div style="font-size:13px;color:#667085;margin-bottom:8px">Cột càng cao càng tiêu nhiều. Màu theo giá mỗi tin nhắn so với mức chung ' + qcgK(tb) + '. Meta không trả số đơn web theo giờ nên khung giờ so theo tin nhắn.</div>' +
+    '<div style="display:flex;align-items:flex-end;gap:2px;height:90px">' + g.map(function (x) {
+      return '<span title="' + x.gio + 'h" style="flex:1;height:' + Math.max(4, Math.round(x.tien * 86 / max)) + 'px;background:' + mau(x) + ';border-radius:3px 3px 0 0"></span>';
+    }).join('') + '</div>' +
+    '<div style="display:flex;justify-content:space-between;font-size:13px;color:#667085;margin-top:4px"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>23h</span></div>' +
+    '<div style="display:flex;gap:12px;font-size:13px;margin-top:8px;flex-wrap:wrap">' + [['#12b76a', 'Rẻ hơn mức chung'], ['#fdb022', 'Gần mức chung'], ['#f04438', 'Đắt hoặc chưa ra tin'], ['#d0d5dd', 'Không có chiến dịch tin nhắn']].map(function (x) {
+      return '<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:' + x[0] + '"></i> ' + x[1] + '</span>';
+    }).join('') + '</div></div>';
+  var dong = (d.khung || []).map(function (k) {
+    return '<div style="display:flex;gap:10px;align-items:center;min-height:64px;border-bottom:1px solid #f2f4f7;padding:8px 0">' +
+      '<span style="flex:0 0 76px;font-size:15px;font-weight:800">' + k.dau + 'h-' + k.cuoi + 'h</span>' +
+      '<span style="flex:1;min-width:0"><span style="display:block;font-size:14.5px;font-weight:700">' + qcgTr(k.tien) + ' · ' + k.phan_tram + '% tiền</span>' +
+      '<span style="display:block;font-size:13px;color:#667085">' + (k.tien_tin ? k.tin + ' tin' + (k.tin ? ', ' + qcgK(k.tien_tin / k.tin) + '/tin' : '') : 'Không có chiến dịch tin nhắn') + '</span></span>' +
+      qcgChip(QCG_LOAI[k.loai] || QCG_LOAI.theo) + '</div>';
+  }).join('');
+  return cot + '<div class="card" style="padding:4px 12px">' + dong + '</div>' +
+    '<div style="font-size:13px;color:#667085;margin:2px 4px 10px">Giờ theo múi giờ tài khoản quảng cáo, là giờ khách xem hoặc bấm quảng cáo, không phải giờ Sales lên đơn.</div>';
+}
+function qcgTheGy(d) {
+  var ds = d.goi_y || [];
+  var dau = '<div style="font-size:13.5px;color:#667085;margin:0 4px 8px">Máy đọc số của khoảng ngày đang chọn, đưa tối đa 3 gợi ý. Sáng thứ Hai gợi ý 14 ngày được gửi vào nhóm Zalo Marketing.' +
+    (d.co_ma_sua ? ' Nút Áp dụng đổi ngân sách ngày trên Meta, mỗi lần tối đa 20%, mỗi chiến dịch một lần trong 24 giờ.' : ' Chưa có mã sửa ngân sách nên chưa có nút Áp dụng: Marketing chỉnh trong Ads Manager rồi bấm Đã chỉnh.') + '</div>';
+  if (!ds.length) return dau + '<div class="emp"><div class="e1">✅</div><div>Chưa có gợi ý: các chiến dịch và khung giờ đang gần mức chung.</div></div>';
+  return dau + ds.map(function (g, i) {
+    var tt = g.trang_thai, nut = '', kq = tt && tt.loai === 'Áp dụng' ? QCG_KQ[tt.ket_qua] : null;
+    if (tt) nut = '<div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap">' + qcgChip(kq || QCG_TT[tt.loai] || QCG_TT['Bỏ qua']) +
+      '<span style="font-size:13px;color:#667085">' + h(tt.luc.slice(11, 16) + ' ' + ngayNgan(tt.luc.slice(0, 10))) + '</span></div>' +
+      (kq ? '<div style="font-size:13px;color:' + kq[1] + ';margin-top:4px">' + h(kq[3]) + '</div>' : '');
+    /* Áp dụng lỗi: ngân sách chưa đổi, vẫn cho bấm lại hoặc bỏ qua. */
+    var choBam = !tt || (kq && tt.ket_qua === 'Lỗi');
+    if (choBam && g.hanh_dong && d.duoc_ap) nut += '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn" data-qcgap="' + i + '" style="margin:0;flex:1;min-height:44px">Áp dụng</button>' +
+      '<button type="button" class="btn gh" data-qcgdd="' + i + '" data-loai="Bỏ qua" style="margin:0;flex:1;min-height:44px">Bỏ qua</button></div>';
+    else if (choBam && d.duoc_danh_dau) nut += '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn" data-qcgdd="' + i + '" data-loai="Đã chỉnh" style="margin:0;flex:1;min-height:44px">Đã chỉnh</button>' +
+      '<button type="button" class="btn gh" data-qcgdd="' + i + '" data-loai="Bỏ qua" style="margin:0;flex:1;min-height:44px">Bỏ qua</button></div>';
+    return '<div class="card" style="padding:12px 14px"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1;min-width:0;font-size:15px;word-break:break-word">' + h(g.tieu_de) + '</b>' + qcgChip(QCG_LOAI[g.loai] || QCG_LOAI.theo) + '</div>' +
+      '<div style="font-size:13.5px;color:#475467;margin-top:6px;line-height:1.45">' + h(g.ly_do) + '</div>' + nut + '</div>';
+  }).join('');
+}
+async function qcgDanhDau(n, d) {
+  var g = (d.goi_y || [])[+n.getAttribute('data-qcgdd')]; if (!g) return;
+  n.disabled = true;
+  try { await api(QCG_P + 'danh_dau', { ma_goi_y: g.ma, loai: n.getAttribute('data-loai'), tieu_de: g.tieu_de }); toast('Đã ghi lại.'); return scrQcMeta(); }
+  catch (e) { n.disabled = false; toast(errMsg(e)); }
+}
+async function qcgApDung(n, d) {
+  var g = (d.goi_y || [])[+n.getAttribute('data-qcgap')], a = g && g.hanh_dong; if (!a) return;
+  if (!await xacNhan('Đổi ngân sách ngày của chiến dịch ' + a.ten + ' từ ' + qcgK(a.cu) + ' thành ' + qcgK(a.moi) + '?\n\nMeta đổi ngay và chiến dịch học lại vài ngày. Mỗi chiến dịch chỉ đổi một lần trong 24 giờ. Hệ thống ghi lại người bấm.', 'Áp dụng ngân sách', 'Áp dụng')) return;
+  n.disabled = true;
+  try {
+    var r = await api(QCG_P + 'ap_dung', { tai_khoan: a.tai_khoan || QCM.tk, chien_dich: a.chien_dich, cu: a.cu, moi: a.moi, ma_goi_y: g.ma });
+    toast(r.loi_nhan); return scrQcMeta();
+  } catch (e) { n.disabled = false; toast(errMsg(e)); }
 }
 
 async function qcmNgay(ngay) {

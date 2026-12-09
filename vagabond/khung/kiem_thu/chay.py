@@ -307,7 +307,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_anh_mo_755,
 	# v672 Google: tệp Merchant và trang từng bánh, kênh Google Posts.
 	thu_google_672,
-	thu_chi_phi_242_674, thu_chi_phi_meta_674, thu_tien_chua_chung_tu_675,
+	thu_chi_phi_242_674, thu_chi_phi_meta_674, thu_meta_don_that_762, thu_qc_meta_gio_762, thu_tien_chua_chung_tu_675,
 	# v718 gắn sao kê cho bút toán tay và màn Sao kê chưa có chứng từ (anh Việt 04/12/2026).
 	thu_sao_ke_but_toan_718,
 	# v728 duyệt một nút: tiền đối tác về, duyệt cả loạt, tiền khách trả trước (anh Việt 07/12/2026).

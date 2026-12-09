@@ -964,7 +964,10 @@ del _event, _fn, _old
 #    nhom Sales qua Lark (anh Viet chon Lark 25/09/2026).
 _cu_dw = doc_events.setdefault("Sales Invoice", {}).get("on_submit", [])
 doc_events["Sales Invoice"]["on_submit"] = ([_cu_dw] if isinstance(_cu_dw, str) else list(_cu_dw)) + [
-	"vagabond.don_web.khi_ghi_so_hoa_don"
+	"vagabond.don_web.khi_ghi_so_hoa_don",
+	# v762: hoá đơn đơn chat, đơn quầy (không phải đơn web) báo Meta lượt mua thật,
+	# chỉ kèm số điện thoại đã băm; hai công tắc trong Cài đặt, mặc định tắt.
+	"vagabond.meta_don_that.khi_ghi_so_hoa_don",
 ]
 del _cu_dw
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.don_web.doi_soat_tu_dong")
@@ -1306,6 +1309,8 @@ scheduler_events.setdefault("cron", {}).setdefault("17 3 * * *", []).append("vag
 #  - Mọi bút toán có dòng gắn khoản 242 (app, Desk, Hạch toán tay): không cho
 #    phân bổ vượt nguyên giá. Bút toán không gắn khoản thì hook không làm gì.
 scheduler_events.setdefault("cron", {}).setdefault("13 7 * * *", []).append("vagabond.quang_cao_meta.dong_bo_tu_dong")
+# v762: sáng thứ Hai 08:17 gửi nhóm Zalo Marketing tối đa 3 gợi ý quảng cáo Meta từ số 14 ngày (chỉ đọc).
+scheduler_events.setdefault("cron", {}).setdefault("17 8 * * 1", []).append("vagabond.quang_cao_meta_gio.gui_goi_y_tuan")
 scheduler_events.setdefault("cron", {}).setdefault("47 2 * * *", []).append("vagabond.chi_phi_242.quet_tu_dong")
 for _event in ("before_submit", "before_update_after_submit"):
     _old = doc_events.setdefault("Journal Entry", {}).get(_event, [])
