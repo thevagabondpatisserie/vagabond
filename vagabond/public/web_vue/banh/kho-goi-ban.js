@@ -435,6 +435,12 @@ export function cauDn(ly, t) {
     default: return '';
   }
 }
+/* v767 (anh Việt 09/12/2026): khách chọn nhận mã qua Zalo hay WhatsApp; gửi
+   hỏng thì mời bấm nút kênh còn lại, máy không tự gửi kênh kia. THUẦN. */
+export const kenhMa = k => (k === 'whatsapp' ? 'whatsapp' : 'zalo');
+export function cauKenhLoi(k, t) {
+  return kenhMa(k) === 'whatsapp' ? t('tv767_loi_wa', 'Chưa gửi được mã qua WhatsApp. Kiểm tra số có dùng WhatsApp, hoặc bấm Nhận mã qua Zalo.') : t('tv767_loi_zalo', 'Chưa gửi được mã qua Zalo. Bấm Nhận mã qua WhatsApp để nhận bằng cách khác.');
+}
 /* Khoá một ưu đãi trong danh sách: loại + mã. THUẦN. */
 export const khoaUd = x => (x ? String(x.loai) + ':' + String(x.ma) : '');
 /* Số điện thoại khách gõ: chỉ giữ số, 9 tới 12 chữ số. THUẦN. */
@@ -467,7 +473,7 @@ export function taoGoiBan(moiTruong, S) {
       /* v678 chuyển khoản ngay: info từ ck_ban.thong_tin, tt 'cho' | 'da_tra' | 'da_chot' | 'huy'. */
       ck: {info: null, dang: false, loi: '', tt: '', chep: '', them: false, lan: 0}},
     /* v643 ưu đãi tại bàn: buoc '' | 'dang' | 'sdt' | 'ma' | 'ds'. */
-    ud: {mo: false, buoc: '', sdt: '', ma: '', ds: [], chon: '', hienTai: null, sdtCo: '', coHoaDon: 0, dangGui: false, loi: '', bao: ''},
+    ud: {mo: false, buoc: '', sdt: '', ma: '', ds: [], chon: '', hienTai: null, sdtCo: '', coHoaDon: 0, dangGui: false, loi: '', bao: '', kenh: 'zalo'},
     /* v677 tích điểm (tich_diem_ban): trang_thai '' chưa biết | 'cho' bàn chưa có
        hoá đơn | 'trong' hoá đơn còn đứng tên khách chung | 'gan' | 'khac'. */
     tv: {trang_thai: '', dangGan: false, loi: '', hoi: 0},
@@ -901,18 +907,22 @@ export function taoGoiBan(moiTruong, S) {
   }
   /* Đóng thì về lại màn Đơn của bàn, nơi khách mở ưu đãi. */
   function dongUd() { G.ud.mo = false; G.moDon = true; }
-  async function guiMaUd() {
+  async function guiMaUd(kenh) {
     const c = G.ud;
     if (c.dangGui) return null;
+    c.kenh = kenhMa(kenh === undefined ? c.kenh : kenh);
     const so = soDt(c.sdt);
     if (!so) { c.loi = t('goi_ban_ud_sdt_sai', 'Kiểm tra lại số điện thoại.'); return null; }
     c.dangGui = true; c.loi = ''; c.bao = '';
     let m = null;
-    try { m = await ghi('vagabond.thanh_vien.gui_ma', {sdt: so}); } catch (e) { m = null; }
+    try { m = await ghi('vagabond.thanh_vien.gui_ma', {sdt: so, kenh: c.kenh}); } catch (e) { m = null; }
     c.dangGui = false;
-    if (!m || !m.ok) { c.loi = cauDn(m && m.ly_do, t) || t('goi_ban_ud_chua_gui', 'Chưa gửi được mã. Quý khách thử lại sau.'); return m; }
+    if (!m || !m.ok) {
+      c.loi = (m && m.ly_do === 'khong_gui_duoc' ? cauKenhLoi(m.kenh || c.kenh, t) : cauDn(m && m.ly_do, t)) || t('goi_ban_ud_chua_gui', 'Chưa gửi được mã. Quý khách thử lại sau.');
+      return m;
+    }
     c.buoc = 'ma'; c.ma = '';
-    /* v653: Zalo hỏng thì mã đi WhatsApp; câu báo nói đúng kênh. */
+    /* v767: câu báo nói đúng kênh khách đã chọn. */
     c.bao = m.kenh === 'whatsapp' ? t('tv653_da_gui_wa', 'Mã đã gửi qua WhatsApp tới số {so}. Mã có hiệu lực 5 phút.', {so: m.so || ''}) : t('goi_ban_ud_da_gui', 'Đã gửi mã qua Zalo. Mã có hiệu lực 5 phút.');
     return m;
   }

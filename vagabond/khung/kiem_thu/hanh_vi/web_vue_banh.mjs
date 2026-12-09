@@ -829,12 +829,33 @@ await ca('v645 đơn đầu: đổi số giữa chừng thì về bước đầu
   k.S.f.phone = '0901234567'; await chayHen();
   la('về bước đầu, xoá ô mã', [k.S.CO.dd.buoc, k.S.CO.dd.ma], ['nut', '']);
   v.loiGui = 'khong_gui_duoc';
-  await k.guiMaDonDau();
-  dung('câu web, không nhắc thu ngân', /thử lại sau ít phút/.test(k.S.CO.dd.loi) && !/thu ngân/.test(k.S.CO.dd.loi));
+  await k.guiMaDonDau('zalo');
+  /* v767: Zalo hỏng thì mời khách bấm nút WhatsApp, không nhắc thu ngân. */
+  la('câu web mời thử WhatsApp, không nhắc thu ngân', k.S.CO.dd.loi, 'Chưa gửi được mã qua Zalo. Bấm Nhận mã qua WhatsApp để nhận bằng cách khác.');
   la('vẫn bước đầu', k.S.CO.dd.buoc, 'nut');
   v.loiGui = 'gui_qua_nhieu';
   await k.guiMaDonDau();
   la('câu gửi quá nhiều', k.S.CO.dd.loi, 'Đã gửi nhiều mã. Chờ 30 phút rồi thử lại.');
+});
+
+await ca('v767 đơn đầu: khách chọn nhận mã qua WhatsApp thì gửi đúng kênh WhatsApp, nút Gửi lại mã giữ kênh đã chọn, WhatsApp hỏng thì mời bấm Zalo; mặc định vẫn là Zalo', async () => {
+  const {v, mang} = mayChuDonDau();
+  const {mt, chayHen} = moiTruong('2026-11-08T08:00:00', mang);
+  const k = taoKho(mt);
+  coThem(k); k.S.f.phone = '0931224334'; k.moGio(); await chayHen();
+  await k.guiMaDonDau('whatsapp');
+  la('gửi kênh WhatsApp', [v.gui[0].sdt, v.gui[0].kenh], ['0931224334', 'whatsapp']);
+  k.S.CO.dd.cho = 0;
+  await k.guiMaDonDau();
+  la('Gửi lại mã giữ kênh WhatsApp', v.gui[1].kenh, 'whatsapp');
+  v.loiGui = 'khong_gui_duoc';
+  await k.guiMaDonDau('whatsapp');
+  la('WhatsApp hỏng: mời bấm Zalo', k.S.CO.dd.loi, 'Chưa gửi được mã qua WhatsApp. Kiểm tra số có dùng WhatsApp, hoặc bấm Nhận mã qua Zalo.');
+  const k2 = taoKho(mt);
+  coThem(k2); k2.S.f.phone = '0901234567'; k2.moGio(); await chayHen();
+  v.loiGui = '';
+  await k2.guiMaDonDau();
+  la('chưa chọn thì mặc định Zalo', v.gui[v.gui.length - 1].kenh, 'zalo');
 });
 
 await ca('v645 đơn đầu: tiền bánh dưới 300.000 nói còn thiếu; mã lớn hơn thì thẻ nói máy giữ mã; mã nhỏ hơn bị thay và nói rõ; máy chủ cũ không trả thẻ thì không hiện gì', async () => {

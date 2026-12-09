@@ -4488,6 +4488,49 @@ function nenDemDanhSach(dt, args) {
   if (S.quyenNen && S.quyenNen.doc && S.quyenNen.doc[dt] === false) return Promise.resolve([]);
   return getList(dt, args);
 }
+
+/* v767 (anh Việt 09/12/2026): khách CHỌN nhận mã qua Zalo hay WhatsApp; máy
+   gửi đúng kênh đã chọn, không tự rơi sang kênh kia. Hai chip cạnh nhau, dùng
+   chung cho Tính tiền (pos) và Hoá đơn hôm nay (dsv). */
+function kenhMaChuan(k) { return k === 'whatsapp' ? 'whatsapp' : 'zalo'; }
+function kenhMaTen(k) { return kenhMaChuan(k) === 'whatsapp' ? 'WhatsApp' : 'Zalo'; }
+function kenhMaKieu(on) {
+  return 'flex:1;min-height:44px;border-radius:22px;padding:0 12px;font-size:13.5px;font-weight:700;' +
+    (on ? 'border:1.5px solid #0b7c93;background:#e0f2f7;color:#0b5566' : 'border:1.5px solid #cbd5e1;background:#fff;color:#475569');
+}
+function kenhMaChu(v, on) { return (on ? '✓ ' : '') + kenhMaTen(v); }
+function kenhMaHtml(nhom, chon) {
+  var k = kenhMaChuan(chon);
+  function chip(v) {
+    var on = k === v;
+    return '<button type="button" class="kenh-ma-chip" data-kenhma="' + nhom + '" data-kenh="' + v + '" aria-pressed="' + on + '" ' +
+      'style="' + kenhMaKieu(on) + '">' + kenhMaChu(v, on) + '</button>';
+  }
+  return '<div style="font-size:13px;color:#475569;margin:0 0 6px">Khách muốn nhận mã qua đâu?</div>' +
+    '<div style="display:flex;gap:8px;margin-bottom:8px">' + chip('zalo') + chip('whatsapp') + '</div>';
+}
+/* Đổi chip tại chỗ, không vẽ lại cả khối: số điểm thu ngân vừa gõ giữ nguyên. */
+function kenhMaGan(nhom, dat) {
+  var ds = document.querySelectorAll('[data-kenhma="' + nhom + '"]');
+  ds.forEach(function (b) {
+    b.onclick = function () {
+      var k = kenhMaChuan(b.getAttribute('data-kenh'));
+      ds.forEach(function (x) {
+        var on = x.getAttribute('data-kenh') === k;
+        x.setAttribute('aria-pressed', on ? 'true' : 'false');
+        x.setAttribute('style', kenhMaKieu(on));
+        x.textContent = kenhMaChu(x.getAttribute('data-kenh'), on);
+      });
+      dat(k);
+    };
+  });
+}
+function kenhMaLoi(kq) {
+  var k = kenhMaTen(kq && kq.kenh);
+  var khac = k === 'Zalo' ? 'WhatsApp' : 'Zalo';
+  return 'Chưa gửi được mã qua ' + k + '. ' + ((kq && kq.chi_tiet) ? kq.chi_tiet + '. ' : '') +
+    'Hỏi khách có dùng ' + k + ' không, hoặc chạm chip ' + khac + ' rồi bấm lại.';
+}
 /* ---------- 5. Home ----------
 
    PR B (vòng 2 kiểm giao diện, 22/11/2026): bấm Trang chủ từ màn nào cũng
@@ -16486,6 +16529,7 @@ async function scrDsView(name, can) {
      nhận cố ý không đọc số điểm từ nó. */
   var dsvTru = null;
   var dsvPhien = null;
+  var dsvKenh = 'zalo'; /* v767: kênh khách chọn nhận mã (kenhMaHtml). */
   var dsvDongHo = null;
 
   function dsvVeTruDiem() {
@@ -16510,6 +16554,7 @@ async function scrDsView(name, can) {
         'border:1.5px solid #e2e8f0">' +
         '<div style="font-size:12px;color:#475569;margin-bottom:7px">Khách trả bằng điểm? ' +
         'Đơn này dùng được tối đa <b>' + money(dsvTru.toi_da) + '</b> điểm.</div>' +
+        kenhMaHtml('dsv', dsvKenh) +
         '<div style="display:flex;gap:7px">' +
         '<input id="dsvDiemNhap" type="number" inputmode="numeric" min="1" max="' + dsvTru.toi_da + '" ' +
         'placeholder="Số điểm muốn dùng" style="flex:1;min-width:0;border:1.5px solid #cbd5e1;' +
@@ -16521,9 +16566,9 @@ async function scrDsView(name, can) {
     return '<div style="margin-top:9px;padding:10px 11px;border-radius:9px;background:#fffbeb;' +
       'border:1.5px solid #fde68a">' +
       '<div style="font-size:12px;color:#78350f;margin-bottom:7px">' +
-      'Đã gửi mã tới số đuôi <b>' + h(dsvPhien.duoi_so) + '</b> của khách. Dùng <b>' +
+      'Đã gửi mã qua ' + kenhMaTen(dsvPhien.kenh) + ' tới số đuôi <b>' + h(dsvPhien.duoi_so) + '</b> của khách. Dùng <b>' +
       money(dsvPhien.so_diem) + '</b> điểm, giảm <b>' + money(dsvPhien.so_tien) + ' đ</b>.' +
-      (dsvPhien.gia_lap ? ' <span style="color:#b45309">(chạy thử, chưa gửi Zalo thật)</span>' : '') +
+      (dsvPhien.gia_lap ? ' <span style="color:#b45309">(chạy thử, chưa gửi tin thật)</span>' : '') +
       '</div>' +
       '<div style="display:flex;gap:7px;align-items:center">' +
       '<input id="dsvMaNhap" type="tel" inputmode="numeric" maxlength="6" placeholder="Mã 6 số" ' +
@@ -16538,6 +16583,7 @@ async function scrDsView(name, can) {
   }
 
   function dsvGanTruDiem() {
+    kenhMaGan('dsv', function (k) { dsvKenh = k; });
     var oNhap = document.getElementById('dsvDiemNhap');
     if (oNhap) {
       /* Quy ra tiền ngay khi gõ: thu ngân đọc cho khách nghe số tiền chứ
@@ -16559,10 +16605,10 @@ async function scrDsView(name, can) {
         if (n <= 0) { toast('Nhập số điểm muốn dùng đã.'); oNhap.focus(); return; }
         busy(true);
         try {
-          var kq = await api('vagabond.diem_otp.xin_ma', { si_name: d.name, so_diem: n });
+          var kq = await api('vagabond.diem_otp.xin_ma', { si_name: d.name, so_diem: n, kenh: kenhMaChuan(dsvKenh) });
           busy(false);
-          if (!kq || !kq.ok) { toast('Chưa gửi được mã cho khách. ' + ((kq && kq.chi_tiet) || ''), 4000); return; }
-          dsvPhien = { duoi_so: kq.duoi_so, so_diem: kq.so_diem, so_tien: kq.so_tien,
+          if (!kq || !kq.ok) { toast(kenhMaLoi(kq || {kenh: dsvKenh}), 6000); return; }
+          dsvPhien = { duoi_so: kq.duoi_so, so_diem: kq.so_diem, so_tien: kq.so_tien, kenh: kq.kenh,
                        gia_lap: kq.gia_lap, het_luc: Date.now() + kq.song_giay * 1000 };
           veKhachNo();
         } catch (e) { busy(false); }
@@ -28568,7 +28614,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '765';
+var APPVER = '767';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -31964,7 +32010,7 @@ function posVeTruDiem() {
   }
   if (posDon.diemPhien) {
     return '<div style="margin-top:10px;background:#fffbeb;border:1.5px solid #fde68a;border-radius:10px;padding:10px 12px">' +
-      '<div style="font-size:13px;color:#92400e"><b>Đã gửi mã tới số ****' + h(posDon.diemPhien.duoi_so || '') + '</b>' +
+      '<div style="font-size:13px;color:#92400e"><b>Đã gửi mã qua ' + kenhMaTen(posDon.diemPhien.kenh) + ' tới số ****' + h(posDon.diemPhien.duoi_so || '') + '</b>' +
       (posDon.diemPhien.gia_lap ? ' <span style="color:#b45309">(chế độ giả lập, mã nằm trong Error Log)</span>' : '') +
       '<div style="font-size:12px;margin-top:2px">Trừ ' + money(posDon.diemPhien.so_diem) + ' điểm, giảm ' +
       money(posDon.diemPhien.so_tien) + ' đ. Nhờ khách đọc mã 6 số. <span id="posDiemDem"></span></div></div>' +
@@ -31990,6 +32036,7 @@ function posVeTruDiem() {
       ? ' vì khách chỉ còn ngần ấy điểm (trần theo bill là ' + money(tt.tran_theo_bill) + ' điểm).'
       : ', bằng ' + money(tt.tran_pt) + '% giá trị bill.') +
     ' 1 điểm = ' + money(tt.quy_doi) + ' đ.</div>' +
+    kenhMaHtml('pos', posDon.diemKenh) +
     '<div style="display:flex;gap:8px">' +
     '<input class="tin" id="posDiemNhap" placeholder="Số điểm khách muốn dùng" inputmode="numeric" value="' +
     h(posDon.diemNhap || '') + '" style="flex:1;margin:0">' +
@@ -32017,6 +32064,7 @@ function posGanTruDiem(goiLai) {
     goiLai();
   };
 
+  kenhMaGan('pos', function (k) { posDon.diemKenh = k; });
   var nXin = document.getElementById('posDiemXin');
   if (nXin) nXin.onclick = async function () {
     var so = parseInt(String(posDon.diemNhap || '').replace(/[^0-9]/g, ''), 10) || 0;
@@ -32039,10 +32087,11 @@ function posGanTruDiem(goiLai) {
         quay: (posQuay && posQuay.ma) || '',
         nguon: posNguonThuc(),
         sdt: posDon.sdt || '',
-        ngay: today()
+        ngay: today(),
+        kenh: kenhMaChuan(posDon.diemKenh)
       });
       busy(false);
-      if (!kq || !kq.ok) return toast('Không gửi được mã cho khách: ' + ((kq && kq.chi_tiet) || 'Vui lòng thử lại'), 5000);
+      if (!kq || !kq.ok) return toast(kenhMaLoi(kq || {kenh: posDon.diemKenh}), 6000);
       posDon.diemPhien = kq;
       posDon.diemHan = Date.now() + (kq.song_giay || 180) * 1000;
       goiLai();

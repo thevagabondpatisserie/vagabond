@@ -6671,7 +6671,7 @@
   "tv7_buoc_ma": {
     "ten": "Quà QR: tên bước 2",
     "nhom": "thanh_vien",
-    "mac_dinh": "Mã Zalo",
+    "mac_dinh": "Mã xác thực",
     "nhieu_dong": true
   },
   "tv7_buoc_hs": {
@@ -6969,7 +6969,7 @@
     "nhieu_dong": false
   },
   "tv653_da_gui_wa": {
-    "ten": "Mã xác thực đã gửi qua WhatsApp (khi Zalo không gửi được)",
+    "ten": "Thành viên: mã xác thực đã gửi qua WhatsApp",
     "nhom": "thanh_vien",
     "mac_dinh": "Mã đã gửi qua WhatsApp tới số {so}. Mã có hiệu lực 5 phút.",
     "nhieu_dong": false
@@ -10041,5 +10041,29 @@
     "ten": "Form đặt bánh: Gửi đơn",
     "mac_dinh": "Gửi đơn",
     "nhom": "Form đặt bánh"
+  },
+  "tv767_nut_zalo": {
+    "ten": "Nút nhận mã qua Zalo (thành viên, đặt bánh, gọi món tại bàn, khách sỉ)",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Nhận mã qua Zalo",
+    "nhieu_dong": false
+  },
+  "tv767_nut_wa": {
+    "ten": "Nút nhận mã qua WhatsApp (thành viên, đặt bánh, gọi món tại bàn, khách sỉ)",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Nhận mã qua WhatsApp",
+    "nhieu_dong": false
+  },
+  "tv767_loi_zalo": {
+    "ten": "Lỗi: chưa gửi được mã qua Zalo",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Chưa gửi được mã qua Zalo. Bấm Nhận mã qua WhatsApp để nhận bằng cách khác.",
+    "nhieu_dong": false
+  },
+  "tv767_loi_wa": {
+    "ten": "Lỗi: chưa gửi được mã qua WhatsApp",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Chưa gửi được mã qua WhatsApp. Kiểm tra số có dùng WhatsApp, hoặc bấm Nhận mã qua Zalo.",
+    "nhieu_dong": false
   }
 }

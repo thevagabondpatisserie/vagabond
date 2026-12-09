@@ -1016,6 +1016,7 @@ async function scrDsView(name, can) {
      nhận cố ý không đọc số điểm từ nó. */
   var dsvTru = null;
   var dsvPhien = null;
+  var dsvKenh = 'zalo'; /* v767: kênh khách chọn nhận mã (kenhMaHtml). */
   var dsvDongHo = null;
 
   function dsvVeTruDiem() {
@@ -1040,6 +1041,7 @@ async function scrDsView(name, can) {
         'border:1.5px solid #e2e8f0">' +
         '<div style="font-size:12px;color:#475569;margin-bottom:7px">Khách trả bằng điểm? ' +
         'Đơn này dùng được tối đa <b>' + money(dsvTru.toi_da) + '</b> điểm.</div>' +
+        kenhMaHtml('dsv', dsvKenh) +
         '<div style="display:flex;gap:7px">' +
         '<input id="dsvDiemNhap" type="number" inputmode="numeric" min="1" max="' + dsvTru.toi_da + '" ' +
         'placeholder="Số điểm muốn dùng" style="flex:1;min-width:0;border:1.5px solid #cbd5e1;' +
@@ -1051,9 +1053,9 @@ async function scrDsView(name, can) {
     return '<div style="margin-top:9px;padding:10px 11px;border-radius:9px;background:#fffbeb;' +
       'border:1.5px solid #fde68a">' +
       '<div style="font-size:12px;color:#78350f;margin-bottom:7px">' +
-      'Đã gửi mã tới số đuôi <b>' + h(dsvPhien.duoi_so) + '</b> của khách. Dùng <b>' +
+      'Đã gửi mã qua ' + kenhMaTen(dsvPhien.kenh) + ' tới số đuôi <b>' + h(dsvPhien.duoi_so) + '</b> của khách. Dùng <b>' +
       money(dsvPhien.so_diem) + '</b> điểm, giảm <b>' + money(dsvPhien.so_tien) + ' đ</b>.' +
-      (dsvPhien.gia_lap ? ' <span style="color:#b45309">(chạy thử, chưa gửi Zalo thật)</span>' : '') +
+      (dsvPhien.gia_lap ? ' <span style="color:#b45309">(chạy thử, chưa gửi tin thật)</span>' : '') +
       '</div>' +
       '<div style="display:flex;gap:7px;align-items:center">' +
       '<input id="dsvMaNhap" type="tel" inputmode="numeric" maxlength="6" placeholder="Mã 6 số" ' +
@@ -1068,6 +1070,7 @@ async function scrDsView(name, can) {
   }
 
   function dsvGanTruDiem() {
+    kenhMaGan('dsv', function (k) { dsvKenh = k; });
     var oNhap = document.getElementById('dsvDiemNhap');
     if (oNhap) {
       /* Quy ra tiền ngay khi gõ: thu ngân đọc cho khách nghe số tiền chứ
@@ -1089,10 +1092,10 @@ async function scrDsView(name, can) {
         if (n <= 0) { toast('Nhập số điểm muốn dùng đã.'); oNhap.focus(); return; }
         busy(true);
         try {
-          var kq = await api('vagabond.diem_otp.xin_ma', { si_name: d.name, so_diem: n });
+          var kq = await api('vagabond.diem_otp.xin_ma', { si_name: d.name, so_diem: n, kenh: kenhMaChuan(dsvKenh) });
           busy(false);
-          if (!kq || !kq.ok) { toast('Chưa gửi được mã cho khách. ' + ((kq && kq.chi_tiet) || ''), 4000); return; }
-          dsvPhien = { duoi_so: kq.duoi_so, so_diem: kq.so_diem, so_tien: kq.so_tien,
+          if (!kq || !kq.ok) { toast(kenhMaLoi(kq || {kenh: dsvKenh}), 6000); return; }
+          dsvPhien = { duoi_so: kq.duoi_so, so_diem: kq.so_diem, so_tien: kq.so_tien, kenh: kq.kenh,
                        gia_lap: kq.gia_lap, het_luc: Date.now() + kq.song_giay * 1000 };
           veKhachNo();
         } catch (e) { busy(false); }

@@ -1727,6 +1727,10 @@ tv731_don_rong
 tv731_tai_tiem
 tv731_them_loi
 tv731_xem_them
+tv767_loi_wa
+tv767_loi_zalo
+tv767_nut_wa
+tv767_nut_zalo
 tv7_buoc_hs
 tv7_buoc_ma
 tv7_buoc_sdt

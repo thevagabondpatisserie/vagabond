@@ -30,10 +30,11 @@ export const LUONG = [['duoi_50', 'bsi_luong_1', 'Dưới 50 cái'], ['50_200', 
 export const SI = reactive({
   man: 'cho',            /* cho | ngoai | dat | tai_khoan | xong */
   otp: 1,
+  kenhMa: {zalo: 1, whatsapp: 1}, /* v767: kênh nhận mã đang mở (banh_si.san_sang). */
   dk: {ten_quan: '', mst: '', sdt: '', loai_hinh: '', luong: '', ghi_chu: '', gui: false, xong: '', loi: '', maLan: ''},
   /* v722: thẻ đang mở ở trang ngoài: 'dk' Đăng ký nhận bảng giá (mặc định), 'dn' Đã có tài khoản. */
   the: 'dk',
-  dn: {sdt: '', ma: '', buoc: 'sdt', gui: false, loi: '', song: 0},
+  dn: {sdt: '', ma: '', buoc: 'sdt', gui: false, loi: '', song: 0, kenh: 'zalo'},
   toi: null,
   ngay: '', sl: {}, ghiChu: '', dangGui: false, loi: '', maLan: '', bao: '',
   kq: null, trangThai: '', lanHoi: 0, henHoi: null,
@@ -77,7 +78,7 @@ function docLoi(kq) {
 }
 
 export async function khoiDong() {
-  try { const s = await MT.doc('vagabond.banh_si.san_sang'); SI.otp = s && s.otp ? 1 : 0; } catch (e) { SI.otp = 1; }
+  try { const s = await MT.doc('vagabond.banh_si.san_sang'); SI.otp = s && s.otp ? 1 : 0; if (s && s.kenh_ma) SI.kenhMa = {zalo: s.kenh_ma.zalo ? 1 : 0, whatsapp: s.kenh_ma.whatsapp ? 1 : 0}; } catch (e) { SI.otp = 1; }
   await napToi();
 }
 
@@ -207,16 +208,23 @@ const LY_DO = {
   sai_qua_nhieu: ['bsi_dn_sai_nhieu', 'Gõ sai quá nhiều lần. Bấm gửi lại mã mới.'],
   chua_mo: ['bsi_dn_tat', 'Đăng nhập bằng Zalo đang tạm tắt. Nhắn Zalo cho Sales để đặt hàng.']
 };
+/* v767: gửi hỏng thì mời khách bấm nút kênh còn lại, không tự gửi kênh kia. */
+function cauKenhLoi(k) {
+  return k === 'whatsapp' ? t('tv767_loi_wa', 'Chưa gửi được mã qua WhatsApp. Kiểm tra số có dùng WhatsApp, hoặc bấm Nhận mã qua Zalo.')
+    : t('tv767_loi_zalo', 'Chưa gửi được mã qua Zalo. Bấm Nhận mã qua WhatsApp để nhận bằng cách khác.');
+}
 function cauLyDo(ly) { const x = LY_DO[ly]; return x ? t(x[0], x[1]) : t('bsi_dn_loi', 'Chưa đăng nhập được. Thử lại sau ít phút.'); }
 
-export async function guiMa() {
+export async function guiMa(kenh) {
   const d = SI.dn;
   if (d.gui) return;
+  d.kenh = kenh === 'whatsapp' ? 'whatsapp' : 'zalo';
   if (!chuanSdt(d.sdt)) { d.loi = t('bsi_dk_loi_sdt', 'Điền số điện thoại di động có Zalo.'); return; }
   d.gui = true; d.loi = '';
   try {
-    const r = await MT.ghi('vagabond.banh_si.gui_ma', {sdt: d.sdt.trim()});
-    if (r && r.ok) { d.buoc = 'ma'; d.song = r.song_giay || 300; } else d.loi = cauLyDo(r && r.ly_do);
+    const r = await MT.ghi('vagabond.banh_si.gui_ma', {sdt: d.sdt.trim(), kenh: d.kenh});
+    if (r && r.ok) { d.buoc = 'ma'; d.song = r.song_giay || 300; }
+    else d.loi = r && r.ly_do === 'khong_gui_duoc' ? cauKenhLoi(r.kenh || d.kenh) : cauLyDo(r && r.ly_do);
   } catch (e) { d.loi = cauLyDo(''); }
   finally { d.gui = false; }
 }

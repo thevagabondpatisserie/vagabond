@@ -62,12 +62,17 @@ function veDangNhap() {
   if (!SI.otp) return h('div', {class: 'si-dn', id: 'siDangNhap'}, [h('p', {class: 'si-goi-y'}, t('bsi_dn_tat', 'Đăng nhập bằng Zalo đang tạm tắt. Nhắn Zalo cho Sales để đặt hàng.'))]);
   return h('div', {class: 'si-dn', id: 'siDangNhap'}, [
     d.buoc === 'sdt'
-      ? h('form', {onSubmit: e => { e.preventDefault(); guiMa(); }}, [
+      ? h('form', {onSubmit: e => { e.preventDefault(); guiMa(SI.kenhMa.zalo ? 'zalo' : 'whatsapp'); }}, [
         oKhung(t('bsi_dn_sdt', 'Số Zalo đã đăng ký'), h('input', {type: 'tel', inputmode: 'tel', autocomplete: 'tel', name: 'si_dn_sdt', value: d.sdt,
           placeholder: t('bsi_dk_sdt_vd', '09xx xxx xxx'), onInput: e => { d.sdt = e.target.value; d.loi = ''; }}), {zalo: true}),
         h('p', {class: 'si-goi-y'}, t('bsi_dn_chu', 'Chỉ số đã được Sales mở đặt sỉ mới nhận mã. Không cần mật khẩu.')),
-        h('button', {class: 'si-btn', type: 'submit', disabled: d.gui, 'data-si-gui-ma': '1'}, [h('img', {src: ZALO_ANH, alt: '', width: 26, height: 26}),
-          h('span', null, d.gui ? t('bsi_dang_gui', 'Đang gửi...') : t('bsi_dn_gui_ma', 'Gửi mã qua Zalo'))])])
+        /* v767: hai nút cạnh nhau, khách chọn nhận mã qua Zalo hay WhatsApp. */
+        h('div', {class: 'si-hai-nut-ma'}, [
+          SI.kenhMa.zalo ? h('button', {class: 'si-btn', type: 'submit', disabled: d.gui, 'data-si-gui-ma': 'zalo', onClick: e => { e.preventDefault(); guiMa('zalo'); }},
+            [h('img', {src: ZALO_ANH, alt: '', width: 26, height: 26}),
+              h('span', null, d.gui && d.kenh === 'zalo' ? t('bsi_dang_gui', 'Đang gửi...') : t('tv767_nut_zalo', 'Nhận mã qua Zalo'))]) : null,
+          SI.kenhMa.whatsapp ? h('button', {class: 'si-btn', type: 'button', disabled: d.gui, 'data-si-gui-ma': 'whatsapp', onClick: () => guiMa('whatsapp')},
+            h('span', null, d.gui && d.kenh === 'whatsapp' ? t('bsi_dang_gui', 'Đang gửi...') : t('tv767_nut_wa', 'Nhận mã qua WhatsApp'))) : null])])
       : h('form', {onSubmit: e => { e.preventDefault(); xacThuc(); }}, [
         oKhung(t('bsi_dn_ma', 'Mã xác thực 6 số'), h('input', {inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 6, name: 'si_dn_ma', value: d.ma,
           onInput: e => { d.ma = e.target.value; d.loi = ''; }})),

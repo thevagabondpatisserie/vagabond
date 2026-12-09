@@ -13,7 +13,7 @@ import * as T from '../kho/thuan.js';
 import {CONFIG, SLOTS, cakesGoc, NUMS, ADDONS, MAU_BANH_HEX, PICKUPS_GOC, LY_DO, TEN_DIEM, NHAN_MAC_DINH,
   THE_XUAT_HOA_DON, THE_BANH_TANG, DAYS, PAYS, THIEP_EP_KIM, GHI_CHU_NHANH, THE_VIET_THIEP, kemCho} from './du-lieu.js';
 import {thuong, dam, mau, lienKet, cauCoSo, noi} from './chu-giau.js';
-import {taoGoiBan, cauDn} from './kho-goi-ban.js';
+import {taoGoiBan, cauDn, cauKenhLoi, kenhMa} from './kho-goi-ban.js';
 import * as D from './dbt-thuan.js';
 import {monBay, thanhMienPhi} from './goi-y-mua.js';
 
@@ -55,7 +55,7 @@ export function taoKho(moiTruong) {
       ship: null, shipTrangThai: null, shipKm: null, payBao: false, phuong: '', phTim: '', phMo: false, nonce: '', daBaoDat: '', addrList: [], addrSel: -1, pickedLoc: null, nnSo: null,
       ngoaiVung: false, uuMa: '', uu: null, uuDangHoi: null,
       /* v645 ưu đãi đơn đầu tiên trên web: bước xác thực số qua Zalo. */
-      dd: {buoc: 'nut', ma: '', loi: '', bao: '', dangGui: false, lan: 0, cho: 0, daXac: '', xacSo: ''}, uuTv: null,
+      dd: {buoc: 'nut', ma: '', loi: '', bao: '', dangGui: false, lan: 0, cho: 0, daXac: '', xacSo: '', kenh: 'zalo'}, uuTv: null,
       /* v652: khách bấm Dùng điểm thành viên (máy chủ quyết số điểm, diem_web). */
       dungDiem: false,
       /* v681: mã các viên Ghi chú chọn nhanh đang chọn và giờ trễ nhất (HH:MM). */
@@ -868,20 +868,25 @@ export function taoKho(moiTruong) {
      câu nhắc "nhờ thu ngân": khách web không đứng ở quầy. */
   const cauLoiDd = ly => (ly === 'khong_gui_duoc' || ly === 'chua_mo'
     ? t('dat_banh_dd_khong_gui', 'Chưa gửi được mã qua Zalo. Quý khách thử lại sau ít phút.') : cauDn(ly, t));
-  async function guiMaDonDau() {
+  async function guiMaDonDau(kenh) {
     const c = S.CO.dd;
     const so = sdtUuDai();
     if (c.dangGui || !so) return null;
+    /* v767: khách chọn kênh; nút Gửi lại mã dùng lại kênh đã chọn. */
+    c.kenh = kenhMa(kenh === undefined ? c.kenh : kenh);
     c.dangGui = true; c.loi = ''; c.bao = '';
     let m = null;
-    try { m = await ghi('vagabond.thanh_vien.gui_ma', {sdt: so}); } catch (e) { m = null; }
+    try { m = await ghi('vagabond.thanh_vien.gui_ma', {sdt: so, kenh: c.kenh}); } catch (e) { m = null; }
     c.dangGui = false;
     /* v682 (BẢN 2 mục 2.2): khách đã đổi số trong lúc chờ thì bỏ qua phản hồi của số cũ. */
     if (sdtUuDai() !== so) return null;
-    if (!m || !m.ok) { c.loi = cauLoiDd(m && m.ly_do) || t('dat_banh_dd_chua_gui', 'Chưa gửi được mã. Quý khách thử lại sau.'); return m; }
+    if (!m || !m.ok) {
+      c.loi = (m && m.ly_do === 'khong_gui_duoc' ? cauKenhLoi(m.kenh || c.kenh, t) : cauLoiDd(m && m.ly_do)) || t('dat_banh_dd_chua_gui', 'Chưa gửi được mã. Quý khách thử lại sau.');
+      return m;
+    }
     c.buoc = 'ma'; c.ma = '';
     batDemNguoc();
-    /* v653: Zalo hỏng thì mã đi WhatsApp; câu báo nói đúng kênh. */
+    /* v767: câu báo nói đúng kênh khách đã chọn. */
     c.bao = m.kenh === 'whatsapp' ? t('tv653_da_gui_wa', 'Mã đã gửi qua WhatsApp tới số {so}. Mã có hiệu lực 5 phút.', {so: m.so || ''}) : t('dat_banh_dd_da_gui', 'Đã gửi mã qua Zalo.');
     return m;
   }

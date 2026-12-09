@@ -2119,7 +2119,7 @@ function posVeTruDiem() {
   }
   if (posDon.diemPhien) {
     return '<div style="margin-top:10px;background:#fffbeb;border:1.5px solid #fde68a;border-radius:10px;padding:10px 12px">' +
-      '<div style="font-size:13px;color:#92400e"><b>Đã gửi mã tới số ****' + h(posDon.diemPhien.duoi_so || '') + '</b>' +
+      '<div style="font-size:13px;color:#92400e"><b>Đã gửi mã qua ' + kenhMaTen(posDon.diemPhien.kenh) + ' tới số ****' + h(posDon.diemPhien.duoi_so || '') + '</b>' +
       (posDon.diemPhien.gia_lap ? ' <span style="color:#b45309">(chế độ giả lập, mã nằm trong Error Log)</span>' : '') +
       '<div style="font-size:12px;margin-top:2px">Trừ ' + money(posDon.diemPhien.so_diem) + ' điểm, giảm ' +
       money(posDon.diemPhien.so_tien) + ' đ. Nhờ khách đọc mã 6 số. <span id="posDiemDem"></span></div></div>' +
@@ -2145,6 +2145,7 @@ function posVeTruDiem() {
       ? ' vì khách chỉ còn ngần ấy điểm (trần theo bill là ' + money(tt.tran_theo_bill) + ' điểm).'
       : ', bằng ' + money(tt.tran_pt) + '% giá trị bill.') +
     ' 1 điểm = ' + money(tt.quy_doi) + ' đ.</div>' +
+    kenhMaHtml('pos', posDon.diemKenh) +
     '<div style="display:flex;gap:8px">' +
     '<input class="tin" id="posDiemNhap" placeholder="Số điểm khách muốn dùng" inputmode="numeric" value="' +
     h(posDon.diemNhap || '') + '" style="flex:1;margin:0">' +
@@ -2172,6 +2173,7 @@ function posGanTruDiem(goiLai) {
     goiLai();
   };
 
+  kenhMaGan('pos', function (k) { posDon.diemKenh = k; });
   var nXin = document.getElementById('posDiemXin');
   if (nXin) nXin.onclick = async function () {
     var so = parseInt(String(posDon.diemNhap || '').replace(/[^0-9]/g, ''), 10) || 0;
@@ -2194,10 +2196,11 @@ function posGanTruDiem(goiLai) {
         quay: (posQuay && posQuay.ma) || '',
         nguon: posNguonThuc(),
         sdt: posDon.sdt || '',
-        ngay: today()
+        ngay: today(),
+        kenh: kenhMaChuan(posDon.diemKenh)
       });
       busy(false);
-      if (!kq || !kq.ok) return toast('Không gửi được mã cho khách: ' + ((kq && kq.chi_tiet) || 'Vui lòng thử lại'), 5000);
+      if (!kq || !kq.ok) return toast(kenhMaLoi(kq || {kenh: posDon.diemKenh}), 6000);
       posDon.diemPhien = kq;
       posDon.diemHan = Date.now() + (kq.song_giay || 180) * 1000;
       goiLai();

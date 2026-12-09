@@ -334,7 +334,11 @@ def _tien_do(khach):
 
 @frappe.whitelist(allow_guest=True)
 def san_sang():
-	ra = {'otp':bool(cfg().get('zns_template_otp')), 'qua':{'mo':0, 'uu_dai':''}}
+	# v767: khách chọn nhận mã qua Zalo hay WhatsApp; màn hiện nút theo kenh_mo.
+	from vagabond import kenh_khach
+
+	mo = kenh_khach.kenh_mo(cfg())
+	ra = {'otp':bool(mo['zalo'] or mo['whatsapp']), 'kenh_ma':mo, 'qua':{'mo':0, 'uu_dai':''}}
 	# v621: trang quà ở quầy và bảng in cần giá trị quà trước khi khách đăng
 	# nhập. Chỉ đọc chương trình; lỗi đọc không được làm hỏng trang đăng nhập.
 	try:
@@ -359,12 +363,16 @@ def san_sang():
 
 @frappe.whitelist(allow_guest=True, methods=['POST'])
 @rate_limit(limit=12, seconds=600)
-def gui_ma(sdt):
-	if not cfg().get('zns_template_otp'):
-		return {'ok':0, 'ly_do':'chua_mo'}
-	r = _dn().gui_ma(sdt)
+def gui_ma(sdt, kenh=None):
+	# v767: khách chọn kênh; kênh đó chưa mở thì báo chưa mở, không gửi kênh khác.
+	from vagabond import kenh_khach
+
+	k = kenh_khach.chuan_kenh(kenh)
+	if not kenh_khach.kenh_mo(cfg())[k]:
+		return {'ok':0, 'ly_do':'chua_mo', 'kenh':k}
+	r = _dn().gui_ma(sdt, k)
 	# v653: kênh đã gửi (zalo, whatsapp) để màn nói đúng kênh.
-	return {'ok':r.get('ok',0), 'ly_do':r.get('ly_do',''), 'song_giay':r.get('song_giay',0), 'kenh':r.get('kenh',''), 'so':r.get('so','')}
+	return {'ok':r.get('ok',0), 'ly_do':r.get('ly_do',''), 'song_giay':r.get('song_giay',0), 'kenh':r.get('kenh') or k, 'so':r.get('so','')}
 
 
 @frappe.whitelist(allow_guest=True, methods=['POST'])

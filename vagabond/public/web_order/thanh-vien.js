@@ -744,7 +744,11 @@
   }
 
   /* ---------- nối sự kiện ---------- */
-  tim('gui-ma').onsubmit=async e=>{e.preventDefault();tim('nut-gui').disabled=true;try{const so=tim('sdt').value;const d=await api('gui_ma',{sdt:so});if(!d.ok)throw new Error(lyDo[d.ly_do]||(chuWeb("thanh_vien_f23771e85", "Chưa gửi được mã. Thử lại sau.")));soDaGui=so;an(tim('xac-thuc'),false);an(tim('buoc-2'),false);if(tim('buoc-2'))tim('buoc-2').className='on';tim('ma').focus();bao(d.kenh==="whatsapp"?C("tv653_da_gui_wa","Mã đã gửi qua WhatsApp tới số {so}. Mã có hiệu lực 5 phút.",{so:d.so||""}):(chuWeb("thanh_vien_593248be0", "Đã gửi mã qua Zalo. Mã có hiệu lực 5 phút.")));}catch(e){bao(e.message,true);}finally{tim('nut-gui').disabled=false;}};
+  /* v767 (anh Việt 09/12/2026): hai nút cạnh nhau, khách chọn nhận mã qua Zalo
+     hay WhatsApp; máy gửi đúng kênh đã chọn, không tự rơi sang kênh kia. */
+  const nutMa=()=>[tim('nut-gui'),tim('nut-gui-wa')].filter(Boolean);
+  const loiKenh=k=>k==="whatsapp"?chuWeb("tv767_loi_wa","Chưa gửi được mã qua WhatsApp. Kiểm tra số có dùng WhatsApp, hoặc bấm Nhận mã qua Zalo."):chuWeb("tv767_loi_zalo","Chưa gửi được mã qua Zalo. Bấm Nhận mã qua WhatsApp để nhận bằng cách khác.");
+  tim('gui-ma').onsubmit=async e=>{e.preventDefault();const kenh=(e.submitter&&e.submitter.dataset&&e.submitter.dataset.kenh)==="whatsapp"?"whatsapp":"zalo";nutMa().forEach(n=>n.disabled=true);try{const so=tim('sdt').value;const d=await api('gui_ma',{sdt:so,kenh});if(!d.ok)throw new Error(d.ly_do==="khong_gui_duoc"?loiKenh(d.kenh||kenh):(lyDo[d.ly_do]||(chuWeb("thanh_vien_f23771e85", "Chưa gửi được mã. Thử lại sau."))));soDaGui=so;an(tim('xac-thuc'),false);an(tim('buoc-2'),false);if(tim('buoc-2'))tim('buoc-2').className='on';tim('ma').focus();bao(d.kenh==="whatsapp"?C("tv653_da_gui_wa","Mã đã gửi qua WhatsApp tới số {so}. Mã có hiệu lực 5 phút.",{so:d.so||""}):(chuWeb("thanh_vien_593248be0", "Đã gửi mã qua Zalo. Mã có hiệu lực 5 phút.")));}catch(e){bao(e.message,true);}finally{nutMa().forEach(n=>n.disabled=false);}};
   tim('xac-thuc').onsubmit=async e=>{e.preventDefault();tim('nut-xac-thuc').disabled=true;try{const d=await api('xac_thuc',{sdt:soDaGui,ma:tim('ma').value});if(!d.ok)throw new Error(lyDo[d.ly_do]||(chuWeb("thanh_vien_b345af644", "Không xác thực được. Gửi mã mới.")));tim('ma').value='';await hoSo();}catch(e){bao(e.message,true);}finally{tim('nut-xac-thuc').disabled=false;}};
   /* Đủ 6 số là tự gửi, không phải bấm nút. */
   tim('ma').oninput = () => { const o = tim('ma'); o.value = String(o.value || '').replace(/\D/g, '').slice(0, 6); if (o.value.length === 6 && !tim('nut-xac-thuc').disabled) tim('xac-thuc').onsubmit({ preventDefault() {} }); };
@@ -792,7 +796,11 @@
     if (quayBang) { veBang(sanSang); return; }
     if (sanSang.qua && sanSang.qua.uu_dai) tim('qua-gia').textContent = soQua(sanSang.qua.uu_dai);
     if (!await hoSo()) {
-      if (!sanSang.otp) { tim('nut-gui').disabled = true; bao(lyDo.chua_mo); }
+      if (!sanSang.otp) { nutMa().forEach(n => n.disabled = true); bao(lyDo.chua_mo); }
+      /* v767: kênh nào chưa mở thì ẩn nút kênh đó. Máy cũ chưa trả kenh_ma thì giữ cả hai. */
+      const mo = sanSang.kenh_ma || {};
+      if (mo.zalo === 0 && tim('nut-gui')) an(tim('nut-gui'), true);
+      if (mo.whatsapp === 0 && tim('nut-gui-wa')) an(tim('nut-gui-wa'), true);
       /* v658: trang đăng nhập Club đã có câu mời riêng (khối CLUB), dòng trạng thái để trống tới khi có việc cần báo. */
       else bao(quayQua ? C('tv6_qua_bat_dau', 'Nhập số điện thoại có Zalo để nhận quà.') : '');
     }

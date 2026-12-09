@@ -383,3 +383,9 @@ body.tv-club:not(.tv-sang) #nut-gui,body.tv-club:not(.tv-sang) #nut-xac-thuc{min
 
 /* v731: nút xem đơn cũ hơn ở cuối lịch sử đơn. */
 .don-xem-them{margin-top:20px;width:100%;min-height:48px}
+
+/* v767: hai nút nhận mã (Zalo, WhatsApp), khách chọn một. Nút trang này có
+   mũi tên tròn bên phải nên xếp chồng, mỗi nút đủ một dòng chữ trên máy 390 px. */
+.tv .hai-nut-ma{display:grid;grid-template-columns:1fr;gap:10px;margin-top:18px}
+.tv .hai-nut-ma button{width:100%}
+.tv .hai-nut-ma button[hidden]{display:none}

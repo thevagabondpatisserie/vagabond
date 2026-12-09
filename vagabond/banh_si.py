@@ -687,23 +687,30 @@ def san_sang():
 	"""Trang hỏi có gửi mã OTP được không (chưa khai mẫu ZNS thì ẩn đăng nhập)."""
 	from vagabond.lib import cfg
 
-	return {"otp": 1 if cfg().get("zns_template_otp") else 0, "so_ngay": SO_NGAY_GIAO}
+	from vagabond import kenh_khach
+
+	mo = kenh_khach.kenh_mo(cfg())
+	# v767: khách sỉ chọn nhận mã qua Zalo hay WhatsApp.
+	return {"otp": 1 if (mo["zalo"] or mo["whatsapp"]) else 0, "kenh_ma": mo, "so_ngay": SO_NGAY_GIAO}
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 @rate_limit(limit=12, seconds=600)
-def gui_ma(sdt):
-	"""Gửi mã OTP CHỈ cho số đã được Sales mở đặt sỉ: số lạ không tốn tin ZNS."""
+def gui_ma(sdt, kenh=None):
+	"""Gửi mã OTP CHỈ cho số đã được Sales mở đặt sỉ: số lạ không tốn tin.
+	v767: gửi qua kênh khách chọn (Zalo mặc định, hoặc WhatsApp)."""
+	from vagabond import kenh_khach
 	from vagabond.lib import cfg
 
-	if not cfg().get("zns_template_otp"):
-		return {"ok": 0, "ly_do": "chua_mo"}
+	k = kenh_khach.chuan_kenh(kenh)
+	if not kenh_khach.kenh_mo(cfg())[k]:
+		return {"ok": 0, "ly_do": "chua_mo", "kenh": k}
 	kh, ly = _khach_cua_sdt(chuan_sdt(sdt))
 	if not kh:
 		return {"ok": 0, "ly_do": ly}
-	r = _dn().gui_ma(sdt)
+	r = _dn().gui_ma(sdt, k)
 	# v653: kênh đã gửi (zalo, whatsapp) để màn nói đúng kênh.
-	return {"ok": r.get("ok", 0), "ly_do": r.get("ly_do", ""), "song_giay": r.get("song_giay", 0), "kenh": r.get("kenh", ""), "so": r.get("so", "")}
+	return {"ok": r.get("ok", 0), "ly_do": r.get("ly_do", ""), "song_giay": r.get("song_giay", 0), "kenh": r.get("kenh") or k, "so": r.get("so", "")}
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])

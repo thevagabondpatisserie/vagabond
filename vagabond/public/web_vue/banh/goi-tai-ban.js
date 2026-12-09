@@ -283,7 +283,10 @@ export const MAU_GOI_BAN_NOI = `
       </div>
       <footer class="gb-day gb-day-doc">
         <p class="gb-loi" id="gbUdLoi" role="status" v-if="G.ud.loi">{{ G.ud.loi }}</p>
-        <button v-if="G.ud.buoc==='sdt'" type="button" class="gb-cta" id="gbUdGuiMa" :disabled="G.ud.dangGui" @click="gb.guiMaUd()">{{ G.ud.dangGui ? t('goi_ban_dang_gui','Đang gửi...') : t('goi_ban_ud_gui_ma','Gửi mã qua Zalo') }}</button>
+        <div v-if="G.ud.buoc==='sdt'" class="gb-hai-nut-ma">
+          <button type="button" class="gb-cta" id="gbUdGuiMa" :disabled="G.ud.dangGui" @click="gb.guiMaUd('zalo')">{{ (G.ud.dangGui ? G.ud.kenh : '') === 'zalo' ? t('goi_ban_dang_gui','Đang gửi...') : t('tv767_nut_zalo','Nhận mã qua Zalo') }}</button>
+          <button type="button" class="gb-cta" id="gbUdGuiMaWa" :disabled="G.ud.dangGui" @click="gb.guiMaUd('whatsapp')">{{ (G.ud.dangGui ? G.ud.kenh : '') === 'whatsapp' ? t('goi_ban_dang_gui','Đang gửi...') : t('tv767_nut_wa','Nhận mã qua WhatsApp') }}</button>
+        </div>
         <button v-else-if="G.ud.buoc==='ma'" type="button" class="gb-cta" id="gbUdXacMinh" :disabled="G.ud.dangGui" @click="gb.xacThucUd()">{{ G.ud.dangGui ? t('goi_ban_dang_gui','Đang gửi...') : t('goi_ban_ud_xac_minh','Xác minh') }}</button>
         <button v-else type="button" class="gb-cta" id="gbUdDung" :disabled="!udDungDuoc" @click="gb.dungUd()">{{ G.ud.dangGui ? t('goi_ban_dang_gui','Đang gửi...') : t('goi_ban_ud_dung','Dùng ưu đãi này') }}</button>
       </footer>
