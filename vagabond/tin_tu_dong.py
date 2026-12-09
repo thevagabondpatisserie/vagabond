@@ -1,0 +1,353 @@
+# -*- coding: utf-8 -*-
+"""v757 Tin tự động gửi khách trong Chat tư vấn khách: phần chạm hệ thống.
+
+Chữ mẫu, điền ô, xưng hô nằm ở tin_tu_dong_thuan (thuần). Tệp này:
+  - đọc cài đặt (ô tin_tu_dong của Vagabond Cai Dat Hop Thu);
+  - nối sự kiện: Lên đơn, tiền chuyển khoản về (đơn ERP), Vận đơn gọi xe, tài xế
+    Ahamove huỷ, giao xong, tới quầy chờ khách lấy;
+  - gửi qua ĐÚNG cửa gửi chung hop_thu_khach.gui_trong_khoa (chặn số tài khoản,
+    kênh chưa bật, hết giờ nhắn). Mỗi sự kiện có khoá gửi riêng: chạy lại, bấm hai
+    lần hay việc nền chạy hai lượt vẫn chỉ một tin;
+  - hết giờ nhắn (Facebook, Instagram, WhatsApp 24 giờ; Zalo 7 ngày) hoặc kênh chưa
+    bật gửi: KHÔNG gửi, ghi một dòng nội bộ vào hội thoại để Sales gọi khách;
+  - nút Mời đánh giá Google (Sales bấm) và chip xưng hô Anh/Chị trên hội thoại.
+
+Tin theo sự kiện gửi trong việc nền (sau khi giao dịch của sự kiện đã ghi), để
+Lên đơn, Gọi xe, Giao xong không phải chờ Messenger hay Zalo trả lời, và lỗi
+kênh không làm hỏng thao tác chính. Mọi điểm nối bọc try: lỗi chỉ vào Error Log.
+"""
+
+import json
+import secrets
+from datetime import timedelta
+
+import frappe
+from frappe.utils import flt, get_datetime, now_datetime
+
+from vagabond import hop_thu_khach as hop_thu
+from vagabond import hop_thu_thuan as t
+from vagabond import tin_tu_dong_thuan as T
+
+DT_DON = "Vagabond Don Hop Thu"
+XUNG_CHON = ("", "Anh", "Chị")
+
+
+# ---------------------------------------------------------------- cài đặt
+
+def cai(c=None):
+	"""Cài đặt tin tự động (T.doc_cai). Câu hẹn đã sửa trước v757 ở ô cau_hen vẫn
+	được dùng tới khi lưu chữ ở mục mới (dữ liệu cũ trên site). Câu hẹn đúng bằng chữ
+	mặc định cũ (gọi khách là "mình") thì coi như chưa sửa: dùng chữ mới xưng anh/chị."""
+	c = c or hop_thu.cd()
+	cu = str(c.get("cau_hen") or "").strip()
+	chu_cu = {"hen": cu} if cu and cu != t.CAU_HEN_MAC_DINH else {}
+	return T.doc_cai(c.get("tin_tu_dong"), chu_cu)
+
+
+def ds_cua_hang():
+	from vagabond import pickup
+
+	return [{"ma": x["ma"], "ten": x.get("nhan") or x["ma"]} for x in pickup.ds()]
+
+
+def ten_cua_hang(ma):
+	if not ma:
+		return ""
+	return {x["ma"]: x["ten"] for x in ds_cua_hang()}.get(ma, "")
+
+
+def cho_man_cai_dat(c):
+	"""Mục Tin tự động gửi khách của màn Cài đặt trợ lý."""
+	k = cai(c)
+	tin = []
+	for m in T.MAU:
+		x = k["tin"][m[0]]
+		tin.append({"ma": m[0], "ten": m[1], "khi_nao": m[2], "kieu": m[3], "bat": x["bat"], "chu": x["chu"],
+			"chu_mac_dinh": m[7], "da_sua": x["da_sua"], "o": list(T.o_cua(m[0])), "bat_buoc": list(m[5])})
+	lk = k["link_danh_gia"]
+	return tin, [{"ma": x["ma"], "ten": x["ten"], "url": lk.get(x["ma"], "")} for x in ds_cua_hang()]
+
+
+def luu_tu_man(c, tin_moi, link_moi):
+	"""Gộp phần màn Cài đặt gửi lên vào ô tin_tu_dong. Lỗi thì ném, không lưu gì."""
+	if isinstance(tin_moi, str):
+		tin_moi = json.loads(tin_moi or "{}")
+	if isinstance(link_moi, str):
+		link_moi = json.loads(link_moi or "{}")
+	if isinstance(tin_moi, list):
+		tin_moi = dict((str(x.get("ma")), x) for x in tin_moi if isinstance(x, dict))
+	if isinstance(link_moi, list):
+		link_moi = dict((str(x.get("ma")), x.get("url") or "") for x in link_moi if isinstance(x, dict))
+	if link_moi is not None:
+		hop_le = {x["ma"] for x in ds_cua_hang()}
+		la = [k for k, u in link_moi.items() if str(u or "").strip() and k not in hop_le]
+		if la:
+			frappe.throw("Cửa hàng %s không còn nhận đơn, không khai link đánh giá được." % ", ".join(la))
+	moi, loi = T.kiem_luu(cai(c), {"tin": tin_moi or {}, "link_danh_gia": link_moi})
+	if loi:
+		frappe.throw("<br>".join("- " + x for x in loi), title="Chưa lưu được tin tự động")
+	c.tin_tu_dong = moi
+
+
+@frappe.whitelist(methods=["POST"])
+def xem_thu(ma=None, chu=None, xung=None):
+	"""Khung "Khách sẽ thấy" của sheet Sửa chữ: điền dữ liệu giả, kèm câu lỗi nếu có."""
+	hop_thu._kiem()
+	if ma not in T.MA:
+		frappe.throw("Tin lạ.")
+	x = str(xung or "chị")
+	return {"chu": T.dien(chu, T.MAU_THU, x if x in ("anh", "chị", "anh/chị") else "chị"), "loi": T.kiem_chu(ma, chu)}
+
+
+# ---------------------------------------------------------------- xưng hô
+
+def _tin_khach(hts, so=20, tu=None):
+	loc = {"hoi_thoai": ["in", list(hts) or ["__khong__"]], "chieu": "Vào", "loai": "Chữ"}
+	if tu is not None:
+		loc["luc"] = [">=", tu]
+	return [x for x in frappe.get_all(hop_thu.DT_TIN, filters=loc, pluck="noi_dung", order_by="luc desc",
+		limit_page_length=so) if x]
+
+
+def xung_cua(ht):
+	h = frappe.db.get_value(hop_thu.DT_HT, ht, ["xung_ho", "khach"], as_dict=True) or {}
+	gt = frappe.db.get_value("Customer", h.get("khach"), "gender") if h.get("khach") else None
+	return T.xung_ho(h.get("xung_ho"), gt, _tin_khach([ht]))
+
+
+@frappe.whitelist(methods=["POST"])
+def luu_xung_ho(ht=None, xung=None):
+	"""Chip Gọi khách trên hội thoại: Anh, Chị, hoặc "" (máy tự đoán)."""
+	hop_thu._kiem()
+	x = str(xung or "")
+	if x not in XUNG_CHON:
+		frappe.throw("Chỉ chọn Anh, Chị hoặc Để máy đoán.")
+	if not frappe.db.exists(hop_thu.DT_HT, ht):
+		frappe.throw("Không tìm thấy hội thoại.")
+	frappe.db.set_value(hop_thu.DT_HT, ht, "xung_ho", x, update_modified=False)
+	frappe.db.commit()
+	return {"xung_chon": x, "xung": xung_cua(ht)}
+
+
+def soan(ma, ht, gia_tri, k=None):
+	"""Chữ gửi khách của tin `ma` cho hội thoại `ht` (đã điền ô và xưng hô)."""
+	k = k or cai()
+	return T.dien(k["tin"][ma]["chu"], gia_tri, xung_cua(ht))
+
+
+# ---------------------------------------------------------------- gửi theo sự kiện
+
+def _ghi_noi_bo(ht, chu, khoa):
+	frappe.get_doc({"doctype": hop_thu.DT_TIN, "hoi_thoai": ht, "chieu": "Nội bộ", "loai": "Chữ", "noi_dung": chu,
+		"ma_tin": "noi:" + secrets.token_hex(10), "luc": now_datetime(), "nguon": "Hệ thống",
+		"nguoi": "Administrator", "trang_thai": "Đã nhận", "khoa_gui": khoa}).insert(ignore_permissions=True)
+
+
+def gui_su_kien(ma, ht, gia_tri, khoa):
+	"""Việc nền: gửi tin `ma` cho hội thoại `ht`. Trả một chữ ngắn cho ca kiểm:
+	tat, khong_ht, da_co, chan, gui, loi."""
+	c = hop_thu.cd()
+	k = cai(c)
+	if ma not in T.MA or not k["tin"][ma]["bat"]:
+		return "tat"
+	if not ht or not frappe.db.exists(hop_thu.DT_HT, ht):
+		return "khong_ht"
+	khoa = str(khoa)[:60]
+	# Khoá hội thoại rồi mới đọc khoá gửi: hai lượt việc nền cùng lúc thì lượt sau thấy dòng của lượt trước.
+	frappe.db.sql("select name from `tab%s` where name = %%s for update" % hop_thu.DT_HT, ht)
+	if frappe.db.exists(hop_thu.DT_TIN, {"hoi_thoai": ht, "khoa_gui": khoa}):
+		return "da_co"
+	ten = T.mau(ma)[1]
+	chu = soan(ma, ht, gia_tri, k)
+	h = frappe.db.get_value(hop_thu.DT_HT, ht, "*", as_dict=True)
+	chan = hop_thu.kiem_truoc_gui(h, chu, c, now_datetime())
+	if chan:
+		_ghi_noi_bo(ht, "Chưa gửi tin %s cho khách: %s" % (ten, chan), khoa)
+		frappe.db.commit()
+		frappe.publish_realtime(hop_thu.SU_KIEN, {"ht": ht})
+		return "chan"
+	try:
+		kq = hop_thu.gui_trong_khoa(ht, chu, "Hệ thống", None, khoa)
+	except frappe.ValidationError as e:
+		frappe.db.rollback()
+		_ghi_noi_bo(ht, "Chưa gửi tin %s cho khách: %s" % (ten, str(e)[:300]), khoa)
+		frappe.db.commit()
+		return "chan"
+	return "gui" if kq.get("ok") else "loi"
+
+
+def xep(ma, ht, gia_tri, khoa):
+	"""Xếp việc nền gửi tin, chỉ khi tin đang bật. Không ném lỗi ra thao tác chính."""
+	try:
+		if not ht or not cai()["tin"][ma]["bat"]:
+			return 0
+		frappe.enqueue("vagabond.tin_tu_dong.gui_su_kien", queue="short", enqueue_after_commit=True,
+			job_id="tin_td_" + str(khoa)[:60], deduplicate=True, ma=ma, ht=ht, gia_tri=gia_tri, khoa=str(khoa)[:60])
+		return 1
+	except Exception:
+		frappe.log_error(title="Tin tự động gửi khách: chưa xếp được %s" % ma, message=frappe.get_traceback())
+		return 0
+
+
+def sau_len_don(d, p):
+	"""Tin Xác nhận đơn: gọi trong hop_thu_don._gan_don, trước commit của lượt Lên đơn."""
+	try:
+		gt = T.gia_tri_don(p, d.ma_don, d.tong, ten_cua_hang((p or {}).get("cua_hang")))
+		return xep("xac_nhan", d.hoi_thoai, gt, "td:xn:%s" % d.name)
+	except Exception:
+		frappe.log_error(title="Tin tự động gửi khách: Xác nhận đơn", message=frappe.get_traceback())
+		return 0
+
+
+def sau_nhan_tien(so_name, ma):
+	"""Tin Đã nhận tiền: gọi trong don_chat_erp._khi_tien_ve (lần đầu tiền về khớp đơn ERP)."""
+	try:
+		nhap = frappe.db.get_value("Sales Order", so_name, "vgb_cht_nhap")
+		d = frappe.db.get_value(DT_DON, nhap, ["name", "hoi_thoai", "du_lieu", "ma_don"], as_dict=True) if nhap else None
+		if not d:
+			return 0
+		p = json.loads(d.du_lieu or "{}")
+		tong = flt(frappe.db.get_value("Sales Order", so_name, "rounded_total")) or flt(
+			frappe.db.get_value("Sales Order", so_name, "grand_total"))
+		gt = T.gia_tri_don(p, ma or d.ma_don, tong, ten_cua_hang(p.get("cua_hang")))
+		gt["[Số tiền]"] = T.so_tien(tong)
+		return xep("nhan_tien", d.hoi_thoai, gt, "td:nt:%s" % so_name)
+	except Exception:
+		frappe.log_error(title="Tin tự động gửi khách: Đã nhận tiền", message=frappe.get_traceback())
+		return 0
+
+
+def don_cua_van_don(vd):
+	"""Bản nháp đơn chat (đã lên đơn) của một Vận đơn: theo mã đơn Pancake, rồi theo mã
+	đơn (mã CHT của đơn ERP). Vận đơn không xuất phát từ chat thì None."""
+	truong = ["name", "hoi_thoai", "du_lieu", "ma_don"]
+	pid = str(vd.get("pancake_id") or "").strip()
+	if pid:
+		r = frappe.get_all(DT_DON, filters={"don_pancake": pid, "trang_thai": "Đã lên đơn"}, fields=truong,
+			order_by="creation desc", limit_page_length=1)
+		if r:
+			return r[0]
+	ma = str(vd.get("ma_don") or "").strip()
+	if ma:
+		r = frappe.get_all(DT_DON, filters={"ma_don": ma, "trang_thai": "Đã lên đơn"}, fields=truong,
+			order_by="creation desc", limit_page_length=1)
+		if r:
+			return r[0]
+	return None
+
+
+def khoa_van_don(ma, vd):
+	if ma == "goi_xe":
+		return "td:gx:%s:%s" % (vd.name, str(vd.get("booking_id") or "")[-16:])
+	if ma == "tai_xe_huy":
+		return "td:th:%s:%s" % (vd.name, get_datetime(vd.get("modified") or now_datetime()).strftime("%y%m%d%H%M%S"))
+	return "td:%s:%s" % ({"giao_xong": "gg", "san_sang": "ss"}[ma], vd.name)
+
+
+def sau_van_don(vd, ma):
+	"""Tin theo Vận đơn: goi_xe (book_xe), tai_xe_huy (Ahamove báo huỷ), giao_xong, san_sang."""
+	try:
+		d = don_cua_van_don(vd)
+		if not d:
+			return 0
+		p = json.loads(d.du_lieu or "{}")
+		gt = {
+			"[Mã đơn]": d.ma_don or vd.get("ma_don") or "",
+			"[Hãng xe]": vd.get("kenh") or "",
+			"[Link theo dõi]": vd.get("tracking_url") or "",
+			"[Cửa hàng]": ten_cua_hang(vd.get("diem_pickup")) or ten_cua_hang(p.get("cua_hang")),
+			"[Giờ nhận]": str(p.get("khung_gio") or vd.get("tag_gio") or "").strip(),
+		}
+		if ma == "goi_xe" and not gt["[Link theo dõi]"]:
+			return 0
+		return xep(ma, d.hoi_thoai, gt, khoa_van_don(ma, vd))
+	except Exception:
+		frappe.log_error(title="Tin tự động gửi khách: Vận đơn %s" % ma, message=frappe.get_traceback())
+		return 0
+
+
+# ---------------------------------------------------------------- mời đánh giá Google
+
+def _hts_cua_khach(ht, khach):
+	if not khach:
+		return [ht]
+	ds = frappe.get_all(hop_thu.DT_HT, filters={"khach": khach}, pluck="name", limit_page_length=0)
+	return list(set(ds) | {ht})
+
+
+def danh_gia(ht):
+	"""Nút Mời đánh giá Google trên hội thoại: được bấm không, vì sao, có gợi ý không."""
+	h = frappe.db.get_value(hop_thu.DT_HT, ht, ["khach"], as_dict=True) or {}
+	hts = _hts_cua_khach(ht, h.get("khach"))
+	bay_gio = now_datetime()
+	tu = bay_gio - timedelta(days=T.NGAY_KHOA_PHAN_NAN)
+	phan_nan = T.co_phan_nan(_tin_khach(hts, 0, tu))
+	if not phan_nan:
+		nhom = frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": ["in", hts], "luc": [">=", tu],
+			"nhom": ["is", "set"]}, pluck="nhom", limit_page_length=0)
+		phan_nan = any(("khieu_nai" in (x or "")) or ("hoan_tien" in (x or "")) for x in nhom)
+	if not phan_nan:
+		phan_nan = _co_van_don_loi(hts, tu)
+	truoc = frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": ["in", hts], "khoa_gui": ["like", "dg:%"],
+		"trang_thai": ["in", ["Đã gửi", "Chưa rõ", "Đang gửi"]]}, pluck="luc", order_by="luc desc", limit_page_length=1)
+	ngay = (bay_gio - get_datetime(truoc[0])).days if truoc and truoc[0] else None
+	k = cai()
+	ch = [x for x in ds_cua_hang() if k["link_danh_gia"].get(x["ma"])]
+	duoc, ly_do = T.quyet_danh_gia(phan_nan, ngay, bool(ch))
+	don = frappe.get_all(DT_DON, filters={"hoi_thoai": ht, "trang_thai": "Đã lên đơn"}, pluck="du_lieu",
+		order_by="creation desc", limit_page_length=1)
+	mac_dinh = ""
+	if don:
+		try:
+			mac_dinh = json.loads(don[0] or "{}").get("cua_hang") or ""
+		except ValueError:
+			mac_dinh = ""
+	return {"duoc": duoc, "ly_do": ly_do, "goi_y": 1 if duoc and T.co_khen(_tin_khach([ht], 5)) else 0,
+		"cua_hang": ch, "mac_dinh": mac_dinh if any(x["ma"] == mac_dinh for x in ch) else (ch[0]["ma"] if ch else "")}
+
+
+def _co_van_don_loi(hts, tu):
+	"""Vận đơn của các đơn chat này giao không được trong khoảng xét."""
+	don = frappe.get_all(DT_DON, filters={"hoi_thoai": ["in", hts], "trang_thai": "Đã lên đơn"},
+		fields=["don_pancake", "ma_don"], limit_page_length=0)
+	pid = [x.don_pancake for x in don if x.don_pancake]
+	ma = [x.ma_don for x in don if x.ma_don]
+	for loc in ({"pancake_id": ["in", pid]} if pid else None, {"ma_don": ["in", ma]} if ma else None):
+		if loc and frappe.get_all("Van Don", filters=dict(loc, trang_thai="Không giao được", modified=[">=", tu]),
+				pluck="name", limit_page_length=1):
+			return True
+	return False
+
+
+@frappe.whitelist(methods=["POST"])
+def moi_danh_gia(ht=None, cua_hang=None, khoa_gui=None):
+	"""Sales bấm Mời đánh giá Google, chọn cửa hàng: gửi tin mời kèm link đánh giá."""
+	hop_thu._kiem()
+	if not frappe.db.exists(hop_thu.DT_HT, ht):
+		frappe.throw("Không tìm thấy hội thoại.")
+	khoa = "dg:" + str(khoa_gui or secrets.token_hex(8))[:50]
+	# Bấm lại cùng khoá (mạng chậm): cửa gửi trả dòng đã có, không gửi lần hai, không xét lại 90 ngày.
+	if not frappe.db.exists(hop_thu.DT_TIN, {"hoi_thoai": ht, "khoa_gui": khoa}):
+		frappe.db.sql("select name from `tab%s` where name = %%s for update" % hop_thu.DT_HT, ht)
+		dg = danh_gia(ht)
+		if not dg["duoc"]:
+			frappe.throw(dg["ly_do"], title="Chưa mời đánh giá được")
+	link = cai()["link_danh_gia"].get(str(cua_hang or ""))
+	if not link:
+		frappe.throw("Cửa hàng này chưa khai link đánh giá Google. Chọn cửa hàng khác.")
+	chu = soan("danh_gia", ht, {"[Cửa hàng]": ten_cua_hang(cua_hang), "[Link đánh giá]": link})
+	kq = hop_thu.gui_trong_khoa(ht, chu, "Sales", frappe.session.user, khoa)
+	if not kq.get("ok"):
+		frappe.throw(kq.get("loi") or "Kênh chưa nhận tin.", title="Chưa gửi được lời mời")
+	return {"ok": 1}
+
+
+def cho_hoi_thoai(ht, xung_chon):
+	"""Phần thêm của màn Hội thoại (hop_thu_khach.mo): xưng hô và nút Mời đánh giá."""
+	try:
+		return {"xung_chon": xung_chon or "", "xung": xung_cua(ht), "danh_gia": danh_gia(ht)}
+	except Exception:
+		frappe.log_error(title="Tin tự động gửi khách: màn Hội thoại", message=frappe.get_traceback())
+		return {"xung_chon": xung_chon or "", "xung": "anh/chị",
+			"danh_gia": {"duoc": 0, "ly_do": "Chưa đọc được điều kiện mời đánh giá, mở lại hội thoại.", "goi_y": 0,
+				"cua_hang": [], "mac_dinh": ""}}

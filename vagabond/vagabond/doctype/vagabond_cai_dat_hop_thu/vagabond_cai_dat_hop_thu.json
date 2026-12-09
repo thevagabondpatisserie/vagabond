@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Cai Dat Hop Thu",
- "modified": "2026-12-08 17:00:00.000000",
+ "modified": "2026-12-09 12:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Cài đặt Chat tư vấn khách: kênh nhận và gửi tin, khoá Meta, chế độ trợ lý trả lời khách.",
@@ -51,7 +51,8 @@
   "gio_tu",
   "gio_den",
   "cau_hen",
-  "so_tay"
+  "so_tay",
+  "tin_tu_dong"
  ],
  "fields": [
   {
@@ -185,13 +186,21 @@
   {
    "fieldname": "cau_hen",
    "fieldtype": "Small Text",
-   "label": "Câu hẹn ngoài giờ"
+   "label": "Câu hẹn ngoài giờ",
+   "description": "Chữ cũ trước v757. Từ v757 câu hẹn sửa ở mục Tin tự động gửi khách; ô này chỉ dùng khi chưa lưu ở mục mới."
   },
   {
    "fieldname": "so_tay",
    "fieldtype": "Long Text",
    "label": "Sổ tay trả lời khách",
    "description": "Quy tắc tư vấn, câu mẫu, chính sách giao, đổi trả. Trợ lý đọc mục này mỗi lần soạn."
+  },
+  {
+   "fieldname": "tin_tu_dong",
+   "fieldtype": "Long Text",
+   "label": "Tin tự động gửi khách",
+   "read_only": 1,
+   "description": "Chữ mẫu, công tắc từng tin và link đánh giá Google của từng cửa hàng. Sửa ở app: Chat tư vấn khách, bánh răng, mục Tin tự động gửi khách."
   }
  ],
  "issingle": 1

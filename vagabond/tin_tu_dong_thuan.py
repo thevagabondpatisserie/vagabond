@@ -1,0 +1,359 @@
+# -*- coding: utf-8 -*-
+"""v757 Tin tự động gửi khách trong Chat tư vấn khách: phần THUẦN (không chạm Frappe).
+
+Anh Việt 09/12/2026: gom mọi tin hệ thống gửi khách vào màn Cài đặt trợ lý trả
+lời khách, bật tắt từng tin và sửa chữ; xưng khách là anh/chị, không gọi "mình".
+Mười tin (anh duyệt chữ 09/12 12:09):
+  - ba tin đã có: câu hẹn ngoài giờ, gửi mã QR, gửi link thẻ;
+  - sáu tin mới theo sự kiện: xác nhận đơn, đã nhận tiền, đã gọi xe kèm link
+    theo dõi, tài xế huỷ, đã giao xong, bánh sẵn sàng tại cửa hàng;
+  - mời đánh giá Google là tin RIÊNG do Sales bấm, không gắn vào tin Đã giao
+    xong (khách không hài lòng mà bị mời thì nguy, anh chốt 12:08).
+
+Ô máy tự điền viết trong ngoặc vuông, đúng chữ hiện trên màn: [Mã đơn], [Số tiền]...
+[anh/chị] điền theo khách (xung_ho). Ô trống lúc gửi thì bỏ ô, dòng chỉ còn nhãn
+("Địa chỉ:") thì bỏ cả dòng, để chữ [Địa chỉ] không bao giờ lọt tới khách.
+"""
+
+import json
+import re
+
+from vagabond import hop_thu_thuan as t
+
+TRAN_CHU = 1000
+
+O_XUNG = "[anh/chị]"
+
+# Mã tin, tên, khi nào gửi, kiểu ("tu_dong": máy gửi theo sự kiện, có công tắc;
+# "sales": gửi khi Sales bấm nút, chỉ sửa chữ), bật mặc định, ô bắt buộc, ô dùng được, chữ mặc định.
+MAU = (
+	("hen", "Câu hẹn ngoài giờ",
+		"Tự gửi khi khách nhắn ngoài giờ trợ lý làm việc, mỗi khách một lần mỗi ngày.",
+		"tu_dong", 1, (), (),
+		"Dạ tiệm đã nhận tin của [anh/chị]. Ngoài giờ làm việc nên sáng mai từ 8 giờ Sales sẽ trả lời "
+		"[anh/chị] ngay ạ. Cảm ơn [anh/chị] đã nhắn The Vagabond ❤️"),
+	("qr", "Gửi mã QR chuyển khoản",
+		"Gửi khi Sales bấm Gửi QR ở thẻ Tạo đơn.",
+		"sales", None, ("[Link QR]",), ("[Mã đơn]", "[Số tiền]", "[Link QR]"),
+		"Dạ tiệm gửi [anh/chị] mã QR thanh toán đơn [Mã đơn], số tiền [Số tiền] đ. [anh/chị] bấm link để mở "
+		"mã QR, quét bằng app ngân hàng là xong ạ: [Link QR]"),
+	("the", "Gửi link thanh toán thẻ",
+		"Gửi khi Sales bấm gửi link thẻ ở thẻ Tạo đơn.",
+		"sales", None, ("[Link thẻ]",), ("[Mã đơn]", "[Số tiền]", "[Link thẻ]"),
+		"Dạ tiệm gửi [anh/chị] link thanh toán thẻ cho đơn [Mã đơn], số tiền [Số tiền] đ: [Link thẻ]. "
+		"[anh/chị] thanh toán xong tiệm xác nhận lại ngay ạ."),
+	("xac_nhan", "Xác nhận đơn",
+		"Tự gửi khi Sales bấm Lên đơn thành công.",
+		"tu_dong", 0, (), ("[Mã đơn]", "[Danh sách món]", "[Cách nhận]", "[Giờ nhận]", "[Ngày nhận]", "[Địa chỉ]",
+			"[Tổng tiền]", "[Thanh toán]", "[Cửa hàng]"),
+		"Dạ tiệm xác nhận đơn [Mã đơn] của [anh/chị] ạ:\n[Danh sách món]\n[Cách nhận] lúc [Giờ nhận] ngày [Ngày nhận]\n"
+		"Địa chỉ: [Địa chỉ]\nTổng: [Tổng tiền] đ ([Thanh toán]).\n[anh/chị] kiểm giúp tiệm, cần đổi gì cứ nhắn tiệm nha."),
+	("nhan_tien", "Đã nhận tiền chuyển khoản",
+		"Tự gửi khi tiền chuyển khoản về khớp đơn. Chỉ đơn lên thẳng ERP.",
+		"tu_dong", 0, (), ("[Mã đơn]", "[Số tiền]", "[Giờ nhận]", "[Ngày nhận]"),
+		"Dạ tiệm đã nhận [Số tiền] đ cho đơn [Mã đơn]. Cảm ơn [anh/chị] nhiều ạ, tiệm chuẩn bị bánh đúng hẹn "
+		"[Giờ nhận] ngày [Ngày nhận] nha."),
+	("goi_xe", "Đã gọi xe, kèm link theo dõi",
+		"Tự gửi khi màn Vận đơn bấm Gọi xe Ahamove, GreenSM thành công cho đơn lên từ chat.",
+		"tu_dong", 0, ("[Link theo dõi]",), ("[Mã đơn]", "[Hãng xe]", "[Link theo dõi]"),
+		"Dạ bánh đơn [Mã đơn] đã có tài xế [Hãng xe] nhận giao ạ. [anh/chị] theo dõi tài xế tại đây: [Link theo dõi]. "
+		"Tài xế sẽ gọi [anh/chị] khi tới nơi, [anh/chị] để ý điện thoại giúp tiệm nha."),
+	("tai_xe_huy", "Tài xế huỷ, đang gọi xe mới",
+		"Tự gửi khi Ahamove báo tài xế huỷ chuyến của đơn lên từ chat.",
+		"tu_dong", 0, (), ("[Mã đơn]", "[Hãng xe]"),
+		"Dạ tài xế vừa huỷ chuyến giao đơn [Mã đơn], tiệm đang gọi xe mới cho [anh/chị] ngay ạ. "
+		"Có tài xế mới tiệm gửi link theo dõi liền nha."),
+	("giao_xong", "Đã giao xong",
+		"Tự gửi khi tài xế hoặc quầy bấm Giao xong trên Vận đơn của đơn lên từ chat.",
+		"tu_dong", 0, (), ("[Mã đơn]",),
+		"Dạ bánh đơn [Mã đơn] đã giao tới [anh/chị] rồi ạ. Chúc [anh/chị] ngon miệng, có góp ý gì cứ nhắn tiệm nha. "
+		"Cảm ơn [anh/chị] đã chọn The Vagabond ❤️"),
+	("san_sang", "Bánh sẵn sàng tại cửa hàng",
+		"Tự gửi khi đơn khách tự lấy đã tới quầy (Vận đơn chuyển sang Chờ khách lấy).",
+		"tu_dong", 0, (), ("[Mã đơn]", "[Cửa hàng]", "[Giờ nhận]"),
+		"Dạ bánh đơn [Mã đơn] đã sẵn sàng tại [Cửa hàng] ạ. [anh/chị] ghé lấy giúp tiệm trước [Giờ nhận] nha, "
+		"tới quầy đọc mã đơn là được."),
+	("danh_gia", "Mời đánh giá Google",
+		"Gửi khi Sales bấm Mời đánh giá trên hội thoại. Không kèm quà: Google cấm đổi quà lấy đánh giá.",
+		"sales", None, ("[Link đánh giá]",), ("[Cửa hàng]", "[Link đánh giá]"),
+		"Dạ tiệm vui quá khi [anh/chị] thích bánh ạ. Nếu tiện, [anh/chị] để lại vài dòng đánh giá cho tiệm trên Google "
+		"giúp tiệm nha, tiệm đọc hết từng đánh giá để làm bánh ngon hơn: [Link đánh giá]. Cảm ơn [anh/chị] nhiều ❤️"),
+)
+MA = tuple(x[0] for x in MAU)
+_THEO_MA = dict((x[0], x) for x in MAU)
+
+# Chữ điền thử ở khung "Khách sẽ thấy" trên màn Cài đặt (dữ liệu giả).
+MAU_THU = {
+	"[Mã đơn]": "CHT2612D0042", "[Số tiền]": "780.000", "[Tổng tiền]": "1.590.000",
+	"[Link QR]": "https://order.thevagabondpatisserie.com/tt?m=thu", "[Link thẻ]": "https://order.thevagabondpatisserie.com/tt?m=thu",
+	"[Danh sách món]": "- 2 x Panettone Classic\n- 1 x Bûche Noël", "[Cách nhận]": "Giao tận nơi", "[Giờ nhận]": "14:00-16:00",
+	"[Ngày nhận]": "24/12", "[Địa chỉ]": "12 đường Số 3, phường Bến Thành", "[Thanh toán]": "Chuyển khoản QR",
+	"[Cửa hàng]": "The Vagabond Quận 1", "[Hãng xe]": "Ahamove", "[Link theo dõi]": "https://ahamove.com/s/thu",
+	"[Link đánh giá]": "https://g.page/r/thu/review",
+}
+
+_O = re.compile(r"\[([^\[\]\n]{1,30})\]")
+_XUNG = re.compile(r"\[(anh|Anh|ANH)/(chị|Chị|CHỊ)\]")
+
+
+def mau(ma):
+	return _THEO_MA.get(ma)
+
+
+def o_cua(ma):
+	"""Ô dùng được trong tin `ma` (kể cả [anh/chị])."""
+	m = _THEO_MA[ma]
+	return (O_XUNG,) + tuple(m[6])
+
+
+def doc_cai(v, chu_cu=None):
+	"""Ô cài đặt (JSON) -> {"tin": {ma: {"bat", "chu"}}, "link_danh_gia": {cửa hàng: url}}.
+
+	Tin chưa từng lưu thì lấy mặc định. Công tắc đọc bằng `is None` (0 là người dùng
+	đã tắt). Chữ rỗng hay hỏng thì về chữ mặc định (cửa lưu không cho lưu chữ rỗng).
+	chu_cu: chữ đã sửa trước v757 ở ô riêng (câu hẹn ở ô cau_hen), dùng khi tin chưa lưu chữ ở ô mới."""
+	try:
+		d = json.loads(v) if isinstance(v, str) and v.strip() else (v if isinstance(v, dict) else {})
+	except ValueError:
+		d = {}
+	if not isinstance(d, dict):
+		d = {}
+	luu = d.get("tin") if isinstance(d.get("tin"), dict) else {}
+	tin = {}
+	for m in MAU:
+		x = luu.get(m[0]) if isinstance(luu.get(m[0]), dict) else {}
+		bat = x.get("bat")
+		chu = x.get("chu")
+		if not (isinstance(chu, str) and chu.strip()):
+			chu = (chu_cu or {}).get(m[0])
+		tin[m[0]] = {
+			"bat": None if m[3] == "sales" else (m[4] if bat is None else (1 if bat else 0)),
+			"chu": chu if isinstance(chu, str) and chu.strip() else m[7],
+			"da_sua": 1 if isinstance(chu, str) and chu.strip() and chu != m[7] else 0,
+		}
+	lk = d.get("link_danh_gia") if isinstance(d.get("link_danh_gia"), dict) else {}
+	return {"tin": tin, "link_danh_gia": dict((str(k), str(u)) for k, u in lk.items() if isinstance(u, str) and u.strip())}
+
+
+def kiem_chu(ma, chu):
+	"""Câu lỗi của một chữ mẫu, hoặc [] nếu lưu được."""
+	m = _THEO_MA.get(ma)
+	if not m:
+		return ["Tin lạ."]
+	chu = str(chu or "")
+	loi = []
+	if not chu.strip():
+		loi.append("Tin %s trống: nhập chữ hoặc bấm Về chữ mặc định." % m[1])
+		return loi
+	if len(chu) > TRAN_CHU:
+		loi.append("Tin %s dài quá %d ký tự." % (m[1], TRAN_CHU))
+	duoc = set(o.lower() for o in o_cua(ma))
+	la = sorted(set("[%s]" % x for x in _O.findall(chu) if ("[%s]" % x).lower() not in duoc))
+	if la:
+		loi.append("Tin %s có ô %s mà máy không điền được ở tin này. Chỉ dùng: %s."
+			% (m[1], ", ".join(la), ", ".join(o_cua(ma))))
+	for o in m[5]:
+		if o not in chu:
+			loi.append("Tin %s phải có ô %s, không thì khách không nhận được link." % (m[1], o))
+	so = t.so_tai_khoan_trong(_O.sub(" ", chu))
+	if so:
+		loi.append("Tin %s có dãy số %s giống số tài khoản ngân hàng, bỏ dãy số đó đi." % (m[1], so))
+	return loi
+
+
+def kiem_link(url):
+	u = str(url or "").strip()
+	if not u:
+		return ""
+	if not re.match(r"^https://[^\s]{6,290}$", u):
+		return "Link đánh giá phải bắt đầu bằng https:// và không có khoảng trắng."
+	return ""
+
+
+def kiem_luu(cu, d):
+	"""Gộp phần màn hình gửi lên (`d`: {"tin": {ma: {bat, chu}}, "link_danh_gia": {...}})
+	vào bản đang lưu `cu` (kết quả doc_cai). Trả (JSON để lưu, danh sách lỗi).
+	Chỉ lưu chữ KHÁC chữ mặc định, để sau này đổi chữ mặc định thì tin chưa sửa theo luôn."""
+	d = d if isinstance(d, dict) else {}
+	loi = []
+	tin_moi = d.get("tin") if isinstance(d.get("tin"), dict) else {}
+	ra = {}
+	for m in MAU:
+		x = cu["tin"][m[0]]
+		gui = tin_moi.get(m[0]) if isinstance(tin_moi.get(m[0]), dict) else {}
+		chu = gui.get("chu") if gui.get("chu") is not None else x["chu"]
+		chu = str(chu).replace("\r\n", "\n").strip()
+		loi += kiem_chu(m[0], chu)
+		dong = {}
+		if m[3] != "sales":
+			bat = gui.get("bat") if gui.get("bat") is not None else x["bat"]
+			dong["bat"] = 1 if bat else 0
+		if chu != m[7]:
+			dong["chu"] = chu
+		ra[m[0]] = dong
+	lk = dict(cu.get("link_danh_gia") or {})
+	if isinstance(d.get("link_danh_gia"), dict):
+		lk = {}
+		for k, u in d["link_danh_gia"].items():
+			u = str(u or "").strip()
+			l = kiem_link(u)
+			if l:
+				loi.append(l)
+			elif u:
+				lk[str(k)[:40]] = u
+	return json.dumps({"tin": ra, "link_danh_gia": lk}, ensure_ascii=False, sort_keys=True), loi
+
+
+def xung_ho(chon, gioi_tinh, tin_khach):
+	"""Gọi khách là "anh", "chị" hay "anh/chị". THUẦN.
+
+	Thứ tự: Sales chọn trên hội thoại, giới tính trên hồ sơ khách, cách khách tự xưng
+	trong tin (chỉ khi khách chỉ dùng MỘT trong hai chữ), không rõ thì "anh/chị"."""
+	c = str(chon or "").strip().lower()
+	if c in ("anh", "chị"):
+		return c
+	g = str(gioi_tinh or "").strip()
+	if g == "Male":
+		return "anh"
+	if g == "Female":
+		return "chị"
+	co_anh = co_chi = False
+	for x in tin_khach or []:
+		# Chỉ nhận chữ có dấu: "chi" không dấu có thể là "chỉ", "chi tiết".
+		s = " %s " % re.sub(r"[^\w]+", " ", str(x or "").lower())
+		if " chị " in s:
+			co_chi = True
+		if " anh " in s:
+			co_anh = True
+	if co_chi and not co_anh:
+		return "chị"
+	if co_anh and not co_chi:
+		return "anh"
+	return "anh/chị"
+
+
+def _hoa_dau(s):
+	return s[:1].upper() + s[1:] if s else s
+
+
+def dien(chu, gia_tri, xung="anh/chị"):
+	"""Điền ô vào chữ mẫu. THUẦN.
+
+	- [anh/chị] thành cách gọi khách; đầu câu (đầu tin, sau dấu chấm, chấm than, hỏi,
+	  hai chấm hay xuống dòng) thì viết hoa.
+	- Ô khác lấy trong `gia_tri` ({"[Mã đơn]": "..."}); ô trống thì bỏ ô; dòng chỉ còn
+	  nhãn (kết thúc bằng dấu hai chấm) hoặc trống sau khi bỏ ô thì bỏ cả dòng.
+	- Ô lạ (không có trong gia_tri) cũng bỏ: chữ trong ngoặc vuông không lọt tới khách."""
+	gt = dict((str(k).lower(), "" if v is None else str(v)) for k, v in (gia_tri or {}).items())
+	x = xung if xung in ("anh", "chị", "anh/chị") else "anh/chị"
+	ra = []
+	for dong in str(chu or "").replace("\r\n", "\n").split("\n"):
+		co_trong = [False]
+
+		def thay(m):
+			o = m.group(0)
+			if o.lower() == O_XUNG:
+				return "\x00XUNG\x00"
+			v = gt.get(o.lower(), "")
+			if not v.strip():
+				co_trong[0] = True
+				return ""
+			return v
+
+		moi = _O.sub(thay, dong)
+		if co_trong[0]:
+			gon = re.sub(r"\s+", " ", moi.replace("\x00XUNG\x00", x)).strip()
+			if not gon or gon.endswith(":") or not re.search(r"\w", gon):
+				continue
+		moi = re.sub(r"\(\s*\)", "", moi)
+		moi = re.sub(r"[ \t]{2,}", " ", moi)
+		moi = re.sub(r"[ \t]+([,.!?)])", r"\1", moi).rstrip()
+		ra.append(moi)
+	s = "\n".join(ra).strip()
+	# Thay [anh/chị] sau cùng, đầu câu viết hoa.
+	phan = s.split("\x00XUNG\x00")
+	out = phan[0]
+	for p in phan[1:]:
+		dau_cau = not out.strip() or re.search(r"([.!?:]\s*|\n\s*)$", out) is not None
+		out += (_hoa_dau(x) if dau_cau else x) + p
+	out = re.sub(r"[ \t]{2,}", " ", out)
+	return out.strip()
+
+
+def so_tien(v):
+	try:
+		return "{:,}".format(int(round(float(v or 0)))).replace(",", ".")
+	except (TypeError, ValueError):
+		return "0"
+
+
+def ngay_dd_mm(ngay):
+	m = re.match(r"^(\d{4})-(\d{2})-(\d{2})", str(ngay or ""))
+	return "%s/%s" % (m.group(3), m.group(2)) if m else ""
+
+
+def gia_tri_don(p, ma_don, tong, ten_cua_hang=""):
+	"""Ô của tin Xác nhận đơn và Đã nhận tiền, từ bản nháp đơn của thẻ Tạo đơn. THUẦN."""
+	p = p or {}
+	mon = []
+	for x in p.get("mon") or []:
+		try:
+			sl = int(x.get("sl") or 0)
+		except (TypeError, ValueError):
+			sl = 0
+		if sl > 0:
+			mon.append("- %d x %s" % (sl, str(x.get("ten") or x.get("ma") or "").strip()))
+	tai_quay = bool(p.get("tai_quay"))
+	return {
+		"[Mã đơn]": ma_don or "",
+		"[Danh sách món]": "\n".join(mon),
+		"[Cách nhận]": ("Nhận tại %s" % ten_cua_hang if ten_cua_hang else "Nhận tại cửa hàng") if tai_quay else "Giao tận nơi",
+		"[Giờ nhận]": str(p.get("khung_gio") or "").strip(),
+		"[Ngày nhận]": ngay_dd_mm(p.get("ngay")),
+		"[Địa chỉ]": "" if tai_quay else str(p.get("dia_chi") or "").strip(),
+		"[Tổng tiền]": so_tien(tong),
+		"[Thanh toán]": dict((a, b) for a, b, _ in t.THANH_TOAN).get(p.get("thanh_toan"), ""),
+		"[Cửa hàng]": ten_cua_hang or "",
+	}
+
+
+# ---------------------------------------------------------------- mời đánh giá Google
+
+TU_KHEN = ("ngon", "ngon qua", "thich lam", "rat thich", "tuyet", "tuyet voi", "hai long", "xuat sac", "dep qua",
+	"qua dep", "cam on tiem", "thank", "love", "delicious", "great", "perfect", "yeu", "10 diem", "dinh")
+NGAY_KHOA_PHAN_NAN = 7
+NGAY_GIUA_HAI_LAN_MOI = 90
+
+
+def co_phan_nan(ds_chu):
+	"""Có tin khiếu nại, đòi hoàn tiền hay huỷ đơn trong các tin này. THUẦN."""
+	for x in ds_chu or []:
+		n = t.nhom_quan_trong(x, "")
+		if "khieu_nai" in n or "hoan_tien" in n:
+			return True
+	return False
+
+
+def co_khen(ds_chu):
+	for x in ds_chu or []:
+		s = t.bo_dau(x)
+		if "khong ngon" in s or "chua ngon" in s:
+			continue
+		if t._co_tu(s, TU_KHEN):
+			return True
+	return False
+
+
+def quyet_danh_gia(phan_nan, ngay_tu_lan_moi_truoc, co_link):
+	"""(được mời, câu lý do khi không được). THUẦN.
+	ngay_tu_lan_moi_truoc: số ngày từ lần mời gần nhất của khách này, None nếu chưa mời."""
+	if phan_nan:
+		return 0, ("Khách có tin khiếu nại, hoàn tiền hoặc huỷ đơn trong %d ngày qua: chưa mời đánh giá. "
+			"Xử lý xong và chờ khách vui lòng đã." % NGAY_KHOA_PHAN_NAN)
+	if ngay_tu_lan_moi_truoc is not None and ngay_tu_lan_moi_truoc < NGAY_GIUA_HAI_LAN_MOI:
+		return 0, "Khách đã được mời đánh giá %d ngày trước. Mỗi khách mời tối đa một lần mỗi %d ngày." % (
+			ngay_tu_lan_moi_truoc, NGAY_GIUA_HAI_LAN_MOI)
+	if not co_link:
+		return 0, ("Chưa khai link đánh giá Google của cửa hàng nào. Quản lý Sales khai ở Cài đặt trợ lý, "
+			"tin Mời đánh giá Google.")
+	return 1, ""

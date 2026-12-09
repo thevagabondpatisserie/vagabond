@@ -1375,6 +1375,10 @@ def giao_xong(name, file_url=None):
 		doc.trang_thai = pickup.TRANG_THAI
 		doc.flags.ignore_permissions = True
 		doc.save()
+		# v757: tin Bánh sẵn sàng tại cửa hàng (nếu bật) cho đơn lên từ Chat tư vấn khách.
+		from vagabond import tin_tu_dong
+
+		tin_tu_dong.sau_van_don(doc, "san_sang")
 		return {"name": doc.name, "da_bao_pancake": False, "toi_quay": 1,
 			"diem_pickup": doc.diem_pickup}
 	doc.trang_thai = "Đã giao"
@@ -1396,6 +1400,10 @@ def giao_xong(name, file_url=None):
 			doc.ghi_chu = ((doc.ghi_chu or "") + "\nChưa đẩy được trạng thái sang Pancake, sales kiểm lại.").strip()
 	doc.flags.ignore_permissions = True
 	doc.save()
+	# v757: tin Đã giao xong (nếu bật) cho đơn lên từ Chat tư vấn khách.
+	from vagabond import tin_tu_dong
+
+	tin_tu_dong.sau_van_don(doc, "giao_xong")
 	return {"name": doc.name, "da_bao_pancake": bao}
 
 
@@ -2019,6 +2027,10 @@ def book_xe(name, kenh, service_id=None, requests_them=None, ma_gia=None):
 	doc.trang_thai = "Đang giao"
 	doc.flags.ignore_permissions = True
 	doc.save()
+	# v757: tin Đã gọi xe kèm link theo dõi (nếu bật) cho đơn lên từ Chat tư vấn khách.
+	from vagabond import tin_tu_dong
+
+	tin_tu_dong.sau_van_don(doc, "goi_xe")
 	return {"booking_id": oid, "tracking_url": link, "phi_giao": phi}
 
 
@@ -2169,6 +2181,10 @@ def aha_webhook():
 			doc.ly_do_loi = "Tài xế Ahamove huỷ đơn"
 			doc.flags.ignore_permissions = True
 			doc.save()
+			# v757: tin Tài xế huỷ (nếu bật) cho đơn lên từ Chat tư vấn khách; xếp trước commit.
+			from vagabond import tin_tu_dong
+
+			tin_tu_dong.sau_van_don(doc, "tai_xe_huy")
 			frappe.db.commit()
 			_bao_tai_xe_huy(doc)
 		return {"ok": 1}

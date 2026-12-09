@@ -893,18 +893,6 @@ def moc_giao(ngay, khung_gio):
 	return "%sT%02d:00" % (ngay, int(m.group(1)) if m else 0)
 
 
-def cau_gui_qr(ma_don, so_tien, link):
-	"""Tin gửi khách kèm link mã QR của đơn. KHÔNG có số tài khoản."""
-	tien = "{:,}".format(int(so_tien or 0)).replace(",", ".")
-	return ("Dạ tiệm gửi mình mã QR thanh toán đơn %s, số tiền %s đ. Mình bấm link để mở mã QR, "
-		"quét bằng app ngân hàng là xong ạ: %s" % (ma_don, tien, link))
-
-
-def cau_gui_the(ma_don, so_tien, link):
-	tien = "{:,}".format(int(so_tien or 0)).replace(",", ".")
-	return ("Dạ tiệm gửi mình link thanh toán thẻ cho đơn %s, số tiền %s đ: %s" % (ma_don, tien, link))
-
-
 def tim_don_cua_nhap(ds_don, ma_nhap):
 	"""Đơn Pancake mang dấu của bản nháp (dòng 'Mã nháp chat tư vấn: DHT-...' trong
 	ghi chú), bỏ đơn đã huỷ. Trả (pancake_id, display_id) hoặc (None, None)."""

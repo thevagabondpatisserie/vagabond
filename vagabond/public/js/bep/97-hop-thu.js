@@ -256,6 +256,15 @@ function htkCss() {
     '.hk-m3 .hk-soan{background:var(--ui-bar-solid,#f6f7f9)}',
     '.hk-shf{padding:8px 0 calc(env(safe-area-inset-bottom,0px) + 12px)}',
     '.hk-shf .btn{margin:8px 16px 0;width:calc(100% - 32px)}',
+    /* v757 Tin tự động gửi khách (Cài đặt trợ lý) và hai chip mới ở ô soạn. */
+    '.hk-td{padding:12px 16px;border-bottom:1px solid var(--ui-line,#eef0f3)}',
+    '.hk-td .hk-g{padding:0;border:0}',
+    '.hk-td .xem{font-size:14px;color:var(--ui-text-2,#5a6070);line-height:1.45;margin:6px 0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}',
+    '.hk-td .hk-nb{min-height:44px;font-size:14px;padding:0 14px}',
+    '.hk-tdx{background:#F1F7FF;border-radius:14px;margin:0 16px 12px;padding:12px 14px;font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}',
+    '.hk-tdl{color:var(--ui-loi,#c0392b);font-size:13px;line-height:1.45;padding:0 16px 8px}',
+    '.hk-soan .viec.v6{grid-template-columns:repeat(3,1fr)}',
+    '.hk-soan .viec .chip.goi{border-color:var(--ui-xong,#12804a);color:var(--ui-xong,#12804a)}',
     '@media (max-width:420px){.hk-soan .viec .chip svg{display:none}}',
     '@media (max-width:400px){.hk-th{grid-template-columns:100px 1fr auto}.hk-pheu .h span{flex-basis:96px}}'
   ].join('\n');
@@ -619,11 +628,15 @@ function htkVeSoan(el, ht, o) {
   else if (!m.cua_so.mo) nhac = '<div class="nhac do">Đã hết giờ nhắn: ' + h(HTK_TEN_KENH[x.kenh]) + ' chỉ cho nhắn trong ' + (x.kenh === 'zalo' ? '7 ngày' : '24 giờ') +
     ' kể từ tin cuối của khách. Gọi điện' + (x.sdt ? ' số ' + h(x.sdt) : '') + ' hoặc nhắn Zalo cho khách.</div>';
   else if (!m.cua_so.mien_phi && x.kenh === 'zalo') nhac = '<div class="nhac">Quá 48 giờ từ tin cuối của khách: tin Zalo từ giờ có tính phí.</div>';
-  soan.innerHTML = nhac + '<div class="viec">' +
+  var dg = m.danh_gia || {}, xung = m.xung || 'anh/chị';
+  soan.innerHTML = nhac + '<div class="viec v6">' +
     '<button class="chip" data-v="mau">' + htkIc('book-open', 16) + 'Câu mẫu</button>' +
     '<button class="chip" data-v="mon">' + htkIc('cake', 16) + 'Gửi món</button>' +
     '<button class="chip" data-v="don">' + htkIc('shopping-cart', 16) + 'Lên đơn</button>' +
-    '<button class="chip" data-v="qr">' + htkIc('scan', 16) + 'Gửi QR</button></div>' +
+    '<button class="chip" data-v="qr">' + htkIc('scan', 16) + 'Gửi QR</button>' +
+    /* v757: Mời đánh giá Google (Sales bấm; viền xanh khi khách vừa khen) và chip Gọi khách anh/chị. */
+    '<button class="chip' + (dg.goi_y ? ' goi' : '') + '" data-v="dg" aria-label="Mời đánh giá Google' + (dg.goi_y ? ', khách vừa khen' : '') + '">' + htkIc('star', 16) + (dg.goi_y ? 'Mời đánh giá' : 'Đánh giá') + '</button>' +
+    '<button class="chip" data-v="xung" aria-label="Gọi khách là ' + h(xung) + '">' + htkIc('user', 16) + 'Gọi: ' + h(xung.charAt(0).toUpperCase() + xung.slice(1)) + '</button></div>' +
     '<div class="hk-sua" style="display:none"><span>Đang sửa câu trợ lý soạn</span><button class="hk-nb d" data-bosua style="min-height:36px">Bỏ sửa</button></div>' +
     '<div class="o"><textarea rows="1" placeholder="' + (mo ? 'Nhập tin nhắn' : 'Không nhắn được lúc này') + '" aria-label="Nội dung tin nhắn"' + (mo ? '' : ' disabled') + '></textarea>' +
     '<button class="gui" aria-label="Gửi" data-gui' + (mo ? '' : ' disabled') + '>' + (htkIc('arrow-up', 20) || '↑') + '</button></div>';
@@ -642,7 +655,45 @@ function htkVeSoan(el, ht, o) {
       if (v === 'mon') return htkGuiMon(ta);
       if (v === 'don') return o.khach(1);
       if (v === 'qr') return htkGuiQrNhanh(el, ht, o);
+      if (v === 'dg') return htkMoiDanhGia(el, ht, o);
+      if (v === 'xung') return htkChonXung(el, ht, o);
     };
+  });
+}
+
+/* v757 chip Gọi khách: chọn Anh, Chị, hoặc để máy đoán. Tin tự động và trợ lý dùng cách gọi này. */
+function htkChonXung(el, ht, o) {
+  var m = el.hkM || {};
+  var ds = [
+    { label: 'Anh', phu: 'Mọi tin gửi khách gọi là anh.', value: 'Anh' },
+    { label: 'Chị', phu: 'Mọi tin gửi khách gọi là chị.', value: 'Chị' },
+    { label: 'Để máy đoán', phu: 'Theo hồ sơ khách và cách khách tự xưng; không rõ thì gọi anh/chị.', value: '' }
+  ];
+  sheet('Gọi khách là', ds, m.xung_chon || '', async function (it) {
+    try {
+      var r = await api('vagabond.tin_tu_dong.luu_xung_ho', { ht: ht, xung: it.value });
+      if (!el.isConnected || el.hkHt !== ht || (o.con && !o.con())) return;
+      el.hkM.xung = r.xung; el.hkM.xung_chon = r.xung_chon;
+      htkVeSoan(el, ht, o);
+      toast('Từ giờ gọi khách là ' + r.xung + '.');
+    } catch (e) { toast(htkLoi(e), 5000); }
+  });
+}
+
+/* v757 Mời đánh giá Google: tin riêng, Sales bấm khi khách đã vui lòng (anh Việt 09/12: không gắn vào
+   tin Đã giao xong). Máy chủ khoá khi có khiếu nại, hoàn tiền, giao lỗi trong 7 ngày hoặc đã mời trong 90 ngày. */
+function htkMoiDanhGia(el, ht, o) {
+  var dg = (el.hkM || {}).danh_gia || {};
+  if (!dg.duoc) { toast(dg.ly_do || 'Chưa mời đánh giá được lúc này.', 6000); return; }
+  var khoa = htkKhoa();
+  sheet('Mời đánh giá Google: chọn cửa hàng', (dg.cua_hang || []).map(function (x) {
+    return { label: x.ten, phu: 'Gửi lời mời kèm link đánh giá Google của cửa hàng này.', value: x.ma };
+  }), dg.mac_dinh || '', async function (it) {
+    try {
+      await api('vagabond.tin_tu_dong.moi_danh_gia', { ht: ht, cua_hang: it.value, khoa_gui: khoa });
+      toast('Đã gửi lời mời đánh giá.');
+      if (el.isConnected && el.hkHt === ht && !(o.con && !o.con())) await htkNapLai(el, ht, o);
+    } catch (e) { toast(htkLoi(e), 6000); }
   });
 }
 
@@ -1654,7 +1705,8 @@ function htkVeCaiDat(el, c) {
   html += '<div class="sec">Giờ trợ lý làm việc</div><div class="card"><div class="hk-o2">' +
     '<div class="hk-o"><label>Từ</label><input type="time" data-o="gio_tu" value="' + h(c.gio_tu) + '"' + (sua ? '' : ' disabled') + '></div>' +
     '<div class="hk-o"><label>Đến</label><input type="time" data-o="gio_den" value="' + h(c.gio_den) + '"' + (sua ? '' : ' disabled') + '></div></div>' +
-    '<div class="hk-o"><label>Câu hẹn ngoài giờ (gửi một lần mỗi ngày cho mỗi khách)</label><textarea rows="3" data-o="cau_hen"' + (sua ? '' : ' disabled') + '>' + h(c.cau_hen) + '</textarea></div></div>';
+    '<div class="hk-nh" style="padding-top:4px">Ngoài giờ này trợ lý gửi Câu hẹn ngoài giờ (mục bên dưới).</div></div>';
+  html += htkTinTdHtml(c, sua);
   html += '<div class="sec">Trợ lý học từ đâu</div><div class="card">' +
     '<div class="hk-kv"><span>Bảng giá, món đang bán trong hệ thống</span>' + htkTt('xa', 'Tự lấy') + '</div>' +
     '<div class="hk-kv"><span>Sổ tay Sales (bên dưới)</span>' + htkTt(c.so_tay ? 'xa' : 'va', c.so_tay ? 'Đã có' : 'Chưa có') + '</div>' +
@@ -1672,6 +1724,7 @@ function htkVeCaiDat(el, c) {
     el.querySelectorAll('[data-tudong]').forEach(function (b) {
       b.onclick = function () { var i = c.tu_dong_kenh.indexOf(b.dataset.tudong); if (i >= 0) c.tu_dong_kenh.splice(i, 1); else c.tu_dong_kenh.push(b.dataset.tudong); htkVeCaiDat(el, htkGiuO(el, c)); };
     });
+    htkTinTdGan(el, c);
     htkKetNoiGan(el, c);
     htkNhapDcGan(el);
     var dk = el.querySelector('[data-dktrang]');
@@ -1689,7 +1742,7 @@ function htkVeCaiDat(el, c) {
       var b = this; b.disabled = true;
       try {
         var r = await api(HTK_M + 'luu_cai_dat', { du_lieu: JSON.stringify({ tro_ly_bat: c.tro_ly_bat, che_do: c.che_do, quan_trong: c.quan_trong, tu_dong_kenh: c.tu_dong_kenh,
-          gio_tu: c.gio_tu, gio_den: c.gio_den, cau_hen: c.cau_hen, so_tay: c.so_tay }) });
+          gio_tu: c.gio_tu, gio_den: c.gio_den, so_tay: c.so_tay, tin_tu_dong: htkTinTdGoi(c), link_danh_gia: c.link_danh_gia || [] }) });
         /* Công tắc, khoá ở mục Kết nối kênh lưu bằng nút riêng: chưa lưu thì giữ trên màn và nhắc. */
         var kn = c.ket_noi, doi = kn && kn.sua && htkKnDoi(el, kn);
         if (doi && r.ket_noi) { r.ket_noi.bat = kn.bat; r.ket_noi.len_don_erp = kn.len_don_erp; r.ket_noi.kenh = kn.kenh; r.ket_noi.nhap = kn.nhap; r.ket_noi.doi = 1; }
@@ -1815,6 +1868,93 @@ function htkKetNoiGan(el, c) {
   };
 }
 /* Chép giá trị đang gõ trong các ô vào c trước khi vẽ lại (bấm chip không mất chữ). */
+/* v757 (anh Việt 09/12): mục Tin tự động gửi khách. Mỗi tin: tên, khi nào gửi, công tắc (tin máy tự
+   gửi) hoặc chip "Sales bấm", hai dòng chữ đang dùng, nút Sửa chữ. Lưu chung bằng nút Lưu cài đặt. */
+function htkTinTdHtml(c, sua) {
+  var ds = c.tin_tu_dong || [];
+  if (!ds.length) return '';
+  return '<div class="sec">Tin tự động gửi khách</div><div class="card">' + ds.map(function (x) {
+    var nut = x.kieu === 'sales' ? htkTt('vi', 'Sales bấm') :
+      '<button class="hk-ct' + (x.bat ? ' on' : '') + '" role="switch" aria-checked="' + (x.bat ? 'true' : 'false') + '" aria-label="' + h(x.ten) + '" data-tdbat="' + h(x.ma) + '"' + (sua ? '' : ' disabled') + '><i></i></button>';
+    return '<div class="hk-td"><div class="hk-g"><div class="g"><b>' + h(x.ten) + (x.da_sua ? ' ' + htkTt('ai', 'Đã sửa') : '') + '</b><span>' + h(x.khi_nao) + '</span></div>' + nut + '</div>' +
+      '<div class="xem">' + h(x.chu) + '</div>' +
+      (sua ? '<button class="hk-nb" data-tdsua="' + h(x.ma) + '">' + htkIc('pencil', 16) + 'Sửa chữ</button>' : '') + '</div>';
+  }).join('') + '<div class="hk-nh" style="padding-top:8px">[anh/chị] máy tự điền theo khách: chip Gọi khách trên hội thoại, hồ sơ khách, cách khách tự xưng; không rõ thì ghi "anh/chị". ' +
+    'Facebook, Instagram, WhatsApp chỉ gửi được trong 24 giờ từ tin cuối của khách, Zalo 7 ngày; quá giờ hệ thống ghi một dòng nội bộ vào hội thoại để Sales gọi khách.</div></div>';
+}
+
+function htkTinTdGan(el, c) {
+  el.querySelectorAll('[data-tdbat]').forEach(function (b) {
+    b.onclick = function () {
+      var x = (c.tin_tu_dong || []).filter(function (y) { return y.ma === b.dataset.tdbat; })[0];
+      if (!x) return;
+      x.bat = x.bat ? 0 : 1;
+      htkVeCaiDat(el, htkGiuO(el, c));
+    };
+  });
+  el.querySelectorAll('[data-tdsua]').forEach(function (b) {
+    b.onclick = function () { htkSuaTinTd(el, c, b.dataset.tdsua); };
+  });
+}
+
+/* Gói gửi máy chủ: {mã: {bat, chu}}. Tin Sales bấm không có công tắc. */
+function htkTinTdGoi(c) {
+  var r = {};
+  (c.tin_tu_dong || []).forEach(function (x) { r[x.ma] = x.kieu === 'sales' ? { chu: x.chu } : { bat: x.bat ? 1 : 0, chu: x.chu }; });
+  return r;
+}
+
+/* Sheet Sửa chữ: ô chữ, chip chèn ô máy tự điền, khung "Khách sẽ thấy" do máy chủ điền thử
+   (MỘT nguồn điền ô: tin_tu_dong_thuan.dien), câu lỗi tại chỗ. Tin Mời đánh giá có thêm link từng cửa hàng. */
+function htkSuaTinTd(el, c, ma) {
+  var x = (c.tin_tu_dong || []).filter(function (y) { return y.ma === ma; })[0];
+  if (!x) return;
+  var lk = (c.link_danh_gia || []).map(function (y) { return { ma: y.ma, ten: y.ten, url: y.url }; });
+  var than = '<div class="hk-nh" style="padding:12px 16px 4px">' + h(x.khi_nao) + '</div>' +
+    '<div class="hk-o"><label>Chữ gửi khách</label><textarea rows="6" data-tdchu>' + h(x.chu) + '</textarea></div>' +
+    '<div class="hk-nh" style="padding:4px 16px 0">Bấm để chèn ô máy tự điền:</div><div class="hk-wrap" style="padding-top:6px">' +
+    x.o.map(function (o) { return '<button class="chip" data-tdo="' + h(o) + '">' + h(o) + '</button>'; }).join('') + '</div>' +
+    (ma === 'danh_gia' ? '<div class="sec" style="margin-top:4px">Link đánh giá Google của từng cửa hàng</div>' + (lk.length ? lk.map(function (y, i) {
+      return '<div class="hk-o"><label>' + h(y.ten) + '</label><input type="url" inputmode="url" placeholder="https://g.page/r/.../review" data-tdlk="' + i + '" value="' + h(y.url) + '"></div>';
+    }).join('') : '<div class="hk-nh">Chưa có cửa hàng nào đang nhận đơn.</div>') : '') +
+    '<div class="sec" style="margin-top:4px">Khách sẽ thấy (điền thử)</div><div class="hk-tdx" data-tdxem>Đang điền thử...</div><div class="hk-tdl" data-tdloi></div>' +
+    '<div style="display:flex;gap:10px;padding:4px 16px 16px"><button class="hk-nb d" data-tdgoc style="flex:1">Về chữ mặc định</button><button class="hk-nb c" data-tdxong>Xong</button></div>';
+  var s = htkSheet('Sửa tin: ' + x.ten, than);
+  var ta = s.box.querySelector('[data-tdchu]'), xem = s.box.querySelector('[data-tdxem]'), loi = s.box.querySelector('[data-tdloi]');
+  var luot = 0, hen = null;
+  async function thu() {
+    var n = ++luot;
+    try {
+      var r = await api('vagabond.tin_tu_dong.xem_thu', { ma: ma, chu: ta.value, xung: 'chị' });
+      if (n !== luot) return; /* lời trả muộn của lần gõ trước không đè lần sau */
+      xem.textContent = r.chu || '(trống)';
+      loi.textContent = (r.loi || []).join(' ');
+    } catch (e) { if (n === luot) loi.textContent = htkLoi(e); }
+  }
+  ta.oninput = function () { clearTimeout(hen); hen = setTimeout(thu, 350); };
+  s.box.querySelectorAll('[data-tdo]').forEach(function (b) {
+    b.onclick = function () {
+      var o = b.dataset.tdo, a = ta.selectionStart == null ? ta.value.length : ta.selectionStart, z = ta.selectionEnd == null ? a : ta.selectionEnd;
+      ta.value = ta.value.slice(0, a) + o + ta.value.slice(z);
+      ta.focus(); if (ta.setSelectionRange) ta.setSelectionRange(a + o.length, a + o.length);
+      thu();
+    };
+  });
+  s.box.querySelector('[data-tdgoc]').onclick = function () { ta.value = x.chu_mac_dinh; thu(); };
+  s.box.querySelector('[data-tdxong]').onclick = function () {
+    x.chu = ta.value;
+    x.da_sua = ta.value.trim() !== String(x.chu_mac_dinh).trim() ? 1 : 0;
+    if (ma === 'danh_gia') {
+      s.box.querySelectorAll('[data-tdlk]').forEach(function (i) { lk[+i.dataset.tdlk].url = i.value.trim(); });
+      c.link_danh_gia = lk;
+    }
+    s.dong();
+    if (el.isConnected) htkVeCaiDat(el, htkGiuO(el, c));
+    toast('Bấm Lưu cài đặt để lưu chữ mới.');
+  };
+  thu();
+}
+
 function htkGiuO(el, c) {
   el.querySelectorAll('[data-o]').forEach(function (i) { c[i.dataset.o] = i.value; });
   if (c.ket_noi) htkKnGiu(el, c.ket_noi); /* khoá đang gõ ở mục Kết nối kênh */

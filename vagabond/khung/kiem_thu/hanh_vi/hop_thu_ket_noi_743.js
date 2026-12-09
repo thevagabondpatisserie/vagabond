@@ -77,7 +77,7 @@ function nhanh() { return new Promise(function (ok) { setImmediate(ok); }); }
   var ig = c.ket_noi.kenh[1];
   kq.bam_ig = { ig_nhan: ig.nhan, ig_gui: ig.gui, go_con: el.querySelector('[data-knkhoa="meta_verify_token"]').value };
 
-  el.querySelector('[data-o="cau_hen"]').value = 'Câu hẹn đang gõ';
+  el.querySelector('[data-o="so_tay"]').value = 'Câu hẹn đang gõ';
   var r = kn(1); r.kenh[1].nhan = 1; r.khoa.meta_verify_token = 1;
   traApi = r;
   await el.querySelector('[data-luukn]').onclick();
@@ -85,7 +85,7 @@ function nhanh() { return new Promise(function (ok) { setImmediate(ok); }); }
   kq.goi = a[0] === 'vagabond.hop_thu_khach.luu_ket_noi' ? JSON.parse(a[1].du_lieu) : a;
   var nhan = el.querySelector('[data-knkhoa="meta_verify_token"]').parentNode.querySelector('label').innerHTML;
   kq.sau_luu = { chip: /Đã khai/.test(nhan) ? 'Đã khai' : 'khác', o_trong: el.querySelector('[data-knkhoa="meta_verify_token"]').value === '', toast: toasts[toasts.length - 1],
-    cau_hen: el.querySelector('[data-o="cau_hen"]').value };
+    so_tay: el.querySelector('[data-o="so_tay"]').value };
 
   /* Bấm lưu rồi rời màn trước khi máy chủ trả lời. */
   toasts = [];
@@ -127,14 +127,14 @@ function nhanh() { return new Promise(function (ok) { setImmediate(ok); }); }
   el.querySelector('[data-kn="ig_nhan"]').onclick();
   dang.ig_sau_bam = c.ket_noi.kenh[1].nhan;
   await el.querySelector('[data-luukn]').onclick();
-  el.querySelector('[data-o="cau_hen"]').value = 'Gõ trong lúc chờ';
+  el.querySelector('[data-o="so_tay"]').value = 'Gõ trong lúc chờ';
   dang.goi_luu = goiApi.filter(function (x) { return x[0] === 'vagabond.hop_thu_khach.luu_ket_noi'; }).length;
   var rr = kn(1); rr.kenh[1].nhan = 1;
   hoan.ok(rr); await p; await nhanh();
   hoan = null;
   dang.sau = { cong_tac_mo: soMo(el), ig_nhan: el.querySelector('[data-kn="ig_nhan"]').getAttribute('aria-checked'),
     tro_ly_bat: el.querySelector('[data-trolybat]').getAttribute('aria-checked'),
-    cau_hen: el.querySelector('[data-o="cau_hen"]').value, toast: toasts[toasts.length - 1] };
+    so_tay: el.querySelector('[data-o="so_tay"]').value, toast: toasts[toasts.length - 1] };
   kq.dang_luu = dang;
 
   /* Bấm công tắc, gõ khoá rồi bấm Lưu cài đặt (nút dưới đáy): máy chủ trả trạng thái cũ

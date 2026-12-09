@@ -711,6 +711,10 @@ def mo(ht=None, truoc=None):
 	bay_gio = now_datetime()
 	cs = t.cua_so(h.kenh, _giay(h.khach_nhan_cuoi), _giay(bay_gio))
 	c = cd()
+	from vagabond import tin_tu_dong
+
+	# v757: chip Gọi khách (anh/chị) và nút Mời đánh giá Google.
+	them = tin_tu_dong.cho_hoi_thoai(ht, h.get("xung_ho"))
 	h = _ds_dong({k: h.get(k) for k in COT_DS + ("ma_khach_kenh", "nguon_qc", "khach_nhan_cuoi")}, _giay(bay_gio))
 	h["khach_nhan_cuoi"] = str(h.get("khach_nhan_cuoi") or "")
 	h["ten_sales"] = ten.get(h.get("sales") or "", "")
@@ -719,6 +723,7 @@ def mo(ht=None, truoc=None):
 		"cua_so": cs, "gui_bat": 1 if gui_bat(c, h["kenh"]) else 0,
 		"giai_doan": [{"ma": g, "giai_thich": t.GIAI_THICH_GIAI_DOAN[g]} for g in t.GIAI_DOAN],
 		"cau_mau": cau_mau(c),
+		"xung": them["xung"], "xung_chon": them["xung_chon"], "danh_gia": them["danh_gia"],
 	}
 
 
@@ -1052,8 +1057,13 @@ def cai_dat():
 	_kiem()
 	c = cd()
 	ma_che_do = dict((v, k) for k, v in t.TEN_CHE_DO.items()).get(c.get("che_do") or "", t.CHE_DO_MAC_DINH)
+	from vagabond import tin_tu_dong
+
+	tin_td, link_dg = tin_tu_dong.cho_man_cai_dat(c)
 	return {
 		"bat": cint(c.get("bat")),
+		# v757: mục Tin tự động gửi khách (câu hẹn ngoài giờ nằm trong đây).
+		"tin_tu_dong": tin_td, "link_danh_gia": link_dg,
 		"kenh": [{"ma": k, "ten": t.TEN_KENH[k], "nhan": 1 if cint(c.get(O_KENH[k][0])) else 0,
 			"gui": 1 if cint(c.get(O_KENH[k][1])) else 0} for k in t.KENH],
 		"tro_ly_bat": cint(c.get("tro_ly_bat")),
@@ -1065,7 +1075,6 @@ def cai_dat():
 		"tu_dong_kenh": doc_ds(c.get("tu_dong_kenh"), ()),
 		"gio_tu": c.get("gio_tu") or t.GIO_LAM_MAC_DINH[0],
 		"gio_den": c.get("gio_den") or t.GIO_LAM_MAC_DINH[1],
-		"cau_hen": c.get("cau_hen") or t.CAU_HEN_MAC_DINH,
 		"so_tay": c.get("so_tay") or "",
 		"co_khoa_meta": 1 if _khoa_cd(c, "meta_verify_token") else 0,
 		"duoc_sua": 1 if _co(VAI_CAI) else 0,
@@ -1174,7 +1183,7 @@ def doc_ds(v, mac_dinh):
 
 @frappe.whitelist(methods=["POST"])
 def luu_cai_dat(du_lieu=None):
-	"""Lưu chế độ trợ lý, nhóm tin quan trọng, kênh tự gửi, giờ làm, sổ tay.
+	"""Lưu chế độ trợ lý, nhóm tin quan trọng, kênh tự gửi, giờ làm, sổ tay, tin tự động.
 	Bật kênh nhận, gửi và khoá Meta lưu bằng nút Lưu kết nối (luu_ket_noi), không ở đây."""
 	_kiem()
 	if not _co(VAI_CAI):
@@ -1198,11 +1207,11 @@ def luu_cai_dat(du_lieu=None):
 			if not t.gio_hop_le(v):
 				frappe.throw("Giờ làm việc phải dạng 08:00, từ 00:00 tới 23:59.")
 			c.set(o, v)
-	if d.get("cau_hen") is not None:
-		chu = str(d["cau_hen"]).strip()
-		if t.so_tai_khoan_trong(chu):
-			frappe.throw("Câu hẹn có dãy số giống số tài khoản ngân hàng, bỏ dãy số đó đi.")
-		c.cau_hen = chu
+	if d.get("tin_tu_dong") is not None or d.get("link_danh_gia") is not None:
+		# v757: câu hẹn ngoài giờ và các tin tự động lưu chung ở ô tin_tu_dong (một nguồn).
+		from vagabond import tin_tu_dong
+
+		tin_tu_dong.luu_tu_man(c, d.get("tin_tu_dong"), d.get("link_danh_gia"))
 	if d.get("so_tay") is not None:
 		c.so_tay = str(d["so_tay"])[:60000]
 	c.flags.ignore_permissions = True

@@ -893,6 +893,10 @@ CUA_NGO = {
 	# giám đốc; luu_diem_giao_web chỉ giám đốc, trưởng Sales, quản trị hệ thống.
 	"so_don.py": ["danh_sach", "luu_diem_giao_web"],
 	"so_don_thuan.py": [],
+	# v757 Tin tự động gửi khách: mọi hàm kiểm vai Sales (hop_thu_khach._kiem). xem_thu chỉ điền
+	# dữ liệu giả; moi_danh_gia gửi qua cửa gửi chung, máy chủ xét lại điều kiện mời.
+	"tin_tu_dong.py": ["luu_xung_ho", "moi_danh_gia", "xem_thu"],
+	"tin_tu_dong_thuan.py": [],
 }
 
 
