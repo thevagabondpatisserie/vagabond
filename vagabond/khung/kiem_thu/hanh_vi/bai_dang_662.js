@@ -1171,6 +1171,44 @@ var MKT = ['Marketing'];
     dung('2 chủ đề thì không có ô tìm', !mot(sheet(m2), '#bdCdTim'));
   });
 
+  /* Codex #692 vòng 4: chạy đủ chuỗi tải ảnh trên trang (bdChonAnh -> hai lượt them_anh
+     liên tiếp -> thông báo cuối), không chỉ kiểm hàm phụ. Bài Story: lượt một chỉ có a1
+     (511x768, Story chọn a1, mờ nặng), lượt hai thêm a2 1080x1920 thì Story chọn a2. */
+  function storyLuot(dsIg, them) {
+    return baiMau(Object.assign({ kieu: 'Story', kenh_chon: ['ig'], ban: { ig: { chu: 'Bánh ig', tieu_de: '', ai: 1 } },
+      cho_kenh: { ig: dsIg } }, them || {}));
+  }
+  async function taiHaiAnhStory(luotCuoi) {
+    var lan = 0;
+    var m = dungMoi(MKT, {
+      xem: function () { return storyLuot([]); },
+      them_anh: function () {
+        lan++;
+        if (lan === 1) return storyLuot([{ ten: 'a1', url: '/files/a1.jpg@BD-1', khung: '9:16', cat: true, rong: 511, cao: 768, rong_ra: 432, nguong: 1080, mo: 2, so: 0 }], { ban_luu: 6 });
+        return storyLuot(luotCuoi, { ban_luu: 7 });
+      }
+    });
+    m.g.bdTaiTep = function (f, ma) { return Promise.resolve('/files/' + f.name + '@' + ma); };
+    await m.g.scrBaiDangSoan('BD-1');
+    m.g.bdChonAnh();
+    var inp = m.tai.body.children.filter(function (x) { return x.tagName && String(x.tagName).toLowerCase() === 'input'; }).pop();
+    dung('có ô chọn tệp', !!inp);
+    inp.files = [{ name: 'a1.jpg' }, { name: 'a2.jpg' }];
+    await inp.onchange();
+    bang('hai lượt them_anh', goiTen(m, 'them_anh').map(function (x) { return x.ts.file_url; }), ['/files/a1.jpg@BD-1', '/files/a2.jpg@BD-1']);
+    return m.toast[m.toast.length - 1] || '';
+  }
+
+  await ca('Codex #692 vòng 4: tải 2 ảnh cho Story qua nút chọn ảnh, lượt cuối Story chọn ảnh lớn: thông báo cuối KHÔNG báo sẽ mờ', async function () {
+    var t = await taiHaiAnhStory([{ ten: 'a2', url: '/files/a2.jpg@BD-1', khung: '9:16', cat: false, rong: 1080, cao: 1920, rong_ra: 1080, nguong: 1080, mo: 0, so: 1 }]);
+    bang('thông báo cuối', t, 'Đã tải 2 ảnh');
+  });
+
+  await ca('Codex #692 vòng 4: tải 2 ảnh cho Story qua nút chọn ảnh, lượt cuối Story vẫn là ảnh nhỏ: thông báo cuối báo sẽ mờ trên Instagram', async function () {
+    var t = await taiHaiAnhStory([{ ten: 'a1', url: '/files/a1.jpg@BD-1', khung: '9:16', cat: true, rong: 511, cao: 768, rong_ra: 432, nguong: 1080, mo: 2, so: 0 }]);
+    bang('thông báo cuối', t, 'Đã tải 2 ảnh. 1 ảnh quá nhỏ, sẽ mờ trên Instagram: xin designer bản rộng từ 1080 px');
+  });
+
   console.log('\n' + ket.dat + ' ca đạt, ' + ket.hong + ' ca hỏng.');
   process.exit(ket.hong ? 1 : 0);
 })();
