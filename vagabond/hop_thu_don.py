@@ -69,6 +69,11 @@ def _sach(du_lieu):
 def tim_mon(tim=None):
 	"""Ô chọn món có tìm: món đang bán, có giá, kèm ảnh. Tối đa 30 món."""
 	hop_thu._kiem()
+	return _tim_mon(tim, 30)
+
+
+def _tim_mon(tim, gioi_han):
+	"""Món đang bán, có giá, khớp tên: MỘT nguồn cho ô Thêm món và gợi ý món của Điền từ chat."""
 	q = str(tim or "").strip()
 	loc = {"disabled": 0, "is_sales_item": 1, "has_variants": 0, "standard_rate": [">", 0]}
 	if q:
@@ -78,7 +83,7 @@ def tim_mon(tim=None):
 		if khop is not None:
 			loc["name"] = ["in", khop or ["__khong__"]]
 	ds = frappe.get_all("Item", filters=loc, fields=["name", "item_name", "standard_rate", "image", "item_group"],
-		order_by="modified desc", limit_page_length=30)
+		order_by="modified desc", limit_page_length=gioi_han)
 	return [{"ma": x.name, "ten": x.item_name or x.name, "gia": int(x.standard_rate or 0), "anh": x.image or "",
 		"nhom": x.item_group or ""} for x in ds]
 
@@ -453,7 +458,7 @@ def _dem_dien():
 @frappe.whitelist(methods=["POST"])
 def dien_tu_chat(ht=None):
 	"""Nút "Điền từ chat" trên thẻ Tạo đơn: trợ lý đọc 40 tin gần nhất, trả các ô đọc được đã làm
-	sạch. KHÔNG lưu nháp, KHÔNG lên đơn: màn hình chỉ điền vào ô còn trống, viền vàng để Sales kiểm."""
+	sạch. KHÔNG lưu nháp, KHÔNG lên đơn: màn hình chỉ điền vào ô còn trống, viền xanh để Sales kiểm."""
 	hop_thu._kiem()
 	from frappe.utils import nowdate
 
@@ -484,13 +489,30 @@ def dien_tu_chat(ht=None):
 	except Exception:
 		frappe.log_error(title="Chat tư vấn khách: Điền từ chat chưa đọc được", message=frappe.get_traceback())
 		frappe.throw("Trợ lý chưa đọc được hội thoại lúc này. Thử lại sau ít phút hoặc điền tay.")
-	dien, chua = t.doc_ai_dien(chu, {m.ma for m in ds_mon}, tang_qua_don.KHUNG_GIO, hom_nay)
+	chua_sl = []
+	dien, _chua = t.doc_ai_dien(chu, {m.ma for m in ds_mon}, tang_qua_don.KHUNG_GIO, hom_nay, chua_sl=chua_sl)
+	# v759 (anh Việt 09/12): món khách nhắc mà trợ lý chưa chọn mã thì tìm theo tên trong món đang bán:
+	# một món khớp thì thêm luôn, nhiều món thì gợi ý để Sales chọn ở mục Món.
+	chua, goi_y = [], []
+	for ten_m, sl in chua_sl:
+		loai, kq = t.xep_mon_chua_khop(ten_m, sl, _tim_mon(ten_m, 5))
+		if loai == "them":
+			ds_dien = dien.setdefault("mon", [])
+			co = [x for x in ds_dien if x["ma"] == kq["ma"]]
+			if co:
+				co[0]["sl"] = min(99, co[0]["sl"] + kq["sl"])
+			else:
+				ds_dien.append(kq)
+		elif loai == "chon":
+			goi_y.append(kq)
+		else:
+			chua.append(kq)
 	if dien.get("mon"):
 		_them_gia(dien)
 		dien["mon"] = [x for x in dien["mon"] if x.get("gia")]
 		if not dien["mon"]:
 			dien.pop("mon")
-	return {"dien": dien, "chua_khop": chua}
+	return {"dien": dien, "chua_khop": chua, "goi_y_mon": goi_y}
 
 
 # ---------------------------------------------------------------- phí giao
