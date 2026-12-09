@@ -3,7 +3,7 @@
  "name": "Vagabond Cai Dat Nhan Su",
  "module": "Vagabond",
  "engine": "InnoDB",
- "modified": "2026-12-03 15:00:00.000000",
+ "modified": "2026-12-08 23:30:00.000000",
  "issingle": 1,
  "track_changes": 1,
  "fields": [
@@ -131,6 +131,20 @@
    "label": "Mẫu lịch (hệ thống tự ghi)",
    "read_only": 1,
    "hidden": 1
+  },
+  {
+   "fieldname": "cong_viec",
+   "fieldtype": "Long Text",
+   "label": "Công việc (hệ thống tự ghi)",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "ban_cong_viec",
+   "fieldtype": "Int",
+   "label": "Bản cài đặt công việc",
+   "read_only": 1,
+   "hidden": 1
   }
  ],
  "permissions": [
@@ -178,6 +192,8 @@
   "cham_cong",
   "ban_cham_cong",
   "da_cai",
-  "mau_lich"
+  "mau_lich",
+  "cong_viec",
+  "ban_cong_viec"
  ]
 }

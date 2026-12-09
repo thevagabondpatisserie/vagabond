@@ -1,0 +1,314 @@
+{
+ "actions": [],
+ "autoname": "VC-.YY.-.MM.-.#####",
+ "creation": "2026-12-08 23:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "khoa",
+  "ngay",
+  "diem",
+  "nhom",
+  "cach",
+  "lich_ca",
+  "nhan_vien",
+  "ho_ten",
+  "bo_phan",
+  "ca",
+  "ten_ca",
+  "cau_hinh",
+  "ten_cau_hinh",
+  "ma_viec",
+  "ten_viec",
+  "bang_chung",
+  "han_tu",
+  "han_den",
+  "chan_ra",
+  "cho_muon",
+  "phat_muon",
+  "tien_muon",
+  "phat_khong",
+  "tien_khong",
+  "doi_tuong",
+  "gia_tri",
+  "nhac_phut",
+  "nhac",
+  "sec_xong",
+  "trang_thai",
+  "luc_xong",
+  "nguoi_xong",
+  "nv_xong",
+  "ho_ten_xong",
+  "tep",
+  "loai_tep",
+  "ly_do",
+  "xet",
+  "nguoi_xet",
+  "luc_xet",
+  "diem_qly",
+  "nhan_xet",
+  "nguoi_cham",
+  "ban_luu"
+ ],
+ "fields": [
+  {
+   "fieldname": "khoa",
+   "fieldtype": "Data",
+   "label": "Khoá việc",
+   "unique": 1,
+   "read_only": 1,
+   "length": 40
+  },
+  {
+   "fieldname": "ngay",
+   "fieldtype": "Date",
+   "label": "Ngày",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "diem",
+   "fieldtype": "Data",
+   "label": "Điểm làm"
+  },
+  {
+   "fieldname": "nhom",
+   "fieldtype": "Data",
+   "label": "Nhóm",
+   "search_index": 1
+  },
+  {
+   "fieldname": "cach",
+   "fieldtype": "Data",
+   "label": "Cách giao"
+  },
+  {
+   "fieldname": "lich_ca",
+   "fieldtype": "Data",
+   "label": "Dòng lịch nguồn",
+   "search_index": 1
+  },
+  {
+   "fieldname": "nhan_vien",
+   "fieldtype": "Link",
+   "label": "Nhân viên",
+   "options": "Employee"
+  },
+  {
+   "fieldname": "ho_ten",
+   "fieldtype": "Data",
+   "label": "Họ tên"
+  },
+  {
+   "fieldname": "bo_phan",
+   "fieldtype": "Data",
+   "label": "Bộ phận"
+  },
+  {
+   "fieldname": "ca",
+   "fieldtype": "Data",
+   "label": "Ca"
+  },
+  {
+   "fieldname": "ten_ca",
+   "fieldtype": "Data",
+   "label": "Tên ca"
+  },
+  {
+   "fieldname": "cau_hinh",
+   "fieldtype": "Data",
+   "label": "Mã cấu hình",
+   "search_index": 1
+  },
+  {
+   "fieldname": "ten_cau_hinh",
+   "fieldtype": "Data",
+   "label": "Cấu hình"
+  },
+  {
+   "fieldname": "ma_viec",
+   "fieldtype": "Data",
+   "label": "Mã việc"
+  },
+  {
+   "fieldname": "ten_viec",
+   "fieldtype": "Data",
+   "label": "Tên việc",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "bang_chung",
+   "fieldtype": "Data",
+   "label": "Bằng chứng"
+  },
+  {
+   "fieldname": "han_tu",
+   "fieldtype": "Datetime",
+   "label": "Phải xong từ"
+  },
+  {
+   "fieldname": "han_den",
+   "fieldtype": "Datetime",
+   "label": "Phải xong trước",
+   "search_index": 1
+  },
+  {
+   "fieldname": "chan_ra",
+   "fieldtype": "Check",
+   "label": "Phải xong mới được Ra ca"
+  },
+  {
+   "fieldname": "cho_muon",
+   "fieldtype": "Check",
+   "label": "Được xong muộn"
+  },
+  {
+   "fieldname": "phat_muon",
+   "fieldtype": "Check",
+   "label": "Tính vi phạm khi xong muộn"
+  },
+  {
+   "fieldname": "tien_muon",
+   "fieldtype": "Int",
+   "label": "Tiền vi phạm xong muộn"
+  },
+  {
+   "fieldname": "phat_khong",
+   "fieldtype": "Check",
+   "label": "Tính vi phạm khi không xong"
+  },
+  {
+   "fieldname": "tien_khong",
+   "fieldtype": "Int",
+   "label": "Tiền vi phạm không xong"
+  },
+  {
+   "fieldname": "doi_tuong",
+   "fieldtype": "Data",
+   "label": "Giao theo"
+  },
+  {
+   "fieldname": "gia_tri",
+   "fieldtype": "Small Text",
+   "label": "Giá trị giao"
+  },
+  {
+   "fieldname": "nhac_phut",
+   "fieldtype": "Int",
+   "label": "Nhắc trước (phút)"
+  },
+  {
+   "fieldname": "nhac",
+   "fieldtype": "Check",
+   "label": "Đã nhắc"
+  },
+  {
+   "fieldname": "sec_xong",
+   "fieldtype": "Section Break",
+   "label": "Kết quả"
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Data",
+   "label": "Trạng thái",
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "luc_xong",
+   "fieldtype": "Datetime",
+   "label": "Lúc đánh dấu"
+  },
+  {
+   "fieldname": "nguoi_xong",
+   "fieldtype": "Link",
+   "label": "Người bấm",
+   "options": "User"
+  },
+  {
+   "fieldname": "nv_xong",
+   "fieldtype": "Link",
+   "label": "Nhân viên bấm",
+   "options": "Employee"
+  },
+  {
+   "fieldname": "ho_ten_xong",
+   "fieldtype": "Data",
+   "label": "Tên người bấm"
+  },
+  {
+   "fieldname": "tep",
+   "fieldtype": "Data",
+   "label": "Tệp bằng chứng"
+  },
+  {
+   "fieldname": "loai_tep",
+   "fieldtype": "Data",
+   "label": "Loại tệp"
+  },
+  {
+   "fieldname": "ly_do",
+   "fieldtype": "Small Text",
+   "label": "Lý do không làm được"
+  },
+  {
+   "fieldname": "xet",
+   "fieldtype": "Data",
+   "label": "Xét lý do"
+  },
+  {
+   "fieldname": "nguoi_xet",
+   "fieldtype": "Link",
+   "label": "Người xét",
+   "options": "User"
+  },
+  {
+   "fieldname": "luc_xet",
+   "fieldtype": "Datetime",
+   "label": "Lúc chấm hoặc xét"
+  },
+  {
+   "fieldname": "diem_qly",
+   "fieldtype": "Data",
+   "label": "Điểm quản lý chấm"
+  },
+  {
+   "fieldname": "nhan_xet",
+   "fieldtype": "Small Text",
+   "label": "Nhận xét"
+  },
+  {
+   "fieldname": "nguoi_cham",
+   "fieldtype": "Link",
+   "label": "Người chấm",
+   "options": "User"
+  },
+  {
+   "fieldname": "ban_luu",
+   "fieldtype": "Int",
+   "label": "Bản lưu"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-08 23:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Viec Ca",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1
+  }
+ ],
+ "search_fields": "ten_viec,ngay",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "ten_viec",
+ "track_changes": 0
+}

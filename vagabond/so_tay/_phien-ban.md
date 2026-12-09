@@ -15,6 +15,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v755
 - Ảnh bài đăng bị mờ: cỡ ảnh tối thiểu
 
+## v754
+- Việc của ca: xong việc mới được Ra ca
+- Công việc: theo dõi, chấm điểm, điểm tháng
+
 ## v753
 - Chat tư vấn khách: ô còn thiếu, địa chỉ gợi ý và sổ địa chỉ tự có
 
