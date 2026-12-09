@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v764
+- Ô Bếp làm trên Kiểm bánh chỉ bên Sales nhập
+- BTP sẵn và Đủ decor trừ ngay khi bếp nhập Bếp làm
+
 ## v763
 - Gửi đơn thật về Meta để quảng cáo học đúng
 - Quảng cáo Meta: chiến dịch, khung giờ, gợi ý ngân sách

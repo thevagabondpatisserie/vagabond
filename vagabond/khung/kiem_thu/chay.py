@@ -454,6 +454,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_cong_viec_752,
 	# v762 nút Đặt bàn, Khách sỉ, Thành viên không hiện vòng viền thứ hai khi rê chuột.
 	thu_nut_dich_vu_762,
+	# v764 ô Bếp làm trên màn Kiểm bánh chỉ bên Sales sửa (Loan Anh 09/12/2026).
+	thu_quyen_bep_lam_764,
 )
 
 
