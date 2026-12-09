@@ -2393,6 +2393,32 @@ Lên đơn trong hội thoại: đơn vào Pancake POS như đơn tạo tay, r�
 - Bấm Tạo đơn hai lần không ra hai đơn.
 - Đổi điểm Club chưa có ở màn này: đổi trên Pancake như cũ.
 
+## Chat tư vấn khách: ô còn thiếu, địa chỉ gợi ý và sổ địa chỉ tự có
+Từ khoá: ô viền đỏ, còn thiếu trước khi tạo đơn, gợi ý địa chỉ, phường, địa chỉ cũ, sổ địa chỉ khách, nhập sổ địa chỉ từ Pancake, của tôi, làm và giao từ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách, thẻ Tạo đơn | [[Thêm địa chỉ mới]], [[Tạo đơn]] |
+| Quản trị hệ thống | Trợ lý trả lời khách (bánh răng), mục Sổ địa chỉ khách | [[Nhập]] |
+
+**Ô còn thiếu**
+1. Ô nào chưa điền thì viền đỏ, ghi Cần điền hoặc Cần chọn.
+2. Khối Còn thiếu trước khi tạo đơn: bấm một dòng là màn nhảy tới đúng ô đó.
+
+**Địa chỉ giao**
+1. Mở sổ địa chỉ, bấm [[Thêm địa chỉ mới]], gõ số nhà và tên đường.
+2. Chọn một dòng gợi ý: hệ thống điền địa chỉ, Phường, Tỉnh và lấy vị trí để Tra phí chính xác.
+3. Khách nói theo quận, phường cũ thì ghi vào ô Địa chỉ cũ để đối chiếu; tài xế vẫn dùng địa chỉ mới.
+
+**Sổ địa chỉ tự có**
+- Nối hồ sơ khách là hệ thống tự thêm địa chỉ các đơn cũ của khách (đơn giao, đơn Pancake cùng số điện thoại), có chip Từ đơn cũ.
+- Quản trị hệ thống bấm [[Nhập]] ở mục Sổ địa chỉ khách để nhập một lần toàn bộ địa chỉ trên Pancake cho khách đã có hồ sơ. Không tạo hồ sơ khách mới, không nhập trùng.
+
+**Cửa hàng và bộ lọc**
+- Giao tận nơi: ô cửa hàng ghi Làm và giao từ (tên cửa hàng); phí giao tính từ cửa hàng đó. Nhận tại quầy ghi Khách nhận tại.
+- Chip Của tôi đứng thứ hai: hội thoại mình phụ trách (người trả lời đầu tiên tự thành Sales phụ trách).
+- Mỗi hàng chip một dòng; máy tính lăn chuột trên hàng để xem chip còn lại. Nút Giai đoạn nằm cạnh ô tìm.
+
 ## Chat tư vấn khách: lên đơn thẳng vào ERP, mã đơn CHT
 Từ khoá: lên đơn ERP, không qua Pancake, phiếu đặt, mã CHT, tài khoản ảo, mã QR, khớp tiền SePay, phiếu thu chờ ghi sổ, thẻ qua link, OnePay, app ngân hàng
 

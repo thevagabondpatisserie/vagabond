@@ -57,8 +57,9 @@ TT_DONG = {
 	TT_HET_GIO: ("Hết giờ nhắn", "xm"),
 	TT_DA_TRA_LOI: ("Đã trả lời", "xa"),
 }
-# Chip lọc hàng một, theo thứ tự trên màn. "cua_toi": Sales phụ trách là mình.
-LOC_TT = ("", TT_CHUA_TRA_LOI, "cua_toi", TT_HUA, TT_CHO_TT, TT_HET_GIO)
+# Chip lọc hàng một, theo thứ tự trên màn. "cua_toi": Sales phụ trách là mình (người trả lời đầu tiên tự
+# thành Sales phụ trách, cap_sau_gui); v751 đưa lên thứ hai như các hộp chat khác (anh Việt 08/12).
+LOC_TT = ("", "cua_toi", TT_CHUA_TRA_LOI, TT_CHO_TT, TT_HUA, TT_HET_GIO)
 TEN_LOC_TT = {"": "Tất cả", TT_CHUA_TRA_LOI: "Chưa trả lời", "cua_toi": "Của tôi", TT_HUA: "Hứa nhắn lại",
 	TT_CHO_TT: "Chờ thanh toán", TT_HET_GIO: "Hết giờ nhắn"}
 # Chip khoảng ngày (theo tin cuối): số ngày, 0 là mọi lúc.
@@ -602,37 +603,43 @@ def tinh_tong(mon, phi_giao=0, mien_phi=0, giam=0, diem=0):
 		"tong": tien_mon - giam - diem + phi}
 
 
-def thieu_de_len_don(p):
-	"""Mọi chỗ còn thiếu của bản nháp đơn, trả một lượt để Sales sửa một lần."""
+def o_thieu(p):
+	"""THUẦN (v751, anh Việt 08/12): mọi chỗ còn thiếu của bản nháp đơn, mỗi chỗ kèm mã ô
+	để màn Tạo đơn viền đỏ đúng ô đó. MỘT nguồn: thieu_de_len_don chỉ lấy câu từ đây."""
 	p = p or {}
-	thieu = []
+	ra = []
 	if not str(p.get("ten") or "").strip():
-		thieu.append("Chưa có tên người đặt.")
+		ra.append(("ten", "Chưa có tên người đặt."))
 	if not _la_so_dien_thoai(re.sub(r"\D", "", str(p.get("sdt") or ""))):
-		thieu.append("Số điện thoại người đặt chưa đúng dạng.")
+		ra.append(("sdt", "Số điện thoại người đặt chưa đúng dạng."))
 	if not [x for x in (p.get("mon") or []) if int(x.get("sl") or 0) > 0]:
-		thieu.append("Chưa chọn món.")
+		ra.append(("mon", "Chưa chọn món."))
 	if not str(p.get("cua_hang") or "").strip():
-		thieu.append("Chưa chọn cửa hàng làm và giao bánh.")
+		ra.append(("cua_hang", "Chưa chọn cửa hàng làm và giao bánh."))
 	if not p.get("tai_quay"):
 		if len(str(p.get("dia_chi") or "").strip()) < 8:
-			thieu.append("Chưa có địa chỉ giao.")
+			ra.append(("dia_chi", "Chưa có địa chỉ giao."))
 		if not p.get("nguoi_nhan_la_nguoi_dat"):
 			if not str(p.get("ten_nhan") or "").strip():
-				thieu.append("Chưa có tên người nhận.")
+				ra.append(("ten_nhan", "Chưa có tên người nhận."))
 			if not _la_so_dien_thoai(re.sub(r"\D", "", str(p.get("sdt_nhan") or ""))):
-				thieu.append("Số điện thoại người nhận chưa đúng dạng.")
+				ra.append(("sdt_nhan", "Số điện thoại người nhận chưa đúng dạng."))
 	if not re.match(r"^\d{4}-\d{2}-\d{2}$", str(p.get("ngay") or "")):
-		thieu.append("Chưa chọn ngày nhận.")
+		ra.append(("ngay", "Chưa chọn ngày nhận."))
 	if not str(p.get("khung_gio") or "").strip():
-		thieu.append("Chưa chọn khung giờ nhận.")
+		ra.append(("khung_gio", "Chưa chọn khung giờ nhận."))
 	if p.get("thanh_toan") not in MA_THANH_TOAN:
-		thieu.append("Chưa chọn cách thanh toán.")
+		ra.append(("thanh_toan", "Chưa chọn cách thanh toán."))
 	if int(float(p.get("giam") or 0)) > 0 and not str(p.get("ly_do_giam") or "").strip():
-		thieu.append("Giảm giá phải có lý do.")
+		ra.append(("ly_do_giam", "Giảm giá phải có lý do."))
 	if not str(p.get("sales") or "").strip():
-		thieu.append("Chưa chọn Sales chốt đơn.")
-	return thieu
+		ra.append(("sales", "Chưa chọn Sales chốt đơn."))
+	return ra
+
+
+def thieu_de_len_don(p):
+	"""Mọi chỗ còn thiếu của bản nháp đơn, trả một lượt để Sales sửa một lần."""
+	return [cau for _o, cau in o_thieu(p)]
 
 
 DAU_NHAP = "Mã nháp chat tư vấn: "
@@ -799,6 +806,8 @@ def chuan_nhap(d, ma_mon_hop_le, sales_hop_le, cua_hang_hop_le=None):
 	sach = {
 		"ten": chu(d.get("ten"), 140), "sdt": re.sub(r"\D", "", str(d.get("sdt") or ""))[:15],
 		"dia_chi": chu(d.get("dia_chi"), 500), "ma_dia_chi": chu(d.get("ma_dia_chi"), 40),
+		# v751: phường, tỉnh tách riêng để Vận đơn xếp tuyến theo phường; địa chỉ cũ để đối chiếu.
+		"phuong": chu(d.get("phuong"), 140), "tinh": chu(d.get("tinh"), 140), "dia_chi_cu": chu(d.get("dia_chi_cu"), 500),
 		"lat": _toa_do(d.get("lat")), "lng": _toa_do(d.get("lng")),
 		"nguoi_nhan_la_nguoi_dat": 1 if d.get("nguoi_nhan_la_nguoi_dat") else 0,
 		"ten_nhan": chu(d.get("ten_nhan"), 140), "sdt_nhan": re.sub(r"\D", "", str(d.get("sdt_nhan") or ""))[:15],
