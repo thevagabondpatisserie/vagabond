@@ -1,4 +1,4 @@
-"""v760: form đặt bánh gửi khách tự điền, chạy trọn đường trên ERPNext thật trong điểm lưu.
+"""v761: form đặt bánh gửi khách tự điền, chạy trọn đường trên ERPNext thật trong điểm lưu.
 
 Tầng khung đã chạy phép thuần và kho trang khách trong node. Tầng này hỏi điều tầng khung không
 trả lời được: doctype Vagabond Form Khach THẬT (ô unique mã băm, đặt tên FKH-), đơn web thật đi qua
@@ -18,8 +18,8 @@ from vagabond import don_hang, don_web, form_khach, form_khach_thuan as F, hop_t
 from vagabond.khung.kiem_that.nen import _DA_TAO, ca, dung, la
 from vagabond.khung.kiem_that.thu_don_web_367 import _mot_mon, _Tra
 
-NONCE_1 = "KiemThat760" + "y" * 13
-NONCE_2 = "KiemThat760" + "z" * 13
+NONCE_1 = "KiemThat761" + "y" * 13
+NONCE_2 = "KiemThat761" + "z" * 13
 
 
 def _luu(d):
@@ -61,18 +61,18 @@ def _don(ma_mon, nonce, ma_form, dc):
 		"nguoi_nhan": {"ho_ten": "Người Nhận Kiểm", "dien_thoai": F.che_sdt(dc.sdt_nhan)}}
 
 
-@ca("760 form khách tự điền: link mở đúng sổ địa chỉ, đơn đi đường đơn web, ghi vào hội thoại, link dùng một lần")
+@ca("761 form khách tự điền: link mở đúng sổ địa chỉ, đơn đi đường đơn web, ghi vào hội thoại, link dùng một lần")
 def _():
 	mon = _mot_mon()
 	if not mon:
 		dung("site có ít nhất một bánh có giá", False)
 		return
-	kh = _luu(frappe.get_doc({"doctype": "Customer", "customer_name": "Khách kiểm 760 " + frappe.generate_hash(length=6),
+	kh = _luu(frappe.get_doc({"doctype": "Customer", "customer_name": "Khách kiểm 761 " + frappe.generate_hash(length=6),
 		"customer_type": "Individual", "customer_group": frappe.db.get_value("Customer Group", {"is_group": 0}, "name"),
 		"territory": frappe.db.get_value("Territory", {"is_group": 0}, "name")})).name
-	ht = _luu(frappe.get_doc({"doctype": hop_thu_khach.DT_HT, "kenh": "zalo", "khoa": "kiem760-" + frappe.generate_hash(length=10),
+	ht = _luu(frappe.get_doc({"doctype": hop_thu_khach.DT_HT, "kenh": "zalo", "khoa": "kiem761-" + frappe.generate_hash(length=10),
 		"khach": kh, "sdt": "0900000760", "ten_hien": "Khách Kiểm Bảy Sáu", "giai_doan": "Tư vấn"}))
-	dc = _luu(frappe.get_doc({"doctype": hop_thu_khach.DT_DC, "khach": kh, "ten_goi": "Nhà", "dia_chi": "7 Đường Thử 760, Phường Kiểm",
+	dc = _luu(frappe.get_doc({"doctype": hop_thu_khach.DT_DC, "khach": kh, "ten_goi": "Nhà", "dia_chi": "7 Đường Thử 761, Phường Kiểm",
 		"nguoi_nhan": "Người Nhận Kiểm", "sdt_nhan": "0900000761", "lat": 10.77, "lng": 106.69, "mac_dinh": 1, "so_lan": 0}))
 	nhap = _luu(frappe.get_doc({"doctype": hop_thu_don.DT, "hoi_thoai": ht.name, "khach": kh, "trang_thai": "Nháp",
 		"du_lieu": json.dumps({"ten": "Khách Kiểm Bảy Sáu", "sdt": "0900000760", "mon": [{"ma": mon.item_code, "sl": 1}],
@@ -81,7 +81,7 @@ def _():
 	gui = []
 	with patch.object(hop_thu_khach, "gui_trong_khoa", lambda ht_, chu, *a, **k: gui.append(chu) or {"ok": 1}), \
 			patch("vagabond.trang_banh_vue.cong_tac_bat", lambda: True):
-		r = form_khach.tao_form(ht.name, "kiem760")
+		r = form_khach.tao_form(ht.name, "kiem761")
 	_DA_TAO.append((form_khach.DT, r["form"]))
 	la("gửi một tin", len(gui), 1)
 	ma = re.search(r"/banh\?f=([A-Za-z0-9_-]{43})", gui[0]).group(1)

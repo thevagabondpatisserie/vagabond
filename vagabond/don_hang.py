@@ -678,7 +678,7 @@ def tao_don(don=None):
 	# chiếc, trước mọi phép tính tiền và ưu đãi.
 	hang, chiec = mau_banh.chot(hang, chiec, bang_mau)
 
-	# v760: đơn khách tự điền qua form Chat tư vấn khách. Địa chỉ chọn trong sổ thì máy
+	# v761: đơn khách tự điền qua form Chat tư vấn khách. Địa chỉ chọn trong sổ thì máy
 	# chủ thay bằng bản trong sổ (trang chỉ có số người nhận đã che), ô Sales ẩn thì bỏ,
 	# TRƯỚC mọi phép kiểm địa chỉ. Lỗi form trả sau phép tìm trùng bên dưới.
 	form_ten, form_loi, form_so = None, None, None
@@ -1160,7 +1160,7 @@ def tao_don(don=None):
 			"snapshot": json.dumps(snapshot, ensure_ascii=False),
 		})
 		if form_ten:
-			# v760: đánh dấu form Đã gửi dưới khoá dòng form, cùng giao dịch với bản ghi đơn:
+			# v761: đánh dấu form Đã gửi dưới khoá dòng form, cùng giao dịch với bản ghi đơn:
 			# hai thẻ trình duyệt cùng gửi một form thì chỉ một đơn qua.
 			form_loi = form_khach.chot_form(form_ten, ban_ghi.name)
 			if form_loi:
@@ -1254,7 +1254,7 @@ def tao_don(don=None):
 		_tra_diem_khi_tu_choi(kq, ban_ghi.name)
 
 	if form_ten:
-		# v760: Pancake từ chối thì form mở lại cho khách sửa; nhận (hay chưa rõ) thì ghi đơn
+		# v761: Pancake từ chối thì form mở lại cho khách sửa; nhận (hay chưa rõ) thì ghi đơn
 		# vào hội thoại như Sales vừa lên đơn. Không bao giờ làm hỏng đơn của khách.
 		if kq["ket_qua"] == "tu_choi":
 			form_khach.tra_lai(form_ten)

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v760 Form đặt bánh gửi khách tự điền: phần THUẦN (không chạm Frappe).
+"""v761 Form đặt bánh gửi khách tự điền: phần THUẦN (không chạm Frappe).
 
 Sales bấm Gửi form trong Chat tư vấn khách, khách nhận link riêng mở CHÍNH trang
 Thông tin đơn hàng của web đặt bánh, đã điền sẵn bánh, tên, số và sổ địa chỉ.

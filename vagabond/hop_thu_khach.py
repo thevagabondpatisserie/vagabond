@@ -1068,7 +1068,7 @@ def cai_dat():
 		"bat": cint(c.get("bat")),
 		# v757: mục Tin tự động gửi khách (câu hẹn ngoài giờ nằm trong đây).
 		"tin_tu_dong": tin_td, "link_danh_gia": link_dg,
-		# v760: mục Form đặt bánh gửi khách (tiêu đề, lời dặn, hạn link, ô hiện hay ẩn).
+		# v761: mục Form đặt bánh gửi khách (tiêu đề, lời dặn, hạn link, ô hiện hay ẩn).
 		"form_khach": _form_cai_dat(c),
 		"kenh": [{"ma": k, "ten": t.TEN_KENH[k], "nhan": 1 if cint(c.get(O_KENH[k][0])) else 0,
 			"gui": 1 if cint(c.get(O_KENH[k][1])) else 0} for k in t.KENH],

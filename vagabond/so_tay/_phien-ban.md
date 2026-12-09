@@ -12,8 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v760
+## v761
 - Chat tư vấn khách: gửi form đặt bánh để khách tự điền
+
+## v760
+- Chat tư vấn khách: Điền từ chat
 
 ## v759
 - Web đặt bánh: chọn ngày nhận trên lịch tháng

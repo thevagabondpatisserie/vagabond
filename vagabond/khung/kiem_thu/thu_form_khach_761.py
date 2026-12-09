@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v760: Form đặt bánh gửi khách tự điền từ Chat tư vấn khách (anh Việt chọn 09/12/2026:
+"""v761: Form đặt bánh gửi khách tự điền từ Chat tư vấn khách (anh Việt chọn 09/12/2026:
 link web 1A, khách gửi là máy lên đơn luôn 2B, link hạn 24 giờ không OTP 3A).
 
 Ca chốt:
@@ -9,7 +9,7 @@ Ca chốt:
   - tin "Gửi form đặt bánh" trong Tin tự động gửi khách, ô [Link form] bắt buộc;
   - máy chủ với Frappe giả: chốt form dưới khoá (gửi lần hai bị chặn), đọc form chỉ nhận địa
     chỉ của đúng khách, chip tiền đơn form đọc trạng thái thu của đơn web;
-  - trang khách chạy thật trong node (hanh_vi/form_khach_760.js).
+  - trang khách chạy thật trong node (hanh_vi/form_khach_761.js).
 
 Mọi tên, số điện thoại, địa chỉ, mã trong ca là dữ liệu giả.
 """
@@ -36,7 +36,7 @@ if "frappe.rate_limiter" not in sys.modules:
 from vagabond import form_khach_thuan as F  # noqa: E402
 
 
-@ca("v760 cấu hình form: ô rỗng hay hỏng lấy mặc định; lời dặn rỗng người dùng chọn được giữ; hạn lạ về 24 giờ")
+@ca("v761 cấu hình form: ô rỗng hay hỏng lấy mặc định; lời dặn rỗng người dùng chọn được giữ; hạn lạ về 24 giờ")
 def _cau_hinh():
 	la("ô rỗng", F.doc_cau_hinh(""), dict(F.MAC_DINH, o=dict(F.MAC_DINH["o"])))
 	la("JSON hỏng", F.doc_cau_hinh("{hong")["han_gio"], 24)
@@ -50,7 +50,7 @@ def _cau_hinh():
 	la("tiêu đề trống về mặc định", F.doc_cau_hinh({"tieu_de": "  "})["tieu_de"], F.MAC_DINH["tieu_de"])
 
 
-@ca("v760 lưu cấu hình form: kiểm tiêu đề, độ dài, hạn, Hiện/Ẩn; câu lỗi cho người sửa")
+@ca("v761 lưu cấu hình form: kiểm tiêu đề, độ dài, hạn, Hiện/Ẩn; câu lỗi cho người sửa")
 def _luu():
 	ok = F.chuan_cau_hinh_luu({"tieu_de": " Đặt bánh ", "loi_dan": "", "han_gio": "12", "o": {"nguoi_nhan": "an"}})
 	la("chuẩn hoá", ok, {"tieu_de": "Đặt bánh", "loi_dan": "", "han_gio": 12, "o": {"nguoi_nhan": "an", "hoa_don": "hien", "ghi_chu": "hien"}})
@@ -67,7 +67,7 @@ def _luu():
 			dung(nhan + ": " + str(e), chu in str(e))
 
 
-@ca("v760 mã link: 43 ký tự ngẫu nhiên, máy chủ chỉ giữ mã băm; mã sai dạng không tra")
+@ca("v761 mã link: 43 ký tự ngẫu nhiên, máy chủ chỉ giữ mã băm; mã sai dạng không tra")
 def _ma():
 	ma, bam = F.tao_ma()
 	la("độ dài", len(ma), 43)
@@ -79,7 +79,7 @@ def _ma():
 		dung("sai dạng: %r" % x[:12], not F.ma_hop_le(x))
 
 
-@ca("v760 link còn điền được: chờ và còn hạn; đúng mốc hết hạn là hết; đã gửi, đã huỷ, trạng thái lạ")
+@ca("v761 link còn điền được: chờ và còn hạn; đúng mốc hết hạn là hết; đã gửi, đã huỷ, trạng thái lạ")
 def _mo():
 	het = datetime.datetime(2026, 12, 10, 16, 0)
 	la("còn hạn", F.loi_mo(F.TRANG_THAI_CHO, het, het - datetime.timedelta(seconds=1)), None)
@@ -100,7 +100,7 @@ SO = [
 ]
 
 
-@ca("v760 gói trang khách mở: số người nhận đã che, mặc định đứng đầu, bỏ dòng rỗng, món hợp lệ")
+@ca("v761 gói trang khách mở: số người nhận đã che, mặc định đứng đầu, bỏ dòng rỗng, món hợp lệ")
 def _goi():
 	g = F.goi_mo(F.doc_cau_hinh({"o": {"ghi_chu": "an"}}), {"ten": "Nguyễn Giả", "sdt": "0900 000 111",
 		"mon": [{"ma": "BAWC00001", "sl": 2}, {"ma": "BAWC00002", "sl": 0}, {"ma": "", "sl": 1}, {"ma": "BAWC00003", "sl": "x"}]},
@@ -115,7 +115,7 @@ def _goi():
 	la("số ngắn không che nửa vời", F.che_sdt("12345"), "")
 
 
-@ca("v760 thay địa chỉ chọn trong sổ: lấy địa chỉ, toạ độ, số người nhận thật; số che mà không có sổ thì chặn; tự lấy giữ địa chỉ quầy")
+@ca("v761 thay địa chỉ chọn trong sổ: lấy địa chỉ, toạ độ, số người nhận thật; số che mà không có sổ thì chặn; tự lấy giữ địa chỉ quầy")
 def _thay():
 	dong = Doi(SO[0])
 	d = {"dia_chi": "khách gõ khác", "lat": None, "lng": None, "nguoi_nhan": {"ho_ten": "Lê Thử", "dien_thoai": "0912 *** 678"}}
@@ -132,7 +132,7 @@ def _thay():
 	la("sổ không có số người nhận", F.thay_dia_chi(d5, Doi(SO[1])), "form_dia_chi")
 
 
-@ca("v760 bỏ ô Sales ẩn ở máy chủ (trang cũ, gọi thẳng): người nhận, hoá đơn, ghi chú")
+@ca("v761 bỏ ô Sales ẩn ở máy chủ (trang cũ, gọi thẳng): người nhận, hoá đơn, ghi chú")
 def _an():
 	don = {"nguoi_nhan": {"ho_ten": "A"}, "hoa_don": {"tax_code": "0300000000"}, "note": "ghi"}
 	F.bo_o_an(don, F.doc_cau_hinh({"o": {"nguoi_nhan": "an", "hoa_don": "an", "ghi_chu": "an"}}))
@@ -153,7 +153,7 @@ SNAP = {
 }
 
 
-@ca("v760 đơn web của form ra bản nháp thẻ Tạo đơn: món, giờ nhận, người nhận, thẻ, giảm, đơn web, sổ địa chỉ")
+@ca("v761 đơn web của form ra bản nháp thẻ Tạo đơn: món, giờ nhận, người nhận, thẻ, giảm, đơn web, sổ địa chỉ")
 def _nhap():
 	p = F.vao_nhap(SNAP, {"cua_hang": "KT2", "sales": "sales@vi.du"}, "KT1", "DW-0001", {"ma_dia_chi": "DC-2", "lat": 10.7, "lng": 106.6})
 	la("đơn web", p["don_web"], "DW-0001")
@@ -176,7 +176,7 @@ def _nhap():
 	la("người nhận là người đặt", q["nguoi_nhan_la_nguoi_dat"], 1)
 
 
-@ca("v760 tin Gửi form đặt bánh: có trong Tin tự động gửi khách, Sales bấm, chữ mặc định lưu được, bắt buộc ô [Link form]")
+@ca("v761 tin Gửi form đặt bánh: có trong Tin tự động gửi khách, Sales bấm, chữ mặc định lưu được, bắt buộc ô [Link form]")
 def _tin():
 	from vagabond import tin_tu_dong_thuan as T
 
@@ -253,7 +253,7 @@ def _voi(kho, ham, *a, luc=datetime.datetime(2026, 12, 9, 15, 0)):
 			p.stop()
 
 
-@ca("v760 chốt form dưới khoá: lần gửi đầu đánh dấu Đã gửi kèm đơn web; lần hai (thẻ trình duyệt khác) bị chặn; hết hạn bị chặn")
+@ca("v761 chốt form dưới khoá: lần gửi đầu đánh dấu Đã gửi kèm đơn web; lần hai (thẻ trình duyệt khác) bị chặn; hết hạn bị chặn")
 def _chot():
 	from vagabond import form_khach as fk
 
@@ -272,7 +272,7 @@ def _chot():
 	la("form không có", _voi(kho, fk.chot_form, "FKH-9", "DW-3"), "form_khong_co")
 
 
-@ca("v760 đọc form ở đầu tạo đơn: địa chỉ trong sổ chỉ lấy của đúng khách của form; ô Sales ẩn bị bỏ; mã sai báo form_khong_co")
+@ca("v761 đọc form ở đầu tạo đơn: địa chỉ trong sổ chỉ lấy của đúng khách của form; ô Sales ẩn bị bỏ; mã sai báo form_khong_co")
 def _doc():
 	from vagabond import form_khach as fk
 
@@ -294,7 +294,7 @@ def _doc():
 	la("không có form", _voi(kho, fk.doc_form, {}), (None, None))
 
 
-@ca("v760 chip tiền đơn form: đọc trạng thái thu của đơn web, không hỏi yêu cầu QR Pancake; huỷ là Đã huỷ")
+@ca("v761 chip tiền đơn form: đọc trạng thái thu của đơn web, không hỏi yêu cầu QR Pancake; huỷ là Đã huỷ")
 def _tien():
 	from vagabond import hop_thu_don as hd
 
@@ -314,8 +314,8 @@ def _tien():
 	la("không hỏi yêu cầu QR Pancake", hoi, ["Vagabond Don Web"])
 
 
-@ca("v760 trang khách chạy thật trong node: link form điền sẵn giỏ, tên, số, sổ địa chỉ; gửi kèm mã form và mã sổ; link hết hạn báo khách")
+@ca("v761 trang khách chạy thật trong node: link form điền sẵn giỏ, tên, số, sổ địa chỉ; gửi kèm mã form và mã sổ; link hết hạn báo khách")
 def _hanh_vi():
-	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "form_khach_760.mjs")
+	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "form_khach_761.mjs")
 	r = subprocess.run(["node", tep], capture_output=True, text=True, timeout=90)
 	dung("node: " + (r.stdout[-1500:] + r.stderr[-1500:]).strip(), r.returncode == 0)

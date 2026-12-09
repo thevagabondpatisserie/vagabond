@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v760 Form đặt bánh gửi khách tự điền, phần chạm hệ. Phần thuần ở form_khach_thuan.py.
+"""v761 Form đặt bánh gửi khách tự điền, phần chạm hệ. Phần thuần ở form_khach_thuan.py.
 
 Luồng:
 1. Sales bấm Gửi form trong Chat tư vấn khách (tao_form): máy lưu một dòng Vagabond

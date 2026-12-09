@@ -192,7 +192,7 @@ export const MAU = `
     <b id="co-title"><span>{{ t('dat_banh_74ed5c7f8','Thông tin đơn hàng') }}</span></b>
   </div></div>
   <div class="wrap" style="padding-bottom:140px" v-if="gioMo || S.guiXong">
-    <!-- v760: form đặt bánh Sales gửi từ Chat tư vấn khách: tiêu đề, lời dặn, hạn link Sales chỉnh ở Cài đặt trợ lý. -->
+    <!-- v761: form đặt bánh Sales gửi từ Chat tư vấn khách: tiêu đề, lời dặn, hạn link Sales chỉnh ở Cài đặt trợ lý. -->
     <div v-if="S.FORM" class="form-dau" id="formDau" :class="{loi: !!S.FORM.loi}" role="status">
       <b v-if="S.FORM.dangTai">{{ t('form_dang_mo','Đang mở form đặt bánh...') }}</b>
       <template v-else-if="S.FORM.loi"><b>{{ S.FORM.loi }}</b><p>{{ t('form_van_dat','Quý khách vẫn đặt được như đơn web thường ở bên dưới.') }}</p></template>

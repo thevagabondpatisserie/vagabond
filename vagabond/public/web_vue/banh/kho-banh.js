@@ -66,7 +66,7 @@ export function taoKho(moiTruong) {
     /* v681: hộp hỏi lại trước khi bỏ một chiếc đã có lời chúc, thiệp ({chu, lam}); chiếc đang xem mẫu cờ. */
     hoiBo: null, mauCo: '',
     dangGui: false, guiXong: false,
-    /* v760: form đặt bánh Sales gửi khách từ Chat tư vấn khách (link /banh?f=<mã>). null là đơn web
+    /* v761: form đặt bánh Sales gửi khách từ Chat tư vấn khách (link /banh?f=<mã>). null là đơn web
        thường; {ma, dangTai} lúc nạp; {ma, loi} link hỏng, hết hạn; {ma, ok, tieu_de, loi_dan, an, het_han}. */
     FORM: null,
     PICKUPS: PICKUPS_GOC.slice(),
@@ -1309,7 +1309,7 @@ export function taoKho(moiTruong) {
   /* Mỗi lượt tra địa chỉ có số lượt riêng; đổi số hay mất xác thực thì tăng số lượt để
      phản hồi muộn của lượt cũ bị bỏ (Codex #605 vòng 3). */
   function boLuotTra() { lanTra++; huyHen(phHen); }
-  /* v760: chế độ form giữ sổ địa chỉ của khách (máy chủ gửi kèm form), không tra lại theo số. */
+  /* v761: chế độ form giữ sổ địa chỉ của khách (máy chủ gửi kèm form), không tra lại theo số. */
   const dangForm = () => !!(S.FORM && S.FORM.ok);
   const anForm = k => dangForm() && (S.FORM.an || []).includes(k);
   /* Hạn link hiện kiểu "16:00 10/12" (giờ máy chủ, giờ Việt Nam). */
@@ -1341,14 +1341,14 @@ export function taoKho(moiTruong) {
   }
   const diaChiLuu = computed(() => S.CO.addrList.map((a, i) => {
     const on = S.CO.addrSel === i;
-    /* v760: link form riêng của khách: hiện đủ địa chỉ để khách nhận ra (số người nhận máy chủ đã che). */
+    /* v761: link form riêng của khách: hiện đủ địa chỉ để khách nhận ra (số người nhận máy chủ đã che). */
     if (dangForm()) return {i, on, dau: a.full_name + (a.phone_number ? ' · ' + a.phone_number : ''), duoi: a.full_address};
     return {i, on, dau: a.full_name + ' · ' + (on ? a.phone_number : T.maskPhone(a.phone_number)), duoi: on ? a.full_address : T.maskAddr(a.full_address)};
   }));
   function selAddr(i) {
     const a = S.CO.addrList[i];
     S.CO.addrSel = i; S.goiY = []; S.f.addr = a.full_address;
-    /* v760: địa chỉ trong sổ của form có toạ độ thì tính phí giao theo đúng toạ độ đó. */
+    /* v761: địa chỉ trong sổ của form có toạ độ thì tính phí giao theo đúng toạ độ đó. */
     S.CO.pickedLoc = (a.lat != null && a.lng != null && a.lat !== '' && a.lng !== '') ? {lat: Number(a.lat), lng: Number(a.lng)} : null;
     phuongTheoDiaChi(S.f.addr); quoteShip();
   }
@@ -1553,7 +1553,7 @@ export function taoKho(moiTruong) {
       diem_lay_ten: tuLay ? diemNhanChon.value.n : '', diem_lay_id: tuLay ? diemNhanChon.value.id : '',
       ma_uu_dai: S.CO.uuMa || '', giam_da_xem: giam.value, dung_diem: S.CO.dungDiem ? 1 : 0, fbp: fb.fbp, fbc: fb.fbc
     };
-    /* v760: đơn từ form Chat tư vấn khách. Địa chỉ chọn trong sổ (chưa sửa chữ) gửi kèm mã để máy
+    /* v761: đơn từ form Chat tư vấn khách. Địa chỉ chọn trong sổ (chưa sửa chữ) gửi kèm mã để máy
        chủ lấy đúng bản trong sổ; ô Sales ẩn thì không gửi. */
     if (dangForm()) {
       don.form = S.FORM.ma;
@@ -1607,7 +1607,7 @@ export function taoKho(moiTruong) {
       if (m && m.ly_do === 'ma_uu_dai') {
         S.CO.uuMa = ''; S.f.ma = ''; S.CO.uu = null; S.CO.uuDangHoi = null;
       }
-      /* v760: link form vừa hết hạn, đã gửi hay bị thay: trang báo ngay trên đầu form, nút gửi khoá. */
+      /* v761: link form vừa hết hạn, đã gửi hay bị thay: trang báo ngay trên đầu form, nút gửi khoá. */
       if (m && /^form_/.test(m.ly_do || '') && S.FORM) {
         S.FORM = {ma: S.FORM.ma, loi: lyDo(m.ly_do)};
         S.dangGui = false;
@@ -1947,7 +1947,7 @@ export function taoKho(moiTruong) {
           gc: S.CO.gc.slice(), gcGio: S.CO.gcGio}}));
     } catch (e) { /* kho phiên bị chặn: bỏ qua */ }
   }
-  /* v760: khách mở link form Sales gửi: giỏ là bánh Sales đã chọn, tên, số điền sẵn, sổ địa chỉ của
+  /* v761: khách mở link form Sales gửi: giỏ là bánh Sales đã chọn, tên, số điền sẵn, sổ địa chỉ của
      khách để chạm chọn. Ghi đè giỏ đang lưu trong máy (link mới nhất là ý của Sales và khách). */
   async function napForm(ma) {
     if (!/^[A-Za-z0-9_-]{20,64}$/.test(String(ma || ''))) { S.FORM = {ma: '', loi: lyDo('form_khong_co')}; return S.FORM; }

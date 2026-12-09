@@ -1,8 +1,8 @@
-/* v760 Form đặt bánh gửi khách: chip Gửi form trên khung soạn, sheet xác nhận và mục Form đặt bánh
+/* v761 Form đặt bánh gửi khách: chip Gửi form trên khung soạn, sheet xác nhận và mục Form đặt bánh
  * gửi khách trong Cài đặt trợ lý. Chụp bằng ĐÚNG app_bep.js với máy chủ giả, dữ liệu bịa.
  *
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_760_form_khach.cjs --che-do bat \
- *     --khung 390x844 --ra /tmp/anh760
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_761_form_khach.cjs --che-do bat \
+ *     --khung 390x844 --ra /tmp/anh761
  */
 'use strict';
 var K757 = require('./kich_ban_757_tin_tu_dong.cjs');

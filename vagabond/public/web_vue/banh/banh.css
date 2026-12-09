@@ -1230,7 +1230,7 @@ html body section.sheet.mua .cta button.btn:not(.btn-md):not(.btn-lg):not(.btn-x
 .mb-chu small{display:block;font-size:13px;line-height:1.25;color:var(--fog);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mb-chip.on .mb-chu small{color:var(--cyan)}
 .lc-the .mb-chips{margin-bottom:6px}
-/* v760: đầu form đặt bánh Sales gửi từ Chat tư vấn khách. */
+/* v761: đầu form đặt bánh Sales gửi từ Chat tư vấn khách. */
 .form-dau{margin:18px 0 4px;padding:14px 16px;border:1px solid rgba(79,219,242,.5);border-left:3px solid var(--cyan);background:rgba(79,219,242,.06);font-family:var(--sans)}
 .form-dau b{display:block;font-size:16px;color:var(--paper);font-weight:600;line-height:1.4}
 .form-dau p{margin:6px 0 0;font-size:14px;line-height:1.55;color:var(--paper)}

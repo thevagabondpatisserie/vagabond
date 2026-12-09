@@ -239,7 +239,7 @@ export const LY_DO = {
   dac_biet_da_chot: ['dbt_ly_da_chot', 'Món cuối tuần đã chốt đơn tuần này. Quý khách bỏ món này khỏi giỏ để gửi phần còn lại.'],
   dac_biet_sai_ngay: ['dbt_ly_sai_ngay', 'Món cuối tuần chỉ giao, nhận vào ngày giao của đợt. Quý khách chọn lại ngày nhận.'],
   dac_biet_het_suat: ['dbt_ly_het_suat', 'Món cuối tuần vừa hết số lượng nhận. Quý khách bớt số lượng hoặc bỏ món này rồi gửi lại.'],
-  /* v760: link form đặt bánh Sales gửi (form_khach_thuan.LOI, cùng câu). */
+  /* v761: link form đặt bánh Sales gửi (form_khach_thuan.LOI, cùng câu). */
   form_khong_co: ['form_ly_khong_co', 'Link đặt bánh này không đúng. Quý khách nhắn chúng tôi để nhận link mới.'],
   form_het_han: ['form_ly_het_han', 'Link đặt bánh đã hết hạn. Quý khách nhắn chúng tôi để nhận link mới.'],
   form_da_gui: ['form_ly_da_gui', 'Đơn từ link này đã gửi tới chúng tôi. Quý khách cần đổi gì xin nhắn chúng tôi.'],

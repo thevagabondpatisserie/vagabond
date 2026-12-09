@@ -1,10 +1,10 @@
-/* v760: form đặt bánh Sales gửi khách từ Chat tư vấn khách (anh Việt chọn 09/12/2026).
+/* v761: form đặt bánh Sales gửi khách từ Chat tư vấn khách (anh Việt chọn 09/12/2026).
 
    Chạy THẬT kho trang đặt bánh (kho-banh.js) với Vue thật, mạng giả: khách mở link
    /banh?f=<mã>, máy chủ trả bánh, tên, số, sổ địa chỉ; khách chọn ngày giờ rồi gửi qua
    submitOrder thật; đọc đúng thân gửi máy chủ. Link hết hạn thì trang báo khách và vẫn
    cho đặt như đơn web thường. Dữ liệu GIẢ.
-   Chạy: node vagabond/khung/kiem_thu/hanh_vi/form_khach_760.mjs */
+   Chạy: node vagabond/khung/kiem_thu/hanh_vi/form_khach_761.mjs */
 import {nextTick} from '../../../public/web_vue/lib/vue.esm-browser.prod.js';
 import {taoKho} from '../../../public/web_vue/banh/kho-banh.js';
 import {t, tMon} from '../../../public/web_vue/kho/chu.js';
@@ -108,5 +108,5 @@ await ca('máy chủ báo form đã gửi lúc khách bấm gửi: đầu trang 
   dung('nút gửi mở lại', !k.S.dangGui && !k.S.guiXong);
 });
 
-console.log('form_khach_760: ' + dat + ' đạt, ' + hong + ' hỏng');
+console.log('form_khach_761: ' + dat + ' đạt, ' + hong + ' hỏng');
 if (hong) { console.log(loi.join('\n')); process.exit(1); }

@@ -82,7 +82,7 @@ var ctx = {
       return Promise.resolve({ dia_chi: '12 Đường Thử, Phường Thử Một, Thành phố Thử', lat: 10.5, lng: 106.5, phuong: 'Phường Thử Một', tinh: 'Thành phố Thử' });
     }
     if (ten === 'm.mo') return Promise.resolve(may.m);
-    if (ten === 'd.dien_tu_chat') return new Promise(function (ok) { choAi.push(function () { ok(may.dien); }); });
+    if (ten === 'd.dien_tu_chat') return new Promise(function (ok) { choAi.push(function () { ok(JSON.parse(JSON.stringify(may.dien))); }); });
     return Promise.resolve({});
   },
   toast: function (c) { thongBao.push(c); }, busy: function () {}, sheet: function () {}, promptSheet: function () { return Promise.resolve(''); },
@@ -101,7 +101,7 @@ var ctx = {
 };
 vm.createContext(ctx);
 vm.runInContext(dongVar('HTK_S2') + khoiNhap() + ['htkLuuNhap', 'htkVeKhach', 'htkChanNut', 'htkTaoDon', 'htkTaoDonLai', 'htkVeDon', 'htkVeTong',
-  'htkTenCh', 'htkOThieu', 'htkOCua', 'htkOTim', 'htkDanhDau', 'htkGhepAi', 'htkBoAi', 'htkSalesChon'].map(cat).join('\n') +
+  'htkTenCh', 'htkOThieu', 'htkOCua', 'htkOTim', 'htkDanhDau', 'htkGhepAi', 'htkBoAi', 'htkGoiYMon', 'htkThemMonGoiY', 'htkLocGoiY', 'htkSalesChon'].map(cat).join('\n') +
   '\nthis.htkVeKhach = htkVeKhach; this.htkOTim = htkOTim; this.htkGhepAi = htkGhepAi;', ctx);
 
 async function xa() { for (var i = 0; i < 6; i++) await new Promise(function (r) { setImmediate(r); }); }
@@ -116,7 +116,9 @@ var DIEN = { ten: 'Chị Trợ Lý', sdt: '0900000002', dia_chi: '5 Đường Th
 
 async function moThe(p, ai) {
   hen = []; goi = []; choAi = []; thongBao = [];
-  may.p = p; may.ai = ai; may.dien = { dien: JSON.parse(JSON.stringify(DIEN)), chua_khop: ['Bánh Lạ'] };
+  may.p = p; may.ai = ai; may.dien = { dien: JSON.parse(JSON.stringify(DIEN)), chua_khop: ['Bánh Lạ'],
+    /* v759: khách nhắc món nhiều cỡ, máy chủ trả các món khớp để Sales chọn. */
+    goi_y_mon: [{ ten: 'Panettone', sl: 2, ds: [{ ma: 'M7', ten: 'Panettone Nhỏ', gia: 500000, anh: '' }, { ma: 'M8', ten: 'Panettone Lớn', gia: 900000, anh: '' }] }] };
   thieuMay = { tong: {}, loi: [], thieu: [], o_thieu: [] };
   var el = tl.createElement('div'); tl.body.appendChild(el);
   await ctx.htkVeKhach(el, 'A', 1, { chan: 1 }); await xa(); await xa();
@@ -153,6 +155,17 @@ async function dienTuChat() {
   kb.querySelector('[data-daikiem]').onclick(); await xa(); await chayHen();
   kb = el.querySelector('.hk-kb');
   kq.da_kiem = { vang: vang(kb), nhap: may.p.ai_dien, nut: kb.querySelector('[data-daikiem]') ? 1 : 0 };
+  /* v759: gợi ý món trong mục Món; bấm Panettone Lớn là thêm đúng số lượng khách nói, gợi ý biến mất. */
+  var gy = kb.querySelectorAll('[data-goiy]');
+  kq.goi_y = { so_dong: gy.length, chu: gy.map(function (r) { return r.querySelector('b').textContent; }), nhan: String(kb.querySelector('.hk-gym') ? kb.querySelector('.hk-gym').textContent : '') };
+  kb.querySelector('[data-goiy="0:1"]').onclick(); await xa(); await chayHen();
+  kb = el.querySelector('.hk-kb');
+  kq.goi_y_sau = { con: kb.querySelectorAll('[data-goiy]').length, mon: (may.p.mon || []).map(function (m) { return m.ma + 'x' + m.sl; }) };
+  /* Codex #696: bấm Điền từ chat lại, máy chủ trả đúng gợi ý cũ: không hiện lại, không cộng số lượng lần hai. */
+  kb.querySelector('[data-dienai]').onclick(); await xa();
+  choAi.splice(0).forEach(function (f) { f(); }); await xa(); await xa(); await chayHen();
+  kb = el.querySelector('.hk-kb');
+  kq.goi_y_lan2 = { con: kb.querySelectorAll('[data-goiy]').length, mon: (may.p.mon || []).map(function (m) { return m.ma + 'x' + m.sl; }) };
   return kq;
 }
 
