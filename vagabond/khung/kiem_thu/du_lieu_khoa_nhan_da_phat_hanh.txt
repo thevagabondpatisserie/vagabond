@@ -859,6 +859,17 @@ dv_nav_dat_ban
 dv_nav_khach_si
 dv_nav_nhan
 dv_nav_thanh_vien
+form_chua_mo
+form_dang_mo
+form_dia_chi
+form_han
+form_ly_da_gui
+form_ly_da_huy
+form_ly_dia_chi
+form_ly_het_han
+form_ly_khong_co
+form_nut_gui
+form_van_dat
 gc_chon_nhanh
 gc_chup_hinh
 gc_di_ung

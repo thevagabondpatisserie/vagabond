@@ -9936,5 +9936,60 @@
     "ten": "Bảng chọn mục và chân trang: mục Blog",
     "nhom": "dat_banh",
     "mac_dinh": "Blog"
+  },
+  "form_ly_khong_co": {
+    "ten": "Form đặt bánh: Link đặt bánh này không đúng. Quý khách nhắn chúng tôi để nhận link mới.",
+    "mac_dinh": "Link đặt bánh này không đúng. Quý khách nhắn chúng tôi để nhận link mới.",
+    "nhom": "Form đặt bánh"
+  },
+  "form_ly_het_han": {
+    "ten": "Form đặt bánh: Link đặt bánh đã hết hạn. Quý khách nhắn chúng tôi để nhận link mới.",
+    "mac_dinh": "Link đặt bánh đã hết hạn. Quý khách nhắn chúng tôi để nhận link mới.",
+    "nhom": "Form đặt bánh"
+  },
+  "form_ly_da_gui": {
+    "ten": "Form đặt bánh: Đơn từ link này đã gửi tới chúng tôi. Quý khách cần đổi gì xin nhắn chúng tôi.",
+    "mac_dinh": "Đơn từ link này đã gửi tới chúng tôi. Quý khách cần đổi gì xin nhắn chúng tôi.",
+    "nhom": "Form đặt bánh"
+  },
+  "form_ly_da_huy": {
+    "ten": "Form đặt bánh: Link đặt bánh này đã được thay bằng link mới. Quý khách mở link mới nhất chúng tôi gửi.",
+    "mac_dinh": "Link đặt bánh này đã được thay bằng link mới. Quý khách mở link mới nhất chúng tôi gửi.",
+    "nhom": "Form đặt bánh"
+  },
+  "form_ly_dia_chi": {
+    "ten": "Form đặt bánh: Địa chỉ đã chọn không còn trong sổ. Quý khách chọn lại hoặc gõ địa chỉ mới.",
+    "mac_dinh": "Địa chỉ đã chọn không còn trong sổ. Quý khách chọn lại hoặc gõ địa chỉ mới.",
+    "nhom": "Form đặt bánh"
+  },
+  "form_chua_mo": {
+    "ten": "Form đặt bánh: Chưa mở được form lúc này. Quý khách tải lại trang sau ít phút.",
+    "mac_dinh": "Chưa mở được form lúc này. Quý khách tải lại trang sau ít phút.",
+    "nhom": "Form đặt bánh"
+  },
+  "form_dia_chi": {
+    "ten": "Form đặt bánh: Địa chỉ đã lưu",
+    "mac_dinh": "Địa chỉ đã lưu",
+    "nhom": "Form đặt bánh"
+  },
+  "form_dang_mo": {
+    "ten": "Form đặt bánh: Đang mở form đặt bánh...",
+    "mac_dinh": "Đang mở form đặt bánh...",
+    "nhom": "Form đặt bánh"
+  },
+  "form_van_dat": {
+    "ten": "Form đặt bánh: Quý khách vẫn đặt được như đơn web thường ở bên dưới.",
+    "mac_dinh": "Quý khách vẫn đặt được như đơn web thường ở bên dưới.",
+    "nhom": "Form đặt bánh"
+  },
+  "form_han": {
+    "ten": "Form đặt bánh: Link dùng được tới {luc}.",
+    "mac_dinh": "Link dùng được tới {luc}.",
+    "nhom": "Form đặt bánh"
+  },
+  "form_nut_gui": {
+    "ten": "Form đặt bánh: Gửi đơn",
+    "mac_dinh": "Gửi đơn",
+    "nhom": "Form đặt bánh"
   }
 }

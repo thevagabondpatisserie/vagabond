@@ -1,0 +1,262 @@
+# -*- coding: utf-8 -*-
+"""v760 Form đặt bánh gửi khách tự điền, phần chạm hệ. Phần thuần ở form_khach_thuan.py.
+
+Luồng:
+1. Sales bấm Gửi form trong Chat tư vấn khách (tao_form): máy lưu một dòng Vagabond
+   Form Khach (mã băm của link, hạn theo Cài đặt), huỷ form cũ còn chờ của hội thoại,
+   gửi khách tin "Gửi form đặt bánh" kèm link /banh?f=<mã>.
+2. Khách mở link (mo_form, không cần đăng nhập): trang đặt bánh bật chế độ form, điền
+   sẵn bánh trong bản nháp thẻ Tạo đơn, tên, số và sổ địa chỉ của khách.
+3. Khách gửi: đơn đi đúng don_hang.tao_don như đơn web (phí giao, tồn, mùa vụ, ưu đãi,
+   biên nhận có mã QR). tao_don gọi ba móc ở đây: doc_form (thay địa chỉ trong sổ),
+   chot_form (đánh dấu Đã gửi trong cùng giao dịch với bản ghi đơn web), sau_dat
+   (ghi đơn vào hội thoại như Sales vừa lên đơn) hoặc tra_lai (Pancake từ chối).
+"""
+
+import json
+
+import frappe
+from frappe.rate_limiter import rate_limit
+from frappe.utils import add_to_date, get_datetime, now_datetime
+
+from vagabond import form_khach_thuan as F
+from vagabond import hop_thu_khach as hop_thu
+
+DT = "Vagabond Form Khach"
+
+
+def cau_hinh(c=None):
+	c = c or hop_thu.cd()
+	return F.doc_cau_hinh(c.get("form_khach"))
+
+
+def luu_tu_man(c, d):
+	"""Màn Cài đặt trợ lý lưu mục Form đặt bánh gửi khách (gọi từ hop_thu_khach.luu_cai_dat)."""
+	try:
+		ch = F.chuan_cau_hinh_luu(d)
+	except ValueError as e:
+		frappe.throw(str(e), title="Chưa lưu được Form đặt bánh")
+	c.form_khach = json.dumps(ch, ensure_ascii=False)
+
+
+def _link(ma):
+	from vagabond.ten_mien import link_khach
+
+	return link_khach("/banh") + "?f=" + ma
+
+
+@frappe.whitelist(methods=["POST"])
+def tao_form(ht=None, khoa_gui=None):
+	"""Sales bấm Gửi form: tạo link riêng, gửi khách. Bấm lại cùng khoá (mạng chậm) thì
+	cửa gửi trả tin đã có, không tạo link thứ hai."""
+	hop_thu._kiem()
+	from vagabond import hop_thu_thuan as t
+	from vagabond import tin_tu_dong
+	from vagabond import trang_banh_vue
+
+	if not trang_banh_vue.cong_tac_bat():
+		frappe.throw("Form đặt bánh chạy trên trang đặt bánh bản mới. Bật \"Dùng trang đặt bánh bản mới\" "
+			"trong Cài đặt Vagabond rồi gửi lại.", title="Chưa gửi được form")
+	h = frappe.db.get_value(hop_thu.DT_HT, ht, ["name", "khach", "sdt", "ten_hien"], as_dict=True)
+	if not h:
+		frappe.throw("Không tìm thấy hội thoại.")
+	khoa = "form:" + str(khoa_gui or frappe.generate_hash(length=12))[:50]
+	if frappe.db.exists(hop_thu.DT_TIN, {"hoi_thoai": ht, "khoa_gui": khoa}):
+		return {"ok": 1, "trung": 1}
+	# Khoá hội thoại: hai lần bấm cùng lúc thì lượt sau thấy form của lượt trước và huỷ nó.
+	frappe.db.sql("select name from `tab%s` where name = %%s for update" % hop_thu.DT_HT, ht)
+	ch = cau_hinh()
+	ma, ma_bam = F.tao_ma()
+	while t.so_tai_khoan_trong(_link(ma)):
+		ma, ma_bam = F.tao_ma()
+	# Bánh, tên, số điền sẵn lấy từ bản nháp thẻ Tạo đơn đang dở (nếu có).
+	from vagabond import hop_thu_don
+
+	nhap = frappe.get_all(hop_thu_don.DT, filters={"hoi_thoai": ht, "trang_thai": "Nháp"}, fields=["name", "du_lieu"],
+		order_by="modified desc", limit_page_length=1)
+	p = {}
+	if nhap:
+		try:
+			p = json.loads(nhap[0].du_lieu or "{}") or {}
+		except ValueError:
+			p = {}
+	dien = {"ten": p.get("ten") or (h.ten_hien if h.khach else ""), "sdt": p.get("sdt") or h.sdt or "",
+		"mon": [{"ma": m.get("ma"), "sl": m.get("sl")} for m in p.get("mon") or [] if isinstance(m, dict)]}
+	for cu in frappe.get_all(DT, filters={"hoi_thoai": ht, "trang_thai": F.TRANG_THAI_CHO}, pluck="name"):
+		frappe.db.set_value(DT, cu, "trang_thai", F.TRANG_THAI_HUY, update_modified=True)
+	het = add_to_date(now_datetime(), hours=ch["han_gio"])
+	f = frappe.get_doc({"doctype": DT, "hoi_thoai": ht, "khach": h.khach or None, "sales": frappe.session.user,
+		"trang_thai": F.TRANG_THAI_CHO, "het_han": het, "ma_bam": ma_bam, "nhap": nhap[0].name if nhap else None,
+		"du_lieu": json.dumps(dien, ensure_ascii=False)}).insert(ignore_permissions=True)
+	chu = tin_tu_dong.soan("form", ht, {"[Link form]": _link(ma), "[Hạn link]": F.chu_han(ch["han_gio"])})
+	kq = hop_thu.gui_trong_khoa(ht, chu, "Sales", frappe.session.user, khoa)
+	if not kq.get("ok"):
+		frappe.db.rollback()
+		frappe.throw(kq.get("loi") or "Kênh chưa nhận tin.", title="Chưa gửi được form")
+	return {"ok": 1, "form": f.name, "het_han": str(het)}
+
+
+def _tim(ma, khoa=False):
+	if not F.ma_hop_le(ma):
+		return None
+	if khoa:
+		r = frappe.db.sql("select name from `tab%s` where ma_bam = %%s for update" % DT, F.bam(ma))
+		return frappe.get_doc(DT, r[0][0]) if r else None
+	ten = frappe.db.get_value(DT, {"ma_bam": F.bam(ma)}, "name")
+	return frappe.get_doc(DT, ten) if ten else None
+
+
+def _so_cua(khach):
+	if not khach:
+		return []
+	from vagabond.hop_thu_don import so_dia_chi_cua
+
+	return so_dia_chi_cua(khach)
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=30, seconds=60)
+def mo_form(ma=None):
+	"""Trang khách mở link form. Không cần đăng nhập: link riêng là chìa khoá."""
+	f = _tim(ma)
+	if not f:
+		return {"ok": 0, "ly_do": "form_khong_co", "chu": F.LOI["form_khong_co"]}
+	loi = F.loi_mo(f.trang_thai, get_datetime(f.het_han) if f.het_han else None, now_datetime())
+	if loi:
+		return {"ok": 0, "ly_do": loi, "chu": F.LOI[loi]}
+	if not f.mo_luc:
+		frappe.db.set_value(DT, f.name, "mo_luc", now_datetime(), update_modified=False)
+		frappe.db.commit()
+	try:
+		dien = json.loads(f.du_lieu or "{}") or {}
+	except ValueError:
+		dien = {}
+	return dict(F.goi_mo(cau_hinh(), dien, _so_cua(f.khach), str(f.het_han)), ok=1)
+
+
+# ---------------------------------------------------------------- móc trong don_hang.tao_don
+
+def doc_form(don):
+	"""Đầu tao_don: đơn có mã form thì thay địa chỉ chọn trong sổ bằng bản trong sổ và bỏ
+	ô Sales đã ẩn. Trả (tên form hay None, mã lỗi hay None). Chỉ đọc."""
+	ma = don.get("form")
+	if not ma:
+		return None, None
+	f = _tim(ma)
+	if not f:
+		return None, "form_khong_co"
+	ch = cau_hinh()
+	F.bo_o_an(don, ch)
+	ma_dc = str(don.get("ma_dia_chi") or "").strip()
+	don.pop("ma_dia_chi", None)
+	dong = None
+	if ma_dc and f.khach:
+		dong = frappe.db.get_value(hop_thu.DT_DC, {"name": ma_dc, "khach": f.khach},
+			["name", "dia_chi", "lat", "lng", "nguoi_nhan", "sdt_nhan"], as_dict=True)
+	loi = F.thay_dia_chi(don, dong)
+	if dong and not don.get("tu_lay"):
+		don["_so_dia_chi"] = {"ma_dia_chi": dong.name, "lat": dong.lat, "lng": dong.lng}
+	return f.name, loi
+
+
+def kiem_form(ten):
+	"""Sau phép tìm trùng của tao_don (lần gửi lại cùng nonce nhận biên nhận cũ trước):
+	form còn điền được không. Trả mã lỗi hay None. Chỉ đọc; phép quyết định ở chot_form."""
+	f = frappe.db.get_value(DT, ten, ["trang_thai", "het_han"], as_dict=True)
+	if not f:
+		return "form_khong_co"
+	return F.loi_mo(f.trang_thai, get_datetime(f.het_han) if f.het_han else None, now_datetime())
+
+
+def chot_form(ten, ban_ghi):
+	"""Trong khoá ghi của tao_don, ngay sau khi tạo bản ghi đơn web, trước commit: khoá dòng
+	form, xét lại, đánh dấu Đã gửi. Hai lần gửi cùng lúc (hai thẻ trình duyệt) chỉ một đơn
+	qua. Trả mã lỗi (tao_don rollback) hay None."""
+	r = frappe.db.sql("select trang_thai, het_han from `tab%s` where name = %%s for update" % DT, ten, as_dict=True)
+	if not r:
+		return "form_khong_co"
+	loi = F.loi_mo(r[0].trang_thai, get_datetime(r[0].het_han) if r[0].het_han else None, now_datetime())
+	if loi:
+		return loi
+	frappe.db.set_value(DT, ten, {"trang_thai": F.TRANG_THAI_DA_GUI, "gui_luc": now_datetime(), "don_web": ban_ghi},
+		update_modified=True)
+	return None
+
+
+def tra_lai(ten):
+	"""Pancake từ chối đơn: form về Chờ khách điền để khách sửa rồi gửi lại."""
+	try:
+		frappe.db.set_value(DT, ten, {"trang_thai": F.TRANG_THAI_CHO, "gui_luc": None, "don_web": None})
+		frappe.db.commit()
+	except Exception:
+		frappe.db.rollback()
+		frappe.log_error(title="Form đặt bánh: chưa trả lại form", message=frappe.get_traceback())
+
+
+def _cua_hang(snap, cu):
+	"""Cửa hàng ghi trên đơn chat: khách tự lấy thì đúng điểm khách chọn; giao thì giữ cửa hàng
+	Sales đã chọn ở bản nháp, chưa chọn thì điểm đầu. Đơn web vẫn tính phí từ điểm xuất hàng
+	gần địa chỉ giao nhất (giao_hang.phi_giao)."""
+	from vagabond import pickup
+
+	ds = pickup.ds()
+	if snap.get("tu_lay"):
+		for x in ds:
+			if x["ngan"] == snap.get("diem_lay_ten") or x.get("dia_chi") == snap.get("dia_chi"):
+				return x["ma"]
+	if cu.get("cua_hang") and pickup.hop_le(cu["cua_hang"], ds):
+		return pickup.chuan_ma(cu["cua_hang"])
+	return ds[0]["ma"] if ds else ""
+
+
+def sau_dat(ten, ban_ghi, duong_dan, them=None):
+	"""Sau khi Pancake nhận đơn web của form (hoặc chưa rõ): ghi đơn vào hội thoại như Sales
+	vừa lên đơn (thẻ Tạo đơn, chip tiền, tab Thông tin, tin Xác nhận đơn), chuyển giai đoạn.
+	Không bao giờ làm hỏng đơn của khách: lỗi chỉ ghi Error Log và báo Sales trong hội thoại."""
+	try:
+		_ghi_vao_hoi_thoai(ten, ban_ghi, duong_dan, them)
+	except Exception:
+		frappe.db.rollback()
+		frappe.log_error(title="Form đặt bánh: chưa ghi đơn vào hội thoại", message=frappe.get_traceback())
+
+
+def _ghi_vao_hoi_thoai(ten, ban_ghi, duong_dan, them):
+	from vagabond import hop_thu_don
+	from vagabond import thanh_toan_web_thuan as ttt
+	from vagabond.ten_mien import link_khach
+
+	f = frappe.get_doc(DT, ten)
+	bg = frappe.get_doc("Vagabond Don Web", ban_ghi)
+	snap = json.loads(bg.snapshot or "{}")
+	d = frappe.get_doc(hop_thu_don.DT, f.nhap) if f.nhap and frappe.db.exists(hop_thu_don.DT, f.nhap) else None
+	if d and d.trang_thai != "Nháp":
+		d = None
+	cu = {}
+	if d:
+		try:
+			cu = json.loads(d.du_lieu or "{}") or {}
+		except ValueError:
+			cu = {}
+	p = F.vao_nhap(snap, cu, _cua_hang(snap, cu), bg.name, them)
+	p["sales"] = p.get("sales") or f.sales or ""
+	if not d:
+		d = frappe.get_doc({"doctype": hop_thu_don.DT, "hoi_thoai": f.hoi_thoai, "trang_thai": "Nháp",
+			"khach": f.khach or None})
+	d.du_lieu = json.dumps(p, ensure_ascii=False)
+	d.tong = ttt.so_tien_online(bg.as_dict(), snap)
+	d.link_tt = link_khach(duong_dan) if duong_dan else ""
+	d.gui_boi = f.sales
+	d.sales = p["sales"] or None
+	if d.is_new():
+		d.insert(ignore_permissions=True)
+	ma_don = bg.pancake_display_id or bg.name
+	frappe.db.set_value(DT, ten, "nhap", d.name, update_modified=False)
+	hop_thu_don._gan_don(d, f.hoi_thoai, p, bg.pancake_id or "", ma_don,
+		chu_noi_bo="Khách tự điền form và đã gửi đơn %s (đơn web %s), cần trả %s đ. Sales kiểm lại, sửa trên Pancake nếu cần." % (
+			ma_don, bg.name, "{:,}".format(int(d.tong or 0)).replace(",", ".")))
+	# Trang biên nhận khách vừa thấy đã có mã QR, thẻ OnePay: hội thoại sang Thanh toán để nhịp
+	# kiểm tiền 5 phút chuyển Đã nhận khi khách trả đủ. Sales vừa đổi giai đoạn tay thì không đè.
+	if frappe.db.get_value(hop_thu.DT_HT, f.hoi_thoai, "giai_doan") in ("Mới hỏi", "Tư vấn", "Lên đơn"):
+		frappe.db.set_value(hop_thu.DT_HT, f.hoi_thoai, "giai_doan", "Thanh toán")
+	frappe.db.commit()
+	frappe.publish_realtime(hop_thu.SU_KIEN, {"ht": f.hoi_thoai})

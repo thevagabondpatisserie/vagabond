@@ -42,6 +42,11 @@ MAU = (
 		"sales", None, ("[Link thẻ]",), ("[Mã đơn]", "[Số tiền]", "[Link thẻ]"),
 		"Dạ tiệm gửi [anh/chị] link thanh toán thẻ cho đơn [Mã đơn], số tiền [Số tiền] đ: [Link thẻ]. "
 		"[anh/chị] thanh toán xong tiệm xác nhận lại ngay ạ."),
+	("form", "Gửi form đặt bánh",
+		"Gửi khi Sales bấm Gửi form trong Chat tư vấn khách. Khách mở link, chọn địa chỉ, giờ nhận rồi gửi là tiệm có đơn.",
+		"sales", None, ("[Link form]",), ("[Link form]", "[Hạn link]"),
+		"Dạ tiệm gửi [anh/chị] form đặt bánh, tiệm đã điền sẵn bánh và thông tin của [anh/chị]. [anh/chị] bấm link, "
+		"chọn địa chỉ và giờ nhận rồi bấm Gửi đơn là xong ạ: [Link form] (link dùng được trong [Hạn link])."),
 	("xac_nhan", "Xác nhận đơn",
 		"Tự gửi khi Sales bấm Lên đơn thành công.",
 		"tu_dong", 0, (), ("[Mã đơn]", "[Danh sách món]", "[Cách nhận]", "[Giờ nhận]", "[Ngày nhận]", "[Địa chỉ]",
@@ -90,6 +95,7 @@ MAU_THU = {
 	"[Ngày nhận]": "24/12", "[Địa chỉ]": "12 đường Số 3, phường Bến Thành", "[Thanh toán]": "Chuyển khoản QR",
 	"[Cửa hàng]": "The Vagabond Quận 1", "[Hãng xe]": "Ahamove", "[Link theo dõi]": "https://ahamove.com/s/thu",
 	"[Link đánh giá]": "https://g.page/r/thu/review",
+	"[Link form]": "https://order.thevagabondpatisserie.com/banh?f=thu", "[Hạn link]": "24 giờ",
 }
 
 _O = re.compile(r"\[([^\[\]\n]{1,30})\]")

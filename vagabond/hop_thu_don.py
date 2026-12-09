@@ -104,7 +104,9 @@ def mo_tao_don(ht=None):
 		x["gui_luc"] = str(x.gui_luc or "")
 		# v751: đơn ERP trả Thẻ qua link thì nút là Gửi link thẻ, không phải Gửi QR.
 		try:
-			x["the"] = 1 if x.phieu_dat and (json.loads(x.du_lieu or "{}") or {}).get("thanh_toan") == "the" else 0
+			# v760: đơn khách tự gửi qua form (đơn web) trả thẻ OnePay trên chính trang biên nhận.
+			pp = json.loads(x.du_lieu or "{}") or {}
+			x["the"] = 1 if (x.phieu_dat or pp.get("don_web")) and pp.get("thanh_toan") == "the" else 0
 		except ValueError:
 			x["the"] = 0
 		x.pop("du_lieu", None)
@@ -198,7 +200,21 @@ def tien_cac_don(ds, khoa=False):
 	khoa: đọc có khoá (for update) yêu cầu QR và phiếu đặt, cho nhịp chuyển giai đoạn.
 	Trả {tên nháp: {tt_tien..., "yc_khop": [(yêu cầu, dòng sao kê)]}}."""
 	ra = {}
-	ma_pc = [str(x.ma_don) for x in ds if x.get("ma_don") and not x.get("phieu_dat")]
+	ma_pc = [str(x.ma_don) for x in ds if x.get("ma_don") and not x.get("phieu_dat") and not (x.get("_p") or {}).get("don_web")]
+	# v760: đơn khách tự gửi qua form là đơn web: tiền đọc ở bản ghi đơn web (trang biên nhận
+	# có mã QR, thẻ OnePay; khớp tiền theo đường đơn web), không ở yêu cầu QR Pancake.
+	ten_web = [str((x.get("_p") or {}).get("don_web")) for x in ds if (x.get("_p") or {}).get("don_web")]
+	web = {}
+	if ten_web:
+		from vagabond import thanh_toan_web_thuan as ttt
+
+		if khoa:
+			cac_web = frappe.db.sql("""select name, trang_thai, vgb_tt_trang_thai from `tabVagabond Don Web`
+				where name in %(ma)s for update""", {"ma": tuple(ten_web)}, as_dict=True)
+		else:
+			cac_web = frappe.get_all("Vagabond Don Web", filters={"name": ["in", ten_web]},
+				fields=["name", "trang_thai", "vgb_tt_trang_thai"], limit_page_length=0)
+		web = {w.name: (w.vgb_tt_trang_thai == ttt.TT_DA_THU, w.trang_thai == "Da huy") for w in cac_web}
 	yc = {}
 	if ma_pc:
 		if khoa:
@@ -216,7 +232,9 @@ def tien_cac_don(ds, khoa=False):
 		p = x.get("_p") or {}
 		pt = p.get("thanh_toan")
 		da, huy, khop = False, False, []
-		if x.get("phieu_dat"):
+		if p.get("don_web"):
+			da, huy = web.get(str(p["don_web"]), (False, False))
+		elif x.get("phieu_dat"):
 			from vagabond import don_chat_erp
 
 			tt = don_chat_erp.tom_tat(x.phieu_dat, khoa=khoa) or {}
@@ -350,6 +368,27 @@ def _co_ai():
 		return 1 if key(cfg(), "tro_ly_khoa") else 0
 	except Exception:
 		return 0
+
+
+def _gui_bien_nhan(d, p, khoa_gui=None):
+	"""v760: đơn khách tự gửi qua form là đơn web. Trang biên nhận của đơn đã có mã QR và
+	nút trả thẻ OnePay của đúng đơn, nên Gửi QR (hay Gửi link thẻ) gửi lại link biên nhận,
+	không tạo mã QR Pancake thứ hai cho cùng đơn."""
+	from vagabond import tin_tu_dong
+
+	if not d.link_tt:
+		frappe.throw("Đơn này chưa có link biên nhận. Mở đơn web để lấy link.")
+	the = p.get("thanh_toan") == "the"
+	gt = {"[Mã đơn]": d.ma_don, "[Số tiền]": tin_tu_dong.T.so_tien(d.tong)}
+	gt["[Link thẻ]" if the else "[Link QR]"] = d.link_tt
+	chu = tin_tu_dong.soan("the" if the else "qr", d.hoi_thoai, gt)
+	kq = hop_thu.gui_trong_khoa(d.hoi_thoai, chu, "Sales", frappe.session.user,
+		str(khoa_gui or ("qr:%s:web" % d.name))[:60])
+	if not kq["ok"]:
+		frappe.throw(kq["loi"] or "Kênh chưa nhận tin.", title="Chưa gửi được link")
+	frappe.db.set_value(hop_thu.DT_HT, d.hoi_thoai, "giai_doan", "Thanh toán")
+	frappe.db.commit()
+	return {"ok": 1, "link": d.link_tt, "so_tien": int(d.tong or 0), "lech": 0, "the": 1 if the else 0}
 
 
 def _gui_link_the(d, khoa_gui=None):
@@ -645,7 +684,7 @@ def _tim_tren_pancake(c, k, ma, sdt):
 	return t.tim_don_cua_nhap((r.json() or {}).get("data") or [], ma)
 
 
-def _gan_don(d, ht, p, pid, did, phieu_dat=None):
+def _gan_don(d, ht, p, pid, did, phieu_dat=None, chu_noi_bo=None):
 	d.don_pancake = pid
 	d.ma_don = did
 	if phieu_dat:
@@ -661,7 +700,7 @@ def _gan_don(d, ht, p, pid, did, phieu_dat=None):
 		_ghi_so_dia_chi(h.get("khach"), p)
 	except Exception:
 		frappe.log_error(title="Chat tư vấn khách: chưa ghi được sổ địa chỉ", message=frappe.get_traceback())
-	_ghi_noi_bo(ht, "Đã lên đơn %s %s, khách cần trả %s đ." % (did, "trong ERP" if phieu_dat else "trên Pancake",
+	_ghi_noi_bo(ht, chu_noi_bo or "Đã lên đơn %s %s, khách cần trả %s đ." % (did, "trong ERP" if phieu_dat else "trên Pancake",
 		"{:,}".format(int(d.tong or 0)).replace(",", ".")))
 	# v757: tin Xác nhận đơn (nếu bật) gửi trong việc nền sau khi lượt này ghi xong.
 	from vagabond import tin_tu_dong
@@ -813,6 +852,8 @@ def gui_qr(ma=None, khoa_gui=None):
 	if d.trang_thai != "Đã lên đơn" or not d.ma_don:
 		frappe.throw("Đơn chưa lên. Bấm Tạo đơn trước.")
 	p = json.loads(d.du_lieu or "{}")
+	if p.get("don_web"):
+		return _gui_bien_nhan(d, p, khoa_gui)
 	if d.phieu_dat and p.get("thanh_toan") == "the":
 		return _gui_link_the(d, khoa_gui)
 	if p.get("thanh_toan") != "chuyen_khoan":

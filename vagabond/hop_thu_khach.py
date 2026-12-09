@@ -1068,6 +1068,8 @@ def cai_dat():
 		"bat": cint(c.get("bat")),
 		# v757: mục Tin tự động gửi khách (câu hẹn ngoài giờ nằm trong đây).
 		"tin_tu_dong": tin_td, "link_danh_gia": link_dg,
+		# v760: mục Form đặt bánh gửi khách (tiêu đề, lời dặn, hạn link, ô hiện hay ẩn).
+		"form_khach": _form_cai_dat(c),
 		"kenh": [{"ma": k, "ten": t.TEN_KENH[k], "nhan": 1 if cint(c.get(O_KENH[k][0])) else 0,
 			"gui": 1 if cint(c.get(O_KENH[k][1])) else 0} for k in t.KENH],
 		"tro_ly_bat": cint(c.get("tro_ly_bat")),
@@ -1085,6 +1087,15 @@ def cai_dat():
 		"cua_nhan_meta": "/api/method/vagabond.hop_thu_khach.meta",
 		"ket_noi": _ket_noi(c),
 	}
+
+
+def _form_cai_dat(c):
+	from vagabond import form_khach_thuan as F
+
+	ch = F.doc_cau_hinh(c.get("form_khach"))
+	ch["han_ds"] = [{"gio": g, "ten": F.chu_han(g)} for g in F.HAN_GIO]
+	ch["o_ds"] = [{"ma": a, "ten": b, "giai_thich": g} for a, b, g in F.O_TUY]
+	return ch
 
 
 def _ket_noi(c):
@@ -1216,6 +1227,10 @@ def luu_cai_dat(du_lieu=None):
 		from vagabond import tin_tu_dong
 
 		tin_tu_dong.luu_tu_man(c, d.get("tin_tu_dong"), d.get("link_danh_gia"))
+	if d.get("form_khach") is not None:
+		from vagabond import form_khach
+
+		form_khach.luu_tu_man(c, d["form_khach"])
 	if d.get("so_tay") is not None:
 		c.so_tay = str(d["so_tay"])[:60000]
 	c.flags.ignore_permissions = True

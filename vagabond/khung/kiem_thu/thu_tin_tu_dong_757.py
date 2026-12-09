@@ -33,11 +33,11 @@ LINK = "https://g.page/r/thu-q3/review"
 
 @ca("v757 chữ mặc định: mười tin đều lưu được, không tin nào gọi khách là \"mình\", tin có link bắt buộc ô link")
 def _mac_dinh():
-	la("đủ mười tin", len(T.MAU), 10)
+	la("đủ mười một tin (v760 thêm tin Gửi form đặt bánh)", len(T.MAU), 11)
 	for m in T.MAU:
 		la("chữ mặc định lưu được: " + m[1], T.kiem_chu(m[0], m[7]), [])
 		dung("không gọi mình: " + m[1], "mình" not in m[7].lower())
-	la("tin Sales bấm không có công tắc", sorted(m[0] for m in T.MAU if m[3] == "sales"), ["danh_gia", "qr", "the"])
+	la("tin Sales bấm không có công tắc", sorted(m[0] for m in T.MAU if m[3] == "sales"), ["danh_gia", "form", "qr", "the"])
 	la("chỉ câu hẹn bật sẵn, tin mới tắt", [m[0] for m in T.MAU if m[4]], ["hen"])
 
 
@@ -326,7 +326,7 @@ def _man_node():
 	la("gói lưu: công tắc", ((luu.get("tin") or {}).get("xac_nhan") or {}).get("bat"), 1)
 	la("gói lưu: link", [x["url"] for x in luu.get("link") or []], ["https://g.page/r/mot/review", "https://g.page/r/cu/review"])
 	la("gói lưu: không còn ô cau_hen, giữ sổ tay", (luu.get("co_cau_hen"), luu.get("so_tay")), (False, "Sổ tay đang gõ"))
-	la("ô soạn", k.get("soan"), {"so_chip": 6, "goi": "Gọi: Chị", "khoa_bao": "Khách có tin khiếu nại.", "goi_api": 0, "sheet": 0})
+	la("ô soạn", k.get("soan"), {"so_chip": 7, "goi": "Gọi: Chị", "khoa_bao": "Khách có tin khiếu nại.", "goi_api": 0, "sheet": 0})
 	la("gợi ý mời", k.get("goi_y"), {"lop": "chip goi", "chu": "Mời đánh giá"})
 	la("mời", k.get("moi"), {"cua_hang": "Q3", "co_khoa": True, "mac_dinh": "Q3", "toast": "Đã gửi lời mời đánh giá."})
 	la("chip Gọi khách", k.get("xung"), {"ds": ["Anh", "Chị", "Để máy đoán"], "chip": "Gọi: Anh", "toast": "Từ giờ gọi khách là anh."})

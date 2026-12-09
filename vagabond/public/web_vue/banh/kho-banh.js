@@ -66,6 +66,9 @@ export function taoKho(moiTruong) {
     /* v681: hộp hỏi lại trước khi bỏ một chiếc đã có lời chúc, thiệp ({chu, lam}); chiếc đang xem mẫu cờ. */
     hoiBo: null, mauCo: '',
     dangGui: false, guiXong: false,
+    /* v760: form đặt bánh Sales gửi khách từ Chat tư vấn khách (link /banh?f=<mã>). null là đơn web
+       thường; {ma, dangTai} lúc nạp; {ma, loi} link hỏng, hết hạn; {ma, ok, tieu_de, loi_dan, an, het_han}. */
+    FORM: null,
     PICKUPS: PICKUPS_GOC.slice(),
     cauHinh: null, mienPhiTu: 0, mienPhiKm: 0,
     /* v668 Gợi ý mua thêm ở giỏ đặt trước (goi_y_mua.goi_y_dat_truoc). */
@@ -1026,6 +1029,7 @@ export function taoKho(moiTruong) {
   /* Xác thực xong thì đọc địa chỉ đã lưu của đúng số này. Mất xác thực (hết phiên) thì bỏ
      địa chỉ đã lấy và công tắc điểm, như khi đổi số (Codex #605 vòng 2, quét cùng loại). */
   watch(daXacThuc, co => {
+    if (dangForm()) return;
     if (co) { lookupPhone(); return; }
     boLuotTra(); S.CO.addrList = []; S.CO.addrSel = -1; S.CO.dungDiem = false; S.goi.phone = null;
   });
@@ -1298,7 +1302,16 @@ export function taoKho(moiTruong) {
   /* Mỗi lượt tra địa chỉ có số lượt riêng; đổi số hay mất xác thực thì tăng số lượt để
      phản hồi muộn của lượt cũ bị bỏ (Codex #605 vòng 3). */
   function boLuotTra() { lanTra++; huyHen(phHen); }
+  /* v760: chế độ form giữ sổ địa chỉ của khách (máy chủ gửi kèm form), không tra lại theo số. */
+  const dangForm = () => !!(S.FORM && S.FORM.ok);
+  const anForm = k => dangForm() && (S.FORM.an || []).includes(k);
+  /* Hạn link hiện kiểu "16:00 10/12" (giờ máy chủ, giờ Việt Nam). */
+  const hanForm = computed(() => {
+    const m = /(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec((S.FORM && S.FORM.het_han) || '');
+    return m ? `${m[4]}:${m[5]} ${m[3]}/${m[2]}` : '';
+  });
   function lookupPhone() {
+    if (dangForm()) return;
     boLuotTra();
     const lan = lanTra;
     const v = (S.f.phone || '').replace(/\D/g, '');
@@ -1321,9 +1334,17 @@ export function taoKho(moiTruong) {
   }
   const diaChiLuu = computed(() => S.CO.addrList.map((a, i) => {
     const on = S.CO.addrSel === i;
+    /* v760: link form riêng của khách: hiện đủ địa chỉ để khách nhận ra (số người nhận máy chủ đã che). */
+    if (dangForm()) return {i, on, dau: a.full_name + (a.phone_number ? ' · ' + a.phone_number : ''), duoi: a.full_address};
     return {i, on, dau: a.full_name + ' · ' + (on ? a.phone_number : T.maskPhone(a.phone_number)), duoi: on ? a.full_address : T.maskAddr(a.full_address)};
   }));
-  function selAddr(i) { S.CO.addrSel = i; S.CO.pickedLoc = null; S.goiY = []; S.f.addr = S.CO.addrList[i].full_address; phuongTheoDiaChi(S.f.addr); quoteShip(); }
+  function selAddr(i) {
+    const a = S.CO.addrList[i];
+    S.CO.addrSel = i; S.goiY = []; S.f.addr = a.full_address;
+    /* v760: địa chỉ trong sổ của form có toạ độ thì tính phí giao theo đúng toạ độ đó. */
+    S.CO.pickedLoc = (a.lat != null && a.lng != null && a.lat !== '' && a.lng !== '') ? {lat: Number(a.lat), lng: Number(a.lng)} : null;
+    phuongTheoDiaChi(S.f.addr); quoteShip();
+  }
   let lanDiaChi = 0;
   function goiYDiaChi() {
     const lan = ++lanDiaChi;
@@ -1525,6 +1546,16 @@ export function taoKho(moiTruong) {
       diem_lay_ten: tuLay ? diemNhanChon.value.n : '', diem_lay_id: tuLay ? diemNhanChon.value.id : '',
       ma_uu_dai: S.CO.uuMa || '', giam_da_xem: giam.value, dung_diem: S.CO.dungDiem ? 1 : 0, fbp: fb.fbp, fbc: fb.fbc
     };
+    /* v760: đơn từ form Chat tư vấn khách. Địa chỉ chọn trong sổ (chưa sửa chữ) gửi kèm mã để máy
+       chủ lấy đúng bản trong sổ; ô Sales ẩn thì không gửi. */
+    if (dangForm()) {
+      don.form = S.FORM.ma;
+      const a = S.CO.addrList[S.CO.addrSel];
+      if (!tuLay && a && a.ma && a.full_address === diaChi) don.ma_dia_chi = a.ma;
+      const an = S.FORM.an || [];
+      if (an.includes('nguoi_nhan')) don.nguoi_nhan = null;
+      if (an.includes('hoa_don')) don.hoa_don = null;
+    }
     const khoaLucGui = khoaUuDai.value;
     S.dangGui = true; S.goi.gui = null;
     let m = null;
@@ -1568,6 +1599,13 @@ export function taoKho(moiTruong) {
       const vi = (m && m.ly_do === 'ma_uu_dai' && m.chi_tiet) ? String(m.chi_tiet) : ((m && lyDo(m.ly_do)) || t('dat_banh_5db00ac93', 'Không gửi được đơn lúc này.'));
       if (m && m.ly_do === 'ma_uu_dai') {
         S.CO.uuMa = ''; S.f.ma = ''; S.CO.uu = null; S.CO.uuDangHoi = null;
+      }
+      /* v760: link form vừa hết hạn, đã gửi hay bị thay: trang báo ngay trên đầu form, nút gửi khoá. */
+      if (m && /^form_/.test(m.ly_do || '') && S.FORM) {
+        S.FORM = {ma: S.FORM.ma, loi: lyDo(m.ly_do)};
+        S.dangGui = false;
+        S.goi.gui = [thuong(lyDo(m.ly_do))];
+        return {buoc: 'loi', don};
       }
       S.dangGui = false;
       S.goi.gui = loiGui(vi, mxh('messenger', CONFIG.messenger));
@@ -1902,6 +1940,36 @@ export function taoKho(moiTruong) {
           gc: S.CO.gc.slice(), gcGio: S.CO.gcGio}}));
     } catch (e) { /* kho phiên bị chặn: bỏ qua */ }
   }
+  /* v760: khách mở link form Sales gửi: giỏ là bánh Sales đã chọn, tên, số điền sẵn, sổ địa chỉ của
+     khách để chạm chọn. Ghi đè giỏ đang lưu trong máy (link mới nhất là ý của Sales và khách). */
+  async function napForm(ma) {
+    if (!/^[A-Za-z0-9_-]{20,64}$/.test(String(ma || ''))) { S.FORM = {ma: '', loi: lyDo('form_khong_co')}; return S.FORM; }
+    S.FORM = {ma, dangTai: true};
+    let m = null;
+    try { m = await ghi('vagabond.form_khach.mo_form', {ma}); } catch (e) { m = null; }
+    if (!m) { S.FORM = {ma, loi: t('form_chua_mo', 'Chưa mở được form lúc này. Quý khách tải lại trang sau ít phút.')}; return S.FORM; }
+    if (!m.ok) { S.FORM = {ma, loi: lyDo(m.ly_do) || String(m.chu || '')}; return S.FORM; }
+    const an = Array.isArray(m.an) ? m.an.filter(x => ['nguoi_nhan', 'hoa_don', 'ghi_chu'].includes(x)) : [];
+    S.FORM = {ma, ok: true, tieu_de: String(m.tieu_de || ''), loi_dan: String(m.loi_dan || ''), an, het_han: String(m.het_han || '')};
+    const mon = (Array.isArray(m.mon) ? m.mon : []).filter(o => o && typeof o.id === 'string' && Number.isInteger(o.qty) && o.qty > 0 && o.qty <= 99);
+    if (mon.length) {
+      S.CART.splice(0); S.gioCho.banh = [];
+      mon.forEach(o => { const x = dongGioTuLuu({id: o.id, qty: o.qty, nguon: 'order'}); if (x) S.CART.push(x); else S.gioCho.banh.push({id: o.id, qty: o.qty, cm: 1, nguon: 'order'}); });
+      if (S.tonNapXong) ganGioCho();
+    }
+    if (m.ten) S.f.name = String(m.ten).slice(0, 120);
+    if (m.sdt) S.f.phone = String(m.sdt).replace(/\D/g, '').slice(0, 15);
+    S.CO.nonce = ''; S.CO.mode = 'ship';
+    if (an.includes('nguoi_nhan')) S.CO.other = false;
+    if (an.includes('hoa_don')) S.CO.vat = false;
+    if (an.includes('ghi_chu')) { S.f.note = ''; S.CO.gc = []; S.CO.gcGio = ''; }
+    S.CO.addrList = (Array.isArray(m.dia_chi) ? m.dia_chi : []).filter(a => a && a.dia_chi).slice(0, 20).map(a => ({
+      full_name: String(a.ten_goi || a.nguoi_nhan || t('form_dia_chi', 'Địa chỉ đã lưu')), phone_number: String(a.sdt_nhan || ''),
+      full_address: String(a.dia_chi), ma: String(a.ma || ''), lat: a.lat, lng: a.lng}));
+    S.CO.addrSel = -1; S.goi.phone = null;
+    if (S.CO.addrList.length) { S.f.addr = ''; selAddr(0); }
+    return S.FORM;
+  }
   function phucHoiGio() {
     if (xemThu()) return;
     try {
@@ -2032,5 +2100,5 @@ export function taoKho(moiTruong) {
     napTon, apTonMoi, napMua, napQuay, napCauHinh, coMua, timMonMua, themHangMua, hanMua,
     nhomMua, timNhomMua, sotMua, sotMoiBanh, moMua, dongMuaXem, muaDangXem, setSizeMua, doiSlMua, duocChonSot, soSotChon, doiSotMua, addsMuaXem, tienNutMua, themTuMuaXem,
     chuLuatLoai, luatTabMua, cauLuatMua, coChiecCamCo, tenMonGio, muaChan,
-    phucHoiGio, luuGio, toast, nhip: dongHoNhich, lyDo};
+    phucHoiGio, luuGio, toast, nhip: dongHoNhich, lyDo, napForm, dangForm, anForm, hanForm};
 }
