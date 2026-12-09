@@ -238,3 +238,6 @@ def _hanh_vi():
 	la("ghép: công tắc người nhận còn mặc định thì trợ lý được điền người nhận khác", kq.get("ghep", {}).get("mac_dinh"),
 		[["ten_nhan", "sdt_nhan"], 0])
 	la("ghép: Sales đã bật người nhận là người đặt thì không đổi", kq.get("ghep", {}).get("chon_nhan"), [[], 1, ""])
+	# Codex #691: cờ đang hỏi nằm trên lượt mở thẻ, không mất khi thẻ vẽ lại nút.
+	la("chọn khung giờ khi đang chờ rồi bấm lại: một lượt hỏi, nút vẫn báo đang đọc; lỗi thì bấm lại được", kq.get("ve_lai"),
+		{"chu_khi_ve_lai": "Trợ lý đang đọc hội thoại...", "so_luot": 1, "chu_sau_loi": 1, "so_luot_sau_loi": 3})

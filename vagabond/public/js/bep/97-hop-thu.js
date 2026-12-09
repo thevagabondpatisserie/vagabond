@@ -1012,7 +1012,7 @@ function htkVeDon(kb, ht, S2, o) {
   if (d.ai && !khoa) {
     var nAi = (p.ai_dien || []).length;
     html += '<div class="card"><div class="hk-g bam" data-dienai><div class="hk-am">' + htkIc('sparkles', 22) + '</div><div class="g"><b>Điền từ chat</b><span>' +
-      'Trợ lý đọc hội thoại, điền các ô còn trống. Ô trợ lý điền có viền vàng để kiểm lại.</span></div><span class="mt">' + htkIc('chevron-right', 20) + '</span></div>' +
+      (S2.dang_ai ? 'Trợ lý đang đọc hội thoại...' : 'Trợ lý đọc hội thoại, điền các ô còn trống. Ô trợ lý điền có viền vàng để kiểm lại.') + '</span></div><span class="mt">' + htkIc('chevron-right', 20) + '</span></div>' +
       (nAi ? '<div class="hk-g"><div class="g"><b>Trợ lý đã điền ' + nAi + ' ô</b><span>Kiểm từng ô viền vàng. Sửa ô nào thì viền ô đó tắt.</span></div><button class="hk-nb" data-daikiem>Đã kiểm</button></div>' : '') +
       '</div>';
   }
@@ -1169,12 +1169,16 @@ function htkVeDon(kb, ht, S2, o) {
   var sdc = kb.querySelector('[data-sodc]'); if (sdc && !khoa) sdc.onclick = function () { htkSoDiaChi(x.khach, p, function () { htkBoAi(p, 'dia_chi'); doi(true); }); };
   var dai = kb.querySelector('[data-dienai]');
   if (dai && !khoa) dai.onclick = async function () {
-    if (dai.dataset.dang) return;
-    dai.dataset.dang = '1';
-    var g0 = dai.querySelector('.g'), chu = g0 ? g0.querySelector('span') : null, cu = chu ? chu.textContent : '';
-    if (chu) chu.textContent = 'Trợ lý đang đọc hội thoại...';
+    /* Cờ đang hỏi nằm trên lượt mở thẻ (S2), không trên nút: Sales chọn khung giờ, cách nhận khi đang chờ
+       thì thẻ vẽ lại nút mới, bấm tiếp vẫn không gọi thêm lượt (Codex #691). */
+    if (S2.dang_ai) return;
+    S2.dang_ai = 1;
+    function chuNut(c) { var n = kb.querySelector('[data-dienai]'), g0 = n ? n.querySelector('.g') : null, sp = g0 ? g0.querySelector('span') : null; if (sp) sp.textContent = c; }
+    var cu = 'Trợ lý đọc hội thoại, điền các ô còn trống. Ô trợ lý điền có viền vàng để kiểm lại.';
+    chuNut('Trợ lý đang đọc hội thoại...');
     try {
       var r = await api(HTK_D + 'dien_tu_chat', { ht: ht });
+      S2.dang_ai = 0;
       /* Lời trả tới muộn: Sales đã rời thẻ hay mở hội thoại khác thì bỏ, không điền nhầm nháp. */
       if (!song()) return;
       var da = htkGhepAi(p, r.dien || {});
@@ -1182,7 +1186,8 @@ function htkVeDon(kb, ht, S2, o) {
       toast((da.length ? 'Trợ lý đã điền ' + da.length + ' ô. Kiểm các ô viền vàng trước khi Tạo đơn.' : 'Trợ lý không thấy thêm thông tin cho các ô còn trống.') + chua, 6000);
       doi(true);
     } catch (e) {
-      if (song()) { toast(htkLoi(e), 6000); delete dai.dataset.dang; if (chu) chu.textContent = cu; }
+      S2.dang_ai = 0;
+      if (song()) { toast(htkLoi(e), 6000); chuNut(cu); }
     }
   };
   var dk = kb.querySelector('[data-daikiem]');

@@ -188,6 +188,30 @@ async function salesChon() {
     chon: (may.p.sales_chon || []).slice().sort() };
 }
 
+/* Codex #691: Sales chọn khung giờ khi trợ lý đang đọc làm thẻ vẽ lại nút; bấm nút mới không gọi thêm lượt.
+   Lỗi thì nhả cờ, bấm lại được. */
+async function veLai() {
+  var el = await moThe({ ten: '', sdt: '', dia_chi: '', mon: [], ghi_chu: '', tai_quay: 0, nguoi_nhan_la_nguoi_dat: 1, cua_hang: 'D1' }, 1);
+  var kb = el.querySelector('.hk-kb');
+  function dem() { return goi.filter(function (g) { return g === 'd.dien_tu_chat'; }).length; }
+  function chuNut() { var n = el.querySelector('[data-dienai]'); return n.querySelector('.g').querySelector('span').textContent; }
+  kb.querySelector('[data-dienai]').onclick(); await xa();
+  kb = el.querySelector('.hk-kb'); kb.querySelector('[data-khung]').onclick(); await xa();
+  var kq = { chu_khi_ve_lai: chuNut() };
+  kb = el.querySelector('.hk-kb'); kb.querySelector('[data-dienai]').onclick(); await xa();
+  kq.so_luot = dem();
+  choAi.splice(0).forEach(function (f) { f(); }); await xa(); await xa(); await chayHen();
+  /* Lỗi máy chủ: cờ nhả, chữ nút trả lại, bấm lại gọi được lượt mới. */
+  var api0 = ctx.api;
+  ctx.api = function (ten, a) { if (ten === 'd.dien_tu_chat') { goi.push(ten); return Promise.reject(new Error('Mô hình lỗi')); } return api0(ten, a); };
+  kb = el.querySelector('.hk-kb'); kb.querySelector('[data-dienai]').onclick(); await xa(); await xa();
+  kq.chu_sau_loi = chuNut().indexOf('đang đọc') < 0 ? 1 : 0;
+  kb = el.querySelector('.hk-kb'); kb.querySelector('[data-dienai]').onclick(); await xa(); await xa();
+  ctx.api = api0;
+  kq.so_luot_sau_loi = dem();
+  return kq;
+}
+
 /* THUẦN: nhận tại quầy chỉ khi Sales chưa chọn địa chỉ; người nhận khác chỉ khi hai ô người nhận còn trống. */
 function ghep() {
   var p1 = { tai_quay: 0, dia_chi: '', mon: [{ ma: 'M1', sl: 1 }] };
@@ -211,6 +235,7 @@ function ghep() {
   kq.tra_muon = await traMuon();
   kq.khong_khoa = await khongKhoa();
   kq.sales_chon = await salesChon();
+  kq.ve_lai = await veLai();
   kq.ghep = ghep();
   console.log(JSON.stringify(kq));
 })().catch(function (e) { console.log(JSON.stringify({ loi: String(e && e.stack || e) })); });
