@@ -87,7 +87,7 @@ function thieu(them) {
     dung('ô số trống, ô mã ẩn', t.tim('sdt').value === '' && K.an(t.tim('xac-thuc')));
     bang('bước 2 chưa sáng', t.tim('buoc-2').className, '');
     dung('vẫn nền sáng', sang(t));
-    dung('câu hướng dẫn', chuOf(t.tim('trang-thai')).indexOf('Nhập số điện thoại có Zalo') >= 0);
+    dung('câu hướng dẫn', chuOf(t.tim('trang-thai')).indexOf('Nhập số điện thoại để nhận quà') >= 0);
     t.tim('sdt').value = '0909 123 412';
     await t.tim('gui-ma').onsubmit({ preventDefault: function () {} });
     bang('gửi mã số mới', t.cac('gui_ma').map(function (x) { return x.a; }), [{ sdt: '0931 224 334', kenh: 'zalo' }, { sdt: '0909 123 412', kenh: 'zalo' }]);

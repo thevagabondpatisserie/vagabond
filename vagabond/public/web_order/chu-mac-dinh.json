@@ -10197,5 +10197,11 @@
     "nhom": "thanh_vien",
     "mac_dinh": "Nhập mã 6 số vừa nhận",
     "nhieu_dong": false
+  },
+  "tv767_qua_bat_dau": {
+    "ten": "Quà chào mừng: câu mời nhập số",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Nhập số điện thoại để nhận quà.",
+    "nhieu_dong": false
   }
 }
