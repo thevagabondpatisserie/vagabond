@@ -16,7 +16,7 @@ import json
 import unittest.mock as um
 
 from vagabond.khung.kiem_thu.nen import Doi, ca, dung, la, nem
-from vagabond.khung.kiem_thu.thu_hop_thu_729 import BAY_GIO, CD_BAT, Kho, Moi, _ht_mo, _mo_dun_gia, frappe
+from vagabond.khung.kiem_thu.thu_hop_thu_729 import BAY_GIO, CD_BAT, Kho, Moi, _cau_qr, _ht_mo, _mo_dun_gia, frappe
 
 from vagabond import don_chat_erp as dce  # noqa: E402
 from vagabond import hop_thu_thuan as t  # noqa: E402
@@ -40,7 +40,7 @@ def _ma():
 	dung("khớp mẫu mã", bool(dce.RE_MA.fullmatch(dce.ma_tiep_theo("", "2026-12-08"))))
 	# Bẫy thật: mã tám chữ số liền (CHT26120008) bị cửa gửi chặn như số tài khoản.
 	dung("câu gửi QR với mã CHT không bị chặn như số tài khoản",
-		not t.so_tai_khoan_trong(t.cau_gui_qr(dce.ma_tiep_theo("CHT2612D0041", "2026-12-08"), 1175000, "https://order.thevagabondpatisserie.com/tt?m=ab12cd")))
+		not t.so_tai_khoan_trong(_cau_qr(dce.ma_tiep_theo("CHT2612D0041", "2026-12-08"), 1175000, "https://order.thevagabondpatisserie.com/tt?m=ab12cd")))
 
 
 @ca("v747 cách trả: Chuyển khoản QR, Tiền mặt và (v751) Thẻ qua link mở, thẻ ghi phương thức OnePay; trống thì báo chưa chọn")

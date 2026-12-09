@@ -29,6 +29,13 @@ BAY_GIO = dt.datetime(2026, 8, 15, 9, 0, 0)
 
 # ================================================================ phép thuần
 
+
+def _cau_qr(ma_don, so_tien, link):
+	"""v757: câu QR gửi khách lấy từ chữ mẫu mặc định của tin Gửi mã QR (tin_tu_dong_thuan, một nguồn)."""
+	from vagabond import tin_tu_dong_thuan as T
+
+	return T.dien(T.mau("qr")[7], {"[Mã đơn]": ma_don, "[Số tiền]": T.so_tien(so_tien), "[Link QR]": link})
+
 @ca("v729 chặn số tài khoản: dãy 8 tới 19 số, từ khoá tk/stk/ck kèm 6 số, link ảnh VietQR; tha số tiền, số điện thoại, ngày, link trang QR của đơn")
 def _so_tai_khoan():
 	chan = ["stk 0123456789 Vietcombank", "chuyển vào 1903 4567 8901 23 giúp em", "tk 123456", "ck vào 99887766 nhé",
@@ -170,7 +177,7 @@ def _than_don():
 		{"id": "B", "display_id": "9002", "status": 0, "note": "Mã nháp chat tư vấn: DHT-000011"},
 		{"id": "C", "display_id": "9003", "status": 1, "note": "x\nMã nháp chat tư vấn: DHT-00001\ny"}]
 	la("tìm đúng đơn của nháp, bỏ đơn huỷ và mã gần giống", t.tim_don_cua_nhap(ds, "DHT-00001"), ("C", "9003"))
-	dung("câu QR không có số tài khoản", not t.so_tai_khoan_trong(t.cau_gui_qr("9003", 1639000, "https://order.thevagabondpatisserie.com/tt?m=ab12cd")))
+	dung("câu QR không có số tài khoản", not t.so_tai_khoan_trong(_cau_qr("9003", 1639000, "https://order.thevagabondpatisserie.com/tt?m=ab12cd")))
 
 
 # ================================================================ kho giả
@@ -837,7 +844,7 @@ def _ket_noi_kenh_man():
 	la("không phải quản trị: công tắc khoá, không ô khoá, không nút lưu", k.get("chi_xem"), {"cong_tac_mo": 0, "o_khoa": 0, "nut_luu": False, "bao": True})
 	la("bấm Nhận Instagram: đổi đúng ô, chữ khoá đang gõ còn", k.get("bam_ig"), {"ig_nhan": 1, "ig_gui": 0, "go_con": "khoa-dang-go"})
 	la("Lưu kết nối: gói gửi đi", k.get("goi"), {"bat": 1, "len_don_erp": 0, "fb_nhan": 1, "fb_gui": 1, "ig_nhan": 1, "ig_gui": 0, "zl_nhan": 0, "zl_gui": 0, "wa_nhan": 0, "wa_gui": 0, "meta_verify_token": "khoa-dang-go"})
-	la("sau lưu: vẽ theo máy chủ, ô khoá trống, báo đã lưu", k.get("sau_luu"), {"chip": "Đã khai", "o_trong": True, "toast": "Đã lưu kết nối kênh.", "cau_hen": "Câu hẹn đang gõ"})
+	la("sau lưu: vẽ theo máy chủ, ô khoá trống, báo đã lưu", k.get("sau_luu"), {"chip": "Đã khai", "o_trong": True, "toast": "Đã lưu kết nối kênh.", "so_tay": "Câu hẹn đang gõ"})
 	la("lời trả muộn sau khi rời màn: không vẽ, không báo", k.get("tra_muon"), {"ve": False, "toast": 0})
 	la("Codex #680 vòng 3: rời màn lúc đang lưu rồi mở lại, màn mới không bị khoá trước và sau lời trả", k.get("mo_lai_khi_dang_luu"),
 		{"mo_truoc": 10, "mo_sau": 10, "nut": "Lưu kết nối"})
@@ -850,6 +857,6 @@ def _ket_noi_kenh_man():
 	la("Lưu cài đặt khi mục Kết nối kênh không đổi: báo như cũ", k.get("luu_cd_khong_doi"), {"toast": "Đã lưu cài đặt trợ lý."})
 	la("Codex #680 vòng 2: đang chờ lưu thì công tắc, ô khoá, nút lưu khoá lại kể cả khi màn vẽ lại; bấm công tắc không đổi; lời trả vẽ trạng thái máy chủ, mở lại công tắc",
 		k.get("dang_luu"), {"cong_tac_mo": 0, "o_khoa_khoa": True, "nut": [True, "Đang lưu..."], "sau_ve_lai_mo": 0, "ig_sau_bam": 0, "goi_luu": 1,
-			"sau": {"cong_tac_mo": 10, "ig_nhan": "true", "tro_ly_bat": "true", "cau_hen": "Gõ trong lúc chờ", "toast": "Đã lưu kết nối kênh."}})
+			"sau": {"cong_tac_mo": 10, "ig_nhan": "true", "tro_ly_bat": "true", "so_tay": "Gõ trong lúc chờ", "toast": "Đã lưu kết nối kênh."}})
 	la("Codex #680: gõ khoá rồi bấm Bật trợ lý, chọn chế độ, nhóm tin, tự gửi: chữ khoá đang gõ còn", k.get("giu_khi_ve_lai"),
 		{"trolybat": "bi-mat-trolybat", "chedo": "bi-mat-chedo", "quan_trong": "bi-mat-quan_trong", "tu_dong": "bi-mat-tu_dong"})

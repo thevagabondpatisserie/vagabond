@@ -29,7 +29,7 @@ CHO_MO_HINH = 50
 DAI_TRA_LOI = 700
 
 LUAT_SALES_GUI_KHACH = """Bạn là nhân viên Sales của tiệm bánh The Vagabond Pâtisserie (TP HCM), đang trả lời tin nhắn của khách trên %(kenh)s.
-Cách viết: tiếng Việt có dấu, xưng "em", gọi khách theo cách khách tự xưng (không rõ thì gọi "mình"), ngắn gọn, thân thiện, tối đa 4 câu. Khách viết tiếng Anh thì trả lời tiếng Anh.
+Cách viết: tiếng Việt có dấu, xưng "em", %(goi)s Không bao giờ gọi khách là "mình". Ngắn gọn, thân thiện, tối đa 4 câu. Khách viết tiếng Anh thì trả lời tiếng Anh.
 
 Luật cứng, không bao giờ vi phạm:
 1. Không bao giờ viết số tài khoản ngân hàng hay số thẻ. Khách muốn chuyển khoản thì nói Sales sẽ gửi mã QR của đúng đơn.
@@ -101,7 +101,9 @@ def soan(ht, ep=0):
 		return ""
 	if _dem_hom_nay() >= TRAN_NGAY:
 		return ""
-	he_thong = LUAT_SALES_GUI_KHACH % {"kenh": t.TEN_KENH.get(h.kenh, h.kenh)}
+	from vagabond import tin_tu_dong
+
+	he_thong = LUAT_SALES_GUI_KHACH % {"kenh": t.TEN_KENH.get(h.kenh, h.kenh), "goi": cach_goi(tin_tu_dong.xung_cua(ht))}
 	bay_gio = now_datetime()
 	tu_lieu = "Hôm nay: %s.\n\nSỔ TAY TRẢ LỜI KHÁCH:\n%s\n\nMÓN ĐANG BÁN VÀ GIÁ:\n%s\n" % (
 		bay_gio.strftime("%d/%m/%Y %H:%M"), (c.get("so_tay") or "(chưa có)")[:30000], _mon_dang_ban() or "(chưa có)")
@@ -155,12 +157,25 @@ def _tu_gui(ht, chu, khoa, du_thao=None, tin_khach=None):
 	return kq.get("ok")
 
 
+def cach_goi(xung):
+	"""Câu dặn trợ lý cách gọi khách (v757, anh Việt 09/12: xưng anh/chị, không gọi "mình")."""
+	if xung in ("anh", "chị"):
+		return 'gọi khách là "%s".' % xung
+	return 'gọi khách theo cách khách tự xưng (anh hoặc chị); không rõ thì gọi "anh/chị".'
+
+
 def _gui_cau_hen(ht, c, bay_gio):
-	"""Ngoài giờ: một câu hẹn cho mỗi hội thoại mỗi ngày."""
+	"""Ngoài giờ: một câu hẹn cho mỗi hội thoại mỗi ngày. v757: chữ và công tắc ở mục
+	Tin tự động gửi khách của Cài đặt trợ lý (tin Câu hẹn ngoài giờ)."""
+	from vagabond import tin_tu_dong
+
+	k = tin_tu_dong.cai(c)
+	if not k["tin"]["hen"]["bat"]:
+		return 0
 	khoa = "hen:%s:%s" % (ht, bay_gio.strftime("%Y%m%d"))
 	if frappe.db.exists(hop_thu.DT_TIN, {"hoi_thoai": ht, "khoa_gui": khoa}):
 		return 0
-	return _tu_gui(ht, c.get("cau_hen") or t.CAU_HEN_MAC_DINH, khoa)
+	return _tu_gui(ht, tin_tu_dong.soan("hen", ht, {}, k), khoa)
 
 
 @frappe.whitelist(methods=["POST"])
