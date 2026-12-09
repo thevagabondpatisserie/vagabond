@@ -4,7 +4,12 @@ Người dùng tạm của ca: một bếp (Bếp phó + Stock User, vai Stock U
 doctype nên chỉ luật v763 chặn được) và một Sales (Sales User). Bảng Kiểm bánh
 ở ngày xa, mã hàng riêng của ca. Bảng BTP Banh O KHÔNG lưu lại cả singleton
 (Codex #700 vòng 1, loại 15): chỉ chèn một dòng con riêng của ca, các dòng thật
-được chụp trước và so lại sau. Không gọi luu_o vì cửa đó commit giữa chừng."""
+được chụp trước và so lại sau. Mốc `cap_nhat_luc` của singleton (btp.tru_vo_theo_sx
+ghi bằng set_single_value) cũng không được ghi thật (Codex #700 vòng 2): ca chặn
+đúng lời ghi đó, đếm số lần gọi, và so tabSingles của BTP Banh O trước và sau.
+Không gọi luu_o vì cửa đó commit giữa chừng."""
+from unittest.mock import patch
+
 import frappe
 
 from vagabond import quyen_kiem_banh
@@ -22,6 +27,11 @@ def _dong_btp_that(rieng):
 	"""Mọi dòng BTP thật (không phải dòng của ca), để so trước và sau."""
 	return frappe.db.sql("""select name, ma_hang, so_btp, so_decor, decor_da_lam from `tabBTP Banh O Dong`
 		where parent = 'BTP Banh O' and parenttype = 'BTP Banh O' and ma_hang != %s order by name""", rieng)
+
+
+def _singles_btp():
+	"""Mọi ô của singleton BTP Banh O trong tabSingles, để so trước và sau."""
+	return frappe.db.sql("""select field, value from `tabSingles` where doctype = 'BTP Banh O' order by field""")
 
 
 def _chen_dong_btp(rieng):
@@ -48,6 +58,16 @@ def _():
 	b, ma = _bang_moi()
 	rieng = ma + "-V763"
 	that_truoc = _dong_btp_that(rieng)
+	singles_truoc = _singles_btp()
+	ghi_moc = []
+	goc_set = frappe.db.set_single_value
+
+	def chan_moc(dt, *a, **k):
+		if dt == "BTP Banh O":
+			ghi_moc.append(a[0] if a else k)
+			return None
+		return goc_set(dt, *a, **k)
+
 	_chen_dong_btp(rieng)
 	b.append("dong", {"ma_hang": ma, "ten_banh": "Bánh v763", "ton_d1": 2})
 	b.insert(ignore_permissions=True)
@@ -56,6 +76,14 @@ def _():
 	bep = _nguoi("bep", ["Bếp phó", "Stock User"])
 	sales = _nguoi("sales", ["Sales User"])
 	truoc = frappe.session.user
+	with patch.object(frappe.db, "set_single_value", chan_moc):
+		_chay(b, bep, sales, truoc)
+	la("máy có ghi mốc BTP đúng một lần (lần Sales nhập), đã chặn không ghi thật", ghi_moc, ["cap_nhat_luc"])
+	la("singleton BTP Banh O thật giữ nguyên", _singles_btp(), singles_truoc)
+	_kiem_so(b, sales, rieng, that_truoc)
+
+
+def _chay(b, bep, sales, truoc):
 	try:
 		frappe.set_user(bep)
 		la("bếp: cờ sua_sx", int(quyen_kiem_banh.phien_sua_bep_lam()), 0)
@@ -76,6 +104,9 @@ def _():
 		d.save()
 	finally:
 		frappe.set_user(truoc)
+
+
+def _kiem_so(b, sales, rieng, that_truoc):
 	r = frappe.db.sql("""select sx, huy, co_the_ban, sx_nguoi from `tabKiem Banh Dong` where name = %s""", b.dong[0].name)[0]
 	la("Bếp làm do Sales nhập", int(r[0]), 3)
 	la("Huỷ bếp nhập vẫn lưu", int(r[1]), 1)
