@@ -101,7 +101,7 @@ var ctx = {
 };
 vm.createContext(ctx);
 vm.runInContext(dongVar('HTK_S2') + khoiNhap() + ['htkLuuNhap', 'htkVeKhach', 'htkChanNut', 'htkTaoDon', 'htkTaoDonLai', 'htkVeDon', 'htkVeTong',
-  'htkTenCh', 'htkOThieu', 'htkOCua', 'htkOTim', 'htkDanhDau', 'htkGhepAi', 'htkBoAi'].map(cat).join('\n') +
+  'htkTenCh', 'htkOThieu', 'htkOCua', 'htkOTim', 'htkDanhDau', 'htkGhepAi', 'htkBoAi', 'htkSalesChon'].map(cat).join('\n') +
   '\nthis.htkVeKhach = htkVeKhach; this.htkOTim = htkOTim; this.htkGhepAi = htkGhepAi;', ctx);
 
 async function xa() { for (var i = 0; i < 6; i++) await new Promise(function (r) { setImmediate(r); }); }
@@ -173,19 +173,44 @@ async function khongKhoa() {
   return el.querySelector('[data-dienai]') ? 1 : 0;
 }
 
+/* Codex #691: Sales bấm Giao tận nơi và bật lại "người nhận là người đặt" TRONG lúc trợ lý đang đọc.
+   Giá trị 0 hay 1 Sales đã bấm là lựa chọn, trợ lý không đổi lại. */
+async function salesChon() {
+  var el = await moThe({ ten: '', sdt: '', dia_chi: '', mon: [], ghi_chu: '', tai_quay: 0, nguoi_nhan_la_nguoi_dat: 1, cua_hang: 'D1' }, 1);
+  may.dien.dien.tai_quay = 1; may.dien.dien.dia_chi = ''; may.dien.dien.ten_nhan = 'Anh Nhận'; may.dien.dien.sdt_nhan = '0900000003';
+  var kb = el.querySelector('.hk-kb');
+  kb.querySelector('[data-dienai]').onclick(); await xa();
+  kb = el.querySelector('.hk-kb'); kb.querySelector('[data-quay="0"]').onclick(); await xa();
+  kb = el.querySelector('.hk-kb'); kb.querySelector('[data-ct="nguoi_nhan_la_nguoi_dat"]').onclick(); await xa();
+  kb = el.querySelector('.hk-kb'); kb.querySelector('[data-ct="nguoi_nhan_la_nguoi_dat"]').onclick(); await xa();
+  choAi.splice(0).forEach(function (f) { f(); }); await xa(); await xa(); await chayHen();
+  return { tai_quay: +may.p.tai_quay, nguoi_dat: +may.p.nguoi_nhan_la_nguoi_dat, ten_nhan: may.p.ten_nhan || '',
+    chon: (may.p.sales_chon || []).slice().sort() };
+}
+
 /* THUẦN: nhận tại quầy chỉ khi Sales chưa chọn địa chỉ; người nhận khác chỉ khi hai ô người nhận còn trống. */
 function ghep() {
   var p1 = { tai_quay: 0, dia_chi: '', mon: [{ ma: 'M1', sl: 1 }] };
   var a = ctx.htkGhepAi(p1, { tai_quay: 1, dia_chi: '5 Đường Thử, Phường Thử', mon: [{ ma: 'M2', sl: 1 }], ten_nhan: 'Anh Nhận', sdt_nhan: '0900000003' });
   var p2 = { tai_quay: 0, dia_chi: '9 Đường Có Sẵn', nguoi_nhan_la_nguoi_dat: 1, ten_nhan: '', sdt_nhan: '' };
   var b = ctx.htkGhepAi(p2, { tai_quay: 1, ten_nhan: 'Anh Nhận', sdt_nhan: '0900000003' });
-  return { quay: [a, p1.tai_quay, p1.dia_chi, p1.mon.length], nhan: [b, p2.tai_quay, p2.nguoi_nhan_la_nguoi_dat, p2.ten_nhan] };
+  /* Sales đã bấm Giao tận nơi (0) khi chưa có địa chỉ: trợ lý không chuyển sang nhận tại quầy, vẫn điền địa chỉ. */
+  var p3 = { tai_quay: 0, dia_chi: '', sales_chon: ['tai_quay'] };
+  var c = ctx.htkGhepAi(p3, { tai_quay: 1, dia_chi: '5 Đường Thử, Phường Thử' });
+  /* Chưa bấm gì, công tắc người nhận đang bật mặc định: trợ lý được tắt để điền người nhận khác. */
+  var p4 = { tai_quay: 0, dia_chi: '9 Đường Có Sẵn', nguoi_nhan_la_nguoi_dat: 1, ten_nhan: '', sdt_nhan: '' };
+  var d = ctx.htkGhepAi(p4, { ten_nhan: 'Anh Nhận', sdt_nhan: '0900000003' });
+  var p5 = { tai_quay: 0, dia_chi: '9 Đường Có Sẵn', nguoi_nhan_la_nguoi_dat: 1, ten_nhan: '', sdt_nhan: '', sales_chon: ['nguoi_nhan_la_nguoi_dat'] };
+  var e = ctx.htkGhepAi(p5, { ten_nhan: 'Anh Nhận', sdt_nhan: '0900000003' });
+  return { quay: [a, p1.tai_quay, p1.dia_chi, p1.mon.length], nhan: [b, p2.tai_quay, p2.nguoi_nhan_la_nguoi_dat, p2.ten_nhan],
+    chon_giao: [c, p3.tai_quay, p3.dia_chi], mac_dinh: [d, p4.nguoi_nhan_la_nguoi_dat], chon_nhan: [e, p5.nguoi_nhan_la_nguoi_dat, p5.ten_nhan] };
 }
 
 (async function () {
   var kq = await dienTuChat();
   kq.tra_muon = await traMuon();
   kq.khong_khoa = await khongKhoa();
+  kq.sales_chon = await salesChon();
   kq.ghep = ghep();
   console.log(JSON.stringify(kq));
 })().catch(function (e) { console.log(JSON.stringify({ loi: String(e && e.stack || e) })); });

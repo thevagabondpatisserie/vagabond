@@ -85,6 +85,28 @@ def _nhap():
 	la("chỉ mã ô đã biết, theo thứ tự O_AI", s["ai_dien"], ["ten", "mon"])
 	la("không có", t.chuan_nhap({}, {"M1"}, {"sales@vd"})[0]["ai_dien"], [])
 	la("sai kiểu", t.chuan_nhap({"ai_dien": "ten"}, {"M1"}, {"sales@vd"})[0]["ai_dien"], [])
+	# Codex #691: lựa chọn Sales đã bấm (Giao tận nơi, người nhận) lưu theo nháp, chỉ mã đã biết.
+	s, _ = t.chuan_nhap({"sales_chon": ["nguoi_nhan_la_nguoi_dat", "ten", "tai_quay"]}, {"M1"}, {"sales@vd"})
+	la("lựa chọn Sales: chỉ mã đã biết", s["sales_chon"], ["tai_quay", "nguoi_nhan_la_nguoi_dat"])
+	la("lựa chọn Sales: thiếu thì rỗng", t.chuan_nhap({}, {"M1"}, {"sales@vd"})[0]["sales_chon"], [])
+	la("lựa chọn Sales: sai kiểu thì rỗng", t.chuan_nhap({"sales_chon": "tai_quay"}, {"M1"}, {"sales@vd"})[0]["sales_chon"], [])
+
+
+@ca("v754 hội thoại gửi trợ lý: mỗi tin mang thứ, ngày, giờ gửi; bỏ tin rỗng; luật quy ngày theo tin nói ngày đó")
+def _thoi_diem():
+	import datetime
+
+	la("thứ ngày giờ", t.nhan_ngay("2026-12-08 21:30:00"), "Thứ Ba 08/12/2026 21:30")
+	la("không giờ", t.nhan_ngay("2026-12-09", co_gio=False), "Thứ Tư 09/12/2026")
+	la("kiểu datetime", t.nhan_ngay(datetime.datetime(2026, 12, 13, 8, 5)), "Chủ nhật 13/12/2026 08:05")
+	la("cuối tháng hai", t.nhan_ngay("2027-02-28 23:59:00"), "Chủ nhật 28/02/2027 23:59")
+	la("không đọc được", t.nhan_ngay("x"), "")
+	la("hội thoại", t.dong_hoi_thoai([Doi(chieu="Vào", noi_dung="Mai giao giúp em", luc="2026-12-08 21:30:00"),
+		Doi(chieu="Ra", noi_dung="  ", luc="2026-12-08 21:31:00"), Doi(chieu="Ra", noi_dung="Dạ", luc="2026-12-09 08:00:00"),
+		Doi(chieu="Vào", noi_dung="Ok", luc=None)]),
+		"[Thứ Ba 08/12/2026 21:30] Khách: Mai giao giúp em\n[Thứ Tư 09/12/2026 08:00] Tiệm: Dạ\nKhách: Ok")
+	la("cắt tin dài", len(t.dong_hoi_thoai([Doi(chieu="Vào", noi_dung="a" * 900, luc="")])), len("Khách: ") + 800)
+	dung("luật: quy ngày theo thời điểm của tin", "thời điểm của CHÍNH tin" in t.LUAT_DIEN_DON)
 
 
 class _Bo:
@@ -153,8 +175,9 @@ def _cua():
 	he, hoi, dai = g["goi"][0]
 	la("luật trích đơn một nguồn", he, t.LUAT_DIEN_DON)
 	dung("hội thoại cũ trước, mới sau", hoi.index("Khách: Cho em") < hoi.index("Tiệm: Dạ tiệm"))
+	dung("mỗi tin mang thời điểm gửi", "[Thứ Tư 09/12/2026 10:00] Khách: Cho em" in hoi and "[Thứ Tư 09/12/2026 10:01] Tiệm: Dạ tiệm" in hoi)
 	dung("có danh sách món kèm mã", "M1 | Bánh Thử Một | 100000" in hoi)
-	dung("có hôm nay và khung giờ", "Hôm nay: 2026-12-09" in hoi and "13h - 15h" in hoi)
+	dung("có hôm nay và khung giờ", "Hôm nay: Thứ Tư 09/12/2026." in hoi and "13h - 15h" in hoi)
 	la("không lưu nháp, không lên đơn", g["luu"], 0)
 	kq, _ = _chay(tra=_json(mon=[{"ma": "M2", "sl": 1}]))
 	la("món giá 0 (ngừng bán): bỏ khỏi ô điền", kq["dien"], {})
@@ -207,3 +230,11 @@ def _hanh_vi():
 	la("ghép: nhận tại quầy chỉ khi chưa có địa chỉ; không thay món đã chọn", kq.get("ghep", {}).get("quay"), [["tai_quay"], 1, "", 1])
 	la("ghép: người nhận khác khi hai ô trống; địa chỉ có sẵn thì không đổi sang tại quầy", kq.get("ghep", {}).get("nhan"),
 		[["ten_nhan", "sdt_nhan"], 0, 0, "Anh Nhận"])
+	# Codex #691: giá trị 0 Sales đã bấm là lựa chọn, không phải ô trống.
+	la("Sales bấm Giao tận nơi, bật lại người nhận khi trợ lý đang đọc: trợ lý không đổi", kq.get("sales_chon"),
+		{"tai_quay": 0, "nguoi_dat": 1, "ten_nhan": "", "chon": ["nguoi_nhan_la_nguoi_dat", "tai_quay"]})
+	la("ghép: đã chọn Giao tận nơi thì không sang tại quầy, vẫn điền địa chỉ", kq.get("ghep", {}).get("chon_giao"),
+		[["dia_chi"], 0, "5 Đường Thử, Phường Thử"])
+	la("ghép: công tắc người nhận còn mặc định thì trợ lý được điền người nhận khác", kq.get("ghep", {}).get("mac_dinh"),
+		[["ten_nhan", "sdt_nhan"], 0])
+	la("ghép: Sales đã bật người nhận là người đặt thì không đổi", kq.get("ghep", {}).get("chon_nhan"), [[], 1, ""])

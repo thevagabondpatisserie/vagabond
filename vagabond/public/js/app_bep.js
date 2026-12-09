@@ -87374,9 +87374,9 @@ function htkVeDon(kb, ht, S2, o) {
     };
   });
   kb.querySelectorAll('[data-ct]').forEach(function (b) {
-    b.onclick = function () { var k = b.dataset.ct; p[k] = +p[k] ? 0 : 1; doi(true); };
+    b.onclick = function () { var k = b.dataset.ct; p[k] = +p[k] ? 0 : 1; htkSalesChon(p, k); doi(true); };
   });
-  kb.querySelectorAll('[data-quay]').forEach(function (b) { b.onclick = function () { p.tai_quay = +b.dataset.quay; htkBoAi(p, 'tai_quay'); doi(true); }; });
+  kb.querySelectorAll('[data-quay]').forEach(function (b) { b.onclick = function () { p.tai_quay = +b.dataset.quay; htkBoAi(p, 'tai_quay'); htkSalesChon(p, 'tai_quay'); doi(true); }; });
   kb.querySelectorAll('[data-khung]').forEach(function (b) { b.onclick = function () { p.khung_gio = b.dataset.khung; htkBoAi(p, 'khung_gio'); doi(true); }; });
   kb.querySelectorAll('[data-tt]').forEach(function (b) { b.onclick = function () { if (!b.disabled) { p.thanh_toan = b.dataset.tt; doi(true); } }; });
   kb.querySelectorAll('[data-the]').forEach(function (b) {
@@ -87561,7 +87561,10 @@ function htkOTim(kb, o) {
 function htkGhepAi(p, dien) {
   var da = [];
   function trong(k) { return !String(p[k] == null ? '' : p[k]).trim(); }
-  if (dien.tai_quay === 1 && !+p.tai_quay && trong('dia_chi')) { p.tai_quay = 1; da.push('tai_quay'); }
+  /* Giá trị 0 của công tắc không phải "chưa chọn": Sales đã bấm Giao tận nơi hay công tắc người nhận thì
+     trợ lý không đổi (Codex #691). p.sales_chon ghi các lựa chọn Sales đã bấm, lưu theo nháp. */
+  function daChon(k) { return (p.sales_chon || []).indexOf(k) >= 0; }
+  if (dien.tai_quay === 1 && !+p.tai_quay && !daChon('tai_quay') && trong('dia_chi')) { p.tai_quay = 1; da.push('tai_quay'); }
   ['ten', 'sdt', 'ngay', 'khung_gio', 'loi_chuc', 'ghi_chu'].forEach(function (k) {
     if (dien[k] && trong(k)) { p[k] = dien[k]; da.push(k); }
   });
@@ -87569,7 +87572,7 @@ function htkGhepAi(p, dien) {
     p.dia_chi = dien.dia_chi; p.ma_dia_chi = ''; p.lat = null; p.lng = null; p.phuong = ''; p.tinh = '';
     da.push('dia_chi');
   }
-  if ((dien.ten_nhan || dien.sdt_nhan) && !+p.tai_quay && trong('ten_nhan') && trong('sdt_nhan')) {
+  if ((dien.ten_nhan || dien.sdt_nhan) && !+p.tai_quay && trong('ten_nhan') && trong('sdt_nhan') && (!+p.nguoi_nhan_la_nguoi_dat || !daChon('nguoi_nhan_la_nguoi_dat'))) {
     p.nguoi_nhan_la_nguoi_dat = 0;
     if (dien.ten_nhan) { p.ten_nhan = dien.ten_nhan; da.push('ten_nhan'); }
     if (dien.sdt_nhan) { p.sdt_nhan = dien.sdt_nhan; da.push('sdt_nhan'); }
@@ -87581,6 +87584,11 @@ function htkGhepAi(p, dien) {
   var cu = p.ai_dien || [];
   p.ai_dien = cu.concat(da.filter(function (k) { return cu.indexOf(k) < 0; }));
   return da;
+}
+/* THUẦN: ghi lựa chọn Sales đã bấm (cách nhận, người nhận là người đặt) để trợ lý không đổi lại. */
+function htkSalesChon(p, k) {
+  p.sales_chon = p.sales_chon || [];
+  if (p.sales_chon.indexOf(k) < 0) p.sales_chon.push(k);
 }
 /* THUẦN: Sales sửa ô nào thì bỏ viền vàng ô đó. Trả true khi ô đang có viền. */
 function htkBoAi(p, k) {

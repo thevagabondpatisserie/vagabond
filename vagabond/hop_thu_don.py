@@ -270,10 +270,10 @@ def dien_tu_chat(ht=None):
 		frappe.throw("Hôm nay đã dùng hết %d lượt Điền từ chat của tiệm. Điền tay các ô, mai dùng lại." % TRAN_DIEN_NGAY)
 	ds_mon = _mon_cho_ai()
 	hom_nay = nowdate()
-	hoi = "Hôm nay: %s.\nKHUNG GIỜ GIAO: %s.\n\nMÓN (mã | tên | giá):\n%s\n\nHỘI THOẠI (cũ trước, mới sau):\n%s" % (
-		hom_nay, ", ".join(tang_qua_don.KHUNG_GIO),
+	hoi = "Hôm nay: %s.\nKHUNG GIỜ GIAO: %s.\n\nMÓN (mã | tên | giá):\n%s\n\nHỘI THOẠI (cũ trước, mới sau; đầu dòng là lúc gửi tin):\n%s" % (
+		t.nhan_ngay(hom_nay, co_gio=False), ", ".join(tang_qua_don.KHUNG_GIO),
 		"\n".join("%s | %s | %s" % (m.ma, m.ten or m.ma, int(m.gia or 0)) for m in ds_mon) or "(chưa có)",
-		"\n".join("%s: %s" % ("Khách" if x.chieu == "Vào" else "Tiệm", str(x.noi_dung)[:800]) for x in tin))
+		t.dong_hoi_thoai(tin))
 	try:
 		chu = hop_thu_tro_ly._goi(c, t.LUAT_DIEN_DON, hoi, DAI_DIEN)
 	except Exception:

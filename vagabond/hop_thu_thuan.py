@@ -648,6 +648,7 @@ def thieu_de_len_don(p):
 # Ô do trợ lý điền có viền vàng "AI điền, kiểm lại" tới khi Sales sửa hoặc bấm Đã kiểm.
 # Trợ lý KHÔNG tự bấm Tạo đơn; mọi giá trị đi qua cùng cửa làm sạch (chuan_nhap) khi lưu nháp.
 
+SALES_CHON = ("tai_quay", "nguoi_nhan_la_nguoi_dat")
 O_AI = ("ten", "sdt", "tai_quay", "dia_chi", "ten_nhan", "sdt_nhan", "ngay", "khung_gio", "mon", "loi_chuc", "ghi_chu")
 
 LUAT_DIEN_DON = """Bạn đọc hội thoại giữa khách và tiệm bánh The Vagabond Pâtisserie để điền sẵn phiếu đặt bánh cho nhân viên Sales kiểm lại.
@@ -657,7 +658,7 @@ Chỉ lấy điều khách hoặc tiệm đã nói rõ trong hội thoại. Khô
 - tai_quay: true nếu khách tự tới cửa hàng lấy, false nếu giao tận nơi, null nếu chưa rõ.
 - dia_chi: địa chỉ giao đầy đủ như khách viết.
 - nguoi_nhan_khac: true nếu người nhận bánh là người khác người đặt; khi đó điền ten_nhan, sdt_nhan.
-- ngay: ngày nhận bánh dạng YYYY-MM-DD, quy "mai", "thứ bảy này", "24/12" về ngày dương lịch theo dòng Hôm nay.
+- ngay: ngày nhận bánh dạng YYYY-MM-DD. Mỗi tin có thời điểm gửi ở đầu dòng trong ngoặc vuông: quy "mai", "thứ bảy này", "24/12" về ngày dương lịch theo thời điểm của CHÍNH tin nói ngày đó, không theo dòng Hôm nay (khách có thể nhắn từ hôm trước).
 - gio: giờ nhận khách nói, dạng HH:MM (ví dụ 14:00).
 - mon: các món khách chốt đặt. ma lấy ĐÚNG mã trong danh sách MÓN; không chắc món nào thì để ma rỗng và ghi tên khách nói vào ten. sl là số lượng.
 - loi_chuc: chữ khách muốn ghi trên bánh hoặc cờ.
@@ -665,6 +666,43 @@ Chỉ lấy điều khách hoặc tiệm đã nói rõ trong hội thoại. Khô
 Trả về đúng MỘT khối JSON, không thêm chữ nào khác:
 {"ten": "", "sdt": "", "tai_quay": null, "dia_chi": "", "nguoi_nhan_khac": false, "ten_nhan": "", "sdt_nhan": "", "ngay": "", "gio": "", "mon": [{"ma": "", "ten": "", "sl": 1}], "loi_chuc": "", "ghi_chu": ""}
 """
+
+
+THU_VN = ("Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật")
+
+
+def _thoi_diem(luc):
+	import datetime
+
+	if isinstance(luc, datetime.datetime):
+		return luc
+	if isinstance(luc, datetime.date):
+		return datetime.datetime(luc.year, luc.month, luc.day)
+	try:
+		return datetime.datetime.fromisoformat(str(luc or "").strip()[:19])
+	except ValueError:
+		return None
+
+
+def nhan_ngay(luc, co_gio=True):
+	"""THUẦN: "Thứ Ba 09/12/2026 10:05" (co_gio=False thì bỏ giờ); không đọc được thì ""."""
+	d = _thoi_diem(luc)
+	if d is None:
+		return ""
+	return "%s %s" % (THU_VN[d.weekday()], d.strftime("%d/%m/%Y %H:%M" if co_gio else "%d/%m/%Y"))
+
+
+def dong_hoi_thoai(tin, dai=800):
+	"""THUẦN: hội thoại cho trợ lý, mỗi tin một dòng mang thời điểm gửi để quy "mai", "thứ bảy này"
+	theo đúng ngày khách nhắn (Codex #691). tin: [{chieu, noi_dung, luc}], cũ trước."""
+	ra = []
+	for x in tin or []:
+		chu = str(x.get("noi_dung") or "").strip()
+		if not chu:
+			continue
+		nh = nhan_ngay(x.get("luc"))
+		ra.append("%s%s: %s" % ("[%s] " % nh if nh else "", "Khách" if x.get("chieu") == "Vào" else "Tiệm", chu[:dai]))
+	return "\n".join(ra)
 
 
 def khung_cua_gio(gio, khung):
@@ -952,6 +990,8 @@ def chuan_nhap(d, ma_mon_hop_le, sales_hop_le, cua_hang_hop_le=None):
 		"ghi_chu": chu(d.get("ghi_chu"), 500), "the": [chu(x, 40) for x in (d.get("the") or []) if chu(x, 40)][:10],
 		# v754: ô do trợ lý điền (Điền từ chat), còn viền vàng tới khi Sales sửa hoặc bấm Đã kiểm.
 		"ai_dien": [k for k in O_AI if k in (d.get("ai_dien") if isinstance(d.get("ai_dien"), list) else [])],
+		# v754: lựa chọn Sales đã bấm (Giao tận nơi/Nhận tại quầy, người nhận) để Điền từ chat không đổi lại.
+		"sales_chon": [k for k in SALES_CHON if k in (d.get("sales_chon") if isinstance(d.get("sales_chon"), list) else [])],
 	}
 	if cua_hang_hop_le is not None and sach["cua_hang"] and sach["cua_hang"] not in cua_hang_hop_le:
 		loi.append("Cửa hàng đã chọn không còn nhận đơn. Chọn lại cửa hàng.")
