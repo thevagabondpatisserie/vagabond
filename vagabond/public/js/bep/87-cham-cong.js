@@ -280,6 +280,9 @@ async function ccBam(e) {
       return;
     }
     if (kq.chan) { ccDang = 0; toast(kq.chan, 5000); return; }
+    /* Codex #690: sau một lượt chờ máy chủ, iPhone không cho mở máy ảnh nữa (v720 mở máy ảnh ngay trong
+       lượt bấm). Cần chụp ảnh thì xin bấm lại để máy ảnh mở trong lượt bấm mới. */
+    if (+kq.chup_anh) { ccDang = 0; toast('Việc của ca đã xong hết. Bấm Ra ca lại để chụp ảnh và chấm.', 5000); return; }
   }
   try {
     var ts = { tb: ccMaTb(), ten_tb: String(navigator.userAgent || '').slice(0, 140) };

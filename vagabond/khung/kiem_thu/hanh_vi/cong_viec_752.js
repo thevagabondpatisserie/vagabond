@@ -27,7 +27,7 @@ function moi() {
     go: function (f) { ra.go.push(f); },
     coQuyenCaiDatNs: function () { return false; }, hasRole: function () { return false; },
     document: { querySelector: function () { return null; }, getElementById: function () { return null; } },
-    navigator: {}, localStorage: { getItem: function () { return ''; }, setItem: function () {} }
+    setTimeout: setTimeout, navigator: {}, localStorage: { getItem: function () { return ''; }, setItem: function () {} }
   };
   vm.createContext(g);
   vm.runInContext(doc('87-cham-cong.js'), g, { filename: '87-cham-cong.js' });
@@ -197,6 +197,21 @@ ca('Codex #690: chưa tới giờ thì hộp nói giờ bắt đầu, chỉ còn
   dung('quá hạn: ' + q, q.indexOf('quá hạn') > 0);
   var k = g.ccLuaChonViec({ bang_chung: '', duoc_xong: 0, chua_toi: '21:45' }).map(function (x) { return x.k; });
   dung('chưa tới giờ chỉ còn Không làm được: ' + k, k.join() === 'khong');
+});
+
+caHua('Codex #690: đọc lại thấy hết việc mà cần chụp ảnh thì xin bấm lại, không mở máy ảnh sau khi chờ máy chủ', function () {
+  var g = moi(), goi = [], chup = 0, moiKq = ccKq(Object.assign({}, BA, { con_chan: 0, cau_chan: '' }));
+  moiKq.chup_anh = 1; moiKq.kiem = 'wifi';
+  g.api = function (m) { goi.push(m); return Promise.resolve(m === 'vagabond.cham_cong.cua_toi' ? moiKq : {}); };
+  g.ccChupAnh = function () { chup++; return new Promise(function () {}); };
+  g.ccKq = ccKq(BA);
+  var xong = bamCham(g).then(function () {
+    dung('chỉ đọc lại, không chấm: ' + goi.join(','), goi.join(',') === 'vagabond.cham_cong.cua_toi');
+    dung('không mở máy ảnh', chup === 0);
+    dung('xin bấm lại: ' + g.ra.toast.join('|'), /Bấm Ra ca lại/.test(g.ra.toast.join('|')));
+    dung('nhả khoá bấm', !g.ccDang);
+  });
+  return Promise.race([xong, new Promise(function (_o, loi) { setTimeout(function () { loi(new Error('treo chờ máy ảnh (mở máy ảnh sau khi chờ máy chủ)')); }, 500); })]);
 });
 
 Promise.all(cho).then(function () {
