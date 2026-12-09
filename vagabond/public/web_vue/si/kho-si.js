@@ -203,10 +203,10 @@ const LY_DO = {
   can_doi_chieu: ['bsi_dn_doi_chieu', 'Số này đang gắn với nhiều khách. Nhắn Zalo cho Sales để đối chiếu.'],
   gui_qua_nhieu: ['bsi_dn_qua_nhieu', 'Đã gửi nhiều mã. Chờ 30 phút rồi thử lại.'],
   khong_gui_duoc: ['bsi_dn_khong_gui', 'Chưa gửi được mã qua Zalo. Kiểm tra số có dùng Zalo rồi thử lại.'],
-  ma_khong_dung: ['bsi_dn_sai_ma', 'Mã chưa đúng. Kiểm tra tin Zalo rồi gõ lại.'],
+  ma_khong_dung: ['tv767_si_sai_ma', 'Mã chưa đúng. Kiểm tra tin nhắn vừa nhận rồi gõ lại.'],
   ma_het_han: ['bsi_dn_het_han', 'Mã đã hết hạn. Bấm gửi lại mã.'],
   sai_qua_nhieu: ['bsi_dn_sai_nhieu', 'Gõ sai quá nhiều lần. Bấm gửi lại mã mới.'],
-  chua_mo: ['bsi_dn_tat', 'Đăng nhập bằng Zalo đang tạm tắt. Nhắn Zalo cho Sales để đặt hàng.']
+  chua_mo: ['tv767_si_dn_tat', 'Đăng nhập bằng mã xác thực đang tạm tắt. Nhắn Zalo cho Sales để đặt hàng.']
 };
 /* v767: gửi hỏng thì mời khách bấm nút kênh còn lại, không tự gửi kênh kia. */
 function cauKenhLoi(k) {
@@ -224,7 +224,7 @@ export async function guiMa(kenh) {
   try {
     const r = await MT.ghi('vagabond.banh_si.gui_ma', {sdt: d.sdt.trim(), kenh: d.kenh});
     if (r && r.ok) { d.buoc = 'ma'; d.song = r.song_giay || 300; }
-    else d.loi = r && r.ly_do === 'khong_gui_duoc' ? cauKenhLoi(r.kenh || d.kenh) : cauLyDo(r && r.ly_do);
+    else d.loi = r && (r.ly_do === 'khong_gui_duoc' || (r.ly_do === 'chua_mo' && r.kenh)) ? cauKenhLoi(r.kenh || d.kenh) : cauLyDo(r && r.ly_do);
   } catch (e) { d.loi = cauLyDo(''); }
   finally { d.gui = false; }
 }

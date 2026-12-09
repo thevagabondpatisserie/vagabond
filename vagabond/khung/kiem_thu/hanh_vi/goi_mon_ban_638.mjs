@@ -896,7 +896,7 @@ await ca('v643 ưu đãi tại bàn (mẫu anh Việt duyệt 07/11/2026, "Máy 
   /* v677 (anh Việt duyệt 20/11/2026): chưa đăng nhập thì thẻ The Vagabond Club mời
      đăng nhập Zalo, cùng một cửa cho tích điểm và ưu đãi. */
   const club = chu(theoId(goc, 'gbClub'));
-  dung('thẻ Club mời đăng nhập: ' + club, o === 'Đăng nhập Zalo' && club.includes('Tích điểm cho hoá đơn này') && club.includes('Đăng nhập bằng mã Zalo'));
+  dung('thẻ Club mời đăng nhập: ' + club, o === 'Đăng nhập thành viên' && club.includes('Tích điểm cho hoá đơn này') && club.includes('Đăng nhập bằng mã Zalo hoặc WhatsApp'));
   await bam(theoId(goc, 'gbUdO'));
   dung('màn ưu đãi mở, Đơn của bàn đóng', String(theoId(goc, 'gbUd').props.class).includes('open') && !String(theoId(goc, 'gbDonBan').props.class).includes('open'));
   dung('bước số điện thoại', theoId(goc, 'gb-ud-sdt') && theoId(goc, 'gbUdGuiMa') && !theoId(goc, 'gb-ud-ma'));

@@ -10065,5 +10065,137 @@
     "nhom": "thanh_vien",
     "mac_dinh": "Chưa gửi được mã qua WhatsApp. Kiểm tra số có dùng WhatsApp, hoặc bấm Nhận mã qua Zalo.",
     "nhieu_dong": false
+  },
+  "tv767_nhap_ma": {
+    "ten": "Thẻ Thành viên đặt bánh: tiêu đề bước nhập mã",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Nhập mã 6 số vừa gửi qua {kenh}",
+    "nhieu_dong": false
+  },
+  "tv767_phu_ma": {
+    "ten": "Thẻ Thành viên đặt bánh: dòng phụ bước nhập mã",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Mã gửi qua {kenh} tới số {so}, có hiệu lực 5 phút.",
+    "nhieu_dong": false
+  },
+  "tv767_dd_phu": {
+    "ten": "Ưu đãi đơn đầu: mời xác thực số",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Số {so} chưa từng đặt bánh trên web. Xác thực số điện thoại qua Zalo hoặc WhatsApp để nhận ưu đãi.",
+    "nhieu_dong": false
+  },
+  "tv767_dv_xac": {
+    "ten": "Dùng điểm: mời xác thực số",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Xác thực số {so} qua Zalo hoặc WhatsApp để xem và dùng điểm cho đơn này.",
+    "nhieu_dong": false
+  },
+  "tv767_moi_phu": {
+    "ten": "Thẻ Thành viên đặt bánh: lời mời xác thực",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Xác thực qua Zalo hoặc WhatsApp để nhận ưu đãi, tích điểm và lưu địa chỉ cho lần sau.",
+    "nhieu_dong": false
+  },
+  "tv767_ma_6": {
+    "ten": "Lỗi: mã chưa đủ 6 số",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Mã gồm 6 số trong tin nhắn vừa nhận.",
+    "nhieu_dong": false
+  },
+  "tv767_dd_khong_gui": {
+    "ten": "Lỗi đặt bánh: chưa gửi được mã",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Chưa gửi được mã. Quý khách thử lại sau ít phút.",
+    "nhieu_dong": false
+  },
+  "tv767_o_ma": {
+    "ten": "Ô nhập mã 6 số (đọc cho máy đọc màn hình)",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Mã 6 số trong tin nhắn vừa nhận",
+    "nhieu_dong": false
+  },
+  "tv767_dn_khong_gui": {
+    "ten": "Gọi món tại bàn: chưa gửi được mã",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Chưa gửi được mã. Chờ một chút hoặc nhờ thu ngân hỗ trợ.",
+    "nhieu_dong": false
+  },
+  "tv767_dn_sai_ma": {
+    "ten": "Gọi món tại bàn: mã chưa đúng",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Mã chưa đúng. Kiểm tra tin nhắn vừa nhận.",
+    "nhieu_dong": false
+  },
+  "tv767_club_moi_phu": {
+    "ten": "Gọi món tại bàn: mời đăng nhập thành viên",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Đăng nhập bằng mã Zalo hoặc WhatsApp một lần, dùng 30 ngày. Hoá đơn bàn {ban} tự tích điểm và mở Ví quà.",
+    "nhieu_dong": false
+  },
+  "tv767_club_dn": {
+    "ten": "Gọi món tại bàn: nút đăng nhập thành viên",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Đăng nhập thành viên",
+    "nhieu_dong": false
+  },
+  "tv767_ud_dn_mo": {
+    "ten": "Gọi món tại bàn: giải thích mã 6 số",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Mã 6 số gửi qua Zalo hoặc WhatsApp của số này, không mất phí. Đã là thành viên thì vào thẳng Ví quà.",
+    "nhieu_dong": false
+  },
+  "tv767_ud_sdt": {
+    "ten": "Gọi món tại bàn: nhãn ô số điện thoại",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Số điện thoại",
+    "nhieu_dong": false
+  },
+  "tv767_ud_ma": {
+    "ten": "Gọi món tại bàn: nhãn ô mã",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Mã 6 số vừa gửi",
+    "nhieu_dong": false
+  },
+  "tv767_ud_moi": {
+    "ten": "Gọi món tại bàn: mời đăng nhập dùng Ví quà",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Đăng nhập thành viên để dùng mã trong Ví quà",
+    "nhieu_dong": false
+  },
+  "tv767_si_sai_ma": {
+    "ten": "Khách sỉ: mã chưa đúng",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Mã chưa đúng. Kiểm tra tin nhắn vừa nhận rồi gõ lại.",
+    "nhieu_dong": false
+  },
+  "tv767_si_dn_tat": {
+    "ten": "Khách sỉ: đăng nhập đang tắt",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Đăng nhập bằng mã xác thực đang tạm tắt. Nhắn Zalo cho Sales để đặt hàng.",
+    "nhieu_dong": false
+  },
+  "tv767_si_dn_sdt": {
+    "ten": "Khách sỉ: nhãn ô số điện thoại đăng nhập",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Số điện thoại đã đăng ký",
+    "nhieu_dong": false
+  },
+  "tv767_tv_sai_ma": {
+    "ten": "Thành viên: mã chưa đúng",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Mã chưa đúng. Kiểm tra tin nhắn vừa nhận.",
+    "nhieu_dong": false
+  },
+  "tv767_tv_khong_gui": {
+    "ten": "Thành viên: chưa gửi được mã",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Chưa gửi được mã. Chờ một chút hoặc gọi cho chúng tôi.",
+    "nhieu_dong": false
+  },
+  "tv767_bq_b2": {
+    "ten": "Bảng quà ở quầy: bước 2",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Nhập mã 6 số vừa nhận",
+    "nhieu_dong": false
   }
 }

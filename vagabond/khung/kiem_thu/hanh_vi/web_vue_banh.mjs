@@ -775,13 +775,13 @@ await ca('Codex 547: đang dùng thì chỉ bánh và cỡ máy chủ trả mớ
 /* ---------------- v645 ưu đãi đơn đầu tiên trên web ----------------
    Máy chủ giả giữ ĐÚNG luật của don_dau_web: chưa xác thực thì can_xac_thuc,
    xác thực xong (phiên mở) thì du và giảm 50.000. Trang không tự tính số. */
-function mayChuDonDau({tien = 'du_tien', maGiam = 0} = {}) {
+function mayChuDonDau({tien = 'du_tien', maGiam = 0, kenhMa = null} = {}) {
   const v = {hoi: [], gui: [], xac: [], phien: ''};
   const mang = {
     'vagabond.don_hang.xem_uu_dai': th => {
       const d = JSON.parse(th.don); v.hoi.push(d);
       const so = String(d.dien_thoai || '').replace(/\D/g, '');
-      const base = {giam: 50000, toi_thieu: 300000};
+      const base = kenhMa ? {giam: 50000, toi_thieu: 300000, kenh_ma: kenhMa} : {giam: 50000, toi_thieu: 300000};
       if (tien === 'thieu') return {ok: 1, giam: 0, ap: [], don_dau: {...base, trang_thai: 'chua_du_tien', ap_dung: 0, bo_ma: 0}};
       if (v.phien !== so) return {ok: 1, giam: d.ma_uu_dai ? maGiam : 0, ap: d.ma_uu_dai && maGiam ? [{ten: 'Mã', giam: maGiam}] : [],
         don_dau: {...base, trang_thai: 'can_xac_thuc', ap_dung: 0, bo_ma: 0}};
@@ -810,7 +810,7 @@ await ca('v645 đơn đầu: số chưa xác thực hiện thẻ mời; gửi m�
   la('mã 5 số: không gọi máy', v.xac.length, 0);
   dung('báo cần 6 số', /6 số/.test(k.S.CO.dd.loi));
   k.S.CO.dd.ma = '111111'; await k.xacThucDonDau();
-  la('mã sai: câu dùng chung đăng nhập', k.S.CO.dd.loi, 'Mã chưa đúng. Kiểm tra tin nhắn Zalo.');
+  la('mã sai: câu dùng chung đăng nhập', k.S.CO.dd.loi, 'Mã chưa đúng. Kiểm tra tin nhắn vừa nhận.');
   la('vẫn ở bước nhập mã', k.S.CO.dd.buoc, 'ma');
   const truoc = v.hoi.length;
   k.S.CO.dd.ma = '123 456'; await k.xacThucDonDau(); await chayHen();
@@ -856,6 +856,24 @@ await ca('v767 đơn đầu: khách chọn nhận mã qua WhatsApp thì gửi đ
   v.loiGui = '';
   await k2.guiMaDonDau();
   la('chưa chọn thì mặc định Zalo', v.gui[v.gui.length - 1].kenh, 'zalo');
+});
+
+await ca('v767 đơn đầu (Codex #703): máy chủ báo kênh nào chưa khai thì ẩn nút kênh đó; máy chủ cũ không trả kenh_ma thì hiện cả hai; chữ bước nhập mã nói đúng kênh đã chọn', async () => {
+  dung('mẫu ẩn nút Zalo theo kenhDdMo', MAU.includes(`v-if="kho.kenhDdMo('zalo')"`) && MAU.includes('id="ddGuiMa"'));
+  dung('mẫu ẩn nút WhatsApp theo kenhDdMo', MAU.includes(`v-if="kho.kenhDdMo('whatsapp')"`) && MAU.includes('id="ddGuiMaWa"'));
+  const a = mayChuDonDau({kenhMa: {zalo: 0, whatsapp: 1}});
+  const m1 = moiTruong('2026-11-08T08:00:00', a.mang);
+  const k1 = taoKho(m1.mt);
+  coThem(k1); k1.S.f.phone = '0931224334'; k1.moGio(); await m1.chayHen();
+  la('chỉ WhatsApp: thẻ vẫn mời xác thực', k1.theDonDau.value && k1.theDonDau.value.kieu, 'xac_thuc');
+  la('chỉ WhatsApp: ẩn Zalo, hiện WhatsApp', [k1.kenhDdMo('zalo'), k1.kenhDdMo('whatsapp')], [false, true]);
+  await k1.guiMaDonDau('whatsapp');
+  dung('tiêu đề bước mã nói WhatsApp', /WhatsApp/.test(k1.theThanhVien.value.tieu) && !/Zalo/.test(k1.theThanhVien.value.tieu));
+  const b = mayChuDonDau();
+  const m2 = moiTruong('2026-11-08T08:00:00', b.mang);
+  const k2 = taoKho(m2.mt);
+  coThem(k2); k2.S.f.phone = '0931224334'; k2.moGio(); await m2.chayHen();
+  la('máy chủ cũ: hiện cả hai', [k2.kenhDdMo('zalo'), k2.kenhDdMo('whatsapp')], [true, true]);
 });
 
 await ca('v645 đơn đầu: tiền bánh dưới 300.000 nói còn thiếu; mã lớn hơn thì thẻ nói máy giữ mã; mã nhỏ hơn bị thay và nói rõ; máy chủ cũ không trả thẻ thì không hiện gì', async () => {
@@ -1613,7 +1631,7 @@ await ca('v682 thẻ Thành viên: gửi mã thì sang 6 ô và đếm 60 giây;
   const k = taoKho(mt);
   coThem(k); k.moGio(); k.S.f.phone = '0931224334'; await chayHen();
   await k.guiMaDonDau();
-  la('bước nhập mã', [k.theThanhVien.value.kieu, k.theThanhVien.value.tieu, k.S.CO.dd.cho], ['ma', 'Nhập mã 6 số Zalo vừa gửi', 60]);
+  la('bước nhập mã', [k.theThanhVien.value.kieu, k.theThanhVien.value.tieu, k.S.CO.dd.cho], ['ma', 'Nhập mã 6 số vừa gửi qua Zalo', 60]);
   await chayHen();
   la('đếm lùi từng giây tới 0 thì gửi lại được', k.S.CO.dd.cho, 0);
   la('gõ ô đầu: con trỏ sang ô 2', k.nhapMa(0, '1'), 1);

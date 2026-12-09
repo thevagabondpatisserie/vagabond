@@ -1573,13 +1573,13 @@ Từ khoá: tích điểm, thành viên, khách bàn, bill QR, tạm tính, gắ
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Quầy; khách tại bàn | Bill Tạm tính trên app; trang gọi món của khách (Đơn của bàn) | Khách thành viên; Đăng nhập Zalo |
+| Quầy; khách tại bàn | Bill Tạm tính trên app; trang gọi món của khách (Đơn của bàn) | Khách thành viên; Đăng nhập thành viên |
 
 Từ v677 (Quầy báo 20/11/2026, giám đốc chọn hướng A).
 
 **Trước đây:** bill gọi qua QR đứng tên khách chung (hiện "Khách bàn B8"), chốt bill không cộng điểm cho ai; Sửa hoá đơn chỉ có ô xuất hoá đơn; trang gọi món không có chỗ nhập thành viên.
 **Từ nay:**
-- Khách: Đơn của bàn có mục The Vagabond Club. Đăng nhập Zalo một lần (mã 6 số, giữ 30 ngày) là hoá đơn bàn tự tích điểm cho số đó, hiện chip Đã gắn.
+- Khách: Đơn của bàn có mục The Vagabond Club. Bấm Đăng nhập thành viên, nhận mã 6 số qua Zalo hoặc WhatsApp (giữ 30 ngày) là hoá đơn bàn tự tích điểm cho số đó, hiện chip Đã gắn.
 - Bàn chưa có hoá đơn thì chip Chờ quầy; quầy nhận món xong là tự gắn.
 - Bill Tạm tính trên app có khối Khách thành viên: gõ số hoặc tên rồi bấm Gắn; số chưa có thì bấm Tạo khách mới với số đó. Không cần OTP.
 - Một bill một khách tích điểm: số khác đăng nhập sau chỉ thấy câu báo.
@@ -1756,17 +1756,18 @@ Số điện thoại chưa từng có đơn web được giảm một lần khi 
 **Các bước**
 1. Màn Khuyến mãi, thẻ Ưu đãi đơn đầu tiên trên web: công tắc bật tắt ngay.
 2. Bấm [[Chỉnh ưu đãi này]]: số giảm, tiền bánh tối thiểu (phải lớn hơn số giảm).
-3. Chọn có bắt nhập mã Zalo (OTP) hay không.
+3. Chọn [[Bắt nhập mã xác thực (OTP)]] (khách nhận mã qua Zalo hoặc WhatsApp) hay [[Không cần mã xác thực]].
 4. Chọn chỗ hiển thị: bước thanh toán, trang Ưu đãi. Bấm [[Lưu]].
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
 | Chưa tải được trạng thái ưu đãi này | Bấm [[Thử lại]], còn lỗi thì báo kỹ thuật |
+| Chưa cài kênh gửi mã (Zalo hoặc WhatsApp) | Chọn Không cần mã xác thực, hoặc nhờ kỹ thuật cài kênh |
 
 **Lưu ý**
 - Mặc định khi lên bản 645: BẬT, giảm 50.000đ cho tiền bánh từ 300.000đ, bắt mã Zalo.
-- Không cộng chung mã khác: máy giữ mức giảm lớn hơn. Bắt mã Zalo thì bước thanh toán luôn hiện.
+- Không cộng chung mã khác: máy giữ mức giảm lớn hơn. Bắt mã xác thực thì bước thanh toán luôn hiện.
 - Máy không đọc được cài đặt thì web tạm không giảm.
 - Mức giảm: việc này do giám đốc quyết.
 

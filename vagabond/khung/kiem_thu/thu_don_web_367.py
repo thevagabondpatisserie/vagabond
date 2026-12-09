@@ -155,6 +155,9 @@ class _Vet:
 		self.su = []
 
 
+KENH_MA_GIA = {"zalo": 1, "whatsapp": 0}
+
+
 def _dau_gia(trang_thai="khong", da_dat=False, chuoi_da_dat=None, vet=None, cai_dat=None, phien=""):
 	"""don_dau_web giả cho tao_don (v645): phép THUẦN dùng bản thật (tron,
 	chin_so, hằng số); phần chạm site (xet, da_dat_web, khoa_so) định sẵn và
@@ -183,6 +186,8 @@ def _dau_gia(trang_thai="khong", da_dat=False, chuoi_da_dat=None, vet=None, cai_
 		da_dat_web=da_dat_web, khoa_so=khoa_so, vet=v,
 		# v682: số của phiên Thành viên (thẻ Thành viên đọc qua xem_uu_dai).
 		sdt_phien=lambda: phien,
+		# v767: kênh gửi mã đang mở cho thẻ Thành viên (ẩn nút kênh chưa khai).
+		kenh_ma_web=lambda: dict(KENH_MA_GIA),
 	)
 	return ns
 

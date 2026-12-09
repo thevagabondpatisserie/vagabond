@@ -428,9 +428,9 @@ export function cauDn(ly, t) {
     case 'chua_mo': return t('goi_ban_dn_chua_mo', 'Đăng nhập thành viên đang tạm đóng. Quý khách nhờ thu ngân áp ưu đãi.');
     case 'so_dien_thoai_khong_dung': return t('goi_ban_dn_sdt', 'Kiểm tra lại số điện thoại.');
     case 'gui_qua_nhieu': return t('goi_ban_dn_gui_nhieu', 'Đã gửi nhiều mã. Chờ 30 phút rồi thử lại.');
-    case 'khong_gui_duoc': return t('goi_ban_dn_khong_gui', 'Chưa gửi được mã qua Zalo. Chờ một chút hoặc nhờ thu ngân hỗ trợ.');
+    case 'khong_gui_duoc': return t('tv767_dn_khong_gui', 'Chưa gửi được mã. Chờ một chút hoặc nhờ thu ngân hỗ trợ.');
     case 'ma_het_han': return t('goi_ban_dn_het_han', 'Mã đã hết hạn. Gửi mã mới để tiếp tục.');
-    case 'ma_khong_dung': return t('goi_ban_dn_sai_ma', 'Mã chưa đúng. Kiểm tra tin nhắn Zalo.');
+    case 'ma_khong_dung': return t('tv767_dn_sai_ma', 'Mã chưa đúng. Kiểm tra tin nhắn vừa nhận.');
     case 'sai_qua_nhieu': return t('goi_ban_dn_sai_nhieu', 'Đã nhập sai quá nhiều lần. Gửi mã mới để tiếp tục.');
     default: return '';
   }
@@ -438,6 +438,7 @@ export function cauDn(ly, t) {
 /* v767 (anh Việt 09/12/2026): khách chọn nhận mã qua Zalo hay WhatsApp; gửi
    hỏng thì mời bấm nút kênh còn lại, máy không tự gửi kênh kia. THUẦN. */
 export const kenhMa = k => (k === 'whatsapp' ? 'whatsapp' : 'zalo');
+export const tenKenhMa = k => (kenhMa(k) === 'whatsapp' ? 'WhatsApp' : 'Zalo');
 export function cauKenhLoi(k, t) {
   return kenhMa(k) === 'whatsapp' ? t('tv767_loi_wa', 'Chưa gửi được mã qua WhatsApp. Kiểm tra số có dùng WhatsApp, hoặc bấm Nhận mã qua Zalo.') : t('tv767_loi_zalo', 'Chưa gửi được mã qua Zalo. Bấm Nhận mã qua WhatsApp để nhận bằng cách khác.');
 }
@@ -918,7 +919,7 @@ export function taoGoiBan(moiTruong, S) {
     try { m = await ghi('vagabond.thanh_vien.gui_ma', {sdt: so, kenh: c.kenh}); } catch (e) { m = null; }
     c.dangGui = false;
     if (!m || !m.ok) {
-      c.loi = (m && m.ly_do === 'khong_gui_duoc' ? cauKenhLoi(m.kenh || c.kenh, t) : cauDn(m && m.ly_do, t)) || t('goi_ban_ud_chua_gui', 'Chưa gửi được mã. Quý khách thử lại sau.');
+      c.loi = (m && (m.ly_do === 'khong_gui_duoc' || (m.ly_do === 'chua_mo' && m.kenh)) ? cauKenhLoi(m.kenh || c.kenh, t) : cauDn(m && m.ly_do, t)) || t('goi_ban_ud_chua_gui', 'Chưa gửi được mã. Quý khách thử lại sau.');
       return m;
     }
     c.buoc = 'ma'; c.ma = '';
@@ -931,7 +932,7 @@ export function taoGoiBan(moiTruong, S) {
     const c = G.ud;
     if (c.dangGui) return null;
     const ma = String(c.ma || '').replace(/\D/g, '');
-    if (ma.length !== 6) { c.loi = t('goi_ban_ud_ma_6', 'Mã gồm 6 số trong tin nhắn Zalo.'); return null; }
+    if (ma.length !== 6) { c.loi = t('tv767_ma_6', 'Mã gồm 6 số trong tin nhắn vừa nhận.'); return null; }
     c.dangGui = true; c.loi = '';
     let m = null;
     try { m = await ghi('vagabond.thanh_vien.xac_thuc', {sdt: soDt(c.sdt), ma}); } catch (e) { m = null; }

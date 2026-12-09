@@ -109,3 +109,24 @@ def _tru_diem():
 		for v in reversed(vs):
 			v.stop()
 	la("kênh trả về chuẩn hoá", [do._kenh(x) for x in ("whatsapp", None, "lạ")], ["whatsapp", "zalo", "zalo"])
+
+
+@ca("v767 ưu đãi đơn đầu (Codex #703): chỉ khai WhatsApp vẫn mở xác thực, xet không trả chua_mo; trả kenh_ma cùng nguồn kenh_mo; chưa khai kênh nào thì chua_mo")
+def _don_dau():
+	from vagabond import don_dau_web as dd
+
+	ch = dd.chuan({"bat": 1, "can_otp": 1})
+
+	def chay(cfg):
+		with um.patch("vagabond.lib.cfg", lambda: cfg), um.patch("vagabond.lib.key", t653._key), \
+				um.patch.object(wa, "key", t653._key), um.patch.object(kk, "_wa", lambda: wa), \
+				um.patch.object(dd, "da_dat_web", lambda s: False), um.patch.object(dd, "sdt_phien", lambda: ""):
+			return dd.otp_mo(), dd.kenh_ma(), dd.xet("0903000111", 10_000_000, ch)
+
+	mo, k, tt = chay(dict(CFG, zns_template_otp=""))
+	la("chỉ WhatsApp: mở", (mo, k), (True, {"zalo": 0, "whatsapp": 1}))
+	la("chỉ WhatsApp: mời xác thực, không chua_mo", tt != dd.CHUA_MO and tt == dd.CAN_XAC_THUC, True)
+	mo, k, tt = chay(dict(CFG, wa_template_otp=""))
+	la("chỉ Zalo: mở", (mo, k), (True, {"zalo": 1, "whatsapp": 0}))
+	mo, k, tt = chay(dict(CFG, zns_template_otp="", wa_template_otp=""))
+	la("chưa kênh nào: chua_mo", (mo, tt), (False, dd.CHUA_MO))

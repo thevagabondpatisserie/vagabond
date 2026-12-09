@@ -675,12 +675,12 @@ function kmCongTac(attr, bat, nhan) {
 function kmDonDauTom(c) {
   var cho = KM_DD_CHO.filter(function (x) { return +c[x.k]; }).map(function (x) { return x.k === 'hien_thanh_toan' ? 'bước thanh toán' : 'trang Ưu đãi'; });
   return 'Giảm ' + kmTien(c.giam) + ' cho đơn bánh từ ' + kmTien(c.toi_thieu) + ' · ' +
-    (+c.can_otp ? 'khách xác thực số bằng mã Zalo' : 'không cần mã Zalo') + ' · ' +
+    (+c.can_otp ? 'khách xác thực số bằng mã 6 số' : 'không cần mã xác thực') + ' · ' +
     (cho.length ? 'hiện ở ' + cho.join(' và ') : 'không hiện thẻ nào, chỉ tự trừ tiền');
 }
 /* THUẦN: câu cảnh báo khi bật mà khách chưa thể nhận được ưu đãi. */
 function kmDonDauCanhBao(c, otpMo) {
-  if (+c.bat && +c.can_otp && !otpMo) return 'Chưa cài mẫu tin gửi mã Zalo nên khách chưa xác thực được, ưu đãi chưa áp cho ai. Chọn "Không cần mã Zalo" hoặc nhờ kỹ thuật cài mẫu tin.';
+  if (+c.bat && +c.can_otp && !otpMo) return 'Chưa cài kênh gửi mã (Zalo hoặc WhatsApp) nên khách chưa xác thực được, ưu đãi chưa áp cho ai. Chọn "Không cần mã xác thực" hoặc nhờ kỹ thuật cài kênh gửi mã.';
   return '';
 }
 function kmHtmlDonDau(dd) {
@@ -832,12 +832,12 @@ function kmSheetDonDau() {
       '<label style="flex:1;min-width:0;font-size:13px;color:#6b7280">Tiền bánh từ (đ)<input id="kmDdToi" class="tin" inputmode="numeric" value="' + h(kmSoGo(sua.toi_thieu)) + '" style="margin:4px 0 0;width:100%;box-sizing:border-box"></label></div>' +
       '<div style="font-size:13px;color:#6b7280;margin-top:4px;line-height:1.45">Mỗi số điện thoại được một lần, tính khi số đó chưa từng có đơn web (đơn đã huỷ không tính). Không cộng chung với mã ưu đãi khác: máy giữ mức giảm lớn hơn.</div>' +
       nhan('XÁC THỰC SỐ ĐIỆN THOẠI') +
-      lua('data-dd="otp1"', +sua.can_otp, 'Bắt nhập mã Zalo (OTP)', 'Khách bấm Gửi mã, nhập 6 số Zalo gửi tới đúng số đó mới được giảm. Chặn người gõ số lạ để lấy ưu đãi.') +
-      lua('data-dd="otp0"', !+sua.can_otp, 'Không cần mã Zalo', 'Số khách gõ chưa có đơn web là được giảm ngay. Nhanh hơn cho khách, nhưng ai gõ số mới cũng lấy được một lần.') +
+      lua('data-dd="otp1"', +sua.can_otp, 'Bắt nhập mã xác thực (OTP)', 'Khách chọn nhận mã qua Zalo hoặc WhatsApp, nhập 6 số gửi tới đúng số đó mới được giảm. Chặn người gõ số lạ để lấy ưu đãi.') +
+      lua('data-dd="otp0"', !+sua.can_otp, 'Không cần mã xác thực', 'Số khách gõ chưa có đơn web là được giảm ngay. Nhanh hơn cho khách, nhưng ai gõ số mới cũng lấy được một lần.') +
       nhan('CHỖ HIỂN THỊ TRÊN WEB') +
       KM_DD_CHO.map(function (x) {
         var khoa = x.k === 'hien_thanh_toan' && +sua.can_otp;
-        return lua('data-dd="' + x.k + '"', !!+sua[x.k], x.nhan, khoa ? 'Luôn hiện khi bắt mã Zalo, vì khách xác thực ngay trong thẻ này.' : x.giai);
+        return lua('data-dd="' + x.k + '"', !!+sua[x.k], x.nhan, khoa ? 'Luôn hiện khi bắt mã xác thực, vì khách xác thực ngay trong thẻ này.' : x.giai);
       }).join('') +
       (cb ? '<div style="margin-top:6px;font-size:13px;line-height:1.5;color:#9a3412;background:#fff7ed;border-radius:9px;padding:9px 11px">' + h(cb) + '</div>' : '') +
       '</div><div style="position:sticky;bottom:0;background:#fff;border-top:1px solid #eef0f4;padding:11px 14px calc(env(safe-area-inset-bottom,0px) + 11px);display:flex;gap:8px">' +
@@ -851,7 +851,7 @@ function kmSheetDonDau() {
         if (k === 'bat') sua.bat = +sua.bat ? 0 : 1;
         else if (k === 'otp1') { sua.can_otp = 1; sua.hien_thanh_toan = 1; }
         else if (k === 'otp0') sua.can_otp = 0;
-        else if (k === 'hien_thanh_toan' && +sua.can_otp) return toast('Đang bắt mã Zalo nên thẻ ở bước thanh toán luôn hiện.');
+        else if (k === 'hien_thanh_toan' && +sua.can_otp) return toast('Đang bắt mã xác thực nên thẻ ở bước thanh toán luôn hiện.');
         else sua[k] = +sua[k] ? 0 : 1;
         ve();
       };

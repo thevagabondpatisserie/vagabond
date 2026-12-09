@@ -396,7 +396,7 @@ function bsiSheetDuyet(r) {
       '<div style="font-size:12px;color:#98a2b3;margin-top:4px">Nhóm Khách sỉ B2B, mã khách máy tự đặt. MST lấy theo đăng ký.</div>' :
       '<button class="card" data-bsichonkh="1" style="display:flex;flex-direction:row;align-items:center;gap:10px;width:100%;margin:0;padding:10px 12px;min-height:48px;text-align:left;cursor:pointer">' + bsiLogo(khach && khach.logo) + '<span style="flex:1"><b>' +
       h(khach ? (khach.customer_name || khach.name) : 'Chọn khách') + '</b><div style="font-size:12px;color:#98a2b3">' + h(khach ? khach.name + (khach.tax_id ? ' · MST ' + khach.tax_id : '') : 'Tìm theo tên, mã, MST, số điện thoại') + '</div></span><span>›</span></button>';
-    ov.querySelector('#bsiCt').innerHTML = bsiCongTac('web', 'Đặt sỉ trên web', 'Khách đăng nhập bằng số ' + r.sdt + ' qua mã Zalo', datWeb) +
+    ov.querySelector('#bsiCt').innerHTML = bsiCongTac('web', 'Đặt sỉ trên web', 'Khách đăng nhập bằng số ' + r.sdt + ' qua mã Zalo hoặc WhatsApp', datWeb) +
       bsiCongTac('ky', 'Trả cuối kỳ 15 ngày', 'Bật: hoá đơn ghi công nợ hạn 15 ngày. Tắt: chuyển khoản trước khi giao', cuoiKy);
   }
   ve();
@@ -598,7 +598,7 @@ async function scrGiaSi() {
     '<div style="display:flex;align-items:center;gap:10px">' + bsiLogo(k.logo) +
     '<div style="font-size:17px;font-weight:800;flex:1;min-width:0">' + h(k.customer_name || k.name) + '</div></div>' +
     '<div style="font-size:12.5px;color:#98a2b3;margin-bottom:4px">' + h(k.name) + (k.tax_id ? ' · MST ' + h(k.tax_id) : '') + '</div>' +
-    bsiCongTac('web', 'Đặt sỉ trên web', 'Khách đăng nhập trang Bánh sỉ bằng mã Zalo', !!k.vgb_si_web) +
+    bsiCongTac('web', 'Đặt sỉ trên web', 'Khách đăng nhập trang Bánh sỉ bằng mã Zalo hoặc WhatsApp', !!k.vgb_si_web) +
     bsiCongTac('ky', 'Trả cuối kỳ 15 ngày', 'Bật: hoá đơn ghi công nợ hạn 15 ngày. Tắt: chuyển khoản trước khi giao', !!k.vgb_si_cuoi_ky) +
     '<button data-bsisdt="1" style="display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 0;background:none;border:none;text-align:left;cursor:pointer">' +
     '<span style="flex:1"><b style="font-size:14.5px">Số Zalo đăng nhập</b><div style="font-size:12.5px;color:#98a2b3">' + h(k.vgb_si_sdt || 'Chưa có, khách chưa đăng nhập được') + '</div></span><span>›</span></button></div>';

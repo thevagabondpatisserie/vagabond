@@ -13,7 +13,7 @@ import * as T from '../kho/thuan.js';
 import {CONFIG, SLOTS, cakesGoc, NUMS, ADDONS, MAU_BANH_HEX, PICKUPS_GOC, LY_DO, TEN_DIEM, NHAN_MAC_DINH,
   THE_XUAT_HOA_DON, THE_BANH_TANG, DAYS, PAYS, THIEP_EP_KIM, GHI_CHU_NHANH, THE_VIET_THIEP, kemCho} from './du-lieu.js';
 import {thuong, dam, mau, lienKet, cauCoSo, noi} from './chu-giau.js';
-import {taoGoiBan, cauDn, cauKenhLoi, kenhMa} from './kho-goi-ban.js';
+import {taoGoiBan, cauDn, cauKenhLoi, kenhMa, tenKenhMa} from './kho-goi-ban.js';
 import * as D from './dbt-thuan.js';
 import {monBay, thanhMienPhi} from './goi-y-mua.js';
 
@@ -843,10 +843,10 @@ export function taoKho(moiTruong) {
         return {kieu: 'goi_y', tieu: t('dat_banh_dd_tieu_goi_y', 'Đơn đầu tiên trên web được giảm {tien}', {tien}),
           phu: t('dat_banh_dd_chua_du', 'Áp cho tiền bánh từ {toi_thieu}. Thêm bánh để nhận ưu đãi.', {toi_thieu: T.tienVN(Number(dd.toi_thieu) || 0)})};
       case 'can_xac_thuc':
-        return {kieu: 'xac_thuc', tieu: S.CO.dd.buoc === 'ma' ? t('dat_banh_dd_tieu_nhap_ma', 'Nhập mã 6 số Zalo vừa gửi')
+        return {kieu: 'xac_thuc', tieu: S.CO.dd.buoc === 'ma' ? t('tv767_nhap_ma', 'Nhập mã 6 số vừa gửi qua {kenh}', {kenh: tenKenhMa(S.CO.dd.kenh)})
           : t('dat_banh_dd_tieu', 'Giảm {tien} cho đơn đầu tiên trên web', {tien}),
-          phu: S.CO.dd.buoc === 'ma' ? t('dat_banh_dd_phu_ma', 'Mã gửi tới Zalo của số {so}, có hiệu lực 5 phút.', {so: sdtUuDai()})
-            : t('dat_banh_dd_phu', 'Số {so} chưa từng đặt bánh trên web. Xác thực số điện thoại qua Zalo để nhận ưu đãi.', {so: sdtUuDai()})};
+          phu: S.CO.dd.buoc === 'ma' ? t('tv767_phu_ma', 'Mã gửi qua {kenh} tới số {so}, có hiệu lực 5 phút.', {kenh: tenKenhMa(S.CO.dd.kenh), so: sdtUuDai()})
+            : t('tv767_dd_phu', 'Số {so} chưa từng đặt bánh trên web. Xác thực số điện thoại qua Zalo hoặc WhatsApp để nhận ưu đãi.', {so: sdtUuDai()})};
       case 'du':
         if (Number(dd.ap_dung)) {
           if (!coOtp) {
@@ -867,7 +867,13 @@ export function taoKho(moiTruong) {
   /* Câu lỗi đăng nhập dùng chung với trang gọi món tại bàn (cauDn), trừ hai
      câu nhắc "nhờ thu ngân": khách web không đứng ở quầy. */
   const cauLoiDd = ly => (ly === 'khong_gui_duoc' || ly === 'chua_mo'
-    ? t('dat_banh_dd_khong_gui', 'Chưa gửi được mã qua Zalo. Quý khách thử lại sau ít phút.') : cauDn(ly, t));
+    ? t('tv767_dd_khong_gui', 'Chưa gửi được mã. Quý khách thử lại sau ít phút.') : cauDn(ly, t));
+  /* v767 (Codex #703): nút kênh nào máy chủ báo chưa khai (kenh_ma = 0) thì ẩn.
+     Máy chủ bản cũ không trả kenh_ma thì hiện cả hai như trước. */
+  function kenhDdMo(k) {
+    const u = uuGanNhat.value, m = u && u.dd && u.dd.kenh_ma;
+    return !(m && Number(m[k]) === 0);
+  }
   async function guiMaDonDau(kenh) {
     const c = S.CO.dd;
     const so = sdtUuDai();
@@ -881,7 +887,7 @@ export function taoKho(moiTruong) {
     /* v682 (BẢN 2 mục 2.2): khách đã đổi số trong lúc chờ thì bỏ qua phản hồi của số cũ. */
     if (sdtUuDai() !== so) return null;
     if (!m || !m.ok) {
-      c.loi = (m && m.ly_do === 'khong_gui_duoc' ? cauKenhLoi(m.kenh || c.kenh, t) : cauLoiDd(m && m.ly_do)) || t('dat_banh_dd_chua_gui', 'Chưa gửi được mã. Quý khách thử lại sau.');
+      c.loi = (m && (m.ly_do === 'khong_gui_duoc' || (m.ly_do === 'chua_mo' && m.kenh)) ? cauKenhLoi(m.kenh || c.kenh, t) : cauLoiDd(m && m.ly_do)) || t('dat_banh_dd_chua_gui', 'Chưa gửi được mã. Quý khách thử lại sau.');
       return m;
     }
     c.buoc = 'ma'; c.ma = '';
@@ -894,7 +900,7 @@ export function taoKho(moiTruong) {
     const c = S.CO.dd;
     if (c.dangGui) return null;
     const ma = String(c.ma || '').replace(/\D/g, '');
-    if (ma.length !== 6) { c.loi = t('dat_banh_dd_ma_6', 'Mã gồm 6 số trong tin nhắn Zalo.'); return null; }
+    if (ma.length !== 6) { c.loi = t('tv767_ma_6', 'Mã gồm 6 số trong tin nhắn vừa nhận.'); return null; }
     const so = sdtUuDai();
     c.dangGui = true; c.loi = '';
     let m = null;
@@ -957,8 +963,8 @@ export function taoKho(moiTruong) {
       case 'can_xac_thuc':
         return {kieu: coThe ? 'goi_y' : 'xac_thuc', tieu: t('dat_banh_dv_tieu', 'Dùng điểm thành viên'),
           phu: coThe ? t('dat_banh_dv_xac_tren', 'Xác thực số ở thẻ phía trên là xem được điểm của số {so}.', {so})
-            : (S.CO.dd.buoc === 'ma' ? t('dat_banh_dd_phu_ma', 'Mã gửi tới Zalo của số {so}, có hiệu lực 5 phút.', {so})
-              : t('dat_banh_dv_xac', 'Xác thực số {so} qua Zalo để xem và dùng điểm cho đơn này.', {so})), lh: ''};
+            : (S.CO.dd.buoc === 'ma' ? t('tv767_phu_ma', 'Mã gửi qua {kenh} tới số {so}, có hiệu lực 5 phút.', {kenh: tenKenhMa(S.CO.dd.kenh), so: so})
+              : t('tv767_dv_xac', 'Xác thực số {so} qua Zalo hoặc WhatsApp để xem và dùng điểm cho đơn này.', {so})), lh: ''};
       case 'khong_co':
         return {kieu: 'goi_y', tieu: t('dat_banh_dv_moi', 'Đơn này sẽ tích điểm cho số {so}', {so}),
           phu: t('dat_banh_dv_moi_phu', 'Số này chưa có điểm. Nhận bánh xong, điểm vào tài khoản thành viên.'), lh: ''};
@@ -1010,8 +1016,8 @@ export function taoKho(moiTruong) {
     /* Máy chủ không trả phần đơn đầu (bản cũ, lỗi) hay chưa mở gửi mã Zalo: không mời xác thực. */
     if ((!u.dd || dd.trang_thai === 'chua_mo') && !daXacThuc.value) return null;
     if (S.CO.dd.buoc === 'ma') {
-      return {kieu: 'ma', dia: '', tieu: t('tv682_nhap_ma', 'Nhập mã 6 số Zalo vừa gửi'),
-        phu: S.CO.dd.bao || t('dat_banh_dd_phu_ma', 'Mã gửi tới Zalo của số {so}, có hiệu lực 5 phút.', {so})};
+      return {kieu: 'ma', dia: '', tieu: t('tv767_nhap_ma', 'Nhập mã 6 số vừa gửi qua {kenh}', {kenh: tenKenhMa(S.CO.dd.kenh)}),
+        phu: S.CO.dd.bao || t('tv767_phu_ma', 'Mã gửi qua {kenh} tới số {so}, có hiệu lực 5 phút.', {kenh: tenKenhMa(S.CO.dd.kenh), so: so})};
     }
     if (daXacThuc.value) {
       const d = u.diem || null;
@@ -1029,7 +1035,7 @@ export function taoKho(moiTruong) {
     }
     if (moi && dk) {
       return {kieu: 'moi', dia: dk.ic, tieu: t('tv682_moi_tieu', 'Số này được giảm {tien} cho đơn đầu tiên trên web', {tien: T.tienVN(Number(dd.giam) || 0)}),
-        phu: t('tv682_moi_phu', 'Xác thực qua Zalo để nhận ưu đãi, tích điểm và lưu địa chỉ cho lần sau.'), nut: true};
+        phu: t('tv767_moi_phu', 'Xác thực qua Zalo hoặc WhatsApp để nhận ưu đãi, tích điểm và lưu địa chỉ cho lần sau.'), nut: true};
     }
     if (u.khach && Number(u.khach.da_dat)) {
       return {kieu: 'cu', dia: '★', tieu: t('tv682_cu_tieu', 'Chào mừng quý khách quay lại'),
@@ -2128,7 +2134,7 @@ export function taoKho(moiTruong) {
     soBanh, tienBanh, cartQty, cartRemove, doiDc, tranDc, dongGio,
     giaThiep, bangMau, mauSheet, chonMauSheet, datMau, dsChiec, datCo, datThiep, batThiep, moMauCo, chiecMauCo, soThiepEpKim, dongYBo, giuLai,
     gcHien, gioTreChon, doiGc, chonGioTre, theTomTat, khoaUuDai, uuHienTai, giam, xemUuDai, apMaUuDai, goiYMa,
-    theDonDau, guiMaDonDau, xacThucDonDau, theDiem, dungDiem, tienDiem, theThanhVien, daXacThuc, nhapMa, xoaLuiMa, doiSo,
+    theDonDau, guiMaDonDau, kenhDdMo, xacThucDonDau, theDiem, dungDiem, tienDiem, theThanhVien, daXacThuc, nhapMa, xoaLuiMa, doiSo,
     mienPhi, quoteShip, apPhiGiao, setMode, phuongDangChon, goiYPhuong, theoPhuong, moPhuong, goPhuong, dongPhuong, chonPhuong, boPhuong, diemNhanChon, setPickup, capNhatDiemNhan, tong, dongMienPhi,
     paysHien, cauThanhToan, kiemGioiThieu, coGioiThieu,
     lookupPhone, diaChiLuu, selAddr, goiYDiaChi, chonGoiY, lookupMst,

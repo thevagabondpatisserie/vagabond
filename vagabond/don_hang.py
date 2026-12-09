@@ -505,6 +505,7 @@ def xem_uu_dai(don=None):
 	tt, ch = _don_dau(sdt, tien_banh)
 	uu, bo_ma = don_dau_web.tron(uu, tt, bool(ma), ch["giam"])
 	dd = dict(don_dau_web.phan_hoi(tt, ch), ap_dung=1 if uu.get("don_dau") else 0, bo_ma=1 if bo_ma else 0)
+	dd["kenh_ma"] = don_dau_web.kenh_ma_web()
 	if ma and uu.get("ly_do"):
 		return {"ok": 0, "ly_do": "ma_uu_dai", "chi_tiet": uu["ly_do"], "giam": 0, "ap": [], "don_dau": dd}
 	giam_uu = int(uu.get("tong_giam") or 0)

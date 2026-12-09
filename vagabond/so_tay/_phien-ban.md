@@ -15,6 +15,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v767
 - Khách chọn nhận mã qua Zalo hoặc WhatsApp
 - Chỉ khách nhận quà chào mừng và dùng mã thành viên
+- Ưu đãi đơn đầu tiên trên web: bật, tắt, mức giảm, mã Zalo
 
 ## v765
 - Đối soát beFood: tải tay Báo cáo kinh doanh

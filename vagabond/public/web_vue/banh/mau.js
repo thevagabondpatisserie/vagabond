@@ -314,7 +314,7 @@ export const MAU = `
       <div class="tv-dau"><span class="tv-dia" aria-hidden="true" v-if="kho.theThanhVien.value.dia">{{ kho.theThanhVien.value.dia }}</span>
         <div><b class="tv-tieu">{{ kho.theThanhVien.value.tieu }}</b><small class="tv-phu" v-if="kho.theThanhVien.value.phu">{{ kho.theThanhVien.value.phu }}</small></div></div>
       <template v-if="kho.theThanhVien.value.kieu === 'ma'">
-        <div class="tv-o-ma" role="group" :aria-label="t('dat_banh_dd_o_ma','Mã 6 số trong tin nhắn Zalo')">
+        <div class="tv-o-ma" role="group" :aria-label="t('tv767_o_ma','Mã 6 số trong tin nhắn vừa nhận')">
           <input v-for="i in 6" :key="i" :id="i === 1 ? 'ddMa' : 'ddMa' + i" class="tv-o" inputmode="numeric" :autocomplete="i === 1 ? 'one-time-code' : 'off'" maxlength="6"
             :aria-label="t('tv682_o_so','Số thứ {so} của mã',{so: i})" :value="(S.CO.dd.ma || '')[i - 1] || ''" @input="nhapOMa(i - 1, $event)" @keydown="phimOMa(i - 1, $event)"></div>
         <button type="button" class="tv-nut" id="ddXacNhan" :disabled="S.CO.dd.dangGui" @click="kho.xacThucDonDau()">{{ t('dat_banh_dd_xac_nhan','Xác nhận') }}</button>
@@ -322,8 +322,8 @@ export const MAU = `
           <button type="button" class="tv-doi" id="ddDoiSo" @click="doiSoDt()">{{ t('tv682_doi_so','Đổi số') }}</button></div>
       </template>
       <div v-else-if="kho.theThanhVien.value.nut" class="tv-hai-nut-ma">
-        <button type="button" class="tv-nut" id="ddGuiMa" :disabled="S.CO.dd.dangGui" @click="kho.guiMaDonDau('zalo')">{{ (S.CO.dd.dangGui ? S.CO.dd.kenh : '') === 'zalo' ? t('dat_banh_dd_dang_gui','Đang gửi...') : t('tv767_nut_zalo','Nhận mã qua Zalo') }}</button>
-        <button type="button" class="tv-nut" id="ddGuiMaWa" :disabled="S.CO.dd.dangGui" @click="kho.guiMaDonDau('whatsapp')">{{ (S.CO.dd.dangGui ? S.CO.dd.kenh : '') === 'whatsapp' ? t('dat_banh_dd_dang_gui','Đang gửi...') : t('tv767_nut_wa','Nhận mã qua WhatsApp') }}</button>
+        <button v-if="kho.kenhDdMo('zalo')" type="button" class="tv-nut" id="ddGuiMa" :disabled="S.CO.dd.dangGui" @click="kho.guiMaDonDau('zalo')">{{ (S.CO.dd.dangGui ? S.CO.dd.kenh : '') === 'zalo' ? t('dat_banh_dd_dang_gui','Đang gửi...') : t('tv767_nut_zalo','Nhận mã qua Zalo') }}</button>
+        <button v-if="kho.kenhDdMo('whatsapp')" type="button" class="tv-nut" id="ddGuiMaWa" :disabled="S.CO.dd.dangGui" @click="kho.guiMaDonDau('whatsapp')">{{ (S.CO.dd.dangGui ? S.CO.dd.kenh : '') === 'whatsapp' ? t('dat_banh_dd_dang_gui','Đang gửi...') : t('tv767_nut_wa','Nhận mã qua WhatsApp') }}</button>
       </div>
       <template v-if="kho.theThanhVien.value.kieu === 'xac'">
         <button v-if="kho.theThanhVien.value.diem" type="button" role="switch" class="tv-cong-tac" id="dvDung" :aria-checked="S.CO.dungDiem ? 'true' : 'false'" @click="kho.dungDiem(!S.CO.dungDiem)">
