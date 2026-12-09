@@ -193,10 +193,13 @@ function ngayDiaPhuong(d) {
   return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
 }
 
-function bangCua(ds, tinh_trang) {
+/* v763: `sua_sx` là cờ máy chủ trả theo vai người đang mở (ô Bếp làm chỉ bên
+   Sales sửa). Mặc định 1 như người bán hàng, ca nào cần bếp thì truyền 0. */
+function bangCua(ds, tinh_trang, sua_sx) {
   return {
     ngay: ngayDiaPhuong(new Date()),
     co_so: 1, tinh_trang: tinh_trang || 'Dang ban',
+    sua_sx: sua_sx === undefined ? 1 : sua_sx,
     dong_bo_luc: '', chot_luc: '', dong: ds,
   };
 }
@@ -392,6 +395,54 @@ ca('cot khac (san xuat) van doc theo cach cu, khong bi doi chinh sach lay', asyn
   await choToi('luu_o bay di cho cot sx', function () { return m.goi.length > truoc; });
   bang('cot sx van parseInt nhu cu (1.9 -> 1)', m.goi[truoc].ts.gia_tri, 1);
   bang('dung truong', m.goi[truoc].ts.truong, 'sx');
+});
+
+
+/* ---------- v763: o Bep lam chi ben Sales sua (Loan Anh 09/12/2026) ---------- */
+
+ca('nguoi khong co vai Sales: o Bep lam khong but chi, bam vao bao ly do, KHONG mo o nhap, KHONG goi luu_o', async function () {
+  var m = await moMan({ bang: function () { return bangCua([dong({ ton_d1: 2, sx: 1, sx_ai: 'Loan Anh 21:16' })], null, 0); } });
+  var o = oTheo(m, 'BAWC00055|sx');
+  dung('van thay o Bep lam', !!o);
+  dung('o Bep lam KHONG mang lop sua (khong but chi)', (' ' + o.className + ' ').indexOf(' sua ') < 0);
+  bang('van thay so Bep lam', soTheoNhan(m, 'Bếp làm ' + ngayDiaPhuong(new Date()).slice(8, 10) + '/' + ngayDiaPhuong(new Date()).slice(5, 7)), '1');
+  dung('van thay ai nhap', o.textContent.indexOf('Loan Anh 21:16') >= 0);
+  var truoc = m.goi.length;
+  o.click();
+  dung('khong mo o nhap', !m.tai.getElementById('kb-inp'));
+  bang('khong goi may chu', m.goi.length, truoc);
+  var el = m.tai.getElementById('kb-bao');
+  dung('bao ro do ben Sales nhap: ' + el.textContent, el.textContent.indexOf('bên Sales nhập') >= 0);
+  /* Ô Huỷ và Tồn không đổi: vẫn sửa được như cũ. */
+  var huy = oTheo(m, 'BAWC00055|huy');
+  dung('o Huy van sua duoc', (' ' + huy.className + ' ').indexOf(' sua ') >= 0);
+  huy.click();
+  dung('o Huy van mo o nhap', !!m.tai.getElementById('kb-inp'));
+});
+
+
+ca('nguoi co vai Sales: o Bep lam co but chi va luu duoc', async function () {
+  var m = await moMan({ bang: function () { return bangCua([dong({ ton_d1: 2 })], null, 1); } });
+  var o = oTheo(m, 'BAWC00055|sx');
+  dung('o Bep lam mang lop sua', (' ' + o.className + ' ').indexOf(' sua ') >= 0);
+  dung('khong mang lop khoa', o.className.indexOf('khoa-sx') < 0);
+  o.click();
+  var inp = m.tai.getElementById('kb-inp');
+  dung('mo o nhap', !!inp);
+  var truoc = m.goi.length;
+  inp.value = '4';
+  inp.dispatchEvent(dg.suKien('change', {}, inp));
+  await choToi('luu_o bay di', function () { return m.goi.length > truoc; });
+  bang('dung truong sx', m.goi[truoc].ts.truong, 'sx');
+});
+
+
+ca('may chu khong tra co sua_sx (thieu) thi coi nhu khong duoc sua', async function () {
+  var b = bangCua([dong({ ton_d1: 2 })]);
+  delete b.sua_sx;
+  var m = await moMan({ bang: function () { return b; } });
+  var o = oTheo(m, 'BAWC00055|sx');
+  dung('thieu co thi khoa', (' ' + o.className + ' ').indexOf(' sua ') < 0);
 });
 
 

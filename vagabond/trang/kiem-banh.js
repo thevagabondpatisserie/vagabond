@@ -266,6 +266,8 @@ var KB_LOC = (function () {
 	   công tắc bán web, nút xoá dòng) hỏi hàm này, kể cả bảng quên chốt. */
 	function chiXem() { return daQua(NGAY_CHON); }
 	var CAU_CHI_XEM = "Bảng ngày cũ chỉ xem được. Số cần sửa thì ghi ở bảng hôm nay.";
+	var CAU_KHOA_SX = "Ô Bếp làm do bên Sales nhập. Cần đổi số thì báo bạn Sales đang ca.";
+	function suaSx() { return !!(DL && DL.sua_sx); }
 
 	function nhan(m) {
 		// Chong dua nhau: nguoi dung vua doi tab ngay thi bo qua ket qua cu.
@@ -346,7 +348,9 @@ var KB_LOC = (function () {
 					+ '<div class="kb-phep">' + phepTinh(d) + "</div></div>"
 					+ '<div class="kb-so kb-l3">'
 					/* v653: dưới ô Bếp làm hiện ai sửa lần gần nhất ("Hân 21:05"). */
-					+ o(d, "sx", "Bếp làm " + NGAY_CHON.slice(8, 10) + "/" + NGAY_CHON.slice(5, 7), d.sx, true, "",
+					/* v763 (Loan Anh 09/12/2026): ô Bếp làm chỉ bên Sales sửa. Máy chủ quyết qua cờ
+					   sua_sx và tự chặn lại khi lưu; người khác thấy số, không có bút chì. */
+					+ o(d, "sx", "Bếp làm " + NGAY_CHON.slice(8, 10) + "/" + NGAY_CHON.slice(5, 7), d.sx, suaSx(), suaSx() ? "" : "khoa-sx",
 						d.sx_ai ? '<div class="kb-nguon kb-ai">' + chuSach(d.sx_ai) + "</div>" : "")
 					/* Cột Huỷ, gõ tay (anh Việt 06/09/2026, hướng A của issue #216). Huỷ trừ vào
 					   BÁN ĐƯỢC, lúc chốt ngày ăn vào lô hàng như bánh bán ra; vỏ BTP KHÔNG trừ theo
@@ -659,6 +663,7 @@ var KB_LOC = (function () {
 			var rfEl = ev.target.closest("[data-refill]");
 			var oEl = ev.target.closest(".kb-o.sua");
 			if (chiXem()) { if (rfEl || oEl) bao(CAU_CHI_XEM, true); return; }
+			if (ev.target.closest(".kb-o.khoa-sx")) { bao(CAU_KHOA_SX, true); return; }
 			if (rfEl) { moRefill(rfEl.getAttribute("data-refill")); return; }
 			if (!oEl) return;
 			if (DL && DL.tinh_trang === "Da chot") { bao("Ngày này đã chốt sổ, không sửa nữa", true); return; }
