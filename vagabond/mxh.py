@@ -599,6 +599,11 @@ def anh_jpeg(url, khung=None, tran_byte=None):
 	from PIL import Image, ImageOps
 	goc = _noi_dung_anh(url)
 	with Image.open(io.BytesIO(goc)) as im:
+		# v755 (ảnh mờ, Minh Vũ 09/12/2026): ảnh đã là JPEG, không cần cắt, không xoay EXIF
+		# và lọt trần dung lượng thì gửi NGUYÊN tệp designer làm. Nén lại lần nữa làm mất
+		# nét chữ mảnh trên poster, trong khi kênh vẫn tự nén thêm một lần.
+		if giu_nguyen_tep(im.format, im.mode, _huong_exif(im), _can_cat(im, khung), len(goc), tran_byte or TRAN_GIU_GOC_BYTE):
+			return goc
 		# Ảnh điện thoại ghi hướng xoay trong EXIF: xoay đúng chiều TRƯỚC khi cắt, như
 		# màn xem trước (trình duyệt tự xoay theo EXIF). Bỏ bước này thì ảnh lên kênh bị
 		# nằm ngang và vùng cắt lệch (Codex #576).
@@ -608,13 +613,45 @@ def anh_jpeg(url, khung=None, tran_byte=None):
 			if hop:
 				im = im.crop(hop)
 		ra = io.BytesIO()
-		im.save(ra, "JPEG", quality=92)
+		# Phải nén lại (cắt, xoay, PNG): chất lượng 95 và giữ đủ màu từng điểm ảnh
+		# (subsampling 0); mặc định 4:2:0 làm viền chữ màu trên nền tối bị loang.
+		im.save(ra, "JPEG", quality=95, subsampling=0)
 		# Zalo OA nhận ảnh tối đa 1 MB: thu nhỏ dần tới khi lọt trần.
 		while tran_byte and ra.tell() > tran_byte and min(im.size) > 320:
 			im = im.resize((int(im.size[0] * .8), int(im.size[1] * .8)), Image.LANCZOS)
 			ra = io.BytesIO()
 			im.save(ra, "JPEG", quality=85)
 		return ra.getvalue()
+
+
+# Tệp gốc lớn hơn mức này thì vẫn nén lại như cũ: Facebook khuyên ảnh dưới 4 MB,
+# Instagram nhận tối đa 8 MB.
+TRAN_GIU_GOC_BYTE = 4 * 1024 * 1024
+
+
+def giu_nguyen_tep(dinh_dang, che_do, huong_exif, can_cat, so_byte, tran_byte=None):
+	"""THUẦN: gửi nguyên tệp gốc khi kênh nhận được y nguyên: JPEG màu RGB (CMYK, ảnh xám
+	thì đổi), không xoay EXIF (hướng 1 hoặc không ghi), không cần cắt, lọt trần dung lượng."""
+	if str(dinh_dang or "").upper() != "JPEG" or che_do != "RGB":
+		return False
+	if huong_exif not in (None, 0, 1) or can_cat:
+		return False
+	return not (tran_byte and so_byte > tran_byte)
+
+
+def _huong_exif(im):
+	try:
+		return im.getexif().get(0x0112)
+	except Exception:
+		return -1
+
+
+def _can_cat(im, khung):
+	"""Ảnh có cần cắt về khung không, theo chiều đã xoay (chỉ gọi khi đã biết không xoay)."""
+	if not khung:
+		return False
+	hop = hop_cat(im.size[0], im.size[1], khung)
+	return bool(hop) and (hop[2] - hop[0], hop[3] - hop[1]) != tuple(im.size)
 
 
 def url_cong_khai(ma_bai, noi_dung):

@@ -15,6 +15,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v757
 - Web đặt bánh: chọn ngày nhận trên lịch tháng
 
+## v756
+- Ảnh bài đăng bị mờ: cỡ ảnh tối thiểu
+
 ## v755
 - Chat tư vấn khách: Điền từ chat
 

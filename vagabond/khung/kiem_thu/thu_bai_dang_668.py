@@ -88,9 +88,9 @@ def _kiem_fb():
 	k = x.kiem_bai(_bai([_a("1:1", 1080, 1080)] * 4), BAY_GIO)
 	la("4 ảnh vuông 1080 (cỡ phổ biến): không nhắc mờ", _nhac(k), [])
 	k = x.kiem_bai(_bai([_a("1:1", 1080, 1080), _a("1:1", 800, 800), _a("1:1", 1079, 1079), _a("1:1", 1920, 1920)]), BAY_GIO)
-	la("ảnh dưới 1080 px: nhắc đúng ảnh", _nhac(k), ["Ảnh 2, 3 nhỏ hơn cỡ Facebook khuyên dùng"])
-	la("gợi ý cỡ theo bảng", [z.get("goi_y") for z in k if z["chu"].startswith("Ảnh 2")][0],
-		"Ảnh dưới 1080 px dễ bị mờ. Cỡ nên làm: 1:1 1920x1920.")
+	# v755: ảnh nhỏ kiểm theo chiều rộng sau khi cắt, mọi kênh (thu_anh_mo_755). 1079 px
+	# phóng to chưa tới 1,25 lần nên không nhắc; 800 px thì nhắc.
+	la("ảnh dưới 1080 px: nhắc đúng ảnh", _nhac(k), ["Ảnh 2 hơi nhỏ cho Facebook"])
 	k = x.kiem_bai(_bai([_a("4:5", 960, 1200)]), BAY_GIO)
 	la("1 ảnh dọc 960x1200 đúng bảng: không nhắc", _nhac(k), [])
 	k = x.kiem_bai(_bai([_a("4:5", 1080, 1350)]), BAY_GIO)
@@ -98,4 +98,4 @@ def _kiem_fb():
 	k = x.kiem_bai(_bai([_a("1:1")] * 2), BAY_GIO)
 	la("ảnh không rõ cỡ: không nhắc cỡ", _nhac(k), [])
 	k = x.kiem_bai(_bai([_a("1:1", 600, 600), _a("4:5", 1080, 1350)], kenh=("ig",)), BAY_GIO)
-	la("không chọn Facebook: không nhắc lưới Facebook", _nhac(k), [])
+	la("không chọn Facebook: không nhắc lưới Facebook", [z for z in _nhac(k) if "Facebook" in z], [])

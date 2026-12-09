@@ -206,7 +206,9 @@ def _kenh():
 @ca("v672 Google Posts: một ảnh khung 4:3; nhiều ảnh thì báo chỉ đăng ảnh đầu, không chặn; số điện thoại thì chặn duyệt")
 def _kiem():
 	anh = [{"url": "/f/1.jpg", "khung": "4:3"}, {"url": "/f/2.jpg", "khung": "4:5"}, {"url": "/f/3.jpg", "khung": "1:1"}]
-	la("ảnh cho gg", x.anh_cho_kenh(anh, "gg"), [{"ten": None, "url": "/f/1.jpg", "khung": "4:3", "cat": False}])
+	# v755: mỗi ảnh có thêm cỡ sau cắt (rong_ra, nguong, mo); ca này chỉ giữ chọn ảnh và khung.
+	la("ảnh cho gg", [{k: a[k] for k in ("ten", "url", "khung", "cat")} for a in x.anh_cho_kenh(anh, "gg")],
+		[{"ten": None, "url": "/f/1.jpg", "khung": "4:3", "cat": False}])
 	la("ảnh 4:3 nhận ra khung", x.doc_khung(1200, 900), "4:3")
 	k = x.kiem_bai({"kieu": x.KIEU_BAI, "kenh_chon": "gg", "anh": anh, "ban": {"gg": {"chu": "Bánh mới ra lò."}}}, None)
 	dung("không chặn", not [z for z in k if z["muc"] == "chan"])
