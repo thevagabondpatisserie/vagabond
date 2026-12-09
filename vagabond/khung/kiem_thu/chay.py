@@ -176,7 +176,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_doi_soat_tep,
 	thu_doi_soat_mau_579,
 	thu_doi_soat_khop_579,
-	thu_doi_soat_befood_764,
+	thu_doi_soat_befood_765,
 	thu_doi_soat_thu_641,
 	thu_zalo_phat_hanh_585,
 	thu_kho_quyen_585,
@@ -455,6 +455,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_cong_viec_752,
 	# v762 nút Đặt bàn, Khách sỉ, Thành viên không hiện vòng viền thứ hai khi rê chuột.
 	thu_nut_dich_vu_762,
+	# v764 ô Bếp làm trên màn Kiểm bánh chỉ bên Sales sửa (Loan Anh 09/12/2026).
+	thu_quyen_bep_lam_764,
 )
 
 

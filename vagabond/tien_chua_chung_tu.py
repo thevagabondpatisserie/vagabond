@@ -56,7 +56,7 @@ KHAC_RA = ("khac", "Chưa rõ nội dung", "Kế toán xác định từng kho�
 
 # v728: đối tác của một dòng tiền vào, theo nội dung sao kê. Khoá trùng `can_tru_phi.DOI_TAC`
 # (một nguồn cho hình thức thanh toán của đối tác). Dòng nhóm đối tác mà không khớp mẫu nào
-# thì máy không soạn bút toán. Mẫu đứng trước thắng. v764: thêm beFood (hình thức BeFood).
+# thì máy không soạn bút toán. Mẫu đứng trước thắng. v765: thêm beFood (hình thức BeFood).
 DOI_TAC_SAO_KE = (
 	("shinhan", re.compile(r"SHINHAN\s*THANH\s*TOAN\s*CHO\s*MID", re.I)),
 	("onepay", re.compile(r"ONEPAY", re.I)),

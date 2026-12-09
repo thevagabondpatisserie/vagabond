@@ -32,7 +32,7 @@ def _nhom_shinhan():
 	dung("việc cần làm nói nút Duyệt và ghi sổ", "Duyệt và ghi sổ" in [v for k, _t, v, _m in T.NHOM_VAO if k == "doi_tac"][0])
 
 
-@ca("v728: đối tác của dòng tiền vào theo nội dung sao kê, khoá trùng phí đối tác (can_tru_phi.DOI_TAC); dòng ngoài nhóm đối tác không có đối tác (v764: beFood có đối tác)")
+@ca("v728: đối tác của dòng tiền vào theo nội dung sao kê, khoá trùng phí đối tác (can_tru_phi.DOI_TAC); dòng ngoài nhóm đối tác không có đối tác (v765: beFood có đối tác)")
 def _doi_tac():
 	from vagabond import can_tru_phi as P
 

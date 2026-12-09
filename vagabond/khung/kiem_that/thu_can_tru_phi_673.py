@@ -7,7 +7,7 @@ sửa tay phân bổ trên phiếu bị chặn ở lưu thật, và huỷ phiế
 nợ hồi lại. Mọi thứ lùi về điểm lưu (nen.py); tệp bảng kê căn cứ dọn trên đĩa.
 Chỉ thay phép tra tài khoản khai cho hình thức thanh toán (cấu hình), không thay sổ.
 
-v764 (Codex #701, luật bench #592): phép đọc dòng đối soát và phiếu cấn trừ cùng kỳ
+v765 (Codex #701, luật bench #592): phép đọc dòng đối soát và phiếu cấn trừ cùng kỳ
 của can_tru_phi lọc về ĐÚNG nguồn và phiếu của ca (_cach_ly), để phí, phân bổ và
 bút toán không phụ thuộc đối soát thật trong tháng; ca chốt sổ cái, phiếu cấn trừ
 và công nợ hoá đơn ngoài ca giữ nguyên.
@@ -193,7 +193,7 @@ def _chi_tk():
 			_don_tep(phieu)
 
 
-@ca("v764 thật (Codex #701): phí beFood theo đối soát beFood: phiếu lập từ dòng nguồn beFood, tài khoản chờ của hình thức BeFood; ghi sổ Nợ 331 / Có tài khoản chờ BeFood đúng số; nguồn Grab cùng kỳ không lọt vào; huỷ hoàn nguyên")
+@ca("v765 thật (Codex #701): phí beFood theo đối soát beFood: phiếu lập từ dòng nguồn beFood, tài khoản chờ của hình thức BeFood; ghi sổ Nợ 331 / Có tài khoản chờ BeFood đúng số; nguồn Grab cùng kỳ không lọt vào; huỷ hoàn nguyên")
 def _befood():
 	ct = _nen()[0]
 	tk = _tk_cho(ct)

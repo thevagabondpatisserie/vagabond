@@ -69,7 +69,7 @@ TIEN_TO_THEO_KIEU = {"grab": {"nguon": "GF-", "pt": "GD-"}}
 NGUON_THEO_KIEU = {
 	"grab": ("GrabFood", "Grab", "Grab Online"), "shopee": ("ShopeeFood",),
 	"greensm": ("GreenSM Food", "GreenSM"),
-	# v764: bill beFood mang nguồn đơn BeFood (ban_hang: "Be" -> "BeFood").
+	# v765: bill beFood mang nguồn đơn BeFood (ban_hang: "Be" -> "BeFood").
 	"befood": ("BeFood",),
 }
 

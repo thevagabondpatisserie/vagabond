@@ -1,4 +1,4 @@
-"""v764 (chị Dung 09/12/2026): tệp "Báo cáo kinh doanh" beFood tải tay vào màn
+"""v765 (chị Dung 09/12/2026): tệp "Báo cáo kinh doanh" beFood tải tay vào màn
 Nhận file đối soát bị ghi "Mẫu chưa nhận". Ca dựng tệp GIẢ cùng hình dạng tệp
 thật (mã nhà hàng, mã cửa hàng, mã đơn, tên pháp nhân đều giả): phần thông tin
 nhà hàng, phần Chi tiết doanh thu (dòng Đơn thành công, các khoản tổng), rồi
@@ -56,7 +56,7 @@ def _tep(don=None, thanh_cong=("3", "410000", "380000", "0", "380000", "57000", 
 		trang=[dict(ten="Báo Cáo", o=o)])
 
 
-@ca("v764 beFood: nhận mẫu, đọc ba đơn đúng tiền, điểm bán theo tên cửa hàng, kỳ theo dòng Thời gian, tổng khớp")
+@ca("v765 beFood: nhận mẫu, đọc ba đơn đúng tiền, điểm bán theo tên cửa hàng, kỳ theo dòng Thời gian, tổng khớp")
 def _():
 	t = _tep()
 	la("nhận mẫu", M.nhan_dien(t), "befood")
@@ -75,7 +75,7 @@ def _():
 	la("tên mẫu hiện trên màn", M.TEN_MAU["befood"], "beFood")
 
 
-@ca("v764 beFood: ô tiền có dấu phân cách nghìn đọc đúng đồng (165,000 không thành 165); cửa hàng lạ không đoán điểm bán")
+@ca("v765 beFood: ô tiền có dấu phân cách nghìn đọc đúng đồng (165,000 không thành 165); cửa hàng lạ không đoán điểm bán")
 def _():
 	don = [_don("12:49:03", "10000001", "165,000", "135.000", "135,000", "20,250", "114,750")]
 	kq = M.doc(_tep(don, thanh_cong=("1", "165000", "135000", "0", "135000", "20250", "114750")))
@@ -85,7 +85,7 @@ def _():
 	nem("số lẻ đồng không đoán", lambda: M.tien_dong_shopee("165,00"), M.LoiDong)
 
 
-@ca("v764 beFood: đơn không thành công thu nhập 0 bỏ qua có cảnh báo; có thu nhập là lỗi dòng; phép trừ phí sai là lỗi dòng")
+@ca("v765 beFood: đơn không thành công thu nhập 0 bỏ qua có cảnh báo; có thu nhập là lỗi dòng; phép trừ phí sai là lỗi dòng")
 def _():
 	that_bai = _don("20:00:00", "10000004", "90000", "90000", "90000", "0", "0", tt="Thất bại")
 	kq = M.doc(_tep(DON + [that_bai]))
@@ -106,7 +106,7 @@ def _():
 	la("VAT trên dòng vào phí và thuế", [(d["phi"], d["thue"]) for d in kq["dong"]], [(21600, 1350)])
 
 
-@ca("v764 beFood: tổng lệch, thiếu dòng Đơn thành công, khoản cấn trừ khác 0 là lỗi tệp có lý do, không coi là đủ")
+@ca("v765 beFood: tổng lệch, thiếu dòng Đơn thành công, khoản cấn trừ khác 0 là lỗi tệp có lý do, không coi là đủ")
 def _():
 	kq = M.doc(_tep(DON[:2]))
 	dung("thiếu một đơn so dòng tổng", any("Tệp ghi 3 giao dịch" in x for x in kq["loi"]))
@@ -119,7 +119,7 @@ def _():
 	dung("khoản cấn trừ chưa có mẫu", any("Khoản cấn trừ 15.000" in x for x in kq["loi"]))
 
 
-@ca("v764 beFood: nối bill theo đủ 8 số mã đơn; bill giá niêm yết, giá đã giảm hay thực nhận đều cùng tiền; ngày lệch không nối")
+@ca("v765 beFood: nối bill theo đủ 8 số mã đơn; bill giá niêm yết, giá đã giảm hay thực nhận đều cùng tiền; ngày lệch không nối")
 def _():
 	la("kiểu theo mẫu", K.KIEU_THEO_MAU["befood"], "befood")
 	dung("là sàn", "befood" in K.SAN)
@@ -140,7 +140,7 @@ def _():
 	la("tên kênh trên màn Bill chưa khớp đối tác", K.TEN_KIEU["befood"], "beFood")
 
 
-@ca("v764 beFood: tiền về theo nội dung 'beFood thanh toan ky', kỳ trong nội dung quyết ứng viên; sao kê ra đối tác befood, hình thức BeFood")
+@ca("v765 beFood: tiền về theo nội dung 'beFood thanh toan ky', kỳ trong nội dung quyết ứng viên; sao kê ra đối tác befood, hình thức BeFood")
 def _():
 	nd = "1000001 beFood thanh toan ky 05112026 06112026"
 	la("kỳ trong nội dung", K.khoang_ky_noi_dung("befood", nd), ("2026-11-05", "2026-11-06"))
@@ -160,7 +160,7 @@ def _():
 	la("cước Be for Business không phải beFood", P.doan_doi_tac("Công ty Be Mẫu", "Cước vận chuyển tháng 11"), None)
 
 
-@ca("v764 Codex #701: nội dung ghi kỳ mà ngày không tồn tại hay khoảng đảo thì không tự nhận tiền về (mọi nguồn có kỳ trong nội dung), khác nội dung không ghi kỳ")
+@ca("v765 Codex #701: nội dung ghi kỳ mà ngày không tồn tại hay khoảng đảo thì không tự nhận tiền về (mọi nguồn có kỳ trong nội dung), khác nội dung không ghi kỳ")
 def _():
 	ky = ("2026-12-07", "2026-12-07")
 	sai = [("befood", "1000001 beFood thanh toan ky 31022026 01032026"), ("befood", "1000001 beFood thanh toan ky 08122026 07122026"),

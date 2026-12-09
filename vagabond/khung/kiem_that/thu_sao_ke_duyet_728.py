@@ -112,7 +112,7 @@ def _doi_tac():
 		la("đối chiếu của dòng sao kê ngoài ca giữ nguyên", _doi_chieu_khac([g.name]), khac)
 
 
-@ca("v764 bench (Codex #701): tiền beFood về: màn xếp nhóm đối tác beFood, máy soạn Nợ ngân hàng / Có tài khoản chờ của hình thức BeFood; Duyệt và ghi sổ đúng số, gắn đủ dòng sao kê; người chỉ có quyền lập bị chặn")
+@ca("v765 bench (Codex #701): tiền beFood về: màn xếp nhóm đối tác beFood, máy soạn Nợ ngân hàng / Có tài khoản chờ của hình thức BeFood; Duyệt và ghi sổ đúng số, gắn đủ dòng sao kê; người chỉ có quyền lập bị chặn")
 def _befood():
 	a, b = _hai_tk()
 	cho = _tk_cho(b.account)

@@ -1950,7 +1950,7 @@ def doc_the_shinhan_bang(tep, mau):
 
 # ============================================================ BEFOOD
 
-# v764 (chị Dung 09/12/2026): beFood không gửi báo cáo qua email; kế toán tải
+# v765 (chị Dung 09/12/2026): beFood không gửi báo cáo qua email; kế toán tải
 # tay tệp "Báo cáo kinh doanh" (beFood_<...>_BaoCaoKinhDoanh_<từ>_<đến>.xlsx)
 # tải từ trang quản lý cửa hàng beFood. Ô tiền là chữ số đồng nguyên
 # ("165000"), ô khấu trừ ở phần tổng ghi "- 0". Một tệp có thể gồm nhiều cửa

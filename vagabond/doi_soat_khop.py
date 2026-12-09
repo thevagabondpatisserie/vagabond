@@ -152,7 +152,7 @@ def _ma_khop(kieu, ma_nguon, ma_hd):
 	if kieu == "greensm":
 		return _so(b.replace("XSM-", "")) == _so(a) and _so(a) != "" or b.replace("XSM-", "") == a
 	if kieu == "befood":
-		# v764: thu ngân gõ đủ 8 số mã đơn beFood (pt_thanh_toan.MAC_DINH).
+		# v765: thu ngân gõ đủ 8 số mã đơn beFood (pt_thanh_toan.MAC_DINH).
 		return _so(a) != "" and _so(a) == _so(b)
 	if kieu == "payoo":
 		return a == b or (len(b) >= 4 and a.endswith(b))
@@ -245,7 +245,7 @@ def tien_so_sanh(kieu, dong):
 	return dong["tien_hang"]
 
 
-# v764: beFood là sàn như ShopeeFood (bill ghi giá menu, giá đã giảm hoặc thực nhận).
+# v765: beFood là sàn như ShopeeFood (bill ghi giá menu, giá đã giảm hoặc thực nhận).
 SAN = ("grab", "shopee", "greensm", "befood")
 
 
@@ -433,7 +433,7 @@ MAU_TIEN_VE = {
 	"grabfood": r"^grab tt",
 	"shopeefood": r"shopeefood thanh toan",
 	"greensm_ngon": r"xanh ?sm|gsm|green ?sm",
-	# v764: "<mã> beFood thanh toan ky 05112026 06112026".
+	# v765: "<mã> beFood thanh toan ky 05112026 06112026".
 	"befood": r"befood",
 	"shinhan": r"",
 }
@@ -463,7 +463,7 @@ def _ngay_iso(y, m, d):
 		return None
 
 
-# v764 (Codex #701): nội dung CÓ ghi kỳ nhưng ngày không tồn tại hay khoảng đảo
+# v765 (Codex #701): nội dung CÓ ghi kỳ nhưng ngày không tồn tại hay khoảng đảo
 # là dấu sai, khác với nội dung không ghi kỳ. Bộ đọc kỳ trả KY_SAI; thuoc_ky coi
 # giao dịch đó không thuộc báo cáo nào (không tự nhận, không đoán).
 KY_SAI = "ky_sai"
@@ -514,7 +514,7 @@ def _ky_onepay(nd):
 
 
 def _ky_befood(nd):
-	"""v764: "befood thanh toan ky 05112026 06112026" (ngày liền tám số, từ rồi đến)."""
+	"""v765: "befood thanh toan ky 05112026 06112026" (ngày liền tám số, từ rồi đến)."""
 	r = re.search(r"befood thanh toan ky\s+(\d{2})(\d{2})(\d{4})(?:\s+(\d{2})(\d{2})(\d{4}))?", nd)
 	if not r:
 		return None
@@ -551,7 +551,7 @@ def khoang_ky_noi_dung(mau, mo_ta):
 
 
 def ky_sai_noi_dung(mau, mo_ta):
-	"""v764: nội dung có ghi kỳ mà ngày không tồn tại hay khoảng đảo. THUẦN."""
+	"""v765: nội dung có ghi kỳ mà ngày không tồn tại hay khoảng đảo. THUẦN."""
 	return _ky_doc(mau, mo_ta) == KY_SAI
 
 
@@ -591,7 +591,7 @@ def thuoc_ky(mau, mo_ta, ky=None, ma_chuyen="", tai_khoan=""):
 		if ch and cua_ta in GRAB_CUA_HANG and ch != cua_ta:
 			return False
 	if ky_sai_noi_dung(mau, mo_ta):
-		# v764 (Codex #701): kỳ ghi sai thì không phải "không ghi kỳ"; không tự nhận.
+		# v765 (Codex #701): kỳ ghi sai thì không phải "không ghi kỳ"; không tự nhận.
 		return False
 	k = khoang_ky_noi_dung(mau, mo_ta)
 	if not k or not (ky and ky[0] and ky[1]):

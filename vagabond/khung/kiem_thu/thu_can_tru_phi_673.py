@@ -318,7 +318,7 @@ def _():
 		nem("tài khoản ngân hàng", lambda: k.chay(P.kiem_phieu_doi_soat, _phieu(tk=[Doc(tai_khoan="1121 - CT", so_tien=14071417)])))
 		nem("bù vượt phí đối tác đã giữ", lambda: k.chay(P.kiem_phieu_doi_soat, _phieu(tong_bu=44071418)))
 		nem("hai hoá đơn phí", lambda: k.chay(P.kiem_phieu_doi_soat, _phieu(phi=[Doc(hoa_don="A", so_tien=1), Doc(hoa_don="B", so_tien=1)])))
-		# v764: BeFood thành đối tác có đối soát; đối tác lạ là sàn chưa khai.
+		# v765: BeFood thành đối tác có đối soát; đối tác lạ là sàn chưa khai.
 		nem("đối tác lạ", lambda: k.chay(P.kiem_phieu_doi_soat, _phieu(san="Sàn chưa khai")))
 
 
