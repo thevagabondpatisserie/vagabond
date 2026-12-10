@@ -16,6 +16,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Chưa ưng chữ AI: Sửa bằng AI theo góp ý, đổi câu mở bài, sửa giọng văn
 - AI học giọng viết từ Kho bản thảo
 
+## v773
+- Giám đốc sửa nội dung gốc bài đăng: chép xuống các kênh và báo người gửi
+
+## v771
+- Đơn sỉ web: chốt ngày giao và nhóm Đơn sỉ trên Kiểm bánh
 
 ## v770
 - Trang Khách sỉ: quán mới đăng ký thử croissant Échiré

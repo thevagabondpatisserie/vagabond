@@ -400,6 +400,116 @@ def loi_giao(tra_truoc, con_lai, ds_phieu):
 	return ""
 
 
+# v770 (#704 đợt 2, anh Việt chọn 10/12/2026): một đơn hai mốc ngày ngay trên
+# phiếu đặt. Khách gửi Ngày muốn nhận; Sales chốt Ngày giao xác nhận sau khi
+# xem lịch Bếp. Khác ngày khách chọn thì khách đồng ý trong tài khoản rồi mới
+# tính là đã chốt. Trạng thái lịch tách khỏi trạng thái tiền (TRANG_THAI).
+LICH = (
+	("cho_xep", "Chờ xếp lịch"),
+	("cho_khach", "Chờ khách đồng ý"),
+	("da_chot", "Đã chốt"),
+)
+# Chữ trên trang khách cho từng trạng thái lịch (chữ #704).
+LICH_KHACH = {"cho_xep": "Chờ Sales xác nhận", "cho_khach": "Sales đề xuất ngày giao mới", "da_chot": "Đã chốt ngày giao"}
+
+
+def xet_lich(muon, xac_nhan, dong_y):
+	"""Trạng thái lịch giao của một đơn sỉ. THUẦN. Trả (mã, nhãn).
+
+	Đơn đặt trước v770 không có Ngày muốn nhận: coi như đã chốt theo ngày giao
+	sẵn có (không di trú đơn cũ, #704). Đã chốt khi Sales chốt đúng ngày khách
+	muốn, hoặc khi khách đã đồng ý ĐÚNG ngày Sales đang đề xuất: Sales dời lần
+	nữa thì lời đồng ý cũ không còn khớp, đơn tự về Chờ khách đồng ý."""
+	nhan = dict(LICH)
+	m, x, d = ngay_iso(muon), ngay_iso(xac_nhan), ngay_iso(dong_y)
+	if not m:
+		return ("da_chot", nhan["da_chot"])
+	if not x:
+		return ("cho_xep", nhan["cho_xep"])
+	if x == m or x == d:
+		return ("da_chot", nhan["da_chot"])
+	return ("cho_khach", nhan["cho_khach"])
+
+
+def ngay_dang_hen(muon, xac_nhan, ngay_giao_cu):
+	"""Ngày đang hẹn để xếp đơn lên lịch Bếp. THUẦN.
+	Đơn cũ: ngày giao trên phiếu đặt. Đơn mới: ngày Sales chốt hoặc đề xuất,
+	chưa có thì ngày khách muốn."""
+	if not ngay_iso(muon):
+		return ngay_iso(ngay_giao_cu)
+	return ngay_iso(xac_nhan) or ngay_iso(muon)
+
+
+def kiem_ngay_xep(ngay, hom_nay):
+	"""Ngày Sales chốt có hợp lệ không. THUẦN. Trả date hoặc ném ValueError.
+	Sales biết lịch Bếp nên được chốt sớm hơn mốc khách tự đặt (hôm nay + 3),
+	nhưng không chốt vào ngày đã qua hay quá xa."""
+	n, hn = ngay_iso(ngay), ngay_iso(hom_nay)
+	if not n:
+		raise ValueError("Chọn ngày giao.")
+	if n < hn:
+		raise ValueError("Ngày giao đã qua. Chọn từ hôm nay trở đi.")
+	if n > hn + timedelta(days=NGAY_DAT_TOI_DA):
+		raise ValueError("Ngày giao quá xa, tối đa %d ngày tới." % NGAY_DAT_TOI_DA)
+	return n
+
+
+def loi_dong_y_muon(ngay_xn, hom_nay):
+	"""Khách bấm đồng ý khi ngày Sales đề xuất đã qua thì không chốt. THUẦN.
+	Rỗng là đồng ý được (Codex #708: đề xuất 11/12, khách đồng ý 12/12)."""
+	n, hn = ngay_iso(ngay_xn), ngay_iso(hom_nay)
+	if n and hn and n < hn:
+		return "Ngày giao Sales đề xuất (%s) đã qua. Quý khách nhắn Zalo để Sales đề xuất ngày mới." % n.strftime("%d/%m/%Y")
+	return ""
+
+
+def tinh_vao_bep(lich, trang_thai):
+	"""Đơn này có được cộng vào số Bếp phải làm (và trừ vào Bán được) không. THUẦN.
+
+	Chỉ đơn đủ điều kiện: lịch đã chốt VÀ đúng điều kiện tiền của luồng cũ
+	(công nợ: ngay; trả trước: đã nhận đủ tiền, tức trạng thái Chờ giao). Đơn
+	đã giao đã có hoá đơn, số đó đã nằm ở Kênh khác của ngày giao nên không
+	cộng lần nữa; đơn huỷ thì không còn."""
+	return lich == "da_chot" and trang_thai == "cho_giao"
+
+
+def loi_giao_lich(lich):
+	"""Đơn chưa chốt lịch thì chưa giao. THUẦN. Rỗng là giao được."""
+	if lich == "cho_xep":
+		return "Đơn chưa chốt ngày giao. Bấm Chốt ngày giao trước."
+	if lich == "cho_khach":
+		return "Khách chưa đồng ý ngày giao mới. Chờ khách bấm đồng ý trong tài khoản."
+	return ""
+
+
+def nhom_bep(ds, ngay):
+	"""Nhóm Đơn sỉ theo ngày cho màn Kiểm bánh. THUẦN.
+
+	`ds`: đơn sỉ đã bỏ tiền (mỗi đơn có lich, trang_thai, ngay_hen, dong).
+	Trả {cho_xep: [...], da_chot: [...], tong: [{ma, ten, anh, sl}]}:
+	  - cho_xep: đơn chưa chốt (Chờ xếp lịch, Chờ khách đồng ý) hẹn ngày này,
+	    để Bếp cân đối, KHÔNG cộng;
+	  - da_chot: đơn đã chốt giao ngày này, mỗi đơn có cờ `tinh` (đủ điều kiện);
+	  - tong: tổng theo món của đơn `tinh`, là số đã trừ vào Bán được.
+	Đơn đã huỷ không hiện."""
+	n = ngay_iso(ngay)
+	cho, chot, tong = [], [], {}
+	for r in ds or []:
+		if r.get("trang_thai") == "da_huy" or ngay_iso(r.get("ngay_hen")) != n:
+			continue
+		if r.get("lich") != "da_chot":
+			cho.append(r)
+			continue
+		tinh = tinh_vao_bep(r.get("lich"), r.get("trang_thai"))
+		chot.append(dict(r, tinh=1 if tinh else 0))
+		if not tinh:
+			continue
+		for d in r.get("dong") or []:
+			x = tong.setdefault(d.get("ma"), {"ma": d.get("ma"), "ten": d.get("ten") or d.get("ma"), "anh": d.get("anh") or "", "sl": 0})
+			x["sl"] += so_tien(d.get("sl"))
+	return {"cho_xep": cho, "da_chot": chot, "tong": sorted(tong.values(), key=lambda x: str(x["ten"]))}
+
+
 def la_hoa_don_si_web(pt, ma_don_hd, ds_so, ma_cua_so):
 	"""Hoá đơn ngày giao của ĐÚNG một đơn sỉ web. THUẦN.
 
@@ -461,8 +571,13 @@ def tin_don(don, loai):
 	dau = {"moi_no": "ĐƠN SỈ WEB MỚI, TRẢ CUỐI KỲ", "moi_tt": "ĐƠN SỈ WEB MỚI, CHỜ CHUYỂN KHOẢN",
 		"da_tt": "ĐƠN SỈ WEB ĐÃ NHẬN TIỀN", "bep": "ĐƠN SỈ WEB CẦN LÀM"}[loai]
 	dong = [dau, "Mã đơn: %s" % don.get("ma", ""), "Khách: %s" % don.get("khach", "")]
-	if ngay:
-		dong.append("Ngày giao: %s" % ngay.strftime("%d/%m/%Y"))
+	# v770: ngày trong dữ liệu đơn là ngày KHÁCH MUỐN NHẬN; Sales chốt ngày giao
+	# trên màn Đơn sỉ web sau khi xem lịch Bếp. Đã chốt thì bên gọi truyền ngay_giao.
+	giao = ngay_iso(don.get("ngay_giao"))
+	if giao:
+		dong.append("Ngày giao: %s" % giao.strftime("%d/%m/%Y"))
+	elif ngay:
+		dong.append("Ngày khách muốn nhận: %s (chờ Sales chốt ngày giao)" % ngay.strftime("%d/%m/%Y"))
 	for d in (don.get("dong") or [])[:30]:
 		dong.append("%s x %s" % (d.get("ten") or d.get("ma"), int(so_tien(d.get("sl")))))
 	if len(don.get("dong") or []) > 30:
@@ -500,6 +615,16 @@ TRUONG_MOI = {
 		# phiếu đặt không phải đơn sỉ web không đụng nhau.
 		{"fieldname": "vgb_si_lan", "label": "Mã lần gửi đơn sỉ", "fieldtype": "Data", "insert_after": "vgb_si_du_lieu",
 			"read_only": 1, "hidden": 1, "no_copy": 1, "unique": 1},
+		# v770 (#704 đợt 2): hai mốc ngày trên cùng phiếu đặt. Ngày giao trên
+		# dòng hàng (delivery_date) theo ngày đang hẹn, đổi khi lịch đã chốt.
+		{"fieldname": "vgb_si_ngay_muon", "label": "Ngày muốn nhận (khách sỉ)", "fieldtype": "Date",
+			"insert_after": "vgb_si_lan", "read_only": 1, "no_copy": 1,
+			"description": "Ngày khách chọn khi đặt trên web. Giữ nguyên để tra lại."},
+		{"fieldname": "vgb_si_ngay_xn", "label": "Ngày giao xác nhận", "fieldtype": "Date",
+			"insert_after": "vgb_si_ngay_muon", "read_only": 1, "no_copy": 1,
+			"description": "Sales chốt ở màn Đơn sỉ web sau khi xem lịch Bếp. Khác ngày khách muốn thì chờ khách đồng ý."},
+		{"fieldname": "vgb_si_ngay_dong_y", "label": "Ngày khách đã đồng ý", "fieldtype": "Date",
+			"insert_after": "vgb_si_ngay_xn", "read_only": 1, "hidden": 1, "no_copy": 1},
 	],
 }
 
@@ -866,6 +991,7 @@ def _lap_don(kh, don, lan):
 		so.vgb_si_ma = _ma_moi()
 		so.vgb_si_tt = tt
 		so.vgb_si_lan = lan
+		so.vgb_si_ngay_muon = don["ngay"]
 		so.vgb_si_du_lieu = json.dumps(dict(don, ma=so.vgb_si_ma, khach=kh.customer_name or kh.name), ensure_ascii=False)
 		for d in don["dong"]:
 			dong = {"item_code": d["ma"], "qty": d["sl"], "rate": d["gia"], "price_list_rate": d["gia"],
@@ -1329,6 +1455,11 @@ def bo_gia(khach, ma):
 
 def _bao_tt_dau(so_name, ma):
 	don = json.loads(frappe.db.get_value(SO, so_name, "vgb_si_du_lieu") or "{}")
+	# v770: lịch đã chốt thì tin ghi Ngày giao, chưa chốt ghi ngày khách muốn.
+	r = frappe.db.get_value(SO, so_name, ["vgb_si_ngay_muon", "vgb_si_ngay_xn", "vgb_si_ngay_dong_y", "delivery_date"],
+		as_dict=True)
+	if isinstance(r, dict) and xet_lich(r.get("vgb_si_ngay_muon"), r.get("vgb_si_ngay_xn"), r.get("vgb_si_ngay_dong_y"))[0] == "da_chot":
+		don["ngay_giao"] = str(ngay_dang_hen(r.get("vgb_si_ngay_muon"), r.get("vgb_si_ngay_xn"), r.get("delivery_date")) or "")
 	_bao_da_tt(don, so_name)
 
 
@@ -1387,7 +1518,8 @@ def tom_tat(so_name, khoa=False):
 
 	so = frappe.db.get_value(SO, so_name, ["name", "docstatus", "customer", "customer_name", "delivery_date",
 		"transaction_date", "grand_total", "rounded_total", "net_total", "total_taxes_and_charges", "vgb_si_ma",
-		"vgb_si_tt", "vgb_si_du_lieu", "creation"], as_dict=True, for_update=khoa)
+		"vgb_si_tt", "vgb_si_du_lieu", "creation", "vgb_si_ngay_muon", "vgb_si_ngay_xn", "vgb_si_ngay_dong_y"],
+		as_dict=True, for_update=khoa)
 	tong = flt(so.rounded_total) or flt(so.grand_total)
 	tra_truoc = so.vgb_si_tt == PT_TRA_TRUOC
 	cac_phieu = ds_phieu(so_name, khoa) if tra_truoc else []
@@ -1395,7 +1527,13 @@ def tom_tat(so_name, khoa=False):
 	ma, nhan = xet_trang_thai(tra_truoc, tong, cac_phieu, bool(hd and int(hd.docstatus) == 1), int(so.docstatus) == 2)
 	don = json.loads(so.vgb_si_du_lieu or "{}")
 	dong = _hang_don(so_name, khoa)
+	lich, lich_nhan = xet_lich(so.vgb_si_ngay_muon, so.vgb_si_ngay_xn, so.vgb_si_ngay_dong_y)
+	hen = ngay_dang_hen(so.vgb_si_ngay_muon, so.vgb_si_ngay_xn, so.delivery_date)
 	return {
+		# v770: lịch giao tách khỏi trạng thái tiền.
+		"lich": lich, "lich_nhan": lich_nhan, "lich_khach": LICH_KHACH[lich],
+		"ngay_muon": str(so.vgb_si_ngay_muon or ""), "ngay_xn": str(so.vgb_si_ngay_xn or ""),
+		"ngay_hen": str(hen or ""), "tinh_bep": 1 if tinh_vao_bep(lich, ma) else 0,
 		"name": so.name, "ma": so.vgb_si_ma, "trang_thai": ma, "nhan": nhan, "khach": so.customer_name or so.customer,
 		"ma_khach": so.customer, "ngay": str(so.delivery_date or ""), "dat_luc": str(so.creation or "")[:16],
 		"tra_truoc": 1 if tra_truoc else 0, "cach_tra": so.vgb_si_tt or "",
@@ -1470,7 +1608,9 @@ def xem_don(name):
 
 	t["kho"] = [{"ma": k.name, "ten": k.warehouse_name or k.name} for k in xuat_kho._kho_that(_cong_ty())]
 	t["la_ke_toan"] = 1 if _la_ke_toan() else 0
-	t["loi_giao"] = loi_giao(t["tra_truoc"], t["con_lai"], t["phieu"]) if t["trang_thai"] in ("cho_tt", "cho_giao") else ""
+	t["loi_giao"] = (loi_giao_lich(t.get("lich")) or loi_giao(t["tra_truoc"], t["con_lai"], t["phieu"])) \
+		if t["trang_thai"] in ("cho_tt", "cho_giao") else ""
+	t["xep_duoc"] = 1 if (t["trang_thai"] in ("cho_tt", "cho_giao") and set(QUYEN_SALES_SI) & _vai()) else 0
 	return t
 
 
@@ -1543,7 +1683,7 @@ def giao_hang(name, kho, nguoi_nhan=""):
 		frappe.throw("Đơn %s đã giao, hoá đơn %s." % (t["ma"], t["hoa_don"]))
 	if t["trang_thai"] == "da_huy":
 		frappe.throw("Đơn %s đã huỷ." % t["ma"])
-	loi = loi_giao(t["tra_truoc"], t["con_lai"], t["phieu"])
+	loi = loi_giao_lich(t.get("lich")) or loi_giao(t["tra_truoc"], t["con_lai"], t["phieu"])
 	if loi:
 		frappe.throw(loi)
 	if _phieu_giao_cua(name, khoa=True):
@@ -1639,6 +1779,116 @@ def huy_don(name, ly_do=""):
 		so.cancel()
 	frappe.db.commit()
 	return {"ok": 1, "don": tom_tat(name)}
+
+
+# ------------------------------------------------- v770: lịch giao hai mốc
+
+def _doi_ngay_giao(name, ngay):
+	"""Ngày giao trên phiếu đặt và mọi dòng hàng theo ngày đã chốt. Ô
+	delivery_date cho sửa sau ghi sổ; ghi thẳng vì phiếu đã khoá ở bên gọi."""
+	frappe.db.sql("update `tabSales Order Item` set delivery_date=%s where parent=%s and parenttype='Sales Order'",
+		(str(ngay), name))
+	frappe.db.set_value(SO, name, "delivery_date", str(ngay), update_modified=False)
+
+
+def _do_lai_giu_cho(*cac_ngay):
+	"""Đo lại cột Giữ chỗ của Kiểm bánh cho các ngày bị đổi. Hỏng thì nhịp 5
+	phút đo lại, không chặn thao tác của Sales hay khách."""
+	from vagabond import kiem_banh
+
+	for n in sorted({str(x) for x in cac_ngay if x}):
+		try:
+			kiem_banh.cap_nhat_giu_cho(n)
+		except Exception:
+			frappe.log_error(frappe.get_traceback(), "banh_si: đo lại giữ chỗ ngày %s" % n)
+
+
+@frappe.whitelist(methods=["POST"])
+def xep_lich(name, ngay):
+	"""Sales chốt Ngày giao xác nhận. Trùng ngày khách muốn: đã chốt ngay. Khác:
+	đơn chờ khách đồng ý trong tài khoản, ngày giao trên phiếu chưa đổi."""
+	_kiem_quyen_sales()
+	_khoa_don(name)
+	t = tom_tat(name, khoa=True)
+	if t["trang_thai"] not in ("cho_tt", "cho_giao"):
+		frappe.throw("Đơn %s đã %s, không xếp lịch được." % (t["ma"], t["nhan"].lower()))
+	if not t["ngay_muon"]:
+		frappe.throw("Đơn %s đặt trước khi có lịch hai mốc, ngày giao giữ như cũ." % t["ma"])
+	try:
+		n = kiem_ngay_xep(ngay, _hom_nay())
+	except ValueError as e:
+		frappe.throw(str(e))
+	cu = t["ngay_hen"]
+	frappe.db.set_value(SO, name, "vgb_si_ngay_xn", str(n), update_modified=True)
+	lich = xet_lich(t["ngay_muon"], n, frappe.db.get_value(SO, name, "vgb_si_ngay_dong_y"))[0]
+	if lich == "da_chot":
+		_doi_ngay_giao(name, n)
+	frappe.get_doc(SO, name).add_comment("Comment", "Sales %s ngày giao %s (khách muốn %s)." % (
+		"chốt" if lich == "da_chot" else "đề xuất", n.strftime("%d/%m/%Y"), ngay_iso(t["ngay_muon"]).strftime("%d/%m/%Y")))
+	_do_lai_giu_cho(cu, n)
+	frappe.db.commit()
+	return {"ok": 1, "don": tom_tat(name)}
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=20, seconds=600)
+def dong_y_lich(ma, ngay):
+	"""Khách đồng ý ngày giao Sales đề xuất. Chỉ đơn CỦA khách phiên này, và chỉ
+	đúng ngày khách đang thấy: Sales vừa dời lần nữa thì khách phải xem lại."""
+	_khong_cache()
+	kh, ly = _khach_phien()
+	if not kh or not (isinstance(ma, str) and RE_MA.fullmatch(ma)):
+		frappe.throw("Không tìm thấy đơn.")
+	ten = frappe.db.get_value(SO, {"vgb_si_ma": ma, "customer": kh.name, "docstatus": 1}, "name")
+	if not ten:
+		frappe.throw("Không tìm thấy đơn.")
+	_khoa_don(ten)
+	t = tom_tat(ten, khoa=True)
+	if t["lich"] == "da_chot":
+		return {"ok": 1, "don": t}
+	if t["lich"] != "cho_khach" or t["trang_thai"] not in ("cho_tt", "cho_giao"):
+		frappe.throw("Đơn này chưa có ngày giao mới để đồng ý.")
+	if ngay_iso(ngay) != ngay_iso(t["ngay_xn"]):
+		frappe.throw("Sales vừa đổi ngày đề xuất. Tải lại trang để xem ngày mới.")
+	loi = loi_dong_y_muon(t["ngay_xn"], _hom_nay())
+	if loi:
+		frappe.throw(loi)
+	frappe.db.set_value(SO, ten, "vgb_si_ngay_dong_y", t["ngay_xn"], update_modified=True)
+	_doi_ngay_giao(ten, t["ngay_xn"])
+	frappe.get_doc(SO, ten).add_comment("Comment", "Khách đồng ý ngày giao %s." % ngay_iso(t["ngay_xn"]).strftime("%d/%m/%Y"))
+	_do_lai_giu_cho(t["ngay_muon"], t["ngay_xn"])
+	frappe.db.commit()
+	return {"ok": 1, "don": tom_tat(ten)}
+
+
+def _an_cho_bep(t):
+	"""Đơn sỉ cho màn Kiểm bánh: mã đơn, tên quán, món, số, ngày. Không tiền,
+	không giá, không số điện thoại (#704)."""
+	return {k: t.get(k) for k in ("name", "ma", "khach", "trang_thai", "nhan", "lich", "lich_nhan", "ngay_muon",
+		"ngay_xn", "ngay_hen", "ghi_chu")} | {"dong": [{"ma": d["ma"], "ten": d["ten"], "sl": d["sl"], "anh": d["anh"]}
+		for d in t.get("dong") or []]}
+
+
+def don_mo_si():
+	"""Tên mọi đơn sỉ web còn mở (chưa giao xong, chưa huỷ, chưa đóng). Không cắt
+	số: đơn cũ chưa xếp được lịch không được chặn đơn mới (sổ mẫu lỗi loại 2)."""
+	return frappe.get_all(SO, filters={"vgb_si_ma": ["is", "set"], "docstatus": 1,
+		"status": ["not in", ["Closed", "Cancelled", "Completed"]], "per_billed": ["<", 100]},
+		pluck="name", limit_page_length=0)
+
+
+def don_bep(ngay):
+	"""Nhóm Đơn sỉ theo ngày cho màn Kiểm bánh (đã bỏ tiền)."""
+	return nhom_bep([_an_cho_bep(tom_tat(t)) for t in don_mo_si()], ngay)
+
+
+def don_khong_tinh(ds_ten):
+	"""Trong các phiếu đặt `ds_ten`, những đơn sỉ web CHƯA đủ điều kiện cộng vào
+	Bếp (chưa chốt lịch, trả trước chưa nhận đủ tiền). dat_banh bỏ các đơn này
+	khỏi cột Giữ chỗ của Kiểm bánh. Một nguồn: tinh_vao_bep."""
+	si = frappe.get_all(SO, filters={"name": ["in", list(ds_ten) or ["__"]], "vgb_si_ma": ["is", "set"]},
+		pluck="name", limit_page_length=0) if ds_ten else []
+	return {t for t in si if not tom_tat(t)["tinh_bep"]}
 
 
 def mien_so_nguon(doc):

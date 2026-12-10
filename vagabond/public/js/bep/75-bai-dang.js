@@ -769,6 +769,49 @@ function bdBangGd(bai) {
   if (bai.gd_dong_y_luc && bai.sua) return o('#ecfdf3', '#abefc6', '#067647', ['✓ Giám đốc đã đồng ý nội dung ' + h(bdLucChu(bai.gd_dong_y_luc)), 'Thêm ảnh, chọn giờ rồi bấm Duyệt để đăng.']);
   return '';
 }
+/* v773: người duyệt (giám đốc, Marketing duyệt) sửa bài người khác gửi duyệt. Dải này
+   hiện cho mọi người mở bài, cả khi bài đã duyệt, để người gửi biết bài đã được sửa. */
+function bdBangDaSua(bai) {
+  var s = bai.da_sua;
+  if (!s) return '';
+  return '<div class="card" data-bddasua="1" style="order:0;margin:0 0 12px;padding:12px 14px;background:#eff8ff;border:1px solid #b2ddff">' +
+    '<div style="font-size:14px;font-weight:800;color:#175cd3">✏️ ' + (s.gd ? 'Giám đốc' : 'Người duyệt') + ' đã sửa bài khi duyệt</div>' +
+    '<div style="font-size:14px;line-height:1.5;color:#344054;margin-top:4px">' + h(s.nguoi || '') + ' sửa ' + h(s.phan || 'bài') + (s.luc ? ' lúc ' + h(bdLucChu(s.luc)) : '') + '.</div>' +
+    (s.goc_truoc ? '<details style="margin-top:2px"><summary style="padding:12px 0;font-size:14px;font-weight:700;color:#0B7C93;cursor:pointer">Xem nội dung gốc lúc gửi duyệt</summary>' +
+      '<div style="white-space:pre-line;font-size:14px;line-height:1.5;color:#475467;background:#fff;border-radius:10px;padding:8px 10px">' + h(s.goc_truoc) + '</div></details>' : '') + '</div>';
+}
+/* v773: nội dung gốc sửa sau khi soạn chữ kênh: chọn chép xuống, AI soạn lại hay giữ.
+   Bảng Kiểm có lỗi đỏ tương ứng nên chưa chọn thì chưa duyệt được. */
+function bdKhoiLech(bai) {
+  var ds = bai.lech || [];
+  if (!ds.length || !bai.sua || bai.kieu === 'Story') return '';
+  var ten = ds.map(function (k) { return bdKenh(k).ten; }).join(', ');
+  var nut = function (attr, chinh, phu, dam) {
+    return '<button ' + attr + ' style="display:block;width:100%;min-height:52px;text-align:left;border:' + (dam ? '0' : '1px solid #e4e7ec') + ';border-radius:12px;background:' + (dam ? '#05323C' : '#fff') +
+      ';color:' + (dam ? '#fff' : '#101828') + ';font:inherit;padding:8px 12px;margin-top:8px;cursor:pointer"><b style="font-size:15px">' + chinh + '</b>' +
+      '<div style="font-size:13px;line-height:1.4;color:' + (dam ? '#d1f4fa' : '#667085') + '">' + phu + '</div></button>';
+  };
+  return '<div style="margin:8px 6px 4px;background:#fef3f2;border:1px solid #fecdca;border-radius:12px;padding:10px 12px">' +
+    '<div style="font-size:14px;font-weight:800;color:#b42318">Nội dung gốc đã sửa, chữ ' + h(ten) + ' vẫn theo bản cũ</div>' +
+    '<div style="font-size:13px;color:#344054;line-height:1.45;margin-top:2px">Chọn một cách cho chữ các kênh khớp nội dung mới. Chưa chọn thì chưa duyệt được.</div>' +
+    nut('data-bdgocchep="1"', '📋 Chép nội dung gốc xuống các kênh', 'Dùng nguyên văn nội dung gốc, giữ chân bài đã tích.', true) +
+    nut('data-bdgocai="1"', '✨ AI soạn lại theo nội dung mới', 'AI viết lại chữ riêng cho từng kênh.') +
+    nut('data-bdgocgiu="1"', 'Giữ chữ các kênh như hiện tại', 'Khi chữ các kênh đã đúng, chỉ ô gốc đổi.') + '</div>';
+}
+async function bdDongBoGoc(cach) {
+  if (!(await bdLuuChac())) return;
+  var ds = BD.bai.lech || [];
+  if (!ds.length) return toast('Chữ các kênh đã khớp nội dung gốc.');
+  if (cach === 'chep' && !(await confirmSheet('Chép nội dung gốc xuống các kênh?', 'Chữ ' + ds.map(function (k) { return bdKenh(k).ten; }).join(', ') +
+    ' sẽ được thay bằng nguyên văn nội dung gốc, kèm chân bài đã tích. Kênh chưa có chữ cũng nhận nội dung gốc.', 'Chép xuống'))) return;
+  busy(true);
+  var dl;
+  try { dl = await api(BD_P + 'dong_bo_goc', { ma: BD.bai.name, ban_luu: BD.ban, cach: cach }); }
+  catch (e) { busy(false); return bdLoi(e); }
+  busy(false);
+  toast(dl.xung_dot ? 'Bài vừa được sửa ở máy khác, đã nạp bản mới nhất. Xem lại rồi bấm lại.' : cach === 'chep' ? 'Đã chép nội dung gốc xuống các kênh.' : 'Đã giữ chữ các kênh.', 3500);
+  bdVeLai(dl);
+}
 /* v666: chân bài (CTA). Câu mẫu của chủ đề cộng câu bài đang dùng; tích là thêm vào cuối
    chữ mọi kênh, bỏ tích là gỡ. Máy chủ đổi chữ (một nguồn), màn vẽ lại bằng chữ trả về. */
 function bdCacCta(bai) {
@@ -866,7 +909,7 @@ async function scrBaiDangSoan(ma, dl) {
   var dongY = String(bai.y_chinh || '').split('\n').reduce(function (a, d) { return a + Math.max(1, Math.ceil(d.length / 60)); }, 0);
   /* Cột trái: ảnh, thuộc tính, nội dung gốc, kiểm. Cột phải: xem trước. Mỗi khối có
      order để điện thoại (một cột) giữ thứ tự cũ: xem trước đứng trước bảng Kiểm. */
-  var trai = bdBangGd(bai) + '<div style="order:1">' + bdKhayAnh(bai) + '</div>' +
+  var trai = bdBangDaSua(bai) + bdBangGd(bai) + '<div style="order:1">' + bdKhayAnh(bai) + '</div>' +
     '<div class="card" style="order:2;padding:0 14px;margin-top:12px">' +
     '<div style="display:flex;align-items:center;gap:10px;min-height:50px"><span style="flex:0 0 22px;font-size:17px">🏷️</span><span style="flex:0 0 86px;font-size:14px;color:#667085">Trạng thái</span>' +
     '<span style="font-size:13px;font-weight:800;color:' + tt.mau + ';background:' + tt.nen + ';border-radius:999px;padding:5px 10px">' + h(tt.ten) + '</span>' +
@@ -886,6 +929,7 @@ async function scrBaiDangSoan(ma, dl) {
     (khoa ? '<div style="order:3">' + bdViecDangTay(bai) + '</div>' : '') +
     (!khoa && !story ? '<div style="order:4"><div style="font-size:13px;font-weight:800;color:#667085;margin:14px 2px 6px">NỘI DUNG GỐC</div>' +
       '<div class="card" style="padding:4px 4px 8px"><textarea id="bdY" rows="' + Math.min(14, Math.max(3, dongY + 1)) + '" placeholder="Gõ hoặc dán nội dung: món, dịp, câu chuyện, ưu đãi nếu có. AI viết chữ từng kênh theo đúng nội dung này." style="display:block;width:100%;box-sizing:border-box;border:0;padding:8px 10px;font:inherit;font-size:15px;line-height:1.5;resize:vertical">' + h(bai.y_chinh || '') + '</textarea>' +
+      '<div id="bdLechO">' + bdKhoiLech(bai) + '</div>' +
       '<div style="border-top:1px solid #f2f4f7;margin:4px 6px 0;padding-top:6px"><div style="font-size:13px;font-weight:700;color:#667085;padding:0 4px">Muốn AI viết thế nào (không bắt buộc)</div>' +
       '<textarea id="bdYc" rows="2" placeholder="Ví dụ: giọng khoa học, kể nguồn gốc Ruby Chocolate; Facebook dài, Threads một câu." style="display:block;width:100%;box-sizing:border-box;border:0;padding:6px 4px;font:inherit;font-size:15px;line-height:1.5;resize:vertical">' + h(bai.yeu_cau_ai || '') + '</textarea></div>' +
       '<button class="btn' + (Object.keys(bai.ban || {}).some(function (k) { return (bai.ban[k] || {}).chu; }) ? ' gh' : '') + '" data-bdsoan="1" style="margin:0 6px;width:calc(100% - 12px);min-height:44px;font-size:15px">✨ AI soạn chữ cho ' + chon.length + ' kênh</button>' +
@@ -936,7 +980,9 @@ async function scrBaiDangSoan(ma, dl) {
     if (e.target.closest('[data-bdkieu]')) return bdSheetKieu();
     if (e.target.closest('[data-bdgio]')) return bdSheetGio();
     if (e.target.closest('[data-bdchonkenh]')) return bdSheetKenh();
-    if (e.target.closest('[data-bdsoan]')) return bdMotLan(function () { return bdSoanAi(''); });
+    if (e.target.closest('[data-bdsoan]') || e.target.closest('[data-bdgocai]')) return bdMotLan(function () { return bdSoanAi(''); });
+    if (e.target.closest('[data-bdgocchep]')) return bdMotLan(function () { return bdDongBoGoc('chep'); });
+    if (e.target.closest('[data-bdgocgiu]')) return bdMotLan(function () { return bdDongBoGoc('giu'); });
     if ((t = e.target.closest('[data-bdsuaai]'))) return bdSheetSuaAi(t.getAttribute('data-bdsuaai'));
     if (e.target.closest('[data-bdgiong]')) return bdMotLan(function () { return bdSheetGiong(); });
     if ((t = e.target.closest('[data-bdchep]'))) return bdChep(t.getAttribute('data-bdchep'));
@@ -1217,6 +1263,7 @@ function bdLuuNgay(veLai) {
     if (veLai) { bdVeLai(dl); return; }
     var o = document.getElementById('bdLuuChu'); if (o) o.textContent = 'Đã tự lưu ' + (dl.bai.luu_luc || '');
     var k = document.getElementById('bdKiemO'); if (k) k.innerHTML = bdBangKiem(dl.bai.kiem);
+    var lo = document.getElementById('bdLechO'); if (lo) lo.innerHTML = bdKhoiLech(dl.bai);
     var d = document.getElementById('bdDay'); if (d) d.innerHTML = bdNutDay(dl.bai, dl.duyet);
   });
   return BD.chuoi;
@@ -1606,6 +1653,7 @@ function bdSuaTheoKiem(viec) {
   if (viec === 'anh') return bdChonAnh();
   if (viec === 'kenh') return bdSheetKenh();
   if (viec === 'gio') return bdSheetGio();
+  if (viec === 'goc') { var lo = document.getElementById('bdLechO'); if (lo) lo.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   if (viec.indexOf('chu:') === 0) {
     var k = viec.slice(4), the = document.querySelector('[data-bdthe="' + k + '"]');
     if (the) { the.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); var o = the.querySelector('textarea'); if (o) setTimeout(function () { o.focus(); }, 300); }

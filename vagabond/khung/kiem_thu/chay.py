@@ -256,6 +256,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_thiet_ke_rieng_630,
 	thu_banh_si_630,
 	thu_banh_si_thu_769,
+	thu_si_lich_770,
 	thu_codex_531,
 	thu_dau_trang_636,
 	thu_zalo_oa_638,
@@ -311,6 +312,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bai_dang_672,
 	# v755 ảnh đầu bài lên kênh bị mờ: chặn ảnh hẹp theo từng kênh, gửi nguyên tệp JPEG.
 	thu_anh_mo_755,
+	# v773 người duyệt sửa nội dung gốc: chữ kênh lệch chặn duyệt, Chép xuống, báo người gửi.
+	thu_bai_dang_773,
 	# v774 AI soạn chữ bài đăng: kiến thức cùng món, bài mẫu theo bậc, sửa theo góp ý, giọng văn Marketing sửa.
 	thu_ai_bai_dang_774,
 	# v672 Google: tệp Merchant và trang từng bánh, kênh Google Posts.

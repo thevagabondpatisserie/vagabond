@@ -514,6 +514,24 @@ Marketing vẫn tự duyệt được. Khi muốn giám đốc xem trước, b�
 **Lưu ý**
 - Marketing tự duyệt bài đang chờ giám đốc thì bài thôi chờ, không có tin báo.
 
+## Giám đốc sửa nội dung gốc bài đăng: chép xuống các kênh và báo người gửi
+Từ khoá: sửa nội dung gốc, chữ các kênh cũ, chép xuống các kênh, giữ chữ các kênh, giám đốc đã sửa bài
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, Marketing | Bài đăng, ô Nội dung gốc | [[📋 Chép nội dung gốc xuống các kênh]] |
+
+Chữ các kênh soạn theo ô Nội dung gốc. Sửa ô gốc sau đó thì chữ kênh còn bản cũ, hệ thống chặn Duyệt tới khi chọn cách cho khớp.
+
+**Các bước**
+1. Sửa ô Nội dung gốc: dưới ô hiện khối đỏ ghi kênh nào còn chữ cũ.
+2. Chọn [[📋 Chép nội dung gốc xuống các kênh]] (nguyên văn, giữ chân bài), [[✨ AI soạn lại theo nội dung mới]], hoặc [[Giữ chữ các kênh như hiện tại]].
+3. Hết lỗi đỏ thì bấm Duyệt.
+
+**Người gửi bài thấy gì**
+- Đầu bài có dải "✏️ Giám đốc đã sửa bài khi duyệt": ai sửa, phần nào, lúc nào; chạm "Xem nội dung gốc lúc gửi duyệt" để so. Dải còn sau khi duyệt, mất khi gửi duyệt lượt mới.
+- Tin Zalo nhóm Marketing về kết quả giám đốc duyệt có thêm dòng "Giám đốc đã sửa ...".
+
 ## Dải chip trạng thái đầu màn Bài đăng
 Từ khoá: chưa hẹn giờ, chờ duyệt, chờ đăng tay, đã hẹn giờ, đã đăng, nháp, lọc bài, đếm bài
 

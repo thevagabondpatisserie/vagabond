@@ -4766,15 +4766,55 @@
     "nhom": "banh_si",
     "mac_dinh": "Khách sỉ, chuyển khoản trước khi giao"
   },
-  "bsi_ngay_giao": {
-    "ten": "Bánh sỉ: Ngày giao",
-    "nhom": "banh_si",
-    "mac_dinh": "Ngày giao"
-  },
   "bsi_ngay_khac": {
     "ten": "Bánh sỉ: Ngày khác",
     "nhom": "banh_si",
     "mac_dinh": "Ngày khác"
+  },
+  "bsi770_ngay_muon": {
+    "ten": "Bánh sỉ: nhãn Ngày muốn nhận (đặt hàng)",
+    "nhom": "banh_si",
+    "mac_dinh": "Ngày muốn nhận"
+  },
+  "bsi770_ngay_note": {
+    "ten": "Bánh sỉ: ghi chú Sales xác nhận ngày giao",
+    "nhom": "banh_si",
+    "mac_dinh": "Sales xem lịch Bếp rồi xác nhận ngày giao. Quý khách theo dõi trong Tài khoản."
+  },
+  "bsi770_dat_don": {
+    "ten": "Bánh sỉ: nút gửi đơn kèm ngày muốn nhận",
+    "nhom": "banh_si",
+    "mac_dinh": "Gửi đơn, muốn nhận {ngay}"
+  },
+  "bsi770_muon_ngay": {
+    "ten": "Bánh sỉ: dòng Muốn nhận trên màn đã gửi đơn",
+    "nhom": "banh_si",
+    "mac_dinh": "Muốn nhận {ngay}"
+  },
+  "bsi770_de_xuat": {
+    "ten": "Bánh sỉ: tiêu đề Sales đề xuất ngày giao mới",
+    "nhom": "banh_si",
+    "mac_dinh": "Sales đề xuất ngày giao mới"
+  },
+  "bsi770_de_xuat_dong": {
+    "ten": "Bánh sỉ: dòng đơn có ngày giao đề xuất",
+    "nhom": "banh_si",
+    "mac_dinh": "Quý khách muốn nhận {muon}. Sales đề xuất giao {ngay}."
+  },
+  "bsi770_dong_y": {
+    "ten": "Bánh sỉ: nút đồng ý ngày giao mới",
+    "nhom": "banh_si",
+    "mac_dinh": "Đồng ý giao {ngay}"
+  },
+  "bsi770_dong_y_loi": {
+    "ten": "Bánh sỉ: lỗi khi đồng ý ngày giao",
+    "nhom": "banh_si",
+    "mac_dinh": "Chưa lưu được. Tải lại trang rồi thử lại."
+  },
+  "bsi770_dong_y_note": {
+    "ten": "Bánh sỉ: ghi chú ngày đề xuất chưa hợp",
+    "nhom": "banh_si",
+    "mac_dinh": "Ngày này chưa hợp, nhắn Zalo cho chúng tôi để đổi."
   },
   "bsi_ngay_note": {
     "ten": "Bánh sỉ: Giao sớm nhất sau {so} ngày kể từ ngày đặt.",
@@ -4811,11 +4851,6 @@
     "nhom": "banh_si",
     "mac_dinh": "{so} cái, {mon} món"
   },
-  "bsi_giao": {
-    "ten": "Bánh sỉ: Giao theo ngày đã chọn",
-    "nhom": "banh_si",
-    "mac_dinh": "Giao theo ngày đã chọn"
-  },
   "bsi_tong_tam": {
     "ten": "Bánh sỉ: Tạm tính (đã gồm VAT)",
     "nhom": "banh_si",
@@ -4835,11 +4870,6 @@
     "ten": "Bánh sỉ: Chuyển khoản qua QR sau khi đặt",
     "nhom": "banh_si",
     "mac_dinh": "Chuyển khoản qua QR sau khi đặt"
-  },
-  "bsi_dat_don": {
-    "ten": "Bánh sỉ: Đặt đơn giao {ngay}",
-    "nhom": "banh_si",
-    "mac_dinh": "Đặt đơn giao {ngay}"
   },
   "bsi_vat_note": {
     "ten": "Bánh sỉ: Giá đã gồm VAT. Hoá đơn VAT tách thuế theo từng món, xuất theo mã số thuế của quán.",
@@ -4880,11 +4910,6 @@
     "ten": "Bánh sỉ: Mã đơn {ma}",
     "nhom": "banh_si",
     "mac_dinh": "Mã đơn {ma}"
-  },
-  "bsi_giao_ngay": {
-    "ten": "Bánh sỉ: Giao {ngay}",
-    "nhom": "banh_si",
-    "mac_dinh": "Giao {ngay}"
   },
   "bsi_cho_tt": {
     "ten": "Bánh sỉ: Đơn đã nhận. Chuyển khoản theo mã QR để giữ đơn, trang tự cập nhật khi tiền về.",
