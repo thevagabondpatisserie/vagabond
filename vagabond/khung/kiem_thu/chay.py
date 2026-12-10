@@ -247,6 +247,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v764 Gửi món dạng thẻ có ảnh, hai nút Xem và đặt trên web, Đặt qua tin nhắn (anh Việt duyệt 09/12/2026).
 	thu_gui_mon_766,
 	thu_dem_nhom_769,
+	# v772 WhatsApp dự phòng cho tin xác nhận đơn web và tin chăm sóc (anh Việt chọn 10/12/2026).
+	thu_wa_du_phong_772,
 	thu_tang_qua_v714,
 	thu_tim_cai_dat_721,
 	thu_diem_ban_631,

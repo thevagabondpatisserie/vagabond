@@ -2013,6 +2013,25 @@ Trước đây: số không có Zalo không nhận được mã. Từ nay: máy 
 **Lưu ý**
 - Tin ưu đãi cũng rơi sang WhatsApp, chỉ với khách đã đồng ý nhận tin. Khách bấm Ngừng nhận ưu đãi trên WhatsApp thì máy tự gỡ đồng ý.
 
+## Tin tự động: Zalo không gửi được thì gửi WhatsApp
+Từ khoá: tin xác nhận đơn, khách không có Zalo, WhatsApp, cảm ơn báo điểm, hoàn điểm, báo điểm, nhắc điểm, tin dự phòng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Khách; Sales; Marketing | Tin của khách; Desk Vagabond Don Web; màn Tin Zalo tự động | Không có nút: máy tự gửi |
+
+**Trước đây:** khách không dùng Zalo không nhận được tin xác nhận đơn web và các tin chăm sóc.
+**Từ nay:** máy vẫn gửi Zalo trước. Zalo báo không gửi được cho riêng khách đó (không có Zalo, chặn tin) thì máy gửi tin WhatsApp cùng nội dung, khách không phải chọn:
+- Tin xác nhận đơn web, có nút Xem trạng thái đơn hàng mở đúng biên nhận.
+- Cảm ơn khi khách nhận đơn, báo điểm; Báo đã hoàn điểm; Báo điểm Club đang có; Nhắc điểm sắp hết hạn.
+- Tin ưu đãi có voucher giữ như cũ: chỉ gửi WhatsApp khi khách đã đồng ý nhận tin.
+
+**Lưu ý**
+- Zalo hỏng cả lượt (hết hạn mức, mất mạng, mẫu lệch) thì không gửi WhatsApp, tin chờ lượt sau.
+- Dòng đã gửi qua WhatsApp ghi "Zalo không gửi được (...), đã gửi qua WhatsApp", phí Zalo 0.
+- Mẫu WhatsApp phải được Meta duyệt mới gửi được. Chưa duyệt thì dòng ghi Lỗi kèm câu của WhatsApp.
+- Mã xác thực không đổi: khách tự chọn Zalo hay WhatsApp.
+
 ## Khách sự kiện: danh sách khách và đánh dấu đã vào cửa
 Từ khoá: khách sự kiện, vé sự kiện, mã vé, đã vào cửa, danh sách khách tiệc, soát vé
 
