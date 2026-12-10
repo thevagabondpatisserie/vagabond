@@ -260,6 +260,7 @@ var KB_LOC = (function () {
 		document.getElementById("kb-luoi").innerHTML = '<div class="kb-trong">Đang tải ngày ' + fmtVN(iso) + "...</div>";
 		/* Ngày đã qua chỉ đọc bảng (máy chủ cũng chặn kéo Pancake cho ngày cũ). */
 		API(daQua(iso) ? "bang" : "dong_bo", { ngay: iso }).then(nhan).catch(function () { taiLai(true); });
+		taiSi(true);
 	}
 	function daQua(iso) { return iso < homNay(); }
 	/* Codex #569: bảng ngày đã qua chỉ để tra soát. Mọi chỗ ghi (ô sửa, Refill,
@@ -295,6 +296,61 @@ var KB_LOC = (function () {
 		document.getElementById("kb-dongbo").style.display = qua ? "none" : "";
 		document.getElementById("kb-them").style.display = qua ? "none" : "";
 		ve();
+		taiSi(false);
+	}
+
+	/* v770 (#704 đợt 2): nhóm Đơn sỉ theo ngày. Chờ xếp lịch để Bếp cân đối, không cộng;
+	   Đã chốt theo ngày giao, chỉ đơn đủ điều kiện mới cộng vào số phải làm (máy chủ quyết
+	   cờ `tinh`). Không có giá, tiền, số điện thoại. Đọc lại tối đa một phút một lần. */
+	var SI_DL = null, SI_LUC = 0;
+	function taiSi(ep) {
+		if (!ep && Date.now() - SI_LUC < 60000) return;
+		SI_LUC = Date.now();
+		var ngay = NGAY_CHON;
+		var o = document.getElementById("kb-si");
+		if (ep && o) o.innerHTML = '<div class="kb-si-the"><div class="kb-si-kt">Đơn sỉ theo ngày</div><div class="kb-si-ghi">Đang tải đơn sỉ...</div></div>';
+		API("don_si", { ngay: ngay }).then(function (m) {
+			if (!m || m.ngay !== NGAY_CHON) return;
+			SI_DL = m; veSi();
+		}).catch(function (e) {
+			if (ngay !== NGAY_CHON || !o) return;
+			o.innerHTML = '<div class="kb-si-the"><div class="kb-si-kt">Đơn sỉ theo ngày</div><div class="kb-si-ghi">Chưa đọc được đơn sỉ: ' + chuSach(loiNguoiDoc(e.message)) + ' Bấm Đồng bộ để thử lại.</div></div>';
+		});
+	}
+	function siMon(d) {
+		return '<div class="kb-si-mon">' + (d.anh ? '<img src="' + chuSach(d.anh) + '" loading="lazy" alt="">' : "<i></i>")
+			+ "<span>" + chuSach(d.ten || d.ma) + "</span><b>" + (Number(d.sl) || 0) + "</b></div>";
+	}
+	function siDon(r, chip) {
+		var ngay = r.ngay_muon && r.lich !== "da_chot" ? "Khách muốn " + fmtNgan(r.ngay_muon) + (r.ngay_xn ? ", Sales đề xuất " + fmtNgan(r.ngay_xn) : "")
+			: "Giao " + fmtNgan(r.ngay_hen || "");
+		return '<div class="kb-si-don" data-kbsi="' + chuSach(r.ma) + '"><div class="kb-si-dau"><b>' + chuSach(r.ma) + '</b><span class="kh">'
+			+ chuSach(r.khach) + "</span>" + chip + "</div>"
+			+ '<div class="kb-si-ghi">' + chuSach(ngay) + (r.lich === "da_chot" ? " · Ngày làm: Chưa xếp lịch sản xuất" : "") + "</div>"
+			+ (r.dong || []).map(siMon).join("") + "</div>";
+	}
+	function veSi() {
+		var o = document.getElementById("kb-si"), m = SI_DL;
+		if (!o || !m) return;
+		var cho = m.cho_xep || [], chot = m.da_chot || [], tong = m.tong || [];
+		var h = '<div class="kb-si-the"><div class="kb-si-kt">Đơn sỉ theo ngày <em>' + fmtVN(m.ngay) + "</em></div>"
+			+ '<div class="kb-tts"><span class="kb-tt vang">Chờ xếp lịch ' + cho.length + '</span><span class="kb-tt xanh">Đã chốt ' + chot.length + "</span></div>";
+		if (!cho.length && !chot.length) {
+			o.innerHTML = h + '<div class="kb-si-ghi">Ngày này chưa có đơn sỉ web. Sales chốt ngày giao ở màn Đơn sỉ web thì đơn hiện ở đây.</div></div>';
+			return;
+		}
+		h += '<div class="kb-si-nhom">Đã chốt</div>';
+		if (tong.length) {
+			h += '<div class="kb-si-ghi">Số sỉ phải làm, đã trừ vào Bán được của bánh cùng mã:</div><div class="kb-si-tong">' + tong.map(siMon).join("") + "</div>";
+		}
+		h += chot.length ? chot.map(function (r) {
+			return siDon(r, r.tinh ? '<span class="kb-tt xanh">Đã cộng</span>' : '<span class="kb-tt xam">Chờ tiền về</span>');
+		}).join("") : '<div class="kb-si-ghi">Chưa có đơn sỉ nào chốt giao ngày này.</div>';
+		h += '<div class="kb-si-nhom">Chờ xếp lịch</div><div class="kb-si-ghi">Để Bếp cân đối, chưa cộng vào số phải làm.</div>';
+		h += cho.length ? cho.map(function (r) {
+			return siDon(r, '<span class="kb-tt vang">' + chuSach(r.lich_nhan) + "</span>");
+		}).join("") : '<div class="kb-si-ghi">Không có đơn sỉ nào đang chờ xếp lịch ngày này.</div>';
+		o.innerHTML = h + "</div>";
 	}
 
 	function taiLai() {

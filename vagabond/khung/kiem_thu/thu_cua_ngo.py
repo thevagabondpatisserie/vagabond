@@ -64,7 +64,10 @@ CUA_NGO = {
 	# Codex #531 f4: qr_don mở lại QR một đơn trả trước của chính khách phiên.
 	"banh_si.py": ["san_sang", "gui_ma", "xac_thuc", "thoat", "toi", "dat", "trang_thai_don", "qr_no", "qr_don", "dang_ky",
 		"ds_dang_ky", "tim_khach", "duyet", "tu_choi", "ds_khach", "luu_khach", "bang_gia", "tim_mon", "luu_gia",
-		"bo_gia", "ds_don", "xem_don", "kiem_tien_ve", "ghi_so_phieu", "giao_hang", "huy_don"],
+		"bo_gia", "ds_don", "xem_don", "kiem_tien_ve", "ghi_so_phieu", "giao_hang", "huy_don",
+		# v770: xep_lich (Sales chốt ngày giao, QUYEN_SALES_SI); dong_y_lich mở cho
+		# khách (trần lượt, chỉ đơn của khách phiên, đúng ngày đang đề xuất).
+		"xep_lich", "dong_y_lich"],
 	# v630 bánh thiết kế riêng: dat, tai_anh_mau, trang_thai_don, nho_tu_van mở
 	# cho khách vãng lai (có trần lượt, trang_thai_don cần khoá riêng của đơn);
 	# sáu hàm màn Đơn đặt trước chặn vai QUYEN_TKR ở máy chủ, ghi_so_phieu

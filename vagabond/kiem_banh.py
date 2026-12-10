@@ -1130,6 +1130,21 @@ def bang(ngay=None):
 	}
 
 
+@frappe.whitelist()
+def don_si(ngay=None):
+	"""v770 (#704 đợt 2): nhóm Đơn sỉ theo ngày dưới bảng Kiểm bánh.
+
+	Chờ xếp lịch để Bếp cân đối (không cộng); Đã chốt theo ngày giao, chỉ đơn
+	đủ điều kiện (banh_si.tinh_vao_bep) mới cộng vào số phải làm và trừ vào Bán
+	được qua cột Giữ chỗ. Không giá, không tiền, không số điện thoại."""
+	if frappe.session.user == "Guest":
+		frappe.throw("Đăng nhập để xem.", frappe.PermissionError)
+	from vagabond import banh_si
+
+	ngay = getdate(ngay) if ngay else getdate()
+	return dict(banh_si.don_bep(ngay), ngay=str(ngay))
+
+
 def _ten_nguoi_sx(ds):
 	"""{email: tên đầy đủ} cho dòng "ai sửa Bếp làm" (v653). Một câu đọc."""
 	if not ds:
