@@ -186,6 +186,8 @@ NHAN_DA_GO = frozenset((
     "ct630_thuong_hieu", "db630_goi",
     # v769 (#704) trang Khách sỉ cho quán mới: bỏ ô mã số thuế khỏi đăng ký, đổi nút gạt và dòng dưới chữ Khách sỉ.
     "bsi_dk_loi_mst", "bsi_dk_mst", "bsi_dk_mst_vd", "bsi_the_dk", "bsi_tieu_de_phu",
+    # v770 (#704 đợt 2): khách sỉ gửi Ngày muốn nhận, Sales chốt ngày giao.
+    "bsi_ngay_giao", "bsi_giao", "bsi_dat_don", "bsi_giao_ngay",
 ))
 
 

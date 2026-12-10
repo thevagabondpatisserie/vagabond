@@ -11,6 +11,8 @@
   4. Khách trả trước: dòng sao kê THẬT mang mã BSI, `khop_don` lập phiếu thu
      nháp chiếm dòng; giao khi còn nháp bị chặn; kế toán ghi sổ; giao hàng
      thì hoá đơn cấn ĐÚNG phiếu đó, không vơ khoản ứng trước khác của khách.
+  5. v770: đơn mới chờ Sales chốt ngày (`xep_lich`) mới giao được; đề xuất ngày
+     khác thì chờ khách đồng ý; chỉ đơn đủ điều kiện mới giữ chỗ Kiểm bánh.
 Chạy trong điểm lưu của nen.py, commit bị khoá, không gửi gì ra ngoài.
 """
 
@@ -71,6 +73,18 @@ def _lap(kh, ma, sl):
 	return so
 
 
+def _chot(so):
+	"""v770: Sales chốt đúng ngày khách muốn qua cửa xep_lich."""
+	return khong_nem("chốt ngày giao", lambda: bs.xep_lich(so.name, str(add_days(today(), 3))))
+
+
+def _dong_giu(so, ngay):
+	from vagabond import dat_banh
+
+	ten = {d.name for d in so.items}
+	return [d["name"] for d in dat_banh.dong_phieu_dat(ngay) if d["name"] in ten]
+
+
 @ca("v630 bánh sỉ công nợ: giá riêng một nguồn, phiếu đặt giá máy chủ, giao hàng trừ kho một lần, hoá đơn Công nợ hạn +15, hiện ở công nợ của khách")
 def _cong_no():
 	cty, ma, kho, kh = _nen(1, "Khách sỉ kiểm 630 công nợ")
@@ -85,6 +99,32 @@ def _cong_no():
 	dung("thuế đã gồm trong giá", all(t.included_in_print_rate for t in so.taxes))
 	la("chưa có bút toán", frappe.db.count("GL Entry", {"voucher_no": so.name}), 0)
 	la("trạng thái chờ giao", bs.tom_tat(so.name)["trang_thai"], "cho_giao")
+	# v770 (#704 đợt 2, Codex #708): đơn mới chờ Sales chốt ngày, chưa giao được, chưa giữ chỗ Kiểm bánh.
+	n3, n4 = str(add_days(today(), 3)), str(add_days(today(), 4))
+	la("lịch chờ xếp", (bs.tom_tat(so.name)["lich"], str(so.vgb_si_ngay_muon)), ("cho_xep", n3))
+	la("chờ xếp: không giữ chỗ", _dong_giu(so, n3), [])
+	try:
+		bs.giao_hang(so.name, kho)
+	except frappe.ValidationError as e:
+		dung("chặn giao khi chưa chốt ngày", "chưa chốt ngày giao" in str(e))
+	else:
+		dung("phải chặn giao khi chưa chốt ngày", False)
+	khong_nem("Sales đề xuất ngày khác", lambda: bs.xep_lich(so.name, n4))
+	t = bs.tom_tat(so.name)
+	la("đề xuất ngày khác: chờ khách, ngày giao trên phiếu chưa đổi", (t["lich"], str(frappe.db.get_value("Sales Order", so.name, "delivery_date"))),
+		("cho_khach", n3))
+	try:
+		bs.giao_hang(so.name, kho)
+	except frappe.ValidationError as e:
+		dung("chặn giao khi khách chưa đồng ý", "chưa đồng ý" in str(e))
+	else:
+		dung("phải chặn giao khi khách chưa đồng ý", False)
+	_chot(so)
+	t = bs.tom_tat(so.name)
+	la("chốt đúng ngày khách muốn", (t["lich"], str(frappe.db.get_value("Sales Order", so.name, "delivery_date")),
+		sorted({str(d) for d in frappe.get_all("Sales Order Item", filters={"parent": so.name}, pluck="delivery_date")})),
+		("da_chot", n3, [n3]))
+	la("đã chốt, công nợ: giữ chỗ đủ dòng", sorted(_dong_giu(so, n3)), sorted(d.name for d in so.items))
 	ton0 = flt(frappe.db.get_value("Bin", {"item_code": ma, "warehouse": kho}, "actual_qty"))
 	kq = khong_nem("giao hàng", lambda: bs.giao_hang(so.name, kho, "Kiểm 630"))
 	if not kq:
@@ -119,6 +159,8 @@ def _tra_truoc():
 	if not so:
 		return
 	la("trả trước", (so.vgb_si_tt, bs.tom_tat(so.name)["trang_thai"]), ("Trả trước", "cho_tt"))
+	_chot(so)
+	la("đã chốt nhưng chưa có tiền: không giữ chỗ", (bs.tom_tat(so.name)["lich"], _dong_giu(so, str(add_days(today(), 3)))), ("da_chot", []))
 	khac = frappe.get_doc({"doctype": "Payment Entry", "payment_type": "Receive", "company": cty, "party_type": "Customer",
 		"party": kh.name, "paid_amount": 300000, "received_amount": 300000, "posting_date": today(),
 		"paid_to": _mot("Account", {"company": cty, "account_type": "Cash", "is_group": 0, "disabled": 0}),
@@ -147,6 +189,7 @@ def _tra_truoc():
 	else:
 		dung("phải chặn giao khi phiếu còn nháp", False)
 	khong_nem("kế toán ghi sổ", lambda: bs.ghi_so_phieu(so.name, pe[0], ANH))
+	la("đủ tiền và đã chốt: giữ chỗ đủ dòng", sorted(_dong_giu(so, str(add_days(today(), 3)))), sorted(d.name for d in so.items))
 	kq = khong_nem("giao hàng", lambda: bs.giao_hang(so.name, kho))
 	if not kq:
 		return

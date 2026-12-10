@@ -42,7 +42,8 @@ export const SI = reactive({
   ngay: '', sl: {}, ghiChu: '', dangGui: false, loi: '', maLan: '', bao: '',
   kq: null, trangThai: '', lanHoi: 0, henHoi: null,
   qrNo: null, dangQr: false, loiQr: '',
-  dangQrDon: '', loiQrDon: ''
+  dangQrDon: '', loiQrDon: '',
+  dangDongY: '', loiDongY: ''
 });
 
 /* ---------------- phép thuần (ca kiểm gọi thẳng) ---------------- */
@@ -172,6 +173,21 @@ export async function moQrDon(ma) {
     if (r.trang_thai === 'cho_tt') henHoi();
   } catch (e) { SI.loiQrDon = e.message || t('bsi_qr_don_loi', 'Chưa mở được mã QR của đơn. Tải lại trang rồi thử lại.'); }
   finally { SI.dangQrDon = ''; }
+}
+
+/* v770 (#704 đợt 2): đơn Sales đề xuất ngày giao khác ngày khách muốn. */
+export function donChoDongY() {
+  return ((SI.toi && SI.toi.sap_giao) || []).filter(d => d.lich === 'cho_khach' && d.ngay_xn);
+}
+export async function dongYLich(ma, ngay) {
+  if (SI.dangDongY) return;
+  SI.dangDongY = ma; SI.loiDongY = '';
+  try {
+    const r = await MT.ghi('vagabond.banh_si.dong_y_lich', {ma, ngay});
+    if (!r || !r.ok) throw new Error(docLoi(r) || t('bsi770_dong_y_loi', 'Chưa lưu được. Tải lại trang rồi thử lại.'));
+    await napToi();
+  } catch (e) { SI.loiDongY = e.message || t('bsi770_dong_y_loi', 'Chưa lưu được. Tải lại trang rồi thử lại.'); }
+  finally { SI.dangDongY = ''; }
 }
 
 /* Đăng ký hợp tác (người ngoài). */
