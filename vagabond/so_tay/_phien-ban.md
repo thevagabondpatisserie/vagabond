@@ -12,8 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v770
+## v771
 - Đơn sỉ web: chốt ngày giao và nhóm Đơn sỉ trên Kiểm bánh
+
+## v769
+- Không đổi thao tác: sửa lỗi nút Gửi món báo "Chưa tải được món" và số đếm sổ tin Zalo tự động trên Frappe bản mới
 
 ## v768
 - Chữ ký CQT trên hoá đơn mua và tải XML từ M-Invoice

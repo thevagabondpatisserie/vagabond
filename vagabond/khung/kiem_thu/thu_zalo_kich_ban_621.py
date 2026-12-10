@@ -338,10 +338,14 @@ class SoGia:
 		if or_filters:
 			ra = [r for r in ra if any(self.khop(r, d) for d in or_filters)]
 		if group_by:
+			# Như Frappe v16: hàm SQL dạng chuỗi trong fields bị chặn, đếm viết {"COUNT": ..., "as": ...} (v769).
+			if any(isinstance(f, str) and "(" in f for f in fields or []):
+				raise ValueError("SQL functions are not allowed as strings in SELECT")
+			ten = next((f.get("as") for f in fields or [] if isinstance(f, dict) and "COUNT" in f), "count")
 			dem = {}
 			for r in ra:
 				dem[r.get(group_by)] = dem.get(r.get(group_by), 0) + 1
-			return [D({group_by: g, "n": n}) for g, n in dem.items()]
+			return [D({group_by: g, ten: n}) for g, n in dem.items()]
 		if pluck:
 			return [r[pluck] for r in ra]
 		return ra[:limit_page_length] if limit_page_length else ra

@@ -147,16 +147,18 @@ def mon_de_gui(tim=None, nhom=None):
 		khop = tim_kiem.ten_khop("Item", q, ["name", "item_name"], 200)
 		if khop is not None:
 			loc["name"] = ["in", khop or ["__khong__"]]
-	dem = frappe.get_all("Item", filters=loc, fields=["item_group", "count(name) as so"], group_by="item_group",
-		order_by="so desc", limit_page_length=0)
+	from vagabond import dem_nhom
+
+	# Đếm bằng cú pháp dict (Frappe v16 chặn "count(name) as so" dạng chuỗi), xếp nhiều món trước ở đây.
+	dem = sorted(dem_nhom.dem_theo("Item", "item_group", loc).items(), key=lambda x: (-x[1], str(x[0] or "")))
 	nhom = str(nhom or "").strip()
 	if nhom:
 		loc["item_group"] = nhom
 	rows = frappe.get_all("Item", filters=loc, fields=_COT_THE, order_by="modified desc", limit_page_length=30)
-	chip = [{"ma": d.item_group, "ten": d.item_group, "so": int(d.so or 0)} for d in dem if d.item_group][:NHOM_CHIP_GUI_MON]
+	chip = [{"ma": g, "ten": g, "so": so} for g, so in dem if g][:NHOM_CHIP_GUI_MON]
 	if nhom and nhom not in [c["ma"] for c in chip]:
-		chip.append({"ma": nhom, "ten": nhom, "so": next((int(d.so or 0) for d in dem if d.item_group == nhom), 0)})
-	return {"ds": _the_tu_item(rows), "nhom": chip, "tong": sum(int(d.so or 0) for d in dem), "tran": t.TRAN_THE}
+		chip.append({"ma": nhom, "ten": nhom, "so": dict(dem).get(nhom, 0)})
+	return {"ds": _the_tu_item(rows), "nhom": chip, "tong": sum(so for _g, so in dem), "tran": t.TRAN_THE}
 
 
 @frappe.whitelist()
