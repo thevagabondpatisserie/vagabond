@@ -96,7 +96,7 @@ def _gop_y():
 	dung("Zalo gửi kèm tiêu đề", "<tieu_de_hien>\nTD" in x.cau_hoi_sua("Y", "zl", "C", "G", tieu_de="TD"))
 	m = x.cau_hoi_mo_bai("Ý", "fb", "CHỮ")
 	dung("câu mở: xin ba cách, trả JSON mo", '{"mo": [' in m and "Viết 3 cách mở bài" in m)
-	la("đọc câu mở", x.doc_mo_bai('Đây: {"mo": ["Một — hai", "Một - hai", "", "Ba", "Bốn", "Năm"]}'), ["Một - hai", "Ba", "Bốn"])
+	la("đọc câu mở", x.doc_mo_bai('Đây: {"mo": ["Một \u2014 hai", "Một - hai", "", "Ba", "Bốn", "Năm"]}'), ["Một - hai", "Ba", "Bốn"])
 	la("trả lời hỏng", [x.doc_mo_bai("không JSON"), x.doc_mo_bai('{"mo": "chuỗi"}'), x.doc_mo_bai("{hỏng}")], [[], [], []])
 	la("thay đoạn đầu", x.thay_mo_bai("Mở cũ.\nDòng hai.\n\nThân bài.\n\nChân bài", "Mở mới."), "Mở mới.\n\nThân bài.\n\nChân bài")
 	la("một đoạn: thay dòng đầu", x.thay_mo_bai("Mở cũ.\nDòng hai.", "Mở mới."), "Mở mới.\nDòng hai.")
@@ -122,12 +122,16 @@ class _R(object):
 		return {"content": [{"type": "text", "text": self._chu}]}
 
 
-def _ai(doc, tra, goi_ai=None, giong=None, luu_giong=None, kt=("KIẾN THỨC CŨ",), **k):
-	"""Chạy một hàm AI của bai_dang với mô hình giả trả `tra`; ghi lại câu gửi đi."""
+def _ai(doc, tra, goi_ai=None, giong=None, luu_giong=None, kt=("KIẾN THỨC CŨ",), goc_doi=None, **k):
+	"""Chạy một hàm AI của bai_dang với mô hình giả trả `tra`; ghi lại câu gửi đi.
+	goc_doi: nội dung gốc người duyệt sửa trong lúc AI đang viết."""
 	nhat = {"he": [], "noi": [], "luot": 0, "than": []}
 
 	def _goi(req, khoa, mo_hinh, lam, tg):
 		than = lam("claude-sonnet-5-5")
+		if goc_doi is not None:
+			nhat["goc_gui"] = doc.y_chinh
+			doc.y_chinh = goc_doi
 		nhat["than"].append(than)
 		nhat["he"].append(than["system"])
 		nhat["noi"].append(than["messages"][0]["content"])
@@ -173,6 +177,12 @@ def _sua():
 	dung("gửi kiến thức", "KIẾN THỨC CŨ" in cau)
 	la("mức suy nghĩ medium", n["than"][0]["output_config"], {"effort": "medium"})
 	la("ai_soan đánh dấu", doc.dong("th").ai_soan, 1)
+	# v773 + v774: kênh AI vừa sửa mang dấu của nội dung gốc ĐÃ GỬI cho AI; gốc đổi trong
+	# lúc AI viết thì kênh vẫn báo lệch với gốc mới.
+	doc5 = t4._Bai(ban_luu=3)
+	ra, n = _ai(doc5, tra, ham=x.viet_lai_ai, goc_doi="GỐC MỚI SỬA", ma="BD-26-11-0007", ban_luu=3, kenh="th", gop_y="ngắn")
+	la("dấu gốc theo bản gửi AI", doc5.dong("th").goc_bam, x.bam_goc(n["goc_gui"]))
+	dung("gốc đổi trong lúc viết thì khác dấu gốc mới", doc5.dong("th").goc_bam != x.bam_goc("GỐC MỚI SỬA"))
 	for mo, kk in (("không góp ý", dict(nhanh="[]", gop_y="")), ("kênh không thuộc bài", dict(kenh="zl", gop_y="x")),
 			("kênh lạ", dict(kenh="xx", gop_y="x"))):
 		doc2 = t4._Bai()
@@ -244,7 +254,7 @@ def _luu_giong():
 	with um.patch.object(x.frappe, "get_doc", lambda *a, **k: s, create=True), um.patch.object(x, "_kiem_duyet", lambda: None), \
 			um.patch.object(x, "_kiem_soan", lambda: None), um.patch.object(x, "_la_duyet", lambda: True), \
 			um.patch.object(x, "_giong_luu", lambda h: ghi.get(x.O_GIONG[h])):
-		ra = x.luu_giong_ai("sonneto", "Giọng Sonneto — điềm tĩnh")
+		ra = x.luu_giong_ai("sonneto", "Giọng Sonneto \u2014 điềm tĩnh")
 		la("lưu đúng ô Sonneto, đổi gạch dài", (ghi.get("bai_dang_giong_so"), ra["rieng"], ra["chu"]), ("Giọng Sonneto - điềm tĩnh", 1, "Giọng Sonneto - điềm tĩnh"))
 		ra = x.luu_giong_ai("sonneto", "bất kỳ", mac_dinh=1)
 		la("về mặc định: None", (ghi.get("bai_dang_giong_so"), ra["rieng"]), (None, 0))
@@ -261,3 +271,19 @@ def _luu_giong():
 	with um.patch.object(x, "_kiem_duyet", _cam), um.patch.object(x.frappe, "get_doc", lambda *a, **k: s, create=True):
 		nem("không phải người duyệt", lambda: x.luu_giong_ai("vagabond", "x"), _Cam)
 	la("không phải người duyệt: không ghi gì", ghi, {})
+
+
+@ca("v773 + v774: người duyệt sửa kênh bằng AI hoặc chọn câu mở bài thì bài ghi đã sửa đúng kênh đó cho người gửi thấy")
+def _sua_duyet_ghi():
+	ghi = []
+	for ten, goi in (
+			("Sửa bằng AI", lambda d: x._ghi_ket_ai("BD-26-11-0007", 3, {"th": {"chu": "Mới"}}, d.y_chinh)),
+			("chọn câu mở", lambda d: x.dung_mo_bai("BD-26-11-0007", 3, "th", "Câu mở mới"))):
+		doc = t4._Bai(ban_luu=3)
+		ghi.clear()
+		with um.patch.object(x, "_doc_khoa", lambda ma: doc), um.patch.object(x, "_kiem_sua", lambda d: None), \
+				um.patch.object(x, "_kiem_soan", lambda: None), um.patch.object(x, "_xung_dot", lambda d, b: False), \
+				um.patch.object(x, "_luu", lambda d: None), um.patch.object(x, "_cho_man", lambda d: {}), \
+				um.patch.object(x, "_ghi_sua_duyet", lambda d, phan, goc: ghi.append((list(phan), goc))):
+			goi(doc)
+		la(ten + ": ghi đã sửa kênh Threads, gốc giữ nguyên", ghi, [(["th"], doc.y_chinh)])
