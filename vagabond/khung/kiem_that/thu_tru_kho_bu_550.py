@@ -278,3 +278,36 @@ def _da_tru_truc_tiep():
 	o = tb.tt_hoa_don(hd.name)
 	la("chip", o["tt_kho"], "da_tru")
 	la("món: bán 2, đã trừ 2, nhãn Đã trừ", [(d["can"], d["da_tru"], d["nhan"]) for d in o["dong"]], [(2, 2, "da_tru")])
+
+
+@ca("v771 đọc theo lô trên ERPNext thật: _dung lô khớp từng tờ (can_cua, da_tru_cua, phiếu bù), màn và Xuất Excel không cắt")
+@_sach
+def _doc_theo_lo_771():
+	ct, kho, tk621, tk154, tk632 = _nen("KT771-")
+	co = _mon_thu("KT771-MC-" + frappe.generate_hash(length=8))
+	chua = _mon_thu("KT771-MH-" + frappe.generate_hash(length=8))
+	_nhap(ct, kho, co, 12)
+	ten = []
+	for _ in range(3):
+		hd = _hoa_don(ct, co, 2, dong=[(co, 2), (chua, 1)])
+		with patch.object(frappe, "enqueue", lambda *a, **k: None):
+			hd.submit()
+		ten.append(hd.name)
+	# Chỉ đọc đúng ba tờ của ca, không đọc hoá đơn thật trên site.
+	rows = frappe.get_all("Sales Invoice", filters={"name": ["in", ten]}, fields=tb._O_DS, order_by="name asc")
+	lo = {o["name"]: o for o in tb._dung(rows)}
+	for t in ten:
+		si = frappe.get_doc("Sales Invoice", t)
+		k = tb._kho_diem_ban(si)
+		la("kho điểm bán " + t, lo[t]["kho"], k)
+		la("số cần theo lô = từng tờ " + t, {(d["ma"], k): d["can"] for d in lo[t]["dong"]}, tb.can_cua(si, k))
+		da = tb.da_tru_cua(t)
+		la("số đã trừ theo lô = từng tờ " + t, {(d["ma"], k): d["da_tru"] for d in lo[t]["dong"] if d["da_tru"]}, da)
+		la("phiếu bù " + t, lo[t]["phieu"], sorted(x.name for x in _bu(t)))
+		la("có một phiếu bù " + t, len(lo[t]["phieu"]), 1)
+	# Màn và Excel qua đúng cửa người dùng, lọc ô tìm theo tờ của ca.
+	kq = tb.ds_chua_tru_kho(chang="", tim=ten[0])
+	dung("màn: có tờ của ca", ten[0] in [o["name"] for o in kq["hd"]])
+	la("màn: tổng bằng số thẻ, chưa cắt", (kq["tong"], kq["bi_cat"]), (len(kq["hd"]), 0))
+	_t, _c, dong = tb.xuat_ds(chang="", tim=ten[0])
+	la("Excel: một dòng một món của tờ", sorted(d["ma"] for d in dong if d["hd"] == ten[0]), sorted([co, chua]))
