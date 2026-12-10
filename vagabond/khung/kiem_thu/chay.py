@@ -84,7 +84,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_kho_rut_tuot,
 	thu_kpi,
 	thu_khuon_thu_dien_tu,
-	thu_khach_tren_don, thu_kho_san_xuat, thu_xuat_kho_them, thu_qr_chuyen_khoan_474, thu_qr_xhd_cfd_push, thu_khoa_va_tim_hang, thu_may_in_qz, thu_kiem_that, thu_lan_nhan, thu_lo_hang, thu_lo_het_han_v406, thu_luat, thu_luat_thanh_toan, thu_ma_bill_va_khop_tien, thu_ma_cap_so, thu_ma_vach, thu_mau_in, thu_mau_in_quay, thu_ton_ngay_mai, thu_sau_chot_660, thu_refill_nhieu_dot_660,
+	thu_khach_tren_don, thu_kho_san_xuat, thu_xuat_kho_them, thu_qr_chuyen_khoan_474, thu_qr_xhd_cfd_push, thu_khoa_va_tim_hang, thu_may_in_qz, thu_kiem_that, thu_lan_nhan, thu_lo_hang, thu_lo_het_han_v406, thu_luat, thu_luat_thanh_toan, thu_ma_bill_va_khop_tien, thu_ma_cap_so, thu_ma_vach, thu_mau_in, thu_mau_in_quay, thu_pnk_so_thuc_nhan_769, thu_ton_ngay_mai, thu_sau_chot_660, thu_refill_nhieu_dot_660,
 	thu_loai_chung_tu_dung_chung,
 	thu_lech_mot_dong_502,
 	thu_minvoice_chung_tu,
@@ -226,6 +226,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_de_xuat_mon_732,
 	# v729 Chat tư vấn khách đa kênh (anh Việt duyệt 07/12/2026).
 	thu_hop_thu_729,
+	thu_tu_noi_771,
 	# v745 Quản lý đơn hàng đặt trước (anh Việt 08/12/2026).
 	thu_so_don_745,
 	# v747 đơn chat lên thẳng ERP, phiếu đặt mã CHT (anh Việt duyệt 08/12/2026).
@@ -249,6 +250,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_dem_nhom_769,
 	# v771 Hoá đơn chưa trừ kho đếm chip và Xuất Excel trên tập đủ (Khải 10/12/2026).
 	thu_tru_kho_xuat_du_771,
+	# v772 WhatsApp dự phòng cho tin xác nhận đơn web và tin chăm sóc (anh Việt chọn 10/12/2026).
+	thu_wa_du_phong_772,
 	thu_tang_qua_v714,
 	thu_tim_cai_dat_721,
 	thu_diem_ban_631,

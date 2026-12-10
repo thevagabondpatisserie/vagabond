@@ -9,6 +9,10 @@
 
    Nay gọi code39_img() sinh thẳng hình vạch dạng data URI - không phụ thuộc
    font, in ở đâu cũng như nhau, và đã kiểm bằng máy quét thật.
+
+   SỐ THỰC NHẬN (Thu mua xin 10/12/2026): phiếu đã nhập kho thì cột SL thực
+   nhận và HSD in sẵn số kho đã xác nhận trên app; phiếu nháp giữ ô trống để
+   ghi tay lúc kiểm hàng. Số lấy từ pnk_so_in() trong vagabond/mau_in/phieu_nhap.py.
 #}
 <style>
   /* Lề trang dùng chung cho mọi bản in của tiệm. Xem vagabond/mau_in/le_in.py:
@@ -25,7 +29,8 @@
 {% elif "D1" in wh %}{% set wh_dc = "9 Trần Cao Vân, Phường Sài Gòn, TP.HCM" %}
 {% elif "NVHTN" in wh %}{% set wh_dc = "21 Phạm Ngọc Thạch, Phường Xuân Hoà, TP.HCM" %}
 {% else %}{% set wh_dc = "" %}{% endif %}
-{% set ns = namespace(pos=[], tong_dat=0) %}
+{% set so = pnk_so_in(doc) %}
+{% set ns = namespace(pos=[]) %}
 {% for r in doc.items %}{% if r.purchase_order and r.purchase_order not in ns.pos %}{% set ns.pos = ns.pos + [r.purchase_order] %}{% endif %}{% endfor %}
 <div class="vgb-in" style="font-family:'DejaVu Sans','Liberation Sans',Arial,Helvetica,sans-serif; color:#1c1a17; font-size:12px; line-height:1.45; position:relative;">
   {% if doc.docstatus == 0 %}
@@ -53,6 +58,8 @@
     {% if ns.pos %}<div style="font-size:10.5px; margin-top:2px;">Theo Đơn mua hàng: <b>{{ ns.pos | join(", ") }}</b></div>{% endif %}
     {% if doc.docstatus == 0 %}
     <div style="display:inline-block; margin-top:6px; padding:2px 14px; border:1.5px solid #b8860b; color:#b8860b; font-size:10px; font-weight:bold; letter-spacing:2px;">BẢN IN - CHỜ KIỂM ĐẾM &amp; KÝ NHẬN</div>
+    {% elif so.da_nhap %}
+    <div style="display:inline-block; margin-top:6px; padding:2px 14px; border:1.5px solid #027a48; color:#027a48; font-size:10px; font-weight:bold; letter-spacing:2px;">ĐÃ NHẬP KHO - SỐ THỰC NHẬN THEO MÁY</div>
     {% endif %}
   </div>
   <table style="width:100%; border:none; border-collapse:collapse; margin-top:10px; position:relative; z-index:1;"><tr>
@@ -75,13 +82,12 @@
       <th style="border:1px solid #1c1a17; padding:5px 6px;">Tên hàng</th>
       <th style="border:1px solid #1c1a17; padding:5px 6px; width:38px;">ĐVT</th>
       <th style="border:1px solid #1c1a17; padding:5px 6px; width:58px;">SL đặt mua</th>
-      <th style="border:1px solid #1c1a17; padding:5px 6px; width:70px;">SL thực nhận<br><span style="font-weight:normal; font-size:9px; color:#6b6257;">(ghi tay)</span></th>
-      <th style="border:1px solid #1c1a17; padding:5px 6px; width:70px;">HSD<br><span style="font-weight:normal; font-size:9px; color:#6b6257;">(ghi tay)</span></th>
+      <th style="border:1px solid #1c1a17; padding:5px 6px; width:70px;">SL thực nhận<br><span style="font-weight:normal; font-size:9px; color:#6b6257;">{% if so.da_nhap %}(kho đã nhập){% else %}(ghi tay){% endif %}</span></th>
+      <th style="border:1px solid #1c1a17; padding:5px 6px; width:70px;">HSD<br><span style="font-weight:normal; font-size:9px; color:#6b6257;">{% if so.da_nhap %}(theo lô){% else %}(ghi tay){% endif %}</span></th>
       <th style="border:1px solid #1c1a17; padding:5px 6px; width:64px;">Ghi chú</th>
     </tr>
     {% for row in doc.items %}
-    {% set sl_dat = frappe.db.get_value("Purchase Order Item", row.purchase_order_item, "qty") if row.purchase_order_item else row.qty %}
-    {% set ns.tong_dat = ns.tong_dat + (sl_dat or 0) %}
+    {% set d = so.dong[loop.index0] %}
     <tr>
       <td style="border:1px solid #1c1a17; padding:6px; text-align:center;">{{ loop.index }}</td>
       <td style="border:1px solid #1c1a17; padding:6px; text-align:center;">
@@ -90,22 +96,22 @@
       </td>
       <td style="border:1px solid #1c1a17; padding:6px;">{{ row.item_name }}</td>
       <td style="border:1px solid #1c1a17; padding:6px; text-align:center;">{{ row.uom }}</td>
-      <td style="border:1px solid #1c1a17; padding:6px; text-align:right;">{{ "{:,.0f}".format(sl_dat or 0) }}</td>
-      <td style="border:1px solid #1c1a17; padding:6px;">&nbsp;</td>
-      <td style="border:1px solid #1c1a17; padding:6px;">&nbsp;</td>
-      <td style="border:1px solid #1c1a17; padding:6px;">&nbsp;</td>
+      <td style="border:1px solid #1c1a17; padding:6px; text-align:right;">{{ d.sl_dat_in }}</td>
+      <td style="border:1px solid #1c1a17; padding:6px; text-align:right;">{% if so.da_nhap %}<b>{{ d.sl_nhan_in }}</b>{% else %}&nbsp;{% endif %}</td>
+      <td style="border:1px solid #1c1a17; padding:6px; text-align:center;">{% if d.hsd %}{{ d.hsd }}{% else %}&nbsp;{% endif %}</td>
+      <td style="border:1px solid #1c1a17; padding:6px; font-size:10px;">{% if d.ghi_chu %}{{ d.ghi_chu }}{% else %}&nbsp;{% endif %}</td>
     </tr>
     {% endfor %}
     <tr style="background:#E4F9FD;">
       <td colspan="4" style="border:1px solid #1c1a17; padding:5px 6px;"><b>Tổng cộng</b></td>
-      <td style="border:1px solid #1c1a17; padding:5px 6px; text-align:right;"><b>{{ "{:,.0f}".format(ns.tong_dat) }}</b></td>
-      <td style="border:1px solid #1c1a17; padding:5px 6px;">&nbsp;</td>
+      <td style="border:1px solid #1c1a17; padding:5px 6px; text-align:right;"><b>{{ so.tong_dat_in }}</b></td>
+      <td style="border:1px solid #1c1a17; padding:5px 6px; text-align:right;">{% if so.da_nhap %}<b>{{ so.tong_nhan_in }}</b>{% else %}&nbsp;{% endif %}</td>
       <td style="border:1px solid #1c1a17; padding:5px 6px;">&nbsp;</td>
       <td style="border:1px solid #1c1a17; padding:5px 6px;">&nbsp;</td>
     </tr>
   </table>
   <div style="font-size:10px; color:#6b6257; margin-top:8px; position:relative; z-index:1;">
-    Lưu ý: SL thực nhận + HSD (nếu trên bao bì khác chuẩn) ghi tay khi kiểm đếm. Quét mã vạch trên phiếu này cho hàng không có barcode nhà sản xuất. Phiếu chỉ nhập máy chính thức sau khi hai bên ký xác nhận.
+    {% if so.da_nhap %}Lưu ý: SL thực nhận là số kho đã xác nhận nhập trên máy, HSD lấy theo lô đã ghi. Hàng nhận thiếu vẫn còn treo trên đơn mua để nhận đợt sau.{% else %}Lưu ý: SL thực nhận + HSD (nếu trên bao bì khác chuẩn) ghi tay khi kiểm đếm. Quét mã vạch trên phiếu này cho hàng không có barcode nhà sản xuất. Phiếu chỉ nhập máy chính thức sau khi hai bên ký xác nhận.{% endif %}
   </div>
   <table style="width:100%; border:none; border-collapse:collapse; margin-top:24px; position:relative; z-index:1;"><tr>
     <td style="border:none; width:50%; text-align:center; vertical-align:top;">
