@@ -68,7 +68,7 @@ async function moi(toi) {
   ND.nhan = {}; ND.daTai = true; ND.xemThu = false;
   Object.assign(SI, {man: 'cho', otp: 1, toi: null, ngay: '', sl: {}, ghiChu: '', dangGui: false, loi: '', maLan: '', bao: '', kq: null,
     trangThai: '', lanHoi: 0, henHoi: null, qrNo: null, dangQr: false, loiQr: '', dangQrDon: '', loiQrDon: ''});
-  SI.dk = {nhu_cau: 'thu_banh', ten_quan: '', sdt: '', loai_hinh: '', luong: '', ghi_chu: '', gui: false, xong: '', loi: '', maLan: ''};
+  SI.dk = {nhu_cau: 'thu_banh', ten_quan: '', sdt: '', loai_hinh: '', luong: '', ghi_chu: '', gui: false, xong: '', xong_nc: '', loi: '', maLan: ''};
   SI.the = 'dk';
   SI.dn = {mo: false, sdt: '', ma: '', buoc: 'sdt', gui: false, loi: '', song: 0};
   TRA = {'vagabond.banh_si.san_sang': {otp: 1, so_ngay: 3}, 'vagabond.banh_si.toi': toi || {ok: 0, ly_do: 'chua_dang_nhap'}};
@@ -386,6 +386,27 @@ await ca('v769 đăng ký Nhận bảng giá: gói gửi bang_gia, câu xong gi�
   await cho(); await cho();
   la('gói gửi', VET.filter(v => v[0] === 'vagabond.banh_si.dang_ky').map(v => v[1].du_lieu.nhu_cau), ['bang_gia']);
   dung('câu xong bảng giá có tên quán', chu(mot(ve(), co('id', 'siDangKyXong'), 'xong')).includes('Cảm ơn Café Lá Me'));
+});
+
+await ca('Codex #707: đã gửi Nhận bảng giá rồi bấm Đăng ký thử bánh (đầu trang hay link trong thẻ đăng nhập): biên nhận vẫn là bảng giá đã gửi, không gửi thêm', async () => {
+  await moi();
+  const o = n => tim(ve(), x => x.props.name === n)[0];
+  mot(ve(), co('data-si-nc', 'bang_gia'), 'chip giá').props.onClick();
+  o('si_dk_ten_quan').props.onInput({target: {value: 'Café Lá Me'}});
+  o('si_dk_sdt').props.onInput({target: {value: '0909123456'}});
+  mot(ve(), co('data-si-loai', 'cafe'), 'chip loại').props.onClick();
+  mot(ve(), co('data-si-luong', 'duoi_50'), 'chip lượng').props.onClick();
+  TRA['vagabond.banh_si.dang_ky'] = {ok: 1, ma: 'AB12CD34'};
+  mot(ve(), co('id', 'siDangKy'), 'form').props.onSubmit({preventDefault() {}});
+  await cho(); await cho();
+  mot(ve(), co('data-si-thu-banh'), 'nút thử').props.onClick();
+  let x = mot(ve(), co('id', 'siDangKyXong'), 'xong');
+  la('đầu trang: biên nhận theo nhu cầu đã gửi', [x.props['data-si-xong'], chu(x).includes('Cảm ơn Café Lá Me'), chu(x).includes('mẫu bánh')], ['bang_gia', true, false]);
+  mot(ve(), co('data-si-mo-dn'), 'nút đăng nhập').props.onClick();
+  mot(ve(), co('data-si-sang-dk'), 'link đăng ký').props.onClick();
+  x = mot(ve(), co('id', 'siDangKyXong'), 'xong');
+  la('link trong thẻ đăng nhập: vẫn bảng giá', [x.props['data-si-xong'], chu(x).includes('mẫu bánh')], ['bang_gia', false]);
+  la('chỉ một lần gửi', VET.filter(v => v[0] === 'vagabond.banh_si.dang_ky').map(v => v[1].du_lieu.nhu_cau), ['bang_gia']);
 });
 
 await ca('v769 ảnh Marketing tải ở Biên tập web: hai ảnh hiện kèm chú thích; một ảnh thì khối một cột; đường dẫn không phải /files/ bị bỏ', async () => {

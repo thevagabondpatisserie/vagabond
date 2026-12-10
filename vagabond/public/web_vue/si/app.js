@@ -86,9 +86,10 @@ function veDangNhap() {
 
 function veDangKy() {
   const d = SI.dk;
-  if (d.xong) return h('section', {class: 'si-the si-xong', id: 'siDangKyXong', role: 'status', 'data-si-xong': d.nhu_cau}, [
+  const ncXong = d.xong_nc || d.nhu_cau;
+  if (d.xong) return h('section', {class: 'si-the si-xong', id: 'siDangKyXong', role: 'status', 'data-si-xong': ncXong}, [
     h('p', {class: 'si-lbl'}, t('bsi_dk_da_nhan', 'Đã nhận đăng ký')),
-    h('p', null, d.nhu_cau === 'thu_banh'
+    h('p', null, ncXong === 'thu_banh'
       ? t('bsi769_xong_thu', 'Chúng tôi đã nhận đăng ký. Sales sẽ nhắn Zalo để trao đổi mẫu bánh và lịch phù hợp.')
       : t('bsi_dk_cam_on', 'Cảm ơn {ten}. Sales nhắn Zalo trong một ngày làm việc để gửi bảng giá và mở tài khoản.', {ten: d.ten_quan.trim()}))]);
   const o = (k, them) => h('input', Object.assign({value: d[k], name: 'si_dk_' + k, onInput: e => { d[k] = e.target.value; d.loi = ''; }}, them));

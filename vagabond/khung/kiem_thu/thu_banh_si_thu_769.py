@@ -149,3 +149,14 @@ def _doctype():
 	la("thứ tự", d["field_order"][:3], ["ten_quan", "nhu_cau", "mst"])
 	dung("mốc modified mới", d["modified"] >= "2026-12-10")
 	dung("cột cũ giữ nguyên", all(k in f for k in ("ten_quan", "mst", "sdt", "loai_hinh", "luong_tuan", "ghi_chu", "trang_thai", "bam_noi_dung")))
+
+
+@ca("v769 thẻ đăng ký trên màn Sales: chip trạng thái và chip nhu cầu chữ từ 13 điểm (Codex #707, sổ mẫu loại 9)")
+def _chip_13():
+	nguon = (APP / "public/js/bep/64-banh-si.js").read_text(encoding="utf-8")
+	ham = nguon[nguon.index("function bsiTheDk(r)"):nguon.index("function bsiTheKhach(r)")]
+	chip = re.findall(r"border-radius:999px;[^\"']*", ham)
+	dung("thẻ có chip trạng thái và chip nhu cầu", len(chip) >= 2)
+	co = [float(x) for c in chip for x in re.findall(r"font-size:([0-9.]+)px", c)]
+	dung("mỗi chip có cỡ chữ", len(co) == len(chip))
+	dung("mọi chip từ 13 điểm: %r" % (co,), co and min(co) >= 13)
