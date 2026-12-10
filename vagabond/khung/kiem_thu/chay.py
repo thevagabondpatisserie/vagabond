@@ -249,6 +249,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_dem_nhom_769,
 	# v771 Hoá đơn chưa trừ kho đếm chip và Xuất Excel trên tập đủ (Khải 10/12/2026).
 	thu_tru_kho_xuat_du_771,
+	# v772 WhatsApp dự phòng cho tin xác nhận đơn web và tin chăm sóc (anh Việt chọn 10/12/2026).
+	thu_wa_du_phong_772,
 	thu_tang_qua_v714,
 	thu_tim_cai_dat_721,
 	thu_diem_ban_631,

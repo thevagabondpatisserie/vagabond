@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v774
+- Tin tự động: Zalo không gửi được thì gửi WhatsApp
+
 ## v773
 - In phiếu nhập kho đã có số thực nhận
 
