@@ -17,7 +17,7 @@ import os
 import re
 import unittest.mock as um
 
-from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
+from vagabond.khung.kiem_thu.nen import ca, gia_lap, la
 
 gia_lap()
 
@@ -75,10 +75,66 @@ def _cung_nguon():
 		la("chi phí quảng cáo bỏ ô cũ", Q._phien_ban(), G.PHIEN_BAN)
 	with um.patch.object(Q, "_o", lambda k: "v26.0" if k == "meta_graph_phien_ban" else None):
 		la("chi phí quảng cáo theo ô mới", Q._phien_ban(), "v26.0")
-	for ten in ("don_web.py", "meta_don_that.py"):
-		nguon = open(os.path.join(GOC, ten), encoding="utf-8").read()
-		dung(ten + " đọc ô qua meta_graph.chon", 'meta_graph.chon(cfg_o("meta_graph_phien_ban"))' in nguon)
-		dung(ten + " không còn or mặc định", '"meta_graph_phien_ban") or "").strip() or' not in nguon)
+
+
+class _Tra:
+	status_code = 200
+
+	def json(self):
+		return {}
+
+
+def _goi_that(ham, o_cai_dat):
+	"""Gọi thật hàm gửi Meta với ô Cài đặt giả, bắt URL mà requests.post nhận."""
+	import sys
+	import types
+	url = []
+
+	def post(u, params=None, json=None, timeout=None):
+		url.append(u)
+		return _Tra()
+	cfg = lambda t: o_cai_dat if t == "meta_graph_phien_ban" else ""  # noqa: E731
+	cu = sys.modules.get("requests")
+	sys.modules["requests"] = types.SimpleNamespace(post=post)
+	try:
+		with um.patch("vagabond.lib.cfg_o", cfg), um.patch("time.sleep", lambda s: None):
+			ham(cfg)
+	finally:
+		if cu is None:
+			sys.modules.pop("requests", None)
+		else:
+			sys.modules["requests"] = cu
+	return url
+
+
+def _don_that(cfg):
+	from vagabond import meta_don_that as X
+	with um.patch.object(X.M, "pixel_id", lambda: "999"), um.patch.object(X, "_token", lambda: "tk"):
+		X.gui_su_kien([{"a": 1}])
+
+
+def _don_web(cfg):
+	from vagabond import don_web as W
+	from vagabond.khung.kiem_thu.nen import Doi
+	d = Doi(name="DW-1", snapshot='{"nguoi_dat": {"dien_thoai": "0900000779"}, "mon": [{"ma": "BAWC00001"}]}',
+		event_id_gui_don="ev1", creation="2026-12-10 10:00:00", tien_banh=450000,
+		fbp="", fbc="", trinh_duyet="", dien_thoai="0900000779")
+	d.get = lambda k, mac=None: dict.get(d, k, mac)
+	with um.patch.object(W, "pixel_id", lambda: "999"), um.patch.object(W, "key", lambda c, f: "tk"), \
+			um.patch.object(W, "cfg", lambda: {}), um.patch.object(W, "cfg_o", cfg), \
+			um.patch.object(W.frappe, "get_doc", lambda *a, **k: d), \
+			um.patch.object(W, "_unix", lambda x: 1765000000), \
+			um.patch.object(W, "_so_khach_cung_may", lambda *a, **k: 0):
+		W.gui_capi("DW-1", "GuiDon", ip="10.0.0.1", ua="Mozilla/5.0 may")
+
+
+@ca("v779 đơn thật và đơn web gọi Meta thật: ô Cài đặt cũ thì URL dùng mặc định, ô mới hơn thì theo ô")
+def _goi_capi():
+	for ten, ham in (("đơn thật (meta_don_that.gui_su_kien)", _don_that), ("đơn web (don_web.gui_capi)", _don_web)):
+		for o, mong in (("v21.0", G.PHIEN_BAN), ("", G.PHIEN_BAN), ("v26.0", "v26.0")):
+			url = _goi_that(ham, o)
+			la("%s, ô %r: số lần gọi" % (ten, o), len(url), 1)
+			la("%s, ô %r: URL" % (ten, o), url[0] if url else None, "https://graph.facebook.com/%s/999/events" % mong)
 
 
 @ca("v779 quét cả app: không còn chỗ tự ghi số phiên bản Graph ngoài meta_graph.py")
