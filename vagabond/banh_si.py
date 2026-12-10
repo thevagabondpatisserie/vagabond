@@ -445,6 +445,15 @@ def kiem_ngay_xep(ngay, hom_nay):
 	return n
 
 
+def loi_dong_y_muon(ngay_xn, hom_nay):
+	"""Khách bấm đồng ý khi ngày Sales đề xuất đã qua thì không chốt. THUẦN.
+	Rỗng là đồng ý được (Codex #708: đề xuất 11/12, khách đồng ý 12/12)."""
+	n, hn = ngay_iso(ngay_xn), ngay_iso(hom_nay)
+	if n and hn and n < hn:
+		return "Ngày giao Sales đề xuất (%s) đã qua. Quý khách nhắn Zalo để Sales đề xuất ngày mới." % n.strftime("%d/%m/%Y")
+	return ""
+
+
 def tinh_vao_bep(lich, trang_thai):
 	"""Đơn này có được cộng vào số Bếp phải làm (và trừ vào Bán được) không. THUẦN.
 
@@ -1831,6 +1840,9 @@ def dong_y_lich(ma, ngay):
 		frappe.throw("Đơn này chưa có ngày giao mới để đồng ý.")
 	if ngay_iso(ngay) != ngay_iso(t["ngay_xn"]):
 		frappe.throw("Sales vừa đổi ngày đề xuất. Tải lại trang để xem ngày mới.")
+	loi = loi_dong_y_muon(t["ngay_xn"], _hom_nay())
+	if loi:
+		frappe.throw(loi)
 	frappe.db.set_value(SO, ten, "vgb_si_ngay_dong_y", t["ngay_xn"], update_modified=True)
 	_doi_ngay_giao(ten, t["ngay_xn"])
 	frappe.get_doc(SO, ten).add_comment("Comment", "Khách đồng ý ngày giao %s." % ngay_iso(t["ngay_xn"]).strftime("%d/%m/%Y"))

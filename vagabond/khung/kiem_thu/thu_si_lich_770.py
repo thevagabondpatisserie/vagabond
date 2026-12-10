@@ -231,6 +231,50 @@ def _dong_y():
 		la("bấm lại: trả đơn đã chốt, không ghi thêm", (goi(THU_HAI)["don"]["lich"], len(so.dong_sql)), ("da_chot", 1))
 
 
+@ca("v770 Codex #708: khách đồng ý MUỘN (ngày Sales đề xuất đã qua) bị chặn, không chốt, không đổi ngày giao, không đo lại")
+def _dong_y_muon():
+	la("thuần: ngày đã qua", bool(bs.loi_dong_y_muon("2026-12-11", "2026-12-12")), True)
+	la("thuần: đúng hôm nay vẫn đồng ý được", bs.loi_dong_y_muon("2026-12-12", "2026-12-12"), "")
+	la("thuần: ngày tới", bs.loi_dong_y_muon("2026-12-13", "2026-12-12"), "")
+	kh = _fr._dict(name="SI00012")
+	so = _So(xn="2026-12-09", giao=THU_SAU)
+	with mock.patch.object(bs, "_khach_phien", lambda: (kh, "")), mock.patch.object(bs, "_khong_cache", lambda: None):
+		ps = so.ps()
+		ps.append(mock.patch.object(_fr.db, "get_value", lambda dt, n, k=None, **kw: "SO-1" if isinstance(n, dict) else so.o.get(k)))
+		for p in ps:
+			p.start()
+		try:
+			nem("đề xuất 09/12, khách đồng ý 10/12", lambda: bs.dong_y_lich("BSI26120001", "2026-12-09"), Exception)
+		finally:
+			for p in reversed(ps):
+				p.stop()
+	la("không chốt, không đổi ngày, không đo lại", (so.o["vgb_si_ngay_dong_y"], so.dong_sql, so.do, so.o["delivery_date"]),
+		(None, [], [], THU_SAU))
+
+
+@ca("v770 Codex #708: suất Refill không bị đơn sỉ chưa đủ điều kiện chiếm; phần đã giao của đơn đó vẫn tính; một nguồn don_khong_tinh")
+def _refill_suat():
+	from vagabond import dat_banh, refill
+
+	tt = {"SO-SI-CHO": ("cho_xep", "cho_giao"), "SO-SI-TIEN": ("da_chot", "cho_tt"), "SO-SI-OK": ("da_chot", "cho_giao")}
+	hang = [_fr._dict(name="i-" + p, parent=p, item_code="BAWC00001", delivery_date=THU_HAI, qty=5, delivered_qty=dg,
+		trang_thai="To Deliver and Bill") for p, dg in (("SO-LE", 0), ("SO-SI-CHO", 0), ("SO-SI-TIEN", 2), ("SO-SI-OK", 0))]
+
+	def get_all(dt, filters=None, pluck=None, **k):
+		if dt == "Sales Order" and pluck and "vgb_si_ma" in (filters or {}):
+			return [n for n in filters["name"][1] if n in tt]
+		return []
+
+	def tom(n, khoa=False):
+		lich, t = tt[n]
+		return {"tinh_bep": 1 if bs.tinh_vao_bep(lich, t) else 0}
+	with mock.patch.object(_fr.db, "sql", lambda *a, **k: [dict(h) for h in hang]), mock.patch.object(_fr, "get_all", get_all), \
+			mock.patch.object(bs, "tom_tat", tom), mock.patch.object(dat_banh, "kem_da_xuat_hd", lambda ds: ds):
+		dong = dat_banh.dong_tieu_thu(THU_HAI, "2026-12-22")
+	la("đánh dấu đúng đơn chưa đủ điều kiện", sorted(d["parent"] for d in dong if d.get("chua_giu")), ["SO-SI-CHO", "SO-SI-TIEN"])
+	la("suất mẻ: lẻ 5 + sỉ đủ điều kiện 5 + phần đã giao 2", refill.tieu_thu_phieu_dat(dong, ("BAWC",)), {THU_HAI: {"BAWC00001": 12}})
+
+
 @ca("v770 Kiểm bánh: đơn sỉ của Bếp chỉ có mã đơn, quán, món, số, ngày; không giá, tiền, số điện thoại, phiếu thu")
 def _bep_khong_tien():
 	t = {"name": "SO-1", "ma": "BSI26120001", "khach": "Quán Thử", "trang_thai": "cho_giao", "nhan": "Chờ giao",
@@ -320,3 +364,18 @@ def _nhan():
 	la("khoá mới trang dùng đều có trong sổ", sorted(dung_ - moi), [])
 	la("khoá mới trong sổ đều được dùng", sorted(moi - dung_), [])
 	la("trang không gọi khoá đã gỡ", [k for k in cu if "'%s'" % k in js], [])
+
+
+@ca("v770 màn Sales mới (chip lịch, thẻ lịch, sheet chốt ngày, tiêu đề ngày): mọi cỡ chữ từ 13 điểm (sổ mẫu loại 9)")
+def _chu_13():
+	nguon = (GOC / "vagabond/public/js/bep/64-banh-si.js").read_text(encoding="utf-8")
+
+	def ham(ten):
+		i = nguon.index("function %s(" % ten)
+		return nguon[i:nguon.index("\nfunction ", i + 1)]
+	phan = [ham(t) for t in ("bsiChipLich", "bsiTheLich", "bsiSheetLich")]
+	phan += [x for x in nguon.splitlines() if "bsiNhanNgay(ngayCu" in x]
+	dung("đủ bốn phần", len(phan) == 4)
+	co = [float(x) for p in phan for x in re.findall(r"font-size:([0-9.]+)px", p)]
+	dung("có cỡ chữ để đo", len(co) >= 5)
+	dung("mọi cỡ chữ từ 13 điểm: %r" % (sorted(set(co)),), co and min(co) >= 13)

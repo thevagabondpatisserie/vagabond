@@ -1990,6 +1990,8 @@ Khách sỉ gửi Ngày muốn nhận. Sales xem lịch Bếp rồi chốt Ngày
 **Lưu ý**
 - Chỉ đơn đã chốt và đủ điều kiện tiền (trả cuối kỳ, hoặc trả trước đã nhận đủ) mới trừ vào Bán được. Đơn chờ xếp lịch không trừ.
 - Chưa chốt ngày thì chưa bấm giao được.
+- Ngày Sales đề xuất đã qua mà khách chưa đồng ý: khách không bấm Đồng ý được nữa. Sales bấm [[Dời ngày giao]] đề xuất ngày mới.
+- Đơn chưa chốt không chiếm suất của đợt Refill; phần đã giao vẫn tính.
 - Bếp thấy mã đơn, tên quán, món, số lượng; không thấy giá, tiền, số điện thoại.
 
 ## Tin Zalo Bánh có sẵn hôm nay

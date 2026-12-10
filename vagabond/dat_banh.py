@@ -554,11 +554,18 @@ def dong_tieu_thu(tu, den):
 	nhiêu bánh, không chỉ phần còn giữ chỗ (dong_phieu_dat bỏ phiếu đã đóng,
 	gom_giu_cho trừ phần đã giao). Một câu nối có lọc ngày giao, không kéo
 	mọi phiếu từ trước tới nay."""
-	return kem_da_xuat_hd(frappe.db.sql(
-		"""select i.name, i.item_code, i.delivery_date, i.qty, i.delivered_qty, s.status as trang_thai
+	dong = frappe.db.sql(
+		"""select i.name, i.parent, i.item_code, i.delivery_date, i.qty, i.delivered_qty, s.status as trang_thai
 		from `tabSales Order Item` i join `tabSales Order` s on s.name = i.parent
 		where s.docstatus = 1 and s.status != 'Cancelled' and i.delivery_date >= %s and i.delivery_date < %s""",
-		(str(getdate(tu)), str(getdate(den))), as_dict=True))
+		(str(getdate(tu)), str(getdate(den))), as_dict=True)
+	# v770 Codex #708: đơn sỉ web chưa đủ điều kiện làm (chưa chốt lịch, trả
+	# trước chưa đủ tiền) không chiếm suất mẻ, chỉ phần đã giao hay đã xuất
+	# hoá đơn còn tính. Cùng một nguồn với dong_phieu_dat: banh_si.don_khong_tinh.
+	from vagabond import banh_si
+
+	bo = banh_si.don_khong_tinh({d.get("parent") for d in dong if d.get("parent")})
+	return kem_da_xuat_hd([dict(d, chua_giu=1) if d.get("parent") in bo else d for d in dong])
 
 
 def dem_giu_cho(ngay):

@@ -72558,7 +72558,7 @@ var BSI_LICH = {
 function bsiChipLich(r) {
   var m = BSI_LICH[r.lich];
   if (!m) return '';
-  return '<span data-bsilich="' + h(r.lich) + '" style="background:' + m.nen + ';color:' + m.chu + ';border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap">' +
+  return '<span data-bsilich="' + h(r.lich) + '" style="background:' + m.nen + ';color:' + m.chu + ';border-radius:999px;padding:2px 9px;font-size:13px;font-weight:700;white-space:nowrap">' +
     m.ic + ' ' + h(r.lich_nhan) + '</span>';
 }
 function bsiNgayHen(r) { return r.ngay_hen || r.ngay; }
@@ -72616,7 +72616,7 @@ function bsiVeDs(kq) {
   ds.forEach(function (r) {
     if (bsiNgayHen(r) !== ngayCu) {
       ngayCu = bsiNgayHen(r);
-      html += '<div style="font-size:12.5px;font-weight:700;color:#475467;margin:14px 16px 2px;letter-spacing:.3px">' + h(bsiNhanNgay(ngayCu, kq.hom_nay)) + '</div>';
+      html += '<div style="font-size:13px;font-weight:700;color:#475467;margin:14px 16px 2px;letter-spacing:.3px">' + h(bsiNhanNgay(ngayCu, kq.hom_nay)) + '</div>';
     }
     html += bsiThe(r, !!kq.co_tien);
   });
@@ -72799,10 +72799,10 @@ function bsiTheLich(r) {
       'Đơn đã chốt. ' + (r.tinh_bep ? 'Đã cộng vào số Bếp phải làm ngày giao.' : 'Chờ đủ điều kiện tiền rồi mới cộng vào số Bếp phải làm.');
   return '<div class="card" data-bsithelich="1" style="padding:10px 13px">' +
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px"><b style="font-size:13.5px">Lịch giao</b>' +
-    (bsiChipLich(r) || '<span style="background:#dcfce7;color:#166534;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700">✓ ' + h(r.lich_nhan) + '</span>') + '</div>' +
+    (bsiChipLich(r) || '<span style="background:#dcfce7;color:#166534;border-radius:999px;padding:2px 9px;font-size:13px;font-weight:700">✓ ' + h(r.lich_nhan) + '</span>') + '</div>' +
     dong('Ngày khách muốn nhận', h(bsiNhanNgay(r.ngay_muon, today()))) +
     dong('Ngày giao xác nhận', r.ngay_xn ? h(bsiNhanNgay(r.ngay_xn, today())) : 'Chưa chốt') +
-    '<div style="font-size:12.5px;color:#475467;line-height:1.5;margin-top:4px">' + giai + '</div>' +
+    '<div style="font-size:13px;color:#475467;line-height:1.5;margin-top:4px">' + giai + '</div>' +
     (r.xep_duoc ? '<button class="btn gh" data-bsidoilich="1" style="margin:8px 0 0;min-height:44px">' + (r.lich === 'cho_xep' ? 'Chốt ngày giao' : 'Dời ngày giao') + '</button>' : '') +
     '</div>';
 }
@@ -72812,7 +72812,7 @@ function bsiSheetLich(r) {
     '<div style="font-size:13.5px;color:#475467;line-height:1.5">Khách muốn nhận ' + h(bsiNhanNgay(r.ngay_muon, today())).toLowerCase() + '. Chọn ngày Bếp làm kịp.</div>' +
     '<label style="display:block;font-size:13.5px;font-weight:700;color:#344054;margin:12px 0 6px" for="bsiNgayXn">Ngày giao xác nhận</label>' +
     '<input type="date" class="nt" id="bsiNgayXn" min="' + h(today()) + '" value="' + h(mac) + '" style="min-height:44px;font-size:16px;width:100%;box-sizing:border-box">' +
-    '<div id="bsiLichGhi" style="font-size:12.5px;color:#475467;line-height:1.5;margin-top:6px"></div>' +
+    '<div id="bsiLichGhi" style="font-size:13px;color:#475467;line-height:1.5;margin-top:6px"></div>' +
     '<button class="btn" data-bsilichok="1" style="margin:12px 0 0">Lưu ngày giao</button>' +
     '<button class="btn gh" data-bsidong="1" style="margin-top:9px">Để sau</button>');
   var o = ov.querySelector('#bsiNgayXn'), ghi = ov.querySelector('#bsiLichGhi');
