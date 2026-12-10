@@ -1492,7 +1492,7 @@ function bdSheetSuaAi(k) {
   var kn = bdKenh(k), co = !!(((BD.bai.ban || {})[k] || {}).chu), chon = [];
   var nut = function (attr, chu, phu, chinh) {
     return '<button ' + attr + ' class="btn' + (chinh ? '' : ' gh') + '" style="margin:8px 0 0;min-height:48px;font-size:15px;display:block;width:100%;text-align:left;padding:8px 14px">' + chu +
-      '<span style="display:block;font-size:13px;font-weight:500;color:' + (chinh ? 'rgba(255,255,255,.85)' : '#667085') + ';margin-top:2px;line-height:1.4">' + phu + '</span></button>';
+      '<span style="display:block;font-size:13px;font-weight:500;color:' + (chinh ? '#05323C' : '#667085') + ';margin-top:2px;line-height:1.4">' + phu + '</span></button>';
   };
   var ov = crmMoSheet('<div style="font-size:17px;font-weight:800;margin:0 2px 4px">Sửa chữ ' + h(kn.ten) + ' bằng AI</div>' +
     (co ? '<div style="font-size:13px;color:#667085;margin:0 2px 10px;line-height:1.45">Chạm góp ý nhanh hoặc gõ điều chưa ưng. AI sửa trên chữ đang có, giữ đúng thông tin bán hàng.</div>' +

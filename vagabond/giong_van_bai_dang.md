@@ -1,7 +1,5 @@
 # Giọng văn The Vagabond Pâtisserie cho AI soạn bài
 
-Chép từ skill vagabond-patisserie-copy (bản v2) của anh Việt ngày 17/11/2026, bỏ phần nghiên cứu, lên ý tưởng và hỏi lại vì AI trên app viết một lượt. Skill đổi thì chép lại tệp này.
-
 ## Phần 1 - Về thương hiệu & giọng văn gốc
 
 **Tên:** The Vagabond Pâtisserie  

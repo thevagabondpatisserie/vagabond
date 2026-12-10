@@ -1943,6 +1943,9 @@ def _anh_cho_ai(url):
 O_GIONG = {HIEU_VGB: "bai_dang_giong_vgb", HIEU_SO: "bai_dang_giong_so"}
 
 
+# giong_van_bai_dang.md chép từ skill vagabond-patisserie-copy (bản v2) ngày 17/11/2026, bỏ phần
+# nghiên cứu, lên ý tưởng và hỏi lại vì AI trên app viết một lượt. v774: Marketing thấy và sửa
+# tệp này trên màn Giọng văn AI, nên dòng ghi nguồn chuyển vào đây (không gọi tên người trên màn).
 def _giong_mac_dinh(hieu):
 	"""Giọng mặc định: The Vagabond là tệp đi kèm mã (chép từ skill viết bài của tiệm);
 	Sonneto không có tệp riêng (dùng phần giọng Sonneto trong luật app). Đọc hỏng thì rỗng."""

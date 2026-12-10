@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v774
+- Chưa ưng chữ AI: Sửa bằng AI theo góp ý, đổi câu mở bài, sửa giọng văn
+- AI học giọng viết từ Kho bản thảo
+
+
 ## v770
 - Trang Khách sỉ: quán mới đăng ký thử croissant Échiré
 
