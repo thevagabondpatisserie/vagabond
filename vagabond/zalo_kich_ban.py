@@ -2058,9 +2058,11 @@ def ds_tin(ma=None, trang_thai="", bat_dau=0, tim="", ky="", tu="", den=""):
 	if dk:
 		them["or_filters"] = dk
 	dem = {"tat_ca": 0}
-	for r in frappe.get_all(DT_TIN, filters=pham_vi, fields=["trang_thai", "count(name) as n"], group_by="trang_thai", **them):
-		dem[r.get("trang_thai")] = int(r.get("n") or 0)
-		dem["tat_ca"] += int(r.get("n") or 0)
+	from vagabond import dem_nhom
+
+	for tt, n in dem_nhom.dem_theo(DT_TIN, "trang_thai", pham_vi, them.get("or_filters")).items():
+		dem[tt] = n
+		dem["tat_ca"] += n
 	rows = frappe.get_all(DT_TIN, filters=loc, fields=["name", "kich_ban", "khach", "ten_khach", "sdt", "hoa_don", "voucher",
 		"trang_thai", "loi", "creation", "luc_gui"], order_by="creation desc", limit_start=so_nguyen(bat_dau), limit_page_length=51, **them)
 	ten = {}
