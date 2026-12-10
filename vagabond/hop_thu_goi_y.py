@@ -79,12 +79,11 @@ def nhan_luot(ht, moc):
 
 
 def _moc_don(ht):
-	"""Lúc đơn gần nhất của hội thoại lên (hay đang gửi); chưa có đơn thì None."""
+	"""Lúc đơn gần nhất của hội thoại lên (hay đang gửi); chưa có đơn thì None. Một nguồn:
+	hop_thu_don.moc_don_cua."""
 	from vagabond import hop_thu_don as D
 
-	r = frappe.db.sql("""select max(gui_luc) from `tab%s` where hoi_thoai = %%s
-		and trang_thai in ('Đã lên đơn', 'Đang gửi')""" % D.DT, ht)
-	return get_datetime(r[0][0]) if r and r[0][0] else None
+	return D.moc_don_cua(ht)
 
 
 def doc_mot(ht):
@@ -114,16 +113,15 @@ def doc_mot(ht):
 	co_sau = moc_don is None or any(get_datetime(x.luc) > moc_don for x in vao)
 	mau = [m["ten"] for m in hop_thu.cau_mau(c)]
 	them = ("\nCÂU MẪU: %s\n" % "; ".join(mau)) if mau else "\n"
-	if moc_don:
-		them += "ĐƠN TRƯỚC ĐÃ LÊN LÚC %s: chỉ trích phiếu đặt từ tin SAU lúc đó.\n" % t.nhan_ngay(moc_don)
 	ds_mon = D._mon_cho_ai()
 	D._dem_dien()
 	try:
-		chu = hop_thu_tro_ly._goi(cg, t.LUAT_DIEN_DON + G.LUAT_GOI_Y_THEM, D.hoi_dien(tin, ds_mon, them), DAI_DOC)
+		chu = hop_thu_tro_ly._goi(cg, t.LUAT_DIEN_DON + G.LUAT_GOI_Y_THEM, D.hoi_dien(tin, ds_mon, them, moc_don), DAI_DOC)
 	except Exception:
 		frappe.log_error(title="Chat tư vấn khách: Gợi ý cho Sales chưa đọc được", message=frappe.get_traceback())
 		return ""
-	kq = D.xu_ly_dien(chu, ds_mon)
+	# #716: ô nào cũng phải có căn cứ trong tin khách sau đơn trước, kiểm ở máy chủ.
+	kq = D.loc_dien(D.xu_ly_dien(chu, ds_mon), tin, moc_don, ds_mon)
 	gy = G.doc_goi_y(chu, {m.ma for m in ds_mon}, mau, t.so_tai_khoan_trong)
 	ten_mon = {m.ma: m.ten or m.ma for m in ds_mon}
 	luu = {
@@ -131,6 +129,7 @@ def doc_mot(ht):
 		"ten_mon": {ma: ten_mon.get(ma, ma) for v in gy["viec"] for ma in v.get("mon") or []},
 		"dien": G.dien_sau_don(kq["dien"], co_sau),
 		"goi_y_mon": kq["goi_y_mon"] if co_sau else [], "chua_khop": kq["chua_khop"] if co_sau else [],
+		"lap_lai": kq["lap_lai"] if co_sau else 0,
 	}
 	return moc_tin.name if ghi(ht, luu) else ""
 
@@ -212,8 +211,10 @@ def cho_hoi_thoai(h):
 		return ra
 	moc_don = _moc_don(h["name"])
 	sau_don = moc_don is None or get_datetime(gy.get("luc")) > moc_don
-	viec = G.viec_cuoi(gy, gy.get("dien") if sau_don else {}, _nhap_du(h["name"]))
+	viec = G.viec_cuoi(gy, gy.get("dien") if sau_don else {}, _nhap_du(h["name"]), bool(sau_don and gy.get("lap_lai")))
 	for v in viec:
+		if v["ma"] == "lap_lai":
+			v["phu"] = "Khách muốn lấy như đơn trước: bấm để chép món, người nhận, địa chỉ của đơn trước vào Tạo đơn, kiểm lại từng ô viền xanh."
 		v["chu"] = G.chu_nut(v, gy.get("ten_mon"))
 		if v["ma"] == "gui_mon":
 			v["tim"] = str((gy.get("ten_mon") or {}).get((v.get("mon") or [""])[0]) or "")[:60]
@@ -250,3 +251,24 @@ def ai_cho(ht=None):
 	if not frappe.db.exists(hop_thu.DT_HT, ht):
 		frappe.throw("Không tìm thấy hội thoại.")
 	return cho_tao_don(ht)
+
+
+@frappe.whitelist()
+def don_truoc(ht=None):
+	"""#716 nút "Dùng lại đơn trước": món (giá hôm nay, món thôi bán thì bỏ), người đặt, người nhận,
+	địa chỉ của đơn gần nhất đã lên. KHÔNG có ngày, khung giờ, lời chúc. Màn hình chỉ điền ô còn
+	trống, viền xanh để Sales kiểm; không lưu, không lên đơn."""
+	from vagabond import hop_thu_don as D
+
+	hop_thu._kiem()
+	if not frappe.db.exists(hop_thu.DT_HT, ht):
+		frappe.throw("Không tìm thấy hội thoại.")
+	r = frappe.get_all(D.DT, filters={"hoi_thoai": ht, "trang_thai": "Đã lên đơn"}, fields=["du_lieu", "ma_don"],
+		order_by="gui_luc desc, creation desc", limit_page_length=1)
+	if not r:
+		frappe.throw("Hội thoại này chưa có đơn nào đã lên để dùng lại.")
+	p = G.lay_lai_don(G.doc_luu(r[0].du_lieu))
+	if p.get("mon"):
+		D._them_gia(p)
+		p["mon"] = [x for x in p["mon"] if x.get("gia")]
+	return {"ma_don": r[0].ma_don or "", "dien": p}

@@ -85,6 +85,7 @@ var ctx = {
       return Promise.resolve(tra);
     }
     if (ten === 'd.xem_tong') return Promise.resolve(thieuMay);
+    if (ten === 'vagabond.hop_thu_goi_y.don_truoc') return Promise.resolve(JSON.parse(JSON.stringify(may.donTruoc || {})));
     if (ten === 'vagabond.dia_chi.goi_y_dia_chi') {
       var q = a.q;
       return new Promise(function (ok) { cho.push(function () { ok({ suggestions: [{ mo_ta: q + ' (gợi ý)', place_id: 'P-' + q }] }); }); });
@@ -114,10 +115,10 @@ var ctx = {
   htkGuiForm: function () { lam.push('gui_form'); }, htkGuiQrNhanh: function () { lam.push('gui_qr'); }
 };
 vm.createContext(ctx);
-vm.runInContext(dongVar('HTK_S2') + dongVar('HTK_O_DOI') + khoiNhap() + ['htkLuuNhap', 'htkVeKhach', 'htkChanNut', 'htkTaoDon', 'htkTaoDonLai', 'htkVeDon', 'htkVeTong',
+vm.runInContext(dongVar('HTK_S2') + dongVar('HTK_O_DOI') + dongVar('HTK_LAP_LAI') + dongVar('HTK_DAU') + khoiNhap() + ['htkLuuNhap', 'htkLapLai', 'htkGopDau', 'htkDatDiaChi', 'htkVeKhach', 'htkChanNut', 'htkTaoDon', 'htkTaoDonLai', 'htkVeDon', 'htkVeTong',
   'htkTenCh', 'htkOThieu', 'htkOCua', 'htkOTim', 'htkDanhDau', 'htkGhepAi', 'htkBoAi', 'htkGoiYMon', 'htkThemMonGoiY', 'htkLocGoiY', 'htkSalesChon', 'htkKhoaNhap', 'htkSao', 'htkThayP', 'htkGop3', 'htkGiuTro', 'htkSuaTay', 'htkBoSua', 'htkDoiAi', 'htkApDoi', 'htkApTuDien'].map(cat).join('\n') +
   '\n' + dongVar('HTK_IC_VIEC') + ['htkHangLoai', 'htkNutLoai', 'htkGoiYHtml', 'htkLamViec', 'htkNgayVn', 'htkNgay'].map(cat).join('\n') +
-  '\nthis.htkVeKhach = htkVeKhach; this.htkOTim = htkOTim; this.htkGop3 = htkGop3; this.htkDoiAi = htkDoiAi; this.htkApDoi = htkApDoi;' +
+  '\nthis.htkVeKhach = htkVeKhach; this.htkOTim = htkOTim; this.htkGop3 = htkGop3; this.htkGhepAi = htkGhepAi; this.htkBoSua = htkBoSua; this.htkDoiAi = htkDoiAi; this.htkApDoi = htkApDoi;' +
   'this.htkHangLoai = htkHangLoai; this.htkNutLoai = htkNutLoai; this.htkGoiYHtml = htkGoiYHtml; this.htkLamViec = htkLamViec; this.htkApTuDien = htkApTuDien;', ctx);
 
 
@@ -233,8 +234,60 @@ function thuan() {
   la('câu mẫu đã xoá: báo', thongBao.slice(-1)[0], 'Câu mẫu này không còn trong Sổ tay Sales.');
 }
 
+/* Codex #716: hai máy cùng xoá hai ô khác nhau thì dấu "Sales đã sửa" của CẢ HAI máy được giữ; tin khách sau đó
+   không điền lại ô nào. Dấu ô AI điền: máy nào bỏ (Sales sửa ô) thì bỏ. */
+function haiMayDau() {
+  var goc = { ten: 'Chị Một', sdt: '0900000001', sales_sua: [], ai_dien: ['ten', 'sdt'] };
+  var a = { ten: '', sdt: '0900000001', sales_sua: ['ten'], ai_dien: ['sdt'] };
+  var b = { ten: 'Chị Một', sdt: '', sales_sua: ['sdt'], ai_dien: ['ten'] };
+  var g = ctx.htkGop3(goc, a, b);
+  la('hai máy xoá hai ô: cả hai ô rỗng, giữ dấu sửa của cả hai', [g.ten, g.sdt, g.sales_sua.slice().sort()], ['', '', ['sdt', 'ten']]);
+  la('dấu ô AI điền: máy nào bỏ thì bỏ', g.ai_dien, []);
+  var S = { p: g };
+  ctx.htkApTuDien(S, { tin: 'T9', luc: '2026-12-10 11:00:00', dien: { ten: 'Chị Một', sdt: '0900000001', ngay: '2026-12-24' }, goi_y_mon: [], chua_khop: [] });
+  la('tin khách sau đó: không điền lại ô hai máy đã xoá, ô trống khác vẫn điền', [S.p.ten, S.p.sdt, S.p.ngay], ['', '', '2026-12-24']);
+  la('gộp dấu: mỗi phần tử một lần, thêm từ hai phía', ctx.htkGop3({ ai_bo: ['x'] }, { ai_bo: ['x', 'y'] }, { ai_bo: ['x', 'z', 'y'] }).ai_bo, ['x', 'y', 'z']);
+}
+
+/* Codex #716: áp địa chỉ khách vừa đổi thì bỏ toạ độ, liên kết sổ địa chỉ, phường tỉnh và phí giao đã tra cho nơi cũ. */
+function diaChiDoi() {
+  var p = { dia_chi: '9 Đường Cũ', ma_dia_chi: 'DC-1', ten_dc: 'Nhà', lat: 10.1, lng: 106.1, phuong: 'Phường Cũ', tinh: 'Tỉnh Cũ', dia_chi_cu: 'x',
+    phi_giao: 30000, phi_nguon: 'greensm', tai_quay: 0 };
+  var d = ctx.htkDoiAi(p, { dia_chi: '5 Đường Mới' });
+  la('đổi địa chỉ hiện cũ và mới', d.map(function (x) { return x.k; }), ['dia_chi']);
+  ctx.htkApDoi(p, d[0]);
+  la('áp địa chỉ mới: bỏ toạ độ, sổ địa chỉ, phường tỉnh, phí giao cũ',
+    [p.dia_chi, p.ma_dia_chi, p.ten_dc, p.lat, p.lng, p.phuong, p.tinh, p.dia_chi_cu, p.phi_giao, p.phi_nguon, p.ai_dien],
+    ['5 Đường Mới', '', '', null, null, '', '', '', 0, '', ['dia_chi']]);
+  var q = { dia_chi: '', lat: 10.1, lng: 106.1, phi_giao: 25000, phi_nguon: 'tay', tai_quay: 0 };
+  ctx.htkGhepAi(q, { dia_chi: '7 Đường Khác' });
+  la('tự điền địa chỉ vào ô trống: cũng bỏ toạ độ và phí cũ', [q.dia_chi, q.lat, q.phi_giao, q.phi_nguon], ['7 Đường Khác', null, 0, '']);
+}
+
+/* #716 (anh Việt): khách nói "lấy như lần trước". Sales bấm "Dùng lại đơn trước" mới chép; thẻ Tạo đơn chỉ điền ô trống,
+   viền xanh; ô Sales đã gõ giữ nguyên; không có ngày, lời chúc của đơn cũ. */
+async function lapLai() {
+  hen = []; goi = []; thongBao = []; luu = []; ctx._henTd = null;
+  may.p = { ten: 'Chị Đã Gõ', sdt: '', dia_chi: '', mon: [], ghi_chu: '', tai_quay: 0, nguoi_nhan_la_nguoi_dat: 1, cua_hang: 'D1', ngay: '' };
+  may.ai = 1; may.pb = 'pb0'; may.n = 0; may.tdi = { bat: 0, kq: null }; may.aicho = null;
+  may.donTruoc = { ma_don: 'VGB2612D0001', dien: { ten: 'Chị Cũ', sdt: '0900000009', dia_chi: '9 Đường Cũ', mon: [{ ma: 'M2', sl: 1, ten: 'Bánh Hai', gia: 50000 }] } };
+  var el = tl.createElement('div'); tl.body.appendChild(el); el.hkHt = 'A';
+  var the = tl.createElement('div'); tl.body.appendChild(the);
+  var oo = { khach: function (tab) { ctx.htkVeKhach(the, 'A', tab, { chan: 1 }); } };
+  ctx.htkLamViec(el, 'A', oo, { ma: 'lap_lai' }); await xa(); await xa(); await chayHen(); await xa(); await chayHen();
+  la('đã hỏi đơn trước rồi mở Tạo đơn', [goi.indexOf('vagabond.hop_thu_goi_y.don_truoc') >= 0, goi.indexOf('d.mo_tao_don') >= 0], [true, true]);
+  la('chỉ ô trống được điền từ đơn trước; tên Sales đã gõ giữ; ngày không chép',
+    [may.p.ten, may.p.sdt, may.p.dia_chi, (may.p.mon || []).map(function (m) { return m.ma + 'x' + m.sl; }), may.p.ngay],
+    ['Chị Đã Gõ', '0900000009', '9 Đường Cũ', ['M2x1'], '']);
+  la('ô chép từ đơn trước có viền AI để Sales kiểm', ['sdt', 'dia_chi', 'mon'].every(function (k) { return (may.p.ai_dien || []).indexOf(k) >= 0; }), true);
+  la('dùng một lần: mở lại thẻ không chép nữa', Object.keys(ctx.HTK_LAP_LAI || {}).length, 0);
+}
+
 (async function () {
   thuan();
+  haiMayDau();
+  diaChiDoi();
+  await lapLai();
   await tuDien();
   await hoiMon();
   await haiMay();

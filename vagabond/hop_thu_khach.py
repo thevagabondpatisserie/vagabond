@@ -548,6 +548,11 @@ def gui_trong_khoa(ht, chu, nguon, nguoi, khoa_gui, du_thao=None, tin_khach_cuoi
 	if tin_khach_cuoi and _tin_khach_cuoi(ht) != tin_khach_cuoi:
 		return {"ok": 0, "tin": du_thao or "", "bo_qua": 1,
 			"loi": "Khách vừa nhắn thêm sau câu trợ lý soạn: câu soạn chờ Sales duyệt."}
+	if tin_khach_cuoi and h.get("loai_chat") == "Khiếu nại":
+		# v777 (Codex #716): đọc loại chat HIỆN HÀNH dưới khoá. Sales vừa đổi sang Khiếu nại trong lúc
+		# trợ lý đang soạn thì câu soạn không tự gửi, nằm lại chờ Sales duyệt.
+		return {"ok": 0, "tin": du_thao or "", "bo_qua": 1,
+			"loi": "Hội thoại đang là Khiếu nại: câu trợ lý soạn chờ Sales duyệt."}
 	if khoa_gui:
 		cu = frappe.db.get_value(DT_TIN, {"hoi_thoai": ht, "khoa_gui": khoa_gui}, ["name", "trang_thai", "loi"], as_dict=True)
 		if cu and cu.trang_thai == "Lỗi":

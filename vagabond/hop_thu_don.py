@@ -619,25 +619,56 @@ def dien_tu_chat(ht=None):
 	if _dem_dien() > TRAN_DIEN_NGAY:
 		frappe.throw("Hôm nay đã dùng hết %d lượt Điền từ chat của tiệm. Điền tay các ô, mai dùng lại." % TRAN_DIEN_NGAY)
 	ds_mon = _mon_cho_ai()
+	moc = moc_don_cua(ht)
 	try:
-		chu = hop_thu_tro_ly._goi(c, t.LUAT_DIEN_DON, hoi_dien(tin, ds_mon), DAI_DIEN)
+		chu = hop_thu_tro_ly._goi(c, t.LUAT_DIEN_DON, hoi_dien(tin, ds_mon, "", moc), DAI_DIEN)
 	except Exception:
 		frappe.log_error(title="Chat tư vấn khách: Điền từ chat chưa đọc được", message=frappe.get_traceback())
 		frappe.throw("Trợ lý chưa đọc được hội thoại lúc này. Thử lại sau ít phút hoặc điền tay.")
-	return xu_ly_dien(chu, ds_mon)
+	return loc_dien(xu_ly_dien(chu, ds_mon), tin, moc, ds_mon)
 
 
-def hoi_dien(tin, ds_mon, them=""):
+def hoi_dien(tin, ds_mon, them="", moc_don=None):
 	"""Câu gửi trợ lý để trích phiếu đặt (một nguồn cho nút Điền từ chat và v777 tự điền):
-	hôm nay, khung giờ giao, món đang bán, phần them (v777: câu mẫu), rồi hội thoại."""
+	hôm nay, khung giờ giao, món đang bán, phần them (v777: câu mẫu), rồi hội thoại.
+	moc_don (#716): đơn trước đã lên thì tách PHẦN CŨ (chỉ để tóm tắt, xếp loại) khỏi PHẦN MỚI
+	(chỉ trích phiếu đặt từ tin khách ở đây). Máy chủ vẫn kiểm lại căn cứ từng ô (loc_dien)."""
 	from frappe.utils import nowdate
 
+	from vagabond import goi_y_sales_thuan as G
 	from vagabond import tang_qua_don
 
+	cu, moi = G.chia_tin(tin, moc_don)
+	if cu:
+		hoi = ("PHẦN CŨ, trước lúc đơn trước lên %s (CHỈ để tóm tắt và xếp loại, KHÔNG lấy ô phiếu đặt nào từ đây):\n%s\n\n"
+			"PHẦN MỚI, sau đơn trước (chỉ lấy ô phiếu đặt từ tin KHÁCH ở đây; khách nói \"như lần trước\" thì để trống, "
+			"Sales sẽ tự chọn dùng lại đơn trước):\n%s") % (t.nhan_ngay(moc_don), t.dong_hoi_thoai(cu), t.dong_hoi_thoai(moi) or "(chưa có tin)")
+	else:
+		hoi = t.dong_hoi_thoai(tin)
 	return "Hôm nay: %s.\nKHUNG GIỜ GIAO: %s.\n\nMÓN (mã | tên | giá):\n%s\n%s\nHỘI THOẠI (cũ trước, mới sau; đầu dòng là lúc gửi tin):\n%s" % (
 		t.nhan_ngay(nowdate(), co_gio=False), ", ".join(tang_qua_don.KHUNG_GIO),
 		"\n".join("%s | %s | %s" % (m.ma, m.ten or m.ma, int(m.gia or 0)) for m in ds_mon) or "(chưa có)",
-		them, t.dong_hoi_thoai(tin))
+		them, hoi)
+
+
+def moc_don_cua(ht):
+	"""Lúc đơn gần nhất của hội thoại lên (hay đang gửi); chưa có đơn thì None."""
+	from frappe.utils import get_datetime
+
+	r = frappe.db.sql("""select max(gui_luc) from `tab%s` where hoi_thoai = %%s
+		and trang_thai in ('Đã lên đơn', 'Đang gửi')""" % DT, ht)
+	return get_datetime(r[0][0]) if r and r[0][0] else None
+
+
+def loc_dien(kq, tin, moc_don, ds_mon):
+	"""#716 MỘT cửa cho mọi đường tự điền và Điền từ chat: chỉ giữ ô có căn cứ trong tin khách sau
+	đơn trước (chưa có đơn thì cả hội thoại), kiểm từng ô ở máy chủ. Thêm lap_lai khi khách nói
+	"như lần trước" sau đơn trước (chỉ thành lựa chọn cho Sales, không tự dùng lại)."""
+	from vagabond import goi_y_sales_thuan as G
+
+	chu = G.chu_can_cu(tin, moc_don)
+	dien, gy, ck = G.loc_can_cu(kq.get("dien"), chu, {m.ma: m.ten or m.ma for m in ds_mon}, kq.get("goi_y_mon"), kq.get("chua_khop"))
+	return {"dien": dien, "goi_y_mon": gy, "chua_khop": ck, "lap_lai": 1 if moc_don and G.muon_lap_lai(chu) else 0}
 
 
 def xu_ly_dien(chu, ds_mon):

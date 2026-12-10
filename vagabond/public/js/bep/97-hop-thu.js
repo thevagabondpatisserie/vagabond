@@ -758,13 +758,14 @@ function htkGoiYHtml(g) {
       return '<button class="hk-nb" data-gyv="' + i + '">' + htkIc(HTK_IC_VIEC[v.ma] || 'arrow-right', 16) + '<span>' + h(v.chu || '') + '</span></button>';
     }).join('') + '</div>' : '') + (phu ? '<div class="ph">' + h(phu) + '</div>' : '') + '</div>';
 }
-var HTK_IC_VIEC = { mo_tao_don: 'shopping-cart', gui_mon: 'cake', hoi_thieu: 'message-circle', cau_mau: 'book-open', gui_form: 'clipboard-list', gui_qr: 'scan' };
+var HTK_IC_VIEC = { lap_lai: 'repeat', mo_tao_don: 'shopping-cart', gui_mon: 'cake', hoi_thieu: 'message-circle', cau_mau: 'book-open', gui_form: 'clipboard-list', gui_qr: 'scan' };
 /* v777: bấm một việc gợi ý chỉ MỞ đúng màn hay chèn câu vào ô soạn; Sales vẫn tự bấm Gửi.
    Danh sách việc cố định (máy chủ lọc, goi_y_sales_thuan.VIEC): không chạy gì ngoài danh sách này. */
 function htkLamViec(el, ht, o, v) {
   var m = el.hkM || {}, mo = !!(m.cua_so && m.cua_so.mo && m.gui_bat);
   var ta = el.querySelector('.hk-soan textarea');
   if (v.ma === 'mo_tao_don') return o.khach(1);
+  if (v.ma === 'lap_lai') return htkLapLai(el, ht, o);
   if (v.ma === 'gui_mon') return htkGuiMon(el, ht, o, mo, v.tim || '');
   if (v.ma === 'hoi_thieu') { if (ta) htkChen(ta, v.cau || ''); return; }
   if (v.ma === 'cau_mau') {
@@ -775,6 +776,18 @@ function htkLamViec(el, ht, o, v) {
   }
   if (v.ma === 'gui_form') return htkGuiForm(el, ht, o, mo);
   if (v.ma === 'gui_qr') return htkGuiQrNhanh(el, ht, o);
+}
+/* v777 #716: khách nói "lấy như lần trước". Sales bấm mới lấy món, người nhận, địa chỉ của đơn trước; thẻ Tạo đơn
+   chỉ điền ô còn trống, viền xanh để Sales kiểm. Máy không tự dùng lại đơn cũ. */
+var HTK_LAP_LAI = {};
+async function htkLapLai(el, ht, o) {
+  try {
+    var r = await api('vagabond.hop_thu_goi_y.don_truoc', { ht: ht });
+    if (!el.isConnected || el.hkHt !== ht || (o.con && !o.con())) return;
+    HTK_LAP_LAI[ht] = r.dien || {};
+    toast('Đã lấy đơn ' + (r.ma_don || 'trước') + ': kiểm từng ô viền xanh rồi bấm Tạo đơn.');
+    o.khach(1);
+  } catch (e) { toast(htkLoi(e), 5000); }
 }
 /* v777: Sales đổi loại chat. Chọn tay thì trợ lý không đổi lại; "Để trợ lý tự xếp" trả về cho trợ lý. */
 function htkDoiLoai(el, ht, o) {
@@ -1328,6 +1341,10 @@ async function htkTaoDon(kb, ht, o) {
   /* v777 tự điền sau tin khách: áp phần trợ lý đã đọc (chỉ ô còn trống, chỉ một lần mỗi tin). */
   var tdi = d.tu_dien || {};
   var daAp = !htkKhoaNhap(S2) && tdi.kq ? htkApTuDien(S2, tdi.kq) : 0;
+  if (!htkKhoaNhap(S2) && HTK_LAP_LAI[ht]) {
+    if (htkGhepAi(S2.p, htkBoSua(HTK_LAP_LAI[ht], S2.p.sales_sua)).length) daAp = true;
+    delete HTK_LAP_LAI[ht];
+  }
   htkVeDon(kb, ht, S2, o);
   if (daAp && S2.doi) S2.doi(false);
   /* Thẻ còn mở: hỏi lại mỗi 15 giây trợ lý đã đọc thêm tin khách chưa. */
@@ -1349,10 +1366,25 @@ function htkSao(x) { return JSON.parse(JSON.stringify(x == null ? {} : x)); }
 function htkThayP(p, moi) { Object.keys(p).forEach(function (k) { delete p[k]; }); Object.keys(moi).forEach(function (k) { p[k] = moi[k]; }); }
 /* v777 THUẦN: gộp ba phía khi hai máy cùng sửa một nháp. Ô máy này đã đổi so với bản đã đọc (goc) thì giữ
    của máy này; ô máy này chưa đụng thì lấy bản trên máy chủ (may). Không lấy nguyên nháp cũ đè nháp mới. */
+var HTK_DAU = ['sales_sua', 'sales_chon', 'ai_bo', 'ai_dien'];
+/* THUẦN (Codex #716): danh sách dấu (ô Sales đã sửa, đã chọn, thay đổi đã bỏ, ô AI điền) gộp theo TỪNG phần tử:
+   phần tử máy nào thêm thì giữ, máy nào bỏ thì bỏ. Không lấy nguyên mảng của một máy. */
+function htkGopDau(goc, a, b) {
+  goc = goc || []; a = a || []; b = b || [];
+  var ra = [];
+  function co(x, y) { return y.indexOf(x) >= 0; }
+  goc.concat(a, b).forEach(function (x) {
+    if (co(x, ra)) return;
+    var giu = co(x, goc) ? (co(x, a) && co(x, b)) : (co(x, a) || co(x, b));
+    if (giu) ra.push(x);
+  });
+  return ra;
+}
 function htkGop3(goc, cuaToi, may) {
   var ra = {}, ks = {};
   [goc, cuaToi, may].forEach(function (o) { Object.keys(o || {}).forEach(function (k) { ks[k] = 1; }); });
   Object.keys(ks).forEach(function (k) {
+    if (HTK_DAU.indexOf(k) >= 0 && (Array.isArray(cuaToi[k]) || Array.isArray(may[k]))) { ra[k] = htkGopDau(goc[k], cuaToi[k], may[k]); return; }
     var doi = JSON.stringify(cuaToi[k]) !== JSON.stringify(goc[k]);
     var v = doi ? cuaToi[k] : may[k];
     if (v !== undefined) ra[k] = htkSao({ v: v }).v;
@@ -1408,6 +1440,12 @@ function htkDoiAi(p, dien) {
   });
   return ra;
 }
+/* THUẦN (Codex #716): đặt địa chỉ mới gõ chữ thì bỏ liên kết sổ địa chỉ, toạ độ, phường, tỉnh và phí giao đã tra
+   (phí đó của nơi cũ). Một chỗ cho mọi đường AI đổi địa chỉ. */
+function htkDatDiaChi(p, dc) {
+  p.dia_chi = dc; p.ma_dia_chi = ''; p.ten_dc = ''; p.lat = null; p.lng = null; p.phuong = ''; p.tinh = ''; p.dia_chi_cu = '';
+  p.phi_giao = 0; p.phi_nguon = '';
+}
 /* v777 THUẦN: Sales bấm Áp dụng một thay đổi. Ô đổi theo trợ lý thì viền xanh "AI điền, kiểm lại". */
 function htkApDoi(p, x) {
   if (x.k.indexOf('mon:') === 0) {
@@ -1415,7 +1453,8 @@ function htkApDoi(p, x) {
     if (co) co.sl = Math.max(1, Math.min(99, +x.moi || 1));
   } else if (x.k.indexOf('mon+') === 0) {
     htkThemMonGoiY(p, x.mon, x.mon.sl);
-  } else p[x.k] = x.moi;
+  } else if (x.k === 'dia_chi') htkDatDiaChi(p, x.moi);
+  else p[x.k] = x.moi;
   var o = x.k.indexOf('mon') === 0 ? 'mon' : x.k;
   p.ai_dien = p.ai_dien || [];
   if (p.ai_dien.indexOf(o) < 0) p.ai_dien.push(o);
@@ -1803,7 +1842,7 @@ function htkGhepAi(p, dien) {
     if (dien[k] && trong(k)) { p[k] = dien[k]; da.push(k); }
   });
   if (dien.dia_chi && !+p.tai_quay && trong('dia_chi')) {
-    p.dia_chi = dien.dia_chi; p.ma_dia_chi = ''; p.lat = null; p.lng = null; p.phuong = ''; p.tinh = '';
+    htkDatDiaChi(p, dien.dia_chi);
     da.push('dia_chi');
   }
   if ((dien.ten_nhan || dien.sdt_nhan) && !+p.tai_quay && trong('ten_nhan') && trong('sdt_nhan') && (!+p.nguoi_nhan_la_nguoi_dat || !daChon('nguoi_nhan_la_nguoi_dat'))) {

@@ -17,6 +17,7 @@ Luật giữ ở đây:
 import datetime
 import json
 import re
+import unicodedata
 
 LOAI_CHAT = ("Hỏi mua", "Chốt đơn", "Khiếu nại", "Hỏi thông tin", "Khác")
 MA_LOAI = {"hoi_mua": "Hỏi mua", "chot_don": "Chốt đơn", "khieu_nai": "Khiếu nại",
@@ -39,8 +40,11 @@ LOAI_TU_CHU_DE = {
 
 # Việc gợi ý được phép, và chữ trên nút. Không có việc nào tự gửi khách: nút chỉ mở đúng
 # màn (Gửi món, Gửi form, Gửi QR đều còn bước xác nhận của Sales) hoặc chèn câu vào ô soạn.
-VIEC = ("mo_tao_don", "gui_mon", "hoi_thieu", "cau_mau", "gui_form", "gui_qr")
+VIEC = ("lap_lai", "mo_tao_don", "gui_mon", "hoi_thieu", "cau_mau", "gui_form", "gui_qr")
+# Việc máy chủ tự quyết theo dữ liệu, mô hình không được tự thêm.
+VIEC_MAY = ("lap_lai", "mo_tao_don")
 CHU_VIEC = {
+	"lap_lai": "Dùng lại đơn trước",
 	"mo_tao_don": "Mở Tạo đơn",
 	"gui_mon": "Gửi món",
 	"hoi_thieu": "Chèn câu hỏi",
@@ -112,7 +116,7 @@ def doc_goi_y(chu, ma_mon=(), ten_cau_mau=(), co_so_tk=None):
 		if not isinstance(x, dict) or len(viec) >= TRAN_VIEC:
 			continue
 		ma = str(x.get("ma") or "").strip()
-		if ma not in VIEC or ma == "mo_tao_don" or ma in da:
+		if ma not in VIEC or ma in VIEC_MAY or ma in da:
 			continue
 		v = {"ma": ma}
 		if ma == "gui_mon":
@@ -143,12 +147,16 @@ def du_thong_tin(dien):
 	return bool(dien.get("tai_quay")) or bool(dien.get("dia_chi"))
 
 
-def viec_cuoi(goi_y, dien, co_nhap_du=False):
+def viec_cuoi(goi_y, dien, co_nhap_du=False, lap_lai=False):
 	"""THUẦN: danh sách việc hiện cho Sales. Khách đã nói đủ (theo trợ lý) hoặc nháp đã đủ ô
-	thì "Mở Tạo đơn" đứng đầu. Tối đa TRAN_VIEC việc, mỗi loại một lần."""
-	viec = [v for v in (goi_y or {}).get("viec") or [] if isinstance(v, dict) and v.get("ma") in VIEC]
+	thì "Mở Tạo đơn" đứng đầu. Khách nói "lấy như lần trước" (lap_lai, máy chủ dò sau đơn
+	trước) thì "Dùng lại đơn trước" đứng đầu: Sales bấm mới chép, máy không tự dùng lại.
+	Tối đa TRAN_VIEC việc, mỗi loại một lần."""
+	viec = [v for v in (goi_y or {}).get("viec") or [] if isinstance(v, dict) and v.get("ma") in VIEC and v.get("ma") not in VIEC_MAY]
 	if co_nhap_du or du_thong_tin(dien):
-		viec = [{"ma": "mo_tao_don"}] + [v for v in viec if v["ma"] not in ("mo_tao_don", "hoi_thieu", "gui_form")]
+		viec = [{"ma": "mo_tao_don"}] + [v for v in viec if v["ma"] not in ("hoi_thieu", "gui_form")]
+	if lap_lai:
+		viec = [{"ma": "lap_lai"}] + viec
 	ra, da = [], set()
 	for v in viec:
 		if v["ma"] in da:
@@ -216,3 +224,159 @@ def doc_luu(s):
 	except (TypeError, ValueError):
 		return {}
 	return d if isinstance(d, dict) else {}
+
+
+# ---------------------------------------------------------------- căn cứ tự điền
+# Anh Việt (#716, 10/12/2026): tự điền phải có căn cứ từ tin khách SAU đơn trước, kiểm ở máy
+# chủ. Hội thoại cũ vẫn đưa trợ lý để tóm tắt, nhưng mỗi ô trợ lý trích phải tìm thấy trong
+# chữ căn cứ; ô không có căn cứ thì bỏ (thà để trống cho Sales điền còn hơn chép đơn cũ).
+
+_CHU_CHUNG_MON = frozenset(("banh", "cake", "the", "vagabond", "hop", "size", "co", "cai", "set", "mini", "lon", "nho",
+	"vi", "loai", "kem", "va", "voi", "cua", "tiem", "patisserie"))
+
+
+def bo_dau(s):
+	"""THUẦN: chữ thường, bỏ dấu tiếng Việt, mọi ký tự khác chữ số thành dấu cách."""
+	s = unicodedata.normalize("NFD", str(s or "").lower().replace("đ", "d"))
+	s = "".join(ch for ch in s if unicodedata.category(ch) != "Mn")
+	return " ".join(re.sub(r"[^0-9a-z]+", " ", s).split())
+
+
+def chia_tin(tin, moc_don):
+	"""THUẦN: (tin cũ, tin mới) theo lúc đơn trước lên. Chưa có đơn trước thì mọi tin là mới.
+	tin: [{chieu, noi_dung, luc}], cũ trước."""
+	moc = _dt(moc_don) if moc_don else None
+	if moc is None:
+		return [], list(tin or [])
+	cu, moi = [], []
+	for x in tin or []:
+		lc = _dt(x.get("luc"))
+		(moi if lc is not None and lc > moc else cu).append(x)
+	return cu, moi
+
+
+def chu_can_cu(tin, moc_don):
+	"""THUẦN: chữ làm căn cứ cho tự điền. Có đơn trước: chỉ tin KHÁCH sau lúc đơn trước lên
+	(tin tiệm sau đơn, như tin xác nhận đơn, nhắc lại đơn cũ nên không tính). Chưa có đơn:
+	cả hội thoại (Sales có thể ghi lại điều khách nói qua điện thoại)."""
+	cu, moi = chia_tin(tin, moc_don)
+	if moc_don:
+		moi = [x for x in moi if x.get("chieu") == "Vào"]
+	return "\n".join(str(x.get("noi_dung") or "") for x in moi)
+
+
+def _so(s):
+	d = re.sub(r"\D", "", str(s or ""))
+	return d[-9:] if len(d) >= 9 else d
+
+
+def _co_tu(gt, tu, ti_le):
+	"""Tỉ lệ từ (đã bỏ dấu) của giá trị nằm trong căn cứ đạt ti_le."""
+	ds = [w for w in bo_dau(gt).split() if len(w) >= 2 or w.isdigit()]
+	if not ds:
+		return False
+	return sum(1 for w in ds if w in tu) >= ti_le * len(ds)
+
+
+# Chữ số là căn cứ chắc; chữ thì đọc CÓ DẤU vì bỏ dấu là lẫn: "tới" thành "toi" (tối), "một"
+# thành "mot" (mốt), "sang" (sáng). Khách gõ không dấu cả câu thì mới đọc bản không dấu.
+_RE_NGAY_SO = re.compile(r"\b(\d{1,2}\s*[/.-]\s*\d{1,2}|ngay\s+\d{1,2}|thu\s*[2-7])\b")
+_RE_NGAY_CHU = re.compile(r"(?<!\w)(mai|mốt|hôm nay|bữa nay|thứ\s+(hai|ba|tư|năm|sáu|bảy)|chủ nhật|cn|tuần\s+(sau|tới|này)|"
+	r"noel|giáng sinh|tết|cuối tuần|đầu tuần)(?!\w)")
+_RE_NGAY_KD = re.compile(r"\b(mai|hom nay|bua nay|thu\s+(hai|ba|tu|nam|sau|bay)|chu nhat|cn|tuan\s+(sau|toi|nay)|"
+	r"noel|giang sinh|tet|cuoi tuan|dau tuan)\b")
+_RE_GIO_SO = re.compile(r"\b(\d{1,2}\s*(h|g|gio)(\s*\d{1,2})?|\d{1,2}\s*:\s*\d{2})\b")
+_RE_GIO_CHU = re.compile(r"(?<!\w)(sáng|trưa|chiều|tối|sớm|muộn)(?!\w)")
+_RE_GIO_KD = re.compile(r"\b(sang|trua|chieu|toi|som|muon)\b")
+
+
+def _co_moc(chu, re_so, re_chu, re_kd):
+	"""Căn cứ ngày hay giờ: chữ số đọc bản bỏ dấu; chữ đọc bản có dấu, trừ khi cả câu không dấu."""
+	thuong = unicodedata.normalize("NFC", str(chu or "")).lower()
+	# Bỏ dấu nhưng GIỮ dấu câu: "24/12" là ngày, "14:30" là giờ, không lẫn nhau.
+	kd = "".join(ch for ch in unicodedata.normalize("NFD", thuong.replace("đ", "d")) if unicodedata.category(ch) != "Mn")
+	if re_so.search(kd) or re_chu.search(thuong):
+		return True
+	return kd == thuong and bool(re_kd.search(thuong))
+
+
+_RE_TAI_QUAY = re.compile(r"\b(tu|toi|ghe|qua|den|ra)\s+(lay|nhan)\b|\blay\s+tai\b|\bnhan\s+tai\b|\btai\s+(tiem|quay|cua hang)\b")
+_RE_GIAO = re.compile(r"\b(giao|ship|gui\s+(toi|den|ve)|chuyen\s+toi)\b")
+_RE_LAP_LAI = re.compile(r"\b(nhu|giong|y nhu|theo)\s+(lan|don|hom|bua|dot)\s+(truoc|cu|roi|ky truoc|hom truoc)\b|"
+	r"\bnhu\s+cu\b|\bdia chi cu\b|\bnhu\s+moi\s+lan\b|\blay\s+lai\s+(don|nhu|giong)\b|\bdat\s+lai\s+(don|nhu|giong)\b")
+
+
+def muon_lap_lai(chu):
+	"""THUẦN: khách nói kiểu "lấy như lần trước", "địa chỉ cũ", "đặt lại như đơn trước"."""
+	return bool(_RE_LAP_LAI.search(bo_dau(chu)))
+
+
+def _mon_co_can_cu(ten, ma, tu, chu_so):
+	"""Món có căn cứ: mã món, hoặc một từ riêng (không phải từ chung như bánh, hộp) của tên món
+	nằm trong căn cứ."""
+	if ma and bo_dau(ma) and bo_dau(ma) in chu_so:
+		return True
+	rieng = [w for w in bo_dau(ten).split() if len(w) >= 3 and not w.isdigit() and w not in _CHU_CHUNG_MON]
+	return any(w in tu for w in rieng)
+
+
+def loc_can_cu(dien, chu, ten_mon=None, goi_y_mon=None, chua_khop=None):
+	"""THUẦN: chỉ giữ ô trợ lý trích có căn cứ trong `chu` (chu_can_cu). Kiểm TỪNG ô, không lấy
+	một tin mới để xác nhận thay mọi ô. ten_mon: {mã: tên}. Trả (dien, goi_y_mon, chua_khop).
+	Ô lạ (không có luật kiểm) bị bỏ."""
+	dien = dict(dien or {})
+	chu_so = bo_dau(chu)
+	tu = set(chu_so.split())
+	so = re.sub(r"\D", "", str(chu or ""))
+	ra = {}
+	for k in ("ten", "ten_nhan"):
+		if dien.get(k) and _co_tu(dien[k], tu, 1.0):
+			ra[k] = dien[k]
+	for k in ("sdt", "sdt_nhan"):
+		v = _so(dien.get(k))
+		if len(v) >= 9 and v in so:
+			ra[k] = dien[k]
+	if dien.get("dia_chi") and _co_tu(dien["dia_chi"], tu, 0.7):
+		ra["dia_chi"] = dien["dia_chi"]
+	for k in ("loi_chuc", "ghi_chu"):
+		if dien.get(k) and _co_tu(dien[k], tu, 0.6):
+			ra[k] = dien[k]
+	if dien.get("ngay") and _co_moc(chu, _RE_NGAY_SO, _RE_NGAY_CHU, _RE_NGAY_KD):
+		ra["ngay"] = dien["ngay"]
+	if dien.get("khung_gio") and _co_moc(chu, _RE_GIO_SO, _RE_GIO_CHU, _RE_GIO_KD):
+		ra["khung_gio"] = dien["khung_gio"]
+	if "tai_quay" in dien:
+		if int(dien["tai_quay"] or 0) and _RE_TAI_QUAY.search(chu_so):
+			ra["tai_quay"] = 1
+		elif not int(dien["tai_quay"] or 0) and (_RE_GIAO.search(chu_so) or ra.get("dia_chi")):
+			ra["tai_quay"] = 0
+	mon = [m for m in dien.get("mon") or [] if isinstance(m, dict)
+		and _mon_co_can_cu((ten_mon or {}).get(m.get("ma")) or m.get("ten") or "", m.get("ma"), tu, chu_so)]
+	if mon:
+		ra["mon"] = mon
+	gy = [g for g in goi_y_mon or [] if isinstance(g, dict) and _co_tu(g.get("ten"), tu, 0.5)]
+	# chua_khop là danh sách TÊN món (chuỗi) như xu_ly_dien trả.
+	ck = [g for g in chua_khop or [] if isinstance(g, str) and _co_tu(g, tu, 0.5)]
+	return ra, gy, ck
+
+
+O_LAP_LAI = ("ten", "sdt", "tai_quay", "dia_chi", "nguoi_nhan_la_nguoi_dat", "ten_nhan", "sdt_nhan")
+
+
+def lay_lai_don(p):
+	"""THUẦN: phần của đơn trước được chép khi Sales bấm "Dùng lại đơn trước": người đặt, người
+	nhận, địa chỉ, món (mã, số lượng). Không chép ngày, khung giờ, lời chúc, ghi chú, phí giao."""
+	p = p or {}
+	ra = {k: p[k] for k in O_LAP_LAI if p.get(k) not in (None, "")}
+	if int(p.get("tai_quay") or 0):
+		ra.pop("dia_chi", None)
+	if int(p.get("nguoi_nhan_la_nguoi_dat") or 0) or int(p.get("tai_quay") or 0):
+		ra.pop("ten_nhan", None)
+		ra.pop("sdt_nhan", None)
+	mon = []
+	for m in p.get("mon") or []:
+		if isinstance(m, dict) and m.get("ma"):
+			mon.append({"ma": str(m["ma"]), "sl": max(1, min(99, int(m.get("sl") or 1)))})
+	if mon:
+		ra["mon"] = mon
+	return ra

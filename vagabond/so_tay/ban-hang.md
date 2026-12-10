@@ -2594,7 +2594,7 @@ Từ khoá: điền từ chat, trợ lý điền đơn, AI điền, kiểm lại
 - Nút chỉ hiện khi quản trị hệ thống đã khai khoá trợ lý ở Cài đặt, mục Trợ lý. Mỗi ngày cả tiệm có 300 lượt.
 
 ## Chat tư vấn khách: loại chat, Gợi ý cho Sales và tự điền nháp đơn
-Từ khoá: loại chat, hỏi mua, chốt đơn, khiếu nại, hỏi thông tin, gợi ý cho sales, tóm tắt, tự điền nháp, khách vừa đổi thông tin
+Từ khoá: loại chat, hỏi mua, chốt đơn, khiếu nại, hỏi thông tin, gợi ý cho sales, tóm tắt, tự điền nháp, khách vừa đổi thông tin, dùng lại đơn trước
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -2607,6 +2607,7 @@ Từ khoá: loại chat, hỏi mua, chốt đơn, khiếu nại, hỏi thông ti
 3. Xếp sai thì bấm chip loại trên đầu hội thoại để chọn lại; trợ lý không đổi lại loại Sales đã chọn.
 4. Bong bóng Gợi ý cho Sales cuối khung chat: tóm tắt và tối đa ba nút. Bấm chỉ mở màn hoặc chèn câu; Sales tự bấm Gửi.
 5. Tự điền nháp đơn: ô trống trên thẻ Tạo đơn tự điền, viền xanh AI điền. Khách đổi điều đã có thì hiện Khách vừa đổi thông tin: bấm [[Áp dụng]] hoặc [[Bỏ]].
+6. Hội thoại đã có đơn: chỉ điền ô khách nhắc trong tin sau đơn đó (tin "Cảm ơn em" không điền gì). Khách nói "lấy như lần trước" thì bong bóng có nút [[Dùng lại đơn trước]]: Sales bấm mới chép người nhận, địa chỉ, món; ngày, giờ, lời chúc hỏi lại.
 
 **Lưu ý**
 - Chỉ Sales thấy; trợ lý không tự tạo đơn, gửi tin hay hoàn tiền. Hội thoại Khiếu nại luôn chờ Sales duyệt.
