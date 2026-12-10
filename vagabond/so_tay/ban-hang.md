@@ -2659,19 +2659,19 @@ Từ khoá: gửi form, form đặt bánh, khách tự điền, link đặt bán
 - Đơn cần sửa thì sửa trên Pancake POS như đơn web.
 
 ## Chat tư vấn khách: lên đơn thẳng vào ERP, mã đơn VGB
-Từ khoá: lên đơn ERP, không qua Pancake, phiếu đặt, mã VGB, mã CHT, tài khoản ảo, mã QR, khớp tiền SePay, phiếu thu chờ ghi sổ, thẻ qua link, OnePay, app ngân hàng
+Từ khoá: lên đơn ERP, không qua Pancake, phiếu đặt, mã VGB, tài khoản ảo, mã QR, khớp tiền SePay, phiếu thu chờ ghi sổ, thẻ qua link, OnePay, app ngân hàng
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Sales | Chat tư vấn khách, thẻ Tạo đơn | [[Tạo đơn]], [[Gửi QR]], [[Gửi link thẻ]] |
 | Quản trị hệ thống | Chat tư vấn khách, bánh răng, mục Kết nối kênh | [[Lưu kết nối]] |
 
-Công tắc Lên đơn chat vào ERP bật thì nút Tạo đơn lập phiếu đặt trong ERP (mã VGB, ví dụ VGB2612D0123: VGB, năm, tháng, chữ D, số thứ tự trong tháng), không gửi sang Pancake. Đơn lập trước bản này mang mã CHT, giữ nguyên mã và vẫn khớp tiền như cũ.
+Công tắc Lên đơn chat vào ERP bật thì nút Tạo đơn lập phiếu đặt trong ERP (mã như VGB2612D0123), không gửi sang Pancake. Đơn cũ mã CHT vẫn khớp tiền.
 
 **Các bước**
 1. Quản trị hệ thống bật Lên đơn chat vào ERP, bấm [[Lưu kết nối]].
 2. Sales điền thẻ Tạo đơn, chọn Chuyển khoản QR, Thẻ qua link hoặc Tiền mặt, bấm [[Tạo đơn]]. Đơn hiện "Đã lên ERP" kèm mã VGB.
-3. Chuyển khoản: bấm [[Gửi QR]]. Mã QR vào tài khoản ảo của đơn, chưa có thì tài khoản công ty kèm nội dung mã VGB. Khách mở link, bấm nút app ngân hàng là app điền sẵn số tiền.
+3. Chuyển khoản: bấm [[Gửi QR]]. Mã QR vào tài khoản ảo của đơn, chưa có thì tài khoản công ty kèm mã đơn. Khách mở link, bấm nút app ngân hàng là app điền sẵn số tiền.
 4. Thẻ: bấm [[Gửi link thẻ]]. Khách trả thẻ xong, phiếu thu OnePay tự ghi sổ cho đơn.
 5. Tiền về tài khoản: mỗi 5 phút máy lập phiếu thu chờ kế toán ghi sổ.
 
