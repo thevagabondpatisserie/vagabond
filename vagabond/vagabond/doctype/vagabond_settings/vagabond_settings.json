@@ -255,6 +255,9 @@
   "col_cd_23",
   "tro_ly_luot_ngay",
   "tro_ly_luot_thang",
+  "sec_bai_dang_ai",
+  "bai_dang_giong_vgb",
+  "bai_dang_giong_so",
   "sec_ai",
   "gemini_api_key",
   "tab_tu_dong_hoa",
@@ -1715,6 +1718,23 @@
    "label": "Hạn mức lượt cả tiệm mỗi tháng"
   },
   {
+   "fieldname": "sec_bai_dang_ai",
+   "fieldtype": "Section Break",
+   "label": "Giọng văn AI bài đăng"
+  },
+  {
+   "description": "Marketing sửa trên màn Bài đăng, nút Giọng văn AI. Để trống thì AI dùng giọng mặc định của tiệm.",
+   "fieldname": "bai_dang_giong_vgb",
+   "fieldtype": "Long Text",
+   "label": "Giọng văn AI bài đăng The Vagabond"
+  },
+  {
+   "description": "Để trống thì AI viết theo giọng Sonneto mặc định: rõ ràng, chuyên môn, điềm tĩnh.",
+   "fieldname": "bai_dang_giong_so",
+   "fieldtype": "Long Text",
+   "label": "Giọng văn AI bài đăng Sonneto"
+  },
+  {
    "fieldname": "sec_ai",
    "fieldtype": "Section Break",
    "label": "Dịch thuật (Google Gemini)"
@@ -1769,7 +1789,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-04 17:30:00.000000",
+ "modified": "2026-12-10 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Settings",

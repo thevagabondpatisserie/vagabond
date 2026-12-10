@@ -1209,6 +1209,157 @@ var MKT = ['Marketing'];
     bang('thông báo cuối', t, 'Đã tải 2 ảnh. 1 ảnh quá nhỏ, sẽ mờ trên Instagram: xin designer bản rộng từ 1080 px');
   });
 
+  /* v773: người duyệt sửa ô Nội dung gốc sau khi đã soạn chữ kênh. */
+  function baiLech(them) {
+    return baiMau(Object.assign({ trang_thai: 'Chờ duyệt', lech: ['fb', 'th'],
+      kiem: [{ muc: 'chan', chu: 'Nội dung gốc đã sửa, chữ Facebook, Threads vẫn theo bản cũ', nut: ['goc', 'Xem'] }] }, them || {}));
+  }
+  await ca('v773 gốc lệch: khối đỏ dưới Nội dung gốc ghi đúng kênh, ba lựa chọn có giải thích, nút Duyệt khoá; nút Xem của bảng Kiểm cuộn tới khối', async function () {
+    var m = dungMoi(MKT, { xem: baiLech() });
+    await m.g.scrBaiDangSoan('BD-1');
+    var o = mot(m.goc, '#bdLechO');
+    dung('ghi kênh lệch', chu(o).indexOf('chữ Facebook, Threads vẫn theo bản cũ') >= 0);
+    dung('ba lựa chọn', !!mot(o, '[data-bdgocchep]') && !!mot(o, '[data-bdgocai]') && !!mot(o, '[data-bdgocgiu]'));
+    dung('mỗi lựa chọn có giải thích', chu(o).indexOf('giữ chân bài đã tích') >= 0 && chu(o).indexOf('AI viết lại') >= 0 && chu(o).indexOf('chỉ ô gốc đổi') >= 0);
+    dung('Duyệt khoá', mot(m.goc, '[data-bdduyet]').hasAttribute('disabled'));
+    var cuon = 0; o.scrollIntoView = function () { cuon++; };
+    bam(m, mot(m.goc, '[data-bdsua="goc"]'));
+    bang('cuộn tới khối', cuon, 1);
+    var m2 = dungMoi(MKT);
+    await m2.g.scrBaiDangSoan('BD-1');
+    bang('không lệch thì không có khối', chu(mot(m2.goc, '#bdLechO')), '');
+  });
+
+  await ca('v773 Chép xuống: hỏi lại đúng kênh, gọi dong_bo_goc cach=chep đúng số lần lưu, vẽ lại bản máy chủ trả (hết khối); bấm Thôi thì không gọi', async function () {
+    var m = dungMoi(MKT, { xem: baiLech(), dong_bo_goc: baiMau({ ban_luu: 6 }) });
+    await m.g.scrBaiDangSoan('BD-1');
+    m.g._dongY = false;
+    bam(m, mot(m.goc, '[data-bdgocchep]'));
+    await cho(30);
+    bang('Thôi: không gọi', goiTen(m, 'dong_bo_goc').length, 0);
+    m.g._dongY = true;
+    bam(m, mot(m.goc, '[data-bdgocchep]'));
+    await choDen(function () { return goiTen(m, 'dong_bo_goc').length && !chu(mot(m.goc, '#bdLechO')); });
+    bang('gọi', goiTen(m, 'dong_bo_goc')[0].ts, { ma: 'BD-1', ban_luu: 5, cach: 'chep' });
+    dung('hỏi đúng kênh', m.hoi[m.hoi.length - 1].indexOf('Chữ Facebook, Threads sẽ được thay bằng nguyên văn nội dung gốc') >= 0);
+    bang('hết khối', chu(mot(m.goc, '#bdLechO')), '');
+    dung('báo đã chép', m.toast.indexOf('Đã chép nội dung gốc xuống các kênh.') >= 0);
+  });
+
+  await ca('v773 Giữ chữ các kênh: không hỏi, gọi cach=giu; AI soạn lại từ khối gọi soan_ai mọi kênh', async function () {
+    var m = dungMoi(MKT, { xem: baiLech(), dong_bo_goc: baiMau({ ban_luu: 6 }) });
+    await m.g.scrBaiDangSoan('BD-1');
+    var hoiTruoc = m.hoi.length;
+    bam(m, mot(m.goc, '[data-bdgocgiu]'));
+    await choDen(function () { return goiTen(m, 'dong_bo_goc').length; });
+    bang('giữ', goiTen(m, 'dong_bo_goc')[0].ts.cach, 'giu');
+    bang('không hỏi', m.hoi.length, hoiTruoc);
+    var m2 = dungMoi(MKT, { xem: baiLech(), soan_ai: baiMau({ ban_luu: 6 }) });
+    await m2.g.scrBaiDangSoan('BD-1');
+    bam(m2, mot(m2.goc, '[data-bdgocai]'));
+    await choDen(function () { return goiTen(m2, 'soan_ai').length; });
+    bang('AI soạn mọi kênh', goiTen(m2, 'soan_ai')[0].ts.kenh, '');
+  });
+
+  await ca('v773 gõ ô Nội dung gốc: tự lưu trả kênh lệch thì khối hiện ngay, không cần mở lại bài', async function () {
+    var m = dungMoi(MKT, { luu: function () { return baiLech({ ban_luu: 6 }); } });
+    await m.g.scrBaiDangSoan('BD-1');
+    bang('chưa có khối', chu(mot(m.goc, '#bdLechO')), '');
+    go(m, mot(m.goc, '#bdY'), 'Croissant mới');
+    m.g.bdLuuNgay();
+    await choDen(function () { return chu(mot(m.goc, '#bdLechO')).length; });
+    dung('khối hiện', !!mot(m.goc, '[data-bdgocchep]'));
+  });
+
+  await ca('v773 dải Đã sửa: ghi ai sửa, phần nào, lúc nào, có nội dung gốc lúc gửi; bài đã duyệt (khoá) vẫn hiện', async function () {
+    var ds = { nguoi: 'Người A', gd: 1, luc: '2026-11-17 16:41', phan: 'nội dung gốc, chữ Facebook', goc_truoc: 'Bản Marketing gửi' };
+    var m = dungMoi(MKT, { xem: baiMau({ da_sua: ds }) });
+    await m.g.scrBaiDangSoan('BD-1');
+    var d = mot(m.goc, '[data-bddasua]');
+    dung('tiêu đề', chu(d).indexOf('Giám đốc đã sửa bài khi duyệt') >= 0);
+    dung('dòng chi tiết', chu(d).indexOf('Người A sửa nội dung gốc, chữ Facebook lúc') >= 0);
+    dung('bản gửi', chu(d).indexOf('Bản Marketing gửi') >= 0);
+    var m2 = dungMoi(MKT, { xem: baiMau({ da_sua: Object.assign({}, ds, { gd: 0, goc_truoc: '' }), sua: false, trang_thai: 'Đã hẹn giờ', kenh: [{ k: 'fb', tt: 'Đã hẹn giờ' }] }) });
+    await m2.g.scrBaiDangSoan('BD-1');
+    var d2 = mot(m2.goc, '[data-bddasua]');
+    dung('bài khoá vẫn hiện, người duyệt không phải giám đốc', d2 && chu(d2).indexOf('Người duyệt đã sửa bài khi duyệt') >= 0);
+    dung('không có bản gửi thì không có mục xem', !mot(d2, 'details'));
+  });
+
+  /* v774 (Marketing chê AI viết chán, không đổi được; anh chọn gói A + B + C 10/12/2026). */
+  await ca('v774 Sửa bằng AI: chạm Ngắn lại, gõ góp ý, bấm Sửa theo góp ý: gửi đúng kênh, đúng bản lưu, chip và chữ; vẽ lại bản AI vừa sửa', async function () {
+    var sau = baiMau({ ban_luu: 6, ban: { fb: { chu: 'Bánh fb', ai: 1 }, th: { chu: 'Threads ngắn hơn', ai: 1 } } });
+    var m = dungMoi(MKT, { viet_lai_ai: sau });
+    await m.g.scrBaiDangSoan('BD-1');
+    bam(m, mot(m.goc, '[data-bdsuaai="th"]'));
+    var sh = sheet(m);
+    dung('sheet có tên kênh', chu(sh).indexOf('Sửa chữ Threads bằng AI') >= 0);
+    bang('năm góp ý nhanh', sh.querySelectorAll('[data-bdgopy]').length, 5);
+    bam(m, motCo(sh, '[data-bdgopy]', 'data-bdgopy', 'ngan'));
+    bang('chip đã chọn', motCo(sh, '[data-bdgopy]', 'data-bdgopy', 'ngan').getAttribute('aria-pressed'), 'true');
+    mot(sh, '#bdGopY').value = 'mở bằng quế Trà My';
+    bam(m, mot(sh, '[data-bdsuagop]'));
+    await choDen(function () { return goiTen(m, 'viet_lai_ai').length === 1 && chu(m.goc).indexOf('Threads ngắn hơn') >= 0; });
+    bang('gửi đúng', goiTen(m, 'viet_lai_ai')[0].ts, { ma: 'BD-1', ban_luu: 5, kenh: 'th', nhanh: '["ngan"]', gop_y: 'mở bằng quế Trà My', kieu: 'sua' });
+    dung('vẽ lại chữ mới', chu(m.goc).indexOf('Threads ngắn hơn') >= 0);
+    bang('không soạn lại cả bài', goiTen(m, 'soan_ai').length, 0);
+  });
+
+  await ca('v774 Sửa bằng AI: chưa chạm góp ý, chưa gõ gì thì không gọi AI và nhắc; bỏ chọn chip thì chip về trắng', async function () {
+    var m = dungMoi(MKT);
+    await m.g.scrBaiDangSoan('BD-1');
+    bam(m, mot(m.goc, '[data-bdsuaai="fb"]'));
+    var sh = sheet(m), c = motCo(sh, '[data-bdgopy]', 'data-bdgopy', 'gan');
+    bam(m, c); bam(m, c);
+    bang('bỏ chọn', c.getAttribute('aria-pressed'), 'false');
+    bam(m, mot(sh, '[data-bdsuagop]'));
+    await cho(30);
+    bang('không gọi AI', goiTen(m, 'viet_lai_ai').length, 0);
+    dung('nhắc chọn góp ý', m.toast.some(function (t) { return t.indexOf('Chạm một góp ý nhanh') >= 0; }));
+  });
+
+  await ca('v774 Gợi ý 3 câu mở bài: hỏi AI kiểu mo_bai, hiện ba câu; chạm câu thứ hai thì gửi đúng câu đó cho dung_mo_bai', async function () {
+    var m = dungMoi(MKT, { viet_lai_ai: { mo: ['Câu một.', 'Câu hai.', 'Câu ba.'], kenh: 'fb' }, dung_mo_bai: baiMau({ ban_luu: 6 }) });
+    await m.g.scrBaiDangSoan('BD-1');
+    bam(m, mot(m.goc, '[data-bdsuaai="fb"]'));
+    bam(m, mot(sheet(m), '[data-bdmobai]'));
+    await choDen(function () { return sheet(m) && sheet(m).querySelectorAll('[data-bdchonmo]').length === 3; });
+    bang('hỏi mo_bai', goiTen(m, 'viet_lai_ai')[0].ts, { ma: 'BD-1', ban_luu: 5, kenh: 'fb', kieu: 'mo_bai' });
+    bam(m, motCo(sheet(m), '[data-bdchonmo]', 'data-bdchonmo', '1'));
+    await choDen(function () { return goiTen(m, 'dung_mo_bai').length === 1; });
+    bang('dùng câu hai', goiTen(m, 'dung_mo_bai')[0].ts, { ma: 'BD-1', ban_luu: 5, kenh: 'fb', mo: 'Câu hai.' });
+  });
+
+  await ca('v774 Sửa bằng AI khi kênh chưa có chữ: chỉ có Soạn lại từ đầu, bấm thì soạn đúng kênh đó', async function () {
+    var m = dungMoi(MKT, { xem: baiMau({ ban: { fb: { chu: 'Bánh fb' }, th: { chu: '' } } }), soan_ai: baiMau({ ban_luu: 6 }) });
+    await m.g.scrBaiDangSoan('BD-1');
+    bam(m, mot(m.goc, '[data-bdsuaai="th"]'));
+    var sh = sheet(m);
+    bang('không có ô góp ý', [sh.querySelectorAll('[data-bdgopy]').length, sh.querySelectorAll('[data-bdsuagop]').length], [0, 0]);
+    bam(m, mot(sh, '[data-bdsoanmoi]'));
+    await choDen(function () { return goiTen(m, 'soan_ai').length === 1; });
+    bang('soạn đúng Threads', goiTen(m, 'soan_ai')[0].ts.kenh, 'th');
+  });
+
+  await ca('v774 Giọng văn AI: Marketing mở, sửa, Lưu gửi đúng thương hiệu và chữ; người không duyệt chỉ xem, không có nút Lưu', async function () {
+    var m = dungMoi(MKT, { giong_ai: { hieu: 'vagabond', ten_hieu: 'The Vagabond', chu: 'Giọng cũ', rieng: 0, sua: 1, tran: 30000 },
+      luu_giong_ai: { hieu: 'vagabond', ten_hieu: 'The Vagabond', chu: 'Giọng mới', rieng: 1, sua: 1 } });
+    await m.g.scrBaiDangSoan('BD-1');
+    bam(m, mot(m.goc, '[data-bdgiong]'));
+    await choDen(function () { return sheet(m) && !!mot(sheet(m), '#bdGiongChu'); });
+    var sh = sheet(m);
+    dung('nói đang dùng mặc định', chu(sh).indexOf('giọng mặc định của tiệm') >= 0);
+    mot(sh, '#bdGiongChu').value = 'Giọng mới';
+    bam(m, mot(sh, '[data-bdluugiong]'));
+    await choDen(function () { return goiTen(m, 'luu_giong_ai').length === 1; });
+    bang('lưu đúng', goiTen(m, 'luu_giong_ai')[0].ts, { hieu: 'vagabond', chu: 'Giọng mới', mac_dinh: 0 });
+    var n = dungMoi(['Sales Manager'], { giong_ai: { hieu: 'vagabond', ten_hieu: 'The Vagabond', chu: 'Giọng cũ', rieng: 0, sua: 0 } });
+    await n.g.scrBaiDangSoan('BD-1');
+    bam(n, mot(n.goc, '[data-bdgiong]'));
+    await choDen(function () { return sheet(n) && !!mot(sheet(n), '#bdGiongChu'); });
+    dung('chỉ xem', mot(sheet(n), '#bdGiongChu').hasAttribute('readonly') && !mot(sheet(n), '[data-bdluugiong]'));
+  });
+
   console.log('\n' + ket.dat + ' ca đạt, ' + ket.hong + ' ca hỏng.');
   process.exit(ket.hong ? 1 : 0);
 })();

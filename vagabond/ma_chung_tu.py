@@ -93,7 +93,8 @@ TIEN_TO_RIENG = ("APP", "VGB-PQ", "PTHD")
 
 # GIỮ NGUYÊN, không theo chuẩn chung (ghi để người sau khỏi thêm nhầm):
 #   - Mã đơn khách: DW (đơn web), TQ (gọi món tại bàn), GNV, BSI (bánh sỉ),
-#     mã thiết kế riêng, DNTT và CN (yêu cầu thanh toán công nợ). Các mã này
+#     mã thiết kế riêng, DNTT và CN (yêu cầu thanh toán công nợ), mã đơn chat
+#     VGByymmDnnnn (CHT cũ, ma_don_chat). Các mã này
 #     nằm trong nội dung chuyển khoản và mã giao dịch OnePay (onepay.RE_MA_GD,
 #     cong_no.RE_MA_DNTT); đổi hình dạng là đứt đường khớp tiền.
 #   - Mã lô LO-yymmdd-nnnnnn: đã đúng chuẩn từ 06/09/2026.

@@ -52,6 +52,7 @@ _DOI_CU = re.compile(r"^claude-(haiku-4-5|sonnet-4-6|opus-4-[56])(\b|-)")
 
 # Mức suy nghĩ: trả lời theo tư liệu, đọc hồ sơ, soạn chữ đều là việc ngắn.
 MUC_SUY_NGHI = "low"
+MUC_HOP_LE = ("low", "medium", "high")
 # Chỗ chừa thêm cho suy nghĩ (tính vào max_tokens dù không trả chữ về).
 CHO_SUY_NGHI = 4000
 
@@ -71,12 +72,14 @@ def doi_moi(mo_hinh):
 	return not _DOI_CU.match(str(mo_hinh or "").strip().lower())
 
 
-def than_yeu_cau(mo_hinh, he_thong, noi_dung, dai, nhiet_do=None):
+def than_yeu_cau(mo_hinh, he_thong, noi_dung, dai, nhiet_do=None, muc=None):
 	"""THUẦN: thân yêu cầu POST /v1/messages.
 
 	noi_dung: chuỗi hoặc danh sách khối (ảnh, PDF, chữ) của lượt người hỏi.
 	dai: số token tối đa cho phần chữ trả về.
-	nhiet_do: chỉ gửi cho đời cũ; đời mới trả 400 nếu gửi giá trị khác mặc định."""
+	nhiet_do: chỉ gửi cho đời cũ; đời mới trả 400 nếu gửi giá trị khác mặc định.
+	muc: mức suy nghĩ cho đời mới (low, medium, high); None là MUC_SUY_NGHI. v774: viết
+	bài đăng dùng medium, các việc khác giữ low."""
 	than = {
 		"model": mo_hinh,
 		"max_tokens": int(dai),
@@ -85,7 +88,7 @@ def than_yeu_cau(mo_hinh, he_thong, noi_dung, dai, nhiet_do=None):
 	}
 	if doi_moi(mo_hinh):
 		than["max_tokens"] = int(dai) + CHO_SUY_NGHI
-		than["output_config"] = {"effort": MUC_SUY_NGHI}
+		than["output_config"] = {"effort": muc if muc in MUC_HOP_LE else MUC_SUY_NGHI}
 	elif nhiet_do is not None:
 		than["temperature"] = nhiet_do
 	return than
