@@ -18,7 +18,7 @@
      - mỗi lần bấm Gửi mang một khoá gửi, bấm hai lần chỉ đi một tin.
    Số đếm, tổng tiền, trạng thái đều do máy chủ tính; màn chỉ hiện. */
 
-var HTK_M = 'vagabond.hop_thu_khach.', HTK_D = 'vagabond.hop_thu_don.', HTK_T = 'vagabond.hop_thu_tro_ly.';
+var HTK_M = 'vagabond.hop_thu_khach.', HTK_D = 'vagabond.hop_thu_don.', HTK_T = 'vagabond.hop_thu_tro_ly.', HTK_D_SUA = 'vagabond.sua_don.';
 var HTK_TEN_KENH = { facebook: 'Facebook', instagram: 'Instagram', zalo: 'Zalo', whatsapp: 'WhatsApp' };
 var HTK_LOGO = {
   facebook: '/assets/vagabond/images/kenh-mxh/facebook.svg',
@@ -204,6 +204,7 @@ function htkCss() {
     '.hk-o{padding:8px 16px}',
     '.hk-o label{display:block;font-size:13px;color:var(--ui-text-2,#5a6070);margin:0 0 4px}',
     '.hk-o input,.hk-o textarea,.hk-o select{width:100%;box-sizing:border-box;min-height:46px;border:1px solid var(--ui-line,#d0d5dd);border-radius:12px;padding:10px 12px;font-size:15px;font-family:inherit;background:#fff}',
+    '.hk-o input:disabled{background:#eef0f3;color:#667085}',
     '.hk-o2{display:grid;grid-template-columns:1fr 1fr;gap:0}',
     '.hk-tong{display:flex;justify-content:space-between;align-items:baseline;padding:14px 16px;font-size:17px;font-weight:700}',
     '.hk-tong b{font-size:24px;font-weight:700}',
@@ -1141,7 +1142,7 @@ async function htkThongTin(kb, ht, o, sangTaoDon) {
   });
   var tk = kb.querySelector('[data-timkh]'); if (tk) tk.onclick = function () { htkTimKhach(ht, x.sdt, lai); };
   kb.querySelectorAll('[data-xemdon]').forEach(function (r) {
-    r.onclick = function () { var x2 = (d.don || [])[+r.dataset.xemdon]; if (x2) htkXemDon(x2); };
+    r.onclick = function () { var x2 = (d.don || [])[+r.dataset.xemdon]; if (x2) htkXemDon(x2, function (z) { htkMoSua(ht, z, sangTaoDon); }); };
   });
   kb.querySelectorAll('[data-gd]').forEach(function (b) {
     b.onclick = async function () {
@@ -1190,7 +1191,8 @@ function htkNhanDon(x) {
   return [x.ngay ? 'Nhận ' + htkNgayVn(x.ngay) : 'Chưa có ngày nhận', x.khung_gio || '', x.tai_quay ? 'Nhận tại quầy' : 'Giao tận nơi'].filter(Boolean).join(' · ');
 }
 /* Bảng xem lại một đơn đã lên: chỉ đọc. */
-function htkXemDon(x) {
+/* v780 (anh Việt chọn 1A, 10/12): sua(x) mở thẻ Tạo đơn ở chế độ Sửa đơn cho đúng đơn này. */
+function htkXemDon(x, sua) {
   var tien = x.tien || {};
   function kv(nhan, gt) { return gt ? '<div class="hk-kv"><span>' + nhan + '</span><b>' + h(gt) + '</b></div>' : ''; }
   var mon = (x.mon || []).map(function (m) {
@@ -1204,9 +1206,19 @@ function htkXemDon(x) {
       kv('Cách nhận', x.tai_quay ? 'Nhận tại quầy' : 'Giao tận nơi') + kv('Cửa hàng', x.cua_hang) + kv('Địa chỉ giao', x.dia_chi) + kv('Người nhận', x.nguoi_nhan) + '</div>' +
     '<div class="sec">Khách và thanh toán</div><div class="card">' + kv('Người đặt', [x.ten, x.sdt].filter(Boolean).join(' · ')) + kv('Thanh toán', x.thanh_toan) +
       kv('Lời chúc', x.loi_chuc) + kv('Ghi chú', x.ghi_chu) + '</div>' +
-    '<div class="hk-nh" style="padding:4px 16px 16px">Bảng này chỉ để xem lại.' + (x.noi_len === 'ERP' ? '' : ' Cần sửa đơn thì sửa trên Pancake POS.') + '</div>';
-  return htkSheet('Đơn ' + x.ma_don, than);
+    (sua && x.sua_duoc ? '<div style="padding:4px 16px 8px"><button class="btn" data-suadon style="width:100%">' + htkIc('pencil', 18) + 'Sửa đơn</button></div>' +
+      '<div class="hk-nh" style="padding:0 16px 16px">Sửa món, ngày giờ, địa chỉ, phí giao; giữ nguyên mã đơn ' + h(x.ma_don) + '. Đơn đã có vận đơn, đã giao hay đã huỷ thì không sửa được.' +
+      (x.so_lan_sua ? ' Đơn đã sửa ' + x.so_lan_sua + ' lần.' : '') + '</div>' :
+      '<div class="hk-nh" style="padding:4px 16px 16px">Bảng này chỉ để xem lại.' + (x.sua_duoc ? '' : ' Đơn đã huỷ hoặc khách gửi qua form web, không sửa ở đây.') + '</div>');
+  var s = htkSheet('Đơn ' + x.ma_don, than);
+  var b = s.box.querySelector('[data-suadon]');
+  if (b) b.onclick = function () { s.dong(); sua(x); };
+  return s;
 }
+
+/* v780: hội thoại -> mã đơn đang chờ mở ở chế độ Sửa đơn (thẻ Tạo đơn đọc rồi xoá). */
+var HTK_SUA = {};
+function htkMoSua(ht, x, sang) { HTK_SUA[ht] = x.name; sang(); }
 
 function htkTimKhach(ht, sdt, xong) {
   htkSheetTim({
@@ -1224,15 +1236,21 @@ function htkTimKhach(ht, sdt, xong) {
 /* ---------- Tạo đơn ---------- */
 
 async function htkTaoDon(kb, ht, o) {
-  var d;
-  try { d = await api(HTK_D + 'mo_tao_don', { ht: ht }); }
+  var d, maSua = HTK_SUA[ht];
+  delete HTK_SUA[ht];
+  if (maSua) {
+    /* Máy chủ kiểm lại vận đơn, trạng thái, công tắc: không sửa được thì báo và mở thẻ như thường. */
+    try { d = await api(HTK_D_SUA + 'mo_sua_don', { ma: maSua }); }
+    catch (e) { toast(htkLoi(e), 6000); }
+  }
+  try { if (!d) d = await api(HTK_D + 'mo_tao_don', { ht: ht }); }
   catch (e) {
     if (!kb.isConnected || (o.con && !o.con())) return;
     kb.innerHTML = '<div class="card"><div class="hk-tb loi">Chưa mở được thẻ Tạo đơn: ' + h(htkLoi(e)) + '</div></div>';
     return;
   }
   if (!kb.isConnected || (o.con && !o.con())) return;
-  var S2 = { d: d, p: d.p, ma: d.ma, tong: d.tong, thieu: null };
+  var S2 = { d: d, p: d.p, ma: d.ma, tong: d.tong, thieu: null, sua: d.sua || null };
   if (HTK_S2) HTK_S2.dong = 1;
   HTK_S2 = S2;
   if (!S2.p.cua_hang && d.cua_hang.length === 1) S2.p.cua_hang = d.cua_hang[0].ma;
@@ -1251,10 +1269,16 @@ function htkVeDon(kb, ht, S2, o) {
   }
   var ch = d.cua_hang.filter(function (c) { return c.ma === p.cua_hang; })[0];
   var html = '';
+  var sua = S2.sua;
+  if (sua) {
+    html += '<div class="card hk-suaw"><div class="hk-g"><div class="hk-am">' + htkIc('pencil', 22) + '</div><div class="g"><b>Đang sửa đơn ' + h(sua.ma_don) + '</b><span>' +
+      (sua.nguon === 'ERP' ? 'Phiếu đặt ERP' : 'Đơn Pancake') + ', tổng hiện tại ' + money(sua.tong_cu) + ' đ. Sửa xong bấm Cập nhật đơn; giữ nguyên mã đơn, không tạo đơn mới.</span></div>' +
+      htkTt('va', 'Đang sửa') + '</div></div>';
+  }
   if (khoa) {
     html += '<div class="card"><div class="hk-tb"><b>Bản nháp đang gửi sang Pancake.</b> Bấm Kiểm lại đơn: hệ thống tìm đơn trên Pancake trước, không tạo đơn thứ hai.</div></div>';
   }
-  (d.da_len || []).forEach(function (dl, i) {
+  (sua ? [] : (d.da_len || [])).forEach(function (dl, i) {
     var tien = dl.tien || {};
     /* v757: chip tiền trên từng đơn; khách đã trả thì không còn nút gửi lại mã trả. Bấm đơn để xem lại. */
     var nutTra = tien.ma === 'da_tra' || tien.ma === 'da_huy' || tien.ma === 'khi_nhan' ? '' : '<button class="hk-nb" data-qr="' + h(dl.name) + '">' + htkIc(dl.the ? 'credit-card' : 'scan', 16) +
@@ -1262,7 +1286,7 @@ function htkVeDon(kb, ht, S2, o) {
     html += '<div class="card"><div class="hk-g"><div class="hk-am">' + htkIc('receipt', 22) + '</div><div class="g bam" data-xemdl="' + i + '" role="button" tabindex="0" data-phim="1"><b>Đơn ' + h(dl.ma_don) + ' · ' + money(dl.tong) + ' đ</b><span>' + (dl.phieu_dat ? 'Đã lên ERP ' : 'Đã lên Pancake ') + h(htkGio(dl.gui_luc)) +
       (dl.link_tt && tien.ma !== 'da_tra' ? (dl.the ? ' · đã gửi link thẻ' : ' · đã gửi mã QR') : '') + ' · Xem đơn</span>' + (tien.chu ? '<div class="hk-c" style="margin-top:4px">' + htkTt(tien.mau, tien.chu) + '</div>' : '') + '</div>' + nutTra + '</div></div>';
   });
-  if (d.ai && !khoa) {
+  if (d.ai && !khoa && !sua) {
     var nAi = (p.ai_dien || []).length;
     html += '<div class="card"><div class="hk-g bam" data-dienai><div class="hk-am">' + htkIc('sparkles', 22) + '</div><div class="g"><b>Điền từ chat</b><span>' +
       (S2.dang_ai ? 'Trợ lý đang đọc hội thoại...' : 'Trợ lý đọc hội thoại, điền các ô còn trống. Ô trợ lý điền có viền xanh để kiểm lại.') + '</span></div><span class="mt">' + htkIc('chevron-right', 20) + '</span></div>' +
@@ -1295,7 +1319,7 @@ function htkVeDon(kb, ht, S2, o) {
   html += '<div class="sec">Ngày giờ nhận</div><div class="card">' + o1('ngay', 'Ngày nhận', p.ngay, 'date', ' min="' + minNgay + '"') +
     '<div class="hk-wrap">' + (d.khung_gio || []).map(function (k) { return '<button class="chip' + (p.khung_gio === k ? ' on' : '') + '" data-khung="' + h(k) + '">' + h(k) + '</button>'; }).join('') + '</div></div>';
   html += '<div class="sec">Thanh toán</div><div class="card"><div class="hk-wrap">' + d.thanh_toan.map(function (t) {
-    return '<button class="chip' + (p.thanh_toan === t.ma ? ' on' : '') + '" data-tt="' + t.ma + '"' + (t.dung ? '' : ' disabled title="Chưa mở"') + '>' + h(t.ten) + '</button>';
+    return '<button class="chip' + (p.thanh_toan === t.ma ? ' on' : '') + '" data-tt="' + t.ma + '"' + (t.dung && !sua ? '' : ' disabled title="' + (sua ? 'Không đổi cách trả khi sửa đơn' : 'Chưa mở') + '"') + '>' + h(t.ten) + '</button>';
   }).join('') + '</div><div class="hk-nh">' + h((d.thanh_toan.filter(function (t) { return t.ma === p.thanh_toan; })[0] || {}).giai_thich || 'Chọn cách khách trả tiền.') +
     /* v751: Thẻ qua link mở cho đơn lên thẳng ERP (OnePay ghi sổ phiếu thu ngay khi khách trả). */
     (d.erp ? (p.thanh_toan === 'the' ? ' Khách trả thẻ xong, phiếu thu tự ghi sổ cho đơn.' : '') : ' Thẻ qua link mở khi bật Lên đơn chat vào ERP.') + '</div>';
@@ -1305,7 +1329,8 @@ function htkVeDon(kb, ht, S2, o) {
       o1('phi_giao', 'Phí giao (đ)', p.phi_giao || '', 'text', ' inputmode="numeric"') +
       '<div class="hk-g"><div class="g"><b>Miễn phí giao hàng</b><span>Tiệm chịu phí, khách không trả</span></div>' + ct('mien_phi', +p.mien_phi) + '</div>';
   }
-  html += o1('giam', 'Giảm giá (đ)', p.giam || '', 'text', ' inputmode="numeric"') +
+  html += o1('giam', 'Giảm giá (đ)', p.giam || '', 'text', ' inputmode="numeric"' + (sua && sua.giu_giam ? ' disabled' : '')) +
+    (sua && sua.giu_giam ? '<div class="hk-nh">Đơn ERP giữ giảm giá khi sửa. Cần đổi giảm giá thì huỷ đơn, lên đơn mới.</div>' : '') +
     (+p.giam ? o1('ly_do_giam', 'Lý do giảm (bắt buộc)', p.ly_do_giam) : '') +
     '<div class="hk-g"><div class="g"><b>Điểm Club của khách: ' + money(d.diem_club) + '</b><span>Màn này chưa trừ điểm. Khách dùng điểm ở quầy hoặc trên web.</span></div></div>' +
     '<div class="hk-g"><div class="g"><b>Xuất hoá đơn VAT</b><span>Tra mã số thuế, điền sẵn tên công ty</span></div>' + ct('vat', +p.vat) + '</div>';
@@ -1352,7 +1377,8 @@ function htkVeDon(kb, ht, S2, o) {
     /* Tự lưu nháp lên máy chủ 1,5 giây sau lần sửa cuối, kể cả khi thẻ đã đóng; rời màn
        trước lúc đó thì htkXaNhap lưu ngay. Mở lại vẫn còn đúng đơn đang soạn. */
     clearTimeout(S2.henLuu);
-    if (!khoa) { HTK_NHAP = { ht: ht, S2: S2 }; S2.henLuu = setTimeout(htkXaNhap, 1500); }
+    /* v780: chế độ Sửa đơn không lưu nháp; chỉ bấm Cập nhật đơn mới ghi. */
+    if (!khoa && !sua) { HTK_NHAP = { ht: ht, S2: S2 }; S2.henLuu = setTimeout(htkXaNhap, 1500); }
   }
   S2.doi = doi;
   kb.querySelectorAll('[data-o]').forEach(function (inp) {
@@ -1483,7 +1509,7 @@ function htkVeDon(kb, ht, S2, o) {
     tmst.disabled = false;
   };
   kb.querySelectorAll('[data-xemdl]').forEach(function (r) {
-    r.onclick = function () { var dl = (d.da_len || [])[+r.dataset.xemdl]; if (dl && dl.xem) htkXemDon(dl.xem); };
+    r.onclick = function () { var dl = (d.da_len || [])[+r.dataset.xemdl]; if (dl && dl.xem) htkXemDon(dl.xem, function (z) { htkMoSua(ht, z, function () { htkTaoDonLai(kb, ht, o); }); }); };
   });
   kb.querySelectorAll('[data-qr]').forEach(function (b) {
     b.onclick = function () {
@@ -1492,11 +1518,17 @@ function htkVeDon(kb, ht, S2, o) {
     };
   });
 
-  var nut = khoa ? '<button class="btn" data-lendon>Kiểm lại đơn</button>' :
+  var nut = sua ? '<div style="display:flex;gap:8px"><button class="btn gh" data-huysua style="flex:1">Bỏ sửa</button><button class="btn" data-capnhat style="flex:1.4">Cập nhật đơn</button></div>' :
+    khoa ? '<button class="btn" data-lendon>Kiểm lại đơn</button>' :
     '<div style="display:flex;gap:8px"><button class="btn gh" data-luu style="flex:1">Lưu nháp</button><button class="btn" data-lendon style="flex:1.4">Tạo đơn</button></div>';
   var vf = htkChanNut(o, nut);
   var cho = vf || kb;
   if (!vf) { kb.insertAdjacentHTML('beforeend', '<div class="hk-chanmay" style="margin:4px 0 16px">' + nut + '</div>'); cho = kb.querySelector('.hk-chanmay'); }
+  if (sua) {
+    cho.querySelector('[data-huysua]').onclick = function () { htkTaoDonLai(kb, ht, o); };
+    cho.querySelector('[data-capnhat]').onclick = function () { htkCapNhat(this, kb, ht, S2, o); };
+    return;
+  }
   var bl = cho.querySelector('[data-luu]');
   if (bl) bl.onclick = async function () { bl.disabled = true; var ok = await htkLuuNhap(ht, S2); bl.disabled = false; if (ok) toast('Đã lưu nháp.'); };
   cho.querySelector('[data-lendon]').onclick = async function () {
@@ -1523,6 +1555,41 @@ function htkVeDon(kb, ht, S2, o) {
 }
 
 async function htkTaoDonLai(kb, ht, o) { if (kb.isConnected) await htkTaoDon(kb, ht, o); }
+
+/* v780 Cập nhật đơn: máy chủ trả các thay đổi, tổng trước và sau, tiền đã trả; Sales xem rồi mới ghi.
+   Tổng tăng mà khách trả chuyển khoản thì hỏi gửi QR phần còn thiếu ngay. */
+async function htkCapNhat(b, kb, ht, S2, o) {
+  var sua = S2.sua, p = S2.p;
+  function song() { return !S2.dong && kb.isConnected; }
+  b.disabled = true;
+  try {
+    var x = await api(HTK_D_SUA + 'xem_sua', { ma: sua.ma, du_lieu: JSON.stringify(p) });
+    if (!song()) return;
+    if ((x.loi || []).length) { toast(x.loi.join(' '), 7000); return; }
+    if (!(x.thay_doi || []).length) { toast('Đơn chưa có gì thay đổi.'); return; }
+    var ok = await confirmSheet('Cập nhật đơn ' + sua.ma_don, htkTomSua(x), 'Cập nhật đơn');
+    if (!ok || !song()) return;
+    busy(true);
+    var r = await api(HTK_D_SUA + 'cap_nhat_don', { ma: sua.ma, du_lieu: JSON.stringify(p), phien_ban: sua.phien_ban });
+    busy(false);
+    toast(r.loi_nhan || 'Đã cập nhật đơn.', 7000);
+    if (r.gui_qr && song()) {
+      var d2 = await api(HTK_D + 'mo_tao_don', { ht: ht });
+      var don = (d2.da_len || []).filter(function (z) { return z.name === sua.ma; })[0];
+      if (don && song()) await htkGuiQr(don);
+    }
+    htkTaoDonLai(kb, ht, o);
+  } catch (e) {
+    busy(false);
+    toast(htkLoi(e), 7000);
+  } finally { b.disabled = false; }
+}
+
+/* THUẦN: câu xem trước của Cập nhật đơn (chữ thường, confirmSheet tự thoát ký tự). */
+function htkTomSua(x) {
+  return (x.thay_doi || []).map(function (c) { return '- ' + c; }).join('\n') + '\n\nTổng ' + money(x.tong_cu) + ' đ thành ' + money(x.tong_moi) + ' đ' +
+    (x.da_tra ? ', khách đã trả ' + money(x.da_tra) + ' đ' : '') + '.\n' + (x.cau || '');
+}
 
 function htkVeTong(kb, S2) {
   var w = kb.querySelector('.hk-tongw'); if (!w) return;
@@ -2012,7 +2079,7 @@ function htkVeCaiDat(el, c) {
           form_khach: htkFormCdGoi(c) }) });
         /* Công tắc, khoá ở mục Kết nối kênh lưu bằng nút riêng: chưa lưu thì giữ trên màn và nhắc. */
         var kn = c.ket_noi, doi = kn && kn.sua && htkKnDoi(el, kn);
-        if (doi && r.ket_noi) { r.ket_noi.bat = kn.bat; r.ket_noi.len_don_erp = kn.len_don_erp; r.ket_noi.kenh = kn.kenh; r.ket_noi.nhap = kn.nhap; r.ket_noi.doi = 1; }
+        if (doi && r.ket_noi) { r.ket_noi.bat = kn.bat; r.ket_noi.len_don_erp = kn.len_don_erp; r.ket_noi.sua_don_pancake = kn.sua_don_pancake; r.ket_noi.kenh = kn.kenh; r.ket_noi.nhap = kn.nhap; r.ket_noi.doi = 1; }
         toast(doi ? 'Đã lưu cài đặt trợ lý. Mục Kết nối kênh chưa lưu: bấm Lưu kết nối.' : 'Đã lưu cài đặt trợ lý.', doi ? 8000 : undefined);
         htkVeCaiDat(el, r);
       } catch (e) { toast(htkLoi(e), 5000); }
@@ -2057,6 +2124,9 @@ function htkKetNoiHtml(c, dang) {
   /* v747 (anh Việt 08/12): đơn ở thẻ Tạo đơn lên thẳng ERP thay cho Pancake. */
   html += '<div class="hk-g"><div class="g"><b>Lên đơn chat vào ERP</b><span>' + (kn.len_don_erp ? 'Đang bật: Tạo đơn lập phiếu đặt ERP mã VGB (ví dụ VGB2612D0123). Chuyển khoản: mã QR tài khoản ảo của đơn, chưa có thì tài khoản công ty kèm mã đơn. Thẻ: link OnePay, phiếu thu tự ghi sổ' : 'Đang tắt: Tạo đơn vẫn gửi đơn sang Pancake') + '</span></div>' +
     '<button class="hk-ct' + (kn.len_don_erp ? ' on' : '') + '" role="switch" aria-checked="' + (kn.len_don_erp ? 'true' : 'false') + '" aria-label="Lên đơn chat vào ERP" data-kn="len_don_erp"' + dis + '><i></i></button></div>';
+  /* v780 (anh Việt chọn 1A, 10/12): Sửa đơn sửa thẳng đơn Pancake cùng mã. Mặc định tắt tới khi thử xong một đơn thử. */
+  html += '<div class="hk-g"><div class="g"><b>Cập nhật đơn Pancake</b><span>' + (kn.sua_don_pancake ? 'Đang bật: nút Sửa đơn sửa thẳng đơn Pancake cùng mã, đọc lại đơn để chắc Pancake đã nhận' : 'Đang tắt: đơn Pancake sửa trên Pancake POS. Đơn ERP vẫn sửa được ở màn Đơn. Thử một đơn thử trước khi bật') + '</span></div>' +
+    '<button class="hk-ct' + (kn.sua_don_pancake ? ' on' : '') + '" role="switch" aria-checked="' + (kn.sua_don_pancake ? 'true' : 'false') + '" aria-label="Cập nhật đơn Pancake" data-kn="sua_don_pancake"' + dis + '><i></i></button></div>';
   html += kn.kenh.map(function (k) {
     return '<div class="hk-g"><div class="hk-am" style="background:transparent">' + htkLogo(k.ma, 28) + '</div><div class="g"><b>' + h(k.ten) + '</b><span>' + htkKnTt(kn, k) + '</span></div>' +
       '<div class="hk-sw"><button class="hk-ct' + (k.nhan ? ' on' : '') + '" role="switch" aria-checked="' + (k.nhan ? 'true' : 'false') + '" aria-label="Nhận tin ' + h(k.ten) + '" data-kn="' + k.o_nhan + '"' + dis + '><i></i></button><span>Nhận</span></div>' +
@@ -2100,6 +2170,7 @@ function htkKetNoiGan(el, c) {
       var o = b.dataset.kn;
       if (o === 'bat') kn.bat = kn.bat ? 0 : 1;
       else if (o === 'len_don_erp') kn.len_don_erp = kn.len_don_erp ? 0 : 1;
+      else if (o === 'sua_don_pancake') kn.sua_don_pancake = kn.sua_don_pancake ? 0 : 1;
       else kn.kenh.forEach(function (k) { if (k.o_nhan === o) k.nhan = k.nhan ? 0 : 1; if (k.o_gui === o) k.gui = k.gui ? 0 : 1; });
       kn.doi = 1;
       htkKnGiu(el, kn);
@@ -2112,7 +2183,7 @@ function htkKetNoiGan(el, c) {
   if (luu) luu.onclick = async function () {
     if (el.hkKnLuu) return;
     htkKnGiu(el, kn);
-    var goi = { bat: kn.bat, len_don_erp: kn.len_don_erp ? 1 : 0 };
+    var goi = { bat: kn.bat, len_don_erp: kn.len_don_erp ? 1 : 0, sua_don_pancake: kn.sua_don_pancake ? 1 : 0 };
     kn.kenh.forEach(function (k) { goi[k.o_nhan] = k.nhan; goi[k.o_gui] = k.gui; });
     HTK_KN_KHOA.forEach(function (x) { var v = (kn.nhap[x.o] || '').trim(); if (v) goi[x.o] = v; });
     el.hkKnLuu = 1;

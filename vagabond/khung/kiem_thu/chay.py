@@ -475,6 +475,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_quyen_bep_lam_764,
 	# v768 chữ ký CQT trên hoá đơn mua, XML kéo từ M-Invoice (kế toán 10/12/2026).
 	thu_chu_ky_cqt_768,
+	# v780 Sửa đơn ngay trong Chat tư vấn khách, giữ mã đơn (Loan Anh hỏi, anh Việt chọn 1A 10/12/2026).
+	thu_sua_don_780,
 )
 
 

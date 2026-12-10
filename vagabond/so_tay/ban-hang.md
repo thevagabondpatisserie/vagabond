@@ -2688,6 +2688,28 @@ Công tắc Lên đơn chat vào ERP bật thì nút Tạo đơn lập phiếu �
 | Tiền gửi ngân hàng | Phải thu khách (ứng trước) | Kế toán ghi sổ phiếu thu |
 | Tài khoản của hình thức OnePay | Phải thu khách (ứng trước) | Khách trả thẻ xong (tự ghi sổ) |
 
+## Chat tư vấn khách: sửa đơn đã lên, giữ mã đơn
+Từ khoá: sửa đơn, cập nhật đơn, đổi món, thêm món, đổi ngày nhận, đổi địa chỉ, khách trả thiếu, khách trả dư, hoàn tiền
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách, bảng xem lại đơn | [[Sửa đơn]], [[Cập nhật đơn]], [[Bỏ sửa]] |
+| Quản trị hệ thống | Chat tư vấn khách, bánh răng, mục Kết nối kênh | Công tắc Cập nhật đơn Pancake |
+
+**Các bước**
+1. Bấm đơn đã lên (thẻ Tạo đơn hoặc tab Thông tin, mục Đơn đã đặt), bấm [[Sửa đơn]].
+2. Thẻ Tạo đơn mở với dữ liệu đơn, dải "Đang sửa đơn". Sửa món, ngày giờ, địa chỉ, người nhận, lời chúc.
+3. Bấm [[Cập nhật đơn]], đọc các thay đổi và tổng mới, bấm xác nhận. Mã đơn giữ nguyên.
+4. Tổng tăng, chuyển khoản: máy mời [[Gửi QR]] phần còn thiếu. Tổng giảm mà khách đã trả: máy ghi trả dư cho kế toán hoàn.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Đã có vận đơn | Huỷ vận đơn rồi sửa |
+| Đã xuất hoá đơn, đã có lệnh sản xuất | Báo kế toán hoặc bếp |
+| Không đổi cách thanh toán | Huỷ đơn, lên đơn mới |
+| Đơn Pancake đang tắt | Sửa trên Pancake POS |
+
 ## Chat tư vấn khách: bật kênh và chọn cách trợ lý trả lời
 Từ khoá: cài đặt chat tư vấn khách, bật kênh, webhook Meta, trợ lý AI, chế độ trợ lý, giờ làm việc, câu hẹn ngoài giờ, sổ tay Sales, câu mẫu
 
