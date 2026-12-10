@@ -669,11 +669,12 @@ def loc_dien(kq, tin, moc_don, ds_mon):
 	"như lần trước" sau đơn trước (chỉ thành lựa chọn cho Sales, không tự dùng lại)."""
 	from vagabond import goi_y_sales_thuan as G
 
-	chu = G.chu_can_cu(tin, moc_don)
 	from frappe.utils import nowdate
 
+	can_cu = G.tin_can_cu(tin, moc_don)
+	chu = G.chu_can_cu(tin, moc_don)
 	dien, gy, ck = G.loc_can_cu(kq.get("dien"), chu, {m.ma: m.ten or m.ma for m in ds_mon}, kq.get("goi_y_mon"), kq.get("chua_khop"),
-		hom_nay=nowdate())
+		hom_nay=nowdate(), tin_ngay=G.ngay_tin(can_cu, nowdate()))
 	return {"dien": dien, "goi_y_mon": gy, "chua_khop": ck, "lap_lai": 1 if moc_don and G.muon_lap_lai(chu) else 0}
 
 

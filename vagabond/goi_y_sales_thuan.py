@@ -255,14 +255,30 @@ def chia_tin(tin, moc_don):
 	return cu, moi
 
 
-def chu_can_cu(tin, moc_don):
-	"""THUẦN: chữ làm căn cứ cho tự điền. Có đơn trước: chỉ tin KHÁCH sau lúc đơn trước lên
+def tin_can_cu(tin, moc_don):
+	"""THUẦN: các tin làm căn cứ cho tự điền. Có đơn trước: chỉ tin KHÁCH sau lúc đơn trước lên
 	(tin tiệm sau đơn, như tin xác nhận đơn, nhắc lại đơn cũ nên không tính). Chưa có đơn:
 	cả hội thoại (Sales có thể ghi lại điều khách nói qua điện thoại)."""
 	cu, moi = chia_tin(tin, moc_don)
 	if moc_don:
 		moi = [x for x in moi if x.get("chieu") == "Vào"]
-	return "\n".join(str(x.get("noi_dung") or "") for x in moi)
+	return moi
+
+
+def chu_can_cu(tin, moc_don):
+	"""THUẦN: chữ của tin_can_cu, nối từng dòng."""
+	return "\n".join(str(x.get("noi_dung") or "") for x in tin_can_cu(tin, moc_don))
+
+
+def ngay_tin(tin, hom_nay=None):
+	"""THUẦN: [(chữ, ngày gửi YYYY-MM-DD)] của từng tin căn cứ. Codex #716 vòng 4: "mai" tính từ
+	ngày KHÁCH GỬI tin đó, không từ ngày máy xử lý (khách nhắn 23:59, trợ lý đọc sau nửa đêm,
+	hay Sales bấm Điền từ chat hôm sau). Tin không rõ lúc gửi thì lấy hom_nay."""
+	ra = []
+	for x in tin or []:
+		lc = _dt(x.get("luc"))
+		ra.append((str(x.get("noi_dung") or ""), lc.date().isoformat() if lc else (str(hom_nay or "")[:10] or None)))
+	return ra
 
 
 def _so(s):
@@ -397,10 +413,11 @@ def _mon_co_can_cu(ten, ma, tu, chu_so):
 	return any(w in tu for w in rieng)
 
 
-def loc_can_cu(dien, chu, ten_mon=None, goi_y_mon=None, chua_khop=None, hom_nay=None):
+def loc_can_cu(dien, chu, ten_mon=None, goi_y_mon=None, chua_khop=None, hom_nay=None, tin_ngay=None):
 	"""THUẦN: chỉ giữ ô trợ lý trích có căn cứ trong `chu` (chu_can_cu). Kiểm TỪNG ô, không lấy
 	một tin mới để xác nhận thay mọi ô. ten_mon: {mã: tên}. Ngày, giờ phải khớp giá trị (ngay_khop,
-	gio_khop; hom_nay để tính "mai", "thứ bảy"). Trả (dien, goi_y_mon, chua_khop).
+	gio_khop; "mai", "thứ bảy" tính từ ngày gửi từng tin trong tin_ngay, không có thì từ hom_nay).
+	Trả (dien, goi_y_mon, chua_khop).
 	Ô lạ (không có luật kiểm) bị bỏ."""
 	dien = dict(dien or {})
 	chu_so = bo_dau(chu)
@@ -419,7 +436,9 @@ def loc_can_cu(dien, chu, ten_mon=None, goi_y_mon=None, chua_khop=None, hom_nay=
 	for k in ("loi_chuc", "ghi_chu"):
 		if dien.get(k) and _co_tu(dien[k], tu, 0.6):
 			ra[k] = dien[k]
-	if dien.get("ngay") and ngay_khop(dien["ngay"], chu, hom_nay):
+	# tin_ngay (ngay_tin): đối chiếu ngày theo TỪNG tin với ngày gửi tin đó; không có thì cả chữ theo hom_nay.
+	if dien.get("ngay") and (any(ngay_khop(dien["ngay"], c, n) for c, n in tin_ngay) if tin_ngay
+			else ngay_khop(dien["ngay"], chu, hom_nay)):
 		ra["ngay"] = dien["ngay"]
 	if dien.get("khung_gio") and gio_khop(dien["khung_gio"], chu):
 		ra["khung_gio"] = dien["khung_gio"]

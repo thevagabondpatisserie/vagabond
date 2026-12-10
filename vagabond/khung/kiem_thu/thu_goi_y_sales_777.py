@@ -280,7 +280,7 @@ AI_LAP_DON_CU = {"ten": "Chị Lan", "sdt": "0900000001", "tai_quay": False, "di
 	"gio": "", "mon": [{"ma": "OURS", "sl": 1}], "loi_chuc": "", "ghi_chu": "", "loai": "khac", "tom_tat": "Khách cảm ơn.", "viec": []}
 
 
-def _doc_mot(tin, ai):
+def _doc_mot(tin, ai, moc=MOC):
 	"""Chạy hop_thu_goi_y.doc_mot với nguồn giả: đơn trước lên lúc MOC; trả (kết quả ghi, câu gửi trợ lý)."""
 	from vagabond import hop_thu_don as D
 	from vagabond import hop_thu_goi_y as M
@@ -296,7 +296,7 @@ def _doc_mot(tin, ai):
 		um.patch.object(lib, "cfg", lambda: Doi()), um.patch.object(lib, "key", lambda c, f: "khoa-gia"),
 		um.patch.object(D, "so_dien_hom_nay", lambda: 0), um.patch.object(D, "_dem_dien", lambda: 1),
 		um.patch.object(frappe, "get_all", lambda *a, **k: list(reversed(tin))),
-		um.patch.object(M, "_moc_don", lambda ht: MOC), um.patch.object(M.hop_thu, "cau_mau", lambda c: []),
+		um.patch.object(M, "_moc_don", lambda ht: moc), um.patch.object(M.hop_thu, "cau_mau", lambda c: []),
 		um.patch.object(D, "_mon_cho_ai", lambda: MON), um.patch.object(D, "_tim_mon", lambda ten, n: []),
 		um.patch.object(D, "_gia_mon", lambda ds: {m: {"ten": {"OURS": "Bánh Ours", "GW": "Bánh Greenwood"}.get(m, m), "gia": 450000, "anh": ""} for m in ds}),
 		um.patch.object(hop_thu_tro_ly, "_goi", goi), um.patch.object(frappe.utils, "nowdate", lambda: "2026-12-10", create=True),
@@ -409,6 +409,25 @@ def _ngay_gio_khop():
 			("19h - 21h", "9h tối giao", True), ("9h - 11h", "9h tối giao", False), ("9h - 11h", "9h sáng giao", True),
 			("21h - 23h", "9h sáng giao", False), ("11h - 13h", "12h trưa", True), ("13h - 15h", "2 giờ chiều", True), ("13h - 15h", "2h sáng", False)):
 		la("giờ %s ~ %s" % (khung, c), G.gio_khop(khung, c), mong)
+
+
+@ca("v777 Codex #716 vòng 4: \"mai\" tính từ ngày KHÁCH GỬI tin, không từ ngày máy đọc (khách nhắn 23:59, trợ lý đọc sau nửa đêm)")
+def _mai_theo_luc_gui():
+	tin = [{"chieu": "Vào", "noi_dung": "Mai chị lấy một Greenwood nhé", "luc": "2026-12-09 23:59:00"}]
+	tn = G.ngay_tin(tin, "2026-12-10")
+	la("ngày gửi lấy từ lúc tin", tn, [("Mai chị lấy một Greenwood nhé", "2026-12-09")])
+	la("tin không rõ lúc gửi thì lấy hôm nay", G.ngay_tin([{"noi_dung": "mai"}], "2026-12-10"), [("mai", "2026-12-10")])
+	chu = G.chu_can_cu(tin, None)
+	d, _gy, _ck = G.loc_can_cu({"ngay": "2026-12-10"}, chu, {}, hom_nay="2026-12-10", tin_ngay=tn)
+	la("ngày 10/12 (mai của tin 09/12) giữ", d, {"ngay": "2026-12-10"})
+	d, _gy, _ck = G.loc_can_cu({"ngay": "2026-12-11"}, chu, {}, hom_nay="2026-12-10", tin_ngay=tn)
+	la("ngày 11/12 (mai tính theo máy) bỏ", d, {})
+	# Đi qua đường máy chủ thật (doc_mot -> hop_thu_don.loc_dien), máy đọc ngày 10/12.
+	tin2 = [Doi(name="T5", chieu="Vào", noi_dung="Mai chị lấy một Greenwood nhé", luc="2026-12-09 23:59:00")]
+	luu, _hoi = _doc_mot(tin2, dict(AI_LAP_DON_CU, ngay="2026-12-10", mon=[{"ma": "GW", "sl": 1}]), moc=None)
+	la("doc_mot giữ ngày 10/12", luu["dien"].get("ngay"), "2026-12-10")
+	luu, _hoi = _doc_mot(tin2, dict(AI_LAP_DON_CU, ngay="2026-12-11", mon=[{"ma": "GW", "sl": 1}]), moc=None)
+	la("doc_mot bỏ ngày 11/12", luu["dien"].get("ngay"), None)
 
 
 @ca("v777 Codex #716 vòng 2: Lưu nháp trả phiên bản của CHÍNH lần lưu, không đọc lại sau khi nhả khoá (máy khác lưu chen)")
