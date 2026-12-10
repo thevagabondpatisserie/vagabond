@@ -197,7 +197,19 @@ def _pnk_gia(docstatus):
 def _render_pnk(pr):
 	from vagabond import mau_in
 
-	return frappe.render_template(mau_in.doc_mau("phieu_nhap_kho.html"), {"doc": pr})
+	mau = mau_in.doc_mau("phieu_nhap_kho.html")
+	# Site bench cài mới không có hai ô iPOS của Nhà cung cấp (Custom Field
+	# chỉ có trên site thật), câu SELECT trong mẫu ném 1054. Chỉ ở site thiếu
+	# cột thì thay hai dòng đọc đó bằng chuỗi rỗng; phần số thực nhận giữ
+	# nguyên. Bench CI 10/12/2026 đỏ đúng chỗ này.
+	for o in ("custom_ma_ipos", "custom_dia_chi_ipos"):
+		if not frappe.db.has_column("Supplier", o):
+			dong = '{%% set %s = frappe.db.get_value("Supplier", doc.supplier, "%s") %%}' % (
+				"ncc_ma" if o == "custom_ma_ipos" else "ncc_dc", o)
+			if mau.count(dong) != 1:
+				frappe.throw("Mẫu PNK đổi dòng đọc %s, sửa lại ca kiểm." % o)
+			mau = mau.replace(dong, dong.split(" = ")[0] + ' = "" %}')
+	return frappe.render_template(mau, {"doc": pr})
 
 
 @ca("mau in PNK v768: phieu da nhap kho in so thuc nhan, phieu nhap de trong")
