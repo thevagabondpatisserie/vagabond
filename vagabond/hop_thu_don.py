@@ -556,9 +556,12 @@ def luu_nhap(ht=None, ma=None, du_lieu=None, phien_ban=None):
 		d = frappe.get_doc({"doctype": DT, "hoi_thoai": ht, "khach": h.khach or None, "trang_thai": "Nháp",
 			"du_lieu": luu, "tong": tong, "sales": p["sales"] or None})
 		d.insert(ignore_permissions=True)
+	# Codex #716: phiên bản của CHÍNH lần lưu này, chụp trước khi nhả khoá. Đọc lại sau commit có thể
+	# ra phiên bản của máy khác vừa lưu chen, máy này lần sau sẽ lưu đè mà không thấy xung đột.
+	pb = _phien_ban(d.modified)
 	frappe.db.commit()
 	return {"ok": 1, "ma": d.name, "tong": tong, "thieu": t.thieu_de_len_don(p), "o_thieu": [o for o, _c in t.o_thieu(p)],
-		"phien_ban": _phien_ban(frappe.db.get_value(DT, d.name, "modified"))}
+		"phien_ban": pb}
 
 
 # ---------------------------------------------------------------- v754 Điền từ chat
@@ -667,7 +670,10 @@ def loc_dien(kq, tin, moc_don, ds_mon):
 	from vagabond import goi_y_sales_thuan as G
 
 	chu = G.chu_can_cu(tin, moc_don)
-	dien, gy, ck = G.loc_can_cu(kq.get("dien"), chu, {m.ma: m.ten or m.ma for m in ds_mon}, kq.get("goi_y_mon"), kq.get("chua_khop"))
+	from frappe.utils import nowdate
+
+	dien, gy, ck = G.loc_can_cu(kq.get("dien"), chu, {m.ma: m.ten or m.ma for m in ds_mon}, kq.get("goi_y_mon"), kq.get("chua_khop"),
+		hom_nay=nowdate())
 	return {"dien": dien, "goi_y_mon": gy, "chua_khop": ck, "lap_lai": 1 if moc_don and G.muon_lap_lai(chu) else 0}
 
 

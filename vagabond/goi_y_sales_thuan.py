@@ -278,26 +278,90 @@ def _co_tu(gt, tu, ti_le):
 	return sum(1 for w in ds if w in tu) >= ti_le * len(ds)
 
 
-# Chữ số là căn cứ chắc; chữ thì đọc CÓ DẤU vì bỏ dấu là lẫn: "tới" thành "toi" (tối), "một"
-# thành "mot" (mốt), "sang" (sáng). Khách gõ không dấu cả câu thì mới đọc bản không dấu.
-_RE_NGAY_SO = re.compile(r"\b(\d{1,2}\s*[/.-]\s*\d{1,2}|ngay\s+\d{1,2}|thu\s*[2-7])\b")
-_RE_NGAY_CHU = re.compile(r"(?<!\w)(mai|mốt|hôm nay|bữa nay|thứ\s+(hai|ba|tư|năm|sáu|bảy)|chủ nhật|cn|tuần\s+(sau|tới|này)|"
-	r"noel|giáng sinh|tết|cuối tuần|đầu tuần)(?!\w)")
-_RE_NGAY_KD = re.compile(r"\b(mai|hom nay|bua nay|thu\s+(hai|ba|tu|nam|sau|bay)|chu nhat|cn|tuan\s+(sau|toi|nay)|"
-	r"noel|giang sinh|tet|cuoi tuan|dau tuan)\b")
-_RE_GIO_SO = re.compile(r"\b(\d{1,2}\s*(h|g|gio)(\s*\d{1,2})?|\d{1,2}\s*:\s*\d{2})\b")
-_RE_GIO_CHU = re.compile(r"(?<!\w)(sáng|trưa|chiều|tối|sớm|muộn)(?!\w)")
-_RE_GIO_KD = re.compile(r"\b(sang|trua|chieu|toi|som|muon)\b")
+# Codex #716 vòng 2: ngày, giờ phải KHỚP GIÁ TRỊ trợ lý điền, không chỉ "có nhắc một mốc".
+# Chữ số đọc bản bỏ dấu nhưng GIỮ dấu câu (24/12 là ngày, 14:30 là giờ). Chữ đọc bản CÓ DẤU vì bỏ dấu
+# là lẫn: "tới" thành "toi" (tối), "một" thành "mot" (mốt). Cả câu không dấu thì mới đọc bản không dấu.
+# "9-11h" là giờ, không phải ngày 9/11: bỏ cặp số đứng ngay trước h, g, giờ.
+_RE_NGAY_SO = re.compile(r"(?<![\d/.:-])(\d{1,2})\s*[/.-]\s*(\d{1,2})(?:\s*[/.-]\s*\d{2,4})?(?![\d:])(?!\s*(?:h|g)(?![a-z]))(?!\s*gio\b)")
+_RE_NGAY_THU = re.compile(r"\bngay\s+(\d{1,2})(?:\s+thang\s+(\d{1,2}))?\b")
+_RE_THU_SO = re.compile(r"\bthu\s*([2-7])\b")
+_NGAY_CHU = (
+	("mai", "mai", ("cach", 1)), ("mốt", None, ("cach", 2)), ("hôm nay", "hom nay", ("cach", 0)),
+	("bữa nay", "bua nay", ("cach", 0)), ("thứ hai", "thu hai", ("thu", 0)), ("thứ ba", "thu ba", ("thu", 1)),
+	("thứ tư", "thu tu", ("thu", 2)), ("thứ năm", "thu nam", ("thu", 3)), ("thứ sáu", "thu sau", ("thu", 4)),
+	("thứ bảy", "thu bay", ("thu", 5)), ("chủ nhật", "chu nhat", ("thu", 6)), ("cn", "cn", ("thu", 6)),
+	("cuối tuần", "cuoi tuan", ("thu", 5, 6)), ("đầu tuần", "dau tuan", ("thu", 0, 1)),
+	("tuần sau", "tuan sau", ("khoang", 1, 14)), ("tuần tới", "tuan toi", ("khoang", 1, 14)),
+	("tuần này", "tuan nay", ("khoang", 0, 6)), ("noel", "noel", ("le", (12, 24), (12, 25))),
+	("giáng sinh", "giang sinh", ("le", (12, 24), (12, 25))),
+)
+_RE_GIO_SO = re.compile(r"(?<![\d/.])(\d{1,2})\s*(?:h|g|gio|:)(?![a-z])")
+_GIO_CHU = (("sáng", "sang", 0, 11), ("trưa", "trua", 11, 13), ("chiều", "chieu", 13, 17), ("tối", "toi", 17, 23))
 
 
-def _co_moc(chu, re_so, re_chu, re_kd):
-	"""Căn cứ ngày hay giờ: chữ số đọc bản bỏ dấu; chữ đọc bản có dấu, trừ khi cả câu không dấu."""
+def _hai_ban(chu):
+	"""(bản có dấu chữ thường, bản bỏ dấu giữ dấu câu, cả câu không dấu?)."""
 	thuong = unicodedata.normalize("NFC", str(chu or "")).lower()
-	# Bỏ dấu nhưng GIỮ dấu câu: "24/12" là ngày, "14:30" là giờ, không lẫn nhau.
 	kd = "".join(ch for ch in unicodedata.normalize("NFD", thuong.replace("đ", "d")) if unicodedata.category(ch) != "Mn")
-	if re_so.search(kd) or re_chu.search(thuong):
+	return thuong, kd, kd == thuong
+
+
+def _co_chu(tu_dau, tu_kd, thuong, kd, khong_dau):
+	"""Chữ có trong câu: tìm bản có dấu; câu không dấu thì tìm bản không dấu (nếu chữ có bản đó)."""
+	if re.search(r"(?<!\w)%s(?!\w)" % re.escape(tu_dau), thuong):
 		return True
-	return kd == thuong and bool(re_kd.search(thuong))
+	return bool(khong_dau and tu_kd and re.search(r"\b%s\b" % re.escape(tu_kd), kd))
+
+
+def ngay_khop(ngay, chu, hom_nay=None):
+	"""THUẦN: ngày trợ lý điền (YYYY-MM-DD) khớp điều khách viết. Khách ghi ngày bằng số thì phải
+	trùng ngày (và tháng nếu có); ghi chữ (mai, thứ bảy, noel...) thì tính từ hom_nay. Không có gì
+	xác nhận được thì False: thà bỏ ô còn hơn lấy ngày đơn cũ."""
+	try:
+		d = datetime.date.fromisoformat(str(ngay or "")[:10])
+	except ValueError:
+		return False
+	thuong, kd, khong_dau = _hai_ban(chu)
+	so = [(int(a), int(b)) for a, b in _RE_NGAY_SO.findall(kd) if 1 <= int(b) <= 12]
+	so += [(int(a), int(b) if b else None) for a, b in _RE_NGAY_THU.findall(bo_dau(thuong))]
+	if so:
+		return any(a == d.day and (b is None or b == d.month) for a, b in so)
+	try:
+		hn = datetime.date.fromisoformat(str(hom_nay or "")[:10])
+	except ValueError:
+		hn = None
+	cach = (d - hn).days if hn else None
+	luat = [l for tu_dau, tu_kd, l in _NGAY_CHU if _co_chu(tu_dau, tu_kd, thuong, kd, khong_dau)]
+	luat += [("thu", int(x) - 2) for x in _RE_THU_SO.findall(bo_dau(thuong))]
+	if not luat:
+		return False
+	if hn is None:
+		return True
+	for l in luat:
+		if l[0] == "cach" and cach == l[1]:
+			return True
+		if l[0] == "thu" and cach is not None and 0 <= cach <= 13 and d.weekday() in l[1:]:
+			return True
+		if l[0] == "khoang" and cach is not None and l[1] <= cach <= l[2]:
+			return True
+		if l[0] == "le" and (d.month, d.day) in l[1:] and cach is not None and 0 <= cach <= 30:
+			return True
+	return False
+
+
+def gio_khop(khung, chu):
+	"""THUẦN: khung giờ trợ lý điền ("13h - 15h") khớp giờ khách viết. Giờ bằng số phải rơi vào
+	khung (2h đọc cả 2h và 14h); chỉ có buổi (sáng, trưa, chiều, tối) thì khung phải thuộc buổi đó."""
+	g = [int(x) for x in re.findall(r"\d{1,2}", str(khung or ""))]
+	if not g:
+		return False
+	dau, cuoi = g[0], (g[1] if len(g) > 1 else g[0] + 2)
+	thuong, kd, khong_dau = _hai_ban(chu)
+	so = [int(x) for x in _RE_GIO_SO.findall(kd)]
+	if so:
+		return any(dau <= c <= cuoi for h in so for c in ((h, h + 12) if h < 12 else (h,)))
+	buoi = [(a, b) for tu_dau, tu_kd, a, b in _GIO_CHU if _co_chu(tu_dau, tu_kd, thuong, kd, khong_dau)]
+	return any(a <= dau <= b for a, b in buoi)
 
 
 _RE_TAI_QUAY = re.compile(r"\b(tu|toi|ghe|qua|den|ra)\s+(lay|nhan)\b|\blay\s+tai\b|\bnhan\s+tai\b|\btai\s+(tiem|quay|cua hang)\b")
@@ -320,9 +384,10 @@ def _mon_co_can_cu(ten, ma, tu, chu_so):
 	return any(w in tu for w in rieng)
 
 
-def loc_can_cu(dien, chu, ten_mon=None, goi_y_mon=None, chua_khop=None):
+def loc_can_cu(dien, chu, ten_mon=None, goi_y_mon=None, chua_khop=None, hom_nay=None):
 	"""THUẦN: chỉ giữ ô trợ lý trích có căn cứ trong `chu` (chu_can_cu). Kiểm TỪNG ô, không lấy
-	một tin mới để xác nhận thay mọi ô. ten_mon: {mã: tên}. Trả (dien, goi_y_mon, chua_khop).
+	một tin mới để xác nhận thay mọi ô. ten_mon: {mã: tên}. Ngày, giờ phải khớp giá trị (ngay_khop,
+	gio_khop; hom_nay để tính "mai", "thứ bảy"). Trả (dien, goi_y_mon, chua_khop).
 	Ô lạ (không có luật kiểm) bị bỏ."""
 	dien = dict(dien or {})
 	chu_so = bo_dau(chu)
@@ -341,9 +406,9 @@ def loc_can_cu(dien, chu, ten_mon=None, goi_y_mon=None, chua_khop=None):
 	for k in ("loi_chuc", "ghi_chu"):
 		if dien.get(k) and _co_tu(dien[k], tu, 0.6):
 			ra[k] = dien[k]
-	if dien.get("ngay") and _co_moc(chu, _RE_NGAY_SO, _RE_NGAY_CHU, _RE_NGAY_KD):
+	if dien.get("ngay") and ngay_khop(dien["ngay"], chu, hom_nay):
 		ra["ngay"] = dien["ngay"]
-	if dien.get("khung_gio") and _co_moc(chu, _RE_GIO_SO, _RE_GIO_CHU, _RE_GIO_KD):
+	if dien.get("khung_gio") and gio_khop(dien["khung_gio"], chu):
 		ra["khung_gio"] = dien["khung_gio"]
 	if "tai_quay" in dien:
 		if int(dien["tai_quay"] or 0) and _RE_TAI_QUAY.search(chu_so):

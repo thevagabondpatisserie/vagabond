@@ -388,6 +388,62 @@ def _dien_tay():
 	la("chưa có đơn trước: điền như cũ", sorted(kq["dien"]), ["khung_gio", "mon", "ngay"])
 
 
+@ca("v777 Codex #716 vòng 2: ngày, giờ trợ lý điền phải KHỚP điều khách viết, không chỉ có nhắc một mốc")
+def _ngay_gio_khop():
+	# Đúng ca Codex: khách nói lịch mới, trợ lý trả lịch đơn cũ thì bỏ cả hai ô.
+	chu = "cho chị một Greenwood ngày 24/12, giao 15h"
+	d, _gy, _ck = G.loc_can_cu({"ngay": "2026-12-20", "khung_gio": "9h - 11h"}, chu, {}, hom_nay="2026-12-10")
+	la("lịch đơn cũ không lọt", d, {})
+	d, _gy, _ck = G.loc_can_cu({"ngay": "2026-12-24", "khung_gio": "15h - 17h"}, chu, {}, hom_nay="2026-12-10")
+	la("lịch khách vừa nói thì giữ", d, {"ngay": "2026-12-24", "khung_gio": "15h - 17h"})
+	H = "2026-12-10"  # thứ năm
+	for ngay, c, mong in (("2026-12-11", "mai nhé", True), ("2026-12-12", "mai nhé", False), ("2026-12-12", "thứ 7 giao", True),
+			("2026-12-13", "thứ 7 giao", False), ("2026-12-12", "giao thứ bảy", True), ("2026-12-24", "noel giao", True),
+			("2026-12-24", "ngày 24 nha", True), ("2026-12-25", "ngày 24 nha", False), ("2026-12-11", "mai giao 9-11h", True),
+			("2026-12-09", "mai giao 9-11h", False), ("2026-12-11", "mai giao tầm 13-15", True), ("2026-12-11", "Giao giúp chị tới 5 Đường Mới", False),
+			("2026-12-12", "chi lay mot cai", False), ("2026-12-24", "24/12/2026", True), ("2026-12-24", "14:30 nha", False)):
+		la("ngày %s ~ %s" % (ngay, c), G.ngay_khop(ngay, c, H), mong)
+	for khung, c, mong in (("13h - 15h", "2h chiều chị ghé", True), ("13h - 15h", "14:30 nha", True), ("9h - 11h", "giao 15h", False),
+			("17h - 19h", "giao buổi tối", True), ("9h - 11h", "giao buổi tối", False), ("9h - 11h", "mai giao 9-11h", True),
+			("13h - 15h", "Giao giúp chị tới 5 Đường Mới", False), ("9h - 11h", "sang mai giao", True), ("9h - 11h", "ngày 24/12", False)):
+		la("giờ %s ~ %s" % (khung, c), G.gio_khop(khung, c), mong)
+
+
+@ca("v777 Codex #716 vòng 2: Lưu nháp trả phiên bản của CHÍNH lần lưu, không đọc lại sau khi nhả khoá (máy khác lưu chen)")
+def _phien_ban_luu():
+	from vagabond import hop_thu_don as hd
+	from vagabond import hop_thu_khach as ht_mod
+
+	d = Doi(name="NH-1", hoi_thoai="HT-1", trang_thai="Nháp", modified="2026-12-10 22:00:00.000000", du_lieu="{}")
+
+	def luu(**k):
+		d.modified = "2026-12-10 22:00:01.000000"  # lần lưu của máy này
+	d.update = lambda x: None
+	d.save = luu
+	ghi = {"commit": 0}
+
+	def commit():
+		ghi["commit"] += 1  # nhả khoá: máy khác lưu chen ngay sau đó
+
+	def get_value(dt, name, f=None, *a, **k):
+		if dt == ht_mod.DT_HT:
+			return Doi(name="HT-1", khach="")
+		return "2026-12-10 22:00:02.000000" if ghi["commit"] else d.modified
+	p = {"mon": [], "phi_giao": 0, "mien_phi": 0, "giam": 0, "sales": ""}
+	# get_datetime giả trả một mốc cố định: dùng chữ gốc để phân biệt ba lần lưu.
+	va = [um.patch.object(hd, "get_datetime", lambda x: x), um.patch.object(ht_mod, "_kiem", lambda: None), um.patch.object(hd, "_sach", lambda x: (dict(p), [])),
+		um.patch.object(frappe.db, "get_value", get_value, create=True), um.patch.object(frappe.db, "sql", lambda *a, **k: [], create=True),
+		um.patch.object(frappe.db, "commit", commit, create=True), um.patch.object(frappe, "get_doc", lambda *a, **k: d, create=True)]
+	for v in va:
+		v.start()
+	try:
+		kq = hd.luu_nhap("HT-1", "NH-1", "{}", "2026-12-10 22:00:00.000000")
+	finally:
+		for v in reversed(va):
+			v.stop()
+	la("phiên bản trả về là của lần lưu này", kq["phien_ban"], "2026-12-10 22:00:01.000000")
+
+
 @ca("v777 Codex #716: Sales đổi sang Khiếu nại trong lúc trợ lý đang soạn thì cửa gửi đọc loại HIỆN HÀNH dưới khoá, câu soạn không tự gửi; Sales gửi tay vẫn được")
 def _khieu_nai_khoa():
 	from vagabond import hop_thu_khach as hk
