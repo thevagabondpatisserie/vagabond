@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v772 Gợi ý cho Sales và tự điền nháp đơn trong Chat tư vấn khách.
+"""v776 Gợi ý cho Sales và tự điền nháp đơn trong Chat tư vấn khách.
 
 Anh Việt 10/12/2026 (ảnh duyệt 2/3, 3/3, prompt anh cùng Codex soạn):
   - Sau mỗi tin khách, trợ lý đọc hội thoại MỘT lượt: xếp loại chat, tóm tắt hai dòng,

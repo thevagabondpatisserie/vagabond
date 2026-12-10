@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v772 Gợi ý cho Sales trong Chat tư vấn khách: phép THUẦN (không chạm Frappe).
+"""v776 Gợi ý cho Sales trong Chat tư vấn khách: phép THUẦN (không chạm Frappe).
 
 Anh Việt 10/12/2026 (ảnh duyệt 2/3, 3/3 và prompt anh cùng Codex soạn): trợ lý tự xếp
 loại chat (Hỏi mua, Chốt đơn, Khiếu nại, Hỏi thông tin, Khác), tóm tắt hai dòng và gợi ý

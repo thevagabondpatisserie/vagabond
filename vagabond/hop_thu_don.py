@@ -222,7 +222,7 @@ def mo_tao_don(ht=None):
 		"cua_hang": pickup.ds(), "khung_gio": list(tang_qua_don.KHUNG_GIO),
 		"thanh_toan": [{"ma": a, "ten": b, "giai_thich": g, "dung": 1 if a != "the" or erp else 0} for a, b, g in t.THANH_TOAN],
 		"sales": hop_thu.ds_sales(), "diem_club": diem, "erp": erp, "ai": _co_ai(),
-		# v772: phiên bản nháp để hai máy cùng sửa không đè nhau; phần tự điền sau tin khách.
+		# v776: phiên bản nháp để hai máy cùng sửa không đè nhau; phần tự điền sau tin khách.
 		"phien_ban": _phien_ban(nhap[0].modified) if nhap else "", "tu_dien": _tu_dien(ht),
 	}
 
@@ -525,7 +525,7 @@ def xem_tong(du_lieu=None):
 @frappe.whitelist(methods=["POST"])
 def luu_nhap(ht=None, ma=None, du_lieu=None, phien_ban=None):
 	"""Lưu bản nháp. Nháp đã gửi Pancake thì không sửa được nữa.
-	v772: máy gửi kèm phiên bản nháp đã đọc; nháp đã được máy khác lưu sau đó thì KHÔNG lưu đè,
+	v776: máy gửi kèm phiên bản nháp đã đọc; nháp đã được máy khác lưu sau đó thì KHÔNG lưu đè,
 	trả bản trên máy chủ để màn hình gộp phần mình vừa sửa vào rồi lưu lại."""
 	hop_thu._kiem()
 	h = frappe.db.get_value(hop_thu.DT_HT, ht, ["name", "khach"], as_dict=True)
@@ -581,7 +581,7 @@ def _mon_cho_ai():
 
 
 def so_dien_hom_nay():
-	"""Số lượt trợ lý đọc hội thoại hôm nay (Điền từ chat bấm tay và v772 tự đọc), chỉ đọc."""
+	"""Số lượt trợ lý đọc hội thoại hôm nay (Điền từ chat bấm tay và v776 tự đọc), chỉ đọc."""
 	from frappe.utils import nowdate
 
 	return int(frappe.cache().get_value(KHOA_DEM_DIEN + nowdate()) or 0)
@@ -628,8 +628,8 @@ def dien_tu_chat(ht=None):
 
 
 def hoi_dien(tin, ds_mon, them=""):
-	"""Câu gửi trợ lý để trích phiếu đặt (một nguồn cho nút Điền từ chat và v772 tự điền):
-	hôm nay, khung giờ giao, món đang bán, phần them (v772: câu mẫu), rồi hội thoại."""
+	"""Câu gửi trợ lý để trích phiếu đặt (một nguồn cho nút Điền từ chat và v776 tự điền):
+	hôm nay, khung giờ giao, món đang bán, phần them (v776: câu mẫu), rồi hội thoại."""
 	from frappe.utils import nowdate
 
 	from vagabond import tang_qua_don

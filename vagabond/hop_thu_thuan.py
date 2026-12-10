@@ -279,7 +279,7 @@ def dk_loc(tt, kenh, so_ngay, tim, nguoi, bay_gio_sql, giai_doan="", loai=""):
 		dk.append("h.giai_doan = %s")
 		ts.append(giai_doan)
 	if loai:
-		# v772 chip loại chat (goi_y_sales_thuan.LOAI_CHAT).
+		# v776 chip loại chat (goi_y_sales_thuan.LOAI_CHAT).
 		from vagabond.goi_y_sales_thuan import LOAI_CHAT
 
 		if loai not in LOAI_CHAT:
@@ -1013,7 +1013,7 @@ def chuan_nhap(d, ma_mon_hop_le, sales_hop_le, cua_hang_hop_le=None):
 		"ai_dien": [k for k in O_AI if k in (d.get("ai_dien") if isinstance(d.get("ai_dien"), list) else [])],
 		# v754: lựa chọn Sales đã bấm (Giao tận nơi/Nhận tại quầy, người nhận) để Điền từ chat không đổi lại.
 		"sales_chon": [k for k in SALES_CHON if k in (d.get("sales_chon") if isinstance(d.get("sales_chon"), list) else [])],
-		# v772 tự điền sau tin khách: ô Sales đã sửa hay xoá (máy không điền lại), tin đã áp,
+		# v776 tự điền sau tin khách: ô Sales đã sửa hay xoá (máy không điền lại), tin đã áp,
 		# các thay đổi "cũ -> mới" Sales đã bỏ qua.
 		"sales_sua": [k for k in O_AI if k in (d.get("sales_sua") if isinstance(d.get("sales_sua"), list) else [])],
 		"ai_tin": chu(d.get("ai_tin"), 140),
