@@ -1346,3 +1346,10 @@ def chu_tin_vong_the(tep):
 		if tieu:
 			return tom_tat_the(tieu)
 	return ""
+
+
+def chon_tu_noi(ds):
+	"""v771: danh sách mã khách trùng số -> mã khách để tự nối khi CHỈ một hồ
+	sơ khớp; không có hoặc từ hai hồ sơ trở lên thì "" (Sales chọn). THUẦN."""
+	ds = [x for x in dict.fromkeys(ds or []) if x]
+	return ds[0] if len(ds) == 1 else ""

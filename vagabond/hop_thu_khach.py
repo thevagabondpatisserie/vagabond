@@ -213,6 +213,9 @@ def ghi_tin(tin):
 		_noi_san(ht, tin)
 		frappe.enqueue("vagabond.hop_thu_khach.lay_ten", queue="short", ht=ht, enqueue_after_commit=True,
 			job_id="hop_thu_ten_" + ht, deduplicate=True)
+	# v771: WhatsApp cho biết chắc số người nhắn; đúng một hồ sơ trùng số thì tự nối.
+	if vao and tin["kenh"] == "whatsapp" and not h.get("khach"):
+		tu_noi_theo_sdt(ht, tin["ma_khach"])
 	if vao and cint(c.get("tro_ly_bat")):
 		frappe.enqueue("vagabond.hop_thu_tro_ly.soan", queue="short", ht=ht, enqueue_after_commit=True,
 			job_id="hop_thu_soan_" + ht, deduplicate=True)
@@ -223,7 +226,8 @@ def ghi_tin(tin):
 def _noi_san(ht, tin):
 	"""Hội thoại mới mà kênh đã cho biết khách là ai thì nối sẵn:
 	- Zalo: người quan tâm OA đã tự chia sẻ số điện thoại (zalo_oa.py ghi khách);
-	- WhatsApp: mã khách chính là số điện thoại, chỉ ghi số để Sales xác nhận nối."""
+	- WhatsApp: mã khách chính là số điện thoại, ghi số; ghi_tin tự nối khi đúng
+	  một hồ sơ trùng số (v771), còn lại Sales xác nhận nối."""
 	if tin["kenh"] == "zalo":
 		from vagabond.zalo_oa import DT_QUAN_TAM
 
@@ -238,6 +242,31 @@ def _noi_san(ht, tin):
 		so = sdt(tin["ma_khach"])
 		if so:
 			frappe.db.set_value(DT_HT, ht, "sdt", so)
+
+
+def khach_trung_sdt(so, gioi_han=3):
+	"""Hồ sơ khách (Customer đang dùng) có số di động trùng số này. MỘT nguồn
+	cho gợi ý nối ở thẻ Thông tin và cho tự nối (v771)."""
+	from vagabond.lib import sdt_so
+
+	s = sdt_so(so)
+	if not s:
+		return []
+	return frappe.db.sql("select name, customer_name from `tabCustomer` where disabled = 0 and mobile_no like %s limit %s",
+		("%" + s, int(gioi_han)), as_dict=True)
+
+
+def tu_noi_theo_sdt(ht, so):
+	"""v771 (anh Việt 10/12): kênh cho biết chắc số của người nhắn (WhatsApp) và
+	ĐÚNG MỘT hồ sơ khách trùng số thì máy tự nối. Hai hồ sơ trở lên cùng số thì
+	để Sales chọn. Số khách gõ trong tin không dùng (có thể là số người nhận).
+	Trả mã khách đã nối hoặc ""."""
+	from vagabond.khach_hang import la_khach_gop
+
+	k = t.chon_tu_noi([x.name for x in khach_trung_sdt(so) if not la_khach_gop(x.name)])
+	if k:
+		_gan_khach(ht, k, so)
+	return k
 
 
 def _gan_khach(ht, khach, so=""):
@@ -982,11 +1011,7 @@ def thong_tin(ht=None):
 		x["ten_nguoi"] = ten.get(x.nguoi or "", "")
 	ra["ht"]["ten_sales"] = ten.get(h.sales or "", "")
 	if h.sdt and not h.khach:
-		from vagabond.lib import sdt_so
-
-		so = sdt_so(h.sdt)
-		goi_y = frappe.db.sql("select name, customer_name from `tabCustomer` where disabled = 0 and mobile_no like %s limit 3",
-			("%" + so,), as_dict=True) if so else []
+		goi_y = khach_trung_sdt(h.sdt)
 		ra["goi_y_khach"] = [{"khach": x.name, "ten": x.customer_name} for x in goi_y]
 	if not h.khach:
 		return ra
