@@ -1,4 +1,4 @@
-"""Ca kiểm v768: bản in Phiếu nhập kho có sẵn số thực nhận khi phiếu đã nhập kho.
+"""Ca kiểm v769: bản in Phiếu nhập kho có sẵn số thực nhận khi phiếu đã nhập kho.
 
 Thu mua (10/12/2026) gửi ảnh bản in PNK đã nhập kho mà cột SL thực nhận, HSD
 vẫn trống. Phiếu nháp in để kiểm hàng thì giữ ô trống ghi tay; phiếu đã nhập
@@ -31,7 +31,7 @@ def _dong():
 	]
 
 
-@ca("PNK v768: phiếu nháp giữ ô SL thực nhận, HSD trống để ghi tay")
+@ca("PNK v769: phiếu nháp giữ ô SL thực nhận, HSD trống để ghi tay")
 def _nhap():
 	ra = pn.dung_dong(0, _dong(), {"d1": 3, "d3": 1500}, {"d1": "01-01-2027"})
 	la("không phải phiếu đã nhập", ra["da_nhap"], False)
@@ -41,7 +41,7 @@ def _nhap():
 	la("số đặt theo đơn mua khi có, theo dòng khi không nối đơn", [d["sl_dat_in"] for d in ra["dong"]], ["3", "2.5", "1,500"])
 
 
-@ca("PNK v768: phiếu đã nhập kho in số kho đã nhập và HSD theo lô")
+@ca("PNK v769: phiếu đã nhập kho in số kho đã nhập và HSD theo lô")
 def _da_nhap():
 	ra = pn.dung_dong(1, _dong(), {"d1": 3, "d3": 1500}, {"d1": "01-01-2027", "d2": "05-01-2027, 09-01-2027"})
 	la("là phiếu đã nhập", ra["da_nhap"], True)
@@ -51,21 +51,21 @@ def _da_nhap():
 	la("ghi chú phần bị từ chối", [d["ghi_chu"] for d in ra["dong"]], ["", "Trả lại 0.5", ""])
 
 
-@ca("PNK v768: phiếu đã huỷ không in số như phiếu đã nhập")
+@ca("PNK v769: phiếu đã huỷ không in số như phiếu đã nhập")
 def _huy():
 	ra = pn.dung_dong(2, _dong(), {}, {"d1": "01-01-2027"})
 	la("không coi là đã nhập", ra["da_nhap"], False)
 	la("SL thực nhận trống", [d["sl_nhan_in"] for d in ra["dong"]], ["", "", ""])
 
 
-@ca("PNK v768: số đặt trên đơn mua bằng 0 vẫn là 0, không bị thay bằng số nhận")
+@ca("PNK v769: số đặt trên đơn mua bằng 0 vẫn là 0, không bị thay bằng số nhận")
 def _dat_khong():
 	ra = pn.dung_dong(1, _dong()[:1], {"d1": 0}, {})
 	la("số đặt 0 giữ nguyên", ra["dong"][0]["sl_dat_in"], "0")
 	la("số nhận vẫn in", ra["dong"][0]["sl_nhan_in"], "2")
 
 
-@ca("PNK v768: định dạng số in")
+@ca("PNK v769: định dạng số in")
 def _so_in():
 	la("số nguyên có phần nghìn", pn.so_in(12000), "12,000")
 	la("số lẻ giữ tới 3 chữ số", pn.so_in(0.125), "0.125")
@@ -75,7 +75,7 @@ def _so_in():
 	la("0 ra 0", pn.so_in(0), "0")
 
 
-@ca("PNK v768: HSD đọc từ lô trên dòng hoặc từ gói lô, nhiều lô thì in đủ")
+@ca("PNK v769: HSD đọc từ lô trên dòng hoặc từ gói lô, nhiều lô thì in đủ")
 def _han():
 	han = {"LO-THU-1": "2027-01-01", "LO-THU-2": "2027-01-05", "LO-THU-3": "2027-01-05", "LO-THU-4": None}
 	goi = {"GOI-THU-1": ["LO-THU-2", "LO-THU-3", "LO-THU-4"], "GOI-THU-2": []}
@@ -125,7 +125,7 @@ def _o_bang(html):
 	return hang
 
 
-@ca("PNK v768: mẫu in thật, phiếu nháp ô trống, phiếu đã nhập có số")
+@ca("PNK v769: mẫu in thật, phiếu nháp ô trống, phiếu đã nhập có số")
 def _mau_that():
 	nhap = _dung_mau(0)
 	if nhap is None:
@@ -149,7 +149,7 @@ def _mau_that():
 	dung("đã nhập: tổng thực nhận 1,254.5", "<b>1,254.5</b>" in xong)
 
 
-@ca("PNK v768: hàm Jinja pnk_so_in được khai trong hooks")
+@ca("PNK v769: hàm Jinja pnk_so_in được khai trong hooks")
 def _hook():
 	import os
 

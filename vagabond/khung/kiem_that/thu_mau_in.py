@@ -170,7 +170,7 @@ def _luu_lai_lan_hai():
 	dung("cau cua minh van con sau lan luu thu hai", cau in tren_he)
 
 
-# ------------------------------------------------ Phiếu nhập kho, v768
+# ------------------------------------------------ Phiếu nhập kho, v769
 #
 # Thu mua 10/12/2026: bản in PNK đã nhập kho phải có sẵn số thực nhận. Ca
 # dựng phiếu GIẢ trong bộ nhớ (không insert, không đọc phiếu thật nào), rồi
@@ -212,7 +212,7 @@ def _render_pnk(pr):
 	return frappe.render_template(mau, {"doc": pr})
 
 
-@ca("mau in PNK v768: phieu da nhap kho in so thuc nhan, phieu nhap de trong")
+@ca("mau in PNK v769: phieu da nhap kho in so thuc nhan, phieu nhap de trong")
 def _pnk_so_thuc_nhan():
 	xong = khong_nem("dựng bản in PNK đã nhập", lambda: _render_pnk(_pnk_gia(1)))
 	nhap = khong_nem("dựng bản in PNK nháp", lambda: _render_pnk(_pnk_gia(0)))
