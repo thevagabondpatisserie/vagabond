@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v770
+- Trang Khách sỉ: quán mới đăng ký thử croissant Échiré
+
 ## v769
 - Không đổi thao tác: sửa lỗi nút Gửi món báo "Chưa tải được món" và số đếm sổ tin Zalo tự động trên Frappe bản mới
 
@@ -170,7 +173,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v722
 - Thanh Đang xem và bảng chọn mục trên trang đặt bánh
 - Web không hiện số điện thoại, khách nhắn Zalo
-- Trang Khách sỉ: đăng ký nhận bảng giá và đăng nhập trong một thẻ
+- Trang Khách sỉ: quán mới đăng ký thử croissant Échiré
 
 ## v721
 - Tìm nhanh một mục trong màn Cài đặt
