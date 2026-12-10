@@ -21,6 +21,25 @@ Phiếu nhập kho nháp là tờ in sẵn để thủ kho cầm đi đếm. Phi
 - Không in phiếu cũng được: thủ kho nhận thẳng theo đơn ở thẻ [[Còn phải nhận]].
 - Đơn đã có phiếu in sẵn thì nhận trên chính phiếu đó ở thẻ [[Chờ nhận]], để phiếu nháp không nằm lại.
 
+## In phiếu nhập kho đã có số thực nhận
+Từ khoá: in lại phiếu nhập kho, phiếu nhập đã nhập, số thực nhận trên phiếu in, PNK có số, bản in sau khi nhập kho, lưu chứng từ nhập, đối chiếu nhà cung cấp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kế toán, Kho | Desk: Phiếu nhập kho | [[desk:In]] |
+
+Phiếu nhập kho đã xác nhận nhập kho in ra có sẵn số thực nhận và hạn sử dụng, dùng để lưu kèm hoá đơn hay gửi nhà cung cấp đối chiếu. Tờ in lúc chưa nhập vẫn để trống hai cột này cho thủ kho ghi tay.
+
+**Các bước**
+1. Trên Desk, mở Phiếu nhập kho có trạng thái đã nhập (thủ kho đã bấm [[Xác nhận nhập kho]] trên app).
+2. Bấm [[desk:In]], chọn mẫu in Vagabond - Phiếu nhập kho.
+3. Tờ in có dấu ĐÃ NHẬP KHO - SỐ THỰC NHẬN THEO MÁY, cột SL thực nhận và HSD đã điền, dòng Tổng cộng có tổng số thực nhận.
+
+**Lưu ý**
+- SL thực nhận là số thủ kho đã xác nhận trên app. HSD lấy theo lô đã ghi; món không quản lý lô thì ô HSD để trống.
+- Cột SL đặt mua là số đặt của cả dòng đơn mua. Đơn giao nhiều đợt thì phiếu đợt sau có số thực nhận nhỏ hơn số đặt, phần còn lại vẫn treo trên đơn mua.
+- Phiếu đã huỷ in ra để trống như phiếu nháp.
+
 ## Tạo phiếu nhập kho khi nhà cung cấp giao hàng
 Từ khoá: nhập kho, phiếu nhập, phiếu nhập kho, nhận hàng, nhận hàng nhà cung cấp, hàng về, PNK, purchase receipt, goods receipt, nhập mua, đếm hàng nhập
 

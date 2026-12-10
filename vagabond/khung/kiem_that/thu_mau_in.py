@@ -168,3 +168,48 @@ def _luu_lai_lan_hai():
 	khong_nem("lưu lần hai", lambda: pe.save(ignore_permissions=True))
 	tren_he = frappe.db.get_value("Payment Entry", pe.name, "remarks") or ""
 	dung("cau cua minh van con sau lan luu thu hai", cau in tren_he)
+
+
+# ------------------------------------------------ Phiếu nhập kho, v768
+#
+# Thu mua 10/12/2026: bản in PNK đã nhập kho phải có sẵn số thực nhận. Ca
+# dựng phiếu GIẢ trong bộ nhớ (không insert, không đọc phiếu thật nào), rồi
+# dựng mẫu bằng chính môi trường Jinja của Frappe, để chứng minh hàm
+# pnk_so_in đã khai trong hooks thật sự gọi được lúc in.
+
+
+def _pnk_gia(docstatus):
+	pr = frappe.new_doc("Purchase Receipt")
+	pr.name = "PNK-THU-768"
+	pr.owner = "Administrator"
+	pr.supplier = "NCC THU 768 KHONG CO THAT"
+	pr.supplier_name = "Nhà cung cấp thử"
+	pr.posting_date = frappe.utils.today()
+	pr.set_warehouse = "Kho thu 768"
+	pr.append("items", {"item_code": "NVLT768A", "item_name": "Bột thử", "uom": "Túi", "qty": 2.5, "rejected_qty": 0})
+	pr.append("items", {"item_code": "NVLT768B", "item_name": "Bơ thử", "uom": "Kg", "qty": 4, "rejected_qty": 1})
+	for i, r in enumerate(pr.items):
+		r.name = "pnk-thu-768-%d" % i
+	pr.docstatus = docstatus
+	return pr
+
+
+def _render_pnk(pr):
+	from vagabond import mau_in
+
+	return frappe.render_template(mau_in.doc_mau("phieu_nhap_kho.html"), {"doc": pr})
+
+
+@ca("mau in PNK v768: phieu da nhap kho in so thuc nhan, phieu nhap de trong")
+def _pnk_so_thuc_nhan():
+	xong = khong_nem("dựng bản in PNK đã nhập", lambda: _render_pnk(_pnk_gia(1)))
+	nhap = khong_nem("dựng bản in PNK nháp", lambda: _render_pnk(_pnk_gia(0)))
+	if not xong or not nhap:
+		return
+	dung("da nhap: co dau da nhap kho", "ĐÃ NHẬP KHO" in xong)
+	dung("da nhap: so le 2.5 in dung", "<b>2.5</b>" in xong)
+	dung("da nhap: tong thuc nhan 6.5", "<b>6.5</b>" in xong)
+	dung("da nhap: ghi phan tra lai", "Trả lại 1" in xong)
+	dung("da nhap: khong con chu ghi tay", "(ghi tay)" not in xong)
+	dung("nhap: con chu ghi tay", "(ghi tay)" in nhap)
+	dung("nhap: khong in so thuc nhan", "<b>2.5</b>" not in nhap)
