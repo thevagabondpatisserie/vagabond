@@ -70,6 +70,7 @@ function the(sua) {
   };
 }
 var xacNhan = 0;
+var maSua = [];
 var qrGui = 0;
 var ctx = {
   console: console, Promise: Promise, JSON: JSON, Math: Math, Date: Date, String: String, parseInt: parseInt,
@@ -83,7 +84,7 @@ var ctx = {
     if (ten === 'd.mo_tao_don') return Promise.resolve(the(0));
     if (ten === 's.xem_sua') { tra.push(a); return Promise.resolve(may.xem); }
     if (ten === 's.cap_nhat_don') { tra.push(a); return Promise.resolve(may.cap); }
-    if (ten === 'd.xem_tong') return Promise.resolve({ tong: { tong: 820000 }, thieu: [] });
+    if (ten === 'd.xem_tong') { maSua.push(a.ma_sua); return Promise.resolve({ tong: { tong: 820000 }, thieu: [] }); }
     return Promise.resolve({});
   },
   toast: function (c) { thongBao.push(c); }, busy: function () {}, sheet: function () {}, promptSheet: function () { return Promise.resolve(''); },
@@ -131,6 +132,8 @@ function nutDay() { var c = vf.querySelectorAll('button'); return c.length ? c :
   var chip = kb.querySelectorAll('[data-tt]');
   var giam = kb.querySelector('[data-o="giam"]');
   var nut = nutDay().map(function (x) { return chuCua(x).trim(); }).filter(function (x) { return x; });
+  await new Promise(function (r) { setImmediate(r); });
+  kq.tong_sua = maSua.filter(function (m) { return m === 'DHT-A'; }).length > 0 && maSua.indexOf('') >= 0 ? 1 : 0;
   kq.the_sua = { dai: chuCua(kb).indexOf('Đang sửa đơn VGB2612D0001') >= 0 ? 1 : 0, dien_ai: kb.querySelector('[data-dienai]') ? 1 : 0,
     da_len: kb.querySelector('[data-xemdl]') ? 1 : 0, chip_tra_khoa: chip.length && chip.every(function (c) { return c.hasAttribute('disabled'); }) ? 1 : 0,
     giam_khoa: giam && giam.hasAttribute('disabled') ? 1 : 0, nut: nut, goi_mo: goi.indexOf('s.mo_sua_don') >= 0 ? 'mo_sua_don' : '' };

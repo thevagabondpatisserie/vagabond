@@ -135,6 +135,11 @@ def _don_ma_cho(d):
 			frappe.db.set_value("Vagabond Yeu Cau TT", y.name, "tinh_trang", "Da huy")
 
 
+def _ten_sales():
+	"""Tên hiện của Sales (không hiện email trên dòng thay đổi)."""
+	return {x["ma"]: x.get("ten") or x["ma"] for x in hop_thu.ds_sales()}
+
+
 def _da_tra(d, p, n):
 	if n == "ERP":
 		from vagabond import don_chat_erp
@@ -144,6 +149,12 @@ def _da_tra(d, p, n):
 		fields=["name", "so_tien", "noi_dung_ck", "tinh_trang", "creation"], limit_page_length=0)
 	khop = [y.name for y in yc if y.tinh_trang != "Da thanh toan" and D._sao_ke_khop(y)]
 	return S.da_tra_pancake(yc, khop)
+
+
+def p_sua(ma, du_lieu):
+	"""Bản sửa đã làm sạch, giữ giá lúc lên đơn: MỘT nơi cho xem_tong, xem_sua, cap_nhat_don."""
+	_d, p = _doc(ma)
+	return _p_moi(du_lieu, _p_cu(p))
 
 
 @frappe.whitelist()
@@ -173,7 +184,7 @@ def xem_sua(ma=None, du_lieu=None):
 	tong = t.tinh_tong(p_moi["mon"], p_moi["phi_giao"], p_moi["mien_phi"], p_moi["giam"], 0)["tong"]
 	da = _da_tra(d, p, n)
 	c = S.chenh_lech(tong, da)
-	return {"thay_doi": S.thay_doi(p_cu, p_moi, D._ten_cua_hang()), "tong_cu": int(d.tong or 0), "tong_moi": tong,
+	return {"thay_doi": S.thay_doi(p_cu, p_moi, D._ten_cua_hang(), _ten_sales()), "tong_cu": int(d.tong or 0), "tong_moi": tong,
 		"da_tra": da, "chenh": c, "cau": S.cau_tien(c, p_moi.get("thanh_toan"), n),
 		"loi": loi + S.doi_khong_duoc(p_cu, p_moi, n) + t.thieu_de_len_don(p_moi)}
 
@@ -193,7 +204,7 @@ def cap_nhat_don(ma=None, du_lieu=None, phien_ban=None):
 	loi = loi + S.doi_khong_duoc(p_cu, p_moi, n) + t.thieu_de_len_don(p_moi)
 	if loi:
 		frappe.throw("<br>".join("- " + x for x in loi), title="Chưa cập nhật được đơn")
-	thay = S.thay_doi(p_cu, p_moi, D._ten_cua_hang())
+	thay = S.thay_doi(p_cu, p_moi, D._ten_cua_hang(), _ten_sales())
 	if not thay:
 		return {"ok": 1, "khong_doi": 1, "loi_nhan": "Đơn không có gì thay đổi."}
 	tong_cu = int(d.tong or 0)
@@ -202,7 +213,7 @@ def cap_nhat_don(ma=None, du_lieu=None, phien_ban=None):
 	else:
 		tong = _cap_nhat_pancake(d, p_moi, don_pc)
 	p_luu = S.ghi_lich_su(p_moi, p_cu, now_datetime(), frappe.session.user, tong_cu, tong)
-	d.update({"tong": tong, "du_lieu": json.dumps(p_luu, ensure_ascii=False)})
+	d.update({"tong": tong, "du_lieu": json.dumps(p_luu, ensure_ascii=False), "sales": p_moi.get("sales") or None})
 	d.save(ignore_permissions=True)
 	if n != "ERP":
 		_don_ma_cho(d)
@@ -280,8 +291,11 @@ def _cap_nhat_pancake(d, p, don_pc):
 	except Exception:
 		ma_http = 0
 		frappe.log_error(title="Chat tư vấn: sửa đơn Pancake", message=frappe.get_traceback())
-	moi = _doc_don_pancake(c, k, d.don_pancake)
-	if not S.khop_pancake(moi, hang):
-		frappe.throw("Chưa chắc Pancake đã nhận bản sửa đơn %s (mã %s). Mở đơn trên Pancake POS để kiểm; dữ liệu ở đây "
-			"giữ bản cũ." % (d.ma_don or "", ma_http or "mạng"), title="Chưa cập nhật được đơn")
+	moi = _doc_don_pancake(c, k, d.don_pancake) if 200 <= ma_http < 300 else None
+	lech = S.lech_pancake(ma_http, moi, body, hang)
+	if lech:
+		frappe.log_error(title="Chat tư vấn: sửa đơn Pancake chưa khớp", message="Đơn %s, ô lệch: %s" % (d.ma_don, ", ".join(lech)))
+		frappe.throw("Chưa chắc Pancake đã nhận bản sửa đơn %s (%s). Mở đơn trên Pancake POS để kiểm; dữ liệu ở đây "
+			"giữ bản cũ." % (d.ma_don or "", "Pancake trả lỗi" if ma_http and not 200 <= ma_http < 300 else "đọc lại chưa khớp"),
+			title="Chưa cập nhật được đơn")
 	return tong["tong"]

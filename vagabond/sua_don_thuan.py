@@ -153,11 +153,12 @@ def _ten_mon(m):
 	return str(m.get("ten") or m.get("ma") or "")
 
 
-def thay_doi(p_cu, p_moi, ten_cua_hang=None):
+def thay_doi(p_cu, p_moi, ten_cua_hang=None, ten_sales=None):
 	"""Các dòng thay đổi giữa đơn cũ và đơn sửa, để Sales xem trước khi bấm Cập nhật đơn và
 	ghi một dòng nội bộ. Không hiện mã nội bộ."""
 	p_cu, p_moi = p_cu or {}, p_moi or {}
 	ten_cua_hang = ten_cua_hang or {}
+	ten_sales = ten_sales or {}
 	ra = []
 	sl_cu, sl_moi, ten = {}, {}, {}
 	for ds, sl in ((p_cu.get("mon"), sl_cu), (p_moi.get("mon"), sl_moi)):
@@ -200,8 +201,25 @@ def thay_doi(p_cu, p_moi, ten_cua_hang=None):
 		ra.append("Phí giao: %s thành %s" % (_vnd(phi(p_cu)), _vnd(phi(p_moi))))
 	if _so(p_cu.get("giam")) != _so(p_moi.get("giam")):
 		ra.append("Giảm giá: %s thành %s" % (_vnd(p_cu.get("giam")), _vnd(p_moi.get("giam"))))
+	doi("Lý do giảm", p_cu.get("ly_do_giam"), p_moi.get("ly_do_giam"))
 	doi("Lời chúc", p_cu.get("loi_chuc"), p_moi.get("loi_chuc"))
 	doi("Ghi chú", p_cu.get("ghi_chu"), p_moi.get("ghi_chu"))
+	# Codex #722: mọi ô còn mở trên thẻ sửa đều phải được nhận là thay đổi, không thì bấm
+	# Cập nhật đơn bị báo "không có gì thay đổi" và bỏ mất chữ Sales vừa sửa.
+	if not tq_moi:
+		doi("Phường", "" if tq_cu else p_cu.get("phuong"), p_moi.get("phuong"))
+	doi("Sales chốt đơn", ten_sales.get(p_cu.get("sales"), p_cu.get("sales")), ten_sales.get(p_moi.get("sales"), p_moi.get("sales")))
+	the_cu = ", ".join(str(x) for x in p_cu.get("the") or [])
+	the_moi = ", ".join(str(x) for x in p_moi.get("the") or [])
+	doi("Thẻ đơn", the_cu, the_moi)
+	vat_cu, vat_moi = bool(p_cu.get("vat")), bool(p_moi.get("vat"))
+	if vat_cu != vat_moi:
+		ra.append("Xuất hoá đơn VAT: %s thành %s" % ("có" if vat_cu else "không", "có" if vat_moi else "không"))
+	if vat_moi:
+		doi("Mã số thuế", p_cu.get("mst") if vat_cu else "", p_moi.get("mst"))
+		doi("Tên công ty", p_cu.get("ten_cty") if vat_cu else "", p_moi.get("ten_cty"))
+		doi("Địa chỉ công ty", p_cu.get("dia_chi_cty") if vat_cu else "", p_moi.get("dia_chi_cty"))
+		doi("Email nhận hoá đơn", p_cu.get("email_hd") if vat_cu else "", p_moi.get("email_hd"))
 	return ra
 
 
@@ -273,3 +291,58 @@ def khop_pancake(don, hang):
 					doc_ve[v] = doc_ve.get(v, 0) + _so(x.get("quantity"))
 		doc_ve = {k: v for k, v in doc_ve.items() if v}
 	return bool(doc_ve) and doc_ve == gop(hang, "variation_id", "quantity")
+
+
+def _chu_so(x):
+	return "".join(c for c in str(x or "") if c.isdigit())
+
+
+def _chu(x):
+	return " ".join(str(x or "").split())
+
+
+# Ô bắt buộc phải đọc về đúng (Codex #722: đơn cũ đọc về vẫn khớp món nên PUT hỏng vẫn báo được).
+O_PANCAKE_BAT_BUOC = ("note", "shipping_fee", "shipping_address.address")
+O_PANCAKE_SO_NEU_CO = ("bill_full_name", "bill_phone_number", "shipping_address.full_name", "shipping_address.phone_number",
+	"note_print", "received_at_shop", "is_free_shipping", "total_discount")
+
+
+def _lay(d, khoa):
+	for k in khoa.split("."):
+		if not isinstance(d, dict) or k not in d:
+			return None, False
+		d = d[k]
+	return d, True
+
+
+def _bang(khoa, a, b):
+	if khoa in ("bill_phone_number", "shipping_address.phone_number"):
+		return _chu_so(a)[-9:] == _chu_so(b)[-9:]
+	if khoa in ("shipping_fee", "total_discount"):
+		return _so(a) == _so(b)
+	if khoa in ("received_at_shop", "is_free_shipping"):
+		return bool(a) == bool(b)
+	return _chu(a) == _chu(b)
+
+
+def lech_pancake(ma_http, don, body, hang):
+	"""Các ô của bản sửa mà đơn Pancake đọc lại KHÔNG mang (rỗng là Pancake đã nhận đủ).
+	Pancake trả mã lỗi thì coi là chưa nhận, kể cả khi đơn đọc về trùng (đơn cũ trùng món).
+	Ô bắt buộc phải có và đúng; ô khác so khi Pancake có trả ô đó."""
+	if not (200 <= int(ma_http or 0) < 300):
+		return ["Pancake trả mã %s" % (ma_http or "mạng")]
+	if not isinstance(don, dict):
+		return ["không đọc lại được đơn"]
+	ra = [] if khop_pancake(don, hang) else ["món, số lượng"]
+	for k in O_PANCAKE_BAT_BUOC + O_PANCAKE_SO_NEU_CO:
+		gui, co_gui = _lay(body, k)
+		if not co_gui:
+			continue
+		ve, co_ve = _lay(don, k)
+		if not co_ve:
+			if k in O_PANCAKE_BAT_BUOC:
+				ra.append(k)
+			continue
+		if not _bang(k, gui, ve):
+			ra.append(k)
+	return ra

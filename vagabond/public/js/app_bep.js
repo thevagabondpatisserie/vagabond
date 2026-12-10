@@ -88849,7 +88849,7 @@ function htkVeDon(kb, ht, S2, o) {
   htkVeTong(kb, S2);
   htkDanhDau(kb, S2);
   if (S2.oThieu == null && !khoa) {
-    api(HTK_D + 'xem_tong', { du_lieu: JSON.stringify(p) }).then(function (r) {
+    api(HTK_D + 'xem_tong', { du_lieu: JSON.stringify(p), ma_sua: sua ? sua.ma : '' }).then(function (r) {
       if (!song() || S2.oThieu != null) return;
       S2.tong = r.tong; S2.thieu = (r.loi || []).concat(r.thieu || []); S2.oThieu = htkOThieu(r);
       htkVeTong(kb, S2); htkDanhDau(kb, S2);
@@ -88864,7 +88864,7 @@ function htkVeDon(kb, ht, S2, o) {
     if (ve) htkVeDon(kb, ht, S2, o);
     hen = setTimeout(async function () {
       try {
-        var r = await api(HTK_D + 'xem_tong', { du_lieu: JSON.stringify(p) });
+        var r = await api(HTK_D + 'xem_tong', { du_lieu: JSON.stringify(p), ma_sua: sua ? sua.ma : '' });
         if (!song()) return;
         S2.tong = r.tong; S2.thieu = (r.loi || []).concat(r.thieu || []); S2.oThieu = htkOThieu(r);
         if (kb.isConnected) { htkVeTong(kb, S2); htkDanhDau(kb, S2); }
