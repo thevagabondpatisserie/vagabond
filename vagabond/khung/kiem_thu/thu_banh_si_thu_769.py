@@ -52,7 +52,7 @@ def _tin():
 	dung("tiêu đề cũ cho bảng giá", gia.startswith("QUÁN ĐĂNG KÝ ĐẶT BÁNH SỈ\n") and "Nhu cầu: Nhận bảng giá" in gia)
 	cu = bs.tin_dang_ky({"ten_quan": "Café Thử", "sdt": "0909000111", "loai_hinh": "Quán cà phê", "luong_tuan": "Dưới 50 cái"})
 	dung("phiếu không có nhu cầu", "Nhu cầu: Nhận bảng giá" in cu)
-	dung("không gạch dài", not re.search("[–—]", thu + gia))
+	dung("không gạch dài", not re.search("[\u2013\u2014]", thu + gia))
 
 
 @ca("v769 Sales không sửa được nhu cầu khách đã gửi; danh sách đăng ký đọc cột nhu cầu")
