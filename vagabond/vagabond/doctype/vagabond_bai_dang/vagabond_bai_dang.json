@@ -31,7 +31,12 @@
   "nguoi_gui_gd",
   "gui_gd_luc",
   "gd_dong_y_luc",
-  "ly_do_tra"
+  "ly_do_tra",
+  "nguoi_sua_duyet",
+  "sua_la_gd",
+  "sua_duyet_luc",
+  "phan_sua_duyet",
+  "goc_truoc_sua"
  ],
  "fields": [
   {
@@ -207,10 +212,41 @@
    "fieldtype": "Small Text",
    "label": "Giám đốc trả lại, góp ý",
    "read_only": 1
+  },
+  {
+   "fieldname": "nguoi_sua_duyet",
+   "fieldtype": "Link",
+   "label": "Người duyệt đã sửa bài",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sua_la_gd",
+   "fieldtype": "Check",
+   "label": "Người sửa là giám đốc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sua_duyet_luc",
+   "fieldtype": "Datetime",
+   "label": "Người duyệt sửa lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "phan_sua_duyet",
+   "fieldtype": "Small Text",
+   "label": "Phần người duyệt đã sửa",
+   "read_only": 1
+  },
+  {
+   "fieldname": "goc_truoc_sua",
+   "fieldtype": "Long Text",
+   "label": "Nội dung gốc trước khi người duyệt sửa",
+   "read_only": 1
   }
  ],
  "links": [],
- "modified": "2026-11-18 20:00:00.000000",
+ "modified": "2026-12-10 17:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Bai Dang",

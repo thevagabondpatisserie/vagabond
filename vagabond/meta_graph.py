@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Một nguồn duy nhất cho phiên bản Graph API của Meta (v776).
+"""Một nguồn duy nhất cho phiên bản Graph API của Meta (v777).
 
 Meta cho mỗi phiên bản sống khoảng 2 năm. v21.0 hết hạn 21/01/2027, v23.0
 hết hạn 08/10/2027, v25.0 dùng được tới 29/07/2028
 (developers.facebook.com/docs/graph-api/changelog/versions).
 
 Mọi chỗ gọi graph.facebook.com (đăng bài, Chat tư vấn khách, WhatsApp, gửi đơn
-thật về Meta, chi phí quảng cáo) lấy phiên bản ở đây. Ca thu_meta_graph_776
+thật về Meta, chi phí quảng cáo) lấy phiên bản ở đây. Ca thu_meta_graph_777
 chặn chỗ nào tự ghi số phiên bản riêng.
 
 Toàn tệp THUẦN, không chạm Frappe.

@@ -27,6 +27,7 @@ Bài tự lưu trên máy chủ (ô ban_luu đếm lần lưu): màn cũ trả l
 Phần THUẦN đứng trước vạch, phần chạm hệ đứng sau.
 """
 
+import hashlib
 import json
 import random
 import re
@@ -519,6 +520,12 @@ def kiem_bai(bai, bay_gio, trung_gio=None, anh_cu=None, tu=None):
 		if kieu == KIEU_BAI and len(anh) > kn["toi_da_anh"]:
 			ra.append({"muc": "chan", "chu": "%s nhận tối đa %d ảnh một bài, bài có %d ảnh" % (kn["ten"], kn["toi_da_anh"], len(anh)),
 				"goi_y": "Bớt ảnh hoặc bỏ kênh này.", "nut": ["anh", "Sửa ảnh"]})
+	lech = [k for k in bai.get("lech") or [] if k in kenh]
+	if lech and kieu != KIEU_STORY:
+		# v773: nội dung gốc sửa sau khi soạn chữ kênh (người duyệt sửa ô gốc). Chữ kênh cũ
+		# không được lên mạng khi chưa ai chọn chép, soạn lại hay giữ.
+		ra.append({"muc": "chan", "chu": "Nội dung gốc đã sửa, chữ %s vẫn theo bản cũ" % ", ".join(KENH[k]["ten"] for k in lech),
+			"goi_y": "Bấm Chép xuống các kênh, AI soạn lại, hoặc Giữ chữ các kênh nếu chữ kênh đã đúng.", "nut": ["goc", "Xem"]})
 	if kieu == KIEU_STORY:
 		if len(anh) > 1:
 			ra.append({"muc": "nhac", "chu": "Story chỉ đăng ảnh đầu tiên", "goi_y": "Các ảnh sau không dùng.", "nut": ["anh", "Sửa ảnh"]})
@@ -954,13 +961,70 @@ def gan_chan_bai(chu, cu, moi):
 	return "\n".join(dong)
 
 
+def bam_goc(y_chinh):
+	"""THUẦN (v773): dấu của nội dung gốc, ghi vào từng kênh lúc chữ kênh được soạn theo
+	nội dung gốc đó (AI soạn, Chép xuống, Giữ chữ kênh). Gốc đổi thì dấu lệch. Gốc trống
+	vẫn có dấu, nên dấu trống chỉ có nghĩa "chưa ghi" (bài cũ trước v773)."""
+	return hashlib.sha1(str(y_chinh or "").strip().encode("utf-8")).hexdigest()[:16]
+
+
+def chu_than(chu, chan_bai):
+	"""THUẦN: chữ kênh bỏ các dòng chân bài đã tích. Kênh chỉ có chân bài là chưa có chữ."""
+	return gan_chan_bai(chu, chan_bai, []).strip()
+
+
+def kenh_lech(y_chinh, ban, kenh, chan_bai=None, kieu=KIEU_BAI):
+	"""THUẦN (v773): các kênh có chữ thật mà chữ soạn theo một bản nội dung gốc KHÁC bản
+	hiện tại. Kênh chưa ghi dấu (bài cũ) hay chưa có chữ không tính. Story không có chữ."""
+	if kieu == KIEU_STORY:
+		return []
+	dau = bam_goc(y_chinh)
+	ra = []
+	for k in kenh or []:
+		b = (ban or {}).get(k) or {}
+		if b.get("bam") and b["bam"] != dau and chu_than(b.get("chu"), chan_bai):
+			ra.append(k)
+	return ra
+
+
+def chep_goc(y_chinh, chan_bai):
+	"""THUẦN (v773): chữ một kênh khi chép nguyên văn nội dung gốc xuống: gốc cộng chân bài."""
+	return gan_chan_bai(str(y_chinh or "").strip(), [], chan_bai)
+
+
+def kenh_can_chep(y_chinh, ban, kenh, chan_bai=None, kieu=KIEU_BAI):
+	"""THUẦN (v773): kênh nhận chữ khi bấm Chép xuống: kênh lệch gốc và kênh chưa có chữ."""
+	if kieu == KIEU_STORY:
+		return []
+	lech = set(kenh_lech(y_chinh, ban, kenh, chan_bai, kieu))
+	return [k for k in kenh or [] if k in lech or not chu_than(((ban or {}).get(k) or {}).get("chu"), chan_bai)]
+
+
+def phan_sua(cu, moi):
+	"""THUẦN (v773): gộp mã phần đã sửa ("goc" rồi mã kênh theo thứ tự kênh), không trùng."""
+	ds = [x for x in str(cu or "").split(",") if x]
+	for x in moi or []:
+		if x and x not in ds:
+			ds.append(x)
+	thu_tu = ["goc"] + list(KENH)
+	return ",".join(sorted(ds, key=lambda x: thu_tu.index(x) if x in thu_tu else 99))
+
+
+def chu_phan_sua(ma):
+	"""THUẦN (v773): "nội dung gốc, chữ Facebook, Instagram" từ chuỗi mã phần đã sửa."""
+	ds = [x for x in str(ma or "").split(",") if x]
+	kn = [KENH[x]["ten"] for x in ds if x in KENH]
+	return ", ".join((["nội dung gốc"] if "goc" in ds else []) + (["chữ " + ", ".join(kn)] if kn else []))
+
+
 def la_giam_doc(vai):
 	"""THUẦN: người mang bộ vai này duyệt được với tư cách giám đốc."""
 	return bool(set(vai or ()) & set(VAI_GIAM_DOC))
 
 
-def tin_giam_doc(viec, ten_bai, nguoi, them=""):
-	"""THUẦN: tiêu đề và dòng của tin Zalo báo Marketing kết quả giám đốc duyệt."""
+def tin_giam_doc(viec, ten_bai, nguoi, them="", da_sua=""):
+	"""THUẦN: tiêu đề và dòng của tin Zalo báo Marketing kết quả giám đốc duyệt.
+	da_sua (v773): mã phần giám đốc đã sửa trong lượt duyệt này, có thì thêm một dòng."""
 	nhan = {"duyet": "Giám đốc đã duyệt bài đăng", "noi_dung": "Giám đốc đồng ý nội dung bài đăng",
 		"tra": "Giám đốc trả lại bài đăng"}[viec]
 	dong = ["Người duyệt: %s" % nguoi]
@@ -971,6 +1035,8 @@ def tin_giam_doc(viec, ten_bai, nguoi, them=""):
 	else:
 		dong.append("Góp ý: %s" % (them or "").strip()[:300])
 		dong.append("Mở bài, sửa theo góp ý rồi gửi lại.")
+	if chu_phan_sua(da_sua):
+		dong.append("Giám đốc đã sửa %s. Mở bài để xem bản bạn gửi." % chu_phan_sua(da_sua))
 	return "%s: %s" % (nhan, ten_bai), dong
 
 
@@ -1253,7 +1319,7 @@ def _anh_doc(doc):
 def _ban_doc(doc):
 	ra = {}
 	for r in doc.get("kenh") or []:
-		ra[r.ma_kenh] = {"chu": r.chu or "", "tieu_de": r.tieu_de or "", "ai": int(r.ai_soan or 0)}
+		ra[r.ma_kenh] = {"chu": r.chu or "", "tieu_de": r.tieu_de or "", "ai": int(r.ai_soan or 0), "bam": getattr(r, "goc_bam", None) or ""}
 		if r.ma_kenh == "gg":
 			ra["gg"].update(chuan_gg(r.get("chi_tiet")))
 	return ra
@@ -1370,6 +1436,7 @@ def _cho_man(doc):
 		"hieu": hieu, "ten_hieu": TEN_HIEU[hieu], "kenh_hieu": list(KENH_HIEU[hieu]),
 	}
 	bai.update(_phan_so(doc))
+	bai["lech"] = kenh_lech(doc.y_chinh, ban, kenh, doc.get("chan_bai"), kieu) if sua else []
 	bai["kiem"] = kiem_bai(bai, _bay_gio(), _trung_gio(doc), _anh_cu(doc), noi) if sua else []
 	bai["cho_kenh"] = {k: anh_cho_kenh(anh, k, kieu) for k in kenh}
 	return {"bai": bai, "duyet": _la_duyet(), "gio_vang": gio_vang(), "la_gd": _la_gd()}
@@ -1400,7 +1467,52 @@ def _phan_so(doc):
 		"cho_gd": int(doc.get("cho_giam_doc") or 0) and doc.trang_thai == TT_CHO,
 		"gui_gd": gui or "", "gui_gd_luc": str(doc.get("gui_gd_luc") or "")[:16],
 		"gd_dong_y_luc": str(doc.get("gd_dong_y_luc") or "")[:16], "ly_do_tra": doc.get("ly_do_tra") or "",
+		"da_sua": _da_sua(doc),
 	}
+
+
+def _da_sua(doc):
+	"""v773: người duyệt đã sửa bài người khác gửi duyệt: ai, lúc nào, phần nào, gốc trước khi sửa."""
+	nguoi = doc.get("nguoi_sua_duyet")
+	if not nguoi:
+		return None
+	from frappe.utils import get_fullname
+	phan = doc.get("phan_sua_duyet") or ""
+	truoc = doc.get("goc_truoc_sua") or ""
+	return {"nguoi": get_fullname(nguoi), "gd": int(doc.get("sua_la_gd") or 0), "luc": str(doc.get("sua_duyet_luc") or "")[:16],
+		"phan": chu_phan_sua(phan),
+		"goc_truoc": truoc if "goc" in phan.split(",") and truoc.strip() != str(doc.y_chinh or "").strip() else ""}
+
+
+def _nguoi_gui(doc):
+	"""Người gửi bài đang chờ duyệt: người gửi giám đốc, không thì người tạo bài."""
+	return (doc.get("nguoi_gui_gd") if int(doc.get("cho_giam_doc") or 0) else None) or doc.get("owner")
+
+
+def _ghi_sua_duyet(doc, phan, goc_cu):
+	"""v773: người khác người gửi (giám đốc, Marketing duyệt) sửa bài đang Chờ duyệt thì ghi
+	lại để người gửi thấy trên bài và trong tin Zalo. goc_cu: nội dung gốc TRƯỚC lần sửa này;
+	chỉ giữ bản của lần sửa đầu (bản người gửi đã gửi)."""
+	if not phan or doc.trang_thai != TT_CHO:
+		return
+	gui = _nguoi_gui(doc)
+	if not gui or frappe.session.user == gui:
+		return
+	if not doc.get("nguoi_sua_duyet"):
+		doc.goc_truoc_sua = str(goc_cu or "")
+	doc.nguoi_sua_duyet = frappe.session.user
+	doc.sua_la_gd = 1 if _la_gd() else 0
+	doc.sua_duyet_luc = _bay_gio()
+	doc.phan_sua_duyet = phan_sua(doc.get("phan_sua_duyet"), phan)
+
+
+def _xoa_sua_duyet(doc):
+	"""v773: gửi duyệt lượt mới thì dấu "đã sửa" của lượt trước bỏ đi."""
+	doc.nguoi_sua_duyet = None
+	doc.sua_la_gd = 0
+	doc.sua_duyet_luc = None
+	doc.phan_sua_duyet = ""
+	doc.goc_truoc_sua = ""
 
 
 def _the_lich(d, kenh_bai):
@@ -1589,8 +1701,16 @@ def luu(ma=None, ban_luu=None, thay=None):
 		t = {}
 	if "kieu" in t and t["kieu"] in KIEU:
 		doc.kieu = t["kieu"]
+	goc_cu = doc.y_chinh or ""
+	sua = []
 	if "y_chinh" in t:
 		doc.y_chinh = str(t["y_chinh"] or "")[:TRAN_Y_CHINH]
+		if bam_goc(doc.y_chinh) != bam_goc(goc_cu):
+			sua.append("goc")
+			# Bài trước v773: kênh đã có chữ mà chưa ghi dấu thì chữ đó theo gốc CŨ (loại 5).
+			for r in doc.get("kenh") or []:
+				if not getattr(r, "goc_bam", None) and chu_than(r.chu, doc.get("chan_bai")):
+					r.goc_bam = bam_goc(goc_cu)
 	if "kenh_chon" in t:
 		doc.kenh_chon = ",".join(chuan_kenh(t["kenh_chon"], doc.kieu))
 	elif "kieu" in t:
@@ -1605,7 +1725,13 @@ def luu(ma=None, ban_luu=None, thay=None):
 			continue
 		r = _dong_kenh(doc, k)
 		if "chu" in v:
-			r.chu = str(v["chu"] or "")[:20000]
+			moi = str(v["chu"] or "")[:20000]
+			if moi != (r.chu or ""):
+				sua.append(k)
+				# Kênh chưa có dấu mà người dùng tự gõ chữ: chữ viết khi đang thấy gốc hiện tại.
+				if not getattr(r, "goc_bam", None):
+					r.goc_bam = bam_goc(doc.y_chinh)
+			r.chu = moi
 			r.ai_soan = 0
 		if "tieu_de" in v and k in ("zl", "gg"):
 			r.tieu_de = str(v["tieu_de"] or "")[:300]
@@ -1645,6 +1771,46 @@ def luu(ma=None, ban_luu=None, thay=None):
 		for i, a in enumerate(moi, 1):
 			a.idx = i
 		doc.set("anh", moi)
+	_ghi_sua_duyet(doc, sua, goc_cu)
+	doc.tieu_de = tieu_de_tu(doc.y_chinh, _ban_doc(doc)) or doc.tieu_de
+	doc.ban_luu = int(doc.ban_luu or 0) + 1
+	_luu(doc)
+	return _cho_man(doc)
+
+
+@frappe.whitelist()
+def dong_bo_goc(ma=None, ban_luu=None, cach=None):
+	"""v773: nội dung gốc đã sửa sau khi soạn chữ kênh. cach="chep": chép nguyên văn gốc
+	(cộng chân bài đã tích) xuống kênh lệch gốc và kênh chưa có chữ; cach="giu": giữ chữ
+	các kênh, coi như đã soạn theo gốc hiện tại. Bấm hai lần: lần sau báo xung đột."""
+	_kiem_soan()
+	if cach not in ("chep", "giu"):
+		frappe.throw("Chọn Chép xuống các kênh hoặc Giữ chữ các kênh.")
+	doc = _doc_khoa(ma)
+	_kiem_sua(doc)
+	if _xung_dot(doc, ban_luu):
+		ra = _cho_man(doc)
+		ra["xung_dot"] = 1
+		return ra
+	kenh = kenh_cua_hieu(doc.kenh_chon, doc.kieu, hieu_bai(doc))
+	ban = _ban_doc(doc)
+	dau = bam_goc(doc.y_chinh)
+	if cach == "chep":
+		if not str(doc.y_chinh or "").strip():
+			frappe.throw("Nội dung gốc đang trống, chưa có gì để chép xuống các kênh.")
+		ds = kenh_can_chep(doc.y_chinh, ban, kenh, doc.get("chan_bai"), doc.kieu)
+		for k in ds:
+			r = _dong_kenh(doc, k)
+			r.chu = chep_goc(doc.y_chinh, doc.get("chan_bai"))
+			r.ai_soan = 0
+			r.goc_bam = dau
+		_ghi_sua_duyet(doc, ds, doc.y_chinh)
+	else:
+		ds = kenh_lech(doc.y_chinh, ban, kenh, doc.get("chan_bai"), doc.kieu)
+		for k in ds:
+			_dong_kenh(doc, k).goc_bam = dau
+	if not ds:
+		return _cho_man(doc)
 	doc.tieu_de = tieu_de_tu(doc.y_chinh, _ban_doc(doc)) or doc.tieu_de
 	doc.ban_luu = int(doc.ban_luu or 0) + 1
 	_luu(doc)
@@ -1808,6 +1974,7 @@ def soan_ai(ma=None, ban_luu=None, kenh=None):
 		noi.append(khoi_anh)
 	cd = _chu_de_mot(doc.get("chu_de"))
 	hieu = hieu_chu_de(doc.get("chu_de"))
+	goc_ai = doc.y_chinh or ""
 	noi.append({"type": "text", "text": cau_hoi_ai(doc.y_chinh, can, doc.kieu, len(doc.get("anh") or []),
 		(cd or {}).get("ten", ""), doc.get("chan_bai"), doc.get("yeu_cau_ai"), _bai_mau(doc, hieu))})
 	if requests is None:
@@ -1843,8 +2010,10 @@ def soan_ai(ma=None, ban_luu=None, kenh=None):
 		r2 = _dong_kenh(doc, k)
 		r2.chu = v["chu"]
 		r2.ai_soan = 1
+		r2.goc_bam = bam_goc(goc_ai)
 		if k == "zl":
 			r2.tieu_de = v.get("tieu_de") or r2.tieu_de
+	_ghi_sua_duyet(doc, list(ket), doc.y_chinh)
 	doc.tieu_de = tieu_de_tu(doc.y_chinh, _ban_doc(doc)) or doc.tieu_de
 	doc.ban_luu = int(doc.ban_luu or 0) + 1
 	_luu(doc)
@@ -1907,7 +2076,8 @@ def _bao_gd(doc, viec, them=""):
 	try:
 		from frappe.utils import get_fullname
 		from vagabond import kenh_zalo
-		td, dong = tin_giam_doc(viec, doc.tieu_de or doc.name, get_fullname(frappe.session.user), them)
+		td, dong = tin_giam_doc(viec, doc.tieu_de or doc.name, get_fullname(frappe.session.user), them,
+			doc.get("phan_sua_duyet") if int(doc.get("sua_la_gd") or 0) else "")
 		kenh_zalo.bao("viec", "don_web", td, dong, link=_link_man(),
 			khoa="bai_gd:%s:%s:%s" % (viec, doc.name, doc.ban_luu), ma_tin="mkt_bai_gd_duyet")
 	except Exception:
@@ -1938,6 +2108,7 @@ def gui_giam_doc(ma=None, ban_luu=None):
 	doc.trang_thai = TT_CHO
 	doc.cho_giam_doc = 1
 	doc.nguoi_gui_gd = frappe.session.user
+	_xoa_sua_duyet(doc)
 	doc.gui_gd_luc = _bay_gio()
 	doc.ly_do_tra = ""
 	doc.ban_luu = int(doc.ban_luu or 0) + 1
@@ -2124,6 +2295,7 @@ def gui_duyet(ma=None, ban_luu=None):
 	if so_chan(kiem):
 		frappe.throw("Còn %d lỗi đỏ trong bảng Kiểm, sửa xong mới gửi được." % so_chan(kiem))
 	doc.trang_thai = TT_CHO
+	_xoa_sua_duyet(doc)
 	doc.ban_luu = int(doc.ban_luu or 0) + 1
 	_luu(doc)
 	_bao_cho_duyet(doc)
