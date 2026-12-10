@@ -217,7 +217,8 @@ def gui_su_kien(su_kien):
 	ma_thu = str(cfg_o("meta_test_event_code") or "").strip()
 	if ma_thu:
 		than["test_event_code"] = ma_thu
-	phien = str(cfg_o("meta_graph_phien_ban") or "").strip() or M.GRAPH_MAC_DINH
+	from vagabond import meta_graph
+	phien = meta_graph.chon(cfg_o("meta_graph_phien_ban"))
 	url = "https://graph.facebook.com/%s/%s/events" % (phien, px)
 	loi = ""
 	for cho in (0, 5, 20):

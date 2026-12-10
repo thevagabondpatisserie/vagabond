@@ -364,9 +364,9 @@ def _cau_hinh():
 
 
 def _phien_ban():
-	from vagabond.don_web import GRAPH_MAC_DINH
+	from vagabond import meta_graph
 
-	return str(_o("meta_graph_phien_ban") or "").strip() or GRAPH_MAC_DINH
+	return meta_graph.chon(_o("meta_graph_phien_ban"))
 
 
 def _trang_thai():

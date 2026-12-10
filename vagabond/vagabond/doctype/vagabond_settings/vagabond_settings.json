@@ -1587,7 +1587,7 @@
    "label": "Mã sự kiện thử (Test Events)"
   },
   {
-   "description": "Để trống dùng mặc định của máy.",
+   "description": "Để trống dùng mặc định của máy (hiện v25.0). Ghi bản cũ hơn mặc định thì máy bỏ qua, vì Meta tắt bản cũ sau khoảng 2 năm.",
    "fieldname": "meta_graph_phien_ban",
    "fieldtype": "Data",
    "label": "Phiên bản Graph API"
@@ -1769,7 +1769,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-04 17:30:00.000000",
+ "modified": "2026-12-10 22:40:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Settings",

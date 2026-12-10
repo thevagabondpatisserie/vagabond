@@ -351,7 +351,7 @@ class _Goi(object):
 
 	def __call__(self, pt, url, tok, data=None, files=None, params=None, cong_bo=False, ten_kenh="Meta"):
 		self.so += 1
-		duong = url.split(".net/v1.0")[-1].split("v21.0")[-1]
+		duong = url.split(".net/v1.0")[-1].split(m.GRAPH.rsplit("/", 1)[-1])[-1]
 		self.ds.append((pt, duong, dict(data or {}), sorted((files or {}).keys()), cong_bo))
 		for k, v in self.tra.items():
 			if duong.endswith(k):

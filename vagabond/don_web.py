@@ -67,7 +67,6 @@ PHUT_CHONG_TRUNG = 15
 NGUONG_MIEN_PHI_MAC_DINH = 1000000
 PHUT_BAO_SALES = 30
 URL_TRANG = "https://order.thevagabondpatisserie.com/banh"
-GRAPH_MAC_DINH = "v23.0"
 
 RE_NONCE = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 RE_TOKEN = re.compile(r"^[A-Za-z0-9_-]{43}$")
@@ -903,7 +902,8 @@ def gui_capi(ten, loai, ip=None, ua=None):
 	ma_thu = str(cfg_o("meta_test_event_code") or "").strip()
 	if ma_thu:
 		than["test_event_code"] = ma_thu
-	phien = str(cfg_o("meta_graph_phien_ban") or "").strip() or GRAPH_MAC_DINH
+	from vagabond import meta_graph
+	phien = meta_graph.chon(cfg_o("meta_graph_phien_ban"))
 	url = "https://graph.facebook.com/%s/%s/events" % (phien, px)
 	loi = ""
 	import requests
