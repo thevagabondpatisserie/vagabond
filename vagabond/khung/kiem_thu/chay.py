@@ -255,6 +255,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_onepay_dat_637,
 	thu_thiet_ke_rieng_630,
 	thu_banh_si_630,
+	thu_banh_si_thu_769,
 	thu_si_lich_770,
 	thu_codex_531,
 	thu_dau_trang_636,

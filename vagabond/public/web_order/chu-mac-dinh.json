@@ -4691,11 +4691,6 @@
     "nhom": "banh_si",
     "mac_dinh": "Ví dụ: Café Lá Me"
   },
-  "bsi_dk_mst": {
-    "ten": "Bánh sỉ: Mã số thuế",
-    "nhom": "banh_si",
-    "mac_dinh": "Mã số thuế"
-  },
   "bsi_dk_sdt": {
     "ten": "Bánh sỉ: Số Zalo",
     "nhom": "banh_si",
@@ -4725,11 +4720,6 @@
     "ten": "Bánh sỉ: Sales nhắn Zalo trong một ngày làm việc, gửi bảng giá và mở tài khoản.",
     "nhom": "banh_si",
     "mac_dinh": "Sales nhắn Zalo trong một ngày làm việc, gửi bảng giá và mở tài khoản."
-  },
-  "bsi_tieu_de_phu": {
-    "ten": "Bánh sỉ: Bánh cho quán cà phê, khách sạn, nhà hàng",
-    "nhom": "banh_si",
-    "mac_dinh": "Bánh cho quán cà phê, khách sạn, nhà hàng"
   },
   "bsi_vi_sao": {
     "ten": "Bánh sỉ: Vì sao chọn Vagabond",
@@ -5165,11 +5155,6 @@
     "ten": "Bánh sỉ: Điền số điện thoại di động có Zalo.",
     "nhom": "banh_si",
     "mac_dinh": "Điền số điện thoại di động có Zalo."
-  },
-  "bsi_dk_loi_mst": {
-    "ten": "Bánh sỉ: Mã số thuế gồm 10 số, để trống nếu chưa có.",
-    "nhom": "banh_si",
-    "mac_dinh": "Mã số thuế gồm 10 số, để trống nếu chưa có."
   },
   "bsi_dk_loi_loai": {
     "ten": "Bánh sỉ: Chọn loại hình.",
@@ -9797,11 +9782,6 @@
     "nhom": "banh_si",
     "mac_dinh": "Quán chưa có tài khoản?"
   },
-  "bsi_the_dk": {
-    "ten": "Bánh sỉ: Đăng ký nhận bảng giá",
-    "nhom": "banh_si",
-    "mac_dinh": "Đăng ký nhận bảng giá"
-  },
   "bsi_khong_bat_buoc": {
     "ten": "Bánh sỉ: Không bắt buộc",
     "nhom": "banh_si",
@@ -9821,11 +9801,6 @@
     "ten": "Bánh sỉ: Dùng số này để đăng nhập sau này, không cần mật khẩu.",
     "nhom": "banh_si",
     "mac_dinh": "Dùng số này để đăng nhập sau này, không cần mật khẩu."
-  },
-  "bsi_dk_mst_vd": {
-    "ten": "Bánh sỉ: Để xuất hoá đơn VAT",
-    "nhom": "banh_si",
-    "mac_dinh": "Để xuất hoá đơn VAT"
   },
   "bsi_nhom_nhu_cau": {
     "ten": "Bánh sỉ: Nhu cầu",
@@ -10228,5 +10203,119 @@
     "nhom": "thanh_vien",
     "mac_dinh": "Nhập số điện thoại để nhận quà.",
     "nhieu_dong": false
+  },
+  "bsi769_mo_dn": {
+    "ten": "Bánh sỉ: Nút đầu trang cho khách cũ",
+    "nhom": "banh_si",
+    "mac_dinh": "Đăng nhập đặt sỉ",
+    "nhieu_dong": false
+  },
+  "bsi769_h1": {
+    "ten": "Bánh sỉ: Tiêu đề lớn phần mở đầu",
+    "nhom": "banh_si",
+    "mac_dinh": "Croissant bơ Échiré cho quán cà phê",
+    "nhieu_dong": false
+  },
+  "bsi769_dan": {
+    "ten": "Bánh sỉ: Câu dẫn dưới tiêu đề",
+    "nhom": "banh_si",
+    "mac_dinh": "Vỏ giòn, ruột tách lớp, thơm bơ Échiré AOP. Quý khách có thể đăng ký thử bánh trước khi chọn món cho quán.",
+    "nhieu_dong": true
+  },
+  "anh_si_croissant": {
+    "ten": "Trang bánh sỉ: ảnh croissant ở phần mở đầu (ảnh dọc 4:5). Để trống thì phần mở đầu không có ảnh",
+    "nhom": "anh",
+    "mac_dinh": "",
+    "anh": true
+  },
+  "anh_si_mat_cat": {
+    "ten": "Trang bánh sỉ: ảnh mặt cắt croissant ở phần mở đầu (ảnh dọc 4:5). Để trống thì phần mở đầu không có ảnh",
+    "nhom": "anh",
+    "mac_dinh": "",
+    "anh": true
+  },
+  "bsi769_anh_1": {
+    "ten": "Bánh sỉ: Chú thích dưới ảnh croissant",
+    "nhom": "banh_si",
+    "mac_dinh": "Croissant bơ Échiré",
+    "nhieu_dong": false
+  },
+  "bsi769_anh_2": {
+    "ten": "Bánh sỉ: Chú thích dưới ảnh mặt cắt",
+    "nhom": "banh_si",
+    "mac_dinh": "Mặt cắt croissant",
+    "nhieu_dong": false
+  },
+  "bsi769_buoc_1": {
+    "ten": "Bánh sỉ: Bước 1 dưới ảnh",
+    "nhom": "banh_si",
+    "mac_dinh": "Thử bánh tại quán",
+    "nhieu_dong": false
+  },
+  "bsi769_buoc_2": {
+    "ten": "Bánh sỉ: Bước 2 dưới ảnh",
+    "nhom": "banh_si",
+    "mac_dinh": "Chọn món và nhận giá riêng",
+    "nhieu_dong": false
+  },
+  "bsi769_buoc_3": {
+    "ten": "Bánh sỉ: Bước 3 dưới ảnh",
+    "nhom": "banh_si",
+    "mac_dinh": "Đặt hàng từ tài khoản sỉ",
+    "nhieu_dong": false
+  },
+  "bsi769_nut_thu": {
+    "ten": "Bánh sỉ: Nút chính Đăng ký thử bánh",
+    "nhom": "banh_si",
+    "mac_dinh": "Đăng ký thử bánh",
+    "nhieu_dong": false
+  },
+  "bsi769_nut_gia": {
+    "ten": "Bánh sỉ: Nút phụ Nhận bảng giá",
+    "nhom": "banh_si",
+    "mac_dinh": "Nhận bảng giá",
+    "nhieu_dong": false
+  },
+  "bsi769_the_dk": {
+    "ten": "Bánh sỉ: Nút gạt thẻ đăng ký",
+    "nhom": "banh_si",
+    "mac_dinh": "Quán mới đăng ký",
+    "nhieu_dong": false
+  },
+  "bsi769_nhom_nc": {
+    "ten": "Bánh sỉ: Nhóm nhu cầu đầu form đăng ký",
+    "nhom": "banh_si",
+    "mac_dinh": "Quý khách cần",
+    "nhieu_dong": false
+  },
+  "bsi769_nc_thu": {
+    "ten": "Bánh sỉ: Lựa chọn Thử bánh",
+    "nhom": "banh_si",
+    "mac_dinh": "Thử bánh",
+    "nhieu_dong": false
+  },
+  "bsi769_nc_gia": {
+    "ten": "Bánh sỉ: Lựa chọn Nhận bảng giá",
+    "nhom": "banh_si",
+    "mac_dinh": "Nhận bảng giá",
+    "nhieu_dong": false
+  },
+  "bsi769_loi_nc": {
+    "ten": "Bánh sỉ: Lỗi khi chưa chọn nhu cầu",
+    "nhom": "banh_si",
+    "mac_dinh": "Chọn Thử bánh hoặc Nhận bảng giá.",
+    "nhieu_dong": false
+  },
+  "bsi769_note_thu": {
+    "ten": "Bánh sỉ: Câu dưới nút gửi khi chọn Thử bánh",
+    "nhom": "banh_si",
+    "mac_dinh": "Sales nhắn Zalo để trao đổi mẫu bánh và lịch phù hợp.",
+    "nhieu_dong": true
+  },
+  "bsi769_xong_thu": {
+    "ten": "Bánh sỉ: Câu sau khi gửi đăng ký thử bánh",
+    "nhom": "banh_si",
+    "mac_dinh": "Chúng tôi đã nhận đăng ký. Sales sẽ nhắn Zalo để trao đổi mẫu bánh và lịch phù hợp.",
+    "nhieu_dong": true
   }
 }

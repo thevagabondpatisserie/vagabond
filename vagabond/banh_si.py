@@ -91,6 +91,9 @@ LECH = 1.0
 LOAI_HINH = (("cafe", "Quán cà phê"), ("khach_san", "Khách sạn"), ("nha_hang", "Nhà hàng"), ("khac", "Khác"))
 LUONG = (("duoi_50", "Dưới 50 cái"), ("50_200", "50 - 200 cái"), ("tren_200", "Trên 200 cái"))
 TT_DK = ("Chờ duyệt", "Đã duyệt", "Từ chối")
+# v769 (#704): quán mới chọn nhu cầu khi đăng ký. Mã trùng si/kho-si.js NHU_CAU.
+NHU_CAU = (("thu_banh", "Thử bánh"), ("bang_gia", "Nhận bảng giá"))
+NHU_CAU_CU = "Nhận bảng giá"
 
 # Duyệt khách, bật công nợ, khai giá: Sales (anh Việt 06/10: "Sales giữ quyền
 # sửa bảng giá, khách hàng") và giám đốc.
@@ -198,8 +201,14 @@ def chuan_dang_ky(raw):
 	ghi_chu = re.sub(r"\s+", " ", str(raw.get("ghi_chu") or "")).strip()
 	if len(ghi_chu) > GHI_CHU_TOI_DA:
 		raise ValueError("Ghi chú tối đa %d ký tự." % GHI_CHU_TOI_DA)
+	# v769 (#704): trang cũ còn mở trong máy khách không gửi nhu cầu: form cũ là form xin bảng giá.
+	# Gửi lên mà sai mã (kể cả chuỗi rỗng) thì báo lỗi, không tự đổi thành mặc định.
+	nc = raw.get("nhu_cau")
+	nhu_cau = NHU_CAU_CU if nc is None else _lua_chon(NHU_CAU, str(nc))
+	if not nhu_cau:
+		raise ValueError("Chọn Thử bánh hoặc Nhận bảng giá.")
 	return {"ten_quan": ten, "sdt": sdt, "mst": mst, "loai_hinh": _lua_chon(LOAI_HINH, loai),
-		"luong_tuan": _lua_chon(LUONG, luong), "ghi_chu": ghi_chu}
+		"luong_tuan": _lua_chon(LUONG, luong), "ghi_chu": ghi_chu, "nhu_cau": nhu_cau}
 
 
 def ngay_som_nhat(hom_nay):
@@ -543,7 +552,8 @@ def tom_tat_no(hd, phieu, han, hom_nay):
 
 def tin_dang_ky(dk):
 	"""Tin Zalo nhóm Bán hàng khi có quán đăng ký. Không mang số tiền. THUẦN."""
-	dong = ["QUÁN ĐĂNG KÝ ĐẶT BÁNH SỈ", "Tên: %s" % dk.get("ten_quan", ""),
+	dau = "QUÁN ĐĂNG KÝ THỬ BÁNH SỈ" if dk.get("nhu_cau") == "Thử bánh" else "QUÁN ĐĂNG KÝ ĐẶT BÁNH SỈ"
+	dong = [dau, "Tên: %s" % dk.get("ten_quan", ""), "Nhu cầu: %s" % (dk.get("nhu_cau") or NHU_CAU_CU),
 		"Loại hình: %s · Mỗi tuần: %s" % (dk.get("loai_hinh", ""), dk.get("luong_tuan", "")),
 		"Số Zalo: %s" % dk.get("sdt", "")]
 	if dk.get("mst"):
@@ -1173,7 +1183,7 @@ def kiem_phieu_dang_ky(doc):
 		return
 	cu = doc.get_doc_before_save()
 	if cu:
-		for ten in ("ten_quan", "mst", "sdt", "loai_hinh", "luong_tuan", "ghi_chu", "bam_noi_dung"):
+		for ten in ("ten_quan", "mst", "sdt", "loai_hinh", "luong_tuan", "ghi_chu", "bam_noi_dung", "nhu_cau"):
 			if str(cu.get(ten) or "") != str(doc.get(ten) or ""):
 				frappe.throw("Giữ nguyên đăng ký khách đã gửi. Ghi thay đổi vào ghi chú xử lý.")
 		if cu.trang_thai != "Chờ duyệt" and doc.trang_thai != cu.trang_thai:
@@ -1188,7 +1198,7 @@ def kiem_phieu_dang_ky(doc):
 def ds_dang_ky(trang_thai=""):
 	_kiem_quyen_sales()
 	truong = ["name", "ten_quan", "mst", "sdt", "loai_hinh", "luong_tuan", "ghi_chu", "trang_thai", "khach", "xu_ly",
-		"creation", "luc_duyet"]
+		"creation", "luc_duyet", "nhu_cau"]
 	cho = TT_DK[0]
 	# Codex #531 v8: đăng ký CHỜ DUYỆT là việc đang chờ, đọc đủ; chỉ phần đã xử
 	# lý (đã duyệt, từ chối) mới cắt 300 dòng mới nhất.
