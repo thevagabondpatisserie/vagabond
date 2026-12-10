@@ -399,7 +399,9 @@ def tieu_thu_phieu_dat(dong, tien_to):
 		if not g or not la_banh_o(ma, tien_to):
 			continue
 		da = max(so(d.get("delivered_qty")), so(d.get("da_xuat_hd")))
-		n = da if str(d.get("trang_thai") or "").strip() in TT_NHA_CHO else max(da, so(d.get("qty")))
+		# v770: dòng `chua_giu` (đơn sỉ web chưa đủ điều kiện làm) chỉ tính phần đã giao, như phiếu đã đóng.
+		nha = str(d.get("trang_thai") or "").strip() in TT_NHA_CHO or d.get("chua_giu")
+		n = da if nha else max(da, so(d.get("qty")))
 		if n > 0:
 			m = ra.setdefault(g.isoformat(), {})
 			m[ma] = m.get(ma, 0) + n
