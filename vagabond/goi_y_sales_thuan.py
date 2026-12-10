@@ -283,7 +283,8 @@ def _co_tu(gt, tu, ti_le):
 # là lẫn: "tới" thành "toi" (tối), "một" thành "mot" (mốt). Cả câu không dấu thì mới đọc bản không dấu.
 # "9-11h" là giờ, không phải ngày 9/11: bỏ cặp số đứng ngay trước h, g, giờ.
 _RE_NGAY_SO = re.compile(r"(?<![\d/.:-])(\d{1,2})\s*[/.-]\s*(\d{1,2})(?:\s*[/.-]\s*\d{2,4})?(?![\d:])(?!\s*(?:h|g)(?![a-z]))(?!\s*gio\b)")
-_RE_NGAY_THU = re.compile(r"\bngay\s+(\d{1,2})(?:\s+thang\s+(\d{1,2}))?\b")
+# Codex #716 vòng 3: "ngày 24/12" đã có tháng ở _RE_NGAY_SO, không thêm mốc "ngày 24" thiếu tháng.
+_RE_NGAY_THU = re.compile(r"\bngay\s+(\d{1,2})(?:\s+thang\s+(\d{1,2}))?\b(?!\s*[/.-]\s*\d)")
 _RE_THU_SO = re.compile(r"\bthu\s*([2-7])\b")
 _NGAY_CHU = (
 	("mai", "mai", ("cach", 1)), ("mốt", None, ("cach", 2)), ("hôm nay", "hom nay", ("cach", 0)),
@@ -323,7 +324,7 @@ def ngay_khop(ngay, chu, hom_nay=None):
 		return False
 	thuong, kd, khong_dau = _hai_ban(chu)
 	so = [(int(a), int(b)) for a, b in _RE_NGAY_SO.findall(kd) if 1 <= int(b) <= 12]
-	so += [(int(a), int(b) if b else None) for a, b in _RE_NGAY_THU.findall(bo_dau(thuong))]
+	so += [(int(a), int(b) if b else None) for a, b in _RE_NGAY_THU.findall(kd)]
 	if so:
 		return any(a == d.day and (b is None or b == d.month) for a, b in so)
 	try:
@@ -357,9 +358,21 @@ def gio_khop(khung, chu):
 		return False
 	dau, cuoi = g[0], (g[1] if len(g) > 1 else g[0] + 2)
 	thuong, kd, khong_dau = _hai_ban(chu)
-	so = [int(x) for x in _RE_GIO_SO.findall(kd)]
+	so = []
+	for m in _RE_GIO_SO.finditer(kd):
+		h = int(m.group(1))
+		# Buổi ghi ngay sau giờ thì giữ ràng buộc đó: "9h tối" là 21h, "9h sáng" là 9h (cùng loại góp ý
+		# Codex #716 vòng 3: không nới mốc khách đã ghi rõ).
+		sau = _hai_ban(thuong[m.end():m.end() + 14])
+		buoi = [b for tu_dau, tu_kd, b, _c in _GIO_CHU if _co_chu(tu_dau, tu_kd, *sau)]
+		if h >= 12 or (buoi and buoi[0] < 11):
+			so.append((h,))
+		elif buoi:
+			so.append((h + 12,) if buoi[0] >= 13 else (h, h + 12))
+		else:
+			so.append((h, h + 12))
 	if so:
-		return any(dau <= c <= cuoi for h in so for c in ((h, h + 12) if h < 12 else (h,)))
+		return any(dau <= c <= cuoi for ds in so for c in ds)
 	buoi = [(a, b) for tu_dau, tu_kd, a, b in _GIO_CHU if _co_chu(tu_dau, tu_kd, thuong, kd, khong_dau)]
 	return any(a <= dau <= b for a, b in buoi)
 

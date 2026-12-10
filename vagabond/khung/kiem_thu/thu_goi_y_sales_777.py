@@ -401,11 +401,13 @@ def _ngay_gio_khop():
 			("2026-12-13", "thứ 7 giao", False), ("2026-12-12", "giao thứ bảy", True), ("2026-12-24", "noel giao", True),
 			("2026-12-24", "ngày 24 nha", True), ("2026-12-25", "ngày 24 nha", False), ("2026-12-11", "mai giao 9-11h", True),
 			("2026-12-09", "mai giao 9-11h", False), ("2026-12-11", "mai giao tầm 13-15", True), ("2026-12-11", "Giao giúp chị tới 5 Đường Mới", False),
-			("2026-12-12", "chi lay mot cai", False), ("2026-12-24", "24/12/2026", True), ("2026-12-24", "14:30 nha", False)):
+			("2026-12-12", "chi lay mot cai", False), ("2026-12-24", "24/12/2026", True), ("2027-01-24", "cho chị một Greenwood ngày 24/12, giao 15h", False), ("2026-12-24", "ngày 24 tháng 12 nhé", True), ("2027-01-24", "ngày 24 tháng 12 nhé", False), ("2026-12-24", "ngày 24-12", True), ("2027-01-24", "ngày 24.12", False), ("2026-12-24", "14:30 nha", False)):
 		la("ngày %s ~ %s" % (ngay, c), G.ngay_khop(ngay, c, H), mong)
 	for khung, c, mong in (("13h - 15h", "2h chiều chị ghé", True), ("13h - 15h", "14:30 nha", True), ("9h - 11h", "giao 15h", False),
 			("17h - 19h", "giao buổi tối", True), ("9h - 11h", "giao buổi tối", False), ("9h - 11h", "mai giao 9-11h", True),
-			("13h - 15h", "Giao giúp chị tới 5 Đường Mới", False), ("9h - 11h", "sang mai giao", True), ("9h - 11h", "ngày 24/12", False)):
+			("13h - 15h", "Giao giúp chị tới 5 Đường Mới", False), ("9h - 11h", "sang mai giao", True), ("9h - 11h", "ngày 24/12", False),
+			("19h - 21h", "9h tối giao", True), ("9h - 11h", "9h tối giao", False), ("9h - 11h", "9h sáng giao", True),
+			("21h - 23h", "9h sáng giao", False), ("11h - 13h", "12h trưa", True), ("13h - 15h", "2 giờ chiều", True), ("13h - 15h", "2h sáng", False)):
 		la("giờ %s ~ %s" % (khung, c), G.gio_khop(khung, c), mong)
 
 
