@@ -109,14 +109,19 @@ def gop_muc(ds):
 	return m
 
 
-def lech_vuot(goc, thuc, pt, tran=None):
+DUNG_SAI_SL = 1e-6
+
+
+def lech_vuot(goc, thuc, pt, tran=None, dung_sai=DUNG_SAI / 2):
 	"""Lệch giữa hai số có vượt ngưỡng không. THUẦN.
 
 	Ngưỡng = pt% của số gốc, có trần `tran` (None là không trần). Gốc 0 thì
-	lệch bất kỳ cũng là vượt."""
+	lệch bất kỳ cũng là vượt. `dung_sai` là phần lệch coi như bằng nhau:
+	tiền dùng nửa đồng, số lượng phải truyền DUNG_SAI_SL (số lượng lẻ như
+	1 kg với 1,4 kg không được nuốt bởi dung sai tính bằng đồng)."""
 	goc, thuc = float(goc or 0), float(thuc or 0)
 	lech = abs(thuc - goc)
-	if lech <= DUNG_SAI / 2:
+	if lech <= dung_sai:
 		return False
 	nguong = abs(goc) * float(pt or 0) / 100.0
 	if tran is not None:
@@ -135,7 +140,7 @@ def kiem_nhap(dong_nhap, cd):
 		if not d.get("co_nhap"):
 			nhac.append("Hoá đơn %s không nối phiếu nhập (thường là dịch vụ), máy không so số lượng." % hd)
 			continue
-		if lech_vuot(d.get("sl_nhap"), d.get("sl_hd"), cd["lo_chi_lech_pt"]):
+		if lech_vuot(d.get("sl_nhap"), d.get("sl_hd"), cd["lo_chi_lech_pt"], dung_sai=DUNG_SAI_SL):
 			ra.append((XEM, "Hoá đơn %s lệch số lượng với phiếu nhập: nhập %s, hoá đơn %s." % (
 				hd, _so(d.get("sl_nhap")), _so(d.get("sl_hd")))))
 		if lech_vuot(d.get("tien_nhap"), d.get("tien_hd"), cd["lo_chi_lech_pt"], cd["lo_chi_lech_tran"]):
@@ -152,8 +157,9 @@ def _so(v):
 def kiem_tk(stk, ds_tk_ncc, ncc_khac, ngan_hang_chuan, hom_nay, cd):
 	"""Tài khoản nhận của một dòng. THUẦN.
 
-	ds_tk_ncc: list dict {so (đã làm sạch), sua (date)} các Bank Account của
-	chính nhà cung cấp. ncc_khac: list tên nhà cung cấp KHÁC khai cùng số.
+	ds_tk_ncc: list dict {so (đã làm sạch), sua (date), nh (tên ngân hàng của
+	Bank Account đó theo danh mục MB, rỗng là chưa ghi)} các Bank Account của
+	chính nhà cung cấp. Số và ngân hàng phải khớp CÙNG một Bank Account. ncc_khac: list tên nhà cung cấp KHÁC khai cùng số.
 	ngan_hang_chuan: tên ngân hàng đúng danh mục MB, rỗng là không khớp."""
 	ra = []
 	if not stk:
@@ -168,6 +174,14 @@ def kiem_tk(stk, ds_tk_ncc, ncc_khac, ngan_hang_chuan, hom_nay, cd):
 		if moi:
 			ra.append((XEM, "Tài khoản nhận mới khai hay sửa ngày %s (dưới %s ngày). Gọi nhà cung cấp xác nhận trước khi chuyển." % (
 				moi[0]["sua"].strftime("%d/%m/%Y"), so_ngay)))
+		if ngan_hang_chuan:
+			co_nh = [t.get("nh") for t in cua if t.get("nh")]
+			if not co_nh:
+				ra.append((XEM, "Tài khoản đã khai cho nhà cung cấp chưa ghi ngân hàng, máy không đối chiếu được ngân hàng. "
+					"Thu mua ghi ngân hàng cho tài khoản, hoặc gọi nhà cung cấp xác nhận."))
+			elif ngan_hang_chuan not in co_nh:
+				ra.append((CHAN, "Ngân hàng trên hồ sơ (%s) khác ngân hàng đã khai cho số tài khoản này (%s). Mở hồ sơ chọn lại ngân hàng." % (
+					ngan_hang_chuan, ", ".join(sorted(set(co_nh))))))
 	if ncc_khac:
 		ra.append((CHAN, "Số tài khoản này cũng đang khai cho nhà cung cấp khác: %s. Kiểm lại trước khi chuyển." % ", ".join(sorted(ncc_khac))))
 	if not ngan_hang_chuan:
@@ -177,6 +191,9 @@ def kiem_tk(stk, ds_tk_ncc, ncc_khac, ngan_hang_chuan, hom_nay, cd):
 
 def kiem_dong(x, cd):
 	"""Kiểm một hồ sơ trong lô. THUẦN. Trả {ket_qua, ly_do: [(muc, cau)], nhac}.
+
+	ket_qua là mức cho việc CHUYỂN tiền (xuất tệp); ket_qua_duyet là mức cho việc
+	giám đốc DUYỆT hồ sơ, không tính luật "tiền đã ra" (thứ tự linh hoạt).
 
 	x là dict đã đọc sẵn từ hệ thống (xem `_doc_dong`):
 	  trang_thai, loai, so_tien, phai_chuyen (None là chưa tính được),
@@ -217,9 +234,12 @@ def kiem_dong(x, cd):
 	nhac += b
 	ly += kiem_tk(x.get("stk"), x.get("ds_tk_ncc"), x.get("ncc_khac"), x.get("ngan_hang_chuan"), x["hom_nay"], cd)
 	da_chi = float(x.get("da_chi") or 0)
+	# Tiền đã ra đủ: chặn CHUYỂN lần hai, nhưng không chặn DUYỆT (anh Việt giữ
+	# thứ tự linh hoạt: kế toán chuyển trước, giám đốc duyệt sau; Codex #721).
+	da_ra = []
 	if int(x.get("so_gd_chi") or 0):
 		if da_chi + DUNG_SAI >= float(pc if pc is not None else so_tien):
-			ly.append((CHAN, "Sao kê đã có %s đ tiền ra mang mã hồ sơ này. Không chuyển lần hai." % tien_vn(da_chi)))
+			da_ra = [(CHAN, "Sao kê đã có %s đ tiền ra mang mã hồ sơ này. Không chuyển lần hai." % tien_vn(da_chi))]
 		else:
 			ly.append((XEM, "Sao kê đã có %s đ tiền ra mang mã hồ sơ này (chưa đủ). Kiểm phần còn lại trước khi chuyển." % tien_vn(da_chi)))
 	if x.get("lo_khac"):
@@ -232,7 +252,7 @@ def kiem_dong(x, cd):
 		ly.append((XEM, c + "."))
 	if not x.get("co_email"):
 		nhac.append("Nhà cung cấp chưa có email kế toán: thư báo đã thanh toán sẽ không tự gửi.")
-	return {"ket_qua": gop_muc(ly), "ly_do": ly, "nhac": nhac}
+	return {"ket_qua": gop_muc(ly + da_ra), "ket_qua_duyet": gop_muc(ly), "ly_do": ly + da_ra, "nhac": nhac}
 
 
 def dau_van_tay(dong):
@@ -295,6 +315,16 @@ def sau_chi(tt_ho_so, so_tien, da_chi, so_gd):
 			return "cho_gd", "Tiền đã ra, chờ giám đốc duyệt hồ sơ"
 		return "khop", "Đã thấy tiền ra đúng số, chờ kế toán ghi nhận"
 	return "lech", "Cần đối chiếu: %d dòng sao kê, tổng %s đ" % (int(so_gd), tien_vn(da_chi))
+
+
+def nhan_dong(ket_qua, kq_duyet, sau):
+	"""Chữ trên chip kết quả của một dòng. THUẦN.
+
+	Dòng chỉ Bị chặn vì tiền đã ra (đúng luồng chuyển trước) thì ghi "Tiền đã
+	đi", không để đỏ "Bị chặn" làm kế toán tưởng có lỗi."""
+	if ket_qua == CHAN and kq_duyet != CHAN and sau in ("khop", "cho_gd", "ghi"):
+		return "Tiền đã đi"
+	return NHAN_MUC.get(ket_qua, ket_qua)
 
 
 NHAN_SAU_CHI = {
@@ -438,15 +468,21 @@ def _lo_khac(ten_hs, tru_ma=""):
 	return r[0][0] if r else ""
 
 
-def _tk_ncc(ncc):
-	from vagabond.ngan_hang import sach_so_tk
+def _tk_ncc(ncc, danh_muc=None):
+	"""Bank Account của nhà cung cấp: số, ngày sửa, ngân hàng quy về danh mục MB."""
+	from vagabond import ngan_hang as nh
 
 	ra = []
 	for b in frappe.get_all("Bank Account", filters={"party_type": "Supplier", "party": ncc},
-			fields=["name", "bank_account_no", "iban", "modified", "creation"], limit_page_length=0):
-		so = sach_so_tk(b.get("bank_account_no") or b.get("iban") or "")
+			fields=["name", "bank_account_no", "iban", "bank", "modified", "creation"], limit_page_length=0):
+		so = nh.sach_so_tk(b.get("bank_account_no") or b.get("iban") or "")
 		if so:
-			ra.append({"so": so, "sua": getdate(b.get("modified") or b.get("creation"))})
+			ten = ""
+			if b.get("bank"):
+				if danh_muc is None:
+					danh_muc = nh.doc_danh_muc()
+				ten = nh.khop_ten(b.get("bank"), danh_muc).get("ten") or ""
+			ra.append({"so": so, "sua": getdate(b.get("modified") or b.get("creation")), "nh": ten})
 	return ra
 
 
@@ -549,7 +585,7 @@ def _kiem_lai(lo):
 		kq = kiem_dong(_doc_dong(doc, tep, lo.name, sepay), cd)
 		cu = tep_cu[ten]
 		moi.append(dict(tep, nha_cung_cap=doc.nha_cung_cap, ten_ncc=doc.ten_ncc, ket_qua=kq["ket_qua"],
-			ly_do=json.dumps({"ly_do": kq["ly_do"], "nhac": kq["nhac"]}, ensure_ascii=False),
+			ly_do=json.dumps({"ly_do": kq["ly_do"], "nhac": kq["nhac"], "kq_duyet": kq["ket_qua_duyet"]}, ensure_ascii=False),
 			chap_nhan_ban=cint(cu.get("chap_nhan_ban")), chap_nhan_boi=cu.get("chap_nhan_boi"),
 			chap_nhan_ly_do=cu.get("chap_nhan_ly_do")))
 	dau = dau_van_tay(moi)
@@ -629,7 +665,7 @@ def _cho_man(lo):
 		dong.append({
 			"idx": d.idx, "ho_so": d.ho_so, "ncc": d.nha_cung_cap, "ten_ncc": d.ten_ncc, "ten_nhan": d.ten_nhan,
 			"stk4": (d.stk_nhan or "")[-4:], "ngan_hang": d.ngan_hang_nhan, "so_tien": flt(d.so_tien), "noi_dung": d.noi_dung,
-			"ket_qua": d.ket_qua, "nhan_kq": NHAN_MUC.get(d.ket_qua, d.ket_qua),
+			"ket_qua": d.ket_qua, "nhan_kq": nhan_dong(d.ket_qua, muc_duyet(d.ly_do, d.ket_qua), k),
 			"ly_do": [{"muc": m, "nhan": NHAN_MUC.get(m, m), "cau": c} for m, c in ct.get("ly_do") or []],
 			"nhac": ct.get("nhac") or [],
 			"chap_nhan": cint(d.chap_nhan_ban) == cint(lo.ban) and d.ket_qua == XEM,
@@ -887,33 +923,51 @@ def xuat_tep(ma, ban):
 	return {"ten_file": ten_tep, "b64": base64.b64encode(noi_dung).decode(), "lai": 0, "lo": _cho_man(lo)}
 
 
+def muc_duyet(ly_do_json, ket_qua):
+	"""Mức dùng cho việc giám đốc duyệt một dòng. THUẦN.
+
+	Dòng lưu trước khi có khoá kq_duyet thì dùng mức chung (chặt hơn)."""
+	try:
+		v = json.loads(ly_do_json or "{}").get("kq_duyet")
+	except Exception:
+		v = None
+	return v if v in MUC else ket_qua
+
+
+def gd_xong(kq):
+	"""Lô chỉ ghi Giám đốc đã duyệt bản khi MỌI dòng xong. THUẦN (Codex #721)."""
+	return bool(kq) and all(x.get("ok") for x in kq)
+
+
 @frappe.whitelist(methods=["POST"])
 def gd_duyet(ma, ban):
 	"""Giám đốc duyệt cả lô theo đúng bản đang xem, trước hay sau khi tiền đi.
 
 	Mỗi hồ sơ Chờ giám đốc đi qua đúng cửa `ho_so_tt.duyet(..., "gd")` (kể cả
-	tự ghi nhận v727 đã có). Dòng Bị chặn không duyệt."""
+	tự ghi nhận v727 đã có). Dòng Bị chặn vì dữ liệu chi không duyệt; dòng chỉ
+	vướng "tiền đã ra" vẫn duyệt được (chuyển trước, duyệt sau). Lô chỉ ghi
+	Giám đốc đã duyệt bản khi mọi dòng xong; còn dòng lỗi thì nút vẫn hiện để
+	bấm lại (Codex #721)."""
 	hs = _hs()
 	_chan(hs.VAI_GD, "duyệt lô chi")
 	lo = _mo(ma)
 	if lo.trang_thai not in TT_SONG:
 		frappe.throw("Lô %s đã đóng." % ma)
 	_kiem_ban(lo, ban)
-	kq = []
-	ds = [(d.ho_so, d.ket_qua) for d in lo.dong]
-	lo.gd_ban = lo.ban
-	lo.gd_boi = frappe.session.user
-	lo.gd_luc = now_datetime()
-	_luu(lo)
-	_vet(lo, "Giám đốc duyệt bản %s." % lo.ban)
+	ban_xem = cint(lo.ban)
+	ds = [(d.ho_so, muc_duyet(d.ly_do, d.ket_qua)) for d in lo.dong]
 	frappe.db.commit()
+	kq = []
 	for ten, muc in ds:
 		tt = frappe.db.get_value(DT_HS, ten, "trang_thai")
+		if tt in (HS_DA_DUYET, HS_DA_TRA):
+			kq.append({"ho_so": ten, "ok": 1, "cau": "Hồ sơ đã ở bước %s." % hs.NHAN.get(tt, tt)})
+			continue
 		if muc == CHAN:
-			kq.append({"ho_so": ten, "ok": 0, "cau": "Bị chặn, không duyệt."})
+			kq.append({"ho_so": ten, "ok": 0, "cau": "Bị chặn, không duyệt. Mở dòng này xem lý do."})
 			continue
 		if tt != HS_CHO_GD:
-			kq.append({"ho_so": ten, "ok": 1, "cau": "Đã %s từ trước." % hs.NHAN.get(tt, tt).lower()})
+			kq.append({"ho_so": ten, "ok": 0, "cau": "Hồ sơ đang %s, không ở bước giám đốc duyệt." % hs.NHAN.get(tt, tt)})
 			continue
 		try:
 			hs.duyet(ten, "gd")
@@ -921,7 +975,18 @@ def gd_duyet(ma, ban):
 		except Exception as e:
 			frappe.db.rollback()
 			kq.append({"ho_so": ten, "ok": 0, "cau": (str(e) or "Lỗi không rõ")[:200]})
-	return {"ket_qua": kq, "lo": _cho_man(frappe.get_doc(DT, ma))}
+	lo = _mo(ma)
+	if gd_xong(kq) and cint(lo.ban) == ban_xem:
+		lo.gd_ban = ban_xem
+		lo.gd_boi = frappe.session.user
+		lo.gd_luc = now_datetime()
+		_luu(lo)
+		_vet(lo, "Giám đốc duyệt bản %s." % ban_xem)
+	else:
+		_vet(lo, "Giám đốc duyệt bản %s: %d dòng xong, %d dòng chưa." % (
+			ban_xem, sum(1 for x in kq if x["ok"]), sum(1 for x in kq if not x["ok"])))
+	frappe.db.commit()
+	return {"ket_qua": kq, "lo": _cho_man(lo)}
 
 
 @frappe.whitelist(methods=["POST"])

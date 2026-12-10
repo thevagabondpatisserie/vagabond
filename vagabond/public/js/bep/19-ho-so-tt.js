@@ -4184,7 +4184,7 @@ async function scrLoChi() {
   catch (e) { frame('Lô chi MB', '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || 'Không tải được') + '</div></div>'); return; }
   var rows = kq.rows || [], Q = kq.quyen || {};
   var html = '<div class="card" style="padding:12px 14px;font-size:13.5px;line-height:1.6;color:#374151">' +
-    'Chọn các hồ sơ nhà cung cấp kế toán đã duyệt, máy soát từng khoản (tài khoản nhận, số tiền, hoá đơn, trả trùng) rồi xuất tệp chuyển tiền theo lô của MB. Duyệt gắn với đúng bản lô: sửa dữ liệu chi là phải duyệt lại.</div>';
+    'Máy soát từng hồ sơ nhà cung cấp rồi xuất tệp lô MB. Sửa dữ liệu chi là phải duyệt lại.</div>';
   if (Q.fin) html += '<button class="btn" id="lcMoi" style="min-height:44px">➕ Lập lô chi mới</button>';
   var TT = [{ k: '', nhan: 'Tất cả', loc: function () { return true; } }];
   ['Nhap', 'Ke toan duyet', 'Da xuat', 'Xong', 'Huy'].forEach(function (t) {
@@ -4247,7 +4247,7 @@ function lcVeTao(rows) {
   });
   var chon = rows.filter(function (r) { return LC.chon[r.ho_so]; });
   var tong = chon.reduce(function (a, r) { return a + Number(r.so_tien || 0); }, 0);
-  var html = '<div class="card" style="padding:12px 14px;font-size:13.5px;line-height:1.6;color:#374151">Hồ sơ nhà cung cấp kế toán đã duyệt cấp một, chưa nằm trong lô nào. Chọn các khoản chuyển trong đợt này; máy kiểm ngay sau khi lập.</div>' +
+  var html = '<div class="card" style="padding:12px 14px;font-size:13.5px;line-height:1.6;color:#374151">Hồ sơ đã qua kế toán duyệt, chưa nằm lô nào. Máy kiểm ngay khi lập.</div>' +
     '<div class="card" style="padding:10px 12px">' + locHang(TT, LC.uvTt, 'data-uvtt', rows) +
     '<input id="lcTim" class="tin" style="margin:8px 0 0;min-height:44px;font-size:14px" placeholder="Tìm nhà cung cấp hoặc mã hồ sơ" value="' + h(LC.uvTim) + '">' +
     '<div style="display:flex;gap:8px;margin-top:8px">' + posChipNut('data-uvall="1"', 'Chọn cả ' + loc.length + ' hồ sơ đang hiện', false) +
@@ -4330,10 +4330,9 @@ function lcVeLo(lo) {
     lcChip(ktDung ? 'Kế toán đã duyệt bản ' + lo.ban : 'Kế toán chưa duyệt', ktDung ? LC_MAU['Dat'] : LC_MAU['Can xem']) +
     lcChip(gdDung ? 'Giám đốc đã duyệt bản ' + lo.ban : 'Giám đốc chưa duyệt', gdDung ? LC_MAU['Dat'] : LC_MAU['Can xem']) +
     (xuatDung ? lcChip('Đã xuất tệp bản ' + lo.ban, LC_MAU['Dat']) : '') + '</div></div>';
-  if (lo.tep_cu) html += '<div class="card" style="padding:11px 13px;background:#fef2f2;border:1.5px solid #fecaca;font-size:13.5px;color:#991b1b;line-height:1.6"><b>Tệp bản ' + lo.xuat_ban + ' đã xuất không còn đúng.</b> Dữ liệu chi đã đổi sang bản ' + lo.ban + '. Mở MB Biz kiểm lô đã tải lên: lệnh nào chưa duyệt OTP thì huỷ trên MB, rồi xuất lại tệp bản mới.</div>';
-  html += '<div class="card" style="padding:10px 13px;background:#f9fafb;font-size:13px;color:#4b5563;line-height:1.6">' + lcChip('Chưa kiểm', LC_MAU['Chua kiem']) + ' ' + h(lo.so_du) + '</div>';
-  if (lo.mot_lenh) html += '<div class="card" style="padding:10px 13px;background:#fffbeb;font-size:13px;color:#92400e;line-height:1.6">' + h(lo.mot_lenh) + '</div>';
-  if (song && lo.chua_duyet && lo.chua_duyet.length) html += '<div class="card" style="padding:10px 13px;font-size:13px;color:#92400e;background:#fffbeb;line-height:1.6"><b>Chưa duyệt được bản này:</b><br>' + lo.chua_duyet.map(h).join('<br>') + '</div>';
+  /* Quy tắc 17 (Codex #721): khối chỉ đọc tối đa hai dòng; danh sách lý do thu
+     về một dòng đếm, bấm mới mở, đặt dưới danh sách lệnh. */
+  if (lo.tep_cu) html += '<button type="button" class="card" data-lctepcu="1" style="display:block;width:100%;text-align:left;font:inherit;padding:10px 13px;background:#fef2f2;border:1.5px solid #fecaca;font-size:13.5px;color:#991b1b;line-height:1.5;min-height:44px;cursor:pointer"><b>Tệp bản ' + lo.xuat_ban + ' đã xuất không còn đúng.</b> Bấm xem cách xử lý.</button>';
   var KQ = [{ k: '', nhan: 'Mọi kết quả', loc: function () { return true; } }];
   ['Bi chan', 'Chua kiem', 'Can xem', 'Dat'].forEach(function (k) {
     KQ.push({ k: k, nhan: ({ 'Bi chan': 'Bị chặn', 'Chua kiem': 'Chưa kiểm', 'Can xem': 'Cần xem', 'Dat': 'Đạt' })[k], loc: function (d) { return d.ket_qua === k; } });
@@ -4355,10 +4354,14 @@ function lcVeLo(lo) {
       '<div class="hi" style="background:' + m[0] + ';color:' + m[2] + ';font-weight:800">' + m[3] + '</div>' +
       '<div class="ht"><div class="h1">' + h(d.ten_ncc || d.ten_nhan) + '</div>' +
       '<div class="h2">' + h(d.ho_so) + ' · ' + money(d.so_tien) + ' đ · TK ···' + h(d.stk4) + '</div>' +
-      '<div style="margin-top:5px;display:flex;flex-wrap:wrap;gap:5px">' + lcChip(d.chap_nhan ? 'Cần xem, đã chấp nhận' : d.nhan_kq, m) +
+      '<div style="margin-top:5px;display:flex;flex-wrap:wrap;gap:5px">' + lcChip(d.chap_nhan ? 'Cần xem, đã chấp nhận' : d.nhan_kq, d.nhan_kq === 'Tiền đã đi' ? LC_MAU['Dat'] : m) +
       lcChip(d.nhan_sau_chi, LC_MAU_SAU[d.sau_chi]) + '</div></div><div class="ha">›</div></div>';
   });
   html += '</div>';
+  var lyN = (lo.chua_duyet || []).length;
+  if (song && lyN) html += '<button type="button" class="card" data-lcly="1" style="display:block;width:100%;text-align:left;font:inherit;padding:10px 13px;font-size:13.5px;color:#92400e;background:#fffbeb;min-height:44px;cursor:pointer;line-height:1.5"><b>Chưa duyệt được bản ' + lo.ban + ':</b> ' + lyN + ' lệnh cần xử lý. Bấm xem.</button>';
+  html += '<div class="card" style="padding:10px 13px;background:#f9fafb;font-size:13px;color:#4b5563;line-height:1.5">' + lcChip('Chưa kiểm', LC_MAU['Chua kiem']) + ' Số dư khả dụng: xem trên MB Biz trước khi duyệt OTP.</div>';
+  if (lo.mot_lenh) html += '<div class="card" style="padding:10px 13px;background:#fffbeb;font-size:13px;color:#92400e;line-height:1.5">' + h(lo.mot_lenh) + '</div>';
   var nut = [];
   if (song && Q.fin) {
     nut.push('<button class="btn gh" id="lcKiem" style="flex:1;margin:0;min-height:44px">Kiểm lại</button>');
@@ -4376,6 +4379,11 @@ function lcVeLo(lo) {
   b.addEventListener('click', function (e) {
     var t = e.target.closest('[data-lckq]'); if (t) { LC.kq = t.getAttribute('data-lckq'); return lcVeLo(lo); }
     t = e.target.closest('[data-lcsau]'); if (t) { LC.sau = t.getAttribute('data-lcsau'); return lcVeLo(lo); }
+    if (e.target.closest('[data-lcly]')) {
+      var ds = lo.chua_duyet || [];
+      return baoTin(ds.slice(0, 8).join('\n') + (ds.length > 8 ? '\nvà ' + (ds.length - 8) + ' lệnh nữa' : ''), 'Chưa duyệt được bản ' + lo.ban);
+    }
+    if (e.target.closest('[data-lctepcu]')) return baoTin('Dữ liệu chi đã đổi sang bản ' + lo.ban + '. Mở MB Biz kiểm lô đã tải lên: lệnh nào chưa duyệt OTP thì huỷ trên MB, rồi xuất lại tệp bản mới.', 'Tệp bản ' + lo.xuat_ban + ' không còn đúng');
     t = e.target.closest('[data-lcd]'); if (t) {
       var d = dong.filter(function (x) { return x.ho_so === t.getAttribute('data-lcd'); })[0];
       if (d) lcXemDong(lo, d, song && Q.fin);

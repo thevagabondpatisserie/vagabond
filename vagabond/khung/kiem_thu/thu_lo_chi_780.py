@@ -16,6 +16,7 @@ Dữ liệu trong ca là dữ liệu giả.
 """
 
 import datetime as dt
+import json
 import types
 import unittest.mock as um
 
@@ -35,7 +36,7 @@ def _x(**doi):
 		"trang_thai": "Da duyet", "loai": "NCC", "so_tien": 5000000, "phai_chuyen": 5000000,
 		"hoa_don": [{"ten": "PI-GIA-1", "docstatus": 1, "con_no": 5000000, "so_tien": 5000000}],
 		"khoan_khong_hd": 0, "nhap": [{"hoa_don": "PI-GIA-1", "co_nhap": 1, "sl_hd": 10, "tien_hd": 5000000, "sl_nhap": 10, "tien_nhap": 5000000}],
-		"stk": "0001112223", "ds_tk_ncc": [{"so": "0001112223", "sua": D(2026, 6, 1)}], "ncc_khac": [],
+		"stk": "0001112223", "ds_tk_ncc": [{"so": "0001112223", "sua": D(2026, 6, 1), "nh": "NGAN HANG GIA - Chi nhanh gia"}], "ncc_khac": [],
 		"ngan_hang_chuan": "NGAN HANG GIA - Chi nhanh gia", "da_chi": 0, "so_gd_chi": 0, "lo_khac": "", "trung": [],
 		"nhac_mb": [], "ma_mat": False, "co_email": True, "hom_nay": HOM,
 	}
@@ -93,6 +94,11 @@ def _lech_nhap():
 	la("hoá đơn 50 triệu lệch 300.000 (dưới 2%) vẫn vượt trần 200.000", len(n(tien_nhap=50000000, tien_hd=50300000)), 1)
 	la("lệch số lượng 3% riêng, tiền khớp", len(n(sl_hd=103)), 1)
 	la("cả hai cùng lệch ra hai câu", len(n(sl_hd=103, tien_hd=5300000)), 2)
+	ra, _n = lc.kiem_nhap([{"hoa_don": "PI-KG", "co_nhap": 1, "sl_hd": 1.4, "tien_hd": 200000, "sl_nhap": 1, "tien_nhap": 200000}], CD)
+	la("số lượng lẻ 1 kg với 1,4 kg (lệch 40%, dưới 0,5 đơn vị) vẫn Cần xem", len(ra), 1)
+	ra, _n = lc.kiem_nhap([{"hoa_don": "PI-KG", "co_nhap": 1, "sl_hd": 1.01, "tien_hd": 200000, "sl_nhap": 1, "tien_nhap": 200000}], CD)
+	la("số lượng lẻ lệch 1% dưới ngưỡng 2% thì qua", len(ra), 0)
+	la("tiền vẫn có dung sai nửa đồng", lc.lech_vuot(1000000, 1000000.4, 0), False)
 	ra, nhac = lc.kiem_nhap([{"hoa_don": "PI-DV", "co_nhap": 0}], CD)
 	la("hoá đơn dịch vụ không nối phiếu nhập: chỉ nhắc", (ra, len(nhac)), ([], 1))
 	la("Cần xem lên dòng", _kq(nhap=[{"hoa_don": "PI-1", "co_nhap": 1, "sl_hd": 100, "tien_hd": 5300000, "sl_nhap": 100, "tien_nhap": 5000000}])["ket_qua"], lc.XEM)
@@ -102,12 +108,18 @@ def _lech_nhap():
 def _tai_khoan():
 	la("tài khoản lạ", _kq(stk="0009998887")["ket_qua"], lc.CHAN)
 	la("chưa có số", _kq(stk="")["ket_qua"], lc.CHAN)
-	la("sửa 29 ngày trước", _kq(ds_tk_ncc=[{"so": "0001112223", "sua": HOM - dt.timedelta(days=29)}])["ket_qua"], lc.XEM)
-	la("sửa đúng 30 ngày trước thì qua", _kq(ds_tk_ncc=[{"so": "0001112223", "sua": HOM - dt.timedelta(days=30)}])["ket_qua"], lc.DAT)
+	la("sửa 29 ngày trước", _kq(ds_tk_ncc=[{"so": "0001112223", "sua": HOM - dt.timedelta(days=29), "nh": "NGAN HANG GIA - Chi nhanh gia"}])["ket_qua"], lc.XEM)
+	la("sửa đúng 30 ngày trước thì qua", _kq(ds_tk_ncc=[{"so": "0001112223", "sua": HOM - dt.timedelta(days=30), "nh": "NGAN HANG GIA - Chi nhanh gia"}])["ket_qua"], lc.DAT)
 	la("cùng số với NCC khác", _kq(ncc_khac=["NCC-GIA-2"])["ket_qua"], lc.CHAN)
 	la("ngân hàng không khớp danh mục", _kq(ngan_hang_chuan="")["ket_qua"], lc.CHAN)
+	k = _kq(ngan_hang_chuan="NGAN HANG KHAC GIA - Chi nhanh gia")
+	la("đúng số nhưng ngân hàng hồ sơ khác ngân hàng đã khai cho số đó: chặn", (k["ket_qua"], "khác ngân hàng đã khai" in " ".join(c for _m, c in lc.kiem_tk(
+		"0001112223", _x()["ds_tk_ncc"], [], "NGAN HANG KHAC GIA - Chi nhanh gia", HOM, CD))), (lc.CHAN, True))
+	hai = [{"so": "0001112223", "sua": D(2026, 6, 1), "nh": "NGAN HANG KHAC GIA - Chi nhanh gia"}, {"so": "0001112223", "sua": D(2026, 6, 1), "nh": "NGAN HANG GIA - Chi nhanh gia"}]
+	la("cùng số khai ở hai ngân hàng: khớp một cặp là qua", _kq(ds_tk_ncc=hai)["ket_qua"], lc.DAT)
+	la("tài khoản đã khai chưa ghi ngân hàng: Cần xem", _kq(ds_tk_ncc=[{"so": "0001112223", "sua": D(2026, 6, 1), "nh": ""}])["ket_qua"], lc.XEM)
 	cd = dict(CD, lo_chi_tk_moi_ngay=0)
-	la("cài 0 ngày là tắt luật tài khoản mới", lc.kiem_dong(_x(ds_tk_ncc=[{"so": "0001112223", "sua": HOM}]), cd)["ket_qua"], lc.DAT)
+	la("cài 0 ngày là tắt luật tài khoản mới", lc.kiem_dong(_x(ds_tk_ncc=[{"so": "0001112223", "sua": HOM, "nh": "NGAN HANG GIA - Chi nhanh gia"}]), cd)["ket_qua"], lc.DAT)
 
 
 @ca("v780 lô chi: chống trả hai lần (sao kê đã có tiền ra mang mã, đang ở lô khác, trùng NCC cùng số tiền)")
@@ -320,3 +332,52 @@ def _khong_ghi_so():
 	nguon = inspect.getsource(lc)
 	for cam in ("Payment Entry\"", "Journal Entry", ".submit(", "_tao_but_toan"):
 		dung("không có %s" % cam, cam not in nguon)
+
+
+def _lo_gd(dong):
+	return _Lo(name="LC-GD", ban=1, dau_van_tay="x", trang_thai=lc.TT_DA_XUAT, ke_toan_ban=1, xuat_ban=1, gd_ban=0, flags=fr._dict(), dong=dong)
+
+
+def _chay_gd(lo, tt, hong=()):
+	from vagabond import ho_so_tt as hs
+	goi = []
+
+	def duyet(ten, buoc):
+		goi.append((ten, buoc))
+		if ten in hong:
+			raise fr.ValidationError("Người duyệt đã ký cấp kế toán")
+		tt[ten] = "Da duyet"
+	with um.patch.object(lc, "_mo", lambda ma: lo), um.patch.object(lc, "_kiem_lai", lambda l: l), \
+			um.patch.object(lc, "_vai", lambda: {"AP Giám đốc"}), um.patch.object(lc, "_cho_man", lambda l: {}), \
+			um.patch.object(fr.db, "get_value", lambda dt_, ten, f, **k: tt[ten]), um.patch.object(hs, "duyet", duyet):
+		kq = lc.gd_duyet("LC-GD", 1)["ket_qua"]
+	return kq, goi
+
+
+@ca("v780 Codex #721 P1 (đúng ca Codex nêu): kế toán chuyển trước, sao kê đã về đủ, dòng Bị chặn vì tiền đã ra; giám đốc duyệt lô vẫn duyệt được hồ sơ")
+def _gd_sau_chi():
+	k = _kq(da_chi=5000000, so_gd_chi=1, trang_thai="Cho giam doc")
+	la("chặn chuyển lần hai", k["ket_qua"], lc.CHAN)
+	la("không chặn duyệt", k["ket_qua_duyet"], lc.DAT)
+	la("dữ liệu chi sai vẫn chặn duyệt", _kq(da_chi=5000000, so_gd_chi=1, stk="0009998887")["ket_qua_duyet"], lc.CHAN)
+	ly = json.dumps({"ly_do": [], "nhac": [], "kq_duyet": lc.DAT})
+	lo = _lo_gd([fr._dict(ho_so="APP-A", ket_qua=lc.CHAN, ly_do=ly), fr._dict(ho_so="APP-B", ket_qua=lc.CHAN, ly_do=json.dumps({"kq_duyet": lc.CHAN}))])
+	kq, goi = _chay_gd(lo, {"APP-A": "Cho giam doc", "APP-B": "Cho giam doc"})
+	la("chỉ duyệt APP-A", goi, [("APP-A", "gd")])
+	la("kết quả", [(x["ho_so"], x["ok"]) for x in kq], [("APP-A", 1), ("APP-B", 0)])
+	la("dòng cũ chưa có kq_duyet dùng mức chung", lc.muc_duyet("", lc.CHAN), lc.CHAN)
+	la("chip dòng chuyển trước", lc.nhan_dong(lc.CHAN, lc.DAT, "cho_gd"), "Tiền đã đi")
+	la("chip dòng bị chặn thật", lc.nhan_dong(lc.CHAN, lc.CHAN, "cho_gd"), "Bị chặn")
+
+
+@ca("v780 Codex #721 P2 (đúng ca Codex nêu): một hồ sơ duyệt hỏng thì lô KHÔNG ghi Giám đốc đã duyệt bản, bấm lại được; xong hết mới ghi")
+def _gd_mot_dong_hong():
+	ok = json.dumps({"kq_duyet": lc.DAT})
+	lo = _lo_gd([fr._dict(ho_so="APP-A", ket_qua=lc.DAT, ly_do=ok), fr._dict(ho_so="APP-B", ket_qua=lc.DAT, ly_do=ok)])
+	tt = {"APP-A": "Cho giam doc", "APP-B": "Cho giam doc"}
+	kq, goi = _chay_gd(lo, tt, hong=("APP-B",))
+	la("APP-A duyệt, APP-B hỏng", [(x["ho_so"], x["ok"]) for x in kq], [("APP-A", 1), ("APP-B", 0)])
+	la("lô chưa ghi giám đốc duyệt", lo.gd_ban, 0)
+	kq, goi = _chay_gd(lo, tt)
+	la("bấm lại: APP-A đã duyệt từ trước, chỉ gọi APP-B", goi, [("APP-B", "gd")])
+	la("xong hết thì ghi bản", lo.gd_ban, 1)
