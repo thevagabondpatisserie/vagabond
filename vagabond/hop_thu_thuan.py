@@ -1364,3 +1364,11 @@ def dang_so_luu(s9):
 	sau khi bỏ ký tự trang trí: 9 số, 0 + 9 số, 84 + 9 số. THUẦN."""
 	s9 = str(s9 or "").strip()
 	return (s9, "0" + s9, "84" + s9) if s9 else ()
+
+
+def duoc_tu_noi(hang):
+	"""Codex #710: hội thoại còn được máy tự nối không: chưa có khách và Sales
+	chưa bấm Bỏ nối. `hang` là dòng đọc sau khoá (None: không có). THUẦN."""
+	if not hang:
+		return False
+	return not (hang.get("khach") or int(hang.get("khong_tu_noi") or 0))

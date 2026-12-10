@@ -2456,6 +2456,7 @@ Nối hồ sơ để thẻ Thông tin hiện hạng, điểm Club, đơn cũ và
 **Lưu ý**
 - Số khách gõ trong tin nhắn có thể là số người nhận bánh, nên máy không tự nối theo số gõ trong tin.
 - Hội thoại WhatsApp cũ chưa nối sẽ tự nối ở tin kế tiếp khách nhắn.
+- Sales bấm [[Bỏ nối hồ sơ]] thì hội thoại đó không tự nối lại nữa (số trùng chưa chắc cùng người), tới khi Sales nối tay.
 - WhatsApp không cho doanh nghiệp xem ảnh đại diện khách, nên hội thoại WhatsApp không có ảnh.
 
 ## Chat tư vấn khách: lên đơn và gửi QR thanh toán

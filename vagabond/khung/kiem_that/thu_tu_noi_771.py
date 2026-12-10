@@ -43,3 +43,5 @@ def _():
 	frappe.db.set_value("Customer", k2, "disabled", 1, update_modified=False)
 	la("còn một hồ sơ đang dùng: tự nối", hop_thu_khach.tu_noi_theo_sdt(ht.name, so84), k1)
 	la("hội thoại mang đúng hồ sơ", frappe.db.get_value(hop_thu_khach.DT_HT, ht.name, "khach"), k1)
+	frappe.db.set_value(hop_thu_khach.DT_HT, ht.name, {"khach": None, "khong_tu_noi": 1})
+	la("Sales đã bỏ nối: không tự nối lại", hop_thu_khach.tu_noi_theo_sdt(ht.name, so84), "")

@@ -270,6 +270,11 @@ def tu_noi_theo_sdt(ht, so):
 	Trả mã khách đã nối hoặc ""."""
 	from vagabond.khach_hang import la_khach_gop
 
+	# Codex #710: khoá dòng hội thoại rồi mới đọc. Đã có khách, hay Sales đã bấm
+	# Bỏ nối (khong_tu_noi) thì không tự nối lại; Bỏ nối bấm cùng lúc chờ khoá.
+	hang = frappe.db.sql("select khach, khong_tu_noi from `tab%s` where name = %%s for update" % DT_HT, (ht,), as_dict=True)
+	if not t.duoc_tu_noi(hang[0] if hang else None):
+		return ""
 	k = t.chon_tu_noi([x.name for x in khach_trung_sdt(so) if not la_khach_gop(x.name)])
 	if k:
 		_gan_khach(ht, k, so)
@@ -902,6 +907,8 @@ def noi_khach(ht=None, khach=None):
 	if la_khach_gop(khach):
 		frappe.throw("Đây là mã khách lẻ dùng chung của quầy, không nối hội thoại vào được. Chọn đúng hồ sơ của khách.")
 	_gan_khach(ht, khach)
+	# Sales chủ động nối đúng hồ sơ: gỡ cờ chặn tự nối (Codex #710).
+	frappe.db.set_value(DT_HT, ht, "khong_tu_noi", 0)
 	frappe.db.commit()
 	return {"ok": 1}
 
@@ -912,7 +919,11 @@ def bo_noi_khach(ht=None):
 	h = frappe.db.get_value(DT_HT, ht, ["ten_kenh_khach", "kenh"], as_dict=True)
 	if not h:
 		frappe.throw("Không tìm thấy hội thoại.")
-	frappe.db.set_value(DT_HT, ht, {"khach": None, "ten_hien": h.ten_kenh_khach or "Khách %s" % t.TEN_KENH[h.kenh]})
+	# Codex #710: Sales bỏ nối thì hội thoại này không tự nối lại theo số nữa
+	# (số trùng chưa chắc cùng người, ví dụ số nhà mạng cấp lại), tới khi Sales nối tay.
+	frappe.db.sql("select name from `tab%s` where name = %%s for update" % DT_HT, (ht,))
+	frappe.db.set_value(DT_HT, ht, {"khach": None, "ten_hien": h.ten_kenh_khach or "Khách %s" % t.TEN_KENH[h.kenh],
+		"khong_tu_noi": 1})
 	frappe.db.commit()
 	return {"ok": 1}
 

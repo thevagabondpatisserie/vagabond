@@ -12,7 +12,7 @@ import sys
 import types
 import unittest.mock as um
 
-from vagabond.khung.kiem_thu.nen import ca, la
+from vagabond.khung.kiem_thu.nen import ca, dung, la
 from vagabond.khung.kiem_thu import thu_hop_thu_729 as k729
 
 from vagabond import hop_thu_thuan as t  # noqa: E402
@@ -28,8 +28,17 @@ class KhoKhach(k729.Kho):
 		super().__init__(cd)
 		self.bang["Customer"] = {x["name"]: dict(x, disabled=x.get("disabled", 0)) for x in khach}
 		self.dem_sql = 0
+		self.khoa = []
 
 	def sql(self, cau, ts=(), **k):
+		if "tabVagabond Hoi Thoai" in cau and "for update" in cau:
+			self.khoa.append(ts[0])
+			r = self.bang["Vagabond Hoi Thoai"].get(ts[0])
+			if r is None:
+				return []
+			if k.get("as_dict"):
+				return [k729.Doi({"khach": r.get("khach"), "khong_tu_noi": r.get("khong_tu_noi")})]
+			return [(r["name"],)]
 		if "tabCustomer" not in cau:
 			return []
 		self.dem_sql += 1
@@ -143,3 +152,32 @@ def _gop_chiem_cho():
 	la("ba khách gộp + hai hồ sơ thật: không nối", ds[0].get("khach"), None)
 	_k, ds = _chay(khach[:4], [_tin_wa()])
 	la("ba khách gộp + một hồ sơ thật: nối hồ sơ thật", ds[0].get("khach"), "KH-1")
+
+
+@ca("v771 Codex #710 (rà người): Sales bấm Bỏ nối thì tin WhatsApp sau KHÔNG tự nối lại; Sales nối tay đúng hồ sơ thì giữ; đọc cờ sau khoá dòng")
+def _bo_noi():
+	khach = [{"name": "KH-1", "customer_name": "Chị Thử", "mobile_no": "0900000777"},
+		{"name": "KH-5", "customer_name": "Chị Đúng", "mobile_no": "0911000555"}]
+	kho = KhoKhach(khach, CD)
+	with k729.Moi(kho) as hk, _gia_kh():
+		hk.ghi_tin(_tin_wa(ma="w1"))
+		h = list(kho.bang["Vagabond Hoi Thoai"].values())[0]
+		la("tin đầu: tự nối", h.get("khach"), "KH-1")
+		hk.bo_noi_khach(ht=h["name"])
+		la("bỏ nối: hết khách, bật cờ chặn", (h.get("khach"), h.get("khong_tu_noi")), (None, 1))
+		hk.ghi_tin(_tin_wa(ma="w2"))
+		la("tin sau bỏ nối: không tự nối lại", h.get("khach"), None)
+		hk.noi_khach(ht=h["name"], khach="KH-5")
+		la("Sales nối tay: đúng hồ sơ, gỡ cờ", (h.get("khach"), h.get("khong_tu_noi")), ("KH-5", 0))
+		hk.ghi_tin(_tin_wa(ma="w3"))
+		la("tin sau nối tay: giữ hồ sơ Sales chọn", h.get("khach"), "KH-5")
+		dung("tự nối đọc cờ sau khoá dòng", h["name"] in kho.khoa)
+
+
+@ca("v771 Codex #710 THUẦN duoc_tu_noi: chưa có khách và chưa bỏ nối mới tự nối; không có dòng thì không")
+def _duoc():
+	la("mới", t.duoc_tu_noi({"khach": None, "khong_tu_noi": 0}), True)
+	la("đã có khách", t.duoc_tu_noi({"khach": "KH-1", "khong_tu_noi": 0}), False)
+	la("Sales đã bỏ nối", t.duoc_tu_noi({"khach": None, "khong_tu_noi": 1}), False)
+	la("cờ None (dòng cũ trước bản này)", t.duoc_tu_noi({"khach": "", "khong_tu_noi": None}), True)
+	la("không có dòng", t.duoc_tu_noi(None), False)
