@@ -31,16 +31,16 @@ def _p(**k):
 	return p
 
 
-@ca("v747 mã đơn CHT: CHT + yymm + D + 4 số, tăng trong tháng, sang tháng mới về 0001; mã tháng khác hay rác không làm nhảy số")
+@ca("v747 mã đơn (v778 tiền tố VGB): VGB + yymm + D + 4 số, tăng trong tháng, sang tháng mới về 0001; mã tháng khác hay rác không làm nhảy số")
 def _ma():
-	la("đầu tháng", dce.ma_tiep_theo("", "2026-12-08"), "CHT2612D0001")
-	la("tăng", dce.ma_tiep_theo("CHT2612D0041", "2026-12-31"), "CHT2612D0042")
-	la("sang tháng", dce.ma_tiep_theo("CHT2612D9999", "2027-01-01"), "CHT2701D0001")
-	la("mã rác", dce.ma_tiep_theo("CHT2612DAB", "2026-12-08"), "CHT2612D0001")
+	la("đầu tháng", dce.ma_tiep_theo("", "2026-12-08"), "VGB2612D0001")
+	la("tăng", dce.ma_tiep_theo("VGB2612D0041", "2026-12-31"), "VGB2612D0042")
+	la("sang tháng", dce.ma_tiep_theo("VGB2612D9999", "2027-01-01"), "VGB2701D0001")
+	la("mã rác", dce.ma_tiep_theo("VGB2612DAB", "2026-12-08"), "VGB2612D0001")
 	dung("khớp mẫu mã", bool(dce.RE_MA.fullmatch(dce.ma_tiep_theo("", "2026-12-08"))))
-	# Bẫy thật: mã tám chữ số liền (CHT26120008) bị cửa gửi chặn như số tài khoản.
-	dung("câu gửi QR với mã CHT không bị chặn như số tài khoản",
-		not t.so_tai_khoan_trong(_cau_qr(dce.ma_tiep_theo("CHT2612D0041", "2026-12-08"), 1175000, "https://order.thevagabondpatisserie.com/tt?m=ab12cd")))
+	# Bẫy thật: mã tám chữ số liền (VGB26120008) bị cửa gửi chặn như số tài khoản.
+	dung("câu gửi QR với mã đơn không bị chặn như số tài khoản",
+		not t.so_tai_khoan_trong(_cau_qr(dce.ma_tiep_theo("VGB2612D0041", "2026-12-08"), 1175000, "https://order.thevagabondpatisserie.com/tt?m=ab12cd")))
 
 
 @ca("v747 cách trả: Chuyển khoản QR, Tiền mặt và (v751) Thẻ qua link mở, thẻ ghi phương thức OnePay; trống thì báo chưa chọn")
