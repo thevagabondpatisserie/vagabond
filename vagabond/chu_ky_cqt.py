@@ -166,6 +166,13 @@ def khop_hd(x, hd, mst_cong_ty):
 		return "XML ghi số hoá đơn khác hoá đơn M-Invoice."
 	if not khop_ky_hieu(x.get("ky_hieu"), hd.get("ky_hieu")):
 		return "XML ghi ký hiệu khác hoá đơn M-Invoice."
+	# Đường tải mới kiểm CHẶT hơn luồng email (Codex #705): XML không ghi MST
+	# người mua, hay chưa khai MST công ty, thì chưa xác nhận được là của công ty.
+	ct = {mst_goc(m) for m in mst_cong_ty or () if mst_goc(m)}
+	if not ct:
+		return "Chưa khai mã số thuế của công ty (Company, ô Tax ID) nên máy chưa xác nhận được người mua."
+	if not mst_goc(x.get("mst_mua")):
+		return "XML không ghi MST người mua; máy không đính, kế toán xem rồi đính tay nếu đúng."
 	return nguoi_mua_sai(x.get("mst_mua"), mst_cong_ty)
 
 
@@ -203,10 +210,16 @@ def boc_xml(ruot):
 
 def ten_tep_minv(ten_xml, da_co):
 	"""Tên tệp XML kéo từ M-Invoice: tên chuẩn XMLHD-..., trùng tên tệp đã có (XML
-	thiếu chữ ký từ email) thì thêm đuôi -MINV. THUẦN."""
-	if ten_xml not in (da_co or ()):
+	thiếu chữ ký từ email) thì thêm đuôi -MINV, vẫn trùng thì -MINV2, -MINV3...
+	Luôn ra một tên chưa có, để tệp mới chắc chắn được lưu (Codex #705). THUẦN."""
+	da_co = set(da_co or ())
+	if ten_xml not in da_co:
 		return ten_xml
-	return ten_xml[:-4] + DUOI_MINV
+	ten, n = ten_xml[:-4] + DUOI_MINV, 1
+	while ten in da_co:
+		n += 1
+		ten = ten_xml[:-4] + DUOI_MINV[:-4] + str(n) + ".xml"
+	return ten
 
 
 # ================================================================== CHẠM HỆ
@@ -301,13 +314,17 @@ def xu_ly(pi, mi):
 					da_co = [t for t, _ in _tep_xml(pi)]
 					_dinh(b, ten_tep_minv(ten_xml(hd.ky_hieu or x.get("ky_hieu"), hd.so_hd or x.get("so")), da_co),
 						"Purchase Invoice", pi)
-					tt = moi
+					# Trạng thái đọc lại từ TỆP ĐANG ĐÍNH, không lấy theo bản vừa tải:
+					# tệp không lưu được thì ô không được báo đủ (Codex #705).
+					tt = danh_gia(pi)
 				if tt in CK_DAT:
 					_ghi(pi, {TRUONG: tt, TRUONG_LAN: 0})
 					return {"tt": tt, "keo": 1, "vet": ""}
-				# Bản M-Invoice cũng thiếu chữ ký CQT: vẫn tính một lần hỏng, để tờ
-				# này thôi chiếm chỗ của tờ mới sau LOI_TOI_DA lượt (sổ mẫu lỗi loại 2).
-				vet = "Bản XML trên M-Invoice cũng chưa có mã hoặc chữ ký CQT; xin nhà cung cấp bản XML đã có mã CQT."
+				# Bản M-Invoice cũng thiếu chữ ký CQT (hay tải được mà không lưu được
+				# tệp): vẫn tính một lần hỏng, để tờ này thôi chiếm chỗ của tờ mới sau
+				# LOI_TOI_DA lượt (sổ mẫu lỗi loại 2).
+				vet = ("Tải được XML từ M-Invoice nhưng chưa lưu được tệp vào hoá đơn mua; bấm lại sau." if moi in CK_DAT
+					else "Bản XML trên M-Invoice cũng chưa có mã hoặc chữ ký CQT; xin nhà cung cấp bản XML đã có mã CQT.")
 	lan = int(frappe.db.get_value("Purchase Invoice", pi, TRUONG_LAN) or 0) + 1
 	_ghi(pi, {TRUONG: tt, TRUONG_LAN: lan})
 	frappe.log_error(vet, "chu_ky_cqt: kéo XML %s (%s) lần %d" % (pi, mi, lan))
@@ -322,18 +339,24 @@ def _co_truong():
 		return False
 
 
-def ung_vien(gioi_han=MOI_NHIP):
-	"""Hoá đơn mua có mã M-Invoice mà ô Chữ ký CQT chưa đủ và chưa hỏng đủ số lần.
-	Mới nhất trước; tờ hỏng đủ LOI_TOI_DA lần bị loại ngay trong câu đọc nên
-	không chặn tờ mới (sổ mẫu lỗi loại 2)."""
+def ung_vien(gioi_han=MOI_NHIP, chi_ten=None):
+	"""Hoá đơn mua có mã M-Invoice mà ô Chữ ký CQT chưa đủ và chưa hỏng đủ số lần,
+	cộng tờ không nối M-Invoice chưa kiểm lần nào (chỉ đánh giá XML đang đính,
+	Codex #705). Mới nhất trước; tờ hỏng đủ LOI_TOI_DA lần bị loại ngay trong câu
+	đọc, tờ không nối M-Invoice kiểm một lần rồi thôi, nên không chặn tờ mới
+	(sổ mẫu lỗi loại 2). XML đính tay về sau do hook File cập nhật."""
 	frappe = _frappe()
+	# chi_ten: ca bench truyền đúng danh sách tờ của ca, không đọc tờ thật (luật #592).
+	loc_ten = " and name in %(chi_ten)s" if chi_ten else ""
 	return frappe.db.sql(
 		"""select name, custom_minvoice_id from `tabPurchase Invoice`
-		where docstatus < 2 and ifnull(custom_minvoice_id, '') != ''
-		  and ifnull(`{tt}`, '') not in %(dat)s
-		  and ifnull(`{lan}`, 0) < %(toi_da)s
-		order by posting_date desc, name desc limit %(gioi_han)s""".format(tt=TRUONG, lan=TRUONG_LAN),
-		{"dat": list(CK_DAT), "toi_da": LOI_TOI_DA, "gioi_han": int(gioi_han)}, as_dict=True)
+		where docstatus < 2{loc} and (
+		  (ifnull(custom_minvoice_id, '') != ''
+		    and ifnull(`{tt}`, '') not in %(dat)s
+		    and ifnull(`{lan}`, 0) < %(toi_da)s)
+		  or (ifnull(custom_minvoice_id, '') = '' and ifnull(`{tt}`, '') = ''))
+		order by posting_date desc, name desc limit %(gioi_han)s""".format(tt=TRUONG, lan=TRUONG_LAN, loc=loc_ten),
+		{"dat": list(CK_DAT), "toi_da": LOI_TOI_DA, "gioi_han": int(gioi_han), "chi_ten": list(chi_ten or ["-"])}, as_dict=True)
 
 
 def quet():
@@ -381,6 +404,20 @@ def sau_dinh_email(pi):
 		return None
 
 
+def sau_dinh_tep(doc, method=None):
+	"""Hook File.after_insert: XML vừa đính vào hoá đơn mua (tay, email hay máy) thì
+	ghi lại ô Chữ ký CQT (Codex #705: XML đính tay không được phản ánh). Không bao
+	giờ làm hỏng việc lưu tệp: lỗi chỉ vào Error Log."""
+	try:
+		if doc.get("attached_to_doctype") != "Purchase Invoice" or not doc.get("attached_to_name"):
+			return
+		if not str(doc.get("file_name") or "").lower().endswith(".xml"):
+			return
+	except Exception:
+		return
+	sau_dinh_email(doc.get("attached_to_name"))
+
+
 @frappe.whitelist(methods=["POST"])
 def tai_xml(ten):
 	"""Nút "Tải XML từ M-Invoice" trên một hoá đơn mua (kế toán)."""
@@ -392,7 +429,11 @@ def tai_xml(ten):
 	if mi is None and not frappe.db.exists("Purchase Invoice", ten):
 		frappe.throw("Không có hoá đơn mua %s." % ten)
 	if not mi:
-		frappe.throw("Hoá đơn mua %s không nối với hoá đơn M-Invoice nào, nên máy không tải được XML. Đính XML tay." % ten)
+		# Không nối M-Invoice: vẫn đọc XML đang đính (đính tay), chỉ không tải được.
+		tt = danh_gia(ten)
+		frappe.db.commit()
+		return {"ok": 1 if tt in CK_DAT else 0, "tt": tt, "keo": 0,
+			"loi": "" if tt in CK_DAT else "Hoá đơn mua %s không nối với hoá đơn M-Invoice nào, nên máy không tải được XML. Đính XML tay." % ten}
 	r = frappe.db.sql("select get_lock(%s, 10)", (KHOA,))
 	if not r or r[0][0] != 1:
 		frappe.throw("Máy đang tải XML cho hoá đơn khác, bấm lại sau một phút.")

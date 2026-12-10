@@ -72,6 +72,10 @@ def _thuan():
 		(c.CK_CO, c.CK_CHUA, c.CK_THIEU))
 	dung("có ký CQT tốt hơn thiếu", c.tot_hon(c.CK_CO, c.CK_THIEU) and not c.tot_hon(c.CK_THIEU, c.CK_CO))
 	dung("ô trống tính như chưa có XML", c.tot_hon(c.CK_THIEU, None) and not c.tot_hon(c.CK_CHUA, ""))
+	la("tên tệp: trùng cả -MINV thì -MINV2, -MINV3 (Codex #705)",
+		(c.ten_tep_minv("XMLHD-A.xml", ["XMLHD-A.xml", "XMLHD-A-MINV.xml"]),
+			c.ten_tep_minv("XMLHD-A.xml", ["XMLHD-A.xml", "XMLHD-A-MINV.xml", "XMLHD-A-MINV2.xml"])),
+		("XMLHD-A-MINV2.xml", "XMLHD-A-MINV3.xml"))
 	la("tên tệp: chưa trùng giữ tên chuẩn, trùng thì đuôi -MINV",
 		(c.ten_tep_minv("XMLHD-C26TPH-1234.xml", ["khac.xml"]), c.ten_tep_minv("XMLHD-C26TPH-1234.xml", ["XMLHD-C26TPH-1234.xml"])),
 		("XMLHD-C26TPH-1234.xml", "XMLHD-C26TPH-1234-MINV.xml"))
@@ -99,6 +103,8 @@ def _boc_khop():
 	dung("sai ký hiệu", "ký hiệu" in c.khop_hd(x, dict(hd, ky_hieu="C25TPH"), [MST_MUA]))
 	dung("người mua không phải công ty", "không phải MST công ty" in c.khop_hd(x, hd, ["0317777777"]))
 	dung("không phải XML", "không phải XML" in c.khop_hd(None, hd, [MST_MUA]))
+	dung("Codex #705: XML không ghi MST người mua thì không nhận", "không ghi MST người mua" in (c.khop_hd(c.doc_chu_ky(xml(mua="")), hd, [MST_MUA]) or ""))
+	dung("Codex #705: chưa khai MST công ty thì không nhận", "Tax ID" in (c.khop_hd(x, hd, []) or ""))
 
 
 class Kho(object):
@@ -222,6 +228,7 @@ def _sai():
 	for nhan, tra, chu in (("sai số hoá đơn", xml(so="00009999"), "số hoá đơn"),
 			("sai người bán", xml(ban="0399999999"), "MST người bán"),
 			("người mua không phải công ty", xml(mua="0317777777"), "không phải MST công ty"),
+			("XML không ghi MST người mua (Codex #705)", xml(mua=""), "không ghi MST người mua"),
 			("M-Invoice trả lỗi", None, "HTTP 404")):
 		kho = Kho()
 		kho.tra = tra
@@ -285,3 +292,43 @@ def _chip():
 	la("ô mới dựng trên hoá đơn mua, cho sửa sau ghi sổ, không chép khi nhân bản",
 		[(f["fieldname"], f.get("allow_on_submit"), f.get("no_copy"), f.get("read_only")) for f in c.TRUONG_MOI["Purchase Invoice"]],
 		[(c.TRUONG, 1, 1, 1), (c.TRUONG_LAN, 1, 1, 1)])
+
+
+@ca("v768 Codex #705: trùng cả tên chuẩn và -MINV vẫn lưu bản đủ; tệp không lưu được thì ô không báo đủ")
+def _trung_ten():
+	ten = h.ten_xml("C26TPH", "1234")
+	kho = Kho()
+	kho.dinh(ten, xml(ky_cqt=False))
+	kho.dinh(ten[:-4] + "-MINV.xml", xml(ky_cqt=False))
+	kq = _chay(kho, lambda: c.xu_ly(PI, "MI-1"))
+	la("đính thêm -MINV2, ô có ký CQT", (kho.tep[-1]["file_name"], len(kho.tep), kq["tt"]), (ten[:-4] + "-MINV2.xml", 3, c.CK_CO))
+	la("đọc lại từ tệp cũng có ký CQT", _chay(kho, lambda: c.danh_gia(PI)), c.CK_CO)
+	kho = Kho()
+	kho.dinh(ten, xml(ky_cqt=False))
+	with um.patch.object(h, "_dinh", lambda *a, **k: None):
+		kq = _chay(kho, lambda: c.xu_ly(PI, "MI-1"))
+	la("không lưu được tệp: ô vẫn thiếu, tính lần hỏng", (kq["tt"], kho.pi[PI]["vgb_chu_ky_cqt"], kho.pi[PI]["vgb_xml_lan_keo"]),
+		(c.CK_THIEU, c.CK_THIEU, 1))
+	dung("báo chưa lưu được tệp", "chưa lưu được tệp" in kq["vet"])
+
+
+@ca("v768 Codex #705: XML đính tay vào hoá đơn không nối M-Invoice được đánh giá (hook File, nút Tải XML)")
+def _dinh_tay():
+	ten = "ACC-PINV-2026-00950"
+	kho = Kho()
+	kho.pi[ten] = Doi(custom_minvoice_id="", vgb_chu_ky_cqt=None, vgb_xml_lan_keo=0)
+	kho.dinh("hoa-don-tay.xml", xml(), pi=ten)
+	_chay(kho, lambda: c.sau_dinh_tep(Doi(attached_to_doctype="Purchase Invoice", attached_to_name=ten, file_name="hoa-don-tay.xml")))
+	la("đính tay XML đủ: ô có ký CQT", kho.pi[ten]["vgb_chu_ky_cqt"], c.CK_CO)
+	kho.pi[ten]["vgb_chu_ky_cqt"] = None
+	_chay(kho, lambda: c.sau_dinh_tep(Doi(attached_to_doctype="Purchase Invoice", attached_to_name=ten, file_name="anh.pdf")))
+	_chay(kho, lambda: c.sau_dinh_tep(Doi(attached_to_doctype="Sales Invoice", attached_to_name=ten, file_name="a.xml")))
+	la("tệp PDF hay chứng từ khác: không đụng", kho.pi[ten]["vgb_chu_ky_cqt"], None)
+	kq = _chay(kho, lambda: c.tai_xml(ten))
+	la("nút Tải XML trên tờ không nối M-Invoice: đọc XML đính tay, không gọi M-Invoice", (kq["ok"], kq["tt"], kho.goi), (1, c.CK_CO, []))
+	kho2 = Kho()
+	kho2.pi[ten] = Doi(custom_minvoice_id="", vgb_chu_ky_cqt=None, vgb_xml_lan_keo=0)
+	kq = _chay(kho2, lambda: c.tai_xml(ten))
+	dung("không nối M-Invoice, chưa có XML: báo đính tay", kq["ok"] == 0 and "Đính XML tay" in kq["loi"])
+	from vagabond import hooks
+	dung("hook File.after_insert gọi đánh giá", "vagabond.chu_ky_cqt.sau_dinh_tep" in hooks.doc_events["File"]["after_insert"])
