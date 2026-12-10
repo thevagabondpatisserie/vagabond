@@ -139,7 +139,7 @@ Từ khoá: khách sỉ, bánh sỉ, trang sỉ, thử bánh, đăng ký thử b
 | Quán, khách sạn, Sales, Marketing | Trang web /banh-si | [[Đăng ký thử bánh]], [[Nhận bảng giá]], [[Đăng nhập đặt sỉ]] |
 
 **Trước đây:** trang mở bằng chữ "Khách sỉ" và form xin bảng giá, có ô mã số thuế.
-**Từ nay (v769):** đầu trang có [[Đăng nhập đặt sỉ]] cho khách cũ. Phần mở đầu là croissant bơ Échiré, hai ảnh, ba bước, nút [[Đăng ký thử bánh]] và [[Nhận bảng giá]]. Form mở bằng lựa chọn Thử bánh hoặc Nhận bảng giá. Bỏ ô mã số thuế: Sales hỏi khi cần xuất hoá đơn. Giá riêng và đặt đơn của khách cũ giữ nguyên.
+**Từ nay (v770):** đầu trang có [[Đăng nhập đặt sỉ]] cho khách cũ. Phần mở đầu là croissant bơ Échiré, hai ảnh, ba bước, nút [[Đăng ký thử bánh]] và [[Nhận bảng giá]]. Form mở bằng lựa chọn Thử bánh hoặc Nhận bảng giá. Bỏ ô mã số thuế: Sales hỏi khi cần xuất hoá đơn. Giá riêng và đặt đơn của khách cũ giữ nguyên.
 
 **Bạn cần làm:**
 - Marketing: Biên tập web, Trang và chữ, nhóm Ảnh trên trang, tải hai ảnh "Trang bánh sỉ" (croissant, mặt cắt, ảnh dọc 4:5). Chưa tải thì phần mở đầu chỉ có chữ. Chữ và tên nút sửa ở nhóm Trang bánh sỉ.
@@ -147,7 +147,7 @@ Từ khoá: khách sỉ, bánh sỉ, trang sỉ, thử bánh, đăng ký thử b
 
 **Lưu ý**
 - Trang không hứa mẫu miễn phí, số mẫu hay thời gian trả lời.
-- Đăng ký trước v769 không có chip nhu cầu.
+- Đăng ký trước v770 không có chip nhu cầu.
 ## Khách dùng điểm thành viên khi đặt bánh trên web
 Từ khoá: dùng điểm web, trừ điểm online, điểm thành viên, thanh toán bằng điểm, thể lệ thành viên, điểm sắp hết hạn, mua lại, hoàn điểm
 
