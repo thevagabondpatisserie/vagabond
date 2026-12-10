@@ -225,8 +225,8 @@ export const MAU_GOI_BAN_NOI = `
             <button type="button" class="gb-ud" id="gbUdO" :class="{dung: !!udO.co}" @click="gb.moUd()"><i class="gb-ud-ic" aria-hidden="true">%</i><span><b>{{ udO.co ? udO.ten : t('goi_ban_ud_dung_duoc','Ưu đãi dùng được') }}</b><small>{{ udO.co ? udO.phu : t('goi_ban_club_so_ud','{n} ưu đãi trong Ví quà và chương trình',{n: G.ud.ds.filter(x => Number(x.dung_duoc)).length}) }}</small></span><em>{{ udO.nut }}</em></button>
           </template>
           <template v-else>
-            <div class="gb-club-dau"><i class="gb-club-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><ellipse cx="12" cy="12" rx="10.5" ry="4" transform="rotate(-24 12 12)"/></svg></i><span><b>{{ t('goi_ban_club_moi','Tích điểm cho hoá đơn này') }}</b><small>{{ t('goi_ban_club_moi_phu','Đăng nhập bằng mã Zalo một lần, dùng 30 ngày. Hoá đơn bàn {ban} tự tích điểm và mở Ví quà.',{ban: soBan}) }}</small></span></div>
-            <button type="button" class="gb-club-nut" id="gbUdO" @click="gb.moUd()">{{ t('goi_ban_club_dn','Đăng nhập Zalo') }}</button>
+            <div class="gb-club-dau"><i class="gb-club-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><ellipse cx="12" cy="12" rx="10.5" ry="4" transform="rotate(-24 12 12)"/></svg></i><span><b>{{ t('goi_ban_club_moi','Tích điểm cho hoá đơn này') }}</b><small>{{ t('tv767_club_moi_phu','Đăng nhập bằng mã Zalo hoặc WhatsApp một lần, dùng 30 ngày. Hoá đơn bàn {ban} tự tích điểm và mở Ví quà.',{ban: soBan}) }}</small></span></div>
+            <button type="button" class="gb-club-nut" id="gbUdO" @click="gb.moUd()">{{ t('tv767_club_dn','Đăng nhập thành viên') }}</button>
           </template>
         </div>
         <div class="sec gb-sec"><span class="n">03</span><h3><span>{{ t('goi_ban_sec_tam','Tạm tính') }}</span></h3><i class="rule"></i></div>
@@ -257,11 +257,11 @@ export const MAU_GOI_BAN_NOI = `
       <div class="gb-than">
         <p class="gb-phu" id="gbUdDang" v-if="G.ud.buoc==='dang'">{{ t('goi_ban_ud_dang','Đang tải ưu đãi...') }}</p>
         <template v-if="udDangNhap">
-          <p class="gb-phu gb-chuong-dau">{{ t('goi_ban_ud_dn_mo','Mã 6 số gửi vào Zalo của số này, không mất phí. Đã là thành viên thì vào thẳng Ví quà.') }}</p>
-          <div class="fld"><label for="gb-ud-sdt"><span>{{ t('goi_ban_ud_sdt','Số điện thoại có Zalo') }}</span></label>
+          <p class="gb-phu gb-chuong-dau">{{ t('tv767_ud_dn_mo','Mã 6 số gửi qua Zalo hoặc WhatsApp của số này, không mất phí. Đã là thành viên thì vào thẳng Ví quà.') }}</p>
+          <div class="fld"><label for="gb-ud-sdt"><span>{{ t('tv767_ud_sdt','Số điện thoại') }}</span></label>
             <input id="gb-ud-sdt" inputmode="tel" autocomplete="tel" maxlength="16" v-model="G.ud.sdt" :readonly="G.ud.buoc==='ma'"></div>
           <template v-if="G.ud.buoc==='ma'">
-            <div class="fld"><label for="gb-ud-ma"><span>{{ t('goi_ban_ud_ma','Mã Zalo vừa gửi') }}</span></label>
+            <div class="fld"><label for="gb-ud-ma"><span>{{ t('tv767_ud_ma','Mã 6 số vừa gửi') }}</span></label>
               <input id="gb-ud-ma" inputmode="numeric" autocomplete="one-time-code" maxlength="6" v-model="G.ud.ma"></div>
             <button type="button" class="gb-lien" id="gbUdSuaSo" @click="gb.suaSoUd()">{{ t('goi_ban_ud_sua_so','Sửa số điện thoại') }}</button>
           </template>
@@ -283,7 +283,10 @@ export const MAU_GOI_BAN_NOI = `
       </div>
       <footer class="gb-day gb-day-doc">
         <p class="gb-loi" id="gbUdLoi" role="status" v-if="G.ud.loi">{{ G.ud.loi }}</p>
-        <button v-if="G.ud.buoc==='sdt'" type="button" class="gb-cta" id="gbUdGuiMa" :disabled="G.ud.dangGui" @click="gb.guiMaUd()">{{ G.ud.dangGui ? t('goi_ban_dang_gui','Đang gửi...') : t('goi_ban_ud_gui_ma','Gửi mã qua Zalo') }}</button>
+        <div v-if="G.ud.buoc==='sdt'" class="gb-hai-nut-ma">
+          <button type="button" class="gb-cta" id="gbUdGuiMa" :disabled="G.ud.dangGui" @click="gb.guiMaUd('zalo')">{{ (G.ud.dangGui ? G.ud.kenh : '') === 'zalo' ? t('goi_ban_dang_gui','Đang gửi...') : t('tv767_nut_zalo','Nhận mã qua Zalo') }}</button>
+          <button type="button" class="gb-cta" id="gbUdGuiMaWa" :disabled="G.ud.dangGui" @click="gb.guiMaUd('whatsapp')">{{ (G.ud.dangGui ? G.ud.kenh : '') === 'whatsapp' ? t('goi_ban_dang_gui','Đang gửi...') : t('tv767_nut_wa','Nhận mã qua WhatsApp') }}</button>
+        </div>
         <button v-else-if="G.ud.buoc==='ma'" type="button" class="gb-cta" id="gbUdXacMinh" :disabled="G.ud.dangGui" @click="gb.xacThucUd()">{{ G.ud.dangGui ? t('goi_ban_dang_gui','Đang gửi...') : t('goi_ban_ud_xac_minh','Xác minh') }}</button>
         <button v-else type="button" class="gb-cta" id="gbUdDung" :disabled="!udDungDuoc" @click="gb.dungUd()">{{ G.ud.dangGui ? t('goi_ban_dang_gui','Đang gửi...') : t('goi_ban_ud_dung','Dùng ưu đãi này') }}</button>
       </footer>
@@ -414,7 +417,7 @@ export const GoiTaiBanNoi = {
             : t('goi_ban_ud_chua_tru', 'Chưa trừ: {ly_do}', {ly_do: u.lyDo || t('goi_ban_ud_chua_du', 'chưa đủ điều kiện')})};
       }
       return {co: 0, ten: t('goi_ban_ud_tv', 'Ưu đãi thành viên'), nut: t('goi_ban_ud_chon', 'Chọn'),
-        phu: t('goi_ban_ud_moi', 'Đăng nhập bằng Zalo để dùng mã trong Ví quà')};
+        phu: t('tv767_ud_moi', 'Đăng nhập thành viên để dùng mã trong Ví quà')};
     });
     const udDangNhap = computed(() => G.ud.buoc === 'sdt' || G.ud.buoc === 'ma');
     /* v677 tích điểm: câu và chip theo trạng thái máy chủ báo (tich_diem_ban). */

@@ -585,3 +585,46 @@ function nenDemDanhSach(dt, args) {
   if (S.quyenNen && S.quyenNen.doc && S.quyenNen.doc[dt] === false) return Promise.resolve([]);
   return getList(dt, args);
 }
+
+/* v767 (anh Việt 09/12/2026): khách CHỌN nhận mã qua Zalo hay WhatsApp; máy
+   gửi đúng kênh đã chọn, không tự rơi sang kênh kia. Hai chip cạnh nhau, dùng
+   chung cho Tính tiền (pos) và Hoá đơn hôm nay (dsv). */
+function kenhMaChuan(k) { return k === 'whatsapp' ? 'whatsapp' : 'zalo'; }
+function kenhMaTen(k) { return kenhMaChuan(k) === 'whatsapp' ? 'WhatsApp' : 'Zalo'; }
+function kenhMaKieu(on) {
+  return 'flex:1;min-height:44px;border-radius:22px;padding:0 12px;font-size:13.5px;font-weight:700;' +
+    (on ? 'border:1.5px solid #0b7c93;background:#e0f2f7;color:#0b5566' : 'border:1.5px solid #cbd5e1;background:#fff;color:#475569');
+}
+function kenhMaChu(v, on) { return (on ? '✓ ' : '') + kenhMaTen(v); }
+function kenhMaHtml(nhom, chon) {
+  var k = kenhMaChuan(chon);
+  function chip(v) {
+    var on = k === v;
+    return '<button type="button" class="kenh-ma-chip" data-kenhma="' + nhom + '" data-kenh="' + v + '" aria-pressed="' + on + '" ' +
+      'style="' + kenhMaKieu(on) + '">' + kenhMaChu(v, on) + '</button>';
+  }
+  return '<div style="font-size:13px;color:#475569;margin:0 0 6px">Khách muốn nhận mã qua đâu?</div>' +
+    '<div style="display:flex;gap:8px;margin-bottom:8px">' + chip('zalo') + chip('whatsapp') + '</div>';
+}
+/* Đổi chip tại chỗ, không vẽ lại cả khối: số điểm thu ngân vừa gõ giữ nguyên. */
+function kenhMaGan(nhom, dat) {
+  var ds = document.querySelectorAll('[data-kenhma="' + nhom + '"]');
+  ds.forEach(function (b) {
+    b.onclick = function () {
+      var k = kenhMaChuan(b.getAttribute('data-kenh'));
+      ds.forEach(function (x) {
+        var on = x.getAttribute('data-kenh') === k;
+        x.setAttribute('aria-pressed', on ? 'true' : 'false');
+        x.setAttribute('style', kenhMaKieu(on));
+        x.textContent = kenhMaChu(x.getAttribute('data-kenh'), on);
+      });
+      dat(k);
+    };
+  });
+}
+function kenhMaLoi(kq) {
+  var k = kenhMaTen(kq && kq.kenh);
+  var khac = k === 'Zalo' ? 'WhatsApp' : 'Zalo';
+  return 'Chưa gửi được mã qua ' + k + '. ' + ((kq && kq.chi_tiet) ? kq.chi_tiet + '. ' : '') +
+    'Hỏi khách có dùng ' + k + ' không, hoặc chạm chip ' + khac + ' rồi bấm lại.';
+}

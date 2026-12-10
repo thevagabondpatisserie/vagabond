@@ -81,8 +81,9 @@ def _gui_zns(c, sdt84, ma):
 
 @frappe.whitelist(allow_guest=True)
 @rate_limit(limit=12, seconds=600)
-def gui_ma(sdt=None):
-	"""Sinh ma 6 so, gui qua ZNS. Khong bao gio tra ma ve trinh duyet."""
+def gui_ma(sdt=None, kenh=None):
+	"""Sinh mã 6 số, gửi qua kênh khách chọn (Zalo mặc định, hoặc WhatsApp).
+	Không bao giờ trả mã về trình duyệt."""
 	s = _chuan_sdt(sdt)
 	if not re.match(r"^84\d{9}$", s):
 		return {"ok": 0, "ly_do": "so_dien_thoai_khong_dung"}
@@ -101,15 +102,16 @@ def gui_ma(sdt=None):
 	frappe.db.commit()
 
 	c = cfg()
-	# v653: Zalo trước, Zalo hỏng mới WhatsApp (kenh_khach). Lượt gửi đếm theo
-	# bản ghi Vagabond OTP ở trên nên chung cho cả hai kênh: rơi sang WhatsApp
-	# không mở thêm lượt.
+	# v767: gửi đúng kênh khách chọn, không tự rơi sang kênh kia (kenh_khach).
+	# Lượt gửi đếm theo bản ghi Vagabond OTP ở trên nên chung cho cả hai kênh.
 	from vagabond import kenh_khach
 
-	kenh, loi_z, loi_w = kenh_khach.gui_otp(c, s, ma, lambda: _gui_zns(c, s, ma))
+	chon = kenh_khach.chuan_kenh(kenh)
+	kenh, loi_z, loi_w = kenh_khach.gui_otp(c, s, ma, lambda: _gui_zns(c, s, ma), chon)
 	if kenh == kenh_khach.KHONG:
-		# Không lộ mã lỗi kỹ thuật ra màn khách; lỗi đã ghi Error Log.
-		return {"ok": 0, "ly_do": "khong_gui_duoc"}
+		# Không lộ mã lỗi kỹ thuật ra màn khách; lỗi đã ghi Error Log. Trả kênh
+		# đã thử để màn mời khách thử kênh còn lại.
+		return {"ok": 0, "ly_do": "khong_gui_duoc", "kenh": chon}
 	return {"ok": 1, "song_giay": OTP_SONG_PHUT * 60, "kenh": kenh,
 		"so": kenh_khach.che_so(s) if kenh == kenh_khach.WHATSAPP else ""}
 

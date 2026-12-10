@@ -124,13 +124,14 @@ def _ban_va():
 
 # ------------------------------------------------------------------ mã xác thực
 
-def _gui_ma(zns, so="0903 000 111", da_gui=0):
+def _gui_ma(zns, so="0903 000 111", da_gui=0, kenh=None, graph=None, zns_goi=None):
 	"""Chạy THẬT dang_nhap.gui_ma: ZNS giả trả `zns`, Graph giả ghi lại."""
 	from vagabond import dang_nhap as dn
 
-	g = Graph()
+	g = graph or Graph()
 	loi = []
-	vs = [um.patch.object(dn, "_gui_zns", lambda c, s, ma: zns), um.patch.object(dn, "cfg", lambda: dict(CFG)),
+	zg = zns_goi if zns_goi is not None else []
+	vs = [um.patch.object(dn, "_gui_zns", lambda c, s, ma: zg.append(s) or zns), um.patch.object(dn, "cfg", lambda: dict(CFG)),
 		um.patch.object(fr.db, "count", lambda *a, **k: da_gui, create=True),
 		um.patch.object(fr, "new_doc", lambda dt_: types.SimpleNamespace(insert=lambda **k: None), create=True),
 		um.patch.object(dn, "_bam", lambda x: "bam"),
@@ -138,55 +139,45 @@ def _gui_ma(zns, so="0903 000 111", da_gui=0):
 	for v in vs:
 		v.start()
 	try:
-		r = _chay(g, lambda: dn.gui_ma(so))
+		r = _chay(g, lambda: dn.gui_ma(so, kenh))
 	finally:
 		for v in reversed(vs):
 			v.stop()
 	return r, g, loi
 
 
-@ca("v653 mã xác thực: Zalo gửi được thì KHÔNG gọi WhatsApp; Zalo từ chối thì gửi WhatsApp đúng mẫu, đúng nút Sao chép mã")
+@ca("v767 mã xác thực kênh Zalo (mặc định): Zalo gửi được thì không gọi WhatsApp; Zalo từ chối thì KHÔNG tự gửi WhatsApp, trả kênh đã thử")
 def _otp():
 	r, g, _ = _gui_ma((True, ""))
 	la("Zalo được", (r["ok"], r["kenh"], len(g.goi)), (1, "zalo", 0))
-	r, g, _ = _gui_ma((False, "Số chưa dùng Zalo"))
-	la("rơi sang WhatsApp", (r["ok"], r["kenh"], r["so"]), (1, "whatsapp", "0903 000 111"))
+	r, g, loi = _gui_ma((False, "Số chưa dùng Zalo"))
+	la("Zalo hỏng: không rơi sang WhatsApp", (r, len(g.goi)), ({"ok": 0, "ly_do": "khong_gui_duoc", "kenh": "zalo"}, 0))
+	dung("Error Log ghi kênh khách chọn và lỗi Zalo", any("Zalo" in x and "chưa dùng Zalo" in x for x in loi))
+
+
+@ca("v767 mã xác thực kênh WhatsApp khách chọn: gửi THẲNG WhatsApp đúng mẫu, đúng nút Sao chép mã, KHÔNG gọi Zalo; số Việt Nam vẫn gửi được")
+def _so_vn():
+	zg = []
+	r, g, _ = _gui_ma((True, ""), so="0987654321", kenh="whatsapp", zns_goi=zg)
+	la("gửi WhatsApp, không gọi Zalo", (r["ok"], r["kenh"], r["so"], zg), (1, "whatsapp", "0987 654 321", []))
 	pt, duong, than = g.goi[0]
 	la("đúng đường gửi", (pt, duong), ("POST", "1504016899452995/messages"))
-	la("đúng số, mẫu, ngôn ngữ", (than["to"], than["template"]["name"], than["template"]["language"]["code"]), ("84903000111", "vgb_otp_dang_nhap", "vi"))
+	la("đúng số, mẫu, ngôn ngữ", (than["to"], than["template"]["name"], than["template"]["language"]["code"]), ("84987654321", "vgb_otp_dang_nhap", "vi"))
 	ma = than["template"]["components"][0]["parameters"][0]["text"]
 	dung("mã 6 số", len(ma) == 6 and ma.isdigit())
 	la("nút Sao chép mã mang đúng mã", than["template"]["components"][1], {"type": "button", "sub_type": "url", "index": "0",
 		"parameters": [{"type": "text", "text": ma}]})
 
 
-@ca("v653 số Việt Nam KHÔNG có Zalo vẫn nhận mã qua WhatsApp (không phải chỉ số nước ngoài)")
-def _so_vn():
-	r, g, _ = _gui_ma((False, "-118 user not exist"), so="0987654321")
-	la("số Việt Nam rơi sang WhatsApp", (r["kenh"], g.goi[0][2]["to"]), ("whatsapp", "84987654321"))
-
-
-@ca("v653 cả hai hỏng: khách nhận câu dễ hiểu, không lộ lỗi kỹ thuật; kỹ thuật đọc Error Log")
+@ca("v767 kênh WhatsApp hỏng: khách nhận câu dễ hiểu kèm kênh đã thử, KHÔNG tự gửi Zalo; kỹ thuật đọc Error Log")
 def _ca_hai_hong():
-	from vagabond import dang_nhap as dn
-
+	zg = []
 	g = Graph(tra=(400, {"error": {"message": "(#131030) Recipient phone number not in allowed list"}}))
-	loi = []
-	vs = [um.patch.object(dn, "_gui_zns", lambda c, s, ma: (False, "-124 token hết hạn")), um.patch.object(dn, "cfg", lambda: dict(CFG)),
-		um.patch.object(fr.db, "count", lambda *a, **k: 0, create=True),
-		um.patch.object(fr, "new_doc", lambda dt_: types.SimpleNamespace(insert=lambda **k: None), create=True),
-		um.patch.object(dn, "_bam", lambda x: "bam"),
-		um.patch.object(fr, "log_error", lambda *a, **k: loi.append(str(k.get("message") or ""))),
-		um.patch.object(wa.json, "dumps", json.dumps)]
-	for v in vs:
-		v.start()
-	try:
-		r = _chay(g, lambda: dn.gui_ma("0903000111"))
-	finally:
-		for v in reversed(vs):
-			v.stop()
-	la("trả lý do chung, không kèm lỗi kỹ thuật", r, {"ok": 0, "ly_do": "khong_gui_duoc"})
-	dung("Error Log ghi lỗi cả hai kênh", any("token hết hạn" in x and "131030" in x for x in loi))
+	with um.patch.object(wa.json, "dumps", json.dumps):
+		r, g, loi = _gui_ma((True, ""), kenh="whatsapp", graph=g, zns_goi=zg)
+	la("trả lý do chung kèm kênh, không kèm lỗi kỹ thuật", r, {"ok": 0, "ly_do": "khong_gui_duoc", "kenh": "whatsapp"})
+	la("không tự gửi Zalo", zg, [])
+	dung("Error Log ghi lỗi WhatsApp", any("131030" in str(x) for x in loi))
 	js = io.open(os.path.join(GOC, "public", "web_order", "thanh-vien.js"), encoding="utf-8").read()
 	dung("trang thành viên có câu cho khong_gui_duoc", "khong_gui_duoc" in js)
 

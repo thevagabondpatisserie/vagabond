@@ -236,10 +236,32 @@ def sdt_phien():
 		return ""
 
 
-def otp_mo():
+def kenh_ma():
+	"""v767: kênh gửi mã đang mở, CÙNG nguồn với trang Thành viên
+	(kenh_khach.kenh_mo): {"zalo": 0/1, "whatsapp": 0/1}."""
+	from vagabond import kenh_khach
 	from vagabond.lib import cfg
 
-	return bool((cfg().get("zns_template_otp") or "").strip())
+	return kenh_khach.kenh_mo(cfg())
+
+
+def kenh_ma_web():
+	"""v767: kênh gửi mã cho thẻ Thành viên trên trang đặt bánh (ẩn nút kênh
+	chưa khai). Đọc lỗi thì để trống: trang hiện cả hai nút như cũ."""
+	import frappe
+
+	try:
+		return kenh_ma()
+	except Exception:
+		frappe.log_error(title="Vagabond: đọc kênh gửi mã cho trang đặt bánh", message=frappe.get_traceback())
+		return {}
+
+
+def otp_mo():
+	"""Mở xác thực đơn đầu khi CÓ ÍT NHẤT một kênh gửi mã (Codex #703: chỉ
+	khai WhatsApp vẫn phải mở)."""
+	mo = kenh_ma()
+	return bool(mo.get("zalo") or mo.get("whatsapp"))
 
 
 def doc_o():

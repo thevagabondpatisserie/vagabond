@@ -46,7 +46,7 @@ function thieu(them) {
     dung('không lộ số đầy đủ', chuOf(t.tim('qua-ho-so')).indexOf('0931224334') < 0);
     bang('nút Đổi số', chuOf(t.tim('nut-doi-so')), 'Đổi số');
     var buoc = t.tim('qua-ho-so').querySelector('.buoc').querySelectorAll('i');
-    bang('ba bước có chữ', buoc.map(function (i) { return chuOf(i); }), ['Số điện thoại', 'Mã Zalo', 'Hồ sơ']);
+    bang('ba bước có chữ', buoc.map(function (i) { return chuOf(i); }), ['Số điện thoại', 'Mã xác thực', 'Hồ sơ']);
   });
 
   await ca('năm sinh giấu sau một dòng; bấm Thêm năm sinh thì hiện ô và gửi đúng năm', async function () {
@@ -87,11 +87,14 @@ function thieu(them) {
     dung('ô số trống, ô mã ẩn', t.tim('sdt').value === '' && K.an(t.tim('xac-thuc')));
     bang('bước 2 chưa sáng', t.tim('buoc-2').className, '');
     dung('vẫn nền sáng', sang(t));
-    dung('câu hướng dẫn', chuOf(t.tim('trang-thai')).indexOf('Nhập số điện thoại có Zalo') >= 0);
+    dung('câu hướng dẫn', chuOf(t.tim('trang-thai')).indexOf('Nhập số điện thoại để nhận quà') >= 0);
     t.tim('sdt').value = '0909 123 412';
     await t.tim('gui-ma').onsubmit({ preventDefault: function () {} });
-    bang('gửi mã số mới', t.cac('gui_ma').map(function (x) { return x.a; }), [{ sdt: '0931 224 334' }, { sdt: '0909 123 412' }]);
+    bang('gửi mã số mới', t.cac('gui_ma').map(function (x) { return x.a; }), [{ sdt: '0931 224 334', kenh: 'zalo' }, { sdt: '0909 123 412', kenh: 'zalo' }]);
     bang('bước 2 sáng lên', t.tim('buoc-2').className, 'on');
+    /* v767: bấm nút Nhận mã qua WhatsApp thì gửi đúng kênh WhatsApp. */
+    await t.tim('gui-ma').onsubmit({ preventDefault: function () {}, submitter: { dataset: { kenh: 'whatsapp' } } });
+    bang('nút WhatsApp gửi kênh WhatsApp', t.cac('gui_ma')[2].a, { sdt: '0909 123 412', kenh: 'whatsapp' });
   });
 
   await ca('trang thành viên thường (không quét QR) giữ nền đen, hồ sơ không có dải Đổi số, ô năm hiện sẵn', async function () {

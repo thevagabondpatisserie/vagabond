@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v767
+- Khách chọn nhận mã qua Zalo hoặc WhatsApp
+- Chỉ khách nhận quà chào mừng và dùng mã thành viên
+- Ưu đãi đơn đầu tiên trên web: bật, tắt, mức giảm, mã Zalo
+
 ## v766
 - Chat tư vấn khách: gửi món dạng thẻ có ảnh
 

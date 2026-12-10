@@ -119,3 +119,7 @@
 .si-hoi{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:26px;font-family:var(--sans);font-size:15px;color:var(--fog)}
 .si-zalo{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 6px;border:1px solid rgba(79,219,242,.5);border-radius:22px;background:rgba(79,219,242,.06);color:var(--cyan)}
 .si-zalo img{width:30px;height:30px;border-radius:8px}
+
+/* v767: hai nút nhận mã cạnh nhau (Zalo, WhatsApp), khách chọn một. */
+.si-hai-nut-ma{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px;margin-top:16px}
+.si-hai-nut-ma .si-btn{margin-top:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 8px;line-height:1.25;letter-spacing:0;text-transform:none;font-size:15px}

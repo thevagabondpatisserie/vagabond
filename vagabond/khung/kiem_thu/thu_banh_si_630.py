@@ -566,7 +566,8 @@ def _quyen_that():
 
 def _otp_than():
 	gui, cookie = [], []
-	dn = types.SimpleNamespace(gui_ma=lambda s: gui.append(s) or {"ok": 1, "song_giay": 300},
+	# v767: dang_nhap.gui_ma nhận thêm kênh khách chọn.
+	dn = types.SimpleNamespace(gui_ma=lambda s, k=None: gui.append(s) or {"ok": 1, "song_giay": 300},
 		xac_thuc=lambda s, m: {"ok": 1, "token": "tok"} if m == "123456" else {"ok": 0, "ly_do": "ma_khong_dung"},
 		PHIEN_SONG_NGAY=30)
 	from vagabond import lib

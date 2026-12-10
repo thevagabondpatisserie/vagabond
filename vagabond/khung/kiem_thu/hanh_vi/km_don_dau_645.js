@@ -99,12 +99,12 @@ function luuCuoi(g) { var ds = g.__goi.filter(function (x) { return x.m === 'vag
     var the = than(g).querySelector('#kmDonDau');
     dung('có thẻ', !!the);
     var t = chu(the);
-    dung('tóm tắt: ' + t, t.indexOf('Giảm 50.000 đ cho đơn bánh từ 300.000 đ') >= 0 && t.indexOf('mã Zalo') >= 0 && t.indexOf('bước thanh toán và trang Ưu đãi') >= 0);
+    dung('tóm tắt: ' + t, t.indexOf('Giảm 50.000 đ cho đơn bánh từ 300.000 đ') >= 0 && t.indexOf('mã 6 số') >= 0 && t.indexOf('bước thanh toán và trang Ưu đãi') >= 0);
     bang('công tắc', the.querySelector('[data-kmddbat]').getAttribute('aria-checked'), 'true');
     dung('nút chỉnh cao 44', /min-height:44px/.test(the.querySelector('#kmDdMo').getAttribute('style')));
     dung('không cảnh báo khi đã có mẫu tin', !than(g).querySelector('#kmDdCanhBao'));
     var g2 = await moMan({ otp_mo: 0 });
-    dung('cảnh báo chưa cài mẫu tin', chu(than(g2).querySelector('#kmDdCanhBao')).indexOf('Chưa cài mẫu tin gửi mã Zalo') >= 0);
+    dung('cảnh báo chưa cài mẫu tin', chu(than(g2).querySelector('#kmDdCanhBao')).indexOf('Chưa cài kênh gửi mã (Zalo hoặc WhatsApp)') >= 0);
   });
 
   await ca('bấm công tắc: lưu bat 0, giữ nguyên các ô khác; màn vẽ lại ghi Đang tắt, công tắc tắt', async function () {
@@ -121,7 +121,7 @@ function luuCuoi(g) { var ds = g.__goi.filter(function (x) { return x.m === 'vag
     await bamMan(g, '#kmDdMo');
     var sh = tam(g);
     dung('tấm mở', chu(sh).indexOf('XÁC THỰC SỐ ĐIỆN THOẠI') >= 0 && chu(sh).indexOf('CHỖ HIỂN THỊ TRÊN WEB') >= 0);
-    dung('đang bắt mã: thẻ thanh toán ghi luôn hiện', chu(sh.querySelector('[data-dd="hien_thanh_toan"]')).indexOf('Luôn hiện khi bắt mã Zalo') >= 0);
+    dung('đang bắt mã: thẻ thanh toán ghi luôn hiện', chu(sh.querySelector('[data-dd="hien_thanh_toan"]')).indexOf('Luôn hiện khi bắt mã xác thực') >= 0);
     sh.querySelector('#kmDdGiam').value = '40.000';
     sh.querySelector('#kmDdToi').value = '250.000';
     await bamTam(g, '[data-dd="otp0"]');
@@ -132,7 +132,7 @@ function luuCuoi(g) { var ds = g.__goi.filter(function (x) { return x.m === 'vag
     await bamTam(g, '#kmDdLuu');
     bang('gửi máy chủ', luuCuoi(g), { bat: 1, giam: '40.000', toi_thieu: '250.000', can_otp: 0, hien_thanh_toan: 0, hien_uu_dai: 1 });
     var t = chu(than(g).querySelector('#kmDonDau'));
-    dung('màn đổi theo: ' + t, t.indexOf('Giảm 40.000 đ cho đơn bánh từ 250.000 đ') >= 0 && t.indexOf('không cần mã Zalo') >= 0 && t.indexOf('hiện ở trang Ưu đãi') >= 0);
+    dung('màn đổi theo: ' + t, t.indexOf('Giảm 40.000 đ cho đơn bánh từ 250.000 đ') >= 0 && t.indexOf('không cần mã xác thực') >= 0 && t.indexOf('hiện ở trang Ưu đãi') >= 0);
   });
 
   await ca('đang bắt mã Zalo: bấm Bước thanh toán không tắt được và báo vì sao; chọn lại Bắt mã thì thẻ thanh toán tự bật lại', async function () {

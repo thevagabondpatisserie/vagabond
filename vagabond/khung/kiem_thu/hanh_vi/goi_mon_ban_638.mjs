@@ -896,14 +896,16 @@ await ca('v643 ưu đãi tại bàn (mẫu anh Việt duyệt 07/11/2026, "Máy 
   /* v677 (anh Việt duyệt 20/11/2026): chưa đăng nhập thì thẻ The Vagabond Club mời
      đăng nhập Zalo, cùng một cửa cho tích điểm và ưu đãi. */
   const club = chu(theoId(goc, 'gbClub'));
-  dung('thẻ Club mời đăng nhập: ' + club, o === 'Đăng nhập Zalo' && club.includes('Tích điểm cho hoá đơn này') && club.includes('Đăng nhập bằng mã Zalo'));
+  dung('thẻ Club mời đăng nhập: ' + club, o === 'Đăng nhập thành viên' && club.includes('Tích điểm cho hoá đơn này') && club.includes('Đăng nhập bằng mã Zalo hoặc WhatsApp'));
   await bam(theoId(goc, 'gbUdO'));
   dung('màn ưu đãi mở, Đơn của bàn đóng', String(theoId(goc, 'gbUd').props.class).includes('open') && !String(theoId(goc, 'gbDonBan').props.class).includes('open'));
   dung('bước số điện thoại', theoId(goc, 'gb-ud-sdt') && theoId(goc, 'gbUdGuiMa') && !theoId(goc, 'gb-ud-ma'));
+  /* v767: nút Nhận mã qua WhatsApp đứng cạnh nút Zalo. */
+  la('hai nút nhận mã', [chu(theoId(goc, 'gbUdGuiMa')), chu(theoId(goc, 'gbUdGuiMaWa'))], ['Nhận mã qua Zalo', 'Nhận mã qua WhatsApp']);
   go(theoId(goc, 'gb-ud-sdt'), '0909 123 412');
   await cho();
   await bam(theoId(goc, 'gbUdGuiMa'));
-  la('gửi mã qua cửa Thành viên, số chỉ còn chữ số', vet.filter(x => x[1] === 'vagabond.thanh_vien.gui_ma').map(x => [x[0], x[2]]), [['POST', {sdt: '0909123412'}]]);
+  la('gửi mã qua cửa Thành viên, số chỉ còn chữ số, kênh Zalo khách bấm', vet.filter(x => x[1] === 'vagabond.thanh_vien.gui_ma').map(x => [x[0], x[2]]), [['POST', {sdt: '0909123412', kenh: 'zalo'}]]);
   dung('bước nhập mã, có Sửa số', theoId(goc, 'gb-ud-ma') && theoId(goc, 'gbUdXacMinh') && theoId(goc, 'gbUdSuaSo'));
   dung('báo đã gửi', chu(theoId(goc, 'gbUdBao')).includes('Đã gửi mã qua Zalo'));
   go(theoId(goc, 'gb-ud-ma'), '482910');

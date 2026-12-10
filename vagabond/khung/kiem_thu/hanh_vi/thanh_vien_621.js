@@ -185,7 +185,7 @@ function hoSoDu(them) {
     bang('giá trị quà từ máy chủ', chuOf(t.tim('qua-gia')), '20.000đ');
     t.tim('sdt').value = '0909 123 412';
     await t.tim('gui-ma').onsubmit({ preventDefault: function () {} });
-    bang('gửi mã đúng số', t.cac('gui_ma')[0].a, { sdt: '0909 123 412' });
+    bang('gửi mã đúng số', t.cac('gui_ma')[0].a, { sdt: '0909 123 412', kenh: 'zalo' });
     dung('hiện ô mã', !K.an(t.tim('xac-thuc')));
     var o = t.tim('ma'); o.value = '48 2a913'; o.oninput(); await K.nghi(4);
     bang('đủ 6 số tự xác thực, bỏ ký tự lạ', t.cac('xac_thuc').map(function (x) { return x.a; }), [{ sdt: '0909 123 412', ma: '482913' }]);

@@ -228,7 +228,13 @@ def _sinh_ma():
 	return "".join(secrets.choice("0123456789") for _ in range(6))
 
 
-def _gui_zns(so84, ma, ten_khach, so_diem, so_tien):
+def _kenh(k):
+	from vagabond import kenh_khach
+
+	return kenh_khach.chuan_kenh(k)
+
+
+def _gui_zns(so84, ma, ten_khach, so_diem, so_tien, kenh=None):
 	"""Gui tin xac nhan. Tra (thanh_cong, loi, la_gia_lap).
 
 	Che gia lap: anh Viet dang lam viec voi Zalo de duyet mau tin. Trong
@@ -262,7 +268,8 @@ def _gui_zns(so84, ma, ten_khach, so_diem, so_tien):
 	# so tu may khach), nen khong ai be duoc con so; nhung lop "khach tu
 	# doc thay" thi mat. Muon co lai thi phai dang ky mot mau ZNS moi co
 	# du cac tham so ten_khach, so_diem, so_tien, roi sua lai dict nay.
-	# v653: Zalo trước, Zalo hỏng mới gửi WhatsApp (kenh_khach, một nguồn).
+	# v767: gửi đúng kênh thu ngân chọn theo lời khách (Zalo hoặc WhatsApp),
+	# không tự rơi sang kênh kia (kenh_khach, một nguồn).
 	from vagabond import kenh_khach
 
 	cf = cfg()
@@ -272,7 +279,7 @@ def _gui_zns(so84, ma, ten_khach, so_diem, so_tien):
 		c["mau_zns"],
 		{"otp": ma},
 		dau_vet="vgb-diem-%s" % so84,
-	))
+	), kenh)
 	return kenh != kenh_khach.KHONG, (loi_w or loi_z) if kenh == kenh_khach.KHONG else "", False
 
 
@@ -389,7 +396,7 @@ def _dang_bi_khoa(khach):
 
 @frappe.whitelist()
 @rate_limit(limit=30, seconds=600)
-def xin_ma(si_name=None, so_diem=None):
+def xin_ma(si_name=None, so_diem=None, kenh=None):
 	"""Sinh ma va gui ZNS toi so cua khach. KHONG tru diem o buoc nay.
 
 	So diem duyet duoc ghi thang vao ban ghi OTP. Pha xac nhan doc tu do
@@ -454,9 +461,9 @@ def xin_ma(si_name=None, so_diem=None):
 
 	ten = frappe.db.get_value("Customer", khach, "customer_name") or khach
 	tien = tien_tu_diem(duyet, c["quy_doi"])
-	xong, loi_gui, gia_lap = _gui_zns(so84, ma, ten, duyet, tien)
+	xong, loi_gui, gia_lap = _gui_zns(so84, ma, ten, duyet, tien, kenh)
 	if not xong:
-		return {"ok": 0, "ly_do": "khong_gui_duoc", "chi_tiet": loi_gui}
+		return {"ok": 0, "ly_do": "khong_gui_duoc", "chi_tiet": loi_gui, "kenh": _kenh(kenh)}
 
 	return {
 		"ok": 1,
@@ -468,6 +475,7 @@ def xin_ma(si_name=None, so_diem=None):
 		"duoi_so": so84[-4:],
 		"song_giay": c["otp_giay"],
 		"gia_lap": 1 if gia_lap else 0,
+		"kenh": _kenh(kenh),
 	}
 
 
@@ -931,7 +939,7 @@ def _ve_con_dung_duoc(ve, khach=None):
 @rate_limit(limit=30, seconds=600)
 def xin_ma_quay(khach=None, so_diem=None, items=None, giam_gia=0, phi_ship=0,
                 ctkm_ap=None, ma_voucher="", combo_ap=None, quay="", nguon="",
-                sdt="", ngay=None):
+                sdt="", ngay=None, kenh=None):
 	"""Pha 1 cua luong quay: duyet so diem va gui ZNS. CHUA tru diem."""
 	import json as _json
 
@@ -1000,9 +1008,9 @@ def xin_ma_quay(khach=None, so_diem=None, items=None, giam_gia=0, phi_ship=0,
 
 	ten = frappe.db.get_value("Customer", khach, "customer_name") or khach
 	tien = tien_tu_diem(duyet, c["quy_doi"])
-	xong, loi_gui, gia_lap = _gui_zns(so84, ma, ten, duyet, tien)
+	xong, loi_gui, gia_lap = _gui_zns(so84, ma, ten, duyet, tien, kenh)
 	if not xong:
-		return {"ok": 0, "ly_do": "khong_gui_duoc", "chi_tiet": loi_gui}
+		return {"ok": 0, "ly_do": "khong_gui_duoc", "chi_tiet": loi_gui, "kenh": _kenh(kenh)}
 
 	return {
 		"ok": 1,
@@ -1013,6 +1021,7 @@ def xin_ma_quay(khach=None, so_diem=None, items=None, giam_gia=0, phi_ship=0,
 		"duoi_so": so84[-4:],
 		"song_giay": c["otp_giay"],
 		"gia_lap": 1 if gia_lap else 0,
+		"kenh": _kenh(kenh),
 	}
 
 

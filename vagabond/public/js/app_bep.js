@@ -4488,6 +4488,49 @@ function nenDemDanhSach(dt, args) {
   if (S.quyenNen && S.quyenNen.doc && S.quyenNen.doc[dt] === false) return Promise.resolve([]);
   return getList(dt, args);
 }
+
+/* v767 (anh Việt 09/12/2026): khách CHỌN nhận mã qua Zalo hay WhatsApp; máy
+   gửi đúng kênh đã chọn, không tự rơi sang kênh kia. Hai chip cạnh nhau, dùng
+   chung cho Tính tiền (pos) và Hoá đơn hôm nay (dsv). */
+function kenhMaChuan(k) { return k === 'whatsapp' ? 'whatsapp' : 'zalo'; }
+function kenhMaTen(k) { return kenhMaChuan(k) === 'whatsapp' ? 'WhatsApp' : 'Zalo'; }
+function kenhMaKieu(on) {
+  return 'flex:1;min-height:44px;border-radius:22px;padding:0 12px;font-size:13.5px;font-weight:700;' +
+    (on ? 'border:1.5px solid #0b7c93;background:#e0f2f7;color:#0b5566' : 'border:1.5px solid #cbd5e1;background:#fff;color:#475569');
+}
+function kenhMaChu(v, on) { return (on ? '✓ ' : '') + kenhMaTen(v); }
+function kenhMaHtml(nhom, chon) {
+  var k = kenhMaChuan(chon);
+  function chip(v) {
+    var on = k === v;
+    return '<button type="button" class="kenh-ma-chip" data-kenhma="' + nhom + '" data-kenh="' + v + '" aria-pressed="' + on + '" ' +
+      'style="' + kenhMaKieu(on) + '">' + kenhMaChu(v, on) + '</button>';
+  }
+  return '<div style="font-size:13px;color:#475569;margin:0 0 6px">Khách muốn nhận mã qua đâu?</div>' +
+    '<div style="display:flex;gap:8px;margin-bottom:8px">' + chip('zalo') + chip('whatsapp') + '</div>';
+}
+/* Đổi chip tại chỗ, không vẽ lại cả khối: số điểm thu ngân vừa gõ giữ nguyên. */
+function kenhMaGan(nhom, dat) {
+  var ds = document.querySelectorAll('[data-kenhma="' + nhom + '"]');
+  ds.forEach(function (b) {
+    b.onclick = function () {
+      var k = kenhMaChuan(b.getAttribute('data-kenh'));
+      ds.forEach(function (x) {
+        var on = x.getAttribute('data-kenh') === k;
+        x.setAttribute('aria-pressed', on ? 'true' : 'false');
+        x.setAttribute('style', kenhMaKieu(on));
+        x.textContent = kenhMaChu(x.getAttribute('data-kenh'), on);
+      });
+      dat(k);
+    };
+  });
+}
+function kenhMaLoi(kq) {
+  var k = kenhMaTen(kq && kq.kenh);
+  var khac = k === 'Zalo' ? 'WhatsApp' : 'Zalo';
+  return 'Chưa gửi được mã qua ' + k + '. ' + ((kq && kq.chi_tiet) ? kq.chi_tiet + '. ' : '') +
+    'Hỏi khách có dùng ' + k + ' không, hoặc chạm chip ' + khac + ' rồi bấm lại.';
+}
 /* ---------- 5. Home ----------
 
    PR B (vòng 2 kiểm giao diện, 22/11/2026): bấm Trang chủ từ màn nào cũng
@@ -16486,6 +16529,7 @@ async function scrDsView(name, can) {
      nhận cố ý không đọc số điểm từ nó. */
   var dsvTru = null;
   var dsvPhien = null;
+  var dsvKenh = 'zalo'; /* v767: kênh khách chọn nhận mã (kenhMaHtml). */
   var dsvDongHo = null;
 
   function dsvVeTruDiem() {
@@ -16510,6 +16554,7 @@ async function scrDsView(name, can) {
         'border:1.5px solid #e2e8f0">' +
         '<div style="font-size:12px;color:#475569;margin-bottom:7px">Khách trả bằng điểm? ' +
         'Đơn này dùng được tối đa <b>' + money(dsvTru.toi_da) + '</b> điểm.</div>' +
+        kenhMaHtml('dsv', dsvKenh) +
         '<div style="display:flex;gap:7px">' +
         '<input id="dsvDiemNhap" type="number" inputmode="numeric" min="1" max="' + dsvTru.toi_da + '" ' +
         'placeholder="Số điểm muốn dùng" style="flex:1;min-width:0;border:1.5px solid #cbd5e1;' +
@@ -16521,9 +16566,9 @@ async function scrDsView(name, can) {
     return '<div style="margin-top:9px;padding:10px 11px;border-radius:9px;background:#fffbeb;' +
       'border:1.5px solid #fde68a">' +
       '<div style="font-size:12px;color:#78350f;margin-bottom:7px">' +
-      'Đã gửi mã tới số đuôi <b>' + h(dsvPhien.duoi_so) + '</b> của khách. Dùng <b>' +
+      'Đã gửi mã qua ' + kenhMaTen(dsvPhien.kenh) + ' tới số đuôi <b>' + h(dsvPhien.duoi_so) + '</b> của khách. Dùng <b>' +
       money(dsvPhien.so_diem) + '</b> điểm, giảm <b>' + money(dsvPhien.so_tien) + ' đ</b>.' +
-      (dsvPhien.gia_lap ? ' <span style="color:#b45309">(chạy thử, chưa gửi Zalo thật)</span>' : '') +
+      (dsvPhien.gia_lap ? ' <span style="color:#b45309">(chạy thử, chưa gửi tin thật)</span>' : '') +
       '</div>' +
       '<div style="display:flex;gap:7px;align-items:center">' +
       '<input id="dsvMaNhap" type="tel" inputmode="numeric" maxlength="6" placeholder="Mã 6 số" ' +
@@ -16538,6 +16583,7 @@ async function scrDsView(name, can) {
   }
 
   function dsvGanTruDiem() {
+    kenhMaGan('dsv', function (k) { dsvKenh = k; });
     var oNhap = document.getElementById('dsvDiemNhap');
     if (oNhap) {
       /* Quy ra tiền ngay khi gõ: thu ngân đọc cho khách nghe số tiền chứ
@@ -16559,10 +16605,10 @@ async function scrDsView(name, can) {
         if (n <= 0) { toast('Nhập số điểm muốn dùng đã.'); oNhap.focus(); return; }
         busy(true);
         try {
-          var kq = await api('vagabond.diem_otp.xin_ma', { si_name: d.name, so_diem: n });
+          var kq = await api('vagabond.diem_otp.xin_ma', { si_name: d.name, so_diem: n, kenh: kenhMaChuan(dsvKenh) });
           busy(false);
-          if (!kq || !kq.ok) { toast('Chưa gửi được mã cho khách. ' + ((kq && kq.chi_tiet) || ''), 4000); return; }
-          dsvPhien = { duoi_so: kq.duoi_so, so_diem: kq.so_diem, so_tien: kq.so_tien,
+          if (!kq || !kq.ok) { toast(kenhMaLoi(kq || {kenh: dsvKenh}), 6000); return; }
+          dsvPhien = { duoi_so: kq.duoi_so, so_diem: kq.so_diem, so_tien: kq.so_tien, kenh: kq.kenh,
                        gia_lap: kq.gia_lap, het_luc: Date.now() + kq.song_giay * 1000 };
           veKhachNo();
         } catch (e) { busy(false); }
@@ -28568,7 +28614,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '766';
+var APPVER = '767';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -30520,12 +30566,12 @@ function kmCongTac(attr, bat, nhan) {
 function kmDonDauTom(c) {
   var cho = KM_DD_CHO.filter(function (x) { return +c[x.k]; }).map(function (x) { return x.k === 'hien_thanh_toan' ? 'bước thanh toán' : 'trang Ưu đãi'; });
   return 'Giảm ' + kmTien(c.giam) + ' cho đơn bánh từ ' + kmTien(c.toi_thieu) + ' · ' +
-    (+c.can_otp ? 'khách xác thực số bằng mã Zalo' : 'không cần mã Zalo') + ' · ' +
+    (+c.can_otp ? 'khách xác thực số bằng mã 6 số' : 'không cần mã xác thực') + ' · ' +
     (cho.length ? 'hiện ở ' + cho.join(' và ') : 'không hiện thẻ nào, chỉ tự trừ tiền');
 }
 /* THUẦN: câu cảnh báo khi bật mà khách chưa thể nhận được ưu đãi. */
 function kmDonDauCanhBao(c, otpMo) {
-  if (+c.bat && +c.can_otp && !otpMo) return 'Chưa cài mẫu tin gửi mã Zalo nên khách chưa xác thực được, ưu đãi chưa áp cho ai. Chọn "Không cần mã Zalo" hoặc nhờ kỹ thuật cài mẫu tin.';
+  if (+c.bat && +c.can_otp && !otpMo) return 'Chưa cài kênh gửi mã (Zalo hoặc WhatsApp) nên khách chưa xác thực được, ưu đãi chưa áp cho ai. Chọn "Không cần mã xác thực" hoặc nhờ kỹ thuật cài kênh gửi mã.';
   return '';
 }
 function kmHtmlDonDau(dd) {
@@ -30677,12 +30723,12 @@ function kmSheetDonDau() {
       '<label style="flex:1;min-width:0;font-size:13px;color:#6b7280">Tiền bánh từ (đ)<input id="kmDdToi" class="tin" inputmode="numeric" value="' + h(kmSoGo(sua.toi_thieu)) + '" style="margin:4px 0 0;width:100%;box-sizing:border-box"></label></div>' +
       '<div style="font-size:13px;color:#6b7280;margin-top:4px;line-height:1.45">Mỗi số điện thoại được một lần, tính khi số đó chưa từng có đơn web (đơn đã huỷ không tính). Không cộng chung với mã ưu đãi khác: máy giữ mức giảm lớn hơn.</div>' +
       nhan('XÁC THỰC SỐ ĐIỆN THOẠI') +
-      lua('data-dd="otp1"', +sua.can_otp, 'Bắt nhập mã Zalo (OTP)', 'Khách bấm Gửi mã, nhập 6 số Zalo gửi tới đúng số đó mới được giảm. Chặn người gõ số lạ để lấy ưu đãi.') +
-      lua('data-dd="otp0"', !+sua.can_otp, 'Không cần mã Zalo', 'Số khách gõ chưa có đơn web là được giảm ngay. Nhanh hơn cho khách, nhưng ai gõ số mới cũng lấy được một lần.') +
+      lua('data-dd="otp1"', +sua.can_otp, 'Bắt nhập mã xác thực (OTP)', 'Khách chọn nhận mã qua Zalo hoặc WhatsApp, nhập 6 số gửi tới đúng số đó mới được giảm. Chặn người gõ số lạ để lấy ưu đãi.') +
+      lua('data-dd="otp0"', !+sua.can_otp, 'Không cần mã xác thực', 'Số khách gõ chưa có đơn web là được giảm ngay. Nhanh hơn cho khách, nhưng ai gõ số mới cũng lấy được một lần.') +
       nhan('CHỖ HIỂN THỊ TRÊN WEB') +
       KM_DD_CHO.map(function (x) {
         var khoa = x.k === 'hien_thanh_toan' && +sua.can_otp;
-        return lua('data-dd="' + x.k + '"', !!+sua[x.k], x.nhan, khoa ? 'Luôn hiện khi bắt mã Zalo, vì khách xác thực ngay trong thẻ này.' : x.giai);
+        return lua('data-dd="' + x.k + '"', !!+sua[x.k], x.nhan, khoa ? 'Luôn hiện khi bắt mã xác thực, vì khách xác thực ngay trong thẻ này.' : x.giai);
       }).join('') +
       (cb ? '<div style="margin-top:6px;font-size:13px;line-height:1.5;color:#9a3412;background:#fff7ed;border-radius:9px;padding:9px 11px">' + h(cb) + '</div>' : '') +
       '</div><div style="position:sticky;bottom:0;background:#fff;border-top:1px solid #eef0f4;padding:11px 14px calc(env(safe-area-inset-bottom,0px) + 11px);display:flex;gap:8px">' +
@@ -30696,7 +30742,7 @@ function kmSheetDonDau() {
         if (k === 'bat') sua.bat = +sua.bat ? 0 : 1;
         else if (k === 'otp1') { sua.can_otp = 1; sua.hien_thanh_toan = 1; }
         else if (k === 'otp0') sua.can_otp = 0;
-        else if (k === 'hien_thanh_toan' && +sua.can_otp) return toast('Đang bắt mã Zalo nên thẻ ở bước thanh toán luôn hiện.');
+        else if (k === 'hien_thanh_toan' && +sua.can_otp) return toast('Đang bắt mã xác thực nên thẻ ở bước thanh toán luôn hiện.');
         else sua[k] = +sua[k] ? 0 : 1;
         ve();
       };
@@ -31964,7 +32010,7 @@ function posVeTruDiem() {
   }
   if (posDon.diemPhien) {
     return '<div style="margin-top:10px;background:#fffbeb;border:1.5px solid #fde68a;border-radius:10px;padding:10px 12px">' +
-      '<div style="font-size:13px;color:#92400e"><b>Đã gửi mã tới số ****' + h(posDon.diemPhien.duoi_so || '') + '</b>' +
+      '<div style="font-size:13px;color:#92400e"><b>Đã gửi mã qua ' + kenhMaTen(posDon.diemPhien.kenh) + ' tới số ****' + h(posDon.diemPhien.duoi_so || '') + '</b>' +
       (posDon.diemPhien.gia_lap ? ' <span style="color:#b45309">(chế độ giả lập, mã nằm trong Error Log)</span>' : '') +
       '<div style="font-size:12px;margin-top:2px">Trừ ' + money(posDon.diemPhien.so_diem) + ' điểm, giảm ' +
       money(posDon.diemPhien.so_tien) + ' đ. Nhờ khách đọc mã 6 số. <span id="posDiemDem"></span></div></div>' +
@@ -31990,6 +32036,7 @@ function posVeTruDiem() {
       ? ' vì khách chỉ còn ngần ấy điểm (trần theo bill là ' + money(tt.tran_theo_bill) + ' điểm).'
       : ', bằng ' + money(tt.tran_pt) + '% giá trị bill.') +
     ' 1 điểm = ' + money(tt.quy_doi) + ' đ.</div>' +
+    kenhMaHtml('pos', posDon.diemKenh) +
     '<div style="display:flex;gap:8px">' +
     '<input class="tin" id="posDiemNhap" placeholder="Số điểm khách muốn dùng" inputmode="numeric" value="' +
     h(posDon.diemNhap || '') + '" style="flex:1;margin:0">' +
@@ -32017,6 +32064,7 @@ function posGanTruDiem(goiLai) {
     goiLai();
   };
 
+  kenhMaGan('pos', function (k) { posDon.diemKenh = k; });
   var nXin = document.getElementById('posDiemXin');
   if (nXin) nXin.onclick = async function () {
     var so = parseInt(String(posDon.diemNhap || '').replace(/[^0-9]/g, ''), 10) || 0;
@@ -32039,10 +32087,11 @@ function posGanTruDiem(goiLai) {
         quay: (posQuay && posQuay.ma) || '',
         nguon: posNguonThuc(),
         sdt: posDon.sdt || '',
-        ngay: today()
+        ngay: today(),
+        kenh: kenhMaChuan(posDon.diemKenh)
       });
       busy(false);
-      if (!kq || !kq.ok) return toast('Không gửi được mã cho khách: ' + ((kq && kq.chi_tiet) || 'Vui lòng thử lại'), 5000);
+      if (!kq || !kq.ok) return toast(kenhMaLoi(kq || {kenh: posDon.diemKenh}), 6000);
       posDon.diemPhien = kq;
       posDon.diemHan = Date.now() + (kq.song_giay || 180) * 1000;
       goiLai();
@@ -72799,7 +72848,7 @@ function bsiSheetDuyet(r) {
       '<div style="font-size:12px;color:#98a2b3;margin-top:4px">Nhóm Khách sỉ B2B, mã khách máy tự đặt. MST lấy theo đăng ký.</div>' :
       '<button class="card" data-bsichonkh="1" style="display:flex;flex-direction:row;align-items:center;gap:10px;width:100%;margin:0;padding:10px 12px;min-height:48px;text-align:left;cursor:pointer">' + bsiLogo(khach && khach.logo) + '<span style="flex:1"><b>' +
       h(khach ? (khach.customer_name || khach.name) : 'Chọn khách') + '</b><div style="font-size:12px;color:#98a2b3">' + h(khach ? khach.name + (khach.tax_id ? ' · MST ' + khach.tax_id : '') : 'Tìm theo tên, mã, MST, số điện thoại') + '</div></span><span>›</span></button>';
-    ov.querySelector('#bsiCt').innerHTML = bsiCongTac('web', 'Đặt sỉ trên web', 'Khách đăng nhập bằng số ' + r.sdt + ' qua mã Zalo', datWeb) +
+    ov.querySelector('#bsiCt').innerHTML = bsiCongTac('web', 'Đặt sỉ trên web', 'Khách đăng nhập bằng số ' + r.sdt + ' qua mã Zalo hoặc WhatsApp', datWeb) +
       bsiCongTac('ky', 'Trả cuối kỳ 15 ngày', 'Bật: hoá đơn ghi công nợ hạn 15 ngày. Tắt: chuyển khoản trước khi giao', cuoiKy);
   }
   ve();
@@ -73001,7 +73050,7 @@ async function scrGiaSi() {
     '<div style="display:flex;align-items:center;gap:10px">' + bsiLogo(k.logo) +
     '<div style="font-size:17px;font-weight:800;flex:1;min-width:0">' + h(k.customer_name || k.name) + '</div></div>' +
     '<div style="font-size:12.5px;color:#98a2b3;margin-bottom:4px">' + h(k.name) + (k.tax_id ? ' · MST ' + h(k.tax_id) : '') + '</div>' +
-    bsiCongTac('web', 'Đặt sỉ trên web', 'Khách đăng nhập trang Bánh sỉ bằng mã Zalo', !!k.vgb_si_web) +
+    bsiCongTac('web', 'Đặt sỉ trên web', 'Khách đăng nhập trang Bánh sỉ bằng mã Zalo hoặc WhatsApp', !!k.vgb_si_web) +
     bsiCongTac('ky', 'Trả cuối kỳ 15 ngày', 'Bật: hoá đơn ghi công nợ hạn 15 ngày. Tắt: chuyển khoản trước khi giao', !!k.vgb_si_cuoi_ky) +
     '<button data-bsisdt="1" style="display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 0;background:none;border:none;text-align:left;cursor:pointer">' +
     '<span style="flex:1"><b style="font-size:14.5px">Số Zalo đăng nhập</b><div style="font-size:12.5px;color:#98a2b3">' + h(k.vgb_si_sdt || 'Chưa có, khách chưa đăng nhập được') + '</div></span><span>›</span></button></div>';

@@ -1236,3 +1236,9 @@ html body section.sheet.mua .cta button.btn:not(.btn-md):not(.btn-lg):not(.btn-x
 .form-dau p{margin:6px 0 0;font-size:14px;line-height:1.55;color:var(--paper)}
 .form-dau small{display:block;margin-top:8px;font-size:13px;color:var(--fog-2)}
 .form-dau.loi{border-color:rgba(255,138,128,.6);border-left-color:#ff8a80;background:rgba(255,138,128,.07)}
+
+/* v767: hai nút nhận mã cạnh nhau (Zalo, WhatsApp), khách chọn một. */
+html body .tv-hai-nut-ma{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+html body .tv-hai-nut-ma .tv-nut{margin-top:0;min-height:48px;padding:6px 10px;line-height:1.25;letter-spacing:.04em;font-size:13px;white-space:normal;text-align:center}
+/* Sheet gọi món tại bàn: nút có mũi tên tròn bên phải nên xếp hai nút chồng nhau. */
+.gb-hai-nut-ma{display:grid;grid-template-columns:1fr;gap:10px}

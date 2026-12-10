@@ -200,7 +200,17 @@ var tien = function (v) { return v.toLocaleString('vi-VN') + 'đ'; };
     dung('ô Tích đến 5%', !K.an(g.tim('cl-tich')) && chu(g.tim('cl-tich-so')) === '5%');
     bang('nút đăng ký', g.tim('nut-dang-ky').querySelectorAll('.cum').map(chu).concat([chu(g.tim('nut-dang-ky').querySelector('.cl-chip'))]), ['Đăng ký thành viên tại đây', 'Đăng ký']);
     bang('nhãn ô số', chu(g.tim('gui-ma').querySelector('label').children[0]), 'Số điện thoại của quý khách');
-    bang('nút nhận mã', chu(g.tim('nut-gui')), 'Nhận mã đăng nhập');
+    /* v767: hai nút cạnh nhau, khách chọn nhận mã qua Zalo hay WhatsApp. */
+    bang('hai nút nhận mã', [chu(g.tim('nut-gui')), chu(g.tim('nut-gui-wa'))], ['Nhận mã qua Zalo', 'Nhận mã qua WhatsApp']);
+    dung('máy chủ cũ chưa trả kenh_ma: giữ cả hai nút', !K.an(g.tim('nut-gui')) && !K.an(g.tim('nut-gui-wa')));
+    var gw = await K.dungTrang({ san_sang: Object.assign({}, SS, { kenh_ma: { zalo: 1, whatsapp: 0 } }), toi: { ok: 0, ly_do: 'chua_dang_nhap' }, the_le: { the_le: theLe({ sap_het: null, lan_tich: null }) } }, '');
+    dung('WhatsApp chưa mở: ẩn nút WhatsApp, giữ nút Zalo', K.an(gw.tim('nut-gui-wa')) && !K.an(gw.tim('nut-gui')));
+    /* Codex #703: chỉ mở WhatsApp thì nút Zalo ẩn và thành nút thường; Enter trong ô số gửi qua WhatsApp. */
+    var gz = await K.dungTrang({ san_sang: Object.assign({}, SS, { kenh_ma: { zalo: 0, whatsapp: 1 } }), toi: { ok: 0, ly_do: 'chua_dang_nhap' }, the_le: { the_le: theLe({ sap_het: null, lan_tich: null }) } }, '');
+    dung('Zalo chưa mở: ẩn nút Zalo, không còn là nút gửi', K.an(gz.tim('nut-gui')) && gz.tim('nut-gui').type === 'button' && !K.an(gz.tim('nut-gui-wa')));
+    gz.tim('sdt').value = '0909 123 412';
+    await gz.tim('gui-ma').onsubmit({ preventDefault: function () {} });
+    bang('Enter: gửi kênh WhatsApp đang mở', gz.cac('gui_ma').map(function (x) { return x.a.kenh; }), ['whatsapp']);
     var k = g.tim('the-le-dn');
     dung('thẻ hạng cho khách', k.querySelectorAll('.t1-the').length === 4 && chu(k).indexOf('Hạng hiện tại') < 0);
     dung('luật điểm không có tổng riêng', !K.an(g.tim('u3-dn')) && g.tim('u3-dn').querySelectorAll('.u3-tong').length === 0 && g.tim('u3-dn').querySelectorAll('.u3-moc').length === 0);

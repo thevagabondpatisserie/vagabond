@@ -161,7 +161,7 @@ Từ khoá: khuyến mãi, KM, giảm giá, ưu đãi, combo, voucher, mã giả
 1. Chương trình: bấm [[Chương trình]], chọn chương trình đang bật cho quầy.
 2. Combo: bấm combo, máy tự đổ món thành phần và trừ tiền. Bill chỉ in tên món thật.
 3. Voucher: bấm [[Nhập mã]], gõ mã khách đọc, bấm [[Áp mã]]. Máy tự kiểm hạn và lượt dùng.
-4. Trừ điểm: chọn khách thân thiết, ở khối TRỪ TIỀN BẰNG ĐIỂM gõ số điểm, bấm [[Gửi mã]].
+4. Trừ điểm: chọn khách thân thiết, ở khối TRỪ TIỀN BẰNG ĐIỂM hỏi khách nhận mã qua đâu, chạm chip [[Zalo]] hoặc [[WhatsApp]], gõ số điểm, bấm [[Gửi mã]].
 5. Nhờ khách đọc mã 6 số gửi tới điện thoại, gõ vào ô, bấm [[Xác nhận]].
 6. Chương trình cần OTP thì lúc bấm [[Thu tiền]] máy hỏi mã OTP của quản lý.
 
@@ -766,7 +766,7 @@ Bảng có mã QR. Khách quét, xác minh số qua Zalo, khai tên, ngày sinh,
 <!-- kiểm: mã quầy điền sau ?bang= chưa có quy ước (máy nhận chữ và số, tối đa 20 ký tự, ghi vào hồ sơ để biết quà phát ở quầy nào); hỏi quản lý mã của từng quầy -->
 
 ## Chỉ khách nhận quà chào mừng và dùng mã thành viên
-Từ khoá: mã thành viên, Gửi mã qua Zalo, mã Zalo, mã 6 số, khách không nhận được mã, Ví quà, quà chào mừng, nhận quà, OTP Zalo
+Từ khoá: mã thành viên, mã 6 số, khách không nhận được mã, Ví quà, quà chào mừng, nhận quà, OTP
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -775,8 +775,8 @@ Từ khoá: mã thành viên, Gửi mã qua Zalo, mã Zalo, mã 6 số, khách k
 Thu ngân chỉ khách làm trên điện thoại, rồi áp mã khách đưa.
 
 **Các bước của khách**
-1. Quét mã QR trên bảng, nhập số điện thoại có Zalo, bấm nút Gửi mã qua Zalo.
-2. Nhập mã 6 số nhận qua Zalo (đủ 6 số máy tự gửi).
+1. Quét mã QR trên bảng, nhập số điện thoại, bấm Nhận mã qua Zalo hoặc Nhận mã qua WhatsApp.
+2. Nhập mã 6 số nhận được (đủ 6 số máy tự gửi).
 3. Điền tên, ngày và tháng sinh (năm không bắt buộc: bấm + Thêm năm sinh), tích ô đồng ý nhận tin Zalo, bấm nút Nhận quà.
 4. Màn hiện mã quà và hạn dùng. Thu ngân áp như mục Áp khuyến mãi.
 
@@ -787,12 +787,44 @@ Thu ngân chỉ khách làm trên điện thoại, rồi áp mã khách đưa.
 | Số này đã nhận quà chào mừng trước đó, đây là mã của quý khách. | Mã cũ còn dùng được, áp bình thường |
 | Quà dành cho thành viên nhận tin Zalo. Quý khách tích ô đồng ý để nhận quà. | Khách tích ô đồng ý |
 | Đã gửi nhiều mã. Chờ 30 phút rồi thử lại. | Chờ, hoặc tính tiền trước không quà |
-| Chưa gửi được mã qua Zalo. Chờ một chút hoặc gọi cho chúng tôi. | Kiểm số có Zalo không |
+| Chưa gửi được mã qua Zalo (hoặc WhatsApp). | Khách bấm nút kênh còn lại |
 
 **Lưu ý**
 - Máy đã đăng nhập sẵn thì mở thẳng bước Hồ sơ, có số đã xác minh (che giữa); sai số thì bấm Đổi số.
 - Khách đã là thành viên: thẻ Ví quà có mã còn dùng được, thu ngân áp như mã quà.
 - Mã thành viên trên thẻ: thu ngân gõ vào ô tìm khách ở màn tính tiền để tích điểm đúng hồ sơ. <!-- kiểm: ô tìm khách có nhận mã quét từ QR thành viên bằng máy quét không, mã thành viên là mã khách -->
+
+## Khách chọn nhận mã qua Zalo hoặc WhatsApp
+Từ khoá: nhận mã qua WhatsApp, mã WhatsApp, khách không có Zalo, OTP WhatsApp, chọn kênh nhận mã
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Khách | Trang Thành viên, Đặt bánh (ưu đãi đơn đầu), Gọi món tại bàn (ưu đãi), Khách sỉ | [[Nhận mã qua Zalo]], [[Nhận mã qua WhatsApp]] |
+| Thu ngân | Tính tiền, Hoá đơn hôm nay (khối trừ điểm) | [[Zalo]], [[WhatsApp]], [[Gửi mã]] |
+
+Mọi chỗ gửi mã 6 số cho khách có hai nút cạnh nhau. Khách bấm kênh mình dùng, máy gửi đúng kênh đó.
+
+**Các bước của khách**
+1. Nhập số điện thoại.
+2. Bấm [[Nhận mã qua Zalo]] hoặc [[Nhận mã qua WhatsApp]].
+3. Nhập mã 6 số trong tin nhận được. Bấm Gửi lại mã thì máy gửi lại đúng kênh đã chọn.
+
+**Các bước của thu ngân (trừ điểm)**
+1. Hỏi khách muốn nhận mã qua Zalo hay WhatsApp.
+2. Chạm chip [[Zalo]] hoặc [[WhatsApp]] (mặc định Zalo), gõ số điểm, bấm [[Gửi mã]].
+3. Dòng vàng ghi "Đã gửi mã qua ... tới số ****". Nhờ khách đọc mã, bấm [[Xác nhận]].
+
+**Vì sao không nhận được**
+| Màn báo | Cách gỡ |
+|---|---|
+| Chưa gửi được mã qua Zalo. ... | Số không dùng Zalo: chọn WhatsApp rồi bấm lại |
+| Chưa gửi được mã qua WhatsApp. ... | Số không dùng WhatsApp: chọn Zalo rồi bấm lại |
+| Chỉ thấy một nút | Kênh kia chưa cài xong trong Cài đặt lõi, báo kỹ thuật |
+
+**Lưu ý**
+- Máy KHÔNG tự chuyển sang kênh kia khi một kênh lỗi; khách hoặc thu ngân chọn lại.
+- Hai kênh dùng chung lượt: tối đa 5 mã mỗi số trong 30 phút.
+- Tin ưu đãi do kịch bản Zalo tự gửi vẫn đi WhatsApp khi Zalo từ chối, chỉ với khách đã đồng ý nhận tin.
 
 ## Làm báo giá cho khách doanh nghiệp
 Từ khoá: báo giá, quotation, quote, chào giá, báo giá B2B, báo giá sự kiện, PDF báo giá, gửi báo giá, thư viện báo giá, mẫu báo giá, phiên bản báo giá, VGB-PQ
@@ -1541,13 +1573,13 @@ Từ khoá: tích điểm, thành viên, khách bàn, bill QR, tạm tính, gắ
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Quầy; khách tại bàn | Bill Tạm tính trên app; trang gọi món của khách (Đơn của bàn) | Khách thành viên; Đăng nhập Zalo |
+| Quầy; khách tại bàn | Bill Tạm tính trên app; trang gọi món của khách (Đơn của bàn) | Khách thành viên; Đăng nhập thành viên |
 
 Từ v677 (Quầy báo 20/11/2026, giám đốc chọn hướng A).
 
 **Trước đây:** bill gọi qua QR đứng tên khách chung (hiện "Khách bàn B8"), chốt bill không cộng điểm cho ai; Sửa hoá đơn chỉ có ô xuất hoá đơn; trang gọi món không có chỗ nhập thành viên.
 **Từ nay:**
-- Khách: Đơn của bàn có mục The Vagabond Club. Đăng nhập Zalo một lần (mã 6 số, giữ 30 ngày) là hoá đơn bàn tự tích điểm cho số đó, hiện chip Đã gắn.
+- Khách: Đơn của bàn có mục The Vagabond Club. Bấm Đăng nhập thành viên, nhận mã 6 số qua Zalo hoặc WhatsApp (giữ 30 ngày) là hoá đơn bàn tự tích điểm cho số đó, hiện chip Đã gắn.
 - Bàn chưa có hoá đơn thì chip Chờ quầy; quầy nhận món xong là tự gắn.
 - Bill Tạm tính trên app có khối Khách thành viên: gõ số hoặc tên rồi bấm Gắn; số chưa có thì bấm Tạo khách mới với số đó. Không cần OTP.
 - Một bill một khách tích điểm: số khác đăng nhập sau chỉ thấy câu báo.
@@ -1724,17 +1756,18 @@ Số điện thoại chưa từng có đơn web được giảm một lần khi 
 **Các bước**
 1. Màn Khuyến mãi, thẻ Ưu đãi đơn đầu tiên trên web: công tắc bật tắt ngay.
 2. Bấm [[Chỉnh ưu đãi này]]: số giảm, tiền bánh tối thiểu (phải lớn hơn số giảm).
-3. Chọn có bắt nhập mã Zalo (OTP) hay không.
+3. Chọn [[Bắt nhập mã xác thực (OTP)]] (khách nhận mã qua Zalo hoặc WhatsApp) hay [[Không cần mã xác thực]].
 4. Chọn chỗ hiển thị: bước thanh toán, trang Ưu đãi. Bấm [[Lưu]].
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
 | Chưa tải được trạng thái ưu đãi này | Bấm [[Thử lại]], còn lỗi thì báo kỹ thuật |
+| Chưa cài kênh gửi mã (Zalo hoặc WhatsApp) | Chọn Không cần mã xác thực, hoặc nhờ kỹ thuật cài kênh |
 
 **Lưu ý**
 - Mặc định khi lên bản 645: BẬT, giảm 50.000đ cho tiền bánh từ 300.000đ, bắt mã Zalo.
-- Không cộng chung mã khác: máy giữ mức giảm lớn hơn. Bắt mã Zalo thì bước thanh toán luôn hiện.
+- Không cộng chung mã khác: máy giữ mức giảm lớn hơn. Bắt mã xác thực thì bước thanh toán luôn hiện.
 - Máy không đọc được cài đặt thì web tạm không giảm.
 - Mức giảm: việc này do giám đốc quyết.
 
