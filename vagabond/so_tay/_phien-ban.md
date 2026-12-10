@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v776
+- Giám đốc sửa nội dung gốc bài đăng: chép xuống các kênh và báo người gửi
+
 ## v775
 - Chat tư vấn khách: nối hồ sơ khách và tự nối khi trùng số WhatsApp
 
