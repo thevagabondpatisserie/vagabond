@@ -3,9 +3,10 @@
  "name": "Vagabond Dang Ky Si",
  "module": "Vagabond",
  "engine": "InnoDB",
- "modified": "2026-11-02 21:00:00.000000",
+ "modified": "2026-12-10 12:00:00.000000",
  "field_order": [
   "ten_quan",
+  "nhu_cau",
   "mst",
   "sdt",
   "loai_hinh",
@@ -27,6 +28,14 @@
    "reqd": 1,
    "in_list_view": 1,
    "read_only": 1
+  },
+  {
+   "fieldname": "nhu_cau",
+   "fieldtype": "Data",
+   "label": "Nhu cầu",
+   "in_list_view": 1,
+   "read_only": 1,
+   "description": "Thử bánh hoặc Nhận bảng giá, quán chọn trên trang Bánh sỉ. Đăng ký trước v769 để trống."
   },
   {
    "fieldname": "mst",

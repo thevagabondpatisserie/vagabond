@@ -194,16 +194,17 @@ def _mua_chi_tiet():
 @ca("v715 Bánh sỉ: giới thiệu, vì sao chọn, form đăng ký hợp tác; không có giá; chọn màn theo đường dẫn")
 def _banh_si_va_duong():
 	t = _than(s.html_banh_si(ND))
-	la("đúng một H1", re.findall(r"<h1[^>]*>(.*?)</h1>", t), ["Khách sỉ<span>Bánh cho quán cà phê, khách sạn, nhà hàng</span>"])
-	dung("bốn lý do và form đăng ký (v722 phương án H)", t.count("<li>") == 4 and '<form class="si-dk" id="siDangKy">' in t and 'name="si_dk_ten_quan"' in t and "Gửi đăng ký" in t
-		and "Đăng ký nhận bảng giá" in t and "Đã có tài khoản" in t and "Cần hỏi thêm?" in t and "tel:" not in t and "0931" not in t)
+	# v769 (#704): H1 là dòng croissant Échiré; ba bước (3 li) đứng trước bốn lý do (4 li).
+	la("đúng một H1", re.findall(r"<h1[^>]*>(.*?)</h1>", t), ["Croissant bơ Échiré cho quán cà phê"])
+	dung("bốn lý do và form đăng ký (v722 phương án H, v769)", t.count("<li>") == 7 and '<form class="si-dk" id="siDangKy">' in t and 'name="si_dk_ten_quan"' in t and "Gửi đăng ký" in t
+		and "Đăng ký thử bánh" in t and "Nhận bảng giá" in t and "Đã có tài khoản" in t and "Cần hỏi thêm?" in t and "tel:" not in t and "0931" not in t)
 	dung("không có giá", " đ<" not in t and "000" not in t.replace("0931 224 334", "").replace("0931224334", ""))
 	la("mồi báo đây là màn công khai của trang sỉ", _moi(s.html_banh_si(ND))["si"], 1)
 	nguon = {"ton": lambda: TON, "mua": lambda: MUA, "nd": lambda: ND}
 	dau = {d: re.findall(r'<(?:main|section) [^>]*id="(\w+)"', s.html_trang(d, nguon, BAY, lambda k: "/mon/" + k))[:2]
 		for d in ("/", "/banh", "/dat-truoc", "/in-season", "/in-season/GIA003", "/uu-dai", "/tuyen-dung", "/banh-si")}
 	la("mỗi đường dẫn một màn", dau, {"/": ["today"], "/banh": ["today"], "/dat-truoc": ["order"], "/in-season": ["season"], "/in-season/GIA003": ["season", "sheetMua"],
-		"/uu-dai": ["uu_dai"], "/tuyen-dung": ["tuyen_dung"], "/banh-si": ["siNgoai", "siCua"]})
+		"/uu-dai": ["uu_dai"], "/tuyen-dung": ["tuyen_dung"], "/banh-si": ["siNgoai", "siMoDau"]})  # v769: phần mở đầu croissant đứng trước thẻ đăng ký
 	# v728: trang một ưu đãi, một vị trí tuyển, một bánh đã in sẵn (ca thu_in_san_728); đường không có thẻ đang hiện vẫn rỗng.
 	la("màn khác không in sẵn", [s.html_trang(d, nguon, BAY) for d in ("/in-store", "/gio-hang", "/uu-dai/khong-co", "/tuyen-dung/KHONG-CO", "/banh/khong-co", "/in-season/a/b")], [""] * 6)
 	la("công tắc: /in-season dùng ô v714, các màn còn lại dùng ô mới", [s.cong_tac_cua(d) for d in ("/in-season", "/", "/dat-truoc", "/in-season/GIA003", "/uu-dai", "/banh-si")],

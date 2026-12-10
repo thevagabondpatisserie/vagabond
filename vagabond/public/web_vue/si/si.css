@@ -75,11 +75,28 @@
    giá", ô nhập đóng khung bo góc (nhãn nằm trong ô), bốn lý do dạng ô, nút Zalo. Chỉ một kiểu
    chữ thân (var(--sans)); Vagabond Sans chỉ cho chữ "Khách sỉ". */
 .si-ngoai{max-width:520px;padding-top:0}
-.si-dau{display:flex;flex-direction:column;align-items:center;text-align:center;padding:28px 0 22px}
-.si-logo{display:block;min-height:44px;padding:6px}
+.si-dau{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 10px}
+.si-logo{display:block;min-height:44px;padding:6px 6px 6px 0}
 .si-logo img{width:78px;height:auto;display:block}
-.si-ks{margin:10px 0 0;font-family:'Vagabond Sans',var(--sans);font-weight:400;font-size:clamp(72px,22vw,104px);line-height:1;letter-spacing:0;text-transform:none;color:var(--cyan)}
-.si-ks span{display:block;font-family:var(--sans);font-size:15px;line-height:1.5;color:var(--fog);margin-top:8px}
+/* v769 (#704): nút Đăng nhập đặt sỉ ở đầu trang cho khách cũ. */
+.si-dn-dau{min-height:44px;padding:0 16px;border:1px solid rgba(79,219,242,.55);border-radius:22px;background:rgba(79,219,242,.06);font-family:var(--sans);font-size:14px;font-weight:600;color:var(--cyan);white-space:nowrap}
+/* v769: phần mở đầu croissant Échiré. Ảnh có sẵn khung 4:5 để trang không xê dịch khi ảnh tải xong. */
+.si-mo-dau{padding:8px 0 24px}
+.si-ks{margin:0;font-family:'Vagabond Sans',var(--sans);font-weight:400;font-size:40px;line-height:1;letter-spacing:0;text-transform:none;color:var(--cyan)}
+.si-h1-mo{margin:10px 0 0;font-family:var(--serif);font-weight:400;font-size:clamp(32px,8.6vw,46px);line-height:1.08;letter-spacing:0;text-transform:none;color:var(--paper)}
+.si-dan{margin:12px 0 0;font-family:var(--sans);font-size:16px;line-height:1.55;color:var(--fog)}
+.si-anh-mo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.si-anh-mo.mot{grid-template-columns:1fr}
+.si-anh-mo figure{margin:0}
+.si-anh-mo img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:16px;background:#111}
+.si-anh-mo.mot img{aspect-ratio:4/3}
+.si-anh-mo figcaption{margin-top:6px;font-family:var(--sans);font-size:13px;line-height:1.4;color:var(--fog-2)}
+.si-buoc{list-style:none;margin:16px 0 0;padding:0;font-family:var(--sans);font-size:15px;line-height:1.5;color:var(--paper)}
+.si-buoc li{position:relative;padding-left:18px;margin-top:4px}
+.si-buoc li::before{content:'';position:absolute;left:2px;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--cyan)}
+.si-nut-mo{margin-top:8px}
+.si-nut-mo .si-btn{display:flex;align-items:center;justify-content:center;border-radius:28px;min-height:56px;text-transform:none;letter-spacing:0;font-weight:600}
+.si-nut-mo .si-btn2{border-radius:24px;text-transform:none;letter-spacing:0;font-size:15px;min-height:48px}
 .si-cua{border:1px solid var(--line-2);background:#070707;border-radius:24px;padding:12px 16px 20px}
 .si-gat{display:flex;gap:4px;padding:4px;border:1px solid var(--line-2);border-radius:26px;background:#000}
 .si-gat button{flex:1;min-height:44px;border-radius:22px;padding:6px 8px;font-family:var(--sans);font-size:14px;line-height:1.25;color:var(--fog)}

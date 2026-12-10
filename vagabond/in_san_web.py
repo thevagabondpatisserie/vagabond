@@ -101,6 +101,12 @@ SI_BIEU_TUONG = {
 SI_LY_DO = (("bsi_ly_do_1", "Bánh chất lượng với tiêu chuẩn khắt khe"), ("bsi_ly_do_2", "Nguyên liệu tuyển lựa từ các vùng tốt nhất trên thế giới"),
 	("bsi_ly_do_3", "Quảng cáo kéo khách cùng The Vagabond trên mọi nền tảng"), ("bsi_ly_do_4", "Thời gian giao bánh linh hoạt"))
 SI_ZALO_ANH = "/assets/vagabond/web_order/logo-kenh/zalo.png"
+# v769 (#704): si/kho-si.js NHU_CAU, si/app.js ANH_SI, BUOC_SI (ca thu_banh_si_thu_769 so hai bên).
+SI_NHU_CAU = (("thu_banh", "bsi769_nc_thu", "Thử bánh"), ("bang_gia", "bsi769_nc_gia", "Nhận bảng giá"))
+SI_ANH = (("anh_si_croissant", "bsi769_anh_1", "Croissant bơ Échiré"), ("anh_si_mat_cat", "bsi769_anh_2", "Mặt cắt croissant"))
+SI_BUOC = (("bsi769_buoc_1", "Thử bánh tại quán"), ("bsi769_buoc_2", "Chọn món và nhận giá riêng"), ("bsi769_buoc_3", "Đặt hàng từ tài khoản sỉ"))
+# chu.js RE_ANH_WEB: ô ảnh trong sổ nhãn chỉ nhận tệp công khai /files/.
+RE_ANH_WEB = re.compile(r"/files/[A-Za-z0-9][A-Za-z0-9._-]{0,150}\.(?:png|jpe?g|webp)")
 RONG_MUC = {"uu_dai": "Chưa có ưu đãi trong nhóm này. Quý khách có thể xem các nhóm khác.",
 	"tuyen_dung": "Hiện chưa có vị trí nào đang tuyển trong nhóm này. Bạn quay lại sau nhé."}
 KHOA_DEM, SONG_DEM_GIAY = "vgb_in_san_", 60
@@ -1301,9 +1307,11 @@ def seo_mua_banh(ten, ten_mua, gia, mo_ta, mau=None):
 
 # ---------------------------------------------------------------- Bánh sỉ
 def html_banh_si(nd=None):
-	"""THUẦN: trang Bánh sỉ (/banh-si), màn công khai (si/app.js veNgoai, phương án H anh Việt chọn
-	06/12/2026): logo và chữ "Khách sỉ", thẻ có nút gạt "Đã có tài khoản" / "Đăng ký nhận bảng giá"
-	đang mở thẻ đăng ký, bốn lý do, nút Zalo. Không có giá. Chữ lấy từ nhãn của Biên tập web."""
+	"""THUẦN: trang Bánh sỉ (/banh-si), màn công khai (si/app.js veNgoai). v769 (#704): đầu trang có
+	logo và nút Đăng nhập đặt sỉ; phần mở đầu croissant Échiré (chữ, ảnh Marketing đã tải, ba bước,
+	nút Đăng ký thử bánh và Nhận bảng giá); thẻ có nút gạt "Đã có tài khoản" / "Quán mới đăng ký"
+	đang mở thẻ đăng ký (nhu cầu Thử bánh), bốn lý do, nút Zalo. Không có giá. Chữ và ảnh lấy từ
+	nhãn của Biên tập web."""
 	t = _chu(nd)
 	zalo = _zalo(nd)
 	phu = t("bsi_khong_bat_buoc", "Không bắt buộc")
@@ -1320,26 +1328,47 @@ def html_banh_si(nd=None):
 	def o_chon(ds, khoa, bt):
 		return "".join('<button type="button" class="si-o-chon" aria-pressed="false" data-si-%s="%s">%s<span>%s</span></button>' % (
 			khoa, k, bieu_tuong(k) if bt else "", e(t(kk, md))) for k, kk, md in ds)
+	def o_chon_nc():
+		return "".join('<button type="button" class="si-o-chon%s" aria-pressed="%s" data-si-nc="%s"><span>%s</span></button>' % (
+			" on" if k == "thu_banh" else "", "true" if k == "thu_banh" else "false", k, e(t(kk, md))) for k, kk, md in SI_NHU_CAU)
 	gat = "".join('<button type="button" role="tab" class="%s" aria-selected="%s" data-si-the="%s">%s</button>' % (
 		"on" if k == "dk" else "", "true" if k == "dk" else "false", k, e(t(kk, md)))
-		for k, kk, md in (("dn", "bsi_the_dn", "Đã có tài khoản"), ("dk", "bsi_the_dk", "Đăng ký nhận bảng giá")))
+		for k, kk, md in (("dn", "bsi_the_dn", "Đã có tài khoản"), ("dk", "bsi769_the_dk", "Quán mới đăng ký")))
+	anh = []
+	for ka, kc, md in SI_ANH:
+		u = t(ka, "")
+		if RE_ANH_WEB.fullmatch(u):
+			anh.append((ka, u, t(kc, md)))
+	khoi_anh = ""
+	if anh:
+		khoi_anh = '<div class="si-anh-mo%s" data-si-anh="%d">%s</div>' % (" mot" if len(anh) == 1 else "", len(anh), "".join(
+			'<figure data-si-anh-khoa="%s"><img src="%s" alt="%s" width="600" height="750" loading="eager" decoding="async"><figcaption>%s</figcaption></figure>' % (
+				ka, e(u), e(chu), e(chu)) for ka, u, chu in anh))
+	nhom_nc = e(t("bsi769_nhom_nc", "Quý khách cần"))
 	ra = ['<div class="si"><main class="wrap si-main si-ngoai" id="siNgoai"><div class="si-dau">',
 		'<a class="si-logo" href="/banh"><img src="%s" alt="%s" width="78" height="32"></a>' % (LOGO, e(t("dat_banh_913466c0d", "The Vagabond Pâtisserie"))),
-		'<h1 class="si-ks">%s<span>%s</span></h1></div>' % (e(t("bsi_khach_si", "Khách sỉ")), e(t("bsi_tieu_de_phu", "Bánh cho quán cà phê, khách sạn, nhà hàng"))),
+		'<button type="button" class="si-dn-dau" data-si-mo-dn="1">%s</button></div>' % e(t("bsi769_mo_dn", "Đăng nhập đặt sỉ")),
+		'<section class="si-mo-dau" id="siMoDau"><p class="si-ks">%s</p>' % e(t("bsi_khach_si", "Khách sỉ")),
+		'<h1 class="si-h1-mo">%s</h1>' % e(t("bsi769_h1", "Croissant bơ Échiré cho quán cà phê")),
+		'<p class="si-dan">%s</p>' % e(t("bsi769_dan", "Vỏ giòn, ruột tách lớp, thơm bơ Échiré AOP. Quý khách có thể đăng ký thử bánh trước khi chọn món cho quán.")),
+		khoi_anh,
+		'<ul class="si-buoc">%s</ul>' % "".join("<li>%s</li>" % e(t(k, md)) for k, md in SI_BUOC),
+		'<div class="si-nut-mo"><button type="button" class="si-btn" data-si-thu-banh="1">%s</button>' % e(t("bsi769_nut_thu", "Đăng ký thử bánh")),
+		'<button type="button" class="si-btn2" data-si-bang-gia="1">%s</button></div></section>' % e(t("bsi769_nut_gia", "Nhận bảng giá")),
 		'<section class="si-cua" id="siCua"><div class="si-gat" role="tablist">%s</div>' % gat,
 		'<form class="si-dk" id="siDangKy">',
+		'<div class="si-nhom"><p class="si-lbl">%s</p><div class="si-o-luoi" role="radiogroup" aria-label="%s">%s</div></div>' % (nhom_nc, nhom_nc, o_chon_nc()),
 		'<div class="si-nhom"><p class="si-lbl">%s</p>' % e(t("bsi_nhom_quan", "Về quán")),
 		o_khung(t("bsi_dk_ten", "Tên quán hoặc công ty"), '<input value="" name="si_dk_ten_quan" maxlength="140" autocomplete="organization" placeholder="%s">' % e(t("bsi_dk_ten_vd", "Ví dụ: Café Lá Me"))),
 		'<div class="si-o-luoi" role="radiogroup" aria-label="%s">%s</div></div>' % (e(t("bsi_dk_loai", "Loại hình")), o_chon(SI_LOAI_HINH, "loai", True)),
 		'<div class="si-nhom"><p class="si-lbl">%s</p>' % e(t("bsi_nhom_lien_he", "Liên hệ")),
 		o_khung(t("bsi_dk_sdt", "Số Zalo"), '<input value="" name="si_dk_sdt" type="tel" inputmode="tel" autocomplete="tel" placeholder="%s">' % e(t("bsi_dk_sdt_vd", "09xx xxx xxx")), zalo_anh=True),
 		'<p class="si-goi-y">%s</p>' % e(t("bsi_dk_sdt_goi_y", "Dùng số này để đăng nhập sau này, không cần mật khẩu.")),
-		o_khung(t("bsi_dk_mst", "Mã số thuế"), '<input value="" name="si_dk_mst" inputmode="numeric" maxlength="16" placeholder="%s">' % e(t("bsi_dk_mst_vd", "Để xuất hoá đơn VAT")), phu),
 		'</div><div class="si-nhom"><p class="si-lbl">%s</p><p class="si-goi-y">%s</p>' % (e(t("bsi_nhom_nhu_cau", "Nhu cầu")), e(t("bsi_dk_luong", "Dự kiến mỗi tuần"))),
 		'<div class="si-o-luoi ba" role="radiogroup" aria-label="%s">%s</div>' % (e(t("bsi_dk_luong", "Dự kiến mỗi tuần")), o_chon(SI_LUONG, "luong", False)),
 		o_khung(t("bsi_dk_ghi_chu", "Ghi chú"), '<textarea rows="2" maxlength="500" name="si_dk_ghi_chu" placeholder="%s"></textarea>' % e(t("bsi_dk_ghi_chu_vd", "Món quan tâm, giờ giao mong muốn")), phu),
 		'</div><button class="si-btn" type="submit" data-si-gui-dk="1">%s</button>' % e(t("bsi_dk_gui", "Gửi đăng ký")),
-		'<p class="si-note">%s</p></form></section>' % e(t("bsi_dk_note", "Sales nhắn Zalo trong một ngày làm việc, gửi bảng giá và mở tài khoản.")),
+		'<p class="si-note">%s</p></form></section>' % e(t("bsi769_note_thu", "Sales nhắn Zalo để trao đổi mẫu bánh và lịch phù hợp.")),
 		'<section class="si-vi-sao"><p class="si-lbl">%s</p><ol class="si-ly-do">%s</ol></section>' % (e(t("bsi_vi_sao", "Vì sao chọn Vagabond")),
 			"".join("<li><b>0%d</b><span>%s</span></li>" % (i + 1, e(t(k, md))) for i, (k, md) in enumerate(SI_LY_DO))),
 		'<div class="si-hoi"><span>%s</span><a class="si-zalo" href="%s" target="_blank" rel="noopener noreferrer"><img src="%s" alt="" width="30" height="30"><span>%s</span></a></div></main>' % (
