@@ -68,13 +68,14 @@ async function moi(toi) {
   ND.nhan = {}; ND.daTai = true; ND.xemThu = false;
   Object.assign(SI, {man: 'cho', otp: 1, toi: null, ngay: '', sl: {}, ghiChu: '', dangGui: false, loi: '', maLan: '', bao: '', kq: null,
     trangThai: '', lanHoi: 0, henHoi: null, qrNo: null, dangQr: false, loiQr: '', dangQrDon: '', loiQrDon: ''});
-  SI.dk = {ten_quan: '', mst: '', sdt: '', loai_hinh: '', luong: '', ghi_chu: '', gui: false, xong: '', loi: '', maLan: ''};
+  SI.dk = {nhu_cau: 'thu_banh', ten_quan: '', sdt: '', loai_hinh: '', luong: '', ghi_chu: '', gui: false, xong: '', xong_nc: '', loi: '', maLan: ''};
+  SI.the = 'dk';
   SI.dn = {mo: false, sdt: '', ma: '', buoc: 'sdt', gui: false, loi: '', song: 0};
   TRA = {'vagabond.banh_si.san_sang': {otp: 1, so_ngay: 3}, 'vagabond.banh_si.toi': toi || {ok: 0, ly_do: 'chua_dang_nhap'}};
   await khoiDong();
 }
 
-await ca('người ngoài (v722 phương án H): KHÔNG hiện giá, không thanh đầu trang; thẻ mở sẵn Đăng ký nhận bảng giá, gạt sang Đã có tài khoản là ô số Zalo; bốn lý do mới', async () => {
+await ca('người ngoài (v722 phương án H, v769): KHÔNG hiện giá, không thanh đầu trang; thẻ mở sẵn Quán mới đăng ký, gạt sang Đã có tài khoản là ô số Zalo; bốn lý do mới', async () => {
   await moi();
   const c = ve();
   la('màn ngoài', SI.man, 'ngoai');
@@ -83,8 +84,8 @@ await ca('người ngoài (v722 phương án H): KHÔNG hiện giá, không than
   dung('không có bảng món', tim(c, co('data-si-mon')).length === 0);
   la('không thanh đầu trang khi chưa đăng nhập', tim(c, x => x.the === 'header').length, 0);
   la('nút gạt', tim(c, co('data-si-the')).map(n => [n.props['data-si-the'], chu(n), n.props['aria-selected']]),
-    [['dn', 'Đã có tài khoản', 'false'], ['dk', 'Đăng ký nhận bảng giá', 'true']]);
-  la('bốn lý do', tim(c, x => x.the === 'li').map(chu), ['01Bánh chất lượng với tiêu chuẩn khắt khe', '02Nguyên liệu tuyển lựa từ các vùng tốt nhất trên thế giới',
+    [['dn', 'Đã có tài khoản', 'false'], ['dk', 'Quán mới đăng ký', 'true']]);
+  la('bốn lý do', tim(tim(c, x => x.the === 'ol'), x => x.the === 'li').map(chu), ['01Bánh chất lượng với tiêu chuẩn khắt khe', '02Nguyên liệu tuyển lựa từ các vùng tốt nhất trên thế giới',
     '03Quảng cáo kéo khách cùng The Vagabond trên mọi nền tảng', '04Thời gian giao bánh linh hoạt']);
   la('bốn ô loại hình có biểu tượng', tim(c, co('data-si-loai')).map(n => [n.props['data-si-loai'], tim(n, x => x.the === 'svg').length]),
     [['cafe', 1], ['khach_san', 1], ['nha_hang', 1], ['khac', 1]]);
@@ -111,8 +112,8 @@ await ca('đăng ký: thiếu loại hình bị chặn ở máy khách, đủ th
   mot(ve(), co('id', 'siDangKy'), 'form').props.onSubmit({preventDefault() {}});
   await cho(); await cho();
   const g = VET.filter(v => v[0] === 'vagabond.banh_si.dang_ky');
-  la('gói gửi', g[0][1], {ma_lan_gui: '123e4567-e89b-42d3-a456-426614174000', du_lieu: {ten_quan: 'Café Lá Me', mst: '', sdt: '0909 123 456', loai_hinh: 'cafe', luong: '50_200', ghi_chu: ''}});
-  dung('hiện đã nhận', chu(mot(ve(), co('id', 'siDangKyXong'), 'xong')).includes('Café Lá Me'));
+  la('gói gửi (v769: có nhu cầu, không còn mã số thuế)', g[0][1], {ma_lan_gui: '123e4567-e89b-42d3-a456-426614174000', du_lieu: {nhu_cau: 'thu_banh', ten_quan: 'Café Lá Me', sdt: '0909 123 456', loai_hinh: 'cafe', luong: '50_200', ghi_chu: ''}});
+  la('hiện đã nhận đăng ký thử bánh', chu(mot(ve(), co('id', 'siDangKyXong'), 'xong')), 'Đã nhận đăng kýChúng tôi đã nhận đăng ký. Sales sẽ nhắn Zalo để trao đổi mẫu bánh và lịch phù hợp.');
 });
 
 await ca('đăng nhập: số chưa mở đặt sỉ thì báo đăng ký; đúng mã thì tải bảng giá riêng và sang màn đặt hàng', async () => {
@@ -328,11 +329,97 @@ await ca('mọi khoá chữ của trang gọi khi vẽ có trong sổ nhãn, ch�
     const nguon = readFileSync(path.join(GOC, 'vagabond/public/web_vue', f), 'utf8');
     for (const [, k, d] of nguon.matchAll(/\bt\(\s*'([a-z0-9_]+)'\s*,\s*'((?:[^'\\]|\\.)*)'/g)) la('mặc định ' + k, d, so[k] && so[k].mac_dinh);
   }
-  for (const k of Object.keys(so).filter(k => k.startsWith('bsi_'))) {
+  for (const k of Object.keys(so).filter(k => /^bsi(769)?_/.test(k))) {
     dung(k + ' không có đại từ cũ', !/(^|[^\p{L}])(tiệm|mình|anh chị|em)([^\p{L}]|$)/iu.test(so[k].mac_dinh));
     dung(k + ' không có markup', !/[<>]/.test(so[k].mac_dinh));
     dung(k + ' không dấu gạch dài', !/[–—]/.test(so[k].mac_dinh + so[k].ten));
   }
+  ND.nhan = {};
+});
+
+/* ---------------- v769 (#704): phần mở đầu cho quán mới ---------------- */
+await ca('v769 mở đầu: Đăng nhập đặt sỉ ở đầu trang, H1 croissant Échiré, ba bước, hai nút; chưa tải ảnh thì không có khối ảnh', async () => {
+  await moi();
+  const c = ve();
+  const dau = mot(c, co('class', 'si-dau'), 'đầu trang');
+  la('nút đầu trang', tim(dau, co('data-si-mo-dn')).map(chu), ['Đăng nhập đặt sỉ']);
+  la('một H1 là dòng croissant', tim(c, x => x.the === 'h1').map(chu), ['Croissant bơ Échiré cho quán cà phê']);
+  dung('câu dẫn', chu(mot(c, co('class', 'si-dan'), 'câu dẫn')).startsWith('Vỏ giòn, ruột tách lớp, thơm bơ Échiré AOP.'));
+  la('ba bước', tim(mot(c, co('class', 'si-buoc'), 'ba bước'), x => x.the === 'li').map(chu), ['Thử bánh tại quán', 'Chọn món và nhận giá riêng', 'Đặt hàng từ tài khoản sỉ']);
+  la('chưa tải ảnh: không khối ảnh, không thẻ img nào trong phần mở đầu', tim(mot(c, co('id', 'siMoDau'), 'mở đầu'), x => x.the === 'img').length, 0);
+  la('hai nút', [chu(mot(c, co('data-si-thu-banh'), 'nút thử')), chu(mot(c, co('data-si-bang-gia'), 'nút giá'))], ['Đăng ký thử bánh', 'Nhận bảng giá']);
+  la('form mở sẵn nhu cầu Thử bánh', tim(c, co('data-si-nc')).map(n => [n.props['data-si-nc'], n.props['aria-pressed']]), [['thu_banh', 'true'], ['bang_gia', 'false']]);
+  la('không còn ô mã số thuế', tim(c, x => x.props.name === 'si_dk_mst').length, 0);
+});
+
+await ca('v769 nút mở đầu: Nhận bảng giá chọn đúng nhu cầu, Đăng nhập đặt sỉ sang thẻ đăng nhập, Đăng ký thử bánh quay lại Thử bánh', async () => {
+  await moi();
+  mot(ve(), co('data-si-bang-gia'), 'nút giá').props.onClick();
+  la('sau Nhận bảng giá', [SI.the, SI.dk.nhu_cau, tim(ve(), co('data-si-nc', 'bang_gia'))[0].props['aria-pressed']], ['dk', 'bang_gia', 'true']);
+  dung('câu dưới nút gửi là câu bảng giá', chu(ve()).includes('gửi bảng giá và mở tài khoản'));
+  mot(ve(), co('data-si-mo-dn'), 'nút đăng nhập').props.onClick();
+  la('sau Đăng nhập đặt sỉ', [SI.the, tim(ve(), x => x.props.name === 'si_dn_sdt').length, tim(ve(), co('id', 'siDangKy')).length], ['dn', 1, 0]);
+  mot(ve(), co('data-si-thu-banh'), 'nút thử').props.onClick();
+  la('sau Đăng ký thử bánh', [SI.the, SI.dk.nhu_cau], ['dk', 'thu_banh']);
+  SI.dk.nhu_cau = 'bang_gia';
+  mot(ve(), co('data-si-mo-dn'), 'nút đăng nhập').props.onClick();
+  mot(ve(), co('data-si-sang-dk'), 'link đăng ký trong thẻ đăng nhập').props.onClick();
+  la('link trong thẻ đăng nhập về Thử bánh', [SI.the, SI.dk.nhu_cau], ['dk', 'thu_banh']);
+});
+
+await ca('v769 đăng ký Nhận bảng giá: gói gửi bang_gia, câu xong giữ câu bảng giá cũ; nhu cầu lạ bị chặn ở máy khách', async () => {
+  await moi();
+  const o = n => tim(ve(), x => x.props.name === n)[0];
+  mot(ve(), co('data-si-nc', 'bang_gia'), 'chip giá').props.onClick();
+  o('si_dk_ten_quan').props.onInput({target: {value: 'Café Lá Me'}});
+  o('si_dk_sdt').props.onInput({target: {value: '0909123456'}});
+  mot(ve(), co('data-si-loai', 'cafe'), 'chip loại').props.onClick();
+  mot(ve(), co('data-si-luong', 'duoi_50'), 'chip lượng').props.onClick();
+  SI.dk.nhu_cau = 'mau_mien_phi';
+  mot(ve(), co('id', 'siDangKy'), 'form').props.onSubmit({preventDefault() {}});
+  await cho();
+  la('nhu cầu lạ: báo lỗi, chưa gọi máy chủ', [chu(mot(ve(), co('data-si-loi-dk'), 'lỗi')), VET.filter(v => v[0] === 'vagabond.banh_si.dang_ky').length],
+    ['Chọn Thử bánh hoặc Nhận bảng giá.', 0]);
+  mot(ve(), co('data-si-nc', 'bang_gia'), 'chip giá').props.onClick();
+  TRA['vagabond.banh_si.dang_ky'] = {ok: 1, ma: 'AB12CD34'};
+  mot(ve(), co('id', 'siDangKy'), 'form').props.onSubmit({preventDefault() {}});
+  await cho(); await cho();
+  la('gói gửi', VET.filter(v => v[0] === 'vagabond.banh_si.dang_ky').map(v => v[1].du_lieu.nhu_cau), ['bang_gia']);
+  dung('câu xong bảng giá có tên quán', chu(mot(ve(), co('id', 'siDangKyXong'), 'xong')).includes('Cảm ơn Café Lá Me'));
+});
+
+await ca('Codex #707: đã gửi Nhận bảng giá rồi bấm Đăng ký thử bánh (đầu trang hay link trong thẻ đăng nhập): biên nhận vẫn là bảng giá đã gửi, không gửi thêm', async () => {
+  await moi();
+  const o = n => tim(ve(), x => x.props.name === n)[0];
+  mot(ve(), co('data-si-nc', 'bang_gia'), 'chip giá').props.onClick();
+  o('si_dk_ten_quan').props.onInput({target: {value: 'Café Lá Me'}});
+  o('si_dk_sdt').props.onInput({target: {value: '0909123456'}});
+  mot(ve(), co('data-si-loai', 'cafe'), 'chip loại').props.onClick();
+  mot(ve(), co('data-si-luong', 'duoi_50'), 'chip lượng').props.onClick();
+  TRA['vagabond.banh_si.dang_ky'] = {ok: 1, ma: 'AB12CD34'};
+  mot(ve(), co('id', 'siDangKy'), 'form').props.onSubmit({preventDefault() {}});
+  await cho(); await cho();
+  mot(ve(), co('data-si-thu-banh'), 'nút thử').props.onClick();
+  let x = mot(ve(), co('id', 'siDangKyXong'), 'xong');
+  la('đầu trang: biên nhận theo nhu cầu đã gửi', [x.props['data-si-xong'], chu(x).includes('Cảm ơn Café Lá Me'), chu(x).includes('mẫu bánh')], ['bang_gia', true, false]);
+  mot(ve(), co('data-si-mo-dn'), 'nút đăng nhập').props.onClick();
+  mot(ve(), co('data-si-sang-dk'), 'link đăng ký').props.onClick();
+  x = mot(ve(), co('id', 'siDangKyXong'), 'xong');
+  la('link trong thẻ đăng nhập: vẫn bảng giá', [x.props['data-si-xong'], chu(x).includes('mẫu bánh')], ['bang_gia', false]);
+  la('chỉ một lần gửi', VET.filter(v => v[0] === 'vagabond.banh_si.dang_ky').map(v => v[1].du_lieu.nhu_cau), ['bang_gia']);
+});
+
+await ca('v769 ảnh Marketing tải ở Biên tập web: hai ảnh hiện kèm chú thích; một ảnh thì khối một cột; đường dẫn không phải /files/ bị bỏ', async () => {
+  await moi();
+  ND.nhan = {anh_si_croissant: '/files/web-1a2b.jpg', anh_si_mat_cat: '/files/web-3c4d.webp'};
+  let c = ve();
+  la('hai ảnh', tim(c, x => x.the === 'img' && x.props.src && x.props.src.startsWith('/files/')).map(n => [n.props.src, n.props.alt]),
+    [['/files/web-1a2b.jpg', 'Croissant bơ Échiré'], ['/files/web-3c4d.webp', 'Mặt cắt croissant']]);
+  la('chú thích', tim(c, x => x.the === 'figcaption').map(chu), ['Croissant bơ Échiré', 'Mặt cắt croissant']);
+  ND.nhan = {anh_si_croissant: 'https://la.example/anh.jpg', anh_si_mat_cat: '/files/web-3c4d.webp'};
+  c = ve();
+  const k = mot(c, co('data-si-anh'), 'khối ảnh');
+  la('một ảnh hợp lệ', [k.props['data-si-anh'], k.props.class, tim(k, x => x.the === 'img').map(n => n.props.src)], ['1', 'si-anh-mo mot', ['/files/web-3c4d.webp']]);
   ND.nhan = {};
 });
 

@@ -731,6 +731,10 @@ Hoá đơn bán lúc kho điểm bán chưa có hàng vẫn ghi sổ doanh thu. 
 2. Chip [[Kho đủ để trừ bù]] là hoá đơn trừ được ngay.
 3. Bấm [[Trừ bù]] trên từng hoá đơn, hoặc [[Trừ bù cả điểm này]].
 
+**Xuất Excel cả tháng**
+- Chọn [[Tháng này]], bấm [[Xuất Excel N]]: tệp có đủ mọi hoá đơn của tháng.
+- Màn hiện 500 hoá đơn mỗi lượt, bấm [[Xem thêm N hoá đơn]] để hiện thêm.
+
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|

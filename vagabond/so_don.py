@@ -242,11 +242,15 @@ def _doc_si(tu, den):
 
 	ra = []
 	for r in banh_si.ds_don().get("rows") or []:
-		if not t.trong_khoang(r.get("ngay"), tu, den):
+		# v770: đơn sỉ xếp theo ngày đang hẹn (ngày chốt, hoặc ngày khách muốn khi
+		# chưa chốt) và ghi rõ trạng thái lịch khi chưa chốt.
+		ngay = r.get("ngay_hen") or r.get("ngay")
+		if not t.trong_khoang(ngay, tu, den):
 			continue
 		mon = [{"ma": x.get("ma"), "ten": x.get("ten"), "sl": x.get("sl")} for x in r.get("dong") or []]
-		ra.append(t.dong("si", r.get("ma"), r.get("ngay"), r.get("khach"), mon, tt=t.TT_SI.get(r.get("trang_thai"), "cho_giao"),
-			nhan_tt=r.get("nhan"), mo=r.get("name"), tien=r.get("tong")))
+		nhan = r.get("nhan") if r.get("lich", "da_chot") == "da_chot" else r.get("lich_nhan")
+		ra.append(t.dong("si", r.get("ma"), ngay, r.get("khach"), mon, tt=t.TT_SI.get(r.get("trang_thai"), "cho_giao"),
+			nhan_tt=nhan, mo=r.get("name"), tien=r.get("tong")))
 	return ra
 
 

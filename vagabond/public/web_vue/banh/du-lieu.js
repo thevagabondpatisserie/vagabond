@@ -178,7 +178,9 @@ export const ANH_CO = ANH_DUNG_CU[1];
 export const ANH_O_MAC_DINH = Object.fromEntries([
   ...DO_KEM.map(x => [x.ka, x.i]), ...DUNG_CU_DON.map(x => [x.ka, x.i]),
   ...NUMS.map(x => [x.ka, x.img]), ...ADDONS.map(x => [x.ka, x.img]),
-  [THIEP_EP_KIM.ka, THIEP_EP_KIM.img], ['anh_co_mau', ANH_CO], ['anh_thiep_nho', '']
+  [THIEP_EP_KIM.ka, THIEP_EP_KIM.img], ['anh_co_mau', ANH_CO], ['anh_thiep_nho', ''],
+  /* v769 (#704): hai ảnh phần mở đầu trang Bánh sỉ (si/app.js ANH_SI); chưa tải thì không có khối ảnh. */
+  ['anh_si_croissant', ''], ['anh_si_mat_cat', '']
 ]);
 /* v681 (BẢN 2 mục 2.7): logo cách thanh toán là tệp trong repo, không gọi link ngoài
    lúc chạy. Visa, Mastercard, JCB: payrexx/payment-logos (CC0). Napas, VietQR: logo chính
