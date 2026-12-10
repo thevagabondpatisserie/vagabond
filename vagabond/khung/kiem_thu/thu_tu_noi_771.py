@@ -7,6 +7,7 @@ số thì máy tự nối; hai hồ sơ trở lên thì để Sales chọn; số
 Dữ liệu giả cùng dạng.
 """
 
+import re
 import sys
 import types
 import unittest.mock as um
@@ -17,6 +18,7 @@ from vagabond.khung.kiem_thu import thu_hop_thu_729 as k729
 from vagabond import hop_thu_thuan as t  # noqa: E402
 
 CD = dict(k729.CD_BAT, wa_nhan=1)
+GOP = ("Khách lẻ", "Khách lẻ Online", "Khách bán lẻ")
 
 
 class KhoKhach(k729.Kho):
@@ -31,9 +33,16 @@ class KhoKhach(k729.Kho):
 		if "tabCustomer" not in cau:
 			return []
 		self.dem_sql += 1
-		duoi, gioi_han = ts[0].lstrip("%"), ts[1]
-		ds = [k729.Doi({"name": r["name"], "customer_name": r["customer_name"]}) for r in self.bang["Customer"].values()
-			if not r["disabled"] and str(r.get("mobile_no") or "").endswith(duoi)]
+		if len(ts) == 2:  # câu cũ trước Codex #710: đuôi số trên chuỗi gốc, giới hạn trước khi loại khách gộp
+			duoi, gioi_han = ts[0].lstrip("%"), ts[1]
+			hop = [r for r in self.bang["Customer"].values() if str(r.get("mobile_no") or "").endswith(duoi)]
+		else:  # câu mới: bỏ ký tự trang trí của số, khớp đúng một trong các dạng, loại khách gộp TRONG câu
+			gop, dang, gioi_han = ts
+			# Bỏ đúng những ký tự câu SQL thật bỏ (đọc từ các replace(.., 'x', '') trong câu).
+			bo = {ord(c): None for c in re.findall(r", '(.)', ''\)", cau)}
+			hop = [r for r in self.bang["Customer"].values() if r["name"] not in gop
+				and str(r.get("mobile_no") or "").translate(bo) in dang]
+		ds = [k729.Doi({"name": r["name"], "customer_name": r["customer_name"]}) for r in hop if not r["disabled"]]
 		return ds[:gioi_han]
 
 
@@ -41,7 +50,8 @@ def _gia_kh():
 	"""khach_hang nạp ban_hang (cần requests, CI không có): thay cả mô đun ở
 	sys.modules; tu_noi_theo_sdt nạp nó trong thân hàm nên vậy là đủ."""
 	gia = types.ModuleType("vagabond.khach_hang")
-	gia.la_khach_gop = lambda m: (not m) or m == "Khách lẻ"
+	gia.la_khach_gop = lambda m: (not m) or m in GOP
+	gia.ds_khach_gop = lambda: list(GOP)
 	return um.patch.dict(sys.modules, {"vagabond.khach_hang": gia})
 
 
@@ -107,3 +117,29 @@ def _go_trong_tin():
 	la("Facebook: chỉ ghi số, không nối", (ds[0]["sdt"], ds[0].get("khach")), ("0900000123", None))
 	_k, ds = _chay(khach, [t._tin("whatsapp", "P1", "84911111222", "w9", "Vào", 0, "Giao số 0900 000 123")])
 	la("WhatsApp: số trong tin không dùng để nối", ds[0].get("khach"), None)
+
+
+@ca("v771 Codex #710: hai hồ sơ cùng số nhưng viết khác (có dấu cách, chấm, +84) vẫn tính là hai, không tự nối; số khác chỉ trùng đuôi không tính")
+def _viet_khac():
+	_k, ds = _chay([{"name": "KH-1", "customer_name": "Chị A", "mobile_no": "0900000777"},
+		{"name": "KH-2", "customer_name": "Chị B", "mobile_no": "0900 000 777"}], [_tin_wa()])
+	la("dấu cách: không nối", ds[0].get("khach"), None)
+	_k, ds = _chay([{"name": "KH-1", "customer_name": "Chị A", "mobile_no": "0900.000.777"},
+		{"name": "KH-2", "customer_name": "Chị B", "mobile_no": "+84 900-000-777"}], [_tin_wa()])
+	la("dấu chấm, +84: không nối", ds[0].get("khach"), None)
+	_k, ds = _chay([{"name": "KH-1", "customer_name": "Chị A", "mobile_no": "0900 000 777"}], [_tin_wa()])
+	la("một hồ sơ viết có dấu cách: vẫn tự nối", ds[0].get("khach"), "KH-1")
+	_k, ds = _chay([{"name": "KH-1", "customer_name": "Chị A", "mobile_no": "0900000777"},
+		{"name": "KH-2", "customer_name": "Chị B", "mobile_no": "1900000777"}], [_tin_wa()])
+	la("số khác chỉ trùng đuôi: không tính, vẫn nối KH-1", ds[0].get("khach"), "KH-1")
+
+
+@ca("v771 Codex #710: khách gộp của quầy cùng số không chiếm chỗ trong giới hạn dò; còn hai hồ sơ thật thì không tự nối")
+def _gop_chiem_cho():
+	khach = [{"name": g, "customer_name": g, "mobile_no": "0900000777"} for g in GOP] + [
+		{"name": "KH-1", "customer_name": "Chị A", "mobile_no": "0900000777"},
+		{"name": "KH-2", "customer_name": "Chị B", "mobile_no": "0900000777"}]
+	_k, ds = _chay(khach, [_tin_wa()])
+	la("ba khách gộp + hai hồ sơ thật: không nối", ds[0].get("khach"), None)
+	_k, ds = _chay(khach[:4], [_tin_wa()])
+	la("ba khách gộp + một hồ sơ thật: nối hồ sơ thật", ds[0].get("khach"), "KH-1")

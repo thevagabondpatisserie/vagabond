@@ -1353,3 +1353,14 @@ def chon_tu_noi(ds):
 	sơ khớp; không có hoặc từ hai hồ sơ trở lên thì "" (Sales chọn). THUẦN."""
 	ds = [x for x in dict.fromkeys(ds or []) if x]
 	return ds[0] if len(ds) == 1 else ""
+
+
+# v771 Codex #710: ký tự người gõ chen vào số điện thoại trên hồ sơ khách.
+KY_TU_SO_TRANG_TRI = (" ", ".", "-", "+", "(", ")")
+
+
+def dang_so_luu(s9):
+	"""Các dạng một số (chín chữ số, không số 0 đầu) có thể được lưu trên hồ sơ
+	sau khi bỏ ký tự trang trí: 9 số, 0 + 9 số, 84 + 9 số. THUẦN."""
+	s9 = str(s9 or "").strip()
+	return (s9, "0" + s9, "84" + s9) if s9 else ()

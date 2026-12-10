@@ -245,15 +245,22 @@ def _noi_san(ht, tin):
 
 
 def khach_trung_sdt(so, gioi_han=3):
-	"""Hồ sơ khách (Customer đang dùng) có số di động trùng số này. MỘT nguồn
-	cho gợi ý nối ở thẻ Thông tin và cho tự nối (v771)."""
+	"""Hồ sơ khách (Customer đang dùng, không phải khách gộp của quầy) có số di
+	động trùng số này. MỘT nguồn cho gợi ý nối ở thẻ Thông tin và cho tự nối (v771).
+	Codex #710: so trên số đã bỏ ký tự trang trí ở CẢ hai phía (0900 000 777 =
+	0900000777 = +84900000777) và loại khách gộp TRONG câu, trước giới hạn, để
+	hai hồ sơ thật không bị đếm thành một."""
+	from vagabond.khach_hang import ds_khach_gop
 	from vagabond.lib import sdt_so
 
-	s = sdt_so(so)
-	if not s:
+	dang = t.dang_so_luu(sdt_so(so))
+	if not dang:
 		return []
-	return frappe.db.sql("select name, customer_name from `tabCustomer` where disabled = 0 and mobile_no like %s limit %s",
-		("%" + s, int(gioi_han)), as_dict=True)
+	sach = "ifnull(mobile_no, '')"
+	for c in t.KY_TU_SO_TRANG_TRI:
+		sach = "replace(%s, '%s', '')" % (sach, c)
+	return frappe.db.sql("select name, customer_name from `tabCustomer` where disabled = 0 and name not in %s and "
+		+ sach + " in %s limit %s", (tuple(ds_khach_gop()), dang, int(gioi_han)), as_dict=True)
 
 
 def tu_noi_theo_sdt(ht, so):
