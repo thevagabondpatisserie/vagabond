@@ -168,3 +168,68 @@ def _luu_lai_lan_hai():
 	khong_nem("lưu lần hai", lambda: pe.save(ignore_permissions=True))
 	tren_he = frappe.db.get_value("Payment Entry", pe.name, "remarks") or ""
 	dung("cau cua minh van con sau lan luu thu hai", cau in tren_he)
+
+
+# ------------------------------------------------ Phiếu nhập kho, v769
+#
+# Thu mua 10/12/2026: bản in PNK đã nhập kho phải có sẵn số thực nhận. Ca
+# dựng phiếu GIẢ trong bộ nhớ (không insert, không đọc phiếu thật nào), rồi
+# dựng mẫu bằng chính môi trường Jinja của Frappe, để chứng minh hàm
+# pnk_so_in đã khai trong hooks thật sự gọi được lúc in.
+
+
+def _pnk_gia(docstatus, la_tra=0):
+	pr = frappe.new_doc("Purchase Receipt")
+	pr.name = "PNK-THU-768"
+	pr.owner = "Administrator"
+	pr.supplier = "NCC THU 768 KHONG CO THAT"
+	pr.supplier_name = "Nhà cung cấp thử"
+	pr.posting_date = frappe.utils.today()
+	pr.set_warehouse = "Kho thu 768"
+	pr.append("items", {"item_code": "NVLT768A", "item_name": "Bột thử", "uom": "Túi", "qty": 2.5, "rejected_qty": 0})
+	pr.append("items", {"item_code": "NVLT768B", "item_name": "Bơ thử", "uom": "Kg", "qty": 4, "rejected_qty": 1})
+	for i, r in enumerate(pr.items):
+		r.name = "pnk-thu-768-%d" % i
+	pr.docstatus = docstatus
+	if la_tra:
+		pr.is_return = 1
+		for r in pr.items:
+			r.qty = -r.qty
+	return pr
+
+
+def _render_pnk(pr):
+	from vagabond import mau_in
+
+	mau = mau_in.doc_mau("phieu_nhap_kho.html")
+	# Site bench cài mới không có hai ô iPOS của Nhà cung cấp (Custom Field
+	# chỉ có trên site thật), câu SELECT trong mẫu ném 1054. Chỉ ở site thiếu
+	# cột thì thay hai dòng đọc đó bằng chuỗi rỗng; phần số thực nhận giữ
+	# nguyên. Bench CI 10/12/2026 đỏ đúng chỗ này.
+	for o in ("custom_ma_ipos", "custom_dia_chi_ipos"):
+		if not frappe.db.has_column("Supplier", o):
+			dong = '{%% set %s = frappe.db.get_value("Supplier", doc.supplier, "%s") %%}' % (
+				"ncc_ma" if o == "custom_ma_ipos" else "ncc_dc", o)
+			if mau.count(dong) != 1:
+				frappe.throw("Mẫu PNK đổi dòng đọc %s, sửa lại ca kiểm." % o)
+			mau = mau.replace(dong, dong.split(" = ")[0] + ' = "" %}')
+	return frappe.render_template(mau, {"doc": pr})
+
+
+@ca("mau in PNK v769: phieu da nhap kho in so thuc nhan, phieu nhap de trong")
+def _pnk_so_thuc_nhan():
+	xong = khong_nem("dựng bản in PNK đã nhập", lambda: _render_pnk(_pnk_gia(1)))
+	nhap = khong_nem("dựng bản in PNK nháp", lambda: _render_pnk(_pnk_gia(0)))
+	if not xong or not nhap:
+		return
+	dung("da nhap: co dau da nhap kho", "ĐÃ NHẬP KHO" in xong)
+	dung("da nhap: so le 2.5 in dung", "<b>2.5</b>" in xong)
+	dung("da nhap: tong thuc nhan 6.5", "<b>6.5</b>" in xong)
+	dung("da nhap: ghi phan tra lai", "Trả lại 1" in xong)
+	dung("da nhap: khong con chu ghi tay", "(ghi tay)" not in xong)
+	dung("nhap: con chu ghi tay", "(ghi tay)" in nhap)
+	dung("nhap: khong in so thuc nhan", "<b>2.5</b>" not in nhap)
+	tra = khong_nem("dựng bản in phiếu trả NCC đã ghi sổ", lambda: _render_pnk(_pnk_gia(1, la_tra=1)))
+	if tra:
+		dung("phieu tra (Codex #706): khong dau da nhap kho", "ĐÃ NHẬP KHO" not in tra)
+		dung("phieu tra: khong in so am vao cot thuc nhan", "<b>-2.5</b>" not in tra)

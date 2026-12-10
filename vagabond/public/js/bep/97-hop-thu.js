@@ -1160,7 +1160,7 @@ async function htkThongTin(kb, ht, o, sangTaoDon) {
   if (bn) bn.onclick = function () {
     sheet('Hồ sơ khách của hội thoại', [
       { label: 'Nối vào hồ sơ khác', phu: 'Nối nhầm người: tìm đúng khách theo số điện thoại', value: 'doi' },
-      { label: 'Bỏ nối hồ sơ', phu: 'Hội thoại trở về tên trên ' + (HTK_TEN_KENH[x.kenh] || 'kênh'), value: 'bo' }
+      { label: 'Bỏ nối hồ sơ', phu: 'Trở về tên trên ' + (HTK_TEN_KENH[x.kenh] || 'kênh') + ', máy không tự nối lại', value: 'bo' }
     ], null, async function (it) {
       if (it.value === 'doi') return htkTimKhach(ht, x.sdt, lai);
       try { await api(HTK_M + 'bo_noi_khach', { ht: ht }); toast('Đã bỏ nối.'); lai(); } catch (e) { toast(htkLoi(e)); }

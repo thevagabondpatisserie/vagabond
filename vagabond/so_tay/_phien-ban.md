@@ -12,12 +12,21 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v774
+## v777
 - Chưa ưng chữ AI: Sửa bằng AI theo góp ý, đổi câu mở bài, sửa giọng văn
 - AI học giọng viết từ Kho bản thảo
 
-## v773
+## v776
 - Giám đốc sửa nội dung gốc bài đăng: chép xuống các kênh và báo người gửi
+
+## v775
+- Chat tư vấn khách: nối hồ sơ khách và tự nối khi trùng số WhatsApp
+
+## v774
+- Tin tự động: Zalo không gửi được thì gửi WhatsApp
+
+## v773
+- In phiếu nhập kho đã có số thực nhận
 
 ## v772
 - Hoá đơn chưa trừ kho và trừ bù

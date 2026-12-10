@@ -39,6 +39,13 @@ def la_khach_gop(ma):
 	m = (ma or "").strip()
 	return (not m) or m == KHACH_LE or m in KHACH_GOP
 
+
+def ds_khach_gop():
+	"""Mã các khách gộp (giỏ dùng chung) để loại ngay trong câu dò (v771)."""
+	from vagabond.ban_hang import KHACH_LE
+
+	return sorted(KHACH_GOP | {KHACH_LE})
+
 # Nhom khach ben ERPNext nao duoc coi la khach SI. Nhan dien theo TEN nhom
 # chu khong liet ke cung, vi ke toan hay them nhom moi (hien co "Khach si
 # B2B", truoc do la "Khach si"). Con lai la khach le.
