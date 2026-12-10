@@ -19,6 +19,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v773
 - Giám đốc sửa nội dung gốc bài đăng: chép xuống các kênh và báo người gửi
 
+## v772
+- Hoá đơn chưa trừ kho và trừ bù
+
 ## v771
 - Đơn sỉ web: chốt ngày giao và nhóm Đơn sỉ trên Kiểm bánh
 

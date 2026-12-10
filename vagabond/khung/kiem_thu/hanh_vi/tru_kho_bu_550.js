@@ -79,7 +79,11 @@ function mayChu(canh) {
         };
         var dem = { '': tat.length };
         CHANG.forEach(function (c) { dem[c.k] = tat.filter(function (o) { return thuoc(o, c.k); }).length; });
-        return { hd: tat.filter(function (o) { return thuoc(o, a.chang); }), dem: dem, chang: CHANG, bi_cat: 0,
+        var hien = tat.filter(function (o) { return thuoc(o, a.chang); });
+        /* v771: canh.nhieu gia lap nhom co nhieu to hon so the dang hien. */
+        var tongChang = canh.nhieu || hien.length;
+        if (canh.nhieu) dem[a.chang || ''] = canh.nhieu;
+        return { hd: hien, dem: dem, chang: CHANG, tong: tongChang, bi_cat: Math.max(0, tongChang - hien.length), gioi_han: hien.length,
           duoc_tru: canh.thuNgan ? 0 : 1, diem: [{ ma: 'SALES', ten: 'Sales Online' }, { ma: 'TCV', ten: 'District 1' }] };
       }
       if (m === 'vagabond.tru_kho_bu.tru_bu_hd') {
@@ -238,8 +242,30 @@ function chu(el) { return String(el.innerHTML || ''); }
     await app.bam(app.mot('[data-dsxuat]'));
     var x = app.mc.cuoi('vagabond.khung.cong_cu_ds.xuat_excel');
     bang('màn', x.a.man, 'tru_kho');
-    bang('bộ lọc Excel bằng bộ lọc màn', JSON.parse(x.a.loc), app.mc.cuoi('vagabond.tru_kho_bu.ds_chua_tru_kho').a);
+    var manA = JSON.parse(JSON.stringify(app.mc.cuoi('vagabond.tru_kho_bu.ds_chua_tru_kho').a));
+    bang('màn xin 500 thẻ', manA.so, 500);
+    delete manA.so;
+    bang('bộ lọc Excel bằng bộ lọc màn (không gửi số thẻ)', JSON.parse(x.a.loc), manA);
     bang('tải tệp', app.tai, ['tru_kho.xlsx']);
+  });
+
+  await ca('v771 nhóm hơn 500 tờ: chip và nút Excel ghi đủ số, báo đang hiện bao nhiêu, Xem thêm xin thêm 500, đổi chip thì về 500', async function () {
+    var app = await moMan({ nhieu: 1234 });
+    dung('nút Excel ghi đủ 1234', chu(app.mot('[data-dsxuat]')).indexOf('Xuất Excel 1234') >= 0);
+    var nhac = app.mot('#tkXemThem').parentNode;
+    dung('báo đang hiện 2 trên 1234', chu(nhac).indexOf('<b>2</b>') >= 0 && chu(nhac).indexOf('<b>1234</b>') >= 0 && chu(nhac).indexOf('Đang hiện') >= 0);
+    dung('không còn câu chia khoảng ngày', !/khoảng ngày hẹp hơn/.test(chu(app.tl.body)));
+    dung('nút Xem thêm ghi 500', chu(app.mot('#tkXemThem')).indexOf('Xem thêm 500 hoá đơn') >= 0);
+    await app.bam(app.mot('#tkXemThem'));
+    bang('xin thêm đúng 500 sau số đang hiện', app.mc.cuoi('vagabond.tru_kho_bu.ds_chua_tru_kho').a.so, 502);
+    bang('vẫn giữ chặng', app.mc.cuoi('vagabond.tru_kho_bu.ds_chua_tru_kho').a.chang, 'cho');
+    await app.bam(chip(app, 'chang|da_tru_bu'));
+    bang('đổi chip thì về 500', app.mc.cuoi('vagabond.tru_kho_bu.ds_chua_tru_kho').a.so, 500);
+  });
+
+  await ca('v771 nhóm không bị cắt thì không có khối báo và nút Xem thêm', async function () {
+    var app = await moMan();
+    bang('không có nút Xem thêm', app.tim('#tkXemThem').length, 0);
   });
 
   await ca('Chip bill quầy và chip đơn Sales đọc cùng một khoá tt_kho, cùng chữ', async function () {
