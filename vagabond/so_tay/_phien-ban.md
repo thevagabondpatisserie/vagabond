@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v766
+- Chat tư vấn khách: gửi món dạng thẻ có ảnh
+
 ## v765
 - Đối soát beFood: tải tay Báo cáo kinh doanh
 

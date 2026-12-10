@@ -417,19 +417,20 @@ def _zalo_get(duong, params):
 	return ok, loi, j
 
 
-def _gui_kenh(h, chu):
-	"""Gửi một tin chữ qua API chính thức của kênh. Trả mã tin của kênh; lỗi thì ném LoiGui."""
+def _gui_kenh(h, chu, msg=None):
+	"""Gửi một tin qua API chính thức của kênh. Trả mã tin của kênh; lỗi thì ném LoiGui.
+	msg (v764): thân tin đúng khuôn của kênh (thẻ món, hop_thu_thuan.goi_the_mon); không có thì gửi chữ."""
 	if frappe.flags.get("vagabond_kiem_that"):
 		raise LoiGui("Đang chạy kiểm thử tích hợp, không gửi tin ra ngoài.")
 	if h.kenh in ("facebook", "instagram"):
 		tok = _token_trang()
 		j = _graph("POST", "me/messages", tok, than={"recipient": {"id": h.ma_khach_kenh},
-			"messaging_type": "RESPONSE", "message": {"text": chu}})
+			"messaging_type": "RESPONSE", "message": msg or {"text": chu}})
 		return str(j.get("message_id") or "")
 	if h.kenh == "zalo":
 		from vagabond import zalo_oa
 
-		ok, loi, j = zalo_oa._post("message/cs", {"recipient": {"user_id": h.ma_khach_kenh}, "message": {"text": chu}})
+		ok, loi, j = zalo_oa._post("message/cs", {"recipient": {"user_id": h.ma_khach_kenh}, "message": msg or {"text": chu}})
 		if not ok and loi == "Không gọi được Zalo":
 			raise LoiChuaRo(CHU_CHUA_RO)
 		if not ok:
@@ -443,8 +444,9 @@ def _gui_kenh(h, chu):
 		phone_id, tok = whatsapp.chi_so(c.get("wa_phone_id")), key(c, "wa_token")
 		if not (phone_id and tok):
 			raise LoiGui("Chưa điền Phone Number ID hoặc token WhatsApp trong Cài đặt lõi và API.")
-		ma, j = whatsapp._goi("POST", "%s/messages" % phone_id, tok, {"messaging_product": "whatsapp",
-			"to": whatsapp.chi_so(h.ma_khach_kenh), "type": "text", "text": {"body": chu}})
+		than = {"messaging_product": "whatsapp", "to": whatsapp.chi_so(h.ma_khach_kenh)}
+		than.update(msg or {"type": "text", "text": {"body": chu}})
+		ma, j = whatsapp._goi("POST", "%s/messages" % phone_id, tok, than)
 		if not ma:
 			# whatsapp._goi trả 0 khi lỗi mạng: không biết Meta đã nhận chưa.
 			raise LoiChuaRo(CHU_CHUA_RO)
@@ -484,11 +486,12 @@ def _tin_khach_cuoi(ht):
 	return r[0].name if r else ""
 
 
-def gui_trong_khoa(ht, chu, nguon, nguoi, khoa_gui, du_thao=None, tin_khach_cuoi=None):
+def gui_trong_khoa(ht, chu, nguon, nguoi, khoa_gui, du_thao=None, tin_khach_cuoi=None, goi=None):
 	"""Gửi một tin. Khoá hội thoại, ghi dòng Đang gửi và commit TRƯỚC khi gọi
 	kênh: bấm hai lần (cùng khoa_gui) thì lần sau trả dòng đã có, không gửi lại.
 	tin_khach_cuoi (trợ lý tự gửi): tin khách mà câu soạn trả lời; khách đã nhắn
 	thêm thì KHÔNG gửi, câu soạn nằm lại chờ Sales (Codex #671).
+	goi (v764 thẻ món): {"loai", "msg", "the"} một tin đúng khuôn kênh; chu là chữ lưu sổ của tin đó.
 	Trả dict {ok, tin, loi, chua_ro, bo_qua}."""
 	frappe.db.sql("select name from `tab%s` where name = %%s for update" % DT_HT, ht)
 	h = frappe.db.get_value(DT_HT, ht, "*", as_dict=True)
@@ -524,13 +527,14 @@ def gui_trong_khoa(ht, chu, nguon, nguoi, khoa_gui, du_thao=None, tin_khach_cuoi
 			"khoa_gui": khoa_gui or "", "loi": ""})
 		d.save(ignore_permissions=True)
 	else:
-		d = frappe.get_doc({"doctype": DT_TIN, "hoi_thoai": ht, "chieu": "Ra", "loai": "Chữ", "noi_dung": chu,
-			"ma_tin": "gui:" + secrets.token_hex(10), "luc": bay_gio, "nguon": nguon, "nguoi": nguoi,
-			"trang_thai": "Đang gửi", "khoa_gui": khoa_gui or ""})
+		d = frappe.get_doc({"doctype": DT_TIN, "hoi_thoai": ht, "chieu": "Ra", "loai": (goi or {}).get("loai") or "Chữ",
+			"noi_dung": chu, "ma_tin": "gui:" + secrets.token_hex(10), "luc": bay_gio, "nguon": nguon, "nguoi": nguoi,
+			"trang_thai": "Đang gửi", "khoa_gui": khoa_gui or "",
+			"the_mon": json.dumps((goi or {}).get("the"), ensure_ascii=False) if (goi or {}).get("the") else ""})
 		d.insert(ignore_permissions=True)
 	frappe.db.commit()
 	try:
-		ma = _gui_kenh(h, chu)
+		ma = _gui_kenh(h, chu, goi["msg"]) if goi else _gui_kenh(h, chu)
 	except LoiGui as e:
 		# Tin vọng của Trang có thể đã tới TRONG lúc chờ kênh và ghi dòng này Đã gửi
 		# (_xac_nhan_chua_ro): khoá dòng, đọc lại rồi mới ghi, không đè xác nhận đó.
@@ -576,6 +580,41 @@ def gui(ht=None, noi_dung=None, khoa_gui=None, du_thao=None):
 	if not kq["ok"]:
 		frappe.throw(kq["loi"] or "Kênh chưa nhận tin.", title="Chưa gửi được")
 	return kq
+
+
+@frappe.whitelist(methods=["POST"])
+def gui_mon(ht=None, mon=None, chu_kem=None, khoa_gui=None):
+	"""v764 (anh Việt duyệt 09/12/2026): Sales tick một hoặc nhiều món, gửi khách thẻ có ảnh, giá, mô tả
+	và hai nút "Xem và đặt trên web", "Đặt qua tin nhắn". Một lần bấm có thể ra nhiều tin (câu kèm, băng
+	chuyền, hay mỗi món một tin ở Zalo, WhatsApp): mỗi tin một khoá gửi riêng theo vai tin (khoa_gui:chu, :the, :mon:i, :nut), nên
+	bấm lại sau lỗi chỉ gửi những tin chưa đi, không gửi trùng tin đã tới khách."""
+	_kiem()
+	from vagabond import hop_thu_don
+
+	ht = str(ht or "")
+	ma_ds = json.loads(mon) if isinstance(mon, str) and mon.strip().startswith("[") else mon
+	ma_ds, loi = t.chon_mon_hop_le(ma_ds)
+	if loi:
+		frappe.throw(loi, title="Chưa gửi được")
+	# Mã món kiểm lại ở cửa ghi: chỉ món đang bán, có giá (cùng luật ô chọn món).
+	the = hop_thu_don.the_mon_cua(ma_ds)
+	la = [m for m in ma_ds if m not in {x["ma"] for x in the}]
+	if la:
+		frappe.throw("Món %s không còn bán hoặc chưa có giá. Bỏ món này rồi gửi lại." % ", ".join(la), title="Chưa gửi được")
+	kenh = frappe.db.get_value(DT_HT, ht, "kenh")
+	if not kenh:
+		frappe.throw("Không tìm thấy hội thoại.")
+	goi_ds = t.goi_the_mon(kenh, the, str(chu_kem or "").strip()[:TRAN_TIN])
+	khoa = str(khoa_gui or "")[:50] or secrets.token_hex(8)
+	da = 0
+	for g in goi_ds:
+		kq = gui_trong_khoa(ht, g["chu"], "Sales", frappe.session.user, "%s:%s" % (khoa, g["vai"]), goi=g)
+		if not kq["ok"]:
+			truoc = ("Đã gửi %d trên %d tin. " % (da, len(goi_ds))) if da else ""
+			frappe.throw(truoc + (kq["loi"] or "Kênh chưa nhận tin.") + (" Bấm gửi lại: tin đã tới khách không gửi lại."
+				if da and not kq.get("chua_ro") else ""), title="Chưa gửi xong")
+		da += 1
+	return {"ok": 1, "so_tin": len(goi_ds), "so_mon": len(the)}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -691,7 +730,7 @@ def mo(ht=None, truoc=None):
 	if truoc:
 		loc["luc"] = ["<", truoc]
 	tin = frappe.get_all(DT_TIN, filters=loc, fields=["name", "chieu", "loai", "noi_dung", "tep", "luc", "nguon",
-		"nguoi", "trang_thai", "loi", "dua_tren"], order_by="luc desc, creation desc", limit_page_length=TRANG_TIN + 1)
+		"nguoi", "trang_thai", "loi", "dua_tren", "the_mon"], order_by="luc desc, creation desc", limit_page_length=TRANG_TIN + 1)
 	con_cu = 1 if len(tin) > TRANG_TIN else 0
 	tin = list(reversed(tin[:TRANG_TIN]))
 	du_thao = frappe.get_all(DT_TIN, filters={"hoi_thoai": ht, "trang_thai": "Chờ duyệt"},
@@ -702,6 +741,12 @@ def mo(ht=None, truoc=None):
 	for x in tin + ghi_chu:
 		x["ten_nguoi"] = ten.get(x.nguoi or "", "")
 		x["luc"] = str(x.luc or "")
+	for x in tin:
+		# v764: thẻ món đã gửi, app vẽ lại thành thẻ có ảnh.
+		try:
+			x["the_mon"] = json.loads(x.the_mon) if x.get("the_mon") else []
+		except ValueError:
+			x["the_mon"] = []
 	for x in du_thao:
 		x["luc"] = str(x.luc or "")
 		x["nhom_chu"] = [dict((a, b) for a, b, _ in t.NHOM_QUAN_TRONG).get(m, m) for m in (x.nhom or "").split(",") if m]

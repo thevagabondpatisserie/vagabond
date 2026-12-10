@@ -2390,7 +2390,7 @@ Tin khách nhắn Facebook, Instagram, Zalo OA, WhatsApp về chung một danh s
 
 **Các bước**
 1. Phân hệ Bán hàng, bấm [[Chat tư vấn khách]]. Chip lọc theo trạng thái, kênh, khoảng ngày.
-2. Chạm một hội thoại, gõ rồi bấm [[Gửi]]. [[Câu mẫu]] chọn câu có sẵn, [[Gửi món]] gửi tên và giá món.
+2. Chạm một hội thoại, gõ rồi bấm [[Gửi]]. [[Câu mẫu]] chọn câu có sẵn, [[Gửi món]] gửi thẻ món có ảnh và giá.
 3. Khung "Trợ lý soạn sẵn, chờ duyệt": [[Gửi]] nếu đúng, [[Sửa]] để sửa rồi gửi, [[Bỏ]] nếu không dùng.
 4. Chưa trả lời được ngay: [[Việc khác]], [[Hứa nhắn lại]], chọn giờ nhắc.
 5. Bấm tên khách để mở thẻ [[Thông tin]]: hạng, điểm Club, món hay mua, ghi chú nội bộ. Ô Nhịp mua có chip đỏ "Quá N ngày" khi khách quá nhịp (nên nhắn chăm sóc), xanh "Đúng nhịp" khi chưa tới.
@@ -2519,6 +2519,31 @@ Từ khoá: tin tự động, câu hẹn ngoài giờ, tin QR, xác nhận đơn
 **Lưu ý**
 - Tin gọi xe, giao xong, bánh sẵn sàng chỉ cho đơn lên từ chat. Tin Đã nhận tiền chỉ khi bật Lên đơn chat vào ERP.
 - Quá giờ nhắn (24 giờ, Zalo 7 ngày) máy không gửi, ghi dòng nội bộ "Chưa gửi tin ...": Sales gọi khách.
+
+## Chat tư vấn khách: gửi món dạng thẻ có ảnh
+Từ khoá: gửi món, thẻ món, ảnh món, gửi ảnh bánh, gửi menu, băng chuyền, đặt qua tin nhắn, xem và đặt trên web
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách, khung soạn tin | [[Gửi món]], [[Xem trước]], [[Gửi]] |
+
+**Cách dùng**
+1. Trong hội thoại bấm [[Gửi món]]. Gõ tên hoặc bấm chip nhóm món, chạm từng món để tick (tối đa 10 món một lần).
+2. Bấm [[Xem trước]]: thấy đúng thẻ khách nhận. Sửa câu gửi kèm nếu cần, bấm [[Gửi]] (nút ghi số món, ví dụ "Gửi 2 món").
+3. Thẻ hiện lại trong khung chat kèm tên người gửi và giờ, Sales khác mở hội thoại biết đã gửi món gì.
+4. Khách bấm "Xem và đặt trên web" thì mở trang bánh trên web để tự đặt. Khách bấm "Đặt qua tin nhắn" thì chat hiện "Đặt qua tin nhắn: <tên món>": Sales bấm [[Lên đơn]] như bình thường.
+
+**Khách thấy gì trên từng kênh**
+| Kênh | Khách nhận |
+|---|---|
+| Facebook, Instagram | Câu gửi kèm, rồi một dãy thẻ vuốt ngang, mỗi thẻ hai nút |
+| Zalo | Mỗi món một tin ảnh kèm tên, giá, mô tả, rồi một tin có nút xem từng món trên web và nút Đặt qua tin nhắn |
+| WhatsApp | Câu gửi kèm, rồi mỗi món một tin ảnh có nút Đặt qua tin nhắn; link web nằm trong tin |
+
+**Lưu ý**
+- Ảnh, giá, mô tả lấy từ món trên hệ thống. Món chưa có mô tả thì dòng chọn ghi vàng; Marketing điền mô tả món thì lần gửi sau có.
+- Bánh có trang riêng trên web thì nút web mở trang bánh; món khác mở trang đặt bánh.
+- Gửi lỗi giữa chừng thì bấm gửi lại: tin đã tới khách không gửi lại lần hai.
 
 ## Chat tư vấn khách: gửi form đặt bánh để khách tự điền
 Từ khoá: gửi form, form đặt bánh, khách tự điền, link đặt bánh, botcake form, link hết hạn

@@ -66,7 +66,7 @@ TEN_LOC_TT = {"": "Tất cả", TT_CHUA_TRA_LOI: "Chưa trả lời", "cua_toi":
 LOC_NGAY = (1, 7, 30, 0)
 TEN_LOC_NGAY = {1: "Hôm nay", 7: "7 ngày", 30: "30 ngày", 0: "Mọi lúc"}
 
-LOAI_TIN = ("Chữ", "Ảnh", "Tệp", "Nhãn dán", "Vị trí", "Khác")
+LOAI_TIN = ("Chữ", "Ảnh", "Tệp", "Nhãn dán", "Vị trí", "Khác", "Thẻ món")
 CHIEU = ("Vào", "Ra", "Nội bộ")
 
 # Ba chế độ của trợ lý (anh Việt chọn Duyệt từng tin lúc mới bật).
@@ -320,6 +320,15 @@ def _tin(kenh, ma_kenh, ma_khach, ma_tin, chieu, luc_ms, noi_dung="", loai="Ch�
 	}
 
 
+def _chu_nut(tieu_de, payload):
+	"""Khách bấm nút của tin: nút "Đặt qua tin nhắn" của thẻ món (v764) mang tên món trong payload
+	thì hiện "Đặt qua tin nhắn: <tên món>"; nút khác hiện chữ trên nút."""
+	payload = str(payload or "")
+	if payload.startswith(TIEN_TO_DAT):
+		return payload
+	return str(tieu_de or "") or payload or "[Khách bấm nút]"
+
+
 def doc_meta(goi):
 	"""Gói sự kiện Messenger hoặc Instagram -> danh sách tin. THUẦN.
 
@@ -351,6 +360,12 @@ def doc_meta(goi):
 				chieu = "Ra" if echo else "Vào"
 				chu = msg.get("text") or ""
 				tep_ds = msg.get("attachments") or []
+				# v764: tin vọng của băng chuyền thẻ món: ghi đúng chữ của dòng đã gửi để khớp, không ra "[Tin khác]".
+				the = chu_tin_vong_the(tep_ds) if echo and not chu else ""
+				if the:
+					ra.append(_tin(kenh, ma_kenh or nhan, ma_khach, msg.get("mid"), chieu, luc, the, "Thẻ món", "",
+						quang_cao=qc, tu_app=msg.get("app_id") or ""))
+					continue
 				if chu or not tep_ds:
 					ra.append(_tin(kenh, ma_kenh or (gui if echo else nhan), ma_khach, msg.get("mid"), chieu, luc, chu,
 						"Chữ", "", quang_cao=qc, tu_app=msg.get("app_id") or ""))
@@ -362,7 +377,7 @@ def doc_meta(goi):
 			elif m.get("postback"):
 				pb = m["postback"]
 				ra.append(_tin(kenh, ma_kenh or nhan, gui, pb.get("mid") or "pb:%s:%s" % (gui, luc), "Vào", luc,
-					pb.get("title") or pb.get("payload") or "[Khách bấm nút]", quang_cao=qc))
+					_chu_nut(pb.get("title"), pb.get("payload")), quang_cao=qc))
 	return [t for t in ra if t["ma_khach"] and t["ma_tin"]]
 
 
@@ -387,7 +402,8 @@ def doc_whatsapp(goi):
 					chu, loai = (m.get("button") or {}).get("text") or "", "Chữ"
 				elif t == "interactive":
 					it = m.get("interactive") or {}
-					chu = ((it.get("button_reply") or {}).get("title") or (it.get("list_reply") or {}).get("title") or "")
+					br = it.get("button_reply") or {}
+					chu = _chu_nut(br.get("title"), br.get("id")) if br else ((it.get("list_reply") or {}).get("title") or "")
 					loai = "Chữ"
 				else:
 					loai = _loai_tep(t)
@@ -1172,3 +1188,161 @@ def ve_don(d, p, tien, ten_cua_hang=None):
 		"giam": tg["giam"], "loi_chuc": str(p.get("loi_chuc") or ""),
 		"ghi_chu": str(p.get("ghi_chu") or ""), "thanh_toan": tt, "tien": tien,
 	}
+
+
+# ---------------------------------------------------------------- v764 thẻ món
+
+# Anh Việt duyệt 09/12/2026: nút Gửi món gửi thẻ có ảnh, tên, giá, hai dòng mô tả và HAI nút
+# "Xem và đặt trên web", "Đặt qua tin nhắn". Mỗi kênh một khuôn tin chính thức:
+#   - Messenger, Instagram: băng chuyền (generic template), tối đa 10 thẻ;
+#   - Zalo OA (tin tư vấn, không có băng chuyền): mỗi món một tin ảnh kèm chữ, rồi một tin có nút;
+#   - WhatsApp: mỗi món một tin có ảnh, link web trong thân tin và nút trả lời "Đặt qua tin nhắn"
+#     (WhatsApp không cho một tin vừa có nút link vừa có nút trả lời).
+# Khách bấm "Đặt qua tin nhắn" thì chat hiện "Đặt qua tin nhắn: <tên món>" (doc_meta, doc_whatsapp
+# đọc payload; Zalo tự gửi chữ của nút), Sales lên đơn luôn.
+TRAN_THE = 10
+NUT_WEB = "Xem và đặt trên web"
+NUT_DAT = "Đặt qua tin nhắn"
+TIEN_TO_DAT = NUT_DAT + ": "
+TRAN_TIEU_DE = 80      # Messenger: tiêu đề và dòng phụ của thẻ tối đa 80 ký tự.
+TRAN_NUT_ZALO = 5      # Zalo: tối đa 5 nút một tin.
+TRAN_NUT_TEN = 20      # Messenger, WhatsApp: chữ trên nút tối đa 20 ký tự.
+CHAN_THE = "The Vagabond Pâtisserie"
+
+
+def chu_tien(n):
+	"""30000 -> "30.000 đ". THUẦN."""
+	try:
+		n = int(round(float(n or 0)))
+	except (TypeError, ValueError):
+		n = 0
+	return "{:,}".format(n).replace(",", ".") + " đ"
+
+
+def _cat(chu, dai):
+	chu = " ".join(str(chu or "").split())
+	return chu if len(chu) <= dai else chu[:dai - 3].rstrip(" ,;:.") + "..."
+
+
+def tieu_de_the(m):
+	"""Dòng đầu của thẻ: "Tên · 30.000 đ", tối đa 80 ký tự (tên dài thì cắt tên, giữ giá)."""
+	gia = " · " + chu_tien(m.get("gia"))
+	return _cat(m.get("ten") or m.get("ma") or "", TRAN_TIEU_DE - len(gia)) + gia
+
+
+def phu_the(m):
+	"""Hai dòng mô tả dưới tên (tối đa 80 ký tự). Món chưa có mô tả thì rỗng."""
+	return _cat(m.get("mo_ta"), TRAN_TIEU_DE)
+
+
+def tom_tat_the(tieu_de):
+	"""Chữ lưu trong sổ tin và dòng xem trước của thẻ món: "[Thẻ món] A · 30.000 đ; B · ...".
+	MỘT nguồn cho dòng mình gửi và tin vọng Meta gửi lại (doc_meta), để tin vọng khớp dòng đã có."""
+	return ("[Thẻ món] " + "; ".join(str(x or "") for x in tieu_de if x))[:4000]
+
+
+def chon_mon_hop_le(ma_ds):
+	"""Danh sách mã Sales tick: bỏ rỗng, bỏ trùng, giữ thứ tự. Trả (ds, lỗi)."""
+	if isinstance(ma_ds, str):
+		ma_ds = [ma_ds]
+	ra = []
+	for m in ma_ds or []:
+		m = str(m or "").strip()
+		if m and m not in ra:
+			ra.append(m)
+	if not ra:
+		return [], "Chưa chọn món nào."
+	if len(ra) > TRAN_THE:
+		return [], "Mỗi lần gửi tối đa %d món." % TRAN_THE
+	return ra, ""
+
+
+def the_hien(m):
+	"""Dữ liệu một thẻ để app vẽ lại trong khung chat (lưu ở ô the_mon của tin)."""
+	return {"ma": m.get("ma") or "", "ten": m.get("ten") or "", "gia": int(m.get("gia") or 0), "anh": m.get("anh") or "",
+		"mo_ta": phu_the(m), "link": m.get("link") or ""}
+
+
+def _payload_dat(ten):
+	return TIEN_TO_DAT + _cat(ten, 200)
+
+
+def goi_the_mon(kenh, mon, chu_kem=""):
+	"""Các tin phải gửi cho một lần Gửi món. THUẦN.
+
+	mon: [{ma, ten, gia, anh (https hoặc rỗng), mo_ta, link}]. Trả danh sách tin theo thứ tự gửi,
+	mỗi tin {"vai", "loai", "chu" (lưu sổ), "the" (thẻ để app vẽ), "msg" (thân tin đúng khuôn của kênh)}.
+	"vai" là phần đuôi khoá gửi của tin, cố định theo vai tin (câu kèm, băng chuyền, món thứ i, tin nút)
+	chứ không theo số thứ tự, để xoá câu kèm rồi gửi lại thì thẻ không mượn khoá của câu kèm đã tới (Codex #702).
+	Câu gửi kèm rỗng thì không có tin chữ đầu (Messenger, Instagram, WhatsApp) hoặc tin nút dùng câu mặc định (Zalo).
+	"""
+	chu_kem = str(chu_kem or "").strip()
+	ra = []
+	if kenh in ("facebook", "instagram"):
+		if chu_kem:
+			ra.append({"vai": "chu", "loai": "Chữ", "chu": chu_kem, "the": [], "msg": {"text": chu_kem}})
+		el = []
+		for m in mon:
+			e = {"title": tieu_de_the(m)}
+			if phu_the(m):
+				e["subtitle"] = phu_the(m)
+			if m.get("anh"):
+				e["image_url"] = m["anh"]
+			nut = []
+			if m.get("link"):
+				nut.append({"type": "web_url", "url": m["link"], "title": NUT_WEB})
+				if kenh == "facebook":
+					e["default_action"] = {"type": "web_url", "url": m["link"]}
+			nut.append({"type": "postback", "title": NUT_DAT, "payload": _payload_dat(m.get("ten"))})
+			e["buttons"] = nut
+			el.append(e)
+		ra.append({"vai": "the", "loai": "Thẻ món", "chu": tom_tat_the([tieu_de_the(m) for m in mon]), "the": [the_hien(m) for m in mon],
+			"msg": {"attachment": {"type": "template", "payload": {"template_type": "generic",
+				"image_aspect_ratio": "horizontal", "elements": el}}}})
+		return ra
+	if kenh == "zalo":
+		for i, m in enumerate(mon):
+			chu = tieu_de_the(m) + ("\n" + phu_the(m) if phu_the(m) else "")
+			if m.get("anh"):
+				msg = {"text": chu, "attachment": {"type": "template", "payload": {"template_type": "media",
+					"elements": [{"media_type": "image", "url": m["anh"]}]}}}
+			else:
+				msg = {"text": chu}
+			# Chữ lưu sổ là đúng chữ đã gửi: tin vọng oa_send_* của Zalo mang chữ này, khớp dòng đã có.
+			ra.append({"vai": "mon:%d" % i, "loai": "Thẻ món", "chu": chu, "the": [the_hien(m)], "msg": msg})
+		co_link = [m for m in mon if m.get("link")][:TRAN_NUT_ZALO - 1]
+		nut = [{"title": _cat("Xem " + (m.get("ten") or "") + " trên web", 100), "type": "oa.open.url",
+			"payload": {"url": m["link"]}} for m in co_link]
+		nut.append({"title": NUT_DAT, "type": "oa.query.show", "payload": _payload_dat(", ".join(m.get("ten") or "" for m in mon))})
+		chu = chu_kem or "Dạ tiệm gửi %d món ạ." % len(mon)
+		ra.append({"vai": "nut", "loai": "Chữ", "chu": chu, "the": [], "msg": {"text": chu, "attachment": {"type": "template",
+			"payload": {"buttons": nut}}}})
+		return ra
+	if kenh == "whatsapp":
+		if chu_kem:
+			ra.append({"vai": "chu", "loai": "Chữ", "chu": chu_kem, "the": [], "msg": {"type": "text", "text": {"body": chu_kem}}})
+		for i, m in enumerate(mon):
+			than = "*" + tieu_de_the(m) + "*" + ("\n" + phu_the(m) if phu_the(m) else "")
+			if m.get("link"):
+				than += "\n" + NUT_WEB + ": " + m["link"]
+			it = {"type": "button", "body": {"text": than[:1024]}, "footer": {"text": CHAN_THE},
+				"action": {"buttons": [{"type": "reply", "reply": {"id": _payload_dat(m.get("ten")), "title": NUT_DAT}}]}}
+			if m.get("anh"):
+				it["header"] = {"type": "image", "image": {"link": m["anh"]}}
+			ra.append({"vai": "mon:%d" % i, "loai": "Thẻ món", "chu": tom_tat_the([tieu_de_the(m)]), "the": [the_hien(m)],
+				"msg": {"type": "interactive", "interactive": it}})
+		return ra
+	return []
+
+
+def chu_tin_vong_the(tep):
+	"""Tin vọng Meta gửi lại khi Trang gửi băng chuyền: đọc tiêu đề các thẻ để chữ khớp
+	tom_tat_the của dòng đã ghi. Không đọc được thì rỗng."""
+	for x in tep or []:
+		if str(x.get("type") or "") != "template":
+			continue
+		el = ((x.get("payload") or {}).get("elements") or [])
+		tieu = [str(e.get("title") or "") for e in el if isinstance(e, dict)]
+		if tieu:
+			return tom_tat_the(tieu)
+	return ""
