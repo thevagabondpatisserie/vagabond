@@ -88,6 +88,77 @@ def _tim_mon(tim, gioi_han):
 		"nhom": x.item_group or ""} for x in ds]
 
 
+NHOM_CHIP_GUI_MON = 6
+
+
+def _web_theo_ma():
+	"""Bánh đang có trang /mon trên web (một nguồn với Google Merchant): mã -> {link, anh, mo_ta}.
+	Đọc hỏng thì rỗng: thẻ vẫn gửi, nút web dẫn về trang đặt bánh."""
+	from vagabond import google_merchant as gm
+
+	try:
+		ds = gm.mon_dua_google()
+	except Exception:
+		frappe.log_error(title="Gửi món: không đọc được danh sách bánh trên web", message=frappe.get_traceback())
+		return {}
+	return {m["ma"]: {"link": gm.duong_cua(m), "anh": gm.anh_tuyet_doi(m.get("anh")), "mo_ta": m.get("mo_ta") or ""}
+		for m in ds or [] if m.get("ma")}
+
+
+def _the_tu_item(rows):
+	"""Item -> dữ liệu thẻ món: ảnh https, giá, hai dòng mô tả, link web. MỘT nguồn cho sheet Gửi món
+	(xem trước) và cửa gửi (gui_mon), để thẻ khách nhận đúng thẻ Sales đã xem."""
+	from vagabond import goi_mon_ban
+	from vagabond import google_merchant as gm
+
+	web = _web_theo_ma()
+	ra = []
+	for x in rows:
+		w = web.get(x.name) or {}
+		ra.append({"ma": x.name, "ten": x.item_name or x.name, "gia": int(x.standard_rate or 0),
+			"anh": gm.anh_tuyet_doi(x.image) or w.get("anh") or "", "nhom": x.item_group or "",
+			"mo_ta": goi_mon_ban.mo_ta_ngan(x.description, 160) or goi_mon_ban.mo_ta_ngan(w.get("mo_ta"), 160),
+			"link": w.get("link") or gm.GOC + "/banh"})
+	return ra
+
+
+_COT_THE = ["name", "item_name", "standard_rate", "image", "item_group", "description"]
+_LOC_BAN = {"disabled": 0, "is_sales_item": 1, "has_variants": 0, "standard_rate": [">", 0]}
+
+
+def the_mon_cua(ma_ds):
+	"""Thẻ của các mã Sales tick, giữ thứ tự tick. Mã không còn bán hoặc chưa có giá thì không có thẻ."""
+	rows = frappe.get_all("Item", filters=dict(_LOC_BAN, name=["in", list(ma_ds) or ["__khong__"]]), fields=_COT_THE,
+		limit_page_length=len(ma_ds) or 1)
+	theo = {x["ma"]: x for x in _the_tu_item(rows)}
+	return [theo[m] for m in ma_ds if m in theo]
+
+
+@frappe.whitelist()
+def mon_de_gui(tim=None, nhom=None):
+	"""v764 sheet Gửi món: món đang bán kèm ảnh, giá, mô tả, link web; chip nhóm món có đếm.
+	Tối đa 30 món mỗi lần tìm (gõ tên để thu hẹp)."""
+	hop_thu._kiem()
+	loc = dict(_LOC_BAN)
+	q = str(tim or "").strip()
+	if q:
+		from vagabond import tim_kiem
+
+		khop = tim_kiem.ten_khop("Item", q, ["name", "item_name"], 200)
+		if khop is not None:
+			loc["name"] = ["in", khop or ["__khong__"]]
+	dem = frappe.get_all("Item", filters=loc, fields=["item_group", "count(name) as so"], group_by="item_group",
+		order_by="so desc", limit_page_length=0)
+	nhom = str(nhom or "").strip()
+	if nhom:
+		loc["item_group"] = nhom
+	rows = frappe.get_all("Item", filters=loc, fields=_COT_THE, order_by="modified desc", limit_page_length=30)
+	chip = [{"ma": d.item_group, "ten": d.item_group, "so": int(d.so or 0)} for d in dem if d.item_group][:NHOM_CHIP_GUI_MON]
+	if nhom and nhom not in [c["ma"] for c in chip]:
+		chip.append({"ma": nhom, "ten": nhom, "so": next((int(d.so or 0) for d in dem if d.item_group == nhom), 0)})
+	return {"ds": _the_tu_item(rows), "nhom": chip, "tong": sum(int(d.so or 0) for d in dem), "tran": t.TRAN_THE}
+
+
 @frappe.whitelist()
 def mo_tao_don(ht=None):
 	"""Dữ liệu cho thẻ Tạo đơn: bản nháp đang dở (nếu có), điền sẵn từ hồ sơ
