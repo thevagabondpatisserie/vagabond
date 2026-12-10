@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v773
+- Giám đốc sửa nội dung gốc bài đăng: chép xuống các kênh và báo người gửi
+
 ## v770
 - Trang Khách sỉ: quán mới đăng ký thử croissant Échiré
 
