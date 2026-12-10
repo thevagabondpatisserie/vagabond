@@ -12,8 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v768
+## v769
 - In phiếu nhập kho đã có số thực nhận
+
+## v768
+- Chữ ký CQT trên hoá đơn mua và tải XML từ M-Invoice
 
 ## v767
 - Khách chọn nhận mã qua Zalo hoặc WhatsApp

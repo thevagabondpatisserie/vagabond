@@ -645,6 +645,11 @@ def khop(ten, bo_sung=False):
 			_dinh(b, ten_tep_pdf(u.get("ky_hieu") or d.ky_hieu, u.get("so_hd") or d.so_hd)[:-4] + "-NCC.pdf", DT_HD, u["name"])
 		elif pi:
 			_dinh(b, f["file_name"], "Purchase Invoice", pi)
+	if pi and any(str(f["file_name"]).lower().endswith(".xml") for f in tep):
+		# v768: XML email vừa đính thì ghi ngay ô Chữ ký CQT của hoá đơn mua.
+		from vagabond import chu_ky_cqt
+
+		chu_ky_cqt.sau_dinh_email(pi)
 	ten_tep = [str(f["file_name"]).lower() for f in tep]
 	# Codex #560: chỉ Đã đính khi đủ tệp. Chưa có hoá đơn mua (XML chưa đính)
 	# hay PDF không khớp thì Thiếu tệp, nhịp khớp lại thử tiếp.

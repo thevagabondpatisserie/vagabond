@@ -112,6 +112,10 @@ def dung():
 	from vagabond import du_chi
 
 	_dung_nhom(du_chi.TRUONG_MOI, "du_chi")
+	# v768: ô Chữ ký CQT trên hoá đơn mua (XML kéo từ M-Invoice, chu_ky_cqt.py).
+	from vagabond import chu_ky_cqt
+
+	_dung_nhom(chu_ky_cqt.TRUONG_MOI, "chu_ky_cqt")
 	_dung_nhom(ban_hang.TRUONG_MOI, "ban_hang")
 	_dung_nhom(diem_otp.TRUONG_MOI, "diem_otp")
 	_dung_nhom(noi_bo.TRUONG_MOI, "noi_bo")
