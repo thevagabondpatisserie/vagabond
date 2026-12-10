@@ -380,7 +380,7 @@ Từ khoá: AI soạn chữ, giọng viết, bài mẫu, Evernote, Kho bản th�
 |---|---|---|
 | Marketing | Bài đăng, thẻ Nội dung gốc | [[✨ AI soạn chữ]] |
 
-AI viết theo các thói quen rút từ bài cũ của tiệm (tên lớp giữ nguyên tên gốc, tả vị cụ thể, khối thông tin đặt hàng ở cuối khi có) nhưng đổi cách mở bài giữa các bài, không bài nào cũng một dáng. Mỗi lần soạn AI đọc thêm hai bài cũ cùng chủ đề để bắt giọng, và các bài cũ của tiệm viết về cùng món, cùng nguyên liệu để lấy dữ kiện.
+AI viết theo các thói quen rút từ bài cũ của tiệm (tên lớp giữ nguyên tên gốc, tả vị cụ thể, khối thông tin đặt hàng ở cuối khi có) nhưng đổi cách mở bài giữa các bài, không bài nào cũng một dáng. Mỗi lần soạn AI đọc thêm hai bài cũ cùng chủ đề để bắt giọng, không lấy dữ kiện từ bài cũ (bài cũ có thể là món khác, mùa khác).
 
 **Các bước**
 1. Chọn đúng Chủ đề cho bài (Giới thiệu bánh ổ, Giới thiệu entremet...). AI lấy bài mẫu từ chủ đề đó.
@@ -388,7 +388,7 @@ AI viết theo các thói quen rút từ bài cũ của tiệm (tên lớp giữ
 3. Bấm [[✨ AI soạn chữ]], đọc lại, sửa từng kênh.
 
 **Lưu ý**
-- AI không tự bịa lịch sử, nguồn gốc chữ, số liệu: chỉ lấy từ Nội dung gốc hoặc từ bài cũ của tiệm viết về cùng món. Hai nơi đó không có thì AI kể sâu về điều có thật (vì sao chọn nguyên liệu, cảm giác khi ăn, dịp dùng) thay vì chỉ liệt kê lớp bánh.
+- AI không tự bịa lịch sử, nguồn gốc chữ, số liệu: chỉ lấy từ Nội dung gốc. Muốn AI kể chuyện món thì ghi chuyện đó vào Nội dung gốc; không có thì AI kể sâu về điều có thật (vì sao chọn nguyên liệu, cảm giác khi ăn, dịp dùng) thay vì chỉ liệt kê lớp bánh.
 - AI chỉ học cách viết từ bài mẫu, không chép tên bánh, giá, ngày của bài mẫu.
 - Bài mẫu lấy từ các chủ đề: bánh ổ, entremet, bánh nướng, món nước, Seasonal Item, khuyến mãi, Story, Weekend Set. Thứ tự ưu tiên: bài gắn sao ★, rồi bài đã duyệt hoặc đã đăng; bản thảo chưa duyệt chỉ dùng khi hai loại trên không đủ. Tin tuyển dụng và ghi chú ý tưởng không dùng làm mẫu.
 

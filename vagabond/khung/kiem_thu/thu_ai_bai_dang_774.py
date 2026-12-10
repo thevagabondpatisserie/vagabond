@@ -3,9 +3,9 @@
 anh Việt chọn gói A + B + C ngày 10/12/2026).
 
 Ca chốt:
-  - A kiến thức: chọn bài cũ cùng món theo cụm chữ hiếm; cụm chung của tiệm không tính;
-    dưới ngưỡng thì không lấy; hơn 10, hơn 20 bài vẫn chọn đúng (H8 loại 2); bỏ bài đã
-    làm mẫu, bài có chuỗi giống khoá; câu hỏi gửi AI bọc thẻ kien_thuc.
+  - A dữ kiện (rà #715, Ours/Greenwood): KHÔNG nạp bài cũ làm dữ kiện, vì bài không gắn
+    mã món, mùa; dữ kiện chỉ từ Ý CHÍNH, bài mẫu chỉ để học giọng, lời dặn cấm lấy tên
+    bánh, vị, nguyên liệu từ bài mẫu.
   - A bài mẫu theo bậc: gắn sao trước, đã duyệt hoặc đã đăng sau, bản thảo chỉ khi thiếu.
   - A lời dặn: không còn mâu thuẫn "dạy kể dữ kiện nhưng cấm mọi dữ kiện"; mức suy nghĩ
     medium cho viết bài, việc khác giữ low.
@@ -29,30 +29,23 @@ from vagabond import bai_dang as x  # noqa: E402
 from vagabond import mo_hinh_ai as mh  # noqa: E402
 from vagabond.khung.kiem_thu import thu_bai_dang_664 as t4  # noqa: E402
 
-CHUNG = " The Vagabond Pâtisserie, chúng tôi hân hạnh. "
+OURS = ("Ours Bûche: mousse Tiramisu, mứt cam Valencia, lớp mascarpone. " * 6).strip()
+GREEN = "Greenwood Bûche, khúc gỗ hạt dẻ cười, Noel 2026."
 
 
-def _bai_mon(mon, n=12):
-	return ("Bài về " + mon + ". " + (mon + " nướng mỗi sáng tại xưởng. ") * n + CHUNG).strip()
-
-
-@ca("v774 kiến thức: chọn bài cũ cùng món, bỏ bài khác món, cụm chung của tiệm không tính, dưới ngưỡng không lấy")
-def _kien_thuc():
-	que = "Quế Trà My Quảng Nam có tinh dầu cinnamaldehyde. " * 8 + CHUNG
-	khac = [_bai_mon("Tart chanh dây"), _bai_mon("Bánh mì hoa cúc"), _bai_mon("Sablé chao đỏ")] + [_bai_mon("Món số %d" % i) for i in range(25)]
-	ds = khac + [que]
-	ra = x.chon_kien_thuc("Cinnamon roll Noel dùng quế Trà My, không ưu đãi", ds)
-	la("đúng bài quế, hơn 20 bài vẫn tìm ra", ra, [que.strip()])
-	la("chỉ trùng cụm chung của tiệm thì không lấy", x.chon_kien_thuc("The Vagabond Pâtisserie chúng tôi hân hạnh", ds), [])
-	la("không trùng gì", x.chon_kien_thuc("Croissant Échiré", ds), [])
-	la("bài đã làm mẫu không lặp lại làm kiến thức", x.chon_kien_thuc("quế Trà My Quảng Nam", ds, bo=[que]), [])
-	la("bài có chuỗi giống khoá bị bỏ", x.chon_kien_thuc("quế Trà My Quảng Nam", ["Token EAAB" + "x7Q" * 15 + " " + que]), [])
-	hai = x.chon_kien_thuc("quế Trà My Quảng Nam", [que, que + " Thêm đoạn.", que + " Đoạn khác nữa."] + khac, so=2)
-	la("tối đa hai bài", len(hai), 2)
-	la("ý chính rỗng", x.chon_kien_thuc("", ds), [])
-	q = x.cau_hoi_ai("Cinnamon roll", ["fb"], kien_thuc=["KT MỘT"])
-	dung("câu hỏi bọc thẻ kien_thuc, đứng trước ý chính", q.index('<kien_thuc so="1">\nKT MỘT\n</kien_thuc>') < q.index("<y_chinh>"))
-	dung("không có kiến thức thì không có thẻ", "<kien_thuc" not in x.cau_hoi_ai("Bánh", ["fb"]))
+@ca("v777 dữ kiện (rà #715): câu hỏi gửi AI không có khối bài cũ làm dữ kiện; lời dặn chỉ cho lấy dữ kiện từ Ý CHÍNH, cấm lấy từ bài mẫu")
+def _khong_kien_thuc():
+	q = x.cau_hoi_ai(GREEN, ["fb", "ig"], bai_mau=[OURS])
+	dung("không có thẻ kien_thuc", "<kien_thuc" not in q)
+	dung("bài Ours chỉ nằm trong thẻ bai_mau", q.count("mứt cam Valencia") == 6 and q.index("<bai_mau") < q.index("mứt cam") < q.index("</bai_mau>"))
+	dung("câu hỏi nhắc bài mẫu không chép thông tin", "không chép thông tin sang bài mới" in q)
+	for q2 in (x.cau_hoi_sua(GREEN, "ig", "Chữ ig", "Ngắn lại"), x.cau_hoi_mo_bai(GREEN, "ig", "Chữ ig")):
+		dung("sửa, câu mở: không có thẻ kien_thuc", "<kien_thuc" not in q2 and "KIẾN THỨC" not in q2)
+	v = x.loi_dan_ai("TỆP GIỌNG", x.HIEU_VGB)
+	dung("lời dặn: dữ kiện chỉ từ Ý CHÍNH, không từ bài mẫu", "chỉ lấy từ Ý\n  CHÍNH" in v and "không lấy từ bài mẫu" in v)
+	dung("lời dặn không còn khối KIẾN THỨC", "<kien_thuc>" not in v and "KIẾN THỨC\n" not in v)
+	dung("bài mẫu cấm chép tên bánh, nguyên liệu", "Không chép câu, tên bánh, giá, ngày, nguyên liệu" in v)
+	dung("không còn hàm chọn kiến thức", not hasattr(x, "chon_kien_thuc") and not hasattr(x, "_nguon_ai"))
 
 
 @ca("v774 bài mẫu theo bậc: gắn sao trước, đã duyệt hoặc đã đăng sau, bản thảo chỉ khi thiếu")
@@ -82,7 +75,6 @@ def _muc():
 	v = x.LOI_DAN_AI
 	dung("dặn đào sâu điều có thật khi thiếu dữ kiện", "Thiếu dữ kiện không có nghĩa là viết nhạt" in v)
 	dung("ý chính đã là bài hoàn chỉnh thì giữ giọng người viết", "giữ giọng và\n  những câu hay" in v)
-	dung("giá cũ trong kiến thức không dùng", "là của đợt cũ: không dùng" in v)
 
 
 @ca("v774 góp ý, câu mở bài: ghép chip và chữ gõ tay; đọc ba câu mở, bỏ trùng, bỏ gạch dài; thay đúng đoạn đầu")
@@ -90,8 +82,8 @@ def _gop_y():
 	la("chip và chữ", x.chuan_gop_y(["ngan", "la", "it_icon"], " mở bằng quế "), x.GOP_Y_NHANH["ngan"] + "\n" + x.GOP_Y_NHANH["it_icon"] + "\nmở bằng quế")
 	la("rỗng", x.chuan_gop_y([], "  "), "")
 	la("chữ quá dài bị cắt", len(x.chuan_gop_y(None, "a" * 2000)), x.TRAN_GOP_Y)
-	q = x.cau_hoi_sua("Ý CHÍNH", "th", "CHỮ ĐANG CÓ", "NGẮN LẠI", kien_thuc=["KT"])
-	dung("câu sửa có chữ hiện tại, góp ý, kiến thức, ý chính cuối", q.index("<chu_hien>\nCHỮ ĐANG CÓ") < q.index("<muon_ai_viet>\nNGẮN LẠI") < q.index("<kien_thuc") < q.index("<y_chinh>\nÝ CHÍNH"))
+	q = x.cau_hoi_sua("Ý CHÍNH", "th", "CHỮ ĐANG CÓ", "NGẮN LẠI")
+	dung("câu sửa có chữ hiện tại, góp ý, ý chính cuối", q.index("<chu_hien>\nCHỮ ĐANG CÓ") < q.index("<muon_ai_viet>\nNGẮN LẠI") < q.index("<y_chinh>\nÝ CHÍNH"))
 	dung("chỉ kênh th", "chỉ kênh th" in q)
 	dung("Zalo gửi kèm tiêu đề", "<tieu_de_hien>\nTD" in x.cau_hoi_sua("Y", "zl", "C", "G", tieu_de="TD"))
 	m = x.cau_hoi_mo_bai("Ý", "fb", "CHỮ")
@@ -122,7 +114,7 @@ class _R(object):
 		return {"content": [{"type": "text", "text": self._chu}]}
 
 
-def _ai(doc, tra, goi_ai=None, giong=None, luu_giong=None, kt=("KIẾN THỨC CŨ",), goc_doi=None, **k):
+def _ai(doc, tra, goi_ai=None, giong=None, luu_giong=None, goc_doi=None, **k):
 	"""Chạy một hàm AI của bai_dang với mô hình giả trả `tra`; ghi lại câu gửi đi.
 	goc_doi: nội dung gốc người duyệt sửa trong lúc AI đang viết."""
 	nhat = {"he": [], "noi": [], "luot": 0, "than": []}
@@ -144,7 +136,7 @@ def _ai(doc, tra, goi_ai=None, giong=None, luu_giong=None, kt=("KIẾN THỨC C�
 	with um.patch.object(x.frappe, "get_doc", lambda *a, **kk: doc, create=True), \
 			um.patch.object(x.frappe.db, "exists", lambda *a, **kk: True, create=True), \
 			um.patch.object(x, "_giu_luot_ai", _luot), um.patch.object(x, "requests", object()), \
-			um.patch.object(x, "_nguon_ai", lambda d, h: (["MẪU"], list(kt))), \
+			um.patch.object(x, "_bai_mau", lambda d, h: ["MẪU"]), \
 			um.patch.object(x, "_chu_de_mot", lambda ma: {"ten": "Giới thiệu bánh nướng"}), \
 			um.patch.object(x, "_giong_luu", luu_giong or (lambda h: None)), \
 			um.patch.object(mh, "goi", _goi), \
@@ -174,9 +166,13 @@ def _sua():
 	cau = n["noi"][0][0]["text"]
 	dung("gửi chữ đang lưu của Threads", "<chu_hien>\nBánh th\n</chu_hien>" in cau)
 	dung("gửi góp ý chip và gõ tay", x.GOP_Y_NHANH["ngan"] in cau and "mở bằng quế" in cau)
-	dung("gửi kiến thức", "KIẾN THỨC CŨ" in cau)
+	dung("không gửi bài cũ làm dữ kiện", "<kien_thuc" not in cau and "<bai_mau" not in cau)
 	la("mức suy nghĩ medium", n["than"][0]["output_config"], {"effort": "medium"})
 	la("ai_soan đánh dấu", doc.dong("th").ai_soan, 1)
+	# Rà #715: rút ngắn riêng Instagram, Facebook giữ nguyên dù AI trả cả hai.
+	doc7 = t4._Bai(ban_luu=3)
+	_ai(doc7, json.dumps({"ig": {"chu": "IG ngắn"}, "fb": {"chu": "KHÔNG ĐƯỢC GHI"}}), ham=x.viet_lai_ai, ma="BD-26-11-0007", ban_luu=3, kenh="ig", nhanh='["ngan"]', gop_y="")
+	la("chỉ Instagram đổi, Facebook giữ", (doc7.dong("ig").chu, doc7.dong("fb").chu), ("IG ngắn", "Bánh fb"))
 	# v773 + v774: kênh AI vừa sửa mang dấu của nội dung gốc ĐÃ GỬI cho AI; gốc đổi trong
 	# lúc AI viết thì kênh vẫn báo lệch với gốc mới.
 	doc5 = t4._Bai(ban_luu=3)
@@ -233,13 +229,13 @@ def _mo_bai():
 	dung("vừa trần: thay câu mở, giữ chân bài", doc6.dong("ig").chu.startswith("Ngắn.\n\n") and doc6.dong("ig").chu.endswith("CHÂN BÀI"))
 
 
-@ca("v774 soạn chữ: câu hỏi có kiến thức, lời dặn mang giọng văn Marketing đã lưu của ĐÚNG thương hiệu; chưa lưu thì tệp giọng mặc định")
+@ca("v774 soạn chữ: câu hỏi có bài mẫu, không có kiến thức; lời dặn mang giọng văn Marketing đã lưu của ĐÚNG thương hiệu; chưa lưu thì tệp giọng mặc định")
 def _soan_giong():
 	_co_tuyen_dung_ai()
 	tra = json.dumps({"fb": {"chu": "Chữ fb"}, "ig": {"chu": "Chữ ig"}, "th": {"chu": "Chữ th"}})
 	ra, n = _ai(t4._Bai(), tra, ham=x.soan_ai, ma="BD-26-11-0007", ban_luu=3, luu_giong=lambda h: {"vagabond": "GIỌNG MKT VGB", "sonneto": "GIỌNG MKT SO"}[h])
 	dung("giọng Marketing lưu", "GIỌNG MKT VGB" in n["he"][0] and "GIỌNG MKT SO" not in n["he"][0])
-	dung("kiến thức trong câu hỏi", "KIẾN THỨC CŨ" in n["noi"][0][-1]["text"])
+	dung("bài mẫu trong câu hỏi, không có kiến thức", "<bai_mau so=\"1\">\nMẪU" in n["noi"][0][-1]["text"] and "<kien_thuc" not in n["noi"][0][-1]["text"])
 	ra, n = _ai(t4._Bai(), tra, ham=x.soan_ai, ma="BD-26-11-0007", ban_luu=3)
 	dung("chưa lưu: tệp giọng mặc định", "Chekhov" in n["he"][0])
 	ra, n = _ai(t4._Bai(), tra, ham=x.soan_ai, ma="BD-26-11-0007", ban_luu=3, luu_giong=lambda h: "   ")
