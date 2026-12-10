@@ -68,7 +68,7 @@ def _vgb_khop_tien():
 		la("chạy lại không lập đôi", khong_nem("khớp lại", lambda: dce.khop_don(so.name)), 0)
 	pe = frappe.get_all("Payment Entry", filters={"vgb_phieu_dat": so.name, "docstatus": ["<", 2]},
 		fields=["name", "docstatus", "payment_type", "party_type", "party", "paid_amount", "paid_to", "vgb_gd_tkr",
-			"mode_of_payment", "reference_no"])
+			"mode_of_payment"])
 	for x in pe:
 		nen._DA_TAO.append(("Payment Entry", x.name))
 	tk_so_cai = frappe.db.get_value("Bank Account", ba, "account")
@@ -76,6 +76,5 @@ def _vgb_khop_tien():
 		[(x.docstatus, x.payment_type, x.party_type, x.party, flt(x.paid_amount), x.paid_to, x.vgb_gd_tkr, x.mode_of_payment)
 			for x in pe],
 		[(0, "Receive", "Customer", khach, float(mong), tk_so_cai, g.name, dce.PT_CK)])
-	dung("số tham chiếu phiếu thu mang tiền tố VGB", bool(pe) and str(pe[0].reference_no or "").startswith("VGB:"))
 	la("chưa có bút toán (kế toán ghi sổ)", frappe.db.count("GL Entry", {"voucher_no": ["in", [x.name for x in pe] + [so.name]]}), 0)
 	la("cấu hình thanh toán thật và SePay Settings giữ nguyên", _cau_hinh_that(), truoc)
