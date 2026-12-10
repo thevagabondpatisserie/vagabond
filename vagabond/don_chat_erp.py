@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """v747 Lên đơn chat thẳng vào ERP: đơn ở thẻ Tạo đơn của Chat tư vấn khách thành
-Phiếu đặt (Sales Order) mã CHTyymmDnnnn, không gửi sang Pancake POS.
+Phiếu đặt (Sales Order) mã VGByymmDnnnn (trước v778 là CHTyymmDnnnn), không gửi sang Pancake POS.
 
 Anh Việt chọn 08/12/2026 ("Làm luôn lên thẳng ERP", "đâu có dùng Pancake nữa").
 Có công tắc "Lên đơn chat vào ERP" (Vagabond Cai Dat Hop Thu.len_don_erp),
@@ -16,9 +16,9 @@ thiết kế riêng (ung_truoc_don.py), không viết bộ khớp thứ hai:
      chuyển khoản vẫn khớp được). SePay "tài khoản ảo theo đơn hàng" trên tài
      khoản Shinhan doanh nghiệp: mỗi lần xin là một số tài khoản ảo riêng, chỉ
      nhận ĐÚNG số tiền (SePay đăng ký điều kiện số tiền với ngân hàng), mã đơn
-     SePay = mã CHT (thêm L2, L3... khi xin lại sau hết hạn). MB không có loại
+     SePay = mã đơn (thêm L2, L3... khi xin lại sau hết hạn). MB không có loại
      này trên SePay. Mã QR dựng TẠI MÁY từ số tài khoản ảo (qr_chuyen_khoan),
-     nội dung vẫn là mã CHT. Khách nhận LINK trang QR (Vagabond Yeu Cau TT, trang
+     nội dung vẫn là mã đơn. Khách nhận LINK trang QR (Vagabond Yeu Cau TT, trang
      /tt đọc qua thanh_toan.xem), không bao giờ nhận số tài khoản trong chat.
   3. Tiền về: SePay gửi giao dịch kèm ô `code` = mã đơn SePay; sepay.webhook ghi
      vào ô vgb_ma_sepay của dòng sao kê. ung_truoc_don.khop đọc mã ở ô đó HOẶC
@@ -39,17 +39,18 @@ vagabond/khung/kiem_thu/thu_don_chat_erp_747.py.
 
 import re
 
-TIEN_TO_MA = "CHT"
-# Mã có chữ D chen giữa (CHT2612D0007): một dãy tám chữ số liền nhau bị cửa gửi
-# chung chặn như số tài khoản (hop_thu_thuan.so_tai_khoan_trong), tin gửi QR sẽ
-# không đi được.
-RE_MA = re.compile(r"CHT[0-9]{4}D[0-9]{4}")
+from vagabond import ma_don_chat as _mdc
+
+# v778 mã mới VGB2612D0123 (anh Việt chọn 10/12/2026); đơn cũ CHT... giữ mã và
+# vẫn khớp tiền. Hình dạng mã ở MỘT nơi: ma_don_chat.py.
+TIEN_TO_MA = _mdc.TIEN_TO
+RE_MA = _mdc.RE_MA
 SO = "Sales Order"
 YC = "Vagabond Yeu Cau TT"
 SEPAY_V2 = "https://userapi.sepay.vn/v2"
 BIN_SHINHAN = "970424"
 # Hạn một số tài khoản ảo: 3 ngày (Shinhan mặc định 1 ngày, tối đa 30). Hết hạn
-# thì nút Gửi QR xin số mới với mã đơn SePay mới (CHT...L2).
+# thì nút Gửi QR xin số mới với mã đơn SePay mới (VGB...L2).
 HAN_VA_GIAY = 3 * 86400
 CD = "Vagabond Cai Dat Hop Thu"
 NGUON_TK = "Chat tư vấn khách"
@@ -66,14 +67,7 @@ CACH_TRA = {"chuyen_khoan": PT_CK, "tien_mat": PT_TM, "the": PT_THE}
 LECH = 1.0
 
 
-def ma_tiep_theo(ma_cuoi, hom_nay):
-	"""Mã đơn kế tiếp theo tháng: CHT + yymm + D + 4 số. THUẦN. hom_nay 'YYYY-MM-DD'."""
-	s = str(hom_nay or "")[:10]
-	dau = "%s%s%sD" % (TIEN_TO_MA, s[2:4], s[5:7])
-	so = 0
-	if ma_cuoi and str(ma_cuoi).startswith(dau) and str(ma_cuoi)[len(dau):].isdigit():
-		so = int(str(ma_cuoi)[len(dau):])
-	return "%s%04d" % (dau, so + 1)
+ma_tiep_theo = _mdc.ma_tiep_theo
 
 
 def cach_tra(ma_tt):
@@ -134,8 +128,8 @@ def loi_chuc(p):
 
 
 def ma_don_sepay(ma, lan):
-	"""Mã đơn gửi SePay: lần 1 là chính mã CHT, lần sau thêm L<lần>. Shinhan nhận
-	6-15 ký tự chữ số; chữ L đứng sau mã nên khop_sao_ke.co_ma vẫn thấy mã CHT. THUẦN."""
+	"""Mã đơn gửi SePay: lần 1 là chính mã đơn, lần sau thêm L<lần>. Shinhan nhận
+	6-15 ký tự chữ số; chữ L đứng sau mã nên khop_sao_ke.co_ma vẫn thấy mã đơn. THUẦN."""
 	ma = str(ma or "")
 	return ma if int(lan or 1) <= 1 else "%sL%d" % (ma, int(lan))
 
@@ -233,7 +227,7 @@ TRUONG_MOI = {
 	"Bank Transaction": [
 		{"fieldname": "vgb_ma_sepay", "label": "Mã đơn SePay", "fieldtype": "Data", "insert_after": "reference_number",
 			"read_only": 1, "allow_on_submit": 1, "no_copy": 1, "search_index": 1,
-			"description": "Ô code SePay gửi kèm giao dịch: mã đơn của tài khoản ảo theo đơn hàng (đơn chat CHT)."},
+			"description": "Ô code SePay gửi kèm giao dịch: mã đơn của tài khoản ảo theo đơn hàng (đơn chat VGB, đơn cũ CHT)."},
 	],
 }
 
@@ -511,7 +505,7 @@ def yeu_cau_qr(so_name, sdt, ten_khach):
 
 def _yeu_cau_tk_cong_ty(tt, con, cu, sdt, ten_khach, bay_gio):
 	"""v751: chưa khai tài khoản ảo theo đơn (SePay chưa bật cho Shinhan) thì mã QR
-	vào tài khoản nhận tiền của nguồn Chat tư vấn khách, nội dung = mã CHT; bộ khớp
+	vào tài khoản nhận tiền của nguồn Chat tư vấn khách, nội dung = mã đơn; bộ khớp
 	dò mã trong nội dung sao kê như bánh sỉ, thiết kế riêng. Khách sửa mất mã thì
 	kế toán gán tay ở màn Sao kê chưa có chứng từ."""
 	import secrets

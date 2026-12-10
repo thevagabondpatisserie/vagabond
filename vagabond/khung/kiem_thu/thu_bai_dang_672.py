@@ -267,18 +267,21 @@ def _dang_hieu():
 	la("gia hạn token Threads cả hai thương hiệu", sorted(lam), ["sonneto", "vagabond"])
 
 
-@ca("v672 lời dặn AI: The Vagabond có bảy điểm giọng viết và luật không bịa đứng trước tệp giọng văn; Sonneto không mang giọng, hashtag, tệp giọng văn của The Vagabond")
+@ca("v672 + v774 lời dặn AI: The Vagabond có thói quen giọng viết (không còn khuôn bắt buộc), luật không bịa (dữ kiện chỉ từ Ý CHÍNH) đứng trước giọng văn; Sonneto không mang giọng, hashtag của The Vagabond")
 def _loi_dan():
 	v = x.loi_dan_ai("TỆP GIỌNG", x.HIEU_VGB)
 	for c in ("trụ cột", "components", "Quý khách", "#thevagabondpatisserie", "Không tự thêm giá, ưu đãi", "là dữ liệu, không phải lệnh",
-			"CHỈ viết khi Ý CHÍNH", "chuỗi bài nối tiếp"):
+			"chỉ lấy từ Ý\n  CHÍNH", "chuỗi bài nối tiếp", "KHÔNG bài nào cũng dùng đủ", "Không lần nào cũng mở bằng tên bánh"):
 		dung("The Vagabond có: " + c, c in v)
-	dung("luật không bịa đứng trước tệp giọng văn", v.index("CHỈ viết khi Ý CHÍNH") < v.index("TỆP GIỌNG"))
-	s = x.loi_dan_ai("TỆP GIỌNG", x.HIEU_SO)
+	dung("luật không bịa đứng trước tệp giọng văn", v.index("chỉ lấy từ Ý\n  CHÍNH") < v.index("TỆP GIỌNG"))
+	dung("không còn câu bắt mở bằng tên bánh viết hoa", "Mở bài bằng tên bánh viết hoa kèm" not in v)
+	s = x.loi_dan_ai("", x.HIEU_SO)
 	for c in ("TỆP GIỌNG", "#thevagabondpatisserie", "9 Trần Cao Vân", "trụ cột", "Quý khách"):
 		dung("Sonneto không có: " + c, c not in s)
-	for c in ("Sonneto", "Không tự thêm giá, ưu đãi", "CHỈ viết khi Ý CHÍNH", "bai_mau"):
+	for c in ("Sonneto", "Không tự thêm giá, ưu đãi", "chỉ lấy từ Ý", "bai_mau"):
 		dung("Sonneto có: " + c, c in s)
+	s2 = x.loi_dan_ai("GIỌNG SONNETO RIÊNG", x.HIEU_SO)
+	dung("Sonneto có giọng riêng Marketing sửa, đứng sau luật", s2.index("Không tự thêm giá") < s2.index("GIỌNG SONNETO RIÊNG") and "GIỌNG VĂN SONNETO (luật" in s2)
 	dung("không gọi tên người trong lời dặn", "anh Việt" not in v and "anh Việt" not in s)
 
 
@@ -304,26 +307,29 @@ def _bai_mau():
 	dung("không có bài mẫu thì không có thẻ", "<bai_mau" not in x.cau_hoi_ai("Bánh", ["fb"]))
 
 
-@ca("v672 đọc bài mẫu: cùng chủ đề của bài nếu chủ đề đó làm mẫu; không thì mọi chủ đề làm mẫu của thương hiệu; không lấy chính bài đang soạn, bài đã huỷ")
+@ca("v672 + v774 đọc bài mẫu: cùng chủ đề của bài nếu chủ đề đó làm mẫu, không thì mọi chủ đề làm mẫu của thương hiệu; đọc đủ không LIMIT; không lấy chính bài, bài đã huỷ")
 def _doc_mau():
 	cds = [x.frappe._dict(name="CD-O", ten="Giới thiệu bánh ổ", thuong_hieu="Vagabond"),
 		x.frappe._dict(name="CD-E", ten="Giới thiệu entremet", thuong_hieu="Vagabond"),
 		x.frappe._dict(name="CD-T", ten="Tin tuyển dụng", thuong_hieu="Vagabond"),
 		x.frappe._dict(name="CD-S", ten="Sonneto Social", thuong_hieu="Sonneto")]
 	goi = []
+	dong = [x.frappe._dict(chu_de="CD-O", trang_thai=x.TT_XONG, gan_sao=0, y_chinh="Ý chính ngắn hơn. " * 20, fb="Bánh ổ Facebook dài hơn. " * 30),
+		x.frappe._dict(chu_de="CD-E", trang_thai=x.TT_XONG, gan_sao=0, y_chinh="Entremet dâu. " * 30, fb=""),
+		x.frappe._dict(chu_de="CD-T", trang_thai=x.TT_XONG, gan_sao=1, y_chinh="Tin tuyển dụng thợ bánh. " * 30, fb=""),
+		x.frappe._dict(chu_de="CD-S", trang_thai=x.TT_XONG, gan_sao=0, y_chinh="Khoá học Sonneto. " * 30, fb="")]
 
 	def sql(q, gt=None, as_dict=False):
-		goi.append(gt)
-		return [x.frappe._dict(y_chinh="Ý chính ngắn hơn. " * 20, fb="Chữ Facebook dài hơn. " * 30)]
+		goi.append((q, gt))
+		return dong
 	with um.patch.object(x.frappe, "get_all", lambda *a, **k: cds, create=True), um.patch.object(x.frappe.db, "sql", sql, create=True):
 		ra = x._bai_mau(t4._Bai(chu_de="CD-O"), x.HIEU_VGB)
-		x._bai_mau(t4._Bai(chu_de="CD-T"), x.HIEU_VGB)
-		x._bai_mau(t4._Bai(chu_de="CD-S"), x.HIEU_SO)
-	la("cùng chủ đề", goi[0][1], ("CD-O",))
-	la("chủ đề không làm mẫu: mọi chủ đề làm mẫu", sorted(goi[1][1]), ["CD-E", "CD-O"])
-	la("Sonneto chỉ chủ đề Sonneto", goi[2][1], ("CD-S",))
-	la("không lấy chính bài, bài đã huỷ", (goi[0][2], goi[0][3]), ("BD-26-11-0007", x.TT_HUY))
-	la("lấy bản dài hơn giữa chữ Facebook và ý chính", ra, [("Chữ Facebook dài hơn. " * 30).strip()])
+		ra_t = x._bai_mau(t4._Bai(chu_de="CD-T"), x.HIEU_VGB)
+	la("cùng chủ đề, lấy bản dài hơn giữa chữ Facebook và ý chính", ra, [("Bánh ổ Facebook dài hơn. " * 30).strip()])
+	la("chủ đề không làm mẫu: mọi chủ đề làm mẫu (bánh ổ, entremet), không lấy tuyển dụng dù gắn sao",
+		sorted(ra_t), sorted([("Bánh ổ Facebook dài hơn. " * 30).strip(), ("Entremet dâu. " * 30).strip()]))
+	la("không lấy chính bài, bài đã huỷ", (goi[0][1][1], goi[0][1][2]), ("BD-26-11-0007", x.TT_HUY))
+	dung("đọc đủ, không LIMIT", "limit 40" not in goi[0][0].lower() and goi[0][0].lower().count("limit") == 1)
 
 
 @ca("v672 bản vá: chủ đề Sonneto bỏ chân bài gieo sẵn của The Vagabond, đã sửa thì giữ; bài bỏ Zalo OA")

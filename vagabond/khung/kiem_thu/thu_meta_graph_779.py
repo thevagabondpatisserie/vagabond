@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v777: một nguồn phiên bản Graph API của Meta (vagabond/meta_graph.py).
+"""v779: một nguồn phiên bản Graph API của Meta (vagabond/meta_graph.py).
 
 Sự cố phòng trước (anh Việt chốt 10/12/2026): đăng bài và WhatsApp gọi Meta bản
 v21.0, Meta tắt bản này ngày 21/01/2027. Đơn thật, chi phí quảng cáo dùng v23.0
@@ -46,7 +46,7 @@ def _cho_tu_ghi(goc=GOC):
 	return sai
 
 
-@ca("v777 chọn phiên bản Graph: ô trống, sai dạng, bản cũ thì dùng mặc định; bản mới hơn thì theo ô")
+@ca("v779 chọn phiên bản Graph: ô trống, sai dạng, bản cũ thì dùng mặc định; bản mới hơn thì theo ô")
 def _chon():
 	la("mặc định là v25.0", G.PHIEN_BAN, "v25.0")
 	la("URL", G.URL, "https://graph.facebook.com/v25.0")
@@ -65,7 +65,7 @@ def _chon():
 	la("số kiểu số", G.chon(26), "v25.0")
 
 
-@ca("v777 đăng bài, WhatsApp, Chat tư vấn khách, đơn thật, chi phí quảng cáo cùng một phiên bản")
+@ca("v779 đăng bài, WhatsApp, Chat tư vấn khách, đơn thật, chi phí quảng cáo cùng một phiên bản")
 def _cung_nguon():
 	from vagabond import mxh, whatsapp, quang_cao_meta as Q
 
@@ -81,7 +81,7 @@ def _cung_nguon():
 		dung(ten + " không còn or mặc định", '"meta_graph_phien_ban") or "").strip() or' not in nguon)
 
 
-@ca("v777 quét cả app: không còn chỗ tự ghi số phiên bản Graph ngoài meta_graph.py")
+@ca("v779 quét cả app: không còn chỗ tự ghi số phiên bản Graph ngoài meta_graph.py")
 def _quet():
 	la("chỗ tự ghi", _cho_tu_ghi(), [])
 	# bộ quét phải bắt được chỗ sai thật

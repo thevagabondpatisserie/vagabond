@@ -231,6 +231,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_so_don_745,
 	# v747 đơn chat lên thẳng ERP, phiếu đặt mã CHT (anh Việt duyệt 08/12/2026).
 	thu_don_chat_erp_747,
+	thu_ma_don_vgb_778,
 	thu_don_chat_the_751,
 	# v749 tin Zalo OA không vào Chat tư vấn khách: chữ ký theo App ID trong tin (anh Việt 08/12/2026).
 	thu_zalo_ky_748,
@@ -319,11 +320,13 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_anh_mo_755,
 	# v773 người duyệt sửa nội dung gốc: chữ kênh lệch chặn duyệt, Chép xuống, báo người gửi.
 	thu_bai_dang_773,
+	# v774 AI soạn chữ bài đăng: kiến thức cùng món, bài mẫu theo bậc, sửa theo góp ý, giọng văn Marketing sửa.
+	thu_ai_bai_dang_774,
 	# v672 Google: tệp Merchant và trang từng bánh, kênh Google Posts.
 	thu_google_672,
 	thu_chi_phi_242_674, thu_chi_phi_meta_674, thu_meta_don_that_762, thu_qc_meta_gio_762, thu_tien_chua_chung_tu_675,
-	# v777 một nguồn phiên bản Graph API của Meta (v21.0 hết hạn 21/01/2027).
-	thu_meta_graph_777,
+	# v779 một nguồn phiên bản Graph API của Meta (v21.0 hết hạn 21/01/2027).
+	thu_meta_graph_779,
 	# v718 gắn sao kê cho bút toán tay và màn Sao kê chưa có chứng từ (anh Việt 04/12/2026).
 	thu_sao_ke_but_toan_718,
 	# v728 duyệt một nút: tiền đối tác về, duyệt cả loạt, tiền khách trả trước (anh Việt 07/12/2026).

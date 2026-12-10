@@ -35,6 +35,8 @@ import json
 import re
 from urllib.parse import urlencode, urlsplit, urlunsplit, parse_qsl
 
+from vagabond import ma_don_chat as _mdc
+
 PT = "OnePay"
 DUONG_TRANG = "/tra-the"
 DAP_IPN_OK = "responsecode=1&desc=confirm-success"
@@ -46,7 +48,8 @@ TRANG_QUET = 200
 # v637: mã đơn đặt trước (TKR...) cũng nhận trả thẻ, xem onepay_dat.py.
 # v638: mã đơn đặt bánh trên web (DW + năm tháng + 5 số), xem thanh_toan_web.py.
 # v670: WO + 11 số là đơn kênh WEBORDER (vagabond/ma_don.py), cùng đường trả thẻ với DW.
-RE_MA_GD = re.compile(r"^(DNTT[0-9]{9}|CN[A-Z0-9]{6}|TKR[0-9]{8}|CHT[0-9]{4}D[0-9]{4}|DW[0-9]{9}|WO[0-9]{11})-([0-9]{1,3})$")
+# v778 mã đơn chat (VGB mới, CHT cũ) lấy đúng mẫu ở ma_don_chat, không chép tay.
+RE_MA_GD = re.compile(r"^(DNTT[0-9]{9}|CN[A-Z0-9]{6}|TKR[0-9]{8}|%s|DW[0-9]{9}|WO[0-9]{11})-([0-9]{1,3})$" % _mdc.MAU)
 # Loại thẻ cổng nhận (vpc_CardList): quốc tế hay ATM nội địa. Giá trị khác thì
 # không gửi, cổng hiện mọi loại thẻ như trước.
 CARD_LIST = ("INTERNATIONAL", "DOMESTIC")
