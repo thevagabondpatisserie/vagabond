@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v771
+- Hoá đơn chưa trừ kho và trừ bù
+
 ## v769
 - Không đổi thao tác: sửa lỗi nút Gửi món báo "Chưa tải được món" và số đếm sổ tin Zalo tự động trên Frappe bản mới
 

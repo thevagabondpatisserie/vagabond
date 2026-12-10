@@ -28614,7 +28614,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '769';
+var APPVER = '771';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -63129,6 +63129,9 @@ function tkSo(x) {
    ban, chip ngay, o tim, Xuat Excel. May chu loc va dem chip (tru_kho_bu.
    ds_chua_tru_kho), man hinh chi ve. */
 var tkDiem = '', tkLocChon = 'cho', tkKy = '', tkTu = '', tkDen = '', tkTim = '';
+/* v771: so the dang xin hien. May chu dem chip va Xuat Excel tren tap DU,
+   chi cat danh sach the; nut Xem them mo them tung luot (Khai 10/12/2026). */
+var TK_LUOT = 500, tkSoXem = TK_LUOT;
 
 function tkThamSo() {
   return { diem: tkDiem, chang: tkLocChon, ky: tkKy, tu: tkTu, den: tkDen, tim: tkTim };
@@ -63172,13 +63175,26 @@ function tkThe(r, duocTru) {
     nut + '</div>';
 }
 
+/* Bao danh sach dang hien chua het, kem nut Xem them. Chip va Excel van du. */
+function tkNhacCat(dangHien, tong, con) {
+  var them = Math.min(TK_LUOT, con);
+  return '<div class="card" style="padding:12px 14px;background:#fff7ed;border:1.5px solid #fed7aa;color:#9a3412;font-size:13px;line-height:1.55">' +
+    'Đang hiện <b>' + money(dangHien) + '</b> / <b>' + money(tong) + '</b> hoá đơn mới nhất của nhóm này. ' +
+    'Số trên chip và nút Xuất Excel đã tính đủ ' + money(tong) + ' hoá đơn.' +
+    '<button class="btn gh" id="tkXemThem" style="display:block;width:100%;margin:10px 0 0;min-height:44px;font-size:14px">⬇️ Xem thêm ' +
+    money(them) + ' hoá đơn</button></div>';
+}
+
 async function scrTruKho() {
   var tieuDe = 'Hoá đơn chưa trừ kho';
   frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc hoá đơn...</div></div>');
   var kq;
-  try { kq = await api('vagabond.tru_kho_bu.ds_chua_tru_kho', tkThamSo()); }
+  var thamSo = tkThamSo();
+  thamSo.so = tkSoXem;
+  try { kq = await api('vagabond.tru_kho_bu.ds_chua_tru_kho', thamSo); }
   catch (e) { frame(tieuDe, '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || 'Không mở được') + '</div></div>'); return; }
   var ds = kq.hd || [];
+  var tong = kq.tong != null ? kq.tong : ds.length;
   var html = '<div class="card" style="padding:12px 14px;font-size:12.5px;color:#4b5563;line-height:1.55">' +
     'Hoá đơn bán lúc kho điểm bán chưa có hàng vẫn ghi sổ doanh thu. Máy trừ ngay món đang có, món còn thiếu tự trừ bù khi hàng nhập về kho điểm bán. ' +
     'Website đặt bánh không bị ảnh hưởng: số trên web đã trừ ngay lúc lưu hoá đơn.</div>';
@@ -63189,11 +63205,10 @@ async function scrTruKho() {
       ds: (kq.diem || []).map(function (d) { return { k: d.ma, ten: d.ten }; }) }],
     ky: { chon: tkKy, tu: tkTu, den: tkDen },
     tim: { gt: tkTim, goiY: 'Tìm mã hoá đơn, khách, mã hay tên món...' },
-    xuat: { man: 'tru_kho', loc: tkThamSo, so: ds.length }
+    xuat: { man: 'tru_kho', loc: tkThamSo, so: tong }
   };
   html += dsCongCu(cc);
-  if (kq.bi_cat) html += '<div class="card" style="padding:10px 12px;background:#fff7ed;border:1.5px solid #fed7aa;color:#9a3412;font-size:12.5px">' +
-    'Máy chỉ đọc 500 hoá đơn mới nhất trong khoảng ngày này. Chọn khoảng ngày hẹp hơn để xem đủ.</div>';
+  if (kq.bi_cat) html += tkNhacCat(ds.length, tong, kq.bi_cat);
   if (kq.duoc_tru && tkDiem && ds.some(function (r) { return tkConCho(r) && r.kho_nay !== 'kho_het'; })) {
     html += '<div class="card" style="padding:10px 12px"><button class="btn" id="tkBuDiem" style="margin:0;width:100%">🔁 Trừ bù cả điểm này</button></div>';
   }
@@ -63201,6 +63216,7 @@ async function scrTruKho() {
     : '<div class="card"><div class="emp" style="padding:26px"><div class="e1">✅</div><div>Không có hoá đơn nào ở nhóm này.</div></div></div>';
   var b = frame(tieuDe, html);
   dsCongCuNoi(b, cc, function (ho, k) {
+    tkSoXem = TK_LUOT;
     if (ho === 'chang') tkLocChon = k;
     else if (ho === 'diem') tkDiem = k;
     else if (ho === 'ky') tkKy = k;
@@ -63210,6 +63226,7 @@ async function scrTruKho() {
     go(scrTruKho, true);
   });
   b.onclick = function (e) {
+    if (e.target.closest('#tkXemThem')) { tkSoXem = ds.length + TK_LUOT; return go(scrTruKho, true); }
     var t = e.target.closest('[data-tkbu]');
     if (t) return tkBam(t.getAttribute('data-tkbu'));
     if (e.target.closest('#tkBuDiem')) return tkBamDiem();
