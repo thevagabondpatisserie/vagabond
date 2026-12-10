@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v777
+- Chưa ưng chữ AI: Sửa bằng AI theo góp ý, đổi câu mở bài, sửa giọng văn
+- AI học giọng viết từ Kho bản thảo
+
 ## v776
 - Giám đốc sửa nội dung gốc bài đăng: chép xuống các kênh và báo người gửi
 
