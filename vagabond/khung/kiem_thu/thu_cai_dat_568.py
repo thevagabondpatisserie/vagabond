@@ -293,7 +293,8 @@ def _():
 	# v716: mục IndexNow cho Bing (ô bật, khoá, hai nút, dòng Lần gửi gần nhất), thêm mới.
 	# v714: công tắc In sẵn nội dung trang bánh theo mùa (Check, mặc định tắt), thêm mới.
 	# v715: công tắc In sẵn nội dung các trang đặt bánh khác (Check, mặc định tắt), thêm mới.
-	la("ô có giá trị mới thêm", sorted(moi - can_co - _o_cu()), sorted(["html_du_lieu_app", "nguon_phi_giao_web", "mien_phi_giao_km",
+	# v774: hai ô Giọng văn AI bài đăng (The Vagabond, Sonneto), thêm mới, để trống là mặc định.
+	la("ô có giá trị mới thêm", sorted(moi - can_co - _o_cu()), sorted(["html_du_lieu_app", "bai_dang_giong_vgb", "bai_dang_giong_so", "nguon_phi_giao_web", "mien_phi_giao_km",
 		"onepay_access_code", "onepay_bat", "onepay_cong", "onepay_hash_code", "onepay_merchant", "onepay_query_password",
 		"onepay_query_user", "web_ban_vue", "web_ten_mien_chinh", "web_in_san", "web_in_san_khac", "indexnow_bat", "indexnow_khoa", "indexnow_tao_khoa", "indexnow_gui_het", "indexnow_lan_gui", "zalo_bot_ma_cuoi", "zalo_bot_phu", "zalo_nhom_the",
 		"zalo_oa_anh", "zalo_oa_bat", "zalo_oa_id", "zalo_oa_khoa_webhook", "zalo_oa_uid_thu", "zalo_tac_vu",
