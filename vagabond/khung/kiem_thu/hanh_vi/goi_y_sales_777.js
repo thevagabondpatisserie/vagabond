@@ -1,4 +1,4 @@
-/* v776 (anh Việt 10/12/2026, prompt anh cùng Codex soạn): Gợi ý cho Sales và tự điền nháp đơn chạy THẬT trên DOM giả.
+/* v777 (anh Việt 10/12/2026, prompt anh cùng Codex soạn): Gợi ý cho Sales và tự điền nháp đơn chạy THẬT trên DOM giả.
  *
  *   1. Hàng chip loại chat có đếm; chưa có loại và không lọc thì ẩn. Chip loại trên đầu hội thoại.
  *   2. Bong bóng chỉ Sales thấy; mỗi nút chỉ mở màn hay chèn câu (không gửi), câu mẫu đã xoá thì báo.
@@ -7,7 +7,7 @@
  *   4. Khách đổi ngày, đổi số lượng: khung "Khách vừa đổi" cũ và mới; Áp dụng đổi đúng ô, Bỏ không hiện lại.
  *   5. Hai máy cùng sửa một nháp: máy chủ báo xung đột, ô máy kia vừa sửa giữ, ô máy này sửa giữ.
  *
- *   node goi_y_sales_776.js [đường 97-hop-thu.js]     in JSON {kq: {tên: [được, mong]}}
+ *   node goi_y_sales_777.js [đường 97-hop-thu.js]     in JSON {kq: {tên: [được, mong]}}
  */
 'use strict';
 var fs = require('fs');

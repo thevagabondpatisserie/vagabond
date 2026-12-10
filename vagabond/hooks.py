@@ -22,6 +22,7 @@ jinja = {
 	"methods": [
 		"vagabond.ma_vach.code39_img",
 		"vagabond.ma_vach.code39_svg",
+		"vagabond.mau_in.phieu_nhap.pnk_so_in",
 	]
 }
 

@@ -197,12 +197,12 @@ def ghi_tin(tin):
 		# Lần hỏi mới sau khi đơn cũ đã xong: giai đoạn quay về Mới hỏi.
 		if h.get("giai_doan") == "Đã nhận":
 			cap["giai_doan"] = "Mới hỏi"
-			# v776: loại chat Sales chọn tay cho lần hỏi trước trả về cho trợ lý xếp lại.
+			# v777: loại chat Sales chọn tay cho lần hỏi trước trả về cho trợ lý xếp lại.
 			cap["loai_chat_tay"] = 0
 		from vagabond import hop_thu_goi_y
 
 		if hop_thu_goi_y.bat(c):
-			# v776 Gợi ý cho Sales: hẹn trợ lý đọc lại sau khi khách ngừng nhắn (tin rời gom một lượt).
+			# v777 Gợi ý cho Sales: hẹn trợ lý đọc lại sau khi khách ngừng nhắn (tin rời gom một lượt).
 			cap["goi_y_cho"] = hop_thu_goi_y.G.hen_doc(now_datetime(), hop_thu_goi_y.CHO_GIAY)
 		if not h.get("khach") and not h.get("sdt"):
 			so = t.tim_sdt(tin.get("noi_dung"))
@@ -220,6 +220,9 @@ def ghi_tin(tin):
 		_noi_san(ht, tin)
 		frappe.enqueue("vagabond.hop_thu_khach.lay_ten", queue="short", ht=ht, enqueue_after_commit=True,
 			job_id="hop_thu_ten_" + ht, deduplicate=True)
+	# v771: WhatsApp cho biết chắc số người nhắn; đúng một hồ sơ trùng số thì tự nối.
+	if vao and tin["kenh"] == "whatsapp" and not h.get("khach"):
+		tu_noi_theo_sdt(ht, tin["ma_khach"])
 	if vao and cint(c.get("tro_ly_bat")):
 		frappe.enqueue("vagabond.hop_thu_tro_ly.soan", queue="short", ht=ht, enqueue_after_commit=True,
 			job_id="hop_thu_soan_" + ht, deduplicate=True)
@@ -230,7 +233,8 @@ def ghi_tin(tin):
 def _noi_san(ht, tin):
 	"""Hội thoại mới mà kênh đã cho biết khách là ai thì nối sẵn:
 	- Zalo: người quan tâm OA đã tự chia sẻ số điện thoại (zalo_oa.py ghi khách);
-	- WhatsApp: mã khách chính là số điện thoại, chỉ ghi số để Sales xác nhận nối."""
+	- WhatsApp: mã khách chính là số điện thoại, ghi số; ghi_tin tự nối khi đúng
+	  một hồ sơ trùng số (v771), còn lại Sales xác nhận nối."""
 	if tin["kenh"] == "zalo":
 		from vagabond.zalo_oa import DT_QUAN_TAM
 
@@ -245,6 +249,43 @@ def _noi_san(ht, tin):
 		so = sdt(tin["ma_khach"])
 		if so:
 			frappe.db.set_value(DT_HT, ht, "sdt", so)
+
+
+def khach_trung_sdt(so, gioi_han=3):
+	"""Hồ sơ khách (Customer đang dùng, không phải khách gộp của quầy) có số di
+	động trùng số này. MỘT nguồn cho gợi ý nối ở thẻ Thông tin và cho tự nối (v771).
+	Codex #710: so trên số đã bỏ ký tự trang trí ở CẢ hai phía (0900 000 777 =
+	0900000777 = +84900000777) và loại khách gộp TRONG câu, trước giới hạn, để
+	hai hồ sơ thật không bị đếm thành một."""
+	from vagabond.khach_hang import ds_khach_gop
+	from vagabond.lib import sdt_so
+
+	dang = t.dang_so_luu(sdt_so(so))
+	if not dang:
+		return []
+	sach = "ifnull(mobile_no, '')"
+	for c in t.KY_TU_SO_TRANG_TRI:
+		sach = "replace(%s, '%s', '')" % (sach, c)
+	return frappe.db.sql("select name, customer_name from `tabCustomer` where disabled = 0 and name not in %s and "
+		+ sach + " in %s limit %s", (tuple(ds_khach_gop()), dang, int(gioi_han)), as_dict=True)
+
+
+def tu_noi_theo_sdt(ht, so):
+	"""v771 (anh Việt 10/12): kênh cho biết chắc số của người nhắn (WhatsApp) và
+	ĐÚNG MỘT hồ sơ khách trùng số thì máy tự nối. Hai hồ sơ trở lên cùng số thì
+	để Sales chọn. Số khách gõ trong tin không dùng (có thể là số người nhận).
+	Trả mã khách đã nối hoặc ""."""
+	from vagabond.khach_hang import la_khach_gop
+
+	# Codex #710: khoá dòng hội thoại rồi mới đọc. Đã có khách, hay Sales đã bấm
+	# Bỏ nối (khong_tu_noi) thì không tự nối lại; Bỏ nối bấm cùng lúc chờ khoá.
+	hang = frappe.db.sql("select khach, khong_tu_noi from `tab%s` where name = %%s for update" % DT_HT, (ht,), as_dict=True)
+	if not t.duoc_tu_noi(hang[0] if hang else None):
+		return ""
+	k = t.chon_tu_noi([x.name for x in khach_trung_sdt(so) if not la_khach_gop(x.name)])
+	if k:
+		_gan_khach(ht, k, so)
+	return k
 
 
 def _gan_khach(ht, khach, so=""):
@@ -677,7 +718,7 @@ def danh_sach(tt="", kenh="", so_ngay=1, tim="", bat_dau=0, giai_doan="", loai="
 	except ValueError:
 		frappe.throw("Bộ lọc không hợp lệ.")
 	bat_dau = max(0, cint(bat_dau))
-	# v776: khiếu nại đang chờ trả lời nổi lên đầu danh sách (cùng thứ tự trên mọi trang).
+	# v777: khiếu nại đang chờ trả lời nổi lên đầu danh sách (cùng thứ tự trên mọi trang).
 	dong = frappe.db.sql("select %s from `tab%s` h where %s order by (h.loai_chat = 'Khiếu nại' and h.cho_tra_loi = 1) desc, "
 		"h.tin_cuoi_luc desc, h.name desc limit %%s offset %%s"
 		% (", ".join("h." + x for x in COT_DS), DT_HT, where), tuple(ts) + (TRANG_DS + 1, bat_dau), as_dict=True)
@@ -693,7 +734,7 @@ def danh_sach(tt="", kenh="", so_ngay=1, tim="", bat_dau=0, giai_doan="", loai="
 	for k, n in frappe.db.sql("select h.kenh, count(*) from `tab%s` h where %s group by h.kenh" % (DT_HT, w), tuple(p)):
 		dem_kenh[k] = cint(n)
 		dem_kenh[""] += cint(n)
-	# v776: chip loại chat có đếm trên ĐỦ bộ lọc đang xem (trừ chính chip loại).
+	# v777: chip loại chat có đếm trên ĐỦ bộ lọc đang xem (trừ chính chip loại).
 	w, p = t.dk_loc(tt, kenh, so_ngay, tim, nguoi, bg, gd)
 	dem_loai = {"": 0}
 	for k, n in frappe.db.sql("select ifnull(h.loai_chat, ''), count(*) from `tab%s` h where %s group by ifnull(h.loai_chat, '')" % (DT_HT, w), tuple(p)):
@@ -784,7 +825,7 @@ def mo(ht=None, truoc=None):
 	them = tin_tu_dong.cho_hoi_thoai(ht, h.get("xung_ho"))
 	from vagabond import hop_thu_goi_y
 
-	# v776: loại chat, tóm tắt và Gợi ý cho Sales (chỉ Sales thấy).
+	# v777: loại chat, tóm tắt và Gợi ý cho Sales (chỉ Sales thấy).
 	goi_y = hop_thu_goi_y.cho_hoi_thoai(h)
 	h = _ds_dong({k: h.get(k) for k in COT_DS + ("ma_khach_kenh", "nguon_qc", "khach_nhan_cuoi")}, _giay(bay_gio))
 	h["khach_nhan_cuoi"] = str(h.get("khach_nhan_cuoi") or "")
@@ -892,6 +933,8 @@ def noi_khach(ht=None, khach=None):
 	if la_khach_gop(khach):
 		frappe.throw("Đây là mã khách lẻ dùng chung của quầy, không nối hội thoại vào được. Chọn đúng hồ sơ của khách.")
 	_gan_khach(ht, khach)
+	# Sales chủ động nối đúng hồ sơ: gỡ cờ chặn tự nối (Codex #710).
+	frappe.db.set_value(DT_HT, ht, "khong_tu_noi", 0)
 	frappe.db.commit()
 	return {"ok": 1}
 
@@ -902,7 +945,11 @@ def bo_noi_khach(ht=None):
 	h = frappe.db.get_value(DT_HT, ht, ["ten_kenh_khach", "kenh"], as_dict=True)
 	if not h:
 		frappe.throw("Không tìm thấy hội thoại.")
-	frappe.db.set_value(DT_HT, ht, {"khach": None, "ten_hien": h.ten_kenh_khach or "Khách %s" % t.TEN_KENH[h.kenh]})
+	# Codex #710: Sales bỏ nối thì hội thoại này không tự nối lại theo số nữa
+	# (số trùng chưa chắc cùng người, ví dụ số nhà mạng cấp lại), tới khi Sales nối tay.
+	frappe.db.sql("select name from `tab%s` where name = %%s for update" % DT_HT, (ht,))
+	frappe.db.set_value(DT_HT, ht, {"khach": None, "ten_hien": h.ten_kenh_khach or "Khách %s" % t.TEN_KENH[h.kenh],
+		"khong_tu_noi": 1})
 	frappe.db.commit()
 	return {"ok": 1}
 
@@ -1008,11 +1055,7 @@ def thong_tin(ht=None):
 		x["ten_nguoi"] = ten.get(x.nguoi or "", "")
 	ra["ht"]["ten_sales"] = ten.get(h.sales or "", "")
 	if h.sdt and not h.khach:
-		from vagabond.lib import sdt_so
-
-		so = sdt_so(h.sdt)
-		goi_y = frappe.db.sql("select name, customer_name from `tabCustomer` where disabled = 0 and mobile_no like %s limit 3",
-			("%" + so,), as_dict=True) if so else []
+		goi_y = khach_trung_sdt(h.sdt)
 		ra["goi_y_khach"] = [{"khach": x.name, "ten": x.customer_name} for x in goi_y]
 	if not h.khach:
 		return ra
@@ -1283,7 +1326,7 @@ def luu_cai_dat(du_lieu=None):
 		c.che_do = t.TEN_CHE_DO[d["che_do"]]
 	if d.get("tro_ly_bat") is not None:
 		c.tro_ly_bat = 1 if cint(d["tro_ly_bat"]) else 0
-	# v776: Gợi ý cho Sales và Tự điền nháp đơn (mặc định tắt; tự điền cần gợi ý bật).
+	# v777: Gợi ý cho Sales và Tự điền nháp đơn (mặc định tắt; tự điền cần gợi ý bật).
 	for o in ("goi_y_bat", "tu_dien_bat"):
 		if d.get(o) is not None:
 			c.set(o, 1 if cint(d[o]) else 0)

@@ -279,7 +279,7 @@ def dk_loc(tt, kenh, so_ngay, tim, nguoi, bay_gio_sql, giai_doan="", loai=""):
 		dk.append("h.giai_doan = %s")
 		ts.append(giai_doan)
 	if loai:
-		# v776 chip loại chat (goi_y_sales_thuan.LOAI_CHAT).
+		# v777 chip loại chat (goi_y_sales_thuan.LOAI_CHAT).
 		from vagabond.goi_y_sales_thuan import LOAI_CHAT
 
 		if loai not in LOAI_CHAT:
@@ -1013,7 +1013,7 @@ def chuan_nhap(d, ma_mon_hop_le, sales_hop_le, cua_hang_hop_le=None):
 		"ai_dien": [k for k in O_AI if k in (d.get("ai_dien") if isinstance(d.get("ai_dien"), list) else [])],
 		# v754: lựa chọn Sales đã bấm (Giao tận nơi/Nhận tại quầy, người nhận) để Điền từ chat không đổi lại.
 		"sales_chon": [k for k in SALES_CHON if k in (d.get("sales_chon") if isinstance(d.get("sales_chon"), list) else [])],
-		# v776 tự điền sau tin khách: ô Sales đã sửa hay xoá (máy không điền lại), tin đã áp,
+		# v777 tự điền sau tin khách: ô Sales đã sửa hay xoá (máy không điền lại), tin đã áp,
 		# các thay đổi "cũ -> mới" Sales đã bỏ qua.
 		"sales_sua": [k for k in O_AI if k in (d.get("sales_sua") if isinstance(d.get("sales_sua"), list) else [])],
 		"ai_tin": chu(d.get("ai_tin"), 140),
@@ -1359,3 +1359,29 @@ def chu_tin_vong_the(tep):
 		if tieu:
 			return tom_tat_the(tieu)
 	return ""
+
+
+def chon_tu_noi(ds):
+	"""v771: danh sách mã khách trùng số -> mã khách để tự nối khi CHỈ một hồ
+	sơ khớp; không có hoặc từ hai hồ sơ trở lên thì "" (Sales chọn). THUẦN."""
+	ds = [x for x in dict.fromkeys(ds or []) if x]
+	return ds[0] if len(ds) == 1 else ""
+
+
+# v771 Codex #710: ký tự người gõ chen vào số điện thoại trên hồ sơ khách.
+KY_TU_SO_TRANG_TRI = (" ", ".", "-", "+", "(", ")")
+
+
+def dang_so_luu(s9):
+	"""Các dạng một số (chín chữ số, không số 0 đầu) có thể được lưu trên hồ sơ
+	sau khi bỏ ký tự trang trí: 9 số, 0 + 9 số, 84 + 9 số. THUẦN."""
+	s9 = str(s9 or "").strip()
+	return (s9, "0" + s9, "84" + s9) if s9 else ()
+
+
+def duoc_tu_noi(hang):
+	"""Codex #710: hội thoại còn được máy tự nối không: chưa có khách và Sales
+	chưa bấm Bỏ nối. `hang` là dòng đọc sau khoá (None: không có). THUẦN."""
+	if not hang:
+		return False
+	return not (hang.get("khach") or int(hang.get("khong_tu_noi") or 0))

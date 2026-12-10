@@ -1,4 +1,4 @@
-"""v776: Gợi ý cho Sales, loại chat và tự điền nháp đơn chạy trên ERPNext thật trong điểm lưu.
+"""v777: Gợi ý cho Sales, loại chat và tự điền nháp đơn chạy trên ERPNext thật trong điểm lưu.
 
 Tầng khung đã chạy phép thuần, khoá giả và màn hình trong node. Tầng này hỏi điều tầng khung không
 trả lời được: các cột mới có thật trên doctype (loai_chat, loai_chat_tay, loai_chat_luc, goi_y,
@@ -32,7 +32,7 @@ def _cd_bat():
 	return c
 
 
-@ca("776 Gợi ý cho Sales trên ERPNext thật: cột mới, giành lượt dưới khoá, loại tay giữ, lọc và đếm theo loại, tự điền trả đúng mốc, nháp lưu chồng báo xung đột")
+@ca("777 Gợi ý cho Sales trên ERPNext thật: cột mới, giành lượt dưới khoá, loại tay giữ, lọc và đếm theo loại, tự điền trả đúng mốc, nháp lưu chồng báo xung đột")
 def _():
 	ten = "KiemBayBaySau" + frappe.generate_hash(length=6)
 	luc = now_datetime()

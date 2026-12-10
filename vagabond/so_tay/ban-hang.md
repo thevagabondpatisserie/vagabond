@@ -2036,6 +2036,25 @@ Trước đây: số không có Zalo không nhận được mã. Từ nay: máy 
 **Lưu ý**
 - Tin ưu đãi cũng rơi sang WhatsApp, chỉ với khách đã đồng ý nhận tin. Khách bấm Ngừng nhận ưu đãi trên WhatsApp thì máy tự gỡ đồng ý.
 
+## Tin tự động: Zalo không gửi được thì gửi WhatsApp
+Từ khoá: tin xác nhận đơn, khách không có Zalo, WhatsApp, cảm ơn báo điểm, hoàn điểm, báo điểm, nhắc điểm, tin dự phòng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Khách; Sales; Marketing | Tin của khách; Desk Vagabond Don Web; màn Tin Zalo tự động | Không có nút: máy tự gửi |
+
+**Trước đây:** khách không dùng Zalo không nhận được tin xác nhận đơn web và các tin chăm sóc.
+**Từ nay:** máy vẫn gửi Zalo trước. Zalo báo không gửi được cho riêng khách đó (không có Zalo, chặn tin) thì máy gửi tin WhatsApp cùng nội dung, khách không phải chọn:
+- Tin xác nhận đơn web, có nút Xem trạng thái đơn hàng mở đúng biên nhận.
+- Cảm ơn khi khách nhận đơn, báo điểm; Báo đã hoàn điểm; Báo điểm Club đang có; Nhắc điểm sắp hết hạn.
+- Tin ưu đãi có voucher giữ như cũ: chỉ gửi WhatsApp khi khách đã đồng ý nhận tin.
+
+**Lưu ý**
+- Zalo hỏng cả lượt (hết hạn mức, mất mạng, mẫu lệch) thì không gửi WhatsApp, tin chờ lượt sau.
+- Dòng đã gửi qua WhatsApp ghi "Zalo không gửi được (...), đã gửi qua WhatsApp", phí Zalo 0.
+- Mẫu WhatsApp phải được Meta duyệt mới gửi được. Chưa duyệt thì dòng ghi Lỗi kèm câu của WhatsApp.
+- Mã xác thực không đổi: khách tự chọn Zalo hay WhatsApp.
+
 ## Khách sự kiện: danh sách khách và đánh dấu đã vào cửa
 Từ khoá: khách sự kiện, vé sự kiện, mã vé, đã vào cửa, danh sách khách tiệc, soát vé
 
@@ -2461,6 +2480,26 @@ Tin khách nhắn Facebook, Instagram, Zalo OA, WhatsApp về chung một danh s
 **Lưu ý**
 - Không gõ số tài khoản vào tin: hệ thống chặn để giữ an toàn cho trang Facebook.
 - Pancake dùng song song tới hết mùa Giáng sinh; tin cũ trước lúc bật kênh xem ở Pancake.
+
+## Chat tư vấn khách: nối hồ sơ khách và tự nối khi trùng số WhatsApp
+Từ khoá: nối hồ sơ, chưa nối hồ sơ, trùng số điện thoại, tự nối, hồ sơ khách, WhatsApp, ảnh đại diện
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách, tab Thông tin | Bấm hồ sơ gợi ý, [[Nối hồ sơ]] |
+
+Nối hồ sơ để thẻ Thông tin hiện hạng, điểm Club, đơn cũ và sổ địa chỉ của khách.
+
+**Cách dùng**
+1. Tin WhatsApp: máy biết chắc số người nhắn. Có đúng một hồ sơ khách trùng số thì máy tự nối, Sales không phải bấm.
+2. Hai hồ sơ trở lên trùng số, hoặc hội thoại chưa nối được: tab Thông tin ghi "Chưa nối hồ sơ" và gợi ý hồ sơ trùng số. Sales xem đúng người, bấm hồ sơ gợi ý rồi bấm [[Nối hồ sơ]].
+3. Nối nhầm người: chọn [[Nối vào hồ sơ khác]] để tìm đúng khách theo số điện thoại.
+
+**Lưu ý**
+- Số khách gõ trong tin nhắn có thể là số người nhận bánh, nên máy không tự nối theo số gõ trong tin.
+- Hội thoại WhatsApp cũ chưa nối sẽ tự nối ở tin kế tiếp khách nhắn.
+- Sales bấm [[Bỏ nối hồ sơ]] thì hội thoại đó không tự nối lại nữa (số trùng chưa chắc cùng người), tới khi Sales nối tay.
+- WhatsApp không cho doanh nghiệp xem ảnh đại diện khách, nên hội thoại WhatsApp không có ảnh.
 
 ## Chat tư vấn khách: lên đơn và gửi QR thanh toán
 Từ khoá: lên đơn từ tin nhắn, tạo đơn, sổ địa chỉ khách, tra phí giao, GreenSM, gửi QR, hoa hồng Sales, Pancake POS

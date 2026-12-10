@@ -139,7 +139,7 @@ from vagabond.khung.kiem_that import thu_banh_si_630  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_don_chat_erp_747  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_don_chat_the_751  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_form_khach_761  # noqa: F401,E402
-from vagabond.khung.kiem_that import thu_goi_y_sales_776  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_goi_y_sales_777  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_onepay_633  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_onepay_dat_637  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_thanh_toan_web_638  # noqa: F401,E402
@@ -176,6 +176,7 @@ from vagabond.khung.kiem_that import thu_thu_viec_702  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_cham_cong_703  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_chu_ky_cqt_768  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_dem_nhom_769  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_tu_noi_771  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_cong_viec_752  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_nhan_su_them_712  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_mua_vu_web_693  # noqa: F401,E402

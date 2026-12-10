@@ -118,6 +118,11 @@ def ly_do_bo(ban_ghi, sdt84, co_mau, co_token):
 	return ""
 
 
+def nen_du_phong(ma_zalo, loi_dung_luot):
+	"""v772: Zalo hỏng riêng khách này (không phải lỗi cả lượt) thì thử WhatsApp. THUẦN."""
+	return ma_zalo != 0 and ma_zalo not in loi_dung_luot
+
+
 def treo(luc_bat_dau, bay_gio):
 	"""Lượt "Đang gửi" bắt đầu quá TREO_PHUT phút trước: coi như đã chết. THUẦN."""
 	if not luc_bat_dau:
@@ -258,6 +263,17 @@ def gui(ten):
 	if ma == 0:
 		_xong(ten, TT_GUI)
 		return "da_gui"
+	# v772 (anh Việt chọn 10/12/2026): Zalo từ chối RIÊNG khách này (không có
+	# Zalo, chặn tin...) thì gửi mẫu WhatsApp, khách không phải chọn. Lỗi của cả
+	# lượt (hết hạn mức, mẫu lệch, mất mạng) không rơi sang WhatsApp.
+	if nen_du_phong(ma, zalo_kich_ban.LOI_DUNG_LUOT):
+		from vagabond import kenh_khach
+
+		ok_w, loi_w = kenh_khach.gui_du_phong(cfg(), so, "xac_nhan_don", gt)
+		if ok_w:
+			_xong(ten, TT_GUI, "Zalo không gửi được (%s), đã gửi qua WhatsApp." % cat(cau, 200))
+			return "da_gui"
+		cau = "%s. WhatsApp: %s" % (cau, loi_w)
 	_xong(ten, TT_LOI, cau)
 	return "loi"
 

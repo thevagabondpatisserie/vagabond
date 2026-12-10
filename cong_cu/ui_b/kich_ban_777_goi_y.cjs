@@ -1,9 +1,9 @@
-/* v776 Gợi ý cho Sales, loại chat, tự điền nháp đơn: chụp bằng ĐÚNG app_bep.js với máy chủ giả.
+/* v777 Gợi ý cho Sales, loại chat, tự điền nháp đơn: chụp bằng ĐÚNG app_bep.js với máy chủ giả.
  * Dùng lại dữ liệu bịa của kich_ban_729_hop_thu.cjs, thêm loại chat, bong bóng gợi ý, phần tự điền
  * và khung "Khách vừa đổi thông tin". Không lấy dữ liệu từ site thật.
  *
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_776_goi_y.cjs --che-do bat \
- *     --khung 360x780,390x844,1366x768 --ra /tmp/anh776
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_777_goi_y.cjs --che-do bat \
+ *     --khung 360x780,390x844,1366x768 --ra /tmp/anh777
  */
 'use strict';
 var K729 = require('./kich_ban_729_hop_thu.cjs');

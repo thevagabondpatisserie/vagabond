@@ -28614,7 +28614,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '776';
+var APPVER = '777';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -87548,7 +87548,7 @@ function htkCss() {
     '.hk-o.hk-ai{box-shadow:none;background:transparent}.hk-o.hk-ai input,.hk-o.hk-ai textarea{border:2px solid #2F6FEB;background:#EFF5FF}',
     '.hk-wrap.hk-ai{margin:4px 12px;padding:8px}',
     '.card.hk-ai{outline:2px solid #2F6FEB;outline-offset:-2px;background:#EFF5FF}',
-    /* v776 Gợi ý cho Sales: bong bóng nội bộ (viền đứt xanh dương, không giống tin gửi khách) và khung "khách vừa đổi". */
+    /* v777 Gợi ý cho Sales: bong bóng nội bộ (viền đứt xanh dương, không giống tin gửi khách) và khung "khách vừa đổi". */
     '.hk-gys{border:1.5px dashed #2F6FEB;border-radius:22px;background:#EFF5FF;padding:12px 14px 14px;margin:8px 0 12px}',
     '.hk-gys .h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;font-weight:700;color:#1f4fb8;letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px}',
     '.hk-gys .h i{font-style:normal;font-weight:500;text-transform:none;letter-spacing:0;color:var(--ui-text-2,#5a6070)}',
@@ -87772,7 +87772,7 @@ function htkVeDs(el, d, o) {
   html += '<div class="hk-hang">' + (d.loc_ngay || []).map(function (x) {
     return '<button class="chip' + (+L.so_ngay === +x.ma ? ' on' : '') + '" data-ngay="' + x.ma + '">' + h(x.ten) + '</button>';
   }).join('') + (L.giai_doan ? '<button class="chip on" data-bogd>Giai đoạn: ' + h(L.giai_doan) + ' ✕</button>' : '') + '</div>';
-  /* v776 chip loại chat có đếm (trợ lý xếp, Sales sửa được); chỉ hiện khi đã có hội thoại được xếp loại hoặc đang lọc. */
+  /* v777 chip loại chat có đếm (trợ lý xếp, Sales sửa được); chỉ hiện khi đã có hội thoại được xếp loại hoặc đang lọc. */
   html += htkHangLoai(d, L);
   if (d.ds.length) {
     html += '<div class="card">' + d.ds.map(function (r) { return htkDong(r, o.dangChon && o.dangChon() === r.name); }).join('') + '</div>';
@@ -87826,7 +87826,7 @@ function htkLuotNgang(hang) {
   };
 }
 
-/* v776: hàng chip loại chat. THUẦN (trả HTML). Chưa hội thoại nào có loại và không đang lọc thì không hiện. */
+/* v777: hàng chip loại chat. THUẦN (trả HTML). Chưa hội thoại nào có loại và không đang lọc thì không hiện. */
 function htkHangLoai(d, L) {
   var dem = d.dem_loai || {}, ds = d.loai_ds || [];
   var co = ds.some(function (x) { return +dem[x.ma] > 0; });
@@ -87839,7 +87839,7 @@ function htkHangLoai(d, L) {
 
 function htkDong(r, chon) {
   var chip = [htkTt(r.tt_mau, r.tt_chu)];
-  /* v776: chip loại chat trên từng dòng (khiếu nại đỏ đứng ngay sau trạng thái). */
+  /* v777: chip loại chat trên từng dòng (khiếu nại đỏ đứng ngay sau trạng thái). */
   if (r.loai_chat) chip.push(htkTt(r.loai_mau || 'xm', r.loai_chat));
   if (+r.co_du_thao) chip.push(htkTt('ai', 'Trợ lý đã soạn', 'sparkles'));
   if (r.tt === 'hua_nhan_lai' && r.hen_luc) chip.push(htkTt('vi', 'Nhắc ' + htkGio(r.hen_luc), 'clock'));
@@ -87986,7 +87986,7 @@ function htkVeDaiTin(el, ht, o) {
       '<div class="nu"><button class="hk-nb c" data-g' + (m.cua_so.mo && m.gui_bat ? '' : ' disabled') + '>' + htkIc('check', 16) + 'Gửi</button>' +
       '<button class="hk-nb" data-s>' + htkIc('pencil', 16) + 'Sửa</button><button class="hk-nb d" data-b>Bỏ</button></div></div>';
   });
-  /* v776 Gợi ý cho Sales: đứng cuối khung chat, ngay trên hàng nút. Chỉ Sales thấy, không gửi khách. */
+  /* v777 Gợi ý cho Sales: đứng cuối khung chat, ngay trên hàng nút. Chỉ Sales thấy, không gửi khách. */
   html += htkGoiYHtml(m.goi_y);
   tinw.innerHTML = html;
   tinw.querySelectorAll('[data-gyv]').forEach(function (b) {
@@ -88069,13 +88069,13 @@ function htkVeSoan(el, ht, o) {
   });
 }
 
-/* v776 chip loại chat trên đầu hội thoại. THUẦN (trả HTML). Công tắc Gợi ý cho Sales tắt và chưa có loại: không hiện. */
+/* v777 chip loại chat trên đầu hội thoại. THUẦN (trả HTML). Công tắc Gợi ý cho Sales tắt và chưa có loại: không hiện. */
 function htkNutLoai(g) {
   g = g || {};
   if (!g.bat && !g.loai) return '';
   return '<button class="hk-tt ' + (g.loai ? (g.mau || 'xm') : 'vi') + '" data-loai title="Đổi loại chat">' + h(g.loai || 'Chưa xếp loại') + ' ' + htkIc('chevron-down', 14) + '</button>';
 }
-/* v776 bong bóng Gợi ý cho Sales. THUẦN (trả HTML): tóm tắt hai dòng và tối đa ba nút việc. */
+/* v777 bong bóng Gợi ý cho Sales. THUẦN (trả HTML): tóm tắt hai dòng và tối đa ba nút việc. */
 function htkGoiYHtml(g) {
   g = g || {};
   if (!g.bat || (!g.tom_tat && !(g.viec || []).length)) return '';
@@ -88088,7 +88088,7 @@ function htkGoiYHtml(g) {
     }).join('') + '</div>' : '') + (phu ? '<div class="ph">' + h(phu) + '</div>' : '') + '</div>';
 }
 var HTK_IC_VIEC = { mo_tao_don: 'shopping-cart', gui_mon: 'cake', hoi_thieu: 'message-circle', cau_mau: 'book-open', gui_form: 'clipboard-list', gui_qr: 'scan' };
-/* v776: bấm một việc gợi ý chỉ MỞ đúng màn hay chèn câu vào ô soạn; Sales vẫn tự bấm Gửi.
+/* v777: bấm một việc gợi ý chỉ MỞ đúng màn hay chèn câu vào ô soạn; Sales vẫn tự bấm Gửi.
    Danh sách việc cố định (máy chủ lọc, goi_y_sales_thuan.VIEC): không chạy gì ngoài danh sách này. */
 function htkLamViec(el, ht, o, v) {
   var m = el.hkM || {}, mo = !!(m.cua_so && m.cua_so.mo && m.gui_bat);
@@ -88105,7 +88105,7 @@ function htkLamViec(el, ht, o, v) {
   if (v.ma === 'gui_form') return htkGuiForm(el, ht, o, mo);
   if (v.ma === 'gui_qr') return htkGuiQrNhanh(el, ht, o);
 }
-/* v776: Sales đổi loại chat. Chọn tay thì trợ lý không đổi lại; "Để trợ lý tự xếp" trả về cho trợ lý. */
+/* v777: Sales đổi loại chat. Chọn tay thì trợ lý không đổi lại; "Để trợ lý tự xếp" trả về cho trợ lý. */
 function htkDoiLoai(el, ht, o) {
   var g = (el.hkM || {}).goi_y || {};
   var ds = (g.loai_ds || []).map(function (x) { return { label: x.ma, phu: x.giai_thich, value: x.ma }; });
@@ -88256,7 +88256,7 @@ function htkGuiMon(el, ht, o, mo, timSan) {
   lst.onclick = function (e) { var r = e.target.closest('.shi'); if (r) bam(r); };
   lst.onkeydown = function (e) { var r = e.target.closest('.shi'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); bam(r); } };
   nutXem.onclick = function () { if (!st.chon.length) return; s.dong(); htkXemTruocMon(el, ht, o, mo); };
-  /* v776: mở từ Gợi ý cho Sales thì tìm sẵn đúng món khách hỏi. */
+  /* v777: mở từ Gợi ý cho Sales thì tìm sẵn đúng món khách hỏi. */
   if (timSan) inp.value = timSan;
   veDem();
   nap();
@@ -88578,7 +88578,7 @@ async function htkThongTin(kb, ht, o, sangTaoDon) {
   if (bn) bn.onclick = function () {
     sheet('Hồ sơ khách của hội thoại', [
       { label: 'Nối vào hồ sơ khác', phu: 'Nối nhầm người: tìm đúng khách theo số điện thoại', value: 'doi' },
-      { label: 'Bỏ nối hồ sơ', phu: 'Hội thoại trở về tên trên ' + (HTK_TEN_KENH[x.kenh] || 'kênh'), value: 'bo' }
+      { label: 'Bỏ nối hồ sơ', phu: 'Trở về tên trên ' + (HTK_TEN_KENH[x.kenh] || 'kênh') + ', máy không tự nối lại', value: 'bo' }
     ], null, async function (it) {
       if (it.value === 'doi') return htkTimKhach(ht, x.sdt, lai);
       try { await api(HTK_M + 'bo_noi_khach', { ht: ht }); toast('Đã bỏ nối.'); lai(); } catch (e) { toast(htkLoi(e)); }
@@ -88654,7 +88654,7 @@ async function htkTaoDon(kb, ht, o) {
   if (HTK_S2) HTK_S2.dong = 1;
   HTK_S2 = S2;
   if (!S2.p.cua_hang && d.cua_hang.length === 1) S2.p.cua_hang = d.cua_hang[0].ma;
-  /* v776 tự điền sau tin khách: áp phần trợ lý đã đọc (chỉ ô còn trống, chỉ một lần mỗi tin). */
+  /* v777 tự điền sau tin khách: áp phần trợ lý đã đọc (chỉ ô còn trống, chỉ một lần mỗi tin). */
   var tdi = d.tu_dien || {};
   var daAp = !htkKhoaNhap(S2) && tdi.kq ? htkApTuDien(S2, tdi.kq) : 0;
   htkVeDon(kb, ht, S2, o);
@@ -88670,13 +88670,13 @@ async function htkTaoDon(kb, ht, o) {
   }, function () { return !S2.dong && (!o.con || o.con()); });
 }
 
-/* v776: nháp đã gửi đi (đang gửi Pancake) thì không tự điền. */
+/* v777: nháp đã gửi đi (đang gửi Pancake) thì không tự điền. */
 function htkKhoaNhap(S2) { return !!(S2.ma && S2.d && S2.d.trang_thai && S2.d.trang_thai !== 'Nháp'); }
 /* THUẦN: bản sao sâu của nháp (chỉ dữ liệu JSON). */
 function htkSao(x) { return JSON.parse(JSON.stringify(x == null ? {} : x)); }
 /* THUẦN: thay nội dung nháp tại chỗ (các hàm của thẻ giữ đúng đối tượng p). */
 function htkThayP(p, moi) { Object.keys(p).forEach(function (k) { delete p[k]; }); Object.keys(moi).forEach(function (k) { p[k] = moi[k]; }); }
-/* v776 THUẦN: gộp ba phía khi hai máy cùng sửa một nháp. Ô máy này đã đổi so với bản đã đọc (goc) thì giữ
+/* v777 THUẦN: gộp ba phía khi hai máy cùng sửa một nháp. Ô máy này đã đổi so với bản đã đọc (goc) thì giữ
    của máy này; ô máy này chưa đụng thì lấy bản trên máy chủ (may). Không lấy nguyên nháp cũ đè nháp mới. */
 function htkGop3(goc, cuaToi, may) {
   var ra = {}, ks = {};
@@ -88688,7 +88688,7 @@ function htkGop3(goc, cuaToi, may) {
   });
   return ra;
 }
-/* v776: vẽ lại thẻ mà giữ ô đang gõ và vị trí con trỏ (tự điền tới khi Sales đang gõ ô khác). */
+/* v777: vẽ lại thẻ mà giữ ô đang gõ và vị trí con trỏ (tự điền tới khi Sales đang gõ ô khác). */
 function htkGiuTro(kb, fn) {
   var a = document.activeElement, id = a && a.id && kb.contains(a) ? a.id : '', s = null, e = null;
   try { s = a.selectionStart; e = a.selectionEnd; } catch (x) { }
@@ -88699,12 +88699,12 @@ function htkGiuTro(kb, fn) {
   try { n.focus({ preventScroll: true }); } catch (x) { try { n.focus(); } catch (y) { } }
   if (s != null) { try { n.setSelectionRange(s, e); } catch (x) { } }
 }
-/* v776 THUẦN: Sales đã sửa hay xoá ô nào thì máy không điền lại ô đó (giá trị rỗng, 0, Không là lựa chọn của Sales). */
+/* v777 THUẦN: Sales đã sửa hay xoá ô nào thì máy không điền lại ô đó (giá trị rỗng, 0, Không là lựa chọn của Sales). */
 function htkSuaTay(p, k) {
   p.sales_sua = p.sales_sua || [];
   if (p.sales_sua.indexOf(k) < 0) p.sales_sua.push(k);
 }
-/* v776 THUẦN: bỏ khỏi phần trợ lý đọc các ô Sales đã tự sửa. */
+/* v777 THUẦN: bỏ khỏi phần trợ lý đọc các ô Sales đã tự sửa. */
 function htkBoSua(dien, sua) {
   var ra = {};
   Object.keys(dien || {}).forEach(function (k) {
@@ -88715,7 +88715,7 @@ function htkBoSua(dien, sua) {
   return ra;
 }
 var HTK_O_DOI = [['ten', 'Tên người đặt'], ['sdt', 'Số điện thoại'], ['ngay', 'Ngày nhận'], ['khung_gio', 'Khung giờ'], ['dia_chi', 'Địa chỉ giao'], ['ten_nhan', 'Tên người nhận'], ['sdt_nhan', 'Số người nhận'], ['loi_chuc', 'Lời chúc']];
-/* v776 THUẦN: khách đổi điều đã có trong nháp (đổi ngày, 2 bánh thành 1): danh sách "cũ -> mới" để Sales áp dụng
+/* v777 THUẦN: khách đổi điều đã có trong nháp (đổi ngày, 2 bánh thành 1): danh sách "cũ -> mới" để Sales áp dụng
    hoặc bỏ. Không tự ghi đè ô đã có; thay đổi Sales đã bỏ (p.ai_bo) không hiện lại. */
 function htkDoiAi(p, dien) {
   var ra = [], bo = p.ai_bo || [];
@@ -88737,7 +88737,7 @@ function htkDoiAi(p, dien) {
   });
   return ra;
 }
-/* v776 THUẦN: Sales bấm Áp dụng một thay đổi. Ô đổi theo trợ lý thì viền xanh "AI điền, kiểm lại". */
+/* v777 THUẦN: Sales bấm Áp dụng một thay đổi. Ô đổi theo trợ lý thì viền xanh "AI điền, kiểm lại". */
 function htkApDoi(p, x) {
   if (x.k.indexOf('mon:') === 0) {
     var ma = x.k.slice(4), co = (p.mon || []).filter(function (z) { return z.ma === ma; })[0];
@@ -88749,7 +88749,7 @@ function htkApDoi(p, x) {
   p.ai_dien = p.ai_dien || [];
   if (p.ai_dien.indexOf(o) < 0) p.ai_dien.push(o);
 }
-/* v776: áp phần trợ lý đọc sau tin khách vào nháp đang mở. Mỗi tin mốc chỉ điền ô trống MỘT lần (p.ai_tin);
+/* v777: áp phần trợ lý đọc sau tin khách vào nháp đang mở. Mỗi tin mốc chỉ điền ô trống MỘT lần (p.ai_tin);
    khung "Khách vừa đổi" tính lại mỗi lần. Trả true khi có gì đổi (cần vẽ lại và lưu). */
 function htkApTuDien(S2, kq) {
   var p = S2.p, thay = false;
@@ -88795,7 +88795,7 @@ function htkVeDon(kb, ht, S2, o) {
       (nAi ? '<div class="hk-g"><div class="g"><b>Trợ lý đã điền ' + nAi + ' ô</b><span>Kiểm từng ô viền xanh. Sửa ô nào thì viền ô đó tắt.</span></div><button class="hk-nb" data-daikiem>Đã kiểm</button></div>' : '') +
       '</div>';
   }
-  /* v776: khách đổi điều đã có trong nháp: Sales áp dụng hay bỏ từng dòng, máy không tự đè. */
+  /* v777: khách đổi điều đã có trong nháp: Sales áp dụng hay bỏ từng dòng, máy không tự đè. */
   if ((S2.doi_ai || []).length && !khoa) {
     html += '<div class="card hk-doi"><div class="hk-g"><div class="hk-am">' + htkIc('sparkles', 22) + '</div><div class="g"><b>Khách vừa đổi thông tin</b><span>Trợ lý đọc từ chat. Kiểm rồi Áp dụng hoặc Bỏ từng dòng.</span></div></div>' +
       S2.doi_ai.map(function (x, i) {
@@ -89239,7 +89239,7 @@ function htkLuuNhap(ht, S2, im) {
   if (HTK_NHAP && HTK_NHAP.S2 === S2) HTK_NHAP = null;
   var lan = (S2.luuP || Promise.resolve()).then(async function () {
     try {
-      /* v776: gửi kèm phiên bản nháp đã đọc. Máy khác (tab khác) đã lưu sau đó thì máy chủ không lưu đè mà
+      /* v777: gửi kèm phiên bản nháp đã đọc. Máy khác (tab khác) đã lưu sau đó thì máy chủ không lưu đè mà
          trả bản của nó: gộp phần máy này vừa sửa vào bản đó (htkGop3) rồi lưu lại, tối đa ba lần. */
       for (var lan = 0; lan < 3; lan++) {
         var gui = JSON.stringify(S2.p);
@@ -89512,7 +89512,7 @@ function htkVeCaiDat(el, c) {
   if (!sua) html += '<div class="card"><div class="hk-tb">Bạn đang xem. Chỉ giám đốc, quản lý Sales và quản trị hệ thống sửa được cài đặt này.</div></div>';
   html += '<div class="card"><div class="hk-g"><div class="g"><b>Bật trợ lý</b><span>' + (c.tro_ly_bat ? 'Đang bật: trợ lý soạn câu trả lời cho tin khách mới' : 'Đang tắt: Sales tự trả lời mọi tin') + '</span></div>' +
     '<button class="hk-ct' + (c.tro_ly_bat ? ' on' : '') + '" role="switch" aria-checked="' + (c.tro_ly_bat ? 'true' : 'false') + '" data-trolybat' + (sua ? '' : ' disabled') + '><i></i></button></div></div>';
-  /* v776: Gợi ý cho Sales và Tự điền nháp đơn, mặc định tắt. Không gửi gì cho khách. */
+  /* v777: Gợi ý cho Sales và Tự điền nháp đơn, mặc định tắt. Không gửi gì cho khách. */
   html += '<div class="sec">Gợi ý cho Sales</div><div class="card">' +
     '<div class="hk-g"><div class="g"><b>Gợi ý cho Sales</b><span>' + (c.goi_y_bat ? 'Đang bật: sau mỗi tin khách, trợ lý xếp loại chat (Hỏi mua, Chốt đơn, Khiếu nại...), tóm tắt và gợi ý việc nên làm. Chỉ Sales thấy.' :
       'Đang tắt: không xếp loại chat, không có bong bóng gợi ý.') + '</span></div>' +

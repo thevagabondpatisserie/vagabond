@@ -12,8 +12,17 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v776
+## v777
 - Chat tư vấn khách: loại chat, Gợi ý cho Sales và tự điền nháp đơn
+
+## v775
+- Chat tư vấn khách: nối hồ sơ khách và tự nối khi trùng số WhatsApp
+
+## v774
+- Tin tự động: Zalo không gửi được thì gửi WhatsApp
+
+## v773
+- In phiếu nhập kho đã có số thực nhận
 
 ## v772
 - Hoá đơn chưa trừ kho và trừ bù

@@ -124,10 +124,10 @@ def soan(ht, ep=0):
 	nhom = t.nhom_quan_trong(vao[-1].noi_dung, tra_loi)
 	from vagabond import hop_thu_goi_y
 
-	# v776: chủ đề trợ lý vừa đoán thành loại chat (ánh xạ rõ, enum chu_de giữ nguyên cho luật tự gửi).
+	# v777: chủ đề trợ lý vừa đoán thành loại chat (ánh xạ rõ, enum chu_de giữ nguyên cho luật tự gửi).
 	hop_thu_goi_y.ghi_loai_tu_chu_de(ht, kq["chu_de"], vao[-1].luc)
 	if h.get("loai_chat") == "Khiếu nại":
-		# v776: hội thoại đang là Khiếu nại (Sales chọn hay trợ lý xếp ở tin trước) thì không tự gửi.
+		# v777: hội thoại đang là Khiếu nại (Sales chọn hay trợ lý xếp ở tin trước) thì không tự gửi.
 		kq["can_nguoi"] = 1
 	d = frappe.get_doc({"doctype": hop_thu.DT_TIN, "hoi_thoai": ht, "chieu": "Ra", "loai": "Chữ", "noi_dung": tra_loi,
 		"ma_tin": "soan:" + secrets.token_hex(10), "luc": bay_gio, "nguon": "Trợ lý", "trang_thai": "Chờ duyệt",

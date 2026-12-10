@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v776: Gợi ý cho Sales, loại chat và tự điền nháp đơn trong Chat tư vấn khách (anh Việt 10/12/2026).
+"""v777: Gợi ý cho Sales, loại chat và tự điền nháp đơn trong Chat tư vấn khách (anh Việt 10/12/2026).
 
 Ca chốt:
   - phần thuần: ánh xạ chủ đề cũ sang loại chat, đọc phần Sales trong JSON mô hình (chỉ việc
@@ -7,7 +7,7 @@ Ca chốt:
     cuối cùng hiện cho Sales, trần lượt tự đọc chừa lượt bấm tay, kết quả về muộn không đè;
   - cửa máy chủ (nguồn giả): giành lượt dưới khoá chỉ một lần, kết quả cũ không đè kết quả mới,
     loại Sales chọn tay giữ nguyên, Khiếu nại chặn tự gửi, nháp lưu chồng hai máy báo xung đột;
-  - màn hình chạy thật trong node (hanh_vi/goi_y_sales_776.js).
+  - màn hình chạy thật trong node (hanh_vi/goi_y_sales_777.js).
 
 Mọi tên, số, mã món trong ca là dữ liệu giả.
 """
@@ -34,7 +34,7 @@ def _tra(**k):
 	return "Kết quả:\n" + json.dumps(d, ensure_ascii=False)
 
 
-@ca("v776 loại chat: năm loại, ánh xạ rõ từ chủ đề cũ của trợ lý soạn câu, chủ đề lạ là Khác")
+@ca("v777 loại chat: năm loại, ánh xạ rõ từ chủ đề cũ của trợ lý soạn câu, chủ đề lạ là Khác")
 def _loai():
 	la("năm loại", list(G.LOAI_CHAT), ["Hỏi mua", "Chốt đơn", "Khiếu nại", "Hỏi thông tin", "Khác"])
 	la("ánh xạ chủ đề", {c: G.loai_tu_chu_de(c) for c in ("hoi_gia", "hoi_vi", "gio_giao", "chao_hoi", "dat_don", "khieu_nai", "khac")},
@@ -47,7 +47,7 @@ def _loai():
 	la("Khiếu nại màu đỏ", G.MAU_LOAI["Khiếu nại"], "do")
 
 
-@ca("v776 đọc phần Sales: chỉ việc cho phép, món có thật, câu mẫu có thật, không số tài khoản, tối đa 3 việc")
+@ca("v777 đọc phần Sales: chỉ việc cho phép, món có thật, câu mẫu có thật, không số tài khoản, tối đa 3 việc")
 def _doc():
 	gy = G.doc_goi_y(_tra(loai="chot_don", tom_tat="  Chị đặt 2 bánh,\n giao 24/12.  ", viec=[
 		{"ma": "gui_mon", "mon": ["M1", "M9"]}, {"ma": "mo_tao_don"}, {"ma": "xoa_don"}, {"ma": "hoi_thieu", "cau": "Dạ chị cho em xin địa chỉ ạ."},
@@ -71,7 +71,7 @@ def _doc():
 	dung("luật: chỉ Sales đọc, không gửi khách", "không gửi khách" in G.LUAT_GOI_Y_THEM)
 
 
-@ca("v776 việc cuối: khách nói đủ (hay nháp đủ ô) thì Mở Tạo đơn đứng đầu, bỏ Hỏi phần thiếu và Gửi form")
+@ca("v777 việc cuối: khách nói đủ (hay nháp đủ ô) thì Mở Tạo đơn đứng đầu, bỏ Hỏi phần thiếu và Gửi form")
 def _viec():
 	gy = {"viec": [{"ma": "hoi_thieu", "cau": "Dạ chị cho em xin số ạ"}, {"ma": "gui_form"}, {"ma": "gui_qr"}]}
 	du = {"ten": "Chị Thử", "sdt": "0900000001", "mon": [{"ma": "M1", "sl": 1}], "ngay": "2026-12-24", "tai_quay": 1}
@@ -88,7 +88,7 @@ def _viec():
 	dung("mọi việc có chữ nút", all(G.CHU_VIEC.get(m) for m in G.VIEC))
 
 
-@ca("v776 lượt tự đọc chừa lượt bấm tay; kết quả về muộn không đè; hẹn gom tin rời; đơn đã lên không chép sang nháp mới")
+@ca("v777 lượt tự đọc chừa lượt bấm tay; kết quả về muộn không đè; hẹn gom tin rời; đơn đã lên không chép sang nháp mới")
 def _luot():
 	la("còn lượt", G.con_luot_tu_dong(239, 300, 60), True)
 	la("chạm phần để dành: dừng tự đọc", G.con_luot_tu_dong(240, 300, 60), False)
@@ -106,7 +106,7 @@ def _luot():
 	la("đọc lưu hỏng", [G.doc_luu("x"), G.doc_luu("[1]"), G.doc_luu(None), G.doc_luu('{"a": 1}')], [{}, {}, {}, {"a": 1}])
 
 
-@ca("v776 lọc danh sách theo loại chat chạy trong SQL; loại lạ bị từ chối")
+@ca("v777 lọc danh sách theo loại chat chạy trong SQL; loại lạ bị từ chối")
 def _loc():
 	w, ts = t.dk_loc("", "", 0, "", "", "NOW()", loai="Khiếu nại")
 	dung("có điều kiện loại", "h.loai_chat = %s" in w and "Khiếu nại" in ts)
@@ -119,7 +119,7 @@ def _loc():
 		dung("loại lạ bị từ chối", True)
 
 
-@ca("v776 nháp giữ ô Sales đã sửa, tin đã áp và thay đổi Sales đã bỏ; mã ô lạ bỏ")
+@ca("v777 nháp giữ ô Sales đã sửa, tin đã áp và thay đổi Sales đã bỏ; mã ô lạ bỏ")
 def _nhap():
 	s, _ = t.chuan_nhap({"sales_sua": ["ten", "la", 3, "ngay"], "ai_tin": "TIN-1", "ai_bo": ["ngay=2026-12-25", "", 5] + ["x%d" % i for i in range(40)]},
 		{"M1"}, {"sales@vd"})
@@ -174,7 +174,7 @@ def _vao(db, ham):
 			v.stop()
 
 
-@ca("v776 giành lượt đọc dưới khoá: hai lượt quét cùng mốc chỉ một lượt nhận; tin mới dời hẹn thì lượt cũ bỏ")
+@ca("v777 giành lượt đọc dưới khoá: hai lượt quét cùng mốc chỉ một lượt nhận; tin mới dời hẹn thì lượt cũ bỏ")
 def _gianh():
 	moc = datetime.datetime(2026, 12, 10, 10, 0, 20)
 	db = _Db(goi_y_cho=moc)
@@ -186,7 +186,7 @@ def _gianh():
 	la("hẹn mới giữ nguyên", db.h["goi_y_cho"], moc + datetime.timedelta(seconds=15))
 
 
-@ca("v776 ghi kết quả: kết quả về muộn không đè kết quả mới; loại Sales chọn tay giữ; trợ lý chỉ đổi loại theo tin mới hơn")
+@ca("v777 ghi kết quả: kết quả về muộn không đè kết quả mới; loại Sales chọn tay giữ; trợ lý chỉ đổi loại theo tin mới hơn")
 def _ghi():
 	db = _Db()
 	la("ghi lần đầu", _vao(db, lambda M: M.ghi("HT-1", {"luc": "2026-12-10 10:00:00", "loai": "Hỏi mua", "tin": "T1"})), True)
@@ -206,7 +206,7 @@ def _ghi():
 		db.h["loai_chat"]), (True, "Khiếu nại"))
 
 
-@ca("v776 Sales đổi loại: loại lạ bị từ chối; chọn tay đánh dấu; Để trợ lý tự xếp trả về loại trợ lý đoán")
+@ca("v777 Sales đổi loại: loại lạ bị từ chối; chọn tay đánh dấu; Để trợ lý tự xếp trả về loại trợ lý đoán")
 def _doi():
 	db = _Db(goi_y=json.dumps({"loai": "Chốt đơn"}))
 	la("chọn tay", _vao(db, lambda M: M.doi_loai("HT-1", "Khiếu nại")), {"ok": 1, "loai": "Khiếu nại", "tay": 1})
@@ -218,7 +218,7 @@ def _doi():
 		dung("loại lạ bị từ chối", True)
 
 
-@ca("v776 Khiếu nại chặn tự gửi: hội thoại đang là Khiếu nại thì câu trợ lý soạn luôn chờ Sales duyệt")
+@ca("v777 Khiếu nại chặn tự gửi: hội thoại đang là Khiếu nại thì câu trợ lý soạn luôn chờ Sales duyệt")
 def _khieu_nai():
 	from vagabond import hop_thu_goi_y, hop_thu_tro_ly as tl
 
@@ -267,9 +267,9 @@ def _khieu_nai():
 	la("loại khác: theo trợ lý (hỏi giá không cần người)", bool(chay("Hỏi mua")), False)
 
 
-@ca("v776 màn hình chạy thật trong node: chip loại có đếm, bong bóng chỉ việc cho phép, tự điền một lần, cũ mới Áp dụng Bỏ, lưu chồng hai máy gộp")
+@ca("v777 màn hình chạy thật trong node: chip loại có đếm, bong bóng chỉ việc cho phép, tự điền một lần, cũ mới Áp dụng Bỏ, lưu chồng hai máy gộp")
 def _hanh_vi():
-	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "goi_y_sales_776.js")
+	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "goi_y_sales_777.js")
 	r = subprocess.run(["node", tep], capture_output=True, text=True, timeout=90)
 	try:
 		kq = json.loads(r.stdout.strip().splitlines()[-1])
