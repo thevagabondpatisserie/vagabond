@@ -569,6 +569,8 @@ CUA_NGO = {
 	# v653: WhatsApp đường phụ cho mã xác thực và ưu đãi.
 	# v653: hộp thư hoá đơn nhà cung cấp hoadon@.
 	"hoa_don_thu.py": ["doc_ngay", "quet_lai"],
+	# v768: nút Tải XML từ M-Invoice trên Hoá đơn mua vào.
+	"chu_ky_cqt.py": ["tai_xml"],
 	"whatsapp.py": ["dang_ky_su_kien", "gui_thu", "kich_hoat", "trang_thai", "webhook"],
 	"du_chi.py": ["chi_tiet", "chot", "ds", "ds_chuyen_khoan", "duyet", "gui", "luu", "luu_so_ngay_no", "soan_lai"],
 	"lich_du_chi.py": ["chi_tiet_muc", "chon_app", "chon_hoa_don", "chon_ncc", "goi_y_lich", "lich", "luu_lich", "luu_muc", "noi_app", "xoa_muc"],

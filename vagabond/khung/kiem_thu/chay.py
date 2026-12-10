@@ -460,6 +460,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_nut_dich_vu_762,
 	# v764 ô Bếp làm trên màn Kiểm bánh chỉ bên Sales sửa (Loan Anh 09/12/2026).
 	thu_quyen_bep_lam_764,
+	# v768 chữ ký CQT trên hoá đơn mua, XML kéo từ M-Invoice (kế toán 10/12/2026).
+	thu_chu_ky_cqt_768,
 )
 
 

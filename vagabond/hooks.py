@@ -1299,6 +1299,9 @@ scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("va
 # v653: đọc hộp thư hoá đơn nhà cung cấp hoadon@ (chỉ đọc), đính PDF, XML vào hoá đơn mua.
 # v654: mỗi 15 phút (trước là mỗi giờ), thư mới nhất trước.
 scheduler_events.setdefault("cron", {}).setdefault("7,22,37,52 * * * *", []).append("vagabond.hoa_don_thu.doc_dinh_ky")
+# v768: kéo XML hoá đơn mua còn thiếu từ M-Invoice, ghi ô Chữ ký CQT (kế toán 10/12/2026).
+# Chạy sau nhịp đọc hộp thư (7,22,37,52) và nhịp dựng chứng từ (12,27,42,57) vài phút.
+scheduler_events.setdefault("cron", {}).setdefault("4,19,34,49 * * * *", []).append("vagabond.chu_ky_cqt.quet")
 
 # v664: token Threads sống 60 ngày, hệ thống tự gia hạn (mxh.py).
 scheduler_events.setdefault("cron", {}).setdefault("17 3 * * *", []).append("vagabond.mxh.gia_han_threads")
