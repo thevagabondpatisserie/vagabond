@@ -380,7 +380,7 @@ Từ khoá: AI soạn chữ, giọng viết, bài mẫu, Evernote, Kho bản th�
 |---|---|---|
 | Marketing | Bài đăng, thẻ Nội dung gốc | [[✨ AI soạn chữ]] |
 
-Trước đây AI viết theo giọng văn chung. Từ nay AI viết theo bảy điểm rút từ các bài cũ của tiệm (mở bằng tên bánh viết hoa kèm biểu tượng, tả lớp bánh từ trên xuống, tên lớp giữ tiếng Anh hoặc Pháp, khối thông tin có biểu tượng ở cuối) và mỗi lần soạn đọc thêm hai bài cũ cùng chủ đề trong Kho bản thảo để bắt giọng.
+AI viết theo các thói quen rút từ bài cũ của tiệm (tên lớp giữ nguyên tên gốc, tả vị cụ thể, khối thông tin đặt hàng ở cuối khi có) nhưng đổi cách mở bài giữa các bài, không bài nào cũng một dáng. Mỗi lần soạn AI đọc thêm hai bài cũ cùng chủ đề để bắt giọng, không lấy dữ kiện từ bài cũ (bài cũ có thể là món khác, mùa khác).
 
 **Các bước**
 1. Chọn đúng Chủ đề cho bài (Giới thiệu bánh ổ, Giới thiệu entremet...). AI lấy bài mẫu từ chủ đề đó.
@@ -388,9 +388,32 @@ Trước đây AI viết theo giọng văn chung. Từ nay AI viết theo bảy 
 3. Bấm [[✨ AI soạn chữ]], đọc lại, sửa từng kênh.
 
 **Lưu ý**
-- AI không tự bịa lịch sử, nguồn gốc chữ, số liệu: Nội dung gốc không có thì AI bỏ đoạn kể gốc gác, chỉ tả bánh, nguyên liệu, vị.
+- AI không tự bịa lịch sử, nguồn gốc chữ, số liệu: chỉ lấy từ Nội dung gốc. Muốn AI kể chuyện món thì ghi chuyện đó vào Nội dung gốc; không có thì AI kể sâu về điều có thật (vì sao chọn nguyên liệu, cảm giác khi ăn, dịp dùng) thay vì chỉ liệt kê lớp bánh.
 - AI chỉ học cách viết từ bài mẫu, không chép tên bánh, giá, ngày của bài mẫu.
-- Bài mẫu lấy từ các chủ đề: bánh ổ, entremet, bánh nướng, món nước, Seasonal Item, khuyến mãi, Story, Weekend Set. Bài gắn sao được ưu tiên làm mẫu. Tin tuyển dụng và ghi chú ý tưởng không dùng làm mẫu.
+- Bài mẫu lấy từ các chủ đề: bánh ổ, entremet, bánh nướng, món nước, Seasonal Item, khuyến mãi, Story, Weekend Set. Thứ tự ưu tiên: bài gắn sao ★, rồi bài đã duyệt hoặc đã đăng; bản thảo chưa duyệt chỉ dùng khi hai loại trên không đủ. Tin tuyển dụng và ghi chú ý tưởng không dùng làm mẫu.
+
+## Chưa ưng chữ AI: Sửa bằng AI theo góp ý, đổi câu mở bài, sửa giọng văn
+Từ khoá: AI viết chán, viết lại, sửa bằng AI, góp ý, ngắn lại, câu mở bài, giọng văn AI, không đổi được
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Bài đăng, xem trước từng kênh | [[✨ Sửa bằng AI]] |
+| Marketing, giám đốc | Bài đăng, thẻ Nội dung gốc | [[✍️ Giọng văn AI]] |
+
+Trước đây chưa ưng chữ AI thì chỉ có nút Soạn lại (thay hết chữ cũ), và Marketing không tự chỉnh được giọng văn AI. Từ nay AI sửa ngay trên chữ đang có theo góp ý, và Marketing tự sửa giọng văn.
+
+**Các bước**
+1. Dưới thẻ xem trước của kênh chưa ưng, bấm [[✨ Sửa bằng AI]].
+2. Chạm góp ý nhanh (Ngắn lại, Kể chuyện hơn...), gõ thêm điều chưa ưng nếu cần.
+3. Bấm [[✨ Sửa theo góp ý]]. AI chỉ sửa kênh đó.
+4. Chỉ chưa ưng câu mở đầu: bấm [[💡 Gợi ý 3 câu mở bài]], chạm câu ưng ý.
+5. Viết lại cả kênh: bấm [[↻ Soạn lại từ đầu]].
+6. Đổi giọng cho mọi bài sau: bấm [[✍️ Giọng văn AI]], sửa chữ trong ô, bấm [[Lưu giọng văn]]. Quay về bản cũ: [[Về giọng mặc định của tiệm]].
+
+**Lưu ý**
+- Muốn AI học giọng một bài hay: mở bài đó, bật Gắn sao. Bài gắn sao được ưu tiên làm mẫu.
+- Mỗi lần sửa hay gợi ý câu mở tính một lượt AI.
+- Giọng The Vagabond và Sonneto lưu riêng; chỉ Marketing và giám đốc sửa được.
 
 ## Bài Threads dài tự tách thành chuỗi bài nối tiếp
 Từ khoá: Threads, quá dài, 500 ký tự, chuỗi bài, bài nối tiếp, 1/3, trả lời

@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v778
+- Chat tư vấn khách: lên đơn thẳng vào ERP, mã đơn VGB
+
+## v777
+- Chưa ưng chữ AI: Sửa bằng AI theo góp ý, đổi câu mở bài, sửa giọng văn
+- AI học giọng viết từ Kho bản thảo
+
 ## v776
 - Giám đốc sửa nội dung gốc bài đăng: chép xuống các kênh và báo người gửi
 
@@ -91,7 +98,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Chat tư vấn khách: ô còn thiếu, địa chỉ gợi ý và sổ địa chỉ tự có
 
 ## v752
-- Chat tư vấn khách: lên đơn thẳng vào ERP, mã đơn CHT
+- Chat tư vấn khách: lên đơn thẳng vào ERP, mã đơn VGB
 
 ## v751
 - Không đổi thao tác: ô tìm khách trên màn Tính tiền lại xổ danh sách khách ở giao diện mới (gõ tên, mã khách, MST hay số điện thoại), báo rõ khi máy chủ lỗi; nút Lưu và Lưu và thêm khách tiếp theo trên phiếu Thêm khách nhận quà bấm được lại; nút Hoá đơn mới, Chốt ca trên danh sách hoá đơn bấm trúng biểu tượng cũng chạy.
@@ -108,7 +115,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Quản lý đơn hàng đặt trước: mọi đơn theo ngày nhận và điểm bán
 
 ## v747
-- Chat tư vấn khách: lên đơn thẳng vào ERP, mã đơn CHT
+- Chat tư vấn khách: lên đơn thẳng vào ERP, mã đơn VGB
 
 ## v746
 - Cài đặt trợ lý (khoá, hạn mức lượt hỏi, mô hình AI)
