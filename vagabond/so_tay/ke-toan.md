@@ -790,6 +790,36 @@ Trước đây: hoá đơn mua (ví dụ HDM-26-11-00195, An Phú, số 8882) kh
 - Thư nhà cung cấp gửi lại cùng hoá đơn không tạo dòng mới, máy chỉ bổ sung tệp còn thiếu.
 - Hộp thư hoadon@ chỉ được đọc, máy không đánh dấu, không xoá, không chuyển thư.
 
+## Chữ ký CQT trên hoá đơn mua và tải XML từ M-Invoice
+Từ khoá: chữ ký CQT, chữ ký số cơ quan thuế, mã CQT, MCCQT, XML hoá đơn, hoá đơn không mã, máy tính tiền, tải XML, M-Invoice
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Hoá đơn mua vào (/hoa-don-mua) | [[Thiếu chữ ký]], [[Tải XML]] |
+
+Trước đây: nhiều hoá đơn mua chỉ có PDF (bản thể hiện, không mang chữ ký CQT). Từ nay: máy tự tải XML từ M-Invoice (lấy từ cổng thuế, có mã và chữ ký CQT) cho tờ còn thiếu, 15 phút một lần. Mỗi dòng có chip Chữ ký CQT.
+
+**Các bước**
+1. Mở Hoá đơn mua vào, bấm chip [[Thiếu chữ ký]] để xem tờ chưa đủ.
+2. Bấm [[Tải XML]] trên dòng để máy tải ngay, không chờ nhịp 15 phút.
+3. Bấm [[XML]] để mở tệp đã tải.
+
+**Chip Chữ ký CQT**
+| Chip | Nghĩa |
+|---|---|
+| Có ký CQT | XML có mã và chữ ký của cơ quan thuế |
+| Máy tính tiền | Có mã CQT, luật không yêu cầu chữ ký CQT |
+| HĐ không mã | Ký hiệu bắt đầu bằng K, không có chữ ký CQT, vẫn hợp lệ |
+| Thiếu ký CQT | XML thiếu mã hoặc chữ ký CQT; bấm Tải XML |
+| Chưa có XML | Bấm Tải XML, đọc câu báo lỗi nếu có |
+| Chưa kiểm ký | Máy chưa kiểm tờ này, sẽ kiểm trong 15 phút tới |
+
+**Lưu ý**
+- Máy chỉ đính thêm tệp XML và ghi chip, không sửa số tiền, không đụng chứng từ đã ghi sổ.
+- Một tờ tải hỏng 5 lần thì máy thôi tự tải; vẫn bấm Tải XML được.
+- Tờ không nối hoá đơn M-Invoice thì đính XML tay.
+- XML là chứng từ gốc, máy không xoá (khác bản PDF tự dọn sau 60 ngày).
+
 ## Xem hoá đơn mua vào và hoá đơn bán ra
 Từ khoá: hoá đơn mua, hoá đơn mua vào, purchase invoice, hoá đơn bán, hoá đơn bán ra, sales invoice, tra cứu hoá đơn, còn nợ, quá hạn
 

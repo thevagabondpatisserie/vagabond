@@ -1295,8 +1295,39 @@ function hdTepNhan(d) {
       ? '<a href="' + h(url) + '" target="_blank" rel="noopener" data-hdtep="1" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:#ecfdf3;color:#067647;font-weight:700;font-size:13px;text-decoration:none;border:1px solid #abefc6">📄 ' + chu + '</a>'
       : '<span style="display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;background:#f2f4f7;color:#667085;font-size:13px">Chưa có ' + chu + '</span>';
   };
-  return '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">' + nut(d.tep_xml, 'XML') + nut(d.tep_pdf, 'PDF') + '</div>' +
+  var ky = hdChuKy(d);
+  return '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">' + nut(d.tep_xml, 'XML') + nut(d.tep_pdf, 'PDF') + ky.chip + ky.nut + '</div>' +
+    (ky.giai ? '<div style="font-size:13px;color:' + ky.mauGiai + ';margin-top:4px;line-height:1.45;white-space:normal">' + h(ky.giai) + '</div>' : '') +
     (d.tep_ly_do && !(d.tep_xml && d.tep_pdf) ? '<div style="font-size:13px;color:#b45309;margin-top:4px;line-height:1.45;white-space:normal">' + h(d.tep_ly_do) + '</div>' : '');
+}
+
+/* v768 (kế toán 10/12/2026): chip Chữ ký CQT theo ô máy đọc từ XML (chu_ky_cqt.py).
+   Chữ chip ngắn, câu giải thích nằm dòng dưới. Hoá đơn không mã và máy tính
+   tiền theo luật không có chữ ký CQT: chip xanh, không báo thiếu. Chưa đủ thì
+   có nút tải XML từ M-Invoice ngay, không chờ nhịp 15 phút. */
+function hdChuKy(d) {
+  if (d.vgb_chu_ky_cqt === undefined) return { chip: '', nut: '', giai: '' };
+  var HD_CHU_KY = {
+    'Có chữ ký CQT': { chu: '🏛️ Có ký CQT', nen: '#ecfdf3', mau: '#067647', vien: '#abefc6', giai: '' },
+    'Máy tính tiền, có mã CQT': { chu: '🏛️ Máy tính tiền', nen: '#ecfdf3', mau: '#067647', vien: '#abefc6',
+      giai: 'Hoá đơn máy tính tiền: có mã CQT, luật không yêu cầu chữ ký CQT.' },
+    'Không mã, không cần ký CQT': { chu: '🏛️ HĐ không mã', nen: '#ecfdf3', mau: '#067647', vien: '#abefc6',
+      giai: 'Hoá đơn không mã (ký hiệu K): luật không có chữ ký CQT, vẫn hợp lệ.' },
+    'Thiếu chữ ký CQT': { chu: '⚠️ Thiếu ký CQT', nen: '#fef3f2', mau: '#b42318', vien: '#fecdca',
+      giai: 'XML có mà thiếu mã hoặc chữ ký CQT. Bấm Tải XML, hoặc xin nhà cung cấp bản XML đã có mã CQT.', loi: 1 },
+    'Chưa có XML': { chu: '⏳ Chưa có XML', nen: '#fffaeb', mau: '#b54708', vien: '#fedf89',
+      giai: 'Chưa có XML nên chưa có chữ ký CQT. Máy tự tải từ M-Invoice 15 phút một lần, hoặc bấm Tải XML.', loi: 1 }
+  };
+  var k = HD_CHU_KY[d.vgb_chu_ky_cqt] || { chu: 'Chưa kiểm ký', nen: '#f2f4f7', mau: '#475467', vien: '#eaecf0',
+    giai: d.custom_minvoice_id ? 'Máy chưa kiểm chữ ký CQT của hoá đơn này, sẽ kiểm trong 15 phút tới.' : '', loi: 1 };
+  /* Chưa có XML mà nhãn XML xám đã nói điều đó: không lặp thêm một chip cùng chữ. */
+  var lap = d.vgb_chu_ky_cqt === 'Chưa có XML' && !d.tep_xml;
+  var chip = lap ? '' : '<span style="display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;background:' + k.nen +
+    ';color:' + k.mau + ';font-weight:700;font-size:13px;border:1px solid ' + k.vien + '">' + h(k.chu) + '</span>';
+  var nut = k.loi && d.custom_minvoice_id && d.docstatus !== 2
+    ? '<button class="btn" data-hdxml="' + h(d.name) + '" style="width:auto;min-height:44px;padding:0 16px;font-size:13px;background:#fff;color:#344054;border:1px solid #d0d5dd">Tải XML</button>'
+    : '';
+  return { chip: chip, nut: nut, giai: k.giai, mauGiai: k.loi ? '#b54708' : '#475467' };
 }
 
 /* Đầu màn Hoá đơn mua vào: tình trạng đọc hộp thư hoá đơn, hai nút cho kế toán trưởng. */
@@ -1342,6 +1373,17 @@ async function scrHdMua() {
   var b = frame('Hoá đơn mua vào', html);
   b.onclick = async function (e) {
     if (e.target.closest('[data-hdtep]')) return;
+    var x = e.target.closest('[data-hdxml]');
+    if (x) {
+      busy(true);
+      try {
+        var kx = await api('vagabond.chu_ky_cqt.tai_xml', { ten: x.getAttribute('data-hdxml') });
+        busy(false);
+        if (kx && kx.loi) { baoTin(kx.loi); return; }
+        toast('Chữ ký CQT: ' + ((kx && kx.tt) || ''), 4000);
+      } catch (err) { busy(false); baoTin((err && err.message) || 'Chưa tải được XML, bấm lại sau một phút.'); return; }
+      return go(scrHdMua, true);
+    }
     var q = e.target.closest('[data-hdthu]');
     if (q) {
       var loai = q.getAttribute('data-hdthu');

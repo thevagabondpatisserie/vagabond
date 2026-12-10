@@ -276,8 +276,16 @@ NHOM_MUA = [
 	{"k": "con_no", "ten": "Còn nợ", "ic": "📒"},
 	{"k": "da_tra", "ten": "Đã trả xong", "ic": "✅"},
 	{"k": "da_sua", "ten": "Đã sửa", "ic": "✏️"},
+	{"k": "thieu_ky", "ten": "Thiếu chữ ký", "ic": "🏛️"},
 	{"k": "huy", "ten": "Đã huỷ", "ic": "✖️"},
 ]
+
+
+def _thieu_ky(r):
+	"""Tờ đã kiểm XML mà chưa đủ chữ ký CQT (Thiếu chữ ký, Chưa có XML), v768. THUẦN."""
+	from vagabond.chu_ky_cqt import CK_CHUA, CK_THIEU, TRUONG
+
+	return r.get(TRUONG) in (CK_THIEU, CK_CHUA) and r.get("docstatus") != 2 and not _tinh.co(r.get("vgb_huy"))
 
 
 def _xep_mua(r, bc=None):
@@ -327,9 +335,13 @@ def _hop_thu():
 
 
 def _o_minvoice():
-	"""Ô nối hoá đơn mua với hoá đơn M-Invoice, có trên site thì đọc kèm (v654)."""
+	"""Ô nối hoá đơn mua với hoá đơn M-Invoice (v654) và ô Chữ ký CQT (v768), có
+	trên site thì đọc kèm."""
+	from vagabond.chu_ky_cqt import TRUONG
+
 	try:
-		return ["custom_minvoice_id"] if frappe.get_meta("Purchase Invoice").has_field("custom_minvoice_id") else []
+		m = frappe.get_meta("Purchase Invoice")
+		return [o for o in ("custom_minvoice_id", TRUONG) if m.has_field(o)]
 	except Exception:
 		return []
 
@@ -379,9 +391,12 @@ def ds_hoa_don_mua(so_ngay=60, tu=None, den=None, ncc=None, tu_khoa="", nhom=Non
 		dem[o["nhom"]] = dem.get(o["nhom"], 0) + 1
 	dem[""] = len(ra)
 	dem["da_sua"] = len([o for o in ra if o["da_sua"]])
+	dem["thieu_ky"] = len([o for o in ra if _thieu_ky(o)])
 	chon = (nhom or "").strip()
 	if chon == "da_sua":
 		loc_ra = [o for o in ra if o["da_sua"]]
+	elif chon == "thieu_ky":
+		loc_ra = [o for o in ra if _thieu_ky(o)]
 	elif chon:
 		loc_ra = [o for o in ra if o["nhom"] == chon]
 	else:
@@ -477,7 +492,8 @@ BANG_HOA_DON_MUA = khai.bang(
 	# Da sua la CO PHU, khong loai tru voi cac chip khac: mot to vua Chua
 	# ghi so vua Da sua thi phai dem o ca hai cho.
 	chip=khai.chip(
-		*[dict(c, phu=1) if c["k"] == "da_sua" else dict(c) for c in NHOM_MUA]
+		# Chip Thiếu chữ ký (v768) chỉ ở màn /bep: khung này không đọc ô Chữ ký CQT.
+		*[dict(c, phu=1) if c["k"] == "da_sua" else dict(c) for c in NHOM_MUA if c["k"] != "thieu_ky"]
 	),
 	xep=_xep_mua,
 	truoc=_truoc_hdm,
