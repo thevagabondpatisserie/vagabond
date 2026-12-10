@@ -28614,7 +28614,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '769';
+var APPVER = '770';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -72852,7 +72852,10 @@ function bsiTheDk(r) {
   var m = r.trang_thai === 'Chờ duyệt' ? BSI_MAU.cho_tt : r.trang_thai === 'Đã duyệt' ? BSI_MAU.da_giao : BSI_MAU.da_huy;
   return '<div class="card" data-bsidk="' + h(r.name) + '" role="button" tabindex="0" data-phim="1" style="padding:12px 13px;cursor:pointer;min-height:44px">' +
     '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:15.5px">' + h(r.ten_quan) + '</b>' +
-    '<span style="background:' + m.nen + ';color:' + m.chu + ';border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap">' + h(r.trang_thai) + '</span></div>' +
+    '<span style="background:' + m.nen + ';color:' + m.chu + ';border-radius:999px;padding:2px 9px;font-size:13px;font-weight:700;white-space:nowrap">' + h(r.trang_thai) + '</span></div>' +
+    /* v769 (#704): chip nhu cầu quán chọn trên trang Bánh sỉ; quán xin thử bánh tô vàng để Sales gọi trước. */
+    (r.nhu_cau ? '<span data-bsinc="1" style="display:inline-block;margin-top:5px;background:' + (r.nhu_cau === 'Thử bánh' ? '#fef3c7;color:#92400e' : '#f2f4f7;color:#475467') +
+      ';border-radius:999px;padding:2px 9px;font-size:13px;font-weight:700">' + h(r.nhu_cau) + '</span>' : '') +
     '<div style="font-size:13px;color:#475467;margin-top:2px">' + h(r.loai_hinh) + ' · ' + h(r.luong_tuan) + '/tuần</div>' +
     '<div style="font-size:13px;margin-top:2px"><a href="tel:' + h(r.sdt) + '">' + h(r.sdt) + '</a>' + (r.mst ? ' · MST ' + h(r.mst) : '') + ' · ' + h(bsiDdMm(r.luc)) + '</div>' +
     (r.ten_khach ? '<div style="font-size:12.5px;color:#15803d;margin-top:3px">Đã gắn khách ' + h(r.ten_khach) + '</div>' : '') +

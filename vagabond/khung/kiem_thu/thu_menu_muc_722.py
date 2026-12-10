@@ -142,7 +142,8 @@ def _():
 		la("biểu tượng %s trùng nét" % k, re.findall(r"'([a-z]+)', \{([^}]*)\}", dong.group(1)) if dong else [],
 			[(the, ", ".join("%s: '%s'" % (a, v) for a, v in thuoc.items())) for the, thuoc in net])
 	so = json.loads((APP / "public/web_order/chu-mac-dinh.json").read_text(encoding="utf-8"))
-	la("chữ nút gạt", [so["bsi_the_dn"]["mac_dinh"], so["bsi_the_dk"]["mac_dinh"]], ["Đã có tài khoản", "Đăng ký nhận bảng giá"])
+	# v769 (#704): nấc đăng ký đổi thành "Quán mới đăng ký" (khoá mới, bsi_the_dk đã gỡ).
+	la("chữ nút gạt", [so["bsi_the_dn"]["mac_dinh"], so["bsi769_the_dk"]["mac_dinh"]], ["Đã có tài khoản", "Quán mới đăng ký"])
 	h = s.html_banh_si({})
 	dung("trang in sẵn mở sẵn thẻ đăng ký", 'aria-selected="true" data-si-the="dk"' in h and 'id="siDangKy"' in h)
 	dung("trang sỉ không mời gọi điện", not re.search(r"[Gg]ọi Sales|gọi lại|tel:", h + app + (APP / "public/web_vue/si/kho-si.js").read_text(encoding="utf-8")))

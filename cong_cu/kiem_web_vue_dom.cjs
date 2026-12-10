@@ -1377,7 +1377,9 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
       '/tuyen-dung':['header .hd','#ngayBan','.mm-khung','#tuyen_dung h1','#noi-tuyen_dung .cm-danh-sach','#noi-tuyen_dung .td-the','#noi-tuyen_dung .td-the *'],
       '/in-season/classic-panettone':['#sheetMua .hero-img','#sm-img','#sm-name','#sm-avail','#sm-thong-tin','#sm-thong-tin *','#sm-sizes','#sm-sizes *','#sheetMua .fine','#sm-luat'],
       '/in-season/NOELBU01':['#sheetMua .hero-img','#sm-name','#sm-avail','#sm-thong-tin','#sm-gia','#sm-size','#sheetMua .fine','#sm-luat'],
-      '/banh-si':['#siNgoai .si-dau','#siNgoai .si-dau *','#siCua','.si-gat button','#siDangKy','#siDangKy *','.si-ly-do','.si-ly-do li','.si-hoi','.si-chan']};
+      '/banh-si':['#siNgoai .si-dau','#siNgoai .si-dau *','#siMoDau','#siMoDau *','#siCua','.si-gat button','#siDangKy','#siDangKy *','.si-ly-do','.si-ly-do li','.si-hoi','.si-chan'],
+      /* v769 (#704): phần mở đầu có hai ảnh Marketing tải (ô ảnh có khung 4:5 nên ảnh tải xong không đẩy trang). */
+      '/banh-si?si_anh=1':['#siNgoai .si-dau','#siMoDau','#siMoDau *','#siCua','.si-gat button','#siDangKy','.si-ly-do','.si-hoi','.si-chan']};
     /* Vị trí, cỡ và chữ của từng phần tử; thẻ bánh in sẵn là <a>, Vue là <button>, nên không so tên thẻ. Vành chuyển mục chỉ so khung. */
     const DO=ds=>{const o={};ds.forEach(s=>{[...document.querySelectorAll(s)].forEach((e,i)=>{const b=e.getBoundingClientRect();
       o[s+'#'+i]=[Math.round(b.left),Math.round(b.top+(e.closest('.sheet')?0:scrollY)),Math.round(b.width),Math.round(b.height),(s==='.mm-khung'||(e.children.length&&!(e.children.length===1&&e.children[0].tagName==='A'&&!e.children[0].children.length)))?'':e.textContent.replace(/\s+/g,' ').trim()].join('|');});});
@@ -1386,10 +1388,10 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
       const c=await browser.newContext({viewport:{width:w,height:900},timezoneId:'Asia/Ho_Chi_Minh',javaScriptEnabled:js});
       await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
       await c.route('**/api/method/vagabond.mua_vu.hang_theo_mua*',r=>r.continue({url:url+'/api/method/vagabond.mua_vu.hang_theo_mua?vgb_mua=noel'}));
-      await c.route('**/api/method/vagabond.noi_dung_web.cong_khai*',r=>r.continue({url:url+'/api/method/vagabond.noi_dung_web.cong_khai?ud=mau'}));
+      await c.route('**/api/method/vagabond.noi_dung_web.cong_khai*',r=>r.continue({url:url+'/api/method/vagabond.noi_dung_web.cong_khai?ud=mau'+(man.includes('si_anh=1')?'&si_anh=1':'')}));
       const p=await c.newPage(); const loi=[]; p.on('pageerror',e=>loi.push(e.message));
       if (js) await p.clock.setFixedTime(gio);
-      await p.goto(man==='/banh-si'?url+'/web_moi/banh-si?in_san=1&ud=mau':url+'/web_moi/banh?in_san=1&vgb_mua=noel&ud=mau&gio=10&man='+encodeURIComponent(man)+'#'+man);
+      await p.goto(man.startsWith('/banh-si')?url+'/web_moi/banh-si?in_san=1&ud=mau'+(man.includes('si_anh=1')?'&si_anh=1':''):url+'/web_moi/banh?in_san=1&vgb_mua=noel&ud=mau&gio=10&man='+encodeURIComponent(man)+'#'+man);
       return {c,p,loi};};
     for (const man of Object.keys(MAN)) for (const w of [390,1440]) {
       const m=await mo(false,w,man); await m.p.locator('#vgb-in-san').waitFor({state:'attached'}); await m.p.waitForTimeout(300);
@@ -1415,10 +1417,11 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
         assert.equal(await m.p.locator('#sm-name a').getAttribute('href'),'/mon/classic-panettone','tên bánh là link sang trang /mon');
         assert.match(await m.p.locator('#sheetMua').innerText(),/780\.000 đ[\s\S]*320\.000 đ[\s\S]*Lịch nhận bánh: nhận thứ 2, thứ 4, thứ 6, đặt trước ít nhất 3 ngày/);
       }
-      if (w===390 && man==='/banh-si') assert.match(await m.p.locator('#siNgoai').innerText(),/Khách sỉ[\s\S]*Đăng ký nhận bảng giá[\s\S]*Gửi đăng ký[\s\S]*Vì sao chọn Vagabond/i);
+      if (w===390 && man==='/banh-si') assert.match(await m.p.locator('#siNgoai').innerText(),/Đăng nhập đặt sỉ[\s\S]*Croissant bơ Échiré cho quán cà phê[\s\S]*Đăng ký thử bánh[\s\S]*Nhận bảng giá[\s\S]*Gửi đăng ký[\s\S]*Vì sao chọn Vagabond/i);
+      if (w===390 && man==='/banh-si?si_anh=1') assert.deepEqual(await m.p.locator('#siMoDau img').evaluateAll(a=>a.map(x=>x.getAttribute('src'))),['/files/si-croissant-mau.jpg','/files/si-mat-cat-mau.jpg'],'in sẵn hai ảnh');
       await m.c.close();
       const v=await mo(true,w,man);
-      await v.p.locator(man==='/banh-si'?'#siNgoai':(man.startsWith('/in-season/')?'#sheetMua.open #sm-name':'.mm-thanh')).first().waitFor();
+      await v.p.locator(man.startsWith('/banh-si')?'#siNgoai':(man.startsWith('/in-season/')?'#sheetMua.open #sm-name':'.mm-thanh')).first().waitFor();
       await v.p.waitForFunction(()=>!document.getElementById('vgb-in-san')); await v.p.waitForTimeout(/^\/(in-season|banh)\//.test(man)?1200:400);
       /* Toạ độ lẻ nửa điểm ảnh làm tròn có thể lệch 1 px giữa hai lần mở; chữ và số phần tử phải trùng hẳn. */
       /* Bảng chi tiết bánh chỉ in phần đầu (ảnh, tên, mô tả, size, giá, lịch nhận); phần chọn mua bên dưới Vue thêm vào làm cột chữ trên máy tính xê dịch tới 3 px. */
