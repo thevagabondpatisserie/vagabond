@@ -131,17 +131,23 @@ Từ khoá: số điện thoại web, hotline, gọi điện, nhắn Zalo, Zalo 
 **Bạn cần làm:** Sales theo dõi chat Zalo OA nhiều hơn vì khách chuyển sang nhắn. Link OA lấy ở Biên tập web, thẻ Liên hệ, ô Zalo; để trống thì dùng OA zalo.me/thevagabondsaigon. Chữ trên nút Zalo sửa ở Biên tập web, mục Trang và chữ, nhãn "Chữ trên nút và liên kết mở chat Zalo". Câu tagline "Nhà sáng tạo bánh ngọt tại Sài Gòn từ 2015" ở chân trang và đầu bảng chọn mục sửa ở nhãn "Tagline của tiệm".
 
 
-## Trang Khách sỉ: đăng ký nhận bảng giá và đăng nhập trong một thẻ
-Từ khoá: khách sỉ, bánh sỉ, trang sỉ, đăng ký nhận bảng giá, đã có tài khoản, đăng nhập sỉ, quán cà phê, khách sạn, nhà hàng
+## Trang Khách sỉ: quán mới đăng ký thử croissant Échiré
+Từ khoá: khách sỉ, bánh sỉ, trang sỉ, thử bánh, đăng ký thử bánh, nhận bảng giá, đăng nhập đặt sỉ, đã có tài khoản, croissant, Échiré, quán cà phê
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Quán, khách sạn, Sales, Marketing | Trang web /banh-si | [[Đăng ký nhận bảng giá]], [[Đã có tài khoản]] |
+| Quán, khách sạn, Sales, Marketing | Trang web /banh-si | [[Đăng ký thử bánh]], [[Nhận bảng giá]], [[Đăng nhập đặt sỉ]] |
 
-**Trước đây:** trang sỉ là một biểu mẫu dài, nhãn chữ hoa, nút Đăng nhập sỉ nằm riêng ở đầu trang.
-**Từ nay (v722):** đầu trang là logo và chữ "Khách sỉ". Bên dưới là một thẻ có nút gạt hai nấc: [[Đã có tài khoản]] (nhập số Zalo, nhận mã qua Zalo) và [[Đăng ký nhận bảng giá]] (mở sẵn). Phần đăng ký chia ba nhóm Về quán, Liên hệ, Nhu cầu; loại hình chọn bằng bốn ô có hình. Dưới thẻ là bốn lý do chọn Vagabond và nút Zalo.
+**Trước đây:** trang mở bằng chữ "Khách sỉ" và form xin bảng giá, có ô mã số thuế.
+**Từ nay (v769):** đầu trang có [[Đăng nhập đặt sỉ]] cho khách cũ. Phần mở đầu là croissant bơ Échiré, hai ảnh, ba bước, nút [[Đăng ký thử bánh]] và [[Nhận bảng giá]]. Form mở bằng lựa chọn Thử bánh hoặc Nhận bảng giá. Bỏ ô mã số thuế: Sales hỏi khi cần xuất hoá đơn. Giá riêng và đặt đơn của khách cũ giữ nguyên.
 
-**Bạn cần làm:** không cần làm gì. Bốn lý do, chữ trên nút gạt và các câu khác sửa ở Biên tập web, mục Trang và chữ, tìm chữ "Bánh sỉ".
+**Bạn cần làm:**
+- Marketing: Biên tập web, Trang và chữ, nhóm Ảnh trên trang, tải hai ảnh "Trang bánh sỉ" (croissant, mặt cắt, ảnh dọc 4:5). Chưa tải thì phần mở đầu chỉ có chữ. Chữ và tên nút sửa ở nhóm Trang bánh sỉ.
+- Sales: màn Khách sỉ web, mỗi đăng ký có chip Thử bánh (vàng) hoặc Nhận bảng giá; tin Zalo ghi "QUÁN ĐĂNG KÝ THỬ BÁNH SỈ". Gọi quán xin thử trước, hẹn mẫu và lịch.
+
+**Lưu ý**
+- Trang không hứa mẫu miễn phí, số mẫu hay thời gian trả lời.
+- Đăng ký trước v769 không có chip nhu cầu.
 ## Khách dùng điểm thành viên khi đặt bánh trên web
 Từ khoá: dùng điểm web, trừ điểm online, điểm thành viên, thanh toán bằng điểm, thể lệ thành viên, điểm sắp hết hạn, mua lại, hoàn điểm
 

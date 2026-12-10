@@ -26,13 +26,16 @@ export function datMoiTruong(m) { Object.assign(MT, m || {}); }
 
 export const LOAI_HINH = [['cafe', 'bsi_lh_cafe', 'Quán cà phê'], ['khach_san', 'bsi_lh_ks', 'Khách sạn'], ['nha_hang', 'bsi_lh_nh', 'Nhà hàng'], ['khac', 'bsi_lh_khac', 'Khác']];
 export const LUONG = [['duoi_50', 'bsi_luong_1', 'Dưới 50 cái'], ['50_200', 'bsi_luong_2', '50 - 200 cái'], ['tren_200', 'bsi_luong_3', 'Trên 200 cái']];
+/* v769 (#704): quán mới chọn nhu cầu khi đăng ký. Mã trùng banh_si.NHU_CAU (ca thu_banh_si_thu_769 so hai bên). */
+export const NHU_CAU = [['thu_banh', 'bsi769_nc_thu', 'Thử bánh'], ['bang_gia', 'bsi769_nc_gia', 'Nhận bảng giá']];
 
 export const SI = reactive({
   man: 'cho',            /* cho | ngoai | dat | tai_khoan | xong */
   otp: 1,
   kenhMa: {zalo: 1, whatsapp: 1}, /* v767: kênh nhận mã đang mở (banh_si.san_sang). */
-  dk: {ten_quan: '', mst: '', sdt: '', loai_hinh: '', luong: '', ghi_chu: '', gui: false, xong: '', loi: '', maLan: ''},
-  /* v722: thẻ đang mở ở trang ngoài: 'dk' Đăng ký nhận bảng giá (mặc định), 'dn' Đã có tài khoản. */
+  /* v769 (#704): bỏ ô mã số thuế khỏi đăng ký (lấy khi cần xuất hoá đơn), thêm nhu cầu, mặc định Thử bánh. */
+  dk: {nhu_cau: 'thu_banh', ten_quan: '', sdt: '', loai_hinh: '', luong: '', ghi_chu: '', gui: false, xong: '', loi: '', maLan: ''},
+  /* v722: thẻ đang mở ở trang ngoài: 'dk' Quán mới đăng ký (mặc định), 'dn' Đã có tài khoản. */
   the: 'dk',
   dn: {sdt: '', ma: '', buoc: 'sdt', gui: false, loi: '', song: 0, kenh: 'zalo'},
   toi: null,
@@ -174,9 +177,9 @@ export async function moQrDon(ma) {
 /* Đăng ký hợp tác (người ngoài). */
 export function loiDangKy() {
   const d = SI.dk;
+  if (!NHU_CAU.some(x => x[0] === d.nhu_cau)) return t('bsi769_loi_nc', 'Chọn Thử bánh hoặc Nhận bảng giá.');
   if (d.ten_quan.trim().length < 2) return t('bsi_dk_loi_ten', 'Điền tên quán hoặc tên công ty.');
   if (!chuanSdt(d.sdt)) return t('bsi_dk_loi_sdt', 'Điền số điện thoại di động có Zalo.');
-  if (d.mst.trim() && !/^[0-9]{10}([-]?[0-9]{3})?$|^[0-9]{12}$/.test(d.mst.replace(/[\s.]/g, ''))) return t('bsi_dk_loi_mst', 'Mã số thuế gồm 10 số, để trống nếu chưa có.');
   if (!d.loai_hinh) return t('bsi_dk_loi_loai', 'Chọn loại hình.');
   if (!d.luong) return t('bsi_dk_loi_luong', 'Chọn lượng bánh dự kiến mỗi tuần.');
   return '';
@@ -189,7 +192,7 @@ export async function guiDangKy() {
   d.maLan = d.maLan || MT.uuid();
   d.gui = true; d.loi = '';
   try {
-    const r = await MT.ghi('vagabond.banh_si.dang_ky', {ma_lan_gui: d.maLan, du_lieu: {ten_quan: d.ten_quan.trim(), mst: d.mst.trim(),
+    const r = await MT.ghi('vagabond.banh_si.dang_ky', {ma_lan_gui: d.maLan, du_lieu: {nhu_cau: d.nhu_cau, ten_quan: d.ten_quan.trim(),
       sdt: d.sdt.trim(), loai_hinh: d.loai_hinh, luong: d.luong, ghi_chu: d.ghi_chu.trim()}});
     if (!r || !r.ok) throw new Error(docLoi(r) || t('bsi_dk_loi_gui', 'Chưa gửi được. Bấm gửi lại hoặc gọi cho chúng tôi.'));
     d.xong = r.ma || 'ok';

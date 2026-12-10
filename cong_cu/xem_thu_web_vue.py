@@ -192,6 +192,21 @@ def noi_dung_uu_dai():
 	return nd
 
 
+# v769 (#704): ?si_anh=1 thì hai ô ảnh trang Bánh sỉ có ảnh (tệp /files/ giả của máy thử, lấy tạm ảnh có sẵn
+# của web), để chụp và so phần mở đầu có ảnh. Không có ?si_anh=1 thì hai ô trống như site chưa tải ảnh.
+ANH_SI_THU = {'/files/si-croissant-mau.jpg': 'og-banh.jpg', '/files/si-mat-cat-mau.jpg': 'tay-lam-banh-minh-hoa.jpg'}
+
+
+def _nd_si(q, ham):
+	if 'si_anh=1' not in (q or ''):
+		return ham
+	def co_anh():
+		nd = ham()
+		nd['nhan'] = dict(nd.get('nhan') or {}, anh_si_croissant='/files/si-croissant-mau.jpg', anh_si_mat_cat='/files/si-mat-cat-mau.jpg')
+		return nd
+	return co_anh
+
+
 def in_san_thu(q, duong=''):
 	"""v715: HTML in sẵn của một màn trên dữ liệu giả của trang thử (đúng hàm máy chủ)."""
 	import datetime
@@ -206,7 +221,7 @@ def in_san_thu(q, duong=''):
 	if th.get('gio'):
 		bay = bay.replace(hour=int(th['gio'][0]), minute=0)
 	noel = os.environ.get('VGB_MUA') == 'noel' or 'vgb_mua=noel' in (q or '')
-	nguon = {'ch': lambda: tra_loi_get('cau_hinh_web', q), 'ton': lambda: tra_loi_get('co_the_ban_hom_nay', q), 'mua': lambda: (mua_noel() if noel else MUA), 'nd': (noi_dung_uu_dai if 'ud=mau' in (q or '') else noi_dung)}
+	nguon = {'ch': lambda: tra_loi_get('cau_hinh_web', q), 'ton': lambda: tra_loi_get('co_the_ban_hom_nay', q), 'mua': lambda: (mua_noel() if noel else MUA), 'nd': _nd_si(q, noi_dung_uu_dai if 'ud=mau' in (q or '') else noi_dung)}
 	return in_san_web.html_trang(man, nguon, bay, lambda khoa: '/mon/' + khoa)
 
 
@@ -305,7 +320,7 @@ def tra_loi_get(phuong, q):
 	if gy and phuong == 'cau_hinh_web':
 		return dict(CAU_HINH, mien_phi_tu=1000000)
 	if phuong == 'cong_khai':
-		return noi_dung_uu_dai() if 'ud=mau' in (q or '') else noi_dung()
+		return _nd_si(q, noi_dung_uu_dai if 'ud=mau' in (q or '') else noi_dung)()
 	if phuong == 'vi_tri_cong_khai':
 		td, tf, the, form = _tuyen_dung()
 		return {'vi_tri': the, 'cau_dong_y': td.CAU_DONG_Y, 'thang_luu': td.THANG_LUU, 'cau_hoi': form['cau_hoi'],
@@ -404,6 +419,8 @@ class Xu(BaseHTTPRequestHandler):
 		if duong.startswith('/api/method/'):
 			kq = tra_loi_get(duong.rsplit('.', 1)[-1], q)
 			return self.gui(200, 'application/json', json.dumps({'message': kq}, ensure_ascii=False))
+		if duong in ANH_SI_THU:
+			return self.gui(200, 'image/jpeg', (GOC / 'vagabond/public/web_order' / ANH_SI_THU[duong]).read_bytes())
 		if duong.startswith('/assets/vagabond/'):
 			con = duong[len('/assets/vagabond/'):]
 			goc = TAI_SAN_CU if con.startswith('web_order/') else GOC / 'vagabond/public'
