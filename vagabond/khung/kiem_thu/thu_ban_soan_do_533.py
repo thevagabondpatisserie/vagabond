@@ -98,6 +98,8 @@ MIEN = {
 	"scrKkNew": "kiểm kê đã tự lưu lên máy chủ mỗi 3 giây",
 	# v711: màn chỉ chọn MỘT ngày chi rồi bấm soạn; không có ô gõ nào để mất. Đợt soạn ra lưu ngay trên máy chủ.
 	"scrDuChiSoan": "chỉ chọn một ngày chi rồi bấm soạn, đợt soạn ra lưu ngay trên máy chủ",
+	# v780: chỉ tích chọn hồ sơ có sẵn rồi bấm Lập lô, lô lưu ngay trên máy chủ.
+	"scrLoChiTao": "chỉ tích chọn hồ sơ có sẵn rồi bấm Lập lô, lô lập ra lưu ngay trên máy chủ",
 	"scrMfgNew": "danh sách lệnh do máy tính từ nhu cầu, mở lại là tính lại; bấm tạo là tạo lệnh ngay",
 	"scrPhLap": "chỉ là màn chọn loại việc và chọn đơn, form hoàn tiền phía sau đã có bản nháp",
 	"scrNhapSaoKe": "nhập tệp sao kê, không có ô gõ tay",
