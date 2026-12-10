@@ -59,6 +59,48 @@ def noi_dung_uu_dai(ten_uu_dai, ma=None, dieu_kien=None):
 	return ra[:900]
 
 
+# v772 (anh Việt chọn 10/12/2026): tin tự động khách không chọn kênh được
+# (xác nhận đơn web, tin chăm sóc của kịch bản Zalo) thì Zalo hỏng RIÊNG khách
+# đó mới gửi WhatsApp. Mỗi loại một mẫu UTILITY Meta duyệt, tên mẫu cố định ở
+# đây; tham số đúng thứ tự {{1}}, {{2}}... trong mẫu.
+BASE_BIEN_NHAN = "https://thevagabondpatisserie.com/banh/xong?token="
+MAU_WA = {
+	"xac_nhan_don": ("vgb_xac_nhan_don", ("ten_khach", "ma_don", "ngay_nhan", "cach_nhan", "so_tien", "trang_thai")),
+	"sau_mua": ("vgb_cam_on_don", ("ten_khach", "ma_hoa_don", "ngay_mua", "tong_tien", "diem_tich", "tong_diem", "hang")),
+	"hoan_diem": ("vgb_hoan_diem", ("ten_khach", "ma_don", "diem_hoan", "tong_diem", "hang")),
+	"bao_diem": ("vgb_bao_diem", ("ten_khach", "ma_khach", "tong_diem", "hang")),
+	"nhac_diem": ("vgb_nhac_diem", ("ten_khach", "diem_het_han", "ngay_het_han", "tong_diem", "hang")),
+}
+
+
+def tien_chu(v):
+	"""Số tiền đẹp cho tin WhatsApp (mẫu Zalo nhận số trần): 150000 -> "150.000đ". THUẦN."""
+	if isinstance(v, (int, float)):
+		return "{:,.0f}".format(v).replace(",", ".") + "đ"
+	return str(v or "")
+
+
+def tham_so_wa(loai, gt):
+	"""(tên mẫu, components) của tin WhatsApp dự phòng cho loại tin này, hoặc
+	("", "lý do") khi loại không có mẫu hay thiếu giá trị. Meta từ chối tham số
+	rỗng nên thiếu ô nào là không gửi. THUẦN."""
+	if loai not in MAU_WA:
+		return "", "Loại tin này chưa có mẫu WhatsApp."
+	ten_mau, o = MAU_WA[loai]
+	gt = gt or {}
+	thieu = [k for k in o if gt.get(k) is None or str(gt.get(k)).strip() == ""]
+	if loai == "xac_nhan_don" and not str(gt.get("ma_xem") or "").strip():
+		thieu.append("ma_xem")
+	if thieu:
+		return "", "Thiếu giá trị cho mẫu WhatsApp: " + ", ".join(thieu)
+	ts = [tien_chu(gt[k]) if k == "so_tien" else " ".join(str(gt[k]).split()) for k in o]
+	comp = [{"type": "body", "parameters": [{"type": "text", "text": x[:900]} for x in ts]}]
+	if loai == "xac_nhan_don":
+		comp.append({"type": "button", "sub_type": "url", "index": "0",
+			"parameters": [{"type": "text", "text": str(gt["ma_xem"]).strip()}]})
+	return ten_mau, comp
+
+
 # ------------------------------------------------------------- CHẠM HỆ
 
 def _wa():
@@ -115,3 +157,19 @@ def gui_uu_dai(c, so84, ten, noi_dung, han, dong_y):
 	w = _wa()
 	h = w.cau_hinh(c)
 	return w.gui_mau(c, so84, h["mau_uu_dai"], None, h["ngon_ngu"], components=w.comp_uu_dai(ten, noi_dung, han))
+
+
+def gui_du_phong(c, so84, loai, gt):
+	"""v772: Zalo đã hỏng riêng khách này với tin tự động `loai` thì gửi mẫu
+	WhatsApp tương ứng. Trả (được, lỗi). Không tự đổi kênh cho mã xác thực
+	(khách chọn) hay ưu đãi (gui_uu_dai, cần đồng ý)."""
+	from vagabond.lib import key
+
+	w = _wa()
+	h = w.cau_hinh(c)
+	if not (h["phone_id"] and key(c, "wa_token")):
+		return False, "WhatsApp chưa khai"
+	ten_mau, comp = tham_so_wa(loai, gt)
+	if not ten_mau:
+		return False, comp
+	return w.gui_mau(c, so84, ten_mau, None, h["ngon_ngu"], components=comp)

@@ -856,6 +856,17 @@ def _gui_wa_uu_dai(kh, gt):
 	return kenh_khach.gui_uu_dai(_cfg(), kh["sdt84"], kh.get("ten"), nd, gt.get("han_dung") or "", kh.get("dong_y"))
 
 
+# v772: kịch bản tin chăm sóc (không voucher) có mẫu WhatsApp dự phòng.
+CHAM_SOC_WA = ("sau_mua", "hoan_diem", "bao_diem", "nhac_diem")
+
+
+def _gui_wa_cham_soc(kh, ma_kb, gt):
+	"""Đường phụ WhatsApp cho tin chăm sóc (kenh_khach, một nguồn). Trả (được, lỗi)."""
+	from vagabond import kenh_khach
+
+	return kenh_khach.gui_du_phong(_cfg(), kh["sdt84"], ma_kb, gt)
+
+
 def _doc_mau(ma):
 	from vagabond import zalo
 
@@ -1637,6 +1648,15 @@ def _gui_mot(c, row):
 			return 0
 		if loi_w:
 			cau = "%s. WhatsApp: %s" % (cau, loi_w)
+	elif ma not in LOI_DUNG_LUOT and ma_kb in CHAM_SOC_WA:
+		# v772 (anh Việt chọn 10/12/2026): tin chăm sóc (cảm ơn báo điểm, hoàn
+		# điểm, báo điểm, nhắc điểm) Zalo hỏng riêng khách này thì gửi mẫu WhatsApp.
+		ok_w, loi_w = _gui_wa_cham_soc(kh, ma_kb, gt)
+		if ok_w:
+			_xong(row.name, TT_GUI, "Zalo không gửi được (%s), đã gửi qua WhatsApp." % cat(cau, 200), sdt=kh["sdt84"],
+				ten_khach=cat(kh["ten"], 140), voucher=ma_v, ma_mau=c["ma_mau"], gia=0, msg_id="")
+			return 0
+		cau = "%s. WhatsApp: %s" % (cau, loi_w)
 	_huy_voucher(ma_huy, cau)
 	if ma in LOI_DUNG_LUOT:
 		# Lỗi của cả lượt: để dòng chờ cho lượt sau, ghi lý do để màn hiện.
