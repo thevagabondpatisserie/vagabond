@@ -4,7 +4,7 @@
  "module": "Vagabond",
  "engine": "InnoDB",
  "creation": "2026-11-15 22:00:00.000000",
- "modified": "2026-11-18 20:00:00.000000",
+ "modified": "2026-12-10 17:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "istable": 1,
@@ -21,7 +21,8 @@
   "link",
   "tu_dong",
   "ma_bai",
-  "loi"
+  "loi",
+  "goc_bam"
  ],
  "fields": [
   {
@@ -94,6 +95,13 @@
    "fieldname": "loi",
    "fieldtype": "Small Text",
    "label": "Lý do chưa tự đăng được",
+   "read_only": 1
+  },
+  {
+   "fieldname": "goc_bam",
+   "fieldtype": "Data",
+   "label": "Dấu nội dung gốc lúc soạn chữ",
+   "hidden": 1,
    "read_only": 1
   }
  ]
