@@ -446,7 +446,7 @@ def _f2_hang_doi():
 def _f3_da_tru():
 	def sql(q, a=None, **k):
 		if "Stock Ledger Entry" in q:
-			return [("BANU00062", KHO, 2.0)]
+			return [("HDB-2", "BANU00062", KHO, 2.0)]
 		return []
 	with patch.object(tb.frappe, "db", NS(sql=sql)):
 		da = tb.da_tru_cua("HDB-2")
@@ -455,9 +455,9 @@ def _f3_da_tru():
 
 	def sql2(q, a=None, **k):
 		if "Stock Ledger Entry" in q:
-			return [("A", KHO, 1.0)]
+			return [("HDB-3", "A", KHO, 1.0)]
 		if "Stock Entry Detail" in q:
-			return [("A", KHO, 1.0), ("B", KHO, 3.0)]
+			return [("HDB-3", "A", KHO, 1.0), ("HDB-3", "B", KHO, 3.0)]
 		return []
 	with patch.object(tb.frappe, "db", NS(sql=sql2)):
 		la("cộng cả hai nguồn", tb.da_tru_cua("HDB-3"), {("A", KHO): 2.0, ("B", KHO): 3.0})

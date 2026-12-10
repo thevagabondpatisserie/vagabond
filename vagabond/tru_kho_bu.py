@@ -255,11 +255,20 @@ def _la_hang_ton(ma):
 
 def can_cua(si, kho):
 	"""Lượng phải trừ theo (mã, kho điểm bán), đúng đơn vị kho của lõi."""
+	return can_tu_dong(si.get("items") or [], si.get("packed_items") or [], kho)
+
+
+def can_tu_dong(items, packed, kho):
+	"""Một nguồn cho số cần trừ: dùng cho cả một tờ (can_cua) lẫn cả lô (_dung).
+
+	items: dòng hàng có item_code, stock_qty; packed: thành phần bộ có
+	item_code, qty. Chỉ món theo dõi tồn kho.
+	"""
 	from vagabond.hach_toan_kho import nhu_cau_kho
-	dong = [frappe._dict(item_code=d.item_code, warehouse=kho, stock_qty=d.stock_qty)
-		for d in si.get("items") or [] if _la_hang_ton(d.get("item_code"))]
-	tp = [frappe._dict(item_code=p.item_code, warehouse=kho, qty=p.qty)
-		for p in si.get("packed_items") or [] if _la_hang_ton(p.get("item_code"))]
+	dong = [frappe._dict(item_code=d.get("item_code"), warehouse=kho, stock_qty=d.get("stock_qty"))
+		for d in items if _la_hang_ton(d.get("item_code"))]
+	tp = [frappe._dict(item_code=p.get("item_code"), warehouse=kho, qty=p.get("qty"))
+		for p in packed if _la_hang_ton(p.get("item_code"))]
 	return nhu_cau_kho(dong, tp)
 
 
@@ -273,18 +282,65 @@ def da_tru_cua(ten_si):
 	0" cạnh chip "Đã trừ kho". Một hàm cho cả màn và tru_bu, không tính lại ở
 	chỗ khác.
 	"""
+	return da_tru_nhieu([ten_si]).get(ten_si, {})
+
+
+# Số tên mỗi câu "in (...)": một tháng có thể hơn nghìn hoá đơn (Khải 10/12/2026).
+LO_TEN = 400
+
+
+def _lo(ten):
+	ten = list(ten or [])
+	for i in range(0, len(ten), LO_TEN):
+		yield ten[i:i + LO_TEN]
+
+
+def da_tru_nhieu(ten_ds):
+	"""{hoá đơn: {(mã, kho): số}} đã trừ của nhiều hoá đơn, đọc theo lô.
+
+	Cùng HAI nguồn như da_tru_cua (hàm đó gọi hàm này với một tên), để màn
+	danh sách, Xuất Excel và nút Trừ bù không bao giờ tính hai cách.
+	"""
 	ra = {}
-	for r in frappe.db.sql("""select item_code, warehouse, -sum(actual_qty)
-		from `tabStock Ledger Entry`
-		where voucher_type = 'Sales Invoice' and voucher_no = %s and is_cancelled = 0
-		group by item_code, warehouse""", (ten_si,)):
-		if flt(r[2]) > 0:
-			ra[(r[0], r[1])] = ra.get((r[0], r[1]), 0) + flt(r[2])
-	for r in frappe.db.sql("""select d.item_code, d.s_warehouse, sum(d.transfer_qty)
-		from `tabStock Entry Detail` d join `tabStock Entry` s on s.name = d.parent
-		where s.vgb_hd_tru_bu = %s and s.docstatus = 1 and ifnull(d.s_warehouse, '') != ''
-		group by d.item_code, d.s_warehouse""", (ten_si,)):
-		ra[(r[0], r[1])] = ra.get((r[0], r[1]), 0) + flt(r[2])
+	for lo in _lo(ten_ds):
+		for r in frappe.db.sql("""select voucher_no, item_code, warehouse, -sum(actual_qty)
+			from `tabStock Ledger Entry`
+			where voucher_type = 'Sales Invoice' and voucher_no in %(ten)s and is_cancelled = 0
+			group by voucher_no, item_code, warehouse""", {"ten": tuple(lo)}):
+			if flt(r[3]) > 0:
+				m = ra.setdefault(r[0], {})
+				m[(r[1], r[2])] = m.get((r[1], r[2]), 0) + flt(r[3])
+		for r in frappe.db.sql("""select s.vgb_hd_tru_bu, d.item_code, d.s_warehouse, sum(d.transfer_qty)
+			from `tabStock Entry Detail` d join `tabStock Entry` s on s.name = d.parent
+			where s.vgb_hd_tru_bu in %(ten)s and s.docstatus = 1 and ifnull(d.s_warehouse, '') != ''
+			group by s.vgb_hd_tru_bu, d.item_code, d.s_warehouse""", {"ten": tuple(lo)}):
+			m = ra.setdefault(r[0], {})
+			m[(r[1], r[2])] = m.get((r[1], r[2]), 0) + flt(r[3])
+	return ra
+
+
+def _dong_hang_nhieu(ten_ds):
+	"""({hoá đơn: [dòng hàng]}, {hoá đơn: [thành phần bộ]}) đọc theo lô."""
+	items, packed = {}, {}
+	for lo in _lo(ten_ds):
+		for r in frappe.db.sql("""select parent, item_code, stock_qty from `tabSales Invoice Item`
+			where parenttype = 'Sales Invoice' and parent in %(ten)s order by parent, idx""",
+				{"ten": tuple(lo)}, as_dict=True):
+			items.setdefault(r.parent, []).append(r)
+		for r in frappe.db.sql("""select parent, item_code, qty from `tabPacked Item`
+			where parenttype = 'Sales Invoice' and parent in %(ten)s order by parent, idx""",
+				{"ten": tuple(lo)}, as_dict=True):
+			packed.setdefault(r.parent, []).append(r)
+	return items, packed
+
+
+def _phieu_nhieu(ten_ds):
+	"""{hoá đơn: [Phiếu xuất dùng bù còn hiệu lực]} đọc theo lô."""
+	ra = {}
+	for lo in _lo(ten_ds):
+		for r in frappe.get_all("Stock Entry", filters={"vgb_hd_tru_bu": ["in", lo], "docstatus": 1},
+				fields=["name", "vgb_hd_tru_bu"], order_by="name asc", limit_page_length=0):
+			ra.setdefault(r.vgb_hd_tru_bu, []).append(r.name)
 	return ra
 
 
@@ -589,16 +645,25 @@ _O_DS = ["name", "posting_date", "posting_time", "customer_name", "grand_total",
 
 
 def _dung(rows):
-	"""Từng tờ kèm từng món: cần, đã trừ, tồn hiện tại, nhãn. Đọc tồn một lượt."""
+	"""Từng tờ kèm từng món: cần, đã trừ, tồn hiện tại, nhãn.
+
+	Đọc THEO LÔ (dòng hàng, số đã trừ, phiếu bù, tồn) thay vì mở từng hoá
+	đơn: cả tháng hơn nghìn tờ vẫn đủ nhanh để đếm chip đúng trên toàn bộ tập
+	và Xuất Excel đủ dòng (Khải 10/12/2026). Số cần và số đã trừ đi qua đúng
+	can_tu_dong và da_tru_nhieu như nút Trừ bù.
+	"""
 	from vagabond import diem_ban
 	ten_diem = diem_ban.ten_diem()
+	ten_ds = [r.name for r in rows]
+	items, packed = _dong_hang_nhieu(ten_ds)
+	da_ds = da_tru_nhieu(ten_ds)
+	phieu_ds = _phieu_nhieu(ten_ds)
 	tam, cap_ton = [], set()
 	for r in rows:
-		si = frappe.get_doc("Sales Invoice", r.name)
-		kho = _kho_diem_ban(si)
-		can = can_cua(si, kho) if kho else {}
+		kho = _kho_diem_ban(r)
+		can = can_tu_dong(items.get(r.name, []), packed.get(r.name, []), kho) if kho else {}
 		cap_ton.update(can)
-		tam.append((r, kho, can, da_tru_cua(r.name)))
+		tam.append((r, kho, can, da_ds.get(r.name, {})))
 	ton = _ton(cap_ton)
 	ra = []
 	for r, kho, can, da in tam:
@@ -615,17 +680,18 @@ def _dung(rows):
 		o["ten_diem"] = ten_diem.get(o["diem"], o["diem"])
 		o["kho"] = kho
 		o["dong"] = dong
-		o["phieu"] = frappe.get_all("Stock Entry", filters={"vgb_hd_tru_bu": r.name, "docstatus": 1}, pluck="name")
+		o["phieu"] = phieu_ds.get(r.name, [])
 		ra.append(o)
 	return ra
 
 
-def _tap(diem=None, ky=None, tu=None, den=None, tim=None, tran=None):
-	"""Tập đã lọc điểm, ngày, ô tìm; CHƯA lọc chặng (để đếm chip).
+def _tap(diem=None, ky=None, tu=None, den=None, tim=None):
+	"""Tập ĐỦ đã lọc điểm, ngày, ô tìm; CHƯA lọc chặng (để đếm chip).
 
-	Lọc điểm và ô tìm TRƯỚC khi cắt TRAN dòng: lọc trên tập đã cắt thì tìm
-	một hoá đơn cũ sẽ ra rỗng dù nó có thật (bài học #380). Chỉ phần đọc từng
-	món (nặng) mới làm trên tập đã cắt.
+	Không cắt ở đây. Trước v771 tập bị cắt 500 tờ mới nhất TRƯỚC khi đếm chip
+	và lọc chặng, nên chip "Chưa trừ kho 464" chỉ là số trong 500 tờ đó và
+	màn báo phải chia khoảng ngày (Khải 10/12/2026, sổ mẫu lỗi loại 2). Màn
+	hình chỉ cắt danh sách thẻ SAU khi đã đếm và lọc chặng (cat_man).
 	"""
 	from frappe.utils import nowdate
 	from vagabond import diem_ban
@@ -655,22 +721,39 @@ def _tap(diem=None, ky=None, tu=None, den=None, tim=None, tran=None):
 	chon = (diem or "").strip().upper()
 	if chon:
 		ds = [r for r in ds if (diem_ban.ma_theo_quay(r.vgb_quay) or "SALES") == chon]
-	tran = TRAN if tran is None else tran
-	if not tran:
-		return _dung(ds), False
-	return _dung(ds[:tran]), len(ds) > tran
+	return _dung(ds)
 
 
+# Số thẻ hiện mỗi lượt trên màn (điện thoại vẽ hơn nghìn thẻ là treo).
+# Chip đếm và Xuất Excel luôn tính trên tập ĐỦ; nút "Xem thêm" mở thêm từng
+# lượt TRAN thẻ.
 TRAN = 500
 
 
+def so_the(so):
+	"""Số thẻ màn xin hiện. THUẦN. Rỗng, sai, nhỏ hơn TRAN thì là TRAN."""
+	try:
+		n = int(so)
+	except (TypeError, ValueError):
+		return TRAN
+	return max(TRAN, n)
+
+
+def cat_man(tap, chang, so=None):
+	"""Lọc chặng rồi mới cắt. THUẦN. Trả (thẻ hiện, tổng tờ của chặng, số chưa hiện)."""
+	loc = [o for o in tap if thuoc_chang(o, chang)]
+	n = so_the(so)
+	return loc[:n], len(loc), max(0, len(loc) - n)
+
+
 @frappe.whitelist()
-def ds_chua_tru_kho(diem=None, chang="cho", ky=None, tu=None, den=None, tim=None):
+def ds_chua_tru_kho(diem=None, chang="cho", ky=None, tu=None, den=None, tim=None, so=None):
 	"""Màn Hoá đơn chưa trừ kho: tờ còn chờ, tờ đã trừ bù, tờ gỡ tay."""
 	from vagabond import diem_ban
 	_kiem_xem()
-	tap, bi_cat = _tap(diem, ky, tu, den, tim)
-	return {"hd": [o for o in tap if thuoc_chang(o, chang)], "dem": dem_chang(tap), "bi_cat": 1 if bi_cat else 0,
+	tap = _tap(diem, ky, tu, den, tim)
+	hien, tong, con = cat_man(tap, chang, so)
+	return {"hd": hien, "dem": dem_chang(tap), "tong": tong, "bi_cat": con, "gioi_han": len(hien),
 		"chang": [{"k": k, "ten": t, "ic": ic} for k, t, ic in CHANG],
 		"duoc_tru": 1 if duoc(_vai(), QUYEN_TRU) else 0,
 		"diem": [{"ma": d["ma"], "ten": d["ten_ngan"]} for d in diem_ban.ds()]}
@@ -680,7 +763,7 @@ def xuat_ds(diem=None, chang="cho", ky=None, tu=None, den=None, tim=None, **khac
 	"""Adapter Xuất Excel: một dòng một món, đúng tập đang lọc trên màn."""
 	_kiem_xem()
 	# Xuất Excel lấy ĐỦ dòng, không cắt TRAN như màn hình.
-	tap, _ = _tap(diem, ky, tu, den, tim, tran=0)
+	tap = _tap(diem, ky, tu, den, tim)
 	nhan_tt = {TT_DA_TRU: "Đã trừ kho", TT_CHUA_TRU: "Chưa trừ kho", TT_MOT_PHAN: "Đã trừ một phần",
 		TT_DA_TRU_BU: "Đã trừ bù"}
 	nhan_mon = {"da_tru": "Đã trừ", "du": "Đủ để trừ", "mot_phan": "Trừ được một phần", "het": "Kho chưa có"}
