@@ -2320,7 +2320,13 @@ def dung_mo_bai(ma=None, ban_luu=None, kenh=None, mo=None):
 		ra["xung_dot"] = 1
 		return ra
 	r2 = _dong_kenh(doc, kenh)
-	r2.chu = thay_mo_bai(r2.chu, mo)[:KENH[kenh]["tong"]]
+	moi = thay_mo_bai(r2.chu, mo)
+	# Codex #715: không cắt cuối bài (chân bài) cho vừa trần; câu mở làm vượt trần thì báo.
+	tran = KENH[kenh]["tong"]
+	if len(moi) > tran and len(moi) > len(r2.chu or ""):
+		frappe.throw("Câu mở này làm chữ %s dài %d/%d ký tự. Chọn câu ngắn hơn hoặc rút gọn bài trước."
+			% (KENH[kenh]["ten"], len(moi), tran))
+	r2.chu = moi
 	r2.ai_soan = 1
 	# v773: chỉ thay câu mở, phần thân vẫn theo bản gốc cũ: giữ dấu cũ như khi người soạn
 	# tự gõ (kênh chưa có dấu thì ghi gốc hiện tại); người duyệt chọn thì báo người gửi.

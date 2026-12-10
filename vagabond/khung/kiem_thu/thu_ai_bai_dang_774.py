@@ -222,6 +222,15 @@ def _mo_bai():
 	nem("kênh không thuộc bài", lambda: t4._chay(doc, x.dung_mo_bai, ma="BD-26-11-0007", ban_luu=4, kenh="zl", mo="A"), x.frappe.ValidationError)
 	nem("bài đã duyệt không sửa", lambda: t4._chay(t4._Bai(trang_thai=x.TT_HEN, ban_luu=3), x.dung_mo_bai, ma="BD-26-11-0007", ban_luu=3, kenh="fb", mo="A"),
 		x.frappe.ValidationError)
+	# Codex #715: bài gần trần kênh, câu mở mới dài hơn thì KHÔNG cắt mất cuối bài (chân bài).
+	doc6 = t4._Bai(ban_luu=3)
+	day = "M.\n\n" + "x" * (x.KENH["ig"]["tong"] - 20) + "\n\nCHÂN BÀI"
+	doc6.dong("ig").chu = day
+	nem("câu mở làm vượt trần: báo chọn câu ngắn hơn", lambda: t4._chay(doc6, x.dung_mo_bai, ma="BD-26-11-0007", ban_luu=3, kenh="ig", mo="C" * 100),
+		x.frappe.ValidationError)
+	la("vượt trần: chữ giữ nguyên, không ghi", (doc6.dong("ig").chu, doc6.ban_luu), (day, 3))
+	t4._chay(doc6, x.dung_mo_bai, ma="BD-26-11-0007", ban_luu=3, kenh="ig", mo="Ngắn.")
+	dung("vừa trần: thay câu mở, giữ chân bài", doc6.dong("ig").chu.startswith("Ngắn.\n\n") and doc6.dong("ig").chu.endswith("CHÂN BÀI"))
 
 
 @ca("v774 soạn chữ: câu hỏi có kiến thức, lời dặn mang giọng văn Marketing đã lưu của ĐÚNG thương hiệu; chưa lưu thì tệp giọng mặc định")
