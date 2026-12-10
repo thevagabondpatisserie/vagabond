@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Cai Dat Hop Thu",
- "modified": "2026-12-09 16:00:00.000000",
+ "modified": "2026-12-10 22:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Cài đặt Chat tư vấn khách: kênh nhận và gửi tin, khoá Meta, chế độ trợ lý trả lời khách.",
@@ -66,7 +66,7 @@
    "fieldname": "len_don_erp",
    "fieldtype": "Check",
    "label": "Lên đơn chat vào ERP",
-   "description": "Bật: nút Tạo đơn lập phiếu đặt ERP mã CHT, mã QR chuyển khoản vào tài khoản công ty, SePay khớp tiền, kế toán ghi sổ phiếu thu. Tắt: đơn vẫn gửi sang Pancake như cũ."
+   "description": "Bật: nút Tạo đơn lập phiếu đặt ERP mã VGB, mã QR chuyển khoản vào tài khoản công ty, SePay khớp tiền, kế toán ghi sổ phiếu thu. Tắt: đơn vẫn gửi sang Pancake như cũ."
   },
   {
    "fieldname": "sepay_va_tk",

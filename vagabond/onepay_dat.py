@@ -27,11 +27,14 @@ onepay_gd của phiếu công nợ.
 import json
 import re
 
+from vagabond import ma_don_chat as _mdc
+
 # Mã đơn đặt trước nhận trả thẻ -> ô mang mã trên phiếu đặt. Thêm loại đơn mới
 # (đơn quầy D1, bánh sỉ) là thêm một dòng ở đây, cùng mẫu ở RE_MA_DON.
-LOAI = {"TKR": "vgb_tkr_ma", "CHT": "vgb_cht_ma"}
 # v751: đơn Chat tư vấn khách lên thẳng ERP (don_chat_erp) trả Thẻ qua link.
-RE_MA_DON = re.compile(r"^(TKR[0-9]{8}|CHT[0-9]{4}D[0-9]{4})$")
+# v778: mã đơn chat mới VGB..., đơn cũ CHT... cùng một ô; mẫu ở ma_don_chat.
+LOAI = dict({"TKR": "vgb_tkr_ma"}, **{t: "vgb_cht_ma" for t in _mdc.TIEN_TO_DOC})
+RE_MA_DON = re.compile(r"^(TKR[0-9]{8}|%s)$" % _mdc.MAU)
 TRUONG_NK = "vgb_onepay_gd"
 
 

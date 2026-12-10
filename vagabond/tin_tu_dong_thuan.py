@@ -89,7 +89,7 @@ _THEO_MA = dict((x[0], x) for x in MAU)
 
 # Chữ điền thử ở khung "Khách sẽ thấy" trên màn Cài đặt (dữ liệu giả).
 MAU_THU = {
-	"[Mã đơn]": "CHT2612D0042", "[Số tiền]": "780.000", "[Tổng tiền]": "1.590.000",
+	"[Mã đơn]": "VGB2612D0042", "[Số tiền]": "780.000", "[Tổng tiền]": "1.590.000",
 	"[Link QR]": "https://order.thevagabondpatisserie.com/tt?m=thu", "[Link thẻ]": "https://order.thevagabondpatisserie.com/tt?m=thu",
 	"[Danh sách món]": "- 2 x Panettone Classic\n- 1 x Bûche Noël", "[Cách nhận]": "Giao tận nơi", "[Giờ nhận]": "14:00-16:00",
 	"[Ngày nhận]": "24/12", "[Địa chỉ]": "12 đường Số 3, phường Bến Thành", "[Thanh toán]": "Chuyển khoản QR",
