@@ -222,7 +222,20 @@ def mo_tao_don(ht=None):
 		"cua_hang": pickup.ds(), "khung_gio": list(tang_qua_don.KHUNG_GIO),
 		"thanh_toan": [{"ma": a, "ten": b, "giai_thich": g, "dung": 1 if a != "the" or erp else 0} for a, b, g in t.THANH_TOAN],
 		"sales": hop_thu.ds_sales(), "diem_club": diem, "erp": erp, "ai": _co_ai(),
+		# v772: phiên bản nháp để hai máy cùng sửa không đè nhau; phần tự điền sau tin khách.
+		"phien_ban": _phien_ban(nhap[0].modified) if nhap else "", "tu_dien": _tu_dien(ht),
 	}
+
+
+def _phien_ban(modified):
+	"""Phiên bản nháp = mốc sửa cuối, chuẩn một dạng để so."""
+	return str(get_datetime(modified)) if modified else ""
+
+
+def _tu_dien(ht):
+	from vagabond import hop_thu_goi_y
+
+	return hop_thu_goi_y.cho_tao_don(ht)
 
 
 # ---------------------------------------------------------------- v757 tiền đơn, xem lại đơn
@@ -510,8 +523,10 @@ def xem_tong(du_lieu=None):
 
 
 @frappe.whitelist(methods=["POST"])
-def luu_nhap(ht=None, ma=None, du_lieu=None):
-	"""Lưu bản nháp. Nháp đã gửi Pancake thì không sửa được nữa."""
+def luu_nhap(ht=None, ma=None, du_lieu=None, phien_ban=None):
+	"""Lưu bản nháp. Nháp đã gửi Pancake thì không sửa được nữa.
+	v772: máy gửi kèm phiên bản nháp đã đọc; nháp đã được máy khác lưu sau đó thì KHÔNG lưu đè,
+	trả bản trên máy chủ để màn hình gộp phần mình vừa sửa vào rồi lưu lại."""
 	hop_thu._kiem()
 	h = frappe.db.get_value(hop_thu.DT_HT, ht, ["name", "khach"], as_dict=True)
 	if not h:
@@ -528,6 +543,13 @@ def luu_nhap(ht=None, ma=None, du_lieu=None):
 			frappe.throw("Bản nháp không thuộc hội thoại này.")
 		if d.trang_thai != "Nháp":
 			frappe.throw("Đơn này đã lên, không sửa được nữa. Tạo đơn mới nếu khách đổi món.")
+		if phien_ban and _phien_ban(d.modified) != _phien_ban(phien_ban):
+			try:
+				p_may = _them_gia(json.loads(d.du_lieu or "{}"))
+			except ValueError:
+				p_may = {}
+			frappe.db.commit()
+			return {"ok": 0, "xung_dot": 1, "ma": d.name, "p": p_may, "phien_ban": _phien_ban(d.modified)}
 		d.update({"du_lieu": luu, "tong": tong, "sales": p["sales"] or None, "khach": h.khach or None})
 		d.save(ignore_permissions=True)
 	else:
@@ -535,7 +557,8 @@ def luu_nhap(ht=None, ma=None, du_lieu=None):
 			"du_lieu": luu, "tong": tong, "sales": p["sales"] or None})
 		d.insert(ignore_permissions=True)
 	frappe.db.commit()
-	return {"ok": 1, "ma": d.name, "tong": tong, "thieu": t.thieu_de_len_don(p), "o_thieu": [o for o, _c in t.o_thieu(p)]}
+	return {"ok": 1, "ma": d.name, "tong": tong, "thieu": t.thieu_de_len_don(p), "o_thieu": [o for o, _c in t.o_thieu(p)],
+		"phien_ban": _phien_ban(frappe.db.get_value(DT, d.name, "modified"))}
 
 
 # ---------------------------------------------------------------- v754 Điền từ chat
@@ -557,6 +580,13 @@ def _mon_cho_ai():
 		order by it.modified desc limit 300""", as_dict=True)
 
 
+def so_dien_hom_nay():
+	"""Số lượt trợ lý đọc hội thoại hôm nay (Điền từ chat bấm tay và v772 tự đọc), chỉ đọc."""
+	from frappe.utils import nowdate
+
+	return int(frappe.cache().get_value(KHOA_DEM_DIEN + nowdate()) or 0)
+
+
 def _dem_dien():
 	"""Tăng và trả số lần Điền từ chat hôm nay (bộ nhớ đệm, hết hạn sau hai ngày)."""
 	from frappe.utils import nowdate
@@ -572,9 +602,7 @@ def dien_tu_chat(ht=None):
 	"""Nút "Điền từ chat" trên thẻ Tạo đơn: trợ lý đọc 40 tin gần nhất, trả các ô đọc được đã làm
 	sạch. KHÔNG lưu nháp, KHÔNG lên đơn: màn hình chỉ điền vào ô còn trống, viền xanh để Sales kiểm."""
 	hop_thu._kiem()
-	from frappe.utils import nowdate
-
-	from vagabond import hop_thu_tro_ly, tang_qua_don
+	from vagabond import hop_thu_tro_ly
 	from vagabond.lib import cfg, key
 
 	if not frappe.db.exists(hop_thu.DT_HT, ht):
@@ -591,18 +619,35 @@ def dien_tu_chat(ht=None):
 	if _dem_dien() > TRAN_DIEN_NGAY:
 		frappe.throw("Hôm nay đã dùng hết %d lượt Điền từ chat của tiệm. Điền tay các ô, mai dùng lại." % TRAN_DIEN_NGAY)
 	ds_mon = _mon_cho_ai()
-	hom_nay = nowdate()
-	hoi = "Hôm nay: %s.\nKHUNG GIỜ GIAO: %s.\n\nMÓN (mã | tên | giá):\n%s\n\nHỘI THOẠI (cũ trước, mới sau; đầu dòng là lúc gửi tin):\n%s" % (
-		t.nhan_ngay(hom_nay, co_gio=False), ", ".join(tang_qua_don.KHUNG_GIO),
-		"\n".join("%s | %s | %s" % (m.ma, m.ten or m.ma, int(m.gia or 0)) for m in ds_mon) or "(chưa có)",
-		t.dong_hoi_thoai(tin))
 	try:
-		chu = hop_thu_tro_ly._goi(c, t.LUAT_DIEN_DON, hoi, DAI_DIEN)
+		chu = hop_thu_tro_ly._goi(c, t.LUAT_DIEN_DON, hoi_dien(tin, ds_mon), DAI_DIEN)
 	except Exception:
 		frappe.log_error(title="Chat tư vấn khách: Điền từ chat chưa đọc được", message=frappe.get_traceback())
 		frappe.throw("Trợ lý chưa đọc được hội thoại lúc này. Thử lại sau ít phút hoặc điền tay.")
+	return xu_ly_dien(chu, ds_mon)
+
+
+def hoi_dien(tin, ds_mon, them=""):
+	"""Câu gửi trợ lý để trích phiếu đặt (một nguồn cho nút Điền từ chat và v772 tự điền):
+	hôm nay, khung giờ giao, món đang bán, phần them (v772: câu mẫu), rồi hội thoại."""
+	from frappe.utils import nowdate
+
+	from vagabond import tang_qua_don
+
+	return "Hôm nay: %s.\nKHUNG GIỜ GIAO: %s.\n\nMÓN (mã | tên | giá):\n%s\n%s\nHỘI THOẠI (cũ trước, mới sau; đầu dòng là lúc gửi tin):\n%s" % (
+		t.nhan_ngay(nowdate(), co_gio=False), ", ".join(tang_qua_don.KHUNG_GIO),
+		"\n".join("%s | %s | %s" % (m.ma, m.ten or m.ma, int(m.gia or 0)) for m in ds_mon) or "(chưa có)",
+		them, t.dong_hoi_thoai(tin))
+
+
+def xu_ly_dien(chu, ds_mon):
+	"""Làm sạch phần trích phiếu đặt của câu trợ lý trả: {dien, chua_khop, goi_y_mon}."""
+	from frappe.utils import nowdate
+
+	from vagabond import tang_qua_don
+
 	chua_sl = []
-	dien, _chua = t.doc_ai_dien(chu, {m.ma for m in ds_mon}, tang_qua_don.KHUNG_GIO, hom_nay, chua_sl=chua_sl)
+	dien, _chua = t.doc_ai_dien(chu, {m.ma for m in ds_mon}, tang_qua_don.KHUNG_GIO, nowdate(), chua_sl=chua_sl)
 	# v759 (anh Việt 09/12): món khách nhắc mà trợ lý chưa chọn mã thì tìm theo tên trong món đang bán:
 	# một món khớp thì thêm luôn, nhiều món thì gợi ý để Sales chọn ở mục Món.
 	chua, goi_y = [], []

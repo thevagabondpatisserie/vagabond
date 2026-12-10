@@ -894,6 +894,9 @@ CUA_NGO = {
 	# v751 sổ địa chỉ khách: nhập từ Pancake chỉ quản trị hệ thống, việc nền; tien_do chỉ đọc tiến độ.
 	"so_dia_chi.py": ["nhap_tu_pancake", "tien_do"],
 	"hop_thu_tro_ly.py": ["soan_lai"],
+	# v772 Gợi ý cho Sales: doi_loai (Sales chọn loại chat), ai_cho (thẻ Tạo đơn hỏi phần tự điền); cả hai kiểm vai Sales.
+	"hop_thu_goi_y.py": ["ai_cho", "doi_loai"],
+	"goi_y_sales_thuan.py": [],
 	"hop_thu_thuan.py": [],
 	# v745 Quản lý đơn hàng đặt trước: danh_sach chỉ đọc, kiểm vai Sales, cửa hàng, kế toán,
 	# giám đốc; luu_diem_giao_web chỉ giám đốc, trưởng Sales, quản trị hệ thống.

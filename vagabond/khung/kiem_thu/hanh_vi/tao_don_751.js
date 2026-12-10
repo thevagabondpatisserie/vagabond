@@ -97,8 +97,8 @@ var ctx = {
   htkHen: function (el, ms, f) { ctx._henChat = f; }
 };
 vm.createContext(ctx);
-vm.runInContext(dongVar('HTK_S2') + khoiNhap() + ['htkLuuNhap', 'htkVeKhach', 'htkChanNut', 'htkTaoDon', 'htkTaoDonLai', 'htkVeDon', 'htkVeTong',
-  'htkTenCh', 'htkOThieu', 'htkOCua', 'htkOTim', 'htkDanhDau', 'htkGhepAi', 'htkBoAi', 'htkGoiYMon', 'htkThemMonGoiY', 'htkLocGoiY', 'htkSalesChon', 'htkFormDiaChi', 'htkNapHt', 'htkLuotNgang'].map(cat).join('\n') +
+vm.runInContext(dongVar('HTK_S2') + dongVar('HTK_O_DOI') + khoiNhap() + ['htkLuuNhap', 'htkVeKhach', 'htkChanNut', 'htkTaoDon', 'htkTaoDonLai', 'htkVeDon', 'htkVeTong',
+  'htkTenCh', 'htkOThieu', 'htkOCua', 'htkOTim', 'htkDanhDau', 'htkGhepAi', 'htkBoAi', 'htkGoiYMon', 'htkThemMonGoiY', 'htkLocGoiY', 'htkSalesChon', 'htkKhoaNhap', 'htkSao', 'htkThayP', 'htkGop3', 'htkGiuTro', 'htkSuaTay', 'htkBoSua', 'htkDoiAi', 'htkApDoi', 'htkApTuDien', 'htkFormDiaChi', 'htkNapHt', 'htkLuotNgang'].map(cat).join('\n') +
   '\nthis.htkVeKhach = htkVeKhach; this.htkFormDiaChi = htkFormDiaChi; this.htkOTim = htkOTim; this.htkNapHt = htkNapHt; this.htkLuotNgang = htkLuotNgang;', ctx);
 
 async function xa() { for (var i = 0; i < 6; i++) await new Promise(function (r) { setImmediate(r); }); }

@@ -1,0 +1,252 @@
+# -*- coding: utf-8 -*-
+"""v772 Gợi ý cho Sales và tự điền nháp đơn trong Chat tư vấn khách.
+
+Anh Việt 10/12/2026 (ảnh duyệt 2/3, 3/3, prompt anh cùng Codex soạn):
+  - Sau mỗi tin khách, trợ lý đọc hội thoại MỘT lượt: xếp loại chat, tóm tắt hai dòng,
+    gợi ý việc Sales nên làm, và trích các ô phiếu đặt.
+  - Chờ khách ngừng nhắn CHO_GIAY giây (tin rời gom một lượt); cron mỗi phút gom các hội
+    thoại tới hẹn. Hai lượt quét chồng nhau, tin webhook lặp hay chạy lại việc nền chỉ đọc
+    một lần (giành lượt dưới khoá hàng).
+  - Hai công tắc ở Cài đặt trợ lý, mặc định TẮT: Gợi ý cho Sales (goi_y_bat) và Tự điền nháp
+    đơn (tu_dien_bat, cần công tắc trước).
+  - Máy KHÔNG ghi vào nháp đơn: kết quả nằm trên hội thoại (ô goi_y), thẻ Tạo đơn đang mở
+    tự lấy và chỉ điền ô còn trống ngay trên máy Sales, rồi lưu như Sales gõ. Không tạo nháp,
+    không đụng đơn đã lên, không gửi gì cho khách.
+  - Dùng chung khoá, mô hình và trần lượt của Điền từ chat; lượt tự đọc chừa DE_DANH_TAY lượt
+    mỗi ngày cho Sales bấm tay. Hết lượt hay trợ lý lỗi thì Sales vẫn làm tay như cũ.
+"""
+
+import json
+
+import frappe
+from frappe.utils import cint, get_datetime, now_datetime
+
+from vagabond import goi_y_sales_thuan as G
+from vagabond import hop_thu_khach as hop_thu
+from vagabond import hop_thu_thuan as t
+
+CHO_GIAY = 20
+TRAN_MOI_LUOT = 20  # hội thoại mỗi lượt quét; hội thoại hẹn sớm nhất đi trước, phần còn lại lượt sau
+DE_DANH_TAY = 60
+SO_TIN = 40
+DAI_DOC = 1600
+TT_TIN_BO = ["Chờ duyệt", "Đã bỏ", "Lỗi"]
+
+
+def bat(c):
+	return 1 if cint(c.get("goi_y_bat")) else 0
+
+
+def tu_dien_bat(c):
+	return 1 if bat(c) and cint(c.get("tu_dien_bat")) else 0
+
+
+def hen(ht, bay_gio=None):
+	"""Tin khách mới (gọi trong hop_thu_khach.ghi_tin): hẹn đọc lại sau CHO_GIAY giây. Tin tới
+	tiếp thì dời hẹn, nên một tràng tin rời chỉ tốn một lượt đọc."""
+	frappe.db.set_value(hop_thu.DT_HT, ht, "goi_y_cho", G.hen_doc(bay_gio or now_datetime(), CHO_GIAY),
+		update_modified=False)
+
+
+def quet():
+	"""Cron mỗi phút: giành lượt các hội thoại tới hẹn rồi xếp việc nền đọc từng hội thoại."""
+	if frappe.flags.get("vagabond_kiem_that"):
+		return 0
+	if not bat(hop_thu.cd()):
+		return 0
+	ds = frappe.db.sql("""select name, goi_y_cho from `tab%s` where goi_y_cho is not null and goi_y_cho <= %%s
+		order by goi_y_cho asc, name asc limit %%s""" % hop_thu.DT_HT, (now_datetime(), TRAN_MOI_LUOT))
+	n = 0
+	for ht, moc in ds:
+		if not nhan_luot(ht, moc):
+			continue
+		frappe.enqueue("vagabond.hop_thu_goi_y.doc_mot", queue="short", ht=ht, job_id="hop_thu_goi_y_" + ht,
+			deduplicate=True)
+		n += 1
+	return n
+
+
+def nhan_luot(ht, moc):
+	"""Giành lượt đọc dưới khoá hàng: hẹn còn đúng mốc đã thấy thì xoá hẹn và nhận. Lượt quét
+	khác đã nhận, hay tin mới vừa dời hẹn, thì bỏ (lượt sau đọc)."""
+	r = frappe.db.sql("select goi_y_cho from `tab%s` where name = %%s for update" % hop_thu.DT_HT, ht)
+	if not r or r[0][0] is None or get_datetime(r[0][0]) != get_datetime(moc):
+		frappe.db.commit()
+		return False
+	frappe.db.set_value(hop_thu.DT_HT, ht, "goi_y_cho", None, update_modified=False)
+	frappe.db.commit()
+	return True
+
+
+def _moc_don(ht):
+	"""Lúc đơn gần nhất của hội thoại lên (hay đang gửi); chưa có đơn thì None."""
+	from vagabond import hop_thu_don as D
+
+	r = frappe.db.sql("""select max(gui_luc) from `tab%s` where hoi_thoai = %%s
+		and trang_thai in ('Đã lên đơn', 'Đang gửi')""" % D.DT, ht)
+	return get_datetime(r[0][0]) if r and r[0][0] else None
+
+
+def doc_mot(ht):
+	"""Việc nền: trợ lý đọc một hội thoại, ghi kết quả lên hội thoại. Trả tên tin mốc hoặc ""."""
+	from vagabond import hop_thu_don as D
+	from vagabond import hop_thu_tro_ly
+	from vagabond.lib import cfg, key
+
+	if frappe.flags.get("vagabond_kiem_that"):
+		return ""
+	c = hop_thu.cd()
+	if not bat(c):
+		return ""
+	cg = cfg()
+	if not key(cg, "tro_ly_khoa"):
+		return ""
+	if not G.con_luot_tu_dong(D.so_dien_hom_nay(), D.TRAN_DIEN_NGAY, DE_DANH_TAY):
+		return ""
+	tin = frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": ht, "chieu": ["!=", "Nội bộ"], "trang_thai": ["not in", TT_TIN_BO]},
+		fields=["name", "chieu", "noi_dung", "luc"], order_by="luc desc, creation desc", limit_page_length=SO_TIN)
+	tin = [x for x in reversed(tin) if str(x.noi_dung or "").strip()]
+	vao = [x for x in tin if x.chieu == "Vào"]
+	if not vao:
+		return ""
+	moc_tin = vao[-1]
+	moc_don = _moc_don(ht)
+	co_sau = moc_don is None or any(get_datetime(x.luc) > moc_don for x in vao)
+	mau = [m["ten"] for m in hop_thu.cau_mau(c)]
+	them = ("\nCÂU MẪU: %s\n" % "; ".join(mau)) if mau else "\n"
+	if moc_don:
+		them += "ĐƠN TRƯỚC ĐÃ LÊN LÚC %s: chỉ trích phiếu đặt từ tin SAU lúc đó.\n" % t.nhan_ngay(moc_don)
+	ds_mon = D._mon_cho_ai()
+	D._dem_dien()
+	try:
+		chu = hop_thu_tro_ly._goi(cg, t.LUAT_DIEN_DON + G.LUAT_GOI_Y_THEM, D.hoi_dien(tin, ds_mon, them), DAI_DOC)
+	except Exception:
+		frappe.log_error(title="Chat tư vấn khách: Gợi ý cho Sales chưa đọc được", message=frappe.get_traceback())
+		return ""
+	kq = D.xu_ly_dien(chu, ds_mon)
+	gy = G.doc_goi_y(chu, {m.ma for m in ds_mon}, mau, t.so_tai_khoan_trong)
+	ten_mon = {m.ma: m.ten or m.ma for m in ds_mon}
+	luu = {
+		"tin": moc_tin.name, "luc": str(moc_tin.luc), "loai": gy["loai"], "tom_tat": gy["tom_tat"], "viec": gy["viec"],
+		"ten_mon": {ma: ten_mon.get(ma, ma) for v in gy["viec"] for ma in v.get("mon") or []},
+		"dien": G.dien_sau_don(kq["dien"], co_sau),
+		"goi_y_mon": kq["goi_y_mon"] if co_sau else [], "chua_khop": kq["chua_khop"] if co_sau else [],
+	}
+	return moc_tin.name if ghi(ht, luu) else ""
+
+
+def ghi(ht, luu):
+	"""Ghi kết quả dưới khoá hàng hội thoại. Kết quả của tin cũ hơn kết quả đang có (về muộn)
+	thì bỏ. Loại chat Sales đã chọn tay thì giữ, chỉ lưu loại trợ lý đoán để hiện kèm."""
+	r = frappe.db.sql("select goi_y, loai_chat_tay, loai_chat_luc from `tab%s` where name = %%s for update" % hop_thu.DT_HT, ht)
+	if not r:
+		frappe.db.commit()
+		return False
+	cu = G.doc_luu(r[0][0])
+	if cu and not G.moi_hon(luu.get("luc"), cu.get("luc")):
+		frappe.db.commit()
+		return False
+	cap = {"goi_y": json.dumps(luu, ensure_ascii=False, default=str)}
+	if luu.get("loai") and not cint(r[0][1]) and G.moi_hon(luu.get("luc"), r[0][2]):
+		cap.update({"loai_chat": luu["loai"], "loai_chat_luc": luu["luc"]})
+	frappe.db.set_value(hop_thu.DT_HT, ht, cap, update_modified=False)
+	frappe.db.commit()
+	frappe.publish_realtime(hop_thu.SU_KIEN, {"ht": ht})
+	return True
+
+
+def ghi_loai_tu_chu_de(ht, chu_de, luc):
+	"""Trợ lý soạn câu (hop_thu_tro_ly.soan) đã đoán chủ đề cho tin khách: đổi sang loại chat
+	theo ánh xạ rõ (goi_y_sales_thuan.LOAI_TU_CHU_DE), không tốn thêm lượt. Sales đã chọn tay
+	hay đã có loại theo tin mới hơn thì giữ."""
+	r = frappe.db.sql("select loai_chat_tay, loai_chat_luc from `tab%s` where name = %%s for update" % hop_thu.DT_HT, ht)
+	if not r or cint(r[0][0]) or not G.moi_hon(luc, r[0][1]):
+		return False
+	frappe.db.set_value(hop_thu.DT_HT, ht, {"loai_chat": G.loai_tu_chu_de(chu_de), "loai_chat_luc": luc}, update_modified=False)
+	return True
+
+
+@frappe.whitelist(methods=["POST"])
+def doi_loai(ht=None, loai=None):
+	"""Sales chọn loại chat trên màn hội thoại. Chọn "" là trả về cho trợ lý tự xếp."""
+	hop_thu._kiem()
+	loai = str(loai or "").strip()
+	if loai and loai not in G.LOAI_CHAT:
+		frappe.throw("Loại chat không hợp lệ.")
+	r = frappe.db.sql("select goi_y from `tab%s` where name = %%s for update" % hop_thu.DT_HT, ht)
+	if not r:
+		frappe.throw("Không tìm thấy hội thoại.")
+	if loai:
+		cap = {"loai_chat": loai, "loai_chat_tay": 1}
+	else:
+		gy = G.doc_luu(r[0][0])
+		cap = {"loai_chat": gy.get("loai") or "", "loai_chat_tay": 0}
+	frappe.db.set_value(hop_thu.DT_HT, ht, cap, update_modified=False)
+	frappe.db.commit()
+	return {"ok": 1, "loai": cap["loai_chat"], "tay": cap["loai_chat_tay"]}
+
+
+def _nhap_du(ht):
+	"""Nháp đơn đang soạn của hội thoại đã đủ ô để Tạo đơn chưa."""
+	from vagabond import hop_thu_don as D
+
+	n = frappe.get_all(D.DT, filters={"hoi_thoai": ht, "trang_thai": "Nháp"}, fields=["du_lieu"], order_by="modified desc",
+		limit_page_length=1)
+	if not n:
+		return False
+	try:
+		p = json.loads(n[0].du_lieu or "{}") or {}
+	except ValueError:
+		return False
+	return not t.o_thieu(p)
+
+
+def cho_hoi_thoai(h):
+	"""Phần Gợi ý cho Sales của màn hội thoại (hop_thu_khach.mo). h: dòng hội thoại đủ cột."""
+	c = hop_thu.cd()
+	gy = G.doc_luu(h.get("goi_y"))
+	ra = {"bat": bat(c), "tu_dien": tu_dien_bat(c), "loai": h.get("loai_chat") or "", "tay": cint(h.get("loai_chat_tay")),
+		"loai_ai": gy.get("loai") or "", "loai_ds": [{"ma": x, "giai_thich": G.GIAI_THICH_LOAI[x], "mau": G.MAU_LOAI[x]} for x in G.LOAI_CHAT],
+		"mau": G.MAU_LOAI.get(h.get("loai_chat") or "", "xm"), "tom_tat": "", "viec": [], "luc": "", "dang_doc": 0}
+	if not ra["bat"] or not gy:
+		return ra
+	moc_don = _moc_don(h["name"])
+	sau_don = moc_don is None or get_datetime(gy.get("luc")) > moc_don
+	viec = G.viec_cuoi(gy, gy.get("dien") if sau_don else {}, _nhap_du(h["name"]))
+	for v in viec:
+		v["chu"] = G.chu_nut(v, gy.get("ten_mon"))
+		if v["ma"] == "gui_mon":
+			v["tim"] = str((gy.get("ten_mon") or {}).get((v.get("mon") or [""])[0]) or "")[:60]
+		if v["ma"] == "mo_tao_don":
+			v["phu"] = "Khách đã nói đủ thông tin" + (": nháp đã điền sẵn, kiểm rồi bấm Tạo đơn." if ra["tu_dien"] else ": bấm Điền từ chat trong thẻ Tạo đơn.")
+	ra.update({"tom_tat": gy.get("tom_tat") or "", "viec": viec, "luc": gy.get("luc") or "",
+		# Khách đã nhắn thêm sau lượt đọc: gợi ý sắp đổi (lượt đọc mới đang hẹn).
+		"dang_doc": 1 if h.get("goi_y_cho") else 0})
+	return ra
+
+
+def cho_tao_don(ht):
+	"""Phần tự điền cho thẻ Tạo đơn: các ô trợ lý trích được theo tin mốc. Đơn đã lên SAU tin
+	mốc thì không trả (không điền đơn cũ vào nháp mới)."""
+	c = hop_thu.cd()
+	ra = {"bat": tu_dien_bat(c), "kq": None}
+	if not ra["bat"]:
+		return ra
+	gy = G.doc_luu(frappe.db.get_value(hop_thu.DT_HT, ht, "goi_y"))
+	if not gy.get("tin") or not (gy.get("dien") or gy.get("goi_y_mon")):
+		return ra
+	moc_don = _moc_don(ht)
+	if moc_don is not None and get_datetime(gy.get("luc")) <= moc_don:
+		return ra
+	ra["kq"] = {"tin": gy["tin"], "luc": gy.get("luc") or "", "dien": gy.get("dien") or {}, "goi_y_mon": gy.get("goi_y_mon") or [],
+		"chua_khop": gy.get("chua_khop") or []}
+	return ra
+
+
+@frappe.whitelist()
+def ai_cho(ht=None):
+	"""Thẻ Tạo đơn đang mở hỏi lại mỗi 15 giây: trợ lý đã đọc thêm tin khách chưa."""
+	hop_thu._kiem()
+	if not frappe.db.exists(hop_thu.DT_HT, ht):
+		frappe.throw("Không tìm thấy hội thoại.")
+	return cho_tao_don(ht)

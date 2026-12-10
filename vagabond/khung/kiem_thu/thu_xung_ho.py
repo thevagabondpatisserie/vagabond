@@ -45,7 +45,9 @@ CHUA_TEP_PY = {"mau_chuan.py"}
 # v729: LUAT_SALES_GUI_KHACH (hop_thu_tro_ly.py) là lời dặn trợ lý soạn câu SALES
 # GỬI KHÁCH trong Chat tư vấn khách; tiệm tự xưng "em" với khách là đúng phép,
 # không phải hệ thống xưng với người dùng.
-CHUA_HANG = ("LOI_NHAN_MAU", "LOI_NHAN_HD_MAU", "LUAT_SALES_GUI_KHACH")
+# v773: LUAT_GOI_Y_THEM (goi_y_sales_thuan.py) dặn trợ lý soạn câu hỏi khách phần
+# còn thiếu, cũng là câu Sales gửi khách, cùng lý do như trên.
+CHUA_HANG = ("LOI_NHAN_MAU", "LOI_NHAN_HD_MAU", "LUAT_SALES_GUI_KHACH", "LUAT_GOI_Y_THEM")
 
 CAU_SALES_GUI_KHACH = {
 	"Anh chị xem giúp em phần Điều 2 rồi phản hồi trước thứ Sáu ạ.",

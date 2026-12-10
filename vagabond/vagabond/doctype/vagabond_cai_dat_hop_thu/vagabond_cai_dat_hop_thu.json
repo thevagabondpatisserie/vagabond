@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Cai Dat Hop Thu",
- "modified": "2026-12-09 16:00:00.000000",
+ "modified": "2026-12-10 18:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Cài đặt Chat tư vấn khách: kênh nhận và gửi tin, khoá Meta, chế độ trợ lý trả lời khách.",
@@ -45,6 +45,8 @@
   "sb_tro_ly",
   "tro_ly_bat",
   "che_do",
+  "goi_y_bat",
+  "tu_dien_bat",
   "quan_trong",
   "tu_dong_kenh",
   "cb_tl",
@@ -157,6 +159,18 @@
    "label": "Chế độ",
    "options": "Duyệt từng tin\nDuyệt tin quan trọng\nTự động",
    "default": "Duyệt từng tin"
+  },
+  {
+   "fieldname": "goi_y_bat",
+   "fieldtype": "Check",
+   "label": "Gợi ý cho Sales (phân loại chat, tóm tắt, việc nên làm)",
+   "description": "Mặc định tắt. Bật thì sau mỗi tin khách, trợ lý đọc hội thoại và gợi ý việc cho Sales. Không gửi gì cho khách."
+  },
+  {
+   "fieldname": "tu_dien_bat",
+   "fieldtype": "Check",
+   "label": "Tự điền nháp đơn sau tin khách",
+   "description": "Mặc định tắt. Cần bật Gợi ý cho Sales. Chỉ điền ô còn trống của nháp đang soạn."
   },
   {
    "fieldname": "quan_trong",
