@@ -9,7 +9,10 @@ Cách chọn, không thêm nút hay mẫu in mới:
   - phiếu ĐÃ NHẬP KHO (docstatus 1): điền số kho đã xác nhận (qty của dòng,
     tức số được ghi vào kho) và HSD của lô;
   - phiếu ĐÃ HUỶ (docstatus 2): để trống, số trên phiếu huỷ không còn là số
-    kho nhận.
+    kho nhận;
+  - phiếu TRẢ HÀNG nhà cung cấp (is_return = 1, xem tra_ncc.py) cũng là
+    Purchase Receipt, số lượng âm: để trống như cũ, không đóng dấu đã nhập
+    kho (Codex #706).
 
 Phần thuần (`dung_dong`) không chạm Frappe để ca kiểm chạy được trên CI.
 """
@@ -41,13 +44,14 @@ def so_in(v):
 	return "{:,.3f}".format(x).rstrip("0").rstrip(".")
 
 
-def dung_dong(docstatus, dong, sl_dat_po=None, han_dong=None):
+def dung_dong(docstatus, dong, sl_dat_po=None, han_dong=None, la_tra=False):
 	"""Dựng số in cho từng dòng.
 
 	docstatus: trạng thái phiếu.
 	dong: danh sách dòng Purchase Receipt Item (dict hoặc đối tượng).
 	sl_dat_po: {tên dòng: số đặt trên đơn mua} cho dòng có nối đơn mua.
 	han_dong: {tên dòng: "dd-mm-yyyy"} HSD đã đọc của dòng.
+	la_tra: phiếu trả hàng nhà cung cấp (is_return), không phải phiếu nhập.
 
 	Trả về {"da_nhap": bool, "dong": [...], "tong_dat": số, "tong_nhan": số hoặc None}.
 	Mỗi dòng: sl_dat, sl_nhan (None khi để trống), sl_dat_in, sl_nhan_in (chuỗi
@@ -56,7 +60,7 @@ def dung_dong(docstatus, dong, sl_dat_po=None, han_dong=None):
 	"""
 	sl_dat_po = sl_dat_po or {}
 	han_dong = han_dong or {}
-	da_nhap = docstatus == 1
+	da_nhap = docstatus == 1 and not la_tra
 	ra, tong_dat, tong_nhan = [], 0.0, 0.0
 	for r in dong or []:
 		ten = _lay(r, "name")
@@ -128,8 +132,9 @@ def pnk_so_in(doc):
 	for r in dong:
 		if r.get("purchase_order_item"):
 			sl_dat_po[r.name] = frappe.db.get_value("Purchase Order Item", r.purchase_order_item, "qty")
+	la_tra = bool(doc.get("is_return"))
 	han_dong = {}
-	if doc.docstatus == 1:
+	if doc.docstatus == 1 and not la_tra:
 		def doc_lo(ten):
 			return frappe.db.get_value("Batch", ten, "expiry_date")
 
@@ -140,4 +145,4 @@ def pnk_so_in(doc):
 
 		for r in dong:
 			han_dong[r.name] = han_cua_dong(r, doc_lo, doc_goi)
-	return dung_dong(doc.docstatus, dong, sl_dat_po, han_dong)
+	return dung_dong(doc.docstatus, dong, sl_dat_po, han_dong, la_tra=la_tra)

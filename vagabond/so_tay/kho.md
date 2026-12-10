@@ -38,7 +38,7 @@ Phiếu nhập kho đã xác nhận nhập kho in ra có sẵn số thực nhậ
 **Lưu ý**
 - SL thực nhận là số thủ kho đã xác nhận trên app. HSD lấy theo lô đã ghi; món không quản lý lô thì ô HSD để trống.
 - Cột SL đặt mua là số đặt của cả dòng đơn mua. Đơn giao nhiều đợt thì phiếu đợt sau có số thực nhận nhỏ hơn số đặt, phần còn lại vẫn treo trên đơn mua.
-- Phiếu đã huỷ in ra để trống như phiếu nháp.
+- Phiếu đã huỷ và phiếu trả hàng nhà cung cấp in ra để trống như phiếu nháp, không có dấu ĐÃ NHẬP KHO.
 
 ## Tạo phiếu nhập kho khi nhà cung cấp giao hàng
 Từ khoá: nhập kho, phiếu nhập, phiếu nhập kho, nhận hàng, nhận hàng nhà cung cấp, hàng về, PNK, purchase receipt, goods receipt, nhập mua, đếm hàng nhập

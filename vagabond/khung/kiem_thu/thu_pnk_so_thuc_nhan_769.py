@@ -58,6 +58,18 @@ def _huy():
 	la("SL thực nhận trống", [d["sl_nhan_in"] for d in ra["dong"]], ["", "", ""])
 
 
+@ca("PNK v769 Codex #706: phiếu trả hàng nhà cung cấp đã ghi sổ không đóng dấu đã nhập, không in số âm")
+def _tra():
+	tra = [dict(d, qty=-abs(d["qty"])) for d in _dong()]
+	ra = pn.dung_dong(1, tra, {}, {"d1": "01-01-2027"}, la_tra=True)
+	la("không coi là đã nhập", ra["da_nhap"], False)
+	la("SL thực nhận trống", [d["sl_nhan_in"] for d in ra["dong"]], ["", "", ""])
+	la("HSD trống", [d["hsd"] for d in ra["dong"]], ["", "", ""])
+	la("tổng thực nhận trống", ra["tong_nhan_in"], "")
+	ra2 = pn.dung_dong(1, _dong(), {}, {}, la_tra=False)
+	la("phiếu nhập thường vẫn là đã nhập", ra2["da_nhap"], True)
+
+
 @ca("PNK v769: số đặt trên đơn mua bằng 0 vẫn là 0, không bị thay bằng số nhận")
 def _dat_khong():
 	ra = pn.dung_dong(1, _dong()[:1], {"d1": 0}, {})
@@ -88,7 +100,7 @@ def _han():
 	la("gói rỗng thì trống", pn.han_cua_dong({"serial_and_batch_bundle": "GOI-THU-2"}, han.get, goi.get), "")
 
 
-def _dung_mau(docstatus):
+def _dung_mau(docstatus, la_tra=0):
 	"""Dựng mẫu in thật bằng jinja2 với doc giả. Trả None khi máy không có jinja2."""
 	try:
 		import jinja2
@@ -97,14 +109,14 @@ def _dung_mau(docstatus):
 	from types import SimpleNamespace as NS
 
 	dong = [NS(**dict(d, get=(lambda k, _d=d: _d.get(k)))) for d in _dong()]
-	doc = NS(name="PNK-THU-000001", docstatus=docstatus, supplier="NCC-THU", supplier_name="Nhà cung cấp thử",
+	doc = NS(name="PNK-THU-000001", docstatus=docstatus, is_return=la_tra, supplier="NCC-THU", supplier_name="Nhà cung cấp thử",
 		owner="thu@example.com", set_warehouse="Kho D1 - TV", posting_date="2026-12-08", items=dong)
 	han = {"LO-THU-1": "2027-01-01", "LO-THU-2": "2027-01-05"}
 	goi = {"GOI-THU-1": ["LO-THU-2"]}
 
 	def so_in(d):
-		h = {r.name: pn.han_cua_dong(r, han.get, goi.get) for r in d.items} if d.docstatus == 1 else {}
-		return pn.dung_dong(d.docstatus, d.items, {"d1": 3, "d3": 1500}, h)
+		h = {r.name: pn.han_cua_dong(r, han.get, goi.get) for r in d.items} if d.docstatus == 1 and not d.is_return else {}
+		return pn.dung_dong(d.docstatus, d.items, {"d1": 3, "d3": 1500}, h, la_tra=bool(d.is_return))
 
 	gia_frappe = NS(
 		db=NS(get_value=lambda *a, **k: None),
@@ -147,6 +159,11 @@ def _mau_that():
 	dung("đã nhập: có dấu đã nhập kho", "ĐÃ NHẬP KHO" in xong)
 	dung("đã nhập: không còn chữ ghi tay", "(ghi tay)" not in xong)
 	dung("đã nhập: tổng thực nhận 1,254.5", "<b>1,254.5</b>" in xong)
+
+	tra = _dung_mau(1, la_tra=1)
+	h2 = _o_bang(tra)
+	la("phiếu trả đã ghi sổ: cột SL thực nhận trống", [x[5] for x in h2], ["", "", ""])
+	dung("phiếu trả đã ghi sổ: không có dấu đã nhập kho", "ĐÃ NHẬP KHO" not in tra)
 
 
 @ca("PNK v769: hàm Jinja pnk_so_in được khai trong hooks")

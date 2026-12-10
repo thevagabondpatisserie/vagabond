@@ -178,7 +178,7 @@ def _luu_lai_lan_hai():
 # pnk_so_in đã khai trong hooks thật sự gọi được lúc in.
 
 
-def _pnk_gia(docstatus):
+def _pnk_gia(docstatus, la_tra=0):
 	pr = frappe.new_doc("Purchase Receipt")
 	pr.name = "PNK-THU-768"
 	pr.owner = "Administrator"
@@ -191,6 +191,10 @@ def _pnk_gia(docstatus):
 	for i, r in enumerate(pr.items):
 		r.name = "pnk-thu-768-%d" % i
 	pr.docstatus = docstatus
+	if la_tra:
+		pr.is_return = 1
+		for r in pr.items:
+			r.qty = -r.qty
 	return pr
 
 
@@ -225,3 +229,7 @@ def _pnk_so_thuc_nhan():
 	dung("da nhap: khong con chu ghi tay", "(ghi tay)" not in xong)
 	dung("nhap: con chu ghi tay", "(ghi tay)" in nhap)
 	dung("nhap: khong in so thuc nhan", "<b>2.5</b>" not in nhap)
+	tra = khong_nem("dựng bản in phiếu trả NCC đã ghi sổ", lambda: _render_pnk(_pnk_gia(1, la_tra=1)))
+	if tra:
+		dung("phieu tra (Codex #706): khong dau da nhap kho", "ĐÃ NHẬP KHO" not in tra)
+		dung("phieu tra: khong in so am vao cot thuc nhan", "<b>-2.5</b>" not in tra)
