@@ -526,6 +526,15 @@ def dong_phieu_dat(ngay=None):
 	cha = frappe.get_all(SO, filters=loc, pluck="name", limit_page_length=0)
 	if not cha:
 		return []
+	# v770 (#704 đợt 2): đơn sỉ web chỉ giữ chỗ khi đủ điều kiện làm (lịch đã
+	# chốt, trả trước đã nhận đủ tiền). Đơn chờ xếp lịch hiện ở nhóm Đơn sỉ
+	# theo ngày của Kiểm bánh, không trừ vào Bán được. Một nguồn: banh_si.
+	from vagabond import banh_si
+
+	bo = banh_si.don_khong_tinh(cha)
+	cha = [x for x in cha if x not in bo]
+	if not cha:
+		return []
 	loc_dong = {"parent": ["in", cha]}
 	if ngay:
 		loc_dong["delivery_date"] = str(getdate(ngay))

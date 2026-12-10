@@ -504,7 +504,7 @@ def _cua_ngo():
 	khach = {t for t, (f, tr) in ds.items() if any("allow_guest=True" in d for d in tr)}
 	# Codex #531 f4: thêm qr_don (mở lại QR đơn trả trước của chính khách phiên).
 	la("mười hàm khách", sorted(khach), sorted(["san_sang", "gui_ma", "xac_thuc", "thoat", "toi", "dat", "trang_thai_don", "qr_no",
-		"qr_don", "dang_ky"]))
+		"qr_don", "dang_ky", "dong_y_lich"]))  # v770: khách đồng ý ngày giao Sales đề xuất
 	ham = {f.name: f for f in cay.body if isinstance(f, ast.FunctionDef)}
 	for t, (f, tr) in ds.items():
 		if t in khach:
@@ -543,7 +543,8 @@ def _quyen_that():
 	nv = {"ds_dang_ky": {}, "tim_khach": {}, "duyet": {"name": "x"}, "tu_choi": {"name": "x", "ly_do": "khong hop"}, "ds_khach": {},
 		"luu_khach": {"khach": "x"}, "bang_gia": {"khach": "x"}, "tim_mon": {}, "luu_gia": {"khach": "x", "ma": "y", "gia": 1},
 		"bo_gia": {"khach": "x", "ma": "y"}, "ds_don": {}, "xem_don": {"name": "x"}, "kiem_tien_ve": {"name": "x"},
-		"ghi_so_phieu": {"name": "x", "phieu": "y"}, "giao_hang": {"name": "x", "kho": "y"}, "huy_don": {"name": "x", "ly_do": "khach doi y"}}
+		"ghi_so_phieu": {"name": "x", "phieu": "y"}, "giao_hang": {"name": "x", "kho": "y"}, "huy_don": {"name": "x", "ly_do": "khach doi y"},
+		"xep_lich": {"name": "x", "ngay": "2026-12-21"}}
 	la("đủ hàm màn app", sorted(nv), sorted(t for t, (f, tr) in ds.items() if not any("allow_guest=True" in d for d in tr)))
 	cham = []
 	with mock.patch.object(_fr, "get_roles", lambda *a: ["Guest"]), mock.patch.object(_fr.db, "sql", lambda *a, **k: cham.append(a) or []), \

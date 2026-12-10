@@ -1971,6 +1971,27 @@ Quán, khách sạn đăng ký đặt sỉ trên web. Sales duyệt, đặt giá
 - Giá sỉ và ai được duyệt: việc này do giám đốc quyết.
 - Đơn sỉ đặt trên web không đổ về Pancake. Đơn nằm ở màn Đơn sỉ web trên app, kèm tin báo vào nhóm Zalo Bán hàng (và nhóm Sản xuất khi tới ngày làm).
 
+## Đơn sỉ web: chốt ngày giao và nhóm Đơn sỉ trên Kiểm bánh
+Từ khoá: ngày muốn nhận, ngày giao xác nhận, dời ngày giao sỉ, chờ xếp lịch, đơn sỉ theo ngày, lịch Bếp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, Bếp | Đơn sỉ web, Kiểm bánh | [[Chốt ngày giao]], [[Dời ngày giao]] |
+
+Khách sỉ gửi Ngày muốn nhận. Sales xem lịch Bếp rồi chốt Ngày giao xác nhận trên cùng đơn, khách không đặt lại.
+
+**Các bước**
+1. Đơn sỉ web: mở đơn có chip Chờ xếp lịch, xem thẻ Lịch giao.
+2. Bấm [[Chốt ngày giao]], chọn ngày Bếp làm kịp, bấm [[Lưu ngày giao]].
+3. Trùng ngày khách muốn: đơn chốt ngay. Khác ngày: đơn sang Chờ khách đồng ý, nhắn Zalo để khách vào Tài khoản bấm Đồng ý.
+4. Phải đổi lịch: bấm [[Dời ngày giao]]. Khách đồng ý lại ngày mới.
+5. Kiểm bánh: nhóm Đơn sỉ theo ngày nằm dưới các thẻ bánh. Đã chốt có tổng số sỉ phải làm; Chờ xếp lịch để Bếp cân đối.
+
+**Lưu ý**
+- Chỉ đơn đã chốt và đủ điều kiện tiền (trả cuối kỳ, hoặc trả trước đã nhận đủ) mới trừ vào Bán được. Đơn chờ xếp lịch không trừ.
+- Chưa chốt ngày thì chưa bấm giao được.
+- Bếp thấy mã đơn, tên quán, món, số lượng; không thấy giá, tiền, số điện thoại.
+
 ## Tin Zalo Bánh có sẵn hôm nay
 Từ khoá: bánh có sẵn, còn bánh gì, tư vấn khách, tin Zalo, ảnh bánh
 

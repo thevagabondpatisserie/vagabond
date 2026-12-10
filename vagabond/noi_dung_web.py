@@ -184,6 +184,8 @@ NHAN_DA_GO = frozenset((
     # v722 vẽ lại trang Khách sỉ.
     "bsi_dang_nhap", "bsi_dk_tieu_de", "bsi_dn_tieu_de", "bsi_goi", "bsi_meta_phai", "bsi_meta_trai", "bsi_tieu_de",
     "ct630_thuong_hieu", "db630_goi",
+    # v770 (#704 đợt 2): khách sỉ gửi Ngày muốn nhận, Sales chốt ngày giao.
+    "bsi_ngay_giao", "bsi_giao", "bsi_dat_don", "bsi_giao_ngay",
 ))
 
 

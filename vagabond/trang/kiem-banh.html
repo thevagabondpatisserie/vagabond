@@ -235,6 +235,22 @@ body{background:linear-gradient(180deg,#EAF4F3 0,#F3EFE7 320px) fixed,#F3EFE7}
 #kb .kb-tt.xam{background:#EEEDEA;color:#656D73}
 #kb .kb-tt.vang{background:#FCEFD9;color:#9C4A08}
 #kb .kb-tt.do{background:#FBE5E1;color:#C2361F}
+/* v770: nhóm Đơn sỉ theo ngày */
+#kb .kb-si{margin:4px 0 12px}
+#kb .kb-si-the{background:rgba(255,255,255,.9);border:1px solid #E7E2F3;border-radius:22px;box-shadow:0 10px 30px rgba(18,22,25,.06);padding:12px}
+#kb .kb-si-kt{font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#4C2A85;display:flex;align-items:baseline;gap:6px}
+#kb .kb-si-kt em{font-style:normal;margin-left:auto;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:#656D73}
+#kb .kb-si-nhom{font-size:13.5px;font-weight:700;color:#121619;margin:12px 0 4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#kb .kb-si-ghi{font-size:13px;color:#656D73;line-height:1.5;margin:2px 0 6px}
+#kb .kb-si-don{border-top:1px solid #EEEDEA;padding:8px 0}
+#kb .kb-si-dau{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#kb .kb-si-dau b{font-size:14px;color:#121619}
+#kb .kb-si-dau span.kh{font-size:13px;color:#475467;flex:1;min-width:0}
+#kb .kb-si-mon{display:flex;align-items:center;gap:10px;min-height:44px;font-size:13.5px}
+#kb .kb-si-mon img,#kb .kb-si-mon i{width:36px;height:36px;border-radius:10px;flex:none;object-fit:cover;background:#F3F1EC}
+#kb .kb-si-mon span{flex:1;min-width:0}
+#kb .kb-si-mon b{font-size:15px}
+#kb .kb-si-tong{background:#F5F1FB;border-radius:14px;padding:6px 10px;margin-top:6px}
 #kb .kb-khoi{border-radius:16px;margin-top:10px;padding:10px}
 #kb .kb-kt{font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:baseline;gap:6px}
 #kb .kb-kt em{font-style:normal;margin-left:auto;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;opacity:.85}
@@ -312,6 +328,8 @@ body{background:linear-gradient(180deg,#EAF4F3 0,#F3EFE7 320px) fixed,#F3EFE7}
 <div id="kb-canh" style="display:none"></div>
   <div id="kb-loc" class="kb-loc"></div>
   <div id="kb-luoi"></div>
+  <!-- v770 (#704 đợt 2): nhóm Đơn sỉ theo ngày, tách khỏi thẻ bánh bán lẻ. -->
+  <div id="kb-si" class="kb-si"></div>
   <!-- v723: lịch Refill của bếp chỉ để đọc, đặt dưới danh sách bánh (2b điều 17). -->
   <div id="kb-refill" class="kb-refill" style="display:none"></div>
   </div>
