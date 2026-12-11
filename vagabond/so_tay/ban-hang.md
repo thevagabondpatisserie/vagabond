@@ -2677,6 +2677,22 @@ Từ khoá: gửi form, form đặt bánh, khách tự điền, link đặt bán
 - Chỉ điền sẵn được bánh đang bán trên web. Sổ địa chỉ chỉ có khi hội thoại đã nối hồ sơ khách.
 - Đơn cần sửa thì sửa trên Pancake POS như đơn web.
 
+## Chat tư vấn khách: form và Gửi món chỉ có món bán lẻ
+Từ khoá: form thiếu món, giỏ trống, Croissant Mini, Panettone, mã bánh sỉ, BAWS, giá sỉ, Gửi món, Chưa gửi được form
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách, thẻ Tạo đơn và khung soạn tin | [[Gửi form]], [[Gửi món]] |
+
+**Cách dùng**
+1. Bấm [[Gửi form]] khi thẻ Tạo đơn có món không bán qua trang đặt bánh (bán tại quầy, hết mùa, chưa lên web): máy báo "Chưa gửi được form" kèm tên món. Bỏ món đó khỏi thẻ Tạo đơn rồi gửi form, hoặc lên đơn và gửi QR.
+2. Hàng mùa đang bán (Panettone...) điền sẵn vào giỏ như tab In season.
+3. Khách mở link mà một món không còn đặt được (hết hàng, hết mùa sau lúc gửi): trang ghi "Chưa đặt được qua trang này" kèm tên món, các món khác vẫn trong giỏ.
+4. [[Gửi món]] và ô Thêm món chỉ hiện mã bán lẻ. Mã bánh sỉ (BAWS...) không hiện, không lấy giá sỉ gửi khách lẻ.
+
+**Lưu ý**
+- Khách lẻ muốn mua số lượng lớn thì báo quản lý Sales, không gửi mã sỉ trong Chat.
+
 ## Chat tư vấn khách: lên đơn thẳng vào ERP, mã đơn VGB
 Từ khoá: lên đơn ERP, không qua Pancake, phiếu đặt, mã VGB, tài khoản ảo, mã QR, khớp tiền SePay, phiếu thu chờ ghi sổ, thẻ qua link, OnePay, app ngân hàng
 

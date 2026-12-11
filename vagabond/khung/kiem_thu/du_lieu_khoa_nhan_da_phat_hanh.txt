@@ -898,6 +898,7 @@ form_ly_dia_chi
 form_ly_het_han
 form_ly_khong_co
 form_nut_gui
+form_thieu_mon
 form_van_dat
 gc_chon_nhanh
 gc_chup_hinh

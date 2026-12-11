@@ -105,7 +105,8 @@ def _goi():
 	g = F.goi_mo(F.doc_cau_hinh({"o": {"ghi_chu": "an"}}), {"ten": "Nguyễn Giả", "sdt": "0900 000 111",
 		"mon": [{"ma": "BAWC00001", "sl": 2}, {"ma": "BAWC00002", "sl": 0}, {"ma": "", "sl": 1}, {"ma": "BAWC00003", "sl": "x"}]},
 		SO, "2026-12-10 16:00:00")
-	la("món", g["mon"], [{"id": "BAWC00001", "qty": 2}])
+	# v788 BL-15: món mang thêm tên để trang báo món chưa đặt được (không có tên thì dùng mã).
+	la("món", g["mon"], [{"id": "BAWC00001", "qty": 2, "ten": "BAWC00001"}])
 	la("số người đặt chỉ chữ số", g["sdt"], "0900000111")
 	la("ô ẩn", g["an"], ["ghi_chu"])
 	la("mặc định đứng đầu, bỏ dòng rỗng", [d["ma"] for d in g["dia_chi"]], ["DC-1", "DC-2"])

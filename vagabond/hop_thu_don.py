@@ -43,6 +43,10 @@ def _gia_mon(cac_ma):
 	"""{mã: {ten, gia, anh}} theo hồ sơ món, chỉ món đang bán."""
 	if not cac_ma:
 		return {}
+	# BL-02: mã sỉ không phải món bán lẻ: nháp, lên đơn của Chat không nhận (chuan_nhap báo món không bán).
+	cac_ma = [m for m in cac_ma if not la_ma_si(m)]
+	if not cac_ma:
+		return {}
 	ds = frappe.get_all("Item", filters={"name": ["in", list(cac_ma)], "disabled": 0, "is_sales_item": 1},
 		fields=["name", "item_name", "standard_rate", "image"], limit_page_length=0)
 	return {x.name: {"ten": x.item_name or x.name, "gia": int(x.standard_rate or 0), "anh": x.image or ""} for x in ds}
@@ -65,6 +69,26 @@ def _sach(du_lieu):
 	return _them_gia(p), loi
 
 
+def la_ma_si(ma):
+	"""Mã bánh sỉ (BAWS...): chỉ bán cho khách sỉ theo giá riêng (banh_si), không vào danh mục bán lẻ
+	của Chat tư vấn khách. Cùng luật trang đặt bánh, Kiểm bánh (anh Việt 10/08/2026). BL-02."""
+	return str(ma or "").strip().upper().startswith("BAWS")
+
+
+def _loc_ban_le(tim):
+	"""MỘT bộ lọc danh mục bán lẻ cho ô Thêm món, gợi ý món và sheet Gửi món (BL-02, kiểm thử Sales
+	11/12): món đang bán, có giá, không phải mã sỉ; có chữ tìm thì thu hẹp theo tên."""
+	loc = dict(_LOC_BAN, name=["not like", "BAWS%"])
+	q = str(tim or "").strip()
+	if q:
+		from vagabond import tim_kiem
+
+		khop = tim_kiem.ten_khop("Item", q, ["name", "item_name"], 200)
+		if khop is not None:
+			loc["name"] = ["in", [m for m in khop if not la_ma_si(m)] or ["__khong__"]]
+	return loc
+
+
 @frappe.whitelist()
 def tim_mon(tim=None):
 	"""Ô chọn món có tìm: món đang bán, có giá, kèm ảnh. Tối đa 30 món."""
@@ -74,14 +98,7 @@ def tim_mon(tim=None):
 
 def _tim_mon(tim, gioi_han):
 	"""Món đang bán, có giá, khớp tên: MỘT nguồn cho ô Thêm món và gợi ý món của Điền từ chat."""
-	q = str(tim or "").strip()
-	loc = {"disabled": 0, "is_sales_item": 1, "has_variants": 0, "standard_rate": [">", 0]}
-	if q:
-		from vagabond import tim_kiem
-
-		khop = tim_kiem.ten_khop("Item", q, ["name", "item_name"], 200)
-		if khop is not None:
-			loc["name"] = ["in", khop or ["__khong__"]]
+	loc = _loc_ban_le(tim)
 	ds = frappe.get_all("Item", filters=loc, fields=["name", "item_name", "standard_rate", "image", "item_group"],
 		order_by="modified desc", limit_page_length=gioi_han)
 	return [{"ma": x.name, "ten": x.item_name or x.name, "gia": int(x.standard_rate or 0), "anh": x.image or "",
@@ -140,7 +157,9 @@ _LOC_BAN = {"disabled": 0, "is_sales_item": 1, "has_variants": 0, "standard_rate
 
 
 def the_mon_cua(ma_ds):
-	"""Thẻ của các mã Sales tick, giữ thứ tự tick. Mã không còn bán hoặc chưa có giá thì không có thẻ."""
+	"""Thẻ của các mã Sales tick, giữ thứ tự tick. Mã không còn bán, chưa có giá hoặc mã sỉ (BL-02) thì
+	không có thẻ: cửa gửi kiểm lại ở đây, không tin danh sách màn gửi lên."""
+	ma_ds = [m for m in ma_ds if not la_ma_si(m)]
 	rows = frappe.get_all("Item", filters=dict(_LOC_BAN, name=["in", list(ma_ds) or ["__khong__"]]), fields=_COT_THE,
 		limit_page_length=len(ma_ds) or 1)
 	theo = {x["ma"]: x for x in _the_tu_item(rows)}
@@ -152,14 +171,7 @@ def mon_de_gui(tim=None, nhom=None):
 	"""v764 sheet Gửi món: món đang bán kèm ảnh, giá, mô tả, link web; chip nhóm món có đếm.
 	Tối đa 30 món mỗi lần tìm (gõ tên để thu hẹp)."""
 	hop_thu._kiem()
-	loc = dict(_LOC_BAN)
-	q = str(tim or "").strip()
-	if q:
-		from vagabond import tim_kiem
-
-		khop = tim_kiem.ten_khop("Item", q, ["name", "item_name"], 200)
-		if khop is not None:
-			loc["name"] = ["in", khop or ["__khong__"]]
+	loc = _loc_ban_le(tim)
 	from vagabond import dem_nhom
 
 	# Đếm bằng cú pháp dict (Frappe v16 chặn "count(name) as so" dạng chuỗi), xếp nhiều món trước ở đây.

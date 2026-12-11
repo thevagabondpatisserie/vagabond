@@ -1617,6 +1617,24 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     await c3.close();
     assert.deepEqual(loi,[]); await c.close();
   });
+  await test('F88 v788 BL-15 mở link form trong tab mới (từ Zalo): giỏ hiện, nút Quay lại về danh mục, không lùi ra trang trắng',async()=>{
+    const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh'});
+    await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+    const loi=[]; const t=await c.newPage(); t.on('pageerror',e=>loi.push(e.message));
+    /* Máy chủ giả trả form: một bánh có trên danh mục fixture. Dữ liệu giả. */
+    await t.route('**/api/method/vagabond.form_khach.mo_form*',r=>r.fulfill({contentType:'application/json',body:JSON.stringify({message:{
+      ok:1,tieu_de:'Đặt bánh cùng tiệm',loi_dan:'',an:[],ten:'Khách Giả',sdt:'0900000111',het_han:'2099-01-01 08:00:00',
+      mon:[{id:'BAWC00139',qty:1,ten:'Bánh giả'},{id:'BAWC99999',qty:1,ten:'Bánh ngoài danh mục giả'}],dia_chi:[]}})}));
+    await t.goto(url+'/web_moi/banh?f='+'G'.repeat(43)); await t.waitForURL(/gio-hang/);
+    /* Món không có trên trang: giỏ giữ món còn lại, dòng báo nêu tên món thiếu. */
+    await t.locator('#formThieu').waitFor({state:'visible'});
+    assert.match(await t.locator('#formThieu').innerText(),/Bánh ngoài danh mục giả/);
+    assert.doesNotMatch(await t.locator('#formThieu').innerText(),/Bánh giả,|Bánh giả$/);
+    await t.locator('.co-top .bk').waitFor({state:'visible'});
+    await t.locator('.co-top .bk').click(); await t.waitForTimeout(600);
+    assert.ok(t.url().startsWith(url+'/web_moi/banh')&&!/gio-hang/.test(t.url()),'Quay lại về danh mục, không ra trang trắng: '+t.url());
+    assert.deepEqual(loi,[]); await c.close();
+  });
   assert.deepEqual(errors,[]);
   console.log(`${passed} ca DOM đạt`);
 } finally {if(browser)await browser.close();server.kill();}})().catch(e=>{console.error(e);process.exitCode=1;});

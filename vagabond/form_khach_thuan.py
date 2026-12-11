@@ -169,6 +169,39 @@ def dia_chi_cong_khai(so):
 	return ra
 
 
+def ma_trong_nhom(ds_nhom):
+	"""THUẦN: mã các cỡ trong danh sách nhóm bánh trang đặt bánh nhận ({sizes: [{ma}]})."""
+	ra = set()
+	for g in ds_nhom or []:
+		if not isinstance(g, dict):
+			continue
+		for z in g.get("sizes") or []:
+			if isinstance(z, dict) and z.get("ma"):
+				ra.add(str(z["ma"]))
+	return ra
+
+
+def mon_ngoai_danh_muc(mon, ma_duoc):
+	"""THUẦN (BL-15, kiểm thử Sales 11/12): món của form mà trang đặt bánh không đặt được
+	(không có trong danh mục web, hàng mùa vụ đã hết). ma_duoc None là chưa biết danh mục
+	(trang còn dùng danh mục tĩnh): không chặn. Trả danh sách mã theo thứ tự gặp, không trùng."""
+	if ma_duoc is None:
+		return []
+	ra = []
+	for m in mon or []:
+		ma = str((m or {}).get("ma") or "") if isinstance(m, dict) else ""
+		if ma and ma not in ma_duoc and ma not in ra:
+			ra.append(ma)
+	return ra
+
+
+def chu_mon_ngoai(ten):
+	"""THUẦN: câu báo Sales trước khi gửi form, liệt kê đủ món bị thiếu."""
+	return ("Form chưa đặt được: %s. Món này không bán qua trang đặt bánh (bán tại quầy, hết mùa "
+		"hoặc chưa lên web), khách mở form sẽ thấy giỏ thiếu món. Bỏ món đó khỏi thẻ Tạo đơn rồi gửi "
+		"form, hoặc lên đơn và gửi QR." % ", ".join(ten))
+
+
 def goi_mo(cau_hinh, dien_san, so, het_han_chu):
 	"""Dữ liệu trang khách mở form: cấu hình hiển thị, bánh, tên, số điền sẵn, sổ địa chỉ."""
 	ds = dien_san or {}
@@ -179,7 +212,8 @@ def goi_mo(cau_hinh, dien_san, so, het_han_chu):
 		except (TypeError, ValueError, AttributeError):
 			sl = 0
 		if isinstance(m, dict) and m.get("ma") and sl > 0:
-			mon.append({"id": str(m["ma"]), "qty": min(sl, 50)})
+			# BL-15: kèm tên để trang báo khách đúng món còn thiếu trong giỏ, không im lặng bỏ.
+			mon.append({"id": str(m["ma"]), "qty": min(sl, 50), "ten": str(m.get("ten") or m["ma"])[:140]})
 	return {
 		"tieu_de": cau_hinh["tieu_de"], "loi_dan": cau_hinh["loi_dan"],
 		"an": [m for m in MA_O if cau_hinh["o"].get(m) == "an"],

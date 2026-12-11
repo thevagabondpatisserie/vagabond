@@ -10047,6 +10047,11 @@
     "mac_dinh": "Link dùng được tới {luc}.",
     "nhom": "Form đặt bánh"
   },
+  "form_thieu_mon": {
+    "ten": "Form đặt bánh: Chưa đặt được qua trang này: {ds}. Quý khách chọn bánh khác hoặc nhắn The Vagabond để được hỗ trợ.",
+    "mac_dinh": "Chưa đặt được qua trang này: {ds}. Quý khách chọn bánh khác hoặc nhắn The Vagabond để được hỗ trợ.",
+    "nhom": "Form đặt bánh"
+  },
   "form_nut_gui": {
     "ten": "Form đặt bánh: Gửi đơn",
     "mac_dinh": "Gửi đơn",

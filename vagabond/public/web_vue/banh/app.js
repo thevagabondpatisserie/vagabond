@@ -208,11 +208,14 @@ export function khoiDong(goc = '#app') {
   function nav(h, thay) {
     /* v784: cỡ gửi kèm link (?co=) chỉ áp cho lần mở link, đi màn khác thì bỏ. */
     const url = diaChiMan(SACH, h, location.pathname, boCo(location.search));
-    if (thay) history.replaceState({vgb: 1}, '', url); else history.pushState({vgb: 1}, '', url);
+    /* BL-15 (kiểm thử Sales 11/12): trang mở thẳng từ link (form Zalo, tab mới) ghi dấu "dau" khi
+       thay mục lịch sử chưa phải của trang: Quay lại không lùi ra khỏi trang (trang trắng, Zalo). */
+    const dau = thay && !(history.state && history.state.vgb && !history.state.dau);
+    if (thay) history.replaceState(dau ? {vgb: 1, dau: 1} : {vgb: 1}, '', url); else history.pushState({vgb: 1}, '', url);
     apDuongDan();
   }
   function navBack() {
-    if (history.state && history.state.vgb) history.back();
+    if (history.state && history.state.vgb && !history.state.dau) history.back();
     else nav(S.tab === 'order' ? '#/dat-truoc' : S.tab === 'dac_biet' ? '#/dac-biet-tuan-nay' : '#/', true);
   }
   /* v722: đường của từng mục lấy MỘT nguồn (menu-muc.js DUONG_MUC). Bốn màn chuyên mục
