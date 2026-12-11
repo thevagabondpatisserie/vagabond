@@ -18,7 +18,7 @@ số thứ 4 là mã thế kỷ và giới tính (0 nam 1900, 1 nữ 1900, 2 nam
 5 nữ 2100...), số thứ 5 và 6 là hai số cuối năm sinh. Chứng minh nhân dân 9 số không có quy luật
 này nên không kiểm.
 
-Toàn bộ tệp là phép THUẦN (không chạm Frappe); ca kiểm ở khung/kiem_thu/thu_ho_so_tu_kiem_786.py.
+Toàn bộ tệp là phép THUẦN (không chạm Frappe); ca kiểm ở khung/kiem_thu/thu_ho_so_tu_kiem_787.py.
 """
 
 import re

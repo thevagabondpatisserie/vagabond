@@ -35,7 +35,7 @@ TRANG_THAI = (CHUA_GUI, CHO_DUYET, TRA_LAI, DA_DUYET)
 
 # Giám đốc xem được giấy tờ (tài liệu 8.1). Kế toán không xem giấy tờ.
 VAI_GIAM_DOC = {"Giám đốc", "AP Giám đốc", "System Manager"}
-# v786 (anh Việt chốt 11/12/2026): Kế toán duyệt hồ sơ thay Phòng Nhân sự bên ngoài và xem được giấy
+# v787 (anh Việt chốt 11/12/2026): Kế toán duyệt hồ sơ thay Phòng Nhân sự bên ngoài và xem được giấy
 # tờ để duyệt. Cùng tập vai kế toán của onboard.VAI_DUYET.
 VAI_KE_TOAN = {"Accounts Manager", "AP Kiểm soát (FIN)"}
 
@@ -544,7 +544,7 @@ VIEC = ("luu", "gui", "duyet", "tra_lai")
 
 def nguoi_duyet_duoc(vai, co_tk_pns):
 	"""THUẦN: bộ vai này duyệt hồ sơ được không. Có tài khoản Phòng Nhân sự trong Cài đặt thì
-	chỉ Phòng Nhân sự; chưa có (ô để trống) thì Kế toán hoặc giám đốc duyệt (v786, anh Việt chốt
+	chỉ Phòng Nhân sự; chưa có (ô để trống) thì Kế toán hoặc giám đốc duyệt (v787, anh Việt chốt
 	11/12/2026: Phòng Nhân sự bên ngoài chỉ nhận dữ liệu tính lương, không duyệt hồ sơ)."""
 	from vagabond.onboard import VAI_PNS
 	vai = set(vai or ())
@@ -720,7 +720,7 @@ def _so_trung(doc):
 
 
 def _tu_kiem(doc):
-	"""v786: máy kiểm hồ sơ (ho_so_tu_kiem.tong_hop) từ các ô đang lưu."""
+	"""v787: máy kiểm hồ sơ (ho_so_tu_kiem.tong_hop) từ các ô đang lưu."""
 	return tk.tong_hop(_hs(doc), doc.ho_ten, _so_trung(doc))
 
 
@@ -855,7 +855,7 @@ def _cho_man(doc):
 		# v702: kết quả thử việc chỉ chính người đó thấy trên hồ sơ của mình (Điều 27 Bộ luật
 		# Lao động: người lao động được báo kết quả), không có điểm, nhận xét, lương.
 		"thu_viec": _ket_qua_tv(doc) if la_chu else None,
-		# v786: máy tự kiểm (số căn cước, ngày cấp, chủ tài khoản, ảnh) và ai duyệt hồ sơ.
+		# v787: máy tự kiểm (số căn cước, ngày cấp, chủ tài khoản, ảnh) và ai duyệt hồ sơ.
 		"tu_kiem": _tu_kiem(doc),
 		"nguoi_duyet_chu": "Phòng Nhân sự" if _co_tk_pns() else "Kế toán hoặc giám đốc",
 	}
@@ -1049,13 +1049,13 @@ def _tai(ma, khe, du, ban_luu):
 	tep[khe] = {"file": fd.name, "ten": ten, "kb": int((len(du) + 1023) // 1024), "loai": "pdf" if loai == "pdf" else "anh",
 		"luc": str(_bay_gio())[:16]}
 	if do:
-		# v786: số đo ảnh gốc gắn với đúng tệp này; tải lại thì số đo đổi theo tệp mới.
+		# v787: số đo ảnh gốc gắn với đúng tệp này; tải lại thì số đo đổi theo tệp mới.
 		tep[khe]["kiem"] = do
 	doc.tep = json.dumps(tep, ensure_ascii=False)
 	_ghi_nk(doc, "Tải %s" % ten)
 	_luu(doc)
 	ra = _cho_man(doc)
-	# v786: cảnh báo của chính ảnh vừa tải, để màn báo ngay sau khi tải.
+	# v787: cảnh báo của chính ảnh vừa tải, để màn báo ngay sau khi tải.
 	ra["canh_bao_tep"] = tk.kiem_anh(khe, do) if do else []
 	return ra
 

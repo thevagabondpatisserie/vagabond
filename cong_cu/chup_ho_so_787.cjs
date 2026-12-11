@@ -1,8 +1,8 @@
-/* v786: chụp và đo màn Hồ sơ nhân sự (thẻ Máy kiểm hồ sơ) trên Chromium 390x844, chạy
+/* v787: chụp và đo màn Hồ sơ nhân sự (thẻ Máy kiểm hồ sơ) trên Chromium 390x844, chạy
  * ĐÚNG mã 83-ho-so-nhan-su.js cùng các hàm nền với API giả lập, CSS nền của app. Dữ liệu giả.
  *
  * Đo: không cuộn ngang; nút trong màn cao từ 44 điểm; chữ từ 13 điểm.
- * Chạy: node cong_cu/chup_ho_so_786.cjs /thu/muc/anh
+ * Chạy: node cong_cu/chup_ho_so_787.cjs /thu/muc/anh
  * Mã trả 0: đạt; 1: có số đo hỏng; 2: thiếu Playwright/Chromium.
  */
 'use strict';
@@ -35,9 +35,9 @@ var STUB = [
   '  phan:phan("xong"),xong:5,tong:5,da_dong_y:1,thieu:[],nhat_ky:[],nguoi_duyet_chu:"Kế toán hoặc giám đốc"}, o); }',
 ].join('\n');
 var CA = [
-  ['786-1-can-sua', 'man({tu_kiem:{tt:"can_sua",loi:["Số căn cước cho năm sinh 1999, khác ngày sinh đã điền (2001). Sửa số căn cước hoặc ngày sinh cho khớp thẻ.","Số căn cước cho giới tính Nam, khác giới tính đã điền (Nữ)."],canh_bao:["Ảnh căn cước mặt sau hơi mờ, chữ có thể khó đọc. Nên chụp lại khi máy lấy nét."]}})'],
-  ['786-2-dat', 'man({tu_kiem:{tt:"dat",loi:[],canh_bao:[]}})'],
-  ['786-3-ke-toan-duyet', 'man({la_chu:0,duyet_duoc:1,trang_thai:"Chờ duyệt",nhan:["Chờ duyệt","y"],quyen:{duyet:1,tra_lai:1},tu_kiem:{tt:"luu_y",loi:[],canh_bao:["Tên chủ tài khoản (TRAN MAI ANH) khác họ tên (TRAN THI MAI ANH). Kiểm lại tài khoản nhận lương."]}})'],
+  ['787-1-can-sua', 'man({tu_kiem:{tt:"can_sua",loi:["Số căn cước cho năm sinh 1999, khác ngày sinh đã điền (2001). Sửa số căn cước hoặc ngày sinh cho khớp thẻ.","Số căn cước cho giới tính Nam, khác giới tính đã điền (Nữ)."],canh_bao:["Ảnh căn cước mặt sau hơi mờ, chữ có thể khó đọc. Nên chụp lại khi máy lấy nét."]}})'],
+  ['787-2-dat', 'man({tu_kiem:{tt:"dat",loi:[],canh_bao:[]}})'],
+  ['787-3-ke-toan-duyet', 'man({la_chu:0,duyet_duoc:1,trang_thai:"Chờ duyệt",nhan:["Chờ duyệt","y"],quyen:{duyet:1,tra_lai:1},tu_kiem:{tt:"luu_y",loi:[],canh_bao:["Tên chủ tài khoản (TRAN MAI ANH) khác họ tên (TRAN THI MAI ANH). Kiểm lại tài khoản nhận lương."]}})'],
 ];
 
 async function chay() {

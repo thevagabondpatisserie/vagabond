@@ -179,7 +179,7 @@ def _chuoi():
 		la("bỏ dòng bằng thì xoá tệp của dòng đó", "bang_1" in json.loads(frappe.db.get_value(hs.DT, ma, "tep")), False)
 		la("còn đúng 4 tệp", frappe.db.count("File", {"attached_to_doctype": hs.DT, "attached_to_name": ma}), 4)
 		la("đủ 5 phần", (k["xong"], k["tong"], k["thieu"]), (5, 5, []))
-		# v786: số căn cước lệch năm sinh (nữ 2001 mà số ghi nam 1900) thì máy kiểm chặn Gửi duyệt.
+		# v787: số căn cước lệch năm sinh (nữ 2001 mà số ghi nam 1900) thì máy kiểm chặn Gửi duyệt.
 		k = hs.luu_phan(ma, "cccd", json.dumps({"so_cccd": "079001000412", "ngay_cap": "2022-05-12"}), k["ban_luu"])
 		try:
 			hs.gui(ma, k["ban_luu"])

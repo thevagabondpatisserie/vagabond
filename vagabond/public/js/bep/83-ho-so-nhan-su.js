@@ -68,7 +68,7 @@ function hsTraVe(moi, xong) {
   else if (xong) toast(xong, 3500);
 }
 
-/* v786: thẻ Máy kiểm hồ sơ (số căn cước khớp năm sinh, giới tính; trùng số; ngày cấp; chủ tài
+/* v787: thẻ Máy kiểm hồ sơ (số căn cước khớp năm sinh, giới tính; trùng số; ngày cấp; chủ tài
    khoản; ảnh tối, mờ, nhỏ). Lỗi chặn Gửi duyệt, lưu ý chỉ nhắc. Người điền và người duyệt cùng thấy. */
 function hsTuKiemHtml(tk) {
   if (!tk || tk.tt === 'chua_du') return '';

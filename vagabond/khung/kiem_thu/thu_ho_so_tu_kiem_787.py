@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v786 Máy tự kiểm hồ sơ nhân sự lúc điền và tải ảnh (anh Việt chốt 11/12/2026).
+"""v787 Máy tự kiểm hồ sơ nhân sự lúc điền và tải ảnh (anh Việt chốt 11/12/2026).
 
 Phòng Nhân sự bên ngoài không còn duyệt hồ sơ; Kế toán hoặc giám đốc duyệt. Máy kiểm trước:
 số căn cước khớp năm sinh và giới tính, trùng số với hồ sơ khác, ngày cấp, tên chủ tài khoản
@@ -12,7 +12,7 @@ from vagabond.khung.kiem_thu.nen import ca, dung, la
 from vagabond import ho_so_tu_kiem as tk
 
 
-@ca("v786 số căn cước: số thứ tư là thế kỷ và giới tính, số 5-6 là năm sinh; lệch là lỗi chặn gửi")
+@ca("v787 số căn cước: số thứ tư là thế kỷ và giới tính, số 5-6 là năm sinh; lệch là lỗi chặn gửi")
 def _so():
 	la("nam sinh 2001 khớp", tk.kiem_so_cccd("079201000412", "2001-03-14", "Nam"), ([], []))
 	la("nữ sinh 2001 khớp", tk.kiem_so_cccd("079301000412", "2001-03-14", "Nữ"), ([], []))
@@ -33,7 +33,7 @@ def _so():
 	la("có khoảng trắng vẫn đọc đúng", tk.kiem_so_cccd("0792 0100 0412", "2001-03-14", "Nam"), ([], []))
 
 
-@ca("v786 ngày cấp: trước ngày sinh là lỗi, trước 14 tuổi là lưu ý; sinh 29/02 không ném lỗi")
+@ca("v787 ngày cấp: trước ngày sinh là lỗi, trước 14 tuổi là lưu ý; sinh 29/02 không ném lỗi")
 def _ngay_cap():
 	la("bình thường", tk.kiem_ngay_cap("2022-05-12", "2001-03-14"), ([], []))
 	dung("trước ngày sinh là lỗi", tk.kiem_ngay_cap("2000-01-01", "2001-03-14")[0])
@@ -47,7 +47,7 @@ def _ngay_cap():
 	la("thiếu một ngày thì không kiểm", tk.kiem_ngay_cap("", "2001-03-14"), ([], []))
 
 
-@ca("v786 tên chủ tài khoản nhận lương khác họ tên thì lưu ý; khác dấu, hoa thường, khoảng trắng không tính")
+@ca("v787 tên chủ tài khoản nhận lương khác họ tên thì lưu ý; khác dấu, hoa thường, khoảng trắng không tính")
 def _chu_tk():
 	la("trùng tên in hoa không dấu", tk.kiem_chu_tai_khoan("PHAN GIA HUY", "Phan Gia Huy"), [])
 	la("khoảng trắng thừa", tk.kiem_chu_tai_khoan("PHAN  GIA HUY ", "Phan Gia  Huy"), [])
@@ -56,7 +56,7 @@ def _chu_tk():
 	la("chưa điền thì không báo", tk.kiem_chu_tai_khoan("", "Phan Gia Huy"), [])
 
 
-@ca("v786 ảnh căn cước: nhỏ, tối, cháy sáng, mờ là lưu ý; số đo gắn với tệp nên tải lại là đổi")
+@ca("v787 ảnh căn cước: nhỏ, tối, cháy sáng, mờ là lưu ý; số đo gắn với tệp nên tải lại là đổi")
 def _anh():
 	tot = {"ngan": 1000, "sang": 140, "net": 25}
 	la("ảnh tốt", tk.kiem_anh("cccd_1", tot), [])
@@ -66,11 +66,11 @@ def _anh():
 	dung("cháy sáng", "cháy sáng" in " ".join(tk.kiem_anh("cccd_2", dict(tot, sang=250))))
 	dung("mờ", "mờ" in " ".join(tk.kiem_anh("cccd_1", dict(tot, net=2))))
 	dung("tên mặt trước, mặt sau đúng khe", "mặt sau" in tk.kiem_anh("cccd_2", dict(tot, sang=20))[0])
-	la("không có số đo (tệp cũ trước v786) thì không báo", tk.kiem_anh("cccd_1", None), [])
+	la("không có số đo (tệp cũ trước v787) thì không báo", tk.kiem_anh("cccd_1", None), [])
 	la("ngưỡng: đúng 500 điểm không báo nhỏ", tk.kiem_anh("cccd_1", dict(tot, ngan=500)), [])
 
 
-@ca("v786 do_anh đo được ảnh thật: ảnh đen tối, ảnh phẳng mờ, ảnh có nét chữ rõ")
+@ca("v787 do_anh đo được ảnh thật: ảnh đen tối, ảnh phẳng mờ, ảnh có nét chữ rõ")
 def _do_anh():
 	try:
 		from PIL import Image, ImageDraw
@@ -93,7 +93,7 @@ def _do_anh():
 	la("thẻ hơi mềm vẫn đọc được: không báo mờ", tk.kiem_anh("cccd_1", tk.do_anh(the.filter(ImageFilter.GaussianBlur(1)))), [])
 
 
-@ca("v786 tổng hợp: lỗi chặn gửi, lưu ý không chặn, trùng số căn cước chặn, hồ sơ trống là chưa đủ")
+@ca("v787 tổng hợp: lỗi chặn gửi, lưu ý không chặn, trùng số căn cước chặn, hồ sơ trống là chưa đủ")
 def _tong():
 	hs = {"so_cccd": "079201000412", "ngay_sinh": "2001-03-14", "gioi_tinh": "Nam", "ngay_cap": "2022-05-12",
 		"chu_tai_khoan": "PHAN GIA HUY", "tep": {"cccd_1": {"ten": "a", "kiem": {"ngan": 1000, "sang": 140, "net": 25}}}}
