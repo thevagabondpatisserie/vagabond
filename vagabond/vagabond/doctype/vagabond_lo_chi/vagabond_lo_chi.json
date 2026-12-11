@@ -28,7 +28,15 @@
   "xuat_luc",
   "tep_xuat",
   "ten_tep",
-  "ghi_chu"
+  "ghi_chu",
+  "sb3",
+  "bgd_ban",
+  "bgd_boi",
+  "bgd_luc",
+  "cb3",
+  "unc_lo_tep",
+  "unc_lo_boi",
+  "unc_lo_luc"
  ],
  "fields": [
   {
@@ -183,10 +191,58 @@
    "fieldname": "ghi_chu",
    "fieldtype": "Small Text",
    "label": "Ghi chú"
+  },
+  {
+   "fieldname": "sb3",
+   "fieldtype": "Section Break",
+   "label": "Gửi Ban giám đốc, UNC cả lô"
+  },
+  {
+   "fieldname": "bgd_ban",
+   "fieldtype": "Int",
+   "label": "Đã gửi BGĐ bản",
+   "read_only": 1
+  },
+  {
+   "fieldname": "bgd_boi",
+   "fieldtype": "Link",
+   "options": "User",
+   "label": "Người gửi BGĐ",
+   "read_only": 1
+  },
+  {
+   "fieldname": "bgd_luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc gửi BGĐ",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "unc_lo_tep",
+   "fieldtype": "Link",
+   "options": "File",
+   "label": "UNC cả lô (nội bộ)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "unc_lo_boi",
+   "fieldtype": "Link",
+   "options": "User",
+   "label": "Người đính UNC cả lô",
+   "read_only": 1
+  },
+  {
+   "fieldname": "unc_lo_luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc đính UNC cả lô",
+   "read_only": 1
   }
  ],
  "links": [],
- "modified": "2026-12-10 23:00:00.000000",
+ "modified": "2026-12-11 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Lo Chi",

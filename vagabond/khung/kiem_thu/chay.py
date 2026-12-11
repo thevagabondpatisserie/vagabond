@@ -483,6 +483,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_lo_chi_780,
 	# v780 Sửa đơn ngay trong Chat tư vấn khách, giữ mã đơn (Loan Anh hỏi, anh Việt chọn 1A 10/12/2026).
 	thu_sua_don_780,
+	# v784 Lô chi MB phần 2: Gửi BGĐ, UNC cả lô, Chia sẻ UNC (anh Việt 11/12/2026).
+	thu_lo_chi_784,
 )
 
 

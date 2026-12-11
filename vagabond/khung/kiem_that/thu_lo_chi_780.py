@@ -88,3 +88,84 @@ def _ban_moi():
 	dung("từ chối bản cũ, nhận '%s'" % loi, "bản 2" in loi)
 	la("lô đã sang bản 2", frappe.db.get_value(lc.DT, lo["ma"], "ban"), 2)
 	la("chưa có lần duyệt kế toán", frappe.db.get_value(lc.DT, lo["ma"], "ke_toan_ban") or 0, 0)
+
+
+# ------------------------------------------------ v784 Gửi BGĐ, UNC cả lô, Chia sẻ UNC
+
+
+def _lo_da_duyet(ds):
+	lo = _tao_lo(ds)
+	frappe.db.set_value(lc.DT, lo["ma"], {"ke_toan_ban": lo["ban"], "trang_thai": lc.TT_KT_DUYET}, update_modified=False)
+	return lo
+
+
+@ca("v784 lô chi: Gửi BGĐ đọc nhóm nhà cung cấp thật, ghi bản đã gửi vào cột thật, khoá tin (lô, bản), bấm lần hai bị từ chối")
+def _gui_bgd_that():
+	from vagabond import kenh_zalo
+
+	hd, h, g = _cho_giam_doc(2640000)
+	hd2, h2, g2 = _cho_giam_doc(1170000)
+	lo = _lo_da_duyet([h.name, h2.name])
+	nhom = frappe.db.get_value("Supplier", hd.supplier, "supplier_group") or lc.NHOM_KHAC
+	bao = []
+	with patch.object(kenh_zalo, "co_nhom_nhan", lambda *a: True), \
+			patch.object(kenh_zalo, "bao", lambda *a, **k: (bao.append(k), ["ZL-THU"])[1]), \
+			patch.object(lc, "_vet", lambda *a, **k: None):
+		xem = lc.xem_bgd(lo["ma"])
+		la("xem trước gửi được", xem["ly_do"], "")
+		r = lc.gui_bgd(lo["ma"], lo["ban"])
+		loi = ""
+		try:
+			lc.gui_bgd(lo["ma"], lo["ban"])
+		except Exception as e:
+			loi = str(e)
+	la("một tin", len(bao), 1)
+	la("khoá tin", bao[0]["khoa"], "lo_chi_bgd:%s:%s" % (lo["ma"], lo["ban"]))
+	dung("tin mang nhóm nhà cung cấp thật '%s'" % nhom, ("- %s:" % nhom) in bao[0]["noi_dung"])
+	dung("tin mang tổng lô", lc.tien_vn(2640000 + 1170000) in bao[0]["noi_dung"])
+	la("cột bgd_ban", frappe.db.get_value(lc.DT, lo["ma"], "bgd_ban"), lo["ban"])
+	la("màn trả bản đã gửi", r["bgd_ban"], lo["ban"])
+	dung("bấm lần hai bị từ chối: '%s'" % loi, "đã gửi" in loi)
+
+
+@ca("v784 lô chi: màn lô đọc tình trạng UNC từng dòng từ cột thật; Chia sẻ UNC ghi cột dòng lô; đính UNC cả lô gắn File thật, không kéo tệp của chứng từ khác")
+def _unc_that():
+	hd, h, g = _cho_giam_doc(1980000)
+	hd2, h2, g2 = _cho_giam_doc(1210000)
+	lo = _lo_da_duyet([h.name, h2.name])
+	frappe.db.set_value(lc.DT, lo["ma"], {"trang_thai": lc.TT_DA_XUAT, "xuat_ban": lo["ban"]}, update_modified=False)
+	ct = lc.chi_tiet(lo["ma"])
+	dong = {d["ho_so"]: d for d in ct["dong"]}
+	dung("mỗi dòng có tình trạng UNC", all(d.get("unc") in lc.NHAN_UNC for d in ct["dong"]))
+	co_unc = dong[h.name]["co_unc"]
+	if co_unc:
+		lc.da_chia_se(lo["ma"], h.name)
+		ten = frappe.db.get_value(lc.DT_DONG, {"parent": lo["ma"], "ho_so": h.name}, ["chia_se_luc", "chia_se_boi"], as_dict=True)
+		dung("ghi giờ mở chia sẻ", bool(ten.chia_se_luc))
+		la("ghi người", ten.chia_se_boi, frappe.session.user)
+	loi = ""
+	try:
+		lc.da_chia_se(lo["ma"], "APP-KHONG-CO")
+	except Exception as e:
+		loi = str(e)
+	dung("hồ sơ ngoài lô bị chặn", "không nằm trong lô" in loi)
+	f = frappe.get_doc({"doctype": "File", "file_name": "unc-lo-thu.pdf", "content": b"%PDF-1.4 thu", "is_private": 1})
+	f.insert(ignore_permissions=True)
+	_DA_TAO.append(("File", f.name))
+	with patch.object(lc, "_vet", lambda *a, **k: None):
+		r = lc.dinh_unc_lo(lo["ma"], frappe.as_json([f.name]))
+	la("cột UNC cả lô", frappe.db.get_value(lc.DT, lo["ma"], "unc_lo_tep"), f.name)
+	la("File gắn về lô", frappe.db.get_value("File", f.name, ["attached_to_doctype", "attached_to_name"]), (lc.DT, lo["ma"]))
+	la("màn trả tên tệp", r["unc_lo"]["ten"], "unc-lo-thu.pdf")
+	f2 = frappe.get_doc({"doctype": "File", "file_name": "unc-ho-so-thu.pdf", "content": b"%PDF-1.4 hs", "is_private": 1,
+		"attached_to_doctype": DT, "attached_to_name": h2.name})
+	f2.insert(ignore_permissions=True)
+	_DA_TAO.append(("File", f2.name))
+	loi = ""
+	with patch.object(lc, "_vet", lambda *a, **k: None):
+		try:
+			lc.dinh_unc_lo(lo["ma"], frappe.as_json([f2.name]))
+		except Exception as e:
+			loi = str(e)
+	dung("tệp của hồ sơ khác bị từ chối", "không phải tệp" in loi)
+	la("File hồ sơ giữ nguyên chỗ gắn", frappe.db.get_value("File", f2.name, "attached_to_name"), h2.name)
