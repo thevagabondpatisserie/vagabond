@@ -198,7 +198,8 @@ export const MAU = `
       <template v-else-if="S.FORM.loi && S.FORM.khoa"><b>{{ S.FORM.loi }}</b></template>
       <template v-else-if="S.FORM.loi"><b>{{ S.FORM.loi }}</b><p v-if="!S.FORM.ok">{{ t('form_van_dat','Quý khách vẫn đặt được như đơn web thường ở bên dưới.') }}</p></template>
       <template v-else><b>{{ S.FORM.tieu_de }}</b><p v-if="S.FORM.loi_dan">{{ S.FORM.loi_dan }}</p><small v-if="kho.hanForm.value">{{ t('form_han','Link dùng được tới {luc}.', {luc: kho.hanForm.value}) }}</small>
-        <p v-if="kho.formThieu.value.length" class="form-thieu" id="formThieu">{{ t('form_thieu_mon','Chưa đặt được qua trang này: {ds}. Quý khách chọn bánh khác hoặc nhắn The Vagabond để được hỗ trợ.', {ds: kho.formThieu.value.map(o => o.ten).join(', ')}) }}</p></template>
+        <div v-if="kho.formThieu.value.length" class="form-thieu" id="formThieu"><p>{{ t('form_thieu_mon','Chưa đặt được qua trang này: {ds}. Quý khách chọn bánh khác hoặc nhắn The Vagabond để được hỗ trợ.', {ds: kho.formThieu.value.slice(0, 3).map(o => o.ten).join(', ') + (kho.formThieu.value.length > 3 ? t('form_thieu_them',' và {n} món nữa', {n: kho.formThieu.value.length - 3}) : '')}) }}</p>
+          <details v-if="kho.formThieu.value.length > 3"><summary>{{ t('form_thieu_xem','Xem đủ {n} món', {n: kho.formThieu.value.length}) }}</summary><ul><li v-for="o in kho.formThieu.value" :key="o.id">{{ o.ten }}</li></ul></details></div></template>
     </div>
 
     <div class="sec"><span class="n">01</span><h2><span>{{ t('dat_banh_f257f0ff4','Giỏ bánh') }}</span></h2><i class="rule"></i></div>

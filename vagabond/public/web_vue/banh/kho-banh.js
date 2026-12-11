@@ -1326,11 +1326,19 @@ export function taoKho(moiTruong) {
   /* Hạn link hiện kiểu "16:00 10/12" (giờ máy chủ, giờ Việt Nam). */
   /* BL-15: món Sales chọn mà giỏ chưa có (không bán qua trang đặt bánh, hết mùa, ngừng bán). Chỉ báo
      khi hai danh mục đã về và món không còn chờ gắn, để không báo nhầm lúc đang tải. */
+  /* Codex #735: món của form đã vào giỏ một lần (khôi phục ngay, hay sau khi tồn, bảng mùa về) thì khách tự bỏ
+     là việc của khách, không báo "chưa đặt được". Chỉ món CHƯA từng vào giỏ mới là món trang không nhận. */
+  watch(() => S.CART.map(o => o.id), ids => {
+    const f = S.FORM;
+    if (!f || !f.ok || !Array.isArray(f.daVao)) return;
+    ids.forEach(id => { if (!f.daVao.includes(id)) f.daVao.push(id); });
+  }, {flush: 'sync'});
   const formThieu = computed(() => {
     const f = S.FORM;
     if (!f || !f.ok || !Array.isArray(f.mon) || !S.tonNapXong) return [];
     const cho = new Set(S.gioCho.banh.concat(S.gioCho.mua).map(o => o.id));
-    return f.mon.filter(o => !cho.has(o.id) && !S.CART.some(c => c.id === o.id));
+    const da = new Set(f.daVao || []);
+    return f.mon.filter(o => !cho.has(o.id) && !da.has(o.id) && !S.CART.some(c => c.id === o.id));
   });
   const hanForm = computed(() => {
     const m = /(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec((S.FORM && S.FORM.het_han) || '');
@@ -2001,7 +2009,7 @@ export function taoKho(moiTruong) {
        như đơn web thường. */
     if (!m.ok) { S.FORM = {ma, loi: lyDo(m.ly_do) || String(m.chu || ''), khoa: m.ly_do === 'form_da_gui'}; return S.FORM; }
     const an = Array.isArray(m.an) ? m.an.filter(x => ['nguoi_nhan', 'hoa_don', 'ghi_chu'].includes(x)) : [];
-    S.FORM = {ma, ok: true, tieu_de: String(m.tieu_de || ''), loi_dan: String(m.loi_dan || ''), an, het_han: String(m.het_han || '')};
+    S.FORM = {ma, ok: true, tieu_de: String(m.tieu_de || ''), loi_dan: String(m.loi_dan || ''), an, het_han: String(m.het_han || ''), daVao: []};
     const mon = (Array.isArray(m.mon) ? m.mon : []).filter(o => o && typeof o.id === 'string' && Number.isInteger(o.qty) && o.qty > 0 && o.qty <= 99);
     /* BL-15 (kiểm thử Sales 11/12): giữ danh sách món Sales chọn để báo khách món nào chưa vào giỏ. */
     S.FORM.mon = mon.map(o => ({id: o.id, qty: o.qty, ten: String(o.ten || o.id).slice(0, 140)}));

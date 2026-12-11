@@ -59,5 +59,17 @@ await ca('form chỉ có bánh trên web: không báo thiếu', async () => {
   la('một dòng', k.S.CART.length, 1);
 });
 
+await ca('Codex #735: khách tự bỏ món đã vào giỏ thì không bị báo là món chưa đặt được', async () => {
+  let k;
+  k = taoKho(moiTruong({'vagabond.form_khach.mo_form': () => MO(k)}));
+  k.S.MUA = MUA; k.S.muaDaTai = true;
+  await k.napForm(MA); k.apTonMoi({}); await nextTick();
+  la('ban đầu chỉ thiếu món không bán qua web', k.formThieu.value.map(o => o.id), ['MINI-QUAY']);
+  k.cartRemove(k.S.CART.findIndex(o => o.id === 'MUA-PAN-250')); await nextTick();
+  la('bỏ Panettone: vẫn chỉ báo món không bán qua web', k.formThieu.value.map(o => o.id), ['MINI-QUAY']);
+  k.cartRemove(0); await nextTick();
+  la('bỏ hết: vẫn chỉ báo món không bán qua web', k.formThieu.value.map(o => o.id), ['MINI-QUAY']);
+});
+
 console.log('form_mon_788: ' + dat + ' đạt, ' + hong + ' hỏng');
 if (hong) { console.log(loi.join('\n')); process.exit(1); }
