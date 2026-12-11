@@ -15,6 +15,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v787
 - Chat tư vấn khách: đơn huỷ trên Pancake tự báo Đã huỷ
 
+## v786
+- Đơn sỉ web: ngày làm của Bếp
+- Đơn sỉ web: chốt ngày giao và nhóm Đơn sỉ trên Kiểm bánh
+
 ## v785
 - Lô chi MB: gửi BGĐ, UNC cả lô và chia sẻ UNC
 - Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô
