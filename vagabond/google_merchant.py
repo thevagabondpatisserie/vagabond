@@ -106,7 +106,9 @@ def gop_mon(nhom, goc=GOC):
 				"mo_ta_gg": " ".join(str(m.get("mo_ta_gg") or "").split())[:TRAN_MO_TA_GG],
 				"duong": chuan_duong(m.get("duong")), "the": str(m.get("the") or ""), "chinh": "",
 				# v708: khoá của thẻ trên trang /in-season/<khoá>, để trang đó chỉ Google về trang này.
-				"khoa_nhom": str(m.get("khoa_nhom") or "")})
+				"khoa_nhom": str(m.get("khoa_nhom") or ""),
+				# v784: tên thẻ của món Đặc biệt tuần trên trang đặt bánh, để nút Đặt bánh mở đúng món.
+				"khoa_banh": str(m.get("khoa_banh") or "")})
 	return dien_mo_ta(chon_trang_chinh(ra))
 
 
@@ -222,6 +224,91 @@ def mon_theo_mua(d):
 	return [{"ma": m.get("ma"), "ten": m.get("ten"), "mo_ta": m.get("ruot") or "", "anh": m.get("anh"),
 		"gia": m.get("gia"), "con": HET if m.get("het") else CON, "nguon": NGUON_MUA, "khoa_nhom": khoa.get(m.get("ma"), "")}
 		for m in d.get("mon") or []]
+
+
+def duong_dat(m):
+	"""THUẦN (v784, anh Việt 11/12/2026): link nút "Đặt bánh" trên trang /mon mở thẳng
+	đúng bánh trên trang đặt bánh, không về trang chủ.
+	  - bánh theo mùa: khung chọn bánh của mùa, chọn sẵn đúng size của trang này
+	    (/in-season/<mã size>, kho-banh.js timNhomMua nhận cả mã size);
+	  - món Đặc biệt tuần: khung chọn bánh của món (/banh/<tên thẻ>, cùng luật slug thuan.js);
+	  - thiếu dữ liệu: trang đặt bánh như cũ.
+	Viết dạng /banh#/<màn> để chạy trên mọi tên miền: tên miền khách tự đổi sang đường
+	sạch lúc nạp trang (duong-sach.js doiLinkCu), tên miền khác giữ #/ như cũ."""
+	m = m or {}
+	ma = str(m.get("ma") or "").strip()
+	if m.get("nguon") == NGUON_MUA and ma:
+		return "/banh#/in-season/" + quote(ma, safe="")
+	if m.get("nguon") == NGUON_DAC_BIET and m.get("khoa_banh"):
+		from vagabond.in_san_web import slug
+
+		s = slug(m["khoa_banh"])
+		if s:
+			# Codex #726: giữ đúng cỡ của trang (?co=<mã>), trang đặt bánh chọn sẵn cỡ đó.
+			return "/banh?co=" + quote(ma, safe="") + "#/banh/" + s if ma else "/banh#/banh/" + s
+	return "/banh"
+
+
+def duong_sach(d):
+	"""THUẦN (v784): đường dạng /banh#/<màn> thành đường sạch của tên miền khách (/<màn>),
+	"/banh" thành "/". Dùng cho link gửi khách qua chat, luôn ở tên miền khách."""
+	d = str(d or "")
+	m = re.match(r"^/banh(\?[^#]*)?#(/.*)$", d)
+	if m:
+		return m.group(2) + (m.group(1) or "")
+	return "/" if d in ("", "/banh") else d
+
+
+def link_dat_theo_ma(web, cakes, goc=GOC):
+	"""THUẦN (v784, anh Việt 11/12/2026): mã hàng -> link mở thẳng khung chọn bánh trên trang đặt
+	bánh, cho thẻ Gửi món trong Chat tư vấn khách (trước: link trang /mon cho Google, hoặc trang chủ).
+	  - bánh trên trang đặt bánh (cakes của in_san_web.danh_muc): /banh/<tên bánh> (slug thuan.js);
+	  - bánh theo mùa, món Đặc biệt tuần (web = mon_dua_google): theo duong_dat, thắng dòng trên.
+	Mã không có ở đâu thì không có trong kết quả; nơi gọi tự về trang chủ."""
+	from vagabond.in_san_web import slug
+
+	goc = str(goc or "").rstrip("/")
+	ra = {}
+	for c in cakes or []:
+		s = slug((c or {}).get("k"))
+		if not s:
+			continue
+		for z in c.get("sizes") or []:
+			if z.get("id"):
+				# Codex #726: mỗi cỡ một link, trang đặt bánh chọn sẵn đúng cỡ Sales gửi.
+				ra.setdefault(z["id"], goc + "/banh/" + s + "?co=" + quote(str(z["id"]), safe=""))
+	for m in web or []:
+		if (m or {}).get("ma"):
+			d = duong_sach(duong_dat(m))
+			if d != "/" or m["ma"] not in ra:
+				ra[m["ma"]] = goc + d
+	return ra
+
+
+def quy_cach(ten):
+	"""THUẦN (v784): phần quy cách ngắn của tên một size, cho chip chọn cỡ trên trang /mon.
+	"Bánh Mini Classic Panettone, 250 gr/bánh" -> "250 gr/bánh"; "Bánh X 16cm" -> "16cm"; không có thì ""."""
+	t = " ".join(str(ten or "").split())
+	if "," in t:
+		return t.rsplit(",", 1)[1].strip()[:16]
+	m = re.search(r"(\d+\s?cm)$", t, flags=re.I)
+	return m.group(1) if m else ""
+
+
+def cac_co(ds, m, goc=""):
+	"""THUẦN (v784): các size của cùng một bánh (cùng thẻ trên /in-season, hoặc cùng món Đặc biệt
+	tuần) để trang /mon có chip chọn cỡ, rẻ trước. Một size thì rỗng (không hiện chip).
+	Trả [{gia, nhan, duong, on}]."""
+	m = m or {}
+	k = "khoa_nhom" if m.get("nguon") == NGUON_MUA else "khoa_banh"
+	if not m.get(k):
+		return []
+	cung = [x for x in ds or [] if x.get("nguon") == m.get("nguon") and x.get(k) == m.get(k)]
+	if len(cung) < 2:
+		return []
+	cung.sort(key=lambda x: (x.get("gia") or 0, x.get("ma") or ""))
+	return [{"gia": chu_gia(x.get("gia") or 0), "nhan": quy_cach(x.get("ten")), "duong": duong_cua(x, goc),
+		"on": x.get("ma") == m.get("ma")} for x in cung]
 
 
 def duong_mon(ma, goc=GOC):
@@ -357,7 +444,8 @@ def cung_nhom(ds, m, goc=""):
 	for x in ds or []:
 		if x.get("nguon") != m.get("nguon") or x.get("ma") in bo or not la_trang_chinh(x):
 			continue
-		ra.append({"ten": chu_google(x["ten"]), "duong": duong_cua(x, goc), "anh": x.get("anh") or ""})
+		ra.append({"ten": chu_google(x["ten"]), "duong": duong_cua(x, goc), "anh": x.get("anh") or "",
+			"gia": chu_gia(x.get("gia") or 0)})
 		if len(ra) >= TRAN_CUNG_NHOM:
 			break
 	return ra
@@ -461,7 +549,7 @@ def _dac_biet():
 			cm = _tach_ten_size(i.item_name)[1]
 			ra.append({"ma": ma, "ten": ("%s %dcm" % (x.ten, cm)) if cm else x.ten, "mo_ta": m.get("mo_ta") or x.mo_ta or "",
 				"anh": m.get("anh") or anh, "gia": i.standard_rate, "con": con_mon,
-				"tu_luc": dot.get("mo_don") if con == DAT_TRUOC else "", "nguon": NGUON_DAC_BIET})
+				"tu_luc": dot.get("mo_don") if con == DAT_TRUOC else "", "nguon": NGUON_DAC_BIET, "khoa_banh": m["khoa"]})
 	return ra
 
 

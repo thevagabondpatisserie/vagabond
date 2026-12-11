@@ -27,7 +27,7 @@ import {VeSuKien, dongSheet as dongSheetVe} from './ve-su-kien.js';
 import {DacBietTuan} from './dac-biet-tuan.js';
 import {GoiYMua} from './goi-y-mua.js';
 import {gaTuMeta} from '../kho/thuan.js';
-import {laMienSach, manHienTai, diaChiMan, doiLinkCu, hrefMan} from './duong-sach.js';
+import {laMienSach, manHienTai, diaChiMan, doiLinkCu, hrefMan, docCo, boCo} from './duong-sach.js';
 import {nhipDoc} from './nhip-doc.js';
 
 function luuTruAnToan() {
@@ -206,7 +206,8 @@ export function khoiDong(goc = '#app') {
   const SACH = laMienSach(location.hostname);
   function man() { return manHienTai(SACH, location.pathname, location.hash); }
   function nav(h, thay) {
-    const url = diaChiMan(SACH, h, location.pathname, location.search);
+    /* v784: cỡ gửi kèm link (?co=) chỉ áp cho lần mở link, đi màn khác thì bỏ. */
+    const url = diaChiMan(SACH, h, location.pathname, boCo(location.search));
     if (thay) history.replaceState({vgb: 1}, '', url); else history.pushState({vgb: 1}, '', url);
     apDuongDan();
   }
@@ -222,6 +223,8 @@ export function khoiDong(goc = '#app') {
     if (VE_DAU_NGAY.includes(tab)) window.scrollTo(0, 0); else window.scrollTo({top: 0, behavior: 'smooth'});
   }
   S.trang = 'danh_muc';
+  /* v784: khai trước apDuongDan, vì lượt mở trang đầu gọi apDuongDan trước dòng khai phía dưới. */
+  let coDaBao = '', coDaAp = '';
   function apDuongDan() {
     kho.nhip();
     const h = man();
@@ -251,7 +254,8 @@ export function khoiDong(goc = '#app') {
       /* v675: chỉ kết luận "không còn hôm nay" SAU khi đã nạp tồn. Trước: mở thẳng link bánh thì tồn chưa
          về, bánh có sẵn hôm nay bị thêm vào giỏ thành bánh đặt trước nhận ngày mai dù trang ghi Có sẵn hôm nay. */
       if (S.tab === 'today' && S.tonDaThu && !c.sizes.some(s => S.TODAY[s.id] > 0)) S.tab = 'order';
-      if (!(S.dongDangSua >= 0 && S.cur === c)) { S.dongDangSua = -1; kho.moBanh(c); }
+      if (!(S.dongDangSua >= 0 && S.cur === c)) { S.dongDangSua = -1; kho.moBanh(c); coDaAp = ''; }
+      apCo(c);
       S.anhChon = 0;
       if (truocDo === 'gio') kho.roiGio();
       kho.dongMuaXem(); S.trang = 'banh';
@@ -458,6 +462,24 @@ export function khoiDong(goc = '#app') {
     if (!/^\/banh\//.test(man())) return;
     if (!S.cur) { apDuongDan(); return; }
     if (S.tab === 'today' && !S.cur.sizes.some(s => S.TODAY[s.id] > 0)) S.tab = 'order';
+    apCo(S.cur);
+  }
+  /* v784 (Codex #726): link mang cỡ Sales gửi (?co=<mã cỡ>) chọn sẵn đúng cỡ đó. Cỡ đã hết (sau khi
+     nạp tồn) thì giữ cỡ còn bán và báo đúng cỡ khách được gửi đã hết, để khách tự chọn. */
+  /* Codex #726 vòng 3: cỡ từ link chỉ áp MỘT lần mỗi lần mở bánh. Khách tự đổi cỡ trong lúc tồn chưa về
+     thì lượt áp lại sau khi tồn về (apDuongDanNeuBanh) không được chọn lại cỡ của link. */
+  function apCo(c) {
+    const co = docCo(location.search), s = co && c ? c.sizes.find(x => x.id === co) : null;
+    if (!s) return;
+    const dang = kho.kichThuocDangBan(c), khoa = c.k + '|' + co;
+    if (dang.some(x => x.id === co)) { if (coDaAp !== khoa) { coDaAp = khoa; kho.setSize(co); } return; }
+    coDaAp = khoa;
+    /* Trước khi nạp tồn cỡ này có thể đã được chọn: chuyển về cỡ còn bán đầu tiên. */
+    if (S.curSizeId === co && dang.length) kho.setSize(dang[0].id);
+    if (S.tonDaThu && coDaBao !== co) {
+      coDaBao = co;
+      kho.toast(t('co784_da_het', 'Cỡ {co} đã hết. Quý khách chọn cỡ khác nhé.', {co: s.cm ? s.cm + 'cm' : ''}).replace(/\s+\./, '.').replace(/\s{2,}/g, ' '));
+    }
   }
   window.addEventListener('pagehide', kho.luuGio);
   return {app, vm, kho};

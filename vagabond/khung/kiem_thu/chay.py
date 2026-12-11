@@ -356,6 +356,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_menu_muc_722,
 	# v725 SEO bánh Giáng sinh: trang /mon có mô tả thật, đường dẫn mục, bánh cùng nhóm; ItemList ở /in-season (06/12/2026).
 	thu_seo_noel_725,
+	# v784 nút Đặt bánh trên trang /mon mở thẳng đúng bánh (anh Việt 11/12/2026).
+	thu_nut_dat_mon_784,
 	thu_tang_qua_len_don_709,
 	# v750 ô tìm khách trên màn Tính tiền và nút Lưu phiếu tặng quà ở giao diện mới (Felix 08/12/2026).
 	thu_tim_khach_luu_tang_qua_750,

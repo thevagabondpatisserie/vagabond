@@ -2,7 +2,7 @@
    (web_vue/banh/duong-sach.js): bỏ "/banh#" trong mọi link, link cũ vẫn mở được.
 
    Chạy: node vagabond/khung/kiem_thu/hanh_vi/duong_sach_692.mjs */
-import {laMienSach, chuanMan, manHienTai, diaChiMan, doiLinkCu, linkChiaSe, hrefMan} from '../../../public/web_vue/banh/duong-sach.js';
+import {laMienSach, chuanMan, manHienTai, diaChiMan, doiLinkCu, linkChiaSe, hrefMan, docCo, boCo} from '../../../public/web_vue/banh/duong-sach.js';
 
 let dat = 0, hong = 0;
 const loi = [];
@@ -74,6 +74,16 @@ ca('href thẻ <a>: tên miền khách là đường sạch, nơi khác giữ #/
 ca('link chia sẻ đúng kiểu đường', () => {
   la('sạch', linkChiaSe(true, '#/uu-dai/km1', 'https://' + CHINH, '/', ''), 'https://' + CHINH + '/uu-dai/km1');
   la('cũ', linkChiaSe(false, '#/uu-dai/km1', 'https://x.s.frappe.cloud', '/banh', ''), 'https://x.s.frappe.cloud/banh#/uu-dai/km1');
+});
+
+ca('v784 cỡ gửi kèm link (?co=): đọc đúng, bỏ khi đi màn khác, giữ chuỗi hỏi khác', () => {
+  la('đọc', docCo('?co=BAWC00136'), 'BAWC00136');
+  la('đọc giữa chuỗi', docCo('?utm_source=zalo&co=X%201'), 'X 1');
+  la('không có', docCo('?utm_source=zalo'), '');
+  la('rỗng', docCo(''), '');
+  la('bỏ, giữ utm', boCo('?utm_source=zalo&co=X'), '?utm_source=zalo');
+  la('bỏ hết', boCo('?co=X'), '');
+  la('không có thì giữ nguyên', boCo('?ban=A1&k=0123456789abcdef'), '?ban=A1&k=0123456789abcdef');
 });
 
 console.log(dat + ' ca dat, ' + hong + ' ca hong');

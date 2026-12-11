@@ -166,8 +166,11 @@ def _giu_trang_mon():
 	mau = (GOC / "vagabond/www/mon.html").read_text()
 	than = mau.split("<body", 1)[1]
 	# v725 (06/12/2026) đổi luật này: thêm đúng hai mục, đường dẫn mục và bánh cùng nhóm (xem thu_seo_noel_725).
-	dung("v725: chỉ thêm đường dẫn mục và mục bánh cùng nhóm", than.count("<section") == 1 and 'class="mon-cung"' in than
-		and than.count("<nav") == 1 and 'class="mon-duong"' in than and than.count("<h2") == 1 and than.count("<p ") == 2)
+	# v784 (anh Việt 11/12/2026) đổi tiếp: đầu trang có hàng nút Đặt bàn, Khách sỉ, Thành viên (nav thứ hai),
+	# bánh nhiều size có hàng chip chọn cỡ (h2 thứ hai, chỉ hiện khi có từ hai size).
+	dung("v725, v784: đường dẫn mục, bánh cùng nhóm, nút dịch vụ đầu trang, chip chọn cỡ; không thêm đoạn chữ nào",
+		than.count("<section") == 1 and 'class="mon-cung"' in than and than.count("<nav") == 2 and 'class="mon-duong"' in than
+		and 'class="mon-dv"' in than and than.count("<h2") == 2 and 'class="mon-co"' in than and than.count("<p ") == 2)
 	dung("thân trang vẫn đủ tên, giá, tình trạng, mô tả, nút đặt", all(x in than for x in ("<h1>{{ ten }}</h1>", "{{ gia }}", "{{ tinh_trang }}", "{{ mo_ta }}", "{{ chu_nut_dat }}")))
 
 

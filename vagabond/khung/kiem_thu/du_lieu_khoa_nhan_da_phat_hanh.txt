@@ -399,6 +399,7 @@ cm_mon_nua
 cm_thu_gon
 cm_ve
 cm_yeu_cau
+co784_da_het
 ct630_banh_si
 ct630_chon_banh
 ct630_cua_hang
@@ -1202,6 +1203,7 @@ mon725_nhom_tuan
 mon725_nut_dat
 mon725_sap_mo
 mon725_trang_chu
+mon784_chon_co
 mst_sai_do_dai
 mv_chon_size
 mv_gia_tu

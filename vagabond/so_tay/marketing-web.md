@@ -1186,6 +1186,31 @@ Từ v736 (giám đốc chốt 07/12/2026). Khách thấy web như cũ.
 **Lưu ý**
 - Bánh chưa có nội dung ở thẻ Bánh thì Google chỉ thấy tiêu đề, chưa thấy mô tả.
 
+## Trang từng bánh: nút Đặt bánh mở thẳng đúng bánh
+Từ khoá: trang từng bánh, /mon, nút đặt bánh, Gửi món, Panettone, Mini, Đặc biệt tuần này, về trang chủ, chọn cỡ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Khách, Sales | Trang từng bánh /mon/<bánh>; Chat tư vấn khách | Đặt bánh trên trang của The Vagabond, [[Gửi món]] |
+| Marketing | Biên tập web, nhóm Chi tiết bánh | Lưu |
+
+Từ v784 (giám đốc báo 11/12/2026).
+
+**Trước đây**
+- Nút đặt bánh trên trang /mon và thẻ Gửi món đưa khách về trang chủ, khách phải tự tìm lại bánh.
+
+**Từ nay**
+- Thẻ [[Gửi món]]: nút "Xem và đặt trên web" mở thẳng khung chọn bánh trên trang đặt bánh.
+- Trang /mon (cho khách đến từ Google): nút đặt mở thẳng khung chọn bánh, chọn sẵn đúng cỡ.
+- Trang /mon vẽ lại theo giao diện web: có nút Đặt bàn, Khách sỉ, Thành viên; đường dẫn không gạch chân; hàng chip "Chọn cỡ"; bánh cùng mùa là thẻ ảnh có giá.
+
+**Bạn cần làm**
+1. Sales gửi thẻ bằng [[Gửi món]] như cũ.
+2. Đổi chữ "Chọn cỡ": Biên tập web, nhóm Chi tiết bánh, bấm Lưu.
+
+**Lưu ý**
+- Bánh đã hết mùa thì nút mở mục Bánh theo mùa để khách chọn bánh khác.
+
 ## Blog: viết, xem thử và đăng bài trong Biên tập web
 Từ khoá: Blog, bài viết, chủ đề, nháp, hẹn giờ, đăng bài, SEO, Google, đường link, ảnh đại diện, Hỏi đáp
 

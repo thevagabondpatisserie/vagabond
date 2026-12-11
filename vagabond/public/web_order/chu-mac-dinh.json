@@ -7849,6 +7849,11 @@
     "mac_dinh": "Đặt món này",
     "nhom": "Đặc biệt tuần này"
   },
+  "co784_da_het": {
+    "ten": "Trang chọn bánh: báo cỡ trong link gửi khách đã hết ({co} là cỡ)",
+    "mac_dinh": "Cỡ {co} đã hết. Quý khách chọn cỡ khác nhé.",
+    "nhom": "dat_banh"
+  },
   "dbt_xem_mon": {
     "ten": "Đặc biệt tuần này: Xem {ten}",
     "mac_dinh": "Xem {ten}",
@@ -9876,6 +9881,11 @@
     "ten": "Trang từng bánh: nút đặt bánh",
     "nhom": "san_pham",
     "mac_dinh": "Đặt bánh trên trang của The Vagabond"
+  },
+  "mon784_chon_co": {
+    "ten": "Trang từng bánh: tiêu đề hàng chip chọn cỡ (bánh nhiều size)",
+    "nhom": "san_pham",
+    "mac_dinh": "Chọn cỡ"
   },
   "mau_nhan": {
     "ten": "Màu bánh: tên mục",
