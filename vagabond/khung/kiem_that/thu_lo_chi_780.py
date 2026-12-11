@@ -149,15 +149,17 @@ def _unc_that():
 	except Exception as e:
 		loi = str(e)
 	dung("hồ sơ ngoài lô bị chặn", "không nằm trong lô" in loi)
-	f = frappe.get_doc({"doctype": "File", "file_name": "unc-lo-thu.pdf", "content": b"%PDF-1.4 thu", "is_private": 1})
+	# Frappe đọc thử tệp .pdf lúc lưu, nội dung giả hỏng thì nổ: dùng .txt như các ca UNC khác.
+	ten_lo = "kt784-unc-lo-%s.txt" % frappe.generate_hash(length=6)
+	f = frappe.get_doc({"doctype": "File", "file_name": ten_lo, "content": "UNC ca lo thu", "is_private": 1})
 	f.insert(ignore_permissions=True)
 	_DA_TAO.append(("File", f.name))
 	with patch.object(lc, "_vet", lambda *a, **k: None):
 		r = lc.dinh_unc_lo(lo["ma"], frappe.as_json([f.name]))
 	la("cột UNC cả lô", frappe.db.get_value(lc.DT, lo["ma"], "unc_lo_tep"), f.name)
 	la("File gắn về lô", frappe.db.get_value("File", f.name, ["attached_to_doctype", "attached_to_name"]), (lc.DT, lo["ma"]))
-	la("màn trả tên tệp", r["unc_lo"]["ten"], "unc-lo-thu.pdf")
-	f2 = frappe.get_doc({"doctype": "File", "file_name": "unc-ho-so-thu.pdf", "content": b"%PDF-1.4 hs", "is_private": 1,
+	la("màn trả tên tệp", r["unc_lo"]["ten"], ten_lo)
+	f2 = frappe.get_doc({"doctype": "File", "file_name": "kt784-unc-hs-%s.txt" % frappe.generate_hash(length=6), "content": "UNC ho so thu", "is_private": 1,
 		"attached_to_doctype": DT, "attached_to_name": h2.name})
 	f2.insert(ignore_permissions=True)
 	_DA_TAO.append(("File", f2.name))
