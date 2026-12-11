@@ -530,14 +530,14 @@ Nút [[Chấm công]] lớn ở đầu phân hệ Nhân sự.
 - Quên chấm thì bấm [[Bổ sung công]].
 - Tài khoản chưa nối hồ sơ nhân viên vẫn thấy nút [[Vào ca]] nhưng nút mờ, có câu nhờ Phòng Nhân sự nối hồ sơ.
 
-## Câu cho hôm nay và Thở 3 nhịp trên màn Chấm công
-Từ khoá: câu cho hôm nay, câu khác, ngạn ngữ, danh ngôn, thở 3 nhịp, chánh niệm, lời chào, chấm công
+## Pháp ngữ hôm nay và Thở 3 nhịp trên màn Chấm công
+Từ khoá: pháp ngữ hôm nay, câu cho hôm nay, câu khác, ngạn ngữ, danh ngôn, thở 3 nhịp, chánh niệm, lời chào, chấm công
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Mọi nhân viên | Chấm công (/cham-cong) | [[Câu khác]], [[Thở 3 nhịp trước khi vào ca]], [[Xong]] |
 
-Đầu thẻ chấm công có lời chào theo buổi và tên, ví dụ "Chào buổi sáng, Ngọc". Ngay dưới nút tròn là thẻ Câu cho hôm nay: một câu về lao động, chánh niệm hoặc ý nghĩa sống, trích từ sách kinh điển phương Đông và phương Tây (Đạo Đức Kinh, Luận ngữ, Kinh Pháp Cú, Aristotle, Plato, Marcus Aurelius, Machiavelli...) và tục ngữ Việt Nam, ghi rõ tác giả, tác phẩm, chương. Dòng "Ý cho ca hôm nay" nói câu đó áp vào việc ở tiệm thế nào.
+Đầu thẻ chấm công có lời chào theo buổi và tên, ví dụ "Chào buổi sáng, Ngọc". Ngay dưới nút tròn là thẻ Pháp ngữ hôm nay: một câu về lao động, chánh niệm hoặc ý nghĩa sống, trích từ sách kinh điển phương Đông và phương Tây (Đạo Đức Kinh, Luận ngữ, Kinh Pháp Cú, Aristotle, Plato, Marcus Aurelius, Machiavelli...) và tục ngữ Việt Nam, ghi rõ tác giả, tác phẩm, chương. Dòng "Ý cho ca hôm nay" nói câu đó áp vào việc ở tiệm thế nào.
 
 **Các bước**
 1. Mở Chấm công. Mỗi lần mở là một câu khác; muốn đổi ngay thì bấm [[Câu khác]].

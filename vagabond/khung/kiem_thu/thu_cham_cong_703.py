@@ -345,4 +345,4 @@ def _cau_hom_nay_787():
 	la("node xanh", (r.returncode, r.stderr[-600:], r.stdout[-1500:] if r.returncode else ""), (0, "", ""))
 	import re
 	so = re.search(r"(\d+) ca dat, 0 ca hong", r.stdout)
-	dung("đủ số ca", so and int(so.group(1)) >= 11)
+	dung("đủ số ca", so and int(so.group(1)) >= 13)

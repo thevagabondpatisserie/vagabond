@@ -178,6 +178,7 @@ function viTri(m, chon) { var s = m.khung.innerHTML || ''; return s.indexOf(chon
     dung('đúng câu đang hiện', chu(the).indexOf(q0.c) >= 0 && chu(the).indexOf(q0.tg) >= 0 && chu(the).indexOf('Ý cho ca hôm nay: ' + q0.y) >= 0);
     dung('nút Câu khác cao 44', /min-height:44px/.test(q(m, '[data-cccaukhac]').getAttribute('style')));
     dung('có Thở 3 nhịp', !!q(m, '[data-cctho]'));
+    dung('nhãn Pháp ngữ hôm nay', chu(the).indexOf('PHÁP NGỮ HÔM NAY') >= 0);
     dung('thẻ câu ngay sau nút chấm', viTri(m, 'data-cccham') < viTri(m, 'data-ccthecau') && viTri(m, 'data-ccthecau') < viTri(m, 'data-ccdk'));
   });
 
@@ -283,6 +284,32 @@ function viTri(m, chon) { var s = m.khung.innerHTML || ''; return s.indexOf(chon
     await tick();
     dung('Escape đóng hộp', !m.tai.getElementById('ccThoHop'));
     dung('dừng đồng hồ', dung2.indexOf(7) >= 0);
+  });
+
+  await ca('anh Việt 11/12: câu dưới nút khi phải chụp ảnh là "Chụp ảnh để chấm công vào ca" (ra ca khi nút là Ra ca)', async function () {
+    var m = moMan(kqVao({ chup_anh: 1, anh_dang_ky: 'Đã duyệt' }));
+    await m.g.scrCc(); await tick();
+    dung('vào ca', chu(m.khung).indexOf('Chụp ảnh để chấm công vào ca.') >= 0);
+    dung('không còn câu cũ', chu(m.khung).indexOf('chụp một ảnh là xong') < 0);
+    var m2 = moMan(kqVao({ chup_anh: 1, anh_dang_ky: 'Đã duyệt', nut: { viec: 'ra', chu: 'Ra ca' } }));
+    await m2.g.scrCc(); await tick();
+    dung('ra ca', chu(m2.khung).indexOf('Chụp ảnh để chấm công ra ca.') >= 0);
+  });
+
+  await ca('anh Việt chọn kiểu C 11/12: nút có biểu tượng SVG (vào: mũi tên đi vào, ra: mũi tên đi ra), chữ in hoa, không emoji', async function () {
+    var m = moMan(kqVao({}));
+    await m.g.scrCc(); await tick();
+    var nut = m.khung.querySelector('[data-cccham]');
+    var t = nut.innerHTML;
+    dung('có hình', /data-cchinhnut="1"/.test(t));
+    dung('vào: mũi tên đi vào', t.indexOf('M15 12H3') >= 0 && t.indexOf('M21 12H9') < 0);
+    dung('chữ in hoa', /text-transform:uppercase/.test(t));
+    dung('không emoji', !/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u.test(t));
+    dung('nền xanh có viền trắng', /linear-gradient\(160deg,#22c55e,#15803d\);box-shadow:0 0 0 6px #fff/.test(nut.getAttribute('style') || ''));
+    var m2 = moMan(kqVao({ nut: { viec: 'ra', chu: 'Ra ca' } }));
+    await m2.g.scrCc(); await tick();
+    var t2 = m2.khung.querySelector('[data-cccham]').innerHTML;
+    dung('ra: mũi tên đi ra', t2.indexOf('M21 12H9') >= 0 && t2.indexOf('M15 12H3') < 0);
   });
 
   console.log('\n  v787 Câu cho hôm nay: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');

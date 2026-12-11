@@ -13,7 +13,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 
 ## v787
-- Câu cho hôm nay và Thở 3 nhịp trên màn Chấm công
+- Pháp ngữ hôm nay và Thở 3 nhịp trên màn Chấm công
 
 ## v786
 - Đơn sỉ web: ngày làm của Bếp

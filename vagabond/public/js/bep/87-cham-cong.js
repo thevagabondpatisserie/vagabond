@@ -122,7 +122,7 @@ function ccChupAnh(cam, canh) {
 
 /* ---------- màn Chấm công ---------- */
 async function scrCc() {
-  /* v787: mở lại màn thì đổi Câu cho hôm nay; vẽ lại ngay sau lượt chấm (dưới 2 phút) thì giữ câu đang đọc. */
+  /* v787: mở lại màn thì đổi Pháp ngữ hôm nay; vẽ lại ngay sau lượt chấm (dưới 2 phút) thì giữ câu đang đọc. */
   if (Date.now() - ccCauLuc > 120000) ccCauI = -1;
   frame('Chấm công', ccCho('Đang đọc ca hôm nay...'));
   try { ccKq = await api('vagabond.cham_cong.cua_toi', { tb: ccMaTb() }); }
@@ -169,6 +169,21 @@ function ccVeDongY() {
   });
 }
 
+/* THUẦN. v787 (anh Việt 11/12/2026, kiểu B): nền và vầng của nút tròn chấm công. Vào ca xanh lá, Ra ca cam,
+   còn việc của ca thì xám phẳng. Chữ trắng trên phần đậm của nền (tâm sáng lệch lên góc trái, giữa nút đã đậm). */
+function ccNenNut(conViec, ra) {
+  /* v787: kiểu C anh Việt chọn 11/12: nền chuyển màu, viền trắng, vòng mờ ngoài. */
+  if (conViec) return '#d0d5dd;box-shadow:none';
+  return ra ? 'linear-gradient(160deg,#f97316,#c2410c);box-shadow:0 0 0 6px #fff,0 0 0 9px rgba(194,65,12,.25),0 14px 30px rgba(194,65,12,.30)'
+    : 'linear-gradient(160deg,#22c55e,#15803d);box-shadow:0 0 0 6px #fff,0 0 0 9px rgba(21,128,61,.25),0 14px 30px rgba(21,128,61,.30)';
+}
+
+/* Biểu tượng cửa: Vào ca mũi tên đi vào, Ra ca mũi tên đi ra. Vẽ SVG thẳng, không emoji (máy quét emoji của UI-B làm lệch). */
+function ccHinhNut(ra) {
+  return '<svg data-cchinhnut="1" viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin-bottom:6px">' +
+    (ra ? '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'
+      : '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/>') + '</svg>';
+}
 function ccVe() {
   var kq = ccKq || {};
   if (!+kq.co_ho_so) {
@@ -192,7 +207,6 @@ function ccVe() {
   var ca = kq.ca, nut = kq.nut || {}, ra = nut.viec === 'ra';
   /* v752: còn việc của ca chặn Ra ca thì nút xám, ghi số việc còn lại; thẻ việc ngay dưới. */
   var conViec = ccConViec(kq);
-  var mau = conViec ? '#d0d5dd' : (ra ? '#c2410c' : '#15803d');
   var dk = (kq.dk || []).map(function (x) {
     return ccChip((x.ok === 1 ? '✓ ' : (x.ok === 0 ? '✕ ' : '')) + x.chu, x.ok === 1 ? 'g' : (x.ok === 0 ? 'r' : 'x'));
   }).join('');
@@ -203,14 +217,16 @@ function ccVe() {
     '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h(ca ? (ca.ten_ngay + (ca.diem ? ' · ' + ca.diem : '')) : 'Chưa có ca trong lịch lúc này') + '</div>' +
     '<div style="font-size:18px;font-weight:700;color:var(--ui-ink,#101828);margin-top:2px">' + h(ca ? ca.ten_ca + ' ' + ca.gio : 'Chấm lúc này là Ca phát sinh, chờ quản lý duyệt') + '</div>' +
     (ra && ca && ca.vao ? '<div style="margin-top:8px">' + ccChip('Đã vào ca ' + ca.vao, 'g') + '</div>' : '') +
-    '<button type="button" data-cccham="1" aria-label="' + h(nut.chu + (conViec ? ', còn ' + conViec + ' việc của ca' : '')) + '"' + (conViec ? ' aria-disabled="true"' : '') + ' style="margin:16px auto 12px;width:188px;height:188px;border-radius:50%;border:0;background:' + mau +
-    ';color:' + (conViec ? '#344054' : '#fff') + ';display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:' + (conViec ? 'none' : '0 8px 24px rgba(16,24,40,.18)') + ';cursor:pointer">' +
-    '<span style="font-size:26px;font-weight:700">' + h(nut.chu || 'Vào ca') + '</span><span style="font-size:15px;margin-top:4px">' + h(conViec ? 'Còn ' + conViec + ' việc' : String(kq.bay_gio || '').slice(11, 16)) + '</span></button>' +
+    '<button type="button" data-cccham="1" aria-label="' + h(nut.chu + (conViec ? ', còn ' + conViec + ' việc của ca' : '')) + '"' + (conViec ? ' aria-disabled="true"' : '') + ' style="margin:20px auto 16px;width:196px;height:196px;border-radius:50%;border:0;background:' + ccNenNut(conViec, ra) +
+    ';color:' + (conViec ? '#344054' : '#fff') + ';display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer">' +
+    ccHinhNut(ra) +
+    '<span style="font-size:24px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">' + h(nut.chu || 'Vào ca') + '</span>' +
+    '<span style="margin-top:4px;font-size:15px;font-weight:600;opacity:.9">' + h(conViec ? 'Còn ' + conViec + ' việc' : String(kq.bay_gio || '').slice(11, 16)) + '</span></button>' +
     '<div style="display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;justify-content:center">' + dk + '</div>' +
     (kq.chan ? '<div style="font-size:14px;color:#b42318;margin-top:10px;line-height:1.5">' + h(kq.chan) + '</div>' :
       conViec ? '<div style="font-size:14px;color:#b42318;margin-top:10px;line-height:1.5">Xong hết việc của ca mới Ra ca được. Còn ' + conViec + ' việc ở ngay dưới.</div>' :
       (cach.length ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:10px;line-height:1.5">' + h(cach[0]) + '</div>' :
-        '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:10px">' + (+kq.chup_anh ? 'Bấm nút, chụp một ảnh là xong.' : 'Bấm nút là xong.') + '</div>')) + '</div>';
+        '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:10px">' + (+kq.chup_anh ? (ra ? 'Chụp ảnh để chấm công ra ca.' : 'Chụp ảnh để chấm công vào ca.') : 'Bấm nút là xong.') + '</div>')) + '</div>';
   var anhDk = '';
   if (+kq.chup_anh && kq.anh_dang_ky !== 'Đã duyệt' && kq.anh_dang_ky !== 'Chờ duyệt') {
     anhDk = '<div class="card" style="padding:12px 16px;display:flex;flex-direction:row;align-items:center;gap:12px"><div style="flex:1;min-width:0">' +
@@ -231,7 +247,7 @@ function ccVe() {
         '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">' + h(r.ten_ngay + ' · ' + r.ten_ca) + '</div>' +
         '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h((r.vao ? 'Vào ' + r.vao : 'Chưa chấm vào') + ' · ' + (r.ra ? 'Ra ' + r.ra : 'Chưa chấm ra')) + '</div></div>' + ccChip(r.chu, r.mau) + '</div>';
     }).join('') : '<div style="font-size:14px;color:var(--ui-text-2,#475467);padding:10px 0 14px">Chưa có ca nào trong 7 ngày qua.</div>') + '</div>';
-  /* v787: Câu cho hôm nay ngay dưới nút chấm; khi nút là Ra ca thì thẻ việc của ca đứng trước (việc chặn Ra ca). */
+  /* v787: Pháp ngữ hôm nay ngay dưới nút chấm; khi nút là Ra ca thì thẻ việc của ca đứng trước (việc chặn Ra ca). */
   var cau = ccTheCau(ccCauI >= 0 ? ccCauI : ccCauMoi(), !ra);
   ccCauLuc = Date.now();
   var k = frame('Chấm công', dau + (ra ? ccTheViec(kq.viec) + cau : cau + ccTheViec(kq.viec)) + anhDk + ds + '<div style="height:20px"></div>', {
@@ -783,7 +799,7 @@ async function ycBam(e) {
   }
 }
 
-/* ==================== v787 Câu cho hôm nay, lời chào, Thở 3 nhịp (anh Việt 11/12/2026) ====================
+/* ==================== v787 Pháp ngữ hôm nay (lúc đầu tên Câu cho hôm nay), lời chào, Thở 3 nhịp (anh Việt 11/12/2026) ====================
 
 Anh Việt: "dưới ô Vào ca có thêm shuffle những ngạn ngữ về giá trị của lao động, giá trị của chánh
 niệm trong đời sống, ý nghĩa của cuộc sống thông qua các tác phẩm kinh điển của phương Đông lẫn
@@ -862,7 +878,7 @@ function ccTheCau(i, coTho) {
   var q = CC_CAU[i] || CC_CAU[0];
   return '<div class="card" data-ccthecau="1" style="padding:16px 18px;background:linear-gradient(135deg,#f0fcff,#eafbf4)">' +
     '<div style="display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px">' +
-    '<div style="font-size:13px;font-weight:700;letter-spacing:.04em;color:#0A7186">CÂU CHO HÔM NAY</div>' +
+    '<div style="font-size:13px;font-weight:700;letter-spacing:.04em;color:#0A7186">PHÁP NGỮ HÔM NAY</div>' +
     '<button type="button" class="btn gh" data-cccaukhac="1" style="margin:0;width:auto;min-height:44px;padding:0 14px;font-size:14px">Câu khác</button></div>' +
     '<div data-cccau="' + i + '" style="font-size:19px;line-height:1.45;font-weight:600;color:#121619;margin-top:6px">“' + h(q.c) + '”</div>' +
     '<div style="font-size:14px;color:#3b434a;margin-top:10px">' + h(q.tg + (q.tp ? ', ' + q.tp : '')) + '</div>' +
