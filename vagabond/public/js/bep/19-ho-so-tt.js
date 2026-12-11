@@ -96,7 +96,8 @@ function hsVeDanhSach(kq) {
 
   if (Q.fin) html += '<button class="btn gh" id="hsCapQuy">🏦 Ghi nhận tiền mặt đã cấp quỹ</button>';
   /* v780: Lô chi MB, máy kiểm và xuất tệp chuyển tiền theo lô. */
-  if (Q.fin || Q.gd) html += '<button class="btn gh" id="hsLoChi" style="min-height:44px">🧺 Lô chi MB: kiểm và xuất tệp lô</button>';
+  /* v784: Thu mua vào lô để Chia sẻ UNC cho nhà cung cấp không có email (anh Việt chọn A 11/12/2026). */
+  if (Q.fin || Q.gd || Q.lap) html += '<button class="btn gh" id="hsLoChi" style="min-height:44px">🧺 Lô chi MB: kiểm, xuất tệp, gửi UNC</button>';
 
   html += '<div class="card" style="padding:10px 12px">' + kmHangChip(
     [[30, '30 ngày'], [90, '90 ngày'], [180, '6 tháng'], [365, '1 năm']].map(function (x) {
@@ -4146,7 +4147,7 @@ function hsChonHdSau(hs, uv) {
    chuyển, máy dò sao kê; kế toán bấm Ghi nhận các dòng đã khớp. Máy chủ:
    vagabond/lo_chi.py. Tiền tố lc = lô chi. */
 
-var LC = { ngay: 30, tt: '', nhom: '', kq: '', sau: '', chon: {}, uvTt: '', uvTim: '' };
+var LC = { ngay: 30, tt: '', nhom: '', kq: '', sau: '', unc: '', chon: {}, uvTt: '', uvTim: '' };
 var LC_MAU = {
   'Dat': ['#ecfdf5', '#a7f3d0', '#047857', '✓'],
   'Can xem': ['#fffbeb', '#fde68a', '#92400e', '!'],
@@ -4156,6 +4157,12 @@ var LC_MAU = {
 var LC_MAU_SAU = {
   chua: ['#f3f4f6', '#e5e7eb', '#4b5563'], khop: ['#ecfdf5', '#a7f3d0', '#047857'],
   cho_gd: ['#fffbeb', '#fde68a', '#92400e'], lech: ['#fef2f2', '#fecaca', '#b3261e'], ghi: ['#ecfdf5', '#a7f3d0', '#047857']
+};
+/* v784: tình trạng gửi UNC từng lệnh (khoá do lo_chi.trang_thai_unc trả). */
+var LC_UNC = {
+  gui: ['Đã gửi email', ['#ecfdf5', '#a7f3d0', '#047857']], cho: ['Chờ gửi email', ['#fffbeb', '#fde68a', '#92400e']],
+  loi: ['Chưa gửi được email', ['#fef2f2', '#fecaca', '#b3261e']], dang: ['Thư đang chờ gửi', ['#fffbeb', '#fde68a', '#92400e']], chia_se: ['Đã mở chia sẻ', ['#ecfdf5', '#a7f3d0', '#047857']],
+  khong_email: ['Không có email', ['#f3f4f6', '#e5e7eb', '#374151']], chua_unc: ['Chưa có UNC', ['#fef2f2', '#fecaca', '#b3261e']]
 };
 var LC_MAU_TT = {
   'Nhap': ['#fffbeb', '#fde68a', '#92400e'], 'Ke toan duyet': ['#eff6ff', '#bfdbfe', '#1e40af'],
@@ -4173,9 +4180,15 @@ function lcChip(chu, m) {
 function lcDem(dong, k) { return (dong || []).filter(function (d) { return d.ket_qua === k; }).length; }
 
 /* THUẦN: các dòng đang hiện theo hai hàng chip của màn lô. */
-function lcLocDong(dong, kq, sau) {
-  return (dong || []).filter(function (d) { return (!kq || d.ket_qua === kq) && (!sau || d.sau_chi === sau); });
+function lcLocDong(dong, kq, sau, unc) {
+  return (dong || []).filter(function (d) { return (!kq || d.ket_qua === kq) && (!sau || d.sau_chi === sau) && (!unc || d.unc === unc); });
 }
+
+/* THUẦN: lô đã xuất tệp hay đã xong thì hiện phần gửi UNC. */
+function lcSauChi(lo) { return lo.trang_thai === 'Da xuat' || lo.trang_thai === 'Xong'; }
+
+/* THUẦN: dòng này có được bấm Chia sẻ UNC không (có UNC, nhà không có email). */
+function lcChiaSeDuoc(d, Q) { return !!(d.co_unc && (d.unc === 'khong_email' || d.unc === 'chia_se' || d.unc === 'loi') && Q && (Q.lap || Q.fin)); }
 
 async function scrLoChi() {
   frame('Lô chi MB', '<div class="emp"><div class="e1">⏳</div><div>Đang tải các lô chi...</div></div>');
@@ -4329,7 +4342,8 @@ function lcVeLo(lo) {
     '<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:5px">' + lcChip(lo.nhan_tt, LC_MAU_TT[lo.trang_thai]) +
     lcChip(ktDung ? 'Kế toán đã duyệt bản ' + lo.ban : 'Kế toán chưa duyệt', ktDung ? LC_MAU['Dat'] : LC_MAU['Can xem']) +
     lcChip(gdDung ? 'Giám đốc đã duyệt bản ' + lo.ban : 'Giám đốc chưa duyệt', gdDung ? LC_MAU['Dat'] : LC_MAU['Can xem']) +
-    (xuatDung ? lcChip('Đã xuất tệp bản ' + lo.ban, LC_MAU['Dat']) : '') + '</div></div>';
+    (xuatDung ? lcChip('Đã xuất tệp bản ' + lo.ban, LC_MAU['Dat']) : '') +
+    (ktDung && song ? lcChip(lo.bgd_ban === lo.ban ? 'Đã gửi BGĐ bản ' + lo.ban : 'Chưa gửi BGĐ', lo.bgd_ban === lo.ban ? LC_MAU['Dat'] : LC_MAU['Can xem']) : '') + '</div></div>';
   /* Quy tắc 17 (Codex #721): khối chỉ đọc tối đa hai dòng; danh sách lý do thu
      về một dòng đếm, bấm mới mở, đặt dưới danh sách lệnh. */
   if (lo.tep_cu) html += '<button type="button" class="card" data-lctepcu="1" style="display:block;width:100%;text-align:left;font:inherit;padding:10px 13px;background:#fef2f2;border:1.5px solid #fecaca;font-size:13.5px;color:#991b1b;line-height:1.5;min-height:44px;cursor:pointer"><b>Tệp bản ' + lo.xuat_ban + ' đã xuất không còn đúng.</b> Bấm xem cách xử lý.</button>';
@@ -4343,9 +4357,16 @@ function lcVeLo(lo) {
   });
   if (!KQ.some(function (x) { return x.k === LC.kq; })) LC.kq = '';
   if (!SAU.some(function (x) { return x.k === LC.sau; })) LC.sau = '';
+  var sauChi = lcSauChi(lo);
+  var UNC = [{ k: '', nhan: 'Mọi UNC', loc: function () { return true; } }];
+  ['gui', 'dang', 'cho', 'loi', 'khong_email', 'chia_se', 'chua_unc'].forEach(function (k) {
+    UNC.push({ k: k, nhan: LC_UNC[k][0], loc: function (d) { return d.unc === k; } });
+  });
+  if (!sauChi || !UNC.some(function (x) { return x.k === LC.unc; })) LC.unc = '';
   html += '<div class="card" style="padding:10px 12px">' + locHang(KQ, LC.kq, 'data-lckq', dong) +
-    '<div style="height:8px"></div>' + locHang(SAU, LC.sau, 'data-lcsau', lcLocDong(dong, LC.kq, '')) + '</div>';
-  var loc = lcLocDong(dong, LC.kq, LC.sau);
+    '<div style="height:8px"></div>' + locHang(SAU, LC.sau, 'data-lcsau', lcLocDong(dong, LC.kq, '')) +
+    (sauChi ? '<div style="height:8px"></div>' + locHang(UNC, LC.unc, 'data-lcunc', lcLocDong(dong, LC.kq, LC.sau)) : '') + '</div>';
+  var loc = lcLocDong(dong, LC.kq, LC.sau, LC.unc);
   html += '<div class="sec">Từng lệnh · bấm để xem lý do</div><div class="card">';
   if (!loc.length) html += '<div class="emp" style="padding:24px"><div class="e1">🧺</div><div>Không có lệnh theo bộ lọc này. Bấm Mọi kết quả để xem lại.</div></div>';
   loc.forEach(function (d) {
@@ -4355,13 +4376,25 @@ function lcVeLo(lo) {
       '<div class="ht"><div class="h1">' + h(d.ten_ncc || d.ten_nhan) + '</div>' +
       '<div class="h2">' + h(d.ho_so) + ' · ' + money(d.so_tien) + ' đ · TK ···' + h(d.stk4) + '</div>' +
       '<div style="margin-top:5px;display:flex;flex-wrap:wrap;gap:5px">' + lcChip(d.chap_nhan ? 'Cần xem, đã chấp nhận' : d.nhan_kq, d.nhan_kq === 'Tiền đã đi' ? LC_MAU['Dat'] : m) +
-      lcChip(d.nhan_sau_chi, LC_MAU_SAU[d.sau_chi]) + '</div></div><div class="ha">›</div></div>';
+      lcChip(d.nhan_sau_chi, LC_MAU_SAU[d.sau_chi]) +
+      (sauChi && d.unc ? lcChip(d.nhan_unc || LC_UNC[d.unc][0], LC_UNC[d.unc][1]) : '') + '</div></div><div class="ha">›</div></div>';
   });
   html += '</div>';
   var lyN = (lo.chua_duyet || []).length;
   if (song && lyN) html += '<button type="button" class="card" data-lcly="1" style="display:block;width:100%;text-align:left;font:inherit;padding:10px 13px;font-size:13.5px;color:#92400e;background:#fffbeb;min-height:44px;cursor:pointer;line-height:1.5"><b>Chưa duyệt được bản ' + lo.ban + ':</b> ' + lyN + ' lệnh cần xử lý. Bấm xem.</button>';
   html += '<div class="card" style="padding:10px 13px;background:#f9fafb;font-size:13px;color:#4b5563;line-height:1.5">' + lcChip('Chưa kiểm', LC_MAU['Chua kiem']) + ' Số dư khả dụng: xem trên MB Biz trước khi duyệt OTP.</div>';
   if (lo.mot_lenh) html += '<div class="card" style="padding:10px 13px;background:#fffbeb;font-size:13px;color:#92400e;line-height:1.5">' + h(lo.mot_lenh) + '</div>';
+  /* v784: UNC cả lô chỉ lưu nội bộ (quyết định 3): có số tiền của mọi nhà khác. */
+  if (sauChi && (Q.fin || Q.gd)) {
+    var ul = lo.unc_lo || {};
+    html += '<div class="card" style="padding:12px 14px;background:#f0fdfa;border:1.5px solid #99f6e4">' +
+      '<div style="font-size:13px;color:#0f766e;font-weight:800">UNC CẢ LÔ · LƯU NỘI BỘ</div>' +
+      (ul.ten ? '<a href="' + h(ul.url) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:10px;margin-top:8px;min-height:44px;color:inherit;text-decoration:none">' +
+        '<span style="font-size:24px">📄</span><span style="font-size:14px;line-height:1.45"><b>' + h(ul.ten) + '</b><br><span style="color:#4b5563">Đính ' + h(String(ul.luc).slice(11, 16)) + ' · bấm để mở</span></span></a>'
+        : '<div style="font-size:13.5px;color:#4b5563;margin-top:6px">Chưa đính. Tải bảng kê UNC cả lô từ MB Biz rồi đính ở đây.</div>') +
+      '<div style="font-size:13px;color:#92400e;margin-top:6px">Không gửi tệp này cho nhà cung cấp.</div>' +
+      (Q.fin ? '<button class="btn gh" id="lcUncLo" style="min-height:44px;margin:8px 0 0">' + (ul.ten ? 'Đính lại UNC cả lô' : 'Đính UNC cả lô') + '</button>' : '') + '</div>';
+  }
   var nut = [];
   if (song && Q.fin) {
     nut.push('<button class="btn gh" id="lcKiem" style="flex:1;margin:0;min-height:44px">Kiểm lại</button>');
@@ -4370,6 +4403,8 @@ function lcVeLo(lo) {
     else nut.push('<button class="btn gh" id="lcXuat" style="flex:2;margin:0;min-height:44px">Tải lại tệp bản ' + lo.ban + '</button>');
   }
   var phu = '';
+  if (song && Q.fin && ktDung) phu += '<button class="btn" id="lcBgd" style="min-height:44px"' + (lo.bgd_ban === lo.ban ? ' disabled' : '') + '>' +
+    (lo.bgd_ban === lo.ban ? 'Đã gửi BGĐ bản ' + lo.ban : 'Gửi BGĐ bản ' + lo.ban) + '</button>';
   if (song && Q.gd && !gdDung) phu += '<button class="btn" id="lcGd" style="min-height:44px">Giám đốc duyệt bản ' + lo.ban + '</button>';
   if (Q.fin && dong.some(function (d) { return d.sau_chi === 'khop'; })) phu += '<button class="btn" id="lcGhi" style="min-height:44px;background:#047857;border-color:#047857">Ghi nhận các dòng đã khớp (' + dong.filter(function (d) { return d.sau_chi === 'khop'; }).length + ')</button>';
   if (song && Q.fin) phu += '<button class="btn gh" id="lcHuy" style="min-height:44px;color:#b3261e">Huỷ lô</button>';
@@ -4379,6 +4414,7 @@ function lcVeLo(lo) {
   b.addEventListener('click', function (e) {
     var t = e.target.closest('[data-lckq]'); if (t) { LC.kq = t.getAttribute('data-lckq'); return lcVeLo(lo); }
     t = e.target.closest('[data-lcsau]'); if (t) { LC.sau = t.getAttribute('data-lcsau'); return lcVeLo(lo); }
+    t = e.target.closest('[data-lcunc]'); if (t) { LC.unc = t.getAttribute('data-lcunc'); return lcVeLo(lo); }
     if (e.target.closest('[data-lcly]')) {
       var ds = lo.chua_duyet || [];
       return baoTin(ds.slice(0, 8).join('\n') + (ds.length > 8 ? '\nvà ' + (ds.length - 8) + ' lệnh nữa' : ''), 'Chưa duyệt được bản ' + lo.ban);
@@ -4391,6 +4427,17 @@ function lcVeLo(lo) {
   });
   var g = function (id, fn) { var x = document.getElementById(id); if (x) x.onclick = fn; };
   g('lcKiem', function () { lcGoi('kiem_lai', { ma: lo.ma }, 'Đã kiểm lại'); });
+  g('lcBgd', function () { go(function () { scrLoChiBgd(lo.ma); }); });
+  g('lcUncLo', async function () {
+    var fu = await huChonTep();
+    if (!fu) return;
+    if (fu.size > 12 * 1024 * 1024) return baoTin('Tệp nặng quá 12 MB nên máy không nhận. Vui lòng xuất lại bản PDF nhỏ hơn.', 'Tệp quá nặng');
+    busy(true);
+    var tu;
+    try { tu = await huUpTep(fu); } catch (e) { busy(false); return baoTin('Không tải tệp lên được: ' + ((e && e.message) || '')); }
+    busy(false);
+    lcGoi('dinh_unc_lo', { ma: lo.ma, tep: JSON.stringify([tu]) }, 'Đã đính UNC cả lô');
+  });
   g('lcKt', function () {
     hoiCo('Duyệt bản ' + lo.ban, 'Duyệt bản ' + lo.ban + ': ' + lo.so_dong + ' lệnh, ' + money(lo.tong) + ' đ. Sửa dữ liệu chi sau lúc này là sang bản mới, phải duyệt lại.', 'Duyệt bản ' + lo.ban)
       .then(function (ok) { if (ok) lcGoi('ke_toan_duyet', { ma: lo.ma, ban: lo.ban }, 'Đã duyệt bản ' + lo.ban); });
@@ -4412,7 +4459,7 @@ function lcVeLo(lo) {
 
 function lcXemDong(lo, d, sua) {
   var than = '<div style="font-size:13.5px;color:#374151;line-height:1.6"><b>' + h(d.ten_nhan) + '</b><br>TK ···' + h(d.stk4) + ' · ' + h(d.ngan_hang) +
-    '<br>' + money(d.so_tien) + ' đ<br><span style="font-size:13px;color:#6b7280">' + h(d.noi_dung) + '</span><br>Hồ sơ: ' + h(d.nhan_hs) + '<br>Sau chi: ' + h(d.nhan_sau_chi) + '</div>' +
+    '<br>' + money(d.so_tien) + ' đ<br><span style="font-size:13px;color:#6b7280">' + h(d.noi_dung) + '</span><br>Hồ sơ: ' + h(d.nhan_hs) + '<br>Sau chi: ' + h(d.nhan_sau_chi) + (lcSauChi(lo) && d.unc ? '<br>UNC: ' + h(d.nhan_unc || LC_UNC[d.unc][0]) : '') + '</div>' +
     '<div style="margin-top:10px">' + (d.ly_do.length ? d.ly_do.map(function (x) {
       return '<div style="display:flex;gap:7px;align-items:flex-start;margin-bottom:7px">' + lcChip(x.nhan, LC_MAU[x.muc]) + '<span style="font-size:13px;line-height:1.55;color:#374151">' + h(x.cau) + '</span></div>';
     }).join('') : '<div style="font-size:13px;color:#047857">Máy kiểm đạt mọi luật.</div>') +
@@ -4422,12 +4469,14 @@ function lcXemDong(lo, d, sua) {
     '<button class="btn gh" data-lcmo style="flex:1 1 40%;white-space:nowrap;margin:0;min-height:44px">Mở hồ sơ</button>';
   if (sua && d.ket_qua === 'Can xem' && !d.chap_nhan) nut += '<button class="btn" data-lccn style="flex:1 1 40%;white-space:nowrap;margin:0;min-height:44px">Chấp nhận</button>';
   if (sua) nut += '<button class="btn gh" data-lcbo style="flex:1 1 40%;white-space:nowrap;margin:0;min-height:44px;color:#b3261e">Bỏ khỏi lô</button>';
+  if (lcSauChi(lo) && lcChiaSeDuoc(d, lo.quyen)) nut += '<button class="btn" data-lccs style="flex:1 1 40%;white-space:nowrap;margin:0;min-height:44px">↗ Chia sẻ UNC</button>';
   var k = hopKhung(d.ho_so, than, '<div style="display:flex;flex-wrap:wrap;gap:8px;width:100%">' + nut + '</div>');
   k.box.style.maxWidth = '100%';
   var q = function (s) { return k.box.querySelector(s); };
   var xx = q('.x'); if (xx) xx.onclick = function () { k.dong(); };
   var x = q('[data-hkx]'); if (x) x.onclick = function () { k.dong(); };
   x = q('[data-lcmo]'); if (x) x.onclick = function () { k.dong(); go(function () { scrHoSoTTView(d.ho_so); }); };
+  x = q('[data-lccs]'); if (x) x.onclick = function () { k.dong(); lcChiaSe(lo, d); };
   x = q('[data-lccn]'); if (x) x.onclick = function () {
     k.dong();
     hoiChu('Chấp nhận ' + d.ho_so, 'Chấp nhận chỉ đúng cho bản ' + lo.ban + '. Ghi lý do (ví dụ: đã gọi nhà cung cấp xác nhận tài khoản).', '', { nhieu_dong: 1 })
@@ -4437,5 +4486,81 @@ function lcXemDong(lo, d, sua) {
     k.dong();
     hoiCo('Bỏ ' + d.ho_so, 'Bỏ hồ sơ này khỏi lô. Lô sang bản mới, phải duyệt lại.', 'Bỏ khỏi lô', true)
       .then(function (ok) { if (ok) lcGoi('bo_dong', { ma: lo.ma, ho_so: d.ho_so }, 'Đã bỏ khỏi lô'); });
+  };
+}
+
+/* v784 Gửi BGĐ: máy soạn tin tổng chi theo nhóm nhà cung cấp của bản kế toán
+   đã duyệt, gửi thẳng nhóm Zalo Ban giám đốc (anh Việt chọn A 11/12/2026).
+   Mỗi bản một lần; Chép tin để dán tay khi cần. */
+async function scrLoChiBgd(ma) {
+  frame('Gửi BGĐ', '<div class="emp"><div class="e1">⏳</div><div>Máy đang soạn tin...</div></div>');
+  var kq;
+  try { kq = await api('vagabond.lo_chi.xem_bgd', { ma: ma }); }
+  catch (e) { frame('Gửi BGĐ', '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || 'Không soạn được tin') + '</div></div>'); return; }
+  var html = '<div class="card" style="padding:12px 14px;font-size:14px;line-height:1.55;color:#374151"><b style="font-size:16px">Lô ' + h(ma) + ' · bản ' + kq.ban + '</b><div style="margin-top:6px">' +
+    lcChip(kq.bgd_ban === kq.ban ? 'Đã gửi BGĐ bản ' + kq.ban : 'Chưa gửi BGĐ', kq.bgd_ban === kq.ban ? LC_MAU['Dat'] : LC_MAU['Can xem']) + '</div></div>';
+  html += '<div class="sec">Tin máy soạn · gửi nhóm Zalo Ban giám đốc</div>';
+  html += '<div class="card" style="padding:13px 14px;font-size:14.5px;line-height:1.55;white-space:pre-wrap;background:#f8fafc;border:1.5px solid #cbd5e1">' + h(kq.tin) + '</div>';
+  html += '<div class="card" style="padding:10px 13px;font-size:13.5px;color:' + (kq.ly_do ? '#92400e' : '#4b5563') + ';line-height:1.5">' +
+    h(kq.ly_do || 'Mỗi bản gửi một lần. Sửa dữ liệu chi là lô lên bản mới, khi đó mới gửi lại.') + '</div>';
+  var f = '<div style="display:flex;gap:8px;width:100%"><button class="btn gh" id="lcChep" style="flex:1;margin:0;min-height:48px">Chép tin</button>' +
+    '<button class="btn" id="lcGuiBgd" style="flex:1.5;margin:0;min-height:48px"' + (kq.ly_do ? ' disabled' : '') + '>Gửi BGĐ bản ' + kq.ban + '</button></div>';
+  frame('Gửi BGĐ', html, { footer: f });
+  var c = document.getElementById('lcChep');
+  if (c) c.onclick = function () {
+    var xong = function () { toast('Đã chép tin, dán vào Zalo được rồi'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(kq.tin).then(xong, function () { baoTin(kq.tin, 'Chép tay tin này'); });
+    else baoTin(kq.tin, 'Chép tay tin này');
+  };
+  var g = document.getElementById('lcGuiBgd');
+  if (g) g.onclick = function () {
+    hoiCo('Gửi BGĐ bản ' + kq.ban, 'Gửi tin này vào nhóm Zalo Ban giám đốc. Mỗi bản chỉ gửi một lần.', 'Gửi')
+      .then(async function (ok) {
+        if (!ok) return;
+        busy(true);
+        try { var lo = await api('vagabond.lo_chi.gui_bgd', { ma: ma, ban: kq.ban }); busy(false); toast('Đã gửi tin vào nhóm Ban giám đốc'); go(function () { lcVeLo(lo); }, true); }
+        catch (e) { busy(false); baoTin(errMsg(e) || 'Chưa gửi được', 'Chưa gửi được'); }
+      });
+  };
+}
+
+/* v784 Chia sẻ UNC: mở bảng chia sẻ của điện thoại (iPhone, Android) với
+   đúng UNC từng lệnh của nhà cung cấp này, để Thu mua chọn Zalo của nhà đó.
+   Tải tệp TRƯỚC, nút bấm mới gọi navigator.share (Safari đòi gọi ngay trong
+   cú bấm). Máy chỉ ghi "đã mở chia sẻ", không biết tin tới nơi chưa. */
+async function lcChiaSe(lo, d) {
+  var k = hopKhung('Chia sẻ UNC', '<div style="font-size:14px;line-height:1.55;color:#374151"><b>' + h(d.ten_ncc || d.ten_nhan) + '</b> · ' + money(d.so_tien) + ' đ<br>' +
+    '<span data-lccstt>Đang tải UNC...</span></div><div data-lccstep style="margin-top:8px"></div>',
+    '<button class="btn gh" data-hkx style="flex:1;margin:0;min-height:44px">Đóng</button><button class="btn" data-lccsmo style="flex:1.5;margin:0;min-height:44px" disabled>↗ Mở bảng chia sẻ</button>');
+  k.box.style.maxWidth = '100%';
+  var q = function (s) { return k.box.querySelector(s); };
+  q('.x').onclick = function () { k.dong(); };
+  q('[data-hkx]').onclick = function () { k.dong(); };
+  var tt = q('[data-lccstt]'), tepEl = q('[data-lccstep]'), mo = q('[data-lccsmo]');
+  var ds, tep = [];
+  try { ds = (await api('vagabond.tra_tien_app.ds_unc', { name: d.ho_so })).tep || []; }
+  catch (e) { tt.textContent = errMsg(e) || 'Không tải được UNC.'; return; }
+  if (!ds.length) { tt.textContent = 'Hồ sơ chưa có UNC. Kế toán đính UNC trước.'; mo.style.display = 'none'; return; }
+  tepEl.innerHTML = ds.map(function (f) {
+    return '<a href="' + h(f.url) + '" target="_blank" rel="noopener" download data-lccstai style="display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;color:#0f766e">📄 ' + h(f.ten) + ' · tải tệp</a>';
+  }).join('');
+  var ghi = function () { return api('vagabond.lo_chi.da_chia_se', { ma: lo.ma, ho_so: d.ho_so }).catch(function () { }); };
+  tepEl.querySelectorAll('[data-lccstai]').forEach(function (a) { a.addEventListener('click', ghi); });
+  try {
+    for (var i = 0; i < ds.length; i++) {
+      var r = await fetch(ds[i].url, { credentials: 'same-origin' });
+      if (!r.ok) throw new Error('mã ' + r.status);
+      var b = await r.blob();
+      tep.push(new File([b], ds[i].ten, { type: b.type || 'application/pdf' }));
+    }
+  } catch (e2) { tep = []; }
+  var duoc = tep.length && navigator.canShare && navigator.canShare({ files: tep });
+  if (!duoc) { tt.textContent = 'Máy này không mở được bảng chia sẻ tệp. Bấm tải tệp rồi gửi qua Zalo.'; mo.style.display = 'none'; return; }
+  tt.textContent = 'Bấm Mở bảng chia sẻ rồi chọn Zalo của đúng nhà cung cấp này.';
+  mo.disabled = false;
+  mo.onclick = function () {
+    navigator.share({ files: tep, title: 'UNC ' + d.ho_so, text: 'The Vagabond gửi uỷ nhiệm chi ' + d.ho_so + ', số tiền ' + money(d.so_tien) + ' đ.' })
+      .then(function () { k.dong(); toast('Đã mở chia sẻ UNC'); return ghi().then(function () { scrLoChiXem(lo.ma); }); })
+      .catch(function (e) { if (!(e && e.name === 'AbortError')) baoTin('Không mở được bảng chia sẻ. Bấm tải tệp rồi gửi qua Zalo.'); });
   };
 }

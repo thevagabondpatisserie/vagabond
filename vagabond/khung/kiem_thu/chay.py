@@ -487,6 +487,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_sua_don_780,
 	# v783 chat khách mới nhắn (chưa xếp loại) nằm đầu danh sách Chat tư vấn khách (anh Việt 11/12/2026).
 	thu_thu_tu_chat_783,
+	# v784 Lô chi MB phần 2: Gửi BGĐ, UNC cả lô, Chia sẻ UNC (anh Việt 11/12/2026).
+	thu_lo_chi_784,
 )
 
 

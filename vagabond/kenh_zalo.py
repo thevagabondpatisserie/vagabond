@@ -78,6 +78,9 @@ TIN = {
 	# v613 (anh Việt 27/10/2026): báo từng bước duyệt phiếu chi APP.
 	"bgd_app_cho_duyet": ("Ban giám đốc", "Phiếu chi chờ giám đốc duyệt",
 		"Kế toán đã kiểm phiếu chi trả nhà cung cấp, chờ giám đốc duyệt.", "viec", "cong_no"),
+	# v784 (anh Việt duyệt 11/12/2026): nút Gửi BGĐ trên lô chi (lo_chi.gui_bgd).
+	"bgd_lo_chi": ("Ban giám đốc", "Lô chi chờ duyệt lệnh trên MB",
+		"Kế toán bấm Gửi BGĐ trên lô chi đã duyệt: tổng tiền theo nhóm nhà cung cấp, chờ giám đốc duyệt lệnh trên MB.", "viec", "cong_no"),
 	# v628 (anh Việt duyệt mẫu 02/11/2026): tin Tài chính, kiểm kê sáng (tin_tai_chinh.py).
 	"bgd_tien_cuoi_ngay": ("Ban giám đốc", "Tiền cuối ngày (23:35)",
 		"23:35 mỗi tối: số dư từng tài khoản, từng két, tiền vào ra trong ngày, khoản chi lớn nhất.", "ban_tin", "cong_no"),
