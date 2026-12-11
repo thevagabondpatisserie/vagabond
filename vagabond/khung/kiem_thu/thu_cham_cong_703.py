@@ -337,3 +337,12 @@ def _gio_ca_720():
 	for vao, ra in (("12:00", "20:30"), ("15:10", "00:30"), ("00:00", "08:00"), ("6:05", "12:30")):
 		loi, c = cc.chuan_ca({"ma": "kt", "ten": "Ca Mẫu", "vao": vao, "ra": ra})
 		la("lưu %s - %s" % (vao, ra), (loi, c["vao"], c["ra"]), ("", "%05s" % vao if len(vao) == 5 else "0" + vao, ra))
+
+
+@ca("v787 Câu cho hôm nay, lời chào theo tên, Thở 3 nhịp trên màn Chấm công chạy thật trong DOM giả (hanh_vi/cau_hom_nay_787.js)")
+def _cau_hom_nay_787():
+	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/cau_hom_nay_787.js"], cwd=GOC, capture_output=True, text=True, timeout=180)
+	la("node xanh", (r.returncode, r.stderr[-600:], r.stdout[-1500:] if r.returncode else ""), (0, "", ""))
+	import re
+	so = re.search(r"(\d+) ca dat, 0 ca hong", r.stdout)
+	dung("đủ số ca", so and int(so.group(1)) >= 16)

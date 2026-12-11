@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v787
+- Pháp ngữ hôm nay và Thở 3 nhịp trên màn Chấm công
+
 ## v786
 - Đơn sỉ web: ngày làm của Bếp
 - Đơn sỉ web: chốt ngày giao và nhóm Đơn sỉ trên Kiểm bánh

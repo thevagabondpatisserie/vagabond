@@ -122,6 +122,8 @@ function ccChupAnh(cam, canh) {
 
 /* ---------- màn Chấm công ---------- */
 async function scrCc() {
+  /* v787: mở lại màn thì đổi Pháp ngữ hôm nay; vẽ lại ngay sau lượt chấm (dưới 2 phút) thì giữ câu đang đọc. */
+  if (Date.now() - ccCauLuc > 120000) ccCauI = -1;
   frame('Chấm công', ccCho('Đang đọc ca hôm nay...'));
   try { ccKq = await api('vagabond.cham_cong.cua_toi', { tb: ccMaTb() }); }
   catch (e) { var k0 = frame('Chấm công', ccLoi(errMsg(e), 'data-ccthu="1"')); k0.onclick = function (ev) { if (ev.target.closest('[data-ccthu]')) go(scrCc, true); }; return; }
@@ -167,6 +169,21 @@ function ccVeDongY() {
   });
 }
 
+/* THUẦN. v787 (anh Việt 11/12/2026, kiểu B): nền và vầng của nút tròn chấm công. Vào ca xanh lá, Ra ca cam,
+   còn việc của ca thì xám phẳng. Chữ trắng trên phần đậm của nền (tâm sáng lệch lên góc trái, giữa nút đã đậm). */
+function ccNenNut(conViec, ra) {
+  /* v787: kiểu C anh Việt chọn 11/12: nền chuyển màu, viền trắng, vòng mờ ngoài. */
+  if (conViec) return '#d0d5dd;box-shadow:none';
+  return ra ? 'linear-gradient(160deg,#f97316,#c2410c);box-shadow:0 0 0 6px #fff,0 0 0 9px rgba(194,65,12,.25),0 14px 30px rgba(194,65,12,.30)'
+    : 'linear-gradient(160deg,#22c55e,#15803d);box-shadow:0 0 0 6px #fff,0 0 0 9px rgba(21,128,61,.25),0 14px 30px rgba(21,128,61,.30)';
+}
+
+/* Biểu tượng cửa: Vào ca mũi tên đi vào, Ra ca mũi tên đi ra. Vẽ SVG thẳng, không emoji (máy quét emoji của UI-B làm lệch). */
+function ccHinhNut(ra) {
+  return '<svg data-cchinhnut="1" viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin-bottom:6px">' +
+    (ra ? '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'
+      : '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/>') + '</svg>';
+}
 function ccVe() {
   var kq = ccKq || {};
   if (!+kq.co_ho_so) {
@@ -190,24 +207,26 @@ function ccVe() {
   var ca = kq.ca, nut = kq.nut || {}, ra = nut.viec === 'ra';
   /* v752: còn việc của ca chặn Ra ca thì nút xám, ghi số việc còn lại; thẻ việc ngay dưới. */
   var conViec = ccConViec(kq);
-  var mau = conViec ? '#d0d5dd' : (ra ? '#c2410c' : '#15803d');
   var dk = (kq.dk || []).map(function (x) {
     return ccChip((x.ok === 1 ? '✓ ' : (x.ok === 0 ? '✕ ' : '')) + x.chu, x.ok === 1 ? 'g' : (x.ok === 0 ? 'r' : 'x'));
   }).join('');
   if (kq.viec && ra && +kq.viec.chan_bat) dk += conViec ? ccChip('✕ Còn ' + conViec + ' việc của ca', 'r') : ccChip('✓ Xong ' + kq.viec.xong + '/' + kq.viec.tong + ' việc', 'g');
   var cach = (kq.dk || []).filter(function (x) { return x.ok === 0 && x.cach; }).map(function (x) { return x.cach; });
   var dau = '<div class="card" style="padding:16px;text-align:center">' +
+    '<div data-ccchao="1" style="font-size:17px;font-weight:700;color:var(--ui-ink,#101828);margin-bottom:6px">' + h(ccLoiChao(kq.bay_gio, kq.ho_ten)) + '</div>' +
     '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h(ca ? (ca.ten_ngay + (ca.diem ? ' · ' + ca.diem : '')) : 'Chưa có ca trong lịch lúc này') + '</div>' +
     '<div style="font-size:18px;font-weight:700;color:var(--ui-ink,#101828);margin-top:2px">' + h(ca ? ca.ten_ca + ' ' + ca.gio : 'Chấm lúc này là Ca phát sinh, chờ quản lý duyệt') + '</div>' +
     (ra && ca && ca.vao ? '<div style="margin-top:8px">' + ccChip('Đã vào ca ' + ca.vao, 'g') + '</div>' : '') +
-    '<button type="button" data-cccham="1" aria-label="' + h(nut.chu + (conViec ? ', còn ' + conViec + ' việc của ca' : '')) + '"' + (conViec ? ' aria-disabled="true"' : '') + ' style="margin:16px auto 12px;width:188px;height:188px;border-radius:50%;border:0;background:' + mau +
-    ';color:' + (conViec ? '#344054' : '#fff') + ';display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:' + (conViec ? 'none' : '0 8px 24px rgba(16,24,40,.18)') + ';cursor:pointer">' +
-    '<span style="font-size:26px;font-weight:700">' + h(nut.chu || 'Vào ca') + '</span><span style="font-size:15px;margin-top:4px">' + h(conViec ? 'Còn ' + conViec + ' việc' : String(kq.bay_gio || '').slice(11, 16)) + '</span></button>' +
+    '<button type="button" data-cccham="1" aria-label="' + h(nut.chu + (conViec ? ', còn ' + conViec + ' việc của ca' : '')) + '"' + (conViec ? ' aria-disabled="true"' : '') + ' style="margin:20px auto 16px;width:196px;height:196px;border-radius:50%;border:0;background:' + ccNenNut(conViec, ra) +
+    ';color:' + (conViec ? '#344054' : '#fff') + ';display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer">' +
+    ccHinhNut(ra) +
+    '<span style="font-size:24px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">' + h(nut.chu || 'Vào ca') + '</span>' +
+    '<span style="margin-top:4px;font-size:15px;font-weight:600;opacity:.9">' + h(conViec ? 'Còn ' + conViec + ' việc' : String(kq.bay_gio || '').slice(11, 16)) + '</span></button>' +
     '<div style="display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;justify-content:center">' + dk + '</div>' +
     (kq.chan ? '<div style="font-size:14px;color:#b42318;margin-top:10px;line-height:1.5">' + h(kq.chan) + '</div>' :
       conViec ? '<div style="font-size:14px;color:#b42318;margin-top:10px;line-height:1.5">Xong hết việc của ca mới Ra ca được. Còn ' + conViec + ' việc ở ngay dưới.</div>' :
       (cach.length ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:10px;line-height:1.5">' + h(cach[0]) + '</div>' :
-        '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:10px">' + (+kq.chup_anh ? 'Bấm nút, chụp một ảnh là xong.' : 'Bấm nút là xong.') + '</div>')) + '</div>';
+        '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:10px">' + (+kq.chup_anh ? (ra ? 'Chụp ảnh để chấm công ra ca.' : 'Chụp ảnh để chấm công vào ca.') : 'Bấm nút là xong.') + '</div>')) + '</div>';
   var anhDk = '';
   if (+kq.chup_anh && kq.anh_dang_ky !== 'Đã duyệt' && kq.anh_dang_ky !== 'Chờ duyệt') {
     anhDk = '<div class="card" style="padding:12px 16px;display:flex;flex-direction:row;align-items:center;gap:12px"><div style="flex:1;min-width:0">' +
@@ -228,7 +247,11 @@ function ccVe() {
         '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">' + h(r.ten_ngay + ' · ' + r.ten_ca) + '</div>' +
         '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h((r.vao ? 'Vào ' + r.vao : 'Chưa chấm vào') + ' · ' + (r.ra ? 'Ra ' + r.ra : 'Chưa chấm ra')) + '</div></div>' + ccChip(r.chu, r.mau) + '</div>';
     }).join('') : '<div style="font-size:14px;color:var(--ui-text-2,#475467);padding:10px 0 14px">Chưa có ca nào trong 7 ngày qua.</div>') + '</div>';
-  var k = frame('Chấm công', dau + ccTheViec(kq.viec) + anhDk + ds + '<div style="height:20px"></div>', {
+  /* v787: Pháp ngữ hôm nay ngay dưới nút chấm; khi nút là Ra ca thì thẻ việc của ca đứng trước (việc chặn Ra ca). */
+  /* Ra ca: bộ câu nghỉ ngơi, thiền (CC_CAU_RA). */
+  var cau = ccTheCau(ccCauI >= 0 && ccCauBo === (ra ? 'ra' : 'vao') ? ccCauI : ccCauMoi(ra), !ra, ra);
+  ccCauLuc = Date.now();
+  var k = frame('Chấm công', dau + (ra ? ccTheViec(kq.viec) + cau : cau + ccTheViec(kq.viec)) + anhDk + ds + '<div style="height:20px"></div>', {
     footer: '<div style="display:flex;flex-direction:row;gap:8px"><button type="button" class="btn gh" data-cclich="1" style="flex:1;min-height:48px">Lịch làm việc</button>' +
       '<button type="button" class="btn gh" data-ccbs="1" style="flex:1;min-height:48px">Bổ sung công</button></div>'
   });
@@ -255,6 +278,23 @@ async function ccBam(e) {
   if (e.target.closest('[data-cclich]')) { go(scrLlv); return; }
   if (e.target.closest('[data-ccdk]')) { dkS.tuan = ''; go(scrDkCa); return; }
   if (e.target.closest('[data-ccbs]')) { go(function () { return scrYc('bo_sung', null); }); return; }
+  if (e.target.closest('[data-cctho]')) { ccTho(); return; }
+  if (e.target.closest('[data-cccaukhac]')) {
+    var cuTheCau = document.querySelector('[data-ccthecau]');
+    if (!cuTheCau) return;
+    var boRa = cuTheCau.getAttribute('data-ccbo') === 'ra';
+    ccCauI = ccChonCau(ccBoCau(boRa).length, ccCauBo === (boRa ? 'ra' : 'vao') ? ccCauI : -1, Math.random());
+    ccCauBo = boRa ? 'ra' : 'vao';
+    try { localStorage.setItem(ccKhoaCau(boRa), String(ccCauI)); } catch (e2) { }
+    var tam = document.createElement('div');
+    tam.innerHTML = ccTheCau(ccCauI, !!cuTheCau.querySelector('[data-cctho]'), boRa);
+    var theMoi = tam.firstChild;
+    cuTheCau.parentNode.insertBefore(theMoi, cuTheCau);
+    cuTheCau.remove();
+    var nutKhac = document.querySelector('[data-cccaukhac]');
+    if (nutKhac) try { nutKhac.focus(); } catch (e3) { }
+    return;
+  }
   if (e.target.closest('[data-ccanhdk]')) {
     var a = await ccChupAnh();
     if (!a) return;
@@ -760,4 +800,179 @@ async function ycBam(e) {
       go(scrLlv, true);
     } catch (er) { toast(errMsg(er), 6000); }
   }
+}
+
+/* ==================== v787 Pháp ngữ hôm nay (lúc đầu tên Câu cho hôm nay), lời chào, Thở 3 nhịp (anh Việt 11/12/2026) ====================
+
+Anh Việt: "dưới ô Vào ca có thêm shuffle những ngạn ngữ về giá trị của lao động, giá trị của chánh
+niệm trong đời sống, ý nghĩa của cuộc sống thông qua các tác phẩm kinh điển của phương Đông lẫn
+phương Tây". Anh chọn làm thêm lời chào theo tên và Thở 3 nhịp. Câu chỉ lấy khi tra được tác phẩm
+và chương; lời Việt là bản dịch ý của app từ nguyên tác đã hết bản quyền. Mỗi câu kèm một dòng
+"Ý cho ca hôm nay" nói gọn câu đó áp vào việc ở tiệm. Không ghi gì lên máy chủ. */
+var CC_CAU = [
+  { c: 'Lao động chẳng có gì đáng hổ thẹn; biếng nhác mới là điều đáng hổ thẹn.', tg: 'Hesiod', tp: 'Công việc và ngày, câu 311', y: 'Việc nào ở tiệm cũng đáng làm cho tử tế, từ rửa khay tới trang trí bánh.' },
+  { c: 'Ta trở nên công chính nhờ làm việc công chính, điều độ nhờ làm việc điều độ, can đảm nhờ làm việc can đảm.', tg: 'Aristotle', tp: 'Đạo đức học Nicomachus, quyển II, chương 1', y: 'Tay nghề là điều mình lặp lại mỗi ca, không phải điều mình định làm.' },
+  { c: 'Niềm vui trong công việc làm cho công việc thêm hoàn hảo.', tg: 'Aristotle', tp: 'Đạo đức học Nicomachus, quyển X, chương 5', y: 'Tìm một việc trong ca mà mình thích làm, rồi làm nó thật đẹp.' },
+  { c: 'Việc được làm nhiều hơn, tốt hơn và dễ hơn khi mỗi người làm một việc hợp với mình, vào đúng lúc.', tg: 'Plato', tp: 'Cộng hoà, quyển II (370c)', y: 'Mỗi người giữ chắc phần việc của mình thì cả ca chạy trơn tru.' },
+  { c: 'Khởi đầu là phần quan trọng nhất của mọi công việc.', tg: 'Plato', tp: 'Cộng hoà, quyển II (377a)', y: 'Mười phút đầu ca chuẩn bị kỹ thì cả ca nhẹ nhàng.' },
+  { c: 'Một đời không tự xét lại thì không đáng sống.', tg: 'Plato', tp: 'Biện hộ của Socrates (38a)', y: 'Cuối ca, nghĩ lại một việc mình làm tốt và một việc có thể làm tốt hơn.' },
+  { c: 'Người đầu bếp giỏi mỗi năm thay dao một lần vì cắt; người thường mỗi tháng thay dao một lần vì chặt. Dao của tôi dùng mười chín năm mà lưỡi vẫn như mới mài.', tg: 'Trang Tử', tp: 'Nam Hoa Kinh, thiên Dưỡng sinh chủ (chuyện Bào Đinh)', y: 'Làm thuận theo thớ của việc thì sức bỏ ra ít mà việc lại khéo.' },
+  { c: 'Người thợ muốn làm tốt việc, trước hết phải mài sắc đồ nghề.', tg: 'Khổng Tử', tp: 'Luận ngữ, thiên Vệ Linh Công', y: 'Đầu ca kiểm cân, lò, dao, máy in trước khi khách tới.' },
+  { c: 'Học mà thường đem ra tập, chẳng vui lắm sao?', tg: 'Khổng Tử', tp: 'Luận ngữ, thiên Học nhi', y: 'Điều mới học hôm qua, hôm nay làm lại một lần cho nhớ tay.' },
+  { c: 'Biết thì nói là biết, không biết thì nói là không biết, thế mới là biết.', tg: 'Khổng Tử', tp: 'Luận ngữ, thiên Vi chính', y: 'Chưa chắc thì hỏi lại, đừng đoán, nhất là với đơn của khách.' },
+  { c: 'Cây ôm không xuể mọc từ mầm nhỏ; đài chín tầng dựng từ sọt đất; đi nghìn dặm bắt đầu từ một bước chân.', tg: 'Lão Tử', tp: 'Đạo Đức Kinh, chương 64', y: 'Ca dài cũng chỉ là từng việc nhỏ nối nhau. Bắt đầu việc đầu tiên.' },
+  { c: 'Thận trọng lúc cuối như lúc đầu thì không hỏng việc.', tg: 'Lão Tử', tp: 'Đạo Đức Kinh, chương 64', y: 'Dọn dẹp cuối ca kỹ như chuẩn bị đầu ca.' },
+  { c: 'Việc khó trong thiên hạ ắt khởi từ chỗ dễ; việc lớn trong thiên hạ ắt khởi từ chỗ nhỏ.', tg: 'Lão Tử', tp: 'Đạo Đức Kinh, chương 63', y: 'Làm thật kỹ từng việc nhỏ, việc lớn tự thành.' },
+  { c: 'Biết người là trí, biết mình là sáng. Thắng người là có sức, thắng mình mới là mạnh.', tg: 'Lão Tử', tp: 'Đạo Đức Kinh, chương 33', y: 'Biết lúc mình mệt để nghỉ một nhịp, rồi quay lại làm cho đúng.' },
+  { c: 'Thiện cao nhất giống như nước. Nước làm lợi cho muôn vật mà không tranh.', tg: 'Lão Tử', tp: 'Đạo Đức Kinh, chương 8', y: 'Đỡ đồng đội một tay mà không cần ai ghi công.' },
+  { c: 'Trị nước lớn như nấu cá nhỏ.', tg: 'Lão Tử', tp: 'Đạo Đức Kinh, chương 60', y: 'Việc tinh tế cần tay nhẹ: đừng lật đi lật lại, đừng vội.' },
+  { c: 'Nhón gót thì không đứng vững; dạng chân thì không đi xa.', tg: 'Lão Tử', tp: 'Đạo Đức Kinh, chương 24', y: 'Giờ cao điểm cũng giữ nhịp đều, vội quá dễ đổ bánh.' },
+  { c: 'Ý dẫn đầu mọi việc, ý làm chủ, ý tạo nên tất cả.', tg: 'Kinh Pháp Cú', tp: 'phẩm Song yếu, câu 1', y: 'Tâm thế lúc bấm Vào ca quyết định chất lượng cả ca.' },
+  { c: 'Thắng nghìn quân nơi chiến trường không bằng tự thắng mình; tự thắng mình mới là chiến thắng cao nhất.', tg: 'Kinh Pháp Cú', tp: 'phẩm Nghìn, câu 103', y: 'Giữ bình tĩnh trước một vị khách khó là một chiến thắng thật.' },
+  { c: 'Đừng nhìn lỗi người, việc người làm hay chưa làm; hãy nhìn lại mình, việc mình làm hay chưa làm.', tg: 'Kinh Pháp Cú', tp: 'phẩm Hoa, câu 50', y: 'Trước khi nhắc ai, kiểm lại phần việc của mình đã xong chưa.' },
+  { c: 'Buổi sáng, khi còn uể oải chưa muốn dậy, hãy nhớ: ta dậy để làm công việc của một con người.', tg: 'Marcus Aurelius', tp: 'Suy tưởng, quyển V, mục 1', y: 'Mình tới đây để làm ra thứ khiến người khác vui. Đó là việc đáng dậy sớm.' },
+  { c: 'Hãy làm mỗi việc như thể đó là việc cuối cùng của đời mình.', tg: 'Marcus Aurelius', tp: 'Suy tưởng, quyển II, mục 5', y: 'Chiếc bánh đang làm là chiếc bánh duy nhất khách này nhận được.' },
+  { c: 'Điều làm con người phiền muộn không phải là sự việc, mà là cách họ nghĩ về sự việc.', tg: 'Epictetus', tp: 'Cẩm nang, mục 5', y: 'Ca đông không phải ca khổ. Đổi cách nhìn, sức sẽ khác.' },
+  { c: 'Có những điều tuỳ thuộc ta, có những điều không tuỳ thuộc ta.', tg: 'Epictetus', tp: 'Cẩm nang, mục 1', y: 'Khách đông hay vắng không tuỳ mình; nụ cười và chiếc bánh đẹp thì tuỳ mình.' },
+  { c: 'Hãy giữ chặt từng giờ. Nắm lấy việc hôm nay, bạn sẽ bớt phải trông vào ngày mai.', tg: 'Seneca', tp: 'Thư gửi Lucilius, thư 1', y: 'Việc làm được trong ca này thì đừng để dành cho ca sau.' },
+  { c: 'Đời không ngắn; chỉ là ta phí phạm nhiều.', tg: 'Seneca', tp: 'Về sự ngắn ngủi của đời người, chương 1', y: 'Lúc vắng khách là lúc lau tủ, xếp lại kho, học thêm một món.' },
+  { c: 'Vận may làm chủ một nửa việc ta làm, nhưng nửa kia, hoặc gần như thế, vận may để lại cho ta tự lo.', tg: 'Machiavelli', tp: 'Quân vương, chương 25', y: 'Mưa, kẹt xe, đơn gấp là vận; chuẩn bị sẵn là phần của mình.' },
+  { c: 'Không có việc gì khó làm, khó thành và hiểm hơn việc đứng ra lập một trật tự mới.', tg: 'Machiavelli', tp: 'Quân vương, chương 6', y: 'Cách làm mới nào lúc đầu cũng vụng. Kiên nhẫn vài ca là quen.' },
+  { c: 'Phải vun trồng khu vườn của chúng ta.', tg: 'Voltaire', tp: 'Candide, chương 30', y: 'Chăm kỹ góc việc của mình hôm nay, tiệm sẽ đẹp lên từ đó.' },
+  { c: 'Lao động giúp ta tránh xa ba điều tệ hại: buồn chán, thói xấu và túng thiếu.', tg: 'Voltaire', tp: 'Candide, chương 30', y: 'Một ca làm trọn vẹn là một ngày không trôi qua vô ích.' },
+  { c: 'Không ai tắm hai lần trên cùng một dòng sông.', tg: 'Heraclitus', tp: 'theo Plato, Cratylus (402a)', y: 'Bột hôm nay khác bột hôm qua. Nhìn kỹ rồi hãy làm, đừng làm theo quán tính.' },
+  { c: 'Khi trời sắp giao việc lớn cho ai, ắt trước làm khổ tâm chí, nhọc gân cốt người ấy.', tg: 'Mạnh Tử', tp: 'Mạnh Tử, thiên Cáo tử hạ', y: 'Ca khó hôm nay đang rèn tay nghề cho ngày mai.' },
+  { c: 'Nếu một ngày mới, thì ngày ngày mới, lại thêm ngày mới.', tg: 'Đại học', tp: 'lời khắc trên chậu tắm vua Thang, truyện chương 2', y: 'Hôm nay làm tốt hơn hôm qua một điều nhỏ là đủ.' },
+  { c: 'Biết người biết ta, trăm trận không nguy.', tg: 'Tôn Tử', tp: 'Binh pháp, thiên Mưu công', y: 'Xem trước đơn đặt và sức của ca để chia việc trước giờ cao điểm.' },
+  { c: 'Việc gì tay ngươi làm được, hãy làm hết sức mình.', tg: 'Kinh Thánh', tp: 'sách Giảng viên, chương 9, câu 10', y: 'Hết sức với việc đang trong tay, việc sau tính sau.' },
+  { c: 'Nhàn rỗi là kẻ thù của tâm hồn.', tg: 'Thánh Benedict', tp: 'Luật dòng, chương 48', y: 'Rảnh tay thì tìm một việc nhỏ giúp người bên cạnh.' },
+  { c: 'Có công mài sắt, có ngày nên kim.', tg: 'Tục ngữ Việt Nam', tp: '', y: 'Đường kem chưa đẹp hôm nay sẽ đẹp sau trăm lần làm.' },
+  { c: 'Một cây làm chẳng nên non, ba cây chụm lại nên hòn núi cao.', tg: 'Ca dao Việt Nam', tp: '', y: 'Bếp, quầy, giao hàng là một đội. Hỏi nhau một câu trước khi tự xoay.' },
+  { c: 'Ăn quả nhớ kẻ trồng cây.', tg: 'Tục ngữ Việt Nam', tp: '', y: 'Cảm ơn người ca trước đã chuẩn bị sẵn, rồi để lại chỗ gọn cho ca sau.' }
+];
+
+/* v787 (anh Việt 11/12 20:58): màn Ra ca cũng có Pháp ngữ, nhưng là bộ riêng về nghỉ ngơi, thiền, tĩnh lặng
+   (có Quy Sơn Cảnh Sách). Dòng ý đổi thành "Ý cho lúc nghỉ". Cùng nguyên tắc nguồn như CC_CAU. */
+var CC_CAU_RA = [
+  { c: 'Vô thường, già, bệnh chẳng hẹn với ai. Sáng còn chiều mất, như sương mùa xuân, như móc ban mai, thoắt cái đã không.', tg: 'Thiền sư Quy Sơn', tp: 'Quy Sơn Cảnh Sách', y: 'Hết ca rồi. Thời gian cho người thân cũng quý như thời gian cho việc.' },
+  { c: 'Gần người hiền như đi trong sương mù: tuy không ướt áo mà lúc nào cũng thấm.', tg: 'Thiền sư Quy Sơn', tp: 'Quy Sơn Cảnh Sách', y: 'Cảm ơn một đồng đội đã làm cùng mình hôm nay.' },
+  { c: 'Ở giữa đời vui đạo, hãy cứ tuỳ duyên. Đói thì ăn, mệt thì ngủ.', tg: 'Trần Nhân Tông', tp: 'Cư trần lạc đạo phú, bài kệ cuối', y: 'Về nhà ăn một bữa ngon, ngủ một giấc đủ. Mai làm tiếp.' },
+  { c: 'Đói đến thì ăn, mệt đến thì ngủ.', tg: 'Thiền sư Đại Châu Huệ Hải', tp: 'Cảnh Đức Truyền Đăng Lục, quyển 6', y: 'Nghỉ cho thật là nghỉ: cất điện thoại việc, ăn chậm, ngủ sớm.' },
+  { c: 'Tuỳ chỗ làm chủ, đứng đâu cũng là chân thật.', tg: 'Thiền sư Lâm Tế', tp: 'Lâm Tế Lục', y: 'Đang ở nhà thì ở trọn với nhà, đừng mang ca làm về theo.' },
+  { c: 'Người ta không soi mình ở nước chảy mà soi ở nước lặng.', tg: 'Trang Tử', tp: 'Nam Hoa Kinh, thiên Đức sung phù', y: 'Lặng một chút sau ca mới thấy rõ hôm nay mình làm thế nào.' },
+  { c: 'Đạt tới chỗ hư không tột cùng, giữ sự tĩnh lặng cho vững. Trở về cội gọi là tĩnh.', tg: 'Lão Tử', tp: 'Đạo Đức Kinh, chương 16', y: 'Ngồi yên một phút trước khi lên xe về.' },
+  { c: 'Ai làm được nước đục, để yên lặng mà dần dần trong?', tg: 'Lão Tử', tp: 'Đạo Đức Kinh, chương 15', y: 'Ca hôm nay có rối cũng để đó cho lắng, mai nhìn lại sẽ rõ.' },
+  { c: 'Biết đủ thì không nhục, biết dừng thì không nguy, nên được lâu dài.', tg: 'Lão Tử', tp: 'Đạo Đức Kinh, chương 44', y: 'Biết dừng đúng giờ để mai còn sức làm tiếp, làm lâu.' },
+  { c: 'Biết chỗ dừng rồi mới định, định rồi mới tĩnh, tĩnh rồi mới an, an rồi mới lo được việc, lo được việc rồi mới đạt.', tg: 'Đại học', tp: 'kinh, chương 1', y: 'Dừng việc, lắng lại, rồi mới tính tiếp chuyện ngày mai.' },
+  { c: 'Ăn cơm thô, uống nước lã, co tay mà gối đầu, niềm vui cũng ở trong đó.', tg: 'Khổng Tử', tp: 'Luận ngữ, thiên Thuật nhi', y: 'Niềm vui sau ca không cần gì to tát: một bữa cơm, một giấc ngủ.' },
+  { c: 'Tu thiền thì trí tuệ sinh, bỏ thiền thì trí tuệ mất.', tg: 'Kinh Pháp Cú', tp: 'phẩm Đạo, câu 282', y: 'Mỗi ngày dành vài phút ngồi yên, đầu óc sẽ sáng hơn cho ca sau.' },
+  { c: 'Vui thay ta sống không vướng bận gì.', tg: 'Kinh Pháp Cú', tp: 'phẩm An lạc, câu 200', y: 'Việc chưa xong đã bàn giao rồi, giờ nhẹ lòng mà về.' },
+  { c: 'Phải cho tâm trí được thư giãn; nghỉ ngơi rồi, nó sẽ trỗi dậy tốt hơn và sắc bén hơn.', tg: 'Seneca', tp: 'Về sự an tĩnh của tâm hồn, chương 17', y: 'Nghỉ không phải lười. Nghỉ là chuẩn bị cho tay nghề ngày mai.' },
+  { c: 'Không đâu con người tìm được chốn ẩn cư yên tĩnh hơn trong chính tâm hồn mình.', tg: 'Marcus Aurelius', tp: 'Suy tưởng, quyển IV, mục 3', y: 'Không cần đi xa để nghỉ. Thở chậm vài nhịp là đã về tới chốn yên.' },
+  { c: 'Ta cần nghỉ ngơi vì ta không thể làm việc liên tục.', tg: 'Aristotle', tp: 'Đạo đức học Nicomachus, quyển X, chương 6', y: 'Người thợ giỏi biết lúc buông dao cũng như lúc cầm dao.' },
+  { c: 'Mọi nỗi bất hạnh của con người đều từ một điều: không biết ngồi yên trong phòng mình.', tg: 'Pascal', tp: 'Tư tưởng, đoạn 139 (bản Brunschvicg)', y: 'Tối nay thử ngồi yên mười phút, không màn hình.' },
+  { c: 'Một nắm tay mà yên tĩnh còn hơn hai nắm tay đầy mà nhọc nhằn, theo đuổi luồng gió.', tg: 'Kinh Thánh', tp: 'sách Giảng viên, chương 4, câu 6', y: 'Làm đủ, nghỉ đủ. Ca sau sẽ đến đúng giờ của nó.' },
+  { c: 'Hãy đến nơi thanh vắng mà nghỉ ngơi một chút.', tg: 'Kinh Thánh', tp: 'Phúc âm Mác, chương 6, câu 31', y: 'Tìm một góc yên trên đường về, dù chỉ năm phút.' },
+  { c: 'Ăn được ngủ được là tiên, không ăn không ngủ mất tiền thêm lo.', tg: 'Tục ngữ Việt Nam', tp: '', y: 'Giữ sức khoẻ là giữ tay nghề.' }
+];
+
+/* THUẦN: lời chào theo giờ (bay_gio "YYYY-MM-DD HH:MM" giờ tiệm) và tên gọi (chữ cuối của họ tên). */
+function ccLoiChao(bayGio, hoTen) {
+  var m = String(bayGio || '').match(/\s(\d{1,2}):/);
+  var g = m ? +m[1] : -1;
+  var buoi = g < 0 ? '' : g < 11 ? 'buổi sáng' : g < 13 ? 'buổi trưa' : g < 18 ? 'buổi chiều' : 'buổi tối';
+  var ten = String(hoTen || '').trim().split(/\s+/).pop() || '';
+  return 'Chào' + (buoi ? ' ' + buoi : '') + (ten ? ', ' + ten : '');
+}
+/* THUẦN: chọn câu kế tiếp, không trùng câu vừa hiện. r trong [0, 1). */
+function ccChonCau(n, truoc, r) {
+  if (!(n > 1)) return 0;
+  truoc = +truoc;
+  var coTruoc = truoc >= 0 && truoc < n && truoc === Math.floor(truoc);
+  var i = Math.floor((+r || 0) * (coTruoc ? n - 1 : n));
+  if (i >= (coTruoc ? n - 1 : n)) i = (coTruoc ? n - 2 : n - 1);
+  return coTruoc && i >= truoc ? i + 1 : i;
+}
+/* ccCauBo: bộ câu đang hiện ('vao' hoặc 'ra'); đổi bộ thì chọn câu mới trong bộ kia. */
+var ccCauI = -1, ccCauLuc = 0, ccCauBo = 'vao';
+function ccBoCau(ra) { return ra ? CC_CAU_RA : CC_CAU; }
+function ccKhoaCau(ra) { return ra ? 'vgb_cau_cc_ra' : 'vgb_cau_cc'; }
+function ccCauMoi(ra) {
+  var truoc = ccCauBo === (ra ? 'ra' : 'vao') ? ccCauI : -1;
+  if (truoc < 0) { try { var l = localStorage.getItem(ccKhoaCau(ra)); if (l != null && l !== '') truoc = +l; } catch (e) { } }
+  ccCauI = ccChonCau(ccBoCau(ra).length, truoc, Math.random());
+  ccCauBo = ra ? 'ra' : 'vao';
+  ccCauLuc = Date.now();
+  try { localStorage.setItem(ccKhoaCau(ra), String(ccCauI)); } catch (e) { }
+  return ccCauI;
+}
+function ccTheCau(i, coTho, ra) {
+  var bo = ccBoCau(ra), q = bo[i] || bo[0];
+  return '<div class="card" data-ccthecau="1" data-ccbo="' + (ra ? 'ra' : 'vao') + '" style="padding:16px 18px;background:linear-gradient(135deg,#f0fcff,#eafbf4)">' +
+    '<div style="display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px">' +
+    '<div style="font-size:13px;font-weight:700;letter-spacing:.04em;color:#0A7186">PHÁP NGỮ HÔM NAY</div>' +
+    '<button type="button" class="btn gh" data-cccaukhac="1" style="margin:0;width:auto;min-height:44px;padding:0 14px;font-size:14px">Câu khác</button></div>' +
+    '<div data-cccau="' + i + '" style="font-size:19px;line-height:1.45;font-weight:600;color:#121619;margin-top:6px">“' + h(q.c) + '”</div>' +
+    '<div style="font-size:14px;color:#3b434a;margin-top:10px">' + h(q.tg + (q.tp ? ', ' + q.tp : '')) + '</div>' +
+    '<div style="font-size:13px;color:#4a535b;margin-top:8px;line-height:1.5;border-top:1px solid rgba(18,22,25,.08);padding-top:8px">' + (ra ? 'Ý cho lúc nghỉ: ' : 'Ý cho ca hôm nay: ') + h(q.y) + '</div>' +
+    (coTho ? '<button type="button" data-cctho="1" style="display:flex;flex-direction:row;align-items:center;gap:12px;width:100%;min-height:56px;margin:10px 0 0;padding:8px 0 0;border:0;border-top:1px solid rgba(18,22,25,.08);background:none;text-align:left;cursor:pointer;color:inherit">' +
+      '<span aria-hidden="true" style="flex:none;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,#fff 0,#bdf1fa 70%);box-shadow:0 0 0 5px rgba(79,219,242,.18)"></span>' +
+      '<span style="flex:1;min-width:0"><span style="display:block;font-size:15px;font-weight:700;color:#121619">Thở 3 nhịp trước khi vào ca</span>' +
+      '<span style="display:block;font-size:13px;color:#4a535b">30 giây, không bắt buộc</span></span>' +
+      '<span aria-hidden="true" style="flex:none;font-size:20px;color:#475467">›</span></button>' : '') +
+    '</div>';
+}
+/* THUẦN: trạng thái Thở 3 nhịp ở giây thứ t (hít 4 giây, thở ra 6 giây, 3 nhịp = 30 giây). */
+var CC_THO = { hit: 4, tha: 6, nhip: 3 };
+function ccThoLuc(t) {
+  var mot = CC_THO.hit + CC_THO.tha, tong = mot * CC_THO.nhip;
+  t = Math.max(0, Math.floor(+t || 0));
+  if (t >= tong) return { xong: 1, nhip: CC_THO.nhip, chu: 'Sẵn sàng vào ca', con: 0, to: 0 };
+  var nhip = Math.floor(t / mot) + 1, trong = t % mot, hit = trong < CC_THO.hit;
+  return { xong: 0, nhip: nhip, chu: hit ? 'Hít vào' : 'Thở ra', con: hit ? CC_THO.hit - trong : mot - trong, to: hit ? 1 : 0 };
+}
+/* Hộp Thở 3 nhịp gắn vào body (thẻ .card có backdrop-filter cắt phần tử position:fixed). */
+function ccTho() {
+  var cu = document.getElementById('ccThoHop');
+  if (cu) cu.remove();
+  var yen = false;
+  try { yen = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { }
+  var hop = document.createElement('div');
+  hop.id = 'ccThoHop';
+  /* Codex #738: lớp .sh để khung hộp thoại chung (00-nen.js hopTren, hopPhim, hopDanhDau) giữ Tab trong hộp,
+     Escape bấm nút data-hcx (Xong), đóng thì trả tiêu điểm về dòng Thở 3 nhịp. Kiểu dáng đặt thẳng trên hộp. */
+  hop.className = 'sh';
+  hop.setAttribute('role', 'dialog');
+  hop.setAttribute('aria-modal', 'true');
+  hop.setAttribute('aria-label', 'Thở 3 nhịp');
+  hop.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;' +
+    'background:linear-gradient(160deg,#f0fcff,#eafbf4);color:#121619;font-family:inherit';
+  hop.innerHTML = '<div style="font-size:15px;font-weight:600;color:#3b434a" data-ccthonhip="1"></div>' +
+    '<div aria-hidden="true" data-ccthovong="1" style="width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,#fff 0,#9af0cf 55%,#4FDBF2 100%);' +
+    'box-shadow:0 12px 40px rgba(79,219,242,.35);transform:scale(.6)"></div>' +
+    '<div aria-live="polite" style="text-align:center"><div data-ccthochu="1" style="font-size:28px;font-weight:700"></div>' +
+    '<div data-ccthoso="1" style="font-size:17px;font-weight:600;color:#3b434a;margin-top:4px"></div></div>' +
+    '<button type="button" class="btn gh" data-ccthoxong="1" data-hcx="1" style="margin:0;width:auto;min-width:160px;min-height:48px;padding:0 22px">Xong</button>';
+  document.body.appendChild(hop);
+  var t = 0, vong = hop.querySelector('[data-ccthovong]'), chuCu = '';
+  function ve() {
+    if (!document.body.contains(hop)) { clearInterval(dh); return; }
+    var s = ccThoLuc(t);
+    hop.querySelector('[data-ccthonhip]').textContent = s.xong ? 'Đã xong 3 nhịp' : 'Nhịp ' + s.nhip + ' trên ' + CC_THO.nhip;
+    hop.querySelector('[data-ccthochu]').textContent = s.chu;
+    hop.querySelector('[data-ccthoso]').textContent = s.xong ? 'Chúc ca làm việc nhẹ nhàng' : String(s.con);
+    if (s.chu !== chuCu) {
+      /* Máy đặt Giảm chuyển động: vòng đổi cỡ ngay, không trượt. */
+      vong.style.transition = yen ? 'none' : 'transform ' + (s.to ? CC_THO.hit : CC_THO.tha) + 's ease-in-out';
+      vong.style.transform = 'scale(' + (s.to ? 1 : .6) + ')';
+    }
+    chuCu = s.chu;
+    if (s.xong) clearInterval(dh);
+    t++;
+  }
+  var dh = setInterval(ve, 1000);
+  ve();
+  hop.onclick = function (ev) { if (ev.target.closest('[data-ccthoxong]')) { clearInterval(dh); hop.remove(); } };
+  var nut = hop.querySelector('[data-ccthoxong]');
+  try { nut.focus(); } catch (e) { }
 }
