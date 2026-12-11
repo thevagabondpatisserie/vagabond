@@ -242,6 +242,14 @@ def trang_thai_dong(ht, bay_gio):
 	return TT_DA_TRA_LOI
 
 
+# v783: thứ tự danh sách Chat tư vấn khách. Khiếu nại đang chờ trả lời lên đầu, rồi tin mới nhất.
+# PHẢI bọc ifnull: hội thoại trợ lý chưa xếp loại có loai_chat NULL, mà "NULL = 'Khiếu nại'"
+# ra NULL, ORDER BY ... desc của MariaDB xếp NULL xuống CUỐI. Bản v777 thiếu ifnull nên mọi
+# chat khách mới nhắn (chưa xếp loại, đang chờ trả lời) bị đẩy xuống cuối danh sách (anh Việt 11/12/2026).
+THU_TU_DS = ("(ifnull(h.loai_chat, '') = 'Khiếu nại' and ifnull(h.cho_tra_loi, 0) = 1) desc, "
+	"h.tin_cuoi_luc desc, h.name desc")
+
+
 def dk_loc(tt, kenh, so_ngay, tim, nguoi, bay_gio_sql, giai_doan="", loai=""):
 	"""Mệnh đề WHERE (chuỗi, tham số) cho danh sách hội thoại. THUẦN.
 
