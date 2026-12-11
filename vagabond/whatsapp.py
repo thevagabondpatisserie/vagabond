@@ -32,7 +32,7 @@ except ImportError:  # pragma: no cover
 
 from vagabond.lib import TIMEOUT, key
 
-GRAPH = "https://graph.facebook.com/v21.0"
+from vagabond.meta_graph import URL as GRAPH  # v779: một nguồn phiên bản Graph API
 
 # v653 (anh Việt chốt 12/11/2026): WhatsApp là ĐƯỜNG PHỤ cho mã xác thực và
 # ưu đãi, với MỌI số kể cả số Việt Nam: luôn gửi Zalo trước, Zalo hỏng mới

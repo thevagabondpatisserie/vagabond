@@ -53,7 +53,7 @@ import json
 import re
 import time
 
-GRAPH = "https://graph.facebook.com/v21.0"
+from vagabond.meta_graph import URL as GRAPH  # v779: một nguồn phiên bản Graph API
 THREADS = "https://graph.threads.net/v1.0"
 THREADS_GOC = "https://graph.threads.net"
 TIMEOUT = 60
