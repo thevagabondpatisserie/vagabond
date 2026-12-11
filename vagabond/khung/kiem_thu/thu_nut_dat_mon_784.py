@@ -64,3 +64,38 @@ def _trang():
 		return
 	html = jinja2.Template(mau).render(**vars(c))
 	la("HTML: nút trỏ đúng bánh", re.findall(r'<a class="mon-nut" href="([^"]+)"', html), ["/banh#/in-season/BASS00062"])
+
+
+@ca("v784 thẻ Gửi món: link mở thẳng khung chọn bánh trên trang đặt bánh (đường sạch), không qua trang /mon, không về trang chủ khi có bánh")
+def _gui_mon():
+	ds = _ds()
+	cakes = [{"k": "CANDLE", "sizes": [{"id": "BTHU-C16"}, {"id": "BTHU-C20"}]}, {"k": "Phi Tử Tiếu", "sizes": [{"id": "BADB-THU-2"}]},
+		{"k": "", "sizes": [{"id": "BTHU-RONG"}]}, {"k": "Bánh Mini Panettone Thử", "sizes": [{"id": "BASS00062"}]}]
+	l = gm.link_dat_theo_ma(ds, cakes, "https://vd.thu/")
+	la("bánh thường: /banh/<tên bánh>, mọi size", (l["BTHU-C16"], l["BTHU-C20"]), ("https://vd.thu/banh/candle", "https://vd.thu/banh/candle"))
+	la("bánh mùa: khung mùa chọn sẵn size, thắng dòng danh mục", l["BASS00062"], "https://vd.thu/in-season/BASS00062")
+	la("món tuần: đúng món", l["BADB-THU-2"], "https://vd.thu/banh/phi-tu-tieu")
+	dung("bánh tên rỗng: không có link (nơi gọi về trang chủ)", "BTHU-RONG" not in l)
+	la("món tuần chưa có khoá: về trang chủ", l["BADB-THU-1"], "https://vd.thu/")
+	dung("không link nào trỏ trang /mon hay chứa #", all("/mon/" not in x and "#" not in x for x in l.values()))
+	la("đường sạch", [gm.duong_sach(x) for x in ("/banh#/in-season/A", "/banh", "/banh#/banh/b", "")], ["/in-season/A", "/", "/banh/b", "/"])
+
+	from vagabond import hop_thu_don as htd, in_san_web, kiem_banh
+	cu = (gm.mon_dua_google, kiem_banh.co_the_ban_hom_nay, in_san_web.danh_muc)
+	try:
+		gm.mon_dua_google = lambda: ds
+		kiem_banh.co_the_ban_hom_nay = lambda: {}
+		in_san_web.danh_muc = lambda ton: {"cakes": cakes}
+		w = htd._web_theo_ma()
+		la("Gửi món: Mini mở khung mùa", w["BASS00062"]["link"], gm.GOC + "/in-season/BASS00062")
+		la("Gửi món: bánh thường mở đúng bánh", w["BTHU-C20"]["link"], gm.GOC + "/banh/candle")
+		dung("Gửi món: bánh mùa giữ ảnh, mô tả của trang web", w["BASS00062"]["anh"] and w["BASS00062"]["mo_ta"])
+		in_san_web.danh_muc = lambda ton: 1 / 0
+		w = htd._web_theo_ma()
+		la("danh mục đọc hỏng: bánh mùa vẫn có link đúng", w["BASS00062"]["link"], gm.GOC + "/in-season/BASS00062")
+		gm.mon_dua_google = lambda: 1 / 0
+		la("cả hai đọc hỏng: rỗng, thẻ vẫn gửi", htd._web_theo_ma(), {})
+	finally:
+		gm.mon_dua_google, kiem_banh.co_the_ban_hom_nay, in_san_web.danh_muc = cu
+	nguon = (GOC / "vagabond/hop_thu_don.py").read_text()
+	dung("thẻ không có link thì về trang chủ, không còn /banh cũ", 'gm.GOC + "/"})' in nguon and 'gm.GOC + "/banh"' not in nguon)

@@ -248,6 +248,40 @@ def duong_dat(m):
 	return "/banh"
 
 
+def duong_sach(d):
+	"""THUẦN (v784): đường dạng /banh#/<màn> thành đường sạch của tên miền khách (/<màn>),
+	"/banh" thành "/". Dùng cho link gửi khách qua chat, luôn ở tên miền khách."""
+	d = str(d or "")
+	if d.startswith("/banh#/"):
+		return d[len("/banh#"):]
+	return "/" if d in ("", "/banh") else d
+
+
+def link_dat_theo_ma(web, cakes, goc=GOC):
+	"""THUẦN (v784, anh Việt 11/12/2026): mã hàng -> link mở thẳng khung chọn bánh trên trang đặt
+	bánh, cho thẻ Gửi món trong Chat tư vấn khách (trước: link trang /mon cho Google, hoặc trang chủ).
+	  - bánh trên trang đặt bánh (cakes của in_san_web.danh_muc): /banh/<tên bánh> (slug thuan.js);
+	  - bánh theo mùa, món Đặc biệt tuần (web = mon_dua_google): theo duong_dat, thắng dòng trên.
+	Mã không có ở đâu thì không có trong kết quả; nơi gọi tự về trang chủ."""
+	from vagabond.in_san_web import slug
+
+	goc = str(goc or "").rstrip("/")
+	ra = {}
+	for c in cakes or []:
+		s = slug((c or {}).get("k"))
+		if not s:
+			continue
+		for z in c.get("sizes") or []:
+			if z.get("id"):
+				ra.setdefault(z["id"], goc + "/banh/" + s)
+	for m in web or []:
+		if (m or {}).get("ma"):
+			d = duong_sach(duong_dat(m))
+			if d != "/" or m["ma"] not in ra:
+				ra[m["ma"]] = goc + d
+	return ra
+
+
 def duong_mon(ma, goc=GOC):
 	return goc.rstrip("/") + "/mon/" + quote(str(ma), safe="")
 

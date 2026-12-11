@@ -93,6 +93,8 @@ NHOM_CHIP_GUI_MON = 6
 
 def _web_theo_ma():
 	"""Bánh đang có trang /mon trên web (một nguồn với Google Merchant): mã -> {link, anh, mo_ta}.
+	v784 (anh Việt 11/12/2026): link mở thẳng khung chọn bánh trên trang đặt bánh, không qua
+	trang /mon (trang đó cho khách đến từ Google). Bánh thường lấy theo danh mục trang đặt bánh.
 	Đọc hỏng thì rỗng: thẻ vẫn gửi, nút web dẫn về trang đặt bánh."""
 	from vagabond import google_merchant as gm
 
@@ -100,9 +102,20 @@ def _web_theo_ma():
 		ds = gm.mon_dua_google()
 	except Exception:
 		frappe.log_error(title="Gửi món: không đọc được danh sách bánh trên web", message=frappe.get_traceback())
-		return {}
-	return {m["ma"]: {"link": gm.duong_cua(m), "anh": gm.anh_tuyet_doi(m.get("anh")), "mo_ta": m.get("mo_ta") or ""}
-		for m in ds or [] if m.get("ma")}
+		ds = []
+	try:
+		from vagabond import in_san_web, kiem_banh
+
+		cakes = in_san_web.danh_muc(kiem_banh.co_the_ban_hom_nay())["cakes"]
+	except Exception:
+		frappe.log_error(title="Gửi món: không đọc được danh mục trang đặt bánh", message=frappe.get_traceback())
+		cakes = []
+	link = gm.link_dat_theo_ma(ds, cakes)
+	ra = {ma: {"link": l, "anh": "", "mo_ta": ""} for ma, l in link.items()}
+	for m in ds or []:
+		if m.get("ma"):
+			ra[m["ma"]] = {"link": link.get(m["ma"]) or gm.GOC + "/", "anh": gm.anh_tuyet_doi(m.get("anh")), "mo_ta": m.get("mo_ta") or ""}
+	return ra
 
 
 def _the_tu_item(rows):
@@ -118,7 +131,7 @@ def _the_tu_item(rows):
 		ra.append({"ma": x.name, "ten": x.item_name or x.name, "gia": int(x.standard_rate or 0),
 			"anh": gm.anh_tuyet_doi(x.image) or w.get("anh") or "", "nhom": x.item_group or "",
 			"mo_ta": goi_mon_ban.mo_ta_ngan(x.description, 160) or goi_mon_ban.mo_ta_ngan(w.get("mo_ta"), 160),
-			"link": w.get("link") or gm.GOC + "/banh"})
+			"link": w.get("link") or gm.GOC + "/"})
 	return ra
 
 

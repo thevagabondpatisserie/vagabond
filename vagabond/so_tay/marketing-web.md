@@ -1201,7 +1201,8 @@ Từ v784 (giám đốc báo 11/12/2026).
 **Từ nay**
 - Bánh theo mùa: nút mở thẳng khung chọn bánh ở mục Bánh theo mùa, chọn sẵn đúng size của trang (trang Mini mở size Mini).
 - Món Đặc biệt tuần này: nút mở thẳng khung chọn của đúng món.
-- Trang /mon là trang thật của tiệm (dùng cho Google và thẻ Gửi món), không phải web giả.
+- Thẻ [[Gửi món]] trong Chat tư vấn khách: nút "Xem và đặt trên web" mở thẳng khung chọn bánh trên trang đặt bánh (bánh thường, bánh theo mùa, món Đặc biệt tuần), không qua trang /mon nữa.
+- Trang /mon là trang thật của tiệm cho khách đến từ Google, không phải web giả.
 
 **Bạn cần làm**
 1. Không cần thao tác. Sales gửi thẻ bằng [[Gửi món]] như cũ.
