@@ -312,6 +312,47 @@ function viTri(m, chon) { var s = m.khung.innerHTML || ''; return s.indexOf(chon
     dung('ra: mũi tên đi ra', t2.indexOf('M21 12H9') >= 0 && t2.indexOf('M15 12H3') < 0);
   });
 
+  await ca('anh Việt 11/12 20:58: bộ câu Ra ca về nghỉ ngơi, thiền, có Quy Sơn Cảnh Sách; không trùng bộ Vào ca; không gạch dài', async function () {
+    var ds = G.CC_CAU_RA, thay = {}, vao = {};
+    G.CC_CAU.forEach(function (q) { vao[q.c] = 1; });
+    dung('đủ câu: ' + ds.length, ds.length >= 15);
+    ds.forEach(function (q, i) {
+      dung('câu ra ' + i + ' thiếu phần', q.c && q.tg && q.y && q.c.length <= 200);
+      dung('câu ra ' + i + ' trùng', !thay[q.c] && !vao[q.c]); thay[q.c] = 1;
+      dung('câu ra ' + i + ' có gạch dài', !/[\u2013\u2014]/.test(q.c + q.tg + q.tp + q.y));
+    });
+    dung('có Quy Sơn Cảnh Sách', ds.some(function (q) { return q.tp === 'Quy Sơn Cảnh Sách'; }));
+  });
+
+  await ca('nút Ra ca: thẻ Pháp ngữ lấy từ bộ nghỉ ngơi, dòng "Ý cho lúc nghỉ"; Câu khác vẫn trong bộ Ra ca, lưu khoá riêng', async function () {
+    var m = moMan(kqVao({ nut: { viec: 'ra', chu: 'Ra ca' } }), [0, 0.5]);
+    await m.g.scrCc(); await tick();
+    var the = q(m, '[data-ccthecau]');
+    bang('bộ ra', the.getAttribute('data-ccbo'), 'ra');
+    var i = +q(m, '[data-cccau]').getAttribute('data-cccau'), qr = m.g.CC_CAU_RA[i];
+    dung('câu bộ ra', chu(the).indexOf(qr.c) >= 0 && chu(the).indexOf('Ý cho lúc nghỉ: ' + qr.y) >= 0);
+    dung('không có ý cho ca', chu(the).indexOf('Ý cho ca hôm nay') < 0);
+    bam(q(m, '[data-cccaukhac]')); await tick();
+    var j = +q(m, '[data-cccau]').getAttribute('data-cccau');
+    dung('đổi câu', j !== i);
+    dung('vẫn bộ ra', chu(q(m, '[data-ccthecau]')).indexOf(m.g.CC_CAU_RA[j].c) >= 0 && q(m, '[data-ccthecau]').getAttribute('data-ccbo') === 'ra');
+    bang('lưu khoá ra', m.g.localStorage.getItem('vgb_cau_cc_ra'), String(j));
+    bang('không đụng khoá vào', m.g.localStorage.getItem('vgb_cau_cc'), null);
+  });
+
+  await ca('vừa Vào ca xong (dưới 2 phút) màn vẽ lại thành Ra ca: đổi sang bộ nghỉ ngơi, không giữ số câu của bộ Vào ca', async function () {
+    var m = moMan(kqVao(), [0.99, 0.99, 0.99, 0.2, 0.2]);
+    await m.g.scrCc(); await tick();
+    bang('bộ vào', q(m, '[data-ccthecau]').getAttribute('data-ccbo'), 'vao');
+    TRA_THEO = { 'vagabond.cham_cong.cua_toi': kqVao({ nut: { viec: 'ra', chu: 'Ra ca' } }) };
+    await m.g.scrCc(); await tick();
+    var the = q(m, '[data-ccthecau]');
+    bang('bộ ra', the.getAttribute('data-ccbo'), 'ra');
+    var i = +q(m, '[data-cccau]').getAttribute('data-cccau');
+    bang('đổi bộ đang hiện', m.g.ccCauBo, 'ra');
+    dung('số câu trong bộ ra', i >= 0 && i < m.g.CC_CAU_RA.length && chu(the).indexOf(m.g.CC_CAU_RA[i].c) >= 0);
+  });
+
   console.log('\n  v787 Câu cho hôm nay: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');
   process.exit(ket.hong ? 1 : 0);
 })();
