@@ -99,7 +99,7 @@ def _nhom():
 	la("đã chốt: A, B, C (C chờ tiền)", [(r["ma"], r["tinh"]) for r in k["da_chot"]], [("A", 1), ("B", 1), ("C", 0)])
 	la("tổng chỉ đơn đủ điều kiện", [(x["ma"], x["sl"]) for x in k["tong"]], [("CRO", 60.0), ("PAC", 10.0)])
 	la("ngày khác chỉ G", [r["ma"] for r in bs.nhom_bep(ds, THU_SAU)["da_chot"]], ["G"])
-	la("ngày rỗng", bs.nhom_bep([], THU_HAI), {"cho_xep": [], "da_chot": [], "tong": []})
+	la("ngày rỗng", bs.nhom_bep([], THU_HAI), {"cho_xep": [], "da_chot": [], "tong": [], "giao_hom_nay": []})
 
 
 @ca("v770 nghiệm thu #704: khách muốn thứ Sáu, Bếp làm thứ Hai; trước khi khách đồng ý không cộng; đồng ý xong đúng một dòng ở thứ Hai, thứ Sáu trống")
@@ -187,7 +187,7 @@ def _xep_trung():
 	la("ngày xác nhận", so.o["vgb_si_ngay_xn"], THU_SAU)
 	la("dòng hàng theo ngày chốt", so.dong_sql, [(THU_SAU, "SO-1")])
 	# v786: đo cả ngày làm cũ và mới (trước ngày giao 1 ngày).
-	la("đo lại giữ chỗ", so.do, [["2026-12-17", "2026-12-17", THU_SAU, THU_SAU]])
+	la("đo lại giữ chỗ", so.do, [["2026-12-17", THU_SAU]])
 
 
 @ca("v770 Sales đề xuất ngày khác chạy thật: chờ khách, ngày giao trên phiếu GIỮ NGUYÊN tới khi khách đồng ý")
@@ -232,7 +232,7 @@ def _dong_y():
 		r = goi(THU_HAI)
 		la("đã chốt", r["don"]["lich"], "da_chot")
 		la("dòng hàng sang thứ Hai", so.dong_sql, [(THU_HAI, "SO-1")])
-		la("đo lại cả hai ngày (kèm ngày làm)", so.do, [[THU_SAU, "2026-12-20", "2026-12-20", THU_HAI]])
+		la("đo lại cả hai ngày (kèm ngày làm)", so.do, [[THU_SAU, "2026-12-20", THU_HAI]])
 		la("bấm lại: trả đơn đã chốt, không ghi thêm", (goi(THU_HAI)["don"]["lich"], len(so.dong_sql)), ("da_chot", 1))
 
 

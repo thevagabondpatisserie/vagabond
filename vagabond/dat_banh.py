@@ -503,6 +503,26 @@ def doc_da_xuat_hd(ten_dong):
 	return ra
 
 
+def trai_ngay_giu_si(dong, lich, ngay=None):
+	"""Dòng đơn sỉ web trải ra mỗi ngày giữ chỗ [ngày làm, ngày giao]. THUẦN.
+	`lich` là {phiếu đặt: (ngày làm, ngày giao)} của banh_si.lich_cua_don. Có
+	`ngay` thì chỉ giữ bản của ngày đó. Dòng phiếu thường giữ nguyên."""
+	from vagabond.banh_si import ngay_giu_si
+
+	ra = []
+	for d in dong or []:
+		k = (lich or {}).get(d.get("parent")) if isinstance(d, dict) else None
+		if not k:
+			ra.append(d)
+			continue
+		for n in ngay_giu_si(*k):
+			if ngay is None or n == str(ngay)[:10]:
+				x = type(d)(d)
+				x["delivery_date"] = n
+				ra.append(x)
+	return ra
+
+
 def doi_sang_ngay_lam(dong, lam):
 	"""v786 (#704 đợt 3): dòng của đơn sỉ web lấy NGÀY LÀM (Bếp xếp) làm ngày
 	giữ chỗ thay cho ngày giao. THUẦN. `lam` là {phiếu đặt: ngày làm} của
@@ -563,11 +583,12 @@ def dong_phieu_dat(ngay=None):
 	cha = [x for x in cha if x not in bo]
 	if not cha:
 		return []
-	# v786 (#704 đợt 3): đơn sỉ web giữ chỗ vào NGÀY LÀM Bếp xếp (đơn giao thứ
-	# Sáu làm thứ Năm trừ vào Bán được thứ Năm), không vào ngày giao.
-	lam = banh_si.ngay_lam_cua_don(cha)
-	thuong = [x for x in cha if x not in lam]
-	si = [x for x in cha if x in lam and (not ngay or str(lam[x]) == str(getdate(ngay)))]
+	# v786 (#704 đợt 3): đơn sỉ web giữ chỗ từ NGÀY LÀM Bếp xếp tới hết ngày giao
+	# (đơn giao thứ Sáu làm thứ Năm trừ Bán được thứ Năm, và thứ Sáu tới lúc giao
+	# vì bánh còn trong tủ, Codex #730). Giao xong thì nhả như đơn thường.
+	lich = banh_si.lich_cua_don(cha)
+	thuong = [x for x in cha if x not in lich]
+	si = [x for x in cha if x in lich and (not ngay or str(getdate(ngay)) in banh_si.ngay_giu_si(*lich[x]))]
 	ra = []
 	if thuong:
 		loc_dong = {"parent": ["in", thuong]}
@@ -580,12 +601,12 @@ def dong_phieu_dat(ngay=None):
 			limit_page_length=0,
 		)
 	if si:
-		ra += doi_sang_ngay_lam(frappe.get_all(
+		ra += trai_ngay_giu_si(frappe.get_all(
 			"Sales Order Item",
 			filters={"parent": ["in", si]},
 			fields=["name", "parent", "item_code", "delivery_date", "qty", "delivered_qty"],
 			limit_page_length=0,
-		), lam)
+		), lich, getdate(ngay) if ngay else None)
 	return kem_da_xuat_hd(ra)
 
 
@@ -647,14 +668,14 @@ def ngay_nhan_cua(doc):
 			"delivery_date": d.get("delivery_date") if hasattr(d, "get") else getattr(d, "delivery_date", None),
 		})
 	ngay = ngay_nhan_cua_phieu(ra, TIEN_TO_MA)
-	# v786: đơn sỉ web giữ chỗ vào ngày làm, đo lại cả ngày đó.
+	# v786: đơn sỉ web giữ chỗ từ ngày làm tới ngày giao, đo lại cả các ngày đó.
 	if ngay and doc.get("vgb_si_ma"):
 		from vagabond import banh_si
 
-		lam = banh_si.ngay_lam_tinh(doc.get("vgb_si_ngay_lam"), banh_si.ngay_dang_hen(
-			doc.get("vgb_si_ngay_muon"), doc.get("vgb_si_ngay_xn"), doc.get("delivery_date")))
-		if lam and str(lam) not in ngay:
-			ngay.append(str(lam))
+		hen = banh_si.ngay_dang_hen(doc.get("vgb_si_ngay_muon"), doc.get("vgb_si_ngay_xn"), doc.get("delivery_date"))
+		for n in banh_si.ngay_giu_si(banh_si.ngay_lam_tinh(doc.get("vgb_si_ngay_lam"), hen), hen):
+			if n not in ngay:
+				ngay.append(n)
 	return ngay
 
 

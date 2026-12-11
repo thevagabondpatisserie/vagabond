@@ -333,7 +333,7 @@ var KB_LOC = (function () {
 		var ngay = r.ngay_muon && r.lich !== "da_chot" ? "Khách muốn " + fmtNgan(r.ngay_muon) + (r.ngay_xn ? ", Sales đề xuất " + fmtNgan(r.ngay_xn) : "")
 			: "Giao " + thuNgay(r.ngay_hen || "");
 		var lam = r.ngay_lam ? "Làm " + thuNgay(r.ngay_lam) + (r.lam_da_xep ? " (Bếp đã xếp)" : " (trước ngày giao 1 ngày)") : "";
-		var doi = !chiXem() && r.ngay_lam && (r.trang_thai === "cho_tt" || r.trang_thai === "cho_giao");
+		var doi = !chiXem() && r.ngay_lam && r.ngay_lam >= homNay() && (r.trang_thai === "cho_tt" || r.trang_thai === "cho_giao");
 		return '<div class="kb-si-don" data-kbsi="' + chuSach(r.ma) + '"><div class="kb-si-dau"><b>' + chuSach(r.ma) + '</b><span class="kh">'
 			+ chuSach(r.khach) + "</span>" + chip + "</div>"
 			+ '<div class="kb-si-ghi">' + chuSach(ngay) + "</div>"
@@ -342,7 +342,7 @@ var KB_LOC = (function () {
 				+ (doi ? '<div class="kb-si-chon" data-si-chon="' + chuSach(r.name) + '" hidden><label>Ngày Bếp làm<input type="date" value="' + chuSach(r.ngay_lam)
 					+ '" min="' + homNay() + '" max="' + chuSach((r.ngay_hen || "").slice(0, 10)) + '"></label>'
 					+ '<button type="button" class="kb-si-nut chinh" data-si-luu="' + chuSach(r.name) + '">Lưu ngày làm</button>'
-					+ '<div class="kb-si-ghi">Ngày giao Sales chốt giữ nguyên. Số sỉ trừ vào Bán được của ngày làm.</div></div>' : "") : "")
+					+ '<div class="kb-si-ghi">Ngày giao Sales chốt giữ nguyên. Số sỉ giữ chỗ từ ngày làm tới lúc giao.</div></div>' : "") : "")
 			+ (r.dong || []).map(siMon).join("") + "</div>";
 	}
 	function ganSi(o) {
@@ -371,20 +371,24 @@ var KB_LOC = (function () {
 		var o = document.getElementById("kb-si"), m = SI_DL;
 		if (!o || !m) return;
 		ganSi(o);
-		var cho = m.cho_xep || [], chot = m.da_chot || [], tong = m.tong || [];
+		var cho = m.cho_xep || [], chot = m.da_chot || [], tong = m.tong || [], giao = m.giao_hom_nay || [];
 		var h = '<div class="kb-si-the"><div class="kb-si-kt">Đơn sỉ Bếp làm ngày <em>' + fmtVN(m.ngay) + "</em></div>"
 			+ '<div class="kb-tts"><span class="kb-tt vang">Chờ xếp lịch ' + cho.length + '</span><span class="kb-tt xanh">Đã chốt ' + chot.length + "</span></div>";
-		if (!cho.length && !chot.length) {
+		if (!cho.length && !chot.length && !giao.length) {
 			o.innerHTML = h + '<div class="kb-si-ghi">Ngày này Bếp chưa có đơn sỉ web nào phải làm. Sales chốt ngày giao ở màn Đơn sỉ web thì đơn hiện ở ngày làm (trước ngày giao 1 ngày, Bếp đổi được).</div></div>';
 			return;
 		}
 		h += '<div class="kb-si-nhom">Đã chốt</div>';
 		if (tong.length) {
-			h += '<div class="kb-si-ghi">Số sỉ phải làm, đã trừ vào Bán được của bánh cùng mã:</div><div class="kb-si-tong">' + tong.map(siMon).join("") + "</div>";
+			h += '<div class="kb-si-ghi">Số sỉ phải làm ngày này, đã giữ chỗ (trừ Bán được) tới lúc giao:</div><div class="kb-si-tong">' + tong.map(siMon).join("") + "</div>";
 		}
 		h += chot.length ? chot.map(function (r) {
 			return siDon(r, r.tinh ? '<span class="kb-tt xanh">Đã cộng</span>' : '<span class="kb-tt xam">Chờ tiền về</span>');
 		}).join("") : '<div class="kb-si-ghi">Chưa có đơn sỉ nào đã chốt làm ngày này.</div>';
+		if (giao.length) {
+			h += '<div class="kb-si-nhom">Giao ngày này, đã làm hôm trước</div><div class="kb-si-ghi">Bánh còn trong tủ, giữ chỗ tới lúc giao.</div>'
+				+ giao.map(function (r) { return siDon(r, '<span class="kb-tt xanh">Chờ giao</span>'); }).join("");
+		}
 		h += '<div class="kb-si-nhom">Chờ xếp lịch</div><div class="kb-si-ghi">Để Bếp cân đối, chưa cộng vào số phải làm.</div>';
 		h += cho.length ? cho.map(function (r) {
 			return siDon(r, '<span class="kb-tt vang">' + chuSach(r.lich_nhan) + "</span>");

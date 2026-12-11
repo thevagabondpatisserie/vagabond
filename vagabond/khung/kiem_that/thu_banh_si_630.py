@@ -127,7 +127,8 @@ def _cong_no():
 	# v786 (#704 đợt 3): giữ chỗ vào NGÀY LÀM (mặc định trước ngày giao 1 ngày), không vào ngày giao.
 	n2 = str(add_days(today(), 2))
 	la("đã chốt, công nợ: giữ chỗ đủ dòng ở ngày làm", sorted(_dong_giu(so, n2)), sorted(d.name for d in so.items))
-	la("ngày giao không giữ chỗ", _dong_giu(so, n3), [])
+	la("ngày giao vẫn giữ tới lúc giao (Codex #730)", sorted(_dong_giu(so, n3)), sorted(d.name for d in so.items))
+	la("trước ngày làm không giữ", _dong_giu(so, str(add_days(today(), 1))), [])
 	khong_nem("Bếp xếp làm đúng ngày giao", lambda: bs.xep_ngay_lam(so.name, n3))
 	la("Bếp xếp: giữ chỗ sang ngày giao", (sorted(_dong_giu(so, n3)), _dong_giu(so, n2)), (sorted(d.name for d in so.items), []))
 	la("Bếp xếp: ngày giao giữ nguyên", str(frappe.db.get_value("Sales Order", so.name, "delivery_date")), n3)

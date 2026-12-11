@@ -7,8 +7,10 @@ Sáu, làm thứ Năm: Sales thấy lịch giao thứ Sáu, Bếp thấy đúng 
 thứ Năm. Các ca chốt:
   1. ngày làm mặc định trước ngày giao 1 ngày, Bếp đổi được trong khoảng
      [hôm nay, ngày giao] và không sớm quá 7 ngày;
-  2. nhóm Đơn sỉ, cột Giữ chỗ (Bán được), suất Refill đều theo ngày làm;
-  3. hoá đơn ngày giao không trừ Bán được thứ Sáu lần nữa (Kênh khác);
+  2. nhóm Đơn sỉ và suất Refill theo ngày làm; cột Giữ chỗ (Bán được) giữ từ
+     ngày làm tới lúc giao (Codex #730: bánh làm thứ Năm còn trong tủ, chuyển
+     sang tồn thứ Sáu); giao xong nhả Giữ chỗ, Kênh khác ngày giao trừ;
+  3. chuỗi chốt ngày làm, giao, chốt ngày giao: tồn không còn bánh ảo;
   4. Sales đổi ngày giao thì ngày làm Bếp xếp theo ngày cũ hết hiệu lực;
   5. Bếp xếp ngày làm chạy thật trên Frappe giả: quyền, khoá đơn, đo lại.
 Dữ liệu giả hết, không tên quán thật.
@@ -75,7 +77,10 @@ def _thu_sau_lam_thu_nam():
 	nam, sau = bs.nhom_bep([d], THU_NAM), bs.nhom_bep([d], THU_SAU)
 	la("thứ Năm: một đơn đã chốt", [r["ma"] for r in nam["da_chot"]], ["BSI26120001"])
 	la("thứ Năm: Bếp làm 30 Croissant", [(x["ma"], x["sl"]) for x in nam["tong"]], [(CRO, 30.0)])
-	la("thứ Sáu: không đơn, không số", (sau["da_chot"], sau["cho_xep"], sau["tong"]), ([], [], []))
+	la("thứ Sáu: không đơn phải làm, không số", (sau["da_chot"], sau["cho_xep"], sau["tong"]), ([], [], []))
+	la("thứ Sáu: đơn ở mục Giao ngày này, đã làm hôm trước", [r["ma"] for r in sau["giao_hom_nay"]], ["BSI26120001"])
+	la("thứ Năm: không ở mục giao", nam["giao_hom_nay"], [])
+	la("chờ tiền về: không ở mục giao", bs.nhom_bep([_don("Y", THU_SAU, THU_NAM, tt="cho_tt")], THU_SAU)["giao_hom_nay"], [])
 	la("Sales: ngày giao vẫn thứ Sáu", nam["da_chot"][0]["ngay_hen"], THU_SAU)
 	# Bếp dời sang thứ Tư: thứ Năm trống, thứ Tư có số.
 	d2 = _don("BSI26120001", THU_SAU, "2026-12-16")
@@ -85,15 +90,21 @@ def _thu_sau_lam_thu_nam():
 	la("đơn thiếu ô ngày làm: suy thứ Năm", len(bs.nhom_bep([_don("X", THU_SAU)], THU_NAM)["da_chot"]), 1)
 
 
-@ca("v786 Kênh khác: hoá đơn ngày giao của đơn sỉ làm hôm khác bị bỏ; làm đúng ngày giao, đơn thường, dòng không có phiếu đặt vẫn tính")
-def _bo_kenh_khac_thuan():
-	from vagabond import kiem_banh
+@ca("v786 ngày giữ chỗ đơn sỉ: từ ngày làm tới hết ngày giao; làm đúng ngày giao là một ngày; thiếu ngày làm chỉ ngày giao")
+def _ngay_giu():
+	la("làm thứ Năm, giao thứ Sáu", bs.ngay_giu_si(THU_NAM, THU_SAU), [THU_NAM, THU_SAU])
+	la("làm thứ Tư", bs.ngay_giu_si("2026-12-16", THU_SAU), ["2026-12-16", THU_NAM, THU_SAU])
+	la("làm đúng ngày giao", bs.ngay_giu_si(THU_SAU, THU_SAU), [THU_SAU])
+	la("thiếu ngày làm", bs.ngay_giu_si(None, THU_SAU), [THU_SAU])
+	la("thiếu cả hai", bs.ngay_giu_si(None, None), [])
+	from vagabond import dat_banh
 
-	lam = {"SO-SI": bs.ngay_iso(THU_NAM)}
-	la("đơn sỉ làm thứ Năm, hoá đơn thứ Sáu: bỏ", kiem_banh.bo_dong_si_khac_ngay_lam("SO-SI", lam, THU_SAU), True)
-	la("đơn sỉ làm thứ Năm, hoá đơn thứ Năm: tính", kiem_banh.bo_dong_si_khac_ngay_lam("SO-SI", lam, THU_NAM), False)
-	la("phiếu đặt thường: tính", kiem_banh.bo_dong_si_khac_ngay_lam("SO-LE", lam, THU_SAU), False)
-	la("dòng không có phiếu đặt: tính", kiem_banh.bo_dong_si_khac_ngay_lam(None, lam, THU_SAU), False)
+	d = [{"parent": "SO-SI", "delivery_date": THU_SAU}, {"parent": "SO-LE", "delivery_date": THU_SAU}]
+	lich = {"SO-SI": (bs.ngay_iso(THU_NAM), bs.ngay_iso(THU_SAU))}
+	la("trải dòng sỉ mỗi ngày giữ", [(x["parent"], x["delivery_date"]) for x in dat_banh.trai_ngay_giu_si(d, lich)],
+		[("SO-SI", THU_NAM), ("SO-SI", THU_SAU), ("SO-LE", THU_SAU)])
+	la("thứ Năm: chỉ bản thứ Năm của dòng sỉ, phiếu thường để bên gọi lọc", [(x["parent"], x["delivery_date"])
+		for x in dat_banh.trai_ngay_giu_si(d, lich, THU_NAM)], [("SO-SI", THU_NAM), ("SO-LE", THU_SAU)])
 
 
 @ca("v786 đổi sang ngày làm (THUẦN): chỉ dòng đơn sỉ đổi ngày; lọc khoảng [tu, den) theo ngày đã đổi")
@@ -136,19 +147,62 @@ def _tom_ok(n, khoa=False):
 	return {"tinh_bep": 1}
 
 
-@ca("v786 Giữ chỗ chạy thật qua dat_banh.dem_giu_cho: đơn sỉ giao thứ Sáu trừ Bán được thứ Năm (30); thứ Sáu chỉ còn phiếu lẻ (2)")
+@ca("v786 Giữ chỗ chạy thật qua dat_banh.dem_giu_cho: đơn sỉ giao thứ Sáu giữ 30 từ thứ Năm (ngày làm) tới thứ Sáu; trước ngày làm không giữ")
 def _giu_cho():
 	from vagabond import dat_banh
 
 	with mock.patch.object(_fr, "get_all", _get_all_so()), mock.patch.object(bs, "tom_tat", _tom_ok), \
 			mock.patch.object(dat_banh, "kem_da_xuat_hd", lambda ds: ds):
-		nam, sau = dat_banh.dem_giu_cho(THU_NAM), dat_banh.dem_giu_cho(THU_SAU)
+		tu, nam, sau = dat_banh.dem_giu_cho("2026-12-16"), dat_banh.dem_giu_cho(THU_NAM), dat_banh.dem_giu_cho(THU_SAU)
+	la("thứ Tư (trước ngày làm): không giữ", tu, {})
 	la("thứ Năm: 30 của đơn sỉ", nam, {CRO: 30})
-	la("thứ Sáu: 2 của phiếu lẻ", sau, {CRO: 2})
+	la("thứ Sáu trước khi giao: 30 sỉ + 2 lẻ", sau, {CRO: 32})
 	with mock.patch.object(_fr, "get_all", _get_all_so(ngay_lam="2026-12-16")), mock.patch.object(bs, "tom_tat", _tom_ok), \
 			mock.patch.object(dat_banh, "kem_da_xuat_hd", lambda ds: ds):
 		la("Bếp xếp thứ Tư: thứ Tư 30", dat_banh.dem_giu_cho("2026-12-16"), {CRO: 30})
-		la("Bếp xếp thứ Tư: thứ Năm trống", dat_banh.dem_giu_cho(THU_NAM), {})
+		la("Bếp xếp thứ Tư: thứ Năm vẫn giữ (bánh còn trong tủ)", dat_banh.dem_giu_cho(THU_NAM), {CRO: 30})
+		la("Bếp xếp thứ Tư: thứ Ba không giữ", dat_banh.dem_giu_cho("2026-12-15"), {})
+
+
+@ca("v786 Codex #730 chuỗi đủ: chốt ngày làm thứ Năm, giao thứ Sáu, chốt thứ Sáu: Bán được không lần nào cộng bánh sỉ, tồn sang thứ Bảy không còn bánh ảo")
+def _chuoi_chot():
+	from vagabond import dat_banh, kiem_banh
+
+	def ban_duoc(ton, sx, don_khac, giu):
+		# Đúng công thức co_the_ban của doctype Kiểm bánh ngày cho các cột dùng ở đây.
+		return ton + sx - don_khac - giu
+	xuat = {}
+
+	def kem(ds):
+		return [dict(d, da_xuat_hd=xuat.get(d["parent"], 0)) for d in ds]
+	sis = [_fr._dict(name="SINV-SI", custom_nguon="Bán sỉ", custom_pancake_display_id=None)]
+	hd = [_fr._dict(parent="SINV-SI", item_code=CRO, qty=30, sales_order="SO-SI")]
+
+	def get_all(dt, filters=None, fields=None, **k):
+		if dt == "Sales Invoice Item":
+			return hd
+		return _get_all_so(hang_si=30)(dt, filters=filters, fields=fields, **k)
+	with mock.patch.object(_fr, "get_all", get_all), mock.patch.object(bs, "tom_tat", _tom_ok), \
+			mock.patch.object(dat_banh, "kem_da_xuat_hd", kem):
+		# Thứ Năm: Bếp làm 30 cho sỉ, chưa giao.
+		giu_nam = dat_banh.dem_giu_cho(THU_NAM).get(CRO, 0)
+		with mock.patch.object(_fr.db, "sql", lambda *a, **k: []):
+			khac_nam = kiem_banh._dem_don_khac(THU_NAM)[0].get(CRO, 0)
+		la("thứ Năm: Bán được 0 (30 làm cho sỉ)", ban_duoc(0, 30, khac_nam, giu_nam), 0)
+		ton_sau = 30 - kiem_banh.so_roi_tu(0, 0, khac_nam, 0)
+		la("chốt thứ Năm: 30 bánh còn trong tủ sang thứ Sáu", ton_sau, 30)
+		# Thứ Sáu sáng, chưa giao: phiếu lẻ 2 cũng giữ.
+		giu_sang = dat_banh.dem_giu_cho(THU_SAU).get(CRO, 0)
+		la("thứ Sáu chưa giao: Bán được không cộng bánh sỉ", ban_duoc(ton_sau, 0, 0, giu_sang - 2), 0)
+		# Giao xong: hoá đơn 30, Giữ chỗ nhả, Kênh khác trừ.
+		xuat["SO-SI"] = 30
+		giu_chieu = dat_banh.dem_giu_cho(THU_SAU).get(CRO, 0)
+		with mock.patch.object(_fr.db, "sql", lambda *a, **k: sis):
+			khac_sau = kiem_banh._dem_don_khac(THU_SAU)[0].get(CRO, 0)
+	la("giao xong: Giữ chỗ thứ Sáu còn phiếu lẻ 2", giu_chieu, 2)
+	la("giao xong: Kênh khác thứ Sáu 30", khac_sau, 30)
+	la("giao xong: Bán được thứ Sáu vẫn 0 (không trừ hai lần)", ban_duoc(ton_sau, 0, khac_sau, giu_chieu - 2), 0)
+	la("chốt thứ Sáu: tồn sang thứ Bảy 0, không bánh ảo", ton_sau - kiem_banh.so_roi_tu(0, 0, khac_sau, 0), 0)
 
 
 @ca("v786 suất Refill chạy thật qua dat_banh.dong_tieu_thu: đơn sỉ giao thứ Sáu ăn suất thứ Năm; khoảng tới thứ Năm vẫn đọc được đơn giao sau khoảng")
@@ -169,26 +223,6 @@ def _refill():
 	la("đọc rộng thêm 7 ngày", hoi[0], (THU_NAM, "2026-12-25"))
 	la("khoảng [thứ Năm, thứ Sáu): chỉ đơn sỉ, ở thứ Năm", refill.tieu_thu_phieu_dat(dong, ("BAWC",)), {THU_NAM: {CRO: 30}})
 	la("tới hết thứ Sáu: sỉ thứ Năm, lẻ thứ Sáu", refill.tieu_thu_phieu_dat(ca_hai, ("BAWC",)), {THU_NAM: {CRO: 30}, THU_SAU: {CRO: 2}})
-
-
-@ca("v786 Kênh khác chạy thật qua kiem_banh._dem_don_khac thứ Sáu: hoá đơn giao đơn sỉ (làm thứ Năm) không trừ lần nữa; bill tại quầy vẫn trừ")
-def _kenh_khac():
-	from vagabond import kiem_banh
-
-	sis = [_fr._dict(name="SINV-SI", custom_nguon="Bán sỉ", custom_pancake_display_id=None),
-		_fr._dict(name="SINV-Q", custom_nguon="Tại quầy", custom_pancake_display_id=None)]
-	dong = [_fr._dict(parent="SINV-SI", item_code=CRO, qty=30, sales_order="SO-SI"),
-		_fr._dict(parent="SINV-Q", item_code=CRO, qty=3, sales_order=None)]
-
-	def get_all(dt, filters=None, fields=None, **k):
-		if dt == "Sales Invoice Item":
-			return dong
-		return _get_all_so()(dt, filters=filters, fields=fields, **k)
-	with mock.patch.object(_fr.db, "sql", lambda *a, **k: sis), mock.patch.object(_fr, "get_all", get_all):
-		sau = kiem_banh._dem_don_khac(THU_SAU)[0]
-		nam = kiem_banh._dem_don_khac(THU_NAM)[0]
-	la("thứ Sáu: chỉ 3 của quầy", sau.get(CRO), 3)
-	la("hoá đơn lập thứ Năm (ngày làm): vẫn tính như cũ", nam.get(CRO), 33)
 
 
 class _So:
@@ -236,7 +270,7 @@ def _xep():
 	la("ngày giao giữ nguyên", (so.o["delivery_date"], so.o["vgb_si_ngay_xn"]), (THU_SAU, THU_SAU))
 	la("đơn trả về cho Bếp", (r["don"]["ngay_lam"], r["don"]["lam_da_xep"], r["don"]["ngay_hen"]), ("2026-12-16", 1, THU_SAU))
 	dung("không lọt tiền", "tong" not in r["don"] and "con_lai" not in r["don"])
-	la("đo lại thứ Năm (cũ) và thứ Tư (mới)", so.do, [["2026-12-16", THU_NAM]])
+	la("đo lại mọi ngày giữ cũ và mới", so.do, [["2026-12-16", THU_NAM, THU_SAU]])
 	dung("ghi vết", any("Bếp xếp ngày làm 16/12/2026 (giao 18/12/2026)" in c for c in so.cmt))
 	from vagabond import kiem_banh
 
@@ -275,6 +309,8 @@ def _hook_ngay():
 	si = _Doc(items=[{"item_code": CRO, "delivery_date": THU_SAU}], vgb_si_ma="BSI26120001", vgb_si_ngay_muon=THU_SAU,
 		vgb_si_ngay_xn=THU_SAU, delivery_date=THU_SAU, vgb_si_ngay_lam=None)
 	la("đơn sỉ: thứ Sáu và thứ Năm", sorted(dat_banh.ngay_nhan_cua(si)), [THU_NAM, THU_SAU])
+	si["vgb_si_ngay_lam"] = "2026-12-16"
+	la("Bếp xếp thứ Tư: đo cả thứ Tư, Năm, Sáu", sorted(dat_banh.ngay_nhan_cua(si)), ["2026-12-16", THU_NAM, THU_SAU])
 	le = _Doc(items=[{"item_code": CRO, "delivery_date": THU_SAU}])
 	la("phiếu thường: thứ Sáu", dat_banh.ngay_nhan_cua(le), [THU_SAU])
 

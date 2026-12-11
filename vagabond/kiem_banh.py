@@ -800,13 +800,6 @@ def _dong_bo_mot_lan(ngay=None):
 NGUON_PANCAKE = ("", "pancake")
 
 
-def bo_dong_si_khac_ngay_lam(so, lam, ngay):
-	"""Dòng hoá đơn của đơn sỉ web có bỏ khỏi Kênh khác của `ngay` không. THUẦN.
-	Bỏ khi đơn sỉ có ngày làm khác `ngay`: số đó đã trừ ở ngày làm."""
-	n = (lam or {}).get(so) if so else None
-	return bool(n) and str(n)[:10] != str(ngay)[:10]
-
-
 def _dem_don_khac(ngay, dang_theo_doi=None):
 	"""Dem banh da ban qua kenh khac Pancake trong ngay, tu hoa don ban ra.
 
@@ -846,23 +839,12 @@ def _dem_don_khac(ngay, dang_theo_doi=None):
 	dong = frappe.get_all(
 		"Sales Invoice Item",
 		filters={"parent": ["in", sorted(theo_ten)]},
-		fields=["parent", "item_code", "qty", "sales_order"],
+		fields=["parent", "item_code", "qty"],
 		limit_page_length=0,
 	)
-	# v786 (#704 đợt 3): hoá đơn ngày giao của đơn sỉ web đã trừ vào Bán được
-	# của NGÀY LÀM (cột Giữ chỗ), không trừ lần nữa vào ngày giao khi Bếp làm
-	# hôm khác. Một nguồn: banh_si.ngay_lam_cua_don.
-	cac_so = {r.get("sales_order") for r in dong if r.get("sales_order")}
-	lam = {}
-	if cac_so:
-		from vagabond import banh_si
-
-		lam = banh_si.ngay_lam_cua_don(cac_so)
 	dem, mo_ta = {}, {}
 	theo_doi = {str(x).upper() for x in (dang_theo_doi or set())}
 	for r in dong:
-		if bo_dong_si_khac_ngay_lam(r.get("sales_order"), lam, ngay):
-			continue
 		ma = str(r.item_code or "").strip()
 		if not ma.upper().startswith(TIEN_TO_MA) and ma.upper() not in theo_doi:
 			continue
