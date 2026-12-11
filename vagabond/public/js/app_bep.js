@@ -28614,7 +28614,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '785';
+var APPVER = '789';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -88590,7 +88590,7 @@ function htkVeDaiTin(el, ht, o) {
   html += htkGoiYHtml(m.goi_y);
   tinw.innerHTML = html;
   tinw.querySelectorAll('[data-gyv]').forEach(function (b) {
-    b.onclick = function () { var v = ((m.goi_y || {}).viec || [])[+b.dataset.gyv]; if (v) htkLamViec(el, ht, o, v); };
+    b.onclick = function () { if (+(m.goi_y || {}).dang_doc) return; var v = ((m.goi_y || {}).viec || [])[+b.dataset.gyv]; if (v) htkLamViec(el, ht, o, v); };
   });
   var cu = tinw.querySelector('[data-cu]');
   if (cu) cu.onclick = function () { htkTaiCu(el, ht, o, cu); };
@@ -88681,10 +88681,11 @@ function htkGoiYHtml(g) {
   if (!g.bat || (!g.tom_tat && !(g.viec || []).length)) return '';
   var phu = (g.viec || []).filter(function (v) { return v.phu; }).map(function (v) { return v.phu; })[0] || '';
   return '<div class="hk-gys" role="note" aria-label="Gợi ý cho Sales, chỉ Sales thấy"><div class="h">' + htkIc('sparkles', 16) + 'Gợi ý cho Sales <i>· chỉ Sales thấy' +
-    (g.tay && g.loai_ai && g.loai_ai !== g.loai ? ' · trợ lý đoán: ' + h(g.loai_ai) : '') + (+g.dang_doc ? ' · đang đọc tin mới' : '') + '</i></div>' +
+    (g.tay && g.loai_ai && g.loai_ai !== g.loai ? ' · trợ lý đoán: ' + h(g.loai_ai) : '') + (+g.dang_doc ? ' · đang đọc tin mới, chờ gợi ý mới' : '') + '</i></div>' +
     (g.tom_tat ? '<div class="tt">' + h(g.tom_tat) + '</div>' : '') +
     ((g.viec || []).length ? '<div class="nu">' + g.viec.map(function (v, i) {
-      return '<button class="hk-nb" data-gyv="' + i + '">' + htkIc(HTK_IC_VIEC[v.ma] || 'arrow-right', 16) + '<span>' + h(v.chu || '') + '</span></button>';
+      /* BL-07 (kiểm thử Sales 11/12): khách vừa nhắn thêm, trợ lý đang đọc lại: việc theo tin cũ tạm khoá tới khi có gợi ý mới. */
+      return '<button class="hk-nb" data-gyv="' + i + '"' + (+g.dang_doc ? ' disabled aria-disabled="true"' : '') + '>' + htkIc(HTK_IC_VIEC[v.ma] || 'arrow-right', 16) + '<span>' + h(v.chu || '') + '</span></button>';
     }).join('') + '</div>' : '') + (phu ? '<div class="ph">' + h(phu) + '</div>' : '') + '</div>';
 }
 var HTK_IC_VIEC = { lap_lai: 'repeat', mo_tao_don: 'shopping-cart', gui_mon: 'cake', hoi_thieu: 'message-circle', cau_mau: 'book-open', gui_form: 'clipboard-list', gui_qr: 'scan' };
@@ -88882,9 +88883,15 @@ function htkCauKemMon(el, n) {
     HTK_NUT_DAT + '" để tiệm lên đơn giúp ' + x + ' nha.';
 }
 
+/* THUẦN (BL-04, kiểm thử Sales 11/12): Chọn lại đổi số món thì câu máy soạn theo số mới; câu Sales đã sửa giữ nguyên. */
+function htkCauKemTheoSo(st, cauMay) {
+  if (st.chu === null || st.chu === undefined || st.chu === st.chuMay) { st.chu = cauMay; st.chuMay = cauMay; }
+  return st.chu;
+}
+
 function htkXemTruocMon(el, ht, o, mo) {
   var st = el.hkGm, kenh = (((el.hkM || {}).ht) || {}).kenh || '', n = st.chon.length;
-  if (st.chu === null) st.chu = htkCauKemMon(el, n);
+  htkCauKemTheoSo(st, htkCauKemMon(el, n));
   var ghi = kenh === 'zalo' ? 'Zalo nhận mỗi món một tin ảnh kèm tên, giá, mô tả, rồi một tin có nút xem trên web và nút Đặt qua tin nhắn.' :
     kenh === 'whatsapp' ? 'WhatsApp nhận mỗi món một tin ảnh có nút Đặt qua tin nhắn; link xem và đặt trên web nằm trong tin.' :
     'Khách thấy ' + n + ' thẻ nằm ngang, vuốt để xem từng món.';
@@ -89002,6 +89009,14 @@ function htkViecKhac(el, ht, o) {
   });
 }
 
+/* THUẦN (BL-06, kiểm thử Sales 11/12): "Sau 2 giờ" đủ 2 giờ, làm tròn lên 5 phút (13:42 thành 15:45),
+   không cắt phút về giờ chẵn (13:40 từng ra 15:00, chỉ 1 giờ 20). */
+function htkSau2Gio(nay) {
+  var a = new Date(nay.getTime() + 2 * 3600000);
+  a.setSeconds(0, 0);
+  a.setMinutes(Math.ceil(a.getMinutes() / 5) * 5);
+  return a;
+}
 /* Giờ nhắc của Hứa nhắn lại: chip chọn nhanh. Trả chuỗi 'YYYY-MM-DD HH:MM:SS' hoặc null khi đóng. */
 function htkChonGioHen() {
   function chuoi(d) {
@@ -89010,7 +89025,7 @@ function htkChonGioHen() {
   }
   var nay = new Date();
   var c = [];
-  var a = new Date(nay.getTime() + 2 * 3600000); a.setMinutes(0, 0, 0); c.push({ label: 'Sau 2 giờ', phu: htkGio(chuoi(a)), value: chuoi(a) });
+  var a = htkSau2Gio(nay); c.push({ label: 'Sau 2 giờ', phu: htkGio(chuoi(a)), value: chuoi(a) });
   var b = new Date(nay); b.setHours(17, 0, 0, 0); if (b > nay) c.push({ label: 'Chiều nay 17:00', phu: 'Nhắc trong hôm nay', value: chuoi(b) });
   var m = new Date(nay.getTime() + 86400000); m.setHours(9, 0, 0, 0); c.push({ label: 'Sáng mai 9:00', phu: htkNgayVn(chuoi(m)), value: chuoi(m) });
   var t3 = new Date(nay.getTime() + 3 * 86400000); t3.setHours(9, 0, 0, 0); c.push({ label: 'Ba ngày nữa', phu: htkNgayVn(chuoi(t3)) + ' 9:00', value: chuoi(t3) });
@@ -89380,11 +89395,20 @@ function htkDoiAi(p, dien) {
     them({ k: k, nhan: o[1], cu: String(cu), moi: String(moi) });
   });
   var mon = p.mon || [];
-  if (mon.length) (dien.mon || []).forEach(function (m) {
+  /* BL-01 (kiểm thử Sales 11/12): món trợ lý đọc là MỌI món khách chốt (LUAT_DIEN_DON), nên món mới trong khi
+     món đang có trên nháp không còn trong danh sách là ĐỔI MÓN (đổi cỡ Full sang Mini): một dòng "Đổi món" bỏ món
+     cũ, thêm món mới. Chỉ khi trợ lý nêu đủ mã mọi món; còn món chưa rõ mã thì vẫn là Thêm món như trước. */
+  var dm = dien.mon || [], du = dm.length && dm.every(function (m) { return m && m.ma; });
+  var moiDs = du ? dm.filter(function (m) { return !mon.some(function (z) { return z.ma === m.ma; }); }) : [];
+  var boDs = du ? mon.filter(function (z) { return z.ma && !dm.some(function (m) { return m.ma === z.ma; }); }) : [];
+  function tenSl(z) { return (z.ten || z.ma) + ' x' + z.sl; }
+  if (mon.length) dm.forEach(function (m) {
     var co = mon.filter(function (z) { return z.ma === m.ma; })[0];
     if (co && +co.sl !== +m.sl) them({ k: 'mon:' + m.ma, nhan: 'Số lượng ' + (co.ten || m.ten || m.ma), cu: String(co.sl), moi: String(m.sl) });
-    else if (!co) them({ k: 'mon+' + m.ma, nhan: 'Thêm món', cu: '', moi: (m.ten || m.ma) + ' x' + m.sl, mon: m });
+    else if (!co && !(moiDs.length && boDs.length)) them({ k: 'mon+' + m.ma, nhan: 'Thêm món', cu: '', moi: tenSl(m), mon: m });
   });
+  if (mon.length && moiDs.length && boDs.length) them({ k: 'mon~' + boDs.map(function (z) { return z.ma; }).join(',') + '>' + moiDs.map(function (m) { return m.ma; }).join(','),
+    nhan: 'Đổi món', cu: boDs.map(tenSl).join(', '), moi: moiDs.map(tenSl).join(', '), bo: boDs.map(function (z) { return z.ma; }), mon_moi: moiDs });
   return ra;
 }
 /* THUẦN (Codex #716): đặt địa chỉ mới gõ chữ thì bỏ liên kết sổ địa chỉ, toạ độ, phường, tỉnh và phí giao đã tra
@@ -89400,6 +89424,10 @@ function htkApDoi(p, x) {
     if (co) co.sl = Math.max(1, Math.min(99, +x.moi || 1));
   } else if (x.k.indexOf('mon+') === 0) {
     htkThemMonGoiY(p, x.mon, x.mon.sl);
+  } else if (x.k.indexOf('mon~') === 0) {
+    /* BL-01: đổi món thay món cũ, không cộng thêm. */
+    p.mon = (p.mon || []).filter(function (z) { return (x.bo || []).indexOf(z.ma) < 0; });
+    (x.mon_moi || []).forEach(function (m) { htkThemMonGoiY(p, m, m.sl); });
   } else if (x.k === 'dia_chi') htkDatDiaChi(p, x.moi);
   else p[x.k] = x.moi;
   var o = x.k.indexOf('mon') === 0 ? 'mon' : x.k;
@@ -89414,7 +89442,8 @@ function htkApTuDien(S2, kq) {
     var da = htkGhepAi(p, htkBoSua(kq.dien, p.sales_sua));
     p.ai_tin = kq.tin;
     var gy = htkLocGoiY(kq.goi_y_mon, p);
-    if (gy.length) S2.goi_y_mon = gy;
+    /* BL-08 (kiểm thử Sales 11/12): tin mới thay hẳn gợi ý món cũ, kể cả khi tin mới không gợi ý món nào. */
+    S2.goi_y_mon = gy;
     thay = true;
   }
   var doi = htkDoiAi(p, kq.dien);

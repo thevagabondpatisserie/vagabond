@@ -211,7 +211,8 @@ def cho_hoi_thoai(h):
 		return ra
 	moc_don = _moc_don(h["name"])
 	sau_don = moc_don is None or get_datetime(gy.get("luc")) > moc_don
-	viec = G.viec_cuoi(gy, gy.get("dien") if sau_don else {}, _nhap_du(h["name"]), bool(sau_don and gy.get("lap_lai")))
+	viec = G.viec_cuoi(gy, gy.get("dien") if sau_don else {}, _nhap_du(h["name"]), bool(sau_don and gy.get("lap_lai")),
+		h.get("loai_chat") or gy.get("loai") or "")
 	for v in viec:
 		if v["ma"] == "lap_lai":
 			v["phu"] = "Khách muốn lấy như đơn trước: bấm để chép món, người nhận, địa chỉ của đơn trước vào Tạo đơn, kiểm lại từng ô viền xanh."
@@ -222,7 +223,7 @@ def cho_hoi_thoai(h):
 			v["phu"] = "Khách đã nói đủ thông tin" + (": nháp đã điền sẵn, kiểm rồi bấm Tạo đơn." if ra["tu_dien"] else ": bấm Điền từ chat trong thẻ Tạo đơn.")
 	ra.update({"tom_tat": gy.get("tom_tat") or "", "viec": viec, "luc": gy.get("luc") or "",
 		# Khách đã nhắn thêm sau lượt đọc: gợi ý sắp đổi (lượt đọc mới đang hẹn).
-		"dang_doc": 1 if h.get("goi_y_cho") else 0})
+		"dang_doc": G.dang_doc(get_datetime(h.get("goi_y_cho")) if h.get("goi_y_cho") else None, now_datetime())})
 	return ra
 
 

@@ -11,6 +11,8 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+## v789
+- Chat tư vấn khách: Đổi món và gợi ý theo đúng ý khách
 
 ## v785
 - Lô chi MB: gửi BGĐ, UNC cả lô và chia sẻ UNC

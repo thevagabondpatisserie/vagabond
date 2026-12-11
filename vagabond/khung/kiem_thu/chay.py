@@ -489,6 +489,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_thu_tu_chat_783,
 	# v784 Lô chi MB phần 2: Gửi BGĐ, UNC cả lô, Chia sẻ UNC (anh Việt 11/12/2026).
 	thu_lo_chi_784,
+	# v789 Gợi ý cho Sales và thẻ Tạo đơn hiểu đúng ý khách (kiểm thử Sales 11/12/2026, BL-01, 03, 04, 06, 07, 08, 12).
+	thu_goi_y_dung_y_789,
 )
 
 

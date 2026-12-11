@@ -147,7 +147,12 @@ def du_thong_tin(dien):
 	return bool(dien.get("tai_quay")) or bool(dien.get("dia_chi"))
 
 
-def viec_cuoi(goi_y, dien, co_nhap_du=False, lap_lai=False):
+# BL-12 (kiểm thử Sales 11/12): hội thoại Khiếu nại không gợi ý việc bán (dùng lại đơn, mở Tạo đơn, gửi món,
+# form, QR); Sales xử lý khiếu nại trước, chỉ còn câu mẫu và câu hỏi.
+VIEC_BAN = ("lap_lai", "mo_tao_don", "gui_mon", "gui_form", "gui_qr")
+
+
+def viec_cuoi(goi_y, dien, co_nhap_du=False, lap_lai=False, loai=""):
 	"""THUẦN: danh sách việc hiện cho Sales. Khách đã nói đủ (theo trợ lý) hoặc nháp đã đủ ô
 	thì "Mở Tạo đơn" đứng đầu. Khách nói "lấy như lần trước" (lap_lai, máy chủ dò sau đơn
 	trước) thì "Dùng lại đơn trước" đứng đầu: Sales bấm mới chép, máy không tự dùng lại.
@@ -157,6 +162,8 @@ def viec_cuoi(goi_y, dien, co_nhap_du=False, lap_lai=False):
 		viec = [{"ma": "mo_tao_don"}] + [v for v in viec if v["ma"] not in ("hoi_thieu", "gui_form")]
 	if lap_lai:
 		viec = [{"ma": "lap_lai"}] + viec
+	if loai == "Khiếu nại":
+		viec = [v for v in viec if v["ma"] not in VIEC_BAN]
 	ra, da = [], set()
 	for v in viec:
 		if v["ma"] in da:
@@ -209,6 +216,18 @@ def moi_hon(moc_moi, moc_cu):
 def hen_doc(bay_gio, giay):
 	"""THUẦN: lúc hẹn đọc lại = giây sau tin cuối (gom các tin rời khách gửi liên tiếp)."""
 	return bay_gio + datetime.timedelta(seconds=int(giay))
+
+
+# BL-07: trợ lý đọc lại quá lâu (lịch chạy trễ, lỗi) thì mở khoá việc theo tin cũ để Sales không bị kẹt.
+DANG_DOC_TOI_DA_GIAY = 600
+
+
+def dang_doc(goi_y_cho, bay_gio):
+	"""THUẦN (BL-07, kiểm thử Sales 11/12): khách đã nhắn thêm, trợ lý sắp đọc lại. Gợi ý cũ tạm khoá
+	tới khi có gợi ý mới, nhưng không quá DANG_DOC_TOI_DA_GIAY sau lúc hẹn đọc."""
+	if not goi_y_cho:
+		return 0
+	return 1 if (bay_gio - goi_y_cho).total_seconds() <= DANG_DOC_TOI_DA_GIAY else 0
 
 
 def dien_sau_don(dien, co_tin_khach_sau_don):
@@ -399,9 +418,18 @@ _RE_LAP_LAI = re.compile(r"\b(nhu|giong|y nhu|theo)\s+(lan|don|hom|bua|dot)\s+(t
 	r"\bnhu\s+cu\b|\bdia chi cu\b|\bnhu\s+moi\s+lan\b|\blay\s+lai\s+(don|nhu|giong)\b|\bdat\s+lai\s+(don|nhu|giong)\b")
 
 
+# BL-03 (kiểm thử Sales 11/12): "không giao địa chỉ cũ", "đừng lấy như lần trước" là phủ định, không phải lặp lại.
+_RE_PHU_DINH = re.compile(r"\b(khong|ko|k|dung|chang|cha|khoi)\b(\s+[^\s,.!?;]+){0,2}\s*$")
+
+
 def muon_lap_lai(chu):
-	"""THUẦN: khách nói kiểu "lấy như lần trước", "địa chỉ cũ", "đặt lại như đơn trước"."""
-	return bool(_RE_LAP_LAI.search(bo_dau(chu)))
+	"""THUẦN: khách nói kiểu "lấy như lần trước", "địa chỉ cũ", "đặt lại như đơn trước".
+	Cụm có từ phủ định đứng trước trong hai từ, cùng vế câu (không, đừng, chẳng...) không tính."""
+	chu = bo_dau(chu)
+	for m in _RE_LAP_LAI.finditer(chu):
+		if not _RE_PHU_DINH.search(chu[max(0, m.start() - 40):m.start()]):
+			return True
+	return False
 
 
 def _mon_co_can_cu(ten, ma, tu, chu_so):
