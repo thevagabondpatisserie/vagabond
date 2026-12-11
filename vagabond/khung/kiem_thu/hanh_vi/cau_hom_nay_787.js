@@ -266,6 +266,25 @@ function viTri(m, chon) { var s = m.khung.innerHTML || ''; return s.indexOf(chon
     dung('thoát', html.indexOf('<b>') < 0 && html.indexOf('&lt;b&gt;') >= 0);
   });
 
+  await ca('Codex #738: hộp Thở thuộc khung hộp thoại chung (hopTren nhận), Escape đóng hộp, dừng đồng hồ', async function () {
+    var m = moMan(kqVao());
+    var dung2 = [];
+    m.g.setInterval = function () { return 7; };
+    m.g.clearInterval = function (id) { dung2.push(id); };
+    vm.runInNewContext(['hopTren', 'hopDong', 'hopDangSua', 'vgbGiuTieuDiem', 'hopPhim'].map(function (t) { return layHam(NEN, t); }).join('\n'), m.g, { filename: 'hop-nen.js' });
+    await m.g.scrCc(); await tick();
+    bam(q(m, '[data-cctho]')); await tick();
+    var hop = m.tai.getElementById('ccThoHop');
+    dung('hopTren nhận hộp Thở', m.g.hopTren() === hop);
+    var xong = hop.querySelectorAll('[data-ccthoxong]')[0];
+    xong.focus();
+    /* Tab giữ trong hộp: DOM giả không hiểu bộ chọn của hopPhim, đo bằng Chromium thật (kich_ban Thở, phím Tab). */
+    m.g.hopPhim({ key: 'Escape', target: xong, preventDefault: function () {}, stopPropagation: function () {} });
+    await tick();
+    dung('Escape đóng hộp', !m.tai.getElementById('ccThoHop'));
+    dung('dừng đồng hồ', dung2.indexOf(7) >= 0);
+  });
+
   console.log('\n  v787 Câu cho hôm nay: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');
   process.exit(ket.hong ? 1 : 0);
 })();

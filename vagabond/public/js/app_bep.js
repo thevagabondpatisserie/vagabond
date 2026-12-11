@@ -85568,6 +85568,9 @@ function ccTho() {
   try { yen = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { }
   var hop = document.createElement('div');
   hop.id = 'ccThoHop';
+  /* Codex #738: lớp .sh để khung hộp thoại chung (00-nen.js hopTren, hopPhim, hopDanhDau) giữ Tab trong hộp,
+     Escape bấm nút data-hcx (Xong), đóng thì trả tiêu điểm về dòng Thở 3 nhịp. Kiểu dáng đặt thẳng trên hộp. */
+  hop.className = 'sh';
   hop.setAttribute('role', 'dialog');
   hop.setAttribute('aria-modal', 'true');
   hop.setAttribute('aria-label', 'Thở 3 nhịp');
@@ -85578,7 +85581,7 @@ function ccTho() {
     'box-shadow:0 12px 40px rgba(79,219,242,.35);transform:scale(.6)"></div>' +
     '<div aria-live="polite" style="text-align:center"><div data-ccthochu="1" style="font-size:28px;font-weight:700"></div>' +
     '<div data-ccthoso="1" style="font-size:17px;font-weight:600;color:#3b434a;margin-top:4px"></div></div>' +
-    '<button type="button" class="btn gh" data-ccthoxong="1" style="margin:0;width:auto;min-width:160px;min-height:48px;padding:0 22px">Xong</button>';
+    '<button type="button" class="btn gh" data-ccthoxong="1" data-hcx="1" style="margin:0;width:auto;min-width:160px;min-height:48px;padding:0 22px">Xong</button>';
   document.body.appendChild(hop);
   var t = 0, vong = hop.querySelector('[data-ccthovong]'), chuCu = '';
   function ve() {
