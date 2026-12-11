@@ -80,7 +80,9 @@ def _():
 
 	gui = []
 	with patch.object(hop_thu_khach, "gui_trong_khoa", lambda ht_, chu, *a, **k: gui.append(chu) or {"ok": 1}), \
-			patch("vagabond.trang_banh_vue.cong_tac_bat", lambda: True):
+			patch("vagabond.trang_banh_vue.cong_tac_bat", lambda: True), \
+			patch.object(form_khach, "_ma_dat_qua_form", lambda: {mon.item_code}):
+		# Codex #739: danh mục web của ca là danh mục giả có đúng món của ca, không đọc Kiểm bánh, mùa vụ thật.
 		r = form_khach.tao_form(ht.name, "kiem761")
 	_DA_TAO.append((form_khach.DT, r["form"]))
 	# v788 BL-15: trang đặt bánh dùng danh mục mà món không có trong đó thì không gửi link, báo tên món.
