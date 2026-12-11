@@ -650,6 +650,9 @@ def gui_mon(ht=None, mon=None, chu_kem=None, khoa_gui=None):
 	if loi:
 		frappe.throw(loi, title="Chưa gửi được")
 	# Mã món kiểm lại ở cửa ghi: chỉ món đang bán, có giá (cùng luật ô chọn món).
+	si = [m for m in ma_ds if hop_thu_don.la_ma_si(m)]
+	if si:
+		frappe.throw("Món %s là mã bánh sỉ, không gửi cho khách lẻ. Bỏ món này rồi gửi lại." % ", ".join(si), title="Chưa gửi được")
 	the = hop_thu_don.the_mon_cua(ma_ds)
 	la = [m for m in ma_ds if m not in {x["ma"] for x in the}]
 	if la:

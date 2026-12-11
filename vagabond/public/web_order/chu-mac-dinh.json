@@ -10047,6 +10047,31 @@
     "mac_dinh": "Link dùng được tới {luc}.",
     "nhom": "Form đặt bánh"
   },
+  "form_thieu_mon": {
+    "ten": "Form đặt bánh: Chưa đặt được qua trang này: {ds}. Quý khách chọn bánh khác hoặc nhắn The Vagabond để được hỗ trợ.",
+    "mac_dinh": "Chưa đặt được qua trang này: {ds}. Quý khách chọn bánh khác hoặc nhắn The Vagabond để được hỗ trợ.",
+    "nhom": "Form đặt bánh"
+  },
+  "form_thieu_them": {
+    "ten": "Form đặt bánh: phần thêm khi nhiều món chưa đặt được ( và {n} món nữa).",
+    "mac_dinh": " và {n} món nữa",
+    "nhom": "Form đặt bánh"
+  },
+  "form_thieu_xem": {
+    "ten": "Form đặt bánh: nút mở danh sách đủ món chưa đặt được.",
+    "mac_dinh": "Xem đủ {n} món",
+    "nhom": "Form đặt bánh"
+  },
+  "form_giam_mon": {
+    "ten": "Form đặt bánh: báo bánh mùa vụ còn ít hơn số trong form ({ds} là danh sách món).",
+    "mac_dinh": "Còn ít hơn số trong form: {ds}. Giỏ đã giữ theo số còn lại, Quý khách nhắn The Vagabond nếu cần thêm.",
+    "nhom": "Form đặt bánh"
+  },
+  "form_giam_dong": {
+    "ten": "Form đặt bánh: một món còn ít hơn số trong form.",
+    "mac_dinh": "{ten} còn {con} (form chọn {muon})",
+    "nhom": "Form đặt bánh"
+  },
   "form_nut_gui": {
     "ten": "Form đặt bánh: Gửi đơn",
     "mac_dinh": "Gửi đơn",

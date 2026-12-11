@@ -80,8 +80,15 @@ def tao_form(ht=None, khoa_gui=None):
 			p = json.loads(nhap[0].du_lieu or "{}") or {}
 		except ValueError:
 			p = {}
+	mon = [m for m in p.get("mon") or [] if isinstance(m, dict) and m.get("ma")]
+	ten = _ten_mon([m["ma"] for m in mon])
+	# BL-15 (kiểm thử Sales 11/12): món trang đặt bánh không đặt được thì báo Sales TRƯỚC khi gửi,
+	# liệt kê đủ món, không để khách mở form thấy giỏ trống.
+	thieu = F.mon_ngoai_danh_muc(mon, _ma_dat_qua_form())
+	if thieu:
+		frappe.throw(F.chu_mon_ngoai([ten.get(x) or x for x in thieu]), title="Chưa gửi được form")
 	dien = {"ten": p.get("ten") or (h.ten_hien if h.khach else ""), "sdt": p.get("sdt") or h.sdt or "",
-		"mon": [{"ma": m.get("ma"), "sl": m.get("sl")} for m in p.get("mon") or [] if isinstance(m, dict)]}
+		"mon": [{"ma": m.get("ma"), "sl": m.get("sl"), "ten": ten.get(m["ma"]) or m["ma"]} for m in mon]}
 	for cu in frappe.get_all(DT, filters={"hoi_thoai": ht, "trang_thai": F.TRANG_THAI_CHO}, pluck="name"):
 		frappe.db.set_value(DT, cu, "trang_thai", F.TRANG_THAI_HUY, update_modified=True)
 	het = add_to_date(now_datetime(), hours=ch["han_gio"])
@@ -94,6 +101,30 @@ def tao_form(ht=None, khoa_gui=None):
 		frappe.db.rollback()
 		frappe.throw(kq.get("loi") or "Kênh chưa nhận tin.", title="Chưa gửi được form")
 	return {"ok": 1, "form": f.name, "het_han": str(het)}
+
+
+def _ten_mon(ma):
+	if not ma:
+		return {}
+	return {r.name: r.item_name for r in frappe.get_all("Item", filters={"name": ["in", list(ma)]},
+		fields=["name", "item_name"], limit_page_length=0)}
+
+
+def _ma_dat_qua_form():
+	"""Mã món trang đặt bánh nhận vào giỏ của form: CÙNG nguồn trang đọc (bánh có sẵn hôm nay,
+	tab Đặt bánh trước, đợt Đặc biệt tuần này, hàng mùa vụ còn hàng). None khi trang còn dùng
+	danh mục tĩnh (bảng Bánh trên web chưa dùng): khi đó không chặn."""
+	from vagabond import kiem_banh, mua_vu
+
+	kb = kiem_banh.co_the_ban_hom_nay() or {}
+	if not kb.get("chi_hien"):
+		return None
+	ma = F.ma_trong_nhom(kb.get("nhom")) | F.ma_trong_nhom((kb.get("dat_truoc") or {}).get("nhom")) \
+		| F.ma_trong_nhom(kb.get("dac_biet"))
+	mv = mua_vu.hang_theo_mua() or {}
+	if mv.get("co"):
+		ma |= {str(m["ma"]) for m in mv.get("mon") or [] if m.get("ma") and not m.get("het")}
+	return ma
 
 
 def _tim(ma, khoa=False):
