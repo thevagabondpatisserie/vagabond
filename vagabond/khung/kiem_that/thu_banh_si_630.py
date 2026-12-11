@@ -124,7 +124,13 @@ def _cong_no():
 	la("chốt đúng ngày khách muốn", (t["lich"], str(frappe.db.get_value("Sales Order", so.name, "delivery_date")),
 		sorted({str(d) for d in frappe.get_all("Sales Order Item", filters={"parent": so.name}, pluck="delivery_date")})),
 		("da_chot", n3, [n3]))
-	la("đã chốt, công nợ: giữ chỗ đủ dòng", sorted(_dong_giu(so, n3)), sorted(d.name for d in so.items))
+	# v786 (#704 đợt 3): giữ chỗ vào NGÀY LÀM (mặc định trước ngày giao 1 ngày), không vào ngày giao.
+	n2 = str(add_days(today(), 2))
+	la("đã chốt, công nợ: giữ chỗ đủ dòng ở ngày làm", sorted(_dong_giu(so, n2)), sorted(d.name for d in so.items))
+	la("ngày giao không giữ chỗ", _dong_giu(so, n3), [])
+	khong_nem("Bếp xếp làm đúng ngày giao", lambda: bs.xep_ngay_lam(so.name, n3))
+	la("Bếp xếp: giữ chỗ sang ngày giao", (sorted(_dong_giu(so, n3)), _dong_giu(so, n2)), (sorted(d.name for d in so.items), []))
+	la("Bếp xếp: ngày giao giữ nguyên", str(frappe.db.get_value("Sales Order", so.name, "delivery_date")), n3)
 	ton0 = flt(frappe.db.get_value("Bin", {"item_code": ma, "warehouse": kho}, "actual_qty"))
 	kq = khong_nem("giao hàng", lambda: bs.giao_hang(so.name, kho, "Kiểm 630"))
 	if not kq:
@@ -160,7 +166,7 @@ def _tra_truoc():
 		return
 	la("trả trước", (so.vgb_si_tt, bs.tom_tat(so.name)["trang_thai"]), ("Trả trước", "cho_tt"))
 	_chot(so)
-	la("đã chốt nhưng chưa có tiền: không giữ chỗ", (bs.tom_tat(so.name)["lich"], _dong_giu(so, str(add_days(today(), 3)))), ("da_chot", []))
+	la("đã chốt nhưng chưa có tiền: không giữ chỗ", (bs.tom_tat(so.name)["lich"], _dong_giu(so, str(add_days(today(), 2)))), ("da_chot", []))
 	khac = frappe.get_doc({"doctype": "Payment Entry", "payment_type": "Receive", "company": cty, "party_type": "Customer",
 		"party": kh.name, "paid_amount": 300000, "received_amount": 300000, "posting_date": today(),
 		"paid_to": _mot("Account", {"company": cty, "account_type": "Cash", "is_group": 0, "disabled": 0}),
@@ -189,7 +195,7 @@ def _tra_truoc():
 	else:
 		dung("phải chặn giao khi phiếu còn nháp", False)
 	khong_nem("kế toán ghi sổ", lambda: bs.ghi_so_phieu(so.name, pe[0], ANH))
-	la("đủ tiền và đã chốt: giữ chỗ đủ dòng", sorted(_dong_giu(so, str(add_days(today(), 3)))), sorted(d.name for d in so.items))
+	la("đủ tiền và đã chốt: giữ chỗ đủ dòng ở ngày làm", sorted(_dong_giu(so, str(add_days(today(), 2)))), sorted(d.name for d in so.items))
 	kq = khong_nem("giao hàng", lambda: bs.giao_hang(so.name, kho))
 	if not kq:
 		return

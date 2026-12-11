@@ -544,7 +544,7 @@ def _quyen_that():
 		"luu_khach": {"khach": "x"}, "bang_gia": {"khach": "x"}, "tim_mon": {}, "luu_gia": {"khach": "x", "ma": "y", "gia": 1},
 		"bo_gia": {"khach": "x", "ma": "y"}, "ds_don": {}, "xem_don": {"name": "x"}, "kiem_tien_ve": {"name": "x"},
 		"ghi_so_phieu": {"name": "x", "phieu": "y"}, "giao_hang": {"name": "x", "kho": "y"}, "huy_don": {"name": "x", "ly_do": "khach doi y"},
-		"xep_lich": {"name": "x", "ngay": "2026-12-21"}}
+		"xep_lich": {"name": "x", "ngay": "2026-12-21"}, "xep_ngay_lam": {"name": "x", "ngay": "2026-12-20"}}
 	la("đủ hàm màn app", sorted(nv), sorted(t for t, (f, tr) in ds.items() if not any("allow_guest=True" in d for d in tr)))
 	cham = []
 	with mock.patch.object(_fr, "get_roles", lambda *a: ["Guest"]), mock.patch.object(_fr.db, "sql", lambda *a, **k: cham.append(a) or []), \

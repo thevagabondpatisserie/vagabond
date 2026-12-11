@@ -800,6 +800,13 @@ def _dong_bo_mot_lan(ngay=None):
 NGUON_PANCAKE = ("", "pancake")
 
 
+def bo_dong_si_khac_ngay_lam(so, lam, ngay):
+	"""Dòng hoá đơn của đơn sỉ web có bỏ khỏi Kênh khác của `ngay` không. THUẦN.
+	Bỏ khi đơn sỉ có ngày làm khác `ngay`: số đó đã trừ ở ngày làm."""
+	n = (lam or {}).get(so) if so else None
+	return bool(n) and str(n)[:10] != str(ngay)[:10]
+
+
 def _dem_don_khac(ngay, dang_theo_doi=None):
 	"""Dem banh da ban qua kenh khac Pancake trong ngay, tu hoa don ban ra.
 
@@ -839,12 +846,23 @@ def _dem_don_khac(ngay, dang_theo_doi=None):
 	dong = frappe.get_all(
 		"Sales Invoice Item",
 		filters={"parent": ["in", sorted(theo_ten)]},
-		fields=["parent", "item_code", "qty"],
+		fields=["parent", "item_code", "qty", "sales_order"],
 		limit_page_length=0,
 	)
+	# v786 (#704 đợt 3): hoá đơn ngày giao của đơn sỉ web đã trừ vào Bán được
+	# của NGÀY LÀM (cột Giữ chỗ), không trừ lần nữa vào ngày giao khi Bếp làm
+	# hôm khác. Một nguồn: banh_si.ngay_lam_cua_don.
+	cac_so = {r.get("sales_order") for r in dong if r.get("sales_order")}
+	lam = {}
+	if cac_so:
+		from vagabond import banh_si
+
+		lam = banh_si.ngay_lam_cua_don(cac_so)
 	dem, mo_ta = {}, {}
 	theo_doi = {str(x).upper() for x in (dang_theo_doi or set())}
 	for r in dong:
+		if bo_dong_si_khac_ngay_lam(r.get("sales_order"), lam, ngay):
+			continue
 		ma = str(r.item_code or "").strip()
 		if not ma.upper().startswith(TIEN_TO_MA) and ma.upper() not in theo_doi:
 			continue
@@ -1134,7 +1152,8 @@ def bang(ngay=None):
 def don_si(ngay=None):
 	"""v770 (#704 đợt 2): nhóm Đơn sỉ theo ngày dưới bảng Kiểm bánh.
 
-	Chờ xếp lịch để Bếp cân đối (không cộng); Đã chốt theo ngày giao, chỉ đơn
+	v786: theo ngày LÀM Bếp xếp (mặc định trước ngày giao 1 ngày).
+	Chờ xếp lịch để Bếp cân đối (không cộng); Đã chốt theo ngày làm, chỉ đơn
 	đủ điều kiện (banh_si.tinh_vao_bep) mới cộng vào số phải làm và trừ vào Bán
 	được qua cột Giữ chỗ. Không giá, không tiền, không số điện thoại."""
 	if frappe.session.user == "Guest":
@@ -1143,6 +1162,15 @@ def don_si(ngay=None):
 
 	ngay = getdate(ngay) if ngay else getdate()
 	return dict(banh_si.don_bep(ngay), ngay=str(ngay))
+
+
+@frappe.whitelist(methods=["POST"])
+def xep_ngay_lam_si(name, ngay):
+	"""v786 (#704 đợt 3): nút Lưu ngày làm ở nhóm Đơn sỉ. Quyền, khoá đơn và
+	kiểm ngày ở banh_si.xep_ngay_lam."""
+	from vagabond import banh_si
+
+	return banh_si.xep_ngay_lam(name, ngay)
 
 
 def _ten_nguoi_sx(ds):

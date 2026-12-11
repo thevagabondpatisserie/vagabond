@@ -78,6 +78,10 @@ RE_MA = re.compile(r"BSI[0-9]{8}")
 SO_NGAY_GIAO = 3
 KY_NO = 15
 NGAY_DAT_TOI_DA = 60
+# v786 (#704 đợt 3): Bếp làm đơn sỉ trước ngày giao. Chưa ai xếp thì ngày làm là
+# ngày giao trừ LAM_TRUOC ngày; Bếp đổi trên Kiểm bánh, sớm nhất LAM_SOM_NHAT ngày.
+LAM_TRUOC = 1
+LAM_SOM_NHAT = 7
 SL_TOI_DA = 5000
 DONG_TOI_DA = 60
 GIA_TOI_DA = 20000000
@@ -463,6 +467,44 @@ def loi_dong_y_muon(ngay_xn, hom_nay):
 	return ""
 
 
+def ngay_lam_tinh(luu, hen):
+	"""Ngày Bếp làm một đơn sỉ. THUẦN. Bếp đã xếp (`luu`, không sau ngày giao)
+	thì theo Bếp; chưa xếp thì ngày giao trừ LAM_TRUOC ngày. Chưa có ngày giao
+	thì None."""
+	h = ngay_iso(hen)
+	if not h:
+		return None
+	n = ngay_iso(luu)
+	if n and n <= h:
+		return n
+	return h - timedelta(days=LAM_TRUOC)
+
+
+def ngay_lam_mac_dinh(hen, hom_nay):
+	"""Ngày làm lưu lúc ngày giao vừa đổi. THUẦN. None là để mặc định (ngày giao
+	trừ LAM_TRUOC); mặc định rơi vào ngày đã qua (giao hôm nay) thì làm hôm nay."""
+	h, hn = ngay_iso(hen), ngay_iso(hom_nay)
+	if h and hn and h - timedelta(days=LAM_TRUOC) < hn:
+		return min(h, hn) if h >= hn else None
+	return None
+
+
+def kiem_ngay_lam(ngay, hen, hom_nay):
+	"""Ngày làm Bếp chọn có hợp lệ không. THUẦN. Trả date hoặc ném ValueError."""
+	n, h, hn = ngay_iso(ngay), ngay_iso(hen), ngay_iso(hom_nay)
+	if not n:
+		raise ValueError("Chọn ngày làm.")
+	if not h:
+		raise ValueError("Đơn chưa có ngày giao.")
+	if n > h:
+		raise ValueError("Ngày làm phải trước hoặc đúng ngày giao %s." % h.strftime("%d/%m"))
+	if n < hn:
+		raise ValueError("Ngày làm đã qua. Chọn từ hôm nay trở đi.")
+	if n < h - timedelta(days=LAM_SOM_NHAT):
+		raise ValueError("Làm sớm nhất %d ngày trước ngày giao." % LAM_SOM_NHAT)
+	return n
+
+
 def tinh_vao_bep(lich, trang_thai):
 	"""Đơn này có được cộng vào số Bếp phải làm (và trừ vào Bán được) không. THUẦN.
 
@@ -485,17 +527,19 @@ def loi_giao_lich(lich):
 def nhom_bep(ds, ngay):
 	"""Nhóm Đơn sỉ theo ngày cho màn Kiểm bánh. THUẦN.
 
-	`ds`: đơn sỉ đã bỏ tiền (mỗi đơn có lich, trang_thai, ngay_hen, dong).
-	Trả {cho_xep: [...], da_chot: [...], tong: [{ma, ten, anh, sl}]}:
-	  - cho_xep: đơn chưa chốt (Chờ xếp lịch, Chờ khách đồng ý) hẹn ngày này,
-	    để Bếp cân đối, KHÔNG cộng;
-	  - da_chot: đơn đã chốt giao ngày này, mỗi đơn có cờ `tinh` (đủ điều kiện);
+	`ds`: đơn sỉ đã bỏ tiền (mỗi đơn có lich, trang_thai, ngay_hen, ngay_lam, dong).
+	v786: nhóm theo NGÀY LÀM (Bếp xếp), không theo ngày giao: đơn giao thứ Sáu
+	làm thứ Năm hiện ở thứ Năm. Trả {cho_xep: [...], da_chot: [...], tong: [...]}:
+	  - cho_xep: đơn chưa chốt (Chờ xếp lịch, Chờ khách đồng ý) dự kiến làm ngày
+	    này, để Bếp cân đối, KHÔNG cộng;
+	  - da_chot: đơn đã chốt làm ngày này, mỗi đơn có cờ `tinh` (đủ điều kiện);
 	  - tong: tổng theo món của đơn `tinh`, là số đã trừ vào Bán được.
 	Đơn đã huỷ không hiện."""
 	n = ngay_iso(ngay)
 	cho, chot, tong = [], [], {}
 	for r in ds or []:
-		if r.get("trang_thai") == "da_huy" or ngay_iso(r.get("ngay_hen")) != n:
+		lam = ngay_iso(r.get("ngay_lam")) or ngay_lam_tinh(None, r.get("ngay_hen"))
+		if r.get("trang_thai") == "da_huy" or lam != n:
 			continue
 		if r.get("lich") != "da_chot":
 			cho.append(r)
@@ -625,6 +669,10 @@ TRUONG_MOI = {
 			"description": "Sales chốt ở màn Đơn sỉ web sau khi xem lịch Bếp. Khác ngày khách muốn thì chờ khách đồng ý."},
 		{"fieldname": "vgb_si_ngay_dong_y", "label": "Ngày khách đã đồng ý", "fieldtype": "Date",
 			"insert_after": "vgb_si_ngay_xn", "read_only": 1, "hidden": 1, "no_copy": 1},
+		# v786 (#704 đợt 3): Bếp xếp ngày làm trên Kiểm bánh. Trống là ngày giao trừ 1.
+		{"fieldname": "vgb_si_ngay_lam", "label": "Ngày làm (Bếp xếp)", "fieldtype": "Date",
+			"insert_after": "vgb_si_ngay_dong_y", "read_only": 1, "no_copy": 1,
+			"description": "Bếp đổi ở nhóm Đơn sỉ trên Kiểm bánh. Trống thì Bếp làm trước ngày giao 1 ngày."},
 	],
 }
 
@@ -1518,8 +1566,8 @@ def tom_tat(so_name, khoa=False):
 
 	so = frappe.db.get_value(SO, so_name, ["name", "docstatus", "customer", "customer_name", "delivery_date",
 		"transaction_date", "grand_total", "rounded_total", "net_total", "total_taxes_and_charges", "vgb_si_ma",
-		"vgb_si_tt", "vgb_si_du_lieu", "creation", "vgb_si_ngay_muon", "vgb_si_ngay_xn", "vgb_si_ngay_dong_y"],
-		as_dict=True, for_update=khoa)
+		"vgb_si_tt", "vgb_si_du_lieu", "creation", "vgb_si_ngay_muon", "vgb_si_ngay_xn", "vgb_si_ngay_dong_y",
+		"vgb_si_ngay_lam"], as_dict=True, for_update=khoa)
 	tong = flt(so.rounded_total) or flt(so.grand_total)
 	tra_truoc = so.vgb_si_tt == PT_TRA_TRUOC
 	cac_phieu = ds_phieu(so_name, khoa) if tra_truoc else []
@@ -1534,6 +1582,8 @@ def tom_tat(so_name, khoa=False):
 		"lich": lich, "lich_nhan": lich_nhan, "lich_khach": LICH_KHACH[lich],
 		"ngay_muon": str(so.vgb_si_ngay_muon or ""), "ngay_xn": str(so.vgb_si_ngay_xn or ""),
 		"ngay_hen": str(hen or ""), "tinh_bep": 1 if tinh_vao_bep(lich, ma) else 0,
+		# v786: ngày Bếp làm (đã xếp hay mặc định ngày giao trừ 1).
+		"ngay_lam": str(ngay_lam_tinh(so.vgb_si_ngay_lam, hen) or ""), "lam_da_xep": 1 if ngay_iso(so.vgb_si_ngay_lam) else 0,
 		"name": so.name, "ma": so.vgb_si_ma, "trang_thai": ma, "nhan": nhan, "khach": so.customer_name or so.customer,
 		"ma_khach": so.customer, "ngay": str(so.delivery_date or ""), "dat_luc": str(so.creation or "")[:16],
 		"tra_truoc": 1 if tra_truoc else 0, "cach_tra": so.vgb_si_tt or "",
@@ -1803,6 +1853,47 @@ def _do_lai_giu_cho(*cac_ngay):
 			frappe.log_error(frappe.get_traceback(), "banh_si: đo lại giữ chỗ ngày %s" % n)
 
 
+def _dat_lai_ngay_lam(name, hen):
+	"""Ngày giao vừa đổi: ngày làm Bếp xếp theo ngày cũ hết hiệu lực, về mặc định
+	(giao hôm nay thì làm hôm nay)."""
+	m = ngay_lam_mac_dinh(hen, _hom_nay())
+	frappe.db.set_value(SO, name, "vgb_si_ngay_lam", str(m) if m else None, update_modified=False)
+
+
+@frappe.whitelist(methods=["POST"])
+def xep_ngay_lam(name, ngay):
+	"""v786 (#704 đợt 3): Bếp (hay Sales) xếp ngày làm một đơn sỉ trên Kiểm bánh.
+	Ngày giao Sales chốt giữ nguyên; số sỉ chuyển sang Bán được của ngày làm."""
+	_kiem_quyen_xem()
+	_khoa_don(name)
+	t = tom_tat(name, khoa=True)
+	if t["trang_thai"] not in ("cho_tt", "cho_giao"):
+		frappe.throw("Đơn %s đã %s, không xếp ngày làm được." % (t["ma"], t["nhan"].lower()))
+	try:
+		n = kiem_ngay_lam(ngay, t["ngay_hen"], _hom_nay())
+	except ValueError as e:
+		frappe.throw(str(e))
+	cu = t.get("ngay_lam")
+	frappe.db.set_value(SO, name, "vgb_si_ngay_lam", str(n), update_modified=True)
+	frappe.get_doc(SO, name).add_comment("Comment", "Bếp xếp ngày làm %s (giao %s)." % (
+		n.strftime("%d/%m/%Y"), ngay_iso(t["ngay_hen"]).strftime("%d/%m/%Y")))
+	_do_lai_giu_cho(cu, n)
+	frappe.db.commit()
+	return {"ok": 1, "don": _an_cho_bep(tom_tat(name))}
+
+
+def ngay_lam_cua_don(ds_ten):
+	"""{phiếu đặt: ngày làm} cho các đơn sỉ web trong `ds_ten`. Phiếu đặt thường
+	không có trong kết quả. Một nguồn cho Giữ chỗ, suất Refill và Kênh khác."""
+	ds = [x for x in (ds_ten or []) if x]
+	if not ds:
+		return {}
+	rows = frappe.get_all(SO, filters={"name": ["in", ds], "vgb_si_ma": ["is", "set"]},
+		fields=["name", "delivery_date", "vgb_si_ngay_muon", "vgb_si_ngay_xn", "vgb_si_ngay_lam"], limit_page_length=0)
+	return {r.name: ngay_lam_tinh(r.vgb_si_ngay_lam, ngay_dang_hen(r.vgb_si_ngay_muon, r.vgb_si_ngay_xn, r.delivery_date))
+		for r in rows}
+
+
 @frappe.whitelist(methods=["POST"])
 def xep_lich(name, ngay):
 	"""Sales chốt Ngày giao xác nhận. Trùng ngày khách muốn: đã chốt ngay. Khác:
@@ -1820,12 +1911,13 @@ def xep_lich(name, ngay):
 		frappe.throw(str(e))
 	cu = t["ngay_hen"]
 	frappe.db.set_value(SO, name, "vgb_si_ngay_xn", str(n), update_modified=True)
+	_dat_lai_ngay_lam(name, n)
 	lich = xet_lich(t["ngay_muon"], n, frappe.db.get_value(SO, name, "vgb_si_ngay_dong_y"))[0]
 	if lich == "da_chot":
 		_doi_ngay_giao(name, n)
 	frappe.get_doc(SO, name).add_comment("Comment", "Sales %s ngày giao %s (khách muốn %s)." % (
 		"chốt" if lich == "da_chot" else "đề xuất", n.strftime("%d/%m/%Y"), ngay_iso(t["ngay_muon"]).strftime("%d/%m/%Y")))
-	_do_lai_giu_cho(cu, n)
+	_do_lai_giu_cho(cu, n, t.get("ngay_lam"), ngay_lam_tinh(frappe.db.get_value(SO, name, "vgb_si_ngay_lam"), n))
 	frappe.db.commit()
 	return {"ok": 1, "don": tom_tat(name)}
 
@@ -1855,8 +1947,10 @@ def dong_y_lich(ma, ngay):
 		frappe.throw(loi)
 	frappe.db.set_value(SO, ten, "vgb_si_ngay_dong_y", t["ngay_xn"], update_modified=True)
 	_doi_ngay_giao(ten, t["ngay_xn"])
+	_dat_lai_ngay_lam(ten, t["ngay_xn"])
 	frappe.get_doc(SO, ten).add_comment("Comment", "Khách đồng ý ngày giao %s." % ngay_iso(t["ngay_xn"]).strftime("%d/%m/%Y"))
-	_do_lai_giu_cho(t["ngay_muon"], t["ngay_xn"])
+	_do_lai_giu_cho(t["ngay_muon"], t["ngay_xn"], t.get("ngay_lam"),
+		ngay_lam_tinh(frappe.db.get_value(SO, ten, "vgb_si_ngay_lam"), t["ngay_xn"]))
 	frappe.db.commit()
 	return {"ok": 1, "don": tom_tat(ten)}
 
@@ -1865,7 +1959,7 @@ def _an_cho_bep(t):
 	"""Đơn sỉ cho màn Kiểm bánh: mã đơn, tên quán, món, số, ngày. Không tiền,
 	không giá, không số điện thoại (#704)."""
 	return {k: t.get(k) for k in ("name", "ma", "khach", "trang_thai", "nhan", "lich", "lich_nhan", "ngay_muon",
-		"ngay_xn", "ngay_hen", "ghi_chu")} | {"dong": [{"ma": d["ma"], "ten": d["ten"], "sl": d["sl"], "anh": d["anh"]}
+		"ngay_xn", "ngay_hen", "ngay_lam", "lam_da_xep", "ghi_chu")} | {"dong": [{"ma": d["ma"], "ten": d["ten"], "sl": d["sl"], "anh": d["anh"]}
 		for d in t.get("dong") or []]}
 
 

@@ -77,8 +77,9 @@ def _tinh():
 
 
 def _don(ma, lich, tt, hen, dong, muon=None, xn=None):
+	# v786: nhóm theo ngày làm; các ca v770 giữ Bếp làm đúng ngày giao.
 	return {"ma": ma, "khach": "Quán " + ma, "lich": lich, "lich_nhan": dict(bs.LICH)[lich], "trang_thai": tt,
-		"ngay_hen": hen, "ngay_muon": muon or hen, "ngay_xn": xn or "", "dong": dong}
+		"ngay_hen": hen, "ngay_lam": hen, "ngay_muon": muon or hen, "ngay_xn": xn or "", "dong": dong}
 
 
 @ca("v770 nhóm Đơn sỉ theo ngày: chờ xếp hiện riêng không cộng; đã chốt có cờ tính; tổng theo món chỉ đơn đủ điều kiện; khác ngày, đã huỷ không hiện")
@@ -106,7 +107,8 @@ def _thu_sau_thu_hai():
 	def don(xn, dy, tt="cho_giao"):
 		lich = bs.xet_lich(THU_SAU, xn, dy)[0]
 		return {"ma": "BSI26120001", "lich": lich, "lich_nhan": dict(bs.LICH)[lich], "trang_thai": tt,
-			"ngay_hen": str(bs.ngay_dang_hen(THU_SAU, xn, THU_SAU)), "dong": [{"ma": "CRO", "ten": "Croissant", "sl": 30}]}
+			"ngay_hen": str(bs.ngay_dang_hen(THU_SAU, xn, THU_SAU)), "ngay_lam": str(bs.ngay_dang_hen(THU_SAU, xn, THU_SAU)),
+			"dong": [{"ma": "CRO", "ten": "Croissant", "sl": 30}]}
 	truoc = don(THU_HAI, None)
 	la("Sales đề xuất: thứ Hai chỉ ở Chờ xếp lịch", [len(bs.nhom_bep([truoc], THU_HAI)[k]) for k in ("cho_xep", "da_chot")], [1, 0])
 	la("Sales đề xuất: chưa cộng", bs.nhom_bep([truoc], THU_HAI)["tong"], [])
@@ -144,6 +146,8 @@ class _So:
 			"lich": lich, "lich_nhan": nhan, "ngay_muon": str(self.o["vgb_si_ngay_muon"] or ""),
 			"ngay_xn": str(self.o["vgb_si_ngay_xn"] or ""), "ngay": str(self.o["delivery_date"]),
 			"ngay_hen": str(bs.ngay_dang_hen(self.o["vgb_si_ngay_muon"], self.o["vgb_si_ngay_xn"], self.o["delivery_date"]) or ""),
+			"ngay_lam": str(bs.ngay_lam_tinh(self.o.get("vgb_si_ngay_lam"), bs.ngay_dang_hen(self.o["vgb_si_ngay_muon"],
+				self.o["vgb_si_ngay_xn"], self.o["delivery_date"])) or ""),
 			"tinh_bep": 1 if bs.tinh_vao_bep(lich, self.tt) else 0}
 
 	def ps(self, vai=("Sales User",)):
@@ -182,7 +186,8 @@ def _xep_trung():
 	la("đã chốt", r["don"]["lich"], "da_chot")
 	la("ngày xác nhận", so.o["vgb_si_ngay_xn"], THU_SAU)
 	la("dòng hàng theo ngày chốt", so.dong_sql, [(THU_SAU, "SO-1")])
-	la("đo lại giữ chỗ", so.do, [[THU_SAU, THU_SAU]])
+	# v786: đo cả ngày làm cũ và mới (trước ngày giao 1 ngày).
+	la("đo lại giữ chỗ", so.do, [["2026-12-17", "2026-12-17", THU_SAU, THU_SAU]])
 
 
 @ca("v770 Sales đề xuất ngày khác chạy thật: chờ khách, ngày giao trên phiếu GIỮ NGUYÊN tới khi khách đồng ý")
@@ -192,7 +197,7 @@ def _xep_khac():
 	la("chờ khách", r["don"]["lich"], "cho_khach")
 	la("chưa đổi dòng", so.dong_sql, [])
 	la("phiếu vẫn ngày cũ", so.o["delivery_date"], THU_SAU)
-	la("đo lại cả ngày cũ lẫn ngày đề xuất", so.do, [[THU_SAU, THU_HAI]])
+	la("đo lại cả ngày cũ lẫn ngày đề xuất (kèm ngày làm)", so.do, [["2026-12-17", THU_SAU, "2026-12-20", THU_HAI]])
 	dung("ghi vết đề xuất", any("đề xuất" in c for c in so.cmt))
 
 
@@ -227,7 +232,7 @@ def _dong_y():
 		r = goi(THU_HAI)
 		la("đã chốt", r["don"]["lich"], "da_chot")
 		la("dòng hàng sang thứ Hai", so.dong_sql, [(THU_HAI, "SO-1")])
-		la("đo lại cả hai ngày", so.do, [[THU_SAU, THU_HAI]])
+		la("đo lại cả hai ngày (kèm ngày làm)", so.do, [[THU_SAU, "2026-12-20", "2026-12-20", THU_HAI]])
 		la("bấm lại: trả đơn đã chốt, không ghi thêm", (goi(THU_HAI)["don"]["lich"], len(so.dong_sql)), ("da_chot", 1))
 
 
@@ -283,7 +288,7 @@ def _bep_khong_tien():
 		"dong": [{"ma": "CRO", "ten": "Croissant", "sl": 30, "gia": 30000, "tien": 900000, "anh": ""}]}
 	x = bs._an_cho_bep(t)
 	la("khoá", sorted(x), sorted(["name", "ma", "khach", "trang_thai", "nhan", "lich", "lich_nhan", "ngay_muon", "ngay_xn",
-		"ngay_hen", "ghi_chu", "dong"]))
+		"ngay_hen", "ngay_lam", "lam_da_xep", "ghi_chu", "dong"]))
 	la("dòng không giá", sorted(x["dong"][0]), ["anh", "ma", "sl", "ten"])
 	dung("không lọt số tiền", "900000" not in json.dumps(x) and "0900000000" not in json.dumps(x))
 
@@ -297,6 +302,9 @@ def _giu_cho():
 	def get_all(dt, filters=None, pluck=None, fields=None, **k):
 		if dt == "Sales Order" and pluck and "vgb_si_ma" in (filters or {}):
 			return [n for n in filters["name"][1] if n in tt]
+		if dt == "Sales Order" and fields:  # v786 ngay_lam_cua_don: Bếp làm đúng ngày giao
+			return [_fr._dict(name=n, delivery_date=THU_HAI, vgb_si_ngay_muon=None, vgb_si_ngay_xn=None, vgb_si_ngay_lam=THU_HAI)
+				for n in filters["name"][1] if n in tt]
 		if dt == "Sales Order":
 			return ["SO-LE", "SO-SI-CHO", "SO-SI-TIEN", "SO-SI-OK"]
 		if dt == "Sales Order Item":
