@@ -1202,6 +1202,7 @@ mon725_nhom_tuan
 mon725_nut_dat
 mon725_sap_mo
 mon725_trang_chu
+mon784_chon_co
 mst_sai_do_dai
 mv_chon_size
 mv_gia_tu

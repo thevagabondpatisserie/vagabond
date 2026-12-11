@@ -11,35 +11,62 @@
 <script type="application/ld+json">{{ json_ld }}</script>
 <script type="application/ld+json">{{ json_ld_duong }}</script>
 <style>
-.mon{max-width:720px;margin:0 auto;padding:16px 16px 40px}
-.mon-anh{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:16px;background:#f2ece4}
-.mon-nhom{display:inline-block;margin:16px 0 0;font-size:13px;font-weight:700;color:var(--ink-on-cyan,#1a1a1a);background:var(--cyan-bright,#8eeaf8);border-radius:999px;padding:4px 12px}
-.mon h1{font-size:24px;line-height:1.3;margin:10px 0 6px}
-.mon-gia{font-size:20px;font-weight:800;margin:0 0 6px}
-.mon-tt{display:inline-block;font-size:14px;font-weight:700;border-radius:999px;padding:4px 12px;margin:0 0 14px}
-.mon-tt.in_stock{color:#067647;background:#ecfdf3}.mon-tt.out_of_stock{color:#475467;background:#f2f4f7}.mon-tt.preorder{color:#b54708;background:#fffaeb}
-.mon-mt{font-size:16px;line-height:1.6;white-space:pre-line;margin:0 0 20px;color:var(--fog,#ccc)}
-.mon-duong{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;margin:0 0 8px;font-size:14px;color:var(--fog,#ccc)}
-.mon-duong a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline;text-underline-offset:3px}
-.mon-cung{margin:32px 0 0}
-.mon-cung h2{font-size:18px;line-height:1.3;margin:0 0 8px}
-.mon-cung ul{list-style:none;margin:0;padding:0}
-.mon-cung a{display:flex;align-items:center;gap:12px;min-height:64px;padding:4px 0;color:inherit;text-decoration:none;font-size:16px;font-weight:700;border-bottom:1px solid rgba(255,255,255,.12)}
-.mon-cung img{width:56px;height:56px;flex:none;object-fit:cover;border-radius:10px;background:#f2ece4}
-.mon-nut{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;background:var(--cyan,#4fdbf2);color:var(--ink-on-cyan,#1a1a1a);font-size:16px;font-weight:800;text-decoration:none}
+/* v784 (anh Việt 11/12/2026): vẽ lại theo giao diện trang đặt bánh. Đường dẫn không gạch chân,
+   chip chọn cỡ, nút đặt bám đáy màn khi chưa cuộn tới, bánh cùng nhóm dạng thẻ có giá. */
+.mon-dau .tk-logo img{height:30px}
+.mon-dv{display:flex;gap:6px;margin-left:auto}
+.mon-dv a{display:inline-flex;align-items:center;min-height:44px;padding:0 11px;border:1px solid rgba(79,219,242,.5);border-radius:999px;background:rgba(79,219,242,.06);color:var(--paper,#fff);font-size:13px;white-space:nowrap;text-decoration:none}
+.mon-dv a:hover{background:rgba(79,219,242,.14)}
+@media(max-width:374px){.mon-dv{gap:4px}.mon-dv a{padding:0 8px}}
+.mon{max-width:1080px;margin:0 auto;padding:8px 16px 40px}
+.mon-duong{display:flex;flex-wrap:wrap;align-items:center;margin:0 0 4px;font-size:13px;letter-spacing:.04em;color:var(--fog,#aaa)}
+.mon-duong a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:none}
+.mon-duong a:hover{color:var(--cyan-bright,#8eeaf8)}
+.mon-duong a+a::before{content:"\203A";margin:0 10px;color:var(--fog-2,#777)}
+.mon-khung{display:grid;gap:20px}
+@media(min-width:860px){.mon-khung{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}}
+.mon-anh{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:20px;background:#111}
+.mon-chip{display:flex;flex-wrap:wrap;gap:8px}
+.mon-nhom,.mon-tt{display:inline-flex;align-items:center;min-height:30px;font-size:13px;font-weight:700;border-radius:999px;padding:0 12px}
+.mon-nhom{color:var(--cyan-bright,#8eeaf8);border:1px solid rgba(79,219,242,.5);background:rgba(79,219,242,.06)}
+.mon-tt.in_stock{color:#6ee7a8;background:rgba(18,183,106,.14)}.mon-tt.out_of_stock{color:#c4c4c4;background:rgba(255,255,255,.08)}.mon-tt.preorder{color:#f6c069;background:rgba(247,144,9,.14)}
+.mon h1{font-size:clamp(24px,6.4vw,34px);line-height:1.25;font-weight:700;margin:14px 0 6px;color:var(--paper,#fff)}
+.mon-gia{font-size:22px;font-weight:700;color:var(--cyan-bright,#8eeaf8);margin:0 0 16px}
+.mon-co h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--fog,#aaa);font-weight:600;margin:0 0 8px}
+.mon-co ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0}
+.mon-co a{display:flex;flex-direction:column;justify-content:center;min-height:56px;min-width:112px;padding:6px 14px;border:1px solid var(--line,#333);border-radius:14px;color:var(--paper,#fff);text-decoration:none;font-size:13px;line-height:1.3}
+.mon-co a b{font-size:15px}
+.mon-co a span{color:var(--fog,#aaa)}
+.mon-co a[aria-current]{border-color:var(--cyan,#4fdbf2);background:rgba(79,219,242,.1)}
+.mon-mt{font-size:16px;line-height:1.65;white-space:pre-line;margin:0 0 22px;color:var(--fog,#ccc)}
+.mon-nut{position:sticky;bottom:12px;z-index:4;display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 20px;border-radius:999px;background:var(--cyan,#4fdbf2);color:var(--ink-on-cyan,#1a1a1a);font-size:16px;font-weight:800;text-align:center;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.mon-cung{margin:40px 0 0;padding-top:24px;border-top:1px solid var(--line-2,#222)}
+.mon-cung h2{font-size:20px;line-height:1.3;margin:0 0 14px}
+.mon-cung ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}
+@media(min-width:860px){.mon-cung ul{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.mon-cung a{display:block;color:inherit;text-decoration:none}
+.mon-cung img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:14px;background:#111}
+.mon-cung b{display:block;margin-top:8px;font-size:15px;line-height:1.35}
+.mon-cung span{display:block;margin-top:2px;font-size:14px;color:var(--cyan-bright,#8eeaf8)}
 </style>{{ vgb_ga_head or "" }}</head><body class="trang-khach">
-<header class="tk-dau"><a href="/banh" class="tk-logo"><img src="/assets/vagabond/web_order/logo-trang.png?v=2c3ec718e8df" alt="The Vagabond Pâtisserie" width="63" height="26"></a></header>
+<header class="tk-dau mon-dau"><a href="/" class="tk-logo"><img src="/assets/vagabond/web_order/logo-trang.png?v=2c3ec718e8df" alt="The Vagabond Pâtisserie" width="73" height="30"></a><nav class="mon-dv" aria-label="{{ chu_dich_vu }}"><a href="/dat-ban">{{ chu_dat_ban }}</a><a href="/banh-si">{{ chu_khach_si }}</a><a href="/thanh-vien">{{ chu_thanh_vien }}</a></nav></header>
 <main class="mon">
-<nav class="mon-duong" aria-label="{{ chu_duong_dan }}"><a href="/">{{ chu_trang_chu }}</a>{% if ten_nhom_cha %}<span aria-hidden="true">/</span><a href="{{ duong_nhom_cha }}">{{ ten_nhom_cha }}</a>{% endif %}</nav>
+<nav class="mon-duong" aria-label="{{ chu_duong_dan }}"><a href="/">{{ chu_trang_chu }}</a>{% if ten_nhom_cha %}<a href="{{ duong_nhom_cha }}">{{ ten_nhom_cha }}</a>{% endif %}</nav>
+<div class="mon-khung">
 <img class="mon-anh" src="{{ anh }}" alt="{{ ten }}" width="720" height="720">
-{% if nhom %}<span class="mon-nhom">{{ nhom }}</span>{% endif %}
+<div class="mon-chu">
+<div class="mon-chip">{% if nhom %}<span class="mon-nhom">{{ nhom }}</span>{% endif %}<span class="mon-tt {{ con }}">{{ tinh_trang }}</span></div>
 <h1>{{ ten }}</h1>
 <p class="mon-gia">{{ gia }}</p>
-<span class="mon-tt {{ con }}">{{ tinh_trang }}</span>
+{% if cac_co %}<div class="mon-co"><h2>{{ chu_chon_co }}</h2><ul>
+{% for x in cac_co %}<li><a href="{{ x.duong }}"{% if x.on %} aria-current="page"{% endif %}><b>{{ x.gia }}</b>{% if x.nhan %}<span>{{ x.nhan }}</span>{% endif %}</a></li>
+{% endfor %}</ul></div>{% endif %}
 <p class="mon-mt">{{ mo_ta }}</p>
 <a class="mon-nut" href="{{ duong_dat }}">{{ chu_nut_dat }}</a>
+</div>
+</div>
 {% if cung_nhom %}<section class="mon-cung"><h2>{{ ten_nhom }}</h2><ul>
-{% for x in cung_nhom %}<li><a href="{{ x.duong }}">{% if x.anh %}<img src="{{ x.anh }}" alt="" width="56" height="56" loading="lazy">{% endif %}<span>{{ x.ten }}</span></a></li>
+{% for x in cung_nhom %}<li><a href="{{ x.duong }}">{% if x.anh %}<img src="{{ x.anh }}" alt="" width="360" height="360" loading="lazy">{% endif %}<b>{{ x.ten }}</b><span>{{ x.gia }}</span></a></li>
 {% endfor %}</ul></section>{% endif %}
 </main>
 {{ chan_trang }}

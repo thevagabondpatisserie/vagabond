@@ -163,8 +163,10 @@ def _trang():
 	la("bánh tuần: không có mục cha riêng, không có bánh cùng nhóm", (t.ten_nhom_cha, t.cung_nhom), ("", []))
 	mau = (GOC / "vagabond/www/mon.html").read_text()
 	dung("mẫu in khối BreadcrumbList", '<script type="application/ld+json">{{ json_ld_duong }}</script>' in mau)
-	dung("mẫu: link cùng nhóm và đường dẫn mục cao từ 44 điểm",
-		".mon-duong a{display:inline-flex;align-items:center;min-height:44px" in mau and "min-height:64px" in mau)
+	# v784 (anh Việt 11/12/2026) vẽ lại trang: bánh cùng nhóm thành thẻ ảnh vuông có giá (cả thẻ là link).
+	dung("mẫu: đường dẫn mục cao từ 44 điểm, bánh cùng nhóm là thẻ ảnh vuông bấm cả thẻ",
+		".mon-duong a{display:inline-flex;align-items:center;min-height:44px" in mau and ".mon-cung a{display:block" in mau
+		and ".mon-cung img{display:block;width:100%;height:auto;aspect-ratio:1/1" in mau)
 	try:
 		import jinja2
 	except ImportError:

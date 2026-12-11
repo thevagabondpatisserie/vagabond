@@ -9877,6 +9877,11 @@
     "nhom": "san_pham",
     "mac_dinh": "Đặt bánh trên trang của The Vagabond"
   },
+  "mon784_chon_co": {
+    "ten": "Trang từng bánh: tiêu đề hàng chip chọn cỡ (bánh nhiều size)",
+    "nhom": "san_pham",
+    "mac_dinh": "Chọn cỡ"
+  },
   "mau_nhan": {
     "ten": "Màu bánh: tên mục",
     "nhom": "dat_banh",

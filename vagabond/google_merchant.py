@@ -282,6 +282,32 @@ def link_dat_theo_ma(web, cakes, goc=GOC):
 	return ra
 
 
+def quy_cach(ten):
+	"""THUẦN (v784): phần quy cách ngắn của tên một size, cho chip chọn cỡ trên trang /mon.
+	"Bánh Mini Classic Panettone, 250 gr/bánh" -> "250 gr/bánh"; "Bánh X 16cm" -> "16cm"; không có thì ""."""
+	t = " ".join(str(ten or "").split())
+	if "," in t:
+		return t.rsplit(",", 1)[1].strip()[:16]
+	m = re.search(r"(\d+\s?cm)$", t, flags=re.I)
+	return m.group(1) if m else ""
+
+
+def cac_co(ds, m, goc=""):
+	"""THUẦN (v784): các size của cùng một bánh (cùng thẻ trên /in-season, hoặc cùng món Đặc biệt
+	tuần) để trang /mon có chip chọn cỡ, rẻ trước. Một size thì rỗng (không hiện chip).
+	Trả [{gia, nhan, duong, on}]."""
+	m = m or {}
+	k = "khoa_nhom" if m.get("nguon") == NGUON_MUA else "khoa_banh"
+	if not m.get(k):
+		return []
+	cung = [x for x in ds or [] if x.get("nguon") == m.get("nguon") and x.get(k) == m.get(k)]
+	if len(cung) < 2:
+		return []
+	cung.sort(key=lambda x: (x.get("gia") or 0, x.get("ma") or ""))
+	return [{"gia": chu_gia(x.get("gia") or 0), "nhan": quy_cach(x.get("ten")), "duong": duong_cua(x, goc),
+		"on": x.get("ma") == m.get("ma")} for x in cung]
+
+
 def duong_mon(ma, goc=GOC):
 	return goc.rstrip("/") + "/mon/" + quote(str(ma), safe="")
 
@@ -415,7 +441,8 @@ def cung_nhom(ds, m, goc=""):
 	for x in ds or []:
 		if x.get("nguon") != m.get("nguon") or x.get("ma") in bo or not la_trang_chinh(x):
 			continue
-		ra.append({"ten": chu_google(x["ten"]), "duong": duong_cua(x, goc), "anh": x.get("anh") or ""})
+		ra.append({"ten": chu_google(x["ten"]), "duong": duong_cua(x, goc), "anh": x.get("anh") or "",
+			"gia": chu_gia(x.get("gia") or 0)})
 		if len(ra) >= TRAN_CUNG_NHOM:
 			break
 	return ra

@@ -99,3 +99,44 @@ def _gui_mon():
 		gm.mon_dua_google, kiem_banh.co_the_ban_hom_nay, in_san_web.danh_muc = cu
 	nguon = (GOC / "vagabond/hop_thu_don.py").read_text()
 	dung("thẻ không có link thì về trang chủ, không còn /banh cũ", 'gm.GOC + "/"})' in nguon and 'gm.GOC + "/banh"' not in nguon)
+
+
+def _ds_co():
+	b = lambda ma, ten, gia, k, **kw: dict({"ma": ma, "ten": ten, "mo_ta": "", "anh": "/files/%s.jpg" % ma, "gia": gia, "con": gm.CON,
+		"nguon": gm.NGUON_MUA, "khoa_nhom": k}, **kw)
+	return gm.gop_mon([[b("BTHU-P1", "Bánh Panettone Thử, 1 kg/bánh", 780000, "pan-thu"), b("BTHU-P2", "Bánh Mini Panettone Thử, 250 gr/bánh", 320000, "pan-thu"),
+		b("BTHU-B1", "Bánh Bûche Thử", 990000, "buche-thu")],
+		[dict(b("BTHU-D16", "Bánh Tuần Thử 16cm", 880000, "", nguon=gm.NGUON_DAC_BIET), khoa_banh="bánh tuần thử"),
+		dict(b("BTHU-D12", "Bánh Tuần Thử 12cm", 660000, "", nguon=gm.NGUON_DAC_BIET), khoa_banh="bánh tuần thử")]])
+
+
+@ca("v784 trang /mon vẽ lại: chip chọn cỡ đúng các size của cùng bánh, rẻ trước, đánh dấu size đang xem; nút đầu trang theo nhãn trang đặt bánh; đường dẫn không gạch chân")
+def _ve_lai():
+	ds = _ds_co()
+	co = gm.cac_co(ds, gm.tim(ds, "BTHU-P2"))
+	la("bánh mùa hai size: rẻ trước, quy cách sau dấu phẩy", [(x["gia"], x["nhan"], x["on"]) for x in co],
+		[(gm.chu_gia(320000), "250 gr/bánh", True), (gm.chu_gia(780000), "1 kg/bánh", False)])
+	la("link từng size là trang /mon của size đó", [x["duong"] for x in co], ["/mon/BTHU-P2", "/mon/BTHU-P1"])
+	la("bánh một size: không có chip", gm.cac_co(ds, gm.tim(ds, "BTHU-B1")), [])
+	la("món tuần: chip theo khoá thẻ, quy cách cm", [(x["nhan"], x["on"]) for x in gm.cac_co(ds, gm.tim(ds, "BTHU-D16"))], [("12cm", False), ("16cm", True)])
+	la("chưa có khoá: không chip", gm.cac_co(ds, dict(gm.tim(ds, "BTHU-D16"), khoa_banh="")), [])
+	la("quy cách", [gm.quy_cach(x) for x in ("A, 250 gr/bánh", "Bánh X 16cm", "Bánh Y", None)], ["250 gr/bánh", "16cm", "", ""])
+	c = t725._dung_trang("BTHU-P2", ds)
+	la("context: chip, nhãn nút đầu trang mặc định như trang đặt bánh",
+		(len(c.cac_co), c.chu_chon_co, c.chu_dat_ban, c.chu_khach_si, c.chu_thanh_vien), (2, "Chọn cỡ", "Đặt bàn", "Khách sỉ", "Thành viên"))
+	la("bánh cùng nhóm có giá", [x["gia"] for x in c.cung_nhom], [gm.chu_gia(780000), gm.chu_gia(990000)])
+	s = t725._dung_trang("BTHU-P2", ds, {"mon784_chon_co": "Cỡ bánh", "nut_khach_si": "Quán, khách sỉ"})
+	la("Marketing sửa nhãn ở Biên tập web", (s.chu_chon_co, s.chu_khach_si), ("Cỡ bánh", "Quán, khách sỉ"))
+	mau = (GOC / "vagabond/www/mon.html").read_text()
+	dung("đường dẫn không gạch chân, ngăn cách bằng CSS", ".mon-duong a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:none}" in mau
+		and '.mon-duong a+a::before{content:"\\203A"' in mau and '<span aria-hidden="true">/</span>' not in mau)
+	dung("chip cỡ, nút dịch vụ, nút đặt cao từ 44 điểm", "min-height:56px" in mau and ".mon-dv a{display:inline-flex;align-items:center;min-height:44px" in mau and "min-height:52px" in mau)
+	try:
+		import jinja2
+	except ImportError:
+		return
+	html = jinja2.Template(mau).render(**vars(c))
+	la("HTML: chip size đang xem có aria-current", re.findall(r'<a href="([^"]+)" aria-current="page">', html), ["/mon/BTHU-P2"])
+	dung("HTML: logo về trang chủ, ba nút dịch vụ", '<a href="/" class="tk-logo">' in html and all('href="%s"' % d in html for d in ("/dat-ban", "/banh-si", "/thanh-vien")))
+	h1 = jinja2.Template(mau).render(**vars(t725._dung_trang("BTHU-B1", ds)))
+	dung("HTML bánh một size: không có hàng chọn cỡ", "mon-co" not in h1.split("</style>")[-1])
