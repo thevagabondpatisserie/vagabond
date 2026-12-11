@@ -39,7 +39,7 @@ def _tin():
 	dung("có số chấp nhận", "chấp nhận 1 lệnh Cần xem" in t)
 	dung("bản thay bản cũ", "(thay bản 1)" in lc.soan_tin_bgd("LC-1", 2, dong, ban_cu=1))
 	dung("chưa gửi bản nào thì không ghi thay", "thay" not in lc.soan_tin_bgd("LC-1", 2, dong))
-	dung("không có em dash", "—" not in t and "–" not in t)
+	dung("không có em dash", chr(0x2014) not in t and chr(0x2013) not in t)
 
 
 @ca("v784 lô chi: Gửi BGĐ chỉ khi kế toán duyệt đúng bản, mỗi bản một lần, lô đóng thì không")
