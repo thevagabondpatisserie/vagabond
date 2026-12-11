@@ -1,13 +1,13 @@
 # Kế hoạch tự động hoá Nhân sự: Phòng Nhân sự (Adecco) chỉ nhận dữ liệu tính lương
 
-Bản 11/12/2026, sửa theo Codex vòng 1 (5 góp ý). Chờ anh Việt chốt. Chưa code.
+Bản 11/12/2026, sửa theo Codex vòng 1 (5 góp ý), anh Việt chốt mục 6 chiều 11/12. Chưa code.
 
 ## 1. Tóm tắt cho anh Việt
 
 - **Vấn đề:** Phòng Nhân sự bên ngoài (Adecco) báo phạm vi hợp đồng của họ chỉ là lấy thông tin nhân sự và dữ liệu chấm công để tính lương. Các thao tác trên hệ thống (sửa công, sửa ca, tạo hồ sơ nhân viên...) là việc của Vagabond; muốn họ làm tiếp thì trả thêm phí quản lý hằng tháng.
 - **Hướng đề xuất:** chọn hướng "Vagabond tự làm", nhưng người làm là MÁY cộng các bước duyệt đã có trong app, không thuê thêm người quản trị nhân sự. Phòng Nhân sự chỉ còn nhận một bộ dữ liệu tính lương mỗi tháng (máy tự gửi) và một tài khoản chỉ xem.
 - **Kết quả sẽ thấy:** Phòng Nhân sự không phải bấm gì trên app. Quản lý bộ phận xử lý công, ca của người mình trong Cấp quản lý duyệt đơn và Việc cần làm. Kế toán hoặc giám đốc duyệt hồ sơ người mới, nghỉ việc, đổi lương. Mỗi tháng máy khoá kỳ công và gửi bộ dữ liệu tính lương.
-- **Anh cần quyết:** 6 điểm ở mục 6.
+- **Anh đã chốt:** mục 6 (11/12/2026).
 
 ## 2. Hiện trạng trên app (đọc mã ở main 0ddad6b, v785)
 
@@ -77,14 +77,15 @@ Luật:
 
 PR 1 và PR 2 có thể gộp nếu anh muốn deploy một lần.
 
-## 6. Điểm anh cần quyết
+## 6. Anh Việt chốt 11/12/2026
 
-1. **Trả lời Adecco:** chọn hướng Vagabond tự làm (máy làm, nội bộ duyệt), không trả thêm phí. Khuyên: có.
-2. **Ai duyệt hồ sơ người mới thay Phòng Nhân sự:** A Kế toán hoặc giám đốc (khuyên; cần cho Kế toán xem giấy tờ người mới, hiện chỉ giám đốc xem được) hoặc B chỉ giám đốc.
-3. **Khoá kỳ công:** A máy tự khoá vào ngày N tháng sau khi không còn dòng cần sửa, còn thì báo Kế toán (khuyên) hoặc B Kế toán bấm tay như nay. Cần anh cho ngày N theo hạn Adecco cần số (thường ngày 3 đến 5).
-4. **Cách đưa dữ liệu cho Adecco:** A email tự gửi kèm tệp, giữ tài khoản chỉ xem (khuyên) hoặc B chỉ tài khoản chỉ xem, họ tự vào tải.
-5. **Hợp đồng lao động:** ai soạn và ký (Adecco hay Vagabond). Nếu Vagabond, chặng sau thêm mẫu in hợp đồng từ dữ liệu onboard.
-6. **Ngày tắt iPOS HRM:** sau khi (a) chấm công trên app chạy đủ một kỳ công khớp số với iPOS và (b) số phép đã dùng của từng người đã nhập và Kế toán xác nhận khớp iPOS tại ngày chuyển.
+1. Trả lời Adecco: Vagabond tự làm (máy làm, nội bộ duyệt), không trả thêm phí.
+2. Duyệt hồ sơ người mới: Kế toán hoặc giám đốc. Kế toán được xem giấy tờ người mới. Máy tự đánh giá hồ sơ ngay lúc người mới tải lên (đủ ô bắt buộc, đủ hai mặt căn cước, ảnh đọc được, họ tên và ngày sinh trên căn cước khớp ô đã điền, số căn cước không trùng người khác) và báo ngay chỗ cần sửa; hồ sơ đạt mới tới người duyệt.
+3. Khoá kỳ công: máy tự khoá ngày 2 tháng sau (để quản lý kịp sửa giờ công trong ngày 1 và 2). Còn dòng cần sửa thì không khoá, báo Kế toán.
+4. Dữ liệu cho Adecco: email tự gửi kèm tệp, giữ tài khoản chỉ xem.
+5. Hợp đồng lao động: Adecco soạn và ký. App chỉ ghi nhận đã ký (Kế toán hoặc giám đốc bấm).
+6. Tắt iPOS HRM ngày 31/12/2026. Tháng 12 hoàn thiện app và cho nhân viên dùng thử; chấm công chính thức trên app từ 01/01/2027. Kỳ công tháng 1/2027 là kỳ đầu gửi Adecco từ app. Trước 31/12 Kế toán xác nhận số phép đã dùng của từng người.
+7. Chuyển hết hồ sơ nhân viên đang làm từ iPOS HRM và tạo tài khoản app cho mọi nhân viên ngay trong tháng 12 để dùng thử.
 
 ## 7. Pháp lý cần giữ
 
