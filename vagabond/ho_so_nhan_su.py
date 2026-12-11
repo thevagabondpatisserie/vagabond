@@ -726,6 +726,11 @@ def _so_trung(doc):
 	return tk.chia_trung([{"name": d.name, "nv_trang_thai": tt.get(d.nhan_vien) or ""} for d in ds])
 
 
+def xem_doi_chieu(vai, duyet_duoc):
+	"""THUẦN: ai được thấy chi tiết đối chiếu của máy kiểm (mã hồ sơ cũ, người đã nghỉ)."""
+	return bool(duyet_duoc) or bool(set(vai or ()) & (VAI_GIAM_DOC | VAI_KE_TOAN))
+
+
 def _tu_kiem(doc):
 	"""v787: máy kiểm hồ sơ (ho_so_tu_kiem.tong_hop) từ các ô đang lưu."""
 	con, cu = _so_trung(doc)
@@ -864,7 +869,9 @@ def _cho_man(doc):
 		# Lao động: người lao động được báo kết quả), không có điểm, nhận xét, lương.
 		"thu_viec": _ket_qua_tv(doc) if la_chu else None,
 		# v787: máy tự kiểm (số căn cước, ngày cấp, chủ tài khoản, ảnh) và ai duyệt hồ sơ.
-		"tu_kiem": _tu_kiem(doc),
+		# Nghiệm thu #737: chi tiết đối chiếu (mã, trạng thái hồ sơ khác) chỉ cho người duyệt đang được
+		# giao hoặc Kế toán, giám đốc; người nộp và tài khoản chỉ xem nhận câu chung.
+		"tu_kiem": _tu_kiem(doc) if xem_doi_chieu(vai, duyet_duoc) else tk.ban_cho_nguoi_nop(_tu_kiem(doc)),
 		"nguoi_duyet_chu": "Phòng Nhân sự" if _co_tk_pns() else "Kế toán hoặc giám đốc",
 	}
 

@@ -89,6 +89,8 @@ function bcVe() {
 }
 
 async function bcSuaGio(r) {
+  /* v787: tài khoản Phòng Nhân sự chỉ xem (công tắc duyệt trên app tắt) thì không mở hộp sửa giờ. */
+  if (bcKq && bcKq.sua_gio === 0) { toast('Tài khoản đang chỉ xem bảng công. Kế toán hoặc giám đốc sửa giờ.', 4500); return; }
   var vao = await hoiChu('Sửa giờ ' + r.ho_ten, 'Giờ vào (để trống nếu giữ giờ chấm), dạng 06:00', r.sua_vao || r.vao || '', {});
   if (vao == null) return;
   var ra = await hoiChu('Sửa giờ ' + r.ho_ten, 'Giờ ra (để trống nếu giữ giờ chấm), dạng 14:30', r.sua_ra || r.ra || '', {});

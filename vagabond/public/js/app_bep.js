@@ -83345,7 +83345,7 @@ function nsCdVe(kq) {
     ((kq.tai_khoan_chon || []).length ? '' : '<div style="font-size:13px;color:#92400e;margin-top:4px">Chưa có tài khoản nào mang chức vụ VGB - Phòng Nhân sự. Quản trị hệ thống tạo tài khoản và gán chức vụ trong Quản lý người dùng.</div>') +
     /* v787 (kế hoạch #731 phần 5): giữ tài khoản Phòng Nhân sự để xem, công tắc quyết ai làm bước duyệt. */
     '<div style="display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;min-height:44px">' +
-    '<div><div style="font-size:15px;font-weight:700">Phòng Nhân sự duyệt trên app</div><div style="font-size:13px;color:var(--ui-text-2,#475467)">Tắt: tài khoản Phòng Nhân sự chỉ xem; Kế toán hoặc giám đốc duyệt hồ sơ, ghi nhận onboard và thử việc. Bật: các bước này chuyển cho tài khoản Phòng Nhân sự.</div></div>' +
+    '<div><div style="font-size:15px;font-weight:700">Phòng Nhân sự duyệt trên app</div><div style="font-size:13px;color:var(--ui-text-2,#475467)">Tắt: tài khoản Phòng Nhân sự chỉ xem và xuất bảng công; Kế toán hoặc giám đốc duyệt hồ sơ, ghi nhận onboard và thử việc. Bật: Phòng Nhân sự làm các bước này, mời, xếp lịch, sửa giờ, duyệt yêu cầu.</div></div>' +
     tdCongTac('data-nscdpns="1" aria-label="Phòng Nhân sự duyệt trên app"', s.pns_thao_tac) + '</div>' +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div>' +
     nhan('Lương thử việc (%)') + '<input class="nt" id="nscd_tl" style="height:46px" inputmode="decimal" value="' + h(s.ty_le_thu_viec) + '" placeholder="Để trống: ' + h(md.ty_le_thu_viec) + '">' + '</div><div>' +
@@ -85901,6 +85901,8 @@ function bcVe() {
 }
 
 async function bcSuaGio(r) {
+  /* v787: tài khoản Phòng Nhân sự chỉ xem (công tắc duyệt trên app tắt) thì không mở hộp sửa giờ. */
+  if (bcKq && bcKq.sua_gio === 0) { toast('Tài khoản đang chỉ xem bảng công. Kế toán hoặc giám đốc sửa giờ.', 4500); return; }
   var vao = await hoiChu('Sửa giờ ' + r.ho_ten, 'Giờ vào (để trống nếu giữ giờ chấm), dạng 06:00', r.sua_vao || r.vao || '', {});
   if (vao == null) return;
   var ra = await hoiChu('Sửa giờ ' + r.ho_ten, 'Giờ ra (để trống nếu giữ giờ chấm), dạng 14:30', r.sua_ra || r.ra || '', {});

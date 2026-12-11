@@ -133,11 +133,19 @@ def _quyen():
 	la_ai = _user("laq%s@example.com" % tag)
 	try:
 		frappe.set_user(pns)
-		r = mnv.moi(json.dumps({"loai": "nhan_vien", "ho_ten": "Mời Bởi Nhân Sự %s" % tag, "email": "nvq%s@example.com" % tag, "bo_phan": bp, "loai_nv": "Toàn thời gian"}))
+		# v787 (Codex #737): công tắc Phòng Nhân sự duyệt trên app tắt thì tài khoản chỉ xem, không mời.
+		import unittest.mock as um
+		from vagabond import onboard as ob
+		with um.patch.object(ob, "pns_lam_tren_app", lambda: False):
+			_bi_chan("Phòng Nhân sự chỉ xem mời nhân viên", lambda: mnv.moi(json.dumps({"loai": "nhan_vien", "ho_ten": "X", "email": "nvt%s@example.com" % tag, "bo_phan": bp, "loai_nv": "Toàn thời gian"})))
+		dung("chỉ xem: không tạo tài khoản", not frappe.db.exists("User", "nvt%s@example.com" % tag))
+		with um.patch.object(ob, "pns_lam_tren_app", lambda: True):
+			r = mnv.moi(json.dumps({"loai": "nhan_vien", "ho_ten": "Mời Bởi Nhân Sự %s" % tag, "email": "nvq%s@example.com" % tag, "bo_phan": bp, "loai_nv": "Toàn thời gian"}))
 		nen._DA_TAO.append((hs.DT, r["k"]))
 		nen._DA_TAO.append(("User", "nvq%s@example.com" % tag))
 		dung("Phòng Nhân sự mời được nhân viên", bool(frappe.db.exists(hs.DT, r["k"])))
-		_bi_chan("Phòng Nhân sự mời Phòng Nhân sự", lambda: mnv.moi(json.dumps({"loai": "pns", "ho_ten": "X", "email": "pnsx%s@example.com" % tag})))
+		with um.patch.object(ob, "pns_lam_tren_app", lambda: True):
+			_bi_chan("Phòng Nhân sự mời Phòng Nhân sự", lambda: mnv.moi(json.dumps({"loai": "pns", "ho_ten": "X", "email": "pnsx%s@example.com" % tag})))
 		dung("không tạo tài khoản khi bị chặn", not frappe.db.exists("User", "pnsx%s@example.com" % tag))
 		frappe.set_user(la_ai)
 		for ten, goi in (("danh_sach", mnv.danh_sach),

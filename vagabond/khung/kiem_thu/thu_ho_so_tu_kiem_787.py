@@ -145,3 +145,21 @@ def _nhan_lai():
 	kq = tk.tong_hop(hs, "Phan Gia Huy", 1, ["HS-1"])
 	dung("còn trùng người đang làm thì vẫn chặn", bool(tk.chan_gui(kq)))
 	la("đối chứng không trùng: không lỗi, không lưu ý trùng", (tk.tong_hop(hs, "Phan Gia Huy", 0, [])["loi"], [x for x in tk.tong_hop(hs, "Phan Gia Huy", 0, [])["canh_bao"] if "trùng" in x]), ([], []))
+
+
+@ca("v787 nghiệm thu #737: người nộp không nhận mã, trạng thái hồ sơ khác; người duyệt nhận đủ; lỗi chặn giữ nguyên")
+def _hai_vai():
+	hs = {"so_cccd": "079301000412", "ngay_sinh": "2001-03-14", "gioi_tinh": "Nữ", "ngay_cap": "2022-05-12", "chu_tai_khoan": "NGUYEN VAN B"}
+	du = tk.tong_hop(hs, "Phan Gia Huy", 0, ["HSNS-26-01-0009"])
+	nop = tk.ban_cho_nguoi_nop(du)
+	import json
+	dung("người duyệt thấy mã hồ sơ cũ", "HSNS-26-01-0009" in json.dumps(du, ensure_ascii=False))
+	dung("người nộp: không có mã hồ sơ khác ở bất kỳ ô nào trả về", "HSNS-26-01-0009" not in json.dumps(nop, ensure_ascii=False))
+	dung("người nộp: không có chữ đã nghỉ việc", "nghỉ việc" not in json.dumps(nop, ensure_ascii=False))
+	dung("người nộp: câu chung", tk.CAU_NGUOI_NOP_DOI_CHIEU in nop["canh_bao"])
+	la("lưu ý khác giữ nguyên", [x for x in nop["canh_bao"] if x != tk.CAU_NGUOI_NOP_DOI_CHIEU], [x for x in du["canh_bao"] if "HSNS" not in x])
+	la("trạng thái chung giữ nguyên", nop["tt"], du["tt"])
+	loi = tk.tong_hop(dict(hs, gioi_tinh="Nam"), "Phan Gia Huy", 1, ["HSNS-26-01-0009"])
+	la("lỗi chặn giữ nguyên", tk.ban_cho_nguoi_nop(loi)["loi"], loi["loi"])
+	dung("bản người nộp vẫn bị chặn gửi", bool(tk.chan_gui(tk.ban_cho_nguoi_nop(loi))))
+	dung("không đổi bản gốc", "HSNS-26-01-0009" in json.dumps(du, ensure_ascii=False))

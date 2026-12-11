@@ -275,3 +275,24 @@ def _pns_thao_tac():
 		la("%s không tự đọc ô tài khoản" % ten, cho, [])
 	for ten in ("ho_so_nhan_su.py", "thu_viec.py"):
 		dung("%s gọi onboard.pns_lam_tren_app" % ten, "pns_lam_tren_app()" in (goc / ten).read_text(encoding="utf-8"))
+
+
+@ca("v787 Codex #737: công tắc tắt thì vai Phòng Nhân sự chỉ xem ở mọi đường thao tác (mời, ghi nhận thử việc iPOS, duyệt yêu cầu, xếp lịch, sửa giờ)")
+def _pns_chi_xem():
+	import unittest.mock as um
+	from vagabond import cham_cong as cc, moi_nhan_vien as mnv, thu_viec as tv
+	P, KT = {ob.VAI_PNS}, {"Accounts Manager"}
+	for bat in (False, True):
+		with um.patch.object(ob, "pns_lam_tren_app", lambda: bat):
+			la("bật=%s: thao tác của vai Phòng Nhân sự" % bat,
+				[ob.pns_thao_tac_duoc(P), tv._pns_thao_tac(P), mnv._quyen(P)[0], cc.pns_chuc(P, "duyet"), cc.pns_chuc(P, "xep_lich"),
+					ob.VAI_PNS in cc.vai_sua_cong(P)], [bat] * 6)
+			la("bật=%s: xem bảng công, xuất tệp vẫn được" % bat, [cc.pns_chuc(P, "bang_cong"), cc.pns_chuc(P, None)], [True, True])
+			la("bật=%s: Kế toán không đổi" % bat, [ob.pns_thao_tac_duoc(KT), cc.pns_chuc(KT, "duyet"), cc.vai_sua_cong(KT)], [False, False, KT])
+	with um.patch.object(ob, "pns_lam_tren_app", lambda: False):
+		la("sửa giờ: bỏ đúng vai Phòng Nhân sự, giữ vai khác", sorted(cc.vai_sua_cong({ob.VAI_PNS, "Bếp trưởng"})), ["Bếp trưởng"])
+	# Ca chốt: các đường thao tác không còn tự đọc vai Phòng Nhân sự trần.
+	goc = Path(__file__).resolve().parents[2]
+	for ten, mau in (("yeu_cau_ns.py", "cc.VAI_PNS in vai"), ("moi_nhan_vien.py", "or la_pns(vai)"), ("thu_viec.py", "(la_pns(vai) or la_nguoi_duyet(vai))"),
+			("cham_cong.py", "la_ke_toan_gd(vai) or VAI_PNS in vai:\n\t\treturn True, set(), set()")):
+		dung("%s không còn mẫu cũ" % ten, mau not in (goc / ten).read_text(encoding="utf-8"))

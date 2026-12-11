@@ -531,6 +531,12 @@ def _cai_dat():
 	return lay_cai_dat(_cai_dat_tho())
 
 
+def pns_thao_tac_duoc(vai):
+	"""v787 (Codex #737): tài khoản Phòng Nhân sự chỉ THAO TÁC (duyệt, ghi nhận, mời, xếp lịch, sửa
+	công, duyệt yêu cầu) khi công tắc bật; tắt thì chỉ xem. Kế toán, giám đốc không đi qua hàm này."""
+	return la_pns(vai) and pns_lam_tren_app()
+
+
 def pns_lam_tren_app():
 	"""v787: Phòng Nhân sự có tài khoản VÀ đang bật thao tác trên app thì làm các bước của mình;
 	không thì Kế toán hoặc giám đốc làm thay. Mọi mô đun nhân sự đọc ở đây (ca thu_ho_so_nhan_su_701

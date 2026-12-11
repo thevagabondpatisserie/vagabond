@@ -401,7 +401,7 @@ def cua_toi_ds(nv):
 
 def _pham_vi_duyet():
 	vai = cc._vai()
-	return cc.quan_ly_cua(vai, chuc="duyet"), cc.la_ke_toan_gd(vai) or cc.VAI_PNS in vai
+	return cc.quan_ly_cua(vai, chuc="duyet"), cc.la_ke_toan_gd(vai) or cc.pns_chuc(vai, "duyet")
 
 
 def _la_phu_trach(r, pv):
@@ -680,7 +680,7 @@ def viec(nguoi, vai):
 	ra = []
 	if cc.la_quan_ly(vai, nguoi, "duyet"):
 		pv = cc.quan_ly_cua(vai, nguoi, "duyet")
-		kt_gd = cc.la_ke_toan_gd(vai) or cc.VAI_PNS in vai
+		kt_gd = cc.la_ke_toan_gd(vai) or cc.pns_chuc(vai, "duyet")
 		dem = {}
 		for r in frappe.get_all(DT, filters={"trang_thai": ["in", [CHO_DUYET, CHO_CAP_2]]},
 				fields=["loai", "trang_thai", "nguoi_gui", "bo_phan", "diem", "ngay"], limit_page_length=0):

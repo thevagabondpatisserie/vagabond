@@ -282,7 +282,7 @@ Một chỗ đặt nơi nhận email onboard và số mặc định của phiế
 **Các bước**
 1. Mở Nhân sự, bấm ô Cài đặt nhân sự.
 2. Ghi email Phòng Nhân sự, mỗi dòng một địa chỉ. Bật hoặc tắt Đồng gửi email Kế toán.
-3. Có tài khoản Phòng Nhân sự thì bấm ô Tài khoản Phòng Nhân sự và chọn trong danh sách. Công tắc Phòng Nhân sự duyệt trên app để tắt (mặc định) thì tài khoản đó chỉ xem, Kế toán hoặc giám đốc duyệt hồ sơ, ghi nhận onboard và thử việc.
+3. Có tài khoản Phòng Nhân sự thì bấm ô Tài khoản Phòng Nhân sự và chọn trong danh sách. Công tắc Phòng Nhân sự duyệt trên app để tắt (mặc định) thì tài khoản đó chỉ xem và xuất bảng công, không mời, xếp lịch, sửa giờ, duyệt yêu cầu; Kế toán hoặc giám đốc duyệt hồ sơ, ghi nhận onboard và thử việc.
 4. Lương thử việc và thời gian thử việc: để trống là dùng mặc định 85% và 2 tháng; ghi 0 tháng là không thử việc.
 5. Bấm [[Lưu cài đặt]].
 
@@ -388,7 +388,7 @@ Máy tự kiểm mỗi lần lưu phần hoặc tải ảnh. Chấm đỏ chặn
 | Số căn cước cho năm sinh hoặc giới tính khác ô đã điền | Đỏ | Kiểm lại số căn cước, ngày sinh, giới tính |
 | Số căn cước trùng hồ sơ khác | Đỏ | Kiểm lại số; đúng số thì báo Kế toán |
 | Ngày cấp trước ngày sinh | Đỏ | Sửa ngày cấp |
-| Trùng hồ sơ cũ của người đã nghỉ | Vàng | Người duyệt mở hồ sơ cũ đối chiếu, đúng người thì duyệt |
+| Trùng hồ sơ cũ của người đã nghỉ (người nộp thấy Cần đối chiếu thông tin) | Vàng | Người duyệt mở hồ sơ cũ đối chiếu, đúng người thì duyệt |
 | Ảnh căn cước nhỏ, tối, loá hoặc mờ | Vàng | Chụp lại nơi đủ sáng, chờ máy lấy nét |
 | Tên chủ tài khoản khác họ tên | Vàng | Kiểm lại tài khoản nhận lương |
 | Mã tỉnh lạ, ngày cấp trước 14 tuổi | Vàng | Kiểm lại số, ngày cấp |

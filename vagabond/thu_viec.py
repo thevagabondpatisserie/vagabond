@@ -476,6 +476,11 @@ def _cd():
 	return lay_cai_dat(_cd_tho())
 
 
+def _pns_thao_tac(vai):
+	from vagabond.onboard import pns_thao_tac_duoc
+	return pns_thao_tac_duoc(vai)
+
+
 def _co_tk_pns():
 	from vagabond.onboard import pns_lam_tren_app
 	return pns_lam_tren_app()
@@ -998,8 +1003,8 @@ def ghi_nhan_tv(ho_so=None, ket_qua=None, ngay=None):
 	theo iPOS: Chính thức (ghi ngày chính thức lên hồ sơ Nhân viên) hoặc Đã nghỉ việc (hồ sơ Nhân
 	viên Left). Không gửi email, không tạo phiếu đánh giá. Khoá dòng hồ sơ rồi mới đọc."""
 	vai = _vai()
-	if not (la_pns(vai) or la_nguoi_duyet(vai)):
-		frappe.throw("Chỉ Phòng Nhân sự, Kế toán và giám đốc ghi nhận được.", frappe.PermissionError)
+	if not (la_nguoi_duyet(vai) or _pns_thao_tac(vai)):
+		frappe.throw("Chỉ Kế toán và giám đốc ghi nhận được (Phòng Nhân sự khi bật duyệt trên app).", frappe.PermissionError)
 	from vagabond import ho_so_nhan_su as hs_m
 	if not ho_so or not frappe.db.sql("select name from `tab%s` where name=%%s for update" % hs_m.DT, (ho_so,)):
 		frappe.throw("Không thấy hồ sơ.")
@@ -1088,4 +1093,4 @@ def danh_sach_nv(vai, chi_hs=None, chi_nv=None):
 			"nhan_vien": e.name, "nguon": "", "chi_nhanh": "", "chua_tk": 0, "tv_ipos": ""})
 	ra.sort(key=lambda x: (x["ngay_vao"] or ""), reverse=True)
 	return {"dong": ra, "hom_nay": str(hn), "quyen_danh_gia": 1 if la_nguoi_duyet(vai) else 0,
-		"chuyen_ho_so": 1 if xem_hs else 0, "ghi_nhan_tv": 1 if (la_pns(vai) or la_nguoi_duyet(vai)) else 0}
+		"chuyen_ho_so": 1 if xem_hs else 0, "ghi_nhan_tv": 1 if (la_nguoi_duyet(vai) or _pns_thao_tac(vai)) else 0}

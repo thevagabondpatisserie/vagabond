@@ -262,6 +262,16 @@ def _chuoi():
 		kq = hs._tu_kiem(frappe.get_doc(hs.DT, moi.name))
 		la("người cũ đã nghỉ: không lỗi trùng", [x for x in kq["loi"] if "hồ sơ khác" in x], [])
 		dung("người cũ đã nghỉ: lưu ý nêu mã hồ sơ cũ", any(ma in x for x in kq["canh_bao"]))
+		# Màn theo hai vai: người nộp không nhận mã, trạng thái hồ sơ cũ trong bất kỳ ô nào; Kế toán nhận đủ.
+		import unittest.mock as um
+		dmoi = frappe.get_doc(hs.DT, moi.name)
+		with um.patch.object(hs, "_vai", lambda: set()), um.patch.object(hs, "_la_chu", lambda d: True):
+			nop = json.dumps(hs._cho_man(dmoi), ensure_ascii=False, default=str)
+		with um.patch.object(hs, "_vai", lambda: {"Accounts Manager"}), um.patch.object(hs, "_la_chu", lambda d: False):
+			kt = json.dumps(hs._cho_man(dmoi), ensure_ascii=False, default=str)
+		dung("người nộp: không có mã hồ sơ cũ trong kết quả màn", ma not in nop)
+		dung("người nộp: câu chung", hs.tk.CAU_NGUOI_NOP_DOI_CHIEU in nop)
+		dung("Kế toán: có mã hồ sơ cũ", ma in kt)
 		frappe.db.set_value("Employee", nv, "status", "Active", update_modified=False)
 		kq = hs._tu_kiem(frappe.get_doc(hs.DT, moi.name))
 		dung("người cũ còn đang làm: chặn gửi", bool(hs.tk.chan_gui(kq)))

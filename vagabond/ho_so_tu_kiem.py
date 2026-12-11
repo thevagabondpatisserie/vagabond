@@ -179,6 +179,7 @@ def tong_hop(hs, ho_ten, trung=None, trung_cu=None):
 		them(("cccd",), ["Số căn cước này đã có ở %d hồ sơ khác. Xem lại số; đúng là của mình thì báo Kế toán." % int(trung)], True)
 	if trung_cu:
 		them(("cccd",), ["Số căn cước trùng hồ sơ cũ của người đã nghỉ việc (%s). Người duyệt mở hồ sơ cũ đối chiếu đúng là người được nhận lại." % ", ".join(list(trung_cu)[:3])], False)
+		muc[-1]["noi_bo"] = 1
 	l2, c2 = kiem_ngay_cap(hs.get("ngay_cap"), hs.get("ngay_sinh"))
 	them(("cccd", "co_ban"), l2, True)
 	them(("cccd", "co_ban"), c2, False)
@@ -215,6 +216,25 @@ def chia_trung(ds):
 		else:
 			con += 1
 	return con, sorted(x for x in cu if x)
+
+
+CAU_NGUOI_NOP_DOI_CHIEU = "Cần đối chiếu thông tin. Người duyệt sẽ kiểm tra."
+
+
+def ban_cho_nguoi_nop(kq):
+	"""THUẦN: kết quả máy kiểm cho người nộp và người chỉ xem (nghiệm thu #737). Câu nội bộ (mã,
+	trạng thái hồ sơ người khác) thay bằng câu chung, không trả mã hay trạng thái hồ sơ khác về máy
+	người nộp; lỗi chặn và trạng thái chung giữ nguyên. Người duyệt nhận bản đủ."""
+	kq = dict(kq or {})
+	muc = []
+	for m in kq.get("muc") or []:
+		if m.get("noi_bo"):
+			m = {"phan": list(m.get("phan") or []), "loi": m.get("loi") or 0, "chu": CAU_NGUOI_NOP_DOI_CHIEU}
+		muc.append(m)
+	kq["muc"] = muc
+	kq["loi"] = [m["chu"] for m in muc if m["loi"]]
+	kq["canh_bao"] = [m["chu"] for m in muc if not m["loi"]]
+	return kq
 
 
 def chan_gui(kq):
