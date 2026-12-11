@@ -668,6 +668,11 @@ def _theo_don_huy(o):
 		pid = str(o.get("id") or "")
 		if not pid:
 			return
+		# Kiểm thử Sales 11/12 (BL-14): đơn chat tự lấy chưa có vận đơn vẫn phải biết huỷ.
+		# Ghi trước khi tìm Van Don, lỗi ở đây không chặn phần vận đơn.
+		from vagabond import huy_don_chat
+
+		huy_don_chat.ap_huy_an_toan(o, "van_don")
 		cu = frappe.db.get_value(
 			"Van Don", {"pancake_id": pid}, ["name", "trang_thai", "chuyen"], as_dict=True
 		)

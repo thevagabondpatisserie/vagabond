@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Don Hop Thu",
- "modified": "2026-12-10 22:00:00.000000",
+ "modified": "2026-12-11 16:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Đơn Sales lập ở thẻ Tạo đơn của Chat tư vấn khách. Lên đơn thì hệ thống gửi sang Pancake POS và ghi mã đơn ở đây.",
@@ -48,6 +48,8 @@
   "gui_luc",
   "gui_boi",
   "link_tt",
+  "huy_luc",
+  "huy_ly_do",
   "sb_dl",
   "du_lieu"
  ],
@@ -136,6 +138,19 @@
    "fieldname": "link_tt",
    "fieldtype": "Small Text",
    "label": "Link thanh toán đã gửi",
+   "read_only": 1
+  },
+  {
+   "fieldname": "huy_luc",
+   "fieldtype": "Datetime",
+   "label": "Huỷ lúc",
+   "read_only": 1,
+   "description": "Pancake báo đơn đã huỷ lúc này (máy ghi). Có giá trị thì Chat, Quản lý đơn hàng đặt trước coi đơn là Đã huỷ."
+  },
+  {
+   "fieldname": "huy_ly_do",
+   "fieldtype": "Data",
+   "label": "Lý do huỷ",
    "read_only": 1
   },
   {

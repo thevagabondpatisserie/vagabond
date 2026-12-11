@@ -33,6 +33,9 @@ from vagabond import hop_thu_khach as hop_thu
 from vagabond import hop_thu_thuan as t
 
 DT = "Vagabond Don Hop Thu"
+# Cột của một đơn đã lên mà bảng xem lại, chip tiền, nhịp kiểm tiền đọc. huy_luc: dấu huỷ
+# Pancake ghi bởi huy_don_chat (BL-13, BL-14). Mọi nơi đọc đơn đã lên dùng chung danh sách này.
+COT_DON = ["name", "ma_don", "tong", "gui_luc", "link_tt", "phieu_dat", "du_lieu", "huy_luc"]
 
 
 def _sales_hop_le():
@@ -188,7 +191,7 @@ def mo_tao_don(ht=None):
 	nhap = frappe.get_all(DT, filters={"hoi_thoai": ht, "trang_thai": ["in", ["Nháp", "Đang gửi"]]},
 		fields=["name", "du_lieu", "trang_thai", "modified"], order_by="modified desc", limit_page_length=1)
 	da_len = frappe.get_all(DT, filters={"hoi_thoai": ht, "trang_thai": "Đã lên đơn"},
-		fields=["name", "ma_don", "tong", "gui_luc", "link_tt", "phieu_dat", "du_lieu"], order_by="gui_luc desc", limit_page_length=5)
+		fields=COT_DON, order_by="gui_luc desc", limit_page_length=5)
 	# v757: chip tiền (Đã trả tiền, Chờ khách trả) và bảng xem lại đơn, một nguồn với tab Thông tin.
 	xem = {x["name"]: x for x in _ve_cac_don(da_len)}
 	for x in da_len:
@@ -344,6 +347,10 @@ def tien_cac_don(ds, khoa=False):
 			tt = don_chat_erp.tom_tat(x.phieu_dat, khoa=khoa) or {}
 			huy = bool(tt.get("huy"))
 			da = bool(tt) and flt(tt.get("da_chuyen")) > 0 and flt(tt.get("con_lai")) <= 0
+		elif x.get("huy_luc"):
+			# BL-13, BL-14 (kiểm thử Sales 11/12): Pancake báo huỷ, máy ghi dấu huy_luc trên
+			# đơn chat (huy_don_chat.ap_huy_pancake). Mọi nơi gọi đọc kèm cột huy_luc (COT_DON).
+			huy = True
 		elif pt != "tien_mat":
 			cua = yc.get(str(x.get("ma_don") or ""), [])
 			da = any(y.tinh_trang == "Da thanh toan" for y in cua)
@@ -393,7 +400,7 @@ def don_da_dat(ht, khach=None, gioi_han=10):
 		if ht not in cac_ht:
 			cac_ht.append(ht)
 	ds = frappe.get_all(DT, filters={"hoi_thoai": ["in", cac_ht], "trang_thai": "Đã lên đơn"},
-		fields=["name", "ma_don", "tong", "gui_luc", "link_tt", "phieu_dat", "du_lieu", "hoi_thoai"],
+		fields=COT_DON + ["hoi_thoai"],
 		order_by="gui_luc desc", limit_page_length=gioi_han)
 	return _ve_cac_don(ds)
 
@@ -424,11 +431,11 @@ def _don_quet(ht, moc, khoa=False):
 	"""Đơn đã lên của hội thoại, gửi mã trong 30 ngày. khoa: đọc có khoá sau khi đã khoá
 	hội thoại, để đơn Sales vừa lên ở lượt khác không bị bỏ sót."""
 	if khoa:
-		return frappe.db.sql("""select name, ma_don, tong, gui_luc, link_tt, phieu_dat, du_lieu from `tab%s`
-			where hoi_thoai = %%(ht)s and trang_thai = 'Đã lên đơn' and gui_luc >= %%(moc)s for update""" % DT,
+		return frappe.db.sql("""select %s from `tab%s`
+			where hoi_thoai = %%(ht)s and trang_thai = 'Đã lên đơn' and gui_luc >= %%(moc)s for update""" % (", ".join(COT_DON), DT),
 			{"ht": ht, "moc": moc}, as_dict=True)
 	return frappe.get_all(DT, filters={"hoi_thoai": ht, "trang_thai": "Đã lên đơn", "gui_luc": [">=", moc]},
-		fields=["name", "ma_don", "tong", "gui_luc", "link_tt", "phieu_dat", "du_lieu"], limit_page_length=0)
+		fields=COT_DON, limit_page_length=0)
 
 
 def _quet_mot_ht(ht, moc):
@@ -1058,6 +1065,8 @@ def gui_qr(ma=None, khoa_gui=None):
 		return _gui_bien_nhan(d, p, khoa_gui)
 	if d.phieu_dat and p.get("thanh_toan") == "the":
 		return _gui_link_the(d, khoa_gui)
+	if d.get("huy_luc"):
+		frappe.throw("Đơn %s đã huỷ trên Pancake. Không gửi mã QR cho đơn đã huỷ." % d.ma_don, title="Đơn đã huỷ")
 	if p.get("thanh_toan") != "chuyen_khoan":
 		frappe.throw("Đơn này chọn %s, không gửi mã QR." % dict((a, b) for a, b, _ in t.THANH_TOAN).get(p.get("thanh_toan"), "cách khác"))
 	if d.phieu_dat:

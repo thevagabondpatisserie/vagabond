@@ -31,8 +31,12 @@ import re
 import secrets
 
 import frappe
-import requests
 from frappe.utils import now_datetime
+
+try:
+	import requests
+except ImportError:  # máy CI không có requests (ca kiểm v787 nạp mô đun này)
+	requests = None
 
 from vagabond import whatsapp, zalo
 from vagabond.lib import PANCAKE, TIMEOUT, cfg, key, sdt84 as lib_sdt84
@@ -173,6 +177,12 @@ def chuan_bi_yeu_cau(ma_don, sdt=None):
 	o = _don_pancake(c, k, ma_don)
 	if not o:
 		frappe.throw("Không tìm thấy đơn %s bên Pancake" % ma_don)
+	# BL-13 (kiểm thử Sales 11/12): đơn đã huỷ trên Pancake thì không phát, không dùng lại
+	# mã QR nào. Đọc trạng thái mới nhất ngay lúc gửi, không tin bản ghi cũ.
+	from vagabond import huy_don_chat
+
+	if huy_don_chat.la_huy(o):
+		frappe.throw("Đơn %s đã huỷ trên Pancake. Không gửi mã QR cho đơn đã huỷ." % ma_don, title="Đơn đã huỷ")
 
 	minh_tinh, tong, phi, da = _minh_tinh(o)
 	sdt_don = (o.get("shipping_address") or {}).get("phone_number") or o.get("bill_phone_number")
