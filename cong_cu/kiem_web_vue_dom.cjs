@@ -1602,6 +1602,19 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     await p2.waitForFunction(()=>document.querySelector('#toast')?.innerText.includes('đã hết'));
     assert.match(await p2.locator('#toast').innerText(),/Cỡ 16cm đã hết/,'báo đúng cỡ 16 cm đã hết');
     assert.match(await p2.locator('#s-sizes .size.on').innerText(),/660\.000/,'giữ cỡ còn bán');
+    /* Codex #726 vòng 3: khách tự đổi sang 12 cm khi tồn chưa về thì tồn về KHÔNG được chọn lại 16 cm. */
+    const c3=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh'});
+    await c3.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+    let thaTon; const choTon=new Promise(x=>thaTon=x);
+    await c3.route('**/api/method/vagabond.kiem_banh.co_the_ban_hom_nay*',async r=>{ await choTon; return r.continue(); });
+    const p3=await c3.newPage(); p3.on('pageerror',e=>loi.push(e.message));
+    await p3.goto(url+'/web_moi/banh?co=BAWC00136#/banh/phi-tu-tieu'); await p3.locator('#sheet.open').waitFor({state:'visible'});
+    assert.match(await p3.locator('#s-sizes .size.on').innerText(),/880\.000/,'tồn chưa về: mở cỡ 16 cm');
+    await p3.locator('#s-sizes .size',{hasText:'660.000'}).click();
+    assert.match(await p3.locator('#s-sizes .size.on').innerText(),/660\.000/,'khách đổi sang 12 cm');
+    const tonVe=p3.waitForResponse(r=>r.url().includes('co_the_ban_hom_nay')); thaTon(); await tonVe; await p3.waitForTimeout(600);
+    assert.match(await p3.locator('#s-sizes .size.on').innerText(),/660\.000/,'tồn về vẫn giữ 12 cm khách đã chọn');
+    await c3.close();
     assert.deepEqual(loi,[]); await c.close();
   });
   assert.deepEqual(errors,[]);
