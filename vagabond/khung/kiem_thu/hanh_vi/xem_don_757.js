@@ -109,7 +109,7 @@ var ctx = {
   htkLogo: function () { return ''; }, HTK_TEN_KENH: {}, htkSoNhip: function () { return null; }
 };
 vm.createContext(ctx);
-vm.runInContext(dongVar('HTK_S2') + khoiNhap() + ['htkLuuNhap', 'htkVeKhach', 'htkChanNut', 'htkTaoDon', 'htkTaoDonLai', 'htkVeDon', 'htkVeTong',
+vm.runInContext(dongVar('HTK_S2') + dongVar('HTK_SUA') + khoiNhap() + ['htkLuuNhap', 'htkVeKhach', 'htkChanNut', 'htkTaoDon', 'htkTaoDonLai', 'htkVeDon', 'htkVeTong',
   'htkTenCh', 'htkOThieu', 'htkOCua', 'htkOTim', 'htkDanhDau', 'htkGhepAi', 'htkBoAi', 'htkGoiYMon', 'htkThemMonGoiY', 'htkLocGoiY', 'htkSalesChon', 'htkThongTin', 'htkDonDaDat', 'htkNhanDon', 'htkXemDon',
   'htkNgay', 'htkNgayVn'].map(cat).join('\n') + '\nthis.htkVeKhach = htkVeKhach; this.htkNhanDon = htkNhanDon; this.htkXemDon = htkXemDon;', ctx);
 

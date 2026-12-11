@@ -321,12 +321,17 @@ def tien_cac_don(ds, khoa=False):
 		elif pt != "tien_mat":
 			cua = yc.get(str(x.get("ma_don") or ""), [])
 			da = any(y.tinh_trang == "Da thanh toan" for y in cua)
-			if not da:
+			if not da or p.get("sua"):
 				for y in cua:
-					g = _sao_ke_khop(y)
+					g = _sao_ke_khop(y) if y.tinh_trang != "Da thanh toan" else None
 					if g:
 						khop.append((y.name, g))
-				da = bool(khop)
+				da = da or bool(khop)
+			if da and p.get("sua"):
+				# v780: đơn đã sửa tăng tổng thì mã đã trả cũ chưa đủ: đã trả khi cộng các mã đủ tổng mới.
+				from vagabond import sua_don_thuan as S
+
+				da = S.da_tra_pancake(cua, [a for a, _b in khop]) + S.LECH >= int(x.get("tong") or 0)
 		r = t.tt_tien(pt, da, bool(x.get("link_tt")), huy)
 		r["yc_khop"] = khop
 		ra[x.name] = r
@@ -501,10 +506,16 @@ def nguon_chu(h):
 
 
 @frappe.whitelist(methods=["POST"])
-def xem_tong(du_lieu=None):
-	"""Tổng tiền theo giá niêm yết (MỘT nơi tính: hop_thu_thuan.tinh_tong)."""
+def xem_tong(du_lieu=None, ma_sua=None):
+	"""Tổng tiền theo giá niêm yết (MỘT nơi tính: hop_thu_thuan.tinh_tong). ma_sua: thẻ đang Sửa
+	đơn (v780) thì món đã có giữ giá lúc lên đơn, cùng phép với xem_sua và cap_nhat_don (Codex #722)."""
 	hop_thu._kiem()
-	p, loi = _sach(du_lieu)
+	if ma_sua:
+		from vagabond import sua_don
+
+		p, loi = sua_don.p_sua(ma_sua, du_lieu)
+	else:
+		p, loi = _sach(du_lieu)
 	return {"tong": t.tinh_tong(p["mon"], p["phi_giao"], p["mien_phi"], p["giam"], 0), "mon": p["mon"], "loi": loi,
 		"thieu": t.thieu_de_len_don(p), "o_thieu": [o for o, _c in t.o_thieu(p)]}
 

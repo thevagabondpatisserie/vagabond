@@ -1048,7 +1048,7 @@ def ket_qua_dang_ky_trang(j):
 
 # v743 (anh Việt 08/12/2026): bật kênh và khai khoá Meta làm ngay trên màn Trợ lý trả
 # lời khách, mục Kết nối kênh, thay cho trang Desk (anh không mở được Desk).
-O_KET_NOI_BAT = ("bat", "len_don_erp", "fb_nhan", "fb_gui", "ig_nhan", "ig_gui", "zl_nhan", "zl_gui", "wa_nhan", "wa_gui")
+O_KET_NOI_BAT = ("bat", "len_don_erp", "sua_don_pancake", "fb_nhan", "fb_gui", "ig_nhan", "ig_gui", "zl_nhan", "zl_gui", "wa_nhan", "wa_gui")
 O_KET_NOI_KHOA = ("meta_verify_token", "meta_app_secret")
 TEN_KHOA = {"meta_verify_token": "Verify token Messenger", "meta_app_secret": "App Secret của ứng dụng Meta"}
 
@@ -1187,6 +1187,9 @@ def ve_don(d, p, tien, ten_cua_hang=None):
 		"mon": mon, "phi_giao": tg["phi_khach"], "mien_phi": 1 if phi_goc > 0 and not tg["phi_khach"] else 0,
 		"giam": tg["giam"], "loi_chuc": str(p.get("loi_chuc") or ""),
 		"ghi_chu": str(p.get("ghi_chu") or ""), "thanh_toan": tt, "tien": tien,
+		# v780: nút Sửa đơn trên bảng xem lại; máy chủ kiểm lại mọi điều kiện khi mở và khi cập nhật.
+		"sua_duoc": 0 if (tien or {}).get("ma") == "da_huy" or p.get("don_web") else 1,
+		"so_lan_sua": len([x for x in p.get("sua") or [] if isinstance(x, dict)]),
 	}
 
 

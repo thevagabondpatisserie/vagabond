@@ -1196,6 +1196,7 @@ def _ket_noi(c):
 		"sua": 1 if _co(VAI_KET_NOI) else 0,
 		"bat": cint(c.get("bat")),
 		"len_don_erp": cint(c.get("len_don_erp")),
+		"sua_don_pancake": cint(c.get("sua_don_pancake")),
 		"kenh": [{"ma": k, "ten": t.TEN_KENH[k], "o_nhan": O_KENH[k][0], "o_gui": O_KENH[k][1],
 			"nhan": 1 if cint(c.get(O_KENH[k][0])) else 0, "gui": 1 if cint(c.get(O_KENH[k][1])) else 0} for k in t.KENH],
 		"khoa": {

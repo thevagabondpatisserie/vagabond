@@ -479,6 +479,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_chu_ky_cqt_768,
 	# v780 Lô chi MB: máy kiểm hồ sơ APP, xuất tệp lô, đối chiếu sau chi (anh Việt 10/12/2026).
 	thu_lo_chi_780,
+	# v780 Sửa đơn ngay trong Chat tư vấn khách, giữ mã đơn (Loan Anh hỏi, anh Việt chọn 1A 10/12/2026).
+	thu_sua_don_780,
 )
 
 
