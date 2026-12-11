@@ -277,6 +277,7 @@ def _xep():
 	so2 = _So()
 	so2.chay(kiem_banh.xep_ngay_lam_si, "SO-SI", THU_SAU, vai=("Sales User",))
 	la("cửa Kiểm bánh, Sales xếp làm đúng ngày giao", so2.o["vgb_si_ngay_lam"], THU_SAU)
+	la("dời ngày làm muộn hơn: đo lại cả thứ Năm để nhả số giữ cũ", so2.do, [[THU_NAM, THU_SAU]])
 
 
 @ca("v786 Bếp xếp ngày làm bị chặn: sau ngày giao, ngày đã qua, đơn đã giao, đơn đã huỷ, vai không có quyền; không ghi gì")
