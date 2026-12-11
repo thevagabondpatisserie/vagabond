@@ -545,7 +545,14 @@ def dong_bo(so_ngay=NGAY_GIU):
 		_quyen()
 	from vagabond.ban_hang import _sepay_theo_don
 
-	dons = [_doc_don(o) for o in _keo_don_huy(so_ngay)]
+	goc = _keo_don_huy(so_ngay)
+	# Kiểm thử Sales 11/12 (BL-13, BL-14): huỷ phải tới đơn chat và mã QR chưa thu của
+	# đúng đơn, kể cả đơn tự lấy chưa có vận đơn. Một nguồn: huy_don_chat.ap_huy_pancake.
+	from vagabond import huy_don_chat
+
+	for o in goc:
+		huy_don_chat.ap_huy_an_toan(o, "don_huy")
+	dons = [_doc_don(o) for o in goc]
 	dons = [d for d in dons if d["ma_don"]]
 	if not dons:
 		return {"quet": 0, "moi": 0, "cap_nhat": 0, "don_dep": don_ban_dem()}

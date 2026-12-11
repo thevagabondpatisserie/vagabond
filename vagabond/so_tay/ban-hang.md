@@ -2729,6 +2729,25 @@ Từ khoá: sửa đơn, cập nhật đơn, đổi món, thêm món, đổi ng�
 | Không đổi cách thanh toán | Huỷ đơn, lên đơn mới |
 | Đơn Pancake đang tắt | Sửa trên Pancake POS |
 
+## Chat tư vấn khách: đơn huỷ trên Pancake tự báo Đã huỷ
+Từ khoá: huỷ đơn, đơn huỷ Pancake, huỷ trên POS, mã QR còn hiệu lực, đơn tự lấy đã huỷ, cần chuẩn bị, chờ khách trả, không thu tại quầy
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Pancake POS, Chat tư vấn khách, Quản lý đơn hàng đặt trước | Hủy đơn (trên Pancake POS) |
+| Quản lý Sales, quản trị | Đơn đã huỷ chờ hoàn | [[Đồng bộ Pancake]] |
+
+**Các bước**
+1. Huỷ đơn trên Pancake POS như thường. Không cần huỷ riêng ở Chat.
+2. Trong 30 phút (bấm [[Đồng bộ Pancake]] ở màn Đơn đã huỷ chờ hoàn để kéo ngay), máy ghi Đã huỷ cho đơn lên từ Chat tư vấn khách, kể cả đơn khách tự lấy chưa có vận đơn. Chip tiền đổi thành Đã huỷ, nút Gửi QR ẩn.
+3. Mã QR chưa thu của đúng đơn tự huỷ: khách mở link thấy yêu cầu đã huỷ. Mã đã thu giữ nguyên.
+4. Quản lý đơn hàng đặt trước bỏ đơn khỏi Cần chuẩn bị, dòng "Cần thu khi giao" ghi "Đơn đã huỷ, không thu".
+
+**Lưu ý**
+- Khách chuyển tiền vào mã cũ sau khi huỷ: tiền vào màn Đơn đã huỷ chờ hoàn, trạng thái Chờ hoàn. Máy không tự đảo sổ.
+- Đơn chưa huỷ mà chờ chuyển khoản, dòng "Cần thu khi giao" ghi "Chưa trả: chờ khách chuyển khoản", không phải đã trả.
+- Bấm Gửi QR cho đơn đã huỷ: máy chặn và báo đơn đã huỷ.
+
 ## Chat tư vấn khách: bật kênh và chọn cách trợ lý trả lời
 Từ khoá: cài đặt chat tư vấn khách, bật kênh, webhook Meta, trợ lý AI, chế độ trợ lý, giờ làm việc, câu hẹn ngoài giờ, sổ tay Sales, câu mẫu
 

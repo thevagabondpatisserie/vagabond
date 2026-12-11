@@ -907,6 +907,8 @@ CUA_NGO = {
 	# v745 Quản lý đơn hàng đặt trước: danh_sach chỉ đọc, kiểm vai Sales, cửa hàng, kế toán,
 	# giám đốc; luu_diem_giao_web chỉ giám đốc, trưởng Sales, quản trị hệ thống.
 	"so_don.py": ["danh_sach", "luu_diem_giao_web"],
+	# v787 kiểm thử Sales 11/12: đối soát huỷ một đơn Pancake (xem trước, ghi có nhật ký).
+	"huy_don_chat.py": ["doi_soat_mot_don"],
 	"so_don_thuan.py": [],
 	# v757 Tin tự động gửi khách: mọi hàm kiểm vai Sales (hop_thu_khach._kiem). xem_thu chỉ điền
 	# dữ liệu giả; moi_danh_gia gửi qua cửa gửi chung, máy chủ xét lại điều kiện mời.

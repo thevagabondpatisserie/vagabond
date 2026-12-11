@@ -28614,7 +28614,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '785';
+var APPVER = '787';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -72913,7 +72913,7 @@ function sddXem(r, kq) {
     dong('Điện thoại', h(r.sdt || '')) +
     (r.tien ? dong('Tiền hàng', money(r.tien) + 'đ') : '') +
     dong('Lời chúc', h(r.loi_chuc || '')) +
-    dong('Cần thu khi giao', Number(r.thu) > 0 ? '<b>' + money(r.thu) + 'đ</b>' : (r.thu === 0 ? 'Không còn phải thu' : '')) +
+    dong('Cần thu khi giao', Number(r.thu) > 0 ? '<b>' + money(r.thu) + 'đ</b>' : h(r.nhan_thu || '')) +
     dong('Sales phụ trách', h(r.sales || '')) +
     (r.ghi_chu && r.ghi_chu !== r.loi_chuc ? dong('Ghi chú', h(r.ghi_chu)) : '') +
     '<div style="font-size:12.5px;color:#475467;font-weight:700;margin:10px 0 2px">MÓN</div>' + mon +

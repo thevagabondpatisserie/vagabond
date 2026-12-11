@@ -86,7 +86,8 @@ def _doc_chat(tu, den, ds_diem, pids=None):
 		loc["don_pancake"] = ["in", list(pids)]
 	ra = []
 	for d in frappe.get_all(DT, filters=loc,
-			fields=["name", "trang_thai", "tong", "ma_don", "don_pancake", "du_lieu", "hoi_thoai", "phieu_dat"], limit_page_length=0):
+			fields=["name", "trang_thai", "tong", "ma_don", "don_pancake", "du_lieu", "hoi_thoai", "phieu_dat", "huy_luc"],
+			limit_page_length=0):
 		try:
 			p = json.loads(d.du_lieu or "{}")
 		except ValueError:
@@ -100,7 +101,8 @@ def _doc_chat(tu, den, ds_diem, pids=None):
 			dia_chi="" if p.get("tai_quay") else p.get("dia_chi"), pancake_id=d.don_pancake, tien=d.tong,
 			ghi_chu=p.get("ghi_chu"), thu=d.tong if p.get("thanh_toan") == "tien_mat" else 0,
 			loi_chuc=p.get("loi_chuc"), sales=p.get("sales"))
-		r.update({"_d_tt": d.trang_thai, "_pt": p.get("thanh_toan") or ""})
+		# BL-14: Pancake báo huỷ ghi dấu ở huy_luc (huy_don_chat), kể cả khi chưa có Van Don.
+		r.update({"_d_tt": d.trang_thai, "_pt": p.get("thanh_toan") or "", "_huy": 1 if d.get("huy_luc") else 0})
 		if d.get("phieu_dat"):
 			r["_so"] = d.phieu_dat
 		ra.append(r)
