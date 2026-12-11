@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v791
+- Chat tư vấn khách: Đổi món và gợi ý theo đúng ý khách
+
 ## v790
 - Chat tư vấn khách: form và Gửi món chỉ có món bán lẻ
 

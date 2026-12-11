@@ -147,7 +147,12 @@ def du_thong_tin(dien):
 	return bool(dien.get("tai_quay")) or bool(dien.get("dia_chi"))
 
 
-def viec_cuoi(goi_y, dien, co_nhap_du=False, lap_lai=False):
+# BL-12 (kiểm thử Sales 11/12): hội thoại Khiếu nại không gợi ý việc bán (dùng lại đơn, mở Tạo đơn, gửi món,
+# form, QR); Sales xử lý khiếu nại trước, chỉ còn câu mẫu và câu hỏi.
+VIEC_BAN = ("lap_lai", "mo_tao_don", "gui_mon", "gui_form", "gui_qr")
+
+
+def viec_cuoi(goi_y, dien, co_nhap_du=False, lap_lai=False, loai=""):
 	"""THUẦN: danh sách việc hiện cho Sales. Khách đã nói đủ (theo trợ lý) hoặc nháp đã đủ ô
 	thì "Mở Tạo đơn" đứng đầu. Khách nói "lấy như lần trước" (lap_lai, máy chủ dò sau đơn
 	trước) thì "Dùng lại đơn trước" đứng đầu: Sales bấm mới chép, máy không tự dùng lại.
@@ -157,6 +162,8 @@ def viec_cuoi(goi_y, dien, co_nhap_du=False, lap_lai=False):
 		viec = [{"ma": "mo_tao_don"}] + [v for v in viec if v["ma"] not in ("hoi_thieu", "gui_form")]
 	if lap_lai:
 		viec = [{"ma": "lap_lai"}] + viec
+	if loai == "Khiếu nại":
+		viec = [v for v in viec if v["ma"] not in VIEC_BAN]
 	ra, da = [], set()
 	for v in viec:
 		if v["ma"] in da:
@@ -209,6 +216,26 @@ def moi_hon(moc_moi, moc_cu):
 def hen_doc(bay_gio, giay):
 	"""THUẦN: lúc hẹn đọc lại = giây sau tin cuối (gom các tin rời khách gửi liên tiếp)."""
 	return bay_gio + datetime.timedelta(seconds=int(giay))
+
+
+# BL-07: trợ lý đọc lại quá lâu (lịch chạy trễ, lỗi) thì mở khoá việc theo tin cũ để Sales không bị kẹt.
+DANG_DOC_TOI_DA_GIAY = 600
+
+
+def dang_doc(goi_y_cho, bay_gio, tin_khach_luc=None, goi_y_luc=None):
+	"""THUẦN (BL-07, kiểm thử Sales 11/12): khách đã nhắn thêm, trợ lý sắp đọc lại hay đang đọc. Gợi ý cũ
+	tạm khoá tới khi có gợi ý mới, nhưng không quá DANG_DOC_TOI_DA_GIAY.
+
+	Hai dấu hiệu, dấu nào có cũng khoá:
+	  - goi_y_cho: lượt đọc đang hẹn (chưa tới lượt quét);
+	  - tin khách mới nhất (tin_khach_luc) mới hơn tin gợi ý đã đọc (goi_y_luc): lượt quét đã nhận
+	    và xoá hẹn, việc nền đang đọc mà chưa ghi kết quả (Codex #736 vòng 2)."""
+	if goi_y_cho and (bay_gio - goi_y_cho).total_seconds() <= DANG_DOC_TOI_DA_GIAY:
+		return 1
+	a, b = _dt(tin_khach_luc), _dt(goi_y_luc)
+	if a is not None and (b is None or a > b) and (bay_gio - a).total_seconds() <= DANG_DOC_TOI_DA_GIAY:
+		return 1
+	return 0
 
 
 def dien_sau_don(dien, co_tin_khach_sau_don):
@@ -399,9 +426,42 @@ _RE_LAP_LAI = re.compile(r"\b(nhu|giong|y nhu|theo)\s+(lan|don|hom|bua|dot)\s+(t
 	r"\bnhu\s+cu\b|\bdia chi cu\b|\bnhu\s+moi\s+lan\b|\blay\s+lai\s+(don|nhu|giong)\b|\bdat\s+lai\s+(don|nhu|giong)\b")
 
 
+# BL-03 (kiểm thử Sales 11/12): "không giao địa chỉ cũ", "đừng lấy như lần trước" là phủ định, không phải lặp lại.
+# Codex #736: xét từ phủ định trên chữ CÒN DẤU, vì bỏ dấu thì "dùng", "đúng" trùng "đừng". Chữ không dấu chỉ nhận
+# những từ không lẫn được ("khong", "ko", "k"). Dấu câu ngắt vế: phủ định ở vế trước không tính.
+_TU_PHU_DINH = frozenset(("không", "khong", "ko", "k", "hông", "hổng", "đừng", "chẳng", "chả", "khỏi"))
+_TU_TRUOC_TOI_DA = 2
+
+
+def _co_phu_dinh_truoc(tu, i):
+	"""THUẦN: trong vế câu chứa từ thứ i, có từ phủ định đứng ngay trước (cách tối đa _TU_TRUOC_TOI_DA từ)."""
+	for k in range(i - 1, max(-1, i - 2 - _TU_TRUOC_TOI_DA), -1):
+		if tu[k] is None:
+			return False
+		if tu[k] in _TU_PHU_DINH:
+			return True
+	return False
+
+
 def muon_lap_lai(chu):
-	"""THUẦN: khách nói kiểu "lấy như lần trước", "địa chỉ cũ", "đặt lại như đơn trước"."""
-	return bool(_RE_LAP_LAI.search(bo_dau(chu)))
+	"""THUẦN: khách nói kiểu "lấy như lần trước", "địa chỉ cũ", "đặt lại như đơn trước".
+	Cụm có từ phủ định đứng trước trong cùng vế (không, đừng, chẳng...) không tính."""
+	tu, khop, vi_tri = [], [], []
+	for x in re.findall(r"\w+|[,.!?;:]", unicodedata.normalize("NFC", str(chu or "").lower()), re.UNICODE):
+		if not re.match(r"\w", x, re.UNICODE):
+			tu.append(None)
+			continue
+		for w in bo_dau(x).split():
+			vi_tri.append((len(" ".join(khop)) + (1 if khop else 0), len(tu)))
+			khop.append(w)
+			tu.append(x)
+	chuoi = " ".join(khop)
+	dau = dict(vi_tri)
+	for m in _RE_LAP_LAI.finditer(chuoi):
+		i = dau.get(m.start())
+		if i is None or not _co_phu_dinh_truoc(tu, i):
+			return True
+	return False
 
 
 def _mon_co_can_cu(ten, ma, tu, chu_so):

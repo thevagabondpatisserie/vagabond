@@ -2716,6 +2716,25 @@ Từ khoá: form thiếu món, giỏ trống, Croissant Mini, Panettone, mã bá
 **Lưu ý**
 - Khách lẻ muốn mua số lượng lớn thì báo quản lý Sales, không gửi mã sỉ trong Chat.
 
+## Chat tư vấn khách: Đổi món và gợi ý theo đúng ý khách
+Từ khoá: đổi món, đổi cỡ, đổi size, Full sang Mini, bị cộng thêm bánh, Khách vừa đổi thông tin, Dùng lại đơn trước, khiếu nại, đang đọc tin mới, Sau 2 giờ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách, thẻ Tạo đơn và Gợi ý cho Sales | [[Áp dụng]], [[Bỏ]] |
+
+**Cách dùng**
+1. Khách đổi cỡ hay đổi món (ví dụ Croissant Full sang Mini): khung "Khách vừa đổi thông tin" hiện một dòng Đổi món, gạch món cũ, ghi món mới. Bấm [[Áp dụng]] là món cũ bỏ, món mới vào, tổng tiền tính lại; không còn cộng thêm bánh.
+2. Khách nói thêm món (vẫn giữ món cũ) thì dòng ghi Thêm món như trước.
+3. Khách vừa nhắn thêm, đầu Gợi ý cho Sales ghi "đang đọc tin mới, chờ gợi ý mới": các nút việc tạm mờ tới khi trợ lý đọc xong (quá 10 phút thì mở lại).
+4. Hội thoại loại Khiếu nại không còn gợi ý Dùng lại đơn trước, Mở Tạo đơn, Gửi món, Gửi form, Gửi QR.
+5. Khách nói "không giao địa chỉ cũ", "đừng lấy như lần trước" thì không gợi ý Dùng lại đơn trước.
+6. Gửi món: bấm Chọn lại đổi số món thì câu gửi kèm tự đổi theo số món mới; câu Sales đã sửa tay giữ nguyên.
+7. Hứa nhắn lại, chip Sau 2 giờ: đúng 2 giờ sau, làm tròn lên 5 phút (13:42 hẹn 15:45).
+
+**Lưu ý**
+- Máy không tự đổi món trên nháp: Sales luôn kiểm rồi bấm [[Áp dụng]] hoặc [[Bỏ]].
+
 ## Chat tư vấn khách: lên đơn thẳng vào ERP, mã đơn VGB
 Từ khoá: lên đơn ERP, không qua Pancake, phiếu đặt, mã VGB, tài khoản ảo, mã QR, khớp tiền SePay, phiếu thu chờ ghi sổ, thẻ qua link, OnePay, app ngân hàng
 
