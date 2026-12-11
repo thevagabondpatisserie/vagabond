@@ -69,23 +69,37 @@ function hsTraVe(moi, xong) {
 }
 
 /* v787: thẻ Máy kiểm hồ sơ (số căn cước khớp năm sinh, giới tính; trùng số; ngày cấp; chủ tài
-   khoản; ảnh tối, mờ, nhỏ). Lỗi chặn Gửi duyệt, lưu ý chỉ nhắc. Người điền và người duyệt cùng thấy. */
+   khoản; ảnh tối, mờ, nhỏ). Lỗi chặn Gửi duyệt, lưu ý chỉ nhắc. Người điền và người duyệt cùng thấy.
+   Codex #737: khối chỉ đọc nên mặc định thu về một dòng đếm số, bấm mới mở danh sách (luật 17). */
+var hsTkMo = false;
 function hsTuKiemHtml(tk) {
   if (!tk || tk.tt === 'chua_du') return '';
   var loi = tk.loi || [], cb = tk.canh_bao || [];
   var nhan = loi.length ? ['Cần sửa ' + loi.length + ' chỗ', 'r'] : (cb.length ? ['Lưu ý ' + cb.length + ' chỗ', 'y'] : ['Đạt', 'g']);
+  var co = loi.length + cb.length;
+  var dau = '<div' + (co ? ' role="button" tabindex="0" data-phim="1" data-hstkmo="1" aria-expanded="' + hsTkMo + '"' : '') +
+    ' style="display:flex;flex-direction:row;align-items:center;gap:8px;flex-wrap:wrap;min-height:44px' + (co ? ';cursor:pointer' : '') + '">' +
+    '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">Máy kiểm hồ sơ</div>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:2px;line-height:1.5">' +
+    h(co ? [loi.length ? loi.length + ' chỗ cần sửa' : '', cb.length ? cb.length + ' lưu ý' : ''].filter(Boolean).join(', ') + (hsTkMo ? '. Bấm để thu gọn.' : '. Bấm để xem.')
+      : 'Số căn cước khớp ngày sinh và giới tính, ảnh căn cước đọc được.') + '</div></div>' +
+    hsChip(nhan[0], nhan[1]) + (co ? '<span style="color:var(--ui-text-3,#98a2b3);font-size:20px;display:inline-block' + (hsTkMo ? ';transform:rotate(90deg)' : '') + '">›</span>' : '') + '</div>';
+  return '<div class="card" data-hstukiem="' + h(tk.tt) + '" style="padding:8px 16px">' + dau + (hsTkMo && co ? hsTkDong(loi, cb) : '') + '</div>';
+}
+/* Dòng chi tiết: chấm đỏ là lỗi, chấm vàng là lưu ý (màu luôn kèm chữ). */
+function hsTkDong(loi, cb, boGhi) {
   var dong = function (x, mau) {
     return '<div style="display:flex;flex-direction:row;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px solid #f2f4f7">' +
       '<span style="flex:none;width:10px;height:10px;border-radius:50%;margin-top:5px;background:' + mau + '"></span>' +
       '<div style="font-size:13px;line-height:1.5;color:var(--ui-ink,#101828);overflow-wrap:anywhere">' + h(x) + '</div></div>';
   };
-  return '<div class="card" data-hstukiem="' + h(tk.tt) + '" style="padding:12px 16px">' +
-    '<div style="display:flex;flex-direction:row;align-items:center;gap:8px;flex-wrap:wrap">' +
-    '<div style="flex:1;min-width:0;font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">Máy kiểm hồ sơ</div>' + hsChip(nhan[0], nhan[1]) + '</div>' +
-    (loi.length || cb.length ? '' : '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:6px;line-height:1.5">Số căn cước khớp ngày sinh và giới tính, ảnh căn cước đọc được.</div>') +
-    loi.map(function (x) { return dong(x, '#d92d20'); }).join('') + cb.map(function (x) { return dong(x, '#f79009'); }).join('') +
-    (loi.length ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:6px;line-height:1.5">Sửa các chỗ chấm đỏ thì mới gửi duyệt được. Chấm vàng là lưu ý, vẫn gửi được.</div>' : '') +
-    '</div>';
+  return loi.map(function (x) { return dong(x, '#d92d20'); }).join('') + cb.map(function (x) { return dong(x, '#f79009'); }).join('') +
+    (loi.length && !boGhi ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:4px 0;line-height:1.5">Sửa các chỗ chấm đỏ thì mới gửi duyệt được. Chấm vàng là lưu ý, vẫn gửi được.</div>' : '');
+}
+/* THUẦN: câu máy kiểm thuộc phần k (máy chủ gắn phần cho từng câu ở tu_kiem.muc). */
+function hsTkCuaPhan(tk, k) {
+  var muc = ((tk && tk.muc) || []).filter(function (m) { return (m.phan || []).indexOf(k) >= 0; });
+  return { loi: muc.filter(function (m) { return +m.loi; }).map(function (m) { return m.chu; }), cb: muc.filter(function (m) { return !+m.loi; }).map(function (m) { return m.chu; }) };
 }
 
 function hsVe(kq) {
@@ -171,6 +185,7 @@ function hsVe(kq) {
   var bam = async function (e) {
     var t;
     if ((t = e.target.closest('[data-hsphan]'))) return go(function () { hsPhanVe(hsKq, t.getAttribute('data-hsphan')); });
+    if (e.target.closest('[data-hstkmo]')) { hsTkMo = !hsTkMo; return hsVe(hsKq); }
     if (e.target.closest('[data-hsdy]')) return goi('vagabond.ho_so_nhan_su.dong_y', {}, 'Đã ghi bạn đồng ý. Giờ tải được giấy tờ.');
     if (e.target.closest('[data-hsgui]')) {
       if ((kq.thieu || []).length) { toast('Còn thiếu: ' + kq.thieu.slice(0, 3).join('; ') + '.', 5000); return; }
@@ -378,7 +393,7 @@ function hsPhanVe(kq, k, giuTay) {
       than += '<div class="card" style="padding:12px 16px 16px"><div style="font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--ui-text-3,#667085)">GIẤY TỜ KHÁC</div>' +
         (hien('syll') ? oTep('syll', 'Sơ yếu lý lịch' + (bb('syll') ? '' : ' (không bắt buộc)'), 'Ảnh hoặc PDF') : '') +
         (hien('kham_sk') ? oTep('kham_sk', 'Giấy khám sức khoẻ' + (bb('kham_sk') ? '' : ' (không bắt buộc)'), 'Ảnh hoặc PDF') +
-          nhan('Giấy khám sức khoẻ hết hạn', null, 'Hệ thống nhắc bạn và Phòng Nhân sự trước ngày này.') + o('kham_sk_het_han', s.kham_sk_het_han, ' type="date"') : '') + '</div>';
+          nhan('Giấy khám sức khoẻ hết hạn', null, 'Hệ thống nhắc bạn và ' + (kq.nguoi_duyet_chu || 'Phòng Nhân sự') + ' trước ngày này.') + o('kham_sk_het_han', s.kham_sk_het_han, ' type="date"') : '') + '</div>';
     }
   } else if (k === 'them') {
     than = '<div class="card" style="padding:4px 16px 16px">' +
@@ -392,8 +407,14 @@ function hsPhanVe(kq, k, giuTay) {
   var ghi = '';
   if (sua && !+kq.da_dong_y && (k === 'cccd' || k === 'hoc_van')) ghi = 'Bấm Tôi đã đọc và đồng ý ở màn Hồ sơ nhân sự trước khi tải giấy tờ.';
   else if (!sua && +kq.la_chu) ghi = kq.trang_thai === 'Trả lại' ? 'Phần này không bị trả lại nên giữ nguyên.' : 'Hồ sơ đang chờ duyệt hoặc đã duyệt nên không sửa được.';
-  var html = (+p.bi_tra ? '<div class="card" style="padding:12px 16px;background:#fef3f2;border:1px solid #fecdca;font-size:15px;color:#b42318">Phòng Nhân sự trả lại phần này: ' + h(kq.ly_do_tra_lai) + '</div>' : '') +
-    than + (ghi ? '<div style="font-size:13px;color:#92400e;margin:4px 16px 12px;line-height:1.5">' + h(ghi) + '</div>' : '') +
+  /* Codex #737: câu máy kiểm của đúng phần này hiện ngay trong phần (sau khi lưu là thấy, kèm báo
+     lúc lưu). Khối chỉ đọc nên nằm dưới các ô, tối đa hai câu, còn lại đếm số (luật 17). */
+  var tkp = hsTkCuaPhan(kq.tu_kiem, k), tkDs = tkp.loi.concat(tkp.cb);
+  var tkHtml = tkDs.length ? '<div class="card" data-hstkphan="' + h(k) + '" style="padding:4px 16px;border:1px solid ' + (tkp.loi.length ? '#fecdca' : '#fde68a') + '">' +
+    hsTkDong(tkp.loi.slice(0, 2), tkp.cb.slice(0, Math.max(0, 2 - tkp.loi.length)), true) +
+    (tkDs.length > 2 ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);padding:4px 0 8px">và ' + (tkDs.length - 2) + ' chỗ nữa ở thẻ Máy kiểm hồ sơ.</div>' : '') + '</div>' : '';
+  var html = (+p.bi_tra ? '<div class="card" style="padding:12px 16px;background:#fef3f2;border:1px solid #fecdca;font-size:15px;color:#b42318">' + h(kq.nguoi_duyet_chu || 'Phòng Nhân sự') + ' trả lại phần này: ' + h(kq.ly_do_tra_lai) + '</div>' : '') +
+    than + tkHtml + (ghi ? '<div style="font-size:13px;color:#92400e;margin:4px 16px 12px;line-height:1.5">' + h(ghi) + '</div>' : '') +
     '<div style="height:20px"></div>';
   var el = frame(p.ten, html, sua ? { footer: '<button type="button" class="btn" data-hsluu="1" style="margin:0;min-height:48px">Lưu phần này</button>' } : {});
   var docO = function () {
@@ -409,7 +430,8 @@ function hsPhanVe(kq, k, giuTay) {
     busy(true);
     try {
       var moi = await api('vagabond.ho_so_nhan_su.luu_phan', { ma: kq.ma, phan: k, du_lieu: JSON.stringify(s), ban_luu: kq.ban_luu });
-      hsTraVe(moi, xong); hsTay = null; hsPhanVe(moi, k); return moi;
+      var tkm = hsTkCuaPhan(moi && moi.tu_kiem, k);
+      hsTraVe(moi, tkm.loi.length ? 'Đã lưu. Máy kiểm thấy cần sửa: ' + tkm.loi[0] : xong); hsTay = null; hsPhanVe(moi, k); return moi;
     } catch (e) { busy(false); toast(errMsg(e), 5500); return null; }
   };
   /* Codex #635 vòng 2: mọi nhánh gọi veLai đã docO() TRƯỚC khi đổi hsTay (bỏ dòng, Giống nơi

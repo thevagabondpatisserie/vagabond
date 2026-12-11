@@ -412,6 +412,7 @@ Từ khoá: duyệt hồ sơ, trả lại hồ sơ, Kế toán duyệt hồ sơ,
 
 **Lưu ý**
 - Email mời gửi chưa được thì bấm [[Gửi lại email mời]].
+- Lời đồng ý nay ghi Kế toán cũng xem được giấy tờ. Người đã bấm đồng ý bản cũ phải bấm [[Tôi đã đọc và đồng ý]] lại trước khi tải giấy tờ.
 - Giấy khám sức khoẻ, chứng chỉ sắp hết hạn hiện trong Việc cần làm.
 - Hồ sơ Nhân viên ghi nghỉ việc đủ số ngày giữ (mặc định 30) thì hệ thống tự xoá ảnh và tệp giấy tờ.
 

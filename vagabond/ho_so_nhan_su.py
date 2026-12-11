@@ -41,11 +41,13 @@ VAI_KE_TOAN = {"Accounts Manager", "AP Kiểm soát (FIN)"}
 
 # Lời đồng ý trước khi tải giấy tờ. Đổi chữ thì đổi phiên bản: người đã đồng ý bản cũ
 # vẫn giữ bản cũ trong hồ sơ (lưu giờ và phiên bản).
-PHIEN_BAN_DONG_Y = "HS-1 (29/11/2026)"
+# v787 (Codex #737): Kế toán duyệt và xem giấy tờ thì lời đồng ý phải nói đúng phạm vi đó, nên
+# đổi chữ và lên HS-2; người đã đồng ý HS-1 bấm đồng ý lại, nhật ký vẫn giữ dòng đồng ý HS-1.
+PHIEN_BAN_DONG_Y = "HS-2 (11/12/2026)"
 LOI_DONG_Y = (
 	"Tôi đồng ý cho Công ty TNHH Patisserie Vagabond và Phòng Nhân sự (đơn vị dịch vụ nhân sự "
 	"công ty thuê) dùng thông tin và giấy tờ trong hồ sơ này để làm hợp đồng lao động, đóng bảo "
-	"hiểm, trả lương và làm thủ tục thuế. Giấy tờ chỉ tôi, Phòng Nhân sự và giám đốc xem được. "
+	"hiểm, trả lương và làm thủ tục thuế. Giấy tờ chỉ tôi, Kế toán, giám đốc và Phòng Nhân sự xem được. "
 	"Khi tôi nghỉ việc, ảnh và tệp giấy tờ được xoá sau {ngay} ngày. Tôi có thể đề nghị xem "
 	"hoặc sửa thông tin của mình."
 )

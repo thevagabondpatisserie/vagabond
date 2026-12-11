@@ -34,8 +34,11 @@ var STUB = [
   'function man(o) { return Object.assign({ma:"HSNS-26-12-0001",trang_thai:"Chưa gửi",nhan:["Chưa gửi","y"],ban_luu:4,la_chu:1,duyet_duoc:0,quyen:{luu:1,gui:1},ho_ten:"Trần Thị Mai Anh",ten_bo_phan:"Phục vụ",ngay_bat_dau:"2026-12-15",',
   '  phan:phan("xong"),xong:5,tong:5,da_dong_y:1,thieu:[],nhat_ky:[],nguoi_duyet_chu:"Kế toán hoặc giám đốc"}, o); }',
 ].join('\n');
+var CA1 = 'man({tu_kiem:{tt:"can_sua",muc:[{phan:["cccd","co_ban"],loi:1,chu:"Số căn cước cho năm sinh 1999, khác ngày sinh đã điền (2001). Sửa số căn cước hoặc ngày sinh cho khớp thẻ."},{phan:["cccd","co_ban"],loi:1,chu:"Số căn cước cho giới tính Nam, khác giới tính đã điền (Nữ)."},{phan:["cccd"],loi:0,chu:"Ảnh căn cước mặt sau hơi mờ, chữ có thể khó đọc. Nên chụp lại khi máy lấy nét."}],loi:["Số căn cước cho năm sinh 1999, khác ngày sinh đã điền (2001). Sửa số căn cước hoặc ngày sinh cho khớp thẻ.","Số căn cước cho giới tính Nam, khác giới tính đã điền (Nữ)."],canh_bao:["Ảnh căn cước mặt sau hơi mờ, chữ có thể khó đọc. Nên chụp lại khi máy lấy nét."]}})';
 var CA = [
-  ['787-1-can-sua', 'man({tu_kiem:{tt:"can_sua",loi:["Số căn cước cho năm sinh 1999, khác ngày sinh đã điền (2001). Sửa số căn cước hoặc ngày sinh cho khớp thẻ.","Số căn cước cho giới tính Nam, khác giới tính đã điền (Nữ)."],canh_bao:["Ảnh căn cước mặt sau hơi mờ, chữ có thể khó đọc. Nên chụp lại khi máy lấy nét."]}})'],
+  ['787-1-can-sua', CA1],
+  ['787-1b-mo-the', CA1, 'mo'],
+  ['787-1c-phan-can-cuoc', CA1, 'phan'],
   ['787-2-dat', 'man({tu_kiem:{tt:"dat",loi:[],canh_bao:[]}})'],
   ['787-3-ke-toan-duyet', 'man({la_chu:0,duyet_duoc:1,trang_thai:"Chờ duyệt",nhan:["Chờ duyệt","y"],quyen:{duyet:1,tra_lai:1},tu_kiem:{tt:"luu_y",loi:[],canh_bao:["Tên chủ tài khoản (TRAN MAI ANH) khác họ tên (TRAN THI MAI ANH). Kiểm lại tài khoản nhận lương."]}})'],
 ];
@@ -48,10 +51,10 @@ async function chay() {
   await trang.setContent('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>' + CSS + '</style></head><body><div id="vgb"></div></body></html>');
   await trang.addScriptTag({ content: STUB + '\n' + HAM });
   for (var i = 0; i < CA.length; i++) {
-    await trang.evaluate('KQ = ' + CA[i][1] + '; scrHsns("HSNS-26-12-0001");');
+    await trang.evaluate('KQ = ' + CA[i][1] + '; hsTkMo = ' + (CA[i][2] === 'mo') + '; ' + (CA[i][2] === 'phan' ? 'hsPhanVe(KQ, "cccd");' : 'scrHsns("HSNS-26-12-0001");'));
     await trang.waitForTimeout(250);
     var kq = await trang.evaluate(function () {
-      var r = { tran: document.scrollingElement.scrollWidth > window.innerWidth + 1, nhoNut: [], nhoChu: [], the: !!document.querySelector('[data-hstukiem]') };
+      var r = { tran: document.scrollingElement.scrollWidth > window.innerWidth + 1, nhoNut: [], nhoChu: [], the: !!document.querySelector('[data-hstukiem]'), phan: !!document.querySelector('[data-hstkphan]') };
       Array.prototype.slice.call(document.querySelectorAll('#vgb button, #vgb [role=button]')).forEach(function (n) {
         var rc = n.getBoundingClientRect();
         if (rc.width && rc.height < 43.5) r.nhoNut.push((n.textContent || '').trim().slice(0, 30) + ' ' + Math.round(rc.height));
@@ -66,7 +69,8 @@ async function chay() {
       return r;
     });
     var ten = CA[i][0];
-    if (!kq.the) hong.push(ten + ': không thấy thẻ Máy kiểm hồ sơ');
+    if (!kq.the && CA[i][2] !== 'phan') hong.push(ten + ': không thấy thẻ Máy kiểm hồ sơ');
+    if (CA[i][2] === 'phan' && !kq.phan) hong.push(ten + ': phần Căn cước không có khối máy kiểm');
     if (kq.tran) hong.push(ten + ': cuộn ngang');
     if (kq.nhoNut.length) hong.push(ten + ': nút thấp hơn 44: ' + kq.nhoNut.join(' | '));
     if (kq.nhoChu.length) hong.push(ten + ': chữ dưới 13: ' + kq.nhoChu.join(' | '));

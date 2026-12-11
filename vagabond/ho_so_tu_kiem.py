@@ -158,25 +158,34 @@ def tong_hop(hs, ho_ten, trung=None):
 
 	hs: dict hồ sơ (ngay_sinh, gioi_tinh, so_cccd, ngay_cap, chu_tai_khoan, tep{khe: {kiem}}).
 	trung: số hồ sơ khác cùng số căn cước (máy chủ đếm).
-	Trả {"tt": "dat"|"can_sua"|"luu_y"|"chua_du", "loi": [...], "canh_bao": [...]}.
+	Trả {"tt": "dat"|"can_sua"|"luu_y"|"chua_du", "loi": [...], "canh_bao": [...], "muc": [...]}.
+	"muc" là cùng các câu đó kèm phần hồ sơ liên quan ({"phan": [...], "loi": 0|1, "chu"}), để màn
+	từng phần báo ngay lúc lưu (Codex #737).
 	Kết quả tính lại mỗi lần đọc từ ô đang lưu, nên sửa ô hay tải lại ảnh là kết quả đổi
 	theo, không có kết quả cũ đè kết quả mới."""
 	hs = hs or {}
-	loi, cb = [], []
+	muc = []
+
+	def them(phan, ds, la_loi):
+		for x in ds:
+			muc.append({"phan": list(phan), "loi": 1 if la_loi else 0, "chu": x})
+
 	l1, c1 = kiem_so_cccd(hs.get("so_cccd"), hs.get("ngay_sinh"), hs.get("gioi_tinh"))
-	loi += l1
-	cb += c1
+	them(("cccd", "co_ban"), l1, True)
+	them(("cccd", "co_ban"), c1, False)
 	if trung:
-		loi.append("Số căn cước này đã có ở %d hồ sơ khác. Xem lại số; đúng là của mình thì báo Kế toán." % int(trung))
+		them(("cccd",), ["Số căn cước này đã có ở %d hồ sơ khác. Xem lại số; đúng là của mình thì báo Kế toán." % int(trung)], True)
 	l2, c2 = kiem_ngay_cap(hs.get("ngay_cap"), hs.get("ngay_sinh"))
-	loi += l2
-	cb += c2
-	cb += kiem_chu_tai_khoan(hs.get("chu_tai_khoan"), ho_ten)
+	them(("cccd", "co_ban"), l2, True)
+	them(("cccd", "co_ban"), c2, False)
+	them(("ngan_hang",), kiem_chu_tai_khoan(hs.get("chu_tai_khoan"), ho_ten), False)
 	tep = hs.get("tep") or {}
 	for khe in KHE_CCCD:
 		m = tep.get(khe)
 		if isinstance(m, dict):
-			cb += kiem_anh(khe, m.get("kiem"))
+			them(("cccd",), kiem_anh(khe, m.get("kiem")), False)
+	loi = [m["chu"] for m in muc if m["loi"]]
+	cb = [m["chu"] for m in muc if not m["loi"]]
 	co_gi = bool(hs.get("so_cccd") or hs.get("ngay_sinh") or any(isinstance(tep.get(k), dict) for k in KHE_CCCD))
 	if loi:
 		tt = "can_sua"
@@ -186,7 +195,7 @@ def tong_hop(hs, ho_ten, trung=None):
 		tt = "dat"
 	else:
 		tt = "chua_du"
-	return {"tt": tt, "loi": loi, "canh_bao": cb}
+	return {"tt": tt, "loi": loi, "canh_bao": cb, "muc": muc}
 
 
 def chan_gui(kq):

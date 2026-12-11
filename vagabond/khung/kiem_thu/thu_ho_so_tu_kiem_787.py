@@ -114,3 +114,19 @@ def _tong():
 	cu = dict(hs, ngay_sinh="2000-03-14")
 	dung("trước khi sửa có lỗi", tk.tong_hop(cu, "Phan Gia Huy", 0)["loi"])
 	la("sửa xong hết lỗi", tk.tong_hop(dict(cu, ngay_sinh="2001-03-14"), "Phan Gia Huy", 0)["loi"], [])
+
+
+@ca("v787 Codex #737: mỗi câu máy kiểm gắn đúng phần hồ sơ để màn từng phần báo ngay lúc lưu")
+def _theo_phan():
+	hs = {"so_cccd": "079099000412", "ngay_sinh": "2001-03-14", "gioi_tinh": "Nữ", "ngay_cap": "2022-05-12",
+		"chu_tai_khoan": "NGUYEN VAN B", "tep": {"cccd_2": {"kiem": {"ngan": 300, "sang": 120, "net": 20}}}}
+	kq = tk.tong_hop(hs, "Phan Gia Huy", 1)
+	la("mọi câu đều có trong muc", sorted(m["chu"] for m in kq["muc"]), sorted(kq["loi"] + kq["canh_bao"]))
+	cua = lambda k: [m["chu"] for m in kq["muc"] if k in m["phan"]]
+	dung("số căn cước lệch năm sinh thuộc phần Căn cước và Thông tin cơ bản",
+		any("năm sinh" in x for x in cua("cccd")) and any("năm sinh" in x for x in cua("co_ban")))
+	dung("trùng số chỉ thuộc phần Căn cước", any("hồ sơ khác" in x for x in cua("cccd")) and not any("hồ sơ khác" in x for x in cua("co_ban")))
+	dung("chủ tài khoản thuộc phần Tài khoản nhận lương", any("chủ tài khoản" in x.lower() for x in cua("ngan_hang")))
+	dung("ảnh nhỏ thuộc phần Căn cước", any("mặt sau" in x for x in cua("cccd")))
+	la("phần Thông tin thêm không có câu", cua("them"), [])
+	la("cờ lỗi khớp danh sách lỗi", [m["chu"] for m in kq["muc"] if m["loi"]], kq["loi"])
