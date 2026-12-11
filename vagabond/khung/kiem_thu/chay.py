@@ -490,6 +490,14 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_thu_tu_chat_783,
 	# v784 Lô chi MB phần 2: Gửi BGĐ, UNC cả lô, Chia sẻ UNC (anh Việt 11/12/2026).
 	thu_lo_chi_784,
+	# v787 Pancake huỷ đơn thì Chat, Quản lý đơn hàng đặt trước, mã QR cùng biết (kiểm thử Sales 11/12/2026).
+	thu_huy_don_chat_787,
+	# v788 form khách không mất món, Gửi món không có mã bánh sỉ (kiểm thử Sales 11/12/2026, BL-15, BL-02).
+	thu_form_mon_si_788,
+	# v789 Gợi ý cho Sales và thẻ Tạo đơn hiểu đúng ý khách (kiểm thử Sales 11/12/2026, BL-01, 03, 04, 06, 07, 08, 12).
+	thu_goi_y_dung_y_789,
+	# v787 Kế toán duyệt hồ sơ nhân sự, máy tự kiểm hồ sơ lúc điền và tải ảnh (anh Việt 11/12/2026).
+	thu_ho_so_tu_kiem_787,
 )
 
 

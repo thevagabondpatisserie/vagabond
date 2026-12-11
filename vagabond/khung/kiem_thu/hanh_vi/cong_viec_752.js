@@ -102,7 +102,7 @@ ca('việc Không làm được không chặn (1A): hết việc chưa làm thì
   var g = moi(), xong = JSON.parse(JSON.stringify(BA));
   xong.con_chan = 0; xong.ds[1] = viec('b', 'Xong muộn', 'xong_muon', 'Xong muộn 22:41', 'y');
   g.ccKq = ccKq(xong); g.ccVe();
-  dung('nút cam', /data-cccham="1"[^>]*background:#c2410c/.test(g.ra.html));
+  dung('nút cam', /data-cccham="1"[^>]*background:linear-gradient\([^;]*#c2410c/.test(g.ra.html));
   dung('chip xanh', g.ra.html.indexOf('✓ Xong 2/3 việc') >= 0);
   dung('không có câu đỏ', g.ra.html.indexOf('Xong hết việc của ca mới') < 0);
 });
@@ -110,10 +110,10 @@ ca('việc Không làm được không chặn (1A): hết việc chưa làm thì
 ca('nút đang là Vào ca hay công tắc chung tắt: không chặn, không xám', function () {
   var g = moi();
   g.ccKq = ccKq(BA, 'vao'); g.ccVe();
-  dung('Vào ca xanh', /data-cccham="1"[^>]*background:#15803d/.test(g.ra.html));
+  dung('Vào ca xanh', /data-cccham="1"[^>]*background:linear-gradient\([^;]*#15803d/.test(g.ra.html));
   var tat = JSON.parse(JSON.stringify(BA)); tat.chan_bat = 0;
   g.ccKq = ccKq(tat); g.ccVe();
-  dung('tắt: cam', /data-cccham="1"[^>]*background:#c2410c/.test(g.ra.html));
+  dung('tắt: cam', /data-cccham="1"[^>]*background:linear-gradient\([^;]*#c2410c/.test(g.ra.html));
   dung('ccConViec 0', g.ccConViec(g.ccKq) === 0);
 });
 

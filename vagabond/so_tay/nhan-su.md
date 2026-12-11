@@ -256,7 +256,7 @@ Email 11 mục điền sẵn từ hồ sơ ứng viên.
 2. Chọn chip nơi làm, hình thức, phân loại; [[Theo tháng]] ghi lương tháng, [[Theo giờ]] ghi lương giờ. Ghi trưởng bộ phận, ngày bắt đầu; bấm [[Đề xuất onboard]].
 3. Kế toán hoặc giám đốc mở Việc cần làm, bấm [[Duyệt]] hoặc [[Trả lại]] kèm lý do.
 4. Duyệt xong, xem trước email, bấm [[Gửi Phòng Nhân sự]] (hoặc [[Chép để dán Zalo]]).
-5. Phòng Nhân sự bấm [[Duyệt onboard]], ứng viên tự sang Đã nhận việc. Chưa có tài khoản Phòng Nhân sự thì Kế toán hoặc giám đốc bấm [[Ghi nhận Nhân sự đã duyệt]].
+5. Phòng Nhân sự bấm [[Duyệt onboard]], ứng viên tự sang Đã nhận việc. Phòng Nhân sự không duyệt trên app thì Kế toán hoặc giám đốc bấm [[Ghi nhận Nhân sự đã duyệt]].
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -271,7 +271,7 @@ Email 11 mục điền sẵn từ hồ sơ ứng viên.
 - Email đi từ hộp thư gửi mặc định, thư trả lời về đó.
 
 ## Cài đặt nhân sự: email Phòng Nhân sự và thử việc mặc định
-Từ khoá: cài đặt nhân sự, email Phòng Nhân sự, Adecco, tài khoản Phòng Nhân sự, lương thử việc mặc định, thời gian thử việc
+Từ khoá: cài đặt nhân sự, email Phòng Nhân sự, Adecco, tài khoản Phòng Nhân sự, Phòng Nhân sự duyệt trên app, tài khoản chỉ xem, lương thử việc mặc định, thời gian thử việc
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -282,7 +282,7 @@ Một chỗ đặt nơi nhận email onboard và số mặc định của phiế
 **Các bước**
 1. Mở Nhân sự, bấm ô Cài đặt nhân sự.
 2. Ghi email Phòng Nhân sự, mỗi dòng một địa chỉ. Bật hoặc tắt Đồng gửi email Kế toán.
-3. Có tài khoản Phòng Nhân sự thì bấm ô Tài khoản Phòng Nhân sự và chọn trong danh sách.
+3. Có tài khoản Phòng Nhân sự thì bấm ô Tài khoản Phòng Nhân sự và chọn trong danh sách. Công tắc Phòng Nhân sự duyệt trên app để tắt (mặc định) thì tài khoản đó chỉ xem và xuất bảng công, không mời, xếp lịch, sửa giờ, duyệt yêu cầu; Kế toán hoặc giám đốc duyệt hồ sơ, ghi nhận onboard và thử việc.
 4. Lương thử việc và thời gian thử việc: để trống là dùng mặc định 85% và 2 tháng; ghi 0 tháng là không thử việc.
 5. Bấm [[Lưu cài đặt]].
 
@@ -358,7 +358,8 @@ Phòng Nhân sự duyệt onboard thì hệ thống tạo tài khoản app và g
 2. Đọc lời đồng ý, bấm [[Tôi đã đọc và đồng ý]] (cần trước khi tải giấy tờ).
 3. Bấm từng phần, điền rồi bấm [[Lưu phần này]]. Lưu dở được.
 4. Căn cước: chụp mặt trước, mặt sau. Hệ thống tự nén và đặt tên theo họ tên.
-5. Đủ phần bắt buộc thì nút [[Gửi duyệt]] sáng lên, bấm để gửi Phòng Nhân sự.
+5. Xem thẻ Máy kiểm hồ sơ, sửa hết chấm đỏ.
+6. Đủ phần bắt buộc và không còn dòng đỏ thì nút [[Gửi duyệt]] sáng lên, bấm để gửi người duyệt (Kế toán hoặc giám đốc).
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -366,26 +367,53 @@ Phòng Nhân sự duyệt onboard thì hệ thống tạo tài khoản app và g
 | Đọc và bấm Đồng ý ... trước khi tải giấy tờ | Bấm [[Tôi đã đọc và đồng ý]] ở màn Hồ sơ nhân sự |
 | Ảnh căn cước chỉ nhận ảnh chụp | Chụp ảnh, không dùng PDF |
 | Phần này không mở để sửa | Hồ sơ đang chờ duyệt, hoặc phần đó không bị trả lại |
+| Máy kiểm hồ sơ còn chấm đỏ | Xem mục Máy kiểm hồ sơ nhân sự |
 
 **Lưu ý**
-- Giấy tờ chỉ người đó, Phòng Nhân sự và giám đốc xem được. Quản lý chỉ thấy trạng thái.
+- Giấy tờ chỉ người đó, Kế toán, giám đốc và Phòng Nhân sự xem được. Quản lý chỉ thấy trạng thái.
 - Hệ thống nhắc trong Việc cần làm trước ngày đi làm và báo quản lý tuyển dụng.
 
-## Duyệt hồ sơ nhân sự người mới
-Từ khoá: duyệt hồ sơ, trả lại hồ sơ, Phòng Nhân sự, hồ sơ Nhân viên, giấy tờ hết hạn, xoá giấy tờ
+## Máy kiểm hồ sơ nhân sự
+Từ khoá: máy kiểm hồ sơ, số căn cước sai, căn cước không khớp năm sinh, căn cước trùng, ảnh căn cước mờ, chủ tài khoản khác họ tên
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Phòng Nhân sự; chưa có tài khoản Phòng Nhân sự thì giám đốc | Việc cần làm, Hồ sơ nhân sự chờ duyệt | [[Duyệt hồ sơ]] [[Trả lại]] |
+| Người mới, Kế toán, giám đốc | Hồ sơ nhân sự, thẻ Máy kiểm hồ sơ | [[Gửi duyệt]] |
+
+Máy tự kiểm mỗi lần lưu phần hoặc tải ảnh. Chấm đỏ chặn Gửi duyệt, chấm vàng chỉ nhắc.
+
+**Máy báo gì**
+| Máy báo | Màu | Cách gỡ |
+|---|---|---|
+| Số căn cước cho năm sinh hoặc giới tính khác ô đã điền | Đỏ | Kiểm lại số căn cước, ngày sinh, giới tính |
+| Số căn cước trùng hồ sơ khác | Đỏ | Kiểm lại số; đúng số thì báo Kế toán |
+| Ngày cấp trước ngày sinh | Đỏ | Sửa ngày cấp |
+| Trùng hồ sơ cũ của người đã nghỉ (người nộp thấy Cần đối chiếu thông tin) | Vàng | Người duyệt mở hồ sơ cũ đối chiếu, đúng người thì duyệt |
+| Ảnh căn cước nhỏ, tối, loá hoặc mờ | Vàng | Chụp lại nơi đủ sáng, chờ máy lấy nét |
+| Tên chủ tài khoản khác họ tên | Vàng | Kiểm lại tài khoản nhận lương |
+| Mã tỉnh lạ, ngày cấp trước 14 tuổi | Vàng | Kiểm lại số, ngày cấp |
+
+**Lưu ý**
+- Máy không đọc chữ trên ảnh căn cước (ảnh không gửi ra ngoài). Người duyệt vẫn mở ảnh so họ tên.
+- Chứng minh nhân dân 9 số không kiểm năm sinh, giới tính.
+
+## Duyệt hồ sơ nhân sự người mới
+Từ khoá: duyệt hồ sơ, trả lại hồ sơ, Kế toán duyệt hồ sơ, máy kiểm hồ sơ, Phòng Nhân sự, hồ sơ Nhân viên, giấy tờ hết hạn, xoá giấy tờ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán hoặc giám đốc (một người là đủ); bật Phòng Nhân sự duyệt trên app trong Cài đặt nhân sự thì Phòng Nhân sự | Việc cần làm, Hồ sơ nhân sự chờ duyệt | [[Duyệt hồ sơ]] [[Trả lại]] |
 
 **Các bước**
 1. Mở Việc cần làm, bấm dòng Hồ sơ nhân sự chờ duyệt.
-2. Bấm từng phần để xem; bấm [[Xem]] để mở ảnh căn cước, bằng cấp.
-3. Đúng hết: bấm [[Duyệt hồ sơ]]. Hệ thống khoá hồ sơ và tạo hồ sơ Nhân viên.
-4. Cần sửa: bấm [[Trả lại]], chọn phần cần sửa, ghi lý do. Người mới chỉ sửa đúng phần đó.
+2. Đọc thẻ Máy kiểm hồ sơ: máy đã đối chiếu số căn cước với năm sinh, giới tính, ngày cấp, số trùng, và đo ảnh mờ, tối, nhỏ. Hồ sơ còn dòng đỏ thì người mới không gửi được.
+3. Bấm từng phần để xem; bấm [[Xem]] để mở ảnh căn cước, bằng cấp, so họ tên trên ảnh với ô đã điền (máy không đọc chữ trên ảnh).
+4. Đúng hết: bấm [[Duyệt hồ sơ]]. Hệ thống khoá hồ sơ và tạo hồ sơ Nhân viên.
+5. Cần sửa: bấm [[Trả lại]], chọn phần cần sửa, ghi lý do. Người mới chỉ sửa đúng phần đó.
 
 **Lưu ý**
 - Email mời gửi chưa được thì bấm [[Gửi lại email mời]].
+- Lời đồng ý nay ghi Kế toán cũng xem được giấy tờ. Người đã bấm đồng ý bản cũ phải bấm [[Tôi đã đọc và đồng ý]] lại trước khi tải giấy tờ.
 - Giấy khám sức khoẻ, chứng chỉ sắp hết hạn hiện trong Việc cần làm.
 - Hồ sơ Nhân viên ghi nghỉ việc đủ số ngày giữ (mặc định 30) thì hệ thống tự xoá ảnh và tệp giấy tờ.
 
@@ -420,7 +448,7 @@ Trước ngày hết thử việc 7 ngày (đổi ở Cài đặt nhân sự), p
 3. Chọn Đạt (ngày hợp đồng, lương, thời hạn) hoặc Không đạt (ngày làm cuối), bấm [[Gửi duyệt]].
 4. Kế toán hoặc giám đốc bấm [[Duyệt]] hoặc [[Trả lại]] kèm lý do.
 5. Xem trước email, bấm [[Gửi Phòng Nhân sự]].
-6. Phòng Nhân sự bấm [[Đã ký hợp đồng]]. Chưa có tài khoản Phòng Nhân sự thì Kế toán, giám đốc bấm [[Ghi nhận đã ký hợp đồng]].
+6. Phòng Nhân sự bấm [[Đã ký hợp đồng]]. Phòng Nhân sự không duyệt trên app thì Kế toán, giám đốc bấm [[Ghi nhận đã ký hợp đồng]].
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -494,7 +522,7 @@ Từ khoá: thử việc iPOS, ghi nhận chính thức, hết thử việc, ng�
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Phòng Nhân sự (chưa có tài khoản Phòng Nhân sự thì Kế toán, giám đốc) | Nhân sự, Nhân viên, chip Thử việc | [[Ghi nhận đã chính thức]], [[Ghi nhận đã nghỉ việc]] |
+| Phòng Nhân sự (không duyệt trên app thì Kế toán, giám đốc) | Nhân sự, Nhân viên, chip Thử việc | [[Ghi nhận đã chính thức]], [[Ghi nhận đã nghỉ việc]] |
 
 **Các bước**
 1. Việc cần làm có dòng Theo dõi thử việc trên iPOS cho từng người. Phòng Nhân sự theo dõi tới hết kỳ trên iPOS theo điều kiện cũ.
@@ -529,6 +557,27 @@ Nút [[Chấm công]] lớn ở đầu phân hệ Nhân sự.
 - Từ v720: lịch chọn ngày dùng được bằng bàn phím: Tab tới ngày, mũi tên đi ngày, tuần, Enter để chọn.
 - Quên chấm thì bấm [[Bổ sung công]].
 - Tài khoản chưa nối hồ sơ nhân viên vẫn thấy nút [[Vào ca]] nhưng nút mờ, có câu nhờ Phòng Nhân sự nối hồ sơ.
+
+## Pháp ngữ hôm nay và Thở 3 nhịp trên màn Chấm công
+Từ khoá: pháp ngữ hôm nay, câu cho hôm nay, câu khác, ngạn ngữ, danh ngôn, thở 3 nhịp, chánh niệm, lời chào, chấm công, ra ca, nghỉ ngơi, thiền, quy sơn cảnh sách
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Chấm công (/cham-cong) | [[Câu khác]], [[Thở 3 nhịp trước khi vào ca]], [[Xong]] |
+
+Đầu thẻ chấm công có lời chào theo buổi và tên, ví dụ "Chào buổi sáng, Ngọc". Ngay dưới nút tròn là thẻ Pháp ngữ hôm nay: một câu về lao động, chánh niệm hoặc ý nghĩa sống, trích từ sách kinh điển phương Đông và phương Tây (Đạo Đức Kinh, Luận ngữ, Kinh Pháp Cú, Aristotle, Plato, Marcus Aurelius, Machiavelli...) và tục ngữ Việt Nam, ghi rõ tác giả, tác phẩm, chương. Dòng "Ý cho ca hôm nay" nói câu đó áp vào việc ở tiệm thế nào.
+
+Lúc Ra ca, thẻ lấy bộ câu riêng về nghỉ ngơi, thiền (có Quy Sơn Cảnh Sách), dòng dưới là "Ý cho lúc nghỉ".
+
+**Các bước**
+1. Mở Chấm công. Mỗi lần mở là một câu khác; muốn đổi ngay thì bấm [[Câu khác]].
+2. Trước khi vào ca, có thể bấm [[Thở 3 nhịp trước khi vào ca]]: vòng tròn nở ra là hít vào 4 giây, thu lại là thở ra 6 giây, ba nhịp là 30 giây. Bấm [[Xong]] để đóng bất cứ lúc nào.
+3. Bấm [[Vào ca]] như bình thường.
+
+**Lưu ý**
+- Không bắt buộc đọc hay thở, không ghi lại gì; chấm công vẫn như cũ.
+- Khi nút là [[Ra ca]], thẻ Việc của ca đứng trước thẻ câu, và không có dòng Thở 3 nhịp.
+- Lời Việt là bản dịch ý từ nguyên tác. Muốn góp thêm câu thì gửi Giám đốc kèm tên sách và chương.
 
 ## Đăng ký ca
 Từ khoá: đăng ký ca, chọn ca, ca muốn làm, đăng ký lịch, nhận đăng ký

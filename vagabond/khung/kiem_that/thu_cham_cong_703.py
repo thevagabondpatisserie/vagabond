@@ -116,7 +116,18 @@ def _thu_viec_ipos():
 	dung("có người phụ trách", "Phòng Nhân sự" in ds[hs[0]]["phu"])
 	v = tv.viec_tv_ipos(chi_hs=hs)
 	la("Phòng Nhân sự có đúng một việc theo dõi", [x["ma"] for x in v], [hs[0]])
-	with patch.object(tv, "_vai", return_value={tv.VAI_PNS}), patch.object(frappe, "sendmail", side_effect=lambda *a, **k: gui.append(1)):
+	from vagabond import onboard as ob
+	# v787 (Codex #737): công tắc Phòng Nhân sự duyệt trên app tắt thì tài khoản chỉ xem, không ghi nhận.
+	with patch.object(tv, "_vai", return_value={tv.VAI_PNS}), patch.object(ob, "pns_lam_tren_app", return_value=False):
+		dung("chỉ xem: màn không cho ghi nhận", not tv.danh_sach_nv({tv.VAI_PNS}, chi_hs=hs, chi_nv=nv)["ghi_nhan_tv"])
+		try:
+			tv.ghi_nhan_tv(hs[0], "chinh_thuc", str(frappe.utils.getdate()))
+			dung("chỉ xem: Phòng Nhân sự không ghi nhận được", False)
+		except frappe.PermissionError:
+			frappe.clear_messages()
+	la("chỉ xem: hồ sơ giữ nguyên", frappe.db.get_value(hs_m.DT, hs[0], "tv_ipos"), ch.TV_DANG)
+	with patch.object(tv, "_vai", return_value={tv.VAI_PNS}), patch.object(frappe, "sendmail", side_effect=lambda *a, **k: gui.append(1)), \
+			patch.object(ob, "pns_lam_tren_app", return_value=True):
 		ngay = str(frappe.utils.getdate())
 		tv.ghi_nhan_tv(hs[0], "chinh_thuc", ngay)
 		la("ghi nhận xong là Chính thức", (str(frappe.db.get_value("Employee", nv[0], "final_confirmation_date")), frappe.db.get_value(hs_m.DT, hs[0], "tv_ipos")),

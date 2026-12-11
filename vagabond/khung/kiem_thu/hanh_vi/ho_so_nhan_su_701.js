@@ -366,6 +366,41 @@ async function mo(vai, k) { TRA = k; MOI = null; var m = dungMoi(vai); await m.g
     dung('nói rõ khi nào có hồ sơ', chu(m.khung).indexOf('Phòng Nhân sự duyệt onboard') >= 0);
   });
 
+  /* v787 Codex #737: thẻ Máy kiểm hồ sơ thu về một dòng đếm số, bấm mới mở (luật 17 bep/AGENTS.md);
+     lưu một phần thì câu máy kiểm của đúng phần đó hiện ngay trên phần và báo lúc lưu. */
+  var TK = { tt: 'can_sua', loi: ['Số căn cước cho năm sinh 1999, khác ngày sinh đã điền (2001).', 'Số căn cước này đã có ở 1 hồ sơ khác.'],
+    canh_bao: ['Tên chủ tài khoản khác họ tên.'],
+    muc: [{ phan: ['cccd', 'co_ban'], loi: 1, chu: 'Số căn cước cho năm sinh 1999, khác ngày sinh đã điền (2001).' },
+      { phan: ['cccd'], loi: 1, chu: 'Số căn cước này đã có ở 1 hồ sơ khác.' }, { phan: ['ngan_hang'], loi: 0, chu: 'Tên chủ tài khoản khác họ tên.' }] };
+  await ca('v787 thẻ Máy kiểm hồ sơ: mặc định một dòng đếm số, không bung câu dài; bấm mở rồi bấm thu gọn', async function () {
+    var k = kq('Chưa gửi', { thieu: [], da_dong_y: 1, tu_kiem: TK }); k.quyen.luu = 1; k.quyen.gui = 1;
+    var m = await mo([], k);
+    var the = q(m, '[data-hstukiem]');
+    dung('có thẻ', !!the);
+    dung('dòng đếm số', chu(the).indexOf('2 chỗ cần sửa, 1 lưu ý') >= 0);
+    dung('chưa bung câu dài', chu(m.khung).indexOf('khác ngày sinh đã điền') < 0);
+    bam(q(m, '[data-hstkmo]')); await tick();
+    dung('bấm thì thấy đủ ba câu', chu(m.khung).indexOf('khác ngày sinh đã điền') >= 0 && chu(m.khung).indexOf('Tên chủ tài khoản') >= 0);
+    bam(q(m, '[data-hstkmo]')); await tick();
+    dung('bấm lần nữa thì thu gọn', chu(m.khung).indexOf('khác ngày sinh đã điền') < 0);
+    bang('không gọi máy chủ khi bấm thẻ', m.goi.length, 1);
+  });
+  await ca('v787 lưu phần Căn cước: lỗi máy kiểm của phần hiện ngay trên phần và báo lúc lưu; phần khác không lẫn câu', async function () {
+    var k = kq('Chưa gửi', { da_dong_y: 1 }); k.quyen.luu = 1;
+    var m = await mo([], k);
+    bam(q(m, '[data-hsphan="cccd"]')); await tick();
+    dung('chưa lưu thì chưa có khối', !q(m, '[data-hstkphan]'));
+    MOI = Object.assign(kq('Chưa gửi', { da_dong_y: 1, ban_luu: 5, tu_kiem: TK }), {}); MOI.quyen.luu = 1;
+    bam(q(m, '[data-hsluu]')); await tick();
+    var kh = q(m, '[data-hstkphan="cccd"]');
+    dung('có khối máy kiểm trên phần', !!kh);
+    dung('đúng câu của phần căn cước', chu(kh).indexOf('khác ngày sinh đã điền') >= 0 && chu(kh).indexOf('Tên chủ tài khoản') < 0);
+    dung('báo lúc lưu', m.toast.join(' ').indexOf('Máy kiểm thấy cần sửa') >= 0);
+    TRA = MOI; m = await mo([], MOI);
+    bam(q(m, '[data-hsphan="them"]')); await tick();
+    dung('phần Thông tin thêm không có khối', !q(m, '[data-hstkphan]'));
+  });
+
   console.log('v701 Hồ sơ nhân sự app: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');
   process.exit(ket.hong ? 1 : 0);
 })();

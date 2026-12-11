@@ -142,9 +142,12 @@ def tt_van_don(trang_thai):
 	return ""
 
 
-def tt_chat(d_trang_thai, thanh_toan, da_tra, vd_tt=""):
-	"""Đơn chat: huỷ hay giao theo Van Don khi đã có; còn lại chờ thanh toán
-	nếu khách chọn chuyển khoản/thẻ mà chưa trả, ngược lại chờ giao."""
+def tt_chat(d_trang_thai, thanh_toan, da_tra, vd_tt="", huy=False):
+	"""Đơn chat: huỷ khi Pancake đã báo huỷ (dấu huy_luc của đơn chat, có cả khi chưa
+	có Van Don, BL-14); giao theo Van Don khi đã có; còn lại chờ thanh toán nếu khách
+	chọn chuyển khoản/thẻ mà chưa trả, ngược lại chờ giao."""
+	if huy:
+		return "da_huy"
 	g = tt_van_don(vd_tt)
 	if g in ("da_giao", "da_huy", "can_xu"):
 		return g
@@ -300,7 +303,7 @@ def chot_tt(r):
 	elif r.get("nguon") == "chat" and "_d_tt" in r:
 		cod = r.get("_vd_cod")
 		da_tra = bool(r.get("vd")) and cod is not None and float(cod or 0) <= 0
-		r["tt"] = tt_chat(r.get("_d_tt"), r.get("_pt"), da_tra, vd_tt)
+		r["tt"] = tt_chat(r.get("_d_tt"), r.get("_pt"), da_tra, vd_tt, r.get("_huy"))
 	elif r.get("nguon") == "web" and "_web_tt" in r:
 		r["tt"] = tt_web(r.get("_web_tt"), r.get("_thu"), r.get("_pt"), vd_tt)
 	if r.get("nguon") in ("chat", "web"):
@@ -315,13 +318,31 @@ def chot_thu(r):
 	đơn đã giao hay huỷ là 0; số âm về 0; nguồn không theo dõi giữ None."""
 	v = r.get("thu")
 	if v is None:
+		r["nhan_thu"] = ""
 		return r
 	try:
 		v = float(v)
 	except (TypeError, ValueError):
 		v = 0.0
 	r["thu"] = 0 if r.get("tt") in ("da_giao", "da_huy") or v <= 0 else int(round(v))
+	r["nhan_thu"] = nhan_thu(r)
 	return r
+
+
+def nhan_thu(r):
+	"""Chữ dòng "Cần thu khi giao" khi không có tiền phải thu (BL-14): tách chưa trả,
+	đã trả, đã huỷ. Trước đây mọi số 0 đều là "Không còn phải thu", đơn chờ chuyển
+	khoản đọc như đã trả. Có tiền phải thu thì rỗng (màn hiện số tiền). THUẦN."""
+	if r.get("thu") is None or (r.get("thu") or 0) > 0:
+		return ""
+	tt = r.get("tt")
+	if tt == "da_huy":
+		return "Đơn đã huỷ, không thu"
+	if tt == "cho_tt":
+		return "Chưa trả: chờ khách chuyển khoản, không thu khi giao"
+	if tt == "da_giao":
+		return "Đã giao xong"
+	return "Khách đã trả, không thu khi giao"
 
 
 def tre_giao(r, hom_nay):

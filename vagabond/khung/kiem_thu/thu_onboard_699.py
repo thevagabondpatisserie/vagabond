@@ -255,3 +255,48 @@ def _app():
 	# Ca "ngày hết thử việc" bên node đọc chính BANG_HET của tệp này, nên app và máy
 	# chủ phải ra cùng ngày trên cùng bảng.
 	dung("node đã chạy đủ bảng ngày hết", ("bang ngay het %d dong" % len(BANG_HET)) in r.stdout)
+
+
+@ca("v787 kế hoạch #731 phần 5: giữ tài khoản Phòng Nhân sự, công tắc duyệt trên app mặc định tắt; một nguồn quyết người làm bước Phòng Nhân sự")
+def _pns_thao_tac():
+	tk = {"tai_khoan_phong_nhan_su": "pns@example.com"}
+	la("chưa lưu công tắc: tắt, Kế toán làm", (ob.lay_cai_dat(tk)["pns_thao_tac"], ob.lay_cai_dat(tk)["pns_duyet"]), (0, False))
+	la("tắt (0) đọc là tắt", ob.lay_cai_dat(dict(tk, pns_thao_tac="0"))["pns_duyet"], False)
+	la("bật mà có tài khoản: Phòng Nhân sự làm", ob.lay_cai_dat(dict(tk, pns_thao_tac="1"))["pns_duyet"], True)
+	la("bật mà chưa chọn tài khoản: Kế toán làm", ob.lay_cai_dat({"pns_thao_tac": "1"})["pns_duyet"], False)
+	la("lưu từ màn: bật 1, tắt 0", [ob.kiem_cai_dat({"pns_thao_tac": v})[1].get("pns_thao_tac") for v in (1, 0, None, "1")], [1, 0, 0, 1])
+	dung("màn không gửi công tắc thì không ghi đè", "pns_thao_tac" not in ob.kiem_cai_dat({"email_phong_nhan_su": "a@example.com"})[1])
+	# Ba mô đun đọc cùng một hàm; không còn chỗ tự đọc ô tài khoản để quyết người duyệt.
+	goc = Path(__file__).resolve().parents[2]
+	for ten in ("onboard.py", "ho_so_nhan_su.py", "thu_viec.py"):
+		nd = (goc / ten).read_text(encoding="utf-8")
+		cho = [i + 1 for i, d in enumerate(nd.splitlines())
+			if '["tai_khoan_phong_nhan_su"]' in d and "ra[" not in d and "tk = cd[" not in d]
+		la("%s không tự đọc ô tài khoản" % ten, cho, [])
+	for ten in ("ho_so_nhan_su.py", "thu_viec.py"):
+		dung("%s gọi onboard.pns_lam_tren_app" % ten, "pns_lam_tren_app()" in (goc / ten).read_text(encoding="utf-8"))
+
+
+@ca("v787 Codex #737: công tắc tắt thì vai Phòng Nhân sự chỉ xem ở mọi đường thao tác (mời, ghi nhận thử việc iPOS, duyệt yêu cầu, xếp lịch, sửa giờ)")
+def _pns_chi_xem():
+	import unittest.mock as um
+	from vagabond import cham_cong as cc, ho_so_nhan_su as hs_m, moi_nhan_vien as mnv, thu_viec as tv
+	P, KT = {ob.VAI_PNS}, {"Accounts Manager"}
+	for bat in (False, True):
+		with um.patch.object(ob, "pns_lam_tren_app", lambda: bat):
+			la("bật=%s: thao tác của vai Phòng Nhân sự" % bat,
+				[ob.pns_thao_tac_duoc(P), tv._pns_thao_tac(P), mnv._quyen(P)[0], cc.pns_chuc(P, "duyet"), cc.pns_chuc(P, "xep_lich"),
+					ob.VAI_PNS in cc.vai_sua_cong(P), hs_m.thao_tac_duoc(P)], [bat] * 7)
+			la("bật=%s: xem bảng công, xuất tệp vẫn được" % bat, [cc.pns_chuc(P, "bang_cong"), cc.pns_chuc(P, None)], [True, True])
+			la("bật=%s: Kế toán, giám đốc thao tác hồ sơ" % bat, [hs_m.thao_tac_duoc(KT), hs_m.thao_tac_duoc({"Giám đốc"})], [True, True])
+			la("bật=%s: Phòng Nhân sự vẫn xem hồ sơ" % bat, hs_m.xem_duoc(P, False), True)
+			la("bật=%s: Kế toán không đổi" % bat, [ob.pns_thao_tac_duoc(KT), cc.pns_chuc(KT, "duyet"), cc.vai_sua_cong(KT)], [False, False, KT])
+	with um.patch.object(ob, "pns_lam_tren_app", lambda: False):
+		la("sửa giờ: bỏ đúng vai Phòng Nhân sự, giữ vai khác", sorted(cc.vai_sua_cong({ob.VAI_PNS, "Bếp trưởng"})), ["Bếp trưởng"])
+	# Ca chốt: các đường thao tác không còn tự đọc vai Phòng Nhân sự trần.
+	goc = Path(__file__).resolve().parents[2]
+	for ten, mau in (("yeu_cau_ns.py", "cc.VAI_PNS in vai"), ("moi_nhan_vien.py", "or la_pns(vai)"), ("thu_viec.py", "(la_pns(vai) or la_nguoi_duyet(vai))"),
+			("cham_cong.py", "la_ke_toan_gd(vai) or VAI_PNS in vai:\n\t\treturn True, set(), set()"),
+			("chuyen_ho_so.py", "hs_m.xem_duoc(_vai(), False)"), ("ho_so_nhan_su.py", "if not (xem_duoc(_vai(), False) or _co_tuyen_dung())"),
+			("thu_viec.py", '"chuyen_ho_so": 1 if xem_hs')):
+		dung("%s không còn mẫu cũ" % ten, mau not in (goc / ten).read_text(encoding="utf-8"))

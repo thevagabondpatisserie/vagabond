@@ -2700,6 +2700,41 @@ Từ khoá: gửi form, form đặt bánh, khách tự điền, link đặt bán
 - Chỉ điền sẵn được bánh đang bán trên web. Sổ địa chỉ chỉ có khi hội thoại đã nối hồ sơ khách.
 - Đơn cần sửa thì sửa trên Pancake POS như đơn web.
 
+## Chat tư vấn khách: form và Gửi món chỉ có món bán lẻ
+Từ khoá: form thiếu món, giỏ trống, Croissant Mini, Panettone, mã bánh sỉ, BAWS, giá sỉ, Gửi món, Chưa gửi được form
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách, thẻ Tạo đơn và khung soạn tin | [[Gửi form]], [[Gửi món]] |
+
+**Cách dùng**
+1. Bấm [[Gửi form]] khi thẻ Tạo đơn có món không bán qua trang đặt bánh (bán tại quầy, hết mùa, chưa lên web): máy báo "Chưa gửi được form" kèm tên món. Bỏ món đó khỏi thẻ Tạo đơn rồi gửi form, hoặc lên đơn và gửi QR.
+2. Hàng mùa đang bán (Panettone...) điền sẵn vào giỏ như tab In season.
+3. Khách mở link mà một món không còn đặt được (hết hàng, hết mùa sau lúc gửi): trang ghi "Chưa đặt được qua trang này" kèm tên món, các món khác vẫn trong giỏ.
+4. [[Gửi món]] và ô Thêm món chỉ hiện mã bán lẻ. Mã bánh sỉ (BAWS...) không hiện, không lấy giá sỉ gửi khách lẻ.
+
+**Lưu ý**
+- Khách lẻ muốn mua số lượng lớn thì báo quản lý Sales, không gửi mã sỉ trong Chat.
+
+## Chat tư vấn khách: Đổi món và gợi ý theo đúng ý khách
+Từ khoá: đổi món, đổi cỡ, đổi size, Full sang Mini, bị cộng thêm bánh, Khách vừa đổi thông tin, Dùng lại đơn trước, khiếu nại, đang đọc tin mới, Sau 2 giờ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách, thẻ Tạo đơn và Gợi ý cho Sales | [[Áp dụng]], [[Bỏ]] |
+
+**Cách dùng**
+1. Khách đổi cỡ hay đổi món (ví dụ Croissant Full sang Mini): khung "Khách vừa đổi thông tin" hiện một dòng Đổi món, gạch món cũ, ghi món mới. Bấm [[Áp dụng]] là món cũ bỏ, món mới vào, tổng tiền tính lại; không còn cộng thêm bánh.
+2. Khách nói thêm món (vẫn giữ món cũ) thì dòng ghi Thêm món như trước.
+3. Khách vừa nhắn thêm, đầu Gợi ý cho Sales ghi "đang đọc tin mới, chờ gợi ý mới": các nút việc tạm mờ tới khi trợ lý đọc xong (quá 10 phút thì mở lại).
+4. Hội thoại loại Khiếu nại không còn gợi ý Dùng lại đơn trước, Mở Tạo đơn, Gửi món, Gửi form, Gửi QR.
+5. Khách nói "không giao địa chỉ cũ", "đừng lấy như lần trước" thì không gợi ý Dùng lại đơn trước.
+6. Gửi món: bấm Chọn lại đổi số món thì câu gửi kèm tự đổi theo số món mới; câu Sales đã sửa tay giữ nguyên.
+7. Hứa nhắn lại, chip Sau 2 giờ: đúng 2 giờ sau, làm tròn lên 5 phút (13:42 hẹn 15:45).
+
+**Lưu ý**
+- Máy không tự đổi món trên nháp: Sales luôn kiểm rồi bấm [[Áp dụng]] hoặc [[Bỏ]].
+
 ## Chat tư vấn khách: lên đơn thẳng vào ERP, mã đơn VGB
 Từ khoá: lên đơn ERP, không qua Pancake, phiếu đặt, mã VGB, tài khoản ảo, mã QR, khớp tiền SePay, phiếu thu chờ ghi sổ, thẻ qua link, OnePay, app ngân hàng
 
@@ -2751,6 +2786,25 @@ Từ khoá: sửa đơn, cập nhật đơn, đổi món, thêm món, đổi ng�
 | Đã xuất hoá đơn, đã có lệnh sản xuất | Báo kế toán hoặc bếp |
 | Không đổi cách thanh toán | Huỷ đơn, lên đơn mới |
 | Đơn Pancake đang tắt | Sửa trên Pancake POS |
+
+## Chat tư vấn khách: đơn huỷ trên Pancake tự báo Đã huỷ
+Từ khoá: huỷ đơn, đơn huỷ Pancake, huỷ trên POS, mã QR còn hiệu lực, đơn tự lấy đã huỷ, cần chuẩn bị, chờ khách trả, không thu tại quầy
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Pancake POS, Chat tư vấn khách, Quản lý đơn hàng đặt trước | Hủy đơn (trên Pancake POS) |
+| Quản lý Sales, quản trị | Đơn đã huỷ chờ hoàn | [[Đồng bộ Pancake]] |
+
+**Các bước**
+1. Huỷ đơn trên Pancake POS như thường. Không cần huỷ riêng ở Chat.
+2. Trong 30 phút (bấm [[Đồng bộ Pancake]] ở màn Đơn đã huỷ chờ hoàn để kéo ngay), máy ghi Đã huỷ cho đơn lên từ Chat tư vấn khách, kể cả đơn khách tự lấy chưa có vận đơn. Chip tiền đổi thành Đã huỷ, nút Gửi QR ẩn.
+3. Mã QR chưa thu của đúng đơn tự huỷ: khách mở link thấy yêu cầu đã huỷ. Mã đã thu giữ nguyên.
+4. Quản lý đơn hàng đặt trước bỏ đơn khỏi Cần chuẩn bị, dòng "Cần thu khi giao" ghi "Đơn đã huỷ, không thu".
+
+**Lưu ý**
+- Khách chuyển tiền vào mã cũ sau khi huỷ: tiền vào màn Đơn đã huỷ chờ hoàn, trạng thái Chờ hoàn. Máy không tự đảo sổ.
+- Đơn chưa huỷ mà chờ chuyển khoản, dòng "Cần thu khi giao" ghi "Chưa trả: chờ khách chuyển khoản", không phải đã trả.
+- Bấm Gửi QR cho đơn đã huỷ: máy chặn và báo đơn đã huỷ.
 
 ## Chat tư vấn khách: bật kênh và chọn cách trợ lý trả lời
 Từ khoá: cài đặt chat tư vấn khách, bật kênh, webhook Meta, trợ lý AI, chế độ trợ lý, giờ làm việc, câu hẹn ngoài giờ, sổ tay Sales, câu mẫu

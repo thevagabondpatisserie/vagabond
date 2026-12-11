@@ -80,9 +80,23 @@ def _():
 
 	gui = []
 	with patch.object(hop_thu_khach, "gui_trong_khoa", lambda ht_, chu, *a, **k: gui.append(chu) or {"ok": 1}), \
-			patch("vagabond.trang_banh_vue.cong_tac_bat", lambda: True):
+			patch("vagabond.trang_banh_vue.cong_tac_bat", lambda: True), \
+			patch.object(form_khach, "_ma_dat_qua_form", lambda: {mon.item_code}):
+		# Codex #739: danh mục web của ca là danh mục giả có đúng món của ca, không đọc Kiểm bánh, mùa vụ thật.
 		r = form_khach.tao_form(ht.name, "kiem761")
 	_DA_TAO.append((form_khach.DT, r["form"]))
+	# v788 BL-15: trang đặt bánh dùng danh mục mà món không có trong đó thì không gửi link, báo tên món.
+	gui_chan = []
+	with patch.object(hop_thu_khach, "gui_trong_khoa", lambda ht_, chu, *a, **k: gui_chan.append(chu) or {"ok": 1}), \
+			patch("vagabond.trang_banh_vue.cong_tac_bat", lambda: True), patch.object(form_khach, "_ma_dat_qua_form", lambda: set()):
+		try:
+			form_khach.tao_form(ht.name, "kiem761-chan")
+			loi_chan = ""
+		except frappe.ValidationError as e:
+			loi_chan = str(e)
+	dung("món ngoài danh mục: chặn gửi form, nêu tên món", "Form chưa đặt được" in loi_chan
+		and (frappe.db.get_value("Item", mon.item_code, "item_name") or mon.item_code) in loi_chan)
+	la("món ngoài danh mục: không gửi tin", gui_chan, [])
 	la("gửi một tin", len(gui), 1)
 	ma = re.search(r"/banh\?f=([A-Za-z0-9_-]{43})", gui[0]).group(1)
 	f = frappe.get_doc(form_khach.DT, r["form"])
@@ -92,7 +106,9 @@ def _():
 
 	mo = form_khach.mo_form(ma)
 	la("mở được", mo.get("ok"), 1)
-	la("món điền sẵn", mo["mon"], [{"id": mon.item_code, "qty": 1}])
+	# v788 BL-15: món mang thêm tên (Item item_name) để trang báo món chưa đặt được.
+	la("món điền sẵn", mo["mon"], [{"id": mon.item_code, "qty": 1,
+		"ten": frappe.db.get_value("Item", mon.item_code, "item_name") or mon.item_code}])
 	la("sổ địa chỉ của khách", [(d["ma"], d["sdt_nhan"]) for d in mo["dia_chi"]], [(dc.name, "0900 *** 761")])
 	dung("không lộ số người nhận", "0900000761" not in json.dumps(mo))
 	la("mã sai", form_khach.mo_form("b" * 43).get("ly_do"), "form_khong_co")

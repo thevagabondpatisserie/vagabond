@@ -12,6 +12,30 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v792
+- Đề xuất onboard người mới và gửi Phòng Nhân sự
+- Đánh giá thử việc và báo Phòng Nhân sự ký hợp đồng
+- Ghi nhận hết thử việc của người chuyển từ iPOS
+- Cài đặt nhân sự: email Phòng Nhân sự và thử việc mặc định
+- Máy kiểm hồ sơ nhân sự
+- Duyệt hồ sơ nhân sự người mới
+- Hoàn thiện hồ sơ nhân sự của người mới
+
+## v791
+- Chat tư vấn khách: Đổi món và gợi ý theo đúng ý khách
+
+## v790
+- Chat tư vấn khách: form và Gửi món chỉ có món bán lẻ
+
+## v789
+- Chat tư vấn khách: đơn huỷ trên Pancake tự báo Đã huỷ
+
+## v788
+- Không đổi thao tác: nút Chấm công lớn đầu phân hệ Nhân sự đổi sang nền xanh ngọc sáng, đồng hồ nằm đúng giữa vòng tròn
+
+## v787
+- Pháp ngữ hôm nay và Thở 3 nhịp trên màn Chấm công
+
 ## v786
 - Đơn sỉ web: ngày làm của Bếp
 - Đơn sỉ web: chốt ngày giao và nhóm Đơn sỉ trên Kiểm bánh

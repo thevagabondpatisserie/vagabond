@@ -34,7 +34,7 @@ export function taoKho(moiTruong) {
     nhip: 0,
     CAKES: cakesGoc(),
     TODAY: {}, TRUOC: {}, TRUOC_RF: {}, TRUOC_MAI: {}, TRUOC_XA: {}, DBT: {}, chiHien: false, tonNapXong: false, tonLoi: false, tonDaThu: false, gioTon: null,
-    MUA: {co: 0, mon: []},
+    MUA: {co: 0, mon: []}, muaDaTai: false,
     STORE: {quay: []}, storeLoi: false, storeDaTai: false, quayChon: '', nhomQuay: '', tangQuay: '', timQuay: '',
     tab: 'today',
     /* lịch: ngày THẬT đã chọn (yyyy-mm-dd) là nguồn; độ lệch suy ra từ đó. */
@@ -1324,6 +1324,35 @@ export function taoKho(moiTruong) {
   const dangForm = () => !!(S.FORM && S.FORM.ok);
   const anForm = k => dangForm() && (S.FORM.an || []).includes(k);
   /* Hạn link hiện kiểu "16:00 10/12" (giờ máy chủ, giờ Việt Nam). */
+  /* BL-15: món Sales chọn mà giỏ chưa có (không bán qua trang đặt bánh, hết mùa, ngừng bán). Chỉ báo
+     khi hai danh mục đã về và món không còn chờ gắn, để không báo nhầm lúc đang tải. */
+  /* Codex #735: món của form đã vào giỏ một lần (khôi phục ngay, hay sau khi tồn, bảng mùa về) thì khách tự bỏ
+     là việc của khách, không báo "chưa đặt được". Chỉ món CHƯA từng vào giỏ mới là món trang không nhận. */
+  watch(() => S.CART.map(o => o.id), ids => {
+    const f = S.FORM;
+    if (!f || !f.ok || !Array.isArray(f.daVao)) return;
+    ids.forEach(id => { if (!f.daVao.includes(id)) f.daVao.push(id); });
+  }, {flush: 'sync'});
+  const formThieu = computed(() => {
+    const f = S.FORM;
+    if (!f || !f.ok || !Array.isArray(f.mon) || !S.tonNapXong) return [];
+    const cho = new Set(S.gioCho.banh.concat(S.gioCho.mua).map(o => o.id));
+    const da = new Set(f.daVao || []);
+    return f.mon.filter(o => !cho.has(o.id) && !da.has(o.id) && !S.CART.some(c => c.id === o.id));
+  });
+  /* Codex #735 vòng 3: bánh mùa vụ còn ít hơn số Sales chọn thì giỏ giữ theo số còn, và báo rõ cho khách
+     (món, số còn, số form chọn), không đổi số im lặng. Chỉ ghi cho món của form, lúc máy tự giảm. */
+  function ghiGiamForm(id, muon, con) {
+    const f = S.FORM;
+    if (!f || !f.ok || !Array.isArray(f.mon) || !(con < muon)) return;
+    const m = f.mon.find(o => o.id === id);
+    if (!m) return;
+    if (!Array.isArray(f.giam)) f.giam = [];
+    const cu = f.giam.findIndex(o => o.id === id);
+    const dong = {id, ten: m.ten, muon, con};
+    if (cu >= 0) f.giam.splice(cu, 1, dong); else f.giam.push(dong);
+  }
+  const formGiam = computed(() => (S.FORM && S.FORM.ok && Array.isArray(S.FORM.giam) ? S.FORM.giam : []));
   const hanForm = computed(() => {
     const m = /(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec((S.FORM && S.FORM.het_han) || '');
     return m ? `${m[4]}:${m[5]} ${m[3]}/${m[2]}` : '';
@@ -1733,6 +1762,7 @@ export function taoKho(moiTruong) {
   async function napMua() {
     try {
       S.MUA = await doc('vagabond.mua_vu.hang_theo_mua') || {co: 0, mon: []};
+      S.muaDaTai = true;
       /* v693: dòng mùa vụ đang trong giỏ lấy lại giá, loại, nhãn size và giá sốt theo máy chủ. */
       S.CART.forEach(o => {
         if (!T.laDongMua(o) && !(o.cm === 0 && !o.nguon)) return;
@@ -1745,7 +1775,9 @@ export function taoKho(moiTruong) {
         S.gioCho.mua.forEach(o => {
           const x = timSizeMua(o.id);
           if (!x || x.z.het) return;
-          const d = dongMua(x, Math.min(o.qty, x.z.con), addsMuaTuLuu(o.adds, x.g));
+          const sl = Math.min(o.qty, x.z.con);
+          ghiGiamForm(o.id, o.qty, sl);
+          const d = dongMua(x, sl, addsMuaTuLuu(o.adds, x.g));
           /* Giữ thiệp, lời chúc từng chiếc khách đã ghi trước khi tải lại trang. */
           if (Array.isArray(o.chiec)) d.chiec = o.chiec.slice(0, 99).map(T.chuanChiec);
           T.dongBoChiec(d);
@@ -1992,11 +2024,26 @@ export function taoKho(moiTruong) {
        như đơn web thường. */
     if (!m.ok) { S.FORM = {ma, loi: lyDo(m.ly_do) || String(m.chu || ''), khoa: m.ly_do === 'form_da_gui'}; return S.FORM; }
     const an = Array.isArray(m.an) ? m.an.filter(x => ['nguoi_nhan', 'hoa_don', 'ghi_chu'].includes(x)) : [];
-    S.FORM = {ma, ok: true, tieu_de: String(m.tieu_de || ''), loi_dan: String(m.loi_dan || ''), an, het_han: String(m.het_han || '')};
+    S.FORM = {ma, ok: true, tieu_de: String(m.tieu_de || ''), loi_dan: String(m.loi_dan || ''), an, het_han: String(m.het_han || ''), daVao: [], giam: []};
     const mon = (Array.isArray(m.mon) ? m.mon : []).filter(o => o && typeof o.id === 'string' && Number.isInteger(o.qty) && o.qty > 0 && o.qty <= 99);
+    /* BL-15 (kiểm thử Sales 11/12): giữ danh sách món Sales chọn để báo khách món nào chưa vào giỏ. */
+    S.FORM.mon = mon.map(o => ({id: o.id, qty: o.qty, ten: String(o.ten || o.id).slice(0, 140)}));
     if (mon.length) {
-      S.CART.splice(0); S.gioCho.banh = [];
-      mon.forEach(o => { const x = dongGioTuLuu({id: o.id, qty: o.qty, nguon: 'order'}); if (x) S.CART.push(x); else S.gioCho.banh.push({id: o.id, qty: o.qty, cm: 1, nguon: 'order'}); });
+      S.CART.splice(0); S.gioCho.banh = []; S.gioCho.mua = [];
+      mon.forEach(o => {
+        const x = dongGioTuLuu({id: o.id, qty: o.qty, nguon: 'order'});
+        if (x) { S.CART.push(x); return; }
+        /* BL-15: hàng mùa vụ (Panettone...) nằm ở bảng mùa, không ở danh mục bánh: vào giỏ như tab In season. */
+        const mv = timSizeMua(o.id);
+        if (mv && !mv.z.het) {
+          const sl = Math.min(o.qty, mv.z.con || o.qty);
+          ghiGiamForm(o.id, o.qty, sl);
+          const d = dongMua(mv, sl, []); T.dongBoChiec(d); S.CART.push(d); return;
+        }
+        S.gioCho.banh.push({id: o.id, qty: o.qty, cm: 1, nguon: 'order'});
+        /* Bảng mùa chưa về: chờ napMua (đọc gioCho.mua), món không phải hàng mùa thì napMua bỏ qua. */
+        if (!mv && !S.muaDaTai) S.gioCho.mua.push({id: o.id, qty: o.qty, cm: 0, adds: []});
+      });
       if (S.tonNapXong) ganGioCho();
     }
     if (m.ten) S.f.name = String(m.ten).slice(0, 120);
@@ -2142,5 +2189,5 @@ export function taoKho(moiTruong) {
     napTon, apTonMoi, napMua, napQuay, napCauHinh, coMua, timMonMua, themHangMua, hanMua,
     nhomMua, timNhomMua, sotMua, sotMoiBanh, moMua, dongMuaXem, muaDangXem, setSizeMua, doiSlMua, duocChonSot, soSotChon, doiSotMua, addsMuaXem, tienNutMua, themTuMuaXem,
     chuLuatLoai, luatTabMua, cauLuatMua, coChiecCamCo, tenMonGio, muaChan,
-    phucHoiGio, luuGio, toast, nhip: dongHoNhich, lyDo, napForm, dangForm, anForm, hanForm};
+    phucHoiGio, luuGio, toast, nhip: dongHoNhich, lyDo, napForm, dangForm, anForm, hanForm, formThieu, formGiam};
 }

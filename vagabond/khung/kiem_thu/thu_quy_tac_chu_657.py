@@ -38,8 +38,9 @@ MIEN_TEP = {
 	"vagabond/gram_bom_252.py": "công cụ #252 đã chạy, câu căn cứ đã ghi vào bình luận",
 }
 MIEN_THU_MUC = ("vagabond/patches/", "vagabond/khung/", "vagabond/du_lieu/")
-# Một chuỗi được giữ: tên trạng thái cũ để bản vá đổi tên tìm phiếu cũ.
-MIEN_CHUOI = {("vagabond/de_xuat_cong_thuc.py", '"Chờ Khải"')}
+# Chuỗi được giữ: tên trạng thái cũ để bản vá đổi tên tìm phiếu cũ; v787 tên thiên Luận ngữ
+# "Vệ Linh Công" (tên vua nước Vệ, không phải tên nhân viên) trong Câu cho hôm nay.
+MIEN_CHUOI = {("vagabond/de_xuat_cong_thuc.py", '"Chờ Khải"'), ("vagabond/public/js/bep/87-cham-cong.js", "'Luận ngữ, thiên Vệ Linh Công'")}
 
 # Số chỗ "BOM", "NCC" trong chuỗi màn app /bep, đếm 14/11/2026. Chỉ được giảm.
 MOC_VIET_TAT = {"BOM": 5, "NCC": 44}

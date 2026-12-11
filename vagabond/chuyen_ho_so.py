@@ -325,13 +325,14 @@ def _vai():
 
 def _kiem_quyen():
 	from vagabond import ho_so_nhan_su as hs_m
-	if not hs_m.xem_duoc(_vai(), False):
-		frappe.throw("Chuyển hồ sơ có giấy tờ cá nhân nên chỉ Phòng Nhân sự và giám đốc làm được.", frappe.PermissionError)
+	if not hs_m.thao_tac_duoc(_vai()):
+		frappe.throw("Chuyển hồ sơ, mời tạo tài khoản chỉ Kế toán và giám đốc làm được "
+			"(Phòng Nhân sự khi bật duyệt trên app).", frappe.PermissionError)
 
 
 def co_quyen():
 	from vagabond import ho_so_nhan_su as hs_m
-	return hs_m.xem_duoc(_vai(), False)
+	return hs_m.thao_tac_duoc(_vai())
 
 
 def _doc_tep(tep):

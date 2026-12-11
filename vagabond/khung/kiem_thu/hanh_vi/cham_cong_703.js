@@ -313,6 +313,20 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     dung('nút Kế toán', !!m.chan.querySelectorAll('[data-bckhoa]')[0] && !!m.chan.querySelectorAll('[data-bcxuat]')[0]);
   });
 
+  await ca('v787 Codex #737: tài khoản Phòng Nhân sự chỉ xem (sua_gio 0) bấm dòng không mở hộp sửa giờ, không gọi sua_gio', async function () {
+    TRA_THEO = { 'vagabond.cham_cong.bang_cong': function () {
+      return { che_do: 'hom_nay', ngay: HN, sua: 1, sua_gio: 0, dem: { da_vao: 1, di_muon: 0, chua_cham: 0, nghi_phep: 0 }, dong: [
+        { ma: 'L1', ho_ten: 'Người Một', ten_ca: 'Full Sáng', k: 'dung_gio', chu: 'Đúng giờ', mau: 'g', vao: '05:52' }] };
+    } };
+    var m = dungMoi(['VGB - Phòng Nhân sự']);
+    m.g.bcS = { che_do: 'hom_nay', loc: '', thang: '', ngay: '' };
+    await m.g.scrBangCong(); await tick();
+    bam(q(m, '[data-bcca="L1"]')); await tick(); await tick();
+    bang('không gọi sửa giờ', goiCua(m, 'vagabond.cham_cong.sua_gio').length, 0);
+    dung('không hỏi giờ vào', !m.g._hoiChu);
+    dung('báo chỉ xem', m.toast.join(' ').indexOf('chỉ xem') >= 0);
+  });
+
   await ca('Codex #637: Bảng chấm công chọn tháng trước rồi Khoá kỳ và Xuất gửi đúng tháng đã chọn', async function () {
     TRA_THEO = { 'vagabond.cham_cong.bang_cong': function (ts) {
       var th = ts.thang || '2026-12';

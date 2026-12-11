@@ -15,6 +15,7 @@ lưu chỉ lùi dòng cơ sở dữ liệu, không lùi tệp).
 
 import io
 import json
+import unittest.mock as um
 import uuid
 
 import frappe
@@ -66,6 +67,13 @@ def _xoa_tep_cua(ma):
 
 @ca("v701 hồ sơ nhân sự trên ERPNext thật: duyệt onboard tạo một hồ sơ và một tài khoản; người mới điền, tải ảnh nén, gửi; trả lại một phần; giám đốc duyệt tạo Employee một lần")
 def _chuoi():
+	# Codex #737 (loại 15): so trùng số căn cước chỉ trong hồ sơ của ca, kể cả lời gọi gián tiếp.
+	pv = []
+	with um.patch.object(hs, "_PHAM_VI_TRUNG", pv):
+		_chuoi_lam(pv)
+
+
+def _chuoi_lam(pv):
 	goc = frappe.session.user
 	tag = uuid.uuid4().hex[:8]
 	ma = None
@@ -75,6 +83,7 @@ def _chuoi():
 		ma = frappe.db.get_value(hs.DT, {"onboard": r["ma"]}, "name")
 		dung("tạo hồ sơ", bool(ma))
 		nen._DA_TAO.append((hs.DT, ma))
+		pv.append(ma)
 		la("tạo tài khoản app đúng email", tuple(frappe.db.get_value(hs.DT, ma, ["nguoi_dung", "tai_khoan_moi", "trang_thai"])), (email, 1, hs.CHUA_GUI))
 		u = frappe.db.get_value("User", email, ["enabled", "user_type"], as_dict=True)
 		dung("tài khoản đang bật", u and int(u.enabled) == 1)
@@ -118,8 +127,8 @@ def _chuoi():
 		k = hs.luu_phan(ma, "co_ban", json.dumps({"ngay_sinh": "2001-03-14", "gioi_tinh": "Nữ", "thuong_tru": "12 Đường Giả", "noi_o": "12 Đường Giả"}), k["ban_luu"])
 		cu = hs.luu_phan(ma, "co_ban", json.dumps({"ngay_sinh": "2001-03-15"}), 0)
 		la("bản lưu cũ: báo xung đột, không ghi", (cu.get("xung_dot"), str(frappe.db.get_value(hs.DT, ma, "ngay_sinh"))), (1, "2001-03-14"))
-		k = hs.luu_phan(ma, "cccd", json.dumps({"so_cccd": "0790 0000 0412", "ngay_cap": "2022-05-12"}), k["ban_luu"])
-		la("số căn cước bỏ khoảng trắng", frappe.db.get_value(hs.DT, ma, "so_cccd"), "079000000412")
+		k = hs.luu_phan(ma, "cccd", json.dumps({"so_cccd": "0793 0100 0412", "ngay_cap": "2022-05-12"}), k["ban_luu"])
+		la("số căn cước bỏ khoảng trắng", frappe.db.get_value(hs.DT, ma, "so_cccd"), "079301000412")
 		to = _anh(3600, 2400)
 		k = hs._tai(ma, "cccd_1", to, k["ban_luu"])
 		t1 = json.loads(frappe.db.get_value(hs.DT, ma, "tep"))["cccd_1"]
@@ -179,6 +188,16 @@ def _chuoi():
 		la("bỏ dòng bằng thì xoá tệp của dòng đó", "bang_1" in json.loads(frappe.db.get_value(hs.DT, ma, "tep")), False)
 		la("còn đúng 4 tệp", frappe.db.count("File", {"attached_to_doctype": hs.DT, "attached_to_name": ma}), 4)
 		la("đủ 5 phần", (k["xong"], k["tong"], k["thieu"]), (5, 5, []))
+		# v787: số căn cước lệch năm sinh (nữ 2001 mà số ghi nam 1900) thì máy kiểm chặn Gửi duyệt.
+		k = hs.luu_phan(ma, "cccd", json.dumps({"so_cccd": "079001000412", "ngay_cap": "2022-05-12"}), k["ban_luu"])
+		try:
+			hs.gui(ma, k["ban_luu"])
+			dung("số căn cước lệch giới tính phải bị chặn gửi", False)
+		except frappe.ValidationError as e:
+			dung("câu chặn nói máy kiểm", "Máy kiểm" in str(e))
+		la("bị chặn thì vẫn Chưa gửi", frappe.db.get_value(hs.DT, ma, "trang_thai"), hs.CHUA_GUI)
+		k = hs.luu_phan(ma, "cccd", json.dumps({"so_cccd": "079301000412", "ngay_cap": "2022-05-12"}), k["ban_luu"])
+		la("máy kiểm hết lỗi", hs._tu_kiem(frappe.get_doc(hs.DT, ma))["loi"], [])
 		k = hs.gui(ma, k["ban_luu"])
 		la("gửi duyệt", k["trang_thai"], hs.CHO_DUYET)
 		la("bấm gửi lần hai: báo đã xử lý", hs.gui(ma, k["ban_luu"]).get("da_xu_ly"), 1)
@@ -239,6 +258,43 @@ def _chuoi():
 		la("không còn tệp", frappe.db.count("File", {"attached_to_doctype": hs.DT, "attached_to_name": ma}), 0)
 		la("đánh dấu đã xoá", (frappe.db.get_value(hs.DT, ma, "da_xoa_giay_to"), frappe.db.get_value(hs.DT, ma, "tep")), (1, "{}"))
 		la("chạy lại không xoá lần hai", hs.xoa_giay_to_nghi_viec(chi_ma=[ma]), [])
+
+		# Nghiệm thu #737: nhận lại người đã nghỉ. Hồ sơ mới cùng số căn cước với hồ sơ cũ (Nhân viên
+		# Left, đã xoá giấy tờ) chỉ có lưu ý nêu mã hồ sơ cũ, không chặn gửi; người cũ còn đang làm
+		# thì chặn. Hồ sơ mới là dữ liệu giả của ca, gắn khoá riêng của ca.
+		moi = frappe.new_doc(hs.DT)
+		moi.update({"ho_ten": "Kiểm Thử Nhận Lại %s" % tag, "email": "nhan-lai-%s@example.com" % tag, "so_cccd": "079301000412",
+			"ngay_sinh": "2001-03-14", "gioi_tinh": "Nữ", "trang_thai": hs.CHUA_GUI, "ban_luu": 0})
+		moi.flags.vgb_ho_so = True
+		moi.insert(ignore_permissions=True)
+		nen._DA_TAO.append((hs.DT, moi.name))
+		pv.append(moi.name)
+		# Hồ sơ giả NGOÀI phạm vi của ca, cùng số, chưa có Nhân viên (nếu đọc tới sẽ thành lỗi trùng):
+		# chứng minh phép so trùng không đọc hồ sơ ngoài danh sách của ca.
+		ngoai = frappe.new_doc(hs.DT)
+		ngoai.update({"ho_ten": "Kiểm Thử Ngoài Ca %s" % tag, "email": "ngoai-ca-%s@example.com" % tag, "so_cccd": "079301000412",
+			"trang_thai": hs.CHUA_GUI, "ban_luu": 0})
+		ngoai.flags.vgb_ho_so = True
+		ngoai.insert(ignore_permissions=True)
+		nen._DA_TAO.append((hs.DT, ngoai.name))
+		kq = hs._tu_kiem(frappe.get_doc(hs.DT, moi.name))
+		la("hồ sơ ngoài phạm vi ca không được đọc (nếu đọc sẽ ra một hồ sơ còn hiệu lực trùng số)",
+			hs._so_trung(frappe.get_doc(hs.DT, moi.name)), (0, [ma]))
+		la("người cũ đã nghỉ: không lỗi trùng", [x for x in kq["loi"] if "hồ sơ khác" in x], [])
+		dung("người cũ đã nghỉ: lưu ý nêu mã hồ sơ cũ", any(ma in x for x in kq["canh_bao"]))
+		# Màn theo hai vai: người nộp không nhận mã, trạng thái hồ sơ cũ trong bất kỳ ô nào; Kế toán nhận đủ.
+		dmoi = frappe.get_doc(hs.DT, moi.name)
+		with um.patch.object(hs, "_vai", lambda: set()), um.patch.object(hs, "_la_chu", lambda d: True):
+			nop = json.dumps(hs._cho_man(dmoi), ensure_ascii=False, default=str)
+		with um.patch.object(hs, "_vai", lambda: {"Accounts Manager"}), um.patch.object(hs, "_la_chu", lambda d: False):
+			kt = json.dumps(hs._cho_man(dmoi), ensure_ascii=False, default=str)
+		dung("người nộp: không có mã hồ sơ cũ trong kết quả màn", ma not in nop)
+		dung("người nộp: câu chung", hs.tk.CAU_NGUOI_NOP_DOI_CHIEU in nop)
+		dung("Kế toán: có mã hồ sơ cũ", ma in kt)
+		frappe.db.set_value("Employee", nv, "status", "Active", update_modified=False)
+		kq = hs._tu_kiem(frappe.get_doc(hs.DT, moi.name))
+		dung("người cũ còn đang làm: chặn gửi", bool(hs.tk.chan_gui(kq)))
+		frappe.db.set_value("Employee", nv, "status", "Left", update_modified=False)
 
 		# Đường ghi Desk không qua app bị chặn.
 		d = frappe.get_doc(hs.DT, ma)

@@ -1617,6 +1617,71 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     await c3.close();
     assert.deepEqual(loi,[]); await c.close();
   });
+  await test('F88 v788 BL-15 mở link form trong tab mới (từ Zalo): giỏ hiện, nút Quay lại về danh mục, không lùi ra trang trắng',async()=>{
+    const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh'});
+    await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+    const loi=[]; const t=await c.newPage(); t.on('pageerror',e=>loi.push(e.message));
+    /* Máy chủ giả trả form: một bánh có trên danh mục fixture. Dữ liệu giả. */
+    await t.route('**/api/method/vagabond.form_khach.mo_form*',r=>r.fulfill({contentType:'application/json',body:JSON.stringify({message:{
+      ok:1,tieu_de:'Đặt bánh cùng tiệm',loi_dan:'',an:[],ten:'Khách Giả',sdt:'0900000111',het_han:'2099-01-01 08:00:00',
+      mon:[{id:'BAWC00139',qty:1,ten:'Bánh giả'},{id:'BAWC99999',qty:1,ten:'Bánh ngoài danh mục giả'}],dia_chi:[]}})}));
+    await t.goto(url+'/web_moi/banh?f='+'G'.repeat(43)); await t.waitForURL(/gio-hang/);
+    /* Món không có trên trang: giỏ giữ món còn lại, dòng báo nêu tên món thiếu. */
+    await t.locator('#formThieu').waitFor({state:'visible'});
+    assert.match(await t.locator('#formThieu').innerText(),/Bánh ngoài danh mục giả/);
+    assert.doesNotMatch(await t.locator('#formThieu').innerText(),/Bánh giả,|Bánh giả$/);
+    await t.locator('.co-top .bk').waitFor({state:'visible'});
+    await t.locator('.co-top .bk').click(); await t.waitForTimeout(600);
+    assert.ok(t.url().startsWith(url+'/web_moi/banh')&&!/gio-hang/.test(t.url()),'Quay lại về danh mục, không ra trang trắng: '+t.url());
+    assert.deepEqual(loi,[]); await c.close();
+  });
+  await test('F89 v788 Codex #735: nhiều món chưa đặt được thì báo 3 tên đầu và số món còn lại, bấm Xem đủ mới hiện cả danh sách',async()=>{
+    const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh'});
+    await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+    const loi=[]; const t=await c.newPage(); t.on('pageerror',e=>loi.push(e.message));
+    const thieu=[1,2,3,4,5].map(i=>({id:'BAWC9990'+i,qty:1,ten:'Bánh thiếu giả '+i}));
+    await t.route('**/api/method/vagabond.form_khach.mo_form*',r=>r.fulfill({contentType:'application/json',body:JSON.stringify({message:{
+      ok:1,tieu_de:'Đặt bánh',loi_dan:'',an:[],ten:'Khách Giả',sdt:'0900000111',het_han:'2099-01-01 08:00:00',
+      mon:[{id:'BAWC00139',qty:1,ten:'Bánh giả'}].concat(thieu),dia_chi:[]}})}));
+    await t.goto(url+'/web_moi/banh?f='+'G'.repeat(43)); await t.waitForURL(/gio-hang/);
+    await t.locator('#formThieu').waitFor({state:'visible'});
+    const p1=await t.locator('#formThieu p').innerText();
+    assert.match(p1,/Bánh thiếu giả 1, Bánh thiếu giả 2, Bánh thiếu giả 3 và 2 món nữa/);
+    assert.doesNotMatch(p1,/Bánh thiếu giả 4/);
+    assert.match(await t.locator('#formThieu summary').innerText(),/Xem đủ 5 món/);
+    assert.equal(await t.locator('#formThieu li').first().isVisible(),false,'danh sách đủ gập sẵn');
+    await t.locator('#formThieu summary').click();
+    assert.equal(await t.locator('#formThieu li').count(),5);
+    assert.ok(await t.locator('#formThieu li').nth(4).isVisible(),'bấm Xem đủ thì thấy cả 5 món');
+    assert.deepEqual(loi,[]); await c.close();
+  });
+  await test('F90 v788 Codex #735 vòng 3, 4: bánh mùa vụ còn ít hơn số trong form thì giỏ giữ số còn, báo 3 món đầu (món, số còn, số form chọn) và số món còn lại, bấm Xem đủ mới hiện cả danh sách',async()=>{
+    const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh'});
+    await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+    const loi=[]; const t=await c.newPage(); t.on('pageerror',e=>loi.push(e.message));
+    const sz=[1,2,3,4,5].map(i=>({ma:'MUA-PAN-25'+i,nhan:'250g',ten:'Panettone Giả '+i,gia:320000,con:2,het:0}));
+    await t.route('**/api/method/vagabond.mua_vu.hang_theo_mua*',r=>r.fulfill({contentType:'application/json',body:JSON.stringify({message:{
+      co:1,mon:sz,nhom:sz.map((z,i)=>({khoa:'pan-gia-'+i,ten:z.ten,loai:'panettone',anh:'',sizes:[z]}))}})}));
+    await t.route('**/api/method/vagabond.form_khach.mo_form*',r=>r.fulfill({contentType:'application/json',body:JSON.stringify({message:{
+      ok:1,tieu_de:'Đặt bánh',loi_dan:'',an:[],ten:'Khách Giả',sdt:'0900000111',het_han:'2099-01-01 08:00:00',
+      mon:sz.map(z=>({id:z.ma,qty:5,ten:z.ten})),dia_chi:[]}})}));
+    await t.goto(url+'/web_moi/banh?f='+'G'.repeat(43)); await t.waitForURL(/gio-hang/);
+    await t.locator('#formGiam').waitFor({state:'visible'});
+    const p1=await t.locator('#formGiam p').innerText();
+    assert.match(p1,/Panettone Giả 1 còn 2 \(form chọn 5\), Panettone Giả 2 còn 2 \(form chọn 5\), Panettone Giả 3 còn 2 \(form chọn 5\) và 2 món nữa/);
+    assert.doesNotMatch(p1,/Panettone Giả 4/);
+    assert.equal(await t.locator('#formThieu').count(),0,'món đã vào giỏ không bị báo chưa đặt được');
+    const rong=await t.evaluate(()=>document.documentElement.scrollWidth);
+    assert.ok(rong<=390,'390 px không tràn: '+rong);
+    assert.equal(await t.locator('#formGiam li').first().isVisible(),false,'danh sách đủ gập sẵn');
+    const cao=await t.locator('#formGiam').evaluate(e=>e.getBoundingClientRect().height);
+    assert.ok(cao<=200,'khối báo gọn: '+cao);
+    if(process.env.CHUP_F90)await t.screenshot({path:process.env.CHUP_F90});
+    await t.locator('#formGiam summary').click();
+    assert.equal(await t.locator('#formGiam li').count(),5);
+    assert.ok(await t.locator('#formGiam li').nth(4).isVisible(),'bấm Xem đủ thì thấy cả 5 món');
+    assert.deepEqual(loi,[]); await c.close();
+  });
   assert.deepEqual(errors,[]);
   console.log(`${passed} ca DOM đạt`);
 } finally {if(browser)await browser.close();server.kill();}})().catch(e=>{console.error(e);process.exitCode=1;});
