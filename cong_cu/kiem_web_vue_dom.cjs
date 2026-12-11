@@ -1655,6 +1655,25 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     assert.ok(await t.locator('#formThieu li').nth(4).isVisible(),'bấm Xem đủ thì thấy cả 5 món');
     assert.deepEqual(loi,[]); await c.close();
   });
+  await test('F90 v788 Codex #735 vòng 3: bánh mùa vụ còn ít hơn số trong form thì giỏ giữ số còn và báo rõ món, số còn, số form chọn',async()=>{
+    const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh'});
+    await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+    const loi=[]; const t=await c.newPage(); t.on('pageerror',e=>loi.push(e.message));
+    const sz={ma:'MUA-PAN-250',nhan:'250g',ten:'Panettone Giả 250g',gia:320000,con:2,het:0};
+    await t.route('**/api/method/vagabond.mua_vu.hang_theo_mua*',r=>r.fulfill({contentType:'application/json',body:JSON.stringify({message:{
+      co:1,mon:[sz],nhom:[{khoa:'pan-gia',ten:'Panettone Giả',loai:'panettone',anh:'',sizes:[sz]}]}})}));
+    await t.route('**/api/method/vagabond.form_khach.mo_form*',r=>r.fulfill({contentType:'application/json',body:JSON.stringify({message:{
+      ok:1,tieu_de:'Đặt bánh',loi_dan:'',an:[],ten:'Khách Giả',sdt:'0900000111',het_han:'2099-01-01 08:00:00',
+      mon:[{id:'MUA-PAN-250',qty:5,ten:'Panettone Giả 250g'}],dia_chi:[]}})}));
+    await t.goto(url+'/web_moi/banh?f='+'G'.repeat(43)); await t.waitForURL(/gio-hang/);
+    await t.locator('#formGiam').waitFor({state:'visible'});
+    assert.match(await t.locator('#formGiam p').innerText(),/Panettone Giả 250g còn 2 \(form chọn 5\)/);
+    assert.equal(await t.locator('#formThieu').count(),0,'món đã vào giỏ không bị báo chưa đặt được');
+    const rong=await t.evaluate(()=>document.documentElement.scrollWidth);
+    assert.ok(rong<=390,'390 px không tràn: '+rong);
+    if(process.env.CHUP_F90)await t.screenshot({path:process.env.CHUP_F90});
+    assert.deepEqual(loi,[]); await c.close();
+  });
   assert.deepEqual(errors,[]);
   console.log(`${passed} ca DOM đạt`);
 } finally {if(browser)await browser.close();server.kill();}})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -71,5 +71,41 @@ await ca('Codex #735: khách tự bỏ món đã vào giỏ thì không bị bá
   la('bỏ hết: vẫn chỉ báo món không bán qua web', k.formThieu.value.map(o => o.id), ['MINI-QUAY']);
 });
 
+const MUA_IT = JSON.parse(JSON.stringify(MUA));
+MUA_IT.mon[0].con = 2; MUA_IT.nhom[0].sizes[0].con = 2;
+const MO5 = k => Object.assign(MO(k), {mon: MO(k).mon.map(o => (o.id === 'MUA-PAN-250' ? Object.assign({}, o, {qty: 5}) : o))});
+
+await ca('Codex #735 vòng 3: bánh mùa còn ít hơn form (bảng mùa đã có): giỏ giữ số còn và báo rõ cho khách', async () => {
+  let k;
+  k = taoKho(moiTruong({'vagabond.form_khach.mo_form': () => MO5(k)}));
+  k.S.MUA = MUA_IT; k.S.muaDaTai = true;
+  await k.napForm(MA); k.apTonMoi({}); await nextTick();
+  la('giỏ giữ theo số còn', k.S.CART.find(o => o.id === 'MUA-PAN-250').qty, 2);
+  la('báo món, số còn, số form chọn', k.formGiam.value.map(o => [o.ten, o.con, o.muon]), [['Panettone Thử 250g', 2, 5]]);
+  la('không lẫn vào món chưa đặt được', k.formThieu.value.map(o => o.id), ['MINI-QUAY']);
+});
+
+await ca('Codex #735 vòng 3: bảng mùa về SAU khi mở form, còn ít hơn form: cũng báo rõ', async () => {
+  let k;
+  k = taoKho(moiTruong({'vagabond.form_khach.mo_form': () => MO5(k), 'vagabond.mua_vu.hang_theo_mua': () => MUA_IT}));
+  await k.napForm(MA); k.apTonMoi({}); await nextTick();
+  la('đang chờ bảng mùa: chưa báo', k.formGiam.value, []);
+  await k.napMua(); await nextTick();
+  la('giỏ giữ theo số còn', k.S.CART.find(o => o.id === 'MUA-PAN-250').qty, 2);
+  la('báo món, số còn, số form chọn', k.formGiam.value.map(o => [o.ten, o.con, o.muon]), [['Panettone Thử 250g', 2, 5]]);
+});
+
+await ca('Codex #735 vòng 3: còn đủ số thì không báo; giỏ thường (không form) giảm số không báo', async () => {
+  let k;
+  k = taoKho(moiTruong({'vagabond.form_khach.mo_form': () => MO(k)}));
+  k.S.MUA = MUA_IT; k.S.muaDaTai = true;
+  await k.napForm(MA); k.apTonMoi({}); await nextTick();
+  la('form 2, còn 2: không báo', k.formGiam.value, []);
+  const k2 = taoKho(moiTruong({'vagabond.mua_vu.hang_theo_mua': () => MUA_IT}));
+  k2.S.gioCho.mua.push({id: 'MUA-PAN-250', qty: 5, cm: 0, adds: []});
+  await k2.napMua(); await nextTick();
+  la('không có form: không báo', k2.formGiam.value, []);
+});
+
 console.log('form_mon_788: ' + dat + ' đạt, ' + hong + ' hỏng');
 if (hong) { console.log(loi.join('\n')); process.exit(1); }

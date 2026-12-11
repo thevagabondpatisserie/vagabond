@@ -891,6 +891,8 @@ dv_nav_thanh_vien
 form_chua_mo
 form_dang_mo
 form_dia_chi
+form_giam_dong
+form_giam_mon
 form_han
 form_ly_da_gui
 form_ly_da_huy
