@@ -255,3 +255,23 @@ def _app():
 	# Ca "ngày hết thử việc" bên node đọc chính BANG_HET của tệp này, nên app và máy
 	# chủ phải ra cùng ngày trên cùng bảng.
 	dung("node đã chạy đủ bảng ngày hết", ("bang ngay het %d dong" % len(BANG_HET)) in r.stdout)
+
+
+@ca("v787 kế hoạch #731 phần 5: giữ tài khoản Phòng Nhân sự, công tắc duyệt trên app mặc định tắt; một nguồn quyết người làm bước Phòng Nhân sự")
+def _pns_thao_tac():
+	tk = {"tai_khoan_phong_nhan_su": "pns@example.com"}
+	la("chưa lưu công tắc: tắt, Kế toán làm", (ob.lay_cai_dat(tk)["pns_thao_tac"], ob.lay_cai_dat(tk)["pns_duyet"]), (0, False))
+	la("tắt (0) đọc là tắt", ob.lay_cai_dat(dict(tk, pns_thao_tac="0"))["pns_duyet"], False)
+	la("bật mà có tài khoản: Phòng Nhân sự làm", ob.lay_cai_dat(dict(tk, pns_thao_tac="1"))["pns_duyet"], True)
+	la("bật mà chưa chọn tài khoản: Kế toán làm", ob.lay_cai_dat({"pns_thao_tac": "1"})["pns_duyet"], False)
+	la("lưu từ màn: bật 1, tắt 0", [ob.kiem_cai_dat({"pns_thao_tac": v})[1].get("pns_thao_tac") for v in (1, 0, None, "1")], [1, 0, 0, 1])
+	dung("màn không gửi công tắc thì không ghi đè", "pns_thao_tac" not in ob.kiem_cai_dat({"email_phong_nhan_su": "a@example.com"})[1])
+	# Ba mô đun đọc cùng một hàm; không còn chỗ tự đọc ô tài khoản để quyết người duyệt.
+	goc = Path(__file__).resolve().parents[2]
+	for ten in ("onboard.py", "ho_so_nhan_su.py", "thu_viec.py"):
+		nd = (goc / ten).read_text(encoding="utf-8")
+		cho = [i + 1 for i, d in enumerate(nd.splitlines())
+			if '["tai_khoan_phong_nhan_su"]' in d and "ra[" not in d and "tk = cd[" not in d]
+		la("%s không tự đọc ô tài khoản" % ten, cho, [])
+	for ten in ("ho_so_nhan_su.py", "thu_viec.py"):
+		dung("%s gọi onboard.pns_lam_tren_app" % ten, "pns_lam_tren_app()" in (goc / ten).read_text(encoding="utf-8"))

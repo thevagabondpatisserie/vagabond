@@ -430,6 +430,7 @@ function nsCdVe(kq) {
     email_phong_nhan_su: (kq.email_phong_nhan_su || []).join('\n'),
     dong_gui_ke_toan: t.dong_gui_ke_toan == null ? +md.dong_gui_ke_toan : +t.dong_gui_ke_toan,
     tai_khoan_phong_nhan_su: kq.tai_khoan_phong_nhan_su || '',
+    pns_thao_tac: +t.pns_thao_tac ? 1 : 0,
     ty_le_thu_viec: t.ty_le_thu_viec == null ? '' : t.ty_le_thu_viec,
     thang_thu_viec: t.thang_thu_viec == null ? '' : t.thang_thu_viec,
     tieu_de_email: t.tieu_de_email || '', loi_mo_dau: t.loi_mo_dau || ''
@@ -446,6 +447,10 @@ function nsCdVe(kq) {
     (s.tai_khoan_phong_nhan_su ? h(nsCdTenTk(kq, s.tai_khoan_phong_nhan_su)) : '<span style="color:var(--ui-text-3,#98a2b3)">Chưa dùng tài khoản, ghi nhận thay</span>') +
     ' <span style="float:right;color:var(--ui-text-3,#98a2b3)">›</span></button>' +
     ((kq.tai_khoan_chon || []).length ? '' : '<div style="font-size:13px;color:#92400e;margin-top:4px">Chưa có tài khoản nào mang chức vụ VGB - Phòng Nhân sự. Quản trị hệ thống tạo tài khoản và gán chức vụ trong Quản lý người dùng.</div>') +
+    /* v787 (kế hoạch #731 phần 5): giữ tài khoản Phòng Nhân sự để xem, công tắc quyết ai làm bước duyệt. */
+    '<div style="display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;min-height:44px">' +
+    '<div><div style="font-size:15px;font-weight:700">Phòng Nhân sự duyệt trên app</div><div style="font-size:13px;color:var(--ui-text-2,#475467)">Tắt: tài khoản Phòng Nhân sự chỉ xem; Kế toán hoặc giám đốc duyệt hồ sơ, ghi nhận onboard và thử việc. Bật: các bước này chuyển cho tài khoản Phòng Nhân sự.</div></div>' +
+    tdCongTac('data-nscdpns="1" aria-label="Phòng Nhân sự duyệt trên app"', s.pns_thao_tac) + '</div>' +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div>' +
     nhan('Lương thử việc (%)') + '<input class="nt" id="nscd_tl" style="height:46px" inputmode="decimal" value="' + h(s.ty_le_thu_viec) + '" placeholder="Để trống: ' + h(md.ty_le_thu_viec) + '">' + '</div><div>' +
     nhan('Thử việc (tháng)') + '<input class="nt" id="nscd_th" style="height:46px" inputmode="numeric" value="' + h(s.thang_thu_viec) + '" placeholder="Để trống: ' + h(md.thang_thu_viec) + '">' + '</div></div>' +
@@ -467,7 +472,7 @@ function nsCdVe(kq) {
   };
   var veLaiCd = function () {
     nsCdVe(Object.assign({}, kq, { tai_khoan_phong_nhan_su: s.tai_khoan_phong_nhan_su, email_phong_nhan_su: String(s.email_phong_nhan_su).split(/\n+/).filter(Boolean),
-      tho: Object.assign({}, t, { dong_gui_ke_toan: s.dong_gui_ke_toan, ty_le_thu_viec: s.ty_le_thu_viec === '' ? null : s.ty_le_thu_viec,
+      tho: Object.assign({}, t, { pns_thao_tac: s.pns_thao_tac, dong_gui_ke_toan: s.dong_gui_ke_toan, ty_le_thu_viec: s.ty_le_thu_viec === '' ? null : s.ty_le_thu_viec,
         thang_thu_viec: s.thang_thu_viec === '' ? null : s.thang_thu_viec, tieu_de_email: s.tieu_de_email, loi_mo_dau: s.loi_mo_dau }) }));
   };
   var cdBam = async function (e) {
@@ -486,16 +491,17 @@ function nsCdVe(kq) {
       sheet('Tài khoản Phòng Nhân sự', ds, s.tai_khoan_phong_nhan_su, function (it) {
         s.tai_khoan_phong_nhan_su = it.value;
         nsCdVe(Object.assign({}, kq, { tai_khoan_phong_nhan_su: it.value, email_phong_nhan_su: String(s.email_phong_nhan_su).split(/\n+/).filter(Boolean),
-          tho: Object.assign({}, t, { dong_gui_ke_toan: s.dong_gui_ke_toan, ty_le_thu_viec: s.ty_le_thu_viec === '' ? null : s.ty_le_thu_viec,
+          tho: Object.assign({}, t, { pns_thao_tac: s.pns_thao_tac, dong_gui_ke_toan: s.dong_gui_ke_toan, ty_le_thu_viec: s.ty_le_thu_viec === '' ? null : s.ty_le_thu_viec,
             thang_thu_viec: s.thang_thu_viec === '' ? null : s.thang_thu_viec, tieu_de_email: s.tieu_de_email, loi_mo_dau: s.loi_mo_dau }) }));
       }, ds.length > 8);
       return;
     }
+    if (e.target.closest('[data-nscdpns]')) { s.pns_thao_tac = s.pns_thao_tac ? 0 : 1; var cp = e.target.closest('[data-nscdpns]'); cp.outerHTML = tdCongTac('data-nscdpns="1" aria-label="Phòng Nhân sự duyệt trên app"', s.pns_thao_tac); return; }
     if (e.target.closest('[data-nscddong]')) { s.dong_gui_ke_toan = s.dong_gui_ke_toan ? 0 : 1; var c = e.target.closest('[data-nscddong]'); c.outerHTML = tdCongTac('data-nscddong="1" aria-label="Đồng gửi email Kế toán"', s.dong_gui_ke_toan); return; }
     if (!e.target.closest('[data-nscdluu]')) return;
     var g = function (id) { return (k.querySelector('#' + id) || {}).value || ''; };
     var du = {
-      email_phong_nhan_su: g('nscd_email'), dong_gui_ke_toan: s.dong_gui_ke_toan, tai_khoan_phong_nhan_su: s.tai_khoan_phong_nhan_su,
+      email_phong_nhan_su: g('nscd_email'), dong_gui_ke_toan: s.dong_gui_ke_toan, tai_khoan_phong_nhan_su: s.tai_khoan_phong_nhan_su, pns_thao_tac: s.pns_thao_tac,
       ty_le_thu_viec: g('nscd_tl').trim() === '' ? null : g('nscd_tl').trim().replace(',', '.'),
       thang_thu_viec: g('nscd_th').trim() === '' ? null : g('nscd_th').trim(),
       tieu_de_email: g('nscd_td'), loi_mo_dau: g('nscd_md')

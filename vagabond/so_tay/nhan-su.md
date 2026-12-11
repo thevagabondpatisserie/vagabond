@@ -256,7 +256,7 @@ Email 11 mục điền sẵn từ hồ sơ ứng viên.
 2. Chọn chip nơi làm, hình thức, phân loại; [[Theo tháng]] ghi lương tháng, [[Theo giờ]] ghi lương giờ. Ghi trưởng bộ phận, ngày bắt đầu; bấm [[Đề xuất onboard]].
 3. Kế toán hoặc giám đốc mở Việc cần làm, bấm [[Duyệt]] hoặc [[Trả lại]] kèm lý do.
 4. Duyệt xong, xem trước email, bấm [[Gửi Phòng Nhân sự]] (hoặc [[Chép để dán Zalo]]).
-5. Phòng Nhân sự bấm [[Duyệt onboard]], ứng viên tự sang Đã nhận việc. Chưa có tài khoản Phòng Nhân sự thì Kế toán hoặc giám đốc bấm [[Ghi nhận Nhân sự đã duyệt]].
+5. Phòng Nhân sự bấm [[Duyệt onboard]], ứng viên tự sang Đã nhận việc. Phòng Nhân sự không duyệt trên app thì Kế toán hoặc giám đốc bấm [[Ghi nhận Nhân sự đã duyệt]].
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -271,7 +271,7 @@ Email 11 mục điền sẵn từ hồ sơ ứng viên.
 - Email đi từ hộp thư gửi mặc định, thư trả lời về đó.
 
 ## Cài đặt nhân sự: email Phòng Nhân sự và thử việc mặc định
-Từ khoá: cài đặt nhân sự, email Phòng Nhân sự, Adecco, tài khoản Phòng Nhân sự, lương thử việc mặc định, thời gian thử việc
+Từ khoá: cài đặt nhân sự, email Phòng Nhân sự, Adecco, tài khoản Phòng Nhân sự, Phòng Nhân sự duyệt trên app, tài khoản chỉ xem, lương thử việc mặc định, thời gian thử việc
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -282,7 +282,7 @@ Một chỗ đặt nơi nhận email onboard và số mặc định của phiế
 **Các bước**
 1. Mở Nhân sự, bấm ô Cài đặt nhân sự.
 2. Ghi email Phòng Nhân sự, mỗi dòng một địa chỉ. Bật hoặc tắt Đồng gửi email Kế toán.
-3. Có tài khoản Phòng Nhân sự thì bấm ô Tài khoản Phòng Nhân sự và chọn trong danh sách.
+3. Có tài khoản Phòng Nhân sự thì bấm ô Tài khoản Phòng Nhân sự và chọn trong danh sách. Công tắc Phòng Nhân sự duyệt trên app để tắt (mặc định) thì tài khoản đó chỉ xem, Kế toán hoặc giám đốc duyệt hồ sơ, ghi nhận onboard và thử việc.
 4. Lương thử việc và thời gian thử việc: để trống là dùng mặc định 85% và 2 tháng; ghi 0 tháng là không thử việc.
 5. Bấm [[Lưu cài đặt]].
 
@@ -359,7 +359,7 @@ Phòng Nhân sự duyệt onboard thì hệ thống tạo tài khoản app và g
 3. Bấm từng phần, điền rồi bấm [[Lưu phần này]]. Lưu dở được.
 4. Căn cước: chụp mặt trước, mặt sau. Hệ thống tự nén và đặt tên theo họ tên.
 5. Xem thẻ Máy kiểm hồ sơ, sửa hết chấm đỏ.
-6. Đủ phần bắt buộc và không còn dòng đỏ thì nút [[Gửi duyệt]] sáng lên, bấm để gửi người duyệt (Kế toán hoặc giám đốc; có tài khoản Phòng Nhân sự thì Phòng Nhân sự).
+6. Đủ phần bắt buộc và không còn dòng đỏ thì nút [[Gửi duyệt]] sáng lên, bấm để gửi người duyệt (Kế toán hoặc giám đốc).
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -388,6 +388,7 @@ Máy tự kiểm mỗi lần lưu phần hoặc tải ảnh. Chấm đỏ chặn
 | Số căn cước cho năm sinh hoặc giới tính khác ô đã điền | Đỏ | Kiểm lại số căn cước, ngày sinh, giới tính |
 | Số căn cước trùng hồ sơ khác | Đỏ | Kiểm lại số; đúng số thì báo Kế toán |
 | Ngày cấp trước ngày sinh | Đỏ | Sửa ngày cấp |
+| Trùng hồ sơ cũ của người đã nghỉ | Vàng | Người duyệt mở hồ sơ cũ đối chiếu, đúng người thì duyệt |
 | Ảnh căn cước nhỏ, tối, loá hoặc mờ | Vàng | Chụp lại nơi đủ sáng, chờ máy lấy nét |
 | Tên chủ tài khoản khác họ tên | Vàng | Kiểm lại tài khoản nhận lương |
 | Mã tỉnh lạ, ngày cấp trước 14 tuổi | Vàng | Kiểm lại số, ngày cấp |
@@ -401,7 +402,7 @@ Từ khoá: duyệt hồ sơ, trả lại hồ sơ, Kế toán duyệt hồ sơ,
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Kế toán hoặc giám đốc (một người là đủ); có tài khoản Phòng Nhân sự trong Cài đặt nhân sự thì Phòng Nhân sự | Việc cần làm, Hồ sơ nhân sự chờ duyệt | [[Duyệt hồ sơ]] [[Trả lại]] |
+| Kế toán hoặc giám đốc (một người là đủ); bật Phòng Nhân sự duyệt trên app trong Cài đặt nhân sự thì Phòng Nhân sự | Việc cần làm, Hồ sơ nhân sự chờ duyệt | [[Duyệt hồ sơ]] [[Trả lại]] |
 
 **Các bước**
 1. Mở Việc cần làm, bấm dòng Hồ sơ nhân sự chờ duyệt.
@@ -447,7 +448,7 @@ Trước ngày hết thử việc 7 ngày (đổi ở Cài đặt nhân sự), p
 3. Chọn Đạt (ngày hợp đồng, lương, thời hạn) hoặc Không đạt (ngày làm cuối), bấm [[Gửi duyệt]].
 4. Kế toán hoặc giám đốc bấm [[Duyệt]] hoặc [[Trả lại]] kèm lý do.
 5. Xem trước email, bấm [[Gửi Phòng Nhân sự]].
-6. Phòng Nhân sự bấm [[Đã ký hợp đồng]]. Chưa có tài khoản Phòng Nhân sự thì Kế toán, giám đốc bấm [[Ghi nhận đã ký hợp đồng]].
+6. Phòng Nhân sự bấm [[Đã ký hợp đồng]]. Phòng Nhân sự không duyệt trên app thì Kế toán, giám đốc bấm [[Ghi nhận đã ký hợp đồng]].
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -521,7 +522,7 @@ Từ khoá: thử việc iPOS, ghi nhận chính thức, hết thử việc, ng�
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Phòng Nhân sự (chưa có tài khoản Phòng Nhân sự thì Kế toán, giám đốc) | Nhân sự, Nhân viên, chip Thử việc | [[Ghi nhận đã chính thức]], [[Ghi nhận đã nghỉ việc]] |
+| Phòng Nhân sự (không duyệt trên app thì Kế toán, giám đốc) | Nhân sự, Nhân viên, chip Thử việc | [[Ghi nhận đã chính thức]], [[Ghi nhận đã nghỉ việc]] |
 
 **Các bước**
 1. Việc cần làm có dòng Theo dõi thử việc trên iPOS cho từng người. Phòng Nhân sự theo dõi tới hết kỳ trên iPOS theo điều kiện cũ.

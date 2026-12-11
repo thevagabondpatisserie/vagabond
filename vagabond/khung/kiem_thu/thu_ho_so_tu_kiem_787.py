@@ -130,3 +130,18 @@ def _theo_phan():
 	dung("ảnh nhỏ thuộc phần Căn cước", any("mặt sau" in x for x in cua("cccd")))
 	la("phần Thông tin thêm không có câu", cua("them"), [])
 	la("cờ lỗi khớp danh sách lỗi", [m["chu"] for m in kq["muc"] if m["loi"]], kq["loi"])
+
+
+@ca("v787 nghiệm thu #737: nhận lại người đã nghỉ (hồ sơ cũ, Nhân viên Left) chỉ lưu ý; trùng người đang làm, đang chờ vẫn chặn")
+def _nhan_lai():
+	la("chia trùng", tk.chia_trung([{"name": "HS-3", "nv_trang_thai": "Left"}, {"name": "HS-1", "nv_trang_thai": "Left"},
+		{"name": "HS-2", "nv_trang_thai": "Active"}, {"name": "HS-4", "nv_trang_thai": ""}, {"name": "HS-5", "nv_trang_thai": "Inactive"}]),
+		(3, ["HS-1", "HS-3"]))
+	la("rỗng", tk.chia_trung([]), (0, []))
+	hs = {"so_cccd": "079301000412", "ngay_sinh": "2001-03-14", "gioi_tinh": "Nữ", "ngay_cap": "2022-05-12"}
+	kq = tk.tong_hop(hs, "Phan Gia Huy", 0, ["HS-1"])
+	la("người đã nghỉ: không lỗi, gửi được", (kq["loi"], tk.chan_gui(kq)), ([], ""))
+	dung("người đã nghỉ: lưu ý nêu mã hồ sơ cũ để đối chiếu", any("HS-1" in x for x in kq["canh_bao"]))
+	kq = tk.tong_hop(hs, "Phan Gia Huy", 1, ["HS-1"])
+	dung("còn trùng người đang làm thì vẫn chặn", bool(tk.chan_gui(kq)))
+	la("đối chứng không trùng: không lỗi, không lưu ý trùng", (tk.tong_hop(hs, "Phan Gia Huy", 0, [])["loi"], [x for x in tk.tong_hop(hs, "Phan Gia Huy", 0, [])["canh_bao"] if "trùng" in x]), ([], []))

@@ -235,6 +235,14 @@ async function mo(vai, kq) { XEM = kq; LUU_TRA = null; var m = dungMoi(vai); awa
     bam(q(m.khung, '[data-nscdluu]')); await tick(); await tick();
     var du = JSON.parse(goiTen(m, 'cai_dat_luu')[0].ts.du_lieu);
     bang('ô trống là null, 0 là "0", tài khoản đã chọn', [du.ty_le_thu_viec, du.thang_thu_viec, du.tai_khoan_phong_nhan_su], [null, '0', 'pns@example.com']);
+    // v787 (kế hoạch #731 phần 5): công tắc Phòng Nhân sự duyệt trên app, mặc định tắt; bật thì gửi 1,
+    // chọn lại tài khoản không làm mất công tắc vừa bật.
+    bang('mặc định tắt', du.pns_thao_tac, 0);
+    bam(q(m.khung, '[data-nscdpns]')); await tick();
+    bam(q(m.khung, '[data-nscdtk]')); await tick();
+    bam(q(sheet(m), '[data-i="1"]')); await tick(); await tick();
+    bam(q(m.khung, '[data-nscdluu]')); await tick(); await tick();
+    bang('bật rồi chọn lại tài khoản vẫn gửi 1', JSON.parse(goiTen(m, 'cai_dat_luu')[1].ts.du_lieu).pns_thao_tac, 1);
     var n = dungMoi(['Stock User']);
     await n.g.scrNsCaiDat(); await tick();
     dung('người không có quyền thấy khoá', chu(n.khung).indexOf('chỉ mở cho Kế toán và giám đốc') >= 0);

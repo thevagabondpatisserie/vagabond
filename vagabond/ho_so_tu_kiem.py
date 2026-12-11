@@ -153,11 +153,13 @@ def kiem_anh(khe, do):
 	return cb
 
 
-def tong_hop(hs, ho_ten, trung=None):
+def tong_hop(hs, ho_ten, trung=None, trung_cu=None):
 	"""THUẦN: kết quả máy kiểm cho màn hồ sơ, màn duyệt và nút Gửi duyệt.
 
 	hs: dict hồ sơ (ngay_sinh, gioi_tinh, so_cccd, ngay_cap, chu_tai_khoan, tep{khe: {kiem}}).
-	trung: số hồ sơ khác cùng số căn cước (máy chủ đếm).
+	trung: số hồ sơ khác cùng số căn cước còn hiệu lực (máy chủ đếm, xem chia_trung).
+	trung_cu: mã hồ sơ cũ cùng số của người đã nghỉ việc (nhận lại người cũ): chỉ lưu ý để người
+	duyệt đối chiếu, không chặn gửi (nghiệm thu #737).
 	Trả {"tt": "dat"|"can_sua"|"luu_y"|"chua_du", "loi": [...], "canh_bao": [...], "muc": [...]}.
 	"muc" là cùng các câu đó kèm phần hồ sơ liên quan ({"phan": [...], "loi": 0|1, "chu"}), để màn
 	từng phần báo ngay lúc lưu (Codex #737).
@@ -175,6 +177,8 @@ def tong_hop(hs, ho_ten, trung=None):
 	them(("cccd", "co_ban"), c1, False)
 	if trung:
 		them(("cccd",), ["Số căn cước này đã có ở %d hồ sơ khác. Xem lại số; đúng là của mình thì báo Kế toán." % int(trung)], True)
+	if trung_cu:
+		them(("cccd",), ["Số căn cước trùng hồ sơ cũ của người đã nghỉ việc (%s). Người duyệt mở hồ sơ cũ đối chiếu đúng là người được nhận lại." % ", ".join(list(trung_cu)[:3])], False)
 	l2, c2 = kiem_ngay_cap(hs.get("ngay_cap"), hs.get("ngay_sinh"))
 	them(("cccd", "co_ban"), l2, True)
 	them(("cccd", "co_ban"), c2, False)
@@ -196,6 +200,21 @@ def tong_hop(hs, ho_ten, trung=None):
 	else:
 		tt = "chua_du"
 	return {"tt": tt, "loi": loi, "canh_bao": cb, "muc": muc}
+
+
+def chia_trung(ds):
+	"""THUẦN: chia các hồ sơ khác cùng số căn cước thành (số còn hiệu lực, mã hồ sơ cũ đã nghỉ).
+
+	ds: [{"name", "nv_trang_thai"}] với nv_trang_thai là Status của hồ sơ Nhân viên gắn với hồ sơ
+	đó (rỗng nếu chưa có). Chỉ hồ sơ đã có Nhân viên ở trạng thái Left (đã nghỉ việc) mới là "cũ";
+	hồ sơ đang chờ, đang làm, tạm ngưng vẫn là trùng thật và chặn gửi (nghiệm thu #737)."""
+	con, cu = 0, []
+	for d in ds or ():
+		if (d.get("nv_trang_thai") or "") == "Left":
+			cu.append(d.get("name") or "")
+		else:
+			con += 1
+	return con, sorted(x for x in cu if x)
 
 
 def chan_gui(kq):

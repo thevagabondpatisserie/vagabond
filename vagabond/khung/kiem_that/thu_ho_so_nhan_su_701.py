@@ -250,6 +250,23 @@ def _chuoi():
 		la("đánh dấu đã xoá", (frappe.db.get_value(hs.DT, ma, "da_xoa_giay_to"), frappe.db.get_value(hs.DT, ma, "tep")), (1, "{}"))
 		la("chạy lại không xoá lần hai", hs.xoa_giay_to_nghi_viec(chi_ma=[ma]), [])
 
+		# Nghiệm thu #737: nhận lại người đã nghỉ. Hồ sơ mới cùng số căn cước với hồ sơ cũ (Nhân viên
+		# Left, đã xoá giấy tờ) chỉ có lưu ý nêu mã hồ sơ cũ, không chặn gửi; người cũ còn đang làm
+		# thì chặn. Hồ sơ mới là dữ liệu giả của ca, gắn khoá riêng của ca.
+		moi = frappe.new_doc(hs.DT)
+		moi.update({"ho_ten": "Kiểm Thử Nhận Lại %s" % tag, "email": "nhan-lai-%s@example.com" % tag, "so_cccd": "079301000412",
+			"ngay_sinh": "2001-03-14", "gioi_tinh": "Nữ", "trang_thai": hs.CHUA_GUI, "ban_luu": 0})
+		moi.flags.vgb_ho_so = True
+		moi.insert(ignore_permissions=True)
+		nen._DA_TAO.append((hs.DT, moi.name))
+		kq = hs._tu_kiem(frappe.get_doc(hs.DT, moi.name))
+		la("người cũ đã nghỉ: không lỗi trùng", [x for x in kq["loi"] if "hồ sơ khác" in x], [])
+		dung("người cũ đã nghỉ: lưu ý nêu mã hồ sơ cũ", any(ma in x for x in kq["canh_bao"]))
+		frappe.db.set_value("Employee", nv, "status", "Active", update_modified=False)
+		kq = hs._tu_kiem(frappe.get_doc(hs.DT, moi.name))
+		dung("người cũ còn đang làm: chặn gửi", bool(hs.tk.chan_gui(kq)))
+		frappe.db.set_value("Employee", nv, "status", "Left", update_modified=False)
+
 		# Đường ghi Desk không qua app bị chặn.
 		d = frappe.get_doc(hs.DT, ma)
 		d.so_tai_khoan = "1"

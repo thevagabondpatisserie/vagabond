@@ -705,7 +705,7 @@ def _cd():
 
 def _co_tk_pns():
 	from vagabond import onboard
-	return bool(onboard._cai_dat()["tai_khoan_phong_nhan_su"])
+	return onboard.pns_lam_tren_app()
 
 
 def _co_tuyen_dung():
@@ -714,16 +714,22 @@ def _co_tuyen_dung():
 
 
 def _so_trung(doc):
-	"""Số hồ sơ khác cùng số căn cước (chỉ số 12 chữ số; số rỗng không tính)."""
+	"""Các hồ sơ khác cùng số căn cước, chia (còn hiệu lực, mã hồ sơ cũ của người đã nghỉ)
+	theo ho_so_tu_kiem.chia_trung (chỉ số 12 chữ số; số rỗng không tính). Đọc đủ, không giới hạn."""
 	so = str(doc.get("so_cccd") or "").strip()
 	if len(so) != 12:
-		return 0
-	return int(frappe.db.count(DT, {"so_cccd": so, "name": ["!=", doc.name]}) or 0)
+		return 0, []
+	ds = frappe.get_all(DT, filters={"so_cccd": so, "name": ["!=", doc.name]}, fields=["name", "nhan_vien"], limit_page_length=0)
+	nv = [d.nhan_vien for d in ds if d.nhan_vien]
+	tt = {e.name: e.status for e in frappe.get_all("Employee", filters={"name": ["in", nv]}, fields=["name", "status"],
+		limit_page_length=0)} if nv else {}
+	return tk.chia_trung([{"name": d.name, "nv_trang_thai": tt.get(d.nhan_vien) or ""} for d in ds])
 
 
 def _tu_kiem(doc):
 	"""v787: máy kiểm hồ sơ (ho_so_tu_kiem.tong_hop) từ các ô đang lưu."""
-	return tk.tong_hop(_hs(doc), doc.ho_ten, _so_trung(doc))
+	con, cu = _so_trung(doc)
+	return tk.tong_hop(_hs(doc), doc.ho_ten, con, cu)
 
 
 def _do_anh(du):

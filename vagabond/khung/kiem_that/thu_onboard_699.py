@@ -182,7 +182,22 @@ def _quyen():
 		"roles": [{"role": ob.VAI_PNS}]})
 	u.insert(ignore_permissions=True)
 	nen._DA_TAO.append(("User", u.name))
-	ob.cai_dat_luu(json.dumps({"email_phong_nhan_su": "nhansu-thu@example.com", "tai_khoan_phong_nhan_su": tk}))
+	# v787 (kế hoạch #731 phần 5): giữ tài khoản Phòng Nhân sự nhưng công tắc duyệt trên app TẮT
+	# (mặc định): việc chờ về Kế toán, Phòng Nhân sự chỉ xem; phiếu giữ nguyên bước và nhật ký.
+	ob.cai_dat_luu(json.dumps({"email_phong_nhan_su": "nhansu-thu@example.com", "tai_khoan_phong_nhan_su": tk, "pns_thao_tac": 0}))
+	la("tài khoản vẫn lưu, công tắc tắt", (ob._cai_dat()["tai_khoan_phong_nhan_su"], ob.pns_lam_tren_app()), (tk, False))
+	nk_truoc = frappe.db.get_value(ob.DT, r["ma"], ["trang_thai", "nhat_ky"])
+	with um.patch.object(ob, "_vai", lambda: {ob.VAI_PNS}), um.patch.object(ob, "_co_tuyen_dung", lambda: False):
+		dung("tắt: Phòng Nhân sự không có việc chờ", not any(v["ma"] == r["ma"] for v in ob.viec({ob.VAI_PNS}, chi_ma=[r["ma"]])))
+		try:
+			ob.pns_duyet(r["ma"], r["ban_luu"])
+			dung("tắt: Phòng Nhân sự không bấm được", False)
+		except frappe.ValidationError:
+			pass
+	with um.patch.object(ob, "_vai", lambda: {"Accounts Manager"}), um.patch.object(ob, "_co_tuyen_dung", lambda: False):
+		dung("tắt: Kế toán thấy việc ghi nhận", any(v["ma"] == r["ma"] and v["tt"] == "cho_pns" for v in ob.viec({"Accounts Manager"}, chi_ma=[r["ma"]])))
+	la("đổi cài đặt không đổi bước, nhật ký của phiếu", frappe.db.get_value(ob.DT, r["ma"], ["trang_thai", "nhat_ky"]), nk_truoc)
+	ob.cai_dat_luu(json.dumps({"email_phong_nhan_su": "nhansu-thu@example.com", "tai_khoan_phong_nhan_su": tk, "pns_thao_tac": 1}))
 	with um.patch.object(ob, "_vai", lambda: {"Accounts Manager"}), um.patch.object(ob, "_co_tuyen_dung", lambda: False):
 		try:
 			ob.pns_duyet(r["ma"], r["ban_luu"])
@@ -200,6 +215,7 @@ def _quyen():
 		dung("tài khoản không mang vai Phòng Nhân sự phải bị chặn", False)
 	except frappe.ValidationError:
 		pass
+	ob.cai_dat_luu(json.dumps({"tai_khoan_phong_nhan_su": None, "pns_thao_tac": 0}))
 
 
 @ca("v728 onboard trên ERPNext thật: theo giờ lưu lương giờ và bỏ trống lương tháng; nơi làm ngoài danh sách bị chặn ở cửa lưu; Thực tập ở ô hình thức cũ thành phân loại")

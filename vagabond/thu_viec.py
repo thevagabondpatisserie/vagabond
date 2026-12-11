@@ -477,8 +477,8 @@ def _cd():
 
 
 def _co_tk_pns():
-	from vagabond.onboard import _cai_dat
-	return bool(_cai_dat()["tai_khoan_phong_nhan_su"])
+	from vagabond.onboard import pns_lam_tren_app
+	return pns_lam_tren_app()
 
 
 def _bay_gio():

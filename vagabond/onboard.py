@@ -120,6 +120,13 @@ def lay_cai_dat(tho):
 		ra[k] = md if v is None else v
 	ra["email_phong_nhan_su"] = tach_email(tho.get("email_phong_nhan_su"))[0]
 	ra["tai_khoan_phong_nhan_su"] = str(tho.get("tai_khoan_phong_nhan_su") or "").strip()
+	# v787 (anh Việt chốt 11/12/2026, kế hoạch #731 phần 5): Phòng Nhân sự bên ngoài chỉ nhận dữ
+	# liệu. Giữ tài khoản để xem, công tắc "Phòng Nhân sự duyệt trên app" mặc định TẮT: tắt thì Kế
+	# toán hoặc giám đốc làm các bước duyệt, ghi nhận (onboard, hồ sơ, thử việc). Ô chưa lưu (None)
+	# là tắt. pns_duyet là NGUỒN DUY NHẤT cho "ai làm bước của Phòng Nhân sự" ở mọi mô đun.
+	v = tho.get("pns_thao_tac")
+	ra["pns_thao_tac"] = 0 if v is None or str(v).strip() in ("", "0", "False", "false") else 1
+	ra["pns_duyet"] = bool(ra["tai_khoan_phong_nhan_su"]) and bool(ra["pns_thao_tac"])
 	return ra
 
 
@@ -195,6 +202,10 @@ def kiem_cai_dat(du_lieu):
 		v = str(d.get(k) or "").strip()[:500]
 		ra[k] = v or None
 	ra["tai_khoan_phong_nhan_su"] = str(d.get("tai_khoan_phong_nhan_su") or "").strip() or None
+	# v787: công tắc chỉ ghi khi màn gửi lên (lưu nhóm khác không đổi); bật là 1, tắt là 0.
+	if "pns_thao_tac" in d:
+		v = d.get("pns_thao_tac")
+		ra["pns_thao_tac"] = 1 if v is not None and str(v).strip() not in ("", "0", "False", "false") else 0
 	return "", ra
 
 
@@ -520,6 +531,13 @@ def _cai_dat():
 	return lay_cai_dat(_cai_dat_tho())
 
 
+def pns_lam_tren_app():
+	"""v787: Phòng Nhân sự có tài khoản VÀ đang bật thao tác trên app thì làm các bước của mình;
+	không thì Kế toán hoặc giám đốc làm thay. Mọi mô đun nhân sự đọc ở đây (ca thu_ho_so_nhan_su_701
+	chốt không còn chỗ tự đọc ô tài khoản để quyết người duyệt)."""
+	return _cai_dat()["pns_duyet"]
+
+
 def _bay_gio():
 	return frappe.utils.now_datetime()
 
@@ -610,7 +628,7 @@ def _cho_man(doc=None, ung_vien=None):
 	vai = _vai()
 	cd = _cai_dat()
 	co_td = _co_tuyen_dung()
-	co_tk = bool(cd["tai_khoan_phong_nhan_su"])
+	co_tk = cd["pns_duyet"]
 	tt = doc.trang_thai if doc else ""
 	p = {k: (doc.get(k) if doc else None) for k in O_KHOA + ("ten_bo_phan", "het_thu_viec")} if doc else _dien_san(ung_vien)
 	p.update(nang_phan_loai(p))
@@ -710,7 +728,7 @@ def luu(ung_vien=None, du_lieu=None, ban_luu=None, de_xuat=0):
 		return ra
 	if not doc and uv.get("trang_thai") not in UV_DUOC_DE_XUAT:
 		frappe.throw("Chỉ đề xuất onboard cho ứng viên ở bước Đề nghị nhận việc hoặc Đã nhận việc.")
-	loi, moi_tt = kiem_viec(tt, "de_xuat" if de_xuat else "luu", _vai(), _co_tuyen_dung(), bool(_cai_dat()["tai_khoan_phong_nhan_su"]))
+	loi, moi_tt = kiem_viec(tt, "de_xuat" if de_xuat else "luu", _vai(), _co_tuyen_dung(), pns_lam_tren_app())
 	if loi:
 		frappe.throw(loi)
 	loi, gt = chuan_phieu(du_lieu, _cai_dat_tho(), de_xuat=de_xuat)
@@ -765,7 +783,7 @@ def _chuyen(ma, ban_luu, viec):
 		ra["xung_dot"] = 1
 		return doc, None, ra
 	cd = _cai_dat()
-	loi, moi = kiem_viec(doc.trang_thai, viec, _vai(), _co_tuyen_dung(), bool(cd["tai_khoan_phong_nhan_su"]))
+	loi, moi = kiem_viec(doc.trang_thai, viec, _vai(), _co_tuyen_dung(), cd["pns_duyet"])
 	if loi:
 		# Người duyệt thứ hai bấm sau người đầu: trả lại màn mới, không báo lỗi đỏ.
 		if da_xu_ly_truoc(viec, doc.trang_thai):
@@ -863,7 +881,7 @@ def pns_duyet(ma=None, ban_luu=None):
 	doc, moi, ra = _chuyen(ma, ban_luu, "pns_duyet")
 	if ra:
 		return ra
-	thay = not _cai_dat()["tai_khoan_phong_nhan_su"]
+	thay = not pns_lam_tren_app()
 	doc.trang_thai = moi
 	doc.nguoi_pns = frappe.session.user
 	doc.luc_pns = _bay_gio()
@@ -882,7 +900,7 @@ def pns_tra_lai(ma=None, ly_do=None, ban_luu=None):
 	doc, moi, ra = _chuyen(ma, ban_luu, "pns_tra_lai")
 	if ra:
 		return ra
-	thay = not _cai_dat()["tai_khoan_phong_nhan_su"]
+	thay = not pns_lam_tren_app()
 	doc.trang_thai = moi
 	doc.ly_do_tra_lai = ly_do[:500]
 	doc.tra_lai_boi = "Phòng Nhân sự"
@@ -920,7 +938,7 @@ def viec(vai, chi_ma=None):
 	chi_ma: ca bench truyền đúng các phiếu của ca để không đọc phiếu thật."""
 	from vagabond import viec_tu_dong as vtd
 	vai = set(vai or ())
-	co_tk = bool(_cai_dat()["tai_khoan_phong_nhan_su"])
+	co_tk = pns_lam_tren_app()
 	muon = []
 	if la_nguoi_duyet(vai):
 		muon += [(CHO_DUYET, "Đề xuất onboard chờ duyệt", "cho_duyet"), (DA_DUYET, "Onboard đã duyệt, chờ gửi Phòng Nhân sự", "cho_gui")]
@@ -982,7 +1000,7 @@ def cai_dat_xem():
 	cd = lay_cai_dat(tho)
 	tk = cd["tai_khoan_phong_nhan_su"]
 	from vagabond import ho_so_nhan_su, thu_viec
-	return {"tho": {k: tho.get(k) for k in list(MAC_DINH) + ["tai_khoan_phong_nhan_su"]},
+	return {"tho": {k: tho.get(k) for k in list(MAC_DINH) + ["tai_khoan_phong_nhan_su", "pns_thao_tac"]},
 		"dung": {k: cd[k] for k in MAC_DINH}, "mac_dinh": MAC_DINH,
 		"email_phong_nhan_su": cd["email_phong_nhan_su"], "tai_khoan_phong_nhan_su": tk,
 		"ten_tai_khoan": _ten(tk) if tk else "", "tai_khoan_chon": _tk_pns(),
