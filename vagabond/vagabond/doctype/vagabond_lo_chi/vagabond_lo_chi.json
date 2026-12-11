@@ -1,0 +1,246 @@
+{
+ "actions": [],
+ "autoname": "field:ma",
+ "creation": "2026-12-10 23:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "ma",
+  "trang_thai",
+  "ban",
+  "dau_van_tay",
+  "cb1",
+  "tong",
+  "so_dong",
+  "nguoi_lap",
+  "sb1",
+  "dong",
+  "sb2",
+  "ke_toan_ban",
+  "ke_toan_boi",
+  "ke_toan_luc",
+  "gd_ban",
+  "gd_boi",
+  "gd_luc",
+  "cb2",
+  "xuat_ban",
+  "xuat_boi",
+  "xuat_luc",
+  "tep_xuat",
+  "ten_tep",
+  "ghi_chu"
+ ],
+ "fields": [
+  {
+   "fieldname": "ma",
+   "fieldtype": "Data",
+   "label": "Mã lô",
+   "unique": 1,
+   "reqd": 1,
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "options": "Nhap\nKe toan duyet\nDa xuat\nXong\nHuy",
+   "default": "Nhap",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "ban",
+   "fieldtype": "Int",
+   "label": "Bản",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "dau_van_tay",
+   "fieldtype": "Data",
+   "label": "Dấu dữ liệu chi",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "tong",
+   "fieldtype": "Currency",
+   "label": "Tổng tiền",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "so_dong",
+   "fieldtype": "Int",
+   "label": "Số lệnh",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi_lap",
+   "fieldtype": "Link",
+   "label": "Người lập",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb1",
+   "fieldtype": "Section Break",
+   "label": "Các khoản"
+  },
+  {
+   "fieldname": "dong",
+   "fieldtype": "Table",
+   "label": "Khoản chi",
+   "options": "Vagabond Lo Chi Dong",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb2",
+   "fieldtype": "Section Break",
+   "label": "Duyệt và xuất tệp"
+  },
+  {
+   "fieldname": "ke_toan_ban",
+   "fieldtype": "Int",
+   "label": "Kế toán duyệt bản",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ke_toan_boi",
+   "fieldtype": "Link",
+   "label": "Kế toán duyệt",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ke_toan_luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc kế toán duyệt",
+   "read_only": 1
+  },
+  {
+   "fieldname": "gd_ban",
+   "fieldtype": "Int",
+   "label": "Giám đốc duyệt bản",
+   "read_only": 1
+  },
+  {
+   "fieldname": "gd_boi",
+   "fieldtype": "Link",
+   "label": "Giám đốc duyệt",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "gd_luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc giám đốc duyệt",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "xuat_ban",
+   "fieldtype": "Int",
+   "label": "Đã xuất tệp bản",
+   "read_only": 1
+  },
+  {
+   "fieldname": "xuat_boi",
+   "fieldtype": "Link",
+   "label": "Người xuất tệp",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "xuat_luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc xuất tệp",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tep_xuat",
+   "fieldtype": "Link",
+   "label": "Tệp đã xuất",
+   "options": "File",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ten_tep",
+   "fieldtype": "Data",
+   "label": "Tên tệp",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ghi_chu",
+   "fieldtype": "Small Text",
+   "label": "Ghi chú"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-10 23:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Lo Chi",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "print": 1,
+   "report": 1,
+   "export": 1,
+   "delete": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "AP Kiểm soát (FIN)",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "AP Giám đốc",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

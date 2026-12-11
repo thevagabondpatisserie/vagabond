@@ -69,6 +69,12 @@
   "kho_hang_huy",
   "col_cd_5",
   "tk_hoan_tien",
+  "sec_lo_chi",
+  "lo_chi_lech_pt",
+  "lo_chi_lech_tran",
+  "col_lo_chi",
+  "lo_chi_tk_moi_ngay",
+  "lo_chi_nguong_xem",
   "sec_btp_1552",
   "tk_ton_btp_cap1",
   "col_cd_6",
@@ -646,6 +652,40 @@
    "fieldtype": "Link",
    "label": "Tài khoản ngân hàng chi hoàn tiền",
    "options": "Bank Account"
+  },
+  {
+   "fieldname": "sec_lo_chi",
+   "fieldtype": "Section Break",
+   "label": "Lô chi MB: ngưỡng máy kiểm",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "lo_chi_lech_pt",
+   "fieldtype": "Float",
+   "label": "Lệch phiếu nhập cho phép (%)",
+   "description": "Hoá đơn lệch phiếu nhập quá mức này (số lượng và tiền tính riêng) thì dòng lô thành Cần xem. Để trống là 2."
+  },
+  {
+   "fieldname": "lo_chi_lech_tran",
+   "fieldtype": "Currency",
+   "label": "Lệch tiền phiếu nhập tối đa (đ)",
+   "description": "Trần của mức lệch tiền, dù % cho phép lớn hơn. Để trống là 200.000."
+  },
+  {
+   "fieldname": "col_lo_chi",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "lo_chi_tk_moi_ngay",
+   "fieldtype": "Int",
+   "label": "Tài khoản nhận mới khai, sửa trong (ngày)",
+   "description": "Tài khoản của nhà cung cấp khai hay sửa trong số ngày này thì Cần xem, gọi xác nhận trước khi chuyển. Để trống là 30."
+  },
+  {
+   "fieldname": "lo_chi_nguong_xem",
+   "fieldtype": "Currency",
+   "label": "Khoản từ số tiền này luôn Cần xem (đ)",
+   "description": "Để trống là 100.000.000. Điền 0 là tắt luật này."
   },
   {
    "fieldname": "sec_btp_1552",
@@ -1789,7 +1829,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-10 23:20:00.000000",
+ "modified": "2026-12-11 07:30:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Settings",

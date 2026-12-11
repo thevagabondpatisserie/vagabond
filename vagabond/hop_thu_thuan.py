@@ -242,7 +242,7 @@ def trang_thai_dong(ht, bay_gio):
 	return TT_DA_TRA_LOI
 
 
-def dk_loc(tt, kenh, so_ngay, tim, nguoi, bay_gio_sql, giai_doan=""):
+def dk_loc(tt, kenh, so_ngay, tim, nguoi, bay_gio_sql, giai_doan="", loai=""):
 	"""Mệnh đề WHERE (chuỗi, tham số) cho danh sách hội thoại. THUẦN.
 
 	Mọi bộ lọc chạy trong SQL để số đếm và danh sách khớp nhau trên ĐỦ dữ
@@ -278,6 +278,14 @@ def dk_loc(tt, kenh, so_ngay, tim, nguoi, bay_gio_sql, giai_doan=""):
 			raise ValueError("giai đoạn lạ")
 		dk.append("h.giai_doan = %s")
 		ts.append(giai_doan)
+	if loai:
+		# v777 chip loại chat (goi_y_sales_thuan.LOAI_CHAT).
+		from vagabond.goi_y_sales_thuan import LOAI_CHAT
+
+		if loai not in LOAI_CHAT:
+			raise ValueError("loại chat lạ")
+		dk.append("h.loai_chat = %s")
+		ts.append(loai)
 	tim = str(tim or "").strip()
 	if tim:
 		so = re.sub(r"\D", "", tim)
@@ -1005,6 +1013,11 @@ def chuan_nhap(d, ma_mon_hop_le, sales_hop_le, cua_hang_hop_le=None):
 		"ai_dien": [k for k in O_AI if k in (d.get("ai_dien") if isinstance(d.get("ai_dien"), list) else [])],
 		# v754: lựa chọn Sales đã bấm (Giao tận nơi/Nhận tại quầy, người nhận) để Điền từ chat không đổi lại.
 		"sales_chon": [k for k in SALES_CHON if k in (d.get("sales_chon") if isinstance(d.get("sales_chon"), list) else [])],
+		# v777 tự điền sau tin khách: ô Sales đã sửa hay xoá (máy không điền lại), tin đã áp,
+		# các thay đổi "cũ -> mới" Sales đã bỏ qua.
+		"sales_sua": [k for k in O_AI if k in (d.get("sales_sua") if isinstance(d.get("sales_sua"), list) else [])],
+		"ai_tin": chu(d.get("ai_tin"), 140),
+		"ai_bo": [chu(x, 300) for x in (d.get("ai_bo") if isinstance(d.get("ai_bo"), list) else []) if chu(x, 300)][-30:],
 	}
 	if cua_hang_hop_le is not None and sach["cua_hang"] and sach["cua_hang"] not in cua_hang_hop_le:
 		loi.append("Cửa hàng đã chọn không còn nhận đơn. Chọn lại cửa hàng.")
@@ -1048,7 +1061,7 @@ def ket_qua_dang_ky_trang(j):
 
 # v743 (anh Việt 08/12/2026): bật kênh và khai khoá Meta làm ngay trên màn Trợ lý trả
 # lời khách, mục Kết nối kênh, thay cho trang Desk (anh không mở được Desk).
-O_KET_NOI_BAT = ("bat", "len_don_erp", "fb_nhan", "fb_gui", "ig_nhan", "ig_gui", "zl_nhan", "zl_gui", "wa_nhan", "wa_gui")
+O_KET_NOI_BAT = ("bat", "len_don_erp", "sua_don_pancake", "fb_nhan", "fb_gui", "ig_nhan", "ig_gui", "zl_nhan", "zl_gui", "wa_nhan", "wa_gui")
 O_KET_NOI_KHOA = ("meta_verify_token", "meta_app_secret")
 TEN_KHOA = {"meta_verify_token": "Verify token Messenger", "meta_app_secret": "App Secret của ứng dụng Meta"}
 
@@ -1187,6 +1200,9 @@ def ve_don(d, p, tien, ten_cua_hang=None):
 		"mon": mon, "phi_giao": tg["phi_khach"], "mien_phi": 1 if phi_goc > 0 and not tg["phi_khach"] else 0,
 		"giam": tg["giam"], "loi_chuc": str(p.get("loi_chuc") or ""),
 		"ghi_chu": str(p.get("ghi_chu") or ""), "thanh_toan": tt, "tien": tien,
+		# v780: nút Sửa đơn trên bảng xem lại; máy chủ kiểm lại mọi điều kiện khi mở và khi cập nhật.
+		"sua_duoc": 0 if (tien or {}).get("ma") == "da_huy" or p.get("don_web") else 1,
+		"so_lan_sua": len([x for x in p.get("sua") or [] if isinstance(x, dict)]),
 	}
 
 

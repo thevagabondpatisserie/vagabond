@@ -1,0 +1,113 @@
+{
+ "actions": [],
+ "creation": "2026-12-10 23:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 0,
+ "engine": "InnoDB",
+ "field_order": [
+  "ho_so",
+  "nha_cung_cap",
+  "ten_ncc",
+  "ten_nhan",
+  "stk_nhan",
+  "ngan_hang_nhan",
+  "so_tien",
+  "noi_dung",
+  "ket_qua",
+  "ly_do",
+  "chap_nhan_ban",
+  "chap_nhan_boi",
+  "chap_nhan_ly_do"
+ ],
+ "fields": [
+  {
+   "fieldname": "ho_so",
+   "fieldtype": "Link",
+   "label": "Hồ sơ thanh toán",
+   "options": "Vagabond Ho So TT",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "nha_cung_cap",
+   "fieldtype": "Link",
+   "label": "Nhà cung cấp",
+   "options": "Supplier"
+  },
+  {
+   "fieldname": "ten_ncc",
+   "fieldtype": "Data",
+   "label": "Tên nhà cung cấp",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "ten_nhan",
+   "fieldtype": "Data",
+   "label": "Tên thụ hưởng"
+  },
+  {
+   "fieldname": "stk_nhan",
+   "fieldtype": "Data",
+   "label": "Số tài khoản nhận"
+  },
+  {
+   "fieldname": "ngan_hang_nhan",
+   "fieldtype": "Data",
+   "label": "Ngân hàng nhận"
+  },
+  {
+   "fieldname": "so_tien",
+   "fieldtype": "Currency",
+   "label": "Số tiền",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "noi_dung",
+   "fieldtype": "Data",
+   "label": "Nội dung chuyển khoản",
+   "length": 200
+  },
+  {
+   "fieldname": "ket_qua",
+   "fieldtype": "Select",
+   "label": "Kết quả kiểm",
+   "options": "\nDat\nCan xem\nChua kiem\nBi chan",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "ly_do",
+   "fieldtype": "Long Text",
+   "label": "Lý do"
+  },
+  {
+   "fieldname": "chap_nhan_ban",
+   "fieldtype": "Int",
+   "label": "Chấp nhận ở bản"
+  },
+  {
+   "fieldname": "chap_nhan_boi",
+   "fieldtype": "Link",
+   "label": "Người chấp nhận",
+   "options": "User"
+  },
+  {
+   "fieldname": "chap_nhan_ly_do",
+   "fieldtype": "Small Text",
+   "label": "Lý do chấp nhận"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-10 23:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Lo Chi Dong",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
