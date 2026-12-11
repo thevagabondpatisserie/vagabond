@@ -66,7 +66,8 @@ def _():
 
 		g = hop_thu_goi_y.cho_hoi_thoai(frappe.db.get_value(hop_thu_khach.DT_HT, ht.name, "*", as_dict=True))
 		la("phần gợi ý của màn hội thoại", (g["bat"], g["loai"], g["tay"], g["loai_ai"], [v["ma"] for v in g["viec"]]),
-			(1, "Khiếu nại", 1, "Hỏi mua", ["gui_qr"]))
+			# v789 BL-12: hội thoại Khiếu nại không gợi ý việc bán (Gửi QR...).
+			(1, "Khiếu nại", 1, "Hỏi mua", []))
 		a = hop_thu_goi_y.ai_cho(ht.name)
 		la("tự điền trả theo tin mốc", (a["bat"], a["kq"]["tin"], a["kq"]["dien"]), (1, "TIN-MOI", {"ngay": "2026-12-24"}))
 

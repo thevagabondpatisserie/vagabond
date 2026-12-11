@@ -155,5 +155,28 @@ function dong(s, ma) { return s.querySelectorAll('.shi').filter(function (r) { r
   kq.khung_chat_ve_the = tw.querySelector('.hk-bbt').querySelectorAll('.hk-the').length === 2 && tw.innerHTML.indexOf('2 thẻ món') >= 0 &&
     tw.innerHTML.indexOf('https://vd.thu/a.jpg') >= 0;
   kq.the_loi_ve_nhu_tin = tw.querySelectorAll('.hk-bbt').length === 1 && tw.innerHTML.indexOf('[Thẻ món] lỗi') >= 0 && tw.innerHTML.indexOf('Chưa gửi được') >= 0;
+
+  /* 7 (v789 BL-04, kiểm thử Sales 11/12): Xem trước 2 món, Chọn lại thêm món thứ ba thì câu kèm máy soạn ghi 3 món;
+     câu Sales đã sửa thì Chọn lại không đè. Chạy đúng chuỗi bấm trên màn thật. */
+  ctx.htkVeSoan(el, 'HT-1', o);
+  doc.body.children = doc.body.children.filter(function (c) { return c.className !== 'sh'; });
+  el.querySelector('[data-v="mon"]').onclick(); s = sheetMo();
+  tra(cho.length - 1, MON); await nhanh();
+  s.querySelector('.hk-gm').onclick({ target: dong(s, 'Bánh Thử Một') });
+  s.querySelector('.hk-gm').onclick({ target: dong(s, 'Bánh Thử Hai') });
+  s.querySelector('[data-xem]').onclick(); s = sheetMo();
+  var c2 = s.querySelector('textarea').value;
+  s.querySelector('[data-lai]').onclick(); s = sheetMo();
+  if (cho.length && cho[cho.length - 1].ok) { tra(cho.length - 1, MON); await nhanh(); }
+  s.querySelector('.hk-gm').onclick({ target: dong(s, 'Bánh Thử Ba') });
+  s.querySelector('[data-xem]').onclick(); s = sheetMo();
+  var c3 = s.querySelector('textarea').value;
+  kq.chon_lai_cau_theo_so_moi = c2.indexOf('gửi chị 2 món') > 0 && c3.indexOf('gửi chị 3 món') > 0 && s.querySelector('[data-gui]').textContent === 'Gửi 3 món';
+  var taS = s.querySelector('textarea'); taS.value = 'Câu Sales tự viết'; taS.oninput();
+  s.querySelector('[data-lai]').onclick(); s = sheetMo();
+  if (cho.length && cho[cho.length - 1].ok) { tra(cho.length - 1, MON); await nhanh(); }
+  s.querySelector('.hk-gm').onclick({ target: dong(s, 'Bánh Thử Ba') });
+  s.querySelector('[data-xem]').onclick(); s = sheetMo();
+  kq.chon_lai_giu_cau_sales = s.querySelector('textarea').value === 'Câu Sales tự viết' && s.querySelector('[data-gui]').textContent === 'Gửi 2 món';
   console.log(JSON.stringify(kq));
 })().catch(function (e) { console.log(JSON.stringify({ loi: String(e && e.stack || e) })); });

@@ -419,15 +419,39 @@ _RE_LAP_LAI = re.compile(r"\b(nhu|giong|y nhu|theo)\s+(lan|don|hom|bua|dot)\s+(t
 
 
 # BL-03 (kiểm thử Sales 11/12): "không giao địa chỉ cũ", "đừng lấy như lần trước" là phủ định, không phải lặp lại.
-_RE_PHU_DINH = re.compile(r"\b(khong|ko|k|dung|chang|cha|khoi)\b(\s+[^\s,.!?;]+){0,2}\s*$")
+# Codex #736: xét từ phủ định trên chữ CÒN DẤU, vì bỏ dấu thì "dùng", "đúng" trùng "đừng". Chữ không dấu chỉ nhận
+# những từ không lẫn được ("khong", "ko", "k"). Dấu câu ngắt vế: phủ định ở vế trước không tính.
+_TU_PHU_DINH = frozenset(("không", "khong", "ko", "k", "hông", "hổng", "đừng", "chẳng", "chả", "khỏi"))
+_TU_TRUOC_TOI_DA = 2
+
+
+def _co_phu_dinh_truoc(tu, i):
+	"""THUẦN: trong vế câu chứa từ thứ i, có từ phủ định đứng ngay trước (cách tối đa _TU_TRUOC_TOI_DA từ)."""
+	for k in range(i - 1, max(-1, i - 2 - _TU_TRUOC_TOI_DA), -1):
+		if tu[k] is None:
+			return False
+		if tu[k] in _TU_PHU_DINH:
+			return True
+	return False
 
 
 def muon_lap_lai(chu):
 	"""THUẦN: khách nói kiểu "lấy như lần trước", "địa chỉ cũ", "đặt lại như đơn trước".
-	Cụm có từ phủ định đứng trước trong hai từ, cùng vế câu (không, đừng, chẳng...) không tính."""
-	chu = bo_dau(chu)
-	for m in _RE_LAP_LAI.finditer(chu):
-		if not _RE_PHU_DINH.search(chu[max(0, m.start() - 40):m.start()]):
+	Cụm có từ phủ định đứng trước trong cùng vế (không, đừng, chẳng...) không tính."""
+	tu, khop, vi_tri = [], [], []
+	for x in re.findall(r"\w+|[,.!?;:]", unicodedata.normalize("NFC", str(chu or "").lower()), re.UNICODE):
+		if not re.match(r"\w", x, re.UNICODE):
+			tu.append(None)
+			continue
+		for w in bo_dau(x).split():
+			vi_tri.append((len(" ".join(khop)) + (1 if khop else 0), len(tu)))
+			khop.append(w)
+			tu.append(x)
+	chuoi = " ".join(khop)
+	dau = dict(vi_tri)
+	for m in _RE_LAP_LAI.finditer(chuoi):
+		i = dau.get(m.start())
+		if i is None or not _co_phu_dinh_truoc(tu, i):
 			return True
 	return False
 

@@ -194,6 +194,23 @@ async function hoiMon() {
   la('Áp dụng số lượng', may.p.mon.map(function (m) { return m.ma + 'x' + m.sl; }), ['M2x1']);
 }
 
+/* v789 BL-01 (kiểm thử Sales 11/12): nháp có bánh cỡ Full, khách đổi sang Mini. Khung Khách vừa đổi ghi một dòng
+   Đổi món; bấm Áp dụng trên màn thì nháp chỉ còn Mini (không cộng thêm). Trợ lý còn món chưa rõ mã thì không suy ra đổi. */
+async function doiCo() {
+  var el = await moThe({ ten: 'Chị Thử', sdt: '0900000001', dia_chi: '', mon: [{ ma: 'MF', sl: 1, ten: 'Bánh Giả Full', gia: 60000 }], ghi_chu: '', tai_quay: 1, nguoi_nhan_la_nguoi_dat: 1, cua_hang: 'D1', ai_tin: 'T1' },
+    { bat: 1, kq: { tin: 'T1', luc: '2026-12-11 09:00:00', dien: { mon: [{ ma: 'MM', sl: 1, ten: 'Bánh Giả Mini', gia: 30000 }] }, goi_y_mon: [], chua_khop: [] } });
+  await chayHen();
+  var doi = el.querySelector('.hk-kb').querySelector('.hk-doi');
+  la('BL-01 đổi cỡ: dòng Đổi món trên màn', !!doi && doi.textContent.indexOf('Đổi món') >= 0 && doi.textContent.indexOf('Bánh Giả Full x1') >= 0, true);
+  el.querySelector('.hk-kb').querySelector('[data-apdoi="0"]').onclick(); await xa(); await chayHen();
+  la('BL-01 Áp dụng trên màn: chỉ còn món mới', may.p.mon.map(function (m) { return m.ma + 'x' + m.sl; }), ['MMx1']);
+  var el2 = await moThe({ ten: 'Chị Thử', sdt: '0900000001', dia_chi: '', mon: [{ ma: 'MF', sl: 1, ten: 'Bánh Giả Full', gia: 60000 }], ghi_chu: '', tai_quay: 1, nguoi_nhan_la_nguoi_dat: 1, cua_hang: 'D1', ai_tin: 'T1' },
+    { bat: 1, kq: { tin: 'T1', luc: '2026-12-11 09:00:00', dien: { mon: [{ ma: 'MM', sl: 1, ten: 'Bánh Giả Mini', gia: 30000 }] }, goi_y_mon: [], chua_khop: ['croissant cỡ gì đó'] } });
+  await chayHen();
+  var doi2 = el2.querySelector('.hk-kb').querySelector('.hk-doi');
+  la('BL-01 còn món chưa khớp: không suy ra Đổi món', !!doi2 && doi2.textContent.indexOf('Đổi món') >= 0, false);
+}
+
 async function haiMay() {
   /* Máy này mở nháp (pb0). Máy kia lưu số điện thoại (máy chủ lên pb9). Máy này sửa tên rồi lưu. */
   var el = await moThe({ ten: '', sdt: '', dia_chi: '', mon: [], ghi_chu: '', tai_quay: 1, nguoi_nhan_la_nguoi_dat: 1, cua_hang: 'D1' }, { bat: 0, kq: null });
@@ -297,6 +314,7 @@ function khoaKhiSua() {
   await lapLai();
   await tuDien();
   await hoiMon();
+  await doiCo();
   await haiMay();
   console.log(JSON.stringify({ kq: KQ }));
 })().catch(function (e) { console.log(JSON.stringify({ loi: String(e && e.stack || e) })); });

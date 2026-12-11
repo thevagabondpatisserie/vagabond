@@ -27,7 +27,11 @@ from vagabond import goi_y_sales_thuan as G  # noqa: E402
 def _phu_dinh():
 	khong = ["Không giao địa chỉ cũ nha em", "em ko giao về địa chỉ cũ", "đừng lấy như lần trước nha", "chị chẳng lấy như lần trước đâu",
 		"k giao dia chi cu"]
-	co = ["giao địa chỉ cũ nha", "lấy như lần trước", "cho chị như cũ", "không cần đổi gì, giao địa chỉ cũ", "Không sao em. Lấy như lần trước nhé"]
+	co = ["giao địa chỉ cũ nha", "lấy như lần trước", "cho chị như cũ", "không cần đổi gì, giao địa chỉ cũ", "Không sao em. Lấy như lần trước nhé",
+		# Codex #736: bỏ dấu thì "dùng", "đúng" trùng "đừng"; phải vẫn là khẳng định.
+		"dùng địa chỉ cũ nha em", "đúng như lần trước", "dung dia chi cu nha",
+		# Phủ định ở vế trước (dấu câu ngắt vế) không tính.
+		"Không, lấy như lần trước nha"]
 	la("phủ định", {c: G.muon_lap_lai(c) for c in khong}, {c: False for c in khong})
 	la("khẳng định", {c: G.muon_lap_lai(c) for c in co}, {c: True for c in co})
 

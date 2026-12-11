@@ -1454,7 +1454,7 @@ function htkBoSua(dien, sua) {
 var HTK_O_DOI = [['ten', 'Tên người đặt'], ['sdt', 'Số điện thoại'], ['ngay', 'Ngày nhận'], ['khung_gio', 'Khung giờ'], ['dia_chi', 'Địa chỉ giao'], ['ten_nhan', 'Tên người nhận'], ['sdt_nhan', 'Số người nhận'], ['loi_chuc', 'Lời chúc']];
 /* v777 THUẦN: khách đổi điều đã có trong nháp (đổi ngày, 2 bánh thành 1): danh sách "cũ -> mới" để Sales áp dụng
    hoặc bỏ. Không tự ghi đè ô đã có; thay đổi Sales đã bỏ (p.ai_bo) không hiện lại. */
-function htkDoiAi(p, dien) {
+function htkDoiAi(p, dien, kq) {
   var ra = [], bo = p.ai_bo || [];
   dien = dien || {};
   function them(x) { if (bo.indexOf(x.k + '=' + x.moi) < 0) ra.push(x); }
@@ -1469,8 +1469,12 @@ function htkDoiAi(p, dien) {
   var mon = p.mon || [];
   /* BL-01 (kiểm thử Sales 11/12): món trợ lý đọc là MỌI món khách chốt (LUAT_DIEN_DON), nên món mới trong khi
      món đang có trên nháp không còn trong danh sách là ĐỔI MÓN (đổi cỡ Full sang Mini): một dòng "Đổi món" bỏ món
-     cũ, thêm món mới. Chỉ khi trợ lý nêu đủ mã mọi món; còn món chưa rõ mã thì vẫn là Thêm món như trước. */
-  var dm = dien.mon || [], du = dm.length && dm.every(function (m) { return m && m.ma; });
+     cũ, thêm món mới. Chỉ khi trợ lý nêu đủ mã mọi món; còn món chưa rõ mã thì vẫn là Thêm món như trước.
+     Codex #736: máy chủ tách món chưa rõ mã khỏi dien.mon sang goi_y_mon, chua_khop; còn món như vậy thì danh
+     sách không đủ, không suy ra đổi món (khách có thể vẫn giữ món cũ). */
+  kq = kq || {};
+  var conChuaRo = (kq.goi_y_mon || []).length || (kq.chua_khop || []).length;
+  var dm = dien.mon || [], du = dm.length && !conChuaRo && dm.every(function (m) { return m && m.ma; });
   var moiDs = du ? dm.filter(function (m) { return !mon.some(function (z) { return z.ma === m.ma; }); }) : [];
   var boDs = du ? mon.filter(function (z) { return z.ma && !dm.some(function (m) { return m.ma === z.ma; }); }) : [];
   function tenSl(z) { return (z.ten || z.ma) + ' x' + z.sl; }
@@ -1518,7 +1522,7 @@ function htkApTuDien(S2, kq) {
     S2.goi_y_mon = gy;
     thay = true;
   }
-  var doi = htkDoiAi(p, kq.dien);
+  var doi = htkDoiAi(p, kq.dien, kq);
   if (JSON.stringify(doi) !== JSON.stringify(S2.doi_ai || [])) { S2.doi_ai = doi; thay = true; }
   return thay;
 }
