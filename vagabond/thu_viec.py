@@ -1093,4 +1093,4 @@ def danh_sach_nv(vai, chi_hs=None, chi_nv=None):
 			"nhan_vien": e.name, "nguon": "", "chi_nhanh": "", "chua_tk": 0, "tv_ipos": ""})
 	ra.sort(key=lambda x: (x["ngay_vao"] or ""), reverse=True)
 	return {"dong": ra, "hom_nay": str(hn), "quyen_danh_gia": 1 if la_nguoi_duyet(vai) else 0,
-		"chuyen_ho_so": 1 if xem_hs else 0, "ghi_nhan_tv": 1 if (la_nguoi_duyet(vai) or _pns_thao_tac(vai)) else 0}
+		"chuyen_ho_so": 1 if hs_m.thao_tac_duoc(vai) else 0, "ghi_nhan_tv": 1 if (la_nguoi_duyet(vai) or _pns_thao_tac(vai)) else 0}

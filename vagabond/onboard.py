@@ -630,6 +630,11 @@ def _email_tt(doc):
 	return tinh_trang_email(frappe.db.get_value("Email Queue", doc.email_queue, "status"))
 
 
+def _hs_thao_tac(vai):
+	from vagabond import ho_so_nhan_su as hs_m
+	return hs_m.thao_tac_duoc(vai)
+
+
 def _cho_man(doc=None, ung_vien=None):
 	vai = _vai()
 	cd = _cai_dat()
@@ -653,6 +658,8 @@ def _cho_man(doc=None, ung_vien=None):
 		"ma": doc.name if doc else "", "ung_vien": doc.ung_vien if doc else ung_vien, "trang_thai": tt,
 		"ban_luu": int(doc.ban_luu or 0) if doc else 0, "phieu": p, "quyen": quyen,
 		"ghi_nhan_thay": 0 if co_tk else 1, "co_email_pns": 1 if cd["email_phong_nhan_su"] else 0,
+		# v787 (Codex #737): nút Gửi lại email mời theo đúng quyền của gui_lai_thu_moi.
+		"gui_lai_moi": 1 if (co_td or _hs_thao_tac(vai)) else 0,
 		"email_pns": cd["email_phong_nhan_su"], "email_tt": _email_tt(doc) if doc else "",
 		"gui_lan": int(doc.gui_lan or 0) if doc else 0, "ly_do_tra_lai": (doc.ly_do_tra_lai or "") if doc else "",
 		"tra_lai_boi": (doc.tra_lai_boi or "") if doc else "", "xem_truoc": {"tieu_de": tieu, "than": than},

@@ -290,6 +290,16 @@ async function mo(vai, kq) { XEM = kq; LUU_TRA = null; var m = dungMoi(vai); awa
     bang('phiếu cũ duyệt được ngay, không bị chặn vì sửa', goiTen(k, 'duyet').length, 1);
   });
 
+  await ca('v787 Codex #737: nút Gửi lại email mời theo cờ gui_lai_moi (Phòng Nhân sự chỉ xem thì không có nút)', async function () {
+    var hs = { ma: 'HSNS-26-12-0001', tt: 'Chưa gửi', nhan: ['Chưa gửi', 'y'], xong: 1, tong: 5, email_tt: 'loi' };
+    var m = await mo(['VGB - Phòng Nhân sự'], kqMan('Phòng Nhân sự đã duyệt', {}, { ho_so: hs, gui_lai_moi: 0 }));
+    dung('vẫn thấy chip email lỗi', chu(q(m.khung, '[data-obhoso]')).indexOf('Email mời chưa gửi được') >= 0);
+    dung('chỉ xem: không có nút gửi lại', !q(m.khung, '[data-obmoi]'));
+    m = await mo(['Accounts Manager'], kqMan('Phòng Nhân sự đã duyệt', {}, { ho_so: hs, gui_lai_moi: 1 }));
+    bam(q(m.khung, '[data-obmoi]')); await tick(); await tick();
+    bang('được thao tác: bấm gọi gửi lại', m.goi.filter(function (x) { return x.duong === 'vagabond.ho_so_nhan_su.gui_lai_thu_moi'; }).map(function (x) { return x.ts.ma; }), ['HSNS-26-12-0001']);
+  });
+
   console.log('v699 Onboard app: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');
   if (ket.hong) process.exit(1);
 })();

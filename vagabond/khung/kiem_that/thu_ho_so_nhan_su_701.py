@@ -15,6 +15,7 @@ lưu chỉ lùi dòng cơ sở dữ liệu, không lùi tệp).
 
 import io
 import json
+import unittest.mock as um
 import uuid
 
 import frappe
@@ -66,6 +67,13 @@ def _xoa_tep_cua(ma):
 
 @ca("v701 hồ sơ nhân sự trên ERPNext thật: duyệt onboard tạo một hồ sơ và một tài khoản; người mới điền, tải ảnh nén, gửi; trả lại một phần; giám đốc duyệt tạo Employee một lần")
 def _chuoi():
+	# Codex #737 (loại 15): so trùng số căn cước chỉ trong hồ sơ của ca, kể cả lời gọi gián tiếp.
+	pv = []
+	with um.patch.object(hs, "_PHAM_VI_TRUNG", pv):
+		_chuoi_lam(pv)
+
+
+def _chuoi_lam(pv):
 	goc = frappe.session.user
 	tag = uuid.uuid4().hex[:8]
 	ma = None
@@ -75,6 +83,7 @@ def _chuoi():
 		ma = frappe.db.get_value(hs.DT, {"onboard": r["ma"]}, "name")
 		dung("tạo hồ sơ", bool(ma))
 		nen._DA_TAO.append((hs.DT, ma))
+		pv.append(ma)
 		la("tạo tài khoản app đúng email", tuple(frappe.db.get_value(hs.DT, ma, ["nguoi_dung", "tai_khoan_moi", "trang_thai"])), (email, 1, hs.CHUA_GUI))
 		u = frappe.db.get_value("User", email, ["enabled", "user_type"], as_dict=True)
 		dung("tài khoản đang bật", u and int(u.enabled) == 1)
@@ -259,11 +268,21 @@ def _chuoi():
 		moi.flags.vgb_ho_so = True
 		moi.insert(ignore_permissions=True)
 		nen._DA_TAO.append((hs.DT, moi.name))
+		pv.append(moi.name)
+		# Hồ sơ giả NGOÀI phạm vi của ca, cùng số, chưa có Nhân viên (nếu đọc tới sẽ thành lỗi trùng):
+		# chứng minh phép so trùng không đọc hồ sơ ngoài danh sách của ca.
+		ngoai = frappe.new_doc(hs.DT)
+		ngoai.update({"ho_ten": "Kiểm Thử Ngoài Ca %s" % tag, "email": "ngoai-ca-%s@example.com" % tag, "so_cccd": "079301000412",
+			"trang_thai": hs.CHUA_GUI, "ban_luu": 0})
+		ngoai.flags.vgb_ho_so = True
+		ngoai.insert(ignore_permissions=True)
+		nen._DA_TAO.append((hs.DT, ngoai.name))
 		kq = hs._tu_kiem(frappe.get_doc(hs.DT, moi.name))
+		la("hồ sơ ngoài phạm vi ca không được đọc (nếu đọc sẽ ra một hồ sơ còn hiệu lực trùng số)",
+			hs._so_trung(frappe.get_doc(hs.DT, moi.name)), (0, [ma]))
 		la("người cũ đã nghỉ: không lỗi trùng", [x for x in kq["loi"] if "hồ sơ khác" in x], [])
 		dung("người cũ đã nghỉ: lưu ý nêu mã hồ sơ cũ", any(ma in x for x in kq["canh_bao"]))
 		# Màn theo hai vai: người nộp không nhận mã, trạng thái hồ sơ cũ trong bất kỳ ô nào; Kế toán nhận đủ.
-		import unittest.mock as um
 		dmoi = frappe.get_doc(hs.DT, moi.name)
 		with um.patch.object(hs, "_vai", lambda: set()), um.patch.object(hs, "_la_chu", lambda d: True):
 			nop = json.dumps(hs._cho_man(dmoi), ensure_ascii=False, default=str)

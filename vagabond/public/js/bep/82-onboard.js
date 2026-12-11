@@ -241,8 +241,8 @@ function obVe(kq) {
       '<div style="display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;margin-top:8px">' + obChip(hn[0], hn[1] === 'g' ? 'g' : (hn[1] === 'r' ? 'r' : 'y')) +
       obChip(kq.ho_so.xong + ' / ' + kq.ho_so.tong + ' phần', kq.ho_so.xong >= kq.ho_so.tong ? 'g' : 'y') +
       (kq.ho_so.email_tt === 'loi' ? obChip('Email mời chưa gửi được', 'r') : '') + '</div>' +
-      '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:8px;line-height:1.5">Hệ thống đã tạo tài khoản app và gửi email mời người mới điền hồ sơ. Giấy tờ chỉ người mới, Phòng Nhân sự và giám đốc xem được.</div>' +
-      (kq.ho_so.email_tt === 'loi' ? '<button type="button" class="btn gh" data-obmoi="' + h(kq.ho_so.ma) + '" style="margin:8px 0 0;min-height:44px">Gửi lại email mời</button>' : '') + '</div>';
+      '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:8px;line-height:1.5">Hệ thống đã tạo tài khoản app và gửi email mời người mới điền hồ sơ. Giấy tờ chỉ người mới, Kế toán, giám đốc và Phòng Nhân sự xem được.</div>' +
+      (kq.ho_so.email_tt === 'loi' && +kq.gui_lai_moi ? '<button type="button" class="btn gh" data-obmoi="' + h(kq.ho_so.ma) + '" style="margin:8px 0 0;min-height:44px">Gửi lại email mời</button>' : '') + '</div>';
   }
   var html = dau + hsTom + than + mail + (ghiChu ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:4px 16px 12px;line-height:1.5">' + h(ghiChu) + '</div>' : '') + nkHtml +
     (deXuatLai ? '<div style="margin:8px 16px"><button type="button" class="btn gh" data-obdexuat="lai" style="margin:0;min-height:48px">Đề xuất lại sau khi sửa</button></div>' : '') +

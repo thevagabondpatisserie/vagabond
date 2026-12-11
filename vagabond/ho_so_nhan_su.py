@@ -562,6 +562,15 @@ def xem_duoc(vai, la_chu):
 	return bool(la_chu or VAI_PNS in vai or vai & (VAI_GIAM_DOC | VAI_KE_TOAN))
 
 
+def thao_tac_duoc(vai):
+	"""Ai làm được thao tác GHI trên hồ sơ không phải của mình (chuyển hồ sơ từ iPOS, mời tạo tài
+	khoản, gửi lại email mời): Kế toán, giám đốc; Phòng Nhân sự chỉ khi bật "Phòng Nhân sự duyệt
+	trên app" (onboard.pns_thao_tac_duoc). Công tắc tắt thì Phòng Nhân sự chỉ xem (xem_duoc)."""
+	from vagabond import onboard
+	vai = set(vai or ())
+	return bool(vai & (VAI_GIAM_DOC | VAI_KE_TOAN)) or onboard.pns_thao_tac_duoc(vai)
+
+
 def kiem_viec(tt, viec, la_chu, duyet_duoc):
 	"""THUẦN: (câu lỗi, trạng thái mới)."""
 	tt = tt or CHUA_GUI
@@ -713,13 +722,21 @@ def _co_tuyen_dung():
 	return tuyen_dung.co_quyen()
 
 
+# Ca bench gán danh sách hồ sơ của ca vào đây để phép so trùng (gọi cả gián tiếp qua _cho_man,
+# luu_phan, gui) không đọc hồ sơ thật trên site (sổ mẫu lỗi loại 15). None: đọc toàn bộ.
+_PHAM_VI_TRUNG = None
+
+
 def _so_trung(doc):
 	"""Các hồ sơ khác cùng số căn cước, chia (còn hiệu lực, mã hồ sơ cũ của người đã nghỉ)
 	theo ho_so_tu_kiem.chia_trung (chỉ số 12 chữ số; số rỗng không tính). Đọc đủ, không giới hạn."""
 	so = str(doc.get("so_cccd") or "").strip()
 	if len(so) != 12:
 		return 0, []
-	ds = frappe.get_all(DT, filters={"so_cccd": so, "name": ["!=", doc.name]}, fields=["name", "nhan_vien"], limit_page_length=0)
+	loc = {"so_cccd": so, "name": ["!=", doc.name]}
+	if _PHAM_VI_TRUNG is not None:
+		loc = [[DT, "so_cccd", "=", so], [DT, "name", "!=", doc.name], [DT, "name", "in", list(_PHAM_VI_TRUNG) or [""]]]
+	ds = frappe.get_all(DT, filters=loc, fields=["name", "nhan_vien"], limit_page_length=0)
 	nv = [d.nhan_vien for d in ds if d.nhan_vien]
 	tt = {e.name: e.status for e in frappe.get_all("Employee", filters={"name": ["in", nv]}, fields=["name", "status"],
 		limit_page_length=0)} if nv else {}
@@ -1356,7 +1373,7 @@ def gui_lai_thu_moi(ma=None):
 	"""Phòng Nhân sự, giám đốc hoặc quản lý tuyển dụng gửi lại email mời (thư trước gửi hỏng)."""
 	if not ma or not frappe.db.exists(DT, ma):
 		frappe.throw("Không thấy hồ sơ nhân sự.")
-	if not (xem_duoc(_vai(), False) or _co_tuyen_dung()):
+	if not (thao_tac_duoc(_vai()) or _co_tuyen_dung()):
 		frappe.throw("Bạn không gửi lại được email mời.", frappe.PermissionError)
 	doc = _doc_khoa(ma)
 	if doc.trang_thai == DA_DUYET:
