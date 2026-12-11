@@ -6640,15 +6640,24 @@ function vgbVeTimNhom(nh, tu) {
   kq.innerHTML = '<div class="sec">' + tim.length + ' mục khớp</div><div class="card">' + r + '</div>';
 }
 
-/* Nút Chấm công lớn đầu phân hệ Nhân sự: cao 112 điểm, chữ 28 điểm, tương phản cao. */
+/* Nút Chấm công lớn đầu phân hệ Nhân sự: cao 112 điểm, chữ 28 điểm, tương phản cao.
+   v786 (anh Việt 11/12/2026: "nút chấm công to thì lệch cái đồng hồ", "màu tươi sáng như cái app,
+   không muốn màu tối"):
+   - đồng hồ vẽ thẳng bằng SVG. Trước đây là emoji, máy quét của giao diện mới thay emoji bằng hình
+     và thêm lề phải 0,4em (lớp uichu-dau) nên hình lệch khỏi tâm vòng tròn;
+   - nền xanh ngọc tươi (robin sang bạc hà), chữ màu mực. Không dùng các mã xanh ngọc cũ
+     (#0d9488, #0f766e, #115e59, #14b8a6...) vì giao diện mới tự đổi chữ trên các mã đó. */
 function vgbNutChamCong() {
+  var dongHo = '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#121619" stroke-width="1.8" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:block">' +
+    '<circle cx="12" cy="12" r="10"/><path d="M12 6v6H8"/></svg>';
   return '<button type="button" data-go="NSCC" aria-label="Chấm công" style="display:flex;flex-direction:row;align-items:center;gap:16px;width:100%;' +
     'min-height:112px;margin:0 0 14px;padding:18px 20px;border:0;border-radius:22px;cursor:pointer;text-align:left;' +
-    'background:linear-gradient(135deg,#0e7490,#14b8a6);color:#fff;box-shadow:0 8px 22px rgba(14,116,144,.35)">' +
-    '<span aria-hidden="true" style="flex:none;width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:40px">🕘</span>' +
-    '<span style="flex:1;min-width:0"><span style="display:block;font-size:28px;font-weight:800;line-height:1.15">Chấm công</span>' +
-    '<span style="display:block;font-size:17px;font-weight:600;margin-top:6px;opacity:.95">Bấm để vào ca, ra ca</span></span>' +
-    '<span aria-hidden="true" style="flex:none;font-size:34px;font-weight:700">›</span></button>';
+    'background:linear-gradient(135deg,#4FDBF2,#9af0cf);color:#121619;box-shadow:0 8px 22px rgba(79,219,242,.40)">' +
+    '<span aria-hidden="true" style="flex:none;width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center">' + dongHo + '</span>' +
+    '<span style="flex:1;min-width:0"><span style="display:block;font-size:28px;font-weight:800;line-height:1.15;color:#121619">Chấm công</span>' +
+    '<span style="display:block;font-size:17px;font-weight:600;margin-top:6px;color:#3b434a">Bấm để vào ca, ra ca</span></span>' +
+    '<span aria-hidden="true" style="flex:none;font-size:34px;font-weight:700;color:#121619">›</span></button>';
 }
 
 function scrNhom(nh) {
@@ -28614,7 +28623,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '785';
+var APPVER = '786';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }

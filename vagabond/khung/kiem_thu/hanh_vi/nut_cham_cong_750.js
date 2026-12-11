@@ -89,5 +89,40 @@ ca('phân hệ khác có ô NSCC (ví dụ Của tôi) giữ nguyên dạng dòn
   dung('không button', r.html.indexOf('<button') < 0);
 });
 
+/* v786 (anh Việt 11/12/2026): đồng hồ lệch khỏi tâm vòng tròn và nền tối, chữ bị đổi màu mực. */
+var UIB = fs.readFileSync(path.join(GOC, 'vagabond', 'public', 'js', 'bep', '81-ui-b.js'), 'utf8');
+function nutLon() {
+  var r = ve(NS, { TD: o('TD', 'Tuyển dụng'), NSCC: o('NSCC', 'Chấm công') });
+  return r.html.slice(0, r.html.indexOf('</button>') + 9);
+}
+
+ca('v786 đồng hồ vẽ bằng SVG, không còn emoji để máy quét giao diện mới thay và thêm lề lệch tâm', function () {
+  var n = nutLon();
+  dung('có svg', n.indexOf('<svg') >= 0);
+  dung('không emoji ngoài BMP: ' + (n.match(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g) || []).join(''), !/[\uD800-\uDBFF][\uDC00-\uDFFF]/.test(n));
+  dung('không ký hiệu emoji đồng hồ', !/[⌚⏰-⏳]/.test(n));
+  var dia = n.match(/<span aria-hidden="true" style="([^"]*)">\s*<svg/);
+  dung('svg nằm thẳng trong đĩa tròn', !!dia);
+  dung('đĩa canh giữa hai chiều', /display:flex/.test(dia[1]) && /align-items:center/.test(dia[1]) && /justify-content:center/.test(dia[1]));
+  dung('svg display:block (không lệch đường chữ)', /<svg[^>]*style="display:block"/.test(n));
+});
+
+ca('v786 nền sáng, không dùng mã màu mà giao diện mới tự đổi chữ (đọc thẳng danh sách trong 81-ui-b.js)', function () {
+  var n = nutLon();
+  var ma = {};
+  (UIB.match(/\[style\*="(?:background:\s?)?(#[0-9a-fA-F]{3,6})"\]/g) || []).forEach(function (x) { ma[x.match(/#[0-9a-fA-F]{3,6}/)[0].toLowerCase()] = 1; });
+  dung('đọc được danh sách mã bị đổi (' + Object.keys(ma).length + ')', Object.keys(ma).length >= 4 && ma['#14b8a6']);
+  var style = (n.match(/^<button[^>]*style="([^"]*)"/) || [])[1].toLowerCase();
+  Object.keys(ma).forEach(function (m) { dung('nút còn mã ' + m, style.indexOf(m) < 0); });
+  /* Nền sáng: mọi màu hex trong nền có độ sáng tương đối từ 0,4. */
+  var nen = (style.match(/background:([^;]*)/) || [])[1];
+  (nen.match(/#[0-9a-f]{6}/g) || []).forEach(function (hx) {
+    var c = [1, 3, 5].map(function (i) { var v = parseInt(hx.substr(i, 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    var L = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    dung('nền ' + hx + ' tối (L=' + L.toFixed(2) + ')', L >= 0.4);
+  });
+  dung('chữ màu mực', /color:#121619/.test(style));
+});
+
 console.log('\n' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');
 process.exit(ket.hong ? 1 : 0);

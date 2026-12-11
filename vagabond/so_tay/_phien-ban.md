@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v786
+- Không đổi thao tác: nút Chấm công lớn đầu phân hệ Nhân sự đổi sang nền xanh ngọc sáng, đồng hồ nằm đúng giữa vòng tròn
+
 ## v785
 - Lô chi MB: gửi BGĐ, UNC cả lô và chia sẻ UNC
 - Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô
