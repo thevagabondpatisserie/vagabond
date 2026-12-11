@@ -350,10 +350,12 @@ UNC_CHO = "cho"
 UNC_LOI = "loi"
 UNC_CHIA_SE = "chia_se"
 UNC_KHONG_EMAIL = "khong_email"
+UNC_DANG = "dang"
 NHAN_UNC = {
 	UNC_GUI: "Đã gửi email",
 	UNC_CHO: "Chờ ghi nhận, rồi tự gửi email",
 	UNC_LOI: "Chưa gửi được email",
+	UNC_DANG: "Thư đang chờ gửi",
 	UNC_CHIA_SE: "Đã mở chia sẻ",
 	UNC_KHONG_EMAIL: "Không có email",
 	UNC_CHUA: "Chưa có UNC từng lệnh",
@@ -405,18 +407,58 @@ def ly_do_khong_gui_bgd(trang_thai, ban, ke_toan_ban, bgd_ban):
 	return ""
 
 
-def trang_thai_unc(co_unc, co_email, da_gui, tt_ho_so, chia_se=False):
+# Ô dòng lô do người bấm ghi, phải giữ qua mọi lần dựng lại dòng (Kiểm lại,
+# Bỏ khỏi lô). Codex #727: dựng lại làm mất dấu Chia sẻ UNC.
+GIU_DONG = ("chap_nhan_ban", "chap_nhan_boi", "chap_nhan_ly_do", "chia_se_luc", "chia_se_boi")
+
+
+def giu_dau_dong(cu):
+	"""Các ô người bấm đã ghi trên dòng cũ, để chép sang dòng dựng lại. THUẦN."""
+	cu = cu or {}
+	ra = {k: cu.get(k) for k in GIU_DONG}
+	ra["chap_nhan_ban"] = int(ra.get("chap_nhan_ban") or 0)
+	return ra
+
+
+THU_GUI, THU_DANG, THU_LOI = "gui", "dang", "loi"
+
+
+def tom_tat_thu(trang_thai_hang_doi, co_danh_dau):
+	"""Thư UNC gửi nhà cung cấp đã tới đâu, theo Email Queue của đúng thư. THUẦN.
+
+	Cờ email_da_gui bật ngay khi thư vào hàng đợi (delayed), chưa phải đã gửi
+	(Codex #727). Có dòng hàng đợi thì tin hàng đợi: một dòng Sent là đã gửi,
+	còn dòng chờ là đang gửi, còn lại (Error, Expired, Cancelled) là lỗi. Không
+	còn dòng nào (hàng đợi cũ đã dọn) thì mới dựa vào cờ."""
+	tt = [str(x or "") for x in (trang_thai_hang_doi or [])]
+	if not tt:
+		return THU_GUI if co_danh_dau else ""
+	if any(x in ("Sent", "Partially Sent") for x in tt):
+		return THU_GUI
+	if any(x in ("Not Sent", "Sending") for x in tt):
+		return THU_DANG
+	return THU_LOI
+
+
+def trang_thai_unc(co_unc, co_email, thu, tt_ho_so, chia_se=False):
 	"""Tình trạng gửi UNC cho nhà cung cấp của một dòng. THUẦN. Trả khoá.
 
-	Thư có email đã tự gửi từ 28/08 (ho_so_tt.gui_email_ncc) khi hồ sơ Đã thanh
-	toán, có UNC, có email. Nhà không có email thì Thu mua bấm Chia sẻ UNC."""
-	if da_gui:
+	thu là kết quả tom_tat_thu. Thư có email đã tự gửi từ 28/08
+	(ho_so_tt.gui_email_ncc) khi hồ sơ Đã thanh toán, có UNC, có email. Nhà
+	không có email, hay thư lỗi, thì Thu mua bấm Chia sẻ UNC."""
+	if thu == THU_GUI:
 		return UNC_GUI
 	if not co_unc:
 		return UNC_CHUA
+	if chia_se:
+		return UNC_CHIA_SE
+	if thu == THU_DANG:
+		return UNC_DANG
+	if thu == THU_LOI:
+		return UNC_LOI
 	if co_email:
 		return UNC_LOI if tt_ho_so == HS_DA_TRA else UNC_CHO
-	return UNC_CHIA_SE if chia_se else UNC_KHONG_EMAIL
+	return UNC_KHONG_EMAIL
 
 
 def an_toan_o(v):
@@ -669,19 +711,17 @@ def _kiem_lai(lo):
 		cu = tep_cu[ten]
 		moi.append(dict(tep, nha_cung_cap=doc.nha_cung_cap, ten_ncc=doc.ten_ncc, ket_qua=kq["ket_qua"],
 			ly_do=json.dumps({"ly_do": kq["ly_do"], "nhac": kq["nhac"], "kq_duyet": kq["ket_qua_duyet"]}, ensure_ascii=False),
-			chap_nhan_ban=cint(cu.get("chap_nhan_ban")), chap_nhan_boi=cu.get("chap_nhan_boi"),
-			chap_nhan_ly_do=cu.get("chap_nhan_ly_do")))
+			giu=giu_dau_dong(cu)))
 	dau = dau_van_tay(moi)
 	lo.ban = ban_moi(lo.ban, lo.dau_van_tay, dau)
 	lo.dau_van_tay = dau
 	lo.set("dong", [])
 	for m in moi:
-		lo.append("dong", {
+		lo.append("dong", dict({
 			"ho_so": m["ho_so"], "nha_cung_cap": m["nha_cung_cap"], "ten_ncc": m["ten_ncc"],
 			"ten_nhan": m["ten_nhan"], "stk_nhan": m["so_tk"], "ngan_hang_nhan": m["ngan_hang"],
 			"so_tien": m["so_tien"], "noi_dung": m["noi_dung"], "ket_qua": m["ket_qua"], "ly_do": m["ly_do"],
-			"chap_nhan_ban": m["chap_nhan_ban"], "chap_nhan_boi": m["chap_nhan_boi"], "chap_nhan_ly_do": m["chap_nhan_ly_do"],
-		})
+		}, **m["giu"]))
 	lo.tong = sum(flt(m["so_tien"]) for m in moi)
 	lo.so_dong = len(moi)
 	return lo
@@ -801,11 +841,31 @@ def _co_email(ncc, email_ncc):
 		return False
 
 
+def _hang_doi_thu_ncc(ds_ho_so):
+	"""Trạng thái Email Queue của thư UNC gửi nhà cung cấp, theo hồ sơ.
+
+	Cùng khoá với thu_ncc.bang_chung (message_id ma_thu(hồ sơ, "ncc")), đọc một
+	lượt cho cả lô."""
+	from vagabond import thu_ncc
+
+	ds_ho_so = [x for x in ds_ho_so if x]
+	if not ds_ho_so:
+		return {}
+	ma = {thu_ncc.ma_thu(x, "ncc"): x for x in ds_ho_so}
+	ra = {}
+	for r in frappe.get_all("Email Queue", filters={"reference_doctype": DT_HS, "reference_name": ["in", ds_ho_so],
+			"message_id": ["in", list(ma)]}, fields=["reference_name", "message_id", "status"], limit_page_length=0):
+		if ma.get(r.message_id) == r.reference_name:
+			ra.setdefault(r.reference_name, []).append(r.status)
+	return ra
+
+
 def _unc_tung_dong(lo, tt_hs):
 	"""Tình trạng gửi UNC từng dòng: có UNC, có email, đã gửi thư, đã mở chia sẻ."""
 	from vagabond.tra_tien_app import ds_unc_tho
 
 	ra, email = {}, {}
+	hang_doi = _hang_doi_thu_ncc([d.ho_so for d in lo.dong])
 	for d in lo.dong:
 		h = tt_hs.get(d.ho_so) or {}
 		ncc = h.get("nha_cung_cap") or d.nha_cung_cap
@@ -815,8 +875,8 @@ def _unc_tung_dong(lo, tt_hs):
 			co_unc = bool(ds_unc_tho(d.ho_so))
 		except Exception:
 			co_unc = False
-		da_gui = bool(cint(h.get("email_da_gui")))
-		k = trang_thai_unc(co_unc, email[(ncc, h.get("email_ncc"))], da_gui, h.get("trang_thai"), bool(d.get("chia_se_luc")))
+		thu = tom_tat_thu(hang_doi.get(d.ho_so), bool(cint(h.get("email_da_gui"))))
+		k = trang_thai_unc(co_unc, email[(ncc, h.get("email_ncc"))], thu, h.get("trang_thai"), bool(d.get("chia_se_luc")))
 		luc = h.get("email_gui_luc") if k == UNC_GUI else d.get("chia_se_luc") if k == UNC_CHIA_SE else None
 		ra[d.ho_so] = {"unc": k, "nhan_unc": NHAN_UNC[k] + ((" " + str(luc)[11:16]) if luc else ""), "co_unc": co_unc}
 	return ra
@@ -944,8 +1004,7 @@ def bo_dong(ma, ho_so):
 		frappe.throw("Hồ sơ %s không nằm trong lô %s." % (ho_so, ma))
 	lo.set("dong", [])
 	for d in con:
-		lo.append("dong", {"ho_so": d.ho_so, "chap_nhan_ban": d.chap_nhan_ban, "chap_nhan_boi": d.chap_nhan_boi,
-			"chap_nhan_ly_do": d.chap_nhan_ly_do})
+		lo.append("dong", dict({"ho_so": d.ho_so}, **giu_dau_dong(d)))
 	if not con:
 		lo.trang_thai = TT_HUY
 		lo.tong, lo.so_dong = 0, 0

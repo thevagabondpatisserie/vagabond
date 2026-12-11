@@ -1570,12 +1570,13 @@ Máy soạn tin tổng chi theo nhóm nhà cung cấp gửi Ban giám đốc, gi
 1. Kế toán duyệt bản xong, bấm [[Gửi BGĐ bản]], đọc tin, bấm [[Gửi BGĐ bản]] lần nữa. Muốn dán tay thì bấm [[Chép tin]].
 2. Chuyển trên MB xong, tải bảng kê UNC cả lô từ MB Biz, bấm [[Đính UNC cả lô]].
 3. Đính UNC từng lệnh vào từng hồ sơ như cũ. Nhà có email: [[Ghi nhận các dòng đã khớp]] xong máy tự gửi thư kèm UNC.
-4. Thu mua chọn chip Không có email, bấm từng lệnh, bấm [[Chia sẻ UNC]], [[Mở bảng chia sẻ]], chọn Zalo của đúng nhà đó.
+4. Thu mua chọn chip Không có email (hay Chưa gửi được email), bấm từng lệnh, bấm [[Chia sẻ UNC]], [[Mở bảng chia sẻ]], chọn Zalo của đúng nhà đó.
 
 **Lưu ý**
 - Tin chỉ đi khi nhóm Ban giám đốc đã tích tin "Lô chi chờ duyệt lệnh trên MB" ở Cài đặt lõi, phần nhóm Zalo, ô Tin nhận.
 - Mỗi bản gửi BGĐ một lần; sửa dữ liệu chi là lô lên bản mới, tin ghi "thay bản cũ".
 - UNC cả lô chỉ kế toán, giám đốc mở, không gửi nhà cung cấp.
+- Chip "Đã gửi email" chỉ hiện khi hộp thư đã gửi xong; thư còn trong hàng đợi là "Thư đang chờ gửi".
 - Máy không đọc Zalo: chip "Đã mở chia sẻ" chỉ ghi giờ bấm. Thu mua bổ sung email nhà cung cấp để lần sau máy tự gửi.
 
 ## Bảng kê chi phí trả trước 242

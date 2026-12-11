@@ -4161,7 +4161,7 @@ var LC_MAU_SAU = {
 /* v784: tình trạng gửi UNC từng lệnh (khoá do lo_chi.trang_thai_unc trả). */
 var LC_UNC = {
   gui: ['Đã gửi email', ['#ecfdf5', '#a7f3d0', '#047857']], cho: ['Chờ gửi email', ['#fffbeb', '#fde68a', '#92400e']],
-  loi: ['Chưa gửi được email', ['#fef2f2', '#fecaca', '#b3261e']], chia_se: ['Đã mở chia sẻ', ['#ecfdf5', '#a7f3d0', '#047857']],
+  loi: ['Chưa gửi được email', ['#fef2f2', '#fecaca', '#b3261e']], dang: ['Thư đang chờ gửi', ['#fffbeb', '#fde68a', '#92400e']], chia_se: ['Đã mở chia sẻ', ['#ecfdf5', '#a7f3d0', '#047857']],
   khong_email: ['Không có email', ['#f3f4f6', '#e5e7eb', '#374151']], chua_unc: ['Chưa có UNC', ['#fef2f2', '#fecaca', '#b3261e']]
 };
 var LC_MAU_TT = {
@@ -4188,7 +4188,7 @@ function lcLocDong(dong, kq, sau, unc) {
 function lcSauChi(lo) { return lo.trang_thai === 'Da xuat' || lo.trang_thai === 'Xong'; }
 
 /* THUẦN: dòng này có được bấm Chia sẻ UNC không (có UNC, nhà không có email). */
-function lcChiaSeDuoc(d, Q) { return !!(d.co_unc && (d.unc === 'khong_email' || d.unc === 'chia_se') && Q && (Q.lap || Q.fin)); }
+function lcChiaSeDuoc(d, Q) { return !!(d.co_unc && (d.unc === 'khong_email' || d.unc === 'chia_se' || d.unc === 'loi') && Q && (Q.lap || Q.fin)); }
 
 async function scrLoChi() {
   frame('Lô chi MB', '<div class="emp"><div class="e1">⏳</div><div>Đang tải các lô chi...</div></div>');
@@ -4359,7 +4359,7 @@ function lcVeLo(lo) {
   if (!SAU.some(function (x) { return x.k === LC.sau; })) LC.sau = '';
   var sauChi = lcSauChi(lo);
   var UNC = [{ k: '', nhan: 'Mọi UNC', loc: function () { return true; } }];
-  ['gui', 'cho', 'loi', 'khong_email', 'chia_se', 'chua_unc'].forEach(function (k) {
+  ['gui', 'dang', 'cho', 'loi', 'khong_email', 'chia_se', 'chua_unc'].forEach(function (k) {
     UNC.push({ k: k, nhan: LC_UNC[k][0], loc: function (d) { return d.unc === k; } });
   });
   if (!sauChi || !UNC.some(function (x) { return x.k === LC.unc; })) LC.unc = '';

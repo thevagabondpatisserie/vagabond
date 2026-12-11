@@ -51,17 +51,89 @@ def _ly_do():
 	dung("lô huỷ", lc.ly_do_khong_gui_bgd(lc.TT_HUY, 2, 2, 0) != "")
 
 
-@ca("v784 lô chi: tình trạng UNC từng dòng (đã gửi > chưa có UNC > có email chờ hay lỗi > chia sẻ)")
+@ca("v784 lô chi: tình trạng UNC từng dòng (đã gửi > chưa có UNC > đã chia sẻ > thư đang chờ, thư lỗi > có email chờ hay lỗi > không email)")
 def _unc():
 	t = lc.trang_thai_unc
-	la("đã gửi thư", t(True, True, True, lc.HS_DA_TRA), lc.UNC_GUI)
-	la("đã gửi thư dù nay hồ sơ không còn UNC", t(False, True, True, lc.HS_DA_TRA), lc.UNC_GUI)
-	la("chưa có UNC", t(False, True, False, lc.HS_DA_DUYET), lc.UNC_CHUA)
-	la("có email, chờ ghi nhận", t(True, True, False, lc.HS_DA_DUYET), lc.UNC_CHO)
-	la("có email, đã thanh toán mà chưa gửi", t(True, True, False, lc.HS_DA_TRA), lc.UNC_LOI)
-	la("không email", t(True, False, False, lc.HS_DA_TRA), lc.UNC_KHONG_EMAIL)
-	la("không email, đã mở chia sẻ", t(True, False, False, lc.HS_DA_TRA, chia_se=True), lc.UNC_CHIA_SE)
-	dung("mọi khoá có nhãn", all(k in lc.NHAN_UNC for k in (lc.UNC_GUI, lc.UNC_CHUA, lc.UNC_CHO, lc.UNC_LOI, lc.UNC_CHIA_SE, lc.UNC_KHONG_EMAIL)))
+	G, D, L = lc.THU_GUI, lc.THU_DANG, lc.THU_LOI
+	la("đã gửi thư", t(True, True, G, lc.HS_DA_TRA), lc.UNC_GUI)
+	la("đã gửi thư dù nay hồ sơ không còn UNC", t(False, True, G, lc.HS_DA_TRA), lc.UNC_GUI)
+	la("chưa có UNC", t(False, True, "", lc.HS_DA_DUYET), lc.UNC_CHUA)
+	la("có email, chờ ghi nhận", t(True, True, "", lc.HS_DA_DUYET), lc.UNC_CHO)
+	la("có email, đã thanh toán mà chưa gửi", t(True, True, "", lc.HS_DA_TRA), lc.UNC_LOI)
+	la("không email", t(True, False, "", lc.HS_DA_TRA), lc.UNC_KHONG_EMAIL)
+	la("không email, đã mở chia sẻ", t(True, False, "", lc.HS_DA_TRA, chia_se=True), lc.UNC_CHIA_SE)
+	# Codex #727: thư mới vào hàng đợi chưa phải đã gửi.
+	la("thư còn trong hàng đợi", t(True, True, D, lc.HS_DA_TRA), lc.UNC_DANG)
+	la("thư hàng đợi lỗi", t(True, True, L, lc.HS_DA_TRA), lc.UNC_LOI)
+	la("thư lỗi, Thu mua đã chia sẻ thay", t(True, True, L, lc.HS_DA_TRA, chia_se=True), lc.UNC_CHIA_SE)
+	dung("mọi khoá có nhãn", all(k in lc.NHAN_UNC for k in (lc.UNC_GUI, lc.UNC_CHUA, lc.UNC_CHO, lc.UNC_LOI, lc.UNC_CHIA_SE, lc.UNC_KHONG_EMAIL, lc.UNC_DANG)))
+
+
+@ca("v784 lô chi (Codex #727): thư UNC chỉ là đã gửi khi Email Queue có dòng Sent; còn chờ là đang gửi; Error là lỗi; hàng đợi đã dọn thì dựa vào cờ")
+def _thu():
+	f = lc.tom_tat_thu
+	la("chưa có thư", f([], False), "")
+	la("hàng đợi đã dọn, cờ bật", f([], True), lc.THU_GUI)
+	la("cờ bật nhưng còn chờ", f(["Not Sent"], True), lc.THU_DANG)
+	la("đang gửi", f(["Sending"], True), lc.THU_DANG)
+	la("lỗi SMTP dù cờ bật", f(["Error"], True), lc.THU_LOI)
+	la("hết hạn", f(["Expired"], True), lc.THU_LOI)
+	la("gửi lại thành công sau lần lỗi", f(["Error", "Sent"], True), lc.THU_GUI)
+	la("gửi một phần", f(["Partially Sent"], True), lc.THU_GUI)
+
+
+@ca("v784 lô chi (Codex #727): đọc hàng đợi đúng thư nhà cung cấp của từng hồ sơ, một lượt cho cả lô, bỏ thư kế toán và thư hồ sơ khác")
+def _hang_doi():
+	from vagabond import thu_ncc
+	ma1, ma2 = thu_ncc.ma_thu("APP-GIA-1", "ncc"), thu_ncc.ma_thu("APP-GIA-2", "ncc")
+	hang = [fr._dict(reference_name="APP-GIA-1", message_id=ma1, status="Error"),
+		fr._dict(reference_name="APP-GIA-1", message_id=thu_ncc.ma_thu("APP-GIA-1", "ke-toan"), status="Sent"),
+		fr._dict(reference_name="APP-GIA-2", message_id=ma2, status="Not Sent"),
+		fr._dict(reference_name="APP-GIA-2", message_id=ma1, status="Sent")]
+	goi = []
+
+	def get_all(dt, filters=None, **k):
+		goi.append((dt, filters))
+		return [r for r in hang if r.message_id in filters["message_id"][1]]
+	with um.patch.object(fr, "get_all", get_all):
+		r = lc._hang_doi_thu_ncc(["APP-GIA-1", "APP-GIA-2"])
+	la("một lượt đọc", len(goi), 1)
+	la("đúng bảng", goi[0][0], "Email Queue")
+	la("hồ sơ 1 chỉ thư NCC", r.get("APP-GIA-1"), ["Error"])
+	la("hồ sơ 2 bỏ thư mang mã hồ sơ khác", r.get("APP-GIA-2"), ["Not Sent"])
+	with um.patch.object(fr, "get_all", lambda *a, **k: (_ for _ in ()).throw(AssertionError("không được đọc"))):
+		la("lô rỗng không đọc", lc._hang_doi_thu_ncc([]), {})
+
+
+def _dung_lai(lo):
+	doc = fr._dict(nha_cung_cap="NCC-GIA-1", ten_ncc="NCC giả")
+	tep = dict(ho_so="APP-GIA-1", ten_nhan="NCC GIA", so_tk="0001", ngan_hang="NH GIA", so_tien=100, noi_dung="VAGABOND APP-GIA-1")
+	with um.patch.object(lc, "_hs", lambda: types.SimpleNamespace(_sepay_theo_ma_app=lambda ds: {})), \
+			um.patch.object(lc, "cai_dat", lambda: {}), um.patch.object(fr, "get_doc", lambda *a, **k: doc), \
+			um.patch.object(lc, "_dong_tep", lambda d: dict(tep)), um.patch.object(lc, "_doc_dong", lambda *a: {}), \
+			um.patch.object(lc, "kiem_dong", lambda *a: {"ket_qua": lc.DAT, "ly_do": [], "nhac": [], "ket_qua_duyet": lc.DAT}):
+		lc._kiem_lai(lo)
+	return lo
+
+
+@ca("v784 lô chi (Codex #727): Kiểm lại và Bỏ khỏi lô dựng lại dòng nhưng GIỮ dấu Chia sẻ UNC và chấp nhận Cần xem")
+def _giu_dau():
+	dau = dict(chia_se_luc="2026-12-11 10:05:00", chia_se_boi="thumua@gia.vn", chap_nhan_ban=2, chap_nhan_boi="kt@gia.vn", chap_nhan_ly_do="đã gọi")
+	lo = _lo(dong=[fr._dict(ho_so="APP-GIA-1", **dau)])
+	_dung_lai(lo)
+	d = lo.dong[0]
+	for k, v in dau.items():
+		la("Kiểm lại giữ " + k, d.get(k), v)
+	la("dòng dựng lại có dữ liệu mới", d.get("ten_nhan"), "NCC GIA")
+	dong2 = [fr._dict(ho_so="APP-GIA-1", **dau), fr._dict(ho_so="APP-GIA-2", chia_se_luc="x")]
+	lo2 = _lo(dong=dong2, trang_thai=lc.TT_NHAP)
+	with um.patch.object(lc, "_vai", lambda: {"Accounts User"}), um.patch.object(lc, "_mo", lambda ma: lo2), \
+			um.patch.object(lc, "_kiem_lai", lambda l: l), um.patch.object(lc, "_luu", lambda l: None), \
+			um.patch.object(lc, "_vet", lambda *a: None), um.patch.object(lc, "_cho_man", lambda l: {}):
+		lc.bo_dong(lo2.name, "APP-GIA-2")
+	la("Bỏ khỏi lô còn một dòng", [x.get("ho_so") for x in lo2.dong], ["APP-GIA-1"])
+	for k, v in dau.items():
+		la("Bỏ khỏi lô giữ " + k, lo2.dong[0].get(k), v)
 
 
 @ca("v784 lô chi: có email dùng CÙNG nguồn địa chỉ với thư UNC tự gửi (thu_ncc.dia_chi_ncc); địa chỉ hỏng là không có")
@@ -90,6 +162,12 @@ class _Lo(types.SimpleNamespace):
 
 	def add_comment(self, *a, **k):
 		pass
+
+	def set(self, k, v):
+		setattr(self, k, v)
+
+	def append(self, k, d):
+		getattr(self, k).append(fr._dict(d))
 
 
 _LUU = []

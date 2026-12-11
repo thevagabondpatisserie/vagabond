@@ -143,6 +143,15 @@ def _unc_that():
 		ten = frappe.db.get_value(lc.DT_DONG, {"parent": lo["ma"], "ho_so": h.name}, ["chia_se_luc", "chia_se_boi"], as_dict=True)
 		dung("ghi giờ mở chia sẻ", bool(ten.chia_se_luc))
 		la("ghi người", ten.chia_se_boi, frappe.session.user)
+	# Codex #727: Kiểm lại dựng lại dòng trên doctype thật vẫn giữ dấu chia sẻ.
+	frappe.db.set_value(lc.DT_DONG, {"parent": lo["ma"], "ho_so": h2.name}, {"chia_se_luc": "2026-12-11 10:05:00",
+		"chia_se_boi": frappe.session.user}, update_modified=False)
+	doc = frappe.get_doc(lc.DT, lo["ma"])
+	lc._kiem_lai(doc)
+	lc._luu(doc)
+	giu = frappe.db.get_value(lc.DT_DONG, {"parent": lo["ma"], "ho_so": h2.name}, ["chia_se_luc", "chia_se_boi"], as_dict=True)
+	la("Kiểm lại giữ giờ chia sẻ", str(giu.chia_se_luc)[:16], "2026-12-11 10:05")
+	la("Kiểm lại giữ người chia sẻ", giu.chia_se_boi, frappe.session.user)
 	loi = ""
 	try:
 		lc.da_chia_se(lo["ma"], "APP-KHONG-CO")
