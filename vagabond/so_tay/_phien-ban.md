@@ -12,8 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v786
+## v788
 - Không đổi thao tác: nút Chấm công lớn đầu phân hệ Nhân sự đổi sang nền xanh ngọc sáng, đồng hồ nằm đúng giữa vòng tròn
+
+## v786
+- Đơn sỉ web: ngày làm của Bếp
+- Đơn sỉ web: chốt ngày giao và nhóm Đơn sỉ trên Kiểm bánh
 
 ## v785
 - Lô chi MB: gửi BGĐ, UNC cả lô và chia sẻ UNC
