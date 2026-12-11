@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v788
+- Không đổi thao tác: nút Chấm công lớn đầu phân hệ Nhân sự đổi sang nền xanh ngọc sáng, đồng hồ nằm đúng giữa vòng tròn
+
 ## v787
 - Pháp ngữ hôm nay và Thở 3 nhịp trên màn Chấm công
 
