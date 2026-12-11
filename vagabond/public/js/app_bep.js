@@ -28614,7 +28614,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '785';
+var APPVER = '786';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -73245,13 +73245,16 @@ function bsiTheLich(r) {
   };
   var giai = r.lich === 'cho_xep' ? 'Xem lịch Bếp ở màn Kiểm bánh rồi chốt ngày giao. Trước khi chốt, đơn không cộng vào số Bếp phải làm.' :
     r.lich === 'cho_khach' ? 'Ngày chốt khác ngày khách muốn. Khách bấm đồng ý trong tài khoản trang Bánh sỉ thì đơn mới tính là đã chốt.' :
-      'Đơn đã chốt. ' + (r.tinh_bep ? 'Đã cộng vào số Bếp phải làm ngày giao.' : 'Chờ đủ điều kiện tiền rồi mới cộng vào số Bếp phải làm.');
+      'Đơn đã chốt. ' + (r.tinh_bep ? 'Đã cộng vào số Bếp phải làm ngày làm.' : 'Chờ đủ điều kiện tiền rồi mới cộng vào số Bếp phải làm.');
   return '<div class="card" data-bsithelich="1" style="padding:10px 13px">' +
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px"><b style="font-size:13.5px">Lịch giao</b>' +
     (bsiChipLich(r) || '<span style="background:#dcfce7;color:#166534;border-radius:999px;padding:2px 9px;font-size:13px;font-weight:700">✓ ' + h(r.lich_nhan) + '</span>') + '</div>' +
     dong('Ngày khách muốn nhận', h(bsiNhanNgay(r.ngay_muon, today()))) +
     dong('Ngày giao xác nhận', r.ngay_xn ? h(bsiNhanNgay(r.ngay_xn, today())) : 'Chưa chốt') +
-    '<div style="font-size:13px;color:#475467;line-height:1.5;margin-top:4px">' + giai + '</div>' +
+    /* v786 (#704 đợt 3): ngày Bếp làm, Bếp xếp trên Kiểm bánh; chưa xếp thì trước ngày giao 1 ngày. */
+    (r.ngay_lam ? dong('Bếp làm', h(bsiNhanNgay(r.ngay_lam, today())) + (r.lam_da_xep ? '' : ' (dự kiến)')) : '') +
+    '<div style="font-size:13px;color:#475467;line-height:1.5;margin-top:4px">' + giai +
+    (r.ngay_lam ? ' Bếp làm trước ngày giao 1 ngày, Bếp đổi ngày làm ở nhóm Đơn sỉ trên Kiểm bánh.' : '') + '</div>' +
     (r.xep_duoc ? '<button class="btn gh" data-bsidoilich="1" style="margin:8px 0 0;min-height:44px">' + (r.lich === 'cho_xep' ? 'Chốt ngày giao' : 'Dời ngày giao') + '</button>' : '') +
     '</div>';
 }
@@ -73269,6 +73272,7 @@ function bsiSheetLich(r) {
     ghi.textContent = o.value && o.value !== r.ngay_muon ?
       'Khác ngày khách muốn: khách đồng ý trong tài khoản rồi đơn mới tính là đã chốt. Nhắn khách qua Zalo để khách vào xem.' :
       'Trùng ngày khách muốn: đơn chốt ngay.';
+    ghi.textContent += ' Đổi ngày giao thì ngày Bếp làm về trước ngày giao 1 ngày.';
   };
   o.addEventListener('input', veGhi); veGhi();
   ov.addEventListener('click', async function (e) {
