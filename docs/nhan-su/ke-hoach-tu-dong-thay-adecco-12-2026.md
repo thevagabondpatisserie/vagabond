@@ -1,6 +1,6 @@
 # Kế hoạch tự động hoá Nhân sự: Phòng Nhân sự (Adecco) chỉ nhận dữ liệu tính lương
 
-Bản 11/12/2026, chờ Codex rà và anh Việt chốt. Chưa code.
+Bản 11/12/2026, sửa theo Codex vòng 1 (5 góp ý). Chờ anh Việt chốt. Chưa code.
 
 ## 1. Tóm tắt cho anh Việt
 
@@ -13,13 +13,16 @@ Bản 11/12/2026, chờ Codex rà và anh Việt chốt. Chưa code.
 
 Phần lớn phân hệ Nhân sự đã có: chấm công (wifi, định vị, ảnh, thiết bị), lịch và mẫu lịch, sáu loại yêu cầu và Cấp quản lý duyệt đơn, bảng chấm công ngày và tháng, sửa giờ có lý do, khoá kỳ, xuất Excel bảng công, nhắc quên chấm qua Zalo, phép năm còn lại, Công việc của ca, onboard, hồ sơ người mới tự hoàn thiện, đánh giá thử việc, mời nhân viên, chuyển hồ sơ từ iPOS HRM, báo cáo nhân sự tổng quan.
 
-Ba chỗ mã hiện đang **buộc** tài khoản Phòng Nhân sự phải bấm (khi đã có tài khoản Phòng Nhân sự thì Kế toán, giám đốc không bấm thay được):
+Bốn chỗ mã hiện đang **buộc** tài khoản Phòng Nhân sự phải bấm. Cả bốn cùng một điều kiện: "đã có tài khoản Phòng Nhân sự" (`_co_tk_pns`). Khi chưa có tài khoản đó, mã ĐÃ có sẵn đường Kế toán hoặc giám đốc ghi nhận thay; khi đã có thì chỉ Phòng Nhân sự bấm được:
 
 | Bước | Mã | Hiện |
 |---|---|---|
 | Duyệt onboard (mốc kích hoạt, ứng viên thành Đã nhận việc, mời người mới) | `onboard.kiem_viec` viec `pns_duyet` | Chỉ vai Phòng Nhân sự |
 | Duyệt hồ sơ người mới (tạo hồ sơ Nhân viên) | `ho_so_nhan_su.nguoi_duyet_duoc` | Chỉ vai Phòng Nhân sự |
 | Ghi nhận đã ký hợp đồng sau thử việc | `thu_viec.kiem_viec` viec `pns_xong` | Chỉ vai Phòng Nhân sự |
+| Theo dõi người còn thử việc chuyển từ iPOS (Đang thử việc, Chưa rõ) | `thu_viec.viec` giao `viec_tv_ipos` | Việc cần làm chỉ giao Phòng Nhân sự (Codex #731) |
+
+Số phép đã dùng trên iPOS chưa chuyển sang app: `phep_loai` chỉ trừ đơn nghỉ đã duyệt trong app, `chuyen_ho_so` không chuyển số dư phép (Codex #731).
 
 Chưa có trên app:
 - Báo nghỉ việc chung (hiện chỉ có đường thử việc Không đạt ghi ngày làm cuối).
@@ -40,6 +43,8 @@ Chưa có trên app:
 | Xuất bảng công, thông tin nhân sự | Máy tự gửi bộ dữ liệu tính lương sau khi khoá kỳ (mục 4) | | |
 | Nghỉ việc | Quản lý bấm Báo nghỉ việc (ngày làm cuối, lý do) | Ngày làm cuối: bỏ ca sau ngày đó, tắt tài khoản app hôm sau, hồ sơ Nhân viên Left, vào danh sách biến động, đếm hạn xoá giấy tờ 30 ngày (đã có) | Kế toán hoặc giám đốc |
 | Đổi lương, chức vụ, loại nhân viên, bộ phận | Quản lý đề xuất, ghi ngày hiệu lực | Vào danh sách biến động tháng | Kế toán hoặc giám đốc |
+| Theo dõi người còn thử việc chuyển từ iPOS | Kế toán hoặc giám đốc ghi nhận ngày chính thức hoặc nghỉ việc | Giao Việc cần làm cho Kế toán, giám đốc | Kế toán hoặc giám đốc |
+| Số phép đã dùng tại ngày chuyển khỏi iPOS | Nhập một lần số phép năm đã dùng của từng người, có người xác nhận | Trừ vào phép còn lại; ghi người nhập, giờ nhập, nguồn | Kế toán xác nhận |
 | Chuyển hồ sơ iPOS, mời tạo tài khoản | Giám đốc (đã được) hoặc người nội bộ giữ vai Phòng Nhân sự | | |
 
 ## 4. Bộ dữ liệu tính lương mỗi tháng
@@ -48,20 +53,25 @@ Máy gửi email tới địa chỉ Phòng Nhân sự trong Cài đặt nhân s�
 
 1. **Bảng công**: như tệp Xuất Excel hiện có (mã, họ tên, bộ phận, số ca, công, giờ công, đi muộn, về sớm, quên chấm, nghỉ, ca phát sinh).
 2. **Nghỉ theo loại**: số ngày mỗi loại nghỉ đã duyệt của từng người (phép năm, lễ Tết, việc riêng có lương, ốm, không lương), vì tính lương cần tách có lương và không lương.
-3. **Biến động trong tháng**: người mới (ngày bắt đầu, loại nhân viên, lương thử việc và chính thức từ phiếu onboard), lên chính thức, nghỉ việc (ngày làm cuối), đổi lương, chức vụ, bộ phận (ngày hiệu lực).
+3. **Biến động trong tháng**: mỗi dòng một sự kiện, cột chung: loại sự kiện, ngày hiệu lực, loại nhân viên, cách tính lương (tháng hoặc giờ), lương tháng, lương giờ, tên phụ cấp, phụ cấp, bộ phận, chức vụ. Nguồn theo sự kiện (Codex #731):
+   - Người mới: phiếu onboard đã duyệt (`cach_tinh_luong`, `luong_chinh_thuc`, `luong_gio`, `ten_phu_cap`, `phu_cap`, `ty_le_thu_viec`, `thang_thu_viec`).
+   - Lên chính thức: phiếu thử việc đã ký hợp đồng (`luong_chinh_thuc`, `ten_phu_cap`, `phu_cap` trên phiếu thử việc, vì có thể khác onboard).
+   - Nghỉ việc: ngày làm cuối.
+   - Đổi lương, chức vụ, bộ phận, loại nhân viên: phiếu điều chỉnh đã duyệt (PR 3).
 
 Luật:
 - Tệp có lương chỉ đi tới email Phòng Nhân sự trong Cài đặt, không có nút xuất cho quản lý; giữ luật 10.3 cho các nút Xuất Excel khác (không lương, không ảnh, không vị trí, không số giấy tờ).
 - Chỉ gửi khi kỳ đã khoá. Mở lại kỳ rồi khoá lại thì gửi bản mới, tiêu đề ghi "Bản thay thế lần N".
-- Gửi xong ghi nhật ký (giờ gửi, người nhận, mã băm tệp); gửi lỗi thì báo Kế toán qua Zalo, không coi xếp hàng là đã gửi.
+- Chống gửi trùng (Codex #731): khoá và mở kỳ đọc dòng kỳ sau khoá dòng (for update); số bản của kỳ chỉ tăng khi kỳ thật sự chuyển từ mở sang khoá (khoá lại kỳ đang khoá không tăng). Ngay trong lượt khoá, tạo MỘT dòng "lượt gửi" duy nhất theo (tháng, số bản) rồi mới xếp thư; việc gửi và thử lại đều đọc dòng đó, đã gửi thì thôi. Lịch tự khoá và Kế toán bấm cùng lúc chỉ ra một lượt.
+- Gửi xong ghi vào dòng lượt gửi (giờ gửi, người nhận, mã băm tệp); gửi lỗi thì báo Kế toán qua Zalo, không coi xếp hàng là đã gửi.
 - Tài khoản Phòng Nhân sự trên app giữ quyền xem bảng công, danh sách nhân viên và tải lại bộ dữ liệu các tháng đã khoá; không còn nút thao tác.
 
 ## 5. Chặng làm
 
 | Chặng | Nội dung | Ghi chú |
 |---|---|---|
-| 0, không code | Kiểm trên site: tháng 12 bao nhiêu người chấm công trên app, iPOS HRM còn chạy song song không; khai email Phòng Nhân sự; anh chốt 6 điểm mục 6 | Báo lại số liệu cho anh trước khi code |
-| PR 1 | Gỡ ba chốt Phòng Nhân sự ở mục 2: Kế toán hoặc giám đốc làm được cả ba bước; email báo Phòng Nhân sự thành tin báo; kiểm tự động hồ sơ người mới trước khi tới người duyệt | Phiếu đang chờ Phòng Nhân sự trên site: bản vá chuyển sang chờ Kế toán, không mất phiếu |
+| 0, không code | Kiểm trên site: tháng 12 bao nhiêu người chấm công trên app, iPOS HRM còn chạy song song không, bao nhiêu phiếu đang chờ Phòng Nhân sự, bao nhiêu người thử việc chuyển từ iPOS; khai email Phòng Nhân sự; anh chốt 6 điểm mục 6 | Báo lại số liệu cho anh trước khi code |
+| PR 1 | Gom bốn chỗ `_co_tk_pns` về MỘT hàm, đọc công tắc mới trong Cài đặt nhân sự "Phòng Nhân sự thao tác trên app" (mặc định tắt). Tắt thì cả bốn chỗ đi đường Kế toán, giám đốc ghi nhận thay vốn đã có; tài khoản Phòng Nhân sự còn quyền xem. Kiểm tự động hồ sơ người mới trước khi tới người duyệt. Nhập số phép đã dùng tại ngày chuyển | KHÔNG đổi trạng thái phiếu cũ, không bản vá dữ liệu (Codex #731): phiếu onboard, thử việc đang ở "Đã gửi Phòng Nhân sự" giữ nguyên bước, lịch sử duyệt; chỉ đổi người được bấm bước đó. Ca kiểm có tài khoản Phòng Nhân sự đang cấu hình và hồ sơ đã mời từ v750 không bị mời lại |
 | PR 2 | Quét dòng công cần sửa giao quản lý bộ phận; khoá kỳ theo ngày; bộ dữ liệu tính lương tự gửi; tài khoản Phòng Nhân sự chỉ xem | Ca kiểm: kỳ có dòng chưa sửa không khoá; mở lại và khoá lại gửi bản thay thế; tệp xuất thường không có lương |
 | PR 3 | Báo nghỉ việc; đề xuất đổi lương, chức vụ, loại nhân viên có duyệt; đưa vào biến động | Vẽ ảnh duyệt trước khi code (màn mới) |
 
@@ -74,7 +84,7 @@ PR 1 và PR 2 có thể gộp nếu anh muốn deploy một lần.
 3. **Khoá kỳ công:** A máy tự khoá vào ngày N tháng sau khi không còn dòng cần sửa, còn thì báo Kế toán (khuyên) hoặc B Kế toán bấm tay như nay. Cần anh cho ngày N theo hạn Adecco cần số (thường ngày 3 đến 5).
 4. **Cách đưa dữ liệu cho Adecco:** A email tự gửi kèm tệp, giữ tài khoản chỉ xem (khuyên) hoặc B chỉ tài khoản chỉ xem, họ tự vào tải.
 5. **Hợp đồng lao động:** ai soạn và ký (Adecco hay Vagabond). Nếu Vagabond, chặng sau thêm mẫu in hợp đồng từ dữ liệu onboard.
-6. **Ngày tắt iPOS HRM:** sau khi chấm công trên app chạy đủ một kỳ công khớp số với iPOS.
+6. **Ngày tắt iPOS HRM:** sau khi (a) chấm công trên app chạy đủ một kỳ công khớp số với iPOS và (b) số phép đã dùng của từng người đã nhập và Kế toán xác nhận khớp iPOS tại ngày chuyển.
 
 ## 7. Pháp lý cần giữ
 
