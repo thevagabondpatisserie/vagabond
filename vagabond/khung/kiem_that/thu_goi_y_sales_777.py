@@ -70,6 +70,22 @@ def _():
 			(1, "Khiếu nại", 1, "Hỏi mua", []))
 		a = hop_thu_goi_y.ai_cho(ht.name)
 		la("tự điền trả theo tin mốc", (a["bat"], a["kq"]["tin"], a["kq"]["dien"]), (1, "TIN-MOI", {"ngay": "2026-12-24"}))
+		# v789 BL-07 (Codex #736 vòng 2): lượt quét đã xoá hẹn mà việc nền chưa ghi kết quả thì vẫn khoá,
+		# nhận ra bằng tin khách mới hơn tin gợi ý đã đọc (câu SQL chạy trên cột thật của Tin nhắn).
+		la("chưa có tin mới hơn gợi ý: không khoá", g["dang_doc"], 0)
+		moi = add_to_date(luc, minutes=2)
+		_luu(frappe.get_doc({"doctype": hop_thu_khach.DT_TIN, "hoi_thoai": ht.name, "chieu": "Vào", "loai": "Chữ", "nguon": "Khách",
+			"trang_thai": "Đã nhận", "noi_dung": "Chị đổi sang bánh khác nha", "luc": moi}))
+		_luu(frappe.get_doc({"doctype": hop_thu_khach.DT_TIN, "hoi_thoai": ht.name, "chieu": "Vào", "loai": "Ảnh", "nguon": "Khách",
+			"trang_thai": "Đã nhận", "noi_dung": "", "luc": add_to_date(luc, minutes=3)}))
+		_luu(frappe.get_doc({"doctype": hop_thu_khach.DT_TIN, "hoi_thoai": ht.name, "chieu": "Vào", "loai": "Chữ", "nguon": "Khách",
+			"trang_thai": "Đã bỏ", "noi_dung": "tin đã bỏ", "luc": add_to_date(luc, minutes=4)}))
+		la("tin khách mới nhất có chữ (bỏ ảnh không chữ, tin đã bỏ)", str(hop_thu_goi_y._tin_khach_cuoi(ht.name))[:19], str(moi)[:19])
+		h2 = frappe.db.get_value(hop_thu_khach.DT_HT, ht.name, "*", as_dict=True)
+		la("hẹn đã xoá, việc nền đang đọc: vẫn khoá", (h2.get("goi_y_cho"), hop_thu_goi_y.cho_hoi_thoai(h2)["dang_doc"]), (None, 1))
+		hop_thu_goi_y.ghi(ht.name, dict(gy, luc=str(moi), loai="Hỏi mua", tin="TIN-MOI-2"))
+		la("có gợi ý theo tin mới: mở khoá", hop_thu_goi_y.cho_hoi_thoai(
+			frappe.db.get_value(hop_thu_khach.DT_HT, ht.name, "*", as_dict=True))["dang_doc"], 0)
 
 		r1 = hop_thu_don.luu_nhap(ht.name, "", json.dumps({"ten": "Khách Kiểm 776", "mon": [], "sales": ""}))
 		_DA_TAO.append((hop_thu_don.DT, r1["ma"]))

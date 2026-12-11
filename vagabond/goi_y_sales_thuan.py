@@ -222,12 +222,20 @@ def hen_doc(bay_gio, giay):
 DANG_DOC_TOI_DA_GIAY = 600
 
 
-def dang_doc(goi_y_cho, bay_gio):
-	"""THUẦN (BL-07, kiểm thử Sales 11/12): khách đã nhắn thêm, trợ lý sắp đọc lại. Gợi ý cũ tạm khoá
-	tới khi có gợi ý mới, nhưng không quá DANG_DOC_TOI_DA_GIAY sau lúc hẹn đọc."""
-	if not goi_y_cho:
-		return 0
-	return 1 if (bay_gio - goi_y_cho).total_seconds() <= DANG_DOC_TOI_DA_GIAY else 0
+def dang_doc(goi_y_cho, bay_gio, tin_khach_luc=None, goi_y_luc=None):
+	"""THUẦN (BL-07, kiểm thử Sales 11/12): khách đã nhắn thêm, trợ lý sắp đọc lại hay đang đọc. Gợi ý cũ
+	tạm khoá tới khi có gợi ý mới, nhưng không quá DANG_DOC_TOI_DA_GIAY.
+
+	Hai dấu hiệu, dấu nào có cũng khoá:
+	  - goi_y_cho: lượt đọc đang hẹn (chưa tới lượt quét);
+	  - tin khách mới nhất (tin_khach_luc) mới hơn tin gợi ý đã đọc (goi_y_luc): lượt quét đã nhận
+	    và xoá hẹn, việc nền đang đọc mà chưa ghi kết quả (Codex #736 vòng 2)."""
+	if goi_y_cho and (bay_gio - goi_y_cho).total_seconds() <= DANG_DOC_TOI_DA_GIAY:
+		return 1
+	a, b = _dt(tin_khach_luc), _dt(goi_y_luc)
+	if a is not None and (b is None or a > b) and (bay_gio - a).total_seconds() <= DANG_DOC_TOI_DA_GIAY:
+		return 1
+	return 0
 
 
 def dien_sau_don(dien, co_tin_khach_sau_don):

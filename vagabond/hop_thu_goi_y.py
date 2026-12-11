@@ -200,6 +200,13 @@ def _nhap_du(ht):
 	return not t.o_thieu(p)
 
 
+def _tin_khach_cuoi(ht):
+	"""Lúc tin khách mới nhất mà trợ lý sẽ đọc (cùng bộ lọc doc_mot: tin Vào, không bỏ, có chữ)."""
+	r = frappe.db.sql("""select max(luc) from `tab%s` where hoi_thoai = %%s and chieu = 'Vào'
+		and trang_thai not in %%s and trim(ifnull(noi_dung, '')) != ''""" % hop_thu.DT_TIN, (ht, tuple(TT_TIN_BO)))
+	return r[0][0] if r and r[0][0] else None
+
+
 def cho_hoi_thoai(h):
 	"""Phần Gợi ý cho Sales của màn hội thoại (hop_thu_khach.mo). h: dòng hội thoại đủ cột."""
 	c = hop_thu.cd()
@@ -223,7 +230,8 @@ def cho_hoi_thoai(h):
 			v["phu"] = "Khách đã nói đủ thông tin" + (": nháp đã điền sẵn, kiểm rồi bấm Tạo đơn." if ra["tu_dien"] else ": bấm Điền từ chat trong thẻ Tạo đơn.")
 	ra.update({"tom_tat": gy.get("tom_tat") or "", "viec": viec, "luc": gy.get("luc") or "",
 		# Khách đã nhắn thêm sau lượt đọc: gợi ý sắp đổi (lượt đọc mới đang hẹn).
-		"dang_doc": G.dang_doc(get_datetime(h.get("goi_y_cho")) if h.get("goi_y_cho") else None, now_datetime())})
+		"dang_doc": G.dang_doc(get_datetime(h.get("goi_y_cho")) if h.get("goi_y_cho") else None, now_datetime(),
+			_tin_khach_cuoi(h["name"]), gy.get("luc"))})
 	return ra
 
 
