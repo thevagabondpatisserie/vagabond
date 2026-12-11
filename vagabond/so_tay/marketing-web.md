@@ -1186,6 +1186,29 @@ Từ v736 (giám đốc chốt 07/12/2026). Khách thấy web như cũ.
 **Lưu ý**
 - Bánh chưa có nội dung ở thẻ Bánh thì Google chỉ thấy tiêu đề, chưa thấy mô tả.
 
+## Trang từng bánh: nút Đặt bánh mở thẳng đúng bánh
+Từ khoá: trang từng bánh, /mon, nút đặt bánh, Đặt bánh trên trang của The Vagabond, Gửi món, Panettone, Mini, Đặc biệt tuần này, về trang chủ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Khách, Sales | Trang từng bánh thevagabondpatisserie.com/mon/<bánh> (mở từ thẻ Gửi món trong Chat tư vấn khách, Google) | Đặt bánh trên trang của The Vagabond |
+
+Từ v784 (giám đốc báo 11/12/2026).
+
+**Trước đây**
+- Bấm nút "Đặt bánh trên trang của The Vagabond" luôn về trang chủ (Bánh sinh nhật hôm nay). Khách phải tự tìm lại bánh.
+
+**Từ nay**
+- Bánh theo mùa: nút mở thẳng khung chọn bánh ở mục Bánh theo mùa, chọn sẵn đúng size của trang (trang Mini mở size Mini).
+- Món Đặc biệt tuần này: nút mở thẳng khung chọn của đúng món.
+- Trang /mon là trang thật của tiệm (dùng cho Google và thẻ Gửi món), không phải web giả.
+
+**Bạn cần làm**
+1. Không cần thao tác. Sales gửi thẻ bằng [[Gửi món]] như cũ.
+
+**Lưu ý**
+- Bánh đã hết mùa hay đã gỡ khỏi trang đặt bánh thì nút mở mục Bánh theo mùa hoặc trang đặt bánh để khách chọn bánh khác.
+
 ## Blog: viết, xem thử và đăng bài trong Biên tập web
 Từ khoá: Blog, bài viết, chủ đề, nháp, hẹn giờ, đăng bài, SEO, Google, đường link, ảnh đại diện, Hỏi đáp
 

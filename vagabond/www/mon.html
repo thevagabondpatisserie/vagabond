@@ -37,7 +37,7 @@
 <p class="mon-gia">{{ gia }}</p>
 <span class="mon-tt {{ con }}">{{ tinh_trang }}</span>
 <p class="mon-mt">{{ mo_ta }}</p>
-<a class="mon-nut" href="/banh">{{ chu_nut_dat }}</a>
+<a class="mon-nut" href="{{ duong_dat }}">{{ chu_nut_dat }}</a>
 {% if cung_nhom %}<section class="mon-cung"><h2>{{ ten_nhom }}</h2><ul>
 {% for x in cung_nhom %}<li><a href="{{ x.duong }}">{% if x.anh %}<img src="{{ x.anh }}" alt="" width="56" height="56" loading="lazy">{% endif %}<span>{{ x.ten }}</span></a></li>
 {% endfor %}</ul></section>{% endif %}

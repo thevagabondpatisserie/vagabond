@@ -1564,6 +1564,25 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
       assert.deepEqual(loi,[]); await c.close();
     }
   });
+  await test('F71 v784 nút Đặt bánh của trang /mon: link /banh#/in-season/<mã size> mở khung chọn bánh mùa đúng size Mini; /banh#/banh/<tên thẻ món tuần> mở đúng món, không về trang chủ',async()=>{
+    /* Link do google_merchant.duong_dat dựng (ca Python thu_nut_dat_mon_784 chốt cùng chuỗi). */
+    const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh'});
+    await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+    await c.route('**/api/method/vagabond.mua_vu.hang_theo_mua*',async r=>r.fulfill({json:await (await r.fetch({url:url+'/api/method/vagabond.mua_vu.hang_theo_mua?vgb_mua=noel'})).json()}));
+    const p=await c.newPage(); const loi=[]; p.on('pageerror',e=>loi.push(e.message));
+    /* Trang cũ (/banh của bộ xem thử) cũng mở đúng bánh Mini. */
+    await p.goto(url+'/banh#/in-season/NOELPA02'); await p.locator('#sheetMua.open').waitFor();
+    assert.match(await p.locator('#sm-name').innerText(),/Mini/i,'trang cũ mở đúng bánh Mini');
+    for(const goc of ['/web_moi/banh']){
+      await p.goto(url+goc+'#/in-season/NOELPA02'); await p.locator('#sheetMua.open').waitFor();
+      assert.equal(await p.locator('#sm-sizes .size.on').getAttribute('data-ma'),'NOELPA02','trang Mini mở đúng size Mini ('+goc+')');
+      await p.goto(url+goc+'#/'); await p.goto(url+goc+'#/in-season/NOELPA01'); await p.locator('#sheetMua.open').waitFor();
+      assert.equal(await p.locator('#sm-sizes .size.on').getAttribute('data-ma'),'NOELPA01','trang size lớn mở đúng size lớn ('+goc+')');
+      await p.goto(url+goc+'#/'); await p.goto(url+goc+'#/banh/phi-tu-tieu'); await p.locator('#sheet.open').waitFor({state:'visible'});
+      assert.match(await p.locator('#sheet.open').innerText(),/phi tử tiếu/i,'món tuần mở đúng món ('+goc+')');
+    }
+    assert.deepEqual(loi,[]); await c.close();
+  });
   assert.deepEqual(errors,[]);
   console.log(`${passed} ca DOM đạt`);
 } finally {if(browser)await browser.close();server.kill();}})().catch(e=>{console.error(e);process.exitCode=1;});

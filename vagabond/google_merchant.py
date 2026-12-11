@@ -106,7 +106,9 @@ def gop_mon(nhom, goc=GOC):
 				"mo_ta_gg": " ".join(str(m.get("mo_ta_gg") or "").split())[:TRAN_MO_TA_GG],
 				"duong": chuan_duong(m.get("duong")), "the": str(m.get("the") or ""), "chinh": "",
 				# v708: khoá của thẻ trên trang /in-season/<khoá>, để trang đó chỉ Google về trang này.
-				"khoa_nhom": str(m.get("khoa_nhom") or "")})
+				"khoa_nhom": str(m.get("khoa_nhom") or ""),
+				# v784: tên thẻ của món Đặc biệt tuần trên trang đặt bánh, để nút Đặt bánh mở đúng món.
+				"khoa_banh": str(m.get("khoa_banh") or "")})
 	return dien_mo_ta(chon_trang_chinh(ra))
 
 
@@ -222,6 +224,28 @@ def mon_theo_mua(d):
 	return [{"ma": m.get("ma"), "ten": m.get("ten"), "mo_ta": m.get("ruot") or "", "anh": m.get("anh"),
 		"gia": m.get("gia"), "con": HET if m.get("het") else CON, "nguon": NGUON_MUA, "khoa_nhom": khoa.get(m.get("ma"), "")}
 		for m in d.get("mon") or []]
+
+
+def duong_dat(m):
+	"""THUẦN (v784, anh Việt 11/12/2026): link nút "Đặt bánh" trên trang /mon mở thẳng
+	đúng bánh trên trang đặt bánh, không về trang chủ.
+	  - bánh theo mùa: khung chọn bánh của mùa, chọn sẵn đúng size của trang này
+	    (/in-season/<mã size>, kho-banh.js timNhomMua nhận cả mã size);
+	  - món Đặc biệt tuần: khung chọn bánh của món (/banh/<tên thẻ>, cùng luật slug thuan.js);
+	  - thiếu dữ liệu: trang đặt bánh như cũ.
+	Viết dạng /banh#/<màn> để chạy trên mọi tên miền: tên miền khách tự đổi sang đường
+	sạch lúc nạp trang (duong-sach.js doiLinkCu), tên miền khác giữ #/ như cũ."""
+	m = m or {}
+	ma = str(m.get("ma") or "").strip()
+	if m.get("nguon") == NGUON_MUA and ma:
+		return "/banh#/in-season/" + quote(ma, safe="")
+	if m.get("nguon") == NGUON_DAC_BIET and m.get("khoa_banh"):
+		from vagabond.in_san_web import slug
+
+		s = slug(m["khoa_banh"])
+		if s:
+			return "/banh#/banh/" + s
+	return "/banh"
 
 
 def duong_mon(ma, goc=GOC):
@@ -461,7 +485,7 @@ def _dac_biet():
 			cm = _tach_ten_size(i.item_name)[1]
 			ra.append({"ma": ma, "ten": ("%s %dcm" % (x.ten, cm)) if cm else x.ten, "mo_ta": m.get("mo_ta") or x.mo_ta or "",
 				"anh": m.get("anh") or anh, "gia": i.standard_rate, "con": con_mon,
-				"tu_luc": dot.get("mo_don") if con == DAT_TRUOC else "", "nguon": NGUON_DAC_BIET})
+				"tu_luc": dot.get("mo_don") if con == DAT_TRUOC else "", "nguon": NGUON_DAC_BIET, "khoa_banh": m["khoa"]})
 	return ra
 
 

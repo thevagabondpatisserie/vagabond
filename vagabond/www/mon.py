@@ -57,6 +57,8 @@ def get_context(context):
 	context.chu_trang_chu = e(gm.chu(nhan, "mon725_trang_chu"))
 	context.chu_duong_dan = e(gm.chu(nhan, "mon725_duong_dan"))
 	context.chu_nut_dat = e(gm.chu(nhan, "mon725_nut_dat"))
+	# v784: nút mở thẳng đúng bánh trên trang đặt bánh (trước: luôn về trang chủ /banh).
+	context.duong_dat = e(gm.duong_dat(m))
 	context.cung_nhom = [{"ten": e(x["ten"]), "duong": e(x["duong"]), "anh": e(x["anh"])} for x in gm.cung_nhom(ds, m)]
 	context.chan_trang = trang_khach.chan_trang_html(
 		don_web.PHAP_NHAN, don_web.lien_he(), noi_dung_web.chinh_sach_dang_hien())
