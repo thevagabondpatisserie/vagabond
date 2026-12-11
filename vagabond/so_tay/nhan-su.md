@@ -530,6 +530,25 @@ Nút [[Chấm công]] lớn ở đầu phân hệ Nhân sự.
 - Quên chấm thì bấm [[Bổ sung công]].
 - Tài khoản chưa nối hồ sơ nhân viên vẫn thấy nút [[Vào ca]] nhưng nút mờ, có câu nhờ Phòng Nhân sự nối hồ sơ.
 
+## Câu cho hôm nay và Thở 3 nhịp trên màn Chấm công
+Từ khoá: câu cho hôm nay, câu khác, ngạn ngữ, danh ngôn, thở 3 nhịp, chánh niệm, lời chào, chấm công
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Chấm công (/cham-cong) | [[Câu khác]], [[Thở 3 nhịp trước khi vào ca]], [[Xong]] |
+
+Đầu thẻ chấm công có lời chào theo buổi và tên, ví dụ "Chào buổi sáng, Ngọc". Ngay dưới nút tròn là thẻ Câu cho hôm nay: một câu về lao động, chánh niệm hoặc ý nghĩa sống, trích từ sách kinh điển phương Đông và phương Tây (Đạo Đức Kinh, Luận ngữ, Kinh Pháp Cú, Aristotle, Plato, Marcus Aurelius, Machiavelli...) và tục ngữ Việt Nam, ghi rõ tác giả, tác phẩm, chương. Dòng "Ý cho ca hôm nay" nói câu đó áp vào việc ở tiệm thế nào.
+
+**Các bước**
+1. Mở Chấm công. Mỗi lần mở là một câu khác; muốn đổi ngay thì bấm [[Câu khác]].
+2. Trước khi vào ca, có thể bấm [[Thở 3 nhịp trước khi vào ca]]: vòng tròn nở ra là hít vào 4 giây, thu lại là thở ra 6 giây, ba nhịp là 30 giây. Bấm [[Xong]] để đóng bất cứ lúc nào.
+3. Bấm [[Vào ca]] như bình thường.
+
+**Lưu ý**
+- Không bắt buộc đọc hay thở, không ghi lại gì; chấm công vẫn như cũ.
+- Khi nút là [[Ra ca]], thẻ Việc của ca đứng trước thẻ câu, và không có dòng Thở 3 nhịp.
+- Lời Việt là bản dịch ý từ nguyên tác. Muốn góp thêm câu thì gửi Giám đốc kèm tên sách và chương.
+
 ## Đăng ký ca
 Từ khoá: đăng ký ca, chọn ca, ca muốn làm, đăng ký lịch, nhận đăng ký
 
