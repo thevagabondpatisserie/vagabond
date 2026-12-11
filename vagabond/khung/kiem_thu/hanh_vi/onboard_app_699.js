@@ -235,6 +235,14 @@ async function mo(vai, kq) { XEM = kq; LUU_TRA = null; var m = dungMoi(vai); awa
     bam(q(m.khung, '[data-nscdluu]')); await tick(); await tick();
     var du = JSON.parse(goiTen(m, 'cai_dat_luu')[0].ts.du_lieu);
     bang('ô trống là null, 0 là "0", tài khoản đã chọn', [du.ty_le_thu_viec, du.thang_thu_viec, du.tai_khoan_phong_nhan_su], [null, '0', 'pns@example.com']);
+    // v787 (kế hoạch #731 phần 5): công tắc Phòng Nhân sự duyệt trên app, mặc định tắt; bật thì gửi 1,
+    // chọn lại tài khoản không làm mất công tắc vừa bật.
+    bang('mặc định tắt', du.pns_thao_tac, 0);
+    bam(q(m.khung, '[data-nscdpns]')); await tick();
+    bam(q(m.khung, '[data-nscdtk]')); await tick();
+    bam(q(sheet(m), '[data-i="1"]')); await tick(); await tick();
+    bam(q(m.khung, '[data-nscdluu]')); await tick(); await tick();
+    bang('bật rồi chọn lại tài khoản vẫn gửi 1', JSON.parse(goiTen(m, 'cai_dat_luu')[1].ts.du_lieu).pns_thao_tac, 1);
     var n = dungMoi(['Stock User']);
     await n.g.scrNsCaiDat(); await tick();
     dung('người không có quyền thấy khoá', chu(n.khung).indexOf('chỉ mở cho Kế toán và giám đốc') >= 0);
@@ -280,6 +288,16 @@ async function mo(vai, kq) { XEM = kq; LUU_TRA = null; var m = dungMoi(vai); awa
     var k = await mo(['Accounts Manager'], kqMan('Chờ duyệt', { luu: 1, de_xuat: 1, duyet: 1, tra_lai: 1 }, { phieu: cu }));
     bam(q(k.khung, '[data-obduyet]')); await tick();
     bang('phiếu cũ duyệt được ngay, không bị chặn vì sửa', goiTen(k, 'duyet').length, 1);
+  });
+
+  await ca('v787 Codex #737: nút Gửi lại email mời theo cờ gui_lai_moi (Phòng Nhân sự chỉ xem thì không có nút)', async function () {
+    var hs = { ma: 'HSNS-26-12-0001', tt: 'Chưa gửi', nhan: ['Chưa gửi', 'y'], xong: 1, tong: 5, email_tt: 'loi' };
+    var m = await mo(['VGB - Phòng Nhân sự'], kqMan('Phòng Nhân sự đã duyệt', {}, { ho_so: hs, gui_lai_moi: 0 }));
+    dung('vẫn thấy chip email lỗi', chu(q(m.khung, '[data-obhoso]')).indexOf('Email mời chưa gửi được') >= 0);
+    dung('chỉ xem: không có nút gửi lại', !q(m.khung, '[data-obmoi]'));
+    m = await mo(['Accounts Manager'], kqMan('Phòng Nhân sự đã duyệt', {}, { ho_so: hs, gui_lai_moi: 1 }));
+    bam(q(m.khung, '[data-obmoi]')); await tick(); await tick();
+    bang('được thao tác: bấm gọi gửi lại', m.goi.filter(function (x) { return x.duong === 'vagabond.ho_so_nhan_su.gui_lai_thu_moi'; }).map(function (x) { return x.ts.ma; }), ['HSNS-26-12-0001']);
   });
 
   console.log('v699 Onboard app: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');

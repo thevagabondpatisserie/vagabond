@@ -496,6 +496,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_form_mon_si_788,
 	# v789 Gợi ý cho Sales và thẻ Tạo đơn hiểu đúng ý khách (kiểm thử Sales 11/12/2026, BL-01, 03, 04, 06, 07, 08, 12).
 	thu_goi_y_dung_y_789,
+	# v787 Kế toán duyệt hồ sơ nhân sự, máy tự kiểm hồ sơ lúc điền và tải ảnh (anh Việt 11/12/2026).
+	thu_ho_so_tu_kiem_787,
 )
 
 

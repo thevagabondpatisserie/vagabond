@@ -996,7 +996,7 @@ def quan_ly_cua(vai=None, nguoi=None, chuc=None):
 	phạm vi được gán ở Quyền nhân sự cho đúng nút (chuc: duyet, xep_lich, bang_cong; None là bất kỳ)."""
 	vai = vai if vai is not None else _vai()
 	nguoi = nguoi or frappe.session.user
-	if la_ke_toan_gd(vai) or VAI_PNS in vai:
+	if la_ke_toan_gd(vai) or pns_chuc(vai, chuc):
 		return True, set(), set()
 	cd = _cd()
 	bp = {ma for ma, v in cd["bo_phan"].items() if nguoi in (v.get("phu_trach") or [])}
@@ -1026,6 +1026,17 @@ def pham_vi_nv(vai=None, nguoi=None):
 	return set(v.get("bo_phan") or []) or True
 
 
+def pns_chuc(vai, chuc):
+	"""v787 (Codex #737): Phòng Nhân sự xem bảng công, xuất tệp như trước; duyệt yêu cầu, xếp lịch chỉ
+	khi bật duyệt trên app (tắt là tài khoản chỉ xem). Sửa giờ chặn riêng ở sua_gio."""
+	if VAI_PNS not in set(vai or ()):
+		return False
+	if chuc in (None, "bang_cong"):
+		return True
+	from vagabond.onboard import pns_thao_tac_duoc
+	return pns_thao_tac_duoc(vai)
+
+
 def la_quan_ly_nv(vai=None, nguoi=None):
 	return pham_vi_nv(vai, nguoi) is not None
 
@@ -1034,6 +1045,22 @@ def _kiem_quan_ly(chuc=None):
 	if not la_quan_ly(chuc=chuc):
 		frappe.throw("Màn này chỉ mở cho người phụ trách bộ phận, phụ trách quầy, người được gán ở Quyền nhân sự, Kế toán và giám đốc.",
 			frappe.PermissionError)
+
+
+def _sua_gio_duoc():
+	"""v787: màn Bảng chấm công biết người xem có sửa giờ được không (cùng luật sua_gio)."""
+	return 1 if la_quan_ly(vai_sua_cong(_vai()), chuc="bang_cong") else 0
+
+
+def vai_sua_cong(vai):
+	"""v787 (Codex #737): bảng công chung chuc "bang_cong" cho xem và sửa giờ. Vai Phòng Nhân sự
+	cho XEM như trước; SỬA giờ chỉ khi bật duyệt trên app. Bỏ vai đó khỏi tập vai khi tắt, phạm vi
+	còn lại (phụ trách bộ phận, quầy, Quyền nhân sự, Kế toán, giám đốc) giữ nguyên."""
+	vai = set(vai or ())
+	if VAI_PNS not in vai:
+		return vai
+	from vagabond.onboard import pns_thao_tac_duoc
+	return vai if pns_thao_tac_duoc(vai) else vai - {VAI_PNS}
 
 
 def _trong_pham_vi(r, pham_vi):
@@ -2029,7 +2056,7 @@ def lam_bang_cong(che_do, ngay_xem=None, thang=None, chi_ma=None, bay_gio=None):
 		for x in dong:
 			dem[x["k"]] = dem.get(x["k"], 0) + 1
 		dem["da_vao"] = sum(1 for x in dong if x["vao"])
-		return {"che_do": che_do, "ngay": str(d0), "dong": dong, "dem": dem, "sua": 1}
+		return {"che_do": che_do, "ngay": str(d0), "dong": dong, "dem": dem, "sua": 1, "sua_gio": _sua_gio_duoc()}
 	theo = {}
 	for r, t in tinh:
 		g = theo.setdefault(r.nhan_vien, {"nhan_vien": r.nhan_vien, "ho_ten": r.ho_ten, "bo_phan": r.bo_phan, "ds": [], "dong": []})
@@ -2043,7 +2070,7 @@ def lam_bang_cong(che_do, ngay_xem=None, thang=None, chi_ma=None, bay_gio=None):
 			"dong": g["dong"]})
 	nguoi.sort(key=lambda x: ({"r": 0, "y": 1, "g": 2}[x["mau"]], x["ho_ten"] or ""))
 	return {"che_do": che_do, "tu": str(d0), "den": str(d1), "nguoi": nguoi, "ky": ky or {}, "ke_toan": 1 if la_ke_toan_gd() else 0,
-		"thang": str(d0)[:7], "hom_nay": str(hn)}
+		"thang": str(d0)[:7], "hom_nay": str(hn), "sua_gio": _sua_gio_duoc()}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -2056,7 +2083,7 @@ def sua_gio(ma=None, vao=None, ra=None, ly_do=None, ban_luu=None):
 	if not ma or not frappe.db.sql("select name from `tab%s` where name=%%s for update" % DT_LICH, (ma,)):
 		frappe.throw("Không thấy ca.")
 	r = frappe.get_doc(DT_LICH, ma)
-	if not _trong_pham_vi({"bo_phan": r.bo_phan, "diem": r.diem}, quan_ly_cua(chuc="bang_cong")):
+	if not _trong_pham_vi({"bo_phan": r.bo_phan, "diem": r.diem}, quan_ly_cua(vai_sua_cong(_vai()), chuc="bang_cong")):
 		frappe.throw("Bạn không sửa giờ của người này.", frappe.PermissionError)
 	if ban_luu not in (None, "") and int(ban_luu) != int(r.ban_luu or 0):
 		frappe.throw("Ca này vừa được sửa ở nơi khác. Mở lại rồi sửa tiếp.")

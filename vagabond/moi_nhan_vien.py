@@ -366,10 +366,11 @@ def _vai_nghiep_vu(u):
 def _quyen(vai=None):
 	"""(mời nhân viên được, mời Phòng Nhân sự được). Kế toán, giám đốc mời cả hai; Phòng Nhân sự
 	mời nhân viên."""
-	from vagabond.onboard import la_nguoi_duyet, la_pns
+	from vagabond.onboard import la_nguoi_duyet, pns_thao_tac_duoc
 	vai = _vai() if vai is None else vai
 	gd = la_nguoi_duyet(vai)
-	return bool(gd or la_pns(vai)), bool(gd)
+	# v787: Phòng Nhân sự chỉ mời khi bật duyệt trên app (tắt là tài khoản chỉ xem).
+	return bool(gd or pns_thao_tac_duoc(vai)), bool(gd)
 
 
 def _kiem(pns=False):

@@ -203,8 +203,19 @@ def _buoc():
 	dung("có tài khoản: Phòng Nhân sự duyệt", hs.nguoi_duyet_duoc({ob.VAI_PNS}, True))
 	dung("có tài khoản: giám đốc không duyệt thay", not hs.nguoi_duyet_duoc({"Giám đốc"}, True))
 	dung("chưa có tài khoản: giám đốc duyệt", hs.nguoi_duyet_duoc({"Giám đốc"}, False))
-	dung("Kế toán không duyệt", not hs.nguoi_duyet_duoc({"Accounts Manager", "AP Kiểm soát (FIN)"}, False))
-	dung("Kế toán không xem giấy tờ", not hs.xem_duoc({"Accounts Manager"}, False))
+	# v787 (anh Việt chốt 11/12/2026): Kế toán duyệt và xem giấy tờ thay Phòng Nhân sự bên ngoài.
+	dung("chưa có tài khoản: Kế toán duyệt (v787)", hs.nguoi_duyet_duoc({"Accounts Manager"}, False))
+	dung("có tài khoản: Kế toán không duyệt thay", not hs.nguoi_duyet_duoc({"Accounts Manager", "AP Kiểm soát (FIN)"}, True))
+	dung("Kế toán xem giấy tờ (v787)", hs.xem_duoc({"Accounts Manager"}, False))
+	# Nghiệm thu #737: chi tiết đối chiếu chỉ cho người duyệt đang được giao, Kế toán, giám đốc.
+	la("ai thấy chi tiết đối chiếu", [hs.xem_doi_chieu(v, d) for v, d in ((set(), False), ({ob.VAI_PNS}, False), ({ob.VAI_PNS}, True),
+		({"Accounts Manager"}, False), ({"AP Giám đốc"}, False), ({"VGB - Tuyển dụng"}, False))], [False, False, True, True, True, False])
+	# Codex #737: lời đồng ý phải nói Kế toán xem được, đổi chữ là lên phiên bản; người đã đồng ý
+	# bản cũ (HS-1) phải đồng ý lại trước khi tải giấy tờ.
+	dung("lời đồng ý nêu Kế toán", "Kế toán" in hs.LOI_DONG_Y)
+	dung("phiên bản lời đồng ý mới", not hs.PHIEN_BAN_DONG_Y.startswith("HS-1"))
+	dung("đã đồng ý HS-1 thì phải đồng ý lại", not hs._da_dong_y({"dong_y_phien_ban": "HS-1 (29/11/2026)", "dong_y_luc": "2026-12-01 10:00:00"}))
+	dung("đồng ý bản hiện tại thì đủ", hs._da_dong_y({"dong_y_phien_ban": hs.PHIEN_BAN_DONG_Y, "dong_y_luc": "2026-12-11 10:00:00"}))
 	dung("quản lý tuyển dụng không xem giấy tờ", not hs.xem_duoc({"VGB - Tuyển dụng", "Stock Manager"}, False))
 	dung("chính người đó xem", hs.xem_duoc(set(), True))
 	dung("Phòng Nhân sự, giám đốc xem", hs.xem_duoc({ob.VAI_PNS}, False) and hs.xem_duoc({"AP Giám đốc"}, False))

@@ -12,6 +12,15 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v792
+- Đề xuất onboard người mới và gửi Phòng Nhân sự
+- Đánh giá thử việc và báo Phòng Nhân sự ký hợp đồng
+- Ghi nhận hết thử việc của người chuyển từ iPOS
+- Cài đặt nhân sự: email Phòng Nhân sự và thử việc mặc định
+- Máy kiểm hồ sơ nhân sự
+- Duyệt hồ sơ nhân sự người mới
+- Hoàn thiện hồ sơ nhân sự của người mới
+
 ## v791
 - Chat tư vấn khách: Đổi món và gợi ý theo đúng ý khách
 
