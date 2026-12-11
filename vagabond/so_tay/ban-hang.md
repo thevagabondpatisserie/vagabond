@@ -2013,7 +2013,7 @@ Ngày giao do Sales chốt. Ngày làm do Bếp xếp. Chưa ai xếp thì Bếp
 - Số sỉ trừ vào Bán được từ ngày làm tới lúc giao (bánh còn trong tủ qua đêm). Giao xong thì chuyển sang cột Kênh khác của ngày giao, không trừ hai lần.
 - Ngày giao: đơn làm hôm trước hiện ở mục Giao ngày này, đã làm hôm trước.
 - Ngày làm chọn từ hôm nay tới ngày giao, sớm nhất 7 ngày trước ngày giao.
-- Sales dời ngày giao thì ngày làm về trước ngày giao mới 1 ngày. Bếp xếp lại nếu cần.
+- Sales dời sang ngày giao khác thì ngày làm về trước ngày giao mới 1 ngày. Lưu lại đúng ngày cũ, hay khách đồng ý ngày Sales đề xuất, thì giữ ngày Bếp đã xếp.
 - Màn Đơn sỉ web (thẻ Lịch giao) có dòng Bếp làm để Sales xem.
 - Bảng ngày cũ chỉ xem, không đổi ngày làm được.
 

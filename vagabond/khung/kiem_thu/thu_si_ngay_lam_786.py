@@ -242,7 +242,7 @@ class _So:
 			"ngay_lam": str(bs.ngay_lam_tinh(self.o["vgb_si_ngay_lam"], hen) or ""),
 			"lam_da_xep": 1 if self.o["vgb_si_ngay_lam"] else 0, "ghi_chu": "", "tinh_bep": 1, "dong": []}
 
-	def chay(self, ham, *a, vai=("Manufacturing User",)):
+	def chay(self, ham, *a, vai=("Manufacturing User",), them=()):
 		def set_value(dt, ten, k, v=None, update_modified=True):
 			self.o[k] = v
 		ps = [mock.patch.object(bs, "tom_tat", self.t), mock.patch.object(bs, "_khoa_don", lambda n: None),
@@ -252,7 +252,7 @@ class _So:
 			mock.patch.object(_fr.db, "sql", lambda *x, **k: []),
 			mock.patch.object(_fr.db, "get_value", lambda dt, n, k=None, **kw: self.o.get(k) if isinstance(k, str) else None),
 			mock.patch.object(_fr, "get_doc", lambda *x, **k: _fr._dict(add_comment=lambda *y: self.cmt.append(y[1]))),
-			mock.patch.object(_fr.db, "commit", lambda: None)]
+			mock.patch.object(_fr.db, "commit", lambda: None)] + list(them)
 		for p in ps:
 			p.start()
 		try:
@@ -322,3 +322,51 @@ def _truong():
 	la("có một ô", len(f), 1)
 	la("thuộc tính", (f[0]["fieldtype"], f[0]["insert_after"], f[0]["read_only"], f[0]["no_copy"]),
 		("Date", "vgb_si_ngay_dong_y", 1, 1))
+
+
+@ca("v786 góp ý #730: Sales lưu lại ĐÚNG ngày giao cũ thì giữ ngày Bếp đã xếp (thứ Tư), lưu hai lần vẫn vậy; ngày giao đổi thật thì mới đặt lại")
+def _sales_luu_lai():
+	so = _So(lam="2026-12-16")
+	so.chay(bs.xep_lich, "SO-SI", THU_SAU, vai=("Sales User",))
+	so.chay(bs.xep_lich, "SO-SI", THU_SAU, vai=("Sales User",))
+	la("giữ thứ Tư", (so.o["vgb_si_ngay_lam"], so.t()["ngay_lam"]), ("2026-12-16", "2026-12-16"))
+	la("không chuyển số giữ sang thứ Năm: mọi lần đo vẫn gồm thứ Tư", [("2026-12-16" in d) for d in so.do], [True, True])
+	so.chay(bs.xep_lich, "SO-SI", "2026-12-22", vai=("Sales User",))
+	la("đổi thật: đặt lại", so.o["vgb_si_ngay_lam"], None)
+
+
+def _dong_y(so, ngay):
+	"""Khách bấm Đồng ý trong tài khoản: đúng chuỗi dong_y_lich, phiếu đặt giả."""
+	kh = _fr._dict(name="SI00012")
+
+	def gv(dt, n, k=None, **kw):
+		return "SO-SI" if isinstance(n, dict) else so.o.get(k)
+	return so.chay(bs.dong_y_lich, "BSI26120001", ngay, vai=("Website User",), them=(
+		mock.patch.object(bs, "_khach_phien", lambda: (kh, "")), mock.patch.object(bs, "_khong_cache", lambda: None),
+		mock.patch.object(bs, "_doi_ngay_giao", lambda n, d: so.o.__setitem__("delivery_date", str(d))),
+		mock.patch.object(_fr.db, "get_value", gv)))
+
+
+@ca("v786 góp ý #730: Bếp xếp ngày làm cho chính ngày Sales đề xuất; khách đồng ý thì giữ ngày đó; trước khi đồng ý chưa tính giữ chỗ")
+def _dong_y_giu():
+	so = _So(giao=THU_SAU)
+	so.chay(bs.xep_lich, "SO-SI", "2026-12-21", vai=("Sales User",))
+	la("Sales đề xuất 21/12: chờ khách, ngày làm mặc định 20/12", (so.t()["lich"], so.t()["ngay_lam"]), ("cho_khach", "2026-12-20"))
+	so.chay(bs.xep_ngay_lam, "SO-SI", THU_SAU)
+	la("Bếp xếp 18/12 cho đề xuất 21/12", so.o["vgb_si_ngay_lam"], THU_SAU)
+	la("trước khi đồng ý: không tính vào Bếp", bs.tinh_vao_bep(so.t()["lich"], so.tt), False)
+	_dong_y(so, "2026-12-21")
+	la("đồng ý: đã chốt, giữ ngày Bếp xếp", (so.t()["lich"], so.o["vgb_si_ngay_lam"], so.t()["ngay_hen"]), ("da_chot", THU_SAU, "2026-12-21"))
+
+
+@ca("v786 góp ý #730: Sales đề xuất ngày khác rồi quay lại ngày khách muốn: ngày làm đặt lại, lời đồng ý cũ không dùng lại")
+def _de_xuat_quay_lai():
+	so = _So(lam="2026-12-16")
+	so.chay(bs.xep_lich, "SO-SI", "2026-12-21", vai=("Sales User",))
+	la("đề xuất ngày khác: đặt lại", so.o["vgb_si_ngay_lam"], None)
+	so.chay(bs.xep_ngay_lam, "SO-SI", "2026-12-19")
+	so.chay(bs.xep_lich, "SO-SI", THU_SAU, vai=("Sales User",))
+	la("quay lại ngày khách muốn: đã chốt, ngày làm theo ngày giao mới", (so.t()["lich"], so.o["vgb_si_ngay_lam"], so.t()["ngay_lam"]),
+		("da_chot", None, THU_NAM))
+	so.chay(bs.xep_lich, "SO-SI", "2026-12-21", vai=("Sales User",))
+	la("đề xuất lại 21/12: chờ khách đồng ý lần nữa", so.t()["lich"], "cho_khach")

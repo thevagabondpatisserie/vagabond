@@ -1942,7 +1942,10 @@ def xep_lich(name, ngay):
 		frappe.throw(str(e))
 	cu = t["ngay_hen"]
 	frappe.db.set_value(SO, name, "vgb_si_ngay_xn", str(n), update_modified=True)
-	_dat_lai_ngay_lam(name, n)
+	# Chỉ đặt lại ngày làm khi ngày hẹn thật sự đổi: Sales lưu lại đúng ngày cũ thì
+	# giữ ngày Bếp đã xếp (góp ý anh Việt #730).
+	if ngay_iso(t["ngay_hen"]) != n:
+		_dat_lai_ngay_lam(name, n)
 	lich = xet_lich(t["ngay_muon"], n, frappe.db.get_value(SO, name, "vgb_si_ngay_dong_y"))[0]
 	if lich == "da_chot":
 		_doi_ngay_giao(name, n)
@@ -1979,7 +1982,10 @@ def dong_y_lich(ma, ngay):
 		frappe.throw(loi)
 	frappe.db.set_value(SO, ten, "vgb_si_ngay_dong_y", t["ngay_xn"], update_modified=True)
 	_doi_ngay_giao(ten, t["ngay_xn"])
-	_dat_lai_ngay_lam(ten, t["ngay_xn"])
+	# Ngày hẹn lúc chờ khách đã là ngày đề xuất: ngày làm Bếp xếp cho chính đề
+	# xuất đó giữ nguyên, chỉ từ lúc đồng ý mới tính giữ chỗ (#730).
+	if ngay_iso(t["ngay_hen"]) != ngay_iso(t["ngay_xn"]):
+		_dat_lai_ngay_lam(ten, t["ngay_xn"])
 	frappe.get_doc(SO, ten).add_comment("Comment", "Khách đồng ý ngày giao %s." % ngay_iso(t["ngay_xn"]).strftime("%d/%m/%Y"))
 	_do_lai_giu_cho(*sorted({str(x) for x in (t["ngay_muon"], t["ngay_xn"]) if x} | set(ngay_giu_si(t.get("ngay_lam"), t["ngay_hen"]))
 		| set(ngay_giu_si(ngay_lam_tinh(frappe.db.get_value(SO, ten, "vgb_si_ngay_lam"), t["ngay_xn"]), t["ngay_xn"]))))
