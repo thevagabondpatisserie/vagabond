@@ -1985,7 +1985,7 @@ Khách sỉ gửi Ngày muốn nhận. Sales xem lịch Bếp rồi chốt Ngày
 2. Bấm [[Chốt ngày giao]], chọn ngày Bếp làm kịp, bấm [[Lưu ngày giao]].
 3. Trùng ngày khách muốn: đơn chốt ngay. Khác ngày: đơn sang Chờ khách đồng ý, nhắn Zalo để khách vào Tài khoản bấm Đồng ý.
 4. Phải đổi lịch: bấm [[Dời ngày giao]]. Khách đồng ý lại ngày mới.
-5. Kiểm bánh: nhóm Đơn sỉ theo ngày nằm dưới các thẻ bánh. Đã chốt có tổng số sỉ phải làm; Chờ xếp lịch để Bếp cân đối.
+5. Kiểm bánh: nhóm Đơn sỉ Bếp làm nằm dưới các thẻ bánh, theo ngày làm (xem mục Đơn sỉ web: ngày làm của Bếp). Đã chốt có tổng số sỉ phải làm; Chờ xếp lịch để Bếp cân đối.
 
 **Lưu ý**
 - Chỉ đơn đã chốt và đủ điều kiện tiền (trả cuối kỳ, hoặc trả trước đã nhận đủ) mới trừ vào Bán được. Đơn chờ xếp lịch không trừ.
@@ -1993,6 +1993,29 @@ Khách sỉ gửi Ngày muốn nhận. Sales xem lịch Bếp rồi chốt Ngày
 - Ngày Sales đề xuất đã qua mà khách chưa đồng ý: khách không bấm Đồng ý được nữa. Sales bấm [[Dời ngày giao]] đề xuất ngày mới.
 - Đơn chưa chốt không chiếm suất của đợt Refill; phần đã giao vẫn tính.
 - Bếp thấy mã đơn, tên quán, món, số lượng; không thấy giá, tiền, số điện thoại.
+
+## Đơn sỉ web: ngày làm của Bếp
+Từ khoá: ngày làm sỉ, làm trước ngày giao, đổi ngày làm, đơn giao thứ Sáu làm thứ Năm, lịch sản xuất sỉ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp, Sales | Kiểm bánh, Đơn sỉ web | [[Đổi ngày làm]], [[Lưu ngày làm]] |
+
+Ngày giao do Sales chốt. Ngày làm do Bếp xếp. Chưa ai xếp thì Bếp làm trước ngày giao 1 ngày: đơn giao thứ Sáu hiện ở Kiểm bánh thứ Năm.
+
+**Các bước**
+1. Kiểm bánh: chọn ngày, kéo xuống nhóm Đơn sỉ Bếp làm.
+2. Mỗi đơn ghi Giao (ngày Sales chốt) và Làm (ngày Bếp làm).
+3. Muốn làm ngày khác: bấm [[Đổi ngày làm]], chọn ngày, bấm [[Lưu ngày làm]].
+4. Đơn chuyển sang Kiểm bánh của ngày làm mới. Ngày giao giữ nguyên.
+
+**Lưu ý**
+- Số sỉ trừ vào Bán được từ ngày làm tới lúc giao (bánh còn trong tủ qua đêm). Giao xong thì chuyển sang cột Kênh khác của ngày giao, không trừ hai lần.
+- Ngày giao: đơn làm hôm trước hiện ở mục Giao ngày này, đã làm hôm trước.
+- Ngày làm chọn từ hôm nay tới ngày giao, sớm nhất 7 ngày trước ngày giao.
+- Sales dời sang ngày giao khác thì ngày làm về trước ngày giao mới 1 ngày. Lưu lại đúng ngày cũ, hay khách đồng ý ngày Sales đề xuất, thì giữ ngày Bếp đã xếp.
+- Màn Đơn sỉ web (thẻ Lịch giao) có dòng Bếp làm để Sales xem.
+- Bảng ngày cũ chỉ xem, không đổi ngày làm được.
 
 ## Tin Zalo Bánh có sẵn hôm nay
 Từ khoá: bánh có sẵn, còn bánh gì, tư vấn khách, tin Zalo, ảnh bánh

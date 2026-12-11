@@ -436,6 +436,7 @@ def tong_ung_truoc(ds_thu):
 
 import frappe  # noqa: E402
 from frappe.utils import getdate  # noqa: E402
+from datetime import timedelta  # noqa: E402
 
 from vagabond.kiem_banh import TIEN_TO_MA  # noqa: E402
 
@@ -502,6 +503,53 @@ def doc_da_xuat_hd(ten_dong):
 	return ra
 
 
+def trai_ngay_giu_si(dong, lich, ngay=None):
+	"""Dòng đơn sỉ web trải ra mỗi ngày giữ chỗ [ngày làm, ngày giao]. THUẦN.
+	`lich` là {phiếu đặt: (ngày làm, ngày giao)} của banh_si.lich_cua_don. Có
+	`ngay` thì chỉ giữ bản của ngày đó. Dòng phiếu thường giữ nguyên."""
+	from vagabond.banh_si import ngay_giu_si
+
+	ra = []
+	for d in dong or []:
+		k = (lich or {}).get(d.get("parent")) if isinstance(d, dict) else None
+		if not k:
+			ra.append(d)
+			continue
+		for n in ngay_giu_si(*k):
+			if ngay is None or n == str(ngay)[:10]:
+				x = type(d)(d)
+				x["delivery_date"] = n
+				ra.append(x)
+	return ra
+
+
+def doi_sang_ngay_lam(dong, lam):
+	"""v786 (#704 đợt 3): dòng của đơn sỉ web lấy NGÀY LÀM (Bếp xếp) làm ngày
+	giữ chỗ thay cho ngày giao. THUẦN. `lam` là {phiếu đặt: ngày làm} của
+	banh_si.ngay_lam_cua_don; phiếu đặt thường giữ nguyên ngày giao."""
+	ra = []
+	for d in dong or []:
+		n = (lam or {}).get(d.get("parent")) if isinstance(d, dict) else None
+		if n:
+			d = type(d)(d)  # giữ kiểu frappe._dict, không sửa dòng gốc
+			d["delivery_date"] = str(n)
+		ra.append(d)
+	return ra
+
+
+def loc_theo_ngay(dong, tu, den=None):
+	"""Dòng có ngày giữ chỗ trong [tu, den), hoặc đúng ngày `tu` khi không có
+	`den`. THUẦN. Ngày so theo chuỗi ISO."""
+	t = str(tu)[:10]
+	d = str(den)[:10] if den is not None else None
+	ra = []
+	for x in dong or []:
+		n = str(x.get("delivery_date") or "")[:10]
+		if (d is None and n == t) or (d is not None and t <= n < d):
+			ra.append(x)
+	return ra
+
+
 def kem_da_xuat_hd(dong):
 	"""Dòng phiếu đặt (có ô name) kèm `da_xuat_hd` đọc từ hoá đơn thật."""
 	dong = list(dong or [])
@@ -535,15 +583,31 @@ def dong_phieu_dat(ngay=None):
 	cha = [x for x in cha if x not in bo]
 	if not cha:
 		return []
-	loc_dong = {"parent": ["in", cha]}
-	if ngay:
-		loc_dong["delivery_date"] = str(getdate(ngay))
-	return kem_da_xuat_hd(frappe.get_all(
-		"Sales Order Item",
-		filters=loc_dong,
-		fields=["name", "item_code", "delivery_date", "qty", "delivered_qty"],
-		limit_page_length=0,
-	))
+	# v786 (#704 đợt 3): đơn sỉ web giữ chỗ từ NGÀY LÀM Bếp xếp tới hết ngày giao
+	# (đơn giao thứ Sáu làm thứ Năm trừ Bán được thứ Năm, và thứ Sáu tới lúc giao
+	# vì bánh còn trong tủ, Codex #730). Giao xong thì nhả như đơn thường.
+	lich = banh_si.lich_cua_don(cha)
+	thuong = [x for x in cha if x not in lich]
+	si = [x for x in cha if x in lich and (not ngay or str(getdate(ngay)) in banh_si.ngay_giu_si(*lich[x]))]
+	ra = []
+	if thuong:
+		loc_dong = {"parent": ["in", thuong]}
+		if ngay:
+			loc_dong["delivery_date"] = str(getdate(ngay))
+		ra += frappe.get_all(
+			"Sales Order Item",
+			filters=loc_dong,
+			fields=["name", "parent", "item_code", "delivery_date", "qty", "delivered_qty"],
+			limit_page_length=0,
+		)
+	if si:
+		ra += trai_ngay_giu_si(frappe.get_all(
+			"Sales Order Item",
+			filters={"parent": ["in", si]},
+			fields=["name", "parent", "item_code", "delivery_date", "qty", "delivered_qty"],
+			limit_page_length=0,
+		), lich, getdate(ngay) if ngay else None)
+	return kem_da_xuat_hd(ra)
 
 
 def dong_tieu_thu(tu, den):
@@ -554,16 +618,22 @@ def dong_tieu_thu(tu, den):
 	nhiêu bánh, không chỉ phần còn giữ chỗ (dong_phieu_dat bỏ phiếu đã đóng,
 	gom_giu_cho trừ phần đã giao). Một câu nối có lọc ngày giao, không kéo
 	mọi phiếu từ trước tới nay."""
+	from vagabond import banh_si
+
+	# v786 (#704 đợt 3): đơn sỉ web chiếm suất mẻ của NGÀY LÀM. Đọc rộng thêm
+	# LAM_SOM_NHAT ngày sau `den` (đơn giao sau khoảng nhưng làm trong khoảng),
+	# đổi sang ngày làm rồi mới lọc lại [tu, den).
 	dong = frappe.db.sql(
 		"""select i.name, i.parent, i.item_code, i.delivery_date, i.qty, i.delivered_qty, s.status as trang_thai
 		from `tabSales Order Item` i join `tabSales Order` s on s.name = i.parent
 		where s.docstatus = 1 and s.status != 'Cancelled' and i.delivery_date >= %s and i.delivery_date < %s""",
-		(str(getdate(tu)), str(getdate(den))), as_dict=True)
+		(str(getdate(tu)), str(getdate(den) + timedelta(days=banh_si.LAM_SOM_NHAT))), as_dict=True)
+	dong = [dict(d, delivery_date=str(d.get("delivery_date") or "")) for d in dong]
+	dong = loc_theo_ngay(doi_sang_ngay_lam(dong, banh_si.ngay_lam_cua_don(
+		{d.get("parent") for d in dong if d.get("parent")})), getdate(tu), getdate(den))
 	# v770 Codex #708: đơn sỉ web chưa đủ điều kiện làm (chưa chốt lịch, trả
 	# trước chưa đủ tiền) không chiếm suất mẻ, chỉ phần đã giao hay đã xuất
 	# hoá đơn còn tính. Cùng một nguồn với dong_phieu_dat: banh_si.don_khong_tinh.
-	from vagabond import banh_si
-
 	bo = banh_si.don_khong_tinh({d.get("parent") for d in dong if d.get("parent")})
 	return kem_da_xuat_hd([dict(d, chua_giu=1) if d.get("parent") in bo else d for d in dong])
 
@@ -597,7 +667,16 @@ def ngay_nhan_cua(doc):
 			"item_code": d.get("item_code") if hasattr(d, "get") else getattr(d, "item_code", None),
 			"delivery_date": d.get("delivery_date") if hasattr(d, "get") else getattr(d, "delivery_date", None),
 		})
-	return ngay_nhan_cua_phieu(ra, TIEN_TO_MA)
+	ngay = ngay_nhan_cua_phieu(ra, TIEN_TO_MA)
+	# v786: đơn sỉ web giữ chỗ từ ngày làm tới ngày giao, đo lại cả các ngày đó.
+	if ngay and doc.get("vgb_si_ma"):
+		from vagabond import banh_si
+
+		hen = banh_si.ngay_dang_hen(doc.get("vgb_si_ngay_muon"), doc.get("vgb_si_ngay_xn"), doc.get("delivery_date"))
+		for n in banh_si.ngay_giu_si(banh_si.ngay_lam_tinh(doc.get("vgb_si_ngay_lam"), hen), hen):
+			if n not in ngay:
+				ngay.append(n)
+	return ngay
 
 
 def thu_ung_truoc(quay, tu_luc, den_luc, theo_ngay=False):
