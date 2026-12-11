@@ -197,6 +197,13 @@ def ghi_tin(tin):
 		# Lần hỏi mới sau khi đơn cũ đã xong: giai đoạn quay về Mới hỏi.
 		if h.get("giai_doan") == "Đã nhận":
 			cap["giai_doan"] = "Mới hỏi"
+			# v777: loại chat Sales chọn tay cho lần hỏi trước trả về cho trợ lý xếp lại.
+			cap["loai_chat_tay"] = 0
+		from vagabond import hop_thu_goi_y
+
+		if hop_thu_goi_y.bat(c):
+			# v777 Gợi ý cho Sales: hẹn trợ lý đọc lại sau khi khách ngừng nhắn (tin rời gom một lượt).
+			cap["goi_y_cho"] = hop_thu_goi_y.G.hen_doc(now_datetime(), hop_thu_goi_y.CHO_GIAY)
 		if not h.get("khach") and not h.get("sdt"):
 			so = t.tim_sdt(tin.get("noi_dung"))
 			if so:
@@ -541,6 +548,11 @@ def gui_trong_khoa(ht, chu, nguon, nguoi, khoa_gui, du_thao=None, tin_khach_cuoi
 	if tin_khach_cuoi and _tin_khach_cuoi(ht) != tin_khach_cuoi:
 		return {"ok": 0, "tin": du_thao or "", "bo_qua": 1,
 			"loi": "Khách vừa nhắn thêm sau câu trợ lý soạn: câu soạn chờ Sales duyệt."}
+	if tin_khach_cuoi and h.get("loai_chat") == "Khiếu nại":
+		# v777 (Codex #716): đọc loại chat HIỆN HÀNH dưới khoá. Sales vừa đổi sang Khiếu nại trong lúc
+		# trợ lý đang soạn thì câu soạn không tự gửi, nằm lại chờ Sales duyệt.
+		return {"ok": 0, "tin": du_thao or "", "bo_qua": 1,
+			"loi": "Hội thoại đang là Khiếu nại: câu trợ lý soạn chờ Sales duyệt."}
 	if khoa_gui:
 		cu = frappe.db.get_value(DT_TIN, {"hoi_thoai": ht, "khoa_gui": khoa_gui}, ["name", "trang_thai", "loi"], as_dict=True)
 		if cu and cu.trang_thai == "Lỗi":
@@ -687,11 +699,11 @@ def _ds_dong(r, bay_gio_giay):
 
 COT_DS = ("name", "kenh", "ten_hien", "ten_kenh_khach", "anh_dai_dien", "khach", "sdt", "sales", "giai_doan",
 	"hua_nhan_lai", "hen_luc", "tin_cuoi", "tin_cuoi_luc", "tin_cuoi_chieu", "han_nhan", "cho_tra_loi",
-	"so_chua_doc", "co_du_thao")
+	"so_chua_doc", "co_du_thao", "loai_chat")
 
 
 @frappe.whitelist()
-def danh_sach(tt="", kenh="", so_ngay=1, tim="", bat_dau=0, giai_doan=""):
+def danh_sach(tt="", kenh="", so_ngay=1, tim="", bat_dau=0, giai_doan="", loai=""):
 	"""Màn Chat tư vấn khách: dòng hội thoại kèm số đếm từng chip trên ĐỦ bộ lọc."""
 	_kiem()
 	bay_gio = now_datetime()
@@ -702,35 +714,50 @@ def danh_sach(tt="", kenh="", so_ngay=1, tim="", bat_dau=0, giai_doan=""):
 	tt = tt if tt in t.LOC_TT else ""
 	kenh = kenh if kenh in t.KENH else ""
 	gd = giai_doan if giai_doan in t.GIAI_DOAN else ""
+	from vagabond import goi_y_sales_thuan as G
+
+	loai = loai if loai in G.LOAI_CHAT else ""
 	nguoi = frappe.session.user
 	try:
-		where, ts = t.dk_loc(tt, kenh, so_ngay, tim, nguoi, bg, gd)
+		where, ts = t.dk_loc(tt, kenh, so_ngay, tim, nguoi, bg, gd, loai)
 	except ValueError:
 		frappe.throw("Bộ lọc không hợp lệ.")
 	bat_dau = max(0, cint(bat_dau))
-	dong = frappe.db.sql("select %s from `tab%s` h where %s order by h.tin_cuoi_luc desc, h.name desc limit %%s offset %%s"
+	# v777: khiếu nại đang chờ trả lời nổi lên đầu danh sách (cùng thứ tự trên mọi trang).
+	dong = frappe.db.sql("select %s from `tab%s` h where %s order by (h.loai_chat = 'Khiếu nại' and h.cho_tra_loi = 1) desc, "
+		"h.tin_cuoi_luc desc, h.name desc limit %%s offset %%s"
 		% (", ".join("h." + x for x in COT_DS), DT_HT, where), tuple(ts) + (TRANG_DS + 1, bat_dau), as_dict=True)
 	con = 1 if len(dong) > TRANG_DS else 0
 	dong = dong[:TRANG_DS]
 	g = _giay(bay_gio)
 	dem_tt = {}
 	for ma in t.LOC_TT:
-		w, p = t.dk_loc(ma, kenh, so_ngay, tim, nguoi, bg, gd)
+		w, p = t.dk_loc(ma, kenh, so_ngay, tim, nguoi, bg, gd, loai)
 		dem_tt[ma] = cint(frappe.db.sql("select count(*) from `tab%s` h where %s" % (DT_HT, w), tuple(p))[0][0])
-	w, p = t.dk_loc(tt, "", so_ngay, tim, nguoi, bg, gd)
+	w, p = t.dk_loc(tt, "", so_ngay, tim, nguoi, bg, gd, loai)
 	dem_kenh = {"": 0}
 	for k, n in frappe.db.sql("select h.kenh, count(*) from `tab%s` h where %s group by h.kenh" % (DT_HT, w), tuple(p)):
 		dem_kenh[k] = cint(n)
 		dem_kenh[""] += cint(n)
+	# v777: chip loại chat có đếm trên ĐỦ bộ lọc đang xem (trừ chính chip loại).
+	w, p = t.dk_loc(tt, kenh, so_ngay, tim, nguoi, bg, gd)
+	dem_loai = {"": 0}
+	for k, n in frappe.db.sql("select ifnull(h.loai_chat, ''), count(*) from `tab%s` h where %s group by ifnull(h.loai_chat, '')" % (DT_HT, w), tuple(p)):
+		if k:
+			dem_loai[k] = cint(n)
+		dem_loai[""] += cint(n)
 	ten_sales = _ten_nguoi([r.sales for r in dong])
 	ra = []
 	for r in dong:
 		x = _ds_dong(r, g)
 		x["ten_sales"] = ten_sales.get(r.sales or "", "")
+		x["loai_mau"] = G.MAU_LOAI.get(r.get("loai_chat") or "", "xm")
 		ra.append(x)
 	c = cd()
 	return {
 		"ds": ra, "con_nua": con, "bat_dau": bat_dau, "dem_tt": dem_tt, "dem_kenh": dem_kenh, "giai_doan": gd,
+		"loai": loai, "dem_loai": dem_loai,
+		"loai_ds": [{"ma": x, "mau": G.MAU_LOAI[x]} for x in G.LOAI_CHAT],
 		"tom": {"chua_tra_loi": dem_tt.get(t.TT_CHUA_TRA_LOI, 0), "cho_tt": dem_tt.get(t.TT_CHO_TT, 0),
 			"hua": dem_tt.get(t.TT_HUA, 0)},
 		"loc_tt": [{"ma": m, "ten": t.TEN_LOC_TT[m]} for m in t.LOC_TT],
@@ -801,6 +828,10 @@ def mo(ht=None, truoc=None):
 
 	# v757: chip Gọi khách (anh/chị) và nút Mời đánh giá Google.
 	them = tin_tu_dong.cho_hoi_thoai(ht, h.get("xung_ho"))
+	from vagabond import hop_thu_goi_y
+
+	# v777: loại chat, tóm tắt và Gợi ý cho Sales (chỉ Sales thấy).
+	goi_y = hop_thu_goi_y.cho_hoi_thoai(h)
 	h = _ds_dong({k: h.get(k) for k in COT_DS + ("ma_khach_kenh", "nguon_qc", "khach_nhan_cuoi")}, _giay(bay_gio))
 	h["khach_nhan_cuoi"] = str(h.get("khach_nhan_cuoi") or "")
 	h["ten_sales"] = ten.get(h.get("sales") or "", "")
@@ -809,7 +840,7 @@ def mo(ht=None, truoc=None):
 		"cua_so": cs, "gui_bat": 1 if gui_bat(c, h["kenh"]) else 0,
 		"giai_doan": [{"ma": g, "giai_thich": t.GIAI_THICH_GIAI_DOAN[g]} for g in t.GIAI_DOAN],
 		"cau_mau": cau_mau(c),
-		"xung": them["xung"], "xung_chon": them["xung_chon"], "danh_gia": them["danh_gia"],
+		"xung": them["xung"], "xung_chon": them["xung_chon"], "danh_gia": them["danh_gia"], "goi_y": goi_y,
 	}
 
 
@@ -1161,6 +1192,7 @@ def cai_dat():
 		"kenh": [{"ma": k, "ten": t.TEN_KENH[k], "nhan": 1 if cint(c.get(O_KENH[k][0])) else 0,
 			"gui": 1 if cint(c.get(O_KENH[k][1])) else 0} for k in t.KENH],
 		"tro_ly_bat": cint(c.get("tro_ly_bat")),
+		"goi_y_bat": cint(c.get("goi_y_bat")), "tu_dien_bat": cint(c.get("tu_dien_bat")),
 		"che_do": ma_che_do,
 		"che_do_ds": [{"ma": m, "ten": t.TEN_CHE_DO[m], "giai_thich": t.GIAI_THICH_CHE_DO[m]} for m in t.CHE_DO],
 		"quan_trong": doc_ds(c.get("quan_trong"), t.QUAN_TRONG_MAC_DINH),
@@ -1300,6 +1332,12 @@ def luu_cai_dat(du_lieu=None):
 		c.che_do = t.TEN_CHE_DO[d["che_do"]]
 	if d.get("tro_ly_bat") is not None:
 		c.tro_ly_bat = 1 if cint(d["tro_ly_bat"]) else 0
+	# v777: Gợi ý cho Sales và Tự điền nháp đơn (mặc định tắt; tự điền cần gợi ý bật).
+	for o in ("goi_y_bat", "tu_dien_bat"):
+		if d.get(o) is not None:
+			c.set(o, 1 if cint(d[o]) else 0)
+	if not cint(c.get("goi_y_bat")):
+		c.tu_dien_bat = 0
 	if d.get("quan_trong") is not None:
 		qt = [m for m in d["quan_trong"] if m in t.MA_QUAN_TRONG]
 		c.quan_trong = json.dumps(sorted(set(qt) | set(t.QUAN_TRONG_LUON)))

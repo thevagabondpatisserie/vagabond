@@ -171,7 +171,7 @@ def _cua():
 	kq, g = _chay()
 	la("đã kiểm quyền", g["kiem"], 1)
 	la("ô trả về", kq, {"dien": {"mon": [{"ma": "M1", "sl": 2, "ten": "Tên M1", "gia": 100000, "anh": ""}], "ngay": "2026-12-24",
-		"khung_gio": "13h - 15h"}, "chua_khop": [], "goi_y_mon": []})
+		"khung_gio": "13h - 15h"}, "chua_khop": [], "goi_y_mon": [], "lap_lai": 0})
 	he, hoi, dai = g["goi"][0]
 	la("luật trích đơn một nguồn", he, t.LUAT_DIEN_DON)
 	dung("hội thoại cũ trước, mới sau", hoi.index("Khách: Cho em") < hoi.index("Tiệm: Dạ tiệm"))

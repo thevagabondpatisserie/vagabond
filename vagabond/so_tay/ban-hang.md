@@ -2593,6 +2593,25 @@ Từ khoá: điền từ chat, trợ lý điền đơn, AI điền, kiểm lại
 - Mở sổ địa chỉ: địa chỉ trợ lý điền đứng đầu, mục Đang chọn cho đơn này. Bấm dòng đó để giữ; bấm bút để sửa, chọn gợi ý có phường và lưu vào sổ của khách. Bấm địa chỉ cũ bên dưới là đổi sang địa chỉ cũ.
 - Nút chỉ hiện khi quản trị hệ thống đã khai khoá trợ lý ở Cài đặt, mục Trợ lý. Mỗi ngày cả tiệm có 300 lượt.
 
+## Chat tư vấn khách: loại chat, Gợi ý cho Sales và tự điền nháp đơn
+Từ khoá: loại chat, hỏi mua, chốt đơn, khiếu nại, hỏi thông tin, gợi ý cho sales, tóm tắt, tự điền nháp, khách vừa đổi thông tin, dùng lại đơn trước
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách | Chip loại chat, [[Gợi ý cho Sales]] |
+| Quản lý Sales | Cài đặt trợ lý | [[Gợi ý cho Sales]], [[Tự điền nháp đơn]] |
+
+**Cách dùng**
+1. Quản lý Sales bật ở Cài đặt trợ lý, mục Gợi ý cho Sales (mặc định tắt). Tự điền nháp đơn chỉ bật được khi Gợi ý cho Sales đang bật.
+2. Khoảng một phút sau tin cuối của khách, trợ lý xếp loại: Hỏi mua, Chốt đơn, Khiếu nại, Hỏi thông tin, Khác. Lọc bằng chip loại; Khiếu nại đỏ, chưa trả lời thì đứng đầu.
+3. Xếp sai thì bấm chip loại trên đầu hội thoại để chọn lại; trợ lý không đổi lại loại Sales đã chọn.
+4. Bong bóng Gợi ý cho Sales cuối khung chat: tóm tắt và tối đa ba nút. Bấm chỉ mở màn hoặc chèn câu; Sales tự bấm Gửi.
+5. Tự điền nháp đơn: ô trống trên thẻ Tạo đơn tự điền, viền xanh AI điền. Khách đổi điều đã có thì hiện Khách vừa đổi thông tin: bấm [[Áp dụng]] hoặc [[Bỏ]].
+6. Hội thoại đã có đơn: chỉ điền ô khách nhắc trong tin sau đơn đó (tin "Cảm ơn em" không điền gì). Khách nói "lấy như lần trước" thì bong bóng có nút [[Dùng lại đơn trước]]: Sales bấm mới chép người nhận, địa chỉ, món; ngày, giờ, lời chúc hỏi lại.
+
+**Lưu ý**
+- Chỉ Sales thấy; trợ lý không tự tạo đơn, gửi tin hay hoàn tiền. Hội thoại Khiếu nại luôn chờ Sales duyệt.
+- Dùng chung 300 lượt/ngày của Điền từ chat, chừa 60 lượt cho Sales bấm tay.
 ## Chat tư vấn khách: tin tự động gửi khách và mời đánh giá Google
 Từ khoá: tin tự động, câu hẹn ngoài giờ, tin QR, xác nhận đơn, đã nhận tiền, gọi xe, link theo dõi, tài xế huỷ, giao xong, bánh sẵn sàng, đánh giá Google, xưng anh chị
 

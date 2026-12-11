@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Hoi Thoai",
- "modified": "2026-12-10 17:00:00.000000",
+ "modified": "2026-12-10 19:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Hội thoại của khách trên Facebook, Instagram, Zalo OA, WhatsApp (Chat tư vấn khách). Hệ thống ghi từ sự kiện của kênh.",
@@ -44,6 +44,9 @@
   "xung_ho",
   "sales",
   "giai_doan",
+  "loai_chat",
+  "loai_chat_tay",
+  "loai_chat_luc",
   "hua_nhan_lai",
   "hen_luc",
   "cb1",
@@ -63,7 +66,9 @@
   "han_nhan",
   "cho_tra_loi",
   "so_chua_doc",
-  "co_du_thao"
+  "co_du_thao",
+  "goi_y",
+  "goi_y_cho"
  ],
  "fields": [
   {
@@ -125,6 +130,26 @@
    "default": "Mới hỏi",
    "in_list_view": 1,
    "in_standard_filter": 1
+  },
+  {
+   "fieldname": "loai_chat",
+   "fieldtype": "Select",
+   "label": "Loại chat",
+   "options": "\nHỏi mua\nChốt đơn\nKhiếu nại\nHỏi thông tin\nKhác",
+   "in_standard_filter": 1,
+   "description": "Trợ lý xếp theo tin khách; Sales sửa được trên màn hội thoại."
+  },
+  {
+   "fieldname": "loai_chat_tay",
+   "fieldtype": "Check",
+   "label": "Sales đã chọn loại chat",
+   "read_only": 1
+  },
+  {
+   "fieldname": "loai_chat_luc",
+   "fieldtype": "Datetime",
+   "label": "Loại chat theo tin lúc",
+   "read_only": 1
   },
   {
    "fieldname": "hua_nhan_lai",
@@ -241,6 +266,18 @@
    "fieldname": "co_du_thao",
    "fieldtype": "Check",
    "label": "Trợ lý đã soạn",
+   "read_only": 1
+  },
+  {
+   "fieldname": "goi_y",
+   "fieldtype": "Long Text",
+   "label": "Gợi ý cho Sales (máy ghi)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "goi_y_cho",
+   "fieldtype": "Datetime",
+   "label": "Hẹn trợ lý đọc lại lúc",
    "read_only": 1
   }
  ],
