@@ -203,8 +203,10 @@ def _buoc():
 	dung("có tài khoản: Phòng Nhân sự duyệt", hs.nguoi_duyet_duoc({ob.VAI_PNS}, True))
 	dung("có tài khoản: giám đốc không duyệt thay", not hs.nguoi_duyet_duoc({"Giám đốc"}, True))
 	dung("chưa có tài khoản: giám đốc duyệt", hs.nguoi_duyet_duoc({"Giám đốc"}, False))
-	dung("Kế toán không duyệt", not hs.nguoi_duyet_duoc({"Accounts Manager", "AP Kiểm soát (FIN)"}, False))
-	dung("Kế toán không xem giấy tờ", not hs.xem_duoc({"Accounts Manager"}, False))
+	# v786 (anh Việt chốt 11/12/2026): Kế toán duyệt và xem giấy tờ thay Phòng Nhân sự bên ngoài.
+	dung("chưa có tài khoản: Kế toán duyệt (v786)", hs.nguoi_duyet_duoc({"Accounts Manager"}, False))
+	dung("có tài khoản: Kế toán không duyệt thay", not hs.nguoi_duyet_duoc({"Accounts Manager", "AP Kiểm soát (FIN)"}, True))
+	dung("Kế toán xem giấy tờ (v786)", hs.xem_duoc({"Accounts Manager"}, False))
 	dung("quản lý tuyển dụng không xem giấy tờ", not hs.xem_duoc({"VGB - Tuyển dụng", "Stock Manager"}, False))
 	dung("chính người đó xem", hs.xem_duoc(set(), True))
 	dung("Phòng Nhân sự, giám đốc xem", hs.xem_duoc({ob.VAI_PNS}, False) and hs.xem_duoc({"AP Giám đốc"}, False))

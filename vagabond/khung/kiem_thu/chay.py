@@ -489,6 +489,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_thu_tu_chat_783,
 	# v784 Lô chi MB phần 2: Gửi BGĐ, UNC cả lô, Chia sẻ UNC (anh Việt 11/12/2026).
 	thu_lo_chi_784,
+	# v786 Kế toán duyệt hồ sơ nhân sự, máy tự kiểm hồ sơ lúc điền và tải ảnh (anh Việt 11/12/2026).
+	thu_ho_so_tu_kiem_786,
 )
 
 

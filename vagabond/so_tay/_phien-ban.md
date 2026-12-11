@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v786
+- Máy kiểm hồ sơ nhân sự
+- Duyệt hồ sơ nhân sự người mới
+- Hoàn thiện hồ sơ nhân sự của người mới
+
 ## v785
 - Lô chi MB: gửi BGĐ, UNC cả lô và chia sẻ UNC
 - Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô

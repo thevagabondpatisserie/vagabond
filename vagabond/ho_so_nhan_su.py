@@ -21,6 +21,8 @@ import json
 import re
 from datetime import date, datetime, timedelta
 
+from vagabond import ho_so_tu_kiem as tk
+
 DT = "Vagabond Ho So Nhan Su"
 # v703: hồ sơ của nhân viên đang làm, chuyển từ iPOS HRM (không có phiếu onboard).
 NGUON_IPOS = "iPOS HRM"
@@ -33,6 +35,9 @@ TRANG_THAI = (CHUA_GUI, CHO_DUYET, TRA_LAI, DA_DUYET)
 
 # Giám đốc xem được giấy tờ (tài liệu 8.1). Kế toán không xem giấy tờ.
 VAI_GIAM_DOC = {"Giám đốc", "AP Giám đốc", "System Manager"}
+# v786 (anh Việt chốt 11/12/2026): Kế toán duyệt hồ sơ thay Phòng Nhân sự bên ngoài và xem được giấy
+# tờ để duyệt. Cùng tập vai kế toán của onboard.VAI_DUYET.
+VAI_KE_TOAN = {"Accounts Manager", "AP Kiểm soát (FIN)"}
 
 # Lời đồng ý trước khi tải giấy tờ. Đổi chữ thì đổi phiên bản: người đã đồng ý bản cũ
 # vẫn giữ bản cũ trong hồ sơ (lưu giờ và phiên bản).
@@ -538,20 +543,21 @@ VIEC = ("luu", "gui", "duyet", "tra_lai")
 
 
 def nguoi_duyet_duoc(vai, co_tk_pns):
-	"""THUẦN: bộ vai này duyệt hồ sơ được không. Có tài khoản Phòng Nhân sự thì chỉ
-	Phòng Nhân sự; chưa có thì giám đốc duyệt (Kế toán không xem giấy tờ, tài liệu 8.1)."""
+	"""THUẦN: bộ vai này duyệt hồ sơ được không. Có tài khoản Phòng Nhân sự trong Cài đặt thì
+	chỉ Phòng Nhân sự; chưa có (ô để trống) thì Kế toán hoặc giám đốc duyệt (v786, anh Việt chốt
+	11/12/2026: Phòng Nhân sự bên ngoài chỉ nhận dữ liệu tính lương, không duyệt hồ sơ)."""
 	from vagabond.onboard import VAI_PNS
 	vai = set(vai or ())
 	if co_tk_pns:
 		return VAI_PNS in vai
-	return bool(vai & VAI_GIAM_DOC)
+	return bool(vai & (VAI_GIAM_DOC | VAI_KE_TOAN))
 
 
 def xem_duoc(vai, la_chu):
 	"""THUẦN: ai mở được hồ sơ có giấy tờ."""
 	from vagabond.onboard import VAI_PNS
 	vai = set(vai or ())
-	return bool(la_chu or VAI_PNS in vai or vai & VAI_GIAM_DOC)
+	return bool(la_chu or VAI_PNS in vai or vai & (VAI_GIAM_DOC | VAI_KE_TOAN))
 
 
 def kiem_viec(tt, viec, la_chu, duyet_duoc):
@@ -705,6 +711,30 @@ def _co_tuyen_dung():
 	return tuyen_dung.co_quyen()
 
 
+def _so_trung(doc):
+	"""Số hồ sơ khác cùng số căn cước (chỉ số 12 chữ số; số rỗng không tính)."""
+	so = str(doc.get("so_cccd") or "").strip()
+	if len(so) != 12:
+		return 0
+	return int(frappe.db.count(DT, {"so_cccd": so, "name": ["!=", doc.name]}) or 0)
+
+
+def _tu_kiem(doc):
+	"""v786: máy kiểm hồ sơ (ho_so_tu_kiem.tong_hop) từ các ô đang lưu."""
+	return tk.tong_hop(_hs(doc), doc.ho_ten, _so_trung(doc))
+
+
+def _do_anh(du):
+	"""Số đo ảnh căn cước gốc (trước khi nén). Ảnh không đọc được thì để _nen_anh báo lỗi."""
+	import io
+
+	from PIL import Image, ImageOps
+	try:
+		return tk.do_anh(ImageOps.exif_transpose(Image.open(io.BytesIO(du))))
+	except Exception:
+		return None
+
+
 def _bay_gio():
 	return frappe.utils.now_datetime()
 
@@ -768,7 +798,7 @@ def _la_chu(doc):
 
 def _kiem_xem(doc):
 	if not xem_duoc(_vai(), _la_chu(doc)):
-		frappe.throw("Hồ sơ nhân sự có giấy tờ cá nhân nên chỉ mở cho chính người đó, Phòng Nhân sự và giám đốc.",
+		frappe.throw("Hồ sơ nhân sự có giấy tờ cá nhân nên chỉ mở cho chính người đó, Kế toán, giám đốc và Phòng Nhân sự.",
 			frappe.PermissionError)
 
 
@@ -825,6 +855,9 @@ def _cho_man(doc):
 		# v702: kết quả thử việc chỉ chính người đó thấy trên hồ sơ của mình (Điều 27 Bộ luật
 		# Lao động: người lao động được báo kết quả), không có điểm, nhận xét, lương.
 		"thu_viec": _ket_qua_tv(doc) if la_chu else None,
+		# v786: máy tự kiểm (số căn cước, ngày cấp, chủ tài khoản, ảnh) và ai duyệt hồ sơ.
+		"tu_kiem": _tu_kiem(doc),
+		"nguoi_duyet_chu": "Phòng Nhân sự" if _co_tk_pns() else "Kế toán hoặc giám đốc",
 	}
 
 
@@ -990,6 +1023,7 @@ def _tai(ma, khe, du, ban_luu):
 	loi = kiem_tep(khe, loai, len(du))
 	if loi:
 		frappe.throw(loi)
+	do = _do_anh(du) if khe in tk.KHE_CCCD and loai != "pdf" else None
 	if loai != "pdf":
 		du = _nen_anh(du, cd["nen_canh_dai"], cd["nen_kb"])
 		loai = "jpg"
@@ -1014,10 +1048,16 @@ def _tai(ma, khe, du, ban_luu):
 	_xoa_file(cu)
 	tep[khe] = {"file": fd.name, "ten": ten, "kb": int((len(du) + 1023) // 1024), "loai": "pdf" if loai == "pdf" else "anh",
 		"luc": str(_bay_gio())[:16]}
+	if do:
+		# v786: số đo ảnh gốc gắn với đúng tệp này; tải lại thì số đo đổi theo tệp mới.
+		tep[khe]["kiem"] = do
 	doc.tep = json.dumps(tep, ensure_ascii=False)
 	_ghi_nk(doc, "Tải %s" % ten)
 	_luu(doc)
-	return _cho_man(doc)
+	ra = _cho_man(doc)
+	# v786: cảnh báo của chính ảnh vừa tải, để màn báo ngay sau khi tải.
+	ra["canh_bao_tep"] = tk.kiem_anh(khe, do) if do else []
+	return ra
 
 
 @frappe.whitelist(methods=["POST"])
@@ -1065,6 +1105,9 @@ def gui(ma=None, ban_luu=None):
 	thieu = con_thieu(_hs(doc), _cd()["muc"], _da_dong_y(doc))
 	if thieu:
 		frappe.throw("Còn thiếu: %s." % "; ".join(thieu[:6]))
+	chan = tk.chan_gui(_tu_kiem(doc))
+	if chan:
+		frappe.throw(chan)
 	lan_dau = doc.trang_thai == CHUA_GUI
 	doc.trang_thai = CHO_DUYET
 	doc.luc_gui = _bay_gio()
@@ -1361,7 +1404,7 @@ def viec(nguoi, vai, chi_ma=None):
 	for r in frappe.get_all(DT, filters=dict(loc0, nguoi_dung=nguoi, trang_thai=["in", dang]), fields=F, limit_page_length=0):
 		tt, cau = han_hoan_thien(r.ngay_bat_dau, cd["nhac_truoc_ngay"], hn)
 		if r.trang_thai == TRA_LAI:
-			them(r, "Sửa hồ sơ nhân sự", "Phòng Nhân sự trả lại: %s" % str(r.ly_do_tra_lai or "")[:100], "tra_lai", "ho_so")
+			them(r, "Sửa hồ sơ nhân sự", "Bị trả lại: %s" % str(r.ly_do_tra_lai or "")[:100], "tra_lai", "ho_so")
 		elif r.nguon == NGUON_IPOS:
 			# v703: nhân viên đang làm, hồ sơ chuyển từ iPOS HRM: không có hạn ngày đi làm.
 			them(r, "Kiểm tra và bổ sung hồ sơ nhân sự", "Thông tin cũ đã điền sẵn, bổ sung phần còn thiếu rồi gửi duyệt",

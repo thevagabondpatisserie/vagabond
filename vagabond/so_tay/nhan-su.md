@@ -358,7 +358,8 @@ Phòng Nhân sự duyệt onboard thì hệ thống tạo tài khoản app và g
 2. Đọc lời đồng ý, bấm [[Tôi đã đọc và đồng ý]] (cần trước khi tải giấy tờ).
 3. Bấm từng phần, điền rồi bấm [[Lưu phần này]]. Lưu dở được.
 4. Căn cước: chụp mặt trước, mặt sau. Hệ thống tự nén và đặt tên theo họ tên.
-5. Đủ phần bắt buộc thì nút [[Gửi duyệt]] sáng lên, bấm để gửi Phòng Nhân sự.
+5. Xem thẻ Máy kiểm hồ sơ, sửa hết chấm đỏ.
+6. Đủ phần bắt buộc và không còn dòng đỏ thì nút [[Gửi duyệt]] sáng lên, bấm để gửi người duyệt (Kế toán hoặc giám đốc; có tài khoản Phòng Nhân sự thì Phòng Nhân sự).
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -366,23 +367,48 @@ Phòng Nhân sự duyệt onboard thì hệ thống tạo tài khoản app và g
 | Đọc và bấm Đồng ý ... trước khi tải giấy tờ | Bấm [[Tôi đã đọc và đồng ý]] ở màn Hồ sơ nhân sự |
 | Ảnh căn cước chỉ nhận ảnh chụp | Chụp ảnh, không dùng PDF |
 | Phần này không mở để sửa | Hồ sơ đang chờ duyệt, hoặc phần đó không bị trả lại |
+| Máy kiểm hồ sơ còn chấm đỏ | Xem mục Máy kiểm hồ sơ nhân sự |
 
 **Lưu ý**
-- Giấy tờ chỉ người đó, Phòng Nhân sự và giám đốc xem được. Quản lý chỉ thấy trạng thái.
+- Giấy tờ chỉ người đó, Kế toán, giám đốc và Phòng Nhân sự xem được. Quản lý chỉ thấy trạng thái.
 - Hệ thống nhắc trong Việc cần làm trước ngày đi làm và báo quản lý tuyển dụng.
 
-## Duyệt hồ sơ nhân sự người mới
-Từ khoá: duyệt hồ sơ, trả lại hồ sơ, Phòng Nhân sự, hồ sơ Nhân viên, giấy tờ hết hạn, xoá giấy tờ
+## Máy kiểm hồ sơ nhân sự
+Từ khoá: máy kiểm hồ sơ, số căn cước sai, căn cước không khớp năm sinh, căn cước trùng, ảnh căn cước mờ, chủ tài khoản khác họ tên
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Phòng Nhân sự; chưa có tài khoản Phòng Nhân sự thì giám đốc | Việc cần làm, Hồ sơ nhân sự chờ duyệt | [[Duyệt hồ sơ]] [[Trả lại]] |
+| Người mới, Kế toán, giám đốc | Hồ sơ nhân sự, thẻ Máy kiểm hồ sơ | [[Gửi duyệt]] |
+
+Máy tự kiểm mỗi lần lưu phần hoặc tải ảnh. Chấm đỏ chặn Gửi duyệt, chấm vàng chỉ nhắc.
+
+**Máy báo gì**
+| Máy báo | Màu | Cách gỡ |
+|---|---|---|
+| Số căn cước cho năm sinh hoặc giới tính khác ô đã điền | Đỏ | Kiểm lại số căn cước, ngày sinh, giới tính |
+| Số căn cước trùng hồ sơ khác | Đỏ | Kiểm lại số; đúng số thì báo Kế toán |
+| Ngày cấp trước ngày sinh | Đỏ | Sửa ngày cấp |
+| Ảnh căn cước nhỏ, tối, loá hoặc mờ | Vàng | Chụp lại nơi đủ sáng, chờ máy lấy nét |
+| Tên chủ tài khoản khác họ tên | Vàng | Kiểm lại tài khoản nhận lương |
+| Mã tỉnh lạ, ngày cấp trước 14 tuổi | Vàng | Kiểm lại số, ngày cấp |
+
+**Lưu ý**
+- Máy không đọc chữ trên ảnh căn cước (ảnh không gửi ra ngoài). Người duyệt vẫn mở ảnh so họ tên.
+- Chứng minh nhân dân 9 số không kiểm năm sinh, giới tính.
+
+## Duyệt hồ sơ nhân sự người mới
+Từ khoá: duyệt hồ sơ, trả lại hồ sơ, Kế toán duyệt hồ sơ, máy kiểm hồ sơ, Phòng Nhân sự, hồ sơ Nhân viên, giấy tờ hết hạn, xoá giấy tờ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán hoặc giám đốc (một người là đủ); có tài khoản Phòng Nhân sự trong Cài đặt nhân sự thì Phòng Nhân sự | Việc cần làm, Hồ sơ nhân sự chờ duyệt | [[Duyệt hồ sơ]] [[Trả lại]] |
 
 **Các bước**
 1. Mở Việc cần làm, bấm dòng Hồ sơ nhân sự chờ duyệt.
-2. Bấm từng phần để xem; bấm [[Xem]] để mở ảnh căn cước, bằng cấp.
-3. Đúng hết: bấm [[Duyệt hồ sơ]]. Hệ thống khoá hồ sơ và tạo hồ sơ Nhân viên.
-4. Cần sửa: bấm [[Trả lại]], chọn phần cần sửa, ghi lý do. Người mới chỉ sửa đúng phần đó.
+2. Đọc thẻ Máy kiểm hồ sơ: máy đã đối chiếu số căn cước với năm sinh, giới tính, ngày cấp, số trùng, và đo ảnh mờ, tối, nhỏ. Hồ sơ còn dòng đỏ thì người mới không gửi được.
+3. Bấm từng phần để xem; bấm [[Xem]] để mở ảnh căn cước, bằng cấp, so họ tên trên ảnh với ô đã điền (máy không đọc chữ trên ảnh).
+4. Đúng hết: bấm [[Duyệt hồ sơ]]. Hệ thống khoá hồ sơ và tạo hồ sơ Nhân viên.
+5. Cần sửa: bấm [[Trả lại]], chọn phần cần sửa, ghi lý do. Người mới chỉ sửa đúng phần đó.
 
 **Lưu ý**
 - Email mời gửi chưa được thì bấm [[Gửi lại email mời]].

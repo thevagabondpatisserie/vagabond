@@ -118,8 +118,8 @@ def _chuoi():
 		k = hs.luu_phan(ma, "co_ban", json.dumps({"ngay_sinh": "2001-03-14", "gioi_tinh": "Nữ", "thuong_tru": "12 Đường Giả", "noi_o": "12 Đường Giả"}), k["ban_luu"])
 		cu = hs.luu_phan(ma, "co_ban", json.dumps({"ngay_sinh": "2001-03-15"}), 0)
 		la("bản lưu cũ: báo xung đột, không ghi", (cu.get("xung_dot"), str(frappe.db.get_value(hs.DT, ma, "ngay_sinh"))), (1, "2001-03-14"))
-		k = hs.luu_phan(ma, "cccd", json.dumps({"so_cccd": "0790 0000 0412", "ngay_cap": "2022-05-12"}), k["ban_luu"])
-		la("số căn cước bỏ khoảng trắng", frappe.db.get_value(hs.DT, ma, "so_cccd"), "079000000412")
+		k = hs.luu_phan(ma, "cccd", json.dumps({"so_cccd": "0793 0100 0412", "ngay_cap": "2022-05-12"}), k["ban_luu"])
+		la("số căn cước bỏ khoảng trắng", frappe.db.get_value(hs.DT, ma, "so_cccd"), "079301000412")
 		to = _anh(3600, 2400)
 		k = hs._tai(ma, "cccd_1", to, k["ban_luu"])
 		t1 = json.loads(frappe.db.get_value(hs.DT, ma, "tep"))["cccd_1"]
@@ -179,6 +179,16 @@ def _chuoi():
 		la("bỏ dòng bằng thì xoá tệp của dòng đó", "bang_1" in json.loads(frappe.db.get_value(hs.DT, ma, "tep")), False)
 		la("còn đúng 4 tệp", frappe.db.count("File", {"attached_to_doctype": hs.DT, "attached_to_name": ma}), 4)
 		la("đủ 5 phần", (k["xong"], k["tong"], k["thieu"]), (5, 5, []))
+		# v786: số căn cước lệch năm sinh (nữ 2001 mà số ghi nam 1900) thì máy kiểm chặn Gửi duyệt.
+		k = hs.luu_phan(ma, "cccd", json.dumps({"so_cccd": "079001000412", "ngay_cap": "2022-05-12"}), k["ban_luu"])
+		try:
+			hs.gui(ma, k["ban_luu"])
+			dung("số căn cước lệch giới tính phải bị chặn gửi", False)
+		except frappe.ValidationError as e:
+			dung("câu chặn nói máy kiểm", "Máy kiểm" in str(e))
+		la("bị chặn thì vẫn Chưa gửi", frappe.db.get_value(hs.DT, ma, "trang_thai"), hs.CHUA_GUI)
+		k = hs.luu_phan(ma, "cccd", json.dumps({"so_cccd": "079301000412", "ngay_cap": "2022-05-12"}), k["ban_luu"])
+		la("máy kiểm hết lỗi", hs._tu_kiem(frappe.get_doc(hs.DT, ma))["loi"], [])
 		k = hs.gui(ma, k["ban_luu"])
 		la("gửi duyệt", k["trang_thai"], hs.CHO_DUYET)
 		la("bấm gửi lần hai: báo đã xử lý", hs.gui(ma, k["ban_luu"]).get("da_xu_ly"), 1)

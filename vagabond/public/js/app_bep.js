@@ -28614,7 +28614,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '785';
+var APPVER = '786';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -83475,9 +83475,30 @@ function hsTraVe(moi, xong) {
   else if (xong) toast(xong, 3500);
 }
 
+/* v786: thẻ Máy kiểm hồ sơ (số căn cước khớp năm sinh, giới tính; trùng số; ngày cấp; chủ tài
+   khoản; ảnh tối, mờ, nhỏ). Lỗi chặn Gửi duyệt, lưu ý chỉ nhắc. Người điền và người duyệt cùng thấy. */
+function hsTuKiemHtml(tk) {
+  if (!tk || tk.tt === 'chua_du') return '';
+  var loi = tk.loi || [], cb = tk.canh_bao || [];
+  var nhan = loi.length ? ['Cần sửa ' + loi.length + ' chỗ', 'r'] : (cb.length ? ['Lưu ý ' + cb.length + ' chỗ', 'y'] : ['Đạt', 'g']);
+  var dong = function (x, mau) {
+    return '<div style="display:flex;flex-direction:row;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px solid #f2f4f7">' +
+      '<span style="flex:none;width:10px;height:10px;border-radius:50%;margin-top:5px;background:' + mau + '"></span>' +
+      '<div style="font-size:13px;line-height:1.5;color:var(--ui-ink,#101828);overflow-wrap:anywhere">' + h(x) + '</div></div>';
+  };
+  return '<div class="card" data-hstukiem="' + h(tk.tt) + '" style="padding:12px 16px">' +
+    '<div style="display:flex;flex-direction:row;align-items:center;gap:8px;flex-wrap:wrap">' +
+    '<div style="flex:1;min-width:0;font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">Máy kiểm hồ sơ</div>' + hsChip(nhan[0], nhan[1]) + '</div>' +
+    (loi.length || cb.length ? '' : '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:6px;line-height:1.5">Số căn cước khớp ngày sinh và giới tính, ảnh căn cước đọc được.</div>') +
+    loi.map(function (x) { return dong(x, '#d92d20'); }).join('') + cb.map(function (x) { return dong(x, '#f79009'); }).join('') +
+    (loi.length ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:6px;line-height:1.5">Sửa các chỗ chấm đỏ thì mới gửi duyệt được. Chấm vàng là lưu ý, vẫn gửi được.</div>' : '') +
+    '</div>';
+}
+
 function hsVe(kq) {
   hsKq = kq;
   var tt = kq.trang_thai, q = kq.quyen || {};
+  var ndc = kq.nguoi_duyet_chu || 'Phòng Nhân sự';
   var nhan = kq.nhan || ['Chưa gửi', 'y'];
   var dau = '<div class="card" style="padding:16px;display:flex;flex-direction:row;gap:12px;align-items:center">' +
     '<div style="width:46px;height:46px;border-radius:50%;background:#e0f2fe;color:#075985;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none">' +
@@ -83488,7 +83509,7 @@ function hsVe(kq) {
     hsChip(kq.xong + ' / ' + kq.tong + ' phần', kq.xong >= kq.tong ? 'g' : 'y') +
     (kq.email_tt === 'loi' ? hsChip('Email mời chưa gửi được', 'r') : '') + '</div></div></div>';
   if (tt === 'Trả lại' && kq.ly_do_tra_lai) {
-    dau += '<div class="card" style="padding:12px 16px;background:#fef3f2;border:1px solid #fecdca"><div style="font-size:13px;color:#b42318;font-weight:700">Phòng Nhân sự trả lại, cần sửa phần có nhãn đỏ</div>' +
+    dau += '<div class="card" style="padding:12px 16px;background:#fef3f2;border:1px solid #fecdca"><div style="font-size:13px;color:#b42318;font-weight:700">' + h(ndc) + ' trả lại, cần sửa phần có nhãn đỏ</div>' +
       '<div style="font-size:15px;color:var(--ui-ink,#101828);margin-top:4px;white-space:pre-line">' + h(kq.ly_do_tra_lai) + '</div></div>';
   }
   /* v702: kết quả thử việc của chính người này, khi đã gửi Phòng Nhân sự (không điểm, lương). */
@@ -83513,24 +83534,25 @@ function hsVe(kq) {
       '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px;overflow-wrap:anywhere">' + h(phu) + '</div></div>' +
       hsChip(n[0], n[1]) + '<span style="color:var(--ui-text-3,#98a2b3);font-size:20px">›</span></div>';
   }).join('');
-  var than = '<div class="card" style="padding:4px 16px">' + dong + '</div>';
+  var than = '<div class="card" style="padding:4px 16px">' + dong + '</div>' + (tt !== 'Đã duyệt' ? hsTuKiemHtml(kq.tu_kiem) : '');
   var ghiChu = '';
   var nut = [];
   var nutPhu = function (attr, chu) { return '<button type="button" class="btn gh" ' + attr + ' style="margin:0;flex:1 1 0;min-height:48px">' + chu + '</button>'; };
   var nutChinh = function (attr, chu, tat) { return '<button type="button" class="btn" ' + attr + ' style="margin:0;flex:1 1 0;min-height:48px' + (tat ? ';opacity:.55' : '') + '">' + chu + '</button>'; };
   if (+kq.la_chu && q.gui) {
     var thieu = kq.thieu || [];
-    nut.push(nutChinh('data-hsgui="1"', tt === 'Trả lại' ? 'Gửi lại sau khi sửa' : 'Gửi duyệt', thieu.length));
+    var loiMay = (kq.tu_kiem && kq.tu_kiem.loi) || [];
+    nut.push(nutChinh('data-hsgui="1"', tt === 'Trả lại' ? 'Gửi lại sau khi sửa' : 'Gửi duyệt', thieu.length || loiMay.length));
     ghiChu = thieu.length ? 'Điền đủ phần bắt buộc thì nút Gửi duyệt sáng lên. Còn thiếu: ' + thieu.slice(0, 4).join('; ') + (thieu.length > 4 ? '; và ' + (thieu.length - 4) + ' mục khác' : '') + '.'
-      : 'Đã đủ. Bấm Gửi duyệt để Phòng Nhân sự xem hồ sơ.';
+      : (loiMay.length ? 'Đã đủ mục, còn chỗ máy kiểm báo cần sửa ở thẻ Máy kiểm hồ sơ.' : 'Đã đủ. Bấm Gửi duyệt để ' + ndc + ' xem hồ sơ.');
   } else if (tt === 'Chờ duyệt' && +kq.duyet_duoc) {
     nut.push(nutPhu('data-hstra="1"', 'Trả lại'));
     nut.push(nutChinh('data-hsduyet="1"', 'Duyệt hồ sơ'));
     ghiChu = 'Duyệt xong hồ sơ khoá lại và hệ thống tạo hồ sơ Nhân viên. Trả lại thì chọn đúng phần cần sửa.';
   } else if (tt === 'Chờ duyệt') {
-    ghiChu = 'Hồ sơ đang chờ Phòng Nhân sự duyệt.';
+    ghiChu = 'Hồ sơ đang chờ ' + ndc + ' duyệt.';
   } else if (tt === 'Đã duyệt') {
-    ghiChu = 'Hồ sơ đã duyệt và đã khoá. Cần đổi thông tin (số tài khoản, nơi ở) thì báo Phòng Nhân sự.';
+    ghiChu = 'Hồ sơ đã duyệt và đã khoá. Cần đổi thông tin (số tài khoản, nơi ở) thì báo Kế toán.';
   }
   if (kq.email_tt === 'loi' && +kq.duyet_duoc && tt !== 'Đã duyệt') {
     than += '<div style="margin:8px 16px"><button type="button" class="btn gh" data-hsmoi="1" style="margin:0;min-height:48px">Gửi lại email mời</button></div>';
@@ -83543,7 +83565,7 @@ function hsVe(kq) {
         (x.ghi_chu ? '<div style="color:var(--ui-text-3,#667085)">' + h(x.ghi_chu) + '</div>' : '') + '</div>';
     }).join('') + '</div>' : '';
   var html = dau + than + (ghiChu ? '<div data-hsghichu="1" style="font-size:13px;color:var(--ui-text-2,#475467);margin:4px 16px 12px;line-height:1.5">' + h(ghiChu) + '</div>' : '') +
-    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:0 16px 12px;line-height:1.5">Chỉ bạn, Phòng Nhân sự và giám đốc xem được giấy tờ trong hồ sơ này.</div>' + nkHtml +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:0 16px 12px;line-height:1.5">Chỉ bạn, Kế toán, giám đốc và Phòng Nhân sự xem được giấy tờ trong hồ sơ này.</div>' + nkHtml +
     '<div style="height:20px"></div>';
   /* Nút hành động ở thanh đáy chung của khung (frame footer, .vf): giao diện mới tô
      thanh kính và nút chính có mặt trăng; giao diện cũ giữ thanh trắng như mọi màn. */
@@ -83559,8 +83581,9 @@ function hsVe(kq) {
     if (e.target.closest('[data-hsdy]')) return goi('vagabond.ho_so_nhan_su.dong_y', {}, 'Đã ghi bạn đồng ý. Giờ tải được giấy tờ.');
     if (e.target.closest('[data-hsgui]')) {
       if ((kq.thieu || []).length) { toast('Còn thiếu: ' + kq.thieu.slice(0, 3).join('; ') + '.', 5000); return; }
-      if (!(await confirmSheet('Gửi hồ sơ cho Phòng Nhân sự?', 'Gửi rồi thì chờ Phòng Nhân sự duyệt. Bị trả lại thì sửa đúng phần được mở.', 'Gửi duyệt'))) return;
-      return goi('vagabond.ho_so_nhan_su.gui', {}, 'Đã gửi hồ sơ. Phòng Nhân sự duyệt trong Việc cần làm.');
+      if (kq.tu_kiem && (kq.tu_kiem.loi || []).length) { toast(kq.tu_kiem.loi[0], 6000); return; }
+      if (!(await confirmSheet('Gửi hồ sơ cho ' + ndc + '?', 'Gửi rồi thì chờ ' + ndc + ' duyệt. Bị trả lại thì sửa đúng phần được mở.', 'Gửi duyệt'))) return;
+      return goi('vagabond.ho_so_nhan_su.gui', {}, 'Đã gửi hồ sơ. ' + ndc + ' duyệt trong Việc cần làm.');
     }
     if (e.target.closest('[data-hsduyet]')) {
       if (!(await confirmSheet('Duyệt hồ sơ ' + (kq.ho_ten || '') + '?', 'Hồ sơ khoá lại, hệ thống tạo hồ sơ Nhân viên.', 'Duyệt hồ sơ'))) return;
@@ -83904,7 +83927,9 @@ async function hsTaiTep(kq, k, khe, f) {
       if (r.status === 413) loi = 'Tệp quá lớn để tải lên. Chụp ảnh giấy tờ thay cho tệp.';
       throw new Error(loi || 'Chưa tải được tệp. Thử lại, mạng yếu thì chờ một chút.');
     }
-    hsTraVe(j.message, 'Đã tải tệp, hệ thống đã nén và đặt tên.');
+    var cbTep = j.message.canh_bao_tep || [];
+    if (cbTep.length) { busy(false); toast(cbTep.join(' '), 7000); }
+    else hsTraVe(j.message, 'Đã tải tệp, hệ thống đã nén và đặt tên.');
     hsTay = null;
     hsPhanVe(j.message, k);
   } catch (e) { busy(false); toast(errMsg(e), 5500); }
