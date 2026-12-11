@@ -485,6 +485,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_lo_chi_780,
 	# v780 Sửa đơn ngay trong Chat tư vấn khách, giữ mã đơn (Loan Anh hỏi, anh Việt chọn 1A 10/12/2026).
 	thu_sua_don_780,
+	# v783 chat khách mới nhắn (chưa xếp loại) nằm đầu danh sách Chat tư vấn khách (anh Việt 11/12/2026).
+	thu_thu_tu_chat_783,
 )
 
 
