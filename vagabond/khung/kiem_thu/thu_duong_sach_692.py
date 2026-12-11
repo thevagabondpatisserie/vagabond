@@ -104,4 +104,5 @@ def _khong_banh_thang():
 def _node():
 	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/duong_sach_692.mjs"], cwd=REPO, capture_output=True, text=True, timeout=60)
 	la(r.stdout[-1500:] + r.stderr[-1500:], r.returncode, 0)
-	dung("đủ số ca", "7 ca dat, 0 ca hong" in r.stdout)
+	# v784 thêm ca cỡ gửi kèm link (?co=).
+	dung("đủ số ca", "8 ca dat, 0 ca hong" in r.stdout)

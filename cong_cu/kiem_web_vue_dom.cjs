@@ -1581,6 +1581,27 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
       await p.goto(url+goc+'#/'); await p.goto(url+goc+'#/banh/phi-tu-tieu'); await p.locator('#sheet.open').waitFor({state:'visible'});
       assert.match(await p.locator('#sheet.open').innerText(),/phi tử tiếu/i,'món tuần mở đúng món ('+goc+')');
     }
+    /* Codex #726: link Gửi món mang cỡ (?co=). Thẻ 16 cm mở đúng 16 cm, giá 16 cm; làm mới trang vẫn giữ;
+       đi màn khác thì bỏ ?co=. Cỡ 16 cm hết: giữ cỡ còn bán, báo đúng cỡ được gửi đã hết. */
+    const coOn=async()=>p.locator('#s-sizes .size.on').innerText();
+    await p.goto(url+'/web_moi/banh?co=BAWC00136#/banh/phi-tu-tieu'); await p.locator('#sheet.open').waitFor({state:'visible'}); await p.waitForTimeout(400);
+    assert.match(await coOn(),/880\.000/,'thẻ 16 cm mở cỡ 16 cm');
+    await p.reload(); await p.locator('#sheet.open').waitFor({state:'visible'}); await p.waitForTimeout(400);
+    assert.match(await coOn(),/880\.000/,'làm mới vẫn giữ cỡ 16 cm');
+    await p.goto(url+'/web_moi/banh?co=BAWC00135#/banh/phi-tu-tieu'); await p.locator('#sheet.open').waitFor({state:'visible'}); await p.waitForTimeout(400);
+    assert.match(await coOn(),/660\.000/,'thẻ 12 cm mở cỡ 12 cm');
+    await p.locator('.mm-ds [data-tab="order"]').dispatchEvent('click'); await p.waitForURL(/#\/dat-truoc/);
+    assert(!/co=/.test(await p.evaluate(()=>location.search)),'đi màn khác thì bỏ ?co=: '+await p.evaluate(()=>location.href));
+    await c.route('**/api/method/vagabond.kiem_banh.co_the_ban_hom_nay*',async r=>{
+      const d=await (await r.fetch()).json();
+      (d.message.dat_truoc.nhom||[]).forEach(g=>(g.sizes||[]).forEach(z=>{ if(z.ma==='BAWC00136') z.con=0; }));
+      return r.fulfill({json:d});
+    });
+    const p2=await c.newPage(); p2.on('pageerror',e=>loi.push(e.message));
+    await p2.goto(url+'/web_moi/banh?co=BAWC00136#/banh/phi-tu-tieu'); await p2.locator('#sheet.open').waitFor({state:'visible'});
+    await p2.waitForFunction(()=>document.querySelector('#toast')?.innerText.includes('đã hết'));
+    assert.match(await p2.locator('#toast').innerText(),/Cỡ 16cm đã hết/,'báo đúng cỡ 16 cm đã hết');
+    assert.match(await p2.locator('#s-sizes .size.on').innerText(),/660\.000/,'giữ cỡ còn bán');
     assert.deepEqual(loi,[]); await c.close();
   });
   assert.deepEqual(errors,[]);

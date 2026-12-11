@@ -244,7 +244,8 @@ def duong_dat(m):
 
 		s = slug(m["khoa_banh"])
 		if s:
-			return "/banh#/banh/" + s
+			# Codex #726: giữ đúng cỡ của trang (?co=<mã>), trang đặt bánh chọn sẵn cỡ đó.
+			return "/banh?co=" + quote(ma, safe="") + "#/banh/" + s if ma else "/banh#/banh/" + s
 	return "/banh"
 
 
@@ -252,8 +253,9 @@ def duong_sach(d):
 	"""THUẦN (v784): đường dạng /banh#/<màn> thành đường sạch của tên miền khách (/<màn>),
 	"/banh" thành "/". Dùng cho link gửi khách qua chat, luôn ở tên miền khách."""
 	d = str(d or "")
-	if d.startswith("/banh#/"):
-		return d[len("/banh#"):]
+	m = re.match(r"^/banh(\?[^#]*)?#(/.*)$", d)
+	if m:
+		return m.group(2) + (m.group(1) or "")
 	return "/" if d in ("", "/banh") else d
 
 
@@ -273,7 +275,8 @@ def link_dat_theo_ma(web, cakes, goc=GOC):
 			continue
 		for z in c.get("sizes") or []:
 			if z.get("id"):
-				ra.setdefault(z["id"], goc + "/banh/" + s)
+				# Codex #726: mỗi cỡ một link, trang đặt bánh chọn sẵn đúng cỡ Sales gửi.
+				ra.setdefault(z["id"], goc + "/banh/" + s + "?co=" + quote(str(z["id"]), safe=""))
 	for m in web or []:
 		if (m or {}).get("ma"):
 			d = duong_sach(duong_dat(m))

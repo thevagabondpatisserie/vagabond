@@ -58,7 +58,8 @@ def get_context(context):
 	context.chu_duong_dan = e(gm.chu(nhan, "mon725_duong_dan"))
 	context.chu_nut_dat = e(gm.chu(nhan, "mon725_nut_dat"))
 	# v784: nút mở thẳng đúng bánh trên trang đặt bánh (trước: luôn về trang chủ /banh).
-	context.duong_dat = e(gm.duong_dat(m))
+	# Codex #726 vòng 3: đường sạch (luật v692, link khách không còn /banh#); /mon chỉ phát ở tên miền khách.
+	context.duong_dat = e(gm.duong_sach(gm.duong_dat(m)))
 	context.cung_nhom = [{"ten": e(x["ten"]), "duong": e(x["duong"]), "anh": e(x["anh"]), "gia": e(x["gia"])} for x in gm.cung_nhom(ds, m)]
 	# v784 (anh Việt 11/12/2026): trang vẽ lại theo giao diện trang đặt bánh: đầu trang có nút
 	# Đặt bàn, Khách sỉ, Thành viên (cùng nhãn trang đặt bánh), chip chọn cỡ, thẻ bánh cùng nhóm có giá.

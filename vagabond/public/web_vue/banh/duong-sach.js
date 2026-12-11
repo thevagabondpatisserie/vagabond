@@ -62,3 +62,18 @@ export function hrefMan(sach, h) {
 export function linkChiaSe(sach, h, origin, pathname, search) {
   return String(origin || '') + diaChiMan(sach, h, pathname, search);
 }
+
+/* v784 (Codex #726): link một bánh gửi khách (thẻ Gửi món, trang /mon) mang cỡ Sales gửi ở
+   ?co=<mã cỡ>. docCo đọc mã; boCo bỏ nó khỏi chuỗi hỏi khi khách đi sang màn khác, để cỡ
+   chỉ áp cho đúng lần mở link (làm mới trang vẫn giữ). THUẦN. */
+export function docCo(search) {
+  try { return String(new URLSearchParams(String(search || '')).get('co') || '').trim(); } catch (e) { return ''; }
+}
+export function boCo(search) {
+  let q;
+  try { q = new URLSearchParams(String(search || '')); } catch (e) { return String(search || ''); }
+  if (!q.has('co')) return String(search || '');
+  q.delete('co');
+  const s = q.toString();
+  return s ? '?' + s : '';
+}

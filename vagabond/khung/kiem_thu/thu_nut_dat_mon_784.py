@@ -38,9 +38,9 @@ def _duong_dat():
 	la("Mini Panettone: mở khung chọn của mùa, chọn sẵn size Mini", gm.duong_dat(gm.tim(ds, "BASS00062")), "/banh#/in-season/BASS00062")
 	la("size lớn: chọn sẵn size lớn", gm.duong_dat(gm.tim(ds, "BASS00061")), "/banh#/in-season/BASS00061")
 	la("mã có ký tự lạ được mã hoá", gm.duong_dat({"ma": "A B/1", "nguon": gm.NGUON_MUA}), "/banh#/in-season/A%20B%2F1")
-	la("món tuần: mở đúng món theo slug của trang đặt bánh", gm.duong_dat(gm.tim(ds, "BADB-THU-2")), "/banh#/banh/phi-tu-tieu")
+	la("món tuần: mở đúng món theo slug của trang đặt bánh, giữ đúng cỡ (Codex #726)", gm.duong_dat(gm.tim(ds, "BADB-THU-2")), "/banh?co=BADB-THU-2#/banh/phi-tu-tieu")
 	la("tên có dấu phẩy, đ, số", gm.duong_dat({"ma": "X", "nguon": gm.NGUON_DAC_BIET, "khoa_banh": "bánh đậu stollen, hũ 200 gr"}),
-		"/banh#/banh/banh-dau-stollen-hu-200-gr")
+		"/banh?co=X#/banh/banh-dau-stollen-hu-200-gr")
 	la("món tuần chưa có khoá (bản nhớ cũ): về trang đặt bánh", gm.duong_dat(gm.tim(ds, "BADB-THU-1")), "/banh")
 	la("khoá toàn ký tự lạ: về trang đặt bánh", gm.duong_dat({"ma": "X", "nguon": gm.NGUON_DAC_BIET, "khoa_banh": "!!!"}), "/banh")
 	la("nguồn lạ, rỗng: về trang đặt bánh", (gm.duong_dat({"ma": "X", "nguon": "khac"}), gm.duong_dat(None), gm.duong_dat({"nguon": gm.NGUON_MUA})),
@@ -55,15 +55,17 @@ def _trang():
 	ds = _ds()
 	mau = (GOC / "vagabond/www/mon.html").read_text()
 	dung("mẫu không còn nút gắn cứng /banh", '<a class="mon-nut" href="/banh">' not in mau and 'href="{{ duong_dat }}"' in mau)
+	# Luật v692: link khách thấy là đường sạch, không /banh#.
 	c = t725._dung_trang("mini-panettone-thu", ds)
-	la("context Mini (mở bằng link chữ)", c.duong_dat, "/banh#/in-season/BASS00062")
-	la("context món tuần", t725._dung_trang("BADB-THU-2", ds).duong_dat, "/banh#/banh/phi-tu-tieu")
+	la("context Mini (mở bằng link chữ)", c.duong_dat, "/in-season/BASS00062")
+	la("context món tuần", t725._dung_trang("BADB-THU-2", ds).duong_dat, "/banh/phi-tu-tieu?co=BADB-THU-2")
+	la("context món tuần chưa có khoá: trang chủ", t725._dung_trang("BADB-THU-1", ds).duong_dat, "/")
 	try:
 		import jinja2
 	except ImportError:
 		return
 	html = jinja2.Template(mau).render(**vars(c))
-	la("HTML: nút trỏ đúng bánh", re.findall(r'<a class="mon-nut" href="([^"]+)"', html), ["/banh#/in-season/BASS00062"])
+	la("HTML: nút trỏ đúng bánh, đường sạch", re.findall(r'<a class="mon-nut" href="([^"]+)"', html), ["/in-season/BASS00062"])
 
 
 @ca("v784 thẻ Gửi món: link mở thẳng khung chọn bánh trên trang đặt bánh (đường sạch), không qua trang /mon, không về trang chủ khi có bánh")
@@ -72,13 +74,16 @@ def _gui_mon():
 	cakes = [{"k": "CANDLE", "sizes": [{"id": "BTHU-C16"}, {"id": "BTHU-C20"}]}, {"k": "Phi Tử Tiếu", "sizes": [{"id": "BADB-THU-2"}]},
 		{"k": "", "sizes": [{"id": "BTHU-RONG"}]}, {"k": "Bánh Mini Panettone Thử", "sizes": [{"id": "BASS00062"}]}]
 	l = gm.link_dat_theo_ma(ds, cakes, "https://vd.thu/")
-	la("bánh thường: /banh/<tên bánh>, mọi size", (l["BTHU-C16"], l["BTHU-C20"]), ("https://vd.thu/banh/candle", "https://vd.thu/banh/candle"))
+	la("bánh thường: /banh/<tên bánh>, mỗi cỡ giữ đúng cỡ Sales gửi (Codex #726)", (l["BTHU-C16"], l["BTHU-C20"]),
+		("https://vd.thu/banh/candle?co=BTHU-C16", "https://vd.thu/banh/candle?co=BTHU-C20"))
 	la("bánh mùa: khung mùa chọn sẵn size, thắng dòng danh mục", l["BASS00062"], "https://vd.thu/in-season/BASS00062")
-	la("món tuần: đúng món", l["BADB-THU-2"], "https://vd.thu/banh/phi-tu-tieu")
+	la("món tuần: đúng món, đúng cỡ", l["BADB-THU-2"], "https://vd.thu/banh/phi-tu-tieu?co=BADB-THU-2")
 	dung("bánh tên rỗng: không có link (nơi gọi về trang chủ)", "BTHU-RONG" not in l)
 	la("món tuần chưa có khoá: về trang chủ", l["BADB-THU-1"], "https://vd.thu/")
 	dung("không link nào trỏ trang /mon hay chứa #", all("/mon/" not in x and "#" not in x for x in l.values()))
-	la("đường sạch", [gm.duong_sach(x) for x in ("/banh#/in-season/A", "/banh", "/banh#/banh/b", "")], ["/in-season/A", "/", "/banh/b", "/"])
+	la("đường sạch", [gm.duong_sach(x) for x in ("/banh#/in-season/A", "/banh", "/banh#/banh/b", "", "/banh?co=X1#/banh/b")],
+		["/in-season/A", "/", "/banh/b", "/", "/banh/b?co=X1"])
+	la("mã cỡ có ký tự lạ được mã hoá", gm.link_dat_theo_ma([], [{"k": "A", "sizes": [{"id": "X 1/2"}]}], "")["X 1/2"], "/banh/a?co=X%201%2F2")
 
 	from vagabond import hop_thu_don as htd, in_san_web, kiem_banh
 	cu = (gm.mon_dua_google, kiem_banh.co_the_ban_hom_nay, in_san_web.danh_muc)
@@ -88,7 +93,7 @@ def _gui_mon():
 		in_san_web.danh_muc = lambda ton: {"cakes": cakes}
 		w = htd._web_theo_ma()
 		la("Gửi món: Mini mở khung mùa", w["BASS00062"]["link"], gm.GOC + "/in-season/BASS00062")
-		la("Gửi món: bánh thường mở đúng bánh", w["BTHU-C20"]["link"], gm.GOC + "/banh/candle")
+		la("Gửi món: bánh thường mở đúng bánh, đúng cỡ", w["BTHU-C20"]["link"], gm.GOC + "/banh/candle?co=BTHU-C20")
 		dung("Gửi món: bánh mùa giữ ảnh, mô tả của trang web", w["BASS00062"]["anh"] and w["BASS00062"]["mo_ta"])
 		in_san_web.danh_muc = lambda ton: 1 / 0
 		w = htd._web_theo_ma()

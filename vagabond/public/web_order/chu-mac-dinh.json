@@ -7849,6 +7849,11 @@
     "mac_dinh": "Đặt món này",
     "nhom": "Đặc biệt tuần này"
   },
+  "co784_da_het": {
+    "ten": "Trang chọn bánh: báo cỡ trong link gửi khách đã hết ({co} là cỡ)",
+    "mac_dinh": "Cỡ {co} đã hết. Quý khách chọn cỡ khác nhé.",
+    "nhom": "dat_banh"
+  },
   "dbt_xem_mon": {
     "ten": "Đặc biệt tuần này: Xem {ten}",
     "mac_dinh": "Xem {ten}",
