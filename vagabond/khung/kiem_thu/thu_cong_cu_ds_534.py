@@ -771,6 +771,9 @@ MIEN = {
 	# v752: việc của ca trong một ngày tới một tháng, máy chủ đã lọc theo phạm vi quản lý; có ba hàng
 	# chip có đếm và ô tìm riêng như màn Nhân viên; sổ để tra là Điểm hoàn thành việc, xuất Excel.
 	"scrCv": KHONG_PHAI,
+	# v780: lô chi MB, vài lô mỗi tuần, máy chủ lọc 7 tới 90 ngày; có ba hàng chip có đếm;
+	# sổ để tra từng khoản chi là màn Hồ sơ thanh toán (có thanh công cụ chung).
+	"scrLoChi": KHONG_PHAI,
 }
 DOT1 = ("scrCongNo", "scrDuyetTang")
 

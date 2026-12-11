@@ -1536,6 +1536,27 @@ Trước đây: duyệt từng APP. Từ nay: duyệt cả đợt một lần; g
 - Không ghi sổ gì ở bước này: ghi sổ khi kế toán xác nhận đã chuyển tiền trên APP như cũ.
 
 
+## Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô
+Từ khoá: lô chi, chuyển tiền theo lô, tệp lô MB, MB Biz, kiểm APP, xuất tệp chuyển khoản, ghi nhận các dòng đã khớp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, Giám đốc | Hồ sơ thanh toán > [[Lô chi MB: kiểm và xuất tệp lô]] | [[Lập lô chi mới]], [[Ghi nhận các dòng đã khớp]] |
+
+Chọn hồ sơ nhà cung cấp đã qua kế toán duyệt (chờ giám đốc hay đã duyệt đều được); máy soát từng khoản và dựng tệp lô MB.
+
+**Các bước**
+1. Bấm [[Lập lô chi mới]], chọn hồ sơ, bấm [[Lập lô]].
+2. Bấm từng lệnh đọc lý do. Cần xem: kiểm xong bấm [[Chấp nhận]], ghi lý do. Bị chặn: sửa hồ sơ rồi [[Kiểm lại]], hoặc [[Bỏ khỏi lô]].
+3. Bấm [[Kế toán duyệt bản]], rồi [[Xuất tệp MB bản]]. Tải lên MB Biz, xem số dư khả dụng trên MB, duyệt OTP.
+4. Sao kê về, đính UNC như cũ, bấm [[Ghi nhận các dòng đã khớp]].
+5. Giám đốc bấm [[Giám đốc duyệt bản]], trước hay sau khi tiền đi đều được.
+
+**Lưu ý**
+- Bị chặn: tài khoản không có trong danh sách của nhà cung cấp hay trùng nhà cung cấp khác, ngân hàng sai danh mục, sao kê đã có tiền ra, vượt dư nợ. Cần xem: tài khoản mới sửa 30 ngày, từ 100 triệu, lệch phiếu nhập quá 2% (tối đa 200.000 đ).
+- Sửa dữ liệu chi là lô sang bản mới, phải duyệt lại. Tệp bản cũ đã xuất: lệnh chưa duyệt OTP thì huỷ trên MB.
+- Số dư khả dụng ghi Chưa kiểm (không gồm hạn mức thấu chi). MB chỉ nhận tệp từ 2 lệnh.
+
 ## Bảng kê chi phí trả trước 242
 Từ khoá: bảng kê 242, chi phí trả trước, CCDC, khai số tháng, phân bổ tay, gắn khoản, prepaid
 
