@@ -476,6 +476,7 @@ def _keo_don_huy(so_ngay=NGAY_GIU):
 	"""
 	import requests
 
+	from vagabond import huy_don_chat
 	from vagabond.lib import PANCAKE, TIMEOUT, key
 
 	c, shop = _shop()
@@ -501,7 +502,9 @@ def _keo_don_huy(so_ngay=NGAY_GIU):
 		)
 		r.raise_for_status()
 		ds_trang = (r.json() or {}).get("data") or []
-		ra.extend([o for o in ds_trang if la_don_huy(o)])
+		# Codex #734: giữ cả đơn bị XOÁ (trạng thái 7) cho đơn chat và mã QR; bảng hoàn tiền vẫn chỉ lấy
+		# đơn huỷ (trạng thái 6), lọc ở dong_bo.
+		ra.extend([o for o in ds_trang if la_don_huy(o) or huy_don_chat.la_huy(o)])
 		if len(ds_trang) < 100:
 			break
 	return ra
@@ -552,7 +555,7 @@ def dong_bo(so_ngay=NGAY_GIU):
 
 	for o in goc:
 		huy_don_chat.ap_huy_an_toan(o, "don_huy")
-	dons = [_doc_don(o) for o in goc]
+	dons = [_doc_don(o) for o in goc if la_don_huy(o)]
 	dons = [d for d in dons if d["ma_don"]]
 	if not dons:
 		return {"quet": 0, "moi": 0, "cap_nhat": 0, "don_dep": don_ban_dem()}

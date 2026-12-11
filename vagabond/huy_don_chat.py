@@ -78,8 +78,18 @@ def ap_huy_pancake(o, nhip="huy_don_chat"):
 		nhat_ky.ghi(nhip, ma_hien, DT_DON, d.name, "ghi huỷ đơn chat theo Pancake", "huy_luc", "", str(luc),
 			ghi_chu="Đơn chat thôi đếm trong Cần chuẩn bị, Chat báo Đã huỷ.")
 	if hien:
-		for y in frappe.db.sql("""select name, ma_don, so_tien from `tab%s` where ma_don in %%(ma)s
+		from vagabond import hop_thu_don
+
+		for y in frappe.db.sql("""select name, ma_don, so_tien, noi_dung_ck, creation from `tab%s` where ma_don in %%(ma)s
 				and tinh_trang = 'Cho thanh toan' for update""" % DT_YC, {"ma": tuple(sorted(hien))}, as_dict=True):
+			# Codex #734: khách đã chuyển (sao kê đã ghi, nhịp kiểm tiền Chat chưa kịp chạy) thì mã đó ĐÃ THU,
+			# không huỷ: cùng cách sua_don._don_ma_cho. Tiền này về đơn đã huỷ nên đi bảng Đơn huỷ (Chờ hoàn).
+			if hop_thu_don._sao_ke_khop(y):
+				frappe.db.set_value(DT_YC, y.name, {"tinh_trang": "Da thanh toan", "tra_luc": luc})
+				ra.setdefault("qr_da_thu", []).append(y.name)
+				nhat_ky.ghi(nhip, y.ma_don, DT_YC, y.name, "mã QR đã thu trước lúc huỷ", "tinh_trang",
+					"Cho thanh toan", "Da thanh toan", ghi_chu="Sao kê đã khớp: không huỷ mã, tiền đi bảng Đơn huỷ (Chờ hoàn).")
+				continue
 			frappe.db.set_value(DT_YC, y.name, {"tinh_trang": "Da huy",
 				"ghi_chu": "%s lúc %s. Máy huỷ mã QR chưa thu." % (LY_DO, luc.strftime("%d/%m/%Y %H:%M"))})
 			ra["qr"].append(y.name)

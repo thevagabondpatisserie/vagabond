@@ -22,6 +22,7 @@ Mọi mã đơn, tên, số điện thoại trong ca là dữ liệu giả.
 import datetime
 import json
 import unittest.mock as um
+import types
 
 from vagabond.khung.kiem_thu.nen import Doi, ca, dung, gia_lap, la, nem
 
@@ -81,6 +82,11 @@ class Kho:
 		self.ghi = []
 		self.nhat_ky = []
 		self.khoa = 0
+		# Codex #734: mã QR mà sao kê đã khớp (khách đã chuyển, nhịp kiểm tiền chưa chạy).
+		self.da_chuyen = set()
+
+	def sao_ke(self, y):
+		return "BT-" + y["name"] if y["name"] in self.da_chuyen else None
 
 	def sql(self, q, a=None, as_dict=False, **k):
 		if "for update" in q:
@@ -113,9 +119,10 @@ def _kho():
 
 
 def _chay(kho, ham, *a, **k):
-	from vagabond import nhat_ky_dong_bo
+	from vagabond import hop_thu_don, nhat_ky_dong_bo
 
 	va = [um.patch.object(frappe.db, "sql", kho.sql), um.patch.object(frappe.db, "set_value", kho.set_value),
+		um.patch.object(hop_thu_don, "_sao_ke_khop", kho.sao_ke),
 		um.patch.object(H, "now_datetime", lambda: LUC),
 		um.patch.object(nhat_ky_dong_bo, "ghi", lambda *x, **y: kho.nhat_ky.append(x))]
 	for v in va:
@@ -147,6 +154,17 @@ def _ap_huy():
 	la("chạy lại không ghi", (kq, len(kho.ghi)), ({"don": [], "qr": []}, n))
 
 
+@ca("v787 Codex #734: khách đã chuyển (sao kê đã khớp) ngay trước lượt huỷ: mã QR thành Đã thanh toán, không huỷ")
+def _da_chuyen_truoc():
+	kho = _kho()
+	kho.da_chuyen.add("YC-1")
+	kq = _chay(kho, H.ap_huy_pancake, HUY)
+	la("đơn chat vẫn có dấu huỷ", kq["don"], ["DHT-1"])
+	la("mã đã thu không bị huỷ", (kq["qr"], kq.get("qr_da_thu")), ([], ["YC-1"]))
+	la("trạng thái mã", (kho.yc[0]["tinh_trang"], kho.yc[0].get("tra_luc")), ("Da thanh toan", LUC))
+	dung("nhật ký ghi mã đã thu", any("đã thu" in str(x) for x in kho.nhat_ky))
+
+
 @ca("v787 Pancake chưa báo huỷ (đơn đã nhận, thiếu id) thì không ghi gì: không lấy việc thiếu vận đơn làm căn cứ huỷ")
 def _khong_huy():
 	kho = _kho()
@@ -176,6 +194,30 @@ def _hai_nhip():
 			um.patch.object(frappe, "session", Doi(user="Administrator")):
 		don_huy.dong_bo(3)
 	la("don_huy gọi cho từng đơn huỷ", goi, [("P-77", "don_huy"), ("P-88", "don_huy")])
+	# Codex #734: đơn bị XOÁ (trạng thái 7) cũng tới đơn chat, mã QR; bảng hoàn tiền chỉ nhận đơn huỷ (6).
+	goi.clear()
+	doc = []
+	with um.patch.object(H, "ap_huy_an_toan", gia), \
+			um.patch.object(don_huy, "_keo_don_huy", lambda n: [dict(HUY, id="P-99", status=7)]), \
+			um.patch.object(don_huy, "_doc_don", lambda o: doc.append(o["id"]) or {"ma_don": ""}), \
+			um.patch.object(don_huy, "don_ban_dem", lambda *a: 0), \
+			um.patch.dict("sys.modules", {"vagabond.ban_hang": Doi(_sepay_theo_don=lambda *a: {})}), \
+			um.patch.object(frappe, "session", Doi(user="Administrator")):
+		don_huy.dong_bo(3)
+	la("đơn xoá: tới đơn chat", goi, [("P-99", "don_huy")])
+	la("đơn xoá: không vào bảng hoàn tiền", doc, [])
+	trang = [{"id": "P-1", "status": 6}, {"id": "P-2", "status": 7}, {"id": "P-3", "status": 3}]
+
+	class _Tra:
+		def raise_for_status(self):
+			pass
+
+		def json(self):
+			return {"data": trang}
+
+	with um.patch.dict("sys.modules", {"requests": types.SimpleNamespace(get=lambda *a, **k: _Tra())}), \
+			um.patch.object(don_huy, "_shop", lambda: ({}, "SHOP-GIA")), um.patch("vagabond.lib.key", lambda c, t: "khoa-gia"):
+		la("quét theo ngày cập nhật giữ đơn huỷ và đơn xoá", [o["id"] for o in don_huy._keo_don_huy(3)], ["P-1", "P-2"])
 	goi.clear()
 	with um.patch.object(H, "ap_huy_an_toan", gia), um.patch.object(frappe.db, "get_value", lambda *a, **k: None):
 		van_don._theo_don_huy(dict(HUY))
