@@ -1134,7 +1134,8 @@ def bang(ngay=None):
 def don_si(ngay=None):
 	"""v770 (#704 đợt 2): nhóm Đơn sỉ theo ngày dưới bảng Kiểm bánh.
 
-	Chờ xếp lịch để Bếp cân đối (không cộng); Đã chốt theo ngày giao, chỉ đơn
+	v786: theo ngày LÀM Bếp xếp (mặc định trước ngày giao 1 ngày).
+	Chờ xếp lịch để Bếp cân đối (không cộng); Đã chốt theo ngày làm, chỉ đơn
 	đủ điều kiện (banh_si.tinh_vao_bep) mới cộng vào số phải làm và trừ vào Bán
 	được qua cột Giữ chỗ. Không giá, không tiền, không số điện thoại."""
 	if frappe.session.user == "Guest":
@@ -1143,6 +1144,15 @@ def don_si(ngay=None):
 
 	ngay = getdate(ngay) if ngay else getdate()
 	return dict(banh_si.don_bep(ngay), ngay=str(ngay))
+
+
+@frappe.whitelist(methods=["POST"])
+def xep_ngay_lam_si(name, ngay):
+	"""v786 (#704 đợt 3): nút Lưu ngày làm ở nhóm Đơn sỉ. Quyền, khoá đơn và
+	kiểm ngày ở banh_si.xep_ngay_lam."""
+	from vagabond import banh_si
+
+	return banh_si.xep_ngay_lam(name, ngay)
 
 
 def _ten_nguoi_sx(ds):

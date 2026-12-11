@@ -230,6 +230,8 @@ def _nguon_giao_dien():
 	bep = os.path.join(GOI, "public", "js", "bep")
 	s = "".join(_doc(p) for p in sorted(glob.glob(os.path.join(bep, "*.js"))))
 	s += "".join(_doc(p) for p in sorted(glob.glob(os.path.join(GOI, "*.py"))))
+	# v786: trang riêng của app (Kiểm bánh ở vagabond/trang/) cũng là giao diện thật.
+	s += "".join(_doc(p) for p in sorted(glob.glob(os.path.join(GOI, "trang", "*.js"))))
 	s = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)), s)
 	return _html.unescape(s)
 
