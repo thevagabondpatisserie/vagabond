@@ -12,12 +12,15 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v785
+- Lô chi MB: gửi BGĐ, UNC cả lô và chia sẻ UNC
+- Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô
+
 ## v784
 - Trang từng bánh: nút Đặt bánh mở thẳng đúng bánh
 
 ## v783
 - Không đổi thao tác: Chat tư vấn khách xếp chat khách mới nhắn (trợ lý chưa xếp loại) lên đầu danh sách như trước bản v782; Khiếu nại đang chờ trả lời vẫn trên cùng
-
 
 ## v782
 - Chat tư vấn khách: loại chat, Gợi ý cho Sales và tự điền nháp đơn

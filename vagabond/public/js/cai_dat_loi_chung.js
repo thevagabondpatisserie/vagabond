@@ -58,6 +58,7 @@ var VGB_ZALO_BO_PHAN = ['Ban giám đốc', 'Hoá đơn, kế toán', 'Bán hàn
 var VGB_ZALO_TIN = {
 	bgd_bao_cao_ngay: ['Ban giám đốc', 'Báo cáo cuối ngày (23:30)', '23:30 mỗi tối: doanh thu, giảm giá, sửa huỷ, điểm cần để ý. Nhóm nhận đừng đặt giờ im lúc 23:30.'],
 	bgd_app_cho_duyet: ['Ban giám đốc', 'Phiếu chi chờ giám đốc duyệt', 'Kế toán đã kiểm phiếu chi trả nhà cung cấp, chờ giám đốc duyệt.'],
+	bgd_lo_chi: ['Ban giám đốc', 'Lô chi chờ duyệt lệnh trên MB', 'Kế toán bấm Gửi BGĐ trên lô chi đã duyệt: tổng tiền theo nhóm nhà cung cấp, chờ giám đốc duyệt lệnh trên MB.'],
 	bgd_tien_cuoi_ngay: ['Ban giám đốc', 'Tiền cuối ngày (23:35)', '23:35 mỗi tối: số dư từng tài khoản, từng két, tiền vào ra trong ngày, khoản chi lớn nhất.'],
 	bgd_ket_lech: ['Ban giám đốc', 'Két lệch tiền mặt khi chốt ca', 'Ngay khi chốt ca: tiền mặt lệch từ 50.000 đ, hoặc ca mở quá 24 giờ mới chốt.'],
 	bgd_kiem_quy_lech: ['Ban giám đốc', 'Kiểm quỹ lệch quá 2 triệu, chờ giám đốc duyệt', 'Ngay khi kế toán kiểm quỹ tiền mặt công ty mà lệch quá 2.000.000 đ: số máy, số đếm, lý do.'],

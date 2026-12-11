@@ -336,6 +336,131 @@ NHAN_SAU_CHI = {
 }
 
 
+# ---------------------------------------------------- v784 Gửi BGĐ, UNC (phần 2)
+# Anh Việt duyệt ảnh 11/12/2026, chọn A cả hai: tin tổng chi đi thẳng nhóm Zalo
+# Ban giám đốc qua kênh tin máy (vẫn có Chép tin); Thu mua bấm Chia sẻ UNC cho
+# nhà cung cấp không có email. UNC cả lô chỉ lưu nội bộ (quyết định 3).
+
+MA_TIN_BGD = "bgd_lo_chi"
+NHOM_KHAC = "Khác"
+
+UNC_GUI = "gui"
+UNC_CHUA = "chua_unc"
+UNC_CHO = "cho"
+UNC_LOI = "loi"
+UNC_CHIA_SE = "chia_se"
+UNC_KHONG_EMAIL = "khong_email"
+UNC_DANG = "dang"
+NHAN_UNC = {
+	UNC_GUI: "Đã gửi email",
+	UNC_CHO: "Chờ ghi nhận, rồi tự gửi email",
+	UNC_LOI: "Chưa gửi được email",
+	UNC_DANG: "Thư đang chờ gửi",
+	UNC_CHIA_SE: "Đã mở chia sẻ",
+	UNC_KHONG_EMAIL: "Không có email",
+	UNC_CHUA: "Chưa có UNC từng lệnh",
+}
+
+
+def nhom_tin_bgd(dong):
+	"""Cộng tiền theo nhóm nhà cung cấp cho tin BGĐ. THUẦN.
+
+	dong: list dict {nhom, so_tien}. Nhóm rỗng gom vào "Khác". Trả list
+	(nhom, tong, so_lenh) xếp tiền giảm dần, "Khác" luôn đứng cuối."""
+	gom = {}
+	for d in dong or []:
+		k = str(d.get("nhom") or "").strip() or NHOM_KHAC
+		t, n = gom.get(k, (0.0, 0))
+		gom[k] = (t + float(d.get("so_tien") or 0), n + 1)
+	ra = sorted(((k, v[0], v[1]) for k, v in gom.items()), key=lambda x: (x[0] == NHOM_KHAC, -x[1], x[0]))
+	return ra
+
+
+def soan_tin_bgd(ma, ban, dong, so_chap_nhan=0, ban_cu=0):
+	"""Tin tổng chi của một bản lô gửi Ban giám đốc. THUẦN.
+
+	Bản đã từng gửi bản khác (ban_cu) thì dòng đầu ghi rõ bản mới thay bản cũ,
+	để người đọc không cộng hai tin."""
+	tong = sum(float(d.get("so_tien") or 0) for d in dong or [])
+	dau = "Lô chi %s bản %s%s chờ duyệt lệnh trên MB: %s đ, %d lệnh" % (
+		ma, ban, (" (thay bản %s)" % ban_cu) if int(ban_cu or 0) and int(ban_cu) != int(ban) else "",
+		tien_vn(tong), len(dong or []))
+	ra = [dau]
+	for k, t, n in nhom_tin_bgd(dong):
+		ra.append("- %s: %s (%d lệnh)" % (k, tien_vn(t), n))
+	if int(so_chap_nhan or 0):
+		ra.append("Kế toán đã chấp nhận %d lệnh Cần xem." % int(so_chap_nhan))
+	ra.append("Xem lô: app Kế toán > Hồ sơ thanh toán > Lô chi MB.")
+	return "\n".join(ra)
+
+
+def ly_do_khong_gui_bgd(trang_thai, ban, ke_toan_ban, bgd_ban):
+	"""Vì sao chưa gửi BGĐ được. Rỗng là gửi được. THUẦN.
+
+	Mỗi bản chỉ gửi một lần; lô sang bản mới (sửa dữ liệu chi) thì gửi lại."""
+	if trang_thai not in TT_SONG:
+		return "Lô đã %s." % NHAN_TT.get(trang_thai, trang_thai).lower()
+	if int(ke_toan_ban or 0) != int(ban or 0):
+		return "Bản %s chưa được kế toán duyệt. Duyệt bản này trước rồi mới gửi Ban giám đốc." % ban
+	if int(bgd_ban or 0) == int(ban or 0):
+		return "Bản %s đã gửi Ban giám đốc. Lô sang bản mới thì mới gửi lại." % ban
+	return ""
+
+
+# Ô dòng lô do người bấm ghi, phải giữ qua mọi lần dựng lại dòng (Kiểm lại,
+# Bỏ khỏi lô). Codex #727: dựng lại làm mất dấu Chia sẻ UNC.
+GIU_DONG = ("chap_nhan_ban", "chap_nhan_boi", "chap_nhan_ly_do", "chia_se_luc", "chia_se_boi")
+
+
+def giu_dau_dong(cu):
+	"""Các ô người bấm đã ghi trên dòng cũ, để chép sang dòng dựng lại. THUẦN."""
+	cu = cu or {}
+	ra = {k: cu.get(k) for k in GIU_DONG}
+	ra["chap_nhan_ban"] = int(ra.get("chap_nhan_ban") or 0)
+	return ra
+
+
+THU_GUI, THU_DANG, THU_LOI = "gui", "dang", "loi"
+
+
+def tom_tat_thu(trang_thai_hang_doi, co_danh_dau):
+	"""Thư UNC gửi nhà cung cấp đã tới đâu, theo Email Queue của đúng thư. THUẦN.
+
+	Cờ email_da_gui bật ngay khi thư vào hàng đợi (delayed), chưa phải đã gửi
+	(Codex #727). Có dòng hàng đợi thì tin hàng đợi: một dòng Sent là đã gửi,
+	còn dòng chờ là đang gửi, còn lại (Error, Expired, Cancelled) là lỗi. Không
+	còn dòng nào (hàng đợi cũ đã dọn) thì mới dựa vào cờ."""
+	tt = [str(x or "") for x in (trang_thai_hang_doi or [])]
+	if not tt:
+		return THU_GUI if co_danh_dau else ""
+	if any(x in ("Sent", "Partially Sent") for x in tt):
+		return THU_GUI
+	if any(x in ("Not Sent", "Sending") for x in tt):
+		return THU_DANG
+	return THU_LOI
+
+
+def trang_thai_unc(co_unc, co_email, thu, tt_ho_so, chia_se=False):
+	"""Tình trạng gửi UNC cho nhà cung cấp của một dòng. THUẦN. Trả khoá.
+
+	thu là kết quả tom_tat_thu. Thư có email đã tự gửi từ 28/08
+	(ho_so_tt.gui_email_ncc) khi hồ sơ Đã thanh toán, có UNC, có email. Nhà
+	không có email, hay thư lỗi, thì Thu mua bấm Chia sẻ UNC."""
+	if thu == THU_GUI:
+		return UNC_GUI
+	if not co_unc:
+		return UNC_CHUA
+	if chia_se:
+		return UNC_CHIA_SE
+	if thu == THU_DANG:
+		return UNC_DANG
+	if thu == THU_LOI:
+		return UNC_LOI
+	if co_email:
+		return UNC_LOI if tt_ho_so == HS_DA_TRA else UNC_CHO
+	return UNC_KHONG_EMAIL
+
+
 def an_toan_o(v):
 	"""Chặn công thức khi mở tệp bằng Excel: bỏ = + - @ ở đầu chuỗi. THUẦN."""
 	if not isinstance(v, str):
@@ -586,19 +711,17 @@ def _kiem_lai(lo):
 		cu = tep_cu[ten]
 		moi.append(dict(tep, nha_cung_cap=doc.nha_cung_cap, ten_ncc=doc.ten_ncc, ket_qua=kq["ket_qua"],
 			ly_do=json.dumps({"ly_do": kq["ly_do"], "nhac": kq["nhac"], "kq_duyet": kq["ket_qua_duyet"]}, ensure_ascii=False),
-			chap_nhan_ban=cint(cu.get("chap_nhan_ban")), chap_nhan_boi=cu.get("chap_nhan_boi"),
-			chap_nhan_ly_do=cu.get("chap_nhan_ly_do")))
+			giu=giu_dau_dong(cu)))
 	dau = dau_van_tay(moi)
 	lo.ban = ban_moi(lo.ban, lo.dau_van_tay, dau)
 	lo.dau_van_tay = dau
 	lo.set("dong", [])
 	for m in moi:
-		lo.append("dong", {
+		lo.append("dong", dict({
 			"ho_so": m["ho_so"], "nha_cung_cap": m["nha_cung_cap"], "ten_ncc": m["ten_ncc"],
 			"ten_nhan": m["ten_nhan"], "stk_nhan": m["so_tk"], "ngan_hang_nhan": m["ngan_hang"],
 			"so_tien": m["so_tien"], "noi_dung": m["noi_dung"], "ket_qua": m["ket_qua"], "ly_do": m["ly_do"],
-			"chap_nhan_ban": m["chap_nhan_ban"], "chap_nhan_boi": m["chap_nhan_boi"], "chap_nhan_ly_do": m["chap_nhan_ly_do"],
-		})
+		}, **m["giu"]))
 	lo.tong = sum(flt(m["so_tien"]) for m in moi)
 	lo.so_dong = len(moi)
 	return lo
@@ -651,9 +774,11 @@ def _cho_man(lo):
 	tt_hs = {}
 	ds = [d.ho_so for d in lo.dong]
 	if ds:
-		for r in frappe.get_all(DT_HS, filters={"name": ["in", ds]}, fields=["name", "trang_thai", "email_ncc"], limit_page_length=0):
+		for r in frappe.get_all(DT_HS, filters={"name": ["in", ds]},
+				fields=["name", "trang_thai", "email_ncc", "nha_cung_cap", "email_da_gui", "email_gui_luc"], limit_page_length=0):
 			tt_hs[r.name] = r
 	sp = hs._sepay_theo_ma_app(ds) if ds else {}
+	unc = _unc_tung_dong(lo, tt_hs)
 	dong = []
 	for d in lo.dong:
 		try:
@@ -662,7 +787,7 @@ def _cho_man(lo):
 			ct = {}
 		h = tt_hs.get(d.ho_so) or {}
 		k, cau = sau_chi(h.get("trang_thai"), d.so_tien, (sp.get(d.ho_so) or {}).get("chi"), (sp.get(d.ho_so) or {}).get("so_gd"))
-		dong.append({
+		dong.append(dict({
 			"idx": d.idx, "ho_so": d.ho_so, "ncc": d.nha_cung_cap, "ten_ncc": d.ten_ncc, "ten_nhan": d.ten_nhan,
 			"stk4": (d.stk_nhan or "")[-4:], "ngan_hang": d.ngan_hang_nhan, "so_tien": flt(d.so_tien), "noi_dung": d.noi_dung,
 			"ket_qua": d.ket_qua, "nhan_kq": nhan_dong(d.ket_qua, muc_duyet(d.ly_do, d.ket_qua), k),
@@ -672,7 +797,7 @@ def _cho_man(lo):
 			"chap_nhan_ly_do": d.chap_nhan_ly_do or "",
 			"tt_hs": h.get("trang_thai") or "", "nhan_hs": hs.NHAN.get(h.get("trang_thai"), h.get("trang_thai") or ""),
 			"sau_chi": k, "nhan_sau_chi": NHAN_SAU_CHI[k], "cau_sau_chi": cau,
-		})
+		}, **unc.get(d.ho_so, {})))
 	v = _vai()
 	ly = ly_do_chua_duyet([{"ho_so": d["ho_so"], "ket_qua": d["ket_qua"], "chap_nhan_ban": lo.ban if d["chap_nhan"] else 0} for d in dong], lo.ban)
 	return {
@@ -684,14 +809,83 @@ def _cho_man(lo):
 		"tep_cu": bool(cint(lo.xuat_ban) and cint(lo.xuat_ban) != cint(lo.ban)),
 		"chua_duyet": ly, "so_du": CAU_SO_DU, "mot_lenh": CAU_MOT_LENH if len(dong) == 1 else "",
 		"dong": dong,
-		"quyen": {"fin": bool(hs.VAI_FIN & v), "gd": bool(hs.VAI_GD & v)},
+		"bgd_ban": cint(lo.get("bgd_ban")), "bgd_luc": str(lo.get("bgd_luc") or ""),
+		"bgd_ly_do": ly_do_khong_gui_bgd(lo.trang_thai, lo.ban, lo.ke_toan_ban, lo.get("bgd_ban")),
+		"unc_lo": _unc_lo_cho_man(lo, v, hs),
+		"quyen": _quyen(v, hs),
 	}
+
+
+def _quyen(v, hs):
+	"""lap: Thu mua xem lô để chia sẻ UNC (anh Việt chọn A 11/12/2026), không bấm nút kế toán."""
+	return {"fin": bool(hs.VAI_FIN & v), "gd": bool(hs.VAI_GD & v), "lap": bool(hs.VAI_LAP & v)}
+
+
+def _unc_lo_cho_man(lo, v, hs):
+	"""UNC cả lô chỉ cho kế toán, giám đốc xem (có tiền của mọi nhà khác)."""
+	if not ((hs.VAI_FIN | hs.VAI_GD) & v) or not lo.get("unc_lo_tep"):
+		return {}
+	f = frappe.db.get_value("File", lo.unc_lo_tep, ["file_name", "file_url"], as_dict=True) or {}
+	if not f:
+		return {}
+	return {"ten": f.get("file_name") or lo.unc_lo_tep, "url": f.get("file_url") or "",
+		"luc": str(lo.get("unc_lo_luc") or ""), "boi": lo.get("unc_lo_boi") or ""}
+
+
+def _co_email(ncc, email_ncc):
+	"""Cùng nguồn địa chỉ với thư UNC tự gửi (ho_so_tt.gui_email_ncc)."""
+	from vagabond import thu_ncc
+	try:
+		return bool(thu_ncc.dia_chi_ncc(ncc, email_ncc))
+	except Exception:
+		return False
+
+
+def _hang_doi_thu_ncc(ds_ho_so):
+	"""Trạng thái Email Queue của thư UNC gửi nhà cung cấp, theo hồ sơ.
+
+	Cùng khoá với thu_ncc.bang_chung (message_id ma_thu(hồ sơ, "ncc")), đọc một
+	lượt cho cả lô."""
+	from vagabond import thu_ncc
+
+	ds_ho_so = [x for x in ds_ho_so if x]
+	if not ds_ho_so:
+		return {}
+	ma = {thu_ncc.ma_thu(x, "ncc"): x for x in ds_ho_so}
+	ra = {}
+	for r in frappe.get_all("Email Queue", filters={"reference_doctype": DT_HS, "reference_name": ["in", ds_ho_so],
+			"message_id": ["in", list(ma)]}, fields=["reference_name", "message_id", "status"], limit_page_length=0):
+		if ma.get(r.message_id) == r.reference_name:
+			ra.setdefault(r.reference_name, []).append(r.status)
+	return ra
+
+
+def _unc_tung_dong(lo, tt_hs):
+	"""Tình trạng gửi UNC từng dòng: có UNC, có email, đã gửi thư, đã mở chia sẻ."""
+	from vagabond.tra_tien_app import ds_unc_tho
+
+	ra, email = {}, {}
+	hang_doi = _hang_doi_thu_ncc([d.ho_so for d in lo.dong])
+	for d in lo.dong:
+		h = tt_hs.get(d.ho_so) or {}
+		ncc = h.get("nha_cung_cap") or d.nha_cung_cap
+		if (ncc, h.get("email_ncc")) not in email:
+			email[(ncc, h.get("email_ncc"))] = _co_email(ncc, h.get("email_ncc"))
+		try:
+			co_unc = bool(ds_unc_tho(d.ho_so))
+		except Exception:
+			co_unc = False
+		thu = tom_tat_thu(hang_doi.get(d.ho_so), bool(cint(h.get("email_da_gui"))))
+		k = trang_thai_unc(co_unc, email[(ncc, h.get("email_ncc"))], thu, h.get("trang_thai"), bool(d.get("chia_se_luc")))
+		luc = h.get("email_gui_luc") if k == UNC_GUI else d.get("chia_se_luc") if k == UNC_CHIA_SE else None
+		ra[d.ho_so] = {"unc": k, "nhan_unc": NHAN_UNC[k] + ((" " + str(luc)[11:16]) if luc else ""), "co_unc": co_unc}
+	return ra
 
 
 @frappe.whitelist()
 def ds(so_ngay=30):
 	hs = _hs()
-	_chan(hs.VAI_FIN | hs.VAI_GD, "xem lô chi")
+	_chan(hs.VAI_FIN | hs.VAI_GD | hs.VAI_LAP, "xem lô chi")
 	tu = frappe.utils.add_days(nowdate(), -max(1, min(cint(so_ngay) or 30, 366)))
 	hang = frappe.get_all(DT, filters={"creation": [">=", tu]},
 		fields=["name", "trang_thai", "ban", "tong", "so_dong", "ke_toan_ban", "gd_ban", "xuat_ban", "creation"],
@@ -704,8 +898,7 @@ def ds(so_ngay=30):
 		ra.append(dict(r, tong=flt(r.tong), nhan_tt=NHAN_TT.get(r.trang_thai, r.trang_thai), ngay=str(r.creation)[:10],
 			so_chan=dem.get(CHAN, 0), so_xem=dem.get(XEM, 0), so_chua=dem.get(CHUA, 0),
 			kt_dung_ban=cint(r.ke_toan_ban) == cint(r.ban), gd_dung_ban=cint(r.gd_ban) == cint(r.ban)))
-	v = _vai()
-	return {"rows": ra, "nhan": NHAN_TT, "quyen": {"fin": bool(hs.VAI_FIN & v), "gd": bool(hs.VAI_GD & v)}}
+	return {"rows": ra, "nhan": NHAN_TT, "quyen": _quyen(_vai(), hs)}
 
 
 @frappe.whitelist()
@@ -777,7 +970,7 @@ def tao(ds_ho_so=None):
 @frappe.whitelist()
 def chi_tiet(ma):
 	hs = _hs()
-	_chan(hs.VAI_FIN | hs.VAI_GD, "xem lô chi")
+	_chan(hs.VAI_FIN | hs.VAI_GD | hs.VAI_LAP, "xem lô chi")
 	return _cho_man(frappe.get_doc(DT, ma))
 
 
@@ -811,8 +1004,7 @@ def bo_dong(ma, ho_so):
 		frappe.throw("Hồ sơ %s không nằm trong lô %s." % (ho_so, ma))
 	lo.set("dong", [])
 	for d in con:
-		lo.append("dong", {"ho_so": d.ho_so, "chap_nhan_ban": d.chap_nhan_ban, "chap_nhan_boi": d.chap_nhan_boi,
-			"chap_nhan_ly_do": d.chap_nhan_ly_do})
+		lo.append("dong", dict({"ho_so": d.ho_so}, **giu_dau_dong(d)))
 	if not con:
 		lo.trang_thai = TT_HUY
 		lo.tong, lo.so_dong = 0, 0
@@ -1060,3 +1252,123 @@ def huy(ma, ly_do=""):
 		(". Tệp bản %s đã xuất: kiểm trên MB Biz, lệnh nào chưa duyệt OTP thì huỷ trên MB." % lo.xuat_ban) if cint(lo.xuat_ban) else ""))
 	frappe.db.commit()
 	return _cho_man(lo)
+
+
+# ---------------------------------------------------- v784 Gửi BGĐ, UNC (phần 2)
+
+
+def _nhom_ncc(ds_ncc):
+	"""Nhóm nhà cung cấp (Supplier Group) cho tin BGĐ."""
+	ds_ncc = sorted({x for x in ds_ncc if x})
+	if not ds_ncc:
+		return {}
+	return {r.name: r.supplier_group or "" for r in frappe.get_all("Supplier", filters={"name": ["in", ds_ncc]},
+		fields=["name", "supplier_group"], limit_page_length=0)}
+
+
+def _tin_bgd(lo):
+	nhom = _nhom_ncc([d.nha_cung_cap for d in lo.dong])
+	dong = [{"nhom": nhom.get(d.nha_cung_cap) or "", "so_tien": d.so_tien} for d in lo.dong]
+	cn = sum(1 for d in lo.dong if d.ket_qua == XEM and cint(d.chap_nhan_ban) == cint(lo.ban))
+	return soan_tin_bgd(lo.name, lo.ban, dong, cn, cint(lo.get("bgd_ban")))
+
+
+@frappe.whitelist()
+def xem_bgd(ma):
+	"""Tin máy soạn để xem trước, kèm lý do nếu chưa gửi được. Không gửi gì."""
+	hs = _hs()
+	_chan(hs.VAI_FIN | hs.VAI_GD, "xem tin gửi Ban giám đốc")
+	lo = frappe.get_doc(DT, ma)
+	return {"tin": _tin_bgd(lo), "ban": cint(lo.ban), "bgd_ban": cint(lo.get("bgd_ban")), "bgd_luc": str(lo.get("bgd_luc") or ""),
+		"ly_do": ly_do_khong_gui_bgd(lo.trang_thai, lo.ban, lo.ke_toan_ban, lo.get("bgd_ban"))}
+
+
+@frappe.whitelist(methods=["POST"])
+def gui_bgd(ma, ban):
+	"""Gửi tin tổng chi của bản kế toán đã duyệt vào nhóm Zalo Ban giám đốc.
+
+	Đọc dưới khoá và kiểm lại (H8 loại 1); mỗi bản một lần, khoá tin theo
+	(lô, bản) nên bấm hai lần không ra hai tin. Không nhóm nào tích tin
+	"Lô chi chờ duyệt lệnh trên MB" thì báo, không đánh dấu đã gửi."""
+	from vagabond import kenh_zalo
+
+	hs = _hs()
+	_chan(hs.VAI_FIN, "gửi tin Ban giám đốc")
+	lo = _mo(ma)
+	if lo.trang_thai not in TT_SONG:
+		frappe.throw("Lô %s đã đóng." % ma)
+	_kiem_ban(lo, ban)
+	ly = ly_do_khong_gui_bgd(lo.trang_thai, lo.ban, lo.ke_toan_ban, lo.get("bgd_ban"))
+	if ly:
+		frappe.throw(ly)
+	if not kenh_zalo.co_nhom_nhan("viec", "cong_no", MA_TIN_BGD):
+		frappe.throw("Chưa nhóm Zalo nào nhận tin \"%s\". Vào Cài đặt lõi, phần nhóm Zalo, ô Tin nhận, tích tin này cho nhóm Ban giám đốc, "
+			"hoặc bấm Chép tin để dán tay." % kenh_zalo.TIN[MA_TIN_BGD][1])
+	tin = _tin_bgd(lo)
+	ten = kenh_zalo.bao("viec", "cong_no", "Lô chi %s bản %s chờ duyệt" % (lo.name, lo.ban),
+		khoa="lo_chi_bgd:%s:%s" % (lo.name, lo.ban), ma_tin="bgd_lo_chi", noi_dung=tin, nguon=lo.name)
+	if not ten:
+		frappe.throw("Chưa ghi được tin vào hộp thư Zalo. Bấm lại sau ít phút, hoặc Chép tin để dán tay.")
+	lo.bgd_ban = lo.ban
+	lo.bgd_boi = frappe.session.user
+	lo.bgd_luc = now_datetime()
+	_luu(lo)
+	_vet(lo, "Gửi Ban giám đốc tin tổng chi bản %s." % lo.ban)
+	frappe.db.commit()
+	return _cho_man(lo)
+
+
+@frappe.whitelist(methods=["POST"])
+def dinh_unc_lo(ma, tep=None):
+	"""Đính UNC cả lô (bảng kê MB của cả lô). Chỉ lưu nội bộ, không gửi NCC.
+
+	Chỉ nhận tệp chính người bấm vừa tải lên và chưa gắn vào chứng từ khác:
+	không cho mượn đường này để kéo tệp riêng của chứng từ khác về lô."""
+	from vagabond.tra_tien_app import kiem_tep
+
+	hs = _hs()
+	_chan(hs.VAI_FIN, "đính UNC cả lô")
+	lo = _mo(ma)
+	if lo.trang_thai == TT_HUY:
+		frappe.throw("Lô %s đã huỷ." % ma)
+	if not cint(lo.xuat_ban):
+		frappe.throw("Lô chưa xuất tệp MB nên chưa có UNC cả lô. Xuất tệp, chuyển trên MB rồi mới đính.")
+	ds = hs._tep_hop_le(tep)
+	if len(ds) != 1:
+		frappe.throw("Chọn đúng một tệp UNC cả lô.")
+	f = frappe.db.get_value("File", ds[0], ["name", "owner", "file_name", "file_size", "attached_to_doctype", "attached_to_name"], as_dict=True)
+	if f.owner != frappe.session.user or (f.attached_to_doctype and (f.attached_to_doctype, f.attached_to_name) != (DT, lo.name)):
+		frappe.throw("Tệp này không phải tệp bạn vừa tải lên cho lô. Chọn tệp rồi đính lại.")
+	loi = kiem_tep(f.file_name or f.name, f.file_size)
+	if loi:
+		frappe.throw(loi)
+	frappe.db.set_value("File", f.name, {"attached_to_doctype": DT, "attached_to_name": lo.name, "is_private": 1}, update_modified=False)
+	cu = lo.get("unc_lo_tep")
+	lo.unc_lo_tep = f.name
+	lo.unc_lo_boi = frappe.session.user
+	lo.unc_lo_luc = now_datetime()
+	_luu(lo)
+	_vet(lo, "Đính UNC cả lô %s%s. Chỉ lưu nội bộ." % (f.file_name or f.name, (" (thay %s)" % cu) if cu and cu != f.name else ""))
+	frappe.db.commit()
+	return _cho_man(lo)
+
+
+@frappe.whitelist(methods=["POST"])
+def da_chia_se(ma, ho_so):
+	"""Ghi người, giờ mở bảng chia sẻ UNC cho nhà cung cấp không có email.
+
+	Máy không đọc được Zalo nên chỉ ghi "đã mở chia sẻ", không ghi "đã gửi"."""
+	hs = _hs()
+	_chan(hs.VAI_LAP | hs.VAI_FIN, "chia sẻ UNC")
+	from vagabond.tra_tien_app import ds_unc_tho
+
+	ten = frappe.db.get_value(DT_DONG, {"parent": ma, "parenttype": DT, "ho_so": ho_so}, "name")
+	if not ten:
+		frappe.throw("Hồ sơ %s không nằm trong lô %s." % (ho_so, ma))
+	if not ds_unc_tho(ho_so):
+		frappe.throw("Hồ sơ %s chưa có UNC. Kế toán đính UNC trước." % ho_so)
+	luc = now_datetime()
+	frappe.db.set_value(DT_DONG, ten, {"chia_se_luc": luc, "chia_se_boi": frappe.session.user}, update_modified=False)
+	hs._ghi_vet(ho_so, "Mở bảng chia sẻ UNC cho nhà cung cấp (lô %s). Máy không thấy tin đã tới nhà cung cấp chưa." % ma)
+	frappe.db.commit()
+	return {"ok": 1, "luc": str(luc)}

@@ -579,7 +579,7 @@ CUA_NGO = {
 	"whatsapp.py": ["dang_ky_su_kien", "gui_thu", "kich_hoat", "trang_thai", "webhook"],
 	"du_chi.py": ["chi_tiet", "chot", "ds", "ds_chuyen_khoan", "duyet", "gui", "luu", "luu_so_ngay_no", "soan_lai"],
 	# v780: Lô chi MB: máy kiểm hồ sơ APP, xuất tệp lô, đối chiếu sau chi.
-	"lo_chi.py": ["bo_dong", "chap_nhan", "chi_tiet", "ds", "gd_duyet", "ghi_nhan_khop", "huy", "ke_toan_duyet", "kiem_lai", "tao", "ung_vien", "xuat_tep"],
+	"lo_chi.py": ["bo_dong", "chap_nhan", "chi_tiet", "da_chia_se", "dinh_unc_lo", "ds", "gd_duyet", "ghi_nhan_khop", "gui_bgd", "huy", "ke_toan_duyet", "kiem_lai", "tao", "ung_vien", "xem_bgd", "xuat_tep"],
 	"lich_du_chi.py": ["chi_tiet_muc", "chon_app", "chon_hoa_don", "chon_ncc", "goi_y_lich", "lich", "luu_lich", "luu_muc", "noi_app", "xoa_muc"],
 	# v619: chuông thông báo trong app.
 	"chuong.py": ["da_xem", "dem", "thong_bao"],
