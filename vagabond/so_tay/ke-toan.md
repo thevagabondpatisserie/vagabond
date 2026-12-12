@@ -1411,7 +1411,7 @@ Từ khoá: Grab for Business, Xanh SM doanh nghiệp, Be for Business, thẻ t�
 |---|---|---|
 | Kế toán, giám đốc duyệt | Đối soát nhà cung cấp | [[Duyệt]], [[Đối chiếu lại]] |
 
-Ba bên chuyến đi không gửi thư tới doisoat@, kế toán tải tay tệp gốc. Từ v795 tệp tải tay giám đốc đã duyệt tính là đã có: tin "thư đối soát chưa về" thôi nhắc kỳ đó. Sao kê thẻ Shinhan về email hoadon@ đầu tháng, nằm trong thân thư: chuyển tiếp thư đó tới doisoat@ thì máy tự đọc, không cần tải tay.
+Ba bên chuyến đi không gửi thư tới doisoat@, kế toán tải tay tệp gốc. Từ v797 tệp tải tay giám đốc đã duyệt tính là đã có: tin "thư đối soát chưa về" thôi nhắc kỳ đó. Sao kê thẻ Shinhan về email hoadon@ đầu tháng, nằm trong thân thư: chuyển tiếp thư đó tới doisoat@ thì máy tự đọc, không cần tải tay.
 
 **Các bước**
 1. Kế toán tải tay tệp gốc của kỳ.

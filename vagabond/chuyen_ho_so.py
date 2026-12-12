@@ -839,3 +839,196 @@ def lam_duyet_ipos(chi_hs=None):
 	kh["da_duyet"] = so
 	kh["thieu"] = dem_thieu(ds_thieu)
 	return kh
+
+
+# ==================== v794 Phép đã dùng trên iPOS HRM ====================
+# Anh Việt 11/12/2026: số phép đã dùng trên iPOS chưa chuyển sang app nên phép năm còn lại trên
+# app sai. Kế toán tải bảng (Email, Nhân viên, Số ngày phép đã dùng) cho MỘT loại nghỉ của MỘT
+# năm; app ghi vào ô phep_ipos của hồ sơ nhân sự và cộng vào phép đã dùng (yeu_cau_ns.phep_loai).
+# Tải lại bảng mới thì thay số cũ của đúng loại và năm đó (số trên iPOS là số chốt, không cộng dồn).
+COT_PHEP = {"Mã": "ma", "Nhân viên": "ho_ten", "Họ tên": "ho_ten", "Email": "email", "Số ngày phép đã dùng": "so"}
+COT_PHEP_BAT_BUOC = ("Email", "Số ngày phép đã dùng")
+PH_SE_GHI = "se_ghi"
+PH_GIU = "giu"
+PH_KHONG_THAY = "khong_thay"
+PH_LOI = "loi"
+TEN_PH_KQ = {PH_SE_GHI: "Sẽ ghi", PH_GIU: "Giữ nguyên", PH_KHONG_THAY: "Không thấy trên app", PH_LOI: "Cần sửa"}
+
+
+def doc_bang_phep(dong):
+	"""THUẦN: bảng phép đã dùng thành (bản ghi, lỗi)."""
+	i = -1
+	for j, d in enumerate(dong[:10]):
+		ten = {_o(x) for x in d}
+		if all(c in ten for c in COT_PHEP_BAT_BUOC):
+			i = j
+			break
+	if i < 0:
+		return [], "Tệp không phải bảng phép đã dùng (thiếu cột %s)." % ", ".join(COT_PHEP_BAT_BUOC)
+	vi_tri = {}
+	for j, t in enumerate(_o(x) for x in dong[i]):
+		k = COT_PHEP.get(t)
+		if k and k not in vi_tri:
+			vi_tri[k] = j
+	ra = []
+	for so, d in enumerate(dong[i + 1:], start=i + 2):
+		r = {k: (d[j] if j < len(d) else None) for k, j in vi_tri.items()}
+		if not any(_o(v) for v in r.values()):
+			continue
+		ban = {k: (v if k == "so" else _o(v)) for k, v in r.items()}
+		ban["email"] = (ban.get("email") or "").lower()
+		ban["so_dong"] = so
+		ra.append(ban)
+		if len(ra) > TOI_DA_DONG:
+			return [], "Tệp có hơn %d dòng." % TOI_DA_DONG
+	if not ra:
+		return [], "Tệp không có dòng nào."
+	return ra, ""
+
+
+def so_phep(v):
+	"""THUẦN: ô số ngày thành số (bội nửa ngày, 0 tới 366); rỗng là None; sai là False."""
+	s = _o(v).replace(",", ".")
+	if not s:
+		return None
+	try:
+		x = float(s)
+	except ValueError:
+		return False
+	if x < 0 or x > 366 or round(x * 2) != x * 2:
+		return False
+	return x
+
+
+def ke_hoach_phep(ban_ghi, theo_email, ma_loai, nam):
+	"""THUẦN: việc sẽ làm cho từng dòng. theo_email: email -> {ho_so, ho_ten, phep_ipos (chuỗi JSON)}.
+	Cùng số đang có thì Giữ nguyên; khác thì Sẽ ghi (thay số cũ của đúng loại và năm)."""
+	from vagabond.yeu_cau_ns import doc_phep_ngoai
+	dong, da = [], set()
+	for r in ban_ghi:
+		email = (r.get("email") or "").lower()
+		x = so_phep(r.get("so"))
+		ra = {"so_dong": r.get("so_dong"), "email": email, "ho_ten": r.get("ho_ten") or "", "so": x if x not in (None, False) else None,
+			"cu": None, "ho_so": "", "kq": PH_LOI, "ly_do": ""}
+		h = theo_email.get(email)
+		if email in da:
+			ra["ly_do"] = "Email lặp lại trong bảng."
+		elif not h:
+			ra["kq"], ra["ly_do"] = PH_KHONG_THAY, "Không có hồ sơ nhân sự nào mang email này."
+		elif x is None:
+			ra.update(ho_so=h["ho_so"], ho_ten=h["ho_ten"], kq=PH_GIU, ly_do="Ô số ngày trống.")
+		elif x is False:
+			ra.update(ho_so=h["ho_so"], ho_ten=h["ho_ten"], ly_do="Số ngày phải từ 0 tới 366, bội của nửa ngày.")
+		else:
+			cu = doc_phep_ngoai(h.get("phep_ipos"), ma_loai, nam)
+			ra.update(ho_so=h["ho_so"], ho_ten=h["ho_ten"], cu=cu)
+			if cu == x and (x == 0 or h.get("phep_ipos")):
+				ra.update(kq=PH_GIU, ly_do="Đã có đúng số này.")
+			else:
+				ra["kq"] = PH_SE_GHI
+		da.add(email)
+		dong.append(ra)
+	dem = {}
+	for d in dong:
+		dem[d["kq"]] = dem.get(d["kq"], 0) + 1
+	return {"dong": dong, "dem": dem, "nam": int(nam), "loai_nghi": ma_loai}
+
+
+def ghi_phep(tho, ma_loai, nam, so, nguoi, luc):
+	"""THUẦN: ô phep_ipos mới (chuỗi JSON) sau khi ghi số của một loại trong một năm."""
+	try:
+		d = json.loads(tho or "{}") if not isinstance(tho, dict) else dict(tho)
+		if not isinstance(d, dict):
+			d = {}
+	except ValueError:
+		d = {}
+	n = d.get(str(nam)) if isinstance(d.get(str(nam)), dict) else {}
+	n[ma_loai] = {"so": so, "nguoi": nguoi, "luc": str(luc)[:16]}
+	d[str(nam)] = n
+	return json.dumps(d, ensure_ascii=False)
+
+
+def _loai_phep(ma):
+	from vagabond import cham_cong as cc
+	ln = next((x for x in cc._cd()["loai_nghi"] if x["ma"] == ma and x.get("hoat_dong")), None)
+	if not ln:
+		frappe.throw("Chọn loại nghỉ đang dùng trong Cài đặt chấm công.")
+	if ln.get("ngay_nam") is None:
+		frappe.throw("Loại nghỉ %s không giới hạn số ngày mỗi năm nên không cần nhập phép đã dùng." % ln["ten"])
+	return ln
+
+
+def _nam(nam):
+	from vagabond import ho_so_nhan_su as hs_m
+	hn = hs_m._hom_nay()
+	try:
+		n = int(nam or hn.year)
+	except (TypeError, ValueError):
+		frappe.throw("Năm không đúng.")
+	if n not in (hn.year - 1, hn.year, hn.year + 1):
+		frappe.throw("Chỉ nhập phép đã dùng của năm trước, năm nay hoặc năm sau.")
+	return n
+
+
+def _hien_co_phep(chi_hs=None):
+	from vagabond import ho_so_nhan_su as hs_m
+	loc = {"name": ["in", list(chi_hs) or [""]]} if chi_hs is not None else {}
+	return {str(r.email).lower(): {"ho_so": r.name, "ho_ten": r.ho_ten, "phep_ipos": r.phep_ipos or ""}
+		for r in frappe.get_all(hs_m.DT, filters=loc, fields=["name", "ho_ten", "email", "phep_ipos"], limit_page_length=0) if r.email}
+
+
+def _ke_hoach_phep(tep, loai_nghi, nam, chi_hs=None):
+	ln = _loai_phep(loai_nghi)
+	n = _nam(nam)
+	ban_ghi, loi = doc_bang_phep(_doc_tep(tep))
+	if loi:
+		frappe.throw(loi)
+	kh = ke_hoach_phep(ban_ghi, _hien_co_phep(chi_hs), ln["ma"], n)
+	kh["ten_loai"] = ln["ten"]
+	return kh
+
+
+@frappe.whitelist()
+def loai_phep():
+	"""Loại nghỉ có giới hạn ngày mỗi năm (chip chọn trên màn nhập phép)."""
+	_kiem_quyen()
+	from vagabond import cham_cong as cc
+	from vagabond import ho_so_nhan_su as hs_m
+	return {"loai": [{"ma": x["ma"], "ten": x["ten"], "ngay_nam": x["ngay_nam"]} for x in cc._cd()["loai_nghi"]
+		if x.get("hoat_dong") and x.get("ngay_nam") is not None], "nam": hs_m._hom_nay().year}
+
+
+@frappe.whitelist(methods=["POST"])
+def chay_thu_phep(tep=None, loai_nghi=None, nam=None):
+	"""Chạy thử bảng phép đã dùng: không ghi gì."""
+	_kiem_quyen()
+	return _ke_hoach_phep(tep, loai_nghi, nam)
+
+
+@frappe.whitelist(methods=["POST"])
+def nhap_phep(tep=None, loai_nghi=None, nam=None):
+	"""Ghi phép đã dùng trên iPOS. Khoá lượt chuyển hồ sơ và từng hồ sơ, tính lại kế hoạch SAU khoá
+	(bấm hai lần thì lần sau thành Giữ nguyên)."""
+	_kiem_quyen()
+	return lam_nhap_phep(tep, loai_nghi, nam)
+
+
+def lam_nhap_phep(tep, loai_nghi, nam, chi_hs=None):
+	from vagabond import ho_so_nhan_su as hs_m
+	if not frappe.db.sql("select get_lock(%s, 20)", (KHOA,))[0][0]:
+		frappe.throw("Đang có lượt chuyển hồ sơ khác chạy. Đợi một phút rồi bấm lại.")
+	try:
+		kh = _ke_hoach_phep(tep, loai_nghi, nam, chi_hs)
+		so = 0
+		for d in kh["dong"]:
+			if d["kq"] != PH_SE_GHI:
+				continue
+			doc = hs_m._doc_khoa(d["ho_so"])
+			doc.phep_ipos = ghi_phep(doc.phep_ipos, kh["loai_nghi"], kh["nam"], d["so"], frappe.session.user, hs_m._bay_gio())
+			hs_m._ghi_nk(doc, "Nhập phép đã dùng từ iPOS", "%s năm %d: %s ngày" % (kh["ten_loai"], kh["nam"], d["so"]))
+			hs_m._luu(doc)
+			so += 1
+	finally:
+		frappe.db.sql("select release_lock(%s)", (KHOA,))
+	kh["da_ghi"] = so
+	return kh

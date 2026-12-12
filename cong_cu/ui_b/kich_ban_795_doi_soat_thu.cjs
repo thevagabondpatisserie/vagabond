@@ -1,4 +1,4 @@
-/* v795 Đối soát nhà cung cấp: thẻ "Chưa về" của Hộp thư đối soát, tệp tải tay chờ giám đốc duyệt
+/* v797 Đối soát nhà cung cấp: thẻ "Chưa về" của Hộp thư đối soát, tệp tải tay chờ giám đốc duyệt
  * và thư thiếu thật. Dữ liệu bịa, không lấy từ site thật.
  *
  *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_795_doi_soat_thu.cjs --che-do bat \
@@ -23,7 +23,7 @@ async function mo(t) {
   await t.waitForTimeout(600);
 }
 module.exports = [
-  { ten: 'v795-doi-soat-chua-ve', cho: '.gwrap', mo: mo,
+  { ten: 'v797-doi-soat-chua-ve', cho: '.gwrap', mo: mo,
     du_lieu: { 'vagabond.nhan_su.khoi_dong': KD, 'vagabond.doi_soat_vendor.ds_thu': CHUA_VE, 'vagabond.doi_soat_vendor.hop_thu': HT,
       'vagabond.doi_soat_vendor.ds': DS, 'vagabond.doi_soat_vendor.suc_khoe': { message: [] } } }
 ];

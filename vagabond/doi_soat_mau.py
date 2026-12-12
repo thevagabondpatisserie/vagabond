@@ -1832,7 +1832,7 @@ def doc_the_shinhan(tep, mau):
 	return kq
 
 
-# v795: sao kê thẻ doanh nghiệp Shinhan gửi trong THÂN thư HTML ("Monthly
+# v797: sao kê thẻ doanh nghiệp Shinhan gửi trong THÂN thư HTML ("Monthly
 # Statement Invoice", không đính kèm) tới hộp thư hoá đơn. Hộp thư đối soát nhận
 # thân thư thành tệp HTML (doi_soat_doc.doc_html: mỗi hàng bảng một hàng ô).
 _THE_THU = dict(ngay_gd=["transaction date", "ngay giao dich"], ngay_bt=["acquiring date", "ngay but toan"],

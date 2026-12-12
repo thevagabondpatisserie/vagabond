@@ -378,7 +378,7 @@ MAU_THAN_THU = ("the_shinhan_thu",)
 
 
 def tep_tu_than(t):
-	"""THUẦN (v795). Thư không có tệp đính kèm mà thân thư HTML là báo cáo
+	"""THUẦN (v797). Thư không có tệp đính kèm mà thân thư HTML là báo cáo
 	đối tác có mẫu (sao kê thẻ Shinhan) thì trả [(tên, byte)] để nhận như một
 	tệp; còn lại trả []."""
 	from vagabond import doi_soat_doc as tep_doc
@@ -530,7 +530,7 @@ def thu_thieu(lich, hom_nay, gio, nguon, ngay_bat):
 	Một nguồn có nhiều tài khoản (OnePay thẻ và VietQR) thì xét từng tài khoản đã
 	thấy trong 14 ngày qua.
 
-	v795 (12/12/2026): tệp tải tay giám đốc ĐÃ DUYỆT tính là đã có (đúng lời
+	v797 (12/12/2026): tệp tải tay giám đốc ĐÃ DUYỆT tính là đã có (đúng lời
 	nhắc "tải tay tệp gốc, chờ Giám đốc duyệt"); bốn đối tác tháng chưa từng gửi
 	thẳng tới hộp thư nên trước đây kế toán tải tay, giám đốc duyệt rồi mà tin
 	vẫn báo chưa về mãi. Tệp tải tay còn chờ duyệt vẫn ở danh sách, mang
@@ -580,7 +580,7 @@ def thu_thieu(lich, hom_nay, gio, nguon, ngay_bat):
 
 def da_co_tep(n):
 	"""THUẦN. Nguồn này có tính là thư dự kiến đã về không: qua hộp thư đối
-	soát (như cũ), hoặc tải tay mà giám đốc đã duyệt (v795). Một chỗ cho tin
+	soát (như cũ), hoặc tải tay mà giám đốc đã duyệt (v797). Một chỗ cho tin
 	nhắc, khối Hộp thư và thẻ Chưa về."""
 	return n.get("kenh_nhan") == KENH or n.get("duong_vao") == DV_DA
 

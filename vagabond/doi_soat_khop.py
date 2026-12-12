@@ -631,7 +631,7 @@ MST_NCC = {"be": "0108269207", "xanh_taxi": "0110269067", "grab_business": "0312
 
 
 def o_so_hoa_don_mua(co_custom_hddt_so):
-	"""Ô giữ số hoá đơn trên Hoá đơn mua. THUẦN. v795: hoá đơn mua lên từ hoá
+	"""Ô giữ số hoá đơn trên Hoá đơn mua. THUẦN. v797: hoá đơn mua lên từ hoá
 	đơn đầu vào ghi số ở bill_no (Số hoá đơn nhà cung cấp); chỉ dùng
 	custom_hddt_so khi site có ô đó trên hoá đơn mua."""
 	return "custom_hddt_so" if co_custom_hddt_so else "bill_no"
@@ -699,7 +699,7 @@ def chung_tu_chuyen(giao_hang, hoa_don_nguon, van_don, purchase_invoice, ky=None
 	pi_ky = (ky or {}).get("pi")
 	if ky is not None:
 		can.append(("ky", "hoá đơn mua cả kỳ"))
-	# v795: Sales đặt xe giao hàng ngoài app nên phần lớn chuyến không có vận
+	# v797: Sales đặt xe giao hàng ngoài app nên phần lớn chuyến không có vận
 	# đơn. Chuyến đã có hoá đơn mua làm chứng từ thì vận đơn chỉ ghi chú, không
 	# chặn; chuyến không có hoá đơn mua nào để bám thì vẫn cần vận đơn.
 	bo_van_don = bool(giao_hang) and bool(can) and not van_don

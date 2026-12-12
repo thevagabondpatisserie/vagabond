@@ -112,7 +112,7 @@ def _():
 
 
 def _nhom_loc(f):
-	"""Bộ lọc nhom kiểu Frappe: chuỗi, hay ["in", [...]] (v795 thêm Chuyến đi)."""
+	"""Bộ lọc nhom kiểu Frappe: chuỗi, hay ["in", [...]] (v797 thêm Chuyến đi)."""
 	return f[1] if isinstance(f, (list, tuple)) else [f]
 
 
@@ -187,7 +187,7 @@ def _():
 		_n("DSN-TC", "2026-11-11", 4, duong_vao="Từ chối"), _n("DSN-DU", "2026-11-12", 0)])
 	k.sua_khi_cho_khoa = {"DSN-OP-2": {"so_chua_noi": 0}}
 	kq = k.chay()
-	# v795: câu đọc lấy mốc dài nhất (Chuyến đi 60 ngày); Tiền bán vẫn lọc 30
+	# v797: câu đọc lấy mốc dài nhất (Chuyến đi 60 ngày); Tiền bán vẫn lọc 30
 	# ngày theo nhóm (DSN-CU 10/10 không được đối chiếu, xem thứ tự dưới).
 	la("mốc đọc 60 ngày (nhóm dài nhất)", k.loc["den_ngay"], [">=", "2026-09-14"])
 	la("đọc cả Tiền bán và Chuyến đi", k.loc["nhom"], ["in", ["Tiền bán", "Chuyến đi"]])

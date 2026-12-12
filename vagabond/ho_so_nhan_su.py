@@ -555,6 +555,11 @@ def nguoi_duyet_duoc(vai, co_tk_pns):
 	return bool(vai & (VAI_GIAM_DOC | VAI_KE_TOAN))
 
 
+def tu_duyet_chu(vai, la_chu):
+	"""THUẦN v794: giám đốc gửi hồ sơ của chính mình thì duyệt luôn, không chờ người khác."""
+	return bool(la_chu) and bool(set(vai or ()) & VAI_GIAM_DOC)
+
+
 def xem_duoc(vai, la_chu):
 	"""THUẦN: ai mở được hồ sơ có giấy tờ."""
 	from vagabond.onboard import VAI_PNS
@@ -1224,10 +1229,20 @@ def gui(ma=None, ban_luu=None):
 	if chan:
 		frappe.throw(chan)
 	lan_dau = doc.trang_thai == CHUA_GUI
-	doc.trang_thai = CHO_DUYET
 	doc.luc_gui = _bay_gio()
 	doc.phan_tra_lai = "[]"
 	_ghi_nk(doc, "Gửi duyệt" if lan_dau else "Gửi lại sau khi sửa")
+	if tu_duyet_chu(_vai(), _la_chu(doc)):
+		# v794 (anh Việt 12/12/2026): hồ sơ của chính giám đốc không chờ ai duyệt; bấm Gửi là duyệt
+		# luôn (tạo hồ sơ Nhân viên như nút Duyệt). Lời đồng ý vẫn do chính chủ tích ở trên.
+		doc.nhan_vien = _tao_nhan_vien(doc)
+		doc.trang_thai = DA_DUYET
+		doc.nguoi_duyet = frappe.session.user
+		doc.luc_duyet = _bay_gio()
+		doc.ly_do_tra_lai = ""
+		_ghi_nk(doc, "Tự duyệt hồ sơ của giám đốc", "Nhân viên %s" % doc.nhan_vien)
+	else:
+		doc.trang_thai = CHO_DUYET
 	_luu(doc)
 	return _cho_man(doc)
 

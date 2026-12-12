@@ -61,7 +61,7 @@ TK_THE = "3411"
 NGAY_TRE = 10
 MAU_PDF = "the_shinhan"
 MAU_BANG = "the_shinhan_bang"
-# v795: sao kê đọc từ thân thư Shinhan có chu kỳ thật như PDF.
+# v797: sao kê đọc từ thân thư Shinhan có chu kỳ thật như PDF.
 MAU_THU = "the_shinhan_thu"
 MAU_CO_CHU_KY = (MAU_PDF, MAU_THU)
 MAU_META = (re.compile(r"^\s*FACEBK\b", re.I), re.compile(r"^\s*FACEBOOK\b", re.I), re.compile(r"^\s*META\s+(PLATFORMS|ADS)\b", re.I))

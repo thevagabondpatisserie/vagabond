@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v795 (chị Dung báo, anh Việt chuyển 12/12/2026): Đối soát nhà cung cấp.
+"""v797 (chị Dung báo, anh Việt chuyển 12/12/2026): Đối soát nhà cung cấp.
 
 1. Bốn đối tác tháng (Thẻ tín dụng Shinhan, Grab for Business, Xanh SM doanh
    nghiệp, Be for Business) chưa từng gửi thẳng tới hộp thư đối soát. Kế toán
@@ -39,7 +39,7 @@ def _thang():
 		_src("Be for Business", "2026-10-26", "2026-11-25", dv="Đã duyệt")]
 
 
-@ca("v795 thư tháng: tải tay giám đốc đã duyệt tính là đã có; tải tay chờ duyệt còn trong danh sách, ghi chờ duyệt")
+@ca("v797 thư tháng: tải tay giám đốc đã duyệt tính là đã có; tải tay chờ duyệt còn trong danh sách, ghi chờ duyệt")
 def _():
 	ra = T.thu_thieu(LICH_THANG, HOM, 9, _thang(), "2026-11-01")
 	la("chỉ còn Grab, đánh dấu chờ duyệt", [(x["vendor"], x["ngay"], x["cho_duyet"]) for x in ra],
@@ -54,7 +54,7 @@ def _():
 	la("thư qua hộp thư vẫn tính như cũ", T.thu_thieu(LICH_THANG[3:], HOM, 9, thu, "2026-11-01"), [])
 
 
-@ca("v795 thư ngày: tải tay đã duyệt phủ ngày hôm qua thì không báo; chờ duyệt thì báo kèm chờ duyệt")
+@ca("v797 thư ngày: tải tay đã duyệt phủ ngày hôm qua thì không báo; chờ duyệt thì báo kèm chờ duyệt")
 def _():
 	hn = date(2026, 11, 11)
 	la("đã duyệt", T.thu_thieu(LICH_NGAY, hn, 13, [_src("GrabFood", "2026-11-10", "2026-11-10", dv="Đã duyệt")],
@@ -65,7 +65,7 @@ def _():
 	la("chờ duyệt của ngày khác không tính cho hôm qua", [x["cho_duyet"] for x in ra], [0])
 
 
-@ca("v795 tin Zalo: chỉ còn tệp chờ duyệt thì không báo 'chưa về', nói rõ chờ Giám đốc; lẫn thì đếm đúng số thật thiếu")
+@ca("v797 tin Zalo: chỉ còn tệp chờ duyệt thì không báo 'chưa về', nói rõ chờ Giám đốc; lẫn thì đếm đúng số thật thiếu")
 def _():
 	ra = T.thu_thieu(LICH_THANG, HOM, 9, _thang(), "2026-11-01")
 	t, d = T.tin_thieu_thu(ra, 2)
@@ -146,7 +146,7 @@ class _Hang(dict):
 	__getattr__ = dict.get
 
 
-@ca("v795 Codex #745: tin nhắc, khối Hộp thư, thẻ Chưa về và điều kiện gửi tin chạy thật cùng ra một kết quả với tải tay đã duyệt và chờ duyệt")
+@ca("v797 Codex #745: tin nhắc, khối Hộp thư, thẻ Chưa về và điều kiện gửi tin chạy thật cùng ra một kết quả với tải tay đã duyệt và chờ duyệt")
 def _():
 	# Thư Grab qua hộp thư mà giám đốc đã từ chối không được tính là đã về.
 	k = KhoNguon(_thang() + [_src("Be for Business", "2026-10-26", "2026-11-25", dv="Từ chối"),
@@ -173,7 +173,7 @@ def _():
 	la("tệp đã duyệt của pháp nhân khác không tính cho pháp nhân đang xem", len(k.chay("ds_thu", "chua_ve", ["CT-MAU"])["ds"]), 4)
 
 
-@ca("v795 lượt mỗi giờ: Chuyến đi trong 60 ngày được đối chiếu lại; Tiền bán giữ 30 ngày; nhóm khác không")
+@ca("v797 lượt mỗi giờ: Chuyến đi trong 60 ngày được đối chiếu lại; Tiền bán giữ 30 ngày; nhóm khác không")
 def _():
 	from vagabond.khung.kiem_thu.thu_doi_soat_onepay_655 import KhoNoiLai, _n
 	k = KhoNoiLai([_n("DSN-XANH", "2026-11-25", 454, nhom="Chuyến đi"), _n("DSN-GRAB-CU", "2026-09-10", 3, nhom="Chuyến đi"),
@@ -188,7 +188,7 @@ def _():
 		"2026-11-13", "2026-10-01"), True)
 
 
-@ca("v795 nối chuyến chạy lại: dòng không đổi thì không ghi; hoá đơn mua kỳ mới có thì dòng thành Đã nối")
+@ca("v797 nối chuyến chạy lại: dòng không đổi thì không ghi; hoá đơn mua kỳ mới có thì dòng thành Đã nối")
 def _():
 	from vagabond.khung.kiem_thu.thu_doi_soat_khop_579 import _noi_chuyen_that
 	dong = [dict(name="R1", loai="chuyen", ma_su_kien="B1", ma_don="", giao_hang=0, hoa_don_nguon="",
@@ -238,7 +238,7 @@ def _noi_chuyen_bill_no(pi_ds, dong_ds, co_o=(), mau="grab_business", thuc_nhan=
 	return bat
 
 
-@ca("v795 Grab for Business: hoá đơn mua tìm theo Số hoá đơn nhà cung cấp (bill_no) khi site không có custom_hddt_so")
+@ca("v797 Grab for Business: hoá đơn mua tìm theo Số hoá đơn nhà cung cấp (bill_no) khi site không có custom_hddt_so")
 def _():
 	from vagabond import doi_soat_khop as K
 	la("ô số hoá đơn", (K.o_so_hoa_don_mua(False), K.o_so_hoa_don_mua(True)), ("bill_no", "custom_hddt_so"))
@@ -258,7 +258,7 @@ def _():
 	la("site có custom_hddt_so thì vẫn dùng ô đó", "custom_hddt_so" in bat["pi"][0], True)
 
 
-@ca("v795 Grab for Business: cùng số hoá đơn năm khác thì giữ hoá đơn đúng năm của ký hiệu")
+@ca("v797 Grab for Business: cùng số hoá đơn năm khác thì giữ hoá đơn đúng năm của ký hiệu")
 def _():
 	from vagabond import doi_soat_khop as K
 	ung = [dict(name="PI-25", posting_date="2025-03-01"), dict(name="PI-26", posting_date="2026-11-02")]
@@ -275,7 +275,7 @@ def _():
 		(bat["ghi"]["R1"]["purchase_invoice"], bat["ghi"]["R1"]["trang_thai_khop"]), (None, "Không thấy chứng từ"))
 
 
-@ca("v795 Be: hoá đơn cả kỳ tách nhiều hoá đơn cùng ngày cộng đúng tổng thì vẫn nối")
+@ca("v797 Be: hoá đơn cả kỳ tách nhiều hoá đơn cùng ngày cộng đúng tổng thì vẫn nối")
 def _():
 	from vagabond import doi_soat_khop as K
 	pi = [dict(name="PI-A", grand_total=300, posting_date="2026-11-30"), dict(name="PI-B", grand_total=200, posting_date="2026-11-30"),
@@ -325,7 +325,7 @@ def _html_the(dong=None, spend="3,500,000", billing="3,500,000", tong="3,500,000
 </td></tr></table></body></html>""" % (tre, billing, tong, gd, spend, billing)).encode("utf-8")
 
 
-@ca("v795 thẻ Shinhan: sao kê trong thân thư HTML đọc đủ kỳ, đến hạn, giao dịch, tổng và tự kiểm khớp")
+@ca("v797 thẻ Shinhan: sao kê trong thân thư HTML đọc đủ kỳ, đến hạn, giao dịch, tổng và tự kiểm khớp")
 def _():
 	from vagabond import doi_soat_doc as D
 	from vagabond import doi_soat_mau as M
@@ -356,7 +356,7 @@ def _():
 	dung("bốn ô đầu không cộng đúng thì báo lỗi", any("Tổng cộng" in x for x in sai["loi"]))
 
 
-@ca("v795 hộp thư đối soát: thư Shinhan không đính kèm thì lấy thân thư làm tệp; thư thường không")
+@ca("v797 hộp thư đối soát: thư Shinhan không đính kèm thì lấy thân thư làm tệp; thư thường không")
 def _():
 	from email.message import EmailMessage
 	m = EmailMessage()
@@ -375,7 +375,7 @@ def _():
 	la("thư có tệp đính kèm: không lấy thân thư", T.tep_tu_than(dict(t, tep=[("a.pdf", b"%PDF")])), [])
 
 
-@ca("v795 chi phí Meta: sao kê thân thư có chu kỳ thật như PDF")
+@ca("v797 chi phí Meta: sao kê thân thư có chu kỳ thật như PDF")
 def _():
 	from unittest.mock import patch
 	from vagabond import chi_phi_meta as C

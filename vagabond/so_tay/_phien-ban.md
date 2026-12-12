@@ -12,8 +12,22 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v795
+## v797
 - Đối soát Grab for Business, Xanh SM, Be, thẻ Shinhan tải tay hằng tháng
+
+## v796
+- Khoá kỳ tự động và gửi tệp tính lương
+- Biến động nhân sự: báo nghỉ việc, đổi lương, chức vụ
+- Phép đã dùng từ iPOS
+- Hồ sơ giám đốc tự duyệt
+- Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
+- Hoàn thiện hồ sơ nhân sự của người mới
+
+## v795
+- Đơn sỉ web: ngày làm của Bếp
+
+## v794
+- Logo app ngân hàng khi khách chuyển khoản
 
 ## v793
 - Nhân viên: danh sách, thử việc sắp hết

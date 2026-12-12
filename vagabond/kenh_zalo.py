@@ -348,6 +348,13 @@ TIN = {
 		"Nhân viên bấm Không làm được kèm lý do: tên việc, người báo, ca, lý do để quản lý xét.", "viec", "tuyen_dung"),
 	"ns_viec_danh_gia": ("Nhân sự", "Điểm hoàn thành việc dưới mức",
 		"Quản lý bấm Đưa vào đánh giá trên màn Điểm hoàn thành việc: danh sách người dưới mức điểm tháng.", "viec", "tuyen_dung"),
+	# v794 (anh Việt chốt 11/12/2026): tự khoá kỳ công, gửi tệp tính lương, phiếu biến động nhân sự.
+	"ns_khoa_ky": ("Nhân sự", "Kỳ công chưa tự khoá được",
+		"Tới ngày tự khoá mà còn dòng Cần sửa, yêu cầu chờ duyệt: tên người, mỗi ngày một tin tới khi khoá.", "viec", "tuyen_dung"),
+	"ns_gui_luong": ("Nhân sự", "Gửi tệp tính lương cho Phòng Nhân sự",
+		"Khoá kỳ xong: đã gửi tệp tính lương (người nhận, số người), hoặc lỗi kèm lý do để Kế toán bấm Gửi lại.", "viec", "tuyen_dung"),
+	"ns_bien_dong": ("Nhân sự", "Phiếu biến động nhân sự chờ duyệt",
+		"Quản lý vừa đề xuất nghỉ việc, đổi lương, phụ cấp hay chức vụ của một người: chờ Kế toán hoặc giám đốc duyệt.", "viec", "tuyen_dung"),
 	# v644 (anh Việt duyệt 07/11/2026): bánh đưa lên web chờ Marketing thêm ảnh (banh_web.py).
 	"mkt_banh_cho_anh": ("Marketing", "Bánh mới chờ ảnh trên web",
 		"Ngay khi có người bấm Đưa lên web, và 08:41 mỗi sáng còn bánh chưa có ảnh: khách chưa thấy các bánh này.", "viec", "don_web"),

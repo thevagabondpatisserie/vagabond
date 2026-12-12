@@ -3,7 +3,7 @@
  "name": "Vagabond Ho So Nhan Su",
  "module": "Vagabond",
  "engine": "InnoDB",
- "modified": "2026-12-01 09:00:00.000000",
+ "modified": "2026-12-12 15:00:00.000000",
  "autoname": "HSNS-.YY.-.MM.-.####",
  "track_changes": 0,
  "title_field": "ho_ten",
@@ -163,6 +163,13 @@
    "fieldtype": "Date",
    "label": "Ngày ghi nhận hết thử việc (iPOS)",
    "read_only": 1
+  },
+  {
+   "fieldname": "phep_ipos",
+   "fieldtype": "Small Text",
+   "label": "Phép đã dùng trên iPOS (JSON)",
+   "read_only": 1,
+   "description": "v794: số ngày phép đã dùng trên iPOS HRM theo năm và loại nghỉ, cộng vào phép đã dùng trên app."
   },
   {
    "fieldname": "sec_cb",
@@ -456,6 +463,7 @@
   "loai_nv",
   "tv_ipos",
   "tv_ipos_xong",
+  "phep_ipos",
   "sec_cb",
   "ngay_sinh",
   "gioi_tinh",

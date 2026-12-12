@@ -232,7 +232,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v747 đơn chat lên thẳng ERP, phiếu đặt mã CHT (anh Việt duyệt 08/12/2026).
 	thu_don_chat_erp_747,
 	thu_ma_don_vgb_778,
-	thu_don_chat_the_751,
+	thu_don_chat_the_751, thu_logo_ngan_hang_794,
 	# v749 tin Zalo OA không vào Chat tư vấn khách: chữ ký theo App ID trong tin (anh Việt 08/12/2026).
 	thu_zalo_ky_748,
 	# v751 thẻ Tạo đơn: ô thiếu viền đỏ, sổ địa chỉ tự gom và nhập từ Pancake, phường tách riêng (anh Việt 08/12/2026).
@@ -264,6 +264,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_banh_si_thu_769,
 	thu_si_lich_770,
 	thu_si_ngay_lam_786,
+	thu_si_tra_tre_794,
 	thu_codex_531,
 	thu_dau_trang_636,
 	thu_zalo_oa_638,
@@ -500,7 +501,9 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_ho_so_tu_kiem_787,
 	# v793 danh sách nhân sự theo iPOS: lọc địa điểm, chức vụ, loại; ngày chính thức từ iPOS; ảnh đại diện (anh Việt 12/12/2026).
 	thu_nhan_su_ipos_793,
-	# v795 đối soát nhà cung cấp: tải tay đã duyệt thôi báo thư chưa về; lượt mỗi giờ nối lại Chuyến đi (chị Dung 12/12/2026).
+	# v794 nhân sự phần 2: khoá kỳ ngày 2 + tự gửi tệp tính lương, phép iPOS, biến động nhân sự, giám đốc tự duyệt hồ sơ (anh Việt 12/12/2026).
+	thu_nhan_su_phan_2_794,
+	# v797 đối soát nhà cung cấp: tải tay đã duyệt thôi báo thư chưa về; lượt mỗi giờ nối lại Chuyến đi (chị Dung 12/12/2026).
 	thu_doi_soat_tai_tay_795,
 )
 

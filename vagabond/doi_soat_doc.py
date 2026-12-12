@@ -72,7 +72,7 @@ def loai_tep(ten, noi_dung):
 
 
 def la_html(noi_dung):
-	"""THUẦN. Thân thư dạng HTML (v795: sao kê thẻ Shinhan nằm trong thân thư)."""
+	"""THUẦN. Thân thư dạng HTML (v797: sao kê thẻ Shinhan nằm trong thân thư)."""
 	dau = noi_dung[:2048].lstrip(b"\xef\xbb\xbf \t\r\n").lower()
 	return dau.startswith((b"<!doctype html", b"<html")) or (dau.startswith(b"<") and b"<table" in noi_dung[:200000].lower())
 

@@ -1422,7 +1422,7 @@ def _noi_chuyen(nguon, dong):
 			for r in frappe.get_all("Van Don", filters={"booking_id": ["in", ma[i:i + 500]]}, fields=["name", "booking_id"]):
 				vd[r.booking_id] = r.name
 	pi_meta = frappe.get_meta("Purchase Invoice")
-	# v795: hoá đơn mua tự lên từ hoá đơn đầu vào giữ số hoá đơn ở ô Số hoá
+	# v797: hoá đơn mua tự lên từ hoá đơn đầu vào giữ số hoá đơn ở ô Số hoá
 	# đơn nhà cung cấp (bill_no); custom_hddt_so là ô của hoá đơn bán, site
 	# không có trên hoá đơn mua nên trước đây chuyến Grab không bao giờ nối.
 	o_so = khop.o_so_hoa_don_mua(pi_meta.has_field("custom_hddt_so"))
@@ -1450,7 +1450,7 @@ def _noi_chuyen(nguon, dong):
 				cap["purchase_invoice"] = ung[0].name
 		cap["trang_thai_khop"], cap["ghi_chu_khop"] = khop.chung_tu_chuyen(
 			d.giao_hang, d.hoa_don_nguon, cap["van_don"], cap["purchase_invoice"], hd_ky)
-		# v795: lượt mỗi giờ đối chiếu lại cả nguồn chuyến (vài trăm dòng): chỉ
+		# v797: lượt mỗi giờ đối chiếu lại cả nguồn chuyến (vài trăm dòng): chỉ
 		# ghi dòng có đổi.
 		if any((d.get(k) or None) != (v or None) for k, v in cap.items()):
 			frappe.db.set_value(DT_DONG, d.name, cap, update_modified=False)
@@ -1473,7 +1473,7 @@ def _hoa_don_ky(nguon, ncc):
 	else:
 		gop = False
 	if gop:
-		# v795: người bán tách hoá đơn cả kỳ thành vài hoá đơn cùng ngày (Be
+		# v797: người bán tách hoá đơn cả kỳ thành vài hoá đơn cùng ngày (Be
 		# tháng 11/2026 xuất ba hoá đơn) mà cộng lại đúng tổng kỳ.
 		_ghi_them(nguon.name, hoa_don_ky=hop, hoa_don_ky_ghi_chu="Các hoá đơn mua cùng ngày cộng đúng tổng tiền: " + " + ".join(hop))
 		return dict(pi=", ".join(hop), nhieu=hop)
@@ -1973,7 +1973,7 @@ def quet_moi_gio():
 # chiếu lại các nguồn Tiền bán còn dòng chưa nối trong 30 ngày gần đây.
 NGAY_NOI_LAI = 30
 TOI_DA_NOI_LAI = 60
-# v795 (12/12/2026, chị Dung báo): nguồn Chuyến đi (Grab for Business, Xanh SM,
+# v797 (12/12/2026, chị Dung báo): nguồn Chuyến đi (Grab for Business, Xanh SM,
 # Be) tải tay đầu tháng thì lúc đọc chưa có hoá đơn mua của kỳ (người bán xuất
 # hoá đơn sau kỳ, _hoa_don_ky tìm tới 40 ngày sau kỳ), dòng kẹt "0/454 đã nối"
 # mãi vì lượt mỗi giờ chỉ đối chiếu lại Tiền bán. Nay lượt mỗi giờ đối chiếu lại
@@ -2036,7 +2036,7 @@ def _doc_lan_thu():
 
 def doi_chieu_lai_dong(hom_nay=None, tu_ngay=None, toi_da=None):
 	"""Đối chiếu lại (đúng như nút Đối chiếu lại) các nguồn Tiền bán và Chuyến
-	đi (v795) đã nhận còn dòng chưa nối. Chỉ đổi trạng thái đối soát, không tạo hay sửa chứng từ. Dòng
+	đi (v797) đã nhận còn dòng chưa nối. Chỉ đổi trạng thái đối soát, không tạo hay sửa chứng từ. Dòng
 	kế toán đã xác nhận giữ nguyên theo luật của _noi_hoa_don_ban. tu_ngay: bản
 	vá chạy một lần (từ 01/10/2026)."""
 	hom = hom_nay or frappe.utils.nowdate()
