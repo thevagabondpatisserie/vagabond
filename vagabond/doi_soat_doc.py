@@ -64,9 +64,58 @@ def loai_tep(ten, noi_dung):
 		return "zip"
 	if dau.startswith(b"\xd0\xcf\x11\xe0"):
 		return "xls"
+	if ten.endswith((".html", ".htm")) or (_giong_chu(noi_dung) and la_html(noi_dung)):
+		return "html"
 	if ten.endswith((".csv", ".txt", ".tsv")) or _giong_chu(noi_dung):
 		return "csv"
 	raise LoiTep("Chưa đọc được loại tệp này; gửi tệp gốc dạng CSV, Excel hoặc PDF.")
+
+
+def la_html(noi_dung):
+	"""THUẦN. Thân thư dạng HTML (v795: sao kê thẻ Shinhan nằm trong thân thư)."""
+	dau = noi_dung[:2048].lstrip(b"\xef\xbb\xbf \t\r\n").lower()
+	return dau.startswith((b"<!doctype html", b"<html")) or (dau.startswith(b"<") and b"<table" in noi_dung[:200000].lower())
+
+
+def doc_html(noi_dung):
+	"""THUẦN. Bảng trong HTML thành lưới ô: mỗi <tr> có ô chữ là một hàng.
+	Chữ thuộc về ô trong cùng đang mở, nên ô chứa bảng lồng chỉ giữ chữ riêng
+	của nó và bố cục thư nhiều tầng bảng không làm lặp chữ."""
+	from html.parser import HTMLParser
+
+	chu = noi_dung.decode("utf-8", errors="replace")
+
+	class Doc(HTMLParser):
+		def __init__(self):
+			super().__init__(convert_charrefs=True)
+			self.hang, self.o, self.ra = [], [], []
+
+		def handle_starttag(self, tag, attrs):
+			if tag == "tr":
+				self.hang.append([])
+			elif tag in ("td", "th"):
+				self.o.append([])
+			elif tag == "br" and self.o:
+				self.o[-1].append(" ")
+
+		def handle_endtag(self, tag):
+			if tag in ("td", "th") and self.o:
+				phan = self.o.pop()
+				if self.hang:
+					self.hang[-1].append(" ".join("".join(phan).split()))
+			elif tag == "tr" and self.hang:
+				h = self.hang.pop()
+				if any(h):
+					self.ra.append(h)
+
+		def handle_data(self, data):
+			if self.o:
+				self.o[-1].append(data)
+
+	d = Doc()
+	d.feed(chu)
+	d.close()
+	return [dict(ten="HTML", o=d.ra)]
 
 
 def _giong_chu(noi_dung):
@@ -308,5 +357,5 @@ def doc_tep(ten, noi_dung, sau=0, mat_khau=()):
 		return ra
 	if loai == "pdf":
 		return [dict(ten=ten, loai=loai, sha256=bam(noi_dung), trang=doc_pdf(noi_dung, mat_khau))]
-	doc = {"csv": doc_csv, "xlsx": doc_xlsx, "xls": doc_xls}[loai]
+	doc = {"csv": doc_csv, "xlsx": doc_xlsx, "xls": doc_xls, "html": doc_html}[loai]
 	return [dict(ten=ten, loai=loai, sha256=bam(noi_dung), trang=doc(noi_dung))]

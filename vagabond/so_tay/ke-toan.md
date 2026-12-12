@@ -1411,19 +1411,19 @@ Từ khoá: Grab for Business, Xanh SM doanh nghiệp, Be for Business, thẻ t�
 |---|---|---|
 | Kế toán, giám đốc duyệt | Đối soát nhà cung cấp | [[Duyệt]], [[Đối chiếu lại]] |
 
-Bốn đối tác này không gửi thư tới doisoat@, kế toán tải tay tệp gốc. Từ v795 tệp tải tay giám đốc đã duyệt tính là đã có: tin "thư đối soát chưa về" thôi nhắc kỳ đó.
+Ba bên chuyến đi không gửi thư tới doisoat@, kế toán tải tay tệp gốc. Từ v795 tệp tải tay giám đốc đã duyệt tính là đã có: tin "thư đối soát chưa về" thôi nhắc kỳ đó. Sao kê thẻ Shinhan về email hoadon@ đầu tháng, nằm trong thân thư: chuyển tiếp thư đó tới doisoat@ thì máy tự đọc, không cần tải tay.
 
 **Các bước**
 1. Kế toán tải tay tệp gốc của kỳ.
 2. Giám đốc mở thẻ Chờ duyệt, bấm [[Duyệt]]. Người tải không tự duyệt được.
-3. Bước 5 Nối chứng từ cần hoá đơn mua: Xanh SM, Be một hoá đơn cả kỳ đúng tổng tiền; Grab hoá đơn từng chuyến đúng số; chuyến giao hàng thêm Vận đơn.
+3. Bước 5 Nối chứng từ cần hoá đơn mua: Xanh SM, Be một hoá đơn cả kỳ đúng tổng tiền, hoặc vài hoá đơn cùng ngày cộng đúng tổng; Grab hoá đơn từng chuyến theo Số hoá đơn nhà cung cấp. Chuyến giao hàng chưa có Vận đơn chỉ ghi chú, không chặn.
 4. Hoá đơn mua vào sau: máy tự đối chiếu lại mỗi giờ trong 60 ngày. Cần ngay thì bấm [[Đối chiếu lại]].
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
 | thiếu hoá đơn mua cả kỳ | Nhập hoá đơn mua kỳ đó, đúng tổng tiền, đúng nhà cung cấp |
-| thiếu hoá đơn mua C26T... số ... | Nhập hoá đơn mua đúng số đó của Grab |
+| thiếu hoá đơn mua C26T... số ... | Hoá đơn mua của Grab ghi đúng số đó ở ô Số hoá đơn nhà cung cấp |
 
 **Lưu ý**
 - Thẻ tín dụng Shinhan chưa có nối từng giao dịch với chứng từ, bước 5 còn vàng.

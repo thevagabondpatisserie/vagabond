@@ -10,6 +10,10 @@
 2. Nguồn Chuyến đi tải đầu tháng chưa có hoá đơn mua của kỳ nên kẹt "0/454 dòng
    đã nối" mãi: lượt mỗi giờ chỉ đối chiếu lại Tiền bán. Nay đối chiếu lại cả
    Chuyến đi (60 ngày), và chỉ ghi dòng có đổi.
+3. Hoá đơn mua tự lên từ hoá đơn đầu vào giữ số ở bill_no: chuyến Grab tìm
+   theo ô đó; Be tách hoá đơn cả kỳ thành vài hoá đơn cùng ngày; chuyến giao
+   hàng đã có hoá đơn mua thì thiếu vận đơn chỉ ghi chú (anh Việt chọn 12/12).
+4. Sao kê thẻ Shinhan nằm trong thân thư HTML: hộp thư đối soát đọc thân thư.
 Dữ liệu trong ca là dữ liệu giả.
 """
 from datetime import date
@@ -194,3 +198,182 @@ def _():
 	pi = [dict(name="PI-XANH-11", supplier="NCC-XANH", grand_total=1000)]
 	bat = _noi_chuyen_that(["NCC-XANH"], pi, dong, mau="xanh_taxi", thuc_nhan=1000, den_ngay="2026-11-25")
 	la("hoá đơn kỳ về sau: ghi Đã nối", bat["ghi"]["R1"]["trang_thai_khop"], "Đã nối")
+
+
+def _noi_chuyen_bill_no(pi_ds, dong_ds, co_o=(), mau="grab_business", thuc_nhan=0, den_ngay="2026-11-30"):
+	"""_noi_chuyen thật với bản giả lọc hoá đơn mua ĐÚNG theo ô số hoá đơn
+	(site: Hoá đơn mua không có custom_hddt_so, số nằm ở bill_no)."""
+	from types import SimpleNamespace as NS
+	from unittest.mock import patch
+	from vagabond import doi_soat_vendor as V
+	bat = {"pi": [], "ghi": {}, "them": {}}
+
+	class Hang(dict):
+		__getattr__ = dict.get
+
+	def get_all(dt, filters=None, **k):
+		if dt == "Supplier":
+			return ["NCC-1"]
+		if dt != "Purchase Invoice":
+			return []
+		bat["pi"].append(dict(filters))
+		ra = []
+		for p in pi_ds:
+			if p["supplier"] not in filters["supplier"][1]:
+				continue
+			ok = True
+			for o in ("bill_no", "custom_hddt_so"):
+				if o in filters and str(p.get(o) or "") not in filters[o][1]:
+					ok = False
+			ra.append(Hang(p)) if ok else None
+		return ra
+	with patch.object(V.frappe, "get_all", get_all, create=True), \
+			patch.object(V.frappe.db, "table_exists", lambda dt: False, create=True), \
+			patch.object(V.frappe, "get_meta", lambda dt: NS(has_field=lambda f: f in co_o), create=True), \
+			patch.object(V.frappe.utils, "add_days", lambda d, n: d, create=True), \
+			patch.object(V, "_ghi_them", lambda name, **k: bat["them"].update(k)), \
+			patch.object(V.frappe.db, "set_value", lambda dt, n, v, **k: bat["ghi"].__setitem__(n, v), create=True):
+		V._noi_chuyen(NS(mau=mau, company="CT", den_ngay=den_ngay, thuc_nhan=thuc_nhan, tu_ngay="2026-11-01", name="N1"),
+			[Hang(d) for d in dong_ds])
+	return bat
+
+
+@ca("v795 Grab for Business: hoá đơn mua tìm theo Số hoá đơn nhà cung cấp (bill_no) khi site không có custom_hddt_so")
+def _():
+	from vagabond import doi_soat_khop as K
+	la("ô số hoá đơn", (K.o_so_hoa_don_mua(False), K.o_so_hoa_don_mua(True)), ("bill_no", "custom_hddt_so"))
+	la("biến thể số", K.so_hoa_don_bien_the("0001234"), ["0001234", "1234", "00001234"])
+	la("biến thể số đã đủ 8", K.so_hoa_don_bien_the("12345678"), ["12345678"])
+	dong = [dict(name="R1", loai="chuyen", ma_su_kien="G1", ma_don="", giao_hang=0, hoa_don_nguon="1C26TAA#1234"),
+		dict(name="R2", loai="chuyen", ma_su_kien="G2", ma_don="", giao_hang=1, hoa_don_nguon="1C26TAA#5678")]
+	pi = [dict(name="PI-1", supplier="NCC-1", grand_total=1, bill_no="00001234", posting_date="2026-11-03"),
+		dict(name="PI-2", supplier="NCC-1", grand_total=1, bill_no="5678", posting_date="2026-11-04")]
+	bat = _noi_chuyen_bill_no(pi, dong)
+	la("lọc theo bill_no", "bill_no" in bat["pi"][0] and "custom_hddt_so" not in bat["pi"][0], True)
+	la("nối đúng hoá đơn từng chuyến", [bat["ghi"][r]["purchase_invoice"] for r in ("R1", "R2")], ["PI-1", "PI-2"])
+	la("cả hai Đã nối (chuyến giao hàng thiếu vận đơn chỉ ghi chú)",
+		[bat["ghi"][r]["trang_thai_khop"] for r in ("R1", "R2")], ["Đã nối", "Đã nối"])
+	dung("ghi chú chuyến giao hàng nói chưa có vận đơn", "chưa có vận đơn" in bat["ghi"]["R2"]["ghi_chu_khop"])
+	bat = _noi_chuyen_bill_no(pi, dong, co_o=("custom_hddt_so",))
+	la("site có custom_hddt_so thì vẫn dùng ô đó", "custom_hddt_so" in bat["pi"][0], True)
+
+
+@ca("v795 Grab for Business: cùng số hoá đơn năm khác thì giữ hoá đơn đúng năm của ký hiệu")
+def _():
+	from vagabond import doi_soat_khop as K
+	ung = [dict(name="PI-25", posting_date="2025-03-01"), dict(name="PI-26", posting_date="2026-11-02")]
+	la("ký hiệu 1C26 giữ hoá đơn 2026", [u["name"] for u in K.loc_nam_ky_hieu(ung, "1C26TAA")], ["PI-26"])
+	la("một hoá đơn thì không lọc", K.loc_nam_ky_hieu(ung[:1], "1C26TAA"), ung[:1])
+	la("ký hiệu lạ thì không lọc", K.loc_nam_ky_hieu(ung, "ABC"), ung)
+	dong = [dict(name="R1", loai="chuyen", ma_su_kien="G1", ma_don="", giao_hang=0, hoa_don_nguon="1C26TAA#1234")]
+	pi = [dict(name="PI-25", supplier="NCC-1", grand_total=1, bill_no="1234", posting_date="2025-03-01"),
+		dict(name="PI-26", supplier="NCC-1", grand_total=1, bill_no="1234", posting_date="2026-11-02")]
+	la("_noi_chuyen thật nối hoá đơn 2026", _noi_chuyen_bill_no(pi, dong)["ghi"]["R1"]["purchase_invoice"], "PI-26")
+
+
+@ca("v795 Be: hoá đơn cả kỳ tách nhiều hoá đơn cùng ngày cộng đúng tổng thì vẫn nối")
+def _():
+	from vagabond import doi_soat_khop as K
+	pi = [dict(name="PI-A", grand_total=300, posting_date="2026-11-30"), dict(name="PI-B", grand_total=200, posting_date="2026-11-30"),
+		dict(name="PI-C", grand_total=500, posting_date="2026-11-15"), dict(name="PI-D", grand_total=50, posting_date="2026-11-15")]
+	la("một hoá đơn đúng tổng được ưu tiên", K.chon_hoa_don_ky(pi, 500), (["PI-C"], False))
+	la("không có hoá đơn đúng tổng: gộp hoá đơn cùng ngày", K.chon_hoa_don_ky(pi[:2] + pi[3:], 500), (["PI-A", "PI-B"], True))
+	la("không ngày nào cộng đúng", K.chon_hoa_don_ky(pi, 999), ([], False))
+	hai = pi[:2] + [dict(name="PI-E", grand_total=400, posting_date="2026-12-01"), dict(name="PI-F", grand_total=100, posting_date="2026-12-01")]
+	la("hai ngày cùng cộng đúng: không đoán", K.chon_hoa_don_ky(hai, 500), ([], False))
+	la("tổng 0: không chọn", K.chon_hoa_don_ky(pi, 0), ([], False))
+	dong = [dict(name="R1", loai="chuyen", ma_su_kien="B1", ma_don="", giao_hang=0, hoa_don_nguon=""),
+		dict(name="R2", loai="chuyen", ma_su_kien="B2", ma_don="", giao_hang=1, hoa_don_nguon="")]
+	pi_be = [dict(p, supplier="NCC-1") for p in pi[:2] + pi[3:]]
+	bat = _noi_chuyen_bill_no(pi_be, dong, mau="be", thuc_nhan=500)
+	la("_noi_chuyen thật: mọi chuyến Đã nối", [bat["ghi"][r]["trang_thai_khop"] for r in ("R1", "R2")], ["Đã nối", "Đã nối"])
+	dung("ghi chú nêu đủ các hoá đơn", "PI-A, PI-B" in bat["ghi"]["R1"]["ghi_chu_khop"])
+	dung("màn chi tiết nguồn ghi cộng đúng tổng", "PI-A + PI-B" in bat["them"]["hoa_don_ky_ghi_chu"])
+	bat = _noi_chuyen_bill_no(pi_be, dong, mau="be", thuc_nhan=999)
+	la("_noi_chuyen thật: không cộng đúng thì thiếu chứng từ", bat["ghi"]["R1"]["trang_thai_khop"], "Không thấy chứng từ")
+
+
+def _html_the(dong=None, spend="3,500,000", billing="3,500,000", tong="3,500,000", tre="0"):
+	"""Thư sao kê thẻ doanh nghiệp giả, cùng bố cục bảng lồng của thư ngân hàng."""
+	dong = dong if dong is not None else [
+		("29-10-2026", "30-10-2026", "FACEBK *AAAA1111", "IE/fb.me/ad", "VND 1,000,000.00", "1,000,000"),
+		("31-10-2026", "02-11-2026", "FRAPPE CLOUD", "IN/MUMBA", "USD 50.00", "1,300,000"),
+		("05-11-2026", "09-11-2026", "FACEBK* BBBB2222", "IE/DUBLI", "VND 1,200,000.00", "1,200,000")]
+	gd = "".join("<tr>%s</tr>" % "".join("<td>%s</td>" % x for x in d) for d in dong)
+	return ("""<html><body><table><tr><td> Hello. This is a card bank.
+<table><tr><td>Member Name (Tên chủ thẻ)</td></tr><tr><td>CONG TY GIA</td></tr></table>
+<table><tr><td>Bank Account No. (Số tài khoản ngân hàng)</td><td>Ngan hang 700******000</td></tr></table>
+<table><tr><td>Statement Date (Ngày lập bảng)</td><td>01-12-2026</td></tr>
+<tr><td>Payment Due Date (Ngày đến hạn thanh toán)</td><td>15-12-2026</td></tr>
+<tr><th>Statement Period (Chu kỳ sao kê)</th><td>30-10-2026 ~ 30-11-2026</td></tr></table>
+<table><tr><td>Section (Mục)</td><td>Fixed Payment</td></tr>
+<tr><td>Late Payment Amount (Số tiền thanh toán trễ)</td><td>%s VND</td></tr>
+<tr><td>Late Payment Interest (Lãi phạt thanh toán trễ)</td><td>0 VND</td></tr>
+<tr><td>Current Month Payment Amount (Số tiền thanh toán tháng hiện tại)</td><td>%s VND</td></tr>
+<tr><td>Total Billing Amount (Tổng cộng)</td><td>%s VND</td></tr></table>
+<table><tr><td>Transaction Date (Ngày giao dịch)</td><td>Acquiring Date (Ngày bút toán)</td>
+<td>Descriptions of Transaction (Mô tả giao dịch)</td><td>Country/City (Quốc gia/ Thành phố)</td>
+<td>Original Amount (Số tiền gốc)</td><td>Transaction Amount (Số tiền giao dịch)</td></tr>
+<tr><td colspan="6"><b>* Card Number 1111-22XX-XXXX-9876 NGUOI GIA*</b></td></tr>
+%s
+<tr><td colspan="5">Your Spend For This Month</td><td>%s</td></tr>
+<tr><td colspan="5">Billing Amount of the Current Month</td><td>%s</td></tr></table>
+</td></tr></table></body></html>""" % (tre, billing, tong, gd, spend, billing)).encode("utf-8")
+
+
+@ca("v795 thẻ Shinhan: sao kê trong thân thư HTML đọc đủ kỳ, đến hạn, giao dịch, tổng và tự kiểm khớp")
+def _():
+	from vagabond import doi_soat_doc as D
+	from vagabond import doi_soat_mau as M
+	la("nhận loại html", D.loai_tep("than-thu.html", _html_the()), "html")
+	la("html không đuôi cũng nhận", D.loai_tep("x", _html_the()), "html")
+	la("csv vẫn là csv", D.loai_tep("a.csv", b"a,b\n1,2\n"), "csv")
+	tep = D.doc_tep("than-thu.html", _html_the())[0]
+	la("nhận mẫu thân thư", M.nhan_dien(tep), "the_shinhan_thu")
+	o = tep["trang"][0]["o"]
+	la("ô chứa bảng lồng không lặp lại chữ của bảng con", sum(1 for h in o for x in h if "Statement Period" in x), 1)
+	la("chữ riêng của ô ngoài vẫn giữ", sum(1 for h in o for x in h if x.startswith("Hello")), 1)
+	kq = M.doc(tep)
+	la("kỳ, đến hạn", (kq["tu_ngay"], kq["den_ngay"], kq["them"]["ngay_den_han"], kq["them"]["ngay_sao_ke"]),
+		("2026-10-30", "2026-11-30", "2026-12-15", "2026-12-01"))
+	la("không lỗi", (kq["loi"], kq["dong_loi"]), ([], []))
+	la("tài khoản theo bốn số cuối thẻ", kq["tai_khoan"], "SHB-THE:9876")
+	la("ba giao dịch, tiền", [(d["ngay"], d["thuc_nhan"], d["loai"]) for d in kq["dong"]],
+		[("2026-10-30", 1000000, "phat_sinh"), ("2026-11-02", 1300000, "phat_sinh"), ("2026-11-09", 1200000, "phat_sinh")])
+	la("ngoại tệ gốc", (kq["dong"][1]["them"]["tien_te"], kq["dong"][1]["them"]["tien_goc"]), ("USD", "50.00"))
+	la("tổng", {k: kq["tong"][k] for k in ("spend", "billing", "den_han", "den_han_thang", "chua_tra_truoc", "phi_cham")},
+		dict(spend=3500000, billing=3500000, den_han=3500000, den_han_thang=3500000, chua_tra_truoc=0, phi_cham=0))
+	dung("không chép tên chủ thẻ vào dòng", all("NGUOI GIA" not in d["mo_ta"] for d in kq["dong"]))
+	la("cùng khoá dòng với bảng gõ tay (không nhận trùng khi đã tải tay)", kq["dong"][0]["ma_su_kien"],
+		"9876:2026-10-29:2026-10-30:FACEBK *AAAA1111:1000000:1")
+	sai = M.doc(D.doc_tep("t.html", _html_the(spend="3,400,000"))[0])
+	dung("lệch Your Spend thì báo lỗi", any("Your Spend" in x for x in sai["loi"]))
+	sai = M.doc(D.doc_tep("t.html", _html_the(tre="100"))[0])
+	dung("bốn ô đầu không cộng đúng thì báo lỗi", any("Tổng cộng" in x for x in sai["loi"]))
+
+
+@ca("v795 hộp thư đối soát: thư Shinhan không đính kèm thì lấy thân thư làm tệp; thư thường không")
+def _():
+	from email.message import EmailMessage
+	m = EmailMessage()
+	m["From"], m["To"], m["Subject"] = "Ngan hang <admin@example.com>", "doisoat@example.com", "Monthly Statement"
+	m.set_content("ban chu")
+	m.add_alternative(_html_the().decode("utf-8"), subtype="html")
+	t = T.doc_thu(m.as_bytes())
+	la("thư không có tệp", t["tep"], [])
+	tep = T.tep_tu_than(t)
+	la("thân thư thành một tệp html", [x[0] for x in tep], ["than-thu.html"])
+	m2 = EmailMessage()
+	m2["From"], m2["Subject"] = "Doi tac <a@example.com>", "Doi soat phi"
+	m2.set_content("x")
+	m2.add_alternative("<html><body><table><tr><td>Bang khac</td><td>1</td></tr></table></body></html>", subtype="html")
+	la("thư html không phải mẫu thân thư: không thành tệp", T.tep_tu_than(T.doc_thu(m2.as_bytes())), [])
+	la("thư có tệp đính kèm: không lấy thân thư", T.tep_tu_than(dict(t, tep=[("a.pdf", b"%PDF")])), [])
+
+
+@ca("v795 chi phí Meta: sao kê thân thư có chu kỳ thật như PDF")
+def _():
+	import inspect
+	from vagabond import chi_phi_meta as C
+	la("mẫu có chu kỳ", C.MAU_CO_CHU_KY, ("the_shinhan", "the_shinhan_thu"))
+	dung("_chu_ky đọc cả hai mẫu", "MAU_CO_CHU_KY" in inspect.getsource(C._chu_ky))

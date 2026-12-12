@@ -348,8 +348,13 @@ def doc_thu(tho, vao_long=False):
 		gui = parsedate_to_datetime(str(msg.get("Date") or "")).strftime("%Y-%m-%d %H:%M:%S")
 	except Exception:
 		gui = ""
-	tep, chu = [], ""
+	tep, chu, html = [], "", ""
 	for p in _phan_tep(msg, vao_long):
+		if not p.get_filename() and not html and p.get_content_type() == "text/html":
+			try:
+				html = p.get_content()
+			except Exception:
+				html = ""
 		ten = p.get_filename()
 		if ten and ten.lower().endswith(DUOI):
 			b = p.get_payload(decode=True) or b""
@@ -363,7 +368,30 @@ def doc_thu(tho, vao_long=False):
 	return dict(nguoi_gui=(tu[0] if tu else "")[:140], dia_chi=dia[0] if len(dia) == 1 else "",
 		mien=mien_cua(dia[0]) if len(dia) == 1 else "", so_from=len(dia) if len(tu) <= 1 else len(tu),
 		tieu_de=" ".join(str(msg.get("Subject") or "").split())[:140], message_id=str(msg.get("Message-ID") or "")[:140],
-		gui_luc=gui, than=re.sub(r"<[^>]+>", " ", chu or "")[:5000], tep=tep)
+		gui_luc=gui, than=re.sub(r"<[^>]+>", " ", chu or "")[:5000], tep=tep, than_html=html or "")
+
+
+TEN_TEP_THAN = "than-thu.html"
+# Mẫu báo cáo nằm trong THÂN thư (không có tệp đính kèm). Chỉ các mẫu này mới
+# lấy thân thư làm tệp, để thư thường không thành nguồn "mẫu chưa nhận".
+MAU_THAN_THU = ("the_shinhan_thu",)
+
+
+def tep_tu_than(t):
+	"""THUẦN (v795). Thư không có tệp đính kèm mà thân thư HTML là báo cáo
+	đối tác có mẫu (sao kê thẻ Shinhan) thì trả [(tên, byte)] để nhận như một
+	tệp; còn lại trả []."""
+	from vagabond import doi_soat_doc as tep_doc
+	from vagabond import doi_soat_mau as mau_bc
+
+	if t.get("tep") or not t.get("than_html"):
+		return []
+	b = t["than_html"].encode("utf-8")
+	try:
+		ds = tep_doc.doc_tep(TEN_TEP_THAN, b)
+	except tep_doc.LoiTep:
+		return []
+	return [(TEN_TEP_THAN, b)] if any(mau_bc.nhan_dien(x) in MAU_THAN_THU for x in ds) else []
 
 
 # ------------------------------------------------------------ THUẦN: sáu bước
@@ -1245,6 +1273,10 @@ def _xu_ly(tho, uid, ch, kiem_lai=False, giu_xac_thuc=False):
 		return thu.name
 	dv = DV_THU if qd["ket_qua"] == KQ_XAC_THUC else DV_CHO
 	them = dict(thu=thu.name, duong_vao=dv)
+	if not t["tep"]:
+		t["tep"] = tep_tu_than(t)
+		if t["tep"]:
+			thu.db_set("so_tep", len(t["tep"]))
 	ket, sot = [], []
 	for ten, byte in t["tep"]:
 		url = _luu_tep_an_toan(ten, byte, thu.name)

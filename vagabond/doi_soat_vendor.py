@@ -1422,7 +1422,10 @@ def _noi_chuyen(nguon, dong):
 			for r in frappe.get_all("Van Don", filters={"booking_id": ["in", ma[i:i + 500]]}, fields=["name", "booking_id"]):
 				vd[r.booking_id] = r.name
 	pi_meta = frappe.get_meta("Purchase Invoice")
-	co_hd = pi_meta.has_field("custom_hddt_so")
+	# v795: hoá đơn mua tự lên từ hoá đơn đầu vào giữ số hoá đơn ở ô Số hoá
+	# đơn nhà cung cấp (bill_no); custom_hddt_so là ô của hoá đơn bán, site
+	# không có trên hoá đơn mua nên trước đây chuyến Grab không bao giờ nối.
+	o_so = khop.o_so_hoa_don_mua(pi_meta.has_field("custom_hddt_so"))
 	ncc = _ncc_theo_mau(nguon.mau)
 	hd_ky = _hoa_don_ky(nguon, ncc)
 	for d in dong:
@@ -1432,16 +1435,17 @@ def _noi_chuyen(nguon, dong):
 		v = vd.get(d.ma_su_kien) or vd.get(d.ma_don)
 		if v:
 			cap["van_don"] = v
-		if d.hoa_don_nguon and co_hd and "#" in d.hoa_don_nguon:
+		if d.hoa_don_nguon and "#" in d.hoa_don_nguon:
 			ky, so = d.hoa_don_nguon.split("#", 1)
 			# Codex #450: chỉ hoá đơn mua của đúng người bán (số hoá đơn không
 			# duy nhất giữa các người bán). Chưa có nhà cung cấp mang MST thì
 			# không đoán, để dòng thiếu hoá đơn mua.
-			loc = dict({"docstatus": ["<", 2], "company": nguon.company, "custom_hddt_so": ["in", [so, so.lstrip("0")]],
+			loc = dict({"docstatus": ["<", 2], "company": nguon.company, o_so: ["in", khop.so_hoa_don_bien_the(so)],
 				"supplier": ["in", ncc or [""]]}, **_loc_pi_con_hieu_luc(pi_meta))
-			ung = frappe.get_all("Purchase Invoice", filters=loc, fields=["name", "grand_total"] + (
+			ung = frappe.get_all("Purchase Invoice", filters=loc, fields=["name", "grand_total", "posting_date"] + (
 				["custom_hddt_ky_hieu"] if pi_meta.has_field("custom_hddt_ky_hieu") else []), limit_page_length=5)
 			ung = [u for u in ung if not u.get("custom_hddt_ky_hieu") or ky.endswith(u.custom_hddt_ky_hieu) or u.custom_hddt_ky_hieu.endswith(ky[-6:])]
+			ung = khop.loc_nam_ky_hieu(ung, ky)
 			if len(ung) == 1:
 				cap["purchase_invoice"] = ung[0].name
 		cap["trang_thai_khop"], cap["ghi_chu_khop"] = khop.chung_tu_chuyen(
@@ -1464,8 +1468,15 @@ def _hoa_don_ky(nguon, ncc):
 		pi = frappe.get_all("Purchase Invoice", filters=dict({"docstatus": ["<", 2], "company": nguon.company, "supplier": ["in", ncc or [""]],
 			"posting_date": ["between", [nguon.tu_ngay, frappe.utils.add_days(nguon.den_ngay, 40)]]},
 			**_loc_pi_con_hieu_luc(frappe.get_meta("Purchase Invoice"))),
-			fields=["name", "grand_total"], limit_page_length=50)
-		hop = [p.name for p in pi if int(round(p.grand_total or 0)) == int(round(nguon.thuc_nhan))]
+			fields=["name", "grand_total", "posting_date"], limit_page_length=50)
+		hop, gop = khop.chon_hoa_don_ky(pi, nguon.thuc_nhan)
+	else:
+		gop = False
+	if gop:
+		# v795: người bán tách hoá đơn cả kỳ thành vài hoá đơn cùng ngày (Be
+		# tháng 11/2026 xuất ba hoá đơn) mà cộng lại đúng tổng kỳ.
+		_ghi_them(nguon.name, hoa_don_ky=hop, hoa_don_ky_ghi_chu="Các hoá đơn mua cùng ngày cộng đúng tổng tiền: " + " + ".join(hop))
+		return dict(pi=", ".join(hop), nhieu=hop)
 	_ghi_them(nguon.name, hoa_don_ky=hop, hoa_don_ky_ghi_chu=(
 		"Hoá đơn mua cùng tổng tiền: " + ", ".join(hop)) if hop else "Chưa thấy hoá đơn mua cùng tổng tiền của kỳ.")
 	return dict(pi=hop[0] if len(hop) == 1 else None, nhieu=hop)
