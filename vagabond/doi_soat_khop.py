@@ -651,10 +651,11 @@ def so_hoa_don_bien_the(so):
 
 def loc_nam_ky_hieu(ung, ky_hieu):
 	"""Số hoá đơn lặp lại mỗi năm. THUẦN. Ký hiệu hoá đơn điện tử dạng
-	1C26TNA: hai chữ số sau chữ cái là năm (26 = 2026). Còn nhiều hơn một hoá
-	đơn cùng số thì chỉ giữ hoá đơn có ngày ghi sổ đúng năm đó."""
+	1C26TNA: hai chữ số sau chữ cái là năm (26 = 2026). Chỉ giữ hoá đơn có
+	ngày ghi sổ đúng năm đó, kể cả khi chỉ tìm thấy một hoá đơn (Codex #745:
+	hoá đơn năm nay chưa về thì không nối nhầm hoá đơn cùng số năm trước)."""
 	m = re.match(r"^\d?[A-Z](\d{2})", str(ky_hieu or "").strip().upper())
-	if len(ung) <= 1 or not m:
+	if not m:
 		return ung
 	nam = "20" + m.group(1)
 	return [u for u in ung if str(u.get("posting_date") or "")[:4] in ("", nam)]

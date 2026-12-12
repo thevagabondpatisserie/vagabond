@@ -263,12 +263,16 @@ def _():
 	from vagabond import doi_soat_khop as K
 	ung = [dict(name="PI-25", posting_date="2025-03-01"), dict(name="PI-26", posting_date="2026-11-02")]
 	la("ký hiệu 1C26 giữ hoá đơn 2026", [u["name"] for u in K.loc_nam_ky_hieu(ung, "1C26TAA")], ["PI-26"])
-	la("một hoá đơn thì không lọc", K.loc_nam_ky_hieu(ung[:1], "1C26TAA"), ung[:1])
+	la("chỉ một hoá đơn khác năm: vẫn loại", K.loc_nam_ky_hieu(ung[:1], "1C26TAA"), [])
+	la("hoá đơn không có ngày ghi sổ: giữ", K.loc_nam_ky_hieu([dict(name="PI-X")], "1C26TAA"), [dict(name="PI-X")])
 	la("ký hiệu lạ thì không lọc", K.loc_nam_ky_hieu(ung, "ABC"), ung)
 	dong = [dict(name="R1", loai="chuyen", ma_su_kien="G1", ma_don="", giao_hang=0, hoa_don_nguon="1C26TAA#1234")]
 	pi = [dict(name="PI-25", supplier="NCC-1", grand_total=1, bill_no="1234", posting_date="2025-03-01"),
 		dict(name="PI-26", supplier="NCC-1", grand_total=1, bill_no="1234", posting_date="2026-11-02")]
 	la("_noi_chuyen thật nối hoá đơn 2026", _noi_chuyen_bill_no(pi, dong)["ghi"]["R1"]["purchase_invoice"], "PI-26")
+	bat = _noi_chuyen_bill_no(pi[:1], dong)
+	la("hoá đơn 2026 chưa về, chỉ có hoá đơn 2025 cùng số: không nối nhầm",
+		(bat["ghi"]["R1"]["purchase_invoice"], bat["ghi"]["R1"]["trang_thai_khop"]), (None, "Không thấy chứng từ"))
 
 
 @ca("v795 Be: hoá đơn cả kỳ tách nhiều hoá đơn cùng ngày cộng đúng tổng thì vẫn nối")
@@ -373,7 +377,24 @@ def _():
 
 @ca("v795 chi phí Meta: sao kê thân thư có chu kỳ thật như PDF")
 def _():
-	import inspect
+	from unittest.mock import patch
 	from vagabond import chi_phi_meta as C
 	la("mẫu có chu kỳ", C.MAU_CO_CHU_KY, ("the_shinhan", "the_shinhan_thu"))
-	dung("_chu_ky đọc cả hai mẫu", "MAU_CO_CHU_KY" in inspect.getsource(C._chu_ky))
+
+	class Hang(dict):
+		__getattr__ = dict.get
+	kho = [Hang(mau="the_shinhan", tu_ngay="2026-09-30", den_ngay="2026-10-29", company="CT"),
+		Hang(mau="the_shinhan_thu", tu_ngay="2026-10-30", den_ngay="2026-11-30", company="CT"),
+		Hang(mau="the_shinhan_bang", tu_ngay="2026-11-01", den_ngay="2026-11-30", company="CT"),
+		Hang(mau="the_shinhan_thu", tu_ngay="2026-10-30", den_ngay="2026-11-30", company="CT-KHAC")]
+	bat = {}
+
+	def sql(q, tham, as_dict=False):
+		bat["tham"] = tham
+		cty, mau = tham
+		return [r for r in kho if r.company == cty and r.mau in mau]
+	with patch.object(C.frappe.db, "sql", sql, create=True), patch.object(C, "getdate", lambda d: d):
+		ky = C._chu_ky("CT")
+	la("_chu_ky thật: chu kỳ PDF và thân thư, không lấy bảng gõ tay, đúng công ty", ky,
+		[("2026-09-30", "2026-10-29"), ("2026-10-30", "2026-11-30")])
+	la("_chu_ky truyền đủ hai mẫu vào truy vấn", bat["tham"], ("CT", ("the_shinhan", "the_shinhan_thu")))
