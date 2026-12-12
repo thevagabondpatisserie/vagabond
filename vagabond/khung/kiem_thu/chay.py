@@ -500,6 +500,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_ho_so_tu_kiem_787,
 	# v793 danh sách nhân sự theo iPOS: lọc địa điểm, chức vụ, loại; ngày chính thức từ iPOS; ảnh đại diện (anh Việt 12/12/2026).
 	thu_nhan_su_ipos_793,
+	# v795 đối soát nhà cung cấp: tải tay đã duyệt thôi báo thư chưa về; lượt mỗi giờ nối lại Chuyến đi (chị Dung 12/12/2026).
+	thu_doi_soat_tai_tay_795,
 )
 
 

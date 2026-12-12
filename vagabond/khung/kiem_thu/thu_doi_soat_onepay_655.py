@@ -111,6 +111,11 @@ def _():
 	la("số đơn vào danh sách mã", ra[7]["ma"], ["", "90007"])
 
 
+def _nhom_loc(f):
+	"""Bộ lọc nhom kiểu Frappe: chuỗi, hay ["in", [...]] (v795 thêm Chuyến đi)."""
+	return f[1] if isinstance(f, (list, tuple)) else [f]
+
+
 class KhoNoiLai:
 	"""Nguồn đối soát giả cho doi_chieu_lai_dong: ghi thứ tự lấy khoá, đọc, đối chiếu."""
 
@@ -127,7 +132,7 @@ class KhoNoiLai:
 		self.loc = filters
 		assert limit_page_length == 0, "phải đọc đủ"
 		return [NS(name=x, **{f: n.get(f) for f in fields if f != "name"}, get=lambda f, n=n: n.get(f))
-			for x, n in self.nguon.items() if n["nhom"] == "Tiền bán" and n["trang_thai"] == "Đã nhận"
+			for x, n in self.nguon.items() if n["nhom"] in _nhom_loc(filters["nhom"]) and n["trang_thai"] == "Đã nhận"
 			and n["so_chua_noi"] > 0 and n["den_ngay"] >= filters["den_ngay"][1]]
 
 	def get_value(self, dt, name, f, as_dict=False, **k):
@@ -182,7 +187,10 @@ def _():
 		_n("DSN-TC", "2026-11-11", 4, duong_vao="Từ chối"), _n("DSN-DU", "2026-11-12", 0)])
 	k.sua_khi_cho_khoa = {"DSN-OP-2": {"so_chua_noi": 0}}
 	kq = k.chay()
-	la("mốc 30 ngày", k.loc["den_ngay"], [">=", "2026-10-14"])
+	# v795: câu đọc lấy mốc dài nhất (Chuyến đi 60 ngày); Tiền bán vẫn lọc 30
+	# ngày theo nhóm (DSN-CU 10/10 không được đối chiếu, xem thứ tự dưới).
+	la("mốc đọc 60 ngày (nhóm dài nhất)", k.loc["den_ngay"], [">=", "2026-09-14"])
+	la("đọc cả Tiền bán và Chuyến đi", k.loc["nhom"], ["in", ["Tiền bán", "Chuyến đi"]])
 	la("thứ tự: khoá, đọc lại, đối chiếu; nguồn vừa được lượt khác nối đủ thì bỏ",
 		[x for x in k.nhat if x[0] != "loi"], [("khoa",), ("doc", "DSN-OP-1"), ("doi_chieu", "DSN-OP-1"), ("doc", "DSN-OP-1"),
 			("khoa",), ("doc", "DSN-OP-2"), ("khoa",)])  # khoá cuối: ghi sổ xoay vòng (Codex #562)

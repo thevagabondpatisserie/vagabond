@@ -496,11 +496,17 @@ def thu_thieu(lich, hom_nay, gio, nguon, ngay_bat):
 	"""THUẦN. Thư dự kiến đã quá hạn mà chưa về qua hộp thư.
 
 	lich: [{vendor, tan_suat, han_gio, han_ngay, ngay_lam_viec}]
-	nguon: [{vendor, tai_khoan, tu_ngay, den_ngay, kenh_nhan}] trong 40 ngày.
+	nguon: [{vendor, tai_khoan, tu_ngay, den_ngay, kenh_nhan, duong_vao}] trong 40 ngày.
 	ngay_bat: ngày hộp thư bắt đầu đọc được (trước đó không xét).
-	Trả [{vendor, tai_khoan, ngay (ISO, ngày giao dịch hay tháng), han, khoa}].
+	Trả [{vendor, tai_khoan, ngay (ISO, ngày giao dịch hay tháng), han, khoa, cho_duyet}].
 	Một nguồn có nhiều tài khoản (OnePay thẻ và VietQR) thì xét từng tài khoản đã
-	thấy trong 14 ngày qua."""
+	thấy trong 14 ngày qua.
+
+	v795 (12/12/2026): tệp tải tay giám đốc ĐÃ DUYỆT tính là đã có (đúng lời
+	nhắc "tải tay tệp gốc, chờ Giám đốc duyệt"); bốn đối tác tháng chưa từng gửi
+	thẳng tới hộp thư nên trước đây kế toán tải tay, giám đốc duyệt rồi mà tin
+	vẫn báo chưa về mãi. Tệp tải tay còn chờ duyệt vẫn ở danh sách, mang
+	cho_duyet=1 để tin và màn hình nói rõ đang chờ giám đốc, không phải chờ kế toán."""
 	hom_nay, ngay_bat = _d(hom_nay), _d(ngay_bat)
 	if not ngay_bat:
 		return []
@@ -509,7 +515,8 @@ def thu_thieu(lich, hom_nay, gio, nguon, ngay_bat):
 		v = l.get("vendor") or ""
 		ts = l.get("tan_suat") or ""
 		cua = [x for x in nguon if x.get("vendor") == v]
-		tu_thu = [x for x in cua if x.get("kenh_nhan") == KENH]
+		tu_thu = [x for x in cua if da_co_tep(x)]
+		cho = [x for x in cua if cho_duyet_tay(x)]
 		if ts == "Hằng ngày":
 			han = int(l.get("han_gio") or 12)
 			if gio < han:
@@ -524,8 +531,9 @@ def thu_thieu(lich, hom_nay, gio, nguon, ngay_bat):
 				co = any((not tk or (x.get("tai_khoan") or "") == tk) and _d(x.get("tu_ngay") or x.get("den_ngay"))
 					and _d(x.get("tu_ngay") or x.get("den_ngay")) <= d <= _d(x.get("den_ngay") or x.get("tu_ngay")) for x in tu_thu)
 				if not co:
+					dang_cho = any((not tk or (x.get("tai_khoan") or "") == tk) and _phu_ngay(x, d) for x in cho)
 					ra.append(dict(vendor=v, tai_khoan=tk, ngay=d.isoformat(), han="%02d:00" % han,
-						khoa="%s|%s|%s" % (d.isoformat(), v, tk)))
+						khoa="%s|%s|%s" % (d.isoformat(), v, tk), cho_duyet=1 if dang_cho else 0))
 		elif ts == "Hằng tháng":
 			han = int(l.get("han_ngay") or 5)
 			if hom_nay.day < han:
@@ -536,9 +544,28 @@ def thu_thieu(lich, hom_nay, gio, nguon, ngay_bat):
 				continue
 			co = any(dau <= (_d(x.get("den_ngay")) or date.min) <= cuoi for x in tu_thu)
 			if not co:
+				dang_cho = any(dau <= (_d(x.get("den_ngay")) or date.min) <= cuoi for x in cho)
 				ra.append(dict(vendor=v, tai_khoan="", ngay=dau.isoformat()[:7], han="ngày %02d" % han,
-					khoa="%s|%s|" % (dau.isoformat()[:7], v)))
+					khoa="%s|%s|" % (dau.isoformat()[:7], v), cho_duyet=1 if dang_cho else 0))
 	return ra
+
+
+def da_co_tep(n):
+	"""THUẦN. Nguồn này có tính là thư dự kiến đã về không: qua hộp thư đối
+	soát (như cũ), hoặc tải tay mà giám đốc đã duyệt (v795). Một chỗ cho tin
+	nhắc, khối Hộp thư và thẻ Chưa về."""
+	return n.get("kenh_nhan") == KENH or n.get("duong_vao") == DV_DA
+
+
+def cho_duyet_tay(n):
+	"""THUẦN. Tải tay (hay email cũ) đang chờ giám đốc duyệt."""
+	return n.get("kenh_nhan") != KENH and n.get("duong_vao") == DV_CHO
+
+
+def _phu_ngay(x, d):
+	a = _d(x.get("tu_ngay") or x.get("den_ngay"))
+	b = _d(x.get("den_ngay") or x.get("tu_ngay"))
+	return bool(a and b and a <= d <= b)
 
 
 # ------------------------------------------------------------ THUẦN: biểu phí
@@ -617,13 +644,18 @@ def tin_gia_danh(nguon, nguoi_gui, luc, ly_do):
 
 def tin_thieu_thu(ds, lan):
 	"""THUẦN. Tin 2: thư dự kiến chưa về. lan 1 lúc 12:30, lan 2 lúc 18:30."""
-	dong = ["%s%s, %s" % (x["vendor"], (" (tài khoản %s)" % x["tai_khoan"]) if x.get("tai_khoan") else "",
-		("ngày " + _dm(x["ngay"])) if len(x["ngay"]) > 7 else _dm(x["ngay"])) for x in ds[:8]]
+	dong = ["%s%s, %s%s" % (x["vendor"], (" (tài khoản %s)" % x["tai_khoan"]) if x.get("tai_khoan") else "",
+		("ngày " + _dm(x["ngay"])) if len(x["ngay"]) > 7 else _dm(x["ngay"]),
+		": đã tải tay, chờ Giám đốc duyệt" if x.get("cho_duyet") else "") for x in ds[:8]]
 	if len(ds) > 8:
 		dong.append("và %s thư nữa" % (len(ds) - 8))
 	dong.append("Thư về muộn thì máy tự nhận. Quá 18:30 vẫn chưa về: hỏi đối tác hoặc tải tay (chờ Giám đốc duyệt)."
 		if lan == 1 else "Vẫn chưa về sau 18:30: hỏi đối tác, hoặc tải tay tệp gốc (chờ Giám đốc duyệt).")
-	return ("Còn %s thư đối soát chưa về" % len(ds), dong)
+	thieu = sum(1 for x in ds if not x.get("cho_duyet"))
+	if not thieu:
+		return ("%s tệp đối soát tải tay chờ Giám đốc duyệt" % len(ds), dong[:-1] + [
+			"Kế toán đã tải tay đủ; Giám đốc mở Đối soát nhà cung cấp, thẻ Chờ duyệt để duyệt."])
+	return ("Còn %s thư đối soát chưa về" % thieu, dong)
 
 
 def tin_hop_thu_loi(tu_luc, ly_do):
@@ -1596,7 +1628,7 @@ def hop_thu_tom_tat(cong_ty=None):
 def _nguon_gan_day(so_ngay=40, cong_ty=None):
 	frappe = _frappe()
 	return frappe.get_all(DT_NGUON, filters=_pham_vi({"den_ngay": [">=", frappe.utils.add_days(frappe.utils.nowdate(), -so_ngay)],
-		"duong_vao": ["!=", DV_TU_CHOI]}, cong_ty), fields=["vendor", "tai_khoan", "tu_ngay", "den_ngay", "kenh_nhan"],
+		"duong_vao": ["!=", DV_TU_CHOI]}, cong_ty), fields=["vendor", "tai_khoan", "tu_ngay", "den_ngay", "kenh_nhan", "duong_vao"],
 		limit_page_length=0)
 
 
