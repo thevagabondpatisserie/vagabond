@@ -53,3 +53,55 @@ def _mot_nguon():
 		src = (GOC / tep).read_text()
 		la(tep + ": không còn con_thieu/tinh_phan đọc thẳng cài đặt chung", [d for d in src.splitlines()
 			if ("con_thieu(" in d or "tinh_phan(" in d) and '["muc"]' in d], [])
+
+
+class _Doc(NS):
+	def get(self, k, d=None):
+		return getattr(self, k, d)
+
+
+def _gui_thu(nguoi, vai_chu):
+	"""Chạy THẬT ho_so_nhan_su.gui với hồ sơ thiếu bằng THPT và sơ yếu lý lịch (đủ mọi mục khác)."""
+	doc = _Doc(name="HSNS-GIA-1", nguoi_dung=nguoi, trang_thai=hs_m.CHUA_GUI, flags=NS())
+	ghi = []
+
+	class Loi(Exception):
+		pass
+
+	def throw(m, *a, **k):
+		raise Loi(m)
+	cd = {"muc": {"bang_thpt": "bb", "syll": "bb"}}
+	with patch.object(hs_m.frappe, "get_roles", lambda u=None: vai_chu if u == nguoi else []), \
+			patch.object(hs_m.frappe, "throw", throw), \
+			patch.object(hs_m.frappe, "session", NS(user=nguoi), create=True), \
+			patch.object(hs_m, "_mo_de_sua", lambda ma, b, v: (doc, None)), \
+			patch.object(hs_m, "_hs", lambda d: _hs_thieu_hoc_van()), \
+			patch.object(hs_m, "_cd", lambda: cd), \
+			patch.object(hs_m, "_da_dong_y", lambda d: True), \
+			patch.object(hs_m, "_tu_kiem", lambda d: {}), \
+			patch.object(hs_m.tk, "chan_gui", lambda kq: ""), \
+			patch.object(hs_m, "_vai", lambda: set(vai_chu)), \
+			patch.object(hs_m, "_la_chu", lambda d: True), \
+			patch.object(hs_m, "_tao_nhan_vien", lambda d: "HR-EMP-GIA-1"), \
+			patch.object(hs_m, "_bay_gio", lambda: "2026-12-13 08:00:00"), \
+			patch.object(hs_m, "_ghi_nk", lambda d, t, c="": ghi.append(t)), \
+			patch.object(hs_m, "_luu", lambda d: ghi.append("luu")), \
+			patch.object(hs_m, "_cho_man", lambda d: {"tt": d.trang_thai}):
+		try:
+			kq = hs_m.gui("HSNS-GIA-1", 1)
+		except Loi as e:
+			return "loi", str(e), ghi
+		thieu_bs = hs_m._thieu_cua(doc)
+	return kq["tt"], thieu_bs, ghi
+
+
+@ca("v798 Codex #747: chạy THẬT nút Gửi duyệt: giám đốc thiếu bằng THPT và sơ yếu lý lịch vẫn gửi được và tự duyệt; nhân viên thiếu y như vậy bị chặn, không lưu")
+def _gui_that():
+	tt, thieu, ghi = _gui_thu("gd@example.com", ["Giám đốc"])
+	la("giám đốc gửi được, tự duyệt", tt, hs_m.DA_DUYET)
+	la("không còn thiếu để bổ sung", thieu, [])
+	dung("đã lưu, có nhật ký tự duyệt", "luu" in ghi and "Tự duyệt hồ sơ của giám đốc" in ghi)
+	tt, cau, ghi = _gui_thu("nv@example.com", ["Sales User"])
+	la("nhân viên bị chặn", tt, "loi")
+	dung("câu báo nêu đúng hai mục", "bằng tốt nghiệp thpt" in cau and "sơ yếu lý lịch" in cau)
+	la("nhân viên không lưu gì", ghi, [])
