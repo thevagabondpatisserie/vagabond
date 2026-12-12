@@ -305,6 +305,25 @@ function thuMau() {
     bang('bỏ tệp khỏi bộ nhớ', m.g.tviS.tep, '');
   });
 
+  await ca('v793 Codex #741 màn Ngày chính thức: đủ ba hàng chip (Kết quả, Trạng thái trên iPOS, Kết thúc thử việc) có đếm; lọc theo trạng thái iPOS và năm kết thúc', async function () {
+    THUTV = { hom_nay: '2026-12-12', dong: [tvDong('n1', 'chinh_thuc', { tt: 'dat', kt: '2026-03-01' }), tvDong('n2', 'thu_viec', { tt: 'dang', kt: '2027-01-20' }),
+      tvDong('n3', 'giu', { tt: 'dat', kt: '2025-05-01' }), tvDong('n4', 'giu', { tt: 'khong', kt: '', bd: '' }), tvDong('n5', 'chinh_thuc', { tt: 'dat', kt: '2023-01-10' })],
+      dem: { chinh_thuc: 2, thu_viec: 1, giu: 2 } };
+    var m = dungMoi(['Accounts Manager']);
+    m.g.tviS = m.g.tviKhoi(); m.g.tviS.tep = 'data:x;base64,AAAA';
+    await m.g.tviChayThu(); await tick();
+    var c = chu(m.khung);
+    dung('hàng Trạng thái trên iPOS', c.indexOf('Trạng thái trên iPOS') >= 0 && c.indexOf('Đạt 3') >= 0 && c.indexOf('Đang thử việc 1') >= 0 && c.indexOf('Chưa có dữ liệu 1') >= 0);
+    dung('hàng Kết thúc thử việc', c.indexOf('Kết thúc thử việc') >= 0 && c.indexOf('Chưa hết kỳ 1') >= 0 && c.indexOf('Năm nay 1') >= 0 &&
+      c.indexOf('Năm trước 1') >= 0 && c.indexOf('Cũ hơn 1') >= 0 && c.indexOf('Chưa có ngày 1') >= 0);
+    bam(q(m, '[data-tvitt="dat"]')); await tick();
+    bang('lọc Đạt', m.khung.querySelectorAll('[data-obchip]').length, 3);
+    bam(q(m, '[data-tvinam="truoc"]')); await tick();
+    bang('lọc chồng năm trước', m.khung.querySelectorAll('[data-obchip]').length, 1);
+    dung('đếm hàng kết quả theo bộ lọc khác', chu(m.khung).indexOf('Tất cả 1') >= 0);
+    bang('phép năm', ['2027-01-20', '2026-03-01', '2025-05-01', '2023-01-10', ''].map(function (k) { return m.g.tviNam(k, '2026-12-12'); }), ['sau', 'nay', 'truoc', 'cu', 'trong']);
+  });
+
   await ca('v793 màn Ngày chính thức: không có gì để ghi thì nút khoá; máy chủ báo lỗi tệp thì hiện câu lỗi, không có nút', async function () {
     THUTV = { dong: [tvDong('g1', 'giu')], dem: { giu: 1 } };
     var m = dungMoi(['Accounts Manager']);

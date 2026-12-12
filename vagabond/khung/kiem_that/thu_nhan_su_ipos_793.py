@@ -62,6 +62,10 @@ def _nhap_tv():
 	tep2 = _tep_tv([["A", "", em[0], "Đạt", "14/05/2024", "20/07/2024"]])
 	kq3 = ch.lam_nhap_tv(tep2, chi_hs=hs)
 	la("ngày khác không ghi đè", (kq3["da_ghi"], str(frappe.db.get_value("Employee", nv[0], "final_confirmation_date"))), (0, "2024-07-14"))
+	tep4 = _tep_tv([["B", "", em[1], "Đạt", "10/12/2026", "07/02/2099"]])
+	kq4 = ch.lam_nhap_tv(tep4, chi_hs=hs)
+	la("Codex #741: ngày chính thức chưa tới thì Cần sửa, không ghi", (kq4["da_ghi"], kq4["dong"][0]["kq"],
+		frappe.db.get_value("Employee", nv[1], "final_confirmation_date")), (0, ch.TV_LOI, None))
 	dung("không đụng hồ sơ ngoài ca", all(d["ho_so"] in hs or not d["ho_so"] for d in kq["dong"]))
 	_ = ho
 

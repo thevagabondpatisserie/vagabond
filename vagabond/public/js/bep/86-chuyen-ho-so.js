@@ -222,13 +222,27 @@ var TVI_KQ = [
   { k: '', t: 'Tất cả' }, { k: 'chinh_thuc', t: 'Ghi chính thức', m: 'g' }, { k: 'thu_viec', t: 'Ghi hết thử việc', m: 'b' },
   { k: 'giu', t: 'Giữ nguyên', m: 'x' }, { k: 'khong_thay', t: 'Không thấy', m: 'y' }, { k: 'loi', t: 'Cần sửa', m: 'r' }
 ];
+/* Codex #741 (luật 2b.3): ba hàng chip. Hàng nguồn là trạng thái thử việc ghi trên iPOS; hàng
+   ngày là năm kết thúc thử việc so với hôm nay của máy chủ. */
+var TVI_TT = [{ k: '', t: 'Mọi trạng thái' }, { k: 'dat', t: 'Đạt' }, { k: 'dang', t: 'Đang thử việc' }, { k: 'khong', t: 'Chưa có dữ liệu' }, { k: 'khac', t: 'Chữ khác' }];
+var TVI_NAM = [{ k: '', t: 'Mọi lúc' }, { k: 'sau', t: 'Chưa hết kỳ' }, { k: 'nay', t: 'Năm nay' }, { k: 'truoc', t: 'Năm trước' }, { k: 'cu', t: 'Cũ hơn' }, { k: 'trong', t: 'Chưa có ngày' }];
 var tviS = null;
-function tviKhoi() { return { tep: '', tenTep: '', kq: null, loc: { kq: '', tim: '' }, xong: null, dang: 0, loi: '' }; }
-/* THUẦN: lọc dòng theo chip kết quả và ô tìm. bo='kq' để đếm số trên chip. */
-function tviLoc(dong, loc, bo) {
+function tviKhoi() { return { tep: '', tenTep: '', kq: null, loc: { kq: '', tt: '', nam: '', tim: '' }, xong: null, dang: 0, loi: '' }; }
+/* THUẦN: nhóm năm kết thúc thử việc của một dòng so với hôm nay (yyyy-mm-dd). */
+function tviNam(kt, homNay) {
+  if (!kt) return 'trong';
+  if (homNay && kt > homNay) return 'sau';
+  var n = +String(kt).slice(0, 4), nay = +String(homNay || '').slice(0, 4);
+  if (!nay || n === nay) return 'nay';
+  return n === nay - 1 ? 'truoc' : 'cu';
+}
+/* THUẦN: lọc dòng theo ba hàng chip và ô tìm. bo: bỏ qua một hàng để đếm số trên chip hàng đó. */
+function tviLoc(dong, loc, bo, homNay) {
   loc = loc || {};
   return (dong || []).filter(function (r) {
     if (bo !== 'kq' && loc.kq && r.kq !== loc.kq) return false;
+    if (bo !== 'tt' && loc.tt && (r.tt || 'khac') !== loc.tt) return false;
+    if (bo !== 'nam' && loc.nam && tviNam(r.kt, homNay) !== loc.nam) return false;
     if (loc.tim && !vgbKhop([r.ho_ten, r.email], loc.tim)) return false;
     return true;
   });
@@ -297,20 +311,33 @@ function tviVe() {
   if (vf) { var nut = vf.querySelector('[data-tvithat]'); if (nut) nut.onclick = tviBam; }
 }
 function tviBang(kq) {
-  var s = tviS, loc = s.loc, dong = kq.dong || [];
-  var dK = tviLoc(dong, loc, 'kq');
+  var s = tviS, loc = s.loc, dong = kq.dong || [], hn = kq.hom_nay || '';
+  var chip = function (attr, chu, so, dang, mau) { return posChipNut(attr, chu + ' ' + money(so), dang, false, mau).replace('style="', 'style="min-height:44px;'); };
+  var dK = tviLoc(dong, loc, 'kq', hn), dT = tviLoc(dong, loc, 'tt', hn), dN = tviLoc(dong, loc, 'nam', hn);
   var chips = TVI_KQ.map(function (x) {
     var so = x.k ? dK.filter(function (r) { return r.kq === x.k; }).length : dK.length;
-    return posChipNut('data-tvikq="' + x.k + '"', x.t + ' ' + money(so), (loc.kq || '') === x.k, false, x.m === 'r' ? '#b42318' : '#0d9488').replace('style="', 'style="min-height:44px;');
+    return chip('data-tvikq="' + x.k + '"', x.t, so, (loc.kq || '') === x.k, x.m === 'r' ? '#b42318' : '#0d9488');
+  }).join('');
+  var chipTt = TVI_TT.map(function (x) {
+    var so = x.k ? dT.filter(function (r) { return (r.tt || 'khac') === x.k; }).length : dT.length;
+    return so || !x.k || loc.tt === x.k ? chip('data-tvitt="' + x.k + '"', x.t, so, (loc.tt || '') === x.k, '#4338ca') : '';
+  }).join('');
+  var chipNam = TVI_NAM.map(function (x) {
+    var so = x.k ? dN.filter(function (r) { return tviNam(r.kt, hn) === x.k; }).length : dN.length;
+    return chip('data-tvinam="' + x.k + '"', x.t, so, (loc.nam || '') === x.k, '#075985');
   }).join('');
   var tom = '<div class="card" style="padding:12px 16px;font-size:14px;color:var(--ui-text-2,#475467);line-height:1.55">Tệp có <b>' + money(dong.length) + '</b> người: ' +
     TVI_KQ.slice(1).map(function (x) { return money((kq.dem || {})[x.k] || 0) + ' ' + x.t.toLowerCase(); }).join(', ') + '.</div>';
   var tim = '<div style="margin:0 12px 8px"><input class="nt" id="tvi_tim" type="search" style="height:46px" placeholder="Tìm theo tên, email" value="' + h(loc.tim || '') + '" aria-label="Tìm người trong tệp"></div>';
-  var hang = '<div class="card" style="padding:12px"><div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#667085);margin-bottom:6px">Kết quả</div>' +
-    '<div class="cuon-ngang" style="display:flex;flex-direction:row;flex-wrap:nowrap;gap:7px;overflow-x:auto;padding:2px 0">' + chips + '</div></div>';
+  var mot = function (ten, noi) {
+    return '<div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#667085);margin:0 0 -3px">' + ten + '</div>' +
+      '<div class="cuon-ngang" style="display:flex;flex-direction:row;flex-wrap:nowrap;gap:7px;overflow-x:auto;padding:2px 0">' + noi + '</div>';
+  };
+  var hang = '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' +
+    mot('Kết quả', chips) + mot('Trạng thái trên iPOS', chipTt) + mot('Kết thúc thử việc', chipNam) + '</div>';
   var ten = {}, mau = {};
   TVI_KQ.forEach(function (x) { ten[x.k] = x.t; mau[x.k] = x.m; });
-  var ds = tviLoc(dong, loc);
+  var ds = tviLoc(dong, loc, '', hn);
   var dongHtml = !ds.length ? '<div class="emp"><div>Không có dòng nào khớp bộ lọc.</div></div>' :
     '<div class="card" style="padding:0 12px">' + ds.map(function (r, i) {
       var ky = r.bd || r.kt ? 'Thử việc ' + (r.bd ? obDmy(r.bd) : '?') + ' - ' + (r.kt ? obDmy(r.kt) : '?') : '';
@@ -330,6 +357,8 @@ async function tviBam(e) {
   if (e.target.closest('[data-tvitep]')) { var i = document.querySelector('#tvi_tep'); if (i) i.click(); return; }
   if (e.target.closest('[data-tvinv]')) { tviS = null; nvKq = null; go(scrNv, true); return; }
   if ((t = e.target.closest('[data-tvikq]'))) { s.loc.kq = t.getAttribute('data-tvikq'); tviVe(); return; }
+  if ((t = e.target.closest('[data-tvitt]'))) { s.loc.tt = t.getAttribute('data-tvitt'); tviVe(); return; }
+  if ((t = e.target.closest('[data-tvinam]'))) { s.loc.nam = t.getAttribute('data-tvinam'); tviVe(); return; }
   if (e.target.closest('[data-tvithat]')) {
     var n = tviSoGhi(s.kq);
     if (!n || s.dang) return;

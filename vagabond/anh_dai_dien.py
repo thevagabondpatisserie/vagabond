@@ -79,7 +79,7 @@ def doi_cho(nguoi, du):
 	frappe.db.set_value("User", nguoi, O_ANH_USER, f.file_url, update_modified=False)
 	from vagabond import ho_so_nhan_su as hs_m
 	nv = frappe.db.get_value(hs_m.DT, {"nguoi_dung": nguoi}, "nhan_vien")
-	if nv and frappe.db.exists("Employee", nv):
+	if nv and frappe.get_meta("Employee").has_field("image") and frappe.db.exists("Employee", nv):
 		frappe.db.set_value("Employee", nv, "image", f.file_url, update_modified=False)
 	# Xoá ảnh cũ chỉ khi chính màn này tạo (tên anh-dai-dien-, gắn ô ảnh của đúng tài khoản).
 	if cu and cu != f.file_url:

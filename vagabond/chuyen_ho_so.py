@@ -276,18 +276,19 @@ def ngay_cong(ngay, so=1):
 	return (d + datetime.timedelta(days=so)).isoformat()
 
 
-def ke_hoach_tv(ban_ghi, theo_email):
+def ke_hoach_tv(ban_ghi, theo_email, hom_nay=None):
 	"""THUẦN: việc sẽ làm cho từng dòng bảng kỳ thử việc.
 	theo_email: email -> {ho_so, ho_ten, nhan_vien, tv_ipos, het, ngay_vao, ct} (ct: ngày chính
 	thức đang có trên hồ sơ Nhân viên). Không ghi đè ngày chính thức đã có, không đổi người
-	đã được ghi nhận xong thử việc trên app."""
+	đã được ghi nhận xong thử việc trên app. hom_nay (yyyy-mm-dd): ngày chính thức sau hôm nay là
+	Cần sửa, cùng luật thu_viec.kiem_ghi_nhan_tv "Không ghi nhận ngày chưa tới" (Codex #741)."""
 	dong, da = [], set()
 	for r in ban_ghi:
 		email = (r.get("email") or "").lower()
-		ra = {"so_dong": r.get("so_dong"), "email": email, "ho_ten": r.get("ho_ten") or "", "bd": r.get("bd") or "",
-			"kt": r.get("kt") or "", "ngay": "", "ho_so": "", "kq": TV_LOI, "ly_do": ""}
-		h = theo_email.get(email)
 		t = tt_tv(r.get("tt"))
+		ra = {"so_dong": r.get("so_dong"), "email": email, "ho_ten": r.get("ho_ten") or "", "bd": r.get("bd") or "",
+			"kt": r.get("kt") or "", "ngay": "", "ho_so": "", "kq": TV_LOI, "ly_do": "", "tt": t or "khac"}
+		h = theo_email.get(email)
 		if email in da:
 			ra["ly_do"] = "Email lặp lại trong bảng."
 		elif not h:
@@ -311,6 +312,8 @@ def ke_hoach_tv(ban_ghi, theo_email):
 				ra.update(kq=TV_GIU, ly_do="App đã ghi ngày chính thức khác (%s), không ghi đè." % h["ct"])
 			elif h.get("ngay_vao") and ct < h["ngay_vao"]:
 				ra["ly_do"] = "Ngày chính thức trước ngày vào làm trên app (%s)." % h["ngay_vao"]
+			elif hom_nay and ct > str(hom_nay)[:10]:
+				ra["ly_do"] = "Ngày chính thức %s chưa tới, chưa ghi được. Tải lại tệp sau ngày đó." % ct
 			else:
 				ra["kq"] = TV_SE_CHINH
 		else:
@@ -326,7 +329,7 @@ def ke_hoach_tv(ban_ghi, theo_email):
 	dem = {}
 	for d in dong:
 		dem[d["kq"]] = dem.get(d["kq"], 0) + 1
-	return {"dong": dong, "dem": dem}
+	return {"dong": dong, "dem": dem, "hom_nay": str(hom_nay or "")[:10]}
 
 
 def khop_bo_phan(ten_ipos, bo_phan_erp):
@@ -649,7 +652,8 @@ def _ke_hoach_tv(tep, chi_hs=None):
 	ban_ghi, loi = doc_bang_tv(_doc_tep(tep))
 	if loi:
 		frappe.throw(loi)
-	return ke_hoach_tv(ban_ghi, _hien_co_tv(chi_hs))
+	from vagabond import ho_so_nhan_su as hs_m
+	return ke_hoach_tv(ban_ghi, _hien_co_tv(chi_hs), str(hs_m._hom_nay()))
 
 
 @frappe.whitelist(methods=["POST"])

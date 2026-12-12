@@ -50,8 +50,8 @@ var NV = JSON.stringify({ hom_nay: '2026-12-12', quyen_danh_gia: 1, chuyen_ho_so
   nv('3', 'Phạm Thu Hà', { chi_nhanh: 'Xưởng sản xuất', loai_nv: 'Bán thời gian', nhom: 'thu_viec', chu: 'Thử việc iPOS', mau: 'y', phu: 'Hết thử việc 07/02/2027', het_thu_viec: '2027-02-07' }),
   nv('4', 'Võ Minh Quân', { chi_nhanh: 'Điểm Tân Bình', nhom: 'thu_viec', chu: 'Quá hạn ghi nhận', mau: 'r', phu: 'Hết thử việc 11/07/2026, chưa ghi nhận Chính thức hay Đã nghỉ', het_thu_viec: '2026-07-11' }),
   nv('5', 'Đỗ Ngọc Lan', { chi_nhanh: '' })] });
-function tv(e, ten, kq, o) { return Object.assign({ so_dong: 2, email: e + '@example.com', ho_ten: ten, bd: '2026-05-14', kt: '2026-07-13', ngay: '', ho_so: 'HS', kq: kq, ly_do: '' }, o || {}); }
-var TV = JSON.stringify({ dong: [tv('mai.anh', 'Trần Thị Mai Anh', 'chinh_thuc', { ngay: '2026-07-14' }), tv('binh.le', 'Lê Văn Bình', 'thu_viec', { bd: '2026-12-10', kt: '2027-02-07', ngay: '2027-02-07' }),
+function tv(e, ten, kq, o) { return Object.assign({ so_dong: 2, email: e + '@example.com', ho_ten: ten, bd: '2026-05-14', kt: '2026-07-13', ngay: '', ho_so: 'HS', kq: kq, ly_do: '', tt: kq === 'thu_viec' ? 'dang' : 'dat' }, o || {}); }
+var TV = JSON.stringify({ hom_nay: '2026-12-12', dong: [tv('mai.anh', 'Trần Thị Mai Anh', 'chinh_thuc', { ngay: '2026-07-14' }), tv('binh.le', 'Lê Văn Bình', 'thu_viec', { bd: '2026-12-10', kt: '2027-02-07', ngay: '2027-02-07' }),
   tv('ha.pham', 'Phạm Thu Hà', 'giu', { ly_do: 'Đã có đúng ngày chính thức.' }), tv('khong.co', 'Nguyễn Văn Khách', 'khong_thay', { ly_do: 'Không có hồ sơ nhân sự nào mang email này.' }),
   tv('quan.vo', 'Võ Minh Quân', 'loi', { kt: '', ly_do: 'Thiếu ngày kết thúc thử việc.' })], dem: { chinh_thuc: 1, thu_viec: 1, giu: 1, khong_thay: 1, loi: 1 } });
 var CA = [

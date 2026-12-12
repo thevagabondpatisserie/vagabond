@@ -1064,8 +1064,11 @@ def danh_sach_nv(vai, chi_hs=None, chi_nv=None):
 	loc_dg = {"onboard": ["in", [r.onboard for r in hs if r.onboard] or [""]]} if chi_hs is not None else {}
 	dg = {r.onboard: r for r in frappe.get_all(DT, filters=loc_dg, fields=["name", "onboard", "trang_thai", "ket_qua"], limit_page_length=0)}
 	loc_nv = {"name": ["in", list(chi_nv) or [""]]} if chi_nv is not None else {}
+	# v793: bench ERPNext v16 không có cột employment_type trên Employee (thuộc HRMS): chỉ đọc cột có thật.
+	mt = frappe.get_meta("Employee")
+	them = [o for o in ("image", "designation", "employment_type") if mt.has_field(o)]
 	emp = {r.name: r for r in frappe.get_all("Employee", filters=loc_nv, fields=["name", "employee_name", "department", "date_of_joining",
-		"status", "relieving_date", "final_confirmation_date", "image", "designation", "employment_type"], limit_page_length=0)}
+		"status", "relieving_date", "final_confirmation_date"] + them, limit_page_length=0)}
 	# v793: ảnh đại diện (tài khoản app trước, hồ sơ Nhân viên sau).
 	nd = [r.nguoi_dung for r in hs if r.nguoi_dung]
 	anh_tk = {u.name: u.user_image for u in frappe.get_all("User", filters={"name": ["in", nd or [""]]},

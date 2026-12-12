@@ -98,6 +98,21 @@ class _Doc(NS):
 	pass
 
 
+@ca("v793 Codex #741: Đạt mà ngày chính thức chưa tới thì Cần sửa (cùng luật Không ghi nhận ngày chưa tới); đúng hôm nay vẫn ghi; dòng mang trạng thái iPOS cho chip")
+def _chua_toi():
+	co = {"a@x.vn": _hs(ngay_vao="2026-11-01"), "b@x.vn": _hs(ho_so="HS-B", ngay_vao="2026-11-01"),
+		"c@x.vn": _hs(ho_so="HS-C", tv_ipos="Đang thử việc", ngay_vao="2026-11-01")}
+	kq = ch.ke_hoach_tv([_r("a@x.vn", "Đạt", "2026-12-01", "2027-02-01"), _r("b@x.vn", "Đạt", "2026-11-01", "2026-12-11"),
+		_r("c@x.vn", "Đang thử việc", "2026-12-01", "2027-02-01")], co, "2026-12-12")
+	d = kq["dong"]
+	la("ngày chính thức 02/02/2027 chưa tới", (d[0]["kq"], "chưa tới" in d[0]["ly_do"]), (ch.TV_LOI, True))
+	la("ngày chính thức đúng hôm nay vẫn ghi", (d[1]["kq"], d[1]["ngay"]), (ch.TV_SE_CHINH, "2026-12-12"))
+	la("đang thử việc kỳ tương lai vẫn ghi ngày hết", d[2]["kq"], ch.TV_SE_HET)
+	la("trạng thái iPOS trên dòng", [x["tt"] for x in d], ["dat", "dat", "dang"])
+	la("hôm nay trả về cho màn", kq["hom_nay"], "2026-12-12")
+	la("chữ lạ là khac", ch.ke_hoach_tv([_r("a@x.vn", "Không đạt")], co, "2026-12-12")["dong"][0]["tt"], "khac")
+
+
 @ca("v793 ghi thật kỳ thử việc: khoá trước khi tính kế hoạch; người Đã nghỉ giữ trạng thái chỉ thêm ngày; bản ghi Giữ nguyên không đụng")
 def _ghi():
 	thu = []

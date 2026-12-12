@@ -201,4 +201,4 @@ def _doctype():
 def _app():
 	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/chuyen_ho_so_703.js"], cwd=GOC, capture_output=True, text=True, timeout=120)
 	la("node xanh", (r.returncode, r.stderr[-400:]), (0, ""))
-	dung("đủ 11 ca (v793 thêm 5)", "11 ca dat, 0 ca hong" in r.stdout)
+	dung("đủ 12 ca (v793 thêm 6)", "12 ca dat, 0 ca hong" in r.stdout)
