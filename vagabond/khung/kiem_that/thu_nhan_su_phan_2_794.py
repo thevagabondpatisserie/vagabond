@@ -222,7 +222,8 @@ def _huy_giu_lich():
 
 
 def _dg_gia(hs, tt, luong, ngay):
-	d = frappe.get_doc({"doctype": "Vagabond Danh Gia Thu Viec", "onboard": "OB-GIA-794", "ho_so": hs, "trang_thai": tt,
+	# onboard là ô duy nhất trên đánh giá thử việc: mỗi bản giả một mã riêng của ca.
+	d = frappe.get_doc({"doctype": "Vagabond Danh Gia Thu Viec", "onboard": "OB-GIA-794-" + uuid.uuid4().hex[:8], "ho_so": hs, "trang_thai": tt,
 		"ket_qua": "Đạt", "luong_chinh_thuc": luong, "ngay_chinh_thuc": ngay})
 	d.flags.vgb_thu_viec = True
 	d.insert(ignore_permissions=True, ignore_links=True)
