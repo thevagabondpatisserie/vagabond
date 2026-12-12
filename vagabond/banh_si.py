@@ -529,6 +529,77 @@ def tinh_vao_bep(lich, trang_thai):
 	return lich == "da_chot" and trang_thai == "cho_giao"
 
 
+def ngay_du_tien(tong, phieu):
+	"""Ngày đơn trả trước nhận đủ tiền: cộng dồn phiếu thu chưa huỷ theo ngày
+	ghi, ngày đầu tiên đủ tổng (#704 ca trả tiền trễ). THUẦN. None khi chưa đủ
+	hay phiếu thiếu ngày."""
+	can = so_tien(tong)
+	if can <= 0:
+		return None
+	da = 0.0
+	ds = [p for p in phieu or [] if int(p.get("docstatus") or 0) < 2]
+	for p in sorted(ds, key=lambda x: str(x.get("ngay") or "")):
+		da += so_tien(p.get("so_tien"))
+		if tron(can - da) <= 0:
+			return ngay_iso(p.get("ngay"))
+	return None
+
+
+def ngay_vao_bep(tra_truoc, dat_luc, du_tien):
+	"""Ngày đơn bắt đầu được cộng vào số Bếp phải làm. THUẦN.
+
+	Công nợ: từ ngày đặt. Trả trước: từ ngày đủ tiền (không sớm hơn ngày đặt).
+	None khi trả trước chưa đủ tiền."""
+	dat = ngay_iso(str(dat_luc or "")[:10])
+	if not tra_truoc:
+		return dat
+	du = ngay_iso(du_tien)
+	if not du:
+		return None
+	return max(du, dat) if dat else du
+
+
+def doi_lam_duoc(r, hom_nay):
+	"""Bếp còn đổi ngày làm của đơn này được không (#704 ca trả tiền trễ). THUẦN.
+
+	Đơn còn mở, còn ngày hợp lệ từ hôm nay tới ngày giao. Ngày làm cũ đã qua mà
+	đơn chưa đủ điều kiện tiền thì chưa cho xếp lại (chờ tiền về), không tự
+	cộng vào số phải làm."""
+	hn, h = ngay_iso(hom_nay), ngay_iso(r.get("ngay_hen"))
+	if not hn or not h or r.get("trang_thai") not in ("cho_tt", "cho_giao") or hn > h:
+		return False
+	lam = ngay_iso(r.get("ngay_lam")) or ngay_lam_tinh(None, h)
+	if lam and lam < hn and not tinh_vao_bep(r.get("lich"), r.get("trang_thai")):
+		return False
+	return True
+
+
+def ly_do_qua_lam(r, hom_nay):
+	"""Đơn còn mở có ngày làm dự kiến đã qua mà chưa chắc Bếp đã làm: trả mã lý
+	do, rỗng nếu không thuộc nhóm này. THUẦN.
+
+	  - qua_giao: đã quá ngày giao, Sales trao đổi lịch mới với khách;
+	  - cho_tien: chưa đủ điều kiện tiền, chưa cộng, chờ tiền về;
+	  - vao_tre: đủ tiền (hay chốt) từ ngày làm trở về sau, Bếp chưa có trong số
+	    phải làm của ngày đó.
+	Đơn vào số làm TRƯỚC ngày làm thì đã nằm trong số Bếp làm hôm đó: không
+	thuộc nhóm này."""
+	hn = ngay_iso(hom_nay)
+	lam = ngay_iso(r.get("ngay_lam")) or ngay_lam_tinh(None, r.get("ngay_hen"))
+	if not hn or not lam or lam >= hn or r.get("lich") != "da_chot" \
+			or r.get("trang_thai") not in ("cho_tt", "cho_giao"):
+		return ""
+	h = ngay_iso(r.get("ngay_hen"))
+	if h and h < hn:
+		return "qua_giao"
+	if not tinh_vao_bep(r.get("lich"), r.get("trang_thai")):
+		return "cho_tien"
+	vao = ngay_iso(r.get("vao_bep"))
+	if not vao or vao >= lam:
+		return "vao_tre"
+	return ""
+
+
 def loi_giao_lich(lich):
 	"""Đơn chưa chốt lịch thì chưa giao. THUẦN. Rỗng là giao được."""
 	if lich == "cho_xep":
@@ -538,7 +609,7 @@ def loi_giao_lich(lich):
 	return ""
 
 
-def nhom_bep(ds, ngay):
+def nhom_bep(ds, ngay, hom_nay=None):
 	"""Nhóm Đơn sỉ theo ngày cho màn Kiểm bánh. THUẦN.
 
 	`ds`: đơn sỉ đã bỏ tiền (mỗi đơn có lich, trang_thai, ngay_hen, ngay_lam, dong).
@@ -548,16 +619,28 @@ def nhom_bep(ds, ngay):
 	    này, để Bếp cân đối, KHÔNG cộng;
 	  - da_chot: đơn đã chốt làm ngày này, mỗi đơn có cờ `tinh` (đủ điều kiện);
 	  - tong: tổng theo món của đơn `tinh`, là số đã trừ vào Bán được;
-	  - giao_hom_nay: đơn đủ điều kiện làm hôm trước, giao ngày này (bánh còn
-	    trong tủ, Giữ chỗ tới lúc giao), chỉ để xem.
+	  - giao_hom_nay: đơn đủ điều kiện có ngày làm trước, giao ngày này (Giữ
+	    chỗ tới lúc giao), chỉ để xem; máy không biết bánh đã làm chưa nên
+	    chỉ nhắc kiểm tra bánh trước khi giao;
+	  - qua_lam (chỉ trên tờ hôm nay, #704 ca trả tiền trễ): đơn còn mở có ngày
+	    làm dự kiến đã qua mà chưa chắc Bếp đã làm (ly_do_qua_lam), tách khỏi
+	    tổng, không tự cộng, không tự dời ngày.
+	Mỗi đơn có cờ `doi_duoc` (Bếp còn đổi ngày làm được không, doi_lam_duoc).
 	Đơn đã huỷ không hiện."""
 	n = ngay_iso(ngay)
+	hn = ngay_iso(hom_nay)
 	cho, chot, tong = [], [], {}
-	giao = []
+	giao, qua = [], []
 	for r in ds or []:
 		lam = ngay_iso(r.get("ngay_lam")) or ngay_lam_tinh(None, r.get("ngay_hen"))
 		if r.get("trang_thai") == "da_huy":
 			continue
+		r = dict(r, doi_duoc=1 if doi_lam_duoc(r, hn) else 0)
+		if hn and n == hn:
+			ly = ly_do_qua_lam(r, hn)
+			if ly:
+				qua.append(dict(r, ly_do=ly))
+				continue
 		# Codex #730: đơn làm hôm trước, giao hôm nay vẫn giữ chỗ tới lúc giao.
 		if lam != n and ngay_iso(r.get("ngay_hen")) == n and r.get("lich") == "da_chot" \
 				and tinh_vao_bep(r.get("lich"), r.get("trang_thai")):
@@ -574,7 +657,8 @@ def nhom_bep(ds, ngay):
 		for d in r.get("dong") or []:
 			x = tong.setdefault(d.get("ma"), {"ma": d.get("ma"), "ten": d.get("ten") or d.get("ma"), "anh": d.get("anh") or "", "sl": 0})
 			x["sl"] += so_tien(d.get("sl"))
-	return {"cho_xep": cho, "da_chot": chot, "tong": sorted(tong.values(), key=lambda x: str(x["ten"])), "giao_hom_nay": giao}
+	return {"cho_xep": cho, "da_chot": chot, "tong": sorted(tong.values(), key=lambda x: str(x["ten"])), "giao_hom_nay": giao,
+		"qua_lam": qua}
 
 
 def la_hoa_don_si_web(pt, ma_don_hd, ds_so, ma_cua_so):
@@ -1607,6 +1691,9 @@ def tom_tat(so_name, khoa=False):
 		"ngay_hen": str(hen or ""), "tinh_bep": 1 if tinh_vao_bep(lich, ma) else 0,
 		# v786: ngày Bếp làm (đã xếp hay mặc định ngày giao trừ 1).
 		"ngay_lam": str(ngay_lam_tinh(so.vgb_si_ngay_lam, hen) or ""), "lam_da_xep": 1 if ngay_iso(so.vgb_si_ngay_lam) else 0,
+		# #704 ca trả tiền trễ: ngày đơn bắt đầu vào số Bếp phải làm.
+		"vao_bep": str(ngay_vao_bep(tra_truoc, so.creation, ngay_du_tien(tong, [{"so_tien": p["so_tien"],
+			"docstatus": p["docstatus"], "ngay": str(p.get("posting_date") or "")} for p in cac_phieu])) or ""),
 		"name": so.name, "ma": so.vgb_si_ma, "trang_thai": ma, "nhan": nhan, "khach": so.customer_name or so.customer,
 		"ma_khach": so.customer, "ngay": str(so.delivery_date or ""), "dat_luc": str(so.creation or "")[:16],
 		"tra_truoc": 1 if tra_truoc else 0, "cach_tra": so.vgb_si_tt or "",
@@ -1892,6 +1979,8 @@ def xep_ngay_lam(name, ngay):
 	t = tom_tat(name, khoa=True)
 	if t["trang_thai"] not in ("cho_tt", "cho_giao"):
 		frappe.throw("Đơn %s đã %s, không xếp ngày làm được." % (t["ma"], t["nhan"].lower()))
+	if not doi_lam_duoc(t, _hom_nay()) and ngay_iso(t.get("ngay_hen")) and ngay_iso(t["ngay_hen"]) >= ngay_iso(_hom_nay()):
+		frappe.throw("Đơn %s chưa đủ tiền và ngày làm dự kiến đã qua. Chờ tiền về rồi mới xếp lại ngày làm." % t["ma"])
 	try:
 		n = kiem_ngay_lam(ngay, t["ngay_hen"], _hom_nay())
 	except ValueError as e:
@@ -1997,7 +2086,7 @@ def _an_cho_bep(t):
 	"""Đơn sỉ cho màn Kiểm bánh: mã đơn, tên quán, món, số, ngày. Không tiền,
 	không giá, không số điện thoại (#704)."""
 	return {k: t.get(k) for k in ("name", "ma", "khach", "trang_thai", "nhan", "lich", "lich_nhan", "ngay_muon",
-		"ngay_xn", "ngay_hen", "ngay_lam", "lam_da_xep", "ghi_chu")} | {"dong": [{"ma": d["ma"], "ten": d["ten"], "sl": d["sl"], "anh": d["anh"]}
+		"ngay_xn", "ngay_hen", "ngay_lam", "lam_da_xep", "ghi_chu", "vao_bep")} | {"dong": [{"ma": d["ma"], "ten": d["ten"], "sl": d["sl"], "anh": d["anh"]}
 		for d in t.get("dong") or []]}
 
 
@@ -2011,7 +2100,9 @@ def don_mo_si():
 
 def don_bep(ngay):
 	"""Nhóm Đơn sỉ theo ngày cho màn Kiểm bánh (đã bỏ tiền)."""
-	return nhom_bep([_an_cho_bep(tom_tat(t)) for t in don_mo_si()], ngay)
+	# sua_lam: người xem có quyền xếp ngày làm (cùng cửa xep_ngay_lam); không thì màn ẩn nút.
+	return dict(nhom_bep([_an_cho_bep(tom_tat(t)) for t in don_mo_si()], ngay, _hom_nay()),
+		sua_lam=1 if set(QUYEN_XEM_SI) & _vai() else 0)
 
 
 def don_khong_tinh(ds_ten):
