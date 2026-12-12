@@ -650,10 +650,19 @@ def _la_ngay(v):
 	return isinstance(v, (date, datetime)) or bool(re.match(r"^\d{4}-\d{2}-\d{2}", str(v or "")))
 
 
-def o_da_duyet_bi_doi(cu, moi):
-	"""THUẦN: các ô đã có giá trị trên hồ sơ đã duyệt mà bản lưu mới đổi khác (bổ sung sau duyệt
-	chỉ điền ô còn trống, không sửa thông tin đã duyệt)."""
-	return [k for k, v in (moi or {}).items() if not _rong(cu.get(k)) and not _cung(cu.get(k), v)]
+def giu_o_da_co(cu, moi):
+	"""THUẦN: bổ sung sau duyệt chỉ điền ô còn trống. Ô đã có giá trị giữ NGUYÊN giá trị cũ (không
+	chuẩn hoá lại, không cắt; Codex #741 vòng 4: địa chỉ iPOS có hai khoảng trắng). Trả (bản ghi,
+	các ô bị bỏ qua vì người dùng gửi khác giá trị đã duyệt)."""
+	ra, bo = {}, []
+	for k, v in (moi or {}).items():
+		if _rong(cu.get(k)):
+			ra[k] = v
+		else:
+			ra[k] = cu.get(k)
+			if not _cung(cu.get(k), v):
+				bo.append(k)
+	return ra, bo
 
 
 def kiem_tra_lai(phan, ly_do):
@@ -1035,9 +1044,9 @@ def luu_phan(ma=None, phan=None, du_lieu=None, ban_luu=None):
 	if loi:
 		frappe.throw(loi)
 	if doc.flags.get("vgb_bo_sung"):
-		doi = o_da_duyet_bi_doi(_hs(doc), gt)
-		if doi:
-			frappe.throw("Hồ sơ đã duyệt: chỉ điền ô còn trống. Cần đổi thông tin đã có thì báo Kế toán.")
+		# Ô đã duyệt giữ nguyên giá trị gốc; chỉ ô còn trống nhận giá trị mới.
+		goc = {k: (cu[k] if k in cu else doc.get(k)) for k in gt}
+		gt, _bo = giu_o_da_co(goc, gt)
 	if phan == "ngan_hang" and gt.get("ngan_hang") and not frappe.db.exists("Bank", gt["ngan_hang"]):
 		frappe.throw("Ngân hàng %s không có trong danh mục. Chọn lại trong danh sách." % gt["ngan_hang"])
 	if phan == "hoc_van":

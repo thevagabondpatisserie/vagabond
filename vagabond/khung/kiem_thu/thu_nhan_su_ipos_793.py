@@ -227,7 +227,7 @@ def _quyen_duyet():
 		la("vai %s" % sorted(vai), not loi, duoc)
 
 
-@ca("v793 Codex #741: bổ sung sau duyệt chỉ khi Đã duyệt, chính chủ, còn thiếu; chỉ điền ô trống, ô đã có (ngày, danh sách, chữ) đổi thì chặn")
+@ca("v793 Codex #741: bổ sung sau duyệt chỉ khi Đã duyệt, chính chủ, còn thiếu; chỉ điền ô trống, ô đã có (ngày, danh sách, chữ, địa chỉ hai khoảng trắng) giữ nguyên bản gốc")
 def _bo_sung():
 	from vagabond import ho_so_nhan_su as hs_m
 	la("đủ điều kiện", hs_m.co_bo_sung("Đã duyệt", True, ["x"]), True)
@@ -236,13 +236,16 @@ def _bo_sung():
 	la("chưa duyệt đi luồng thường", [hs_m.co_bo_sung(t, True, ["x"]) for t in ("Chưa gửi", "Chờ duyệt", "Trả lại")], [False] * 3)
 	cu = {"ngay_sinh": "2000-01-02", "gioi_tinh": "Nữ", "noi_o": "Nhà cũ", "thuong_tru": "", "khong_co_bang_thpt": 0,
 		"bang_cap": [{"khe": "bang_1", "ten": "Cao đẳng"}], "chung_chi": [], "so_cccd": None}
-	la("điền ô trống, giữ ô cũ", hs_m.o_da_duyet_bi_doi(cu, {"ngay_sinh": "2000-01-02", "gioi_tinh": "Nữ", "noi_o": "Nhà cũ ",
-		"thuong_tru": "Quê", "so_cccd": "079000000001", "khong_co_bang_thpt": 1, "chung_chi": [{"khe": "chung_chi_1"}],
-		"bang_cap": [{"ten": "Cao đẳng", "khe": "bang_1"}]}), [])
-	la("đổi ô đã có", sorted(hs_m.o_da_duyet_bi_doi(cu, {"ngay_sinh": "2000-01-03", "noi_o": "Nhà mới", "bang_cap": [], "gioi_tinh": "Nữ"})),
-		["bang_cap", "ngay_sinh", "noi_o"])
-	la("ngày dạng date so với chuỗi", hs_m.o_da_duyet_bi_doi({"ngay_cap": datetime.date(2021, 5, 6)}, {"ngay_cap": "2021-05-06"}), [])
-	la("danh sách dạng chuỗi JSON", hs_m.o_da_duyet_bi_doi({"bang_cap": '[{"ten": "A"}]'}, {"bang_cap": [{"ten": "A"}]}), [])
+	ra, bo = hs_m.giu_o_da_co(cu, {"ngay_sinh": "2000-01-03", "gioi_tinh": "Nữ", "noi_o": "Nhà mới", "thuong_tru": "Quê",
+		"so_cccd": "079000000001", "khong_co_bang_thpt": 1, "chung_chi": [{"khe": "chung_chi_1"}], "bang_cap": []})
+	la("ô trống nhận mới, ô đã có giữ nguyên", ra, {"ngay_sinh": "2000-01-02", "gioi_tinh": "Nữ", "noi_o": "Nhà cũ", "thuong_tru": "Quê",
+		"so_cccd": "079000000001", "khong_co_bang_thpt": 1, "chung_chi": [{"khe": "chung_chi_1"}], "bang_cap": [{"khe": "bang_1", "ten": "Cao đẳng"}]})
+	la("ô gửi khác bị bỏ qua", sorted(bo), ["bang_cap", "ngay_sinh", "noi_o"])
+	# Codex #741 vòng 4: địa chỉ iPOS hai khoảng trắng, chuẩn hoá gom lại: vẫn giữ nguyên bản gốc, không chặn lượt lưu.
+	ra, bo = hs_m.giu_o_da_co({"noi_o": "12  Đường Thử Nghiệm", "thuong_tru": ""}, {"noi_o": "12 Đường Thử Nghiệm", "thuong_tru": "Quê"})
+	la("địa chỉ gốc giữ nguyên, ô trống được điền", ra, {"noi_o": "12  Đường Thử Nghiệm", "thuong_tru": "Quê"})
+	la("ngày dạng date so với chuỗi", hs_m.giu_o_da_co({"ngay_cap": datetime.date(2021, 5, 6)}, {"ngay_cap": "2021-05-06"})[1], [])
+	la("danh sách dạng chuỗi JSON", hs_m.giu_o_da_co({"bang_cap": '[{"ten": "A"}]'}, {"bang_cap": [{"ten": "A"}]})[1], [])
 
 
 @ca("v793 ô Nhân viên: người thử việc iPOS có ngày hết thì hiện ngày; quá ngày thì đỏ Quá hạn ghi nhận; có ngày chính thức thì Chính thức")

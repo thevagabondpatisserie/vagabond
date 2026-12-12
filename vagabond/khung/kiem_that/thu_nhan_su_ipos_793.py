@@ -98,7 +98,7 @@ def _duyet_ipos():
 	dung("không đụng hồ sơ ngoài ca", all(d["ma"] in hs for d in kq["dong"]))
 
 
-@ca("v793 Codex #741: hồ sơ duyệt thay theo iPOS còn thiếu thì chính chủ đồng ý, bổ sung ô và tệp còn trống; ô đã có, tệp đã có, xoá tệp vẫn khoá; đủ rồi thì khoá hẳn")
+@ca("v793 Codex #741: hồ sơ duyệt thay theo iPOS còn thiếu thì chính chủ đồng ý, bổ sung ô và tệp còn trống; ô đã có giữ nguyên, tệp đã có, xoá tệp vẫn khoá; đủ rồi thì khoá hẳn")
 def _bo_sung_sau_duyet():
 	tag = uuid.uuid4().hex[:5]
 	hs, _nv, _bp, _ho = _nguoi("BS" + tag, 1)
@@ -106,7 +106,7 @@ def _bo_sung_sau_duyet():
 	email = "bs%s@example.com" % tag
 	frappe.get_doc({"doctype": "User", "email": email, "first_name": "Người thử bổ sung", "send_welcome_email": 0}).insert(ignore_permissions=True)
 	nen._DA_TAO.append(("User", email))
-	frappe.db.set_value(hs_m.DT, ma, {"nguoi_dung": email, "noi_o": "Nhà cũ thử", "thuong_tru": ""})
+	frappe.db.set_value(hs_m.DT, ma, {"nguoi_dung": email, "noi_o": "Nhà  cũ thử", "thuong_tru": ""})
 	ch.lam_duyet_ipos([ma])
 	goc = frappe.session.user
 	try:
@@ -123,13 +123,9 @@ def _bo_sung_sau_duyet():
 		la("chính chủ tự đồng ý", k["da_dong_y"], 1)
 		cu = frappe.db.get_value(hs_m.DT, ma, ["ngay_sinh", "gioi_tinh"], as_dict=True)
 		co = {"ngay_sinh": str(cu.ngay_sinh or "")[:10], "gioi_tinh": cu.gioi_tinh or ""}
-		try:
-			hs_m.luu_phan(ma, "co_ban", json.dumps(dict(co, noi_o="Nhà mới thử", thuong_tru="Quê thử")), k["ban_luu"])
-			dung("ô đã có không sửa được", False)
-		except frappe.ValidationError:
-			pass
-		k = hs_m.luu_phan(ma, "co_ban", json.dumps(dict(co, noi_o="Nhà cũ thử", thuong_tru="Quê thử")), k["ban_luu"])
-		la("điền ô còn trống", frappe.db.get_value(hs_m.DT, ma, ["noi_o", "thuong_tru"]), ("Nhà cũ thử", "Quê thử"))
+		k = hs_m.luu_phan(ma, "co_ban", json.dumps(dict(co, noi_o="Nhà mới thử", thuong_tru="Quê thử")), k["ban_luu"])
+		la("ô đã có giữ nguyên (địa chỉ gốc hai khoảng trắng), ô trống được điền", frappe.db.get_value(hs_m.DT, ma, ["noi_o", "thuong_tru"]),
+			("Nhà  cũ thử", "Quê thử"))
 		k = hs_m._tai(ma, "cccd_1", _anh_jpg(400, 300), k["ban_luu"])
 		dung("tải tệp còn thiếu", "cccd_1" in json.loads(frappe.db.get_value(hs_m.DT, ma, "tep") or "{}"))
 		for ten, goi in (("tải lại tệp đã có", lambda: hs_m._tai(ma, "cccd_1", _anh_jpg(400, 300), None)),
