@@ -210,6 +210,125 @@ def tinh_trang_tv(chu):
 	return TV_CHUA_RO
 
 
+# Kỳ thử việc từ iPOS (anh Việt 12/12/2026): tệp xuất Danh sách nhân viên của iPOS không có ngày
+# chính thức; ngày nằm ở tab Lịch sử hoạt động, mục Thử việc của từng người (Trạng thái Đạt hoặc
+# Đang thử việc, Thời gian từ ngày tới ngày). Bảng kỳ thử việc gồm các cột dưới đây; ngày chính
+# thức là ngày sau ngày kết thúc thử việc. Người iPOS ghi "Chưa có dữ liệu thử việc" để trống
+# trạng thái: app giữ nguyên (không tự đặt ngày).
+COT_TV = {"Mã": "ma", "Nhân viên": "ho_ten", "Email": "email", "Trạng thái thử việc": "tt",
+	"Bắt đầu thử việc": "bd", "Kết thúc thử việc": "kt"}
+COT_TV_BAT_BUOC = ("Email", "Trạng thái thử việc", "Kết thúc thử việc")
+TV_SE_CHINH = "chinh_thuc"
+TV_SE_HET = "thu_viec"
+TV_GIU = "giu"
+TV_KHONG_THAY = "khong_thay"
+TV_LOI = "loi"
+TEN_TV_KQ = {TV_SE_CHINH: "Ghi ngày chính thức", TV_SE_HET: "Ghi ngày hết thử việc", TV_GIU: "Giữ nguyên",
+	TV_KHONG_THAY: "Không thấy trên app", TV_LOI: "Cần sửa"}
+
+
+def doc_bang_tv(dong):
+	"""THUẦN: bảng kỳ thử việc thành (bản ghi, lỗi). Ngày đọc như tệp iPOS (dd/mm/yyyy)."""
+	i = -1
+	for j, d in enumerate(dong[:10]):
+		ten = {_o(x) for x in d}
+		if all(c in ten for c in COT_TV_BAT_BUOC):
+			i = j
+			break
+	if i < 0:
+		return [], "Tệp không phải bảng kỳ thử việc (thiếu cột %s)." % ", ".join(COT_TV_BAT_BUOC)
+	vi_tri = {}
+	for j, t in enumerate(_o(x) for x in dong[i]):
+		k = COT_TV.get(t)
+		if k and k not in vi_tri:
+			vi_tri[k] = j
+	ra = []
+	for so, d in enumerate(dong[i + 1:], start=i + 2):
+		r = {k: (d[j] if j < len(d) else None) for k, j in vi_tri.items()}
+		if not any(_o(v) for v in r.values()):
+			continue
+		ban = {k: (doc_ngay(v) if k in ("bd", "kt") else _o(v)) for k, v in r.items()}
+		ban["email"] = ban.get("email", "").lower()
+		ban["so_dong"] = so
+		ra.append(ban)
+		if len(ra) > TOI_DA_DONG:
+			return [], "Tệp có hơn %d dòng." % TOI_DA_DONG
+	if not ra:
+		return [], "Tệp không có dòng nào."
+	return ra, ""
+
+
+def tt_tv(chu):
+	"""THUẦN: chữ trạng thái thử việc trên iPOS thành dat, dang, khong (chưa có dữ liệu) hoặc ""."""
+	k = khong_dau(chu)
+	if not k or "chua co du lieu" in k:
+		return "khong"
+	if k in ("dat", "da dat") or "hoan thanh" in k or ("chinh thuc" in k and "chua" not in k):
+		return "dat"
+	if "dang thu viec" in k:
+		return "dang"
+	return ""
+
+
+def ngay_cong(ngay, so=1):
+	"""THUẦN: yyyy-mm-dd cộng số ngày."""
+	d = datetime.date.fromisoformat(str(ngay)[:10])
+	return (d + datetime.timedelta(days=so)).isoformat()
+
+
+def ke_hoach_tv(ban_ghi, theo_email):
+	"""THUẦN: việc sẽ làm cho từng dòng bảng kỳ thử việc.
+	theo_email: email -> {ho_so, ho_ten, nhan_vien, tv_ipos, het, ngay_vao, ct} (ct: ngày chính
+	thức đang có trên hồ sơ Nhân viên). Không ghi đè ngày chính thức đã có, không đổi người
+	đã được ghi nhận xong thử việc trên app."""
+	dong, da = [], set()
+	for r in ban_ghi:
+		email = (r.get("email") or "").lower()
+		ra = {"so_dong": r.get("so_dong"), "email": email, "ho_ten": r.get("ho_ten") or "", "bd": r.get("bd") or "",
+			"kt": r.get("kt") or "", "ngay": "", "ho_so": "", "kq": TV_LOI, "ly_do": ""}
+		h = theo_email.get(email)
+		t = tt_tv(r.get("tt"))
+		if email in da:
+			ra["ly_do"] = "Email lặp lại trong bảng."
+		elif not h:
+			ra["kq"], ra["ly_do"] = TV_KHONG_THAY, "Không có hồ sơ nhân sự nào mang email này."
+		elif t == "khong":
+			ra.update(ho_so=h["ho_so"], ho_ten=h["ho_ten"], kq=TV_GIU, ly_do="iPOS chưa có kỳ thử việc.")
+		elif t not in ("dat", "dang"):
+			ra.update(ho_so=h["ho_so"], ho_ten=h["ho_ten"], ly_do="Trạng thái thử việc lạ: %s." % (r.get("tt") or ""))
+		elif not ra["kt"]:
+			ra.update(ho_so=h["ho_so"], ho_ten=h["ho_ten"], ly_do="Thiếu ngày kết thúc thử việc.")
+		elif ra["bd"] and ra["kt"] < ra["bd"]:
+			ra.update(ho_so=h["ho_so"], ho_ten=h["ho_ten"], ly_do="Ngày kết thúc trước ngày bắt đầu.")
+		elif t == "dat":
+			ct = ngay_cong(ra["kt"])
+			ra.update(ho_so=h["ho_so"], ho_ten=h["ho_ten"], ngay=ct)
+			if not h.get("nhan_vien"):
+				ra["ly_do"] = "Hồ sơ chưa có hồ sơ Nhân viên."
+			elif h.get("ct") == ct:
+				ra.update(kq=TV_GIU, ly_do="Đã có đúng ngày chính thức.")
+			elif h.get("ct"):
+				ra.update(kq=TV_GIU, ly_do="App đã ghi ngày chính thức khác (%s), không ghi đè." % h["ct"])
+			elif h.get("ngay_vao") and ct < h["ngay_vao"]:
+				ra["ly_do"] = "Ngày chính thức trước ngày vào làm trên app (%s)." % h["ngay_vao"]
+			else:
+				ra["kq"] = TV_SE_CHINH
+		else:
+			ra.update(ho_so=h["ho_so"], ho_ten=h["ho_ten"], ngay=ra["kt"])
+			if h.get("tv_ipos") not in (TV_DANG, TV_CHUA_RO):
+				ra.update(kq=TV_GIU, ly_do="App đã ghi nhận xong thử việc của người này.")
+			elif h.get("het") == ra["kt"]:
+				ra.update(kq=TV_GIU, ly_do="Đã có đúng ngày hết thử việc.")
+			else:
+				ra["kq"] = TV_SE_HET
+		da.add(email)
+		dong.append(ra)
+	dem = {}
+	for d in dong:
+		dem[d["kq"]] = dem.get(d["kq"], 0) + 1
+	return {"dong": dong, "dem": dem}
+
+
 def khop_bo_phan(ten_ipos, bo_phan_erp):
 	"""THUẦN: đoán bộ phận app cho tên bộ phận iPOS (so không dấu, khớp đúng hoặc chứa nhau).
 	bo_phan_erp: danh sách (mã, tên). Nhiều bộ phận cùng khớp thì không đoán (trả "")."""
@@ -501,3 +620,79 @@ def moi_tai_khoan(ma=None):
 	hs_m._luu(doc)
 	hs_m._gui_thu_moi(doc, moi)
 	return {"ok": 1, "moi": 1 if moi else 0}
+
+
+# ------------------------------------------------------------- kỳ thử việc từ iPOS (v793)
+
+def _hien_co_tv(chi_hs=None):
+	"""Hồ sơ nhân sự theo email kèm ngày chính thức trên hồ sơ Nhân viên. chi_hs: ca bench."""
+	from vagabond import ho_so_nhan_su as hs_m
+	loc = {"name": ["in", list(chi_hs) or [""]]} if chi_hs is not None else {}
+	hs = frappe.get_all(hs_m.DT, filters=loc, fields=["name", "ho_ten", "email", "nhan_vien", "tv_ipos", "het_thu_viec",
+		"ngay_bat_dau"], limit_page_length=0)
+	nv = [r.nhan_vien for r in hs if r.nhan_vien]
+	ct = {e.name: e for e in frappe.get_all("Employee", filters={"name": ["in", nv or [""]]},
+		fields=["name", "final_confirmation_date", "date_of_joining"], limit_page_length=0)}
+	ra = {}
+	for r in hs:
+		if not r.email:
+			continue
+		e = ct.get(r.nhan_vien)
+		ra[str(r.email).lower()] = {"ho_so": r.name, "ho_ten": r.ho_ten, "nhan_vien": r.nhan_vien if e else "",
+			"tv_ipos": r.tv_ipos or "", "het": str(r.het_thu_viec or "")[:10],
+			"ngay_vao": str((e.date_of_joining if e else None) or r.ngay_bat_dau or "")[:10],
+			"ct": str((e.final_confirmation_date if e else None) or "")[:10]}
+	return ra
+
+
+def _ke_hoach_tv(tep, chi_hs=None):
+	ban_ghi, loi = doc_bang_tv(_doc_tep(tep))
+	if loi:
+		frappe.throw(loi)
+	return ke_hoach_tv(ban_ghi, _hien_co_tv(chi_hs))
+
+
+@frappe.whitelist(methods=["POST"])
+def chay_thu_tv(tep=None):
+	"""Chạy thử bảng kỳ thử việc: không ghi gì."""
+	_kiem_quyen()
+	return _ke_hoach_tv(tep)
+
+
+@frappe.whitelist(methods=["POST"])
+def nhap_tv(tep=None):
+	"""Ghi kỳ thử việc từ iPOS: người Đạt có ngày chính thức trên hồ sơ Nhân viên, người Đang thử
+	việc có ngày hết thử việc trên hồ sơ nhân sự. Tính lại kế hoạch SAU khoá (bấm hai lần không
+	ghi hai lần, dòng đã có thì thành Giữ nguyên)."""
+	_kiem_quyen()
+	return lam_nhap_tv(tep)
+
+
+def lam_nhap_tv(tep, chi_hs=None):
+	if not frappe.db.sql("select get_lock(%s, 20)", (KHOA,))[0][0]:
+		frappe.throw("Đang có lượt chuyển hồ sơ khác chạy. Đợi một phút rồi bấm lại.")
+	try:
+		kh = _ke_hoach_tv(tep, chi_hs)
+		from vagabond import ho_so_nhan_su as hs_m
+		so = 0
+		for d in kh["dong"]:
+			if d["kq"] not in (TV_SE_CHINH, TV_SE_HET):
+				continue
+			doc = hs_m._doc_khoa(d["ho_so"])
+			if d["kq"] == TV_SE_CHINH:
+				frappe.db.set_value("Employee", doc.nhan_vien, "final_confirmation_date", d["ngay"])
+				if (doc.tv_ipos or TV_CHUA_RO) in (TV_DANG, TV_CHUA_RO):
+					# người đã ghi Đã nghỉ (hay đã Chính thức) giữ nguyên trạng thái, chỉ thêm ngày
+					doc.tv_ipos = TV_CHINH
+					doc.tv_ipos_xong = d["ngay"]
+				doc.het_thu_viec = d["kt"]
+				hs_m._ghi_nk(doc, "Nhập kỳ thử việc từ iPOS", "Chính thức từ %s" % d["ngay"])
+			else:
+				doc.het_thu_viec = d["kt"]
+				hs_m._ghi_nk(doc, "Nhập kỳ thử việc từ iPOS", "Hết thử việc %s" % d["kt"])
+			hs_m._luu(doc)
+			so += 1
+	finally:
+		frappe.db.sql("select release_lock(%s)", (KHOA,))
+	kh["da_ghi"] = so
+	return kh

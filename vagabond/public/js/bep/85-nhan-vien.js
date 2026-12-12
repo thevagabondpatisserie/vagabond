@@ -11,7 +11,14 @@ var NV_NHOM = [
   { k: 'nghi', t: 'Đã nghỉ' }, { k: 'tat_ca', t: 'Tất cả' }
 ];
 var NV_NGAY = [{ k: '', t: 'Mọi lúc' }, { k: '30', t: '30 ngày' }, { k: '90', t: '90 ngày' }, { k: 'nam', t: 'Năm nay' }];
-var nvLocS = { nhom: 'dang', bp: '', ngay: '', tim: '', the: '' };
+/* v793 (anh Việt 12/12/2026, như iPOS HRM): lọc thêm theo địa điểm làm việc, chức vụ, loại
+   nhân viên. Giá trị '' là tất cả; '-' là người chưa ghi ô đó. */
+var NV_THEM = [{ k: 'dd', o: 'chi_nhanh', t: 'Địa điểm làm việc', tat: 'Mọi địa điểm' }, { k: 'cv', o: 'chuc_vu', t: 'Chức vụ', tat: 'Mọi chức vụ' },
+  { k: 'lnv', o: 'loai_nv', t: 'Loại nhân viên', tat: 'Mọi loại' }];
+var nvLocS = { nhom: 'dang', bp: '', ngay: '', tim: '', the: '', dd: '', cv: '', lnv: '' };
+function nvLocMoi() { return { nhom: 'dang', bp: '', ngay: '', tim: '', the: '', dd: '', cv: '', lnv: '' }; }
+/* THUẦN: giá trị lọc của một người ở ô o ('-' khi trống). */
+function nvGt(r, o) { return String((r || {})[o] || '').trim() || '-'; }
 var nvKq = null;
 
 /* THUẦN: ngày YYYY-MM-DD cách hôm nay bao nhiêu ngày (âm là đã qua). */
@@ -23,7 +30,7 @@ function nvCach(ngay, homNay) {
 /* THUẦN: người này có thuộc ô tóm tắt không. sap: thử việc hết trong 7 ngày tới, chưa gửi
    Phòng Nhân sự; qua: quá hạn đánh giá. */
 function nvThe(r, the, homNay) {
-  if (the === 'qua') return r.chu === 'Quá hạn đánh giá';
+  if (the === 'qua') return r.chu === 'Quá hạn đánh giá' || r.chu === 'Quá hạn ghi nhận';
   if (the === 'sap') {
     var c = nvCach(r.het_thu_viec, homNay);
     return r.nhom === 'thu_viec' && c != null && c >= 0 && c <= 7 && ['Đã gửi Phòng Nhân sự', 'Hoàn tất'].indexOf(r.dg_tt || '') < 0;
@@ -35,7 +42,11 @@ function nvThe(r, the, homNay) {
 function nvLoc(rows, loc, homNay, bo) {
   loc = loc || {};
   return (rows || []).filter(function (r) {
-    if (loc.tim && !vgbKhop([r.ho_ten, r.ten_bo_phan], loc.tim)) return false;
+    if (loc.tim && !vgbKhop([r.ho_ten, r.ten_bo_phan, r.chi_nhanh, r.chuc_vu], loc.tim)) return false;
+    for (var i = 0; i < NV_THEM.length; i++) {
+      var x = NV_THEM[i];
+      if (bo !== x.k && loc[x.k] && nvGt(r, x.o) !== loc[x.k]) return false;
+    }
     if (bo !== 'the' && loc.the && !nvThe(r, loc.the, homNay)) return false;
     if (bo !== 'nhom') {
       var n = loc.nhom || 'dang';
@@ -55,13 +66,18 @@ function nvLoc(rows, loc, homNay, bo) {
 /* THUẦN: số trên chip từng hàng (đếm trên danh sách đã qua các hàng khác). */
 function nvDem(rows, loc, homNay) {
   var dsN = nvLoc(rows, loc, homNay, 'nhom'), dsB = nvLoc(rows, loc, homNay, 'bp'), dsD = nvLoc(rows, loc, homNay, 'ngay');
-  var nhom = {}, bp = {}, ngay = {};
+  var nhom = {}, bp = {}, ngay = {}, them = {};
+  NV_THEM.forEach(function (x) {
+    var ds = nvLoc(rows, loc, homNay, x.k), m = { '': ds.length };
+    ds.forEach(function (r) { var g = nvGt(r, x.o); m[g] = (m[g] || 0) + 1; });
+    them[x.k] = m;
+  });
   NV_NHOM.forEach(function (x) { nhom[x.k] = nvLoc(dsN, { nhom: x.k }, homNay).length; });
   dsB.forEach(function (r) { if (r.bo_phan) bp[r.bo_phan] = (bp[r.bo_phan] || 0) + 1; });
   bp[''] = dsB.length;
   NV_NGAY.forEach(function (x) { ngay[x.k] = nvLoc(dsD, { nhom: 'tat_ca', ngay: x.k }, homNay).length; });
   var goc = nvLoc(rows, Object.assign({}, loc, { the: '' }), homNay);
-  return { nhom: nhom, bp: bp, ngay: ngay,
+  return { nhom: nhom, bp: bp, ngay: ngay, them: them,
     sap: goc.filter(function (r) { return nvThe(r, 'sap', homNay); }).length,
     qua: goc.filter(function (r) { return nvThe(r, 'qua', homNay); }).length };
 }
@@ -97,6 +113,18 @@ function nvVe() {
   var hangBp = [chip('data-nvbp=""', 'Mọi bộ phận', dem.bp[''], !loc.bp, '#4338ca')].concat(Object.keys(bpTen).sort(function (a, b) { return String(bpTen[a]).localeCompare(String(bpTen[b]), 'vi'); }).map(function (b) {
     return chip('data-nvbp="' + h(b) + '"', h(bpTen[b]), dem.bp[b] || 0, loc.bp === b, '#4338ca');
   })).join('');
+  /* v793: hàng Địa điểm làm việc, Chức vụ, Loại nhân viên: giá trị lấy từ chính danh sách, chỉ hiện
+     hàng có từ hai giá trị trở lên (hoặc đang lọc). */
+  var hangThem = NV_THEM.map(function (x) {
+    var gt = {};
+    rows.forEach(function (r) { gt[nvGt(r, x.o)] = 1; });
+    var ds = Object.keys(gt).sort(function (a, b) { return a === '-' ? 1 : (b === '-' ? -1 : a.localeCompare(b, 'vi')); });
+    if (ds.length < 2 && !loc[x.k]) return '';
+    var m = dem.them[x.k] || {};
+    return nhanHang(x.t) + hang([chip('data-nvthem="' + x.k + '" data-gt=""', x.tat, m[''], !loc[x.k], '#7c3aed')].concat(ds.map(function (g) {
+      return chip('data-nvthem="' + x.k + '" data-gt="' + h(g) + '"', h(g === '-' ? 'Chưa ghi' : g), m[g] || 0, loc[x.k] === g, '#7c3aed');
+    })).join(''));
+  }).join('');
   var hangNgay = NV_NGAY.map(function (x) { return chip('data-nvngay="' + x.k + '"', x.t, dem.ngay[x.k], (loc.ngay || '') === x.k, '#075985'); }).join('');
   var oThe = function (k, ten, so, mau) {
     return '<button type="button" class="btn gh" data-nvthe="' + k + '" aria-label="' + ten + ' ' + so + '" style="margin:0;min-height:48px;flex:1 1 0;min-width:0;width:auto;padding:8px 12px;' +
@@ -106,9 +134,9 @@ function nvVe() {
   };
   var tom = '<div class="card" style="padding:12px"><div style="display:flex;flex-direction:row;gap:8px">' +
     oThe('sap', 'Sắp hết thử việc', dem.sap, '#92400e') + oThe('qua', 'Quá hạn đánh giá', dem.qua, '#b42318') + '</div></div>';
-  var tim = '<div style="margin:0 12px 8px"><input class="nt" id="nv_tim" type="search" style="height:46px" placeholder="Tìm theo tên, bộ phận" value="' + h(loc.tim || '') + '" aria-label="Tìm nhân viên"></div>';
+  var tim = '<div style="margin:0 12px 8px"><input class="nt" id="nv_tim" type="search" style="height:46px" placeholder="Tìm theo tên, bộ phận, địa điểm" value="' + h(loc.tim || '') + '" aria-label="Tìm nhân viên"></div>';
   var loc3 = '<div class="card" data-nvchip="1" style="padding:12px;display:flex;flex-direction:column;gap:9px">' +
-    nhanHang('Trạng thái') + hang(hangNhom) + nhanHang('Bộ phận') + hang(hangBp) + nhanHang('Ngày vào làm') + hang(hangNgay) + '</div>';
+    nhanHang('Trạng thái') + hang(hangNhom) + nhanHang('Bộ phận') + hang(hangBp) + hangThem + nhanHang('Ngày vào làm') + hang(hangNgay) + '</div>';
   var dong;
   if (!rows.length) {
     dong = '<div class="emp"><div class="e1">👥</div><div style="line-height:1.55">Chưa có nhân viên nào trên app.<br>Người mới hiện ở đây sau khi Phòng Nhân sự duyệt onboard. ' +
@@ -121,9 +149,10 @@ function nvVe() {
       var hsN = r.ho_so && !+r.ho_so_duyet && r.ho_so_nhan && r.ho_so_nhan.length ? r.ho_so_nhan : null;
       return '<div role="button" tabindex="0" data-phim="1" data-nvdong="' + i + '" style="display:flex;flex-direction:row;align-items:center;gap:12px;min-height:64px;padding:12px 0;' +
         (i ? 'border-top:1px solid #f2f4f7;' : '') + 'cursor:pointer">' +
-        '<span aria-hidden="true" style="flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#ccfbf1;color:#115e59;font-weight:700;font-size:15px">' + h(tdChuCai(r.ho_ten)) + '</span>' +
+        (r.anh ? '<img alt="" src="' + h(r.anh) + '" loading="lazy" style="flex:none;width:44px;height:44px;border-radius:50%;object-fit:cover;background:#f2f4f7">'
+          : '<span aria-hidden="true" style="flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#ccfbf1;color:#115e59;font-weight:700;font-size:15px">' + h(tdChuCai(r.ho_ten)) + '</span>') +
         '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828);overflow-wrap:anywhere">' + h(r.ho_ten) + '</div>' +
-        '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:2px">' + h([r.ten_bo_phan, r.ngay_vao ? 'vào ' + obDmy(r.ngay_vao) : ''].filter(Boolean).join(' · ')) + '</div>' +
+        '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:2px">' + h([r.ten_bo_phan, r.chi_nhanh, r.ngay_vao ? 'vào ' + obDmy(r.ngay_vao) : ''].filter(Boolean).join(' · ')) + '</div>' +
         (r.phu ? '<div style="font-size:13px;margin-top:2px;color:' + (r.mau === 'r' ? '#b42318' : 'var(--ui-text-2,#475467)') + '">' + h(r.phu) + '</div>' : '') +
         '<div style="margin-top:6px;display:flex;flex-direction:row;flex-wrap:wrap;gap:6px">' + dgChip(r.chu, r.mau) + (hsN ? dgChip('Hồ sơ ' + String(hsN[0]).toLowerCase(), hsN[1] === 'r' ? 'r' : 'y') : '') +
           (r.ho_so && +r.chua_tk ? dgChip('Chưa có tài khoản', 'y') : '') + '</div></div>' +
@@ -132,7 +161,9 @@ function nvVe() {
   }
   /* v703: nút chuyển hồ sơ nhân viên đang làm từ iPOS HRM (Phòng Nhân sự và giám đốc). */
   var chuyen = +kq.chuyen_ho_so ? '<div style="margin:0 12px 8px"><button type="button" class="btn gh" data-nvchuyen="1" style="margin:0;min-height:48px">' +
-    '📥 Chuyển hồ sơ từ iPOS HRM</button></div>' : '';
+    '📥 Chuyển hồ sơ từ iPOS HRM</button>' +
+    /* v793: ngày chính thức, kỳ thử việc từ iPOS (cùng quyền với chuyển hồ sơ). */
+    '<button type="button" class="btn gh" data-nvtvi="1" style="margin:8px 0 0;min-height:48px">Nhập ngày chính thức từ iPOS</button></div>' : '';
   var html = '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:0 16px 8px">' + money(ds.length) + ' người khớp bộ lọc. Không hiện lương, giấy tờ.</div>' +
     chuyen + tim + tom + loc3 + nsNutXuat('data-nvxuat="1"', 'Xuất Excel') + dong + '<div style="height:20px"></div>';
   var k = frame('Nhân viên', html);
@@ -151,6 +182,7 @@ function nvVe() {
     if ((t = e.target.closest('[data-nvnhom]'))) { nvLocS.nhom = t.getAttribute('data-nvnhom'); nvVe(); return; }
     if ((t = e.target.closest('[data-nvbp]'))) { nvLocS.bp = t.getAttribute('data-nvbp'); nvVe(); return; }
     if ((t = e.target.closest('[data-nvngay]'))) { nvLocS.ngay = t.getAttribute('data-nvngay'); nvVe(); return; }
+    if ((t = e.target.closest('[data-nvthem]'))) { nvLocS[t.getAttribute('data-nvthem')] = t.getAttribute('data-gt'); nvVe(); return; }
     if ((t = e.target.closest('[data-nvthe]'))) {
       var th = t.getAttribute('data-nvthe');
       nvLocS.the = nvLocS.the === th ? '' : th;
@@ -158,7 +190,8 @@ function nvVe() {
       nvVe(); return;
     }
     if (e.target.closest('[data-nvchuyen]')) { go(scrChuyenHs); return; }
-    if (e.target.closest('[data-nvbo]')) { nvLocS = { nhom: 'dang', bp: '', ngay: '', tim: '', the: '' }; nvVe(); return; }
+    if (e.target.closest('[data-nvtvi]')) { go(scrTvIpos); return; }
+    if (e.target.closest('[data-nvbo]')) { nvLocS = nvLocMoi(); nvVe(); return; }
     if ((t = e.target.closest('[data-nvdong]'))) nvMo(ds[+t.getAttribute('data-nvdong')]);
   };
 }

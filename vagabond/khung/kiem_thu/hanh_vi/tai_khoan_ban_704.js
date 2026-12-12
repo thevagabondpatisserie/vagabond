@@ -29,6 +29,8 @@ function ve(uiB) {
   var frame = function (td, html, op) { man.innerHTML = html + ((op && op.footer) || ''); return man; };
   var h = function (x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
   new Function('document', 'frame', 'h', 'S', 'shortDep', 'APPNAME', 'confirmSheet', 'busy',
+    /* v793: thẻ Ảnh đại diện đầu màn gọi acAnhVe, acTaiAnh (đọc ảnh qua api). */
+    'var api = function () { return Promise.resolve({ anh: "" }); };\n' + ['acAnhVe', 'acDatAnh', 'acTaiAnh'].map(function (t) { return cat(s06, t); }).join('\n') +
     dongVer + cat(s06, 'scrAccount') + '; return scrAccount();')(tai, frame, h,
     { roles: ['Stock User'], me: { full_name: 'Tài khoản thử', bo_phan: '' }, user: 'thu@vagabond.test' },
     function (x) { return x; }, 'The Vagabond Pâtisserie', function () { return false; }, function () { });

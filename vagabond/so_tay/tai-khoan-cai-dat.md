@@ -73,6 +73,23 @@ App chưa có nút đổi mật khẩu trong màn Tài khoản, nên dùng trang
 **Lưu ý**
 - Đổi xong, các máy khác đang đăng nhập tài khoản này bị đăng xuất, máy đang dùng vẫn giữ.
 
+## Đổi ảnh đại diện
+Từ khoá: ảnh đại diện, avatar, đổi avatar, ảnh hồ sơ, ảnh của tôi, đổi ảnh
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Tài khoản của tôi (/tai-khoan-cua-toi) | [[Đổi ảnh]] |
+
+**Các bước**
+1. Trang chủ, bấm ô [[Cài đặt]], rồi [[Tài khoản]].
+2. Bấm [[Đổi ảnh]] ở thẻ Ảnh đại diện, chụp hoặc chọn ảnh rõ mặt.
+3. Máy tự cắt vuông giữa ảnh, nén nhỏ và thay ảnh ngay.
+
+**Lưu ý**
+- Mỗi người chỉ đổi được ảnh của chính mình.
+- Ảnh hiện ở danh sách Nhân viên cho quản lý và trên hồ sơ Nhân viên. Đồng nghiệp có quyền xem danh sách nhìn thấy ảnh này, nên chọn ảnh lịch sự.
+- Ảnh cũ do app tạo được xoá khi đổi ảnh mới. Nhận ảnh JPG, PNG, WEBP.
+
 ## Đăng xuất khỏi app
 Từ khoá: đăng xuất, thoát, logout, sign out, thoát tài khoản, đổi tài khoản khác, xem tài khoản của tôi
 

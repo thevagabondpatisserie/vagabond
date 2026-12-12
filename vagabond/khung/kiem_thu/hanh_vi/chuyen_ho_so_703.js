@@ -32,7 +32,7 @@ function layHam(src, ten) {
 var HAM = ['h', 'money', 'vgbChuan', 'vgbKhop', 'sheet', 'confirmSheet', 'promptSheet'].map(function (t) { return layHam(NEN, t); })
   .concat([layHam(POS, 'posChipNut'), layHam(KM, 'kmHangChip'), layHam(KHO, 'errMsg')]).join('\n');
 
-var TRA = null, MOI = null, NVKQ = null;
+var TRA = null, MOI = null, NVKQ = null, THUTV = null;
 
 function dungMoi(vai) {
   var tai = dg.taiLieuGia();
@@ -59,6 +59,8 @@ function dungMoi(vai) {
       goi.push({ duong: duong, ts: ts });
       if (duong === 'vagabond.thu_viec.nhan_vien') return Promise.resolve(JSON.parse(JSON.stringify(NVKQ)));
       if (duong === 'vagabond.chuyen_ho_so.chay_thu') return Promise.resolve(JSON.parse(JSON.stringify(THU)));
+      if (duong === 'vagabond.chuyen_ho_so.chay_thu_tv') return Promise.resolve(JSON.parse(JSON.stringify(THUTV)));
+      if (duong === 'vagabond.chuyen_ho_so.nhap_tv') return Promise.resolve(Object.assign(JSON.parse(JSON.stringify(THUTV)), { da_ghi: 2 }));
       if (duong === 'vagabond.chuyen_ho_so.chuyen_that') return Promise.resolve({ so: ts && JSON.parse(ts.chon).length, tao: JSON.parse(ts.chon).map(function (m, i) { return { ho_so: 'HS-' + m, co_tai_khoan: i ? 0 : 1 }; }) });
       return Promise.resolve({ ok: 1 });
     }
@@ -220,6 +222,131 @@ function thuMau() {
     ds = sheet(m).querySelectorAll('.shi'); ct = null; for (var j = 0; j < ds.length; j++) if (chu(ds[j]).indexOf('Ghi nhận đã nghỉ việc') >= 0) ct = ds[j];
     bam(ct); await tick(); await tick(); await tick();
     bang('huỷ hỏi lại thì không gọi', m.goi.filter(function (x) { return x.duong === 'vagabond.thu_viec.ghi_nhan_tv'; }).length, 0);
+  });
+
+  /* ---------- v793: lọc địa điểm, chức vụ, loại nhân viên; ảnh đại diện; nhập ngày chính thức từ iPOS ---------- */
+  function nvDong(k, them) {
+    return Object.assign({ k: k, ho_ten: 'Nhân Viên ' + k, bo_phan: 'PV-GIA', ten_bo_phan: 'Phục vụ', ngay_vao: '2025-06-01', het_thu_viec: '', nhom: 'chinh_thuc',
+      chu: 'Chính thức', mau: 'g', phu: '', ho_so: k, ho_so_nhan: ['Đã duyệt', 'g'], ho_so_duyet: 0, xem_ho_so: 1, onboard: '', danh_gia: '', dg_tt: '',
+      nhan_vien: 'E-' + k, nguon: 'iPOS HRM', chi_nhanh: 'Điểm Mẫu A', chuc_vu: 'Nhân viên', loai_nv: 'Toàn thời gian', anh: '', chua_tk: 0 }, them || {});
+  }
+  function chipThem(m, k, gt) {
+    var ds = m.khung.querySelectorAll('[data-nvthem]');
+    for (var i = 0; i < ds.length; i++) if (ds[i].getAttribute('data-nvthem') === k && ds[i].getAttribute('data-gt') === gt) return ds[i];
+    return null;
+  }
+  await ca('v793 ô Nhân viên: lọc Địa điểm làm việc, Chức vụ, Loại nhân viên có đếm; bấm chip lọc đúng người; chip Mọi về tất cả; ảnh đại diện thay chữ cái', async function () {
+    NVKQ = { dong: [nvDong('N1', { anh: '/files/anh-dai-dien-gia.jpg' }), nvDong('N2', { chi_nhanh: 'Điểm Mẫu B', loai_nv: 'Bán thời gian' }),
+      nvDong('N3', { chi_nhanh: 'Điểm Mẫu B', chuc_vu: 'Quản lý' }), nvDong('N4', { chi_nhanh: '' })], hom_nay: HN, quyen_danh_gia: 1, chuyen_ho_so: 1 };
+    var m = dungMoi(['VGB - Phòng Nhân sự']);
+    await m.g.scrNv(); await tick();
+    var c = chu(m.khung);
+    dung('hàng Địa điểm làm việc', c.indexOf('Địa điểm làm việc') >= 0 && c.indexOf('Mọi địa điểm 4') >= 0);
+    dung('đếm theo địa điểm', c.indexOf('Điểm Mẫu B 2') >= 0 && c.indexOf('Điểm Mẫu A 1') >= 0 && c.indexOf('Chưa ghi 1') >= 0);
+    dung('hàng Chức vụ, Loại nhân viên', c.indexOf('Quản lý 1') >= 0 && c.indexOf('Bán thời gian 1') >= 0);
+    var anh = m.khung.querySelectorAll('img');
+    bang('một dòng có ảnh đại diện', anh.length, 1);
+    bang('đúng tệp ảnh', anh[0].getAttribute('src'), '/files/anh-dai-dien-gia.jpg');
+    bam(chipThem(m, 'dd', 'Điểm Mẫu B')); await tick();
+    bang('lọc đúng địa điểm', m.khung.querySelectorAll('[data-nvdong]').length, 2);
+    dung('dòng phụ có địa điểm', chu(m.khung).indexOf('Điểm Mẫu B') >= 0);
+    bam(chipThem(m, 'cv', 'Quản lý')); await tick();
+    bang('lọc chồng chức vụ', m.khung.querySelectorAll('[data-nvdong]').length, 1);
+    bam(chipThem(m, 'cv', '')); await tick();
+    bam(chipThem(m, 'dd', '')); await tick();
+    bang('chip Mọi ... về tất cả', m.khung.querySelectorAll('[data-nvdong]').length, 4);
+    bam(chipThem(m, 'dd', '-')); await tick();
+    bang('Chưa ghi lọc người trống địa điểm', m.khung.querySelectorAll('[data-nvdong]').length, 1);
+  });
+
+  await ca('v793 ô Nhân viên: người Thử việc iPOS quá ngày hết thử việc đếm vào thẻ cần xử; nút Nhập ngày chính thức mở đúng màn', async function () {
+    NVKQ = { dong: [nvDong('Q1', { nhom: 'thu_viec', chu: 'Quá hạn ghi nhận', mau: 'r', het_thu_viec: '2026-11-01', tv_ipos: 'Đang thử việc' }),
+      nvDong('Q2', { nhom: 'thu_viec', chu: 'Thử việc iPOS', mau: 'y', het_thu_viec: '2027-01-01', tv_ipos: 'Đang thử việc' })], hom_nay: HN, quyen_danh_gia: 1, chuyen_ho_so: 1 };
+    var m = dungMoi(['VGB - Phòng Nhân sự']);
+    var moTv = 0; m.g.scrTvIpos = function () { moTv++; };
+    await m.g.scrNv(); await tick();
+    dung('chip Quá hạn ghi nhận', chu(m.khung).indexOf('Quá hạn ghi nhận') >= 0);
+    bang('thẻ cần xử đếm', m.g.nvDem(NVKQ.dong, m.g.nvLocMoi(), HN).qua, 1);
+    bam(q(m, '[data-nvtvi]')); await tick();
+    bang('mở màn nhập ngày chính thức', moTv, 1);
+  });
+
+  function tvDong(e, kq, them) {
+    return Object.assign({ so_dong: 2, email: e + '@example.com', ho_ten: 'Nhân Viên ' + e, bd: '2026-01-01', kt: '2026-02-28', ngay: '', ho_so: 'HS-' + e, kq: kq, ly_do: '' }, them || {});
+  }
+  await ca('v793 màn Ngày chính thức từ iPOS: chạy thử có chip đếm từng kết quả, chip trên từng dòng; Ghi thật hỏi lại, gọi đúng hàm một lần; xong báo số người', async function () {
+    THUTV = { dong: [tvDong('t1', 'chinh_thuc', { ngay: '2026-03-01' }), tvDong('t2', 'thu_viec', { ngay: '2026-02-28' }), tvDong('t3', 'giu', { ly_do: 'Đã có đúng ngày chính thức.' }),
+      tvDong('t4', 'khong_thay', { ho_so: '', ly_do: 'Không có hồ sơ nhân sự nào mang email này.' }), tvDong('t5', 'loi', { ly_do: 'Thiếu ngày kết thúc thử việc.' })],
+      dem: { chinh_thuc: 1, thu_viec: 1, giu: 1, khong_thay: 1, loi: 1 } };
+    var m = dungMoi(['Accounts Manager']);
+    m.g.tviS = m.g.tviKhoi(); m.g.tviS.tep = 'data:x;base64,AAAA'; m.g.tviS.tenTep = 'ky-thu-viec.xlsx';
+    await m.g.tviChayThu(); await tick();
+    var c = chu(m.khung);
+    dung('chip có đếm', c.indexOf('Tất cả 5') >= 0 && c.indexOf('Ghi chính thức 1') >= 0 && c.indexOf('Cần sửa 1') >= 0 && c.indexOf('Không thấy 1') >= 0);
+    dung('ngày chính thức dd/mm/yyyy', c.indexOf('Chính thức từ 01/03/2026') >= 0 && c.indexOf('Hết thử việc 28/02/2026') >= 0);
+    dung('lý do cần sửa', c.indexOf('Thiếu ngày kết thúc thử việc.') >= 0);
+    dung('không hiện mã hồ sơ', c.indexOf('HS-t1') < 0);
+    bang('chip trên từng dòng', m.khung.querySelectorAll('[data-obchip]').length, 5);
+    var nut = m.chan.querySelectorAll('[data-tvithat]')[0];
+    dung('nút ghi 2 người', !!nut && chu(nut).indexOf('Ghi thật 2 người') >= 0 && nut.getAttribute('disabled') == null);
+    bam(q(m, '[data-tvikq="loi"]')); await tick();
+    bang('lọc Cần sửa', m.khung.querySelectorAll('[data-obchip]').length, 1);
+    go(m, q(m, '#tvi_tim'), 'zzz'); await tick();
+    dung('rỗng khi lọc không khớp', chu(m.khung).indexOf('Không có dòng nào khớp bộ lọc.') >= 0);
+    m.g._dongY = false;
+    bam(m.chan.querySelectorAll('[data-tvithat]')[0]); await tick(); await tick();
+    bang('huỷ hỏi lại thì không gọi', m.goi.filter(function (x) { return x.duong === 'vagabond.chuyen_ho_so.nhap_tv'; }).length, 0);
+    m.g._dongY = true;
+    bam(m.chan.querySelectorAll('[data-tvithat]')[0]); await tick(); await tick();
+    bang('hỏi lại có số người', m.g._hoi, 'Ghi ngày cho 2 người?');
+    var g = m.goi.filter(function (x) { return x.duong === 'vagabond.chuyen_ho_so.nhap_tv'; });
+    bang('một lần gọi với tệp', g.map(function (x) { return x.ts.tep; }), ['data:x;base64,AAAA']);
+    dung('báo xong', chu(m.khung).indexOf('Đã ghi 2 người') >= 0);
+    bang('bỏ tệp khỏi bộ nhớ', m.g.tviS.tep, '');
+  });
+
+  await ca('v793 màn Ngày chính thức: không có gì để ghi thì nút khoá; máy chủ báo lỗi tệp thì hiện câu lỗi, không có nút', async function () {
+    THUTV = { dong: [tvDong('g1', 'giu')], dem: { giu: 1 } };
+    var m = dungMoi(['Accounts Manager']);
+    m.g.tviS = m.g.tviKhoi(); m.g.tviS.tep = 'data:x;base64,AAAA';
+    await m.g.tviChayThu(); await tick();
+    var nut = m.chan.querySelectorAll('[data-tvithat]')[0];
+    dung('nút khoá', !!nut && nut.getAttribute('disabled') != null && chu(nut).indexOf('Không có gì cần ghi') >= 0);
+    bam(nut); await tick(); await tick();
+    bang('bấm nút khoá cũng không ghi', m.goi.filter(function (x) { return x.duong === 'vagabond.chuyen_ho_so.nhap_tv'; }).length, 0);
+    m.g.api = function () { return Promise.reject(new Error('Tệp không phải bảng kỳ thử việc (thiếu cột Email).')); };
+    await m.g.tviChayThu(); await tick();
+    dung('câu lỗi', chu(m.khung).indexOf('Tệp không phải bảng kỳ thử việc') >= 0);
+    bang('không có nút ghi', m.chan.querySelectorAll('[data-tvithat]').length, 0);
+  });
+
+  await ca('v793 màn Tài khoản: chưa có ảnh hiện chữ cái đầu; đổi ảnh nén rồi gửi đúng hàm kèm mã chống giả mạo; xong thay ảnh ngay; tệp không phải ảnh thì không gửi', async function () {
+    var NK = doc('06-nhap-kho-kiem-ke.js');
+    var m = dungMoi([]);
+    vm.runInNewContext(['acAnhVe', 'acDatAnh', 'acDoiAnh'].map(function (t) { return layHam(NK, t); }).join('\n'), m.g, { filename: '06-nhap-kho-kiem-ke.js' });
+    m.g.S.me = { full_name: 'Nhân Viên Mẫu' };
+    bang('chưa có ảnh: chữ cái đầu của tên', /<div id="acAnh"[^>]*>M<\/div>/.test(m.g.acAnhVe('')), true);
+    dung('có ảnh: thẻ img', m.g.acAnhVe('/files/a.jpg').indexOf('<img id="acAnh" src="/files/a.jpg"') === 0);
+    m.khung.innerHTML = '<div id="acAnhThe"><span id="acAnhO">' + m.g.acAnhVe('') + '</span></div>';
+    var gui = [];
+    m.g.hsNenAnh = function (f, canh, kb) { gui.push(['nen', canh, kb]); return Promise.resolve('BLOB'); };
+    m.g.csrfTok = function () { return 'tk'; };
+    m.g.File = function (ds, ten, o) { this.ten = ten; this.type = o.type; };
+    m.g.FormData = function () { this.ds = []; this.append = function (k, v) { this.ds.push([k, v.ten || v]); }; };
+    m.g.fetch = function (url, o) {
+      gui.push(['gui', url, o.method, o.headers['X-Frappe-CSRF-Token'], o.body.ds]);
+      return Promise.resolve({ ok: true, json: function () { return Promise.resolve({ message: { anh: '/files/anh-dai-dien-moi.jpg' } }); } });
+    };
+    m.g.document.getElementById = function (id) { return m.khung.querySelectorAll('#' + id)[0] || null; };
+    await m.g.acDoiAnh({ type: 'application/pdf', name: 'a.pdf' });
+    bang('tệp không phải ảnh không gửi', gui.length, 0);
+    await m.g.acDoiAnh({ type: 'image/png', name: 'a.png' }); await tick();
+    bang('nén trước khi gửi', gui[0], ['nen', 800, 300]);
+    bang('gửi đúng hàm', gui[1].slice(0, 4), ['gui', '/api/method/vagabond.anh_dai_dien.doi_anh', 'POST', 'tk']);
+    bang('gửi tệp anh.jpg', gui[1][4], [['file', 'anh.jpg']]);
+    bang('ghi vào S.me', m.g.S.me.user_image, '/files/anh-dai-dien-moi.jpg');
+    bang('báo đã đổi', m.toast.slice(1), ['Đã đổi ảnh đại diện.']);
+    dung('ảnh trên màn đổi ngay', chu(m.khung) === '' && m.khung.querySelectorAll('img').length === 1 && m.khung.querySelectorAll('img')[0].getAttribute('src') === '/files/anh-dai-dien-moi.jpg');
   });
 
   console.log('\n  v703 Chuyển hồ sơ: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');

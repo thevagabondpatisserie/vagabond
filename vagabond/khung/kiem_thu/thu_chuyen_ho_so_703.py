@@ -132,6 +132,7 @@ def _thu_viec():
 	dung("kết quả lạ", k("Đang thử việc", "dat", "2026-11-30", "", hn) != "")
 	nguon = (GOC / "vagabond" / "chuyen_ho_so.py").read_text()
 	t = nguon[nguon.index("def _tao_mot("):]
+	t = t[:t.index("\ndef ", 5)]  # v793: chỉ thân _tao_mot (nhập kỳ thử việc đặt ngày chính thức ở hàm riêng)
 	dung("hồ sơ lưu trạng thái thử việc", '"tv_ipos": tinh_trang_tv(' in t)
 	dung("không tạo phiếu đánh giá, không đặt ngày chính thức", "Vagabond Danh Gia" not in t and "final_confirmation_date" not in t)
 	nv = (GOC / "vagabond" / "thu_viec.py").read_text()
@@ -167,7 +168,7 @@ def _cua():
 	cay = ast.parse(src)
 	ham = {f.name: f for f in cay.body if isinstance(f, ast.FunctionDef)}
 	wl = [f for f in ham.values() if any("whitelist" in ast.unparse(d) for d in f.decorator_list)]
-	la("ba cửa", sorted(f.name for f in wl), ["chay_thu", "chuyen_that", "moi_tai_khoan"])
+	la("năm cửa (v793 thêm hai cửa kỳ thử việc)", sorted(f.name for f in wl), ["chay_thu", "chay_thu_tv", "chuyen_that", "moi_tai_khoan", "nhap_tv"])
 	for f in wl:
 		dau = ast.unparse(f.body[1] if isinstance(f.body[0], ast.Expr) else f.body[0])
 		dung("%s kiểm quyền đầu tiên" % f.name, "_kiem_quyen()" in dau)
@@ -175,6 +176,9 @@ def _cua():
 	lam = ast.unparse(ham["lam_chuyen"])
 	dung("khoá trước khi đọc kế hoạch", lam.index("get_lock") < lam.index("_ke_hoach("))
 	dung("nhả khoá trong finally", "release_lock" in lam and "finally" in lam)
+	lam_tv = ast.unparse(ham["lam_nhap_tv"])
+	dung("v793 nhập kỳ thử việc khoá trước khi đọc kế hoạch", lam_tv.index("get_lock") < lam_tv.index("_ke_hoach_tv("))
+	dung("v793 nhả khoá trong finally", "release_lock" in lam_tv and "finally" in lam_tv)
 	dung("không lưu tệp lên site", "File" not in src.split("phần chạm Frappe")[1].split("def _bo_phan_erp")[0])
 	cua = (GOC / "vagabond" / "khung" / "kiem_thu" / "thu_cua_ngo.py").read_text(encoding="utf-8")
 	dung("đăng ký cửa ngõ", '"chuyen_ho_so.py"' in cua)
@@ -197,4 +201,4 @@ def _doctype():
 def _app():
 	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/chuyen_ho_so_703.js"], cwd=GOC, capture_output=True, text=True, timeout=120)
 	la("node xanh", (r.returncode, r.stderr[-400:]), (0, ""))
-	dung("đủ 6 ca", "6 ca dat, 0 ca hong" in r.stdout)
+	dung("đủ 11 ca (v793 thêm 5)", "11 ca dat, 0 ca hong" in r.stdout)
