@@ -2011,7 +2011,8 @@ Ngày giao do Sales chốt. Ngày làm do Bếp xếp. Chưa ai xếp thì Bếp
 
 **Lưu ý**
 - Số sỉ trừ vào Bán được từ ngày làm tới lúc giao (bánh còn trong tủ qua đêm). Giao xong thì chuyển sang cột Kênh khác của ngày giao, không trừ hai lần.
-- Ngày giao: đơn làm hôm trước hiện ở mục Giao ngày này, đã làm hôm trước.
+- Ngày giao: đơn có ngày làm trước đó hiện ở mục Giao ngày này, ngày làm trước đó. Kiểm tra bánh trước khi giao.
+- Khách trả tiền sau ngày làm dự kiến: Kiểm bánh hôm nay hiện đơn ở mục Ngày làm dự kiến đã qua, chưa cộng vào số phải làm. Kiểm tra tủ, chưa có bánh thì bấm [[Đổi ngày làm]] chọn hôm nay. Chưa đủ tiền thì chờ tiền về. Quá ngày giao thì Sales hẹn lại với khách.
 - Ngày làm chọn từ hôm nay tới ngày giao, sớm nhất 7 ngày trước ngày giao.
 - Sales dời sang ngày giao khác thì ngày làm về trước ngày giao mới 1 ngày. Lưu lại đúng ngày cũ, hay khách đồng ý ngày Sales đề xuất, thì giữ ngày Bếp đã xếp.
 - Màn Đơn sỉ web (thẻ Lịch giao) có dòng Bếp làm để Sales xem.

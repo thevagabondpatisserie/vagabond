@@ -99,7 +99,7 @@ def _nhom():
 	la("đã chốt: A, B, C (C chờ tiền)", [(r["ma"], r["tinh"]) for r in k["da_chot"]], [("A", 1), ("B", 1), ("C", 0)])
 	la("tổng chỉ đơn đủ điều kiện", [(x["ma"], x["sl"]) for x in k["tong"]], [("CRO", 60.0), ("PAC", 10.0)])
 	la("ngày khác chỉ G", [r["ma"] for r in bs.nhom_bep(ds, THU_SAU)["da_chot"]], ["G"])
-	la("ngày rỗng", bs.nhom_bep([], THU_HAI), {"cho_xep": [], "da_chot": [], "tong": [], "giao_hom_nay": []})
+	la("ngày rỗng", bs.nhom_bep([], THU_HAI), {"cho_xep": [], "da_chot": [], "tong": [], "giao_hom_nay": [], "qua_lam": []})
 
 
 @ca("v770 nghiệm thu #704: khách muốn thứ Sáu, Bếp làm thứ Hai; trước khi khách đồng ý không cộng; đồng ý xong đúng một dòng ở thứ Hai, thứ Sáu trống")
@@ -288,7 +288,7 @@ def _bep_khong_tien():
 		"dong": [{"ma": "CRO", "ten": "Croissant", "sl": 30, "gia": 30000, "tien": 900000, "anh": ""}]}
 	x = bs._an_cho_bep(t)
 	la("khoá", sorted(x), sorted(["name", "ma", "khach", "trang_thai", "nhan", "lich", "lich_nhan", "ngay_muon", "ngay_xn",
-		"ngay_hen", "ngay_lam", "lam_da_xep", "ghi_chu", "dong"]))
+		"ngay_hen", "ngay_lam", "lam_da_xep", "ghi_chu", "dong", "vao_bep"]))
 	la("dòng không giá", sorted(x["dong"][0]), ["anh", "ma", "sl", "ten"])
 	dung("không lọt số tiền", "900000" not in json.dumps(x) and "0900000000" not in json.dumps(x))
 
