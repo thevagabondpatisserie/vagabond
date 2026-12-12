@@ -168,8 +168,8 @@ def _cua():
 	cay = ast.parse(src)
 	ham = {f.name: f for f in cay.body if isinstance(f, ast.FunctionDef)}
 	wl = [f for f in ham.values() if any("whitelist" in ast.unparse(d) for d in f.decorator_list)]
-	la("bảy cửa (v793 thêm hai cửa kỳ thử việc, hai cửa duyệt theo iPOS)", sorted(f.name for f in wl),
-		["chay_thu", "chay_thu_duyet", "chay_thu_tv", "chuyen_that", "duyet_ipos", "moi_tai_khoan", "nhap_tv"])
+	la("mười cửa (v793 thêm hai cửa kỳ thử việc, hai cửa duyệt theo iPOS; v794 ba cửa phép đã dùng)", sorted(f.name for f in wl),
+		["chay_thu", "chay_thu_duyet", "chay_thu_phep", "chay_thu_tv", "chuyen_that", "duyet_ipos", "loai_phep", "moi_tai_khoan", "nhap_phep", "nhap_tv"])
 	for f in wl:
 		dau = ast.unparse(f.body[1] if isinstance(f.body[0], ast.Expr) else f.body[0])
 		kiem = "_kiem_duyet()" if f.name in ("chay_thu_duyet", "duyet_ipos") else "_kiem_quyen()"

@@ -1,0 +1,181 @@
+{
+ "actions": [],
+ "autoname": "BDNS-.YY.-.MM.-.####",
+ "creation": "2026-12-12 15:00:00.000000",
+ "description": "Phiếu biến động nhân sự: báo nghỉ việc, đổi lương, phụ cấp, chức vụ, loại nhân viên, bộ phận, địa điểm (bien_dong_ns.py). Có lương nên chỉ quản trị hệ thống đọc trên Desk.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "loai",
+  "trang_thai",
+  "ho_so",
+  "nhan_vien",
+  "ho_ten",
+  "bo_phan",
+  "ten_bo_phan",
+  "chi_nhanh",
+  "ngay_hieu_luc",
+  "ngay_bao",
+  "ly_do",
+  "cu",
+  "moi",
+  "nguoi_de_xuat",
+  "luc_de_xuat",
+  "nguoi_duyet",
+  "luc_duyet",
+  "ly_do_tu_choi",
+  "ap_luc",
+  "ap_ghi",
+  "ban_luu",
+  "nhat_ky"
+ ],
+ "fields": [
+  {
+   "fieldname": "loai",
+   "fieldtype": "Select",
+   "label": "Loại",
+   "options": "Nghỉ việc\nThay đổi",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "options": "Chờ duyệt\nĐã duyệt\nĐã áp dụng\nTừ chối\nĐã huỷ",
+   "default": "Chờ duyệt",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ho_so",
+   "fieldtype": "Link",
+   "label": "Hồ sơ nhân sự",
+   "options": "Vagabond Ho So Nhan Su",
+   "reqd": 1
+  },
+  {
+   "fieldname": "nhan_vien",
+   "fieldtype": "Link",
+   "label": "Nhân viên",
+   "options": "Employee"
+  },
+  {
+   "fieldname": "ho_ten",
+   "fieldtype": "Data",
+   "label": "Họ tên",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "bo_phan",
+   "fieldtype": "Link",
+   "label": "Bộ phận",
+   "options": "Department"
+  },
+  {
+   "fieldname": "ten_bo_phan",
+   "fieldtype": "Data",
+   "label": "Tên bộ phận"
+  },
+  {
+   "fieldname": "chi_nhanh",
+   "fieldtype": "Data",
+   "label": "Địa điểm"
+  },
+  {
+   "fieldname": "ngay_hieu_luc",
+   "fieldtype": "Date",
+   "label": "Ngày hiệu lực",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "Nghỉ việc: ngày làm việc cuối cùng. Thay đổi: ngày bắt đầu áp dụng."
+  },
+  {
+   "fieldname": "ngay_bao",
+   "fieldtype": "Date",
+   "label": "Ngày nhân viên báo nghỉ"
+  },
+  {
+   "fieldname": "ly_do",
+   "fieldtype": "Small Text",
+   "label": "Lý do"
+  },
+  {
+   "fieldname": "cu",
+   "fieldtype": "Long Text",
+   "label": "Giá trị cũ (JSON)"
+  },
+  {
+   "fieldname": "moi",
+   "fieldtype": "Long Text",
+   "label": "Giá trị mới (JSON)"
+  },
+  {
+   "fieldname": "nguoi_de_xuat",
+   "fieldtype": "Link",
+   "label": "Người đề xuất",
+   "options": "User"
+  },
+  {
+   "fieldname": "luc_de_xuat",
+   "fieldtype": "Datetime",
+   "label": "Lúc đề xuất"
+  },
+  {
+   "fieldname": "nguoi_duyet",
+   "fieldtype": "Link",
+   "label": "Người duyệt",
+   "options": "User"
+  },
+  {
+   "fieldname": "luc_duyet",
+   "fieldtype": "Datetime",
+   "label": "Lúc duyệt"
+  },
+  {
+   "fieldname": "ly_do_tu_choi",
+   "fieldtype": "Small Text",
+   "label": "Lý do từ chối"
+  },
+  {
+   "fieldname": "ap_luc",
+   "fieldtype": "Datetime",
+   "label": "Áp dụng lúc"
+  },
+  {
+   "fieldname": "ap_ghi",
+   "fieldtype": "Small Text",
+   "label": "Ghi chú khi áp dụng"
+  },
+  {
+   "fieldname": "ban_luu",
+   "fieldtype": "Int",
+   "label": "Bản lưu"
+  },
+  {
+   "fieldname": "nhat_ky",
+   "fieldtype": "Long Text",
+   "label": "Nhật ký"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-12 15:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Bien Dong NS",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1
+  }
+ ],
+ "search_fields": "ho_ten",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "ho_ten",
+ "track_changes": 0
+}

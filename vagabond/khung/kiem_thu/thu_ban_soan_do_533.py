@@ -93,6 +93,8 @@ SAU_48_DUOC_BOC = {"gvtManPhieu": "53-gia-von-tam.js",
 	"scrDxmPhieu": "96-de-xuat-mon.js"}
 # Man ten giong man lap phieu nhung CO Y khong boc, kem ly do.
 MIEN = {
+	# v794: phiếu biến động nhân sự nằm ở phần 94 (sau phần 48), vài ô ngắn; quay lại cùng người cùng loại thì giữ ô đã gõ trong phiên (bdTay).
+	"scrBdTao": "phiếu biến động vài ô ngắn, giữ ô đã gõ trong phiên khi mở lại cùng người",
 	# v662: bài đăng mạng xã hội tạo bản nháp trên máy chủ ngay khi mở, tự lưu sau mỗi lần gõ (bai_dang.luu).
 	"scrBaiDangSoan": "bài đăng tự lưu lên máy chủ sau mỗi lần gõ, có đếm lần lưu",
 	"scrKkNew": "kiểm kê đã tự lưu lên máy chủ mỗi 3 giây",

@@ -484,6 +484,8 @@ async function tcDungHtml(can) {
       /* v712 (anh Việt 03/12): báo cáo tổng quan cho Kế toán và giám đốc. */
       (coQuyenCaiDatNs() ? card('📈', 'Báo cáo nhân sự', 'Quân số, người mới, nghỉ việc, giờ công, đi muộn, phép, thử việc sắp hết; xuất Excel', 0, 'NSBAO') : '') +
       (nvXem ? card('🗂️', 'Nhân viên', 'Danh sách nhân viên, chuyển hồ sơ từ iPOS HRM, thử việc, đánh giá thử việc và hồ sơ nhân sự', 0, 'NSNV') : '') +
+      /* v794 (anh Việt chốt 11/12): báo nghỉ việc, đổi lương, chức vụ có Kế toán duyệt; cùng quyền với ô Nhân viên. */
+      (nvXem ? card('🔁', 'Biến động nhân sự', 'Báo nghỉ việc, đổi lương, phụ cấp, chức vụ, bộ phận; Kế toán duyệt, máy áp đúng ngày', 0, 'NSBD') : '') +
       /* v741 (anh Việt 08/12): mời nhân viên mới và tài khoản Phòng Nhân sự bằng email, như iPOS HRM. */
       (coQuyenMoiNv() ? card('✉️', 'Mời nhân viên', 'Gửi email mời người mới đặt mật khẩu, hoàn thiện hồ sơ rồi chấm công; mời tài khoản Phòng Nhân sự', 0, 'NSMOI') : '') +
       /* v699: Cài đặt nhân sự, chỉ Kế toán và giám đốc (máy chủ chặn ở onboard._kiem_cai_dat). */
@@ -852,7 +854,7 @@ var VGB_NHOM = [
   /* Nhan su (anh Viet chot 01/09/2026). Nhom nay CHI hien voi quan ly, ke
      toan va giam doc - dieu kien coQuyenHRM() dung o scrHome. O "KPI cua
      toi" thi nguoc lai, ai cung vao duoc, vi do la diem cua chinh ho. */
-  { k: 'NS', ten: 'Nhân sự', icon: '👥', keys: ['TD', 'KPI', 'KPICD', 'KPITOI', 'HHGT', 'NSNV', 'NSMOI', 'NSCD', 'HSNS', 'NSCC', 'NSLV', 'NSDY', 'NSXL', 'NSCV', 'NSBC', 'NSCDC', 'NSDK', 'NSQ', 'NSBAO'] },
+  { k: 'NS', ten: 'Nhân sự', icon: '👥', keys: ['TD', 'KPI', 'KPICD', 'KPITOI', 'HHGT', 'NSNV', 'NSMOI', 'NSCD', 'HSNS', 'NSCC', 'NSLV', 'NSDY', 'NSXL', 'NSCV', 'NSBC', 'NSCDC', 'NSDK', 'NSQ', 'NSBAO', 'NSBD'] },
   /* Danh mục nằm ngay trên Cài đặt (anh Việt chốt 18/08/2026). Khoá của
      các ô mang tiền tố DM: nên vgbGo bắt bằng MỘT nhánh tiền tố, không phải
      16 nhánh chép tay. */
@@ -2037,6 +2039,7 @@ function vclMo(x) {
   if (l === 'thu_viec' && x.mo === 'nv') { nvLocS.nhom = 'thu_viec'; return go(scrNv); }
   if (l === 'thu_viec') return go(function () { return scrDgtv(x.ma); });
   /* v703: yêu cầu nhân sự: người duyệt mở ô Duyệt; người nhận đổi ca, làm thay mở Lịch làm việc. */
+  if (l === 'yeu_cau_ns' && x.mo === 'bien_dong') return go(scrBienDong);
   if (l === 'yeu_cau_ns') { if (x.mo === 'lich') { llvS.nguon = 'cho_toi'; llvS.tt = ''; return go(scrLlv); } return go(scrNsDuyet); }
   if (l === 'ycsx_thieu') {
     toast('Ở bước chọn món, bấm Gợi ý từ hệ thống để lấy đúng số còn thiếu.', 5000);
@@ -2201,6 +2204,7 @@ var VGB_DUONG = {
   'bang-ke-chi-phi-tra-truoc': 'CP242',
   'bao-cao': 'BCHUB',
   'bao-cao-nhan-su': 'NSBAO',
+  'bien-dong-nhan-su': 'NSBD',
   'bien-nhan-nop-tien-mat': 'BNTM',
   'bien-tap-menu': 'BTM',
   'but-toan': 'BT',
@@ -2598,6 +2602,7 @@ function vgbGo(k) {
   if (k === 'TD') return go(scrTuyenDung);
   if (k === 'NSCD') return go(scrNsCdGom);
   if (k === 'NSBAO') return go(scrNsBaoCao);
+  if (k === 'NSBD') return go(scrBienDong);
 
   if (k === 'HSNS') return go(function () { return scrHsns(); });
   if (k === 'NSNV') return go(scrNv);
