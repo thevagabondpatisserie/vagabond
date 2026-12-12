@@ -226,6 +226,23 @@ def _den_han():
 	la("báo trước", (bd.chu_bao_truoc(None)[1], bd.chu_bao_truoc(10)[1], bd.chu_bao_truoc(45)[1]), ("x", "y", "g"))
 
 
+@ca("v794 Codex #744 loại 7: Phòng Nhân sự chỉ xem (công tắc tắt) không đề xuất, không huỷ phiếu; bật thì được; Kế toán, giám đốc luôn được; cả tao và xu_ly đều kiểm")
+def _chi_xem():
+	PNS = "VGB - Phòng Nhân sự"
+	dung("PNS công tắc tắt chỉ xem", bd.chi_xem([PNS], False, False))
+	dung("PNS công tắc bật ghi được", not bd.chi_xem([PNS], False, True))
+	dung("PNS kiêm Kế toán ghi được", not bd.chi_xem([PNS, "Accounts Manager"], True, False))
+	dung("quản lý bộ phận ghi được", not bd.chi_xem(["VGB - Quản lý cửa hàng"], False, False))
+	src = (GOC / "vagabond/bien_dong_ns.py").read_text()
+	for h in ("def tao(", "def xu_ly("):
+		t = src[src.index(h):]
+		t = t[:t.index("\ndef ", 1)]
+		dung("%s kiểm quyền ghi ngay sau quyền xem" % h, t.index("_kiem_ghi(vai)") < t.index("_doc_khoa("))
+	t = src[src.index("def xu_ly("):]
+	t = t[:t.index("\ndef ", 1)]
+	dung("Codex #744: duyệt không đụng lịch (chỉ lúc áp)", "_huy_ca_sau(" not in t)
+
+
 @ca("v794 Codex loại 7: chỉ Kế toán, giám đốc duyệt, từ chối; người đề xuất huỷ khi Chờ duyệt; phiếu đã áp không huỷ")
 def _xu_ly():
 	la("kế toán duyệt", bd.kiem_xu_ly(bd.CHO, "duyet", True, False, False), ("", bd.DUYET))
@@ -245,9 +262,22 @@ def _luong_tu():
 	la("gộp", (r["luong"], r["ten_phu_cap"], r["phu_cap"], r["nguon"]), (9000000, "Ăn trưa", 500000, "Phiếu"))
 	la("rỗng", bd.luong_tu([])["luong"], None)
 	src = (GOC / "vagabond/bien_dong_ns.py").read_text()
-	than = src[src.index("def luong_hien_tai"):]
+	than = src[src.index("def nguon_luong"):]
 	than = than[:than.index("\ndef ", 1)]
 	dung("không chỗ nào khác tự đọc luong_chinh_thuc", src.count("luong_chinh_thuc") == than.count("luong_chinh_thuc") > 0)
+
+
+@ca("v794 Codex #744: tệp tính lương ghi lương theo nguồn của từng sự kiện: vào làm theo onboard, chính thức theo đánh giá thử việc; phiếu tăng lương sau không đổi số sự kiện cũ")
+def _luong_su_kien():
+	ng = {"phieu": [("Phiếu BDNS-1", {"luong": 12000000, "cach_luong": "Theo tháng"})],
+		"dg": [("Đánh giá thử việc", {"luong": 10000000, "cach_luong": "Theo tháng"})],
+		"ob": [("Đề xuất onboard", {"luong": 8000000, "cach_luong": "Theo tháng", "ten_phu_cap": "Ăn trưa", "phu_cap": 300000})]}
+	la("vào làm", bd.luong_su_kien(ng, "vao")["luong"], 8000000)
+	la("chính thức", (bd.luong_su_kien(ng, "chinh_thuc")["luong"], bd.luong_su_kien(ng, "chinh_thuc")["phu_cap"]), (10000000, 300000))
+	la("chưa có đánh giá thì chính thức theo onboard", bd.luong_su_kien(dict(ng, dg=[]), "chinh_thuc")["luong"], 8000000)
+	src = (GOC / "vagabond/bien_dong_ns.py").read_text()
+	than = src[src.index("def bien_dong_thang"):]
+	dung("tệp tính lương không dùng lương hiện tại", "luong_hien_tai(" not in than and "luong_su_kien(" in than)
 
 
 @ca("v794 dòng tệp tính lương của phiếu: nghỉ việc có ngày cuối, lý do, số ngày báo trước; đổi lương ghi lương cũ và mới")

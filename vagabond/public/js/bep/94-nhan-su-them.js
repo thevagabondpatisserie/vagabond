@@ -728,7 +728,7 @@ function bdVe() {
           '<div style="font-size:13px;color:var(--ui-text-2,#475467);overflow-wrap:anywhere">' + h(phu) + '</div>' +
           (r.ap_ghi ? '<div style="font-size:13px;color:' + (r.tt === 'Đã duyệt' ? '#b42318' : '#067647') + ';margin-top:2px">' + h(r.ap_ghi) + '</div>' : '') + '</div>' + ccChip(r.tt, r.mau) + '</div>';
       }).join('') + '</div>');
-  var k = frame('Biến động nhân sự', html + '<div style="height:20px"></div>', { footer: '<button type="button" class="btn" data-bdmoi="1" style="min-height:48px">+ Đề xuất mới</button>' });
+  var k = frame('Biến động nhân sự', html + '<div style="height:20px"></div>', kq.ghi === 0 ? {} : { footer: '<button type="button" class="btn" data-bdmoi="1" style="min-height:48px">+ Đề xuất mới</button>' });
   var o = k.querySelector('#bd_tim');
   if (o) o.oninput = function () { bdS.tim = o.value; var vt = o.selectionStart; bdVe(); var o2 = document.querySelector('#bd_tim'); if (o2) { o2.focus(); try { o2.setSelectionRange(vt, vt); } catch (e) { } } };
   ccGanBam(k, bdBam);
@@ -767,7 +767,7 @@ function bdMo(r) {
     var ly = '';
     if (it.value === 'tu_choi') { ly = await hoiChu('Từ chối phiếu', 'Lý do từ chối', '', {}); if (ly == null) return; if (!String(ly).trim()) { toast('Ghi lý do từ chối.', 3000); return; } }
     else if (!await hoiCo(it.value === 'duyet' ? 'Duyệt phiếu ' + r.loai.toLowerCase() + ' của ' + r.ho_ten + '?' : 'Huỷ phiếu này?',
-      it.value === 'duyet' ? (r.loai === 'Nghỉ việc' ? 'Ca sau ngày làm cuối bị bỏ. Hết ngày làm cuối, hồ sơ Nhân viên thành Đã nghỉ và tài khoản app tắt.' : 'Thay đổi ghi vào hồ sơ từ ngày hiệu lực và vào tệp tính lương.') : 'Phiếu chuyển Đã huỷ, không áp dụng.',
+      it.value === 'duyet' ? (r.loai === 'Nghỉ việc' ? 'Hết ngày làm cuối, hồ sơ Nhân viên thành Đã nghỉ, tài khoản app tắt và ca sau ngày đó bị bỏ. Huỷ phiếu trước ngày đó thì lịch giữ nguyên.' : 'Thay đổi ghi vào hồ sơ từ ngày hiệu lực và vào tệp tính lương.') : 'Phiếu chuyển Đã huỷ, không áp dụng.',
       it.value === 'duyet' ? 'Duyệt' : 'Huỷ phiếu', it.value === 'huy')) return;
     try {
       var kq = await api('vagabond.bien_dong_ns.xu_ly', { ma: r.ma, viec: it.value, ly_do: ly, ban_luu: r.ban_luu });

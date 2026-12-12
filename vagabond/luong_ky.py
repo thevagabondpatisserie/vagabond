@@ -469,10 +469,15 @@ def _dem_cho_duyet(thang, chi_nv=None):
 	from vagabond import yeu_cau_ns as yc
 	cc = _cc()
 	d0 = cc.ngay(thang + "-01")
-	loc = {"trang_thai": ["in", list(yc.DANG_CHO)], "ngay": ["between", [d0, cc.cuoi_thang(d0)]]}
+	d1 = cc.cuoi_thang(d0)
+	loc = {"trang_thai": ["in", list(yc.DANG_CHO)]}
 	if chi_nv is not None:
 		loc["nhan_vien"] = ["in", list(chi_nv) or [""]]
-	return frappe.db.count(yc.DT, loc)
+	# Codex #744: yêu cầu nghỉ tính theo khoảng (bắt đầu tháng trước, kết thúc trong tháng đang khoá vẫn
+	# là chưa quyết); yêu cầu một ngày (đi muộn, đổi ca...) theo ngày.
+	mot_ngay = frappe.db.count(yc.DT, dict(loc, loai=["!=", "nghi"], ngay=["between", [d0, d1]]))
+	nghi = frappe.db.count(yc.DT, dict(loc, loai="nghi", tu_ngay=["<=", d1], den_ngay=[">=", d0]))
+	return mot_ngay + nghi
 
 
 # ---------- màn

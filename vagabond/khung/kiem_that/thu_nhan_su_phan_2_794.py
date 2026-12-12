@@ -6,6 +6,7 @@ và phép. Không gửi email thật (_gui_email được thay), không đọc, 
 """
 
 import base64
+import datetime
 import io
 import json
 import uuid
@@ -149,9 +150,22 @@ def _bien_dong():
 	tag = uuid.uuid4().hex[:5]
 	hs, nv, _bp, _ho = _nguoi("BD" + tag, 2)
 	hn = str(bd._hom_nay())
-	dm = bd.chon_danh_muc()
-	loai_nv = [x for x in dm.get("loai_nv", []) if x != frappe.db.get_value(hs_m.DT, hs[0], "loai_nv")]
-	dung("có loại nhân viên khác để đổi", bool(loai_nv))
+	loai_nv = [x for x in ("Toàn thời gian", "Bán thời gian") if x != frappe.db.get_value(hs_m.DT, hs[0], "loai_nv")]
+	p_dm = patch.object(bd, "chon_danh_muc", _danh_muc_gia)
+	p_dm.start()
+	try:
+		_bien_dong_trong(hs, nv, hn, loai_nv)
+	finally:
+		p_dm.stop()
+
+
+def _danh_muc_gia():
+	"""Codex #744: danh mục của ca, không đọc chi nhánh từ hồ sơ thật trên site."""
+	return {"chuc_vu": {"Nhân viên": "Nhân viên"}, "loai_nv": {"Toàn thời gian": "Toàn thời gian", "Bán thời gian": "Bán thời gian"},
+		"bo_phan": {}, "chi_nhanh": {"Điểm Kiểm Thử 794": "Điểm Kiểm Thử 794"}}
+
+
+def _bien_dong_trong(hs, nv, hn, loai_nv):
 	r = bd.tao(hs[0], bd.DOI, json.dumps({"ngay_hieu_luc": hn, "ly_do": "Thử đổi", "loai_nv": loai_nv[0]}))
 	nen._DA_TAO.append((bd.DT, r["ma"]))
 	try:
@@ -177,3 +191,31 @@ def _bien_dong():
 	e = frappe.db.get_value("Employee", nv[1], ["status", "relieving_date"], as_dict=True)
 	la("Nhân viên đã nghỉ", (e.status, str(e.relieving_date)), ("Left", str(frappe.utils.add_days(hn, -1))))
 	la("áp lại không làm gì", bd.ap(r2["ma"], chi_ma=[]), "")
+
+
+@ca("v794 Codex #744 trên ERPNext thật: duyệt phiếu nghỉ việc ngày làm cuối tương lai KHÔNG bỏ ca; huỷ phiếu thì lịch còn nguyên; áp tới hạn mới bỏ ca sau ngày làm cuối")
+def _huy_giu_lich():
+	from vagabond import cham_cong as cc
+	from vagabond.khung.kiem_that.thu_cham_cong_703 import _cd_ca
+	tag = uuid.uuid4().hex[:5]
+	hs, nv, _bp, _ho = _nguoi("HL" + tag, 1)
+	cd = _cd_ca("203.0.113.249")
+	hn = bd._hom_nay()
+	cuoi = str(hn + datetime.timedelta(days=1))
+	ngay_ca = str(hn + datetime.timedelta(days=3))
+	with patch.object(cc, "_cd", lambda: cd), patch.object(cc, "quan_ly_cua", lambda *a, **k: (True, set(), set())), \
+			patch.object(bd, "chon_danh_muc", _danh_muc_gia):
+		lich = cc._xep_them(ngay_ca, "sang-kt", nv[0], "d-kt")["ma"]
+		nen._DA_TAO.append((cc.DT_LICH, lich))
+		r = bd.tao(hs[0], bd.NGHI, json.dumps({"ngay_hieu_luc": cuoi, "ly_do": "Thử huỷ", "ngay_bao": str(hn)}))
+		nen._DA_TAO.append((bd.DT, r["ma"]))
+		la("duyệt chưa tới hạn", bd.xu_ly(r["ma"], "duyet")["tt"], bd.DUYET)
+		la("duyệt không bỏ ca", frappe.db.get_value(cc.DT_LICH, lich, "trang_thai"), cc.NHAP)
+		la("huỷ phiếu", bd.xu_ly(r["ma"], "huy")["tt"], bd.HUY)
+		la("lịch còn nguyên sau huỷ", frappe.db.get_value(cc.DT_LICH, lich, "trang_thai"), cc.NHAP)
+		r2 = bd.tao(hs[0], bd.NGHI, json.dumps({"ngay_hieu_luc": cuoi, "ly_do": "Thử áp", "ngay_bao": str(hn)}))
+		nen._DA_TAO.append((bd.DT, r2["ma"]))
+		bd.xu_ly(r2["ma"], "duyet")
+		frappe.db.set_value(bd.DT, r2["ma"], "ngay_hieu_luc", str(hn - datetime.timedelta(days=1)))
+		bd.ap_den_han(chi_ma=[lich], chi_phieu=[r2["ma"]])
+		la("áp tới hạn thì bỏ ca Nháp sau ngày làm cuối", frappe.db.exists(cc.DT_LICH, lich), None)

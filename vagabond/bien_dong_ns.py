@@ -221,6 +221,16 @@ def luong_tu(nguon):
 	return ra
 
 
+def luong_su_kien(ng, su_kien):
+	"""THUẦN (Codex #744): lương ghi cho một sự kiện của tệp tính lương lấy đúng nguồn của sự kiện,
+	không lấy lương hiện tại: vào làm theo đề xuất onboard; chính thức theo đánh giá thử việc Đạt (ô
+	trống lấy onboard). Phiếu thay đổi về sau không làm đổi số của sự kiện cũ."""
+	ng = ng or {}
+	if su_kien == "vao":
+		return luong_tu(list(ng.get("ob") or []))
+	return luong_tu(list(ng.get("dg") or []) + list(ng.get("ob") or []))
+
+
 def dong_cho_tep(p, ma_nv, chon=None):
 	"""THUẦN: một phiếu thành dòng trang Biến động của tệp tính lương."""
 	cu = p.get("cu") or {}
@@ -299,6 +309,20 @@ def _kiem_xem():
 	return vai, pv
 
 
+def chi_xem(vai, la_kt_gd, pns_thao_tac):
+	"""THUẦN (Codex #744): tài khoản Phòng Nhân sự khi công tắc thao tác trên app tắt chỉ XEM phiếu:
+	không đề xuất, không huỷ. Kế toán, giám đốc luôn ghi được."""
+	from vagabond.onboard import VAI_PNS
+	return VAI_PNS in set(vai or ()) and not la_kt_gd and not pns_thao_tac
+
+
+def _kiem_ghi(vai):
+	from vagabond import onboard as ob_m
+	if chi_xem(vai, _cc().la_ke_toan_gd(vai), ob_m.pns_thao_tac_duoc(vai)):
+		frappe.throw("Phòng Nhân sự đang ở chế độ chỉ xem trên app (Cài đặt nhân sự). Quản lý bộ phận hoặc Kế toán lập phiếu.",
+			frappe.PermissionError)
+
+
 def _trong(pv, bo_phan):
 	return pv is True or (bo_phan in (pv or set()))
 
@@ -322,8 +346,10 @@ def chon_danh_muc():
 		"chi_nhanh": {x: x for x in dd}}
 
 
-def luong_hien_tai(nhan_vien, ho_so, onboard=None, bo=None):
-	"""MỘT nguồn cho lương hiện tại của một người (màn đề xuất, phiếu, tệp tính lương)."""
+def nguon_luong(ho_so, onboard=None, bo=None):
+	"""MỘT nơi đọc các nguồn lương của một người: {"phieu": [...], "dg": [...], "ob": [...]}, mỗi phần là
+	danh sách (tên nguồn, dict lương) cho luong_tu. Lương hiện tại gộp cả ba; dòng tệp tính lương của
+	từng sự kiện (Codex #744) chỉ lấy nguồn của đúng sự kiện đó."""
 	nguon = []
 	if ho_so:
 		loc = {"loai": DOI, "trang_thai": AP, "ho_so": ho_so}
@@ -346,7 +372,15 @@ def luong_hien_tai(nhan_vien, ho_so, onboard=None, bo=None):
 		gio = (ob.cach_tinh_luong or "") == "Theo giờ"
 		nguon.append(("Đề xuất onboard", {"cach_luong": ob.cach_tinh_luong, "luong": ob.luong_gio if gio else ob.luong_chinh_thuc,
 			"ten_phu_cap": ob.ten_phu_cap, "phu_cap": ob.phu_cap}))
-	return luong_tu(nguon)
+	return {"phieu": [x for x in nguon if x[0].startswith("Phiếu ")], "dg": [x for x in nguon if x[0] == "Đánh giá thử việc"],
+		"ob": [x for x in nguon if x[0] == "Đề xuất onboard"]}
+
+
+def luong_hien_tai(nhan_vien, ho_so, onboard=None, bo=None):
+	"""MỘT nguồn cho lương hiện tại của một người (màn đề xuất, phiếu): phiếu đã áp mới nhất, rồi đánh
+	giá thử việc Đạt, rồi đề xuất onboard."""
+	n = nguon_luong(ho_so, onboard, bo)
+	return luong_tu(n["phieu"] + n["dg"] + n["ob"])
 
 
 def _cu_cua(hs, bo=None):
@@ -394,7 +428,10 @@ def ds(tu=None, den=None):
 	nguoi = frappe.session.user
 	dong = [_dong(r, vai, nguoi, hn) for r in frappe.get_all(DT, filters=loc, fields=F, order_by="ngay_hieu_luc desc, creation desc",
 		limit_page_length=0) if _trong(pv, r.bo_phan)]
-	return {"dong": dong, "ke_toan": 1 if _cc().la_ke_toan_gd(vai) else 0, "hom_nay": str(hn), "luong": 1 if _thay_luong(vai) else 0}
+	from vagabond import onboard as ob_m
+	kt = _cc().la_ke_toan_gd(vai)
+	return {"dong": dong, "ke_toan": 1 if kt else 0, "hom_nay": str(hn), "luong": 1 if _thay_luong(vai) else 0,
+		"ghi": 0 if chi_xem(vai, kt, ob_m.pns_thao_tac_duoc(vai)) else 1}
 
 
 @frappe.whitelist()
@@ -427,6 +464,7 @@ def tao(ho_so=None, loai=None, du_lieu=None):
 	"""Quản lý đề xuất một phiếu. Khoá hồ sơ rồi mới đọc phiếu đang mở của người đó: mỗi người chỉ
 	một phiếu chưa áp (bấm hai lần, hai người cùng đề xuất chỉ ra một phiếu)."""
 	vai, pv = _kiem_xem()
+	_kiem_ghi(vai)
 	hs_m = _hs_m()
 	doc_hs = hs_m._doc_khoa(ho_so)
 	if not _trong(pv, doc_hs.bo_phan):
@@ -478,6 +516,7 @@ def xu_ly(ma=None, viec=None, ly_do=None, ban_luu=None):
 	"""Duyệt, từ chối, huỷ. Khoá phiếu rồi mới đọc trạng thái; màn cũ (ban_luu lệch) thì bắt mở lại.
 	Duyệt phiếu đã tới hạn thì áp ngay; nghỉ việc chưa tới hạn thì huỷ trước ca sau ngày làm cuối."""
 	vai, pv = _kiem_xem()
+	_kiem_ghi(vai)
 	doc = _doc_khoa(ma)
 	if not _trong(pv, doc.bo_phan):
 		frappe.throw("Phiếu này không thuộc bộ phận bạn quản lý.", frappe.PermissionError)
@@ -501,11 +540,10 @@ def xu_ly(ma=None, viec=None, ly_do=None, ban_luu=None):
 		_nk(doc, "Huỷ", ly)
 	_luu(doc)
 	ghi = ""
-	if viec == "duyet":
-		if doc.loai == NGHI:
-			ghi = _huy_ca_sau(doc)
-		if den_han(doc.loai, doc.ngay_hieu_luc, _hom_nay()):
-			ghi = " ".join(x for x in (ghi, ap(doc.name)) if x)
+	# Codex #744: duyệt KHÔNG đụng lịch. Ca sau ngày làm cuối chỉ bị bỏ lúc áp (_ap_nghi), nên huỷ phiếu
+	# đã duyệt chưa tới hạn thì lịch còn nguyên.
+	if viec == "duyet" and den_han(doc.loai, doc.ngay_hieu_luc, _hom_nay()):
+		ghi = ap(doc.name)
 	return {"ok": 1, "tt": frappe.db.get_value(DT, doc.name, "trang_thai"), "ghi": ghi}
 
 
@@ -654,6 +692,11 @@ def viec(nguoi, vai):
 	return [d]
 
 
+def _chu_phu_cap(l):
+	from vagabond.luong_ky import so_tien
+	return ("%s %s đ" % (l.get("ten_phu_cap") or "", so_tien(l["phu_cap"]))).strip() if l.get("phu_cap") else ""
+
+
 def bien_dong_thang(thang, chi_nv=None):
 	"""Dòng trang Biến động trong tháng của tệp tính lương: người mới vào làm, chính thức, nghỉ việc
 	(có phiếu hoặc ghi ở thử việc), phiếu thay đổi đã duyệt có hiệu lực trong tháng."""
@@ -662,7 +705,7 @@ def bien_dong_thang(thang, chi_nv=None):
 	d1 = cc.cuoi_thang(d0)
 	hs_m = _hs_m()
 	from vagabond.onboard import _ten_bp
-	from vagabond.luong_ky import chu_luong, so_tien
+	from vagabond.luong_ky import chu_luong
 	loc_nv = {"name": ["in", list(chi_nv) or [""]]} if chi_nv is not None else {}
 	ra, co_phieu_nghi = [], set()
 	loc_p = {"trang_thai": ["in", [DUYET, AP]], "ngay_hieu_luc": ["between", [d0, d1]]}
@@ -696,19 +739,18 @@ def bien_dong_thang(thang, chi_nv=None):
 		h = hs.get(e.name)
 		bp = _ten_bp(e.department) if e.department else ""
 		base = {"ma": e.employee_number or e.name, "ho_ten": e.employee_name or (h.ho_ten if h else ""), "bo_phan": bp}
-		luong = luong_hien_tai(e.name, h.name, h.onboard) if h else {}
+		ng = nguon_luong(h.name, h.onboard) if h else {"phieu": [], "dg": [], "ob": []}
+		luong_vao, luong_ct = luong_su_kien(ng, "vao"), luong_su_kien(ng, "chinh_thuc")
 		if e.date_of_joining and d0 <= cc.ngay(e.date_of_joining) <= d1:
 			ob = frappe.db.get_value("Vagabond Onboard", h.onboard, ["ty_le_thu_viec", "thang_thu_viec"], as_dict=True) if h and h.onboard else None
 			nd = "Vào làm"
 			if ob and ob.thang_thu_viec:
 				nd += ", thử việc %s tháng, hưởng %s%% lương" % (ob.thang_thu_viec, int(ob.ty_le_thu_viec or 100))
 			ra.append(dict(base, loai="Người mới", ngay=e.date_of_joining, noi_dung=nd, luong_cu="",
-				luong_moi=chu_luong(luong.get("cach_luong"), luong.get("luong")),
-				phu_cap=("%s %s đ" % (luong.get("ten_phu_cap") or "", so_tien(luong["phu_cap"]))).strip() if luong.get("phu_cap") else ""))
+				luong_moi=chu_luong(luong_vao.get("cach_luong"), luong_vao.get("luong")), phu_cap=_chu_phu_cap(luong_vao)))
 		if e.final_confirmation_date and d0 <= cc.ngay(e.final_confirmation_date) <= d1:
 			ra.append(dict(base, loai="Chính thức", ngay=e.final_confirmation_date, noi_dung="Hết thử việc, hưởng lương chính thức",
-				luong_cu="", luong_moi=chu_luong(luong.get("cach_luong"), luong.get("luong")),
-				phu_cap=("%s %s đ" % (luong.get("ten_phu_cap") or "", so_tien(luong["phu_cap"]))).strip() if luong.get("phu_cap") else ""))
+				luong_cu="", luong_moi=chu_luong(luong_ct.get("cach_luong"), luong_ct.get("luong")), phu_cap=_chu_phu_cap(luong_ct)))
 		if e.relieving_date and d0 <= cc.ngay(e.relieving_date) <= d1 and e.name not in co_phieu_nghi:
 			ra.append(dict(base, loai="Nghỉ việc", ngay=e.relieving_date, noi_dung="Ngày làm việc cuối %s (ghi ở thử việc hoặc hồ sơ Nhân viên)"
 				% str(e.relieving_date)[:10], luong_cu="", luong_moi="", phu_cap=""))
