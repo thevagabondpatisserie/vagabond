@@ -571,6 +571,7 @@ Từ khoá: duyệt hồ sơ, hồ sơ chưa gửi, duyệt hết, duyệt theo 
 - Chỉ duyệt hồ sơ chuyển từ iPOS đang Chưa gửi hoặc Trả lại, có hồ sơ Nhân viên đang làm. Hồ sơ Chờ duyệt mở từng hồ sơ để duyệt như thường. Nhân viên đã nghỉ hoặc đã tắt không duyệt.
 - Duyệt theo thông tin đã chuyển từ iPOS HRM, không chờ nhân viên tự gửi. Hồ sơ khoá sau khi duyệt. Nhật ký hồ sơ ghi "Duyệt theo iPOS HRM" kèm phần còn thiếu.
 - Lời đồng ý dùng thông tin hồ sơ là của chính nhân viên, hệ thống không ghi thay.
+- Nhân viên còn thiếu nhận việc "Bổ sung hồ sơ nhân sự" trong Việc cần làm: mở Hồ sơ nhân sự, bấm [[Tôi đã đọc và đồng ý]], điền ô còn trống, tải giấy tờ còn thiếu. Ô và tệp đã có không sửa được; cần đổi thì báo Kế toán. Đủ hết thì hồ sơ khoá hẳn.
 - Bấm lại không duyệt lần hai.
 
 ## Chấm công: vào ca, ra ca

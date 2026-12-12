@@ -5,6 +5,7 @@ Chỉ dùng người giả của ca (chuyển từ tệp iPOS giả, phạm vi c
 """
 
 import base64
+import json
 import io
 import uuid
 
@@ -15,6 +16,7 @@ from vagabond import chuyen_ho_so as ch
 from vagabond import ho_so_nhan_su as hs_m
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, la
+from vagabond.khung.kiem_that.thu_ho_so_nhan_su_701 import _anh as _anh_jpg
 from vagabond.khung.kiem_that.thu_nhan_su_them_712 import _nguoi
 
 
@@ -94,6 +96,66 @@ def _duyet_ipos():
 	kq2 = ch.lam_duyet_ipos(hs)
 	la("chạy lại không duyệt lần hai", kq2["da_duyet"], 0)
 	dung("không đụng hồ sơ ngoài ca", all(d["ma"] in hs for d in kq["dong"]))
+
+
+@ca("v793 Codex #741: hồ sơ duyệt thay theo iPOS còn thiếu thì chính chủ đồng ý, bổ sung ô và tệp còn trống; ô đã có, tệp đã có, xoá tệp vẫn khoá; đủ rồi thì khoá hẳn")
+def _bo_sung_sau_duyet():
+	tag = uuid.uuid4().hex[:5]
+	hs, _nv, _bp, _ho = _nguoi("BS" + tag, 1)
+	ma = hs[0]
+	email = "bs%s@example.com" % tag
+	frappe.get_doc({"doctype": "User", "email": email, "first_name": "Người thử bổ sung", "send_welcome_email": 0}).insert(ignore_permissions=True)
+	nen._DA_TAO.append(("User", email))
+	frappe.db.set_value(hs_m.DT, ma, {"nguoi_dung": email, "noi_o": "Nhà cũ thử", "thuong_tru": ""})
+	ch.lam_duyet_ipos([ma])
+	goc = frappe.session.user
+	try:
+		frappe.set_user(email)
+		k = hs_m.cua_toi()
+		la("đã duyệt, còn đường bổ sung", (k["trang_thai"], k["bo_sung"], k["quyen"]["luu"], k["quyen"]["gui"]), (hs_m.DA_DUYET, 1, 1, 0))
+		la("Việc cần làm: bổ sung", [x["nhom"] for x in hs_m.viec(email, set(frappe.get_roles(email)), chi_ma=[ma])], ["Bổ sung hồ sơ nhân sự"])
+		try:
+			hs_m._tai(ma, "cccd_1", _anh_jpg(400, 300), k["ban_luu"])
+			dung("chưa đồng ý thì chưa tải", False)
+		except frappe.ValidationError:
+			pass
+		k = hs_m.dong_y(ma, k["ban_luu"])
+		la("chính chủ tự đồng ý", k["da_dong_y"], 1)
+		cu = frappe.db.get_value(hs_m.DT, ma, ["ngay_sinh", "gioi_tinh"], as_dict=True)
+		co = {"ngay_sinh": str(cu.ngay_sinh or "")[:10], "gioi_tinh": cu.gioi_tinh or ""}
+		try:
+			hs_m.luu_phan(ma, "co_ban", json.dumps(dict(co, noi_o="Nhà mới thử", thuong_tru="Quê thử")), k["ban_luu"])
+			dung("ô đã có không sửa được", False)
+		except frappe.ValidationError:
+			pass
+		k = hs_m.luu_phan(ma, "co_ban", json.dumps(dict(co, noi_o="Nhà cũ thử", thuong_tru="Quê thử")), k["ban_luu"])
+		la("điền ô còn trống", frappe.db.get_value(hs_m.DT, ma, ["noi_o", "thuong_tru"]), ("Nhà cũ thử", "Quê thử"))
+		k = hs_m._tai(ma, "cccd_1", _anh_jpg(400, 300), k["ban_luu"])
+		dung("tải tệp còn thiếu", "cccd_1" in json.loads(frappe.db.get_value(hs_m.DT, ma, "tep") or "{}"))
+		for ten, goi in (("tải lại tệp đã có", lambda: hs_m._tai(ma, "cccd_1", _anh_jpg(400, 300), None)),
+				("xoá tệp", lambda: hs_m.xoa_tep(ma, "cccd_1", None))):
+			try:
+				goi()
+				dung("%s phải bị chặn" % ten, False)
+			except frappe.ValidationError:
+				pass
+		la("vẫn Đã duyệt", frappe.db.get_value(hs_m.DT, ma, "trang_thai"), hs_m.DA_DUYET)
+		dung("nhật ký bổ sung", "Bổ sung phần" in (frappe.db.get_value(hs_m.DT, ma, "nhat_ky") or ""))
+	finally:
+		frappe.set_user(goc)
+	# Đủ mục (giả lập: tắt mọi mục bắt buộc) thì hết đường bổ sung, khoá hẳn.
+	frappe.set_user(email)
+	try:
+		import unittest.mock as um
+		with um.patch.object(hs_m, "_cd", lambda: dict(hs_m.lay_cai_dat({}), muc={m[0]: "khong" for m in hs_m.MUC})):
+			la("đủ rồi thì khoá", hs_m.cua_toi()["bo_sung"], 0)
+			try:
+				hs_m.luu_phan(ma, "them", json.dumps({"ma_so_thue": "0312345678"}), None)
+				dung("đủ rồi thì không sửa", False)
+			except frappe.ValidationError:
+				pass
+	finally:
+		frappe.set_user(goc)
 
 
 def _anh_png(rong, cao):

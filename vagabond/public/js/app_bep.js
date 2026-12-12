@@ -83634,6 +83634,11 @@ function hsVe(kq) {
     ghiChu = 'Duyệt xong hồ sơ khoá lại và hệ thống tạo hồ sơ Nhân viên. Trả lại thì chọn đúng phần cần sửa.';
   } else if (tt === 'Chờ duyệt') {
     ghiChu = 'Hồ sơ đang chờ ' + ndc + ' duyệt.';
+  } else if (tt === 'Đã duyệt' && +kq.bo_sung) {
+    /* v793, Codex #741: duyệt thay theo iPOS khi chưa tự gửi: chính chủ bổ sung mục còn thiếu. */
+    var thieuBs = kq.thieu || [];
+    ghiChu = 'Hồ sơ đã duyệt theo thông tin iPOS. Bổ sung mục còn thiếu: ' + thieuBs.slice(0, 4).join('; ') + (thieuBs.length > 4 ? '; và ' + (thieuBs.length - 4) + ' mục khác' : '') +
+      '. Thông tin đã có không sửa được, cần đổi thì báo Kế toán.';
   } else if (tt === 'Đã duyệt') {
     ghiChu = 'Hồ sơ đã duyệt và đã khoá. Cần đổi thông tin (số tài khoản, nơi ở) thì báo Kế toán.';
   }
@@ -83769,17 +83774,20 @@ function hsPhanVe(kq, k, giuTay) {
   var hs = kq.ho_so || {}, tep = hs.tep || {};
   if (!giuTay || !hsTay) { hsTay = hsLayPhan(hs, k); hsTayGoc = JSON.stringify(hsTay); }
   var s = hsTay;
+  /* v793, Codex #741: bổ sung sau duyệt chỉ điền ô còn trống; ô đã có giữ nguyên. */
+  var bs = !!+kq.bo_sung;
+  var daCo = function (id) { var v = hs[id]; return bs && v != null && String(v).trim() !== '' && String(v) !== '0' && String(v) !== '[]'; };
   var nhan = function (t, muc, phu) {
     return '<div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#344054);margin:12px 0 4px">' + t +
       (muc && !bb(muc) ? ' <span style="font-weight:600;color:var(--ui-text-3,#667085)">(không bắt buộc)</span>' : '') + '</div>' +
       (phu ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:-4px 0 4px">' + phu + '</div>' : '');
   };
   var o = function (id, gt, them) {
-    return '<input class="nt" data-hso="' + id + '" style="height:46px" value="' + h(gt == null ? '' : gt) + '"' + (them || '') + (sua ? '' : ' disabled') + '>';
+    return '<input class="nt" data-hso="' + id + '" style="height:46px" value="' + h(gt == null ? '' : gt) + '"' + (them || '') + (sua && !daCo(id) ? '' : ' disabled') + '>';
   };
-  var vung = function (id, gt) { return '<textarea class="nt" data-hso="' + id + '" rows="2" maxlength="300"' + (sua ? '' : ' disabled') + '>' + h(gt || '') + '</textarea>'; };
+  var vung = function (id, gt) { return '<textarea class="nt" data-hso="' + id + '" rows="2" maxlength="300"' + (sua && !daCo(id) ? '' : ' disabled') + '>' + h(gt || '') + '</textarea>'; };
   var chips = function (id, ds, gt) {
-    if (!sua) return '<div style="font-size:15px;font-weight:700;padding:8px 0">' + h(gt || 'Chưa chọn') + '</div>';
+    if (!sua || daCo(id)) return '<div style="font-size:15px;font-weight:700;padding:8px 0">' + h(gt || 'Chưa chọn') + '</div>';
     return kmHangChip(ds.map(function (x) {
       return posChipNut('data-hschip1="' + id + '" data-v="' + h(x) + '"', h(x), gt === x, false, '#0f172a').replace('style="', 'style="min-height:44px;');
     }).join(''));
@@ -83789,7 +83797,7 @@ function hsPhanVe(kq, k, giuTay) {
     var t = tep[khe];
     var nut = '';
     if (t) nut += '<button type="button" class="btn gh" data-hsxem="' + khe + '" style="margin:0;min-height:44px;flex:1 1 0">Xem</button>';
-    if (sua) {
+    if (sua && !(bs && t)) {
       nut += '<button type="button" class="btn' + (t ? ' gh' : '') + '" data-hstai="' + khe + '" style="margin:0;min-height:44px;flex:1 1 0">' + (t ? 'Tải lại' : (khe.indexOf('cccd') === 0 ? 'Chụp hoặc chọn ảnh' : 'Tải ảnh hoặc PDF')) + '</button>';
       if (t) nut += '<button type="button" class="btn gh" data-hsxoatep="' + khe + '" aria-label="Xoá tệp ' + h(ten) + '" style="margin:0;min-height:44px;width:52px;flex:none">🗑</button>';
     }

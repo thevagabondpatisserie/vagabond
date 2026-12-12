@@ -614,6 +614,48 @@ def phan_sua_duoc(tt, phan, tra):
 	return False
 
 
+def co_bo_sung(tt, la_chu, thieu):
+	"""THUẦN (v793, Codex #741): hồ sơ Đã duyệt mà còn thiếu (duyệt thay theo iPOS khi nhân viên
+	chưa tự gửi) thì chính chủ còn đường xác nhận đồng ý và bổ sung mục còn thiếu."""
+	return tt == DA_DUYET and bool(la_chu) and bool(thieu)
+
+
+def _rong(v):
+	if v is None:
+		return True
+	if isinstance(v, (list, dict)):
+		return not v
+	if isinstance(v, (int, float)) and not isinstance(v, bool):
+		return v == 0
+	return str(v).strip() in ("", "[]", "{}", "0")
+
+
+def _cung(a, b):
+	if isinstance(a, str) and a.strip()[:1] in ("[", "{"):
+		try:
+			a = json.loads(a)
+		except ValueError:
+			pass
+	if isinstance(b, str) and b.strip()[:1] in ("[", "{"):
+		try:
+			b = json.loads(b)
+		except ValueError:
+			pass
+	if isinstance(a, (list, dict)) or isinstance(b, (list, dict)):
+		return json.dumps(a, sort_keys=True, ensure_ascii=False) == json.dumps(b, sort_keys=True, ensure_ascii=False)
+	return str(a if a is not None else "").strip()[:10 if _la_ngay(a) else None] == str(b if b is not None else "").strip()[:10 if _la_ngay(b) else None]
+
+
+def _la_ngay(v):
+	return isinstance(v, (date, datetime)) or bool(re.match(r"^\d{4}-\d{2}-\d{2}", str(v or "")))
+
+
+def o_da_duyet_bi_doi(cu, moi):
+	"""THUẦN: các ô đã có giá trị trên hồ sơ đã duyệt mà bản lưu mới đổi khác (bổ sung sau duyệt
+	chỉ điền ô còn trống, không sửa thông tin đã duyệt)."""
+	return [k for k, v in (moi or {}).items() if not _rong(cu.get(k)) and not _cung(cu.get(k), v)]
+
+
 def kiem_tra_lai(phan, ly_do):
 	"""THUẦN: trả lại phải chọn ít nhất một phần có thật và ghi lý do."""
 	ds = [p for p in (phan or []) if p in TEN_PHAN]
@@ -841,6 +883,24 @@ def _xung_dot(doc, ban_luu):
 		return True
 
 
+def _thieu_cua(doc):
+	return con_thieu(_hs(doc), _cd()["muc"], _da_dong_y(doc))
+
+
+def _bo_sung(doc):
+	return co_bo_sung(doc.trang_thai, _la_chu(doc), _thieu_cua(doc) if doc.trang_thai == DA_DUYET else [])
+
+
+def _phan_mo(doc, phan, cd=None):
+	"""Phần này mở để ghi không: luật thường (phan_sua_duoc) hoặc bổ sung sau duyệt khi phần còn thiếu."""
+	if phan_sua_duoc(doc.trang_thai, phan, _j(doc.get("phan_tra_lai"), [])):
+		return True
+	if not doc.flags.get("vgb_bo_sung"):
+		return False
+	cd = cd or _cd()
+	return any(p["k"] == phan and p["thieu"] for p in tinh_phan(_hs(doc), cd["muc"]))
+
+
 def _da_dong_y(doc):
 	return (doc.get("dong_y_phien_ban") or "") == PHIEN_BAN_DONG_Y and bool(doc.get("dong_y_luc"))
 
@@ -861,12 +921,16 @@ def _cho_man(doc):
 	tra = _j(doc.get("phan_tra_lai"), [])
 	tt = doc.trang_thai or CHUA_GUI
 	phan = tinh_phan(hs, cd["muc"])
+	da0 = _da_dong_y(doc)
+	bo_sung = co_bo_sung(tt, la_chu, con_thieu(hs, cd["muc"], da0))
 	for p in phan:
-		p["sua"] = 1 if la_chu and phan_sua_duoc(tt, p["k"], tra) else 0
+		p["sua"] = 1 if la_chu and (phan_sua_duoc(tt, p["k"], tra) or (bo_sung and p["thieu"])) else 0
 		p["bi_tra"] = 1 if tt == TRA_LAI and p["k"] in tra else 0
 	xong, tong = so_phan_xong(phan)
 	da = _da_dong_y(doc)
 	quyen = {v: 0 if kiem_viec(tt, v, la_chu, duyet_duoc)[0] else 1 for v in VIEC}
+	if bo_sung:
+		quyen["luu"] = 1
 	tep = {k: {"ten": v.get("ten"), "kb": v.get("kb"), "loai": v.get("loai")} for k, v in hs["tep"].items() if isinstance(v, dict)}
 	hs["tep"] = tep
 	return {
@@ -875,7 +939,7 @@ def _cho_man(doc):
 		"ho_ten": doc.ho_ten or "", "email": doc.email or "", "sdt": doc.sdt or "", "ten_bo_phan": doc.ten_bo_phan or "",
 		"ngay_bat_dau": str(doc.ngay_bat_dau or "")[:10], "het_thu_viec": str(doc.het_thu_viec or "")[:10],
 		"nhan_vien": doc.nhan_vien or "", "phan": phan, "xong": xong, "tong": tong, "che_do": cd["muc"],
-		"ho_so": hs, "da_dong_y": 1 if da else 0, "dong_y_luc": str(doc.dong_y_luc or "")[:16],
+		"ho_so": hs, "da_dong_y": 1 if da else 0, "bo_sung": 1 if bo_sung else 0, "dong_y_luc": str(doc.dong_y_luc or "")[:16],
 		"loi_dong_y": LOI_DONG_Y.format(ngay=cd["giu_giay_to_ngay"]), "phien_ban_dong_y": PHIEN_BAN_DONG_Y,
 		"thieu": con_thieu(hs, cd["muc"], da), "phan_tra_lai": tra, "ly_do_tra_lai": doc.ly_do_tra_lai or "",
 		"email_tt": _email_tt(doc), "da_xoa_giay_to": int(doc.da_xoa_giay_to or 0), "nguon": doc.get("nguon") or "",
@@ -912,6 +976,10 @@ def _mo_de_sua(ma, ban_luu, viec="luu"):
 	if _xung_dot(doc, ban_luu):
 		return doc, _ket_qua(doc, "xung_dot")
 	loi, _moi = kiem_viec(doc.trang_thai, viec, _la_chu(doc), nguoi_duyet_duoc(_vai(), _co_tk_pns()))
+	if loi and viec == "luu" and _bo_sung(doc):
+		# v793, Codex #741: hồ sơ duyệt thay theo iPOS còn thiếu: chính chủ đồng ý, bổ sung ô trống.
+		doc.flags.vgb_bo_sung = True
+		return doc, None
 	if loi:
 		# Bấm Gửi duyệt hai lần: lần sau thấy màn mới, không báo lỗi đỏ.
 		if viec == "gui" and _la_chu(doc) and da_xu_ly_truoc(viec, doc.trang_thai):
@@ -960,12 +1028,16 @@ def luu_phan(ma=None, phan=None, du_lieu=None, ban_luu=None):
 	doc, ra = _mo_de_sua(ma, ban_luu)
 	if ra:
 		return ra
-	if not phan_sua_duoc(doc.trang_thai, phan, _j(doc.get("phan_tra_lai"), [])):
+	if not _phan_mo(doc, phan):
 		frappe.throw("Phần này không mở để sửa.")
 	cu = {"bang_cap": _j(doc.get("bang_cap"), []), "chung_chi": _j(doc.get("chung_chi"), [])}
 	loi, gt = chuan_phan(phan, du_lieu, _hom_nay(), cu)
 	if loi:
 		frappe.throw(loi)
+	if doc.flags.get("vgb_bo_sung"):
+		doi = o_da_duyet_bi_doi(_hs(doc), gt)
+		if doi:
+			frappe.throw("Hồ sơ đã duyệt: chỉ điền ô còn trống. Cần đổi thông tin đã có thì báo Kế toán.")
 	if phan == "ngan_hang" and gt.get("ngan_hang") and not frappe.db.exists("Bank", gt["ngan_hang"]):
 		frappe.throw("Ngân hàng %s không có trong danh mục. Chọn lại trong danh sách." % gt["ngan_hang"])
 	if phan == "hoc_van":
@@ -979,7 +1051,7 @@ def luu_phan(ma=None, phan=None, du_lieu=None, ban_luu=None):
 		elif k in O_NGAY:
 			v = v or None
 		doc.set(k, v)
-	_ghi_nk(doc, "Lưu phần %s" % TEN_PHAN.get(phan, phan))
+	_ghi_nk(doc, ("Bổ sung phần %s" if doc.flags.get("vgb_bo_sung") else "Lưu phần %s") % TEN_PHAN.get(phan, phan))
 	_luu(doc)
 	return _cho_man(doc)
 
@@ -1039,9 +1111,11 @@ def _tai(ma, khe, du, ban_luu):
 	k = khe_hop_le(khe)
 	if not k:
 		frappe.throw("Không có chỗ tải tệp này.")
-	if not phan_sua_duoc(doc.trang_thai, k[0], _j(doc.get("phan_tra_lai"), [])):
-		frappe.throw("Phần này không mở để sửa.")
 	cd = _cd()
+	if not _phan_mo(doc, k[0], cd):
+		frappe.throw("Phần này không mở để sửa.")
+	if doc.flags.get("vgb_bo_sung") and _j(doc.get("tep"), {}).get(khe):
+		frappe.throw("Hồ sơ đã duyệt: chỉ tải tệp còn thiếu. Cần thay tệp đã có thì báo Kế toán.")
 	if cd["muc"].get(muc_cua_khe(khe)) == "an":
 		frappe.throw("Mục này đang ẩn trong Cài đặt nhân sự.")
 	if not _da_dong_y(doc):
@@ -1443,6 +1517,12 @@ def viec(nguoi, vai, chi_ma=None):
 				"cho_lam", "ho_so", str(r.modified)[:10])
 		else:
 			them(r, "Hoàn thiện hồ sơ nhân sự", cau, tt, "ho_so")
+	# v793, Codex #741: hồ sơ đã duyệt thay theo iPOS mà còn thiếu (đồng ý, giấy tờ): chính chủ bổ sung.
+	for r in frappe.get_all(DT, filters=dict(loc0, nguoi_dung=nguoi, trang_thai=DA_DUYET), fields=F, limit_page_length=0):
+		thieu = _thieu_cua(frappe.get_doc(DT, r.name))
+		if thieu:
+			them(r, "Bổ sung hồ sơ nhân sự", "Còn thiếu: %s" % "; ".join(thieu[:3]).lower()[:120], "cho_lam", "ho_so",
+				str(r.modified)[:10])
 	duyet_duoc = nguoi_duyet_duoc(vai, _co_tk_pns())
 	if duyet_duoc:
 		for r in frappe.get_all(DT, filters=dict(loc0, trang_thai=CHO_DUYET), fields=F, order_by="modified asc", limit_page_length=0):

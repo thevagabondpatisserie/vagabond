@@ -401,6 +401,21 @@ async function mo(vai, k) { TRA = k; MOI = null; var m = dungMoi(vai); await m.g
     dung('phần Thông tin thêm không có khối', !q(m, '[data-hstkphan]'));
   });
 
+  await ca('v793 Codex #741: hồ sơ duyệt thay theo iPOS còn thiếu: có lời đồng ý, câu bổ sung; ô đã có khoá, ô trống sửa được; tệp đã có không tải lại, không xoá; tệp thiếu tải được', async function () {
+    var k = kq('Đã duyệt', { bo_sung: 1, quyen: { luu: 1, gui: 0, duyet: 0, tra_lai: 0 }, thieu: ['Đồng ý cho dùng thông tin hồ sơ', 'Căn cước: ảnh căn cước hai mặt'] });
+    k.phan.forEach(function (p) { p.sua = p.k === 'cccd' ? 1 : 0; });
+    k.ho_so.so_cccd = '079000000412'; k.ho_so.tep = { cccd_1: { ten: 'phan-gia-huy-cccd-1.jpg', kb: 312, loai: 'anh' } };
+    var m = await mo([], k);
+    dung('có nút đồng ý', !!q(m, '[data-hsdy]'));
+    dung('câu bổ sung sau duyệt', chu(m.khung).indexOf('Hồ sơ đã duyệt theo thông tin iPOS. Bổ sung mục còn thiếu') >= 0);
+    dung('không có Gửi duyệt', !q(m, '[data-hsgui]'));
+    bam(q(m, '[data-hsphan="cccd"]')); await tick();
+    dung('ô số căn cước đã có thì khoá', m.khung.querySelectorAll('[data-hso="so_cccd"]')[0].getAttribute('disabled') !== null);
+    dung('ô ngày cấp còn trống thì sửa được', m.khung.querySelectorAll('[data-hso="ngay_cap"]')[0].getAttribute('disabled') === null);
+    dung('tệp đã có: không tải lại, không xoá', !q(m, '[data-hstai="cccd_1"]') && !q(m, '[data-hsxoatep="cccd_1"]') && !!q(m, '[data-hsxem="cccd_1"]'));
+    dung('tệp còn thiếu tải được', !!q(m, '[data-hstai="cccd_2"]'));
+  });
+
   console.log('v701 Hồ sơ nhân sự app: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');
   process.exit(ket.hong ? 1 : 0);
 })();
