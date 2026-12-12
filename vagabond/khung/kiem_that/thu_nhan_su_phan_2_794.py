@@ -72,17 +72,18 @@ def _gui():
 
 	from vagabond import cham_cong as cc
 	cd_goc = cc._cd
+	cdo_goc = ob_m._cai_dat
 
 	def cd_moc():
 		return dict(cd_goc(), gui_luong_tu="2000-01")
 
 	with patch.object(lk, "_gui_email", gia_gui), patch.object(lk, "_bao", lambda doc: None), patch.object(cc, "_cd", cd_moc):
 		la("bản 1 cũ không gửi", lk.gui_mot(l[0].name), lk.KHONG_GUI)
-		with patch.object(ob_m, "_cai_dat", lambda: {"email_phong_nhan_su": []}):
+		with patch.object(ob_m, "_cai_dat", lambda: dict(cdo_goc(), email_phong_nhan_su=[])):
 			la("thiếu email", lk.gui_mot(l[1].name), lk.LOI)
 		dung("lỗi ghi rõ", "Chưa có email Phòng Nhân sự" in (frappe.db.get_value(lk.DT, l[1].name, "loi") or ""))
 		frappe.db.set_value(lk.DT, l[1].name, "trang_thai", lk.CHO_GUI)
-		with patch.object(ob_m, "_cai_dat", lambda: {"email_phong_nhan_su": ["pns-gia@example.com"]}):
+		with patch.object(ob_m, "_cai_dat", lambda: dict(cdo_goc(), email_phong_nhan_su=["pns-gia@example.com"])):
 			lk.gui_mot(l[1].name)
 			la("lần một không lỗi", frappe.db.get_value(lk.DT, l[1].name, "loi"), "")
 			lk.gui_mot(l[1].name)
