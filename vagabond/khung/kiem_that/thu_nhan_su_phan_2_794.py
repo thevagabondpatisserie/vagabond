@@ -1,7 +1,7 @@
 """Ca bench v794: khoá kỳ công, lượt gửi tệp tính lương, phiếu biến động nhân sự và phép đã dùng
 từ iPOS trên ERPNext thật.
 
-Chỉ dùng tháng giả rất xa (2091) cho kỳ công, người giả của ca (_nguoi, @example.com) cho phiếu
+Chỉ dùng tháng rất cũ (2001, trước khi tiệm có dữ liệu) cho kỳ công, người giả của ca (_nguoi, @example.com) cho phiếu
 và phép. Không gửi email thật (_gui_email được thay), không đọc, không sửa bản ghi thật.
 """
 
@@ -22,7 +22,7 @@ from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, la
 from vagabond.khung.kiem_that.thu_nhan_su_them_712 import _nguoi
 
-THANG = "2091-03"
+THANG = "2001-03"  # bảng công không nhận tháng tương lai; 2001 không có dữ liệu thật
 
 
 def _luot(thang):
@@ -30,7 +30,7 @@ def _luot(thang):
 		order_by="ban asc")
 
 
-@ca("v794 khoá kỳ trên ERPNext thật (tháng giả 2091): khoá tạo dòng kỳ, bản 1 và đúng một lượt gửi; bấm lại không tăng bản; mở rồi khoá lại thành bản 2, lượt mới; tự khoá ngày 2 bỏ qua kỳ đã từng khoá")
+@ca("v794 khoá kỳ trên ERPNext thật (tháng cũ 2001): khoá tạo dòng kỳ, bản 1 và đúng một lượt gửi; bấm lại không tăng bản; mở rồi khoá lại thành bản 2, lượt mới; tự khoá ngày 2 bỏ qua kỳ đã từng khoá")
 def _khoa_ky():
 	from vagabond import cham_cong as cc
 	la("chưa có kỳ của tháng giả", frappe.db.exists(cc.DT_KY, {"thang": THANG}), None)
@@ -43,16 +43,16 @@ def _khoa_ky():
 	la("xếp gửi lại cùng bản không tạo dòng mới", lk.xep_gui(THANG, 1), None)
 	lk.dat_khoa(THANG, 0, frappe.session.user)
 	la("mở khoá giữ số bản", frappe.db.get_value(cc.DT_KY, {"thang": THANG}, ["khoa", "ban"]), (0, 1))
-	kq = lk.tu_khoa(chi_ma=[], hom_nay="2091-04-02")
+	kq = lk.tu_khoa(chi_ma=[], hom_nay="2001-04-02")
 	la("máy không khoá chồng kỳ Kế toán đã mở để sửa", (kq.get("thang"), kq.get("bo_qua")), (THANG, 1))
 	k3 = lk.dat_khoa(THANG, 1, frappe.session.user)
 	la("khoá lại là bản 2", k3["ban"], 2)
 	la("hai lượt, mỗi bản một", [(r.ban, r.trang_thai) for r in _luot(THANG)], [(1, lk.CHO_GUI), (2, lk.CHO_GUI)])
-	t = "2091-05"
-	kq = lk.tu_khoa(chi_ma=[], hom_nay="2091-06-02")
+	t = "2001-05"
+	kq = lk.tu_khoa(chi_ma=[], hom_nay="2001-06-02")
 	la("tự khoá tháng chưa từng khoá", (kq.get("thang"), kq.get("khoa"), kq.get("ban")), (t, 1, 1))
 	la("ghi máy tự khoá", frappe.db.get_value(cc.DT_KY, {"thang": t}, "tu_dong"), 1)
-	la("trước ngày khoá thì chưa làm", lk.tu_khoa(chi_ma=[], hom_nay="2091-06-01").get("thang"), None)
+	la("trước ngày khoá thì chưa làm", lk.tu_khoa(chi_ma=[], hom_nay="2001-06-01").get("thang"), None)
 
 
 @ca("v794 lượt gửi trên ERPNext thật: bản cũ sau khi khoá lại thì Không gửi; thiếu email Phòng Nhân sự thì Lỗi; đủ thì Đang gửi kèm mã băm tệp; gửi hai lần chỉ một thư; Gửi lại tăng lần gửi")
@@ -68,7 +68,13 @@ def _gui():
 		thu.append((tuple(nhan), thang, ban, len(tep)))
 		return None
 
-	with patch.object(lk, "_gui_email", gia_gui), patch.object(lk, "_bao", lambda doc: None):
+	from vagabond import cham_cong as cc
+	cd_goc = cc._cd
+
+	def cd_moc():
+		return dict(cd_goc(), gui_luong_tu="2000-01")
+
+	with patch.object(lk, "_gui_email", gia_gui), patch.object(lk, "_bao", lambda doc: None), patch.object(cc, "_cd", cd_moc):
 		la("bản 1 cũ không gửi", lk.gui_mot(l[0].name), lk.KHONG_GUI)
 		with patch.object(ob_m, "_cai_dat", lambda: {"email_phong_nhan_su": []}):
 			la("thiếu email", lk.gui_mot(l[1].name), lk.LOI)
@@ -116,19 +122,20 @@ def _phep():
 	tag = uuid.uuid4().hex[:5]
 	hs, nv, _bp, ho = _nguoi("PH" + tag, 2)
 	em = [frappe.db.get_value(hs_m.DT, x, "email") for x in hs]
+	NAM = hs_m._hom_nay().year
 	with patch.object(cc, "_cd", _cd_co_phep(cc._cd)):
 		tep = _tep_phep([["A", em[0], 2.5], ["B", em[1], 0], ["C", "khong-co-%s@example.com" % tag, 1]])
-		kq = ch.lam_nhap_phep(tep, "phep_kt794", 2091, chi_hs=hs)
+		kq = ch.lam_nhap_phep(tep, "phep_kt794", NAM, chi_hs=hs)
 		la("kết quả", sorted(d["kq"] for d in kq["dong"]), sorted([ch.PH_SE_GHI, ch.PH_SE_GHI, ch.PH_KHONG_THAY]))
 		la("ghi 2", kq["da_ghi"], 2)
-		la("đọc lại", yc.phep_ngoai(nv[0], "phep_kt794", 2091), 2.5)
-		la("năm khác 0", yc.phep_ngoai(nv[0], "phep_kt794", 2090), 0.0)
+		la("đọc lại", yc.phep_ngoai(nv[0], "phep_kt794", NAM), 2.5)
+		la("năm khác 0", yc.phep_ngoai(nv[0], "phep_kt794", NAM - 1), 0.0)
 		ln = [x for x in cc._cd()["loai_nghi"] if x["ma"] == "phep_kt794"][0]
-		p = yc.phep_loai(nv[0], ln, cc.ngay("2091-06-10"))
+		p = yc.phep_loai(nv[0], ln, cc.ngay("%d-06-10" % NAM))
 		la("cộng vào đã dùng năm", (p.get("ngoai"), p.get("da_nam")), (2.5, 2.5))
-		la("chạy lại Giữ nguyên", ch.lam_nhap_phep(tep, "phep_kt794", 2091, chi_hs=hs)["da_ghi"], 0)
-		ch.lam_nhap_phep(_tep_phep([["A", em[0], 4]]), "phep_kt794", 2091, chi_hs=hs)
-		la("ghi lại thay số cũ", yc.phep_ngoai(nv[0], "phep_kt794", 2091), 4.0)
+		la("chạy lại Giữ nguyên", ch.lam_nhap_phep(tep, "phep_kt794", NAM, chi_hs=hs)["da_ghi"], 0)
+		ch.lam_nhap_phep(_tep_phep([["A", em[0], 4]]), "phep_kt794", NAM, chi_hs=hs)
+		la("ghi lại thay số cũ", yc.phep_ngoai(nv[0], "phep_kt794", NAM), 4.0)
 	dung("nhật ký", "Nhập phép đã dùng từ iPOS" in (frappe.db.get_value(hs_m.DT, hs[0], "nhat_ky") or ""))
 	_ = ho
 
