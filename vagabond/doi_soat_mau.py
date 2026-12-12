@@ -1832,6 +1832,121 @@ def doc_the_shinhan(tep, mau):
 	return kq
 
 
+# v797: sao kê thẻ doanh nghiệp Shinhan gửi trong THÂN thư HTML ("Monthly
+# Statement Invoice", không đính kèm) tới hộp thư hoá đơn. Hộp thư đối soát nhận
+# thân thư thành tệp HTML (doi_soat_doc.doc_html: mỗi hàng bảng một hàng ô).
+_THE_THU = dict(ngay_gd=["transaction date", "ngay giao dich"], ngay_bt=["acquiring date", "ngay but toan"],
+	dv=["descriptions of transaction", "mo ta giao dich"], qg=["country/city", "quoc gia"],
+	goc=["original amount", "so tien goc"], vnd=["transaction amount", "so tien giao dich"])
+
+
+def _nhan_o(o, nhan):
+	"""Ô số đứng sau ô nhãn (so "bắt đầu bằng", đã chuẩn hoá) trong lưới HTML."""
+	for h in o:
+		for c, v in enumerate(h[:-1]):
+			if chuan(v).startswith(nhan):
+				return chu(h[c + 1]).strip()
+	return None
+
+
+def nhan_the_shinhan_thu(tep):
+	for t in _trang_luoi(tep):
+		if _nhan_o(t["o"], "statement period") is not None and tim_tieu_de(t["o"], _THE_THU, 80)[0] is not None:
+			return "the_shinhan_thu"
+	return None
+
+
+def doc_the_shinhan_thu(tep, mau):
+	"""Sao kê thẻ Shinhan trong thân thư. Cùng khuôn kết quả với PDF và bảng
+	gõ tay: kỳ theo Statement Period, ngày đến hạn, bốn ô đầu (trễ hạn tháng
+	trước, lãi phạt trễ, thanh toán tháng này, tổng cộng), dòng giao dịch,
+	Your Spend, Fees, Billing Amount. Tài khoản ghi theo bốn số cuối thẻ như
+	bảng gõ tay để các kỳ nối tiếp nhau; thư chỉ in số tài khoản đã che."""
+	o = next(t["o"] for t in _trang_luoi(tep) if tim_tieu_de(t["o"], _THE_THU, 80)[0] is not None)
+	kq = ket_qua(mau, "the", "Thẻ tín dụng Shinhan", "")
+	ky = re.match(r"(\d{2}-\d{2}-\d{4})\s*~\s*(\d{2}-\d{2}-\d{4})", _nhan_o(o, "statement period") or "")
+	if not ky:
+		raise LoiMau("Không đọc được Statement Period (chu kỳ sao kê) trong thư Shinhan.")
+	kq["tu_ngay"], kq["den_ngay"] = ngay(ky.group(1)), ngay(ky.group(2))
+	so = {}
+	for nhan, khoa in (("late payment amount", "chua_tra_truoc"), ("late payment interest", "phi_cham"),
+			("current month payment amount", "den_han_thang"), ("total billing amount", "den_han")):
+		v = _nhan_o(o, nhan)
+		if v is None:
+			kq["loi"].append("Không thấy ô %s trong thư Shinhan." % nhan.title())
+			continue
+		try:
+			so[khoa] = _vnd_bang(v.replace("VND", ""))
+		except LoiDong as e:
+			kq["loi"].append(str(e))
+	r0, cot = tim_tieu_de(o, _THE_THU, 80)
+	the4 = ""
+	spend = fees = billing = None
+	sau_spend = False
+	dem = {}
+	for r in range(r0 + 1, len(o)):
+		h = [chu(x).strip() for x in o[r]]
+		dau = chuan(h[0]) if h else ""
+		mc = re.search(r"card\s*number\s*([0-9X-]+)", " ".join(h), re.I)
+		if mc:
+			the4 = re.sub(r"[^0-9X]", "", mc.group(1).upper())[-4:]
+			continue
+		if dau.startswith("your spend for this month"):
+			spend, sau_spend = _vnd_bang(h[-1]), True
+			continue
+		if dau == "fees" or dau.startswith("fees "):
+			fees = _vnd_bang(h[-1])
+			continue
+		if dau.startswith("billing amount of the current month"):
+			billing = _vnd_bang(h[-1])
+			continue
+		if len(h) <= max(cot.values()) or not re.match(r"^\d{2}-\d{2}-\d{4}$", h[cot["ngay_bt"]]):
+			continue
+		try:
+			dv = re.sub(r"\s+", " ", h[cot["dv"]]).strip()
+			ngd, ngay_bt = ngay(h[cot["ngay_gd"]], "Ngày giao dịch"), ngay(h[cot["ngay_bt"]], "Ngày bút toán")
+			tien = _vnd_bang(h[cot["vnd"]])
+			mg = re.match(r"^([A-Z]{3})\s*(-?[\d,]+(?:\.\d+)?)$", h[cot["goc"]])
+			tien_te, goc = (mg.group(1), mg.group(2)) if mg else ("VND", h[cot["goc"]])
+			qg = h[cot["qg"]]
+			loai = "phi" if (sau_spend or not qg) else ("hoan" if tien < 0 else "phat_sinh")
+			if "interest" in dv.lower() or "lãi" in dv.lower():
+				loai = "lai"
+			goc_ = "%s:%s:%s:%s:%s" % (the4, ngd, ngay_bt, dv, tien)
+			dem[goc_] = dem.get(goc_, 0) + 1
+			kq["dong"].append(dong_moi(
+				ma_su_kien="%s:%s" % (goc_, dem[goc_]), merchant=the4, ngay=ngay_bt, loai=loai,
+				ma_don=dv[:60], ma_tham_chieu=dv[:60], ma_can_cu=dv[:60] if loai in ("phi", "lai") else "",
+				tien_hang=tien, thuc_nhan=tien, mo_ta=("%s %s" % (dv, qg)).strip()[:120],
+				them=dict(ngay_gd=ngd, tien_goc=goc, tien_te=tien_te)))
+		except LoiDong as e:
+			them_loi(kq, r + 1, e, h)
+	if not the4:
+		kq["loi"].append("Không thấy dòng Card Number (bốn số cuối thẻ) trong thư Shinhan.")
+	if spend is None or billing is None:
+		kq["loi"].append("Không thấy dòng Your Spend For This Month hoặc Billing Amount of the Current Month trong thư Shinhan.")
+	elif not kq["dong_loi"]:
+		ps = sum(d["thuc_nhan"] for d in kq["dong"] if d["loai"] in ("phat_sinh", "hoan"))
+		ph = sum(d["thuc_nhan"] for d in kq["dong"] if d["loai"] in ("phi", "lai"))
+		if ps != spend:
+			kq["loi"].append("Cộng giao dịch %s khác Your Spend %s." % (_so_vn(ps), _so_vn(spend)))
+		if ph != (fees or 0):
+			kq["loi"].append("Cộng phí %s khác dòng Fees %s." % (_so_vn(ph), _so_vn(fees or 0)))
+		if spend + (fees or 0) != billing:
+			kq["loi"].append("Your Spend cộng Fees khác Billing Amount.")
+		if "den_han_thang" in so and so["den_han_thang"] != billing:
+			kq["loi"].append("Số tiền thanh toán tháng hiện tại khác Billing Amount.")
+		if len(so) == 4 and so["chua_tra_truoc"] + so["phi_cham"] + so["den_han_thang"] != so["den_han"]:
+			kq["loi"].append("Thanh toán trễ + lãi phạt trễ + tháng hiện tại khác Tổng cộng.")
+	ngay_sk, ngay_dh = _nhan_o(o, "statement date"), _nhan_o(o, "payment due date")
+	kq["tai_khoan"] = "SHB-THE:%s" % the4 if the4 else ""
+	kq["tong"] = dict(spend=spend, fees=fees or 0, billing=billing, thuc_nhan=billing, **so)
+	kq["them"].update(ngay_sao_ke=ngay(ngay_sk) if ngay_sk else "", ngay_den_han=ngay(ngay_dh) if ngay_dh else "",
+		the=sorted({d["merchant"] for d in kq["dong"]}), tu_than_thu=1)
+	kq["ngay_tien_ve"] = kq["them"]["ngay_den_han"]
+	return kq
+
+
 _THE_BANG = dict(ngay_gd=["ngay giao dich"], ngay_bt=["ngay but toan"], dv=["don vi chap nhan the"],
 	goc=["so tien goc"], vnd=["so tien(vnd)", "so tien (vnd)", "so tien vnd"])
 
@@ -2093,6 +2208,7 @@ MAU = [
 	# Codex #458: cột thứ tư là TÊN NGUỒN (vendor) dùng cho sức khoẻ nguồn, không
 	# phải tên mẫu; bảng gõ tay là định dạng khác của cùng một nguồn thẻ Shinhan.
 	("the_shinhan_bang", nhan_the_shinhan_bang, doc_the_shinhan_bang, "Thẻ tín dụng Shinhan", "the"),
+	("the_shinhan_thu", nhan_the_shinhan_thu, doc_the_shinhan_thu, "Thẻ tín dụng Shinhan", "the"),
 ]
 
 TEN_MAU = {
@@ -2102,6 +2218,7 @@ TEN_MAU = {
 	"greensm_ngon": "Xanh SM Ngon", "grabfood": "GrabFood", "befood": "beFood", "be": "Be for Business",
 	"grab_business": "Grab for Business", "grab_business_cu": "Grab for Business (kiểu cũ)",
 	"xanh_taxi": "Xanh SM doanh nghiệp", "the_shinhan": "Thẻ tín dụng Shinhan", "the_shinhan_bang": "Thẻ tín dụng Shinhan (bảng gõ tay)",
+	"the_shinhan_thu": "Thẻ tín dụng Shinhan (thân thư)",
 }
 
 

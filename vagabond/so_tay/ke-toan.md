@@ -1404,6 +1404,31 @@ beFood không gửi file đối soát qua email. Kế toán tải tệp Báo cá
 - Đơn không thành công có thu nhập 0 thì máy bỏ qua.
 - Bill BeFood chưa có báo cáo thì hiện Chờ báo cáo ở màn Bill chưa khớp đối tác, không gửi tin nhắc.
 
+## Đối soát Grab for Business, Xanh SM, Be, thẻ Shinhan tải tay hằng tháng
+Từ khoá: Grab for Business, Xanh SM doanh nghiệp, Be for Business, thẻ tín dụng Shinhan, tải tay, thư đối soát chưa về, chưa nối, hoá đơn mua cả kỳ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc duyệt | Đối soát nhà cung cấp | [[Duyệt]], [[Đối chiếu lại]] |
+
+Ba bên chuyến đi không gửi thư tới doisoat@, kế toán tải tay tệp gốc. Từ v797 tệp tải tay giám đốc đã duyệt tính là đã có: tin "thư đối soát chưa về" thôi nhắc kỳ đó. Sao kê thẻ Shinhan về email hoadon@ đầu tháng, nằm trong thân thư: chuyển tiếp thư đó tới doisoat@ thì máy tự đọc, không cần tải tay.
+
+**Các bước**
+1. Kế toán tải tay tệp gốc của kỳ.
+2. Giám đốc mở thẻ Chờ duyệt, bấm [[Duyệt]]. Người tải không tự duyệt được.
+3. Bước 5 Nối chứng từ cần hoá đơn mua: Xanh SM, Be một hoá đơn cả kỳ đúng tổng tiền, hoặc vài hoá đơn cùng ngày cộng đúng tổng; Grab hoá đơn từng chuyến theo Số hoá đơn nhà cung cấp. Chuyến giao hàng chưa có Vận đơn chỉ ghi chú, không chặn.
+4. Hoá đơn mua vào sau: máy tự đối chiếu lại mỗi giờ trong 60 ngày. Cần ngay thì bấm [[Đối chiếu lại]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| thiếu hoá đơn mua cả kỳ | Nhập hoá đơn mua kỳ đó, đúng tổng tiền, đúng nhà cung cấp |
+| thiếu hoá đơn mua C26T... số ... | Hoá đơn mua của Grab ghi đúng số đó ở ô Số hoá đơn nhà cung cấp |
+
+**Lưu ý**
+- Thẻ tín dụng Shinhan chưa có nối từng giao dịch với chứng từ, bước 5 còn vàng.
+- Chỉ đổi trạng thái đối soát, không tạo hay sửa chứng từ.
+
 ## Đối chiếu tiền về của đối tác giao đồ ăn
 Từ khoá: tiền về, lệch tiền về, chưa thấy tiền về, cần chọn tiền về, ShopeeFood, GrabFood, Payoo, OnePay, sao kê, SePay, chờ tiền về
 

@@ -715,7 +715,9 @@ def _():
 	la("giao hàng có hoá đơn riêng: có vận đơn, thiếu hoá đơn mua", tt, "Không thấy chứng từ")
 	dung("ghi chú nói có vận đơn và thiếu hoá đơn mua", "Vận đơn VD-1" in gc and "thiếu hoá đơn mua C26TGB số 123" in gc)
 	tt, gc = f(1, "C26TGB#123", None, "PI-1")
-	la("có hoá đơn mua, thiếu vận đơn", (tt, "thiếu vận đơn" in gc), ("Không thấy chứng từ", True))
+	# v797: đã có hoá đơn mua thì thiếu vận đơn chỉ ghi chú.
+	la("có hoá đơn mua, thiếu vận đơn: nối, ghi chú chưa có vận đơn", (tt, "chưa có vận đơn" in gc), ("Đã nối", True))
+	la("giao hàng không có hoá đơn mua nào để bám: vẫn cần vận đơn", f(1, "", None, None)[0], "Không thấy chứng từ")
 	la("đủ cả hai", f(1, "C26TGB#123", "VD-1", "PI-1")[0], "Đã nối")
 	la("chuyến thường không cần chứng từ", f(0, "", None, None), ("Chưa nối", ""))
 	la("số hoá đơn không kèm ký hiệu (Be, hoá đơn gộp kỳ) không bắt hoá đơn mua từng chuyến", f(0, "0001234", None, None)[0], "Chưa nối")

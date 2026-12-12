@@ -61,6 +61,9 @@ TK_THE = "3411"
 NGAY_TRE = 10
 MAU_PDF = "the_shinhan"
 MAU_BANG = "the_shinhan_bang"
+# v797: sao kê đọc từ thân thư Shinhan có chu kỳ thật như PDF.
+MAU_THU = "the_shinhan_thu"
+MAU_CO_CHU_KY = (MAU_PDF, MAU_THU)
 MAU_META = (re.compile(r"^\s*FACEBK\b", re.I), re.compile(r"^\s*FACEBOOK\b", re.I), re.compile(r"^\s*META\s+(PLATFORMS|ADS)\b", re.I))
 MAU_PHI_NGOAI = re.compile(r"FOREIGN|NGOAI\s*TE|NGOẠI\s*TỆ|CONVERSION|CROSS\s*BORDER|\bFX\b|TRANSACTION\s*FEE|PHI\s*GIAO\s*DICH|PHÍ\s*GIAO\s*DỊCH", re.I)
 MAU_KHONG = re.compile(r"ANNUAL|THUONG\s*NIEN|THƯỜNG\s*NIÊN|INTEREST|\bLAI\b|\bLÃI\b|LATE|CHAM\s*TRA|CHẬM\s*TRẢ", re.I)
@@ -476,9 +479,9 @@ def _doc_dong_mb(cty, ky):
 def _chu_ky(cty):
 	return [(getdate(r.tu_ngay), getdate(r.den_ngay)) for r in frappe.db.sql(
 		"""select tu_ngay, den_ngay from `tabVagabond Doi Soat Nguon`
-		where nhom='Thẻ tín dụng' and company=%s and mau=%s and trang_thai != 'Lỗi tệp'
+		where nhom='Thẻ tín dụng' and company=%s and mau in %s and trang_thai != 'Lỗi tệp'
 			and coalesce(duong_vao, '') not in ('Chờ duyệt', 'Từ chối') and tu_ngay is not null and den_ngay is not null""",
-		(cty, MAU_PDF), as_dict=True)]
+		(cty, MAU_CO_CHU_KY), as_dict=True)]
 
 
 def _sao_ke_cho_duyet(cty):

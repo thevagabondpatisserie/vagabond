@@ -630,6 +630,60 @@ MST_NCC = {"be": "0108269207", "xanh_taxi": "0110269067", "grab_business": "0312
 	"grab_business_cu": "0312650437"}
 
 
+def o_so_hoa_don_mua(co_custom_hddt_so):
+	"""Ô giữ số hoá đơn trên Hoá đơn mua. THUẦN. v797: hoá đơn mua lên từ hoá
+	đơn đầu vào ghi số ở bill_no (Số hoá đơn nhà cung cấp); chỉ dùng
+	custom_hddt_so khi site có ô đó trên hoá đơn mua."""
+	return "custom_hddt_so" if co_custom_hddt_so else "bill_no"
+
+
+def so_hoa_don_bien_the(so):
+	"""Các cách ghi cùng một số hoá đơn: nguyên văn, bỏ số 0 đầu, đệm đủ 8 số
+	(hoá đơn điện tử in số 8 chữ số). THUẦN, không trùng lặp, giữ thứ tự."""
+	so = str(so or "").strip()
+	gon = so.lstrip("0")
+	ra = []
+	for x in (so, gon, gon.zfill(8) if gon.isdigit() else ""):
+		if x and x not in ra:
+			ra.append(x)
+	return ra or [""]
+
+
+def loc_nam_ky_hieu(ung, ky_hieu):
+	"""Số hoá đơn lặp lại mỗi năm. THUẦN. Ký hiệu hoá đơn điện tử dạng
+	1C26TNA: hai chữ số sau chữ cái là năm (26 = 2026). Chỉ giữ hoá đơn có
+	ngày ghi sổ đúng năm đó, kể cả khi chỉ tìm thấy một hoá đơn (Codex #745:
+	hoá đơn năm nay chưa về thì không nối nhầm hoá đơn cùng số năm trước)."""
+	m = re.match(r"^\d?[A-Z](\d{2})", str(ky_hieu or "").strip().upper())
+	if not m:
+		return ung
+	nam = "20" + m.group(1)
+	return [u for u in ung if str(u.get("posting_date") or "")[:4] in ("", nam)]
+
+
+def chon_hoa_don_ky(pi, tong):
+	"""Hoá đơn mua cả kỳ của nguồn Be, Xanh SM. THUẦN.
+
+	Trả (danh sách tên, gop). Ưu tiên hoá đơn đúng tổng tiền (gop=False, có
+	thể nhiều tên thì để kế toán chọn). Không có thì tìm MỘT ngày có từ hai
+	hoá đơn trở lên cộng đúng tổng (gop=True); hai ngày cùng cộng đúng thì
+	không đoán, trả rỗng."""
+	def dong(x):
+		return int(round(float(x or 0)))
+	tong = dong(tong)
+	if not tong:
+		return [], False
+	mot = [p["name"] for p in pi if dong(p.get("grand_total")) == tong]
+	if mot:
+		return mot, False
+	ngay = {}
+	for p in pi:
+		ngay.setdefault(str(p.get("posting_date") or ""), []).append(p)
+	hop = [sorted(x["name"] for x in ds) for d, ds in sorted(ngay.items())
+		if d and len(ds) > 1 and sum(dong(x.get("grand_total")) for x in ds) == tong]
+	return (hop[0], True) if len(hop) == 1 else ([], False)
+
+
 def chung_tu_chuyen(giao_hang, hoa_don_nguon, van_don, purchase_invoice, ky=None):
 	"""Trạng thái nối của một dòng chuyến đi. THUẦN.
 
@@ -640,13 +694,17 @@ def chung_tu_chuyen(giao_hang, hoa_don_nguon, van_don, purchase_invoice, ky=None
 	Chỉ "Đã nối" khi ĐỦ mọi chứng từ cần có; thiếu thì nói rõ thiếu gì.
 	Trả (trạng thái, ghi chú)."""
 	can = []
-	if giao_hang:
-		can.append(("van_don", "vận đơn"))
 	if hoa_don_nguon and "#" in hoa_don_nguon:
 		can.append(("purchase_invoice", "hoá đơn mua " + hoa_don_nguon.replace("#", " số ")))
 	pi_ky = (ky or {}).get("pi")
 	if ky is not None:
 		can.append(("ky", "hoá đơn mua cả kỳ"))
+	# v797: Sales đặt xe giao hàng ngoài app nên phần lớn chuyến không có vận
+	# đơn. Chuyến đã có hoá đơn mua làm chứng từ thì vận đơn chỉ ghi chú, không
+	# chặn; chuyến không có hoá đơn mua nào để bám thì vẫn cần vận đơn.
+	bo_van_don = bool(giao_hang) and bool(can) and not van_don
+	if giao_hang and not can:
+		can.append(("van_don", "vận đơn"))
 	co = {"van_don": van_don, "purchase_invoice": purchase_invoice, "ky": pi_ky}
 	da_co = ", ".join(x for x in (("Vận đơn " + van_don) if van_don else "",
 		("Hoá đơn mua " + purchase_invoice) if purchase_invoice else "",
@@ -654,7 +712,7 @@ def chung_tu_chuyen(giao_hang, hoa_don_nguon, van_don, purchase_invoice, ky=None
 	thieu = [ten for k, ten in can if not co[k]]
 	if can:
 		if not thieu:
-			return "Đã nối", da_co
+			return "Đã nối", da_co + ("; chuyến giao hàng chưa có vận đơn trong app." if bo_van_don else "")
 		if ky is not None and not pi_ky and len((ky or {}).get("nhieu") or []) > 1:
 			return "Nhiều chứng từ", ((da_co + "; ") if da_co else "") + "nhiều hoá đơn mua cùng tổng tiền kỳ: " + \
 				", ".join(ky["nhieu"][:5]) + "."

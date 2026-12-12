@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v797
+- Đối soát Grab for Business, Xanh SM, Be, thẻ Shinhan tải tay hằng tháng
+
 ## v796
 - Khoá kỳ tự động và gửi tệp tính lương
 - Biến động nhân sự: báo nghỉ việc, đổi lương, chức vụ
