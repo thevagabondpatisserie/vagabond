@@ -280,6 +280,40 @@ def _luong_su_kien():
 	dung("tệp tính lương không dùng lương hiện tại", "luong_hien_tai(" not in than and "luong_su_kien(" in than)
 
 
+@ca("v794 Codex #744 vòng 2: đánh giá thử việc chỉ thành nguồn lương khi đã duyệt và đã tới ngày chính thức; lương đánh giá luôn là lương tháng, không theo cách tính giờ của onboard")
+def _dg_nguon_luong():
+	hn = "2027-03-10"
+	nhap = {"name": "DG-2", "trang_thai": "Chờ duyệt", "ngay_chinh_thuc": "2027-03-01", "luong_chinh_thuc": 9000000}
+	tra = {"name": "DG-3", "trang_thai": "Trả lại", "ngay_chinh_thuc": "2027-03-01", "luong_chinh_thuc": 9500000}
+	tuong_lai = {"name": "DG-4", "trang_thai": "Đã duyệt", "ngay_chinh_thuc": "2027-04-01", "luong_chinh_thuc": 9900000}
+	duyet = {"name": "DG-1", "trang_thai": "Hoàn tất", "ngay_chinh_thuc": "2027-03-01", "luong_chinh_thuc": 8500000}
+	la("bỏ chờ duyệt, trả lại, ngày tương lai", (bd.chon_danh_gia([nhap, tra, tuong_lai, duyet], hn) or {}).get("name"), "DG-1")
+	la("chỉ có bản chờ duyệt", bd.chon_danh_gia([nhap], hn), None)
+	la("ngày trống coi như đã tới", bd.chon_danh_gia([dict(duyet, ngay_chinh_thuc=None)], hn)["name"], "DG-1")
+	for tt in ("Đã duyệt", "Đã gửi Phòng Nhân sự", "Hoàn tất"):
+		dung("tính " + tt, bd.chon_danh_gia([dict(duyet, trang_thai=tt)], hn) is not None)
+	from vagabond import thu_viec as tv
+	la("đúng bộ trạng thái đã duyệt của thu_viec", set(bd.DG_DA_DUYET), {tv.DA_DUYET, tv.DA_GUI, tv.HOAN_TAT})
+
+	class Dd(dict):
+		__getattr__ = dict.get
+	goi = {}
+
+	def get_all(dt, filters=None, **kw):
+		if dt == tv.DT:
+			goi["loc"] = filters
+			return [Dd(x) for x in ([nhap, duyet] if filters.get("trang_thai") is None else [x for x in [nhap, duyet] if x["trang_thai"] in filters["trang_thai"][1]])]
+		return []
+	ob = Dd(cach_tinh_luong="Theo giờ", luong_gio=30000, luong_chinh_thuc=0, ten_phu_cap="", phu_cap=0)
+	with patch.object(bd.frappe, "get_all", get_all), patch.object(bd.frappe.db, "get_value", lambda *a, **k: ob), \
+			patch.object(bd.frappe.utils, "nowdate", lambda: hn, create=True):
+		ng = bd.nguon_luong("HSNS-GIA-1", "OB-GIA-1")
+	dung("lọc trạng thái ở câu hỏi", (goi.get("loc") or {}).get("trang_thai") == ["in", list(bd.DG_DA_DUYET)])
+	la("đánh giá đã duyệt là lương tháng dù onboard theo giờ", (ng["dg"][0][1]["cach_luong"], ng["dg"][0][1]["luong"]), ("Theo tháng", 8500000))
+	la("onboard vẫn theo giờ", (ng["ob"][0][1]["cach_luong"], ng["ob"][0][1]["luong"]), ("Theo giờ", 30000))
+	la("chính thức lấy đánh giá", (bd.luong_su_kien(ng, "chinh_thuc")["cach_luong"], bd.luong_su_kien(ng, "chinh_thuc")["luong"]), ("Theo tháng", 8500000))
+
+
 @ca("v794 dòng tệp tính lương của phiếu: nghỉ việc có ngày cuối, lý do, số ngày báo trước; đổi lương ghi lương cũ và mới")
 def _dong_tep():
 	n = bd.dong_cho_tep({"loai": bd.NGHI, "ho_ten": "A", "ten_bo_phan": "Bếp", "ngay_hieu_luc": "2027-01-31", "ngay_bao": "2027-01-01", "ly_do": "Đi học",

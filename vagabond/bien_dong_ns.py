@@ -221,6 +221,24 @@ def luong_tu(nguon):
 	return ra
 
 
+# Đánh giá thử việc chỉ thành nguồn lương khi đã duyệt (Codex #744): bản nháp, chờ duyệt, trả lại không tính.
+DG_DA_DUYET = ("Đã duyệt", "Đã gửi Phòng Nhân sự", "Hoàn tất")
+
+
+def chon_danh_gia(ds, hom_nay):
+	"""THUẦN: trong các đánh giá thử việc Đạt (mới trước), lấy bản đầu tiên đã duyệt và đã tới ngày chính
+	thức (ô trống coi như đã tới). Không có thì None."""
+	hn = str(hom_nay)[:10]
+	for d in ds or []:
+		if d.get("trang_thai") not in DG_DA_DUYET:
+			continue
+		nct = str(d.get("ngay_chinh_thuc") or "")[:10]
+		if nct and nct > hn:
+			continue
+		return d
+	return None
+
+
 def luong_su_kien(ng, su_kien):
 	"""THUẦN (Codex #744): lương ghi cho một sự kiện của tệp tính lương lấy đúng nguồn của sự kiện,
 	không lấy lương hiện tại: vào làm theo đề xuất onboard; chính thức theo đánh giá thử việc Đạt (ô
@@ -359,15 +377,20 @@ def nguon_luong(ho_so, onboard=None, bo=None):
 			m = _j(p.moi, {})
 			if any(o in m for o in O_LUONG):
 				nguon.append(("Phiếu %s" % p.name, {o: m.get(o) for o in O_LUONG}))
-	dg = frappe.get_all("Vagabond Danh Gia Thu Viec", filters={"ho_so": ho_so, "ket_qua": "Đạt", "luong_chinh_thuc": [">", 0]},
-		fields=["name", "luong_chinh_thuc", "ten_phu_cap", "phu_cap"], order_by="creation desc", limit_page_length=1) if ho_so else []
+	from vagabond import thu_viec as tv
+	dg = frappe.get_all(tv.DT, filters={"ho_so": ho_so, "ket_qua": tv.DAT, "luong_chinh_thuc": [">", 0], "trang_thai": ["in", list(DG_DA_DUYET)]},
+		fields=["name", "trang_thai", "ngay_chinh_thuc", "luong_chinh_thuc", "ten_phu_cap", "phu_cap"], order_by="creation desc",
+		limit_page_length=0) if ho_so else []
+	dg = chon_danh_gia(dg, frappe.utils.nowdate())
 	ob = None
 	if onboard:
 		ob = frappe.db.get_value("Vagabond Onboard", onboard, ["cach_tinh_luong", "luong_chinh_thuc", "luong_gio", "ten_phu_cap", "phu_cap"],
 			as_dict=True)
 	if dg:
-		nguon.append(("Đánh giá thử việc", {"cach_luong": (ob or {}).get("cach_tinh_luong") or "Theo tháng", "luong": dg[0].luong_chinh_thuc,
-			"ten_phu_cap": dg[0].ten_phu_cap, "phu_cap": dg[0].phu_cap}))
+		# Lương chính thức trong đánh giá thử việc luôn là lương tháng (thu_viec.van_ban ghi "/tháng"),
+		# không theo cách tính của onboard (Codex #744).
+		nguon.append(("Đánh giá thử việc", {"cach_luong": "Theo tháng", "luong": dg["luong_chinh_thuc"],
+			"ten_phu_cap": dg.get("ten_phu_cap"), "phu_cap": dg.get("phu_cap")}))
 	if ob:
 		gio = (ob.cach_tinh_luong or "") == "Theo giờ"
 		nguon.append(("Đề xuất onboard", {"cach_luong": ob.cach_tinh_luong, "luong": ob.luong_gio if gio else ob.luong_chinh_thuc,
@@ -378,7 +401,7 @@ def nguon_luong(ho_so, onboard=None, bo=None):
 
 def luong_hien_tai(nhan_vien, ho_so, onboard=None, bo=None):
 	"""MỘT nguồn cho lương hiện tại của một người (màn đề xuất, phiếu): phiếu đã áp mới nhất, rồi đánh
-	giá thử việc Đạt, rồi đề xuất onboard."""
+	giá thử việc Đạt đã duyệt và đã tới ngày chính thức, rồi đề xuất onboard."""
 	n = nguon_luong(ho_so, onboard, bo)
 	return luong_tu(n["phieu"] + n["dg"] + n["ob"])
 

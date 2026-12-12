@@ -219,3 +219,26 @@ def _huy_giu_lich():
 		frappe.db.set_value(bd.DT, r2["ma"], "ngay_hieu_luc", str(hn - datetime.timedelta(days=1)))
 		bd.ap_den_han(chi_ma=[lich], chi_phieu=[r2["ma"]])
 		la("áp tới hạn thì bỏ ca Nháp sau ngày làm cuối", frappe.db.exists(cc.DT_LICH, lich), None)
+
+
+def _dg_gia(hs, tt, luong, ngay):
+	d = frappe.get_doc({"doctype": "Vagabond Danh Gia Thu Viec", "onboard": "OB-GIA-794", "ho_so": hs, "trang_thai": tt,
+		"ket_qua": "Đạt", "luong_chinh_thuc": luong, "ngay_chinh_thuc": ngay})
+	d.flags.vgb_thu_viec = True
+	d.insert(ignore_permissions=True, ignore_links=True)
+	nen._DA_TAO.append((d.doctype, d.name))
+	return d.name
+
+
+@ca("v794 Codex #744 vòng 2 trên ERPNext thật: nguồn lương chỉ lấy đánh giá thử việc đã duyệt (bản chờ duyệt mới hơn bị bỏ qua) và luôn là lương tháng")
+def _dg_da_duyet():
+	tag = uuid.uuid4().hex[:5]
+	hs, _nv, _bp, _ho = _nguoi("DG" + tag, 1)
+	hn = str(bd._hom_nay())
+	_dg_gia(hs[0], "Hoàn tất", 8500000, frappe.utils.add_days(hn, -10))
+	_dg_gia(hs[0], "Chờ duyệt", 9900000, frappe.utils.add_days(hn, -5))
+	_dg_gia(hs[0], "Đã duyệt", 9700000, frappe.utils.add_days(hn, 20))
+	ng = bd.nguon_luong(hs[0])
+	la("một nguồn đánh giá", len(ng["dg"]), 1)
+	la("đánh giá đã duyệt, đã tới ngày", (ng["dg"][0][1]["luong"], ng["dg"][0][1]["cach_luong"]), (8500000, "Theo tháng"))
+	la("lương hiện tại", bd.luong_hien_tai(None, hs[0])["luong"], 8500000)
