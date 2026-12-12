@@ -62,6 +62,11 @@ MAC_DINH = {
 	},
 	"sua_sau_tuan_ngay": 1,
 	"sua_sau_khoa_ngay": 0,
+	# v794 (anh Việt chốt 11/12/2026): máy tự khoá kỳ công tháng trước vào ngày này (0 là tắt, Kế
+	# toán khoá tay), rồi tự gửi tệp tính lương cho Phòng Nhân sự từ tháng gui_luong_tu (tháng 12
+	# năm 2026 chạy thử song song iPOS nên chưa gửi; chấm công chính thức trên app từ 01/2027).
+	"ngay_khoa_ky": 2,
+	"gui_luong_tu": "2027-01",
 	# v706 (anh Việt 01/12/2026): nhân viên tự đăng ký ca, người phụ trách nhận vào lịch ở Xếp lịch.
 	# dang_ky_truoc_ngay: đăng ký trước ngày làm ít nhất bao nhiêu ngày (0 là đăng ký cả hôm nay).
 	"dang_ky_ca": 1,
@@ -83,7 +88,9 @@ MAC_DINH = {
 	"bo_phan": {},
 }
 GIOI_HAN = {"giu_anh_thang": (1, 36), "vao_som_phut": (0, 240), "ra_muon_phut": (0, 480),
-	"sua_sau_tuan_ngay": (0, 31), "sua_sau_khoa_ngay": (0, 31), "dang_ky_truoc_ngay": (0, 14), "nhac_sau_phut": (5, 120)}
+	"sua_sau_tuan_ngay": (0, 31), "sua_sau_khoa_ngay": (0, 31), "dang_ky_truoc_ngay": (0, 14), "nhac_sau_phut": (5, 120),
+	"ngay_khoa_ky": (0, 28)}
+RE_THANG = re.compile(r"^(20\d\d)-(0[1-9]|1[0-2])$")
 CONG_TAC = ("cham_diem_khac", "ngoai_vi_tri_cho_duyet", "chup_anh", "chi_thiet_bi", "dung_gio_sua", "noi_tiep",
 	"tu_duyet_phat_sinh", "dang_ky_ca", "nhac_quen_cham", "chan_het_phep", "chan_vuot_thang")
 # v706: các nút nhân sự gán được cho từng tài khoản (Quyền nhân sự).
@@ -212,6 +219,8 @@ def lay_cai_dat(tho):
 			cd[k] = 1 if int(bool(tho.get(k))) else 0
 	if tho.get("kiem") in KIEM:
 		cd["kiem"] = tho["kiem"]
+	if RE_THANG.match(str(tho.get("gui_luong_tu") or "")):
+		cd["gui_luong_tu"] = str(tho["gui_luong_tu"])
 	if isinstance(tho.get("theo_ca"), dict):
 		for k in cd["theo_ca"]:
 			if tho["theo_ca"].get(k) is not None:
@@ -355,6 +364,10 @@ def kiem_cai_dat(du, cu):
 		if du["kiem"] not in KIEM:
 			return "Cách kiểm không hợp lệ.", None
 		ra["kiem"] = du["kiem"]
+	if "gui_luong_tu" in du:
+		if not RE_THANG.match(str(du["gui_luong_tu"] or "")):
+			return "Tháng bắt đầu tự gửi tệp tính lương phải dạng 2027-01.", None
+		ra["gui_luong_tu"] = str(du["gui_luong_tu"])
 	if "theo_ca" in du and isinstance(du["theo_ca"], dict):
 		ra["theo_ca"] = {k: 1 if du["theo_ca"].get(k) else 0 for k in MAC_DINH["theo_ca"]}
 	if "yeu_cau" in du and isinstance(du["yeu_cau"], dict):
@@ -2029,8 +2042,10 @@ def bang_cong(che_do="hom_nay", ngay_xem=None, thang=None):
 	return lam_bang_cong(che_do, ngay_xem, thang)
 
 
-def lam_bang_cong(che_do, ngay_xem=None, thang=None, chi_ma=None, bay_gio=None):
-	pv = quan_ly_cua(chuc="bang_cong")
+def lam_bang_cong(che_do, ngay_xem=None, thang=None, chi_ma=None, bay_gio=None, pv=None):
+	"""pv: phạm vi (tất cả?, bộ phận, điểm); None là phạm vi của người đang xem. Việc nền khoá kỳ
+	và tệp tính lương (luong_ky) truyền (True, set(), set()) để đọc cả tiệm."""
+	pv = quan_ly_cua(chuc="bang_cong") if pv is None else pv
 	cd = _cd()
 	bg = luc(bay_gio) or _bay_gio()
 	hn = bg.date()
@@ -2047,7 +2062,7 @@ def lam_bang_cong(che_do, ngay_xem=None, thang=None, chi_ma=None, bay_gio=None):
 	ds = dong_lich({"ngay": ["between", [d0, d1]], "trang_thai": ["in", [DA_GUI, CHO_DUYET]]}, chi_ma)
 	ds = [r for r in ds if _trong_pham_vi({"bo_phan": r.bo_phan, "diem": r.diem}, pv)]
 	tinh = tinh_nhieu(ds, cd, bg)
-	ky = frappe.db.get_value(DT_KY, {"thang": str(d0)[:7]}, ["khoa", "khoa_luc", "khoa_boi"], as_dict=True) if che_do == "thang" else None
+	ky = frappe.db.get_value(DT_KY, {"thang": str(d0)[:7]}, ["khoa", "khoa_luc", "khoa_boi", "ban", "tu_dong"], as_dict=True) if che_do == "thang" else None
 	if che_do == "hom_nay":
 		dong = [_cho_man_dong(r, t, hn) for r, t in tinh]
 		thu_tu = {"chua_cham": 0, "quen_ra": 1, "quen_vao": 1, "nghi_khong_phep": 1, "di_muon": 2, "ve_som": 2, "phat_sinh": 3}
@@ -2111,22 +2126,16 @@ def sua_gio(ma=None, vao=None, ra=None, ly_do=None, ban_luu=None):
 
 @frappe.whitelist(methods=["POST"])
 def khoa_ky(thang=None, mo=0):
-	"""Kế toán khoá (hoặc mở lại) kỳ công tháng. Còn dòng cần sửa thì app hỏi lại trước."""
+	"""Kế toán khoá (hoặc mở lại) kỳ công tháng. Còn dòng cần sửa thì app hỏi lại trước. v794: khoá
+	dòng kỳ công rồi mới đọc (bấm hai lần, hai người cùng bấm chỉ ra một bản); khoá mới thì xếp
+	gửi tệp tính lương cho Phòng Nhân sự (luong_ky.dat_khoa)."""
 	if not la_ke_toan_gd():
 		frappe.throw("Chỉ Kế toán và giám đốc khoá kỳ công.", frappe.PermissionError)
 	if not thang or not thang_xem(thang, _bay_gio().date()):
 		frappe.throw("Tháng phải dạng 2026-11 và không sau tháng này.")
-	ten = frappe.db.get_value(DT_KY, {"thang": thang}, "name")
-	doc = frappe.get_doc(DT_KY, ten) if ten else frappe.get_doc({"doctype": DT_KY, "thang": thang})
-	doc.khoa = 0 if int(mo or 0) else 1
-	doc.khoa_luc = None if doc.khoa == 0 else _bay_gio()
-	doc.khoa_boi = None if doc.khoa == 0 else frappe.session.user
-	doc.flags.vgb_cc_ky = True
-	if ten:
-		doc.save(ignore_permissions=True)
-	else:
-		doc.insert(ignore_permissions=True)
-	return {"ok": 1, "khoa": doc.khoa}
+	from vagabond import luong_ky
+	kq = luong_ky.dat_khoa(thang, 0 if int(mo or 0) else 1, frappe.session.user)
+	return dict(kq, ok=1)
 
 
 COT_XUAT = (("Mã nhân viên", "ma"), ("Họ tên", "ho_ten"), ("Bộ phận", "bo_phan"), ("Số ca", "so_ca"), ("Công", "cong"),

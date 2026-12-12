@@ -934,6 +934,12 @@ sdKhai('yeu_cau_ns', 'scrYc', {
   ma: function (a) { return (a[0] || '') + ':' + ((a[1] && a[1].ma) || ''); },
   tieuDe: function (v) { return v ? (YC_TEN[v.loai] || 'Yêu cầu') + (v.lich ? ' · ' + v.lich.ten_ngay : '') : ''; }, luu: ['vagabond.yeu_cau_ns.gui']
 });
+/* v794 Codex #744: đề xuất phiếu biến động nhân sự (ngày, lý do, lương). Mã bản nháp theo hồ sơ và loại. */
+sdKhai('bien_dong', 'scrBdTao', {
+  ten: 'Phiếu biến động nhân sự', phat: 1, lay: function () { if (!bdTay) return null; var o = Object.assign({}, bdTay); delete o._cu; return o; },
+  dat: function (v) { bdKhoiPhuc = v; }, ma: function (a) { return (a[0] || '') + ':' + (a[2] || ''); },
+  tieuDe: function (v) { return v ? (v.loai || '') + ' · ' + (v.ho_ten || '') : ''; }, luu: ['vagabond.bien_dong_ns.tao']
+});
 sdKhai('thu_viec', 'scrDgtv', {
   ten: 'Đánh giá thử việc', phat: 1, lay: function () { return dgTay; }, dat: function (v) { dgKhoiPhuc = v; },
   ma: function (a) { return a[0] || a[1] || ''; }, tieuDe: sdTieuDe('ho_ten'), luu: ['vagabond.thu_viec.luu']
@@ -1040,6 +1046,7 @@ scrTdThemHs = sdBoc('ho_so_ung_vien', 'scrTdThemHs', scrTdThemHs);
 scrObPhieu = sdBoc('onboard', 'scrObPhieu', scrObPhieu);
 scrDgtv = sdBoc('thu_viec', 'scrDgtv', scrDgtv);
 scrYc = sdBoc('yeu_cau_ns', 'scrYc', scrYc);
+scrBdTao = sdBoc('bien_dong', 'scrBdTao', scrBdTao);
 scrQuyKiem = sdBoc('kiem_quy', 'scrQuyKiem', scrQuyKiem);
 scrQuyNop = sdBoc('nop_ngan_hang', 'scrQuyNop', scrQuyNop);
 scrQuyChotDau = sdBoc('chot_dau_quy', 'scrQuyChotDau', scrQuyChotDau);

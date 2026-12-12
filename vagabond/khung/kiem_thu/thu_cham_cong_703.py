@@ -306,7 +306,7 @@ def _doctype():
 		la("%s quyền" % ten, [p["role"] for p in js["permissions"]], ["System Manager"])
 		dung("%s field_order đủ" % ten, [f["fieldname"] for f in js["fields"]] == js["field_order"])
 		dung("%s chặn ghi ngoài app" % ten, 'flags.get("%s")' % co in (d / (ten + ".py")).read_text(encoding="utf-8"))
-	src = "\n".join((GOC / "vagabond" / t).read_text(encoding="utf-8") for t in ("cham_cong.py", "yeu_cau_ns.py"))
+	src = "\n".join((GOC / "vagabond" / t).read_text(encoding="utf-8") for t in ("cham_cong.py", "yeu_cau_ns.py", "luong_ky.py"))
 	for co in ("vgb_cc", "vgb_cc_luot", "vgb_cc_tb", "vgb_cc_ky", "vgb_yc"):
 		dung("mã app đặt cờ %s" % co, "flags.%s = True" % co in src)
 

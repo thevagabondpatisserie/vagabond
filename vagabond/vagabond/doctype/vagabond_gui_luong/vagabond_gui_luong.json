@@ -1,0 +1,122 @@
+{
+ "actions": [],
+ "autoname": "GL-.YY.-.MM.-.####",
+ "creation": "2026-12-12 15:00:00.000000",
+ "description": "Lượt gửi tệp tính lương cho Phòng Nhân sự sau khi khoá kỳ công (luong_ky.py).",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "thang",
+  "ban",
+  "khoa",
+  "trang_thai",
+  "lan_thu",
+  "nguoi_nhan",
+  "gui_luc",
+  "email_queue",
+  "ma_bam",
+  "so_nguoi",
+  "loi",
+  "nguoi_bam",
+  "da_bao"
+ ],
+ "fields": [
+  {
+   "fieldname": "thang",
+   "fieldtype": "Data",
+   "label": "Tháng",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ban",
+   "fieldtype": "Int",
+   "label": "Bản số",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "khoa",
+   "fieldtype": "Data",
+   "label": "Khoá lượt gửi",
+   "unique": 1,
+   "reqd": 1,
+   "description": "tháng:bản; mỗi bản của một tháng chỉ một lượt gửi."
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "options": "Chờ gửi\nĐang gửi\nĐã gửi\nLỗi\nKhông gửi",
+   "default": "Chờ gửi",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "lan_thu",
+   "fieldtype": "Int",
+   "label": "Lần gửi",
+   "default": "1"
+  },
+  {
+   "fieldname": "nguoi_nhan",
+   "fieldtype": "Small Text",
+   "label": "Người nhận"
+  },
+  {
+   "fieldname": "gui_luc",
+   "fieldtype": "Datetime",
+   "label": "Gửi lúc"
+  },
+  {
+   "fieldname": "email_queue",
+   "fieldtype": "Data",
+   "label": "Email Queue"
+  },
+  {
+   "fieldname": "ma_bam",
+   "fieldtype": "Data",
+   "label": "Mã băm tệp"
+  },
+  {
+   "fieldname": "so_nguoi",
+   "fieldtype": "Int",
+   "label": "Số người trong tệp"
+  },
+  {
+   "fieldname": "loi",
+   "fieldtype": "Small Text",
+   "label": "Lỗi hoặc lý do không gửi"
+  },
+  {
+   "fieldname": "nguoi_bam",
+   "fieldtype": "Link",
+   "label": "Người bấm gửi lại",
+   "options": "User"
+  },
+  {
+   "fieldname": "da_bao",
+   "fieldtype": "Data",
+   "label": "Đã báo Zalo"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-12 15:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Gui Luong",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1
+  }
+ ],
+ "search_fields": "thang",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "thang",
+ "track_changes": 0
+}

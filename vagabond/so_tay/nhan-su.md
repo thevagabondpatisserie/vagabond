@@ -357,7 +357,7 @@ Phòng Nhân sự duyệt onboard thì hệ thống tạo tài khoản app và g
 1. Mở email mời, bấm Đặt mật khẩu, rồi Mở hồ sơ nhân sự.
 2. Đọc lời đồng ý, bấm [[Tôi đã đọc và đồng ý]] (cần trước khi tải giấy tờ).
 3. Bấm từng phần, điền rồi bấm [[Lưu phần này]]. Lưu dở được.
-4. Căn cước: chụp mặt trước, mặt sau. Hệ thống tự nén và đặt tên theo họ tên.
+4. Căn cước: chụp mặt trước, mặt sau.
 5. Xem thẻ Máy kiểm hồ sơ, sửa hết chấm đỏ.
 6. Đủ phần bắt buộc và không còn dòng đỏ thì nút [[Gửi duyệt]] sáng lên, bấm để gửi người duyệt (Kế toán hoặc giám đốc).
 
@@ -412,6 +412,7 @@ Từ khoá: duyệt hồ sơ, trả lại hồ sơ, Kế toán duyệt hồ sơ,
 5. Cần sửa: bấm [[Trả lại]], chọn phần cần sửa, ghi lý do. Người mới chỉ sửa đúng phần đó.
 
 **Lưu ý**
+- Giám đốc gửi hồ sơ của chính mình thì hồ sơ duyệt luôn, không chờ ai: xem mục Hồ sơ giám đốc tự duyệt.
 - Email mời gửi chưa được thì bấm [[Gửi lại email mời]].
 - Lời đồng ý nay ghi Kế toán cũng xem được giấy tờ. Người đã bấm đồng ý bản cũ phải bấm [[Tôi đã đọc và đồng ý]] lại trước khi tải giấy tờ.
 - Giấy khám sức khoẻ, chứng chỉ sắp hết hạn hiện trong Việc cần làm.
@@ -711,6 +712,7 @@ Từ khoá: bảng chấm công, bảng công tháng, sửa giờ chấm, khoá 
 4. Chip Hôm nay cũng có [[Xuất Excel]]: mỗi ca một dòng, có giờ chấm và giờ đã sửa.
 
 **Lưu ý**
+- Khoá kỳ xong máy tự gửi tệp tính lương cho Phòng Nhân sự: xem mục Khoá kỳ tự động và gửi tệp tính lương.
 - Tệp xuất có công, giờ, đi muộn, về sớm, quên chấm, nghỉ; không có ảnh, vị trí, lương.
 - Ai xem được bảng thì xuất được, tệp chỉ gồm người trong phạm vi của người đó. Khoá kỳ vẫn chỉ Kế toán, giám đốc.
 - Tháng chưa khoá kỳ thì dòng đầu tệp ghi Chưa khoá kỳ: số còn có thể đổi.
@@ -886,3 +888,77 @@ Từ khoá: công việc, giao việc tự động, chấm điểm việc, đi�
 - Máy tự cho 10 khi đúng hạn, 5 khi muộn, 0 khi quá hạn. Không tự chấm việc của mình.
 - Cấu hình mới hay vừa sửa áp từ lúc lưu. Xoá hay tắt thì việc chưa làm từ hôm nay thôi giao.
 - Video tự xoá sau 30 ngày.
+
+## Khoá kỳ tự động và gửi tệp tính lương
+Từ khoá: khoá kỳ tự động, ngày 2, gửi Phòng Nhân sự, tệp tính lương, dữ liệu tính lương, Adecco, gửi lại, bản thay thế
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc (Phòng Nhân sự xem) | Nhân sự, Bảng chấm công (/bang-cham-cong), chip Tháng, thẻ Gửi Phòng Nhân sự | [[Tải tệp tính lương]] [[Gửi lại]] |
+
+**Các bước**
+1. Đầu tháng, quản lý sửa hết dòng Cần sửa, duyệt hết yêu cầu của tháng trước.
+2. Ngày 2 lúc 7 giờ 10 (đổi ngày ở Cài đặt chấm công, nhóm Bảng công), máy tự khoá kỳ tháng trước nếu không còn dòng Cần sửa, yêu cầu chờ duyệt.
+3. Khoá xong máy tự gửi email kèm tệp tính lương tới email Phòng Nhân sự (Cài đặt nhân sự). Thẻ Gửi Phòng Nhân sự hiện từng lượt gửi.
+4. Còn dòng Cần sửa thì máy chưa khoá, báo Zalo nhóm Nhân sự kèm tên người, mỗi ngày một tin.
+5. Kế toán vẫn khoá tay bằng [[Khoá kỳ tháng]]; khoá tay cũng tự gửi tệp.
+6. Phải sửa sau khi đã gửi: bấm [[Mở khoá kỳ]], sửa, bấm [[Khoá kỳ tháng]] lại. Máy gửi bản thay thế, tiêu đề email ghi "bản 2", "bản 3".
+
+**Lưu ý**
+- Tệp có ba trang: Bảng công, Nghỉ theo loại, Biến động trong tháng.
+- Thẻ chỉ ghi Đã gửi khi hệ thống email báo gửi xong. Lỗi thì Kế toán bấm [[Gửi lại]].
+- Tháng bắt đầu tự gửi mặc định 2027-01: tháng 12/2026 chạy thử, khoá được nhưng không tự gửi. Ngày tự khoá để 0 là tắt.
+
+## Biến động nhân sự: báo nghỉ việc, đổi lương, chức vụ
+Từ khoá: nghỉ việc, báo nghỉ, thôi việc, đổi lương, tăng lương, phụ cấp, đổi chức vụ, chuyển bộ phận, chuyển địa điểm, biến động nhân sự
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý đề xuất; Kế toán hoặc giám đốc duyệt | Nhân sự, Nhân viên (chạm một người), Biến động nhân sự (/bien-dong-nhan-su) | [[Báo nghỉ việc]] [[Đổi lương, chức vụ]] [[Gửi Kế toán duyệt]] [[Duyệt]] [[Từ chối]] |
+
+**Các bước**
+1. Ở ô Nhân viên chạm tên người, chọn [[Báo nghỉ việc]] hoặc [[Đổi lương, chức vụ]]; hoặc ở Biến động nhân sự bấm [[+ Đề xuất mới]].
+2. Báo nghỉ việc: ghi ngày làm cuối, lý do, ngày nhân viên báo. Dưới 30 ngày báo trước thì màn ghi lưu ý.
+3. Đổi lương, chức vụ: màn hiện số đang có; chỉ điền ô cần đổi và ngày hiệu lực.
+4. Bấm [[Gửi Kế toán duyệt]]. Kế toán, giám đốc nhận việc trong Việc cần làm và tin Zalo nhóm Nhân sự.
+5. Kế toán mở Biến động nhân sự, chạm phiếu, bấm [[Duyệt]] hoặc [[Từ chối]] (ghi lý do).
+6. Tới ngày hiệu lực máy tự áp vào hồ sơ. Nghỉ việc: từ hôm sau ngày làm cuối, Nhân viên ghi đã nghỉ, tài khoản app tắt, ca sau ngày đó bị huỷ.
+
+**Lưu ý**
+- Mỗi người chỉ một phiếu đang mở. Người đề xuất huỷ được khi phiếu còn Chờ duyệt; phiếu đã áp dụng không huỷ.
+- Đổi chức vụ thì quyền trên app đổi theo chức vụ mới (Quyền nhân sự).
+- Phiếu đã áp nằm ở trang Biến động trong tháng của tệp tính lương.
+- Tài khoản giám đốc, quản trị không bị tắt khi nghỉ việc: tắt tay trên Desk.
+
+## Phép đã dùng từ iPOS
+Từ khoá: phép đã dùng, phép năm iPOS, nhập phép, chuyển phép, phép còn lại
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc | Nhân sự, Chuyển hồ sơ từ iPOS HRM | [[Nhập phép đã dùng từ iPOS]] [[Chọn tệp Excel]] |
+
+**Các bước**
+1. Lập tệp Excel có cột Email và Số ngày phép đã dùng (thêm cột Họ tên để dễ đọc), lấy số từ iPOS HRM của năm đang chọn.
+2. Mở Chuyển hồ sơ từ iPOS HRM, bấm [[Nhập phép đã dùng từ iPOS]], chọn loại nghỉ (thường là Nghỉ phép năm) và năm.
+3. Bấm [[Chọn tệp Excel]]. Máy xem trước, chưa ghi gì: Sẽ ghi, Giữ nguyên, Không thấy, Cần sửa.
+4. Bấm nút Ghi. Số ghi vào hồ sơ nhân sự, cộng vào phép đã dùng của năm.
+
+**Lưu ý**
+- Số phép tính theo bội nửa ngày (0,5). Ghi lại tệp mới thì thay số cũ, không cộng dồn.
+- Màn Xin nghỉ hiện phép còn lại kèm dòng "đã dùng X ngày trên iPOS".
+- Email không có trên app hay trùng nhiều hồ sơ thì dòng đó không ghi.
+
+## Hồ sơ giám đốc tự duyệt
+Từ khoá: giám đốc tự duyệt, hồ sơ giám đốc, hồ sơ chủ, tự duyệt hồ sơ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc | Nhân sự, Hồ sơ nhân sự của tôi | [[Gửi duyệt]] |
+
+**Các bước**
+1. Giám đốc điền hồ sơ của mình, bấm [[Gửi duyệt]].
+2. Hồ sơ duyệt luôn, khoá lại và có hồ sơ Nhân viên để chấm công. Nhật ký ghi "Tự duyệt hồ sơ của giám đốc".
+
+**Lưu ý**
+- Chỉ áp cho hồ sơ của chính tài khoản có vai giám đốc hoặc quản trị. Hồ sơ người khác vẫn chờ Kế toán, giám đốc duyệt.
+- Máy kiểm hồ sơ vẫn chạy: còn dòng đỏ thì chưa gửi được.
