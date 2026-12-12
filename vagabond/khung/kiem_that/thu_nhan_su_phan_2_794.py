@@ -63,6 +63,8 @@ def _gui():
 	lk.dat_khoa(THANG, 1, frappe.session.user)
 	l = _luot(THANG)
 	thu = []
+	tep, so_nguoi = lk.lam_tep(THANG, 2)
+	dung("tệp Excel dựng được trên ERPNext thật", tep[:2] == b"PK" and so_nguoi >= 0)
 
 	def gia_gui(nhan, cc_list, thang, ban, so_nguoi, tep, ten):
 		thu.append((tuple(nhan), thang, ban, len(tep)))
@@ -82,6 +84,7 @@ def _gui():
 		frappe.db.set_value(lk.DT, l[1].name, "trang_thai", lk.CHO_GUI)
 		with patch.object(ob_m, "_cai_dat", lambda: {"email_phong_nhan_su": ["pns-gia@example.com"]}):
 			lk.gui_mot(l[1].name)
+			la("lần một không lỗi", frappe.db.get_value(lk.DT, l[1].name, "loi"), "")
 			lk.gui_mot(l[1].name)
 	r = frappe.db.get_value(lk.DT, l[1].name, ["trang_thai", "ma_bam", "nguoi_nhan"], as_dict=True)
 	la("đúng một thư", [(x[0], x[1], x[2]) for x in thu], [(("pns-gia@example.com",), THANG, 2)])
@@ -126,8 +129,8 @@ def _phep():
 	with patch.object(cc, "_cd", _cd_co_phep(cc._cd)):
 		tep = _tep_phep([["A", em[0], 2.5], ["B", em[1], 0], ["C", "khong-co-%s@example.com" % tag, 1]])
 		kq = ch.lam_nhap_phep(tep, "phep_kt794", NAM, chi_hs=hs)
-		la("kết quả", sorted(d["kq"] for d in kq["dong"]), sorted([ch.PH_SE_GHI, ch.PH_SE_GHI, ch.PH_KHONG_THAY]))
-		la("ghi 2", kq["da_ghi"], 2)
+		la("kết quả: 0 ngày khi chưa có số là Giữ nguyên", sorted(d["kq"] for d in kq["dong"]), sorted([ch.PH_SE_GHI, ch.PH_GIU, ch.PH_KHONG_THAY]))
+		la("ghi 1", kq["da_ghi"], 1)
 		la("đọc lại", yc.phep_ngoai(nv[0], "phep_kt794", NAM), 2.5)
 		la("năm khác 0", yc.phep_ngoai(nv[0], "phep_kt794", NAM - 1), 0.0)
 		ln = [x for x in cc._cd()["loai_nghi"] if x["ma"] == "phep_kt794"][0]
