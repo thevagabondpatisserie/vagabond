@@ -28673,7 +28673,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '793';
+var APPVER = '795';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -65661,10 +65661,13 @@ async function scrDsvnThu() {
     html += ds.map(function (x) {
       var ky = String(x.ngay || '').length > 7 ? 'ngày ' + dmy(x.ngay).slice(0, 5) : 'tháng ' + String(x.ngay || '').slice(5, 7) + '/' + String(x.ngay || '').slice(0, 4);
       return '<div class="card" style="padding:12px 14px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>' +
-        h(x.vendor) + (x.tai_khoan ? ' · ' + h(x.tai_khoan) : '') + ' · ' + h(ky) + '</b>' + dsvnChip('Thiếu thư') + '</div>' +
+        h(x.vendor) + (x.tai_khoan ? ' · ' + h(x.tai_khoan) : '') + ' · ' + h(ky) + '</b>' +
+        (x.cho_duyet ? dsvnDuongChip('cho_duyet') : dsvnChip('Thiếu thư')) + '</div>' +
         '<div style="font-size:13px;color:#667085;margin-top:3px">Thư dự kiến trước ' + h(x.han) + '</div>' +
-        dsvnThanhBuoc('dnnnnn', 'Chưa nhận được thư') +
-        '<div style="font-size:12.5px;color:#475467;margin-top:6px">Thư về muộn thì máy tự nhận. Đối tác không gửi thì tải tay tệp gốc (chờ giám đốc duyệt).</div></div>';
+        (x.cho_duyet ? dsvnThanhBuoc('xvnnnn', 'Đã tải tay, chờ giám đốc duyệt') +
+          '<div style="font-size:12.5px;color:#475467;margin-top:6px">Kế toán đã tải tay tệp gốc. Giám đốc duyệt ở thẻ Chờ duyệt thì kỳ này tính là đã có.</div></div>'
+        : dsvnThanhBuoc('dnnnnn', 'Chưa nhận được thư') +
+          '<div style="font-size:12.5px;color:#475467;margin-top:6px">Thư về muộn thì máy tự nhận. Đối tác không gửi thì tải tay tệp gốc; giám đốc duyệt xong thì kỳ này tính là đã có.</div></div>');
     }).join('');
   } else {
     html += '<div class="card" style="padding:0">' + ds.map(function (n) {

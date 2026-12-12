@@ -23,6 +23,7 @@ import base64
 import json
 import re
 from contextlib import contextmanager
+from datetime import date, timedelta
 
 import frappe
 
@@ -1445,7 +1446,10 @@ def _noi_chuyen(nguon, dong):
 				cap["purchase_invoice"] = ung[0].name
 		cap["trang_thai_khop"], cap["ghi_chu_khop"] = khop.chung_tu_chuyen(
 			d.giao_hang, d.hoa_don_nguon, cap["van_don"], cap["purchase_invoice"], hd_ky)
-		frappe.db.set_value(DT_DONG, d.name, cap, update_modified=False)
+		# v795: lượt mỗi giờ đối chiếu lại cả nguồn chuyến (vài trăm dòng): chỉ
+		# ghi dòng có đổi.
+		if any((d.get(k) or None) != (v or None) for k, v in cap.items()):
+			frappe.db.set_value(DT_DONG, d.name, cap, update_modified=False)
 
 
 def _hoa_don_ky(nguon, ncc):
@@ -1958,11 +1962,32 @@ def quet_moi_gio():
 # chiếu lại các nguồn Tiền bán còn dòng chưa nối trong 30 ngày gần đây.
 NGAY_NOI_LAI = 30
 TOI_DA_NOI_LAI = 60
+# v795 (12/12/2026, chị Dung báo): nguồn Chuyến đi (Grab for Business, Xanh SM,
+# Be) tải tay đầu tháng thì lúc đọc chưa có hoá đơn mua của kỳ (người bán xuất
+# hoá đơn sau kỳ, _hoa_don_ky tìm tới 40 ngày sau kỳ), dòng kẹt "0/454 đã nối"
+# mãi vì lượt mỗi giờ chỉ đối chiếu lại Tiền bán. Nay lượt mỗi giờ đối chiếu lại
+# cả Chuyến đi, cửa sổ đủ dài để phủ hạn xuất hoá đơn sau kỳ.
+NHOM_NOI_LAI = ("Tiền bán", "Chuyến đi")
+NGAY_NOI_LAI_NHOM = {"Tiền bán": NGAY_NOI_LAI, "Chuyến đi": 60}
 
 
 # Lần đối chiếu lại gần nhất của từng nguồn ({tên nguồn: giờ}), lưu bền trong
 # Default Value để mỗi lượt xoay vòng hết hàng chờ (Codex #562).
 MOC_NOI_LAI = "vgb_doi_chieu_lai_luot"
+
+
+def con_trong_cua_so(r, hom_nay, tu_ngay=None):
+	"""THUẦN: nguồn r còn trong cửa sổ đối chiếu lại của nhóm nó không. Bản vá
+	(tu_ngay) dùng một mốc cho mọi nhóm."""
+	den = str(r.get("den_ngay") or "")[:10]
+	if not den:
+		return False
+	if tu_ngay:
+		return den >= str(tu_ngay)[:10]
+	ngay = NGAY_NOI_LAI_NHOM.get(r.get("nhom"))
+	if ngay is None:
+		return False
+	return den >= str(date.fromisoformat(str(hom_nay)[:10]) - timedelta(days=ngay))
 
 
 def chon_nguon_noi_lai(ds, toi_da, lan_thu=None):
@@ -1999,14 +2024,15 @@ def _doc_lan_thu():
 
 
 def doi_chieu_lai_dong(hom_nay=None, tu_ngay=None, toi_da=None):
-	"""Đối chiếu lại (đúng như nút Đối chiếu lại) các nguồn Tiền bán đã nhận còn
-	dòng chưa nối. Chỉ đổi trạng thái đối soát, không tạo hay sửa chứng từ. Dòng
+	"""Đối chiếu lại (đúng như nút Đối chiếu lại) các nguồn Tiền bán và Chuyến
+	đi (v795) đã nhận còn dòng chưa nối. Chỉ đổi trạng thái đối soát, không tạo hay sửa chứng từ. Dòng
 	kế toán đã xác nhận giữ nguyên theo luật của _noi_hoa_don_ban. tu_ngay: bản
 	vá chạy một lần (từ 01/10/2026)."""
 	hom = hom_nay or frappe.utils.nowdate()
-	tu = tu_ngay or frappe.utils.add_days(hom, -NGAY_NOI_LAI)
-	ds = frappe.get_all(DT_NGUON, filters={"nhom": "Tiền bán", "trang_thai": "Đã nhận", "so_chua_noi": [">", 0],
-		"den_ngay": [">=", tu]}, fields=["name", "duong_vao", "so_chua_noi", "den_ngay"], limit_page_length=0)
+	tu = tu_ngay or frappe.utils.add_days(hom, -max(NGAY_NOI_LAI_NHOM.values()))
+	ds = frappe.get_all(DT_NGUON, filters={"nhom": ["in", list(NHOM_NOI_LAI)], "trang_thai": "Đã nhận", "so_chua_noi": [">", 0],
+		"den_ngay": [">=", tu]}, fields=["name", "nhom", "duong_vao", "so_chua_noi", "den_ngay"], limit_page_length=0)
+	ds = [r for r in ds if con_trong_cua_so(r, hom, tu_ngay)]
 	lan_thu = _doc_lan_thu()
 	chon = chon_nguon_noi_lai(ds, TOI_DA_NOI_LAI if toi_da is None else toi_da, lan_thu)
 	doi, da_thu = 0, []
@@ -2017,7 +2043,7 @@ def doi_chieu_lai_dong(hom_nay=None, tu_ngay=None, toi_da=None):
 			# ảnh dữ liệu mới, nên đọc lại nguồn SAU khi có khoá.
 			with khoa_doi_chieu():
 				n = frappe.db.get_value(DT_NGUON, r.name, ["trang_thai", "duong_vao", "so_chua_noi", "nhom"], as_dict=True)
-				if not n or n.nhom != "Tiền bán" or n.trang_thai != "Đã nhận" or n.duong_vao == "Từ chối" \
+				if not n or n.nhom not in NHOM_NOI_LAI or n.trang_thai != "Đã nhận" or n.duong_vao == "Từ chối" \
 						or not int(n.so_chua_noi or 0):
 					continue
 				_doi_chieu(r.name)
