@@ -73,14 +73,100 @@ def _():
 	la("hai thiếu thật, một chờ duyệt", t, "Còn 2 thư đối soát chưa về")
 
 
-@ca("v795 một nguồn: tin nhắc, khối Hộp thư và thẻ Chưa về cùng đọc qua _thieu_hien; câu đọc nguồn có đường vào")
+class KhoNguon:
+	"""Frappe giả cho các đường Hộp thư thật (_thieu_hien, nhac_thieu_thu,
+	hop_thu_tom_tat, ds_thu, con_thieu_thu): đọc nguồn qua get_all áp đúng bộ
+	lọc mà mã gửi (Codex #745: chạy luồng, không dò chuỗi mã nguồn)."""
+
+	def __init__(self, nguon, gio=18):
+		import datetime
+		from types import SimpleNamespace as NS
+		self.nguon = [dict(n, company=n.get("company", "CT-MAU")) for n in nguon]
+		self.tin = []
+		bay = datetime.datetime(2026, 12, 11, gio, 30)
+		self.fr = NS(
+			get_all=self.get_all,
+			utils=NS(now_datetime=lambda: bay, nowdate=lambda: "2026-12-11",
+				add_days=lambda d, n: str(datetime.date.fromisoformat(str(d)[:10]) + datetime.timedelta(days=n))),
+			db=NS(count=self.count),
+			log_error=self.loi)
+
+	def loi(self, *a, **k):
+		raise AssertionError("đường Hộp thư ghi Error Log: %s" % (k or a,))
+
+	@staticmethod
+	def _khop(n, loc):
+		for k, v in (loc or {}).items():
+			gt = n.get(k)
+			if isinstance(v, (list, tuple)):
+				op, x = v[0], v[1]
+				if op == "!=" and (gt or "") == x:
+					return False
+				if op == ">=" and str(gt or "") < str(x):
+					return False
+				if op == "in" and gt not in x:
+					return False
+			elif gt != v:
+				return False
+		return True
+
+	def get_all(self, dt, filters=None, fields=None, **k):
+		if dt != T.DT_NGUON:
+			return []
+		return [_Hang({f: n.get(f) for f in fields}) for n in self.nguon if self._khop(n, filters)]
+
+	def count(self, dt, filters=None):
+		return len([n for n in self.nguon if self._khop(n, filters)]) if dt == T.DT_NGUON else 0
+
+	def chay(self, ham, *a):
+		import sys
+		from contextlib import ExitStack
+		from types import ModuleType
+		from unittest.mock import patch
+		import vagabond
+		kz = ModuleType("vagabond.kenh_zalo")
+		kz.bao_hoac_ghi_loi = lambda *x, **k: self.tin.append((x, k))
+		ch = dict(bat=1, dia_chi="doisoat@vi-du.vn", lich=LICH_THANG)
+		with ExitStack() as st:
+			st.enter_context(patch.object(T, "_frappe", lambda: self.fr))
+			st.enter_context(patch.object(T, "cau_hinh", lambda: ch))
+			st.enter_context(patch.object(T, "trang_thai", lambda: {"ngay_bat": "2026-11-01", "doc_luc": "2026-12-11 18:15:00"}))
+			st.enter_context(patch.object(T, "_vai", lambda: {"Accounts User"}))
+			st.enter_context(patch.object(T, "la_giam_doc", lambda: False))
+			st.enter_context(patch.dict(sys.modules, {"vagabond.kenh_zalo": kz}))
+			st.enter_context(patch.object(vagabond, "kenh_zalo", kz, create=True))
+			return getattr(T, ham)(*a)
+
+
+class _Hang(dict):
+	__getattr__ = dict.get
+
+
+@ca("v795 Codex #745: tin nhắc, khối Hộp thư, thẻ Chưa về và điều kiện gửi tin chạy thật cùng ra một kết quả với tải tay đã duyệt và chờ duyệt")
 def _():
-	import inspect
-	src = inspect.getsource(T)
-	dung("_nguon_gan_day đọc duong_vao", '"kenh_nhan", "duong_vao"]' in inspect.getsource(T._nguon_gan_day))
-	dung("thu_thieu dùng da_co_tep", "da_co_tep(x)" in inspect.getsource(T.thu_thieu))
-	la("không chỗ nào khác tự lọc kenh_nhan == KENH để tính thư đã về",
-		src.count('x.get("kenh_nhan") == KENH'), 0)
+	# Thư Grab qua hộp thư mà giám đốc đã từ chối không được tính là đã về.
+	k = KhoNguon(_thang() + [_src("Be for Business", "2026-10-26", "2026-11-25", dv="Từ chối"),
+		_src("Grab for Business", "2026-11-01", "2026-11-30", kenh=T.KENH, dv="Từ chối")])
+	vendor = [(x["vendor"], x["cho_duyet"]) for x in k.chay("_thieu_hien")]
+	la("_thieu_hien: chỉ Grab, chờ duyệt", vendor, [("Grab for Business", 1)])
+	ds = k.chay("ds_thu", "chua_ve", ["CT-MAU"])["ds"]
+	la("thẻ Chưa về cùng danh sách", [(x["vendor"], x["cho_duyet"]) for x in ds], vendor)
+	ht = k.chay("hop_thu_tom_tat", ["CT-MAU"])
+	la("khối Hộp thư: đếm chưa về, đếm chờ duyệt", (ht["chua_ve"], ht["cho_duyet"]), (1, 1))
+	la("thẻ Chờ duyệt có đúng tệp Grab", [x["vendor"] for x in k.chay("ds_thu", "tai_tay", ["CT-MAU"])["ds"]], ["Grab for Business"])
+	la("điều kiện gửi tin còn đúng", k.chay("con_thieu_thu"), True)
+	k.chay("nhac_thieu_thu")
+	la("gửi đúng một tin", len(k.tin), 1)
+	a, kw = k.tin[0]
+	la("tiêu đề tin thật", a[2], "1 tệp đối soát tải tay chờ Giám đốc duyệt")
+	dung("dòng tin thật nói chờ duyệt", "Grab for Business, tháng 11/2026: đã tải tay, chờ Giám đốc duyệt" in a[3])
+	k = KhoNguon([dict(n, duong_vao="Đã duyệt") for n in _thang()])
+	la("duyệt đủ bốn: không còn thư chưa về", k.chay("_thieu_hien"), [])
+	la("điều kiện gửi tin bỏ tin đang giữ", k.chay("con_thieu_thu"), False)
+	k.chay("nhac_thieu_thu")
+	la("không gửi tin", k.tin, [])
+	k = KhoNguon([dict(n, company="CT-KHAC", duong_vao="Đã duyệt") for n in _thang()])
+	la("tệp đã duyệt của pháp nhân khác không tính cho pháp nhân đang xem", len(k.chay("ds_thu", "chua_ve", ["CT-MAU"])["ds"]), 4)
 
 
 @ca("v795 lượt mỗi giờ: Chuyến đi trong 60 ngày được đối chiếu lại; Tiền bán giữ 30 ngày; nhóm khác không")
