@@ -7,6 +7,36 @@ Kế toán khoá kỳ tháng và xuất gửi Phòng Nhân sự. Máy chủ: cha
 
 var bcS = { che_do: 'hom_nay', loc: '', thang: '', ngay: '' };
 var bcKq = null;
+/* v794: thẻ Gửi Phòng Nhân sự của tháng đang xem (luong_ky.tinh_trang); null khi người xem không
+   phải Kế toán, giám đốc hay Phòng Nhân sự (máy chủ chặn, màn ẩn thẻ). */
+var bcPns = null;
+
+/* THUẦN v794: thẻ tự khoá kỳ và gửi tệp tính lương. t: kết quả luong_ky.tinh_trang. */
+function bcThePns(t) {
+  if (!t) return '';
+  var ky = t.ky || {}, thang = String(t.thang || ''), tt = thang.slice(5) + '/' + thang.slice(0, 4);
+  var tu = String(t.gui_luong_tu || '');
+  var dong = [];
+  if (+ky.khoa) dong.push('Đã khoá bản ' + (ky.ban || 1) + ' lúc ' + h(ky.luc || '') + (+ky.tu_dong ? ' (máy tự khoá)' : '') + '.');
+  else if (+t.ngay_khoa_ky) dong.push('Máy tự khoá vào ngày ' + t.ngay_khoa_ky + ' tháng sau khi không còn dòng Cần sửa, rồi tự gửi tệp.' + (+ky.ban ? ' Kỳ đã mở lại để sửa: khoá lại tay khi sửa xong, máy gửi bản thay thế.' : ''));
+  else dong.push('Tự khoá đang tắt trong Cài đặt chấm công, nhóm Bảng công. Kế toán bấm Khoá kỳ thì máy gửi tệp.');
+  var luu = [];
+  if (!+t.co_email) luu.push(['Chưa có email Phòng Nhân sự: Kế toán điền ở Cài đặt nhân sự.', '#b42318']);
+  if (tu && thang < tu) luu.push(['Tháng ' + tt + ' chạy thử song song iPOS: khoá được nhưng chưa tự gửi (tự gửi từ tháng ' + tu.slice(5) + '/' + tu.slice(0, 4) + ').', '#475467']);
+  var luot = (t.luot || []).map(function (r) {
+    var phu = [r.luc ? 'lúc ' + r.luc : '', r.nhan ? 'tới ' + r.nhan : '', r.so_nguoi ? r.so_nguoi + ' người' : '', r.loi].filter(Boolean).join(' · ');
+    return '<div style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:52px;padding:8px 0;border-top:1px solid #f2f4f7">' +
+      '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700">Bản ' + r.ban + (r.lan > 1 ? ' · lần gửi ' + r.lan : '') + '</div>' +
+      (phu ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);overflow-wrap:anywhere">' + h(phu) + '</div>' : '') + '</div>' + ccChip(r.tt, r.mau) + '</div>';
+  }).join('');
+  var nut = +ky.khoa ? '<div style="display:flex;flex-direction:row;gap:8px;margin-top:10px">' +
+    '<button type="button" class="btn gh" data-bcpnstai="1" style="flex:1;min-height:48px">Tải tệp tính lương</button>' +
+    (+t.ke_toan ? '<button type="button" class="btn gh" data-bcpnsgui="1" style="flex:1;min-height:48px">Gửi lại</button>' : '') + '</div>' : '';
+  return '<div class="card" style="padding:12px 16px"><div style="font-size:15px;font-weight:700">Gửi Phòng Nhân sự</div>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px;line-height:1.5">' + dong.join(' ') + '</div>' +
+    luu.map(function (x) { return '<div style="font-size:13px;color:' + x[1] + ';margin-top:4px;line-height:1.5">' + x[0] + '</div>'; }).join('') +
+    (luot || '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:6px">Chưa có lượt gửi nào của tháng này.</div>') + nut + '</div>';
+}
 
 /* THUẦN: lọc dòng hôm nay theo ô đếm. */
 function bcLocNgay(dong, loc) {
@@ -22,6 +52,10 @@ async function scrBangCong() {
   frame('Bảng chấm công', ccCho('Đang tổng hợp công...'));
   try { bcKq = await api('vagabond.cham_cong.bang_cong', { che_do: bcS.che_do, ngay_xem: bcS.ngay, thang: bcS.thang }); }
   catch (e) { var k0 = frame('Bảng chấm công', ccLoi(errMsg(e), 'data-bcthu="1"')); k0.onclick = function (ev) { if (ev.target.closest('[data-bcthu]')) go(scrBangCong, true); }; return; }
+  bcPns = null;
+  if (bcKq && bcKq.che_do === 'thang' && bcKq.thang) {
+    try { bcPns = await api('vagabond.luong_ky.tinh_trang', { thang: bcKq.thang }); } catch (e) { bcPns = null; }
+  }
   bcVe();
 }
 
@@ -65,7 +99,8 @@ function bcVe() {
     html += ccNhanHang('Trạng thái') + ccHang(ccNutChip('data-bcloc=""', 'Cần xem', can.length, s.loc === '', '#b42318') + ccNutChip('data-bcloc="tat_ca"', 'Tất cả', ng.length, s.loc === 'tat_ca', '#0d9488')) +
       ccNhanHang('Bộ phận') + ccHang([ccNutChip('data-bcbp=""', 'Mọi bộ phận', null, !s.bp, '#4338ca')].concat(Object.keys(bpDs).sort().map(function (b) { return ccNutChip('data-bcbp="' + h(b) + '"', b, null, s.bp === b, '#4338ca'); })).join('')) + '</div>';
     var ds2 = (s.loc === 'tat_ca' ? ng : can).filter(function (x) { return !s.bp || x.bo_phan === s.bp; });
-    html += (kq.ky && +kq.ky.khoa ? '<div class="card" style="padding:10px 16px;font-size:13px;color:#067647">Kỳ công đã khoá lúc ' + h(String(kq.ky.khoa_luc || '').slice(0, 16)) + '.</div>' : '');
+    html += bcPns && kq.che_do === 'thang' ? bcThePns(bcPns) :
+      (kq.ky && +kq.ky.khoa ? '<div class="card" style="padding:10px 16px;font-size:13px;color:#067647">Kỳ công đã khoá lúc ' + h(String(kq.ky.khoa_luc || '').slice(0, 16)) + '.</div>' : '');
     html += !ng.length ? '<div class="emp"><div class="e1">🗓️</div><div>Chưa có ca nào trong khoảng này.</div></div>' :
       (!ds2.length ? '<div class="emp"><div class="e1">✅</div><div>Không có ai cần xem. Chọn Tất cả để xem mọi người.</div></div>' :
         '<div class="card" style="padding:0 16px">' + ds2.map(function (x, i) {
@@ -136,8 +171,20 @@ async function bcBam(e) {
     var mo = kq.ky && +kq.ky.khoa;
     var can = (kq.nguoi || []).filter(function (n) { return n.mau === 'r'; }).length;
     if (!await hoiCo(mo ? 'Mở khoá kỳ công?' : 'Khoá kỳ công tháng ' + String(kq.thang).slice(5) + '?',
-      mo ? 'Quản lý sửa được giờ của tháng này trở lại.' : ((can ? 'Còn ' + can + ' người có dòng cần sửa. ' : '') + 'Khoá xong quản lý không sửa giờ tháng này nữa.'), mo ? 'Mở khoá' : 'Khoá kỳ', !mo && can > 0)) return;
+      mo ? 'Quản lý sửa được giờ của tháng này trở lại. Khoá lại sau khi sửa thì máy gửi Phòng Nhân sự bản thay thế.' :
+        ((can ? 'Còn ' + can + ' người có dòng cần sửa. ' : '') + 'Khoá xong quản lý không sửa giờ tháng này nữa, máy gửi tệp tính lương cho Phòng Nhân sự.'), mo ? 'Mở khoá' : 'Khoá kỳ', !mo && can > 0)) return;
     try { await api('vagabond.cham_cong.khoa_ky', { thang: kq.thang, mo: mo ? 1 : 0 }); go(scrBangCong, true); }
+    catch (er) { toast(errMsg(er), 5000); }
+    return;
+  }
+  if (e.target.closest('[data-bcpnstai]')) {
+    try { var x3 = await api('vagabond.luong_ky.tai_tep', { thang: kq.thang }); bcTaiVe(x3.ten, x3.tep); toast('Đã tải ' + x3.ten + '.', 3500); }
+    catch (er) { toast(errMsg(er), 5000); }
+    return;
+  }
+  if (e.target.closest('[data-bcpnsgui]')) {
+    if (!await hoiCo('Gửi lại tệp tính lương?', 'Máy gửi lại bản mới nhất của tháng ' + String(kq.thang).slice(5) + ' tới email Phòng Nhân sự trong Cài đặt nhân sự.', 'Gửi lại')) return;
+    try { await api('vagabond.luong_ky.gui_lai', { thang: kq.thang }); toast('Đã xếp gửi lại. Xem trạng thái sau vài phút.', 4000); go(scrBangCong, true); }
     catch (er) { toast(errMsg(er), 5000); }
     return;
   }

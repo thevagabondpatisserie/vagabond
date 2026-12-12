@@ -213,7 +213,8 @@ export function taoTrang(D, mt = {}) {
         if (st.moKhac) con.push(h('div', {class: 'bn6-bang', role: 'dialog', 'aria-label': chu('bn684_khac_tieu', 'Chọn app ngân hàng')}, [
           h('input', {type: 'search', class: 'bn6-tim', placeholder: chu('bn684_khac_tim', 'Tìm tên ngân hàng'), value: st.timNh, onInput: e => { st.timNh = e.target.value; }}),
           h('div', {class: 'bn6-ds'}, NH.locApp(ds, st.timNh).map(a => h('button', {type: 'button', class: 'bn6-dong', 'data-app': a.ma, onClick: () => chonApp(a.ma)},
-            [h('span', a.ten), a.tuDien ? h('small', chu('bn684_tu_dien', 'tự điền')) : null]))),
+            [NH.LOGO(a.ma) ? h('img', {class: 'bn6-lg', src: NH.LOGO(a.ma), alt: '', width: 28, height: 28, loading: 'lazy'}) : h('i', {class: 'bn6-lg'}, NH.VIET_TAT(a.ten)),
+              h('span', a.ten), a.tuDien ? h('small', chu('bn684_tu_dien', 'tự điền')) : null]))),
           h('button', {type: 'button', class: 'bn6-gach', onClick: () => { st.moKhac = false; }}, chu('bn684_dong', 'Đóng'))]));
         const link = app ? NH.linkMoApp(app, ck, k.con, (win.location && win.location.origin ? win.location.origin : '') + '/banh/xong') : null;
         if (link) {

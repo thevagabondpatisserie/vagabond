@@ -19,7 +19,7 @@ var CDC_NHOM = [
   { k: 'tinh', t: 'Tính công', p: 'Tính theo giờ ca hay giờ chấm, giờ quản lý sửa, ca nối tiếp, ca phát sinh', i: '🧮' },
   { k: 'yc', t: 'Yêu cầu và duyệt', p: 'Cho gửi, tối đa mỗi tháng, gửi trước, số cấp duyệt', i: '✅' },
   { k: 'bp', t: 'Bộ phận', p: 'Người phụ trách duyệt yêu cầu của bộ phận', i: '👥' },
-  { k: 'bang', t: 'Bảng công', p: 'Hạn quản lý sửa giờ sau tuần, sau khi khoá kỳ', i: '📋' }
+  { k: 'bang', t: 'Bảng công', p: 'Hạn sửa giờ, ngày máy tự khoá kỳ và gửi tệp tính lương', i: '📋' }
 ];
 var CDC_THEO_CA = [['muon_trong', 'Đi muộn trong mức cho phép'], ['som_trong', 'Về sớm trong mức cho phép'], ['muon_qua', 'Đi muộn quá mức'], ['som_qua', 'Về sớm quá mức']];
 
@@ -63,7 +63,7 @@ function cdcVe() {
 /* ---- ô dùng chung ---- */
 function cdcO(k, nhan, gt, phu, kieu) {
   return '<div style="padding:10px 0;border-top:1px solid #f2f4f7"><div style="font-size:14px;font-weight:700;color:var(--ui-ink,#101828);margin-bottom:4px">' + nhan + '</div>' +
-    '<input class="nt" data-cdco="' + k + '" ' + (kieu === 'time' ? 'type="time"' : (kieu === 'so' ? 'inputmode="numeric"' : '')) + ' value="' + h(gt == null ? '' : gt) + '" style="height:46px">' +
+    '<input class="nt" data-cdco="' + k + '" ' + (kieu === 'time' ? 'type="time"' : (kieu === 'so' ? 'inputmode="numeric"' : (kieu === 'thang' ? 'type="month"' : ''))) + ' value="' + h(gt == null ? '' : gt) + '" style="height:46px">' +
     (phu ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px">' + phu + '</div>' : '') + '</div>';
 }
 function cdcBat(k, nhan, bat, phu) { return ccCongTac('data-cdcb="' + k + '"', bat, nhan, phu); }
@@ -154,7 +154,10 @@ function cdcVeNhom() {
       '<button type="button" class="btn gh" data-cdcbpthem="1" style="margin:0 12px 12px;width:calc(100% - 24px);min-height:48px">+ Thêm bộ phận</button>';
   } else if (s.nhom === 'bang') {
     html = cdcThe(cdcO('sua_sau_tuan_ngay', 'Quản lý sửa công sau khi hết tuần (ngày)', st.sua_sau_tuan_ngay, '0: chỉ sửa trong tuần.', 'so') +
-      cdcO('sua_sau_khoa_ngay', 'Sửa sau khi khoá kỳ (ngày)', st.sua_sau_khoa_ngay, '0: khoá kỳ là không sửa nữa.', 'so'));
+      cdcO('sua_sau_khoa_ngay', 'Sửa sau khi khoá kỳ (ngày)', st.sua_sau_khoa_ngay, '0: khoá kỳ là không sửa nữa.', 'so') +
+      /* v794 (anh Việt chốt 11/12/2026): máy tự khoá kỳ tháng trước, rồi gửi tệp tính lương cho Phòng Nhân sự. */
+      cdcO('ngay_khoa_ky', 'Máy tự khoá kỳ công tháng trước vào ngày', st.ngay_khoa_ky, 'Từ 1 tới 28. 0: tắt, Kế toán khoá tay. Còn dòng Cần sửa thì chưa khoá, báo nhóm Zalo nhân sự.', 'so') +
+      cdcO('gui_luong_tu', 'Tự gửi tệp tính lương từ tháng', st.gui_luong_tu, 'Tháng trước mốc này (chạy thử song song iPOS) khoá được nhưng không gửi Phòng Nhân sự.', 'thang'));
   }
   var k = frame(n.t, html + '<div style="height:20px"></div>', footer ? { footer: footer } : undefined);
   k.onclick = cdcBam;
@@ -296,7 +299,7 @@ function cdcGoiNhom(st, nhom) {
   if (nhom === 'tinh') return { theo_ca: st.theo_ca, dung_gio_sua: st.dung_gio_sua, noi_tiep: st.noi_tiep, tu_duyet_phat_sinh: st.tu_duyet_phat_sinh };
   if (nhom === 'yc') return { yeu_cau: st.yeu_cau, dang_ky_ca: st.dang_ky_ca, dang_ky_truoc_ngay: st.dang_ky_truoc_ngay, chan_het_phep: st.chan_het_phep, chan_vuot_thang: st.chan_vuot_thang };
   if (nhom === 'bp') return { bo_phan: st.bo_phan };
-  return { sua_sau_tuan_ngay: st.sua_sau_tuan_ngay, sua_sau_khoa_ngay: st.sua_sau_khoa_ngay };
+  return { sua_sau_tuan_ngay: st.sua_sau_tuan_ngay, sua_sau_khoa_ngay: st.sua_sau_khoa_ngay, ngay_khoa_ky: st.ngay_khoa_ky, gui_luong_tu: st.gui_luong_tu };
 }
 
 /* MỘT bước chuẩn bị cho mọi lối vào một nhóm (màn Cài đặt chấm công và ô Cài đặt nhân sự gom, v712 Codex #649):

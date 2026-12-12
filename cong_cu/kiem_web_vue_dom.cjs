@@ -1682,6 +1682,31 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     assert.ok(await t.locator('#formGiam li').nth(4).isVisible(),'bấm Xem đủ thì thấy cả 5 món');
     assert.deepEqual(loi,[]); await c.close();
   });
+  await test('L794 biên nhận trên iPhone: bảng Khác có logo ngân hàng (VPBank, HDBank) tải được, app không có logo hiện chữ viết tắt, dòng cao từ 44 px, 390 px không tràn', async()=>{
+    const fs=require('node:fs');
+    const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh',
+      userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'});
+    await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+    const bn={ma:'YC-THU-0794',ten:'K. T.',mon:[{ten:'CANDLE',sl:1,thanh_tien:'650.000 đ'}],tien_banh:'650.000 đ',phi_giao:'Miễn phí',tong:'650.000 đ',
+      cach_nhan:'Tự lấy tại Cửa hàng Sài Gòn',thanh_toan:'Chuyển khoản (mã VietQR)',
+      tt:{trang_thai:'cho',con:650000,con_chu:'650.000 đ',so_chu:'650.000 đ',ck:{stk:'000000794',ma_nh:'mb',noi_dung:'YC THU 0794',ten:'CONG TY KIEM',ngan_hang:'MB'}}};
+    await c.route(u=>new URL(String(u)).pathname.startsWith('/banh/xong'),r=>r.fulfill({contentType:'text/html; charset=utf-8',
+      body:fs.readFileSync(root+'/vagabond/www/web_moi/xong.html','utf8').replace('{{ du_lieu }}',JSON.stringify({loai:'bien_nhan',bien_nhan:bn,nhan:{},lien_he:[],trang_chu:'/banh'}))
+        .replace('{{ csrf_token }}','thu').replace('{{ chan_trang }}','').replace('{{ trang_chu }}','/banh').replace('{{ vgb_ga_head or "" }}','')}));
+    const p=await c.newPage(); const loi=[]; p.on('pageerror',e=>loi.push(String(e)));
+    await p.goto(url+'/banh/xong/TOKEN794'); await p.locator('[data-app=khac]').click(); await p.locator('.bn6-bang').waitFor();
+    const dong=await p.locator('.bn6-dong').evaluateAll(a=>a.map(x=>{const i=x.querySelector('.bn6-lg');
+      return {ma:x.getAttribute('data-app'),h:x.getBoundingClientRect().height,anh:i&&i.tagName==='IMG'?i.getAttribute('src'):'',rong:i&&i.tagName==='IMG'?i.naturalWidth:-1,chu:i&&i.tagName!=='IMG'?i.textContent:''};}));
+    await p.waitForFunction(()=>[...document.querySelectorAll('.bn6-dong img')].every(i=>i.complete));
+    const tai=await p.locator('.bn6-dong img').evaluateAll(a=>a.filter(i=>!i.naturalWidth).map(i=>i.getAttribute('src')));
+    assert.deepEqual(tai,[],'ảnh logo vỡ');
+    const theo=m=>dong.find(x=>x.ma===m)||{};
+    for(const m of ['vpb','hdb','ocb','vba']) assert.match(theo(m).anh,new RegExp('logo-nh/'+m+'\\.webp$'),'thiếu logo '+m);
+    assert.equal(theo('cake').anh,''); assert.equal(theo('cake').chu,'CA');
+    assert.ok(dong.every(x=>x.h>=44),'dòng thấp hơn 44 px');
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth)<=390,'390 px tràn');
+    assert.deepEqual(loi,[]); await c.close();
+  });
   assert.deepEqual(errors,[]);
   console.log(`${passed} ca DOM đạt`);
 } finally {if(browser)await browser.close();server.kill();}})().catch(e=>{console.error(e);process.exitCode=1;});

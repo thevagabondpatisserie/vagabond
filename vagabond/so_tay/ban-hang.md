@@ -2011,7 +2011,8 @@ Ngày giao do Sales chốt. Ngày làm do Bếp xếp. Chưa ai xếp thì Bếp
 
 **Lưu ý**
 - Số sỉ trừ vào Bán được từ ngày làm tới lúc giao (bánh còn trong tủ qua đêm). Giao xong thì chuyển sang cột Kênh khác của ngày giao, không trừ hai lần.
-- Ngày giao: đơn làm hôm trước hiện ở mục Giao ngày này, đã làm hôm trước.
+- Ngày giao: đơn có ngày làm trước đó hiện ở mục Giao ngày này, ngày làm trước đó. Kiểm tra bánh trước khi giao.
+- Khách trả tiền sau ngày làm dự kiến: Kiểm bánh hôm nay hiện đơn ở mục Ngày làm dự kiến đã qua, chưa cộng vào số phải làm. Kiểm tra tủ, chưa có bánh thì bấm [[Đổi ngày làm]] chọn hôm nay. Chưa đủ tiền thì chờ tiền về. Quá ngày giao thì Sales hẹn lại với khách.
 - Ngày làm chọn từ hôm nay tới ngày giao, sớm nhất 7 ngày trước ngày giao.
 - Sales dời sang ngày giao khác thì ngày làm về trước ngày giao mới 1 ngày. Lưu lại đúng ngày cũ, hay khách đồng ý ngày Sales đề xuất, thì giữ ngày Bếp đã xếp.
 - Màn Đơn sỉ web (thẻ Lịch giao) có dòng Bếp làm để Sales xem.
@@ -2280,6 +2281,18 @@ Từ v684 (giám đốc duyệt 21/11 và 22/11/2026).
 
 **Bạn cần làm:** khách báo đã mở app mà biên nhận chưa đổi thì kiểm nội dung chuyển khoản có đúng mã đơn không; đúng mà chưa về thì chờ vài phút rồi xem Đối soát.
 
+## Logo app ngân hàng khi khách chuyển khoản
+Từ khoá: logo ngân hàng, app ngân hàng, ô Khác, Ngân hàng khác, chuyển khoản, OnePay
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Khách trên web; Sales | Biên nhận đặt bánh (ô Khác); trang thanh toán đơn chat (Ngân hàng khác) | Tên app ngân hàng |
+
+Từ v794 (giám đốc duyệt 12/12/2026).
+
+- Bảng chọn app ngân hàng có logo cạnh tên để khách tìm app nhanh hơn. Logo lấy từ bộ logo ngân hàng OnePay gửi tiệm.
+- App chưa có logo (CAKE, Timo, Shinhan SOL, Co-opBank, MBV, Octo by CIMB) hiện hai chữ đầu tên.
+- Cách mở app, tự điền số tiền và nội dung giữ nguyên như trước. Nhân viên không phải làm gì thêm.
 ## Web đặt bánh: tin Zalo xác nhận đơn cho khách
 Từ khoá: tin Zalo xác nhận đơn, Xem trạng thái đơn hàng, mã mẫu ZNS, ZBS, tin chưa gửi
 

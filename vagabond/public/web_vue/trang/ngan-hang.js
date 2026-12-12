@@ -30,7 +30,14 @@ export const APP = [
    rộng 1/4 màn 390 px (chữ 13 điểm không bị cắt); tên đủ ở nút Mở app và bảng Khác. */
 export const LUOI = ['mb', 'vcb', 'tcb', 'bidv', 'icb', 'acb', 'tpb'];
 export const TEN_NGAN = {mb: 'MB', vcb: 'VCB', tcb: 'Techcom', bidv: 'BIDV', icb: 'Vietin', acb: 'ACB', tpb: 'TPBank'};
-export const LOGO = ma => (LUOI.includes(ma) ? '/assets/vagabond/web_vue/banh/logo-nh/' + ma + '.webp' : '');
+/* v794 (anh Việt 12/12/2026): thêm logo cho các app ở bảng "Khác", lấy từ bộ logo ngân hàng
+   OnePay gửi tiệm để hiển thị lựa chọn thanh toán (giữ nguyên hình, chỉ đặt lên nền trắng
+   vuông 96 px). App không có trong bộ (CAKE, Timo, Shinhan SOL, Co-opBank, MBV, CIMB) vẫn
+   hiện chữ viết tắt. Một danh sách dùng chung cho trang đặt bánh và trang /tt. */
+export const CO_LOGO = LUOI.concat(['ocb', 'vpb', 'vib-2', 'shb', 'lpb', 'seab', 'scb', 'hdb', 'vba', 'nab', 'abb',
+  'eib', 'pvcb', 'wvn', 'klb', 'bvb', 'vab', 'ncb', 'acb-biz', 'pbvn', 'sgicb']);
+export const LOGO = ma => (CO_LOGO.includes(ma) ? '/assets/vagabond/web_vue/banh/logo-nh/' + ma + '.webp' : '');
+export const VIET_TAT = ten => String(ten || '').replace(/[^A-Za-zÀ-ỹ0-9]/g, '').slice(0, 2).toUpperCase();
 
 export function heDieuHanh(ua) {
   const s = String(ua || '');

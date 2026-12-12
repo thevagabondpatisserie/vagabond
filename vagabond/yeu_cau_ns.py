@@ -86,9 +86,9 @@ def kiem_gui(loai, du, lich, cd, so_lan_thang, bay_gio, phep=None):
 		if phep:
 			if cd.get("chan_het_phep") and phep.get("con_nam") is not None and so > phep["con_nam"]:
 				return ("Đã hết phép năm của loại nghỉ này." if phep["con_nam"] <= 0 else
-					"Loại nghỉ này còn %s ngày trong năm, xin %d ngày." % (phep["con_nam"], so)) + " Chọn loại nghỉ khác."
+					"Loại nghỉ này còn %s ngày trong năm, xin %d ngày." % (so_chu(phep["con_nam"]), so)) + " Chọn loại nghỉ khác."
 			if cd.get("chan_vuot_thang") and phep.get("con_thang") is not None and so > phep["con_thang"]:
-				return "Loại nghỉ này còn %s ngày trong tháng, xin %d ngày." % (phep["con_thang"], so)
+				return "Loại nghỉ này còn %s ngày trong tháng, xin %d ngày." % (so_chu(phep["con_thang"]), so)
 	if loai in ("doi_ca", "lam_thay"):
 		if not du.get("nguoi_nhan"):
 			return "Chọn người %s." % ("đổi ca cùng" if loai == "doi_ca" else "làm thay")
@@ -144,14 +144,25 @@ def duyet_duoc(tt, nguoi, nguoi_gui, la_kt_gd, la_phu_trach):
 	return False
 
 
-def con_phep(loai_nghi, da_nam, da_thang, cho_duyet=0):
+def con_phep(loai_nghi, da_nam, da_thang, cho_duyet=0, ngoai=0):
 	"""THUẦN: số ngày còn của một loại nghỉ (None là không giới hạn). da_nam, da_thang chỉ gồm
-	ngày ĐÃ DUYỆT; ngày đang chờ duyệt đi riêng ở cho_duyet, không trừ trước (v712)."""
+	ngày ĐÃ DUYỆT; ngày đang chờ duyệt đi riêng ở cho_duyet, không trừ trước (v712). v794: ngoai là
+	số ngày đã dùng trong năm ghi ngoài app (nhập từ iPOS HRM), cộng vào đã dùng của năm."""
 	nam = loai_nghi.get("ngay_nam")
 	thang = loai_nghi.get("toi_da_thang")
+	da_nam = da_nam + (ngoai or 0)
 	return {"con_nam": None if nam is None else max(0, nam - da_nam),
 		"con_thang": None if thang is None else max(0, thang - da_thang), "da_nam": da_nam, "da_thang": da_thang,
-		"ngay_nam": nam, "toi_da_thang": thang, "cho_duyet": cho_duyet}
+		"ngay_nam": nam, "toi_da_thang": thang, "cho_duyet": cho_duyet, "ngoai": ngoai or 0}
+
+
+def so_chu(x):
+	"""THUẦN: 3 thành "3", 2.5 thành "2,5" (phép nhập từ iPOS có thể nửa ngày)."""
+	try:
+		x = round(float(x or 0), 2)
+	except (TypeError, ValueError):
+		return "0"
+	return str(int(x)) if x == int(x) else ("%g" % x).replace(".", ",")
 
 
 def canh_bao_phep(phep, so_ngay):
@@ -159,9 +170,9 @@ def canh_bao_phep(phep, so_ngay):
 	if not phep:
 		return ""
 	if phep.get("con_nam") is not None and so_ngay > phep["con_nam"]:
-		return "Xin %d ngày, loại nghỉ này chỉ còn %d ngày trong năm." % (so_ngay, phep["con_nam"])
+		return "Xin %d ngày, loại nghỉ này chỉ còn %s ngày trong năm." % (so_ngay, so_chu(phep["con_nam"]))
 	if phep.get("con_thang") is not None and so_ngay > phep["con_thang"]:
-		return "Xin %d ngày, loại nghỉ này chỉ còn %d ngày trong tháng." % (so_ngay, phep["con_thang"])
+		return "Xin %d ngày, loại nghỉ này chỉ còn %s ngày trong tháng." % (so_ngay, so_chu(phep["con_thang"]))
 	return ""
 
 
@@ -169,7 +180,9 @@ def chu_phep(phep):
 	"""THUẦN: dòng phụ trên thẻ duyệt."""
 	if not phep or phep.get("ngay_nam") is None:
 		return ""
-	chu = "còn %d/%d ngày trong năm" % (phep["con_nam"], phep["ngay_nam"])
+	chu = "còn %s/%s ngày trong năm" % (so_chu(phep["con_nam"]), so_chu(phep["ngay_nam"]))
+	if phep.get("ngoai"):
+		chu += " (đã dùng %s ngày trên iPOS)" % so_chu(phep["ngoai"])
 	if phep.get("cho_duyet"):
 		chu += ", đang chờ duyệt %d ngày" % phep["cho_duyet"]
 	return chu
@@ -234,11 +247,29 @@ def _da_nghi(nv, loai_nghi, d0, d1, bo=None, cho=False):
 
 def phep_loai(nv, ln, ngay_xet, bo=None):
 	"""MỘT nguồn cho số phép của một người với một loại nghỉ (màn gửi, màn duyệt, báo cáo): năm và
-	tháng của ngay_xet. bo: mã yêu cầu đang xét, không tính vào số chờ duyệt."""
+	tháng của ngay_xet. bo: mã yêu cầu đang xét, không tính vào số chờ duyệt. v794: cộng số ngày đã
+	dùng trên iPOS HRM của năm đó (phep_ngoai)."""
 	d = cc.ngay(ngay_xet)
 	n0, n1 = datetime.date(d.year, 1, 1), datetime.date(d.year, 12, 31)
 	return con_phep(ln, _da_nghi(nv, ln["ma"], n0, n1), _da_nghi(nv, ln["ma"], cc.dau_thang(d), cc.cuoi_thang(d)),
-		_da_nghi(nv, ln["ma"], n0, n1, bo=bo, cho=True))
+		_da_nghi(nv, ln["ma"], n0, n1, bo=bo, cho=True), phep_ngoai(nv, ln["ma"], d.year))
+
+
+def doc_phep_ngoai(tho, ma, nam):
+	"""THUẦN: số ngày đã dùng ngoài app của loại ma trong năm, từ ô phep_ipos của hồ sơ
+	({"2026": {"mã loại": {"so": 3, "luc": ..., "nguoi": ...}}}). Hỏng hay thiếu là 0."""
+	try:
+		d = json.loads(tho or "{}") if not isinstance(tho, dict) else tho
+		v = ((d.get(str(nam)) or {}).get(ma) or {}).get("so")
+		return max(0.0, float(v or 0))
+	except (ValueError, TypeError, AttributeError):
+		return 0.0
+
+
+def phep_ngoai(nv, ma, nam):
+	from vagabond import ho_so_nhan_su as hs_m
+	tho = frappe.db.get_value(hs_m.DT, {"nhan_vien": nv}, "phep_ipos", order_by="creation desc") if nv else None
+	return doc_phep_ngoai(tho, ma, nam)
 
 
 def phep_cua(hs, hn, loai_nghi=None):
@@ -699,4 +730,6 @@ def viec(nguoi, vai):
 				r.ngay, False)
 			d["mo"] = "lich"
 			ra.append(d)
-	return ra
+	# v794: phiếu biến động nhân sự chờ Kế toán, giám đốc duyệt (cùng nhóm Yêu cầu nhân sự).
+	from vagabond import bien_dong_ns
+	return ra + bien_dong_ns.viec(nguoi, vai)

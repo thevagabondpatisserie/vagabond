@@ -102,8 +102,10 @@
     i.remove();
   }
   window.ttChep = chep;
-  /* Logo app có sẵn ở trang đặt bánh; app khác hiện chữ viết tắt. */
-  var LOGO = { mb: 1, icb: 1, bidv: 1, acb: 1, vcb: 1, tcb: 1, tpb: 1 };
+  /* Logo app dùng chung tệp với trang đặt bánh (web_vue/banh/logo-nh/); app khác hiện chữ viết tắt.
+     v794: danh sách phải trùng CO_LOGO trong web_vue/trang/ngan-hang.js (ca thu_logo_ngan_hang_794 chặn). */
+  var LOGO = { mb: 1, vcb: 1, tcb: 1, bidv: 1, icb: 1, acb: 1, tpb: 1, ocb: 1, vpb: 1, 'vib-2': 1, shb: 1, lpb: 1, seab: 1, scb: 1,
+    hdb: 1, vba: 1, nab: 1, abb: 1, eib: 1, pvcb: 1, wvn: 1, klb: 1, bvb: 1, vab: 1, ncb: 1, 'acb-biz': 1, pbvn: 1, sgicb: 1 };
   /* Chỉ nhận đường dẫn mở app của vietqr do máy chủ dựng. */
   function linkApp(u) { return /^https:\/\/dl\.vietqr\.io\/pay\?/.test(String(u || '')) ? u : ''; }
   function nutApp(a, nd) {

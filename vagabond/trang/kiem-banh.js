@@ -329,17 +329,26 @@ var KB_LOC = (function () {
 		var d = new Date(iso.slice(0, 10) + "T00:00:00");
 		return THU_SI[d.getDay()] + " " + fmtNgan(iso);
 	}
+	var LY_DO_QUA = {
+		vao_tre: "Khách trả tiền sau ngày làm dự kiến nên đơn chưa có trong số Bếp làm hôm đó. Kiểm tra bánh trong tủ; chưa có thì Đổi ngày làm sang hôm nay.",
+		cho_tien: "Chưa đủ tiền nên chưa cộng vào số phải làm. Chờ tiền về rồi mới xếp lại ngày làm.",
+		qua_giao: "Đã quá ngày giao. Sales trao đổi lịch giao mới với khách."
+	};
+	var CHIP_QUA = { vao_tre: ["do", "Cần kiểm tra"], cho_tien: ["xam", "Chờ tiền về"], qua_giao: ["do", "Quá ngày giao"] };
 	function siDon(r, chip) {
 		var ngay = r.ngay_muon && r.lich !== "da_chot" ? "Khách muốn " + fmtNgan(r.ngay_muon) + (r.ngay_xn ? ", Sales đề xuất " + fmtNgan(r.ngay_xn) : "")
 			: "Giao " + thuNgay(r.ngay_hen || "");
 		var lam = r.ngay_lam ? "Làm " + thuNgay(r.ngay_lam) + (r.lam_da_xep ? " (Bếp đã xếp)" : " (trước ngày giao 1 ngày)") : "";
-		var doi = !chiXem() && r.ngay_lam && r.ngay_lam >= homNay() && (r.trang_thai === "cho_tt" || r.trang_thai === "cho_giao");
+		// #704 ca trả tiền trễ: máy chủ quyết còn đổi được không (doi_duoc), kể cả
+		// khi ngày làm dự kiến đã qua mà còn kịp giao.
+		var doi = !chiXem() && !!(SI_DL && SI_DL.sua_lam) && r.ngay_lam && !!r.doi_duoc;
 		return '<div class="kb-si-don" data-kbsi="' + chuSach(r.ma) + '"><div class="kb-si-dau"><b>' + chuSach(r.ma) + '</b><span class="kh">'
 			+ chuSach(r.khach) + "</span>" + chip + "</div>"
 			+ '<div class="kb-si-ghi">' + chuSach(ngay) + "</div>"
+			+ (r.ly_do && LY_DO_QUA[r.ly_do] ? '<div class="kb-si-ghi kb-si-canh">' + chuSach(LY_DO_QUA[r.ly_do]) + "</div>" : "")
 			+ (lam ? '<div class="kb-si-lam"><span>' + chuSach(lam) + "</span>"
 				+ (doi ? '<button type="button" class="kb-si-nut" data-si-doi="' + chuSach(r.name) + '">Đổi ngày làm</button>' : "") + "</div>"
-				+ (doi ? '<div class="kb-si-chon" data-si-chon="' + chuSach(r.name) + '" hidden><label>Ngày Bếp làm<input type="date" value="' + chuSach(r.ngay_lam)
+				+ (doi ? '<div class="kb-si-chon" data-si-chon="' + chuSach(r.name) + '" hidden><label>Ngày Bếp làm<input type="date" value="' + chuSach(r.ngay_lam < homNay() ? homNay() : r.ngay_lam)
 					+ '" min="' + homNay() + '" max="' + chuSach((r.ngay_hen || "").slice(0, 10)) + '"></label>'
 					+ '<button type="button" class="kb-si-nut chinh" data-si-luu="' + chuSach(r.name) + '">Lưu ngày làm</button>'
 					+ '<div class="kb-si-ghi">Ngày giao Sales chốt giữ nguyên. Số sỉ giữ chỗ từ ngày làm tới lúc giao.</div></div>' : "") : "")
@@ -371,14 +380,17 @@ var KB_LOC = (function () {
 		var o = document.getElementById("kb-si"), m = SI_DL;
 		if (!o || !m) return;
 		ganSi(o);
-		var cho = m.cho_xep || [], chot = m.da_chot || [], tong = m.tong || [], giao = m.giao_hom_nay || [];
+		var cho = m.cho_xep || [], chot = m.da_chot || [], tong = m.tong || [], giao = m.giao_hom_nay || [], qua = m.qua_lam || [];
 		var h = '<div class="kb-si-the"><div class="kb-si-kt">Đơn sỉ Bếp làm ngày <em>' + fmtVN(m.ngay) + "</em></div>"
-			+ '<div class="kb-tts"><span class="kb-tt vang">Chờ xếp lịch ' + cho.length + '</span><span class="kb-tt xanh">Đã chốt ' + chot.length + "</span></div>";
-		if (!cho.length && !chot.length && !giao.length) {
+			+ '<div class="kb-tts"><span class="kb-tt vang">Chờ xếp lịch ' + cho.length + '</span><span class="kb-tt xanh">Đã chốt ' + chot.length + "</span>"
+			+ (qua.length ? '<span class="kb-tt do">Cần xử lý ' + qua.length + "</span>" : "") + "</div>";
+		var hQua = qua.length ? '<div class="kb-si-nhom">Ngày làm dự kiến đã qua</div><div class="kb-si-ghi">Chưa cộng vào số phải làm hôm nay. Xử lý từng đơn trước khi giao.</div>'
+			+ qua.map(function (r) { var c = CHIP_QUA[r.ly_do] || ["vang", "Cần xem"]; return siDon(r, '<span class="kb-tt ' + c[0] + '">' + c[1] + "</span>"); }).join("") : "";
+		if (!cho.length && !chot.length && !giao.length && !qua.length) {
 			o.innerHTML = h + '<div class="kb-si-ghi">Ngày này Bếp chưa có đơn sỉ web nào phải làm. Sales chốt ngày giao ở màn Đơn sỉ web thì đơn hiện ở ngày làm (trước ngày giao 1 ngày, Bếp đổi được).</div></div>';
 			return;
 		}
-		h += '<div class="kb-si-nhom">Đã chốt</div>';
+		h += hQua + '<div class="kb-si-nhom">Đã chốt</div>';
 		if (tong.length) {
 			h += '<div class="kb-si-ghi">Số sỉ phải làm ngày này, đã giữ chỗ (trừ Bán được) tới lúc giao:</div><div class="kb-si-tong">' + tong.map(siMon).join("") + "</div>";
 		}
@@ -386,8 +398,8 @@ var KB_LOC = (function () {
 			return siDon(r, r.tinh ? '<span class="kb-tt xanh">Đã cộng</span>' : '<span class="kb-tt xam">Chờ tiền về</span>');
 		}).join("") : '<div class="kb-si-ghi">Chưa có đơn sỉ nào đã chốt làm ngày này.</div>';
 		if (giao.length) {
-			h += '<div class="kb-si-nhom">Giao ngày này, đã làm hôm trước</div><div class="kb-si-ghi">Bánh còn trong tủ, giữ chỗ tới lúc giao.</div>'
-				+ giao.map(function (r) { return siDon(r, '<span class="kb-tt xanh">Chờ giao</span>'); }).join("");
+			h += '<div class="kb-si-nhom">Giao ngày này, ngày làm trước đó</div><div class="kb-si-ghi">Kiểm tra bánh trước khi giao. Số sỉ giữ chỗ tới lúc giao.</div>'
+				+ giao.map(function (r) { return siDon(r, '<span class="kb-tt vang">Chờ giao</span>'); }).join("");
 		}
 		h += '<div class="kb-si-nhom">Chờ xếp lịch</div><div class="kb-si-ghi">Để Bếp cân đối, chưa cộng vào số phải làm.</div>';
 		h += cho.length ? cho.map(function (r) {
