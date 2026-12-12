@@ -211,6 +211,11 @@ function nvMo(r) {
     viec.push({ value: 'tvnghi', label: 'Ghi nhận đã nghỉ việc', phu: 'Thử việc không đạt hoặc đã nghỉ trên iPOS', icon: '⛔' });
   }
   if (r.ho_so && +r.chua_tk && +(nvKq || {}).chuyen_ho_so) viec.push({ value: 'tk', label: 'Mời tạo tài khoản app', phu: 'Tạo tài khoản theo email trên hồ sơ và gửi email mời hoàn thiện hồ sơ', icon: '✉️' });
+  /* v794: người đang làm có hồ sơ: đề xuất phiếu biến động (Kế toán, giám đốc duyệt; máy chủ kiểm phạm vi). */
+  if (r.ho_so && r.nhan_vien && r.nhom !== 'nghi') {
+    viec.push({ value: 'bdnghi', label: 'Báo nghỉ việc', phu: 'Ngày làm cuối, lý do, ngày nhân viên báo; Kế toán duyệt', icon: '📝' });
+    viec.push({ value: 'bddoi', label: 'Đổi lương, chức vụ', phu: 'Lương, phụ cấp, chức vụ, loại nhân viên, bộ phận, địa điểm; Kế toán duyệt', icon: '🔁' });
+  }
   if (!viec.length) {
     /* v706: người được gán nút Nhân viên chỉ xem danh sách; có hồ sơ mà không có việc thì nói đúng lý do. */
     toast(r.ho_so ? 'Bạn được xem danh sách. Mở hồ sơ, phiếu onboard, đánh giá thử việc do Phòng Nhân sự làm.'
@@ -222,6 +227,7 @@ function nvMo(r) {
     else if (it.value === 'dg') go(function () { return r.danh_gia ? scrDgtv(r.danh_gia) : scrDgtv('', r.onboard); });
     else if (it.value === 'ob') go(function () { return scrObPhieu('', r.onboard); });
     else if (it.value === 'tk') nvMoiTk(r);
+    else if (it.value === 'bdnghi' || it.value === 'bddoi') { bdMoPhieu(r.ho_so, r.ho_ten, it.value === 'bdnghi' ? 'Nghỉ việc' : 'Thay đổi'); }
     else if (it.value === 'tvct' || it.value === 'tvnghi') nvGhiTv(r, it.value === 'tvct' ? 'chinh_thuc' : 'nghi');
   });
 }

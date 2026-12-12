@@ -12,6 +12,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v796
+- Khoá kỳ tự động và gửi tệp tính lương
+- Biến động nhân sự: báo nghỉ việc, đổi lương, chức vụ
+- Phép đã dùng từ iPOS
+- Hồ sơ giám đốc tự duyệt
+- Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
+- Hoàn thiện hồ sơ nhân sự của người mới
+
 ## v795
 - Đơn sỉ web: ngày làm của Bếp
 

@@ -1367,6 +1367,12 @@ scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("va
 # v752: Công việc của ca (cong_viec.py): dựng việc hôm qua, hôm nay; xoá video quá hạn giữ; nhắc trước hạn.
 scheduler_events.setdefault("cron", {}).setdefault("40 3 * * *", []).extend(["vagabond.cong_viec.dung_hang_ngay", "vagabond.cong_viec.xoa_video_cu"])
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.cong_viec.nhac_truoc_han")
+# v794 (anh Việt chốt 11/12/2026): tự khoá kỳ công tháng trước vào ngày khoá trong Cài đặt chấm công
+# (mặc định ngày 2) rồi gửi tệp tính lương; hằng giờ đọc lại thư còn Đang gửi; 00:20 áp phiếu biến
+# động nhân sự đã duyệt tới hạn (nghỉ việc từ hôm sau ngày làm cuối, thay đổi từ ngày hiệu lực).
+scheduler_events.setdefault("cron", {}).setdefault("10 7 * * *", []).append("vagabond.luong_ky.tu_khoa")
+scheduler_events.setdefault("hourly", []).append("vagabond.luong_ky.kiem_dang_gui")
+scheduler_events.setdefault("cron", {}).setdefault("20 0 * * *", []).append("vagabond.bien_dong_ns.ap_den_han")
 # v714: đơn tặng khách VIP tự cập nhật Đã nhận (vận đơn Đã giao) và tự gắn Hàng tặng cho hoá đơn nháp.
 scheduler_events.setdefault("hourly", []).append("vagabond.tang_qua_don.dong_bo_moi_gio")
 

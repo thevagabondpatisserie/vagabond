@@ -348,7 +348,7 @@ function hsPhanVe(kq, k, giuTay) {
     if (hien('anh_cccd')) {
       than += '<div class="card" style="padding:12px 16px 16px"><div style="font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--ui-text-3,#667085)">ẢNH CĂN CƯỚC</div>' +
         oTep('cccd_1', 'Mặt trước', 'Chụp rõ chữ, không loá') + oTep('cccd_2', 'Mặt sau', 'Chụp rõ chữ, không loá') +
-        '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:8px;line-height:1.5">Hệ thống tự nén ảnh và tự đặt tên theo họ tên, mặt trước số 1, mặt sau số 2.</div></div>';
+        '</div>';
     }
   } else if (k === 'ngan_hang') {
     than = '<div class="card" style="padding:4px 16px 16px">' +
