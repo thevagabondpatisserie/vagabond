@@ -700,3 +700,142 @@ def lam_nhap_tv(tep, chi_hs=None):
 		frappe.db.sql("select release_lock(%s)", (KHOA,))
 	kh["da_ghi"] = so
 	return kh
+
+
+# ==================== v793 Duyệt hồ sơ chuyển từ iPOS HRM ====================
+# Anh Việt 12/12/2026: "Mấy này em tự duyệt hết đi, lấy theo thông tin bên hrm ipos qua".
+# Hồ sơ chuyển từ iPOS (nguồn iPOS HRM) đã có hồ sơ Nhân viên và thông tin điền sẵn từ iPOS,
+# nhưng nằm Chưa gửi chờ từng người tự gửi. Kế toán hoặc giám đốc duyệt thay theo dữ liệu
+# iPOS. Lời đồng ý dùng dữ liệu là của chính nhân viên: KHÔNG ghi thay (ô dong_y giữ trống),
+# nhật ký ghi rõ "nhân viên chưa tự gửi". Phần giấy tờ còn thiếu ghi vào nhật ký từng người và
+# đếm cho người bấm.
+
+DI_SE_DUYET = "se_duyet"
+DI_DA_DUYET = "da_duyet"
+DI_CHO_DUYET = "cho_duyet"
+DI_NGHI = "nghi"
+DI_KHONG_NV = "khong_nv"
+TEN_DI = {DI_SE_DUYET: "Sẽ duyệt", DI_DA_DUYET: "Đã duyệt", DI_CHO_DUYET: "Đang chờ duyệt",
+	DI_NGHI: "Nhân viên đã nghỉ hoặc tắt", DI_KHONG_NV: "Chưa có hồ sơ Nhân viên"}
+
+
+def chia_duyet_ipos(ds):
+	"""THUẦN: chia hồ sơ nguồn iPOS theo việc duyệt thay. ds: dict name, trang_thai, nhan_vien,
+	nv_trang_thai (status của Employee). Chỉ hồ sơ Chưa gửi hoặc Trả lại, có hồ sơ Nhân viên
+	đang làm (Active) mới duyệt. Hồ sơ Chờ duyệt để người duyệt xem ở màn hồ sơ như thường.
+	Trả {"dong": [{ma, kq}], "dem": {kq: số}}."""
+	from vagabond import ho_so_nhan_su as hs_m
+	dong, dem = [], {}
+	for r in ds or []:
+		tt = r.get("trang_thai") or hs_m.CHUA_GUI
+		if tt == hs_m.DA_DUYET:
+			kq = DI_DA_DUYET
+		elif tt == hs_m.CHO_DUYET:
+			kq = DI_CHO_DUYET
+		elif not r.get("nhan_vien") or not r.get("nv_trang_thai"):
+			kq = DI_KHONG_NV
+		elif r.get("nv_trang_thai") != "Active":
+			kq = DI_NGHI
+		else:
+			kq = DI_SE_DUYET
+		dong.append({"ma": r.get("name"), "kq": kq})
+		dem[kq] = dem.get(kq, 0) + 1
+	return {"dong": dong, "dem": dem}
+
+
+def dem_thieu(ds_thieu):
+	"""THUẦN: gộp danh sách việc còn thiếu của từng người thành [{"muc", "so"}], nhiều nhất trước.
+	Bỏ dòng đồng ý (không phải giấy tờ, chỉ chính nhân viên làm)."""
+	dem = {}
+	for thieu in ds_thieu or []:
+		for t in thieu or []:
+			if t.startswith("Đồng ý"):
+				continue
+			dem[t] = dem.get(t, 0) + 1
+	return [{"muc": k, "so": v} for k, v in sorted(dem.items(), key=lambda x: (-x[1], x[0]))]
+
+
+def _kiem_duyet():
+	from vagabond import ho_so_nhan_su as hs_m
+	if not hs_m.nguoi_duyet_duoc(_vai(), hs_m._co_tk_pns()):
+		frappe.throw("Duyệt hồ sơ nhân sự chỉ Kế toán và giám đốc làm được (Phòng Nhân sự khi bật duyệt trên app).",
+			frappe.PermissionError)
+
+
+def _ke_hoach_duyet(chi_hs=None):
+	from vagabond import ho_so_nhan_su as hs_m
+	loc = {"nguon": NGUON_IPOS}
+	if chi_hs is not None:
+		loc["name"] = ["in", list(chi_hs) or [""]]
+	ds = frappe.get_all(hs_m.DT, filters=loc, fields=["name", "ho_ten", "trang_thai", "nhan_vien"],
+		order_by="ho_ten asc", limit_page_length=0)
+	nv = [d.nhan_vien for d in ds if d.nhan_vien]
+	tt = {e.name: e.status for e in frappe.get_all("Employee", filters={"name": ["in", nv]}, fields=["name", "status"],
+		limit_page_length=0)} if nv else {}
+	for d in ds:
+		d["nv_trang_thai"] = tt.get(d.nhan_vien) or ""
+	kh = chia_duyet_ipos(ds)
+	ten = {d.name: d.ho_ten for d in ds}
+	for d in kh["dong"]:
+		d["ho_ten"] = ten.get(d["ma"]) or ""
+	return kh
+
+
+def _ds_chon(chon):
+	if chon is None or chon == "":
+		return None
+	if isinstance(chon, str):
+		try:
+			chon = json.loads(chon)
+		except ValueError:
+			frappe.throw("Danh sách hồ sơ không đọc được.")
+	return [str(x) for x in chon or []]
+
+
+@frappe.whitelist()
+def chay_thu_duyet(chon=None):
+	"""Chạy thử: bao nhiêu hồ sơ chuyển từ iPOS sẽ được duyệt thay, chưa ghi gì."""
+	_kiem_duyet()
+	kh = _ke_hoach_duyet(_ds_chon(chon))
+	kh["ten_kq"] = TEN_DI
+	return kh
+
+
+@frappe.whitelist(methods=["POST"])
+def duyet_ipos(chon=None):
+	"""Duyệt thay các hồ sơ Sẽ duyệt. chon: danh sách mã hồ sơ giới hạn (trống: mọi hồ sơ nguồn iPOS)."""
+	_kiem_duyet()
+	return lam_duyet_ipos(_ds_chon(chon))
+
+
+def lam_duyet_ipos(chi_hs=None):
+	from vagabond import ho_so_nhan_su as hs_m
+	if not frappe.db.sql("select get_lock(%s, 20)", (KHOA,))[0][0]:
+		frappe.throw("Đang có lượt chuyển hồ sơ khác chạy. Đợi một phút rồi bấm lại.")
+	try:
+		kh = _ke_hoach_duyet(chi_hs)
+		cd = hs_m._cd()
+		so, ds_thieu = 0, []
+		for d in kh["dong"]:
+			if d["kq"] != DI_SE_DUYET:
+				continue
+			doc = hs_m._doc_khoa(d["ma"])
+			# đọc lại sau khoá: người đó vừa tự gửi hay đã có người duyệt thì để nguyên (loại 1)
+			if doc.trang_thai not in (hs_m.CHUA_GUI, hs_m.TRA_LAI) or doc.nguon != NGUON_IPOS:
+				continue
+			thieu = hs_m.con_thieu(hs_m._hs(doc), cd["muc"], hs_m._da_dong_y(doc))
+			ds_thieu.append(thieu)
+			doc.trang_thai = hs_m.DA_DUYET
+			doc.nguoi_duyet = frappe.session.user
+			doc.luc_duyet = hs_m._bay_gio()
+			doc.phan_tra_lai = "[]"
+			doc.ly_do_tra_lai = ""
+			hs_m._ghi_nk(doc, "Duyệt theo iPOS HRM",
+				"Nhân viên chưa tự gửi. Còn thiếu: %s" % ("; ".join(thieu) if thieu else "không"))
+			hs_m._luu(doc)
+			so += 1
+	finally:
+		frappe.db.sql("select release_lock(%s)", (KHOA,))
+	kh["da_duyet"] = so
+	kh["thieu"] = dem_thieu(ds_thieu)
+	return kh

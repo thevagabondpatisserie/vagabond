@@ -555,6 +555,24 @@ Từ khoá: ngày chính thức, ngày làm việc chính thức, kỳ thử vi�
 - Người iPOS chưa có dữ liệu thử việc thì Giữ nguyên. Email không khớp hồ sơ nào thì Không thấy.
 - Không sửa gì bên iPOS. Tệp không lưu lên app.
 
+## Duyệt hồ sơ chuyển từ iPOS
+Từ khoá: duyệt hồ sơ, hồ sơ chưa gửi, duyệt hết, duyệt theo iPOS, hồ sơ iPOS
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc (Phòng Nhân sự khi bật duyệt trên app) | Nhân sự, Chuyển hồ sơ từ iPOS HRM | [[Duyệt hồ sơ chuyển từ iPOS]] |
+
+**Các bước**
+1. Mở màn Chuyển hồ sơ từ iPOS HRM, bấm [[Duyệt hồ sơ chuyển từ iPOS]]. Hệ thống đếm số hồ sơ sẽ duyệt, chưa ghi gì.
+2. Đọc hộp hỏi lại (có số hồ sơ không duyệt và lý do), bấm nút Duyệt.
+3. Hộp báo số hồ sơ đã duyệt và giấy tờ còn thiếu theo từng mục.
+
+**Lưu ý**
+- Chỉ duyệt hồ sơ chuyển từ iPOS đang Chưa gửi hoặc Trả lại, có hồ sơ Nhân viên đang làm. Hồ sơ Chờ duyệt mở từng hồ sơ để duyệt như thường. Nhân viên đã nghỉ hoặc đã tắt không duyệt.
+- Duyệt theo thông tin đã chuyển từ iPOS HRM, không chờ nhân viên tự gửi. Hồ sơ khoá sau khi duyệt. Nhật ký hồ sơ ghi "Duyệt theo iPOS HRM" kèm phần còn thiếu.
+- Lời đồng ý dùng thông tin hồ sơ là của chính nhân viên, hệ thống không ghi thay.
+- Bấm lại không duyệt lần hai.
+
 ## Chấm công: vào ca, ra ca
 Từ khoá: chấm công, vào ca, ra ca, wifi công ty, định vị, chụp ảnh, thiết bị mới
 

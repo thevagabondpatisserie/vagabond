@@ -16,6 +16,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Nhân viên: danh sách, thử việc sắp hết
 - Nhập ngày chính thức, kỳ thử việc từ iPOS
 - Đổi ảnh đại diện
+- Duyệt hồ sơ chuyển từ iPOS
 
 ## v792
 - Đề xuất onboard người mới và gửi Phòng Nhân sự

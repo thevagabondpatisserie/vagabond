@@ -59,6 +59,7 @@ var CA = [
   ['793-2-loc-dia-diem', 'nvLocS.dd = "Điểm Tân Bình"; nvVe();'],
   ['793-3-ngay-chinh-thuc', 'TVKQ = ' + TV + '; tviS = tviKhoi(); tviS.tep = "x"; tviS.tenTep = "ky-thu-viec.xlsx"; tviChayThu();'],
   ['793-4-chua-chon-tep', 'tviS = null; scrTvIpos();'],
+  ['793-6-chuyen-ho-so', 'chsS = null; scrChuyenHs();'],
   /* Màn Tài khoản: chỉ đo thẻ Ảnh đại diện mới; dòng Vai trò, tên app cũ (12, 12,5 điểm) có từ trước bản này. */
   ['793-5-tai-khoan', 'scrAccount();', 'acAnhThe'],
 ];

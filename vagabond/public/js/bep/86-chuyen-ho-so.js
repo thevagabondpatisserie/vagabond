@@ -76,7 +76,8 @@ function chsVe() {
     '<input type="file" id="chs_tep" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="display:none">' +
     '<button type="button" class="btn" data-chstep="1" style="margin:8px 0 4px;min-height:48px">' + (s.tenTep ? 'Chọn tệp khác' : 'Chọn tệp Excel') + '</button>' +
     (s.tenTep ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);text-align:center">Tệp: ' + h(s.tenTep) + '</div>' : '') +
-    '<button type="button" class="btn gh" data-chstvi="1" style="margin:8px 0 0;min-height:48px">Nhập ngày chính thức từ iPOS</button></div>';
+    '<button type="button" class="btn gh" data-chstvi="1" style="margin:8px 0 0;min-height:48px">Nhập ngày chính thức từ iPOS</button>' +
+    '<button type="button" class="btn gh" data-chsdi="1" style="margin:8px 0 0;min-height:48px">Duyệt hồ sơ chuyển từ iPOS</button></div>';
   var than = '', footer = '';
   if (s.xong) {
     var chuaTk = s.xong.tao.filter(function (t) { return !+t.co_tai_khoan; }).length;
@@ -179,6 +180,7 @@ async function chsBam(e) {
   if (e.target.closest('[data-chstep]')) { var i = document.querySelector('#chs_tep'); if (i) i.click(); return; }
   if (e.target.closest('[data-chsnv]')) { chsS = null; go(scrNv, true); return; }
   if (e.target.closest('[data-chstvi]')) { go(scrTvIpos); return; }
+  if (e.target.closest('[data-chsdi]')) { await chsDuyetIpos(); return; }
   if ((t = e.target.closest('[data-chskq]'))) { s.loc.kq = t.getAttribute('data-chskq'); chsVe(); return; }
   if ((t = e.target.closest('[data-chsbp]'))) { s.loc.bp = t.getAttribute('data-chsbp'); chsVe(); return; }
   if ((t = e.target.closest('[data-chsnam]'))) { s.loc.nam = t.getAttribute('data-chsnam'); chsVe(); return; }
@@ -209,6 +211,32 @@ async function chsBam(e) {
     } catch (er) { s.dang = 0; toast(errMsg(er), 5000); }
     chsVe();
   }
+}
+
+/* v793 Duyệt hồ sơ chuyển từ iPOS (anh Việt 12/12/2026: "tự duyệt hết, lấy theo thông tin
+   bên iPOS HRM"). Chạy thử đếm, hỏi lại, rồi duyệt. Lời đồng ý dùng dữ liệu vẫn chờ chính
+   nhân viên; giấy tờ còn thiếu báo lại theo từng mục. */
+var CHS_DI = 0;
+async function chsDuyetIpos() {
+  if (CHS_DI) return;
+  CHS_DI = 1;
+  try {
+    var kh = await api('vagabond.chuyen_ho_so.chay_thu_duyet', {});
+    var dem = kh.dem || {}, n = +dem.se_duyet || 0, ten = kh.ten_kq || {};
+    var khac = Object.keys(dem).filter(function (k) { return k !== 'se_duyet'; })
+      .map(function (k) { return (ten[k] || k) + ': ' + dem[k]; });
+    if (!n) { await baoTin('Không còn hồ sơ chuyển từ iPOS nào chờ duyệt thay.' + (khac.length ? '\n' + khac.join('\n') : ''), 'Duyệt hồ sơ chuyển từ iPOS'); return; }
+    if (!await hoiCo('Duyệt ' + n + ' hồ sơ?',
+      'Duyệt theo thông tin đã chuyển từ iPOS HRM, không chờ nhân viên tự gửi. Hồ sơ khoá sau khi duyệt. ' +
+      'Lời đồng ý dùng dữ liệu vẫn để nhân viên tự xác nhận.' + (khac.length ? '\n\nKhông duyệt:\n' + khac.join('\n') : ''),
+      'Duyệt ' + n + ' hồ sơ')) return;
+    var kq = await api('vagabond.chuyen_ho_so.duyet_ipos', {});
+    nvKq = null;
+    var thieu = (kq.thieu || []).slice(0, 8).map(function (t) { return t.muc + ': ' + t.so + ' người'; });
+    await baoTin('Đã duyệt ' + (+kq.da_duyet || 0) + ' hồ sơ.' + (thieu.length ? '\n\nGiấy tờ còn thiếu (chưa có trên iPOS):\n' + thieu.join('\n') : ''),
+      'Duyệt hồ sơ chuyển từ iPOS');
+  } catch (er) { toast(errMsg(er), 5000); }
+  finally { CHS_DI = 0; }
 }
 
 /* ==================== v793 Nhập ngày chính thức, kỳ thử việc từ iPOS HRM ====================

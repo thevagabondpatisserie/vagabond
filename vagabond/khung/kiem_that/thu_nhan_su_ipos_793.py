@@ -70,6 +70,32 @@ def _nhap_tv():
 	_ = ho
 
 
+@ca("v793 duyệt hồ sơ chuyển từ iPOS trên ERPNext thật: Chưa gửi, Trả lại có Nhân viên đang làm thì Đã duyệt; Chờ duyệt, Nhân viên tắt để nguyên; không ghi lời đồng ý thay; chạy lại không duyệt lần hai; chỉ đụng người của ca")
+def _duyet_ipos():
+	tag = uuid.uuid4().hex[:5]
+	hs, nv, _bp, _ho = _nguoi("DI" + tag, 4)
+	frappe.db.set_value(hs_m.DT, hs[1], "trang_thai", hs_m.CHO_DUYET)
+	frappe.db.set_value("Employee", nv[2], "status", "Inactive")
+	frappe.db.set_value(hs_m.DT, hs[3], {"trang_thai": hs_m.TRA_LAI, "phan_tra_lai": '["cccd"]', "ly_do_tra_lai": "Ảnh mờ"})
+	kh = ch._ke_hoach_duyet(hs)
+	la("chạy thử", [d["kq"] for d in sorted(kh["dong"], key=lambda d: hs.index(d["ma"]))],
+		[ch.DI_SE_DUYET, ch.DI_CHO_DUYET, ch.DI_NGHI, ch.DI_SE_DUYET])
+	la("chạy thử không ghi", frappe.db.get_value(hs_m.DT, hs[0], "trang_thai"), hs_m.CHUA_GUI)
+	kq = ch.lam_duyet_ipos(hs)
+	la("đã duyệt 2", kq["da_duyet"], 2)
+	tt = [frappe.db.get_value(hs_m.DT, x, ["trang_thai", "nguoi_duyet", "dong_y_luc", "phan_tra_lai", "nhat_ky"], as_dict=True) for x in hs]
+	la("trạng thái", [t.trang_thai for t in tt], [hs_m.DA_DUYET, hs_m.CHO_DUYET, hs_m.CHUA_GUI, hs_m.DA_DUYET])
+	la("người duyệt", tt[0].nguoi_duyet, frappe.session.user)
+	la("không ghi lời đồng ý thay", [t.dong_y_luc for t in tt], [None] * 4)
+	la("bỏ phần trả lại", tt[3].phan_tra_lai, "[]")
+	dung("nhật ký duyệt theo iPOS", "Duyệt theo iPOS HRM" in (tt[0].nhat_ky or "") and "chưa tự gửi" in (tt[0].nhat_ky or ""))
+	dung("đếm giấy tờ thiếu", any("căn cước" in t["muc"].lower() for t in kq["thieu"]))
+	la("Nhân viên vẫn đang làm", frappe.db.get_value("Employee", nv[0], "status"), "Active")
+	kq2 = ch.lam_duyet_ipos(hs)
+	la("chạy lại không duyệt lần hai", kq2["da_duyet"], 0)
+	dung("không đụng hồ sơ ngoài ca", all(d["ma"] in hs for d in kq["dong"]))
+
+
 def _anh_png(rong, cao):
 	from PIL import Image
 	b = io.BytesIO()

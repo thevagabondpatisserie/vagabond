@@ -168,10 +168,12 @@ def _cua():
 	cay = ast.parse(src)
 	ham = {f.name: f for f in cay.body if isinstance(f, ast.FunctionDef)}
 	wl = [f for f in ham.values() if any("whitelist" in ast.unparse(d) for d in f.decorator_list)]
-	la("năm cửa (v793 thêm hai cửa kỳ thử việc)", sorted(f.name for f in wl), ["chay_thu", "chay_thu_tv", "chuyen_that", "moi_tai_khoan", "nhap_tv"])
+	la("bảy cửa (v793 thêm hai cửa kỳ thử việc, hai cửa duyệt theo iPOS)", sorted(f.name for f in wl),
+		["chay_thu", "chay_thu_duyet", "chay_thu_tv", "chuyen_that", "duyet_ipos", "moi_tai_khoan", "nhap_tv"])
 	for f in wl:
 		dau = ast.unparse(f.body[1] if isinstance(f.body[0], ast.Expr) else f.body[0])
-		dung("%s kiểm quyền đầu tiên" % f.name, "_kiem_quyen()" in dau)
+		kiem = "_kiem_duyet()" if f.name in ("chay_thu_duyet", "duyet_ipos") else "_kiem_quyen()"
+		dung("%s kiểm quyền đầu tiên" % f.name, kiem in dau)
 		dung("%s không nhận chi_hs" % f.name, "chi_hs" not in [a.arg for a in f.args.args])
 	lam = ast.unparse(ham["lam_chuyen"])
 	dung("khoá trước khi đọc kế hoạch", lam.index("get_lock") < lam.index("_ke_hoach("))
@@ -201,4 +203,4 @@ def _doctype():
 def _app():
 	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/chuyen_ho_so_703.js"], cwd=GOC, capture_output=True, text=True, timeout=120)
 	la("node xanh", (r.returncode, r.stderr[-400:]), (0, ""))
-	dung("đủ 12 ca (v793 thêm 6)", "12 ca dat, 0 ca hong" in r.stdout)
+	dung("đủ 12 ca (v793 thêm 6)", "13 ca dat, 0 ca hong" in r.stdout)

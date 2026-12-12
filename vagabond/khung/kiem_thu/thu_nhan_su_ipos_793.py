@@ -147,6 +147,86 @@ def _ghi():
 	la("đã ghi", kq["da_ghi"], 3)
 
 
+@ca("v793 duyệt hồ sơ chuyển từ iPOS: chỉ Chưa gửi, Trả lại có Nhân viên đang làm; Chờ duyệt, đã nghỉ, chưa có Nhân viên không duyệt")
+def _chia_duyet():
+	kh = ch.chia_duyet_ipos([
+		{"name": "H1", "trang_thai": "Chưa gửi", "nhan_vien": "E1", "nv_trang_thai": "Active"},
+		{"name": "H2", "trang_thai": "Trả lại", "nhan_vien": "E2", "nv_trang_thai": "Active"},
+		{"name": "H3", "trang_thai": "Chờ duyệt", "nhan_vien": "E3", "nv_trang_thai": "Active"},
+		{"name": "H4", "trang_thai": "Đã duyệt", "nhan_vien": "E4", "nv_trang_thai": "Active"},
+		{"name": "H5", "trang_thai": "Chưa gửi", "nhan_vien": "E5", "nv_trang_thai": "Inactive"},
+		{"name": "H6", "trang_thai": "Chưa gửi", "nhan_vien": "E6", "nv_trang_thai": "Left"},
+		{"name": "H7", "trang_thai": "Chưa gửi", "nhan_vien": "", "nv_trang_thai": ""},
+		{"name": "H8", "trang_thai": "", "nhan_vien": "E8", "nv_trang_thai": "Active"},
+		{"name": "H9", "trang_thai": "Chưa gửi", "nhan_vien": "E9", "nv_trang_thai": ""},
+	])
+	la("từng dòng", [d["kq"] for d in kh["dong"]], [ch.DI_SE_DUYET, ch.DI_SE_DUYET, ch.DI_CHO_DUYET, ch.DI_DA_DUYET,
+		ch.DI_NGHI, ch.DI_NGHI, ch.DI_KHONG_NV, ch.DI_SE_DUYET, ch.DI_KHONG_NV])
+	la("đếm", kh["dem"], {ch.DI_SE_DUYET: 3, ch.DI_CHO_DUYET: 1, ch.DI_DA_DUYET: 1, ch.DI_NGHI: 2, ch.DI_KHONG_NV: 2})
+	la("rỗng", ch.chia_duyet_ipos(None), {"dong": [], "dem": {}})
+	la("gộp giấy tờ thiếu, bỏ dòng đồng ý, nhiều nhất trước",
+		ch.dem_thieu([["Đồng ý cho dùng thông tin hồ sơ", "Căn cước: ảnh", "Học vấn: sơ yếu"], ["Căn cước: ảnh"], []]),
+		[{"muc": "Căn cước: ảnh", "so": 2}, {"muc": "Học vấn: sơ yếu", "so": 1}])
+
+
+@ca("v793 ghi duyệt theo iPOS: khoá trước rồi mới tính; đọc lại sau khoá, người vừa tự gửi để nguyên; KHÔNG ghi lời đồng ý thay nhân viên; nhật ký ghi phần thiếu")
+def _ghi_duyet():
+	from vagabond import ho_so_nhan_su as hs_m
+	thu = []
+	docs = {"H1": _Doc(name="H1", nguon=ch.NGUON_IPOS, trang_thai="Chưa gửi", dong_y_luc=None, dong_y_phien_ban=None,
+			nguoi_duyet=None, luc_duyet=None, phan_tra_lai="[]", ly_do_tra_lai=""),
+		"H2": _Doc(name="H2", nguon=ch.NGUON_IPOS, trang_thai="Chờ duyệt", dong_y_luc=None, dong_y_phien_ban=None,
+			nguoi_duyet=None, luc_duyet=None, phan_tra_lai="[]", ly_do_tra_lai=""),
+		"H3": _Doc(name="H3", nguon=ch.NGUON_IPOS, trang_thai="Trả lại", dong_y_luc=None, dong_y_phien_ban=None,
+			nguoi_duyet=None, luc_duyet=None, phan_tra_lai='["cccd"]', ly_do_tra_lai="mờ")}
+	kh = {"dong": [{"ma": "H1", "kq": ch.DI_SE_DUYET}, {"ma": "H2", "kq": ch.DI_SE_DUYET},
+		{"ma": "H3", "kq": ch.DI_SE_DUYET}, {"ma": "H9", "kq": ch.DI_NGHI}], "dem": {}}
+
+	def sql(q, a=None):
+		thu.append(("sql", q.split("(")[0]))
+		return [[1]]
+	gia = NS(db=NS(sql=sql), session=NS(user="kt@example.com"), throw=lambda m, *a: (_ for _ in ()).throw(Exception(m)))
+	with patch.object(ch, "frappe", gia), \
+			patch.object(ch, "_ke_hoach_duyet", lambda chi: thu.append(("ke_hoach", chi)) or kh), \
+			patch.object(hs_m, "_cd", lambda: {"muc": {}}), \
+			patch.object(hs_m, "_hs", lambda d: {}), \
+			patch.object(hs_m, "_da_dong_y", lambda d: False), \
+			patch.object(hs_m, "con_thieu", lambda hs, muc, dy: ["Đồng ý cho dùng thông tin hồ sơ", "Căn cước: ảnh căn cước hai mặt"]), \
+			patch.object(hs_m, "_bay_gio", lambda: "2026-12-12 12:00:00"), \
+			patch.object(hs_m, "_doc_khoa", lambda ma: thu.append(("khoa", ma)) or docs[ma]), \
+			patch.object(hs_m, "_ghi_nk", lambda d, t, c="": thu.append(("nk", d.name, t, c))), \
+			patch.object(hs_m, "_luu", lambda d: thu.append(("luu", d.name))):
+		kq = ch.lam_duyet_ipos(["H1", "H2", "H3"])
+	la("khoá trước rồi mới tính kế hoạch", [x[0] for x in thu[:2]], ["sql", "ke_hoach"])
+	la("truyền đúng danh sách giới hạn", thu[1], ("ke_hoach", ["H1", "H2", "H3"]))
+	la("nhả khoá cuối", thu[-1], ("sql", "select release_lock"))
+	la("H1, H3 đã duyệt", (docs["H1"].trang_thai, docs["H3"].trang_thai), ("Đã duyệt", "Đã duyệt"))
+	la("người duyệt, lúc duyệt", (docs["H1"].nguoi_duyet, docs["H1"].luc_duyet), ("kt@example.com", "2026-12-12 12:00:00"))
+	la("H3 bỏ phần trả lại", (docs["H3"].phan_tra_lai, docs["H3"].ly_do_tra_lai), ("[]", ""))
+	la("H2 vừa tự gửi (Chờ duyệt) để nguyên", (docs["H2"].trang_thai, ("luu", "H2") in thu), ("Chờ duyệt", False))
+	la("không ghi lời đồng ý thay", [(d.dong_y_luc, d.dong_y_phien_ban) for d in docs.values()], [(None, None)] * 3)
+	nk = [x for x in thu if x[0] == "nk"]
+	la("nhật ký", [(x[1], x[2]) for x in nk], [("H1", "Duyệt theo iPOS HRM"), ("H3", "Duyệt theo iPOS HRM")])
+	dung("nhật ký ghi chưa tự gửi và phần thiếu", "chưa tự gửi" in nk[0][3] and "ảnh căn cước" in nk[0][3])
+	la("không đụng dòng không duyệt", "H9" in str(thu), False)
+	la("đếm", (kq["da_duyet"], kq["thieu"]), (2, [{"muc": "Căn cước: ảnh căn cước hai mặt", "so": 2}]))
+
+
+@ca("v793 duyệt theo iPOS: chỉ người duyệt hồ sơ (Kế toán, giám đốc) chạy được; Phòng Nhân sự khi công tắc tắt, Sales thì chặn")
+def _quyen_duyet():
+	from vagabond import ho_so_nhan_su as hs_m
+	from vagabond import onboard
+	for vai, duoc in (({"Accounts Manager"}, True), ({"Giám đốc"}, True), ({"Sales User"}, False), ({onboard.VAI_PNS}, False)):
+		loi = []
+		gia = NS(PermissionError=PermissionError, throw=lambda m, ex=None: (_ for _ in ()).throw((ex or Exception)(m)))
+		with patch.object(ch, "frappe", gia), patch.object(ch, "_vai", lambda: vai), patch.object(hs_m, "_co_tk_pns", lambda: False):
+			try:
+				ch._kiem_duyet()
+			except PermissionError as e:
+				loi.append(str(e))
+		la("vai %s" % sorted(vai), not loi, duoc)
+
+
 @ca("v793 ô Nhân viên: người thử việc iPOS có ngày hết thì hiện ngày; quá ngày thì đỏ Quá hạn ghi nhận; có ngày chính thức thì Chính thức")
 def _chip():
 	hn = "2026-12-12"

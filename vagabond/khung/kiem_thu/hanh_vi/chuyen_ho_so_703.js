@@ -368,6 +368,38 @@ function thuMau() {
     dung('ảnh trên màn đổi ngay', chu(m.khung) === '' && m.khung.querySelectorAll('img').length === 1 && m.khung.querySelectorAll('img')[0].getAttribute('src') === '/files/anh-dai-dien-moi.jpg');
   });
 
+  await ca('v793 Duyệt hồ sơ chuyển từ iPOS: chạy thử đếm, hỏi lại có dòng không duyệt; huỷ thì không ghi; đồng ý gọi duyet_ipos một lần, báo giấy tờ thiếu; không còn hồ sơ thì chỉ báo', async function () {
+    var m = dungMoi(['Accounts Manager']);
+    var thu = { dong: [], dem: { se_duyet: 3, cho_duyet: 1, nghi: 2 }, ten_kq: { se_duyet: 'Sẽ duyệt', cho_duyet: 'Đang chờ duyệt', nghi: 'Nhân viên đã nghỉ hoặc tắt' } };
+    var bao = [];
+    m.g.baoTin = function (nd, td) { bao.push([td, nd]); return {}; };
+    m.g.api = function (duong, ts) {
+      m.goi.push({ duong: duong, ts: ts });
+      if (duong === 'vagabond.chuyen_ho_so.chay_thu_duyet') return Promise.resolve(JSON.parse(JSON.stringify(thu)));
+      if (duong === 'vagabond.chuyen_ho_so.duyet_ipos') return Promise.resolve({ da_duyet: 3, thieu: [{ muc: 'Căn cước: ảnh căn cước hai mặt', so: 3 }] });
+      return Promise.resolve({});
+    };
+    m.g.chsS = m.g.chsKhoi(); m.g.chsVe();
+    dung('có nút Duyệt hồ sơ chuyển từ iPOS', chu(q(m, '[data-chsdi]')).indexOf('Duyệt hồ sơ chuyển từ iPOS') >= 0);
+    var ghi = function () { return m.goi.filter(function (x) { return x.duong === 'vagabond.chuyen_ho_so.duyet_ipos'; }).length; };
+    m.g._dongY = false;
+    bam(q(m, '[data-chsdi]')); await tick(); await tick();
+    bang('hỏi lại đúng số', m.g._hoi, 'Duyệt 3 hồ sơ?');
+    bang('huỷ thì không ghi', ghi(), 0);
+    m.g._dongY = true;
+    bam(q(m, '[data-chsdi]')); await tick(); await tick();
+    bang('đồng ý thì ghi một lần', ghi(), 1);
+    dung('báo số đã duyệt và giấy tờ thiếu', bao.length === 1 && bao[0][1].indexOf('Đã duyệt 3 hồ sơ.') === 0 && bao[0][1].indexOf('Căn cước: ảnh căn cước hai mặt: 3 người') > 0);
+    thu = { dong: [], dem: { da_duyet: 5 }, ten_kq: { da_duyet: 'Đã duyệt' } };
+    m.g._hoi = '';
+    bam(q(m, '[data-chsdi]')); await tick(); await tick();
+    bang('không còn hồ sơ thì không hỏi, không ghi', [m.g._hoi, ghi()], ['', 1]);
+    dung('báo không còn', bao[1][1].indexOf('Không còn hồ sơ chuyển từ iPOS nào chờ duyệt thay.') === 0 && bao[1][1].indexOf('Đã duyệt: 5') > 0);
+    m.g.api = function () { return Promise.reject(new Error('Duyệt hồ sơ nhân sự chỉ Kế toán và giám đốc làm được.')); };
+    bam(q(m, '[data-chsdi]')); await tick(); await tick();
+    dung('lỗi quyền báo bằng toast', m.toast.indexOf('Duyệt hồ sơ nhân sự chỉ Kế toán và giám đốc làm được.') >= 0);
+  });
+
   console.log('\n  v703 Chuyển hồ sơ: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');
   process.exit(ket.hong ? 1 : 0);
 })();
