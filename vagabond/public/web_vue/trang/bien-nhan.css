@@ -36,6 +36,8 @@
 .bn6-ds{max-height:280px;overflow:auto;margin:8px 0}
 .bn6-dong{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;border:0;border-bottom:1px solid rgba(255,255,255,.06);background:transparent;color:inherit;font-size:15px;text-align:left;padding:0 6px;cursor:pointer}
 .bn6-dong small{font-size:13px;color:#4FDBF2}
+.bn6-dong span{flex:1 1 auto;min-width:0}
+.bn6-lg{flex:0 0 28px;width:28px;height:28px;margin-right:10px;border-radius:7px;background:#fff;color:#1a1a1a;font-style:normal;font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;object-fit:cover}
 .bn6-gach{display:inline-flex;align-items:center;min-height:44px;border:0;background:transparent;color:inherit;text-decoration:underline;text-underline-offset:3px;font-size:14px;cursor:pointer;padding:0}
 .bn6-chep-ds{margin-top:10px}
 .bn6-chep{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;border:0;border-top:1px solid rgba(255,255,255,.08);background:transparent;color:inherit;text-align:left;padding:4px 0;cursor:pointer}
