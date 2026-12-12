@@ -243,3 +243,30 @@ def _dg_da_duyet():
 	la("một nguồn đánh giá", len(ng["dg"]), 1)
 	la("đánh giá đã duyệt, đã tới ngày", (ng["dg"][0][1]["luong"], ng["dg"][0][1]["cach_luong"]), (8500000, "Theo tháng"))
 	la("lương hiện tại", bd.luong_hien_tai(None, hs[0])["luong"], 8500000)
+
+
+@ca("v796 Codex #746 trên ERPNext thật: áp phiếu chuyển bộ phận đổi cả tài khoản app của người đó (bộ phận dùng để lọc việc sản xuất, chọn người nhận yêu cầu)")
+def _chuyen_bo_phan_tai_khoan():
+	from vagabond import bo_phan_ns as bpn
+	from vagabond.khung.kiem_that.thu_nhan_su_them_712 import _bo_phan_rieng
+	if not bpn._co_o_user():
+		dung("site không có ô bộ phận trên tài khoản, không có gì để đồng bộ", True)
+		return
+	tag = uuid.uuid4().hex[:5]
+	hs, nv, bp_cu, _ho = _nguoi("CB" + tag, 1)
+	bp_moi = _bo_phan_rieng("CBM" + tag)
+	em = "cb%s@example.com" % tag
+	u = frappe.get_doc({"doctype": "User", "email": em, "first_name": "Kiểm Thử CB " + tag, "send_welcome_email": 0, "enabled": 0})
+	u.insert(ignore_permissions=True)
+	nen._DA_TAO.append(("User", u.name))
+	frappe.db.set_value("User", em, "custom_phong_ban", bp_cu, update_modified=False)
+	frappe.db.set_value(hs_m.DT, hs[0], "nguoi_dung", em, update_modified=False)
+	frappe.db.set_value("Employee", nv[0], "user_id", em, update_modified=False)
+	dm = dict(_danh_muc_gia(), bo_phan={bp_cu: bp_cu, bp_moi: bp_moi})
+	with patch.object(bd, "chon_danh_muc", lambda: dm):
+		r = bd.tao(hs[0], bd.DOI, json.dumps({"ngay_hieu_luc": str(bd._hom_nay()), "ly_do": "Thử chuyển bộ phận", "bo_phan": bp_moi}))
+		nen._DA_TAO.append((bd.DT, r["ma"]))
+		la("duyệt tới hạn thì áp", bd.xu_ly(r["ma"], "duyet")["tt"], bd.AP)
+	la("hồ sơ sang bộ phận mới", frappe.db.get_value(hs_m.DT, hs[0], "bo_phan"), bp_moi)
+	la("Nhân viên sang bộ phận mới", frappe.db.get_value("Employee", nv[0], "department"), bp_moi)
+	la("tài khoản app sang bộ phận mới", frappe.db.get_value("User", em, "custom_phong_ban"), bp_moi)

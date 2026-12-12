@@ -614,6 +614,16 @@ def ap(ma, chi_ma=None):
 	return ghi
 
 
+def _dong_bo_tai_khoan(doc, h, bp):
+	"""Codex #746: chuyển bộ phận phải đổi cả tài khoản app (User.custom_phong_ban, custom_bo_phan), vì lọc việc
+	sản xuất và chọn người nhận yêu cầu đọc các ô đó. Dùng chung đường đổi bộ phận của màn Bộ phận."""
+	from vagabond import bo_phan_ns as bpn
+	if doc.nhan_vien and frappe.db.exists("Employee", doc.nhan_vien):
+		bpn._dat_bo_phan("E:%s" % doc.nhan_vien, bp or None)
+	elif h.nguoi_dung and h.nguoi_dung not in bpn.BO_QUA_USER and frappe.db.exists("User", h.nguoi_dung):
+		bpn._dat_bo_phan("U:%s" % h.nguoi_dung, bp or None)
+
+
 def _ap_doi(doc):
 	hs_m = _hs_m()
 	moi = _j(doc.moi, {})
@@ -638,6 +648,8 @@ def _ap_doi(doc):
 			e["designation"] = moi["chuc_vu"]
 		if e:
 			frappe.db.set_value("Employee", doc.nhan_vien, e)
+	if "bo_phan" in moi:
+		_dong_bo_tai_khoan(doc, h, moi["bo_phan"])
 	if "chuc_vu" in moi:
 		cv = {t: k for k, t in mnv.CHUC_VU}.get(moi["chuc_vu"], "nhan_vien")
 		diem = mnv.diem_theo_ten(moi.get("chi_nhanh") or h.chi_nhanh, mnv._diem_co()) if cv == "ql_diem" else ""
