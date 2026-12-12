@@ -498,6 +498,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_goi_y_dung_y_789,
 	# v787 Kế toán duyệt hồ sơ nhân sự, máy tự kiểm hồ sơ lúc điền và tải ảnh (anh Việt 11/12/2026).
 	thu_ho_so_tu_kiem_787,
+	# v793 danh sách nhân sự theo iPOS: lọc địa điểm, chức vụ, loại; ngày chính thức từ iPOS; ảnh đại diện (anh Việt 12/12/2026).
+	thu_nhan_su_ipos_793,
 )
 
 

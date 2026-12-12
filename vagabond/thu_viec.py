@@ -438,6 +438,12 @@ def trang_thai_nv(e_status, het_thu_viec, ngay_chinh_thuc_emp, dg_tt, dg_kq, hom
 	if _ngay(ngay_chinh_thuc_emp) or (dg_tt == HOAN_TAT and dg_kq == DAT):
 		d = _ngay(ngay_chinh_thuc_emp)
 		return "chinh_thuc", "Chính thức", "g", ("Chính thức từ %s" % _dmy(d)) if d else ""
+	# v793: người còn thử việc theo iPOS đã nhập ngày hết thử việc (bảng kỳ thử việc): hiện ngày
+	# hết, quá ngày thì đỏ để ghi nhận Chính thức hoặc Đã nghỉ ở ô Nhân viên (không có phiếu đánh giá).
+	if het and tv_ipos in ("Đang thử việc", "Chưa rõ") and not dg_tt:
+		if het < _ngay(hom_nay):
+			return "thu_viec", "Quá hạn ghi nhận", "r", "Hết thử việc %s, chưa ghi nhận Chính thức hay Đã nghỉ" % _dmy(het)
+		return "thu_viec", "Thử việc iPOS", "y", "Hết thử việc %s" % _dmy(het)
 	if het:
 		if dg_tt and dg_tt != CHO_DG:
 			chu, mau = nhan(dg_tt, dg_kq)
@@ -1054,12 +1060,19 @@ def danh_sach_nv(vai, chi_hs=None, chi_nv=None):
 	hn = _hom_nay()
 	loc_hs = {"name": ["in", list(chi_hs) or [""]]} if chi_hs is not None else {}
 	hs = frappe.get_all(hs_m.DT, filters=loc_hs, fields=["name", "ho_ten", "bo_phan", "ten_bo_phan", "ngay_bat_dau", "het_thu_viec",
-		"trang_thai", "nhan_vien", "onboard", "nguon", "nguoi_dung", "chi_nhanh", "tv_ipos"], limit_page_length=0)
+		"trang_thai", "nhan_vien", "onboard", "nguon", "nguoi_dung", "chi_nhanh", "tv_ipos", "chuc_vu", "loai_nv"], limit_page_length=0)
 	loc_dg = {"onboard": ["in", [r.onboard for r in hs if r.onboard] or [""]]} if chi_hs is not None else {}
 	dg = {r.onboard: r for r in frappe.get_all(DT, filters=loc_dg, fields=["name", "onboard", "trang_thai", "ket_qua"], limit_page_length=0)}
 	loc_nv = {"name": ["in", list(chi_nv) or [""]]} if chi_nv is not None else {}
+	# v793: bench ERPNext v16 không có cột employment_type trên Employee (thuộc HRMS): chỉ đọc cột có thật.
+	mt = frappe.get_meta("Employee")
+	them = [o for o in ("image", "designation", "employment_type") if mt.has_field(o)]
 	emp = {r.name: r for r in frappe.get_all("Employee", filters=loc_nv, fields=["name", "employee_name", "department", "date_of_joining",
-		"status", "relieving_date", "final_confirmation_date"], limit_page_length=0)}
+		"status", "relieving_date", "final_confirmation_date"] + them, limit_page_length=0)}
+	# v793: ảnh đại diện (tài khoản app trước, hồ sơ Nhân viên sau).
+	nd = [r.nguoi_dung for r in hs if r.nguoi_dung]
+	anh_tk = {u.name: u.user_image for u in frappe.get_all("User", filters={"name": ["in", nd or [""]]},
+		fields=["name", "user_image"], limit_page_length=0) if u.user_image}
 	bp_ten = {}
 	ra = []
 	xem_hs = hs_m.xem_duoc(vai, False)
@@ -1078,7 +1091,8 @@ def danh_sach_nv(vai, chi_hs=None, chi_nv=None):
 			"xem_ho_so": 1 if xem_hs else 0, "onboard": r.onboard or "", "danh_gia": d.name if d else "",
 			"dg_tt": d.trang_thai if d else "",
 			"nhan_vien": e.name if e else "", "nguon": r.nguon or "", "chi_nhanh": r.chi_nhanh or "",
-			"chua_tk": 0 if r.nguoi_dung else 1,
+			"chua_tk": 0 if r.nguoi_dung else 1, "chuc_vu": r.chuc_vu or "", "loai_nv": r.loai_nv or "",
+			"anh": anh_tk.get(r.nguoi_dung) or (e.image if e else "") or "",
 			"tv_ipos": r.tv_ipos if (r.tv_ipos in TV_IPOS_THEO_DOI and nhom == "thu_viec") else ""})
 	for e in emp.values():
 		if e.name in da_emp:
@@ -1090,7 +1104,8 @@ def danh_sach_nv(vai, chi_hs=None, chi_nv=None):
 		ra.append({"k": e.name, "ho_ten": e.employee_name, "bo_phan": e.department or "", "ten_bo_phan": bp_ten.get(e.department, ""),
 			"ngay_vao": str(e.date_of_joining or "")[:10], "het_thu_viec": "", "nhom": nhom, "chu": chu, "mau": mau, "phu": phu,
 			"ho_so": "", "ho_so_nhan": [], "ho_so_duyet": 0, "xem_ho_so": 0, "onboard": "", "danh_gia": "", "dg_tt": "",
-			"nhan_vien": e.name, "nguon": "", "chi_nhanh": "", "chua_tk": 0, "tv_ipos": ""})
+			"nhan_vien": e.name, "nguon": "", "chi_nhanh": "", "chua_tk": 0, "tv_ipos": "",
+			"chuc_vu": e.designation or "", "loai_nv": e.employment_type or "", "anh": e.image or ""})
 	ra.sort(key=lambda x: (x["ngay_vao"] or ""), reverse=True)
 	return {"dong": ra, "hom_nay": str(hn), "quyen_danh_gia": 1 if la_nguoi_duyet(vai) else 0,
 		"chuyen_ho_so": 1 if hs_m.thao_tac_duoc(vai) else 0, "ghi_nhan_tv": 1 if (la_nguoi_duyet(vai) or _pns_thao_tac(vai)) else 0}

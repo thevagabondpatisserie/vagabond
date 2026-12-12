@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v793
+- Nhân viên: danh sách, thử việc sắp hết
+- Nhập ngày chính thức, kỳ thử việc từ iPOS
+- Đổi ảnh đại diện
+- Duyệt hồ sơ chuyển từ iPOS
+
 ## v792
 - Đề xuất onboard người mới và gửi Phòng Nhân sự
 - Đánh giá thử việc và báo Phòng Nhân sự ký hợp đồng

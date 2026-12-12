@@ -473,13 +473,15 @@ Từ khoá: nhân viên, danh sách nhân viên, thử việc sắp hết, quá 
 Một danh sách mọi người có hồ sơ trên app. Không hiện lương, giấy tờ.
 
 **Các bước**
-1. Chọn chip Trạng thái (Đang làm, Thử việc, Chính thức, Đã nghỉ), Bộ phận, Ngày vào làm; gõ tên vào ô tìm.
-2. Bấm ô [[Sắp hết thử việc]] (7 ngày tới) hoặc [[Quá hạn đánh giá]] để lọc người cần lo trước.
+1. Chọn chip Trạng thái (Đang làm, Thử việc, Chính thức, Đã nghỉ), Bộ phận, Địa điểm làm việc, Chức vụ, Loại nhân viên, Ngày vào làm; gõ tên, địa điểm hoặc chức vụ vào ô tìm.
+2. Bấm ô [[Sắp hết thử việc]] (7 ngày tới) hoặc [[Quá hạn đánh giá]] để lọc người cần lo trước. Ô này đếm cả người chip đỏ Quá hạn ghi nhận.
 3. Chạm tên người: mở hồ sơ nhân sự, đánh giá thử việc hoặc phiếu onboard.
 
 **Lưu ý**
 - Người mới có trong danh sách khi Phòng Nhân sự đã duyệt onboard. Nhân viên đang làm có sau khi chuyển hồ sơ từ iPOS HRM.
 - Hồ sơ có giấy tờ chỉ Phòng Nhân sự và giám đốc mở được; Kế toán thấy trạng thái.
+- Hàng Địa điểm làm việc, Chức vụ, Loại nhân viên lấy từ hồ sơ nhân sự, chỉ hiện khi có từ hai giá trị trở lên. Chip Chưa ghi là người chưa điền ô đó: sửa trong hồ sơ nhân sự.
+- Ảnh tròn đầu dòng là ảnh đại diện nhân viên tự đổi ở màn Tài khoản; chưa đổi thì hiện chữ cái đầu tên.
 
 ## Cài đặt nhân sự: tiêu chí và nhắc đánh giá thử việc
 Từ khoá: cài đặt thử việc, tiêu chí đánh giá, nhắc đánh giá thử việc
@@ -532,6 +534,45 @@ Từ khoá: thử việc iPOS, ghi nhận chính thức, hết thử việc, ng�
 **Lưu ý**
 - Hệ thống không tự đổi số ca, số giờ thành ngày và không tự chuyển Chính thức.
 - Ghi nhận không gửi email, không tạo phiếu đánh giá. Dòng việc tự hết sau khi ghi nhận.
+
+## Nhập ngày chính thức, kỳ thử việc từ iPOS
+Từ khoá: ngày chính thức, ngày làm việc chính thức, kỳ thử việc, nhập thử việc, iPOS, toàn thử việc
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc (Phòng Nhân sự khi bật duyệt trên app) | Nhân sự, Nhân viên, nút Nhập ngày chính thức từ iPOS | [[Chọn tệp Excel]], [[Ghi thật]] |
+
+**Các bước**
+1. Có tệp Excel bảng kỳ thử việc với các cột Mã, Nhân viên, Email, Trạng thái thử việc, Bắt đầu thử việc, Kết thúc thử việc (ngày dd/mm/yyyy, lấy từ Lịch sử hoạt động, mục Thử việc của từng người trên iPOS).
+2. Mở Nhân viên, bấm [[Nhập ngày chính thức từ iPOS]] (hoặc nút cùng tên ở màn Chuyển hồ sơ), bấm [[Chọn tệp Excel]]. Hệ thống chạy thử, chưa ghi gì.
+3. Xem chip Ghi chính thức, Ghi hết thử việc, Giữ nguyên, Không thấy, Cần sửa. Dòng Cần sửa có lý do màu đỏ.
+4. Bấm [[Ghi thật]] rồi xác nhận.
+
+**Lưu ý**
+- Người Đạt thử việc: ngày chính thức là ngày sau ngày kết thúc thử việc, ghi lên hồ sơ Nhân viên. Ô Nhân viên hiện Chính thức từ ngày đó.
+- Người Đang thử việc: ghi ngày hết thử việc, chip vàng Thử việc iPOS kèm ngày. Quá ngày mà chưa ghi nhận thì chip đỏ Quá hạn ghi nhận: chạm tên, chọn [[Ghi nhận đã chính thức]] hoặc [[Ghi nhận đã nghỉ việc]].
+- Ngày chính thức đã có trên app không bị ghi đè. Người đã ghi nhận Đã nghỉ giữ nguyên trạng thái. Chạy lại cùng tệp không ghi hai lần.
+- Người iPOS chưa có dữ liệu thử việc thì Giữ nguyên. Email không khớp hồ sơ nào thì Không thấy.
+- Không sửa gì bên iPOS. Tệp không lưu lên app.
+
+## Duyệt hồ sơ chuyển từ iPOS
+Từ khoá: duyệt hồ sơ, hồ sơ chưa gửi, duyệt hết, duyệt theo iPOS, hồ sơ iPOS
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc (Phòng Nhân sự khi bật duyệt trên app) | Nhân sự, Chuyển hồ sơ từ iPOS HRM | [[Duyệt hồ sơ chuyển từ iPOS]] |
+
+**Các bước**
+1. Mở màn Chuyển hồ sơ từ iPOS HRM, bấm [[Duyệt hồ sơ chuyển từ iPOS]]. Hệ thống đếm số hồ sơ sẽ duyệt, chưa ghi gì.
+2. Đọc hộp hỏi lại (có số hồ sơ không duyệt và lý do), bấm nút Duyệt.
+3. Hộp báo số hồ sơ đã duyệt và giấy tờ còn thiếu theo từng mục.
+
+**Lưu ý**
+- Chỉ duyệt hồ sơ chuyển từ iPOS đang Chưa gửi hoặc Trả lại, có hồ sơ Nhân viên đang làm. Hồ sơ Chờ duyệt mở từng hồ sơ để duyệt như thường. Nhân viên đã nghỉ hoặc đã tắt không duyệt.
+- Duyệt theo thông tin đã chuyển từ iPOS HRM, không chờ nhân viên tự gửi. Hồ sơ khoá sau khi duyệt. Nhật ký hồ sơ ghi "Duyệt theo iPOS HRM" kèm phần còn thiếu.
+- Lời đồng ý dùng thông tin hồ sơ là của chính nhân viên, hệ thống không ghi thay.
+- Nhân viên còn thiếu nhận việc "Bổ sung hồ sơ nhân sự" trong Việc cần làm: mở Hồ sơ nhân sự, bấm [[Tôi đã đọc và đồng ý]], điền ô còn trống, tải giấy tờ còn thiếu. Ô và tệp đã có không sửa được; cần đổi thì báo Kế toán. Đủ hết thì hồ sơ khoá hẳn.
+- Bấm lại không duyệt lần hai.
 
 ## Chấm công: vào ca, ra ca
 Từ khoá: chấm công, vào ca, ra ca, wifi công ty, định vị, chụp ảnh, thiết bị mới

@@ -873,7 +873,14 @@ function scrLogin(cheDo) {
 
 async function scrAccount() {
   var rl = (S.roles || []).slice().sort().join(', ');
-  frame('Tài khoản', '<div class="card">' +
+  /* v793: nhân viên tự đổi ảnh đại diện (iPOS có); ảnh hiện trên danh sách nhân viên. */
+  frame('Tài khoản', '<div class="card" id="acAnhThe" style="display:flex;flex-direction:row;align-items:center;gap:14px;padding:var(--ui-pad-the,13px 14px)">' +
+    '<span id="acAnhO" style="flex:none;display:flex">' + acAnhVe(S.me.user_image || '') + '</span>' +
+    '<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:var(--ui-fs-15,15px)">Ảnh đại diện</div>' +
+    '<div id="acAnhCau" style="font-size:var(--ui-fs-13,13px);color:var(--ui-text-2,#5a6070);line-height:1.5">Ảnh vuông, rõ mặt. Đồng nghiệp thấy ảnh này trong danh sách nhân viên.</div></div>' +
+    '<label class="btn gh" style="flex:none;width:auto;margin:0;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;font-size:14px;cursor:pointer;white-space:nowrap">Đổi ảnh' +
+    '<input type="file" id="acAnhTep" accept="image/*" style="display:none"></label></div>' +
+    '<div class="card">' +
     '<div class="kv"><span>Họ tên</span><b>' + h(S.me.full_name || '-') + '</b></div>' +
     '<div class="kv"><span>Tài khoản</span><b>' + h(S.user || '-') + '</b></div>' +
     '<div class="kv"><span>Bộ phận</span><b>' + h(shortDep(S.me.bo_phan) || 'Chưa gắn') + '</b></div>' +
@@ -886,6 +893,9 @@ async function scrAccount() {
       '<br><span id="acBan" style="font-size:var(--ui-fs-13,13px)">Bản app ' + h(APPVER) + ' · ' +
       (document.documentElement.classList.contains('ui-b') ? 'Giao diện mới' : 'Giao diện cũ') + '</span></div>',
     { footer: '<button class="btn gh" id="acOut">Đăng xuất</button>' });
+  var tepAnh = document.getElementById('acAnhTep');
+  if (tepAnh) tepAnh.onchange = function () { var f = tepAnh.files && tepAnh.files[0]; tepAnh.value = ''; if (f) acDoiAnh(f); };
+  acTaiAnh();
   var o = document.getElementById('acOut');
   if (o) o.onclick = async function () {
     if (!await confirmSheet('Đăng xuất khỏi app?', 'Bạn sẽ phải nhập lại tài khoản và mật khẩu.', 'Đăng xuất')) return;
@@ -896,6 +906,46 @@ async function scrAccount() {
     try { localStorage.removeItem('vgb_bp_' + S.user); } catch (e) { }
     clearFresh(); hardNav();
   };
+}
+
+function acAnhVe(url) {
+  var kieu = 'width:64px;height:64px;border-radius:50%;flex:none;';
+  if (url) return '<img id="acAnh" src="' + h(url) + '" alt="Ảnh đại diện" style="' + kieu + 'object-fit:cover;background:#eef0f4">';
+  var ten = String((S.me && S.me.full_name) || S.user || '?').trim().split(/\s+/).pop() || '?';
+  return '<div id="acAnh" style="' + kieu + 'display:flex;align-items:center;justify-content:center;background:#eef0f4;color:#5a6070;font-weight:700;font-size:22px">' + h(ten.charAt(0).toUpperCase()) + '</div>';
+}
+function acDatAnh(url) {
+  var o = document.getElementById('acAnhO');
+  if (o) o.innerHTML = acAnhVe(url);
+}
+async function acTaiAnh() {
+  try {
+    var r = await api('vagabond.anh_dai_dien.anh_toi', {});
+    if (r && r.anh) { if (S.me) S.me.user_image = r.anh; acDatAnh(r.anh); }
+  } catch (e) { /* đọc ảnh lỗi thì giữ chữ cái đầu, không chặn màn */ }
+}
+async function acDoiAnh(f) {
+  if (!/^image\//.test(f.type || '')) { toast('Chọn một tệp ảnh (JPG, PNG).', 4000); return; }
+  busy(true);
+  try {
+    var blob = await hsNenAnh(f, 800, 300);
+    var fd = new FormData();
+    fd.append('file', new File([blob], 'anh.jpg', { type: 'image/jpeg' }));
+    var hd = { Accept: 'application/json' };
+    hd['X-Frappe-' + 'CSRF-' + 'Token'] = csrfTok();
+    var r = await fetch('/api/method/vagabond.anh_dai_dien.doi_anh', { method: 'POST', headers: hd, body: fd, credentials: 'same-origin' });
+    var j = {};
+    try { j = await r.json(); } catch (e0) { j = {}; }
+    if (!r.ok || !j.message || !j.message.anh) {
+      var loi = '';
+      try { loi = JSON.parse(JSON.parse(j._server_messages || '[]')[0] || '{}').message || ''; } catch (e1) { loi = ''; }
+      throw new Error(loi || 'Chưa đổi được ảnh. Thử lại, mạng yếu thì chờ một chút.');
+    }
+    busy(false);
+    if (S.me) S.me.user_image = j.message.anh;
+    acDatAnh(j.message.anh);
+    toast('Đã đổi ảnh đại diện.', 3000);
+  } catch (e) { busy(false); toast(errMsg(e), 5000); }
 }
 
 /* ---------- 14. Kiem ke (stocktake) ---------- */
