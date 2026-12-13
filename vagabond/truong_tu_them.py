@@ -291,6 +291,11 @@ def dung():
 	from vagabond import tin_xac_nhan_don
 
 	_dung_nhom(tin_xac_nhan_don.TRUONG_MOI, "tin_xac_nhan_don")
+	# v801: quầy thu hộ tiền đơn đặt bánh web cho Sales (ô trên Don Web neo sau
+	# ô lý do của nhóm tin_xac_nhan_don nên phải đứng sau nhóm đó).
+	from vagabond import thu_ho_quay
+
+	_dung_nhom(thu_ho_quay.TRUONG_MOI, "thu_ho_quay")
 	# v664: ô Google Analytics ID ngay dưới ô Meta Pixel ID trong Cài đặt.
 	from vagabond import do_luong_ga
 

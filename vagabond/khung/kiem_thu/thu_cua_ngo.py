@@ -200,6 +200,8 @@ CUA_NGO = {
 	# v638: biên nhận đặt bánh hỏi lại trạng thái thanh toán (allow_guest, đòi
 	# token biên nhận, rate_limit). Mọi hàm khác của tệp là nội bộ.
 	"thanh_toan_web.py": ["trang_thai"],
+	# v801: màn quầy Thu tiền đơn web (quyền bán hàng kiểm trong hàm, gỡ chỉ quản lý).
+	"thu_ho_quay.py": ["danh_sach", "thu", "huy"],
 	# Them 27/08/2026: cong tac tam ngung ban mot ma tren web dat banh. Chi
 	# `dat` duoc mo ra ngoai; `bang` va `dang_tat` la ham noi bo, hai man kiem
 	# banh goi qua cua rieng cua chung.

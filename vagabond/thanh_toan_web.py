@@ -34,6 +34,7 @@ import frappe
 from frappe.utils import add_to_date, cint, flt, now_datetime
 
 from vagabond import thanh_toan_web_thuan as ttt
+from vagabond import thu_ho_quay as thq
 
 try:
 	import requests  # noqa: F401
@@ -87,7 +88,7 @@ TRUONG_MOI = {
 
 F_DOC = ["name", "trang_thai", "thanh_toan", "tien_banh", "trang_thai_phi", "snapshot", "creation",
 	"pancake_id", "pancake_display_id", "vgb_tt_trang_thai", "vgb_tt_da_thu", "vgb_tt_cach",
-	"vgb_tt_ma_gd", "vgb_tt_pancake", "vgb_tt_bao_luc", O_NK, "vgb_kenh"]
+	"vgb_tt_ma_gd", "vgb_tt_pancake", "vgb_tt_bao_luc", O_NK, "vgb_kenh"] + list(thq.O_THU)
 
 
 def _snap(d):
@@ -131,6 +132,8 @@ def khoi_thanh_toan(d, snap=None):
 	pt = ttt.chuan_pt((d or {}).get("thanh_toan") or snap.get("thanh_toan"))
 	k = ttt.khoi_bien_nhan(pt, ttt.tien_ban_ghi(d, snap), d.get("vgb_tt_trang_thai"), d.get("vgb_tt_da_thu"),
 		d.get("vgb_tt_cach"), d.get("trang_thai") == "Da huy")
+	# v801: quầy đã thu hộ (khách trả tại cửa hàng): ĐÃ THANH TOÁN, không còn nút trả online.
+	k = thq.khoi_bien_nhan(k, d)
 	if k["trang_thai"] not in ("cho", "thieu"):
 		return k
 	try:
@@ -199,6 +202,10 @@ def khop_ck(ten):
 	thu mới hoặc rỗng khi không đổi. Bên gọi commit (hàm tự commit khi đổi)."""
 	d = _doc(ten, khoa=True)
 	if not d or d.trang_thai == "Da huy" or d.vgb_tt_trang_thai == ttt.TT_DA_THU:
+		return ""
+	# v801: quầy đã thu hộ thì đơn không còn chờ tiền; khoản chuyển khoản lạ về sau
+	# nằm lại ở màn Sao kê chưa có chứng từ cho kế toán xem, không cộng vào đơn.
+	if thq.trang_thai(d) == thq.TT_QUAY:
 		return ""
 	if ttt.chuan_pt(d.thanh_toan) not in QUET_CACH:
 		return ""
@@ -424,7 +431,7 @@ def tien_cho_hoa_don(pid, did):
 	if not ten:
 		return {}
 	d = _doc(ten)
-	if not d or not d.vgb_tt_trang_thai:
+	if not d or not (d.vgb_tt_trang_thai or thq.trang_thai(d) == thq.TT_QUAY):
 		return {}
 	r = dict(d)
 	r["phi_sau"] = ttt.tien_ban_ghi(d, _snap(d))["phi_sau"]
@@ -435,7 +442,10 @@ def pt_hoa_don(pid, did):
 	"""(phương thức, mã tham chiếu) cho hoá đơn đồng bộ của đơn web đã trả đủ
 	online. Đọc hỏng thì rỗng: không được làm hỏng nhịp đồng bộ."""
 	try:
-		return ttt.pt_cho_hoa_don(tien_cho_hoa_don(pid, did))
+		r = tien_cho_hoa_don(pid, did)
+		# v801: quầy đã thu hộ thì phương thức theo cách quầy thu (tiền mặt, quẹt thẻ).
+		q = thq.pt_hoa_don(r)
+		return q if q is not None else ttt.pt_cho_hoa_don(r)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "thanh_toan_web: phương thức hoá đơn đơn web")
 		return "", ""
@@ -478,10 +488,9 @@ def tim_don(ma, k):
 
 
 def _con(d):
-	"""Số còn phải trả online (0 khi huỷ hoặc đã thu đủ)."""
-	if d.trang_thai == "Da huy" or d.vgb_tt_trang_thai == ttt.TT_DA_THU:
-		return 0.0
-	return max(0.0, float(ttt.so_tien_online(d, _snap(d))) - flt(d.vgb_tt_da_thu))
+	"""Số còn phải trả online (0 khi huỷ, đã thu đủ, hay quầy đã thu hộ v801).
+	MỘT phép với màn quầy: thu_ho_quay.con_phai_thu."""
+	return thq.con_phai_thu(d, _snap(d))
 
 
 def thong_tin_trang(ma, k):

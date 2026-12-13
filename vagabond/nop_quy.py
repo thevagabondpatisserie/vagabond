@@ -317,9 +317,27 @@ def _bill_tien_mat(diem, tu, den):
 		"Sales Invoice",
 		filters=loc,
 		fields=["name", "posting_date", "grand_total", "vgb_pt_thanh_toan",
-			"vgb_tam_tinh", "vgb_huy"],
+			"vgb_tam_tinh", "vgb_huy", "custom_pancake_id", "custom_pancake_display_id"],
 		limit_page_length=0,
 	)
+
+
+def _tien_mat_co_thu_ho(ma_diem, tu, den):
+	"""v801: bill tiền mặt của điểm, cùng luật quầy thu hộ đơn web với màn Chốt ca:
+	điểm có quầy cộng khoản đã thu hộ, điểm không quầy (Sales) bớt phần quầy đã cầm.
+	MỘT phép cho xem trước, lập phiếu và sửa phiếu (Codex #756)."""
+	from vagabond import diem_ban, thu_ho_quay
+
+	rows = _bill_tien_mat(ma_diem, tu, den)
+	d = diem_ban.theo_ma(ma_diem) or {"ma": ma_diem}
+	try:
+		if d.get("quay"):
+			return thu_ho_quay.dieu_chinh_tien_mat_ngay(rows, {}, thu_ho_quay.dong_quay_theo_ngay(d["ma"], tu, den))
+		return thu_ho_quay.dieu_chinh_tien_mat_ngay(rows, thu_ho_quay.cua_hoa_don(
+			[r for r in rows if r.get("custom_pancake_id") or r.get("custom_pancake_display_id")]), [])
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "nop_quy: tien mat quay thu ho")
+		return rows
 
 
 def _phieu_trum(diem, tu, den, bo_qua=None):
@@ -370,7 +388,7 @@ def doanh_thu_diem(diem=None, pham_vi=None, tu_ngay=None, den_ngay=None):
 	except ValueError as e:
 		frappe.throw(str(e))
 
-	theo_ngay, tong = gom_tien_mat(_bill_tien_mat(d["ma"], tu, den))
+	theo_ngay, tong = gom_tien_mat(_tien_mat_co_thu_ho(d["ma"], tu, den))
 	trum = _phieu_trum(d["ma"], tu, den)
 	return {
 		"diem": ds_diem,
@@ -477,7 +495,8 @@ def tao_theo_ngay(diem, bang_ke, pham_vi=None, tu_ngay=None, den_ngay=None,
 			"phiếu cũ ra xem trước." % (
 				d["ten_ngan"], trum[0].name, trum[0].tu_ngay, trum[0].den_ngay))
 
-	_, ky_vong = gom_tien_mat(_bill_tien_mat(d["ma"], tu, den))
+	# Codex #756: lập phiếu dùng CÙNG phép với màn xem trước (có khoản quầy thu hộ).
+	_, ky_vong = gom_tien_mat(_tien_mat_co_thu_ho(d["ma"], tu, den))
 	thuc_nhan = tong_bang_ke(bang)
 	lech = thuc_nhan - ky_vong
 	if can_ly_do(lech) and not (ly_do_lech or "").strip():
@@ -819,8 +838,9 @@ def sua(ma, ly_do, bang_ke=None, tu_ngay=None, den_ngay=None, pham_vi=None,
 				doc.tu_ngay, doc.den_ngay, tu, den))
 		doc.tu_ngay, doc.den_ngay, doc.so_ngay = tu, den, n
 		doc.pham_vi = PV_NGAY if n == 1 else PV_KHOANG
+		# Codex #756: sửa phiếu dùng CÙNG phép với màn xem trước và lúc lập.
 		_, doc.tien_ky_vong = gom_tien_mat(
-			_bill_tien_mat(doc.get("diem_ban"), tu, den))
+			_tien_mat_co_thu_ho(doc.get("diem_ban"), tu, den))
 
 	# --- bảng kê mệnh giá
 	if bang_ke is not None:
