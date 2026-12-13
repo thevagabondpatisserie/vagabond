@@ -2281,8 +2281,8 @@ Từ v684 (giám đốc duyệt 21/11 và 22/11/2026).
 
 **Bạn cần làm:** khách báo đã mở app mà biên nhận chưa đổi thì kiểm nội dung chuyển khoản có đúng mã đơn không; đúng mà chưa về thì chờ vài phút rồi xem Đối soát.
 
-## Logo app ngân hàng khi khách chuyển khoản
-Từ khoá: logo ngân hàng, app ngân hàng, ô Khác, Ngân hàng khác, chuyển khoản, OnePay
+## Logo ngân hàng, thẻ, ví khi khách thanh toán
+Từ khoá: logo ngân hàng, app ngân hàng, ô Khác, Ngân hàng khác, chuyển khoản, OnePay, Apple Pay, Google Pay, Samsung Pay, ví
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -2293,6 +2293,7 @@ Từ v794 (giám đốc duyệt 12/12/2026).
 - Bảng chọn app ngân hàng có logo cạnh tên để khách tìm app nhanh hơn. Logo lấy từ bộ logo ngân hàng OnePay gửi tiệm.
 - App chưa có logo (CAKE, Timo, Shinhan SOL, Co-opBank, MBV, Octo by CIMB) hiện hai chữ đầu tên.
 - Cách mở app, tự điền số tiền và nội dung giữ nguyên như trước. Nhân viên không phải làm gì thêm.
+- Từ v799, lựa chọn Thẻ tín dụng, ghi nợ quốc tế trên trang đặt bánh có thêm logo Apple Pay, Google Pay, Samsung Pay (OnePay đã bật cho tiệm). Khách chọn ví trên trang OnePay sau khi gửi đơn.
 ## Web đặt bánh: tin Zalo xác nhận đơn cho khách
 Từ khoá: tin Zalo xác nhận đơn, Xem trạng thái đơn hàng, mã mẫu ZNS, ZBS, tin chưa gửi
 

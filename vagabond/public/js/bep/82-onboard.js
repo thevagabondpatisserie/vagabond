@@ -346,6 +346,11 @@ function obGanBam(than, bam) {
 /* ---------- Cài đặt nhân sự (ô thứ 7 của mục Nhân sự, chỉ Kế toán và giám đốc) ---------- */
 var OB_VAI_CAI_DAT = ['Accounts Manager', 'AP Kiểm soát (FIN)', 'Giám đốc', 'AP Giám đốc', 'System Manager'];
 function coQuyenCaiDatNs() { return OB_VAI_CAI_DAT.some(function (v) { return hasRole(v); }); }
+/* v799 (anh Việt 13/12/2026): ai mở được các màn Cài đặt nhân sự: Kế toán, giám đốc, hoặc vai riêng
+   VGB - Cài đặt nhân sự (gán cho quản lý không phải Kế toán). Khớp cham_cong.la_cai_dat_ns ở máy chủ.
+   coQuyenCaiDatNs giữ nguyên cho Báo cáo nhân sự, Mời nhân viên, ô Nhân viên. */
+var VAI_CAI_DAT_NS = 'VGB - Cài đặt nhân sự';
+function coMoCaiDatNs() { return !!(coQuyenCaiDatNs() || hasRole(VAI_CAI_DAT_NS)); }
 /* Ai mở được ô Nhân viên: Kế toán, giám đốc, Phòng Nhân sự, và người được gán nút Nhân viên ở Quyền nhân sự
    (v706, Codex #640: máy chủ tính ql_nv ở cham_cong.tom_tat_trang_chu). Một nguồn cho ô trên trang chủ và màn
    Nhân viên; máy chủ vẫn chặn thật ở thu_viec.nhan_vien. */
@@ -361,7 +366,7 @@ function nsCdTenTk(kq, u) {
 
 async function scrNsCaiDat() {
   var tieuDe = 'Cài đặt nhân sự';
-  if (!coQuyenCaiDatNs()) { frame(tieuDe, '<div class="emp"><div class="e1">🔒</div><div>Cài đặt nhân sự chỉ mở cho Kế toán và giám đốc.</div></div>'); return; }
+  if (!coMoCaiDatNs()) { frame(tieuDe, '<div class="emp"><div class="e1">🔒</div><div>Cài đặt nhân sự chỉ mở cho Kế toán, giám đốc và người có vai Cài đặt nhân sự.</div></div>'); return; }
   frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc cài đặt...</div></div>');
   var kq;
   try { kq = await api('vagabond.onboard.cai_dat_xem', {}); }

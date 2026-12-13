@@ -5443,9 +5443,9 @@
     "nhieu_dong": true
   },
   "dat_banh_pt_the_qt_mo": {
-    "ten": "Visa, Mastercard, JCB. Trả ngay trên trang bảo mật OnePay sau khi gửi đơn",
+    "ten": "Visa, Mastercard, JCB, Apple Pay, Google Pay, Samsung Pay. Trả ngay trên trang bảo mật OnePay sau khi gửi đơn",
     "nhom": "dat_banh",
-    "mac_dinh": "Visa, Mastercard, JCB. Trả ngay trên trang bảo mật OnePay sau khi gửi đơn",
+    "mac_dinh": "Visa, Mastercard, JCB, Apple Pay, Google Pay, Samsung Pay. Trả ngay trên trang bảo mật OnePay sau khi gửi đơn",
     "nhieu_dong": true
   },
   "dat_banh_pt_atm": {

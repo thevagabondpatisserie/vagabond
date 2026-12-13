@@ -245,7 +245,7 @@ async function mo(vai, kq) { XEM = kq; LUU_TRA = null; var m = dungMoi(vai); awa
     bang('bật rồi chọn lại tài khoản vẫn gửi 1', JSON.parse(goiTen(m, 'cai_dat_luu')[1].ts.du_lieu).pns_thao_tac, 1);
     var n = dungMoi(['Stock User']);
     await n.g.scrNsCaiDat(); await tick();
-    dung('người không có quyền thấy khoá', chu(n.khung).indexOf('chỉ mở cho Kế toán và giám đốc') >= 0);
+    dung('người không có quyền thấy khoá', chu(n.khung).indexOf('chỉ mở cho Kế toán, giám đốc') >= 0);
     bang('không gọi máy chủ', n.goi.length, 0);
   });
 

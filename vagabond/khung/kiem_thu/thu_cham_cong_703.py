@@ -285,7 +285,7 @@ def _cua():
 			if f.name in mien:
 				dung("%s đọc theo người đăng nhập" % f.name, "toi()" in than or "_hs_toi()" in than or "_doc_khoa" in than)
 			else:
-				dung("%s kiểm quyền" % f.name, any(x in than for x in ("_kiem_quan_ly(", "la_ke_toan_gd()", "_vai()")))
+				dung("%s kiểm quyền" % f.name, any(x in than for x in ("_kiem_quan_ly(", "la_ke_toan_gd()", "la_cai_dat_ns()", "_vai()")))
 			dung("%s không nhận chi_ma" % f.name, "chi_ma" not in [a.arg for a in f.args.args])
 	src = (GOC / "vagabond" / "cham_cong.py").read_text(encoding="utf-8")
 	cham = src.split("def cham(")[1].split("def _tao_phat_sinh")[0]
