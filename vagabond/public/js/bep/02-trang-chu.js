@@ -467,7 +467,7 @@ async function tcDungHtml(can) {
   /* v706: từng ô theo quyền riêng (Quyền nhân sự): duyet, xep, bang. */
   var ccDy = ccTt.duyet == null ? ccQl : +ccTt.duyet, ccXl = ccTt.xep == null ? ccQl : +ccTt.xep, ccBc = ccTt.bang == null ? ccQl : +ccTt.bang;
   var coNs = ccQl;
-  if (coQuyenHRM() || coQuyenTuyenDung() || coQuyenCaiDatNs() || nvXem) coNs = 1;
+  if (coQuyenHRM() || coQuyenTuyenDung() || coMoCaiDatNs() || nvXem) coNs = 1;
   if (coNs) {
     html += '<div class="sec">Nhân sự</div><div class="card">' +
       (coQuyenTuyenDung() ? card('🧑‍💼', 'Tuyển dụng',
@@ -490,7 +490,8 @@ async function tcDungHtml(can) {
       (coQuyenMoiNv() ? card('✉️', 'Mời nhân viên', 'Gửi email mời người mới đặt mật khẩu, hoàn thiện hồ sơ rồi chấm công; mời tài khoản Phòng Nhân sự', 0, 'NSMOI') : '') +
       /* v699: Cài đặt nhân sự, chỉ Kế toán và giám đốc (máy chủ chặn ở onboard._kiem_cai_dat). */
       /* v712 (anh Việt 03/12): bốn ô cài đặt gom về một ô, bên trong chia nhóm và có ô tìm. */
-      (coQuyenCaiDatNs() ? card('⚙️', 'Cài đặt nhân sự', 'Một chỗ cho mọi cài đặt: hồ sơ, điểm làm, ca, chấm công, nghỉ, bộ phận, quyền, hoa hồng', 0, 'NSCD') : '') + '</div>';
+      /* v799: thêm người có vai VGB - Cài đặt nhân sự (coMoCaiDatNs). */
+      (coMoCaiDatNs() ? card('⚙️', 'Cài đặt nhân sự', 'Một chỗ cho mọi cài đặt: hồ sơ, điểm làm, ca, chấm công, nghỉ, bộ phận, quyền, hoa hồng', 0, 'NSCD') : '') + '</div>';
   }
   /* v701: người có hồ sơ nhân sự (người mới sau onboard) thấy ô của mình; số trên ô là
      1 khi hồ sơ còn chờ chính người đó điền hoặc sửa. */

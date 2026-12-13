@@ -5000,7 +5000,7 @@ async function tcDungHtml(can) {
   /* v706: từng ô theo quyền riêng (Quyền nhân sự): duyet, xep, bang. */
   var ccDy = ccTt.duyet == null ? ccQl : +ccTt.duyet, ccXl = ccTt.xep == null ? ccQl : +ccTt.xep, ccBc = ccTt.bang == null ? ccQl : +ccTt.bang;
   var coNs = ccQl;
-  if (coQuyenHRM() || coQuyenTuyenDung() || coQuyenCaiDatNs() || nvXem) coNs = 1;
+  if (coQuyenHRM() || coQuyenTuyenDung() || coMoCaiDatNs() || nvXem) coNs = 1;
   if (coNs) {
     html += '<div class="sec">Nhân sự</div><div class="card">' +
       (coQuyenTuyenDung() ? card('🧑‍💼', 'Tuyển dụng',
@@ -5023,7 +5023,8 @@ async function tcDungHtml(can) {
       (coQuyenMoiNv() ? card('✉️', 'Mời nhân viên', 'Gửi email mời người mới đặt mật khẩu, hoàn thiện hồ sơ rồi chấm công; mời tài khoản Phòng Nhân sự', 0, 'NSMOI') : '') +
       /* v699: Cài đặt nhân sự, chỉ Kế toán và giám đốc (máy chủ chặn ở onboard._kiem_cai_dat). */
       /* v712 (anh Việt 03/12): bốn ô cài đặt gom về một ô, bên trong chia nhóm và có ô tìm. */
-      (coQuyenCaiDatNs() ? card('⚙️', 'Cài đặt nhân sự', 'Một chỗ cho mọi cài đặt: hồ sơ, điểm làm, ca, chấm công, nghỉ, bộ phận, quyền, hoa hồng', 0, 'NSCD') : '') + '</div>';
+      /* v799: thêm người có vai VGB - Cài đặt nhân sự (coMoCaiDatNs). */
+      (coMoCaiDatNs() ? card('⚙️', 'Cài đặt nhân sự', 'Một chỗ cho mọi cài đặt: hồ sơ, điểm làm, ca, chấm công, nghỉ, bộ phận, quyền, hoa hồng', 0, 'NSCD') : '') + '</div>';
   }
   /* v701: người có hồ sơ nhân sự (người mới sau onboard) thấy ô của mình; số trên ô là
      1 khi hồ sơ còn chờ chính người đó điền hoặc sửa. */
@@ -28678,7 +28679,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '798';
+var APPVER = '800';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -83316,6 +83317,11 @@ function obGanBam(than, bam) {
 /* ---------- Cài đặt nhân sự (ô thứ 7 của mục Nhân sự, chỉ Kế toán và giám đốc) ---------- */
 var OB_VAI_CAI_DAT = ['Accounts Manager', 'AP Kiểm soát (FIN)', 'Giám đốc', 'AP Giám đốc', 'System Manager'];
 function coQuyenCaiDatNs() { return OB_VAI_CAI_DAT.some(function (v) { return hasRole(v); }); }
+/* v799 (anh Việt 13/12/2026): ai mở được các màn Cài đặt nhân sự: Kế toán, giám đốc, hoặc vai riêng
+   VGB - Cài đặt nhân sự (gán cho quản lý không phải Kế toán). Khớp cham_cong.la_cai_dat_ns ở máy chủ.
+   coQuyenCaiDatNs giữ nguyên cho Báo cáo nhân sự, Mời nhân viên, ô Nhân viên. */
+var VAI_CAI_DAT_NS = 'VGB - Cài đặt nhân sự';
+function coMoCaiDatNs() { return !!(coQuyenCaiDatNs() || hasRole(VAI_CAI_DAT_NS)); }
 /* Ai mở được ô Nhân viên: Kế toán, giám đốc, Phòng Nhân sự, và người được gán nút Nhân viên ở Quyền nhân sự
    (v706, Codex #640: máy chủ tính ql_nv ở cham_cong.tom_tat_trang_chu). Một nguồn cho ô trên trang chủ và màn
    Nhân viên; máy chủ vẫn chặn thật ở thu_viec.nhan_vien. */
@@ -83331,7 +83337,7 @@ function nsCdTenTk(kq, u) {
 
 async function scrNsCaiDat() {
   var tieuDe = 'Cài đặt nhân sự';
-  if (!coQuyenCaiDatNs()) { frame(tieuDe, '<div class="emp"><div class="e1">🔒</div><div>Cài đặt nhân sự chỉ mở cho Kế toán và giám đốc.</div></div>'); return; }
+  if (!coMoCaiDatNs()) { frame(tieuDe, '<div class="emp"><div class="e1">🔒</div><div>Cài đặt nhân sự chỉ mở cho Kế toán, giám đốc và người có vai Cài đặt nhân sự.</div></div>'); return; }
   frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc cài đặt...</div></div>');
   var kq;
   try { kq = await api('vagabond.onboard.cai_dat_xem', {}); }
@@ -86709,7 +86715,7 @@ function cdcMa(ten, ds) {
 }
 
 async function scrCdCc() {
-  if (!coQuyenCaiDatNs()) { frame('Cài đặt chấm công', '<div class="emp"><div class="e1">🔒</div><div>Cài đặt chấm công chỉ mở cho Kế toán và giám đốc.</div></div>'); return; }
+  if (!coMoCaiDatNs()) { frame('Cài đặt chấm công', '<div class="emp"><div class="e1">🔒</div><div>Cài đặt chấm công chỉ mở cho Kế toán, giám đốc và người có vai Cài đặt nhân sự.</div></div>'); return; }
   frame('Cài đặt chấm công', ccCho('Đang đọc cài đặt...'));
   try { cdcKq = await api('vagabond.cham_cong.cai_dat_xem', {}); }
   catch (e) { frame('Cài đặt chấm công', ccLoi(errMsg(e))); return; }
@@ -87293,7 +87299,7 @@ function qnsTom(v, chuc, tenBp) {
 
 async function scrQuyenNs() {
   var td = 'Quyền nhân sự';
-  if (!coQuyenCaiDatNs()) { frame(td, '<div class="emp"><div class="e1">🔒</div><div>Quyền nhân sự chỉ mở cho Kế toán và giám đốc.</div></div>'); return; }
+  if (!coMoCaiDatNs()) { frame(td, '<div class="emp"><div class="e1">🔒</div><div>Quyền nhân sự chỉ mở cho Kế toán, giám đốc và người có vai Cài đặt nhân sự.</div></div>'); return; }
   frame(td, ccCho('Đang đọc quyền...'));
   try {
     qnsKq = await api('vagabond.cham_cong.cai_dat_xem', {});
@@ -87455,7 +87461,7 @@ function nsgLoc(nhom, tim) {
 }
 async function scrNsCdGom() {
   var td = 'Cài đặt nhân sự';
-  if (!coQuyenCaiDatNs()) { frame(td, '<div class="emp"><div class="e1">🔒</div><div>Cài đặt nhân sự chỉ mở cho Kế toán và giám đốc.</div></div>'); return; }
+  if (!coMoCaiDatNs()) { frame(td, '<div class="emp"><div class="e1">🔒</div><div>Cài đặt nhân sự chỉ mở cho Kế toán, giám đốc và người có vai Cài đặt nhân sự.</div></div>'); return; }
   frame(td, ccCho('Đang đọc cài đặt...'));
   try { nsgS.kq = await api('vagabond.bao_cao_ns.cai_dat_tong_quan', {}); }
   catch (e) { var k0 = frame(td, ccLoi(errMsg(e), 'data-nsgthu="1"')); k0.onclick = function (ev) { if (ev.target.closest('[data-nsgthu]')) go(scrNsCdGom, true); }; return; }
@@ -87471,13 +87477,19 @@ function nsgDem(nhom, tinh) {
   });
   return d;
 }
+/* THUẦN (v799): nhóm hiện trên màn. Hoa hồng và thưởng mở màn Bảng chỉ tiêu KPI, máy chủ chặn theo quyền KPI
+   (kpi._kiem_quyen), nên người chỉ có vai Cài đặt nhân sự không thấy nhóm đó. */
+function nsgNhomDuoc(nhom, coHh) {
+  return (nhom || []).filter(function (n) { return n.k !== 'hh' || coHh; });
+}
 function nsgVe() {
-  var tinh = (nsgS.kq || {}).tinh || {}, ds = nsgLoc(NSG_NHOM, nsgS.tim);
-  var dem = nsgDem(NSG_NHOM, tinh);
+  var nhomDuoc = nsgNhomDuoc(NSG_NHOM, coQuyenCaiDatNs() || coQuyenHRM());
+  var tinh = (nsgS.kq || {}).tinh || {}, ds = nsgLoc(nhomDuoc, nsgS.tim);
+  var dem = nsgDem(nhomDuoc, tinh);
   var dau = '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' +
     '<input class="nt" id="nsgTim" type="search" placeholder="Tìm cài đặt: wifi, phép năm, hoa hồng..." value="' + h(nsgS.tim) + '" style="height:46px;text-align:left;font-size:15px;font-weight:400;padding:0 14px">' +
     ccNhanHang('Tình trạng') + ccHang(ccChip('Đã khai ' + dem.da, 'g') + ccChip('Còn thiếu ' + dem.thieu, 'r') + ccChip('Chưa khai ' + dem.chua, 'x')) +
-    ccNhanHang('Nhảy tới nhóm') + ccHang(NSG_NHOM.map(function (n) { return ccNutChip('data-nsgtoi="' + n.k + '"', n.i + ' ' + n.t, null, false, '#0f2b46'); }).join('')) + '</div>';
+    ccNhanHang('Nhảy tới nhóm') + ccHang(nhomDuoc.map(function (n) { return ccNutChip('data-nsgtoi="' + n.k + '"', n.i + ' ' + n.t, null, false, '#0f2b46'); }).join('')) + '</div>';
   var than = ds.length ? ds.map(function (x) {
     var n = x.nhom, t = tinh[n.k] || ['Chưa khai', 'x'];
     return '<div class="card" id="nsgN_' + n.k + '" style="padding:4px 16px 6px"><div style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:52px">' +
@@ -87488,7 +87500,7 @@ function nsgVe() {
           '<div style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.4">' + h(m.p) + '</div></div><span aria-hidden="true" style="font-size:18px;color:#475467">›</span></div>';
       }).join('') + '</div>';
   }).join('') : '<div class="emp"><div class="e1">🔎</div><div class="e2">Không thấy cài đặt nào khớp "' + h(nsgS.tim) + '"</div><div class="e3">Thử gõ ngắn hơn, ví dụ "phép" hoặc "wifi".</div></div>';
-  var k = frame('Cài đặt nhân sự', dau + than + '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:6px 16px 20px;line-height:1.5">Chỉ giám đốc và Kế toán sửa được. Mỗi lần sửa ghi lại người sửa, giờ sửa, giá trị cũ và mới.</div>');
+  var k = frame('Cài đặt nhân sự', dau + than + '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:6px 16px 20px;line-height:1.5">Giám đốc, Kế toán và người có vai Cài đặt nhân sự sửa được. Mỗi lần sửa ghi lại người sửa, giờ sửa, giá trị cũ và mới.</div>');
   var o = k.querySelector('#nsgTim');
   if (o) o.oninput = function () { nsgS.tim = o.value; nsgVe(); var o2 = document.getElementById('nsgTim'); if (o2) { o2.focus(); o2.setSelectionRange(o2.value.length, o2.value.length); } };
   k.onclick = function (e) {
