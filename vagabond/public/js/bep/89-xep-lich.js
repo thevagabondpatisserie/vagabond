@@ -48,9 +48,10 @@ function xepVe() {
     return;
   }
   var thu = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-  var ngay = '<div style="display:flex;flex-direction:row;gap:6px;margin:0 12px 8px">' + thu.map(function (t, i) {
+  /* v801 #749 NS11: ở 360 px nút ngày chỉ rộng 39 px. Khe 4 px, lề 8 px, mỗi nút tối thiểu 44 px. */
+  var ngay = '<div style="display:flex;flex-direction:row;gap:4px;margin:0 8px 8px">' + thu.map(function (t, i) {
     var d = ccCong(s.tuan, i), chon = d === s.ngay, thieu = xepThieu(kq, d);
-    return '<button type="button" data-xlngay="' + d + '" aria-label="' + t + ' ' + ccDm(d) + (thieu ? ' còn thiếu người' : '') + '" style="flex:1;min-width:0;min-height:60px;border-radius:12px;border:1px solid #e4e7ec;' +
+    return '<button type="button" data-xlngay="' + d + '" aria-label="' + t + ' ' + ccDm(d) + (thieu ? ' còn thiếu người' : '') + '" style="flex:1;min-width:44px;min-height:60px;border-radius:12px;border:1px solid #e4e7ec;' +
       'background:' + (chon ? '#0f2b46' : '#fff') + ';color:' + (chon ? '#fff' : 'var(--ui-ink,#101828)') + ';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer">' +
       '<span style="font-size:13px;opacity:.8">' + t + '</span><span style="font-size:16px;font-weight:700">' + d.slice(8) + '</span>' +
       '<span style="width:6px;height:6px;border-radius:50%;background:' + (thieu ? '#d92d20' : '#16a34a') + '"></span></button>';
@@ -60,9 +61,13 @@ function xepVe() {
     /* v706: người tự đăng ký ca này, chưa vào lịch. Nhận thì thành nháp, Gửi lịch cả tuần như cũ. */
     var dk = (kq.dong || []).filter(function (r) { return r.ngay === s.ngay && r.ca === c.ma && r.trang_thai === 'Đăng ký'; });
     var du = +c.so_nguoi ? ng.length >= +c.so_nguoi : true;
+    /* v801 #749 NS01: tên ca và giờ cài đặt hiện tách nhau; tên ghi giờ khác giờ cài đặt thì báo đỏ một dòng. */
+    var g = ccGioCa(c);
     return '<div class="card" style="padding:12px 16px"><div style="display:flex;flex-direction:row;align-items:center;gap:8px">' +
-      '<div style="flex:1;font-size:15px;font-weight:700">' + h(c.ten + ' ' + c.vao + ' - ' + c.ra) + '</div>' +
+      '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + h(c.ten) + '</div>' +
+      '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h([g.gio || (c.vao + ' - ' + c.ra), g.dai ? ccDoDai(g.dai - Math.min(+c.nghi_giua || 0, g.dai)) + ' làm' : ''].filter(Boolean).join(' · ')) + '</div></div>' +
       (+c.so_nguoi ? ccChip((du ? 'Đủ ' : 'Thiếu ' + (c.so_nguoi - ng.length) + ' · ') + ng.length + '/' + c.so_nguoi, du ? 'g' : 'r') : '') + '</div>' +
+      (g.lech_ngan ? '<div role="alert" style="font-size:13px;font-weight:700;color:#b42318;margin-top:6px">' + h(g.lech_ngan) + '</div>' : '') +
       '<div style="display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;margin-top:8px">' + ng.map(function (r) {
         return '<span style="display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 4px 0 12px;border-radius:999px;background:' + (r.trang_thai === 'Nháp' ? '#fffaeb' : '#eff8ff') + ';font-size:14px">' +
           h(r.ho_ten) + (r.trang_thai === 'Nháp' ? ' (nháp)' : '') + (+r.da_cham ? '' : '<button type="button" data-xlbo="' + h(r.ma) + '" aria-label="Bỏ ' + h(r.ho_ten) + '" style="border:0;background:none;min-width:44px;min-height:44px;font-size:18px;cursor:pointer">×</button>') + '</span>';

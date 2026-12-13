@@ -129,7 +129,8 @@ function nvVe() {
   var oThe = function (k, ten, so, mau) {
     return '<button type="button" class="btn gh" data-nvthe="' + k + '" aria-label="' + ten + ' ' + so + '" style="margin:0;min-height:48px;flex:1 1 0;min-width:0;width:auto;padding:8px 12px;' +
       'display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;border-radius:12px;' + (loc.the === k ? 'border:2px solid ' + mau + ';' : '') + '">' +
-      '<span style="font-size:13px;color:var(--ui-text-2,#475467);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + ten + '</span>' +
+      /* v801 #749 NS12: ở 360 px nhãn bị cắt thành "Sắp hết thử..."; cho xuống dòng, không cắt chữ. */
+      '<span style="font-size:13px;line-height:1.3;color:var(--ui-text-2,#475467);text-align:left;white-space:normal;overflow-wrap:anywhere;min-width:0">' + ten + '</span>' +
       '<span style="font-size:20px;font-weight:700;color:' + (so ? mau : 'var(--ui-text-3,#98a2b3)') + '">' + so + '</span></button>';
   };
   var tom = '<div class="card" style="padding:12px"><div style="display:flex;flex-direction:row;gap:8px">' +

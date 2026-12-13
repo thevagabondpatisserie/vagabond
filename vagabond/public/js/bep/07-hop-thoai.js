@@ -34,7 +34,7 @@ function hoiChon(tuaDe, moTa, luaChon, kDangChon) {
     than += vgbOTim('hcTim', (luaChon || []).length, '🔎 Gõ để tìm nhanh');
     (luaChon || []).forEach(function (x) {
       var chon = kDangChon != null && x.k === kDangChon;
-      than += '<div data-hc="' + h(String(x.k)) + '" role="button" tabindex="0" data-phim="1" style="display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border-radius:var(--ui-r-18,14px);margin-bottom:9px;cursor:pointer;'
+      than += '<div data-hc="' + h(String(x.k)) + '" role="button" tabindex="0" data-phim="1" aria-pressed="' + (chon ? 'true' : 'false') + '" data-chon="' + (chon ? '1' : '0') + '" style="display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border-radius:var(--ui-r-18,14px);margin-bottom:9px;cursor:pointer;'
         + (chon ? 'background:var(--ui-hc-chon,#0f766e);color:#fff' : 'background:var(--ui-hc-nen,#f4f6f9);color:var(--ui-ink,#20242e)') + '">'
         /* v530: chi ve o bieu tuong khi muc CO bieu tuong. Dau cham mac dinh
            khong noi gi voi nguoi dung (anh Viet 25/09/2026: "nhin mat tham mi
@@ -64,7 +64,23 @@ function hoiChon(tuaDe, moTa, luaChon, kDangChon) {
    Dung cho goi chuc vu: mot nguoi giu duoc nhieu goi, quyen cong don (anh
    Viet 06/10/2026). Tra ve mang k theo thu tu danh sach, hoac null neu thoi.
    Chua chon muc nao thi nut chot mo nhat va bam khong an. */
-function hoiChonNhieu(tuaDe, moTa, luaChon, dsDangChon, nhanNut) {
+/* v801 #749: tuy.rong = chữ nút khi bỏ chọn hết (ví dụ "Dùng cho mọi bộ phận"). Có tuy.rong thì bỏ chọn hết rồi bấm
+   nút trả [] (chủ động bỏ hết); không có thì nút mờ như cũ. Thôi, dấu X, Escape, chạm ngoài luôn trả null: người gọi
+   GIỮ NGUYÊN lựa chọn cũ, không được hiểu null là "bỏ hết".
+   Trạng thái chọn ghi bằng aria-pressed và data-chon trên dòng; màu nền, tên, mô tả, dấu chọn đọc từ đó qua
+   hcnTo (không dò chuỗi màu), để lớp giao diện mới không tô đè chữ cùng màu nền (chữ đen trên nền đen, 1:1). */
+function hcnTo(el, co) {
+  el.setAttribute('aria-pressed', co ? 'true' : 'false');
+  el.setAttribute('data-chon', co ? '1' : '0');
+  el.style.background = co ? 'var(--ui-hc-chon,#0f766e)' : 'var(--ui-hc-nen,#f4f6f9)';
+  el.style.color = co ? '#fff' : 'var(--ui-ink,#20242e)';
+  var o = el.querySelector('[data-hcn-o]');
+  if (o) { o.textContent = co ? '✓' : ''; o.style.background = co ? '#fff' : 'transparent'; o.style.color = '#0f766e'; o.style.borderColor = co ? '#fff' : '#0f766e'; }
+  var m = el.querySelector('[data-hcn-m]');
+  if (m) m.style.color = co ? 'var(--ui-hc-mo-chon,#d6f5f0)' : 'var(--ui-text-3,#6b7280)';
+}
+function hoiChonNhieu(tuaDe, moTa, luaChon, dsDangChon, nhanNut, tuy) {
+  tuy = tuy || {};
   return new Promise(function (xong) {
     var dang = {};
     (dsDangChon || []).forEach(function (k) { dang[String(k)] = 1; });
@@ -89,15 +105,13 @@ function hoiChonNhieu(tuaDe, moTa, luaChon, dsDangChon, nhanNut) {
       Array.prototype.forEach.call(k.box.querySelectorAll('[data-hcn]'), function (el) {
         var co = !!dang[el.getAttribute('data-hcn')];
         if (co) so++;
-        el.style.background = co ? 'var(--ui-hc-chon,#0f766e)' : 'var(--ui-hc-nen,#f4f6f9)';
-        el.style.color = co ? '#fff' : 'var(--ui-ink,#20242e)';
-        var o = el.querySelector('[data-hcn-o]');
-        if (o) { o.textContent = co ? '✓' : ''; o.style.background = co ? '#fff' : 'transparent'; o.style.color = '#0f766e'; }
-        var m = el.querySelector('[data-hcn-m]');
-        if (m) m.style.color = co ? 'var(--ui-hc-mo-chon,#d6f5f0)' : 'var(--ui-text-3,#6b7280)';
+        hcnTo(el, co);
       });
       var nut = k.box.querySelector('[data-hcn-xong]');
-      if (nut) { nut.style.opacity = so ? '1' : '.45'; nut.textContent = (nhanNut || 'Lưu') + (so ? ' (' + so + ')' : ''); }
+      if (nut) {
+        nut.style.opacity = (so || tuy.rong) ? '1' : '.45';
+        nut.textContent = so ? (nhanNut || 'Lưu') + ' (' + so + ')' : (tuy.rong || nhanNut || 'Lưu');
+      }
       return so;
     };
     ve();
@@ -107,7 +121,7 @@ function hoiChonNhieu(tuaDe, moTa, luaChon, dsDangChon, nhanNut) {
       if (e.target.closest('.x') || e.target.closest('[data-hcx]')) return tra(null);
       if (e.target.closest('[data-hcn-xong]')) {
         var ra = (luaChon || []).map(function (x) { return String(x.k); }).filter(function (x) { return dang[x]; });
-        if (!ra.length) return;
+        if (!ra.length && !tuy.rong) return;
         return tra(ra);
       }
       var el = e.target.closest('[data-hcn]');

@@ -489,7 +489,13 @@ def lam_ds_duyet(tt="cho", tu=None, den=None, chi_ma=None):
 	dem = {"cho": sum(1 for x in dong if x["tt"] in (CHO_DUYET, CHO_CAP_2)), "da_duyet": sum(1 for x in dong if x["tt"] == DA_DUYET),
 		"tu_choi": sum(1 for x in dong if x["tt"] == TU_CHOI)}
 	_them_thong_tin(dong)
-	return {"dong": dong, "dem": dem, "hom_nay": str(hn), "ten_nhom": TEN_NHOM}
+	# v801 #749 NS03, NS05: tên nơi làm thay mã thô; Ca phát sinh có giờ từng lượt, gom theo người và ngày, công dự kiến.
+	from vagabond import the_duyet_ns as tdn
+	for r, x in zip(ds, dong):
+		x["_lich"] = r.lich_ca or ""
+	tdn.bo_sung(dong, cc._cd(), cc._bay_gio())
+	# NS04: phạm vi thật của danh sách, để màn ghi rõ "Mọi lúc" là trong khoảng nào và đếm theo đơn.
+	return {"dong": dong, "dem": dem, "hom_nay": str(hn), "ten_nhom": TEN_NHOM, "tu": str(d0), "den": str(d1)}
 
 
 def _them_thong_tin(dong):
@@ -531,10 +537,16 @@ def _doc_khoa(ma):
 
 
 @frappe.whitelist(methods=["POST"])
-def xu_ly(ma=None, viec=None, ly_do=None):
+def xu_ly(ma=None, viec=None, ly_do=None, ban_luu=None, ban_lich=None):
 	"""Duyệt, Từ chối (quản lý); Đồng ý, Không đồng ý (người nhận đổi ca, làm thay); Huỷ (người gửi).
-	Khoá dòng rồi đọc trạng thái (hai người bấm cùng lúc chỉ ghi một lượt)."""
+	Khoá dòng rồi đọc trạng thái (hai người bấm cùng lúc chỉ ghi một lượt).
+	v801 #749 NS05: màn duyệt gửi kèm số lần lưu của đơn và của dòng lịch lúc người duyệt nhìn thấy. Có người sửa đơn
+	hay sửa giờ lượt đó trong lúc chờ thì không ghi, báo tải lại để xem đúng giờ trước khi quyết."""
 	doc = _doc_khoa(ma)
+	if viec in ("duyet", "tu_choi") and doc.trang_thai in (CHO_DUYET, CHO_CAP_2):
+		loi = doi_tu_luc_xem(ban_luu, doc.ban_luu, ban_lich, _ban_lich(doc) if ban_lich not in (None, "") else None)
+		if loi:
+			frappe.throw(loi)
 	nguoi = frappe.session.user
 	if viec in ("dong_y_nhan", "tu_choi_nhan"):
 		hs = cc.toi()
@@ -577,6 +589,22 @@ def xu_ly(ma=None, viec=None, ly_do=None):
 	doc.flags.vgb_yc = True
 	doc.save(ignore_permissions=True)
 	return _cho_man(doc)
+
+
+def doi_tu_luc_xem(ban_xem, ban_nay, ban_lich_xem, ban_lich_nay):
+	"""THUẦN: câu báo khi đơn hoặc lượt chấm đã đổi từ lúc người duyệt mở thẻ. Không gửi số lần lưu (màn cũ) thì
+	không kiểm, giữ như trước."""
+	if ban_xem not in (None, "") and int(ban_xem) != int(ban_nay or 0):
+		return "Yêu cầu này vừa được cập nhật sau khi bạn mở danh sách. Tải lại để xem đúng thông tin rồi mới duyệt."
+	if ban_lich_xem not in (None, "") and ban_lich_nay is not None and int(ban_lich_xem) != int(ban_lich_nay or 0):
+		return "Giờ của lượt này vừa được sửa sau khi bạn mở danh sách. Tải lại để xem đúng giờ rồi mới duyệt."
+	return ""
+
+
+def _ban_lich(doc):
+	if not doc.lich_ca:
+		return None
+	return int(frappe.db.get_value(cc.DT_LICH, doc.lich_ca, "ban_luu") or 0)
 
 
 def _cho_man(doc):

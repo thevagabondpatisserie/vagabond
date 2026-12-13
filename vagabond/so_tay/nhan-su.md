@@ -963,3 +963,37 @@ Từ khoá: giám đốc tự duyệt, hồ sơ giám đốc, hồ sơ chủ, t�
 - Chỉ áp cho hồ sơ của chính tài khoản có vai giám đốc hoặc quản trị. Hồ sơ người khác vẫn chờ Kế toán, giám đốc duyệt.
 - Máy kiểm hồ sơ vẫn chạy: còn dòng đỏ thì chưa gửi được.
 - Hồ sơ của tài khoản có vai Giám đốc không bắt buộc bằng tốt nghiệp THPT và sơ yếu lý lịch (có thì vẫn tải lên được). Nhân viên khác vẫn theo Cài đặt nhân sự.
+
+## Duyệt Ca phát sinh theo từng lượt
+Từ khoá: duyệt ca phát sinh, hai lượt, lượt chiều, chồng giờ, lượt lặp, thiếu giờ ra, công dự kiến
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người phụ trách bộ phận, Kế toán, giám đốc | Nhân sự, Cấp quản lý duyệt đơn | Duyệt lượt, Từ chối lượt (nút ghi số lượt và giờ) |
+
+**Các bước**
+1. Một người làm nhiều lượt Ca phát sinh trong ngày thì hiện một thẻ cho ngày đó: tên, bộ phận và điểm làm bằng tên, tổng giờ đã ra trong ngày.
+2. Mỗi lượt có giờ vào, giờ ra, thời lượng, giờ sửa nếu có và công dự kiến khi duyệt lượt đó. Chưa ra thì ghi Đang làm hoặc Thiếu giờ ra, chưa tính công.
+3. Bấm nút của đúng lượt, ví dụ nút Duyệt lượt 2 · 13:00 - 17:15. Mỗi nút chỉ xử lý một lượt.
+
+**Lưu ý**
+- Lượt có chip Chồng giờ hoặc Lượt lặp thì hệ thống hỏi lại trước khi duyệt.
+- Có người sửa giờ lượt đó hoặc xử lý đơn trong lúc bạn đang xem thì hệ thống không ghi, báo tải lại để xem đúng giờ.
+- Khoảng ngày ±62 ngày là toàn bộ danh sách đang tải. Số trên chip là số đơn.
+
+## Ca có giờ khác giờ ghi trong tên
+Từ khoá: giờ ca sai, tên ca ghi giờ, lệch 12 tiếng, SA CH, giờ khác tên, giờ cài đặt
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, Phòng Nhân sự | Cài đặt chấm công, Ca làm việc | [[Xong mục này]] |
+
+**Các bước**
+1. Ca có tên ghi khung giờ (ví dụ "Full 12:00 - 20:30") mà giờ vào, giờ ra cài khác thì danh sách ca hiện chip đỏ Giờ khác tên.
+2. Mở ca để xem câu cảnh báo: giờ nào lệch, lệch bao lâu. Lệch đúng 12 tiếng thường do chọn nhầm SA, CH trên iPhone.
+3. Sửa giờ hoặc sửa tên rồi bấm [[Xong mục này]]. Vẫn giữ giờ cũ thì hệ thống hỏi lại một lần.
+
+**Lưu ý**
+- Công luôn tính theo giờ cài đặt, không theo chữ trong tên. Hệ thống không tự sửa giờ ca hay công đã tính.
+- Xếp lịch và Đăng ký ca cũng hiện một dòng đỏ ở ca bị lệch.
+- Ở ô Áp dụng cho bộ phận, bấm Thôi là giữ như cũ. Muốn ca dùng cho mọi bộ phận thì bỏ chọn hết rồi bấm [[Dùng cho mọi bộ phận]].

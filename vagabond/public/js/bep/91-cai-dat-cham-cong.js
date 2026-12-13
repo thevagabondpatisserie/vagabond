@@ -85,19 +85,20 @@ function cdcVeNhom() {
   var s = cdcS, cd = cdcKq.cd, n = CDC_NHOM.filter(function (x) { return x.k === s.nhom; })[0];
   if (!s.sua) s.sua = JSON.parse(JSON.stringify(cd));
   var st = s.sua, html = '', footer = '<button type="button" class="btn" data-cdcluu="1" style="min-height:48px">Lưu</button>';
-  var ds = function (k, ten, phu) {
+  var ds = function (k, ten, phu, chipThem) {
     var a = st[k] || [];
     return '<div class="card" style="padding:0 16px">' + (a.length ? a.map(function (x, i) {
       return '<div role="button" tabindex="0" data-phim="1" data-cdcmot="' + i + '" style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:60px;padding:10px 0;cursor:pointer;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' +
-        '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + h(x.ten) + '</div><div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h(phu(x)) + '</div></div>' +
-        ccChip(+x.hoat_dong ? 'Đang dùng' : 'Tắt', +x.hoat_dong ? 'g' : 'x') + '</div>';
+        '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + h(x.ten) + '</div><div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h(phu(x)) + '</div>' +
+        (chipThem && chipThem(x) ? '<div style="margin-top:4px">' + chipThem(x) + '</div>' : '') + '</div>' + ccChip(+x.hoat_dong ? 'Đang dùng' : 'Tắt', +x.hoat_dong ? 'g' : 'x') + '</div>';
     }).join('') : '<div style="font-size:14px;color:var(--ui-text-2,#475467);padding:14px 0">Chưa có ' + ten + ' nào.</div>') + '</div>' +
       '<button type="button" class="btn gh" data-cdcthem="1" style="margin:0 12px 12px;width:calc(100% - 24px);min-height:48px">+ Thêm ' + ten + '</button>';
   };
   if (s.nhom === 'diem') {
     html = ds('diem', 'điểm làm', function (x) { return [(x.ip || []).length ? 'Mạng: ' + (x.ten_wifi || x.ip.length + ' địa chỉ') : 'Mạng: chưa khai', x.vi_do != null ? 'Vị trí: ' + cdcToaDo(x) : 'Vị trí: chưa khai', 'bán kính ' + x.ban_kinh + ' m'].join(' · '); });
   } else if (s.nhom === 'ca') {
-    html = ds('ca', 'ca', function (x) { return [x.vao + ' - ' + x.ra, x.nghi_giua ? 'nghỉ giữa ' + x.nghi_giua + ' phút' : '', 'cần ' + x.so_nguoi + ' người', 'hệ số ' + x.he_so].filter(Boolean).join(' · '); });
+    html = ds('ca', 'ca', function (x) { var g = ccGioCa(x); return [g.gio || (x.vao + ' - ' + x.ra), x.nghi_giua ? 'nghỉ giữa ' + x.nghi_giua + ' phút' : '', 'cần ' + x.so_nguoi + ' người', 'hệ số ' + x.he_so].filter(Boolean).join(' · '); },
+      function (x) { return ccGioCa(x).lech ? ccChip('Giờ khác tên', 'r') : ''; });
   } else if (s.nhom === 'loai_nghi') {
     html = ds('loai_nghi', 'loại nghỉ', function (x) { return [+x.co_luong ? 'Có lương' : 'Không lương', x.ngay_nam == null ? 'không giới hạn ngày' : x.ngay_nam + ' ngày/năm', x.toi_da_thang == null ? '' : 'tối đa ' + x.toi_da_thang + '/tháng'].filter(Boolean).join(' · '); });
   } else if (s.nhom === 'cham') {
@@ -202,7 +203,7 @@ function cdcVeMot() {
     var diem = (s.sua.diem || []).map(function (d) { return ccNutChip('data-cdccadiem="' + h(d.ma) + '"', d.ten, null, (x.diem || []).indexOf(d.ma) >= 0, '#0f2b46'); }).join('');
     html = cdcThe(cdcO('ten', 'Tên ca', x.ten, 'Ví dụ: Full Sáng') +
       '<div style="display:flex;flex-direction:row;gap:8px"><div style="flex:1">' + cdcO('vao', 'Giờ vào', x.vao, '', 'time') + '</div><div style="flex:1">' + cdcO('ra', 'Giờ ra', x.ra, '', 'time') + '</div></div>' +
-      '<div data-cdcgioca="1" style="font-size:13px;line-height:1.5;margin:-2px 0 10px">' + cdcGioCaHtml(x.vao, x.ra) + '</div>' +
+      '<div data-cdcgioca="1" style="font-size:13px;line-height:1.5;margin:-2px 0 10px">' + cdcGioCaHtml(x.vao, x.ra, x.ten, x.nghi_giua) + '</div>' +
       cdcO('nghi_giua', 'Nghỉ giữa ca (phút)', x.nghi_giua, '0 nếu không có.', 'so') +
       cdcO('cho_muon', 'Được phép đi muộn (phút)', x.cho_muon, '', 'so') + cdcO('cho_som', 'Được phép về sớm (phút)', x.cho_som, '', 'so') +
       cdcBat('can_ra', 'Cần chấm ra', x.can_ra, 'Tắt: không chấm ra vẫn tính đủ tới giờ ra ca.') +
@@ -230,32 +231,31 @@ function cdcVeMot() {
   if (vf) vf.onclick = cdcBam;
   /* v720: giờ ca đọc lại thành câu ngay khi sửa (xem cdcGioCa). */
   var oG = k.querySelector('[data-cdcgioca]');
-  if (oG) Array.prototype.forEach.call(k.querySelectorAll('[data-cdco="vao"], [data-cdco="ra"]'), function (o) {
+  if (oG) Array.prototype.forEach.call(k.querySelectorAll('[data-cdco="vao"], [data-cdco="ra"], [data-cdco="ten"], [data-cdco="nghi_giua"]'), function (o) {
     o.oninput = o.onchange = function () {
-      var v = k.querySelector('[data-cdco="vao"]'), r = k.querySelector('[data-cdco="ra"]');
-      oG.innerHTML = cdcGioCaHtml(v && v.value, r && r.value);
+      var gt = function (t) { var e = k.querySelector('[data-cdco="' + t + '"]'); return e ? e.value : ''; };
+      oG.innerHTML = cdcGioCaHtml(gt('vao'), gt('ra'), gt('ten'), gt('nghi_giua'));
     };
   });
 }
 
 /* THUẦN. v720 (Codex #658, mục cấu hình 3): ô giờ lưu giờ 24 tiếng, nhưng iPhone để kiểu 12 tiếng hiện SA, CH;
    chọn "12:30 SA" là 00:30 nửa đêm, dễ nhầm với 12:30 trưa. Đọc lại giờ ca thành câu, và nhắc khi giờ rơi vào
-   0 giờ hay ca kéo qua nửa đêm. Không đổi giờ đã lưu. Trả {chu, nhac}. */
+   0 giờ hay ca kéo qua nửa đêm. Không đổi giờ đã lưu. Trả {chu, nhac}.
+   v801 #749 NS01: phép tính chuyển về ccGioCa (87) để mọi màn đọc giờ ca một cách; thêm cảnh báo tên lệch giờ. */
 function cdcGioCa(vao, ra) {
-  var p = function (t) { var m = /^(\d{1,2}):(\d{2})$/.exec(String(t || '')); return m ? +m[1] * 60 + +m[2] : null; };
-  var a = p(vao), b = p(ra);
-  if (a == null || b == null || a === b) return { chu: '', nhac: '' };
-  var dai = (b - a + 1440) % 1440, qua = b < a;
-  var chu = 'Ca từ ' + vao + ' tới ' + ra + (qua ? ' hôm sau' : '') + ', dài ' + Math.floor(dai / 60) + ' giờ' + (dai % 60 ? ' ' + (dai % 60) + ' phút' : '') + '.';
-  var nua = function (t) { return /^00:/.test(t); }, trua = function (t) { return '12' + String(t).slice(2); };
-  var nhac = '';
-  if (nua(vao) || nua(ra)) nhac = 'Giờ ' + (nua(vao) ? vao : ra) + ' là nửa đêm. Định ghi ' + trua(nua(vao) ? vao : ra) + ' trưa thì chọn 12 giờ CH (chiều), không phải SA.';
-  else if (qua) nhac = 'Giờ ra trước giờ vào nên ca kéo qua nửa đêm. Không phải ca đêm thì kiểm lại SA, CH ở hai ô giờ.';
-  return { chu: chu, nhac: nhac };
+  var g = ccGioCa({ vao: vao, ra: ra });
+  return { chu: g.chu, nhac: g.nhac };
 }
-function cdcGioCaHtml(vao, ra) {
-  var g = cdcGioCa(vao, ra);
-  return (g.chu ? '<div style="color:var(--ui-text-2,#475467)">' + h(g.chu) + '</div>' : '') + (g.nhac ? '<div style="color:#b54708;font-weight:600">' + h(g.nhac) + '</div>' : '');
+function cdcGioCaHtml(vao, ra, ten, nghi) {
+  var g = ccGioCa({ vao: vao, ra: ra, ten: ten, nghi_giua: nghi });
+  return (g.chu ? '<div style="color:var(--ui-text-2,#475467)">' + h(g.chu) + '</div>' : '') +
+    (g.lech ? '<div role="alert" style="color:#b42318;font-weight:700">' + h(g.lech) + '</div>' : '') +
+    (g.nhac ? '<div style="color:#b54708;font-weight:600">' + h(g.nhac) + '</div>' : '');
+}
+/* THUẦN: các ca có tên ghi giờ khác giờ cài đặt (#749 NS01), để hỏi lại trước khi lưu. */
+function cdcCaLech(ds) {
+  return (ds || []).filter(function (x) { return ccGioCa(x).lech; });
 }
 
 /* THUẦN: tọa độ gọn để hiện và để mở bản đồ. */
@@ -336,8 +336,12 @@ async function cdcBam(e) {
       cdcVeMot(); return;
     }
     if (e.target.closest('[data-cdccabp]')) {
-      var bp = await hoiChonNhieu('Bộ phận dùng ca này', 'Không chọn gì thì bấm Thôi: ca dùng cho mọi bộ phận.', (cdcKq.ds_bo_phan || []).map(function (b) { return { k: b.ma, nhan: b.ten }; }), x.bo_phan || [], 'Chọn');
-      x.bo_phan = bp || []; cdcVeMot(); return;
+      /* v801 #749: Thôi, dấu X, Escape, chạm ngoài trả null và GIỮ NGUYÊN lựa chọn cũ. Chỉ bỏ chọn hết rồi bấm
+         nút Dùng cho mọi bộ phận mới mở rộng phạm vi (trước đây Thôi biến ca thành ca của mọi bộ phận). */
+      var bp = await hoiChonNhieu('Bộ phận dùng ca này', 'Bấm Thôi để giữ như cũ. Muốn ca dùng cho mọi bộ phận thì bỏ chọn hết rồi bấm nút dưới cùng.',
+        (cdcKq.ds_bo_phan || []).map(function (b) { return { k: b.ma, nhan: b.ten }; }), x.bo_phan || [], 'Chọn', { rong: 'Dùng cho mọi bộ phận' });
+      if (bp == null) return;
+      x.bo_phan = bp; cdcVeMot(); return;
     }
     if (e.target.closest('[data-cdcpt]')) {
       if (!cdcNguoi) { try { cdcNguoi = await api('vagabond.cham_cong.ds_nguoi', {}); } catch (er) { cdcNguoi = []; } }
@@ -381,6 +385,8 @@ async function cdcBam(e) {
       if (x._toa_sai) { toast('Tọa độ chưa đúng dạng. Ví dụ: 10.776889, 106.700806.', 4000); return; }
       ['ban_kinh', 'nghi_giua', 'cho_muon', 'cho_som', 'so_nguoi', 'ngay_nam', 'toi_da_thang'].forEach(function (o) { if (x[o] === '') x[o] = null; });
       if (x.he_so != null) x.he_so = String(x.he_so).replace(',', '.');
+      /* v801 #749 NS01: tên ghi khung giờ khác giờ cài đặt thì hỏi lại; hệ thống không tự sửa giờ theo tên. */
+      if (s.nhom === 'ca' && ccGioCa(x).lech && !(await confirmSheet('Giờ ca khác giờ ghi trong tên', ccGioCa(x).lech, 'Vẫn lưu giờ ' + x.vao + ' - ' + x.ra))) return;
       var ds = s.sua[s.nhom].slice();
       if (!x.ma) x.ma = cdcMa(x.ten, ds);
       if (s.i < 0) ds.push(x); else ds[s.i] = x;
@@ -457,7 +463,8 @@ async function cdcBpBam(e) {
   if (sw) { b.dung = sw.getAttribute('aria-checked') === 'true' ? 0 : 1; cdcBpVe(); return; }
   if ((t = e.target.closest('[data-cdcbpbo]'))) { b.nguoi.splice(+t.getAttribute('data-cdcbpbo'), 1); cdcBpVe(); return; }
   if (e.target.closest('[data-cdcbppt]')) {
-    var chon = await hoiChonNhieu('Người phụ trách', 'Chọn một hoặc vài người. Bấm Thôi để giữ như cũ.', (cdcNguoi || []).map(function (n) { return { k: n.ma, nhan: n.ten, mo_ta: n.ma }; }), b.phu_trach, 'Chọn');
+    var chon = await hoiChonNhieu('Người phụ trách', 'Chọn một hoặc vài người. Bấm Thôi để giữ như cũ. Bỏ chọn hết rồi bấm nút dưới cùng nếu bộ phận tạm chưa có người phụ trách.',
+      (cdcNguoi || []).map(function (n) { return { k: n.ma, nhan: n.ten, mo_ta: n.ma }; }), b.phu_trach, 'Chọn', { rong: 'Chưa có người phụ trách' });
     if (chon != null) { b.phu_trach = chon; cdcBpVe(); }
     return;
   }

@@ -51,6 +51,67 @@ function ccDauTuan(s) {
   var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])), t = (d.getUTCDay() + 6) % 7;
   return ccCong(s, -t);
 }
+/* v801 #749 NS01: MỘT cách đọc giờ cài đặt của ca cho mọi màn (danh sách ca, màn sửa ca, Xếp lịch, hộp chọn ca).
+   Hệ thống luôn tính công theo giờ CÀI ĐẶT; tên ca chỉ là chữ. Hàm này không đoán giờ từ tên, chỉ báo khi tên ghi
+   một khung giờ khác giờ cài đặt (ví dụ tên "12:00 - 20:30" mà giờ vào đặt 00:00: lệch 12 tiếng, thường do chọn nhầm
+   SA, CH trên iPhone). THUẦN. */
+var CC_GIO_TEN = '(\\d{1,2})\\s*(?::\\s*(\\d{2})|[hg](?:\\s*(\\d{2}))?|\\s*giờ(?:\\s*(\\d{2}))?)';
+/* THUẦN: khung giờ ghi trong tên ca, {vao, ra} dạng HH:MM, hoặc null khi tên không ghi khung giờ rõ. Cần hai mốc có
+   dấu hai chấm hoặc chữ h, g, giờ ("12:00 - 20:30", "12h-20h30", "6g tới 14g"); số trơn "12-20" không tính. */
+function ccKhungTrongTen(ten) {
+  var re = new RegExp(CC_GIO_TEN + '\\s*(?:-|\\u2013|\\u2014|~|\\u2192|>|tới|đến|den|toi)\\s*' + CC_GIO_TEN, 'i');
+  var m = re.exec(String(ten || ''));
+  if (!m) return null;
+  var lay = function (g, p1, p2, p3) {
+    var gio = +g, ph = +(p1 || p2 || p3 || 0);
+    if (gio > 24 || ph > 59 || (gio === 24 && ph)) return null;
+    return ('0' + (gio % 24)).slice(-2) + ':' + ('0' + ph).slice(-2);
+  };
+  var vao = lay(m[1], m[2], m[3], m[4]), ra = lay(m[5], m[6], m[7], m[8]);
+  return vao && ra ? { vao: vao, ra: ra } : null;
+}
+/* THUẦN: câu "8 giờ 30 phút". */
+function ccDoDai(phut) {
+  phut = Math.max(0, Math.round(+phut || 0));
+  return Math.floor(phut / 60) + ' giờ' + (phut % 60 ? ' ' + (phut % 60) + ' phút' : '');
+}
+/* THUẦN: c = {ten, vao, ra, nghi_giua}. Trả {chu, nhac, lech, ten_gio, gio, dai, qua_dem}:
+   chu: câu đọc lại giờ cài đặt (qua ngày, độ dài, sau nghỉ); nhac: nhắc SA, CH khi giờ rơi vào 0 giờ hay qua nửa đêm;
+   lech: câu cảnh báo tên ghi khung giờ khác giờ cài đặt ("" khi khớp hoặc tên không ghi giờ); lech_ngan: bản một dòng
+   cho thẻ ca ở Xếp lịch, Đăng ký ca. */
+function ccGioCa(c) {
+  c = c || {};
+  var p = function (t) { var m = /^(\d{1,2}):(\d{2})$/.exec(String(t || '')); return m ? +m[1] * 60 + +m[2] : null; };
+  var vao = c.vao, ra = c.ra, a = p(vao), b = p(ra);
+  var kq = { chu: '', nhac: '', lech: '', lech_ngan: '', ten_gio: '', gio: '', dai: 0, qua_dem: false };
+  if (a == null || b == null || a === b) return kq;
+  var dai = (b - a + 1440) % 1440, qua = b < a, nghi = Math.max(0, +c.nghi_giua || 0);
+  kq.gio = vao + ' - ' + ra + (qua ? ' hôm sau' : '');
+  kq.dai = dai; kq.qua_dem = qua;
+  kq.chu = 'Ca từ ' + vao + ' tới ' + ra + (qua ? ' hôm sau' : '') + ', dài ' + ccDoDai(dai) +
+    (nghi && nghi < dai ? ', trừ nghỉ ' + nghi + ' phút còn ' + ccDoDai(dai - nghi) : '') + '.';
+  var nua = function (t) { return /^00:/.test(t); }, trua = function (t) { return '12' + String(t).slice(2); };
+  if (nua(vao) || nua(ra)) kq.nhac = 'Giờ ' + (nua(vao) ? vao : ra) + ' là nửa đêm. Định ghi ' + trua(nua(vao) ? vao : ra) + ' trưa thì chọn 12 giờ CH (chiều), không phải SA.';
+  else if (qua) kq.nhac = 'Giờ ra trước giờ vào nên ca kéo qua nửa đêm. Không phải ca đêm thì kiểm lại SA, CH ở hai ô giờ.';
+  var t = ccKhungTrongTen(c.ten);
+  if (t) {
+    kq.ten_gio = t.vao + ' - ' + t.ra;
+    var sai = [];
+    var mo = function (x, y, nhan) {
+      if (x === y) return;
+      var d = Math.abs(p(x) - p(y)); d = Math.min(d, 1440 - d);
+      sai.push(nhan + ' lệch ' + (d === 720 ? '12 tiếng' : ccDoDai(d)));
+    };
+    mo(t.vao, vao, 'giờ vào'); mo(t.ra, ra, 'giờ ra');
+    if (sai.length) {
+      var muoiHai = sai.some(function (x) { return / 12 tiếng$/.test(x); });
+      kq.lech = 'Tên ca ghi ' + kq.ten_gio + ' nhưng giờ cài đặt là ' + vao + ' - ' + ra + ' (' + sai.join(', ') + ').' +
+        (muoiHai ? ' Thường do chọn nhầm SA, CH.' : '') + ' Hệ thống tính công theo giờ cài đặt. Kiểm lại giờ hoặc sửa tên ca.';
+      kq.lech_ngan = 'Giờ khác tên ca: tên ghi ' + kq.ten_gio + ', công tính theo ' + vao + ' - ' + ra + '.';
+    }
+  }
+  return kq;
+}
 /* Mã thiết bị: chuỗi ngẫu nhiên giữ trong máy (máy chủ chỉ lưu bản băm). */
 function ccMaTb() {
   var k = 'vgb_tb_cc', v = '';

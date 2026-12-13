@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v801
+- Duyệt Ca phát sinh theo từng lượt
+- Ca có giờ khác giờ ghi trong tên
+
 ## v798
 - Hồ sơ giám đốc tự duyệt
 
