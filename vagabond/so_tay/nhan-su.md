@@ -787,7 +787,7 @@ Từ khoá: không thấy cài đặt nhân sự, mở cài đặt nhân sự, v
 
 **Lưu ý**
 - Vai này mở mọi nhóm trong ô Cài đặt nhân sự: email Phòng Nhân sự, hồ sơ, thử việc, điểm làm, ca, chấm công, yêu cầu và nghỉ, bộ phận, Quyền nhân sự, công việc. Người có vai này giao được Quyền nhân sự và người phụ trách bộ phận cho người khác, nên chỉ gán cho người được tin giao việc đó.
-- Nhóm Hoa hồng và thưởng chỉ hiện khi tài khoản có quyền KPI.
+- Nhóm Hoa hồng và thưởng chỉ hiện khi tài khoản có quyền KPI. Dòng Mẫu lịch chỉ hiện khi tài khoản có quyền Xếp lịch (gán ở Quyền nhân sự hoặc là người phụ trách).
 - Vai này KHÔNG mở các việc của Kế toán: duyệt hồ sơ nhân sự, khoá kỳ công, duyệt Biến động nhân sự, Báo cáo nhân sự, Mời nhân viên.
 
 ## Báo cáo nhân sự tổng quan

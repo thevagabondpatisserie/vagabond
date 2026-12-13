@@ -25,7 +25,7 @@ const k = src.lastIndexOf('\n})();');
 src = src.slice(0, k) + '\nwindow.__k = { chay: function (c) { return eval(c); } };' + src.slice(k);
 const KICH = new vm.Script(src, { filename: 'app_bep.js' });
 
-function appMoi(vai) {
+function appMoi(vai, chamCong) {
   const tl = dom.taiLieuGia();
   tl.addEventListener = () => {}; tl.readyState = 'loading';
   if (!tl.head) tl.head = tl.createElement('head');
@@ -60,14 +60,14 @@ function appMoi(vai) {
     'window.VE = [];',
     'frame = (function (f) { return function (t, html, opt) { window.VE.push({ t: String(t), html: String(html || "") }); return f(t, html, opt); }; })(frame);',
     'rawCall = function (m, a) { return window.__api(m, a); };',
-    'S.user = "thu@vagabond.invalid"; S.wh = ["Kho"]; S.roles = ' + JSON.stringify(vai) + ';'
+    'S.user = "thu@vagabond.invalid"; S.wh = ["Kho"]; S.roles = ' + JSON.stringify(vai) + '; S.chamCong = ' + JSON.stringify(chamCong || null) + ';'
   ].join('\n'));
   return { g, goi, chay, tl };
 }
 
-async function thu(vai) {
-  const a = appMoi(vai);
-  const ra = { o_trang_chu: false, nhom: [], goi: [], khoa: false, mo_email: [] };
+async function thu(vai, chamCong) {
+  const a = appMoi(vai, chamCong);
+  const ra = { o_trang_chu: false, nhom: [], dong: [], goi: [], khoa: false, mo_email: [], mo_mau_lich: [] };
   const html = await a.chay('tcDungHtml')({});
   ra.o_trang_chu = html.indexOf('data-go="NSCD"') >= 0;
   /* Bấm ô (người không có ô thì mở thẳng đường dẫn /cai-dat-nhan-su như gõ địa chỉ). */
@@ -79,6 +79,21 @@ async function thu(vai) {
   ra.khoa = cuoi.html.indexOf('🔒') >= 0;
   ra.goi = a.goi.slice();
   ra.nhom = a.tl.querySelectorAll('[data-nsgtoi]').map(n => n.getAttribute('data-nsgtoi'));
+  const tat = a.tl.querySelectorAll('[data-nsgmo]');
+  ra.dong = tat.map(n => n.textContent.indexOf('Mẫu lịch') >= 0 ? 'mau_lich' : n.getAttribute('data-nsgmo'));
+  /* Bấm dòng Mẫu lịch (nếu có) phải mở đúng Xếp lịch. */
+  const ml = tat.filter(n => n.textContent.indexOf('Mẫu lịch') >= 0)[0];
+  if (ml) { a.goi.length = 0; ml.click(); await nghi(); ra.mo_mau_lich = a.goi.filter(x => /xep_lich/.test(x)); a.chay('go')(a.chay('scrNsCdGom')); await nghi(); }
+  /* Codex #750 vòng 3: bấm LẦN LƯỢT mọi dòng đang hiện, gom mọi hàm máy chủ các màn đích gọi, để so với các
+     cửa mở cho vai (dòng nào dẫn tới màn có cửa quyền khác thì lộ ra ở đây). */
+  ra.moi_dong = {};
+  for (let i = 0; i < ra.dong.length; i++) {
+    a.chay('go')(a.chay('scrNsCdGom')); await nghi();
+    const n = a.tl.querySelectorAll('[data-nsgmo]')[i];
+    a.goi.length = 0; n.click(); await nghi();
+    ra.moi_dong[ra.dong[i]] = a.goi.filter(x => x.indexOf('vagabond.') === 0 && x !== 'vagabond.chuong.dem');
+  }
+  a.chay('go')(a.chay('scrNsCdGom')); await nghi();
   const dong = a.tl.querySelectorAll('[data-nsgmo]').filter(n => n.getAttribute('data-nsgmo') === 'chung:0')[0];
   if (dong) {
     a.goi.length = 0;
@@ -89,9 +104,13 @@ async function thu(vai) {
   return ra;
 }
 
+/* Máy chủ giả trả {} cho màn đích nên màn đích có thể ném khi vẽ: ca chỉ đọc hàm máy chủ màn đó gọi. */
+process.on('uncaughtException', function () {});
+process.on('unhandledRejection', function () {});
 (async function () {
   const kq = {
     vai_rieng: await thu(['VGB - Quản lý cửa hàng', 'Sales User', 'VGB - Cài đặt nhân sự']),
+    vai_rieng_xep: await thu(['VGB - Quản lý cửa hàng', 'Sales User', 'VGB - Cài đặt nhân sự'], { ql: 1, xep: 1 }),
     quan_ly: await thu(['VGB - Quản lý cửa hàng', 'Sales User']),
     ke_toan: await thu(['Accounts Manager'])
   };

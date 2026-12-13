@@ -19,7 +19,7 @@ var NSG_NHOM = [
     { t: 'Điểm làm và Wifi công ty', p: 'Tên Wifi, địa chỉ mạng, toạ độ, bán kính', tu: 'wifi mang toa do ban kinh vi tri', mo: function () { nsgMoCdc('diem'); } }] },
   { k: 'ca', i: '🕘', t: 'Ca và lịch', muc: [
     { t: 'Ca làm việc', p: 'Giờ vào, giờ ra, số người cần, bộ phận', tu: 'ca full sang toi gio', mo: function () { nsgMoCdc('ca'); } },
-    { t: 'Mẫu lịch', p: 'Các mẫu đã lưu để xếp ca nhanh', tu: 'mau lich tuan thuong tuan le xep ca', moi: 1, mo: function () { go(scrXepLich); } }] },
+    { t: 'Mẫu lịch', p: 'Các mẫu đã lưu để xếp ca nhanh', tu: 'mau lich tuan thuong tuan le xep ca', moi: 1, can: 'xep', mo: function () { go(scrXepLich); } }] },
   { k: 'cham', i: '✅', t: 'Chấm công', muc: [
     { t: 'Cách kiểm khi chấm', p: 'Wifi công ty, vị trí, thiết bị đúng, chụp ảnh', tu: 'khuon mat thiet bi anh', mo: function () { nsgMoCdc('cham'); } },
     { t: 'Tính công', p: 'Theo giờ ca hay giờ chấm, ca nối tiếp, ca phát sinh', tu: 'tinh cong gio quan ly sua', mo: function () { nsgMoCdc('tinh'); } },
@@ -41,7 +41,7 @@ var NSG_NHOM = [
   { k: 'hh', i: '💰', t: 'Hoa hồng và thưởng', muc: [
     { t: 'Bảng chỉ tiêu KPI', p: 'Trọng số từng vai, sàn, mốc và ô thử tính', tu: 'kpi chi tieu trong so thu tinh', mo: function () { go(scrKPICau); } }] }
 ];
-var nsgS = { tim: '', kq: null };
+var nsgS = { tim: '', kq: null, nhom: null };
 function nsgMoCdc(nhom) {
   go(async function () { await scrCdCc(); if (cdcKq) { await cdcMoNhom(nhom); scrCdcNhom(); } });
 }
@@ -75,13 +75,23 @@ function nsgDem(nhom, tinh) {
   });
   return d;
 }
-/* THUẦN (v799): nhóm hiện trên màn. Hoa hồng và thưởng mở màn Bảng chỉ tiêu KPI, máy chủ chặn theo quyền KPI
-   (kpi._kiem_quyen), nên người chỉ có vai Cài đặt nhân sự không thấy nhóm đó. */
-function nsgNhomDuoc(nhom, coHh) {
-  return (nhom || []).filter(function (n) { return n.k !== 'hh' || coHh; });
+/* THUẦN (v800): nhóm và dòng hiện trên màn. Dòng mở màn có cửa quyền riêng thì chỉ hiện khi có quyền đó
+   (Codex #750): nhóm Hoa hồng và thưởng mở Bảng chỉ tiêu KPI (kpi._kiem_quyen); dòng can 'xep' (Mẫu lịch) mở
+   Xếp lịch (cham_cong._kiem_quan_ly xep_lich). co: { hh, xep }. Nhóm không còn dòng nào thì bỏ. */
+function nsgNhomDuoc(nhom, co) {
+  co = co || {};
+  return (nhom || []).filter(function (n) { return n.k !== 'hh' || co.hh; }).map(function (n) {
+    var muc = n.muc.filter(function (m) { return !m.can || co[m.can]; });
+    return muc.length === n.muc.length ? n : Object.assign({}, n, { muc: muc });
+  }).filter(function (n) { return n.muc.length; });
+}
+/* Quyền Xếp lịch như ô Xếp lịch trên trang chủ (máy chủ tính ở cham_cong.tom_tat_trang_chu). */
+function nsgCoXep() {
+  var cc = (typeof S !== 'undefined' && S && S.chamCong) || {};
+  return !!(coQuyenCaiDatNs() || (cc.xep == null ? +cc.ql : +cc.xep));
 }
 function nsgVe() {
-  var nhomDuoc = nsgNhomDuoc(NSG_NHOM, coQuyenCaiDatNs() || coQuyenHRM());
+  var nhomDuoc = nsgS.nhom = nsgNhomDuoc(NSG_NHOM, { hh: coQuyenCaiDatNs() || coQuyenHRM(), xep: nsgCoXep() });
   var tinh = (nsgS.kq || {}).tinh || {}, ds = nsgLoc(nhomDuoc, nsgS.tim);
   var dem = nsgDem(nhomDuoc, tinh);
   var dau = '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' +
@@ -104,7 +114,7 @@ function nsgVe() {
   k.onclick = function (e) {
     var t;
     if ((t = e.target.closest('[data-nsgtoi]'))) { var d = document.getElementById('nsgN_' + t.getAttribute('data-nsgtoi')); if (d) d.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
-    if ((t = e.target.closest('[data-nsgmo]'))) { var p = t.getAttribute('data-nsgmo').split(':'); var n = NSG_NHOM.filter(function (x) { return x.k === p[0]; })[0]; if (n && n.muc[+p[1]]) n.muc[+p[1]].mo(); }
+    if ((t = e.target.closest('[data-nsgmo]'))) { var p = t.getAttribute('data-nsgmo').split(':'); var n = (nsgS.nhom || NSG_NHOM).filter(function (x) { return x.k === p[0]; })[0]; if (n && n.muc[+p[1]]) n.muc[+p[1]].mo(); }
   };
 }
 

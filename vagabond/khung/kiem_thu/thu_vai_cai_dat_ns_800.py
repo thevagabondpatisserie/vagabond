@@ -118,3 +118,13 @@ def _app_that():
 	la("quản lý thường: không gọi máy chủ cài đặt", [x for x in (q.get("goi") or []) if "cai_dat" in x], [])
 	la("Kế toán: đủ nhóm kể cả Hoa hồng", kt.get("nhom"), NHOM + ["hh"])
 	la("Kế toán: có ô", kt.get("o_trang_chu"), True)
+	# Codex #750 vòng 3: mọi dòng vai riêng thấy chỉ dẫn tới màn có cửa mở cho vai (CUA_CAI_DAT), không dòng nào lỗi quyền.
+	mo = {"vagabond." + t for t, _h in CUA_CAI_DAT}
+	goi = {x for ds in (v.get("moi_dong") or {}).values() for x in ds}
+	la("vai riêng: mọi màn đích gọi cửa đã mở cho vai", sorted(goi - mo), [])
+	la("vai riêng: dòng nào cũng mở màn", [k for k, ds in (v.get("moi_dong") or {}).items() if not ds], [])
+	la("vai riêng chưa có quyền Xếp lịch: không có dòng Mẫu lịch", "mau_lich" in (v.get("dong") or []), False)
+	vx = kq.get("vai_rieng_xep") or {}
+	la("vai riêng có quyền Xếp lịch: có Mẫu lịch, bấm mở Xếp lịch", ("mau_lich" in (vx.get("dong") or []), vx.get("mo_mau_lich")),
+		(True, ["vagabond.cham_cong.xep_lich_xem"]))
+	la("Kế toán: có Mẫu lịch", "mau_lich" in (kt.get("dong") or []), True)
