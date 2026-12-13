@@ -113,7 +113,8 @@ def _vong_doi():
 	ra_sales = thq.cua_hoa_don([{"name": si.name, "custom_pancake_display_id": ma_pc}])
 	la("ca Sales nhận ra hoá đơn đã được quầy thu hộ", ra_sales.get(si.name), ("Tiền mặt", float(tien)))
 	pq, sq = ra_sales[si.name]
-	moi = thq.chuyen_khoi_ket("Tiền mặt", dict(tach), pq, sq)
+	moi = dict(tach)
+	thq.chuyen_khoi_ket(moi, dict(tach), pq, sq)
 	la("ca Sales dời khoản đó ra dòng Quầy thu hộ, ngoài két", (flt(moi.get("Tiền mặt")), flt(moi.get(thq.PT_NGOAI_KET))),
 		(round(flt(si.grand_total) - tien), float(tien)))
 	dung("Quầy thu hộ nằm trong nhóm ngoài két", thq.PT_NGOAI_KET in ca_quay._ngoai_ket())
