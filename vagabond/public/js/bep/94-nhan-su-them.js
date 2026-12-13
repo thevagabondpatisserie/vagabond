@@ -19,7 +19,7 @@ var NSG_NHOM = [
     { t: 'Điểm làm và Wifi công ty', p: 'Tên Wifi, địa chỉ mạng, toạ độ, bán kính', tu: 'wifi mang toa do ban kinh vi tri', mo: function () { nsgMoCdc('diem'); } }] },
   { k: 'ca', i: '🕘', t: 'Ca và lịch', muc: [
     { t: 'Ca làm việc', p: 'Giờ vào, giờ ra, số người cần, bộ phận', tu: 'ca full sang toi gio', mo: function () { nsgMoCdc('ca'); } },
-    { t: 'Mẫu lịch', p: 'Các mẫu đã lưu để xếp ca nhanh', tu: 'mau lich tuan thuong tuan le xep ca', moi: 1, mo: function () { go(scrXepLich); } }] },
+    { t: 'Mẫu lịch', p: 'Các mẫu đã lưu để xếp ca nhanh', tu: 'mau lich tuan thuong tuan le xep ca', moi: 1, can: 'xep', mo: function () { go(scrXepLich); } }] },
   { k: 'cham', i: '✅', t: 'Chấm công', muc: [
     { t: 'Cách kiểm khi chấm', p: 'Wifi công ty, vị trí, thiết bị đúng, chụp ảnh', tu: 'khuon mat thiet bi anh', mo: function () { nsgMoCdc('cham'); } },
     { t: 'Tính công', p: 'Theo giờ ca hay giờ chấm, ca nối tiếp, ca phát sinh', tu: 'tinh cong gio quan ly sua', mo: function () { nsgMoCdc('tinh'); } },
@@ -41,7 +41,7 @@ var NSG_NHOM = [
   { k: 'hh', i: '💰', t: 'Hoa hồng và thưởng', muc: [
     { t: 'Bảng chỉ tiêu KPI', p: 'Trọng số từng vai, sàn, mốc và ô thử tính', tu: 'kpi chi tieu trong so thu tinh', mo: function () { go(scrKPICau); } }] }
 ];
-var nsgS = { tim: '', kq: null };
+var nsgS = { tim: '', kq: null, nhom: null };
 function nsgMoCdc(nhom) {
   go(async function () { await scrCdCc(); if (cdcKq) { await cdcMoNhom(nhom); scrCdcNhom(); } });
 }
@@ -59,7 +59,7 @@ function nsgLoc(nhom, tim) {
 }
 async function scrNsCdGom() {
   var td = 'Cài đặt nhân sự';
-  if (!coQuyenCaiDatNs()) { frame(td, '<div class="emp"><div class="e1">🔒</div><div>Cài đặt nhân sự chỉ mở cho Kế toán và giám đốc.</div></div>'); return; }
+  if (!coMoCaiDatNs()) { frame(td, '<div class="emp"><div class="e1">🔒</div><div>Cài đặt nhân sự chỉ mở cho Kế toán, giám đốc và người có vai Cài đặt nhân sự.</div></div>'); return; }
   frame(td, ccCho('Đang đọc cài đặt...'));
   try { nsgS.kq = await api('vagabond.bao_cao_ns.cai_dat_tong_quan', {}); }
   catch (e) { var k0 = frame(td, ccLoi(errMsg(e), 'data-nsgthu="1"')); k0.onclick = function (ev) { if (ev.target.closest('[data-nsgthu]')) go(scrNsCdGom, true); }; return; }
@@ -75,13 +75,29 @@ function nsgDem(nhom, tinh) {
   });
   return d;
 }
+/* THUẦN (v800): nhóm và dòng hiện trên màn. Dòng mở màn có cửa quyền riêng thì chỉ hiện khi có quyền đó
+   (Codex #750): nhóm Hoa hồng và thưởng mở Bảng chỉ tiêu KPI (kpi._kiem_quyen); dòng can 'xep' (Mẫu lịch) mở
+   Xếp lịch (cham_cong._kiem_quan_ly xep_lich). co: { hh, xep }. Nhóm không còn dòng nào thì bỏ. */
+function nsgNhomDuoc(nhom, co) {
+  co = co || {};
+  return (nhom || []).filter(function (n) { return n.k !== 'hh' || co.hh; }).map(function (n) {
+    var muc = n.muc.filter(function (m) { return !m.can || co[m.can]; });
+    return muc.length === n.muc.length ? n : Object.assign({}, n, { muc: muc });
+  }).filter(function (n) { return n.muc.length; });
+}
+/* Quyền Xếp lịch như ô Xếp lịch trên trang chủ (máy chủ tính ở cham_cong.tom_tat_trang_chu). */
+function nsgCoXep() {
+  var cc = (typeof S !== 'undefined' && S && S.chamCong) || {};
+  return !!(coQuyenCaiDatNs() || (cc.xep == null ? +cc.ql : +cc.xep));
+}
 function nsgVe() {
-  var tinh = (nsgS.kq || {}).tinh || {}, ds = nsgLoc(NSG_NHOM, nsgS.tim);
-  var dem = nsgDem(NSG_NHOM, tinh);
+  var nhomDuoc = nsgS.nhom = nsgNhomDuoc(NSG_NHOM, { hh: coQuyenCaiDatNs() || coQuyenHRM(), xep: nsgCoXep() });
+  var tinh = (nsgS.kq || {}).tinh || {}, ds = nsgLoc(nhomDuoc, nsgS.tim);
+  var dem = nsgDem(nhomDuoc, tinh);
   var dau = '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' +
     '<input class="nt" id="nsgTim" type="search" placeholder="Tìm cài đặt: wifi, phép năm, hoa hồng..." value="' + h(nsgS.tim) + '" style="height:46px;text-align:left;font-size:15px;font-weight:400;padding:0 14px">' +
     ccNhanHang('Tình trạng') + ccHang(ccChip('Đã khai ' + dem.da, 'g') + ccChip('Còn thiếu ' + dem.thieu, 'r') + ccChip('Chưa khai ' + dem.chua, 'x')) +
-    ccNhanHang('Nhảy tới nhóm') + ccHang(NSG_NHOM.map(function (n) { return ccNutChip('data-nsgtoi="' + n.k + '"', n.i + ' ' + n.t, null, false, '#0f2b46'); }).join('')) + '</div>';
+    ccNhanHang('Nhảy tới nhóm') + ccHang(nhomDuoc.map(function (n) { return ccNutChip('data-nsgtoi="' + n.k + '"', n.i + ' ' + n.t, null, false, '#0f2b46'); }).join('')) + '</div>';
   var than = ds.length ? ds.map(function (x) {
     var n = x.nhom, t = tinh[n.k] || ['Chưa khai', 'x'];
     return '<div class="card" id="nsgN_' + n.k + '" style="padding:4px 16px 6px"><div style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:52px">' +
@@ -92,13 +108,13 @@ function nsgVe() {
           '<div style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.4">' + h(m.p) + '</div></div><span aria-hidden="true" style="font-size:18px;color:#475467">›</span></div>';
       }).join('') + '</div>';
   }).join('') : '<div class="emp"><div class="e1">🔎</div><div class="e2">Không thấy cài đặt nào khớp "' + h(nsgS.tim) + '"</div><div class="e3">Thử gõ ngắn hơn, ví dụ "phép" hoặc "wifi".</div></div>';
-  var k = frame('Cài đặt nhân sự', dau + than + '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:6px 16px 20px;line-height:1.5">Chỉ giám đốc và Kế toán sửa được. Mỗi lần sửa ghi lại người sửa, giờ sửa, giá trị cũ và mới.</div>');
+  var k = frame('Cài đặt nhân sự', dau + than + '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:6px 16px 20px;line-height:1.5">Giám đốc, Kế toán và người có vai Cài đặt nhân sự sửa được. Mỗi lần sửa ghi lại người sửa, giờ sửa, giá trị cũ và mới.</div>');
   var o = k.querySelector('#nsgTim');
   if (o) o.oninput = function () { nsgS.tim = o.value; nsgVe(); var o2 = document.getElementById('nsgTim'); if (o2) { o2.focus(); o2.setSelectionRange(o2.value.length, o2.value.length); } };
   k.onclick = function (e) {
     var t;
     if ((t = e.target.closest('[data-nsgtoi]'))) { var d = document.getElementById('nsgN_' + t.getAttribute('data-nsgtoi')); if (d) d.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
-    if ((t = e.target.closest('[data-nsgmo]'))) { var p = t.getAttribute('data-nsgmo').split(':'); var n = NSG_NHOM.filter(function (x) { return x.k === p[0]; })[0]; if (n && n.muc[+p[1]]) n.muc[+p[1]].mo(); }
+    if ((t = e.target.closest('[data-nsgmo]'))) { var p = t.getAttribute('data-nsgmo').split(':'); var n = (nsgS.nhom || NSG_NHOM).filter(function (x) { return x.k === p[0]; })[0]; if (n && n.muc[+p[1]]) n.muc[+p[1]].mo(); }
   };
 }
 

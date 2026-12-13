@@ -132,7 +132,7 @@ def khoi_thanh_toan(d, snap=None):
 	pt = ttt.chuan_pt((d or {}).get("thanh_toan") or snap.get("thanh_toan"))
 	k = ttt.khoi_bien_nhan(pt, ttt.tien_ban_ghi(d, snap), d.get("vgb_tt_trang_thai"), d.get("vgb_tt_da_thu"),
 		d.get("vgb_tt_cach"), d.get("trang_thai") == "Da huy")
-	# v800: quầy đã thu hộ (khách trả tại cửa hàng): ĐÃ THANH TOÁN, không còn nút trả online.
+	# v801: quầy đã thu hộ (khách trả tại cửa hàng): ĐÃ THANH TOÁN, không còn nút trả online.
 	k = thq.khoi_bien_nhan(k, d)
 	if k["trang_thai"] not in ("cho", "thieu"):
 		return k
@@ -203,7 +203,7 @@ def khop_ck(ten):
 	d = _doc(ten, khoa=True)
 	if not d or d.trang_thai == "Da huy" or d.vgb_tt_trang_thai == ttt.TT_DA_THU:
 		return ""
-	# v800: quầy đã thu hộ thì đơn không còn chờ tiền; khoản chuyển khoản lạ về sau
+	# v801: quầy đã thu hộ thì đơn không còn chờ tiền; khoản chuyển khoản lạ về sau
 	# nằm lại ở màn Sao kê chưa có chứng từ cho kế toán xem, không cộng vào đơn.
 	if thq.trang_thai(d) == thq.TT_QUAY:
 		return ""
@@ -443,7 +443,7 @@ def pt_hoa_don(pid, did):
 	online. Đọc hỏng thì rỗng: không được làm hỏng nhịp đồng bộ."""
 	try:
 		r = tien_cho_hoa_don(pid, did)
-		# v800: quầy đã thu hộ thì phương thức theo cách quầy thu (tiền mặt, quẹt thẻ).
+		# v801: quầy đã thu hộ thì phương thức theo cách quầy thu (tiền mặt, quẹt thẻ).
 		q = thq.pt_hoa_don(r)
 		return q if q is not None else ttt.pt_cho_hoa_don(r)
 	except Exception:
@@ -488,7 +488,7 @@ def tim_don(ma, k):
 
 
 def _con(d):
-	"""Số còn phải trả online (0 khi huỷ, đã thu đủ, hay quầy đã thu hộ v800).
+	"""Số còn phải trả online (0 khi huỷ, đã thu đủ, hay quầy đã thu hộ v801).
 	MỘT phép với màn quầy: thu_ho_quay.con_phai_thu."""
 	return thq.con_phai_thu(d, _snap(d))
 

@@ -249,7 +249,7 @@ async function dqBam(e) {
   if ((x = e.target.closest('[data-dqbill]'))) { var bill = x.getAttribute('data-dqbill'); return go(function () { scrPosBill(bill); }); }
 }
 
-/* ---------- v800 Thu tiền đơn web (quầy thu hộ cho Sales, anh Việt chọn 13/12/2026) ----------
+/* ---------- v801 Thu tiền đơn web (quầy thu hộ cho Sales, anh Việt chọn 13/12/2026) ----------
    Khách tới quầy, đặt bánh trên web (ưu đãi đơn đầu) rồi trả tiền mặt hoặc quẹt thẻ ở
    quầy. Đơn vẫn của Sales, hoá đơn vẫn ở Sales Online; quầy chỉ cầm tiền hộ. Bấm Thu
    thì máy ghi khoản thu hộ lên đơn web: két quầy cộng đúng số đó ở màn Chốt ca, ca

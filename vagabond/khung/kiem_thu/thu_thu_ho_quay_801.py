@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v800 quầy thu hộ tiền đơn đặt bánh web cho Sales (anh Việt chọn hướng A 13/12/2026).
+"""v801 quầy thu hộ tiền đơn đặt bánh web cho Sales (anh Việt chọn hướng A 13/12/2026).
 
 Bẫy thật trên site trước bản này: khách đặt web tại quầy, trả tiền mặt hoặc quẹt
 thẻ của quầy; hoá đơn Sales ghi Tiền mặt, két quầy thừa, ca Sales thiếu, cuối ngày
@@ -54,7 +54,7 @@ def _don(**k):
 	return d
 
 
-@ca("v800 trạng thái thu và số còn phải thu: một phép; huỷ, quầy đã thu, đã trả online là 0; trả online một phần thì còn phần thiếu")
+@ca("v801 trạng thái thu và số còn phải thu: một phép; huỷ, quầy đã thu, đã trả online là 0; trả online một phần thì còn phần thiếu")
 def _():
 	la("chưa thu", (q.trang_thai(_don()), q.con_phai_thu(_don(), SNAP)), (q.TT_CHUA, 704000.0))
 	la("đúng số thu online của đơn web", q.con_phai_thu(_don(), SNAP), float(ttt.so_tien_online(_don(), SNAP)))
@@ -68,14 +68,14 @@ def _():
 	la("ô số thu hộ 0 (đã gỡ) là chưa thu", q.trang_thai(_don(**{q.O_SO: 0})), q.TT_CHUA)
 
 
-@ca("v800 cách quầy được thu: tiền mặt và quẹt thẻ có ở cả quầy lẫn đơn online; không chuyển khoản, OnePay, Grab, công nợ")
+@ca("v801 cách quầy được thu: tiền mặt và quẹt thẻ có ở cả quầy lẫn đơn online; không chuyển khoản, OnePay, Grab, công nợ")
 def _():
 	la("danh sách", q.pt_duoc_thu(PT), ["Tiền mặt", "Thẻ - ShinhanBank"])
 	la("Cài đặt tắt quẹt thẻ online thì không có", q.pt_duoc_thu([dict(PT[3], online=0), PT[0]]), ["Tiền mặt"])
 	la("rỗng", q.pt_duoc_thu(None), [])
 
 
-@ca("v800 cửa thu chặn đúng: kênh quầy, huỷ, bấm hai lần, đã trả online, đã ghi sổ, cách lạ, số cũ, thiếu hoặc sai mã chuẩn chi")
+@ca("v801 cửa thu chặn đúng: kênh quầy, huỷ, bấm hai lần, đã trả online, đã ghi sổ, cách lạ, số cũ, thiếu hoặc sai mã chuẩn chi")
 def _():
 	ok = q.loi_thu(_don(), SNAP, "Tiền mặt", PT, 704000)
 	la("thu được", ok, "")
@@ -95,7 +95,7 @@ def _():
 		q.loi_thu(_don(vgb_tt_trang_thai="Thu thieu", vgb_tt_da_thu=703500), SNAP, "Tiền mặt", PT, 500) != "")
 
 
-@ca("v800 ghi và gỡ khoản thu: ô đủ, nhật ký giữ dấu ai thu, ai gỡ và vì sao")
+@ca("v801 ghi và gỡ khoản thu: ô đủ, nhật ký giữ dấu ai thu, ai gỡ và vì sao")
 def _():
 	g = q.gia_tri_thu("TCV", "Thẻ - ShinhanBank", 704000, " f72162", "thungan@gia", "2026-12-13 14:10:00")
 	la("ô", (g[q.O_QUAY], g[q.O_PT], g[q.O_SO], g[q.O_MA], g[q.O_BOI]), ("TCV", "Thẻ - ShinhanBank", 704000, "F72162", "thungan@gia"))
@@ -110,7 +110,7 @@ def _():
 	la("nhật ký hỏng đọc ra rỗng", q.doc_nhat_ky("{x"), [])
 
 
-@ca("v800 bất biến: tiền vào két đúng một lần, ca quầy cộng, ca Sales dời ra ngoài két")
+@ca("v801 bất biến: tiền vào két đúng một lần, ca quầy cộng, ca Sales dời ra ngoài két")
 def _():
 	quay = {"Tiền mặt": 1000000.0}
 	for k, v in q.gom_theo_pt([{q.O_PT: "Tiền mặt", q.O_SO: 704000}, {q.O_PT: "Thẻ - ShinhanBank", q.O_SO: 300000},
@@ -134,7 +134,7 @@ def _():
 	la("một nguồn tên dòng ngoài két", ca_quay.PT_THU_HO, q.PT_NGOAI_KET)
 
 
-@ca("v800 hoá đơn Sales mang phương thức quầy thu; trả một phần online hay phí giao trả sau thì để Sales chọn; chưa thu hộ thì đi đường online cũ")
+@ca("v801 hoá đơn Sales mang phương thức quầy thu; trả một phần online hay phí giao trả sau thì để Sales chọn; chưa thu hộ thì đi đường online cũ")
 def _():
 	qd = _don(**{q.O_SO: 704000, q.O_PT: "Thẻ - ShinhanBank", q.O_MA: "F72162"})
 	la("quầy quẹt thẻ", q.pt_hoa_don(qd), ("Thẻ - ShinhanBank", "F72162"))
@@ -143,7 +143,7 @@ def _():
 	la("phí giao trả sau", q.pt_hoa_don(dict(qd, phi_sau=True)), ("", ""))
 
 
-@ca("v800 thanh_toan_web dùng đúng một phép: _con theo thu_ho_quay, pt_hoa_don ưu tiên khoản quầy thu, biên nhận Đã thanh toán")
+@ca("v801 thanh_toan_web dùng đúng một phép: _con theo thu_ho_quay, pt_hoa_don ưu tiên khoản quầy thu, biên nhận Đã thanh toán")
 def _():
 	from vagabond import thanh_toan_web as tw
 	qd = types.SimpleNamespace(**_don(snapshot=json.dumps(SNAP), **{q.O_SO: 704000, q.O_PT: "Tiền mặt", q.O_QUAY: "TCV"}))
@@ -166,7 +166,7 @@ def _():
 	la("đơn huỷ giữ huỷ", q.khoi_bien_nhan(kh, _don(**{q.O_SO: 1}))["trang_thai"], "huy")
 
 
-@ca("v800 phiếu nộp quỹ đường ngày: Sales bớt phần quầy đã thu hộ tiền mặt, quầy thêm vào ngày thu")
+@ca("v801 phiếu nộp quỹ đường ngày: Sales bớt phần quầy đã thu hộ tiền mặt, quầy thêm vào ngày thu")
 def _():
 	from vagabond import nop_quy
 	rows = [{"name": "SI-1", "posting_date": "2026-12-16", "grand_total": 704000, "vgb_pt_thanh_toan": "Tiền mặt"},
@@ -207,7 +207,7 @@ process.stdout.write(JSON.stringify(kq));
 """
 
 
-@ca("v800 màn Thu tiền đơn web chạy thật trong node: lọc, đếm, nút Thu chỉ ở đơn chưa thu, nút Gỡ chỉ ở đơn quầy đã thu, có ảnh món")
+@ca("v801 màn Thu tiền đơn web chạy thật trong node: lọc, đếm, nút Thu chỉ ở đơn chưa thu, nút Gỡ chỉ ở đơn quầy đã thu, có ảnh món")
 def _():
 	tep = os.path.join(GOC, "vagabond", "public", "js", "bep", "76-don-giao-quay.js")
 	r = subprocess.run(["node", "-e", "var TEP=%s;%s" % (json.dumps(tep), _NODE)], capture_output=True, text=True, timeout=60)

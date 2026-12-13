@@ -1,7 +1,7 @@
-"""v800: quầy thu hộ tiền đơn web cho Sales, chạy trên ERPNext thật.
+"""v801: quầy thu hộ tiền đơn web cho Sales, chạy trên ERPNext thật.
 
 Dựng một đơn web giả (khách chọn thẻ ATM trên web nhưng trả tại quầy) bằng
-`don_web.tao_ban_ghi`, một quầy giả KT800-... có ca mở thật (`ca_quay.mo_ca`).
+`don_web.tao_ban_ghi`, một quầy giả KT801-... có ca mở thật (`ca_quay.mo_ca`).
 Gọi ĐÚNG cửa của màn quầy `thu_ho_quay.thu` rồi đọc lại:
 - Don Web có các ô thu hộ thật (Custom Field có cột), bấm lần hai bị chặn;
 - ca quầy (`_doanh_thu_he_thong`) cộng khoản thu vào két đúng một lần;
@@ -32,12 +32,12 @@ PT_GIA = [
 
 
 def _don_web(tien, ma_pc):
-	snap = {"mon": [], "nguoi_dat": {"ho_ten": "Khách kiểm 800", "dien_thoai": "0909800800"},
+	snap = {"mon": [], "nguoi_dat": {"ho_ten": "Khách kiểm 801", "dien_thoai": "0909800800"},
 		"thanh_toan": "atm", "phi": {"trang_thai": "tu_lay", "phi_khach": 0}, "gioi_thieu_sdt": ""}
-	b = don_web.tao_ban_ghi("KiemThat800" + frappe.generate_hash(length=16), {
-		"ho_ten": "Khách kiểm 800", "dien_thoai": "0909800800", "ngay_nhan": now_datetime(), "tu_lay": 1,
+	b = don_web.tao_ban_ghi("KiemThat801" + frappe.generate_hash(length=16), {
+		"ho_ten": "Khách kiểm 801", "dien_thoai": "0909800800", "ngay_nhan": now_datetime(), "tu_lay": 1,
 		"thanh_toan": "atm", "tien_banh": tien, "phi_khach": 0, "phi_ahamove": 0, "tiem_chiu_phi": 0,
-		"mien_phi_giao": 0, "trang_thai_phi": "tu_lay", "khoa_chong_trung": "kt800" + frappe.generate_hash(length=20),
+		"mien_phi_giao": 0, "trang_thai_phi": "tu_lay", "khoa_chong_trung": "kt801" + frappe.generate_hash(length=20),
 		"snapshot": json.dumps(snap, ensure_ascii=False)})
 	_DA_TAO.append((b.doctype, b.name))
 	frappe.db.set_value(don_web.DOCTYPE, b.name, {"trang_thai": "Da nhan", "pancake_display_id": ma_pc}, update_modified=False)
@@ -51,15 +51,15 @@ def _thu_ho_that(tru=()):
 		filters={thq.O_SO: [">", 0]}, fields=["name", thq.O_SO], limit_page_length=0) if r.name not in tru)
 
 
-@ca("v800 quầy thu hộ đơn web: ghi Don Web một lần, ca quầy cộng vào két, hoá đơn Sales mang Tiền mặt và GHI SỔ đúng tài khoản, ca Sales dời ra ngoài két, quản lý gỡ được")
+@ca("v801 quầy thu hộ đơn web: ghi Don Web một lần, ca quầy cộng vào két, hoá đơn Sales mang Tiền mặt và GHI SỔ đúng tài khoản, ca Sales dời ra ngoài két, quản lý gỡ được")
 def _vong_doi():
 	truoc_that = _thu_ho_that()
 	cty, tk, _mau = _nen()
-	diem = "KT800-" + frappe.generate_hash(length=6).upper()
+	diem = "KT801-" + frappe.generate_hash(length=6).upper()
 	tien = 704000
-	ma_pc = "KT800" + frappe.generate_hash(length=8).upper()
+	ma_pc = "KT801" + frappe.generate_hash(length=8).upper()
 	ten = _don_web(tien, ma_pc)
-	with patch.object(thq, "_cac_diem", return_value=[{"ma": diem, "ten": "Quầy kiểm 800"}]), \
+	with patch.object(thq, "_cac_diem", return_value=[{"ma": diem, "ten": "Quầy kiểm 801"}]), \
 		patch.object(thq, "_ds_pt", return_value=PT_GIA), \
 		patch.object(ban_hang, "_loc_diem_ban", side_effect=lambda q: {"name": ["in", ["khong-co"]]}), \
 		patch.object(ca_quay, "_co_quay", return_value=True):
@@ -95,7 +95,7 @@ def _vong_doi():
 	cac_diem = diem_ban.diem_cua_nguon("GrabFood")
 	quay_hd = next((m for m in cac_diem if not diem_ban.theo_ma(m)["quay"]), cac_diem[0])
 	with patch.object(ban_hang, "_cong_ty", return_value=cty):
-		hd = khong_nem("lập hoá đơn Sales nháp", lambda: ban_hang.tao_don_tay(nguon="GrabFood", quay=quay_hd, ma_don="KT800-" + frappe.generate_hash(length=8),
+		hd = khong_nem("lập hoá đơn Sales nháp", lambda: ban_hang.tao_don_tay(nguon="GrabFood", quay=quay_hd, ma_don="KT801-" + frappe.generate_hash(length=8),
 			items=[dict(item_code=_mon(tk), qty=1, rate=tien)], tam_tinh=1))
 	if not hd:
 		return

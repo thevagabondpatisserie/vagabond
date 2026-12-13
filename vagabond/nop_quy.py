@@ -323,7 +323,7 @@ def _bill_tien_mat(diem, tu, den):
 
 
 def _tien_mat_co_thu_ho(d, tu, den):
-	"""v800: bill tiền mặt của điểm, cùng luật quầy thu hộ đơn web với màn Chốt ca:
+	"""v801: bill tiền mặt của điểm, cùng luật quầy thu hộ đơn web với màn Chốt ca:
 	điểm có quầy cộng khoản đã thu hộ, điểm không quầy (Sales) bớt phần quầy đã cầm."""
 	from vagabond import thu_ho_quay
 

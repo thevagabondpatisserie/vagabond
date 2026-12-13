@@ -32,7 +32,7 @@ function cdcMa(ten, ds) {
 }
 
 async function scrCdCc() {
-  if (!coQuyenCaiDatNs()) { frame('Cài đặt chấm công', '<div class="emp"><div class="e1">🔒</div><div>Cài đặt chấm công chỉ mở cho Kế toán và giám đốc.</div></div>'); return; }
+  if (!coMoCaiDatNs()) { frame('Cài đặt chấm công', '<div class="emp"><div class="e1">🔒</div><div>Cài đặt chấm công chỉ mở cho Kế toán, giám đốc và người có vai Cài đặt nhân sự.</div></div>'); return; }
   frame('Cài đặt chấm công', ccCho('Đang đọc cài đặt...'));
   try { cdcKq = await api('vagabond.cham_cong.cai_dat_xem', {}); }
   catch (e) { frame('Cài đặt chấm công', ccLoi(errMsg(e))); return; }

@@ -1,8 +1,8 @@
-/* v800 Thu tiền đơn web (quầy thu hộ cho Sales): chụp màn bằng ĐÚNG app_bep.js với máy chủ giả.
+/* v801 Thu tiền đơn web (quầy thu hộ cho Sales): chụp màn bằng ĐÚNG app_bep.js với máy chủ giả.
  * Dữ liệu bịa (tên, số điện thoại, món, tiền), không lấy từ site thật.
  *
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_800_thu_don_web.cjs --che-do bat \
- *     --khung 390x844 --ra /tmp/anh800
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_801_thu_don_web.cjs --che-do bat \
+ *     --khung 390x844 --ra /tmp/anh801
  */
 'use strict';
 function don(ma, pc, tt, ten, mon, tong, them) {

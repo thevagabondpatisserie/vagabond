@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Quầy thu hộ tiền đơn đặt bánh web cho Sales (v800, anh Việt chọn hướng A 13/12/2026).
+"""Quầy thu hộ tiền đơn đặt bánh web cho Sales (v801, anh Việt chọn hướng A 13/12/2026).
 
 Vì sao có tệp này
 -----------------

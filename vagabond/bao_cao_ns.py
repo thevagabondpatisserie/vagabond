@@ -248,7 +248,8 @@ def _kiem_kt_gd():
 @frappe.whitelist()
 def cai_dat_tong_quan():
 	"""Tình trạng 10 nhóm của ô Cài đặt nhân sự (chỉ đọc; sửa ở màn của từng nhóm)."""
-	_kiem_kt_gd()
+	if not cc.la_cai_dat_ns():
+		frappe.throw("Cài đặt nhân sự chỉ mở cho Kế toán, giám đốc và người có vai Cài đặt nhân sự.", frappe.PermissionError)
 	from vagabond import onboard
 	hh = None
 	try:

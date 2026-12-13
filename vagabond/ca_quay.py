@@ -62,7 +62,7 @@ TT_DA_CHOT = "Đã chốt"
 TT_DA_NOP = "Đã nộp quỹ"
 
 TIEN_MAT = "Tiền mặt"
-# v800: dòng ngoài két của ca Sales Online cho phần quầy thu hộ (một nguồn ở thu_ho_quay).
+# v801: dòng ngoài két của ca Sales Online cho phần quầy thu hộ (một nguồn ở thu_ho_quay).
 PT_THU_HO = _thq.PT_NGOAI_KET
 
 # Lệch dưới mức này coi như tròn số, không bắt gõ lý do. 1.000đ vì tiền
@@ -262,7 +262,7 @@ def _ngoai_ket():
 			# Ngày giao có hoá đơn mà không có đồng nào vào két, để trong
 			# bảng đối soát thì thu ngân bị đòi một khoản đã nộp hôm trước.
 			| set(pt_thanh_toan.thu_ngay_khac())
-			# v800: phần hoá đơn Sales mà quầy đã cầm tiền (thu hộ đơn web):
+			# v801: phần hoá đơn Sales mà quầy đã cầm tiền (thu hộ đơn web):
 			# tiền nằm ở két quầy, không ở két Sales.
 			| {PT_THU_HO})
 	except Exception:
@@ -371,7 +371,7 @@ def _doanh_thu_he_thong(diem, tu_luc, den_luc):
 		nhieu = ttn.bang_dong_cua([r["name"] for r in con_lam])
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "ca_quay: doc dong thanh toan")
-	# v800: hoá đơn Sales (điểm không quầy) của đơn web mà quầy đã thu hộ. Đọc
+	# v801: hoá đơn Sales (điểm không quầy) của đơn web mà quầy đã thu hộ. Đọc
 	# hỏng thì bảng thiếu dòng dời, Sales thấy lệch và báo: tự lộ ra, nuốt được.
 	thu_ho = {}
 	if not _co_quay(diem):
@@ -442,7 +442,7 @@ def _doanh_thu_he_thong(diem, tu_luc, den_luc):
 		ten = (ten or "").strip() or "Chưa rõ"
 		pt[ten] = pt.get(ten, 0.0) + flt(so)
 		so_bill.setdefault(ten, 0)
-	# v800: tiền đơn web (của Sales) mà QUẦY này đã thu hộ trong ca. Cùng lý do
+	# v801: tiền đơn web (của Sales) mà QUẦY này đã thu hộ trong ca. Cùng lý do
 	# với hai khối trên: tiền vào két mà không có hoá đơn quầy nào. Hoá đơn Sales
 	# của đơn đó dời phần này sang dòng ngoài két, nên tiền vào két đúng một lần.
 	if _co_quay(diem):
