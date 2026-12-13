@@ -417,12 +417,40 @@ XUNG_HO = frozenset((
 
 
 def _chu_ten(ten):
-	"""Tên -> tập chữ không dấu, bỏ xưng hô. THUẦN."""
+	"""Tên -> danh sách chữ không dấu, bỏ xưng hô ĐỨNG ĐẦU. THUẦN.
+
+	Chỉ bỏ ở đầu: "Ngọc Anh" giữ chữ "anh" vì đó là tên (Codex #757 vòng 2).
+	"""
 	import unicodedata
 
 	t = unicodedata.normalize("NFD", str(ten or "").lower().replace("đ", "d"))
 	t = "".join(ch for ch in t if unicodedata.category(ch) != "Mn")
-	return {w for w in re.split(r"[^a-z0-9]+", t) if w and w not in XUNG_HO}
+	chu = [w for w in re.split(r"[^a-z0-9]+", t) if w]
+	while chu and chu[0] in XUNG_HO:
+		chu.pop(0)
+	return chu
+
+
+CUNG_NGUOI, KHAC_NGUOI, CHUA_RO_TEN = "cung", "khac", "chua_ro"
+
+
+def so_ten(ten_a, ten_b):
+	"""Hai tên là cùng người, khác người, hay chưa rõ. THUẦN.
+
+	Cùng người khi đủ chữ như nhau (không kể thứ tự), hay tên ngắn có từ hai
+	chữ trở lên nằm trọn trong tên dài ("Quynh Nguyen" và "Nguyễn Thị Quỳnh").
+	Tên một chữ nằm trong tên dài ("Quỳnh" và "Nguyễn Thị Quỳnh") hay thiếu tên
+	là chưa rõ: không đủ căn cứ nói là một người.
+	"""
+	x, y = set(_chu_ten(ten_a)), set(_chu_ten(ten_b))
+	if not x or not y:
+		return CHUA_RO_TEN
+	if x == y:
+		return CUNG_NGUOI
+	ngan, dai = (x, y) if len(x) <= len(y) else (y, x)
+	if ngan <= dai:
+		return CUNG_NGUOI if len(ngan) >= 2 else CHUA_RO_TEN
+	return KHAC_NGUOI
 
 
 # Ô "vgb_so_tren_don" của hoá đơn đơn giao: số trên đơn là của ai. Đồng bộ
@@ -437,9 +465,9 @@ def so_tren_don(ten_dat, sdt_dat, ten_nhan, sdt_nhan):
 	- Có số người nhận riêng (khác số người đặt), hay đơn không có số người
 	  nhận: số người đặt là của người đặt.
 	- Cùng một số, khác tên: khách chỉ cho số người được tặng.
-	- Cùng một số mà thiếu tên một bên, hay số người đặt không đủ: chưa rõ, máy
-	  không đoán. Tên trùng hay tên này chứa tên kia ("Ms.Quỳnh" và "Quỳnh") là
-	  một người: Sales đã ghi người đặt tự nhận.
+	- Cùng một số mà tên chưa rõ (so_ten), hay số người đặt không đủ: chưa rõ,
+	  máy không đoán. Cùng người ("Ms.Quỳnh" và "chị Quỳnh"): Sales đã ghi người
+	  đặt tự nhận.
 	"""
 	so = lambda v: re.sub(r"\D", "", str(v or ""))[-9:]  # noqa: E731
 	a, b = so(sdt_dat), so(sdt_nhan)
@@ -447,10 +475,7 @@ def so_tren_don(ten_dat, sdt_dat, ten_nhan, sdt_nhan):
 		return SO_CHUA_RO
 	if len(b) < 9 or a != b:
 		return SO_NGUOI_DAT
-	x, y = _chu_ten(ten_dat), _chu_ten(ten_nhan)
-	if not x or not y:
-		return SO_CHUA_RO
-	return SO_NGUOI_DAT if (x <= y or y <= x) else SO_NGUOI_NHAN
+	return {CUNG_NGUOI: SO_NGUOI_DAT, KHAC_NGUOI: SO_NGUOI_NHAN}.get(so_ten(ten_dat, ten_nhan), SO_CHUA_RO)
 
 
 def so_tren_don_pancake(o):

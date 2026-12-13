@@ -293,7 +293,7 @@ Tin Zalo Cảm ơn khi khách nhận đơn, báo điểm có mã đơn, giá tr�
 **Lưu ý**
 - Ghi cùng một tên ở cả người đặt và người nhận thì máy coi là người đặt tự nhận và vẫn gửi tin. Đơn tặng phải ghi đúng tên người nhận.
 - Đơn giao đã ghi sổ trước bản này không có tin cảm ơn, máy không gửi bù.
-- Xưng hô (anh, chị, Ms.) và dấu không tính: "Ms.Quỳnh" và "chị Quynh" là một người.
+- Xưng hô đứng đầu (anh, chị, Ms.) và dấu không tính: "Ms.Quỳnh" và "chị Quynh" là một người. Tên một chữ so với tên đầy đủ ("Quỳnh" và "Nguyễn Thị Quỳnh") là chưa rõ, không gửi.
 - Bill tại quầy vẫn gửi như cũ: khách tại quầy là người mua.
 
 ## Xem và sửa mức giảm của tin Zalo ưu đãi

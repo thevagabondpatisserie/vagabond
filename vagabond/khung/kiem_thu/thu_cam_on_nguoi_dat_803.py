@@ -44,6 +44,24 @@ def _thuan():
 	la("tên chỉ có xưng hô", f("Anh", SO_A, "Lan", SO_A), zk.SO_CHUA_RO)
 	la("thiếu số người đặt", f("Hoàng Minh", "", "Lan", SO_A), zk.SO_CHUA_RO)
 	la("số cụt", f("A", "123", "B", "123"), zk.SO_CHUA_RO)
+	# Codex #757 vòng 2: chữ trùng xưng hô ở CUỐI tên là tên thật, không bỏ.
+	la("Ngọc Anh tặng Ngọc Chi", f("Ngọc Anh", SO_A, "Ngọc Chi", SO_A), zk.SO_NGUOI_NHAN)
+	la("Lan Anh tặng Lan Em", f("Lan Anh", SO_A, "Lan Em", SO_A), zk.SO_NGUOI_NHAN)
+	la("xưng hô đứng đầu nhiều chữ", f("Ms. Chị Quỳnh", SO_A, "Quỳnh", SO_A), zk.SO_NGUOI_DAT)
+	# Tên một chữ nằm trong tên dài: có thể người tặng tên Anh, người nhận Lan Anh.
+	la("Tuấn và Lan Tuấn là chưa rõ", f("Tuấn", SO_A, "Lan Tuấn", SO_A), zk.SO_CHUA_RO)
+	la("tên một chữ trong tên dài", f("Quỳnh", SO_A, "Nguyễn Thị Quỳnh", SO_A), zk.SO_CHUA_RO)
+	la("tên hai chữ trong tên dài", f("Quynh Nguyen", SO_A, "Nguyễn Thị Quỳnh", SO_A), zk.SO_NGUOI_DAT)
+
+
+@ca("Codex #757 vòng 2: hàng chờ thật với Ngọc Anh tặng Ngọc Chi cùng một số: Bỏ qua, không gọi Zalo")
+def _ngoc_anh():
+	o = {"bill_full_name": "Ngọc Anh", "bill_phone_number": SO_A, "shipping_address": {"full_name": "Ngọc Chi", "phone_number": SO_A}}
+	si = {"HD-NA": _si(vgb_so_tren_don=zk.so_tren_don_pancake(o))}
+	m, wa, t = _hang_doi(si)
+	la("không gọi Zalo", m.goi, [])
+	la("bỏ qua", m.tt()[t["HD-NA"]], "Bỏ qua")
+	la("không WhatsApp", wa, [])
 
 
 @ca("v803 đơn Pancake: người đặt bill_*, người nhận shipping_address; đơn rỗng là chưa rõ")
