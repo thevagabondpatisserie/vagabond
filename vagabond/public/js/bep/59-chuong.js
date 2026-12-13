@@ -142,3 +142,118 @@ async function scrChuong() {
     CH_SO = { luc: Date.now(), kq: { tong: (dem && dem.viec) || 0, viec: (dem && dem.viec) || 0, tin: 0 } };
   } catch (e) { }
 }
+
+/* ==================== v802 Việc được nhắc ====================
+   Anh Việt 13/12/2026, mục 2 "Nhắc việc đã giao": tin Zalo VIỆC CẦN LÀM có một link mở đúng chỗ làm.
+   Một việc thì mở thẳng bước cần làm; nhiều việc thì mở đúng tập việc trong tin:
+   /viec-duoc-nhac?loai=cv|dc&ds=MA1,MA2. Máy chủ (nhac_viec.tap) lọc theo quyền người mở và đọc
+   trạng thái HIỆN TẠI; mở màn chỉ xem, không tạo, không duyệt, không đánh dấu xong. */
+var VDN = { loai: '', ds: '', tt: '', nhom: '', tim: '' }, vdnKq = null;
+/* THUẦN: đọc loai, ds từ địa chỉ; chỉ nhận đúng đường của màn này, mã gồm chữ, số, gạch nối. */
+function vdnTuDiaChi(tim, duong) {
+  if (String(duong || '').replace(/\/+$/, '') !== '/viec-duoc-nhac') return null;
+  var q;
+  try { q = new URLSearchParams(String(tim || '')); } catch (e) { return null; }
+  var loai = (q.get('loai') || '').trim();
+  if (loai !== 'cv' && loai !== 'dc') return null;
+  var ds = (q.get('ds') || '').split(',').map(function (x) { return x.trim(); }).filter(function (x) { return /^[A-Za-z0-9][A-Za-z0-9-]{2,39}$/.test(x); });
+  if (!ds.length) return null;
+  return { loai: loai, ds: ds.slice(0, 30).join(',') };
+}
+try {
+  var vdnDau = vdnTuDiaChi(location.search, location.pathname);
+  if (vdnDau) { VDN.loai = vdnDau.loai; VDN.ds = vdnDau.ds; }
+} catch (eVdn) { }
+/* THUẦN: đếm theo một khoá của dòng (chu hoặc nhom), giữ thứ tự gặp đầu tiên. */
+function vdnDem(dong, khoa) {
+  var ra = [], vt = {};
+  (dong || []).forEach(function (r) {
+    var t = r[khoa] || '';
+    if (!(t in vt)) { vt[t] = ra.length; ra.push({ t: t, so: 0, mau: r.mau }); }
+    ra[vt[t]].so++;
+  });
+  return ra;
+}
+/* THUẦN: lọc theo chip trạng thái, chip nhóm và chữ tìm (bỏ dấu nếu có nsgBoDau). */
+function vdnLoc(dong, s) {
+  var bd = typeof nsgBoDau === 'function' ? nsgBoDau : function (x) { return String(x || '').toLowerCase(); };
+  var tu = bd(s.tim || '').trim().split(/\s+/).filter(Boolean);
+  return (dong || []).filter(function (r) {
+    if (s.tt && r.chu !== s.tt) return false;
+    if (s.nhom && r.nhom !== s.nhom) return false;
+    var c = bd([r.ten, r.phu, r.nhom, r.chu, r.ly_do, r.nguoi_xong].join(' '));
+    return tu.every(function (t) { return c.indexOf(t) >= 0; });
+  });
+}
+/* THUẦN: dòng tự mở khi tin chỉ nhắc đúng một việc và người mở xem được việc đó. */
+function vdnTuMo(kq) {
+  var d = (kq && kq.dong) || [];
+  return (+kq.tong === 1 && d.length === 1 && d[0].mo) ? d[0] : null;
+}
+function vdnMo(r, thay) {
+  if (r.mo === 'cham_cong') { ccMoSau = r.ma; return go(scrCc, thay); }
+  if (r.mo === 'cv_ct') return go(function () { return scrCvCt(r.ma); }, thay);
+  if (r.mo === 'dc_xn') return go(function () { return scrNhanDcXacNhan(r.ma); }, thay);
+  if (r.mo === 'dc_xem') { HVK.mo = r.ma; HVK.ngay = 30; return go(scrHangVeKho, thay); }
+  toast('Việc này bạn chỉ xem được trạng thái.', 4000);
+}
+async function scrVdn() {
+  var ten = 'Việc được nhắc';
+  if (!VDN.loai || !VDN.ds) {
+    frame(ten, '<div class="emp"><div class="e1">🔗</div><div class="e2">Link nhắc việc không đủ thông tin</div>' +
+      '<div class="e3">Mở lại đúng link trong tin VIỆC CẦN LÀM trên Zalo nhóm bộ phận.</div></div>');
+    return;
+  }
+  frame(ten, ccCho('Đang đọc trạng thái việc...'));
+  try { vdnKq = await api('vagabond.nhac_viec.tap', { loai: VDN.loai, ds: VDN.ds }); }
+  catch (e) { var k0 = frame(ten, ccLoi(errMsg(e), 'data-vdnthu="1"')); k0.onclick = function (ev) { if (ev.target.closest('[data-vdnthu]')) go(scrVdn, true); }; return; }
+  var mot = vdnTuMo(vdnKq);
+  if (mot) { vdnMo(mot, true); return; }
+  vdnVe();
+}
+function vdnDsHtml() {
+  var kq = vdnKq || {}, ds = vdnLoc(kq.dong, VDN);
+  if (!(kq.dong || []).length) {
+    return '<div class="emp"><div class="e1">🔒</div><div class="e2">Bạn không xem được việc nào trong tin này.</div>' +
+      '<div class="e3">' + (+kq.chua_khai_kho ? 'Tài khoản chưa khai Kho phụ trách. Báo quản trị hệ thống khai ở màn Người dùng rồi mở lại link.'
+        : 'Việc đã đổi người, đổi ca, hoặc tin được chuyển tiếp từ người khác. Mở ' + h((kq.mo_rong || {}).chu || 'màn của bộ phận') + ' để xem việc của mình.') + '</div></div>';
+  }
+  if (!ds.length) return '<div class="emp"><div class="e1">🔎</div><div class="e2">Không thấy việc nào khớp bộ lọc.</div><div class="e3">Bấm "Tất cả" hoặc xoá chữ tìm.</div></div>';
+  return '<div class="card" style="padding:4px 16px">' + ds.map(function (r, i) {
+    return '<div role="button" tabindex="0" data-phim="1" data-vdnmo="' + h(r.ma) + '" style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:64px;padding:8px 0;cursor:pointer;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' +
+      '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">' + h(r.ten) + '</div>' +
+      '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h(r.phu || '') + '</div>' +
+      (r.nguoi_xong ? '<div style="font-size:13px;color:#067647;font-weight:700">' + h('✓ ' + r.nguoi_xong) + '</div>' : '') +
+      (r.ly_do ? '<div style="font-size:13px;color:#b42318">' + h('Lý do: ' + r.ly_do) + '</div>' : '') + '</div>' +
+      ccChip(r.chu, r.mau) + '<span aria-hidden="true" style="color:#475467;flex:none">›</span></div>';
+  }).join('') + '</div>';
+}
+function vdnVe() {
+  var kq = vdnKq || {}, dong = kq.dong || [], mr = kq.mo_rong || {};
+  var c1 = ccNutChip('data-vdntt=""', 'Tất cả', dong.length, !VDN.tt) + vdnDem(dong, 'chu').map(function (x) {
+    return ccNutChip('data-vdntt="' + h(x.t) + '"', x.t, x.so, VDN.tt === x.t, x.mau === 'r' ? '#b42318' : '#0d9488');
+  }).join('');
+  var c2 = ccNutChip('data-vdnnhom=""', kq.loai === 'dc' ? 'Mọi kho' : 'Mọi điểm', null, !VDN.nhom, '#4338ca') + vdnDem(dong, 'nhom').map(function (x) {
+    return ccNutChip('data-vdnnhom="' + h(x.t) + '"', x.t, x.so, VDN.nhom === x.t, '#4338ca');
+  }).join('');
+  var c3 = ccNutChip('data-vdntap="1"', 'Trong tin nhắc', +kq.tong || 0, true, '#075985') + (mr.khoa ? ccNutChip('data-vdnrong="1"', mr.chu, null, false, '#075985') : '');
+  var dau = '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' +
+    '<div style="font-size:14px;color:var(--ui-ink,#101828);line-height:1.5">' + h(kq.ten || '') + '. Trạng thái đọc lúc mở màn, bấm một dòng để mở đúng chỗ làm.</div>' +
+    (dong.length > 4 ? '<input class="nt" id="vdnTim" type="search" placeholder="Tìm tên việc, người, phiếu" value="' + h(VDN.tim) + '" style="height:46px;text-align:left;font-size:15px;font-weight:400;padding:0 14px">' : '') +
+    /* Không xem được việc nào: hai hàng lọc không có gì để lọc, chỉ giữ hàng Phạm vi để mở màn của mình. */
+    (dong.length ? ccNhanHang('Trạng thái') + ccHang(c1) + ccNhanHang(kq.loai === 'dc' ? 'Kho nhận' : 'Điểm làm') + ccHang(c2) : '') + ccNhanHang('Phạm vi') + ccHang(c3) +
+    (+kq.an ? '<div style="font-size:13px;color:#93370d;line-height:1.5">' + h(kq.an + ' việc trong tin không thuộc phạm vi của bạn nên không hiện.') + '</div>' : '') + '</div>';
+  var k = frame('Việc được nhắc', dau + '<div id="vdnDs">' + vdnDsHtml() + '</div><div style="height:20px"></div>');
+  var o = k.querySelector('#vdnTim');
+  if (o) o.oninput = function () { VDN.tim = o.value; var d = document.getElementById('vdnDs'); if (d) d.innerHTML = vdnDsHtml(); };
+  ccGanBam(k, function (e) {
+    var t;
+    if ((t = e.target.closest('[data-vdntt]'))) { VDN.tt = t.getAttribute('data-vdntt'); vdnVe(); return; }
+    if ((t = e.target.closest('[data-vdnnhom]'))) { VDN.nhom = t.getAttribute('data-vdnnhom'); vdnVe(); return; }
+    if (e.target.closest('[data-vdnrong]')) { vgbGo(mr.khoa); return; }
+    if ((t = e.target.closest('[data-vdnmo]'))) {
+      var ma = t.getAttribute('data-vdnmo'), r = dong.filter(function (x) { return x.ma === ma; })[0];
+      if (r) vdnMo(r);
+    }
+  });
+}

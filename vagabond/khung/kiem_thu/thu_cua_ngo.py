@@ -94,6 +94,8 @@ CUA_NGO = {
 		"loai_phep", "chay_thu_phep", "nhap_phep"],
 	"anh_dai_dien.py": ["doi_anh", "anh_toi"],
 	"moi_nhan_vien.py": ["danh_sach", "moi", "gui_lai", "chep_zalo", "huy"],
+	# v802 màn Việc được nhắc: mở tập việc trong tin Zalo Việc cần làm, chỉ đọc, lọc quyền ở máy chủ.
+	"nhac_viec.py": ["tap"],
 	"cong_viec.py": ["danh_dau", "danh_sach", "chi_tiet", "xem_tep", "cham_diem", "diem_hoan_thanh", "xuat_diem", "dua_vao_danh_gia",
 		"cai_dat_xem", "cai_dat_luu"],
 	"bo_phan_ns.py": ["ds", "luu"],

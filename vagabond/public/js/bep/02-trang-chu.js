@@ -2359,6 +2359,7 @@ var VGB_DUONG = {
   'tuyen-dung': 'TD',
   'van-don': 'VD',
   'viec-can-lam': 'VCL',
+  'viec-duoc-nhac': 'VDN',
   'viec-hom-nay': 'BCSANG',
   'xep-lich': 'NSXL',
   'xuat-ban-si': 'XKSI',
@@ -2608,6 +2609,7 @@ function vgbGo(k) {
   if (k === 'NSNV') return go(scrNv);
   if (k === 'NSMOI') return go(scrMoiNv);
   if (k === 'NSCC') return go(scrCc);
+  if (k === 'VDN') return go(scrVdn);
   if (k === 'NSCV') return go(scrCv);
   if (k === 'NSCVD') return go(scrCvDiem);
   if (k === 'NSLV') return go(scrLlv);

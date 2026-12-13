@@ -175,6 +175,8 @@ MAN = (
 	# v752: Công việc của ca, điểm hoàn thành việc (cong_viec.py, 87-cham-cong.js, 94-nhan-su-them.js).
 	("NSCV", "Công việc", "cong-viec"),
 	("NSCVD", "Điểm hoàn thành việc", "diem-viec"),
+	# v802: tập việc trong tin Zalo Việc cần làm (nhac_viec.py, 59-chuong.js), mở từ link trong tin.
+	("VDN", "Việc được nhắc", "viec-duoc-nhac"),
 	("VD", "Vận đơn", None),
 	("CPX", "Chi phí vận đơn", None),
 	("DSCOD", "Đối soát COD", None),

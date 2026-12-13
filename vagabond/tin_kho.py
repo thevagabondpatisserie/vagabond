@@ -554,7 +554,80 @@ def cua_so_chua_nhan(bay_gio):
 	return add_to_date(bay_gio, hours=-GIO_CHUA_NHAN_DEN), add_to_date(bay_gio, hours=-GIO_CHUA_NHAN_TU)
 
 
-def nhac_chuyen_chua_nhan():
+def kho_nhan_cua(d):
+	"""THUẦN: kho nhận của một phiếu điều chuyển (ô đầu phiếu, không có thì kho nhận của dòng đầu)."""
+	return d.get("to_warehouse") or d.get("t_warehouse") or ""
+
+
+def nhom_chua_nhan(ds, da_nhac):
+	"""THUẦN (v802): các phiếu chưa nhắc lần nào, nhóm theo kho nhận, mỗi nhóm chia lô tối đa 8 phiếu
+	(ô nguon 140 ký tự), xếp theo lúc ghi sổ. Trả [(kho, [phiếu])]."""
+	from vagabond import nhac_viec
+
+	theo = {}
+	for d in sorted(ds or [], key=lambda x: (str(x.get(MOC_GHI_SO) or ""), x.get("name") or "")):
+		if d.get("name") in (da_nhac or set()):
+			continue
+		theo.setdefault(kho_nhan_cua(d), []).append(d)
+	ra = []
+	for kho in sorted(theo):
+		for lo in nhac_viec.chia_lo(theo[kho]):
+			ra.append((kho, lo))
+	return ra
+
+
+def soan_chua_nhan(kho, ds, link):
+	"""THUẦN (v802): tin Việc cần làm cho một lô phiếu chuyển tới cùng kho nhận. Không ghi hạn:
+	chưa có quy định giờ phải xác nhận, chỉ có mốc nhắc sau 2 giờ."""
+	from vagabond import nhac_viec
+
+	if len(ds) == 1:
+		d = ds[0]
+		cau = "Đếm hàng và xác nhận số thực nhận cho phiếu chuyển %s từ %s, ghi sổ lúc %s" % (
+			d.get("name"), ten_kho(d.get("from_warehouse")), gio_vn(d.get(MOC_GHI_SO)))
+		mo = "Mở phiếu để đếm hàng"
+	else:
+		ten = ["%s (từ %s)" % (d.get("name"), ten_kho(d.get("from_warehouse"))) for d in ds]
+		cau = "Đếm hàng và xác nhận số thực nhận cho %d phiếu chuyển tới đã quá %d giờ: %s" % (
+			len(ds), GIO_CHUA_NHAN_TU, nhac_viec.ke_ten(ten, 8, "phiếu"))
+		mo = "Mở danh sách để đếm hàng"
+	return nhac_viec.soan(ten_kho(kho), cau, mo, link)
+
+
+F_CHUA_NHAN = ["name", "from_warehouse", "to_warehouse", MOC_GHI_SO]
+
+
+def _da_nhac_chua_nhan(ten_ds):
+	"""Phiếu đã có tin nhắc: tin mới (ô nguon) và tin kiểu cũ trước v802 (khoá chua-nhan:<phiếu>)."""
+	from vagabond import nhac_viec
+
+	if not ten_ds:
+		return set()
+	moc = add_to_date(now_datetime(), hours=-(GIO_CHUA_NHAN_DEN + 24))
+	da = nhac_viec.da_nhac(frappe.get_all("Vagabond Tin Kenh", filters={"ma_tin": "kho_chuyen_chua_nhan",
+		"creation": [">", moc], "nguon": ["is", "set"]}, pluck="nguon", limit_page_length=0))
+	chat = [str(n.get("chat_id") or "").strip() for n in kenh_zalo.chon_nhom(kenh_zalo._cac_nhom(), "viec", "kho", "kho_chuyen_chua_nhan")]
+	cu = {kenh_zalo.khoa_tin("chua-nhan:%s" % t, c): t for t in ten_ds for c in chat if c}
+	if cu:
+		for r in frappe.get_all("Vagabond Tin Kenh", filters={"name": ["in", list(cu)]}, pluck="name", limit_page_length=0):
+			da.add(cu[r])
+	return da
+
+
+def _bao_thieu_nhom_mot_lan():
+	"""Thiếu nhóm nhận: Error Log một lần mỗi ngày (nhịp chạy mỗi giờ, phiếu vẫn còn trên app)."""
+	try:
+		k = "vgb_chua_nhan_thieu_nhom:%s" % nowdate()
+		if frappe.cache().get_value(k):
+			return
+		frappe.cache().set_value(k, 1, expires_in_sec=26 * 3600)
+		t, loi = kenh_zalo.chu_chua_nhom("viec", "kho", "Stock Entry", "kho_chuyen_chua_nhan")
+		frappe.log_error(title=t, message=loi)
+	except Exception:
+		pass
+
+
+def nhac_chuyen_chua_nhan(chi_ma=None, bay_gio=None):
 	"""Lịch mỗi giờ: phiếu điều chuyển đã ghi sổ từ 2 tới 48 giờ mà kho nhận chưa xác nhận.
 
 	Codex #495 P2: mốc là lúc GHI SỔ, không phải lúc tạo nháp. Phiếu nháp lập trên
@@ -562,26 +635,133 @@ def nhac_chuyen_chua_nhan():
 	Stock Entry không có ô giờ ghi sổ; dùng modified: ghi sổ đổi docstatus nên
 	modified bằng giờ ghi sổ, và các lượt ghi ô sau đó của app (xác nhận nhận, vết)
 	đều update_modified=False. Một lượt sửa tay sau ghi sổ chỉ làm nhắc trễ, không
-	làm mất nhắc; khoá chống trùng giữ mỗi phiếu một tin.
+	làm mất nhắc.
 
 	Codex #495 P2 (vòng 2): KHÔNG giới hạn số dòng. Giới hạn 30 với thứ tự cố định
 	thì 30 phiếu cũ nhất (đã có tin, khoá chặn trùng) chiếm chỗ mỗi giờ, phiếu thứ
 	31 không bao giờ tới lượt và trôi khỏi cửa sổ 48 giờ mà không ai nhắc. Cửa sổ
-	chỉ 46 giờ phiếu điều chuyển chưa xác nhận nên đọc hết là an toàn."""
+	chỉ 46 giờ phiếu điều chuyển chưa xác nhận nên đọc hết là an toàn.
+
+	v802 (anh Việt 13/12/2026): một tin Việc cần làm cho mỗi kho nhận (tối đa 8 phiếu một tin),
+	link mở đúng tập phiếu trên màn Việc được nhắc. Mỗi phiếu nhắc MỘT lần: phiếu đã nằm trong một
+	tin nhắc (ô nguon, hay khoá kiểu cũ trước v802) thì không vào tin mới, kể cả khi lúc ghi sổ đổi.
+	Hai lượt chạy chồng: khoá get_lock, đọc tin đã nhắc SAU khoá, commit trước khi nhả.
+	chi_ma: ca bench truyền đúng các phiếu của ca."""
+	from vagabond import nhac_viec
+
+	k = "vgb_nhac_dc_chua_nhan"
+	if not frappe.db.sql("select get_lock(%s, 30)", (k,))[0][0]:
+		return
 	try:
-		tu, den = cua_so_chua_nhan(now_datetime())
-		ds = frappe.get_all("Stock Entry", filters={"docstatus": 1, "purpose": "Material Transfer", "vgb_huy": ["!=", 1],
+		tu, den = cua_so_chua_nhan(bay_gio or now_datetime())
+		loc = {"docstatus": 1, "purpose": "Material Transfer", "vgb_huy": ["!=", 1],
 			# Codex #495 vòng 6: ô chưa từng ghi là NULL; ["in", ("", None)] ra SQL IN ('', NULL)
 			# không khớp NULL (bẫy đã ghi ở ban_hang.py). "is not set" dịch ra ifnull(ô, '') = ''.
-			MOC_GHI_SO: ["between", (tu, den)], "vgb_nhan_tt": ["is", "not set"]},
-			fields=["name", "from_warehouse", "to_warehouse", MOC_GHI_SO], order_by=MOC_GHI_SO + " asc", limit_page_length=0)
-		for d in ds:
-			kenh_zalo.bao("viec", "kho", "Hàng chuyển tới chưa được xác nhận nhận", [
-				"Phiếu %s: %s sang %s, ghi sổ lúc %s" % (d.name, ten_kho(d.from_warehouse), ten_kho(d.to_warehouse), gio_vn(d.get(MOC_GHI_SO))),
-				"Kho %s mở Hàng chuyển về kho tôi, đếm rồi bấm Xác nhận." % ten_kho(d.to_warehouse),
-			], link=_url("/app/stock-entry/%s" % d.name), khoa="chua-nhan:%s" % d.name, ma_tin="kho_chuyen_chua_nhan")
+			MOC_GHI_SO: ["between", (tu, den)], "vgb_nhan_tt": ["is", "not set"]}
+		if chi_ma is not None:
+			loc["name"] = ["in", list(chi_ma) or [""]]
+		ds = frappe.get_all("Stock Entry", filters=loc, fields=F_CHUA_NHAN, order_by=MOC_GHI_SO + " asc", limit_page_length=0)
+		_kho_dong(ds)
+		da = _da_nhac_chua_nhan([d.name for d in ds])
+		lo_ds = nhom_chua_nhan(ds, da)
+		for kho, lo in lo_ds:
+			ma = [d.name for d in lo]
+			link = nhac_viec.link("dc", ma)
+			ten = kenh_zalo.bao("viec", "kho", "Hàng chuyển tới chưa được xác nhận nhận", [], link=link,
+				khoa=nhac_viec.khoa("dc", "xac_nhan", ma), ma_tin="kho_chuyen_chua_nhan", kiem="dc_chua_nhan",
+				nguon=nhac_viec.ghep_nguon(ma), noi_dung=soan_chua_nhan(kho, lo, link))
+			if not ten and not kenh_zalo.co_nhom_nhan("viec", "kho", "kho_chuyen_chua_nhan"):
+				_bao_thieu_nhom_mot_lan()
+		frappe.db.commit()
+		return {"tin": len(lo_ds)}
 	except Exception:
 		_ghi_loi("chuyển chưa nhận")
+	finally:
+		frappe.db.sql("select release_lock(%s)", (k,))
+
+
+def _kho_dong(ds):
+	"""Phiếu không ghi kho nhận ở đầu phiếu: lấy kho nhận của dòng đầu (một truy vấn cho cả lô)."""
+	thieu = [d.name for d in ds if not d.get("to_warehouse")]
+	if not thieu:
+		return
+	kho = {}
+	for r in frappe.get_all("Stock Entry Detail", filters={"parent": ["in", thieu]}, fields=["parent", "t_warehouse", "idx"],
+			order_by="idx asc", limit_page_length=0):
+		kho.setdefault(r.parent, r.t_warehouse)
+	for d in ds:
+		if not d.get("to_warehouse"):
+			d["t_warehouse"] = kho.get(d.name) or ""
+
+
+def _con_chua_nhan_ds(nguon):
+	from vagabond import nhac_viec
+
+	ma = nhac_viec.tach_nguon(nguon)
+	if not ma:
+		return []
+	ds = frappe.get_all("Stock Entry", filters={"name": ["in", ma], "docstatus": 1, "vgb_huy": ["!=", 1],
+		"vgb_nhan_tt": ["is", "not set"]}, fields=F_CHUA_NHAN, order_by=MOC_GHI_SO + " asc", limit_page_length=0)
+	_kho_dong(ds)
+	return ds
+
+
+def con_chua_nhan(nguon):
+	"""Cho kênh Zalo (DIEU_KIEN "dc_chua_nhan"): còn phiếu nào trong tin chưa được xác nhận nhận không."""
+	return bool(_con_chua_nhan_ds(nguon))
+
+
+def soan_lai_chua_nhan(nguon):
+	"""Cho kênh Zalo (SOAN_LAI "dc_chua_nhan"): soạn lại chỉ với phiếu còn chưa xác nhận.
+	Đường dẫn giữ đúng tập đã báo (màn tự hiện phiếu nào đã xong)."""
+	from vagabond import nhac_viec
+
+	ds = _con_chua_nhan_ds(nguon)
+	if not ds:
+		return None
+	return soan_chua_nhan(kho_nhan_cua(ds[0]), ds, nhac_viec.link("dc", nhac_viec.tach_nguon(nguon)))
+
+
+def trang_thai_nhan(d):
+	"""THUẦN: (khoá, chữ, màu) của một phiếu điều chuyển trên màn Việc được nhắc."""
+	from vagabond.nhan_dieu_chuyen import DU, THIEU
+
+	if cint(d.get("docstatus")) == 2 or cint(d.get("vgb_huy")):
+		return "huy", "Đã huỷ", "x"
+	tt = (d.get("vgb_nhan_tt") or "").strip()
+	if tt == DU:
+		return "xong", "Đã nhận đủ", "g"
+	if tt == THIEU:
+		return "thieu", "Nhận thiếu", "r"
+	if tt:
+		return "xong", tt[:16], "g"
+	return "cho", "Chờ xác nhận", "y"
+
+
+def tap_chua_nhan(ma):
+	"""Màn Việc được nhắc, loại dc: phiếu trong tập mà kho nhận thuộc kho người đang mở phụ trách
+	(cùng luật màn Hàng chuyển về kho tôi). Chỉ đọc; nút mở đúng bước Xác nhận nhận hàng."""
+	from vagabond.xuat_kho import _kho_phu_trach
+
+	cua_toi = set(_kho_phu_trach())
+	ds = frappe.get_all("Stock Entry", filters={"name": ["in", list(ma) or [""]], "purpose": "Material Transfer"},
+		fields=F_CHUA_NHAN + ["docstatus", "vgb_huy", "vgb_nhan_tt"], limit_page_length=0)
+	_kho_dong(ds)
+	so_mon = {}
+	for r in frappe.get_all("Stock Entry Detail", filters={"parent": ["in", [d.name for d in ds] or [""]]}, fields=["parent"],
+			limit_page_length=0):
+		so_mon[r.parent] = so_mon.get(r.parent, 0) + 1
+	ra = []
+	for d in sorted(ds, key=lambda x: (str(x.get(MOC_GHI_SO) or ""), x.name)):
+		kho = kho_nhan_cua(d)
+		if kho not in cua_toi:
+			continue
+		k, chu, mau = trang_thai_nhan(d)
+		ra.append({"ma": d.name, "ten": "%s sang %s" % (ten_kho(d.from_warehouse), ten_kho(kho)),
+			"phu": "%s · ghi sổ %s · %d món" % (d.name, gio_vn(d.get(MOC_GHI_SO)), so_mon.get(d.name, 0)),
+			"nhom": ten_kho(kho), "k": k, "chu": chu, "mau": mau, "mo": "dc_xn" if k == "cho" else "dc_xem"})
+	return {"dong": ra, "an": len(ma) - len(ra), "mo_rong": {"khoa": "NHANDC", "chu": "Hàng chuyển về kho tôi"},
+		"chua_khai_kho": 0 if cua_toi else 1}
 
 
 def khi_ghi_so_giao_si(doc, method=None):

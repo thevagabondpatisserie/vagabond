@@ -256,6 +256,7 @@ function ccVe() {
       '<button type="button" class="btn gh" data-ccbs="1" style="flex:1;min-height:48px">Bổ sung công</button></div>'
   });
   ccGanBam(k, ccBam);
+  if (ccMoSau) { var mmo = ccMoSau; ccMoSau = ''; ccMoViec(mmo); }
 }
 
 /* THUẦN. v720 (Codex #658 HRQA04): câu báo sau khi bấm chấm. r.lap: máy chủ không ghi lượt này vì vừa có lượt
@@ -397,6 +398,8 @@ function ccLuaChonViec(v) {
   return ra;
 }
 var ccViecDang = 0;
+/* v802: màn Việc được nhắc mở đúng một việc của tôi thì vẽ Chấm công xong mở luôn hộp việc đó. */
+var ccMoSau = '';
 function ccMoViec(ma) {
   var v = (((ccKq || {}).viec || {}).ds || []).filter(function (x) { return x.ma === ma; })[0];
   if (!v) return;
