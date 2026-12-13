@@ -326,14 +326,16 @@ def tien_cac_don(ds, khoa=False):
 	web = {}
 	if ten_web:
 		from vagabond import thanh_toan_web_thuan as ttt
+		from vagabond import thu_ho_quay as thq
 
 		if khoa:
-			cac_web = frappe.db.sql("""select name, trang_thai, vgb_tt_trang_thai from `tabVagabond Don Web`
+			# v801: đọc kèm ô quầy thu hộ (khách đặt web, trả tại quầy).
+			cac_web = frappe.db.sql("""select name, trang_thai, vgb_tt_trang_thai, vgb_thq_so from `tabVagabond Don Web`
 				where name in %(ma)s for update""", {"ma": tuple(ten_web)}, as_dict=True)
 		else:
 			cac_web = frappe.get_all("Vagabond Don Web", filters={"name": ["in", ten_web]},
-				fields=["name", "trang_thai", "vgb_tt_trang_thai"], limit_page_length=0)
-		web = {w.name: (w.vgb_tt_trang_thai == ttt.TT_DA_THU, w.trang_thai == "Da huy") for w in cac_web}
+				fields=["name", "trang_thai", "vgb_tt_trang_thai"] + list(thq.TRUONG_TT), limit_page_length=0)
+		web = {w.name: (thq.tt_thu_gop(w) == ttt.TT_DA_THU, w.trang_thai == "Da huy") for w in cac_web}
 	yc = {}
 	if ma_pc:
 		if khoa:

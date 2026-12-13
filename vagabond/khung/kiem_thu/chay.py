@@ -509,6 +509,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_ho_so_giam_doc_798,
 	# v800 vai riêng VGB - Cài đặt nhân sự (anh Việt 13/12/2026).
 	thu_vai_cai_dat_ns_800,
+	# v801 quầy thu hộ tiền đơn web cho Sales (anh Việt 13/12/2026).
+	thu_thu_ho_quay_801,
 	# v802 tin Zalo Việc cần làm, màn Việc được nhắc (anh Việt 13/12/2026, mục 2 Nhắc việc đã giao).
 	thu_nhac_viec_802,
 )
