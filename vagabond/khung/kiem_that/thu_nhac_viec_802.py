@@ -92,6 +92,7 @@ def _viec_ca():
 	nay = str(frappe.utils.getdate(frappe.utils.nowdate()))
 	tin_that = frappe.db.count(DT_TIN, {"chat_id": ["!=", chat]})
 	viec_that = frappe.db.count(cv.DT, {"diem": ["!=", "d-kt"]})
+	# Phạm vi quản lý: (tất cả, bộ phận, điểm) như cham_cong.quan_ly_cua.
 	ai = {"toi": ho, "ql": True, "pv": (True, set(), set())}  # xếp, gửi lịch cần quyền quản lý; bước 3 tắt
 	with ExitStack() as st:
 		st.enter_context(patch.object(cc, "_cd", lambda: cd))
@@ -138,10 +139,10 @@ def _viec_ca():
 		kq = nhac_viec.tap("cv", ",".join(ma))
 		la("người ngoài ca (link chuyển tiếp) chỉ thấy số ẩn", (kq["dong"], kq["an"], kq["tong"]), ([], 2, 2))
 		dung("không lộ tên việc cho người ngoài ca", "kiểm thử" not in json.dumps(kq, ensure_ascii=False, default=str))
-		ai["ql"], ai["pv"] = True, (False, {"d-khac-%s" % tag}, set())
+		ai["ql"], ai["pv"] = True, (False, set(), {"d-khac-%s" % tag})
 		kq = cv.tap_nhac(ma, bg)
 		la("quản lý ngoài phạm vi chỉ thấy số ẩn", (kq["dong"], kq["an"]), ([], 2))
-		ai["pv"] = (False, {"d-kt"}, set())
+		ai["pv"] = (False, set(), {"d-kt"})
 		kq = cv.tap_nhac(ma, bg)
 		la("quản lý đúng điểm thấy hai việc, mở chi tiết Công việc", (len(kq["dong"]), sorted(x["mo"] for x in kq["dong"]), kq["mo_rong"]["khoa"]),
 			(2, ["cv_ct", "cv_ct"], "NSCV"))
