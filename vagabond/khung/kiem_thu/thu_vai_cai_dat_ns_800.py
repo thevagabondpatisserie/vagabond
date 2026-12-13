@@ -3,7 +3,7 @@ Kế toán, giám đốc (anh Việt 13/12/2026: quản lý cửa hàng không t
 
 Chạy THẬT các cửa máy chủ (cham_cong, onboard, bo_phan_ns, cong_viec, bao_cao_ns) với vai giả: qua cửa thì
 hàm đi tiếp tới chỗ đọc cơ sở dữ liệu, ở đó ca chặn bằng một lỗi đánh dấu. Các màn KHÔNG thuộc Cài đặt
-nhân sự (Báo cáo nhân sự) vẫn chỉ Kế toán và giám đốc. Hàm trình duyệt chạy bằng node. Dữ liệu giả."""
+nhân sự (Báo cáo nhân sự) vẫn chỉ Kế toán và giám đốc. App chạy nguyên app_bep.js trong node (hanh_vi/cai_dat_ns_800.js). Dữ liệu giả."""
 
 import json
 import os
@@ -98,45 +98,23 @@ def _ngoai_pham_vi():
 def _dung_vai():
 	la("BANG_VAI có vai", [m for m in vai_cua_hang.BANG_VAI if m["vai"] == cc.VAI_CAI_DAT_NS],
 		[{"vai": VAI_MOI, "ho_so": "", "them_san": ()}])
-	src = open(os.path.join(GOC, "public", "js", "bep", "82-onboard.js"), encoding="utf-8").read()
-	dung("app dùng đúng tên vai", "var VAI_CAI_DAT_NS = '%s';" % VAI_MOI in src)
+	# Tên vai trên app được chốt bằng chạy thật cả app (ca _app_that dùng đúng chữ VAI_MOI).
 
 
-def _node(js):
-	r = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=30)
-	if r.returncode:
-		raise AssertionError(r.stderr)
-	return json.loads(r.stdout)
-
-
-def _cat(src, dau):
-	i = src.index("\n" + dau)
-	return src[i + 1:src.index("\n}\n", i) + 2]
-
-
-@ca("v800 app: ô Cài đặt nhân sự và các màn cài đặt mở theo coMoCaiDatNs; Báo cáo, Mời nhân viên, ô Nhân viên giữ coQuyenCaiDatNs")
-def _app():
-	b = os.path.join(GOC, "public", "js", "bep")
-	ob = open(os.path.join(b, "82-onboard.js"), encoding="utf-8").read()
-	i = ob.index("var OB_VAI_CAI_DAT")
-	dau = ob[i:ob.index("\n", ob.index("function coMoCaiDatNs("))]
-	js = ("var vai=[];function hasRole(v){return vai.indexOf(v)>=0;}" + dau +
-		";var kq={};[[%s],[%s],[%s]].forEach(function(v,i){vai=v;kq[i]=[coMoCaiDatNs(),coQuyenCaiDatNs()];});"
-		"process.stdout.write(JSON.stringify(kq));") % (
-		",".join(json.dumps(x) for x in QLCH + [VAI_MOI]), ",".join(json.dumps(x) for x in QLCH), '"Accounts Manager"')
-	kq = _node(js)
-	la("vai riêng: mở Cài đặt, không thành Kế toán", kq["0"], [True, False])
-	la("quản lý cửa hàng", kq["1"], [False, False])
-	la("Kế toán", kq["2"], [True, True])
-	# Cổng của từng màn cài đặt đi qua coMoCaiDatNs.
-	for tep, ham in (("82-onboard.js", "async function scrNsCaiDat("), ("91-cai-dat-cham-cong.js", "async function scrCdCc("),
-			("93-quyen-ns.js", "async function scrQuyenNs("), ("94-nhan-su-them.js", "async function scrNsCdGom(")):
-		than = _cat(open(os.path.join(b, tep), encoding="utf-8").read(), ham)
-		dung(tep + ": cổng là coMoCaiDatNs", "if (!coMoCaiDatNs())" in than and "coQuyenCaiDatNs()" not in than)
-	tc = open(os.path.join(b, "02-trang-chu.js"), encoding="utf-8").read()
-	dung("trang chủ: ô Cài đặt nhân sự theo coMoCaiDatNs", "(coMoCaiDatNs() ? card('⚙️', 'Cài đặt nhân sự'" in tc)
-	dung("trang chủ: ô Báo cáo nhân sự vẫn theo coQuyenCaiDatNs", "(coQuyenCaiDatNs() ? card('📈', 'Báo cáo nhân sự'" in tc)
-	ns = open(os.path.join(b, "94-nhan-su-them.js"), encoding="utf-8").read()
-	js = (_cat(ns, "function nsgNhomDuoc(") + "var N=[{k:'chung'},{k:'quyen'},{k:'hh'}];"
-		"process.stdout.write(JSON.stringify([nsgNhomDuoc(N,true).map(function(x){return x.k;}),nsgNhomDuoc(N,false).map(function(x){return x.k;})]));")
-	la("nhóm Hoa hồng chỉ hiện khi có quyền KPI", _node(js), [["chung", "quyen", "hh"], ["chung", "quyen"]])
+@ca("v800 Codex #750: nạp NGUYÊN app, mở trang chủ rồi ô Cài đặt nhân sự: vai riêng thấy ô, vào được các nhóm, bấm dòng gọi đúng máy chủ; quản lý thường không có ô, mở đường dẫn thấy khoá, không gọi máy chủ")
+def _app_that():
+	r = subprocess.run(["node", os.path.join(GOC, "khung", "kiem_thu", "hanh_vi", "cai_dat_ns_800.js")], capture_output=True, text=True, timeout=120)
+	kq = json.loads(r.stdout or "{}")
+	la("node chạy xong", kq.get("loi"), None)
+	v, q, kt = kq.get("vai_rieng") or {}, kq.get("quan_ly") or {}, kq.get("ke_toan") or {}
+	NHOM = ["chung", "ho_so", "thu_viec", "diem", "ca", "cham", "yc", "bp", "quyen", "viec"]
+	la("vai riêng: có ô trên trang chủ", v.get("o_trang_chu"), True)
+	la("vai riêng: không khoá", v.get("khoa"), False)
+	dung("vai riêng: gọi tình trạng nhóm", "vagabond.bao_cao_ns.cai_dat_tong_quan" in (v.get("goi") or []))
+	la("vai riêng không quyền KPI: các nhóm, không có Hoa hồng", v.get("nhom"), NHOM)
+	la("vai riêng: bấm Email Phòng Nhân sự mở màn cài đặt", v.get("mo_email"), ["vagabond.onboard.cai_dat_xem"])
+	la("quản lý thường: không có ô", q.get("o_trang_chu"), False)
+	la("quản lý thường: mở đường dẫn thấy khoá", q.get("khoa"), True)
+	la("quản lý thường: không gọi máy chủ cài đặt", [x for x in (q.get("goi") or []) if "cai_dat" in x], [])
+	la("Kế toán: đủ nhóm kể cả Hoa hồng", kt.get("nhom"), NHOM + ["hh"])
+	la("Kế toán: có ô", kt.get("o_trang_chu"), True)
