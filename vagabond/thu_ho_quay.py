@@ -52,6 +52,8 @@ O_MA = "vgb_thq_ma"
 # Nhật ký thu và huỷ thu (JSON), để biết ai đã gỡ một khoản và vì sao.
 O_NK = "vgb_thq_nhat_ky"
 O_THU = (O_QUAY, O_PT, O_SO, O_LUC, O_BOI, O_MA)
+# Ô phải đọc kèm vgb_tt_trang_thai để tt_thu_gop biết quầy đã thu hộ.
+TRUONG_TT = (O_SO,)
 
 # Dòng ngoài két trên ca Sales Online: tiền của hoá đơn Sales mà quầy đã cầm.
 PT_NGOAI_KET = "Quầy thu hộ"
@@ -253,6 +255,16 @@ def pt_hoa_don(rec):
 	if _so(_lay(rec, "vgb_tt_da_thu")) > 0.5 or _lay(rec, "phi_sau"):
 		return "", ""
 	return str(_lay(rec, O_PT) or ""), str(_lay(rec, O_MA) or "")
+
+
+def tt_thu_gop(rec):
+	"""Trạng thái thu kiểu thanh_toan_web_thuan (Da thu, Thieu...) có tính khoản quầy
+	thu hộ: quầy đã thu phần còn lại thì đơn đã trả đủ. MỘT phép cho mọi chỗ ngoài
+	màn quầy đọc "đơn web đã trả chưa" (Chat tư vấn, Quản lý đơn hàng đặt trước,
+	tin xác nhận đơn). Bản ghi phải có ô O_SO (thêm TRUONG_TT vào câu đọc). THUẦN."""
+	if trang_thai(rec) == TT_QUAY:
+		return ttt.TT_DA_THU
+	return str(_lay(rec, "vgb_tt_trang_thai") or "")
 
 
 def khoi_bien_nhan(k, rec):

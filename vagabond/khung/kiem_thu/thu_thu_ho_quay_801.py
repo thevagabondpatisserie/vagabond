@@ -179,6 +179,103 @@ def _():
 	la("quầy cộng ngày thu", nop_quy.gom_tien_mat(quay)[1], 1704000.0)
 
 
+class _Phieu(dict):
+	"""Phiếu nộp quỹ giả đủ cho nop_quy.sua đọc và ghi ô."""
+
+	def __getattr__(self, k):
+		return self.get(k)
+
+	def __setattr__(self, k, v):
+		self[k] = v
+
+	def set(self, k, v):
+		self[k] = v
+
+	def append(self, k, v):
+		self.setdefault(k, []).append(v)
+
+
+@ca("v801 Codex #756: phiếu nộp quỹ LẬP và SỬA dùng cùng số kỳ vọng với màn xem trước (có khoản quầy thu hộ); không còn chỗ gom tiền mặt từ bill thô")
+def _():
+	import re
+
+	from vagabond import diem_ban, nop_quy
+
+	rows = [{"name": "HD-Q", "posting_date": "2026-12-13", "grand_total": 1000000, "vgb_pt_thanh_toan": "Tiền mặt"}]
+	ho = [{"ngay": "2026-12-13", "pt": "Tiền mặt", "so": 704000}]
+	diem = {"ma": "QKT", "ten": "Quầy giả", "ten_ngan": "Quầy giả", "quay": 1}
+	with patch.object(nop_quy, "_kiem_quyen", return_value=None), \
+		patch.object(diem_ban, "theo_ma", return_value=diem), \
+		patch.object(nop_quy, "_phieu_trum", return_value=[]), \
+		patch.object(nop_quy, "_bill_tien_mat", return_value=rows), \
+		patch.object(q, "dong_quay_theo_ngay", return_value=ho):
+		xem = nop_quy.doanh_thu_diem("QKT", nop_quy.PV_NGAY, "2026-12-13")
+		la("xem trước gồm khoản thu hộ", xem["tong_tien_mat"], 1704000.0)
+		lap = nop_quy.tao_theo_ngay("QKT", json.dumps({"500000": 1}), nop_quy.PV_NGAY, "2026-12-13", anh_minh_chung="/files/coc.jpg")
+		la("lập phiếu: kỳ vọng bằng số xem trước", lap.get("ky_vong"), 1704000.0)
+		doc = _Phieu(name="NQ-KT", trang_thai="Nháp", tong_thuc_nhan=1704000, tu_ngay="2026-12-12", den_ngay="2026-12-12",
+			nguon_ky_vong=nop_quy.NG_NGAY, pham_vi=nop_quy.PV_NGAY, diem_ban="QKT", tien_ky_vong=0, ly_do_lech="")
+		import frappe
+		with patch.object(nop_quy.giam_doc_sua_huy, "chan", return_value=None), \
+			patch.object(nop_quy.giam_doc_sua_huy, "doc_ly_do", side_effect=lambda x: x), \
+			patch.object(frappe, "get_doc", return_value=doc):
+			try:
+				nop_quy.sua("NQ-KT", "đổi ngày nộp", tu_ngay="2026-12-13", den_ngay="2026-12-13", pham_vi=nop_quy.PV_NGAY)
+			except Exception:
+				pass
+		la("sửa phiếu: kỳ vọng bằng số xem trước", float(doc.tien_ky_vong), 1704000.0)
+	src = open(os.path.join(GOC, "vagabond", "nop_quy.py"), encoding="utf-8").read()
+	la("không còn chỗ gom tiền mặt từ bill thô", re.findall(r"gom_tien_mat\(\s*_bill_tien_mat", src), [])
+
+
+@ca("v801 Codex #756: Chat tư vấn, Quản lý đơn hàng đặt trước, tin xác nhận đơn thấy đơn quầy đã thu hộ là đã trả đủ")
+def _():
+	import frappe
+
+	from vagabond import hop_thu_don as hd
+	from vagabond import so_don
+	from vagabond import tin_xac_nhan_don as tx
+	from vagabond.khung.kiem_thu.nen import Doi
+
+	la("phép gộp: quầy đã thu là Da thu", q.tt_thu_gop(_don(**{q.O_SO: 704000})), ttt.TT_DA_THU)
+	la("phép gộp: chưa thu giữ trạng thái online", q.tt_thu_gop(_don(vgb_tt_trang_thai="Thieu")), "Thieu")
+	la("phép gộp: huỷ không thành đã thu", q.tt_thu_gop(_don(trang_thai="Da huy", **{q.O_SO: 1})), "")
+	hoi = {}
+
+	def get_all(dt, filters=None, fields=None, **k):
+		hoi[dt] = list(fields or [])
+		if dt == "Vagabond Don Web":
+			return [Doi(name="DW-1", trang_thai="Da nhan", vgb_tt_trang_thai="", **{q.O_SO: 704000}),
+				Doi(name="DW-2", trang_thai="Da nhan", vgb_tt_trang_thai="", **{q.O_SO: 0})]
+		return []
+	ds = [Doi(name="D%d" % i, ma_don="9000%d" % i, phieu_dat="", link_tt="https://x/banh/xong/t", _p={"don_web": "DW-%d" % i, "thanh_toan": "chuyen_khoan"})
+		for i in (1, 2)]
+	with patch.object(frappe, "get_all", get_all):
+		r = hd.tien_cac_don(ds)
+	la("Chat tư vấn: quầy thu hộ là đã trả", [r["D%d" % i]["ma"] for i in (1, 2)], ["da_tra", "cho_tra"])
+	dung("Chat tư vấn đọc ô thu hộ", q.O_SO in hoi.get("Vagabond Don Web", []))
+	sql = []
+
+	def doc_sql(cau, *a, **k):
+		sql.append(cau)
+		return [Doi(name="DW-1", trang_thai="Da nhan", vgb_tt_trang_thai="", **{q.O_SO: 704000})]
+	with patch.object(frappe.db, "sql", doc_sql, create=True):
+		r2 = hd.tien_cac_don(ds[:1], khoa=True)
+	la("Chat tư vấn đọc có khoá: quầy thu hộ là đã trả", r2["D1"]["ma"], "da_tra")
+	dung("đọc có khoá lấy ô thu hộ", any(q.O_SO in c for c in sql))
+
+	sn = json.dumps({"mon": [], "diem_lay_ten": "Quầy giả"})
+	web = [Doi(name="DW-1", trang_thai="Da nhan", ho_ten="Khách giả", dien_thoai="0900000001", ngay_nhan="2026-12-13 15:00:00", tu_lay=1,
+		thanh_toan="cash", tien_banh=704000, snapshot=sn, pancake_id="P1", pancake_display_id="90001", vgb_kenh="", vgb_tt_trang_thai="",
+		**{q.O_SO: 704000})]
+	with patch.object(frappe, "get_all", lambda dt, **k: (hoi.__setitem__("sd", k.get("fields")) or web) if dt == "Vagabond Don Web" else []), \
+		patch.object(so_don, "diem_giao_web", return_value="TCV"):
+		dd = so_don._doc_web("2026-12-13", "2026-12-13", [{"ma": "QKT", "ten": "Quầy giả"}])
+	la("Quản lý đơn: không còn tiền thu khi giao, trạng thái đã thu", (dd[0]["thu"], dd[0]["_thu"]), (0, "Da thu"))
+	dung("Quản lý đơn đọc ô thu hộ", q.O_SO in (hoi.get("sd") or []))
+	la("tin xác nhận: đã thanh toán", tx.gia_tri(_don(**{q.O_SO: 704000}), SNAP, {}, "")["trang_thai"], tx.nhan_thanh_toan(ttt.TT_DA_THU))
+
+
 _NODE = r"""
 var vm = require('vm'), fs = require('fs');
 var c = { console: console, h: function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (x) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]; }); },

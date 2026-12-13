@@ -129,6 +129,7 @@ def _ap_phieu_dat(ra):
 def _doc_web(tu, den, ds_diem, pids=None):
 	"""Đơn trang đặt bánh (Don Web không phải WEBORDER), theo ngày nhận.
 	pids: như _doc_chat, đọc theo mã Pancake mọi ngày."""
+	from vagabond import thu_ho_quay as thq
 	from vagabond.don_quay import KENH
 
 	mac_dinh = diem_giao_web()
@@ -138,9 +139,12 @@ def _doc_web(tu, den, ds_diem, pids=None):
 	ra = []
 	for d in frappe.get_all("Vagabond Don Web", filters=loc,
 			fields=["name", "trang_thai", "ho_ten", "dien_thoai", "ngay_nhan", "tu_lay", "thanh_toan", "tien_banh",
-				"snapshot", "pancake_id", "pancake_display_id", "vgb_kenh", "vgb_tt_trang_thai"], limit_page_length=0):
+				"snapshot", "pancake_id", "pancake_display_id", "vgb_kenh", "vgb_tt_trang_thai"] + list(thq.TRUONG_TT),
+			limit_page_length=0):
 		if (d.get("vgb_kenh") or "") == KENH:
 			continue
+		# v801: quầy đã thu hộ thì đơn đã trả đủ: không còn tiền thu khi giao.
+		thu_tt = thq.tt_thu_gop(d)
 		try:
 			sn = json.loads(d.snapshot or "{}")
 		except ValueError:
@@ -153,8 +157,8 @@ def _doc_web(tu, den, ds_diem, pids=None):
 			gio=t.gio_tu_datetime(d.ngay_nhan), tu_lay=d.tu_lay, mo=d.name, sdt=d.dien_thoai,
 			dia_chi="" if d.tu_lay else sn.get("dia_chi"), pancake_id=d.pancake_id, tien=d.tien_banh,
 			ghi_chu=sn.get("ghi_chu_in"), loi_chuc=sn.get("ghi_chu_in"),
-			thu=d.tien_banh if str(d.thanh_toan or "").strip().lower() == "cash" and (d.get("vgb_tt_trang_thai") or "") != "Da thu" else 0)
-		r.update({"_web_tt": d.trang_thai, "_thu": d.get("vgb_tt_trang_thai") or "", "_pt": d.thanh_toan or sn.get("thanh_toan") or ""})
+			thu=d.tien_banh if str(d.thanh_toan or "").strip().lower() == "cash" and thu_tt != "Da thu" else 0)
+		r.update({"_web_tt": d.trang_thai, "_thu": thu_tt, "_pt": d.thanh_toan or sn.get("thanh_toan") or ""})
 		ra.append(r)
 	return ra
 

@@ -10,8 +10,10 @@ Gọi ĐÚNG cửa của màn quầy `thu_ho_quay.thu` rồi đọc lại:
   của Mode of Payment, đúng số tiền;
 - ca Sales thấy hoá đơn đó ở dòng "Quầy thu hộ", ngoài két;
 - quản lý gỡ khoản thu (ca còn mở, hoá đơn chưa ghi sổ) thì đơn về chưa thu.
-Mọi bản ghi do ca tạo nằm trong điểm lưu. Có phép đếm chứng minh đơn web thật
-không bị đụng. Tin Zalo bị cờ kiểm thật chặn.
+Mọi bản ghi do ca tạo nằm trong điểm lưu. Ca KHÔNG đọc đơn web thật (Codex #756):
+mọi câu đọc lọc theo quầy giả hoặc mã Pancake giả của ca; một đơn giả đối chứng
+(quầy giả khác đã thu hộ) phải giữ nguyên và không lọt vào số của ca. Tin Zalo bị
+cờ kiểm thật chặn.
 """
 import json
 from unittest.mock import patch
@@ -44,21 +46,29 @@ def _don_web(tien, ma_pc):
 	return b.name
 
 
-def _thu_ho_that(tru=()):
-	"""Đơn web THẬT (không do ca tạo) đang có khoản thu hộ: chỉ đếm tên và số để
-	chứng minh ca không đụng tới, không sửa gì."""
-	return sorted((r.name, flt(r.get(thq.O_SO))) for r in frappe.get_all(thq.DT,
-		filters={thq.O_SO: [">", 0]}, fields=["name", thq.O_SO], limit_page_length=0) if r.name not in tru)
+def _doi_chung(ma_pc):
+	"""Đơn web GIẢ đối chứng (Codex #756): một quầy giả khác đã thu hộ trước ca. Ca
+	không đọc đơn thật nào; chứng minh các câu đọc của ca chỉ chạm đúng bản ghi
+	của ca bằng cách đối chứng này phải giữ nguyên, và không lọt vào số của ca."""
+	ten = _don_web(123000, ma_pc)
+	frappe.db.set_value(thq.DT, ten, {thq.O_QUAY: "KTDC-" + frappe.generate_hash(length=6).upper(), thq.O_PT: "Tiền mặt",
+		thq.O_SO: 123000, thq.O_LUC: now_datetime()}, update_modified=False)
+	return ten
+
+
+def _anh(ten):
+	return frappe.db.get_value(thq.DT, ten, list(thq.O_THU) + [thq.O_NK], as_dict=True)
 
 
 @ca("v801 quầy thu hộ đơn web: ghi Don Web một lần, ca quầy cộng vào két, hoá đơn Sales mang Tiền mặt và GHI SỔ đúng tài khoản, ca Sales dời ra ngoài két, quản lý gỡ được")
 def _vong_doi():
-	truoc_that = _thu_ho_that()
 	cty, tk, _mau = _nen()
 	diem = "KT801-" + frappe.generate_hash(length=6).upper()
 	tien = 704000
 	ma_pc = "KT801" + frappe.generate_hash(length=8).upper()
 	ten = _don_web(tien, ma_pc)
+	dc = _doi_chung("KT801DC" + frappe.generate_hash(length=6).upper())
+	dc_truoc = _anh(dc)
 	with patch.object(thq, "_cac_diem", return_value=[{"ma": diem, "ten": "Quầy kiểm 801"}]), \
 		patch.object(thq, "_ds_pt", return_value=PT_GIA), \
 		patch.object(ban_hang, "_loc_diem_ban", side_effect=lambda q: {"name": ["in", ["khong-co"]]}), \
@@ -145,4 +155,4 @@ def _vong_doi():
 	la("đơn về chưa thu", (thq.trang_thai(r), flt(r.get(thq.O_SO))), (thq.TT_CHUA, 0.0))
 	nk = thq.doc_nhat_ky(r.get(thq.O_NK))
 	la("nhật ký giữ cả lần thu và lần gỡ", [x.get("viec") for x in nk], ["thu", "huy"])
-	la("đơn web thật không bị đụng", _thu_ho_that(tru=(ten,)), truoc_that)
+	la("đơn đối chứng (quầy khác) giữ nguyên", _anh(dc), dc_truoc)
