@@ -256,6 +256,8 @@ async function tcDungHtml(can) {
       (coQuyenGmbQr() ? card('📋', 'Biên tập menu', 'Thứ tự nhóm và món, đá đường, topping cho món nước, ẩn hiện trên web', 0, 'BTM') : '') +
       /* v662: đơn khách đặt qua tab Tại quầy trên trang chủ, quầy giao (69-don-giao-quay.js). */
       card('🛵', 'Đơn giao của quầy', 'Khách đặt giao hoặc tự lấy trên web, đã trả trước: xác nhận, gọi xe GreenSM', 0, 'DGQ') +
+      /* v800: khách đặt bánh web mà trả tại quầy: quầy thu hộ cho Sales (76-don-giao-quay.js). */
+      card('🧾', 'Thu tiền đơn web', 'Khách đặt bánh trên web, trả tiền mặt hoặc quẹt thẻ tại quầy: tiền vào két quầy, đơn vẫn của Sales', 0, 'TDW') +
       card('🎫', 'Chương trình khuyến mãi - combo', 'Bảy cách thức khuyến mãi, combo rã món, mã voucher, báo cáo tiền đã giảm', 0, 'KM') +
       /* v582: chi Sales that, QLCH, ke toan, giam doc (coQuyenCongNo). */
       (coQuyenCongNo() ? card('📒', 'Công nợ phải thu', 'Khách sỉ gom hoá đơn trả sau: gom phiếu, sinh QR, đối soát', 0, 'CN') : '') +
@@ -768,10 +770,10 @@ var VGB_NHOM = [
   { k: 'KK', ten: 'Kiểm kê', icon: '🧮', keys: ['KK', 'STOCK', 'TONCHANG'] },
   {
     k: 'BH', ten: 'Bán hàng', icon: '🎂',
-    keys: ['KBD', 'KBM', 'POS', 'HDG', 'OTP', 'KM', 'CN', 'SOTANG', 'SODU', 'DATBAN', 'DDT', 'KSK', 'BSI', 'BSIKH', 'DTREO', 'DSCK', 'PHHUY', 'BNTM', 'GMBQR', 'BTM', 'DGQ', 'TQV', 'DXMON', 'HTK', 'QLDT'],
+    keys: ['KBD', 'KBM', 'POS', 'HDG', 'OTP', 'KM', 'CN', 'SOTANG', 'SODU', 'DATBAN', 'DDT', 'KSK', 'BSI', 'BSIKH', 'DTREO', 'DSCK', 'PHHUY', 'BNTM', 'GMBQR', 'BTM', 'DGQ', 'TDW', 'TQV', 'DXMON', 'HTK', 'QLDT'],
     nhom: [
       { t: 'Tin nhắn khách', p: 'Facebook, Instagram, Zalo, WhatsApp', keys: ['HTK', 'QLDT'] },
-      { t: 'Bán và thu tiền', p: 'việc của quầy', keys: ['POS', 'DGQ', 'DTREO', 'DSCK', 'BNTM'] },
+      { t: 'Bán và thu tiền', p: 'việc của quầy', keys: ['POS', 'DGQ', 'TDW', 'DTREO', 'DSCK', 'BNTM'] },
       { t: 'Menu', p: 'món, nhóm, tuỳ chọn trên web và quầy', keys: ['BTM', 'DXMON'] },
       { t: 'Bánh và tồn', p: 'đầu ngày', keys: ['KBD', 'KBM'] },
       { t: 'Khách hàng', p: 'đặt bàn, đặt trước, sự kiện và công nợ', keys: ['DATBAN', 'DDT', 'KSK', 'CN', 'SOTANG', 'SODU', 'TQV'] },
@@ -2545,6 +2547,7 @@ function vgbGo(k) {
   if (k === 'BTM') return go(scrBienTapMenu);
   if (k === 'DXMON') return go(scrDxMon);
   if (k === 'DGQ') return go(function () { scrDonGiaoQuay(); });
+  if (k === 'TDW') return go(function () { scrThuDonWeb(); });
   if (k === 'TQV') return go(scrTqDot);
   /* v614 phân hệ Khách hàng (58-crm.js). */
   if (k === 'CRMGOI') return go(scrCrmGoi);

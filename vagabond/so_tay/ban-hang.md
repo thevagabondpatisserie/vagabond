@@ -2870,3 +2870,30 @@ Mọi đơn có ngày nhận (Chat tư vấn khách, trang đặt bánh, Pancake
 - Đơn chưa biết điểm nằm ở chip Chưa rõ điểm.
 - Đơn Pancake ngày xa về sau tối đa 30 phút.
 - Vàng Chờ thanh toán: chọn chuyển khoản hoặc thẻ mà chưa thấy tiền về.
+
+## Thu tiền đơn web khách trả tại quầy
+Từ khoá: thu hộ, đơn web trả tại quầy, khách đặt web trả tiền mặt, quẹt thẻ đơn web, D1 giữ tiền, lệch ca Sales
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân quầy | Bán hàng > Thu tiền đơn web | [[Thu ... tại quầy]] |
+
+Khách tới quầy, đặt bánh trên web (để được ưu đãi đơn đầu) rồi đưa tiền mặt hoặc quẹt thẻ ở quầy. Đơn vẫn của Sales, quầy chỉ cầm tiền hộ. Bấm thu trên màn này thì tiền vào két quầy ở màn Chốt ca, ca Sales không còn bị báo thiếu, hoá đơn Sales tự mang đúng cách khách trả.
+
+**Các bước**
+1. Mở ca ở màn Tính tiền nếu quầy chưa mở.
+2. Mở Bán hàng > [[Thu tiền đơn web]]. Đơn khách vừa đặt nằm ở chip [[Đặt 24 giờ qua]]; đơn cũ hơn thì gõ mã DW hoặc số Pancake rồi bấm [[Tìm đơn ... ngoài khoảng ngày]].
+3. Bấm [[Thu ... tại quầy]] ở đúng đơn, chọn [[Tiền mặt]] hoặc nút quẹt thẻ (ví dụ "Quẹt ShinhanBank"). Quẹt thẻ thì gõ mã chuẩn chi 6 ký tự trên bill.
+4. Bấm [[Đã nhận ...]]. Nhóm Sales nhận tin đơn đã được quầy thu hộ; trang đơn của khách chuyển sang Đã thanh toán.
+
+**Lưu ý**
+- Không lên lại món ở màn Tính tiền cho đơn này: hoá đơn là của Sales.
+- Bấm nhầm đơn thì quản lý cửa hàng, quản lý Sales hoặc kế toán bấm [[Gỡ khoản thu bấm nhầm]] khi ca của quầy còn mở.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Quầy chưa mở ca | Mở ca ở màn Tính tiền rồi thu |
+| Số tiền trên màn đã cũ | Bấm [[Tải lại]], khách có thể vừa trả online |
+| Khách đã trả online đủ | Không thu thêm |
+| Hoá đơn của đơn này đã ghi sổ | Báo Sales đổi phương thức trên hoá đơn |

@@ -775,6 +775,9 @@ MIEN = {
 	# v780: lô chi MB, vài lô mỗi tuần, máy chủ lọc 7 tới 90 ngày; có ba hàng chip có đếm;
 	# sổ để tra từng khoản chi là màn Hồ sơ thanh toán (có thanh công cụ chung).
 	"scrLoChi": KHONG_PHAI,
+	# v800: quầy thu tiền đơn web, vài chục đơn trong 24 giờ hoặc 7 ngày tới; có ba hàng chip có đếm và
+	# ô tìm riêng; sổ để tra đơn web là Quản lý đơn hàng đặt trước, sổ tiền là màn Hoá đơn.
+	"scrThuDonWeb": KHONG_PHAI,
 }
 DOT1 = ("scrCongNo", "scrDuyetTang")
 

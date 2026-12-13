@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v800
+- Thu tiền đơn web khách trả tại quầy
+
 ## v799
 - Logo ngân hàng, thẻ, ví khi khách thanh toán
 

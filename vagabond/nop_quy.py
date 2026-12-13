@@ -317,9 +317,25 @@ def _bill_tien_mat(diem, tu, den):
 		"Sales Invoice",
 		filters=loc,
 		fields=["name", "posting_date", "grand_total", "vgb_pt_thanh_toan",
-			"vgb_tam_tinh", "vgb_huy"],
+			"vgb_tam_tinh", "vgb_huy", "custom_pancake_id", "custom_pancake_display_id"],
 		limit_page_length=0,
 	)
+
+
+def _tien_mat_co_thu_ho(d, tu, den):
+	"""v800: bill tiền mặt của điểm, cùng luật quầy thu hộ đơn web với màn Chốt ca:
+	điểm có quầy cộng khoản đã thu hộ, điểm không quầy (Sales) bớt phần quầy đã cầm."""
+	from vagabond import thu_ho_quay
+
+	rows = _bill_tien_mat(d["ma"], tu, den)
+	try:
+		if d.get("quay"):
+			return thu_ho_quay.dieu_chinh_tien_mat_ngay(rows, {}, thu_ho_quay.dong_quay_theo_ngay(d["ma"], tu, den))
+		return thu_ho_quay.dieu_chinh_tien_mat_ngay(rows, thu_ho_quay.cua_hoa_don(
+			[r for r in rows if r.get("custom_pancake_id") or r.get("custom_pancake_display_id")]), [])
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "nop_quy: tien mat quay thu ho")
+		return rows
 
 
 def _phieu_trum(diem, tu, den, bo_qua=None):
@@ -370,7 +386,7 @@ def doanh_thu_diem(diem=None, pham_vi=None, tu_ngay=None, den_ngay=None):
 	except ValueError as e:
 		frappe.throw(str(e))
 
-	theo_ngay, tong = gom_tien_mat(_bill_tien_mat(d["ma"], tu, den))
+	theo_ngay, tong = gom_tien_mat(_tien_mat_co_thu_ho(d, tu, den))
 	trum = _phieu_trum(d["ma"], tu, den)
 	return {
 		"diem": ds_diem,
