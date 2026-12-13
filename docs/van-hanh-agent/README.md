@@ -53,6 +53,8 @@ kiểm và đẩy lên nhánh PR mà không chờ anh Việt chuyển việc l�
 
 ## Mục lục
 
+- [Issue 758: Kiểm bánh khi lịch giao sỉ chốt muộn](cong-viec/issue-758.md)
+
 - [Phát hành gom v594](cong-viec/phat-hanh-594.md)
 
 - [Issue470: web Vue, GĐ2 đang làm](cong-viec/issue-470.md)

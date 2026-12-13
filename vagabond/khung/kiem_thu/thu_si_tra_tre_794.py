@@ -26,7 +26,7 @@ if "frappe.rate_limiter" not in sys.modules:
 	sys.modules["frappe.rate_limiter"].rate_limit = lambda **k: (lambda f: f)
 
 from vagabond import banh_si as bs  # noqa: E402
-from vagabond.khung.kiem_thu.thu_si_ngay_lam_786 import _So  # noqa: E402
+from vagabond.khung.kiem_thu.thu_si_ngay_lam_786 import _So, _dong_y  # noqa: E402
 
 THU_TU, THU_NAM, THU_SAU, THU_BAY = "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19"
 CRO = "BAWC00001"
@@ -157,3 +157,75 @@ def _sua_lam():
 			m = bs.don_bep(THU_SAU)
 		la(vai[0], m["sua_lam"], mong)
 		la(vai[0] + ": cờ đổi được trên đơn", m["giao_hom_nay"][0]["doi_duoc"], 1)
+
+
+@ca("v804 #758: ngày vào Bếp là mốc muộn hơn giữa chốt lịch và đủ tiền, không suy từ ngày hẹn")
+def _moc_chot_lich():
+	for nhan, tra, du, chot, mong in (
+			("khách đã trả thứ Tư, chốt thứ Sáu", True, THU_TU, THU_SAU, THU_SAU),
+			("chốt thứ Tư, tiền về thứ Sáu", True, THU_SAU, THU_TU, THU_SAU),
+			("không đợi tiền, chốt thứ Sáu", False, None, THU_SAU, THU_SAU),
+			("chưa đủ tiền", True, None, THU_SAU, None),
+			("đơn cũ chưa lưu mốc chốt, giữ cách tính cũ", True, THU_TU, None, THU_TU)):
+		n = bs.ngay_vao_bep(tra, "2026-12-15 09:00:00", du, chot)
+		la(nhan, str(n) if n else None, mong)
+
+
+def _tom_tat_thu(so, du_tien):
+	"""Đọc đúng phép tom_tat, giá/phiếu giả; không đụng dữ liệu thực."""
+	from vagabond import ung_truoc_don
+
+	row = _fr._dict(name="SO-SI", vgb_si_ma="BSI26120001", vgb_si_tt=bs.PT_TRA_TRUOC, vgb_si_du_lieu="{}",
+		creation="2026-12-15 09:00:00", docstatus=1, rounded_total=300000, grand_total=300000,
+		net_total=300000, total_taxes_and_charges=0, customer="QUAN-GIA", customer_name="Quán Giả",
+		transaction_date="2026-12-15", **so.o)
+	phieu = [{"name": "PT-KIEM", "so_tien": 300000, "docstatus": 1, "posting_date": du_tien}] if du_tien else []
+
+	def get_value(dt, name, fields, **kwargs):
+		assert dt == "Sales Order" and name == "SO-SI"
+		return _fr._dict({f: row.get(f) for f in fields})
+
+	with mock.patch.object(_fr.db, "get_value", get_value), mock.patch.object(ung_truoc_don, "ds_phieu", lambda *a: phieu), \
+			mock.patch.object(bs, "_hoa_don_cua", lambda *a: None), \
+			mock.patch.object(bs, "_hang_don", lambda *a: [{"ma": CRO, "ten": "Croissant", "sl": 30, "anh": "", "gia": 10000}]):
+		return bs.tom_tat("SO-SI")
+
+
+@ca("v804 #758 từ khách tới Kiểm bánh: trả đủ thứ Tư, làm thứ Năm, thứ Sáu khách đồng ý; cần xử lý, không tính 30 vào số làm, Bếp xếp lại thì đúng 30")
+def _khach_chot_tre():
+	so = _So(giao=THU_TU)
+	so.chay(bs.xep_lich, "SO-SI", THU_SAU, vai=("Sales User",), them=(mock.patch.object(bs, "_hom_nay", lambda: THU_TU),))
+	so.chay(bs.xep_ngay_lam, "SO-SI", THU_NAM, them=(mock.patch.object(bs, "_hom_nay", lambda: THU_TU),))
+	truoc = bs._an_cho_bep(_tom_tat_thu(so, THU_TU))
+	m = bs.nhom_bep([truoc], THU_NAM, THU_NAM)
+	la("thứ Năm: còn chờ khách, chưa cộng", (truoc["lich"], _ma(m["cho_xep"]), m["tong"]),
+		("cho_khach", ["BSI26120001"], []))
+	_dong_y(so, THU_SAU, THU_SAU)
+	sau = bs._an_cho_bep(_tom_tat_thu(so, THU_TU))
+	m = bs.nhom_bep([sau], THU_SAU, THU_SAU)
+	la("chốt ngày giao đúng thứ Sáu, giữ nguyên ngày đã xếp", (sau["lich"], sau["ngay_hen"], sau["ngay_lam"], sau["vao_bep"]),
+		("da_chot", THU_SAU, THU_NAM, THU_SAU))
+	la("thứ Sáu: cần kiểm tra, được xếp lại, chưa cộng và không ở mục giao",
+		([(d["ma"], d["ly_do"], d["doi_duoc"]) for d in m["qua_lam"]], m["tong"], m["giao_hom_nay"]),
+		([("BSI26120001", "vao_tre", 1)], [], []))
+	dung("Bếp không nhận giá riêng hoặc mốc chốt nội bộ", not ({"tong", "phieu", "vgb_si_ngay_chot_lich"} & set(sau))
+		and all("gia" not in d for d in sau["dong"]))
+	so.chay(bs.xep_ngay_lam, "SO-SI", THU_SAU, them=(mock.patch.object(bs, "_hom_nay", lambda: THU_SAU),))
+	sau = bs._an_cho_bep(_tom_tat_thu(so, THU_TU))
+	m = bs.nhom_bep([sau], THU_SAU, THU_SAU)
+	la("sắp lại: đúng 30 cùng mã, không đổi lịch giao", (m["tong"][0]["sl"], _ma(m["da_chot"]), m["qua_lam"], sau["ngay_hen"]),
+		(30.0, ["BSI26120001"], [], THU_SAU))
+
+
+@ca("v804 #758 Sales chốt đúng ngày khách muốn: ghi mốc, lưu lại đúng lịch không ghi đè; lịch đang chờ không mang mốc của lần trước")
+def _sales_chot_va_luu_lai():
+	so = _So(giao=THU_SAU)
+	so.o["vgb_si_ngay_xn"] = None
+	so.chay(bs.xep_lich, "SO-SI", THU_SAU, vai=("Sales User",), them=(mock.patch.object(bs, "_hom_nay", lambda: THU_TU),))
+	la("mốc chốt lần đầu", so.o.get("vgb_si_ngay_chot_lich"), THU_TU)
+	so.chay(bs.xep_lich, "SO-SI", THU_SAU, vai=("Sales User",), them=(mock.patch.object(bs, "_hom_nay", lambda: THU_SAU),))
+	la("lưu cùng lịch ngày giao không đổi mốc", so.o.get("vgb_si_ngay_chot_lich"), THU_TU)
+	m = bs.nhom_bep([bs._an_cho_bep(_tom_tat_thu(so, THU_TU))], THU_SAU, THU_SAU)
+	la("đúng mốc cũ vẫn chỉ ở nhóm giao", (m["qua_lam"], _ma(m["giao_hom_nay"])), ([], ["BSI26120001"]))
+	so.chay(bs.xep_lich, "SO-SI", THU_BAY, vai=("Sales User",), them=(mock.patch.object(bs, "_hom_nay", lambda: THU_SAU),))
+	la("đề xuất khác xoá mốc chốt cũ", (so.t()["lich"], so.o.get("vgb_si_ngay_chot_lich")), ("cho_khach", None))

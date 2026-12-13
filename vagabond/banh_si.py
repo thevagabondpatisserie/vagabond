@@ -545,18 +545,17 @@ def ngay_du_tien(tong, phieu):
 	return None
 
 
-def ngay_vao_bep(tra_truoc, dat_luc, du_tien):
-	"""Ngày đơn bắt đầu được cộng vào số Bếp phải làm. THUẦN.
+def ngay_vao_bep(tra_truoc, dat_luc, du_tien, chot_luc=None):
+	"""Ngày đủ cả tiền và lịch hiện tại cho Kiểm bánh. THUẦN.
 
-	Công nợ: từ ngày đặt. Trả trước: từ ngày đủ tiền (không sớm hơn ngày đặt).
-	None khi trả trước chưa đủ tiền."""
+	Trả trước chưa đủ tiền thì chưa vào. Đơn cũ không có ngày chốt giữ cách
+	tính cũ; không dùng ngày giao hẹn hay ngày sửa phiếu để đoán lúc chốt."""
 	dat = ngay_iso(str(dat_luc or "")[:10])
-	if not tra_truoc:
-		return dat
-	du = ngay_iso(du_tien)
-	if not du:
+	du = ngay_iso(du_tien) if tra_truoc else None
+	if tra_truoc and not du:
 		return None
-	return max(du, dat) if dat else du
+	chot = ngay_iso(chot_luc)
+	return max((n for n in (dat, du, chot) if n is not None), default=None)
 
 
 def doi_lam_duoc(r, hom_nay):
@@ -780,6 +779,8 @@ TRUONG_MOI = {
 		{"fieldname": "vgb_si_ngay_lam", "label": "Ngày làm (Bếp xếp)", "fieldtype": "Date",
 			"insert_after": "vgb_si_ngay_dong_y", "read_only": 1, "no_copy": 1,
 			"description": "Bếp đổi ở nhóm Đơn sỉ trên Kiểm bánh. Trống thì Bếp làm trước ngày giao 1 ngày."},
+		{"fieldname": "vgb_si_ngay_chot_lich", "label": "Ngày chốt lịch giao sỉ", "fieldtype": "Date",
+			"insert_after": "vgb_si_ngay_lam", "read_only": 1, "hidden": 1, "no_copy": 1},
 	],
 }
 
@@ -1674,7 +1675,7 @@ def tom_tat(so_name, khoa=False):
 	so = frappe.db.get_value(SO, so_name, ["name", "docstatus", "customer", "customer_name", "delivery_date",
 		"transaction_date", "grand_total", "rounded_total", "net_total", "total_taxes_and_charges", "vgb_si_ma",
 		"vgb_si_tt", "vgb_si_du_lieu", "creation", "vgb_si_ngay_muon", "vgb_si_ngay_xn", "vgb_si_ngay_dong_y",
-		"vgb_si_ngay_lam"], as_dict=True, for_update=khoa)
+		"vgb_si_ngay_lam", "vgb_si_ngay_chot_lich"], as_dict=True, for_update=khoa)
 	tong = flt(so.rounded_total) or flt(so.grand_total)
 	tra_truoc = so.vgb_si_tt == PT_TRA_TRUOC
 	cac_phieu = ds_phieu(so_name, khoa) if tra_truoc else []
@@ -1693,7 +1694,8 @@ def tom_tat(so_name, khoa=False):
 		"ngay_lam": str(ngay_lam_tinh(so.vgb_si_ngay_lam, hen) or ""), "lam_da_xep": 1 if ngay_iso(so.vgb_si_ngay_lam) else 0,
 		# #704 ca trả tiền trễ: ngày đơn bắt đầu vào số Bếp phải làm.
 		"vao_bep": str(ngay_vao_bep(tra_truoc, so.creation, ngay_du_tien(tong, [{"so_tien": p["so_tien"],
-			"docstatus": p["docstatus"], "ngay": str(p.get("posting_date") or "")} for p in cac_phieu])) or ""),
+			"docstatus": p["docstatus"], "ngay": str(p.get("posting_date") or "")} for p in cac_phieu]),
+			so.get("vgb_si_ngay_chot_lich") if lich == "da_chot" else None) or ""),
 		"name": so.name, "ma": so.vgb_si_ma, "trang_thai": ma, "nhan": nhan, "khach": so.customer_name or so.customer,
 		"ma_khach": so.customer, "ngay": str(so.delivery_date or ""), "dat_luc": str(so.creation or "")[:16],
 		"tra_truoc": 1 if tra_truoc else 0, "cach_tra": so.vgb_si_tt or "",
@@ -2025,17 +2027,23 @@ def xep_lich(name, ngay):
 		frappe.throw("Đơn %s đã %s, không xếp lịch được." % (t["ma"], t["nhan"].lower()))
 	if not t["ngay_muon"]:
 		frappe.throw("Đơn %s đặt trước khi có lịch hai mốc, ngày giao giữ như cũ." % t["ma"])
+	hom_nay = _hom_nay()
 	try:
-		n = kiem_ngay_xep(ngay, _hom_nay())
+		n = kiem_ngay_xep(ngay, hom_nay)
 	except ValueError as e:
 		frappe.throw(str(e))
 	cu = t["ngay_hen"]
+	doi_de_xuat = ngay_iso(t["ngay_xn"]) != n
 	frappe.db.set_value(SO, name, "vgb_si_ngay_xn", str(n), update_modified=True)
 	# Chỉ đặt lại ngày làm khi ngày hẹn thật sự đổi: Sales lưu lại đúng ngày cũ thì
 	# giữ ngày Bếp đã xếp (góp ý anh Việt #730).
 	if ngay_iso(t["ngay_hen"]) != n:
 		_dat_lai_ngay_lam(name, n)
 	lich = xet_lich(t["ngay_muon"], n, frappe.db.get_value(SO, name, "vgb_si_ngay_dong_y"))[0]
+	# Chỉ ghi mốc khi đổi lịch hoặc vừa chốt; lưu lại đúng lịch không biến
+	# đơn đã lên số Bếp thành đơn chốt trễ.
+	if doi_de_xuat or (lich == "da_chot" and t["lich"] != "da_chot"):
+		frappe.db.set_value(SO, name, "vgb_si_ngay_chot_lich", hom_nay if lich == "da_chot" else None, update_modified=False)
 	if lich == "da_chot":
 		_doi_ngay_giao(name, n)
 	frappe.get_doc(SO, name).add_comment("Comment", "Sales %s ngày giao %s (khách muốn %s)." % (
@@ -2066,10 +2074,12 @@ def dong_y_lich(ma, ngay):
 		frappe.throw("Đơn này chưa có ngày giao mới để đồng ý.")
 	if ngay_iso(ngay) != ngay_iso(t["ngay_xn"]):
 		frappe.throw("Sales vừa đổi ngày đề xuất. Tải lại trang để xem ngày mới.")
-	loi = loi_dong_y_muon(t["ngay_xn"], _hom_nay())
+	hom_nay = _hom_nay()
+	loi = loi_dong_y_muon(t["ngay_xn"], hom_nay)
 	if loi:
 		frappe.throw(loi)
 	frappe.db.set_value(SO, ten, "vgb_si_ngay_dong_y", t["ngay_xn"], update_modified=True)
+	frappe.db.set_value(SO, ten, "vgb_si_ngay_chot_lich", hom_nay, update_modified=False)
 	_doi_ngay_giao(ten, t["ngay_xn"])
 	# Ngày hẹn lúc chờ khách đã là ngày đề xuất: ngày làm Bếp xếp cho chính đề
 	# xuất đó giữ nguyên, chỉ từ lúc đồng ý mới tính giữ chỗ (#730).

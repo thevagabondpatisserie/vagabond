@@ -335,7 +335,7 @@ def _sales_luu_lai():
 	la("đổi thật: đặt lại", so.o["vgb_si_ngay_lam"], None)
 
 
-def _dong_y(so, ngay):
+def _dong_y(so, ngay, hom_nay=HOM_NAY):
 	"""Khách bấm Đồng ý trong tài khoản: đúng chuỗi dong_y_lich, phiếu đặt giả."""
 	kh = _fr._dict(name="SI00012")
 
@@ -343,6 +343,7 @@ def _dong_y(so, ngay):
 		return "SO-SI" if isinstance(n, dict) else so.o.get(k)
 	return so.chay(bs.dong_y_lich, "BSI26120001", ngay, vai=("Website User",), them=(
 		mock.patch.object(bs, "_khach_phien", lambda: (kh, "")), mock.patch.object(bs, "_khong_cache", lambda: None),
+		mock.patch.object(bs, "_hom_nay", lambda: hom_nay),
 		mock.patch.object(bs, "_doi_ngay_giao", lambda n, d: so.o.__setitem__("delivery_date", str(d))),
 		mock.patch.object(_fr.db, "get_value", gv)))
 

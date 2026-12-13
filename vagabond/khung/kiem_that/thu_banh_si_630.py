@@ -119,8 +119,13 @@ def _cong_no():
 		dung("chặn giao khi khách chưa đồng ý", "chưa đồng ý" in str(e))
 	else:
 		dung("phải chặn giao khi khách chưa đồng ý", False)
+	la("đề xuất chưa được khách đồng ý nên chưa có ngày chốt lịch",
+		frappe.db.get_value("Sales Order", so.name, "vgb_si_ngay_chot_lich"), None)
 	_chot(so)
 	t = bs.tom_tat(so.name)
+	la("mốc chốt đúng là ngày Sales thao tác, không phải ngày giao",
+		str(frappe.db.get_value("Sales Order", so.name, "vgb_si_ngay_chot_lich")), str(today()))
+	la("Kiểm bánh đọc mốc chốt", t["vao_bep"], str(today()))
 	la("chốt đúng ngày khách muốn", (t["lich"], str(frappe.db.get_value("Sales Order", so.name, "delivery_date")),
 		sorted({str(d) for d in frappe.get_all("Sales Order Item", filters={"parent": so.name}, pluck="delivery_date")})),
 		("da_chot", n3, [n3]))

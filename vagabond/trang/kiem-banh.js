@@ -330,7 +330,7 @@ var KB_LOC = (function () {
 		return THU_SI[d.getDay()] + " " + fmtNgan(iso);
 	}
 	var LY_DO_QUA = {
-		vao_tre: "Khách trả tiền sau ngày làm dự kiến nên đơn chưa có trong số Bếp làm hôm đó. Kiểm tra bánh trong tủ; chưa có thì Đổi ngày làm sang hôm nay.",
+		vao_tre: "Đơn chốt lịch hoặc đủ tiền muộn. Kiểm tra bánh trong tủ trước khi giao; nếu chưa có bánh, Bếp cần xếp lại ngày làm.",
 		cho_tien: "Chưa đủ tiền nên chưa cộng vào số phải làm. Chờ tiền về rồi mới xếp lại ngày làm.",
 		qua_giao: "Đã quá ngày giao. Sales trao đổi lịch giao mới với khách."
 	};
