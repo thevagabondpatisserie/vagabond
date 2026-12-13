@@ -164,6 +164,10 @@ try {
   var vdnDau = vdnTuDiaChi(location.search, location.pathname);
   if (vdnDau) { VDN.loai = vdnDau.loai; VDN.ds = vdnDau.ds; }
 } catch (eVdn) { }
+/* Phần hỏi của địa chỉ màn (vgbApDiaChi ghi lại sau khi khung app đổi đường). */
+function vdnHoi() {
+  return VDN.loai && VDN.ds ? '?loai=' + encodeURIComponent(VDN.loai) + '&ds=' + encodeURIComponent(VDN.ds).replace(/%2C/g, ',') : '';
+}
 /* THUẦN: đếm theo một khoá của dòng (chu hoặc nhom), giữ thứ tự gặp đầu tiên. */
 function vdnDem(dong, khoa) {
   var ra = [], vt = {};

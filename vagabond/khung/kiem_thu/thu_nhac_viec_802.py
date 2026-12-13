@@ -180,6 +180,26 @@ def _cv_quyen():
 	la("quản lý: chip mở rộng sang màn Công việc", kq["mo_rong"]["khoa"], "NSCV")
 
 
+@ca("v802 Codex #755: ca qua đêm (việc mang ngày bắt đầu ca hôm qua, hạn sau nửa đêm) vẫn mở trên Chấm công")
+def _qua_dem():
+	bg = datetime.datetime(2026, 12, 14, 0, 40)
+	la("ca hôm nay", cv.ca_dang_lam(datetime.date(2026, 12, 14), datetime.datetime(2026, 12, 14, 9, 0), bg), True)
+	la("ca qua đêm, hạn sau nửa đêm", cv.ca_dang_lam(datetime.date(2026, 12, 13), datetime.datetime(2026, 12, 14, 1, 0), bg), True)
+	la("ca hôm qua, hạn hôm qua", cv.ca_dang_lam(datetime.date(2026, 12, 13), datetime.datetime(2026, 12, 13, 22, 0), bg), False)
+	la("ca hôm kia", cv.ca_dang_lam(datetime.date(2026, 12, 12), datetime.datetime(2026, 12, 14, 1, 0), bg), False)
+	la("không hạn, ca hôm qua", cv.ca_dang_lam(datetime.date(2026, 12, 13), None, bg), False)
+	la("cuối tháng sang đầu tháng", cv.ca_dang_lam(datetime.date(2026, 11, 30), datetime.datetime(2026, 12, 1, 0, 30), datetime.datetime(2026, 12, 1, 0, 10)), True)
+	v = _d(name="VC-9", ten_viec="Đóng lò", cach="rieng", diem="d1", ten_ca="Ca đêm", ngay=datetime.date(2026, 12, 13), trang_thai="Chưa làm",
+		nv_xong=None, ho_ten_xong="", ly_do="", han_den=datetime.datetime(2026, 12, 14, 1, 0))
+	gia_cc = types.SimpleNamespace(_bay_gio=lambda: bg, la_quan_ly=lambda: False, quan_ly_cua=lambda: "pv", _cd=lambda: {"diem": []})
+	cho = lambda v, b, t: {"ai": "Người", "han": "00:30 - 01:00", "k": "chua", "chu": "Chưa làm", "mau": "y"}
+	with um.patch.object(cv, "_cc", lambda: gia_cc), um.patch.object(frappe, "get_all", lambda *a, **k: [v], create=True), \
+			um.patch.object(cv, "_hs", lambda: _d(nhan_vien="NV-A")), um.patch.object(cv, "_thanh_vien", lambda d, *a, **k: ({"VC-9": ["NV-A"]}, None)), \
+			um.patch.object(cv, "_cho_man_ql", cho):
+		kq = cv.tap_nhac(["VC-9"], bg)
+	la("việc ca đêm của tôi mở trên Chấm công", [(r["ma"], r["mo"]) for r in kq["dong"]], [("VC-9", "cham_cong")])
+
+
 @ca("v802 kênh Zalo: soạn lại ngay trước khi gửi (sau kiểm lại, cả gửi lại sau lỗi); lỗi soạn lại thì gửi tin cũ và ghi Error Log")
 def _kenh():
 	la("đổi", kz.soan_lai("viec_chua_xong", "VC-1", "cũ", lambda n: "mới"), ("mới", True))

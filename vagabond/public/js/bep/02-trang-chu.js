@@ -2401,8 +2401,10 @@ function vgbGocApp() {
    hai lan moi lui duoc mot man. */
 function vgbApDiaChi(slug) {
   var dia = slug ? '/' + slug : vgbGocApp();
+  /* v802 (Codex #755): màn Việc được nhắc giữ tập việc trên địa chỉ để tải lại, sao chép link vẫn đúng tập. */
+  var hoi = slug === 'viec-duoc-nhac' && typeof vdnHoi === 'function' ? vdnHoi() : '';
   try {
-    if (location.pathname !== dia) history.replaceState(history.state, '', dia);
+    if (hoi ? location.pathname + location.search !== dia + hoi : location.pathname !== dia) history.replaceState(history.state, '', dia + hoi);
   } catch (e) { }
 }
 window.vgbApDiaChi = vgbApDiaChi;

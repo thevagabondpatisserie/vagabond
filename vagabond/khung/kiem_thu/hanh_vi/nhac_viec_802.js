@@ -146,11 +146,44 @@ ca('Chấm công: sau khi vẽ thì mở đúng hộp việc đã nhắc một l
   g.ccMoSau = 'VC-9';
   g.ccKq = { co_ho_so: 1, dong_y: { anh: 1, vi_tri: 1, thiet_bi: 1 }, nut: { viec: 'ra', chu: 'Ra ca' }, bay_gio: '2026-12-13 21:20',
     ca: { ma: 'LC-1', ten_ca: 'Ca tối', gio: '14:00 - 22:30', ten_ngay: 'Hôm nay', vao: '13:58', diem: 'Điểm Mẫu' }, dk: [], chan: '', gan_day: [],
-    viec: { ds: [], xong: 0, tong: 0, con_chan: 0 } };
+    viec: { ds: [{ ma: 'VC-9', ten: 'Đóng lò', han: '21:00', tt: 'Chưa làm', k: 'chua', chu: 'Chưa làm', mau: 'y' }], xong: 0, tong: 1, con_chan: 0 } };
   g.ccVe();
   dung('mở VC-9', mo.join() === 'VC-9' && g.ccMoSau === '');
   g.ccVe();
   dung('vẽ lại không mở lần hai', mo.length === 1);
+});
+
+ca('Codex #755: khung app đổi đường xong vẫn giữ tập việc trên địa chỉ (tải lại, sao chép link không mất)', function () {
+  var g = moi('/viec-duoc-nhac', '?loai=dc&ds=PDC-1,PDC-2', function () { return Promise.resolve(HAI); });
+  var src = doc('02-trang-chu.js'), i = src.indexOf('function vgbApDiaChi(slug)'), j = src.indexOf('\nwindow.vgbApDiaChi', i);
+  dung('tìm thấy vgbApDiaChi', i > 0 && j > i);
+  var ghi = [];
+  g.history = { state: null, replaceState: function (s, t, d) { ghi.push(d); var q = d.indexOf('?'); g.location.pathname = q >= 0 ? d.slice(0, q) : d; g.location.search = q >= 0 ? d.slice(q) : ''; } };
+  g.vgbGocApp = function () { return '/bep'; };
+  vm.runInContext(src.slice(i, j), g);
+  /* luồng khởi động thật: reset(scrHome) đưa địa chỉ về /bep, rồi vgbMoTheoDiaChi áp đường màn */
+  g.vgbApDiaChi('');
+  g.vgbApDiaChi('viec-duoc-nhac');
+  dung('địa chỉ giữ tập: ' + g.location.pathname + g.location.search, g.location.pathname + g.location.search === '/viec-duoc-nhac?loai=dc&ds=PDC-1,PDC-2');
+  /* tải lại: trang đọc lại địa chỉ ra đúng tập */
+  var g2 = moi(g.location.pathname, g.location.search, function () { return Promise.resolve(HAI); });
+  dung('tải lại đọc đúng tập', g2.VDN.loai === 'dc' && g2.VDN.ds === 'PDC-1,PDC-2');
+  /* màn khác không bị thêm phần hỏi, phần hỏi sẵn có (?mo=) giữ nguyên */
+  g.location.pathname = '/hang-chuyen-ve-kho-toi'; g.location.search = '?mo=PDC-1'; ghi.length = 0;
+  g.vgbApDiaChi('hang-chuyen-ve-kho-toi');
+  dung('màn khác giữ nguyên', ghi.length === 0 && g.location.search === '?mo=PDC-1');
+});
+
+ca('Chấm công: việc trong tin không thuộc ca đang hiện thì báo câu, không im lặng', function () {
+  var g = moi('/cham-cong', '', function () { return Promise.resolve({}); });
+  var mo = [];
+  g.ccMoViec = function (m) { mo.push(m); };
+  g.ccMoSau = 'VC-7';
+  g.ccKq = { co_ho_so: 1, dong_y: { anh: 1, vi_tri: 1, thiet_bi: 1 }, nut: { viec: 'ra', chu: 'Ra ca' }, bay_gio: '2026-12-13 21:20',
+    ca: { ma: 'LC-1', ten_ca: 'Ca tối', gio: '14:00 - 22:30', ten_ngay: 'Hôm nay', vao: '13:58', diem: 'Điểm Mẫu' }, dk: [], chan: '', gan_day: [],
+    viec: { ds: [{ ma: 'VC-1', ten: 'A', han: '21:00', tt: 'Chưa làm', k: 'chua', chu: 'Chưa làm', mau: 'y' }], xong: 0, tong: 1, con_chan: 0 } };
+  g.ccVe();
+  dung('không mở, có câu báo', mo.length === 0 && g.ra.toast.length === 1 && g.ccMoSau === '');
 });
 
 Promise.all(cho).then(function () {

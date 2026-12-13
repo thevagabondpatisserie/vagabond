@@ -6934,8 +6934,10 @@ function vgbGocApp() {
    hai lan moi lui duoc mot man. */
 function vgbApDiaChi(slug) {
   var dia = slug ? '/' + slug : vgbGocApp();
+  /* v802 (Codex #755): màn Việc được nhắc giữ tập việc trên địa chỉ để tải lại, sao chép link vẫn đúng tập. */
+  var hoi = slug === 'viec-duoc-nhac' && typeof vdnHoi === 'function' ? vdnHoi() : '';
   try {
-    if (location.pathname !== dia) history.replaceState(history.state, '', dia);
+    if (hoi ? location.pathname + location.search !== dia + hoi : location.pathname !== dia) history.replaceState(history.state, '', dia + hoi);
   } catch (e) { }
 }
 window.vgbApDiaChi = vgbApDiaChi;
@@ -70201,6 +70203,10 @@ try {
   var vdnDau = vdnTuDiaChi(location.search, location.pathname);
   if (vdnDau) { VDN.loai = vdnDau.loai; VDN.ds = vdnDau.ds; }
 } catch (eVdn) { }
+/* Phần hỏi của địa chỉ màn (vgbApDiaChi ghi lại sau khi khung app đổi đường). */
+function vdnHoi() {
+  return VDN.loai && VDN.ds ? '?loai=' + encodeURIComponent(VDN.loai) + '&ds=' + encodeURIComponent(VDN.ds).replace(/%2C/g, ',') : '';
+}
 /* THUẦN: đếm theo một khoá của dòng (chu hoặc nhom), giữ thứ tự gặp đầu tiên. */
 function vdnDem(dong, khoa) {
   var ra = [], vt = {};
@@ -85554,7 +85560,12 @@ function ccVe() {
       '<button type="button" class="btn gh" data-ccbs="1" style="flex:1;min-height:48px">Bổ sung công</button></div>'
   });
   ccGanBam(k, ccBam);
-  if (ccMoSau) { var mmo = ccMoSau; ccMoSau = ''; ccMoViec(mmo); }
+  if (ccMoSau) {
+    var mmo = ccMoSau; ccMoSau = '';
+    /* Việc không thuộc ca đang hiện (ca đã đổi): nói rõ, không im lặng. */
+    if ((((ccKq || {}).viec || {}).ds || []).some(function (x) { return x.ma === mmo; })) ccMoViec(mmo);
+    else toast('Việc trong tin không thuộc ca đang hiện trên Chấm công. Hỏi quản lý ca nếu vẫn phải làm.', 5000);
+  }
 }
 
 /* THUẦN. v720 (Codex #658 HRQA04): câu báo sau khi bấm chấm. r.lap: máy chủ không ghi lượt này vì vừa có lượt

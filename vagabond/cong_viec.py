@@ -1425,6 +1425,19 @@ def soan_lai_nhac(nguon):
 	return _soan_nhac(ds, bg)[0]
 
 
+def ca_dang_lam(ngay, han_den, bay_gio):
+	"""THUẦN (v802, Codex #755): việc thuộc ca đang thao tác trên màn Chấm công: ca hôm nay, hoặc ca
+	qua đêm bắt đầu hôm qua mà hạn việc rơi vào hôm nay (việc mang ngày bắt đầu ca)."""
+	bg = _luc(bay_gio)
+	if not bg or not ngay:
+		return False
+	d = _ngay(ngay)
+	if str(d) == str(bg.date()):
+		return True
+	han = _luc(han_den)
+	return str(d) == str(bg.date() - datetime.timedelta(days=1)) and bool(han) and han.date() == bg.date()
+
+
 def tap_nhac(ma, bay_gio=None):
 	"""Màn Việc được nhắc, loại cv: việc trong tập mà người đang mở được xem, trạng thái hiện tại.
 	Được xem: đang là người phải làm theo lịch hiện tại, là người đã bấm Đã xong/Không làm được, hoặc
@@ -1450,8 +1463,7 @@ def tap_nhac(ma, bay_gio=None):
 		if not (cua_toi or minh_lam or v.name in trong_pv):
 			continue
 		x = _cho_man_ql(v, bg, tv)
-		hom_nay = str(_ngay(v.ngay)) == str(bg.date())
-		if cua_toi and v.trang_thai == CHUA and hom_nay:
+		if cua_toi and v.trang_thai == CHUA and ca_dang_lam(v.ngay, v.han_den, bg):
 			mo = "cham_cong"
 		elif v.name in trong_pv:
 			mo = "cv_ct"
