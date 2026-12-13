@@ -597,20 +597,37 @@ def soan_chua_nhan(kho, ds, link):
 F_CHUA_NHAN = ["name", "from_warehouse", "to_warehouse", MOC_GHI_SO]
 
 
-def _da_nhac_chua_nhan(ten_ds):
-	"""Phiếu đã có tin nhắc: tin mới (ô nguon) và tin kiểu cũ trước v802 (khoá chua-nhan:<phiếu>)."""
+def _chat_nhan():
+	"""Mã chat các nhóm đang nhận tin kho_chuyen_chua_nhan (kênh tắt hay đọc cài đặt hỏng: rỗng)."""
+	try:
+		if not kenh_zalo._bat():
+			return []
+		ra = [str(n.get("chat_id") or "").strip() for n in kenh_zalo.chon_nhom(kenh_zalo._cac_nhom(), "viec", "kho", "kho_chuyen_chua_nhan")]
+	except Exception:
+		return []
+	return sorted({c for c in ra if c})
+
+
+def _da_nhac_chua_nhan(ten_ds, chat):
+	"""Phiếu đã có tin nhắc TỚI NHÓM chat (Codex #755: mỗi nhóm nhận xét riêng, dòng của nhóm A ghi được
+	mà nhóm B lỗi thì lượt sau vẫn gửi bù cho B): tin mới (ô nguon) và tin kiểu cũ trước v802 (khoá
+	chua-nhan:<phiếu>). Truy vấn lọc ngay theo nhóm và theo đúng các phiếu đang xét (ca bench chỉ đọc
+	dòng tin của chính ca)."""
 	from vagabond import nhac_viec
 
-	if not ten_ds:
+	ten_ds = [t for t in (ten_ds or []) if t]
+	if not ten_ds or not chat:
 		return set()
 	moc = add_to_date(now_datetime(), hours=-(GIO_CHUA_NHAN_DEN + 24))
-	da = nhac_viec.da_nhac(frappe.get_all("Vagabond Tin Kenh", filters={"ma_tin": "kho_chuyen_chua_nhan",
-		"creation": [">", moc], "nguon": ["is", "set"]}, pluck="nguon", limit_page_length=0))
-	chat = [str(n.get("chat_id") or "").strip() for n in kenh_zalo.chon_nhom(kenh_zalo._cac_nhom(), "viec", "kho", "kho_chuyen_chua_nhan")]
-	cu = {kenh_zalo.khoa_tin("chua-nhan:%s" % t, c): t for t in ten_ds for c in chat if c}
-	if cu:
-		for r in frappe.get_all("Vagabond Tin Kenh", filters={"name": ["in", list(cu)]}, pluck="name", limit_page_length=0):
-			da.add(cu[r])
+	da = set()
+	for i in range(0, len(ten_ds), 50):
+		phan = ten_ds[i:i + 50]
+		nguon = frappe.get_all("Vagabond Tin Kenh", filters={"ma_tin": "kho_chuyen_chua_nhan", "chat_id": chat,
+			"creation": [">", moc]}, or_filters=[["nguon", "like", "%%%s%%" % t] for t in phan], pluck="nguon", limit_page_length=0)
+		da |= nhac_viec.da_nhac(nguon) & set(phan)
+	cu = {kenh_zalo.khoa_tin("chua-nhan:%s" % t, chat): t for t in ten_ds}
+	for r in frappe.get_all("Vagabond Tin Kenh", filters={"name": ["in", list(cu)]}, pluck="name", limit_page_length=0):
+		da.add(cu[r])
 	return da
 
 
@@ -662,18 +679,23 @@ def nhac_chuyen_chua_nhan(chi_ma=None, bay_gio=None):
 			loc["name"] = ["in", list(chi_ma) or [""]]
 		ds = frappe.get_all("Stock Entry", filters=loc, fields=F_CHUA_NHAN, order_by=MOC_GHI_SO + " asc", limit_page_length=0)
 		_kho_dong(ds)
-		da = _da_nhac_chua_nhan([d.name for d in ds])
-		lo_ds = nhom_chua_nhan(ds, da)
-		for kho, lo in lo_ds:
-			ma = [d.name for d in lo]
-			link = nhac_viec.link("dc", ma)
-			ten = kenh_zalo.bao("viec", "kho", "Hàng chuyển tới chưa được xác nhận nhận", [], link=link,
-				khoa=nhac_viec.khoa("dc", "xac_nhan", ma), ma_tin="kho_chuyen_chua_nhan", kiem="dc_chua_nhan",
-				nguon=nhac_viec.ghep_nguon(ma), noi_dung=soan_chua_nhan(kho, lo, link))
-			if not ten and not kenh_zalo.co_nhom_nhan("viec", "kho", "kho_chuyen_chua_nhan"):
+		chat_ds = _chat_nhan()
+		if not chat_ds:
+			if ds:
 				_bao_thieu_nhom_mot_lan()
+			return {"tin": 0}
+		n = 0
+		# Codex #755: mỗi nhóm nhận một lượt riêng (đã nhắc tính theo nhóm), tin chỉ ghi cho nhóm đó.
+		for chat in chat_ds:
+			for kho, lo in nhom_chua_nhan(ds, _da_nhac_chua_nhan([d.name for d in ds], chat)):
+				ma = [d.name for d in lo]
+				link = nhac_viec.link("dc", ma)
+				if kenh_zalo.bao("viec", "kho", "Hàng chuyển tới chưa được xác nhận nhận", [], link=link,
+						khoa=nhac_viec.khoa("dc", "xac_nhan", ma), ma_tin="kho_chuyen_chua_nhan", kiem="dc_chua_nhan",
+						nguon=nhac_viec.ghep_nguon(ma), noi_dung=soan_chua_nhan(kho, lo, link), chi_chat=chat):
+					n += 1
 		frappe.db.commit()
-		return {"tin": len(lo_ds)}
+		return {"tin": n}
 	except Exception:
 		_ghi_loi("chuyển chưa nhận")
 	finally:

@@ -297,7 +297,7 @@ def _lich():
 		if dt == "Stock Entry":
 			bo_loc.append(k.get("filters")); bo_loc_k.append(k)
 		return ga(dt) if dt == "Stock Entry" else []
-	with um.patch.object(tk, "_da_nhac_chua_nhan", lambda ten: set()):
+	with um.patch.object(tk, "_da_nhac_chua_nhan", lambda ten, chat: set()), um.patch.object(tk, "_chat_nhan", lambda: ["c-1"]):
 		goi = _chay(tk.nhac_chuyen_chua_nhan, get_all=ga_dc, db=db_k)
 	# v802: một tin Việc cần làm cho MỖI KHO NHẬN, khoá theo tập phiếu, nguon ghi đúng phiếu để chống nhắc lại.
 	la("chuyển chưa nhận: một tin mỗi kho nhận", [(g.ma_tin, g.loai, g.kiem, g.nguon) for g in goi],

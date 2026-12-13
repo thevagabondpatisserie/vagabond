@@ -1224,7 +1224,7 @@ def cat_dong(ds, toi_da=12, don_vi="đơn"):
 
 
 def bao(loai, chu_de, tieu_de, dong=None, link=None, khoa=None, nguoi=None, han=None, kiem=None, nguon=None,
-		ma_tin=None, noi_dung=None, anh=None, dau=None):
+		ma_tin=None, noi_dung=None, anh=None, dau=None, chi_chat=None):
 	"""Điểm gọi DUY NHẤT cho mọi nơi trong app. Không ném lỗi ra ngoài, TRỪ lỗi làm chết
 	cả giao dịch (deadlock, chờ khoá quá hạn): khi đó chứng từ phải dừng, không được báo
 	thành công trong khi cơ sở dữ liệu đã rollback (Codex #428 vòng 12).
@@ -1240,6 +1240,8 @@ def bao(loai, chu_de, tieu_de, dong=None, link=None, khoa=None, nguoi=None, han=
 	ảnh, chữ của tin thành chú thích ảnh. Zalo tự tải ảnh từ đường dẫn này.
 	dau: dấu nội dung (v654, tin Bánh có sẵn hôm nay) ghi kèm dòng hộp thư, để
 	nơi phát đọc lại từ sổ xem lần trước đã báo trạng thái nào.
+	chi_chat: mã chat (v802); có thì chỉ ghi cho nhóm đó, cho nơi phát tự xét "đã nhắc" theo từng
+	nhóm (tin_kho.nhac_chuyen_chua_nhan).
 
 	Codex #425: ghi tin vào sổ ("Chờ gửi") NGAY TRONG giao dịch của chứng từ,
 	rồi mới xếp hàng đợi sau commit. Chứng từ rollback thì tin cũng mất theo;
@@ -1249,7 +1251,7 @@ def bao(loai, chu_de, tieu_de, dong=None, link=None, khoa=None, nguoi=None, han=
 			return
 		tin = {"loai": loai, "chu_de": chu_de, "tieu_de": tieu_de, "dong": list(dong or []),
 			"link": link, "khoa": khoa, "nguoi": nguoi, "han": han, "kiem": kiem, "nguon": nguon,
-			"ma_tin": ma_tin, "noi_dung": noi_dung, "anh": anh, "dau": dau}
+			"ma_tin": ma_tin, "noi_dung": noi_dung, "anh": anh, "dau": dau, "chi_chat": chi_chat}
 		ten = _ghi_hop_thu(tin)
 		if ten:
 			frappe.db.after_commit.add(lambda: _xep(ten))
@@ -1308,7 +1310,10 @@ def _ghi_hop_thu(tin):
 			frappe.log_error("Tin %s mang số tiền, đã bỏ %s chỗ trước khi gửi." % (tin.get("ma_tin"), bo),
 				"kenh_zalo: tin don hang lot tien")
 	ra = []
+	chi = str(tin.get("chi_chat") or "").strip()
 	for n in chon_nhom(_cac_nhom(), tin.get("loai"), tin.get("chu_de"), tin.get("ma_tin")):
+		if chi and str(n.get("chat_id") or "").strip() != chi:
+			continue
 		ten = khoa_tin(tin.get("khoa") or frappe.generate_hash(length=12), n.get("chat_id"))
 		sp = "zl_" + frappe.generate_hash(length=8)
 		frappe.db.savepoint(sp)

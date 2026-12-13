@@ -56,7 +56,7 @@ def _bao_so(loai, chu_de, tieu_de, dong=None, **kw):
 	"""Thay kenh_zalo.bao trong ca: ghi dòng sổ thật qua _ghi_hop_thu (khoá chống trùng thật của doctype),
 	KHÔNG xếp hàng đợi gửi."""
 	tin = {"loai": loai, "chu_de": chu_de, "tieu_de": tieu_de, "dong": list(dong or [])}
-	for k in ("link", "khoa", "nguoi", "han", "kiem", "nguon", "ma_tin", "noi_dung", "anh", "dau"):
+	for k in ("link", "khoa", "nguoi", "han", "kiem", "nguon", "ma_tin", "noi_dung", "anh", "dau", "chi_chat"):
 		tin[k] = kw.get(k)
 	ten = kenh_zalo._ghi_hop_thu(tin)
 	for t in ten:
