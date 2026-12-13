@@ -91,3 +91,36 @@ def _cot():
 		gt, loi = zk._gia_tri_sau_mua({"hoa_don": "HD-T"}, _hs())
 	la("bỏ", (gt, loi), (None, zk.LY_DO_NGUOI_NHAN))
 	dung("xin cột cờ", any(d == "Sales Invoice" and "vgb_so_nguoi_nhan" in c for d, c in xin))
+
+
+@ca("v803 nhịp đồng bộ Pancake thật (_upsert_hoa_don nạp từ nguồn): đơn tặng một số bật cờ trên hoá đơn; đơn có số người nhận riêng thì tắt")
+def _dong_bo():
+	import sys
+	from types import SimpleNamespace as NS
+
+	from vagabond.khung.kiem_thu.thu_su_co_290 import D as D2, nap
+
+	def chay(don):
+		d = D2(name="SI", docstatus=0, customer="KH", vgb_xhd_ten="Tên đã nhập", vgb_xhd_mst="MST", vgb_xhd_email="a@b.invalid", flags=D2())
+		d.save = lambda: None
+		d.set = lambda k, v: d.__setitem__(k, v)
+		d.append = lambda *a: None
+
+		def doc(dt_, loc, *a, **kw):
+			return None if loc.get("docstatus") == 2 else D2(name="SI", docstatus=0)
+		f = NS(db=NS(get_value=doc, exists=lambda *a: True), get_doc=lambda *a: d)
+		g = dict(frappe=f, flt=lambda x: float(x or 0), cint=lambda x: int(x or 0),
+			_dong_hang=lambda *a: ([{"item_code": "BANH", "qty": 1, "rate": 100}], []), _lech_pancake=lambda *a: 0,
+			giu_khach_cua_don=lambda *a: True, _giam_tu_diem=lambda *a: 0, _giam_rieng=lambda *a: 0,
+			_doan_thanh_toan=lambda *a: ("Tiền mặt", ""), _dien_dong_thanh_toan=lambda *a: None, nghi_cong_no=lambda *a: 0,
+			_pt_don_web=lambda *a: ("", ""), XHD_MAC_DINH="Khách lẻ",
+			TRUONG_XHD=("vgb_xhd_ten", "vgb_xhd_mst", "vgb_xhd_dia_chi", "vgb_xhd_email"))
+		for h in ("nguoi_mua_con_trong", "gop_nguoi_mua_dong_bo", "giu_ten_dong"):
+			nap("ban_hang.py", h, g)
+		with um.patch.dict(sys.modules, {"vagabond.khach_hang": NS(la_khach_gop=lambda x: False)}):
+			nap("ban_hang.py", "_upsert_hoa_don", g)(dict({"id": "PK", "display_id": "90001"}, **don), "2026-12-12", "CT", "KH")
+		return d.get("vgb_so_nguoi_nhan")
+
+	tang = {"bill_full_name": "Hoàng Minh", "bill_phone_number": SO_A, "shipping_address": {"full_name": "Lan", "phone_number": SO_A}}
+	la("đơn tặng một số", chay(tang), 1)
+	la("số người nhận riêng", chay(dict(tang, shipping_address={"full_name": "Lan", "phone_number": SO_B})), 0)
