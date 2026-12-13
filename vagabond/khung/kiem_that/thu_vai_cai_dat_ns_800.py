@@ -5,8 +5,9 @@ khi migrate (vai_cua_hang.dung trong after_migrate), và một tài khoản th�
 hàng có qua được các cửa Cài đặt nhân sự khi frappe.get_roles đọc vai thật (Has Role), trong khi Báo cáo
 nhân sự vẫn chặn.
 
-Dữ liệu giả: tài khoản thử email example.com do ca tạo, xoá bằng điểm lưu của nen.py. Ca chỉ GỌI các hàm
-đọc (xem cài đặt), không lưu cài đặt; phép kiểm cuối chứng minh khối cài đặt chấm công trên site giữ nguyên.
+Dữ liệu giả: tài khoản thử email example.com do ca tạo, xoá bằng điểm lưu của nen.py. Ca chỉ gọi các cửa
+kiểm quyền (không đọc người, nhân viên hay cài đặt thật, Codex #750); phép kiểm cuối chứng minh khối cài đặt
+chấm công trên site giữ nguyên.
 """
 
 import uuid
@@ -48,15 +49,17 @@ def _vai_that():
 	co = _tk([cc.VAI_CAI_DAT_NS, "Sales User"])
 	khong = _tk(["Sales User"])
 	goc = frappe.session.user
-	cua = (("cham_cong.cai_dat_xem", cc.cai_dat_xem), ("cham_cong.ds_nguoi", cc.ds_nguoi),
-		("onboard.cai_dat_xem", onboard.cai_dat_xem), ("bo_phan_ns.ds", bo_phan_ns.ds),
-		("cong_viec.cai_dat_xem", cong_viec.cai_dat_xem), ("bao_cao_ns.cai_dat_tong_quan", bao_cao_ns.cai_dat_tong_quan))
+	# Codex #750 (loại 15): chỉ gọi các cửa kiểm quyền, KHÔNG gọi hàm đọc danh sách người, nhân viên,
+	# cài đặt thật. Tầng khung (kiem_thu/thu_vai_cai_dat_ns_800) đã chạy thật từng hàm whitelist qua đúng cửa.
+	cua = (("cham_cong.la_cai_dat_ns", lambda: cc.la_cai_dat_ns() or frappe.throw("chặn", frappe.PermissionError)),
+		("onboard._kiem_cai_dat", onboard._kiem_cai_dat), ("bo_phan_ns._quyen", bo_phan_ns._quyen),
+		("cong_viec._kiem_sua", cong_viec._kiem_sua))
 	try:
 		frappe.set_user(co)
 		dung("get_roles đọc vai thật", cc.VAI_CAI_DAT_NS in frappe.get_roles())
 		for ten, ham in cua:
 			la(ten + ": có vai", _qua(ham), "qua")
-		la("Báo cáo nhân sự: có vai vẫn chặn", _qua(lambda: bao_cao_ns.bao_cao_tong_quan()), "chan")
+		la("Báo cáo nhân sự: có vai vẫn chặn", _qua(bao_cao_ns._kiem_kt_gd), "chan")
 		frappe.set_user(khong)
 		for ten, ham in cua:
 			la(ten + ": không có vai", _qua(ham), "chan")
