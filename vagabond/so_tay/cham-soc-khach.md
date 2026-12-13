@@ -276,6 +276,25 @@ Hệ thống gửi tin Zalo theo mẫu Zalo đã duyệt. Mỗi kịch bản m�
 - Zalo chỉ cấp hạn mức tin ưu đãi bằng 1/6 số tin chăm sóc đã gửi hai tháng trước, nên phải bật tin cảm ơn trước.
 - Bật kịch bản nào, ưu đãi bao nhiêu: việc này do giám đốc quyết.
 
+## Tin cảm ơn báo điểm chỉ gửi người đặt
+Từ khoá: tin cảm ơn, báo điểm, giá trị hoá đơn, số tiền đơn, đơn tặng, người được tặng, người nhận quà, lộ giá, số người nhận, tin Zalo sau đơn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales lên đơn giao trên Pancake hay thẻ Tạo đơn | Đơn Pancake, thẻ Tạo đơn trong Chat tư vấn khách | Không có, máy tự xét |
+
+Tin Zalo Cảm ơn khi khách nhận đơn, báo điểm có mã đơn, giá trị đơn và điểm. Tin chỉ gửi NGƯỜI ĐẶT. Đơn có người đặt và người nhận cùng một số điện thoại mà khác tên thì máy hiểu khách chỉ cho số người được tặng, và KHÔNG gửi tin, để người nhận quà không thấy số tiền.
+
+**Các bước**
+1. Khách tặng bánh mà chỉ cho số người nhận: ô người đặt ghi tên khách đặt (tên Facebook, Zalo của khách), ô người nhận ghi tên người được tặng. Số điện thoại để như khách cho.
+2. Khách cho cả số của mình: ghi số khách ở người đặt, số người nhận ở người nhận. Tin cảm ơn tới số người đặt.
+3. Muốn biết vì sao một đơn không có tin: màn Tin Zalo tự động, bấm [[Tin đã gửi]], chip [[Bỏ qua]], đọc dòng lý do.
+
+**Lưu ý**
+- Ghi cùng một tên ở cả người đặt và người nhận thì máy coi là một người và vẫn gửi tin. Đơn tặng phải ghi đúng tên người nhận.
+- Xưng hô (anh, chị, Ms.) và dấu không tính: "Ms.Quỳnh" và "chị Quynh" là một người.
+- Bill tại quầy vẫn gửi như cũ: khách tại quầy là người mua.
+
 ## Xem và sửa mức giảm của tin Zalo ưu đãi
 Từ khoá: mức giảm tin Zalo, giảm bao nhiêu, sửa mức giảm, ưu đãi trong tin, tối đa, trần giảm, chương trình phát voucher, nhắc dịp giảm bao nhiêu, sinh nhật giảm bao nhiêu
 
