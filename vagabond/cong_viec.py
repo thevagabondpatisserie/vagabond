@@ -1194,8 +1194,8 @@ def dua_vao_danh_gia(thang=None, bo_phan=None):
 # ---------- cấu hình
 
 def _kiem_sua():
-	if not _cc().la_ke_toan_gd():
-		frappe.throw("Cài đặt công việc chỉ mở cho Kế toán và giám đốc.", frappe.PermissionError)
+	if not _cc().la_cai_dat_ns():
+		frappe.throw("Cài đặt công việc chỉ mở cho Kế toán, giám đốc và người có vai Cài đặt nhân sự.", frappe.PermissionError)
 
 
 @frappe.whitelist()

@@ -1002,8 +1002,9 @@ def xoa_theo_ung_vien(ung_vien):
 # ------------------------------------------------------------- Cài đặt nhân sự
 
 def _kiem_cai_dat():
-	if not la_nguoi_duyet(_vai()):
-		frappe.throw("Cài đặt nhân sự chỉ mở cho Kế toán và giám đốc.", frappe.PermissionError)
+	from vagabond import cham_cong as cc
+	if not cc.la_cai_dat_ns(_vai()):
+		frappe.throw("Cài đặt nhân sự chỉ mở cho Kế toán, giám đốc và người có vai Cài đặt nhân sự.", frappe.PermissionError)
 
 
 @frappe.whitelist()

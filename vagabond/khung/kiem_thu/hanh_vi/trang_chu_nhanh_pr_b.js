@@ -92,8 +92,8 @@ function appMoi() {
     'ctXemDuoc = function () { return true; }; myPayStates = function () { return ["Chờ duyệt"]; }; myPayRoleLabel = function () { return "Giám đốc"; };',
     'WODONE = ["Completed"]; nenCoQuyen = function (k) { return k !== "bao_cao"; };',
   ].join('\n'), g);
-  /* Mọi hàm coQuyen* trang chủ gọi mà phần 01/02 không có: coi như có quyền. */
-  (TRANG.match(/coQuyen\w+/g) || []).forEach(t => { if (typeof g[t] !== 'function') vm.runInContext(t + ' = function () { return true; };', g); });
+  /* Mọi hàm coQuyen* (và coMoCaiDatNs, v800) trang chủ gọi mà phần 01/02 không có: coi như có quyền. */
+  (TRANG.match(/coQuyen\w+|coMoCaiDatNs/g) || []).forEach(t => { if (typeof g[t] !== 'function') vm.runInContext(t + ' = function () { return true; };', g); });
   const than = () => tl.getElementById('vgbBody');
   return {
     g, tl, may, than,

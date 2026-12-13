@@ -16,6 +16,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Tin VIỆC CẦN LÀM trên Zalo và màn Việc được nhắc
 - Xác nhận hàng chuyển về kho tôi
 
+## v800
+- Mở Cài đặt nhân sự cho quản lý không phải Kế toán
+- Cài đặt nhân sự: một ô, tìm nhanh theo nhóm
+
 ## v799
 - Logo ngân hàng, thẻ, ví khi khách thanh toán
 
