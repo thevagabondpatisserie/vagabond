@@ -946,6 +946,9 @@ DT_KY = "Vagabond Ky Cong"
 DT_CD = "Vagabond Cai Dat Nhan Su"
 VAI_DUYET = {"Accounts Manager", "AP Kiểm soát (FIN)", "Giám đốc", "AP Giám đốc", "System Manager"}
 VAI_PNS = "VGB - Phòng Nhân sự"
+# v799 (anh Việt 13/12/2026): vai riêng mở Cài đặt nhân sự cho người không phải Kế toán, giám đốc
+# (vd. quản lý cửa hàng). Chỉ mở các màn cài đặt, không mở duyệt hồ sơ, khoá kỳ, biến động, báo cáo.
+VAI_CAI_DAT_NS = "VGB - Cài đặt nhân sự"
 
 
 def _vai(u=None):
@@ -954,6 +957,12 @@ def _vai(u=None):
 
 def la_ke_toan_gd(vai=None):
 	return bool(set(vai if vai is not None else _vai()) & VAI_DUYET)
+
+
+def la_cai_dat_ns(vai=None):
+	"""MỘT nguồn cho mọi màn Cài đặt nhân sự: Kế toán, giám đốc, hoặc vai VGB - Cài đặt nhân sự."""
+	v = set(vai if vai is not None else _vai())
+	return bool(v & VAI_DUYET) or VAI_CAI_DAT_NS in v
 
 
 def _bay_gio():
@@ -1089,8 +1098,8 @@ def _ip():
 
 @frappe.whitelist()
 def cai_dat_xem():
-	if not la_ke_toan_gd():
-		frappe.throw("Cài đặt chấm công chỉ mở cho Kế toán và giám đốc.", frappe.PermissionError)
+	if not la_cai_dat_ns():
+		frappe.throw("Cài đặt chấm công chỉ mở cho Kế toán, giám đốc và người có vai Cài đặt nhân sự.", frappe.PermissionError)
 	cd = _cd()
 	ra = json.loads(json.dumps(cd))
 	# v706: anh Việt muốn thấy mạng đã lấy (Kế toán, giám đốc mới mở được màn này).
@@ -1107,8 +1116,8 @@ def cai_dat_xem():
 def cai_dat_luu(du_lieu=None, ban=None, lay_ip_cho=None):
 	"""Lưu một nhóm cài đặt. ban: số phiên bản lúc mở; khác bản đang lưu thì báo mở lại.
 	lay_ip_cho: mã điểm làm cần ghi địa chỉ mạng hiện tại của người bấm (đang ở tiệm)."""
-	if not la_ke_toan_gd():
-		frappe.throw("Cài đặt chấm công chỉ mở cho Kế toán và giám đốc.", frappe.PermissionError)
+	if not la_cai_dat_ns():
+		frappe.throw("Cài đặt chấm công chỉ mở cho Kế toán, giám đốc và người có vai Cài đặt nhân sự.", frappe.PermissionError)
 	if isinstance(du_lieu, str):
 		du_lieu = json.loads(du_lieu or "{}")
 	# Khoá theo tên (tabSingles không có dòng riêng để khoá): hai người lưu cùng lúc thì người
@@ -1565,8 +1574,8 @@ def dong_nghiep(lich_ca=None):
 @frappe.whitelist()
 def ds_nguoi():
 	"""Tài khoản đang dùng cho ô chọn người phụ trách (Cài đặt chấm công)."""
-	if not la_ke_toan_gd():
-		frappe.throw("Chỉ Kế toán và giám đốc.", frappe.PermissionError)
+	if not la_cai_dat_ns():
+		frappe.throw("Chỉ Kế toán, giám đốc và người có vai Cài đặt nhân sự.", frappe.PermissionError)
 	return [{"ma": u.name, "ten": u.full_name or u.name} for u in frappe.get_all("User", filters={"enabled": 1, "user_type": "System User",
 		"name": ["not in", ["Administrator", "Guest"]]}, fields=["name", "full_name"], order_by="full_name asc", limit_page_length=0)]
 

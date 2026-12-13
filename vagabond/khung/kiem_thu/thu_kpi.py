@@ -321,7 +321,7 @@ def _nut():
 	# v699: thêm quyền Cài đặt nhân sự (Kế toán, giám đốc).
 	# v702: thêm người xem ô Nhân viên (Kế toán, giám đốc, Phòng Nhân sự).
 	# v703: thêm người phụ trách chấm công (ccQl: Duyệt, Xếp lịch, Bảng chấm công).
-	dung("khối Nhân sự dựng có điều kiện", "if (coQuyenHRM() || coQuyenTuyenDung() || coQuyenCaiDatNs() || nvXem) coNs = 1;" in js
+	dung("khối Nhân sự dựng có điều kiện", "if (coQuyenHRM() || coQuyenTuyenDung() || coMoCaiDatNs() || nvXem) coNs = 1;" in js
 		and "var coNs = ccQl;" in js and "if (coNs) {" in js)
 	# v706: thêm người được gán nút Nhân viên ở Quyền nhân sự; một hàm coQuyenXemNv cho ô và màn.
 	dung("ô Nhân viên chỉ dựng cho Kế toán, giám đốc, Phòng Nhân sự và người được gán",

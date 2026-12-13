@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v800
+- Mở Cài đặt nhân sự cho quản lý không phải Kế toán
+- Cài đặt nhân sự: một ô, tìm nhanh theo nhóm
+
 ## v799
 - Logo ngân hàng, thẻ, ví khi khách thanh toán
 

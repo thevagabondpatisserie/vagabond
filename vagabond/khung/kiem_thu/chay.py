@@ -507,6 +507,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_doi_soat_tai_tay_795,
 	# v798 hồ sơ giám đốc không bắt buộc bằng THPT, sơ yếu lý lịch (anh Việt 12/12/2026).
 	thu_ho_so_giam_doc_798,
+	# v800 vai riêng VGB - Cài đặt nhân sự (anh Việt 13/12/2026).
+	thu_vai_cai_dat_ns_800,
 )
 
 

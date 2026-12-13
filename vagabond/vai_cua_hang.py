@@ -103,6 +103,9 @@ BANG_VAI = (
 	# v699 (nhân sự đợt 1a, #632): tài khoản Phòng Nhân sự (đơn vị dịch vụ nhân sự bên
 	# ngoài) duyệt onboard. Tên khớp onboard.VAI_PNS (ca thu_onboard_699 chốt).
 	{"vai": "VGB - Phòng Nhân sự", "ho_so": "", "them_san": ()},
+	# v799 (anh Việt 13/12/2026): mở Cài đặt nhân sự cho người không phải Kế toán, giám đốc.
+	# Tên khớp cham_cong.VAI_CAI_DAT_NS (ca thu_vai_cai_dat_ns_799 chốt).
+	{"vai": "VGB - Cài đặt nhân sự", "ho_so": "", "them_san": ()},
 )
 
 

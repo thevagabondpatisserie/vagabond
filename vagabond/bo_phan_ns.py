@@ -85,8 +85,8 @@ def gom_nguoi(nhan_vien, tai_khoan):
 
 def _quyen():
 	from vagabond import cham_cong as cc
-	if not cc.la_ke_toan_gd():
-		frappe.throw("Bộ phận chỉ Kế toán và giám đốc sửa được.", frappe.PermissionError)
+	if not cc.la_cai_dat_ns():
+		frappe.throw("Bộ phận chỉ Kế toán, giám đốc và người có vai Cài đặt nhân sự sửa được.", frappe.PermissionError)
 
 
 def _co_o_user():

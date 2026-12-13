@@ -760,7 +760,7 @@ Từ khoá: cài đặt nhân sự, tìm cài đặt, nhóm cài đặt, cài đ
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Kế toán, giám đốc | Nhân sự, Cài đặt nhân sự (/cai-dat-nhan-su) | Ô tìm, chip Nhảy tới nhóm |
+| Kế toán, giám đốc, người có vai VGB - Cài đặt nhân sự | Nhân sự, Cài đặt nhân sự (/cai-dat-nhan-su) | Ô tìm, chip Nhảy tới nhóm |
 
 **Các bước**
 1. Mở Nhân sự, bấm ô Cài đặt nhân sự. Bốn ô cũ (Cài đặt nhân sự, Cài đặt chấm công, Quyền nhân sự, Bảng chỉ tiêu và bậc hoa hồng) nay nằm chung ở đây, chia 10 nhóm.
@@ -772,6 +772,23 @@ Từ khoá: cài đặt nhân sự, tìm cài đặt, nhóm cài đặt, cài đ
 - Chip cạnh tên nhóm: xanh là đã khai (kể cả đang dùng mặc định), đỏ là còn thiếu, xám là chưa khai.
 - Hàng Tình trạng đếm số nhóm Đã khai, Còn thiếu, Chưa khai.
 - Đường dẫn cũ của từng màn vẫn mở được.
+
+## Mở Cài đặt nhân sự cho quản lý không phải Kế toán
+Từ khoá: không thấy cài đặt nhân sự, mở cài đặt nhân sự, vai cài đặt nhân sự, quản lý cửa hàng cài đặt nhân sự, VGB - Cài đặt nhân sự
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản trị hệ thống, giám đốc | Desk, User của người cần mở, phần Roles | Tích VGB - Cài đặt nhân sự, Save |
+
+**Các bước**
+1. Mở Desk, vào danh sách User, mở tài khoản của người cần mở (ví dụ quản lý cửa hàng).
+2. Ở phần Roles, tích VGB - Cài đặt nhân sự, bấm Save.
+3. Người đó đăng xuất rồi đăng nhập lại app (hoặc tải lại trang). Mục Nhân sự hiện ô Cài đặt nhân sự.
+
+**Lưu ý**
+- Vai này mở mọi nhóm trong ô Cài đặt nhân sự: email Phòng Nhân sự, hồ sơ, thử việc, điểm làm, ca, chấm công, yêu cầu và nghỉ, bộ phận, Quyền nhân sự, công việc. Người có vai này giao được Quyền nhân sự và người phụ trách bộ phận cho người khác, nên chỉ gán cho người được tin giao việc đó.
+- Nhóm Hoa hồng và thưởng chỉ hiện khi tài khoản có quyền KPI. Dòng Mẫu lịch chỉ hiện khi tài khoản có quyền Xếp lịch (gán ở Quyền nhân sự hoặc là người phụ trách).
+- Vai này KHÔNG mở các việc của Kế toán: duyệt hồ sơ nhân sự, khoá kỳ công, duyệt Biến động nhân sự, Báo cáo nhân sự, Mời nhân viên.
 
 ## Báo cáo nhân sự tổng quan
 Từ khoá: báo cáo nhân sự, quân số, người mới, nghỉ việc, giờ công, đi muộn, ngày phép đã dùng, thử việc sắp hết hạn

@@ -31,7 +31,7 @@ function qnsTom(v, chuc, tenBp) {
 
 async function scrQuyenNs() {
   var td = 'Quyền nhân sự';
-  if (!coQuyenCaiDatNs()) { frame(td, '<div class="emp"><div class="e1">🔒</div><div>Quyền nhân sự chỉ mở cho Kế toán và giám đốc.</div></div>'); return; }
+  if (!coMoCaiDatNs()) { frame(td, '<div class="emp"><div class="e1">🔒</div><div>Quyền nhân sự chỉ mở cho Kế toán, giám đốc và người có vai Cài đặt nhân sự.</div></div>'); return; }
   frame(td, ccCho('Đang đọc quyền...'));
   try {
     qnsKq = await api('vagabond.cham_cong.cai_dat_xem', {});
