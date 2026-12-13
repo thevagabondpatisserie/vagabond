@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v798
+- Hồ sơ giám đốc tự duyệt
+
 ## v797
 - Đối soát Grab for Business, Xanh SM, Be, thẻ Shinhan tải tay hằng tháng
 

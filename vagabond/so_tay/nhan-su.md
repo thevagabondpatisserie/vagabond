@@ -962,3 +962,4 @@ Từ khoá: giám đốc tự duyệt, hồ sơ giám đốc, hồ sơ chủ, t�
 **Lưu ý**
 - Chỉ áp cho hồ sơ của chính tài khoản có vai giám đốc hoặc quản trị. Hồ sơ người khác vẫn chờ Kế toán, giám đốc duyệt.
 - Máy kiểm hồ sơ vẫn chạy: còn dòng đỏ thì chưa gửi được.
+- Hồ sơ của tài khoản có vai Giám đốc không bắt buộc bằng tốt nghiệp THPT và sơ yếu lý lịch (có thì vẫn tải lên được). Nhân viên khác vẫn theo Cài đặt nhân sự.

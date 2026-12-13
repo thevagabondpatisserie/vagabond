@@ -87,6 +87,21 @@ MUC_THEO_KHOA = {m[0]: m for m in MUC}
 KHOA_BB = ("ngay_sinh",)
 CHE_DO = ("bb", "khong", "an")
 TEN_CHE_DO = {"bb": "Bắt buộc", "khong": "Không bắt buộc", "an": "Ẩn"}
+# Anh Việt 12/12/2026: hồ sơ của giám đốc không bắt buộc bằng THPT và sơ yếu lý lịch. Chỉ hạ
+# Bắt buộc xuống Không bắt buộc; mục đang Ẩn vẫn ẩn; nhân viên khác giữ cài đặt chung.
+MIEN_GIAM_DOC = ("bang_thpt", "syll")
+VAI_CHU_GIAM_DOC = {"Giám đốc", "AP Giám đốc"}
+
+
+def che_do_cua(che_do, la_giam_doc):
+	"""THUẦN: chế độ mục áp cho MỘT hồ sơ. Hồ sơ của giám đốc thì mục trong MIEN_GIAM_DOC đang
+	Bắt buộc thành Không bắt buộc; còn lại giữ nguyên cài đặt chung."""
+	ra = dict(che_do or {})
+	if la_giam_doc:
+		for k in MIEN_GIAM_DOC:
+			if ra.get(k, MUC_THEO_KHOA[k][3]) == "bb":
+				ra[k] = "khong"
+	return ra
 
 TRINH_DO = ("Dưới THPT", "THPT", "Trung cấp", "Cao đẳng", "Đại học", "Sau đại học")
 GIOI_TINH = ("Nam", "Nữ", "Khác")
@@ -878,6 +893,17 @@ def _ghi_nk(doc, viec, ghi_chu=""):
 	doc.nhat_ky = json.dumps(nk[-60:], ensure_ascii=False)
 
 
+def _chu_la_giam_doc(doc):
+	"""Người đứng tên hồ sơ (tài khoản của chủ hồ sơ) có vai giám đốc."""
+	u = getattr(doc, "nguoi_dung", None)
+	return bool(u) and bool(set(frappe.get_roles(u)) & VAI_CHU_GIAM_DOC)
+
+
+def muc_cua(doc, cd=None):
+	"""MỘT nơi lấy chế độ mục cho một hồ sơ (cài đặt chung, miễn giấy tờ cho hồ sơ giám đốc)."""
+	return che_do_cua((cd or _cd())["muc"], _chu_la_giam_doc(doc))
+
+
 def _la_chu(doc):
 	return bool(doc.nguoi_dung) and doc.nguoi_dung == frappe.session.user
 
@@ -898,7 +924,7 @@ def _xung_dot(doc, ban_luu):
 
 
 def _thieu_cua(doc):
-	return con_thieu(_hs(doc), _cd()["muc"], _da_dong_y(doc))
+	return con_thieu(_hs(doc), muc_cua(doc), _da_dong_y(doc))
 
 
 def _bo_sung(doc):
@@ -912,7 +938,7 @@ def _phan_mo(doc, phan, cd=None):
 	if not doc.flags.get("vgb_bo_sung"):
 		return False
 	cd = cd or _cd()
-	return any(p["k"] == phan and p["thieu"] for p in tinh_phan(_hs(doc), cd["muc"]))
+	return any(p["k"] == phan and p["thieu"] for p in tinh_phan(_hs(doc), muc_cua(doc, cd)))
 
 
 def _da_dong_y(doc):
@@ -934,9 +960,10 @@ def _cho_man(doc):
 	hs = _hs(doc)
 	tra = _j(doc.get("phan_tra_lai"), [])
 	tt = doc.trang_thai or CHUA_GUI
-	phan = tinh_phan(hs, cd["muc"])
+	muc = muc_cua(doc, cd)
+	phan = tinh_phan(hs, muc)
 	da0 = _da_dong_y(doc)
-	bo_sung = co_bo_sung(tt, la_chu, con_thieu(hs, cd["muc"], da0))
+	bo_sung = co_bo_sung(tt, la_chu, con_thieu(hs, muc, da0))
 	for p in phan:
 		p["sua"] = 1 if la_chu and (phan_sua_duoc(tt, p["k"], tra) or (bo_sung and p["thieu"])) else 0
 		p["bi_tra"] = 1 if tt == TRA_LAI and p["k"] in tra else 0
@@ -952,10 +979,10 @@ def _cho_man(doc):
 		"la_chu": 1 if la_chu else 0, "duyet_duoc": 1 if duyet_duoc else 0, "quyen": quyen,
 		"ho_ten": doc.ho_ten or "", "email": doc.email or "", "sdt": doc.sdt or "", "ten_bo_phan": doc.ten_bo_phan or "",
 		"ngay_bat_dau": str(doc.ngay_bat_dau or "")[:10], "het_thu_viec": str(doc.het_thu_viec or "")[:10],
-		"nhan_vien": doc.nhan_vien or "", "phan": phan, "xong": xong, "tong": tong, "che_do": cd["muc"],
+		"nhan_vien": doc.nhan_vien or "", "phan": phan, "xong": xong, "tong": tong, "che_do": muc,
 		"ho_so": hs, "da_dong_y": 1 if da else 0, "bo_sung": 1 if bo_sung else 0, "dong_y_luc": str(doc.dong_y_luc or "")[:16],
 		"loi_dong_y": LOI_DONG_Y.format(ngay=cd["giu_giay_to_ngay"]), "phien_ban_dong_y": PHIEN_BAN_DONG_Y,
-		"thieu": con_thieu(hs, cd["muc"], da), "phan_tra_lai": tra, "ly_do_tra_lai": doc.ly_do_tra_lai or "",
+		"thieu": con_thieu(hs, muc, da), "phan_tra_lai": tra, "ly_do_tra_lai": doc.ly_do_tra_lai or "",
 		"email_tt": _email_tt(doc), "da_xoa_giay_to": int(doc.da_xoa_giay_to or 0), "nguon": doc.get("nguon") or "",
 		"nen": {"canh_dai": cd["nen_canh_dai"], "kb": cd["nen_kb"]},
 		"chon": {"trinh_do": TRINH_DO, "gioi_tinh": GIOI_TINH, "hon_nhan": HON_NHAN},
@@ -1222,7 +1249,7 @@ def gui(ma=None, ban_luu=None):
 	doc, ra = _mo_de_sua(ma, ban_luu, "gui")
 	if ra:
 		return ra
-	thieu = con_thieu(_hs(doc), _cd()["muc"], _da_dong_y(doc))
+	thieu = con_thieu(_hs(doc), muc_cua(doc), _da_dong_y(doc))
 	if thieu:
 		frappe.throw("Còn thiếu: %s." % "; ".join(thieu[:6]))
 	chan = tk.chan_gui(_tu_kiem(doc))
@@ -1484,13 +1511,13 @@ def gui_lai_thu_moi(ma=None):
 
 def tom_tat_onboard(onboard):
 	"""Trạng thái hồ sơ cho phiếu onboard (quản lý thấy, không có giấy tờ)."""
-	r = frappe.db.get_value(DT, {"onboard": onboard}, ["name", "trang_thai", "email_moi", "tep", "bang_cap", "chung_chi",
+	r = frappe.db.get_value(DT, {"onboard": onboard}, ["name", "trang_thai", "email_moi", "nguoi_dung", "tep", "bang_cap", "chung_chi",
 		"trinh_do", "khong_co_bang_thpt", "ly_do_khong_bang", "dong_y_luc"] + [o for p in O_PHAN.values() for o, _t in p
 		if o not in ("bang_cap", "chung_chi", "trinh_do", "khong_co_bang_thpt", "ly_do_khong_bang")], as_dict=True)
 	if not r:
 		return None
 	doc = frappe._dict(r)
-	xong, tong = so_phan_xong(tinh_phan(_hs(doc), _cd()["muc"]))
+	xong, tong = so_phan_xong(tinh_phan(_hs(doc), muc_cua(doc)))
 	return {"ma": r.name, "tt": r.trang_thai, "nhan": list(nhan_ho_so(r.trang_thai)), "xong": xong, "tong": tong,
 		"email_tt": _email_tt(doc)}
 
