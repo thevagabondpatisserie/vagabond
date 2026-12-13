@@ -16,6 +16,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Mở Cài đặt nhân sự cho quản lý không phải Kế toán
 - Cài đặt nhân sự: một ô, tìm nhanh theo nhóm
 
+## v799
+- Logo ngân hàng, thẻ, ví khi khách thanh toán
+
 ## v798
 - Hồ sơ giám đốc tự duyệt
 
@@ -34,7 +37,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Đơn sỉ web: ngày làm của Bếp
 
 ## v794
-- Logo app ngân hàng khi khách chuyển khoản
+- Logo ngân hàng, thẻ, ví khi khách thanh toán
 
 ## v793
 - Nhân viên: danh sách, thử việc sắp hết

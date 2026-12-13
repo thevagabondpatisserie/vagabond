@@ -1707,6 +1707,28 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth)<=390,'390 px tràn');
     assert.deepEqual(loi,[]); await c.close();
   });
+  await test('L799 thanh toán thẻ: có logo Visa, Mastercard, JCB, Apple Pay, Google Pay, Samsung Pay tải được (OnePay đã bật); không hiện Amex, UnionPay; 390 px không tràn', async()=>{
+    const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh'});
+    await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+    /* Bật cổng OnePay trên cấu hình fixture (máy chủ thật trả onepay=1 khi cổng bật). */
+    await c.route('**/api/method/vagabond.*.cau_hinh_web*',async r=>{const g=await r.fetch();const j=await g.json();j.message=Object.assign({},j.message,{onepay:1});r.fulfill({response:g,json:j});});
+    const p=await c.newPage(); const loi=[]; p.on('pageerror',e=>loi.push(String(e)));
+    await p.goto(url+'/web_moi/banh#/banh/candle'); await p.locator('#sheet.open').waitFor({state:'visible'});
+    await p.locator('#s-sizes button').first().click(); await p.locator('#s-cta').click();
+    await p.locator('#bar .go').click(); await p.locator('#checkout.open').waitFor();
+    const the=p.locator('#payList [data-pt=card]'); await the.waitFor({state:'attached'});
+    await the.scrollIntoViewIfNeeded();
+    await p.waitForFunction(()=>[...document.querySelectorAll('#payList [data-pt=card] .pt-logo img')].every(i=>i.complete));
+    const anh=await the.locator('.pt-logo img').evaluateAll(a=>a.map(i=>({ten:i.getAttribute('alt'),rong:i.naturalWidth,phai:i.getBoundingClientRect().right})));
+    assert.deepEqual(anh.map(x=>x.ten),['Visa','Mastercard','JCB','Apple Pay','Google Pay','Samsung Pay']);
+    assert.ok(anh.every(x=>x.rong>0),'logo vỡ: '+JSON.stringify(anh));
+    assert.ok(anh.every(x=>x.phai<=390),'logo tràn mép: '+JSON.stringify(anh));
+    const chu=await the.innerText();
+    assert.match(chu,/Apple Pay, Google Pay, Samsung Pay/); assert.doesNotMatch(chu,/Amex|American Express|UnionPay/);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth)<=390,'390 px tràn');
+    if(process.env.CHUP_L799)await the.screenshot({path:process.env.CHUP_L799});
+    assert.deepEqual(loi,[]); await c.close();
+  });
   assert.deepEqual(errors,[]);
   console.log(`${passed} ca DOM đạt`);
 } finally {if(browser)await browser.close();server.kill();}})().catch(e=>{console.error(e);process.exitCode=1;});
