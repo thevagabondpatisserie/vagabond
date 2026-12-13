@@ -119,6 +119,8 @@ CHIP = {
 # để chia công hay báo về sớm; chỉ còn là hạn quên chấm ra của dòng cũ.
 GIO_RA_TAM = "23:59"
 CHUAN_GIAY_TOAN_THOI_GIAN = 28800
+# Anh Việt chốt 13/12/2026 (#749): nhóm bán thời gian một ngày công đủ là 5 giờ.
+CHUAN_GIAY_BAN_THOI_GIAN = 18000
 # Không hồi tố (#749): dòng ca phát sinh cũ có giờ ra tạm chỉ tính theo cách mới từ ngày này; các dòng trước đó giữ
 # nguyên kết quả, chỉ được rà chỉ đọc (cong_linh_hoat.ra_ca_cu) để người có quyền biết dòng nào có nguy cơ sai.
 NGAY_TINH_MOI = datetime.date(2026, 12, 14)
@@ -765,13 +767,22 @@ def phat_sinh_tam(r):
 
 def chuan_giay_cua(r):
 	"""THUẦN: số giây một ngày công đủ của dòng ca phát sinh. Dòng giờ linh hoạt giữ chuẩn của người
-	lúc chấm (chuan_giay). Dòng thường: toàn thời gian 8 giờ; nhóm khác chưa có chuẩn thì trả None,
+	lúc chấm (chuan_giay). Dòng thường: chuẩn của nhóm (toàn thời gian 8 giờ, bán thời gian 5 giờ); loại khác trả None,
 	không tự đoán 8 giờ cho mọi người."""
 	g = int(r.get("chuan_giay") or 0)
 	if g > 0:
 		return g
-	if str(r.get("loai_nv") or "").lower().startswith("toàn"):
+	return chuan_nhom_giay(r.get("loai_nv"))
+
+
+def chuan_nhom_giay(loai_nv):
+	"""THUẦN: chuẩn một ngày công theo loại nhân viên. Toàn thời gian 8 giờ, bán thời gian 5 giờ; loại khác chưa có
+	chuẩn thì None."""
+	t = str(loai_nv or "").strip().lower()
+	if t.startswith("toàn"):
 		return CHUAN_GIAY_TOAN_THOI_GIAN
+	if t.startswith("bán"):
+		return CHUAN_GIAY_BAN_THOI_GIAN
 	return None
 
 

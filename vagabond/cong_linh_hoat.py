@@ -265,7 +265,7 @@ def tom_tat_hom_nay(nhan_vien, bay_gio, cd):
 
 def _hs_cua(nhan_vien):
 	from vagabond import ho_so_nhan_su as hs_m
-	return frappe.db.get_value(hs_m.DT, {"nhan_vien": nhan_vien}, ["name", "nhan_vien", "ho_ten", "nguoi_dung"], as_dict=True)
+	return frappe.db.get_value(hs_m.DT, {"nhan_vien": nhan_vien}, ["name", "nhan_vien", "ho_ten", "nguoi_dung", "loai_nv"], as_dict=True)
 
 
 def kiem_nguoi_dat(vai, hs, nguoi):
@@ -278,9 +278,10 @@ def kiem_nguoi_dat(vai, hs, nguoi):
 	return ""
 
 
-def kiem_dat(che_do, tu_ngay, chuan_gio, hom_nay):
+def kiem_dat(che_do, tu_ngay, chuan_gio, hom_nay, loai_nv=None):
 	"""THUẦN: kiểm đầu vào đặt chế độ. Trả (câu lỗi, chuẩn giây, ngày hiệu lực). Ngày hiệu lực từ hôm nay trở đi: không
-	hồi tố, ngày công đã tính không đổi."""
+	hồi tố, ngày công đã tính không đổi. Để trống giờ chuẩn thì lấy chuẩn của nhóm (bán thời gian 5 giờ), không có
+	nhóm thì 8 giờ."""
 	if che_do not in CHE_DO:
 		return "Chế độ phải là Theo lịch hoặc Giờ linh hoạt.", 0, None
 	d = cc.ngay(tu_ngay)
@@ -289,7 +290,7 @@ def kiem_dat(che_do, tu_ngay, chuan_gio, hom_nay):
 	if d < hom_nay:
 		return "Chỉ đặt từ hôm nay trở đi. Ngày công đã qua không đổi cách tính.", 0, None
 	try:
-		g = float(chuan_gio if chuan_gio not in (None, "") else 8)
+		g = float(chuan_gio if chuan_gio not in (None, "") else (cc.chuan_nhom_giay(loai_nv) or cc.CHUAN_GIAY_TOAN_THOI_GIAN) / 3600.0)
 	except (TypeError, ValueError):
 		return "Số giờ chuẩn một ngày công phải là số.", 0, None
 	if not (CHUAN_GIO_TOI_THIEU <= g <= CHUAN_GIO_TOI_DA):
@@ -322,7 +323,7 @@ def dat(nhan_vien=None, che_do=None, tu_ngay=None, chuan_gio=None, ly_do=None):
 	loi = kiem_nguoi_dat(cc._vai(), hs, frappe.session.user)
 	if loi:
 		frappe.throw(loi, frappe.PermissionError)
-	loi, g, d = kiem_dat(che_do, tu_ngay, chuan_gio, cc._hom_nay())
+	loi, g, d = kiem_dat(che_do, tu_ngay, chuan_gio, cc._hom_nay(), hs.get("loai_nv"))
 	if loi:
 		frappe.throw(loi)
 	ky = frappe.db.get_value(cc.DT_KY, {"thang": str(d)[:7]}, "khoa")

@@ -987,7 +987,7 @@ Từ khoá: giờ linh hoạt, không có lịch, ca phát sinh, đủ 8 giờ, 
 | Kế toán, giám đốc | Đặt chế độ từ hôm nay trở đi, không tự đặt cho mình. Thu hồi thì đặt lại Theo lịch từ một ngày sau. |
 | Nhân viên được cấp | Nhớ bấm [[Ra ca]] mỗi lượt. Lượt vào quá 16 giờ chưa ra là quên chấm ra. |
 
-**Lưu ý:** mỗi lần đặt là một dòng lịch sử, công ngày đã qua không đổi. Chuẩn mặc định 8 giờ, đặt từ 1 tới 12 giờ. Không có công tắc tự duyệt cho cả tiệm.
+**Lưu ý:** mỗi lần đặt là một dòng lịch sử, công ngày đã qua không đổi. Chuẩn mặc định theo nhóm: toàn thời gian 8 giờ, bán thời gian 5 giờ; đặt từ 1 tới 12 giờ. Không có công tắc tự duyệt cho cả tiệm.
 
 ## Ca phát sinh: công theo giờ thực làm
 Từ khoá: ca phát sinh, 0,501 công, về sớm, giờ ra tạm, tính công
@@ -999,7 +999,7 @@ Từ khoá: ca phát sinh, 0,501 công, về sớm, giờ ra tạm, tính công
 **Trước đây:** ca phát sinh đã duyệt bị so với giờ ra tạm 23:59, nên ca 08:00 tới 16:00 đủ 8 giờ chỉ ra 0,501 công và hiện về sớm.
 
 **Từ nay (ca từ ngày 14/12/2026):**
-- Ca phát sinh đã duyệt tính công theo giờ thực làm so với chuẩn công của nhóm: toàn thời gian 8 giờ. Nhóm chưa có chuẩn thì hiện giờ làm nhưng công để 0, quản lý xử lý.
+- Ca phát sinh đã duyệt tính công theo giờ thực làm so với chuẩn công của nhóm: toàn thời gian 8 giờ, bán thời gian 5 giờ. Loại khác chưa có chuẩn thì hiện giờ làm nhưng công để 0, quản lý xử lý.
 - Làm thiếu giờ thì công theo tỉ lệ, cắt xuống ba số lẻ; không làm tròn lên thành 1 công.
 - Không còn về sớm hay đi muộn cho ca phát sinh.
 
