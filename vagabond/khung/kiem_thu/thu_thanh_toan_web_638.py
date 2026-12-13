@@ -80,7 +80,10 @@ def _mot_nguon():
 		dung(tep + " không tự cộng phí giao vào tiền sau giảm", not re.search(r"sau_giam\s*\+", s))
 		dung(tep + " không tự trừ ưu đãi khỏi tiền bánh", not re.search(r"tien_banh\s*-\s*giam", s))
 	tw_s = (GOC / "vagabond/thanh_toan_web.py").read_text()
-	dung("cổng thẻ, khớp sao kê đọc so_tien_online", tw_s.count("ttt.so_tien_online(") >= 4)
+	# v801: số còn phải trả (_con) dời về MỘT phép thu_ho_quay.con_phai_thu, phép đó đọc ttt.so_tien_online.
+	thq_s = (GOC / "vagabond/thu_ho_quay.py").read_text()
+	dung("cổng thẻ, khớp sao kê đọc so_tien_online", tw_s.count("ttt.so_tien_online(") + tw_s.count("thq.con_phai_thu(") >= 4)
+	dung("v801 con_phai_thu đọc so_tien_online", "ttt.so_tien_online(rec, snap)" in thq_s)
 	dung("biên nhận đọc tien_ban_ghi", "ttt.tien_ban_ghi(ban_ghi, snap)" in (GOC / "vagabond/don_web.py").read_text())
 	thuan = (GOC / "vagabond/thanh_toan_web_thuan.py").read_text()
 	la("chỉ một chỗ cộng phí giao", len(re.findall(r"sau_giam\s*\+\s*phi_khach", thuan)), 1)

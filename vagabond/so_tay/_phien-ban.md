@@ -15,6 +15,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v803
 - Tin cảm ơn báo điểm chỉ gửi người đặt
 
+## v801
+- Thu tiền đơn web khách trả tại quầy
+
 ## v800
 - Mở Cài đặt nhân sự cho quản lý không phải Kế toán
 - Cài đặt nhân sự: một ô, tìm nhanh theo nhóm

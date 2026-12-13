@@ -78,6 +78,13 @@ def nhan_thanh_toan(trang_thai_thu):
 	return NHAN_TT.get(str(trang_thai_thu or "").strip(), NHAN_CHO)
 
 
+def _tt_thu(ban_ghi):
+	"""v801: trạng thái thu có tính khoản quầy thu hộ (một phép ở thu_ho_quay)."""
+	from vagabond import thu_ho_quay as thq
+
+	return thq.tt_thu_gop(ban_ghi or {})
+
+
 def cat(s, n):
 	s = " ".join(str(s or "").split())
 	return s if len(s) <= n else s[: max(n - 1, 0)].rstrip() + "…"
@@ -100,7 +107,7 @@ def gia_tri(ban_ghi, snap, tom_tat, token):
 		"ngay_nhan": ngay,
 		"cach_nhan": tt.get("cach_nhan") or "",
 		"so_tien": int(round(float(so_tien or 0))),
-		"trang_thai": nhan_thanh_toan(ban_ghi.get("vgb_tt_trang_thai")),
+		"trang_thai": nhan_thanh_toan(_tt_thu(ban_ghi)),
 		"ma_xem": token or "",
 	}
 
@@ -222,7 +229,7 @@ def gui(ten):
 	bay_gio = _bay_gio()
 	if not trong_gio(bay_gio):
 		return "ngoai_gio"
-	row = frappe.db.sql("select name, %s, trang_thai, dien_thoai, snapshot, pancake_display_id, vgb_tt_trang_thai, "
+	row = frappe.db.sql("select name, %s, trang_thai, dien_thoai, snapshot, pancake_display_id, vgb_tt_trang_thai, vgb_thq_so, "
 		"thanh_toan, tien_banh, trang_thai_phi from `tab%s` where name = %%s for update" % (O_TT, DT), (ten,), as_dict=True)
 	if not row or row[0].get(O_TT) != TT_CHO:
 		frappe.db.rollback()
