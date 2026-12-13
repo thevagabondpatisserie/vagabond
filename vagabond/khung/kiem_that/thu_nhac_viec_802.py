@@ -92,7 +92,7 @@ def _viec_ca():
 	nay = str(frappe.utils.getdate(frappe.utils.nowdate()))
 	tin_that = frappe.db.count(DT_TIN, {"chat_id": ["!=", chat]})
 	viec_that = frappe.db.count(cv.DT, {"diem": ["!=", "d-kt"]})
-	ai = {"toi": ho, "ql": False, "pv": (True, set(), set())}
+	ai = {"toi": ho, "ql": True, "pv": (True, set(), set())}  # xếp, gửi lịch cần quyền quản lý; bước 3 tắt
 	with ExitStack() as st:
 		st.enter_context(patch.object(cc, "_cd", lambda: cd))
 		st.enter_context(patch.object(cc, "toi", lambda: ai["toi"]))
@@ -131,6 +131,7 @@ def _viec_ca():
 		la("gỡ dấu rồi chạy lại: sổ vẫn một dòng", len(_dong_tin(chat)), 1)
 
 		# 3. Link chuyển tiếp, quyền xem kiểm trên máy chủ.
+		ai["ql"] = False
 		kq = cv.tap_nhac(ma, bg)
 		la("người trong ca thấy hai việc, mở Chấm công", (len(kq["dong"]), kq["an"], sorted(x["mo"] for x in kq["dong"])), (2, 0, ["cham_cong", "cham_cong"]))
 		ai["toi"] = ho2
