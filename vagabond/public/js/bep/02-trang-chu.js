@@ -2362,6 +2362,7 @@ var VGB_DUONG = {
   'tuyen-dung': 'TD',
   'van-don': 'VD',
   'viec-can-lam': 'VCL',
+  'viec-duoc-nhac': 'VDN',
   'viec-hom-nay': 'BCSANG',
   'xep-lich': 'NSXL',
   'xuat-ban-si': 'XKSI',
@@ -2403,8 +2404,10 @@ function vgbGocApp() {
    hai lan moi lui duoc mot man. */
 function vgbApDiaChi(slug) {
   var dia = slug ? '/' + slug : vgbGocApp();
+  /* v802 (Codex #755): màn Việc được nhắc giữ tập việc trên địa chỉ để tải lại, sao chép link vẫn đúng tập. */
+  var hoi = slug === 'viec-duoc-nhac' && typeof vdnHoi === 'function' ? vdnHoi() : '';
   try {
-    if (location.pathname !== dia) history.replaceState(history.state, '', dia);
+    if (hoi ? location.pathname + location.search !== dia + hoi : location.pathname !== dia) history.replaceState(history.state, '', dia + hoi);
   } catch (e) { }
 }
 window.vgbApDiaChi = vgbApDiaChi;
@@ -2612,6 +2615,7 @@ function vgbGo(k) {
   if (k === 'NSNV') return go(scrNv);
   if (k === 'NSMOI') return go(scrMoiNv);
   if (k === 'NSCC') return go(scrCc);
+  if (k === 'VDN') return go(scrVdn);
   if (k === 'NSCV') return go(scrCv);
   if (k === 'NSCVD') return go(scrCvDiem);
   if (k === 'NSLV') return go(scrLlv);

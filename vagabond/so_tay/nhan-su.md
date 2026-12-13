@@ -888,6 +888,27 @@ Thẻ chỉ hiện khi Kế toán hoặc giám đốc đã tạo cấu hình ở
 - Quá hạn mà cấu hình không cho xong muộn thì chỉ còn chọn Không làm được.
 - Xong muộn, không xong hay lý do không được chấp nhận có thể ghi vi phạm; vi phạm trừ vào thưởng hoặc KPI, không trừ lương.
 
+## Tin VIỆC CẦN LÀM trên Zalo và màn Việc được nhắc
+Từ khoá: việc cần làm, nhắc việc, link nhắc việc, việc được nhắc, việc sắp hết hạn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người trong nhóm Zalo bộ phận | Việc được nhắc (/viec-duoc-nhac), mở từ link trong tin | Bấm một dòng việc |
+
+Tin nói ai làm, ở đâu, làm gì, trước mấy giờ, kèm một link mở đúng chỗ làm. Có hai loại: việc của ca sắp hết hạn, hàng chuyển tới kho quá 2 giờ chưa xác nhận.
+
+**Các bước**
+1. Bấm link trong tin. Chưa đăng nhập thì đăng nhập, app tự quay lại đúng link.
+2. Tin một việc: app mở thẳng việc đó (việc của bạn mở trên Chấm công, phiếu chuyển mở bước xác nhận).
+3. Tin nhiều việc: màn hiện đúng các việc trong tin và trạng thái lúc mở. Bấm một dòng để làm.
+4. Làm xong bấm [[Đã xong]] hoặc [[Xác nhận đã nhận]] như thường. Mở link không tự đánh dấu xong.
+
+**Lưu ý**
+- Nhóm Zalo phải tích tin ở Cài đặt lõi, phần nhóm Zalo. Việc của ca chỉ có khi đã có [[Giao việc tự động]].
+- Mỗi việc nhắc một lần. Lúc gửi máy đọc lại, việc đã xong hay đã huỷ thì bỏ khỏi tin.
+- Link chuyển tiếp: người khác chỉ thấy việc trong phạm vi của họ.
+- Chưa có nhóm nhận hoặc gửi lỗi: việc vẫn nằm trên app, lỗi ghi cho kỹ thuật.
+
 ## Công việc: theo dõi, chấm điểm, điểm tháng
 Từ khoá: công việc, giao việc tự động, chấm điểm việc, điểm hoàn thành việc, mẫu công việc, đánh giá
 

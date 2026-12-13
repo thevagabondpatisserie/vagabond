@@ -290,11 +290,23 @@ def _lich():
 	la("chưa hoá đơn", [(g.ma_tin, g.khoa) for g in goi], [("tm_hang_ve_chua_hoa_don", "pnk-chua-hd:%s" % hom)])
 	la("loại phiếu trả hàng NCC (Codex #495 vòng 4)", bl_hd[0].get("is_return"), 0)
 	bo_loc, bo_loc_k = [], []
-	goi = _chay(tk.nhac_chuyen_chua_nhan, get_all=lambda dt, **k: (bo_loc.append(k.get("filters")), bo_loc_k.append(k), ga(dt))[2])
-	la("chuyển chưa nhận: mỗi phiếu một khoá", [(g.ma_tin, g.loai, g.khoa) for g in goi],
-		[("kho_chuyen_chua_nhan", "viec", "chua-nhan:PXK-5"), ("kho_chuyen_chua_nhan", "viec", "chua-nhan:PXK-6")])
-	dung("chỉ kho nhận phải làm", "Kho TC mở Hàng chuyển về kho tôi" in goi[0].dong[1])
-	dung("giờ ghi sổ lấy từ mốc ghi sổ", "ghi sổ lúc 05:00 15/08" in goi[0].dong[0])
+	khoa_sql = []
+	db_k = types.SimpleNamespace(sql=lambda q, a=None, **kw: (khoa_sql.append((q, a)), [[1]])[1], commit=lambda: None)
+
+	def ga_dc(dt, **k):
+		if dt == "Stock Entry":
+			bo_loc.append(k.get("filters")); bo_loc_k.append(k)
+		return ga(dt) if dt == "Stock Entry" else []
+	with um.patch.object(tk, "_da_nhac_chua_nhan", lambda ten, chat: set()), um.patch.object(tk, "_chat_nhan", lambda: ["c-1"]):
+		goi = _chay(tk.nhac_chuyen_chua_nhan, get_all=ga_dc, db=db_k)
+	# v802: một tin Việc cần làm cho MỖI KHO NHẬN, khoá theo tập phiếu, nguon ghi đúng phiếu để chống nhắc lại.
+	la("chuyển chưa nhận: một tin mỗi kho nhận", [(g.ma_tin, g.loai, g.kiem, g.nguon) for g in goi],
+		[("kho_chuyen_chua_nhan", "viec", "dc_chua_nhan", "PXK-6"), ("kho_chuyen_chua_nhan", "viec", "dc_chua_nhan", "PXK-5")])
+	dung("khoá chống trùng theo loại, bước và tập phiếu", all(g.khoa.startswith("nhac:dc:xac_nhan:") for g in goi))
+	dung("chỉ kho nhận phải làm: tin mở đầu bằng kho nhận", goi[1].noi_dung.startswith("VIỆC CẦN LÀM | Kho TC."))
+	dung("giờ ghi sổ lấy từ mốc ghi sổ", "ghi sổ lúc 05:00 15/08" in goi[1].noi_dung)
+	dung("link mở đúng phiếu trên màn Việc được nhắc", goi[1].link.endswith("/viec-duoc-nhac?loai=dc&ds=PXK-5"))
+	la("khoá hai lượt chạy chồng (get_lock rồi release_lock)", [q.split("(")[0] for q, a in khoa_sql], ["select get_lock", "select release_lock"])
 	# Codex #495 P2: mốc là lúc ghi sổ (modified), không phải lúc tạo nháp (creation).
 	bay_gio = datetime.datetime(2026, 8, 15, 9, 0)
 	tu, den = tk.cua_so_chua_nhan(bay_gio)
@@ -334,7 +346,7 @@ def _lich():
 	la("chỉ món dưới mức", (goi[0].dong[1:2], goi[1].dong[1:2]), (["Bột mì số 13: 20 Kg (mức tối thiểu 50)"], ["Bơ lạt: 0 Kg (mức tối thiểu 2)"]))
 	_khong_tien(goi)
 	la("không có gì thì im", _chay(lambda: (tk.nhac_don_mua_tre_hen(), tk.nhac_lo_sap_het_han(), tk.nhac_ton_duoi_muc(), tk.nhac_chuyen_chua_nhan()),
-		get_all=lambda dt, **k: []), [])
+		get_all=lambda dt, **k: [], db=types.SimpleNamespace(sql=lambda *a, **k: [[1]], commit=lambda: None)), [])
 
 
 @ca("v609 tồn lô theo kho: ERPNext trả rỗng thì cộng thẳng sổ gói lô và sổ kho; tồn âm hay 0 bị bỏ; lỗi cả hai đường thì rỗng và ghi Error Log")
