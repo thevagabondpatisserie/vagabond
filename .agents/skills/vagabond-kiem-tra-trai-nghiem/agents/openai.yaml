@@ -1,0 +1,4 @@
+interface:
+  display_name: "Kiểm thử theo vai nhân viên Vagabond"
+  short_description: "Tìm chỗ dễ chọn nhầm, thiếu thông tin và thừa thao tác"
+  default_prompt: "Dùng $vagabond-kiem-tra-trai-nghiem để rà màn duyệt ca như quản lý đang làm việc tại cửa hàng."

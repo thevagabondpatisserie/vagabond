@@ -1,6 +1,6 @@
 # Luật chung cho mọi agent trên repo vagabond
 
-Luật gốc dùng chung cho Claude và Codex, anh Việt chốt 22/11/2026 (đề xuất trong [#607](docs/van-hanh-agent/de-xuat-gon-luat-22-11-2026.md)). CLAUDE.md ở gốc chỉ dẫn về tệp này.
+Luật gốc dùng chung cho Claude và Codex, anh Việt chốt 22/11/2026 (đề xuất trong [#607](docs/van-hanh-agent/de-xuat-gon-luat-22-11-2026.md)). CLAUDE.md ở gốc dẫn về tệp này và chỉ rõ quy trình giao diện dùng chung.
 
 Luật riêng của từng phần mã nằm trong AGENTS.md (và CLAUDE.md) của thư mục đó. Quy trình dài đọc khi cần, theo bản đồ cuối tệp. Luật cũ đã thay được giữ nguyên văn ở [luat-cu.md](docs/van-hanh-agent/luat-cu.md).
 
@@ -72,6 +72,7 @@ sh kiem_truoc_deploy.sh
 ```
 - Giả lập CI không có `requests`: xem [luật kiểm thử](vagabond/khung/kiem_thu/AGENTS.md). Trang khách có thêm bộ riêng: xem [luật trang khách](vagabond/public/web_vue/AGENTS.md).
 - Màn hình và luồng nghiệp vụ: nghiệm thu theo 2c, người rà theo H10, cùng trong [nghiem-thu-va-ra.md](docs/van-hanh-agent/nghiem-thu-va-ra.md).
+- **Mọi PR có thay đổi giao diện** (kể cả web khách, Desk, chữ, trạng thái hoặc thành phần dùng chung) bắt buộc [kiểm trải nghiệm theo vai](.agents/skills/vagabond-kiem-tra-trai-nghiem/SKILL.md). Tác giả tự thử, người rà kiểm độc lập. Ghi việc cần làm, tình huống dễ nhầm, kết quả và bằng chứng trên PR theo 2c. Thiếu bằng chứng bắt buộc thì chưa nghiệm thu.
 - Chạy pyflakes trên tệp Python đã đụng.
 - Đột biến: cố tình làm hỏng chỗ vừa sửa, ghi đúng số bắt được.
 - Bench CI đỏ thì đọc đúng ca đỏ trước khi kết luận.

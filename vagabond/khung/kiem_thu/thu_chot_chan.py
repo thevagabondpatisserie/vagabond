@@ -325,7 +325,16 @@ def _cha_dau():
 def _luat():
 	goc = io.open(os.path.join(GOC, "AGENTS.md"), encoding="utf-8").read()
 	dung("AGENTS.md gốc dưới 160 dòng: %d" % goc.count("\n"), goc.count("\n") < 160)
-	la("CLAUDE.md gốc chỉ dẫn về AGENTS.md", io.open(os.path.join(GOC, "CLAUDE.md"), encoding="utf-8").read().strip(), "@AGENTS.md")
+	claude = io.open(os.path.join(GOC, "CLAUDE.md"), encoding="utf-8").read().strip()
+	skill = ".agents/skills/vagabond-kiem-tra-trai-nghiem/SKILL.md"
+	dong_luat = [d for d in claude.splitlines() if d.strip()]
+	la("CLAUDE.md gốc nhập luật chung trước", dong_luat[:1], ["@AGENTS.md"])
+	la("CLAUDE.md chỉ thêm một dòng dẫn quy trình giao diện", len(dong_luat), 2)
+	for ten, van_ban in (("AGENTS.md", goc), ("CLAUDE.md", claude)):
+		dung(ten + " bắt buộc kiểm theo vai cho mọi PR đổi giao diện",
+			any("mọi pr có thay đổi giao diện" in dong.lower() and ("bắt buộc" in dong or "phải" in dong)
+				and "](" + skill + ")" in dong for dong in van_ban.splitlines()))
+	dung("có hướng dẫn kiểm theo vai", os.path.isfile(os.path.join(GOC, skill)))
 	thieu = [p for p in re.findall(r"\]\(([^)#]+)\)", goc) if not p.startswith("http") and not os.path.exists(os.path.join(GOC, p))]
 	la("đường dẫn chết trong luật gốc", thieu, [])
 	for d in ("vagabond/public/js/bep", "vagabond/khung/kiem_thu", "vagabond/khung/kiem_that", "vagabond/public/web_vue",

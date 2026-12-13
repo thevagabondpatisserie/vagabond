@@ -27,7 +27,9 @@ Giữ số mục cũ (2c, H10, H10.5) để các tài liệu và skill dẫn t�
    hoặc giao thức, kiểm phiếu cũ, tab mở từ phiên bản trước, gửi lại do mất
    phản hồi và phản hồi đến muộn. Giữ dữ liệu đã nhập, khóa chống trùng và
    đọc lại kết quả lần trước. Quyền và phạm vi phải được kiểm tại máy chủ.
-5. **Cổng giao diện trước bàn giao.** Liệt kê các màn/sheet mới hoặc sửa và
+5. **Cổng giao diện trước bàn giao.** Với mọi PR đổi giao diện, tác giả và người rà phải thực hiện [kiểm trải nghiệm theo vai](../../.agents/skills/vagabond-kiem-tra-trai-nghiem/SKILL.md).
+   Người rà tự thực hiện việc có nguy cơ nhầm cao nhất trước khi xem hướng dẫn từng bước của tác giả. Ghi vào PR tình huống, mong đợi, thực tế và bằng chứng theo từng vai bị ảnh hưởng. Thiếu bằng chứng bắt buộc thì ghi Chưa kiểm và chưa kết luận đạt.
+   Liệt kê các màn/sheet mới hoặc sửa và
    kết quả theo 2b; ghi mục không áp dụng cùng lý do. Chạy chuỗi từ nút vào
    đến lưu và mở lại bằng vai nhân viên tương ứng trong môi trường kiểm,
    trên điện thoại 390x844 và desktop. Kiểm 0/1/nhiều dòng, tên dài, thiếu ảnh,
