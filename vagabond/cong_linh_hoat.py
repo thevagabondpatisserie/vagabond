@@ -85,6 +85,25 @@ def gia_tri_dong_moi(chuan_giay, bay_gio, ngay_ca=None):
 
 # ------------------------------------------------------------- thuần: cộng các khoảng trong ngày
 
+def so_sanh_ca_cu(r, cd, bay_gio):
+	"""THUẦN: dòng ca phát sinh cũ (trước NGAY_TINH_MOI, giờ ra tạm 23:59) mà cách tính cũ ra công khác với giờ thực làm.
+	Chỉ để rà đọc, không đổi dữ liệu và không đổi công đang hiện. Trả None nếu không thuộc diện hoặc không lệch."""
+	d = cc.ngay(r.get("ngay"))
+	if not r.get("phat_sinh") or r.get("linh_hoat") or r.get("trang_thai") != cc.DA_GUI or not d or d >= cc.NGAY_TINH_MOI:
+		return None
+	if str(r.get("gio_ra") or "")[:5] != cc.GIO_RA_TAM or not r.get("vao_luc"):
+		return None
+	vao, ra = cc.gio_dung(r, cd)
+	if not vao or not ra:
+		return None
+	cu = cc.tinh_ca(r, cd, bay_gio)
+	moi = cc._kq_phat_sinh(r, vao, ra)
+	if abs(float(cu["cong"]) - float(moi["cong"])) < 0.0005:
+		return None
+	return {"ngay": str(d), "cong_dang_hien": cu["cong"], "cong_theo_gio_thuc": moi["cong"], "giay": moi["giay"],
+		"ve_som_phut": cu.get("som") or 0}
+
+
 def gop_khoang(khoang):
 	"""THUẦN: cộng các khoảng làm theo giây, không cộng phần giao nhau, không tính khoảng trống. khoang: [(ma, vao, ra)],
 	vao, ra là datetime; khoảng thiếu giờ ra hoặc ra không sau vào không tính. Trả (tổng giây, {ma: giây riêng}), giây
@@ -324,3 +343,22 @@ def dat(nhan_vien=None, che_do=None, tu_ngay=None, chuan_gio=None, ly_do=None):
 	finally:
 		frappe.db.sql("select release_lock(%s)", (khoa,))
 	return {"ok": 1, "ma": doc.name}
+
+
+@frappe.whitelist()
+def ra_ca_cu(tu=None, den=None):
+	"""Rà CHỈ ĐỌC các ca phát sinh cũ (trước ngày tính mới) có công đang hiện lệch giờ thực làm. Không sửa dòng nào, không
+	duyệt hộ, không tính lại. Chỉ Kế toán, giám đốc; tối đa 62 ngày một lần. Kết quả trả về người xem, không lưu."""
+	if not cc.la_ke_toan_gd():
+		frappe.throw("Chỉ Kế toán và giám đốc rà các ca cũ.", frappe.PermissionError)
+	d0, d1 = cc.ngay(tu), cc.ngay(den)
+	if not d0 or not d1 or d1 < d0 or (d1 - d0).days > 62:
+		frappe.throw("Chọn khoảng ngày hợp lệ, tối đa 62 ngày.")
+	cd, bg = cc._cd(), cc._bay_gio()
+	ds = cc.dong_lich({"ngay": ["between", [d0, d1]], "phat_sinh": 1, "trang_thai": cc.DA_GUI})
+	ra = []
+	for r in ds:
+		x = so_sanh_ca_cu(r, cd, bg)
+		if x:
+			ra.append(dict(x, ma=r.name, nhan_vien=r.nhan_vien, ho_ten=r.ho_ten or ""))
+	return {"tu": str(d0), "den": str(d1), "so_dong_quet": len(ds), "so_dong_lech": len(ra), "dong": ra}

@@ -119,6 +119,9 @@ CHIP = {
 # để chia công hay báo về sớm; chỉ còn là hạn quên chấm ra của dòng cũ.
 GIO_RA_TAM = "23:59"
 CHUAN_GIAY_TOAN_THOI_GIAN = 28800
+# Không hồi tố (#749): dòng ca phát sinh cũ có giờ ra tạm chỉ tính theo cách mới từ ngày này; các dòng trước đó giữ
+# nguyên kết quả, chỉ được rà chỉ đọc (cong_linh_hoat.ra_ca_cu) để người có quyền biết dòng nào có nguy cơ sai.
+NGAY_TINH_MOI = datetime.date(2026, 12, 14)
 
 
 # ------------------------------------------------------------- thuần: giờ, ngày
@@ -756,7 +759,8 @@ def phat_sinh_tam(r):
 		return False
 	if r.get("linh_hoat"):
 		return True
-	return str(r.get("gio_ra") or "")[:5] == GIO_RA_TAM and bool(r.get("vao_luc"))
+	d = ngay(r.get("ngay"))
+	return str(r.get("gio_ra") or "")[:5] == GIO_RA_TAM and bool(r.get("vao_luc")) and bool(d) and d >= NGAY_TINH_MOI
 
 
 def chuan_giay_cua(r):

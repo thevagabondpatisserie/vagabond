@@ -101,7 +101,7 @@ CUA_NGO = {
 		"ds_nguoi", "xep_lich_xem", "xep_them", "xep_bo", "chep_tuan_truoc", "gui_lich", "bang_cong", "sua_gio", "khoa_ky", "xuat", "dang_ky_xem", "dang_ky_gui", "xep_nhan", "xep_nhan_het",
 		"luu_mau_lich", "xoa_mau_lich", "xep_theo_mau"],
 	# #749: chế độ giờ làm của từng người (xem lịch sử, đặt từ ngày); máy chủ kiểm vai Kế toán, giám đốc, Phòng Nhân sự.
-	"cong_linh_hoat.py": ["xem", "dat"],
+	"cong_linh_hoat.py": ["xem", "dat", "ra_ca_cu"],
 	# v712: tình trạng nhóm cài đặt, báo cáo nhân sự tổng quan, một cửa xuất Excel của Nhân sự.
 	"bao_cao_ns.py": ["cai_dat_tong_quan", "bao_cao_tong_quan", "xuat_excel"],
 	"yeu_cau_ns.py": ["gui", "ds_duyet", "xu_ly"],

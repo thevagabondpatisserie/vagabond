@@ -83,6 +83,19 @@ def _chuan_nhom():
 	la("nghỉ giữa ca trừ một lần", (cu["gio"], cu["cong"]), (7.0, 0.875))
 
 
+@ca("v800 #749 không hồi tố: ca phát sinh cũ trước ngày tính mới giữ nguyên kết quả cũ, chỉ rà đọc được")
+def _khong_hoi_to():
+	cu = _cu(_t(8, ngay="2026-12-13"), _t(16, ngay="2026-12-13"), ngay="2026-12-13")
+	t = cc.tinh_ca(cu, _cd(), _t(20, ngay="2026-12-13"))
+	la("dòng cũ giữ đúng kết quả cũ (bẫy 0,501 vẫn còn, không tự sửa)", (t["cong"], t["som"], t["k"]), (0.501, 479, "ve_som"))
+	x = lh.so_sanh_ca_cu(cu, _cd(), _t(20, ngay="2026-12-13"))
+	la("rà đọc báo lệch, không đổi dòng", (x["cong_dang_hien"], x["cong_theo_gio_thuc"], x["giay"], x["ve_som_phut"]), (0.501, 1.0, 28800, 479))
+	la("dòng từ ngày tính mới không thuộc diện rà", lh.so_sanh_ca_cu(_cu(_t(8), _t(16)), _cd(), _t(20)), None)
+	la("dòng cũ không lệch thì không báo", lh.so_sanh_ca_cu(_cu(_t(8, ngay="2026-12-13"), _t(23, 59, ngay="2026-12-13"), ngay="2026-12-13"), _cd(), _t(23, ngay="2026-12-14")), None)
+	la("dòng cũ chờ duyệt, thiếu giờ ra, của người linh hoạt: không thuộc diện", [lh.so_sanh_ca_cu(_cu(_t(8, ngay="2026-12-13"), ra, ngay="2026-12-13", **k), _cd(), _t(20)) for ra, k in ((_t(16, ngay="2026-12-13"), {"trang_thai": cc.CHO_DUYET}), (None, {}), (_t(16, ngay="2026-12-13"), {"linh_hoat": 1}))], [None, None, None])
+	la("ngày tính mới là 14/12/2026", str(cc.NGAY_TINH_MOI), "2026-12-14")
+
+
 @ca("v800 #749 7 giờ 59 phút 59 giây khác đúng 8 giờ: không làm tròn lên")
 def _giay():
 	t1 = cc.tinh_ca(_lh(_t(8), _t(15, 59, 59)), _cd(), _t(20))

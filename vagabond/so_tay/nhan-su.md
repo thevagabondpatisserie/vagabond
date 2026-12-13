@@ -998,9 +998,9 @@ Từ khoá: ca phát sinh, 0,501 công, về sớm, giờ ra tạm, tính công
 
 **Trước đây:** ca phát sinh đã duyệt bị so với giờ ra tạm 23:59, nên ca 08:00 tới 16:00 đủ 8 giờ chỉ ra 0,501 công và hiện về sớm.
 
-**Từ nay:**
+**Từ nay (ca từ ngày 14/12/2026):**
 - Ca phát sinh đã duyệt tính công theo giờ thực làm so với chuẩn công của nhóm: toàn thời gian 8 giờ. Nhóm chưa có chuẩn thì hiện giờ làm nhưng công để 0, quản lý xử lý.
 - Làm thiếu giờ thì công theo tỉ lệ, cắt xuống ba số lẻ; không làm tròn lên thành 1 công.
 - Không còn về sớm hay đi muộn cho ca phát sinh.
 
-**Bạn cần làm:** Không đổi thao tác. Công của các ca đã qua không tính lại.
+**Bạn cần làm:** Không đổi thao tác. Ca trước ngày 14/12/2026 không tính lại, không duyệt hộ; Kế toán, giám đốc có thể rà chỉ đọc xem ca cũ nào có công lệch giờ thực làm.
