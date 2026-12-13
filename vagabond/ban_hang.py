@@ -1086,17 +1086,17 @@ TRUONG_MOI = {
 			),
 		},
 		{
-			"fieldname": "vgb_so_nguoi_nhan",
-			"label": "Số trên đơn là của người nhận quà",
-			"fieldtype": "Check",
+			"fieldname": "vgb_so_tren_don",
+			"label": "Số trên đơn là của ai",
+			"fieldtype": "Select",
+			"options": "\nNgười đặt\nNgười nhận quà\nChưa rõ",
 			"insert_after": "vgb_gd_sepay",
 			"read_only": 1,
 			"no_copy": 1,
 			"description": (
-				"Máy bật khi đơn Pancake có người đặt và người nhận cùng một số "
-				"điện thoại mà khác tên: khách chỉ cho số người được tặng. Khi "
-				"đó tin Zalo cảm ơn báo điểm không gửi, để người nhận không thấy "
-				"giá trị đơn quà."
+				"Máy ghi ở nhịp đồng bộ đơn Pancake. Người nhận quà: người đặt và "
+				"người nhận cùng số mà khác tên, khách chỉ cho số người được tặng. "
+				"Tin Zalo cảm ơn báo điểm của đơn giao chỉ gửi khi ô này là Người đặt."
 			),
 		},
 		{
@@ -1650,7 +1650,7 @@ def _upsert_hoa_don(o, ngay, cong_ty, khach):
 	if not rows:
 		return "rong", did
 
-	from vagabond.zalo_kich_ban import so_nguoi_nhan_cua_don
+	from vagabond.zalo_kich_ban import so_tren_don_pancake
 
 	ten_khach = (o.get("bill_full_name") or "").strip()
 	sdt = (o.get("bill_phone_number") or "").strip()
@@ -1770,7 +1770,7 @@ def _upsert_hoa_don(o, ngay, cong_ty, khach):
 			"remarks": "Pancake #%s - %s%s" % (did, ten_khach or "Khách lẻ", " - " + sdt if sdt else ""),
 			# v803: khách chỉ cho số người được tặng (anh Việt 13/12/2026) thì
 			# tin cảm ơn báo điểm không gửi số này (zalo_kich_ban._gia_tri_sau_mua).
-			"vgb_so_nguoi_nhan": so_nguoi_nhan_cua_don(o),
+			"vgb_so_tren_don": so_tren_don_pancake(o),
 		}
 	)
 	# MAY KHONG DE LEN CHU NGUOI THAT (anh Viet chot 15/08/2026).

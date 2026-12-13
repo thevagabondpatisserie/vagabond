@@ -283,7 +283,7 @@ Từ khoá: tin cảm ơn, báo điểm, giá trị hoá đơn, số tiền đơ
 |---|---|---|
 | Sales lên đơn giao trên Pancake hay thẻ Tạo đơn | Đơn Pancake, thẻ Tạo đơn trong Chat tư vấn khách | Không có, máy tự xét |
 
-Tin Zalo Cảm ơn khi khách nhận đơn, báo điểm có mã đơn, giá trị đơn và điểm. Tin chỉ gửi NGƯỜI ĐẶT. Đơn có người đặt và người nhận cùng một số điện thoại mà khác tên thì máy hiểu khách chỉ cho số người được tặng, và KHÔNG gửi tin, để người nhận quà không thấy số tiền.
+Tin Zalo Cảm ơn khi khách nhận đơn, báo điểm có mã đơn, giá trị đơn và điểm. Tin chỉ gửi NGƯỜI ĐẶT. Đơn giao chỉ có tin khi máy chắc số trên đơn là của người đặt: người nhận có số riêng, hoặc người đặt tự nhận (cùng số, cùng tên). Cùng số mà khác tên (khách chỉ cho số người được tặng), hay cùng số mà thiếu tên một bên, thì KHÔNG gửi.
 
 **Các bước**
 1. Khách tặng bánh mà chỉ cho số người nhận: ô người đặt ghi tên khách đặt (tên Facebook, Zalo của khách), ô người nhận ghi tên người được tặng. Số điện thoại để như khách cho.
@@ -291,7 +291,8 @@ Tin Zalo Cảm ơn khi khách nhận đơn, báo điểm có mã đơn, giá tr�
 3. Muốn biết vì sao một đơn không có tin: màn Tin Zalo tự động, bấm [[Tin đã gửi]], chip [[Bỏ qua]], đọc dòng lý do.
 
 **Lưu ý**
-- Ghi cùng một tên ở cả người đặt và người nhận thì máy coi là một người và vẫn gửi tin. Đơn tặng phải ghi đúng tên người nhận.
+- Ghi cùng một tên ở cả người đặt và người nhận thì máy coi là người đặt tự nhận và vẫn gửi tin. Đơn tặng phải ghi đúng tên người nhận.
+- Đơn giao đã ghi sổ trước bản này không có tin cảm ơn, máy không gửi bù.
 - Xưng hô (anh, chị, Ms.) và dấu không tính: "Ms.Quỳnh" và "chị Quynh" là một người.
 - Bill tại quầy vẫn gửi như cũ: khách tại quầy là người mua.
 

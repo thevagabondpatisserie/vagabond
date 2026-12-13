@@ -165,7 +165,8 @@ class MoiV(Moi):
 @ca("v645 cảm ơn đơn giao vừa Đã nhận (hoá đơn nháp có mã Pancake): gửi ngay, mã đơn Pancake, điểm SẼ tích cộng vào tổng; nháp đã huỷ thì bỏ")
 def _sau_mua_nhap():
 	si = {"HD-1": D(docstatus=0, posting_date=D8(2026, 10, 29), posting_time="12:05:00", grand_total=450000,
-			custom_pancake_id="P1", custom_pancake_display_id="97077"),
+			# v803: nhịp đồng bộ đã ghi số trên đơn là của người đặt (đơn giao chỉ gửi khi đó).
+			custom_pancake_id="P1", custom_pancake_display_id="97077", vgb_so_tren_don="Người đặt"),
 		"HD-2": D(docstatus=2, posting_date=D8(2026, 10, 29), posting_time="12:10:00", grand_total=90000, custom_pancake_id="P2")}
 	rows = [D(name="T1", khach="K1", hoa_don="HD-1", diem=0, khoa="sau_mua:HD-1", trang_thai="Chờ gửi"),
 		D(name="T2", khach="K1", hoa_don="HD-2", diem=0, khoa="sau_mua:HD-2", trang_thai="Chờ gửi")]
