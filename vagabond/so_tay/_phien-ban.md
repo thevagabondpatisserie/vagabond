@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v799
+- Logo ngân hàng, thẻ, ví khi khách thanh toán
+
 ## v798
 - Hồ sơ giám đốc tự duyệt
 
@@ -30,7 +33,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Đơn sỉ web: ngày làm của Bếp
 
 ## v794
-- Logo app ngân hàng khi khách chuyển khoản
+- Logo ngân hàng, thẻ, ví khi khách thanh toán
 
 ## v793
 - Nhân viên: danh sách, thử việc sắp hết

@@ -188,7 +188,10 @@ export const ANH_O_MAC_DINH = Object.fromEntries([
 const logo = ten => new URL('./logo-tt/' + ten + '.svg', import.meta.url).href;
 export const LOGO_TT = {
   vietqr: {src: logo('vietqr'), ten: 'VietQR'}, visa: {src: logo('visa'), ten: 'Visa'},
-  mastercard: {src: logo('mastercard'), ten: 'Mastercard'}, jcb: {src: logo('jcb'), ten: 'JCB'}, napas: {src: logo('napas'), ten: 'Napas'}
+  mastercard: {src: logo('mastercard'), ten: 'Mastercard'}, jcb: {src: logo('jcb'), ten: 'JCB'}, napas: {src: logo('napas'), ten: 'Napas'},
+  /* v799 (anh Việt 13/12/2026): OnePay đã bật Apple Pay, Google Pay, Samsung Pay cho tiệm. Logo lấy từ bộ
+     logo OnePay gửi tiệm, giữ nguyên hình. Amex, UnionPay chưa bật nên không hiện. */
+  applepay: {src: logo('applepay'), ten: 'Apple Pay'}, googlepay: {src: logo('googlepay'), ten: 'Google Pay'}, samsungpay: {src: logo('samsungpay'), ten: 'Samsung Pay'}
 };
 
 export const DAYS = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
@@ -202,7 +205,7 @@ export const PICKUPS_GOC = [
    cổng OnePay (cổng tắt thì ẩn). Giá trị gửi máy chủ đúng như `k`. */
 export const PAYS = [
   {k: 'bank', kn: 'dat_banh_983bba817', n: 'Chuyển khoản', kd: 'pt_ck_mo_681', d: 'Mở app ngân hàng hoặc quét mã QR để chuyển khoản.', ic: 'landmark', logo: ['vietqr'], logoChu: 'pt_ck_logo_chu'},
-  {k: 'card', the: true, ic: 'credit-card', logo: ['visa', 'mastercard', 'jcb'], kn: 'dat_banh_pt_the_qt', n: 'Thẻ tín dụng, ghi nợ quốc tế', kd: 'dat_banh_pt_the_qt_mo', d: 'Visa, Mastercard, JCB. Trả ngay trên trang bảo mật OnePay sau khi gửi đơn'},
+  {k: 'card', the: true, ic: 'credit-card', logo: ['visa', 'mastercard', 'jcb', 'applepay', 'googlepay', 'samsungpay'], kn: 'dat_banh_pt_the_qt', n: 'Thẻ tín dụng, ghi nợ quốc tế', kd: 'dat_banh_pt_the_qt_mo', d: 'Visa, Mastercard, JCB, Apple Pay, Google Pay, Samsung Pay. Trả ngay trên trang bảo mật OnePay sau khi gửi đơn'},
   {k: 'atm', the: true, ic: 'wallet-cards', logo: ['napas'], kn: 'dat_banh_pt_atm', n: 'Thẻ ATM nội địa', kd: 'dat_banh_pt_atm_mo', d: 'Thẻ ngân hàng Việt Nam (Napas) đã mở thanh toán trực tuyến, qua cổng OnePay'}
 ];
 /* v675 (anh Việt 19/11/2026): đơn web chỉ nhận thanh toán trước, bỏ Tiền mặt khi
