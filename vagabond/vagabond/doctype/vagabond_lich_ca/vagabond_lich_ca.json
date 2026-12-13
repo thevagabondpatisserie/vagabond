@@ -32,7 +32,9 @@
   "nguoi_sua",
   "ban_luu",
   "nhac_vao",
-  "nhac_ra"
+  "nhac_ra",
+  "linh_hoat",
+  "chuan_giay"
  ],
  "fields": [
   {
@@ -188,10 +190,23 @@
    "fieldtype": "Check",
    "label": "Đã nhắc chấm ra",
    "read_only": 1
+  },
+  {
+   "fieldname": "linh_hoat",
+   "fieldtype": "Check",
+   "label": "Giờ linh hoạt",
+   "default": "0",
+   "description": "Ca phát sinh của người được cấp Giờ linh hoạt, tính công theo giây thực làm."
+  },
+  {
+   "fieldname": "chuan_giay",
+   "fieldtype": "Int",
+   "label": "Chuẩn công lúc chấm (giây)",
+   "default": "0"
   }
  ],
  "links": [],
- "modified": "2026-12-03 15:00:00.000000",
+ "modified": "2026-12-13 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Lich Ca",

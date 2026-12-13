@@ -1,0 +1,82 @@
+{
+ "actions": [],
+ "autoname": "CDG-.#####",
+ "creation": "2026-12-13 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "nhan_vien",
+  "ho_ten",
+  "che_do",
+  "tu_ngay",
+  "chuan_giay",
+  "ly_do",
+  "nguoi_dat"
+ ],
+ "fields": [
+  {
+   "fieldname": "nhan_vien",
+   "fieldtype": "Link",
+   "label": "Nhân viên",
+   "options": "Employee",
+   "reqd": 1,
+   "search_index": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ho_ten",
+   "fieldtype": "Data",
+   "label": "Họ tên"
+  },
+  {
+   "fieldname": "che_do",
+   "fieldtype": "Select",
+   "label": "Chế độ",
+   "options": "Theo lịch\nGiờ linh hoạt",
+   "reqd": 1
+  },
+  {
+   "fieldname": "tu_ngay",
+   "fieldtype": "Date",
+   "label": "Áp dụng từ ngày",
+   "reqd": 1
+  },
+  {
+   "fieldname": "chuan_giay",
+   "fieldtype": "Int",
+   "label": "Chuẩn một ngày công (giây)",
+   "default": "0",
+   "description": "Giờ linh hoạt: 28800 là 8 giờ. Theo lịch để 0."
+  },
+  {
+   "fieldname": "ly_do",
+   "fieldtype": "Small Text",
+   "label": "Lý do"
+  },
+  {
+   "fieldname": "nguoi_dat",
+   "fieldtype": "Link",
+   "label": "Người đặt",
+   "options": "User"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-13 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Che Do Gio Lam",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0
+}

@@ -112,7 +112,13 @@ CHIP = {
 	"nghi_phep": ("Nghỉ phép", "x"), "nghi_khong_phep": ("Nghỉ không phép", "r"), "dang_lam": ("Đang làm", "b"),
 	"sap_toi": ("Sắp tới", "x"), "phat_sinh": ("Ca phát sinh", "y"), "cho_duyet": ("Chờ duyệt", "y"),
 	"huy": ("Đã huỷ", "x"),
+	# #749: ca phát sinh và ngày giờ linh hoạt tính theo giờ thực làm, không có giờ ca để so.
+	"du_gio": ("Đủ giờ", "g"), "thieu_gio": ("Thiếu giờ", "y"), "can_xem": ("Chờ quản lý xử lý", "y"),
 }
+# #749: giờ ra tạm mà _tao_phat_sinh từng ghi khi chưa biết giờ ra thật. Không phải giờ ra, không dùng
+# để chia công hay báo về sớm; chỉ còn là hạn quên chấm ra của dòng cũ.
+GIO_RA_TAM = "23:59"
+CHUAN_GIAY_TOAN_THOI_GIAN = 28800
 
 
 # ------------------------------------------------------------- thuần: giờ, ngày
@@ -710,6 +716,8 @@ def tinh_ca(r, cd, bay_gio, nghi_duyet=None, xin=None):
 			return _kq("quen_ra", muon if muon > cho_muon else 0, 0, 0, 0)
 	if ra and not vao:
 		return _kq("quen_vao", 0, som if som > cho_som else 0, 0, 0)
+	if phat_sinh_tam(r):
+		return _kq_phat_sinh(r, vao, ra)
 	toan_tg = str(r.get("loai_nv") or "").lower().startswith("toàn")
 	duoi = "tt" if toan_tg else "bt"
 	tc = cd["theo_ca"]
@@ -738,6 +746,60 @@ def tinh_ca(r, cd, bay_gio, nghi_duyet=None, xin=None):
 	if r.get("phat_sinh"):
 		k["chu"] = "Ca phát sinh"
 		k["mau"] = "g"
+	return k
+
+
+def phat_sinh_tam(r):
+	"""THUẦN (#749): dòng ca phát sinh không có giờ ra thật để so. Dòng giờ linh hoạt, hoặc dòng cũ do
+	lượt chấm tạo (có giờ vào chấm, giờ ra tạm 23:59). Dòng bổ sung công có giờ vào, ra thật thì không vào đây."""
+	if not r.get("phat_sinh"):
+		return False
+	if r.get("linh_hoat"):
+		return True
+	return str(r.get("gio_ra") or "")[:5] == GIO_RA_TAM and bool(r.get("vao_luc"))
+
+
+def chuan_giay_cua(r):
+	"""THUẦN: số giây một ngày công đủ của dòng ca phát sinh. Dòng giờ linh hoạt giữ chuẩn của người
+	lúc chấm (chuan_giay). Dòng thường: toàn thời gian 8 giờ; nhóm khác chưa có chuẩn thì trả None,
+	không tự đoán 8 giờ cho mọi người."""
+	g = int(r.get("chuan_giay") or 0)
+	if g > 0:
+		return g
+	if str(r.get("loai_nv") or "").lower().startswith("toàn"):
+		return CHUAN_GIAY_TOAN_THOI_GIAN
+	return None
+
+
+def cong_theo_giay(giay, chuan, he_so):
+	"""THUẦN: công theo giây thực làm. Đủ chuẩn thì đúng hệ số; thiếu thì cắt xuống ba số lẻ, không làm tròn
+	lên (7 giờ 59 phút 59 giây không thành 1 công)."""
+	if not chuan:
+		return 0.0
+	if giay >= chuan:
+		return round(float(he_so), 3)
+	return math.floor(float(he_so) * giay / chuan * 1000) / 1000.0
+
+
+def _kq_phat_sinh(r, vao, ra):
+	"""THUẦN (#749): một dòng ca phát sinh đã có đủ giờ vào, ra. Không so với giờ ra tạm, không có đi muộn,
+	về sớm; công theo giây thực làm so với chuẩn công của nhóm."""
+	nghi = int(r.get("nghi_giua") or 0) * 60
+	giay = max(0, int((ra - vao).total_seconds()) - nghi) if vao and ra and ra > vao else 0
+	chuan = chuan_giay_cua(r)
+	he_so = float(r.get("he_so") or 1)
+	cong = cong_theo_giay(giay, chuan, he_so)
+	if chuan is None:
+		k = _kq("phat_sinh", 0, 0, round(giay / 3600.0, 2), 0)
+		k["thieu_chuan"] = 1
+	elif giay >= chuan:
+		k = _kq("du_gio", 0, 0, round(giay / 3600.0, 2), cong)
+	else:
+		k = _kq("thieu_gio", 0, 0, round(giay / 3600.0, 2), cong)
+	if r.get("phat_sinh") and not r.get("linh_hoat") and k["k"] == "du_gio":
+		k["chu"] = "Ca phát sinh"
+	k["giay"] = giay
+	k["du_giay"] = max(0, giay - chuan) if chuan else 0
 	return k
 
 
@@ -1217,7 +1279,7 @@ def _ghi_nk_cd(cu, moi):
 
 F_LICH = ["name", "ngay", "nhan_vien", "ho_ten", "bo_phan", "diem", "ca", "ten_ca", "gio_vao", "gio_ra", "nghi_giua", "cho_muon",
 	"cho_som", "can_ra", "he_so", "loai_nv", "trang_thai", "phat_sinh", "vao_luc", "ra_luc", "sua_vao", "sua_ra", "ly_do_sua",
-	"nguoi_sua", "cho_xac_nhan", "ban_luu", "nhac_vao", "nhac_ra"]
+	"nguoi_sua", "cho_xac_nhan", "ban_luu", "nhac_vao", "nhac_ra", "linh_hoat", "chuan_giay"]
 
 
 def dong_lich(loc, chi_ma=None):
@@ -1240,10 +1302,12 @@ def tinh_nhieu(ds, cd=None, bay_gio=None):
 	for r in ds:
 		x = nx.get(r.name) or {}
 		t = tinh_ca(r, cd, bay_gio, x.get("nghi"), x)
-		if r.phat_sinh and r.trang_thai == DA_GUI:
+		if r.phat_sinh and r.trang_thai == DA_GUI and not r.get("linh_hoat"):
 			t["phat_sinh_da_duyet"] = 1
 		ra.append((r, t))
-	return ra
+	# #749: ngày giờ linh hoạt cộng các lượt theo NGÀY, một nguồn cho mọi màn, báo cáo và tệp lương.
+	from vagabond import cong_linh_hoat as lh
+	return lh.gop_ngay(ra, cd, bay_gio)
 
 
 def _cho_man_dong(r, t, hom_nay):
@@ -1296,7 +1360,19 @@ def cua_toi(tb=None):
 		"anh_dang_ky": anh_dk.get("anh_dang_ky_tt") or "",
 		"gan_day": [_cho_man_dong(r, t, hn) for r, t in reversed(tinh) if t["k"] not in ("sap_toi",)][:7],
 		"tb_tt": tb_tt, "kiem": cd["kiem"], "viec": _viec_cua_ca(hs, [x for x in (ca, nut.get("ca2")) if x], bg),
+		"linh_hoat": _linh_hoat_hom_nay(hs, cd, bg),
 	}
+
+
+def _linh_hoat_hom_nay(hs, cd, bg):
+	"""#749: tóm tắt ngày giờ linh hoạt cho màn Chấm công. Lỗi đọc không được làm hỏng màn chấm công."""
+	try:
+		from vagabond import cong_linh_hoat as lh
+		che, chuan = lh.che_do_cua(hs.nhan_vien, bg.date())
+		return {"che_do": che, "chuan_giay": chuan or 0, "hom_nay": lh.tom_tat_hom_nay(hs.nhan_vien, bg, cd) if che == lh.LINH_HOAT else None}
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "cham_cong: tom tat gio linh hoat")
+		return None
 
 
 def _viec_cua_ca(hs, ca, bg):
@@ -1389,7 +1465,9 @@ def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None):
 	cho_xn = dk["cho_duyet"] or (cd["chup_anh"] and not dy.get("anh"))
 	diem = dk["diem"] or (r.diem if r else "") or ""
 	if viec == "phat_sinh":
-		r = _tao_phat_sinh(hs, bg, diem, cd)
+		# #749: người được cấp Giờ linh hoạt, ngày không có lịch: ghi thẳng, không tạo đơn chờ duyệt.
+		from vagabond import cong_linh_hoat as lh
+		r = _tao_phat_sinh(hs, bg, diem, cd, lh.ap_dung(lh.che_do_cua(hs.nhan_vien, hn), dong, bg))
 		viec = "vao"
 	if viec == "ra":
 		# v752: việc của ca chưa xong (công tắc "Xong việc mới được Ra ca") thì không ghi Ra ca.
@@ -1434,14 +1512,19 @@ def bien_nhan_lap(v, bg):
 		"cho_xac_nhan": 1 if v.get("cho_xac_nhan") else 0, "cho_giay": max(1, 60 - max(0, da))}
 
 
-def _tao_phat_sinh(hs, bg, diem, cd):
-	doc = frappe.get_doc({"doctype": DT_LICH, "ngay": bg.date(), "nhan_vien": hs.nhan_vien, "ho_ten": hs.ho_ten,
-		"bo_phan": hs.bo_phan, "diem": diem, "ten_ca": "Ca phát sinh", "gio_vao": str(bg)[11:16], "gio_ra": "23:59",
+def _tao_phat_sinh(hs, bg, diem, cd, chuan_giay=None):
+	"""chuan_giay khác None: người được cấp Giờ linh hoạt (#749), dòng Đã gửi ngay và không có yêu cầu duyệt."""
+	gt = {"doctype": DT_LICH, "ngay": bg.date(), "nhan_vien": hs.nhan_vien, "ho_ten": hs.ho_ten,
+		"bo_phan": hs.bo_phan, "diem": diem, "ten_ca": "Ca phát sinh", "gio_vao": str(bg)[11:16], "gio_ra": GIO_RA_TAM,
 		"he_so": 1, "can_ra": 1, "loai_nv": hs.loai_nv or "", "phat_sinh": 1,
-		"trang_thai": DA_GUI if cd["tu_duyet_phat_sinh"] else CHO_DUYET, "ban_luu": 0})
+		"trang_thai": DA_GUI if cd["tu_duyet_phat_sinh"] else CHO_DUYET, "ban_luu": 0}
+	if chuan_giay:
+		from vagabond import cong_linh_hoat as lh
+		gt.update(lh.gia_tri_dong_moi(chuan_giay, bg))
+	doc = frappe.get_doc(gt)
 	doc.flags.vgb_cc = True
 	doc.insert(ignore_permissions=True)
-	if not cd["tu_duyet_phat_sinh"]:
+	if not cd["tu_duyet_phat_sinh"] and not chuan_giay:
 		from vagabond import yeu_cau_ns as yc
 		yc.tao_phat_sinh(doc, hs)
 	return frappe._dict(doc.as_dict())

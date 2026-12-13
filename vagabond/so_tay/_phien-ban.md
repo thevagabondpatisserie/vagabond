@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v800
+- Giờ linh hoạt: ngày không có lịch vẫn tính công
+- Ca phát sinh: công theo giờ thực làm
+
 ## v798
 - Hồ sơ giám đốc tự duyệt
 

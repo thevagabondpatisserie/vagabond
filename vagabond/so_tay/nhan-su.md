@@ -963,3 +963,44 @@ Từ khoá: giám đốc tự duyệt, hồ sơ giám đốc, hồ sơ chủ, t�
 - Chỉ áp cho hồ sơ của chính tài khoản có vai giám đốc hoặc quản trị. Hồ sơ người khác vẫn chờ Kế toán, giám đốc duyệt.
 - Máy kiểm hồ sơ vẫn chạy: còn dòng đỏ thì chưa gửi được.
 - Hồ sơ của tài khoản có vai Giám đốc không bắt buộc bằng tốt nghiệp THPT và sơ yếu lý lịch (có thì vẫn tải lên được). Nhân viên khác vẫn theo Cài đặt nhân sự.
+
+## Giờ linh hoạt: ngày không có lịch vẫn tính công
+Từ khoá: giờ linh hoạt, không có lịch, ca phát sinh, đủ 8 giờ, chế độ giờ làm, vào ra nhiều lượt
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc | Chế độ giờ làm của từng người | Đặt chế độ |
+| Nhân viên được cấp | Chấm công (/cham-cong) | [[Vào ca]], [[Ra ca]] |
+
+**Trước đây:** chấm khi chưa có ca trong lịch thì thành Ca phát sinh, chờ quản lý duyệt.
+
+**Từ nay**, với người được cấp Giờ linh hoạt, ngày không có lịch:
+- Bấm [[Vào ca]] là ghi ngay, không đơn chờ duyệt, không tin cho quản lý.
+- Vào, ra nhiều lượt. Máy chủ cộng các khoảng làm, không cộng phần trùng, không tính khoảng trống.
+- Đủ 8 giờ (đúng 28.800 giây), đã [[Ra ca]], không còn ngoại lệ thì tự ghi 1 công thường. Phần vượt giữ riêng, không tự tính tăng ca. Không có đi muộn, về sớm.
+- Còn ngoại lệ thì chip "Chờ quản lý xử lý": quên [[Ra ca]], xác minh chưa đạt, nghỉ nửa ngày, hai lượt chồng giờ.
+- Ngày có lịch xếp, kể cả bấm ngoài khung ca, vẫn theo lịch. Wifi, vị trí, ảnh, thiết bị, lời đồng ý vẫn kiểm.
+
+**Bạn cần làm**
+| Ai | Việc |
+|---|---|
+| Kế toán, giám đốc | Đặt chế độ từ hôm nay trở đi, không tự đặt cho mình. Thu hồi thì đặt lại Theo lịch từ một ngày sau. |
+| Nhân viên được cấp | Nhớ bấm [[Ra ca]] mỗi lượt. Lượt vào quá 16 giờ chưa ra là quên chấm ra. |
+
+**Lưu ý:** mỗi lần đặt là một dòng lịch sử, công ngày đã qua không đổi. Chuẩn mặc định 8 giờ, đặt từ 1 tới 12 giờ. Không có công tắc tự duyệt cho cả tiệm.
+
+## Ca phát sinh: công theo giờ thực làm
+Từ khoá: ca phát sinh, 0,501 công, về sớm, giờ ra tạm, tính công
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý, Kế toán | Duyệt yêu cầu nhân sự, Bảng chấm công | [[Duyệt]] |
+
+**Trước đây:** ca phát sinh đã duyệt bị so với giờ ra tạm 23:59, nên ca 08:00 tới 16:00 đủ 8 giờ chỉ ra 0,501 công và hiện về sớm.
+
+**Từ nay:**
+- Ca phát sinh đã duyệt tính công theo giờ thực làm so với chuẩn công của nhóm: toàn thời gian 8 giờ. Nhóm chưa có chuẩn thì hiện giờ làm nhưng công để 0, quản lý xử lý.
+- Làm thiếu giờ thì công theo tỉ lệ, cắt xuống ba số lẻ; không làm tròn lên thành 1 công.
+- Không còn về sớm hay đi muộn cho ca phát sinh.
+
+**Bạn cần làm:** Không đổi thao tác. Công của các ca đã qua không tính lại.
