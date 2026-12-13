@@ -1306,9 +1306,66 @@ def can_nhac(v, bay_gio):
 	return bool(han and han - datetime.timedelta(minutes=int(v["nhac_phut"])) <= bay_gio < han)
 
 
+def cau_nhac(ds, bay_gio):
+	"""THUẦN (v802): (câu việc, chữ trước đường dẫn, chữ hạn) cho tin Việc cần làm của một nhóm việc
+	cùng điểm, ca, hạn. ds: [{ten_viec, ho_ten, cach, han_den}], ho_ten là người phải làm theo lịch hiện
+	tại (rỗng với việc chung). Hạn là hạn của việc giao, nên luôn có căn cứ."""
+	from vagabond import nhac_viec
+
+	ds = list(ds or [])
+	han = min((_luc(v.get("han_den")) for v in ds if _luc(v.get("han_den"))), default=None)
+	if len(ds) == 1:
+		v = ds[0]
+		if v.get("cach") == "chung" or not v.get("ho_ten"):
+			cau = "một người trong ca làm xong việc %s và bấm Đã xong trên app" % v.get("ten_viec")
+		else:
+			cau = "%s làm xong việc %s và bấm Đã xong trên app" % (v.get("ho_ten"), v.get("ten_viec"))
+		mo = "Mở việc để đánh dấu"
+	else:
+		ten = [("%s (%s)" % (v.get("ten_viec"), v.get("ho_ten"))) if v.get("ho_ten") and v.get("cach") != "chung"
+			else v.get("ten_viec") for v in ds]
+		cau = "làm xong %d việc của ca và bấm Đã xong trên app: %s" % (len(ds), nhac_viec.ke_ten(ten, 6))
+		mo = "Mở danh sách việc để đánh dấu"
+	return cau[:1].upper() + cau[1:], mo, nhac_viec.chu_han(han, _luc(bay_gio))
+
+
+def _ten_diem(diem):
+	try:
+		return {d["ma"]: d["ten"] for d in _cc()._cd()["diem"]}.get(diem or "", diem or "")
+	except Exception:
+		return diem or ""
+
+
+def _soan_nhac(ds, bg):
+	"""Tin Việc cần làm cho một lô việc (cùng điểm, ca, hạn): (nội dung, đường dẫn)."""
+	from vagabond import nhac_viec
+	v0 = ds[0]
+	noi = ", ".join(x for x in (_ten_diem(v0.get("diem")), v0.get("ten_ca") or "") if x)
+	cau, mo, han_chu = cau_nhac(ds, bg)
+	link = nhac_viec.link("cv", [v.get("name") for v in ds])
+	ten_dau = len(ds) == 1 and v0.get("cach") != "chung" and bool(v0.get("ho_ten"))
+	return nhac_viec.soan(noi, cau, mo, link, han_chu, giu_hoa=ten_dau), link
+
+
+def _nguoi_hien_tai(ds):
+	"""Người phải làm từng việc theo lịch hiện tại (Codex #690: ca huỷ, nghỉ đã duyệt thì không ai;
+	Làm thay, Đổi ca thì người mới). Trả {tên việc: "Họ tên, Họ tên"}; việc không còn ai thì vắng."""
+	tv, _trong_nv = _thanh_vien(ds)
+	moi = sorted({n for v in ds for n in tv.get(v.name) or []})
+	ten_nv = {e.name: e.employee_name for e in frappe.get_all("Employee", filters={"name": ["in", moi or [""]]},
+		fields=["name", "employee_name"], limit_page_length=0)}
+	return {v.name: ", ".join(ten_nv.get(n, n) for n in tv[v.name]) for v in ds if tv.get(v.name)}
+
+
 def nhac_truoc_han(chi_ma=None, bay_gio=None):
-	"""5 phút một lần: việc sắp tới hạn mà chưa làm thì nhắc nhóm Nhân sự qua Zalo, mỗi việc một lần.
-	Đánh dấu trên dòng việc SAU khi khoá dòng; tin không vào sổ (có nhóm nhận) thì gỡ dấu."""
+	"""5 phút một lần: việc sắp tới hạn mà chưa làm thì nhắc qua Zalo, mỗi việc một lần.
+	Đánh dấu trên dòng việc SAU khi khoá dòng; tin không vào sổ (có nhóm nhận) thì gỡ dấu.
+
+	v802 (anh Việt 13/12/2026): tin theo mẫu Việc cần làm (ở đâu, trước mấy giờ, ai làm việc gì),
+	đường dẫn mở đúng tập việc đã nhắc trên màn Việc được nhắc (không còn về màn Chấm công chung).
+	Một tin tối đa 8 việc (ô nguon 140 ký tự). Trước khi gửi (kể cả sau giờ im, gửi lại sau lỗi) máy
+	đọc lại và soạn lại chỉ với việc còn Chưa làm, đúng người hiện tại (soan_lai_nhac)."""
+	from vagabond import nhac_viec
 	cc = _cc()
 	bg = _luc(bay_gio) or cc._bay_gio()
 	loc = {"trang_thai": CHUA, "nhac": 0, "nhac_phut": [">", 0], "han_den": ["between", [bg, bg + datetime.timedelta(minutes=31)]]}
@@ -1316,17 +1373,11 @@ def nhac_truoc_han(chi_ma=None, bay_gio=None):
 		loc["name"] = ["in", list(chi_ma) or [""]]
 	nhom = {}
 	ung = [v for v in frappe.get_all(DT, filters=loc, fields=F_VIEC, limit_page_length=500) if can_nhac(v, bg)]
-	# Người phải làm theo lịch hiện tại (Codex #690): ca đã huỷ, người đã duyệt nghỉ thì không nhắc;
-	# việc riêng đã đổi người (Làm thay, Đổi ca) thì nhắc tên người mới.
-	tv, _trong_nv = _thanh_vien(ung)
-	moi = sorted({n for v in ung if v.cach != "chung" for n in tv.get(v.name) or []})
-	ten_nv = {e.name: e.employee_name for e in frappe.get_all("Employee", filters={"name": ["in", moi or [""]]},
-		fields=["name", "employee_name"], limit_page_length=0)}
+	ai = _nguoi_hien_tai(ung)
 	for v in ung:
-		if not tv.get(v.name):
+		if not ai.get(v.name):
 			continue
-		if v.cach != "chung":
-			v.ho_ten = ", ".join(ten_nv.get(n, n) for n in tv[v.name])
+		v["ho_ten"] = ai[v.name] if v.cach != "chung" else ""
 		r = frappe.db.sql("select trang_thai, nhac from `tab%s` where name=%%s for update" % DT, (v.name,))
 		if not r or r[0][0] != CHUA or r[0][1]:
 			continue
@@ -1335,25 +1386,105 @@ def nhac_truoc_han(chi_ma=None, bay_gio=None):
 	if not nhom:
 		return {"nhac": 0}
 	from vagabond import kenh_zalo
-	from frappe.utils import get_url
 	n = 0
-	for (diem, ten_ca, han), ds in sorted(nhom.items()):
-		khoa = "viec-nhac:%s" % hashlib.sha1(",".join(sorted(v.name for v in ds)).encode()).hexdigest()[:16]
-		ten = kenh_zalo.bao_hoac_ghi_loi("viec", "tuyen_dung", "Việc sắp tới hạn %s, %s" % (han[11:16], ten_ca),
-			[("%s (%s)" % (v.ten_viec, v.ho_ten)) if v.ho_ten else v.ten_viec for v in ds] + ["Điểm làm: %s" % diem],
-			link=get_url("/bep/cham-cong"), khoa=khoa, ma_tin="ns_viec_nhac", kiem="viec_chua_xong", nguon=",".join(v.name for v in ds)[:500])
-		if not ten and kenh_zalo.co_nhom_nhan("viec", "tuyen_dung", "ns_viec_nhac"):
-			for v in ds:
-				frappe.db.sql("update `tab%s` set nhac=0 where name=%%s" % DT, (v.name,))
-			continue
-		n += len(ds)
+	for (diem, ten_ca, han), tat_ca in sorted(nhom.items()):
+		for ds in nhac_viec.chia_lo(sorted(tat_ca, key=lambda x: x.name)):
+			noi_dung, link = _soan_nhac(ds, bg)
+			ma = [v.name for v in ds]
+			ten = kenh_zalo.bao_hoac_ghi_loi("viec", "tuyen_dung", "Việc sắp tới hạn %s, %s" % (han[11:16], ten_ca), [],
+				link=link, khoa=nhac_viec.khoa("cv", "truoc_han", ma, han), ma_tin="ns_viec_nhac", kiem="viec_chua_xong",
+				nguon=nhac_viec.ghep_nguon(ma), noi_dung=noi_dung)
+			if not ten and kenh_zalo.co_nhom_nhan("viec", "tuyen_dung", "ns_viec_nhac"):
+				for v in ds:
+					frappe.db.sql("update `tab%s` set nhac=0 where name=%%s" % DT, (v.name,))
+				continue
+			n += len(ds)
 	return {"nhac": n}
 
 
-def con_viec_chua_xong(nguon):
-	"""Cho kênh Zalo (DIEU_KIEN "viec_chua_xong"): tin nhắc còn việc nào chưa làm và chưa quá hạn không."""
+def _con_mo(nguon, bg):
 	ma = [x for x in str(nguon or "").split(",") if x]
 	if not ma:
-		return False
+		return []
+	return frappe.get_all(DT, filters={"name": ["in", ma], "trang_thai": CHUA, "han_den": [">", bg]}, fields=F_VIEC,
+		order_by="name asc", limit_page_length=0)
+
+
+def soan_lai_nhac(nguon):
+	"""Cho kênh Zalo (SOAN_LAI "viec_chua_xong"), ngay trước khi gửi: soạn lại tin chỉ với việc còn
+	Chưa làm, chưa quá hạn và còn người phải làm theo lịch hiện tại. Không còn việc nào: None (tin
+	đã bị bỏ ở bước kiểm lại)."""
 	bg = _cc()._bay_gio()
-	return bool(frappe.get_all(DT, filters={"name": ["in", ma], "trang_thai": CHUA, "han_den": [">", bg]}, limit_page_length=1))
+	ds = _con_phai_nhac(nguon, bg)
+	if not ds:
+		return None
+	return _soan_nhac(ds, bg)[0]
+
+
+def _con_phai_nhac(nguon, bg):
+	"""MỘT nguồn cho kiểm lại (con_viec_chua_xong) và soạn lại (soan_lai_nhac), Codex #755: việc còn
+	Chưa làm, chưa quá hạn VÀ còn người phải làm theo lịch hiện tại (ca huỷ, nghỉ duyệt thì bỏ)."""
+	ds = _con_mo(nguon, bg)
+	ai = _nguoi_hien_tai(ds) if ds else {}
+	ds = [v for v in ds if ai.get(v.name)]
+	for v in ds:
+		v["ho_ten"] = ai[v.name] if v.cach != "chung" else ""
+	return ds
+
+
+def ca_dang_lam(ngay, han_den, bay_gio):
+	"""THUẦN (v802, Codex #755): việc thuộc ca đang thao tác trên màn Chấm công: ca hôm nay, hoặc ca
+	qua đêm bắt đầu hôm qua mà hạn việc rơi vào hôm nay (việc mang ngày bắt đầu ca)."""
+	bg = _luc(bay_gio)
+	if not bg or not ngay:
+		return False
+	d = _ngay(ngay)
+	if str(d) == str(bg.date()):
+		return True
+	han = _luc(han_den)
+	return str(d) == str(bg.date() - datetime.timedelta(days=1)) and bool(han) and han.date() == bg.date()
+
+
+def tap_nhac(ma, bay_gio=None):
+	"""Màn Việc được nhắc, loại cv: việc trong tập mà người đang mở được xem, trạng thái hiện tại.
+	Được xem: đang là người phải làm theo lịch hiện tại, là người đã bấm Đã xong/Không làm được, hoặc
+	là quản lý có việc trong phạm vi (cùng luật màn Công việc). Mở link chỉ để đọc."""
+	cc = _cc()
+	bg = _luc(bay_gio) or cc._bay_gio()
+	ds = frappe.get_all(DT, filters={"name": ["in", list(ma) or [""]]}, fields=F_VIEC, limit_page_length=0)
+	hs = _hs()
+	nv = hs.nhan_vien if hs else None
+	trong_pv = set()
+	if ds and cc.la_quan_ly():
+		trong_pv = {v.name for v in _loc_pham_vi(ds, cc.quan_ly_cua())}
+	tv, _trong_nv = _thanh_vien(ds)
+	ten_diem = {}
+	try:
+		ten_diem = {d["ma"]: d["ten"] for d in cc._cd()["diem"]}
+	except Exception:
+		pass
+	ra = []
+	for v in sorted(ds, key=lambda x: (str(x.han_den or ""), x.name)):
+		cua_toi = bool(nv and nv in (tv.get(v.name) or []))
+		minh_lam = bool(nv and v.nv_xong == nv)
+		if not (cua_toi or minh_lam or v.name in trong_pv):
+			continue
+		x = _cho_man_ql(v, bg, tv)
+		if cua_toi and v.trang_thai == CHUA and ca_dang_lam(v.ngay, v.han_den, bg):
+			mo = "cham_cong"
+		elif v.name in trong_pv:
+			mo = "cv_ct"
+		else:
+			mo = ""
+		ra.append({"ma": v.name, "ten": v.ten_viec, "phu": "%s · %s · Hạn %s" % (x["ai"] or (v.ten_ca or "Ca"), v.ten_ca or "Ca", x["han"])
+			if v.cach != "chung" else "%s · Hạn %s" % (x["ai"], x["han"]),
+			"nhom": ten_diem.get(v.diem or "", v.diem or ""), "k": x["k"], "chu": x["chu"], "mau": x["mau"], "mo": mo,
+			"ngay": str(v.ngay), "ly_do": v.ly_do or "", "nguoi_xong": v.ho_ten_xong or ""})
+	return {"dong": ra, "an": len(ma) - len(ra), "mo_rong": {"khoa": "NSCV" if trong_pv else "NSCC",
+		"chu": "Mọi việc hôm nay" if trong_pv else "Chấm công của tôi"}}
+
+
+def con_viec_chua_xong(nguon):
+	"""Cho kênh Zalo (DIEU_KIEN "viec_chua_xong"): tin nhắc còn việc nào chưa làm, chưa quá hạn và còn
+	người phải làm theo lịch hiện tại không (v802, Codex #755: ca huỷ hết người trước giờ gửi thì bỏ tin)."""
+	return bool(_con_phai_nhac(nguon, _cc()._bay_gio()))

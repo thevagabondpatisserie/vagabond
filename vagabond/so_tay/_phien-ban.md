@@ -15,6 +15,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v803
 - Tin cảm ơn báo điểm chỉ gửi người đặt
 
+## v802
+- Tin VIỆC CẦN LÀM trên Zalo và màn Việc được nhắc
+- Xác nhận hàng chuyển về kho tôi
+
 ## v801
 - Thu tiền đơn web khách trả tại quầy
 

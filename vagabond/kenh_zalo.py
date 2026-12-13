@@ -294,8 +294,9 @@ TIN = {
 		"Phiếu điều chuyển vừa ghi sổ: kho đi, kho đến, tên hàng, số lượng.", "thong_bao", "kho"),
 	"kho_da_nhan_chuyen": ("Kho", "Kho nhận đã xác nhận hàng điều chuyển",
 		"Kho nhận vừa xác nhận số thực nhận; nhận thiếu thì báo kèm dòng lệch.", "thong_bao", "kho"),
+	# v802: gộp một tin mỗi kho nhận (tối đa 8 phiếu), mỗi phiếu nhắc một lần, link mở đúng tập phiếu.
 	"kho_chuyen_chua_nhan": ("Kho", "Hàng chuyển tới quá 2 giờ chưa xác nhận",
-		"Mỗi giờ: phiếu điều chuyển đã ghi sổ từ 2 giờ mà kho nhận chưa xác nhận.", "viec", "kho"),
+		"Mỗi giờ, một tin mỗi kho nhận: phiếu ghi sổ quá 2 giờ chưa xác nhận, mỗi phiếu nhắc một lần.", "viec", "kho"),
 	"kho_ycdc_moi": ("Kho", "Yêu cầu điều chuyển mới",
 		"Bộ phận vừa gửi yêu cầu chuyển hàng giữa kho: kho đi, kho đến, tên hàng, ngày cần.", "viec", "kho"),
 	"kho_ycdc_treo": ("Kho", "Yêu cầu điều chuyển treo quá 2 ngày (08:00)",
@@ -343,7 +344,7 @@ TIN = {
 		"Tới giờ ca mà chưa chấm vào, hoặc hết ca chưa chấm ra: tên người và ca, mỗi ca nhắc một lần cho mỗi đầu.", "viec", "tuyen_dung"),
 	# v752 (anh Việt duyệt 08/12/2026): Công việc của ca (cong_viec.py).
 	"ns_viec_nhac": ("Nhân sự", "Nhắc việc của ca sắp hết hạn",
-		"Trước hạn 15 hoặc 30 phút (theo cấu hình Giao việc tự động): việc còn Chưa làm, tên người và ca.", "viec", "tuyen_dung"),
+		"Trước hạn 15 hoặc 30 phút: việc còn Chưa làm, ai làm, ở đâu, trước mấy giờ, link mở đúng việc.", "viec", "tuyen_dung"),
 	"ns_viec_khong": ("Nhân sự", "Việc của ca không làm được",
 		"Nhân viên bấm Không làm được kèm lý do: tên việc, người báo, ca, lý do để quản lý xét.", "viec", "tuyen_dung"),
 	"ns_viec_danh_gia": ("Nhân sự", "Điểm hoàn thành việc dưới mức",
@@ -418,6 +419,16 @@ DIEU_KIEN = {
 	"ds_thieu_thu": "vagabond.doi_soat_thu.con_thieu_thu",
 	# v644: Marketing đã thêm ảnh (hết Chờ ảnh) thì không nhắc nữa.
 	"banh_cho_anh": "vagabond.banh_web.con_cho_anh",
+	# v802: phiếu điều chuyển trong tin đã được kho nhận xác nhận hết (hoặc huỷ) thì bỏ.
+	"dc_chua_nhan": "vagabond.tin_kho.con_chua_nhan",
+}
+
+# v802 (anh Việt 13/12/2026): tin Việc cần làm đến lúc gửi chỉ nhắc phần CHƯA xong. Mã kiểm -> hàm
+# (nguon) trả nội dung soạn lại với trạng thái hiện tại (None: giữ tin cũ). Gọi ngay trước khi gửi,
+# sau bước kiểm lại, cả khi gửi lại sau lỗi mạng và khi xả giờ im. Chỉ tra trong bảng này.
+SOAN_LAI = {
+	"viec_chua_xong": "vagabond.cong_viec.soan_lai_nhac",
+	"dc_chua_nhan": "vagabond.tin_kho.soan_lai_chua_nhan",
 }
 BO_QUA = "Bỏ qua (đã xử lý)"
 CHO_GUI = "Chờ gửi"
@@ -1213,7 +1224,7 @@ def cat_dong(ds, toi_da=12, don_vi="đơn"):
 
 
 def bao(loai, chu_de, tieu_de, dong=None, link=None, khoa=None, nguoi=None, han=None, kiem=None, nguon=None,
-		ma_tin=None, noi_dung=None, anh=None, dau=None):
+		ma_tin=None, noi_dung=None, anh=None, dau=None, chi_chat=None):
 	"""Điểm gọi DUY NHẤT cho mọi nơi trong app. Không ném lỗi ra ngoài, TRỪ lỗi làm chết
 	cả giao dịch (deadlock, chờ khoá quá hạn): khi đó chứng từ phải dừng, không được báo
 	thành công trong khi cơ sở dữ liệu đã rollback (Codex #428 vòng 12).
@@ -1229,6 +1240,8 @@ def bao(loai, chu_de, tieu_de, dong=None, link=None, khoa=None, nguoi=None, han=
 	ảnh, chữ của tin thành chú thích ảnh. Zalo tự tải ảnh từ đường dẫn này.
 	dau: dấu nội dung (v654, tin Bánh có sẵn hôm nay) ghi kèm dòng hộp thư, để
 	nơi phát đọc lại từ sổ xem lần trước đã báo trạng thái nào.
+	chi_chat: mã chat (v802); có thì chỉ ghi cho nhóm đó, cho nơi phát tự xét "đã nhắc" theo từng
+	nhóm (tin_kho.nhac_chuyen_chua_nhan).
 
 	Codex #425: ghi tin vào sổ ("Chờ gửi") NGAY TRONG giao dịch của chứng từ,
 	rồi mới xếp hàng đợi sau commit. Chứng từ rollback thì tin cũng mất theo;
@@ -1238,7 +1251,7 @@ def bao(loai, chu_de, tieu_de, dong=None, link=None, khoa=None, nguoi=None, han=
 			return
 		tin = {"loai": loai, "chu_de": chu_de, "tieu_de": tieu_de, "dong": list(dong or []),
 			"link": link, "khoa": khoa, "nguoi": nguoi, "han": han, "kiem": kiem, "nguon": nguon,
-			"ma_tin": ma_tin, "noi_dung": noi_dung, "anh": anh, "dau": dau}
+			"ma_tin": ma_tin, "noi_dung": noi_dung, "anh": anh, "dau": dau, "chi_chat": chi_chat}
 		ten = _ghi_hop_thu(tin)
 		if ten:
 			frappe.db.after_commit.add(lambda: _xep(ten))
@@ -1297,7 +1310,10 @@ def _ghi_hop_thu(tin):
 			frappe.log_error("Tin %s mang số tiền, đã bỏ %s chỗ trước khi gửi." % (tin.get("ma_tin"), bo),
 				"kenh_zalo: tin don hang lot tien")
 	ra = []
+	chi = str(tin.get("chi_chat") or "").strip()
 	for n in chon_nhom(_cac_nhom(), tin.get("loai"), tin.get("chu_de"), tin.get("ma_tin")):
+		if chi and str(n.get("chat_id") or "").strip() != chi:
+			continue
 		ten = khoa_tin(tin.get("khoa") or frappe.generate_hash(length=12), n.get("chat_id"))
 		sp = "zl_" + frappe.generate_hash(length=8)
 		frappe.db.savepoint(sp)
@@ -1345,6 +1361,37 @@ def _con_can(kiem, nguon):
 		return True
 
 
+def soan_lai(kiem, nguon, noi_dung, ham):
+	"""THUẦN: (nội dung sẽ gửi, đổi). ham(nguon) trả tin mới; trả None nghĩa là KHÔNG còn gì phải nhắc
+	(Codex #755: ca huỷ hết người trước giờ gửi), khi đó trả (None, True) để nơi gửi bỏ tin. Lỗi thì giữ
+	tin cũ (không chặn gửi), đổi = None để ghi Error Log."""
+	if not kiem or not ham:
+		return noi_dung, False
+	try:
+		moi = ham(nguon)
+	except Exception:
+		return noi_dung, None
+	if moi is None:
+		return None, True
+	moi = tin_soan_san(moi) if moi else ""
+	if not moi or moi == noi_dung:
+		return noi_dung, False
+	return moi, True
+
+
+def _soan_lai(ten, r):
+	"""Soạn lại một dòng sắp gửi (SOAN_LAI); đổi thì ghi lại noi_dung để sổ đúng tin đã gửi.
+	Trả None khi không còn gì phải nhắc: nơi gọi bỏ tin (Bỏ qua), không gửi."""
+	kiem = r.get("kiem")
+	ham = (lambda nguon: frappe.get_attr(SOAN_LAI[kiem])(nguon)) if kiem in SOAN_LAI else None
+	tin, doi = soan_lai(kiem, r.get("nguon"), r.get("noi_dung"), ham)
+	if doi is None:
+		frappe.log_error("Không soạn lại được tin Zalo (%s); gửi tin cũ." % kiem, "kenh_zalo: soan lai loi")
+	elif doi and tin is not None:
+		frappe.db.set_value("Vagabond Tin Kenh", ten, "noi_dung", tin, update_modified=False)
+	return tin
+
+
 def gui_hang_doi(ten):
 	"""Chạy trong worker: gửi các dòng Chờ gửi theo tên. Mỗi dòng claim nguyên tử."""
 	if not _bat():
@@ -1382,6 +1429,12 @@ def _gui_mot(ten, theo_chat, gio):
 		return
 	# Codex #413 P2: hỏi lại ngay trước HTTP, không tin ảnh chụp lúc tạo tin.
 	if not _con_can(r.get("kiem"), r.get("nguon")):
+		frappe.db.set_value("Vagabond Tin Kenh", ten, {"trang_thai": BO_QUA, "luc_gui": now_datetime()})
+		frappe.db.commit()
+		return
+	# v802: chỉ nhắc phần chưa xong, đúng người hiện tại; không còn gì thì bỏ tin.
+	r["noi_dung"] = _soan_lai(ten, r)
+	if r["noi_dung"] is None:
 		frappe.db.set_value("Vagabond Tin Kenh", ten, {"trang_thai": BO_QUA, "luc_gui": now_datetime()})
 		frappe.db.commit()
 		return
@@ -1486,7 +1539,9 @@ def xa_gio_im():
 		ds = _nhan_lo(chat, ma)
 		con = []
 		for r in ds:
-			if _con_can(r.get("kiem"), r.get("nguon")):
+			tin = _soan_lai(r.name, r) if _con_can(r.get("kiem"), r.get("nguon")) else None
+			if tin is not None:
+				r["noi_dung"] = tin
 				con.append(r)
 			else:
 				frappe.db.set_value("Vagabond Tin Kenh", r.name, {"trang_thai": BO_QUA, "luc_gui": now_datetime()})
