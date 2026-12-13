@@ -204,7 +204,8 @@ def _qua_dem():
 def _kenh():
 	la("đổi", kz.soan_lai("viec_chua_xong", "VC-1", "cũ", lambda n: "mới"), ("mới", True))
 	la("giữ khi trùng", kz.soan_lai("viec_chua_xong", "VC-1", "cũ", lambda n: "cũ"), ("cũ", False))
-	la("None giữ tin cũ", kz.soan_lai("viec_chua_xong", "VC-1", "cũ", lambda n: None), ("cũ", False))
+	la("None: không còn gì phải nhắc, bỏ tin", kz.soan_lai("viec_chua_xong", "VC-1", "cũ", lambda n: None), (None, True))
+	la("chuỗi rỗng giữ tin cũ", kz.soan_lai("viec_chua_xong", "VC-1", "cũ", lambda n: ""), ("cũ", False))
 	la("lỗi giữ tin cũ, báo lỗi", kz.soan_lai("viec_chua_xong", "VC-1", "cũ", lambda n: 1 / 0), ("cũ", None))
 	la("không có mã kiểm: không gọi", kz.soan_lai("", "", "cũ", lambda n: 1 / 0), ("cũ", False))
 	dung("mã soạn lại đều có hàm điều kiện", all(k in kz.DIEU_KIEN for k in kz.SOAN_LAI))
@@ -225,6 +226,22 @@ def _kenh():
 			um.patch.object(kz, "_gui_zalo", lambda c, t, a: (gui.append(t), ("Đã gửi", ""))[1]), um.patch.object(frappe, "db", db, create=True):
 		kz._gui_mot("ZL-1", {"c1": {"bat": 1}}, "10:00")
 	la("xong hết trước giờ gửi: không gửi", gui, [])
+	# Codex #755: ca huỷ hết người sau khi tin vào hàng đợi: điều kiện và soạn lại cùng một nguồn nên
+	# điều kiện báo hết; kể cả khi chỉ bước soạn lại thấy hết (đua giữa hai bước) thì tin cũng bị bỏ.
+	gui[:] = []; ghi[:] = []
+	with um.patch.object(kz, "_nhan_mot", lambda ten: dict(r)), um.patch.object(kz, "_con_can", lambda k, n: True), \
+			um.patch.object(kz, "_gui_zalo", lambda c, t, a: (gui.append(t), ("Đã gửi", ""))[1]), um.patch.object(frappe, "db", db, create=True), \
+			um.patch.object(frappe, "get_attr", lambda p: (lambda n: None), create=True):
+		kz._gui_mot("ZL-1", {"c1": {"bat": 1}}, "10:00")
+	la("soạn lại báo hết: không gửi tin cũ", gui, [])
+	dung("dòng tin chuyển Bỏ qua", any(n == "ZL-1" and isinstance(f, dict) and f.get("trang_thai") == kz.BO_QUA for n, f, v in ghi))
+	h = datetime.datetime(2026, 12, 13, 21, 45)
+	v1 = _d(name="VC-1", ten_viec="Lau tủ", cach="rieng", diem="d1", ten_ca="Ca tối", han_den=h)
+	gia_cc = types.SimpleNamespace(_bay_gio=lambda: datetime.datetime(2026, 12, 13, 21, 30), _cd=lambda: {"diem": []})
+	with um.patch.object(cv, "_cc", lambda: gia_cc), um.patch.object(cv, "_con_mo", lambda n, bg: [v1]), um.patch.object(cv, "_nguoi_hien_tai", lambda ds: {}):
+		la("ca huỷ hết người: hàm kiểm lại báo hết", cv.con_viec_chua_xong("VC-1"), False)
+	with um.patch.object(cv, "_cc", lambda: gia_cc), um.patch.object(cv, "_con_mo", lambda n, bg: [v1]), um.patch.object(cv, "_nguoi_hien_tai", lambda ds: {"VC-1": "Người Mẫu A"}):
+		la("còn người: hàm kiểm lại báo còn", cv.con_viec_chua_xong("VC-1"), True)
 
 
 @ca("v802 màn Việc được nhắc chạy thật (hanh_vi/nhac_viec_802.js)")

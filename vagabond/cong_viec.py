@@ -1415,14 +1415,21 @@ def soan_lai_nhac(nguon):
 	Chưa làm, chưa quá hạn và còn người phải làm theo lịch hiện tại. Không còn việc nào: None (tin
 	đã bị bỏ ở bước kiểm lại)."""
 	bg = _cc()._bay_gio()
+	ds = _con_phai_nhac(nguon, bg)
+	if not ds:
+		return None
+	return _soan_nhac(ds, bg)[0]
+
+
+def _con_phai_nhac(nguon, bg):
+	"""MỘT nguồn cho kiểm lại (con_viec_chua_xong) và soạn lại (soan_lai_nhac), Codex #755: việc còn
+	Chưa làm, chưa quá hạn VÀ còn người phải làm theo lịch hiện tại (ca huỷ, nghỉ duyệt thì bỏ)."""
 	ds = _con_mo(nguon, bg)
 	ai = _nguoi_hien_tai(ds) if ds else {}
 	ds = [v for v in ds if ai.get(v.name)]
-	if not ds:
-		return None
 	for v in ds:
 		v["ho_ten"] = ai[v.name] if v.cach != "chung" else ""
-	return _soan_nhac(ds, bg)[0]
+	return ds
 
 
 def ca_dang_lam(ngay, han_den, bay_gio):
@@ -1478,9 +1485,6 @@ def tap_nhac(ma, bay_gio=None):
 
 
 def con_viec_chua_xong(nguon):
-	"""Cho kênh Zalo (DIEU_KIEN "viec_chua_xong"): tin nhắc còn việc nào chưa làm và chưa quá hạn không."""
-	ma = [x for x in str(nguon or "").split(",") if x]
-	if not ma:
-		return False
-	bg = _cc()._bay_gio()
-	return bool(frappe.get_all(DT, filters={"name": ["in", ma], "trang_thai": CHUA, "han_den": [">", bg]}, limit_page_length=1))
+	"""Cho kênh Zalo (DIEU_KIEN "viec_chua_xong"): tin nhắc còn việc nào chưa làm, chưa quá hạn và còn
+	người phải làm theo lịch hiện tại không (v802, Codex #755: ca huỷ hết người trước giờ gửi thì bỏ tin)."""
+	return bool(_con_phai_nhac(nguon, _cc()._bay_gio()))

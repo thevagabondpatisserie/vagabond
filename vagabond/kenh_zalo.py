@@ -1357,13 +1357,17 @@ def _con_can(kiem, nguon):
 
 
 def soan_lai(kiem, nguon, noi_dung, ham):
-	"""THUẦN: nội dung sẽ gửi. ham(nguon) trả tin mới hay None; lỗi thì giữ tin cũ (không chặn gửi)."""
+	"""THUẦN: (nội dung sẽ gửi, đổi). ham(nguon) trả tin mới; trả None nghĩa là KHÔNG còn gì phải nhắc
+	(Codex #755: ca huỷ hết người trước giờ gửi), khi đó trả (None, True) để nơi gửi bỏ tin. Lỗi thì giữ
+	tin cũ (không chặn gửi), đổi = None để ghi Error Log."""
 	if not kiem or not ham:
 		return noi_dung, False
 	try:
 		moi = ham(nguon)
 	except Exception:
 		return noi_dung, None
+	if moi is None:
+		return None, True
 	moi = tin_soan_san(moi) if moi else ""
 	if not moi or moi == noi_dung:
 		return noi_dung, False
@@ -1371,13 +1375,14 @@ def soan_lai(kiem, nguon, noi_dung, ham):
 
 
 def _soan_lai(ten, r):
-	"""Soạn lại một dòng sắp gửi (SOAN_LAI); đổi thì ghi lại noi_dung để sổ đúng tin đã gửi."""
+	"""Soạn lại một dòng sắp gửi (SOAN_LAI); đổi thì ghi lại noi_dung để sổ đúng tin đã gửi.
+	Trả None khi không còn gì phải nhắc: nơi gọi bỏ tin (Bỏ qua), không gửi."""
 	kiem = r.get("kiem")
 	ham = (lambda nguon: frappe.get_attr(SOAN_LAI[kiem])(nguon)) if kiem in SOAN_LAI else None
 	tin, doi = soan_lai(kiem, r.get("nguon"), r.get("noi_dung"), ham)
 	if doi is None:
 		frappe.log_error("Không soạn lại được tin Zalo (%s); gửi tin cũ." % kiem, "kenh_zalo: soan lai loi")
-	elif doi:
+	elif doi and tin is not None:
 		frappe.db.set_value("Vagabond Tin Kenh", ten, "noi_dung", tin, update_modified=False)
 	return tin
 
@@ -1422,8 +1427,12 @@ def _gui_mot(ten, theo_chat, gio):
 		frappe.db.set_value("Vagabond Tin Kenh", ten, {"trang_thai": BO_QUA, "luc_gui": now_datetime()})
 		frappe.db.commit()
 		return
-	# v802: chỉ nhắc phần chưa xong, đúng người hiện tại.
+	# v802: chỉ nhắc phần chưa xong, đúng người hiện tại; không còn gì thì bỏ tin.
 	r["noi_dung"] = _soan_lai(ten, r)
+	if r["noi_dung"] is None:
+		frappe.db.set_value("Vagabond Tin Kenh", ten, {"trang_thai": BO_QUA, "luc_gui": now_datetime()})
+		frappe.db.commit()
+		return
 	# Codex #425 vòng 9: đổi sang "Chưa rõ" và commit NGAY TRƯỚC khi gọi Zalo, có
 	# điều kiện theo mã lô. Nhờ vậy dòng kẹt "Đang gửi" chắc chắn chưa gọi Zalo
 	# (quet_cho_gui trả nó về Chờ gửi), còn dòng kẹt "Chưa rõ" thì không tự gửi lại.
@@ -1525,8 +1534,9 @@ def xa_gio_im():
 		ds = _nhan_lo(chat, ma)
 		con = []
 		for r in ds:
-			if _con_can(r.get("kiem"), r.get("nguon")):
-				r["noi_dung"] = _soan_lai(r.name, r)
+			tin = _soan_lai(r.name, r) if _con_can(r.get("kiem"), r.get("nguon")) else None
+			if tin is not None:
+				r["noi_dung"] = tin
 				con.append(r)
 			else:
 				frappe.db.set_value("Vagabond Tin Kenh", r.name, {"trang_thai": BO_QUA, "luc_gui": now_datetime()})
