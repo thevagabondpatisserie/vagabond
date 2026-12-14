@@ -2337,7 +2337,13 @@ async function tnqKiemLai(si, maCho, nut) {
   if (nut) nut.disabled = true;
   busy(true);
   try {
-    var r = await api('vagabond.thu_no_quay.kiem_lan_thu', { si: si, ma: maCho.ma });
+    var r = await api('vagabond.thu_no_quay.kiem_lan_thu', { si: si, ma: maCho.ma, phien: maCho.phien });
+    if (r && r.ma_khac) {
+      /* Mã này thuộc phiếu của lần cà KHÁC: lượt này chưa ghi. Không gửi lại mã đó. */
+      busy(false); tnqDatMa(si, null);
+      toast('Mã ' + maCho.ma + ' đã ghi cho lần cà khác (' + r.ma_khac + '). Lượt này CHƯA ghi; mở lại bill, gõ đúng mã của lần cà này. KHÔNG cà lại.', 9000);
+      return scrPosBill(si);
+    }
     if (r && r.co) {
       busy(false); tnqDatMa(si, null);
       toast('Lần cà thẻ đã được ghi: ' + tnqTien(r.so) + ' (' + r.pe + ').', 5000);

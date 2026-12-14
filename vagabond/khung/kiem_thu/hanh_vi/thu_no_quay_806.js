@@ -59,10 +59,12 @@ function mayChu(tuy) {
     }
     if (m === 'vagabond.thu_no_quay.thu') {
       const cu = s.pos.filter(p => p.ma === a.ma)[0];
-      if (cu) return Promise.resolve({ ok: 1, da_co: 1, pe: cu.pe, so: cu.so });
+      /* Như máy chủ thật: chỉ trả phiếu cũ khi chính lượt đó đã ghi nó. */
+      if (cu && cu.phien === a.phien) return Promise.resolve({ ok: 1, da_co: 1, pe: cu.pe, so: cu.so });
+      if (cu) return Promise.reject(loiXacNhan('Mã chuẩn chi ' + a.ma + ' đã ghi cho một lần cà khác của tờ này (phiếu thu ' + cu.pe + ').'));
       if (!s.cho || s.cho.phien !== a.phien) return Promise.reject(loiXacNhan('Lượt cà thẻ trên màn này đã cũ.'));
       if (tuy.tu_choi) return Promise.reject(loiXacNhan(tuy.tu_choi));
-      const p = { pe: 'PE-GIA-' + (s.pos.length + 1), pt: s.cho.pt, so: s.cho.so, ma: a.ma, quay: s.cho.quay, luc: '2026-12-14 10:30' };
+      const p = { pe: 'PE-GIA-' + (s.pos.length + 1), phien: s.cho.phien, pt: s.cho.pt, so: s.cho.so, ma: a.ma, quay: s.cho.quay, luc: '2026-12-14 10:30' };
       if (s.mat_lan_thu === 2) { s.mat_lan_thu = 0; return Promise.reject(new Error('timeout')); }
       s.pos.push(p); s.con_no -= p.so; s.da_thu += p.so; s.cho = null;
       if (s.mat_lan_thu === 1) { s.mat_lan_thu = 0; return Promise.reject(new Error('timeout')); }
@@ -70,6 +72,7 @@ function mayChu(tuy) {
     }
     if (m === 'vagabond.thu_no_quay.kiem_lan_thu') {
       const cu = s.pos.filter(p => p.ma === a.ma)[0];
+      if (cu && a.phien && cu.phien !== a.phien) return Promise.resolve({ co: 0, cho: s.cho, ma_khac: cu.pe });
       return Promise.resolve(cu ? { co: 1, pe: cu.pe, so: cu.so } : { co: 0, cho: s.cho });
     }
     if (m === 'vagabond.thu_no_quay.bo_cho') {
@@ -276,6 +279,40 @@ async function caHaiPhanNoiTiep() {
   return kq;
 }
 
+/* Codex #768: thu một phần (mã A10001), lượt mới 200.000 mà gõ nhầm mã lần trước.
+   Máy chủ chặn, màn nói lý do, lượt vẫn giữ, không nhận phiếu cũ; gõ đúng mã thì ghi. */
+async function caMaLanTruoc() {
+  const s = mayChu();
+  const a = appMoi(s);
+  await toiBatDau(a); await a.go('#tnqSo', '100000'); await a.bam('[data-tnqbd]');
+  await a.tich('#tnqOk'); await a.go('#tnqMa', 'A10001'); await a.bam('[data-tnqok]');
+  await a.moBill(); await a.bam('#tnqMo'); await a.bam('[data-tnqpt="' + SH + '"]'); await a.bam('[data-tnqbd]');
+  await a.tich('#tnqOk'); await a.go('#tnqMa', 'A10001'); await a.bam('[data-tnqok]');
+  const kq = { noi_ly_do: /lần cà khác/.test(a.chu()), con_luot: !!s.cho && s.cho.phien === 'P2', mot_phieu: s.pos.length === 1,
+    van_o_buoc2: !!a.tim('#tnqOk'), khong_giu_ma_sai: !a.kho['vgbThuNoCho:' + SI] || JSON.parse(a.kho['vgbThuNoCho:' + SI]).ma !== 'A10001' };
+  await a.go('#tnqMa', 'B20002'); await a.bam('[data-tnqok]');
+  kq.ghi_dung = s.pos.length === 2 && s.pos[1].ma === 'B20002' && s.pos[1].phien === 'P2' && s.con_no === 0;
+  return kq;
+}
+
+/* Mất phản hồi khi ghi lượt P2 bằng mã nhầm của lần trước: Kiểm tra lại không
+   nhận phiếu cũ, không gửi lại mã đó, lượt vẫn giữ. */
+async function caKiemLaiMaKhac() {
+  const s = mayChu();
+  const a = appMoi(s);
+  await toiBatDau(a); await a.go('#tnqSo', '100000'); await a.bam('[data-tnqbd]');
+  await a.tich('#tnqOk'); await a.go('#tnqMa', 'A10001'); await a.bam('[data-tnqok]');
+  await a.moBill(); await a.bam('#tnqMo'); await a.bam('[data-tnqpt="' + SH + '"]'); await a.bam('[data-tnqbd]');
+  /* Máy này còn nhớ mã nhầm cho lượt P2 (mất phản hồi trước khi máy chủ trả lời). */
+  a.kho['vgbThuNoCho:' + SI] = JSON.stringify({ si: SI, phien: 'P2', ma: 'A10001' });
+  await a.moBill();
+  await a.bam('#tnqKiem');
+  const lan = s.goi.filter(x => x.m === 'vagabond.thu_no_quay.thu');
+  return { gui_phien: s.goi.filter(x => x.m === 'vagabond.thu_no_quay.kiem_lan_thu').every(x => x.a.phien === 'P2'),
+    bao_ma_khac: a.bao().some(x => /lần cà khác/.test(x) && /CHƯA ghi/.test(x)), khong_gui_lai: lan.length === 1,
+    con_luot: !!s.cho && s.cho.phien === 'P2', xoa_ma: !a.kho['vgbThuNoCho:' + SI] };
+}
+
 async function caBoLuot() {
   const s = mayChu();
   const a = appMoi(s);
@@ -347,6 +384,8 @@ async function caHetNo() {
     doi_may: await caDoiMay(),
     mat_phan_hoi_khi_giu: await caMatPhanHoiKhiGiu(),
     hai_phan_noi_tiep: await caHaiPhanNoiTiep(),
+    ma_lan_truoc: await caMaLanTruoc(),
+    kiem_lai_ma_khac: await caKiemLaiMaKhac(),
     bo_luot: await caBoLuot(),
     tu_choi: await caTuChoi(),
     qua_so_no: await caQuaSoNo(),

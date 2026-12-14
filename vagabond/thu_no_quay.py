@@ -242,12 +242,57 @@ def doc_cho(s):
 	return x
 
 
-def lap_cho(phien, quay, pt, so, con, nguoi, luc):
-	"""Nội dung ô lượt đang xử lý. THUẦN."""
+def lap_cho(phien, quay, pt, so, con, nguoi, luc, xong=None):
+	"""Nội dung ô lượt đang xử lý, kèm các lượt đã ghi xong trước đó. THUẦN."""
 	import json
 
-	return json.dumps({"phien": str(phien), "quay": chuan_quay(quay), "pt": str(pt or "").strip(), "so": _so(so),
-		"con": _so(con), "nguoi": str(nguoi or ""), "luc": str(luc or "")[:19]}, ensure_ascii=False, sort_keys=True)
+	x = {"phien": str(phien), "quay": chuan_quay(quay), "pt": str(pt or "").strip(), "so": _so(so),
+		"con": _so(con), "nguoi": str(nguoi or ""), "luc": str(luc or "")[:19]}
+	if xong:
+		x["xong"] = list(xong)[-SO_LUOT_XONG:]
+	return json.dumps(x, ensure_ascii=False, sort_keys=True)
+
+
+SO_LUOT_XONG = 10
+
+
+def xong_cua(s):
+	"""Các lượt đã ghi xong của tờ (phiên nào lập phiếu thu nào), cũ trước. THUẦN.
+
+	Đây là bằng chứng duy nhất nối một phiếu thu với ĐÚNG lượt đã ghi nó: mã chuẩn
+	chi không đủ, vì thu ngân có thể gõ nhầm mã của lần cà trước (Codex #768)."""
+	import json
+
+	if not s:
+		return []
+	try:
+		x = json.loads(s) if isinstance(s, str) else dict(s)
+	except (TypeError, ValueError):
+		return []
+	ds = x.get("xong") if isinstance(x, dict) else None
+	return [d for d in ds or [] if isinstance(d, dict) and d.get("phien") and d.get("pe")]
+
+
+def phieu_cua_luot(s, phien):
+	"""Phiếu thu mà lượt `phien` đã ghi; chưa ghi thì chuỗi rỗng. THUẦN."""
+	return next((d["pe"] for d in reversed(xong_cua(s)) if str(d["phien"]) == str(phien or "")), "") if phien else ""
+
+
+def ghi_xong(s, phien, pe):
+	"""Ô lượt sau khi lượt `phien` ghi xong phiếu `pe`: hết lượt đang giữ, nhớ
+	thêm một lượt đã xong. THUẦN."""
+	import json
+
+	ds = [d for d in xong_cua(s) if str(d["phien"]) != str(phien)] + [{"phien": str(phien), "pe": str(pe)}]
+	return json.dumps({"xong": ds[-SO_LUOT_XONG:]}, ensure_ascii=False, sort_keys=True)
+
+
+def bo_luot(s):
+	"""Ô lượt sau khi bỏ lượt đang giữ: chỉ còn các lượt đã xong (không có thì rỗng). THUẦN."""
+	import json
+
+	ds = xong_cua(s)
+	return json.dumps({"xong": ds}, ensure_ascii=False, sort_keys=True) if ds else None
 
 
 def loi_dung_cho(cho, phien):
@@ -336,7 +381,13 @@ def _hd(si, khoa_hang=False):
 	if frappe.get_meta(SI).has_field("vgb_huy"):
 		cot.append("vgb_huy")
 	if khoa_hang:
-		# Sổ mẫu lỗi loại 1: khoá hàng hoá đơn TRƯỚC khi đọc số còn nợ.
+		# Sổ mẫu lỗi loại 1: khoá hàng hoá đơn TRƯỚC khi đọc số còn nợ và lượt.
+		# REPEATABLE READ: phép đọc thường thấy ảnh chụp lấy từ phép đọc ĐẦU TIÊN của
+		# giao dịch, kể cả khi ảnh đó có trước lúc người kia commit (Codex #768).
+		# Kết thúc giao dịch chỉ-đọc trước khi chờ khoá, để mọi phép đọc thường sau
+		# khoá (số còn nợ, phiếu thu đã có) mở ảnh chụp MỚI, sau lượt của người kia.
+		# Mọi cửa gọi tới đây chưa ghi gì trước dòng này.
+		frappe.db.commit()
 		frappe.db.sql("select name from `tabSales Invoice` where name=%s for update", (si,))
 	return frappe.db.get_value(SI, si, cot, as_dict=True)
 
@@ -401,11 +452,20 @@ def _co_o_cho():
 	return frappe.get_meta(SI).has_field(O_CHO)
 
 
-def _doc_cho(si):
-	"""Lượt đang xử lý của tờ. Gọi SAU khoá hàng khi sắp ghi."""
+def _doc_o(si, khoa=False):
+	"""Nội dung thô của ô lượt. `khoa`: đọc hiện hành có khoá (for update), dùng
+	SAU khoá hàng ở mọi cửa sắp ghi, không đọc ảnh chụp cũ."""
 	if not _co_o_cho():
 		return None
-	return doc_cho(frappe.db.get_value(SI, si, O_CHO))
+	if khoa:
+		r = frappe.db.sql("select `%s` from `tabSales Invoice` where name=%%s for update" % O_CHO, (si,))
+		return r[0][0] if r else None
+	return frappe.db.get_value(SI, si, O_CHO)
+
+
+def _doc_cho(si, khoa=False):
+	"""Lượt đang xử lý của tờ."""
+	return doc_cho(_doc_o(si, khoa))
 
 
 def _dat_cho(si, gia_tri):
@@ -504,7 +564,8 @@ def bat_dau(si=None, quay=None, pt=None, so=None, con_bao=None):
 	if not _co_o_cho():
 		frappe.throw("Site chưa có ô giữ lượt cà thẻ. Báo kỹ thuật chạy cập nhật (Migrate) rồi mới thu.")
 	hd = _hd(si, khoa_hang=True)
-	cho = _doc_cho(si)
+	o = _doc_o(si, khoa=True)
+	cho = doc_cho(o)
 	if cho:
 		return {"ok": 0, "cho": _cho_cho_man(cho)}
 	ds_pt = _ds_pt()
@@ -517,24 +578,28 @@ def bat_dau(si=None, quay=None, pt=None, so=None, con_bao=None):
 	from frappe.utils import now_datetime
 
 	phien = frappe.generate_hash(length=12)
-	_dat_cho(si, lap_cho(phien, quay, pt, so, tom.get("con_no"), frappe.session.user, now_datetime()))
+	_dat_cho(si, lap_cho(phien, quay, pt, so, tom.get("con_no"), frappe.session.user, now_datetime(), xong_cua(o)))
 	_ghi_vet(si, "Bắt đầu cà thẻ tại quầy %s: %s %s đ" % (quay, pt, _vnd(so)))
 	frappe.db.commit()
 	return {"ok": 1, "cho": _cho_cho_man(_doc_cho(si))}
 
 
 @frappe.whitelist()
-def kiem_lan_thu(si=None, ma=None):
-	"""Mất phản hồi sau khi bấm ghi: lần cà mang mã này đã có phiếu chưa. CHỈ
-	ĐỌC. Trả {"co": 1, "pe": ...} nếu đã ghi; {"co": 0, "cho": lượt đang giữ}
-	nếu chưa (khi đó gửi lại xác nhận với CÙNG mã, không cà thẻ lần nữa)."""
+def kiem_lan_thu(si=None, ma=None, phien=None):
+	"""Mất phản hồi sau khi bấm ghi: lượt `phien` với mã này đã có phiếu chưa. CHỈ
+	ĐỌC. Trả {"co": 1, "pe": ...} nếu chính lượt đó đã ghi; {"co": 0, "cho": lượt
+	đang giữ} nếu chưa (khi đó gửi lại xác nhận với CÙNG mã, không cà thẻ lần
+	nữa); mã đã thuộc phiếu của lần cà KHÁC thì kèm "ma_khac" (không gửi lại)."""
 	_kiem_quyen()
 	si = str(si or "").strip()
 	if not si or not frappe.has_permission(SI, "read", doc=si):
 		frappe.throw("Không có quyền xem hoá đơn này.")
 	p = _phieu_theo_ma(si, ma)
+	o = _doc_o(si)
 	if not p:
-		return {"co": 0, "cho": _cho_cho_man(_doc_cho(si))}
+		return {"co": 0, "cho": _cho_cho_man(doc_cho(o))}
+	if phien and phieu_cua_luot(o, phien) != p.name:
+		return {"co": 0, "cho": _cho_cho_man(doc_cho(o)), "ma_khac": p.name}
 	return {"co": 1, "pe": p.name, "so": flt(p.paid_amount), "pt": p.mode_of_payment, "da_ghi_so": 1 if p.docstatus == 1 else 0}
 
 
@@ -550,14 +615,16 @@ def thu(si=None, phien=None, ma=None, may_ok=None):
 	ma = chuan_ma(ma)
 	_kiem_hd_ton_tai(si)
 	hd = _hd(si, khoa_hang=True)
+	o = _doc_o(si, khoa=True)
+	cho = doc_cho(o)
 	cu = _phieu_theo_ma(si, ma) if ma else None
-	cho = _doc_cho(si)
 	if cu:
-		# Bấm lại sau khi mất phản hồi: đã ghi rồi, trả lại đúng phiếu đó.
-		if cho and str(cho.get("phien")) == str(phien or ""):
-			_dat_cho(si, None)
-			frappe.db.commit()
-		return {"ok": 1, "da_co": 1, "pe": cu.name, "so": flt(cu.paid_amount), "pt": cu.mode_of_payment}
+		# Bấm lại sau khi mất phản hồi: CHÍNH lượt này đã ghi phiếu đó thì trả lại.
+		# Mã trùng phiếu của lần cà KHÁC (gõ nhầm mã lần trước) thì chặn, giữ lượt.
+		if phieu_cua_luot(o, phien) == cu.name:
+			return {"ok": 1, "da_co": 1, "pe": cu.name, "so": flt(cu.paid_amount), "pt": cu.mode_of_payment}
+		frappe.throw(("Mã chuẩn chi %s đã ghi cho một lần cà khác của tờ này (phiếu thu %s). Xem lại mã trên bill "
+			"máy thẻ của lần cà này rồi gõ lại; lượt cà vẫn giữ, KHÔNG cà thẻ lại.") % (ma, cu.name))
 	loi = loi_dung_cho(cho, phien)
 	if loi:
 		frappe.throw(loi)
@@ -577,15 +644,13 @@ def thu(si=None, phien=None, ma=None, may_ok=None):
 	ra = thu_tien.ghi_thu_tien(si, [{"pt": pt, "so_tien": so}], nguon=nguon_cua(quay, ma),
 		ghi_chu="Cà thẻ tại quầy %s, mã chuẩn chi %s." % (quay, ma))
 	if not ra:
-		# Lõi bỏ qua vì khoá đã có (một lượt khác vừa ghi xong): đọc lại.
+		# Lõi bỏ qua vì khoá đã có mà không thuộc lượt này (đã dò mã ở trên, sau
+		# khoá): không nhận phiếu đó làm của lượt này, lượt vẫn giữ.
 		cu = _phieu_theo_khoa(k)
-		if cu:
-			_dat_cho(si, None)
-			frappe.db.commit()
-			return {"ok": 1, "da_co": 1, "pe": cu.name, "so": flt(cu.paid_amount), "pt": cu.mode_of_payment}
-		frappe.throw("Chưa ghi được khoản thu. Bấm Kiểm tra lại, KHÔNG cà thẻ lần nữa.")
+		frappe.throw("Chưa ghi được khoản thu%s. Bấm Kiểm tra lại, KHÔNG cà thẻ lần nữa."
+			% ((" (khoá trùng phiếu %s)" % cu.name) if cu else ""))
 	pe = ra[0]
-	_dat_cho(si, None)
+	_dat_cho(si, ghi_xong(o, phien, pe))
 	_ghi_vet(si, "Cà thẻ tại quầy %s: %s %s đ, mã chuẩn chi %s, phiếu thu %s" % (quay, pt, _vnd(so), ma, pe))
 	frappe.db.commit()
 	return {"ok": 1, "da_co": 0, "pe": pe, "so": so, "pt": pt,
@@ -602,11 +667,12 @@ def bo_cho(si=None, phien=None, ly_do=None):
 	if ly_do not in LY_DO_BO:
 		frappe.throw("Chọn đúng lý do: máy báo không thành công, hoặc đã huỷ giao dịch trên máy.")
 	_hd(si, khoa_hang=True)
-	cho = _doc_cho(si)
+	o = _doc_o(si, khoa=True)
+	cho = doc_cho(o)
 	loi = loi_dung_cho(cho, phien)
 	if loi:
 		frappe.throw(loi)
-	_dat_cho(si, None)
+	_dat_cho(si, bo_luot(o))
 	_ghi_vet(si, "Bỏ lượt cà thẻ tại quầy %s (%s %s đ): %s" % (cho.get("quay"), cho.get("pt"), _vnd(cho.get("so")),
 		LY_DO_BO[ly_do]))
 	frappe.db.commit()

@@ -256,6 +256,16 @@ def _mot_phan():
 		la("còn nợ 200.000", (a["con_no"], flt(frappe.db.get_value("Sales Invoice", n.si.name, "outstanding_amount"))),
 			(200000.0, 200000.0))
 		_chan("màn còn ghi 300.000", lambda: _thu(n, 200000, 300000, ma="B80602"), "đã cũ")
+		# Codex #768: lượt mới 200.000 mà gõ nhầm mã của lần cà 100.000: chặn, giữ lượt, không trả phiếu cũ.
+		l2 = khong_nem("giữ lượt 200.000", lambda: _bat(n, 200000, 200000))
+		if not l2 or not l2.get("ok"):
+			return
+		_chan("gõ mã của lần cà trước", lambda: q.thu(n.si.name, l2["cho"]["phien"], n.ma, 1), "lần cà khác")
+		la("lượt 200.000 vẫn giữ, vẫn một phiếu POS", (q._doc_cho(n.si.name)["phien"], len(q._da_thu_pos(n.si.name))),
+			(l2["cho"]["phien"], 1))
+		la("kiểm lại lượt mới với mã cũ: chưa ghi, mã thuộc phiếu khác",
+			(lambda k: (k["co"], k.get("ma_khac")))(q.kiem_lan_thu(n.si.name, n.ma, l2["cho"]["phien"])), (0, a["pe"]))
+		khong_nem("bỏ lượt để ca đi tiếp", lambda: q.bo_cho(n.si.name, l2["cho"]["phien"], "da_huy"))
 		b = khong_nem("cà nốt 200.000", lambda: _thu(n, 200000, 200000, ma="B80602"))
 		if not b:
 			return

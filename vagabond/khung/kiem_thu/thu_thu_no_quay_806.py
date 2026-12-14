@@ -132,6 +132,42 @@ def _o_cho():
 	la("đúng lượt", q.loi_dung_cho(q.doc_cho(o), "P1"), "")
 
 
+@ca("v808 ô lượt nhớ lượt đã xong (phiên nào ghi phiếu nào): ghi xong hết lượt đang giữ, giữ tối đa 10 lượt, lượt mới mang theo danh sách")
+def _o_xong():
+	o = q.ghi_xong(None, "P1", "PE-1")
+	la("ghi xong", (q.doc_cho(o), q.xong_cua(o), q.phieu_cua_luot(o, "P1"), q.phieu_cua_luot(o, "P2"), q.phieu_cua_luot(o, "")),
+		(None, [{"phien": "P1", "pe": "PE-1"}], "PE-1", "", ""))
+	for i in range(2, 14):
+		o = q.ghi_xong(o, "P%d" % i, "PE-%d" % i)
+	la("tối đa 10", [d["phien"] for d in q.xong_cua(o)], ["P%d" % i for i in range(4, 14)])
+	o2 = q.lap_cho("P20", "QG1", SH, 1000, 1000, "u", "x", q.xong_cua(o))
+	la("lượt mới mang danh sách", (q.doc_cho(o2)["phien"], q.phieu_cua_luot(o2, "P13")), ("P20", "PE-13"))
+	la("bỏ lượt không còn gì thì rỗng", q.bo_luot(q.lap_cho("P1", "QG1", SH, 1, 1, "u", "x")), None)
+	la("ô hỏng", (q.xong_cua("{x"), q.xong_cua('{"xong": [1, {"phien": "P"}]}')), ([], []))
+
+
+@ca("v808 cửa ghi kết thúc ảnh chụp cũ (commit) TRƯỚC khi chờ khoá hoá đơn, rồi đọc ô lượt bằng phép đọc hiện hành có khoá")
+def _khoa_doc_moi():
+	import frappe
+
+	thu_tu = []
+
+	def sql(cau, *a, **k):
+		thu_tu.append(("sql", "for update" in cau, "vgb_tnq_cho" in cau))
+		return [['{"phien": "P1"}']]
+	with patch.object(frappe.db, "commit", lambda: thu_tu.append("commit")), patch.object(frappe.db, "sql", sql), \
+		patch.object(frappe.db, "get_value", lambda *a, **k: thu_tu.append("get_value") or {}), \
+		patch.object(frappe, "get_meta", lambda dt: type("M", (), {"has_field": lambda self, f: True})(), create=True):
+		q._hd("HD-GIA-0001", khoa_hang=True)
+		la("commit rồi mới khoá, rồi mới đọc", thu_tu, ["commit", ("sql", True, False), "get_value"])
+		del thu_tu[:]
+		la("đọc ô lượt có khoá", q._doc_o("HD-GIA-0001", khoa=True), '{"phien": "P1"}')
+		la("bằng for update", thu_tu, [("sql", True, True)])
+		del thu_tu[:]
+		q._hd("HD-GIA-0001")
+		la("chỉ xem: không commit, không khoá", thu_tu, ["get_value"])
+
+
 @ca("v808 ca quầy cộng theo hình thức thẻ; đối soát thẻ mỗi LẦN CÀ một ứng viên (khoá phiếu thu), hai lần cà cùng tờ nối hai dòng báo cáo, chân thẻ lúc bán vẫn nối riêng")
 def _gom():
 	from vagabond import doi_soat_khop as khop
@@ -182,9 +218,9 @@ def _chay(may, ham, *a):
 		may.thu_tu.append("tom_tat")
 		return dict(TOM, con_no=may.con_no)
 
-	def _doc_cho(si):
+	def _doc_o(si, khoa=False):
 		may.thu_tu.append("doc_cho")
-		return q.doc_cho(may.o)
+		return may.o
 
 	def _dat_cho(si, v):
 		may.thu_tu.append(("dat_cho", bool(v)))
@@ -198,11 +234,11 @@ def _chay(may, ham, *a):
 		(q, "_ca_mo", lambda quay: "CA-GIA"), (q, "_hd", _hd), (q, "_ds_pt", lambda: PT), (q, "_cong_ty", lambda: "CT-GIA"),
 		(q, "_phieu_doi_mo", lambda si: may.phieu_doi), (q, "_ma_tren_hd_khac", lambda si, pt, ma: ""),
 		(q, "_phieu_theo_ma", lambda si, ma: may.da_co), (q, "_phieu_theo_khoa", lambda k: None),
-		(q, "_ghi_vet", lambda si, v: None), (q, "_co_o_cho", lambda: True), (q, "_doc_cho", _doc_cho),
+		(q, "_ghi_vet", lambda si, v: None), (q, "_co_o_cho", lambda: True), (q, "_doc_o", _doc_o),
 		(q, "_dat_cho", _dat_cho), (q, "_da_thu_pos", lambda si: []), (q, "_ten_nguoi", lambda u: "Thu Ngân Giả"),
 		(thu_tien, "tom_tat_thu", _tom), (thu_tien, "ghi_thu_tien", _ghi),
 		(thu_tien, "tk_tien_thu", lambda ct, pt: ("1314 - GIA", None)), (frappe, "generate_hash", lambda length=10: "PGIA"),
-		(frappe.db, "exists", lambda *x, **k: True), (frappe.db, "commit", lambda: may.thu_tu.append("commit"))]
+		(frappe.db, "exists", lambda *x, **k: True), (frappe, "has_permission", lambda *x, **k: True), (frappe.db, "commit", lambda: may.thu_tu.append("commit"))]
 	with ExitStack() as st:
 		for o, ten, f in vá:
 			st.enter_context(patch.object(o, ten, f, create=True))
@@ -254,7 +290,7 @@ def _thu():
 	la("trả phiếu mới", (r.get("ok"), r.get("da_co"), r.get("pe"), r.get("so")), (1, 0, "PE-GIA-1", 250000.0))
 	la("thứ tự", _ten(m.thu_tu), ["quyen", "khoa", "doc_cho", "tom_tat", "ghi", "dat_cho", "commit", "tom_tat"])
 	la("ghi đúng nguồn, máy, số của lượt", m.thu_tu[4], ("ghi", "POS:QG1:F62221", SH, 250000.0))
-	la("bỏ lượt", m.o, None)
+	la("hết lượt đang giữ, nhớ lượt P1 đã ghi phiếu nào", (q.doc_cho(m.o), q.phieu_cua_luot(m.o, "P1")), (None, "PE-GIA-1"))
 	m2 = _May()
 	r2 = _chay(m2, q.thu, "HD-GIA-0001", "P1", "F62221", 1)
 	dung("không có lượt: chặn, không gọi lõi", "không có lượt" in r2.get("loi", "") and not [x for x in m2.thu_tu if x[0] == "ghi" and not isinstance(x, str)])
@@ -266,16 +302,26 @@ def _thu():
 	dung("máy chưa báo thành công: chặn, lượt vẫn giữ", "THÀNH CÔNG" in r4.get("loi", "") and m4.o == o)
 
 
-@ca("v808 bấm lại sau khi mất phản hồi: cùng mã thì trả lại phiếu đã có, không gọi lõi lần hai, bỏ lượt nếu còn")
+@ca("v808 bấm lại sau khi mất phản hồi: CHÍNH lượt đã ghi thì trả lại phiếu đó, không gọi lõi lần hai; mã của lần cà KHÁC thì chặn, giữ lượt mới, không nhận phiếu cũ")
 def _thu_goi_lai():
 	import frappe
 
-	o = q.lap_cho("P1", "QG1", SH, 300000, 300000, "u", "2026-12-14 10:00:00")
-	m = _May(cho=o, con_no=0, da_co=frappe._dict({"name": "PE-GIA-1", "paid_amount": 300000, "mode_of_payment": SH}))
+	cu = frappe._dict({"name": "PE-GIA-1", "paid_amount": 100000, "mode_of_payment": SH, "docstatus": 1})
+	o = q.ghi_xong(None, "P1", "PE-GIA-1")
+	m = _May(cho=o, con_no=0, da_co=cu)
 	r = _chay(m, q.thu, "HD-GIA-0001", "P1", "F62221", 1)
 	la("trả phiếu cũ", (r.get("ok"), r.get("da_co"), r.get("pe")), (1, 1, "PE-GIA-1"))
-	dung("không gọi lõi ghi", not [x for x in m.thu_tu if not isinstance(x, str) and x[0] == "ghi"])
-	la("bỏ lượt", m.o, None)
+	dung("không gọi lõi ghi, không đổi ô", not [x for x in m.thu_tu if not isinstance(x, str) and x[0] in ("ghi", "dat_cho")])
+	# Codex #768: lượt mới P2 (200.000) mà thu ngân gõ nhầm mã của lần cà P1.
+	o2 = q.lap_cho("P2", "QG1", SH, 200000, 200000, "u", "2026-12-14 11:00:00", q.xong_cua(o))
+	m2 = _May(cho=o2, con_no=200000, da_co=cu)
+	r2 = _chay(m2, q.thu, "HD-GIA-0001", "P2", "F62221", 1)
+	dung("mã lần trước: chặn, nói phiếu cũ", "lần cà khác" in r2.get("loi", "") and "PE-GIA-1" in r2.get("loi", ""))
+	la("lượt mới vẫn giữ nguyên, không gọi lõi", (m2.o, [x for x in m2.thu_tu if not isinstance(x, str)]), (o2, []))
+	k = _chay(_May(cho=o2, da_co=cu), q.kiem_lan_thu, "HD-GIA-0001", "F62221", "P2")
+	la("kiểm lại lượt P2 với mã lần trước: chưa ghi, báo mã thuộc phiếu khác", (k["co"], k["ma_khac"], k["cho"]["phien"]), (0, "PE-GIA-1", "P2"))
+	k1 = _chay(_May(cho=o2, da_co=cu), q.kiem_lan_thu, "HD-GIA-0001", "F62221", "P1")
+	la("kiểm lại đúng lượt P1: đã ghi", (k1["co"], k1["pe"]), (1, "PE-GIA-1"))
 
 
 @ca("v808 lõi bỏ qua mà không đọc lại được phiếu: báo Kiểm tra lại, không bảo cà lại, lượt vẫn giữ")
@@ -295,6 +341,9 @@ def _bo_cho():
 	dung("lượt cũ", "đã cũ" in _chay(m, q.bo_cho, "HD-GIA-0001", "P0", "da_huy").get("loi", "") and m.o == o)
 	la("bỏ được", _chay(m, q.bo_cho, "HD-GIA-0001", "P1", "khong_thanh_cong"), {"ok": 1})
 	la("hết lượt", m.o, None)
+	m5 = _May(cho=q.lap_cho("P2", "QG1", SH, 1000, 1000, "u", "x", [{"phien": "P1", "pe": "PE-GIA-1"}]))
+	_chay(m5, q.bo_cho, "HD-GIA-0001", "P2", "da_huy")
+	la("bỏ lượt vẫn nhớ lượt đã xong", (q.doc_cho(m5.o), q.phieu_cua_luot(m5.o, "P1")), (None, "PE-GIA-1"))
 	la("bắt đầu lại được", _chay(m, q.bat_dau, "HD-GIA-0001", "QG1", SH, 300000, 300000).get("ok"), 1)
 
 
@@ -382,3 +431,15 @@ def _man_chan():
 @ca("v808 lịch sử cà thẻ nằm dưới nút, hiện số lần và 2 lần gần nhất, bấm mới mở hết")
 def _man_lich_su():
 	la("lịch sử", _kq()["lich_su"], {"dem": True, "hien_hai": 2, "duoi_nut": True, "co_mo_them": True, "mo_het": 5})
+
+
+@ca("v808 lượt mới gõ nhầm mã chuẩn chi của lần cà trước: máy chủ chặn, màn nói lý do, lượt vẫn giữ, không nhận phiếu cũ; gõ đúng mã thì ghi lần hai")
+def _man_ma_lan_truoc():
+	la("mã lần trước", _kq()["ma_lan_truoc"], {"noi_ly_do": True, "con_luot": True, "mot_phieu": True, "van_o_buoc2": True,
+		"khong_giu_ma_sai": True, "ghi_dung": True})
+
+
+@ca("v808 Kiểm tra lại gửi kèm lượt: mã thuộc phiếu của lần cà khác thì báo lượt này CHƯA ghi, không gửi lại mã đó, lượt vẫn giữ")
+def _man_kiem_lai_ma_khac():
+	la("kiểm lại mã khác", _kq()["kiem_lai_ma_khac"], {"gui_phien": True, "bao_ma_khac": True, "khong_gui_lai": True,
+		"con_luot": True, "xoa_ma": True})
