@@ -145,7 +145,7 @@ def _gui_anh():
 	src = (GOI / "kenh_zalo.py").read_text(encoding="utf-8")
 	cay = ast.parse(src)
 	ham = {n.name: ast.get_source_segment(src, n) for n in cay.body if isinstance(n, ast.FunctionDef)}
-	# v816: danh sách ô đọc thêm ma_tin (giữ tin tới giờ gom) nên ô ảnh không còn đứng cuối.
+	# v817: danh sách ô đọc thêm ma_tin (giữ tin tới giờ gom) nên ô ảnh không còn đứng cuối.
 	dung("_nhan_mot đọc ô ảnh (dò chuỗi: hàm chạm cơ sở dữ liệu)", '"anh",' in ham["_nhan_mot"] or '"anh"]' in ham["_nhan_mot"])
 	dung("_gui_mot truyền ảnh", 'r.get("anh")' in ham["_gui_mot"])
 	dung("bao() nhận anh", "anh=None" in ham["bao"])

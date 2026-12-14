@@ -1,6 +1,6 @@
-"""v816 ca TÍCH HỢP cho việc gom 138 loại tin Zalo nội bộ thành 34 loại.
+"""v817 ca TÍCH HỢP cho việc gom 138 loại tin Zalo nội bộ thành 34 loại.
 
-Bản vá v816_gom_tin_zalo đổi ô Tin nhận của nhóm Zalo từ mã tin cũ sang mã gom
+Bản vá v817_gom_tin_zalo đổi ô Tin nhận của nhóm Zalo từ mã tin cũ sang mã gom
 (kenh_zalo.doi_sang_tin_gop). Ca dựng ba nhóm GIẢ trong bảng con zalo_nhom của Vagabond
 Settings, cho bản vá chỉ thấy các nhóm đó (không đọc, không sửa nhóm thật, luật #592),
 gọi thật execute() hai lần, đọc lại cột tin_nhan từ cơ sở dữ liệu, và chốt nhóm thật giữ
@@ -23,8 +23,8 @@ def _dung_nhom(cac_tin):
 	ten = []
 	for i, tn in enumerate(cac_tin):
 		d = frappe.get_doc(dict(doctype="Vagabond Kenh Zalo", parent="Vagabond Settings", parenttype="Vagabond Settings",
-			parentfield="zalo_nhom", idx=900 + i, ten_nhom="Nhóm kiểm 816 số %d" % i, tin_nhan=tn, bat=0))
-		d.name = "KIEM816-" + frappe.generate_hash(length=8)
+			parentfield="zalo_nhom", idx=900 + i, ten_nhom="Nhóm kiểm 817 số %d" % i, tin_nhan=tn, bat=0))
+		d.name = "KIEM817-" + frappe.generate_hash(length=8)
 		d.db_insert()
 		ten.append(d.name)
 	return ten
@@ -35,9 +35,9 @@ def _viec_that():
 		fields=["name", "han2"], limit_page_length=0)}
 
 
-@ca("v816 thật: bản vá execute() đổi Tin nhận sang loại gom (nhóm kế toán, nhóm kho, nhóm giám đốc), nhóm trống giữ nguyên, bậc hai kiểm kê 48 lên 72, chạy lại không đổi; dòng thật không bị đụng")
-def _ban_va_816():
-	from vagabond.patches import v816_gom_tin_zalo as vp
+@ca("v817 thật: bản vá execute() đổi Tin nhận sang loại gom (nhóm kế toán, nhóm kho, nhóm giám đốc), nhóm trống giữ nguyên, bậc hai kiểm kê 48 lên 72, chạy lại không đổi; dòng thật không bị đụng")
+def _ban_va_817():
+	from vagabond.patches import v817_gom_tin_zalo as vp
 
 	that, viec_that = _nhom_that(), _viec_that()
 	ten = _dung_nhom(("kt_ds_bill_lech, hd_trung, kt_app_da_duyet", "kho_da_nhap, kho_ton_am, kho_da_huy", "",
@@ -46,7 +46,7 @@ def _ban_va_816():
 	for i, h2 in enumerate(("48", "60")):
 		d = frappe.get_doc(dict(doctype="Vagabond Viec Tu Dong", parent="Vagabond Settings", parenttype="Vagabond Settings",
 			parentfield="viec_tu_dong", idx=900 + i, ma="duyet_kiem_ke", han="24", han2=h2))
-		d.name = "KIEM816V-" + frappe.generate_hash(length=8)
+		d.name = "KIEM817V-" + frappe.generate_hash(length=8)
 		d.db_insert()
 		viec.append(d.name)
 	goc = frappe.get_all

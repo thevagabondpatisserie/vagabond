@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v816: gom 138 loại tin Zalo nội bộ thành 34 loại (anh Việt 13/12/2026: "138 loại
+"""v817: gom 138 loại tin Zalo nội bộ thành 34 loại (anh Việt 13/12/2026: "138 loại
 tin nhiều quá lại còn trùng nhau. Lên kế hoạch gom lại đi em"; kế hoạch duyệt
 14/12/2026, làm cả 4 đợt trong một PR).
 
@@ -13,7 +13,7 @@ THUẦN, không chạm Frappe. Hai tầng:
 Mã gom: "<loại mới>_<bộ phận>", ví dụ v1_kt là "Phiếu chi, đề nghị chi tới lượt bạn"
 cho kế toán. Loại mới theo kế hoạch: V1-V21 Việc cần làm, C1-C6 Cảnh báo khẩn, B1-B6
 Bản tin, K1 Lỗi kỹ thuật. Bản JS VGB_ZALO_TIN_GOP trong cai_dat_loi_chung.js phải
-trùng từng chữ (ca thu_gom_tin_zalo_816)."""
+trùng từng chữ (ca thu_gom_tin_zalo_817)."""
 
 # Viết tắt bộ phận trong mã gom, cùng thứ tự kenh_zalo.BO_PHAN.
 MA_BO_PHAN = {
@@ -49,7 +49,7 @@ LOAI_MOI = {
 	"c4": ("Cảnh báo khẩn", "Sales cần kiểm đơn ngay"),
 	"c5": ("Cảnh báo khẩn", "Hàng nhận thiếu, kho xuất thiếu"),
 	"c6": ("Cảnh báo khẩn", "Kênh gửi cho khách, quảng cáo đang dừng"),
-	"b1": ("Bản tin", "Bản tin tối cho giám đốc (23:30)"),
+	"b1": ("Bản tin", "Bản tin tối cho giám đốc (23:50)"),
 	"b2": ("Bản tin", "Nhật ký kho cuối ngày (22:00)"),
 	"b3": ("Bản tin", "Bảng bánh trong ngày"),
 	"b4": ("Bản tin", "Đơn web từng đơn"),

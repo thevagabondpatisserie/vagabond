@@ -246,7 +246,7 @@ class _SoGia:
 
 	def sql(self, q, tham=None):
 		if "luc_gui=%s where trang_thai in ('Hoãn giờ im', 'Hoãn gom')" in q:
-			# Codex #425 vòng 9: tin hoãn (giờ im, v816 cả tin giữ tới giờ gom) của nhóm không còn bật thì Bỏ qua.
+			# Codex #425 vòng 9: tin hoãn (giờ im, v817 cả tin giữ tới giờ gom) của nhóm không còn bật thì Bỏ qua.
 			tt, loi, _luc, *bat = tham
 			assert q.count("%s") == 3 + len(bat)
 			for d in self.dong:
@@ -262,21 +262,21 @@ class _SoGia:
 			return []
 		if q.rstrip().endswith("where ma_lo=%s and trang_thai='Đang gửi gộp'"):
 			# Vòng 11: mạng hỏng trước khi gửi, các phần chưa gọi của lô về trạng thái giữ
-			# (Hoãn giờ im, v816 Hoãn gom cho lượt gom).
+			# (Hoãn giờ im, v817 Hoãn gom cho lượt gom).
 			giu, _luc, ma = tham
 			for d in self.dong:
 				if d.get("ma_lo") == ma and d["trang_thai"] == "Đang gửi gộp":
 					d["trang_thai"], d["ma_lo"], d["modified"] = giu, None, self.gio
 			return []
 		if "where trang_thai='Đang gửi gộp' and modified < %s and ma_tin in (" in q:
-			# v816: dòng gộp kẹt của lượt gom về Hoãn gom.
+			# v817: dòng gộp kẹt của lượt gom về Hoãn gom.
 			tt, _luc, han, *ma = tham
 			for d in self.dong:
 				if d["trang_thai"] == "Đang gửi gộp" and d.get("modified", self.gio) < han and d.get("ma_tin") in ma:
 					d["trang_thai"], d["ma_lo"], d["modified"] = tt, None, self.gio
 			return []
 		if "set trang_thai='Đang gửi gộp', ma_lo=%s, modified=%s where trang_thai=%s and name in (" in q:
-			# v816: nhận các tin Hoãn gom đã tới giờ theo tên, có điều kiện trạng thái.
+			# v817: nhận các tin Hoãn gom đã tới giờ theo tên, có điều kiện trạng thái.
 			ma, _luc, cu, *ten = tham
 			for d in self.dong:
 				if d["name"] in ten and d["trang_thai"] == cu:

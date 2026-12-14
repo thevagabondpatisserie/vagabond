@@ -101,7 +101,7 @@ TIN = {
 	# v646 Cài đặt tự động hoá (viec_tu_dong.py): việc máy soạn sẵn, quá hạn mới báo.
 	"bgd_kiem_ke_qua_han": ("Ban giám đốc", "Phiếu kiểm kê chờ duyệt quá lâu (bậc 2)",
 		"Phiếu kiểm kê Chờ duyệt quá bậc hai (mặc định 72 giờ, tức 3 ngày) mà quản lý kho chưa ghi sổ.", "viec", "kho"),
-	# v816 (anh Việt chốt bậc nhắc 14/12/2026: tới hạn nhắc người làm, sau 1 ngày lên quản lý,
+	# v817 (anh Việt chốt bậc nhắc 14/12/2026: tới hạn nhắc người làm, sau 1 ngày lên quản lý,
 	# sau 3 ngày lên giám đốc): hồ sơ ứng tuyển 3 ngày chưa ai gọi thì báo Ban giám đốc.
 	"bgd_ung_vien_qua_han": ("Ban giám đốc", "Hồ sơ ứng tuyển quá 3 ngày chưa ai gọi (lên giám đốc)",
 		"Mỗi giờ: hồ sơ còn Mới nhận đã nộp quá 3 ngày mà chưa ai liên hệ, mỗi hồ sơ báo một lần.", "viec", "tuyen_dung"),
@@ -401,7 +401,7 @@ TIN = {
 		"Ngay khi tệp trong thư đối tác đọc lỗi hoặc thư báo cáo không có tệp đọc được.", "canh_bao", "he_thong"),
 }
 
-# v816 (anh Việt 13/12/2026: "138 loại tin nhiều quá lại còn trùng nhau"): người dùng
+# v817 (anh Việt 13/12/2026: "138 loại tin nhiều quá lại còn trùng nhau"): người dùng
 # tích ở ô Tin nhận theo danh mục GOM (34 loại, tách theo bộ phận), không theo 138 mã
 # nguồn ở trên. Mã nguồn vẫn là mã ghi trên từng tin (chuông, chống trùng, kiểm lại).
 # TIN_GOP: mã gom -> (bộ phận, tên, giải thích, nhóm hiển thị, [mã nguồn]); GOP: mã nguồn -> mã gom.
@@ -446,7 +446,7 @@ BO_QUA = "Bỏ qua (đã xử lý)"
 CHO_GUI = "Chờ gửi"
 DANG_GUI = "Đang gửi"
 CHUA_RO = "Chưa rõ"
-# v816: tin giữ lại tới giờ gom (tin_gop.GIO_GOM), rồi mỗi nhóm nhận một tin gộp.
+# v817: tin giữ lại tới giờ gom (tin_gop.GIO_GOM), rồi mỗi nhóm nhận một tin gộp.
 HOAN_GOM = "Hoãn gom"
 # Dòng nằm "Đang gửi" quá chừng này phút là worker đã chết TRƯỚC khi gọi Zalo
 # (trước khi gọi máy luôn đổi sang "Chưa rõ"), nên trả về Chờ gửi là an toàn.
@@ -508,7 +508,7 @@ TIN_MOC = {
 	"bh_ban_da_chuyen_khoan": "bh_goi_mon_tai_ban",
 	# v678: nhóm đang nhận tin hộp thư đối soát lỗi nhận thêm tin tệp đối soát đọc lỗi.
 	"ht_ds_tep_loi": "ht_ds_hop_thu_loi",
-	# v816: nhóm giám đốc đang nhận bậc 2 kiểm kê nhận thêm bậc giám đốc của ứng viên.
+	# v817: nhóm giám đốc đang nhận bậc 2 kiểm kê nhận thêm bậc giám đốc của ứng viên.
 	"bgd_ung_vien_qua_han": "bgd_kiem_ke_qua_han",
 }
 
@@ -517,7 +517,7 @@ def tin_them_theo_moc(tin_nhan, moi, moc):
 	"""THUẦN (v670): chuỗi Tin nhận mới của một nhóm khi tích thêm `moi` cho nhóm
 	đang nhận `moc`; None nếu không đổi (nhóm nhận tất cả, chưa nhận mốc, đã có)."""
 	cu = [m.strip() for m in str(tin_nhan or "").replace(";", ",").split(",") if m.strip()]
-	# v816: nhóm đã đổi sang mã gom thì mốc tính theo mã gom của mốc, và tích mã gom
+	# v817: nhóm đã đổi sang mã gom thì mốc tính theo mã gom của mốc, và tích mã gom
 	# của tin mới (đã có thì thôi: tin mới tự tới nhóm qua mã gom).
 	dang_nhan_moc = moc in cu or GOP.get(moc) in cu
 	moi = GOP.get(moi, moi) if GOP.get(moc) in cu else moi
@@ -551,14 +551,14 @@ def tich_theo_moc(cac_ma):
 
 
 def doi_sang_tin_gop():
-	"""v816: đổi ô Tin nhận của mọi nhóm Zalo từ mã nguồn sang mã gom (TIN_GOP).
+	"""v817: đổi ô Tin nhận của mọi nhóm Zalo từ mã nguồn sang mã gom (TIN_GOP).
 
 	Nhóm đang nhận tin nào thì sau khi đổi vẫn nhận tin đó (mã gom của nó), cộng các
 	tin cùng loại gom của cùng bộ phận. Nhóm để trống giữ nguyên. Chạy lại không đổi.
 	Không commit (bản vá chạy giữa lượt cập nhật site). Trả số nhóm đã đổi."""
 	if not frappe.db.has_column("Vagabond Kenh Zalo", "tin_nhan"):
 		return 0
-	# Tin mới của v816 tích theo mốc TRƯỚC khi đổi (mốc là mã cũ).
+	# Tin mới của v817 tích theo mốc TRƯỚC khi đổi (mốc là mã cũ).
 	tich_theo_moc(["bgd_ung_vien_qua_han"])
 	rows = frappe.get_all("Vagabond Kenh Zalo", filters={"parenttype": "Vagabond Settings", "parentfield": "zalo_nhom"},
 		fields=["name", "tin_nhan"], order_by="idx asc", limit_page_length=0)
@@ -658,7 +658,7 @@ def chon_nhom(ds, loai, chu_de, ma_tin=None):
 			continue
 		tn = tach_ds(r.get("tin_nhan"))
 		if tn:
-			# v816: nhóm tích mã gom thì nhận mọi mã nguồn gộp vào đó; mã nguồn đã tích
+			# v817: nhóm tích mã gom thì nhận mọi mã nguồn gộp vào đó; mã nguồn đã tích
 			# (nhóm chưa qua bản vá đổi tick) vẫn nhận như cũ.
 			if ma_tin and (ma_tin in tn or GOP.get(ma_tin) in tn):
 				ra.append(r)
@@ -873,7 +873,7 @@ def chia_lo_gui(con):
 
 
 def soan_lo_gom(con, ngay=""):
-	"""THUẦN (v816): các tin giữ tới giờ gom của MỘT nhóm thành những lần gửi.
+	"""THUẦN (v817): các tin giữ tới giờ gom của MỘT nhóm thành những lần gửi.
 
 	con: [{"ma_tin", "noi_dung", "anh"}] theo thứ tự tạo. Mỗi dòng gom (TIN_GOP) một tin
 	tiêu đề là tên dòng gom và ngày; dòng gom bản tin dài (tin_gop.GOM_NGUYEN_VAN) nối
@@ -1496,7 +1496,7 @@ def _gui_mot(ten, theo_chat, gio):
 			"luc_gui": now_datetime()})
 		frappe.db.commit()
 		return
-	# v816: tin thuộc lượt gom (việc buổi sáng, nhật ký cuối ngày) giữ lại, xa_tin_gom gửi
+	# v817: tin thuộc lượt gom (việc buổi sáng, nhật ký cuối ngày) giữ lại, xa_tin_gom gửi
 	# một tin gộp tới giờ gom. Đứng TRƯỚC giờ im: tới giờ gom mà nhóm đang im thì chờ hết im.
 	if r.get("ma_tin") in tin_gop.GIO_GOM:
 		frappe.db.set_value("Vagabond Tin Kenh", ten, {"trang_thai": HOAN_GOM, "ma_lo": None})
@@ -1545,7 +1545,7 @@ def quet_cho_gui():
 	# "Đang gửi"; quá KET_PHUT phút thì trả về Chờ gửi, xoá mã lô để lượt cũ (nếu
 	# còn sống) không gửi được nữa.
 	han = add_to_date(now_datetime(), minutes=-KET_PHUT)
-	# v816: dòng gộp kẹt của lượt gom về lại Hoãn gom (không thành tin giờ im).
+	# v817: dòng gộp kẹt của lượt gom về lại Hoãn gom (không thành tin giờ im).
 	ma_gom = sorted(tin_gop.GIO_GOM)
 	frappe.db.sql("""update `tabVagabond Tin Kenh` set trang_thai=%s, ma_lo=null, modified=%s
 		where trang_thai='Đang gửi gộp' and modified < %s and ma_tin in (""" + ", ".join(["%s"] * len(ma_gom)) + ")",
@@ -1658,7 +1658,7 @@ def _gui_cac_phan(chat, con, cac_phan, ma, giu):
 
 
 def _nhan_lo_gom(chat_id, ma_lo, bay_gio):
-	"""v816: nhận NGUYÊN TỬ các tin Hoãn gom đã tới giờ gom của một nhóm (UPDATE có điều
+	"""v817: nhận NGUYÊN TỬ các tin Hoãn gom đã tới giờ gom của một nhóm (UPDATE có điều
 	kiện theo tên và trạng thái, hai lượt chạy chồng thì mỗi dòng chỉ một lượt nhận)."""
 	ds = frappe.get_all("Vagabond Tin Kenh", filters={"chat_id": chat_id, "trang_thai": HOAN_GOM},
 		fields=["name", "ma_tin", "creation"], order_by="creation asc", limit_page_length=LO_GOP)
@@ -1673,7 +1673,7 @@ def _nhan_lo_gom(chat_id, ma_lo, bay_gio):
 
 
 def xa_tin_gom():
-	"""v816, 5 phút một lần: nhóm nào có tin giữ đã tới giờ gom (tin_gop.GIO_GOM) thì gửi
+	"""v817, 5 phút một lần: nhóm nào có tin giữ đã tới giờ gom (tin_gop.GIO_GOM) thì gửi
 	mỗi dòng gom một tin. Nhóm đang giờ im thì chờ hết im (tin gom không phải cảnh báo).
 	Trước khi gửi vẫn hỏi lại việc còn mở và soạn lại như tin thường."""
 	if not _bat():

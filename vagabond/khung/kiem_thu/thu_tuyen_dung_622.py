@@ -746,7 +746,7 @@ def _codex2_so_tin():
 	_chay(site, td.xoa_het_han)
 	lenh = [x for x in site.ghi if x[0] == "sql" and "Tin Kenh" in x[1]]
 	la("một lệnh xoá bản chép trong sổ tin", len(lenh), 1)
-	# v816: thêm tin bậc giám đốc (hồ sơ quá 3 ngày) cũng chép tên, số nên cũng xoá.
+	# v817: thêm tin bậc giám đốc (hồ sơ quá 3 ngày) cũng chép tên, số nên cũng xoá.
 	la("đúng hồ sơ, đúng ba loại tin tuyển dụng", lenh[0][2][1:], ("UV-1", ("ns_ung_vien_moi", "ns_ung_vien_qua_han", "bgd_ung_vien_qua_han")))
 	dung("nội dung thay bằng câu không có tên, số", "UV-1" not in lenh[0][2][0] and "Nguyễn" not in lenh[0][2][0])
 	la("ba loại tin này đúng là tin tuyển dụng trong danh mục", [kz.TIN[m][4] for m in td.MA_TIN_TUYEN_DUNG], ["tuyen_dung"] * 3)

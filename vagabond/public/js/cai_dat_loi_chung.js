@@ -15,7 +15,7 @@
 // trong bộ nhớ (chưa tải lại sau deploy) vẫn nạp được bản mới.
 // v604: thêm Tin nhận; điều kiện nạp lại đổi sang hàm mới nhất (tinTheoBoPhan).
 // v648: ô tìm tin; hàm mới nhất là locTin.
-// v816: Tin nhận tích theo danh mục gom; hàm mới nhất là maGom.
+// v817: Tin nhận tích theo danh mục gom; hàm mới nhất là maGom.
 if (typeof VGB_CD === 'undefined' || !VGB_CD || !VGB_CD.maGom) {
 // v562 Codex #417, #423: Loại tin và Chủ đề chỉ chọn từ danh mục (hai ô này
 // read_only, không gõ tay được); máy chủ vẫn kiểm lại lúc lưu.
@@ -56,16 +56,16 @@ var VGB_ZALO_NHAN = {
 // giải thích]); ca thu_tin_zalo_604 so từng chữ với bản Python, sửa một bên phải
 // sửa bên kia. Mã chỉ là giá trị lưu, người dùng chỉ thấy tên và giải thích.
 var VGB_ZALO_BO_PHAN = ['Ban giám đốc', 'Hoá đơn, kế toán', 'Bán hàng, cửa hàng', 'Bếp', 'Thu mua', 'Kho', 'Nhân sự', 'Marketing', 'Hệ thống'];
-// v816 (anh Việt 13/12/2026: "138 loại tin nhiều quá lại còn trùng nhau"): ô Tin nhận
+// v817 (anh Việt 13/12/2026: "138 loại tin nhiều quá lại còn trùng nhau"): ô Tin nhận
 // tích theo danh mục GOM, 34 loại tách theo bộ phận. Bản sao của kenh_zalo.TIN_GOP (mã gom ->
-// [bộ phận, tên, giải thích, nhóm hiển thị, [mã nguồn]]); ca thu_gom_tin_zalo_816 so từng chữ.
+// [bộ phận, tên, giải thích, nhóm hiển thị, [mã nguồn]]); ca thu_gom_tin_zalo_817 so từng chữ.
 var VGB_ZALO_TIN_GOP = {
 	v1_bgd: ['Ban giám đốc', 'Phiếu chi chờ giám đốc duyệt', 'Gồm: Phiếu chi chờ giám đốc duyệt.', 'Việc cần làm', ['bgd_app_cho_duyet']],
 	v13_bgd: ['Ban giám đốc', 'Kiểm kê chờ duyệt quá 3 ngày, lên giám đốc', 'Gồm: Phiếu kiểm kê chờ duyệt quá lâu (bậc 2).', 'Việc cần làm', ['bgd_kiem_ke_qua_han']],
 	v17_bgd: ['Ban giám đốc', 'Việc giám đốc chờ duyệt', 'Gồm: Lô chi chờ duyệt lệnh trên MB; Kiểm quỹ lệch quá 2 triệu, chờ giám đốc duyệt; Tệp đối soát tải tay chờ giám đốc duyệt.', 'Việc cần làm', ['bgd_lo_chi', 'bgd_kiem_quy_lech', 'bgd_ds_tai_tay']],
 	v18_bgd: ['Ban giám đốc', 'Ứng viên quá 3 ngày chưa ai gọi, lên giám đốc', 'Gồm: Hồ sơ ứng tuyển quá 3 ngày chưa ai gọi (lên giám đốc).', 'Việc cần làm', ['bgd_ung_vien_qua_han']],
 	c2_bgd: ['Ban giám đốc', 'Tiền mặt lệch', 'Gồm: Két lệch tiền mặt khi chốt ca.', 'Cảnh báo khẩn', ['bgd_ket_lech']],
-	b1_bgd: ['Ban giám đốc', 'Bản tin tối cho giám đốc (23:30)', 'Gồm: Báo cáo cuối ngày (23:30); Tiền cuối ngày (23:35).', 'Bản tin', ['bgd_bao_cao_ngay', 'bgd_tien_cuoi_ngay']],
+	b1_bgd: ['Ban giám đốc', 'Bản tin tối cho giám đốc (23:50)', 'Gồm: Báo cáo cuối ngày (23:30); Tiền cuối ngày (23:35).', 'Bản tin', ['bgd_bao_cao_ngay', 'bgd_tien_cuoi_ngay']],
 	b5_bgd: ['Ban giám đốc', 'Bản tin tiền tuần, lãi lỗ tháng', 'Gồm: Bản tin tiền tuần (thứ Hai 08:00); Lãi lỗ tháng (ngày 05, 08:00).', 'Bản tin', ['bgd_tien_tuan', 'bgd_lai_lo_thang']],
 	v1_kt: ['Hoá đơn, kế toán', 'Phiếu chi, đề nghị chi tới lượt bạn', 'Gồm: Đề nghị chi chờ duyệt hoặc bị trả lại; Phiếu chi giám đốc đã duyệt, chờ chuyển tiền; Phiếu chi bị trả lại; Phiếu chi đã chuyển tiền và ghi sổ; Đề nghị chi đã chi xong.', 'Việc cần làm', ['kt_de_nghi_chi', 'kt_app_da_duyet', 'kt_app_tra_lai', 'kt_app_da_chi', 'kt_de_nghi_chi_da_chi']],
 	v2_kt: ['Hoá đơn, kế toán', 'Hoàn tiền cho khách', 'Gồm: Yêu cầu hoàn tiền chờ chi.', 'Việc cần làm', ['kt_hoan_tien']],
@@ -277,7 +277,7 @@ var VGB_CD = (function () {
 	var ZALO_DANH_MUC = VGB_ZALO_DANH_MUC, ZALO_NHAN = VGB_ZALO_NHAN, ZALO_TIN = VGB_ZALO_TIN, ZALO_BO_PHAN = VGB_ZALO_BO_PHAN;
 	var ZALO_TIN_GOP = VGB_ZALO_TIN_GOP, ZALO_GOP = {};
 	Object.keys(ZALO_TIN_GOP).forEach(function (g) { ZALO_TIN_GOP[g][4].forEach(function (m) { ZALO_GOP[m] = g; }); });
-	// v816: mã gom của một mã nguồn (kenh_zalo.GOP); mã gom thì trả chính nó.
+	// v817: mã gom của một mã nguồn (kenh_zalo.GOP); mã gom thì trả chính nó.
 	function maGom(ma) { return ZALO_TIN_GOP[ma] ? ma : (ZALO_GOP[ma] || null); }
 	function boDau(s) {
 		return String(s == null ? '' : s).toLowerCase()
@@ -444,7 +444,7 @@ var VGB_CD = (function () {
 		return ((doc || {}).zalo_nhom || []).some(function (r) {
 			if (!r || !bat(r.bat) || !co(r.chat_id)) return false;
 			var tn = tach(r.tin_nhan);
-			// v816: nhóm tích mã gom thì nhận mọi mã nguồn gộp vào đó (cùng luật kenh_zalo.chon_nhom).
+			// v817: nhóm tích mã gom thì nhận mọi mã nguồn gộp vào đó (cùng luật kenh_zalo.chon_nhom).
 			if (tn.length) return !!maTin && (tn.indexOf(maTin) >= 0 || (!!ZALO_GOP[maTin] && tn.indexOf(ZALO_GOP[maTin]) >= 0));
 			var lt = tach(r.loai_tin), cd = tach(r.chu_de);
 			return (!lt.length || lt.indexOf(loai) >= 0) && (!cd.length || !chuDe || cd.indexOf(chuDe) >= 0);
@@ -640,12 +640,12 @@ var VGB_CD = (function () {
 	function tenMaZalo(cot, ma) { return ((ZALO_NHAN[cot] || {})[ma] || ['', ma])[1]; }
 	var GHI_CHU_TIN = 'Tích tin nào thì nhóm nhận tin đó. Không tích tin nào thì nhóm nhận theo Loại tin và Chủ đề như cũ.';
 	// v604: tên tin theo mã; mã lạ (đã bỏ khỏi danh mục) hiện câu chung, không lộ mã.
-	// v816: mã gom trước, mã nguồn cũ (nhóm chưa qua bản vá) vẫn ra tên.
+	// v817: mã gom trước, mã nguồn cũ (nhóm chưa qua bản vá) vẫn ra tên.
 	function tenTin(ma) { return (ZALO_TIN_GOP[ma] || ZALO_TIN[ma] || [null, 'Tin không còn trong danh mục'])[1]; }
 	// Danh mục tin gom theo bộ phận, đúng thứ tự BO_PHAN rồi thứ tự trong bảng.
 	function tinTheoBoPhan() {
 		return ZALO_BO_PHAN.map(function (bp) {
-			// v816: hộp chọn liệt kê danh mục gom (34 loại tách theo bộ phận), không còn 138 mã nguồn.
+			// v817: hộp chọn liệt kê danh mục gom (34 loại tách theo bộ phận), không còn 138 mã nguồn.
 			return { bo_phan: bp, tin: Object.keys(ZALO_TIN_GOP).filter(function (m) { return ZALO_TIN_GOP[m][0] === bp; })
 				.map(function (m) { return { ma: m, ten: ZALO_TIN_GOP[m][1], giai_thich: ZALO_TIN_GOP[m][2], nhom: ZALO_TIN_GOP[m][3] }; }) };
 		}).filter(function (x) { return x.tin.length; });
@@ -676,7 +676,7 @@ var VGB_CD = (function () {
 			}) };
 		}).filter(function (bp) { return bp.tin.length; });
 	}
-	// v816: danh sách mã đang tích -> mã gom theo thứ tự danh mục gom (mã nguồn cũ đổi
+	// v817: danh sách mã đang tích -> mã gom theo thứ tự danh mục gom (mã nguồn cũ đổi
 	// sang mã gom của nó, mã lạ bỏ: máy chủ chặn mã lạ). Cùng luật tin_gop.doi_tin_nhan.
 	function chuanTinNhan(ds) {
 		var co = {};

@@ -225,7 +225,7 @@ def _danh_muc():
 	# v662: thêm 2 tin Marketing cho bài đăng mạng xã hội (anh Việt 15/11/2026).
 	# v666: thêm 1 tin Marketing: giám đốc duyệt hoặc trả lại bài đăng (anh Việt 17/11/2026).
 	la("đủ 135 tin (23 tới v606, 21 tin kho và thu mua v609, 11 tin v611, 12 tin v613, 2 tin v619, 2 tin v622, "
-		"6 tin v628, 2 tin quỹ tiền mặt v628, 8 tin v630, 1 tin v633, 2 tin v638, 2 tin v639, 9 tin v641, 1 tin v644, 1 tin v645, 10 tin v646, 1 tin v647, 2 tin v653 dự chi và bánh có sẵn, 2 tin v656 đề xuất công thức, 2 tin v662 bài đăng mạng xã hội, 1 tin v663 đơn giao của quầy, 1 tin v666 giám đốc duyệt bài đăng, 1 tin v674 đọc chi phí Meta dừng, 1 tin v678 bàn đã chuyển khoản; v678 tin tệp đối soát đọc lỗi chuyển từ Kế toán sang Hệ thống, không đổi số; 1 tin v712 nhắc quên chấm công; 1 tin v727 tài xế GreenSM huỷ đơn giao; 4 tin v732 đề xuất món mới; 3 tin v752 công việc của ca; 1 tin v762 gợi ý quảng cáo Meta; 1 tin v784 lô chi gửi BGĐ; 3 tin v794 khoá kỳ, gửi tệp tính lương, biến động nhân sự; 1 tin v816 ứng viên quá 3 ngày lên giám đốc)", len(kz.TIN), 139)
+		"6 tin v628, 2 tin quỹ tiền mặt v628, 8 tin v630, 1 tin v633, 2 tin v638, 2 tin v639, 9 tin v641, 1 tin v644, 1 tin v645, 10 tin v646, 1 tin v647, 2 tin v653 dự chi và bánh có sẵn, 2 tin v656 đề xuất công thức, 2 tin v662 bài đăng mạng xã hội, 1 tin v663 đơn giao của quầy, 1 tin v666 giám đốc duyệt bài đăng, 1 tin v674 đọc chi phí Meta dừng, 1 tin v678 bàn đã chuyển khoản; v678 tin tệp đối soát đọc lỗi chuyển từ Kế toán sang Hệ thống, không đổi số; 1 tin v712 nhắc quên chấm công; 1 tin v727 tài xế GreenSM huỷ đơn giao; 4 tin v732 đề xuất món mới; 3 tin v752 công việc của ca; 1 tin v762 gợi ý quảng cáo Meta; 1 tin v784 lô chi gửi BGĐ; 3 tin v794 khoá kỳ, gửi tệp tính lương, biến động nhân sự; 1 tin v817 ứng viên quá 3 ngày lên giám đốc)", len(kz.TIN), 139)
 	la("chín bộ phận đúng thứ tự (v622 thêm Nhân sự, v644 thêm Marketing)", kz.BO_PHAN, ("Ban giám đốc", "Hoá đơn, kế toán", "Bán hàng, cửa hàng", "Bếp", "Thu mua", "Kho", "Nhân sự", "Marketing", "Hệ thống"))
 	# Luật tiền (anh Việt 22/10/2026): tin Kho, Bếp không nói tiền; chỉ Thu mua, Kế toán.
 	for ma, v in kz.TIN.items():
@@ -297,7 +297,7 @@ def _js_trung():
 	la("cùng thứ tự mã", j["thu_tu"], list(kz.TIN))
 	la("cùng bộ phận, tên, giải thích", j["tin"], {m: list(v[:3]) for m, v in kz.TIN.items()})
 	la("cùng danh mục bộ phận", j["bp"], list(kz.BO_PHAN))
-	# v816: hộp chọn liệt kê danh mục gom (kenh_zalo.TIN_GOP), không còn 138 mã nguồn.
+	# v817: hộp chọn liệt kê danh mục gom (kenh_zalo.TIN_GOP), không còn 138 mã nguồn.
 	la("hộp chọn gom theo bộ phận", [(x["bo_phan"], [t["ma"] for t in x["tin"]]) for x in j["nhom"]],
 		[(b, [m for m, v in kz.TIN_GOP.items() if v[0] == b]) for b in kz.BO_PHAN if any(v[0] == b for v in kz.TIN_GOP.values())])
 

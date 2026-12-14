@@ -66,7 +66,7 @@ TRANG_NHAC_TOI_DA = 25
 # Tin Zalo tuyển dụng chép tên, số ứng viên vào sổ tin (Vagabond Tin Kenh.noi_dung);
 # hết hạn lưu thì xoá luôn bản chép đó (Codex #518).
 MA_TIN_TUYEN_DUNG = ("ns_ung_vien_moi", "ns_ung_vien_qua_han", "bgd_ung_vien_qua_han")
-# v816: hồ sơ chưa ai gọi quá 3 ngày thì lên giám đốc (bậc nhắc anh Việt chốt 14/12/2026).
+# v817: hồ sơ chưa ai gọi quá 3 ngày thì lên giám đốc (bậc nhắc anh Việt chốt 14/12/2026).
 GIO_LEN_GIAM_DOC = 72
 CAU_TIN_DA_XOA = "Tin tuyển dụng: đã xoá thông tin ứng viên theo hạn lưu hồ sơ."
 THANG_LUU = 12
@@ -919,7 +919,7 @@ def nhac_qua_han():
 			kenh_zalo.bao("viec", "tuyen_dung", tieu_de, dong, link=frappe.utils.get_url(link_ho_so(r["name"])),
 				khoa="ung-vien-qua-han:%s" % r["name"], kiem="ung_vien_moi", nguon=r["name"],
 				ma_tin="ns_ung_vien_qua_han")
-			# v816 bậc nhắc (anh Việt chốt 14/12/2026): 3 ngày chưa ai gọi thì lên giám đốc,
+			# v817 bậc nhắc (anh Việt chốt 14/12/2026): 3 ngày chưa ai gọi thì lên giám đốc,
 			# cùng việc, khoá riêng một lần, kiểm lại hồ sơ còn Mới nhận trước khi gửi.
 			if qua_han_goi(r, bay_gio, GIO_LEN_GIAM_DOC):
 				kenh_zalo.bao("viec", "tuyen_dung", "Hồ sơ quá %d ngày chưa ai gọi" % (GIO_LEN_GIAM_DOC // 24), dong[:2] + [

@@ -438,7 +438,7 @@ def _noi_day():
 			("Stock Entry", "on_submit", "khi_ghi_so_phieu_kho"), ("Delivery Note", "on_submit", "khi_ghi_so_giao_si"),
 			("Phieu Kiem Ke", "on_update", "khi_doi_phieu_kiem_ke")):
 		dung("móc %s %s" % (dt, sk), '("%s", "%s", "vagabond.tin_kho.%s")' % (dt, sk, ham) in src)
-	# v816: hai tin sáng dời về 05:40 để vào tin kho đầu ngày 06:00.
+	# v817: hai tin sáng dời về 05:40 để vào tin kho đầu ngày 06:00.
 	for lich, ham in (("40 5 * * *", "nhac_lo_sap_het_han"), ("40 5 * * *", "nhac_ton_duoi_muc"), ("0 8 * * *", "nhac_don_mua_tre_hen"),
 			("25 8 * * *", "nhac_hang_ve_chua_hoa_don")):
 		dung("lịch %s" % ham, 'setdefault("%s", []).append("vagabond.tin_kho.%s")' % (lich, ham) in src)

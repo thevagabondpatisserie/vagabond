@@ -11,8 +11,8 @@
 // Đổi khoá khi bản mới cần hàm mới mà bản cũ không có.
 // v604: bản chung có Tin nhận (tinTheoBoPhan), nên đổi khoá và hàm kiểm theo.
 // v648: bản chung có ô tìm tin (locTin).
-// v816: Tin nhận tích theo danh mục gom (maGom).
-var VGB_CD_KHOA_NAP = '__vgb_cd_nap_816';
+// v817: Tin nhận tích theo danh mục gom (maGom).
+var VGB_CD_KHOA_NAP = '__vgb_cd_nap_817';
 function vgb_nap_cd_chung() {
 	if (window.VGB_CD && window.VGB_CD.maGom) return Promise.resolve(window.VGB_CD);
 	if (window[VGB_CD_KHOA_NAP]) return window[VGB_CD_KHOA_NAP];
@@ -74,7 +74,7 @@ function zalo_chon_ca_muc(goc, i) {
 function zalo_chon(frm, cdt, cdn, truong) {
 	const row = locals[cdt][cdn];
 	let dang = (row[truong] || '').split(/[,;]/).map(s => s.trim()).filter(Boolean);
-	// v816: nhóm còn tích mã nguồn cũ thì hiện ngay ở mã gom tương ứng.
+	// v817: nhóm còn tích mã nguồn cũ thì hiện ngay ở mã gom tương ứng.
 	if (truong === 'tin_nhan') dang = VGB_CD.chuanTinNhan(dang);
 	const nhan = VGB_CD.ZALO_NHAN[truong];
 	const e = frappe.utils.escape_html;
@@ -636,7 +636,7 @@ frappe.ui.form.on('Vagabond Kenh Zalo', {
 		d.fields_dict.chi_tin_da_tich.$input.on('change', loc);
 	}
 	function tinDaChon(v) {
-		// v816: lưu mã gom theo thứ tự danh mục gom.
+		// v817: lưu mã gom theo thứ tự danh mục gom.
 		return Object.keys(VGB_CD.ZALO_TIN_GOP).filter(function (ma) { return v['tin_nhan__' + ma]; });
 	}
 

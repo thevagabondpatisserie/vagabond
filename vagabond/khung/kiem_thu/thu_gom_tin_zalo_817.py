@@ -1,4 +1,4 @@
-"""v816: gom 138 loại tin Zalo nội bộ thành 34 loại (anh Việt duyệt kế hoạch 14/12/2026).
+"""v817: gom 138 loại tin Zalo nội bộ thành 34 loại (anh Việt duyệt kế hoạch 14/12/2026).
 
 Chốt: mọi mã nguồn có đúng một mã gom cùng bộ phận; nhóm tích mã gom nhận mọi mã nguồn
 gộp vào đó và KHÔNG nhận tin cùng loại của bộ phận khác (tới lượt ai người đó nhận);
@@ -29,7 +29,7 @@ def _node(ma, *thamso):
 	return json.loads(r.stdout)
 
 
-@ca("v816 danh mục gom: 138 mã nguồn đều có mã gom cùng bộ phận, đúng 34 loại, không trùng mã nguồn")
+@ca("v817 danh mục gom: 138 mã nguồn đều có mã gom cùng bộ phận, đúng 34 loại, không trùng mã nguồn")
 def _danh_muc():
 	la("mọi mã nguồn có mã gom", sorted(set(kz.TIN) - set(kz.GOP)), [])
 	la("không có mã gom cho mã không còn", sorted(set(tin_gop.LOAI_CUA_MA) - set(kz.TIN)), [])
@@ -70,13 +70,13 @@ MA_TRAN = [
 ]
 
 
-@ca("v816 chon_nhom: nhóm tích mã gom nhận mọi tin gộp vào đó, không nhận tin cùng loại của bộ phận khác")
+@ca("v817 chon_nhom: nhóm tích mã gom nhận mọi tin gộp vào đó, không nhận tin cùng loại của bộ phận khác")
 def _chon_nhom():
 	for ten, tn, ma, mong in MA_TRAN:
 		la(ten, bool(kz.chon_nhom([_nhom(tin_nhan=tn)], "viec", "kho", ma)), mong)
 
 
-@ca("v816 coNhomZalo (JS) cùng luật chon_nhom trên ma trận mã gom")
+@ca("v817 coNhomZalo (JS) cùng luật chon_nhom trên ma trận mã gom")
 def _js_cung_luat():
 	ds = [{"doc": {"zalo_nhom": [_nhom(tin_nhan=tn)]}, "ma": ma} for _, tn, ma, _ in MA_TRAN]
 	js = _node("var ds=JSON.parse(process.argv[2]);process.stdout.write(JSON.stringify(ds.map(function(x){"
@@ -84,7 +84,7 @@ def _js_cung_luat():
 	la("hai bản cùng luật", js, [mong for *_, mong in MA_TRAN])
 
 
-@ca("v816 bản JS VGB_ZALO_TIN_GOP trùng từng chữ kenh_zalo.TIN_GOP, cùng thứ tự; hộp chọn chỉ liệt kê mã gom")
+@ca("v817 bản JS VGB_ZALO_TIN_GOP trùng từng chữ kenh_zalo.TIN_GOP, cùng thứ tự; hộp chọn chỉ liệt kê mã gom")
 def _js_trung():
 	j = _node("process.stdout.write(JSON.stringify({g:V.ZALO_TIN_GOP,k:Object.keys(V.ZALO_TIN_GOP),"
 		"hop:V.tinTheoBoPhan().map(function(b){return b.tin.map(function(t){return t.ma;});})}))")
@@ -104,7 +104,7 @@ CA_DOI = [
 ]
 
 
-@ca("v816 doi_tin_nhan: nhóm đang nhận tin nào vẫn nhận tin đó dưới mã gom, chạy lại không đổi")
+@ca("v817 doi_tin_nhan: nhóm đang nhận tin nào vẫn nhận tin đó dưới mã gom, chạy lại không đổi")
 def _doi():
 	for ten, cu, mong in CA_DOI:
 		moi = tin_gop.doi_tin_nhan(cu, kz.GOP, kz.TIN_GOP)
@@ -124,14 +124,14 @@ def _doi():
 	la("chuanTinNhan (JS) cùng kết quả", js, mong)
 
 
-@ca("v816 kiem_bo_loc nhận mã gom và mã nguồn cũ, vẫn chặn mã lạ")
+@ca("v817 kiem_bo_loc nhận mã gom và mã nguồn cũ, vẫn chặn mã lạ")
 def _bo_loc():
 	la("mã gom hợp lệ", kz.kiem_bo_loc([_nhom(tin_nhan="v1_kt, b2_kho")]), "")
 	la("mã nguồn cũ vẫn hợp lệ", kz.kiem_bo_loc([_nhom(tin_nhan="hd_trung")]), "")
 	dung("mã lạ bị chặn", "zz_kt" in kz.kiem_bo_loc([_nhom(tin_nhan="v1_kt, zz_kt")]))
 
 
-@ca("v816 tich_theo_moc: nhóm đã sang mã gom vẫn được tích tin mới theo mốc, không tích trùng")
+@ca("v817 tich_theo_moc: nhóm đã sang mã gom vẫn được tích tin mới theo mốc, không tích trùng")
 def _moc():
 	# Mốc bh_weborder_moi (v7_bh), tin mới bh_weborder_tx_huy cùng v7_bh: đã có thì không đổi.
 	la("tin mới cùng mã gom với mốc thì thôi", kz.tin_them_theo_moc("v7_bh", "bh_weborder_tx_huy", "bh_weborder_moi"), None)
@@ -155,7 +155,7 @@ from vagabond.khung.kiem_thu import thu_kenh_zalo_562 as t562  # noqa: E402
 D = _dt.datetime
 
 
-@ca("v816 han_gom: tin giữ đi ở giờ gom đầu tiên từ lúc tạo, qua nửa đêm, cuối tháng, cuối năm")
+@ca("v817 han_gom: tin giữ đi ở giờ gom đầu tiên từ lúc tạo, qua nửa đêm, cuối tháng, cuối năm")
 def _han_gom():
 	h = tin_gop.han_gom
 	la("05:40 vào lượt 06:00 hôm nay", h(D(2026, 12, 14, 5, 40), ("06:00",)), D(2026, 12, 14, 6, 0))
@@ -175,7 +175,7 @@ def _han_gom():
 			dung("giờ %s hợp lệ" % g, kz.gio_hop_le(g) is not None)
 
 
-@ca("v816 soan_lo_gom: mỗi dòng gom một tin, tiêu đề tên dòng gom và ngày, mỗi việc một dòng kèm đường mở; tin ảnh đi riêng")
+@ca("v817 soan_lo_gom: mỗi dòng gom một tin, tiêu đề tên dòng gom và ngày, mỗi việc một dòng kèm đường mở; tin ảnh đi riêng")
 def _soan_lo():
 	def r(ma, tieu, i, anh=""):
 		return {"ma_tin": ma, "noi_dung": kz.soan_tin("viec", tieu, ["chi tiết"], "https://erp/x/%s" % i), "anh": anh}
@@ -229,7 +229,7 @@ def _xa_gom(so, bay_gio, nhom_ds=None, gui=None, con_can=None):
 	return da_gui
 
 
-@ca("v816 xa_tin_gom: tới 06:00 mỗi nhóm nhận MỘT tin việc kho đầu ngày; tin chưa tới giờ (nhật ký 22:00) còn giữ")
+@ca("v817 xa_tin_gom: tới 06:00 mỗi nhóm nhận MỘT tin việc kho đầu ngày; tin chưa tới giờ (nhật ký 22:00) còn giữ")
 def _xa_gom_dung_gio():
 	hom = D(2026, 12, 14)
 	so = t562._SoGia([_dong(1, "kho_ton_am", hom.replace(hour=5, minute=40)),
@@ -249,7 +249,7 @@ def _xa_gom_dung_gio():
 	dung("22:00 nhật ký kho đi", len(gui) == 1 and "Nhật ký kho cuối ngày (22:00)" in gui[0][1])
 
 
-@ca("v816 xa_tin_gom: nhóm đang giờ im thì chờ hết im; việc đã xong thì bỏ; mạng hỏng thì giữ lại gửi lượt sau")
+@ca("v817 xa_tin_gom: nhóm đang giờ im thì chờ hết im; việc đã xong thì bỏ; mạng hỏng thì giữ lại gửi lượt sau")
 def _xa_gom_bien():
 	hom = D(2026, 12, 14)
 	so = t562._SoGia([_dong(1, "kt_tien_chua_gan", hom.replace(hour=8, minute=0), kiem="k", nguon="xong"),
@@ -266,7 +266,7 @@ def _xa_gom_bien():
 	dung("tiêu đề việc kế toán buổi sáng", "Việc kế toán buổi sáng (09:00)" in gui[0][1])
 
 
-@ca("v816 _gui_mot: tin thuộc lượt gom không gửi ngay mà giữ Hoãn gom; tin khác gửi ngay như cũ")
+@ca("v817 _gui_mot: tin thuộc lượt gom không gửi ngay mà giữ Hoãn gom; tin khác gửi ngay như cũ")
 def _giu():
 	so = t562._So([])
 	goi = []
@@ -279,7 +279,7 @@ def _giu():
 	la("trạng thái", [d["trang_thai"] for d in so.dong], ["Hoãn gom", "Đã gửi"])
 
 
-@ca("v816: nhóm tắt thì tin giữ của nhóm đó bỏ qua; dòng gom kẹt quá 10 phút về Hoãn gom chứ không thành tin giờ im")
+@ca("v817: nhóm tắt thì tin giữ của nhóm đó bỏ qua; dòng gom kẹt quá 10 phút về Hoãn gom chứ không thành tin giờ im")
 def _bien_khac():
 	so = t562._SoGia([_dong(1, "kho_da_nhap", D(2026, 12, 14, 9), chat="c9"), _dong(2, "kho_da_nhap", D(2026, 12, 14, 9))])
 	t562._xa(so, nhom_ds=[t562.nhom()])
@@ -299,7 +299,7 @@ def _bien_khac():
 
 # ------------------------------------------------------------ BẬC NHẮC (đợt 2)
 
-@ca("v816 bậc nhắc ứng viên: quá 24 giờ nhắc Nhân sự; quá 3 ngày báo thêm Ban giám đốc, khoá riêng một lần, cùng điều kiện hỏi lại")
+@ca("v817 bậc nhắc ứng viên: quá 24 giờ nhắc Nhân sự; quá 3 ngày báo thêm Ban giám đốc, khoá riêng một lần, cùng điều kiện hỏi lại")
 def _bac_ung_vien():
 	import unittest.mock as um
 	from vagabond import tuyen_dung as td
@@ -325,7 +325,7 @@ def _bac_ung_vien():
 	dung("tin bậc giám đốc nằm trong danh sách xoá bản chép khi hết hạn lưu", "bgd_ung_vien_qua_han" in td.MA_TIN_TUYEN_DUNG)
 
 
-@ca("v816 bậc nhắc kiểm kê: bậc hai mặc định 72 giờ (3 ngày); dòng còn 48 cũ nâng lên 72, dòng người dùng đặt khác giữ nguyên")
+@ca("v817 bậc nhắc kiểm kê: bậc hai mặc định 72 giờ (3 ngày); dòng còn 48 cũ nâng lên 72, dòng người dùng đặt khác giữ nguyên")
 def _bac_kiem_ke():
 	from vagabond import viec_tu_dong as vtd
 
@@ -348,7 +348,7 @@ def _bac_kiem_ke():
 
 # ------------------------------------------------------------ CHUỖI BƯỚC (đợt 4)
 
-@ca("v816 phiếu chi: bước tới lượt (chờ duyệt, chờ chuyển, trả lại) đi ngay đúng bộ phận; bước cuối đã chi vào tin gộp 22:00 riêng")
+@ca("v817 phiếu chi: bước tới lượt (chờ duyệt, chờ chuyển, trả lại) đi ngay đúng bộ phận; bước cuối đã chi vào tin gộp 22:00 riêng")
 def _chuoi_phieu_chi():
 	for m in ("bgd_app_cho_duyet", "kt_app_da_duyet", "kt_app_tra_lai", "kt_de_nghi_chi"):
 		dung("%s đi ngay" % m, m not in tin_gop.GIO_GOM)

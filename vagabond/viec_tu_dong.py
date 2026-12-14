@@ -380,7 +380,7 @@ def dong_viec(loai, ma, nhom, phu, ngay, qua_han):
 
 
 def nang_bac_hai_kiem_ke():
-	"""v816 (anh Việt chốt bậc nhắc 14/12/2026: lên giám đốc sau 3 ngày): dòng Duyệt, ghi sổ
+	"""v817 (anh Việt chốt bậc nhắc 14/12/2026: lên giám đốc sau 3 ngày): dòng Duyệt, ghi sổ
 	phiếu kiểm kê còn giữ bậc hai mặc định cũ 48 giờ thì nâng lên 72 giờ. Dòng đã đặt số khác
 	giữ nguyên (người dùng đã chọn). Không commit (chạy trong bản vá). Trả số dòng đã đổi."""
 	ds = frappe.get_all(BANG, filters={"parent": CAI_DAT, "parenttype": CAI_DAT, "ma": "duyet_kiem_ke", "han2": "48"},

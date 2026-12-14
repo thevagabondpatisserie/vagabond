@@ -791,7 +791,7 @@ ca('v648 Desk lưới: hộp Chọn tin nhận có ô tìm, lọc đúng, ẩn m
     var c = V.chuTimTin({ ma: m, ten: V.ZALO_TIN_GOP[m][1], giai_thich: V.ZALO_TIN_GOP[m][2] }, V.ZALO_TIN_GOP[m][0]);
     return c.indexOf('doi') >= 0 && c.indexOf('tac') >= 0 && c.indexOf('bill') >= 0;
   });
-  // v816: dòng gom ghi tên các tin cũ đã gộp ở phần giải thích, nên tìm theo chữ tin cũ vẫn ra.
+  // v817: dòng gom ghi tên các tin cũ đã gộp ở phần giải thích, nên tìm theo chữ tin cũ vẫn ra.
   dung('tìm "đối tác bill" ra việc kế toán buổi sáng (gộp tin bill lệch)', mong.indexOf('v15_kt') >= 0);
   la('hiện đúng các tin khớp, gõ có dấu cũng được', hienMa, mong);
   la('hàm trả số tin đang hiện', n, mong.length);
@@ -1050,7 +1050,7 @@ ca('Codex 3d0b446: Desk đang giữ bản chung CŨ (thiếu tongHop) thì vgb_n
   var src = fs.readFileSync(path.join(GOC, 'vagabond', 'vagabond', 'doctype', 'vagabond_settings', 'vagabond_settings.js'), 'utf8');
   // v604: bản cũ còn trong bộ nhớ là bản v596 (có tongHop) nhưng thiếu Tin nhận (tinTheoBoPhan).
   // v648: bản v604 (có tinTheoBoPhan) cũng là bản cũ vì thiếu ô tìm tin (locTin).
-  // v816: bản v648 (có locTin) cũng là bản cũ vì thiếu danh mục gom (maGom).
+  // v817: bản v648 (có locTin) cũng là bản cũ vì thiếu danh mục gom (maGom).
   var cu = { tinhTrang: function () { return []; }, tongHop: function () { return {}; }, tinTheoBoPhan: function () { return []; }, locTin: function () { return []; } };
   var gan = [];
   var g = {
