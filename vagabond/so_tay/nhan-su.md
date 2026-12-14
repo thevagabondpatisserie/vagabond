@@ -927,6 +927,25 @@ Từ khoá: công việc, giao việc tự động, chấm điểm việc, đi�
 - Cấu hình mới hay vừa sửa áp từ lúc lưu. Xoá hay tắt thì việc chưa làm từ hôm nay thôi giao.
 - Video tự xoá sau 30 ngày.
 
+## Xem lại việc Đã hoàn thành: ai làm, lúc nào
+Từ khoá: việc đã hoàn thành, đã xong, ai làm, ai bấm, lúc nào, xem lại việc, ngày cũ, sau ra ca, qua đêm, tài khoản cửa hàng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Nhân viên, tài khoản cửa hàng, quản lý | Chấm công, thẻ Việc đã hoàn thành; Nhân sự > Công việc, chip Đã hoàn thành | [[Việc đã hoàn thành]], [[Tải thêm]] |
+
+**Các bước**
+1. Mở [[Chấm công]], bấm thẻ [[Việc đã hoàn thành]] (có cả sau Ra ca, sang ngày). Màn mở sẵn chip Đã hoàn thành, 7 ngày.
+2. Chọn ngày ca: Hôm nay, Hôm qua, 7 ngày, Tháng này, hoặc ô Ngày khác để xem ngày cũ. Chọn điểm làm nếu cần.
+3. Mỗi dòng ghi tên việc, người bấm Đã xong, giờ thật, ca và điểm làm. Việc mới xong nhất ở trên. Còn việc thì bấm [[Tải thêm]].
+4. Bấm một việc để xem người được giao, người bấm Đã xong, người chấm lại.
+
+**Lưu ý**
+- Giờ là giờ máy ghi lúc bấm Đã xong. Ca qua đêm ghi thêm "sau nửa đêm".
+- Chấm lại điểm không đổi người và giờ bấm. Bấm lặp không ghi đè.
+- Dữ liệu cũ thiếu thì ghi "chưa có thông tin".
+- Nhân viên xem việc của ca mình. Quản lý, tài khoản cửa hàng xem việc của điểm hay bộ phận mình phụ trách. Chỉ quản lý chấm điểm.
+
 ## Khoá kỳ tự động và gửi tệp tính lương
 Từ khoá: khoá kỳ tự động, ngày 2, gửi Phòng Nhân sự, tệp tính lương, dữ liệu tính lương, Adecco, gửi lại, bản thay thế
 
