@@ -27,6 +27,10 @@ class GiamSat(unittest.TestCase):
         c = danh_gia({'bat': 1, 'ngay_bao': '2026-12-12', 'tt': 'da_gui', 'luc_chay': '2026-12-13T08:40'}, '', LUC)
         self.assertIn('chưa chạy bản tin hôm nay', c)
 
+    def test_bat_ma_lich_chua_tung_chay(self):
+        # Codex #764: điểm nhịp lấy công tắc hiện hành, ngày rỗng thì phải báo.
+        self.assertIn('chưa chạy bản tin hôm nay', danh_gia({'bat': 1, 'ngay_bao': '', 'tt': ''}, '', LUC))
+
     def test_gui_loi_va_chua_ro(self):
         self.assertIn('gửi lỗi', danh_gia({'bat': 1, 'ngay_bao': '2026-12-13', 'tt': 'loi'}, '', LUC))
         self.assertIn('chưa rõ', danh_gia({'bat': 1, 'ngay_bao': '2026-12-13', 'tt': 'chua_ro'}, '', LUC))

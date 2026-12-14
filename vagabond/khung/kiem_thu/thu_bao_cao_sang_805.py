@@ -282,7 +282,7 @@ def _chay_ca():
 	_chay(s, _vn(2027, 1, 1, 8), kenh_gia)
 	la("mỗi ngày một bản, kể cả không đổi", len(gui), 2)
 	dung("ngày sau báo không đổi", "Không có thay đổi" in gui[1])
-	n = B.nhip_ra_ngoai(s.tt(), _vn(2027, 1, 1, 9))
+	n = B.nhip_ra_ngoai(s.tt(), _vn(2027, 1, 1, 9), 1)
 	la("điểm nhịp chỉ có ngày, trạng thái", sorted(n), ["bat", "can_co", "luc_chay", "ngay_bao", "tt"])
 	la("điểm nhịp đúng ngày", (n["ngay_bao"], n["tt"], n["can_co"]), ("2026-12-31", B.TT_DA_GUI, "2026-12-31"))
 	dung("điểm nhịp không có số tiền", "1000" not in json.dumps(n))
@@ -413,3 +413,45 @@ def _github():
 			dung("quá trần phải ném", False)
 		except ValueError as e:
 			dung("quá trần nêu rõ", "quá 500" in str(e))
+
+
+@ca("Codex #764: điểm nhịp lấy công tắc HIỆN HÀNH; bật mà lịch chưa từng chạy thì máy giám sát vẫn thấy bật và báo")
+def _nhip_hien_hanh():
+	n = B.nhip_ra_ngoai({}, _vn(2026, 12, 14, 8, 50), 1)
+	la("chưa chạy lần nào mà công tắc bật", (n["bat"], n["ngay_bao"]), (1, ""))
+	la("lần chạy cuối ghi bật nhưng nay đã tắt", B.nhip_ra_ngoai({"bat": 1, "ngay": {"2026-12-12": {"tt": "da_gui"}}},
+		_vn(2026, 12, 14, 8, 50), 0)["bat"], 0)
+	site = _Site()
+	db = B.frappe.db
+	with um.patch.object(B, "_o", lambda f: site.o.get(f)), um.patch.object(db, "sql", site.sql), \
+			um.patch.object(B, "_bay_gio", lambda: _vn(2026, 12, 14, 8, 50)):
+		la("hàm nhip đọc ô Cài đặt", B.nhip()["bat"], 1)
+
+
+@ca("Codex #764: ngày bắt đầu đọc giữa tháng thì lũy kế ghi đúng khoảng thực có, nhãn CHƯA ĐỦ THÁNG và báo thiếu")
+def _do_phu():
+	d = date(2026, 12, 13)
+	m = B.tong_hop_meta([_r("2026-12-10", TK1, 1000), _r("2026-12-13", TK1, 500)], {TK1: {"moc": "2026-12-13"}}, [TK1], d,
+		tu_ngay=date(2026, 12, 10))
+	la("lũy kế từ 10/12", (m["tu"], m["thang_du"], m["tien_te"]["VND"]["chi_thang"]), ("2026-12-10", False, 1500.0))
+	dung("báo thiếu 01/12-09/12", any("01/12-09/12" in x for x in m["thieu"]))
+	chu = B.soan_tin(d, m, None, "x", _vn(2026, 12, 14, 8))
+	dung("nhãn chưa đủ tháng", "Lũy kế 10/12-13/12 (CHƯA ĐỦ THÁNG): 1.500đ" in chu)
+	m = B.tong_hop_meta([], {TK1: {"moc": "2026-12-13"}}, [TK1], d, tu_ngay=date(2026, 11, 1))
+	la("bắt đầu trước tháng: đủ tháng, không báo", (m["tu"], m["thang_du"], m["thieu"]), ("2026-12-01", True, []))
+	m = B.tong_hop_meta([], {TK1: {"moc": "2026-12-13"}}, [TK1], d, tu_ngay=date(2026, 12, 20))
+	la("bắt đầu sau ngày số liệu: không có số", m["co_so"], False)
+
+
+@ca("Codex #764: Codex rà đạt bằng issue comment đúng SHA đầu PR là Đã rà đạt; comment đạt của SHA cũ hay tài khoản khác không tính")
+def _codex_comment():
+	pr = {"number": 5, "title": "v808: M01", "state": "open", "head": {"sha": "a" * 40, "ref": "claude/m01"}}
+	dat = {"user": {"login": B.CODEX}, "body": "Codex Review: Didn't find any major issues. Reviewed commit: `%s`" % ("a" * 10)}
+	la("comment đạt đúng SHA", B.trang_thai_pr(pr, 805, [], [dat])["trang_thai"], B.B_RA)
+	cu = dict(dat, body=dat["body"].replace("a" * 10, "b" * 10))
+	la("comment đạt SHA cũ", B.trang_thai_pr(pr, 805, [], [cu])["trang_thai"], B.B_PR)
+	gia = dict(dat, user={"login": "nguoi-khac-codex"})
+	la("tài khoản khác", B.trang_thai_pr(pr, 805, [], [gia])["trang_thai"], B.B_PR)
+	gop_y = [{"user": {"login": B.CODEX}, "commit_id": "a" * 40, "body": "P2: lỗi"}]
+	la("góp ý rồi rà lại đạt cùng SHA", B.trang_thai_pr(pr, 805, gop_y, [dat])["trang_thai"], B.B_RA)
+	la("chỉ góp ý", B.trang_thai_pr(pr, 805, gop_y, [])["trang_thai"], B.B_GOP_Y)

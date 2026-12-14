@@ -109,7 +109,7 @@ def phan_tram(a, b):
 	return ("%.1f%%" % (100.0 * float(a) / float(b))).replace(".", ",")
 
 
-def tong_hop_meta(dong, trang_thai, tai_khoan, d, loi_cau_hinh=None):
+def tong_hop_meta(dong, trang_thai, tai_khoan, d, loi_cau_hinh=None, tu_ngay=None):
 	"""Số Meta của bản tin cho ngày d và lũy kế tháng. THUẦN.
 
 	dong: các dòng bảng chi phí từ ngày 1 tháng tới d (ngay, tai_khoan, so_tien,
@@ -121,6 +121,16 @@ def tong_hop_meta(dong, trang_thai, tai_khoan, d, loi_cau_hinh=None):
 	vào thiếu. Ngày có dòng chưa có số kết quả: tiền vẫn cộng, số kết quả của kỳ đó
 	ghi thiếu (None), không thành 0. Không cộng hai tiền tệ."""
 	thieu = list(loi_cau_hinh or [])
+	dau = dau_thang(d)
+	# Ngày bắt đầu đọc trong Cài đặt nằm giữa tháng thì trước mốc đó không có số:
+	# lũy kế ghi đúng khoảng thực có và báo chưa đủ tháng (Codex #764).
+	tu_thuc = max(dau, tu_ngay) if tu_ngay else dau
+	if tu_ngay and tu_ngay > d:
+		thieu.append("Meta: ngày bắt đầu đọc trong Cài đặt (%s) sau ngày số liệu, chưa có số." % tu_ngay.strftime("%d/%m/%Y"))
+		tai_khoan = []
+	elif tu_thuc > dau:
+		thieu.append("Meta: lũy kế tháng chỉ có từ %s (ngày bắt đầu đọc trong Cài đặt), thiếu %s-%s." % (
+			tu_thuc.strftime("%d/%m"), dau.strftime("%d/%m"), (tu_thuc - timedelta(days=1)).strftime("%d/%m")))
 	du = []
 	for tk in tai_khoan:
 		t = trang_thai.get(tk) or {}
@@ -132,7 +142,6 @@ def tong_hop_meta(dong, trang_thai, tai_khoan, d, loi_cau_hinh=None):
 				% (ten, d.strftime("%d/%m"), t.get("moc") or "chưa đọc lần nào"))
 		else:
 			du.append(tk)
-	dau = dau_thang(d)
 	tt = {}
 	for r in dong:
 		if r.get("tai_khoan") not in du:
@@ -167,8 +176,8 @@ def tong_hop_meta(dong, trang_thai, tai_khoan, d, loi_cau_hinh=None):
 		for ky in ("ngay", "thang"):
 			if b["thieu_kq_" + ky]:
 				b["dt_" + ky] = b["tin_" + ky] = b["mua_" + ky] = None
-	return {"ngay": d.isoformat(), "tu": dau.isoformat(), "tai_khoan_du": du, "tien_te": tt, "thieu": thieu,
-		"co_so": bool(du)}
+	return {"ngay": d.isoformat(), "tu": tu_thuc.isoformat(), "thang_du": tu_thuc == dau, "tai_khoan_du": du,
+		"tien_te": tt, "thieu": thieu, "co_so": bool(du)}
 
 
 def _so_ver(chu):
@@ -222,18 +231,29 @@ def ai_lam(pr):
 	return str((pr.get("user") or {}).get("login") or "chưa rõ")
 
 
-def ket_luan_codex(reviews, head_sha):
-	"""Codex đã rà bản MỚI NHẤT chưa và kết luận. THUẦN.
+CODEX = "chatgpt-codex-connector[bot]"
+CAU_DAT = "Didn't find any major issues"
 
-	Chỉ tính bài rà của tài khoản Codex trên đúng SHA đầu PR. Trả B_RA, B_GOP_Y
-	hay None (chưa rà bản này)."""
-	moi = [r for r in reviews or [] if "codex" in str(((r or {}).get("user") or {}).get("login") or "").lower()
+
+def ket_luan_codex(reviews, head_sha, comments=None):
+	"""Codex đã rà bản MỚI NHẤT chưa và kết luận. THUẦN. Trả B_RA, B_GOP_Y hay None.
+
+	Codex báo rà đạt bằng issue comment có câu "Didn't find any major issues" kèm
+	SHA đã rà (cùng cách .github/telegram/thong_bao.py::xet_san_sang_merge đọc),
+	và báo góp ý bằng bài rà (review) trên commit_id. Chỉ tính tài khoản Codex và
+	đúng SHA đầu PR: kết luận của bản cũ không tính (Codex #764)."""
+	if not head_sha:
+		return None
+	for c in comments or []:
+		body = str((c or {}).get("body") or "")
+		if ((c or {}).get("user") or {}).get("login") == CODEX and head_sha[:10] in body and CAU_DAT in body:
+			return B_RA
+	moi = [r for r in reviews or [] if ((r or {}).get("user") or {}).get("login") == CODEX
 		and (r or {}).get("commit_id") == head_sha]
 	if not moi:
 		return None
 	r = moi[-1]
-	body = str(r.get("body") or "")
-	if r.get("state") == "APPROVED" or re.search(r"didn.t find any major issues|không (thấy|có) (vấn đề|lỗi) lớn", body, re.I):
+	if r.get("state") == "APPROVED" or CAU_DAT in str(r.get("body") or ""):
 		return B_RA
 	return B_GOP_Y
 
@@ -256,7 +276,7 @@ def trang_thai_pr(pr, appver_site, reviews=None, comments=None, bay_gio=None):
 	elif pr.get("state") == "closed":
 		b = B_DONG
 	else:
-		b = ket_luan_codex(reviews, ((pr.get("head") or {}).get("sha"))) or B_PR
+		b = ket_luan_codex(reviews, ((pr.get("head") or {}).get("sha")), comments) or B_PR
 		nhan = None
 		for c in comments or []:
 			dong1 = (str((c or {}).get("body") or "").strip().splitlines() or [""])[0].strip()
@@ -333,7 +353,8 @@ def soan_tin(d, meta, td, loi_gh, bay_gio, bam_cu=None, gui_lai=False, gui_muon=
 			def dt(v):
 				return "thiếu số" if v is None else tien(v, cur)
 			l.append("- Chi tiêu hôm qua: %s" % tien(b["chi_ngay"], cur))
-			l.append("- Lũy kế %s-%s: %s" % (tu.strftime("%d/%m"), d.strftime("%d/%m"), tien(b["chi_thang"], cur)))
+			l.append("- Lũy kế %s-%s%s: %s" % (tu.strftime("%d/%m"), d.strftime("%d/%m"),
+				"" if meta.get("thang_du", True) else " (CHƯA ĐỦ THÁNG)", tien(b["chi_thang"], cur)))
 			l.append("- Doanh thu theo Meta (ƯỚC TÍNH, Meta tự gán, không phải sổ sách): hôm qua %s, tháng %s"
 				% (dt(b["dt_ngay"]), dt(b["dt_thang"])))
 			l.append("- Tỷ lệ chi phí / doanh thu Meta: hôm qua %s, tháng %s" % (
@@ -464,13 +485,15 @@ def che(chu, bi_mat=()):
 	return s
 
 
-def nhip_ra_ngoai(tt_lich, bay_gio):
+def nhip_ra_ngoai(tt_lich, bay_gio, bat):
 	"""Điểm nhịp công khai cho máy giám sát: chỉ ngày, trạng thái, giờ. THUẦN.
 
+	bat: công tắc HIỆN HÀNH trong Cài đặt, không lấy từ lần chạy cuối: bật mà lịch
+	chưa từng chạy thì máy giám sát vẫn phải thấy bật (Codex #764).
 	Không có số tiền, không mã, không lỗi chi tiết."""
 	ngay = tt_lich.get("ngay") or {}
 	moi = max(ngay) if ngay else ""
-	return {"bat": 1 if tt_lich.get("bat") else 0, "ngay_bao": moi, "tt": (ngay.get(moi) or {}).get("tt") or "",
+	return {"bat": 1 if bat else 0, "ngay_bao": moi, "tt": (ngay.get(moi) or {}).get("tt") or "",
 		"luc_chay": str(tt_lich.get("luc_chay") or "")[:16], "can_co": (ngay_bao(bay_gio)).isoformat()}
 
 
@@ -544,8 +567,13 @@ def _luu_tt(tt):
 	frappe.db.set_single_value(CAI_DAT, "bao_cao_sang_trang_thai", json.dumps(tt, ensure_ascii=False, default=str))
 
 
+def _bat():
+	"""Công tắc hiện hành, một nguồn cho chay, nhip, xem_truoc."""
+	return 1 if str(_o("bao_cao_sang_bat") or "0") in ("1", "True", "true") else 0
+
+
 def _cau_hinh():
-	bat = 1 if str(_o("bao_cao_sang_bat") or "0") in ("1", "True", "true") else 0
+	bat = _bat()
 	token = _mat("bao_cao_sang_tg_token")
 	chat = str(_o("bao_cao_sang_tg_chat") or "").strip()
 	return {"bat": bat, "token": token, "chat": chat,
@@ -627,7 +655,7 @@ def doc_meta(d):
 	dong = frappe.get_all(DT, filters={"ngay": ["between", [dau_thang(d), d]], "tai_khoan": ["in", tk or [""]]},
 		fields=["ngay", "tai_khoan", "so_tien", "tien_te", "hoi_thoai", "luot_mua", "doanh_thu_meta", "co_ket_qua"],
 		limit_page_length=0)
-	return tong_hop_meta(dong, tt, tk, d, loi_ch)
+	return tong_hop_meta(dong, tt, tk, d, loi_ch, cfg.get("tu_ngay"))
 
 
 def _appver():
@@ -752,7 +780,7 @@ def _kiem_xem():
 @frappe.whitelist(allow_guest=True, methods=["GET"])
 def nhip():
 	"""Điểm nhịp công khai cho máy giám sát ngoài: chỉ ngày và trạng thái."""
-	return nhip_ra_ngoai(_tt_lich(), _bay_gio())
+	return nhip_ra_ngoai(_tt_lich(), _bay_gio(), _bat())
 
 
 @frappe.whitelist()
@@ -761,7 +789,7 @@ def xem_truoc():
 	_kiem_xem()
 	chu, _bam, d = soan()
 	tt = _tt_lich()
-	return {"chu": chu, "ngay": str(d), "trang_thai": (tt.get("ngay") or {}).get(str(d)) or {}, "bat": 1 if tt.get("bat") else 0}
+	return {"chu": chu, "ngay": str(d), "trang_thai": (tt.get("ngay") or {}).get(str(d)) or {}, "bat": _bat()}
 
 
 @frappe.whitelist()
