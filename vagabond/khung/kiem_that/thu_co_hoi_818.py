@@ -112,3 +112,56 @@ def _dung():
 	la("số khác không ra", len(lech_so["dong"]), 0)
 	la("API màn gọi thân không giới hạn bản ghi", goi, [(("Mở", "", "hom_nay", ""), {})])
 	dung("đếm đủ bốn trạng thái", [x["t"] for x in kq["dem_tt"]] == list(T.TRANG_THAI))
+
+
+def _nguoi(email, vai):
+	if not frappe.db.exists("User", email):
+		u = frappe.get_doc({"doctype": "User", "email": email, "first_name": "Kiểm thử 818",
+			"send_welcome_email": 0, "user_type": "System User", "roles": [{"role": r} for r in vai]})
+		u.flags.ignore_permissions = True
+		u.insert(ignore_permissions=True)
+		_DA_TAO.append(("User", u.name))
+	return email
+
+
+@ca("818 Codex P1: Sales chỉ thấy cơ hội của mình; Sales khác không đọc được qua API chuẩn hay màn Hôm nay (hai tài khoản thật)")
+def _hai_sales():
+	a = _nguoi("kiem-818-sales-a@example.invalid", ["Sales User"])
+	b = _nguoi("kiem-818-sales-b@example.invalid", ["Sales User"])
+	ht = _ht(_khach())
+	gh = {"hoi_thoai": [ht], "form": [], "don_web": [], "co_hoi": None}
+	with patch.object(C, "_cai_dat", _cd):
+		C.quet(gh)
+	chi = [d.name for d in _cua_ca(gh | {"form": []})]
+	la("ca có một cơ hội", len(chi), 1)
+	frappe.db.set_value(C.DT, chi[0], "sales", a, update_modified=False)
+	cu = frappe.session.user
+	kq = {}
+	try:
+		for ten, u in (("a", a), ("b", b)):
+			frappe.set_user(u)
+			kq[ten + "_quyen"] = frappe.has_permission(C.DT, "read", doc=chi[0])
+			try:
+				kq[ten + "_ds"] = len(frappe.get_list(C.DT, filters={"name": chi[0]}, fields=["name", "sdt"]))
+			except frappe.PermissionError:
+				kq[ten + "_ds"] = "chặn"
+			try:
+				frappe.get_doc(C.DT, chi[0]).check_permission("read")
+				kq[ten + "_doc"] = "đọc được"
+			except frappe.PermissionError:
+				kq[ten + "_doc"] = "chặn"
+			with patch.object(C, "_cai_dat", _cd):
+				kq[ten + "_man"] = [r["name"] for r in C._hom_nay(khoang="hom_nay", chi=chi)["dong"]]
+			if ten == "b":
+				try:
+					C.xu_ly(chi[0], "Khách chưa mua")
+					kq["b_xu_ly"] = "được"
+				except frappe.PermissionError:
+					kq["b_xu_ly"] = "chặn"
+	finally:
+		frappe.set_user(cu)
+	la("Sales khác: API chuẩn không đọc được", (kq["b_quyen"], kq["b_ds"] in (0, "chặn"), kq["b_doc"]), (False, True, "chặn"))
+	la("Sales khác: màn Hôm nay không thấy", kq["b_man"], [])
+	la("Sales khác: không xử lý được", kq["b_xu_ly"], "chặn")
+	la("Sales được gán: thấy trên màn Hôm nay", kq["a_man"], chi)
+	la("Sales được gán cũng chỉ đọc qua màn, không qua API chuẩn", (kq["a_quyen"], kq["a_doc"]), (False, "chặn"))

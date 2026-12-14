@@ -288,11 +288,15 @@ def _man():
 	la("nhật ký giữ 30 dòng cuối", (len(json.loads(nk)), json.loads(nk)[0]["viec"]), (30, "việc 5"))
 
 
-@ca("v818 API màn Hôm nay: đọc cả số điện thoại để tìm; mọi cột màn có trên doctype; ca bench giới hạn ngay ở truy vấn")
+@ca("v818 API màn Hôm nay: đọc cả số điện thoại để tìm; mọi cột màn có trên doctype; Sales không đọc thẳng doctype; ca bench giới hạn ngay ở truy vấn")
 def _api_man():
 	dt = json.loads((GOC / "vagabond/vagabond/doctype/vagabond_co_hoi/vagabond_co_hoi.json").read_text(encoding="utf-8"))
 	o = {f["fieldname"] for f in dt["fields"]} | {"name"}
 	la("cột màn đều có trên doctype", [c for c in C.COT_MAN if c not in o], [])
+	doc_duoc = sorted(x["role"] for x in dt["permissions"] if x.get("read"))
+	la("vai đọc thẳng doctype (API chuẩn, Desk) chỉ là vai xem hết; Sales User chỉ xem qua màn có phạm vi",
+		[v for v in doc_duoc if v not in C.XEM_HET], [])
+	dung("Sales User vẫn mở được màn Hôm nay", "Sales User" in C.XEM)
 	goi = []
 	ban = [{"name": "CH-1", "trang_thai": "Mở", "nguon": "Chat", "muc_tin_cay": "Cao", "ten_khach": "Khách Mẫu A",
 		"mo_luc": datetime.datetime(2026, 12, 14, 10, 0)}]
