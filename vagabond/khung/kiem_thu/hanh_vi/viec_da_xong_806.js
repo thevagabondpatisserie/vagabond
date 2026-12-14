@@ -136,6 +136,50 @@ caHua('Tải thêm: nối trang sau vào cuối, không trùng; lỗi thì giữ
   });
 });
 
+/* Codex PR 765 (P2): trang của bộ lọc cũ về muộn không được nối vào danh sách của bộ lọc mới. */
+function hoan() { var o = {}; o.p = new Promise(function (ok, loi) { o.ok = ok; o.loi = loi; }); return o; }
+caHua('Tải thêm đang chờ thì đổi bộ lọc: trang cũ về muộn bị bỏ, danh sách mới giữ nguyên, nút không kẹt Đang tải', function () {
+  var cu = hoan(), moiDs = hoan();
+  var g = moi(function (m, a) { return a.trang ? cu.p : moiDs.p; });
+  g.cvS.tt = 'da_xong';
+  g.cvKq = kqDs([dong('a1'), dong('a2')], { con: 5 });
+  var p1 = g.cvTaiThem();
+  g.cvS.tt = '';
+  var p2 = g.scrCv();
+  moiDs.ok(kqDs([dong('b1', { k: 'chua' })], { con: 0 }));
+  return p2.then(function () {
+    cu.ok(kqDs([dong('a3'), dong('a4')], { trang: 1, con: 3 }));
+    return p1;
+  }).then(function () {
+    dung('chỉ còn dòng của bộ lọc mới', g.cvKq.dong.map(function (r) { return r.ma; }).join(',') === 'b1');
+    dung('số còn của bộ lọc mới', g.cvKq.con === 0);
+    dung('nút không kẹt', !g.cvThemDang);
+  });
+});
+caHua('tìm trên máy chủ đang chờ thì bấm chip khác: kết quả tìm cũ về muộn không ghi đè; màn mở cũ về muộn cũng không', function () {
+  var tim = hoan(), chip = hoan(), mo1 = hoan(), mo2 = hoan(), q = [tim, chip];
+  var g = moi(function () { return q.shift().p; });
+  g.cvKq = kqDs([dong('a1')], {});
+  g.cvS.tim = 'binh'; g.cvTimMayChu();
+  return new Promise(function (ok) { setTimeout(ok, 500); }).then(function () {
+    g.cvS.tim = ''; g.cvS.tt = 'khong';
+    var p = g.scrCv();
+    chip.ok(kqDs([dong('c1', { k: 'khong' })], {}));
+    return p;
+  }).then(function () {
+    tim.ok(kqDs([dong('t1')], {}));
+    return new Promise(function (ok) { setTimeout(ok, 10); });
+  }).then(function () {
+    dung('kết quả tìm cũ không ghi đè chip mới', g.cvKq.dong.map(function (r) { return r.ma; }).join(',') === 'c1');
+    q = [mo1, mo2];
+    var pa = g.scrCv(), pb = g.scrCv();
+    mo2.ok(kqDs([dong('m2')], {}));
+    return pb.then(function () { mo1.ok(kqDs([dong('m1')], {})); return pa; });
+  }).then(function () {
+    dung('màn mở cũ về muộn không ghi đè màn mới', g.cvKq.dong.map(function (r) { return r.ma; }).join(',') === 'm2');
+  });
+});
+
 caHua('lỗi khi mở màn: có câu và nút Thử lại; bấm Thử lại thì đọc lại đúng bộ lọc cũ (giữ bộ lọc khi quay lại)', function () {
   var g = moi(function () { return Promise.reject(new Error('Máy chủ bận')); });
   g.cvS.tt = 'da_xong'; g.cvS.ngay = 'chon'; g.cvS.ngay_chon = '2026-11-02'; g.cvS.diem = 'd1';

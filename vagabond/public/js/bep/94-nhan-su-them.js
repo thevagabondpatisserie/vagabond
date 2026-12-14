@@ -207,7 +207,8 @@ function nsNutXuat(attr, chu) {
 var CV_NGAY = [['hom_nay', 'Hôm nay'], ['hom_qua', 'Hôm qua'], ['7_ngay', '7 ngày'], ['thang', 'Tháng này']];
 /* #763 (anh Việt 14/12/2026): bộ lọc giữ trong phiên (quay lại từ chi tiết vẫn đúng bộ lọc); ngay 'chon' là
    một ngày cũ chọn bằng lịch (ngay_chon). Lọc phạm vi, trạng thái, tìm, cắt trang đều ở máy chủ. */
-var cvS = { ngay: 'hom_nay', ngay_chon: '', diem: '', tt: '', tim: '' }, cvKq = null, cvThemDang = 0, cvTimHen = 0, cvTimLuot = 0;
+var cvS = { ngay: 'hom_nay', ngay_chon: '', diem: '', tt: '', tim: '' }, cvKq = null, cvThemDang = 0, cvTimHen = 0, cvTimLuot = 0, cvDoi = 0;
+/* cvDoi: lượt đọc danh sách. Mỗi lần đổi bộ lọc hay tìm lại thì tăng; câu trả lời của lượt cũ về muộn bị bỏ, không nối hay ghi đè. */
 /* THUẦN: lọc dòng việc theo chữ tìm (tên việc, người, ca, lý do), bỏ dấu. Máy chủ cũng lọc đúng các ô này
    (cong_viec.khop_tim) trước khi cắt trang; ở app lọc ngay các dòng đã có để gõ thấy liền. */
 function cvLocTim(dong, tim) {
@@ -235,9 +236,10 @@ function cvThamSo(trang) {
 /* Lối từ màn Chấm công: Đã hoàn thành của 7 ngày, giữ điểm và chữ tìm đang chọn. */
 function cvMoDaXong() { cvS.tt = 'da_xong'; if (cvS.ngay === 'hom_nay') cvS.ngay = '7_ngay'; go(scrCv); }
 async function scrCv() {
+  var doi = ++cvDoi; clearTimeout(cvTimHen); cvThemDang = 0;
   frame('Công việc', ccCho('Đang đọc việc...'));
-  try { cvKq = await api('vagabond.cong_viec.danh_sach', cvThamSo(0)); }
-  catch (e) { var k0 = frame('Công việc', ccLoi(errMsg(e), 'data-cvthu="1"')); k0.onclick = function (ev) { if (ev.target.closest('[data-cvthu]')) go(scrCv, true); }; return; }
+  try { var kq0 = await api('vagabond.cong_viec.danh_sach', cvThamSo(0)); if (doi !== cvDoi) return; cvKq = kq0; }
+  catch (e) { if (doi !== cvDoi) return; var k0 = frame('Công việc', ccLoi(errMsg(e), 'data-cvthu="1"')); k0.onclick = function (ev) { if (ev.target.closest('[data-cvthu]')) go(scrCv, true); }; return; }
   cvVe();
 }
 function cvDsHtml() {
@@ -263,24 +265,27 @@ function cvDsHtml() {
 /* Tải thêm: nối trang sau vào cuối; lỗi thì giữ các dòng đã có, nút vẫn còn để bấm lại. */
 async function cvTaiThem() {
   if (cvThemDang || !cvKq) return;
+  var doi = cvDoi, goc = cvKq, khoa = JSON.stringify(cvThamSo(0));
   cvThemDang = 1; cvVeDs();
   try {
     var kq = await api('vagabond.cong_viec.danh_sach', cvThamSo((+cvKq.trang || 0) + 1));
+    /* Bộ lọc đã đổi trong lúc chờ: trang này thuộc bộ lọc cũ, bỏ. */
+    if (doi !== cvDoi || goc !== cvKq || khoa !== JSON.stringify(cvThamSo(0))) return;
     var co = {};
     (cvKq.dong || []).forEach(function (r) { co[r.ma] = 1; });
     cvKq.dong = (cvKq.dong || []).concat((kq.dong || []).filter(function (r) { return !co[r.ma]; }));
     cvKq.con = kq.con; cvKq.trang = kq.trang; cvKq.dem = kq.dem;
-  } catch (e) { toast('Chưa tải thêm được: ' + errMsg(e) + '. Bấm Tải thêm để thử lại.', 5000); }
-  finally { cvThemDang = 0; cvVeDs(); }
+  } catch (e) { if (doi === cvDoi) toast('Chưa tải thêm được: ' + errMsg(e) + '. Bấm Tải thêm để thử lại.', 5000); }
+  finally { if (doi === cvDoi) { cvThemDang = 0; cvVeDs(); } }
 }
 function cvVeDs() { var d = document.getElementById('cvDs'); if (d) d.innerHTML = cvDsHtml(); }
 /* Tìm: lọc ngay các dòng đã có, rồi hỏi máy chủ (tìm cả các trang chưa tải); lượt cũ trả muộn bị bỏ. */
 function cvTimMayChu() {
   clearTimeout(cvTimHen);
   cvTimHen = setTimeout(async function () {
-    var luot = ++cvTimLuot;
-    try { var kq = await api('vagabond.cong_viec.danh_sach', cvThamSo(0)); if (luot === cvTimLuot) { cvKq = kq; cvVeDs(); } }
-    catch (e) { if (luot === cvTimLuot) toast(errMsg(e), 4000); }
+    var luot = ++cvTimLuot, doi = ++cvDoi; cvThemDang = 0;
+    try { var kq = await api('vagabond.cong_viec.danh_sach', cvThamSo(0)); if (luot === cvTimLuot && doi === cvDoi) { cvKq = kq; cvVeDs(); } }
+    catch (e) { if (luot === cvTimLuot && doi === cvDoi) toast(errMsg(e), 4000); }
   }, 450);
 }
 function cvVe() {

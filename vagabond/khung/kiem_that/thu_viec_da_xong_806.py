@@ -59,7 +59,6 @@ def _da_xong():
 	a_ho, b_ho = _ho(hs[0]), _ho(hs[1])
 	hn = frappe.utils.getdate(frappe.utils.nowdate())
 	nay, mai = str(hn), str(frappe.utils.add_days(hn, 1))
-	that = frappe.db.count(cv.DT, {"diem": ["!=", "d-kt"]})
 	tat = (True, set(), set())
 	with patch.object(cc, "_cd", lambda: cd), patch.object(cc, "toi", lambda: None), patch.object(cc, "quan_ly_cua", lambda *a, **k: tat), \
 			patch.object(cc, "la_ke_toan_gd", lambda *a, **k: False), patch.object(cv, "cai_dat", lambda: cvc):
@@ -121,4 +120,7 @@ def _da_xong():
 				ct = cv.chi_tiet(v["v-den"].name)
 				la("nhân viên chỉ xem", (ct["cham_duoc"], ct["xet_duoc"], ct["ql"]), (0, 0, 0))
 				dung("nhân viên không chấm được", _chan(lambda: cv.cham_diem(v["v-den"].name, 5, "")))
-	la("việc thật trên site giữ nguyên", frappe.db.count(cv.DT, {"diem": ["!=", "d-kt"]}), that)
+	# Chỉ đọc việc của chính ca (lọc theo dòng lịch ca tạo), không đếm hay đọc việc thật trên site (Codex PR 765).
+	cua_ca = frappe.get_all(cv.DT, filters={"lich_ca": ["in", lich]}, fields=["diem", "lich_ca"])
+	la("việc ca tạo đều ở điểm giả, đúng dòng lịch của ca", (len(cua_ca), sorted({r.diem for r in cua_ca}), set(r.lich_ca for r in cua_ca) <= set(lich)),
+		(3, ["d-kt"], True))
