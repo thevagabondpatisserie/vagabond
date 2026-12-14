@@ -272,9 +272,28 @@ def _man():
 	dung("đủ số ca", so and int(so.group(1)) >= 6)
 
 
-@ca("v807 BC18 qua khung app, router thật: link cũ đổi chip, đổi Tuỳ chọn, rời màn, lùi, F5, đăng nhập (hanh_vi/bc18_dieu_huong_807.js)")
+@ca("v807 BC18 kiểm tích hợp router (go, back, vgbApDiaChi thật; cắt hàm nguồn, không phải cả app): link cũ đổi chip, đổi Tuỳ chọn, rời màn, lùi (hanh_vi/bc18_dieu_huong_807.js)")
 def _dieu_huong():
 	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/bc18_dieu_huong_807.js"], cwd=GOC, capture_output=True, text=True, timeout=120)
 	la(r.stdout[-1500:] + r.stderr[-1500:], r.returncode, 0)
 	so = re.search(r"(\d+) ca dat, 0 ca hong", r.stdout)
 	dung("đủ số ca", so and int(so.group(1)) >= 22)
+
+
+@ca("v807 BC18 trình duyệt thật nạp NGUYÊN app_bep.js (cong_cu/ui_b/kiem_bc18_807.cjs): link cũ, chip, Tuỳ chọn, F5, khách đăng nhập rồi về đúng link")
+def _trinh_duyet():
+	"""Codex 4908466301: bằng chứng cả app. Máy có Playwright (máy làm việc) thì chạy đủ, đòi
+	>= 20 ca đạt; CI không có Playwright (mã 2) thì chỉ kiểm cú pháp, như do_dieu_huong.cjs."""
+	import os
+	tep = str(GOC / "cong_cu" / "ui_b" / "kiem_bc18_807.cjs")
+	r = subprocess.run(["node", "--check", tep], capture_output=True, text=True, timeout=60)
+	la("node --check kiem_bc18_807.cjs", (r.returncode, r.stderr), (0, ""))
+	mt = dict(os.environ)
+	if os.path.isdir("/opt/node22/lib/node_modules"):
+		mt["NODE_PATH"] = "/opt/node22/lib/node_modules" + (os.pathsep + mt["NODE_PATH"] if mt.get("NODE_PATH") else "")
+	r = subprocess.run(["node", tep], cwd=GOC, env=mt, capture_output=True, text=True, timeout=300)
+	if r.returncode == 2 and "Thiếu Playwright" in r.stdout:
+		return
+	la(r.stdout[-1500:] + r.stderr[-1500:], r.returncode, 0)
+	so = re.search(r"(\d+) ca dat, 0 ca hong", r.stdout)
+	dung("đủ số ca trình duyệt", so and int(so.group(1)) >= 20)
