@@ -67,10 +67,16 @@ B_NHAN = "Đã nhận"
 B_PR = "Có PR, chờ rà"
 B_GOP_Y = "Codex có góp ý"
 B_RA = "Đã rà đạt"
-B_GOP = "Đã gộp, chưa lên site"
-B_SITE = "Đã lên site"
+B_GOP = "Đã gộp, chưa xác nhận phát hành"
+B_SITE = "Đã lên site (có biên nhận)"
 B_DONG = "PR đóng không gộp"
-THU_TU = (B_CHUA, B_DONG, B_NHAN, B_PR, B_GOP_Y, B_RA, B_GOP, B_SITE)
+B_HOAN = "Đã gộp rồi hoàn tác"
+THU_TU = (B_CHUA, B_DONG, B_HOAN, B_NHAN, B_PR, B_GOP_Y, B_RA, B_GOP, B_SITE)
+
+# Biên nhận phát hành: comment [ĐÃ DEPLOY] của CHỦ repo, có khối telegram-release
+# ghi live_verified true và SHA main đã lên site (docs/mau-tin-phat-hanh.md).
+CHU_REPO = "thevagabondpatisserie"
+SITE_CO, SITE_HOAN = "co", "hoan_tac"
 
 
 # ------------------------------------------------------------- phần thuần
@@ -147,7 +153,9 @@ def tong_hop_meta(dong, trang_thai, tai_khoan, d, loi_cau_hinh=None, tu_ngay=Non
 		if r.get("tai_khoan") not in du:
 			continue
 		ng = str(r.get("ngay"))[:10]
-		if ng < dau.isoformat() or ng > d.isoformat():
+		# Cộng đúng khoảng của nhãn: dòng lưu trước ngày bắt đầu hiện hành không
+		# tính (Codex #764 vòng 2).
+		if ng < tu_thuc.isoformat() or ng > d.isoformat():
 			continue
 		cur = (r.get("tien_te") or "VND").upper()
 		b = tt.setdefault(cur, {"chi_ngay": 0.0, "chi_thang": 0.0, "dt_ngay": 0.0, "dt_thang": 0.0,
@@ -180,20 +188,28 @@ def tong_hop_meta(dong, trang_thai, tai_khoan, d, loi_cau_hinh=None, tu_ngay=Non
 		"tien_te": tt, "thieu": thieu, "co_so": bool(du)}
 
 
-def _so_ver(chu):
-	m = re.match(r"\s*v(\d{3,4})\b", str(chu or ""), re.I)
-	return int(m.group(1)) if m else None
+MA_PHAN = r"M(?:0[1-9]|10)"
 
 
 def phan_cua_pr(tieu_de, than=""):
-	"""Phần việc #760 của một PR: M01..M10 theo tiêu đề trước, rồi thân. PR báo
-	cáo sáng là phần 0. THUẦN."""
-	for chu in (tieu_de, than):
-		m = re.search(r"\bM(0[1-9]|10)\b", str(chu or ""))
-		if m:
-			return "M" + m.group(1)
-	if re.search(r"bản tin sáng|báo cáo (meta )?(buổi )?sáng", str(tieu_de or ""), re.I):
+	"""Phần việc #760 của một PR. THUẦN.
+
+	Chỉ tin chỗ KHAI BÁO, không quét chữ tự do: một mã nhắc trong câu tham chiếu
+	("ưu tiên trước M01") không đổi phần của PR (anh Việt chặn #764).
+	1. Mã M01..M10 ở tiêu đề.
+	2. Tiêu đề phần 0: "phần 0", "bản tin sáng", "báo cáo (Meta) (buổi) sáng".
+	3. Dòng khai báo riêng trong thân: "Phần: M02", "Phần việc #760: M02", "Phần: 0".
+	Không có thì "Khác"."""
+	td = str(tieu_de or "")
+	m = re.search(r"\b(%s)\b" % MA_PHAN, td)
+	if m:
+		return m.group(1)
+	if re.search(r"\bphần\s*0\b|bản tin sáng|báo cáo (meta )?(buổi )?sáng", td, re.I):
 		return "M00"
+	m = re.search(r"^[\s>*_-]*Phần(?: việc)?(?:\s*#\d+)?\s*\**\s*[:：]\s*\**\s*(%s|0)\b" % MA_PHAN,
+		str(than or ""), re.M | re.I)
+	if m:
+		return "M00" if m.group(1) == "0" else m.group(1).upper()
 	return "Khác"
 
 
@@ -206,18 +222,23 @@ def doc_phan_issue(than):
 
 
 def phan_da_nhan(comments):
-	"""Phần đã có người nhận: comment có '[Claim M01]' (có thể nhiều mã). Phần 0 là
-	claim đầu tiên '[Claim]' không mã. Trả {mã: người nhận}. THUẦN."""
+	"""Phần đã có người nhận. THUẦN. Trả {mã: người nhận}.
+
+	Chỉ tính comment MỞ ĐẦU bằng "[Claim M01]" (có thể nhiều mã); "[Claim]" không
+	mã là phần 0. Bảng trạng thái hay câu nhắc "[Claim M02]" ở giữa comment không
+	tính. Người nhận lấy từ "Người viết: X" / "Người viết | X", rồi tới chữ ngay sau
+	ngoặc claim, cuối cùng là tài khoản đăng; không đoán từ chữ bất kỳ trong thân."""
 	ra = {}
 	for c in comments or []:
 		body = str((c or {}).get("body") or "")
-		for m in re.finditer(r"\[Claim([^\]]*)\]", body):
-			ma = re.findall(r"\bM(?:0[1-9]|10)\b", m.group(1))
-			ai = "Claude" if re.search(r"claude", body, re.I) else ((c.get("user") or {}).get("login") or "")
-			if re.search(r"Người viết\s*\|\s*Codex", body):
-				ai = "Codex"
-			for x in (ma or ["M00"]):
-				ra.setdefault(x, ai)
+		m = re.match(r"\s*[*_]*\[Claim([^\]]*)\][*_\s]*([^\s*_(,.]*)", body)
+		if not m:
+			continue
+		ma = [x.upper() for x in re.findall(r"\b%s\b" % MA_PHAN, m.group(1), re.I)]
+		v = re.search(r"Người viết\s*[:|]\s*([^\s|,.;]+)", body)
+		ai = (v.group(1) if v else m.group(2)) or ((c.get("user") or {}).get("login") or "")
+		for x in (ma or ["M00"]):
+			ra.setdefault(x, ai)
 	return ra
 
 
@@ -258,21 +279,79 @@ def ket_luan_codex(reviews, head_sha, comments=None):
 	return B_GOP_Y
 
 
-def trang_thai_pr(pr, appver_site, reviews=None, comments=None, bay_gio=None):
+def bien_nhan_phat_hanh(comments):
+	"""Biên nhận phát hành mới nhất đủ điều kiện. THUẦN. Trả dict hoặc None.
+
+	Chỉ nhận comment: tài khoản chủ repo, author_association OWNER, dòng đầu
+	"[ĐÃ DEPLOY]", có khối telegram-release đọc được với live_verified true, sha 40
+	ký tự hex và version vNNN. Số ở tiêu đề PR hay chữ tự do không phải bằng chứng."""
+	tot = None
+	for c in comments or []:
+		c = c or {}
+		if ((c.get("user") or {}).get("login") != CHU_REPO or c.get("author_association") != "OWNER"):
+			continue
+		body = str(c.get("body") or "")
+		if not body.strip().startswith("[ĐÃ DEPLOY]"):
+			continue
+		m = re.search(r"<!--\s*telegram-release\s*(\{.*?\})\s*-->", body, re.S)
+		if not m:
+			continue
+		try:
+			k = json.loads(m.group(1))
+		except ValueError:
+			continue
+		sha = str(k.get("sha") or "").lower()
+		ver = re.fullmatch(r"v(\d{3,4})", str(k.get("version") or ""))
+		if k.get("live_verified") is not True or not re.fullmatch(r"[0-9a-f]{40}", sha) or not ver:
+			continue
+		hoan = []
+		for x in k.get("hoan_tac") or []:
+			try:
+				hoan.append(int(str(x).lstrip("#")))
+			except ValueError:
+				pass
+		bn = {"sha": sha, "ver": int(ver.group(1)), "link": c.get("html_url") or "", "luc": str(c.get("created_at") or ""),
+			"hoan_tac": hoan}
+		if tot is None or bn["luc"] > tot["luc"]:
+			tot = bn
+	return tot
+
+
+def xet_ban_dang_chay(bn, appver_site):
+	"""Biên nhận có đúng là bản đang chạy trên site không. THUẦN. Trả (được, lý do).
+	Đối chiếu số phiên bản của biên nhận với APPVER đọc từ mã đang chạy: lệch thì
+	đã có lần lên site sau biên nhận (hay biên nhận cũ), không xác nhận gì."""
+	if not bn:
+		return False, "chưa thấy biên nhận phát hành [ĐÃ DEPLOY] của chủ repo đã kiểm site"
+	if not appver_site:
+		return False, "không đọc được phiên bản đang chạy trên site để đối chiếu biên nhận v%d" % bn["ver"]
+	if int(appver_site) != bn["ver"]:
+		return False, "site đang chạy v%s, biên nhận mới nhất là v%d" % (appver_site, bn["ver"])
+	return True, "theo biên nhận v%d (%s)" % (bn["ver"], bn["link"] or bn["sha"][:10])
+
+
+def so_bi_hoan_tac(than):
+	"""Các số PR mà một PR hoàn tác nhắc tới ("Reverts chủ/repo#N"). THUẦN."""
+	return [int(x) for x in re.findall(r"^\s*Reverts\s+%s#(\d+)\b" % re.escape(REPO), str(than or ""), re.M)]
+
+
+def trong_ban(trang_thai_so_sanh):
+	"""Kết quả GitHub compare {commit gộp}...{SHA biên nhận}: commit gộp nằm trong
+	bản phát hành khi SHA biên nhận đứng trước hoặc trùng. THUẦN."""
+	return trang_thai_so_sanh in ("ahead", "identical")
+
+
+def trang_thai_pr(pr, site=None, reviews=None, comments=None, bay_gio=None):
 	"""Trạng thái một PR #760, tách: có PR, đã rà, đã gộp, đã lên site. THUẦN.
 
-	Lên site khi đã gộp VÀ số vNNN đầu tiêu đề <= APPVER đang chạy trên site.
+	site: SITE_CO chỉ khi đã có bằng chứng (biên nhận phát hành đúng bản đang
+	chạy VÀ commit gộp của PR nằm trong bản đó); SITE_HOAN khi PR hoàn tác đã nằm
+	trong bản; None khi chưa có bằng chứng thì giữ "Đã gộp, chưa xác nhận phát hành".
 	Kẹt khi comment có nhãn mới nhất là [BỊ CHẶN], hay PR mở đứng yên quá 2 ngày."""
-	ver = _so_ver(pr.get("title"))
 	gop = bool(pr.get("merged_at") or ((pr.get("pull_request") or {}).get("merged_at")))
 	ket = ""
 	if gop:
-		if ver is not None and appver_site and ver <= int(appver_site):
-			b = B_SITE
-		else:
-			b = B_GOP
-			if ver is None:
-				ket = "không có số phiên bản ở tiêu đề để đối chiếu site"
+		b = {SITE_CO: B_SITE, SITE_HOAN: B_HOAN}.get(site, B_GOP)
 	elif pr.get("state") == "closed":
 		b = B_DONG
 	else:
@@ -381,6 +460,8 @@ def soan_tin(d, meta, td, loi_gh, bay_gio, bam_cu=None, gui_lai=False, gui_muon=
 			pr = ", ".join("#%s" % p["so"] for p in x["pr"])
 			l.append("- %s %s: %s%s%s" % (x["ma"].replace("M00", "Phần 0"), x["ten"], x["trang_thai"],
 				(" (" + ", ".join(x["ai"]) + ")") if x["ai"] else "", (", PR " + pr) if pr else ""))
+		if td.get("site"):
+			l.append("- Lên site: %s." % td["site"])
 		chua = [x["ma"] for x in td["phan"] if x["trang_thai"] == B_CHUA]
 		if chua:
 			l.append("- Chưa ai nhận: %s" % ", ".join(chua))
@@ -617,25 +698,82 @@ def _gh_het_trang(duong, ma_gh, params=None):
 	raise ValueError("GitHub có quá %d bản ghi ở %s; cần thu hẹp cách đọc." % (100 * TOI_DA_TRANG_GH, duong))
 
 
+TRANG_BIEN_NHAN = 3
+
+
+def _doc_bien_nhan(ma_gh):
+	"""Biên nhận phát hành mới nhất trong 300 comment gần nhất của cả repo."""
+	ds = []
+	for trang in range(1, TRANG_BIEN_NHAN + 1):
+		x = _gh_get("/repos/%s/issues/comments" % REPO, ma_gh,
+			{"sort": "created", "direction": "desc", "per_page": 100, "page": trang}) or []
+		ds.extend(x)
+		bn = bien_nhan_phat_hanh(ds)
+		if bn or len(x) < 100:
+			return bn
+	return None
+
+
+def _xet_site(ma_gh, appver_site, so_gop):
+	"""Với các PR đã gộp: {số: SITE_CO | SITE_HOAN} cho PR có bằng chứng, và câu
+	giải thích. Lỗi đọc GitHub ở bước này không làm hỏng cả tiến độ: mọi PR giữ
+	"chưa xác nhận phát hành" và câu lỗi được ghi ra."""
+	if not so_gop:
+		return {}, ""
+	try:
+		bn = _doc_bien_nhan(ma_gh)
+		duoc, ly_do = xet_ban_dang_chay(bn, appver_site)
+		if not duoc:
+			return {}, "chưa xác nhận PR nào, " + ly_do
+		bo_nho = {}
+
+		def trong(so):
+			if so not in bo_nho:
+				sha = (_gh_get("/repos/%s/pulls/%s" % (REPO, so), ma_gh) or {}).get("merge_commit_sha")
+				ss = _gh_get("/repos/%s/compare/%s...%s" % (REPO, sha, bn["sha"]), ma_gh, {"per_page": 1}) if sha else {}
+				bo_nho[so] = trong_ban((ss or {}).get("status"))
+			return bo_nho[so]
+
+		hoan = set(bn["hoan_tac"])
+		for r in _gh_het_trang("/search/issues", ma_gh, {"q": "repo:%s is:pr is:merged Reverts in:body" % REPO}):
+			nhac = [x for x in so_bi_hoan_tac(r.get("body")) if x in so_gop]
+			if nhac and trong(r.get("number")):
+				hoan.update(nhac)
+		ra = {}
+		for so in so_gop:
+			if so in hoan:
+				ra[so] = SITE_HOAN
+			elif trong(so):
+				ra[so] = SITE_CO
+		return ra, ly_do
+	except ValueError as e:
+		return {}, "chưa xác nhận PR nào, không kiểm được biên nhận phát hành: %s" % e
+
+
 def doc_github(bay_gio, appver_site):
-	"""Đọc #760, PR nhắc #760, bài rà và comment của PR mở. Đủ mọi trang tới trần."""
+	"""Đọc #760, PR nhắc #760, bài rà và comment của PR mở, biên nhận phát hành
+	cho PR đã gộp. Đủ mọi trang tới trần."""
 	ma_gh = _mat("bao_cao_sang_gh_token")
 	issue = _gh_get("/repos/%s/issues/%d" % (REPO, ISSUE), ma_gh)
 	comments = _gh_het_trang("/repos/%s/issues/%d/comments" % (REPO, ISSUE), ma_gh)
 	items = _gh_het_trang("/search/issues", ma_gh, {"q": "repo:%s is:pr %d" % (REPO, ISSUE)})
 	nhac = re.compile(r"#%d\b|issues/%d\b" % (ISSUE, ISSUE))
 	items = [p for p in items if nhac.search(str(p.get("body") or "")) or nhac.search(str(p.get("title") or ""))]
+	doc = items[:TOI_DA_PR]
+	so_gop = [p.get("number") for p in doc if (p.get("pull_request") or {}).get("merged_at")]
+	site, ly_do = _xet_site(ma_gh, appver_site, so_gop)
 	prs = []
-	for p in items[:TOI_DA_PR]:
+	for p in doc:
 		if p.get("state") == "open":
 			chi_tiet = _gh_get("/repos/%s/pulls/%s" % (REPO, p["number"]), ma_gh)
 			reviews = _gh_het_trang("/repos/%s/pulls/%s/reviews" % (REPO, p["number"]), ma_gh)
 			cmt = _gh_het_trang("/repos/%s/issues/%s/comments" % (REPO, p["number"]), ma_gh)
 			prs.append(trang_thai_pr(dict(p, head=chi_tiet.get("head"), merged_at=chi_tiet.get("merged_at")),
-				appver_site, reviews, cmt, bay_gio))
+				site.get(p["number"]), reviews, cmt, bay_gio))
 		else:
-			prs.append(trang_thai_pr(p, appver_site, bay_gio=bay_gio))
+			prs.append(trang_thai_pr(p, site.get(p.get("number")), bay_gio=bay_gio))
 	td = tien_do(issue, comments, prs)
+	td["site"] = ly_do
 	if len(items) > TOI_DA_PR:
 		td["khac"].append({"so": "", "ai": "", "ket": "còn %d PR chưa đọc (quá trần %d)" % (len(items) - TOI_DA_PR, TOI_DA_PR)})
 	return td

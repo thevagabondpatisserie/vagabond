@@ -129,7 +129,7 @@ THAN = """## Các PR
 """
 
 
-@ca("v805 tiến độ #760: tách đã nhận, có PR, đã rà (đúng SHA đầu), đã gộp, đã lên site (so APPVER); kẹt theo nhãn [BỊ CHẶN] mới nhất")
+@ca("v805 tiến độ #760: tách đã nhận, có PR, đã rà (đúng SHA đầu), đã gộp, đã lên site (có biên nhận); kẹt theo nhãn [BỊ CHẶN] mới nhất")
 def _tien_do():
 	la("đọc 3 phần", [x[:1] + x[2:] for x in B.doc_phan_issue(THAN)], [("M01", False), ("M02", True), ("M03", False)])
 	nhan = B.phan_da_nhan([{"body": "**[Claim] Claude nhận làm chính #760**", "user": {"login": "u"}},
@@ -137,25 +137,25 @@ def _tien_do():
 	la("claim", nhan, {"M00": "Claude", "M02": "Codex"})
 	luc = _vn(2026, 12, 14, 8)
 	pr_site = B.trang_thai_pr({"number": 1, "title": "v805: bản tin sáng (#760)", "state": "closed",
-		"pull_request": {"merged_at": "2026-12-14T00:00:00Z"}, "head": {"ref": "claude/x"}}, 805)
-	la("gộp và số <= site là lên site", (pr_site["trang_thai"], pr_site["phan"], pr_site["ai"]), (B.B_SITE, "M00", "Claude"))
+		"pull_request": {"merged_at": "2026-12-14T00:00:00Z"}, "head": {"ref": "claude/x"}}, B.SITE_CO)
+	la("gộp và có bằng chứng phát hành là lên site", (pr_site["trang_thai"], pr_site["phan"], pr_site["ai"]), (B.B_SITE, "M00", "Claude"))
 	pr_gop = B.trang_thai_pr({"number": 2, "title": "v806: M01 khách chưa chốt", "state": "closed",
-		"merged_at": "2026-12-14T00:00:00Z"}, 805)
-	la("gộp mà số > site", pr_gop["trang_thai"], B.B_GOP)
+		"merged_at": "2026-12-14T00:00:00Z"}, None)
+	la("gộp mà chưa có bằng chứng", pr_gop["trang_thai"], B.B_GOP)
 	ra_cu = [{"user": {"login": "chatgpt-codex-connector[bot]"}, "commit_id": "cu", "body": "Didn't find any major issues"}]
 	pr_mo = {"number": 3, "title": "v807: M01 phần 2", "state": "open", "head": {"sha": "moi", "ref": "codex/y"},
 		"updated_at": "2026-12-14T00:00:00Z"}
-	la("rà bản cũ thì chưa tính rà", B.trang_thai_pr(pr_mo, 805, ra_cu)["trang_thai"], B.B_PR)
+	la("rà bản cũ thì chưa tính rà", B.trang_thai_pr(pr_mo, None, ra_cu)["trang_thai"], B.B_PR)
 	ra_moi = [dict(ra_cu[0], commit_id="moi")]
-	la("rà đạt đúng SHA", B.trang_thai_pr(pr_mo, 805, ra_moi)["trang_thai"], B.B_RA)
-	la("có góp ý", B.trang_thai_pr(pr_mo, 805, [dict(ra_moi[0], body="P1: lỗi")])["trang_thai"], B.B_GOP_Y)
+	la("rà đạt đúng SHA", B.trang_thai_pr(pr_mo, None, ra_moi)["trang_thai"], B.B_RA)
+	la("có góp ý", B.trang_thai_pr(pr_mo, None, [dict(ra_moi[0], body="P1: lỗi")])["trang_thai"], B.B_GOP_Y)
 	cmt = [{"body": "[BỊ CHẶN]\nthiếu mã", "html_url": "u1"}, {"body": "ghi chú thường"}]
-	la("kẹt theo nhãn", B.trang_thai_pr(pr_mo, 805, [], cmt, luc)["ket"], "bị chặn: u1")
+	la("kẹt theo nhãn", B.trang_thai_pr(pr_mo, None, [], cmt, luc)["ket"], "bị chặn: u1")
 	cmt.append({"body": "[ĐÃ ĐẨY - CHỜ KIỂM]\nđã gỡ", "html_url": "u2"})
-	la("nhãn mới hơn gỡ kẹt", B.trang_thai_pr(pr_mo, 805, [], cmt, luc)["ket"], "")
+	la("nhãn mới hơn gỡ kẹt", B.trang_thai_pr(pr_mo, None, [], cmt, luc)["ket"], "")
 	cu = dict(pr_mo, updated_at="2026-12-10T00:00:00Z")
-	dung("đứng yên 2 ngày là kẹt", "đứng yên" in B.trang_thai_pr(cu, 805, [], [], luc)["ket"])
-	td = B.tien_do({"body": THAN}, [{"body": "[Claim M03] Claude"}], [pr_site, pr_gop, B.trang_thai_pr(pr_mo, 805, ra_moi)])
+	dung("đứng yên 2 ngày là kẹt", "đứng yên" in B.trang_thai_pr(cu, None, [], [], luc)["ket"])
+	td = B.tien_do({"body": THAN}, [{"body": "[Claim M03] Claude"}], [pr_site, pr_gop, B.trang_thai_pr(pr_mo, None, ra_moi)])
 	bang = {x["ma"]: x["trang_thai"] for x in td["phan"]}
 	la("trạng thái từng phần", bang, {"M00": B.B_SITE, "M01": B.B_GOP, "M02": B.B_CHUA, "M03": B.B_NHAN})
 	chu = B.soan_tin(date(2026, 12, 13), None, td, "", luc)
@@ -437,21 +437,138 @@ def _do_phu():
 	dung("báo thiếu 01/12-09/12", any("01/12-09/12" in x for x in m["thieu"]))
 	chu = B.soan_tin(d, m, None, "x", _vn(2026, 12, 14, 8))
 	dung("nhãn chưa đủ tháng", "Lũy kế 10/12-13/12 (CHƯA ĐỦ THÁNG): 1.500đ" in chu)
+	m = B.tong_hop_meta([_r("2026-12-02", TK1, 9000), _r("2026-12-13", TK1, 1000)], {TK1: {"moc": "2026-12-13"}}, [TK1], d,
+		tu_ngay=date(2026, 12, 10))
+	la("dòng lưu trước ngày bắt đầu hiện hành không cộng (Codex vòng 2)", m["tien_te"]["VND"]["chi_thang"], 1000.0)
+	chu = B.soan_tin(d, m, None, "x", _vn(2026, 12, 14, 8))
+	dung("nhãn và số cùng khoảng", "Lũy kế 10/12-13/12 (CHƯA ĐỦ THÁNG): 1.000đ" in chu)
 	m = B.tong_hop_meta([], {TK1: {"moc": "2026-12-13"}}, [TK1], d, tu_ngay=date(2026, 11, 1))
 	la("bắt đầu trước tháng: đủ tháng, không báo", (m["tu"], m["thang_du"], m["thieu"]), ("2026-12-01", True, []))
 	m = B.tong_hop_meta([], {TK1: {"moc": "2026-12-13"}}, [TK1], d, tu_ngay=date(2026, 12, 20))
 	la("bắt đầu sau ngày số liệu: không có số", m["co_so"], False)
 
 
+# ------------------------------------------------------- anh Việt chặn #764
+
+
+def _pr764():
+	with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "du_lieu", "pr_764_tieu_de_than.txt"), encoding="utf-8") as f:
+		t = f.read()
+	return t.split("\n", 1)
+
+
+@ca("Chặn #764 (1): phần của PR lấy từ tiêu đề hay dòng khai báo, mã nhắc trong câu tham chiếu không đổi phần; claim chỉ tính ở đầu comment")
+def _phan_khai_bao():
+	td, than = _pr764()
+	dung("thân #764 có nhắc M01", "M01" in than)
+	la("đúng tiêu đề và thân #764 là phần 0", B.phan_cua_pr(td, than), "M00")
+	la("PR M01 thật (đối chứng)", B.phan_cua_pr("v806: M01 khách chưa chốt và đơn bỏ dở", "Refs #760"), "M01")
+	la("tiêu đề trung tính, thân chỉ nhắc", B.phan_cua_pr("v810: sửa nhỏ", "Refs #760, làm sau M01 và trước M02."), "Khác")
+	la("dòng khai báo trong thân", B.phan_cua_pr("v810: sửa nhỏ", "Tóm tắt, nhắc M01.\n\n**Phần:** M02\nRefs #760"), "M02")
+	la("khai báo phần 0", B.phan_cua_pr("v810: sửa nhỏ", "Phần việc #760: 0"), "M00")
+	bang = ("**Trạng thái #760**\n\n| Phần | Người viết |\n|---|---|\n| M04 | Codex |\n"
+		"Ghi claim dạng [Claim M04] khi nhận.")
+	nhan = B.phan_da_nhan([
+		{"body": bang, "user": {"login": "chu"}},
+		{"body": "**[Claim M01] Claude** (14/12). Người viết: Claude, người rà: Codex. Nhánh `claude/m01`.", "user": {"login": "chu"}},
+		{"body": "[Claim M05] Người viết: Codex. Rà: Claude, nhánh claude/khong-lien-quan", "user": {"login": "chu"}},
+		{"body": "[Claim M06]", "user": {"login": "ai-do"}}])
+	la("claim đầu comment, người viết khai báo", nhan, {"M01": "Claude", "M05": "Codex", "M06": "ai-do"})
+
+
+def _bn(ver="v806", sha="c" * 40, login="thevagabondpatisserie", assoc="OWNER", live=True, luc="2026-12-14T15:00:00Z",
+		dau="[ĐÃ DEPLOY]", hoan=None):
+	k = {"version": ver, "sha": sha, "live_verified": live, "features": ["x"]}
+	if hoan is not None:
+		k["hoan_tac"] = hoan
+	return {"user": {"login": login}, "author_association": assoc, "created_at": luc, "html_url": "bn-" + ver,
+		"body": "%s\nVagabond | Bản %s\n<!-- telegram-release\n%s\n-->" % (dau, ver, json.dumps(k))}
+
+
+@ca("Chặn #764 (2): chỉ ghi Đã lên site khi có biên nhận [ĐÃ DEPLOY] của chủ repo đã kiểm site, đúng bản đang chạy và commit gộp nằm trong bản")
+def _bien_nhan():
+	la("hợp lệ", (B.bien_nhan_phat_hanh([_bn()]) or {}).get("ver"), 806)
+	for ten, x in (("người khác", _bn(login="nguoi-khac")), ("không phải OWNER", _bn(assoc="MEMBER")),
+			("chưa kiểm site", _bn(live=False)), ("sha cắt ngắn", _bn(sha="c" * 10)),
+			("dòng đầu khác", _bn(dau="[SẴN SÀNG DEPLOY]")),
+			("không có khối", dict(_bn(), body="[ĐÃ DEPLOY]\nbản v806 đã lên site"))):
+		la("bỏ: " + ten, B.bien_nhan_phat_hanh([x]), None)
+	la("lấy cái mới nhất", B.bien_nhan_phat_hanh([_bn("v806", luc="2026-12-14T15:00:00Z"),
+		_bn("v805", luc="2026-12-13T15:00:00Z")])["ver"], 806)
+	la("không biên nhận", B.xet_ban_dang_chay(None, 806)[0], False)
+	la("site chạy bản khác", B.xet_ban_dang_chay(B.bien_nhan_phat_hanh([_bn()]), 807)[0], False)
+	la("đúng bản đang chạy", B.xet_ban_dang_chay(B.bien_nhan_phat_hanh([_bn()]), 806)[0], True)
+	la("số PR bị hoàn tác", B.so_bi_hoan_tac('Reverts thevagabondpatisserie/vagabond#13\n\nReverts khac/repo#14'), [13])
+
+	# PR 11 (M01) gộp trước biên nhận; 12 (M02) gộp sau; 13 (M03) đã gộp nhưng PR 20
+	# hoàn tác nằm trong bản; 14 (M04) chỉ có số v805 ở tiêu đề nhỏ hơn site.
+	gop = {11: "g11", 12: "g12", 13: "g13", 14: "g14", 20: "g20"}
+	trong = {"g11": "ahead", "g12": "diverged", "g13": "ahead", "g14": "behind", "g20": "ahead"}
+
+	def gh_voi(bien_nhan):
+		def gh(duong, ma, params=None):
+			trang = (params or {}).get("page", 1)
+			if duong.endswith("/issues/760"):
+				return {"body": THAN + "- [ ] **M04 · Bốn.** x\n", "state": "open"}
+			if duong.endswith("/issues/760/comments"):
+				return []
+			if duong == "/repos/thevagabondpatisserie/vagabond/issues/comments":
+				return [] if trang > 1 else bien_nhan
+			if duong == "/search/issues" and "Reverts" in params["q"]:
+				return {"items": [] if trang > 1 else [{"number": 20, "body": "Reverts thevagabondpatisserie/vagabond#13"}]}
+			if duong == "/search/issues":
+				return {"items": [] if trang > 1 else [
+					{"number": n, "title": t, "body": "Refs #760", "state": "closed", "pull_request": {"merged_at": "2026-12-14T00:00:00Z"}}
+					for n, t in ((11, "v806: M01 a"), (12, "v806: M02 b"), (13, "v806: M03 c"), (14, "v805: M04 d"))]}
+			if "/pulls/" in duong:
+				return {"merge_commit_sha": gop[int(duong.rsplit("/", 1)[1])]}
+			if "/compare/" in duong:
+				return {"status": trong[duong.rsplit("/", 1)[1].split("...")[0]]}
+			raise AssertionError(duong)
+		return gh
+
+	def chay(bien_nhan, appver):
+		with um.patch.object(B, "_gh_get", gh_voi(bien_nhan)), um.patch.object(B, "_mat", lambda f: ""):
+			td = B.doc_github(_vn(2026, 12, 15, 8), appver)
+		return {x["ma"]: x["trang_thai"] for x in td["phan"] if x["ma"] != "M00"}, td
+
+	bang, td = chay([_bn()], 806)
+	la("bản gộp nhiều PR có biên nhận hợp lệ", bang,
+		{"M01": B.B_SITE, "M02": B.B_GOP, "M03": B.B_HOAN, "M04": B.B_GOP})
+	dung("ghi nguồn xác nhận", "biên nhận v806" in td["site"])
+	chu = B.soan_tin(date(2026, 12, 14), None, td, "", _vn(2026, 12, 15, 8))
+	dung("bản tin ghi rõ chưa xác nhận", "M02 Hôm nay: Đã gộp, chưa xác nhận phát hành" in chu and "Lên site: theo biên nhận v806" in chu)
+	bang, td = chay([], 806)
+	la("thiếu biên nhận: không PR nào lên site", set(bang.values()), {B.B_GOP})
+	dung("nói rõ thiếu biên nhận", "chưa thấy biên nhận" in td["site"])
+	bang, td = chay([_bn(live=False), _bn(login="khach", luc="2026-12-15T00:00:00Z")], 806)
+	la("biên nhận không hợp lệ không tính", set(bang.values()), {B.B_GOP})
+	bang, td = chay([_bn()], 807)
+	la("site đã chạy bản sau biên nhận", set(bang.values()), {B.B_GOP})
+	dung("nói rõ lệch bản", "site đang chạy v807" in td["site"])
+	bang, td = chay([_bn(hoan=["#11"])], 806)
+	la("biên nhận ghi hoàn tác", bang["M01"], B.B_HOAN)
+
+	def loi(duong, ma, params=None):
+		if duong == "/repos/thevagabondpatisserie/vagabond/issues/comments":
+			raise ValueError("GitHub trả lỗi HTTP 502.")
+		return gh_voi([])(duong, ma, params)
+
+	with um.patch.object(B, "_gh_get", loi), um.patch.object(B, "_mat", lambda f: ""):
+		td = B.doc_github(_vn(2026, 12, 15, 8), 806)
+	la("lỗi đọc biên nhận vẫn ra tiến độ, không lên site", {x["trang_thai"] for x in td["phan"] if x["ma"] in ("M01", "M02")}, {B.B_GOP})
+	dung("ghi lỗi", "HTTP 502" in td["site"])
+
+
 @ca("Codex #764: Codex rà đạt bằng issue comment đúng SHA đầu PR là Đã rà đạt; comment đạt của SHA cũ hay tài khoản khác không tính")
 def _codex_comment():
 	pr = {"number": 5, "title": "v808: M01", "state": "open", "head": {"sha": "a" * 40, "ref": "claude/m01"}}
 	dat = {"user": {"login": B.CODEX}, "body": "Codex Review: Didn't find any major issues. Reviewed commit: `%s`" % ("a" * 10)}
-	la("comment đạt đúng SHA", B.trang_thai_pr(pr, 805, [], [dat])["trang_thai"], B.B_RA)
+	la("comment đạt đúng SHA", B.trang_thai_pr(pr, None, [], [dat])["trang_thai"], B.B_RA)
 	cu = dict(dat, body=dat["body"].replace("a" * 10, "b" * 10))
-	la("comment đạt SHA cũ", B.trang_thai_pr(pr, 805, [], [cu])["trang_thai"], B.B_PR)
+	la("comment đạt SHA cũ", B.trang_thai_pr(pr, None, [], [cu])["trang_thai"], B.B_PR)
 	gia = dict(dat, user={"login": "nguoi-khac-codex"})
-	la("tài khoản khác", B.trang_thai_pr(pr, 805, [], [gia])["trang_thai"], B.B_PR)
+	la("tài khoản khác", B.trang_thai_pr(pr, None, [], [gia])["trang_thai"], B.B_PR)
 	gop_y = [{"user": {"login": B.CODEX}, "commit_id": "a" * 40, "body": "P2: lỗi"}]
-	la("góp ý rồi rà lại đạt cùng SHA", B.trang_thai_pr(pr, 805, gop_y, [dat])["trang_thai"], B.B_RA)
-	la("chỉ góp ý", B.trang_thai_pr(pr, 805, gop_y, [])["trang_thai"], B.B_GOP_Y)
+	la("góp ý rồi rà lại đạt cùng SHA", B.trang_thai_pr(pr, None, gop_y, [dat])["trang_thai"], B.B_RA)
+	la("chỉ góp ý", B.trang_thai_pr(pr, None, gop_y, [])["trang_thai"], B.B_GOP_Y)

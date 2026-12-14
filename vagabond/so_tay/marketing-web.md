@@ -774,6 +774,7 @@ Từ khoá: bản tin sáng, báo cáo sáng, báo cáo Meta, Telegram, chi tiê
 |---|---|
 | Chưa đọc xong số ngày | Màn Quảng cáo Meta, bấm [[Đọc lại từ Meta]] |
 | Chưa đọc được GitHub | Dán Mã GitHub chỉ đọc (mã mới) |
+| Đã gộp, chưa xác nhận phát hành | Chờ bản tin phát hành đã kiểm site của đúng bản đang chạy |
 
 **Lưu ý**
 - Nguồn thiếu ghi Thiếu nguồn, không ghi 0. Doanh thu theo Meta không phải sổ sách.
