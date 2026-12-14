@@ -185,6 +185,10 @@ export function taoTrang(D, mt = {}) {
     const k = st.tt;
     if (!k || !k.trang_thai || k.trang_thai === 'huy') return null;
     if (k.trang_thai === 'tien_mat') return h('section', {class: 'bn6-tt', id: 'bn-tt'}, [h('p', chu('bien_nhan_tt_tien_mat', 'Quý khách thanh toán tiền mặt khi nhận bánh.'))]);
+    /* v808: Trả tại cửa hàng. Quầy thu (tiền mặt, quẹt thẻ) ở màn Thu tiền đơn web; thu xong máy chủ trả da_thu. */
+    if (k.trang_thai === 'tai_quay') return h('section', {class: 'bn6-tt', id: 'bn-tt'}, [
+      h('p', {class: 'bn6-nhan'}, chu('bn808_tai_quay', 'TRẢ TẠI CỬA HÀNG')), h('p', {class: 'bn6-so', id: 'bn-con'}, k.con_chu),
+      h('p', {class: 'bn6-phu'}, chu('bn808_tai_quay_mo', 'Quý khách trả tại quầy cửa hàng bằng tiền mặt hoặc quẹt thẻ. Nhân viên thu xong, đơn hiện Đã thanh toán.'))]);
     if (k.trang_thai === 'da_thu') return h('section', {class: 'bn6-tt ok', id: 'bn-tt', role: 'status'}, [
       h('p', {class: 'bn6-nhan'}, chu('bn684_da_tt', 'ĐÃ THANH TOÁN')), h('p', {class: 'bn6-so'}, ['✓ ', k.da_thu_chu || k.so_chu]),
       k.cach_thu ? h('p', {class: 'bn6-phu'}, k.cach_thu) : null]);

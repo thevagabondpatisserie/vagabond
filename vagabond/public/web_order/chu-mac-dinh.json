@@ -10352,5 +10352,41 @@
     "nhom": "banh_si",
     "mac_dinh": "Chúng tôi đã nhận đăng ký. Sales sẽ nhắn Zalo để trao đổi mẫu bánh và lịch phù hợp.",
     "nhieu_dong": true
+  },
+  "dat_banh_pt_quay": {
+    "ten": "Trả tại cửa hàng",
+    "nhom": "dat_banh",
+    "mac_dinh": "Trả tại cửa hàng",
+    "nhieu_dong": true
+  },
+  "dat_banh_pt_quay_mo": {
+    "ten": "Tiền mặt hoặc quẹt thẻ tại quầy. Dành cho đơn đặt cùng nhân viên cửa hàng",
+    "nhom": "dat_banh",
+    "mac_dinh": "Tiền mặt hoặc quẹt thẻ tại quầy. Dành cho đơn đặt cùng nhân viên cửa hàng",
+    "nhieu_dong": true
+  },
+  "dat_banh_tt_quay": {
+    "ten": "Gửi đơn xong, quý khách trả tại quầy cho nhân viên bằng tiền mặt hoặc quẹt thẻ.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Gửi đơn xong, quý khách trả tại quầy cho nhân viên bằng tiền mặt hoặc quẹt thẻ.",
+    "nhieu_dong": true
+  },
+  "bien_nhan_tra_tai_quay": {
+    "ten": "Trả tại cửa hàng",
+    "nhom": "bien_nhan",
+    "mac_dinh": "Trả tại cửa hàng",
+    "nhieu_dong": true
+  },
+  "bn808_tai_quay": {
+    "ten": "TRẢ TẠI CỬA HÀNG",
+    "nhom": "bien_nhan",
+    "mac_dinh": "TRẢ TẠI CỬA HÀNG",
+    "nhieu_dong": true
+  },
+  "bn808_tai_quay_mo": {
+    "ten": "Quý khách trả tại quầy cửa hàng bằng tiền mặt hoặc quẹt thẻ. Nhân viên thu xong, đơn hiện Đã thanh toán.",
+    "nhom": "bien_nhan",
+    "mac_dinh": "Quý khách trả tại quầy cửa hàng bằng tiền mặt hoặc quẹt thẻ. Nhân viên thu xong, đơn hiện Đã thanh toán.",
+    "nhieu_dong": true
   }
 }

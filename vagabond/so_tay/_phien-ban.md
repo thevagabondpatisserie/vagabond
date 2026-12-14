@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v808
+- Đặt bánh web cho khách tại quầy: Trả tại cửa hàng
+
 ## v802
 - Tin VIỆC CẦN LÀM trên Zalo và màn Việc được nhắc
 - Xác nhận hàng chuyển về kho tôi

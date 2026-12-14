@@ -1729,6 +1729,44 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     if(process.env.CHUP_L799)await the.screenshot({path:process.env.CHUP_L799});
     assert.deepEqual(loi,[]); await c.close();
   });
+  await test('L808 Trả tại cửa hàng: chỉ hiện khi Mã giới thiệu là số nhân viên; đổi sang số lạ thì ẩn và về Chuyển khoản; biên nhận ghi TRẢ TẠI CỬA HÀNG, không mã QR', async()=>{
+    const fs=require('node:fs');
+    const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh'});
+    await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+    /* Máy chủ thật: gioi_thieu.kiem trả tên gọi khi số là nhân viên đang làm. Số giả 0900000808. */
+    await c.route('**/api/method/vagabond.gioi_thieu.kiem*',r=>{const b=r.request().postData()||'';
+      r.fulfill({json:{message:/0900000808/.test(b)?{ok:1,ten:'Thu'}:{ok:0}}});});
+    const p=await c.newPage(); const loi=[]; p.on('pageerror',e=>loi.push(String(e)));
+    await p.goto(url+'/web_moi/banh#/banh/candle'); await p.locator('#sheet.open').waitFor({state:'visible'});
+    await p.locator('#s-sizes button').first().click(); await p.locator('#s-cta').click();
+    await p.locator('#bar .go').click(); await p.locator('#checkout.open').waitFor();
+    await p.locator('#payList [data-pt=bank]').waitFor({state:'attached'});
+    assert.equal(await p.locator('#payList [data-pt=quay]').count(),0,'khách chưa gõ số nhân viên mà đã thấy Trả tại cửa hàng');
+    await p.locator('#f-gt').fill('0900 000 808'); await p.locator('#f-gt').press('Enter');
+    const quay=p.locator('#payList [data-pt=quay]'); await quay.waitFor({state:'attached'});
+    assert.match(await quay.innerText(),/Trả tại cửa hàng/);
+    await quay.scrollIntoViewIfNeeded(); await quay.click();
+    await p.waitForFunction(()=>{const x=document.querySelector('#payList [data-pt=quay]');return x&&x.getAttribute('aria-checked')==='true';},null,{timeout:5000});
+    const h=await quay.evaluate(x=>x.getBoundingClientRect().height); assert.ok(h>=44,'dòng thấp hơn 44 px');
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth)<=390,'390 px tràn');
+    if(process.env.CHUP_L808)await p.locator('#payList').screenshot({path:process.env.CHUP_L808});
+    await p.locator('#f-gt').fill('0911111111'); await p.locator('#f-gt').press('Enter');
+    await p.waitForFunction(()=>!document.querySelector('#payList [data-pt=quay]'));
+    assert.equal(await p.locator('#payList [data-pt=bank]').getAttribute('aria-checked'),'true','số lạ mà vẫn giữ Trả tại cửa hàng');
+    await p.locator('#payBao').waitFor();
+    const bn={ma:'YC-THU-0808',ten:'K. T.',mon:[{ten:'CANDLE',sl:1,thanh_tien:'650.000 đ'}],tien_banh:'650.000 đ',phi_giao:'Miễn phí',tong:'650.000 đ',
+      cach_nhan:'Tự lấy tại Cửa hàng Sài Gòn',thanh_toan:'Trả tại cửa hàng',tt:{cach:'quay',trang_thai:'tai_quay',con:650000,con_chu:'650.000 đ',so_chu:'650.000 đ'}};
+    await c.route(u=>new URL(String(u)).pathname.startsWith('/banh/xong'),r=>r.fulfill({contentType:'text/html; charset=utf-8',
+      body:fs.readFileSync(root+'/vagabond/www/web_moi/xong.html','utf8').replace('{{ du_lieu }}',JSON.stringify({loai:'bien_nhan',bien_nhan:bn,nhan:{},lien_he:[],trang_chu:'/banh'}))
+        .replace('{{ csrf_token }}','thu').replace('{{ chan_trang }}','').replace('{{ trang_chu }}','/banh').replace('{{ vgb_ga_head or "" }}','')}));
+    const b=await c.newPage(); b.on('pageerror',e=>loi.push(String(e)));
+    await b.goto(url+'/banh/xong/TOKEN808'); await b.locator('#bn-tt').waitFor();
+    const chu=await b.locator('#bn-tt').innerText();
+    assert.match(chu,/TRẢ TẠI CỬA HÀNG/); assert.match(chu,/650\.000/);
+    assert.equal(await b.locator('#nut-the, .bn6-app, .bn6-chep').count(),0,'biên nhận Trả tại cửa hàng còn nút OnePay hay chuyển khoản');
+    if(process.env.CHUP_L808_BN)await b.screenshot({path:process.env.CHUP_L808_BN});
+    assert.deepEqual(loi,[]); await c.close();
+  });
   assert.deepEqual(errors,[]);
   console.log(`${passed} ca DOM đạt`);
 } finally {if(browser)await browser.close();server.kill();}})().catch(e=>{console.error(e);process.exitCode=1;});

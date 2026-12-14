@@ -19,9 +19,13 @@ chung các nhãn và phép tính tiền ở đây. Phần chạm hệ ở thanh_
 import json
 import re
 
-PT_HOP_LE = ("bank", "card", "atm", "cash")
+PT_HOP_LE = ("bank", "card", "atm", "cash", "quay")
 # Cách còn nhận cho đơn MỚI (v675). PT_HOP_LE giữ "cash" để đọc đơn cũ.
 PT_NHAN_DON = ("bank", "card", "atm")
+# v808 (anh Việt chốt 14/12/2026): "Trả tại cửa hàng" cho khách đặt bánh cùng nhân
+# viên ở quầy. Chỉ nhận khi ô Mã giới thiệu là số nhân viên thật; quầy thu ở màn
+# Thu tiền đơn web (thu_ho_quay). Khách online tự đặt không có cách này.
+PT_TAI_QUAY = "quay"
 PT_MAC_DINH = "bank"
 # Cách nào đi qua cổng OnePay, và loại thẻ gửi cổng (vpc_CardList).
 CARD_LIST = {"card": "INTERNATIONAL", "atm": "DOMESTIC"}
@@ -33,6 +37,7 @@ NHAN_PT = {
 	"card": ("Thẻ tín dụng, ghi nợ quốc tế", "bien_nhan_the_qt"),
 	"atm": ("Thẻ ATM nội địa", "bien_nhan_the_atm"),
 	"cash": ("Tiền mặt khi nhận bánh", "bien_nhan_tien_mat"),
+	"quay": ("Trả tại cửa hàng", "bien_nhan_tra_tai_quay"),
 }
 # Đơn cũ trước v638 ghi "card" mà chưa tách quốc tế, nội địa: vẫn đọc như thẻ quốc tế.
 
@@ -67,12 +72,18 @@ def chuan_pt(v, the_dung=True):
 	return x
 
 
-def chuan_pt_don_moi(v, the_dung=True):
+def chuan_pt_don_moi(v, the_dung=True, nv_gioi_thieu=False):
 	"""Cách thanh toán cho đơn web MỚI. v675 (giám đốc chốt 19/11/2026): chỉ nhận
 	thanh toán trước, không còn tiền mặt khi nhận bánh. Trang khách còn mở bản
 	cũ gửi "cash" thì về chuyển khoản, biên nhận có mã VietQR. Đơn cũ đã chọn
-	tiền mặt vẫn đọc bằng chuan_pt. THUẦN."""
+	tiền mặt vẫn đọc bằng chuan_pt.
+
+	v808: "quay" (Trả tại cửa hàng) chỉ nhận khi `nv_gioi_thieu` đúng: máy chủ đã
+	thấy số ở ô Mã giới thiệu là nhân viên đang làm. Không có thì về chuyển khoản
+	như mọi cách lạ, khách vẫn có mã VietQR để trả. THUẦN."""
 	x = chuan_pt(v, the_dung=the_dung)
+	if x == PT_TAI_QUAY and nv_gioi_thieu:
+		return x
 	return x if x in PT_NHAN_DON else PT_MAC_DINH
 
 
@@ -302,7 +313,9 @@ def khoi_bien_nhan(pt, tien, tt_thu, da_thu, cach_thu, huy):
 	"""Khối thanh toán của biên nhận (phần thuần, chưa có tài khoản, mã QR, khoá
 	trang thẻ). `tien` là kết quả tien_don. THUẦN.
 
-	trang_thai: tien_mat | cho | thieu | da_thu | huy."""
+	trang_thai: tien_mat | tai_quay | cho | thieu | da_thu | huy. "tai_quay": khách
+	trả tại quầy cửa hàng, `con` là số quầy phải thu (quầy thu xong thì
+	thu_ho_quay.khoi_bien_nhan đổi sang da_thu)."""
 	pt = chuan_pt(pt)
 	so = int(tien.get("online") or 0)
 	da_thu = float(da_thu or 0)
@@ -312,11 +325,13 @@ def khoi_bien_nhan(pt, tien, tt_thu, da_thu, cach_thu, huy):
 		tt = "da_thu"
 	elif pt == "cash":
 		tt = "tien_mat"
+	elif pt == PT_TAI_QUAY:
+		tt = "tai_quay"
 	elif tt_thu == TT_THIEU:
 		tt = "thieu"
 	else:
 		tt = "cho"
-	con = max(0, so - int(round(da_thu))) if tt in ("cho", "thieu") else 0
+	con = max(0, so - int(round(da_thu))) if tt in ("cho", "thieu", "tai_quay") else 0
 	return {
 		"cach": pt,
 		"trang_thai": tt,

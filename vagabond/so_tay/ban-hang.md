@@ -2897,3 +2897,23 @@ Khách tới quầy, đặt bánh trên web (để được ưu đãi đơn đ�
 | Số tiền trên màn đã cũ | Bấm [[Tải lại]], khách có thể vừa trả online |
 | Khách đã trả online đủ | Không thu thêm |
 | Hoá đơn của đơn này đã ghi sổ | Báo Sales đổi phương thức trên hoá đơn |
+
+## Đặt bánh web cho khách tại quầy: Trả tại cửa hàng
+Từ khoá: trả tại cửa hàng, khách đặt web tại quầy, mã giới thiệu nhân viên, đơn web trả tiền mặt, quẹt thẻ đơn web, không chọn OnePay
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân quầy, Sales | Trang đặt bánh thevagabondpatisserie.com, mục 10 Thanh toán | Trả tại cửa hàng |
+
+Khách đặt bánh trên web ngay tại quầy (để được ưu đãi đơn đầu) mà muốn đưa tiền mặt hoặc quẹt thẻ ở quầy thì chọn "Trả tại cửa hàng", không chọn Thẻ ATM nội địa hay chuyển khoản nữa. Đơn giao tận nơi hay tự đến lấy đều chọn được.
+
+**Các bước**
+1. Trên trang đặt bánh, gõ số điện thoại của mình vào ô "Mã giới thiệu" rồi chạm ra ngoài ô. Trang hiện "Nhân viên giới thiệu: <tên>".
+2. Ở mục 10 Thanh toán, ô "Trả tại cửa hàng" hiện ra dưới Thẻ ATM nội địa. Chọn ô này rồi gửi đơn.
+3. Trang đơn của khách ghi "TRẢ TẠI CỬA HÀNG" kèm số tiền, không có nút OnePay hay mã QR.
+4. Thu tiền như mục "Thu tiền đơn web khách trả tại quầy": mở [[Thu tiền đơn web]], bấm thu ở đúng đơn.
+
+**Lưu ý**
+- Ô "Trả tại cửa hàng" chỉ hiện khi số ở ô Mã giới thiệu là số nhân viên đang làm. Khách tự đặt ở nhà không thấy ô này, vẫn phải trả trước.
+- Số không phải nhân viên hay bỏ trống ô Mã giới thiệu thì đơn tự về Chuyển khoản.
+- Đơn giao tận nơi: quầy thu đủ trước khi bàn giao cho Sales gọi xe, để người giao không thu lần hai.
