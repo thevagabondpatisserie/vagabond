@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v805 (#760): bản tin sáng 08:00 qua Telegram cho anh Việt, chạy trên máy chủ ERP.
+"""v808 (#760, mở ở v805): bản tin sáng 08:00 qua Telegram cho anh Việt, chạy trên máy chủ ERP.
 
 Vì sao có tệp này
 --------------------------------------------------------------------

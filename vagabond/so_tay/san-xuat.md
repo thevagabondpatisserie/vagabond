@@ -214,7 +214,7 @@ Hao hụt chỉ đo được khi số nhập kho là số cân thật của mẻ
 3. Thứ Hai 08:00 đọc tin Zalo của bếp, sửa từng việc trong tin trước Chủ nhật.
 
 **Lưu ý**
-- Tin thứ Hai đếm số lệnh tuần qua ghi số cân trùng đúng số của lệnh, cùng món bán ra chưa có lệnh và kho bếp lâu chưa kiểm kê. Xem mục "Dữ liệu hao hụt: tin thứ Hai và báo cáo đủ danh sách" (chương Kế toán).
+- Tin thứ Hai nêu dấu hiệu cần kiểm số cân (mẻ đơn vị gram, ml có số nhập trùng đúng số của lệnh; mẻ đếm cái không xét), bánh giữ tồn bán ra không thấy phiếu hoàn tất lệnh và kho bếp lâu chưa kiểm kê. Đó là dấu hiệu, không phải kết luận bếp không cân. Xem mục "Dữ liệu hao hụt: tin thứ Hai và báo cáo đủ danh sách" (chương Kế toán).
 - Hoàn tất lệnh trừ nguyên liệu đúng theo công thức, nên hao hụt nguyên liệu thật chỉ đo được bằng kiểm kê kho bếp.
 
 ## Vì sao không hoàn tất được lệnh sản xuất
