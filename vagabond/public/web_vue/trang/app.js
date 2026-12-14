@@ -86,7 +86,8 @@ export function bienNhan(D, win = window) {
 /* v638: hỏi lại trạng thái thanh toán mỗi 5 giây, tối đa 30 phút. */
 export const NHIP_HOI = 5000, SO_LAN_HOI = 360;
 const RE_ANH_QR = /^data:image\/svg\+xml;base64,[A-Za-z0-9+/=]+$/;
-const CON_CHO = ['cho', 'thieu'];
+/* v808 Codex #771: Trả tại cửa hàng cũng hỏi lại, để quầy thu xong khách thấy Đã thanh toán. */
+const CON_CHO = ['cho', 'thieu', 'tai_quay'];
 
 /* Thành phần trang khách (biên nhận, chính sách). `mt` tiêm môi trường cho bộ
    kiểm node: cửa sổ, mạng, hẹn giờ, chuyển trang, chép chữ. */

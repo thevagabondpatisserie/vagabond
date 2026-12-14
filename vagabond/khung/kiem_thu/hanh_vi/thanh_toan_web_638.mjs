@@ -294,6 +294,21 @@ await ca('Biên nhận tiền mặt: một câu, không QR, không nút thẻ, k
   la('đơn huỷ: không khối thanh toán', [!!theoId(h.goc, 'bn-tt'), h.hen.length], [false, 0]);
 });
 
+await ca('v808 Codex #771: biên nhận Trả tại cửa hàng hỏi lại mỗi 5 giây; quầy thu xong thì Đã thanh toán, sang bước Nhận bánh, thôi hỏi', async () => {
+  const quay = {cach: 'quay', trang_thai: 'tai_quay', so: 650000, so_chu: '650.000 đ', con: 650000, con_chu: '650.000 đ', phi_sau: false, da_thu_chu: '', cach_thu: ''};
+  const tra = [quay, Object.assign({}, quay, {trang_thai: 'da_thu', con: 0, con_chu: '0 đ', da_thu_chu: '650.000 đ', cach_thu: 'Tiền mặt tại cửa hàng'})];
+  const b = await veBienNhan(bienNhan(quay), {'vagabond.thanh_toan_web.trang_thai': () => tra.shift()});
+  dung('câu Trả tại cửa hàng, không QR, không nút thẻ', chu(theoId(b.goc, 'bn-tt')).includes('TRẢ TẠI CỬA HÀNG') && !theoId(b.goc, 'bn-qr') && !theoId(b.goc, 'nut-the'));
+  la('hẹn hỏi sau 5 giây', b.hen.map(x => x.ms), [NHIP_HOI]);
+  await b.chayHen();
+  la('còn chờ quầy thu: hẹn tiếp', b.hen.length, 1);
+  await b.chayHen();
+  const s = chu(theoId(b.goc, 'bn-tt'));
+  dung('quầy thu xong: Đã thanh toán', s.includes('ĐÃ THANH TOÁN') && s.includes('Tiền mặt tại cửa hàng'));
+  la('bước Nhận bánh', tim(theoId(b.goc, 'bn-buoc'), n => n.the === 'li').map(n => n.props.class), ['xong', 'xong', 'dang']);
+  la('thôi hỏi', b.hen.length, 0);
+});
+
 await ca('Biên nhận phí giao chưa rõ: QR đòi tiền bánh, nói phí giao trả khi nhận; quay về từ trang thẻ (không token) thì hỏi ngay', async () => {
   const cs = cuaSo();
   const b = await veBienNhan(bienNhan(ttCho({phi_sau: true, so_chu: '900.000 đ', con_chu: '900.000 đ'})), {}, cs.win);
