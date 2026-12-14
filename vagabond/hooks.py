@@ -1320,6 +1320,9 @@ scheduler_events.setdefault("cron", {}).setdefault("17 3 * * *", []).append("vag
 scheduler_events.setdefault("cron", {}).setdefault("13 7 * * *", []).append("vagabond.quang_cao_meta.dong_bo_tu_dong")
 # v762: sáng thứ Hai 08:17 gửi nhóm Zalo Marketing tối đa 3 gợi ý quảng cáo Meta từ số 14 ngày (chỉ đọc).
 scheduler_events.setdefault("cron", {}).setdefault("17 8 * * 1", []).append("vagabond.quang_cao_meta_gio.gui_goi_y_tuan")
+# v805 (#760): bản tin sáng Telegram cho giám đốc 08:00, thử lại 08:20, 08:40 nếu chưa gửi được.
+# Đọc số của lượt 07:13 (không gọi Meta thêm) và tiến độ #760 trên GitHub. Công tắc mặc định tắt.
+scheduler_events.setdefault("cron", {}).setdefault("0,20,40 8 * * *", []).append("vagabond.bao_cao_sang_meta.chay")
 scheduler_events.setdefault("cron", {}).setdefault("47 2 * * *", []).append("vagabond.chi_phi_242.quet_tu_dong")
 for _event in ("before_submit", "before_update_after_submit"):
     _old = doc_events.setdefault("Journal Entry", {}).get(_event, [])

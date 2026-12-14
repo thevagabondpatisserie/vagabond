@@ -162,6 +162,10 @@ def khoi_thanh_toan_html(k):
 	ra = ['<section class="bn-tt">', '<h2>%s</h2>' % _chu("bien_nhan_tt_tieu_de", "Thanh toán")]
 	if tt == "tien_mat":
 		ra.append('<p>%s</p>' % _chu("bien_nhan_tt_tien_mat", "Quý khách thanh toán tiền mặt khi nhận bánh."))
+	elif tt == "tai_quay":
+		# v808: Trả tại cửa hàng (đơn đặt cùng nhân viên), quầy thu ở màn Thu tiền đơn web.
+		ra.append('<p class="bn-tt-so">%s <b>%s</b></p>' % (_chu("bn808_tai_quay", "TRẢ TẠI CỬA HÀNG"), _e(k.get("con_chu"))))
+		ra.append('<p class="bn-tt-phu">%s</p>' % _chu("bn808_tai_quay_mo", "Quý khách trả tại quầy cửa hàng bằng tiền mặt hoặc quẹt thẻ. Nhân viên thu xong, đơn hiện Đã thanh toán."))
 	elif tt == "da_thu":
 		ra.append('<p class="bn-tt-ok"><b>%s</b> %s · %s</p>' % (_chu("bien_nhan_tt_da_nhan", "Đã nhận tiền"),
 			_e(k.get("da_thu_chu")), _e(k.get("cach_thu"))))

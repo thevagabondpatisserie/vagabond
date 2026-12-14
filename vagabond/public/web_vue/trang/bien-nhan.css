@@ -6,8 +6,8 @@
 .bn6-ma{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(79,219,242,.6);background:transparent;color:inherit;font-family:inherit;font-weight:600;font-size:15px;line-height:1;letter-spacing:.04em;cursor:pointer}
 .bn6-buoc{list-style:none;display:flex;margin:0 0 18px;padding:0;counter-reset:b}
 .bn6-buoc li{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;opacity:.6}
-.bn6-buoc li i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:transparent;position:relative;z-index:1}
-.bn6-buoc li+li::before{content:"";position:absolute;top:7px;right:50%;width:100%;height:2px;background:rgba(255,255,255,.2)}
+.bn6-buoc li i{box-sizing:border-box;width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:transparent;position:relative;z-index:1}
+.bn6-buoc li+li::before{content:"";position:absolute;top:8px;left:calc(-50% + 16px);right:calc(50% + 16px);height:2px;background:rgba(255,255,255,.2)}
 .bn6-buoc li.xong{opacity:1}.bn6-buoc li.xong i{background:#4FDBF2;border-color:#4FDBF2}
 .bn6-buoc li.xong+li::before,.bn6-buoc li.xong::before{background:#4FDBF2}
 .bn6-buoc li.dang{opacity:1;color:#FDB738}.bn6-buoc li.dang i{border-color:#FDB738;box-shadow:0 0 0 5px rgba(253,183,56,.22)}

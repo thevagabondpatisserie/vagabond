@@ -2840,6 +2840,25 @@ Mọi kênh và trợ lý mặc định TẮT. Quản trị hệ thống bật n
 - Trợ lý không bao giờ gửi câu có số tài khoản. Mặc định tin nhận đơn, khiếu nại, hoàn tiền, đơn trên 3 triệu và câu có giảm giá luôn chờ Sales duyệt; nhóm Giảm giá không tắt được.
 - Chưa bật Chat tư vấn khách thì đầu danh sách hiện thẻ "Chat tư vấn khách đang tắt"; Sales vẫn trả lời trên Pancake như cũ.
 
+## Chat tư vấn khách: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
+Từ khoá: trợ lý không tự trả lời, chờ duyệt vì, trợ lý trễ, hỏi anh hay chị, gọi anh, gọi chị, thẻ món kèm câu trả lời, muốn đặt bánh
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quản lý Sales | Chat tư vấn khách, khung hội thoại | [[Gửi]] |
+
+**Các bước**
+1. Dưới tin cuối có dòng "Trợ lý: ...": đang soạn, đã tự gửi (trễ bao lâu), chờ duyệt vì sao, hay chưa soạn được thì Sales trả lời tay.
+2. Câu soạn sẵn ghi "Chờ duyệt vì: ...". Bấm [[Gửi]], [[Sửa]] hoặc [[Bỏ]].
+3. Câu có dòng "Gửi kèm thẻ món" thì [[Gửi]] gửi cả thẻ có ảnh, giá. Thẻ lỗi thì bấm [[Gửi món]] gửi lại.
+4. Khách mới chưa rõ anh hay chị: trợ lý hỏi một lần; khách trả lời thì chip Gọi tự thành Anh hoặc Chị (chip Sales đã chọn thì giữ).
+5. Khách chỉ nói muốn đặt, chưa nói món, ngày, số lượng: ở Duyệt tin quan trọng trợ lý tự hỏi và gửi link đặt trước. Đã nói món, ngày hay chốt thì chờ duyệt.
+6. Gợi ý cho Sales: khách vừa nhắn thì ghi "Trợ lý đang đọc tin mới", không hiện tóm tắt cũ; quá 3 phút thì ghi lý do.
+
+**Lưu ý**
+- Câu hỏi anh hay chị chỉ tự gửi khi kênh bật tự gửi, trong giờ làm, không ở Duyệt từng tin.
+- Khách im hơn một ngày rồi nhắn lại: trợ lý theo lượt mới, vẫn nhớ món, ngày đã nói.
+
 ## Quản lý đơn hàng đặt trước: mọi đơn theo ngày nhận và điểm bán
 Từ khoá: đơn đặt trước, đơn tương lai, đơn ngày mai, đơn của điểm bán, sổ đơn, danh sách đơn, đơn web, đơn chat, cần chuẩn bị bao nhiêu bánh
 
@@ -2918,3 +2937,24 @@ Khách trả nốt nợ của một bill cũ bằng máy thẻ của quầy. Kh�
 - Màn báo mã "đã ghi cho một lần cà khác": đã gõ nhầm mã của lần trước. Lượt vẫn giữ, gõ lại đúng mã trên bill máy thẻ của lần này.
 - Bị chặn "phiếu đòi nợ": nhờ Sales hoặc kế toán gỡ hoá đơn khỏi phiếu trước.
 - Máy đã trừ tiền mà máy chủ không ghi: giữ nguyên lượt, báo quản lý.
+
+## Đặt bánh web cho khách tại quầy: Trả tại cửa hàng
+Từ khoá: trả tại cửa hàng, khách đặt web tại quầy, mã giới thiệu nhân viên, đơn web trả tiền mặt, quẹt thẻ đơn web, không chọn OnePay
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân quầy, Sales | Trang đặt bánh thevagabondpatisserie.com, mục 10 Thanh toán | Trả tại cửa hàng |
+
+Khách đặt bánh trên web ngay tại quầy (để được ưu đãi đơn đầu) mà muốn đưa tiền mặt hoặc quẹt thẻ ở quầy thì chọn "Trả tại cửa hàng", không chọn Thẻ ATM nội địa hay chuyển khoản nữa. Đơn giao tận nơi hay tự đến lấy đều chọn được.
+
+**Các bước**
+1. Trên trang đặt bánh, gõ số điện thoại của mình vào ô "Mã giới thiệu" rồi chạm ra ngoài ô. Trang hiện "Nhân viên giới thiệu: <tên>".
+2. Ở mục 10 Thanh toán, ô "Trả tại cửa hàng" hiện ra dưới Thẻ ATM nội địa. Chọn ô này rồi gửi đơn.
+3. Trang đơn của khách ghi "TRẢ TẠI CỬA HÀNG" kèm số tiền, không có nút OnePay hay mã QR.
+4. Thu tiền như mục "Thu tiền đơn web khách trả tại quầy": mở [[Thu tiền đơn web]], bấm thu ở đúng đơn.
+
+**Lưu ý**
+- Ô "Trả tại cửa hàng" chỉ hiện khi số ở ô Mã giới thiệu là số nhân viên đang làm. Khách tự đặt ở nhà không thấy ô này, vẫn phải trả trước.
+- Số nhân viên nhập vào ô Mã giới thiệu được tính là giới thiệu như mọi đơn có mã giới thiệu (hoa hồng theo chính sách).
+- Số không phải nhân viên hay bỏ trống ô Mã giới thiệu thì đơn tự về Chuyển khoản.
+- Đơn giao tận nơi: quầy thu đủ trước khi bàn giao cho Sales gọi xe, để người giao không thu lần hai.

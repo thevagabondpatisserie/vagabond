@@ -327,6 +327,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v672 Google: tệp Merchant và trang từng bánh, kênh Google Posts.
 	thu_google_672,
 	thu_chi_phi_242_674, thu_chi_phi_meta_674, thu_meta_don_that_762, thu_qc_meta_gio_762, thu_tien_chua_chung_tu_675,
+	# v805 (#760) bản tin sáng Telegram trên máy chủ ERP, số hội thoại, lượt mua trong lượt 07:13.
+	thu_bao_cao_sang_805,
 	# v779 một nguồn phiên bản Graph API của Meta (v21.0 hết hạn 21/01/2027).
 	thu_meta_graph_779,
 	# v718 gắn sao kê cho bút toán tay và màn Sao kê chưa có chứng từ (anh Việt 04/12/2026).
@@ -456,6 +458,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_chon_tien_ve_673, thu_can_tru_phi_673,
 	# v726 tin Zalo Báo điểm Club đang có; mẫu nhắc điểm đủ tham số ma_khach.
 	thu_zalo_bao_diem_726,
+	# v803 tin cảm ơn báo điểm chỉ gửi người đặt, không gửi số người nhận quà (anh Việt 13/12/2026).
+	thu_cam_on_nguoi_dat_803,
 	# v727 nhãn đã gỡ không chặn việc lưu ở Biên tập web (anh Việt 07/12/2026).
 	thu_nhan_da_go_727,
 	# v731 màu bánh Candle trên web (máy chủ chốt dòng màu) và lịch sử đơn thành viên đọc từ hoá đơn.
@@ -475,6 +479,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_moi_nv_onboard_750,
 	# v752 Công việc của ca, xong việc mới được Ra ca, điểm tháng (anh Việt 08/12/2026).
 	thu_cong_viec_752,
+	# v806 (#763) xem lại việc Đã hoàn thành: ai bấm, lúc nào, kể cả qua đêm, theo quyền (anh Việt 14/12/2026).
+	thu_viec_da_xong_806,
 	# v762 nút Đặt bàn, Khách sỉ, Thành viên không hiện vòng viền thứ hai khi rê chuột.
 	thu_nut_dich_vu_762,
 	# v764 ô Bếp làm trên màn Kiểm bánh chỉ bên Sales sửa (Loan Anh 09/12/2026).
@@ -517,6 +523,12 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bc18_chinh_xac_807,
 	# v808 cà thẻ tại quầy (POS) cho bill còn nợ (#761, anh Việt 14/12/2026).
 	thu_thu_no_quay_806,
+	# v810 Trợ lý trả lời khách: lý do chờ duyệt, câu muốn đặt, hỏi anh/chị, thẻ món (#774, anh Việt 14/12/2026).
+	thu_tro_ly_810,
+	# v811 cách thanh toán Trả tại cửa hàng khi có mã giới thiệu nhân viên (anh Việt 14/12/2026).
+	thu_tra_tai_cua_hang_808,
+	# #762 Xếp lịch: chip Tất cả ở hàng Bộ phận, + Thêm người xem đủ người các bộ phận được phép (anh Việt 14/12/2026).
+	thu_xep_lich_tat_ca_762,
 )
 
 

@@ -999,7 +999,13 @@ def tao_don(don=None):
 	from vagabond import onepay as _op
 	from vagabond import thanh_toan_web_thuan as ttt
 
-	thanh_toan = ttt.chuan_pt_don_moi(don.get("thanh_toan"), the_dung=_op.dung_duoc())
+	# v808: "Trả tại cửa hàng" chỉ nhận khi ô Mã giới thiệu là số nhân viên đang làm.
+	nv_gt = False
+	if ttt.chuan_pt(don.get("thanh_toan")) == ttt.PT_TAI_QUAY:
+		from vagabond import gioi_thieu
+
+		nv_gt = gioi_thieu.so_la_nhan_vien(don.get("ma_gioi_thieu"))
+	thanh_toan = ttt.chuan_pt_don_moi(don.get("thanh_toan"), the_dung=_op.dung_duoc(), nv_gioi_thieu=nv_gt)
 	from vagabond import goi_y_mua
 
 	snapshot = {

@@ -604,3 +604,10 @@ vagabond.patches.dong_bo_cau_truc #v801
 vagabond.patches.dong_bo_cau_truc #v802
 vagabond.patches.dong_bo_cau_truc #v807
 vagabond.patches.dong_bo_cau_truc #v808
+vagabond.patches.dong_bo_cau_truc #v809
+vagabond.patches.dong_bo_cau_truc #v810
+vagabond.patches.dong_bo_cau_truc #v811
+vagabond.patches.dong_bo_cau_truc #v812
+vagabond.patches.dong_bo_cau_truc #v813
+vagabond.patches.dong_bo_cau_truc #v814
+vagabond.patches.dong_bo_cau_truc #v815

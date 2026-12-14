@@ -181,8 +181,8 @@ def ghi_tin(tin):
 		d.insert(ignore_permissions=True)
 	except frappe.DuplicateEntryError:
 		return ""
-	h = frappe.db.get_value(DT_HT, ht, ["tin_cuoi_luc", "khach_nhan_cuoi", "so_chua_doc", "giai_doan", "khach", "sdt"],
-		as_dict=True) or {}
+	h = frappe.db.get_value(DT_HT, ht, ["tin_cuoi_luc", "khach_nhan_cuoi", "so_chua_doc", "giai_doan", "khach", "sdt",
+		"xung_ho"], as_dict=True) or {}
 	moi_nhat = not h.get("tin_cuoi_luc") or get_datetime(h["tin_cuoi_luc"]) <= luc
 	cap = {}
 	if moi_nhat:
@@ -204,6 +204,9 @@ def ghi_tin(tin):
 		if hop_thu_goi_y.bat(c):
 			# v777 Gợi ý cho Sales: hẹn trợ lý đọc lại sau khi khách ngừng nhắn (tin rời gom một lượt).
 			cap["goi_y_cho"] = hop_thu_goi_y.G.hen_doc(now_datetime(), hop_thu_goi_y.CHO_GIAY)
+		xung = _xung_tu_tra_loi(ht, h, tin.get("noi_dung"))
+		if xung:
+			cap["xung_ho"] = xung
 		if not h.get("khach") and not h.get("sdt"):
 			so = t.tim_sdt(tin.get("noi_dung"))
 			if so:
@@ -228,6 +231,14 @@ def ghi_tin(tin):
 			job_id="hop_thu_soan_" + ht, deduplicate=True)
 	frappe.publish_realtime(SU_KIEN, {"ht": ht}, after_commit=True)
 	return d.name
+
+
+def _xung_tu_tra_loi(ht, h, chu):
+	"""v810 (anh Việt 14/12/2026): trợ lý đã hỏi "anh hay chị" (khoá xh:<ht>) và khách trả lời thì tự
+	gán chip Gọi. Sales đã chọn chip rồi thì không đổi."""
+	if h.get("xung_ho") or not frappe.db.exists(DT_TIN, {"hoi_thoai": ht, "khoa_gui": "xh:" + ht, "trang_thai": "Đã gửi"}):
+		return ""
+	return t.doc_xung_tra_loi(chu)
 
 
 def _noi_san(ht, tin):
@@ -628,11 +639,36 @@ def _tinh_du_thao(ht):
 def gui(ht=None, noi_dung=None, khoa_gui=None, du_thao=None):
 	"""Sales gửi tin (hoặc gửi câu trợ lý soạn, có thể đã sửa)."""
 	_kiem()
-	kq = gui_trong_khoa(str(ht or ""), noi_dung, "Trợ lý" if du_thao else "Sales", frappe.session.user,
-		str(khoa_gui or "")[:60], str(du_thao or "") or None)
+	ht = str(ht or "")
+	du_thao = str(du_thao or "") or None
+	mon = _mon_kem(du_thao)
+	kq = gui_trong_khoa(ht, noi_dung, "Trợ lý" if du_thao else "Sales", frappe.session.user,
+		str(khoa_gui or "")[:60], du_thao)
 	if not kq["ok"]:
 		frappe.throw(kq["loi"] or "Kênh chưa nhận tin.", title="Chưa gửi được")
+	if mon:
+		# v810: câu trợ lý soạn kèm thẻ món; Sales duyệt câu thì thẻ đi theo, khoá riêng theo câu nên
+		# bấm lại không gửi trùng thẻ đã tới khách.
+		try:
+			r = gui_the(ht, mon, "", "Sales", frappe.session.user, "dt:%s:mon" % du_thao)
+		except frappe.ValidationError as e:
+			frappe.db.rollback()
+			r = {"loi": str(e)}
+		if r["loi"]:
+			frappe.throw("Đã gửi câu trả lời. Thẻ món chưa gửi được: %s Bấm Gửi món để gửi lại thẻ." % r["loi"],
+				title="Chưa gửi xong")
 	return kq
+
+
+def _mon_kem(du_thao):
+	"""Mã món trợ lý định gửi kèm câu soạn (ô mon_kem, JSON [{ma, ten}])."""
+	if not du_thao:
+		return []
+	try:
+		ds = json.loads(frappe.db.get_value(DT_TIN, du_thao, "mon_kem") or "[]")
+	except ValueError:
+		return []
+	return [x["ma"] for x in ds if isinstance(x, dict) and x.get("ma")]
 
 
 @frappe.whitelist(methods=["POST"])
@@ -642,14 +678,26 @@ def gui_mon(ht=None, mon=None, chu_kem=None, khoa_gui=None):
 	chuyền, hay mỗi món một tin ở Zalo, WhatsApp): mỗi tin một khoá gửi riêng theo vai tin (khoa_gui:chu, :the, :mon:i, :nut), nên
 	bấm lại sau lỗi chỉ gửi những tin chưa đi, không gửi trùng tin đã tới khách."""
 	_kiem()
+	ma_ds = json.loads(mon) if isinstance(mon, str) and mon.strip().startswith("[") else mon
+	r = gui_the(str(ht or ""), ma_ds, chu_kem, "Sales", frappe.session.user, str(khoa_gui or "")[:50] or secrets.token_hex(8))
+	if r["loi"]:
+		truoc = ("Đã gửi %d trên %d tin. " % (r["da"], r["tong"])) if r["da"] else ""
+		frappe.throw(truoc + r["loi"] + (" Bấm gửi lại: tin đã tới khách không gửi lại."
+			if r["da"] and not r["chua_ro"] else ""), title="Chưa gửi xong")
+	return {"ok": 1, "so_tin": r["tong"], "so_mon": r["so_mon"]}
+
+
+def gui_the(ht, ma_ds, chu_kem, nguon, nguoi, khoa, tin_khach_cuoi=None):
+	"""Một cửa gửi thẻ món cho nút Gửi món của Sales và cho trợ lý (v810, anh Việt 14/12/2026: trợ lý
+	dùng Gửi món thay đoạn chữ dài). Mã món kiểm lại ở cửa ghi: đang bán, có giá, không mã sỉ (ném lỗi).
+	Lỗi kênh không ném: trả {"da", "tong", "loi", "chua_ro", "so_mon"} để bên gọi báo đúng chỗ.
+	tin_khach_cuoi (trợ lý tự gửi, Codex #775): tin khách mà câu trả lời đáp; cửa gửi kiểm lại dưới khoá
+	TRƯỚC TỪNG TIN, khách đã nhắn thêm hay hội thoại thành Khiếu nại thì dừng, không gửi tiếp thẻ."""
 	from vagabond import hop_thu_don
 
-	ht = str(ht or "")
-	ma_ds = json.loads(mon) if isinstance(mon, str) and mon.strip().startswith("[") else mon
 	ma_ds, loi = t.chon_mon_hop_le(ma_ds)
 	if loi:
 		frappe.throw(loi, title="Chưa gửi được")
-	# Mã món kiểm lại ở cửa ghi: chỉ món đang bán, có giá (cùng luật ô chọn món).
 	si = [m for m in ma_ds if hop_thu_don.la_ma_si(m)]
 	if si:
 		frappe.throw("Món %s là mã bánh sỉ, không gửi cho khách lẻ. Bỏ món này rồi gửi lại." % ", ".join(si), title="Chưa gửi được")
@@ -661,16 +709,14 @@ def gui_mon(ht=None, mon=None, chu_kem=None, khoa_gui=None):
 	if not kenh:
 		frappe.throw("Không tìm thấy hội thoại.")
 	goi_ds = t.goi_the_mon(kenh, the, str(chu_kem or "").strip()[:TRAN_TIN])
-	khoa = str(khoa_gui or "")[:50] or secrets.token_hex(8)
 	da = 0
 	for g in goi_ds:
-		kq = gui_trong_khoa(ht, g["chu"], "Sales", frappe.session.user, "%s:%s" % (khoa, g["vai"]), goi=g)
+		kq = gui_trong_khoa(ht, g["chu"], nguon, nguoi, "%s:%s" % (khoa, g["vai"]), tin_khach_cuoi=tin_khach_cuoi, goi=g)
 		if not kq["ok"]:
-			truoc = ("Đã gửi %d trên %d tin. " % (da, len(goi_ds))) if da else ""
-			frappe.throw(truoc + (kq["loi"] or "Kênh chưa nhận tin.") + (" Bấm gửi lại: tin đã tới khách không gửi lại."
-				if da and not kq.get("chua_ro") else ""), title="Chưa gửi xong")
+			return {"da": da, "tong": len(goi_ds), "loi": kq["loi"] or "Kênh chưa nhận tin.",
+				"chua_ro": 1 if kq.get("chua_ro") else 0, "so_mon": len(the)}
 		da += 1
-	return {"ok": 1, "so_tin": len(goi_ds), "so_mon": len(the)}
+	return {"da": da, "tong": len(goi_ds), "loi": "", "chua_ro": 0, "so_mon": len(the)}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -805,7 +851,7 @@ def mo(ht=None, truoc=None):
 	con_cu = 1 if len(tin) > TRANG_TIN else 0
 	tin = list(reversed(tin[:TRANG_TIN]))
 	du_thao = frappe.get_all(DT_TIN, filters={"hoi_thoai": ht, "trang_thai": "Chờ duyệt"},
-		fields=["name", "noi_dung", "dua_tren", "nhom", "luc"], order_by="luc desc", limit_page_length=3)
+		fields=["name", "noi_dung", "dua_tren", "nhom", "luc", "ly_do_cho", "mon_kem"], order_by="luc desc", limit_page_length=3)
 	ghi_chu = frappe.get_all(DT_TIN, filters={"hoi_thoai": ht, "chieu": "Nội bộ"},
 		fields=["name", "noi_dung", "tep", "luc", "nguoi"], order_by="luc desc", limit_page_length=20)
 	ten = _ten_nguoi([x.nguoi for x in tin] + [x.nguoi for x in ghi_chu] + [h.sales])
@@ -821,6 +867,11 @@ def mo(ht=None, truoc=None):
 	for x in du_thao:
 		x["luc"] = str(x.luc or "")
 		x["nhom_chu"] = [dict((a, b) for a, b, _ in t.NHOM_QUAN_TRONG).get(m, m) for m in (x.nhom or "").split(",") if m]
+		# v810: thẻ món trợ lý định gửi kèm câu này (tên để Sales đọc trước khi duyệt).
+		try:
+			x["mon_kem"] = [m.get("ten") or m.get("ma") for m in json.loads(x.mon_kem or "[]") if isinstance(m, dict)]
+		except ValueError:
+			x["mon_kem"] = []
 	if cint(h.so_chua_doc) and not truoc:
 		frappe.db.set_value(DT_HT, ht, "so_chua_doc", 0, update_modified=False)
 		frappe.db.commit()
@@ -835,6 +886,12 @@ def mo(ht=None, truoc=None):
 
 	# v777: loại chat, tóm tắt và Gợi ý cho Sales (chỉ Sales thấy).
 	goi_y = hop_thu_goi_y.cho_hoi_thoai(h)
+	# v810 (#774): một dòng cho Sales biết lượt trợ lý gần nhất làm gì và vì sao (chờ duyệt, trễ, lỗi).
+	try:
+		nk = json.loads(h.get("tl_trang_thai") or "{}")
+	except ValueError:
+		nk = {}
+	tro_ly = t.chu_nhat_ky(nk, h.khach_nhan_cuoi, bay_gio, cint(c.get("tro_ly_bat")), cho_tra_loi=cint(h.cho_tra_loi))
 	h = _ds_dong({k: h.get(k) for k in COT_DS + ("ma_khach_kenh", "nguon_qc", "khach_nhan_cuoi")}, _giay(bay_gio))
 	h["khach_nhan_cuoi"] = str(h.get("khach_nhan_cuoi") or "")
 	h["ten_sales"] = ten.get(h.get("sales") or "", "")
@@ -844,6 +901,7 @@ def mo(ht=None, truoc=None):
 		"giai_doan": [{"ma": g, "giai_thich": t.GIAI_THICH_GIAI_DOAN[g]} for g in t.GIAI_DOAN],
 		"cau_mau": cau_mau(c),
 		"xung": them["xung"], "xung_chon": them["xung_chon"], "danh_gia": them["danh_gia"], "goi_y": goi_y,
+		"tro_ly": tro_ly,
 	}
 
 
