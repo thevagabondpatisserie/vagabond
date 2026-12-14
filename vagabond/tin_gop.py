@@ -191,3 +191,86 @@ def doi_tin_nhan(tin_nhan, gop, tin_gop):
 			la.append(m)
 	moi = ", ".join([g for g in tin_gop if g in co] + la)
 	return None if moi == ", ".join(cu) else moi
+
+
+# Luật gom 3 "cùng giờ, cùng người thì một tin" và luật 4 "chỉ để biết thì vào bản tin"
+# (anh Việt chốt 14/12/2026: kho 06:00, kế toán 09:00, nhật ký kho 22:00). Mã nguồn ở
+# đây không gửi ngay: tin được giữ ("Hoãn gom") rồi tới giờ gom thì mỗi nhóm Zalo nhận
+# MỘT tin cho mỗi dòng gom, mỗi việc một dòng kèm đường mở. Cảnh báo khẩn không nằm ở đây.
+# Mã nguồn -> các giờ gom trong ngày (HH:MM). Nơi phát của tin sáng phải chạy TRƯỚC giờ gom
+# (hooks.py đã dời), tin tới sau giờ gom cuối thì vào lượt gom hôm sau.
+GIO_GOM = {}
+for _ma in ("kho_lo_sap_het_han", "kho_ton_duoi_muc", "kho_ton_am", "kho_ycdc_treo", "bep_kiem_ke_sang"):
+	GIO_GOM[_ma] = ("06:00",)
+for _ma in ("kt_tien_chua_gan", "kt_tien_ra_chua_gan", "kt_nop_nh_chua_khop", "kt_ds_chua_thay_tien",
+		"kt_ds_don_thieu_erp", "kt_ds_bill_lech", "hd_dau_vao", "kt_diem_het_han"):
+	GIO_GOM[_ma] = ("09:00",)
+# V14: yêu cầu mua lẻ không báo từng phiếu, gom 09:00 và 15:00.
+GIO_GOM["tm_yeu_cau_mua"] = ("09:00", "15:00")
+# B2: nhật ký kho cuối ngày thay các tin "đã xong" từng phiếu.
+for _ma in ("kho_da_nhap", "kho_da_chuyen", "kho_da_nhan_chuyen", "kho_da_huy", "kho_xuat_noi_bo", "kho_giao_si",
+		"kho_kiem_ke_da_ghi_so", "kt_xuat_huy_gia_von", "kt_kiem_ke_lech", "bep_lenh_sx_xuat_nvl", "tm_don_mua_moi"):
+	GIO_GOM[_ma] = ("22:00",)
+# B1: báo cáo cuối ngày (23:30) và tiền cuối ngày (đã dời về 23:30) thành một tin 23:50.
+for _ma in ("bgd_bao_cao_ngay", "bgd_tien_cuoi_ngay"):
+	GIO_GOM[_ma] = ("23:50",)
+del _ma
+
+# Loại gom gửi NGUYÊN VĂN từng tin nối nhau (bản tin dài có sẵn mẫu riêng); loại khác
+# gửi mỗi tin một dòng (dòng đầu và đường mở).
+GOM_NGUYEN_VAN = {"b1"}
+
+
+def _phut(hhmm):
+	h, m = str(hhmm).split(":")
+	return int(h) * 60 + int(m)
+
+
+def han_gom(tao, cac_gio):
+	"""THUẦN: lúc gửi của một tin giữ tạo lúc `tao` (datetime): giờ gom đầu tiên từ `tao`
+	trở đi, hôm nay hoặc hôm sau. Tin tạo đúng giờ gom thì đi ngay lượt đó."""
+	import datetime as _dt
+
+	goc = tao.replace(second=0, microsecond=0)
+	pt = tao.hour * 60 + tao.minute + (1 if (tao.second or tao.microsecond) else 0)
+	cac = sorted(_phut(g) for g in cac_gio)
+	for p in cac:
+		if p >= pt:
+			return goc.replace(hour=0, minute=0) + _dt.timedelta(minutes=p)
+	return goc.replace(hour=0, minute=0) + _dt.timedelta(days=1, minutes=cac[0])
+
+
+def den_luot_gom(ma_tin, tao, bay_gio):
+	"""THUẦN: tin giữ của mã `ma_tin` tạo lúc `tao` đã tới lượt gửi chưa."""
+	gio = GIO_GOM.get(ma_tin)
+	return bool(gio) and bay_gio >= han_gom(tao, gio)
+
+
+def chia_theo_dong_gom(ds, gop):
+	"""THUẦN: [(mã gom, [chỉ số])] từ các tin giữ ds=[{"ma_tin"}], giữ thứ tự xuất hiện.
+	Tin mã lạ (không có mã gom) đứng riêng dưới khoá chính mã đó."""
+	ra, vi_tri = [], {}
+	for i, r in enumerate(ds):
+		g = gop.get(r.get("ma_tin")) or (r.get("ma_tin") or "")
+		if g not in vi_tri:
+			vi_tri[g] = len(ra)
+			ra.append((g, []))
+		ra[vi_tri[g]][1].append(i)
+	return ra
+
+
+def noi_nguyen_van(cac_tin, toi_da):
+	"""THUẦN: nối nguyên văn các tin thành ít tin nhất, mỗi tin <= toi_da, không cắt giữa
+	một tin. Trả [(nội dung, [chỉ số])]. Tin lẻ dài quá thì đi riêng (đã cắt lúc ghi)."""
+	ra, cur, dai = [], [], 0
+	for i, t in enumerate(cac_tin):
+		t = str(t or "").strip()
+		them = len(t) + (2 if cur else 0)
+		if cur and dai + them > toi_da:
+			ra.append(cur)
+			cur, dai, them = [], 0, len(t)
+		cur.append(i)
+		dai += them
+	if cur:
+		ra.append(cur)
+	return [("\n\n".join(str(cac_tin[i] or "").strip() for i in idx)[:toi_da], idx) for idx in ra]

@@ -142,3 +142,156 @@ def _moc():
 	la("nhóm còn mã cũ giữ luật cũ", kz.tin_them_theo_moc("bh_weborder_moi", "bh_weborder_tx_huy", "bh_weborder_moi"),
 		"bh_weborder_moi, bh_weborder_tx_huy")
 	la("nhóm trống giữ nguyên", kz.tin_them_theo_moc("", "bh_weborder_tx_huy", "bh_weborder_moi"), None)
+
+
+# ------------------------------------------------------------ GOM THEO GIỜ
+
+import datetime as _dt  # noqa: E402
+import types  # noqa: E402
+from unittest.mock import patch  # noqa: E402
+
+from vagabond.khung.kiem_thu import thu_kenh_zalo_562 as t562  # noqa: E402
+
+D = _dt.datetime
+
+
+@ca("v816 han_gom: tin giữ đi ở giờ gom đầu tiên từ lúc tạo, qua nửa đêm, cuối tháng, cuối năm")
+def _han_gom():
+	h = tin_gop.han_gom
+	la("05:40 vào lượt 06:00 hôm nay", h(D(2026, 12, 14, 5, 40), ("06:00",)), D(2026, 12, 14, 6, 0))
+	la("đúng 06:00 vẫn đi lượt đó", h(D(2026, 12, 14, 6, 0), ("06:00",)), D(2026, 12, 14, 6, 0))
+	la("06:00:30 sang lượt hôm sau", h(D(2026, 12, 14, 6, 0, 30), ("06:00",)), D(2026, 12, 15, 6, 0))
+	la("10:00 thu mua đi lượt 15:00", h(D(2026, 12, 14, 10, 0), ("09:00", "15:00")), D(2026, 12, 14, 15, 0))
+	la("16:00 thu mua sang 09:00 hôm sau", h(D(2026, 12, 14, 16, 0), ("15:00", "09:00")), D(2026, 12, 15, 9, 0))
+	la("nhật ký 22:10 ngày 28/02 sang 22:00 ngày 01/03", h(D(2027, 2, 28, 22, 10), ("22:00",)), D(2027, 3, 1, 22, 0))
+	la("31/12 23:55 sang năm mới", h(D(2026, 12, 31, 23, 55), ("23:50",)), D(2027, 1, 1, 23, 50))
+	dung("chưa tới giờ thì chưa đi", not tin_gop.den_luot_gom("kho_ton_am", D(2026, 12, 14, 5, 40), D(2026, 12, 14, 5, 59)))
+	dung("tới giờ thì đi", tin_gop.den_luot_gom("kho_ton_am", D(2026, 12, 14, 5, 40), D(2026, 12, 14, 6, 0)))
+	dung("mã không gom thì không bao giờ vào lượt gom", not tin_gop.den_luot_gom("bgd_ket_lech", D(2026, 1, 1), D(2027, 1, 1)))
+	for m, gio in tin_gop.GIO_GOM.items():
+		dung("mã gom %s có trong danh mục" % m, m in kz.TIN)
+		dung("mã gom %s không phải cảnh báo khẩn" % m, not kz.GOP[m].startswith("c"))
+		for g in gio:
+			dung("giờ %s hợp lệ" % g, kz.gio_hop_le(g) is not None)
+
+
+@ca("v816 soan_lo_gom: mỗi dòng gom một tin, tiêu đề tên dòng gom và ngày, mỗi việc một dòng kèm đường mở; tin ảnh đi riêng")
+def _soan_lo():
+	def r(ma, tieu, i, anh=""):
+		return {"ma_tin": ma, "noi_dung": kz.soan_tin("viec", tieu, ["chi tiết"], "https://erp/x/%s" % i), "anh": anh}
+	con = [r("kho_da_nhap", "Đã nhập PN-1", 1), r("kho_ton_am", "Tồn âm 3 món", 2), r("kho_da_huy", "Đã huỷ PXH-1", 3),
+		r("kho_lo_sap_het_han", "Lô sắp hết hạn", 4), r("kho_da_chuyen", "Đã chuyển PC-1", 5, anh="https://anh/1.png")]
+	ra = kz.soan_lo_gom(con, "14/12")
+	la("ba lần gửi: nhật ký, việc đầu ngày, tin ảnh", len(ra), 3)
+	la("nhật ký gom ba phiếu chữ, đúng thứ tự", ra[0][1], [0, 2])
+	dung("tiêu đề nhật ký", "Nhật ký kho cuối ngày (22:00) 14/12" in ra[0][0])
+	dung("mỗi phiếu một dòng kèm đường mở", "Đã nhập PN-1 | Mở: https://erp/x/1" in ra[0][0] and "https://erp/x/3" in ra[0][0])
+	la("việc đầu ngày", ra[1][1], [1, 3])
+	dung("tiêu đề việc đầu ngày là việc cần làm", ra[1][0].startswith(kz.soan_tin("viec", "x").split(":")[0]))
+	dung("tin có ảnh đi riêng kèm ảnh", ra[2][1] == [4] and ra[2][2] == "https://anh/1.png")
+	# B1: hai bản tin dài nối nguyên văn, quá 2.000 ký tự thì tách đúng ranh giới tin.
+	b = [{"ma_tin": "bgd_bao_cao_ngay", "noi_dung": "BÁO CÁO " + "a" * 900}, {"ma_tin": "bgd_tien_cuoi_ngay", "noi_dung": "TIỀN " + "b" * 900}]
+	ra = kz.soan_lo_gom(b, "14/12")
+	la("vừa 2.000 ký tự thì một tin", [x[1] for x in ra], [[0, 1]])
+	dung("giữ nguyên văn cả hai", ra[0][0].startswith("BÁO CÁO") and ra[0][0].endswith("b" * 900))
+	b[1]["noi_dung"] = "TIỀN " + "b" * 1500
+	ra = kz.soan_lo_gom(b, "14/12")
+	la("quá 2.000 thì hai tin, không cắt giữa tin", [x[1] for x in ra], [[0], [1]])
+	dung("tin sau nguyên văn", ra[1][0] == b[1]["noi_dung"])
+
+
+def _dong(i, ma, tao, chat="c1", tt="Hoãn gom", kiem="", nguon=""):
+	return {"name": "G%02d" % i, "chat_id": chat, "nhom": "Kho", "trang_thai": tt, "ma_tin": ma, "creation": tao,
+		"noi_dung": kz.soan_tin("viec", "Việc %d %s" % (i, ma), ["chi tiết"], "https://erp/v/%d" % i), "kiem": kiem,
+		"nguon": nguon, "anh": "", "ma_lo": None, "loai": "viec"}
+
+
+_DEM_LO = [0]
+
+
+def _xa_gom(so, bay_gio, nhom_ds=None, gui=None, con_can=None):
+	f = kz.frappe
+	da_gui = []
+	gui = gui or (lambda c, t, anh=None: ("Đã gửi", ""))
+
+	def hash_(length=10):
+		# Mã lượt khác nhau giữa mọi lượt như generate_hash thật (dùng chung bộ đếm).
+		_DEM_LO[0] += 1
+		return "gom%04d" % _DEM_LO[0]
+	db = types.SimpleNamespace(sql=so.sql, set_value=so.set_value, commit=so.commit, get_value=so.get_value)
+	with patch.object(kz, "_bat", lambda: 1), patch.object(kz, "_cac_nhom", lambda: nhom_ds or [t562.nhom()]), \
+			patch.object(kz, "_gui_zalo", lambda c, t, anh=None: (da_gui.append((c, t)), gui(c, t))[1]), \
+			patch.object(kz, "now_datetime", lambda: bay_gio), \
+			patch.object(kz, "_con_can", con_can or (lambda k, n: True)), \
+			patch.object(f, "db", db, create=True), patch.object(f, "get_all", so.get_all, create=True), \
+			patch.object(f, "generate_hash", hash_, create=True):
+		kz.xa_tin_gom()
+	return da_gui
+
+
+@ca("v816 xa_tin_gom: tới 06:00 mỗi nhóm nhận MỘT tin việc kho đầu ngày; tin chưa tới giờ (nhật ký 22:00) còn giữ")
+def _xa_gom_dung_gio():
+	hom = D(2026, 12, 14)
+	so = t562._SoGia([_dong(1, "kho_ton_am", hom.replace(hour=5, minute=40)),
+		_dong(2, "kho_da_nhap", hom.replace(hour=5, minute=0)),
+		_dong(3, "kho_lo_sap_het_han", hom.replace(hour=5, minute=41)),
+		_dong(4, "kho_ton_duoi_muc", hom.replace(hour=5, minute=41), chat="c2")])
+	la("05:55 chưa gửi gì", _xa_gom(so, hom.replace(hour=5, minute=55), [t562.nhom(), t562.nhom(chat_id="c2", ten_nhom="Kho 2")]), [])
+	gui = _xa_gom(so, hom.replace(hour=6, minute=0), [t562.nhom(), t562.nhom(chat_id="c2", ten_nhom="Kho 2")])
+	la("mỗi nhóm một tin", sorted(c for c, _ in gui), ["c1", "c2"])
+	t1 = dict(gui)["c1"]
+	dung("tin nhóm 1 có cả hai việc", "Việc 1 kho_ton_am" in t1 and "Việc 3 kho_lo_sap_het_han" in t1)
+	dung("tiêu đề việc kho đầu ngày", "Việc kho đầu ngày (06:00) 14/12" in t1)
+	la("trạng thái", {d["name"]: d["trang_thai"] for d in so.dong},
+		{"G01": "Đã gửi gộp", "G02": "Hoãn gom", "G03": "Đã gửi gộp", "G04": "Đã gửi gộp"})
+	la("chạy lại không gửi trùng", _xa_gom(so, hom.replace(hour=6, minute=5), [t562.nhom(), t562.nhom(chat_id="c2")]), [])
+	gui = _xa_gom(so, hom.replace(hour=22, minute=0))
+	dung("22:00 nhật ký kho đi", len(gui) == 1 and "Nhật ký kho cuối ngày (22:00)" in gui[0][1])
+
+
+@ca("v816 xa_tin_gom: nhóm đang giờ im thì chờ hết im; việc đã xong thì bỏ; mạng hỏng thì giữ lại gửi lượt sau")
+def _xa_gom_bien():
+	hom = D(2026, 12, 14)
+	so = t562._SoGia([_dong(1, "kt_tien_chua_gan", hom.replace(hour=8, minute=0), kiem="k", nguon="xong"),
+		_dong(2, "kt_ds_bill_lech", hom.replace(hour=8, minute=30))])
+	im = [t562.nhom(im_tu="22:00", im_den="09:30")]
+	la("09:00 nhóm còn im: chưa gửi", _xa_gom(so, hom.replace(hour=9), im), [])
+	la("vẫn giữ", [d["trang_thai"] for d in so.dong], ["Hoãn gom", "Hoãn gom"])
+	gui = _xa_gom(so, hom.replace(hour=9, minute=30), im, gui=lambda c, t, anh=None: (kz.MANG_LOI, "mạng"),
+		con_can=lambda k, n: n != "xong")
+	la("gọi một lần rồi hỏng", len(gui), 1)
+	la("việc đã xong bỏ qua, việc còn lại giữ để gửi lại", [d["trang_thai"] for d in so.dong], [kz.BO_QUA, "Hoãn gom"])
+	gui = _xa_gom(so, hom.replace(hour=9, minute=35), im)
+	dung("lượt sau gửi việc còn lại", len(gui) == 1 and "kt_ds_bill_lech" in gui[0][1] and "kt_tien_chua_gan" not in gui[0][1])
+	dung("tiêu đề việc kế toán buổi sáng", "Việc kế toán buổi sáng (09:00)" in gui[0][1])
+
+
+@ca("v816 _gui_mot: tin thuộc lượt gom không gửi ngay mà giữ Hoãn gom; tin khác gửi ngay như cũ")
+def _giu():
+	so = t562._So([])
+	goi = []
+	with t562._gia(so, [t562.nhom()], "10:00", lambda c, t, anh=None: (goi.append(t), ("Đã gửi", ""))[1], lambda k, n: True):
+		for i, ma in enumerate(("kho_da_nhap", "bgd_ket_lech")):
+			so.chen({"name": "N%d" % i, "chat_id": "c1", "trang_thai": kz.CHO_GUI, "loai": "viec", "noi_dung": "Tin %s" % ma,
+				"kiem": "", "nguon": "", "anh": "", "ma_tin": ma})
+		kz.gui_hang_doi(["N0", "N1"])
+	la("chỉ tin két lệch đi ngay", goi, ["Tin bgd_ket_lech"])
+	la("trạng thái", [d["trang_thai"] for d in so.dong], ["Hoãn gom", "Đã gửi"])
+
+
+@ca("v816: nhóm tắt thì tin giữ của nhóm đó bỏ qua; dòng gom kẹt quá 10 phút về Hoãn gom chứ không thành tin giờ im")
+def _bien_khac():
+	so = t562._SoGia([_dong(1, "kho_da_nhap", D(2026, 12, 14, 9), chat="c9"), _dong(2, "kho_da_nhap", D(2026, 12, 14, 9))])
+	t562._xa(so, nhom_ds=[t562.nhom()])
+	la("nhóm c9 không còn bật: bỏ qua; nhóm c1 giữ", [d["trang_thai"] for d in so.dong], [kz.BO_QUA, "Hoãn gom"])
+	so = t562._SoGia([dict(_dong(1, "kho_da_nhap", D(2026, 12, 14, 9)), trang_thai="Đang gửi gộp", ma_lo="x", modified=-100),
+		dict(_dong(2, "hd_trung", D(2026, 12, 14, 9)), trang_thai="Đang gửi gộp", ma_lo="y", modified=-100)])
+	f = kz.frappe
+	db = types.SimpleNamespace(sql=so.sql, set_value=so.set_value, commit=so.commit, get_value=so.get_value)
+	with patch.object(kz, "_bat", lambda: 1), patch.object(f, "db", db, create=True), \
+			patch.object(f, "get_all", lambda *a, **k: [], create=True), \
+			patch.object(kz, "now_datetime", lambda: 0), \
+			patch.object(sys.modules["frappe"].utils, "add_to_date", lambda d, minutes=0, **k: d + minutes, create=True):
+		kz.quet_cho_gui()
+	la("dòng gom kẹt về Hoãn gom, dòng thường về Hoãn giờ im", [d["trang_thai"] for d in so.dong], ["Hoãn gom", "Hoãn giờ im"])
+	la("hooks có nhịp gom 5 phút", "vagabond.kenh_zalo.xa_tin_gom" in (GOI / "hooks.py").read_text(encoding="utf-8"), True)
