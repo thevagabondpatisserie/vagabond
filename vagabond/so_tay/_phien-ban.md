@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v812
+- Bản tin sáng Telegram cho giám đốc
+
 ## v811
 - Tin cảm ơn báo điểm chỉ gửi người đặt
 
