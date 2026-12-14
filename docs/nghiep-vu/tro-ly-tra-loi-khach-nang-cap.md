@@ -5,7 +5,7 @@ Tóm tắt cho anh Việt:
 - **Vấn đề:** anh bật chế độ "Duyệt tin quan trọng" và nhắn thử từ Zalo ngày 14/12. Câu hỏi vị Panettone lúc 14:02 tới 14:14 mới có trả lời: một đoạn chữ dài bị Zalo cắt "Xem thêm", lời chào gọi khách theo tên Zalo. Khung Gợi ý cho Sales còn hiện tóm tắt của lượt thử cũ. Trợ lý chỉ biết tên và giá món, chưa học văn phong của Sales thật.
 - **Việc đề xuất:** chia 5 PR. Một: chẩn đoán rõ vì sao chậm hay không gửi, chia lượt hỏi, xưng hô đúng, dùng Gửi món. Hai: hồ sơ sản phẩm. Ba: học văn phong từ Sales thật. Bốn: bộ đề thi, so mô hình (kể cả Muse của Meta). Năm: trả lời mềm về ngày còn nhận.
 - **Kết quả anh sẽ thấy:** khách hỏi vị, giá, cỡ, giờ giao được trả lời trong khoảng 1 phút bằng thẻ món có ảnh và một câu ngắn, xưng hô đúng anh hay chị. Chốt đơn, đổi ngày, khiếu nại vẫn chờ Sales duyệt.
-- **Anh cần quyết:** 7 điểm ở mục 6.
+- **Anh cần quyết:** 8 điểm ở mục 6.
 
 Tài liệu này chỉ là đề xuất, chưa có dòng code nào. Mọi ví dụ hội thoại trong tệp là dữ liệu giả. Đã sửa theo vòng rà đầu của Codex (mục 2, 3.1, 3.3).
 
@@ -103,6 +103,36 @@ Sửa theo Codex: xét trên cả yêu cầu đang xử lý, không chỉ câu c
 - Trợ lý đọc số còn nhận theo ngày của web (một nguồn với trang đặt bánh), trả lời mềm: "Dạ hiện web còn nhận Panettone cho ngày 20/12 ạ". Không giữ chỗ, không chốt.
 - Ngày đã hết thì gợi ý ngày gần nhất còn nhận và chuyển Sales.
 
+### 3.10 Kịch bản theo dạng khách hỏi thật (PR 1 và PR 3)
+
+Bản đầu rút từ 37 hội thoại Facebook đọc ngày 06/12 (khoảng 2/3 tới từ quảng cáo Noel) và lượt thử Zalo 14/12. Sẽ dò thêm hội thoại Chat tư vấn khách trên site và Pancake để đếm tần suất từng kịch bản và tìm kịch bản còn thiếu.
+
+| # | Khách hỏi | Trợ lý làm | Tự gửi? |
+|---|---|---|---|
+| 1 | Giá một bánh mùa (Panettone, khúc cây) | Thẻ món + "dùng hay làm quà ạ?" | Có |
+| 2 | Các vị khác nhau thế nào | Mỗi vị một dòng (vị chủ đạo, hợp ai) + thẻ + "thích truyền thống hay mới lạ?" | Có |
+| 3 | Menu, có bánh gì | Link /in-season hay nhóm món + hỏi dịp, số người | Có |
+| 4 | Bánh sinh nhật, chưa biết chọn | Hỏi 3 câu: bao nhiêu người, ngân sách, thích vị gì; rồi gợi ý 1-2 mẫu có thẻ | Có |
+| 5 | Ưu đãi, voucher đơn đầu web | Đúng chương trình trong sổ tay + link | Chờ duyệt (nhóm Giảm giá luôn chờ) |
+| 6 | Có giao không, giờ giao, phí | Câu chuẩn giờ giao, vùng giao + hỏi khu vực và ngày | Có; báo phí cụ thể thì Sales |
+| 7 | Hôm nay có sẵn bánh không | Bánh còn bán hôm nay (Kiểm bánh), nói mềm | Sau PR 5 |
+| 8 | Muốn đặt, chưa nói gì thêm | Hỏi ngày nhận trước, rồi món; gửi link đặt trước hay form | Có (mục 3.3) |
+| 9 | Đã đủ món, ngày, địa chỉ | Gợi ý Sales mở Tạo đơn, trợ lý không xác nhận | Chờ duyệt |
+| 10 | Xin số tài khoản, không quét được QR | Không gửi số tài khoản; nói Sales gửi QR của đúng đơn | Chờ duyệt |
+| 11 | Hỏi đơn web đã đặt ("đơn của anh giao chưa") | Đọc đơn theo hội thoại, báo ngày giao, trạng thái | Chờ duyệt (lộ đơn nhầm người) |
+| 12 | Xin ảnh bánh hoàn thiện | Hẹn Bếp gửi ảnh | Chờ duyệt |
+| 13 | Đi xa, bảo quản, đá khô | Câu chuẩn bảo quản, giao ô tô cho bánh lớn | Có |
+| 14 | Nến, dĩa, sash, thiệp | Giá phụ kiện từ hồ sơ món | Có |
+| 15 | Công ty đặt quà, xin VAT | Hỏi số lượng, ngày, chuyển Sales | Chờ duyệt |
+| 16 | Chê bánh, giao trễ, giao sai | Xin lỗi ngắn, Sales xử lý ngay | Chờ duyệt |
+| 17 | Viết tiếng Anh | Trả lời tiếng Anh cùng luật | Theo công tắc nhóm Tiếng Anh |
+| 18 | Trả lời story, bài đăng ("đẹp quá") | Cảm ơn ngắn + hỏi dịp | Có |
+| 19 | Khách mới, chưa rõ anh hay chị | Hỏi xưng hô (mục 3.4) | Có |
+| 20 | Đặt bàn, giờ mở cửa, địa chỉ quán | Giờ mở cửa, địa chỉ từ dữ liệu web + link /dat-ban | Có |
+| 21 | Khách im sau khi nhận link hay báo giá | Gợi ý Sales nhắc một lần sau 1 ngày | Không tự gửi (Sales bấm) |
+
+Lỗi rơi đơn đã thấy ở 37 hội thoại cũ và cách kịch bản chặn: gửi link rồi im (luôn kèm một câu hỏi đi tiếp), không hỏi ngày nhận (ngày nhận là câu hỏi đầu của kịch bản 8), tin chào quảng cáo lặp (trợ lý không chào lại khi kênh đã chào).
+
 ## 4. Điều không đổi
 
 - Không gửi số tài khoản, chỉ QR hay link của đúng đơn.
@@ -129,4 +159,5 @@ Sửa theo Codex: xét trên cả yêu cầu đang xử lý, không chỉ câu c
 4. Ai duyệt câu mẫu và gợi ý sổ tay: quản lý Sales hay anh?
 5. Có nhập 200 hội thoại Pancake cũ (đã che tên, số) để rút câu mẫu không?
 6. Có thêm Muse Ember vào ô chọn mô hình để so trên bộ đề không?
-7. Thứ tự: PR 1 ngay, PR 2 và 3 trước Noel hay sau Noel?
+7. Bảng 21 kịch bản ở mục 3.10: anh sửa cột "Tự gửi?" chỗ nào?
+8. Thứ tự: PR 1 ngay, PR 2 và 3 trước Noel hay sau Noel?
