@@ -12,8 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v808
+## v811
 - Đặt bánh web cho khách tại quầy: Trả tại cửa hàng
+
+## v808
+- Cà thẻ tại quầy cho bill còn nợ
 
 ## v807
 - Dữ liệu hao hụt: tin thứ Hai và báo cáo đủ danh sách

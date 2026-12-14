@@ -515,7 +515,9 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_nhac_viec_802,
 	# v807 BC18 Dữ liệu hao hụt nói đúng điều dữ liệu chứng minh (#766, anh Việt 14/12/2026).
 	thu_bc18_chinh_xac_807,
-	# v808 cách thanh toán Trả tại cửa hàng khi có mã giới thiệu nhân viên (anh Việt 14/12/2026).
+	# v808 cà thẻ tại quầy (POS) cho bill còn nợ (#761, anh Việt 14/12/2026).
+	thu_thu_no_quay_806,
+	# v811 cách thanh toán Trả tại cửa hàng khi có mã giới thiệu nhân viên (anh Việt 14/12/2026).
 	thu_tra_tai_cua_hang_808,
 )
 
