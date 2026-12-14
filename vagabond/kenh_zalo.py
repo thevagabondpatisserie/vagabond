@@ -35,6 +35,8 @@ import secrets
 import frappe
 from frappe.utils import cint, get_url, now_datetime
 
+from vagabond import tin_gop
+
 API = "https://bot-api.zaloplatforms.com"
 TIMEOUT = 10
 TOI_DA_KY_TU = 2000
@@ -395,6 +397,12 @@ TIN = {
 		"Ngay khi tệp trong thư đối tác đọc lỗi hoặc thư báo cáo không có tệp đọc được.", "canh_bao", "he_thong"),
 }
 
+# v816 (anh Việt 13/12/2026: "138 loại tin nhiều quá lại còn trùng nhau"): người dùng
+# tích ở ô Tin nhận theo danh mục GOM (34 loại, tách theo bộ phận), không theo 138 mã
+# nguồn ở trên. Mã nguồn vẫn là mã ghi trên từng tin (chuông, chống trùng, kiểm lại).
+# TIN_GOP: mã gom -> (bộ phận, tên, giải thích, nhóm hiển thị, [mã nguồn]); GOP: mã nguồn -> mã gom.
+TIN_GOP, GOP = tin_gop.dung_danh_muc(TIN, BO_PHAN)
+
 # Codex #413 P2: tin "việc cần làm" phải kiểm lại việc còn mở ngay trước khi
 # gửi. Mã kiểm -> hàm(nguon) trả True nếu việc vẫn cần làm. Chỉ tra trong bảng
 # này, không gọi hàm theo tên tuỳ ý.
@@ -501,7 +509,11 @@ def tin_them_theo_moc(tin_nhan, moi, moc):
 	"""THUẦN (v670): chuỗi Tin nhận mới của một nhóm khi tích thêm `moi` cho nhóm
 	đang nhận `moc`; None nếu không đổi (nhóm nhận tất cả, chưa nhận mốc, đã có)."""
 	cu = [m.strip() for m in str(tin_nhan or "").replace(";", ",").split(",") if m.strip()]
-	if not cu or moc not in cu or moi in cu:
+	# v816: nhóm đã đổi sang mã gom thì mốc tính theo mã gom của mốc, và tích mã gom
+	# của tin mới (đã có thì thôi: tin mới tự tới nhóm qua mã gom).
+	dang_nhan_moc = moc in cu or GOP.get(moc) in cu
+	moi = GOP.get(moi, moi) if GOP.get(moc) in cu else moi
+	if not cu or not dang_nhan_moc or moi in cu or GOP.get(moi) in cu:
 		return None
 	return ", ".join(cu + [moi])
 
@@ -527,6 +539,27 @@ def tich_theo_moc(cac_ma):
 			frappe.db.set_value("Vagabond Kenh Zalo", r["name"], "tin_nhan", moi, update_modified=False)
 			doi += 1
 	frappe.clear_cache(doctype="Vagabond Settings")
+	return doi
+
+
+def doi_sang_tin_gop():
+	"""v816: đổi ô Tin nhận của mọi nhóm Zalo từ mã nguồn sang mã gom (TIN_GOP).
+
+	Nhóm đang nhận tin nào thì sau khi đổi vẫn nhận tin đó (mã gom của nó), cộng các
+	tin cùng loại gom của cùng bộ phận. Nhóm để trống giữ nguyên. Chạy lại không đổi.
+	Không commit (bản vá chạy giữa lượt cập nhật site). Trả số nhóm đã đổi."""
+	if not frappe.db.has_column("Vagabond Kenh Zalo", "tin_nhan"):
+		return 0
+	rows = frappe.get_all("Vagabond Kenh Zalo", filters={"parenttype": "Vagabond Settings", "parentfield": "zalo_nhom"},
+		fields=["name", "tin_nhan"], order_by="idx asc", limit_page_length=0)
+	doi = 0
+	for r in rows:
+		moi = tin_gop.doi_tin_nhan(r.get("tin_nhan"), GOP, TIN_GOP)
+		if moi:
+			frappe.db.set_value("Vagabond Kenh Zalo", r["name"], "tin_nhan", moi, update_modified=False)
+			doi += 1
+	if doi:
+		frappe.clear_cache(doctype="Vagabond Settings")
 	return doi
 
 
@@ -615,7 +648,9 @@ def chon_nhom(ds, loai, chu_de, ma_tin=None):
 			continue
 		tn = tach_ds(r.get("tin_nhan"))
 		if tn:
-			if ma_tin and ma_tin in tn:
+			# v816: nhóm tích mã gom thì nhận mọi mã nguồn gộp vào đó; mã nguồn đã tích
+			# (nhóm chưa qua bản vá đổi tick) vẫn nhận như cũ.
+			if ma_tin and (ma_tin in tn or GOP.get(ma_tin) in tn):
 				ra.append(r)
 			continue
 		lt, cd = tach_ds(r.get("loai_tin")), tach_ds(r.get("chu_de"))
@@ -678,7 +713,7 @@ def kiem_bo_loc(ds):
 			loi.append("dòng %s Chủ đề không có: %s" % (i, ", ".join(la_cd)))
 		# v604: mã tin lạ (gõ tay, hoặc tin đã bỏ khỏi danh mục) thì nhóm lặng lẽ
 		# không nhận gì; chặn lúc lưu, nói tên nhóm để người sửa biết mở nhóm nào.
-		la = sorted(tach_ds(r.get("tin_nhan")) - set(TIN))
+		la = sorted(tach_ds(r.get("tin_nhan")) - set(TIN) - set(TIN_GOP))
 		if la:
 			la_tin.append("nhóm %s có %d tin không còn trong danh mục (%s)" % (
 				str(r.get("ten_nhom") or "").strip() or ("dòng %s" % i), len(la), ", ".join(la)))

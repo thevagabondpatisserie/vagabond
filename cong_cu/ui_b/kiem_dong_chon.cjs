@@ -101,7 +101,7 @@ function themCuaThu(src) {
       {fn:'tin_nhan',nhan:'Tin nhận',kieu:'Data'},
       {fn:'loai_tin',nhan:'Loại tin nhận',kieu:'Data'},
       {fn:'chu_de',nhan:'Chủ đề nhận',kieu:'Data'}]}}};
-    var tin=Object.keys(VGB_CD.ZALO_TIN).slice(0,n).join(', ');
+    var tin=Object.keys(VGB_CD.ZALO_TIN_GOP).slice(0,n).join(', ');
     this.nhap={ten_nhom:'Nhóm thử bố cục',chat_id:n?'zgr-'+ '0123456789'.repeat(8):'',tin_nhan:tin};
     cdlVeDong('zalo_nhom',-1,this.nhap);
   }, khac: function() {

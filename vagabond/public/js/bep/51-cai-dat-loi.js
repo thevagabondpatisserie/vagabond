@@ -44,8 +44,9 @@ var CDL_MAN = {
 };
 
 function cdlNapChung() {
-  /* v648: bản chung có ô tìm tin (locTin); bản cũ trong bộ nhớ thì nạp lại. */
-  if (typeof VGB_CD !== 'undefined' && VGB_CD && VGB_CD.locTin) return Promise.resolve();
+  /* v648: bản chung có ô tìm tin (locTin); v816: Tin nhận theo danh mục gom (maGom).
+     Bản cũ trong bộ nhớ thì nạp lại. */
+  if (typeof VGB_CD !== 'undefined' && VGB_CD && VGB_CD.maGom) return Promise.resolve();
   return inNapJs('/assets/vagabond/js/cai_dat_loi_chung.js?v=' + APPVER);
 }
 
@@ -969,7 +970,8 @@ function cdlChonZalo(cot, nhap, xong) {
 function cdlChonTinZalo(nhap, xong) {
   var BP = VGB_CD['tinTheoBoPhan']();
   var TONG = BP.reduce(function (n, bp) { return n + bp.tin.length; }, 0);
-  var dang = VGB_CD.tachMa(nhap.tin_nhan);
+  /* v816: nhóm còn tích mã nguồn cũ thì hiện ngay ở mã gom tương ứng. */
+  var dang = VGB_CD.chuanTinNhan(VGB_CD.tachMa(nhap.tin_nhan));
   /* v648 (anh Việt 11/11/2026: "ma trận tin báo làm anh nhức đầu mỗi lần tìm rồi
      cài"): ô tìm và chip Đã tích ở đầu hộp. Phần đầu dựng MỘT lần để ô tìm giữ
      chữ và con trỏ khi gõ; mỗi lần gõ, tích, bỏ tích chỉ vẽ lại danh sách. */
@@ -1038,7 +1040,7 @@ function cdlChonTinZalo(nhap, xong) {
     }
     if (e.target.closest('[data-cdltxong]') || e.target.closest('.x')) {
       // Lưu theo thứ tự danh mục, mã đã bỏ khỏi danh mục rơi ra (máy chủ cũng chặn mã lạ).
-      if (e.target.closest('[data-cdltxong]')) nhap.tin_nhan = Object.keys(VGB_CD.ZALO_TIN).filter(function (m) { return dang.indexOf(m) >= 0; }).join(', ');
+      if (e.target.closest('[data-cdltxong]')) nhap.tin_nhan = VGB_CD.chuanTinNhan(dang).join(', ');
       ov.remove();
       xong();
     }

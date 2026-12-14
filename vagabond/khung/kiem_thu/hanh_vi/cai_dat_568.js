@@ -696,38 +696,38 @@ ca('v604 Desk: hộp nhóm có phần Tin nhận theo bộ phận, Chọn cả m
   la('câu dẫn đúng lời anh Việt', dau.description, 'Tích tin nào thì nhóm nhận tin đó. Không tích tin nào thì nhóm nhận theo Loại tin và Chủ đề như cũ.');
   dung('phần Tin nhận đứng trước phần loại tin', fs.indexOf(dau) < fs.map(function (x) { return x.fieldname || ''; }).indexOf('loai_tin__thong_bao'));
   V.ZALO_BO_PHAN.forEach(function (bp) { dung('có mục ' + bp, fs.some(function (x) { return x.fieldtype === 'Section Break' && x.label === bp; })); });
-  Object.keys(V.ZALO_TIN).forEach(function (ma) {
+  Object.keys(V.ZALO_TIN_GOP).forEach(function (ma) {
     var x = fs.filter(function (y) { return y.fieldname === 'tin_nhan__' + ma; })[0];
     dung('có ô ' + ma, x && x.fieldtype === 'Check');
-    la('nhãn là tên tiếng Việt ' + ma, x.label, V.ZALO_TIN[ma][1]);
-    la('có dòng giải thích ' + ma, x.description, V.ZALO_TIN[ma][2]);
+    la('nhãn là tên tiếng Việt ' + ma, x.label, V.ZALO_TIN_GOP[ma][1]);
+    la('có dòng giải thích ' + ma, x.description, V.ZALO_TIN_GOP[ma][2]);
   });
   var nut = fs.filter(function (x) { return x.fieldtype === 'Button'; });
   la('mỗi bộ phận một nút Chọn cả mục', nut.map(function (x) { return x.label; }), V.ZALO_BO_PHAN.map(function () { return 'Chọn cả mục'; }));
   /* v606: thêm mục Ban giám đốc đứng đầu, nên tìm nút theo tên bộ phận chứ không theo vị trí. */
   var iBh = V.ZALO_BO_PHAN.indexOf('Bán hàng, cửa hàng');
   nut[iBh].click();
-  var bh = Object.keys(V.ZALO_TIN).filter(function (m) { return V.ZALO_TIN[m][0] === 'Bán hàng, cửa hàng'; });
+  var bh = Object.keys(V.ZALO_TIN_GOP).filter(function (m) { return V.ZALO_TIN_GOP[m][0] === 'Bán hàng, cửa hàng'; });
   la('Chọn cả mục tích hết mục bán hàng', bh.filter(function (m) { return gt['tin_nhan__' + m]; }).length, bh.length);
   nut[iBh].click();
   la('bấm lần nữa thì bỏ hết', bh.filter(function (m) { return gt['tin_nhan__' + m]; }).length, 0);
   nut[iBh].click();
-  var v = Object.assign({}, gt, { nhom_zalo: 'Nhóm Zalo mã TOAN', ten_nhom: 'Sales', bat: 1, tin_nhan__ht_phat_hanh: 1 });
+  var v = Object.assign({}, gt, { nhom_zalo: 'Nhóm Zalo mã TOAN', ten_nhom: 'Sales', bat: 1, tin_nhan__b6_ht: 1 });
   d.o.primary_action(v);
   var r = z.frm.con[0];
-  la('lưu mã theo thứ tự danh mục', r.tin_nhan, bh.concat(['ht_phat_hanh']).join(', '));
+  la('lưu mã theo thứ tự danh mục', r.tin_nhan, bh.concat(['b6_ht']).join(', '));
   la('loại tin, chủ đề để trống', [r.loai_tin, r.chu_de], ['', '']);
   var chu = chuEl(z.the);
   dung('thẻ nhóm nói số tin', chu.indexOf((bh.length + 1) + ' tin: ') >= 0);
-  la('không lộ mã tin trên thẻ', Object.keys(V.ZALO_TIN).filter(function (m) { return chu.indexOf(m) >= 0; }), []);
+  la('không lộ mã tin trên thẻ', Object.keys(V.ZALO_TIN_GOP).filter(function (m) { return chu.indexOf(m) >= 0; }), []);
   // Sửa lại nhóm vừa lưu: ô tích sẵn đúng như đang lưu.
   var d2 = V._desk.suaNhomZalo(z.frm, z.frm.doc.zalo_nhom.length - 1);
   la('ô tin tích sẵn đúng như đang lưu', d2.o.fields.filter(function (x) { return /^tin_nhan__/.test(x.fieldname || '') && x.default; }).map(function (x) { return x.fieldname.slice(10); }),
-    bh.concat(['ht_phat_hanh']));
-  var html = V._desk.zaloChonTinHtml(['hd_trung']);
+    bh.concat(['b6_ht']));
+  var html = V._desk.zaloChonTinHtml(['c1_kt']);
   dung('hộp chọn trên lưới có câu dẫn', html.indexOf('Tích tin nào thì nhóm nhận tin đó.') >= 0);
   // v648: cộng một ô "Chỉ hiện tin đã tích" ở đầu hộp.
-  la('hộp chọn trên lưới đủ ô tích', (html.match(/type="checkbox" value=/g) || []).length, Object.keys(V.ZALO_TIN).length);
+  la('hộp chọn trên lưới đủ ô tích', (html.match(/type="checkbox" value=/g) || []).length, Object.keys(V.ZALO_TIN_GOP).length);
   la('hộp chọn trên lưới tích sẵn tin đang lưu', (html.match(/ checked/g) || []).length, 1);
 });
 
@@ -746,64 +746,63 @@ ca('v648 Desk: hộp nhóm có ô Tìm tin, gõ không dấu lọc đúng tin, �
   dung('có ô Tìm tin kiểu chữ', oTim && oTim.fieldtype === 'Data');
   dung('ô Tìm tin đứng đầu phần Tin nhận, trước mục bộ phận đầu tiên', fs.indexOf(oTim) < fs.map(function (x) { return x.fieldname || ''; }).indexOf('tin_bp_0'));
   dung('có ô Chỉ hiện tin đã tích', fs.some(function (x) { return x.fieldname === 'chi_tin_da_tich' && x.label === 'Chỉ hiện tin đã tích'; }));
-  function hien() { return Object.keys(V.ZALO_TIN).filter(function (m) { return !d.fields_dict['tin_nhan__' + m].$wrapper.is(':hidden'); }); }
-  la('chưa gõ thì hiện đủ', hien().length, Object.keys(V.ZALO_TIN).length);
+  function hien() { return Object.keys(V.ZALO_TIN_GOP).filter(function (m) { return !d.fields_dict['tin_nhan__' + m].$wrapper.is(':hidden'); }); }
+  la('chưa gõ thì hiện đủ', hien().length, Object.keys(V.ZALO_TIN_GOP).length);
   gt.tim_tin = 'lech tien';
   d.fields_dict.tim_tin.$input.ban('input');
-  var mong = Object.keys(V.ZALO_TIN).filter(function (m) {
-    var c = V.chuTimTin({ ma: m, ten: V.ZALO_TIN[m][1], giai_thich: V.ZALO_TIN[m][2] }, V.ZALO_TIN[m][0]);
+  var mong = Object.keys(V.ZALO_TIN_GOP).filter(function (m) {
+    var c = V.chuTimTin({ ma: m, ten: V.ZALO_TIN_GOP[m][1], giai_thich: V.ZALO_TIN_GOP[m][2] }, V.ZALO_TIN_GOP[m][0]);
     return c.indexOf('lech') >= 0 && c.indexOf('tien') >= 0;
   });
-  dung('gõ "lech tien" tìm ra tin bill lệch', mong.indexOf('kt_ds_bill_lech') >= 0);
+  dung('gõ "lech tien" tìm ra tin tiền đối tác lệch', mong.indexOf('c3_kt') >= 0);
   la('chỉ hiện đúng các tin có đủ hai chữ, gõ không dấu', hien(), mong);
-  var bpCo = V.ZALO_BO_PHAN.filter(function (bp) { return mong.some(function (m) { return V.ZALO_TIN[m][0] === bp; }); });
+  var bpCo = V.ZALO_BO_PHAN.filter(function (bp) { return mong.some(function (m) { return V.ZALO_TIN_GOP[m][0] === bp; }); });
   la('mục không còn tin nào thì ẩn cả mục', d.muc.filter(function (mu) { return V.ZALO_BO_PHAN.indexOf(mu.ten) >= 0 && !mu.an; }).map(function (mu) { return mu.ten; }), bpCo);
   // Tích sẵn một tin sẽ bị ẩn, rồi Chọn cả mục kế toán khi đang tìm.
-  gt.tin_nhan__ht_phat_hanh = 1;
+  gt.tin_nhan__b6_ht = 1;
   var iKt = V.ZALO_BO_PHAN.indexOf('Hoá đơn, kế toán');
   fs.filter(function (x) { return x.fieldname === 'tin_ca_' + iKt; })[0].click();
-  var ktHien = mong.filter(function (m) { return V.ZALO_TIN[m][0] === 'Hoá đơn, kế toán'; });
-  var ktAn = Object.keys(V.ZALO_TIN).filter(function (m) { return V.ZALO_TIN[m][0] === 'Hoá đơn, kế toán' && ktHien.indexOf(m) < 0; });
+  var ktHien = mong.filter(function (m) { return V.ZALO_TIN_GOP[m][0] === 'Hoá đơn, kế toán'; });
+  var ktAn = Object.keys(V.ZALO_TIN_GOP).filter(function (m) { return V.ZALO_TIN_GOP[m][0] === 'Hoá đơn, kế toán' && ktHien.indexOf(m) < 0; });
   la('Chọn cả mục tích đúng các tin kế toán đang hiện', ktHien.filter(function (m) { return gt['tin_nhan__' + m]; }), ktHien);
   la('tin kế toán đang ẩn không bị tích theo', ktAn.filter(function (m) { return gt['tin_nhan__' + m]; }), []);
   gt.tim_tin = '';
   gt.chi_tin_da_tich = 1;
   d.fields_dict.chi_tin_da_tich.$input.ban('change');
-  la('Chỉ hiện tin đã tích', hien(), Object.keys(V.ZALO_TIN).filter(function (m) { return gt['tin_nhan__' + m]; }));
+  la('Chỉ hiện tin đã tích', hien(), Object.keys(V.ZALO_TIN_GOP).filter(function (m) { return gt['tin_nhan__' + m]; }));
   d.o.primary_action(Object.assign({}, gt, { nhom_zalo: 'Nhóm Zalo mã TOAN', ten_nhom: 'Kế toán', bat: 1 }));
   la('lưu cả tin đã tích lúc đang ẩn, theo thứ tự danh mục', z.frm.con[0].tin_nhan,
-    Object.keys(V.ZALO_TIN).filter(function (m) { return ktHien.indexOf(m) >= 0 || m === 'ht_phat_hanh'; }).join(', '));
+    Object.keys(V.ZALO_TIN_GOP).filter(function (m) { return ktHien.indexOf(m) >= 0 || m === 'b6_ht'; }).join(', '));
 });
 
 // v648: hộp Chọn tin nhận trên lưới (nút trên dòng bảng). Dựng THẬT HTML của hộp vào
 // DOM giả, gõ vào ô tìm, chạy đúng hàm lọc mà sự kiện input gọi.
 ca('v648 Desk lưới: hộp Chọn tin nhận có ô tìm, lọc đúng, ẩn mục rỗng, báo không khớp, Chọn cả mục chỉ dòng đang hiện', function () {
   var goc = new dg.ElementGia('div');
-  goc.innerHTML = V._desk.zaloChonTinHtml(['ht_phat_hanh']);
+  goc.innerHTML = V._desk.zaloChonTinHtml(['b6_ht']);
   la('có một ô tìm', goc.querySelectorAll('.vgbz-tim-o').length, 1);
   la('có ô Chỉ hiện tin đã tích', goc.querySelectorAll('.vgbz-chi').length, 1);
   var o = goc.querySelectorAll('.vgbz-tim-o')[0];
-  o.value = 'Đối soát bill';
+  o.value = 'Đối tác bill';
   var n = V._desk.zaloLocTin(goc);
   var hienMa = goc.querySelectorAll('[data-vgbztim]').filter(function (x) { return x.style.display !== 'none'; })
     .map(function (x) { return x.querySelectorAll('input')[0].getAttribute('value'); });
-  var mong = Object.keys(V.ZALO_TIN).filter(function (m) {
-    var c = V.chuTimTin({ ma: m, ten: V.ZALO_TIN[m][1], giai_thich: V.ZALO_TIN[m][2] }, V.ZALO_TIN[m][0]);
-    return c.indexOf('doi') >= 0 && c.indexOf('soat') >= 0 && c.indexOf('bill') >= 0;
+  var mong = Object.keys(V.ZALO_TIN_GOP).filter(function (m) {
+    var c = V.chuTimTin({ ma: m, ten: V.ZALO_TIN_GOP[m][1], giai_thich: V.ZALO_TIN_GOP[m][2] }, V.ZALO_TIN_GOP[m][0]);
+    return c.indexOf('doi') >= 0 && c.indexOf('tac') >= 0 && c.indexOf('bill') >= 0;
   });
-  // Tên tin bill lệch không có chữ "đối soát": phải tìm ra nhờ chữ tìm ẩn theo mã.
-  dung('tìm "đối soát bill" ra tin bill lệch dù tên không có chữ đối soát', mong.indexOf('kt_ds_bill_lech') >= 0);
-  dung('tên tin bill lệch đúng là không có chữ đối soát', V.boDau(V.ZALO_TIN.kt_ds_bill_lech[1] + V.ZALO_TIN.kt_ds_bill_lech[2]).indexOf('doi soat') < 0);
+  // v816: dòng gom ghi tên các tin cũ đã gộp ở phần giải thích, nên tìm theo chữ tin cũ vẫn ra.
+  dung('tìm "đối tác bill" ra việc kế toán buổi sáng (gộp tin bill lệch)', mong.indexOf('v15_kt') >= 0);
   la('hiện đúng các tin khớp, gõ có dấu cũng được', hienMa, mong);
   la('hàm trả số tin đang hiện', n, mong.length);
   var hienMuc = goc.querySelectorAll('[data-vgbzbph]').filter(function (x) { return x.style.display !== 'none'; }).length;
-  la('chỉ hiện các mục còn tin', hienMuc, V.ZALO_BO_PHAN.filter(function (bp) { return mong.some(function (m) { return V.ZALO_TIN[m][0] === bp; }); }).length);
+  la('chỉ hiện các mục còn tin', hienMuc, V.ZALO_BO_PHAN.filter(function (bp) { return mong.some(function (m) { return V.ZALO_TIN_GOP[m][0] === bp; }); }).length);
   var iKt = V.tinTheoBoPhan().map(function (b) { return b.bo_phan; }).indexOf('Hoá đơn, kế toán');
   V._desk.zaloChonCaMuc(goc, iKt);
   var tich = goc.querySelectorAll('[data-vgbztim]').filter(function (x) { var i = x.querySelectorAll('input')[0]; return i.checked !== undefined ? i.checked : i.hasAttribute('checked'); })
     .map(function (x) { return x.querySelectorAll('input')[0].getAttribute('value'); });
   la('Chọn cả mục chỉ tích dòng kế toán đang hiện, giữ tin đã tích sẵn', tich.sort(),
-    mong.filter(function (m) { return V.ZALO_TIN[m][0] === 'Hoá đơn, kế toán'; }).concat(['ht_phat_hanh']).sort());
+    mong.filter(function (m) { return V.ZALO_TIN_GOP[m][0] === 'Hoá đơn, kế toán'; }).concat(['b6_ht']).sort());
   o.value = 'khongcotinnaonhuvay';
   la('không khớp thì không dòng nào hiện', V._desk.zaloLocTin(goc), 0);
   la('hiện câu báo không khớp', goc.querySelectorAll('.vgbz-trong')[0].style.display, '');
@@ -1051,7 +1050,8 @@ ca('Codex 3d0b446: Desk đang giữ bản chung CŨ (thiếu tongHop) thì vgb_n
   var src = fs.readFileSync(path.join(GOC, 'vagabond', 'vagabond', 'doctype', 'vagabond_settings', 'vagabond_settings.js'), 'utf8');
   // v604: bản cũ còn trong bộ nhớ là bản v596 (có tongHop) nhưng thiếu Tin nhận (tinTheoBoPhan).
   // v648: bản v604 (có tinTheoBoPhan) cũng là bản cũ vì thiếu ô tìm tin (locTin).
-  var cu = { tinhTrang: function () { return []; }, tongHop: function () { return {}; }, tinTheoBoPhan: function () { return []; } };
+  // v816: bản v648 (có locTin) cũng là bản cũ vì thiếu danh mục gom (maGom).
+  var cu = { tinhTrang: function () { return []; }, tongHop: function () { return {}; }, tinTheoBoPhan: function () { return []; }, locTin: function () { return []; } };
   var gan = [];
   var g = {
     frappe: { ui: { form: { on: function () {} } } },
@@ -1072,7 +1072,7 @@ ca('Codex 3d0b446: Desk đang giữ bản chung CŨ (thiếu tongHop) thì vgb_n
   la('đang nạp dở thì gọi lần hai không gắn thêm thẻ script', gan.length, 1);
   dung('gọi lần hai nhận cùng lời hứa', hua2 === hua);
   // Tệp mới nạp xong (có tongHop): gọi tiếp trả ngay bản mới, không gắn thêm script.
-  g.VGB_CD = { tinhTrang: function () { return []; }, tongHop: function () { return {}; }, tinTheoBoPhan: function () { return []; }, locTin: function () { return []; } };
+  g.VGB_CD = { tinhTrang: function () { return []; }, tongHop: function () { return {}; }, tinTheoBoPhan: function () { return []; }, locTin: function () { return []; }, maGom: function () { return null; } };
   gan[0].onload();
   g.vgb_nap_cd_chung();
   la('đã có bản mới thì không nạp nữa', gan.length, 1);

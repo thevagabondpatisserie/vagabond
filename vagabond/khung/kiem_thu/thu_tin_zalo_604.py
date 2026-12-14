@@ -297,8 +297,9 @@ def _js_trung():
 	la("cùng thứ tự mã", j["thu_tu"], list(kz.TIN))
 	la("cùng bộ phận, tên, giải thích", j["tin"], {m: list(v[:3]) for m, v in kz.TIN.items()})
 	la("cùng danh mục bộ phận", j["bp"], list(kz.BO_PHAN))
+	# v816: hộp chọn liệt kê danh mục gom (kenh_zalo.TIN_GOP), không còn 138 mã nguồn.
 	la("hộp chọn gom theo bộ phận", [(x["bo_phan"], [t["ma"] for t in x["tin"]]) for x in j["nhom"]],
-		[(b, [m for m, v in kz.TIN.items() if v[0] == b]) for b in kz.BO_PHAN])
+		[(b, [m for m, v in kz.TIN_GOP.items() if v[0] == b]) for b in kz.BO_PHAN if any(v[0] == b for v in kz.TIN_GOP.values())])
 
 
 def _nhom(**k):

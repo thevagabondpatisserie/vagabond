@@ -15,7 +15,8 @@
 // trong bộ nhớ (chưa tải lại sau deploy) vẫn nạp được bản mới.
 // v604: thêm Tin nhận; điều kiện nạp lại đổi sang hàm mới nhất (tinTheoBoPhan).
 // v648: ô tìm tin; hàm mới nhất là locTin.
-if (typeof VGB_CD === 'undefined' || !VGB_CD || !VGB_CD.locTin) {
+// v816: Tin nhận tích theo danh mục gom; hàm mới nhất là maGom.
+if (typeof VGB_CD === 'undefined' || !VGB_CD || !VGB_CD.maGom) {
 // v562 Codex #417, #423: Loại tin và Chủ đề chỉ chọn từ danh mục (hai ô này
 // read_only, không gõ tay được); máy chủ vẫn kiểm lại lúc lưu.
 var VGB_ZALO_DANH_MUC = {
@@ -55,6 +56,66 @@ var VGB_ZALO_NHAN = {
 // giải thích]); ca thu_tin_zalo_604 so từng chữ với bản Python, sửa một bên phải
 // sửa bên kia. Mã chỉ là giá trị lưu, người dùng chỉ thấy tên và giải thích.
 var VGB_ZALO_BO_PHAN = ['Ban giám đốc', 'Hoá đơn, kế toán', 'Bán hàng, cửa hàng', 'Bếp', 'Thu mua', 'Kho', 'Nhân sự', 'Marketing', 'Hệ thống'];
+// v816 (anh Việt 13/12/2026: "138 loại tin nhiều quá lại còn trùng nhau"): ô Tin nhận
+// tích theo danh mục GOM, 34 loại tách theo bộ phận. Bản sao của kenh_zalo.TIN_GOP (mã gom ->
+// [bộ phận, tên, giải thích, nhóm hiển thị, [mã nguồn]]); ca thu_gom_tin_zalo_816 so từng chữ.
+var VGB_ZALO_TIN_GOP = {
+	v1_bgd: ['Ban giám đốc', 'Phiếu chi chờ giám đốc duyệt', 'Gồm: Phiếu chi chờ giám đốc duyệt.', 'Việc cần làm', ['bgd_app_cho_duyet']],
+	v13_bgd: ['Ban giám đốc', 'Kiểm kê chờ duyệt quá lâu, lên giám đốc', 'Gồm: Phiếu kiểm kê chờ duyệt quá lâu (bậc 2).', 'Việc cần làm', ['bgd_kiem_ke_qua_han']],
+	v17_bgd: ['Ban giám đốc', 'Việc giám đốc chờ duyệt', 'Gồm: Lô chi chờ duyệt lệnh trên MB; Kiểm quỹ lệch quá 2 triệu, chờ giám đốc duyệt; Tệp đối soát tải tay chờ giám đốc duyệt.', 'Việc cần làm', ['bgd_lo_chi', 'bgd_kiem_quy_lech', 'bgd_ds_tai_tay']],
+	c2_bgd: ['Ban giám đốc', 'Tiền mặt lệch', 'Gồm: Két lệch tiền mặt khi chốt ca.', 'Cảnh báo khẩn', ['bgd_ket_lech']],
+	b1_bgd: ['Ban giám đốc', 'Bản tin tối cho giám đốc (23:30)', 'Gồm: Báo cáo cuối ngày (23:30); Tiền cuối ngày (23:35).', 'Bản tin', ['bgd_bao_cao_ngay', 'bgd_tien_cuoi_ngay']],
+	b5_bgd: ['Ban giám đốc', 'Bản tin tiền tuần, lãi lỗ tháng', 'Gồm: Bản tin tiền tuần (thứ Hai 08:00); Lãi lỗ tháng (ngày 05, 08:00).', 'Bản tin', ['bgd_tien_tuan', 'bgd_lai_lo_thang']],
+	v1_kt: ['Hoá đơn, kế toán', 'Phiếu chi, đề nghị chi tới lượt bạn', 'Gồm: Đề nghị chi chờ duyệt hoặc bị trả lại; Phiếu chi giám đốc đã duyệt, chờ chuyển tiền; Phiếu chi bị trả lại; Phiếu chi đã chuyển tiền và ghi sổ; Đề nghị chi đã chi xong.', 'Việc cần làm', ['kt_de_nghi_chi', 'kt_app_da_duyet', 'kt_app_tra_lai', 'kt_app_da_chi', 'kt_de_nghi_chi_da_chi']],
+	v2_kt: ['Hoá đơn, kế toán', 'Hoàn tiền cho khách', 'Gồm: Yêu cầu hoàn tiền chờ chi.', 'Việc cần làm', ['kt_hoan_tien']],
+	v3_kt: ['Hoá đơn, kế toán', 'Đề xuất món, công thức tới lượt bạn', 'Gồm: Phiếu đề xuất công thức chờ lên mã; Đề xuất món mới chờ tạo mã.', 'Việc cần làm', ['kt_cong_thuc_cho', 'kt_mon_moi_cho']],
+	v15_kt: ['Hoá đơn, kế toán', 'Việc kế toán buổi sáng (09:00)', 'Gồm: Hoá đơn đầu vào m-invoice tắc nhịp hoặc trùng; Điểm khách hết hạn: máy tự dừng vì chạm trần; Tiền vào tài khoản công ty chưa gắn chứng từ (08:00); Tiền ra khỏi tài khoản công ty chưa có chứng từ (08:00); Tiền mặt đã nộp ngân hàng chưa thấy về (08:10); Chưa thấy tiền đối tác chuyển về (08:30); Giao dịch đối tác đã thu mà ERP chưa có đơn (08:30); Bill thẻ, sàn không khớp báo cáo đối tác (08:30).', 'Việc cần làm', ['hd_dau_vao', 'kt_diem_het_han', 'kt_tien_chua_gan', 'kt_tien_ra_chua_gan', 'kt_nop_nh_chua_khop', 'kt_ds_chua_thay_tien', 'kt_ds_don_thieu_erp', 'kt_ds_bill_lech']],
+	v16_kt: ['Hoá đơn, kế toán', 'Việc kế toán trong ngày', 'Gồm: Khoản trả trước chờ duyệt; Phiếu trả trước chờ kiểm; Hợp đồng vừa điều chỉnh; Khách trả thẻ OnePay cho phiếu đề nghị thanh toán; Thư đối soát chưa về (12:30, nhắc 18:30).', 'Việc cần làm', ['kt_tra_truoc_erp', 'kt_tra_truoc_kiem', 'kt_hop_dong_dc', 'kt_the_onepay', 'kt_ds_thieu_thu']],
+	c1_kt: ['Hoá đơn, kế toán', 'Cuối ngày chưa chốt sổ, hoá đơn', 'Gồm: Kẹt ghi sổ, kẹt hoá đơn cuối ngày; Đơn chưa ghi sổ còn sót lúc 23:55; Đã ghi sổ mà chưa xuất hoá đơn điện tử; Hoá đơn ngày cũ bị giữ lại, không phát hành; Đơn có hoá đơn trùng (doanh thu tính đôi).', 'Cảnh báo khẩn', ['hd_ket_ghi_so', 'hd_don_chua_ghi_so', 'hd_hddt_sot', 'hd_giu_ngay_cu', 'hd_trung']],
+	c3_kt: ['Hoá đơn, kế toán', 'Tiền đối tác lệch, thư giả danh', 'Gồm: Thư đối soát giả danh đối tác bị chặn; Tiền về khác số đối tác báo chuyển; Đối tác thu phí cao hơn biểu phí hợp đồng.', 'Cảnh báo khẩn', ['kt_ds_thu_gia_danh', 'kt_ds_lech_tien', 'kt_ds_phi_cao']],
+	b2_kt: ['Hoá đơn, kế toán', 'Nhật ký kho cuối ngày, kèm giá vốn và chênh lệch (22:00)', 'Gồm: Xuất huỷ đã ghi sổ, kèm giá vốn; Kiểm kê đã ghi sổ, kèm giá trị chênh lệch.', 'Bản tin', ['kt_xuat_huy_gia_von', 'kt_kiem_ke_lech']],
+	b5_kt: ['Hoá đơn, kế toán', 'Dữ liệu tính hao hụt (Thứ Hai)', 'Gồm: Dữ liệu để tính hao hụt (thứ Hai 08:00).', 'Bản tin', ['kt_du_lieu_hao_hut']],
+	v2_bh: ['Bán hàng, cửa hàng', 'Đã hoàn tiền cho khách', 'Gồm: Đã hoàn tiền cho khách.', 'Việc cần làm', ['bh_hoan_tien_xong']],
+	v3_bh: ['Bán hàng, cửa hàng', 'Đề xuất món của Sales: đã có mã hoặc bị trả lại', 'Gồm: Đề xuất món mới: đã có mã hoặc bị trả lại.', 'Việc cần làm', ['bh_mon_moi']],
+	v4_bh: ['Bán hàng, cửa hàng', 'Đơn thiết kế riêng tới lượt bạn', 'Gồm: Đơn thiết kế riêng mới, chờ cọc; Đơn thiết kế riêng đã nhận cọc; Khách nhờ tư vấn bánh thiết kế riêng.', 'Việc cần làm', ['bh_tkr_moi', 'bh_tkr_da_coc', 'bh_tkr_tu_van']],
+	v5_bh: ['Bán hàng, cửa hàng', 'Đơn sỉ web tới lượt bạn', 'Gồm: Quán đăng ký đặt bánh sỉ; Đơn sỉ web mới; Đơn sỉ web đã nhận tiền.', 'Việc cần làm', ['bh_si_dang_ky', 'bh_si_don_moi', 'bh_si_da_tt']],
+	v6_bh: ['Bán hàng, cửa hàng', 'Đặt bàn, tiệc chờ xác nhận', 'Gồm: Đặt bàn mới; Đặt bàn đã xác nhận; Đặt bàn đã huỷ; Đặt bàn còn 3 giờ mà chưa xác nhận; Đăng ký tiệc mới.', 'Việc cần làm', ['bh_dat_ban', 'bh_dat_ban_xac_nhan', 'bh_dat_ban_huy', 'bh_dat_ban_sap_toi', 'bh_tiec']],
+	v7_bh: ['Bán hàng, cửa hàng', 'Đơn giao cần xử lý tại quầy', 'Gồm: Tài xế Ahamove huỷ hoặc giao thất bại; Đơn giao của quầy đã trả tiền, chờ xác nhận; Tài xế GreenSM huỷ đơn giao của quầy.', 'Việc cần làm', ['bh_ahamove_huy', 'bh_weborder_moi', 'bh_weborder_tx_huy']],
+	v8_bh: ['Bán hàng, cửa hàng', 'Khách tại bàn cần quầy', 'Gồm: Khách gọi món tại bàn qua QR; Bàn đã chuyển khoản, bill tự chốt; Khách cần trợ giúp tại bàn.', 'Việc cần làm', ['bh_goi_mon_tai_ban', 'bh_ban_da_chuyen_khoan', 'bh_khach_can_tro_giup']],
+	v9_bh: ['Bán hàng, cửa hàng', 'Bánh khách đặt ngày mai còn thiếu', 'Gồm: Bánh khách đặt ngày mai còn thiếu.', 'Việc cần làm', ['bh_banh_thieu_ngay_mai']],
+	v16_bh: ['Bán hàng, cửa hàng', 'Đơn web treo chưa vào Pancake', 'Gồm: Đơn web treo quá 30 phút chưa vào Pancake.', 'Việc cần làm', ['bh_don_web_treo']],
+	c4_bh: ['Bán hàng, cửa hàng', 'Sales cần kiểm đơn ngay', 'Gồm: Lỗi kiểm tồn khi khách đặt web; Thông tin xuất hoá đơn sai, đơn chưa ghi sổ; Đơn web lệch tổng tiền trên Pancake; Không lấy được phí giao Ahamove.', 'Cảnh báo khẩn', ['bh_ton_web_loi', 'bh_thong_tin_hd_sai', 'bh_pancake_lech_tong', 'bh_ahamove_phi']],
+	b3_bh: ['Bán hàng, cửa hàng', 'Bánh có sẵn hôm nay', 'Gồm: Bánh có sẵn hôm nay, kèm ảnh bánh.', 'Bản tin', ['bh_banh_co_san']],
+	b4_bh: ['Bán hàng, cửa hàng', 'Đơn web từng đơn', 'Gồm: Đơn web khách đã thanh toán online; Đơn web mới đã vào Pancake.', 'Bản tin', ['bh_don_web_da_tra', 'bh_don_web_moi']],
+	v3_bep: ['Bếp', 'Đề xuất món, công thức của Bếp: đã có mã hoặc bị trả lại', 'Gồm: Kế toán trả lại phiếu đề xuất công thức; Đề xuất món mới: đã có mã hoặc bị trả lại.', 'Việc cần làm', ['bep_cong_thuc_tra_lai', 'bep_mon_moi']],
+	v4_bep: ['Bếp', 'Đơn thiết kế riêng đã cọc, lên lịch bếp', 'Gồm: Đơn thiết kế riêng đã cọc, lên lịch bếp.', 'Việc cần làm', ['bep_tkr_da_coc']],
+	v5_bep: ['Bếp', 'Đơn sỉ web cần làm', 'Gồm: Đơn sỉ web cần làm.', 'Việc cần làm', ['bep_si_don']],
+	v9_bep: ['Bếp', 'Yêu cầu sản xuất cho bếp', 'Gồm: Yêu cầu sản xuất mới; Yêu cầu sản xuất bị huỷ; Tổng yêu cầu sản xuất cho ngày mai (20:30); Thiếu nguyên liệu cho yêu cầu ngày mai (20:45).', 'Việc cần làm', ['bep_ycsx_moi', 'bep_ycsx_huy', 'bep_ycsx_ngay_mai', 'bep_thieu_nvl_ngay_mai']],
+	v10_bep: ['Bếp', 'Kế hoạch và ghi sản lượng của bếp', 'Gồm: Kế hoạch sản xuất hôm nay (05:00); Lệnh sản xuất quá ngày chưa ghi hoàn tất (08:00); Kế hoạch sản xuất quá giờ chưa chốt; Lệnh hôm nay chưa ghi nhận sản lượng.', 'Việc cần làm', ['bep_ke_hoach_sx', 'bep_lenh_chua_xong', 'bep_chua_chot_ke_hoach', 'bep_chua_ghi_nhan']],
+	v11_bep: ['Bếp', 'Kiểm kê sáng của bếp', 'Gồm: Kiểm kê sáng: 10 món cần đếm (07:30).', 'Việc cần làm', ['bep_kiem_ke_sang']],
+	c5_bep: ['Bếp', 'Hàng nhận thiếu, kho xuất thiếu', 'Gồm: Hàng chuyển đi bị nhận thiếu, đã trả lại kho bếp.', 'Cảnh báo khẩn', ['bep_hang_tra_thieu']],
+	b2_bep: ['Bếp', 'Nhật ký bếp cuối ngày: lệnh đã xuất nguyên liệu (22:00)', 'Gồm: Lệnh sản xuất đã xuất nguyên liệu.', 'Bản tin', ['bep_lenh_sx_xuat_nvl']],
+	b3_bep: ['Bếp', 'Sản lượng cuối ngày từng bếp (21:00)', 'Gồm: Sản lượng cuối ngày từng bếp, kèm ảnh bảng (21:00).', 'Bản tin', ['bep_san_luong_ngay']],
+	b5_bep: ['Bếp', 'Dữ liệu sản xuất cần ghi đủ (Thứ Hai)', 'Gồm: Dữ liệu sản xuất cần ghi đủ (thứ Hai 08:00).', 'Bản tin', ['bep_du_lieu_hao_hut']],
+	v14_tm: ['Thu mua', 'Việc thu mua', 'Gồm: Yêu cầu mua hàng mới; Đơn mua trễ hẹn chưa về đủ (08:00); Hàng về quá 3 ngày chưa có hoá đơn (08:25); Yêu cầu mua chờ gom thành đơn mua; Dự chi công nợ đợt 10 và 20 đã soạn.', 'Việc cần làm', ['tm_yeu_cau_mua', 'tm_don_mua_tre_hen', 'tm_hang_ve_chua_hoa_don', 'tm_gom_mua', 'tm_du_chi']],
+	b2_tm: ['Thu mua', 'Nhật ký thu mua cuối ngày: đơn mua vừa đặt (22:00)', 'Gồm: Đơn mua hàng vừa đặt.', 'Bản tin', ['tm_don_mua_moi']],
+	v11_kho: ['Kho', 'Việc kho đầu ngày (06:00)', 'Gồm: Yêu cầu điều chuyển treo quá 2 ngày (08:00); Phiếu chuyển nguyên liệu máy soạn cho kế hoạch; Phiếu chuyển nguyên liệu quá giờ chưa soạn; Yêu cầu mua máy soạn cho hàng sắp hết; Lô sắp hết hạn trong 3 ngày (07:00); Tồn kho dưới mức tối thiểu (07:00); Tồn âm trên máy (08:00).', 'Việc cần làm', ['kho_ycdc_treo', 'kho_chuyen_nvl_may_soan', 'kho_chuyen_nvl_chua_soan', 'kho_ycmh_may_soan', 'kho_lo_sap_het_han', 'kho_ton_duoi_muc', 'kho_ton_am']],
+	v12_kho: ['Kho', 'Phiếu kho chờ đếm, ghi sổ, xác nhận', 'Gồm: Phiếu nhập chờ kho đếm và ghi sổ; Hàng chuyển tới quá 2 giờ chưa xác nhận; Yêu cầu điều chuyển mới; Phiếu xuất huỷ chờ ghi sổ.', 'Việc cần làm', ['kho_nhap_cho_kiem', 'kho_chuyen_chua_nhan', 'kho_ycdc_moi', 'kho_huy_cho_ghi_so']],
+	v13_kho: ['Kho', 'Kiểm kê chờ duyệt', 'Gồm: Phiếu kiểm kê chờ duyệt; Phiếu kiểm kê chờ duyệt quá hạn.', 'Việc cần làm', ['kho_kiem_ke_cho_duyet', 'kho_kiem_ke_qua_han']],
+	c5_kho: ['Kho', 'Hàng nhận thiếu, kho xuất thiếu', 'Gồm: Nhận hàng không được vì kho xuất chưa đủ hàng.', 'Cảnh báo khẩn', ['kho_nhan_thieu_ton']],
+	b2_kho: ['Kho', 'Nhật ký kho cuối ngày (22:00)', 'Gồm: Đã nhập hàng vào kho; Đã chuyển hàng giữa kho; Kho nhận đã xác nhận hàng điều chuyển; Đã xuất huỷ; Đã xuất dùng nội bộ; Đã xuất giao khách sỉ; Kiểm kê đã ghi sổ.', 'Bản tin', ['kho_da_nhap', 'kho_da_chuyen', 'kho_da_nhan_chuyen', 'kho_da_huy', 'kho_xuat_noi_bo', 'kho_giao_si', 'kho_kiem_ke_da_ghi_so']],
+	b3_kho: ['Kho', 'Tồn bánh cuối ngày từng chi nhánh (23:00)', 'Gồm: Tồn bánh cuối ngày từng chi nhánh, kèm ảnh bảng (23:00).', 'Bản tin', ['kho_ton_quay_cuoi_ngay']],
+	b5_kho: ['Kho', 'Hàng nằm im 30 ngày (Thứ Hai)', 'Gồm: Hàng nằm im 30 ngày (Thứ Hai 08:05).', 'Bản tin', ['kho_hang_nam_im']],
+	v18_ns: ['Nhân sự', 'Ứng viên chờ gọi', 'Gồm: Hồ sơ ứng tuyển mới; Hồ sơ quá 24 giờ chưa ai gọi.', 'Việc cần làm', ['ns_ung_vien_moi', 'ns_ung_vien_qua_han']],
+	v19_ns: ['Nhân sự', 'Chấm công, việc của ca', 'Gồm: Nhắc quên chấm công; Nhắc việc của ca sắp hết hạn; Việc của ca không làm được; Điểm hoàn thành việc dưới mức.', 'Việc cần làm', ['ns_quen_cham', 'ns_viec_nhac', 'ns_viec_khong', 'ns_viec_danh_gia']],
+	v20_ns: ['Nhân sự', 'Kỳ công và lương', 'Gồm: Kỳ công chưa tự khoá được; Gửi tệp tính lương cho Phòng Nhân sự; Phiếu biến động nhân sự chờ duyệt.', 'Việc cần làm', ['ns_khoa_ky', 'ns_gui_luong', 'ns_bien_dong']],
+	v3_mkt: ['Marketing', 'Đề xuất món của Marketing: đã có mã hoặc bị trả lại', 'Gồm: Đề xuất món mới: đã có mã hoặc bị trả lại.', 'Việc cần làm', ['mkt_mon_moi']],
+	v21_mkt: ['Marketing', 'Marketing tới lượt bạn', 'Gồm: Bánh mới chờ ảnh trên web; Bài đăng chờ Marketing duyệt; Đến giờ đăng tay bài đăng; Giám đốc duyệt hoặc trả lại bài đăng.', 'Việc cần làm', ['mkt_banh_cho_anh', 'mkt_bai_cho_duyet', 'mkt_bai_dang_den_gio', 'mkt_bai_gd_duyet']],
+	c6_mkt: ['Marketing', 'Kênh gửi cho khách, quảng cáo đang dừng', 'Gồm: Tin Zalo cho khách đang dừng vì lệch mẫu; Đọc chi phí quảng cáo Meta bị dừng.', 'Cảnh báo khẩn', ['mkt_zalo_mau_loi', 'mkt_meta_loi']],
+	b5_mkt: ['Marketing', 'Báo cáo ưu đãi Zalo, gợi ý quảng cáo Meta (Thứ Hai)', 'Gồm: Báo cáo ưu đãi Zalo (Thứ Hai 09:07); Gợi ý quảng cáo Meta (Thứ Hai 08:17).', 'Bản tin', ['mkt_bao_cao_uu_dai', 'mkt_meta_goi_y']],
+	b6_ht: ['Hệ thống', 'Bản tin phát hành app', 'Gồm: Bản tin cập nhật app sau mỗi deploy.', 'Bản tin', ['ht_phat_hanh']],
+	k1_ht: ['Hệ thống', 'Lỗi kỹ thuật', 'Gồm: Email của tiệm không gửi được; Không đọc được hộp thư đối soát doisoat@; Tệp đối soát đọc lỗi, cần sửa mẫu đọc.', 'Lỗi kỹ thuật', ['ht_email_loi', 'ht_ds_hop_thu_loi', 'ht_ds_tep_loi']],
+};
 var VGB_ZALO_TIN = {
 	bgd_bao_cao_ngay: ['Ban giám đốc', 'Báo cáo cuối ngày (23:30)', '23:30 mỗi tối: doanh thu, giảm giá, sửa huỷ, điểm cần để ý. Nhóm nhận đừng đặt giờ im lúc 23:30.'],
 	bgd_app_cho_duyet: ['Ban giám đốc', 'Phiếu chi chờ giám đốc duyệt', 'Kế toán đã kiểm phiếu chi trả nhà cung cấp, chờ giám đốc duyệt.'],
@@ -212,6 +273,10 @@ var VGB_ZALO_TIN = {
 // ====================================================================
 var VGB_CD = (function () {
 	var ZALO_DANH_MUC = VGB_ZALO_DANH_MUC, ZALO_NHAN = VGB_ZALO_NHAN, ZALO_TIN = VGB_ZALO_TIN, ZALO_BO_PHAN = VGB_ZALO_BO_PHAN;
+	var ZALO_TIN_GOP = VGB_ZALO_TIN_GOP, ZALO_GOP = {};
+	Object.keys(ZALO_TIN_GOP).forEach(function (g) { ZALO_TIN_GOP[g][4].forEach(function (m) { ZALO_GOP[m] = g; }); });
+	// v816: mã gom của một mã nguồn (kenh_zalo.GOP); mã gom thì trả chính nó.
+	function maGom(ma) { return ZALO_TIN_GOP[ma] ? ma : (ZALO_GOP[ma] || null); }
 	function boDau(s) {
 		return String(s == null ? '' : s).toLowerCase()
 			.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
@@ -377,7 +442,8 @@ var VGB_CD = (function () {
 		return ((doc || {}).zalo_nhom || []).some(function (r) {
 			if (!r || !bat(r.bat) || !co(r.chat_id)) return false;
 			var tn = tach(r.tin_nhan);
-			if (tn.length) return !!maTin && tn.indexOf(maTin) >= 0;
+			// v816: nhóm tích mã gom thì nhận mọi mã nguồn gộp vào đó (cùng luật kenh_zalo.chon_nhom).
+			if (tn.length) return !!maTin && (tn.indexOf(maTin) >= 0 || (!!ZALO_GOP[maTin] && tn.indexOf(ZALO_GOP[maTin]) >= 0));
 			var lt = tach(r.loai_tin), cd = tach(r.chu_de);
 			return (!lt.length || lt.indexOf(loai) >= 0) && (!cd.length || !chuDe || cd.indexOf(chuDe) >= 0);
 		});
@@ -572,12 +638,14 @@ var VGB_CD = (function () {
 	function tenMaZalo(cot, ma) { return ((ZALO_NHAN[cot] || {})[ma] || ['', ma])[1]; }
 	var GHI_CHU_TIN = 'Tích tin nào thì nhóm nhận tin đó. Không tích tin nào thì nhóm nhận theo Loại tin và Chủ đề như cũ.';
 	// v604: tên tin theo mã; mã lạ (đã bỏ khỏi danh mục) hiện câu chung, không lộ mã.
-	function tenTin(ma) { return (ZALO_TIN[ma] || [null, 'Tin không còn trong danh mục'])[1]; }
+	// v816: mã gom trước, mã nguồn cũ (nhóm chưa qua bản vá) vẫn ra tên.
+	function tenTin(ma) { return (ZALO_TIN_GOP[ma] || ZALO_TIN[ma] || [null, 'Tin không còn trong danh mục'])[1]; }
 	// Danh mục tin gom theo bộ phận, đúng thứ tự BO_PHAN rồi thứ tự trong bảng.
 	function tinTheoBoPhan() {
 		return ZALO_BO_PHAN.map(function (bp) {
-			return { bo_phan: bp, tin: Object.keys(ZALO_TIN).filter(function (m) { return ZALO_TIN[m][0] === bp; })
-				.map(function (m) { return { ma: m, ten: ZALO_TIN[m][1], giai_thich: ZALO_TIN[m][2] }; }) };
+			// v816: hộp chọn liệt kê danh mục gom (34 loại tách theo bộ phận), không còn 138 mã nguồn.
+			return { bo_phan: bp, tin: Object.keys(ZALO_TIN_GOP).filter(function (m) { return ZALO_TIN_GOP[m][0] === bp; })
+				.map(function (m) { return { ma: m, ten: ZALO_TIN_GOP[m][1], giai_thich: ZALO_TIN_GOP[m][2], nhom: ZALO_TIN_GOP[m][3] }; }) };
 		}).filter(function (x) { return x.tin.length; });
 	}
 	// v648 (anh Việt 11/11/2026: "ma trận tin báo làm anh nhức đầu mỗi lần tìm
@@ -605,6 +673,13 @@ var VGB_CD = (function () {
 				return (!chiDaTich || dang.indexOf(t.ma) >= 0) && khopTim(chuTimTin(t, bp.bo_phan), tu);
 			}) };
 		}).filter(function (bp) { return bp.tin.length; });
+	}
+	// v816: danh sách mã đang tích -> mã gom theo thứ tự danh mục gom (mã nguồn cũ đổi
+	// sang mã gom của nó, mã lạ bỏ: máy chủ chặn mã lạ). Cùng luật tin_gop.doi_tin_nhan.
+	function chuanTinNhan(ds) {
+		var co = {};
+		(ds || []).forEach(function (m) { var g = maGom(m); if (g) co[g] = 1; });
+		return Object.keys(ZALO_TIN_GOP).filter(function (g) { return co[g]; });
 	}
 	// Tóm tắt Tin nhận cho thẻ nhóm: tối đa 3 tên rồi "và N tin nữa" (điều 17).
 	function tomTatTin(s) {
@@ -663,6 +738,7 @@ var VGB_CD = (function () {
 		NHAN_CHON: NHAN_CHON, KET_NOI: KET_NOI, docJson: docJson, nganHangTheoBin: nganHangTheoBin, timNganHang: timNganHang, moToi: moToi, xepTinhTrang: xepTinhTrang, kiemCapNganHang: kiemCapNganHang,
 		ZALO_NHAN: ZALO_NHAN, ZALO_DANH_MUC: ZALO_DANH_MUC, theNhomZalo: theNhomZalo, tachMa: tachMa,
 		maNhomZalo: maNhomZalo, nhanNhomZalo: nhanNhomZalo,
+		ZALO_TIN_GOP: ZALO_TIN_GOP, maGom: maGom, chuanTinNhan: chuanTinNhan,
 		ZALO_TIN: ZALO_TIN, ZALO_BO_PHAN: ZALO_BO_PHAN, coNhomZalo: coNhomZalo, tenTin: tenTin, tinTheoBoPhan: tinTheoBoPhan,
 		tomTatTin: tomTatTin, GHI_CHU_TIN: GHI_CHU_TIN, locTin: locTin, khopTim: khopTim, chuTimTin: chuTimTin };
 })();

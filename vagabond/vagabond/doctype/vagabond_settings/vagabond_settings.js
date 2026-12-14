@@ -11,15 +11,16 @@
 // Đổi khoá khi bản mới cần hàm mới mà bản cũ không có.
 // v604: bản chung có Tin nhận (tinTheoBoPhan), nên đổi khoá và hàm kiểm theo.
 // v648: bản chung có ô tìm tin (locTin).
-var VGB_CD_KHOA_NAP = '__vgb_cd_nap_648';
+// v816: Tin nhận tích theo danh mục gom (maGom).
+var VGB_CD_KHOA_NAP = '__vgb_cd_nap_816';
 function vgb_nap_cd_chung() {
-	if (window.VGB_CD && window.VGB_CD.locTin) return Promise.resolve(window.VGB_CD);
+	if (window.VGB_CD && window.VGB_CD.maGom) return Promise.resolve(window.VGB_CD);
 	if (window[VGB_CD_KHOA_NAP]) return window[VGB_CD_KHOA_NAP];
 	window[VGB_CD_KHOA_NAP] = new Promise(function (ok, hong) {
 		var s = document.createElement('script');
 		s.src = '/assets/vagabond/js/cai_dat_loi_chung.js?t=' + Date.now();
 		s.onload = function () {
-			if (window.VGB_CD && window.VGB_CD.locTin) return ok(window.VGB_CD);
+			if (window.VGB_CD && window.VGB_CD.maGom) return ok(window.VGB_CD);
 			window[VGB_CD_KHOA_NAP] = null;
 			hong(new Error('Tệp cài đặt dùng chung còn bản cũ. Tải lại trang (Ctrl+Shift+R).'));
 		};
@@ -72,7 +73,9 @@ function zalo_chon_ca_muc(goc, i) {
 }
 function zalo_chon(frm, cdt, cdn, truong) {
 	const row = locals[cdt][cdn];
-	const dang = (row[truong] || '').split(/[,;]/).map(s => s.trim()).filter(Boolean);
+	let dang = (row[truong] || '').split(/[,;]/).map(s => s.trim()).filter(Boolean);
+	// v816: nhóm còn tích mã nguồn cũ thì hiện ngay ở mã gom tương ứng.
+	if (truong === 'tin_nhan') dang = VGB_CD.chuanTinNhan(dang);
 	const nhan = VGB_CD.ZALO_NHAN[truong];
 	const e = frappe.utils.escape_html;
 	const html = (truong === 'tin_nhan' ? zalo_chon_tin_html(dang) : (
@@ -97,7 +100,8 @@ function zalo_chon(frm, cdt, cdn, truong) {
 		fields: [{ fieldname: 'ds', fieldtype: 'HTML', options: html }],
 		primary_action_label: 'Xong',
 		primary_action() {
-			const chon = d.$wrapper.find('.vgbz-dong input:checked').map((i, x) => x.value).get();
+			let chon = d.$wrapper.find('.vgbz-dong input:checked').map((i, x) => x.value).get();
+			if (truong === 'tin_nhan') chon = VGB_CD.chuanTinNhan(chon);
 			frappe.model.set_value(cdt, cdn, truong, chon.join(', '));
 			d.hide();
 		},
@@ -632,7 +636,8 @@ frappe.ui.form.on('Vagabond Kenh Zalo', {
 		d.fields_dict.chi_tin_da_tich.$input.on('change', loc);
 	}
 	function tinDaChon(v) {
-		return Object.keys(VGB_CD.ZALO_TIN).filter(function (ma) { return v['tin_nhan__' + ma]; });
+		// v816: lưu mã gom theo thứ tự danh mục gom.
+		return Object.keys(VGB_CD.ZALO_TIN_GOP).filter(function (ma) { return v['tin_nhan__' + ma]; });
 	}
 
 	// i < 0 là thêm nhóm mới. Ghi vào bảng gốc theo đúng cách lưu cũ: mã nối bằng ", ".
@@ -655,7 +660,7 @@ frappe.ui.form.on('Vagabond Kenh Zalo', {
 						: 'Chưa có nhóm nào nhắn bot. Thêm bot vào nhóm Zalo, @nhắc bot một lần, rồi mở lại hộp này.' },
 				{ fieldname: 'ten_nhom', fieldtype: 'Data', label: 'Tên gọi trong ERP', reqd: 1, default: nhap.ten_nhom, description: 'Để bạn nhận ra nhóm, ví dụ Kế toán, Bếp.' },
 				{ fieldname: 'bat', fieldtype: 'Check', label: 'Nhóm đang nhận tin', default: nhap.bat ? 1 : 0 },
-			].concat(oChonTin(VGB_CD.tachMa(r && r.tin_nhan), function () { return d; }), [
+			].concat(oChonTin(VGB_CD.chuanTinNhan(VGB_CD.tachMa(r && r.tin_nhan)), function () { return d; }), [
 				{ fieldtype: 'Section Break', label: 'Nhóm nhận loại tin nào?', description: 'Không tích ô nào là nhóm nhận tất cả loại tin. Đã tích tin ở phần Tin nhận thì phần này không dùng.' },
 			], oChonMa('loai_tin', VGB_CD.tachMa(r && r.loai_tin)), [
 				{ fieldtype: 'Section Break', label: 'Nhóm nhận chủ đề nào?', description: 'Không tích ô nào là nhóm nhận tất cả chủ đề. Đã tích tin ở phần Tin nhận thì phần này không dùng.' },
