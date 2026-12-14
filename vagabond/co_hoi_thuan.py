@@ -255,9 +255,11 @@ def nguon_chat_doi(ch, ht):
 		return "đơn đã nhận"
 	if (ht.get("loai_chat") or "") == "Khiếu nại":
 		return "khách đang khiếu nại"
+	# So tới giây: lúc sự kiện lưu tới giây, còn ô Datetime của Frappe giữ cả phần triệu giây
+	# (bench #781 bắt: cùng một tin mà bị coi là "tin mới").
 	moi = ngay_gio(ht.get("tin_cuoi_luc"))
 	cu = ngay_gio(ch.get("su_kien_luc"))
-	if moi and cu and moi > cu:
+	if moi and cu and moi.replace(microsecond=0) > cu.replace(microsecond=0):
 		return "hội thoại có tin mới"
 	return ""
 
