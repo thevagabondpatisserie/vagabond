@@ -6939,6 +6939,8 @@ function vgbApDiaChi(slug) {
   var dia = slug ? '/' + slug : vgbGocApp();
   /* v802 (Codex #755): màn Việc được nhắc giữ tập việc trên địa chỉ để tải lại, sao chép link vẫn đúng tập. */
   var hoi = slug === 'viec-duoc-nhac' && typeof vdnHoi === 'function' ? vdnHoi() : '';
+  /* v807: màn Dữ liệu hao hụt (BC18) giữ kỳ tu, den trên địa chỉ: F5, đăng nhập, quay lại vẫn đúng kỳ. */
+  if (slug === 'du-lieu-hao-hut' && typeof bchhHoi === 'function') hoi = bchhHoi();
   try {
     if (hoi ? location.pathname + location.search !== dia + hoi : location.pathname !== dia) history.replaceState(history.state, '', dia + hoi);
   } catch (e) { }
@@ -7031,7 +7033,11 @@ function vgbGo(k) {
   /* v619: chuông thông báo (59-chuong.js) và đủ danh sách của tin Dữ liệu hao hụt
      (báo cáo BC18, mở sẵn tuần trước vì tin gửi sáng thứ Hai cho tuần đó). */
   if (k === 'CHUONG') return go(scrChuong);
-  if (k === 'BCHH') { bcMa = 'BC18'; bcKy = 'tuan'; bcMoc = addDays(today(), -7); return go(scrBaoCaoXem); }
+  /* v807: link trong tin mang ?tu=&den= thì mở đúng kỳ đó (bchhMo, 14-bao-cao.js). */
+  if (k === 'BCHH') {
+    if (typeof bchhMo === 'function') bchhMo(); else { bcMa = 'BC18'; bcKy = 'tuan'; bcMoc = addDays(today(), -7); }
+    return go(scrBaoCaoXem);
+  }
   if (k === 'SOTAY') return go(scrSoTay);
   if (k === 'KBD') { location.href = '/kiem-banh'; return; }
   if (k === 'KBM') return go(scrMuaVuDs);
@@ -32250,6 +32256,42 @@ var bcNhap = null;
    ma khong ai biet. */
 var bcDsDiem = null;
 
+/* v807: KỲ CỦA BC18 TRÊN ĐỊA CHỈ. Tin Zalo "Dữ liệu hao hụt" mở /du-lieu-hao-hut?tu=..&den=..
+   để mở đúng tuần của tin dù bấm muộn sang tuần sau. Đọc NGAY khi tệp được nạp (lúc __boot
+   gọi reset() thì địa chỉ đã về /bep). F5 và đăng nhập giữ được kỳ vì vgbApDiaChi ghi lại
+   phần hỏi (bchhHoi) và vgbDichHopLe giữ phần hỏi qua màn đăng nhập. */
+var BCHH_KY = null;     /* kỳ đọc từ địa chỉ lúc nạp, dùng MỘT lần khi mở màn */
+var BCHH_DANG = null;   /* kỳ BC18 đang hiện ({tu, den} máy chủ trả), để ghi lên địa chỉ */
+/* THUẦN: {tu, den} từ phần hỏi, chỉ nhận đúng đường của màn này và ngày dạng YYYY-MM-DD, tu <= den. */
+function bchhTuDiaChi(tim, duong) {
+  if (String(duong || '').replace(/\/+$/, '') !== '/du-lieu-hao-hut') return null;
+  var q;
+  try { q = new URLSearchParams(String(tim || '')); } catch (e) { return null; }
+  var tu = (q.get('tu') || '').trim(), den = (q.get('den') || '').trim();
+  var mau = /^\d{4}-\d{2}-\d{2}$/;
+  if (!mau.test(tu) || !mau.test(den) || tu > den) return null;
+  if (isNaN(new Date(tu + 'T00:00:00').getTime()) || isNaN(new Date(den + 'T00:00:00').getTime())) return null;
+  return { tu: tu, den: den };
+}
+try { BCHH_KY = bchhTuDiaChi(location.search, location.pathname); } catch (eBchh) { BCHH_KY = null; }
+/* Phần hỏi của địa chỉ màn BC18 (vgbApDiaChi gọi). */
+function bchhHoi() {
+  return BCHH_DANG && BCHH_DANG.tu && BCHH_DANG.den
+    ? '?tu=' + encodeURIComponent(BCHH_DANG.tu) + '&den=' + encodeURIComponent(BCHH_DANG.den) : '';
+}
+/* Mở BC18 từ đường /du-lieu-hao-hut: có kỳ trên địa chỉ thì mở đúng kỳ đó (Tuỳ chọn),
+   không có thì tuần trước như cũ (tin gửi sáng thứ Hai cho tuần đó). */
+function bchhMo() {
+  bcMa = 'BC18';
+  if (BCHH_KY) {
+    /* Codex 4908466303: mốc ngày = ngày bắt đầu kỳ của link (bcDoiKy cũng lấy từ bcTu khi
+       rời Tuỳ chọn), để đổi chip Tuần, Tháng, Ngày giữ ngày đang xem. */
+    bcKy = 'tuy_chon'; bcTu = BCHH_KY.tu; bcDen = BCHH_KY.den; bcMoc = BCHH_KY.tu; BCHH_KY = null;
+  } else {
+    bcKy = 'tuan'; bcMoc = addDays(today(), -7);
+  }
+}
+
 var BC_KY = [
   { k: 'ngay', nhan: 'Ngày' },
   { k: 'tuan', nhan: 'Tuần' },
@@ -32320,6 +32362,9 @@ function bcHangSoSanh(ss) {
 /* Doi ky ma van giu dung ngay dang xem: dang xem thang 8 bam sang "Quy"
    thi ra quy 3, chu khong nhay ve hom nay. */
 function bcDoiKy(k) {
+  /* v807 Codex 4908466303: rời kỳ Tuỳ chọn (mở từ link BC18 hay tự đổi khoảng ngày) thì mốc
+     là ngày BẮT ĐẦU khoảng đang xem, không giữ mốc cũ từ trước khi chọn khoảng. */
+  if (bcKy === 'tuy_chon' && k !== 'tuy_chon' && bcTu) bcMoc = String(bcTu).slice(0, 10);
   bcKy = k;
   if (!bcMoc) bcMoc = today();
 }
@@ -32666,12 +32711,25 @@ async function scrBaoCaoXem() {
 
   bcNhapMayChu = kq.nhap;
   if ((kq.diem_ban || []).length) bcDsDiem = kq.diem_ban;
+  /* v807: BC18 ghi kỳ đang hiện lên địa chỉ (F5, sao chép link vẫn đúng kỳ). Chỉ khi màn
+     đang đứng ở đường /du-lieu-hao-hut; mở BC18 từ danh sách báo cáo thì không đổi địa chỉ. */
+  if (kq.ma === 'BC18') {
+    BCHH_DANG = { tu: kq.tu, den: kq.den };
+    try { if (typeof vgbNacDuong === 'function' && vgbNacDuong() === 'du-lieu-hao-hut') vgbApDiaChi('du-lieu-hao-hut'); } catch (eDc) { }
+  }
 
   var html = bcThanhKy(!!kq.khong_loc) + (kq.khong_loc ? '' : bcDaiNhap(kq));
   if (kq.khong_loc) {
     html += '<div class="card" style="padding:11px 13px;border:1.5px solid #c7d2fe;background:#eef2ff">' +
       '<div style="font-size:12.5px;color:#3730a3;line-height:1.65">' +
-      'Báo cáo này đối chiếu theo ký hiệu hoá đơn của cả công ty, <b>không lọc theo điểm bán, nguồn đơn hay phương thức thanh toán</b>.</div></div>';
+      (kq.loc_mo ? h(kq.loc_mo)
+        : 'Báo cáo này đối chiếu theo ký hiệu hoá đơn của cả công ty, <b>không lọc theo điểm bán, nguồn đơn hay phương thức thanh toán</b>.') +
+      '</div></div>';
+  }
+  /* v807: ghi chú riêng của báo cáo (BC18: giờ đọc dữ liệu, số nào là số hiện tại). */
+  if (kq.ghi_chu) {
+    html += '<div class="card" style="padding:11px 13px;border:1.5px solid #fcd34d;background:#fffbeb">' +
+      '<div style="font-size:13px;color:#92400e;line-height:1.65">' + h(kq.ghi_chu) + '</div></div>';
   }
   if (kq.chot && !kq.nhap) {
     html += '<div class="card" style="padding:11px 13px;border:1.5px solid #c7d2fe;background:#eef2ff">' +
@@ -32684,7 +32742,7 @@ async function scrBaoCaoXem() {
     '<div style="font-size:19px;font-weight:800">' + kq.ic + ' ' + h(kq.ten) + '</div>' +
     '<div style="font-size:12.5px;color:#6b7280;margin-top:2px">' + h(kq.mo) + '</div>' +
     (kq.khong_loc
-      ? '<div style="font-size:13px;color:#0f766e;margin-top:8px">Đếm theo ngày lập hoá đơn, nên không kèm tổng doanh thu theo ngày ghi sổ.</div>'
+      ? '<div style="font-size:13px;color:#0f766e;margin-top:8px">' + h(kq.pham_vi || 'Đếm theo ngày lập hoá đơn, nên không kèm tổng doanh thu theo ngày ghi sổ.') + '</div>'
       : '<div style="font-size:13px;color:#0f766e;margin-top:8px"><b>' + money(kq.tong_doanh_thu) + ' đ</b> doanh thu · ' + money(kq.so_hoa_don) + ' hoá đơn trong phạm vi đang lọc' +
     (kq.nhap && kq.so_nhap ? ' <span style="color:#b45309">(gồm ' + money(kq.so_nhap) + ' đơn chưa ghi sổ)</span>' : '') + '</div>') +
     bcHangSoSanh(kq.ss) +
