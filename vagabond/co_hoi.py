@@ -351,7 +351,7 @@ def _pham_vi():
 	return [["sales", "=", frappe.session.user], ["sales", "is", "not set"]]
 
 
-COT_MAN = ["name", "quy_tac", "nguon", "doi_tuong", "khach", "ten_khach", "hoi_thoai", "kenh", "sales", "ly_do",
+COT_MAN = ["name", "quy_tac", "nguon", "doi_tuong", "khach", "ten_khach", "sdt", "hoi_thoai", "kenh", "sales", "ly_do",
 	"muc_tin_cay", "gia_tri_uoc_tinh", "nguon_gia_tri", "trang_thai", "ket_qua", "hanh_dong", "che_do",
 	"su_kien_luc", "mo_luc", "dong_luc"]
 
@@ -360,10 +360,15 @@ COT_MAN = ["name", "quy_tac", "nguon", "doi_tuong", "khach", "ten_khach", "hoi_t
 def hom_nay(tt="", nguon="", khoang="7_ngay", tim=""):
 	"""Danh sách cơ hội cho màn Hôm nay, đếm theo trạng thái và nguồn trong khoảng ngày đã chọn."""
 	_kiem(XEM, "xem màn Hôm nay")
+	return _hom_nay(tt, nguon, khoang, tim)
+
+
+def _hom_nay(tt="", nguon="", khoang="7_ngay", tim="", chi=None):
+	"""Thân màn Hôm nay. Ca bench truyền chi = các cơ hội của ca để truy vấn chỉ đọc đúng các bản đó."""
 	bay_gio = _bay_gio()
 	khoang = khoang if khoang in T.KHOANG else "7_ngay"
 	moc = (bay_gio - datetime.timedelta(days=T.KHOANG[khoang])).strftime("%Y-%m-%d 00:00:00")
-	dong = _doc_het(DT, [["mo_luc", ">=", moc]], COT_MAN, sap="mo_luc desc", hoac=_pham_vi())
+	dong = _doc_het(DT, _gioi_han([["mo_luc", ">=", moc]], chi), COT_MAN, sap="mo_luc desc", hoac=_pham_vi())
 	for r in dong:
 		r["ly_do_chu"] = T.LY_DO.get(r.get("ly_do"), "Chưa rõ")
 		r["chu_tt"], r["mau"] = T.CHU_TT.get(r.get("trang_thai"), ("", "x"))

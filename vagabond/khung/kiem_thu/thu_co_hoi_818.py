@@ -288,6 +288,30 @@ def _man():
 	la("nhật ký giữ 30 dòng cuối", (len(json.loads(nk)), json.loads(nk)[0]["viec"]), (30, "việc 5"))
 
 
+@ca("v818 API màn Hôm nay: đọc cả số điện thoại để tìm; mọi cột màn có trên doctype; ca bench giới hạn ngay ở truy vấn")
+def _api_man():
+	dt = json.loads((GOC / "vagabond/vagabond/doctype/vagabond_co_hoi/vagabond_co_hoi.json").read_text(encoding="utf-8"))
+	o = {f["fieldname"] for f in dt["fields"]} | {"name"}
+	la("cột màn đều có trên doctype", [c for c in C.COT_MAN if c not in o], [])
+	goi = []
+	ban = [{"name": "CH-1", "trang_thai": "Mở", "nguon": "Chat", "muc_tin_cay": "Cao", "ten_khach": "Khách Mẫu A",
+		"mo_luc": datetime.datetime(2026, 12, 14, 10, 0)}]
+
+	def doc(dtp, loc, cot, sap="", hoac=None):
+		goi.append((list(loc), list(cot)))
+		return [dict(x, **({"sdt": "0900000818"} if "sdt" in cot else {})) for x in ban]
+
+	with um.patch.object(C, "_doc_het", doc), um.patch.object(C, "_bay_gio", lambda: BG), um.patch.object(C, "_cai_dat", lambda: {}), \
+			um.patch.object(C, "_co", lambda vai: True), um.patch.object(frappe, "get_roles", lambda *a: ["Giám đốc"]):
+		la("tìm theo số điện thoại ra cơ hội", [r["name"] for r in C.hom_nay(khoang="hom_nay", tim="0900000818")["dong"]], ["CH-1"])
+		la("số khác không ra", C.hom_nay(khoang="hom_nay", tim="0900000999")["dong"], [])
+		la("API màn không giới hạn theo ca", [x for x in goi[-1][0] if x[0] == "name"], [])
+		C._hom_nay(khoang="hom_nay", chi=["CH-1"])
+		la("ca bench: lọc tên ngay trong truy vấn", [x for x in goi[-1][0] if x[0] == "name"], [["name", "in", ["CH-1"]]])
+		C._hom_nay(khoang="hom_nay", chi=[])
+		la("ca chưa có cơ hội: không đọc bản nào", [x for x in goi[-1][0] if x[0] == "name"], [["name", "in", ["__khong__"]]])
+
+
 @ca("v818 quyền: Sales chỉ thấy việc của mình; đổi chế độ, dừng khẩn chỉ giám đốc; Tự chạy bị chặn ở cửa ghi")
 def _quyen():
 	pe = type("PermissionError", (Exception,), {})

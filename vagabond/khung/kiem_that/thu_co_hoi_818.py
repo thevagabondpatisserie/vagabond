@@ -98,6 +98,17 @@ def _dung():
 	la("không việc nào", len(_cua_ca(gh | {"form": []})), 0)
 	with patch.object(C, "_cai_dat", _cd), patch.object(C, "_co", lambda vai: True):
 		C.quet(gh)
-		kq = C.hom_nay(tt="Mở", khoang="hom_nay")
+		chi = [d.name for d in _cua_ca(gh | {"form": []})]
+		# Giới hạn ngay ở truy vấn: màn chỉ đọc cơ hội của ca, không đọc cơ hội thật trên site.
+		kq = C._hom_nay(tt="Mở", khoang="hom_nay", chi=chi)
+		theo_so = C._hom_nay(khoang="hom_nay", tim="0900000818", chi=chi)
+		lech_so = C._hom_nay(khoang="hom_nay", tim="0900000999", chi=chi)
+		goi = []
+		with patch.object(C, "_hom_nay", lambda *a, **k: goi.append((a, k)) or {}):
+			C.hom_nay(tt="Mở", khoang="hom_nay")
 	dung("màn Hôm nay thấy việc của ca", any(r["doi_tuong"] == ht for r in kq["dong"]))
+	dung("màn chỉ đọc cơ hội của ca", bool(chi) and all(r["name"] in chi for r in kq["dong"]))
+	dung("tìm theo số điện thoại ra cơ hội", any(r["doi_tuong"] == ht for r in theo_so["dong"]))
+	la("số khác không ra", len(lech_so["dong"]), 0)
+	la("API màn gọi thân không giới hạn bản ghi", goi, [(("Mở", "", "hom_nay", ""), {})])
 	dung("đếm đủ bốn trạng thái", [x["t"] for x in kq["dem_tt"]] == list(T.TRANG_THAI))
