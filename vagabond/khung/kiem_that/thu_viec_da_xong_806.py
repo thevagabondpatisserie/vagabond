@@ -85,11 +85,11 @@ def _da_xong():
 		la("quá hạn rồi xong là Xong muộn", frappe.db.get_value(cv.DT, v["v-lo"].name, "trang_thai"), cv.XONG_MUON)
 		# Quản lý chấm lại Tắt đèn 8 điểm: người, giờ bấm không đổi; người chấm ghi riêng.
 		khac = frappe._dict(name="HS-KHAC", nhan_vien="EMP-KHAC-%s" % tag, ho_ten="Quản lý Mẫu")
-		with patch.object(cc, "toi", lambda: khac), patch.object(frappe.session, "user", "ql-kt-%s@example.com" % tag):
+		with patch.object(cc, "toi", lambda: khac):
 			cv.cham_diem(v["v-den"].name, 8, "Còn đèn kho")
 		x = frappe.db.get_value(cv.DT, v["v-den"].name, ["ho_ten_xong", "luc_xong", "nguoi_cham", "diem_qly"], as_dict=True)
 		la("chấm lại không đổi người và giờ bấm", (x.ho_ten_xong, str(x.luc_xong), x.nguoi_cham, x.diem_qly),
-			(b_ho.ho_ten, "%s 01:30:00" % mai, "ql-kt-%s@example.com" % tag, 8))
+			(b_ho.ho_ten, "%s 01:30:00" % mai, frappe.session.user, 8))
 
 		kq = cv.danh_sach("chon", None, "da_xong", lich, nay)
 		la("Đã hoàn thành: hai việc, mới nhất trước", [d["ten"] for d in kq["dong"]], ["Đóng lò kiểm thử", "Tắt đèn kiểm thử"])
