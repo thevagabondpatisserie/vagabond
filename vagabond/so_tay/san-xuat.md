@@ -628,11 +628,12 @@ Từ khoá: bếp phụ trách, D1, ưu tiên hơn nhóm, nhóm hàng, bếp c�
 **Máy đọc ô này thế nào**
 - Ô trên Món đã chọn thì máy nghe theo Món, không xét nhóm hàng.
 - Món để trống thì lấy nhóm hàng gần nhất có khai, kể cả nhóm đó khai D1.
-- Chỉ Bếp Pastry và Bếp Baker có kho bếp riêng. Món khai D1 (như Bếp Lab) không tự chuyển kho, không vào kho Baker hay Pastry.
+- Chọn D1 không tự ánh xạ sang bếp Baker hay Pastry. Bản này chưa bổ sung tuyến kho cho D1: kho trên lệnh sản xuất vẫn theo cấu hình và quy tắc hiện có.
 
 **Chưa đổi theo D1**
 - Phiếu yêu cầu sản xuất chưa gửi được tới D1: ô Bếp nhận yêu cầu vẫn chỉ có ba bếp.
 - Món đồ uống chọn D1 không tự thành hàng giữ tồn và không tự trừ nguyên liệu theo hoá đơn.
+- Chưa bật trừ nguyên liệu đồ uống theo hoá đơn. Nước (gram) không theo dõi tồn kho: chỉ để làm định mức trong công thức.
 - Báo cáo Dữ liệu hao hụt không gửi tin bếp cho món D1; món đó nằm trong danh sách của kế toán như cũ.
 
 **Lưu ý**

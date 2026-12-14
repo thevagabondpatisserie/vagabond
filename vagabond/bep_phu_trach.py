@@ -10,8 +10,8 @@ Không khai lại cả trường (rủi ro ghi đè). Mỗi lần migrate chỉ 
 như trang_thai_thu._them_lua_chon_dang_cho. Site chưa có ô thì bỏ qua, không tạo ô mới.
 Không ghi giá trị lên Món hay Nhóm hàng nào.
 
-Chọn D1 KHÔNG tự định tuyến kho: kho_san_xuat.bep_tu_chuoi chỉ nhận Baker, Pastry. Món
-khai D1 coi là "không phải bếp có kho" ở lệnh sản xuất, kế hoạch sản xuất, tin bếp BC18.
+Chọn D1 không tự ánh xạ sang bếp Baker, Pastry (kho_san_xuat.bep_tu_chuoi chỉ nhận hai
+bếp đó). Bản này chưa bổ sung tuyến kho D1: kho trên lệnh vẫn theo cấu hình, quy tắc hiện có.
 """
 
 import frappe
