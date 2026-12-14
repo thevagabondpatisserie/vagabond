@@ -49,6 +49,14 @@ def _():
 		la(dt + ": lựa chọn cũ giữ nguyên thứ tự", moi.split("\n")[:len(cu[dt].split("\n"))], cu[dt].split("\n"))
 		la(dt + ": D1 đúng một lần", [x.strip() for x in moi.split("\n")].count("D1"), 1)
 		dung(dt + ": meta thấy D1", "D1" in (frappe.get_meta(dt).get_field(O).options or "").split("\n"))
+		# Site bổ sung lựa chọn lạ sau này: migrate lượt nữa giữ nguyên (trong savepoint của ca).
+		ten_cf = frappe.db.get_value("Custom Field", {"dt": dt, "fieldname": O}, "name")
+		co_la = moi + "\nBếp KT808 lạ"
+		frappe.db.set_value("Custom Field", ten_cf, "options", co_la)
+		bpt.dung()
+		la(dt + ": lựa chọn lạ còn nguyên sau migrate", frappe.db.get_value("Custom Field", ten_cf, "options"), co_la)
+		frappe.db.set_value("Custom Field", ten_cf, "options", moi)
+		frappe.clear_cache(doctype=dt)
 
 	goc = frappe.db.get_value("Item Group", {"is_group": 1, "parent_item_group": ["in", ["", None]]}, "name") or "All Item Groups"
 	cha = frappe.get_doc({"doctype": "Item Group", "item_group_name": "KT808-CHA-" + frappe.generate_hash(length=6),

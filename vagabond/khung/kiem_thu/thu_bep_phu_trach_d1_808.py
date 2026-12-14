@@ -31,6 +31,11 @@ def _them():
 	la("đã có D1 có khoảng trắng: không thêm trùng", bpt.them_lua_chon(CU + "\n D1 ")[1], [])
 	la("ô rỗng", bpt.them_lua_chon(None), ("\nD1", ["D1"]))
 	la("mọi lựa chọn cũ còn đủ, đúng thứ tự", moi.split("\n")[:4], CU.split("\n"))
+	# Site bổ sung lựa chọn lạ (trước hoặc sau D1): giữ nguyên, không xoá, không xếp lại.
+	la_truoc = "\nBếp Pastry\nBếp Lạ A\nBếp Baker\nBếp Lab"
+	la("lựa chọn lạ có trước D1: giữ, chỉ thêm D1 cuối", bpt.them_lua_chon(la_truoc), (la_truoc + "\nD1", ["D1"]))
+	la_sau = CU + "\nD1\nBếp Lạ B"
+	la("lựa chọn lạ thêm sau D1: lượt sau không đổi gì", bpt.them_lua_chon(la_sau), (la_sau, []))
 
 
 class _Db:
