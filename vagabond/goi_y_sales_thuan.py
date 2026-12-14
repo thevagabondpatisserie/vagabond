@@ -34,7 +34,7 @@ MAU_LOAI = {"Khiếu nại": "do", "Chốt đơn": "xa", "Hỏi mua": "va", "H�
 
 # Chủ đề của trợ lý soạn câu (hop_thu_tro_ly.LUAT_SALES_GUI_KHACH) -> loại chat.
 LOAI_TU_CHU_DE = {
-	"hoi_gia": "Hỏi mua", "hoi_vi": "Hỏi mua", "dat_don": "Chốt đơn", "khieu_nai": "Khiếu nại",
+	"hoi_gia": "Hỏi mua", "hoi_vi": "Hỏi mua", "dat_don": "Chốt đơn", "muon_dat": "Hỏi mua", "khieu_nai": "Khiếu nại",
 	"gio_giao": "Hỏi thông tin", "chao_hoi": "Khác", "khac": "Khác",
 }
 
@@ -236,6 +236,28 @@ def dang_doc(goi_y_cho, bay_gio, tin_khach_luc=None, goi_y_luc=None):
 	if a is not None and (b is None or a > b) and (bay_gio - a).total_seconds() <= DANG_DOC_TOI_DA_GIAY:
 		return 1
 	return 0
+
+
+CHO_KET_GIAY = 180
+
+
+def goi_y_cu(tin_khach_luc, goi_y_luc, bay_gio, loi=None, cho_giay=CHO_KET_GIAY):
+	"""THUẦN (v810, anh Việt 14/12/2026: Gợi ý treo "đang đọc tin mới" với tóm tắt của lượt cũ).
+	Trả (an_cu, ly_do):
+	  - an_cu = 1 khi khách đã nhắn mới hơn tin gợi ý đã đọc: KHÔNG hiện tóm tắt, việc của lượt cũ,
+	    dù chờ bao lâu (trước đây quá 10 phút thì tóm tắt cũ hiện lại như của tin mới);
+	  - ly_do: quá cho_giay mà chưa có gợi ý mới thì nói vì sao (loi: {"luc_tin", "ly_do"} doc_mot ghi
+	    khi dừng sớm, chỉ dùng khi ghi cho đúng tin mới nhất), để Sales biết mà làm tay."""
+	a, b = _dt(tin_khach_luc), _dt(goi_y_luc)
+	if a is None or (b is not None and a <= b):
+		return 0, ""
+	if (bay_gio - a).total_seconds() <= cho_giay:
+		return 1, ""
+	loi = loi or {}
+	c = _dt(loi.get("luc_tin"))
+	if loi.get("ly_do") and c is not None and c >= a:
+		return 1, "Trợ lý chưa đọc được tin mới: %s. Sales làm tay." % loi["ly_do"]
+	return 1, "Trợ lý chưa đọc được tin mới (việc nền chậm hoặc lỗi). Sales làm tay."
 
 
 def dien_sau_don(dien, co_tin_khach_sau_don):

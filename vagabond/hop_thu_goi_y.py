@@ -99,8 +99,10 @@ def doc_mot(ht):
 		return ""
 	cg = cfg()
 	if not key(cg, "tro_ly_khoa"):
+		_ghi_loi(ht, "chưa khai khoá trợ lý trong Cài đặt")
 		return ""
 	if not G.con_luot_tu_dong(D.so_dien_hom_nay(), D.TRAN_DIEN_NGAY, DE_DANH_TAY):
+		_ghi_loi(ht, "hết lượt đọc tự động trong ngày (để dành cho nút Điền từ chat)")
 		return ""
 	tin = frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": ht, "chieu": ["!=", "Nội bộ"], "trang_thai": ["not in", TT_TIN_BO]},
 		fields=["name", "chieu", "noi_dung", "luc"], order_by="luc desc, creation desc", limit_page_length=SO_TIN)
@@ -113,12 +115,20 @@ def doc_mot(ht):
 	co_sau = moc_don is None or any(get_datetime(x.luc) > moc_don for x in vao)
 	mau = [m["ten"] for m in hop_thu.cau_mau(c)]
 	them = ("\nCÂU MẪU: %s\n" % "; ".join(mau)) if mau else "\n"
+	bd = t.dau_luot([x.luc for x in tin])
+	if bd:
+		# v810 (#774): khách im hơn một ngày rồi nhắn lại là lượt mới; tóm tắt, loại chat, việc theo lượt
+		# mới. Tin cũ vẫn đưa kèm để nhớ đơn đang dở (không cắt theo giờ).
+		them += ("LƯỢT HIỆN TẠI bắt đầu từ tin lúc %s (khách im hơn %d giờ trước đó). Tóm tắt, loại chat và việc gợi ý "
+			"CHỈ theo lượt hiện tại; tin trước đó chỉ để nhớ nếu khách nói tiếp chuyện cũ.\n") % (
+			t.nhan_ngay(tin[bd].luc), t.GIO_IM_LUOT)
 	ds_mon = D._mon_cho_ai()
 	D._dem_dien()
 	try:
 		chu = hop_thu_tro_ly._goi(cg, t.LUAT_DIEN_DON + G.LUAT_GOI_Y_THEM, D.hoi_dien(tin, ds_mon, them, moc_don), DAI_DOC)
 	except Exception:
 		frappe.log_error(title="Chat tư vấn khách: Gợi ý cho Sales chưa đọc được", message=frappe.get_traceback())
+		_ghi_loi(ht, "gọi AI lỗi, quản trị xem Error Log")
 		return ""
 	# #716: ô nào cũng phải có căn cứ trong tin khách sau đơn trước, kiểm ở máy chủ.
 	kq = D.loc_dien(D.xu_ly_dien(chu, ds_mon), tin, moc_don, ds_mon)
@@ -132,6 +142,13 @@ def doc_mot(ht):
 		"lap_lai": kq["lap_lai"] if co_sau else 0,
 	}
 	return moc_tin.name if ghi(ht, luu) else ""
+
+
+def _ghi_loi(ht, ly_do):
+	"""v810: lượt đọc dừng sớm thì ghi lý do kèm tin khách mới nhất, màn hội thoại nói cho Sales."""
+	frappe.db.set_value(hop_thu.DT_HT, ht, "goi_y_loi", json.dumps({"luc_tin": str(_tin_khach_cuoi(ht) or ""),
+		"ly_do": ly_do}, ensure_ascii=False), update_modified=False)
+	frappe.db.commit()
 
 
 def ghi(ht, luu):
@@ -213,8 +230,15 @@ def cho_hoi_thoai(h):
 	gy = G.doc_luu(h.get("goi_y"))
 	ra = {"bat": bat(c), "tu_dien": tu_dien_bat(c), "loai": h.get("loai_chat") or "", "tay": cint(h.get("loai_chat_tay")),
 		"loai_ai": gy.get("loai") or "", "loai_ds": [{"ma": x, "giai_thich": G.GIAI_THICH_LOAI[x], "mau": G.MAU_LOAI[x]} for x in G.LOAI_CHAT],
-		"mau": G.MAU_LOAI.get(h.get("loai_chat") or "", "xm"), "tom_tat": "", "viec": [], "luc": "", "dang_doc": 0}
-	if not ra["bat"] or not gy:
+		"mau": G.MAU_LOAI.get(h.get("loai_chat") or "", "xm"), "tom_tat": "", "viec": [], "luc": "", "dang_doc": 0, "ly_do": ""}
+	if not ra["bat"]:
+		return ra
+	# v810: khách đã nhắn mới hơn tin gợi ý đã đọc thì không hiện tóm tắt, việc của lượt cũ.
+	an_cu, ra["ly_do"] = G.goi_y_cu(_tin_khach_cuoi(h["name"]), gy.get("luc"), now_datetime(), G.doc_luu(h.get("goi_y_loi")))
+	if an_cu:
+		ra["dang_doc"] = 0 if ra["ly_do"] else 1
+		return ra
+	if not gy:
 		return ra
 	moc_don = _moc_don(h["name"])
 	sau_don = moc_don is None or get_datetime(gy.get("luc")) > moc_don
@@ -229,7 +253,7 @@ def cho_hoi_thoai(h):
 		if v["ma"] == "mo_tao_don":
 			v["phu"] = "Khách đã nói đủ thông tin" + (": nháp đã điền sẵn, kiểm rồi bấm Tạo đơn." if ra["tu_dien"] else ": bấm Điền từ chat trong thẻ Tạo đơn.")
 	ra.update({"tom_tat": gy.get("tom_tat") or "", "viec": viec, "luc": gy.get("luc") or "",
-		# Khách đã nhắn thêm sau lượt đọc: gợi ý sắp đổi (lượt đọc mới đang hẹn).
+		# Lượt đọc đang hẹn (Sales bấm đọc lại): gợi ý sắp đổi.
 		"dang_doc": G.dang_doc(get_datetime(h.get("goi_y_cho")) if h.get("goi_y_cho") else None, now_datetime(),
 			_tin_khach_cuoi(h["name"]), gy.get("luc"))})
 	return ra
