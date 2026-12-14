@@ -26,6 +26,7 @@ CAU = {
     'chua_ro': 'chưa rõ Telegram đã nhận chưa',
     'loi': 'gửi lỗi (mã bot, mã chat hoặc mạng)',
     'thieu_cau_hinh': 'thiếu mã bot hoặc mã chat trong Cài đặt',
+    'sai_dich': 'máy chủ chặn gửi vì chat nhận chưa được xác nhận là chat riêng',
 }
 
 

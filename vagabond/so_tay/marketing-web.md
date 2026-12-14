@@ -764,16 +764,18 @@ Từ khoá: bản tin sáng, báo cáo sáng, báo cáo Meta, Telegram, chi tiê
 08:00 mỗi ngày máy chủ ERP gửi một tin Telegram cho giám đốc, kể cả khi không đổi gì: chi tiêu Meta hôm qua, lũy kế tháng (ngày 1 là tháng trước), doanh thu theo Meta (ước tính), tỷ lệ chi phí, hội thoại, lượt mua, tiến độ việc Marketing trên GitHub.
 
 **Các bước**
-1. Nhắn bot Telegram một câu để mở chat.
-2. Ở mục trên, dán Mã bot Telegram, điền Mã chat Telegram nhận bản tin.
-3. Tích Bật bản tin sáng 08:00, bấm Lưu thay đổi.
-4. Tải Excel: mở /api/method/vagabond.bao_cao_sang_meta.tai_bang?dinh_dang=xlsx (csv thì dinh_dang=csv).
+1. Nhắn bot Telegram một câu trong chat riêng (không dùng nhóm, kênh).
+2. Ở mục trên, dán Mã bot Telegram, điền Mã chat Telegram nhận bản tin, bấm Lưu thay đổi.
+3. Đọc ô Chat Telegram tìm thấy: đúng tên mình thì tích Tôi xác nhận đây là chat riêng của tôi, bấm Lưu thay đổi.
+4. Tích Bật bản tin sáng 08:00, bấm Lưu thay đổi. Đổi mã bot hay mã chat thì làm lại bước 3.
+5. Tải Excel: mở /api/method/vagabond.bao_cao_sang_meta.tai_bang?dinh_dang=xlsx (csv thì dinh_dang=csv).
 
 **Vì sao thiếu**
 | Bản tin ghi | Cách gỡ |
 |---|---|
 | Chưa đọc xong số ngày | Màn Quảng cáo Meta, bấm [[Đọc lại từ Meta]] |
 | Chưa đọc được GitHub | Dán Mã GitHub chỉ đọc (mã mới) |
+| Chặn gửi: chat nhận chưa đúng | Làm lại bước 3 bằng chat riêng |
 | Đã gộp, chưa xác nhận phát hành | Chờ bản tin phát hành đã kiểm site của đúng bản đang chạy |
 
 **Lưu ý**

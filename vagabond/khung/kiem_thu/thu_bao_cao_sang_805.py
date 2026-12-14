@@ -181,7 +181,7 @@ def _quyet_dinh():
 	la("lỗi lần 3 dừng", B.quyet_dinh({"tt": B.TT_LOI, "lan": 3}, luc), ("bo_qua", False))
 	la("kết nối hỏng là lỗi chắc", B.phan_loai_gui("ket_noi")[0], B.TT_LOI)
 	la("hết giờ là chưa rõ", B.phan_loai_gui("het_gio")[0], B.TT_CHUA_RO)
-	la("200 khớp chat", B.phan_loai_gui(None, 200, {"ok": True, "result": {"message_id": 9, "chat": {"id": 123}}}, "123"),
+	la("200 khớp chat", B.phan_loai_gui(None, 200, {"ok": True, "result": {"message_id": 9, "chat": {"id": 123, "type": "private"}}}, "123"),
 		(B.TT_DA_GUI, "", 9))
 	la("200 lệch chat là chưa rõ", B.phan_loai_gui(None, 200, {"ok": True, "result": {"message_id": 9, "chat": {"id": 5}}}, "123")[0], B.TT_CHUA_RO)
 	dung("401 báo mã bot", "Mã bot" in B.phan_loai_gui(None, 401, {})[1])
@@ -197,7 +197,8 @@ class _Site:
 	"""Bản giả tabSingles, khoá và Error Log cho chay()."""
 
 	def __init__(self, bat=1, token="123456:" + "A" * 30, chat="123456789"):
-		self.o = {"bao_cao_sang_bat": bat, "bao_cao_sang_tg_chat": chat}
+		self.o = {"bao_cao_sang_bat": bat, "bao_cao_sang_tg_chat": chat,
+			"bao_cao_sang_ghep": json.dumps({"bot": "123456", "chat": chat, "kieu": "private", "nguoi": "gd@x"})}
 		self.mat = {"bao_cao_sang_tg_token": token}
 		self.vet = []
 
@@ -217,7 +218,11 @@ class _Site:
 		return json.loads(self.o.get("bao_cao_sang_trang_thai") or "{}")
 
 
-def _chay(site, luc, gui):
+def _rieng(token, chat):
+	return {"id": int(chat), "type": "private", "first_name": "Giam"}, ""
+
+
+def _chay(site, luc, gui, doc_chat_tg=_rieng):
 	db = B.frappe.db
 	with um.patch.object(B, "_o", lambda f: site.o.get(f)), um.patch.object(B, "_mat", lambda f: site.mat.get(f, "")), \
 			um.patch.object(db, "sql", site.sql), um.patch.object(db, "set_single_value", site.set_single_value, create=True), \
@@ -227,7 +232,7 @@ def _chay(site, luc, gui):
 			um.patch.object(B, "doc_github", lambda luc, v: B.tien_do({"body": THAN}, [], [])), \
 			um.patch.object(B, "_appver", lambda: 805), \
 			um.patch.object(B, "_bay_gio", lambda: luc):
-		return B.chay(luc, gui)
+		return B.chay(luc, gui, doc_chat_tg)
 
 
 @ca("v805 chay: tắt thì không gửi; thiếu cấu hình không gửi; gửi một lần, chạy lại không gửi; dấu đang gửi đã commit TRƯỚC khi gọi gửi; chưa rõ gửi lại một lần có nhãn")
@@ -372,6 +377,140 @@ def _cau_hinh():
 	cot = {x["fieldname"] for x in j["fields"]}
 	dung("bảng có bốn cột mới", {"hoi_thoai", "luot_mua", "doanh_thu_meta", "co_ket_qua"} <= cot)
 	dung("đẩy mốc modified", j["modified"] > "2026-11-18 16:00:00")
+
+
+# ------------------------------------------- chặn #764 lần 2: đúng chat riêng
+
+
+@ca("Chặn #764 lần 2: chỉ gửi tới chat riêng đã ghép đúng bot; nhóm, kênh, chat riêng khác, chưa ghép, đổi bot hay chat, không kiểm được: 0 lời gọi gửi, không ghi đã gửi")
+def _dung_dich():
+	luc = _vn(2026, 12, 14, 8)
+	CHAT = "123456789"
+
+	def chay_voi(info_loi, site=None, cfg_chat=None):
+		site = site or _Site()
+		if cfg_chat is not None:
+			site.o["bao_cao_sang_tg_chat"] = cfg_chat
+		goi = []
+
+		def gui(token, chat, chu):
+			goi.append(chat)
+			return B.TT_DA_GUI, "", 77
+
+		kq = _chay(site, luc, gui, lambda t, c: info_loi)
+		return kq, goi, site
+
+	kq, goi, site = chay_voi(({"id": int(CHAT), "type": "private", "first_name": "Giam"}, ""))
+	la("đúng chat riêng đã ghép: gửi đúng một lần", (kq["tt"], goi), (B.TT_DA_GUI, [CHAT]))
+	sai = {
+		"nhóm": ({"id": int(CHAT), "type": "group"}, ""),
+		"siêu nhóm": ({"id": int(CHAT), "type": "supergroup"}, ""),
+		"kênh": ({"id": int(CHAT), "type": "channel"}, ""),
+		"chat riêng khác": ({"id": 987654321, "type": "private"}, ""),
+		"không kiểm được": (None, "không kết nối được Telegram (ConnectTimeout)"),
+	}
+	for ten, il in sai.items():
+		kq, goi, site = chay_voi(il)
+		la("%s: 0 lời gọi gửi, trạng thái chặn" % ten, (goi, kq["tt"], site.tt()["ngay"]["2026-12-13"]["tt"]),
+			([], B.TT_SAI_DICH, B.TT_SAI_DICH))
+		dung("%s: có ghi Error Log" % ten, any(v[0] == "log" for v in site.vet))
+	for ten, ghep in (("chưa ghép", ""), ("đổi bot sau khi ghép", json.dumps({"bot": "999", "chat": CHAT, "kieu": "private"})),
+			("đổi chat sau khi ghép", json.dumps({"bot": "123456", "chat": "111111111", "kieu": "private"}))):
+		st = _Site()
+		st.o["bao_cao_sang_ghep"] = ghep
+		kq, goi, st = chay_voi(({"id": int(CHAT), "type": "private"}, ""), st)
+		la("%s: 0 lời gọi gửi" % ten, (goi, kq["tt"]), ([], B.TT_SAI_DICH))
+	dung("đổi mã chat sau khi ghép bị chặn ngay ở bản ghép", "Mã chat đã đổi" in B.kiem_dich("123456:x", "222222222",
+		{"bot": "123456", "chat": "111111111", "kieu": "private"}, {"id": 111111111, "type": "private"}, ""))
+	kq, goi, site = chay_voi(({"id": -100123456789, "type": "supergroup"}, ""), cfg_chat="-100123456789")
+	la("mã nhóm trong Cài đặt: thiếu cấu hình, 0 lời gọi gửi", (goi, kq["tt"]), ([], B.TT_CAU_HINH))
+	dung("câu nói rõ chỉ chat riêng", "chỉ gửi chat riêng" in " ".join(kq["loi"]))
+	tat = _Site(bat=0)
+	kq, goi, _s = chay_voi(({"id": int(CHAT), "type": "private"}, ""), tat)
+	la("công tắc tắt: không gửi", goi, [])
+	la("chặn thì lượt sau thử lại, có giới hạn", (B.quyet_dinh({"tt": B.TT_SAI_DICH, "lan": 1}, luc)[0],
+		B.quyet_dinh({"tt": B.TT_SAI_DICH, "lan": 3}, luc)[0]), ("gui", "bo_qua"))
+	la("điểm nhịp chỉ có trạng thái chung", sorted(B.nhip_ra_ngoai({"ngay": {"2026-12-13": {"tt": B.TT_SAI_DICH,
+		"loi": "Telegram trả về chat khác " + CHAT}}}, luc, 1)), ["bat", "can_co", "luc_chay", "ngay_bao", "tt"])
+	la("trả lời gửi từ nhóm không tính đã gửi", B.phan_loai_gui(None, 200, {"ok": True, "result": {"message_id": 9,
+		"chat": {"id": 123, "type": "group"}}}, "123")[0], B.TT_CHUA_RO)
+
+
+class _Doc(dict):
+	def __init__(self, truoc=None, **k):
+		super().__init__(**k)
+		self._truoc = truoc
+
+	def __getattr__(self, k):
+		return self.get(k)
+
+	def __setattr__(self, k, v):
+		if k == "_truoc":
+			return dict.__setattr__(self, k, v)
+		self[k] = v
+
+	def get_doc_before_save(self):
+		return self._truoc
+
+
+def _nem(msg, *a, **k):
+	raise ValueError(msg)
+
+
+@ca("Chặn #764 lần 2: ghép ở Cài đặt cần lưu một lần để thấy tên chat, rồi giám đốc tích xác nhận; nhóm không ghép được; đổi mã chat thì bỏ ghép")
+def _ghep_cai_dat():
+	TOK = "123456:" + "A" * 30
+	rieng = {"id": 123456789, "type": "private", "first_name": "Giam", "last_name": "Doc", "username": "gd"}
+
+	def luu(doc, info=rieng, vai=("Giám đốc",), cu=TOK):
+		goi = []
+
+		def dc(t, c):
+			goi.append(c)
+			return (info, "") if info else (None, "mã bot sai hoặc đã bị thu hồi")
+		with um.patch.object(B, "_mat", lambda f: cu), um.patch.object(B, "doc_chat", dc), \
+				um.patch.object(B.frappe, "get_roles", lambda *a: list(vai), create=True), \
+				um.patch.object(B.frappe, "msgprint", lambda *a, **k: None, create=True), \
+				um.patch.object(B.frappe, "throw", _nem, create=True), \
+				um.patch.object(B.frappe, "PermissionError", PermissionError, create=True), \
+				um.patch.object(B, "_bay_gio", lambda: _vn(2026, 12, 14, 9)):
+			B.kiem_luu_cai_dat(doc)
+		return doc, goi
+
+	d1, _g = luu(_Doc(None, bao_cao_sang_tg_token="*" * 10, bao_cao_sang_tg_chat="123456789", bao_cao_sang_xac_nhan=1))
+	la("lần lưu đầu chỉ hiện tên, chưa ghép dù đã tích", (d1["bao_cao_sang_ghep"], d1["bao_cao_sang_xac_nhan"]), ("", 0))
+	dung("hiện tên chat", d1["bao_cao_sang_chat_thay"].startswith("Chat riêng với Giam Doc (@gd)"))
+	truoc = _Doc(None, **d1)
+	d2, _g = luu(_Doc(truoc, **dict(d1, bao_cao_sang_xac_nhan=1)))
+	g = json.loads(d2["bao_cao_sang_ghep"])
+	la("giám đốc tích sau khi thấy tên: ghép", (g["bot"], g["chat"], g["kieu"]), ("123456", "123456789", "private"))
+	dung("bản ghép không chứa mã bot", "A" * 30 not in d2["bao_cao_sang_ghep"])
+	try:
+		luu(_Doc(truoc, **dict(d1, bao_cao_sang_xac_nhan=1)), vai=("Sales",))
+		dung("người không phải giám đốc bị chặn", False)
+	except Exception as e:
+		dung("người không phải giám đốc bị chặn", "giám đốc" in str(e))
+	nhom = dict(rieng, type="group")
+	d3, _g = luu(_Doc(None, bao_cao_sang_tg_token="*" * 10, bao_cao_sang_tg_chat="123456789"), info=nhom)
+	dung("nhóm: báo không dùng được", d3["bao_cao_sang_chat_thay"].startswith("Không dùng được: đây là nhóm"))
+	d4, _g = luu(_Doc(_Doc(None, **d3), **dict(d3, bao_cao_sang_xac_nhan=1)), info=nhom)
+	la("nhóm: tích cũng không ghép", (d4["bao_cao_sang_ghep"], d4["bao_cao_sang_xac_nhan"]), ("", 0))
+	da = _Doc(None, **d2)
+	d5, _g = luu(_Doc(da, **dict(d2, bao_cao_sang_tg_chat="987654321")))
+	la("đổi mã chat: bỏ ghép, bỏ tích", (d5["bao_cao_sang_ghep"], d5["bao_cao_sang_xac_nhan"]), ("", 0))
+	d6, _g = luu(_Doc(da, **dict(d2, bao_cao_sang_tg_token="999999:" + "B" * 30)))
+	la("đổi mã bot: bỏ ghép, bỏ tích", (d6["bao_cao_sang_ghep"], d6["bao_cao_sang_xac_nhan"]), ("", 0))
+	cu8 = _Doc(None, bao_cao_sang_tg_token="*" * 10, bao_cao_sang_tg_chat="123456789", bao_cao_sang_chat_thay="")
+	d8, _g = luu(_Doc(cu8, **dict(cu8, bao_cao_sang_xac_nhan=1)))
+	la("tích khi chưa từng thấy tên chat: chưa ghép, hiện tên", (d8["bao_cao_sang_ghep"], d8["bao_cao_sang_xac_nhan"],
+		d8["bao_cao_sang_chat_thay"].startswith("Chat riêng")), ("", 0, True))
+	cu9 = _Doc(None, **dict(cu8, bao_cao_sang_chat_thay="Chat riêng với Nguoi Khac. Đúng là mình thì tích ô xác nhận rồi Lưu."))
+	d9, _g = luu(_Doc(cu9, **dict(cu9, bao_cao_sang_xac_nhan=1)))
+	la("tên chat đã đổi so với lúc xem: chưa ghép", d9["bao_cao_sang_ghep"], "")
+	d10, goi = luu(_Doc(da, **dict(d2, bao_cao_sang_tg_chat="")))
+	la("xoá mã chat: bỏ ghép, không gọi Telegram", (d10["bao_cao_sang_ghep"], d10["bao_cao_sang_xac_nhan"], goi), ("", 0, []))
+	d7, goi = luu(_Doc(da, **d2))
+	la("lưu lại không đổi gì: giữ ghép, không gọi Telegram", (d7["bao_cao_sang_ghep"], goi), (d2["bao_cao_sang_ghep"], []))
 
 
 @ca("v805 GitHub: đọc đủ mọi trang (nhãn [BỊ CHẶN] ở trang 2 vẫn thấy); quá trần thì báo lỗi, không coi là đủ; PR không nhắc #760 bị loại")

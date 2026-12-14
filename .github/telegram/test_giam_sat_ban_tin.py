@@ -35,6 +35,12 @@ class GiamSat(unittest.TestCase):
         self.assertIn('gửi lỗi', danh_gia({'bat': 1, 'ngay_bao': '2026-12-13', 'tt': 'loi'}, '', LUC))
         self.assertIn('chưa rõ', danh_gia({'bat': 1, 'ngay_bao': '2026-12-13', 'tt': 'chua_ro'}, '', LUC))
 
+    def test_chan_sai_dich_bao_chung(self):
+        # Chặn #764 lần 2: máy chủ chặn gửi sai đích thì giám sát báo câu chung, không số, không mã.
+        c = danh_gia({'bat': 1, 'ngay_bao': '2026-12-13', 'tt': 'sai_dich'}, '', LUC)
+        self.assertIn('chặn gửi', c)
+        self.assertNotRegex(c.replace('13/12', '').replace('14/12', ''), r'\d{3,}')
+
     def test_khong_ket_noi_duoc_cung_bao(self):
         def hong(url):
             raise urllib.error.URLError('x')

@@ -11,6 +11,9 @@ class VagabondSettings(Document):
 		# v716: khoá IndexNow gõ tay phải đúng dạng; bật IndexNow thì phải có khoá.
 		from vagabond.indexnow import kiem_khoa
 		kiem_khoa(self)
+		# #764: bản tin sáng chỉ gửi chat riêng giám đốc đã xác nhận.
+		from vagabond.bao_cao_sang_meta import kiem_luu_cai_dat
+		kiem_luu_cai_dat(self)
 		# #307: hai ô tài khoản tồn kho BTP phải là tài khoản kho hợp lệ.
 		from vagabond.tai_khoan_btp import kiem_o_cau_hinh
 		kiem_o_cau_hinh(self)

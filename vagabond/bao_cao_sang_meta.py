@@ -60,6 +60,7 @@ TT_CHUA_RO = "chua_ro"
 TT_LOI = "loi"
 TT_TAT = "tat"
 TT_CAU_HINH = "thieu_cau_hinh"
+TT_SAI_DICH = "sai_dich"
 
 # Trạng thái từng phần việc #760, theo thứ tự tiến lên.
 B_CHUA = "Chưa nhận"
@@ -515,7 +516,7 @@ def quyet_dinh(ban_ghi, bay_gio):
 		tt = TT_CHUA_RO
 	if tt == TT_CHUA_RO:
 		return ("gui", True) if not ban_ghi.get("da_gui_lai") else ("bo_qua", False)
-	if tt in (TT_LOI, TT_CAU_HINH):
+	if tt in (TT_LOI, TT_CAU_HINH, TT_SAI_DICH):
 		return ("gui", False) if lan < SO_LAN_LOI_TOI_DA else ("bo_qua", False)
 	return "gui", False
 
@@ -531,7 +532,8 @@ def phan_loai_gui(loai_loi=None, http=None, j=None, chat=None):
 		return TT_CHUA_RO, "Hết giờ chờ Telegram trả lời; có thể đã gửi.", None
 	if http == 200 and isinstance(j, dict) and j.get("ok"):
 		r = j.get("result") or {}
-		if r.get("message_id") and str((r.get("chat") or {}).get("id")) == str(chat):
+		c = r.get("chat") or {}
+		if r.get("message_id") and str(c.get("id")) == str(chat) and c.get("type") == KIEU_RIENG:
 			return TT_DA_GUI, "", r.get("message_id")
 		return TT_CHUA_RO, "Telegram trả lời không khớp chat đã cài.", None
 	if http in (401, 404):
@@ -554,9 +556,68 @@ def kiem_cau_hinh(bat, co_token, token_dung_dang, chat):
 		loi.append("Chưa dán mã bot Telegram.")
 	elif not token_dung_dang:
 		loi.append("Mã bot Telegram không đúng dạng số:chuỗi.")
-	if not re.fullmatch(r"-?[1-9]\d{4,19}", str(chat or "").strip()):
+	chat = str(chat or "").strip()
+	if chat.startswith("-") or chat.startswith("@"):
+		loi.append("Bản tin chỉ gửi chat riêng của giám đốc; mã nhóm, kênh không dùng được.")
+	elif not re.fullmatch(r"[1-9]\d{4,19}", chat):
 		loi.append("Chưa điền hoặc sai mã chat Telegram nhận bản tin.")
 	return loi
+
+
+# ------------------------------------------- ghép chat riêng (anh Việt chặn #764)
+# Bản tin có số nội bộ nên chỉ được tới chat 1:1 của đúng người đã ghép. Ghép ở
+# Cài đặt: lưu mã bot và mã chat, máy đọc getChat (không gửi gì) và hiện tên chat
+# tìm thấy; giám đốc đọc thấy đúng mình thì tích xác nhận và Lưu. Trước MỖI lần
+# gửi đọc lại getChat và đối chiếu với bản ghép; sai thì chặn trước lời gọi gửi.
+
+KIEU_RIENG = "private"
+
+
+def ma_bot(token):
+	"""Số định danh bot là phần trước dấu hai chấm của mã bot. THUẦN."""
+	m = re.match(r"\s*(\d+):", str(token or ""))
+	return m.group(1) if m else ""
+
+
+def mo_ta_chat(info, loi):
+	"""Câu hiện ở ô Chat Telegram tìm thấy, để giám đốc xác nhận. THUẦN."""
+	if loi:
+		return "Chưa kiểm được: " + loi
+	info = info or {}
+	if info.get("type") != KIEU_RIENG:
+		return "Không dùng được: đây là %s, bản tin chỉ gửi chat riêng." % {
+			"group": "nhóm", "supergroup": "nhóm", "channel": "kênh"}.get(info.get("type"), "chat không rõ loại")
+	ten = " ".join(x for x in (info.get("first_name"), info.get("last_name")) if x) or "(không tên)"
+	return "Chat riêng với %s%s. Đúng là mình thì tích ô xác nhận rồi Lưu." % (
+		ten, (" (@%s)" % info["username"]) if info.get("username") else "")
+
+
+def ban_ghi_ghep(token, info, nguoi, luc):
+	"""Bản ghép lưu ở Cài đặt (không chứa mã bot). THUẦN."""
+	return {"bot": ma_bot(token), "chat": str((info or {}).get("id") or ""), "kieu": (info or {}).get("type"),
+		"ten": " ".join(x for x in ((info or {}).get("first_name"), (info or {}).get("last_name")) if x),
+		"username": (info or {}).get("username") or "", "nguoi": nguoi, "luc": luc}
+
+
+def kiem_dich(token, chat, ghep, info, loi_doc):
+	"""Trước MỖI lần gửi: None khi được gửi, ngược lại câu chặn. THUẦN.
+	Đối chiếu định danh (số bot, số chat, loại chat), không theo tên hiển thị."""
+	ghep = ghep or {}
+	if not ghep.get("chat") or not ghep.get("bot"):
+		return "Chưa ghép chat riêng: giám đốc lưu mã bot, mã chat, đọc tên chat tìm thấy rồi tích xác nhận."
+	if ghep["bot"] != ma_bot(token):
+		return "Mã bot đã đổi sau khi ghép; cần ghép lại."
+	if ghep["chat"] != str(chat or "").strip():
+		return "Mã chat đã đổi sau khi ghép; cần ghép lại."
+	if ghep.get("kieu") != KIEU_RIENG:
+		return "Bản ghép không phải chat riêng; cần ghép lại."
+	if loi_doc or not info:
+		return "Không kiểm được chat nhận với Telegram (%s); chưa gửi." % (loi_doc or "không có trả lời")
+	if info.get("type") != KIEU_RIENG:
+		return "Chat nhận không còn là chat riêng; chưa gửi."
+	if str(info.get("id")) != ghep["chat"]:
+		return "Telegram trả về chat khác chat đã ghép; chưa gửi."
+	return None
 
 
 def che(chu, bi_mat=()):
@@ -655,6 +716,74 @@ def _luu_tt(tt):
 def _bat():
 	"""Công tắc hiện hành, một nguồn cho chay, nhip, xem_truoc."""
 	return 1 if str(_o("bao_cao_sang_bat") or "0") in ("1", "True", "true") else 0
+
+
+def _ghep():
+	try:
+		return json.loads(_o("bao_cao_sang_ghep") or "{}") or {}
+	except Exception:
+		return {}
+
+
+def doc_chat(token, chat):
+	"""getChat: chỉ đọc thông tin chat, không gửi nội dung. Trả (info, câu lỗi)."""
+	if requests is None:
+		return None, "máy chủ thiếu thư viện requests"
+	try:
+		r = requests.post("https://%s/bot%s/getChat" % (TG_HOST, token), json={"chat_id": str(chat)},
+			timeout=(5, HAN_GIO), allow_redirects=False)
+		j = r.json()
+	except Exception as e:
+		return None, "không kết nối được Telegram (%s)" % type(e).__name__
+	if r.status_code == 200 and isinstance(j, dict) and j.get("ok") and isinstance(j.get("result"), dict):
+		return j["result"], ""
+	if r.status_code in (401, 404):
+		return None, "mã bot sai hoặc đã bị thu hồi"
+	return None, "Telegram không thấy chat này (giám đốc cần nhắn bot trước)"
+
+
+def kiem_luu_cai_dat(doc):
+	"""Gọi từ Vagabond Settings.validate. Đổi mã bot hay mã chat thì bỏ ghép và bỏ
+	tích xác nhận; còn chưa ghép thì đọc getChat để hiện tên chat; tích xác nhận
+	chỉ nhận khi lần lưu trước đã hiện đúng chat riêng đó và người lưu là giám đốc."""
+	chat = str(doc.get("bao_cao_sang_tg_chat") or "").strip()
+	if not chat:
+		# Chưa điền mã chat: không có gì để ghép, không đọc mã bot, không gọi Telegram.
+		if doc.get("bao_cao_sang_ghep") or doc.get("bao_cao_sang_xac_nhan") or doc.get("bao_cao_sang_chat_thay"):
+			doc.bao_cao_sang_ghep, doc.bao_cao_sang_xac_nhan, doc.bao_cao_sang_chat_thay = "", 0, ""
+		return
+	truoc = getattr(doc, "get_doc_before_save", lambda: None)()
+	moi = str(doc.get("bao_cao_sang_tg_token") or "")
+	cu = _mat("bao_cao_sang_tg_token")
+	doi_token = bool(moi) and set(moi) != {"*"} and moi != cu
+	token = moi if doi_token else cu
+	doi_chat = str((truoc.get("bao_cao_sang_tg_chat") if truoc else "") or "").strip() != chat
+	try:
+		ghep = json.loads(doc.get("bao_cao_sang_ghep") or "{}") or {}
+	except Exception:
+		ghep = {}
+	if doi_token or doi_chat or (ghep and (ghep.get("bot") != ma_bot(token) or ghep.get("chat") != chat)):
+		ghep = {}
+		if doi_token or doi_chat:
+			doc.bao_cao_sang_xac_nhan = 0
+	if not token or not chat:
+		ghep, doc.bao_cao_sang_xac_nhan, doc.bao_cao_sang_chat_thay = {}, 0, ""
+	elif not doc.get("bao_cao_sang_xac_nhan"):
+		ghep = {}
+		info, loi = doc_chat(token, chat)
+		doc.bao_cao_sang_chat_thay = mo_ta_chat(info, loi)
+	elif not ghep:
+		info, loi = doc_chat(token, chat)
+		thay = mo_ta_chat(info, loi)
+		if thay != str((truoc.get("bao_cao_sang_chat_thay") if truoc else "") or "") or not thay.startswith("Chat riêng"):
+			doc.bao_cao_sang_xac_nhan = 0
+			doc.bao_cao_sang_chat_thay = thay
+			frappe.msgprint("Chưa ghép chat bản tin sáng: đọc lại ô Chat Telegram tìm thấy, đúng chat riêng của mình thì tích xác nhận và Lưu.")
+		elif not (set(frappe.get_roles()) & QUYEN_XEM):
+			frappe.throw("Chỉ giám đốc xác nhận chat nhận bản tin sáng.", frappe.PermissionError)
+		else:
+			ghep = ban_ghi_ghep(token, info, frappe.session.user, _bay_gio().isoformat())
+	doc.bao_cao_sang_ghep = json.dumps(ghep, ensure_ascii=False) if ghep else ""
 
 
 def _cau_hinh():
@@ -849,12 +978,13 @@ def gui_telegram(token, chat, chu):
 	return phan_loai_gui(None, r.status_code, j, chat)
 
 
-def chay(bay_gio=None, gui=None):
+def chay(bay_gio=None, gui=None, doc_chat_tg=None):
 	"""Nhịp lịch 08:00, 08:20, 08:40 giờ Việt Nam. Công tắc tắt thì chỉ ghi nhịp.
 
-	gui: hàm gửi thay thế (ca kiểm truyền kênh gửi giả)."""
+	gui, doc_chat_tg: hàm gửi và hàm getChat thay thế (ca kiểm truyền bản giả)."""
 	bay_gio = bay_gio or _bay_gio()
 	gui = gui or gui_telegram
+	doc_chat_tg = doc_chat_tg or doc_chat
 	if not frappe.db.sql("select get_lock(%s, 0)", (KHOA,))[0][0]:
 		return {"bo_qua": "Đang có lượt khác."}
 	try:
@@ -886,6 +1016,16 @@ def chay(bay_gio=None, gui=None):
 			_luu_tt(tt)
 			frappe.db.commit()
 			return {"tt": TT_CAU_HINH, "loi": cfg["loi"]}
+		# Chặn TRƯỚC lời gọi gửi: đúng chat riêng đã ghép, đúng bot (anh Việt chặn #764).
+		loi_dich = kiem_dich(cfg["token"], cfg["chat"], _ghep(), *doc_chat_tg(cfg["token"], cfg["chat"]))
+		if loi_dich:
+			loi_dich = che(loi_dich, (cfg["token"],))
+			bg.update(tt=TT_SAI_DICH, loi=loi_dich, luc=bay_gio.isoformat())
+			ngay[d.isoformat()] = bg
+			_luu_tt(tt)
+			frappe.db.commit()
+			frappe.log_error(loi_dich, "Bản tin sáng: chặn gửi vì chat nhận chưa đúng %s" % d)
+			return {"tt": TT_SAI_DICH, "loi": loi_dich}
 		# Đọc số TRƯỚC khi đánh dấu đang gửi: đọc lâu không giữ dấu quá hạn.
 		cu = [ngay[k].get("bam") for k in sorted(ngay) if k < d.isoformat() and ngay[k].get("tt") == TT_DA_GUI]
 		chu, bam, _d = soan(bay_gio, cu[-1] if cu else None, gui_lai,
@@ -975,8 +1115,16 @@ TRUONG_MOI = {
 			"description": "Giám đốc tự tạo bot ở BotFather (hoặc dùng bot đang có) rồi tự dán vào đây. Hệ thống chỉ dùng ở máy chủ."},
 		{"fieldname": "bao_cao_sang_tg_chat", "fieldtype": "Data", "insert_after": "bao_cao_sang_tg_token",
 			"label": "Mã chat Telegram nhận bản tin",
-			"description": "Dãy số của chat riêng giám đốc với bot (nhóm thì có dấu trừ đầu)."},
-		{"fieldname": "col_bao_cao_sang", "fieldtype": "Column Break", "insert_after": "bao_cao_sang_tg_chat"},
+			"description": "Dãy số chat riêng 1:1 của giám đốc với bot (nhắn bot một câu trước). Không nhận nhóm, kênh."},
+		{"fieldname": "bao_cao_sang_chat_thay", "fieldtype": "Small Text", "insert_after": "bao_cao_sang_tg_chat",
+			"label": "Chat Telegram tìm thấy", "read_only": 1,
+			"description": "Máy đọc ở Telegram sau khi Lưu, không gửi tin. Đổi mã bot hay mã chat thì phải xác nhận lại."},
+		{"fieldname": "bao_cao_sang_xac_nhan", "fieldtype": "Check", "insert_after": "bao_cao_sang_chat_thay",
+			"label": "Tôi xác nhận đây là chat riêng của tôi",
+			"description": "Chỉ giám đốc tích, sau khi đã thấy đúng tên mình ở ô trên. Chưa xác nhận thì bản tin không gửi."},
+		{"fieldname": "bao_cao_sang_ghep", "fieldtype": "Long Text", "insert_after": "bao_cao_sang_xac_nhan",
+			"label": "Chat đã ghép (hệ thống ghi)", "read_only": 1, "hidden": 1},
+		{"fieldname": "col_bao_cao_sang", "fieldtype": "Column Break", "insert_after": "bao_cao_sang_ghep"},
 		{"fieldname": "bao_cao_sang_gh_token", "fieldtype": "Password", "insert_after": "col_bao_cao_sang",
 			"label": "Mã GitHub chỉ đọc (không bắt buộc)",
 			"description": "Để trống vẫn đọc được tiến độ vì repo công khai. Chỉ dán khi bản tin báo GitHub giới hạn lượt. "
