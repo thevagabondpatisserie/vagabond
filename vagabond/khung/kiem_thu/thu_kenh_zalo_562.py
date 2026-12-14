@@ -299,8 +299,8 @@ class _SoGia:
 			return []
 		raise AssertionError("câu SQL lạ: " + q[:60])
 
-	def get_all(self, dt, filters=None, fields=None, order_by=None, limit_page_length=None):
-		ra = [_Dong(d) for d in self.dong if all(d.get(k) == v for k, v in (filters or {}).items())]
+	def get_all(self, dt, filters=None, fields=None, order_by=None, limit_page_length=None, limit_start=0):
+		ra = [_Dong(d) for d in self.dong if all(d.get(k) == v for k, v in (filters or {}).items())][limit_start or 0:]
 		return ra[:limit_page_length] if limit_page_length else ra
 
 	def get_value(self, dt, ten, fields=None, as_dict=False):

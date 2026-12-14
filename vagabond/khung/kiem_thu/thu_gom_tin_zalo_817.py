@@ -185,7 +185,7 @@ def _soan_lo():
 	la("ba lần gửi: nhật ký, việc đầu ngày, tin ảnh", len(ra), 3)
 	la("nhật ký gom ba phiếu chữ, đúng thứ tự", ra[0][1], [0, 2])
 	dung("tiêu đề nhật ký", "Nhật ký kho cuối ngày (22:00) 14/12" in ra[0][0])
-	dung("mỗi phiếu một dòng kèm đường mở", "Đã nhập PN-1 | Mở: https://erp/x/1" in ra[0][0] and "https://erp/x/3" in ra[0][0])
+	dung("mỗi phiếu một dòng kèm đường mở", "Đã nhập PN-1: chi tiết | Mở: https://erp/x/1" in ra[0][0] and "https://erp/x/3" in ra[0][0])
 	la("việc đầu ngày", ra[1][1], [1, 3])
 	dung("tiêu đề việc đầu ngày là việc cần làm", ra[1][0].startswith(kz.soan_tin("viec", "x").split(":")[0]))
 	dung("tin có ảnh đi riêng kèm ảnh", ra[2][1] == [4] and ra[2][2] == "https://anh/1.png")
@@ -247,6 +247,38 @@ def _xa_gom_dung_gio():
 	la("chạy lại không gửi trùng", _xa_gom(so, hom.replace(hour=6, minute=5), [t562.nhom(), t562.nhom(chat_id="c2")]), [])
 	gui = _xa_gom(so, hom.replace(hour=22, minute=0))
 	dung("22:00 nhật ký kho đi", len(gui) == 1 and "Nhật ký kho cuối ngày (22:00)" in gui[0][1])
+
+
+@ca("v817 Codex #779 P2: hơn một lô (200) dòng nhật ký chưa tới giờ đứng trước không chắn việc kho 06:00 phía sau")
+def _xa_gom_nhieu_dong_chua_toi():
+	hom = D(2026, 12, 14)
+	n = kz.LO_GOP + 5
+	ds = [_dong(i, "kho_da_nhap", hom.replace(hour=5, minute=0)) for i in range(n)]
+	ds.append(_dong(n, "kho_ton_am", hom.replace(hour=5, minute=40)))
+	for i, d in enumerate(ds):
+		d["name"] = "G%04d" % i
+	so = t562._SoGia(ds)
+	gui = _xa_gom(so, hom.replace(hour=6, minute=0))
+	la("06:00 gửi đúng một tin việc kho đầu ngày", len(gui), 1)
+	dung("tin có việc tồn âm", "kho_ton_am" in gui[0][1] and "kho_da_nhap" not in gui[0][1])
+	la("dòng nhật ký vẫn giữ tới 22:00", sum(1 for d in so.dong if d["trang_thai"] == "Hoãn gom"), n)
+
+
+@ca("v817 Codex #779 P2: dòng tin gộp giữ tên kho, món, số tồn, mã phiếu, số tiền của tin gốc; tin quá dài gửi nguyên văn")
+def _dong_gom_giu_chi_tiet():
+	goc = kz.soan_tin("canh_bao", "Tồn kho dưới mức tối thiểu", ["Kho Giả A: Bột mì giả 2 kg (mức 10 kg)", "Kho Giả B: Bơ giả 1 kg (mức 5 kg)"],
+		"https://erp/yc")
+	d = kz.dong_gom(goc)
+	dung("giữ tiêu đề, bỏ biểu tượng loại tin", d.startswith("Tồn kho dưới mức tối thiểu: "))
+	dung("giữ từng kho, món, số", "Kho Giả A: Bột mì giả 2 kg (mức 10 kg)" in d and "Kho Giả B: Bơ giả 1 kg" in d)
+	dung("giữ đường mở", d.endswith("| Mở: https://erp/yc"))
+	gv = kz.soan_tin("ban_tin", "Xuất huỷ đã ghi giá vốn", ["Phiếu PXH-GIA-0001", "Giá vốn 1.234.000đ"], "https://erp/se")
+	dung("nhật ký kế toán giữ mã phiếu và số tiền", "PXH-GIA-0001" in kz.dong_gom(gv) and "1.234.000đ" in kz.dong_gom(gv))
+	con = [{"ma_tin": "kho_ton_duoi_muc", "noi_dung": goc}, {"ma_tin": "kho_ton_am", "noi_dung": kz.soan_tin("viec", "Tồn âm", ["m" * 900])}]
+	ra = kz.soan_lo_gom(con, "14/12")
+	la("tin ngắn vào dòng gom, tin dài đi nguyên văn", [x[1] for x in ra], [[0], [1]])
+	dung("tin gom có chi tiết kho", "Kho Giả A: Bột mì giả 2 kg" in ra[0][0])
+	la("tin dài nguyên văn, không cắt", ra[1][0], con[1]["noi_dung"])
 
 
 @ca("v817 xa_tin_gom: nhóm đang giờ im thì chờ hết im; việc đã xong thì bỏ; mạng hỏng thì giữ lại gửi lượt sau")

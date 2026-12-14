@@ -832,6 +832,30 @@ def dong_gop(noi_dung):
 	return d[:TOI_DA_DONG_GOP]
 
 
+def dong_gom(noi_dung):
+	"""THUẦN (v817, Codex #779 P2): một dòng của tin gộp theo giờ, GIỮ đủ chi tiết.
+
+	Khác dong_gop (giờ im, chỉ dòng đầu): tin gốc thường để tên kho, mặt hàng, số tồn,
+	mã phiếu, số tiền ở các dòng "- ...", nên dòng gom giữ tiêu đề (bỏ biểu tượng và
+	loại tin), mọi dòng chi tiết nối bằng "; ", rồi đường mở. Dài quá TOI_DA_DONG_GOP
+	thì trả None để người gọi gửi nguyên văn, không cắt mất chữ."""
+	ds = [x.strip() for x in str(noi_dung or "").split("\n") if x.strip()]
+	if not ds:
+		return ""
+	dau = ds[0]
+	for bt, ten in LOAI.values():
+		tien_to = "%s %s: " % (bt, ten.upper())
+		if dau.startswith(tien_to):
+			dau = dau[len(tien_to):]
+			break
+	mo = [x for x in ds[1:] if x.startswith("Mở")]
+	than = [x[2:].strip() if x.startswith("- ") else x for x in ds[1:] if not x.startswith("Mở")]
+	d = dau + ((": " + "; ".join(than)) if than else "")
+	if mo:
+		d += " | " + mo[0]
+	return d if len(d) <= TOI_DA_DONG_GOP else None
+
+
 def chia_lo_gop(dong, tieu_de="Tin trong giờ im", loai="ban_tin"):
 	"""THUẦN: chia các dòng tin gộp thành nhiều tin, mỗi tin <= TOI_DA_KY_TU.
 
@@ -877,7 +901,8 @@ def soan_lo_gom(con, ngay=""):
 
 	con: [{"ma_tin", "noi_dung", "anh"}] theo thứ tự tạo. Mỗi dòng gom (TIN_GOP) một tin
 	tiêu đề là tên dòng gom và ngày; dòng gom bản tin dài (tin_gop.GOM_NGUYEN_VAN) nối
-	nguyên văn, dòng gom khác mỗi tin một dòng (dòng đầu và đường mở). Tin có ảnh gửi
+	nguyên văn, dòng gom khác mỗi tin một dòng (dong_gom: tiêu đề, chi tiết, đường mở;
+	tin quá dài gửi nguyên văn riêng). Tin có ảnh gửi
 	riêng kèm ảnh. Trả [(nội dung, [chỉ số trong con], ảnh hoặc None)]."""
 	ra, anh = [], []
 	for (g, tieu_rieng), idx in tin_gop.chia_theo_dong_gom(con, GOP):
@@ -893,8 +918,14 @@ def soan_lo_gom(con, ngay=""):
 		ten = TIN_GOP[g][1] if g in TIN_GOP else "Tin gộp"
 		loai = "viec" if loai_gom[:1] == "v" else ("canh_bao" if loai_gom[:1] == "c" else "ban_tin")
 		tieu = ("%s %s" % (tieu_rieng or ten, ngay)).strip()
-		for tin, j in chia_lo_gop([dong_gop(con[i].get("noi_dung")) for i in chu], tieu, loai):
-			ra.append((tin, [chu[k] for k in j], None))
+		dong = [dong_gom(con[i].get("noi_dung")) for i in chu]
+		dai = [chu[k] for k, d in enumerate(dong) if d is None]
+		gon = [(chu[k], d) for k, d in enumerate(dong) if d is not None]
+		if gon:
+			for tin, j in chia_lo_gop([d for _, d in gon], tieu, loai):
+				ra.append((tin, [gon[k][0] for k in j], None))
+		for i in dai:
+			ra.append((con[i].get("noi_dung") or "", [i], None))
 	for i in sorted(anh):
 		ra.append((con[i].get("noi_dung") or "", [i], str(con[i].get("anh")).strip()))
 	return ra
@@ -1660,9 +1691,19 @@ def _gui_cac_phan(chat, con, cac_phan, ma, giu):
 def _nhan_lo_gom(chat_id, ma_lo, bay_gio):
 	"""v817: nhận NGUYÊN TỬ các tin Hoãn gom đã tới giờ gom của một nhóm (UPDATE có điều
 	kiện theo tên và trạng thái, hai lượt chạy chồng thì mỗi dòng chỉ một lượt nhận)."""
-	ds = frappe.get_all("Vagabond Tin Kenh", filters={"chat_id": chat_id, "trang_thai": HOAN_GOM},
-		fields=["name", "ma_tin", "creation"], order_by="creation asc", limit_page_length=LO_GOP)
-	ten = [r.name for r in ds if tin_gop.den_luot_gom(r.get("ma_tin"), r.get("creation"), bay_gio)]
+	# Codex #779 P2: lọc tới giờ TRƯỚC khi cắt lô. Đọc theo trang các dòng đang giữ (chỉ
+	# tên, mã, giờ tạo), gom đủ LO_GOP dòng đã tới giờ; dòng chưa tới giờ (vd. nhật ký
+	# 22:00) đứng trước không chắn dòng tới giờ (vd. việc kho 06:00) phía sau.
+	ten, dau = [], 0
+	while len(ten) < LO_GOP:
+		ds = frappe.get_all("Vagabond Tin Kenh", filters={"chat_id": chat_id, "trang_thai": HOAN_GOM},
+			fields=["name", "ma_tin", "creation"], order_by="creation asc, name asc",
+			limit_start=dau, limit_page_length=LO_GOP)
+		ten += [r.name for r in ds if tin_gop.den_luot_gom(r.get("ma_tin"), r.get("creation"), bay_gio)]
+		if len(ds) < LO_GOP:
+			break
+		dau += LO_GOP
+	ten = ten[:LO_GOP]
 	if not ten:
 		return []
 	frappe.db.sql("update `tabVagabond Tin Kenh` set trang_thai='Đang gửi gộp', ma_lo=%s, modified=%s where trang_thai=%s"
