@@ -1,4 +1,4 @@
-"""v808 (#772): dựng món GIẢ khai Bếp phụ trách D1 trên bench CI để chụp màn Desk.
+"""v809 (#772): dựng món GIẢ khai Bếp phụ trách D1 trên bench CI để chụp màn Desk.
 
 Chỉ chạy trên bench CI riêng (van_don_ci.khoa). Ô custom_bep_phu_trach do nen_bench
 dựng như site thật (chỉ Pastry, Baker, Lab); lựa chọn D1 phải đến từ after_migrate

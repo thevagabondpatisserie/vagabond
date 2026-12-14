@@ -47,7 +47,7 @@ cd "$GITHUB_WORKSPACE"
 node vagabond/khung/staging/kiem_kiem_banh.cjs || hong=1
 node vagabond/khung/staging/kiem_vai.cjs || hong=1
 node vagabond/khung/staging/kiem_man_theo_vai.cjs || hong=1
-# v808 (#772): D1 đến từ after_migrate hai lượt; dựng món giả D1 rồi chụp ô Bếp phụ trách.
+# v809 (#772): D1 đến từ after_migrate hai lượt; dựng món giả D1 rồi chụp ô Bếp phụ trách.
 cd "$VGB_BENCH/sites"
 ../env/bin/python -m vagabond.khung.staging.bep_d1_ci 2>&1 | tee "$VGB_ARTIFACTS/bep-d1-fixture.log" || hong=1
 cd "$GITHUB_WORKSPACE"

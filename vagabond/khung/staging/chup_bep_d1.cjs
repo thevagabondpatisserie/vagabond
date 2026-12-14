@@ -1,4 +1,4 @@
-// v808 (#772): chụp màn Desk Món có ô "Bếp phụ trách (ưu tiên hơn nhóm)" chọn D1,
+// v809 (#772): chụp màn Desk Món có ô "Bếp phụ trách (ưu tiên hơn nhóm)" chọn D1,
 // trên bench CI riêng (bench-ci.localhost, dữ liệu giả từ bep_d1_ci.py). Không phải site thật.
 const fs = require('fs');
 const path = require('path');

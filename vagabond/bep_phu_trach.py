@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v808: thêm lựa chọn "D1" vào ô "Bếp phụ trách" của Món và Nhóm hàng.
+"""v809: thêm lựa chọn "D1" vào ô "Bếp phụ trách" của Món và Nhóm hàng.
 
 Khải 14/12/2026: D1 vừa bán hàng vừa là bếp sản xuất, cần chọn D1 ở ô "Bếp phụ trách
 (ưu tiên hơn nhóm)" trên Món. Ô này là Custom Field tạo trên Desk ngày 29/07/2026

@@ -63,7 +63,7 @@ def tao_cau_truc_cu():
             actual, expected = f.get(key), row[key]
             if key == 'options':
                 actual, expected = actual or '', expected or ''
-                # v808 (#772): after_migrate chỉ CHÈN thêm D1 vào cuối ô Bếp phụ trách của
+                # v809 (#772): after_migrate chỉ CHÈN thêm D1 vào cuối ô Bếp phụ trách của
                 # Item, Item Group. Chấp nhận đúng bản sau migrate đó, không nới cho ô khác.
                 if row['fieldname'] == 'custom_bep_phu_trach' and row['dt'] in ('Item', 'Item Group'):
                     from vagabond.bep_phu_trach import them_lua_chon

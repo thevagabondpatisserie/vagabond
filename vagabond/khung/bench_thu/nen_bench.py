@@ -248,7 +248,7 @@ def dung():
 	# mọi câu đọc bút toán lọc vgb_huy; site có bốn ô này trên Journal Entry.
 	_truong("Journal Entry", [{k: v for k, v in f.items() if k != "dt"}
 		for f in cu["fields"] if f["dt"] == "Journal Entry" and f["fieldname"].startswith("vgb_huy")])
-	# v808: ô Bếp phụ trách của Món, Nhóm hàng tạo trên Desk 29/07 (site có, chưa có D1).
+	# v809: ô Bếp phụ trách của Món, Nhóm hàng tạo trên Desk 29/07 (site có, chưa có D1).
 	# Dựng đúng lựa chọn cũ để ca thu_bep_phu_trach_808 kiểm bước chèn D1 lúc migrate.
 	for _dt, _sau in (("Item", "item_group"), ("Item Group", "item_group_name")):
 		_truong(_dt, [dict({k: v for k, v in f.items() if k != "dt"}, insert_after=_sau)

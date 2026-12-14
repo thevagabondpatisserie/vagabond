@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v808 (Khải 14/12/2026): ô "Bếp phụ trách" của Món và Nhóm hàng có thêm lựa chọn D1.
+"""v809 (Khải 14/12/2026): ô "Bếp phụ trách" của Món và Nhóm hàng có thêm lựa chọn D1.
 
 Dữ liệu giả cùng dạng (MON-x, NHOM-x). Kiểm:
   - chèn lựa chọn giữ nguyên thứ tự, dòng trống đầu, lựa chọn cũ; chạy hai lượt không trùng;
@@ -23,7 +23,7 @@ GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.ab
 CU = "\nBếp Pastry\nBếp Baker\nBếp Lab"
 
 
-@ca("v808 chèn D1 vào cuối, giữ dòng trống đầu và thứ tự cũ; lượt hai không đổi gì")
+@ca("v809 chèn D1 vào cuối, giữ dòng trống đầu và thứ tự cũ; lượt hai không đổi gì")
 def _them():
 	moi, them = bpt.them_lua_chon(CU)
 	la("lượt một", (moi, them), (CU + "\nD1", ["D1"]))
@@ -68,7 +68,7 @@ def _frappe(db):
 	return f
 
 
-@ca("v808 migrate hai lượt: chỉ ghi options của hai Custom Field một lần, không ghi Món hay Nhóm hàng")
+@ca("v809 migrate hai lượt: chỉ ghi options của hai Custom Field một lần, không ghi Món hay Nhóm hàng")
 def _dung_hai_luot():
 	db = _Db({"Item": {"name": "Item-custom_bep_phu_trach", "options": CU},
 		"Item Group": {"name": "Item Group-custom_bep_phu_trach", "options": CU}})
@@ -81,7 +81,7 @@ def _dung_hai_luot():
 	la("options cuối", [x["options"] for x in db.cf.values()], [CU + "\nD1"] * 2)
 
 
-@ca("v808 site chưa có ô Bếp phụ trách: bỏ qua, không tạo ô mới, không ghi gì")
+@ca("v809 site chưa có ô Bếp phụ trách: bỏ qua, không tạo ô mới, không ghi gì")
 def _chua_co_o():
 	db = _Db({})
 	with um.patch.object(bpt, "frappe", _frappe(db)):
@@ -108,7 +108,7 @@ def _hai_o():
 		"Item Group": {"name": "Item Group-custom_bep_phu_trach", "options": CU}}
 
 
-@ca("v808 ghi Custom Field hỏng (ô thứ nhất hoặc thứ hai): migrate báo hỏng, không nuốt lỗi; vẫn thử ô còn lại, Error Log đủ")
+@ca("v809 ghi Custom Field hỏng (ô thứ nhất hoặc thứ hai): migrate báo hỏng, không nuốt lỗi; vẫn thử ô còn lại, Error Log đủ")
 def _loi_ghi():
 	for hong, con_lai in (("Item-custom_bep_phu_trach", "Item Group"), ("Item Group-custom_bep_phu_trach", "Item")):
 		db = _DbHong(_hai_o(), hong)
@@ -139,7 +139,7 @@ def _ks_frappe(o_mon, nhom, bep_nhom):
 	return f
 
 
-@ca("v808 máy chủ: ô trên Món ưu tiên hơn nhóm, kể cả D1 hay Bếp Lab (không leo lên nhóm Baker)")
+@ca("v809 máy chủ: ô trên Món ưu tiên hơn nhóm, kể cả D1 hay Bếp Lab (không leo lên nhóm Baker)")
 def _uu_tien_mon():
 	def bep(o_mon, bep_nhom="Bếp Baker"):
 		with um.patch.object(ks, "frappe", _ks_frappe(o_mon, "NHOM-A", bep_nhom)):
@@ -155,7 +155,7 @@ def _uu_tien_mon():
 	dung("bảng bếp có kho vẫn chỉ Baker, Pastry", sorted(ks.BEP) == ["baker", "pastry"])
 
 
-@ca("v808 nhóm gần nhất đã khai thì quyết: nhóm con D1, nhóm cha Baker -> không rơi về Baker (Codex 14/12)")
+@ca("v809 nhóm gần nhất đã khai thì quyết: nhóm con D1, nhóm cha Baker -> không rơi về Baker (Codex 14/12)")
 def _nhom_gan_nhat():
 	bep_cua = {"NHOM-CHA": "Bếp Baker", "NHOM-CON": "D1"}
 	cha = {"NHOM-CON": "NHOM-CHA", "NHOM-CHAU": "NHOM-CON"}
@@ -176,7 +176,7 @@ def _nhom_gan_nhat():
 	la("Món Pastry vẫn thắng", mon("Bếp Pastry"), "pastry")
 
 
-@ca("v808 tin bếp BC18: món D1 không gửi bếp Baker/Pastry (vào danh sách kế toán như cũ)")
+@ca("v809 tin bếp BC18: món D1 không gửi bếp Baker/Pastry (vào danh sách kế toán như cũ)")
 def _bc18():
 	la("D1 -> không bếp", {"baker": "Baker", "pastry": "Pastry"}.get(ks.bep_tu_chuoi("D1") or "", ""), "")
 	s = io.open(os.path.join(GOC, "vagabond", "tin_hao_hut.py"), encoding="utf-8").read()
@@ -185,7 +185,7 @@ def _bc18():
 	la("tab công thức: nhánh Nước vẫn là Quầy Bar", ct.phan_tab(True, "D1", "Cacao"), "bar")
 
 
-@ca("v808 after_migrate gọi bep_phu_trach.dung; app không thêm D1 vào bếp nhận phiếu yêu cầu")
+@ca("v809 after_migrate gọi bep_phu_trach.dung; app không thêm D1 vào bếp nhận phiếu yêu cầu")
 def _noi():
 	s = io.open(os.path.join(GOC, "vagabond", "hooks.py"), encoding="utf-8").read()
 	dung("đăng ký after_migrate", 'after_migrate.append("vagabond.bep_phu_trach.dung")' in s)
@@ -206,7 +206,7 @@ def _noi():
 	dung("phiếu xin máy lập chỉ gán bếp nhận khi có trong options", "if bep_nhan in (meta.get_field(\"custom_bep_nhan\").options" in ks_s)
 
 
-@ca("v808 ca bench chung không sửa Custom Field dùng chung; phép thử migrate chỉ ở CI riêng có khoá")
+@ca("v809 ca bench chung không sửa Custom Field dùng chung; phép thử migrate chỉ ở CI riêng có khoá")
 def _cach_ly():
 	kt = io.open(os.path.join(GOC, "vagabond", "khung", "kiem_that", "thu_bep_phu_trach_808.py"), encoding="utf-8").read()
 	dong = [d for d in kt.split("\n") if not d.lstrip().startswith("#")]

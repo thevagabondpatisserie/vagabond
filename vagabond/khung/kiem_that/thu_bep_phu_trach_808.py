@@ -1,4 +1,4 @@
-"""v808: ô "Bếp phụ trách" có D1, chạy trên ERPNext thật.
+"""v809: ô "Bếp phụ trách" có D1, chạy trên ERPNext thật.
 
 Ca này nằm trong bộ chung có thể chạy trên site thật, nên KHÔNG gọi bep_phu_trach.dung()
 và KHÔNG ghi Custom Field (metadata dùng chung, savepoint không cách ly cache; Codex #773).
@@ -6,7 +6,7 @@ Phép thử migrate hai lượt, giữ lựa chọn lạ nằm ở staging/bep_d
 bench CI riêng (khoá fail-closed van_don_ci.khoa).
 
 Ở đây chỉ ĐỌC options đang có. Có D1 (bench CI sau hai lượt migrate, hoặc site đã
-phát hành v808) thì:
+phát hành v809) thì:
 - Món, Nhóm hàng GIẢ (KT808-...) lưu được D1 và đọc lại đúng; giá trị lạ vẫn bị ERPNext chặn;
 - máy chủ: Món D1 hay nhóm con D1 không rơi về nhóm cha Baker (cây nhóm chỉ đọc ba nhóm
   của ca, lọc trong truy vấn; get_all Item Group không lọc làm đỏ ca);
@@ -36,7 +36,7 @@ def _nhom(ten, cha, bep):
 	return d.name
 
 
-@ca("v808 site: Món, Nhóm giả lưu và đọc lại D1; nhóm gần nhất quyết; không ghi Custom Field dùng chung")
+@ca("v809 site: Món, Nhóm giả lưu và đọc lại D1; nhóm gần nhất quyết; không ghi Custom Field dùng chung")
 def _():
 	import os
 	bench_ci = os.environ.get("GITHUB_ACTIONS") == "true" and frappe.local.site == "bench-ci.localhost"
@@ -44,7 +44,7 @@ def _():
 	co_d1 = all(v is not None and "D1" in [x.strip() for x in v.split("\n")] for v in op.values())
 	if not co_d1:
 		# Không tự thêm: chỉ after_migrate được sửa ô dùng chung.
-		dung("site chưa có D1 trong ô Bếp phụ trách (chưa phát hành v808): bỏ qua, không ghi gì", not bench_ci)
+		dung("site chưa có D1 trong ô Bếp phụ trách (chưa phát hành v809): bỏ qua, không ghi gì", not bench_ci)
 		return
 	truoc = _dem_that()
 	for dt in bpt.LOAI_CO_O:
