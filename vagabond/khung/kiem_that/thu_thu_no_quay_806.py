@@ -465,7 +465,7 @@ def _trong_phieu_da_chuyen():
 			x = q.xem_truoc(n.si.name, n.diem)
 			la("màn: tối đa theo phiếu", (x["duoc_thu"], x["toi_da"], x["phieu_con"]), (1, min(300000.0, con), con))
 			truoc = _pe_cua(n.si.name)
-			_chan("cà quá số phiếu còn: không giữ lượt", lambda: _bat(n, 300000, 300000), "chỉ còn phải thu")
+			_chan("cà quá số phiếu còn: không giữ lượt", lambda: _bat(n, 300000, 300000), "chỉ còn được cà")
 			la("không lập phiếu thu", _pe_cua(n.si.name), truoc)
 			r = khong_nem("cà đúng số phiếu còn", lambda: _thu(n, con, 300000))
 			if not r:
@@ -475,3 +475,32 @@ def _trong_phieu_da_chuyen():
 			la("phiếu cộng dồn tiền quầy, chuyển khoản vẫn để khớp sau", flt(frappe.db.get_value("Vagabond Cong No", p.name, "da_thu")), con)
 			la("một tin kế toán", [k.get("ma_tin") for k in tin], ["kt_tnq_phieu"])
 
+
+
+@ca("Codex #780 vòng 3: hai bill cùng phiếu đòi nợ xin lượt nối nhau trên ERPNext thật: bill sau không được cà quá số phiếu còn sau lượt bill trước; bỏ lượt bill trước thì bill sau cà được")
+def _hai_bill_mot_phieu():
+	from vagabond import cong_no, kenh_zalo
+
+	n = _dung_nen()
+	with _canh(n), patch.object(kenh_zalo, "bao", lambda *a, **k: None), patch.object(tt, "xep_gui_thu", lambda ds: None):
+		_da_tra_truoc(n)
+		_mo_ca(n)
+		p = khong_nem("lập phiếu hai bill", lambda: _phieu([n.si, n.dc], n.kh))
+		if not p:
+			return
+		# SePay giả lập: phiếu đã nhận chuyển khoản, còn phải thu đúng 300.000.
+		da_ve = flt(p.tong_tien) - 300000
+		with patch.object(cong_no, "_gd_chua_ghi", lambda ma_gd, gd: {"BT-GIA-8162": da_ve}), \
+				patch.object(cong_no, "_sepay_cn", lambda ma: {"gd": ["BT-GIA-8162"]}):
+			la("phiếu còn phải thu 300.000", cong_no.con_phai_thu_phieu(p.name), 300000.0)
+			a = khong_nem("bill thứ nhất giữ lượt 300.000", lambda: _bat(n, 300000, 300000))
+			if not a or not a.get("ok"):
+				return
+			x = q.xem_truoc(n.dc.name, n.diem)
+			la("màn bill thứ hai thấy hết chỗ cà", (x["duoc_thu"], x["toi_da"]), (0, 0.0))
+			truoc = _pe_cua(n.dc.name)
+			_chan("bill thứ hai cùng phiếu: không giữ lượt", lambda: _bat(n, 300000, 400000, si=n.dc.name), "đang giữ lượt cà")
+			la("bill thứ hai không có lượt, không phiếu thu", (q.doc_cho(q._doc_o(n.dc.name)), _pe_cua(n.dc.name)), (None, truoc))
+			q.bo_cho(n.si.name, a["cho"]["phien"], "da_huy")
+			b = khong_nem("bỏ lượt bill thứ nhất rồi bill thứ hai giữ lượt", lambda: _bat(n, 300000, 400000, si=n.dc.name))
+			la("bill thứ hai giữ được", (b or {}).get("ok"), 1)

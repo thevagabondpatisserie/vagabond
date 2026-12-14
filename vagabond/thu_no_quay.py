@@ -171,11 +171,17 @@ def loi_phieu_con(so, phieu):
 		return ""
 	con = _so(phieu.get("con"))
 	if con < TIEN_TOI_THIEU:
+		if _so(phieu.get("giu")) >= TIEN_TOI_THIEU:
+			return ("Bill khác của phiếu đòi nợ %s đang giữ lượt cà đủ số phiếu còn phải thu. "
+				"Không cà thêm; xử lý xong lượt kia trước." % phieu.get("ma"))
 		return ("Phiếu đòi nợ %s đã nhận đủ tiền (khách chuyển theo phiếu, chờ kế toán khớp). "
 			"Không cà thẻ; báo kế toán." % phieu.get("ma"))
 	if _so(so) > con + LECH:
-		return ("Phiếu đòi nợ %s chỉ còn phải thu %s đ (khách đã chuyển một phần theo phiếu). "
-			"Chỉ cà đúng hoặc ít hơn số này." % (phieu.get("ma"), _vnd(con)))
+		giu = _so(phieu.get("giu"))
+		vi_sao = ("bill khác của phiếu đang giữ lượt cà %s đ" % _vnd(giu)) if giu >= TIEN_TOI_THIEU \
+			else "khách đã chuyển một phần theo phiếu"
+		return ("Phiếu đòi nợ %s chỉ còn được cà %s đ (%s). "
+			"Chỉ cà đúng hoặc ít hơn số này." % (phieu.get("ma"), _vnd(con), vi_sao))
 	return ""
 
 
@@ -645,14 +651,20 @@ def bat_dau(si=None, quay=None, pt=None, so=None, con_bao=None):
 	_kiem_hd_ton_tai(si)
 	if not _co_o_cho():
 		frappe.throw("Site chưa có ô giữ lượt cà thẻ. Báo kỹ thuật chạy cập nhật (Migrate) rồi mới thu.")
-	hd = _hd(si, khoa_hang=True)
+	# Codex #780: tờ trong phiếu đòi nợ thì khoá PHIẾU trước tờ (cùng thứ tự
+	# cong_no, cùng thu): hai bill cùng phiếu xin lượt nối nhau, bill sau thấy
+	# lượt bill trước đang giữ và không được cà quá số phiếu còn.
+	pd = _phieu_doi_mo(si)
+	hd = _hd(si, khoa_hang=True, khoa_phieu=pd and pd.get("name"))
+	if pd:
+		pd = _phieu_doi_mo(si)
 	o = _doc_o(si, khoa=True)
 	cho = doc_cho(o)
 	if cho:
 		return {"ok": 0, "cho": _cho_cho_man(cho)}
 	ds_pt = _ds_pt()
 	tom = thu_tien.tom_tat_thu(si) or {}
-	loi = loi_bat_dau(hd, tom, pt, pt_the_quay(ds_pt), so, con_bao, _cong_ty(), _phieu_va_con(si))
+	loi = loi_bat_dau(hd, tom, pt, pt_the_quay(ds_pt), so, con_bao, _cong_ty(), _phieu_va_con(si, pd) if pd else None)
 	if loi:
 		frappe.throw(loi)
 	if not thu_tien.tk_tien_thu(hd.company, pt)[0]:
@@ -771,11 +783,34 @@ def _con_phieu(ten_phieu):
 		return None
 
 
-def _phieu_va_con(si):
-	pd = _phieu_doi_mo(si)
+def con_kha_dung(con_phieu, dang_giu):
+	"""Số phiếu đòi nợ còn được cà ở quầy: số phiếu còn phải thu trừ các lượt
+	cà đang giữ trên TỜ KHÁC của cùng phiếu (chưa ghi nên chưa trừ vào phiếu).
+	None khi đọc phiếu hỏng. THUẦN (Codex #780)."""
+	if con_phieu is None:
+		return None
+	return max(0.0, _so(con_phieu) - sum(_so(x) for x in (dang_giu or [])))
+
+
+def _giu_tren_phieu(ten_phieu, tru_si):
+	"""Số tiền các lượt cà ĐANG GIỮ trên những tờ khác cùng phiếu."""
+	if not _co_o_cho():
+		return []
+	r = frappe.db.sql("""select si.`%s` from `tabVagabond Cong No Dong` d
+		inner join `tabSales Invoice` si on si.name = d.hoa_don
+		where d.parent = %%s and d.hoa_don != %%s""" % O_CHO, (ten_phieu, tru_si))
+	return [c["so"] for c in (doc_cho(x[0]) for x in r) if c]
+
+
+def _phieu_va_con(si, pd=None):
+	"""{"ma", "con", "giu"} của phiếu đòi nợ đang giữ tờ; "con" là số còn được
+	cà (đã trừ lượt đang giữ trên tờ khác cùng phiếu). None khi tờ ngoài phiếu."""
+	pd = pd or _phieu_doi_mo(si)
 	if not pd:
 		return None
-	return {"ma": pd.get("ma_phieu") or pd.get("name"), "con": _con_phieu(pd["name"])}
+	giu = _giu_tren_phieu(pd["name"], si)
+	return {"ma": pd.get("ma_phieu") or pd.get("name"), "con": con_kha_dung(_con_phieu(pd["name"]), giu),
+		"giu": sum(_so(x) for x in giu)}
 
 
 @frappe.whitelist()
