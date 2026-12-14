@@ -237,6 +237,18 @@ def nguon_chung(ds_nguon):
 	return max(dau, key=lambda t: (dem[t], -dau.index(t)))
 
 
+def chon_bank_account(ds_ten, tk_chi):
+	"""Bank Account duy nhất của một tài khoản sổ cái. THUẦN.
+
+	Hồ sơ đã chọn tài khoản chi và nó nằm trong danh sách thì lấy nó; không thì
+	chỉ kết luận khi sổ cái có đúng một Bank Account. Nhiều mà không chọn được
+	là chuỗi rỗng (không đoán, Codex #776)."""
+	ds = [t for t in ds_ten or [] if t]
+	if tk_chi and tk_chi in ds:
+		return tk_chi
+	return ds[0] if len(ds) == 1 else ""
+
+
 def kiem_nguon(x):
 	"""Tài khoản chi của một dòng. THUẦN.
 
@@ -747,26 +759,41 @@ def _dong_tep(doc):
 
 
 def _nguon_cua(doc):
-	"""Tài khoản chi của hồ sơ: một nguồn với Dò SePay (`doi_chieu_app._nguon`).
+	"""Bank Account chi tiền của hồ sơ. Trả ({tk, ten, mb, so_cai}, "") hoặc
+	(None, lý do). `tk` là TÊN BANK ACCOUNT: hai Bank Account cùng trỏ một tài
+	khoản sổ cái vẫn là hai tài khoản chi khác nhau (Codex #776).
 
-	Trả ({tk, ten, mb}, "") hoặc (None, lý do). Lỗi đọc nguồn không bật hộp
-	thông báo trên màn lô: xoá thông báo frappe.throw vừa thêm."""
+	Sổ cái lấy qua `doi_chieu_app._nguon`, một nguồn với Dò SePay. Hồ sơ hoàn
+	ứng không hoá đơn còn chờ giám đốc chưa có hoá đơn (hoá đơn sinh lúc giám
+	đốc duyệt) nên chưa dựng được kế hoạch chi: khi đó lấy đúng tài khoản mà
+	thân ghi nhận sẽ dùng, `tra_tien_app.tk_tien_chi` (Codex #776).
+	Lỗi đọc nguồn không bật hộp thông báo trên màn lô."""
 	from vagabond import doi_chieu_app
+	from vagabond import tra_tien_app
 
-	so_tb = len(frappe.local.message_log or [])
+	so_tb = len(getattr(frappe.local, "message_log", None) or [])
 	try:
-		cty, tk, _con = doi_chieu_app._nguon(doc)
+		cty, so_cai, _con = doi_chieu_app._nguon(doc)
 	except frappe.ValidationError as e:
-		if frappe.local.message_log:
+		if getattr(frappe.local, "message_log", None):
 			del frappe.local.message_log[so_tb:]
-		return None, str(e)[:200]
-	bas = frappe.get_all("Bank Account", filters={"company": cty, "account": tk},
+		chua_hd = not any(d.get("hoa_don") for d in doc.get("dong") or [])
+		if not ((doc.get("loai") or "") == LOAI_HU and doc.get("trang_thai") == HS_CHO_GD and chua_hd):
+			return None, str(e)[:200]
+		cty = _hs()._cong_ty_chung_tu()
+		so_cai, _ba = tra_tien_app.tk_tien_chi(cty, doc.get("phuong_thuc"), doc.get("tk_chi"))
+		if not so_cai:
+			return None, str(e)[:200]
+	bas = frappe.get_all("Bank Account", filters={"company": cty, "account": so_cai, "disabled": 0},
 		fields=["name", "bank"], limit_page_length=0)
-	if doc.get("tk_chi") and any(b.name == doc.tk_chi for b in bas):
-		bas = [b for b in bas if b.name == doc.tk_chi]
-	ten = ", ".join(sorted(b.name for b in bas)) or tk
-	mb = bool(bas) and all(la_mb(b.bank) or la_mb(b.name) for b in bas)
-	return {"tk": tk, "ten": ten, "mb": mb}, ""
+	ten = chon_bank_account([b.name for b in bas], doc.get("tk_chi"))
+	if not ten:
+		if not bas:
+			return None, "tài khoản %s không gắn Bank Account nào (không phải tài khoản ngân hàng)" % so_cai
+		return None, ("tài khoản sổ cái %s có %d Bank Account, hồ sơ chưa chọn tài khoản chi. "
+			"Mở hồ sơ chọn tài khoản chi" % (so_cai, len(bas)))
+	b = next(x for x in bas if x.name == ten)
+	return {"tk": ten, "ten": ten, "mb": la_mb(b.bank) or la_mb(b.name), "so_cai": so_cai}, ""
 
 
 def _doc_dong(doc, tep, tru_ma, sepay, nguon=None, loi_nguon="", nguon_lo="", ten_nguon_lo=""):

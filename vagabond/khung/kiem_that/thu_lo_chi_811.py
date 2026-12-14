@@ -137,15 +137,18 @@ def _hoan_ung():
 
 @ca("v811 lô chi: hoàn ứng mà tài khoản nhận là của nhà cung cấp (không phải người ứng) thì Bị chặn, câu gọi người ứng")
 def _hoan_ung_sai_tk():
+	truoc = _dem_that()
 	hd, h, g, ba = _ho_so("Hoan ung HD", 1310000, tk_nhan_cua=lambda h, hd: hd.supplier)
 	lo = _tao_lo([h.name])
 	d = lo["dong"][0]
 	la("bị chặn", d["ket_qua"], lc.CHAN)
 	dung("lý do nói tài khoản của người ứng", any("người ứng" in x["cau"] for x in d["ly_do"] if x["muc"] == lc.CHAN))
+	la("bản ghi thật giữ nguyên (Codex #776)", _dem_that(), truoc)
 
 
 @ca("v811 lô chi: hai hồ sơ chi từ hai tài khoản khác nhau trong một lô thì dòng lệch tài khoản chung bị chặn (đọc cột tk_chi, Bank Account thật)")
 def _hai_nguon():
+	truoc = _dem_that()
 	hd, h, g, ba = _ho_so("TK cong ty", 1120000)
 	hd2, h2, g2, ba2 = _ho_so("TK cong ty", 1240000)
 	lo = _tao_lo([h.name, h2.name])
@@ -153,3 +156,46 @@ def _hai_nguon():
 	la("dòng thứ hai lệch tài khoản chung bị chặn", dong[h2.name]["ket_qua"], lc.CHAN)
 	dung("lý do nói tài khoản chung", any("tài khoản chi chung của lô" in x["cau"] for x in dong[h2.name]["ly_do"]))
 	dung("dòng đầu không bị chặn vì tài khoản chung", not any("tài khoản chi chung của lô" in x["cau"] for x in dong[h.name]["ly_do"]))
+	la("bản ghi thật giữ nguyên (Codex #776)", _dem_that(), truoc)
+
+
+@ca("v811 lô chi (Codex #776): hai Bank Account MB cùng MỘT tài khoản sổ cái vẫn là hai tài khoản chi, hồ sơ chọn tài khoản kia bị chặn")
+def _cung_so_cai():
+	from vagabond.ngan_hang import chuan_hoa_hoac_bao
+	truoc = _dem_that()
+	hd, h, g, ba = _ho_so("TK cong ty", 1150000)
+	hd2, h2, g2, ba2 = _ho_so("TK cong ty", 1260000)
+	so_cai = frappe.db.get_value("Bank Account", ba, "account")
+	ba_moi = _luu(frappe.get_doc({"doctype": "Bank Account", "account_name": "Kiểm 811 " + frappe.generate_hash(length=8),
+		"bank": chuan_hoa_hoac_bao("MB"), "company": cong_ty(), "is_company_account": 1,
+		"account": so_cai, "bank_account_no": "811" + frappe.generate_hash(length=10)})).name
+	frappe.db.set_value(DT, h2.name, "tk_chi", ba_moi, update_modified=False)
+	lo = _tao_lo([h.name, h2.name])
+	dong = {d["ho_so"]: d for d in lo["dong"]}
+	la("hồ sơ chọn Bank Account khác trên cùng sổ cái bị chặn", dong[h2.name]["ket_qua"], lc.CHAN)
+	dung("lý do nói tài khoản chi chung, gọi đúng Bank Account", any(
+		"tài khoản chi chung của lô" in x["cau"] and ba_moi in x["cau"] for x in dong[h2.name]["ly_do"]))
+	dung("hồ sơ đầu không bị chặn vì nguồn", not any("tài khoản chi" in x["cau"] and x["muc"] == lc.CHAN for x in dong[h.name]["ly_do"]))
+	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
+
+
+@ca("v811 lô chi (Codex #776): hoàn ứng không HĐ còn chờ giám đốc (chưa có hoá đơn, dòng chưa có tài khoản) vẫn xác định được tài khoản chi")
+def _hoan_ung_cho_gd():
+	truoc = _dem_that()
+	cty = cong_ty()
+	tk, ba = _ngan_hang_gia(cty)
+	ung = _ncc_gia()
+	h = frappe.new_doc(DT)
+	h.ma = hs._sinh_ma()
+	h.loai, h.ngay, h.tk_chi = "Hoan ung", today(), ba
+	h.nha_cung_cap = h.nguoi_ung = ung
+	h.ten_ncc = h.ten_nguoi_ung = frappe.db.get_value("Supplier", ung, "supplier_name")
+	h.trang_thai, h.da_tam_ung = hs.TT_CHO_GD, 0
+	# Đúng dạng tao_hoan_ung để lại: dòng gõ tay, chưa có hoá đơn, tk_no, tk_co.
+	h.append("dong", {"noi_dung": "Mua lẻ kiểm 811", "so_tien": 640000, "ma_giao_dich": "GD-KIEM811-" + frappe.generate_hash(length=5)})
+	_luu(h)
+	lo = _tao_lo([h.name])
+	d = lo["dong"][0]
+	dung("không kẹt Chưa xác định tài khoản chi", not any("Chưa xác định được tài khoản chi" in x["cau"] for x in d["ly_do"]))
+	dung("không bị chặn vì ngân hàng (tài khoản chi MB của ca)", not any("không phải tài khoản MB" in x["cau"] for x in d["ly_do"]))
+	la("bản ghi thật giữ nguyên", _dem_that(), truoc)

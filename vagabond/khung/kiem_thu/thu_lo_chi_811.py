@@ -181,7 +181,7 @@ def _ung_vien():
 	dung("mọi loại vào lô có nhóm chip", all(lc.NHOM_LOAI.get(k) for k in lc.LOAI_VAO_LO))
 
 
-@ca("v811 lô chi: lỗi đọc nguồn chi không để lại hộp thông báo; nguồn có Bank Account ngoài MB là không MB")
+@ca("v811 lô chi: lỗi đọc nguồn chi không để lại hộp thông báo; nguồn là Bank Account (tk_chi), không đoán khi sổ cái có nhiều Bank Account")
 def _nguon_cua():
 	from vagabond import doi_chieu_app as dca
 
@@ -195,12 +195,77 @@ def _nguon_cua():
 	la("không có nguồn", n, None)
 	dung("giữ lý do", "nhiều nguồn chi" in loi)
 	la("xoá đúng thông báo vừa thêm", fr.local.message_log, ["cu"])
+	loc = []
 	ba = [fr._dict(name="MB-GIA-0001", bank="MB - Ngân hàng TMCP Quân đội"), fr._dict(name="OCB-GIA", bank="OCB")]
-	with um.patch.object(dca, "_nguon", lambda d: ("CTY", "112-GIA", 1)), um.patch.object(fr, "get_all", lambda *a, **k: ba):
+
+	def get_all(dt_, filters=None, **k):
+		loc.append(filters)
+		return ba
+	with um.patch.object(dca, "_nguon", lambda d: ("CTY", "112-GIA", 1)), um.patch.object(fr, "get_all", get_all):
 		n, _l = lc._nguon_cua(_doc("APP-GIA-7", "TK cong ty", []))
-		la("tk_chi chọn đúng Bank Account", (n["ten"], n["mb"]), ("MB-GIA-0001", True))
-		d = _doc("APP-GIA-8", "NCC", [])
-		d.tk_chi = ""
+		la("tk_chi chọn đúng Bank Account, tk là tên Bank Account", (n["tk"], n["mb"], n["so_cai"]), ("MB-GIA-0001", True, "112-GIA"))
+		la("lọc Bank Account đang dùng của đúng sổ cái", loc[-1], {"company": "CTY", "account": "112-GIA", "disabled": 0})
+		d = _doc("APP-GIA-8", "TK cong ty", [])
+		d["tk_chi"] = "OCB-GIA"
 		n, _l = lc._nguon_cua(d)
-		la("hai Bank Account, một ngoài MB", n["mb"], False)
+		la("chọn OCB là ngoài MB", (n["tk"], n["mb"]), ("OCB-GIA", False))
+		d["tk_chi"] = ""
+		n, loi = lc._nguon_cua(d)
+		la("hai Bank Account mà hồ sơ không chọn: không đoán", n, None)
+		dung("lý do nói chưa chọn tài khoản chi", "chưa chọn tài khoản chi" in loi)
+	del fr.local.message_log
+
+
+@ca("v811 lô chi (Codex #776): hai Bank Account MB cùng một tài khoản sổ cái là hai tài khoản chi khác nhau, dòng lệch bị chặn")
+def _cung_so_cai():
+	from vagabond import doi_chieu_app as dca
+
+	ba = [fr._dict(name="MB-GIA-0001", bank="MB - Ngân hàng TMCP Quân đội"), fr._dict(name="MB-GIA-0002", bank="MB Bank")]
+	d1, d2 = _doc("APP-GIA-1", "TK cong ty", []), _doc("APP-GIA-2", "TK cong ty", [])
+	d2["tk_chi"] = "MB-GIA-0002"
+	with um.patch.object(dca, "_nguon", lambda d: ("CTY", "112-GIA", 1)), um.patch.object(fr, "get_all", lambda *a, **k: ba):
+		n1, _a = lc._nguon_cua(d1)
+		n2, _b = lc._nguon_cua(d2)
+	dung("hai nguồn khác nhau", n1["tk"] != n2["tk"])
+	chung = lc.nguon_chung([n1, n2])
+	la("dòng đầu là tài khoản chung", chung, "MB-GIA-0001")
+	la("dòng lệch bị chặn", _kq(nguon=n2, nguon_lo=chung)["ket_qua"], lc.CHAN)
+	la("dòng chung Đạt", _kq(nguon=n1, nguon_lo=chung)["ket_qua"], lc.DAT)
+	la("chọn Bank Account", [lc.chon_bank_account(["A", "B"], "B"), lc.chon_bank_account(["A"], ""), lc.chon_bank_account(["A", "B"], ""),
+		lc.chon_bank_account(["A", "B"], "C"), lc.chon_bank_account([], "A")], ["B", "A", "", "", ""])
+
+
+def _hoan_ung_cho_gd(ten="APP-GIA-9", trang_thai="Cho giam doc", loai="Hoan ung"):
+	"""Đúng dạng hồ sơ ho_so_tt.tao_hoan_ung tạo: dòng chưa có hoá đơn, tk_no,
+	tk_co; hồ sơ chưa có tk_chi (hoá đơn sinh lúc giám đốc duyệt)."""
+	d = _doc(ten, loai, [{"hoa_don": None, "tk_no": None, "tk_co": None, "so_tien": 640000, "noi_dung": "Mua lẻ giả", "ma_giao_dich": "GD-GIA-1"}])
+	d.update(tk_chi="", trang_thai=trang_thai, phuong_thuc=None)
+	return d
+
+
+@ca("v811 lô chi (Codex #776): hoàn ứng không HĐ chờ giám đốc lấy tài khoản chi mà thân ghi nhận sẽ dùng, không kẹt Chưa kiểm")
+def _hoan_ung_cho_gd_nguon():
+	from vagabond import doi_chieu_app as dca
+	from vagabond import tra_tien_app as tt
+
+	fr.local.message_log = []
+	goi = []
+
+	def hong(doc):
+		raise fr.ValidationError("Hồ sơ chưa xác định được nguồn chi: thiếu tài khoản.")
+
+	def tk_tien_chi(cty, pt=None, ba=None):
+		goi.append((cty, pt, ba))
+		return "112-GIA", "MB-GIA-0001"
+	hs = types.SimpleNamespace(_cong_ty_chung_tu=lambda: "CTY")
+	ba = [fr._dict(name="MB-GIA-0001", bank="MB - Ngân hàng TMCP Quân đội")]
+	with um.patch.object(dca, "_nguon", hong), um.patch.object(tt, "tk_tien_chi", tk_tien_chi), \
+			um.patch.object(lc, "_hs", lambda: hs), um.patch.object(fr, "get_all", lambda *a, **k: ba):
+		n, loi = lc._nguon_cua(_hoan_ung_cho_gd())
+		la("lấy được nguồn", (n or {}).get("tk"), "MB-GIA-0001")
+		la("gọi đúng hàm của thân ghi nhận, đúng công ty chứng từ và tk_chi của hồ sơ", goi, [("CTY", None, "")])
+		la("đã duyệt mà vẫn thiếu hoá đơn thì không đoán", lc._nguon_cua(_hoan_ung_cho_gd(trang_thai="Da duyet"))[0], None)
+		la("hoàn ứng có HĐ lỗi nguồn thì không đoán", lc._nguon_cua(_hoan_ung_cho_gd(loai="Hoan ung HD"))[0], None)
+		la("TK công ty lỗi nguồn thì không đoán", lc._nguon_cua(_hoan_ung_cho_gd(loai="TK cong ty"))[0], None)
+	la("chỉ một lần đoán theo thân ghi nhận", len(goi), 1)
 	del fr.local.message_log
