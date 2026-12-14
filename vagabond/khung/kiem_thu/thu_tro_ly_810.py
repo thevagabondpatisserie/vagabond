@@ -50,14 +50,16 @@ def _ly_do():
 
 @ca("v810 câu muốn đặt: chỉ tự gửi khi MỌI tin khách của yêu cầu chưa có món, ngày, số lượng, chữ chốt; câu trả lời không nhận đơn, không số")
 def _muon_dat():
-	mon = ["Panettone Classic", "Bûche Noël Chocolat"]
+	mon = ["Panettone Classic", "Bûche Noël Chocolat", "Hũ Flan Kasutera Verrine", "Bánh Su Kem", "Bánh Anh Đào Thử"]
 	ok = "Dạ anh muốn nhận bánh ngày nào và chọn món nào ạ? Anh xem menu và đặt trên web giúp em nha."
 	la("chỉ nói muốn đặt", t.muon_dat_hop_le(["Anh muốn đặt bánh"], ok, mon), True)
+	la("chữ chung (bánh, anh, đặt) có trong tên món không tính là nói món", t.muon_dat_hop_le(["Anh muốn đặt bánh nha shop"], ok, mon), True)
 	la("đặt một cái (không nhầm với mốt)", t.muon_dat_hop_le(["Chị muốn đặt một cái bánh"], ok, mon), True)
 	for tin, ten in ((["Panettone còn không em", "Anh muốn đặt bánh"], "món ở tin trước"),
 			(["Mai chị lấy", "muốn đặt bánh"], "ngày ở tin trước"), (["đặt bánh ngày 24/12"], "ngày dạng số"),
 			(["mốt anh qua lấy"], "mốt"), (["anh muốn đặt 2 hộp"], "số lượng"), (["chốt đơn nha em"], "chữ chốt"),
-			(["muốn đặt buche"], "món không dấu")):
+			(["muốn đặt buche"], "món không dấu"), (["Anh muốn đặt flan"], "món tên ngắn (Codex #775)"),
+			(["muốn đặt su kem"], "món hai chữ ngắn")):
 		la("chặn: " + ten, t.muon_dat_hop_le(tin, ok, mon), False)
 	la("trả lời có số tiền", t.muon_dat_hop_le(["muốn đặt bánh"], "Dạ bánh 780.000 đ ạ", mon), False)
 	la("trả lời nói đã lên đơn", t.muon_dat_hop_le(["muốn đặt bánh"], "Dạ em đã lên đơn cho anh ạ", mon), False)

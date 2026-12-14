@@ -616,15 +616,20 @@ _SO_LUONG = re.compile(r"(?<![a-z0-9])\d+\s*(cai|chiec|hop|banh|phan|set|o|size|
 # Câu trả lời đường muốn đặt chỉ hỏi thông tin: chữ nhận đơn, tổng tiền, QR thì phải chờ duyệt.
 TU_XAC_NHAN = ("da len don", "len don", "nhan don", "chot don", "da chot", "xac nhan don", "ma qr", "qr", "chuyen khoan",
 	"tong tien", "tong cong", "dat coc", "coc", "con banh", "giu cho", "giu slot", "da giu")
-_CHU_CHUNG = frozenset(("banh", "cake", "mini", "size", "the", "vagabond", "hop", "classic", "tart", "kem", "vi"))
+# Codex #775: chữ món ngắn ("flan", "su kem") cũng là khách đã nói món. Nhận MỌI chữ từ 2 chữ cái
+# trong tên món, chỉ trừ chữ chung khách hay gõ khi chưa chọn món (bánh, đặt, xưng hô, cỡ). Lệch về
+# phía an toàn: nhận nhầm thì câu chỉ chờ Sales duyệt.
+_CHU_CHUNG = frozenset(("banh", "cake", "cakes", "the", "vagabond", "patisserie", "hop", "cai", "chiec", "size", "vi", "cho",
+	"voi", "va", "la", "co", "anh", "chi", "minh", "dat", "muon", "mua", "nha", "shop", "tiem", "oi", "ah", "da",
+	"de", "an", "ngon", "dep", "loai", "mon", "gi", "nao", "khong", "ko", "nhe", "nhu"))
 
 
 def _tu_rieng_mon(ten_mon):
-	"""Chữ riêng của các món (bỏ dấu, từ 5 chữ cái, không phải chữ chung), để nhận ra khách đã nhắc món."""
+	"""Chữ riêng của các món (bỏ dấu, từ 2 chữ cái, không phải chữ chung), để nhận ra khách đã nhắc món."""
 	ra = set()
 	for ten in ten_mon or ():
 		for w in re.findall(r"[a-z]+", bo_dau(ten)):
-			if len(w) >= 5 and w not in _CHU_CHUNG:
+			if len(w) >= 2 and w not in _CHU_CHUNG:
 				ra.add(w)
 	return ra
 
