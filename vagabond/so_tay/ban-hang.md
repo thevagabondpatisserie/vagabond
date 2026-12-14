@@ -2897,3 +2897,24 @@ Khách tới quầy, đặt bánh trên web (để được ưu đãi đơn đ�
 | Số tiền trên màn đã cũ | Bấm [[Tải lại]], khách có thể vừa trả online |
 | Khách đã trả online đủ | Không thu thêm |
 | Hoá đơn của đơn này đã ghi sổ | Báo Sales đổi phương thức trên hoá đơn |
+
+## Cà thẻ tại quầy cho bill còn nợ
+Từ khoá: thu nợ, bill còn nợ, khách trả nợ bằng thẻ, Pay Bill, POS thu nợ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân quầy | Mở bill đã ghi sổ còn nợ | [[Cà thẻ tại quầy (POS)]] |
+
+Khách trả nốt nợ của một bill cũ bằng máy thẻ của quầy. Khối TIỀN CỦA TỜ NÀY cho thấy Tổng, Đã thu, Còn nợ. Ghi xong thì bill hết nợ, ca quầy cộng vào dòng máy thẻ (không vào tiền mặt). Không lên lại món.
+
+**Các bước**
+1. Mở ca ở màn Tính tiền nếu chưa mở.
+2. Mở bill, bấm [[Cà thẻ tại quầy (POS)]], chọn máy thẻ, sửa số thu nếu khách trả một phần, bấm [[Bắt đầu cà ...]].
+3. Cà đúng số đó. CHỈ khi máy in bill thành công: tích ô xác nhận, gõ mã chuẩn chi, bấm [[Ghi đã thu ... bằng thẻ]].
+
+**Lưu ý**
+- Máy báo lỗi, khách huỷ: bấm Quay lại, không ghi gì.
+- Mất mạng chưa thấy kết quả: KHÔNG cà lại. Mở lại bill, bấm [[Kiểm tra lại lần cà thẻ]].
+- Bị chặn "số còn nợ đã cũ": tờ vừa được thu ở chỗ khác, CHƯA cà thẻ.
+- Bị chặn "phiếu đòi nợ": nhờ Sales hoặc kế toán gỡ hoá đơn khỏi phiếu trước.
+- Máy chủ không ghi mà khách đã bị trừ tiền: huỷ giao dịch trên máy thẻ, báo quản lý.

@@ -455,6 +455,21 @@ def _doanh_thu_he_thong(diem, tu_luc, den_luc):
 			ten = (ten or "").strip() or "Chưa rõ"
 			pt[ten] = pt.get(ten, 0.0) + flt(so)
 			so_bill.setdefault(ten, 0)
+		# v806 (#761): khách trả nợ một bill cũ bằng cách cà thẻ tại quầy. Tiền vào
+		# máy thẻ của quầy trong ca mà không có tờ hoá đơn mới nào; thiếu dòng này
+		# là máy thẻ cuối ca thừa đúng số đó. Chỉ cộng vào dòng hình thức thẻ, không
+		# bao giờ vào tiền mặt. Đọc hỏng thì bảng thiếu dòng, tự lộ ra (như trên).
+		try:
+			from vagabond import thu_no_quay
+
+			no = thu_no_quay.cua_quay(diem, tu_luc, den_luc)
+		except Exception:
+			frappe.log_error(frappe.get_traceback(), "ca_quay: doc tien ca the thu no")
+			no = {}
+		for ten, so in (no or {}).items():
+			ten = (ten or "").strip() or "Chưa rõ"
+			pt[ten] = pt.get(ten, 0.0) + flt(so)
+			so_bill.setdefault(ten, 0)
 	return pt, so_bill
 
 

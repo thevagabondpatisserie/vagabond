@@ -1014,6 +1014,13 @@ def _ung_vien_hd(kieu, tu, den, cong_ty):
 			ra.append(dict(name=r.name, ngay=str(r.ngay), tien=int(round(r.rounded_total or r.grand_total or 0)),
 				tien_goc=int(round(r.total or 0)), ma=[r.get("vgb_ma_tham_chieu") or ""], tien_to=tt.get("pt", ""),
 				quay=r.get("vgb_quay") or ""))
+	# v806 (#761): bill còn nợ khách trả bằng cà thẻ tại quầy. Tiền đi qua máy thẻ
+	# vào ngày THU nên báo cáo thẻ có dòng ngày đó; ứng viên là phiếu thu POS (mã
+	# chuẩn chi, số cà). Chỉ nối dòng, không lập chứng từ, nên không ghi thu lần hai.
+	if kieu in ("shinhan", "payoo"):
+		from vagabond import thu_no_quay
+
+		ra.extend(thu_no_quay.ung_vien_doi_soat(pt, tu, den, cong_ty, {u["name"] for u in ra}, tt.get("pt", "")))
 	if kieu == "onepay":
 		_gan_so_don_pancake(ra, meta)
 	return ra

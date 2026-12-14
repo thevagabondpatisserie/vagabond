@@ -513,6 +513,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_thu_ho_quay_801,
 	# v802 tin Zalo Việc cần làm, màn Việc được nhắc (anh Việt 13/12/2026, mục 2 Nhắc việc đã giao).
 	thu_nhac_viec_802,
+	# v806 cà thẻ tại quầy (POS) cho bill còn nợ (#761, anh Việt 14/12/2026).
+	thu_thu_no_quay_806,
 )
 
 
