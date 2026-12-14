@@ -88,13 +88,14 @@ def _ghi_tt(ht, nk):
 	frappe.publish_realtime(hop_thu.SU_KIEN, {"ht": ht})
 
 
-def _hoi_xung(ht, h):
+def _hoi_xung(ht, h, tin_khach):
 	"""v810 (anh Việt 14/12/2026): khách chưa rõ anh hay chị thì hỏi một lần mỗi hội thoại. Khách
 	trả lời thì hop_thu_khach.ghi_tin tự gán chip Gọi (t.doc_xung_tra_loi)."""
 	khoa = "xh:" + ht
 	if frappe.db.exists(hop_thu.DT_TIN, {"hoi_thoai": ht, "khoa_gui": khoa}):
 		return 0
-	return _tu_gui(ht, t.cau_hoi_xung(h.get("ten_kenh_khach")), khoa)
+	# Codex #775: kèm tin khách đang đáp, cửa gửi kiểm khách nhắn thêm và hội thoại Khiếu nại dưới khoá.
+	return _tu_gui(ht, t.cau_hoi_xung(h.get("ten_kenh_khach")), khoa, tin_khach=tin_khach)
 
 
 def _mon_hop_le(ma_ds):
@@ -143,7 +144,7 @@ def soan(ht, ep=0):
 	trong = t.trong_gio(bay_gio.strftime("%H:%M"), c.get("gio_tu") or t.GIO_LAM_MAC_DINH[0], c.get("gio_den") or t.GIO_LAM_MAC_DINH[1])
 	xung = tin_tu_dong.xung_cua(ht)
 	if xung == "anh/chị" and ma_che_do != "duyet_tung_tin" and kenh_td and trong:
-		_hoi_xung(ht, h)
+		_hoi_xung(ht, h, vao[-1].name)
 	he_thong = LUAT_SALES_GUI_KHACH % {"kenh": t.TEN_KENH.get(h.kenh, h.kenh), "goi": cach_goi(xung)}
 	ds_mon = _mon_tro_ly()
 	tu_lieu = "Hôm nay: %s.\n\nSỔ TAY TRẢ LỜI KHÁCH:\n%s\n\nMÓN (mã | tên | giá):\n%s\n" % (
@@ -193,24 +194,27 @@ def soan(ht, ep=0):
 	frappe.publish_realtime(hop_thu.SU_KIEN, {"ht": ht})
 	if quyet == "tu_gui":
 		if _tu_gui(ht, tra_loi, "tl:" + d.name, d.name, vao[-1].name):
-			loi = _gui_the_kem(ht, mon, "tl:%s:mon" % d.name)
+			loi = _gui_the_kem(ht, mon, "tl:%s:mon" % d.name, tin_khach=vao[-1].name)
 			ghi("tu_gui", ("Thẻ món chưa gửi được: " + loi) if loi else "")
 		else:
 			ghi("khong_gui", "Kênh chưa nhận, hoặc khách vừa nhắn thêm: câu soạn chờ Sales duyệt")
 	elif quyet == "hen":
-		_gui_cau_hen(ht, c, bay_gio)
-		ghi("hen", ly_do)
+		# Codex #775: chỉ ghi đã gửi câu hẹn khi câu hẹn thật sự tới khách.
+		if _gui_cau_hen(ht, c, bay_gio):
+			ghi("hen", ly_do)
+		else:
+			ghi("cho_duyet", ly_do + ", câu hẹn không gửi (đang tắt, đã gửi hôm nay hoặc kênh chưa nhận)")
 	else:
 		ghi("cho_duyet", ly_do)
 	return d.name
 
 
-def _gui_the_kem(ht, mon, khoa, nguon="Trợ lý", nguoi=None):
+def _gui_the_kem(ht, mon, khoa, nguon="Trợ lý", nguoi=None, tin_khach=None):
 	"""Gửi thẻ các món trợ lý chọn (một cửa với nút Gửi món). Trả câu lỗi hoặc ""."""
 	if not mon:
 		return ""
 	try:
-		r = hop_thu.gui_the(ht, [m["ma"] for m in mon], "", nguon, nguoi, khoa)
+		r = hop_thu.gui_the(ht, [m["ma"] for m in mon], "", nguon, nguoi, khoa, tin_khach)
 	except frappe.ValidationError as e:
 		frappe.db.rollback()
 		return str(e)[:200]

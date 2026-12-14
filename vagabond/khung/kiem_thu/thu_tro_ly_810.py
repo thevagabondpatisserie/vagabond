@@ -138,7 +138,7 @@ THE = [{"ma": "P1", "ten": "Panettone Thử", "gia": 780000, "anh": "https://vd.
 	"link": "https://vd.thu/mon/P1"}]
 
 
-def _soan(kho, cau, tin_khach, xung="anh/chị"):
+def _soan(kho, cau, tin_khach, xung="anh/chị", sau_goi=None, hen_bat=1):
 	"""Chạy hop_thu_tro_ly.soan trên kho giả. cau: JSON trợ lý trả. Trả danh sách chữ đã gửi kênh."""
 	from vagabond import hop_thu_don as hd
 	from vagabond import hop_thu_goi_y
@@ -155,7 +155,9 @@ def _soan(kho, cau, tin_khach, xung="anh/chị"):
 			um.patch("vagabond.tin_tu_dong.xung_cua", lambda ht: xung), um.patch.object(hop_thu_goi_y, "ghi_loai_tu_chu_de", lambda *a: None), \
 			um.patch.object(hd, "moc_don_cua", lambda ht: None), um.patch.object(hd, "la_ma_si", lambda m: False), \
 			um.patch.object(hd, "the_mon_cua", lambda ds: [m for m in THE if m["ma"] in ds]), \
-			um.patch.object(hk, "_gui_kenh", lambda h, c, msg=None: goi.append(c) or "mid-%d" % len(goi)):
+			um.patch.object(hk, "_gui_kenh", lambda h, c, msg=None: goi.append(c) or (sau_goi and sau_goi(kho, c)) or "mid-%d" % len(goi)), \
+			um.patch("vagabond.tin_tu_dong.cai", lambda c=None: {"tin": {"hen": {"bat": hen_bat, "chu": "Dạ tiệm sẽ trả lời sớm ạ."}}}), \
+			um.patch("vagabond.tin_tu_dong.soan", lambda ma, ht, gt, k=None: "Dạ tiệm sẽ trả lời sớm ạ."):
 		tl.soan("HT-1")
 	return goi
 
@@ -268,3 +270,36 @@ def _hanh_vi():
 		if k != "loi":
 			la(k, v, True)
 	dung("có ca hành vi", len(kq) >= 10)
+
+
+@ca("v810 Codex #775: khách nhắn thêm (huỷ, khiếu nại) giữa câu trả lời và thẻ món thì KHÔNG gửi thẻ, hội thoại vẫn Chưa trả lời")
+def _the_sau_tin_moi():
+	from vagabond.khung.kiem_thu.thu_hop_thu_729 import BAY_GIO
+
+	def chen(kho, chu):
+		if chu.startswith("Dạ anh muốn nhận"):
+			kho.bang["Vagabond Tin Nhan"]["T9"] = {"name": "T9", "hoi_thoai": "HT-1", "chieu": "Vào", "noi_dung": "Hủy đơn, hoàn tiền",
+				"luc": BAY_GIO + dt.timedelta(seconds=1), "trang_thai": "Đã nhận"}
+			kho.bang["Vagabond Hoi Thoai"]["HT-1"].update({"khach_nhan_cuoi": BAY_GIO + dt.timedelta(seconds=1), "cho_tra_loi": 1,
+				"loai_chat": "Khiếu nại"})
+		return None
+	kho = _kho()
+	cau = {"tra_loi": "Dạ anh muốn nhận bánh ngày nào ạ?", "chu_de": "muon_dat", "can_nguoi": False, "mon": ["P1"]}
+	goi = _soan(kho, cau, ["Anh muốn đặt bánh"], xung="anh", sau_goi=chen)
+	la("chỉ câu trả lời tới khách, không có thẻ", goi, [cau["tra_loi"]])
+	la("hội thoại vẫn Chưa trả lời", kho.bang["Vagabond Hoi Thoai"]["HT-1"]["cho_tra_loi"], 1)
+	nk = json.loads(kho.bang["Vagabond Hoi Thoai"]["HT-1"]["tl_trang_thai"])
+	dung("trạng thái nói thẻ chưa gửi (%s)" % nk["ly_do"], nk["buoc"] == "tu_gui" and "Thẻ món chưa gửi" in nk["ly_do"])
+
+
+@ca("v810 Codex #775: ngoài giờ mà câu hẹn tắt thì trạng thái KHÔNG ghi đã gửi câu hẹn; bật thì ghi đã gửi")
+def _hen_that():
+	for bat, mong in ((0, "cho_duyet"), (1, "hen")):
+		kho = _kho("Tự động")
+		kho.cd["gio_tu"], kho.cd["gio_den"] = "23:58", "23:59"
+		goi = _soan(kho, {"tra_loi": "Dạ vâng ạ", "chu_de": "hoi_vi", "can_nguoi": False}, ["Bánh vị gì em"], xung="anh", hen_bat=bat)
+		nk = json.loads(kho.bang["Vagabond Hoi Thoai"]["HT-1"]["tl_trang_thai"])
+		la("câu hẹn bật=%d: bước" % bat, nk["buoc"], mong)
+		la("câu hẹn bật=%d: số tin tới khách" % bat, len(goi), bat)
+		if not bat:
+			dung("lý do nói câu hẹn không gửi (%s)" % nk["ly_do"], "câu hẹn" in nk["ly_do"])

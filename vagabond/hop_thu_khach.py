@@ -687,10 +687,12 @@ def gui_mon(ht=None, mon=None, chu_kem=None, khoa_gui=None):
 	return {"ok": 1, "so_tin": r["tong"], "so_mon": r["so_mon"]}
 
 
-def gui_the(ht, ma_ds, chu_kem, nguon, nguoi, khoa):
+def gui_the(ht, ma_ds, chu_kem, nguon, nguoi, khoa, tin_khach_cuoi=None):
 	"""Một cửa gửi thẻ món cho nút Gửi món của Sales và cho trợ lý (v810, anh Việt 14/12/2026: trợ lý
 	dùng Gửi món thay đoạn chữ dài). Mã món kiểm lại ở cửa ghi: đang bán, có giá, không mã sỉ (ném lỗi).
-	Lỗi kênh không ném: trả {"da", "tong", "loi", "chua_ro", "so_mon"} để bên gọi báo đúng chỗ."""
+	Lỗi kênh không ném: trả {"da", "tong", "loi", "chua_ro", "so_mon"} để bên gọi báo đúng chỗ.
+	tin_khach_cuoi (trợ lý tự gửi, Codex #775): tin khách mà câu trả lời đáp; cửa gửi kiểm lại dưới khoá
+	TRƯỚC TỪNG TIN, khách đã nhắn thêm hay hội thoại thành Khiếu nại thì dừng, không gửi tiếp thẻ."""
 	from vagabond import hop_thu_don
 
 	ma_ds, loi = t.chon_mon_hop_le(ma_ds)
@@ -709,7 +711,7 @@ def gui_the(ht, ma_ds, chu_kem, nguon, nguoi, khoa):
 	goi_ds = t.goi_the_mon(kenh, the, str(chu_kem or "").strip()[:TRAN_TIN])
 	da = 0
 	for g in goi_ds:
-		kq = gui_trong_khoa(ht, g["chu"], nguon, nguoi, "%s:%s" % (khoa, g["vai"]), goi=g)
+		kq = gui_trong_khoa(ht, g["chu"], nguon, nguoi, "%s:%s" % (khoa, g["vai"]), tin_khach_cuoi=tin_khach_cuoi, goi=g)
 		if not kq["ok"]:
 			return {"da": da, "tong": len(goi_ds), "loi": kq["loi"] or "Kênh chưa nhận tin.",
 				"chua_ro": 1 if kq.get("chua_ro") else 0, "so_mon": len(the)}
