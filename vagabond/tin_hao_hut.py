@@ -19,6 +19,20 @@ Năm phần, mỗi phần chỉ hiện khi có việc:
      phần trăm hao hụt cho phép.
 Tuần nào đủ hết thì tin chỉ còn một dòng "Dữ liệu tuần này đủ để tính hao hụt".
 
+v807 (Khải vướng tin tuần 07/12 - 13/12/2026, anh Việt giao sửa 14/12): mỗi dòng chỉ nói
+đúng điều dữ liệu chứng minh.
+  - Món bán phân loại theo cấu hình SẴN CÓ (is_stock_item, Product Bundle, đường trừ của
+    hoá đơn), không theo tên. Món giữ tồn mới xét "không thấy phiếu hoàn tất lệnh trong
+    14 ngày", kèm nguồn nhập khác (điều chuyển, mua, kiểm kê) để người xem tự xét, máy
+    không tự coi là đã giải quyết. Món không giữ tồn có công thức (đồ uống pha theo bill)
+    không bị nhắc làm lệnh: vào nhóm "chưa xác minh tiêu hao", đếm phần bán và số hoá
+    đơn riêng, không suy từ cờ "Chưa trừ kho" của cả hoá đơn.
+  - Bỏ kết luận "không cân": chỉ là dấu hiệu "số nhập kho trùng số của lệnh", tách theo
+    đơn vị (cân đong hay đếm cái); đơn vị đếm trùng số là thường, không nhắc bếp.
+  - % hao hụt 0 không bị gọi là "chưa khai" vì cơ sở dữ liệu không phân biệt hai việc đó.
+  - Tin, báo cáo, Excel cùng kỳ (tu, den), ghi giờ đọc; link mở đúng kỳ của tin.
+  - Hết cảnh báo KHÔNG có nghĩa đủ dữ liệu tính hao hụt.
+
 Mỗi phép tính là hàm THUẦN để kiểm thử không cần site. Phần đọc dữ liệu nuốt lỗi
 (Error Log "Vagabond: tin kho hao hụt"), không làm hỏng lịch khác.
 """
@@ -33,6 +47,9 @@ DONG_DEM_TOI_THIEU = 5
 LAN_LECH_GIA = 3.0
 LECH = 0.0005
 TIEN_TO_KHO_BEP = ("Baker", "Pastry", "Kho Lab")
+# Đơn vị cân đong: trùng số của lệnh mới là dấu hiệu có thể không cân. Đơn vị đếm (cái, ly,
+# món) trùng số là chuyện thường.
+DVT_CAN_DONG = {"gram", "gam", "g", "kg", "ml", "milliliter", "l", "lít", "lit", "liter", "litre"}
 DVT_NGAN = {"gram": "g", "gam": "g", "g": "g", "ml": "ml", "milliliter": "ml", "kg": "kg", "lít": "lít", "lit": "lít"}
 
 
@@ -77,23 +94,136 @@ def ten_gon(ten, toi_da=5, don_vi="món"):
 	return "%s và %d %s khác" % (", ".join(ds[:toi_da]), len(ds) - toi_da, don_vi)
 
 
-def mon_ban_chua_lenh(ban, da_lam):
-	"""THUẦN: món tự làm bán trong tuần mà không có lệnh sản xuất gần đây.
+GIU_TON = "giu_ton"
+CHUA_XAC_MINH = "chua_xac_minh"
 
-	ban: [{"ma","ten","sl"}] món có công thức đang dùng, đã bán trong tuần;
-	da_lam: tập mã có phiếu hoàn tất lệnh trong NGAY_SX_XET ngày. Trả
-	{"mon","cai","tong_mon","tong_cai","ds":[(tên, số)]}, bán nhiều nhất lên đầu."""
+
+def loai_dong_ban(x):
+	"""THUẦN: đường tiêu hao của MỘT dòng bán, chỉ từ cấu hình sẵn có trên dòng.
+
+	x: {"ton": is_stock_item của món}. Thiếu "ton" (dữ liệu cũ) coi là món giữ tồn.
+	- GIU_TON: món giữ tồn, hoá đơn trừ chính món đó; nguồn là phiếu hoàn tất lệnh.
+	- CHUA_XAC_MINH: món không giữ tồn. Mọi dòng loại này đều chưa xác minh tiêu hao,
+	  kể cả khi món ĐANG có bộ sản phẩm hay hoá đơn có cờ trừ kho (Codex 7687204929):
+	  bộ sản phẩm đọc theo cấu hình HIỆN TẠI và cờ trừ kho là của CẢ hoá đơn, không
+	  chứng minh dòng này đã trừ thành phần. Báo cáo không truy sổ theo dòng, nên chỉ
+	  ghi kèm cấu hình ("bo") để người xử lý biết chỗ xem, không tự loại món khỏi nhóm."""
+	ton = x.get("ton")
+	if ton is None or int(_f(ton)):
+		return GIU_TON
+	return CHUA_XAC_MINH
+
+
+def nhan_dvt(dvt):
+	"""THUẦN: chữ đơn vị để in; trống thì "chưa rõ đơn vị" (không đoán là cái hay gram)."""
+	d = str(dvt or "").strip()
+	return d.lower() if d else "chưa rõ đơn vị"
+
+
+def so_theo_dvt(gom):
+	"""THUẦN: {đơn vị: số} thành "57 cái, 200 gram": KHÔNG cộng chung các đơn vị khác nhau."""
+	return ", ".join("%s %s" % (so(v), k) for k, v in sorted(gom.items(), key=lambda kv: (-kv[1], kv[0])) if v > LECH)
+
+
+def mon_ban_chua_lenh(ban, da_lam, nhap_khac=None):
+	"""THUẦN: món GIỮ TỒN bán trong tuần mà không thấy phiếu hoàn tất lệnh gần đây.
+
+	ban: [{"ma","ten","sl" (stock_qty),"dvt" (stock_uom),"ton","bo","tru","hd"}] dòng bán món có
+	công thức đang dùng; chỉ dòng GIU_TON được xét. da_lam: tập mã có phiếu hoàn tất lệnh
+	trong NGAY_SX_XET ngày. nhap_khac: {mã: [nguồn nhập khác]} chỉ để ghi kèm, KHÔNG làm món
+	ra khỏi danh sách (máy không biết số nhập đó có đủ bán không).
+	Số lượng giữ theo ĐƠN VỊ KHO của từng món (Codex 7687204929): không gọi mọi món là cái,
+	không cộng chung cái với gram. Trả {"mon","tong_mon","theo_dvt","tong_theo_dvt",
+	"ds":[(tên, số, đơn vị)],"co_nhap_khac"}, bán nhiều nhất lên đầu."""
 	gom = {}
 	for b in ban or []:
+		if loai_dong_ban(b) != GIU_TON:
+			continue
 		ma = b.get("ma")
 		if not ma:
 			continue
-		o = gom.setdefault(ma, {"ten": (b.get("ten") or ma).strip(), "sl": 0.0})
+		o = gom.setdefault(ma, {"ten": (b.get("ten") or ma).strip(), "sl": 0.0, "dvt": ""})
 		o["sl"] += _f(b.get("sl"))
-	thieu = [(v["ten"], v["sl"]) for m, v in gom.items() if m not in (da_lam or set()) and v["sl"] > LECH]
-	thieu.sort(key=lambda x: (-x[1], x[0]))
-	return {"mon": len(thieu), "cai": sum(x[1] for x in thieu), "tong_mon": sum(1 for v in gom.values() if v["sl"] > LECH),
-		"tong_cai": sum(v["sl"] for v in gom.values() if v["sl"] > LECH), "ds": thieu}
+		if not o["dvt"] and b.get("dvt"):
+			o["dvt"] = str(b["dvt"]).strip()
+	co = {m: v for m, v in gom.items() if v["sl"] > LECH}
+	thieu_ma = [m for m in co if m not in (da_lam or set())]
+	thieu = sorted(((co[m]["ten"], co[m]["sl"], nhan_dvt(co[m]["dvt"])) for m in thieu_ma), key=lambda x: (-x[1], x[0]))
+	theo, tong = {}, {}
+	for m, v in co.items():
+		k = nhan_dvt(v["dvt"])
+		tong[k] = tong.get(k, 0.0) + v["sl"]
+		if m in thieu_ma:
+			theo[k] = theo.get(k, 0.0) + v["sl"]
+	khac = sum(1 for m in thieu_ma if (nhap_khac or {}).get(m))
+	return {"mon": len(thieu), "tong_mon": len(co), "theo_dvt": theo, "tong_theo_dvt": tong, "ds": thieu,
+		"co_nhap_khac": khac}
+
+
+def ban_chua_xac_minh(ban):
+	"""THUẦN: món không giữ tồn, có công thức, bán ra mà chưa xác minh được tiêu hao.
+
+	Đếm PHẦN bán (tổng số lượng) và SỐ HOÁ ĐƠN riêng: một hoá đơn hai ly là 2 phần, 1
+	hoá đơn; hai món trong cùng một hoá đơn thì tổng hoá đơn chỉ đếm hoá đơn đó một lần.
+	Số lượng theo đơn vị kho của món (stock_uom), không cộng chung đơn vị khác nhau.
+	Trả {"mon","theo_dvt","hd","ds":[(tên, số, số hoá đơn, đang có bộ sản phẩm, đơn vị)]}."""
+	gom, tat_ca_hd = {}, set()
+	for b in ban or []:
+		ma = b.get("ma")
+		if not ma or loai_dong_ban(b) != CHUA_XAC_MINH:
+			continue
+		o = gom.setdefault(ma, {"ten": (b.get("ten") or ma).strip(), "sl": 0.0, "hd": set(), "bo": 0, "dvt": ""})
+		if not o["dvt"] and b.get("dvt"):
+			o["dvt"] = str(b["dvt"]).strip()
+		o["sl"] += _f(b.get("sl"))
+		if b.get("hd"):
+			o["hd"].add(b["hd"])
+		if int(_f(b.get("bo"))):
+			o["bo"] = 1
+	ds, theo = [], {}
+	for v in gom.values():
+		if v["sl"] > LECH:
+			k = nhan_dvt(v["dvt"])
+			ds.append((v["ten"], v["sl"], len(v["hd"]), v["bo"], k))
+			theo[k] = theo.get(k, 0.0) + v["sl"]
+			tat_ca_hd |= v["hd"]
+	ds.sort(key=lambda x: (-x[1], x[0]))
+	return {"mon": len(ds), "theo_dvt": theo, "hd": len(tat_ca_hd), "ds": ds}
+
+
+NGUON_NHAP = {"Material Transfer": "điều chuyển", "Material Receipt": "nhập kho", "Repack": "đóng gói lại",
+	"Purchase Receipt": "mua", "Purchase Invoice": "mua", "Stock Reconciliation": "kiểm kê",
+	"Delivery Note": "trả hàng", "Sales Invoice": "trả hàng", "Material Transfer for Manufacture": "điều chuyển"}
+
+
+def nguon_nhap_khac(dong):
+	"""THUẦN: {mã: [nguồn]} từ các dòng nhập (số dương) KHÔNG phải hoàn tất lệnh.
+
+	dong: [{"ma","loai" (voucher_type),"muc_dich" (purpose của Stock Entry)}]."""
+	ra = {}
+	for r in dong or []:
+		ma, loai = r.get("ma"), r.get("loai") or ""
+		if not ma:
+			continue
+		if loai == "Stock Entry":
+			md = r.get("muc_dich") or ""
+			if md == "Manufacture":
+				continue
+			ten = NGUON_NHAP.get(md, "phiếu kho khác")
+		else:
+			ten = NGUON_NHAP.get(loai, "chứng từ khác")
+		ds = ra.setdefault(ma, [])
+		if ten not in ds:
+			ds.append(ten)
+	return {k: sorted(v) for k, v in ra.items()}
+
+
+def nhom_dvt(dvt):
+	"""THUẦN: "can_dong" (gram, ml...), "dem" (cái, ly, món...) hay "khong_ro" (trống)."""
+	d = str(dvt or "").strip().lower()
+	if not d:
+		return "khong_ro"
+	return "can_dong" if d in DVT_CAN_DONG else "dem"
 
 
 def ghi_bang_so_lenh(p):
@@ -116,8 +246,12 @@ def lenh_khong_can(phieu):
 
 	phieu: [{"kho","lam","thuc_te","ke_hoach"}] (xem ghi_bang_so_lenh).
 	Trả None khi chưa đủ dấu hiệu (dưới SO_LENH_TOI_THIEU lệnh, hay dưới TY_LE_KHONG_CAN):
-	vài mẻ đủ số là chuyện thường. Có thì {"bang","tong","theo_bep":[(bếp, số)]}."""
-	ds = [p for p in phieu or [] if _f(p.get("lam")) > LECH]
+	vài mẻ đủ số là chuyện thường. Có thì {"bang","tong","theo_bep":[(bếp, số)]}.
+
+	v807: chỉ là DẤU HIỆU cần kiểm, không phải kết luận "không cân"; và CHỈ xét thành phẩm có
+	đơn vị kho cân đong. Đơn vị đếm (cái, ly) trùng số của lệnh là thường; thiếu đơn vị thì
+	không biết có cân hay không nên không nhắc bếp (Codex 7687204929)."""
+	ds = [p for p in phieu or [] if _f(p.get("lam")) > LECH and nhom_dvt(p.get("dvt")) == "can_dong"]
 	if len(ds) < SO_LENH_TOI_THIEU:
 		return None
 	bang = [p for p in ds if ghi_bang_so_lenh(p)]
@@ -224,40 +358,73 @@ def bo_tien_to_btp(ten):
 	return t
 
 
-def soan(tu, den, ban, khong_can, chua_dem, lech_gia, btp_khong_ct, so_ct, so_ct_co_hh, link=None):
+def nhan_luc_doc(luc):
+	"""THUẦN: "08:00 14/12" từ datetime hay chuỗi "2026-12-14 08:00:05"; rỗng nếu không có."""
+	if not luc:
+		return ""
+	t = str(luc)
+	try:
+		return "%s %s/%s" % (t[11:16], t[8:10], t[5:7]) if len(t) >= 16 else ""
+	except Exception:
+		return ""
+
+
+def duong_bc18(tu, den):
+	"""THUẦN: đường màn BC18 mở đúng kỳ của tin, kể cả khi mở muộn sang tuần sau."""
+	return "/du-lieu-hao-hut?tu=%s&den=%s" % (str(tu)[:10], str(den)[:10])
+
+
+CHU_DONG_VIEC = "Hết dòng cảnh báo chưa có nghĩa là đủ dữ liệu tính hao hụt; việc xong khi đã đối chiếu chứng từ đúng kỳ."
+
+
+def soan(tu, den, ban, khong_can, chua_dem, lech_gia, btp_khong_ct, so_ct, so_ct_co_hh, link=None,
+		chua_xm=None, luc_doc=None):
 	"""THUẦN: toàn văn tin (chuỗi). ban là kết quả mon_ban_chua_lenh, khong_can của lenh_khong_can,
-	chua_dem của kho_chua_dem, lech_gia của gia_lech_kho, btp_khong_ct là [tên bán thành phẩm]."""
+	chua_dem của kho_chua_dem, lech_gia của gia_lech_kho, btp_khong_ct là [tên bán thành phẩm],
+	chua_xm của ban_chua_xac_minh, luc_doc là giờ đọc dữ liệu.
+
+	Mỗi dòng mở đầu bằng người xử lý. Tin này đi nhóm Kế toán nên được có giá vốn; tin bếp
+	(soan_bep) không bao giờ có."""
 	dong = []
 	if ban and ban.get("mon"):
-		dong.append("Bánh bán ra chưa có lệnh sản xuất: %d/%d món, %s/%s cái. Nhiều nhất: %s." % (
-			ban["mon"], ban["tong_mon"], so(ban["cai"]), so(ban["tong_cai"]),
-			ten_gon(["%s %s" % (t, so(s)) for t, s in ban["ds"]], 5)))
+		khac = ban.get("co_nhap_khac") or 0
+		dong.append("[Bếp] Bánh giữ tồn bán ra, không thấy phiếu hoàn tất lệnh trong %d ngày: %d/%d món (%s; cả tuần %s)%s. "
+			"Nhiều nhất: %s." % (NGAY_SX_XET, ban["mon"], ban["tong_mon"], so_theo_dvt(ban["theo_dvt"]),
+			so_theo_dvt(ban["tong_theo_dvt"]),
+			(" (%d món có nhập khác như điều chuyển, mua, cần xem từng món)" % khac) if khac else "",
+			ten_gon(["%s %s %s" % (t, so(s), dv) for t, s, dv in ban["ds"]], 5)))
+	if chua_xm and chua_xm.get("mon"):
+		dong.append("[Kế toán giá thành] Món không giữ tồn bán theo công thức, chưa xác minh tiêu hao nguyên liệu: "
+			"%d món, %s trên %s hoá đơn. Nhiều nhất: %s." % (chua_xm["mon"], so_theo_dvt(chua_xm["theo_dvt"]), so(chua_xm["hd"]),
+			ten_gon(["%s %s %s" % (x[0], so(x[1]), x[4]) for x in chua_xm["ds"]], 3)))
 	if khong_can:
-		dong.append("Hoàn tất lệnh không cân: %d/%d lệnh ghi số cân bằng đúng số làm theo lệnh (%s)." % (
+		dong.append("[Bếp] Dấu hiệu cần kiểm số cân: %d/%d mẻ đơn vị cân đong có số nhập kho trùng đúng số của lệnh (%s)." % (
 			khong_can["bang"], khong_can["tong"], ", ".join("%s %d" % x for x in khong_can["theo_bep"])))
 	if chua_dem:
-		dong.append("Kho bếp lâu chưa kiểm kê: %s." % "; ".join(chua_dem))
+		dong.append("[Bếp] Kho bếp lâu chưa kiểm kê: %s." % "; ".join(chua_dem))
 	if lech_gia:
 		# Tên nguyên liệu có dấu phẩy ("Gelatin Powder A250 bloom, VMC") nên tách món bằng chấm phẩy.
 		gia = "; ".join(lech_gia[:3]) + (" và %d món khác" % (len(lech_gia) - 3) if len(lech_gia) > 3 else "")
-		dong.append("Giá vốn một món lệch nhau giữa các kho từ %d lần trở lên: %s." % (int(LAN_LECH_GIA), gia))
-	thieu_hh = so_ct and so_ct_co_hh < so_ct
-	if btp_khong_ct or thieu_hh:
-		phan = []
-		if btp_khong_ct:
-			phan.append("%d bán thành phẩm chưa có công thức (%s)" % (len(btp_khong_ct),
-				ten_gon([bo_tien_to_btp(x) for x in btp_khong_ct], 8)))
-		if thieu_hh:
-			phan.append("%d/%d công thức có %% hao hụt cho phép" % (so_ct_co_hh, so_ct))
-		dong.append("Công thức: %s." % "; ".join(phan))
+		dong.append("[Kế toán giá thành] Giá vốn hiện tại của một mã lệch nhau giữa các kho từ %d lần trở lên, "
+			"cần truy chứng từ gây lệch: %s." % (int(LAN_LECH_GIA), gia))
+	if btp_khong_ct:
+		phan = ["%d bán thành phẩm chưa có công thức (%s)" % (len(btp_khong_ct),
+			ten_gon([bo_tien_to_btp(x) for x in btp_khong_ct], 8))]
+		if so_ct:
+			# Cơ sở dữ liệu không phân biệt 0% đã xác nhận với chưa khai: chỉ nêu số > 0.
+			phan.append("%d/%d công thức ghi %% hao hụt lớn hơn 0" % (so_ct_co_hh, so_ct))
+		dong.append("[Kế toán giá thành] Công thức: %s." % "; ".join(phan))
 
 	ra = ["📊 BẢN TIN: Dữ liệu hao hụt tuần %s - %s" % (ngay_vn(tu), ngay_vn(den))]
+	lu = nhan_luc_doc(luc_doc)
+	if lu:
+		ra.append("Đọc lúc %s. Bán, lệnh theo ngày ghi sổ trong tuần; tồn, giá vốn, công thức là số lúc đọc." % lu)
 	if not dong:
-		ra.append("Dữ liệu tuần này đủ để tính hao hụt.")
+		ra.append("Các phép kiểm tuần này không thấy chỗ cần sửa. " + CHU_DONG_VIEC)
 	else:
-		ra.append("Chưa đủ dữ liệu để tính hao hụt. Còn %d chỗ cần sửa:" % len(dong))
+		ra.append("Còn %d nhóm cần kiểm:" % len(dong))
 		ra += ["- " + d for d in dong]
-		ra.append("Phụ trách: kế toán giá thành (giá vốn, công thức); bếp Pastry, Baker (lệnh, số cân, kiểm kê)")
+		ra.append(CHU_DONG_VIEC)
 		ra.append("Hạn: trước bản tin thứ Hai tới")
 	if link:
 		ra.append("Mở: %s" % link)
@@ -267,6 +434,7 @@ def soan(tu, den, ban, khong_can, chua_dem, lech_gia, btp_khong_ct, so_ct, so_ct
 BEP_TIN = ("Baker", "Pastry", "Lab")
 TEN_BEP_TIN = {"Baker": "Bếp Baker", "Pastry": "Bếp Pastry", "Lab": "Sonneto Lab"}
 MA_BEP_MON = {"baker": "Baker", "pastry": "Pastry"}
+NGUOI_GIA_THANH = "Kế toán giá thành"
 
 
 def soan_bep(bep, tu, den, ban, khong_can, chua_dem, link=None):
@@ -276,17 +444,17 @@ def soan_bep(bep, tu, den, ban, khong_can, chua_dem, link=None):
 	đã lọc riêng bếp đó. Không có việc gì thì trả "" (không gửi)."""
 	dong = []
 	if ban and ban.get("mon"):
-		dong.append("Bánh bán ra tuần qua chưa có lệnh sản xuất: %d món, %s cái. Nhiều nhất: %s. "
-			"Làm xong mẻ nào thì hoàn tất lệnh mẻ đó." % (ban["mon"], so(ban["cai"]),
-			ten_gon(["%s %s" % (t, so(s)) for t, s in ban["ds"]], 3)))
+		dong.append("Bánh giữ tồn bán ra tuần qua, không thấy phiếu hoàn tất lệnh trong %d ngày: %d món (%s). "
+			"Nhiều nhất: %s. Làm xong mẻ nào thì hoàn tất lệnh mẻ đó." % (NGAY_SX_XET, ban["mon"], so_theo_dvt(ban["theo_dvt"]),
+			ten_gon(["%s %s %s" % (t, so(s), dv) for t, s, dv in ban["ds"]], 3)))
 	if khong_can:
-		dong.append("Khi bấm Hoàn tất, ô \"Thực tế cân được\" ghi số cân thật, không chép lại số làm theo lệnh. "
-			"Tuần qua %d/%d lệnh ghi số cân trùng đúng số của lệnh." % (khong_can["bang"], khong_can["tong"]))
+		dong.append("Kiểm lại số cân: tuần qua %d/%d mẻ đơn vị cân đong có số nhập kho trùng đúng số của lệnh. "
+			"Cân được bao nhiêu thì ghi bấy nhiêu ở ô \"Thực tế cân được\"." % (khong_can["bang"], khong_can["tong"]))
 	if chua_dem:
 		dong.append("Kiểm kê nguyên liệu đắt (bơ, kem, sô cô la, phô mai, hạt, trái cây) mỗi tuần: %s." % "; ".join(chua_dem))
 	if not dong:
 		return ""
-	ra = ["✅ VIỆC CẦN LÀM: %s ghi đủ lệnh sản xuất và số cân tuần %s - %s" % (
+	ra = ["✅ VIỆC CẦN LÀM: %s kiểm lệnh sản xuất và số cân tuần %s - %s" % (
 		TEN_BEP_TIN.get(bep, bep), ngay_vn(tu), ngay_vn(den))]
 	ra += ["- " + d for d in dong]
 	ra.append("Hạn: Chủ nhật này")
@@ -298,53 +466,85 @@ def soan_bep(bep, tu, den, ban, khong_can, chua_dem, link=None):
 def theo_bep(d, den):
 	"""THUẦN: tách dữ liệu tuần (kết quả _doc_du_lieu) theo từng bếp.
 
-	Trả {bếp: (ban, khong_can, chua_dem)}; món chưa rõ bếp không vào bếp nào (vẫn ở tin kế toán)."""
+	Trả {bếp: (ban, khong_can, chua_dem)}; món chưa rõ bếp không vào bếp nào (vẫn ở tin kế toán).
+	Món không giữ tồn không vào tin bếp (mon_ban_chua_lenh chỉ xét món giữ tồn)."""
 	ra = {}
 	for b in BEP_TIN:
-		ban = mon_ban_chua_lenh([x for x in d.get("ban") or [] if x.get("bep") == b], d.get("da_lam") or set())
+		ban = mon_ban_chua_lenh([x for x in d.get("ban") or [] if x.get("bep") == b], d.get("da_lam") or set(),
+			d.get("nhap_khac"))
 		khong_can = lenh_khong_can([x for x in d.get("phieu") or [] if ten_bep_kho(x.get("kho")) == b])
 		chua_dem = kho_chua_dem([k for k in d.get("kho_bep") or [] if ten_bep_kho(k) == b], d.get("lan_cuoi"), den)
 		ra[b] = (ban, khong_can, chua_dem)
 	return ra
 
 
+def _dong(muc, chi_tiet, so_, dv, noi, ghi_chu=""):
+	return {"muc": muc, "chi_tiet": chi_tiet, "so": so_, "dv": dv, "noi": noi, "ghi_chu": ghi_chu}
+
+
+MUC_GIU_TON = "Bánh giữ tồn: không thấy phiếu hoàn tất lệnh trong %d ngày" % NGAY_SX_XET
+MUC_CHUA_XM = "Món không giữ tồn: chưa xác minh tiêu hao"
+MUC_CAN = "Dấu hiệu cần kiểm số cân (đơn vị cân đong)"
+MUC_DEM = "Số nhập trùng số lệnh, đơn vị đếm (không xét)"
+MUC_KHONG_RO = "Số nhập trùng số lệnh, chưa rõ đơn vị (không xét)"
+
+
 def dong_bao_cao(d, den):
 	"""THUẦN: các dòng của báo cáo "Dữ liệu hao hụt" (BC18) từ dữ liệu một kỳ.
 
-	Mỗi dòng {"muc","chi_tiet","so","noi"}: đủ danh sách mà tin Zalo chỉ nêu vài món đầu."""
+	Mỗi dòng {"muc","chi_tiet","so","dv","noi","ghi_chu"}: đủ danh sách mà tin Zalo chỉ nêu
+	vài món đầu. Cột Số mỗi dòng một đơn vị (cái, phần, mẻ, công thức) nên KHÔNG cộng tổng."""
 	ra = []
+	nk = d.get("nhap_khac") or {}
 	gom = {}
 	for x in d.get("ban") or []:
-		if x.get("ma"):
-			o = gom.setdefault(x["ma"], {"ten": (x.get("ten") or x["ma"]).strip(), "sl": 0.0, "bep": x.get("bep") or ""})
+		if x.get("ma") and loai_dong_ban(x) == GIU_TON:
+			o = gom.setdefault(x["ma"], {"ten": (x.get("ten") or x["ma"]).strip(), "sl": 0.0, "bep": x.get("bep") or "", "dvt": ""})
 			o["sl"] += _f(x.get("sl"))
+			if not o["dvt"] and x.get("dvt"):
+				o["dvt"] = str(x["dvt"]).strip()
 	for m, o in sorted(gom.items(), key=lambda kv: (-kv[1]["sl"], kv[1]["ten"])):
 		if m not in (d.get("da_lam") or set()) and o["sl"] > LECH:
-			ra.append({"muc": "Bánh bán ra chưa có lệnh sản xuất", "chi_tiet": o["ten"], "so": o["sl"],
-				"noi": TEN_BEP_TIN.get(o["bep"], "Chưa rõ bếp")})
+			ra.append(_dong(MUC_GIU_TON, o["ten"], o["sl"], nhan_dvt(o["dvt"]), TEN_BEP_TIN.get(o["bep"], "Chưa rõ bếp"),
+				("Có nhập khác trong %d ngày: %s" % (NGAY_SX_XET, ", ".join(nk[m]))) if nk.get(m) else ""))
+	for ten, sl, hd, bo, dv in ban_chua_xac_minh(d.get("ban"))["ds"]:
+		ra.append(_dong(MUC_CHUA_XM, ten, sl, dv, NGUOI_GIA_THANH,
+			"%d hoá đơn; %s" % (hd, "món đang có bộ sản phẩm (cấu hình hiện tại, chưa chứng minh từng dòng đã trừ thành phần)"
+				if bo else "máy chưa đối chiếu chứng từ tiêu hao theo từng dòng bán")))
 	dem = {}
 	for p in d.get("phieu") or []:
 		if _f(p.get("lam")) <= LECH:
 			continue
 		b = ten_bep_kho(p.get("kho")) or "Khác"
-		o = dem.setdefault(b, [0, 0])
+		o = dem.setdefault((nhom_dvt(p.get("dvt")), b), [0, 0])
 		o[1] += 1
 		if ghi_bang_so_lenh(p):
 			o[0] += 1
-	for b, (bang, tong) in sorted(dem.items()):
-		ra.append({"muc": "Lệnh ghi số cân bằng đúng số làm", "chi_tiet": "%d/%d lệnh" % (bang, tong), "so": bang,
-			"noi": TEN_BEP_TIN.get(b, b)})
+	nhom_muc = {"can_dong": (MUC_CAN, "Dấu hiệu, không phải kết luận bếp không cân"),
+		"dem": (MUC_DEM, "Cái, ly đếm được nên trùng số là thường"),
+		"khong_ro": (MUC_KHONG_RO, "Thành phẩm chưa có đơn vị kho, không biết có cân hay không")}
+	for (nhom, b), (bang, tong) in sorted(dem.items()):
+		muc, gc = nhom_muc[nhom]
+		ra.append(_dong(muc, "%d/%d mẻ trùng số của lệnh" % (bang, tong), bang, "mẻ", TEN_BEP_TIN.get(b, b), gc))
 	for x in kho_chua_dem(d.get("kho_bep"), d.get("lan_cuoi"), den):
-		ra.append({"muc": "Kho bếp lâu chưa kiểm kê", "chi_tiet": x, "so": None, "noi": x.split(" ")[0]})
+		ra.append(_dong("Kho bếp lâu chưa kiểm kê", x, None, "", x.split(" ")[0]))
 	for x in gia_lech_kho(d.get("bins")):
-		ra.append({"muc": "Giá vốn lệch giữa các kho", "chi_tiet": x, "so": None, "noi": ""})
+		ra.append(_dong("Giá vốn hiện tại lệch giữa các kho", x, None, "", NGUOI_GIA_THANH,
+			"Giá lúc đọc, không theo kỳ; cần truy chứng từ gây lệch"))
 	for x in d.get("btp") or []:
-		ra.append({"muc": "Bán thành phẩm chưa có công thức", "chi_tiet": bo_tien_to_btp(x), "so": None, "noi": ""})
+		ra.append(_dong("Bán thành phẩm chưa có công thức", bo_tien_to_btp(x), None, "", NGUOI_GIA_THANH))
 	so_ct, co_hh = int(_f(d.get("so_ct"))), int(_f(d.get("co_hh")))
-	if so_ct and co_hh < so_ct:
-		ra.append({"muc": "Công thức chưa khai % hao hụt cho phép", "chi_tiet": "%d/%d công thức đã khai" % (co_hh, so_ct),
-			"so": so_ct - co_hh, "noi": ""})
+	if so_ct:
+		ra.append(_dong("Công thức ghi % hao hụt lớn hơn 0", "%d/%d công thức" % (co_hh, so_ct), co_hh, "công thức",
+			NGUOI_GIA_THANH, "Máy không phân biệt 0% đã xác nhận với chưa khai"))
 	return ra
+
+
+def ghi_chu_bc18(d):
+	"""THUẦN: dòng ghi chú đầu BC18 (màn và Excel): giờ đọc, phạm vi ngày, nghĩa của hết cảnh báo."""
+	lu = nhan_luc_doc(d.get("luc_doc"))
+	return (("Đọc lúc %s. " % lu) if lu else "") + ("Bán và lệnh theo ngày ghi sổ trong kỳ, cả công ty; tồn, giá vốn, "
+		"công thức là số hiện tại lúc đọc, không phải ảnh chụp đầu kỳ. ") + CHU_DONG_VIEC
 
 
 # ------------------------------------------------------------- phần chạm Frappe
@@ -353,24 +553,50 @@ def _doc_du_lieu(tu, den):
 	import frappe
 	from frappe.utils import add_days
 
-	ban = frappe.db.sql("""select sii.item_code ma, max(sii.item_name) ten, sum(sii.stock_qty) sl
+	try:
+		from frappe.utils import now_datetime
+		luc_doc = str(now_datetime())[:19]
+	except Exception:
+		luc_doc = ""
+	# v807: đọc TỪNG DÒNG bán kèm cấu hình đường trừ (is_stock_item, Product Bundle, update_stock
+	# của hoá đơn) để phân loại; số hoá đơn đếm riêng với số lượng.
+	ban = frappe.db.sql("""select sii.item_code ma, sii.item_name ten, sii.stock_qty sl, sii.stock_uom dvt, si.name hd,
+			si.update_stock tru, i.is_stock_item ton,
+			(case when exists (select 1 from `tabProduct Bundle` pb where pb.new_item_code = sii.item_code
+				and ifnull(pb.disabled, 0) = 0) then 1 else 0 end) bo
 		from `tabSales Invoice Item` sii join `tabSales Invoice` si on si.name = sii.parent
+			join `tabItem` i on i.name = sii.item_code
 		where si.docstatus = 1 and si.posting_date between %(tu)s and %(den)s
 			and exists (select 1 from `tabBOM` b where b.item = sii.item_code and b.is_default = 1
-				and b.is_active = 1 and b.docstatus = 1)
-		group by sii.item_code""", {"tu": tu, "den": den}, as_dict=True)
+				and b.is_active = 1 and b.docstatus = 1)""", {"tu": tu, "den": den}, as_dict=True)
 	from vagabond import kho_san_xuat
 
+	bep = {}
 	for x in ban:
-		try:
-			x["bep"] = MA_BEP_MON.get(kho_san_xuat._bep_cua_mon(x["ma"]) or "", "")
-		except Exception:
-			x["bep"] = ""
+		if x["ma"] not in bep:
+			try:
+				bep[x["ma"]] = MA_BEP_MON.get(kho_san_xuat._bep_cua_mon(x["ma"]) or "", "")
+			except Exception:
+				bep[x["ma"]] = ""
+		x["bep"] = bep[x["ma"]]
+	tu_sx = add_days(den, -(NGAY_SX_XET - 1))
 	da_lam = set(frappe.db.sql_list("""select distinct d.item_code from `tabStock Entry Detail` d
 		join `tabStock Entry` s on s.name = d.parent
 		where s.docstatus = 1 and s.purpose = 'Manufacture' and d.is_finished_item = 1
-			and s.posting_date between %(tu)s and %(den)s""", {"tu": add_days(den, -(NGAY_SX_XET - 1)), "den": den}))
-	phieu = frappe.db.sql("""select d.t_warehouse kho, s.fg_completed_qty lam, d.transfer_qty thuc_te, wo.qty ke_hoach
+			and s.posting_date between %(tu)s and %(den)s""", {"tu": tu_sx, "den": den}))
+	# Món giữ tồn chưa thấy lệnh: đọc nguồn nhập khác trong cùng cửa sổ để GHI KÈM, không tự bỏ món.
+	can_xem = sorted({x["ma"] for x in ban if loai_dong_ban(x) == GIU_TON and x["ma"] not in da_lam})
+	nhap_khac = {}
+	if can_xem:
+		nhap_khac = nguon_nhap_khac(frappe.db.sql("""select distinct sle.item_code ma, sle.voucher_type loai,
+				se.purpose muc_dich
+			from `tabStock Ledger Entry` sle left join `tabStock Entry` se
+				on sle.voucher_type = 'Stock Entry' and se.name = sle.voucher_no
+			where sle.is_cancelled = 0 and sle.actual_qty > 0 and sle.item_code in %(ma)s
+				and sle.posting_date between %(tu)s and %(den)s""",
+			{"ma": tuple(can_xem), "tu": tu_sx, "den": den}, as_dict=True))
+	phieu = frappe.db.sql("""select d.t_warehouse kho, s.fg_completed_qty lam, d.transfer_qty thuc_te, wo.qty ke_hoach,
+			d.stock_uom dvt
 		from `tabStock Entry` s join `tabStock Entry Detail` d on d.parent = s.name and d.is_finished_item = 1
 			left join `tabWork Order` wo on wo.name = s.work_order
 		where s.docstatus = 1 and s.purpose = 'Manufacture' and s.posting_date between %(tu)s and %(den)s""",
@@ -409,7 +635,8 @@ def _doc_du_lieu(tu, den):
 	so_ct, co_hh = frappe.db.sql("""select count(*), sum(case when ifnull(process_loss_percentage, 0) > 0 then 1 else 0 end)
 		from `tabBOM` where docstatus = 1 and is_active = 1""")[0]
 	return {"ban": ban, "da_lam": da_lam, "phieu": phieu, "kho_bep": kho_bep, "lan_cuoi": lan_cuoi,
-		"bins": bins, "btp": btp, "so_ct": int(so_ct or 0), "co_hh": int(co_hh or 0)}
+		"bins": bins, "btp": btp, "so_ct": int(so_ct or 0), "co_hh": int(co_hh or 0), "nhap_khac": nhap_khac,
+		"luc_doc": luc_doc, "tu": str(tu), "den": str(den)}
 
 
 def tin_tuan(hom_nay=None):
@@ -421,9 +648,9 @@ def tin_tuan(hom_nay=None):
 	hn = getdate(hom_nay or nowdate())
 	tu, den = add_days(hn, -7), add_days(hn, -1)
 	d = _doc_du_lieu(tu, den)
-	return soan(tu, den, mon_ban_chua_lenh(d["ban"], d["da_lam"]), lenh_khong_can(d["phieu"]),
+	return soan(tu, den, mon_ban_chua_lenh(d["ban"], d["da_lam"], d.get("nhap_khac")), lenh_khong_can(d["phieu"]),
 		kho_chua_dem(d["kho_bep"], d["lan_cuoi"], den), gia_lech_kho(d["bins"]), d["btp"], d["so_ct"], d["co_hh"],
-		link=lien_ket_app.link("/du-lieu-hao-hut"))
+		link=lien_ket_app.link(duong_bc18(tu, den)), chua_xm=ban_chua_xac_minh(d["ban"]), luc_doc=d.get("luc_doc"))
 
 
 def gui_tuan():
@@ -476,9 +703,13 @@ def gui_tuan_bep():
 
 
 def bao_cao(tu, den, cot):
-	"""Báo cáo BC18 "Dữ liệu hao hụt" (bao_cao.DANH_SACH): đủ từng dòng của kỳ đang xem."""
+	"""Báo cáo BC18 "Dữ liệu hao hụt" (bao_cao.DANH_SACH): đủ từng dòng của kỳ đang xem.
+
+	Cột Số không cộng (khong_cong): mỗi dòng một đơn vị khác nhau, cộng lại là tổng giả."""
+	d = _doc_du_lieu(tu, den)
 	return {
-		"cot": cot(("muc", "Việc cần sửa", "chu"), ("chi_tiet", "Chi tiết", "chu"), ("so", "Số", "so"),
-			("noi", "Bếp hay kho", "chu")),
-		"dong": dong_bao_cao(_doc_du_lieu(tu, den), den),
+		"cot": cot(("muc", "Việc cần kiểm", "chu"), ("chi_tiet", "Chi tiết", "chu"), ("so", "Số", "so", True),
+			("dv", "Đơn vị", "chu"), ("noi", "Ai xử lý", "chu"), ("ghi_chu", "Ghi chú", "chu")),
+		"dong": dong_bao_cao(d, den),
+		"ghi_chu": ghi_chu_bc18(d),
 	}

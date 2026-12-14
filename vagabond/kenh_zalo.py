@@ -149,7 +149,7 @@ TIN = {
 		"Khoản chi của đề nghị chi đã khớp sao kê ngân hàng, người lập biết tiền đã đi.", "thong_bao", "cong_no"),
 	# v619 (anh Việt duyệt mẫu 28/10/2026): dữ liệu còn thiếu để tính hao hụt (tin_hao_hut.py).
 	"kt_du_lieu_hao_hut": ("Hoá đơn, kế toán", "Dữ liệu để tính hao hụt (thứ Hai 08:00)",
-		"Thứ Hai 08:00: bánh bán chưa có lệnh, lệnh không cân, kho bếp lâu chưa kiểm kê, giá lệch kho.", "ban_tin", "kho"),
+		"Thứ Hai 08:00: lệnh thiếu, tiêu hao chưa xác minh, dấu hiệu số cân, kiểm kê, giá lệch.", "ban_tin", "kho"),
 	# v633 (anh Việt 03/11/2026): khách trả phiếu đề nghị thanh toán bằng thẻ OnePay.
 	"kt_the_onepay": ("Hoá đơn, kế toán", "Khách trả thẻ OnePay cho phiếu đề nghị thanh toán",
 		"Khách quét mã trên phiếu và trả thẻ thành công; máy đã ghi sổ phiếu thu. Trả dư thì tin ghi số cần hoàn.", "thong_bao", "cong_no"),
