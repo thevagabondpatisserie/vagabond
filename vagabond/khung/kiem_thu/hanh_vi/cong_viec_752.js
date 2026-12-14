@@ -145,7 +145,7 @@ ca('màn Công việc: ba hàng chip có đếm, tìm không dấu, dòng có ch
   var html = g.ra.html;
   dung('chip đếm', html.indexOf('Tất cả 2') >= 0 && html.indexOf('Chưa làm 1') >= 0);
   dung('chip ngày', html.indexOf('Tháng này') >= 0 && html.indexOf('Mọi điểm') >= 0);
-  dung('dòng xong có người, điểm, video', html.indexOf('✓ Người Mẫu B làm · 10 điểm · ▶ video') >= 0);
+  dung('dòng xong có người, điểm, video', html.indexOf('✓ Người Mẫu B bấm Đã xong · 10 điểm · ▶ video') >= 0);
   dung('2 dòng', dem(html, 'data-cvct=') === 2);
   dung('không có nút cấu hình', g.ra.footer === '');
   g.cvS.tim = 'lo nuong';

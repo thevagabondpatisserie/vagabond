@@ -608,6 +608,108 @@ def tom_tat_thang(thang):
 	return d, c - datetime.timedelta(days=c.day)
 
 
+# ------------------------------------------------------------- thuần: xem lại việc đã hoàn thành (#763)
+# Anh Việt 14/12/2026 (#763, tiếp #690): sau Ra ca và sang ngày vẫn xem lại được việc Đã hoàn thành,
+# đúng người bấm và giờ thật (kể cả ca qua đêm, việc được chấm lại điểm). MỘT nguồn lịch sử: chính dòng
+# Vagabond Viec Ca; người và giờ hoàn thành là luc_xong, ho_ten_xong do _danh_dau ghi MỘT lần dưới khoá
+# (bấm lặp trả da_co, không ghi đè). Người chấm lại (nguoi_cham, luc_xet) là ô riêng, không đè lên.
+# Không suy ra từ giờ Ra ca, giờ sửa cuối hay người quản lý; thiếu thì nói "chưa có thông tin".
+
+CHUA_CO_TT = "chưa có thông tin"
+TRANG_CO = 30
+DA_XONG_K = ("xong", "xong_muon")
+
+
+def bo_dau_cv(s):
+	"""THUẦN: chữ thường, bỏ dấu tiếng Việt (để tìm), như nsgBoDau ở app."""
+	import unicodedata
+	t = unicodedata.normalize("NFD", str(s or "").lower().replace("đ", "d").replace("Đ", "d"))
+	return "".join(c for c in t if unicodedata.category(c) != "Mn")
+
+
+def khoang_xem(k, ngay_chon, hom_nay):
+	"""THUẦN: khoảng ngày ca của màn Công việc. k "chon": đúng một ngày ngay_chon, không quá hôm nay
+	(xem ngày cũ); ngày sai thì (None, None)."""
+	if k == "chon":
+		d = _ngay(ngay_chon)
+		if not d or d > hom_nay:
+			return None, None
+		return d, d
+	return khoang(k, hom_nay)
+
+
+def thuoc_chip(k, chip):
+	"""THUẦN: chip trạng thái của màn có gồm việc ở trạng thái k không. "da_xong" (Đã hoàn thành) gồm
+	Xong và Xong muộn; "khong" gồm mọi việc Không làm được (chờ xét, chấp nhận, không chấp nhận)."""
+	if not chip:
+		return True
+	if chip == "da_xong":
+		return k in DA_XONG_K
+	if chip == "khong":
+		return k in ("khong", "khong_nhan", "chap_nhan")
+	return k == chip
+
+
+def chu_luc(luc, ngay_ca):
+	"""THUẦN: giờ thật của một thao tác để hiện: "HH:MM ngày dd/mm", thêm "(sau nửa đêm)" khi khác
+	ngày ca (ca qua đêm), thêm năm khi khác năm của ngày ca. Thiếu giờ thì "chưa có thông tin"."""
+	l = _luc(luc)
+	if not l:
+		return CHUA_CO_TT
+	d = _ngay(ngay_ca)
+	chu = "%s ngày %s" % (l.strftime("%H:%M"), l.strftime("%d/%m" if (not d or d.year == l.year) else "%d/%m/%Y"))
+	if d and l.date() > d:
+		chu += " (sau nửa đêm)"
+	return chu
+
+
+def thong_tin_xong(v):
+	"""THUẦN: người và giờ của lần hoàn thành (hoặc báo Không làm được) đúng như máy chủ ghi lúc bấm,
+	tách khỏi người được giao. Việc chưa làm: None. Thiếu người hay giờ: "chưa có thông tin", không tự
+	điền từ chỗ khác."""
+	if (v.get("trang_thai") or CHUA) == CHUA:
+		return None
+	nguoi = " ".join(str(v.get("ho_ten_xong") or "").split())
+	luc = _luc(v.get("luc_xong"))
+	return {"nguoi": nguoi or CHUA_CO_TT, "luc": chu_luc(luc, v.get("ngay")), "luc_iso": str(luc or "")[:16],
+		"thieu": 0 if (nguoi and luc) else 1, "qua_dem": 1 if (luc and _ngay(v.get("ngay")) and luc.date() > _ngay(v.get("ngay"))) else 0}
+
+
+def sap_moi_nhat(dong):
+	"""THUẦN: việc hoàn thành mới nhất trước (theo giờ bấm thật); thiếu giờ xếp cuối, không đoán."""
+	co = [r for r in dong if r.get("luc_xong")]
+	thieu = [r for r in dong if not r.get("luc_xong")]
+	co.sort(key=lambda r: (str(r.get("luc_xong")), str(r.get("ma") or "")), reverse=True)
+	return co + thieu
+
+
+def khop_tim(r, tim):
+	"""THUẦN: dòng r có khớp chữ tìm không (mọi từ, bỏ dấu): tên việc, người, ca, điểm, lý do, cấu hình."""
+	q = bo_dau_cv(tim).split()
+	if not q:
+		return True
+	c = bo_dau_cv(" ".join(str(r.get(k) or "") for k in ("ten", "ai", "nguoi_xong", "ly_do", "ten_diem", "cau_hinh", "ten_ca")))
+	return all(t in c for t in q)
+
+
+def cat_trang(dong, trang, co=TRANG_CO):
+	"""THUẦN: một trang của danh sách (đã lọc phạm vi, trạng thái, tìm xong): (các dòng, số còn lại, số trang)."""
+	try:
+		t = max(0, int(trang or 0))
+	except (TypeError, ValueError):
+		t = 0
+	dau = t * co
+	return list(dong[dau:dau + co]), max(0, len(dong) - dau - co), t
+
+
+def viec_cua_toi(v, nhan_vien, nhom_toi):
+	"""THUẦN: việc v có trong phạm vi xem của chính nhân viên không: chính mình bấm, hoặc việc thuộc
+	nhóm của một dòng lịch của mình (nhom_toi: tập (ngày, điểm, nhóm))."""
+	if nhan_vien and v.get("nv_xong") == nhan_vien:
+		return True
+	return (str(_ngay(v.get("ngay"))), v.get("diem") or "", v.get("nhom")) in nhom_toi
+
+
 # ------------------------------------------------------------- chạm hệ
 
 
@@ -889,6 +991,51 @@ def _bao_khong(doc):
 
 # ---------- quản lý
 
+def _pham_vi_xem():
+	"""#763: phạm vi XEM màn Công việc: (pv quản lý hoặc None, hồ sơ của mình hoặc None). Quản lý xem
+	trong phạm vi quản lý (như _pham_vi); nhân viên có hồ sơ xem việc của ca mình (chỉ xem, không chấm).
+	Không phải quản lý, không có hồ sơ: chặn ở máy chủ."""
+	cc = _cc()
+	pv = cc.quan_ly_cua()
+	if not (pv[0] or pv[1] or pv[2]):
+		pv = None
+	hs = cc.toi()
+	if pv is None and not hs:
+		frappe.throw("Màn Công việc chỉ mở cho nhân viên có hồ sơ nhân sự và người quản lý ca.", frappe.PermissionError)
+	return pv, hs
+
+
+def _nhom_toi(hs, tu, den, chi_lich=None):
+	"""Tập (ngày, điểm, nhóm) của các dòng lịch Đã gửi của chính người này trong khoảng (để lọc việc chung)."""
+	cc = _cc()
+	dong = cc.dong_lich({"nhan_vien": hs.nhan_vien, "ngay": ["between", [tu, den]], "trang_thai": cc.DA_GUI}, chi_lich)
+	cv = _chuc_vu_cua({hs.nhan_vien}).get(hs.nhan_vien) or ""
+	return {(str(_ngay(r.ngay)), r.diem or "", n) for r in dong for n in nhom_cua_dong(r, cv)}
+
+
+def _viec_cua_toi(hs, tu, den, chi_lich=None):
+	"""Việc trong phạm vi của chính nhân viên (viec_cua_toi), đọc thẳng theo nhóm và người bấm, không
+	đọc cả tiệm."""
+	nt = _nhom_toi(hs, tu, den, chi_lich)
+	loc = {"ngay": ["between", [tu, den]]}
+	if chi_lich is not None:
+		loc["lich_ca"] = ["in", list(chi_lich) or [""]]
+	ds, da = [], set()
+	cac = [dict(loc, nv_xong=hs.nhan_vien)]
+	if nt:
+		cac.append(dict(loc, nhom=["in", sorted({x[2] for x in nt})]))
+	for f in cac:
+		for v in frappe.get_all(DT, filters=f, fields=F_VIEC, limit_page_length=0):
+			if v.name not in da and viec_cua_toi(v, hs.nhan_vien, nt):
+				da.add(v.name)
+				ds.append(v)
+	return ds
+
+
+def _la_viec_cua_toi(v, hs):
+	return bool(hs and (v.get("nv_xong") == hs.nhan_vien or _dong_cua_toi_cho(v, hs)))
+
+
 def _pham_vi():
 	cc = _cc()
 	if not cc.la_quan_ly():
@@ -978,50 +1125,89 @@ def _cho_man_ql(v, bg, tv):
 		t = dict(t, k="khong_ai", chu="Không còn ai làm", mau="x", diem=None, vi_pham=0, tien=0)
 	so = len(tv.get(v.name) or []) if v.cach == "chung" else 1
 	ai = ("%s · %d người" % (v.ten_ca or "Ca", so)) if v.cach == "chung" else (v.ho_ten or "")
+	xong = thong_tin_xong(v)
+	t["chu"] = t["chu"].strip()  # thiếu giờ thì chip chỉ ghi "Xong", không để khoảng trắng thừa
 	return {"ma": v.name, "ten": v.ten_viec, "ai": ai, "han": "%s - %s" % (str(v.han_tu or "")[11:16], str(v.han_den or "")[11:16]),
 		"ngay": str(v.ngay), "diem": v.diem or "", "k": t["k"], "chu": t["chu"], "mau": t["mau"], "diem_so": t["diem"],
-		"nguoi_xong": v.ho_ten_xong or "", "loai_tep": v.loai_tep or "", "ly_do": v.ly_do or "", "cau_hinh": v.ten_cau_hinh or ""}
+		"nguoi_xong": (xong or {}).get("nguoi", ""), "loai_tep": v.loai_tep or "", "ly_do": v.ly_do or "", "cau_hinh": v.ten_cau_hinh or "",
+		"giao": "" if v.cach == "chung" else (" ".join(str(v.ho_ten or "").split()) or CHUA_CO_TT), "ten_ca": v.ten_ca or "", "xong": xong, "luc_xong": (xong or {}).get("luc_iso", ""),
+		"cham_lai": 1 if v.diem_qly not in (None, "") else 0}
 
 
-NHOM_CHIP = (("", "Tất cả"), ("chua", "Chưa làm"), ("xong", "Xong"), ("xong_muon", "Xong muộn"), ("khong", "Không làm được"),
+# #763: "Đã hoàn thành" (Xong và Xong muộn) thay chip Xong; tt "xong" cũ vẫn lọc đúng (thuoc_chip).
+NHOM_CHIP = (("", "Tất cả"), ("da_xong", "Đã hoàn thành"), ("chua", "Chưa làm"), ("xong_muon", "Xong muộn"), ("khong", "Không làm được"),
 	("qua_han", "Quá hạn"))
 
 
 @frappe.whitelist()
-def danh_sach(ngay=None, diem=None, tt=None, chi_lich=None):
-	"""Màn Công việc của quản lý: việc trong khoảng ngày và phạm vi, đếm theo trạng thái."""
+def danh_sach(ngay=None, diem=None, tt=None, chi_lich=None, ngay_chon=None, tim=None, trang=None):
+	"""Màn Công việc: việc trong khoảng ngày ca và phạm vi người xem, đếm theo trạng thái. Quản lý: phạm
+	vi quản lý (cộng việc của chính mình); nhân viên: việc của ca mình (#763). Lọc phạm vi, trạng thái,
+	tìm đều ở máy chủ TRƯỚC khi cắt trang; số đếm tính trên cùng phạm vi. Đã hoàn thành: mới nhất trước."""
 	cc = _cc()
-	pv = _pham_vi()
+	pv, hs = _pham_vi_xem()
 	bg = cc._bay_gio()
-	tu, den = khoang(ngay or "hom_nay", bg.date())
+	hn = bg.date()
+	k = ngay or "hom_nay"
+	tu, den = khoang_xem(k, ngay_chon, hn)
+	if not tu:
+		frappe.throw("Chọn một ngày từ hôm nay trở về trước.")
 	chi = json.loads(chi_lich) if isinstance(chi_lich, str) and chi_lich else chi_lich
-	_dam_bao_khoang(tu, den, pv, chi)
-	loc = {"ngay": ["between", [tu, den]]}
-	if chi is not None:
-		loc["lich_ca"] = ["in", list(chi) or [""]]
-	ds = _loc_pham_vi(frappe.get_all(DT, filters=loc, fields=F_VIEC, order_by="ngay desc, han_den asc, name asc", limit_page_length=0),
-		pv, chi)
+	ds = []
+	if pv is not None:
+		# Ngày cũ trước tháng này: chỉ đọc việc đã có, không dựng thêm việc cho ca đã qua lâu.
+		if not (k == "chon" and tu < hn.replace(day=1)):
+			_dam_bao_khoang(tu, den, pv, chi)
+		loc = {"ngay": ["between", [tu, den]]}
+		if chi is not None:
+			loc["lich_ca"] = ["in", list(chi) or [""]]
+		ds = _loc_pham_vi(frappe.get_all(DT, filters=loc, fields=F_VIEC, limit_page_length=0), pv, chi)
+	if hs and not (pv and pv[0]):
+		da = {v.name for v in ds}
+		ds += [v for v in _viec_cua_toi(hs, tu, den, chi) if v.name not in da]
+	ds.sort(key=lambda v: (str(v.han_den or ""), v.name))
+	ds.sort(key=lambda v: str(v.ngay or ""), reverse=True)
 	tv, _trong_nv = _thanh_vien(ds, chi)
 	dong = [_cho_man_ql(v, bg, tv) for v in ds]
 	cd = cc._cd()
-	diem_ds = [{"ma": d["ma"], "ten": d["ten"]} for d in cd["diem"] if d.get("hoat_dong")]
-	theo_diem = [x for x in dong if not diem or x["diem"] == diem]
-	dem = {k: len([x for x in theo_diem if not k or x["k"] == k or (k == "khong" and x["k"] in ("khong", "khong_nhan", "chap_nhan"))])
-		for k, _t in NHOM_CHIP}
-	loc_tt = [x for x in theo_diem if not tt or x["k"] == tt or (tt == "khong" and x["k"] in ("khong", "khong_nhan", "chap_nhan"))]
 	ten_diem = {d["ma"]: d["ten"] for d in cd["diem"]}
-	for x in loc_tt:
+	for x in dong:
 		x["ten_diem"] = ten_diem.get(x["diem"], x["diem"])
-	return {"dong": loc_tt, "dem": dem, "nhom": [{"k": k, "t": t} for k, t in NHOM_CHIP], "diem": diem_ds,
-		"sua_cau_hinh": 1 if cc.la_ke_toan_gd() else 0, "tu": str(tu), "den": str(den)}
+	# Chip điểm theo quyền: xem mọi nơi thì mọi điểm đang hoạt động; không thì điểm mình phụ trách và
+	# điểm có việc trong phạm vi.
+	co_diem = None if (pv and pv[0]) else ({x["diem"] for x in dong} | set((pv or (0, set(), set()))[2]) | ({diem} if diem else set()))
+	diem_ds = [{"ma": d["ma"], "ten": d["ten"]} for d in cd["diem"] if (d.get("hoat_dong") if co_diem is None else d["ma"] in co_diem)]
+	theo_diem = [x for x in dong if not diem or x["diem"] == diem]
+	dem = {c: len([x for x in theo_diem if thuoc_chip(x["k"], c)]) for c, _t in NHOM_CHIP}
+	loc_tt = [x for x in theo_diem if thuoc_chip(x["k"], tt)]
+	if tim:
+		loc_tt = [x for x in loc_tt if khop_tim(x, tim)]
+	if tt == "da_xong":
+		loc_tt = sap_moi_nhat(loc_tt)
+	trang_ds, con, so_trang = cat_trang(loc_tt, trang)
+	return {"dong": trang_ds, "dem": dem, "nhom": [{"k": c, "t": t} for c, t in NHOM_CHIP], "diem": diem_ds,
+		"sua_cau_hinh": 1 if (pv is not None and cc.la_ke_toan_gd()) else 0, "ql": 1 if pv is not None else 0,
+		"tu": str(tu), "den": str(den), "hom_nay": str(hn), "tong": len(loc_tt), "con": con, "trang": so_trang}
+
+
+def _ten_nguoi_dung(u):
+	if not u:
+		return ""
+	try:
+		return frappe.utils.get_fullname(u) or u
+	except Exception:
+		return u
 
 
 @frappe.whitelist()
 def chi_tiet(ma=None):
+	"""Chi tiết một việc. Quản lý trong phạm vi: xem, chấm, xét. Nhân viên: chỉ xem việc của ca mình
+	(#763). Tách ba người: được giao, bấm Đã xong (hay báo Không làm được), chấm lại gần nhất."""
 	cc = _cc()
-	pv = _pham_vi()
-	v = frappe.db.get_value(DT, ma, F_VIEC, as_dict=True)
-	if not v or not _loc_pham_vi([v], pv):
+	pv, hs = _pham_vi_xem()
+	v = frappe.db.get_value(DT, ma, F_VIEC, as_dict=True) if ma else None
+	ql = bool(v and pv is not None and _loc_pham_vi([v], pv))
+	if not v or not (ql or _la_viec_cua_toi(v, hs)):
 		frappe.throw("Không tìm thấy việc hoặc việc ngoài phạm vi của bạn.", frappe.PermissionError)
 	bg = cc._bay_gio()
 	tv, _trong_nv = _thanh_vien([v])
@@ -1030,13 +1216,19 @@ def chi_tiet(ma=None):
 	if tv.get(v.name):
 		ten = {e.name: e.employee_name for e in frappe.get_all("Employee", filters={"name": ["in", tv[v.name]]},
 			fields=["name", "employee_name"], limit_page_length=0)}
-	hs = cc.toi()
 	cua_minh = bool(hs and v.nv_xong and hs.nhan_vien == v.nv_xong)
 	t = tinh_viec(v, bg)
+	thanh_vien = [ten.get(n, n) for n in tv.get(v.name) or []]
+	giao = ("Cả ca %s" % (v.ten_ca or "")).strip() if v.cach == "chung" else (" ".join(str(v.ho_ten or "").split()) or CHUA_CO_TT)
+	cham = None
+	if v.diem_qly not in (None, "") or v.xet:
+		cham = {"nguoi": _ten_nguoi_dung(v.nguoi_cham or v.nguoi_xet) or CHUA_CO_TT, "luc": chu_luc(v.luc_xet, v.ngay),
+			"diem": v.diem_qly if v.diem_qly not in (None, "") else None, "xet": v.xet or ""}
 	x.update({"ten_ca": v.ten_ca or "", "ly_do": v.ly_do or "", "xet": v.xet or "", "diem_qly": v.diem_qly, "nhan_xet": v.nhan_xet or "",
-		"luc_xong": str(v.luc_xong or "")[11:16], "tep": 1 if v.tep else 0, "thanh_vien": [ten.get(n, n) for n in tv.get(v.name) or []],
-		"cham_duoc": 1 if t["k"] in ("xong", "xong_muon") and (not cua_minh or cc.la_ke_toan_gd()) else 0,
-		"xet_duoc": 1 if v.trang_thai == KHONG and (not cua_minh or cc.la_ke_toan_gd()) else 0,
+		"luc_xong": (x.get("xong") or {}).get("luc", ""), "tep": 1 if v.tep else 0, "thanh_vien": thanh_vien,
+		"giao": giao, "cham": cham, "ql": 1 if ql else 0,
+		"cham_duoc": 1 if ql and t["k"] in ("xong", "xong_muon") and (not cua_minh or cc.la_ke_toan_gd()) else 0,
+		"xet_duoc": 1 if ql and v.trang_thai == KHONG and (not cua_minh or cc.la_ke_toan_gd()) else 0,
 		"diem_chon": [{"d": d, "t": tt} for d, tt in DIEM_CHAM], "diem_tu": {"xong": DIEM_DUNG_HAN, "xong_muon": DIEM_MUON}.get(t["k"]),
 		"vi_pham": t["vi_pham"], "tien": t["tien"], "cau_hinh": v.ten_cau_hinh or ""})
 	return x
@@ -1049,7 +1241,7 @@ def xem_tep(ma=None):
 	if not v or not v.tep:
 		frappe.throw("Việc này không có ảnh hay video.")
 	hs = _hs()
-	if not ((hs and _dong_cua_toi_cho(v, hs)) or (_cc().la_quan_ly() and _loc_pham_vi([v], _cc().quan_ly_cua()))):
+	if not (_la_viec_cua_toi(v, hs) or (_cc().la_quan_ly() and _loc_pham_vi([v], _cc().quan_ly_cua()))):
 		frappe.throw("Bạn không xem được tệp này.", frappe.PermissionError)
 	f = frappe.get_doc("File", {"file_url": v.tep})
 	import base64
