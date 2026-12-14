@@ -145,7 +145,7 @@ Mỗi mục dưới đây có: vài câu khách hay nhắn, câu trợ lý trả
 **6. Có giao không, giờ giao, phí** (anh sửa 14/12)
 - Khách: "Có ship Quận 7 không?", "Giao trong ngày được không em?", "Phí ship bao nhiêu?"
 - Khách đã có địa chỉ trong Sổ địa chỉ: "Dạ chị muốn giao tới 12 Nguyễn Huệ, Q1 hay 45 Lê Lợi, Q3 như các lần trước ạ? Em kiểm tra phí giao cho chị ngay." (một địa chỉ thì hỏi đúng địa chỉ đó)
-- Khách chưa có địa chỉ: "Dạ bên em giao trong bán kính cho phép để đảm bảo bánh tới nơi đẹp nhất ạ. Anh/chị cho em xin địa chỉ cụ thể để em kiểm tra giúp mình nhé."
+- Khách chưa có địa chỉ: "Dạ bên em giao trong bán kính cho phép để đảm bảo bánh tới nơi đẹp nhất ạ. Anh/chị cho em xin địa chỉ cụ thể để em kiểm tra giúp anh/chị nhé."
 - Chủ đề gio_giao. Tự gửi: Có. Báo phí cụ thể thì Sales (sau này trợ lý tự tra phí khi có PR C)
 - An toàn: chỉ nhắc địa chỉ khi hội thoại đã nối đúng hồ sơ khách, và chỉ ghi số nhà, đường, quận (không ghi tên người nhận, số điện thoại).
 
@@ -186,7 +186,7 @@ Mỗi mục dưới đây có: vài câu khách hay nhắn, câu trợ lý trả
 
 **14. Nến, dĩa, thiệp, sash** (anh sửa 14/12)
 - Khách: "Có kèm dĩa không em?", "Cho chị xin dĩa muỗng", "Thêm thiệp bao nhiêu?", "Có nến không em?"
-- Dĩa giấy, nĩa gỗ: chỉ tặng khi khách yêu cầu, không tự gửi kèm. Khách xin thì trợ lý đề xuất số bộ theo cỡ bánh hay số người đã biết: "Dạ em gửi kèm 10 bộ dĩa giấy và nĩa gỗ, vậy đủ cho mình chưa ạ?"
+- Dĩa giấy, nĩa gỗ: chỉ tặng khi khách yêu cầu, không tự gửi kèm. Khách xin thì trợ lý đề xuất số bộ theo cỡ bánh hay số người đã biết: "Dạ em gửi kèm 10 bộ dĩa giấy và nĩa gỗ, vậy đủ cho anh/chị chưa ạ?"
 - Khách hỏi vì sao không có sẵn: "Dạ bên em theo chính sách hạn chế dụng cụ ăn uống dùng một lần, nên chỉ gửi khi anh/chị cần ạ. Anh/chị cần bao nhiêu bộ em chuẩn bị nhé."
 - Nến, thiệp, sash: giá và cách tính theo hồ sơ món, kèm thẻ món nếu là món bán: "Dạ thiệp viết tay bên em [giá theo hồ sơ món] ạ. Anh/chị muốn ghi lời chúc gì em ghi chú vào đơn nhé."
 - Số bộ dĩa khách chốt được ghi vào ghi chú đơn (Sales hoặc tự điền nháp đơn).
@@ -297,6 +297,10 @@ Một PR, nhánh dựng trên #775 (chưa merge), một số phiên bản. Mỗi
 - Đọc số còn nhận theo ngày cùng nguồn với trang đặt bánh (Kiểm bánh, giữ suất đơn web `giu_ton_web`). Khách đã nói ngày thì đưa khối "CÒN NHẬN NGÀY dd/mm" vào tư liệu; trả lời mềm, không giữ chỗ, không chốt. Hết thì gợi ý ngày gần nhất còn nhận và chuyển Sales.
 - Ưu đãi đơn đầu web đọc từ một nguồn `don_dau_web` (bật, số giảm, mức tối thiểu); chương trình tắt thì trợ lý không nhắc.
 - Kịch bản 3, 4, 6, 14, 21 theo bản anh sửa ở mục 3.10.
+
+### 7.6 Sửa theo góp ý Codex trên kế hoạch (14/12)
+- Câu nhắc ưu đãi (kịch bản 3, 4): chữ "giảm" thuộc nhóm Giảm giá, nhóm này luôn chờ duyệt ở mọi chế độ và KHÔNG đổi. Câu trợ lý mời đặt web kèm ưu đãi sẽ chờ Sales bấm Gửi (một chạm). Muốn tự gửi riêng câu ưu đãi đơn đầu web thì anh duyệt một ngoại lệ cụ thể sau.
+- Chủ đề mới (tư vấn chọn bánh, bảo quản, thông tin quán, còn bánh) chưa mở thì chờ duyệt ở CẢ chế độ Tự động, không chỉ Duyệt tin quan trọng. Còn bánh không mở được. Có ca kiểm cho cả hai chế độ.
 
 ### 7.5 Câu hỏi cho Codex
 1. Gộp một PR có quá lớn để rà không, hay rà theo từng commit là đủ?
