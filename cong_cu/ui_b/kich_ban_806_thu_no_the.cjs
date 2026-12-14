@@ -60,8 +60,11 @@ module.exports = [
     await moSheet(t); await t.click('[data-tnqbd]'); await t.waitForSelector('#tnqOk'); await t.check('#tnqOk'); await t.fill('#tnqMa', 'F62221'); await t.waitForTimeout(300);
   } },
   /* v818 (anh Việt 14/12): bill nằm trong phiếu đòi nợ vẫn cà được, màn nói trước máy trừ vào phiếu. */
-  { ten: 'bill-trong-phieu', cho: '.gwrap', du_lieu: duLieu(xem({ phieu_doi: 'DNTT-GIA-0001', phieu_con: 800000 })), mo: moBill },
+  { ten: 'bill-trong-phieu', cho: '.gwrap', du_lieu: duLieu(xem({ phieu_doi: 'DNTT-GIA-0001', phieu_con: 800000 })), mo: async function (t) {
+    await moBill(t); await t.click('#tnqPhieuDoi summary'); await t.waitForTimeout(300);
+  } },
   { ten: 'the-trong-phieu', cho: '.gwrap', du_lieu: duLieu(xem({ phieu_doi: 'DNTT-GIA-0001', phieu_con: 800000 })), mo: moSheet },
+  { ten: 'the-phieu-con-it', cho: '.gwrap', du_lieu: duLieu(xem({ phieu_doi: 'DNTT-GIA-0001', phieu_con: 120000, toi_da: 120000 })), mo: moSheet },
   { ten: 'bill-dang-ca', cho: '.gwrap', du_lieu: duLieu(xem({ cho: CHO, duoc_thu: 0 })), mo: moBill },
   { ten: 'ghi-tiep', cho: '.gwrap', du_lieu: duLieu(xem({ cho: CHO, duoc_thu: 0 })), mo: async function (t) {
     await moBill(t); await t.click('#tnqGhi'); await t.waitForSelector('#tnqHuongDan'); await t.waitForTimeout(300);

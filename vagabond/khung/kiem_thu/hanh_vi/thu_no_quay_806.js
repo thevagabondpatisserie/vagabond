@@ -37,7 +37,8 @@ function mayChu(tuy) {
     mat_bat_dau: tuy.mat_bat_dau || 0 };
   s.xem = function () {
     return { si: SI, ten_khach: 'Khách Giả Định', tong: 500000, da_thu: s.da_thu, con_no: s.con_no, quay: 'QG1', chan: s.chan,
-      phieu_doi: tuy.phieu_doi || '', phieu_con: tuy.phieu_doi ? 800000 : 0, cho: s.cho, da_thu_pos: s.pos.slice(),
+      phieu_doi: tuy.phieu_doi || '', phieu_con: tuy.phieu_doi ? (tuy.phieu_con === undefined ? 800000 : tuy.phieu_con) : 0,
+      toi_da: tuy.phieu_doi ? Math.min(s.con_no, tuy.phieu_con === undefined ? 800000 : tuy.phieu_con) : s.con_no, cho: s.cho, da_thu_pos: s.pos.slice(),
       duoc_thu: (!s.chan && !s.cho && s.con_no >= 1000) ? 1 : 0,
       pt: [{ ten: SH, nhan: 'Mã chuẩn chi 6 ký tự', vd: '046327', chua_khai_tk: 0 },
         { ten: 'Thẻ - Payoo', nhan: 'Số tham chiếu', vd: '249853', chua_khai_tk: 1 }] };
@@ -360,9 +361,12 @@ async function caTrongPhieu() {
   const s = mayChu({ phieu_doi: 'DNTT-GIA' });
   const a = appMoi(s);
   await a.moBill();
-  const kq = { co_nut: !!a.tim('#tnqMo'), bao_truoc: /phiếu đòi nợ <b>DNTT-GIA<\/b>/.test(a.chu()) && /800\.000 đ/.test(a.chu()) && /tự trừ/.test(a.chu()) };
+  const html = () => (a.tim('#pbThuNo') || {}).innerHTML || '';
+  const kq = { co_nut: !!a.tim('#tnqMo'), bao_truoc: /Trong phiếu đòi nợ DNTT-GIA, còn phải thu 800\.000 đ/.test(a.chu()) && /tự trừ/.test(a.chu()),
+    duoi_nut: html().indexOf('tnqPhieuDoi') > html().indexOf('tnqMo') && html().indexOf('tnqMo') >= 0,
+    thu_gon: String((a.tim('#tnqPhieuDoi') || {}).tagName || '').toLowerCase() === 'details' };
   await a.bam('#tnqMo');
-  kq.sheet_bao = /phiếu đòi nợ <b>DNTT-GIA<\/b>/.test(a.chu());
+  kq.sheet_bao = /Trong phiếu đòi nợ DNTT-GIA/.test(a.chu());
   await a.bam('[data-tnqpt="' + SH + '"]');
   await a.bam('[data-tnqbd]');
   await a.go('#tnqMa', 'f6 2221');
@@ -373,6 +377,21 @@ async function caTrongPhieu() {
   const b = appMoi(mayChu());
   await b.moBill();
   kq.to_thuong_khong_bao = !b.tim('#tnqPhieuDoi');
+  return kq;
+}
+
+/* Codex #780: khách đã chuyển khoản một phần theo phiếu, phiếu chỉ còn 120.000: hộp cà
+   mặc định số phiếu còn, gõ quá thì chặn ngay, không xin lượt. */
+async function caPhieuConIt() {
+  const s = mayChu({ phieu_doi: 'DNTT-GIA', phieu_con: 120000 });
+  const a = appMoi(s);
+  await a.moBill();
+  await a.bam('#tnqMo');
+  await a.bam('[data-tnqpt="' + SH + '"]');
+  const kq = { mac_dinh: (a.tim('#tnqSo') || {}).value === '120000', noi_phieu: /số phiếu còn phải thu/.test(a.chu()) };
+  await a.go('#tnqSo', '300000');
+  await a.bam('[data-tnqbd]');
+  kq.chan = /tới 120\.000 đ/.test(a.chu()) && s.dem_ham('vagabond.thu_no_quay.bat_dau') === 0;
   return kq;
 }
 
@@ -413,6 +432,7 @@ async function caHetNo() {
     qua_so_no: await caQuaSoNo(),
     chan_truoc: await caChanTruoc(),
     trong_phieu: await caTrongPhieu(),
+    phieu_con_it: await caPhieuConIt(),
     lich_su: await caLichSu(),
     het_no: await caHetNo(),
   }, null, 1));

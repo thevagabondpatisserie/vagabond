@@ -162,7 +162,24 @@ def loi_hd(hd, tom, cong_ty_quay=None):
 	return ""
 
 
-def loi_bat_dau(hd, tom, pt, ds_the, so, con_bao, cong_ty_quay=None):
+def loi_phieu_con(so, phieu):
+	"""Tờ trong phiếu đòi nợ: không cà quá số PHIẾU còn phải thu (đã trừ tiền
+	SePay mang mã phiếu đã về mà chưa khớp, cùng phép con_phai_thu_phieu),
+	để khách đã chuyển một phần theo phiếu không trả dư (Codex #780). THUẦN.
+	`phieu` là {"ma", "con"} hoặc None (tờ ngoài phiếu, hay đọc phiếu hỏng)."""
+	if not phieu or phieu.get("con") is None:
+		return ""
+	con = _so(phieu.get("con"))
+	if con < TIEN_TOI_THIEU:
+		return ("Phiếu đòi nợ %s đã nhận đủ tiền (khách chuyển theo phiếu, chờ kế toán khớp). "
+			"Không cà thẻ; báo kế toán." % phieu.get("ma"))
+	if _so(so) > con + LECH:
+		return ("Phiếu đòi nợ %s chỉ còn phải thu %s đ (khách đã chuyển một phần theo phiếu). "
+			"Chỉ cà đúng hoặc ít hơn số này." % (phieu.get("ma"), _vnd(con)))
+	return ""
+
+
+def loi_bat_dau(hd, tom, pt, ds_the, so, con_bao, cong_ty_quay=None, phieu=None):
 	"""Câu chặn khi quầy bấm "Bắt đầu cà": mọi điều biết được TRƯỚC khi khách
 	bị trừ tiền. Rỗng là được giữ lượt cà. Đọc SAU khoá hoá đơn. THUẦN."""
 	loi = loi_hd(hd, tom, cong_ty_quay)
@@ -180,13 +197,15 @@ def loi_bat_dau(hd, tom, pt, ds_the, so, con_bao, cong_ty_quay=None):
 		return "Số tiền thu phải từ %s đ." % _vnd(TIEN_TOI_THIEU)
 	if so > con + LECH:
 		return "Số thu %s đ lớn hơn số còn nợ %s đ. Chỉ cà đúng hoặc ít hơn số còn nợ." % (_vnd(so), _vnd(con))
-	return ""
+	return loi_phieu_con(so, phieu)
 
 
 def loi_thu(hd, tom, pt, ds_the, so, con_bao, ma, mau, loi_mau, may_ok, cong_ty_quay=None, ma_tren_hd_khac=None):
 	"""Câu chặn khi ghi lần cà đã giữ; rỗng là ghi được. Đọc SAU khoá hoá đơn.
 	THUẦN. `con_bao` là số còn nợ lúc giữ lượt: khác số máy chủ vừa tính là
 	tờ vừa được thu ở đường khác (chuyển khoản, Công nợ) trong lúc cà."""
+	# Không chặn theo số phiếu còn phải thu ở đây: lúc ghi thì máy đã trừ tiền
+	# khách, phải ghi phiếu thu; phần vượt phiếu do _tru_vao_phieu báo kế toán.
 	loi = loi_bat_dau(hd, tom, pt, ds_the, so, con_bao, cong_ty_quay)
 	if loi:
 		return loi
@@ -428,8 +447,12 @@ def _tru_vao_phieu(ten_phieu, si, pe, so, quay, ma):
 	doc.flags.ignore_permissions = True
 	doc.save(ignore_permissions=True)
 	ma_phieu = doc.ma_phieu or doc.name
+	# Số còn phải thu báo ra là ĐÚNG phép màn phiếu (đã trừ tiền SePay theo mã
+	# phiếu chưa khớp), không tự tính tong - da_thu (Codex #780).
+	con = _con_phieu(doc.name)
+	con = t["con"] if con is None else con
 	cau = "Quầy %s cà thẻ %s đ cho hoá đơn %s (mã chuẩn chi %s, phiếu thu %s). Phiếu còn phải thu %s đ." % (
-		quay, _vnd(so), si, ma, pe, _vnd(t["con"]))
+		quay, _vnd(so), si, ma, pe, _vnd(con))
 	if t["tru"] < _so(so) - 1:
 		cau += " Phiếu chỉ còn %s đ nên chỉ trừ chừng đó; kế toán xem lại phiếu." % _vnd(t["tru"])
 	doc.add_comment("Comment", cau)
@@ -450,7 +473,7 @@ def _tru_vao_phieu(ten_phieu, si, pe, so, quay, ma):
 
 		cac_hd = [d.hoa_don for d in doc.dong if d.hoa_don]
 		frappe.db.after_commit.add(lambda: thu_tien.xep_gui_thu(cac_hd))
-	return "Đã trừ vào phiếu đòi nợ %s, phiếu còn phải thu %s đ." % (ma_phieu, _vnd(t["con"]))
+	return "Đã trừ vào phiếu đòi nợ %s, phiếu còn phải thu %s đ." % (ma_phieu, _vnd(con))
 
 
 def _phieu_theo_khoa(k):
@@ -567,8 +590,12 @@ def xem_truoc(si=None, quay=None):
 	ds_pt = _ds_pt()
 	the = pt_the_quay(ds_pt)
 	quay = chuan_quay(quay)
-	pd = _phieu_doi_mo(si)
-	phieu_doi = (pd.get("ma_phieu") or pd.get("name")) if pd else ""
+	phieu = _phieu_va_con(si)
+	phieu_doi = phieu["ma"] if phieu else ""
+	con_no = flt(tom.get("con_no"))
+	# Codex #780: số được cà tối đa là số nhỏ hơn giữa nợ của tờ và số PHIẾU còn
+	# phải thu (cùng phép lúc giữ lượt), để khách đã chuyển theo phiếu không trả dư.
+	toi_da = min(con_no, phieu["con"]) if phieu and phieu["con"] is not None else con_no
 	chan = ""
 	if quay and quay not in _cac_quay():
 		chan = "Điểm %s không có quầy thu tiền." % quay
@@ -577,8 +604,10 @@ def xem_truoc(si=None, quay=None):
 	# Codex #768: mọi điều biết trước ở mức tờ (phiếu đòi nợ, pháp nhân, khách...)
 	# chặn ngay ở đây, cùng một phép với lúc ghi, để màn không bao giờ bảo cà.
 	loi = loi_hd(hd, tom, _cong_ty())
-	if loi and flt(tom.get("con_no")) >= TIEN_TOI_THIEU:
+	if loi and con_no >= TIEN_TOI_THIEU:
 		chan = chan or loi
+	if not chan and not loi and phieu and toi_da < TIEN_TOI_THIEU:
+		chan = loi_phieu_con(TIEN_TOI_THIEU, phieu)
 	thieu_tk = [p for p in the if not thu_tien.tk_tien_thu(hd.company, p)[0]]
 	if not chan and not loi and the and len(thieu_tk) == len(the):
 		chan = "Máy thẻ của quầy chưa khai tài khoản tiền (%s). Báo kế toán khai ở Phương thức thanh toán." % ", ".join(the)
@@ -590,7 +619,7 @@ def xem_truoc(si=None, quay=None):
 		"tong": flt(tom.get("tong_don")), "da_thu": flt(tom.get("da_thu")), "con_no": flt(tom.get("con_no")),
 		"trang_thai": tom.get("trang_thai") or "", "quay": quay, "chan": chan,
 		"phieu_doi": phieu_doi,
-		"phieu_con": _con_phieu(pd["name"]) if pd else 0.0,
+		"phieu_con": flt(phieu["con"]) if phieu and phieu["con"] is not None else 0.0, "toi_da": toi_da,
 		"pt": [{"ten": p, "nhan": _thong_tin_pt(ds_pt, p).get("nhan") or "Mã chuẩn chi trên bill cà thẻ",
 			"vd": _thong_tin_pt(ds_pt, p).get("vd") or "", "lg": _thong_tin_pt(ds_pt, p).get("lg") or "",
 			"chua_khai_tk": 1 if p in thieu_tk else 0} for p in the],
@@ -623,7 +652,7 @@ def bat_dau(si=None, quay=None, pt=None, so=None, con_bao=None):
 		return {"ok": 0, "cho": _cho_cho_man(cho)}
 	ds_pt = _ds_pt()
 	tom = thu_tien.tom_tat_thu(si) or {}
-	loi = loi_bat_dau(hd, tom, pt, pt_the_quay(ds_pt), so, con_bao, _cong_ty())
+	loi = loi_bat_dau(hd, tom, pt, pt_the_quay(ds_pt), so, con_bao, _cong_ty(), _phieu_va_con(si))
 	if loi:
 		frappe.throw(loi)
 	if not thu_tien.tk_tien_thu(hd.company, pt)[0]:
@@ -731,12 +760,22 @@ def thu(si=None, phien=None, ma=None, may_ok=None):
 
 
 def _con_phieu(ten_phieu):
+	"""Số phiếu đòi nợ còn phải thu, MỘT phép với màn phiếu (đã trừ tiền SePay
+	mang mã phiếu đã về mà chưa khớp). None khi đọc hỏng: không chặn theo phiếu."""
 	try:
 		from vagabond.cong_no import con_phai_thu_phieu
 
 		return flt(con_phai_thu_phieu(ten_phieu))
 	except Exception:
-		return 0.0
+		frappe.log_error(frappe.get_traceback(), "thu_no_quay: đọc phiếu đòi nợ còn phải thu")
+		return None
+
+
+def _phieu_va_con(si):
+	pd = _phieu_doi_mo(si)
+	if not pd:
+		return None
+	return {"ma": pd.get("ma_phieu") or pd.get("name"), "con": _con_phieu(pd["name"])}
 
 
 @frappe.whitelist()
