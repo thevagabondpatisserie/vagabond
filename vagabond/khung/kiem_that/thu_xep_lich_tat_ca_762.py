@@ -7,7 +7,8 @@ bộ phận của người ở ca chung; Gửi lịch không chạy khi chưa ch
 
 Luật bench #592: dữ liệu giả, mã ngẫu nhiên, điểm lưu của nen.py. Ca tự tạo HAI bộ phận riêng và phạm vi
 người xếp giả chỉ gồm hai bộ phận đó, nên mọi phép đọc theo bộ phận chỉ thấy người và dòng lịch của ca.
-Cài đặt chấm công là khối giả truyền qua patch (không đọc, không ghi Cài đặt nhân sự thật).
+Cài đặt chấm công là khối giả truyền qua patch (không đọc, không ghi Cài đặt nhân sự thật). Danh sách bộ phận
+(Employee Active) chỉ đọc trong người của ca qua cc._bo_phan_dang_lam(nv) (Codex #769).
 """
 
 import datetime
@@ -33,7 +34,11 @@ def _tat_ca():
 	hn = frappe.utils.getdate(frappe.utils.nowdate())
 	t = cc.dau_tuan(hn) + datetime.timedelta(days=35)
 	nv = nv_a + nv_b
-	with patch.object(cc, "_cd", lambda: cd), patch.object(cc, "quan_ly_cua", lambda *a, **k: pv), patch.object(cc, "_mau_tho", lambda: []):
+	# Codex #769: danh sách bộ phận đọc Employee thật chỉ trong người của ca (vẫn qua ORM thật), không đọc cả công ty.
+	goc_bp = cc._bo_phan_dang_lam
+	la("đọc bộ phận chỉ trong người của ca", goc_bp(nv), sorted([bp_a, bp_b]))
+	with patch.object(cc, "_cd", lambda: cd), patch.object(cc, "quan_ly_cua", lambda *a, **k: pv), patch.object(cc, "_mau_tho", lambda: []), \
+		patch.object(cc, "_bo_phan_dang_lam", lambda chi_nv=None: goc_bp(nv)):
 		kq = cc.xep_lich_xem(str(t), "d-km", "", "1")
 		la("cờ Tất cả, bộ phận rỗng, hai bộ phận được xem", (kq["tat_ca"], kq["bo_phan"], sorted(kq["ds_xem"])), (1, "", sorted([bp_a, bp_b])))
 		la("đủ ba người, không lặp", sorted(n["nhan_vien"] for n in kq["nhan_vien"]), sorted(nv))

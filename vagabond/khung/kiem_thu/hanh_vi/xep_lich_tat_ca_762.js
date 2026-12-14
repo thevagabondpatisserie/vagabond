@@ -161,6 +161,9 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     dung('người ghi bộ phận', c.indexOf('Nguyễn An · Bảo vệ') >= 0 && c.indexOf('Lê Chi · Phục vụ') >= 0);
     dung('không chip định biên gộp', c.indexOf('Đủ 1') < 0 && c.indexOf('Thiếu') < 0);
     dung('thẻ nói rõ phạm vi', c.indexOf('Đang xem tất cả bộ phận') >= 0);
+    dung('lời giải thích nằm DƯỚI + Thêm người (luật 17)', c.indexOf('Đang xem tất cả bộ phận') > c.lastIndexOf('+ Thêm người'));
+    var gh = q(m, '[data-xltcghi]');
+    dung('lời giải thích thu một dòng, bấm mới mở', !!gh && gh.tagName.toLowerCase() === 'details' && !gh.getAttribute('open') && !!gh.querySelector('summary'));
     dung('Tất cả đang chọn, Bảo vệ không', /aria-pressed="true"|background:#4338ca/.test(q(m, '[data-xlbptc]').getAttribute('style') + (q(m, '[data-xlbptc]').getAttribute('aria-pressed') || '')));
   });
 

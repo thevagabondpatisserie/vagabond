@@ -1609,6 +1609,16 @@ def gop_nhan_vien(ds):
 	return sorted(ra, key=lambda n: ((n.get("ho_ten") or "").lower(), n["nhan_vien"]))
 
 
+def _bo_phan_dang_lam(chi_nv=None):
+	"""Các bộ phận đang có nhân viên làm (Employee Active). chi_nv: chỉ đọc các nhân viên này (ca bench
+	cách ly lần đọc về người của ca, Codex #769)."""
+	loc = {"status": "Active"}
+	if chi_nv is not None:
+		loc["name"] = ["in", list(chi_nv) or [""]]
+	return sorted({r.department for r in frappe.get_all("Employee", filters=loc, fields=["department"],
+		limit_page_length=0) if r.department})
+
+
 @frappe.whitelist()
 def xep_lich_xem(tuan=None, diem=None, bo_phan=None, tat_ca=None):
 	"""tat_ca=1 (#762): xem mọi bộ phận được phép ở điểm đang chọn. Đây là cờ lọc riêng, không phải
@@ -1621,8 +1631,7 @@ def xep_lich_xem(tuan=None, diem=None, bo_phan=None, tat_ca=None):
 	bd = dau_tuan(ngay(tuan) or hn)
 	kt = bd + datetime.timedelta(days=6)
 	from vagabond.onboard import _ten_bp
-	ds_bp = sorted({r.department for r in frappe.get_all("Employee", filters={"status": "Active"}, fields=["department"],
-		limit_page_length=0) if r.department})
+	ds_bp = _bo_phan_dang_lam()
 	# Người phụ trách bộ phận chỉ thấy bộ phận của mình; người phụ trách quầy (theo điểm) thấy
 	# mọi bộ phận nhưng chỉ ở điểm mình.
 	if not pv[0] and pv[1]:
