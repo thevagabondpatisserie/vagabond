@@ -420,8 +420,10 @@ def _trong_phieu():
 		la("một tin kế toán đúng mã, khoá theo phiếu thu", [(t[1].get("ma_tin"), t[1].get("khoa")) for t in tin],
 			[("kt_tnq_phieu", "tnq:%s" % r["pe"])])
 		# Khách chuyển nốt theo phiếu: phiếu không lập thêm phiếu thu cho tờ đã trả ở quầy.
-		ra = cong_no.ghi_thu_cho_phieu(d, "Chuyển khoản", "ca 816", so_tien=200000, khoa="kt816", chat=True)
-		la("phiếu không thu lại tờ đã trả", (ra, sorted(_pe_cua(n.si.name))), ([], sorted(truoc + moi)))
+		_chan("phiếu không thu lại tờ đã trả: khớp tay từ chối, không lập phiếu thu",
+			lambda: cong_no.ghi_thu_cho_phieu(d, "Chuyển khoản", "ca 816", so_tien=200000, khoa="kt816", chat=True),
+			"không còn phần nợ nào")
+		la("không thêm phiếu thu cho tờ", sorted(_pe_cua(n.si.name)), sorted(truoc + moi))
 
 		# Tờ thứ hai trả đủ cả phiếu ngay tại quầy.
 		p2 = khong_nem("lập phiếu đòi nợ thứ hai", lambda: _phieu([n.dc], n.kh))
