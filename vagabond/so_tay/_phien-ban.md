@@ -12,8 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v807
+## v809
 - Không đổi thao tác: thanh tiến độ trên trang xác nhận đơn web (Nhận đơn, Thanh toán, Nhận bánh) không còn gạch nối đâm vào vòng tròn đang chờ, gạch nằm đúng giữa chấm
+
+## v807
+- Dữ liệu hao hụt: tin thứ Hai và báo cáo đủ danh sách
+- Ghi số cân thật để tính được hao hụt
 
 ## v802
 - Tin VIỆC CẦN LÀM trên Zalo và màn Việc được nhắc
