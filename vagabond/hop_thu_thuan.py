@@ -814,6 +814,14 @@ def doc_tra_loi_tro_ly(chu):
 
 
 TRAN_MON_TRO_LY = 3
+# #774 mục 3.3, 3.5: thẻ món chỉ đi theo câu tư vấn món (giá, vị, cỡ). Câu "muốn đặt" chỉ hỏi ngày,
+# món và gửi link; chào hỏi, giờ giao, khiếu nại, đặt đơn không kèm thẻ dù mô hình trả mã.
+CHU_DE_KEM_THE = ("hoi_gia", "hoi_vi", "khac")
+
+
+def mon_theo_chu_de(chu_de, ma_ds):
+	"""THUẦN: mã món được kèm thẻ theo chủ đề câu soạn."""
+	return list(ma_ds or []) if chu_de in CHU_DE_KEM_THE else []
 
 
 def chon_mon_tro_ly(ds):

@@ -105,6 +105,10 @@ def _nhat_ky():
 	la("chưa từng có", t.chu_nhat_ky({}, None, N), "")
 	la("chọn mã món: bỏ rỗng, trùng, tối đa 3", t.chon_mon_tro_ly(["A", "", "A", "B", "C", "D"]), ["A", "B", "C"])
 	la("mã món không phải danh sách", t.chon_mon_tro_ly("A"), [])
+	la("muốn đặt không kèm thẻ", t.mon_theo_chu_de("muon_dat", ["A"]), [])
+	la("hỏi vị kèm thẻ", t.mon_theo_chu_de("hoi_vi", ["A"]), ["A"])
+	for cd in ("chao_hoi", "gio_giao", "khieu_nai", "dat_don"):
+		la("%s không kèm thẻ" % cd, t.mon_theo_chu_de(cd, ["A"]), [])
 	la("đọc JSON trợ lý có mon", t.doc_tra_loi_tro_ly(json.dumps({"tra_loi": "Dạ", "chu_de": "hoi_vi", "mon": ["P1"]}))["mon"], ["P1"])
 
 
@@ -164,21 +168,27 @@ def _soan(kho, cau, tin_khach, xung="anh/chị", sau_goi=None, hen_bat=1):
 	return goi
 
 
-@ca("v810 trợ lý ở Duyệt tin quan trọng: khách mới hỏi anh hay chị trước; câu muốn đặt tự gửi kèm thẻ món; trạng thái ghi lên hội thoại")
+@ca("v810 trợ lý ở Duyệt tin quan trọng: khách mới hỏi anh hay chị trước; câu muốn đặt tự gửi đúng MỘT câu chữ, KHÔNG kèm thẻ món dù mô hình trả mã (#774 mục 3.3); câu hỏi món có thẻ")
 def _muon_dat_tu_gui():
 	kho = _kho()
 	cau = {"tra_loi": "Dạ anh muốn nhận bánh ngày nào ạ? Anh xem và đặt trên web giúp em nha.", "chu_de": "muon_dat",
 		"can_nguoi": False, "mon": ["P1", "LA"]}
 	goi = _soan(kho, cau, ["Anh muốn đặt bánh"])
-	la("thứ tự: hỏi anh/chị, câu trả lời, rồi thẻ món", goi[:2], ["Dạ em đang nói chuyện với anh hay chị Khách Thử ạ?", cau["tra_loi"]])
-	dung("thẻ món đã gửi (%d tin)" % len(goi), len(goi) >= 3)
+	la("hỏi anh/chị rồi đúng một câu trả lời, không thẻ món", goi, ["Dạ em đang nói chuyện với anh hay chị Khách Thử ạ?", cau["tra_loi"]])
 	khoa = sorted(r.get("khoa_gui") or "" for r in kho.bang["Vagabond Tin Nhan"].values())
 	dung("câu hỏi anh/chị có khoá riêng của hội thoại", "xh:HT-1" in khoa)
-	dung("thẻ món khoá theo câu soạn", any(k.endswith(":mon:chu") or ":mon:" in k for k in khoa))
 	nk = json.loads(kho.bang["Vagabond Hoi Thoai"]["HT-1"]["tl_trang_thai"])
 	la("trạng thái: đã tự gửi", (nk["buoc"], nk["ly_do"]), ("tu_gui", ""))
 	soan = [r for r in kho.bang["Vagabond Tin Nhan"].values() if r.get("noi_dung") == cau["tra_loi"]][0]
-	la("thẻ kèm chỉ giữ mã máy chủ kiểm được", json.loads(soan["mon_kem"]), [{"ma": "P1", "ten": "Panettone Thử"}])
+	la("câu muốn đặt không giữ thẻ kèm", soan["mon_kem"] or "", "")
+	# Câu hỏi món ở chế độ Tự động: thẻ đi theo, chỉ mã máy chủ kiểm được, khoá theo câu soạn.
+	kho2 = _kho("Tự động")
+	cau2 = {"tra_loi": "Dạ Panettone mềm thơm bơ ạ.", "chu_de": "hoi_vi", "can_nguoi": False, "mon": ["P1", "LA"]}
+	goi2 = _soan(kho2, cau2, ["Panettone vị gì em"], xung="anh")
+	dung("hỏi món: câu trả lời rồi thẻ (%d tin)" % len(goi2), goi2[0] == cau2["tra_loi"] and len(goi2) >= 2)
+	soan2 = [r for r in kho2.bang["Vagabond Tin Nhan"].values() if r.get("noi_dung") == cau2["tra_loi"]][0]
+	la("thẻ kèm chỉ giữ mã máy chủ kiểm được", json.loads(soan2["mon_kem"]), [{"ma": "P1", "ten": "Panettone Thử"}])
+	dung("thẻ món khoá theo câu soạn", any(":mon:" in (r.get("khoa_gui") or "") for r in kho2.bang["Vagabond Tin Nhan"].values()))
 	# Lượt sau: không hỏi anh/chị lần hai.
 	kho.bang["Vagabond Hoi Thoai"]["HT-1"]["cho_tra_loi"] = 1
 	goi2 = _soan(kho, dict(cau, tra_loi="Dạ vâng ạ", chu_de="hoi_vi", mon=[]), ["Anh muốn đặt bánh", "Vị gì vậy em"])
@@ -285,9 +295,9 @@ def _the_sau_tin_moi():
 			kho.bang["Vagabond Hoi Thoai"]["HT-1"].update({"khach_nhan_cuoi": BAY_GIO + dt.timedelta(seconds=1), "cho_tra_loi": 1,
 				"loai_chat": "Khiếu nại"})
 		return None
-	kho = _kho()
-	cau = {"tra_loi": "Dạ anh muốn nhận bánh ngày nào ạ?", "chu_de": "muon_dat", "can_nguoi": False, "mon": ["P1"]}
-	goi = _soan(kho, cau, ["Anh muốn đặt bánh"], xung="anh", sau_goi=chen)
+	kho = _kho("Tự động")
+	cau = {"tra_loi": "Dạ anh muốn nhận bánh ngày nào ạ?", "chu_de": "hoi_vi", "can_nguoi": False, "mon": ["P1"]}
+	goi = _soan(kho, cau, ["Panettone vị gì em"], xung="anh", sau_goi=chen)
 	la("chỉ câu trả lời tới khách, không có thẻ", goi, [cau["tra_loi"]])
 	la("hội thoại vẫn Chưa trả lời", kho.bang["Vagabond Hoi Thoai"]["HT-1"]["cho_tra_loi"], 1)
 	nk = json.loads(kho.bang["Vagabond Hoi Thoai"]["HT-1"]["tl_trang_thai"])
