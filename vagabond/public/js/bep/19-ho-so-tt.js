@@ -4267,7 +4267,7 @@ function lcVeTao(rows) {
   var tong = chon.reduce(function (a, r) { return a + Number(r.so_tien || 0); }, 0);
   var html = '<div class="card" style="padding:12px 14px;font-size:13.5px;line-height:1.6;color:#374151">Hồ sơ chuyển khoản (công nợ nhà cung cấp, chi từ TK công ty, hoàn ứng) đã qua kế toán duyệt, chưa nằm lô nào. Máy kiểm ngay khi lập. Một lô chỉ chi từ một tài khoản MB.</div>' +
     '<div class="card" style="padding:10px 12px">' + locHang(TT, LC.uvTt, 'data-uvtt', rows) + locHang(LOAI, LC.uvLoai, 'data-uvloai', rows) +
-    '<input id="lcTim" class="tin" style="margin:8px 0 0;min-height:44px;font-size:14px" placeholder="Tìm nhà cung cấp hoặc mã hồ sơ" value="' + h(LC.uvTim) + '">' +
+    '<input id="lcTim" class="tin" style="margin:8px 0 0;min-height:44px;font-size:14px" placeholder="Tìm người nhận hoặc mã hồ sơ" value="' + h(LC.uvTim) + '">' +
     '<div style="display:flex;gap:8px;margin-top:8px">' + posChipNut('data-uvall="1"', 'Chọn cả ' + loc.length + ' hồ sơ đang hiện', false) +
     posChipNut('data-uvbo="1"', 'Bỏ chọn hết', false, true) + '</div></div>';
   html += '<div class="sec">Hồ sơ chờ chuyển tiền (' + loc.length + ')</div><div class="card">';
