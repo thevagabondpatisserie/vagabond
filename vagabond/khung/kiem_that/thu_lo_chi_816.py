@@ -166,9 +166,15 @@ def _cung_so_cai():
 	hd, h, g, ba = _ho_so("TK cong ty", 1150000)
 	hd2, h2, g2, ba2 = _ho_so("TK cong ty", 1260000)
 	so_cai = frappe.db.get_value("Bank Account", ba, "account")
-	ba_moi = _luu(frappe.get_doc({"doctype": "Bank Account", "account_name": "Kiểm 811 " + frappe.generate_hash(length=8),
+	# ERPNext v16 chặn Bank Account công ty thứ hai trên cùng sổ cái (bench 49327366931:
+	# "account is already used by"). Bản ghi cũ trước luật đó hay ghi thẳng vẫn có thể có,
+	# nên ca dựng đúng dạng dữ liệu cũ bằng ignore_validate, máy vẫn phải không gộp nhầm.
+	moi = frappe.get_doc({"doctype": "Bank Account", "account_name": "Kiểm 811 " + frappe.generate_hash(length=8),
 		"bank": chuan_hoa_hoac_bao("MB"), "company": cong_ty(), "is_company_account": 1,
-		"account": so_cai, "bank_account_no": "811" + frappe.generate_hash(length=10)})).name
+		"account": so_cai, "bank_account_no": "811" + frappe.generate_hash(length=10)})
+	moi.flags.ignore_validate = True
+	ba_moi = _luu(moi).name
+	dung("dữ liệu cũ dựng đúng: hai Bank Account cùng sổ cái", frappe.db.count("Bank Account", {"account": so_cai}) >= 2)
 	frappe.db.set_value(DT, h2.name, "tk_chi", ba_moi, update_modified=False)
 	lo = _tao_lo([h.name, h2.name])
 	dong = {d["ho_so"]: d for d in lo["dong"]}
