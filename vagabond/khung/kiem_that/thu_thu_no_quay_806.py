@@ -83,7 +83,7 @@ def _dung_nen(tong=500000, da_tra=200000, tong_dc=400000):
 	_dong(n.si.name, [("Chuyển khoản", da_tra), ("Công nợ", tong - da_tra)] if da_tra else [("Công nợ", tong)])
 	_dong(n.dc.name, [("Công nợ", tong_dc)])
 	n.tk_the = _tk(n.cty, "1314", "Asset")
-	n.tk_ck = _tk(n.cty, "1121", "Asset", "Bank")
+	n.tk_ck = _tk(n.cty, "1388", "Asset")  # không để loại Bank: hook bắt UNC chặn phiếu qua TK ngân hàng
 	if not frappe.db.exists("Mode of Payment", SH):
 		d = frappe.get_doc({"doctype": "Mode of Payment", "mode_of_payment": SH, "type": "Bank"})
 		d.insert(ignore_permissions=True)
