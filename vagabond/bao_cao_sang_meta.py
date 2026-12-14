@@ -678,6 +678,9 @@ CAI_DAT = "Vagabond Settings"
 DT = "Vagabond Chi Phi Quang Cao Ngay"
 KHOA = "vgb_bao_cao_sang"
 QUYEN_XEM = {"System Manager", "Giám đốc", "AP Giám đốc"}
+# Chỉ giám đốc xác nhận chat nhận bản tin; quản trị hệ thống sửa được Cài đặt nhưng
+# không tự ghép chat của mình để nhận số nội bộ (Codex #764 P1).
+QUYEN_XAC_NHAN = {"Giám đốc", "AP Giám đốc"}
 
 
 def _bay_gio():
@@ -779,7 +782,7 @@ def kiem_luu_cai_dat(doc):
 			doc.bao_cao_sang_xac_nhan = 0
 			doc.bao_cao_sang_chat_thay = thay
 			frappe.msgprint("Chưa ghép chat bản tin sáng: đọc lại ô Chat Telegram tìm thấy, đúng chat riêng của mình thì tích xác nhận và Lưu.")
-		elif not (set(frappe.get_roles()) & QUYEN_XEM):
+		elif not (set(frappe.get_roles()) & QUYEN_XAC_NHAN):
 			frappe.throw("Chỉ giám đốc xác nhận chat nhận bản tin sáng.", frappe.PermissionError)
 		else:
 			ghep = ban_ghi_ghep(token, info, frappe.session.user, _bay_gio().isoformat())

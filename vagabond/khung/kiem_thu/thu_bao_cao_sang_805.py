@@ -490,6 +490,14 @@ def _ghep_cai_dat():
 		dung("người không phải giám đốc bị chặn", False)
 	except Exception as e:
 		dung("người không phải giám đốc bị chặn", "giám đốc" in str(e))
+	for vai in (("System Manager",), ("System Manager", "Administrator", "Accounts Manager")):
+		try:
+			luu(_Doc(truoc, **dict(d1, bao_cao_sang_xac_nhan=1)), vai=vai)
+			dung("chỉ quản trị %s không ghép được (Codex P1)" % "+".join(vai), False)
+		except ValueError as e:
+			dung("chỉ quản trị %s không ghép được (Codex P1)" % "+".join(vai), "giám đốc" in str(e))
+	d2b, _g = luu(_Doc(truoc, **dict(d1, bao_cao_sang_xac_nhan=1)), vai=("System Manager", "AP Giám đốc"))
+	dung("AP Giám đốc ghép được", bool(d2b["bao_cao_sang_ghep"]))
 	nhom = dict(rieng, type="group")
 	d3, _g = luu(_Doc(None, bao_cao_sang_tg_token="*" * 10, bao_cao_sang_tg_chat="123456789"), info=nhom)
 	dung("nhóm: báo không dùng được", d3["bao_cao_sang_chat_thay"].startswith("Không dùng được: đây là nhóm"))
