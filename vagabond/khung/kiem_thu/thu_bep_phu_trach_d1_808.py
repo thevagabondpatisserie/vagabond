@@ -213,6 +213,9 @@ def _cach_ly():
 	ma = "\n".join(dong[dong.index('"""', 1) + 1:]) if '"""' in dong[1:] else "\n".join(dong)
 	dung("ca bench không gọi bpt.dung()", "bpt.dung(" not in ma)
 	dung("ca bench không ghi Custom Field", 'set_value("Custom Field"' not in ma and "Custom Field\", ten" not in ma)
+	dung("ca bench tra bếp trên cây nhóm của riêng ca, lọc trong truy vấn", 'filters={"name": ["in", cua_ca]}' in ma
+		and "ks._cay_nhom_hang = _cay_cua_ca" in ma and "frappe.get_all = _get_all_chan" in ma)
+	dung("ca bench ghi nhận và báo đỏ mọi get_all Item Group không lọc", 'la("không lượt đọc Item Group nào thiếu bộ lọc", doc_rong, [])' in ma)
 	st = io.open(os.path.join(GOC, "vagabond", "khung", "staging", "bep_d1_ci.py"), encoding="utf-8").read()
 	dung("phép thử sửa options ở CI riêng gọi khoa() trước mọi ghi", st.index("khoa()") < st.index("set_value("))
 	sh = io.open(os.path.join(GOC, "vagabond", "khung", "staging", "chay_web_ci.sh"), encoding="utf-8").read()

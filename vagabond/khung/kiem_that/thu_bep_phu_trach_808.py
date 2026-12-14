@@ -8,7 +8,8 @@ bench CI riêng (khoá fail-closed van_don_ci.khoa).
 Ở đây chỉ ĐỌC options đang có. Có D1 (bench CI sau hai lượt migrate, hoặc site đã
 phát hành v808) thì:
 - Món, Nhóm hàng GIẢ (KT808-...) lưu được D1 và đọc lại đúng; giá trị lạ vẫn bị ERPNext chặn;
-- máy chủ: Món D1 hay nhóm con D1 không rơi về nhóm cha Baker;
+- máy chủ: Món D1 hay nhóm con D1 không rơi về nhóm cha Baker (cây nhóm chỉ đọc ba nhóm
+  của ca, lọc trong truy vấn; get_all Item Group không lọc làm đỏ ca);
 - Món, Nhóm hàng thật không bị ghi; options của hai Custom Field giữ nguyên.
 Chưa có D1 thì bỏ qua; riêng bench CI thì báo hỏng (after_migrate phải đã thêm).
 """
@@ -79,10 +80,44 @@ def _():
 		chan = True
 	la("giá trị ngoài danh sách vẫn bị ERPNext chặn", chan, True)
 
-	la("Món D1 trong nhóm trống, cha Baker: không phải Baker", ks._bep_cua_mon(m_d1), None)
-	la("Món trống trong nhóm con D1, cha Baker: không phải Baker", ks._bep_cua_mon(mon(con, "")), None)
-	la("Món trống trong nhóm trống, cha Baker: theo cha như cũ", ks._bep_cua_mon(mon(trong, "")), "baker")
-	la("Món Pastry trong nhóm con D1: món thắng", ks._bep_cua_mon(mon(con, "Bếp Pastry")), "pastry")
+	# Tra bếp chạy thật (_bep_cua_mon, bep_theo_nhom) nhưng cây nhóm chỉ đọc ĐÚNG ba nhóm
+	# của ca, lọc ngay trong truy vấn (Codex #773): không đọc danh mục nhóm thật.
+	# Mọi get_all Item Group không lọc theo tên trong lúc tra là lỗi ca.
+	cua_ca = [cha.name, con, trong]
+
+	def _cay_cua_ca():
+		bep_cua, cha_cua = {}, {}
+		for g in frappe.get_all("Item Group", filters={"name": ["in", cua_ca]},
+				fields=["name", "parent_item_group", "custom_bep_phu_trach"]):
+			if g.get("custom_bep_phu_trach"):
+				bep_cua[g["name"]] = g["custom_bep_phu_trach"]
+			if g.get("parent_item_group") in cua_ca:
+				cha_cua[g["name"]] = g["parent_item_group"]
+		return bep_cua, cha_cua
+
+	get_all_goc = frappe.get_all
+	doc_rong = []
+
+	def _get_all_chan(dt, *a, **k):
+		loc = k.get("filters") if "filters" in k else (a[0] if a and isinstance(a[0], (dict, list)) else None)
+		if dt == "Item Group" and not loc:
+			doc_rong.append(dt)
+			raise AssertionError("ca dùng chung đọc Item Group không lọc")
+		return get_all_goc(dt, *a, **k)
+
+	m_trong_con, m_trong_trong, m_pastry = mon(con, ""), mon(trong, ""), mon(con, "Bếp Pastry")
+	cay_goc = ks._cay_nhom_hang
+	ks._cay_nhom_hang = _cay_cua_ca
+	frappe.get_all = _get_all_chan
+	try:
+		la("Món D1 trong nhóm trống, cha Baker: không phải Baker", ks._bep_cua_mon(m_d1), None)
+		la("Món trống trong nhóm con D1, cha Baker: không phải Baker", ks._bep_cua_mon(m_trong_con), None)
+		la("Món trống trong nhóm trống, cha Baker: theo cha như cũ", ks._bep_cua_mon(m_trong_trong), "baker")
+		la("Món Pastry trong nhóm con D1: món thắng", ks._bep_cua_mon(m_pastry), "pastry")
+	finally:
+		frappe.get_all = get_all_goc
+		ks._cay_nhom_hang = cay_goc
+	la("không lượt đọc Item Group nào thiếu bộ lọc", doc_rong, [])
 	la("Món, Nhóm hàng thật không bị ghi", _dem_that(), truoc)
 	la("options hai Custom Field dùng chung giữ nguyên (ca không ghi metadata)",
 		{dt: frappe.db.get_value("Custom Field", {"dt": dt, "fieldname": O}, "options") for dt in bpt.LOAI_CO_O}, op)
