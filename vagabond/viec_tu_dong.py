@@ -99,7 +99,7 @@ VIEC = (
 		"mo": "Phiếu chờ duyệt lâu thì tồn trên máy vẫn sai.",
 		"may": "Ngay khi bếp chốt phiếu, việc Phiếu kiểm kê chờ chốt sổ hiện trong Việc cần làm của quản lý kho, kèm các dòng lệch.",
 		"nguoi": "Quản lý kho xem dòng lệch và lý do, chọn tài khoản máy gợi ý, bấm Ghi sổ.",
-		"o": "", "gio": "", "gio_sua": 0, "han": "24", "han_kieu": "sau_gio", "han2": "48",
+		"o": "", "gio": "", "gio_sua": 0, "han": "24", "han_kieu": "sau_gio", "han2": "72",
 		"bao": "Quá hạn bậc 1: nhắn nhóm Kho. Quá bậc 2: nhắn Ban giám đốc.",
 		"mac_dinh": 1, "co_san": 0, "man": "KK",
 	},
@@ -377,6 +377,17 @@ def dong_viec(loai, ma, nhom, phu, ngay, qua_han):
 
 
 # ============================================================ PHẦN CHẠM HỆ
+
+
+def nang_bac_hai_kiem_ke():
+	"""v816 (anh Việt chốt bậc nhắc 14/12/2026: lên giám đốc sau 3 ngày): dòng Duyệt, ghi sổ
+	phiếu kiểm kê còn giữ bậc hai mặc định cũ 48 giờ thì nâng lên 72 giờ. Dòng đã đặt số khác
+	giữ nguyên (người dùng đã chọn). Không commit (chạy trong bản vá). Trả số dòng đã đổi."""
+	ds = frappe.get_all(BANG, filters={"parent": CAI_DAT, "parenttype": CAI_DAT, "ma": "duyet_kiem_ke", "han2": "48"},
+		pluck="name", limit_page_length=0)
+	for ten in ds:
+		frappe.db.set_value(BANG, ten, "han2", "72", update_modified=False)
+	return len(ds)
 
 
 def _doc_bang():

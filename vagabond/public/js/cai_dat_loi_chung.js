@@ -61,8 +61,9 @@ var VGB_ZALO_BO_PHAN = ['Ban giám đốc', 'Hoá đơn, kế toán', 'Bán hàn
 // [bộ phận, tên, giải thích, nhóm hiển thị, [mã nguồn]]); ca thu_gom_tin_zalo_816 so từng chữ.
 var VGB_ZALO_TIN_GOP = {
 	v1_bgd: ['Ban giám đốc', 'Phiếu chi chờ giám đốc duyệt', 'Gồm: Phiếu chi chờ giám đốc duyệt.', 'Việc cần làm', ['bgd_app_cho_duyet']],
-	v13_bgd: ['Ban giám đốc', 'Kiểm kê chờ duyệt quá lâu, lên giám đốc', 'Gồm: Phiếu kiểm kê chờ duyệt quá lâu (bậc 2).', 'Việc cần làm', ['bgd_kiem_ke_qua_han']],
+	v13_bgd: ['Ban giám đốc', 'Kiểm kê chờ duyệt quá 3 ngày, lên giám đốc', 'Gồm: Phiếu kiểm kê chờ duyệt quá lâu (bậc 2).', 'Việc cần làm', ['bgd_kiem_ke_qua_han']],
 	v17_bgd: ['Ban giám đốc', 'Việc giám đốc chờ duyệt', 'Gồm: Lô chi chờ duyệt lệnh trên MB; Kiểm quỹ lệch quá 2 triệu, chờ giám đốc duyệt; Tệp đối soát tải tay chờ giám đốc duyệt.', 'Việc cần làm', ['bgd_lo_chi', 'bgd_kiem_quy_lech', 'bgd_ds_tai_tay']],
+	v18_bgd: ['Ban giám đốc', 'Ứng viên quá 3 ngày chưa ai gọi, lên giám đốc', 'Gồm: Hồ sơ ứng tuyển quá 3 ngày chưa ai gọi (lên giám đốc).', 'Việc cần làm', ['bgd_ung_vien_qua_han']],
 	c2_bgd: ['Ban giám đốc', 'Tiền mặt lệch', 'Gồm: Két lệch tiền mặt khi chốt ca.', 'Cảnh báo khẩn', ['bgd_ket_lech']],
 	b1_bgd: ['Ban giám đốc', 'Bản tin tối cho giám đốc (23:30)', 'Gồm: Báo cáo cuối ngày (23:30); Tiền cuối ngày (23:35).', 'Bản tin', ['bgd_bao_cao_ngay', 'bgd_tien_cuoi_ngay']],
 	b5_bgd: ['Ban giám đốc', 'Bản tin tiền tuần, lãi lỗ tháng', 'Gồm: Bản tin tiền tuần (thứ Hai 08:00); Lãi lỗ tháng (ngày 05, 08:00).', 'Bản tin', ['bgd_tien_tuan', 'bgd_lai_lo_thang']],
@@ -126,7 +127,8 @@ var VGB_ZALO_TIN = {
 	bgd_tien_tuan: ['Ban giám đốc', 'Bản tin tiền tuần (thứ Hai 08:00)', 'Thứ Hai 08:00: dòng tiền tuần trước, công nợ, phiếu chi chờ chuyển tiền, tiền khách gửi trước, dự báo 30 ngày.'],
 	bgd_lai_lo_thang: ['Ban giám đốc', 'Lãi lỗ tháng (ngày 05, 08:00)', 'Ngày 05 hằng tháng: doanh thu, giá vốn, chi phí, lãi ròng tháng trước, so với tháng liền trước.'],
 	bgd_ds_tai_tay: ['Ban giám đốc', 'Tệp đối soát tải tay chờ giám đốc duyệt', 'Ngay khi có người tải tay tệp đối soát, hoặc thư đối tác không chữ ký số đang chờ duyệt.'],
-	bgd_kiem_ke_qua_han: ['Ban giám đốc', 'Phiếu kiểm kê chờ duyệt quá lâu (bậc 2)', 'Phiếu kiểm kê Chờ duyệt quá bậc hai (mặc định 48 giờ) mà quản lý kho chưa ghi sổ.'],
+	bgd_kiem_ke_qua_han: ['Ban giám đốc', 'Phiếu kiểm kê chờ duyệt quá lâu (bậc 2)', 'Phiếu kiểm kê Chờ duyệt quá bậc hai (mặc định 72 giờ, tức 3 ngày) mà quản lý kho chưa ghi sổ.'],
+	bgd_ung_vien_qua_han: ['Ban giám đốc', 'Hồ sơ ứng tuyển quá 3 ngày chưa ai gọi (lên giám đốc)', 'Mỗi giờ: hồ sơ còn Mới nhận đã nộp quá 3 ngày mà chưa ai liên hệ, mỗi hồ sơ báo một lần.'],
 	hd_ket_ghi_so: ['Hoá đơn, kế toán', 'Kẹt ghi sổ, kẹt hoá đơn cuối ngày', '20 và 45 phút sau giờ chạy cuối ngày, và 07:30 sáng hôm sau, còn đơn chưa ghi sổ.'],
 	hd_don_chua_ghi_so: ['Hoá đơn, kế toán', 'Đơn chưa ghi sổ còn sót lúc 23:55', '23:55 mỗi ngày, còn đơn bán chưa ghi sổ được.'],
 	hd_hddt_sot: ['Hoá đơn, kế toán', 'Đã ghi sổ mà chưa xuất hoá đơn điện tử', '23:55 mỗi ngày, còn tờ đã ghi sổ mà chưa có hoá đơn điện tử.'],

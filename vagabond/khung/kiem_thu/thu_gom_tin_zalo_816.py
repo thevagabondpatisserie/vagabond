@@ -295,3 +295,52 @@ def _bien_khac():
 		kz.quet_cho_gui()
 	la("dòng gom kẹt về Hoãn gom, dòng thường về Hoãn giờ im", [d["trang_thai"] for d in so.dong], ["Hoãn gom", "Hoãn giờ im"])
 	la("hooks có nhịp gom 5 phút", "vagabond.kenh_zalo.xa_tin_gom" in (GOI / "hooks.py").read_text(encoding="utf-8"), True)
+
+
+# ------------------------------------------------------------ BẬC NHẮC (đợt 2)
+
+@ca("v816 bậc nhắc ứng viên: quá 24 giờ nhắc Nhân sự; quá 3 ngày báo thêm Ban giám đốc, khoá riêng một lần, cùng điều kiện hỏi lại")
+def _bac_ung_vien():
+	import unittest.mock as um
+	from vagabond import tuyen_dung as td
+	from vagabond.khung.kiem_thu import thu_tuyen_dung_622 as t622
+
+	goi = []
+	zalo = types.SimpleNamespace(bao=lambda loai, chu_de, tieu_de, dong=None, **kw: goi.append(dict(kw, tieu_de=tieu_de, dong=dong)))
+	mot_ngay = dict(t622._hs(), name="UV-1", sdt="0909000001", ten_vi_tri="Thu ngân", trang_thai=td.MOI, da_an_danh=0,
+		creation=t622.BAY_GIO - _dt.timedelta(hours=30))
+	ba_ngay = dict(mot_ngay, name="UV-2", creation=t622.BAY_GIO - _dt.timedelta(hours=73))
+	da_goi = dict(ba_ngay, name="UV-3", lien_he_luc=t622.BAY_GIO - _dt.timedelta(hours=1))
+	site = t622._Site(uv=[mot_ngay, ba_ngay, da_goi])
+	with um.patch.dict(sys.modules, {"vagabond.kenh_zalo": zalo}), um.patch.object(td.frappe.utils, "now_datetime", lambda: t622.BAY_GIO):
+		import vagabond
+		with um.patch.object(vagabond, "kenh_zalo", zalo, create=True):
+			t622._chay(site, td.nhac_qua_han)
+	la("UV-1 chỉ bậc Nhân sự; UV-2 hai bậc; đã gọi thì không", sorted((g["nguon"], g["ma_tin"]) for g in goi),
+		[("UV-1", "ns_ung_vien_qua_han"), ("UV-2", "bgd_ung_vien_qua_han"), ("UV-2", "ns_ung_vien_qua_han")])
+	g = next(x for x in goi if x["ma_tin"] == "bgd_ung_vien_qua_han")
+	la("khoá riêng bậc giám đốc, kiểm lại hồ sơ còn Mới nhận", (g["khoa"], g["kiem"]), ("ung-vien-qua-han-gd:UV-2", "ung_vien_moi"))
+	dung("tiêu đề nói 3 ngày", g["tieu_de"] == "Hồ sơ quá 3 ngày chưa ai gọi")
+	la("bậc giám đốc vào dòng gom ứng viên của Ban giám đốc", kz.GOP["bgd_ung_vien_qua_han"], "v18_bgd")
+	dung("tin bậc giám đốc nằm trong danh sách xoá bản chép khi hết hạn lưu", "bgd_ung_vien_qua_han" in td.MA_TIN_TUYEN_DUNG)
+
+
+@ca("v816 bậc nhắc kiểm kê: bậc hai mặc định 72 giờ (3 ngày); dòng còn 48 cũ nâng lên 72, dòng người dùng đặt khác giữ nguyên")
+def _bac_kiem_ke():
+	from vagabond import viec_tu_dong as vtd
+
+	mac = next(v for v in vtd.VIEC if v["ma"] == "duyet_kiem_ke")
+	la("mặc định bậc một 24, bậc hai 72", (mac["han"], mac["han2"]), ("24", "72"))
+	la("cấu hình chưa sửa dùng 72", next(c for c in vtd.gop_cau_hinh([]) if c["ma"] == "duyet_kiem_ke")["han2"], "72")
+	la("dòng đặt 60 giữ 60", next(c for c in vtd.gop_cau_hinh([{"ma": "duyet_kiem_ke", "han": "24", "han2": "60"}])
+		if c["ma"] == "duyet_kiem_ke")["han2"], "60")
+	doi = []
+	ds = [{"name": "A", "ma": "duyet_kiem_ke", "han2": "48"}, {"name": "B", "ma": "duyet_kiem_ke", "han2": "60"}]
+
+	def ga(dt, filters=None, pluck=None, **k):
+		return [r[pluck] for r in ds if all(r.get(x) == y for x, y in (filters or {}).items() if x in ("ma", "han2"))]
+	f = vtd.frappe
+	db = types.SimpleNamespace(set_value=lambda dt, ten, o, v, update_modified=True: doi.append((ten, o, v)))
+	with patch.object(f, "get_all", ga, create=True), patch.object(f, "db", db, create=True):
+		la("một dòng đổi", vtd.nang_bac_hai_kiem_ke(), 1)
+	la("chỉ dòng còn 48", doi, [("A", "han2", "72")])

@@ -100,7 +100,11 @@ TIN = {
 		"Ngay khi có người tải tay tệp đối soát, hoặc thư đối tác không chữ ký số đang chờ duyệt.", "viec", "cong_no"),
 	# v646 Cài đặt tự động hoá (viec_tu_dong.py): việc máy soạn sẵn, quá hạn mới báo.
 	"bgd_kiem_ke_qua_han": ("Ban giám đốc", "Phiếu kiểm kê chờ duyệt quá lâu (bậc 2)",
-		"Phiếu kiểm kê Chờ duyệt quá bậc hai (mặc định 48 giờ) mà quản lý kho chưa ghi sổ.", "viec", "kho"),
+		"Phiếu kiểm kê Chờ duyệt quá bậc hai (mặc định 72 giờ, tức 3 ngày) mà quản lý kho chưa ghi sổ.", "viec", "kho"),
+	# v816 (anh Việt chốt bậc nhắc 14/12/2026: tới hạn nhắc người làm, sau 1 ngày lên quản lý,
+	# sau 3 ngày lên giám đốc): hồ sơ ứng tuyển 3 ngày chưa ai gọi thì báo Ban giám đốc.
+	"bgd_ung_vien_qua_han": ("Ban giám đốc", "Hồ sơ ứng tuyển quá 3 ngày chưa ai gọi (lên giám đốc)",
+		"Mỗi giờ: hồ sơ còn Mới nhận đã nộp quá 3 ngày mà chưa ai liên hệ, mỗi hồ sơ báo một lần.", "viec", "tuyen_dung"),
 	"hd_ket_ghi_so": ("Hoá đơn, kế toán", "Kẹt ghi sổ, kẹt hoá đơn cuối ngày",
 		"20 và 45 phút sau giờ chạy cuối ngày, và 07:30 sáng hôm sau, còn đơn chưa ghi sổ.", "canh_bao", "hoa_don"),
 	"hd_don_chua_ghi_so": ("Hoá đơn, kế toán", "Đơn chưa ghi sổ còn sót lúc 23:55",
@@ -504,6 +508,8 @@ TIN_MOC = {
 	"bh_ban_da_chuyen_khoan": "bh_goi_mon_tai_ban",
 	# v678: nhóm đang nhận tin hộp thư đối soát lỗi nhận thêm tin tệp đối soát đọc lỗi.
 	"ht_ds_tep_loi": "ht_ds_hop_thu_loi",
+	# v816: nhóm giám đốc đang nhận bậc 2 kiểm kê nhận thêm bậc giám đốc của ứng viên.
+	"bgd_ung_vien_qua_han": "bgd_kiem_ke_qua_han",
 }
 
 
@@ -552,6 +558,8 @@ def doi_sang_tin_gop():
 	Không commit (bản vá chạy giữa lượt cập nhật site). Trả số nhóm đã đổi."""
 	if not frappe.db.has_column("Vagabond Kenh Zalo", "tin_nhan"):
 		return 0
+	# Tin mới của v816 tích theo mốc TRƯỚC khi đổi (mốc là mã cũ).
+	tich_theo_moc(["bgd_ung_vien_qua_han"])
 	rows = frappe.get_all("Vagabond Kenh Zalo", filters={"parenttype": "Vagabond Settings", "parentfield": "zalo_nhom"},
 		fields=["name", "tin_nhan"], order_by="idx asc", limit_page_length=0)
 	doi = 0
