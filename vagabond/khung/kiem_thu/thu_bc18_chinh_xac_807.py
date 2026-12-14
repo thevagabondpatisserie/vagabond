@@ -270,3 +270,11 @@ def _man():
 	la(r.stdout[-1500:] + r.stderr[-1500:], r.returncode, 0)
 	so = re.search(r"(\d+) ca dat, 0 ca hong", r.stdout)
 	dung("đủ số ca", so and int(so.group(1)) >= 6)
+
+
+@ca("v807 BC18 qua khung app, router thật: link cũ đổi chip, đổi Tuỳ chọn, rời màn, lùi, F5, đăng nhập (hanh_vi/bc18_dieu_huong_807.js)")
+def _dieu_huong():
+	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/bc18_dieu_huong_807.js"], cwd=GOC, capture_output=True, text=True, timeout=120)
+	la(r.stdout[-1500:] + r.stderr[-1500:], r.returncode, 0)
+	so = re.search(r"(\d+) ca dat, 0 ca hong", r.stdout)
+	dung("đủ số ca", so and int(so.group(1)) >= 22)

@@ -32284,7 +32284,9 @@ function bchhHoi() {
 function bchhMo() {
   bcMa = 'BC18';
   if (BCHH_KY) {
-    bcKy = 'tuy_chon'; bcTu = BCHH_KY.tu; bcDen = BCHH_KY.den; BCHH_KY = null;
+    /* Codex 4908466303: mốc ngày = ngày bắt đầu kỳ của link (bcDoiKy cũng lấy từ bcTu khi
+       rời Tuỳ chọn), để đổi chip Tuần, Tháng, Ngày giữ ngày đang xem. */
+    bcKy = 'tuy_chon'; bcTu = BCHH_KY.tu; bcDen = BCHH_KY.den; bcMoc = BCHH_KY.tu; BCHH_KY = null;
   } else {
     bcKy = 'tuan'; bcMoc = addDays(today(), -7);
   }
@@ -32360,6 +32362,9 @@ function bcHangSoSanh(ss) {
 /* Doi ky ma van giu dung ngay dang xem: dang xem thang 8 bam sang "Quy"
    thi ra quy 3, chu khong nhay ve hom nay. */
 function bcDoiKy(k) {
+  /* v807 Codex 4908466303: rời kỳ Tuỳ chọn (mở từ link BC18 hay tự đổi khoảng ngày) thì mốc
+     là ngày BẮT ĐẦU khoảng đang xem, không giữ mốc cũ từ trước khi chọn khoảng. */
+  if (bcKy === 'tuy_chon' && k !== 'tuy_chon' && bcTu) bcMoc = String(bcTu).slice(0, 10);
   bcKy = k;
   if (!bcMoc) bcMoc = today();
 }
