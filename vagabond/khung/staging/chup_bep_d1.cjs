@@ -24,11 +24,26 @@ const {chromium} = require('playwright');
       for (const luot of ['mo', 'tai_lai']) {
         if (luot === 'mo') await trang.goto(goc + '/app/item/' + ma, {waitUntil: 'networkidle'});
         else await trang.reload({waitUntil: 'networkidle'});
-        const o = trang.locator('select[data-fieldname="custom_bep_phu_trach"]').first();
-        await o.waitFor({state: 'attached', timeout: 30000});
-        await o.scrollIntoViewIfNeeded();
+        // Đợi form đúng món, rồi mở đúng tab chứa ô (Item có nhiều tab; ô ở tab khác thì bị ẩn).
+        await trang.waitForFunction(m => window.cur_frm && cur_frm.doc && cur_frm.doc.name === m
+          && cur_frm.fields_dict && cur_frm.fields_dict.custom_bep_phu_trach, ma, {timeout: 60000});
+        await trang.evaluate(() => {
+          const f = cur_frm.fields_dict.custom_bep_phu_trach;
+          if (f.tab && f.tab.set_active) f.tab.set_active();
+          if (f.section && f.section.collapse) f.section.collapse(false);
+        });
+        const khungO = trang.locator('.form-page .frappe-control[data-fieldname="custom_bep_phu_trach"]:visible').first();
+        try {
+          await khungO.waitFor({state: 'visible', timeout: 30000});
+        } catch (e) {
+          await trang.screenshot({path: path.join(dich, 'bep-d1-loi-' + rong + '.jpg'), type: 'jpeg', quality: 70, fullPage: true});
+          throw e;
+        }
+        await khungO.scrollIntoViewIfNeeded();
+        const o = khungO.locator('select');
         const doc = await o.evaluate(e => ({gia_tri: e.value, lua_chon: [...e.options].map(x => x.value)}));
-        const nhan = await trang.locator('[data-fieldname="custom_bep_phu_trach"] .control-label').first().innerText().catch(() => '');
+        doc.gia_tri_form = await trang.evaluate(() => cur_frm.doc.custom_bep_phu_trach);
+        const nhan = await khungO.locator('.control-label').first().innerText().catch(() => '');
         ket[rong + '_' + luot] = {...doc, nhan};
         if (doc.gia_tri !== 'D1') throw new Error('Ô không hiện D1 (' + luot + ', ' + rong + 'px): ' + JSON.stringify(doc));
         if (doc.lua_chon.filter(x => x === 'D1').length !== 1) throw new Error('D1 không đúng một lần: ' + JSON.stringify(doc));
@@ -37,11 +52,14 @@ const {chromium} = require('playwright');
         }
       }
       // Ảnh vùng ô cùng nhãn, không chụp cả trang (thanh đầu Desk không cần).
-      const khung = trang.locator('[data-fieldname="custom_bep_phu_trach"].frappe-control').first();
+      const khung = trang.locator('.form-page .frappe-control[data-fieldname="custom_bep_phu_trach"]:visible').first();
+      await khung.evaluate(e => e.scrollIntoView({block: 'center'}));
+      await trang.waitForTimeout(300);
       const vung = await khung.boundingBox();
+      const tren = Math.max(0, Math.round(vung.y - 220));
       await trang.screenshot({
         path: path.join(dich, 'bep-d1-' + rong + '.jpg'), type: 'jpeg', quality: 85,
-        clip: {x: 0, y: Math.max(0, vung.y - 220), width: rong, height: Math.min(520, vung.y + vung.height + 80)}
+        clip: {x: 0, y: tren, width: rong, height: Math.min(900 - tren, Math.round(vung.y - tren + vung.height + 120))}
       });
       if (loi.length) ket['loi_' + rong] = loi;
       await canh.close();
