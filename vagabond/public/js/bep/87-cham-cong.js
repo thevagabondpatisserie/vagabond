@@ -196,9 +196,12 @@ function ccVe() {
       '<span style="font-size:14px;margin-top:4px">Ra ca ở cùng nút này</span></button>' +
       '<div style="font-size:14px;color:#b42318;line-height:1.5">Tài khoản này chưa nối với hồ sơ nhân viên nên chưa chấm công được.</div>' +
       '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:6px;line-height:1.5">Phòng Nhân sự chuyển hồ sơ từ iPOS HRM hoặc mời tạo tài khoản ở ô Nhân viên. Nối xong, mở lại màn này là chấm được.</div></div>' +
-      (coQuyenCaiDatNs() || hasRole('VGB - Phòng Nhân sự') ? '<button type="button" class="btn gh" data-ccmonv="1" style="margin:0 12px;width:calc(100% - 24px);min-height:48px">Mở ô Nhân viên</button>' : ''));
+      (coQuyenCaiDatNs() || hasRole('VGB - Phòng Nhân sự') ? '<button type="button" class="btn gh" data-ccmonv="1" style="margin:0 12px;width:calc(100% - 24px);min-height:48px">Mở ô Nhân viên</button>' : '') +
+      /* #763: tài khoản cửa hàng (phụ trách quầy, chưa có hồ sơ) vẫn có lối xem việc Đã hoàn thành của điểm mình. */
+      (typeof S !== 'undefined' && S.chamCong && +S.chamCong.ql ? '<button type="button" class="btn gh" data-ccvdx="1" style="margin:10px 12px 0;width:calc(100% - 24px);min-height:48px">☑ Việc đã hoàn thành</button>' : ''));
     ccGanBam(k1, function (ev) {
       if (ev.target.closest('[data-ccmonv]')) { go(scrNv); return; }
+      if (ev.target.closest('[data-ccvdx]')) { cvMoDaXong(); return; }
       if (ev.target.closest('[data-ccchuahs]')) toast('Tài khoản này chưa nối với hồ sơ nhân viên. Báo Phòng Nhân sự.', 4000);
     });
     return;
@@ -240,6 +243,10 @@ function ccVe() {
   anhDk += '<div role="button" tabindex="0" data-phim="1" data-ccdk="1" class="card" style="padding:12px 16px;display:flex;flex-direction:row;align-items:center;gap:12px;min-height:56px;cursor:pointer">' +
     '<div aria-hidden="true" style="font-size:22px;flex:none">📝</div><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">Đăng ký ca tuần sau</div>' +
     '<div style="font-size:13px;color:var(--ui-text-2,#475467)">Chọn ca muốn làm, người phụ trách nhận vào lịch</div></div><div aria-hidden="true" style="font-size:20px;color:#475467;flex:none">›</div></div>';
+  /* #763 (anh Việt 14/12/2026): xem lại việc Đã hoàn thành sau Ra ca và sang ngày (màn Công việc, máy chủ lọc theo quyền). */
+  anhDk += '<div role="button" tabindex="0" data-phim="1" data-ccvdx="1" class="card" style="padding:12px 16px;display:flex;flex-direction:row;align-items:center;gap:12px;min-height:56px;cursor:pointer">' +
+    '<div aria-hidden="true" style="font-size:22px;flex:none">☑</div><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">Việc đã hoàn thành</div>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467)">Xem lại việc của các ca: ai bấm Đã xong, lúc nào</div></div><div aria-hidden="true" style="font-size:20px;color:#475467;flex:none">›</div></div>';
   var gan = (kq.gan_day || []);
   var ds = '<div class="card" style="padding:4px 16px"><div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#667085);margin:10px 0 2px">GẦN ĐÂY</div>' +
     (gan.length ? gan.map(function (r, i) {
@@ -283,6 +290,7 @@ async function ccBam(e) {
   var kq = ccKq || {};
   if (e.target.closest('[data-cclich]')) { go(scrLlv); return; }
   if (e.target.closest('[data-ccdk]')) { dkS.tuan = ''; go(scrDkCa); return; }
+  if (e.target.closest('[data-ccvdx]')) { cvMoDaXong(); return; }
   if (e.target.closest('[data-ccbs]')) { go(function () { return scrYc('bo_sung', null); }); return; }
   if (e.target.closest('[data-cctho]')) { ccTho(); return; }
   if (e.target.closest('[data-cccaukhac]')) {

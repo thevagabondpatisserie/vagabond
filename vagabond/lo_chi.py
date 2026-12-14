@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Lô chi nhà cung cấp trên MB: máy gom, kiểm, xuất tệp, đối chiếu (v780).
 
-v811: lô nhận thêm hồ sơ chi từ TK công ty và hoàn ứng (anh Việt 14/12/2026);
+v816: lô nhận thêm hồ sơ chi từ TK công ty và hoàn ứng (anh Việt 14/12/2026);
 mọi dòng của một lô phải chi từ cùng một tài khoản MB.
 
 Vì sao có tệp này
@@ -75,7 +75,7 @@ HS_DA_DUYET = "Da duyet"
 HS_DA_TRA = "Da thanh toan"
 HS_VAO_LO = (HS_CHO_GD, HS_DA_DUYET)
 LOAI_NCC = "NCC"
-# v811 (anh Việt 14/12/2026, chọn trên thẻ rồi nhắn thêm): lô nhận mọi loại
+# v816 (anh Việt 14/12/2026, chọn trên thẻ rồi nhắn thêm): lô nhận mọi loại
 # hồ sơ chuyển khoản. Chi từ TK công ty trả thẳng nhà cung cấp như công nợ NCC.
 # Hoàn ứng (có hay không hoá đơn) trả cho NGƯỜI ỨNG: người ứng cũng là một
 # Supplier (ho_so_tt.tao_ho_so, tao_hoan_ung đặt nha_cung_cap = người ứng),

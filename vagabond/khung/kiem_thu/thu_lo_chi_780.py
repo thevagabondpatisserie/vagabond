@@ -39,7 +39,7 @@ def _x(**doi):
 		"stk": "0001112223", "ds_tk_ncc": [{"so": "0001112223", "sua": D(2026, 6, 1), "nh": "NGAN HANG GIA - Chi nhanh gia"}], "ncc_khac": [],
 		"ngan_hang_chuan": "NGAN HANG GIA - Chi nhanh gia", "da_chi": 0, "so_gd_chi": 0, "lo_khac": "", "trung": [],
 		"nhac_mb": [], "ma_mat": False, "co_email": True, "hom_nay": HOM,
-		# v811: tài khoản chi của dòng và của lô (một nguồn, MB).
+		# v816: tài khoản chi của dòng và của lô (một nguồn, MB).
 		"nguon": {"tk": "112-GIA-MB", "ten": "MB-GIA-0001", "mb": True}, "nguon_lo": "112-GIA-MB",
 	}
 	x.update(doi)
@@ -63,7 +63,7 @@ def _trang_thai():
 	la("chờ giám đốc", _kq(trang_thai="Cho giam doc")["ket_qua"], lc.DAT)
 	la("chờ kế toán bị chặn", _kq(trang_thai="Cho ke toan")["ket_qua"], lc.CHAN)
 	la("đã thanh toán bị chặn", _kq(trang_thai="Da thanh toan")["ket_qua"], lc.CHAN)
-	# v811: hoàn ứng vào lô được (anh Việt 14/12/2026); loại lạ vẫn chặn.
+	# v816: hoàn ứng vào lô được (anh Việt 14/12/2026); loại lạ vẫn chặn.
 	la("loại không chuyển bằng lô bị chặn", _kq(loai="Tra truoc")["ket_qua"], lc.CHAN)
 
 

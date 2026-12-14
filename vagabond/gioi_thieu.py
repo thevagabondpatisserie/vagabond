@@ -480,6 +480,16 @@ def ten_theo_sdt(sdt):
 		return ""
 
 
+def so_la_nhan_vien(sdt):
+	"""v808: số ở ô Mã giới thiệu là nhân viên đang làm, đúng phép cửa `kiem` của
+	trang khách (công tắc giới thiệu bật, số trùng đúng một tài khoản). Chỉ khi
+	đúng thì đơn web được chọn "Trả tại cửa hàng". Lỗi đọc thì coi như không."""
+	from vagabond import thanh_toan_web_thuan as ttt
+
+	so = ttt.chuan_gioi_thieu(sdt)
+	return bool(so) and bool(ten_theo_sdt(so))
+
+
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 @rate_limit(limit=20, seconds=600)
 def kiem(sdt=None):

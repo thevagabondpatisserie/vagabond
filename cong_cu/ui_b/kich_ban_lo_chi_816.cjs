@@ -1,6 +1,6 @@
-/* v811: màn Lập lô chi có chip lọc loại (Nhà cung cấp, TK công ty, Hoàn ứng) và chip loại trên dòng.
+/* v816: màn Lập lô chi có chip lọc loại (Nhà cung cấp, TK công ty, Hoàn ứng) và chip loại trên dòng.
  * Dữ liệu bịa, không lấy từ site thật.
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_lo_chi_811.cjs --che-do bat --khung 390x844 --ra /tmp/anh811
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_lo_chi_816.cjs --che-do bat --khung 390x844 --ra /tmp/anh816
  */
 'use strict';
 var goc = require('./kich_ban_lo_chi_780.cjs');
@@ -20,6 +20,6 @@ async function moDs(t) {
   await t.waitForTimeout(500);
 }
 module.exports = [
-  { ten: 'v811-lap-lo-moi-loai', cho: '.gwrap', mo: async function (t) { await moDs(t); await t.click('#lcMoi'); await t.waitForTimeout(500); await t.click('[data-uv="APP-261214-000902"]'); await t.waitForTimeout(200); await t.click('[data-uv="APP-261214-000903"]'); await t.waitForTimeout(300); }, du_lieu: dl() },
-  { ten: 'v811-lap-lo-hoan-ung', cho: '.gwrap', mo: async function (t) { await moDs(t); await t.click('#lcMoi'); await t.waitForTimeout(500); await t.click('[data-uvloai="lo_hu"]'); await t.waitForTimeout(300); }, du_lieu: dl() }
+  { ten: 'v816-lap-lo-moi-loai', cho: '.gwrap', mo: async function (t) { await moDs(t); await t.click('#lcMoi'); await t.waitForTimeout(500); await t.click('[data-uv="APP-261214-000902"]'); await t.waitForTimeout(200); await t.click('[data-uv="APP-261214-000903"]'); await t.waitForTimeout(300); }, du_lieu: dl() },
+  { ten: 'v816-lap-lo-hoan-ung', cho: '.gwrap', mo: async function (t) { await moDs(t); await t.click('#lcMoi'); await t.waitForTimeout(500); await t.click('[data-uvloai="lo_hu"]'); await t.waitForTimeout(300); }, du_lieu: dl() }
 ];

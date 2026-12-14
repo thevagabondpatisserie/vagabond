@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v811 Lô chi MB nhận thêm hồ sơ chi từ TK công ty và hoàn ứng.
+"""v816 Lô chi MB nhận thêm hồ sơ chi từ TK công ty và hoàn ứng.
 
 Anh Việt 14/12/2026: máy soát cả hồ sơ "Chi từ TK công ty" (trả thẳng nhà cung
 cấp) và hồ sơ hoàn ứng (trả người ứng, người ứng cũng là một Supplier). Ca chốt:
@@ -49,7 +49,7 @@ def _kq(**doi):
 	return lc.kiem_dong(_x(**doi), CD)
 
 
-@ca("v811 lô chi: hồ sơ chi từ TK công ty, hoàn ứng có và không HĐ sạch là Đạt; loại lạ, loại rỗng bị chặn")
+@ca("v816 lô chi: hồ sơ chi từ TK công ty, hoàn ứng có và không HĐ sạch là Đạt; loại lạ, loại rỗng bị chặn")
 def _loai():
 	la("TK công ty sạch", _kq()["ket_qua"], lc.DAT)
 	la("công nợ NCC sạch", _kq(loai="NCC")["ket_qua"], lc.DAT)
@@ -59,7 +59,7 @@ def _loai():
 	la("loại rỗng bị chặn", _kq(loai="")["ket_qua"], lc.CHAN)
 
 
-@ca("v811 lô chi: hoàn ứng soát tài khoản với chính người ứng, câu lý do gọi đúng người ứng, không nhắc email NCC")
+@ca("v816 lô chi: hoàn ứng soát tài khoản với chính người ứng, câu lý do gọi đúng người ứng, không nhắc email NCC")
 def _hoan_ung():
 	kq = _kq(loai="Hoan ung HD", stk="0005554443", co_email=False)
 	la("tài khoản không phải của người ứng bị chặn", kq["ket_qua"], lc.CHAN)
@@ -71,7 +71,7 @@ def _hoan_ung():
 	dung("NCC không nhắc dòng TK công ty", not any("TK công ty" in c for c in _kq(loai="NCC")["nhac"]))
 
 
-@ca("v811 lô chi: nhận diện MB đúng, không nhận MBV, CIMB, rỗng")
+@ca("v816 lô chi: nhận diện MB đúng, không nhận MBV, CIMB, rỗng")
 def _la_mb():
 	for t in ("MB - Ngân hàng TMCP Quân đội", "MB Bank", "MB", "mb bank", "Ngân hàng Quân đội", "MBBANK"):
 		dung("nhận MB: %s" % t, lc.la_mb(t))
@@ -80,7 +80,7 @@ def _la_mb():
 		dung("không nhận: %r" % (t,), not lc.la_mb(t))
 
 
-@ca("v811 lô chi: tài khoản chung của lô là tài khoản nhiều dòng nhất, bằng nhau lấy dòng trước, bỏ dòng chưa rõ")
+@ca("v816 lô chi: tài khoản chung của lô là tài khoản nhiều dòng nhất, bằng nhau lấy dòng trước, bỏ dòng chưa rõ")
 def _nguon_chung():
 	a, b = {"tk": "A"}, {"tk": "B"}
 	la("nhiều nhất", lc.nguon_chung([a, b, b]), "B")
@@ -89,7 +89,7 @@ def _nguon_chung():
 	la("rỗng", lc.nguon_chung([None, {}]), "")
 
 
-@ca("v811 lô chi: dòng chi khác tài khoản chung hay ngoài MB bị chặn khi CHUYỂN và khi DUYỆT; chưa rõ nguồn là Chưa kiểm")
+@ca("v816 lô chi: dòng chi khác tài khoản chung hay ngoài MB bị chặn khi CHUYỂN và khi DUYỆT; chưa rõ nguồn là Chưa kiểm")
 def _nguon():
 	la("khác tài khoản chung", _kq(nguon_lo="112-KHAC")["ket_qua"], lc.CHAN)
 	la("khác tài khoản chung, mức duyệt", _kq(nguon_lo="112-KHAC")["ket_qua_duyet"], lc.CHAN)
@@ -102,7 +102,7 @@ def _nguon():
 	la("lô chưa có nguồn chung vẫn soát MB", _kq(nguon_lo="")["ket_qua"], lc.DAT)
 
 
-@ca("v811 lô chi: TK công ty khoản kèm chứng từ chỉ nhắc; khoản chờ hoá đơn vẫn Cần xem")
+@ca("v816 lô chi: TK công ty khoản kèm chứng từ chỉ nhắc; khoản chờ hoá đơn vẫn Cần xem")
 def _chung_tu():
 	kq = _kq(hoa_don=[], khoan_chung_tu=2)
 	la("chứng từ là Đạt", kq["ket_qua"], lc.DAT)
@@ -115,7 +115,7 @@ def _doc(ten, loai, dong):
 		email_ncc="", tk_chi="MB-GIA-0001", dong=[fr._dict(x) for x in dong])
 
 
-@ca("v811 lô chi: _doc_dong tách khoản chứng từ (TK công ty) với khoản chờ hoá đơn; NCC giữ như cũ")
+@ca("v816 lô chi: _doc_dong tách khoản chứng từ (TK công ty) với khoản chờ hoá đơn; NCC giữ như cũ")
 def _doc_dong():
 	tep = {"so_tien": 1, "phai": 1, "loi_phai": "", "so_tk": "1", "chuan": "", "nhac": [], "noi_dung": "VAGABOND APP-GIA-1"}
 	vao = [{"hoa_don": None, "cho_hoa_don": 0, "so_tien": 1}, {"hoa_don": None, "cho_hoa_don": 1, "so_tien": 1}]
@@ -139,7 +139,7 @@ class _Lo(types.SimpleNamespace):
 		getattr(self, k).append(fr._dict(v))
 
 
-@ca("v811 lô chi: _kiem_lai chọn tài khoản chung trước rồi mới kiểm; dòng lệch tài khoản bị chặn, dòng chung Đạt")
+@ca("v816 lô chi: _kiem_lai chọn tài khoản chung trước rồi mới kiểm; dòng lệch tài khoản bị chặn, dòng chung Đạt")
 def _kiem_lai():
 	docs = {t: _doc(t, "TK cong ty" if t != "APP-GIA-3" else "NCC", []) for t in ("APP-GIA-1", "APP-GIA-2", "APP-GIA-3")}
 	nguon = {"APP-GIA-1": {"tk": "112-THAUCHI", "ten": "MB-THAUCHI-GIA", "mb": True}, "APP-GIA-2": MB, "APP-GIA-3": MB}
@@ -163,7 +163,7 @@ def _kiem_lai():
 	dung("lý do nói tài khoản chung", "khác tài khoản chi chung của lô (MB-GIA-0001)" in lo.dong[0].ly_do)
 
 
-@ca("v811 lô chi: Lập lô chi lọc đúng bốn loại chuyển khoản, trả nhãn loại và tài khoản chi")
+@ca("v816 lô chi: Lập lô chi lọc đúng bốn loại chuyển khoản, trả nhãn loại và tài khoản chi")
 def _ung_vien():
 	loc = []
 	hang = [fr._dict(name="APP-GIA-5", ten_ncc="NCC GIA", nha_cung_cap="NCC-GIA", trang_thai="Cho giam doc", con_lai=10,
@@ -181,7 +181,7 @@ def _ung_vien():
 	dung("mọi loại vào lô có nhóm chip", all(lc.NHOM_LOAI.get(k) for k in lc.LOAI_VAO_LO))
 
 
-@ca("v811 lô chi: lỗi đọc nguồn chi không để lại hộp thông báo; nguồn là Bank Account (tk_chi), không đoán khi sổ cái có nhiều Bank Account")
+@ca("v816 lô chi: lỗi đọc nguồn chi không để lại hộp thông báo; nguồn là Bank Account (tk_chi), không đoán khi sổ cái có nhiều Bank Account")
 def _nguon_cua():
 	from vagabond import doi_chieu_app as dca
 
@@ -216,7 +216,7 @@ def _nguon_cua():
 	del fr.local.message_log
 
 
-@ca("v811 lô chi (Codex #776): hai Bank Account MB cùng một tài khoản sổ cái là hai tài khoản chi khác nhau, dòng lệch bị chặn")
+@ca("v816 lô chi (Codex #776): hai Bank Account MB cùng một tài khoản sổ cái là hai tài khoản chi khác nhau, dòng lệch bị chặn")
 def _cung_so_cai():
 	from vagabond import doi_chieu_app as dca
 
@@ -243,7 +243,7 @@ def _hoan_ung_cho_gd(ten="APP-GIA-9", trang_thai="Cho giam doc", loai="Hoan ung"
 	return d
 
 
-@ca("v811 lô chi (Codex #776): hoàn ứng không HĐ chờ giám đốc lấy tài khoản chi mà thân ghi nhận sẽ dùng, không kẹt Chưa kiểm")
+@ca("v816 lô chi (Codex #776): hoàn ứng không HĐ chờ giám đốc lấy tài khoản chi mà thân ghi nhận sẽ dùng, không kẹt Chưa kiểm")
 def _hoan_ung_cho_gd_nguon():
 	from vagabond import doi_chieu_app as dca
 	from vagabond import tra_tien_app as tt

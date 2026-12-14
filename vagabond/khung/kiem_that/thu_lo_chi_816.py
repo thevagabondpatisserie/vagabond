@@ -1,4 +1,4 @@
-"""v811 Lô chi MB nhận hồ sơ chi từ TK công ty và hoàn ứng, trên ERPNext thật.
+"""v816 Lô chi MB nhận hồ sơ chi từ TK công ty và hoàn ứng, trên ERPNext thật.
 
 Cổng kế toán H10.5: lô chi không lập bút toán riêng. "Ghi nhận các dòng đã
 khớp" đi đúng điều kiện v727 (`tu_ghi_nhan_app._xet`) và đúng thân ghi nhận
@@ -103,7 +103,7 @@ def _so_cai(h, g, hd, tien, ten):
 	la("%s: sao kê đã đối chiếu lõi" % ten, g.status, "Reconciled")
 
 
-@ca("v811 lô chi: hồ sơ Chi từ TK công ty qua Ghi nhận các dòng đã khớp: Nợ 331 đúng hoá đơn, Có đúng ngân hàng, đủ tiền, sao kê đối chiếu lõi")
+@ca("v816 lô chi: hồ sơ Chi từ TK công ty qua Ghi nhận các dòng đã khớp: Nợ 331 đúng hoá đơn, Có đúng ngân hàng, đủ tiền, sao kê đối chiếu lõi")
 def _tkct():
 	tien = 2730000
 	truoc = _dem_that()
@@ -120,7 +120,7 @@ def _tkct():
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
 
 
-@ca("v811 lô chi: hồ sơ Hoàn ứng có HĐ qua Ghi nhận các dòng đã khớp: phiếu chi mang đúng nhà cung cấp của hoá đơn, Nợ 331, Có đúng ngân hàng, đủ tiền")
+@ca("v816 lô chi: hồ sơ Hoàn ứng có HĐ qua Ghi nhận các dòng đã khớp: phiếu chi mang đúng nhà cung cấp của hoá đơn, Nợ 331, Có đúng ngân hàng, đủ tiền")
 def _hoan_ung():
 	tien = 1460000
 	truoc = _dem_that()
@@ -135,7 +135,7 @@ def _hoan_ung():
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
 
 
-@ca("v811 lô chi: hoàn ứng mà tài khoản nhận là của nhà cung cấp (không phải người ứng) thì Bị chặn, câu gọi người ứng")
+@ca("v816 lô chi: hoàn ứng mà tài khoản nhận là của nhà cung cấp (không phải người ứng) thì Bị chặn, câu gọi người ứng")
 def _hoan_ung_sai_tk():
 	truoc = _dem_that()
 	hd, h, g, ba = _ho_so("Hoan ung HD", 1310000, tk_nhan_cua=lambda h, hd: hd.supplier)
@@ -146,7 +146,7 @@ def _hoan_ung_sai_tk():
 	la("bản ghi thật giữ nguyên (Codex #776)", _dem_that(), truoc)
 
 
-@ca("v811 lô chi: hai hồ sơ chi từ hai tài khoản khác nhau trong một lô thì dòng lệch tài khoản chung bị chặn (đọc cột tk_chi, Bank Account thật)")
+@ca("v816 lô chi: hai hồ sơ chi từ hai tài khoản khác nhau trong một lô thì dòng lệch tài khoản chung bị chặn (đọc cột tk_chi, Bank Account thật)")
 def _hai_nguon():
 	truoc = _dem_that()
 	hd, h, g, ba = _ho_so("TK cong ty", 1120000)
@@ -159,7 +159,7 @@ def _hai_nguon():
 	la("bản ghi thật giữ nguyên (Codex #776)", _dem_that(), truoc)
 
 
-@ca("v811 lô chi (Codex #776): hai Bank Account MB cùng MỘT tài khoản sổ cái vẫn là hai tài khoản chi, hồ sơ chọn tài khoản kia bị chặn")
+@ca("v816 lô chi (Codex #776): hai Bank Account MB cùng MỘT tài khoản sổ cái vẫn là hai tài khoản chi, hồ sơ chọn tài khoản kia bị chặn")
 def _cung_so_cai():
 	from vagabond.ngan_hang import chuan_hoa_hoac_bao
 	truoc = _dem_that()
@@ -179,7 +179,7 @@ def _cung_so_cai():
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
 
 
-@ca("v811 lô chi (Codex #776): hoàn ứng không HĐ còn chờ giám đốc (chưa có hoá đơn, dòng chưa có tài khoản) vẫn xác định được tài khoản chi")
+@ca("v816 lô chi (Codex #776): hoàn ứng không HĐ còn chờ giám đốc (chưa có hoá đơn, dòng chưa có tài khoản) vẫn xác định được tài khoản chi")
 def _hoan_ung_cho_gd():
 	truoc = _dem_that()
 	cty = cong_ty()

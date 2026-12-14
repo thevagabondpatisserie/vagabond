@@ -681,7 +681,7 @@ Từ khoá: cấp quản lý duyệt đơn, duyệt yêu cầu, duyệt nghỉ, 
 - Tệp xuất có cột Lý do.
 
 ## Xếp lịch làm việc theo tuần
-Từ khoá: xếp lịch, xếp ca, chép tuần trước, gửi lịch, ca thiếu người
+Từ khoá: xếp lịch, xếp ca, chép tuần trước, gửi lịch, ca thiếu người, tất cả bộ phận, gắn ca
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -697,6 +697,7 @@ Từ khoá: xếp lịch, xếp ca, chép tuần trước, gửi lịch, ca thi�
 - Chưa gửi là nháp, nhân viên chưa thấy.
 - Người đã duyệt nghỉ hoặc đã có ca cùng giờ không thêm được.
 - Từ v720: dòng cuối màn nói đúng tình trạng tuần đang xem: chưa có ca nào, còn đăng ký chưa nhận, còn nháp, hay đã gửi hết kèm số ca.
+- Từ v807: hàng Bộ phận có chip [[Tất cả]] đứng đầu. Chọn Tất cả thì thấy ca của mọi bộ phận mình được xếp ở điểm đang chọn; [[Thêm người]] hiện đủ người các bộ phận đó, mỗi người kèm tên bộ phận. Ca riêng của một bộ phận chỉ nhận người bộ phận đó. Gửi lịch, Chép tuần trước, Nhận hết, Mẫu lịch, Xuất Excel và định biên từng ca vẫn làm khi chọn một bộ phận.
 
 ## Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
 Từ khoá: bảng chấm công, bảng công tháng, sửa giờ chấm, khoá kỳ, xuất bảng công
@@ -926,6 +927,25 @@ Từ khoá: công việc, giao việc tự động, chấm điểm việc, đi�
 - Máy tự cho 10 khi đúng hạn, 5 khi muộn, 0 khi quá hạn. Không tự chấm việc của mình.
 - Cấu hình mới hay vừa sửa áp từ lúc lưu. Xoá hay tắt thì việc chưa làm từ hôm nay thôi giao.
 - Video tự xoá sau 30 ngày.
+
+## Xem lại việc Đã hoàn thành: ai làm, lúc nào
+Từ khoá: việc đã hoàn thành, đã xong, ai làm, ai bấm, lúc nào, xem lại việc, ngày cũ, sau ra ca, qua đêm, tài khoản cửa hàng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Nhân viên, tài khoản cửa hàng, quản lý | Chấm công, thẻ Việc đã hoàn thành; Nhân sự > Công việc, chip Đã hoàn thành | [[Việc đã hoàn thành]], [[Tải thêm]] |
+
+**Các bước**
+1. Mở [[Chấm công]], bấm thẻ [[Việc đã hoàn thành]] (có cả sau Ra ca, sang ngày). Màn mở sẵn chip Đã hoàn thành, 7 ngày.
+2. Chọn ngày ca: Hôm nay, Hôm qua, 7 ngày, Tháng này, hoặc ô Ngày khác để xem ngày cũ. Chọn điểm làm nếu cần.
+3. Mỗi dòng ghi tên việc, người bấm Đã xong, giờ thật, ca và điểm làm. Việc mới xong nhất ở trên. Còn việc thì bấm [[Tải thêm]].
+4. Bấm một việc để xem người được giao, người bấm Đã xong, người chấm lại.
+
+**Lưu ý**
+- Giờ là giờ máy ghi lúc bấm Đã xong. Ca qua đêm ghi thêm "sau nửa đêm".
+- Chấm lại điểm không đổi người và giờ bấm. Bấm lặp không ghi đè.
+- Dữ liệu cũ thiếu thì ghi "chưa có thông tin".
+- Nhân viên xem việc của ca mình. Quản lý, tài khoản cửa hàng xem việc của điểm hay bộ phận mình phụ trách. Chỉ quản lý chấm điểm.
 
 ## Khoá kỳ tự động và gửi tệp tính lương
 Từ khoá: khoá kỳ tự động, ngày 2, gửi Phòng Nhân sự, tệp tính lương, dữ liệu tính lương, Adecco, gửi lại, bản thay thế

@@ -62,7 +62,7 @@ export function taoKho(moiTruong) {
       gc: [], gcGio: ''},
     f: {phone: '', name: '', mail: '', addr: '', rname: '', rphone: '', note: '', mst: '', cname: '', cmail: '', caddr: '', ma: '', gt: ''},
     goiY: [],
-    goi: {phone: null, ship: null, mst: null, gui: null, phiThuLai: false, gt: null, gcGio: ''},
+    goi: {phone: null, ship: null, mst: null, gui: null, phiThuLai: false, gt: null, gtNv: false, gcGio: ''},
     /* v681: hộp hỏi lại trước khi bỏ một chiếc đã có lời chúc, thiệp ({chu, lam}); chiếc đang xem mẫu cờ. */
     hoiBo: null, mauCo: '',
     dangGui: false, guiXong: false,
@@ -1270,10 +1270,11 @@ export function taoKho(moiTruong) {
   /* Cách thanh toán hiện cho khách: hai cách thẻ chỉ hiện khi máy chủ báo cổng
      OnePay đang dùng được (cau_hinh_web.onepay). Chưa nạp cấu hình thì chưa hiện
      thẻ, không hứa một cách trả có thể đang tắt. */
-  const paysHien = computed(() => PAYS.filter(p => !p.the || !!(S.cauHinh && Number(S.cauHinh.onepay) === 1)));
+  /* v808: Trả tại cửa hàng chỉ hiện khi máy chủ vừa báo số ở ô Mã giới thiệu là nhân viên (S.goi.gtNv). */
+  const paysHien = computed(() => PAYS.filter(p => (p.quay ? !!S.goi.gtNv : true) && (!p.the || !!(S.cauHinh && Number(S.cauHinh.onepay) === 1))));
   /* Cách đang chọn mà vừa bị ẩn (cổng tắt) thì về chuyển khoản. Chỉ xét khi đã
      có cấu hình: giỏ phục hồi chọn thẻ không bị đổi trước lúc biết cổng. */
-  watch(() => [S.cauHinh, S.CO.pay], () => {
+  watch(() => [S.cauHinh, S.CO.pay, S.goi.gtNv], () => {
     /* Codex #594: không đổi cách thanh toán âm thầm, báo khách xem lại. */
     if (S.cauHinh && !paysHien.value.some(p => p.k === S.CO.pay)) { S.CO.pay = 'bank'; S.CO.payBao = true; }
   }, {flush: 'sync'});
@@ -1281,7 +1282,8 @@ export function taoKho(moiTruong) {
      này hứa link OnePay, mã 15 phút, tự huỷ mà máy chủ không làm gì). */
   const cauThanhToan = computed(() => {
     const p = S.CO.pay;
-    const cau = (p === 'card' || p === 'atm') ? t('dat_banh_tt_the', 'Gửi đơn xong, quý khách bấm Thanh toán bằng thẻ trên trang biên nhận và nhập thẻ trên trang bảo mật OnePay.')
+    const cau = p === 'quay' ? t('dat_banh_tt_quay', 'Gửi đơn xong, quý khách trả tại quầy cho nhân viên bằng tiền mặt hoặc quẹt thẻ.')
+      : (p === 'card' || p === 'atm') ? t('dat_banh_tt_the', 'Gửi đơn xong, quý khách bấm Thanh toán bằng thẻ trên trang biên nhận và nhập thẻ trên trang bảo mật OnePay.')
       : t('tt_ck_681', 'Sau khi gửi đơn, quý khách có thể mở app ngân hàng hoặc quét mã QR để thanh toán.');
     const ds = [cau];
     if (S.CO.mode !== 'pick' && !mienPhi.value && S.CO.shipTrangThai === 'chua_ro') {
@@ -1301,19 +1303,27 @@ export function taoKho(moiTruong) {
     const so = String(S.f.gt || '').replace(/\D/g, '');
     return so.length >= 8 && so.length <= 12 ? so : '';
   };
-  let luotGt = 0;
+  let luotGt = 0, soDaKiem = '';
   async function kiemGioiThieu() {
     const so = soGioiThieu(), luot = ++luotGt;
+    /* v808: cờ nhân viên (S.goi.gtNv) KHÔNG xoá lúc bắt đầu hỏi: rời ô lần nữa (bấm chọn Trả tại cửa hàng
+       ngay sau khi gõ) mà xoá giữa chừng thì cách vừa chọn bị đổi về Chuyển khoản. Đổi số thì watch S.f.gt xoá. */
+    const boNv = () => { if (luot === luotGt) { S.goi.gtNv = false; soDaKiem = ''; } };
     S.goi.gt = null;
-    if (!so) return;
+    if (!so) { boNv(); return; }
     let m = null;
-    try { m = await ghi('vagabond.gioi_thieu.kiem', {sdt: so}, {choXemThu: true}); } catch (e) { return; }
-    if (luot !== luotGt || so !== soGioiThieu() || !m || typeof m !== 'object' || !('ok' in m)) return;
-    if (Number(m.tat) === 1) return;
+    try { m = await ghi('vagabond.gioi_thieu.kiem', {sdt: so}, {choXemThu: true}); } catch (e) { boNv(); return; }
+    if (luot !== luotGt || so !== soGioiThieu() || !m || typeof m !== 'object' || !('ok' in m)) { boNv(); return; }
+    if (Number(m.tat) === 1) { boNv(); return; }
     const ten = String(m.ten || '').trim();
+    S.goi.gtNv = !!ten && Number(m.ok) === 1;
+    soDaKiem = so;
     S.goi.gt = ten ? [dam(t('dat_banh_ma_gt_co', 'Nhân viên giới thiệu: {ten}', {ten}), 'cyan')]
       : [thuong(t('dat_banh_ma_gt_khong', 'Không tìm thấy nhân viên với số này. Quý khách vẫn đặt bánh bình thường.'))];
   }
+
+  /* v808: sửa số ở ô Mã giới thiệu thì cờ nhân viên của số cũ hết hiệu lực ngay (máy chủ cũng kiểm lại khi nhận đơn). */
+  watch(() => S.f.gt, () => { if (S.goi.gtNv && soGioiThieu() !== soDaKiem) S.goi.gtNv = false; });
 
   /* ---------------- tra số điện thoại, địa chỉ, MST ---------------- */
   let phHen = null, gyHen = null, mstHen = null, lanTra = 0;
