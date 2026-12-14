@@ -20986,7 +20986,10 @@ async function scrPosBill(name) {
     /* CHO TRONG cho the thanh vien. Ve rong truoc roi nhet sau, vi the
        phai hoi may chu them mot luot; cho luot do xong moi ve ca man thi
        thu ngan phai ngoi nhin man trang. */
-    '<div id="pbThe"></div>';
+    '<div id="pbThe"></div>' +
+    /* v808 (#761): khối Cà thẻ tại quầy (POS) cho bill đã ghi sổ còn nợ. Vẽ rỗng
+       trước, hỏi máy chủ số còn nợ rồi mới nhét vào (tnqKhoi). */
+    (!nhap && !d.vgb_huy ? '<div id="pbThuNo"></div>' : '');
 
   /* Bill da huy: noi thang o ngay dau man, khong de thu ngan doc het bang
      mon roi moi phat hien minh dang xem mot to da bo. */
@@ -21240,6 +21243,7 @@ async function scrPosBill(name) {
   hdGanBind();
   var nCt = document.getElementById('pbChiTiet');
   if (nCt) nCt.onclick = function () { go(function () { scrDsView(d.name, 1); }); };
+  if (!nhap && !d.vgb_huy) tnqKhoi(d.name, (typeof posQuay !== 'undefined' && posQuay && posQuay.ma) || d.vgb_quay || '');
 
   /* --- THE THANH VIEN CUA KHACH TREN BILL ---
      Anh Viet 01/09/2026 chot: moi man xem lai don deu phai thay thong tin
@@ -22221,6 +22225,299 @@ async function posHuyCoTien(d, maBill, mon, tien) {
     posDon.chuyen_tu = { name: d.name, ma: ma, tien: tien.nhan };
     if ((mon || []).some(function (m) { return m.combo; })) toast('Bill cũ có món combo: kiểm lại giỏ và tổng tiền trước khi lưu.', 5000);
     go(scrPosQuay, true);
+  };
+}
+
+/* ====================================================================
+   v808 (#761): CÀ THẺ TẠI QUẦY (POS) CHO BILL CÒN NỢ.
+   Máy chủ: vagabond/thu_no_quay.py (đi đúng lõi thu tiền thu_tien.ghi_thu_tien).
+
+   App KHÔNG điều khiển máy thẻ. Thu ngân cà trên máy thẻ rời, CHỈ khi máy in
+   bill thành công mới tích ô xác nhận và gõ mã chuẩn chi. Máy báo lỗi, huỷ,
+   chưa rõ thì không ghi gì.
+
+   MỘT LƯỢT CÀ MỖI TỜ: "Bắt đầu cà" hỏi máy chủ giữ lượt (bat_dau) TRƯỚC khi màn
+   hiện "Cà X trên máy". Tờ đã có lượt đang xử lý (quầy khác, máy khác, tải lại
+   trang) thì chỉ thấy lượt đó: ghi tiếp khi máy đã báo thành công, hoặc bỏ khi
+   máy báo không thành công, đã huỷ. Không bao giờ có hướng dẫn cà thêm.
+
+   Mất phản hồi khi bấm ghi: mã đã gõ nằm lại trong máy (localStorage, theo
+   TỪNG tờ), mở lại bill thì hỏi máy chủ lần đó đã ghi chưa rồi gửi lại với
+   CÙNG mã. KHÔNG bao giờ bảo cà lại.
+   ==================================================================== */
+var TNQ_KHOA = 'vgbThuNoCho:';
+function tnqMaCho(si) {
+  try { var x = JSON.parse(localStorage.getItem(TNQ_KHOA + si) || 'null'); return x && x.si === si ? x : null; }
+  catch (e) { return null; }
+}
+function tnqDatMa(si, x) {
+  try { if (x) localStorage.setItem(TNQ_KHOA + si, JSON.stringify(x)); else localStorage.removeItem(TNQ_KHOA + si); }
+  catch (e) { /* máy chặn lưu: vẫn thu được, chỉ mất nhắc kiểm lại */ }
+}
+function tnqTien(n) { return money(n) + ' đ'; }
+function tnqMay(pt) { return String(pt || '').replace(/^Thẻ - /, ''); }
+/* Máy chủ từ chối rõ ràng (frappe.throw) thì chắc chắn CHƯA ghi; lỗi mạng, hết
+   giờ, máy chủ sập thì CHƯA RÕ. */
+function tnqTuChoi(e) { return !!(e && e.exc_type && String(e.exc_type).indexOf('ValidationError') >= 0); }
+function tnqChip(attr, chu, chon) { return posChipNut(attr, chu, chon, false, '#0B7C93').replace('line-height:1.2"', 'line-height:1.2;min-height:44px"'); }
+var TNQ_SO_DONG = 2;
+
+function tnqDongPos(p) {
+  return '<div style="display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:4px 0">' +
+    '<span><span style="display:inline-block;background:#dcfce7;color:#166534;border-radius:999px;padding:2px 9px;font-size:13px;font-weight:700">Đã cà thẻ</span> ' +
+    h(tnqMay(p.pt)) + ' · mã ' + h(p.ma) + ' · ' + h(String(p.luc || '').slice(11, 16)) + '</span><b style="white-space:nowrap">' + tnqTien(p.so) + '</b></div>';
+}
+/* Lịch sử cà thẻ: nằm DƯỚI nút, chỉ hiện vài lần gần nhất, phần còn lại mở khi bấm. */
+function tnqLichSu(ds, moHet) {
+  if (!ds.length) return '';
+  var moi = ds.slice().reverse();
+  var hien = moHet ? moi : moi.slice(0, TNQ_SO_DONG);
+  return '<div style="border-top:1px solid #eef0f3;margin-top:10px;padding-top:6px">' +
+    '<div style="font-size:13px;font-weight:700;color:#4a5061">ĐÃ CÀ THẺ TẠI QUẦY (' + ds.length + ' lần)</div>' +
+    hien.map(tnqDongPos).join('') +
+    (!moHet && moi.length > TNQ_SO_DONG ? '<button class="btn gh" id="tnqHet" style="margin-top:6px;width:100%;min-height:44px">Xem cả ' + moi.length + ' lần</button>' : '') +
+    '</div>';
+}
+
+async function tnqKhoi(si, quay, moHet) {
+  var o = document.getElementById('pbThuNo');
+  if (!o) return;
+  var x;
+  try { x = await api('vagabond.thu_no_quay.xem_truoc', { si: si, quay: quay || '' }); }
+  catch (e) {
+    o.innerHTML = '<div class="card" style="padding:12px 14px;margin-top:10px;font-size:14px;color:#991b1b">Chưa đọc được số còn nợ của tờ này: ' +
+      h((e && e.message) || 'lỗi mạng') + '. Tải lại màn để thử lại.</div>';
+    return;
+  }
+  var cho = x.cho, maCho = tnqMaCho(si);
+  if (!cho && !maCho && !(x.con_no >= 1000) && !(x.da_thu_pos || []).length) { o.innerHTML = ''; return; }
+  var khoiCho = '';
+  if (cho) {
+    khoiCho = '<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:10px;margin-top:8px;font-size:14px;color:#9a3412">' +
+      '<b>Đang cà thẻ: ' + tnqTien(cho.so) + ' trên máy ' + h(tnqMay(cho.pt)) + '</b><br>Quầy ' + h(cho.quay) +
+      (cho.nguoi ? ', ' + h(cho.nguoi) : '') + ', lúc ' + h(String(cho.luc || '').slice(11, 16)) + '. ' +
+      'KHÔNG cà thêm lần nào cho tờ này. Xem bill máy thẻ rồi chọn đúng kết quả.</div>' +
+      (maCho && maCho.phien === cho.phien ? '<button class="btn" id="tnqKiem" style="margin-top:8px;width:100%">🔎 Kiểm tra lại lần ghi mã ' + h(maCho.ma) + '</button>' : '') +
+      '<button class="btn" id="tnqGhi" style="margin-top:8px;width:100%">✅ Máy đã báo THÀNH CÔNG: ghi mã</button>' +
+      '<button class="btn gh" id="tnqBo" style="margin-top:8px;width:100%">Máy báo KHÔNG thành công hoặc đã huỷ</button>';
+  } else if (maCho) {
+    /* Lượt đã hết trên máy chủ mà máy này còn mã chưa rõ: hỏi máy chủ cho chắc. */
+    khoiCho = '<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:10px;margin-top:8px;font-size:14px;color:#9a3412">' +
+      '<b>Lần ghi mã ' + h(maCho.ma) + ' chưa rõ kết quả.</b> KHÔNG cà thẻ lại. Bấm Kiểm tra lại.</div>' +
+      '<button class="btn" id="tnqKiem" style="margin-top:8px;width:100%">🔎 Kiểm tra lại lần ghi mã ' + h(maCho.ma) + '</button>';
+  }
+  o.innerHTML = '<div class="card" style="padding:12px 14px;margin-top:10px">' +
+    '<div style="font-size:14px;font-weight:700;color:#4a5061;margin-bottom:6px">TIỀN CỦA TỜ NÀY</div>' +
+    '<div style="display:flex;justify-content:space-between;font-size:14px;padding:3px 0"><span>Tổng hoá đơn</span><b>' + tnqTien(x.tong) + '</b></div>' +
+    '<div style="display:flex;justify-content:space-between;font-size:14px;padding:3px 0"><span>Đã thu</span><b>' + tnqTien(x.da_thu) + '</b></div>' +
+    '<div style="display:flex;justify-content:space-between;font-size:15px;padding:3px 0"><span>Còn nợ</span><b style="color:' + (x.con_no >= 1000 ? '#b45309' : '#15803d') + '">' + tnqTien(x.con_no) + '</b></div>' +
+    khoiCho +
+    (!cho && !maCho && x.duoc_thu ? '<button class="btn" id="tnqMo" style="margin-top:8px;width:100%">💳 Cà thẻ tại quầy (POS)</button>' : '') +
+    (!cho && !x.duoc_thu && x.con_no >= 1000 && x.chan ? '<div style="font-size:14px;color:#57534e;margin-top:6px">' + h(x.chan) + '</div>' : '') +
+    tnqLichSu(x.da_thu_pos || [], moHet) +
+    '</div>';
+  var m = document.getElementById('tnqMo');
+  if (m) m.onclick = function () { tnqMo(x); };
+  var k = document.getElementById('tnqKiem');
+  if (k) k.onclick = function () { tnqKiemLai(si, maCho, k); };
+  var gh = document.getElementById('tnqGhi');
+  if (gh) gh.onclick = function () { tnqMo(x, cho); };
+  var bo = document.getElementById('tnqBo');
+  if (bo) bo.onclick = function () { tnqBo(x, cho); };
+  var het = document.getElementById('tnqHet');
+  if (het) het.onclick = function () { tnqKhoi(si, quay, true); };
+}
+
+async function tnqKiemLai(si, maCho, nut) {
+  if (nut) nut.disabled = true;
+  busy(true);
+  try {
+    var r = await api('vagabond.thu_no_quay.kiem_lan_thu', { si: si, ma: maCho.ma, phien: maCho.phien });
+    if (r && r.ma_khac) {
+      /* Mã này thuộc phiếu của lần cà KHÁC: lượt này chưa ghi. Không gửi lại mã đó. */
+      busy(false); tnqDatMa(si, null);
+      toast('Mã ' + maCho.ma + ' đã ghi cho lần cà khác (' + r.ma_khac + '). Lượt này CHƯA ghi; mở lại bill, gõ đúng mã của lần cà này. KHÔNG cà lại.', 9000);
+      return scrPosBill(si);
+    }
+    if (r && r.co) {
+      busy(false); tnqDatMa(si, null);
+      toast('Lần cà thẻ đã được ghi: ' + tnqTien(r.so) + ' (' + r.pe + ').', 5000);
+      return scrPosBill(si);
+    }
+    if (!r || !r.cho || r.cho.phien !== maCho.phien) {
+      /* Chưa có phiếu mà lượt cũng không còn: máy chủ không ghi lần đó. */
+      busy(false); tnqDatMa(si, null);
+      toast('Lần ghi mã ' + maCho.ma + ' chưa được ghi và lượt cà đó đã kết thúc. Xem lại bill; KHÔNG tự cà lại, hỏi quản lý.', 9000);
+      return scrPosBill(si);
+    }
+    /* Chưa có phiếu, lượt còn giữ: gửi lại xác nhận với CÙNG mã (không cà lại). */
+    var kq = await api('vagabond.thu_no_quay.thu', { si: si, phien: maCho.phien, ma: maCho.ma, may_ok: 1 });
+    busy(false); tnqDatMa(si, null);
+    toast((kq.da_co ? 'Lần cà thẻ đã có sẵn: ' : 'Đã ghi khoản cà thẻ ') + tnqTien(kq.so) + '.', 5000);
+    scrPosBill(si);
+  } catch (e) {
+    busy(false); if (nut) nut.disabled = false;
+    if (tnqTuChoi(e)) {
+      /* Máy chủ chắc chắn chưa ghi; lượt vẫn giữ trên máy chủ, sửa mã rồi ghi lại. */
+      tnqDatMa(si, null);
+      toast('Máy chủ không ghi mã ' + maCho.ma + ': ' + ((e && e.message) || '') + ' KHÔNG cà lại; xem lượt cà trên bill.', 9000);
+      return scrPosBill(si);
+    }
+    toast('Vẫn chưa hỏi được máy chủ (mạng). KHÔNG cà lại, thử Kiểm tra lại sau ít phút.', 6000);
+  }
+}
+
+/* Thu ngân xác nhận máy thẻ báo KHÔNG thành công hoặc đã huỷ: bỏ lượt, không ghi. */
+function tnqBo(x, cho) {
+  var ly = '', loi = '';
+  var hop = document.createElement('div'); hop.className = 'sh';
+  function ve() {
+    hop.innerHTML = '<div class="shb" style="padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 16px)">' +
+      '<div style="font-size:17.5px;font-weight:700;margin-bottom:6px">Bỏ lượt cà ' + tnqTien(cho.so) + '</div>' +
+      '<div style="font-size:14px;color:#4a5061;margin-bottom:10px">Chỉ bỏ khi bill máy thẻ ghi KHÔNG thành công, hoặc giao dịch đã được huỷ trên máy. ' +
+      'Máy đã in THÀNH CÔNG thì quay lại và ghi mã.</div>' +
+      '<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:6px">' +
+      tnqChip('data-tnqly="khong_thanh_cong"', 'Máy báo KHÔNG thành công', ly === 'khong_thanh_cong') +
+      tnqChip('data-tnqly="da_huy"', 'Đã huỷ giao dịch trên máy', ly === 'da_huy') + '</div>' +
+      (ly ? '<button class="btn" data-tnqbo="1" style="margin-top:8px">Bỏ lượt, không ghi tiền</button>'
+        : '<div style="font-size:14px;color:#57534e;text-align:center;padding:12px 0">Chọn kết quả trên bill máy thẻ</div>') +
+      (loi ? '<div style="font-size:14px;color:#991b1b;margin-top:8px">' + h(loi) + '</div>' : '') +
+      '<button class="btn gh" data-tnqhuy="1" style="margin-top:9px">Quay lại</button></div>';
+  }
+  ve();
+  document.body.appendChild(hop);
+  hop.onclick = async function (e) {
+    if (e.target === hop || e.target.closest('[data-tnqhuy]')) return hop.remove();
+    var c = e.target.closest('[data-tnqly]');
+    if (c) { ly = c.getAttribute('data-tnqly'); loi = ''; return ve(); }
+    if (!e.target.closest('[data-tnqbo]')) return;
+    busy(true);
+    try {
+      await api('vagabond.thu_no_quay.bo_cho', { si: x.si, phien: cho.phien, ly_do: ly });
+      busy(false); tnqDatMa(x.si, null); hop.remove();
+      toast('Đã bỏ lượt cà ' + tnqTien(cho.so) + '. Không ghi tiền.', 5000);
+      scrPosBill(x.si);
+    } catch (er) { busy(false); loi = (er && er.message) || 'Chưa bỏ được lượt. Thử lại.'; ve(); }
+  };
+}
+
+/* Sheet hai bước. Bước 1: chọn máy thẻ, số thu; máy chủ GIỮ lượt rồi mới bảo cà.
+   Bước 2: chỉ khi máy in bill thành công mới tích và gõ mã. Mở thẳng bước 2 khi
+   tờ đã có lượt đang xử lý (`cho`): khi đó KHÔNG bảo cà (lượt có thể đã cà ở
+   màn khác hoặc trước lúc mất phản hồi), chỉ bảo xem giao dịch trên máy thẻ.
+   Câu "Cà ..." chỉ hiện ngay sau khi máy chủ CẤP lượt mới cho chính màn này. */
+function tnqMo(x, cho) {
+  var pts = (x.pt || []).filter(function (p) { return !p.chua_khai_tk; });
+  var chon = cho ? cho.pt : (pts.length === 1 ? pts[0].ten : ''), so = cho ? cho.so : x.con_no;
+  var buoc = cho ? 2 : 1, moi = false, ok = false, ma = '', loi = '';
+  var hop = document.createElement('div'); hop.className = 'sh';
+  function ve() {
+    var p = (x.pt || []).filter(function (d) { return d.ten === chon; })[0];
+    var dau = '<div style="font-size:17.5px;font-weight:700;margin-bottom:4px">Cà thẻ tại quầy (POS)</div>' +
+      '<div style="font-size:14px;color:#4a5061;margin-bottom:8px">Bill ' + h(x.si) + (x.ten_khach ? ' · ' + h(x.ten_khach) : '') + '</div>' +
+      '<div style="display:flex;justify-content:space-between;font-size:14px"><span>Tổng</span><b>' + tnqTien(x.tong) + '</b></div>' +
+      '<div style="display:flex;justify-content:space-between;font-size:14px"><span>Đã thu</span><b>' + tnqTien(x.da_thu) + '</b></div>' +
+      '<div style="display:flex;justify-content:space-between;font-size:15px;margin-bottom:8px"><span>Còn nợ</span><b style="color:#b45309">' + tnqTien(x.con_no) + '</b></div>';
+    var than;
+    if (buoc === 1) {
+      than = '<div style="font-size:14px;font-weight:700;margin-bottom:6px">Máy thẻ</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px">' + pts.map(function (d) {
+          return tnqChip('data-tnqpt="' + h(d.ten) + '"', h('Máy ' + tnqMay(d.ten)), chon === d.ten);
+        }).join('') + '</div>' +
+        ((x.pt || []).filter(function (d) { return d.chua_khai_tk; }).map(function (d) {
+          return '<div style="font-size:13px;color:#991b1b">' + h(d.ten) + ': chưa khai tài khoản tiền, báo kế toán.</div>';
+        }).join('')) +
+        '<div style="font-size:14px;font-weight:700;margin:10px 0 6px">Số thu (cà đúng số này)</div>' +
+        '<input class="tin" id="tnqSo" inputmode="numeric" style="min-height:44px;font-size:18px" value="' + h(String(Math.round(so))) + '">' +
+        '<div style="font-size:13px;color:#57534e;margin:4px 0 10px">Thu đủ ' + tnqTien(x.con_no) + ' hoặc ít hơn; không cà quá số còn nợ. ' +
+        'Bấm Bắt đầu cà, đợi màn báo rồi mới cà trên máy.</div>' +
+        (chon ? '<button class="btn" data-tnqbd="1">Bắt đầu cà ' + tnqTien(so) + '</button>'
+          : '<div style="font-size:14px;color:#57534e;text-align:center;padding:12px 0">Chọn máy thẻ ở trên</div>');
+    } else {
+      than = (moi
+        ? '<div id="tnqHuongDan" style="background:#ecfeff;border:1px solid #a5f3fc;border-radius:10px;padding:10px;font-size:14px;margin-bottom:10px">' +
+          'Cà <b>' + tnqTien(so) + '</b> trên <b>máy ' + h(tnqMay(chon)) + '</b>.<br>' +
+          'Máy báo lỗi hoặc khách huỷ: bấm "Máy báo KHÔNG thành công", KHÔNG ghi tiền. ' +
+          'Không in bill hoặc chưa rõ kết quả: chưa bấm gì, xem lịch sử giao dịch trên máy thẻ.</div>'
+        : '<div id="tnqHuongDan" style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:10px;font-size:14px;margin-bottom:10px;color:#9a3412">' +
+          '<b>Lượt ' + tnqTien(so) + ' trên máy ' + h(tnqMay(chon)) + ' đã mở. KHÔNG cà thêm.</b><br>' +
+          'Xem lịch sử giao dịch trên máy thẻ. Có giao dịch THÀNH CÔNG đúng số này thì tích ô và gõ mã. ' +
+          'Chưa rõ kết quả thì đóng lại, giữ lượt và hỏi quản lý.</div>') +
+        '<label style="display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;font-weight:700;cursor:pointer">' +
+        '<input type="checkbox" id="tnqOk" style="width:24px;height:24px"' + (ok ? ' checked' : '') + '> Máy thẻ báo GIAO DỊCH THÀNH CÔNG</label>' +
+        '<div style="font-size:14px;margin:8px 0 6px">' + h((p && p.nhan) || 'Mã chuẩn chi trên bill cà thẻ') + '</div>' +
+        '<input class="tin" id="tnqMa" autocomplete="off" style="min-height:44px;font-size:16px;text-transform:uppercase" placeholder="' +
+        h(p && p.vd ? 'Ví dụ ' + p.vd : 'Gõ mã in trên bill') + '" value="' + h(ma) + '">' +
+        '<div style="height:10px"></div>' +
+        '<button class="btn" data-tnqok="1">Ghi đã thu ' + tnqTien(so) + ' bằng thẻ</button>' +
+        '<button class="btn gh" data-tnqkhong="1" style="margin-top:9px">Máy báo KHÔNG thành công hoặc đã huỷ</button>';
+    }
+    hop.innerHTML = '<div class="shb" style="padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 16px)">' + dau + than +
+      (loi ? '<div style="font-size:14px;color:#991b1b;margin-top:8px">' + h(loi) + '</div>' : '') +
+      '<button class="btn gh" data-tnqhuy="1" style="margin-top:9px">' + (buoc === 2 ? 'Đóng, lượt cà vẫn giữ trên bill' : 'Quay lại') + '</button></div>';
+    var oSo = hop.querySelector('#tnqSo');
+    if (oSo) oSo.oninput = function () { so = +String(oSo.value || '').replace(/[^\d]/g, '') || 0; };
+    var oMa = hop.querySelector('#tnqMa');
+    if (oMa) oMa.oninput = function () { ma = oMa.value; };
+    var oOk = hop.querySelector('#tnqOk');
+    if (oOk) oOk.onchange = function () { ok = !!oOk.checked; };
+  }
+  ve();
+  document.body.appendChild(hop);
+  hop.onclick = async function (e) {
+    if (e.target === hop || e.target.closest('[data-tnqhuy]')) { hop.remove(); return buoc === 2 ? scrPosBill(x.si) : null; }
+    var c = e.target.closest('[data-tnqpt]');
+    if (c) { chon = c.getAttribute('data-tnqpt'); loi = ''; return ve(); }
+    if (e.target.closest('[data-tnqkhong]')) { hop.remove(); return tnqBo(x, cho); }
+    if (e.target.closest('[data-tnqbd]')) {
+      if (!(so >= 1000) || so > x.con_no + 0.5) { loi = 'Số thu phải từ 1.000 đ tới ' + tnqTien(x.con_no) + '.'; return ve(); }
+      /* Máy chủ GIỮ lượt (khoá tờ, đọc số còn nợ mới nhất) rồi mới bảo cà. Tờ đã
+         có lượt khác thì chỉ báo, không có hướng dẫn cà. */
+      busy(true);
+      var r;
+      try { r = await api('vagabond.thu_no_quay.bat_dau', { si: x.si, quay: x.quay, pt: chon, so: so, con_bao: x.con_no }); }
+      catch (er) {
+        busy(false);
+        if (tnqTuChoi(er)) { loi = ((er && er.message) || 'Máy chủ không cho bắt đầu.') + ' CHƯA cà thẻ.'; return ve(); }
+        hop.remove();
+        toast('Chưa rõ máy chủ đã giữ lượt chưa (mạng). CHƯA cà thẻ; mở lại bill để xem.', 7000);
+        return scrPosBill(x.si);
+      }
+      busy(false);
+      if (!r || !r.ok) {
+        hop.remove();
+        toast('Tờ này đang có lượt cà khác' + (r && r.cho ? ' (' + tnqTien(r.cho.so) + ', quầy ' + r.cho.quay + ')' : '') + '. KHÔNG cà thẻ.', 7000);
+        return scrPosBill(x.si);
+      }
+      cho = r.cho; so = cho.so; chon = cho.pt;
+      buoc = 2; moi = true; loi = ''; return ve();
+    }
+    var nut = e.target.closest('[data-tnqok]');
+    if (!nut) return;
+    if (!ok) { loi = 'Chỉ ghi khi máy thẻ đã báo giao dịch thành công: tích ô xác nhận.'; return ve(); }
+    var maChuan = String(ma || '').replace(/\s+/g, '').toUpperCase();
+    if (!maChuan) { loi = 'Gõ mã chuẩn chi in trên bill cà thẻ.'; return ve(); }
+    /* Giữ mã TRƯỚC khi gọi: mất phản hồi thì mở lại vẫn biết mà kiểm. */
+    tnqDatMa(x.si, { si: x.si, phien: cho.phien, ma: maChuan });
+    nut.disabled = true;
+    busy(true);
+    try {
+      var kq = await api('vagabond.thu_no_quay.thu', { si: x.si, phien: cho.phien, ma: maChuan, may_ok: 1 });
+      busy(false); tnqDatMa(x.si, null); hop.remove();
+      toast((kq.da_co ? 'Lần cà thẻ này đã ghi từ trước: ' : 'Đã ghi khoản cà thẻ ') + tnqTien(kq.so) + '. Còn nợ ' + tnqTien(kq.con_no || 0) + '.', 5000);
+      scrPosBill(x.si);
+    } catch (er) {
+      busy(false); nut.disabled = false;
+      if (tnqTuChoi(er)) {
+        /* Chắc chắn chưa ghi; lượt vẫn giữ trên máy chủ: sửa mã rồi ghi lại. */
+        tnqDatMa(x.si, null);
+        loi = ((er && er.message) || 'Máy chủ không ghi.') + ' KHÔNG cà thẻ lại; xem lượt cà trên bill.';
+        return ve();
+      }
+      hop.remove();
+      toast('Chưa rõ kết quả (mạng). KHÔNG cà thẻ lại. Bấm Kiểm tra lại trên bill.', 7000);
+      scrPosBill(x.si);
+    }
   };
 }
 /* ---------- Cong no phai thu (anh Viet 11/08/2026) ----------

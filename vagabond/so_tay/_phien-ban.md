@@ -15,6 +15,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v810
 - Chat tư vấn khách: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
 
+## v808
+- Cà thẻ tại quầy cho bill còn nợ
+
 ## v807
 - Dữ liệu hao hụt: tin thứ Hai và báo cáo đủ danh sách
 - Ghi số cân thật để tính được hao hụt

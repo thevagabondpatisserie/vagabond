@@ -927,7 +927,7 @@ def _():
 			patch.object(V, "khoa_doi_chieu", lambda *a, **k: nullcontext()), \
 			patch.object(V.frappe.db, "get_value", lambda dt, n, f=None, **k: Hang(name=n,
 				nguon="N1", company="CT", trang_thai_khop="Nối theo tiền", sales_invoice="SI-9"), create=True), \
-			patch.object(V.frappe, "get_all", lambda *a, **k: [Hang(nguon="N-KHAC")], create=True), \
+			patch.object(V.frappe, "get_all", lambda *a, **k: [Hang(nguon="N-KHAC", sales_invoice="SI-9")], create=True), \
 			patch.object(V, "_kieu_nguon", lambda n: "payoo"), \
 			patch.object(V, "_goi_y_con_dung", lambda n: True), \
 			patch.object(V.frappe.db, "set_value", lambda dt, n, v, **k: ghi.__setitem__(n, v), create=True):
