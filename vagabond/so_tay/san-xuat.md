@@ -616,6 +616,28 @@ Máy xác định chặng theo thứ tự: ô khai tay trên hồ sơ món, đ�
 - Chọn nhầm kho nhập thì máy tự đổi và báo "Máy sửa kho đích theo chặng".
 - Hai kho BTP sơ cấp và BTP sẵn sàng của hai bếp đã tắt từ 28/08/2026, không chuyển hàng qua đó.
 
+## Khai bếp phụ trách D1 cho món
+Từ khoá: bếp phụ trách, D1, ưu tiên hơn nhóm, nhóm hàng, bếp của món, cacao, đồ uống D1, Bếp Lab
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý sản xuất, kế toán giá thành | Desk: hồ sơ Món hoặc Nhóm hàng, ô Bếp phụ trách | Lưu |
+
+Ô Bếp phụ trách có thêm lựa chọn **D1**, vì D1 vừa bán hàng vừa làm một số món.
+
+**Máy đọc ô này thế nào**
+- Ô trên Món đã chọn thì máy nghe theo Món, không xét nhóm hàng.
+- Món để trống thì lấy nhóm hàng gần nhất có khai, kể cả nhóm đó khai D1.
+- Chỉ Bếp Pastry và Bếp Baker có kho bếp riêng. Món khai D1 (như Bếp Lab) không tự chuyển kho, không vào kho Baker hay Pastry.
+
+**Chưa đổi theo D1**
+- Phiếu yêu cầu sản xuất chưa gửi được tới D1: ô Bếp nhận yêu cầu vẫn chỉ có ba bếp.
+- Món đồ uống chọn D1 không tự thành hàng giữ tồn và không tự trừ nguyên liệu theo hoá đơn.
+- Báo cáo Dữ liệu hao hụt không gửi tin bếp cho món D1; món đó nằm trong danh sách của kế toán như cũ.
+
+**Lưu ý**
+- Máy không tự chọn D1 cho món nào. Người lập mã chọn trên từng Món hoặc Nhóm hàng.
+
 ## Xem tồn kho theo chặng và chuyển hàng sai kho
 Từ khoá: tồn kho theo chặng, tồn bán thành phẩm, hàng đang ở chặng nào, sai kho, hàng nằm sai kho, chuyển về đúng kho, tồn bếp
 

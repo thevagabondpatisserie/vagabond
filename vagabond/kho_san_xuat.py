@@ -568,9 +568,11 @@ def bep_theo_nhom(nhom, bep_cua, cha_cua, gioi_han=8):
 	"""
 	n, di = nhom, 0
 	while n and di < gioi_han:
-		ra = bep_tu_chuoi((bep_cua or {}).get(n))
-		if ra:
-			return ra
+		o = (bep_cua or {}).get(n)
+		if (o or "").strip():
+			# v808: nhóm GẦN NHẤT đã khai thì nghe theo, kể cả D1 hay Bếp Lab (không có
+			# kho bếp, trả None), không leo tiếp lên nhóm cha Baker. Đúng như S.gbep bên app.
+			return bep_tu_chuoi(o)
 		n = (cha_cua or {}).get(n)
 		di += 1
 	return None
@@ -603,9 +605,12 @@ def _bep_cua_mon(ma):
 	(`bepOfItem`), nên hai bên nói hai kiểu về cùng một món. Nay máy chủ
 	theo đúng luật của app.
 	"""
-	ra = bep_tu_chuoi(frappe.db.get_value("Item", ma, "custom_bep_phu_trach"))
-	if ra:
-		return ra
+	o_mon = frappe.db.get_value("Item", ma, "custom_bep_phu_trach")
+	if (o_mon or "").strip():
+		# v808: ô trên món đã khai thì nghe theo, kể cả khi đó là chỗ KHÔNG có kho bếp
+		# (D1, Bếp Lab): trả None, không leo lên nhóm hàng. Đúng nhãn "ưu tiên hơn nhóm"
+		# và đúng bepOfItem bên app (it.bep || nhóm).
+		return bep_tu_chuoi(o_mon)
 	nhom = frappe.db.get_value("Item", ma, "item_group")
 	if not nhom:
 		return None
