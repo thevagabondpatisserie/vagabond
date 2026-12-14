@@ -71,7 +71,9 @@ B_GOP = "Đã gộp, chưa xác nhận phát hành"
 B_SITE = "Đã lên site (có biên nhận)"
 B_DONG = "PR đóng không gộp"
 B_HOAN = "Đã gộp rồi hoàn tác"
-THU_TU = (B_CHUA, B_DONG, B_HOAN, B_NHAN, B_PR, B_GOP_Y, B_RA, B_GOP, B_SITE)
+# Hoàn tác đứng trên Đã nhận để phần đã claim vẫn hiện hoàn tác; PR làm lại sau
+# đó (có PR, rà, gộp) thắng, còn dấu hoàn tác vẫn ở mục Việc kẹt (Codex #764).
+THU_TU = (B_CHUA, B_DONG, B_NHAN, B_HOAN, B_PR, B_GOP_Y, B_RA, B_GOP, B_SITE)
 
 # Biên nhận phát hành: comment [ĐÃ DEPLOY] của CHỦ repo, có khối telegram-release
 # ghi live_verified true và SHA main đã lên site (docs/mau-tin-phat-hanh.md).
@@ -352,6 +354,8 @@ def trang_thai_pr(pr, site=None, reviews=None, comments=None, bay_gio=None):
 	ket = ""
 	if gop:
 		b = {SITE_CO: B_SITE, SITE_HOAN: B_HOAN}.get(site, B_GOP)
+		if b == B_HOAN:
+			ket = "đã gộp rồi bị hoàn tác trong bản đang chạy"
 	elif pr.get("state") == "closed":
 		b = B_DONG
 	else:

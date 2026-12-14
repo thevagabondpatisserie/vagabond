@@ -548,6 +548,17 @@ def _bien_nhan():
 	dung("nói rõ lệch bản", "site đang chạy v807" in td["site"])
 	bang, td = chay([_bn(hoan=["#11"])], 806)
 	la("biên nhận ghi hoàn tác", bang["M01"], B.B_HOAN)
+	hoan = B.trang_thai_pr({"number": 13, "title": "v806: M03 c", "state": "closed",
+		"merged_at": "2026-12-14T00:00:00Z"}, B.SITE_HOAN)
+	td = B.tien_do({"body": THAN}, [{"body": "[Claim M03] Claude"}], [hoan])
+	la("phần đã claim mà PR bị hoàn tác vẫn ghi hoàn tác (Codex vòng 3)",
+		[x["trang_thai"] for x in td["phan"] if x["ma"] == "M03"], [B.B_HOAN])
+	lam_lai = B.trang_thai_pr({"number": 15, "title": "v807: M03 làm lại", "state": "open", "head": {"sha": "s15"}}, None)
+	td = B.tien_do({"body": THAN}, [{"body": "[Claim M03] Claude"}], [hoan, lam_lai])
+	m03 = [x for x in td["phan"] if x["ma"] == "M03"][0]
+	la("làm lại thắng, dấu hoàn tác còn ở việc kẹt", (m03["trang_thai"], [p["so"] for p in m03["ket"]]), (B.B_PR, [13]))
+	chu = B.soan_tin(date(2026, 12, 14), None, td, "", _vn(2026, 12, 15, 8))
+	dung("bản tin nói hoàn tác", "- #13 chưa rõ: đã gộp rồi bị hoàn tác trong bản đang chạy" in chu)
 
 	def loi(duong, ma, params=None):
 		if duong == "/repos/thevagabondpatisserie/vagabond/issues/comments":
