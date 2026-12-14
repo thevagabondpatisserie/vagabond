@@ -91,6 +91,43 @@ def _chua_co_o():
 	dung("không tạo Custom Field", "create_custom_field" not in s and "insert(" not in s)
 
 
+class _DbHong(_Db):
+	"""set_value của đúng một Custom Field ném lỗi; get_traceback, log_error chạy như thật (trả bình thường)."""
+	def __init__(self, cf, hong):
+		_Db.__init__(self, cf)
+		self.hong = hong
+
+	def set_value(self, dt, ten, truong, gia_tri):
+		if ten == self.hong:
+			raise RuntimeError("ghi Custom Field hỏng")
+		_Db.set_value(self, dt, ten, truong, gia_tri)
+
+
+def _hai_o():
+	return {"Item": {"name": "Item-custom_bep_phu_trach", "options": CU},
+		"Item Group": {"name": "Item Group-custom_bep_phu_trach", "options": CU}}
+
+
+@ca("v808 ghi Custom Field hỏng (ô thứ nhất hoặc thứ hai): migrate báo hỏng, không nuốt lỗi; vẫn thử ô còn lại, Error Log đủ")
+def _loi_ghi():
+	for hong, con_lai in (("Item-custom_bep_phu_trach", "Item Group"), ("Item Group-custom_bep_phu_trach", "Item")):
+		db = _DbHong(_hai_o(), hong)
+		f = _frappe(db)
+		nhat_ky = []
+		f.get_traceback = lambda: "Traceback ... RuntimeError"
+		f.log_error = lambda *a, **k: nhat_ky.append(a)   # như log_error thật: ghi rồi trả về bình thường
+		bat = None
+		with um.patch.object(bpt, "frappe", f):
+			try:
+				bpt.dung()
+			except RuntimeError as e:
+				bat = str(e)
+		la(hong + ": lỗi đi ra ngoài after_migrate", bat, "ghi Custom Field hỏng")
+		la(hong + ": Error Log một dòng đúng ô", [a[1] for a in nhat_ky], ["bep_phu_trach: them lua chon " + hong.split("-")[0]])
+		la(hong + ": ô còn lại vẫn được thêm D1", db.cf[con_lai]["options"], CU + "\nD1")
+		la(hong + ": ô hỏng giữ nguyên", [x["options"] for x in db.cf.values() if x["name"] == hong], [CU])
+
+
 def _ks_frappe(o_mon, nhom, bep_nhom):
 	f = um.MagicMock()
 

@@ -55,11 +55,21 @@ def _them_vao(loai):
 
 
 def dung():
-	"""after_migrate: chạy lại bao nhiêu lần cũng được, không xoá hay đổi lựa chọn cũ."""
+	"""after_migrate: chạy lại bao nhiêu lần cũng được, không xoá hay đổi lựa chọn cũ.
+
+	Site chưa có ô thì bỏ qua (không lỗi). Lỗi đọc, ghi Custom Field thì ghi Error Log
+	rồi NÉM RA để lượt migrate báo hỏng, không báo xong khi D1 chưa thêm (Codex #773).
+	Vẫn thử ô còn lại trước khi ném, để Error Log đủ lỗi của cả hai ô.
+	"""
 	kq = {}
+	loi = None
 	for loai in LOAI_CO_O:
 		try:
 			kq[loai] = _them_vao(loai)
-		except Exception:
+		except Exception as e:
 			frappe.log_error(frappe.get_traceback(), "bep_phu_trach: them lua chon %s" % loai)
+			if loi is None:
+				loi = e
+	if loi is not None:
+		raise loi
 	return kq
