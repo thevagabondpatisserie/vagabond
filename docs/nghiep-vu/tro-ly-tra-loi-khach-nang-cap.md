@@ -107,29 +107,125 @@ Sửa theo Codex: xét trên cả yêu cầu đang xử lý, không chỉ câu c
 
 Bản đầu rút từ 37 hội thoại Facebook đọc ngày 06/12 (khoảng 2/3 tới từ quảng cáo Noel) và lượt thử Zalo 14/12. Sẽ dò thêm hội thoại Chat tư vấn khách trên site và Pancake để đếm tần suất từng kịch bản và tìm kịch bản còn thiếu.
 
-| # | Khách hỏi | Trợ lý làm | Chủ đề | Tự gửi? |
-|---|---|---|---|---|
-| 1 | Giá một bánh mùa (Panettone, khúc cây) | Thẻ món + "dùng hay làm quà ạ?" | hoi_gia | Có |
-| 2 | Các vị khác nhau thế nào | Mỗi vị một dòng (vị chủ đạo, hợp ai) + thẻ + "thích truyền thống hay mới lạ?" | hoi_vi | Có |
-| 3 | Menu, có bánh gì | Link /in-season hay nhóm món + hỏi dịp, số người | tu_van_chon (mới) | Có |
-| 4 | Bánh sinh nhật, chưa biết chọn | Hỏi 3 câu: bao nhiêu người, ngân sách, thích vị gì; rồi gợi ý 1-2 mẫu có thẻ | tu_van_chon (mới) | Có |
-| 5 | Ưu đãi, voucher đơn đầu web | Đúng chương trình trong sổ tay + link | hoi_gia + nhóm Giảm giá | Chờ duyệt (nhóm Giảm giá luôn chờ) |
-| 6 | Có giao không, giờ giao, phí | Câu chuẩn giờ giao, vùng giao + hỏi khu vực và ngày | gio_giao | Có; báo phí cụ thể thì Sales |
-| 7 | Hôm nay có sẵn bánh không | Bánh còn bán hôm nay (Kiểm bánh), nói mềm | con_banh (mới, PR 5) | Sau PR 5 |
-| 8 | Muốn đặt, chưa nói gì thêm | Hỏi ngày nhận trước, rồi món; gửi link đặt trước hay form | muon_dat (mới) | Có (mục 3.3) |
-| 9 | Đã đủ món, ngày, địa chỉ | Gợi ý Sales mở Tạo đơn, trợ lý không xác nhận | dat_don | Chờ duyệt |
-| 10 | Xin số tài khoản, không quét được QR | Không gửi số tài khoản; nói Sales gửi QR của đúng đơn | thanh_toan (mới) | Chờ duyệt |
-| 11 | Hỏi đơn web đã đặt ("đơn của anh giao chưa") | Đọc đơn theo hội thoại, báo ngày giao, trạng thái | hoi_don (mới) | Chờ duyệt (lộ đơn nhầm người) |
-| 12 | Xin ảnh bánh hoàn thiện | Hẹn Bếp gửi ảnh | khac | Chờ duyệt |
-| 13 | Đi xa, bảo quản, đá khô | Câu chuẩn bảo quản, giao ô tô cho bánh lớn | bao_quan (mới) | Có |
-| 14 | Nến, dĩa, sash, thiệp | Giá phụ kiện từ hồ sơ món | hoi_gia | Có |
-| 15 | Công ty đặt quà, xin VAT | Hỏi số lượng, ngày, chuyển Sales | dat_don + nhóm Quà doanh nghiệp | Chờ duyệt |
-| 16 | Chê bánh, giao trễ, giao sai | Xin lỗi ngắn, Sales xử lý ngay | khieu_nai | Chờ duyệt |
-| 17 | Viết tiếng Anh | Trả lời tiếng Anh cùng luật | theo câu hỏi | Theo công tắc nhóm Tiếng Anh |
-| 18 | Trả lời story, bài đăng ("đẹp quá") | Cảm ơn ngắn + hỏi dịp | chao_hoi | Có |
-| 19 | Khách mới, chưa rõ anh hay chị | Hỏi xưng hô (mục 3.4) | máy gửi, không qua mô hình | Có |
-| 20 | Đặt bàn, giờ mở cửa, địa chỉ quán | Giờ mở cửa, địa chỉ từ dữ liệu web + link /dat-ban | thong_tin_quan (mới) | Có |
-| 21 | Khách im sau khi nhận link hay báo giá | Gợi ý Sales nhắc một lần sau 1 ngày | không áp | Không tự gửi (Sales bấm) |
+**Nguyên tắc chung (anh chốt 14/12):** trợ lý luôn dùng trước thông tin tiệm đã biết về khách (xưng hô, Sổ địa chỉ, đơn cũ, món hay mua) để hỏi đúng và gọn, ví dụ "giao tới địa chỉ A hay B ạ?" thay vì hỏi lại từ đầu. Hỏi ngày nhận trước rồi mới tư vấn món.
+
+Mỗi mục dưới đây có: vài câu khách hay nhắn, câu trợ lý trả lời mẫu, chủ đề và có tự gửi không. Giá, giờ, phí trong câu mẫu chỉ để minh hoạ; trợ lý lấy số thật từ bảng món, sổ tay và dữ liệu web lúc trả lời. "Thẻ món" là thẻ ảnh có tên, giá, nút đặt như nút Gửi món.
+
+**1. Giá một bánh mùa (Panettone, khúc cây)** (anh đã duyệt 14/12)
+- Khách: "Panettone bao nhiêu vậy shop?", "Bánh khúc cây giá sao em?", "Cho chị xin giá bánh Noel"
+- Trợ lý: [thẻ món Classic Panettone] + "Dạ Classic Panettone bên em 780.000đ ạ. Anh/chị mua để dùng hay làm quà ạ?"
+- Chủ đề hoi_gia. Tự gửi: Có
+
+**2. Các vị khác nhau thế nào**
+- Khách: "Panettone có mấy vị?", "Vị nào ngon nhất em?", "Khúc cây vị nào ít ngọt?"
+- Trợ lý: "Dạ Panettone bên em có 3 vị ạ:
+  - Classic: vỏ cam, nho khô, vị truyền thống Ý.
+  - Chocolate: socola đen, hợp người thích đậm.
+  - (vị thứ ba theo bảng món).
+  Anh/chị thích vị truyền thống hay mới lạ ạ?" + thẻ các món
+- Chủ đề hoi_vi. Tự gửi: Có
+
+**3. Menu, có bánh gì** (anh sửa 14/12)
+- Khách: "Cho em xin menu", "Shop có bánh gì vậy?", "Mùa này có gì mới không?"
+- Trợ lý, bước 1 hỏi ngày nhận trước: "Dạ anh/chị định nhận bánh ngày nào ạ? Em kiểm bánh còn nhận cho ngày đó rồi gửi anh/chị ngay."
+- Bước 2, khách báo ngày: trợ lý đối chiếu bảng Kiểm bánh (số còn nhận theo ngày, một nguồn với trang đặt bánh), rồi gửi: "Dạ ngày 20/12 bên em còn nhận các bánh này ạ" + thẻ các món còn nhận + "Anh/chị đặt qua web ở đây giúp em: [link]. Đơn đầu tiên đặt trên web được giảm 50.000đ ạ."
+- Ngày đã hết bánh: báo mềm, gợi ý ngày gần nhất còn nhận và chuyển Sales.
+- Chủ đề tu_van_chon (mới). Tự gửi: Có, sau khi qua bộ đề. Bước 2 cần phần đọc số còn nhận theo ngày (mục 3.9, PR 5).
+
+**4. Bánh sinh nhật, chưa biết chọn** (theo nguyên tắc hỏi ngày trước)
+- Khách: "Tư vấn giúp chị bánh sinh nhật", "Sinh nhật bé 5 tuổi nên đặt bánh nào?", "Bánh cho 10 người thì sao em?"
+- Trợ lý: "Dạ anh/chị định nhận bánh ngày nào, tiệc khoảng bao nhiêu người và thích vị gì (socola, trái cây, ít ngọt) ạ?" Khách trả lời xong thì đối chiếu bánh còn nhận ngày đó: "Dạ với 10 người ngày 20/12, em gợi ý 2 mẫu này ạ" + 2 thẻ món + link web, đơn đầu trên web giảm 50.000đ
+- Chủ đề tu_van_chon (mới). Tự gửi: Có, sau khi qua bộ đề
+
+**5. Ưu đãi, voucher đơn đầu web**
+- Khách: "Có khuyến mãi gì không em?", "Đặt web có giảm không?", "Mã giảm giá còn dùng được không?"
+- Trợ lý: "Dạ đơn đầu tiên đặt trên web bên em được ưu đãi theo chương trình đang chạy (theo sổ tay) ạ. Anh/chị đặt ở đây: [link]"
+- Chủ đề hoi_gia, nhóm Giảm giá. Tự gửi: Chờ duyệt (nhóm Giảm giá luôn chờ)
+
+**6. Có giao không, giờ giao, phí** (anh sửa 14/12)
+- Khách: "Có ship Quận 7 không?", "Giao trong ngày được không em?", "Phí ship bao nhiêu?"
+- Khách đã có địa chỉ trong Sổ địa chỉ: "Dạ chị muốn giao tới 12 Nguyễn Huệ, Q1 hay 45 Lê Lợi, Q3 như các lần trước ạ? Em kiểm tra phí giao cho chị ngay." (một địa chỉ thì hỏi đúng địa chỉ đó)
+- Khách chưa có địa chỉ: "Dạ bên em giao trong bán kính cho phép để đảm bảo bánh tới nơi đẹp nhất ạ. Anh/chị cho em xin địa chỉ cụ thể để em kiểm tra giúp mình nhé."
+- Chủ đề gio_giao. Tự gửi: Có. Báo phí cụ thể thì Sales (sau này trợ lý tự tra phí khi có PR C)
+- An toàn: chỉ nhắc địa chỉ khi hội thoại đã nối đúng hồ sơ khách, và chỉ ghi số nhà, đường, quận (không ghi tên người nhận, số điện thoại).
+
+**7. Hôm nay có sẵn bánh không**
+- Khách: "Hôm nay còn bánh không em?", "Ghé quán giờ mua được không?", "Còn croissant không shop?"
+- Trợ lý: "Dạ hôm nay quán còn Croissant và Pain au chocolat ạ. Số lượng thay đổi theo giờ, anh/chị ghé sớm giúp em nhé."
+- Chủ đề con_banh (mới, cần PR 5). Tự gửi: Sau PR 5
+
+**8. Muốn đặt, chưa nói gì thêm**
+- Khách: "Anh muốn đặt bánh", "Cho chị đặt 1 cái", "Đặt bánh sao em?"
+- Trợ lý: "Dạ anh/chị định nhận bánh ngày nào ạ? Em kiểm ngày còn nhận rồi gửi anh/chị mẫu phù hợp."
+- Chủ đề muon_dat (mới). Tự gửi: Có (mục 3.3), không kèm thẻ món
+
+**9. Đã đủ món, ngày, địa chỉ**
+- Khách: "Chị lấy 1 Classic Panettone, giao 20/12 lúc 10h, 12 Nguyễn Huệ Q1"
+- Trợ lý: không gửi khách. Gợi ý cho Sales: "Khách đã đủ món, ngày, địa chỉ. Bấm Tạo đơn (đã điền sẵn)."
+- Chủ đề dat_don. Tự gửi: Chờ duyệt, Sales chốt
+
+**10. Xin số tài khoản, không quét được QR**
+- Khách: "Cho chị xin số tài khoản", "Mã QR không quét được em ơi"
+- Trợ lý (bản nháp cho Sales): "Dạ em gửi lại mã QR của đúng đơn cho anh/chị ngay ạ." Không bao giờ gõ số tài khoản.
+- Chủ đề thanh_toan (mới). Tự gửi: Chờ duyệt
+
+**11. Hỏi đơn đã đặt**
+- Khách: "Đơn của anh giao chưa em?", "Bánh chị đặt hôm qua khi nào tới?"
+- Trợ lý (bản nháp): "Dạ đơn của anh/chị giao ngày 20/12, khung 9h-11h, hiện đang chuẩn bị ạ."
+- Chủ đề hoi_don (mới). Tự gửi: Chờ duyệt (tránh báo nhầm đơn người khác)
+
+**12. Xin ảnh bánh hoàn thiện**
+- Khách: "Làm xong chụp hình giúp chị nha", "Cho anh xem bánh trước khi giao"
+- Trợ lý (bản nháp): "Dạ bánh làm xong em nhờ Bếp chụp gửi anh/chị trước khi giao ạ."
+- Chủ đề khac. Tự gửi: Chờ duyệt
+
+**13. Đi xa, bảo quản**
+- Khách: "Bánh để được mấy ngày?", "Mang ra Hà Nội được không?", "Có cần để tủ lạnh không em?"
+- Trợ lý: "Dạ Panettone để nhiệt độ phòng được khoảng 2 tuần, nơi khô mát ạ. Bánh kem thì giữ ngăn mát và dùng trong 2 ngày (theo sổ tay). Anh/chị mang đi xa thì em đóng thêm túi giữ lạnh nhé."
+- Chủ đề bao_quan (mới). Tự gửi: Có, sau khi qua bộ đề
+
+**14. Nến, dĩa, thiệp, sash** (anh sửa 14/12)
+- Khách: "Có kèm dĩa không em?", "Cho chị xin dĩa muỗng", "Thêm thiệp bao nhiêu?", "Có nến không em?"
+- Dĩa giấy, nĩa gỗ: chỉ tặng khi khách yêu cầu, không tự gửi kèm. Khách xin thì trợ lý đề xuất số bộ theo cỡ bánh hay số người đã biết: "Dạ em gửi kèm 10 bộ dĩa giấy và nĩa gỗ, vậy đủ cho mình chưa ạ?"
+- Khách hỏi vì sao không có sẵn: "Dạ bên em theo chính sách hạn chế dụng cụ ăn uống dùng một lần, nên chỉ gửi khi anh/chị cần ạ. Anh/chị cần bao nhiêu bộ em chuẩn bị nhé."
+- Nến, thiệp, sash: giá và cách tính theo hồ sơ món, kèm thẻ món nếu là món bán: "Dạ thiệp viết tay bên em [giá theo hồ sơ món] ạ. Anh/chị muốn ghi lời chúc gì em ghi chú vào đơn nhé."
+- Số bộ dĩa khách chốt được ghi vào ghi chú đơn (Sales hoặc tự điền nháp đơn).
+- Chủ đề hoi_gia. Tự gửi: Có
+
+**15. Công ty đặt quà, xin VAT**
+- Khách: "Công ty chị muốn đặt 50 hộp quà Tết", "Có xuất hoá đơn VAT không em?"
+- Trợ lý (bản nháp): "Dạ bên em có nhận quà doanh nghiệp và xuất hoá đơn VAT ạ. Anh/chị cho em xin số lượng, ngày nhận để bạn phụ trách báo giá nhé."
+- Chủ đề dat_don, nhóm Quà doanh nghiệp. Tự gửi: Chờ duyệt
+
+**16. Chê bánh, giao trễ, giao sai**
+- Khách: "Sao giờ chưa giao?", "Bánh bị móp rồi", "Giao sai vị rồi em"
+- Trợ lý (bản nháp): "Dạ em xin lỗi anh/chị ạ. Em báo bạn phụ trách xử lý ngay và phản hồi anh/chị trong ít phút."
+- Chủ đề khieu_nai. Tự gửi: Chờ duyệt, Sales xử lý ngay
+
+**17. Khách viết tiếng Anh**
+- Khách: "Hi, do you deliver to District 2?", "How much is the panettone?"
+- Trợ lý: "Hi! Yes, we deliver across Ho Chi Minh City. May I know your delivery date?"
+- Chủ đề theo câu hỏi. Tự gửi: Theo công tắc nhóm Tiếng Anh
+
+**18. Trả lời story, bài đăng**
+- Khách: "Đẹp quá", "Bánh này còn không?", (thả tim)
+- Trợ lý: "Dạ em cảm ơn anh/chị ạ. Anh/chị đang tìm bánh cho dịp gì ạ?"
+- Chủ đề chao_hoi. Tự gửi: Có
+
+**19. Khách mới, chưa rõ anh hay chị**
+- Khách nhắn tin đầu tiên, chưa có xưng hô.
+- Máy gửi: "Dạ em đang nói chuyện với anh hay chị Viet Nguyen ạ?" Khách trả lời "anh" hay "chị" thì tự gán Gọi Anh/Gọi Chị.
+- Không qua mô hình. Tự gửi: Có (đã làm trong PR 775)
+
+**20. Đặt bàn, giờ mở cửa, địa chỉ quán**
+- Khách: "Quán mở mấy giờ?", "Địa chỉ quán ở đâu em?", "Đặt bàn 4 người tối nay được không?"
+- Trợ lý: "Dạ quán mở 7h tới 22h, ở (địa chỉ từ web) ạ. Anh/chị đặt bàn ở đây giúp em: [link /dat-ban]"
+- Chủ đề thong_tin_quan (mới). Tự gửi: Có, sau khi qua bộ đề
+
+**21. Khách im sau khi nhận link hay báo giá**
+- Khách đã nhận link hay báo giá, 1 ngày không trả lời.
+- Gợi ý cho Sales câu nhắc: "Dạ anh/chị đã chọn được bánh chưa ạ? Ngày 20/12 bên em sắp ngưng nhận đơn do đã nhiều đơn hàng, anh/chị đặt sớm giúp em để giữ được ngày nhận nhé." Câu "sắp ngưng nhận đơn" chỉ dùng khi bảng Kiểm bánh cho ngày đó thật sự gần hết; còn nhiều thì chỉ hỏi thăm, không hối. (anh sửa 14/12)
+- Không áp chủ đề. Không tự gửi, Sales bấm gửi
 
 Sửa theo Codex vòng 3: ở chế độ Duyệt tin quan trọng chỉ 4 chủ đề `hoi_gia`, `hoi_vi`, `gio_giao`, `chao_hoi` được tự gửi (`CHU_DE_THUONG`), còn `khac` luôn chờ duyệt. Không mở `khac`. Các ô "Có" có chủ đề mới cần thêm đúng chủ đề đó vào danh sách được tự gửi, mỗi chủ đề một ca kiểm `quyet_gui` (tự gửi khi đúng chủ đề, chờ duyệt khi dính nhóm quan trọng hay `can_nguoi`):
 
@@ -170,3 +266,41 @@ Lỗi rơi đơn đã thấy ở 37 hội thoại cũ và cách kịch bản ch�
 6. Có thêm Muse Ember vào ô chọn mô hình để so trên bộ đề không?
 7. Bảng 21 kịch bản ở mục 3.10: anh sửa cột "Tự gửi?" chỗ nào?
 8. Thứ tự: PR 1 ngay, PR 2 và 3 trước Noel hay sau Noel?
+
+## 7. Kế hoạch PR gộp 2 tới 5 (anh Việt 14/12: gộp 4 PR còn lại làm một)
+
+Anh đã chốt 8 điểm mục 6 (14/12 tối): đóng yêu cầu khi giao, huỷ hay Sales bấm Đóng, lượt hiển thị sau 24 giờ im; `muon_dat` tự trả lời; câu hỏi anh hay chị tự gửi cả ở Duyệt tin quan trọng; quản lý Sales hoặc anh duyệt câu mẫu (một người là đủ); nhập 200 hội thoại Pancake đa dạng; thêm Muse Ember để so; PR 1 làm ngay (#775). Các điểm 1 tới 3 đã có trong #775.
+
+Một PR, nhánh dựng trên #775 (chưa merge), một số phiên bản. Mỗi phần một commit để rà theo phần. Mọi phần mới bật bằng công tắc trong Cài đặt trợ lý, mặc định tắt (mùa Noel).
+
+### 7.1 Hồ sơ món (phần PR 2)
+- `ho_so_mon_cho_ai()` một nguồn với thẻ Gửi món (`hop_thu_don._the_tu_item`, `_mon_cho_ai`): tên, giá theo cỡ, nhóm, mô tả web (bỏ HTML), bánh theo mùa (`mua_vu`), link /mon.
+- Tra món theo chữ khách (`_tu_rieng_mon` của #775) + món cùng nhóm + bánh mùa đang bán, tối đa 25 món, thay khối 80 món nhồi vào mọi câu.
+- Không thêm ô mới cho dị ứng, bảo quản: Marketing viết trong mô tả web như hiện tại. Màn Cài đặt trợ lý hiện "Món trợ lý chưa đủ thông tin" (món đang bán thiếu mô tả) để Marketing điền đúng chỗ.
+
+### 7.2 Văn phong (phần PR 3)
+- Doctype mới `Vagabond Cau Mau Tro Ly`: chủ đề, câu (đã che tên, số, địa chỉ), nguồn (Sales gửi, Pancake, Sales sửa), trạng thái Chờ duyệt, Đã duyệt, Bỏ, người duyệt.
+- Nút "Lưu làm câu mẫu" trên tin Sales đã gửi. Màn "Câu mẫu trợ lý" (ba hàng chip, chip trạng thái từng dòng) cho quản lý Sales hoặc Giám đốc duyệt.
+- Học từ chỗ Sales sửa: tin gửi từ bản trợ lý soạn lưu kèm bản gốc của trợ lý. Mỗi tuần gom chỗ sửa lặp lại thành gợi ý thêm vào sổ tay, duyệt trên cùng màn.
+- Đánh giá nhanh trên thẻ bản nháp: Tốt, Chưa tốt kèm chip lý do (sai giá, giọng cứng, thiếu ý, dài quá).
+- Nhập 200 hội thoại Pancake: việc nền chạy trên site (khoá Pancake đã có), chọn ĐA DẠNG theo kết quả (chốt đơn, hỏi rồi im, khiếu nại, hỏi vị cỡ, giao và bảo quản, tiếng Anh, công ty, khách sỉ), che dữ liệu trước khi gửi AI, rút câu mẫu về trạng thái Chờ duyệt. Dữ liệu chỉ nằm trên site.
+- Sổ tay chia mục (bảng con trong Cài đặt): tiêu đề, nội dung, ngày cập nhật; quá 60 ngày nhắc xem lại. Ô sổ tay cũ thành mục "Chung", không mất chữ.
+- Luật giọng và nguyên tắc chung mục 3.10: dùng thông tin đã biết (xưng hô, Sổ địa chỉ khi hội thoại đã nối hồ sơ, đơn cũ), hỏi ngày nhận trước khi tư vấn món, 5 tới 8 câu mẫu cùng chủ đề làm ví dụ.
+
+### 7.3 Bộ đề và mô hình (phần PR 4)
+- Bộ đề 60 câu giả trong repo (ý bắt buộc, điều cấm, chủ đề đúng). Nút "Chạy bộ đề" trong Cài đặt trợ lý, việc nền, bảng điểm theo chủ đề và theo mô hình. Không gửi tin cho khách nào.
+- Meta Model API: ô khoá mới "Khoá Meta Model API" (Password) trong Cài đặt; tên mô hình bắt đầu bằng `muse-` thì `mo_hinh_ai` gọi địa chỉ của Meta (nhận đúng kiểu Anthropic Messages). Muse Ember chỉ để so trên bộ đề; câu gửi khách giữ mô hình đang chọn tới khi anh đổi.
+- Chủ đề mới: `tu_van_chon`, `bao_quan`, `thong_tin_quan` (được phép tự gửi khi qua bộ đề), `thanh_toan`, `hoi_don`, `con_banh` (chỉ xếp loại và ghi lý do). Ô mới "Chủ đề tự gửi thêm" mặc định rỗng; mở chủ đề bằng nút duyệt khi điểm bộ đề đạt.
+- Báo cáo tuần: tỉ lệ gửi nguyên văn, sửa, bỏ theo chủ đề; chủ đề trên 90% trong 2 tuần thì đề xuất mở tự gửi, anh hoặc quản lý Sales bấm duyệt.
+
+### 7.4 Còn nhận theo ngày (phần PR 5)
+- Đọc số còn nhận theo ngày cùng nguồn với trang đặt bánh (Kiểm bánh, giữ suất đơn web `giu_ton_web`). Khách đã nói ngày thì đưa khối "CÒN NHẬN NGÀY dd/mm" vào tư liệu; trả lời mềm, không giữ chỗ, không chốt. Hết thì gợi ý ngày gần nhất còn nhận và chuyển Sales.
+- Ưu đãi đơn đầu web đọc từ một nguồn `don_dau_web` (bật, số giảm, mức tối thiểu); chương trình tắt thì trợ lý không nhắc.
+- Kịch bản 3, 4, 6, 14, 21 theo bản anh sửa ở mục 3.10.
+
+### 7.5 Câu hỏi cho Codex
+1. Gộp một PR có quá lớn để rà không, hay rà theo từng commit là đủ?
+2. Meta Model API: gọi qua đường Anthropic Messages hay OpenAI Responses để ít rủi ro nhất?
+3. Nhập Pancake: chạy việc nền trên site hay đọc từ máy rồi đưa lên? Cách che dữ liệu đủ an toàn?
+4. Còn nhận theo ngày: hàm nào của trang đặt bánh là một nguồn đúng cho ngày tương lai?
+5. Lưu bản gốc của trợ lý trên tin đã gửi để học chỗ sửa: có rủi ro gì với dữ liệu khách?
