@@ -383,18 +383,15 @@ def _trong_phieu():
 	from vagabond import cong_no, kenh_zalo
 
 	n = _dung_nen()
-	tin, sau_commit, hen = [], [], []
-	them_goc = frappe.db.after_commit.add
+	tin, sau_commit = [], []
 
-	def them(f):
-		# Chỉ giữ việc hẹn sau commit của thu_no_quay; việc của lõi đi như thường.
-		if getattr(getattr(f, "__code__", None), "co_filename", "").endswith("thu_no_quay.py"):
-			hen.append(f)
-		else:
-			them_goc(f)
+	def hen_cua_tnq(truoc):
+		# CallbackManager không cho thay hàm add: đọc hàng việc hẹn sau commit
+		# (nen.py trả lại hàng cũ sau ca), chỉ lấy việc mới của thu_no_quay.
+		return [f for f in list(frappe.db.after_commit._functions) if f not in truoc
+			and getattr(getattr(f, "__code__", None), "co_filename", "").endswith("thu_no_quay.py")]
 	with _canh(n), patch.object(kenh_zalo, "bao", lambda *a, **k: tin.append((a, k))), \
-			patch.object(tt, "xep_gui_thu", lambda ds: sau_commit.append(list(ds))), \
-			patch.object(frappe.db.after_commit, "add", them):
+			patch.object(tt, "xep_gui_thu", lambda ds: sau_commit.append(list(ds))):
 		_da_tra_truoc(n)
 		_mo_ca(n)
 		p = khong_nem("lập phiếu đòi nợ", lambda: _phieu([n.si], n.kh))
@@ -430,6 +427,7 @@ def _trong_phieu():
 		p2 = khong_nem("lập phiếu đòi nợ thứ hai", lambda: _phieu([n.dc], n.kh))
 		if not p2:
 			return
+		truoc_hen = list(frappe.db.after_commit._functions)
 		r2 = khong_nem("cà đủ tờ thứ hai", lambda: _thu(n, 400000, 400000, ma="D81602", si=n.dc.name))
 		if not r2:
 			return
@@ -437,7 +435,8 @@ def _trong_phieu():
 		la("phiếu trả đủ thành Đã thu đủ", (flt(d2.da_thu), d2.trang_thai), (flt(d2.tong_tien), "Da thu du"))
 		dung("phiếu đã thu đủ không còn giữ tờ", q._phieu_doi_mo(n.dc.name) is None)
 		la("chưa xếp thư trước commit", sau_commit, [])
-		la("tờ trả một phần không hẹn thư; tờ trả đủ hẹn đúng một việc sau commit", len(hen), 1)
+		hen = hen_cua_tnq(truoc_hen)
+		la("tờ trả đủ hẹn đúng một việc sau commit", len(hen), 1)
 		for f in hen:
 			f()
 		la("việc hẹn xếp thư báo nhận tiền đúng tờ", sau_commit, [[n.dc.name]])
