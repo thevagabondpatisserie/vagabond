@@ -2988,3 +2988,24 @@ Khách trả nốt nợ của một bill cũ bằng máy thẻ của quầy. Kh�
 - Màn báo mã "đã ghi cho một lần cà khác": đã gõ nhầm mã của lần trước. Lượt vẫn giữ, gõ lại đúng mã trên bill máy thẻ của lần này.
 - Bị chặn "phiếu đòi nợ": nhờ Sales hoặc kế toán gỡ hoá đơn khỏi phiếu trước.
 - Máy đã trừ tiền mà máy chủ không ghi: giữ nguyên lượt, báo quản lý.
+
+## Đặt bánh web cho khách tại quầy: Trả tại cửa hàng
+Từ khoá: trả tại cửa hàng, khách đặt web tại quầy, mã giới thiệu nhân viên, đơn web trả tiền mặt, quẹt thẻ đơn web, không chọn OnePay
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân quầy, Sales | Trang đặt bánh thevagabondpatisserie.com, mục 10 Thanh toán | Trả tại cửa hàng |
+
+Khách đặt bánh trên web ngay tại quầy (để được ưu đãi đơn đầu) mà muốn đưa tiền mặt hoặc quẹt thẻ ở quầy thì chọn "Trả tại cửa hàng", không chọn Thẻ ATM nội địa hay chuyển khoản nữa. Đơn giao tận nơi hay tự đến lấy đều chọn được.
+
+**Các bước**
+1. Trên trang đặt bánh, gõ số điện thoại của mình vào ô "Mã giới thiệu" rồi chạm ra ngoài ô. Trang hiện "Nhân viên giới thiệu: <tên>".
+2. Ở mục 10 Thanh toán, ô "Trả tại cửa hàng" hiện ra dưới Thẻ ATM nội địa. Chọn ô này rồi gửi đơn.
+3. Trang đơn của khách ghi "TRẢ TẠI CỬA HÀNG" kèm số tiền, không có nút OnePay hay mã QR.
+4. Thu tiền như mục "Thu tiền đơn web khách trả tại quầy": mở [[Thu tiền đơn web]], bấm thu ở đúng đơn.
+
+**Lưu ý**
+- Ô "Trả tại cửa hàng" chỉ hiện khi số ở ô Mã giới thiệu là số nhân viên đang làm. Khách tự đặt ở nhà không thấy ô này, vẫn phải trả trước.
+- Số nhân viên nhập vào ô Mã giới thiệu được tính là giới thiệu như mọi đơn có mã giới thiệu (hoa hồng theo chính sách).
+- Số không phải nhân viên hay bỏ trống ô Mã giới thiệu thì đơn tự về Chuyển khoản.
+- Đơn giao tận nơi: quầy thu đủ trước khi bàn giao cho Sales gọi xe, để người giao không thu lần hai.

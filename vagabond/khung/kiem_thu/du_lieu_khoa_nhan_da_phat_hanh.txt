@@ -73,6 +73,7 @@ bien_nhan_the_atm
 bien_nhan_the_qt
 bien_nhan_tien_mat
 bien_nhan_tong_cho
+bien_nhan_tra_tai_quay
 bien_nhan_tt_chep
 bien_nhan_tt_cho
 bien_nhan_tt_cho_tien
@@ -183,6 +184,8 @@ bn684_tu_dien
 bn684_tu_dien_cau
 bn684_xem_du
 bn731_mau
+bn808_tai_quay
+bn808_tai_quay_mo
 bo_khoi_gio
 bsi769_anh_1
 bsi769_anh_2
@@ -801,12 +804,15 @@ dat_banh_ma_uu_dai
 dat_banh_ma_uu_dai_goi
 dat_banh_pt_atm
 dat_banh_pt_atm_mo
+dat_banh_pt_quay
+dat_banh_pt_quay_mo
 dat_banh_pt_the_qt
 dat_banh_pt_the_qt_mo
 dat_banh_pt_tien_mat
 dat_banh_pt_tien_mat_mo
 dat_banh_tt_ck
 dat_banh_tt_phi_sau
+dat_banh_tt_quay
 dat_banh_tt_the
 dat_banh_tt_tien_mat
 dat_banh_uu_dai_cap_nhat

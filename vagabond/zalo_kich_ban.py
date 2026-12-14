@@ -61,7 +61,7 @@ KICH_BAN = (
 	{
 		"ma": "sau_mua",
 		"ten": "Cảm ơn khi khách nhận đơn, báo điểm",
-		"giai_thich": "Gửi một lần cho mỗi đơn lúc khách nhận: bill tại quầy khi tính tiền xong, đơn giao khi Pancake chuyển Đã nhận. Mã đơn, điểm của đơn, tổng điểm, hạng. Tin chăm sóc, không có ưu đãi.",
+		"giai_thich": "Gửi một lần cho mỗi đơn lúc khách nhận: bill tại quầy khi tính tiền xong, đơn giao khi Pancake chuyển Đã nhận. Mã đơn, điểm của đơn, tổng điểm, hạng. Đơn giao chỉ gửi khi số trên đơn chắc chắn là của người đặt: cùng số mà khác tên (khách chỉ cho số người được tặng) hay thiếu tên thì không gửi. Tin chăm sóc, không có ưu đãi.",
 		"km": 0, "kieu": "", "mau": "659376", "so_ngay": 0, "nhac_lai": 0, "han": 14, "doi_chung": 0, "tran_tuan": 0,
 	},
 	# v652 (anh Việt 12/11/2026): báo hoàn điểm đơn web; tin chăm sóc, không voucher.
@@ -405,6 +405,110 @@ def ma_don_cho_khach(ten_hoa_don, ma_pancake=""):
 	"""Mã đơn khách nhận ra trong tin: mã Pancake nếu là đơn giao, không thì mã
 	hoá đơn. THUẦN."""
 	return str(ma_pancake or "").strip() or str(ten_hoa_don or "").strip()
+
+
+# v803 (anh Việt 13/12/2026): tin cảm ơn báo điểm chỉ gửi NGƯỜI ĐẶT. Khách chỉ
+# cho số người được tặng thì Sales ghi số đó ở ô người đặt, khách trên hoá đơn
+# là người nhận và tin lộ giá trị đơn quà. Xưng hô đứng trước tên bỏ đi khi so.
+XUNG_HO = frozenset((
+	"anh", "chi", "co", "chu", "bac", "ban", "ong", "ba", "a", "c", "e", "b",
+	"ms", "mr", "mrs", "miss", "sis", "bro", "kh", "khach",
+))
+
+
+def _chu_ten(ten):
+	"""Tên -> danh sách chữ không dấu, bỏ xưng hô ĐỨNG ĐẦU. THUẦN.
+
+	Chỉ bỏ ở đầu: "Ngọc Anh" giữ chữ "anh" vì đó là tên (Codex #757 vòng 2).
+	"""
+	import unicodedata
+
+	t = unicodedata.normalize("NFD", str(ten or "").lower().replace("đ", "d"))
+	t = "".join(ch for ch in t if unicodedata.category(ch) != "Mn")
+	chu = [w for w in re.split(r"[^a-z0-9]+", t) if w]
+	while chu and chu[0] in XUNG_HO:
+		chu.pop(0)
+	return chu
+
+
+CUNG_NGUOI, KHAC_NGUOI, CHUA_RO_TEN = "cung", "khac", "chua_ro"
+
+
+def so_ten(ten_a, ten_b):
+	"""Hai tên là cùng người, khác người, hay chưa rõ. THUẦN.
+
+	Cùng người khi đủ chữ như nhau (không kể thứ tự), hay tên ngắn có từ hai
+	chữ trở lên nằm trọn trong tên dài ("Quynh Nguyen" và "Nguyễn Thị Quỳnh").
+	Tên một chữ nằm trong tên dài ("Quỳnh" và "Nguyễn Thị Quỳnh") hay thiếu tên
+	là chưa rõ: không đủ căn cứ nói là một người.
+	"""
+	x, y = set(_chu_ten(ten_a)), set(_chu_ten(ten_b))
+	if not x or not y:
+		return CHUA_RO_TEN
+	if x == y:
+		return CUNG_NGUOI
+	ngan, dai = (x, y) if len(x) <= len(y) else (y, x)
+	if ngan <= dai:
+		return CUNG_NGUOI if len(ngan) >= 2 else CHUA_RO_TEN
+	return KHAC_NGUOI
+
+
+# Ô "vgb_so_tren_don" của hoá đơn đơn giao: số trên đơn là của ai. Đồng bộ
+# Pancake ghi lúc đơn còn nháp. Rỗng là chưa xét (hoá đơn ghi sổ trước v803).
+SO_NGUOI_DAT, SO_NGUOI_NHAN, SO_CHUA_RO = "Người đặt", "Người nhận quà", "Chưa rõ"
+SO_TREN_DON = (SO_NGUOI_DAT, SO_NGUOI_NHAN, SO_CHUA_RO)
+
+
+def so_tren_don(ten_dat, sdt_dat, ten_nhan, sdt_nhan):
+	"""Số người đặt trên đơn giao là của ai: một trong SO_TREN_DON. THUẦN.
+
+	- Có số người nhận riêng (khác số người đặt), hay đơn không có số người
+	  nhận: số người đặt là của người đặt.
+	- Cùng một số, khác tên: khách chỉ cho số người được tặng.
+	- Cùng một số mà tên chưa rõ (so_ten), hay số người đặt không đủ: chưa rõ,
+	  máy không đoán. Cùng người ("Ms.Quỳnh" và "chị Quỳnh"): Sales đã ghi người
+	  đặt tự nhận.
+	"""
+	so = lambda v: re.sub(r"\D", "", str(v or ""))[-9:]  # noqa: E731
+	a, b = so(sdt_dat), so(sdt_nhan)
+	if len(a) < 9:
+		return SO_CHUA_RO
+	if len(b) < 9 or a != b:
+		return SO_NGUOI_DAT
+	return {CUNG_NGUOI: SO_NGUOI_DAT, KHAC_NGUOI: SO_NGUOI_NHAN}.get(so_ten(ten_dat, ten_nhan), SO_CHUA_RO)
+
+
+def so_tren_don_pancake(o):
+	"""so_tren_don cho một đơn Pancake. THUẦN.
+
+	Người đặt là bill_*, người nhận là shipping_address (cùng dạng thân đơn
+	hop_thu_thuan.than_don_pancake và đơn web).
+	"""
+	o = o or {}
+	nh = o.get("shipping_address") or {}
+	return so_tren_don(o.get("bill_full_name"), o.get("bill_phone_number"), nh.get("full_name"), nh.get("phone_number"))
+
+
+LY_DO_SO = {
+	SO_NGUOI_NHAN: "Số điện thoại trên đơn là của người nhận quà, không phải người đặt: không gửi tin cảm ơn "
+		"để người nhận không thấy giá trị đơn quà.",
+	SO_CHUA_RO: "Đơn giao chưa rõ số trên đơn là của người đặt (thiếu tên hay số người đặt): không gửi tin cảm ơn.",
+	"": "Đơn giao chưa được xét số người đặt (hoá đơn ghi sổ trước bản v803): không gửi tin cảm ơn.",
+}
+
+
+def ly_do_khong_cam_on(pancake_id, gia_tri):
+	"""Lý do KHÔNG gửi tin cảm ơn theo ô vgb_so_tren_don, hay "" khi gửi được. THUẦN.
+
+	Bill tại quầy (không mã Pancake): khách tại quầy là người mua, gửi như cũ.
+	Đơn giao: CHỈ gửi khi đã xác định số là của người đặt; còn lại bỏ qua.
+	"""
+	if not str(pancake_id or "").strip():
+		return ""
+	v = str(gia_tri or "").strip()
+	if v == SO_NGUOI_DAT:
+		return ""
+	return LY_DO_SO.get(v) or LY_DO_SO[""]
 
 
 def ten_goi(ten):
@@ -1402,9 +1506,14 @@ QUET_THEO_NGAY = {
 
 def _gia_tri_sau_mua(row, kh):
 	si = frappe.db.get_value("Sales Invoice", row.get("hoa_don"), ["docstatus", "posting_date", "posting_time", "grand_total",
-		"vgb_huy", "is_return", "custom_pancake_id", "custom_pancake_display_id"], as_dict=True)
+		"vgb_huy", "is_return", "custom_pancake_id", "custom_pancake_display_id", "vgb_so_tren_don"], as_dict=True)
 	if not si or not hoa_don_con_nhan(si.docstatus, si.custom_pancake_id, si.vgb_huy, si.is_return):
 		return None, "Hoá đơn đã huỷ hoặc không còn."
+	# v803: xét lúc GỬI, trước cả Zalo lẫn WhatsApp dự phòng, để dòng đã xếp chờ
+	# trước bản này và hoá đơn ghi sổ trước bản này (ô còn rỗng) cũng bị chặn.
+	ly = ly_do_khong_cam_on(si.custom_pancake_id, si.get("vgb_so_tren_don"))
+	if ly:
+		return None, ly
 	diem, da_ghi = _diem_cua_don(row.get("hoa_don"))
 	gio = str(si.posting_time or "")[:5]
 	return {

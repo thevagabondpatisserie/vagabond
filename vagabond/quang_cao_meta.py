@@ -46,7 +46,13 @@ except Exception:  # pragma: no cover
 DT = "Vagabond Chi Phi Quang Cao Ngay"
 CAI_DAT = "Vagabond Settings"
 HOST = "graph.facebook.com"
-TRUONG = "campaign_id,campaign_name,spend,account_currency,date_start,date_stop"
+# v805 (#760): đọc thêm actions, action_values trong CÙNG lượt 07:13 để bản tin sáng có
+# số hội thoại, lượt mua và doanh thu theo Meta, không mở nguồn đọc thứ hai.
+TRUONG = "campaign_id,campaign_name,spend,account_currency,date_start,date_stop,actions,action_values"
+# Hội thoại mới và các loại lượt mua Meta trả chồng nhau (lấy loại ĐẦU TIÊN có mặt,
+# không cộng). Một nguồn cho màn Quảng cáo Meta (quang_cao_meta_gio) và bản tin sáng.
+TIN = "onsite_conversion.messaging_conversation_started_7d"
+MUA = ("omni_purchase", "purchase", "offsite_conversion.fb_pixel_purchase")
 GIOI_HAN_TRANG = 500
 TOI_DA_TRANG = 200
 CUA_SO_NGAY = 31
@@ -72,6 +78,29 @@ CAU_LOI = {
 	LOI_DU_LIEU: "Meta trả dữ liệu không đúng dạng nên hệ thống không nhận lượt này. Quản trị hệ thống xem lại.",
 }
 LOI_TU_THU_LAI = (LOI_GIOI_HAN, LOI_MANG, LOI_MAY_CHU)
+
+
+def _so_kq(v):
+	try:
+		return float(v or 0)
+	except (TypeError, ValueError):
+		return 0.0
+
+
+def rut_ket_qua(actions, action_values=None):
+	"""Tin nhắn mới, số đơn, doanh thu từ mảng actions của Meta. THUẦN.
+
+	v805: chuyển từ quang_cao_meta_gio về đây để màn Quảng cáo Meta và bản tin sáng
+	dùng chung một hàm."""
+	def bang(ds):
+		return {str((x or {}).get("action_type") or ""): _so_kq((x or {}).get("value")) for x in (ds or [])}
+	a, v = bang(actions), bang(action_values)
+	don = dt = 0.0
+	for k in MUA:
+		if k in a:
+			don, dt = a[k], v.get(k, 0.0)
+			break
+	return {"tin": int(round(a.get(TIN, 0))), "don": int(round(don)), "doanh_thu": int(round(dt))}
 
 
 class LoiMeta(Exception):
@@ -163,12 +192,15 @@ def ngay_da_xong(bay_gio, mui_gio):
 	return bay_gio.astimezone(tz).date() - timedelta(days=1)
 
 
-def khoang_doc(ngay_cuoi, tu_ngay, doc_lai, moc_cu):
+def khoang_doc(ngay_cuoi, tu_ngay, doc_lai, moc_cu, thieu_tu=None):
 	"""Khoảng ngày cần đọc lượt này. THUẦN. None là chưa có gì để đọc.
 
 	moc_cu: ngày cuối đã đọc trọn ở lượt trước (None nếu chưa từng đọc). Luôn đọc
 	lại doc_lai ngày gần nhất; ngày lỡ chưa đọc (máy tắt mấy hôm) thì đọc bù từ
-	sau mốc cũ. Không bao giờ đọc trước ngày bắt đầu."""
+	sau mốc cũ. Không bao giờ đọc trước ngày bắt đầu.
+
+	thieu_tu (v805): ngày sớm nhất còn dòng chưa có số hội thoại, lượt mua (dòng
+	đọc trước v805). Có thì đọc lại từ đó một lần để bản tin sáng đủ số tháng."""
 	if ngay_cuoi < tu_ngay:
 		return None
 	dau = ngay_cuoi - timedelta(days=int(doc_lai))
@@ -176,7 +208,16 @@ def khoang_doc(ngay_cuoi, tu_ngay, doc_lai, moc_cu):
 		dau = tu_ngay
 	elif moc_cu + timedelta(days=1) < dau:
 		dau = moc_cu + timedelta(days=1)
+	if thieu_tu is not None and thieu_tu < dau:
+		dau = thieu_tu
 	return max(dau, tu_ngay), ngay_cuoi
+
+
+def moc_doc_bu_ket_qua(ngay_cuoi):
+	"""Đọc bù số hội thoại, lượt mua chỉ từ ngày 1 tháng TRƯỚC tháng của ngay_cuoi:
+	đủ cho lũy kế tháng của bản tin sáng (kể cả ngày 1), không đọc lại cả lịch sử. THUẦN."""
+	dau_thang = ngay_cuoi.replace(day=1)
+	return (dau_thang - timedelta(days=1)).replace(day=1)
 
 
 def chia_cua_so(tu, den, n=CUA_SO_NGAY):
@@ -243,21 +284,37 @@ def doc_dong(item):
 	tien = so_tien(item.get("spend"))
 	if tien is None:
 		raise LoiMeta(LOI_DU_LIEU, "Số tiền sai dạng ở chiến dịch %s." % cd)
+	kq = rut_ket_qua(item.get("actions"), item.get("action_values"))
 	return {"ngay": ngay, "chien_dich": cd, "ten_chien_dich": str(item.get("campaign_name") or "")[:140],
-		"so_tien": float(tien), "tien_te": str(item.get("account_currency") or "").upper()[:3]}
+		"so_tien": float(tien), "tien_te": str(item.get("account_currency") or "").upper()[:3],
+		"hoi_thoai": kq["tin"], "luot_mua": kq["don"], "doanh_thu_meta": float(kq["doanh_thu"]), "co_ket_qua": 1}
 
 
 def khoa_dong(tai_khoan, ngay, chien_dich):
 	return "%s:%s:%s" % (tai_khoan, str(ngay)[:10], chien_dich)
 
 
+KET_QUA = ("hoi_thoai", "luot_mua", "doanh_thu_meta")
+
+
+def _kq_khac(c, d):
+	"""Dòng cũ thiếu số kết quả (đọc trước v805) hoặc số kết quả đã đổi. THUẦN."""
+	if len(c) < 3 or not c[2]:
+		return True
+	k = c[2]
+	if not int(k.get("co_ket_qua") or 0):
+		return True
+	return any(abs(float(k.get(x) or 0) - float(d.get(x) or 0)) > 0.004 for x in KET_QUA)
+
+
 def ke_hoach_ghi(cu, moi, tai_khoan, tu, den):
 	"""Việc ghi sau khi đọc TRỌN một cửa sổ ngày. THUẦN.
 
-	cu: {khoá: (số tiền, tiền tệ)} các dòng đang có trong [tu, den]. moi: các dòng
-	vừa đọc. Trả (ghi, ve_khong): ghi là dòng mới hoặc đổi số, ve_khong là khoá cũ
-	Meta không còn trả trong cửa sổ (Meta điều chỉnh về 0). Chỉ gọi khi đã đọc
-	đủ mọi trang; đọc lỗi thì không gọi, số cũ giữ nguyên."""
+	cu: {khoá: (số tiền, tiền tệ[, {hoi_thoai, luot_mua, doanh_thu_meta, co_ket_qua}])}
+	các dòng đang có trong [tu, den]. moi: các dòng vừa đọc. Trả (ghi, ve_khong):
+	ghi là dòng mới hoặc đổi số (tiền hay kết quả), ve_khong là khoá cũ Meta không
+	còn trả trong cửa sổ (Meta điều chỉnh về 0). Chỉ gọi khi đã đọc đủ mọi trang;
+	đọc lỗi thì không gọi, số cũ giữ nguyên."""
 	ghi = []
 	thay = set()
 	gop = {}
@@ -269,15 +326,17 @@ def ke_hoach_ghi(cu, moi, tai_khoan, tu, den):
 			# Meta trả hai dòng một chiến dịch một ngày: cộng, cùng tiền tệ mới cộng.
 			if gop[k]["tien_te"] != d["tien_te"]:
 				raise LoiMeta(LOI_DU_LIEU, "Một chiến dịch hai tiền tệ trong cùng ngày.")
-			gop[k] = dict(gop[k], so_tien=round(gop[k]["so_tien"] + d["so_tien"], 2))
+			cong = {x: round(float(gop[k].get(x) or 0) + float(d.get(x) or 0), 2) for x in KET_QUA}
+			gop[k] = dict(gop[k], so_tien=round(gop[k]["so_tien"] + d["so_tien"], 2), **cong)
 		else:
 			gop[k] = dict(d, khoa=k)
 	for k, d in gop.items():
 		thay.add(k)
 		c = cu.get(k)
-		if c is None or abs(float(c[0]) - d["so_tien"]) > 0.004 or (c[1] or "") != d["tien_te"]:
+		if c is None or abs(float(c[0]) - d["so_tien"]) > 0.004 or (c[1] or "") != d["tien_te"] or _kq_khac(c, d):
 			ghi.append(d)
-	ve_khong = sorted(k for k, c in cu.items() if k not in thay and abs(float(c[0] or 0)) > 0.004)
+	ve_khong = sorted(k for k, c in cu.items() if k not in thay and (abs(float(c[0] or 0)) > 0.004
+		or _kq_khac(c, {x: 0 for x in KET_QUA})))
 	return ghi, ve_khong
 
 
@@ -445,26 +504,32 @@ def _ghi_cua_so(tk, info, dong, tu, den):
 	"""Ghi một cửa sổ đã đọc trọn: thay số cũ, ngày Meta không còn trả về 0."""
 	cu = {}
 	for r in frappe.db.sql(
-			"select name, so_tien, tien_te from `tabVagabond Chi Phi Quang Cao Ngay` where tai_khoan=%s and ngay between %s and %s for update",
+			"""select name, so_tien, tien_te, hoi_thoai, luot_mua, doanh_thu_meta, co_ket_qua
+			from `tabVagabond Chi Phi Quang Cao Ngay` where tai_khoan=%s and ngay between %s and %s for update""",
 			(tk, tu, den), as_dict=True):
-		cu[r.name] = (r.so_tien, r.tien_te)
+		cu[r.name] = (r.so_tien, r.tien_te, {"hoi_thoai": r.hoi_thoai, "luot_mua": r.luot_mua,
+			"doanh_thu_meta": r.doanh_thu_meta, "co_ket_qua": r.co_ket_qua})
 	ghi, ve_khong = ke_hoach_ghi(cu, dong, tk, tu, den)
 	luc = now_datetime()
 	nguon = "Meta Insights %s" % _phien_ban()
 	for d in ghi:
 		if d["khoa"] in cu:
 			frappe.db.set_value(DT, d["khoa"], {"so_tien": d["so_tien"], "tien_te": d["tien_te"],
-				"ten_chien_dich": d["ten_chien_dich"], "dong_bo_luc": luc, "nguon": nguon}, update_modified=False)
+				"ten_chien_dich": d["ten_chien_dich"], "dong_bo_luc": luc, "nguon": nguon,
+				"hoi_thoai": d["hoi_thoai"], "luot_mua": d["luot_mua"], "doanh_thu_meta": d["doanh_thu_meta"],
+				"co_ket_qua": 1}, update_modified=False)
 			continue
 		x = frappe.new_doc(DT)
 		x.update({"khoa": d["khoa"], "ngay": d["ngay"], "tai_khoan": tk, "ten_tai_khoan": info.get("ten"),
 			"chien_dich": d["chien_dich"], "ten_chien_dich": d["ten_chien_dich"], "so_tien": d["so_tien"],
-			"tien_te": d["tien_te"], "mui_gio": info.get("mui_gio"), "dong_bo_luc": luc, "nguon": nguon})
+			"tien_te": d["tien_te"], "mui_gio": info.get("mui_gio"), "dong_bo_luc": luc, "nguon": nguon,
+			"hoi_thoai": d["hoi_thoai"], "luot_mua": d["luot_mua"], "doanh_thu_meta": d["doanh_thu_meta"], "co_ket_qua": 1})
 		x.flags.vgb_meta = True
 		x.flags.ignore_permissions = True
 		x.insert(ignore_permissions=True)
 	for k in ve_khong:
-		frappe.db.set_value(DT, k, {"so_tien": 0, "dong_bo_luc": luc}, update_modified=False)
+		frappe.db.set_value(DT, k, {"so_tien": 0, "hoi_thoai": 0, "luot_mua": 0, "doanh_thu_meta": 0, "co_ket_qua": 1,
+			"dong_bo_luc": luc}, update_modified=False)
 	return len(ghi), len(ve_khong)
 
 
@@ -483,7 +548,12 @@ def dong_bo_tai_khoan(tk, cfg, ma, phien, bay_gio=None):
 			raise LoiMeta(LOI_DU_LIEU, str(e)) from None
 		tt = _trang_thai().get(tk) or {}
 		moc = date.fromisoformat(tt["moc"]) if tt.get("moc") else None
-		khoang = khoang_doc(cuoi, cfg["tu_ngay"], cfg["doc_lai"], moc)
+		thieu_tu = None
+		if moc is not None:
+			x = frappe.db.sql("""select min(ngay) from `tabVagabond Chi Phi Quang Cao Ngay`
+				where tai_khoan=%s and ifnull(co_ket_qua, 0)=0 and ngay >= %s""", (tk, moc_doc_bu_ket_qua(cuoi)))
+			thieu_tu = getdate(x[0][0]) if x and x[0][0] else None
+		khoang = khoang_doc(cuoi, cfg["tu_ngay"], cfg["doc_lai"], moc, thieu_tu)
 		so = 0
 		if khoang:
 			for a, b in chia_cua_so(*khoang):

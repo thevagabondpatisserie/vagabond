@@ -167,8 +167,9 @@ def tt_web(trang_thai, tt_thu, thanh_toan, vd_tt=""):
 	if g in ("da_giao", "da_huy", "can_xu"):
 		return g
 	# Mã cách trả của đơn web (thanh_toan_web_thuan): bank, card, atm trả trước;
-	# cash là đơn cũ trả khi nhận.
-	tra_online = str(thanh_toan or "").strip().lower() in ("bank", "card", "atm")
+	# cash là đơn cũ trả khi nhận. v808: quay (Trả tại cửa hàng) cũng chờ thanh toán
+	# tới khi quầy thu ở màn Thu tiền đơn web (tt_thu lấy từ thu_ho_quay.tt_thu_gop).
+	tra_online = str(thanh_toan or "").strip().lower() in ("bank", "card", "atm", "quay")
 	if tra_online and str(tt_thu or "") != "Da thu":
 		return "cho_tt"
 	return "cho_giao"
