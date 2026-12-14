@@ -342,10 +342,24 @@ def _man_mat_phan_hoi():
 		"mot_lan_thu": 1, "xoa_ma": True})
 
 
-@ca("v808 đổi máy hoặc tải lại trang khi đang cà: thấy đúng lượt, không có nút cà mới, ghi tiếp đúng lượt, không xin lượt mới")
+@ca("v808 đổi máy hoặc tải lại trang khi đang cà: thấy đúng lượt, không có nút cà mới, ghi tiếp KHÔNG bảo cà lại mà bảo xem máy thẻ, ghi đúng lượt, không xin lượt mới")
 def _man_doi_may():
 	la("đổi máy", _kq()["doi_may"], {"thay_luot": True, "khong_nut_ca_moi": True, "co_ghi_tiep": True, "co_bo": True,
-		"mo_thang_buoc2": True, "ghi_dung_luot": True, "bat_dau_mot_lan": 1, "het_luot": True})
+		"mo_thang_buoc2": True, "ghi_tiep_khong_bao_ca": True, "ghi_tiep_bao_xem_may": True,
+		"ghi_dung_luot": True, "bat_dau_mot_lan": 1, "het_luot": True})
+
+
+@ca("v808 mất phản hồi ngay sau khi máy chủ giữ lượt: màn chưa được bảo cà; mở lại, ghi mã không có lệnh cà nhưng vẫn ghi được giao dịch thành công đúng lượt")
+def _man_mat_phan_hoi_khi_giu():
+	la("mất phản hồi khi giữ", _kq()["mat_phan_hoi_khi_giu"], {"chua_bao_ca": True, "may_chu_giu": True, "bao_chua_ca": True,
+		"thay_luot": True, "ghi_tiep_khong_bao_ca": True, "bao_xem_may": True, "ghi_dung_luot": True,
+		"bat_dau_mot_lan": 1, "mot_lan_thu": 1, "het_no": True})
+
+
+@ca("v808 hai màn bắt đầu cùng lúc chỉ một màn được bảo cà; thu một phần xong, màn kia xin lượt MỚI được bảo cà phần còn lại, hai lần thu nối tiếp hợp lệ")
+def _man_hai_phan_noi_tiep():
+	la("hai phần nối tiếp", _kq()["hai_phan_noi_tiep"], {"mot_man_bao_ca": True, "lan_1": True, "so_mac_dinh_moi": True,
+		"b_duoc_bao_ca_luot_moi": True, "lan_2": True, "hai_luot": True})
 
 
 @ca("v808 máy báo không thành công: chọn lý do rồi mới bỏ lượt, không ghi tiền, bill mở lại nút cà")

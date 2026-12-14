@@ -2402,11 +2402,13 @@ function tnqBo(x, cho) {
 
 /* Sheet hai bước. Bước 1: chọn máy thẻ, số thu; máy chủ GIỮ lượt rồi mới bảo cà.
    Bước 2: chỉ khi máy in bill thành công mới tích và gõ mã. Mở thẳng bước 2 khi
-   tờ đã có lượt đang xử lý (`cho`). */
+   tờ đã có lượt đang xử lý (`cho`): khi đó KHÔNG bảo cà (lượt có thể đã cà ở
+   màn khác hoặc trước lúc mất phản hồi), chỉ bảo xem giao dịch trên máy thẻ.
+   Câu "Cà ..." chỉ hiện ngay sau khi máy chủ CẤP lượt mới cho chính màn này. */
 function tnqMo(x, cho) {
   var pts = (x.pt || []).filter(function (p) { return !p.chua_khai_tk; });
   var chon = cho ? cho.pt : (pts.length === 1 ? pts[0].ten : ''), so = cho ? cho.so : x.con_no;
-  var buoc = cho ? 2 : 1, ok = false, ma = '', loi = '';
+  var buoc = cho ? 2 : 1, moi = false, ok = false, ma = '', loi = '';
   var hop = document.createElement('div'); hop.className = 'sh';
   function ve() {
     var p = (x.pt || []).filter(function (d) { return d.ten === chon; })[0];
@@ -2431,11 +2433,17 @@ function tnqMo(x, cho) {
         (chon ? '<button class="btn" data-tnqbd="1">Bắt đầu cà ' + tnqTien(so) + '</button>'
           : '<div style="font-size:14px;color:#57534e;text-align:center;padding:12px 0">Chọn máy thẻ ở trên</div>');
     } else {
-      than = '<div style="background:#ecfeff;border:1px solid #a5f3fc;border-radius:10px;padding:10px;font-size:14px;margin-bottom:10px">' +
-        'Cà <b>' + tnqTien(so) + '</b> trên <b>máy ' + h(tnqMay(chon)) + '</b>.<br>' +
-        'Máy báo lỗi, khách huỷ, hoặc không in bill: bấm "Máy báo KHÔNG thành công", KHÔNG ghi tiền.</div>' +
+      than = (moi
+        ? '<div id="tnqHuongDan" style="background:#ecfeff;border:1px solid #a5f3fc;border-radius:10px;padding:10px;font-size:14px;margin-bottom:10px">' +
+          'Cà <b>' + tnqTien(so) + '</b> trên <b>máy ' + h(tnqMay(chon)) + '</b>.<br>' +
+          'Máy báo lỗi hoặc khách huỷ: bấm "Máy báo KHÔNG thành công", KHÔNG ghi tiền. ' +
+          'Không in bill hoặc chưa rõ kết quả: chưa bấm gì, xem lịch sử giao dịch trên máy thẻ.</div>'
+        : '<div id="tnqHuongDan" style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:10px;font-size:14px;margin-bottom:10px;color:#9a3412">' +
+          '<b>Lượt ' + tnqTien(so) + ' trên máy ' + h(tnqMay(chon)) + ' đã mở. KHÔNG cà thêm.</b><br>' +
+          'Xem lịch sử giao dịch trên máy thẻ. Có giao dịch THÀNH CÔNG đúng số này thì tích ô và gõ mã. ' +
+          'Chưa rõ kết quả thì đóng lại, giữ lượt và hỏi quản lý.</div>') +
         '<label style="display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;font-weight:700;cursor:pointer">' +
-        '<input type="checkbox" id="tnqOk" style="width:24px;height:24px"' + (ok ? ' checked' : '') + '> Máy thẻ đã in bill GIAO DỊCH THÀNH CÔNG</label>' +
+        '<input type="checkbox" id="tnqOk" style="width:24px;height:24px"' + (ok ? ' checked' : '') + '> Máy thẻ báo GIAO DỊCH THÀNH CÔNG</label>' +
         '<div style="font-size:14px;margin:8px 0 6px">' + h((p && p.nhan) || 'Mã chuẩn chi trên bill cà thẻ') + '</div>' +
         '<input class="tin" id="tnqMa" autocomplete="off" style="min-height:44px;font-size:16px;text-transform:uppercase" placeholder="' +
         h(p && p.vd ? 'Ví dụ ' + p.vd : 'Gõ mã in trên bill') + '" value="' + h(ma) + '">' +
@@ -2481,11 +2489,11 @@ function tnqMo(x, cho) {
         return scrPosBill(x.si);
       }
       cho = r.cho; so = cho.so; chon = cho.pt;
-      buoc = 2; loi = ''; return ve();
+      buoc = 2; moi = true; loi = ''; return ve();
     }
     var nut = e.target.closest('[data-tnqok]');
     if (!nut) return;
-    if (!ok) { loi = 'Chỉ ghi khi máy thẻ đã in bill thành công: tích ô xác nhận.'; return ve(); }
+    if (!ok) { loi = 'Chỉ ghi khi máy thẻ đã báo giao dịch thành công: tích ô xác nhận.'; return ve(); }
     var maChuan = String(ma || '').replace(/\s+/g, '').toUpperCase();
     if (!maChuan) { loi = 'Gõ mã chuẩn chi in trên bill cà thẻ.'; return ve(); }
     /* Giữ mã TRƯỚC khi gọi: mất phản hồi thì mở lại vẫn biết mà kiểm. */

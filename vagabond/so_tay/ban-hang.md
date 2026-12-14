@@ -2910,10 +2910,10 @@ Khách trả nốt nợ của một bill cũ bằng máy thẻ của quầy. Kh�
 **Các bước**
 1. Mở ca ở màn Tính tiền nếu chưa mở.
 2. Mở bill, bấm [[Cà thẻ tại quầy (POS)]], chọn máy thẻ, sửa số thu nếu khách trả một phần, bấm [[Bắt đầu cà ...]].
-3. Đợi màn báo "Cà ... trên máy" rồi mới cà. CHỈ khi máy in bill thành công: tích ô xác nhận, gõ mã chuẩn chi, bấm [[Ghi đã thu ... bằng thẻ]].
+3. Đợi màn báo "Cà ... trên máy" rồi mới cà. CHỈ khi máy báo thành công: tích ô xác nhận, gõ mã chuẩn chi, bấm [[Ghi đã thu ... bằng thẻ]].
 
 **Lưu ý**
-- Mỗi bill chỉ một lượt cà. Bill hiện "Đang cà thẻ" là đang có lượt: KHÔNG cà thêm, xem bill máy thẻ rồi bấm [[Máy đã báo THÀNH CÔNG: ghi mã]] hoặc [[Máy báo KHÔNG thành công hoặc đã huỷ]].
+- Mỗi bill chỉ một lượt cà. Bill hiện "Đang cà thẻ" là đang có lượt: KHÔNG cà thêm, xem lịch sử giao dịch trên máy thẻ rồi bấm [[Máy đã báo THÀNH CÔNG: ghi mã]] hoặc [[Máy báo KHÔNG thành công hoặc đã huỷ]]. Không in bill hoặc chưa rõ kết quả thì chưa bỏ lượt.
 - Mất mạng chưa thấy kết quả: KHÔNG cà lại. Mở lại bill, bấm [[Kiểm tra lại lần ghi mã ...]].
 - Bị chặn "phiếu đòi nợ": nhờ Sales hoặc kế toán gỡ hoá đơn khỏi phiếu trước.
 - Máy đã trừ tiền mà máy chủ không ghi: giữ nguyên lượt, báo quản lý.

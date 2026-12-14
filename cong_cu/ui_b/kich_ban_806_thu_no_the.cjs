@@ -60,6 +60,9 @@ module.exports = [
     await moSheet(t); await t.click('[data-tnqbd]'); await t.waitForSelector('#tnqOk'); await t.check('#tnqOk'); await t.fill('#tnqMa', 'F62221'); await t.waitForTimeout(300);
   } },
   { ten: 'bill-dang-ca', cho: '.gwrap', du_lieu: duLieu(xem({ cho: CHO, duoc_thu: 0 })), mo: moBill },
+  { ten: 'ghi-tiep', cho: '.gwrap', du_lieu: duLieu(xem({ cho: CHO, duoc_thu: 0 })), mo: async function (t) {
+    await moBill(t); await t.click('#tnqGhi'); await t.waitForSelector('#tnqHuongDan'); await t.waitForTimeout(300);
+  } },
   { ten: 'bo-luot', cho: '.gwrap', du_lieu: duLieu(xem({ cho: CHO, duoc_thu: 0 })), mo: async function (t) {
     await moBill(t); await t.click('#tnqBo'); await t.waitForSelector('[data-tnqly]');
     var c = await t.$$('[data-tnqly]'); await c[0].click(); await t.waitForTimeout(300);

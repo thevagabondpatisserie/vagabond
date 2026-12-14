@@ -33,7 +33,8 @@ function loiXacNhan(m) { const e = new Error(m); e.exc_type = 'ValidationError';
 /* Máy chủ giả: giữ đúng MỘT lượt cà mỗi tờ, chỉ ghi lượt đang giữ. */
 function mayChu(tuy) {
   tuy = tuy || {};
-  const s = { con_no: 300000, da_thu: 200000, cho: null, pos: [], dem: 0, goi: [], chan: tuy.chan || '', mat_lan_thu: tuy.mat_lan_thu || 0 };
+  const s = { con_no: 300000, da_thu: 200000, cho: null, pos: [], dem: 0, goi: [], chan: tuy.chan || '', mat_lan_thu: tuy.mat_lan_thu || 0,
+    mat_bat_dau: tuy.mat_bat_dau || 0 };
   s.xem = function () {
     return { si: SI, ten_khach: 'Khách Giả Định', tong: 500000, da_thu: s.da_thu, con_no: s.con_no, quay: 'QG1', chan: s.chan,
       phieu_doi: '', cho: s.cho, da_thu_pos: s.pos.slice(),
@@ -52,6 +53,8 @@ function mayChu(tuy) {
       if (s.cho) return Promise.resolve({ ok: 0, cho: s.cho });
       s.dem++;
       s.cho = { phien: 'P' + s.dem, quay: a.quay, pt: a.pt, so: a.so, nguoi: 'Thu Ngân Giả', luc: '2026-12-14 10:0' + s.dem + ':00' };
+      /* Máy chủ đã giữ lượt nhưng lời đáp mất trên đường về. */
+      if (s.mat_bat_dau) { s.mat_bat_dau = 0; return Promise.reject(new Error('timeout')); }
       return Promise.resolve({ ok: 1, cho: s.cho });
     }
     if (m === 'vagabond.thu_no_quay.thu') {
@@ -120,7 +123,7 @@ function appMoi(may) {
     bao: () => g.__bao.slice()
   };
 }
-/* Màn đang bảo thu ngân cà thẻ: đúng câu hướng dẫn của bước 2. */
+/* Màn đang bảo thu ngân cà thẻ: đúng câu hướng dẫn của bước 2 (chỉ khi vừa được cấp lượt mới). */
 function duocBaoCa(a) { return /Cà <b>[^<]*<\/b> trên <b>máy /.test(a.chu()); }
 async function toiBatDau(a) {
   await a.moBill();
@@ -216,12 +219,60 @@ async function caDoiMay() {
     co_ghi_tiep: !!b.tim('#tnqGhi'), co_bo: !!b.tim('#tnqBo') };
   await b.bam('#tnqGhi');
   kq.mo_thang_buoc2 = !!b.tim('#tnqOk') && !b.tim('[data-tnqbd]');
+  /* Lượt có sẵn (màn khác đã được bảo cà): ghi tiếp KHÔNG được bảo cà lần nữa. */
+  kq.ghi_tiep_khong_bao_ca = !duocBaoCa(b) && !/Cà <b>/.test(b.chu());
+  kq.ghi_tiep_bao_xem_may = /KHÔNG cà thêm/.test(b.chu()) && /lịch sử giao dịch trên máy thẻ/.test(b.chu());
   await b.tich('#tnqOk'); await b.go('#tnqMa', 'B80602');
   await b.bam('[data-tnqok]');
   const lan = s.goi.filter(x => x.m === 'vagabond.thu_no_quay.thu');
   kq.ghi_dung_luot = lan.length === 1 && lan[0].a.phien === 'P1';
   kq.bat_dau_mot_lan = s.dem_ham('vagabond.thu_no_quay.bat_dau');
   kq.het_luot = !s.cho;
+  return kq;
+}
+
+/* Máy chủ đã giữ lượt mà màn mất phản hồi khi bắt đầu: màn chưa được bảo cà. Mở lại,
+   bấm ghi mã: không có lệnh cà, nhưng vẫn ghi được giao dịch đã thành công. */
+async function caMatPhanHoiKhiGiu() {
+  const s = mayChu({ mat_bat_dau: 1 });
+  const a = appMoi(s);
+  await toiBatDau(a); await a.bam('[data-tnqbd]');
+  const kq = { chua_bao_ca: !duocBaoCa(a), may_chu_giu: !!s.cho, bao_chua_ca: a.bao().some(x => /CHƯA cà thẻ/.test(x)) };
+  await a.moBill();
+  kq.thay_luot = /Đang cà thẻ: 300\.000 đ/.test(a.chu()) && !a.tim('#tnqMo');
+  await a.bam('#tnqGhi');
+  kq.ghi_tiep_khong_bao_ca = !duocBaoCa(a) && !/Cà <b>/.test(a.chu());
+  kq.bao_xem_may = /KHÔNG cà thêm/.test(a.chu());
+  await a.tich('#tnqOk'); await a.go('#tnqMa', 'C11223');
+  await a.bam('[data-tnqok]');
+  const lan = s.goi.filter(x => x.m === 'vagabond.thu_no_quay.thu');
+  kq.ghi_dung_luot = lan.length === 1 && lan[0].a.phien === 'P1' && lan[0].a.ma === 'C11223';
+  kq.bat_dau_mot_lan = s.dem_ham('vagabond.thu_no_quay.bat_dau');
+  kq.mot_lan_thu = s.pos.length;
+  kq.het_no = s.con_no === 0 && !s.cho;
+  return kq;
+}
+
+/* Hai màn bắt đầu cùng lúc: chỉ A được bảo cà, A thu 100.000. Sau đó B xin lượt MỚI
+   cho 200.000 còn lại: B được bảo cà (lượt mới của chính B) và thu nối tiếp hợp lệ. */
+async function caHaiPhanNoiTiep() {
+  const s = mayChu();
+  const a = appMoi(s), b = appMoi(s);
+  await toiBatDau(a); await toiBatDau(b);
+  await a.go('#tnqSo', '100000'); await b.go('#tnqSo', '100000');
+  const na = a.tim('[data-tnqbd]'), nb = b.tim('[data-tnqbd]');
+  na.click(); nb.click(); await nghi(); await nghi();
+  const kq = { mot_man_bao_ca: [duocBaoCa(a), duocBaoCa(b)].filter(Boolean).length === 1 && duocBaoCa(a) };
+  await a.tich('#tnqOk'); await a.go('#tnqMa', 'A10001'); await a.bam('[data-tnqok]');
+  kq.lan_1 = s.pos.length === 1 && s.con_no === 200000 && !s.cho;
+  await b.moBill();
+  await b.bam('#tnqMo'); await b.bam('[data-tnqpt="' + SH + '"]');
+  kq.so_mac_dinh_moi = String(b.tim('#tnqSo').value) === '200000';
+  await b.bam('[data-tnqbd]');
+  kq.b_duoc_bao_ca_luot_moi = duocBaoCa(b) && /Cà <b>200\.000 đ<\/b>/.test(b.chu());
+  await b.tich('#tnqOk'); await b.go('#tnqMa', 'B20002'); await b.bam('[data-tnqok]');
+  kq.lan_2 = s.pos.length === 2 && s.con_no === 0 && !s.cho;
+  kq.hai_luot = s.goi.filter(x => x.m === 'vagabond.thu_no_quay.thu').map(x => x.a.phien).join(',') === 'P1,P2';
   return kq;
 }
 
@@ -294,6 +345,8 @@ async function caHetNo() {
     mat_phan_hoi_da_ghi: await caMatPhanHoiDaGhi(),
     mat_phan_hoi_chua_ghi: await caMatPhanHoiChuaGhi(),
     doi_may: await caDoiMay(),
+    mat_phan_hoi_khi_giu: await caMatPhanHoiKhiGiu(),
+    hai_phan_noi_tiep: await caHaiPhanNoiTiep(),
     bo_luot: await caBoLuot(),
     tu_choi: await caTuChoi(),
     qua_so_no: await caQuaSoNo(),
