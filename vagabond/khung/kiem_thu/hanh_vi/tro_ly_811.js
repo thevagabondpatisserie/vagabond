@@ -100,7 +100,10 @@ function cd() {
     hang[2].innerHTML.indexOf('30 ngày') >= 0;
   kq.cm_chip_tung_dong = el.querySelectorAll('[data-cm]').every(function (r) { return r.innerHTML.indexOf('hk-tt va') >= 0; });
   kq.cm_o_tim = !!el.querySelector('[data-cmtim]');
-  kq.cm_nen_mo = el.innerHTML.indexOf('Nên mở') >= 0 && el.querySelectorAll('[data-mocd]').length === 2;
+  kq.cm_bao_cao_thu_gon_duoi_danh_sach = !el.querySelector('[data-mocd]') && el.querySelector('[data-cmbc]').innerHTML.indexOf('1 nên mở tự gửi') >= 0 &&
+    el.innerHTML.indexOf('data-cm=') < el.innerHTML.indexOf('data-cmbc');
+  el.querySelector('[data-cmbc]').onclick();
+  kq.cm_nen_mo = el.innerHTML.indexOf('Nên mở') >= 0 && el.querySelectorAll('[data-mocd]').length === 2 && el.querySelector('[data-cmbc]').getAttribute('aria-expanded') === 'true';
   goiApi = [];
   el.querySelectorAll('[data-cm]')[0].querySelector('[data-cmd]').onclick(); await nhanh();
   var dy = goi('vagabond.tro_ly_hoc.duyet_cau_mau')[0];

@@ -32,6 +32,17 @@ NGAY_BAO_CAO = 14
 SO_NGAY = (7, 30, 0)
 
 
+def kiem_ban_ghi(d):
+	"""validate của Vagabond Cau Mau Tro Ly: che chữ ở mọi đường ghi; chỉ vai duyệt mới làm câu
+	thành Đã duyệt hay sửa câu đã duyệt (Codex #778: Sales không tự duyệt qua Desk, API)."""
+	d.cau = T.che(d.cau or "").strip()
+	d.cau_khach = T.che(d.cau_khach or "")[:300]
+	cu = None if d.is_new() else d.get_doc_before_save()
+	if T.can_quyen_duyet(cu is None, cu.trang_thai if cu else None, cu.cau if cu else None, d.trang_thai, d.cau) \
+			and not hop_thu._co(hop_thu.VAI_CAI):
+		frappe.throw("Chỉ quản lý Sales hoặc Giám đốc được duyệt câu mẫu.", frappe.PermissionError)
+
+
 def _kiem_duyet():
 	if not hop_thu._co(hop_thu.VAI_CAI):
 		frappe.throw("Chỉ quản lý Sales hoặc Giám đốc được duyệt câu mẫu và mở chủ đề tự gửi.", frappe.PermissionError)
@@ -202,15 +213,11 @@ def gom_cau_sua():
 def _dong_bao_cao(ngay=NGAY_BAO_CAO):
 	ra = []
 	for x in frappe.get_all(hop_thu.DT_TIN, filters={"chu_de": ["is", "set"], "luc": [">=", add_days(now_datetime(), -ngay)],
-			"trang_thai": ["in", ["Đã gửi", "Đã bỏ"]]}, fields=["chu_de", "trang_thai", "ban_tro_ly", "noi_dung"],
-			limit_page_length=5000):
-		if x.trang_thai == "Đã bỏ":
-			ket = "bo"
-		elif x.ban_tro_ly and not T.giong_nhau(x.ban_tro_ly, x.noi_dung):
-			ket = "sua"
-		else:
-			ket = "nguyen_van"
-		ra.append({"chu_de": x.chu_de, "ket": ket})
+			"trang_thai": ["in", ["Đã gửi", "Đã bỏ"]], "nguon": ["in", ["Trợ lý", "Sales"]]},
+			fields=["chu_de", "trang_thai", "ban_tro_ly", "noi_dung", "nguoi"], limit_page_length=5000):
+		ket = T.ket_cau(x.trang_thai, x.nguoi, x.ban_tro_ly, x.noi_dung)
+		if ket:
+			ra.append({"chu_de": x.chu_de, "ket": ket})
 	return ra
 
 

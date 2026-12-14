@@ -129,13 +129,16 @@ def ngay_vn(iso):
 
 def khoi_con_nhan(ngay, ds):
 	"""Khối CÒN NHẬN cho mô hình. ds: [{ten, co, so}] với so = None là nhận đặt (không giới hạn
-	trên web), 0 là hết ngày đó. Rỗng thì nói không đọc được, trợ lý chuyển Sales."""
+	trên web), 0 là hết ngày đó; chua_ro = True là món theo đợt, Đặc biệt tuần (Codex #778): không nói
+	còn hay hết. Rỗng thì nói không đọc được, trợ lý chuyển Sales."""
 	if not ngay:
 		return ""
 	if not ds:
 		return "CÒN NHẬN NGÀY %s: chưa đọc được số còn nhận, không khẳng định còn hay hết, nói Sales kiểm." % ngay_vn(ngay)
-	con = [x for x in ds if x.get("so") is None or (x.get("so") or 0) > 0]
-	het = [x for x in ds if x.get("so") is not None and (x.get("so") or 0) <= 0]
+	ro = [x for x in ds if not x.get("chua_ro")]
+	chua = [x for x in ds if x.get("chua_ro")]
+	con = [x for x in ro if x.get("so") is None or (x.get("so") or 0) > 0]
+	het = [x for x in ro if x.get("so") is not None and (x.get("so") or 0) <= 0]
 
 	def ten(x):
 		return (x.get("ten") or "") + ((" " + x["co"]) if x.get("co") else "")
@@ -144,6 +147,8 @@ def khoi_con_nhan(ngay, ds):
 	dong += ["- %s: %s" % (ten(x), "còn nhận" if x.get("so") is None else "còn %d" % x["so"]) for x in con[:30]]
 	if het:
 		dong.append("Đã hết ngày này: " + ", ".join(ten(x) for x in het[:20]))
+	if chua:
+		dong.append("Chưa rõ (món theo đợt, Đặc biệt tuần; không nói còn hay hết, Sales kiểm): " + ", ".join(ten(x) for x in chua[:20]))
 	return "\n".join(dong)
 
 
@@ -154,7 +159,7 @@ def sap_het(ds):
 	"""Ngày đó gần hết thật (mọi món có giới hạn còn không quá SAP_HET): chỉ khi đó trợ lý mới
 	được nói "sắp ngưng nhận đơn" (anh Việt 14/12, kịch bản 21)."""
 	so = [x.get("so") for x in ds or [] if x.get("so") is not None]
-	return bool(so) and all((n or 0) <= SAP_HET for n in so) and not any(x.get("so") is None for x in ds or [])
+	return bool(so) and all((n or 0) <= SAP_HET for n in so) and not any(x.get("so") is None or x.get("chua_ro") for x in ds or [])
 
 
 # ---------------------------------------------------------------- khách đã biết
@@ -224,6 +229,16 @@ def cau_don_dau(cai):
 
 
 # ---------------------------------------------------------------- câu mẫu
+def can_quyen_duyet(moi, trang_thai_cu, cau_cu, trang_thai, cau):
+	"""Codex #778: lần ghi này có cần vai duyệt không. Cần khi tạo câu Đã duyệt, chuyển sang Đã
+	duyệt, hoặc sửa chữ của câu đang Đã duyệt. THUẦN."""
+	if trang_thai != "Đã duyệt":
+		return False
+	if moi or trang_thai_cu != "Đã duyệt":
+		return True
+	return (cau_cu or "").strip() != (cau or "").strip()
+
+
 TRAN_CAU_MAU = 8
 
 
@@ -323,6 +338,18 @@ def tong_hop(ket_qua):
 def giong_nhau(goc, gui):
 	"""Sales gửi nguyên văn câu trợ lý (bỏ qua khác biệt dấu cách, chữ hoa)."""
 	return " ".join(str(goc or "").lower().split()) == " ".join(str(gui or "").lower().split())
+
+
+def ket_cau(trang_thai, nguoi, ban_tro_ly, noi_dung):
+	"""Một câu trợ lý soạn tính vào báo cáo Sales thế nào: 'bo', 'sua', 'nguyen_van', hoặc None khi
+	máy tự gửi (không người duyệt, Codex #778: không phải bằng chứng Sales chấp nhận). THUẦN."""
+	if trang_thai == "Đã bỏ":
+		return "bo"
+	if trang_thai != "Đã gửi" or not nguoi:
+		return None
+	if ban_tro_ly and not giong_nhau(ban_tro_ly, noi_dung):
+		return "sua"
+	return "nguyen_van"
 
 
 NGUONG_MO = 90

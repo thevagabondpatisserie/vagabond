@@ -754,7 +754,7 @@ function htkMucSoTayHtml(c, sua) {
 
 /* ==================== 7. Câu mẫu trợ lý (v811, #774 mục 7.2) ==================== */
 
-var HTK_CM = { tt: 'Chờ duyệt', chu_de: '', so_ngay: 30, tim: '' };
+var HTK_CM = { tt: 'Chờ duyệt', chu_de: '', so_ngay: 30, tim: '', mo_bc: 0 };
 var HTK_CM_TT = [['Chờ duyệt', 'va'], ['Đã duyệt', 'xa'], ['Bỏ', 'xm']];
 
 async function scrCauMauTroLy() {
@@ -784,9 +784,15 @@ async function htkNapCm(el, conNay) {
   htkVeCm(el, d, bc, conNay);
 }
 
+/* Codex #778 (2b.17): báo cáo chỉ để đọc nằm DƯỚI danh sách duyệt, thu về một dòng đếm, bấm mới mở. */
 function htkBaoCaoHtml(bc) {
   if (!bc) return '';
-  var html = '<div class="sec">Sales dùng câu trợ lý thế nào <i>· ' + bc.ngay + ' ngày</i></div><div class="card" style="padding:4px 16px 12px">';
+  var tom = bc.dong.length + ' chủ đề' + (bc.de_xuat.length ? ', ' + bc.de_xuat.length + ' nên mở tự gửi' : '');
+  var html = '<div class="card"><div class="hk-g" data-cmbc role="button" tabindex="0" data-phim="1" aria-expanded="' + (HTK_CM.mo_bc ? 'true' : 'false') + '" style="cursor:pointer">' +
+    '<div class="g"><b>Sales dùng câu trợ lý thế nào</b><span>' + bc.ngay + ' ngày gần nhất: ' + h(tom) + '</span></div>' +
+    htkIc(HTK_CM.mo_bc ? 'chevron-up' : 'chevron-down', 18) + '</div>';
+  if (!HTK_CM.mo_bc) return html + '</div>';
+  html += '<div style="padding:4px 16px 12px">';
   html += bc.dong.length ? bc.dong.map(function (o) {
     return '<div class="hk-bdr"><span>' + h(o.ten) + '</span><b>' + o.ti_le + '% gửi nguyên văn</b></div><div class="hk-nh" style="padding:0 0 6px">' + o.nguyen_van + ' nguyên văn · ' + o.sua + ' Sales sửa · ' + o.bo + ' bỏ</div>';
   }).join('') : '<div class="hk-tb" style="padding:10px 0">Chưa có câu trợ lý nào trong ' + bc.ngay + ' ngày. Bật trợ lý ở Cài đặt rồi số sẽ hiện ở đây.</div>';
@@ -797,14 +803,13 @@ function htkBaoCaoHtml(bc) {
       var on = !!mo[x.ma];
       return '<div class="hk-g" style="padding:8px 0"><div class="g"><b>' + h(x.ten) + (dx[x.ma] ? ' ' + htkTt('xa', 'Nên mở') : '') + '</b><span>' + (on ? 'Đang mở: trợ lý tự gửi câu chủ đề này.' : 'Đang chờ Sales duyệt từng câu.') + '</span></div>' +
         '<button class="hk-ct' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" aria-label="Tự gửi ' + h(x.ten) + '" data-mocd="' + x.ma + '"' + (bc.duoc_duyet ? '' : ' disabled') + '><i></i></button></div>';
-    }).join('') + '</div>';
+    }).join('') + '</div></div>';
   return html;
 }
 
 function htkVeCm(el, d, bc, conNay) {
   var L = HTK_CM;
-  var html = htkBaoCaoHtml(bc);
-  html += '<div class="sec">Câu mẫu</div>';
+  var html = '';
   html += '<div class="hk-hang">' + HTK_CM_TT.map(function (x) {
     return '<button class="chip' + (L.tt === x[0] ? ' on' : '') + '" data-cmtt="' + h(x[0]) + '">' + h(x[0]) + ' <b>' + (d.dem[x[0]] || 0) + '</b></button>';
   }).join('') + '</div>';
@@ -825,10 +830,13 @@ function htkVeCm(el, d, bc, conNay) {
         '<button class="hk-nb" data-cms>Sửa</button>' + (x.trang_thai !== 'Bỏ' ? '<button class="hk-nb d" data-cmd="Bỏ">Bỏ</button>' : '') + '</div>' : '') + '</div>';
   }).join('') : '<div class="hk-tb" style="padding:14px 0">Không có câu mẫu ' + h(L.tt.toLowerCase()) + ' trong khoảng này. Sales bấm vào tin đã gửi, chọn Lưu làm câu mẫu; hoặc bấm Rút câu mẫu từ hội thoại cũ bên dưới.</div>') + '</div>';
   if (!d.duoc_duyet) html += '<div class="hk-nh">Bạn đang xem. Quản lý Sales hoặc Giám đốc duyệt câu mẫu.</div>';
-  else html += '<div class="card" style="padding:12px 16px"><div class="hk-nh" style="padding:0 0 8px">Máy đọc các hội thoại cũ trên hệ thống, lấy tối đa 200 câu Sales trả lời, chia đều theo loại chat (hỏi giá, chốt đơn, khiếu nại, hỏi rồi im...), che số điện thoại và email. Câu rút về ở mục Chờ duyệt.</div>' +
+  html += htkBaoCaoHtml(bc);
+  if (d.duoc_duyet) html += '<div class="card" style="padding:12px 16px"><div class="hk-nh" style="padding:0 0 8px">Máy đọc các hội thoại cũ trên hệ thống, lấy tối đa 200 câu Sales trả lời, chia đều theo loại chat (hỏi giá, chốt đơn, khiếu nại, hỏi rồi im...), che số điện thoại và email. Câu rút về ở mục Chờ duyệt.</div>' +
     '<button class="hk-nb" data-cmrut>' + htkIc('inbox', 16) + 'Rút câu mẫu từ hội thoại cũ</button></div>';
   el.innerHTML = html;
   function lai() { htkNapCm(el, conNay); }
+  var mbc = el.querySelector('[data-cmbc]');
+  if (mbc) mbc.onclick = function () { HTK_CM.mo_bc = HTK_CM.mo_bc ? 0 : 1; htkVeCm(el, d, bc, conNay); };
   el.querySelectorAll('[data-cmtt]').forEach(function (b) { b.onclick = function () { L.tt = b.dataset.cmtt; L.chu_de = ''; lai(); }; });
   el.querySelectorAll('[data-cmcd]').forEach(function (b) { b.onclick = function () { L.chu_de = b.dataset.cmcd; lai(); }; });
   el.querySelectorAll('[data-cmng]').forEach(function (b) { b.onclick = function () { L.so_ngay = +b.dataset.cmng; lai(); }; });

@@ -79,13 +79,19 @@ def con_nhan(ngay, dm=None, bay=None):
 	if chon > 0 and chon not in W.lich_dat_truoc(dm, bay)["ngay"]:
 		return None
 	ra = []
+	dbt = dm.get("dbt") or {}
 	for c in dm.get("cakes") or []:
 		for s in c.get("sizes") or []:
+			chua_ro = False
 			if chon == 0:
 				so = int(dm["hom_nay"].get(s["id"]) or 0)
+			elif s["id"] in dbt or c.get("chi_dot"):
+				# Codex #778: món Đặc biệt tuần, món theo đợt có luật ngày giao, chốt đợt, suất riêng
+				# (dac_biet_tuan.kiem_don, vuot_suat): trợ lý không đoán, ghi chưa rõ để Sales kiểm.
+				so, chua_ro = None, True
 			else:
 				so = W._so_dat_truoc(dm, s["id"], chon, bay) if dm.get("co_truoc") else None
-			ra.append({"ten": c.get("k") or s["id"], "co": ("%scm" % s["cm"]) if s.get("cm") else "", "so": so})
+			ra.append({"ten": c.get("k") or s["id"], "co": ("%scm" % s["cm"]) if s.get("cm") else "", "so": so, "chua_ro": chua_ro})
 	return ra
 
 

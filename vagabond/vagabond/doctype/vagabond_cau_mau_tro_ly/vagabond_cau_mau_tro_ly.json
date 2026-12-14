@@ -5,38 +5,41 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Cau Mau Tro Ly",
- "modified": "2026-12-14 22:00:00.000000",
+ "modified": "2026-12-14 23:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Câu mẫu Sales cho Trợ lý trả lời khách học giọng văn: quản lý Sales hoặc Giám đốc duyệt mới dùng. Chữ đã che số điện thoại, email.",
  "permissions": [
   {
-   "role": "Sales User",
    "read": 1,
    "report": 1,
-   "write": 1,
-   "create": 1
+   "role": "Sales User"
   },
   {
-   "role": "Sales Manager",
    "read": 1,
    "report": 1,
-   "write": 1,
-   "create": 1
+   "role": "VGB - Quản lý cửa hàng"
   },
   {
-   "role": "System Manager",
    "read": 1,
    "report": 1,
    "write": 1,
-   "create": 1
+   "create": 1,
+   "role": "Sales Manager"
   },
   {
-   "role": "VGB - Quản lý cửa hàng",
    "read": 1,
    "report": 1,
    "write": 1,
-   "create": 1
+   "create": 1,
+   "role": "Giám đốc"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "create": 1,
+   "role": "System Manager"
   }
  ],
  "sort_field": "modified",

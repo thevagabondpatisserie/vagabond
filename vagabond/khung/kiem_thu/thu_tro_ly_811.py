@@ -248,6 +248,90 @@ def _ban_tro_ly():
 		la("gửi %r: chữ đã gửi" % chu[:20], d["noi_dung"], chu)
 
 
+@ca("v816 Codex #778: báo cáo Sales chỉ đếm câu có người gửi; máy tự gửi không tính là Sales chấp nhận")
+def _ket_cau():
+	la("tự gửi (không người)", T.ket_cau("Đã gửi", None, None, "Dạ vâng ạ"), None)
+	la("tự gửi chuỗi rỗng", T.ket_cau("Đã gửi", "", None, "Dạ vâng ạ"), None)
+	la("Sales gửi nguyên văn", T.ket_cau("Đã gửi", "sales@x.vn", None, "Dạ vâng ạ"), "nguyen_van")
+	la("Sales sửa", T.ket_cau("Đã gửi", "sales@x.vn", "Dạ vâng", "Dạ vâng ạ, anh lấy mấy giờ ạ?"), "sua")
+	la("chỉ khác hoa thường, khoảng trắng", T.ket_cau("Đã gửi", "sales@x.vn", "Dạ  Vâng ạ", "dạ vâng ạ"), "nguyen_van")
+	la("Sales bỏ", T.ket_cau("Đã bỏ", None, None, "x"), "bo")
+	la("đang chờ thì chưa tính", T.ket_cau("Chờ duyệt", "sales@x.vn", None, "x"), None)
+
+
+@ca("v816 Codex #778: câu mẫu chỉ vai duyệt mới làm thành Đã duyệt hay sửa câu đã duyệt, ở mọi đường ghi (validate)")
+def _quyen_duyet():
+	la("tạo Chờ duyệt", T.can_quyen_duyet(True, None, None, "Chờ duyệt", "Dạ"), False)
+	la("tạo thẳng Đã duyệt", T.can_quyen_duyet(True, None, None, "Đã duyệt", "Dạ"), True)
+	la("chuyển sang Đã duyệt", T.can_quyen_duyet(False, "Chờ duyệt", "Dạ", "Đã duyệt", "Dạ"), True)
+	la("sửa chữ câu đã duyệt", T.can_quyen_duyet(False, "Đã duyệt", "Dạ", "Đã duyệt", "Dạ ạ"), True)
+	la("lưu lại câu đã duyệt không đổi chữ", T.can_quyen_duyet(False, "Đã duyệt", "Dạ ", "Đã duyệt", "Dạ"), False)
+	la("bỏ duyệt (về Chờ duyệt)", T.can_quyen_duyet(False, "Đã duyệt", "Dạ", "Chờ duyệt", "Dạ"), False)
+
+	from vagabond import hop_thu_khach as hop_thu
+	from vagabond import tro_ly_hoc as H
+	from vagabond.khung.kiem_thu.nen import Doi
+
+	class Ban(Doi):
+		def is_new(self):
+			return self._moi
+
+		def get_doc_before_save(self):
+			return self._cu
+
+	def ghi(vai_duyet, moi, cu, tt, cau):
+		d = Ban(_moi=moi, _cu=cu, trang_thai=tt, cau=cau, cau_khach="khách số 0901234567 hỏi")
+		def nem(msg, exc=None, *a, **k):
+			raise (exc or Exception)(msg)
+		with um.patch.object(hop_thu, "_co", lambda vai: vai_duyet), um.patch.object(frappe, "throw", nem), \
+				um.patch.object(frappe, "PermissionError", PermissionError, create=True):
+			try:
+				H.kiem_ban_ghi(d)
+				return "ok", d
+			except Exception as e:
+				return type(e).__name__, d
+	kq, d = ghi(False, True, None, "Đã duyệt", "Gọi 0901234567 ạ")
+	la("Sales tạo thẳng Đã duyệt bị chặn", kq, "PermissionError")
+	kq, d = ghi(False, False, Doi(trang_thai="Đã duyệt", cau="Dạ ạ"), "Đã duyệt", "Dạ ạ, đổi chữ")
+	la("Sales sửa câu đã duyệt bị chặn", kq, "PermissionError")
+	kq, d = ghi(False, True, None, "Chờ duyệt", "Gọi 0901234567 ạ")
+	la("Sales tạo Chờ duyệt được", kq, "ok")
+	dung("chữ được che (%s / %s)" % (d.cau, d.cau_khach), "0901234567" not in d.cau and "0901234567" not in d.cau_khach)
+	kq, d = ghi(True, True, None, "Đã duyệt", "Dạ ạ")
+	la("quản lý tạo Đã duyệt được", kq, "ok")
+
+	goc = os.path.join(GOC, "vagabond", "doctype")
+	for ten in ("vagabond_cau_mau_tro_ly", "vagabond_lan_cham_tro_ly"):
+		js = json.load(open(os.path.join(goc, ten, ten + ".json")))
+		ghi_duoc = sorted(p["role"] for p in js["permissions"] if p.get("write") or p.get("create"))
+		dung("%s: Sales User, Quản lý cửa hàng không ghi (%s)" % (ten, ghi_duoc),
+			"Sales User" not in ghi_duoc and "VGB - Quản lý cửa hàng" not in ghi_duoc)
+	dung("doctype câu mẫu có validate gọi kiem_ban_ghi", "kiem_ban_ghi" in open(os.path.join(goc, "vagabond_cau_mau_tro_ly",
+		"vagabond_cau_mau_tro_ly.py")).read())
+
+
+@ca("v816 Codex #778: món Đặc biệt tuần, món theo đợt ngày sau ghi chưa rõ; không nói còn hay hết, không nói sắp ngưng")
+def _chua_ro():
+	from vagabond import in_san_web as W
+	from vagabond import tro_ly_tu_lieu as TL
+
+	bay = dt.datetime(2026, 12, 14, 10, 0)
+	dm = {"cakes": [{"k": "Bûche", "sizes": [{"id": "B18", "cm": 18}]}, {"k": "Đặc biệt", "sizes": [{"id": "DB1"}]},
+		{"k": "Theo đợt", "chi_dot": 1, "sizes": [{"id": "D1"}]}], "hom_nay": {"B18": 2, "DB1": 1, "D1": 1},
+		"dbt": {"DB1": {}}, "co_truoc": 1, "rf": {}, "mai": {}, "xa": {"B18": 2, "DB1": 3, "D1": 3}}
+	with um.patch.object(W, "lich_dat_truoc", lambda d, b: {"ngay": [0, 1, 2, 3]}):
+		ds = TL.con_nhan("2026-12-17", dm, bay)
+		hom = TL.con_nhan("2026-12-14", dm, bay)
+	la("ngày sau", [(x["ten"], x["so"], x["chua_ro"]) for x in ds],
+		[("Bûche", 2, False), ("Đặc biệt", None, True), ("Theo đợt", None, True)])
+	la("hôm nay đọc số có sẵn", [(x["so"], x["chua_ro"]) for x in hom], [(2, False), (1, False), (1, False)])
+	k = T.khoi_con_nhan("2026-12-17", ds)
+	dung("khối có dòng chưa rõ (%s)" % k.replace("\n", " / "), "Chưa rõ" in k and "Đặc biệt" in k.split("Chưa rõ")[1]
+		and "Đặc biệt: còn nhận" not in k and "Bûche 18cm: còn 2" in k)
+	la("có món chưa rõ thì không sắp hết", T.sap_het([{"so": 1}, {"so": None, "chua_ro": True}]), False)
+	la("bỏ món chưa rõ thì gần hết", T.sap_het([{"so": 1}, {"so": 2}]), True)
+
+
 @ca("v811 màn chạy thật trong node: Cài đặt (Tư liệu mới, sổ tay chia mục), Câu mẫu trợ lý, Bộ đề, tin đã gửi")
 def _hanh_vi():
 	import subprocess

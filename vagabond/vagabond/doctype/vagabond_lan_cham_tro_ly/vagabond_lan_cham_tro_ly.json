@@ -5,31 +5,32 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Lan Cham Tro Ly",
- "modified": "2026-12-14 22:00:00.000000",
+ "modified": "2026-12-14 23:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Một lượt chạy bộ đề Trợ lý trả lời khách: mô hình, điểm theo chủ đề. Không gửi tin cho khách.",
  "permissions": [
   {
-   "role": "Sales Manager",
    "read": 1,
    "report": 1,
-   "write": 1,
-   "create": 1
+   "role": "Sales Manager"
   },
   {
-   "role": "System Manager",
    "read": 1,
    "report": 1,
-   "write": 1,
-   "create": 1
+   "role": "Giám đốc"
   },
   {
-   "role": "VGB - Quản lý cửa hàng",
+   "read": 1,
+   "report": 1,
+   "role": "VGB - Quản lý cửa hàng"
+  },
+  {
    "read": 1,
    "report": 1,
    "write": 1,
-   "create": 1
+   "create": 1,
+   "role": "System Manager"
   }
  ],
  "sort_field": "modified",
