@@ -754,6 +754,31 @@ Mỗi sáng hệ thống đọc số Meta đã tiêu hôm qua của từng tài 
 - Chip Còn điều chỉnh: Meta còn sửa số vài ngày gần nhất, hệ thống đọc lại và ghi thay số cũ.
 - Ngày chia theo múi giờ của tài khoản quảng cáo.
 
+## Bản tin sáng Telegram cho giám đốc
+Từ khoá: bản tin sáng, báo cáo sáng, báo cáo Meta, Telegram, chi tiêu hôm qua, lũy kế tháng, tiến độ Marketing, tải Excel chi phí Meta
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc | Cài đặt lõi và API, mục Bản tin sáng Telegram cho giám đốc | Lưu thay đổi |
+
+08:00 mỗi ngày máy chủ ERP gửi một tin Telegram cho giám đốc, kể cả khi không đổi gì: chi tiêu Meta hôm qua, lũy kế tháng (ngày 1 là tháng trước), doanh thu theo Meta (ước tính), tỷ lệ chi phí, hội thoại, lượt mua, tiến độ việc Marketing trên GitHub.
+
+**Các bước**
+1. Nhắn bot Telegram một câu để mở chat.
+2. Ở mục trên, dán Mã bot Telegram, điền Mã chat Telegram nhận bản tin.
+3. Tích Bật bản tin sáng 08:00, bấm Lưu thay đổi.
+4. Tải Excel: mở /api/method/vagabond.bao_cao_sang_meta.tai_bang?dinh_dang=xlsx (csv thì dinh_dang=csv).
+
+**Vì sao thiếu**
+| Bản tin ghi | Cách gỡ |
+|---|---|
+| Chưa đọc xong số ngày | Màn Quảng cáo Meta, bấm [[Đọc lại từ Meta]] |
+| Chưa đọc được GitHub | Dán Mã GitHub chỉ đọc (mã mới) |
+
+**Lưu ý**
+- Nguồn thiếu ghi Thiếu nguồn, không ghi 0. Doanh thu theo Meta không phải sổ sách.
+- 08:00 lỗi thì thử lại 08:20, 08:40. Gửi lại khi chưa rõ: một lần, có nhãn.
+
 ## Gửi đơn thật về Meta để quảng cáo học đúng
 Từ khoá: đơn thật, chiến dịch học sai, Conversions API, CAPI, Purchase, lượt mua, đơn chat, đơn quầy, Sales đặt hộ
 

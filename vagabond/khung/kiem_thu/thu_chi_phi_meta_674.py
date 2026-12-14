@@ -114,7 +114,10 @@ def _dong_du_lieu():
 @ca("v674 Meta ghi lại: đọc lại cùng số thì không ghi gì; Meta điều chỉnh thì ghi thay; chiến dịch biến mất về 0; hai tiền tệ một chiến dịch thì ném")
 def _ghi_lai():
 	moi = [Q.doc_dong(_dong("2026-11-16", "1", "100")), Q.doc_dong(_dong("2026-11-16", "2", "50"))]
-	cu = {"act_1:2026-11-16:1": (100.0, "VND"), "act_1:2026-11-16:2": (50.0, "VND")}
+	# v805: dòng đã đọc đủ số kết quả (hội thoại, lượt mua, doanh thu theo Meta). Dòng cũ
+	# chỉ có tiền thì lượt sau ghi lại một lần (ca thu_bao_cao_sang_805).
+	kq = {"hoi_thoai": 0, "luot_mua": 0, "doanh_thu_meta": 0, "co_ket_qua": 1}
+	cu = {"act_1:2026-11-16:1": (100.0, "VND", kq), "act_1:2026-11-16:2": (50.0, "VND", kq)}
 	ghi, ve0 = Q.ke_hoach_ghi(cu, moi, "act_1", date(2026, 11, 16), date(2026, 11, 16))
 	la("chạy lại không đổi", (ghi, ve0), ([], []))
 	moi2 = [Q.doc_dong(_dong("2026-11-16", "1", "120"))]

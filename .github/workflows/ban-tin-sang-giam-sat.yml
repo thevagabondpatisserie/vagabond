@@ -1,0 +1,30 @@
+# v805 (#760): kiểm từ NGOÀI máy chủ ERP rằng bản tin sáng 08:00 đã tới anh Việt.
+# Chỉ chạy khi chủ repo đặt biến repo BAN_TIN_SANG_GIAM_SAT=true (mặc định không chạy).
+name: Ban tin sang giam sat
+on:
+  schedule:
+    - cron: '50 1 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ban-tin-sang-giam-sat
+  cancel-in-progress: false
+jobs:
+  kiem:
+    if: vars.BAN_TIN_SANG_GIAM_SAT == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          sparse-checkout: .github/telegram
+      - name: Kiểm điểm nhịp và báo khi bản tin chưa tới
+        working-directory: .github/telegram
+        env:
+          SITE_URL: ${{ vars.BAN_TIN_SANG_SITE }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 giam_sat_ban_tin.py

@@ -873,6 +873,9 @@ CUA_NGO = {
 	# dong_bo_tai_khoan đọc mã bí mật: KHÔNG mở ra ngoài.
 	"quang_cao_meta.py": ["chi_tiet_ngay", "doc_lai_ngay", "tong_quan"],
 	"quang_cao_meta_gio.py": ["ap_dung", "danh_dau", "tong_hop"],
+	# v805 (#760): bản tin sáng. `nhip` là điểm nhịp công khai (allow_guest, chỉ trả
+	# ngày và trạng thái) cho máy giám sát ngoài; còn lại đòi quyền xem.
+	"bao_cao_sang_meta.py": ["nhip", "tai_bang", "xem_truoc"],
 	# v674 khuôn bút toán nháp theo tháng: chỉ gọi từ hai mô đun trên.
 	"but_toan_nhap.py": [],
 	# v507: chot kho diem ban. Cung de ra Material Issue nhu hai man tren,

@@ -402,6 +402,10 @@ def dung():
 	from vagabond import quang_cao_meta_gio
 
 	_dung_nhom(quang_cao_meta_gio.TRUONG_MOI, "quang_cao_meta_gio")
+	# v805 (#760): ô bản tin sáng Telegram, đứng SAU nhóm quang_cao_meta_gio.
+	from vagabond import bao_cao_sang_meta
+
+	_dung_nhom(bao_cao_sang_meta.TRUONG_MOI, "bao_cao_sang_meta")
 	# O ly do tra va anh hang loi tren phieu nhap mua tra lai.
 	from vagabond import tra_ncc
 
