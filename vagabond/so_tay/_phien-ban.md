@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v807
+- Dữ liệu hao hụt: tin thứ Hai và báo cáo đủ danh sách
+- Ghi số cân thật để tính được hao hụt
+
 ## v802
 - Tin VIỆC CẦN LÀM trên Zalo và màn Việc được nhắc
 - Xác nhận hàng chuyển về kho tôi

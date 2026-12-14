@@ -30,7 +30,7 @@ var bcNhap = null;
    ma khong ai biet. */
 var bcDsDiem = null;
 
-/* v806: KỲ CỦA BC18 TRÊN ĐỊA CHỈ. Tin Zalo "Dữ liệu hao hụt" mở /du-lieu-hao-hut?tu=..&den=..
+/* v807: KỲ CỦA BC18 TRÊN ĐỊA CHỈ. Tin Zalo "Dữ liệu hao hụt" mở /du-lieu-hao-hut?tu=..&den=..
    để mở đúng tuần của tin dù bấm muộn sang tuần sau. Đọc NGAY khi tệp được nạp (lúc __boot
    gọi reset() thì địa chỉ đã về /bep). F5 và đăng nhập giữ được kỳ vì vgbApDiaChi ghi lại
    phần hỏi (bchhHoi) và vgbDichHopLe giữ phần hỏi qua màn đăng nhập. */
@@ -480,7 +480,7 @@ async function scrBaoCaoXem() {
 
   bcNhapMayChu = kq.nhap;
   if ((kq.diem_ban || []).length) bcDsDiem = kq.diem_ban;
-  /* v806: BC18 ghi kỳ đang hiện lên địa chỉ (F5, sao chép link vẫn đúng kỳ). Chỉ khi màn
+  /* v807: BC18 ghi kỳ đang hiện lên địa chỉ (F5, sao chép link vẫn đúng kỳ). Chỉ khi màn
      đang đứng ở đường /du-lieu-hao-hut; mở BC18 từ danh sách báo cáo thì không đổi địa chỉ. */
   if (kq.ma === 'BC18') {
     BCHH_DANG = { tu: kq.tu, den: kq.den };
@@ -495,7 +495,7 @@ async function scrBaoCaoXem() {
         : 'Báo cáo này đối chiếu theo ký hiệu hoá đơn của cả công ty, <b>không lọc theo điểm bán, nguồn đơn hay phương thức thanh toán</b>.') +
       '</div></div>';
   }
-  /* v806: ghi chú riêng của báo cáo (BC18: giờ đọc dữ liệu, số nào là số hiện tại). */
+  /* v807: ghi chú riêng của báo cáo (BC18: giờ đọc dữ liệu, số nào là số hiện tại). */
   if (kq.ghi_chu) {
     html += '<div class="card" style="padding:11px 13px;border:1.5px solid #fcd34d;background:#fffbeb">' +
       '<div style="font-size:13px;color:#92400e;line-height:1.65">' + h(kq.ghi_chu) + '</div></div>';

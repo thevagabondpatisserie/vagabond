@@ -922,8 +922,8 @@ DANH_SACH = [
 	{"ma": "BC15", "ten": "Tiền về theo ngày", "ic": "🧺", "mo": "Mỗi ngày thu bao nhiêu theo từng phương thức, dùng đối két", "ham": _bc_tien_ve_ngay, "nhom": "Kiểm soát", "ss": "vi_tri"},
 	{"ma": "BC16", "ten": "Bảng kê thanh toán và mã tham chiếu", "ic": "🔗", "mo": "Khớp từng giao dịch với sao kê, chỉ ra mã trùng và mã thiếu", "ham": _bc_ke_thanh_toan, "nhom": "Kế toán", "ss": None},
 	{"ma": "BC17", "ten": "Đối chiếu hoá đơn điện tử với m-invoice", "ic": "🔎", "mo": "Mỗi ngày m-invoice bao nhiêu tờ, ERP ghi nhận bao nhiêu, tờ thay thế và tờ tạo tay", "ham": _bc_hddt_minvoice, "nhom": "Kế toán", "ss": None, "khong_loc": 1},
-	{"ma": "BC18", "ten": "Dữ liệu hao hụt", "ic": "⚖️", "mo": "Bánh bán chưa có lệnh, lệnh không cân, kho bếp chưa kiểm kê, giá lệch kho", "ham": _bc_du_lieu_hao_hut, "nhom": "Kiểm soát", "ss": None, "khong_loc": 1,
-		# v806: BC18 đọc ngày ghi sổ và dữ liệu kho, công thức hiện tại; không phải "ngày lập hoá đơn" của BC17.
+	{"ma": "BC18", "ten": "Dữ liệu hao hụt", "ic": "⚖️", "mo": "Việc cần kiểm trước khi tính hao hụt: phiếu hoàn tất lệnh, tiêu hao món không giữ tồn, dấu hiệu số cân, kiểm kê kho bếp, giá vốn", "ham": _bc_du_lieu_hao_hut, "nhom": "Kiểm soát", "ss": None, "khong_loc": 1,
+		# v807: BC18 đọc ngày ghi sổ và dữ liệu kho, công thức hiện tại; không phải "ngày lập hoá đơn" của BC17.
 		"pham_vi": "Bán và lệnh theo ngày ghi sổ trong kỳ; tồn, giá vốn, công thức là số lúc đọc.",
 		"loc_mo": "Báo cáo này tính cho cả công ty, không lọc theo điểm bán, nguồn đơn hay phương thức thanh toán."},
 ]
@@ -1152,7 +1152,7 @@ def chay(ma, ky="ngay", moc=None, tu=None, den=None, diem=None, nguon=None, pt=N
 		"phu": phu,
 		"nhan_dinh": nhan_dinh,
 		"khong_loc": khong_loc,
-		# v806: chữ phạm vi của báo cáo không lọc (BC17 theo ngày lập, BC18 theo ngày ghi sổ) và
+		# v807: chữ phạm vi của báo cáo không lọc (BC17 theo ngày lập, BC18 theo ngày ghi sổ) và
 		# ghi chú riêng của báo cáo (BC18: giờ đọc dữ liệu). Rỗng thì màn dùng chữ cũ của BC17.
 		"pham_vi": b.get("pham_vi") or "",
 		"loc_mo": b.get("loc_mo") or "",
@@ -1186,7 +1186,7 @@ def xuat_excel(ma, ky="ngay", moc=None, tu=None, den=None, diem=None, nguon=None
 		[kq["nhan_ky"]],
 	]
 	if kq.get("khong_loc"):
-		# BC17 đếm theo ngày lập, không có đầu trang doanh thu theo ngày sổ. BC18 có chữ riêng (v806).
+		# BC17 đếm theo ngày lập, không có đầu trang doanh thu theo ngày sổ. BC18 có chữ riêng (v807).
 		bang.append([kq.get("pham_vi") or "Đếm theo ngày lập hoá đơn, chỉ đơn đã ghi sổ"])
 	else:
 		bang += [

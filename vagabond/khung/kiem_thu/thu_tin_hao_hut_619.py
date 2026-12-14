@@ -48,12 +48,16 @@ def _du_lieu_tuan():
 	# 22 món chưa lệnh còn lại: 12 món bếp Baker, 10 món chưa rõ bếp (không vào tin bếp nào).
 	ban += [{"ma": "KL%02d" % i, "ten": "Món khác %02d" % i, "sl": 12, "bep": "Baker" if i < 12 else ""} for i in range(22)]
 	ban += [{"ma": "CL%02d" % i, "ten": "Món có lệnh %02d" % i, "sl": 56 if i < 21 else 57, "bep": "Baker"} for i in range(26)]
+	for x in ban:
+		x["dvt"] = "Cái"  # v807: đơn vị kho của dòng bán (stock_uom)
 	da_lam = {"CL%02d" % i for i in range(26)}
 	phieu = ([{"kho": "Baker - Thành phẩm - TV", "lam": 20, "thuc_te": 20, "ke_hoach": 20}] * 54
 		+ [{"kho": "Kho D1 - TV", "lam": 6, "thuc_te": 6, "ke_hoach": 6}] * 7
 		+ [{"kho": "Pastry - Nguyên liệu - TV", "lam": 1000, "thuc_te": 1000, "ke_hoach": 1000}] * 5
 		+ [{"kho": "Pastry - Thành phẩm - TV", "lam": 12, "thuc_te": 12, "ke_hoach": 12}]
 		+ [{"kho": "Kho Lab - TV", "lam": 2, "thuc_te": 2, "ke_hoach": 2}] * 2)
+	# v807: chỉ mẻ đơn vị cân đong mới thành dấu hiệu số cân; fixture ghi đơn vị kho Gram.
+	phieu = [dict(x, dvt="Gram") for x in phieu]
 	kho_bep = ["Baker - Nguyên liệu - TV", "Baker - Thành phẩm - TV", "Kho Lab - TV",
 		"Pastry - Nguyên liệu - TV", "Pastry - Thành phẩm - TV"]
 	lan_cuoi = {"Baker - Nguyên liệu - TV": {"ngay": date(2026, 10, 20), "dong": 1},
@@ -86,15 +90,15 @@ def _du_lieu_tuan():
 		"bins": bins, "btp": btp, "so_ct": 424, "co_hh": 0}
 
 
-# v806: mẫu sửa theo việc anh Việt giao 14/12/2026 (Khải vướng tin tuần 07/12 - 13/12): mỗi dòng mở
+# v807: mẫu sửa theo việc anh Việt giao 14/12/2026 (Khải vướng tin tuần 07/12 - 13/12): mỗi dòng mở
 # đầu bằng người xử lý, "không cân" thành dấu hiệu theo đơn vị, % hao hụt chỉ nêu số > 0, có câu
 # hết cảnh báo chưa phải đủ dữ liệu, link mang đúng kỳ của tin.
 TIN_MONG = "\n".join([
 	"📊 BẢN TIN: Dữ liệu hao hụt tuần 21/10 - 27/10",
 	"Còn 5 nhóm cần kiểm:",
-	"- [Bếp] Bánh giữ tồn bán ra, không thấy phiếu hoàn tất lệnh trong 14 ngày: 28/54 món, 493/1.954 cái. "
-	"Nhiều nhất: Bánh Griotte 57, Bánh MICHEALMAS 50, Hũ Earl Grey Flan Kasutera Verrine 38, Hũ Flan Kasutera Verrine 31, "
-	"BÁNH MEAD 30 và 23 món khác.",
+	"- [Bếp] Bánh giữ tồn bán ra, không thấy phiếu hoàn tất lệnh trong 14 ngày: 28/54 món (493 cái; cả tuần 1.954 cái). "
+	"Nhiều nhất: Bánh Griotte 57 cái, Bánh MICHEALMAS 50 cái, Hũ Earl Grey Flan Kasutera Verrine 38 cái, Hũ Flan Kasutera Verrine 31 cái, "
+	"BÁNH MEAD 30 cái và 23 món khác.",
 	"- [Bếp] Dấu hiệu cần kiểm số cân: 69/69 mẻ đơn vị cân đong có số nhập kho trùng đúng số của lệnh (Baker 54, D1 7, Pastry 6, Lab 2).",
 	"- [Bếp] Kho bếp lâu chưa kiểm kê: Pastry thành phẩm chưa kiểm lần nào; Baker thành phẩm từ 30/09; "
 	"Lab từ 01/10 (chỉ 1 dòng); Pastry nguyên liệu từ 13/10; Baker nguyên liệu 20/10 (chỉ 1 dòng).",
@@ -158,7 +162,7 @@ def _du():
 		lan_cuoi={k: {"ngay": date(2026, 10, 25), "dong": 30} for k in d["kho_bep"]},
 		bins=[], btp=[], co_hh=424)
 	ghi = _chay_gui(d, NHOM_KT)
-	la("tin gọn, không nói đủ dữ liệu (v806)", ghi[0]["noi_dung"], "📊 BẢN TIN: Dữ liệu hao hụt tuần 21/10 - 27/10\n"
+	la("tin gọn, không nói đủ dữ liệu (v807)", ghi[0]["noi_dung"], "📊 BẢN TIN: Dữ liệu hao hụt tuần 21/10 - 27/10\n"
 		"Các phép kiểm tuần này không thấy chỗ cần sửa. " + th.CHU_DONG_VIEC + "\nMở: " + APP
 		+ "/du-lieu-hao-hut?tu=2026-10-21&den=2026-10-27")
 
@@ -181,16 +185,16 @@ def _nhom_va_loi():
 
 @ca("v619 hao hụt: bánh bán chưa có lệnh, gom trùng mã, bỏ món bán 0, có lệnh trong 14 ngày thì thôi")
 def _ban():
-	r = th.mon_ban_chua_lenh([{"ma": "A", "ten": "Bánh A", "sl": 3}, {"ma": "A", "ten": "Bánh A", "sl": 2},
-		{"ma": "B", "ten": "Bánh B", "sl": 9}, {"ma": "C", "ten": "Bánh C", "sl": 0}, {"ma": "D", "ten": "Bánh D", "sl": 4}], {"D"})
-	la("hai món chưa lệnh, nhiều nhất trước", r["ds"], [("Bánh B", 9.0), ("Bánh A", 5.0)])
-	la("tổng", [r["mon"], r["cai"], r["tong_mon"], r["tong_cai"]], [2, 14.0, 3, 18.0])
+	r = th.mon_ban_chua_lenh([{"ma": "A", "ten": "Bánh A", "sl": 3, "dvt": "Cái"}, {"ma": "A", "ten": "Bánh A", "sl": 2, "dvt": "Cái"},
+		{"ma": "B", "ten": "Bánh B", "sl": 9, "dvt": "Cái"}, {"ma": "C", "ten": "Bánh C", "sl": 0}, {"ma": "D", "ten": "Bánh D", "sl": 4, "dvt": "Cái"}], {"D"})
+	la("hai món chưa lệnh, nhiều nhất trước", r["ds"], [("Bánh B", 9.0, "cái"), ("Bánh A", 5.0, "cái")])
+	la("tổng theo đơn vị", [r["mon"], r["theo_dvt"], r["tong_mon"], r["tong_theo_dvt"]], [2, {"cái": 14.0}, 3, {"cái": 18.0}])
 	la("không bán gì", th.mon_ban_chua_lenh([], set())["mon"], 0)
 
 
 @ca("v619 hao hụt: lệnh không cân chỉ báo khi từ 5 lệnh và từ 90% ghi bằng số làm")
 def _khong_can():
-	p = lambda kho, lam, tt, kh=None: {"kho": kho, "lam": lam, "thuc_te": tt, "ke_hoach": lam if kh is None else kh}  # noqa: E731
+	p = lambda kho, lam, tt, kh=None: {"kho": kho, "lam": lam, "thuc_te": tt, "ke_hoach": lam if kh is None else kh, "dvt": "Gram"}  # noqa: E731
 	la("4 lệnh: chưa đủ dấu hiệu", th.lenh_khong_can([p("Kho D1 - TV", 5, 5)] * 4), None)
 	la("5/5 bằng: báo", th.lenh_khong_can([p("Kho D1 - TV", 5, 5)] * 5), {"bang": 5, "tong": 5, "theo_bep": [("D1", 5)]})
 	la("9/10 bằng: báo (đúng 90%)", th.lenh_khong_can([p("Baker - Thành phẩm - TV", 5, 5)] * 9 + [p("Kho D1 - TV", 5, 4)])["bang"], 9)
@@ -280,7 +284,9 @@ def _doc_that(phieu=PKK_CA, sr=SR_CA, co_pkk=True, sx=()):
 		if "s.fg_completed_qty lam" in q:
 			# sx: [(fg_completed_qty, số nhập kho, số của lệnh)]; số lệnh chỉ có khi câu thật nối Work Order.
 			co_kh = "left join `tabWork Order` wo on wo.name = s.work_order" in q and "wo.qty ke_hoach" in q
-			return [_Dong(kho="Pastry - Thành phẩm - TV", lam=a, thuc_te=b, **({"ke_hoach": c} if co_kh else {}))
+			co_dvt = "d.stock_uom dvt" in q  # v807: câu thật mang đơn vị kho của thành phẩm
+			return [_Dong(kho="Pastry - Thành phẩm - TV", lam=a, thuc_te=b, **({"ke_hoach": c} if co_kh else {}),
+				**({"dvt": "Gram"} if co_dvt else {}))
 				for a, b, c in sx]
 		if "count(*), sum(case" in q:
 			return [(0, 0)]
@@ -373,8 +379,8 @@ NHOM_SX = [{"ten_nhom": "VGB • VH • Sản xuất & Tồn kho", "chat_id": "s
 
 TIN_PASTRY = "\n".join([
 	"✅ VIỆC CẦN LÀM: Bếp Pastry kiểm lệnh sản xuất và số cân tuần 21/10 - 27/10",
-	"- Bánh giữ tồn bán ra tuần qua, không thấy phiếu hoàn tất lệnh trong 14 ngày: 6 món, 229 cái. Nhiều nhất: Bánh Griotte 57, "
-	"Bánh MICHEALMAS 50, Hũ Earl Grey Flan Kasutera Verrine 38 và 3 món khác. Làm xong mẻ nào thì hoàn tất lệnh mẻ đó.",
+	"- Bánh giữ tồn bán ra tuần qua, không thấy phiếu hoàn tất lệnh trong 14 ngày: 6 món (229 cái). Nhiều nhất: Bánh Griotte 57 cái, "
+	"Bánh MICHEALMAS 50 cái, Hũ Earl Grey Flan Kasutera Verrine 38 cái và 3 món khác. Làm xong mẻ nào thì hoàn tất lệnh mẻ đó.",
 	"- Kiểm lại số cân: tuần qua 6/6 mẻ đơn vị cân đong có số nhập kho trùng đúng số của lệnh. Cân được bao nhiêu thì ghi "
 	"bấy nhiêu ở ô \"Thực tế cân được\".",
 	"- Kiểm kê nguyên liệu đắt (bơ, kem, sô cô la, phô mai, hạt, trái cây) mỗi tuần: Pastry thành phẩm chưa kiểm lần nào; "
@@ -391,7 +397,7 @@ def _chuoi_bep():
 	la("ba bếp có việc: Baker, Pastry, Lab", [g["noi_dung"].split(":")[1].strip().split(" kiểm lệnh")[0] for g in ghi],
 		["Bếp Baker", "Bếp Pastry", "Sonneto Lab"])
 	la("tin Pastry đúng mẫu đã duyệt", ghi[1]["noi_dung"], TIN_PASTRY)
-	dung("Baker: 12 món của Baker, 54/54 lệnh, hai kho", "12 món, 144 cái" in ghi[0]["noi_dung"]
+	dung("Baker: 12 món của Baker, 54/54 lệnh, hai kho", "12 món (144 cái)" in ghi[0]["noi_dung"]
 		and "54/54 mẻ" in ghi[0]["noi_dung"] and "Baker thành phẩm từ 30/09; Baker nguyên liệu 20/10 (chỉ 1 dòng)" in ghi[0]["noi_dung"])
 	dung("Baker không lẫn món Pastry, món chưa rõ bếp", "Griotte" not in ghi[0]["noi_dung"] and "Món khác 12" not in ghi[0]["noi_dung"])
 	la("Lab chỉ có dòng kiểm kê (2 lệnh chưa đủ dấu hiệu)", ghi[2]["noi_dung"].count("\n- "), 1)
@@ -426,7 +432,7 @@ def _bc18():
 			"6/6 mẻ trùng số của lệnh Bếp Pastry"])
 	la("đủ 6 giá lệch, 7 bán thành phẩm, 5 kho", [muc.count("Giá vốn hiện tại lệch giữa các kho"), muc.count("Bán thành phẩm chưa có công thức"),
 		muc.count("Kho bếp lâu chưa kiểm kê")], [6, 7, 5])
-	la("dòng công thức (v806: chỉ nói số > 0, không gọi 0% là chưa khai)", dong[-1]["chi_tiet"], "0/424 công thức")
+	la("dòng công thức (v807: chỉ nói số > 0, không gọi 0% là chưa khai)", dong[-1]["chi_tiet"], "0/424 công thức")
 	with um.patch.object(th, "_doc_du_lieu", lambda tu, den: d):
 		kq = th.bao_cao(date(2026, 10, 21), date(2026, 10, 27), bc._cot)
 	la("cột", [c["k"] for c in kq["cot"]], ["muc", "chi_tiet", "so", "dv", "noi", "ghi_chu"])

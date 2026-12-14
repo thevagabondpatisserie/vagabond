@@ -1,4 +1,4 @@
-/* Ca kiểm HÀNH VI v806: màn BC18 "Dữ liệu hao hụt" mở từ link tin Zalo thứ Hai.
+/* Ca kiểm HÀNH VI v807: màn BC18 "Dữ liệu hao hụt" mở từ link tin Zalo thứ Hai.
  *
  * Nạp THẬT 14-bao-cao.js vào node với khung màn giả, địa chỉ giả như khi bấm link trong tin,
  * máy chủ giả trả dữ liệu giả. Hàm vgbApDiaChi và nhánh BCHH của vgbGo lấy NGUYÊN VĂN từ
@@ -7,7 +7,7 @@
  * cũ; F5 (địa chỉ ghi lại kỳ đang hiện); chữ phạm vi riêng của BC18, ghi chú giờ đọc; không có
  * dòng TỔNG giả khi cột Số khác đơn vị; BC17 giữ chữ cũ.
  *
- * Chạy:  node vagabond/khung/kiem_thu/hanh_vi/bc18_ky_806.js
+ * Chạy:  node vagabond/khung/kiem_thu/hanh_vi/bc18_ky_807.js
  */
 'use strict';
 

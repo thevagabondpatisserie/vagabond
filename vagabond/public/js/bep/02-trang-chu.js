@@ -2406,7 +2406,7 @@ function vgbApDiaChi(slug) {
   var dia = slug ? '/' + slug : vgbGocApp();
   /* v802 (Codex #755): màn Việc được nhắc giữ tập việc trên địa chỉ để tải lại, sao chép link vẫn đúng tập. */
   var hoi = slug === 'viec-duoc-nhac' && typeof vdnHoi === 'function' ? vdnHoi() : '';
-  /* v806: màn Dữ liệu hao hụt (BC18) giữ kỳ tu, den trên địa chỉ: F5, đăng nhập, quay lại vẫn đúng kỳ. */
+  /* v807: màn Dữ liệu hao hụt (BC18) giữ kỳ tu, den trên địa chỉ: F5, đăng nhập, quay lại vẫn đúng kỳ. */
   if (slug === 'du-lieu-hao-hut' && typeof bchhHoi === 'function') hoi = bchhHoi();
   try {
     if (hoi ? location.pathname + location.search !== dia + hoi : location.pathname !== dia) history.replaceState(history.state, '', dia + hoi);
@@ -2500,7 +2500,7 @@ function vgbGo(k) {
   /* v619: chuông thông báo (59-chuong.js) và đủ danh sách của tin Dữ liệu hao hụt
      (báo cáo BC18, mở sẵn tuần trước vì tin gửi sáng thứ Hai cho tuần đó). */
   if (k === 'CHUONG') return go(scrChuong);
-  /* v806: link trong tin mang ?tu=&den= thì mở đúng kỳ đó (bchhMo, 14-bao-cao.js). */
+  /* v807: link trong tin mang ?tu=&den= thì mở đúng kỳ đó (bchhMo, 14-bao-cao.js). */
   if (k === 'BCHH') { bchhMo(); return go(scrBaoCaoXem); }
   if (k === 'SOTAY') return go(scrSoTay);
   if (k === 'KBD') { location.href = '/kiem-banh'; return; }
