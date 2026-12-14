@@ -324,7 +324,7 @@ def _lech_ngay(a, b):
 
 def khoa_ung_vien(u):
 	"""Khoá một đối một của ứng viên đối soát. THUẦN. Ứng viên thường là cả tờ
-	hoá đơn (khoá = tên hoá đơn); lần cà thẻ thu nợ tại quầy (v806, #761) là
+	hoá đơn (khoá = tên hoá đơn); lần cà thẻ thu nợ tại quầy (v808, #761) là
 	MỘT GIAO DỊCH trên tờ đó (khoá = phiếu thu), nên một tờ cà hai lần nối được
 	hai dòng báo cáo thẻ mà vẫn trỏ về đúng hoá đơn."""
 	return (u or {}).get("pe") or (u or {}).get("name") or ""

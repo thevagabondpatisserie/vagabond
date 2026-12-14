@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v806 (#761): cà thẻ tại quầy (POS) cho bill còn nợ.
+"""v808 (#761): cà thẻ tại quầy (POS) cho bill còn nợ.
 
 Ca chốt ở tầng khung (không Frappe thật; bench ở khung/kiem_that/thu_thu_no_quay_806.py):
 
@@ -68,12 +68,12 @@ def _like(mau, s):
 	return bool(re.match(r, s))
 
 
-@ca("v806 máy thẻ tại quầy: chỉ hình thức Thẻ - ... đang bật ở quầy; OnePay, chuyển khoản, tiền mặt, công nợ không lọt vào")
+@ca("v808 máy thẻ tại quầy: chỉ hình thức Thẻ - ... đang bật ở quầy; OnePay, chuyển khoản, tiền mặt, công nợ không lọt vào")
 def _pt():
 	la("đúng hai máy thẻ đang bật", q.pt_the_quay(PT), THE)
 
 
-@ca("v806 khoá chống trùng: đúng khoá lõi thu_tien tự tính, đọc ngược được, mẫu LIKE của ca quầy và dò mã trùng bắt đúng nó")
+@ca("v808 khoá chống trùng: đúng khoá lõi thu_tien tự tính, đọc ngược được, mẫu LIKE của ca quầy và dò mã trùng bắt đúng nó")
 def _khoa():
 	k = q.khoa("HD-GIA-0001", "qg1", SH, "f6 2221")
 	la("trùng từng ký tự với khoá lõi", k, thu_tien.khoa_chong_trung("HD-GIA-0001", "POS:QG1:F62221|" + SH))
@@ -85,7 +85,7 @@ def _khoa():
 	la("phiếu thu thường không phải POS", q.doc_khoa(thu_tien.khoa_chong_trung("HD-GIA-0001", "ghi_so|" + SH)), None)
 
 
-@ca("v806 cửa thu chặn đủ mười bốn trường hợp sai và cho thu đủ hoặc thu một phần đúng luật")
+@ca("v808 cửa thu chặn đủ mười bốn trường hợp sai và cho thu đủ hoặc thu một phần đúng luật")
 def _loi_thu():
 	la("hợp lệ, thu đủ", _loi(), "")
 	la("hợp lệ, thu một phần", _loi(so=100000), "")
@@ -108,7 +108,7 @@ def _loi_thu():
 	la("không có máy thẻ nào bật", "Chưa có hình thức cà thẻ" in q.loi_thu(HD, TOM, SH, [], 300000, 300000, "F62221", "", "", True), True)
 
 
-@ca("v806 màn xem trước và cửa giữ lượt chặn cùng một phép ở mức tờ: phiếu đòi nợ, tất toán, khác pháp nhân bị chặn TRƯỚC khi bảo cà")
+@ca("v808 màn xem trước và cửa giữ lượt chặn cùng một phép ở mức tờ: phiếu đòi nợ, tất toán, khác pháp nhân bị chặn TRƯỚC khi bảo cà")
 def _loi_truoc():
 	la("tờ hợp lệ", q.loi_hd(HD, TOM, "CT-GIA", ""), "")
 	dung("phiếu đòi nợ chặn ở mức tờ", "phiếu đòi nợ DNTT-GIA" in q.loi_hd(HD, TOM, "CT-GIA", "DNTT-GIA"))
@@ -119,7 +119,7 @@ def _loi_truoc():
 	dung("giữ lượt chặn quá số nợ", "lớn hơn số còn nợ" in q.loi_bat_dau(HD, TOM, SH, THE, 300001, 300000, "CT-GIA", ""))
 
 
-@ca("v806 ô lượt đang xử lý: đọc ghi đúng, ô hỏng hay rỗng là không có lượt; lượt màn gửi phải đúng lượt đang giữ")
+@ca("v808 ô lượt đang xử lý: đọc ghi đúng, ô hỏng hay rỗng là không có lượt; lượt màn gửi phải đúng lượt đang giữ")
 def _o_cho():
 	o = q.lap_cho("P1", "qg1", SH, 300000, 300000, "u@gia.invalid", "2026-12-14 10:00:00.123")
 	la("đọc lại", q.doc_cho(o), {"phien": "P1", "quay": "QG1", "pt": SH, "so": 300000.0, "con": 300000.0,
@@ -132,7 +132,7 @@ def _o_cho():
 	la("đúng lượt", q.loi_dung_cho(q.doc_cho(o), "P1"), "")
 
 
-@ca("v806 ca quầy cộng theo hình thức thẻ; đối soát thẻ mỗi LẦN CÀ một ứng viên (khoá phiếu thu), hai lần cà cùng tờ nối hai dòng báo cáo, chân thẻ lúc bán vẫn nối riêng")
+@ca("v808 ca quầy cộng theo hình thức thẻ; đối soát thẻ mỗi LẦN CÀ một ứng viên (khoá phiếu thu), hai lần cà cùng tờ nối hai dòng báo cáo, chân thẻ lúc bán vẫn nối riêng")
 def _gom():
 	from vagabond import doi_soat_khop as khop
 
@@ -216,7 +216,7 @@ def _ten(tt):
 	return [x if isinstance(x, str) else x[0] for x in tt]
 
 
-@ca("v806 giữ lượt: kiểm quyền, khoá hàng hoá đơn TRƯỚC khi đọc lượt và số còn nợ, ghi lượt rồi commit ngay; tờ đã có lượt thì không giữ thêm, trả lượt đó")
+@ca("v808 giữ lượt: kiểm quyền, khoá hàng hoá đơn TRƯỚC khi đọc lượt và số còn nợ, ghi lượt rồi commit ngay; tờ đã có lượt thì không giữ thêm, trả lượt đó")
 def _bat_dau():
 	m = _May()
 	r = _chay(m, q.bat_dau, "HD-GIA-0001", "qg1", SH, 300000, 300000)
@@ -234,7 +234,7 @@ def _bat_dau():
 	dung("tờ vừa được thu chỗ khác: không giữ lượt", "đã cũ" in r4.get("loi", "") and m4.o is None)
 
 
-@ca("v806 xem trước: tờ trong phiếu đòi nợ hay đang có lượt thì không được thu, nói lý do, trả lượt cho màn")
+@ca("v808 xem trước: tờ trong phiếu đòi nợ hay đang có lượt thì không được thu, nói lý do, trả lượt cho màn")
 def _xem_truoc():
 	m = _May(phieu_doi="DNTT-GIA")
 	x = _chay(m, q.xem_truoc, "HD-GIA-0001", "QG1")
@@ -246,7 +246,7 @@ def _xem_truoc():
 	la("tờ thường thu được", (x3["duoc_thu"], x3["chan"], x3["cho"]), (1, "", None))
 
 
-@ca("v806 ghi: chỉ ghi đúng lượt đang giữ, quầy, máy, số lấy từ lượt; xong thì bỏ lượt; không có lượt hay lượt cũ thì chặn, không gọi lõi")
+@ca("v808 ghi: chỉ ghi đúng lượt đang giữ, quầy, máy, số lấy từ lượt; xong thì bỏ lượt; không có lượt hay lượt cũ thì chặn, không gọi lõi")
 def _thu():
 	o = q.lap_cho("P1", "QG1", SH, 250000, 300000, "u", "2026-12-14 10:00:00")
 	m = _May(cho=o)
@@ -266,7 +266,7 @@ def _thu():
 	dung("máy chưa báo thành công: chặn, lượt vẫn giữ", "THÀNH CÔNG" in r4.get("loi", "") and m4.o == o)
 
 
-@ca("v806 bấm lại sau khi mất phản hồi: cùng mã thì trả lại phiếu đã có, không gọi lõi lần hai, bỏ lượt nếu còn")
+@ca("v808 bấm lại sau khi mất phản hồi: cùng mã thì trả lại phiếu đã có, không gọi lõi lần hai, bỏ lượt nếu còn")
 def _thu_goi_lai():
 	import frappe
 
@@ -278,7 +278,7 @@ def _thu_goi_lai():
 	la("bỏ lượt", m.o, None)
 
 
-@ca("v806 lõi bỏ qua mà không đọc lại được phiếu: báo Kiểm tra lại, không bảo cà lại, lượt vẫn giữ")
+@ca("v808 lõi bỏ qua mà không đọc lại được phiếu: báo Kiểm tra lại, không bảo cà lại, lượt vẫn giữ")
 def _thu_loi_rong():
 	o = q.lap_cho("P1", "QG1", SH, 300000, 300000, "u", "2026-12-14 10:00:00")
 	m = _May(cho=o, ghi=())
@@ -287,7 +287,7 @@ def _thu_loi_rong():
 	la("lượt vẫn giữ", m.o, o)
 
 
-@ca("v806 bỏ lượt: cần lý do đúng và đúng lượt; bỏ xong thì tờ được bắt đầu lại")
+@ca("v808 bỏ lượt: cần lý do đúng và đúng lượt; bỏ xong thì tờ được bắt đầu lại")
 def _bo_cho():
 	o = q.lap_cho("P1", "QG1", SH, 300000, 300000, "u", "2026-12-14 10:00:00")
 	m = _May(cho=o)
@@ -309,7 +309,7 @@ def _kq():
 	return _KQ
 
 
-@ca("v806 màn bill thật, hai máy cùng tờ bấm Bắt đầu cà cùng lúc: chỉ MỘT màn được bảo cà, màn kia thấy lượt đang xử lý, không có nút cà mới")
+@ca("v808 màn bill thật, hai máy cùng tờ bấm Bắt đầu cà cùng lúc: chỉ MỘT màn được bảo cà, màn kia thấy lượt đang xử lý, không có nút cà mới")
 def _man_hai_may():
 	k = _kq()["hai_man"]
 	la("trước khi máy chủ giữ lượt không màn nào được bảo cà", k["truoc_khi_giu_khong_bao"], True)
@@ -318,7 +318,7 @@ def _man_hai_may():
 	la("màn sau", (k["man_sau_bao_dang_co_luot"], k["man_sau_khong_nut_ca_moi"]), (True, True))
 
 
-@ca("v806 màn bill thật: khối Tiền của tờ này, máy chưa khai không chọn được, bảo cà SAU khi giữ lượt, chưa tích máy thành công thì không ghi, ghi đúng lượt")
+@ca("v808 màn bill thật: khối Tiền của tờ này, máy chưa khai không chọn được, bảo cà SAU khi giữ lượt, chưa tích máy thành công thì không ghi, ghi đúng lượt")
 def _man_thanh_cong():
 	k = _kq()["thanh_cong"]
 	la("khối và nút", (k["khoi"], k["co_nut"]), (True, True))
@@ -331,7 +331,7 @@ def _man_thanh_cong():
 	la("hết lượt, xoá mã chờ, vẽ lại bill hết nợ", (k["het_luot"], k["xoa_ma_cho"], k["ve_lai_het_no"]), (True, True, True))
 
 
-@ca("v806 mất phản hồi khi ghi: giữ mã theo TỪNG tờ, báo KHÔNG cà lại; mở lại chỉ có Kiểm tra lại; đã ghi thì không gửi lại; chưa ghi thì gửi lại cùng mã, cùng lượt")
+@ca("v808 mất phản hồi khi ghi: giữ mã theo TỪNG tờ, báo KHÔNG cà lại; mở lại chỉ có Kiểm tra lại; đã ghi thì không gửi lại; chưa ghi thì gửi lại cùng mã, cùng lượt")
 def _man_mat_phan_hoi():
 	k = _kq()["mat_phan_hoi_da_ghi"]
 	la("giữ mã và báo", (k["giu_ma_theo_to"], k["bao_khong_ca_lai"]), (True, True))
@@ -342,29 +342,29 @@ def _man_mat_phan_hoi():
 		"mot_lan_thu": 1, "xoa_ma": True})
 
 
-@ca("v806 đổi máy hoặc tải lại trang khi đang cà: thấy đúng lượt, không có nút cà mới, ghi tiếp đúng lượt, không xin lượt mới")
+@ca("v808 đổi máy hoặc tải lại trang khi đang cà: thấy đúng lượt, không có nút cà mới, ghi tiếp đúng lượt, không xin lượt mới")
 def _man_doi_may():
 	la("đổi máy", _kq()["doi_may"], {"thay_luot": True, "khong_nut_ca_moi": True, "co_ghi_tiep": True, "co_bo": True,
 		"mo_thang_buoc2": True, "ghi_dung_luot": True, "bat_dau_mot_lan": 1, "het_luot": True})
 
 
-@ca("v806 máy báo không thành công: chọn lý do rồi mới bỏ lượt, không ghi tiền, bill mở lại nút cà")
+@ca("v808 máy báo không thành công: chọn lý do rồi mới bỏ lượt, không ghi tiền, bill mở lại nút cà")
 def _man_bo_luot():
 	la("bỏ lượt", _kq()["bo_luot"], {"chua_chon_khong_nut": True, "goi_bo": True, "khong_ghi": True, "mo_lai_nut": True})
 
 
-@ca("v806 máy chủ từ chối khi ghi (mã đã ghi cho hoá đơn khác): nói lý do, không bảo cà lại, lượt vẫn giữ để sửa mã")
+@ca("v808 máy chủ từ chối khi ghi (mã đã ghi cho hoá đơn khác): nói lý do, không bảo cà lại, lượt vẫn giữ để sửa mã")
 def _man_tu_choi():
 	la("từ chối", _kq()["tu_choi"], {"noi_ly_do": True, "khong_ca_lai": True, "con_luot": True, "khong_giu_ma": True, "van_o_buoc2": True})
 
 
-@ca("v806 quá số nợ chặn ngay trên màn, không xin lượt; tờ bị chặn (phiếu đòi nợ) không có nút, nói lý do; hết nợ thì không có khối")
+@ca("v808 quá số nợ chặn ngay trên màn, không xin lượt; tờ bị chặn (phiếu đòi nợ) không có nút, nói lý do; hết nợ thì không có khối")
 def _man_chan():
 	la("quá số nợ", _kq()["qua_so_no"], {"chan": True, "khong_giu": True})
 	la("chặn trước", _kq()["chan_truoc"], {"khong_nut": True, "noi_ly_do": True})
 	la("hết nợ", _kq()["het_no"], {"rong": True, "khong_nut": True})
 
 
-@ca("v806 lịch sử cà thẻ nằm dưới nút, hiện số lần và 2 lần gần nhất, bấm mới mở hết")
+@ca("v808 lịch sử cà thẻ nằm dưới nút, hiện số lần và 2 lần gần nhất, bấm mới mở hết")
 def _man_lich_su():
 	la("lịch sử", _kq()["lich_su"], {"dem": True, "hien_hai": 2, "duoi_nut": True, "co_mo_them": True, "mo_het": 5})

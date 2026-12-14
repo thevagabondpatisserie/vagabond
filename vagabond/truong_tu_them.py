@@ -265,7 +265,7 @@ def dung():
 	from vagabond import sao_ke_duyet
 
 	_dung_nhom(sao_ke_duyet.TRUONG_MOI, "sao_ke_duyet")
-	# v806 (#761): tờ hoá đơn giữ MỘT lượt cà thẻ tại quầy đang xử lý.
+	# v808 (#761): tờ hoá đơn giữ MỘT lượt cà thẻ tại quầy đang xử lý.
 	from vagabond import thu_no_quay
 
 	_dung_nhom(thu_no_quay.TRUONG_MOI, "thu_no_quay")

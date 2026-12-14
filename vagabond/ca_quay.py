@@ -455,7 +455,7 @@ def _doanh_thu_he_thong(diem, tu_luc, den_luc):
 			ten = (ten or "").strip() or "Chưa rõ"
 			pt[ten] = pt.get(ten, 0.0) + flt(so)
 			so_bill.setdefault(ten, 0)
-		# v806 (#761): khách trả nợ một bill cũ bằng cách cà thẻ tại quầy. Tiền vào
+		# v808 (#761): khách trả nợ một bill cũ bằng cách cà thẻ tại quầy. Tiền vào
 		# máy thẻ của quầy trong ca mà không có tờ hoá đơn mới nào; thiếu dòng này
 		# là máy thẻ cuối ca thừa đúng số đó. Chỉ cộng vào dòng hình thức thẻ, không
 		# bao giờ vào tiền mặt. Đọc hỏng thì bảng thiếu dòng, tự lộ ra (như trên).

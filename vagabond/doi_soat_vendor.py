@@ -879,7 +879,7 @@ def _noi_hoa_don_ban(nguon, dong):
 	# Codex #450: giữ theo TỪNG KÊNH thanh toán. Một bill trả nửa Payoo nửa
 	# Shinhan có hai chân thanh toán; nguồn Payoo nối chân Payoo không được chặn
 	# nguồn Shinhan nối chân Shinhan của cùng bill.
-	# v806 (#761): giữ theo KHOÁ ứng viên (phiếu thu cho lần cà thẻ thu nợ, hoá
+	# v808 (#761): giữ theo KHOÁ ứng viên (phiếu thu cho lần cà thẻ thu nợ, hoá
 	# đơn cho bill thường), để dòng nối lần cà thứ nhất không chặn lần cà thứ hai.
 	da_noi = {khop.khoa_dong(r) for r in frappe.get_all(DT_DONG, filters={"sales_invoice": ["in", [u["name"] for u in uv] or [""]],
 		"nguon": ["!=", nguon.name], "trang_thai_khop": ["in", list(khop.GIU_HOA_DON)]},
@@ -1026,7 +1026,7 @@ def _ung_vien_hd(kieu, tu, den, cong_ty):
 			ra.append(dict(name=r.name, ngay=str(r.ngay), tien=int(round(r.rounded_total or r.grand_total or 0)),
 				tien_goc=int(round(r.total or 0)), ma=[r.get("vgb_ma_tham_chieu") or ""], tien_to=tt.get("pt", ""),
 				quay=r.get("vgb_quay") or ""))
-	# v806 (#761): bill còn nợ khách trả bằng cà thẻ tại quầy. Tiền đi qua máy thẻ
+	# v808 (#761): bill còn nợ khách trả bằng cà thẻ tại quầy. Tiền đi qua máy thẻ
 	# vào ngày THU nên báo cáo thẻ có dòng ngày đó; MỖI LẦN CÀ là một ứng viên
 	# (khoá theo phiếu thu, khop.khoa_ung_vien), kể cả tờ đã có chân thẻ lúc bán.
 	# Chỉ nối dòng, không lập chứng từ, nên không ghi thu lần hai.

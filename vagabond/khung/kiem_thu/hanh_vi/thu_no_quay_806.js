@@ -1,4 +1,4 @@
-/* v806 (#761): cà thẻ tại quầy (POS) cho bill còn nợ, đi từ MÀN BILL THẬT.
+/* v808 (#761): cà thẻ tại quầy (POS) cho bill còn nợ, đi từ MÀN BILL THẬT.
  *
  * Nạp NGUYÊN app_bep.js như trang /bep (khuôn tang_qua_714.js), mở bill bằng
  * scrPosBill thật, bấm đúng chuỗi của thu ngân. Máy chủ giả DÙNG CHUNG giữa các

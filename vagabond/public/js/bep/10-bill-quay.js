@@ -992,7 +992,7 @@ async function scrPosBill(name) {
        phai hoi may chu them mot luot; cho luot do xong moi ve ca man thi
        thu ngan phai ngoi nhin man trang. */
     '<div id="pbThe"></div>' +
-    /* v806 (#761): khối Cà thẻ tại quầy (POS) cho bill đã ghi sổ còn nợ. Vẽ rỗng
+    /* v808 (#761): khối Cà thẻ tại quầy (POS) cho bill đã ghi sổ còn nợ. Vẽ rỗng
        trước, hỏi máy chủ số còn nợ rồi mới nhét vào (tnqKhoi). */
     (!nhap && !d.vgb_huy ? '<div id="pbThuNo"></div>' : '');
 
@@ -2234,7 +2234,7 @@ async function posHuyCoTien(d, maBill, mon, tien) {
 }
 
 /* ====================================================================
-   v806 (#761): CÀ THẺ TẠI QUẦY (POS) CHO BILL CÒN NỢ.
+   v808 (#761): CÀ THẺ TẠI QUẦY (POS) CHO BILL CÒN NỢ.
    Máy chủ: vagabond/thu_no_quay.py (đi đúng lõi thu tiền thu_tien.ghi_thu_tien).
 
    App KHÔNG điều khiển máy thẻ. Thu ngân cà trên máy thẻ rời, CHỈ khi máy in

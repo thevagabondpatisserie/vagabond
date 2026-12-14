@@ -1,4 +1,4 @@
-"""v806 (#761): cà thẻ tại quầy (POS) cho bill còn nợ, chạy trên ERPNext thật.
+"""v808 (#761): cà thẻ tại quầy (POS) cho bill còn nợ, chạy trên ERPNext thật.
 
 Dựng hoá đơn GIẢ đã ghi sổ 500.000 cho một khách giả, khách đã trả 200.000 (một
 phiếu thu thật qua lõi `thu_tien.ghi_thu_tien`), còn nợ 300.000. Một quầy giả
@@ -158,7 +158,7 @@ def _mo_ca(n):
 	return frappe.db.get_value(ca_quay.CA, mo["ma"], "mo_luc")
 
 
-@ca("v806 bill 500.000 đã thu 200.000: cà thẻ tại quầy 300.000 thì MỘT phiếu thu ghi sổ Nợ tài khoản thẻ Có phải thu đúng khách, hoá đơn hết nợ, tờ hoá đơn và hoá đơn khác không đổi, bấm lại không ghi thêm, ca quầy cộng vào dòng thẻ, đối soát thấy đúng một ứng viên")
+@ca("v808 bill 500.000 đã thu 200.000: cà thẻ tại quầy 300.000 thì MỘT phiếu thu ghi sổ Nợ tài khoản thẻ Có phải thu đúng khách, hoá đơn hết nợ, tờ hoá đơn và hoá đơn khác không đổi, bấm lại không ghi thêm, ca quầy cộng vào dòng thẻ, đối soát thấy đúng một ứng viên")
 def _vong_doi():
 	n = _dung_nen()
 	with _canh(n):
@@ -243,7 +243,7 @@ def _vong_doi():
 		la("đối soát không lập chứng từ: phiếu thu vẫn như cũ", sorted(_pe_cua(n.si.name)), sorted(pe_truoc + [pe.name]))
 
 
-@ca("v806 thu một phần đúng luật rồi thu nốt bằng mã khác; màn cũ sau lần đầu bị chặn; ca cộng đủ hai lần cà")
+@ca("v808 thu một phần đúng luật rồi thu nốt bằng mã khác; màn cũ sau lần đầu bị chặn; ca cộng đủ hai lần cà")
 def _mot_phan():
 	n = _dung_nen()
 	with _canh(n):
@@ -271,7 +271,7 @@ def _mot_phan():
 		la("không truyền phiếu của ca thì không đọc gì", q.ung_vien_doi_soat([SH], nowdate(), nowdate(), n.cty, chi_phieu=[]), [])
 
 
-@ca("v806 hai máy cùng xin giữ lượt một tờ: chỉ máy đầu được giữ (được bảo cà), máy sau thấy đúng lượt đó; ghi một phiếu, hoá đơn không âm nợ")
+@ca("v808 hai máy cùng xin giữ lượt một tờ: chỉ máy đầu được giữ (được bảo cà), máy sau thấy đúng lượt đó; ghi một phiếu, hoá đơn không âm nợ")
 def _hai_may():
 	n = _dung_nen()
 	with _canh(n):
@@ -292,7 +292,7 @@ def _hai_may():
 			flt(frappe.db.get_value("Sales Invoice", n.si.name, "outstanding_amount"))), (1, 0.0))
 
 
-@ca("v806 mất phản hồi khi ghi rồi mở lại: lượt đã hết, kiểm lại thấy phiếu, gửi lại cùng mã trả phiếu cũ; máy báo không thành công thì bỏ lượt, không ghi; tờ thu ở đường khác khi đang cà thì không ghi, lượt vẫn giữ")
+@ca("v808 mất phản hồi khi ghi rồi mở lại: lượt đã hết, kiểm lại thấy phiếu, gửi lại cùng mã trả phiếu cũ; máy báo không thành công thì bỏ lượt, không ghi; tờ thu ở đường khác khi đang cà thì không ghi, lượt vẫn giữ")
 def _mat_phan_hoi():
 	n = _dung_nen()
 	with _canh(n):
@@ -337,7 +337,7 @@ def _mat_phan_hoi():
 			(truoc, bd["cho"]["phien"]))
 
 
-@ca("v806 chưa khai tài khoản cho máy thẻ: màn báo, cửa thu chặn bằng câu của lõi, không lập phiếu")
+@ca("v808 chưa khai tài khoản cho máy thẻ: màn báo, cửa thu chặn bằng câu của lõi, không lập phiếu")
 def _chua_khai():
 	n = _dung_nen()
 	with _canh(n, tk_the=False):
@@ -351,7 +351,7 @@ def _chua_khai():
 		la("không lập phiếu", _pe_cua(n.si.name), truoc)
 
 
-@ca("v806 sai quyền: tài khoản không có vai bán hàng thì không xem, không thu được")
+@ca("v808 sai quyền: tài khoản không có vai bán hàng thì không xem, không thu được")
 def _sai_quyen():
 	n = _dung_nen()
 	with _canh(n):
@@ -368,7 +368,7 @@ def _sai_quyen():
 		la("không lập phiếu", _pe_cua(n.si.name), truoc)
 
 
-@ca("v806 hoá đơn đang nằm trong phiếu đòi nợ chưa thu xong: chặn cà thẻ, báo gỡ khỏi phiếu trước")
+@ca("v808 hoá đơn đang nằm trong phiếu đòi nợ chưa thu xong: chặn cà thẻ, báo gỡ khỏi phiếu trước")
 def _trong_phieu():
 	n = _dung_nen()
 	with _canh(n):

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Cà thẻ tại quầy (POS) cho bill còn nợ (#761, v806).
+"""Cà thẻ tại quầy (POS) cho bill còn nợ (#761, v808).
 
 Vì sao có tệp này
 -----------------

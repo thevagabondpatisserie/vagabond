@@ -1,4 +1,4 @@
-/* v806 (#761) Cà thẻ tại quầy (POS) cho bill còn nợ: chụp màn bill quầy bằng ĐÚNG
+/* v808 (#761) Cà thẻ tại quầy (POS) cho bill còn nợ: chụp màn bill quầy bằng ĐÚNG
  * app_bep.js với máy chủ giả. Dữ liệu bịa (khách, món, tiền, mã), không lấy từ site thật.
  *
  *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_806_thu_no_the.cjs --che-do bat \

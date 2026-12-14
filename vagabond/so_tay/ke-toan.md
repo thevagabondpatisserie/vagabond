@@ -1315,38 +1315,32 @@ Món chưa bán: nhập nguyên liệu tạm để có giá vốn và giá đề
 - Kế toán viên chỉ xem.
 
 ## Dữ liệu hao hụt: tin thứ Hai và báo cáo đủ danh sách
-Từ khoá: hao hụt, dữ liệu hao hụt, thực dùng, định mức, lệnh không cân, kho bếp chưa kiểm kê, giá vốn lệch kho, bán thành phẩm chưa có công thức, waste, loss, BC18
+Từ khoá: hao hụt, dữ liệu hao hụt, thực dùng, định mức, lệnh không cân, số cân, món không giữ tồn, đồ uống, kho bếp chưa kiểm kê, giá vốn lệch kho, bán thành phẩm chưa có công thức, waste, loss, BC18
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Kế toán giá thành, kế toán, Giám đốc | Dữ liệu hao hụt (/du-lieu-hao-hut) | [[Xuất Excel cho kế toán]] |
 
-Hao hụt chỉ đo được khi bếp ghi đủ lệnh, cân thật, kiểm kê kho bếp đều. Thứ Hai 08:00 máy báo chỗ còn thiếu của tuần trước.
+Thứ Hai 08:00 máy báo chỗ dữ liệu tuần trước còn cần kiểm. Mỗi dòng ghi người xử lý.
 
 **Các bước**
-1. Thứ Hai đọc tin "Dữ liệu hao hụt tuần ..." trong nhóm Zalo, bấm link Mở.
-2. Màn mở sẵn kỳ tuần, mỗi dòng: Việc cần sửa, Chi tiết, Số, Bếp hay kho.
-3. Chuyển việc cho đúng người theo bảng dưới. Cần bản đủ: bấm [[Xuất Excel cho kế toán]].
+1. Đọc tin "Dữ liệu hao hụt tuần ..." trong nhóm Zalo, bấm link Mở: màn mở đúng tuần của tin, kể cả mở muộn.
+2. Mỗi dòng: Việc cần kiểm, Chi tiết, Số, Đơn vị, Ai xử lý, Ghi chú. Cột Số không cộng tổng vì mỗi dòng một đơn vị.
+3. Cần bản đủ: bấm [[Xuất Excel cho kế toán]].
 
-**Năm mục máy soi**
-| Mục | Ai sửa |
+**Các nhóm máy soi**
+| Mục | Ai xử lý |
 |---|---|
-| Bánh bán ra mà 14 ngày chưa có lệnh sản xuất | Bếp |
-| Lệnh ghi số cân bằng đúng số làm | Bếp cân thật khi hoàn tất |
-| Kho bếp quá 7 ngày chưa kiểm kê, hoặc lần cuối dưới 5 dòng | Bếp |
-| Giá vốn một món lệch giữa các kho từ 3 lần | Kế toán giá thành |
-| Bán thành phẩm chưa có công thức; chưa khai % hao hụt cho phép | Kế toán giá thành |
-
-**Vì sao bị chặn**
-| Máy báo | Cách gỡ |
-|---|---|
-| Phân hệ Báo cáo chỉ mở cho ban giám đốc, quản lý và kế toán. ... | Nhờ quản trị cấp vai trò "Vagabond Bao cao" |
+| Bánh giữ tồn bán ra, không thấy phiếu hoàn tất lệnh trong 14 ngày | Bếp |
+| Món không giữ tồn bán theo công thức, chưa xác minh tiêu hao | Kế toán giá thành |
+| Dấu hiệu cần kiểm số cân (đơn vị cân đong) | Bếp |
+| Kho bếp lâu chưa kiểm kê | Bếp |
+| Giá vốn hiện tại lệch giữa các kho, bán thành phẩm chưa có công thức | Kế toán giá thành |
 
 **Lưu ý**
-- Tuần đủ dữ liệu thì tin chỉ còn "Dữ liệu tuần này đủ để tính hao hụt."
-- Mỗi bếp có việc nhận riêng tin việc cần làm, hạn Chủ nhật.
-- Tin hao hụt quy ra tiền làm khi nào: việc này do giám đốc quyết.
-- Ô % hao hụt cho phép nằm trên Công thức ở Desk. <!-- kiểm: máy đếm ô Process Loss Percentage của BOM; chưa đối chiếu tên tiếng Việt site đang hiện, app chưa có ô này -->
+- Bán và lệnh tính theo ngày ghi sổ; tồn, giá vốn, công thức là số lúc đọc, ghi ở dòng "Đọc lúc".
+- Hết dòng cảnh báo chưa có nghĩa là đủ dữ liệu tính hao hụt.
+- Máy chỉ nêu số công thức ghi % hao hụt lớn hơn 0, không phân biệt 0% với chưa khai.
 
 ## Đối soát nhà cung cấp tự động qua hộp thư doisoat@
 Từ khoá: hộp thư đối soát, doisoat, email đối soát, ShopeeFood, GrabFood, GreenSM, chữ ký số, DKIM, tải tay, thư gốc, eml, đọc lại thư, sao kê đối tác
