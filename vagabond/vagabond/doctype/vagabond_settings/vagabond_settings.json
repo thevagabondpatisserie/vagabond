@@ -257,6 +257,7 @@
   "sec_tro_ly",
   "tro_ly_bat",
   "tro_ly_khoa",
+  "meta_model_khoa",
   "tro_ly_mo_hinh",
   "col_cd_23",
   "tro_ly_luot_ngay",
@@ -1736,6 +1737,12 @@
    "label": "Khoá API của mô hình ngôn ngữ"
   },
   {
+   "fieldname": "meta_model_khoa",
+   "fieldtype": "Password",
+   "label": "Khoá Meta Model API",
+   "description": "Chỉ để so mô hình Muse Ember trên bộ đề Trợ lý trả lời khách. Tạo ở dev.meta.ai."
+  },
+  {
    "description": "Để trống thì dùng mô hình mặc định.",
    "fieldname": "tro_ly_mo_hinh",
    "fieldtype": "Data",
@@ -1829,7 +1836,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-11 07:30:00.000000",
+ "modified": "2026-12-14 22:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Settings",

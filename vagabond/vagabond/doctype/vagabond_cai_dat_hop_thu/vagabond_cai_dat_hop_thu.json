@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Cai Dat Hop Thu",
- "modified": "2026-12-11 07:40:00.000000",
+ "modified": "2026-12-14 22:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Cài đặt Chat tư vấn khách: kênh nhận và gửi tin, khoá Meta, chế độ trợ lý trả lời khách.",
@@ -55,6 +55,9 @@
   "gio_den",
   "cau_hen",
   "so_tay",
+  "tl_tu_lieu_moi",
+  "so_tay_muc",
+  "chu_de_tu_gui_them",
   "tin_tu_dong",
   "form_khach"
  ],
@@ -216,6 +219,26 @@
    "fieldtype": "Long Text",
    "label": "Sổ tay trả lời khách",
    "description": "Quy tắc tư vấn, câu mẫu, chính sách giao, đổi trả. Trợ lý đọc mục này mỗi lần soạn."
+  },
+  {
+   "fieldname": "tl_tu_lieu_moi",
+   "fieldtype": "Check",
+   "label": "Trợ lý dùng tư liệu mới",
+   "default": "0",
+   "description": "Hồ sơ món theo chữ khách, Sổ địa chỉ, còn nhận theo ngày, ưu đãi đơn đầu, câu mẫu đã duyệt, sổ tay chia mục."
+  },
+  {
+   "fieldname": "so_tay_muc",
+   "fieldtype": "Table",
+   "label": "Sổ tay chia mục",
+   "options": "Vagabond Muc So Tay Tro Ly"
+  },
+  {
+   "fieldname": "chu_de_tu_gui_them",
+   "fieldtype": "Small Text",
+   "label": "Chủ đề tự gửi thêm",
+   "hidden": 1,
+   "description": "JSON. Chủ đề mới được tự gửi ở chế độ Duyệt tin quan trọng sau khi qua bộ đề."
   },
   {
    "fieldname": "tin_tu_dong",

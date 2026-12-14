@@ -45,6 +45,32 @@ Trả về đúng MỘT khối JSON, không thêm chữ nào khác:
 {"tra_loi": "câu gửi khách", "chu_de": "hoi_gia | hoi_vi | gio_giao | chao_hoi | muon_dat | dat_don | khieu_nai | khac", "can_nguoi": true hoặc false, "mon": ["mã món"], "dua_tren": "nguồn đã dùng, ví dụ Sổ tay Sales, bảng giá", "giai_doan": "Mới hỏi | Tư vấn | Lên đơn | Thanh toán | Đã nhận"}
 """
 
+# v811 (#774 mục 7): luật thêm khi bật tư liệu mới (công tắc tl_tu_lieu_moi). Anh Việt 14/12: dùng
+# thông tin đã biết của khách, hỏi ngày nhận trước, đối chiếu còn nhận, mời đặt web, dĩa nĩa theo yêu cầu.
+LUAT_THEM = """
+Luật thêm (tư liệu mới):
+6. Dùng KHÁCH ĐÃ BIẾT trước khi hỏi: có Sổ địa chỉ thì hỏi khách giao tới địa chỉ nào trong sổ, nói gọn theo đường, quận (ví dụ "Dạ em giao tới đường Lê Lợi, Quận 1 hay đường Hoa Lan, Phú Nhuận ạ?"), không đọc số thứ tự trong ngoặc; có đơn trước thì nhắc nhẹ khi hợp. Không đọc lại số điện thoại, tên người nhận.
+7. Khách hỏi menu, nhờ chọn bánh, hỏi còn bánh mà CHƯA nói ngày nhận: hỏi ngày nhận trước (chu_de "tu_van_chon"), "mon": [].
+8. Có khối CÒN NHẬN NGÀY thì chỉ nói bánh còn nhận theo khối đó, câu mềm ("hiện web còn nhận ..."), không giữ chỗ, không chốt; khách muốn món đã hết ngày đó thì gợi ý ngày khác và đặt can_nguoi = true. Không có khối thì không khẳng định còn hay hết.
+9. Gửi link web thì mời đặt qua web. Chỉ nhắc ưu đãi khi có khối ƯU ĐÃI ĐANG CHẠY, đúng số trong khối.
+10. Giao hàng: tiệm giao trong bán kính cho phép để bánh tới nơi đẹp nhất; xin địa chỉ cụ thể để kiểm (hoặc hỏi theo Sổ địa chỉ). Không tự báo phí giao cụ thể: khách hỏi phí thì can_nguoi = true.
+11. Dĩa giấy, nĩa gỗ chỉ tặng khi khách xin; khi khách xin thì đề xuất số bộ theo số người hoặc cỡ bánh và hỏi đủ chưa. Khách hỏi vì sao không có sẵn: tiệm theo chính sách hạn chế dụng cụ ăn uống dùng một lần.
+12. Không nói "kín", "sắp ngưng nhận đơn" trừ khi tư liệu ghi ngày đó gần hết bánh thật.
+13. Chủ đề thêm: tu_van_chon (menu, nhờ chọn bánh), bao_quan (bảo quản, đi xa), thong_tin_quan (giờ mở cửa, địa chỉ quán, đặt bàn), thanh_toan (số tài khoản, mã QR), hoi_don (hỏi đơn đã đặt), con_banh (hỏi còn bánh hôm nay).
+"""
+_CHU_DE_V810 = "hoi_gia | hoi_vi | gio_giao | chao_hoi | muon_dat | dat_don | khieu_nai | khac"
+_CHU_DE_V811 = _CHU_DE_V810 + " | tu_van_chon | bao_quan | thong_tin_quan | thanh_toan | hoi_don | con_banh"
+
+
+def luat(c, kenh, goi):
+	"""Câu dặn hệ thống cho trợ lý: v810 khi tư liệu mới tắt, thêm luật 6 tới 13 khi bật."""
+	from vagabond import tro_ly_tu_lieu as TL
+
+	co = LUAT_SALES_GUI_KHACH % {"kenh": kenh, "goi": goi}
+	if not TL.bat(c):
+		return co
+	return co.replace(_CHU_DE_V810, _CHU_DE_V811).replace("\nTrả về đúng MỘT khối JSON", LUAT_THEM + "\nTrả về đúng MỘT khối JSON")
+
 
 def _mon_tro_ly():
 	"""v810 (#774): món đang bán cho trợ lý kèm mã để gửi thẻ, MỘT nguồn với Điền từ chat và Gợi ý
@@ -58,16 +84,27 @@ def _dong_mon(ds):
 	return "\n".join("%s | %s | %s đ" % (m.ma, m.ten or m.ma, "{:,}".format(int(m.gia or 0)).replace(",", ".")) for m in ds or [])
 
 
-def _goi(c_goc, he_thong, nguoi, dai=DAI_TRA_LOI):
+def _goi(c_goc, he_thong, nguoi, dai=DAI_TRA_LOI, mo_hinh=None):
+	"""Gọi mô hình. mo_hinh: chỉ bộ đề truyền (so mô hình); câu gửi khách luôn dùng ô Mô hình chung.
+	v811: tên bắt đầu bằng muse- gọi Meta Model API bằng khoá riêng (meta_model_khoa)."""
 	import requests
 
 	from vagabond import mo_hinh_ai, tro_ly
 	from vagabond.lib import key
 
+	if mo_hinh and mo_hinh_ai.la_meta(mo_hinh):
+		khoa = key(c_goc, "meta_model_khoa")
+		if not khoa:
+			raise ValueError("Chưa khai Khoá Meta Model API trong màn Cài đặt trợ lý.")
+		r = requests.post(mo_hinh_ai.API_META, headers=mo_hinh_ai.tieu_de_meta(khoa),
+			data=json.dumps(mo_hinh_ai.than_meta(mo_hinh, he_thong, nguoi, dai)), timeout=CHO_MO_HINH)
+		if r.status_code >= 400:
+			raise ValueError("Meta Model API trả lỗi %s: %s" % (r.status_code, r.text[:300]))
+		return mo_hinh_ai.doc_chu(r.json())
 	khoa = key(c_goc, "tro_ly_khoa")
 	if not khoa:
 		raise ValueError("Chưa khai khoá API cho trợ lý trong màn Cài đặt.")
-	mo_hinh = mo_hinh_ai.chon_mo_hinh(c_goc.get("tro_ly_mo_hinh"))
+	mo_hinh = mo_hinh_ai.chon_mo_hinh(mo_hinh or c_goc.get("tro_ly_mo_hinh"))
 	r, mo_hinh = mo_hinh_ai.goi(requests, khoa, mo_hinh,
 		lambda m: mo_hinh_ai.than_yeu_cau(m, he_thong, nguoi, dai, 0), CHO_MO_HINH, tro_ly.API)
 	if r.status_code >= 400:
@@ -145,10 +182,16 @@ def soan(ht, ep=0):
 	xung = tin_tu_dong.xung_cua(ht)
 	if xung == "anh/chị" and ma_che_do != "duyet_tung_tin" and kenh_td and trong:
 		_hoi_xung(ht, h, vao[-1].name)
-	he_thong = LUAT_SALES_GUI_KHACH % {"kenh": t.TEN_KENH.get(h.kenh, h.kenh), "goi": cach_goi(xung)}
+	he_thong = luat(c, t.TEN_KENH.get(h.kenh, h.kenh), cach_goi(xung))
 	ds_mon = _mon_tro_ly()
-	tu_lieu = "Hôm nay: %s.\n\nSỔ TAY TRẢ LỜI KHÁCH:\n%s\n\nMÓN (mã | tên | giá):\n%s\n" % (
-		bay_gio.strftime("%d/%m/%Y %H:%M"), (c.get("so_tay") or "(chưa có)")[:30000], _dong_mon(ds_mon) or "(chưa có)")
+	from vagabond import tro_ly_tu_lieu as TL
+
+	if TL.bat(c):
+		# v811 (#774 mục 7): hồ sơ món theo chữ khách, khách đã biết, còn nhận theo ngày, ưu đãi, câu mẫu.
+		tu_lieu = TL.dung(c, h, tin, xung, t.chu_de_tu_loai(h.get("loai_chat")), bay_gio)[0]
+	else:
+		tu_lieu = "Hôm nay: %s.\n\nSỔ TAY TRẢ LỜI KHÁCH:\n%s\n\nMÓN (mã | tên | giá):\n%s\n" % (
+			bay_gio.strftime("%d/%m/%Y %H:%M"), (c.get("so_tay") or "(chưa có)")[:30000], _dong_mon(ds_mon) or "(chưa có)")
 	hoi = tu_lieu + "\nHỘI THOẠI (cũ trước, mới sau; đầu dòng là lúc gửi tin):\n" + t.hoi_thoai_theo_luot(tin)
 	try:
 		kq = t.doc_tra_loi_tro_ly(_goi(cfg(), he_thong, hoi))
@@ -183,11 +226,11 @@ def soan(ht, ep=0):
 		yc = [x.noi_dung for x in G.chia_tin(vao, hop_thu_don.moc_don_cua(ht))[1]]
 		md_ok = t.muon_dat_hop_le(yc, tra_loi, [m.ten for m in ds_mon])
 	quyet, ly_do = t.quyet_va_ly_do(ma_che_do, kenh_td, nhom, hop_thu.doc_ds(c.get("quan_trong"), t.QUAN_TRONG_MAC_DINH),
-		kq["can_nguoi"], kq["chu_de"], trong, md_ok)
+		kq["can_nguoi"], kq["chu_de"], trong, md_ok, t.doc_chu_de_them(c.get("chu_de_tu_gui_them")) if TL.bat(c) else ())
 	d = frappe.get_doc({"doctype": hop_thu.DT_TIN, "hoi_thoai": ht, "chieu": "Ra", "loai": "Chữ", "noi_dung": tra_loi,
 		"ma_tin": "soan:" + secrets.token_hex(10), "luc": bay_gio, "nguon": "Trợ lý", "trang_thai": "Chờ duyệt",
 		"dua_tren": kq["dua_tren"] or "Sổ tay trả lời khách, bảng giá", "nhom": ",".join(nhom), "tra_loi_tin": vao[-1].name,
-		"ly_do_cho": ly_do, "mon_kem": json.dumps(mon, ensure_ascii=False) if mon else ""})
+		"ly_do_cho": ly_do, "mon_kem": json.dumps(mon, ensure_ascii=False) if mon else "", "chu_de": kq["chu_de"][:40]})
 	d.insert(ignore_permissions=True)
 	frappe.db.set_value(hop_thu.DT_HT, ht, "co_du_thao", 1, update_modified=False)
 	frappe.db.commit()

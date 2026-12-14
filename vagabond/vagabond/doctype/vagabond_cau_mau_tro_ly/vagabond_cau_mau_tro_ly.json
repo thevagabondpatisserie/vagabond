@@ -1,0 +1,121 @@
+{
+ "actions": [],
+ "creation": "2026-12-14 22:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "module": "Vagabond",
+ "name": "Vagabond Cau Mau Tro Ly",
+ "modified": "2026-12-14 22:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "description": "Câu mẫu Sales cho Trợ lý trả lời khách học giọng văn: quản lý Sales hoặc Giám đốc duyệt mới dùng. Chữ đã che số điện thoại, email.",
+ "permissions": [
+  {
+   "role": "Sales User",
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "create": 1
+  },
+  {
+   "role": "Sales Manager",
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "create": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "create": 1
+  },
+  {
+   "role": "VGB - Quản lý cửa hàng",
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "create": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "links": [],
+ "field_order": [
+  "chu_de",
+  "cau_khach",
+  "cau",
+  "nguon",
+  "trang_thai",
+  "hoi_thoai",
+  "tin",
+  "duyet_boi",
+  "duyet_luc"
+ ],
+ "fields": [
+  {
+   "fieldname": "chu_de",
+   "fieldtype": "Data",
+   "label": "Chủ đề",
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "cau_khach",
+   "fieldtype": "Small Text",
+   "label": "Khách hỏi"
+  },
+  {
+   "fieldname": "cau",
+   "fieldtype": "Small Text",
+   "label": "Câu mẫu",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "nguon",
+   "fieldtype": "Select",
+   "label": "Nguồn",
+   "options": "Sales gửi\nSales sửa\nRút từ hội thoại\nPancake",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "options": "Chờ duyệt\nĐã duyệt\nBỏ",
+   "default": "Chờ duyệt",
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "hoi_thoai",
+   "fieldtype": "Data",
+   "label": "Hội thoại",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tin",
+   "fieldtype": "Data",
+   "label": "Tin gốc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "duyet_boi",
+   "fieldtype": "Link",
+   "label": "Người duyệt",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "duyet_luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc duyệt",
+   "read_only": 1
+  }
+ ],
+ "autoname": "hash",
+ "title_field": "cau"
+}

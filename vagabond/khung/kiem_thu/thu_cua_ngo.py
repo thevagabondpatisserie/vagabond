@@ -931,6 +931,12 @@ CUA_NGO = {
 	# máy chủ chỉ giữ mã băm, link hết hạn và dùng một lần.
 	"form_khach.py": ["mo_form", "tao_form"],
 	"form_khach_thuan.py": [],
+	# v811 (#774 mục 7) Trợ lý học: Sales lưu câu mẫu, đánh giá (vai Sales); duyệt, rút, mở chủ đề
+	# (quản lý Sales, Giám đốc). Bộ đề: chạy (quản lý Sales, Giám đốc), khoá Meta (Giám đốc, quản trị).
+	"tro_ly_hoc.py": ["bao_cao", "danh_gia", "dat_chu_de_tu_gui", "ds_cau_mau", "duyet_cau_mau", "luu_cau_mau", "rut_cau_mau"],
+	"tro_ly_bo_de.py": ["chay", "ket_qua", "luu_khoa_meta"],
+	"tro_ly_tu_lieu.py": [],
+	"tro_ly_tu_lieu_thuan.py": [],
 }
 
 
