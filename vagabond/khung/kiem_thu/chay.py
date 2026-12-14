@@ -515,6 +515,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_nhac_viec_802,
 	# v807 BC18 Dữ liệu hao hụt nói đúng điều dữ liệu chứng minh (#766, anh Việt 14/12/2026).
 	thu_bc18_chinh_xac_807,
+	# v810 Trợ lý trả lời khách: lý do chờ duyệt, câu muốn đặt, hỏi anh/chị, thẻ món (#774, anh Việt 14/12/2026).
+	thu_tro_ly_810,
 )
 
 

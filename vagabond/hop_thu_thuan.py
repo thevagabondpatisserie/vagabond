@@ -557,25 +557,203 @@ def gio_hop_le(s):
 	return bool(m) and int(m.group(1)) < 24 and int(m.group(2)) < 60
 
 
-def quyet_gui(che_do, kenh_tu_dong, nhom, nhom_bat, can_nguoi, chu_de, trong_gio_lam):
-	"""Câu trợ lý soạn: 'cho_duyet', 'tu_gui' hay 'hen' (ngoài giờ: gửi câu hẹn,
-	câu soạn chờ Sales sáng mai). THUẦN.
+# v810 (#774): tên chủ đề để ghi lý do chờ duyệt cho Sales đọc.
+TEN_CHU_DE = {"hoi_gia": "Hỏi giá", "hoi_vi": "Hỏi vị", "gio_giao": "Giờ giao", "chao_hoi": "Chào hỏi",
+	"dat_don": "Chốt đơn", "muon_dat": "Muốn đặt", "khieu_nai": "Khiếu nại", "khac": "Câu khác"}
 
-	- Duyệt từng tin, hoặc kênh chưa bật tự trả lời: luôn chờ duyệt.
+
+def quyet_va_ly_do(che_do, kenh_tu_dong, nhom, nhom_bat, can_nguoi, chu_de, trong_gio_lam, muon_dat_ok=False):
+	"""Câu trợ lý soạn: ('cho_duyet' | 'tu_gui' | 'hen', lý do cho Sales đọc). THUẦN, MỘT nguồn
+	quyết cho trợ lý (quyet_gui gọi lại hàm này).
+
+	- Duyệt từng tin, hoặc kênh chưa bật tự gửi: luôn chờ duyệt.
+	- Ngoài giờ: 'hen' (gửi câu hẹn, câu soạn chờ Sales).
 	- Trợ lý tự báo cần người, hay dính nhóm quan trọng đang bật: chờ duyệt.
-	- Duyệt tin quan trọng: chỉ tự gửi câu hỏi thường gặp (CHU_DE_THUONG).
+	- Duyệt tin quan trọng: chỉ tự gửi câu hỏi thường gặp (CHU_DE_THUONG), và v810 (#774)
+	  câu "muốn đặt" khi máy chủ đã kiểm muon_dat_ok (muon_dat_hop_le): khi đó nhóm Nhận đơn
+	  không chặn, vì câu trả lời chỉ hỏi thông tin, không nhận đơn.
 	- Tự động: tự gửi mọi câu còn lại.
 	"""
-	if che_do not in CHE_DO or che_do == "duyet_tung_tin" or not kenh_tu_dong:
-		return "cho_duyet"
+	if che_do not in CHE_DO:
+		return "cho_duyet", "Chưa chọn chế độ trợ lý"
+	if che_do == "duyet_tung_tin":
+		return "cho_duyet", "Chế độ Duyệt từng tin"
+	if not kenh_tu_dong:
+		return "cho_duyet", "Kênh này chưa bật tự gửi"
 	if not trong_gio_lam:
-		return "hen"
-	bat = set(nhom_bat or ()) | set(QUAN_TRONG_LUON)
-	if can_nguoi or (set(nhom or ()) & bat):
-		return "cho_duyet"
-	if che_do == "duyet_quan_trong" and chu_de not in CHU_DE_THUONG:
-		return "cho_duyet"
-	return "tu_gui"
+		return "hen", "Ngoài giờ trợ lý làm việc"
+	if can_nguoi:
+		return "cho_duyet", "Trợ lý báo cần Sales xem"
+	nhom = set(nhom or ())
+	md = chu_de == "muon_dat"
+	if md and not muon_dat_ok:
+		return "cho_duyet", "Khách đã nói món, ngày hoặc chốt đơn"
+	if md:
+		nhom.discard("nhan_don")
+	dinh = [x for x in MA_QUAN_TRONG if x in nhom and x in (set(nhom_bat or ()) | set(QUAN_TRONG_LUON))]
+	if dinh:
+		ten = dict((a, b) for a, b, _ in NHOM_QUAN_TRONG)
+		return "cho_duyet", "Nhóm " + ", ".join(ten[x] for x in dinh)
+	if che_do == "duyet_quan_trong" and chu_de not in CHU_DE_THUONG and not md:
+		return "cho_duyet", "Chủ đề %s chỉ tự gửi ở chế độ Tự động" % TEN_CHU_DE.get(chu_de, TEN_CHU_DE["khac"])
+	return "tu_gui", ""
+
+
+def quyet_gui(che_do, kenh_tu_dong, nhom, nhom_bat, can_nguoi, chu_de, trong_gio_lam, muon_dat_ok=False):
+	"""Như quyet_va_ly_do, chỉ trả quyết định. THUẦN."""
+	return quyet_va_ly_do(che_do, kenh_tu_dong, nhom, nhom_bat, can_nguoi, chu_de, trong_gio_lam, muon_dat_ok)[0]
+
+
+# ---------------------------------------------------------------- v810 (#774) câu "muốn đặt"
+# Khách mới nói muốn đặt mà chưa có món, ngày, số lượng: trợ lý được tự hỏi thông tin và gửi
+# link đặt trước. Xét trên MỌI tin khách của yêu cầu đang xử lý (sau đơn trước), không chỉ câu
+# cuối (Codex #774): khách đã nói món, ngày ở tin trước rồi mới nhắn "muốn đặt" là chốt đơn.
+TU_CHOT = ("chot don", "len don", "xac nhan don", "doi ngay", "doi mon", "dat coc", "chot", "lay 1", "lay 2",
+	"lay 3", "dat 1", "dat 2", "coc", "chuyen khoan", "thanh toan")
+_NGAY_TIN = re.compile(r"(?<![a-z0-9])(\d{1,2}\s*[/\-.]\s*\d{1,2}|ngay\s*\d{1,2}|mai|hom nay|toi nay|sang nay|chieu nay|"
+	r"thu\s*(2|3|4|5|6|7|hai|ba|tu|nam|sau|bay)|chu nhat|cn|tuan sau|tuan nay|noel|giang sinh)(?![a-z0-9])")
+_SO_LUONG = re.compile(r"(?<![a-z0-9])\d+\s*(cai|chiec|hop|banh|phan|set|o|size|nguoi|ng)(?![a-z0-9])")
+# Câu trả lời đường muốn đặt chỉ hỏi thông tin: chữ nhận đơn, tổng tiền, QR thì phải chờ duyệt.
+TU_XAC_NHAN = ("da len don", "len don", "nhan don", "chot don", "da chot", "xac nhan don", "ma qr", "qr", "chuyen khoan",
+	"tong tien", "tong cong", "dat coc", "coc", "con banh", "giu cho", "giu slot", "da giu")
+_CHU_CHUNG = frozenset(("banh", "cake", "mini", "size", "the", "vagabond", "hop", "classic", "tart", "kem", "vi"))
+
+
+def _tu_rieng_mon(ten_mon):
+	"""Chữ riêng của các món (bỏ dấu, từ 5 chữ cái, không phải chữ chung), để nhận ra khách đã nhắc món."""
+	ra = set()
+	for ten in ten_mon or ():
+		for w in re.findall(r"[a-z]+", bo_dau(ten)):
+			if len(w) >= 5 and w not in _CHU_CHUNG:
+				ra.add(w)
+	return ra
+
+
+def muon_dat_hop_le(tin_khach_yeu_cau, tra_loi, ten_mon=()):
+	"""THUẦN: câu "muốn đặt" được tự gửi khi CẢ yêu cầu chưa có món, ngày, số lượng, chữ chốt,
+	và câu trả lời không xác nhận nhận đơn, không có số tiền. tin_khach_yeu_cau: chữ mọi tin khách
+	sau đơn trước (cũ trước)."""
+	rieng = _tu_rieng_mon(ten_mon)
+	for chu in tin_khach_yeu_cau or ():
+		k = bo_dau(chu)
+		# "mốt" (ngày kia) xét trên chữ có dấu: bỏ dấu thì trùng "một" ("muốn đặt một cái").
+		if _co_tu(k, TU_CHOT) or _NGAY_TIN.search(k) or _SO_LUONG.search(k) or re.search(r"(?<!\w)mốt(?!\w)", str(chu or "").lower()):
+			return False
+		if rieng & set(re.findall(r"[a-z]+", k)):
+			return False
+	t = bo_dau(tra_loi)
+	if _co_tu(t, TU_XAC_NHAN) or re.search(r"\d", t):
+		return False
+	return True
+
+
+# ---------------------------------------------------------------- v810 (#774) xưng hô khách mới
+
+# Câu tiệm gửi khách (giọng Sales, xưng "em" là đúng phép; thu_xung_ho chừa hằng này).
+CAU_HOI_XUNG = "Dạ em đang nói chuyện với anh hay chị%s ạ?"
+
+
+def cau_hoi_xung(ten_kenh):
+	"""THUẦN: câu hỏi anh hay chị cho khách mới (anh Việt 14/12/2026). Tên kênh chỉ dùng ở câu này."""
+	ten = re.sub(r"[\d\n\r\t]+", " ", str(ten_kenh or "")).strip()
+	ten = " ".join(ten.split())[:40]
+	return CAU_HOI_XUNG % ((" " + ten) if ten else "")
+
+
+def doc_xung_tra_loi(chu):
+	"""THUẦN: khách trả lời câu hỏi xưng hô -> "Anh", "Chị" hoặc "" (không rõ). Chữ có dấu nhận ở
+	mọi câu; chữ không dấu ("a", "c", "chi") chỉ nhận khi tin ngắn (tối đa 4 chữ) vì "chi" có thể là "chỉ"."""
+	s = str(chu or "").lower()
+	tu = re.findall(r"\w+", s)
+	co_anh = "anh" in tu
+	co_chi = "chị" in tu
+	if len(tu) <= 4:
+		# Chỉ chữ khách gõ KHÔNG dấu: "ạ" bỏ dấu thành "a" nhưng là tiếng dạ, không phải "anh".
+		k = [x for x in tu if x == bo_dau(x)]
+		co_anh = co_anh or any(x in ("a", "anh", "nam") for x in k)
+		co_chi = co_chi or any(x in ("c", "chi", "nu") for x in k)
+	if co_anh and not co_chi:
+		return "Anh"
+	if co_chi and not co_anh:
+		return "Chị"
+	return ""
+
+
+# ---------------------------------------------------------------- v810 (#774) lượt hiển thị
+GIO_IM_LUOT = 24
+
+
+def dau_luot(luc_ds, gio_im=GIO_IM_LUOT):
+	"""THUẦN: chỉ số tin mở đầu lượt hiện tại = tin ngay sau quãng im lặng dài hơn gio_im giờ
+	cuối cùng (0 nếu không có). luc_ds: thời điểm các tin, cũ trước. Chỉ dùng để trợ lý tóm tắt,
+	trả lời theo lượt mới; tin trước lượt vẫn đưa kèm để nhớ món, ngày, địa chỉ khách đã nói
+	(Codex #774: không cắt yêu cầu đang dở)."""
+	moc = [_thoi_diem(x) for x in luc_ds or ()]
+	bd = 0
+	for i in range(1, len(moc)):
+		a, b = moc[i - 1], moc[i]
+		if a is not None and b is not None and (b - a).total_seconds() > gio_im * 3600:
+			bd = i
+	return bd
+
+
+def chia_luot(tin, gio_im=GIO_IM_LUOT):
+	"""THUẦN: (tin trước lượt, tin lượt hiện tại). tin: [{chieu, noi_dung, luc}], cũ trước."""
+	tin = list(tin or [])
+	i = dau_luot([x.get("luc") for x in tin], gio_im)
+	return tin[:i], tin[i:]
+
+
+def hoi_thoai_theo_luot(tin, dai=800):
+	"""THUẦN: hội thoại gửi trợ lý, tách phần trước lượt (chỉ để nhớ) khỏi lượt hiện tại."""
+	cu, moi = chia_luot(tin)
+	if not cu:
+		return dong_hoi_thoai(moi, dai)
+	return ("TRƯỚC LƯỢT NÀY (khách im hơn %d giờ rồi mới nhắn lại; chỉ dùng để nhớ món, ngày, địa chỉ khách đã nói nếu khách "
+		"đang nói tiếp, KHÔNG tóm tắt lại, KHÔNG trả lời lại các câu ở đây):\n%s\n\nLƯỢT HIỆN TẠI:\n%s") % (
+		GIO_IM_LUOT, dong_hoi_thoai(cu, dai), dong_hoi_thoai(moi, dai))
+
+
+# ---------------------------------------------------------------- v810 (#774) nhật ký trợ lý
+
+def nhat_ky(buoc, ly_do, tin_khach="", luc_tin=None, luc=None):
+	"""THUẦN: một dòng trạng thái trợ lý ghi lên hội thoại (JSON ở ô tl_trang_thai)."""
+	return {"buoc": buoc, "ly_do": str(ly_do or "")[:200], "tin": tin_khach or "", "luc_tin": str(luc_tin or ""),
+		"luc": str(luc or "")}
+
+
+CHU_BUOC = {"cho_duyet": "Chờ Sales duyệt", "tu_gui": "Đã tự gửi", "hen": "Đã gửi câu hẹn ngoài giờ",
+	"khong_soan": "Không soạn", "loi": "Lỗi", "khong_gui": "Chưa tự gửi được"}
+
+
+def chu_nhat_ky(nk, luc_khach_cuoi=None, bay_gio=None, tro_ly_bat=1, cho_giay=180, cho_tra_loi=1):
+	"""THUẦN: dòng chữ cho Sales đọc về lượt trợ lý gần nhất, hoặc "" khi không có gì đáng báo.
+	- trợ lý chưa có trạng thái cho tin khách mới nhất: đang soạn (dưới cho_giay) hoặc chưa soạn được;
+	- có trạng thái: bước, lý do, và trễ bao lâu so với tin khách (khi trên 2 phút).
+	cho_tra_loi=0 (Sales đã trả lời tin mới nhất): không báo trợ lý chưa soạn."""
+	if not tro_ly_bat:
+		return ""
+	nk = nk or {}
+	kc = _thoi_diem(luc_khach_cuoi)
+	tt = _thoi_diem(nk.get("luc_tin"))
+	if kc is not None and (tt is None or tt < kc):
+		if not cho_tra_loi:
+			return ""
+		bg = _thoi_diem(bay_gio)
+		if bg is not None and (bg - kc).total_seconds() <= cho_giay:
+			return "Trợ lý đang soạn câu trả lời."
+		return "Trợ lý chưa soạn cho tin mới nhất (việc nền chậm hoặc lỗi). Sales trả lời tay."
+	if not nk.get("buoc"):
+		return ""
+	chu = "Trợ lý: " + CHU_BUOC.get(nk["buoc"], nk["buoc"])
+	if nk.get("ly_do"):
+		chu += " (" + nk["ly_do"] + ")"
+	lc = _thoi_diem(nk.get("luc"))
+	if nk["buoc"] in ("tu_gui", "hen") and lc is not None and tt is not None:
+		tre = int((lc - tt).total_seconds() // 60)
+		if tre >= 2:
+			chu += ", trễ %d phút so với tin khách" % tre
+	return chu + "."
 
 
 def cap_sau_gui(nhan_cuoi_truoc, h_moi, chu, bay_gio, nguoi, thong_bao=0):
@@ -625,7 +803,22 @@ def doc_tra_loi_tro_ly(chu):
 		"can_nguoi": 1 if (d.get("can_nguoi") or not d.get("tra_loi")) else 0,
 		"dua_tren": str(d.get("dua_tren") or "")[:300],
 		"giai_doan": gd if gd in GIAI_DOAN else "",
+		# v810 (#774): mã món trợ lý muốn gửi kèm thẻ (Gửi món); máy chủ kiểm lại từng mã.
+		"mon": chon_mon_tro_ly(d.get("mon")),
 	}
+
+
+TRAN_MON_TRO_LY = 3
+
+
+def chon_mon_tro_ly(ds):
+	"""THUẦN: mã món trợ lý trả: chuỗi, bỏ rỗng, bỏ trùng, tối đa TRAN_MON_TRO_LY."""
+	ra = []
+	for m in ds if isinstance(ds, list) else []:
+		m = str(m or "").strip()[:140]
+		if m and m not in ra:
+			ra.append(m)
+	return ra[:TRAN_MON_TRO_LY]
 
 
 # ---------------------------------------------------------------- đơn
