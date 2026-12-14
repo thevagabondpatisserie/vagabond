@@ -1223,7 +1223,7 @@ def chi_tiet(ma=None):
 	cham = None
 	if v.diem_qly not in (None, "") or v.xet:
 		cham = {"nguoi": _ten_nguoi_dung(v.nguoi_cham or v.nguoi_xet) or CHUA_CO_TT, "luc": chu_luc(v.luc_xet, v.ngay),
-			"diem": v.diem_qly if v.diem_qly not in (None, "") else None, "xet": v.xet or ""}
+			"diem": _so(v.diem_qly, None, (0, 10)), "xet": v.xet or ""}  # ô diem_qly là chữ trên doctype thật
 	x.update({"ten_ca": v.ten_ca or "", "ly_do": v.ly_do or "", "xet": v.xet or "", "diem_qly": v.diem_qly, "nhan_xet": v.nhan_xet or "",
 		"luc_xong": (x.get("xong") or {}).get("luc", ""), "tep": 1 if v.tep else 0, "thanh_vien": thanh_vien,
 		"giao": giao, "cham": cham, "ql": 1 if ql else 0,

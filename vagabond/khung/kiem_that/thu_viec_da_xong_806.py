@@ -88,7 +88,7 @@ def _da_xong():
 		with patch.object(cc, "toi", lambda: khac):
 			cv.cham_diem(v["v-den"].name, 8, "Còn đèn kho")
 		x = frappe.db.get_value(cv.DT, v["v-den"].name, ["ho_ten_xong", "luc_xong", "nguoi_cham", "diem_qly"], as_dict=True)
-		la("chấm lại không đổi người và giờ bấm", (x.ho_ten_xong, str(x.luc_xong), x.nguoi_cham, x.diem_qly),
+		la("chấm lại không đổi người và giờ bấm", (x.ho_ten_xong, str(x.luc_xong), x.nguoi_cham, int(x.diem_qly)),
 			(b_ho.ho_ten, "%s 01:30:00" % mai, frappe.session.user, 8))
 
 		kq = cv.danh_sach("chon", None, "da_xong", lich, nay)

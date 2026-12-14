@@ -166,7 +166,7 @@ def _bo():
 		_v("a2", nhom="lc:L1", cach="rieng", nhan_vien="NV-A", ho_ten="Người Mẫu A", trang_thai=cv.XONG,
 			luc_xong="2026-12-14 01:30:00", nv_xong="NV-C", ho_ten_xong="Người Mẫu C", han_den="2026-12-14 02:00:00"),
 		_v("a3", trang_thai=cv.XONG_MUON, luc_xong="2026-12-13 23:10:00", nv_xong="NV-A", ho_ten_xong="Người Mẫu A",
-			diem_qly=8, nguoi_cham="ql@mau", luc_xet="2026-12-14 08:15:00"),
+			diem_qly="8", nguoi_cham="ql@mau", luc_xet="2026-12-14 08:15:00"),
 		_v("a4", trang_thai=cv.KHONG, luc_xong="2026-12-13 22:00:00", nv_xong="NV-A", ho_ten_xong="Người Mẫu A", ly_do="Hết khăn lau"),
 		_v("a5", trang_thai=cv.XONG, luc_xong=None, ho_ten_xong=None),
 		_v("a6", trang_thai=cv.CHUA),
