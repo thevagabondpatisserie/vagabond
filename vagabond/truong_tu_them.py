@@ -410,6 +410,10 @@ def dung():
 	from vagabond import bao_cao_sang_meta
 
 	_dung_nhom(bao_cao_sang_meta.TRUONG_MOI, "bao_cao_sang_meta")
+	# v818 (#760 nền + M01 + M02): chế độ quy tắc cơ hội bán hàng, đứng SAU nhóm bản tin sáng.
+	from vagabond import co_hoi
+
+	_dung_nhom(co_hoi.TRUONG_MOI, "co_hoi")
 	# O ly do tra va anh hang loi tren phieu nhap mua tra lai.
 	from vagabond import tra_ncc
 

@@ -79,11 +79,13 @@ def _truong_tu_them():
 	from vagabond import tin_xac_nhan_don
 	# v805: bản tin sáng Telegram cho giám đốc, sau mã sửa ngân sách.
 	from vagabond import bao_cao_sang_meta
+	# v818: chế độ quy tắc cơ hội bán hàng (#760), sau bản tin sáng.
+	from vagabond import co_hoi
 
 	ra = []
 	for m in (o_cai_dat, tai_khoan, hach_toan_kho, minvoice_tep, sepay, qua_tang_hoa_don, tra_truoc_khach, thanh_toan_web,
 			gioi_thieu, don_quay, do_luong_ga, goi_y_mua, quang_cao_meta, meta_don_that, quang_cao_meta_gio, tin_xac_nhan_don,
-			bao_cao_sang_meta):
+			bao_cao_sang_meta, co_hoi):
 		for f in m.TRUONG_MOI.get("Vagabond Settings", []):
 			ra.append(dict(f))
 	return ra
@@ -222,7 +224,7 @@ def _():
 	la("các module khai trường tự thêm", sorted(co),
 		sorted(["o_cai_dat", "tai_khoan", "hach_toan_kho", "minvoice_tep", "sepay", "qua_tang_hoa_don",
 			"tra_truoc_khach", "thanh_toan_web", "gioi_thieu", "don_quay", "do_luong_ga", "goi_y_mua", "quang_cao_meta", "meta_don_that", "quang_cao_meta_gio",
-			"tin_xac_nhan_don", "bao_cao_sang_meta"]))
+			"tin_xac_nhan_don", "bao_cao_sang_meta", "co_hoi"]))
 
 
 @ca("cài đặt v568: mọi nhãn và mô tả là tiếng Việt có dấu, không còn số issue trong nhãn")
