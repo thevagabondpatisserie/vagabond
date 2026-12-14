@@ -519,6 +519,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_thu_no_quay_806,
 	# v810 Trợ lý trả lời khách: lý do chờ duyệt, câu muốn đặt, hỏi anh/chị, thẻ món (#774, anh Việt 14/12/2026).
 	thu_tro_ly_810,
+	# v811 cách thanh toán Trả tại cửa hàng khi có mã giới thiệu nhân viên (anh Việt 14/12/2026).
+	thu_tra_tai_cua_hang_808,
 )
 
 

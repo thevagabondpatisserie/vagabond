@@ -100,7 +100,7 @@ def _pt():
 	la("đơn mới, cổng tắt", [ttt.chuan_pt_don_moi(x, the_dung=False) for x in ("card", "atm", "cash")], ["bank", "bank", "bank"])
 	la("vpc_CardList", (ttt.CARD_LIST["card"], ttt.CARD_LIST["atm"]), ("INTERNATIONAL", "DOMESTIC"))
 	la("nhãn biên nhận một nguồn với trang cũ", [trang_khach.GIA_TRI_BIEN_NHAN[ttt.nhan_pt(x)][0] for x in ttt.PT_HOP_LE],
-		["bien_nhan_chuyen_khoan", "bien_nhan_the_qt", "bien_nhan_the_atm", "bien_nhan_tien_mat"])
+		["bien_nhan_chuyen_khoan", "bien_nhan_the_qt", "bien_nhan_the_atm", "bien_nhan_tien_mat", "bien_nhan_tra_tai_quay"])
 	la("TEN_THANH_TOAN của đơn web là bảng này", don_web.TEN_THANH_TOAN, {k: v[0] for k, v in ttt.NHAN_PT.items()})
 	nhan = json.loads((GOC / "vagabond/public/web_order/chu-mac-dinh.json").read_text())
 	for chu, khoa in ttt.NHAN_PT.values():
