@@ -880,7 +880,7 @@ def soan_lo_gom(con, ngay=""):
 	nguyên văn, dòng gom khác mỗi tin một dòng (dòng đầu và đường mở). Tin có ảnh gửi
 	riêng kèm ảnh. Trả [(nội dung, [chỉ số trong con], ảnh hoặc None)]."""
 	ra, anh = [], []
-	for g, idx in tin_gop.chia_theo_dong_gom(con, GOP):
+	for (g, tieu_rieng), idx in tin_gop.chia_theo_dong_gom(con, GOP):
 		chu = [i for i in idx if not str(con[i].get("anh") or "").strip()]
 		anh += [i for i in idx if str(con[i].get("anh") or "").strip()]
 		if not chu:
@@ -892,7 +892,7 @@ def soan_lo_gom(con, ngay=""):
 			continue
 		ten = TIN_GOP[g][1] if g in TIN_GOP else "Tin gộp"
 		loai = "viec" if loai_gom[:1] == "v" else ("canh_bao" if loai_gom[:1] == "c" else "ban_tin")
-		tieu = ("%s %s" % (ten, ngay)).strip()
+		tieu = ("%s %s" % (tieu_rieng or ten, ngay)).strip()
 		for tin, j in chia_lo_gop([dong_gop(con[i].get("noi_dung")) for i in chu], tieu, loai):
 			ra.append((tin, [chu[k] for k in j], None))
 	for i in sorted(anh):

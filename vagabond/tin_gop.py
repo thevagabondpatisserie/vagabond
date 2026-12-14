@@ -212,10 +212,21 @@ GIO_GOM["tm_yeu_cau_mua"] = ("09:00", "15:00")
 for _ma in ("kho_da_nhap", "kho_da_chuyen", "kho_da_nhan_chuyen", "kho_da_huy", "kho_xuat_noi_bo", "kho_giao_si",
 		"kho_kiem_ke_da_ghi_so", "kt_xuat_huy_gia_von", "kt_kiem_ke_lech", "bep_lenh_sx_xuat_nvl", "tm_don_mua_moi"):
 	GIO_GOM[_ma] = ("22:00",)
+# Luật 2 "tới lượt ai, người đó nhận": bước cuối "đã chi" của phiếu chi, đề nghị chi không
+# còn việc cho ai, nên vào nhật ký cuối ngày của kế toán thay vì một tin mỗi phiếu.
+for _ma in ("kt_app_da_chi", "kt_de_nghi_chi_da_chi"):
+	GIO_GOM[_ma] = ("22:00",)
 # B1: báo cáo cuối ngày (23:30) và tiền cuối ngày (đã dời về 23:30) thành một tin 23:50.
 for _ma in ("bgd_bao_cao_ngay", "bgd_tien_cuoi_ngay"):
 	GIO_GOM[_ma] = ("23:50",)
 del _ma
+
+# Tiêu đề riêng của tin gộp cho mã nguồn mà tên dòng gom không hợp (tin "đã xong" nằm
+# trong dòng gom việc cần làm): mã nguồn -> tiêu đề. Tách thành tin gộp riêng.
+TIEU_DE_GOM = {
+	"kt_app_da_chi": "Phiếu chi, đề nghị chi đã chi trong ngày (22:00)",
+	"kt_de_nghi_chi_da_chi": "Phiếu chi, đề nghị chi đã chi trong ngày (22:00)",
+}
 
 # Loại gom gửi NGUYÊN VĂN từng tin nối nhau (bản tin dài có sẵn mẫu riêng); loại khác
 # gửi mỗi tin một dòng (dòng đầu và đường mở).
@@ -248,11 +259,13 @@ def den_luot_gom(ma_tin, tao, bay_gio):
 
 
 def chia_theo_dong_gom(ds, gop):
-	"""THUẦN: [(mã gom, [chỉ số])] từ các tin giữ ds=[{"ma_tin"}], giữ thứ tự xuất hiện.
-	Tin mã lạ (không có mã gom) đứng riêng dưới khoá chính mã đó."""
+	"""THUẦN: [((mã gom, tiêu đề riêng), [chỉ số])] từ các tin giữ ds=[{"ma_tin"}], giữ thứ tự
+	xuất hiện. Tin mã lạ (không có mã gom) đứng riêng dưới khoá chính mã đó; mã có tiêu đề
+	riêng (TIEU_DE_GOM) tách thành tin gộp riêng."""
 	ra, vi_tri = [], {}
 	for i, r in enumerate(ds):
-		g = gop.get(r.get("ma_tin")) or (r.get("ma_tin") or "")
+		m = r.get("ma_tin")
+		g = (gop.get(m) or (m or ""), TIEU_DE_GOM.get(m) or "")
 		if g not in vi_tri:
 			vi_tri[g] = len(ra)
 			ra.append((g, []))

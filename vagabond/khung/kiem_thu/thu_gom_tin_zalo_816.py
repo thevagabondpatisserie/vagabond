@@ -344,3 +344,21 @@ def _bac_kiem_ke():
 	with patch.object(f, "get_all", ga, create=True), patch.object(f, "db", db, create=True):
 		la("một dòng đổi", vtd.nang_bac_hai_kiem_ke(), 1)
 	la("chỉ dòng còn 48", doi, [("A", "han2", "72")])
+
+
+# ------------------------------------------------------------ CHUỖI BƯỚC (đợt 4)
+
+@ca("v816 phiếu chi: bước tới lượt (chờ duyệt, chờ chuyển, trả lại) đi ngay đúng bộ phận; bước cuối đã chi vào tin gộp 22:00 riêng")
+def _chuoi_phieu_chi():
+	for m in ("bgd_app_cho_duyet", "kt_app_da_duyet", "kt_app_tra_lai", "kt_de_nghi_chi"):
+		dung("%s đi ngay" % m, m not in tin_gop.GIO_GOM)
+	la("chờ giám đốc duyệt chỉ tới dòng của Ban giám đốc", kz.GOP["bgd_app_cho_duyet"], "v1_bgd")
+	for m in ("kt_app_da_chi", "kt_de_nghi_chi_da_chi"):
+		la("%s gom 22:00" % m, tin_gop.GIO_GOM[m], ("22:00",))
+	con = [{"ma_tin": "kt_app_da_chi", "noi_dung": kz.soan_tin("ban_tin", "Đã chi APP-1", [], "https://erp/a/1")},
+		{"ma_tin": "kt_xuat_huy_gia_von", "noi_dung": kz.soan_tin("ban_tin", "Xuất huỷ PXH-1", [], "https://erp/a/2")},
+		{"ma_tin": "kt_de_nghi_chi_da_chi", "noi_dung": kz.soan_tin("ban_tin", "Đã chi DNC-1", [], "https://erp/a/3")}]
+	ra = kz.soan_lo_gom(con, "14/12")
+	la("hai tin gộp: đã chi, nhật ký kho của kế toán", [x[1] for x in ra], [[0, 2], [1]])
+	dung("tiêu đề riêng cho đã chi", "Phiếu chi, đề nghị chi đã chi trong ngày (22:00) 14/12" in ra[0][0])
+	dung("không gắn tiêu đề việc cần làm cho tin đã xong", "tới lượt bạn" not in ra[0][0])
