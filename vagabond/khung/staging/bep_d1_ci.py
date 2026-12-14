@@ -29,6 +29,24 @@ def tao():
         if [x for x in dong if x and x != 'D1'][:3] != ['Bếp Pastry', 'Bếp Baker', 'Bếp Lab']:
             raise RuntimeError('Mất hoặc đổi thứ tự lựa chọn cũ trên ' + dt + ': ' + repr(dong))
         ket[dt] = dong
+    # Site bổ sung lựa chọn lạ sau này: lượt migrate nữa (after_migrate thật) giữ nguyên,
+    # và một lượt nữa không ghi gì. Chỉ trên bench CI riêng (khoa() ở trên, fail-closed).
+    from vagabond import bep_phu_trach as bpt
+    for dt in ('Item', 'Item Group'):
+        ten = frappe.db.get_value('Custom Field', {'dt': dt, 'fieldname': O}, 'name')
+        co_la = frappe.db.get_value('Custom Field', ten, 'options') + '\nBếp KT808 lạ'
+        frappe.db.set_value('Custom Field', ten, 'options', co_la)
+    frappe.db.commit()
+    for luot in (1, 2):
+        kq = bpt.dung()
+        if kq != {'Item': [], 'Item Group': []}:
+            raise RuntimeError('Lượt migrate %d sau khi có lựa chọn lạ lại ghi: %r' % (luot, kq))
+    for dt in ('Item', 'Item Group'):
+        op = frappe.db.get_value('Custom Field', {'dt': dt, 'fieldname': O}, 'options')
+        if not op.endswith('\nBếp KT808 lạ') or [x.strip() for x in op.split('\n')].count('D1') != 1:
+            raise RuntimeError('Mất lựa chọn lạ hoặc D1 trùng trên ' + dt + ': ' + repr(op))
+        ket[dt + ' sau lựa chọn lạ'] = op.split('\n')
+    frappe.db.commit()
     if frappe.db.exists('Item', MA):
         raise RuntimeError('Món giả đã tồn tại: ' + MA)
     frappe.get_doc({

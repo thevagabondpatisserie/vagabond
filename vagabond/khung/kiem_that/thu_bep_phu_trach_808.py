@@ -1,11 +1,16 @@
-"""v808: ô "Bếp phụ trách" có thêm D1, chạy trên ERPNext thật.
+"""v808: ô "Bếp phụ trách" có D1, chạy trên ERPNext thật.
 
-Ô là Custom Field tạo trên Desk của site (bench CI dựng lại từ staging/cau_truc_cu.json,
-chưa có D1). Ca chạy bep_phu_trach.dung() HAI lượt trong điểm lưu, rồi:
-- lựa chọn cũ giữ nguyên thứ tự, D1 thêm đúng một lần;
+Ca này nằm trong bộ chung có thể chạy trên site thật, nên KHÔNG gọi bep_phu_trach.dung()
+và KHÔNG ghi Custom Field (metadata dùng chung, savepoint không cách ly cache; Codex #773).
+Phép thử migrate hai lượt, giữ lựa chọn lạ nằm ở staging/bep_d1_ci.py, chỉ chạy trên
+bench CI riêng (khoá fail-closed van_don_ci.khoa).
+
+Ở đây chỉ ĐỌC options đang có. Có D1 (bench CI sau hai lượt migrate, hoặc site đã
+phát hành v808) thì:
 - Món, Nhóm hàng GIẢ (KT808-...) lưu được D1 và đọc lại đúng; giá trị lạ vẫn bị ERPNext chặn;
 - máy chủ: Món D1 hay nhóm con D1 không rơi về nhóm cha Baker;
-- Món, Nhóm hàng thật không bị ghi: số món theo từng giá trị Bếp phụ trách giữ nguyên.
+- Món, Nhóm hàng thật không bị ghi; options của hai Custom Field giữ nguyên.
+Chưa có D1 thì bỏ qua; riêng bench CI thì báo hỏng (after_migrate phải đã thêm).
 """
 import frappe
 
@@ -14,10 +19,6 @@ from vagabond import kho_san_xuat as ks
 from vagabond.khung.kiem_that.nen import _DA_TAO, ca, dung, la
 
 O = bpt.O_BEP
-
-
-def _co_o():
-	return all(frappe.db.exists("Custom Field", {"dt": dt, "fieldname": O}) for dt in bpt.LOAI_CO_O)
 
 
 def _dem_that():
@@ -34,29 +35,19 @@ def _nhom(ten, cha, bep):
 	return d.name
 
 
-@ca("v808 site: thêm D1 vào ô Bếp phụ trách hai lượt, lưu và đọc lại trên Món, Nhóm giả; nhóm gần nhất quyết")
+@ca("v808 site: Món, Nhóm giả lưu và đọc lại D1; nhóm gần nhất quyết; không ghi Custom Field dùng chung")
 def _():
-	if not _co_o():
-		dung("site/bench chưa có ô Bếp phụ trách: dung() bỏ qua, không tạo ô", bpt.dung() == {"Item": [], "Item Group": []}
-			and not frappe.db.exists("Custom Field", {"dt": "Item", "fieldname": O}))
+	import os
+	bench_ci = os.environ.get("GITHUB_ACTIONS") == "true" and frappe.local.site == "bench-ci.localhost"
+	op = {dt: frappe.db.get_value("Custom Field", {"dt": dt, "fieldname": O}, "options") for dt in bpt.LOAI_CO_O}
+	co_d1 = all(v is not None and "D1" in [x.strip() for x in v.split("\n")] for v in op.values())
+	if not co_d1:
+		# Không tự thêm: chỉ after_migrate được sửa ô dùng chung.
+		dung("site chưa có D1 trong ô Bếp phụ trách (chưa phát hành v808): bỏ qua, không ghi gì", not bench_ci)
 		return
 	truoc = _dem_that()
-	cu = {dt: frappe.db.get_value("Custom Field", {"dt": dt, "fieldname": O}, "options") or "" for dt in bpt.LOAI_CO_O}
-	bpt.dung()
-	bpt.dung()
 	for dt in bpt.LOAI_CO_O:
-		moi = frappe.db.get_value("Custom Field", {"dt": dt, "fieldname": O}, "options") or ""
-		la(dt + ": lựa chọn cũ giữ nguyên thứ tự", moi.split("\n")[:len(cu[dt].split("\n"))], cu[dt].split("\n"))
-		la(dt + ": D1 đúng một lần", [x.strip() for x in moi.split("\n")].count("D1"), 1)
 		dung(dt + ": meta thấy D1", "D1" in (frappe.get_meta(dt).get_field(O).options or "").split("\n"))
-		# Site bổ sung lựa chọn lạ sau này: migrate lượt nữa giữ nguyên (trong savepoint của ca).
-		ten_cf = frappe.db.get_value("Custom Field", {"dt": dt, "fieldname": O}, "name")
-		co_la = moi + "\nBếp KT808 lạ"
-		frappe.db.set_value("Custom Field", ten_cf, "options", co_la)
-		bpt.dung()
-		la(dt + ": lựa chọn lạ còn nguyên sau migrate", frappe.db.get_value("Custom Field", ten_cf, "options"), co_la)
-		frappe.db.set_value("Custom Field", ten_cf, "options", moi)
-		frappe.clear_cache(doctype=dt)
 
 	goc = frappe.db.get_value("Item Group", {"is_group": 1, "parent_item_group": ["in", ["", None]]}, "name") or "All Item Groups"
 	cha = frappe.get_doc({"doctype": "Item Group", "item_group_name": "KT808-CHA-" + frappe.generate_hash(length=6),
@@ -93,3 +84,5 @@ def _():
 	la("Món trống trong nhóm trống, cha Baker: theo cha như cũ", ks._bep_cua_mon(mon(trong, "")), "baker")
 	la("Món Pastry trong nhóm con D1: món thắng", ks._bep_cua_mon(mon(con, "Bếp Pastry")), "pastry")
 	la("Món, Nhóm hàng thật không bị ghi", _dem_that(), truoc)
+	la("options hai Custom Field dùng chung giữ nguyên (ca không ghi metadata)",
+		{dt: frappe.db.get_value("Custom Field", {"dt": dt, "fieldname": O}, "options") for dt in bpt.LOAI_CO_O}, op)

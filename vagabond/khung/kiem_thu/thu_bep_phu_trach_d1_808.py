@@ -204,3 +204,16 @@ def _noi():
 	dung("bep_nhan chỉ gán từ myKitchen hoặc chip BEPS", len(gan) == 2 and "myKitchen()" in gan[0] and "o.value" in gan[1])
 	ks_s = io.open(os.path.join(GOC, "vagabond", "kho_san_xuat.py"), encoding="utf-8").read()
 	dung("phiếu xin máy lập chỉ gán bếp nhận khi có trong options", "if bep_nhan in (meta.get_field(\"custom_bep_nhan\").options" in ks_s)
+
+
+@ca("v808 ca bench chung không sửa Custom Field dùng chung; phép thử migrate chỉ ở CI riêng có khoá")
+def _cach_ly():
+	kt = io.open(os.path.join(GOC, "vagabond", "khung", "kiem_that", "thu_bep_phu_trach_808.py"), encoding="utf-8").read()
+	dong = [d for d in kt.split("\n") if not d.lstrip().startswith("#")]
+	ma = "\n".join(dong[dong.index('"""', 1) + 1:]) if '"""' in dong[1:] else "\n".join(dong)
+	dung("ca bench không gọi bpt.dung()", "bpt.dung(" not in ma)
+	dung("ca bench không ghi Custom Field", 'set_value("Custom Field"' not in ma and "Custom Field\", ten" not in ma)
+	st = io.open(os.path.join(GOC, "vagabond", "khung", "staging", "bep_d1_ci.py"), encoding="utf-8").read()
+	dung("phép thử sửa options ở CI riêng gọi khoa() trước mọi ghi", st.index("khoa()") < st.index("set_value("))
+	sh = io.open(os.path.join(GOC, "vagabond", "khung", "staging", "chay_web_ci.sh"), encoding="utf-8").read()
+	dung("CI chạy fixture và ảnh D1, lỗi làm đỏ cổng", "bep_d1_ci 2>&1" in sh and "chup_bep_d1.cjs || hong=1" in sh)
