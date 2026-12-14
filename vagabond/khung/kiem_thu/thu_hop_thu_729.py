@@ -420,7 +420,7 @@ def _tro_ly():
 			"luc": BAY_GIO - dt.timedelta(minutes=5), "trang_thai": "Đã nhận"}
 		goi = []
 		with Moi(kho) as hk, um.patch.object(tl, "now_datetime", lambda: BAY_GIO), um.patch.object(tl, "_dem_hom_nay", lambda: 0), \
-				um.patch.object(tl, "_mon_dang_ban", lambda: ""), um.patch.object(tl, "_goi", lambda *a: json.dumps({"tra_loi": tra_loi, "chu_de": "hoi_gia"})), \
+				um.patch.object(tl, "_mon_tro_ly", lambda: []), um.patch.object(tl, "_goi", lambda *a: json.dumps({"tra_loi": tra_loi, "chu_de": "hoi_gia"})), \
 				um.patch("vagabond.lib.cfg", lambda: Doi(), create=True), um.patch.object(hk, "_gui_kenh", lambda h, c: goi.append(c) or "x"):
 			tl.soan("HT-1")
 		cho = [r for r in kho.bang["Vagabond Tin Nhan"].values() if r.get("trang_thai") == "Chờ duyệt"]

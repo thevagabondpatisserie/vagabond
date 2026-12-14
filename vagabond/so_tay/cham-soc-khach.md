@@ -276,6 +276,26 @@ Hệ thống gửi tin Zalo theo mẫu Zalo đã duyệt. Mỗi kịch bản m�
 - Zalo chỉ cấp hạn mức tin ưu đãi bằng 1/6 số tin chăm sóc đã gửi hai tháng trước, nên phải bật tin cảm ơn trước.
 - Bật kịch bản nào, ưu đãi bao nhiêu: việc này do giám đốc quyết.
 
+## Tin cảm ơn báo điểm chỉ gửi người đặt
+Từ khoá: tin cảm ơn, báo điểm, giá trị hoá đơn, số tiền đơn, đơn tặng, người được tặng, người nhận quà, lộ giá, số người nhận, tin Zalo sau đơn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales lên đơn giao trên Pancake hay thẻ Tạo đơn | Đơn Pancake, thẻ Tạo đơn trong Chat tư vấn khách | Không có, máy tự xét |
+
+Tin Zalo Cảm ơn khi khách nhận đơn, báo điểm có mã đơn, giá trị đơn và điểm. Tin chỉ gửi NGƯỜI ĐẶT. Đơn giao chỉ có tin khi máy chắc số trên đơn là của người đặt: người nhận có số riêng, hoặc người đặt tự nhận (cùng số, cùng tên). Cùng số mà khác tên (khách chỉ cho số người được tặng), hay cùng số mà thiếu tên một bên, thì KHÔNG gửi.
+
+**Các bước**
+1. Khách tặng bánh mà chỉ cho số người nhận: ô người đặt ghi tên khách đặt (tên Facebook, Zalo của khách), ô người nhận ghi tên người được tặng. Số điện thoại để như khách cho.
+2. Khách cho cả số của mình: ghi số khách ở người đặt, số người nhận ở người nhận. Tin cảm ơn tới số người đặt.
+3. Muốn biết vì sao một đơn không có tin: màn Tin Zalo tự động, bấm [[Tin đã gửi]], chip [[Bỏ qua]], đọc dòng lý do.
+
+**Lưu ý**
+- Ghi cùng một tên ở cả người đặt và người nhận thì máy coi là người đặt tự nhận và vẫn gửi tin. Đơn tặng phải ghi đúng tên người nhận.
+- Đơn giao đã ghi sổ trước bản này không có tin cảm ơn, máy không gửi bù.
+- Xưng hô đứng đầu (anh, chị, Ms.) và dấu không tính: "Ms.Quỳnh" và "chị Quynh" là một người. Tên một chữ so với tên đầy đủ ("Quỳnh" và "Nguyễn Thị Quỳnh") là chưa rõ, không gửi.
+- Bill tại quầy vẫn gửi như cũ: khách tại quầy là người mua.
+
 ## Xem và sửa mức giảm của tin Zalo ưu đãi
 Từ khoá: mức giảm tin Zalo, giảm bao nhiêu, sửa mức giảm, ưu đãi trong tin, tối đa, trần giảm, chương trình phát voucher, nhắc dịp giảm bao nhiêu, sinh nhật giảm bao nhiêu
 

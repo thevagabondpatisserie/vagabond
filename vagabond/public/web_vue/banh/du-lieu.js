@@ -206,7 +206,10 @@ export const PICKUPS_GOC = [
 export const PAYS = [
   {k: 'bank', kn: 'dat_banh_983bba817', n: 'Chuyển khoản', kd: 'pt_ck_mo_681', d: 'Mở app ngân hàng hoặc quét mã QR để chuyển khoản.', ic: 'landmark', logo: ['vietqr'], logoChu: 'pt_ck_logo_chu'},
   {k: 'card', the: true, ic: 'credit-card', logo: ['visa', 'mastercard', 'jcb', 'applepay', 'googlepay', 'samsungpay'], kn: 'dat_banh_pt_the_qt', n: 'Thẻ tín dụng, ghi nợ quốc tế', kd: 'dat_banh_pt_the_qt_mo', d: 'Visa, Mastercard, JCB, Apple Pay, Google Pay, Samsung Pay. Trả ngay trên trang bảo mật OnePay sau khi gửi đơn'},
-  {k: 'atm', the: true, ic: 'wallet-cards', logo: ['napas'], kn: 'dat_banh_pt_atm', n: 'Thẻ ATM nội địa', kd: 'dat_banh_pt_atm_mo', d: 'Thẻ ngân hàng Việt Nam (Napas) đã mở thanh toán trực tuyến, qua cổng OnePay'}
+  {k: 'atm', the: true, ic: 'wallet-cards', logo: ['napas'], kn: 'dat_banh_pt_atm', n: 'Thẻ ATM nội địa', kd: 'dat_banh_pt_atm_mo', d: 'Thẻ ngân hàng Việt Nam (Napas) đã mở thanh toán trực tuyến, qua cổng OnePay'},
+  /* v808 (anh Việt 14/12/2026): khách đặt cùng nhân viên ở quầy. `quay`: chỉ hiện khi ô Mã giới thiệu là số
+     nhân viên (máy chủ trả tên), máy chủ kiểm lại khi nhận đơn. */
+  {k: 'quay', quay: true, ic: 'store', logo: [], kn: 'dat_banh_pt_quay', n: 'Trả tại cửa hàng', kd: 'dat_banh_pt_quay_mo', d: 'Tiền mặt hoặc quẹt thẻ tại quầy. Dành cho đơn đặt cùng nhân viên cửa hàng'}
 ];
 /* v675 (anh Việt 19/11/2026): đơn web chỉ nhận thanh toán trước, bỏ Tiền mặt khi
    nhận bánh. Đơn cũ đã chọn tiền mặt vẫn đọc được ở biên nhận (máy chủ giữ nhãn). */

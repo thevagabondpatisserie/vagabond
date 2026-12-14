@@ -18,6 +18,27 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Tin Zalo máy tự gửi buổi tối và theo nhịp
 - Tin Zalo gộp theo giờ và nhật ký cuối ngày
 
+## v815
+- Không đổi thao tác: thanh tiến độ trên trang xác nhận đơn web (Nhận đơn, Thanh toán, Nhận bánh) không còn gạch nối đâm vào vòng tròn đang chờ, gạch nằm đúng giữa chấm
+
+## v814
+- Xếp lịch làm việc theo tuần
+
+## v813
+- Xem lại việc Đã hoàn thành: ai làm, lúc nào
+
+## v812
+- Bản tin sáng Telegram cho giám đốc
+
+## v811
+- Tin cảm ơn báo điểm chỉ gửi người đặt
+
+## v810
+- Đặt bánh web cho khách tại quầy: Trả tại cửa hàng
+
+## v809
+- Chat tư vấn khách: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
+
 ## v808
 - Cà thẻ tại quầy cho bill còn nợ
 

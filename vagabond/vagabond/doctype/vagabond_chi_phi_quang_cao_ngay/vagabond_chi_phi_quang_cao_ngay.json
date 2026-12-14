@@ -14,6 +14,10 @@
   "col_1",
   "so_tien",
   "tien_te",
+  "hoi_thoai",
+  "luot_mua",
+  "doanh_thu_meta",
+  "co_ket_qua",
   "mui_gio",
   "dong_bo_luc",
   "nguon"
@@ -83,6 +87,32 @@
    "read_only": 1
   },
   {
+   "fieldname": "hoi_thoai",
+   "fieldtype": "Int",
+   "label": "Hội thoại mới (Meta)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "luot_mua",
+   "fieldtype": "Int",
+   "label": "Lượt mua Meta ghi nhận",
+   "read_only": 1
+  },
+  {
+   "fieldname": "doanh_thu_meta",
+   "fieldtype": "Float",
+   "label": "Doanh thu theo Meta (ước tính)",
+   "read_only": 1,
+   "description": "Giá trị lượt mua Meta tự gán cho quảng cáo. Ước tính, không phải doanh thu sổ sách."
+  },
+  {
+   "fieldname": "co_ket_qua",
+   "fieldtype": "Check",
+   "label": "Đã đọc số hội thoại, lượt mua",
+   "read_only": 1,
+   "description": "Dòng đọc trước v805 chưa có các số này; hệ thống tự đọc bù."
+  },
+  {
    "fieldname": "mui_gio",
    "fieldtype": "Data",
    "label": "Múi giờ tài khoản",
@@ -102,7 +132,7 @@
   }
  ],
  "links": [],
- "modified": "2026-11-18 16:00:00.000000",
+ "modified": "2026-12-14 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Chi Phi Quang Cao Ngay",

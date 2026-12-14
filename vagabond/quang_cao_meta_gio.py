@@ -48,9 +48,11 @@ from datetime import timedelta
 KHUNG = ((0, 6), (6, 9), (9, 12), (12, 15), (15, 18), (18, 21), (21, 24))
 TRAN_DOI = 0.2
 CACH_GIO_AP = 24
-TIN = "onsite_conversion.messaging_conversation_started_7d"
-# Meta trả nhiều loại mua chồng lên nhau: lấy loại ĐẦU TIÊN có mặt, không cộng.
-MUA = ("omni_purchase", "purchase", "offsite_conversion.fb_pixel_purchase")
+# v805 (#760): TIN, MUA và rut_ket_qua gom về quang_cao_meta, dùng chung với lượt
+# đọc 07:13 và bản tin sáng. Giữ tên ở đây để nơi gọi cũ không đổi.
+from vagabond import quang_cao_meta as _QM  # noqa: E402
+
+TIN, MUA, rut_ket_qua = _QM.TIN, _QM.MUA, _QM.rut_ket_qua
 MUC_TIEU_NHAN_BIET = {"OUTCOME_AWARENESS", "BRAND_AWARENESS", "REACH", "VIDEO_VIEWS"}
 DANG_CHAY = {"ACTIVE"}
 MIN_DON = 5
@@ -64,19 +66,6 @@ def _so(v):
 		return float(v or 0)
 	except (TypeError, ValueError):
 		return 0.0
-
-
-def rut_ket_qua(actions, action_values=None):
-	"""Tin nhắn mới, số đơn, doanh thu từ mảng actions của Meta. THUẦN."""
-	def bang(ds):
-		return {str((x or {}).get("action_type") or ""): _so((x or {}).get("value")) for x in (ds or [])}
-	a, v = bang(actions), bang(action_values)
-	don = dt = 0.0
-	for k in MUA:
-		if k in a:
-			don, dt = a[k], v.get(k, 0.0)
-			break
-	return {"tin": int(round(a.get(TIN, 0))), "don": int(round(don)), "doanh_thu": int(round(dt))}
 
 
 def gio_tu_nhan(s):

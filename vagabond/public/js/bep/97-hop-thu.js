@@ -228,6 +228,8 @@ function htkCss() {
     '.hk-gys .nu{display:flex;gap:8px;flex-wrap:wrap}',
     '.hk-gys .nu .hk-nb{border-color:#2F6FEB;color:#1f4fb8;background:#fff;max-width:100%;min-width:0}',
     '.hk-gys .nu .hk-nb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '.hk-tl{display:flex;align-items:flex-start;gap:6px;font-size:13px;line-height:1.4;color:var(--ui-text-2,#5a6070);margin:0 4px 12px;justify-content:flex-end;text-align:right}',
+    '.hk-tl svg{flex:none;margin-top:2px;color:#2F6FEB}',
     '.hk-gys .ph{font-size:13px;color:var(--ui-text-2,#5a6070);margin-top:8px;line-height:1.4}',
     '.hk-doi .dm{display:block;margin:2px 0 0;font-size:15px;line-height:1.4;color:var(--ui-ink,#121619)}.hk-doi .dm del{display:inline}',
     '.hk-doi .cu{text-decoration:line-through;color:var(--ui-text-3,#8a90a0)}.hk-doi .hk-g{flex-wrap:wrap}',
@@ -567,7 +569,7 @@ async function htkNapHt(el, ht, o) {
     var cu = el.hkM;
     el.hkM = htkGiuCu(cu, m2);
     var doi = !cu || cu.tin.length !== m2.tin.length || JSON.stringify(cu.goi_y || {}) !== JSON.stringify(m2.goi_y || {}) || (cu.tin.length && m2.tin.length && cu.tin[cu.tin.length - 1].name !== m2.tin[m2.tin.length - 1].name) ||
-      cu.du_thao.length !== m2.du_thao.length || cu.cua_so.mo !== m2.cua_so.mo ||
+      cu.du_thao.length !== m2.du_thao.length || cu.cua_so.mo !== m2.cua_so.mo || (cu.tro_ly || '') !== (m2.tro_ly || '') ||
       (cu.tin.length && m2.tin.length && cu.tin[cu.tin.length - 1].trang_thai !== m2.tin[m2.tin.length - 1].trang_thai);
     if (!doi) return;
     /* v751 (anh Việt 08/12): khung chat thấy tin mới thì danh sách bên trái cập nhật ngay, không chờ lượt tải của nó. */
@@ -650,10 +652,14 @@ function htkVeDaiTin(el, ht, o) {
     }
     html += '<div class="hk-bg' + (ra ? ' p' : '') + '">' + h(phu) + '</div>';
   });
+  /* v810 (#774): một dòng nói lượt trợ lý gần nhất làm gì và vì sao (chờ duyệt, trễ, lỗi, chưa soạn). */
+  if (m.tro_ly) html += '<div class="hk-tl" role="status">' + htkIc('sparkles', 14) + '<span>' + h(m.tro_ly) + '</span></div>';
   m.du_thao.forEach(function (d) {
     html += '<div class="hk-goi" data-dt="' + h(d.name) + '"><div class="h">' + htkIc('sparkles', 16) + 'Trợ lý soạn sẵn, chờ duyệt</div>' +
       (d.nhom_chu && d.nhom_chu.length ? '<div class="hk-c" style="margin-bottom:8px">' + d.nhom_chu.map(function (n) { return htkTt('va', n); }).join('') + '</div>' : '') +
+      (d.ly_do_cho ? '<div class="ng">Chờ duyệt vì: ' + h(d.ly_do_cho) + '</div>' : '') +
       '<div class="nd">' + h(d.noi_dung) + '</div>' +
+      (d.mon_kem && d.mon_kem.length ? '<div class="ng">Gửi kèm thẻ món: ' + h(d.mon_kem.join(', ')) + '</div>' : '') +
       (d.dua_tren ? '<div class="ng">Dựa trên: ' + h(d.dua_tren) + '</div>' : '<div class="ng"></div>') +
       '<div class="nu"><button class="hk-nb c" data-g' + (m.cua_so.mo && m.gui_bat ? '' : ' disabled') + '>' + htkIc('check', 16) + 'Gửi</button>' +
       '<button class="hk-nb" data-s>' + htkIc('pencil', 16) + 'Sửa</button><button class="hk-nb d" data-b>Bỏ</button></div></div>';
@@ -750,7 +756,12 @@ function htkNutLoai(g) {
 /* v777 bong bóng Gợi ý cho Sales. THUẦN (trả HTML): tóm tắt hai dòng và tối đa ba nút việc. */
 function htkGoiYHtml(g) {
   g = g || {};
-  if (!g.bat || (!g.tom_tat && !(g.viec || []).length)) return '';
+  if (!g.bat || (!g.tom_tat && !(g.viec || []).length && !+g.dang_doc && !g.ly_do)) return '';
+  /* v810: khách đã nhắn mới hơn tin gợi ý đã đọc: không hiện tóm tắt, việc của lượt cũ; quá 3 phút thì nói lý do. */
+  if (!g.tom_tat && !(g.viec || []).length) {
+    return '<div class="hk-gys" role="note" aria-label="Gợi ý cho Sales, chỉ Sales thấy"><div class="h">' + htkIc('sparkles', 16) + 'Gợi ý cho Sales <i>· chỉ Sales thấy</i></div>' +
+      '<div class="tt">' + h(g.ly_do || 'Trợ lý đang đọc tin mới, chờ gợi ý mới.') + '</div></div>';
+  }
   var phu = (g.viec || []).filter(function (v) { return v.phu; }).map(function (v) { return v.phu; })[0] || '';
   return '<div class="hk-gys" role="note" aria-label="Gợi ý cho Sales, chỉ Sales thấy"><div class="h">' + htkIc('sparkles', 16) + 'Gợi ý cho Sales <i>· chỉ Sales thấy' +
     (g.tay && g.loai_ai && g.loai_ai !== g.loai ? ' · trợ lý đoán: ' + h(g.loai_ai) : '') + (+g.dang_doc ? ' · đang đọc tin mới, chờ gợi ý mới' : '') + '</i></div>' +
