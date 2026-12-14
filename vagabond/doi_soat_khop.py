@@ -340,6 +340,19 @@ def khoa_dong(dong):
 	return doc("payment_entry") or doc("sales_invoice") or ""
 
 
+def nguon_trung_noi(dong, cac_dong, kieu, kieu_cua):
+	"""Nguồn của dòng KHÁC đã giữ cùng khoá nối (phiếu thu, không có thì hoá đơn)
+	cùng kiểu kênh; không có thì None. THUẦN. Dùng ở bước kế toán xác nhận nối
+	theo tiền, cùng khoá với bộ khớp (v808: hai lần cà cùng bill là hai phiếu)."""
+	k = khoa_dong(dong)
+	return next((khoa_get(r, "nguon") for r in cac_dong
+		if khoa_dong(r) == k and kieu_cua(khoa_get(r, "nguon")) == kieu), None)
+
+
+def khoa_get(r, ten):
+	return r.get(ten) if isinstance(r, dict) else getattr(r, ten, None)
+
+
 def khop_hoa_don(kieu, dong_ds, ung_vien):
 	"""Nối từng dòng bán của vendor với một hoá đơn bán, một đối một.
 

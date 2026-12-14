@@ -443,3 +443,40 @@ def _man_ma_lan_truoc():
 def _man_kiem_lai_ma_khac():
 	la("kiểm lại mã khác", _kq()["kiem_lai_ma_khac"], {"gui_phien": True, "bao_ma_khac": True, "khong_gui_lai": True,
 		"con_luot": True, "xoa_ma": True})
+
+
+@ca("v808 kế toán xác nhận nối theo tiền lần cà thứ hai của cùng bill (phiếu thu khác) thì được; cùng phiếu thu đã nối chắc thì vẫn chặn (Codex #768)")
+def _xac_nhan_hai_lan_ca():
+	from contextlib import nullcontext
+	from vagabond import doi_soat_khop as K
+	from vagabond import doi_soat_vendor as V
+
+	class Hang(dict):
+		__getattr__ = dict.get
+	da_noi = [Hang(nguon="N-1", sales_invoice="SI-9", payment_entry="PE-1")]
+
+	def chay(pe):
+		ghi = {}
+		with patch.object(V, "_chan", lambda *a, **k: None), patch.object(V, "_chan_cong_ty", lambda ct: None), \
+				patch.object(V, "khoa_doi_chieu", lambda *a, **k: nullcontext()), \
+				patch.object(V.frappe.db, "get_value", lambda dt, n, f=None, **k: Hang(name=n, nguon="N-2", company="CT",
+					trang_thai_khop="Nối theo tiền", sales_invoice="SI-9", payment_entry=pe), create=True), \
+				patch.object(V.frappe, "get_all", lambda *a, **k: list(da_noi), create=True), \
+				patch.object(V, "_kieu_nguon", lambda n: "shinhan"), patch.object(V, "_goi_y_con_dung", lambda n: True), \
+				patch.object(V, "_dem_noi", lambda n: None), patch.object(V.frappe, "get_doc", lambda *a: None, create=True), \
+				patch.object(V.frappe, "session", type("S", (), {"user": "ketoan@x"})(), create=True), \
+				patch.object(V.frappe.utils, "now", lambda: "2026-12-14 10:00:00", create=True), \
+				patch.object(V.frappe.db, "set_value", lambda dt, n, v, **k: ghi.__setitem__(n, v), create=True), \
+				patch("vagabond.doi_soat_thu.kiem_xac_nhan", lambda n: None, create=True):
+			try:
+				V.xac_nhan_noi(name="R2")
+				return ghi, ""
+			except Exception as e:
+				return ghi, str(e)
+	ghi, loi = chay("PE-2")
+	la("lần cà thứ hai (PE-2) xác nhận được", (loi, (ghi.get("R2") or {}).get("trang_thai_khop")), ("", "Đã nối"))
+	ghi, loi = chay("PE-1")
+	dung("cùng phiếu PE-1 đã nối chắc: chặn", "đã nối chắc" in loi and "N-1" in loi and not ghi)
+	la("hàm thuần: khoá phiếu thu, cùng kiểu kênh", (K.nguon_trung_noi({"sales_invoice": "SI-9", "payment_entry": "PE-2"}, da_noi, "shinhan", lambda n: "shinhan"),
+		K.nguon_trung_noi({"sales_invoice": "SI-9", "payment_entry": "PE-1"}, da_noi, "grab", lambda n: "shinhan"),
+		K.nguon_trung_noi({"sales_invoice": "SI-9"}, [Hang(nguon="N-3", sales_invoice="SI-9")], "grab", lambda n: "grab")), (None, None, "N-3"))

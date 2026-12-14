@@ -725,14 +725,17 @@ def xac_nhan_noi(name=None):
 		frappe.throw("Không thấy dòng đối soát này. Tải lại màn hình.")
 	_chan_cong_ty(d.company)
 	with khoa_doi_chieu():
-		d = frappe.db.get_value(DT_DONG, name, ["name", "nguon", "trang_thai_khop", "sales_invoice"], as_dict=True)
+		d = frappe.db.get_value(DT_DONG, name, ["name", "nguon", "trang_thai_khop", "sales_invoice", "payment_entry"],
+			as_dict=True)
 		if d.trang_thai_khop != "Nối theo tiền" or not d.sales_invoice:
 			frappe.throw("Dòng này không còn là gợi ý nối theo tiền (có thể vừa được đối chiếu lại). Tải lại màn hình.")
 		if not _goi_y_con_dung(name):
 			frappe.throw("Hoá đơn %s không còn hợp lệ (đã huỷ, đổi tiền hoặc đổi ngày bán). Bấm Đối chiếu lại để máy tìm lại." % d.sales_invoice)
 		kieu = _kieu_nguon(d.nguon)
-		khac = next((r.nguon for r in frappe.get_all(DT_DONG, filters={"sales_invoice": d.sales_invoice, "name": ["!=", name],
-			"trang_thai_khop": ["in", list(khop.GIU_HOA_DON)]}, fields=["nguon"]) if _kieu_nguon(r.nguon) == kieu), None)
+		# v808: khoá theo phiếu thu như bộ khớp (khop.khoa_dong); hai lần cà cùng bill không chặn nhau.
+		khac = khop.nguon_trung_noi(d, frappe.get_all(DT_DONG, filters={"sales_invoice": d.sales_invoice, "name": ["!=", name],
+			"trang_thai_khop": ["in", list(khop.GIU_HOA_DON)]}, fields=["nguon", "sales_invoice", "payment_entry"],
+			limit_page_length=0), kieu, _kieu_nguon)
 		if khac:
 			frappe.throw("Hoá đơn %s đã nối chắc với một dòng của nguồn %s. Bấm Đối chiếu lại để máy tìm lại." % (d.sales_invoice, khac))
 		frappe.db.set_value(DT_DONG, name, {"trang_thai_khop": "Đã nối", "xac_nhan_boi": frappe.session.user,
