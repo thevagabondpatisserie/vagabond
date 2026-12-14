@@ -107,29 +107,38 @@ Sửa theo Codex: xét trên cả yêu cầu đang xử lý, không chỉ câu c
 
 Bản đầu rút từ 37 hội thoại Facebook đọc ngày 06/12 (khoảng 2/3 tới từ quảng cáo Noel) và lượt thử Zalo 14/12. Sẽ dò thêm hội thoại Chat tư vấn khách trên site và Pancake để đếm tần suất từng kịch bản và tìm kịch bản còn thiếu.
 
-| # | Khách hỏi | Trợ lý làm | Tự gửi? |
-|---|---|---|---|
-| 1 | Giá một bánh mùa (Panettone, khúc cây) | Thẻ món + "dùng hay làm quà ạ?" | Có |
-| 2 | Các vị khác nhau thế nào | Mỗi vị một dòng (vị chủ đạo, hợp ai) + thẻ + "thích truyền thống hay mới lạ?" | Có |
-| 3 | Menu, có bánh gì | Link /in-season hay nhóm món + hỏi dịp, số người | Có |
-| 4 | Bánh sinh nhật, chưa biết chọn | Hỏi 3 câu: bao nhiêu người, ngân sách, thích vị gì; rồi gợi ý 1-2 mẫu có thẻ | Có |
-| 5 | Ưu đãi, voucher đơn đầu web | Đúng chương trình trong sổ tay + link | Chờ duyệt (nhóm Giảm giá luôn chờ) |
-| 6 | Có giao không, giờ giao, phí | Câu chuẩn giờ giao, vùng giao + hỏi khu vực và ngày | Có; báo phí cụ thể thì Sales |
-| 7 | Hôm nay có sẵn bánh không | Bánh còn bán hôm nay (Kiểm bánh), nói mềm | Sau PR 5 |
-| 8 | Muốn đặt, chưa nói gì thêm | Hỏi ngày nhận trước, rồi món; gửi link đặt trước hay form | Có (mục 3.3) |
-| 9 | Đã đủ món, ngày, địa chỉ | Gợi ý Sales mở Tạo đơn, trợ lý không xác nhận | Chờ duyệt |
-| 10 | Xin số tài khoản, không quét được QR | Không gửi số tài khoản; nói Sales gửi QR của đúng đơn | Chờ duyệt |
-| 11 | Hỏi đơn web đã đặt ("đơn của anh giao chưa") | Đọc đơn theo hội thoại, báo ngày giao, trạng thái | Chờ duyệt (lộ đơn nhầm người) |
-| 12 | Xin ảnh bánh hoàn thiện | Hẹn Bếp gửi ảnh | Chờ duyệt |
-| 13 | Đi xa, bảo quản, đá khô | Câu chuẩn bảo quản, giao ô tô cho bánh lớn | Có |
-| 14 | Nến, dĩa, sash, thiệp | Giá phụ kiện từ hồ sơ món | Có |
-| 15 | Công ty đặt quà, xin VAT | Hỏi số lượng, ngày, chuyển Sales | Chờ duyệt |
-| 16 | Chê bánh, giao trễ, giao sai | Xin lỗi ngắn, Sales xử lý ngay | Chờ duyệt |
-| 17 | Viết tiếng Anh | Trả lời tiếng Anh cùng luật | Theo công tắc nhóm Tiếng Anh |
-| 18 | Trả lời story, bài đăng ("đẹp quá") | Cảm ơn ngắn + hỏi dịp | Có |
-| 19 | Khách mới, chưa rõ anh hay chị | Hỏi xưng hô (mục 3.4) | Có |
-| 20 | Đặt bàn, giờ mở cửa, địa chỉ quán | Giờ mở cửa, địa chỉ từ dữ liệu web + link /dat-ban | Có |
-| 21 | Khách im sau khi nhận link hay báo giá | Gợi ý Sales nhắc một lần sau 1 ngày | Không tự gửi (Sales bấm) |
+| # | Khách hỏi | Trợ lý làm | Chủ đề | Tự gửi? |
+|---|---|---|---|---|
+| 1 | Giá một bánh mùa (Panettone, khúc cây) | Thẻ món + "dùng hay làm quà ạ?" | hoi_gia | Có |
+| 2 | Các vị khác nhau thế nào | Mỗi vị một dòng (vị chủ đạo, hợp ai) + thẻ + "thích truyền thống hay mới lạ?" | hoi_vi | Có |
+| 3 | Menu, có bánh gì | Link /in-season hay nhóm món + hỏi dịp, số người | tu_van_chon (mới) | Có |
+| 4 | Bánh sinh nhật, chưa biết chọn | Hỏi 3 câu: bao nhiêu người, ngân sách, thích vị gì; rồi gợi ý 1-2 mẫu có thẻ | tu_van_chon (mới) | Có |
+| 5 | Ưu đãi, voucher đơn đầu web | Đúng chương trình trong sổ tay + link | hoi_gia + nhóm Giảm giá | Chờ duyệt (nhóm Giảm giá luôn chờ) |
+| 6 | Có giao không, giờ giao, phí | Câu chuẩn giờ giao, vùng giao + hỏi khu vực và ngày | gio_giao | Có; báo phí cụ thể thì Sales |
+| 7 | Hôm nay có sẵn bánh không | Bánh còn bán hôm nay (Kiểm bánh), nói mềm | con_banh (mới, PR 5) | Sau PR 5 |
+| 8 | Muốn đặt, chưa nói gì thêm | Hỏi ngày nhận trước, rồi món; gửi link đặt trước hay form | muon_dat (mới) | Có (mục 3.3) |
+| 9 | Đã đủ món, ngày, địa chỉ | Gợi ý Sales mở Tạo đơn, trợ lý không xác nhận | dat_don | Chờ duyệt |
+| 10 | Xin số tài khoản, không quét được QR | Không gửi số tài khoản; nói Sales gửi QR của đúng đơn | thanh_toan (mới) | Chờ duyệt |
+| 11 | Hỏi đơn web đã đặt ("đơn của anh giao chưa") | Đọc đơn theo hội thoại, báo ngày giao, trạng thái | hoi_don (mới) | Chờ duyệt (lộ đơn nhầm người) |
+| 12 | Xin ảnh bánh hoàn thiện | Hẹn Bếp gửi ảnh | khac | Chờ duyệt |
+| 13 | Đi xa, bảo quản, đá khô | Câu chuẩn bảo quản, giao ô tô cho bánh lớn | bao_quan (mới) | Có |
+| 14 | Nến, dĩa, sash, thiệp | Giá phụ kiện từ hồ sơ món | hoi_gia | Có |
+| 15 | Công ty đặt quà, xin VAT | Hỏi số lượng, ngày, chuyển Sales | dat_don + nhóm Quà doanh nghiệp | Chờ duyệt |
+| 16 | Chê bánh, giao trễ, giao sai | Xin lỗi ngắn, Sales xử lý ngay | khieu_nai | Chờ duyệt |
+| 17 | Viết tiếng Anh | Trả lời tiếng Anh cùng luật | theo câu hỏi | Theo công tắc nhóm Tiếng Anh |
+| 18 | Trả lời story, bài đăng ("đẹp quá") | Cảm ơn ngắn + hỏi dịp | chao_hoi | Có |
+| 19 | Khách mới, chưa rõ anh hay chị | Hỏi xưng hô (mục 3.4) | máy gửi, không qua mô hình | Có |
+| 20 | Đặt bàn, giờ mở cửa, địa chỉ quán | Giờ mở cửa, địa chỉ từ dữ liệu web + link /dat-ban | thong_tin_quan (mới) | Có |
+| 21 | Khách im sau khi nhận link hay báo giá | Gợi ý Sales nhắc một lần sau 1 ngày | không áp | Không tự gửi (Sales bấm) |
+
+Sửa theo Codex vòng 3: ở chế độ Duyệt tin quan trọng chỉ 4 chủ đề `hoi_gia`, `hoi_vi`, `gio_giao`, `chao_hoi` được tự gửi (`CHU_DE_THUONG`), còn `khac` luôn chờ duyệt. Không mở `khac`. Các ô "Có" có chủ đề mới cần thêm đúng chủ đề đó vào danh sách được tự gửi, mỗi chủ đề một ca kiểm `quyet_gui` (tự gửi khi đúng chủ đề, chờ duyệt khi dính nhóm quan trọng hay `can_nguoi`):
+
+- `bao_quan` (kịch bản 13): bảo quản, dùng trong bao lâu, đi xa;
+- `thong_tin_quan` (kịch bản 20): giờ mở cửa, địa chỉ, đặt bàn, lấy từ dữ liệu web;
+- `tu_van_chon` (kịch bản 3, 4): hỏi menu, nhờ chọn bánh; câu trả lời chỉ hỏi nhu cầu hay gợi ý mẫu có thẻ, không báo còn bánh;
+- `muon_dat` (kịch bản 8): theo mục 3.3.
+
+Chủ đề mới chỉ được tự gửi sau khi đạt bộ đề (mục 3.8) cho chính chủ đề đó. Trước đó các kịch bản này tự gửi ở chế độ Tự động, chờ duyệt ở Duyệt tin quan trọng. `thanh_toan`, `hoi_don`, `con_banh` là chủ đề mới chỉ để xếp loại và ghi lý do, không vào danh sách tự gửi.
 
 Lỗi rơi đơn đã thấy ở 37 hội thoại cũ và cách kịch bản chặn: gửi link rồi im (luôn kèm một câu hỏi đi tiếp), không hỏi ngày nhận (ngày nhận là câu hỏi đầu của kịch bản 8), tin chào quảng cáo lặp (trợ lý không chào lại khi kênh đã chào).
 
