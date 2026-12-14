@@ -281,6 +281,38 @@ def _dong_gom_giu_chi_tiet():
 	la("tin dài nguyên văn, không cắt", ra[1][0], con[1]["noi_dung"])
 
 
+@ca("v817 Codex #779 P1: bản vá đổi Tin nhận sang mã gom rồi bước dọn sau migrate (don_tin_da_bo) vẫn giữ nguyên, chạy lại cũng giữ")
+def _ban_va_roi_don_sau_migrate():
+	f = kz.frappe
+	dong = [{"name": "Z1", "ten_nhom": "Kế toán", "tin_nhan": "kt_app_da_duyet, hd_trung"},
+		{"name": "Z2", "ten_nhom": "Kho", "tin_nhan": "kho_da_nhap, kho_ton_am, ma_go_sai"},
+		{"name": "Z3", "ten_nhom": "Trống", "tin_nhan": ""}]
+
+	class _D(dict):
+		def __getattr__(self, k):
+			return self.get(k)
+
+	def get_all(dt, filters=None, fields=None, **k):
+		return [_D(d) for d in dong]
+
+	def set_value(dt, ten, truong, gia, **k):
+		next(d for d in dong if d["name"] == ten)[truong] = gia
+	db = types.SimpleNamespace(has_column=lambda *a: True, set_value=set_value)
+	with patch.object(f, "db", db, create=True), patch.object(f, "get_all", get_all, create=True), \
+			patch.object(f, "clear_cache", lambda **k: None, create=True), \
+			patch.object(f, "logger", lambda *a, **k: types.SimpleNamespace(info=lambda *a: None), create=True), \
+			patch.object(f, "log_error", lambda *a, **k: (_ for _ in ()).throw(AssertionError(a)), create=True), \
+			patch.object(kz, "tich_theo_moc", lambda ma: 0):
+		la("bản vá đổi hai nhóm", kz.doi_sang_tin_gop(), 2)
+		sau_va = [d["tin_nhan"] for d in dong]
+		la("mã gom", sau_va[:2], ["v1_kt, c1_kt", "v11_kho, b2_kho, ma_go_sai"])
+		bo = kz.don_tin_da_bo()
+		la("bước dọn chỉ gỡ mã gõ sai, không gỡ mã gom", [x["bo"] for x in bo], [["ma_go_sai"]])
+		la("Tin nhận giữ mã gom", [d["tin_nhan"] for d in dong], ["v1_kt, c1_kt", "v11_kho, b2_kho", ""])
+		la("migrate lần sau không gỡ gì", kz.don_tin_da_bo(), [])
+	la("mọi mã gom là mã hợp lệ của bước dọn", kz.go_ma_da_bo(", ".join(kz.TIN_GOP))[1], [])
+
+
 @ca("v817 xa_tin_gom: nhóm đang giờ im thì chờ hết im; việc đã xong thì bỏ; mạng hỏng thì giữ lại gửi lượt sau")
 def _xa_gom_bien():
 	hom = D(2026, 12, 14)

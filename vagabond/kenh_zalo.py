@@ -2004,7 +2004,8 @@ def xem_truoc(loai="viec"):
 def go_ma_da_bo(tin_nhan, danh_muc=None):
 	"""THUẦN: (chuỗi Tin nhận mới, [mã đã gỡ]). Giữ thứ tự và các mã còn trong
 	danh mục; không có mã nào bị gỡ thì trả nguyên chuỗi cũ."""
-	dm = set(TIN if danh_muc is None else danh_muc)
+	# Codex #779 P1: từ v817 ô Tin nhận lưu mã GOM (TIN_GOP), mã nguồn (TIN) vẫn hợp lệ.
+	dm = (set(TIN) | set(TIN_GOP)) if danh_muc is None else set(danh_muc)
 	ma = [x.strip() for x in str(tin_nhan or "").replace(";", ",").split(",") if x.strip()]
 	bo = [x for x in ma if x not in dm]
 	if not bo:

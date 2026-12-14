@@ -60,6 +60,9 @@ def _ban_va_817():
 	with patch.object(frappe, "get_all", side_effect=chi_dong_ca):
 		la("lần đầu đổi ba nhóm có tích", vp.execute(), 3)
 		la("chạy lại không đổi", vp.execute(), 0)
+		# Codex #779 P1: bước dọn after_migrate chạy ngay sau bản vá không được gỡ mã gom.
+		from vagabond import kenh_zalo
+		la("bước dọn sau migrate không gỡ mã gom", kenh_zalo.don_tin_da_bo(), [])
 	la("bậc hai kiểm kê: 48 lên 72, 60 giữ", [frappe.db.get_value("Vagabond Viec Tu Dong", n, "han2") for n in viec], ["72", "60"])
 	doc = {n: frappe.db.get_value("Vagabond Kenh Zalo", n, "tin_nhan") for n in ten}
 	la("nhóm kế toán: phiếu chi, buổi sáng, cuối ngày", doc[ten[0]], "v1_kt, v15_kt, c1_kt")
