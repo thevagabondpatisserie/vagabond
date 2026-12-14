@@ -85,6 +85,8 @@ LOAI_HU_HD = "Hoan ung HD"
 LOAI_HU = "Hoan ung"
 LOAI_VAO_LO = (LOAI_NCC, LOAI_TKCT, LOAI_HU_HD, LOAI_HU)
 LOAI_HOAN_UNG = (LOAI_HU_HD, LOAI_HU)
+# Hình thức chi mặc định của thân ghi nhận (ho_so_tt._ghi_nhan_da_tra, _dung_ke_hoach_chi).
+PT_MAC_DINH = "Chuyển khoản"
 NHAN_LOAI = {LOAI_NCC: "Công nợ nhà cung cấp", LOAI_TKCT: "Chi từ TK công ty",
 	LOAI_HU_HD: "Hoàn ứng có HĐ", LOAI_HU: "Hoàn ứng không HĐ"}
 # Nhóm cho chip lọc màn Lập lô chi (không đưa mã loại thô lên màn).
@@ -781,7 +783,10 @@ def _nguon_cua(doc):
 		if not ((doc.get("loai") or "") == LOAI_HU and doc.get("trang_thai") == HS_CHO_GD and chua_hd):
 			return None, str(e)[:200]
 		cty = _hs()._cong_ty_chung_tu()
-		so_cai, _ba = tra_tien_app.tk_tien_chi(cty, doc.get("phuong_thuc"), doc.get("tk_chi"))
+		# Codex #776 vòng 2: hồ sơ tao_hoan_ung chưa có hình thức; thân ghi nhận
+		# (_ghi_nhan_da_tra, _dung_ke_hoach_chi) mặc định "Chuyển khoản", không phải None.
+		pt = doc.get("phuong_thuc") or PT_MAC_DINH
+		so_cai, _ba = tra_tien_app.tk_tien_chi(cty, pt, doc.get("tk_chi"))
 		if not so_cai:
 			return None, str(e)[:200]
 	bas = frappe.get_all("Bank Account", filters={"company": cty, "account": so_cai, "disabled": 0},

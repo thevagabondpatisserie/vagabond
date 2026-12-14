@@ -263,9 +263,37 @@ def _hoan_ung_cho_gd_nguon():
 			um.patch.object(lc, "_hs", lambda: hs), um.patch.object(fr, "get_all", lambda *a, **k: ba):
 		n, loi = lc._nguon_cua(_hoan_ung_cho_gd())
 		la("lấy được nguồn", (n or {}).get("tk"), "MB-GIA-0001")
-		la("gọi đúng hàm của thân ghi nhận, đúng công ty chứng từ và tk_chi của hồ sơ", goi, [("CTY", None, "")])
+		la("gọi đúng hàm của thân ghi nhận, hình thức mặc định Chuyển khoản như thân ghi nhận", goi, [("CTY", "Chuyển khoản", "")])
 		la("đã duyệt mà vẫn thiếu hoá đơn thì không đoán", lc._nguon_cua(_hoan_ung_cho_gd(trang_thai="Da duyet"))[0], None)
 		la("hoàn ứng có HĐ lỗi nguồn thì không đoán", lc._nguon_cua(_hoan_ung_cho_gd(loai="Hoan ung HD"))[0], None)
 		la("TK công ty lỗi nguồn thì không đoán", lc._nguon_cua(_hoan_ung_cho_gd(loai="TK cong ty"))[0], None)
 	la("chỉ một lần đoán theo thân ghi nhận", len(goi), 1)
+	del fr.local.message_log
+
+
+@ca("v816 lô chi (Codex #776 vòng 2): hoàn ứng chờ giám đốc chưa có hình thức lấy tài khoản của Chuyển khoản (MB), không lấy mặc định công ty (OCB)")
+def _hoan_ung_cho_gd_hinh_thuc():
+	from vagabond import doi_chieu_app as dca
+	from vagabond import tra_tien_app as tt
+
+	fr.local.message_log = []
+
+	def hong(doc):
+		raise fr.ValidationError("Hồ sơ chưa xác định được nguồn chi: thiếu tài khoản.")
+
+	def tk_tien_chi(cty, pt=None, ba=None):
+		# Mặc định công ty là OCB; hình thức Chuyển khoản trỏ MB.
+		return ("112-GIA-MB", "MB-GIA-0001") if pt == "Chuyển khoản" else ("112-GIA-OCB", "OCB-GIA-0002")
+	theo_tk = {"112-GIA-MB": [fr._dict(name="MB-GIA-0001", bank="MB - Ngân hàng TMCP Quân đội")],
+		"112-GIA-OCB": [fr._dict(name="OCB-GIA-0002", bank="OCB - Ngân hàng Phương Đông")]}
+	hs = types.SimpleNamespace(_cong_ty_chung_tu=lambda: "CTY")
+	with um.patch.object(dca, "_nguon", hong), um.patch.object(tt, "tk_tien_chi", tk_tien_chi), \
+			um.patch.object(lc, "_hs", lambda: hs), \
+			um.patch.object(fr, "get_all", lambda *a, **k: theo_tk.get(k["filters"]["account"], [])):
+		n, loi = lc._nguon_cua(_hoan_ung_cho_gd())
+		la("nguồn là tài khoản của hình thức Chuyển khoản", (n or {}).get("tk"), "MB-GIA-0001")
+		la("nhận là MB nên không bị chặn khỏi lô", (n or {}).get("mb"), True)
+		d = _hoan_ung_cho_gd()
+		d.update(phuong_thuc="Tiền mặt")
+		la("hồ sơ đã chọn hình thức khác thì giữ hình thức đó", lc._nguon_cua(d)[0]["tk"], "OCB-GIA-0002")
 	del fr.local.message_log
