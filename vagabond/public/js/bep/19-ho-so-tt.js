@@ -4147,7 +4147,7 @@ function hsChonHdSau(hs, uv) {
    chuyển, máy dò sao kê; kế toán bấm Ghi nhận các dòng đã khớp. Máy chủ:
    vagabond/lo_chi.py. Tiền tố lc = lô chi. */
 
-var LC = { ngay: 30, tt: '', nhom: '', kq: '', sau: '', unc: '', chon: {}, uvTt: '', uvTim: '' };
+var LC = { ngay: 30, tt: '', nhom: '', kq: '', sau: '', unc: '', chon: {}, uvTt: '', uvTim: '', uvLoai: '' };
 var LC_MAU = {
   'Dat': ['#ecfdf5', '#a7f3d0', '#047857', '✓'],
   'Can xem': ['#fffbeb', '#fde68a', '#92400e', '!'],
@@ -4197,7 +4197,7 @@ async function scrLoChi() {
   catch (e) { frame('Lô chi MB', '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || 'Không tải được') + '</div></div>'); return; }
   var rows = kq.rows || [], Q = kq.quyen || {};
   var html = '<div class="card" style="padding:12px 14px;font-size:13.5px;line-height:1.6;color:#374151">' +
-    'Máy soát từng hồ sơ nhà cung cấp rồi xuất tệp lô MB. Sửa dữ liệu chi là phải duyệt lại.</div>';
+    'Máy soát từng hồ sơ chuyển khoản (nhà cung cấp, TK công ty, hoàn ứng) rồi xuất tệp lô MB. Sửa dữ liệu chi là phải duyệt lại.</div>';
   if (Q.fin) html += '<button class="btn" id="lcMoi" style="min-height:44px">➕ Lập lô chi mới</button>';
   var TT = [{ k: '', nhan: 'Tất cả', loc: function () { return true; } }];
   ['Nhap', 'Ke toan duyet', 'Da xuat', 'Xong', 'Huy'].forEach(function (t) {
@@ -4255,25 +4255,31 @@ function lcVeTao(rows) {
   var TT = [{ k: '', nhan: 'Tất cả', loc: function () { return true; } },
     { k: 'Cho giam doc', nhan: 'Chờ giám đốc', loc: function (r) { return r.trang_thai === 'Cho giam doc'; } },
     { k: 'Da duyet', nhan: 'Đã duyệt', loc: function (r) { return r.trang_thai === 'Da duyet'; } }];
-  var loc = rows.filter(locTim(TT, LC.uvTt).loc).filter(function (r) {
+  /* v811: lô nhận thêm hồ sơ chi từ TK công ty và hoàn ứng (anh Việt 14/12/2026). */
+  var LOAI = [{ k: '', nhan: 'Mọi loại', loc: function () { return true; } },
+    { k: 'lo_ncc', nhan: 'Nhà cung cấp', loc: function (r) { return (r.nhom || 'ncc') === 'ncc'; } },
+    { k: 'lo_tkct', nhan: 'TK công ty', loc: function (r) { return r.nhom === 'tkct'; } },
+    { k: 'lo_hu', nhan: 'Hoàn ứng', loc: function (r) { return r.nhom === 'hu'; } }];
+  var loc = rows.filter(locTim(TT, LC.uvTt).loc).filter(locTim(LOAI, LC.uvLoai).loc).filter(function (r) {
     return vgbKhop([r.ten_ncc, r.ho_so], LC.uvTim || '');
   });
   var chon = rows.filter(function (r) { return LC.chon[r.ho_so]; });
   var tong = chon.reduce(function (a, r) { return a + Number(r.so_tien || 0); }, 0);
-  var html = '<div class="card" style="padding:12px 14px;font-size:13.5px;line-height:1.6;color:#374151">Hồ sơ đã qua kế toán duyệt, chưa nằm lô nào. Máy kiểm ngay khi lập.</div>' +
-    '<div class="card" style="padding:10px 12px">' + locHang(TT, LC.uvTt, 'data-uvtt', rows) +
+  var html = '<div class="card" style="padding:12px 14px;font-size:13.5px;line-height:1.6;color:#374151">Hồ sơ chuyển khoản (công nợ nhà cung cấp, chi từ TK công ty, hoàn ứng) đã qua kế toán duyệt, chưa nằm lô nào. Máy kiểm ngay khi lập. Một lô chỉ chi từ một tài khoản MB.</div>' +
+    '<div class="card" style="padding:10px 12px">' + locHang(TT, LC.uvTt, 'data-uvtt', rows) + locHang(LOAI, LC.uvLoai, 'data-uvloai', rows) +
     '<input id="lcTim" class="tin" style="margin:8px 0 0;min-height:44px;font-size:14px" placeholder="Tìm nhà cung cấp hoặc mã hồ sơ" value="' + h(LC.uvTim) + '">' +
     '<div style="display:flex;gap:8px;margin-top:8px">' + posChipNut('data-uvall="1"', 'Chọn cả ' + loc.length + ' hồ sơ đang hiện', false) +
     posChipNut('data-uvbo="1"', 'Bỏ chọn hết', false, true) + '</div></div>';
   html += '<div class="sec">Hồ sơ chờ chuyển tiền (' + loc.length + ')</div><div class="card">';
-  if (!rows.length) html += '<div class="emp" style="padding:24px"><div class="e1">📁</div><div>Không có hồ sơ nhà cung cấp nào đang chờ chuyển tiền.</div></div>';
+  if (!rows.length) html += '<div class="emp" style="padding:24px"><div class="e1">📁</div><div>Không có hồ sơ chuyển khoản nào đang chờ chuyển tiền.</div></div>';
   else if (!loc.length) html += '<div class="emp" style="padding:24px"><div class="e1">📁</div><div>Không có hồ sơ theo bộ lọc này.</div></div>';
   loc.forEach(function (r) {
     var on = !!LC.chon[r.ho_so];
     html += '<div class="hub" data-uv="' + h(r.ho_so) + '" style="min-height:44px' + (on ? ';background:#f0fdfa' : '') + '">' +
       '<div class="hi" style="background:' + (on ? '#0d9488;color:#fff' : '#f3f4f6') + '">' + (on ? '✓' : '') + '</div>' +
-      '<div class="ht"><div class="h1">' + h(r.ten_ncc) + '</div><div class="h2">' + h(r.ho_so) + ' · ' + money(r.so_tien) + ' đ</div>' +
+      '<div class="ht"><div class="h1">' + h(r.ten_ncc) + '</div><div class="h2">' + h(r.ho_so) + ' · ' + money(r.so_tien) + ' đ' + (r.tk_chi ? ' · từ ' + h(r.tk_chi) : '') + '</div>' +
       '<div style="margin-top:5px;display:flex;flex-wrap:wrap;gap:5px">' + lcChip(r.nhan, r.trang_thai === 'Da duyet' ? LC_MAU['Dat'] : LC_MAU['Can xem']) +
+      (r.nhom && r.nhom !== 'ncc' ? lcChip(r.loai_nhan || r.loai, ['#eff6ff', '#bfdbfe', '#1d4ed8']) : '') +
       (r.co_tk ? '' : lcChip('Chưa có tài khoản', LC_MAU['Bi chan'])) + '</div></div></div>';
   });
   html += '</div>';
@@ -4281,6 +4287,7 @@ function lcVeTao(rows) {
   var b = document.getElementById('vgbBody');
   b.addEventListener('click', function (e) {
     var t = e.target.closest('[data-uvtt]'); if (t) { LC.uvTt = t.getAttribute('data-uvtt'); return lcVeTao(rows); }
+    t = e.target.closest('[data-uvloai]'); if (t) { LC.uvLoai = t.getAttribute('data-uvloai'); return lcVeTao(rows); }
     if (e.target.closest('[data-uvall]')) { loc.forEach(function (r) { LC.chon[r.ho_so] = 1; }); return lcVeTao(rows); }
     if (e.target.closest('[data-uvbo]')) { LC.chon = {}; return lcVeTao(rows); }
     t = e.target.closest('[data-uv]'); if (t) {

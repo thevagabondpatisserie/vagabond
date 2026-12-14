@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Lô chi công nợ nhà cung cấp trên MB: máy gom, kiểm, xuất tệp, đối chiếu (v780).
+"""Lô chi nhà cung cấp trên MB: máy gom, kiểm, xuất tệp, đối chiếu (v780).
+
+v811: lô nhận thêm hồ sơ chi từ TK công ty và hoàn ứng (anh Việt 14/12/2026);
+mọi dòng của một lô phải chi từ cùng một tài khoản MB.
 
 Vì sao có tệp này
 -----------------
@@ -72,6 +75,20 @@ HS_DA_DUYET = "Da duyet"
 HS_DA_TRA = "Da thanh toan"
 HS_VAO_LO = (HS_CHO_GD, HS_DA_DUYET)
 LOAI_NCC = "NCC"
+# v811 (anh Việt 14/12/2026, chọn trên thẻ rồi nhắn thêm): lô nhận mọi loại
+# hồ sơ chuyển khoản. Chi từ TK công ty trả thẳng nhà cung cấp như công nợ NCC.
+# Hoàn ứng (có hay không hoá đơn) trả cho NGƯỜI ỨNG: người ứng cũng là một
+# Supplier (ho_so_tt.tao_ho_so, tao_hoan_ung đặt nha_cung_cap = người ứng),
+# nên tài khoản nhận soát với Bank Account của chính người ứng.
+LOAI_TKCT = "TK cong ty"
+LOAI_HU_HD = "Hoan ung HD"
+LOAI_HU = "Hoan ung"
+LOAI_VAO_LO = (LOAI_NCC, LOAI_TKCT, LOAI_HU_HD, LOAI_HU)
+LOAI_HOAN_UNG = (LOAI_HU_HD, LOAI_HU)
+NHAN_LOAI = {LOAI_NCC: "Công nợ nhà cung cấp", LOAI_TKCT: "Chi từ TK công ty",
+	LOAI_HU_HD: "Hoàn ứng có HĐ", LOAI_HU: "Hoàn ứng không HĐ"}
+# Nhóm cho chip lọc màn Lập lô chi (không đưa mã loại thô lên màn).
+NHOM_LOAI = {LOAI_NCC: "ncc", LOAI_TKCT: "tkct", LOAI_HU_HD: "hu", LOAI_HU: "hu"}
 
 # Cài đặt mặc định (quyết định 5). Ô trên Vagabond Settings bỏ trống thì dùng
 # số này; người dùng điền 0 là giá trị đã chọn (đọc bằng "is None").
@@ -154,38 +171,90 @@ def _so(v):
 	return ("%d" % f) if f == int(f) else ("%.3f" % f).rstrip("0").rstrip(".")
 
 
-def kiem_tk(stk, ds_tk_ncc, ncc_khac, ngan_hang_chuan, hom_nay, cd):
+def kiem_tk(stk, ds_tk_ncc, ncc_khac, ngan_hang_chuan, hom_nay, cd, ai="nhà cung cấp"):
 	"""Tài khoản nhận của một dòng. THUẦN.
 
 	ds_tk_ncc: list dict {so (đã làm sạch), sua (date), nh (tên ngân hàng của
 	Bank Account đó theo danh mục MB, rỗng là chưa ghi)} các Bank Account của
 	chính nhà cung cấp. Số và ngân hàng phải khớp CÙNG một Bank Account. ncc_khac: list tên nhà cung cấp KHÁC khai cùng số.
-	ngan_hang_chuan: tên ngân hàng đúng danh mục MB, rỗng là không khớp."""
+	ngan_hang_chuan: tên ngân hàng đúng danh mục MB, rỗng là không khớp.
+	ai: chữ gọi người nhận trong câu lý do ("người ứng" với hồ sơ hoàn ứng)."""
 	ra = []
 	if not stk:
 		return [(CHAN, "Hồ sơ chưa có số tài khoản nhận.")]
 	cua = [t for t in ds_tk_ncc or [] if t.get("so") == stk]
 	if not cua:
-		ra.append((CHAN, "Số tài khoản trên hồ sơ không có trong danh sách tài khoản của nhà cung cấp. "
-			"Thu mua khai tài khoản cho nhà cung cấp trước, hoặc sửa tài khoản trên hồ sơ."))
+		ra.append((CHAN, "Số tài khoản trên hồ sơ không có trong danh sách tài khoản của %s. "
+			"Khai tài khoản cho %s trước, hoặc sửa tài khoản trên hồ sơ." % (ai, ai)))
 	else:
 		so_ngay = cd["lo_chi_tk_moi_ngay"]
 		moi = [t for t in cua if t.get("sua") and (hom_nay - t["sua"]).days < int(so_ngay or 0)]
 		if moi:
-			ra.append((XEM, "Tài khoản nhận mới khai hay sửa ngày %s (dưới %s ngày). Gọi nhà cung cấp xác nhận trước khi chuyển." % (
-				moi[0]["sua"].strftime("%d/%m/%Y"), so_ngay)))
+			ra.append((XEM, "Tài khoản nhận mới khai hay sửa ngày %s (dưới %s ngày). Gọi %s xác nhận trước khi chuyển." % (
+				moi[0]["sua"].strftime("%d/%m/%Y"), so_ngay, ai)))
 		if ngan_hang_chuan:
 			co_nh = [t.get("nh") for t in cua if t.get("nh")]
 			if not co_nh:
-				ra.append((XEM, "Tài khoản đã khai cho nhà cung cấp chưa ghi ngân hàng, máy không đối chiếu được ngân hàng. "
-					"Thu mua ghi ngân hàng cho tài khoản, hoặc gọi nhà cung cấp xác nhận."))
+				ra.append((XEM, "Tài khoản đã khai cho %s chưa ghi ngân hàng, máy không đối chiếu được ngân hàng. "
+					"Ghi ngân hàng cho tài khoản, hoặc gọi %s xác nhận." % (ai, ai)))
 			elif ngan_hang_chuan not in co_nh:
 				ra.append((CHAN, "Ngân hàng trên hồ sơ (%s) khác ngân hàng đã khai cho số tài khoản này (%s). Mở hồ sơ chọn lại ngân hàng." % (
 					ngan_hang_chuan, ", ".join(sorted(set(co_nh))))))
 	if ncc_khac:
-		ra.append((CHAN, "Số tài khoản này cũng đang khai cho nhà cung cấp khác: %s. Kiểm lại trước khi chuyển." % ", ".join(sorted(ncc_khac))))
+		ra.append((CHAN, "Số tài khoản này cũng đang khai cho người nhận khác: %s. Kiểm lại trước khi chuyển." % ", ".join(sorted(ncc_khac))))
 	if not ngan_hang_chuan:
 		ra.append((CHAN, "Tên ngân hàng trên hồ sơ không khớp danh mục ngân hàng của MB. Mở hồ sơ chọn lại ngân hàng."))
+	return ra
+
+
+def la_mb(ten):
+	"""Tên ngân hàng (hay tên Bank Account) có phải MB không. THUẦN.
+
+	Nhận mã đứng trước " - " của danh mục ("MB - Ngân hàng TMCP Quân đội"),
+	tên gõ tắt "MB Bank", hoặc chữ "Quân đội". Không nhận MBV, CIMB."""
+	s = str(ten or "").strip()
+	if not s:
+		return False
+	ma = s.split(" - ")[0].strip().upper().replace(" ", "")
+	return ma in ("MB", "MBBANK") or "quân đội" in s.lower() or "quan doi" in s.lower()
+
+
+def nguon_chung(ds_nguon):
+	"""Tài khoản chi chung của lô: tài khoản nhiều dòng nhất, bằng nhau thì
+	dòng đứng trước. Bỏ qua dòng chưa xác định nguồn. THUẦN.
+
+	ds_nguon: list dict {tk, ten, mb} hoặc None, theo thứ tự dòng."""
+	dem, dau = {}, []
+	for n in ds_nguon or []:
+		tk = (n or {}).get("tk")
+		if not tk:
+			continue
+		if tk not in dem:
+			dau.append(tk)
+		dem[tk] = dem.get(tk, 0) + 1
+	if not dau:
+		return ""
+	return max(dau, key=lambda t: (dem[t], -dau.index(t)))
+
+
+def kiem_nguon(x):
+	"""Tài khoản chi của một dòng. THUẦN.
+
+	Một tệp lô MB chỉ trừ tiền từ MỘT tài khoản MB. x: nguon ({tk, ten, mb}
+	hoặc None là chưa xác định), loi_nguon, nguon_lo (tk chung của lô)."""
+	n = x.get("nguon")
+	if not n or not n.get("tk"):
+		return [(CHUA, "Chưa xác định được tài khoản chi của hồ sơ%s." % (
+			(": " + x["loi_nguon"]) if x.get("loi_nguon") else ""))]
+	ra = []
+	ten = n.get("ten") or n["tk"]
+	if not n.get("mb"):
+		ra.append((CHAN, "Hồ sơ chi từ tài khoản %s, không phải tài khoản MB. Tệp lô MB chỉ trừ tiền từ MB: "
+			"chuyển trên ngân hàng đó và bỏ hồ sơ khỏi lô." % ten))
+	lo = x.get("nguon_lo") or ""
+	if lo and n["tk"] != lo:
+		ra.append((CHAN, "Hồ sơ chi từ tài khoản %s, khác tài khoản chi chung của lô (%s). Một tệp lô MB chỉ trừ "
+			"từ một tài khoản: bỏ hồ sơ khỏi lô và lập lô riêng." % (ten, x.get("ten_nguon_lo") or lo)))
 	return ra
 
 
@@ -204,8 +273,8 @@ def kiem_dong(x, cd):
 	  tiền trong 30 ngày), nhac_mb (cắt chữ), ma_mat (nội dung mất mã),
 	  co_email, hom_nay."""
 	ly, nhac = [], []
-	if x.get("loai") != LOAI_NCC:
-		ly.append((CHAN, "Lô chi đợt đầu chỉ nhận hồ sơ công nợ nhà cung cấp."))
+	if x.get("loai") not in LOAI_VAO_LO:
+		ly.append((CHAN, "Loại hồ sơ này không chuyển bằng lô chi."))
 	tt = x.get("trang_thai")
 	if tt == HS_DA_TRA:
 		ly.append((CHAN, "Hồ sơ đã ghi nhận Đã thanh toán. Không chuyển lần hai."))
@@ -229,10 +298,17 @@ def kiem_dong(x, cd):
 				hd.get("ten"), tien_vn(hd.get("so_tien")), tien_vn(hd.get("con_no")))))
 	if int(x.get("khoan_khong_hd") or 0):
 		ly.append((XEM, "Có %d khoản chưa có hoá đơn mua (chi trước, hoá đơn về sau)." % int(x["khoan_khong_hd"])))
+	if int(x.get("khoan_chung_tu") or 0):
+		nhac.append("Có %d khoản chi không hoá đơn, kèm chứng từ." % int(x["khoan_chung_tu"]))
+	if x.get("loai") == LOAI_TKCT and (x.get("nguon") or {}).get("tk"):
+		nhac.append("Chi từ TK công ty: tài khoản chi %s." % (x["nguon"].get("ten") or x["nguon"]["tk"]))
+	ly += kiem_nguon(x)
 	a, b = kiem_nhap(x.get("nhap"), cd)
 	ly += a
 	nhac += b
-	ly += kiem_tk(x.get("stk"), x.get("ds_tk_ncc"), x.get("ncc_khac"), x.get("ngan_hang_chuan"), x["hom_nay"], cd)
+	hu = x.get("loai") in LOAI_HOAN_UNG
+	ly += kiem_tk(x.get("stk"), x.get("ds_tk_ncc"), x.get("ncc_khac"), x.get("ngan_hang_chuan"), x["hom_nay"], cd,
+		ai="người ứng" if hu else "nhà cung cấp")
 	da_chi = float(x.get("da_chi") or 0)
 	# Tiền đã ra đủ: chặn CHUYỂN lần hai, nhưng không chặn DUYỆT (anh Việt giữ
 	# thứ tự linh hoạt: kế toán chuyển trước, giám đốc duyệt sau; Codex #721).
@@ -245,12 +321,13 @@ def kiem_dong(x, cd):
 	if x.get("lo_khac"):
 		ly.append((CHAN, "Hồ sơ đang nằm trong lô %s. Bỏ khỏi lô đó trước." % x["lo_khac"]))
 	if x.get("trung"):
-		ly.append((XEM, "Cùng nhà cung cấp, cùng số tiền trong %d ngày: %s. Kiểm có trả trùng không." % (SO_NGAY_TRUNG, ", ".join(x["trung"]))))
+		ly.append((XEM, "Cùng " + ("người ứng" if hu else "nhà cung cấp") + ", cùng số tiền trong %d ngày: %s. Kiểm có trả trùng không." % (SO_NGAY_TRUNG, ", ".join(x["trung"]))))
 	if x.get("ma_mat"):
 		ly.append((CHAN, "Nội dung chuyển khoản mất mã hồ sơ sau khi làm sạch, máy sẽ không đối chiếu được."))
 	for c in x.get("nhac_mb") or []:
 		ly.append((XEM, c + "."))
-	if not x.get("co_email"):
+	if not x.get("co_email") and not hu:
+		# Hoàn ứng cố ý không mang email nhà cung cấp (ho_so_tt.tao_ho_so).
 		nhac.append("Nhà cung cấp chưa có email kế toán: thư báo đã thanh toán sẽ không tự gửi.")
 	return {"ket_qua": gop_muc(ly + da_ra), "ket_qua_duyet": gop_muc(ly), "ly_do": ly + da_ra, "nhac": nhac}
 
@@ -669,13 +746,41 @@ def _dong_tep(doc):
 	}
 
 
-def _doc_dong(doc, tep, tru_ma, sepay):
+def _nguon_cua(doc):
+	"""Tài khoản chi của hồ sơ: một nguồn với Dò SePay (`doi_chieu_app._nguon`).
+
+	Trả ({tk, ten, mb}, "") hoặc (None, lý do). Lỗi đọc nguồn không bật hộp
+	thông báo trên màn lô: xoá thông báo frappe.throw vừa thêm."""
+	from vagabond import doi_chieu_app
+
+	so_tb = len(frappe.local.message_log or [])
+	try:
+		cty, tk, _con = doi_chieu_app._nguon(doc)
+	except frappe.ValidationError as e:
+		if frappe.local.message_log:
+			del frappe.local.message_log[so_tb:]
+		return None, str(e)[:200]
+	bas = frappe.get_all("Bank Account", filters={"company": cty, "account": tk},
+		fields=["name", "bank"], limit_page_length=0)
+	if doc.get("tk_chi") and any(b.name == doc.tk_chi for b in bas):
+		bas = [b for b in bas if b.name == doc.tk_chi]
+	ten = ", ".join(sorted(b.name for b in bas)) or tk
+	mb = bool(bas) and all(la_mb(b.bank) or la_mb(b.name) for b in bas)
+	return {"tk": tk, "ten": ten, "mb": mb}, ""
+
+
+def _doc_dong(doc, tep, tru_ma, sepay, nguon=None, loi_nguon="", nguon_lo="", ten_nguon_lo=""):
 	from vagabond.khop_sao_ke import co_ma
 
-	ds_hd, khong_hd = {}, 0
+	ds_hd, khong_hd, chung_tu = {}, 0, 0
+	tay = (doc.loai or LOAI_NCC) in (LOAI_TKCT,) + LOAI_HOAN_UNG
 	for d in doc.get("dong") or []:
 		if d.get("hoa_don"):
 			ds_hd[d.hoa_don] = ds_hd.get(d.hoa_don, 0) + flt(d.so_tien)
+		elif tay and not cint(d.get("cho_hoa_don")):
+			# Chi từ TK công ty, hoàn ứng gõ tay không hoá đơn: chứng từ là căn
+			# cứ, không phải "chi trước, hoá đơn về sau".
+			chung_tu += 1
 		else:
 			khong_hd += 1
 	hoa_don = []
@@ -687,7 +792,8 @@ def _doc_dong(doc, tep, tru_ma, sepay):
 	return {
 		"trang_thai": doc.trang_thai, "loai": doc.loai or LOAI_NCC, "so_tien": tep["so_tien"],
 		"phai_chuyen": tep["phai"], "loi_phai_chuyen": tep["loi_phai"],
-		"hoa_don": hoa_don, "khoan_khong_hd": khong_hd, "nhap": _nhap_cua(list(ds_hd)),
+		"hoa_don": hoa_don, "khoan_khong_hd": khong_hd, "khoan_chung_tu": chung_tu, "nhap": _nhap_cua(list(ds_hd)),
+		"nguon": nguon, "loi_nguon": loi_nguon, "nguon_lo": nguon_lo, "ten_nguon_lo": ten_nguon_lo,
 		"stk": tep["so_tk"], "ds_tk_ncc": _tk_ncc(doc.nha_cung_cap), "ncc_khac": _ncc_khac(tep["so_tk"], doc.nha_cung_cap),
 		"ngan_hang_chuan": tep["chuan"], "da_chi": sp.get("chi"), "so_gd_chi": sp.get("so_gd"),
 		"lo_khac": _lo_khac(doc.name, tru_ma), "trung": _trung(doc, tep["so_tien"]),
@@ -703,11 +809,18 @@ def _kiem_lai(lo):
 	ds = [d.ho_so for d in lo.dong]
 	sepay = hs._sepay_theo_ma_app(ds)
 	tep_cu = {d.ho_so: d for d in lo.dong}
-	moi = []
+	doc_tep = []
 	for ten in ds:
 		doc = frappe.get_doc(DT_HS, ten)
-		tep = _dong_tep(doc)
-		kq = kiem_dong(_doc_dong(doc, tep, lo.name, sepay), cd)
+		nguon, loi = _nguon_cua(doc)
+		doc_tep.append((ten, doc, _dong_tep(doc), nguon, loi))
+	# Một tệp lô MB trừ từ một tài khoản: chọn tài khoản chung trước, rồi mới
+	# kiểm từng dòng (v809).
+	chung = nguon_chung([n for _t, _d, _p, n, _l in doc_tep])
+	ten_chung = next((n.get("ten") for _t, _d, _p, n, _l in doc_tep if n and n.get("tk") == chung), chung)
+	moi = []
+	for ten, doc, tep, nguon, loi in doc_tep:
+		kq = kiem_dong(_doc_dong(doc, tep, lo.name, sepay, nguon, loi, chung, ten_chung), cd)
 		cu = tep_cu[ten]
 		moi.append(dict(tep, nha_cung_cap=doc.nha_cung_cap, ten_ncc=doc.ten_ncc, ket_qua=kq["ket_qua"],
 			ly_do=json.dumps({"ly_do": kq["ly_do"], "nhac": kq["nhac"], "kq_duyet": kq["ket_qua_duyet"]}, ensure_ascii=False),
@@ -903,11 +1016,13 @@ def ds(so_ngay=30):
 
 @frappe.whitelist()
 def ung_vien():
-	"""Hồ sơ NCC kế toán đã duyệt (chờ giám đốc hoặc đã duyệt), chưa nằm lô nào."""
+	"""Hồ sơ chuyển khoản (NCC, chi từ TK công ty, hoàn ứng) kế toán đã duyệt
+	(chờ giám đốc hoặc đã duyệt), chưa nằm lô nào."""
 	hs = _hs()
 	_chan(hs.VAI_FIN, "lập lô chi")
-	hang = frappe.get_all(DT_HS, filters={"loai": LOAI_NCC, "trang_thai": ["in", list(HS_VAO_LO)]},
-		fields=["name", "ten_ncc", "nha_cung_cap", "trang_thai", "con_lai", "tong_tien", "ngay", "stk_nhan", "email_ncc"],
+	hang = frappe.get_all(DT_HS, filters={"loai": ["in", list(LOAI_VAO_LO)], "trang_thai": ["in", list(HS_VAO_LO)]},
+		fields=["name", "ten_ncc", "nha_cung_cap", "trang_thai", "con_lai", "tong_tien", "ngay", "stk_nhan", "email_ncc",
+			"loai", "tk_chi"],
 		order_by="ngay asc, name asc", limit_page_length=0)
 	giu = set()
 	if hang:
@@ -921,7 +1036,9 @@ def ung_vien():
 		ra.append({"ho_so": r.name, "ten_ncc": r.ten_ncc or r.nha_cung_cap, "ncc": r.nha_cung_cap,
 			"trang_thai": r.trang_thai, "nhan": hs.NHAN.get(r.trang_thai, r.trang_thai),
 			"so_tien": flt(r.con_lai if r.con_lai is not None else r.tong_tien), "ngay": str(r.ngay or ""),
-			"co_tk": bool((r.stk_nhan or "").strip()), "co_email": bool((r.email_ncc or "").strip())})
+			"co_tk": bool((r.stk_nhan or "").strip()), "co_email": bool((r.email_ncc or "").strip()),
+			"loai": r.loai or LOAI_NCC, "loai_nhan": NHAN_LOAI.get(r.loai or LOAI_NCC, r.loai),
+			"nhom": NHOM_LOAI.get(r.loai or LOAI_NCC, ""), "tk_chi": r.tk_chi or ""})
 	return {"rows": ra}
 
 

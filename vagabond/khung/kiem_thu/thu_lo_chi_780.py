@@ -39,6 +39,8 @@ def _x(**doi):
 		"stk": "0001112223", "ds_tk_ncc": [{"so": "0001112223", "sua": D(2026, 6, 1), "nh": "NGAN HANG GIA - Chi nhanh gia"}], "ncc_khac": [],
 		"ngan_hang_chuan": "NGAN HANG GIA - Chi nhanh gia", "da_chi": 0, "so_gd_chi": 0, "lo_khac": "", "trung": [],
 		"nhac_mb": [], "ma_mat": False, "co_email": True, "hom_nay": HOM,
+		# v811: tài khoản chi của dòng và của lô (một nguồn, MB).
+		"nguon": {"tk": "112-GIA-MB", "ten": "MB-GIA-0001", "mb": True}, "nguon_lo": "112-GIA-MB",
 	}
 	x.update(doi)
 	return x
@@ -56,12 +58,13 @@ def _muc():
 	la("chưa kiểm thắng xem", lc.gop_muc([(lc.XEM, "a"), (lc.CHUA, "c")]), lc.CHUA)
 
 
-@ca("v780 lô chi: thứ tự linh hoạt, hồ sơ chờ giám đốc vào lô như đã duyệt; chưa qua kế toán, đã thanh toán, khác loại NCC thì chặn")
+@ca("v780 lô chi: thứ tự linh hoạt, hồ sơ chờ giám đốc vào lô như đã duyệt; chưa qua kế toán, đã thanh toán, loại lạ thì chặn")
 def _trang_thai():
 	la("chờ giám đốc", _kq(trang_thai="Cho giam doc")["ket_qua"], lc.DAT)
 	la("chờ kế toán bị chặn", _kq(trang_thai="Cho ke toan")["ket_qua"], lc.CHAN)
 	la("đã thanh toán bị chặn", _kq(trang_thai="Da thanh toan")["ket_qua"], lc.CHAN)
-	la("hoàn ứng bị chặn ở lô đầu", _kq(loai="Hoan ung")["ket_qua"], lc.CHAN)
+	# v811: hoàn ứng vào lô được (anh Việt 14/12/2026); loại lạ vẫn chặn.
+	la("loại không chuyển bằng lô bị chặn", _kq(loai="Tra truoc")["ket_qua"], lc.CHAN)
 
 
 @ca("v780 lô chi: số tiền, hoá đơn, chưa tính được số phải chuyển")

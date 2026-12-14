@@ -1,0 +1,155 @@
+"""v811 Lô chi MB nhận hồ sơ chi từ TK công ty và hoàn ứng, trên ERPNext thật.
+
+Cổng kế toán H10.5: lô chi không lập bút toán riêng. "Ghi nhận các dòng đã
+khớp" đi đúng điều kiện v727 (`tu_ghi_nhan_app._xet`) và đúng thân ghi nhận
+`ho_so_tt._ghi_nhan_da_tra` mà kế toán đang bấm tay cho hai loại hồ sơ này.
+Ca chứng minh trên ERPNext thật:
+  - hồ sơ Chi từ TK công ty có hoá đơn: Nợ 331 đúng hoá đơn, Có đúng tài khoản
+    ngân hàng của dòng sao kê, đủ tiền, sao kê đối chiếu lõi;
+  - hồ sơ Hoàn ứng có HĐ: phiếu chi mang ĐÚNG nhà cung cấp của hoá đơn (không
+    mang người ứng), Nợ 331 đúng hoá đơn, Có đúng ngân hàng, đủ tiền;
+  - lập lô đọc đúng cột thật (tk_chi, Bank Account.bank): tài khoản chi là MB
+    của ca nên không bị chặn vì ngân hàng; hai hồ sơ chi từ hai tài khoản khác
+    nhau thì dòng lệch bị chặn;
+  - hồ sơ hoàn ứng soát tài khoản nhận với Bank Account của chính người ứng.
+
+Cách ly: dựng nhà cung cấp, người ứng, ngân hàng, sao kê GIẢ của ca theo đúng
+cách ca v727; thư báo nhà cung cấp và dòng thời gian lô bị chặn trong ca; phép
+kiểm cuối chứng minh bản ghi thật giữ nguyên.
+"""
+import frappe
+from frappe.utils import today
+from unittest.mock import patch
+
+from vagabond import ho_so_tt as hs
+from vagabond import lo_chi as lc
+from vagabond.khung.kiem_that.nen import ca, la, dung, _DA_TAO, cong_ty
+from vagabond.khung.kiem_that.thu_ho_so_tt_v445 import _hoa_don_mua, _unc_gia
+from vagabond.khung.kiem_that.thu_tu_ghi_nhan_727 import _dem_that, _luu, _ncc_gia, _ngan_hang_gia
+
+DT = "Vagabond Ho So TT"
+
+
+def _ho_so(loai, tien, tk_nhan_cua=None):
+	"""Hồ sơ Đã duyệt của ca, có UNC và một dòng sao kê riêng mang mã hồ sơ.
+
+	loai "TK cong ty": tiền trả thẳng nhà cung cấp của hoá đơn.
+	loai "Hoan ung HD": người ứng (Supplier giả riêng) nhận tiền, hoá đơn là
+	của nhà cung cấp giả khác. tk_nhan_cua: khai Bank Account nhận cho ai."""
+	cty = cong_ty()
+	tk, ba = _ngan_hang_gia(cty)
+	hd = _hoa_don_mua(tien, ncc=_ncc_gia())
+	h = frappe.new_doc(DT)
+	h.ma = hs._sinh_ma()
+	h.loai, h.ngay, h.tk_chi = loai, today(), ba
+	if loai == "Hoan ung HD":
+		ung = _ncc_gia()
+		h.nha_cung_cap = h.nguoi_ung = ung
+		h.ten_ncc = h.ten_nguoi_ung = frappe.db.get_value("Supplier", ung, "supplier_name")
+	else:
+		h.nha_cung_cap, h.ten_ncc = hd.supplier, hd.supplier_name
+		h.loai_cp_thue = "Chi phi hop le"
+	h.trang_thai, h.da_tam_ung = hs.TT_DA_DUYET, 0
+	h.append("dong", {"hoa_don": hd.name, "so_hd_ncc": hd.bill_no, "tong_hd": hd.grand_total,
+		"con_no": hd.outstanding_amount, "so_tien": hd.outstanding_amount})
+	if tk_nhan_cua:
+		so = "811" + frappe.generate_hash(length=9)
+		from vagabond.ngan_hang import chuan_hoa_hoac_bao
+		_luu(frappe.get_doc({"doctype": "Bank Account", "account_name": "Nhận 811 " + frappe.generate_hash(length=8),
+			"bank": chuan_hoa_hoac_bao("MB"), "party_type": "Supplier", "party": tk_nhan_cua(h, hd),
+			"bank_account_no": so}))
+		h.stk_nhan, h.ngan_hang_nhan, h.ten_nhan = so, "MB", h.ten_ncc
+	_luu(h)
+	frappe.db.set_value(DT, h.name, {"nguoi_tao": "lap-thu@example.com", "fin_boi": "ketoan-thu@example.com",
+		"gd_boi": "gd-thu@example.com"}, update_modified=False)
+	_unc_gia(h)
+	g = frappe.new_doc("Bank Transaction")
+	g.date, g.bank_account, g.deposit, g.withdrawal = today(), ba, 0, tien
+	g.description = "CK %s KIEM 811" % h.name.replace(".", "")
+	g.reference_number = "FT-KIEM811-%s" % frappe.generate_hash(length=5)
+	_luu(g)
+	g.submit()
+	return hd, h, g, ba
+
+
+def _tao_lo(ds):
+	with patch.object(lc, "_vet", lambda *a, **k: None):
+		lo = lc.tao(frappe.as_json(ds))
+	_DA_TAO.append((lc.DT, lo["ma"]))
+	return lo
+
+
+def _ghi(lo):
+	with patch.object(hs, "_tu_gui_thu_bao", return_value={"gui": 0, "vi_sao": "Chặn thư trong ca kiểm"}), \
+			patch.object(lc, "_vet", lambda *a, **k: None):
+		return lc.ghi_nhan_khop(lo["ma"])
+
+
+def _so_cai(h, g, hd, tien, ten):
+	bo = hs._but_toan_cua_ho_so(h.name)
+	_DA_TAO.extend((b["doctype"], b["name"]) for b in bo)
+	la("%s: một bút toán" % ten, len(bo), 1)
+	pe = frappe.get_doc(bo[0]["doctype"], bo[0]["name"])
+	la("%s: là phiếu chi" % ten, pe.doctype, "Payment Entry")
+	tk_nh = frappe.db.get_value("Bank Account", g.bank_account, "account")
+	gl = frappe.get_all("GL Entry", filters={"voucher_type": pe.doctype, "voucher_no": pe.name, "is_cancelled": 0},
+		fields=["account", "debit", "credit", "party"])
+	la("%s: Nợ đúng tài khoản phải trả, đúng nhà cung cấp của hoá đơn" % ten,
+		[(r.account, float(r.debit), r.party) for r in gl if float(r.debit) > 0], [(hd.credit_to, float(tien), hd.supplier)])
+	la("%s: Có đúng tài khoản ngân hàng của dòng sao kê" % ten,
+		[(r.account, float(r.credit)) for r in gl if float(r.credit) > 0], [(tk_nh, float(tien))])
+	la("%s: trả vào đúng hoá đơn" % ten, [(r.reference_name, float(r.allocated_amount)) for r in pe.references], [(hd.name, float(tien))])
+	g.reload()
+	la("%s: sao kê đã đối chiếu lõi" % ten, g.status, "Reconciled")
+
+
+@ca("v811 lô chi: hồ sơ Chi từ TK công ty qua Ghi nhận các dòng đã khớp: Nợ 331 đúng hoá đơn, Có đúng ngân hàng, đủ tiền, sao kê đối chiếu lõi")
+def _tkct():
+	tien = 2730000
+	truoc = _dem_that()
+	hd, h, g, ba = _ho_so("TK cong ty", tien)
+	lo = _tao_lo([h.name])
+	d = lo["dong"][0]
+	dung("tài khoản chi MB của ca không bị chặn vì ngân hàng",
+		not any("không phải tài khoản MB" in x["cau"] for x in d["ly_do"]))
+	dung("tài khoản chi của ca không bị coi là chưa rõ", not any("Chưa xác định được tài khoản chi" in x["cau"] for x in d["ly_do"]))
+	kq = _ghi(lo)
+	la("ghi nhận được", [(x["ho_so"], x["ok"]) for x in kq["ket_qua"]], [(h.name, 1)])
+	la("hồ sơ thành Đã thanh toán", frappe.db.get_value(DT, h.name, "trang_thai"), hs.TT_DA_TRA)
+	_so_cai(h, g, hd, tien, "TK công ty")
+	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
+
+
+@ca("v811 lô chi: hồ sơ Hoàn ứng có HĐ qua Ghi nhận các dòng đã khớp: phiếu chi mang đúng nhà cung cấp của hoá đơn, Nợ 331, Có đúng ngân hàng, đủ tiền")
+def _hoan_ung():
+	tien = 1460000
+	truoc = _dem_that()
+	hd, h, g, ba = _ho_so("Hoan ung HD", tien, tk_nhan_cua=lambda h, hd: h.nguoi_ung)
+	lo = _tao_lo([h.name])
+	d = lo["dong"][0]
+	dung("tài khoản khai cho chính người ứng thì không bị chặn vì tài khoản nhận",
+		not any("danh sách tài khoản" in x["cau"] for x in d["ly_do"]))
+	kq = _ghi(lo)
+	la("ghi nhận được", [(x["ho_so"], x["ok"]) for x in kq["ket_qua"]], [(h.name, 1)])
+	_so_cai(h, g, hd, tien, "Hoàn ứng có HĐ")
+	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
+
+
+@ca("v811 lô chi: hoàn ứng mà tài khoản nhận là của nhà cung cấp (không phải người ứng) thì Bị chặn, câu gọi người ứng")
+def _hoan_ung_sai_tk():
+	hd, h, g, ba = _ho_so("Hoan ung HD", 1310000, tk_nhan_cua=lambda h, hd: hd.supplier)
+	lo = _tao_lo([h.name])
+	d = lo["dong"][0]
+	la("bị chặn", d["ket_qua"], lc.CHAN)
+	dung("lý do nói tài khoản của người ứng", any("người ứng" in x["cau"] for x in d["ly_do"] if x["muc"] == lc.CHAN))
+
+
+@ca("v811 lô chi: hai hồ sơ chi từ hai tài khoản khác nhau trong một lô thì dòng lệch tài khoản chung bị chặn (đọc cột tk_chi, Bank Account thật)")
+def _hai_nguon():
+	hd, h, g, ba = _ho_so("TK cong ty", 1120000)
+	hd2, h2, g2, ba2 = _ho_so("TK cong ty", 1240000)
+	lo = _tao_lo([h.name, h2.name])
+	dong = {d["ho_so"]: d for d in lo["dong"]}
+	la("dòng thứ hai lệch tài khoản chung bị chặn", dong[h2.name]["ket_qua"], lc.CHAN)
+	dung("lý do nói tài khoản chung", any("tài khoản chi chung của lô" in x["cau"] for x in dong[h2.name]["ly_do"]))
+	dung("dòng đầu không bị chặn vì tài khoản chung", not any("tài khoản chi chung của lô" in x["cau"] for x in dong[h.name]["ly_do"]))

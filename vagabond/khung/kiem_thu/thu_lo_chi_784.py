@@ -111,6 +111,7 @@ def _dung_lai(lo):
 	with um.patch.object(lc, "_hs", lambda: types.SimpleNamespace(_sepay_theo_ma_app=lambda ds: {})), \
 			um.patch.object(lc, "cai_dat", lambda: {}), um.patch.object(fr, "get_doc", lambda *a, **k: doc), \
 			um.patch.object(lc, "_dong_tep", lambda d: dict(tep)), um.patch.object(lc, "_doc_dong", lambda *a: {}), \
+			um.patch.object(lc, "_nguon_cua", lambda d: ({"tk": "112-GIA", "ten": "MB-GIA", "mb": True}, "")), \
 			um.patch.object(lc, "kiem_dong", lambda *a: {"ket_qua": lc.DAT, "ly_do": [], "nhac": [], "ket_qua_duyet": lc.DAT}):
 		lc._kiem_lai(lo)
 	return lo
