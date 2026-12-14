@@ -40,6 +40,7 @@
   "sec_noi",
   "trang_thai_khop",
   "sales_invoice",
+  "payment_entry",
   "purchase_invoice",
   "van_don",
   "ghi_chu_khop",
@@ -249,6 +250,14 @@
    "search_index": 1
   },
   {
+   "fieldname": "payment_entry",
+   "label": "Phiếu thu cà thẻ tại quầy",
+   "fieldtype": "Link",
+   "options": "Payment Entry",
+   "read_only": 1,
+   "description": "Máy ghi khi dòng báo cáo thẻ nối với một lần cà thẻ thu nợ tại quầy (một tờ có thể cà nhiều lần)."
+  },
+  {
    "fieldname": "purchase_invoice",
    "label": "Hoá đơn mua",
    "fieldtype": "Link",
@@ -340,5 +349,5 @@
  "title_field": "ma_don",
  "description": "#420 v579 đối soát vendor: một sự kiện trong báo cáo vendor (đơn, phí, chuyến, giao dịch thẻ)",
  "creation": "2026-10-06 12:00:00.000000",
- "modified": "2026-10-07 14:00:00.000000"
+ "modified": "2026-12-14 12:00:00.000000"
 }

@@ -2,8 +2,8 @@
 
 Dựng hoá đơn GIẢ đã ghi sổ 500.000 cho một khách giả, khách đã trả 200.000 (một
 phiếu thu thật qua lõi `thu_tien.ghi_thu_tien`), còn nợ 300.000. Một quầy giả
-KT806-... có ca mở thật (`ca_quay.mo_ca`). Gọi ĐÚNG cửa của màn quầy
-`thu_no_quay.thu` rồi đọc lại:
+KT806-... có ca mở thật (`ca_quay.mo_ca`). Gọi ĐÚNG hai cửa của màn quầy
+(`thu_no_quay.bat_dau` giữ lượt, `thu_no_quay.thu` ghi lượt) rồi đọc lại:
 - một Payment Entry ĐÃ GHI SỔ, hình thức thẻ, Nợ tài khoản thẻ, Có phải thu đúng
   khách, trỏ đúng hoá đơn, ngày thu hôm nay, khoá chống trùng mang mã chuẩn chi;
 - hoá đơn hết nợ (sổ cái và số còn nợ của màn), tờ hoá đơn không đổi, không có
@@ -11,10 +11,14 @@ KT806-... có ca mở thật (`ca_quay.mo_ca`). Gọi ĐÚNG cửa của màn qu
 - bấm lại, kiểm lại sau mất phản hồi: không lập thêm, sổ cái không ghi thêm;
 - cùng mã chuẩn chi cho hoá đơn khác bị chặn;
 - ca quầy cộng đúng một lần vào dòng hình thức thẻ, không vào tiền mặt;
-- đối soát thẻ thấy đúng một ứng viên của hoá đơn, theo ngày thu và mã chuẩn chi.
+- đối soát thẻ thấy mỗi lần cà một ứng viên (khoá phiếu thu), chỉ đọc phiếu của ca.
 Các ca biên: chưa mở ca, sai máy thẻ (OnePay), quá số nợ, máy chưa báo thành công,
-màn cũ, thu một phần rồi thu nốt, hai máy cùng thu một tờ, chưa khai tài khoản,
-sai quyền, hoá đơn đang trong phiếu đòi nợ.
+màn cũ, thu một phần rồi thu nốt, hai máy xin giữ lượt cùng một tờ, mất phản hồi
+rồi mở lại, máy báo không thành công (bỏ lượt), tờ được thu ở đường khác khi
+đang cà, chưa khai tài khoản, sai quyền, hoá đơn đang trong phiếu đòi nợ.
+
+Giới hạn: khung nen.py bỏ qua commit, nên "hai máy" ở đây là hai lời gọi nối
+tiếp trên một kết nối (khoá hàng + ô lượt), chưa phải hai kết nối song song.
 
 Cách ly (H8 loại 15): tài khoản tiền của hình thức thẻ được THAY trong ca bằng tài
 khoản giả tạo trong điểm lưu (patch `thu_tien.tk_tien_thu`), không ghi vào Mode of
@@ -121,8 +125,22 @@ def _da_tra_truoc(n, so=200000):
 	return ra
 
 
+def _bat(n, so, con_bao, pt=SH, si=None):
+	return q.bat_dau(si or n.si.name, n.diem, pt, so, con_bao)
+
+
 def _thu(n, so, con_bao, ma=None, pt=SH, may_ok=1, si=None):
-	return q.thu(si or n.si.name, n.diem, pt, so, con_bao, ma or n.ma, may_ok)
+	"""Chuỗi của thu ngân: giữ lượt, cà, ghi. Ghi bị chặn thì ca tự bỏ lượt (thu
+	ngân thật sẽ bấm Máy báo không thành công) để lần thử sau bắt đầu lại được."""
+	si = si or n.si.name
+	r = _bat(n, so, con_bao, pt, si)
+	if not r.get("ok"):
+		frappe.throw("Tờ đang có lượt cà khác.")
+	try:
+		return q.thu(si, r["cho"]["phien"], ma or n.ma, may_ok)
+	except frappe.ValidationError:
+		q.bo_cho(si, r["cho"]["phien"], "da_huy")
+		raise
 
 
 def _chan(nhan, ham, chu):
@@ -169,7 +187,15 @@ def _vong_doi():
 		_chan("mã sai dạng", lambda: _thu(n, 300000, 300000, ma="12345678"), "6 ký tự")
 		la("các lần bị chặn không lập phiếu nào", _pe_cua(n.si.name), pe_truoc)
 
-		ra = khong_nem("cà thẻ 300.000", lambda: _thu(n, 300000, 300000))
+		bd = khong_nem("giữ lượt", lambda: _bat(n, 300000, 300000))
+		if not bd:
+			return
+		la("giữ được lượt, đúng máy, số, quầy", (bd["ok"], bd["cho"]["pt"], bd["cho"]["so"], bd["cho"]["quay"]),
+			(1, SH, 300000.0, n.diem))
+		la("màn xem trước thấy lượt, không cho bắt đầu lượt khác", (q.xem_truoc(n.si.name, n.diem)["cho"]["phien"],
+			q.xem_truoc(n.si.name, n.diem)["duoc_thu"]), (bd["cho"]["phien"], 0))
+		ra_phien = bd["cho"]["phien"]
+		ra = khong_nem("cà thẻ 300.000", lambda: q.thu(n.si.name, ra_phien, n.ma, 1))
 		if not ra:
 			return
 		_DA_TAO.append(("Payment Entry", ra["pe"]))
@@ -196,9 +222,9 @@ def _vong_doi():
 		la("bút toán của chính hoá đơn không đổi", frappe.db.count("GL Entry", {"voucher_no": n.si.name, "is_cancelled": 0}),
 			gl_hd_truoc)
 
-		lai = khong_nem("bấm lại cùng mã (mất phản hồi)", lambda: _thu(n, 300000, 300000))
+		lai = khong_nem("bấm lại cùng mã (mất phản hồi)", lambda: q.thu(n.si.name, ra_phien, n.ma, 1))
 		la("bấm lại: trả đúng phiếu cũ", (lai["ok"], lai["da_co"], lai["pe"]), (1, 1, pe.name))
-		la("kiểm lại lần thu: đã ghi", q.kiem_lan_thu(n.si.name, n.diem, SH, n.ma), {"co": 1, "pe": pe.name, "so": 300000.0,
+		la("kiểm lại lần thu: đã ghi", q.kiem_lan_thu(n.si.name, n.ma), {"co": 1, "pe": pe.name, "so": 300000.0,
 			"pt": SH, "da_ghi_so": 1})
 		la("không lập thêm phiếu", sorted(_pe_cua(n.si.name)), sorted(pe_truoc + [pe.name]))
 		la("sổ cái không ghi thêm", _gl([pe.name]), gl)
@@ -210,9 +236,10 @@ def _vong_doi():
 		pt_ca = pt_ca[0] if isinstance(pt_ca, tuple) else pt_ca
 		la("ca quầy: dòng thẻ cộng đúng một lần, không cộng tiền mặt", (flt(pt_ca.get(SH)), flt(pt_ca.get("Tiền mặt"))),
 			(300000.0, 0.0))
-		uv = [u for u in q.ung_vien_doi_soat([SH], nowdate(), nowdate(), n.cty) if u["name"] in (n.si.name, n.dc.name)]
-		la("đối soát thẻ: một ứng viên đúng hoá đơn, ngày thu, số, mã", [(u["name"], u["ngay"], u["tien"], u["ma"]) for u in uv],
-			[(n.si.name, nowdate(), 300000, [n.ma])])
+		la("ghi xong thì hết lượt", q.xem_truoc(n.si.name, n.diem)["cho"], None)
+		uv = q.ung_vien_doi_soat([SH], nowdate(), nowdate(), n.cty, chi_phieu=[pe.name])
+		la("đối soát thẻ (chỉ phiếu của ca): một ứng viên đúng hoá đơn, phiếu, ngày thu, số, mã",
+			[(u["name"], u["pe"], u["ngay"], u["tien"], u["ma"]) for u in uv], [(n.si.name, pe.name, nowdate(), 300000, [n.ma])])
 		la("đối soát không lập chứng từ: phiếu thu vẫn như cũ", sorted(_pe_cua(n.si.name)), sorted(pe_truoc + [pe.name]))
 
 
@@ -237,21 +264,77 @@ def _mot_phan():
 		pt_ca = ca_quay._doanh_thu_he_thong(n.diem, mo_luc, now_datetime())
 		pt_ca = pt_ca[0] if isinstance(pt_ca, tuple) else pt_ca
 		la("ca cộng đủ hai lần cà", flt(pt_ca.get(SH)), 300000.0)
+		uv = q.ung_vien_doi_soat([SH], nowdate(), nowdate(), n.cty, chi_phieu=[a["pe"], b["pe"]])
+		la("đối soát: hai lần cà là hai ứng viên của cùng hoá đơn, khoá theo phiếu thu",
+			sorted((u["name"], u["pe"], u["tien"], u["ma"][0]) for u in uv),
+			sorted([(n.si.name, a["pe"], 100000, n.ma), (n.si.name, b["pe"], 200000, "B80602")]))
+		la("không truyền phiếu của ca thì không đọc gì", q.ung_vien_doi_soat([SH], nowdate(), nowdate(), n.cty, chi_phieu=[]), [])
 
 
-@ca("v806 hai máy cùng thu một tờ (hai mã khác nhau, cùng số trên màn): chỉ lần đầu ghi, lần sau bị chặn, hoá đơn không âm nợ")
+@ca("v806 hai máy cùng xin giữ lượt một tờ: chỉ máy đầu được giữ (được bảo cà), máy sau thấy đúng lượt đó; ghi một phiếu, hoá đơn không âm nợ")
 def _hai_may():
 	n = _dung_nen()
 	with _canh(n):
 		_da_tra_truoc(n)
 		_mo_ca(n)
-		a = khong_nem("máy 1", lambda: _thu(n, 300000, 300000, ma="A80601"))
-		if a:
-			_DA_TAO.append(("Payment Entry", a["pe"]))
-		_chan("máy 2 cùng số trên màn", lambda: _thu(n, 300000, 300000, ma="A80602"), "không còn nợ")
+		a = khong_nem("máy 1 xin giữ", lambda: _bat(n, 300000, 300000))
+		b = khong_nem("máy 2 xin giữ", lambda: _bat(n, 300000, 300000))
+		if not a or not b:
+			return
+		la("chỉ máy 1 được giữ, máy 2 thấy lượt máy 1", (a["ok"], b["ok"], b["cho"]["phien"]), (1, 0, a["cho"]["phien"]))
+		_chan("máy 2 tự đặt phiên khác", lambda: q.thu(n.si.name, "PHIEN-GIA", "A80602", 1), "đã cũ")
+		r = khong_nem("máy 2 ghi tiếp đúng lượt (đổi máy)", lambda: q.thu(n.si.name, a["cho"]["phien"], "A80601", 1))
+		if r:
+			_DA_TAO.append(("Payment Entry", r["pe"]))
+		_chan("lượt đã ghi, máy 1 gửi mã khác", lambda: q.thu(n.si.name, a["cho"]["phien"], "A80603", 1), "không có lượt")
 		la("một phiếu thẻ, hoá đơn 0 không âm", (len([p for p in _pe_cua(n.si.name)
 			if frappe.db.get_value("Payment Entry", p, "mode_of_payment") == SH]),
 			flt(frappe.db.get_value("Sales Invoice", n.si.name, "outstanding_amount"))), (1, 0.0))
+
+
+@ca("v806 mất phản hồi khi ghi rồi mở lại: lượt đã hết, kiểm lại thấy phiếu, gửi lại cùng mã trả phiếu cũ; máy báo không thành công thì bỏ lượt, không ghi; tờ thu ở đường khác khi đang cà thì không ghi, lượt vẫn giữ")
+def _mat_phan_hoi():
+	n = _dung_nen()
+	with _canh(n):
+		_da_tra_truoc(n)
+		_mo_ca(n)
+		bd = khong_nem("giữ lượt", lambda: _bat(n, 300000, 300000))
+		if not bd:
+			return
+		phien = bd["cho"]["phien"]
+		_chan("bỏ lượt không lý do", lambda: q.bo_cho(n.si.name, phien, ""), "lý do")
+		khong_nem("máy báo không thành công: bỏ lượt", lambda: q.bo_cho(n.si.name, phien, "khong_thanh_cong"))
+		x = q.xem_truoc(n.si.name, n.diem)
+		la("bỏ lượt: không phiếu, tờ thu lại được", (x["cho"], x["duoc_thu"], len(_pe_cua(n.si.name))), (None, 1, 1))
+		bd = khong_nem("giữ lượt mới", lambda: _bat(n, 300000, 300000))
+		if not bd:
+			return
+		ra = khong_nem("ghi (màn mất phản hồi)", lambda: q.thu(n.si.name, bd["cho"]["phien"], n.ma, 1))
+		if not ra:
+			return
+		_DA_TAO.append(("Payment Entry", ra["pe"]))
+		x = q.xem_truoc(n.si.name, n.diem)
+		la("mở lại: hết lượt, không cho thu, thấy lần cà", (x["cho"], x["duoc_thu"], [p["pe"] for p in x["da_thu_pos"]]),
+			(None, 0, [ra["pe"]]))
+		la("kiểm lại theo mã", q.kiem_lan_thu(n.si.name, n.ma)["pe"], ra["pe"])
+		lai = khong_nem("gửi lại cùng mã", lambda: q.thu(n.si.name, bd["cho"]["phien"], n.ma, 1))
+		la("trả phiếu cũ, không lập thêm", (lai["da_co"], lai["pe"], len(_pe_cua(n.si.name))), (1, ra["pe"], 2))
+
+	m = _dung_nen()
+	with _canh(m):
+		_da_tra_truoc(m)
+		_mo_ca(m)
+		bd = khong_nem("giữ lượt", lambda: _bat(m, 300000, 300000))
+		if not bd:
+			return
+		khac = khong_nem("tờ được thu bằng chuyển khoản ở đường khác", lambda: tt.ghi_thu_tien(m.si.name,
+			[{"pt": "Chuyển khoản", "so_tien": 300000}], nguon="kt806-khac"))
+		for x in khac or []:
+			_DA_TAO.append(("Payment Entry", x))
+		truoc = _pe_cua(m.si.name)
+		_chan("ghi lượt khi tờ đã hết nợ", lambda: q.thu(m.si.name, bd["cho"]["phien"], m.ma, 1), "không còn nợ")
+		la("không lập phiếu thẻ, lượt vẫn giữ để quản lý xử lý", (_pe_cua(m.si.name), q.xem_truoc(m.si.name, m.diem)["cho"]["phien"]),
+			(truoc, bd["cho"]["phien"]))
 
 
 @ca("v806 chưa khai tài khoản cho máy thẻ: màn báo, cửa thu chặn bằng câu của lõi, không lập phiếu")
@@ -261,7 +344,8 @@ def _chua_khai():
 		_da_tra_truoc(n)
 		_mo_ca(n)
 		x = q.xem_truoc(n.si.name, n.diem)
-		la("màn đánh dấu máy chưa khai", [(p["ten"], p["chua_khai_tk"]) for p in x["pt"]], [(SH, 1)])
+		la("màn đánh dấu máy chưa khai, không cho bắt đầu, nói lý do", ([(p["ten"], p["chua_khai_tk"]) for p in x["pt"]],
+			x["duoc_thu"], "chưa khai tài khoản" in x["chan"]), ([(SH, 1)], 0, True))
 		truoc = _pe_cua(n.si.name)
 		_chan("chưa khai tài khoản", lambda: _thu(n, 300000, 300000), "chưa khai tài khoản")
 		la("không lập phiếu", _pe_cua(n.si.name), truoc)
@@ -293,7 +377,8 @@ def _trong_phieu():
 		p = khong_nem("lập phiếu đòi nợ", lambda: _phieu([n.si], n.kh))
 		if not p:
 			return
-		la("màn báo phiếu", q.xem_truoc(n.si.name, n.diem)["phieu_doi"], p.ma_phieu)
+		x = q.xem_truoc(n.si.name, n.diem)
+		la("màn báo phiếu, chặn ngay ở xem trước", (x["phieu_doi"], x["duoc_thu"], p.ma_phieu in x["chan"]), (p.ma_phieu, 0, True))
 		truoc = _pe_cua(n.si.name)
-		_chan("đang trong phiếu đòi nợ", lambda: _thu(n, 300000, 300000), "phiếu đòi nợ")
+		_chan("đang trong phiếu đòi nợ: không giữ lượt", lambda: _bat(n, 300000, 300000), "phiếu đòi nợ")
 		la("không lập phiếu", _pe_cua(n.si.name), truoc)

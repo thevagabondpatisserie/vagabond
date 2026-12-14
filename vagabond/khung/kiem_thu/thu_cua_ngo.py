@@ -204,7 +204,7 @@ CUA_NGO = {
 	"thanh_toan_web.py": ["trang_thai"],
 	# v801: màn quầy Thu tiền đơn web (quyền bán hàng kiểm trong hàm, gỡ chỉ quản lý).
 	"thu_ho_quay.py": ["danh_sach", "thu", "huy"],
-	"thu_no_quay.py": ["xem_truoc", "kiem_lan_thu", "thu"],
+	"thu_no_quay.py": ["xem_truoc", "bat_dau", "kiem_lan_thu", "thu", "bo_cho"],
 	# Them 27/08/2026: cong tac tam ngung ban mot ma tren web dat banh. Chi
 	# `dat` duoc mo ra ngoai; `bang` va `dang_tat` la ham noi bo, hai man kiem
 	# banh goi qua cua rieng cua chung.

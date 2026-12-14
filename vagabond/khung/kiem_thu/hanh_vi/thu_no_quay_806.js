@@ -1,194 +1,304 @@
-/* v806 (#761): cà thẻ tại quầy (POS) cho bill còn nợ, màn bill quầy.
+/* v806 (#761): cà thẻ tại quầy (POS) cho bill còn nợ, đi từ MÀN BILL THẬT.
  *
- * Nạp NGUYÊN phần v806 của 10-bill-quay.js (từ dòng mốc "v806 (#761): CÀ THẺ
- * TẠI QUẦY" tới hết tệp), máy chủ giả, dữ liệu giả. In JSON kết quả từng ca;
- * ca Python (khung/kiem_thu/thu_thu_no_quay_806.py) đọc và chốt.
+ * Nạp NGUYÊN app_bep.js như trang /bep (khuôn tang_qua_714.js), mở bill bằng
+ * scrPosBill thật, bấm đúng chuỗi của thu ngân. Máy chủ giả DÙNG CHUNG giữa các
+ * "máy" (mỗi máy một bộ nhớ riêng) và giữ một lượt cà mỗi tờ như máy chủ thật
+ * (thu_no_quay.bat_dau), để đếm số màn được bảo "Cà X trên máy". Dữ liệu giả.
+ * In JSON kết quả từng ca; ca Python (khung/kiem_thu/thu_thu_no_quay_806.py) chốt.
  *
  *   node thu_no_quay_806.js
+ *   NGUON_APP=/tmp/app_bep_cu.js node thu_no_quay_806.js   chạy trên app ghép bản cũ
  */
 'use strict';
-var fs = require('fs');
-var path = require('path');
-var vm = require('vm');
-var domGia = require('./dom_gia.js');
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const dom = require('./dom_gia.js');
+const APP = process.env.NGUON_APP || path.resolve(__dirname, '../../../public/js/app_bep.js');
 
-var BEP = path.resolve(__dirname, '..', '..', '..', 'public', 'js', 'bep');
-var NGUON = fs.readFileSync(path.join(BEP, '10-bill-quay.js'), 'utf8');
-var MOC = NGUON.indexOf('v806 (#761): CÀ THẺ TẠI QUẦY');
-if (MOC < 0) throw new Error('Không thấy phần v806 trong 10-bill-quay.js');
-var PHAN = NGUON.slice(NGUON.lastIndexOf('/*', MOC));
-async function nghi() { for (var i = 0; i < 12; i++) await Promise.resolve(); await new Promise(function (r) { setImmediate(r); }); }
-
-function xem(k) {
-  var x = { si: 'HD-GIA-0001', ten_khach: 'Khách Giả Định', tong: 500000, da_thu: 200000, con_no: 300000, quay: 'QG1', chan: '',
-    phieu_doi: '', duoc_thu: 1, da_thu_pos: [],
-    pt: [{ ten: 'Thẻ - ShinhanBank', nhan: 'Mã chuẩn chi 6 ký tự', vd: '046327', chua_khai_tk: 0 },
-      { ten: 'Thẻ - Payoo', nhan: 'Số tham chiếu', vd: '249853', chua_khai_tk: 1 }] };
-  return Object.assign(x, k || {});
-}
-function loiXacNhan(m) { var e = new Error(m); e.exc_type = 'ValidationError'; return e; }
-
-function boiCanh(mayChu) {
-  var goi = [], bao = [], kho = {};
-  var g = {
-    console: console, JSON: JSON, Math: Math, Number: Number, String: String, Object: Object, Array: Array, Date: Date,
-    Promise: Promise, Error: Error, RegExp: RegExp, setTimeout: function (f) { f(); return 1; },
-    document: domGia.taiLieuGia(), __goi: goi, __bao: bao,
-    localStorage: { getItem: function (k) { return k in kho ? kho[k] : null; }, setItem: function (k, v) { kho[k] = String(v); },
-      removeItem: function (k) { delete kho[k]; } },
-    __api: function (m, a) {
-      goi.push({ m: m, a: JSON.parse(JSON.stringify(a)), cho: kho.vgbThuNoCho || null });
-      var r = mayChu[m];
-      if (typeof r === 'function') return r(a);
-      return Promise.resolve(r || {});
-    },
+{
+  const qsa = dom.ElementGia.prototype.querySelectorAll;
+  dom.ElementGia.prototype.querySelectorAll = function (q) {
+    try { return qsa.call(this, q); } catch (e) { if (/khong hieu/.test(e.message)) return []; throw e; }
   };
-  g.window = g;
-  vm.createContext(g);
-  vm.runInContext([
-    'function h(s) { return String(s == null ? "" : s); } function money(x) { return String(Math.round(+x || 0)); }',
-    'function busy() {} function toast(c) { __bao.push(c); }',
-    'function posChipNut(a, t) { return "<button " + a + ">" + t + "</button>"; }',
-    'function api(m, a) { return __api(m, a); }',
-    'function scrPosBill(si) { __bao.push("ve_lai:" + si); }',
-  ].join('\n'), g);
-  vm.runInContext(PHAN, g);
-  var o = g.document.createElement('div'); o.id = 'pbThuNo'; g.document.body.appendChild(o);
-  g.__kho = kho;
-  return g;
+}
+async function nghi() { for (let i = 0; i < 80; i++) await Promise.resolve(); await new Promise(r => setImmediate(r)); }
+
+let src = fs.readFileSync(APP, 'utf8');
+const k = src.lastIndexOf('\n})();');
+src = src.slice(0, k) + '\nwindow.__k = { chay: function (c) { return eval(c); } };' + src.slice(k);
+const KICH = new vm.Script(src, { filename: 'app_bep.js' });
+
+const SI = 'HD-GIA-0001', SH = 'Thẻ - ShinhanBank';
+function loiXacNhan(m) { const e = new Error(m); e.exc_type = 'ValidationError'; return e; }
+
+/* Máy chủ giả: giữ đúng MỘT lượt cà mỗi tờ, chỉ ghi lượt đang giữ. */
+function mayChu(tuy) {
+  tuy = tuy || {};
+  const s = { con_no: 300000, da_thu: 200000, cho: null, pos: [], dem: 0, goi: [], chan: tuy.chan || '', mat_lan_thu: tuy.mat_lan_thu || 0 };
+  s.xem = function () {
+    return { si: SI, ten_khach: 'Khách Giả Định', tong: 500000, da_thu: s.da_thu, con_no: s.con_no, quay: 'QG1', chan: s.chan,
+      phieu_doi: '', cho: s.cho, da_thu_pos: s.pos.slice(),
+      duoc_thu: (!s.chan && !s.cho && s.con_no >= 1000) ? 1 : 0,
+      pt: [{ ten: SH, nhan: 'Mã chuẩn chi 6 ký tự', vd: '046327', chua_khai_tk: 0 },
+        { ten: 'Thẻ - Payoo', nhan: 'Số tham chiếu', vd: '249853', chua_khai_tk: 1 }] };
+  };
+  s.goiHam = function (m, a) {
+    s.goi.push({ m: m, a: JSON.parse(JSON.stringify(a || {})) });
+    if (m === 'frappe.client.get') {
+      return Promise.resolve({ doctype: 'Sales Invoice', name: SI, docstatus: 1, items: [], grand_total: 500000,
+        outstanding_amount: s.con_no, vgb_quay: 'QG1', customer: 'KH-GIA', customer_name: 'Khách Giả Định', creation: '2026-12-14 09:00:00' });
+    }
+    if (m === 'vagabond.thu_no_quay.xem_truoc') return Promise.resolve(s.xem());
+    if (m === 'vagabond.thu_no_quay.bat_dau') {
+      if (s.cho) return Promise.resolve({ ok: 0, cho: s.cho });
+      s.dem++;
+      s.cho = { phien: 'P' + s.dem, quay: a.quay, pt: a.pt, so: a.so, nguoi: 'Thu Ngân Giả', luc: '2026-12-14 10:0' + s.dem + ':00' };
+      return Promise.resolve({ ok: 1, cho: s.cho });
+    }
+    if (m === 'vagabond.thu_no_quay.thu') {
+      const cu = s.pos.filter(p => p.ma === a.ma)[0];
+      if (cu) return Promise.resolve({ ok: 1, da_co: 1, pe: cu.pe, so: cu.so });
+      if (!s.cho || s.cho.phien !== a.phien) return Promise.reject(loiXacNhan('Lượt cà thẻ trên màn này đã cũ.'));
+      if (tuy.tu_choi) return Promise.reject(loiXacNhan(tuy.tu_choi));
+      const p = { pe: 'PE-GIA-' + (s.pos.length + 1), pt: s.cho.pt, so: s.cho.so, ma: a.ma, quay: s.cho.quay, luc: '2026-12-14 10:30' };
+      if (s.mat_lan_thu === 2) { s.mat_lan_thu = 0; return Promise.reject(new Error('timeout')); }
+      s.pos.push(p); s.con_no -= p.so; s.da_thu += p.so; s.cho = null;
+      if (s.mat_lan_thu === 1) { s.mat_lan_thu = 0; return Promise.reject(new Error('timeout')); }
+      return Promise.resolve({ ok: 1, da_co: 0, pe: p.pe, so: p.so, con_no: s.con_no });
+    }
+    if (m === 'vagabond.thu_no_quay.kiem_lan_thu') {
+      const cu = s.pos.filter(p => p.ma === a.ma)[0];
+      return Promise.resolve(cu ? { co: 1, pe: cu.pe, so: cu.so } : { co: 0, cho: s.cho });
+    }
+    if (m === 'vagabond.thu_no_quay.bo_cho') {
+      if (!s.cho || s.cho.phien !== a.phien) return Promise.reject(loiXacNhan('Lượt cà thẻ trên màn này đã cũ.'));
+      s.cho = null; return Promise.resolve({ ok: 1 });
+    }
+    return Promise.resolve({});
+  };
+  s.dem_ham = m => s.goi.filter(x => x.m === m).length;
+  return s;
 }
 
-function tim(g, chon) { return g.document.body.querySelector(chon); }
-function soGoi(g, m) { return g.__goi.filter(function (x) { return x.m === m; }).length; }
-function chu(g) { return String(g.document.body.innerHTML); }
+function appMoi(may) {
+  const tl = dom.taiLieuGia();
+  tl.addEventListener = () => {}; tl.readyState = 'loading';
+  if (!tl.head) tl.head = tl.createElement('head');
+  if (!tl.documentElement) tl.documentElement = tl.createElement('html');
+  const vgb = tl.createElement('div'); vgb.id = 'vgb'; tl.body.appendChild(vgb);
+  const m = {};
+  const kho = () => { const x = {}; return { getItem: k => (k in x ? x[k] : null), setItem: (k, v) => { x[k] = String(v); }, removeItem: k => { delete x[k]; }, key: i => Object.keys(x)[i] || null, get length() { return Object.keys(x).length; } }; };
+  const ls = { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; }, key: i => Object.keys(m)[i] || null, get length() { return Object.keys(m).length; } };
+  const g = {
+    console: { log() {}, warn() {}, error() {}, info() {} }, document: tl,
+    navigator: { userAgent: 'node', onLine: true },
+    location: { href: 'https://app.x/bep', pathname: '/bep', hostname: 'app.x', search: '', hash: '', origin: 'https://app.x', replace() {}, reload() {} },
+    history: { pushState() {}, replaceState() {}, back() {}, state: null },
+    frappe: { session: { user: 'thu@vagabond.invalid' }, csrf_token: 'x' },
+    localStorage: ls, sessionStorage: kho(), fetch: () => new Promise(() => {}),
+    setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {},
+    requestAnimationFrame: f => f(), matchMedia: () => ({ matches: false, addEventListener() {}, addListener() {} }),
+    addEventListener() {}, removeEventListener() {}, getComputedStyle: () => ({}),
+    URL, URLSearchParams, Blob, Intl, TextEncoder
+  };
+  g.window = g; g.self = g;
+  g.__bao = [];
+  g.__api = (fn, a) => may.goiHam(fn, a);
+  vm.createContext(g);
+  KICH.runInContext(g);
+  const chay = c => g.__k.chay(c);
+  chay('rawCall = function (m, a) { return window.__api(m, a); }; S.user = "thu@vagabond.invalid"; S.roles = ["System Manager"];' +
+    'toast = function (c) { window.__bao.push(String(c)); };');
+  const tim = q => tl.body.querySelector(q);
+  return {
+    g, tl, chay, tim, kho: m,
+    /* Thẻ cha giữ chuỗi HTML lúc vẽ (DOM giả), nên đọc thẳng khối Cà thẻ và các sheet đang mở. */
+    chu: () => [].concat(tl.body.querySelectorAll('#pbThuNo'), tl.body.querySelectorAll('.sh')).map(e => String(e.innerHTML)).join('\n'),
+    bam: async q => { const el = typeof q === 'string' ? tim(q) : q; if (!el) throw new Error('không thấy ' + q); el.click(); await nghi(); },
+    go: async (q, v) => { const el = tim(q); el.value = v; el.dispatchEvent(dom.suKien('input', {}, el)); await nghi(); },
+    tich: async q => { const el = tim(q); el.checked = true; el.dispatchEvent(dom.suKien('change', {}, el)); await nghi(); },
+    moBill: async () => { chay('scrPosBill("' + SI + '")'); await nghi(); await nghi(); },
+    bao: () => g.__bao.slice()
+  };
+}
+/* Màn đang bảo thu ngân cà thẻ: đúng câu hướng dẫn của bước 2. */
+function duocBaoCa(a) { return /Cà <b>[^<]*<\/b> trên <b>máy /.test(a.chu()); }
+async function toiBatDau(a) {
+  await a.moBill();
+  await a.bam('#tnqMo');
+  await a.bam('[data-tnqpt="' + SH + '"]');
+}
 
-async function moSheetToiBuoc2(g, maThe, tich) {
-  tim(g, '#tnqMo').click(); await nghi();
-  tim(g, '[data-tnqpt="Thẻ - ShinhanBank"]').click(); await nghi();
-  tim(g, '[data-tnqbd]').click(); await nghi();
-  if (tich) { var c = tim(g, '#tnqOk'); c.checked = true; c.dispatchEvent(domGia.suKien('change', {}, c)); }
-  if (maThe != null) { var m = tim(g, '#tnqMa'); m.value = maThe; m.dispatchEvent(domGia.suKien('input', {}, m)); }
+async function caHaiMan() {
+  const s = mayChu();
+  const a = appMoi(s), b = appMoi(s);
+  await toiBatDau(a); await toiBatDau(b);
+  const truoc = { a: duocBaoCa(a), b: duocBaoCa(b) };
+  /* Cả hai bấm Bắt đầu cà trước khi có kết quả nào. */
+  const na = a.tim('[data-tnqbd]'), nb = b.tim('[data-tnqbd]');
+  na.click(); nb.click(); await nghi(); await nghi();
+  const bao = [duocBaoCa(a), duocBaoCa(b)].filter(Boolean).length;
+  return {
+    truoc_khi_giu_khong_bao: !truoc.a && !truoc.b,
+    so_man_duoc_bao_ca: bao,
+    goi_bat_dau: s.dem_ham('vagabond.thu_no_quay.bat_dau'),
+    man_sau_bao_dang_co_luot: b.bao().some(x => /đang có lượt cà khác/.test(x)) && /Đang cà thẻ: 300\.000 đ/.test(b.chu()),
+    man_sau_khong_nut_ca_moi: !b.tim('#tnqMo'),
+    luot_giu: s.cho && s.cho.phien
+  };
 }
 
 async function caThanhCong() {
-  var g = boiCanh({
-    'vagabond.thu_no_quay.xem_truoc': function () { return Promise.resolve(xem()); },
-    'vagabond.thu_no_quay.thu': function () { return Promise.resolve({ ok: 1, da_co: 0, pe: 'PE-GIA-1', so: 300000, con_no: 0 }); },
-  });
-  await g.tnqKhoi('HD-GIA-0001', 'QG1'); await nghi();
-  var kq = { khoi: chu(g).indexOf('Còn nợ') >= 0 && chu(g).indexOf('300000') >= 0, co_nut: !!tim(g, '#tnqMo') };
-  await moSheetToiBuoc2(g, null, false);
-  kq.buoc1_doc_lai = soGoi(g, 'vagabond.thu_no_quay.xem_truoc');
-  kq.payoo_chua_khai_khong_chon_duoc = !tim(g, '[data-tnqpt="Thẻ - Payoo"]');
-  kq.sheet_bay_bill = chu(g).indexOf('HD-GIA-0001') >= 0 && chu(g).indexOf('Tổng') >= 0 && chu(g).indexOf('Đã thu') >= 0;
-  /* Chưa tích máy thành công: không gọi ghi. */
-  var m = tim(g, '#tnqMa'); m.value = 'f6 2221'; m.dispatchEvent(domGia.suKien('input', {}, m));
-  tim(g, '[data-tnqok]').click(); await nghi();
-  kq.chua_tich_khong_goi = soGoi(g, 'vagabond.thu_no_quay.thu') === 0 && chu(g).indexOf('tích ô xác nhận') >= 0;
-  var c = tim(g, '#tnqOk'); c.checked = true; c.dispatchEvent(domGia.suKien('change', {}, c));
-  tim(g, '[data-tnqok]').click(); await nghi();
-  var lan = g.__goi.filter(function (x) { return x.m === 'vagabond.thu_no_quay.thu'; });
+  const s = mayChu();
+  const a = appMoi(s);
+  await a.moBill();
+  const kq = { khoi: /TIỀN CỦA TỜ NÀY/.test(a.chu()) && /Còn nợ/.test(a.chu()) && /300\.000 đ/.test(a.chu()), co_nut: !!a.tim('#tnqMo') };
+  await a.bam('#tnqMo');
+  kq.payoo_chua_khai_khong_chon_duoc = !a.tim('[data-tnqpt="Thẻ - Payoo"]');
+  kq.sheet_bay_bill = /Bill HD-GIA-0001/.test(a.chu()) && /Tổng/.test(a.chu()) && /Đã thu/.test(a.chu());
+  await a.bam('[data-tnqpt="' + SH + '"]');
+  await a.bam('[data-tnqbd]');
+  kq.bao_ca_sau_khi_giu = duocBaoCa(a) && !!s.cho;
+  await a.go('#tnqMa', 'f6 2221');
+  await a.bam('[data-tnqok]');
+  kq.chua_tich_khong_goi = s.dem_ham('vagabond.thu_no_quay.thu') === 0 && /tích ô xác nhận/.test(a.chu());
+  await a.tich('#tnqOk');
+  await a.bam('[data-tnqok]');
+  const lan = s.goi.filter(x => x.m === 'vagabond.thu_no_quay.thu');
   kq.goi_thu = lan.length;
   kq.tham_so = lan[0] ? lan[0].a : null;
-  kq.giu_cho_truoc_khi_goi = !!(lan[0] && lan[0].cho && JSON.parse(lan[0].cho).ma === 'F62221');
-  kq.xoa_cho_sau_ok = !g.__kho.vgbThuNoCho;
-  kq.ve_lai = g.__bao.indexOf('ve_lai:HD-GIA-0001') >= 0;
+  kq.het_luot = !s.cho;
+  kq.xoa_ma_cho = !a.kho['vgbThuNoCho:' + SI];
+  kq.ve_lai_het_no = /Đã cà thẻ/.test(a.chu()) && !a.tim('#tnqMo');
   return kq;
 }
 
-async function caMatPhanHoi() {
-  var daGhi = false;
-  var g = boiCanh({
-    'vagabond.thu_no_quay.xem_truoc': function () { return Promise.resolve(xem()); },
-    'vagabond.thu_no_quay.thu': function () { daGhi = true; return Promise.reject(new Error('timeout')); },
-    'vagabond.thu_no_quay.kiem_lan_thu': function () { return Promise.resolve(daGhi ? { co: 1, pe: 'PE-GIA-2', so: 300000 } : { co: 0 }); },
-  });
-  await g.tnqKhoi('HD-GIA-0001', 'QG1'); await nghi();
-  await moSheetToiBuoc2(g, 'F62221', true);
-  tim(g, '[data-tnqok]').click(); await nghi();
-  var kq = { con_cho: !!g.__kho.vgbThuNoCho, bao_khong_ca_lai: g.__bao.some(function (b) { return /KHÔNG cà thẻ lại/.test(b); }) };
-  /* Mở lại bill: khối hiện Kiểm tra lại, không có nút cà thẻ mới. */
-  tim(g, '#pbThuNo').innerHTML = '';
-  await g.tnqKhoi('HD-GIA-0001', 'QG1'); await nghi();
-  kq.co_kiem_lai = !!tim(g, '#tnqKiem');
-  kq.an_nut_ca_moi = !tim(g, '#tnqMo');
-  tim(g, '#tnqKiem').click(); await nghi();
-  kq.goi_kiem = soGoi(g, 'vagabond.thu_no_quay.kiem_lan_thu');
-  kq.goi_thu_lai = soGoi(g, 'vagabond.thu_no_quay.thu');
-  kq.xoa_cho = !g.__kho.vgbThuNoCho;
+async function caMatPhanHoiDaGhi() {
+  const s = mayChu({ mat_lan_thu: 1 });
+  const a = appMoi(s);
+  await toiBatDau(a); await a.bam('[data-tnqbd]');
+  await a.tich('#tnqOk'); await a.go('#tnqMa', 'F62221');
+  await a.bam('[data-tnqok]');
+  const kq = { giu_ma_theo_to: !!a.kho['vgbThuNoCho:' + SI], bao_khong_ca_lai: a.bao().some(x => /KHÔNG cà thẻ lại/.test(x)) };
+  await a.moBill();
+  kq.co_kiem_lai = !!a.tim('#tnqKiem');
+  kq.an_nut_ca_moi = !a.tim('#tnqMo');
+  await a.bam('#tnqKiem');
+  kq.goi_kiem = s.dem_ham('vagabond.thu_no_quay.kiem_lan_thu');
+  kq.goi_thu = s.dem_ham('vagabond.thu_no_quay.thu');
+  kq.xoa_ma = !a.kho['vgbThuNoCho:' + SI];
+  kq.mot_lan_thu = s.pos.length;
   return kq;
 }
 
-async function caChuaGhiThiGuiLaiCungMa() {
-  var g = boiCanh({
-    'vagabond.thu_no_quay.xem_truoc': function () { return Promise.resolve(xem()); },
-    'vagabond.thu_no_quay.kiem_lan_thu': function () { return Promise.resolve({ co: 0 }); },
-    'vagabond.thu_no_quay.thu': function () { return Promise.resolve({ ok: 1, da_co: 0, pe: 'PE-GIA-3', so: 300000 }); },
-  });
-  g.__kho.vgbThuNoCho = JSON.stringify({ si: 'HD-GIA-0001', quay: 'QG1', pt: 'Thẻ - ShinhanBank', ma: 'F62221', so: 300000, luc: '2026-12-14 10:00:00',
-    args: { si: 'HD-GIA-0001', quay: 'QG1', pt: 'Thẻ - ShinhanBank', so: 300000, con_bao: 300000, ma: 'F62221', may_ok: 1 } });
-  await g.tnqKhoi('HD-GIA-0001', 'QG1'); await nghi();
-  tim(g, '#tnqKiem').click(); await nghi();
-  var lan = g.__goi.filter(function (x) { return x.m === 'vagabond.thu_no_quay.thu'; });
-  return { goi_thu: lan.length, cung_ma: lan[0] ? lan[0].a.ma : '', xoa_cho: !g.__kho.vgbThuNoCho };
+async function caMatPhanHoiChuaGhi() {
+  const s = mayChu({ mat_lan_thu: 2 });
+  const a = appMoi(s);
+  await toiBatDau(a); await a.bam('[data-tnqbd]');
+  await a.tich('#tnqOk'); await a.go('#tnqMa', 'F62221');
+  await a.bam('[data-tnqok]');
+  await a.moBill();
+  const kq = { con_luot: !!s.cho, co_kiem_lai: !!a.tim('#tnqKiem'), an_nut_ca_moi: !a.tim('#tnqMo') };
+  await a.bam('#tnqKiem');
+  const lan = s.goi.filter(x => x.m === 'vagabond.thu_no_quay.thu');
+  kq.gui_lai_cung_ma_cung_luot = lan.length === 2 && lan[1].a.ma === 'F62221' && lan[1].a.phien === lan[0].a.phien;
+  kq.mot_lan_thu = s.pos.length;
+  kq.xoa_ma = !a.kho['vgbThuNoCho:' + SI];
+  return kq;
 }
 
-async function caManCu() {
-  var lan = 0;
-  var g = boiCanh({
-    'vagabond.thu_no_quay.xem_truoc': function () { lan++; return Promise.resolve(lan === 1 ? xem() : xem({ con_no: 0, da_thu: 500000, duoc_thu: 0 })); },
-  });
-  await g.tnqKhoi('HD-GIA-0001', 'QG1'); await nghi();
-  tim(g, '#tnqMo').click(); await nghi();
-  tim(g, '[data-tnqpt="Thẻ - ShinhanBank"]').click(); await nghi();
-  tim(g, '[data-tnqbd]').click(); await nghi();
-  return { khong_sang_buoc2: !tim(g, '#tnqOk'), bao_chua_ca: g.__bao.some(function (b) { return /CHƯA cà thẻ/.test(b); }),
-    goi_thu: soGoi(g, 'vagabond.thu_no_quay.thu') };
+async function caDoiMay() {
+  const s = mayChu();
+  const a = appMoi(s), b = appMoi(s);
+  await toiBatDau(a); await a.bam('[data-tnqbd]');
+  /* Máy khác (hoặc tải lại trang) mở cùng tờ: chỉ thấy lượt đang xử lý. */
+  await b.moBill();
+  const kq = { thay_luot: /Đang cà thẻ: 300\.000 đ trên máy ShinhanBank/.test(b.chu()), khong_nut_ca_moi: !b.tim('#tnqMo'),
+    co_ghi_tiep: !!b.tim('#tnqGhi'), co_bo: !!b.tim('#tnqBo') };
+  await b.bam('#tnqGhi');
+  kq.mo_thang_buoc2 = !!b.tim('#tnqOk') && !b.tim('[data-tnqbd]');
+  await b.tich('#tnqOk'); await b.go('#tnqMa', 'B80602');
+  await b.bam('[data-tnqok]');
+  const lan = s.goi.filter(x => x.m === 'vagabond.thu_no_quay.thu');
+  kq.ghi_dung_luot = lan.length === 1 && lan[0].a.phien === 'P1';
+  kq.bat_dau_mot_lan = s.dem_ham('vagabond.thu_no_quay.bat_dau');
+  kq.het_luot = !s.cho;
+  return kq;
+}
+
+async function caBoLuot() {
+  const s = mayChu();
+  const a = appMoi(s);
+  await toiBatDau(a); await a.bam('[data-tnqbd]');
+  await a.bam('[data-tnqkhong]');
+  const kq = { chua_chon_khong_nut: !a.tim('[data-tnqbo]') };
+  await a.bam('[data-tnqly="khong_thanh_cong"]');
+  await a.bam('[data-tnqbo]');
+  const lan = s.goi.filter(x => x.m === 'vagabond.thu_no_quay.bo_cho');
+  kq.goi_bo = lan.length === 1 && lan[0].a.ly_do === 'khong_thanh_cong' && lan[0].a.phien === 'P1';
+  kq.khong_ghi = s.dem_ham('vagabond.thu_no_quay.thu') === 0 && !s.pos.length;
+  kq.mo_lai_nut = !!a.tim('#tnqMo');
+  return kq;
 }
 
 async function caTuChoi() {
-  var g = boiCanh({
-    'vagabond.thu_no_quay.xem_truoc': function () { return Promise.resolve(xem()); },
-    'vagabond.thu_no_quay.thu': function () { return Promise.reject(loiXacNhan('Mã chuẩn chi F62221 của Thẻ - ShinhanBank đã ghi cho hoá đơn HD-GIA-0002.')); },
-  });
-  await g.tnqKhoi('HD-GIA-0001', 'QG1'); await nghi();
-  await moSheetToiBuoc2(g, 'F62221', true);
-  tim(g, '[data-tnqok]').click(); await nghi();
-  return { xoa_cho: !g.__kho.vgbThuNoCho, bao_huy_tren_may: chu(g).indexOf('huỷ giao dịch trên máy thẻ') >= 0,
-    noi_ly_do: chu(g).indexOf('HD-GIA-0002') >= 0 };
+  const s = mayChu({ tu_choi: 'Mã chuẩn chi F62221 của Thẻ - ShinhanBank đã ghi cho hoá đơn HD-GIA-0002.' });
+  const a = appMoi(s);
+  await toiBatDau(a); await a.bam('[data-tnqbd]');
+  await a.tich('#tnqOk'); await a.go('#tnqMa', 'F62221');
+  await a.bam('[data-tnqok]');
+  return { noi_ly_do: /HD-GIA-0002/.test(a.chu()), khong_ca_lai: /KHÔNG cà thẻ lại/.test(a.chu()), con_luot: !!s.cho,
+    khong_giu_ma: !a.kho['vgbThuNoCho:' + SI], van_o_buoc2: !!a.tim('#tnqOk') };
 }
 
 async function caQuaSoNo() {
-  var g = boiCanh({ 'vagabond.thu_no_quay.xem_truoc': function () { return Promise.resolve(xem()); } });
-  await g.tnqKhoi('HD-GIA-0001', 'QG1'); await nghi();
-  tim(g, '#tnqMo').click(); await nghi();
-  tim(g, '[data-tnqpt="Thẻ - ShinhanBank"]').click(); await nghi();
-  var s = tim(g, '#tnqSo'); s.value = '350000'; s.dispatchEvent(domGia.suKien('input', {}, s));
-  tim(g, '[data-tnqbd]').click(); await nghi();
-  return { chan: chu(g).indexOf('Số thu phải từ') >= 0 && !tim(g, '#tnqOk'), doc_lai: soGoi(g, 'vagabond.thu_no_quay.xem_truoc') };
+  const s = mayChu();
+  const a = appMoi(s);
+  await toiBatDau(a);
+  await a.go('#tnqSo', '350000');
+  await a.bam('[data-tnqbd]');
+  return { chan: /Số thu phải từ/.test(a.chu()) && !a.tim('#tnqOk'), khong_giu: s.dem_ham('vagabond.thu_no_quay.bat_dau') === 0 };
+}
+
+async function caChanTruoc() {
+  const s = mayChu({ chan: 'Hoá đơn HD-GIA-0001 đang nằm trong phiếu đòi nợ DNTT-GIA chưa thu xong.' });
+  const a = appMoi(s);
+  await a.moBill();
+  return { khong_nut: !a.tim('#tnqMo'), noi_ly_do: /phiếu đòi nợ DNTT-GIA/.test(a.chu()) };
+}
+
+async function caLichSu() {
+  const s = mayChu();
+  for (let i = 1; i <= 5; i++) s.pos.push({ pe: 'PE-GIA-' + i, pt: SH, so: 10000, ma: 'M0000' + i, quay: 'QG1', luc: '2026-12-1' + i + ' 10:0' + i });
+  s.con_no = 250000;
+  const a = appMoi(s);
+  await a.moBill();
+  const c = a.chu();
+  const kq = { dem: /ĐÃ CÀ THẺ TẠI QUẦY \(5 lần\)/.test(c), hien_hai: (c.match(/>Đã cà thẻ</g) || []).length,
+    duoi_nut: c.indexOf('ĐÃ CÀ THẺ TẠI QUẦY') > c.indexOf('id="tnqMo"') && c.indexOf('id="tnqMo"') > 0, co_mo_them: !!a.tim('#tnqHet') };
+  await a.bam('#tnqHet');
+  kq.mo_het = (a.chu().match(/>Đã cà thẻ</g) || []).length;
+  return kq;
 }
 
 async function caHetNo() {
-  var g = boiCanh({ 'vagabond.thu_no_quay.xem_truoc': function () { return Promise.resolve(xem({ con_no: 0, da_thu: 500000, duoc_thu: 0 })); } });
-  await g.tnqKhoi('HD-GIA-0001', 'QG1'); await nghi();
-  return { rong: tim(g, '#pbThuNo').innerHTML === '', khong_nut: !tim(g, '#tnqMo') };
-}
-
-async function caChuaMoCa() {
-  var g = boiCanh({ 'vagabond.thu_no_quay.xem_truoc': function () { return Promise.resolve(xem({ duoc_thu: 0, chan: 'Quầy QG1 chưa mở ca.' })); } });
-  await g.tnqKhoi('HD-GIA-0001', 'QG1'); await nghi();
-  return { khong_nut: !tim(g, '#tnqMo'), noi_ly_do: chu(g).indexOf('chưa mở ca') >= 0 };
+  const s = mayChu(); s.con_no = 0; s.da_thu = 500000;
+  const a = appMoi(s);
+  await a.moBill();
+  return { rong: !/TIỀN CỦA TỜ NÀY/.test(a.chu()), khong_nut: !a.tim('#tnqMo') };
 }
 
 (async function () {
   process.stdout.write(JSON.stringify({
+    hai_man: await caHaiMan(),
     thanh_cong: await caThanhCong(),
-    mat_phan_hoi: await caMatPhanHoi(),
-    gui_lai_cung_ma: await caChuaGhiThiGuiLaiCungMa(),
-    man_cu: await caManCu(),
+    mat_phan_hoi_da_ghi: await caMatPhanHoiDaGhi(),
+    mat_phan_hoi_chua_ghi: await caMatPhanHoiChuaGhi(),
+    doi_may: await caDoiMay(),
+    bo_luot: await caBoLuot(),
     tu_choi: await caTuChoi(),
     qua_so_no: await caQuaSoNo(),
+    chan_truoc: await caChanTruoc(),
+    lich_su: await caLichSu(),
     het_no: await caHetNo(),
-    chua_mo_ca: await caChuaMoCa(),
-  }));
+  }, null, 1));
 })().catch(function (e) { process.stderr.write(String(e && e.stack || e)); process.exit(1); });

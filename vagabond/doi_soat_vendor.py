@@ -812,14 +812,16 @@ def _tien_dong(r):
 def _goi_y_con_dung(name):
 	"""Codex #450: lúc kế toán bấm xác nhận, hoá đơn gợi ý phải CÒN là ứng viên
 	hợp lệ, cùng một phép kiểm với lượt đối chiếu (khop.xac_nhan_con_dung)."""
-	d = frappe.db.get_value(DT_DONG, name, ["nguon", "ngay", "tien_hang", "giam_gia", "thuc_nhan", "sales_invoice"], as_dict=True)
+	d = frappe.db.get_value(DT_DONG, name, ["nguon", "ngay", "tien_hang", "giam_gia", "thuc_nhan", "sales_invoice",
+		"payment_entry"], as_dict=True)
 	n = frappe.db.get_value(DT_NGUON, d.nguon, ["mau", "company"], as_dict=True)
 	kieu = khop.KIEU_THEO_MAU.get(n.mau)
 	if not kieu or not d.ngay:
 		return False
 	lech = khop.cua_so_ngay(kieu)
 	uv = _ung_vien_hd(kieu, frappe.utils.add_days(d.ngay, -lech), frappe.utils.add_days(d.ngay, lech), n.company)
-	return khop.xac_nhan_con_dung(kieu, dict(_tien_dong(d), sales_invoice=d.sales_invoice), uv)
+	return khop.xac_nhan_con_dung(kieu, dict(_tien_dong(d), sales_invoice=d.sales_invoice,
+		payment_entry=d.get("payment_entry")), uv)
 
 
 def _doi_chieu(name):
@@ -877,8 +879,11 @@ def _noi_hoa_don_ban(nguon, dong):
 	# Codex #450: giữ theo TỪNG KÊNH thanh toán. Một bill trả nửa Payoo nửa
 	# Shinhan có hai chân thanh toán; nguồn Payoo nối chân Payoo không được chặn
 	# nguồn Shinhan nối chân Shinhan của cùng bill.
-	da_noi = {r.sales_invoice for r in frappe.get_all(DT_DONG, filters={"sales_invoice": ["in", [u["name"] for u in uv] or [""]],
-		"nguon": ["!=", nguon.name], "trang_thai_khop": ["in", list(khop.GIU_HOA_DON)]}, fields=["sales_invoice", "nguon"])
+	# v806 (#761): giữ theo KHOÁ ứng viên (phiếu thu cho lần cà thẻ thu nợ, hoá
+	# đơn cho bill thường), để dòng nối lần cà thứ nhất không chặn lần cà thứ hai.
+	da_noi = {khop.khoa_dong(r) for r in frappe.get_all(DT_DONG, filters={"sales_invoice": ["in", [u["name"] for u in uv] or [""]],
+		"nguon": ["!=", nguon.name], "trang_thai_khop": ["in", list(khop.GIU_HOA_DON)]},
+		fields=["sales_invoice", "nguon", "payment_entry"], limit_page_length=0)
 		if _kieu_nguon(r.nguon) == kieu}
 	# Dòng kế toán đã xác nhận: còn đúng (hoá đơn còn hợp lệ, cùng tiền) thì giữ
 	# nguyên và hoá đơn không đưa cho dòng khác; không còn đúng thì bỏ xác nhận
@@ -887,12 +892,13 @@ def _noi_hoa_don_ban(nguon, dong):
 	for d in dong:
 		if not d.get("xac_nhan_boi"):
 			continue
-		if khop.xac_nhan_con_dung(kieu, dict(_tien_dong(d), sales_invoice=d.sales_invoice), uv):
+		if khop.xac_nhan_con_dung(kieu, dict(_tien_dong(d), sales_invoice=d.sales_invoice,
+				payment_entry=d.get("payment_entry")), uv):
 			xac_nhan.add(d.name)
-			da_noi.add(d.sales_invoice)
+			da_noi.add(khop.khoa_dong(d))
 		else:
 			hong_xn.add(d.name)
-	uv = [u for u in uv if u["name"] not in da_noi]
+	uv = [u for u in uv if khop.khoa_ung_vien(u) not in da_noi]
 	# Codex #450: dòng đã xác nhận còn đúng KHÔNG vào lượt khớp, để nó không
 	# "chiếm" một hoá đơn cùng tiền khác của dòng chưa nối.
 	can_khop = [d for d in dong if d.name not in xac_nhan]
@@ -906,6 +912,7 @@ def _noi_hoa_don_ban(nguon, dong):
 		if not r:
 			continue
 		cap = {"trang_thai_khop": r["trang_thai"], "sales_invoice": r["hoa_don"] or None, "ghi_chu_khop": r["ghi_chu"]}
+		cap["payment_entry"] = r.get("pe") or None
 		if d.name in hong_xn:
 			cap.update(xac_nhan_boi=None, xac_nhan_luc=None, ghi_chu_khop=("Hoá đơn %s đã xác nhận trước đây nay không còn "
 				"hợp lệ (đã huỷ hoặc đổi tiền); xem lại. " % d.sales_invoice) + (r["ghi_chu"] or ""))
@@ -971,6 +978,11 @@ def _dk_hd(co_ngay_ban, co_huy):
 	return " and ".join(dk), (ngay_ban.bieu_ngay_sql("s") if co_ngay_ban else "s.posting_date")
 
 
+# Ca kiểm (bench) đặt danh sách phiếu thu POS của ca vào đây để đường đối soát
+# chỉ đọc đúng các phiếu đó, không đọc phiếu thật trên site. Chạy thật: None.
+_CHI_PHIEU_POS = {"ds": None}
+
+
 def _ung_vien_hd(kieu, tu, den, cong_ty):
 	"""Hoá đơn bán đã ghi sổ, chưa huỷ mềm, trong khoảng NGÀY BÁN, đúng nguồn/phương thức."""
 	# Codex #446 H1: chỉ hoá đơn của đúng pháp nhân nguồn (s.company=%(ct)s trong _dk_hd).
@@ -1015,12 +1027,13 @@ def _ung_vien_hd(kieu, tu, den, cong_ty):
 				tien_goc=int(round(r.total or 0)), ma=[r.get("vgb_ma_tham_chieu") or ""], tien_to=tt.get("pt", ""),
 				quay=r.get("vgb_quay") or ""))
 	# v806 (#761): bill còn nợ khách trả bằng cà thẻ tại quầy. Tiền đi qua máy thẻ
-	# vào ngày THU nên báo cáo thẻ có dòng ngày đó; ứng viên là phiếu thu POS (mã
-	# chuẩn chi, số cà). Chỉ nối dòng, không lập chứng từ, nên không ghi thu lần hai.
+	# vào ngày THU nên báo cáo thẻ có dòng ngày đó; MỖI LẦN CÀ là một ứng viên
+	# (khoá theo phiếu thu, khop.khoa_ung_vien), kể cả tờ đã có chân thẻ lúc bán.
+	# Chỉ nối dòng, không lập chứng từ, nên không ghi thu lần hai.
 	if kieu in ("shinhan", "payoo"):
 		from vagabond import thu_no_quay
 
-		ra.extend(thu_no_quay.ung_vien_doi_soat(pt, tu, den, cong_ty, {u["name"] for u in ra}, tt.get("pt", "")))
+		ra.extend(thu_no_quay.ung_vien_doi_soat(pt, tu, den, cong_ty, tt.get("pt", ""), chi_phieu=_CHI_PHIEU_POS.get("ds")))
 	if kieu == "onepay":
 		_gan_so_don_pancake(ra, meta)
 	return ra
@@ -1072,7 +1085,7 @@ def _du_lieu_bill_ct(tu, den, ct, hom_nay):
 	bill = []
 	for kieu in KIEU_BILL:
 		for u in _ung_vien_hd(kieu, tu, den, ct):
-			bill.append(dict(name=u["name"], kieu=kieu, ngay=u["ngay"], tien=u["tien"], tien_goc=u.get("tien_goc"), ma=u["ma"],
+			bill.append(dict(name=u["name"], pe=u.get("pe") or "", kieu=kieu, ngay=u["ngay"], tien=u["tien"], tien_goc=u.get("tien_goc"), ma=u["ma"],
 				tien_to=u.get("tien_to") or "", diem=diem_ban.ma_theo_quay(u.get("quay") or ""), company=ct))
 	if not bill:
 		return []
@@ -1082,15 +1095,16 @@ def _du_lieu_bill_ct(tu, den, ct, hom_nay):
 		# Dòng Đã thay (bản cũ vendor đã sửa) không thuộc tập vì trạng thái nằm ngoài ba trạng thái nối (khop.DA_THAY).
 		for r in frappe.get_all(DT_DONG, filters={"sales_invoice": ["in", ten[i:i + 500]],
 				"trang_thai_khop": ["in", [t for t in ("Đã nối", "Lệch tiền", "Nối theo tiền") if t != khop.DA_THAY]]},
-				fields=["sales_invoice", "trang_thai_khop", "tien_hang", "giam_gia", "thuc_nhan", "ma_tham_chieu", "nguon", "vendor"]):
+				fields=["sales_invoice", "trang_thai_khop", "tien_hang", "giam_gia", "thuc_nhan", "ma_tham_chieu", "nguon", "vendor",
+				"payment_entry"], limit_page_length=0):
 			kieu = _kieu_nguon(r.nguon)
 			if not kieu:
 				continue
 			tien = khop.tien_so_sanh(kieu, _tien_dong(r))
-			cu = noi.get((r.sales_invoice, kieu))
+			cu = noi.get((khop.khoa_dong(r), kieu))
 			# Bill có nhiều dòng đối tác (hiếm): dòng Đã nối thắng.
 			if not cu or cu["trang_thai_khop"] != "Đã nối":
-				noi[(r.sales_invoice, kieu)] = dict(trang_thai_khop=r.trang_thai_khop, tien=tien,
+				noi[(khop.khoa_dong(r), kieu)] = dict(trang_thai_khop=r.trang_thai_khop, tien=tien,
 					ma=r.ma_tham_chieu or "", vendor=r.vendor, **_tien_dong(r))
 	phu, cho_chon = set(), []
 	dm = diem_doi_tac()

@@ -16,11 +16,16 @@ function xem(k) {
     pt: [{ ten: 'Thẻ - ShinhanBank', nhan: 'Mã chuẩn chi 6 ký tự trên bill ShinhanBank', vd: '046327 hoặc F72162', lg: '', chua_khai_tk: 0 },
       { ten: 'Thẻ - Payoo', nhan: 'Số tham chiếu trên bill cà thẻ Payoo', vd: '249853', lg: '', chua_khai_tk: 0 }] }, k || {});
 }
+var CHO = { phien: 'PGIA1', quay: 'TCV', pt: 'Thẻ - ShinhanBank', so: 300000, nguoi: 'Thu Ngân Giả', luc: '2026-12-14 10:41:00' };
+var POS3 = [1, 2, 3].map(function (i) {
+  return { pe: 'PE-GIA-' + i, pt: 'Thẻ - ShinhanBank', so: 100000, ma: 'F6222' + i, quay: 'TCV', luc: '2026-12-1' + i + ' 10:4' + i };
+});
 function duLieu(x) {
   return {
     'frappe.client.get': function (t) { return t && t.doctype === 'Sales Invoice' ? { message: HD } : { message: {} }; },
     'vagabond.don_quay.danh_sach': { message: { ds: [], diem: 'TCV', cac_diem: [{ ma: 'TCV', ten: '9TCV' }], ten_diem: '9TCV' } },
-    'vagabond.thu_no_quay.xem_truoc': { message: x }
+    'vagabond.thu_no_quay.xem_truoc': { message: x },
+    'vagabond.thu_no_quay.bat_dau': { message: { ok: 1, cho: CHO } }
   };
 }
 async function moBill(t) {
@@ -54,14 +59,11 @@ module.exports = [
   { ten: 'the-buoc-2', cho: '.gwrap', du_lieu: duLieu(xem()), mo: async function (t) {
     await moSheet(t); await t.click('[data-tnqbd]'); await t.waitForSelector('#tnqOk'); await t.check('#tnqOk'); await t.fill('#tnqMa', 'F62221'); await t.waitForTimeout(300);
   } },
-  { ten: 'bill-cho-kiem-lai', cho: '.gwrap', du_lieu: duLieu(xem()), mo: async function (t) {
-    await t.evaluate(function () {
-      localStorage.setItem('vgbThuNoCho', JSON.stringify({ si: 'HD-GIA-0001', quay: 'TCV', pt: 'Thẻ - ShinhanBank', ma: 'F62221', so: 300000,
-        luc: '2026-12-14 10:41:00', args: {} }));
-    });
-    await moBill(t);
+  { ten: 'bill-dang-ca', cho: '.gwrap', du_lieu: duLieu(xem({ cho: CHO, duoc_thu: 0 })), mo: moBill },
+  { ten: 'bo-luot', cho: '.gwrap', du_lieu: duLieu(xem({ cho: CHO, duoc_thu: 0 })), mo: async function (t) {
+    await moBill(t); await t.click('#tnqBo'); await t.waitForSelector('[data-tnqly]');
+    var c = await t.$$('[data-tnqly]'); await c[0].click(); await t.waitForTimeout(300);
   } },
   { ten: 'bill-het-no', cho: '.gwrap', du_lieu: duLieu(xem({ da_thu: 500000, con_no: 0, trang_thai: 'Đã thanh toán', duoc_thu: 0,
-    da_thu_pos: [{ pe: 'PE-GIA-1', pt: 'Thẻ - ShinhanBank', so: 300000, ma: 'F62221', quay: 'TCV', luc: '2026-12-14 10:41' }] })),
-  mo: async function (t) { await t.evaluate(function () { localStorage.removeItem('vgbThuNoCho'); }); await moBill(t); } }
+    da_thu_pos: POS3 })), mo: moBill }
 ];

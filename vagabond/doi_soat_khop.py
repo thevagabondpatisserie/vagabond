@@ -322,6 +322,24 @@ def _lech_ngay(a, b):
 	return abs(date.fromisoformat(a).toordinal() - date.fromisoformat(b).toordinal())
 
 
+def khoa_ung_vien(u):
+	"""Khoá một đối một của ứng viên đối soát. THUẦN. Ứng viên thường là cả tờ
+	hoá đơn (khoá = tên hoá đơn); lần cà thẻ thu nợ tại quầy (v806, #761) là
+	MỘT GIAO DỊCH trên tờ đó (khoá = phiếu thu), nên một tờ cà hai lần nối được
+	hai dòng báo cáo thẻ mà vẫn trỏ về đúng hoá đơn."""
+	return (u or {}).get("pe") or (u or {}).get("name") or ""
+
+
+def khoa_dong(dong):
+	"""Khoá ứng viên mà một dòng đối soát đã nối (cùng quy ước khoa_ung_vien). THUẦN."""
+	def doc(k):
+		return dong.get(k) if isinstance(dong, dict) else getattr(dong, k, None)
+
+	if not dong:
+		return ""
+	return doc("payment_entry") or doc("sales_invoice") or ""
+
+
 def khop_hoa_don(kieu, dong_ds, ung_vien):
 	"""Nối từng dòng bán của vendor với một hoá đơn bán, một đối một.
 
@@ -344,18 +362,18 @@ def khop_hoa_don(kieu, dong_ds, ung_vien):
 		if kieu == "onepay" and not ma_rieng_cua_dong(kieu, d):
 			continue
 		tien = tien_so_sanh(kieu, d)
-		hop = [u for u in ung_vien if u["name"] not in da_dung and _hop_ma(kieu, d, u, cho_ma)]
+		hop = [u for u in ung_vien if khoa_ung_vien(u) not in da_dung and _hop_ma(kieu, d, u, cho_ma)]
 		if len(hop) > 1:
 			dung_tien = [u for u in hop if cung_tien(kieu, d, u)]
 			hop = dung_tien if len(dung_tien) == 1 else hop
 		if len(hop) == 1:
 			u = hop[0]
-			da_dung.add(u["name"])
+			da_dung.add(khoa_ung_vien(u))
 			gd = ghi_chu_gd(d, u) if _la_gd(kieu, d, u) else ""
 			if cung_tien(kieu, d, u):
-				kq[i] = dict(trang_thai="Đã nối", hoa_don=u["name"], ghi_chu=gd)
+				kq[i] = dict(trang_thai="Đã nối", hoa_don=u["name"], pe=u.get("pe") or "", ghi_chu=gd)
 			else:
-				kq[i] = dict(trang_thai="Lệch tiền", hoa_don=u["name"],
+				kq[i] = dict(trang_thai="Lệch tiền", hoa_don=u["name"], pe=u.get("pe") or "",
 					ghi_chu=gd or "Hoá đơn %s, báo cáo %s." % (_vn(u["tien"]), _vn(tien)))
 		elif len(hop) > 1:
 			kq[i] = dict(trang_thai="Nhiều chứng từ", hoa_don="",
@@ -363,10 +381,10 @@ def khop_hoa_don(kieu, dong_ds, ung_vien):
 	for i, d in ban:
 		if i in kq:
 			continue
-		hop = [u for u in ung_vien if u["name"] not in da_dung and _hop_tien(kieu, d, u, cho_lech)]
+		hop = [u for u in ung_vien if khoa_ung_vien(u) not in da_dung and _hop_tien(kieu, d, u, cho_lech)]
 		if len(hop) == 1:
-			da_dung.add(hop[0]["name"])
-			kq[i] = dict(trang_thai="Nối theo tiền", hoa_don=hop[0]["name"],
+			da_dung.add(khoa_ung_vien(hop[0]))
+			kq[i] = dict(trang_thai="Nối theo tiền", hoa_don=hop[0]["name"], pe=hop[0].get("pe") or "",
 				ghi_chu="Không có mã chung; chỉ khớp số tiền và ngày, kế toán xem lại.")
 		elif len(hop) > 1:
 			kq[i] = dict(trang_thai="Nhiều chứng từ", hoa_don="",
@@ -726,7 +744,8 @@ def xac_nhan_con_dung(kieu, dong, ung_vien):
 	"""Dòng kế toán đã xác nhận còn đúng không. THUẦN. Codex #450: hoá đơn
 	phải còn trong ứng viên hợp lệ (đã ghi sổ, chưa huỷ, đúng pháp nhân, trong
 	khoảng ngày bán) và còn đúng số tiền đối chiếu như lúc xác nhận."""
-	u = next((u for u in ung_vien if u["name"] == dong.get("sales_invoice")), None)
+	k = khoa_dong(dong)
+	u = next((u for u in ung_vien if khoa_ung_vien(u) == k and u["name"] == dong.get("sales_invoice")), None)
 	return bool(u) and cung_tien(kieu, dong, u)
 # Chỉ trạng thái này mới GIỮ giao dịch: giao dịch gợi ý của "Lệch tiền về" không
 # chặn nguồn khác dùng đúng số tiền đó.
@@ -985,7 +1004,7 @@ def doi_chieu_bill(bill, noi, phu, cho_chon=(), hom_nay=None, diem_doi_tac=None)
 	hom_nay = hom_nay or date.today().isoformat()
 	for b in bill:
 		x = dict(b)
-		d = noi.get((b["name"], b["kieu"]))
+		d = noi.get((khoa_ung_vien(b), b["kieu"]))
 		ten = TEN_KIEU.get(b["kieu"], b["kieu"])
 		if d and d.get("trang_thai_khop") == "Đã nối":
 			x.update(trang_thai=TT_BILL_KHOP, ghi_chu="")

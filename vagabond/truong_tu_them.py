@@ -265,6 +265,10 @@ def dung():
 	from vagabond import sao_ke_duyet
 
 	_dung_nhom(sao_ke_duyet.TRUONG_MOI, "sao_ke_duyet")
+	# v806 (#761): tờ hoá đơn giữ MỘT lượt cà thẻ tại quầy đang xử lý.
+	from vagabond import thu_no_quay
+
+	_dung_nhom(thu_no_quay.TRUONG_MOI, "thu_no_quay")
 	# v630: đơn thiết kế riêng trên web (mã đơn, cọc, bảng kê trên phiếu đặt;
 	# dòng sao kê đã chiếm trên phiếu thu). Sau dat_banh vì neo vào vgb_phieu_dat.
 	from vagabond import thiet_ke_rieng

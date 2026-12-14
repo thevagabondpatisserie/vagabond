@@ -22,20 +22,24 @@ lập một Payment Entry (Receive) đã ghi sổ, Nợ tài khoản khai cho h�
 khách, trỏ đúng hoá đơn, ngày thu là hôm nay. Không đụng tờ hoá đơn, không lập
 lại đơn, doanh thu, xuất kho hay hoá đơn điện tử, không cộng tiền mặt.
 
-Chống thu trùng
----------------
-Khoá chống trùng của lõi (`thu_tien.khoa_chong_trung`) nằm trong ô
-reference_no của phiếu thu và mang mã chuẩn chi:
+Một lượt cà mỗi tờ, chống thu trùng
+-----------------------------------
+  - Bấm "Bắt đầu cà": máy chủ khoá hàng hoá đơn, kiểm mọi điều biết trước
+    (quyền, ca, khách, pháp nhân, phiếu đòi nợ, máy thẻ, số còn nợ mới nhất),
+    rồi GIỮ một lượt cà trên chính tờ hoá đơn (ô vgb_tnq_cho) và commit ngay.
+    Màn chỉ hiện "Cà X trên máy" SAU khi giữ được lượt. Tờ đã có lượt đang xử
+    lý thì quầy khác (máy khác, tải lại trang) chỉ thấy lượt đó để ghi tiếp
+    hoặc bỏ, không có hướng dẫn cà thêm. Không giữ khoá cơ sở dữ liệu trong
+    lúc thu ngân thao tác máy thẻ.
+  - Lượt chỉ hết khi đã ghi phiếu thu (`thu`) hoặc thu ngân xác nhận máy báo
+    không thành công, đã huỷ (`bo_cho`, ghi vết). Không tự hết giờ.
+  - Khoá chống trùng của lõi (`thu_tien.khoa_chong_trung`) nằm trong ô
+    reference_no của phiếu thu và mang mã chuẩn chi:
 
-    THU:<hoá đơn>:POS:<quầy>:<mã chuẩn chi>|<hình thức thẻ>
+        THU:<hoá đơn>:POS:<quầy>:<mã chuẩn chi>|<hình thức thẻ>
 
-  - Bấm hai lần, mạng chập chờn, tải lại trang: cùng khoá, lõi không lập thêm,
-    cửa này trả lại đúng phiếu đã có (`da_co`).
-  - Mất phản hồi sau khi bấm: màn giữ lần thu đang chờ, mở lại thì hỏi
-    `kiem_lan_thu` trước, KHÔNG bao giờ bảo cà lại.
+    Bấm hai lần, mạng chập chờn: cùng mã thì trả lại đúng phiếu đã có.
   - Cùng một mã chuẩn chi đã ghi cho HOÁ ĐƠN KHÁC thì chặn.
-  - Hai máy cùng thu một tờ: khoá hàng Sales Invoice, máy sau đọc số còn nợ
-    mới và bị chặn vì số trên màn đã cũ.
 
 Tiền vào ca và đối soát
 -----------------------
@@ -43,8 +47,9 @@ Tiền vào ca và đối soát
     GIỜ TẠO phiếu, vào đúng dòng hình thức thẻ (`cua_quay`). Không có tờ hoá
     đơn quầy mới nên doanh thu không đổi.
   - Đối soát báo cáo thẻ (`doi_soat_vendor._ung_vien_hd`) thấy khoản thu này
-    là một ứng viên theo mã chuẩn chi (`ung_vien_doi_soat`). Đối soát chỉ nối
-    dòng, không lập chứng từ, nên không ghi thu lần hai.
+    là một ứng viên theo mã chuẩn chi (`ung_vien_doi_soat`), mỗi lần cà một
+    ứng viên, khoá theo phiếu thu. Đối soát chỉ nối dòng, không lập chứng từ,
+    nên không ghi thu lần hai.
 
 Phần THUẦN ở trên dòng "chạm Frappe", kiểm ở khung/kiem_thu/thu_thu_no_quay_806.py.
 Ca bench ở khung/kiem_that/thu_thu_no_quay_806.py.
@@ -132,13 +137,10 @@ def mau_like_ma(pt, ma):
 	return "THU:%%:%s:%%:%s|%s" % (NGUON, chuan_ma(ma), str(pt or "").strip())
 
 
-def loi_thu(hd, tom, pt, ds_the, so, con_bao, ma, mau, loi_mau, may_ok, cong_ty_quay=None, phieu_doi=None,
-		ma_tren_hd_khac=None):
-	"""Câu chặn khi quầy bấm thu; rỗng là thu được. Đọc SAU khoá hoá đơn. THUẦN.
-
-	`hd` là các ô hoá đơn, `tom` là `thu_tien.tom_tat_thu` (một nguồn cho số còn
-	nợ). `con_bao` là số còn nợ màn đang hiện: khác số máy chủ vừa tính là màn
-	đã cũ (một giao dịch khác vừa thu tờ này), bắt tải lại."""
+def loi_hd(hd, tom, cong_ty_quay=None, phieu_doi=None):
+	"""Câu chặn ở mức TỜ HOÁ ĐƠN (chưa cần máy thẻ, số thu); rỗng là tờ thu
+	được. Màn xem trước dùng đúng phép này để không bao giờ bảo cà thẻ cho một
+	tờ mà lúc ghi mới bị chặn (Codex #768). THUẦN."""
 	hd = hd or {}
 	ten = hd.get("name") or ""
 	if not ten:
@@ -156,13 +158,22 @@ def loi_thu(hd, tom, pt, ds_the, so, con_bao, ma, mau, loi_mau, may_ok, cong_ty_
 	if phieu_doi:
 		return ("Hoá đơn %s đang nằm trong phiếu đòi nợ %s chưa thu xong (khách có thể đang chuyển khoản theo phiếu). "
 			"Báo Sales hoặc kế toán gỡ hoá đơn khỏi phiếu trước, rồi mới cà thẻ." % (ten, phieu_doi))
+	if _so((tom or {}).get("con_no")) < TIEN_TOI_THIEU:
+		return "Hoá đơn %s không còn nợ. Không cà thẻ." % ten
+	return ""
+
+
+def loi_bat_dau(hd, tom, pt, ds_the, so, con_bao, cong_ty_quay=None, phieu_doi=None):
+	"""Câu chặn khi quầy bấm "Bắt đầu cà": mọi điều biết được TRƯỚC khi khách
+	bị trừ tiền. Rỗng là được giữ lượt cà. Đọc SAU khoá hoá đơn. THUẦN."""
+	loi = loi_hd(hd, tom, cong_ty_quay, phieu_doi)
+	if loi:
+		return loi
 	if pt not in (ds_the or []):
 		if not ds_the:
 			return "Chưa có hình thức cà thẻ nào bật ở quầy. Nhờ quản lý bật ở Cài đặt, Phương thức thanh toán."
 		return "Chọn đúng máy thẻ: %s." % ", ".join(ds_the)
 	con = _so((tom or {}).get("con_no"))
-	if con < TIEN_TOI_THIEU:
-		return "Hoá đơn %s không còn nợ. Không cà thẻ." % ten
 	if abs(con - _so(con_bao)) > LECH:
 		return "Số còn nợ trên màn đã cũ (máy tính còn nợ %s đ). Bấm Tải lại rồi thu theo số mới, CHƯA cà thẻ." % _vnd(con)
 	so = _so(so)
@@ -170,6 +181,17 @@ def loi_thu(hd, tom, pt, ds_the, so, con_bao, ma, mau, loi_mau, may_ok, cong_ty_
 		return "Số tiền thu phải từ %s đ." % _vnd(TIEN_TOI_THIEU)
 	if so > con + LECH:
 		return "Số thu %s đ lớn hơn số còn nợ %s đ. Chỉ cà đúng hoặc ít hơn số còn nợ." % (_vnd(so), _vnd(con))
+	return ""
+
+
+def loi_thu(hd, tom, pt, ds_the, so, con_bao, ma, mau, loi_mau, may_ok, cong_ty_quay=None, phieu_doi=None,
+		ma_tren_hd_khac=None):
+	"""Câu chặn khi ghi lần cà đã giữ; rỗng là ghi được. Đọc SAU khoá hoá đơn.
+	THUẦN. `con_bao` là số còn nợ lúc giữ lượt: khác số máy chủ vừa tính là
+	tờ vừa được thu ở đường khác (chuyển khoản, Công nợ) trong lúc cà."""
+	loi = loi_bat_dau(hd, tom, pt, ds_the, so, con_bao, cong_ty_quay, phieu_doi)
+	if loi:
+		return loi
 	if not may_ok:
 		return "Chỉ xác nhận khi máy thẻ đã in bill GIAO DỊCH THÀNH CÔNG. Máy báo lỗi, huỷ hay chưa rõ thì không ghi."
 	m = chuan_ma(ma)
@@ -180,6 +202,62 @@ def loi_thu(hd, tom, pt, ds_the, so, con_bao, ma, mau, loi_mau, may_ok, cong_ty_
 	if ma_tren_hd_khac:
 		return ("Mã chuẩn chi %s của %s đã ghi cho hoá đơn %s. Kiểm lại bill cà thẻ; nếu đúng là hai giao dịch "
 			"khác nhau thì báo kế toán." % (m, pt, ma_tren_hd_khac))
+	return ""
+
+
+# ------------------------------------------------------------ lượt cà đang xử lý
+# Mỗi hoá đơn chỉ có MỘT lượt cà thẻ đang xử lý, máy chủ giữ trên chính tờ hoá
+# đơn (ô O_CHO). Màn chỉ hiện "Cà X trên máy" SAU khi máy chủ đã giữ lượt
+# (bat_dau), nên hai quầy mở cùng tờ thì chỉ một quầy được bảo cà. Lượt chỉ hết
+# khi đã ghi phiếu thu (thu) hoặc thu ngân xác nhận máy báo không thành công,
+# đã huỷ (bo_cho). Không tự hết giờ: chưa rõ kết quả thì vẫn giữ.
+
+O_CHO = "vgb_tnq_cho"
+LY_DO_BO = {
+	"khong_thanh_cong": "Máy thẻ báo KHÔNG thành công",
+	"da_huy": "Đã huỷ giao dịch trên máy thẻ",
+}
+TRUONG_MOI = {
+	"Sales Invoice": [
+		dict(fieldname=O_CHO, label="Lượt cà thẻ tại quầy đang xử lý", fieldtype="Small Text", insert_after="remarks",
+			read_only=1, hidden=1, no_copy=1, allow_on_submit=1, print_hide=1,
+			description="Máy ghi. Lượt cà thẻ tại quầy đang xử lý của tờ này (quầy, máy thẻ, số, người, giờ). "
+				"Hết khi đã ghi phiếu thu hoặc thu ngân xác nhận máy báo không thành công."),
+	],
+}
+
+
+def doc_cho(s):
+	"""Đọc ô lượt đang xử lý ra dict; rỗng, hỏng thì None. THUẦN."""
+	import json
+
+	if not s:
+		return None
+	try:
+		x = json.loads(s) if isinstance(s, str) else dict(s)
+	except (TypeError, ValueError):
+		return None
+	if not isinstance(x, dict) or not x.get("phien"):
+		return None
+	return x
+
+
+def lap_cho(phien, quay, pt, so, con, nguoi, luc):
+	"""Nội dung ô lượt đang xử lý. THUẦN."""
+	import json
+
+	return json.dumps({"phien": str(phien), "quay": chuan_quay(quay), "pt": str(pt or "").strip(), "so": _so(so),
+		"con": _so(con), "nguoi": str(nguoi or ""), "luc": str(luc or "")[:19]}, ensure_ascii=False, sort_keys=True)
+
+
+def loi_dung_cho(cho, phien):
+	"""Lượt màn gửi có còn là lượt đang giữ không. THUẦN."""
+	if not cho:
+		return ("Tờ này không có lượt cà thẻ nào đang chờ ghi (đã ghi xong hoặc đã bỏ). Tải lại bill để xem; "
+			"KHÔNG cà thẻ lại.")
+	if str(phien or "") != str(cho.get("phien") or ""):
+		return ("Lượt cà thẻ trên màn này đã cũ. Tờ đang có lượt khác (%s đ, quầy %s). Tải lại bill; KHÔNG cà thẻ lại."
+			% (_vnd(cho.get("so")), cho.get("quay") or ""))
 	return ""
 
 
@@ -196,20 +274,19 @@ def gom_theo_pt(rows):
 	return ra
 
 
-def ung_vien_tu_phieu(rows, da_co=(), tien_to=""):
-	"""Ứng viên đối soát thẻ từ phiếu thu POS: mỗi hoá đơn một ứng viên (đối soát
-	nối một đối một theo hoá đơn), ngày là NGÀY THU, tiền là số cà thẻ, mã là
-	mã chuẩn chi. Hoá đơn đã là ứng viên (bill trả thẻ lúc bán) thì bỏ qua.
-	THUẦN."""
-	da = set(da_co or ())
+def ung_vien_tu_phieu(rows, tien_to=""):
+	"""Ứng viên đối soát thẻ từ phiếu thu POS: MỖI LẦN CÀ một ứng viên (Codex
+	#768: hai lần cà cùng tờ là hai giao dịch trên báo cáo thẻ). `name` vẫn là
+	hoá đơn (dòng đối soát trỏ về hoá đơn), `pe` là phiếu thu của lần cà đó và
+	là khoá một đối một của đối soát (doi_soat_khop.khoa_ung_vien). Ngày là
+	NGÀY THU, tiền là số cà, mã là mã chuẩn chi. THUẦN."""
 	ra = []
 	for r in sorted(rows or [], key=lambda x: (str(x.get("ngay") or ""), str(x.get("name") or ""))):
 		k = doc_khoa(r.get("reference_no"))
-		if not k or k["si"] in da:
+		if not k or not r.get("name"):
 			continue
-		da.add(k["si"])
-		ra.append(dict(name=k["si"], ngay=str(r.get("ngay") or ""), tien=int(round(_so(r.get("paid_amount")))),
-			ma=[k["ma"]], tien_to=tien_to, quay=k["quay"]))
+		ra.append(dict(name=k["si"], pe=r.get("name"), ngay=str(r.get("ngay") or ""),
+			tien=int(round(_so(r.get("paid_amount")))), ma=[k["ma"]], tien_to=tien_to, quay=k["quay"]))
 	return ra
 
 
@@ -279,6 +356,18 @@ def _phieu_theo_khoa(k):
 		["name", "docstatus", "paid_amount", "mode_of_payment", "posting_date", "creation"], as_dict=True)
 
 
+def _phieu_theo_ma(si, ma):
+	"""Phiếu thu POS của tờ này mang mã chuẩn chi này (mọi quầy, mọi máy)."""
+	if not chuan_ma(ma):
+		return None
+	for r in frappe.get_all(PE, filters={"reference_no": ["like", "THU:%s:%s:%%" % (si, NGUON)], "docstatus": ["<", 2]},
+			fields=["name", "docstatus", "reference_no", "paid_amount", "mode_of_payment"], limit_page_length=0):
+		k = doc_khoa(r.reference_no)
+		if k and k["si"] == si and k["ma"] == chuan_ma(ma):
+			return r
+	return None
+
+
 def _ma_tren_hd_khac(si, pt, ma):
 	"""Hoá đơn KHÁC đã có phiếu thu POS mang cùng mã chuẩn chi, cùng máy thẻ."""
 	if not chuan_ma(ma):
@@ -308,10 +397,54 @@ def _da_thu_pos(si):
 	return ra
 
 
+def _co_o_cho():
+	return frappe.get_meta(SI).has_field(O_CHO)
+
+
+def _doc_cho(si):
+	"""Lượt đang xử lý của tờ. Gọi SAU khoá hàng khi sắp ghi."""
+	if not _co_o_cho():
+		return None
+	return doc_cho(frappe.db.get_value(SI, si, O_CHO))
+
+
+def _dat_cho(si, gia_tri):
+	frappe.db.set_value(SI, si, O_CHO, gia_tri or None, update_modified=False)
+
+
+def _cho_cho_man(cho):
+	"""Lượt đang xử lý, phần màn được xem (mọi quầy có quyền bán hàng)."""
+	if not cho:
+		return None
+	return {"phien": cho.get("phien"), "quay": cho.get("quay") or "", "pt": cho.get("pt") or "", "so": flt(cho.get("so")),
+		"nguoi": _ten_nguoi(cho.get("nguoi")), "luc": cho.get("luc") or ""}
+
+
+def _ten_nguoi(u):
+	if not u:
+		return ""
+	try:
+		return frappe.db.get_value("User", u, "full_name") or u
+	except Exception:
+		return u
+
+
+def _kiem_quay_ca(quay):
+	if quay not in _cac_quay():
+		frappe.throw("Chọn đúng điểm bán có quầy đang thu tiền.")
+	if not _ca_mo(quay):
+		frappe.throw("Quầy %s chưa mở ca. Mở ca ở màn Tính tiền rồi mới cà thẻ thu nợ, để tiền vào đúng ca." % quay)
+
+
+def _kiem_hd_ton_tai(si):
+	if not si or not frappe.db.exists(SI, si):
+		frappe.throw("Không tìm thấy hoá đơn %s." % si)
+
+
 @frappe.whitelist()
 def xem_truoc(si=None, quay=None):
-	"""Màn quầy: tờ bill, tổng, đã thu, còn nợ, các máy thẻ dùng được, và mọi
-	điều đang chặn (để nút chỉ hiện khi thu được). CHỈ ĐỌC."""
+	"""Màn quầy: tờ bill, tổng, đã thu, còn nợ, các máy thẻ dùng được, lượt cà
+	đang xử lý, và mọi điều đang chặn (để nút chỉ hiện khi thu được). CHỈ ĐỌC."""
 	from vagabond import thu_tien
 
 	_kiem_quyen()
@@ -323,87 +456,161 @@ def xem_truoc(si=None, quay=None):
 	ds_pt = _ds_pt()
 	the = pt_the_quay(ds_pt)
 	quay = chuan_quay(quay)
+	phieu_doi = _phieu_doi_mo(si)
 	chan = ""
 	if quay and quay not in _cac_quay():
 		chan = "Điểm %s không có quầy thu tiền." % quay
 	elif quay and not _ca_mo(quay):
 		chan = "Quầy %s chưa mở ca. Mở ca ở màn Tính tiền rồi mới cà thẻ thu nợ, để tiền vào đúng ca." % quay
+	# Codex #768: mọi điều biết trước ở mức tờ (phiếu đòi nợ, pháp nhân, khách...)
+	# chặn ngay ở đây, cùng một phép với lúc ghi, để màn không bao giờ bảo cà.
+	loi = loi_hd(hd, tom, _cong_ty(), phieu_doi)
+	if loi and flt(tom.get("con_no")) >= TIEN_TOI_THIEU:
+		chan = chan or loi
 	thieu_tk = [p for p in the if not thu_tien.tk_tien_thu(hd.company, p)[0]]
+	if not chan and not loi and the and len(thieu_tk) == len(the):
+		chan = "Máy thẻ của quầy chưa khai tài khoản tiền (%s). Báo kế toán khai ở Phương thức thanh toán." % ", ".join(the)
+	elif not chan and not loi and not the:
+		chan = "Chưa có hình thức cà thẻ nào bật ở quầy. Nhờ quản lý bật ở Cài đặt, Phương thức thanh toán."
+	cho = _doc_cho(si)
 	return {
 		"si": si, "ten_khach": hd.customer_name or hd.customer or "", "ngay": str(hd.posting_date or ""),
 		"tong": flt(tom.get("tong_don")), "da_thu": flt(tom.get("da_thu")), "con_no": flt(tom.get("con_no")),
 		"trang_thai": tom.get("trang_thai") or "", "quay": quay, "chan": chan,
-		"phieu_doi": _phieu_doi_mo(si),
+		"phieu_doi": phieu_doi,
 		"pt": [{"ten": p, "nhan": _thong_tin_pt(ds_pt, p).get("nhan") or "Mã chuẩn chi trên bill cà thẻ",
 			"vd": _thong_tin_pt(ds_pt, p).get("vd") or "", "lg": _thong_tin_pt(ds_pt, p).get("lg") or "",
 			"chua_khai_tk": 1 if p in thieu_tk else 0} for p in the],
 		"da_thu_pos": _da_thu_pos(si),
-		"duoc_thu": 1 if (hd.docstatus == 1 and flt(tom.get("con_no")) >= TIEN_TOI_THIEU and not chan) else 0,
+		"cho": _cho_cho_man(cho),
+		"duoc_thu": 1 if (not loi and not chan and not cho) else 0,
 	}
 
 
 @frappe.whitelist()
-def kiem_lan_thu(si=None, quay=None, pt=None, ma=None):
-	"""Mất phản hồi sau khi bấm: lần thu này đã có phiếu chưa. CHỈ ĐỌC.
-	Trả {"co": 1, "pe": ...} nếu đã ghi; {"co": 0} nếu chưa (khi đó bấm xác nhận
-	lại với CÙNG mã chuẩn chi, không cà thẻ lần nữa)."""
-	_kiem_quyen()
-	si = str(si or "").strip()
-	if not si or not frappe.has_permission(SI, "read", doc=si):
-		frappe.throw("Không có quyền xem hoá đơn này.")
-	p = _phieu_theo_khoa(khoa(si, quay, str(pt or "").strip(), ma))
-	if not p:
-		return {"co": 0}
-	return {"co": 1, "pe": p.name, "so": flt(p.paid_amount), "pt": p.mode_of_payment, "da_ghi_so": 1 if p.docstatus == 1 else 0}
-
-
-@frappe.whitelist()
-def thu(si=None, quay=None, pt=None, so=None, con_bao=None, ma=None, may_ok=None):
-	"""Ghi khoản cà thẻ tại quầy cho bill còn nợ. Gọi lại cùng mã thì trả lại
-	phiếu đã có, không lập thêm."""
+def bat_dau(si=None, quay=None, pt=None, so=None, con_bao=None):
+	"""Giữ MỘT lượt cà thẻ cho tờ này TRƯỚC khi màn bảo thu ngân cà. Tờ đã có
+	lượt đang xử lý thì không giữ thêm, trả lượt đó về để màn chỉ xem và tra
+	lại. Không giữ khoá cơ sở dữ liệu trong lúc thu ngân thao tác máy thẻ:
+	khoá hàng chỉ trong lời gọi này, ghi lượt rồi commit ngay."""
 	from vagabond import thu_tien
 
 	_kiem_quyen()
 	si = str(si or "").strip()
 	quay = chuan_quay(quay)
 	pt = str(pt or "").strip()
-	ma = chuan_ma(ma)
-	if quay not in _cac_quay():
-		frappe.throw("Chọn đúng điểm bán có quầy đang thu tiền.")
-	if not _ca_mo(quay):
-		frappe.throw("Quầy %s chưa mở ca. Mở ca ở màn Tính tiền rồi mới cà thẻ thu nợ, để tiền vào đúng ca." % quay)
-	if not si or not frappe.db.exists(SI, si):
-		frappe.throw("Không tìm thấy hoá đơn %s." % si)
+	_kiem_quay_ca(quay)
+	_kiem_hd_ton_tai(si)
+	if not _co_o_cho():
+		frappe.throw("Site chưa có ô giữ lượt cà thẻ. Báo kỹ thuật chạy cập nhật (Migrate) rồi mới thu.")
 	hd = _hd(si, khoa_hang=True)
-	k = khoa(si, quay, pt, ma)
-	cu = _phieu_theo_khoa(k) if ma else None
+	cho = _doc_cho(si)
+	if cho:
+		return {"ok": 0, "cho": _cho_cho_man(cho)}
+	ds_pt = _ds_pt()
+	tom = thu_tien.tom_tat_thu(si) or {}
+	loi = loi_bat_dau(hd, tom, pt, pt_the_quay(ds_pt), so, con_bao, _cong_ty(), _phieu_doi_mo(si))
+	if loi:
+		frappe.throw(loi)
+	if not thu_tien.tk_tien_thu(hd.company, pt)[0]:
+		frappe.throw(thu_tien.loi_chua_khai_tk(pt))
+	from frappe.utils import now_datetime
+
+	phien = frappe.generate_hash(length=12)
+	_dat_cho(si, lap_cho(phien, quay, pt, so, tom.get("con_no"), frappe.session.user, now_datetime()))
+	_ghi_vet(si, "Bắt đầu cà thẻ tại quầy %s: %s %s đ" % (quay, pt, _vnd(so)))
+	frappe.db.commit()
+	return {"ok": 1, "cho": _cho_cho_man(_doc_cho(si))}
+
+
+@frappe.whitelist()
+def kiem_lan_thu(si=None, ma=None):
+	"""Mất phản hồi sau khi bấm ghi: lần cà mang mã này đã có phiếu chưa. CHỈ
+	ĐỌC. Trả {"co": 1, "pe": ...} nếu đã ghi; {"co": 0, "cho": lượt đang giữ}
+	nếu chưa (khi đó gửi lại xác nhận với CÙNG mã, không cà thẻ lần nữa)."""
+	_kiem_quyen()
+	si = str(si or "").strip()
+	if not si or not frappe.has_permission(SI, "read", doc=si):
+		frappe.throw("Không có quyền xem hoá đơn này.")
+	p = _phieu_theo_ma(si, ma)
+	if not p:
+		return {"co": 0, "cho": _cho_cho_man(_doc_cho(si))}
+	return {"co": 1, "pe": p.name, "so": flt(p.paid_amount), "pt": p.mode_of_payment, "da_ghi_so": 1 if p.docstatus == 1 else 0}
+
+
+@frappe.whitelist()
+def thu(si=None, phien=None, ma=None, may_ok=None):
+	"""Ghi lượt cà thẻ đang giữ của tờ này. Quầy, máy thẻ, số lấy từ lượt máy
+	chủ đã giữ, không lấy từ màn. Gọi lại cùng mã thì trả lại phiếu đã có,
+	không lập thêm."""
+	from vagabond import thu_tien
+
+	_kiem_quyen()
+	si = str(si or "").strip()
+	ma = chuan_ma(ma)
+	_kiem_hd_ton_tai(si)
+	hd = _hd(si, khoa_hang=True)
+	cu = _phieu_theo_ma(si, ma) if ma else None
+	cho = _doc_cho(si)
 	if cu:
 		# Bấm lại sau khi mất phản hồi: đã ghi rồi, trả lại đúng phiếu đó.
+		if cho and str(cho.get("phien")) == str(phien or ""):
+			_dat_cho(si, None)
+			frappe.db.commit()
 		return {"ok": 1, "da_co": 1, "pe": cu.name, "so": flt(cu.paid_amount), "pt": cu.mode_of_payment}
+	loi = loi_dung_cho(cho, phien)
+	if loi:
+		frappe.throw(loi)
+	quay, pt, so = cho.get("quay"), cho.get("pt"), flt(cho.get("so"))
+	_kiem_quay_ca(quay)
 	ds_pt = _ds_pt()
 	tt_pt = _thong_tin_pt(ds_pt, pt)
 	tom = thu_tien.tom_tat_thu(si) or {}
-	loi = loi_thu(hd, tom, pt, pt_the_quay(ds_pt), so, con_bao, ma, tt_pt.get("mau"), tt_pt.get("loi"),
+	loi = loi_thu(hd, tom, pt, pt_the_quay(ds_pt), so, cho.get("con"), ma, tt_pt.get("mau"), tt_pt.get("loi"),
 		str(may_ok or "").strip() in ("1", "true", "True"), _cong_ty(), _phieu_doi_mo(si), _ma_tren_hd_khac(si, pt, ma))
 	if loi:
 		frappe.throw(loi)
 	tk = thu_tien.tk_tien_thu(hd.company, pt)[0]
 	if not tk:
 		frappe.throw(thu_tien.loi_chua_khai_tk(pt))
-	so = flt(so)
+	k = khoa(si, quay, pt, ma)
 	ra = thu_tien.ghi_thu_tien(si, [{"pt": pt, "so_tien": so}], nguon=nguon_cua(quay, ma),
 		ghi_chu="Cà thẻ tại quầy %s, mã chuẩn chi %s." % (quay, ma))
 	if not ra:
 		# Lõi bỏ qua vì khoá đã có (một lượt khác vừa ghi xong): đọc lại.
 		cu = _phieu_theo_khoa(k)
 		if cu:
+			_dat_cho(si, None)
+			frappe.db.commit()
 			return {"ok": 1, "da_co": 1, "pe": cu.name, "so": flt(cu.paid_amount), "pt": cu.mode_of_payment}
 		frappe.throw("Chưa ghi được khoản thu. Bấm Kiểm tra lại, KHÔNG cà thẻ lần nữa.")
 	pe = ra[0]
+	_dat_cho(si, None)
 	_ghi_vet(si, "Cà thẻ tại quầy %s: %s %s đ, mã chuẩn chi %s, phiếu thu %s" % (quay, pt, _vnd(so), ma, pe))
 	frappe.db.commit()
 	return {"ok": 1, "da_co": 0, "pe": pe, "so": so, "pt": pt,
 		"con_no": flt((thu_tien.tom_tat_thu(si) or {}).get("con_no"))}
+
+
+@frappe.whitelist()
+def bo_cho(si=None, phien=None, ly_do=None):
+	"""Thu ngân xác nhận máy thẻ báo KHÔNG thành công hoặc đã huỷ giao dịch:
+	bỏ lượt đang giữ, không ghi gì. Ghi vết người bấm và lý do."""
+	_kiem_quyen()
+	si = str(si or "").strip()
+	_kiem_hd_ton_tai(si)
+	if ly_do not in LY_DO_BO:
+		frappe.throw("Chọn đúng lý do: máy báo không thành công, hoặc đã huỷ giao dịch trên máy.")
+	_hd(si, khoa_hang=True)
+	cho = _doc_cho(si)
+	loi = loi_dung_cho(cho, phien)
+	if loi:
+		frappe.throw(loi)
+	_dat_cho(si, None)
+	_ghi_vet(si, "Bỏ lượt cà thẻ tại quầy %s (%s %s đ): %s" % (cho.get("quay"), cho.get("pt"), _vnd(cho.get("so")),
+		LY_DO_BO[ly_do]))
+	frappe.db.commit()
+	return {"ok": 1}
 
 
 def _ghi_vet(si, viec):
@@ -430,14 +637,20 @@ def cua_quay(quay, tu_luc, den_luc, theo_ngay=False):
 	return gom_theo_pt([r for r in rows if (doc_khoa(r.reference_no) or {}).get("quay") == q])
 
 
-def ung_vien_doi_soat(ds_pt, tu, den, cong_ty, da_co=(), tien_to=""):
+def ung_vien_doi_soat(ds_pt, tu, den, cong_ty, tien_to="", chi_phieu=None):
 	"""Ứng viên đối soát thẻ (doi_soat_vendor._ung_vien_hd) từ phiếu thu POS của
-	các hình thức này, theo ngày thu. Đọc đủ, không giới hạn số dòng."""
+	các hình thức này, theo ngày thu, mỗi lần cà một ứng viên. Đọc đủ, không
+	giới hạn số dòng. `chi_phieu`: chỉ đọc đúng các phiếu này (ca kiểm truyền
+	phiếu của ca, không đọc phiếu thật)."""
 	if not ds_pt:
 		return []
-	rows = frappe.get_all(PE, filters={"payment_type": "Receive", "docstatus": 1, "company": cong_ty,
+	f = {"payment_type": "Receive", "docstatus": 1, "company": cong_ty,
 		"mode_of_payment": ["in", list(ds_pt)], "posting_date": ["between", [str(tu), str(den)]],
-		"reference_no": ["like", "THU:%%:%s:%%" % NGUON]},
-		fields=["name", "reference_no", "paid_amount", "posting_date"], limit_page_length=0)
+		"reference_no": ["like", "THU:%%:%s:%%" % NGUON]}
+	if chi_phieu is not None:
+		if not chi_phieu:
+			return []
+		f["name"] = ["in", list(chi_phieu)]
+	rows = frappe.get_all(PE, filters=f, fields=["name", "reference_no", "paid_amount", "posting_date"], limit_page_length=0)
 	rows = [dict(r, ngay=r.get("posting_date")) for r in rows if (doc_khoa(r.reference_no) or {}).get("pt") in ds_pt]
-	return ung_vien_tu_phieu(rows, da_co, tien_to)
+	return ung_vien_tu_phieu(rows, tien_to)
