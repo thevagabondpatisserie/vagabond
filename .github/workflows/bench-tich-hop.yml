@@ -60,6 +60,13 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright@1.62.1
           npx playwright install --with-deps chromium
+      - name: BC18 trinh duyet that nap nguyen app_bep.js
+        env:
+          VGB_ARTIFACTS: ${{ runner.temp }}/vgb-bench-artifacts
+        run: |
+          set -o pipefail
+          mkdir -p "$VGB_ARTIFACTS"
+          node cong_cu/ui_b/kiem_bc18_807.cjs 2>&1 | tee "$VGB_ARTIFACTS/kiem_bc18_807.txt"
       - name: Mo nam man va kiem doi ngay van don
         env:
           VGB_BENCH: ${{ runner.temp }}/vgb-bench
