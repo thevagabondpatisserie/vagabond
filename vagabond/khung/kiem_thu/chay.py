@@ -513,6 +513,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_thu_ho_quay_801,
 	# v802 tin Zalo Việc cần làm, màn Việc được nhắc (anh Việt 13/12/2026, mục 2 Nhắc việc đã giao).
 	thu_nhac_viec_802,
+	# #762 Xếp lịch: chip Tất cả ở hàng Bộ phận, + Thêm người xem đủ người các bộ phận được phép (anh Việt 14/12/2026).
+	thu_xep_lich_tat_ca_762,
 )
 
 

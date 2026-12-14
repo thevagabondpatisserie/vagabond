@@ -5,11 +5,62 @@ người. Mỗi ca một thẻ: người đã xếp (bỏ bằng dấu ×), + Th
 duyệt nghỉ hoặc đã có ca cùng giờ thì hiện mờ kèm lý do. Chép tuần trước, Gửi lịch cả tuần:
 chưa gửi là Nháp, nhân viên chưa thấy. Máy chủ kiểm phạm vi, trùng giờ (cham_cong.py). */
 
-var xepS = { tuan: '', diem: '', bo_phan: '', ngay: '' };
+var xepS = { tuan: '', diem: '', bo_phan: '', ngay: '', tat_ca: 0 };
 var xepKq = null;
+/* #762: số lượt đọc lịch; đổi tuần, điểm, bộ phận liên tiếp thì lượt trả muộn không ghi đè màn mới. */
+var xepLuot = 0;
+
+/* ---------- #762 chip Tất cả ở hàng Bộ phận (anh Việt 14/12/2026) ----------
+   Tất cả là cờ lọc riêng (xepS.tat_ca), không phải mã bộ phận: xem mọi bộ phận được phép ở điểm đang
+   chọn. Định biên từng ca, Mẫu lịch, Chép tuần trước, Nhận hết, Gửi lịch, Xuất Excel vẫn theo từng bộ phận. */
+function xepTenBp(kq, ma) {
+  var b = (kq.ds_bo_phan || []).filter(function (x) { return x.ma === ma; })[0];
+  return b ? b.ten : (ma || 'Chưa có bộ phận');
+}
+/* THUẦN: các bộ phận một ca áp dụng trong phạm vi đang xem (ca chung: mọi bộ phận đang xem). */
+function xepBpCuaCa(kq, c) {
+  var xem = kq.ds_xem || [];
+  return (c.bo_phan || []).length ? xem.filter(function (b) { return c.bo_phan.indexOf(b) >= 0; }) : xem.slice();
+}
+/* THUẦN: bản dữ liệu để vẽ khi xem Tất cả: tên ca kèm bộ phận, tên người kèm bộ phận, định biên
+   từng ca ẩn (số người của ca chung cộng nhiều bộ phận không so được với định biên một bộ phận). */
+function xepXem(kq) {
+  if (!+kq.tat_ca) return kq;
+  return Object.assign({}, kq, {
+    ca: (kq.ca || []).map(function (c) {
+      var bp = xepBpCuaCa(kq, c);
+      return Object.assign({}, c, { so_nguoi: 0, _so_nguoi: +c.so_nguoi || 0,
+        ten: c.ten + ' · ' + ((c.bo_phan || []).length ? bp.map(function (b) { return xepTenBp(kq, b); }).join(', ') : 'ca chung') });
+    }),
+    dong: (kq.dong || []).map(function (r) { return Object.assign({}, r, { ho_ten: r.ho_ten + ' · ' + xepTenBp(kq, r.bo_phan) }); })
+  });
+}
+/* THUẦN: người chọn được cho một ca trong + Thêm người: đúng bộ phận của ca (ca chung: mọi người đang xem),
+   mỗi nhân viên một dòng; trùng tên cùng bộ phận thì ghi thêm mã để phân biệt. */
+function xepNguoiChoCa(kq, c, ngay) {
+  var da = {}, ds = (kq.nhan_vien || []).filter(function (n) {
+    if (da[n.nhan_vien]) return false;
+    da[n.nhan_vien] = 1;
+    return !(c.bo_phan || []).length || c.bo_phan.indexOf(n.bo_phan) >= 0;
+  });
+  var dem = {};
+  ds.forEach(function (n) { var k = n.ho_ten + '|' + n.bo_phan; dem[k] = (dem[k] || 0) + 1; });
+  return ds.map(function (n) {
+    var ly = xepLyDo(kq, n.nhan_vien, ngay, c);
+    var phu = [+kq.tat_ca ? xepTenBp(kq, n.bo_phan) : '', n.loai_nv || '', dem[n.ho_ten + '|' + n.bo_phan] > 1 ? n.nhan_vien : ''].filter(Boolean).join(' · ');
+    return { value: n.nhan_vien, label: n.ho_ten + (ly ? ' (không thêm được)' : ''), phu: ly ? ly + (phu ? ' · ' + phu : '') : phu, mo: !!ly };
+  });
+}
 
 /* THUẦN: ngày trong tuần còn ca thiếu người (theo số người cần của ca). */
 function xepThieu(kq, ngay) {
+  /* #762: xem Tất cả thì ngày thiếu người khi có một bộ phận còn thiếu ở một ca, đếm như lúc chọn từng bộ phận. */
+  if (+kq.tat_ca) return (kq.ca || []).some(function (c) {
+    var can = c._so_nguoi != null ? c._so_nguoi : +c.so_nguoi;
+    return can && xepBpCuaCa(kq, c).some(function (b) {
+      return (kq.dong || []).filter(function (r) { return r.ngay === ngay && r.ca === c.ma && r.bo_phan === b && r.trang_thai !== 'Đã huỷ' && r.trang_thai !== 'Đăng ký'; }).length < can;
+    });
+  });
   return (kq.ca || []).some(function (c) {
     var co = (kq.dong || []).filter(function (r) { return r.ngay === ngay && r.ca === c.ma && r.trang_thai !== 'Đã huỷ' && r.trang_thai !== 'Đăng ký'; }).length;
     return +c.so_nguoi && co < +c.so_nguoi;
@@ -29,16 +80,19 @@ function xepLyDo(kq, nv, ngay, ca) {
 function ccPhut(s) { var m = String(s || '').match(/^(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : 0; }
 
 async function scrXepLich() {
+  var luot = ++xepLuot, kq;
   frame('Xếp lịch', ccCho('Đang đọc lịch tuần...'));
-  try { xepKq = await api('vagabond.cham_cong.xep_lich_xem', { tuan: xepS.tuan, diem: xepS.diem, bo_phan: xepS.bo_phan }); }
-  catch (e) { var k0 = frame('Xếp lịch', ccLoi(errMsg(e), 'data-xlthu="1"')); k0.onclick = function (ev) { if (ev.target.closest('[data-xlthu]')) go(scrXepLich, true); }; return; }
-  xepS.tuan = xepKq.tuan; xepS.diem = xepKq.diem; xepS.bo_phan = xepKq.bo_phan;
+  try { kq = await api('vagabond.cham_cong.xep_lich_xem', { tuan: xepS.tuan, diem: xepS.diem, bo_phan: xepS.tat_ca ? '' : xepS.bo_phan, tat_ca: xepS.tat_ca ? 1 : 0 }); }
+  catch (e) { if (luot !== xepLuot) return; var k0 = frame('Xếp lịch', ccLoi(errMsg(e), 'data-xlthu="1"')); k0.onclick = function (ev) { if (ev.target.closest('[data-xlthu]')) go(scrXepLich, true); }; return; }
+  if (luot !== xepLuot) return;
+  xepKq = kq;
+  xepS.tuan = xepKq.tuan; xepS.diem = xepKq.diem; xepS.tat_ca = +xepKq.tat_ca ? 1 : 0; xepS.bo_phan = xepS.tat_ca ? '' : xepKq.bo_phan;
   if (!xepS.ngay || xepS.ngay < xepS.tuan || xepS.ngay > ccCong(xepS.tuan, 6)) xepS.ngay = (xepKq.hom_nay >= xepS.tuan && xepKq.hom_nay <= ccCong(xepS.tuan, 6)) ? xepKq.hom_nay : xepS.tuan;
   xepVe();
 }
 
 function xepVe() {
-  var kq = xepKq || {}, s = xepS;
+  var kq = xepXem(xepKq || {}), s = xepS, tatCa = +kq.tat_ca;
   if (!(kq.ca || []).length) {
     var k0 = frame('Xếp lịch', '<div class="emp"><div class="e1">🗓️</div><div style="line-height:1.55">Chưa có ca làm việc nào cho bộ phận này. Kế toán khai ca ở Cài đặt chấm công, nhóm Ca làm việc.</div></div>' +
       xepLoc(kq));
@@ -77,8 +131,8 @@ function xepVe() {
   var nhap = (kq.dong || []).filter(function (r) { return r.trang_thai === 'Nháp'; }).length;
   var soDk = (kq.dong || []).filter(function (r) { return r.trang_thai === 'Đăng ký'; }).length;
   var bangDk = soDk ? '<div class="card" style="padding:12px 16px;display:flex;flex-direction:row;align-items:center;gap:10px;background:#fffaeb">' +
-    '<div style="flex:1;min-width:0;font-size:14px;line-height:1.45"><b>' + soDk + ' ca nhân viên tự đăng ký</b> trong tuần, chưa vào lịch.</div>' +
-    '<button type="button" class="btn" data-xlnhanhet="1" style="margin:0;width:auto;min-height:44px;padding:0 14px">Nhận hết</button></div>' : '';
+    '<div style="flex:1;min-width:0;font-size:14px;line-height:1.45"><b>' + soDk + ' ca nhân viên tự đăng ký</b> trong tuần, chưa vào lịch.' + (tatCa ? ' Nhận từng ca bên dưới, hoặc chọn một bộ phận để Nhận hết.' : '') + '</div>' +
+    (tatCa ? '' : '<button type="button" class="btn" data-xlnhanhet="1" style="margin:0;width:auto;min-height:44px;padding:0 14px">Nhận hết</button>') + '</div>' : '';
   var tuan = '<div class="card" style="padding:6px 8px;display:flex;flex-direction:row;align-items:center"><button type="button" data-xltuan="-7" aria-label="Tuần trước" style="min-width:44px;min-height:44px;border:0;background:none;font-size:20px;cursor:pointer">‹</button>' +
     '<div style="flex:1;text-align:center;font-size:15px;font-weight:700">Tuần ' + ccDm(s.tuan) + ' - ' + ccDm(ccCong(s.tuan, 6)) + '</div>' +
     '<button type="button" data-xltuan="7" aria-label="Tuần sau" style="min-width:44px;min-height:44px;border:0;background:none;font-size:20px;cursor:pointer">›</button></div>';
@@ -89,9 +143,13 @@ function xepVe() {
     '<div style="display:flex;flex-direction:row;gap:8px;margin-top:10px"><button type="button" data-xlmau="xep" style="flex:1;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid #98a2b3;background:#fff;color:#175cd3;font-size:14px;font-weight:700;cursor:pointer' + (soMau ? '' : ';opacity:.45') + '"' + (soMau ? '' : ' disabled') + '>Xếp theo mẫu</button>' +
     '<button type="button" data-xlmau="luu" style="flex:1;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid #98a2b3;background:#fff;color:#175cd3;font-size:14px;font-weight:700;cursor:pointer">Lưu thành mẫu</button></div>' +
     (soMau ? '<button type="button" data-xlmau="xoa" style="width:100%;min-height:44px;margin-top:6px;border:0;background:none;color:#b42318;font-size:14px;font-weight:700;cursor:pointer">Xoá bớt mẫu</button>' : '') + '</div>';
-  var k = frame('Xếp lịch', xepLoc(kq) + tuan + mau + nsNutXuat('data-xlxuat="1"', 'Xuất Excel lịch tuần') + bangDk + ngay + the + '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:4px 16px">' +
+  /* #762: xem Tất cả thì các thao tác cả tuần theo bộ phận nhường chỗ cho một thẻ nói rõ cần chọn bộ phận. */
+  var giuaTc = '<div class="card" data-xltcghi="1" style="padding:12px 16px;background:#eef4ff"><div style="font-size:15px;font-weight:700">Đang xem tất cả bộ phận</div>' +
+    '<div style="font-size:13px;line-height:1.5;color:var(--ui-text-2,#475467);margin-top:4px">Thêm, bỏ người từng ca được ngay. Định biên từng ca, Mẫu lịch, Chép tuần trước, Gửi lịch cả tuần và Xuất Excel làm theo từng bộ phận: chọn một bộ phận ở trên. Chấm đỏ dưới ngày là có bộ phận còn thiếu người.</div></div>';
+  var k = frame('Xếp lịch', xepLoc(kq) + tuan + (tatCa ? giuaTc : mau + nsNutXuat('data-xlxuat="1"', 'Xuất Excel lịch tuần')) + bangDk + ngay + the + '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:4px 16px">' +
     h(xepChanMan(kq.dong)) + '</div><div style="height:20px"></div>', {
-    footer: '<div style="display:flex;flex-direction:row;gap:8px"><button type="button" class="btn gh" data-xlchep="1" style="flex:1;min-height:48px">Chép tuần trước</button>' +
+    footer: tatCa ? '<div style="font-size:13px;line-height:1.45;color:var(--ui-text-2,#475467);padding:4px 4px 0">Chọn một bộ phận ở trên để Gửi lịch cả tuần hoặc Chép tuần trước.</div>' :
+      '<div style="display:flex;flex-direction:row;gap:8px"><button type="button" class="btn gh" data-xlchep="1" style="flex:1;min-height:48px">Chép tuần trước</button>' +
       '<button type="button" class="btn" data-xlgui="1" style="flex:1;min-height:48px"' + (nhap ? '' : ' disabled') + '>Gửi lịch cả tuần</button></div>'
   });
   k.onclick = xepBam;
@@ -102,7 +160,9 @@ function xepVe() {
 function xepLoc(kq) {
   var s = xepS;
   var hD = (kq.ds_diem || []).map(function (d) { return ccNutChip('data-xldiem="' + h(d.ma) + '"', d.ten, null, s.diem === d.ma, '#0f2b46'); }).join('');
-  var hB = (kq.ds_bo_phan || []).map(function (b) { return ccNutChip('data-xlbp="' + h(b.ma) + '"', b.ten, null, s.bo_phan === b.ma, '#4338ca'); }).join('');
+  /* #762: chip Tất cả đứng đầu hàng Bộ phận (khi được xếp từ hai bộ phận trở lên). */
+  var hB = ((kq.ds_bo_phan || []).length > 1 ? ccNutChip('data-xlbptc="1"', 'Tất cả', null, !!s.tat_ca, '#4338ca') : '') +
+    (kq.ds_bo_phan || []).map(function (b) { return ccNutChip('data-xlbp="' + h(b.ma) + '"', b.ten, null, !s.tat_ca && s.bo_phan === b.ma, '#4338ca'); }).join('');
   return '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' + ccNhanHang('Điểm làm') +
     (hD ? ccHang(hD) : '<div style="font-size:13px;color:#b42318">Chưa khai điểm làm. Kế toán khai ở Cài đặt chấm công.</div>') +
     ccNhanHang('Bộ phận') + ccHang(hB) + '</div>';
@@ -112,17 +172,16 @@ var xepDang = 0;
 async function xepBam(e) {
   var t, kq = xepKq || {};
   if ((t = e.target.closest('[data-xldiem]'))) { xepS.diem = t.getAttribute('data-xldiem'); go(scrXepLich, true); return; }
-  if ((t = e.target.closest('[data-xlbp]'))) { xepS.bo_phan = t.getAttribute('data-xlbp'); go(scrXepLich, true); return; }
+  if (e.target.closest('[data-xlbptc]')) { xepS.tat_ca = 1; xepS.bo_phan = ''; go(scrXepLich, true); return; }
+  if ((t = e.target.closest('[data-xlbp]'))) { xepS.tat_ca = 0; xepS.bo_phan = t.getAttribute('data-xlbp'); go(scrXepLich, true); return; }
   if ((t = e.target.closest('[data-xltuan]'))) { xepS.tuan = ccCong(xepS.tuan, +t.getAttribute('data-xltuan')); xepS.ngay = ''; go(scrXepLich, true); return; }
   if ((t = e.target.closest('[data-xlngay]'))) { xepS.ngay = t.getAttribute('data-xlngay'); xepVe(); return; }
   if (xepDang) return;
   if ((t = e.target.closest('[data-xlthem]'))) {
     var c = (kq.ca || []).filter(function (x) { return x.ma === t.getAttribute('data-xlthem'); })[0];
-    var muc = (kq.nhan_vien || []).map(function (n) {
-      var ly = xepLyDo(kq, n.nhan_vien, xepS.ngay, c);
-      return { value: n.nhan_vien, label: n.ho_ten + (ly ? ' (không thêm được)' : ''), phu: ly || n.loai_nv || '' , mo: !!ly };
-    });
-    if (!muc.length) { toast('Bộ phận chưa có nhân viên nào trên app.', 3500); return; }
+    if (!c) return;
+    var muc = xepNguoiChoCa(kq, c, xepS.ngay);
+    if (!muc.length) { toast(+kq.tat_ca ? 'Chưa có nhân viên nào thuộc bộ phận của ca này trên app.' : 'Bộ phận chưa có nhân viên nào trên app.', 3500); return; }
     sheet('Thêm người vào ' + c.ten + ' ' + ccDm(xepS.ngay), muc, '', async function (it) {
       if (it.mo) { toast(it.phu, 3500); return; }
       xepDang = 1;

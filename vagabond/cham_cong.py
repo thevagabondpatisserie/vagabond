@@ -1582,8 +1582,38 @@ def ds_nguoi():
 
 # ---------- Xếp lịch
 
+def bp_tat_ca(ds_bp, pv, diem):
+	"""THUẦN (#762): các bộ phận gộp trong chip Tất cả của Xếp lịch ở một điểm: đúng các chip bộ phận
+	đang hiện mà người xếp được phép xếp ở điểm đó (cùng điều kiện chặn khi chọn từng bộ phận)."""
+	tat, bp, ds_diem = pv
+	return [b for b in ds_bp if tat or b in bp or diem in ds_diem]
+
+
+def ca_cua_diem_bp(ca_ds, diem, ds_bp):
+	"""THUẦN (#762): ca đang dùng ở điểm, áp cho ít nhất một bộ phận trong ds_bp (ca chung không ghi
+	bộ phận thì áp cho mọi bộ phận). Giữ thứ tự cài đặt."""
+	bp = set(ds_bp or [])
+	return [c for c in ca_ds if c.get("hoat_dong") and (not c.get("diem") or diem in c["diem"])
+		and (not c.get("bo_phan") or bool(bp & set(c["bo_phan"])))]
+
+
+def gop_nhan_vien(ds):
+	"""THUẦN (#762): gộp danh sách người của nhiều bộ phận, mỗi nhân viên một dòng (một người có nhiều
+	hồ sơ cùng nối một mã nhân viên không hiện lặp). Xếp theo tên rồi mã để người trùng tên đứng cạnh nhau."""
+	da, ra = set(), []
+	for n in ds:
+		if not n.get("nhan_vien") or n["nhan_vien"] in da:
+			continue
+		da.add(n["nhan_vien"])
+		ra.append(n)
+	return sorted(ra, key=lambda n: ((n.get("ho_ten") or "").lower(), n["nhan_vien"]))
+
+
 @frappe.whitelist()
-def xep_lich_xem(tuan=None, diem=None, bo_phan=None):
+def xep_lich_xem(tuan=None, diem=None, bo_phan=None, tat_ca=None):
+	"""tat_ca=1 (#762): xem mọi bộ phận được phép ở điểm đang chọn. Đây là cờ lọc riêng, không phải
+	mã bộ phận: bo_phan trả rỗng, các thao tác ghi theo bộ phận (gửi lịch, chép tuần, mẫu lịch, nhận
+	hết, xuất Excel) vẫn đòi chọn một bộ phận."""
 	_kiem_quan_ly("xep_lich")
 	pv = quan_ly_cua(chuc="xep_lich")
 	cd = _cd()
@@ -1599,22 +1629,30 @@ def xep_lich_xem(tuan=None, diem=None, bo_phan=None):
 		ds_bp = [b for b in ds_bp if b in pv[1]] or sorted(pv[1])
 	diem_ds = [d for d in cd["diem"] if d.get("hoat_dong") and (pv[0] or pv[1] or d["ma"] in pv[2])]
 	diem = diem or (diem_ds[0]["ma"] if diem_ds else "")
-	bo_phan = bo_phan or (ds_bp[0] if ds_bp else "")
-	if bo_phan and not pv[0] and bo_phan not in pv[1] and diem not in pv[2]:
-		frappe.throw("Bạn không xếp lịch cho bộ phận này.", frappe.PermissionError)
-	ca = [c for c in cd["ca"] if c.get("hoat_dong") and (not c.get("diem") or diem in c["diem"])
-		and (not c.get("bo_phan") or bo_phan in c["bo_phan"])]
-	dong = dong_lich({"ngay": ["between", [bd, kt]], "bo_phan": bo_phan, "trang_thai": ["!=", HUY]})
+	tat_ca = 1 if str(tat_ca or "") in ("1", "true", "True") else 0
+	if tat_ca:
+		ds_xem = bp_tat_ca(ds_bp, pv, diem)
+		if not ds_xem:
+			frappe.throw("Bạn không xếp lịch cho bộ phận nào ở điểm này.", frappe.PermissionError)
+		bo_phan = ""
+	else:
+		bo_phan = bo_phan or (ds_bp[0] if ds_bp else "")
+		if bo_phan and not pv[0] and bo_phan not in pv[1] and diem not in pv[2]:
+			frappe.throw("Bạn không xếp lịch cho bộ phận này.", frappe.PermissionError)
+		ds_xem = [bo_phan]
+	ca = ca_cua_diem_bp(cd["ca"], diem, ds_xem)
+	dong = dong_lich({"ngay": ["between", [bd, kt]], "bo_phan": ["in", ds_xem] if tat_ca else bo_phan, "trang_thai": ["!=", HUY]})
 	dong = [r for r in dong if not diem or r.diem == diem or not r.diem]
-	nv = _nhan_vien_bp(bo_phan)
+	nv = gop_nhan_vien([n for b in ds_xem for n in _nhan_vien_bp(b)]) if tat_ca else _nhan_vien_bp(bo_phan)
 	from vagabond import yeu_cau_ns as yc
 	nghi = yc.nghi_trong(bd, kt, [n["nhan_vien"] for n in nv])
-	return {"tuan": str(bd), "diem": diem, "bo_phan": bo_phan, "ds_diem": [{"ma": d["ma"], "ten": d["ten"]} for d in diem_ds],
+	return {"tuan": str(bd), "diem": diem, "bo_phan": bo_phan, "tat_ca": tat_ca, "ds_xem": ds_xem if tat_ca else [],
+		"ds_diem": [{"ma": d["ma"], "ten": d["ten"]} for d in diem_ds],
 		"ds_bo_phan": [{"ma": b, "ten": _ten_bp(b)} for b in ds_bp], "ca": ca, "nhan_vien": nv, "nghi": nghi,
 		"dong": [{"ma": r.name, "ngay": str(r.ngay), "ca": r.ca or "", "nhan_vien": r.nhan_vien, "ho_ten": r.ho_ten,
 			"trang_thai": r.trang_thai, "gio_vao": r.gio_vao, "gio_ra": r.gio_ra, "phat_sinh": int(r.phat_sinh or 0),
-			"da_cham": 1 if (r.vao_luc or r.ra_luc) else 0} for r in dong], "hom_nay": str(hn),
-		"mau": mau_cho_man(_mau_tho(), diem, bo_phan)}
+			"bo_phan": r.bo_phan or "", "da_cham": 1 if (r.vao_luc or r.ra_luc) else 0} for r in dong], "hom_nay": str(hn),
+		"mau": [] if tat_ca else mau_cho_man(_mau_tho(), diem, bo_phan)}
 
 
 def _nhan_vien_bp(bo_phan, chi_nv=None):
@@ -1625,7 +1663,13 @@ def _nhan_vien_bp(bo_phan, chi_nv=None):
 	hs = frappe.get_all(hs_m.DT, filters=loc, fields=["nhan_vien", "ho_ten", "loai_nv"], limit_page_length=0)
 	con = {e.name for e in frappe.get_all("Employee", filters={"name": ["in", [h.nhan_vien for h in hs] or [""]], "status": "Active"},
 		fields=["name"], limit_page_length=0)}
-	return [{"nhan_vien": h.nhan_vien, "ho_ten": h.ho_ten, "loai_nv": h.loai_nv or ""} for h in hs if h.nhan_vien in con]
+	# #762: một nhân viên nối nhiều hồ sơ cùng bộ phận chỉ hiện một dòng; trả kèm bộ phận cho chip Tất cả.
+	da, ra = set(), []
+	for h in hs:
+		if h.nhan_vien in con and h.nhan_vien not in da:
+			da.add(h.nhan_vien)
+			ra.append({"nhan_vien": h.nhan_vien, "ho_ten": h.ho_ten, "loai_nv": h.loai_nv or "", "bo_phan": bo_phan})
+	return ra
 
 
 def trung_gio(r_moi, ds_cu):
@@ -1707,9 +1751,29 @@ def kiem_dang_ky(chon, tuan_bd, hom_nay, truoc_ngay, lua_chon, lich_co, nghi):
 
 @frappe.whitelist(methods=["POST"])
 def xep_them(ngay_ca=None, ca=None, nhan_vien=None, diem=None):
-	"""Thêm một người vào một ca (dòng Nháp). Kiểm phạm vi, trùng giờ, đang nghỉ."""
+	"""Thêm một người vào một ca (dòng Nháp). Kiểm phạm vi, trùng giờ, đang nghỉ.
+	#762: từ chip Tất cả có thể chọn người mọi bộ phận, nên kiểm thêm ca riêng của bộ phận chỉ nhận
+	người bộ phận đó và ca chỉ áp ở vài điểm thì đúng điểm đang xếp (ca riêng không thành ca chung)."""
 	_kiem_quan_ly("xep_lich")
+	from vagabond import ho_so_nhan_su as hs_m
+	c = next((x for x in _cd()["ca"] if x["ma"] == ca), None)
+	bp = frappe.db.get_value(hs_m.DT, {"nhan_vien": nhan_vien}, "bo_phan") if nhan_vien else None
+	loi = ca_nhan_duoc(c, bp, diem)
+	if loi:
+		frappe.throw(loi)
 	return _xep_them(ngay_ca, ca, nhan_vien, diem)
+
+
+def ca_nhan_duoc(c, bo_phan, diem):
+	"""THUẦN (#762): lý do ca không nhận được người của bộ phận này ở điểm này; rỗng là được.
+	Thiếu ca để _xep_them báo như cũ."""
+	if not c:
+		return ""
+	if c.get("bo_phan") and bo_phan not in c["bo_phan"]:
+		return "%s chỉ dành cho bộ phận khác. Chọn người đúng bộ phận của ca." % (c.get("ten") or "Ca này")
+	if c.get("diem") and diem and diem not in c["diem"]:
+		return "%s không áp ở điểm này." % (c.get("ten") or "Ca này")
+	return ""
 
 
 def _xep_them(ngay_ca, ca, nhan_vien, diem):
@@ -1771,6 +1835,7 @@ def chep_tuan_truoc(tuan=None, diem=None, bo_phan=None):
 	"""Chép lịch tuần trước sang tuần này thành Nháp. Ngày đã có người trong cùng ca thì bỏ qua,
 	trùng giờ hoặc đang nghỉ thì bỏ qua (đếm lại cho quản lý biết)."""
 	_kiem_quan_ly("xep_lich")
+	_can_bo_phan(bo_phan)
 	bd = dau_tuan(ngay(tuan) or _hom_nay())
 	truoc = dong_lich({"ngay": ["between", [bd - datetime.timedelta(days=7), bd - datetime.timedelta(days=1)]],
 		"bo_phan": bo_phan, "trang_thai": ["in", [NHAP, DA_GUI]], "phat_sinh": 0})
@@ -1807,6 +1872,12 @@ def _khoa_mau():
 	# sách SAU khoá, không ghi đè mẫu người trước vừa lưu.
 	if not frappe.db.sql("select get_lock('vgb_mau_lich', 10)")[0][0]:
 		frappe.throw("Đang có người lưu mẫu lịch. Đợi vài giây rồi bấm lại.")
+
+
+def _can_bo_phan(bo_phan):
+	"""#762: thao tác cả tuần theo bộ phận đòi chọn rõ một bộ phận (chip Tất cả không phải bộ phận)."""
+	if not bo_phan:
+		frappe.throw("Chọn một bộ phận trước. Gửi lịch, Chép tuần trước và Nhận hết làm theo từng bộ phận.")
 
 
 def _kiem_pham_vi_xep(diem, bo_phan):
@@ -1890,6 +1961,7 @@ def _xep_theo_mau(m, bd, diem):
 def gui_lich(tuan=None, diem=None, bo_phan=None):
 	"""Gửi lịch cả tuần: dòng Nháp thành Đã gửi; nhân viên thấy trong Lịch làm việc."""
 	_kiem_quan_ly("xep_lich")
+	_can_bo_phan(bo_phan)
 	bd = dau_tuan(ngay(tuan) or _hom_nay())
 	pv = quan_ly_cua(chuc="xep_lich")
 	ds = dong_lich({"ngay": ["between", [bd, bd + datetime.timedelta(days=6)]], "bo_phan": bo_phan, "trang_thai": NHAP})
@@ -2027,6 +2099,7 @@ def xep_nhan(ma=None):
 def xep_nhan_het(tuan=None, diem=None, bo_phan=None):
 	"""Nhận mọi đăng ký của tuần đang xem; trùng giờ hoặc đang nghỉ thì bỏ qua và đếm lại."""
 	_kiem_quan_ly("xep_lich")
+	_can_bo_phan(bo_phan)
 	pv = quan_ly_cua(chuc="xep_lich")
 	bd = dau_tuan(ngay(tuan) or _hom_nay())
 	ds = dong_lich({"ngay": ["between", [bd, bd + datetime.timedelta(days=6)]], "bo_phan": bo_phan, "trang_thai": DANG_KY})
