@@ -53,7 +53,7 @@ function moi(duong, tim, traLoi, nac) {
   var tc = doc('02-trang-chu.js');
   vm.runInContext(catHam(tc, 'vgbApDiaChi'), g, { filename: '02-trang-chu.js#vgbApDiaChi' });
   /* Nhánh BCHH của vgbGo, nguyên văn. */
-  var m = tc.match(/\n  if \(k === 'BCHH'\)[^\n]*\n/);
+  var m = tc.match(/\n  if \(k === 'BCHH'\) \{\n[\s\S]*?\n  \}\n/);
   if (!m) throw new Error('không thấy nhánh BCHH trong vgbGo');
   vm.runInContext('function moBchh(k) {' + m[0] + '}', g, { filename: '02-trang-chu.js#BCHH' });
   return g;

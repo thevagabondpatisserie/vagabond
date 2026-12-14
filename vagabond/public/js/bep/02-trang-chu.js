@@ -2501,7 +2501,10 @@ function vgbGo(k) {
      (báo cáo BC18, mở sẵn tuần trước vì tin gửi sáng thứ Hai cho tuần đó). */
   if (k === 'CHUONG') return go(scrChuong);
   /* v807: link trong tin mang ?tu=&den= thì mở đúng kỳ đó (bchhMo, 14-bao-cao.js). */
-  if (k === 'BCHH') { bchhMo(); return go(scrBaoCaoXem); }
+  if (k === 'BCHH') {
+    if (typeof bchhMo === 'function') bchhMo(); else { bcMa = 'BC18'; bcKy = 'tuan'; bcMoc = addDays(today(), -7); }
+    return go(scrBaoCaoXem);
+  }
   if (k === 'SOTAY') return go(scrSoTay);
   if (k === 'KBD') { location.href = '/kiem-banh'; return; }
   if (k === 'KBM') return go(scrMuaVuDs);
