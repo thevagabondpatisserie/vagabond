@@ -1086,6 +1086,20 @@ TRUONG_MOI = {
 			),
 		},
 		{
+			"fieldname": "vgb_so_tren_don",
+			"label": "Số trên đơn là của ai",
+			"fieldtype": "Select",
+			"options": "\nNgười đặt\nNgười nhận quà\nChưa rõ",
+			"insert_after": "vgb_gd_sepay",
+			"read_only": 1,
+			"no_copy": 1,
+			"description": (
+				"Máy ghi ở nhịp đồng bộ đơn Pancake. Người nhận quà: người đặt và "
+				"người nhận cùng số mà khác tên, khách chỉ cho số người được tặng. "
+				"Tin Zalo cảm ơn báo điểm của đơn giao chỉ gửi khi ô này là Người đặt."
+			),
+		},
+		{
 			"fieldname": "vgb_nghi_cong_no",
 			"label": "Nghi công nợ",
 			"fieldtype": "Check",
@@ -1636,6 +1650,8 @@ def _upsert_hoa_don(o, ngay, cong_ty, khach):
 	if not rows:
 		return "rong", did
 
+	from vagabond.zalo_kich_ban import so_tren_don_pancake
+
 	ten_khach = (o.get("bill_full_name") or "").strip()
 	sdt = (o.get("bill_phone_number") or "").strip()
 	giam_don = flt(o.get("total_discount") or o.get("discount") or 0)
@@ -1752,6 +1768,9 @@ def _upsert_hoa_don(o, ngay, cong_ty, khach):
 			# hieu - man Doanh so ve dai bang do de ke toan dung ghi so.
 			"vgb_lech_pancake": lech_pk,
 			"remarks": "Pancake #%s - %s%s" % (did, ten_khach or "Khách lẻ", " - " + sdt if sdt else ""),
+			# v803: khách chỉ cho số người được tặng (anh Việt 13/12/2026) thì
+			# tin cảm ơn báo điểm không gửi số này (zalo_kich_ban._gia_tri_sau_mua).
+			"vgb_so_tren_don": so_tren_don_pancake(o),
 		}
 	)
 	# MAY KHONG DE LEN CHU NGUOI THAT (anh Viet chot 15/08/2026).
