@@ -527,6 +527,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tro_ly_810,
 	# v811 cách thanh toán Trả tại cửa hàng khi có mã giới thiệu nhân viên (anh Việt 14/12/2026).
 	thu_tra_tai_cua_hang_808,
+	# #762 Xếp lịch: chip Tất cả ở hàng Bộ phận, + Thêm người xem đủ người các bộ phận được phép (anh Việt 14/12/2026).
+	thu_xep_lich_tat_ca_762,
 )
 
 

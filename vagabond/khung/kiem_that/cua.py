@@ -203,3 +203,4 @@ from vagabond.khung.kiem_that import thu_vai_cai_dat_ns_800  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_thu_ho_quay_801  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_nhac_viec_802  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_thu_no_quay_806  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_xep_lich_tat_ca_762  # noqa: F401,E402

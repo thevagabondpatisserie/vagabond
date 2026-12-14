@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v814
+- Xếp lịch làm việc theo tuần
+
 ## v813
 - Xem lại việc Đã hoàn thành: ai làm, lúc nào
 
