@@ -2935,7 +2935,7 @@ Khách trả nốt nợ của một bill cũ bằng máy thẻ của quầy. Kh�
 - Mỗi bill chỉ một lượt cà. Bill hiện "Đang cà thẻ" là đang có lượt: KHÔNG cà thêm, xem lịch sử giao dịch trên máy thẻ rồi bấm [[Máy đã báo THÀNH CÔNG: ghi mã]] hoặc [[Máy báo KHÔNG thành công hoặc đã huỷ]]. Không in bill hoặc chưa rõ kết quả thì chưa bỏ lượt.
 - Mất mạng chưa thấy kết quả: KHÔNG cà lại. Mở lại bill, bấm [[Kiểm tra lại lần ghi mã ...]].
 - Màn báo mã "đã ghi cho một lần cà khác": đã gõ nhầm mã của lần trước. Lượt vẫn giữ, gõ lại đúng mã trên bill máy thẻ của lần này.
-- Bị chặn "phiếu đòi nợ": nhờ Sales hoặc kế toán gỡ hoá đơn khỏi phiếu trước.
+- Bill trong phiếu đòi nợ vẫn cà được: cà xong máy tự trừ vào phiếu và báo Kế toán. Màn báo "Chưa trừ được" thì báo kế toán.
 - Máy đã trừ tiền mà máy chủ không ghi: giữ nguyên lượt, báo quản lý.
 
 ## Đặt bánh web cho khách tại quầy: Trả tại cửa hàng

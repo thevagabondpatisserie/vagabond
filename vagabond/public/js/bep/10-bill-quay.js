@@ -2273,6 +2273,14 @@ function tnqDongPos(p) {
     h(tnqMay(p.pt)) + ' · mã ' + h(p.ma) + ' · ' + h(String(p.luc || '').slice(11, 16)) + '</span><b style="white-space:nowrap">' + tnqTien(p.so) + '</b></div>';
 }
 /* Lịch sử cà thẻ: nằm DƯỚI nút, chỉ hiện vài lần gần nhất, phần còn lại mở khi bấm. */
+/* v816 (anh Việt 14/12): tờ trong phiếu đòi nợ vẫn cà được; nói trước để quầy biết máy trừ vào phiếu. */
+function tnqPhieuDoi(x) {
+  if (!x.phieu_doi || !(x.con_no >= 1000)) return '';
+  return '<div id="tnqPhieuDoi" style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:14px;color:#1e3a8a">' +
+    'Tờ này nằm trong phiếu đòi nợ <b>' + h(x.phieu_doi) + '</b> (phiếu còn phải thu ' + tnqTien(x.phieu_con || 0) + '). ' +
+    'Cà xong, máy tự trừ số đã cà vào phiếu để khách không bị đòi lại.</div>';
+}
+
 function tnqLichSu(ds, moHet) {
   if (!ds.length) return '';
   var moi = ds.slice().reverse();
@@ -2316,6 +2324,7 @@ async function tnqKhoi(si, quay, moHet) {
     '<div style="display:flex;justify-content:space-between;font-size:14px;padding:3px 0"><span>Tổng hoá đơn</span><b>' + tnqTien(x.tong) + '</b></div>' +
     '<div style="display:flex;justify-content:space-between;font-size:14px;padding:3px 0"><span>Đã thu</span><b>' + tnqTien(x.da_thu) + '</b></div>' +
     '<div style="display:flex;justify-content:space-between;font-size:15px;padding:3px 0"><span>Còn nợ</span><b style="color:' + (x.con_no >= 1000 ? '#b45309' : '#15803d') + '">' + tnqTien(x.con_no) + '</b></div>' +
+    tnqPhieuDoi(x) +
     khoiCho +
     (!cho && !maCho && x.duoc_thu ? '<button class="btn" id="tnqMo" style="margin-top:8px;width:100%">💳 Cà thẻ tại quầy (POS)</button>' : '') +
     (!cho && !x.duoc_thu && x.con_no >= 1000 && x.chan ? '<div style="font-size:14px;color:#57534e;margin-top:6px">' + h(x.chan) + '</div>' : '') +
@@ -2422,7 +2431,8 @@ function tnqMo(x, cho) {
       '<div style="font-size:14px;color:#4a5061;margin-bottom:8px">Bill ' + h(x.si) + (x.ten_khach ? ' · ' + h(x.ten_khach) : '') + '</div>' +
       '<div style="display:flex;justify-content:space-between;font-size:14px"><span>Tổng</span><b>' + tnqTien(x.tong) + '</b></div>' +
       '<div style="display:flex;justify-content:space-between;font-size:14px"><span>Đã thu</span><b>' + tnqTien(x.da_thu) + '</b></div>' +
-      '<div style="display:flex;justify-content:space-between;font-size:15px;margin-bottom:8px"><span>Còn nợ</span><b style="color:#b45309">' + tnqTien(x.con_no) + '</b></div>';
+      '<div style="display:flex;justify-content:space-between;font-size:15px;margin-bottom:8px"><span>Còn nợ</span><b style="color:#b45309">' + tnqTien(x.con_no) + '</b></div>' +
+      tnqPhieuDoi(x);
     var than;
     if (buoc === 1) {
       than = '<div style="font-size:14px;font-weight:700;margin-bottom:6px">Máy thẻ</div>' +
@@ -2509,7 +2519,8 @@ function tnqMo(x, cho) {
     try {
       var kq = await api('vagabond.thu_no_quay.thu', { si: x.si, phien: cho.phien, ma: maChuan, may_ok: 1 });
       busy(false); tnqDatMa(x.si, null); hop.remove();
-      toast((kq.da_co ? 'Lần cà thẻ này đã ghi từ trước: ' : 'Đã ghi khoản cà thẻ ') + tnqTien(kq.so) + '. Còn nợ ' + tnqTien(kq.con_no || 0) + '.', 5000);
+      toast((kq.da_co ? 'Lần cà thẻ này đã ghi từ trước: ' : 'Đã ghi khoản cà thẻ ') + tnqTien(kq.so) + '. Còn nợ ' + tnqTien(kq.con_no || 0) + '.' +
+        (kq.bao_phieu ? ' ' + kq.bao_phieu : ''), kq.bao_phieu ? 8000 : 5000);
       scrPosBill(x.si);
     } catch (er) {
       busy(false); nut.disabled = false;

@@ -37,7 +37,7 @@ function mayChu(tuy) {
     mat_bat_dau: tuy.mat_bat_dau || 0 };
   s.xem = function () {
     return { si: SI, ten_khach: 'Khách Giả Định', tong: 500000, da_thu: s.da_thu, con_no: s.con_no, quay: 'QG1', chan: s.chan,
-      phieu_doi: '', cho: s.cho, da_thu_pos: s.pos.slice(),
+      phieu_doi: tuy.phieu_doi || '', phieu_con: tuy.phieu_doi ? 800000 : 0, cho: s.cho, da_thu_pos: s.pos.slice(),
       duoc_thu: (!s.chan && !s.cho && s.con_no >= 1000) ? 1 : 0,
       pt: [{ ten: SH, nhan: 'Mã chuẩn chi 6 ký tự', vd: '046327', chua_khai_tk: 0 },
         { ten: 'Thẻ - Payoo', nhan: 'Số tham chiếu', vd: '249853', chua_khai_tk: 1 }] };
@@ -68,7 +68,8 @@ function mayChu(tuy) {
       if (s.mat_lan_thu === 2) { s.mat_lan_thu = 0; return Promise.reject(new Error('timeout')); }
       s.pos.push(p); s.con_no -= p.so; s.da_thu += p.so; s.cho = null;
       if (s.mat_lan_thu === 1) { s.mat_lan_thu = 0; return Promise.reject(new Error('timeout')); }
-      return Promise.resolve({ ok: 1, da_co: 0, pe: p.pe, so: p.so, con_no: s.con_no });
+      return Promise.resolve({ ok: 1, da_co: 0, pe: p.pe, so: p.so, con_no: s.con_no,
+        bao_phieu: tuy.phieu_doi ? 'Đã trừ vào phiếu đòi nợ ' + tuy.phieu_doi + ', phiếu còn phải thu 500.000 đ.' : '' });
     }
     if (m === 'vagabond.thu_no_quay.kiem_lan_thu') {
       const cu = s.pos.filter(p => p.ma === a.ma)[0];
@@ -348,10 +349,31 @@ async function caQuaSoNo() {
 }
 
 async function caChanTruoc() {
-  const s = mayChu({ chan: 'Hoá đơn HD-GIA-0001 đang nằm trong phiếu đòi nợ DNTT-GIA chưa thu xong.' });
+  const s = mayChu({ chan: 'Hoá đơn HD-GIA-0001 thuộc pháp nhân khác với máy thẻ của quầy. Báo kế toán thu qua màn Công nợ.' });
   const a = appMoi(s);
   await a.moBill();
-  return { khong_nut: !a.tim('#tnqMo'), noi_ly_do: /phiếu đòi nợ DNTT-GIA/.test(a.chu()) };
+  return { khong_nut: !a.tim('#tnqMo'), noi_ly_do: /pháp nhân khác/.test(a.chu()) };
+}
+
+/* v816 (anh Việt 14/12): tờ trong phiếu đòi nợ vẫn cà được; màn nói trước máy trừ vào phiếu, cà xong báo đã trừ. */
+async function caTrongPhieu() {
+  const s = mayChu({ phieu_doi: 'DNTT-GIA' });
+  const a = appMoi(s);
+  await a.moBill();
+  const kq = { co_nut: !!a.tim('#tnqMo'), bao_truoc: /phiếu đòi nợ <b>DNTT-GIA<\/b>/.test(a.chu()) && /800\.000 đ/.test(a.chu()) && /tự trừ/.test(a.chu()) };
+  await a.bam('#tnqMo');
+  kq.sheet_bao = /phiếu đòi nợ <b>DNTT-GIA<\/b>/.test(a.chu());
+  await a.bam('[data-tnqpt="' + SH + '"]');
+  await a.bam('[data-tnqbd]');
+  await a.go('#tnqMa', 'f6 2221');
+  await a.tich('#tnqOk');
+  await a.bam('[data-tnqok]');
+  kq.ghi = s.pos.length === 1;
+  kq.bao_da_tru = a.bao().some(x => /Đã trừ vào phiếu đòi nợ DNTT-GIA/.test(x));
+  const b = appMoi(mayChu());
+  await b.moBill();
+  kq.to_thuong_khong_bao = !b.tim('#tnqPhieuDoi');
+  return kq;
 }
 
 async function caLichSu() {
@@ -390,6 +412,7 @@ async function caHetNo() {
     tu_choi: await caTuChoi(),
     qua_so_no: await caQuaSoNo(),
     chan_truoc: await caChanTruoc(),
+    trong_phieu: await caTrongPhieu(),
     lich_su: await caLichSu(),
     het_no: await caHetNo(),
   }, null, 1));

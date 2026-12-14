@@ -153,6 +153,9 @@ TIN = {
 	# v633 (anh Việt 03/11/2026): khách trả phiếu đề nghị thanh toán bằng thẻ OnePay.
 	"kt_the_onepay": ("Hoá đơn, kế toán", "Khách trả thẻ OnePay cho phiếu đề nghị thanh toán",
 		"Khách quét mã trên phiếu và trả thẻ thành công; máy đã ghi sổ phiếu thu. Trả dư thì tin ghi số cần hoàn.", "thong_bao", "cong_no"),
+	# v816 (anh Việt 14/12/2026): quầy cà thẻ cho hoá đơn đang nằm trong phiếu đòi nợ (thu_no_quay.py).
+	"kt_tnq_phieu": ("Hoá đơn, kế toán", "Quầy cà thẻ cho hoá đơn trong phiếu đòi nợ",
+		"Quầy cà thẻ POS cho hoá đơn đang nằm trong phiếu đòi nợ; máy đã trừ số đã cà vào phiếu.", "thong_bao", "cong_no"),
 	# v641 (anh Việt duyệt 06/11/2026): đối soát qua hộp thư doisoat@ (doi_soat_thu.py).
 	"kt_ds_thu_gia_danh": ("Hoá đơn, kế toán", "Thư đối soát giả danh đối tác bị chặn",
 		"Ngay khi hộp thư doisoat@ nhận thư tự xưng đối tác mà không có chữ ký số đúng tên miền: không nhận số liệu.", "canh_bao", "cong_no"),

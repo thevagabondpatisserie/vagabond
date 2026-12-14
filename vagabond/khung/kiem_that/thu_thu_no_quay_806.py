@@ -378,17 +378,66 @@ def _sai_quyen():
 		la("không lập phiếu", _pe_cua(n.si.name), truoc)
 
 
-@ca("v808 hoá đơn đang nằm trong phiếu đòi nợ chưa thu xong: chặn cà thẻ, báo gỡ khỏi phiếu trước")
+@ca("v816 hoá đơn trong phiếu đòi nợ chưa thu xong: cà thẻ được (anh Việt 14/12), phiếu thu lõi ghi đúng số, phiếu đòi nợ trừ đúng số đã cà, báo kế toán; trả đủ thì phiếu Đã thu đủ, thư báo xếp SAU commit; phiếu không thu lại tờ đã trả")
 def _trong_phieu():
+	from vagabond import cong_no, kenh_zalo
+
 	n = _dung_nen()
-	with _canh(n):
+	tin, sau_commit, hen = [], [], []
+	them_goc = frappe.db.after_commit.add
+
+	def them(f):
+		# Chỉ giữ việc hẹn sau commit của thu_no_quay; việc của lõi đi như thường.
+		if getattr(getattr(f, "__code__", None), "co_filename", "").endswith("thu_no_quay.py"):
+			hen.append(f)
+		else:
+			them_goc(f)
+	with _canh(n), patch.object(kenh_zalo, "bao", lambda *a, **k: tin.append((a, k))), \
+			patch.object(tt, "xep_gui_thu", lambda ds: sau_commit.append(list(ds))), \
+			patch.object(frappe.db.after_commit, "add", them):
 		_da_tra_truoc(n)
 		_mo_ca(n)
 		p = khong_nem("lập phiếu đòi nợ", lambda: _phieu([n.si], n.kh))
 		if not p:
 			return
+		tong = flt(p.tong_tien)
+		con_truoc = cong_no.con_phai_thu_phieu(p.name)
 		x = q.xem_truoc(n.si.name, n.diem)
-		la("màn báo phiếu, chặn ngay ở xem trước", (x["phieu_doi"], x["duoc_thu"], p.ma_phieu in x["chan"]), (p.ma_phieu, 0, True))
+		la("màn báo phiếu mà vẫn cho cà", (x["phieu_doi"], x["duoc_thu"], x["chan"], x["phieu_con"]), (p.ma_phieu, 1, "", con_truoc))
 		truoc = _pe_cua(n.si.name)
-		_chan("đang trong phiếu đòi nợ: không giữ lượt", lambda: _bat(n, 300000, 300000), "phiếu đòi nợ")
-		la("không lập phiếu", _pe_cua(n.si.name), truoc)
+		r = khong_nem("cà thẻ tờ trong phiếu", lambda: _thu(n, 300000, 300000))
+		if not r:
+			return
+		moi = [x for x in _pe_cua(n.si.name) if x not in truoc]
+		la("đúng một phiếu thu mới, đúng phiếu màn nhận", moi, [r["pe"]])
+		la("sổ: Nợ TK thẻ / Có phải thu khách, đúng 300.000", [(a, d, c) for a, d, c, _ in _gl(moi)],
+			sorted([(n.tk_the, 300000.0, 0.0), (frappe.db.get_value("Sales Invoice", n.si.name, "debit_to"), 0.0, 300000.0)]))
+		la("tờ hết nợ", flt(frappe.db.get_value("Sales Invoice", n.si.name, "outstanding_amount")), 0.0)
+		d = frappe.get_doc("Vagabond Cong No", p.name)
+		k = q.tinh_tru_phieu(tong, 0, 300000)
+		la("phiếu trừ đúng số đã cà", (flt(d.da_thu), d.trang_thai), (k["da_thu"], k["trang_thai"]))
+		la("phiếu còn phải thu giảm đúng số đã cà", cong_no.con_phai_thu_phieu(p.name), max(0.0, con_truoc - 300000))
+		dung("màn nhận câu đã trừ vào phiếu", p.ma_phieu in (r.get("bao_phieu") or "") and "Đã trừ" in r["bao_phieu"])
+		dung("vết trên phiếu ghi quầy, mã chuẩn chi, phiếu thu", bool(frappe.get_all("Comment", filters={
+			"reference_doctype": "Vagabond Cong No", "reference_name": p.name, "content": ["like", "%%%s%%%s%%" % (n.ma, r["pe"])]})))
+		la("một tin kế toán đúng mã, khoá theo phiếu thu", [(t[1].get("ma_tin"), t[1].get("khoa")) for t in tin],
+			[("kt_tnq_phieu", "tnq:%s" % r["pe"])])
+		# Khách chuyển nốt theo phiếu: phiếu không lập thêm phiếu thu cho tờ đã trả ở quầy.
+		ra = cong_no.ghi_thu_cho_phieu(d, "Chuyển khoản", "ca 816", so_tien=200000, khoa="kt816", chat=True)
+		la("phiếu không thu lại tờ đã trả", (ra, sorted(_pe_cua(n.si.name))), ([], sorted(truoc + moi)))
+
+		# Tờ thứ hai trả đủ cả phiếu ngay tại quầy.
+		p2 = khong_nem("lập phiếu đòi nợ thứ hai", lambda: _phieu([n.dc], n.kh))
+		if not p2:
+			return
+		r2 = khong_nem("cà đủ tờ thứ hai", lambda: _thu(n, 400000, 400000, ma="D81602", si=n.dc.name))
+		if not r2:
+			return
+		d2 = frappe.get_doc("Vagabond Cong No", p2.name)
+		la("phiếu trả đủ thành Đã thu đủ", (flt(d2.da_thu), d2.trang_thai), (flt(d2.tong_tien), "Da thu du"))
+		dung("phiếu đã thu đủ không còn giữ tờ", q._phieu_doi_mo(n.dc.name) is None)
+		la("chưa xếp thư trước commit", sau_commit, [])
+		la("tờ trả một phần không hẹn thư; tờ trả đủ hẹn đúng một việc sau commit", len(hen), 1)
+		for f in hen:
+			f()
+		la("việc hẹn xếp thư báo nhận tiền đúng tờ", sau_commit, [[n.dc.name]])
