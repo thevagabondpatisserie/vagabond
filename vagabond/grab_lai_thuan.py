@@ -225,11 +225,12 @@ def ngay_thieu_bao_cao(mc, ng, ngay_loai=(), ly_do=LY_THIEU):
 
 
 def ngay_mat_can_cu(da_luu, da_tinh, tu, den):
-	"""Ngày đã lưu số trong cửa sổ mà lượt này không còn nguồn hiệu lực nào tính ra.
+	"""Ngày đã lưu trong cửa sổ mà lượt này không còn nguồn hiệu lực nào tính ra.
 	da_luu: [(merchant, ngày, trạng thái)] đang lưu; da_tinh: tập (merchant, ngày) lượt này có.
-	Trả [(merchant, ngày)] cần chuyển thành Thiếu báo cáo (không giữ số cũ)."""
-	return sorted((mc, ng) for mc, ng, tt in da_luu
-		if tu <= ng <= den and (mc, ng) not in da_tinh and tt != TT_THIEU)
+	Trả [(merchant, ngày)] cần ghi lại thành Thiếu báo cáo, số về 0. Kể cả ngày đang Thiếu
+	báo cáo: ngày đó vẫn có thể mang phí quảng cáo từ báo cáo ngày khác (Codex #794).
+	Ngày đã đúng số 0 thì _ghi so dấu nội dung và không ghi lại."""
+	return sorted((mc, ng) for mc, ng, _tt in da_luu if tu <= ng <= den and (mc, ng) not in da_tinh)
 
 
 def _gon_ly_do(ly):
