@@ -73,6 +73,10 @@ def cong_nhanh(usd, ngay=None):
 	try:
 		c = frappe.cache()
 		k = c.make_key(_khoa_dem(ngay))
+		if not c.exists(k):
+			# Khoá mất giữa ngày (Redis khởi động lại): dựng lại từ tổng đã ghi bảng trước khi cộng,
+			# để max() không quên tiền đã chi (Codex #789 vòng 2). nx: nhiều lượt cùng dựng thì chỉ một lượt đặt.
+			c.set(k, repr(float(da_chi(ngay))), nx=True, ex=GIAY_GIU_DEM)
 		c.incrbyfloat(k, float(usd))
 		c.expire(k, GIAY_GIU_DEM)
 	except Exception:

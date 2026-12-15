@@ -277,6 +277,16 @@ class _Redis:
 		self.d[k] = float(self.d.get(k) or 0) + v
 		return self.d[k]
 
+	def exists(self, k):
+		return 1 if k in self.d else 0
+
+	def set(self, k, v, nx=False, ex=None):
+		if nx and k in self.d:
+			return None
+		self.d[k] = float(v)
+		self.han[k] = ex
+		return True
+
 	def expire(self, k, giay):
 		self.han[k] = giay
 
@@ -309,6 +319,24 @@ def _dem_nhanh():
 	frappe.db.sql = lambda *a, **k: [(2.5,)]
 	with um.patch.object(frappe, "cache", lambda *a, **k: r2):
 		la("Redis mất khoá thì dùng tổng trong bảng", C.da_chi_tam("2026-12-15"), 2.5)
+	r3 = _Redis()
+	frappe.db.get_single_value = lambda dt, o: {"ai_tran_bat": 1, "ai_tran_usd_ngay": 5.0}[o]
+	frappe.db.sql = lambda *a, **k: [(4.0,)]
+	with um.patch.object(frappe, "cache", lambda *a, **k: r3), \
+			um.patch.object(frappe, "enqueue", lambda *a, **k: None, create=True), \
+			um.patch.object(frappe.utils, "today", lambda: "2026-12-15"):
+		# Redis mất khoá giữa ngày: bảng đã có 4 USD, lượt mới 1,5 USD chưa ghi bảng, trần 5
+		C.ghi("soan_bai", "claude-sonnet-5-5", {"output_tokens": 150000})
+		la("dựng lại khoá từ bảng rồi cộng", round(C.da_chi_tam(), 6), 5.5)
+		dung("vượt trần thì chặn", C.kiem_tran("goi_y_sales") != "")
+		frappe.db.sql = lambda *a, **k: [(9.0,)]
+		C.cong_nhanh(0.5)
+		la("khoá đã có thì không dựng lại (không cộng trùng tổng bảng)", r3.d["site|vgb_chi_phi_ai_dem:2026-12-15"], 6.0)
+		# Hai lượt cùng thấy khoá chưa có (chạy song song): set nx chỉ cho lượt đầu đặt mốc.
+		with um.patch.object(r3, "exists", lambda k: 0):
+			C.cong_nhanh(0.5)
+		la("lượt dựng song song không ghi đè mốc", r3.d["site|vgb_chi_phi_ai_dem:2026-12-15"], 6.5)
+	frappe.db.sql = lambda *a, **k: [(2.5,)]
 	with um.patch.object(frappe, "cache", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("redis"))):
 		la("Redis hỏng thì vẫn đọc bảng", C.da_chi_tam("2026-12-15"), 2.5)
 		C.cong_nhanh(1.0)

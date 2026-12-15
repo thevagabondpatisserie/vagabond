@@ -73,6 +73,7 @@ def _dem_redis():
 	c.delete(k)
 	try:
 		la("chưa có khoá", C.dem_nhanh(NGAY), 0.0)
+		# Bảng không có dòng ngày 2099-01-02 nên lượt dựng lại khoá đặt 0 rồi cộng (set nx, ex trên Redis thật).
 		C.cong_nhanh(0.75, NGAY)
 		C.cong_nhanh(0.5, NGAY)
 		la("cộng số thực", round(C.dem_nhanh(NGAY), 6), 1.25)
@@ -89,7 +90,10 @@ def _cong_that():
 			(tuyen_dung, "co_quyen"), (co_hoi, "_co"), (co_hoi, "XEM")):
 		dung("%s.%s có thật" % (mod.__name__, ten), hasattr(mod, ten))
 	la("Administrator qua cổng đặt bàn", G._cong_dat_ban(dat_ban), True)
-	dung("cổng chat chạy được trên Cài đặt thật", G._cong_chat(hop_thu_khach) in (True, False))
+	# Không đọc Cài đặt hộp thư thật của site (Codex #789 vòng 2): cấu hình riêng của ca, cả bật lẫn tắt.
+	for bat, mong in ((1, True), (0, False)):
+		with patch.object(hop_thu_khach, "cd", lambda bat=bat: frappe._dict(bat=bat)):
+			la("cổng chat khi Chat tư vấn %s" % ("bật" if bat else "tắt"), G._cong_chat(hop_thu_khach), mong)
 
 
 @ca("v822 không ghi tay dòng chi phí AI, kể cả quản trị")
