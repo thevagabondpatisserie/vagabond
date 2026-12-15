@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v833
+- Không đổi thao tác: Kiểm bánh tab cao 44 px, nút xoá dòng gõ nhầm 44 x 44 có nhãn đủ dấu, hộp Thêm bánh và Bánh còn bán có nút Đóng, phím Esc đóng hộp (#793).
+
 ## v827
 - Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
 - Trần chi AI mỗi ngày

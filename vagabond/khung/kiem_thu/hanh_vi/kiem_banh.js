@@ -684,6 +684,64 @@ ca('v660 Codex #569 nhieu dot thi phan chi doc thu gon: o Refill chi ghi 2 dot d
   dung('o nhap so dung ngay sau tieu de', html.indexOf('id="kb-rf-so"') < html.indexOf('id="kb-rf-luu"') && html.indexOf('kb-rf-giai') > html.indexOf('SỐ BÁNH REFILL'));
 });
 
+/* #793 P2 giao diện: nút xoá dòng gõ nhầm 44 x 44 có nhãn đủ dấu; hộp nổi có nút Đóng thật,
+   Escape đóng, đóng xong trả tiêu điểm về nút đã mở hộp. */
+function ghiPhim(m) {
+  var nghe = [];
+  m.tai.addEventListener = function (loai, ham) { nghe.push([loai, ham]); };
+  m.tai.removeEventListener = function (loai, ham) { nghe = nghe.filter(function (x) { return !(x[0] === loai && x[1] === ham); }); };
+  return { bam: function (key) { var ev = { key: key, preventDefault: function () {} }; nghe.slice().forEach(function (x) { if (x[0] === 'keydown') x[1](ev); }); },
+    so: function () { return nghe.filter(function (x) { return x[0] === 'keydown'; }).length; } };
+}
+function hopMo(m) { return m.tai.querySelectorAll('[role]').filter(function (e) { return e.getAttribute('role') === 'dialog'; }); }
+
+ca('#793 nut xoa dong go nham: vung cham 44 x 44, nhan tieng Viet du dau noi ro thao tac', async function () {
+  var d = dong({ ma_hang: 'BAWC00056' }); d.xoa_duoc = 1;
+  var m = await moMan({ bang: function () { return bangCua([d]); } });
+  var n = m.tai.querySelectorAll('[data-xoa]')[0];
+  dung('co nut xoa', !!n);
+  bang('nhan', n.getAttribute('aria-label'), 'Xoá dòng BAWC00056 gõ nhầm');
+  bang('title cung chu', n.getAttribute('title'), 'Xoá dòng BAWC00056 gõ nhầm');
+  var st = n.getAttribute('style') || '';
+  dung('rong toi thieu 44', st.indexOf('min-width:44px') >= 0);
+  dung('cao toi thieu 44', st.indexOf('min-height:44px') >= 0);
+});
+
+ca('#793 hop Them banh: nut Dong that co chu, Escape dong va tra tieu diem ve nut Them', async function () {
+  var m = await moMan({ bang: function () { return bangCua([dong({ ton_d1: 5 })]); } });
+  var phim = ghiPhim(m);
+  var them = m.tai.getElementById('kb-them');
+  them.focus();
+  them.click();
+  var hop = hopMo(m);
+  bang('mot hop mo', hop.length, 1);
+  bang('hop khai modal', hop[0].getAttribute('aria-modal'), 'true');
+  var nut = hop[0].querySelector('[data-dong]');
+  dung('nut Dong la button', nut && String(nut.tagName).toUpperCase() === 'BUTTON');
+  dung('nut Dong co chu Dong', nut && String(nut.textContent).indexOf('Đóng') >= 0);
+  dung('nut Dong 44 x 44', (nut.getAttribute('style') || '').indexOf('min-width:44px') >= 0 && (nut.getAttribute('style') || '').indexOf('min-height:44px') >= 0);
+  bang('nghe dung mot phim', phim.so(), 1);
+  phim.bam('Enter');
+  bang('phim khac khong dong', hopMo(m).length, 1);
+  phim.bam('Escape');
+  bang('Escape dong hop', hopMo(m).length, 0);
+  dung('tieu diem tro ve nut Them', m.tai.activeElement === them);
+  bang('go nghe phim sau khi dong', phim.so(), 0);
+});
+
+ca('#793 hop Banh con ban: bam Dong thi dong, tra tieu diem, khong con nghe Escape', async function () {
+  var m = await moMan({ bang: function () { return bangCua([dong({ ton_d1: 5 })]); } });
+  var phim = ghiPhim(m);
+  var tv = m.tai.getElementById('kb-tuvan');
+  tv.focus();
+  tv.click();
+  bang('mot hop mo', hopMo(m).length, 1);
+  hopMo(m)[0].querySelector('[data-dong]').click();
+  bang('bam Dong thi dong', hopMo(m).length, 0);
+  dung('tieu diem tro ve nut mo', m.tai.activeElement === tv);
+  bang('khong con nghe phim', phim.so(), 0);
+});
+
 /* ---------- chay ---------- */
 
 async function chay() {
