@@ -104,9 +104,6 @@ def _ban_va():
 	dung("có tháng giả 2001-2009 chưa có kỳ công cho ca", thang_khoa is not None)
 	if thang_khoa is None:
 		return
-	k = frappe.get_doc({"doctype": cc.DT_KY, "thang": thang_khoa, "khoa": 1, "ban": 1})
-	k.insert(ignore_permissions=True)
-	nen._DA_TAO.append((cc.DT_KY, k.name))
 
 	def dong(ngay):
 		d = frappe.get_doc({"doctype": cc.DT_LICH, "ngay": ngay, "nhan_vien": nv[0], "ho_ten": ho.ho_ten, "bo_phan": bp, "diem": "d-kt",
@@ -122,6 +119,11 @@ def _ban_va():
 	l1, y1 = dong(hn)
 	l2, y2 = dong(datetime.date(int(thang_khoa[:4]), int(thang_khoa[5:]), 10))
 	l3, y3 = dong(hn)  # ngoài phạm vi: bản vá không được thấy
+	# Khoá kỳ SAU khi dựng dòng, như ngoài đời: đơn chờ có trước, Kế toán khoá kỳ sau.
+	ky_ca = frappe.get_doc({"doctype": cc.DT_KY, "thang": thang_khoa, "khoa": 1, "ban": 1})
+	ky_ca.flags.vgb_cc_ky = True  # cửa ghi của app (doctype chặn Desk)
+	ky_ca.insert(ignore_permissions=True)
+	nen._DA_TAO.append((cc.DT_KY, ky_ca.name))
 	goc = frappe.get_all
 
 	def chi_ca(dt, *a, **k):
@@ -140,4 +142,4 @@ def _ban_va():
 		(cc.CHO_DUYET, yc.CHO_DUYET))
 	la("đơn ngoài phạm vi giữ nguyên", (frappe.db.get_value(cc.DT_LICH, l3, "trang_thai"), frappe.db.get_value(yc.DT, y3, "trang_thai")),
 		(cc.CHO_DUYET, yc.CHO_DUYET))
-	la("kỳ công có sẵn giữ nguyên", sorted((x.name, x.thang, x.khoa, x.ban) for x in frappe.get_all(cc.DT_KY, fields=["name", "thang", "khoa", "ban"]) if x.name != k.name), ky_co_san)
+	la("kỳ công có sẵn giữ nguyên", sorted((x.name, x.thang, x.khoa, x.ban) for x in frappe.get_all(cc.DT_KY, fields=["name", "thang", "khoa", "ban"]) if x.name != ky_ca.name), ky_co_san)
