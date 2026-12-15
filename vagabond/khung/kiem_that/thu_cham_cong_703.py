@@ -158,7 +158,7 @@ def _cd_ca(ip):
 	return cd
 
 
-@ca("v703 chấm công trên ERPNext thật: xếp lịch Nháp rồi gửi; vào muộn 10 phút; hai ca nối tiếp tự vào ca sau; bấm lặp không ghi thêm; ngoài lịch thành Ca phát sinh chờ duyệt; Bảng công đếm đúng")
+@ca("v703 chấm công trên ERPNext thật: xếp lịch Nháp rồi gửi; vào muộn 10 phút; hai ca nối tiếp tự vào ca sau; bấm lặp không ghi thêm; ngoài lịch thành Ca phát sinh ghi nhận ngay (v823); Bảng công đếm đúng")
 def _cham():
 	tag = uuid.uuid4().hex[:6]
 	hs, nv, bp, _t, _d = _chuyen(tag)
@@ -206,9 +206,9 @@ def _cham():
 		ps = r["lich_ca"]
 		nen._DA_TAO.append((cc.DT_LICH, ps))
 		x = frappe.db.get_value(cc.DT_LICH, ps, ["phat_sinh", "trang_thai"], as_dict=True)
-		la("ca phát sinh chờ duyệt", (x.phat_sinh, x.trang_thai), (1, cc.CHO_DUYET))
-		ycps = frappe.db.get_value(yc.DT, {"lich_ca": ps, "loai": "phat_sinh"}, "name")
-		dung("có yêu cầu duyệt ca phát sinh", bool(ycps))
+		# v823 (anh Việt 15/12/2026): Ca phát sinh ghi nhận ngay, không tạo đơn chờ duyệt.
+		la("ca phát sinh ghi nhận ngay", (x.phat_sinh, x.trang_thai), (1, cc.DA_GUI))
+		dung("không có yêu cầu duyệt ca phát sinh", not frappe.db.get_value(yc.DT, {"lich_ca": ps, "loai": "phat_sinh"}, "name"))
 		# Máy khác: bị chặn và có yêu cầu duyệt thiết bị.
 		try:
 			cc._cham(ho, dy, cd, "c" * 30, None, None, None, "Máy khác", bay_gio="%s 10:00:00" % mai)

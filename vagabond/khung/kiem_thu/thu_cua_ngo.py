@@ -100,7 +100,7 @@ CUA_NGO = {
 		"cai_dat_xem", "cai_dat_luu"],
 	"bo_phan_ns.py": ["ds", "luu"],
 	"cham_cong.py": ["cai_dat_xem", "cai_dat_luu", "cua_toi", "dong_y", "cham", "xem_anh", "anh_dang_ky", "lich_toi", "dong_nghiep",
-		"ds_nguoi", "xep_lich_xem", "xep_them", "xep_bo", "chep_tuan_truoc", "gui_lich", "bang_cong", "sua_gio", "khoa_ky", "xuat", "dang_ky_xem", "dang_ky_gui", "xep_nhan", "xep_nhan_het",
+		"ds_nguoi", "xep_lich_xem", "xep_them", "xep_bo", "chep_tuan_truoc", "gui_lich", "bang_cong", "sua_gio", "chi_tiet_ca", "khoa_ky", "xuat", "dang_ky_xem", "dang_ky_gui", "xep_nhan", "xep_nhan_het",
 		"luu_mau_lich", "xoa_mau_lich", "xep_theo_mau"],
 	# v712: tình trạng nhóm cài đặt, báo cáo nhân sự tổng quan, một cửa xuất Excel của Nhân sự.
 	"bao_cao_ns.py": ["cai_dat_tong_quan", "bao_cao_tong_quan", "xuat_excel"],

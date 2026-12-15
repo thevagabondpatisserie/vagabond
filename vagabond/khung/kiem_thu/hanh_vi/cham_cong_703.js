@@ -313,18 +313,88 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     dung('nút Kế toán', !!m.chan.querySelectorAll('[data-bckhoa]')[0] && !!m.chan.querySelectorAll('[data-bcxuat]')[0]);
   });
 
-  await ca('v787 Codex #737: tài khoản Phòng Nhân sự chỉ xem (sua_gio 0) bấm dòng không mở hộp sửa giờ, không gọi sua_gio', async function () {
+  await ca('v787 Codex #737 (v823 màn Chi tiết ca): tài khoản Phòng Nhân sự chỉ xem (sua_gio 0) bấm dòng mở Chi tiết ca, không có thẻ Điều chỉnh giờ, không gọi sua_gio', async function () {
     TRA_THEO = { 'vagabond.cham_cong.bang_cong': function () {
       return { che_do: 'hom_nay', ngay: HN, sua: 1, sua_gio: 0, dem: { da_vao: 1, di_muon: 0, chua_cham: 0, nghi_phep: 0 }, dong: [
         { ma: 'L1', ho_ten: 'Người Một', ten_ca: 'Full Sáng', k: 'dung_gio', chu: 'Đúng giờ', mau: 'g', vao: '05:52' }] };
-    } };
+    }, 'vagabond.cham_cong.chi_tiet_ca': { ma: 'L1', ho_ten: 'Người Một', ten_ca: 'Full Sáng', k: 'dung_gio', chu: 'Đúng giờ', mau: 'g', vao: '05:52', ra: '14:31',
+      vao_dung: '05:52', ra_dung: '14:31', gio_cong: 8, cong: 1, nhat_ky: [], sua_duoc: 0, ly_khong_sua: 'Tài khoản đang chỉ xem bảng công.', ly_do_mau: ['Quên chấm', 'Khác'] } };
     var m = dungMoi(['VGB - Phòng Nhân sự']);
     m.g.bcS = { che_do: 'hom_nay', loc: '', thang: '', ngay: '' };
     await m.g.scrBangCong(); await tick();
     bam(q(m, '[data-bcca="L1"]')); await tick(); await tick();
+    bang('mở Chi tiết ca đúng dòng', goiCua(m, 'vagabond.cham_cong.chi_tiet_ca').map(function (x) { return x.ts.ma; }), ['L1']);
     bang('không gọi sửa giờ', goiCua(m, 'vagabond.cham_cong.sua_gio').length, 0);
     dung('không hỏi giờ vào', !m.g._hoiChu);
-    dung('báo chỉ xem', m.toast.join(' ').indexOf('chỉ xem') >= 0);
+    dung('không có thẻ Điều chỉnh giờ', !m.khung.querySelectorAll('[data-bccagio]').length && !m.chan.querySelectorAll('[data-bccaluu]').length);
+    dung('báo chỉ xem', m.khung.innerHTML.indexOf('chỉ xem') >= 0);
+  });
+
+  await ca('v823 Ca phát sinh và sửa giờ: dòng Hôm nay ghi chuẩn 8 tiếng, giờ công, số công; chạm dòng mở Chi tiết ca (giờ máy chấm, nhật ký); sửa phải chọn lý do, Khác phải ghi chú, gửi đúng giờ, lý do, số lần lưu', async function () {
+    TRA_THEO = { 'vagabond.cham_cong.bang_cong': function () {
+      return { che_do: 'hom_nay', ngay: HN, sua: 1, sua_gio: 1, gio_chuan_ps: 8, dem: { da_vao: 2, phat_sinh: 2 }, dong: [
+        { ma: 'P1', ho_ten: 'Người Một', ten_ca: 'Ca phát sinh', k: 'dung_gio', chu: 'Ca phát sinh', mau: 'g', vao: '08:38', ra: '17:05', phat_sinh: 1, trang_thai: 'Đã gửi', gio_cong: 8, cong: 1 },
+        { ma: 'P2', ho_ten: 'Người Hai', ten_ca: 'Ca phát sinh', k: 'dung_gio', chu: 'Ca phát sinh', mau: 'g', vao: '14:11', ra: '17:08', phat_sinh: 1, trang_thai: 'Đã gửi', gio_cong: 2.95, cong: 0.369 },
+        { ma: 'L3', ho_ten: 'Người Ba', ten_ca: 'Full Sáng', k: 'dang_lam', chu: 'Đang làm', mau: 'b', vao: '06:00', phat_sinh: 0, gio_cong: 0, cong: 0 }] };
+    }, 'vagabond.cham_cong.chi_tiet_ca': { ma: 'P1', ho_ten: 'Người Một', ten_ngay: 'Hôm nay', ten_ca: 'Ca phát sinh', k: 'dung_gio', chu: 'Ca phát sinh', mau: 'g', vao: '08:38', ra: '17:05',
+      phat_sinh: 1, trang_thai: 'Đã gửi', gio_cong: 8, cong: 1, vao_dung: '08:38', ra_dung: '17:05', gio_chuan_ps: 8, sua_duoc: 1, ban_luu: 3, dung_gio_sua: 1,
+      ly_do_mau: ['Quên chấm', 'Máy chấm lỗi', 'Mạng lỗi', 'Khác'],
+      nhat_ky: [{ luc: '2026-12-15 17:20', ten: 'Quản Lý Thử', vao_cu: '08:30', ra_cu: '17:05', vao_moi: '08:38', ra_moi: '17:05', ly_do: 'Máy chấm lỗi', nguon: 'sua' }] } };
+    var m = dungMoi(['Accounts Manager']);
+    m.g.bcS = { che_do: 'hom_nay', loc: '', thang: '', ngay: '' };
+    await m.g.scrBangCong(); await tick();
+    var html = m.khung.innerHTML;
+    dung('dòng phát sinh ghi chuẩn và công', html.indexOf('Chuẩn 8 tiếng · 8 giờ · 1 công') >= 0);
+    dung('thiếu chuẩn tính theo tỉ lệ', html.indexOf('Chuẩn 8 tiếng · 2,95 giờ · 0,37 công') >= 0);
+    dung('ca đang làm không ghi số công', html.indexOf('0 công') < 0);
+    bam(q(m, '[data-bcloc="phat_sinh"]')); await tick();
+    bang('chip Ca phát sinh lọc theo cờ dòng', m.khung.querySelectorAll('[data-bcca]').length, 2);
+    bam(q(m, '[data-bcca="P1"]')); await tick(); await tick();
+    var ct = m.khung.innerHTML;
+    dung('giờ máy chấm', ct.indexOf('vào 08:38 · ra 17:05') >= 0);
+    dung('nhật ký đóng sẵn: một dòng đếm, lần gần nhất, chưa in chi tiết', ct.indexOf('Nhật ký sửa giờ (1)') >= 0 && ct.indexOf('Gần nhất: 15/12 17:20 · Quản Lý Thử') >= 0 && ct.indexOf('vào 08:30 thành 08:38') < 0);
+    dung('nhật ký đặt dưới thẻ Điều chỉnh giờ', ct.indexOf('Điều chỉnh giờ') >= 0 && ct.indexOf('Nhật ký sửa giờ (1)') > ct.indexOf('data-bccagio'));
+    bam(q(m, '[data-bccank]')); await tick();
+    ct = m.khung.innerHTML;
+    dung('bấm mở: có người, giờ cũ thành giờ mới, lý do', ct.indexOf('15/12 17:20 · Quản Lý Thử') >= 0 && ct.indexOf('vào 08:30 thành 08:38') >= 0 && ct.indexOf('Lý do: Máy chấm lỗi') >= 0);
+    dung('chuẩn ca phát sinh có câu giải thích', ct.indexOf('đủ 8 tiếng tính từ giờ vào là 1 công') >= 0);
+    bam(m.chan.querySelectorAll('[data-bccaluu]')[0]); await tick();
+    bang('chưa chọn lý do: không gửi', goiCua(m, 'vagabond.cham_cong.sua_gio').length, 0);
+    dung('báo chọn lý do', m.toast.join(' ').indexOf('Chọn lý do') >= 0);
+    bam(q(m, '[data-bccaly="Khác"]')); await tick();
+    var gr = m.khung.querySelectorAll('[data-bccagio="ra"]')[0]; gr.value = '16:30'; gr.oninput();
+    bam(m.chan.querySelectorAll('[data-bccaluu]')[0]); await tick();
+    bang('Khác chưa ghi chú: không gửi', goiCua(m, 'vagabond.cham_cong.sua_gio').length, 0);
+    bam(q(m, '[data-bccaly="Quên chấm"]')); await tick();
+    var gc = m.khung.querySelectorAll('#bcca_ghi')[0] || m.khung.querySelector('#bcca_ghi'); gc.value = 'về lúc 16:30'; gc.oninput();
+    bam(m.chan.querySelectorAll('[data-bccaluu]')[0]); await tick(); await tick();
+    bang('gửi đúng giờ, lý do, số lần lưu', goiCua(m, 'vagabond.cham_cong.sua_gio').map(function (x) { return x.ts; }),
+      [{ ma: 'P1', vao: '08:38', ra: '16:30', ly_do: 'Quên chấm: về lúc 16:30', ban_luu: 3 }]);
+  });
+
+  await ca('v823 Codex #786 (luật 2b.17): ca sửa 12 lần, nhật ký đóng sẵn thành một dòng đếm dưới thẻ Điều chỉnh giờ, ô giờ đứng trước; bấm mới mở đủ 12 lần, bấm lại thu gọn; giờ đang gõ không mất', async function () {
+    var nk12 = [];
+    for (var i = 0; i < 12; i++) nk12.push({ luc: '2026-12-15 1' + (i % 10) + ':0' + (i % 6), ten: 'Quản Lý ' + i, vao_cu: '08:0' + (i % 10), ra_cu: '17:00', vao_moi: '08:1' + (i % 10), ra_moi: '17:00', ly_do: 'Máy chấm lỗi', nguon: 'sua' });
+    TRA_THEO = { 'vagabond.cham_cong.bang_cong': function () {
+      return { che_do: 'hom_nay', ngay: HN, sua: 1, sua_gio: 1, gio_chuan_ps: 8, dem: { da_vao: 1 }, dong: [
+        { ma: 'P9', ho_ten: 'Người Chín', ten_ca: 'Full Sáng', k: 'dung_gio', chu: 'Đúng giờ', mau: 'g', vao: '08:00', ra: '17:00', phat_sinh: 0, gio_cong: 8, cong: 1 }] };
+    }, 'vagabond.cham_cong.chi_tiet_ca': { ma: 'P9', ho_ten: 'Người Chín', ten_ca: 'Full Sáng', k: 'dung_gio', chu: 'Đúng giờ', mau: 'g', vao: '08:00', ra: '17:00',
+      vao_dung: '08:19', ra_dung: '17:00', gio_cong: 8, cong: 1, sua_duoc: 1, ban_luu: 12, dung_gio_sua: 1, ly_do_mau: ['Quên chấm', 'Máy chấm lỗi', 'Mạng lỗi', 'Khác'], nhat_ky: nk12 } };
+    var m = dungMoi(['Accounts Manager']);
+    m.g.bcS = { che_do: 'hom_nay', loc: '', thang: '', ngay: '' };
+    await m.g.scrBangCong(); await tick();
+    bam(q(m, '[data-bcca="P9"]')); await tick(); await tick();
+    var ct = m.khung.innerHTML;
+    var dem = function (html) { return html.split('thành 08:1').length - 1; };
+    bang('đóng sẵn: không in dòng nhật ký nào', dem(ct), 0);
+    dung('dòng đếm 12 lần', ct.indexOf('Nhật ký sửa giờ (12)') >= 0);
+    dung('ô giờ đứng trước nhật ký', ct.indexOf('data-bccagio') >= 0 && ct.indexOf('data-bccagio') < ct.indexOf('Nhật ký sửa giờ (12)'));
+    var gr = m.khung.querySelectorAll('[data-bccagio="ra"]')[0]; gr.value = '16:45'; gr.oninput();
+    bam(q(m, '[data-bccank]')); await tick();
+    bang('bấm mở: đủ 12 lần', dem(m.khung.innerHTML), 12);
+    bang('giờ đang gõ giữ nguyên', m.khung.querySelectorAll('[data-bccagio="ra"]')[0].value, '16:45');
+    bam(q(m, '[data-bccank]')); await tick();
+    bang('bấm lại thu gọn', dem(m.khung.innerHTML), 0);
   });
 
   await ca('Codex #637: Bảng chấm công chọn tháng trước rồi Khoá kỳ và Xuất gửi đúng tháng đã chọn', async function () {
