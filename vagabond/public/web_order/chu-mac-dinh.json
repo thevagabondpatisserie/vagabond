@@ -9504,6 +9504,11 @@
     "nhom": "dat_banh",
     "mac_dinh": "đặt trước ít nhất {so} ngày"
   },
+  "mv_ngung_bao": {
+    "ten": "Tab In season: câu báo có thể ngưng nhận đặt khi đủ đơn, dưới dòng lịch nhận",
+    "nhom": "dat_banh",
+    "mac_dinh": "Bánh có thể ngưng nhận đặt do đã nhận đủ đơn hàng mà không thể báo trước"
+  },
   "mv_the_ngay": {
     "ten": "Tab In season: vế nhận trong ngày",
     "nhom": "dat_banh",

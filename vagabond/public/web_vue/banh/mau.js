@@ -27,6 +27,7 @@ export const MAU = `
       <h1 class="h1" id="muaTen">{{ S.MUA.ten_mua || t('dat_banh_d7e8f3298','Hàng theo mùa') }}</h1>
       <div class="mua-han" id="muaHan">{{ kho.hanMua.value }}</div>
       <div class="mua-luat" id="muaLuat" v-if="kho.luatTabMua.value">{{ kho.luatTabMua.value }}</div>
+      <div class="mua-luat mua-ngung" id="muaNgung" v-if="kho.luatTabMua.value">{{ t('mv_ngung_bao','Bánh có thể ngưng nhận đặt do đã nhận đủ đơn hàng mà không thể báo trước') }}</div>
     </div>
     <div class="grid" id="muaLuoi">
       <div class="card-o" v-for="x in monMua" :key="x.g.khoa">

@@ -419,6 +419,7 @@ def _than_mua(d, nd, t, bay, the_ten="h1"):
 	luat = luat_tab_mua(d, t)
 	if luat:
 		ra.append('<div class="mua-luat" id="muaLuat">%s</div>' % e(luat))
+		ra.append('<div class="mua-luat mua-ngung" id="muaNgung">%s</div>' % e(t("mv_ngung_bao", "Bánh có thể ngưng nhận đặt do đã nhận đủ đơn hàng mà không thể báo trước")))
 	ra.append('</div><div class="grid" id="muaLuoi">')
 	for i, g in enumerate(nhom_mua(d)):
 		x = the_mua(g, nd, t)
