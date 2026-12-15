@@ -93,7 +93,7 @@ function themCuaThu(src) {
   }
   var i = src.lastIndexOf('})();');
   if (i < 0) throw Error('Không tìm thấy cuối vỏ app');
-  return src.slice(0,i) + `window.thu613 = {nhom: function(n) {
+  return src.slice(0,i) + `window.thu613 = {nhom: function(n, tinRieng) {
     cdlCss();
     CDL.d={bang:{zalo_nhom:{cot:[
       {fn:'ten_nhom',nhan:'Tên nhóm',kieu:'Data'},
@@ -101,7 +101,7 @@ function themCuaThu(src) {
       {fn:'tin_nhan',nhan:'Tin nhận',kieu:'Data'},
       {fn:'loai_tin',nhan:'Loại tin nhận',kieu:'Data'},
       {fn:'chu_de',nhan:'Chủ đề nhận',kieu:'Data'}]}}};
-    var tin=Object.keys(VGB_CD.ZALO_TIN).slice(0,n).join(', ');
+    var tin=tinRieng||Object.keys(VGB_CD.ZALO_TIN_GOP).slice(0,n).join(', ');
     this.nhap={ten_nhom:'Nhóm thử bố cục',chat_id:n?'zgr-'+ '0123456789'.repeat(8):'',tin_nhan:tin};
     cdlVeDong('zalo_nhom',-1,this.nhap);
   }, khac: function() {
@@ -182,6 +182,24 @@ async function doKichThuoc(page) {
    if(await page.locator('[data-cdld="ten_nhom"]').inputValue()!=='Nhóm thử đã nhập')sheet.loi.push('Mất tên nhập dở');
    if(await page.evaluate(()=>window.thu613.nhap.tin_nhan)===tinTruoc)sheet.loi.push('Không đổi được tin đã chọn');
    rows.push({ten:'chon-tin',w:w,bat:BAT,...sheet});
+   // Rà #779: nhóm tích MỘT PHẦN loại (tick cũ) hiện ô tô nửa kèm dòng giải thích; Xong mà không bấm
+   // thì giữ đúng mã nguồn; bấm dòng thì nhận cả loại.
+   await page.evaluate(()=>window.thu613.nhom(1,'bh_si_dang_ky, kt_app_da_duyet'));
+   await page.locator('[data-cdldtin]').click();
+   await page.waitForSelector('[data-cdltca]');
+   var mp=await doKichThuoc(page);
+   if(await page.locator('[aria-checked="mixed"]').count()!==2)mp.loi.push('Không thấy hai loại đang nhận một phần');
+   if(!(await page.locator('.shb').innerText()).includes('Đang nhận một phần'))mp.loi.push('Thiếu dòng Đang nhận một phần');
+   await page.locator('.shb').getByText('Đã tích (2)').click();
+   await page.locator('.shb').screenshot({path:path.join(RA,'chon-tin-mot-phan-'+w+'.png')});
+   await page.locator('[data-cdltxong]').click();
+   if(await page.evaluate(()=>window.thu613.nhap.tin_nhan)!=='kt_app_da_duyet, bh_si_dang_ky')mp.loi.push('Xong không bấm gì mà đổi tin: '+await page.evaluate(()=>window.thu613.nhap.tin_nhan));
+   await page.locator('[data-cdldtin]').click();
+   await page.waitForSelector('[data-cdltca]');
+   await page.locator('[aria-checked="mixed"]').last().click();
+   await page.locator('[data-cdltxong]').click();
+   if(await page.evaluate(()=>window.thu613.nhap.tin_nhan)!=='kt_app_da_duyet, v5_bh')mp.loi.push('Bấm dòng một phần không nhận cả loại: '+await page.evaluate(()=>window.thu613.nhap.tin_nhan));
+   rows.push({ten:'chon-tin-mot-phan',w:w,bat:BAT,...mp});
   }
   fs.writeFileSync(path.join(RA,'ket-qua.json'),JSON.stringify(rows,null,2));
   rows.forEach(r=>console.log(r.w+' '+r.ten+' '+(r.loi.length?r.loi.join('; '):'Đạt')));

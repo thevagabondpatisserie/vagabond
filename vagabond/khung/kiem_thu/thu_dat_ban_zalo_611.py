@@ -527,7 +527,8 @@ def _dang_ky():
 			'"Material Request", "on_cancel", "vagabond.tin_kho.khi_huy_yeu_cau_sx"',
 			'"*/15 * * * *", []).append("vagabond.dat_ban.nhac_sap_toi")',
 			'"30 20 * * *", []).append("vagabond.tin_kho.nhac_ycsx_ngay_mai")',
-			'"0 8 * * *", []).append("vagabond.tin_kho.nhac_ycdc_treo")',
+			# v817: dời về 05:40 để vào tin kho đầu ngày 06:00.
+			'"40 5 * * *", []).append("vagabond.tin_kho.nhac_ycdc_treo")',
 			'"0 8 * * *", []).append("vagabond.tin_ban_hang.nhac_tien_chua_gan")'):
 		dung("hooks có %s" % x[:60], x in h)
 	p = io.open(os.path.join(GOI, "patches.txt"), encoding="utf-8").read().split()

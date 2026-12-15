@@ -1576,6 +1576,24 @@ Chọn hồ sơ nhà cung cấp đã qua kế toán duyệt (chờ giám đốc 
 - Sửa dữ liệu chi là lô sang bản mới, phải duyệt lại. Tệp bản cũ đã xuất: lệnh chưa duyệt OTP thì huỷ trên MB.
 - Số dư khả dụng ghi Chưa kiểm (không gồm hạn mức thấu chi). MB chỉ nhận tệp từ 2 lệnh.
 
+## Lô chi MB cho hồ sơ TK công ty và hoàn ứng
+Từ khoá: soát APP, máy tự soát APP, máy chưa soát, hoàn ứng, chi từ TK công ty, một tài khoản chi, lô chi
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Hồ sơ thanh toán > [[Lô chi MB: kiểm, xuất tệp, gửi UNC]] | [[Lập lô chi mới]] |
+
+Máy KHÔNG tự soát lúc tạo hay duyệt APP. Máy soát khi kế toán gom hồ sơ vào lô TRƯỚC lúc chuyển tiền. Lô nhận mọi hồ sơ chuyển khoản: công nợ nhà cung cấp, chi từ TK công ty, hoàn ứng có hay không hoá đơn.
+
+**Các bước**
+1. Bấm [[Lập lô chi mới]], lọc chip Nhà cung cấp, TK công ty hay Hoàn ứng, tích hồ sơ, bấm [[Lập lô]].
+2. Làm tiếp như mục "Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô".
+
+**Lưu ý**
+- Một lô chỉ chi từ MỘT tài khoản MB. Hồ sơ chi từ tài khoản khác tài khoản chung của lô, hay từ ngân hàng khác MB, bị chặn: bỏ khỏi lô, lập lô riêng hoặc chuyển tay.
+- Hoàn ứng: máy soát tài khoản nhận với tài khoản đã khai của chính người ứng.
+- Khoản không hoá đơn kèm chứng từ (hoàn ứng, TK công ty) máy chỉ nhắc; khoản chờ hoá đơn đến sau là Cần xem.
+
 ## Lô chi MB: gửi BGĐ, UNC cả lô và chia sẻ UNC
 Từ khoá: gửi BGĐ, tin tổng chi, nhóm Zalo ban giám đốc, UNC cả lô, bảng kê UNC, chia sẻ UNC, nhà cung cấp không có email
 

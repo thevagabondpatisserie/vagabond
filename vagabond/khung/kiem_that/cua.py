@@ -190,6 +190,8 @@ from vagabond.khung.kiem_that import thu_indexnow_716  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_in_san_728  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_blog_728  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_bao_cao_sang_808  # noqa: F401,E402
+# v818 (#760 nền + M01 + M02): quét cơ hội bán hàng trên doctype thật, chống trùng, tự đóng.
+from vagabond.khung.kiem_that import thu_co_hoi_818  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_sao_ke_but_toan_718  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_the_banh_tru_giu_719  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tu_ghi_nhan_727  # noqa: F401,E402
@@ -197,6 +199,7 @@ from vagabond.khung.kiem_that import thu_sao_ke_duyet_728  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_lich_su_don_731  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_meta_don_that_762  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_lo_chi_780  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_lo_chi_816  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_nhan_su_ipos_793  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_nhan_su_phan_2_794  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_vai_cai_dat_ns_800  # noqa: F401,E402
@@ -205,3 +208,4 @@ from vagabond.khung.kiem_that import thu_nhac_viec_802  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_thu_no_quay_806  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_xep_lich_tat_ca_762  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_cau_mau_tro_ly_816  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_gom_tin_zalo_817  # noqa: F401,E402

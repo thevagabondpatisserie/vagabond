@@ -8,6 +8,24 @@ Ghi chú nguồn: tệp đề xuất dọn tin 23/11 (danh-sach-tin-zalo-23-11-2
 mục D") KHÔNG tìm thấy trong repo, thư mục dự án và thư mục Drive lưu trữ Claude lúc làm PR này.
 Tài liệu này dựng theo lời anh tóm tắt trong tin 13/12. Anh gửi lại tệp đó thì đối chiếu bổ sung.
 
+## Gom 138 loại về 34 loại (v817, anh chốt 14/12/2026)
+
+- Hộp Chọn tin nhận chỉ còn 34 loại, mỗi loại tách theo bộ phận (`<loại>_<bộ phận>`, ví dụ `v11_kho`).
+  Danh mục ở `vagabond/tin_gop.py`, máy chọn nhóm theo `ma_tin in tin_nhan or GOP[ma_tin] in tin_nhan`.
+  Bản vá v817 KHÔNG mở rộng tin nhóm đang nhận (rà trước phát hành #779, 15/12): nhóm tích đủ mọi mã nguồn
+  của một loại thì đổi sang mã gom; tích một phần thì giữ nguyên các mã nguồn đó (`tin_gop.doi_tin_nhan`),
+  hộp chọn hiện "Đang nhận một phần", bấm thì nhận cả loại. Mã lạ giữ nguyên để kiem_bo_loc báo.
+- Tin gộp theo giờ (`tin_gop.GIO_GOM`, hàm `kenh_zalo.xa_tin_gom` mỗi 5 phút): kho 06:00, kế toán 09:00,
+  yêu cầu mua 09:00 và 15:00, nhật ký kho, bếp, thu mua và "đã chi" 22:00, bản tin tối giám đốc 23:50.
+  Tin con nằm ở trạng thái "Hoãn gom" tới giờ.
+- Phiếu kho "đã xong" không còn báo từng phiếu (anh chốt điểm 1). Đơn web vẫn báo từng đơn (điểm 4).
+- Bậc nhắc (điểm 2): tới hạn nhắc người làm, quá 1 ngày lên quản lý, quá 3 ngày lên giám đốc.
+  Kiểm kê bậc hai 48 lên 72 giờ (bản vá nâng dòng đang 48); ứng viên quá 72 giờ báo Ban giám đốc.
+  Tin ứng viên 72 giờ (`bgd_ung_vien_qua_han`, `kenh_zalo.CHI_KHI_TICH`) chỉ tới nhóm đã tích rõ mã tin hoặc `v18_bgd`;
+  nhóm để trống Tin nhận không nhận, bản vá không tự tích. Không nhóm nào chọn thì không gửi Zalo, hồ sơ nằm ở màn Ứng viên.
+  Tin chỉ có vị trí, thời gian chờ và đường mở hồ sơ, không họ tên, số điện thoại, email.
+- Kế hoạch đầy đủ: /mnt/project-files/nhac-viec/ke-hoach-gom-tin-zalo-13-12-2026.md (thư mục dự án).
+
 ## Bốn nhóm tin
 
 | Nhóm | Dùng khi | Người nhận | Câu chữ | Dừng khi |

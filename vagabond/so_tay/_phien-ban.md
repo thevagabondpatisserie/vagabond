@@ -12,8 +12,23 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v819
+## v821
 - Quản lý đơn hàng đặt trước: mọi đơn theo ngày nhận và điểm bán
+
+## v820
+- Chọn tin Zalo cho từng nhóm nhận tin
+- Tin Zalo máy tự gửi buổi sáng
+- Tin Zalo máy tự gửi buổi tối và theo nhịp
+- Tin Zalo gộp theo giờ và nhật ký cuối ngày
+
+## v819
+- Hôm nay: khách đã muốn mua mà chưa xong
+
+## v818
+- Cà thẻ tại quầy cho bill còn nợ
+
+## v817
+- Lô chi MB cho hồ sơ TK công ty và hoàn ứng
 
 ## v816
 - Chat tư vấn khách: trợ lý đọc tư liệu mới, học câu mẫu Sales

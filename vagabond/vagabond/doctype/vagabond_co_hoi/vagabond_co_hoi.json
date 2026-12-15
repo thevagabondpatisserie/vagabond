@@ -1,0 +1,291 @@
+{
+ "actions": [],
+ "autoname": "CH-.#####",
+ "creation": "2026-12-14 23:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "trang_thai",
+  "nguon",
+  "ten_khach",
+  "khach",
+  "sdt",
+  "sales",
+  "col_1",
+  "ly_do",
+  "muc_tin_cay",
+  "gia_tri_uoc_tinh",
+  "nguon_gia_tri",
+  "hanh_dong",
+  "che_do",
+  "sec_2",
+  "quy_tac",
+  "doi_tuong",
+  "hoi_thoai",
+  "kenh",
+  "khoa",
+  "col_2",
+  "su_kien_luc",
+  "mo_luc",
+  "ket_qua",
+  "dong_luc",
+  "nguoi_dong",
+  "nhat_ky"
+ ],
+ "fields": [
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "read_only": 1,
+   "options": "Mở\nĐã tự đóng\nĐã xử lý\nBỏ qua",
+   "default": "Mở",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "nguon",
+   "fieldtype": "Select",
+   "label": "Nguồn",
+   "read_only": 1,
+   "options": "Chat\nForm khách\nĐơn web",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "ten_khach",
+   "fieldtype": "Data",
+   "label": "Khách",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "khach",
+   "fieldtype": "Link",
+   "label": "Mã khách",
+   "read_only": 1,
+   "options": "Customer",
+   "search_index": 1
+  },
+  {
+   "fieldname": "sdt",
+   "fieldtype": "Data",
+   "label": "Số điện thoại",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sales",
+   "fieldtype": "Link",
+   "label": "Sales phụ trách",
+   "read_only": 1,
+   "options": "User",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "ly_do",
+   "fieldtype": "Select",
+   "label": "Lý do",
+   "read_only": 1,
+   "options": "chua_ro\nhet_banh\nkhong_kip\nphi\nloi",
+   "default": "chua_ro",
+   "description": "chua_ro Chưa rõ, het_banh Hết bánh, khong_kip Không kịp giờ nhận, phi Phí hoặc vùng giao, loi Lỗi hệ thống"
+  },
+  {
+   "fieldname": "muc_tin_cay",
+   "fieldtype": "Select",
+   "label": "Mức tin cậy",
+   "read_only": 1,
+   "options": "Cao\nVừa\nThấp",
+   "default": "Vừa"
+  },
+  {
+   "fieldname": "gia_tri_uoc_tinh",
+   "fieldtype": "Currency",
+   "label": "Giá trị ước tính",
+   "read_only": 1,
+   "description": "Chỉ có khi nguồn ghi số tiền. Là ước tính, không phải doanh thu thật."
+  },
+  {
+   "fieldname": "nguon_gia_tri",
+   "fieldtype": "Data",
+   "label": "Giá trị lấy từ",
+   "read_only": 1
+  },
+  {
+   "fieldname": "hanh_dong",
+   "fieldtype": "Small Text",
+   "label": "Máy sẽ làm gì",
+   "read_only": 1
+  },
+  {
+   "fieldname": "che_do",
+   "fieldtype": "Data",
+   "label": "Chế độ lúc tạo",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_2",
+   "fieldtype": "Section Break",
+   "label": "Nguồn và nhật ký"
+  },
+  {
+   "fieldname": "quy_tac",
+   "fieldtype": "Data",
+   "label": "Quy tắc",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "doi_tuong",
+   "fieldtype": "Data",
+   "label": "Bản ghi nguồn",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "hoi_thoai",
+   "fieldtype": "Link",
+   "label": "Hội thoại",
+   "read_only": 1,
+   "options": "Vagabond Hoi Thoai"
+  },
+  {
+   "fieldname": "kenh",
+   "fieldtype": "Data",
+   "label": "Kênh",
+   "read_only": 1
+  },
+  {
+   "fieldname": "khoa",
+   "fieldtype": "Data",
+   "label": "Khoá chống trùng",
+   "read_only": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "col_2",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "su_kien_luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc xảy ra",
+   "read_only": 1
+  },
+  {
+   "fieldname": "mo_luc",
+   "fieldtype": "Datetime",
+   "label": "Máy tạo lúc",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "ket_qua",
+   "fieldtype": "Data",
+   "label": "Kết quả",
+   "read_only": 1
+  },
+  {
+   "fieldname": "dong_luc",
+   "fieldtype": "Datetime",
+   "label": "Đóng lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi_dong",
+   "fieldtype": "Link",
+   "label": "Người đóng",
+   "read_only": 1,
+   "options": "User"
+  },
+  {
+   "fieldname": "nhat_ky",
+   "fieldtype": "Long Text",
+   "label": "Nhật ký",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-15 01:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Co Hoi",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Sales Manager",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "VGB - Quản lý cửa hàng",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Marketing",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Giám đốc",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "AP Giám đốc",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  }
+ ],
+ "sort_field": "mo_luc",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "in_create": 1,
+ "title_field": "ten_khach",
+ "description": "v818 #760: cơ hội bán hàng máy tự tìm (khách chưa chốt). Màn Hôm nay trong app. Hệ thống ghi, chỉ chạy mô phỏng, không gửi gì cho khách."
+}

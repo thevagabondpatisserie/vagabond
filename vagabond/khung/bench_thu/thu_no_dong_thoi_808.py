@@ -60,10 +60,10 @@ def con(vai, folder):
                 ket['anh_chup_thay_luot'] = bool(frappe.db.get_value('Sales Invoice', cfg['si'], q.O_CHO))
                 hd = q._hd
 
-                def doi(si, khoa_hang=False):
+                def doi(si, khoa_hang=False, khoa_phieu=None):
                     if khoa_hang:
                         (folder / 'B.waiting').touch()
-                    return hd(si, khoa_hang)
+                    return hd(si, khoa_hang, khoa_phieu)
                 t = time.monotonic()
                 with patch.object(q, '_hd', doi):
                     r = q.bat_dau(cfg['si'], 'KT808', cfg['pt'], 300000, 300000)

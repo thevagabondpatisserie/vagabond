@@ -662,7 +662,7 @@ function moTab(m, fn) { bam(m, mot(m, '[data-cdltab="' + fn + '"]')); }
     bam(m, mot(m, '[data-cdldtin]'));
     var ov = m.tai.body.children[m.tai.body.children.length - 1];
     var box = ov.children[0];
-    var TIN = m.g.VGB_ZALO_TIN;
+    var TIN = m.g.VGB_ZALO_TIN_GOP;
     var dong = box.querySelectorAll('[data-cdlt]');
     bang('mỗi tin trong danh mục một dòng', dong.length, Object.keys(TIN).length);
     dung('có câu dẫn đầu hộp', chu(box).indexOf('Tích tin nào thì nhóm nhận tin đó. Không tích tin nào thì nhóm nhận theo Loại tin và Chủ đề như cũ.') >= 0);
@@ -700,7 +700,7 @@ function moTab(m, fn) { bam(m, mot(m, '[data-cdltab="' + fn + '"]')); }
     box.onclick({ target: box.querySelectorAll('[data-cdltca]')[iKt] });
     bang('bấm lần nữa thì bỏ hết', box.querySelectorAll('[data-cdlt]').filter(function (d) { return chu(d).indexOf('☑') >= 0; }).length, 0);
     box.onclick({ target: box.querySelectorAll('[data-cdltca]')[iKt] });
-    box.onclick({ target: box.querySelectorAll('[data-cdlt]').filter(function (d) { return d.getAttribute('data-cdlt') === 'ht_email_loi'; })[0] });
+    box.onclick({ target: box.querySelectorAll('[data-cdlt]').filter(function (d) { return d.getAttribute('data-cdlt') === 'k1_ht'; })[0] });
     box.onclick({ target: box.querySelectorAll('[data-cdltxong]')[0] });
     dung('màn nhóm tóm tắt số tin', chu(m.khung).indexOf((kt.length + 1) + ' tin: ') >= 0);
     dung('loại tin, chủ đề ghi rõ không dùng', chu(m.khung).indexOf('Không dùng: nhóm đã chọn Tin nhận.') >= 0);
@@ -709,7 +709,7 @@ function moTab(m, fn) { bam(m, mot(m, '[data-cdltab="' + fn + '"]')); }
     await m.g.cdlLuu();
     var g = m.goi.filter(function (x) { return x.duong === 'vagabond.cai_dat_loi.luu'; })[0];
     var b = JSON.parse(g.ts.bang).zalo_nhom;
-    bang('lưu mã theo thứ tự danh mục, nối dấu phẩy', b[1].tin_nhan, kt.concat(['ht_email_loi']).join(', '));
+    bang('lưu mã theo thứ tự danh mục, nối dấu phẩy', b[1].tin_nhan, kt.concat(['k1_ht']).join(', '));
   });
 
   // v648 (anh Việt 11/11/2026: "ma trận tin báo làm anh nhức đầu mỗi lần tìm rồi cài"):
@@ -725,10 +725,10 @@ function moTab(m, fn) { bam(m, mot(m, '[data-cdltab="' + fn + '"]')); }
     bam(m, mot(m, '[data-cdldtin]'));
     var ov = m.tai.body.children[m.tai.body.children.length - 1];
     var box = ov.children[0];
-    var TIN = m.g.VGB_ZALO_TIN, V = m.g.VGB_CD;
+    var TIN = m.g.VGB_ZALO_TIN_GOP, V = m.g.VGB_CD;
     var tong = Object.keys(TIN).length;
     // Tích sẵn một tin hệ thống trước khi tìm: nó sẽ bị ẩn khi lọc mà phải được lưu.
-    box.onclick({ target: box.querySelectorAll('[data-cdlt]').filter(function (d) { return d.getAttribute('data-cdlt') === 'ht_phat_hanh'; })[0] });
+    box.onclick({ target: box.querySelectorAll('[data-cdlt]').filter(function (d) { return d.getAttribute('data-cdlt') === 'b6_ht'; })[0] });
     var o = box.querySelectorAll('[data-cdlttim]');
     bang('có một ô tìm', o.length, 1);
     o = o[0];
@@ -738,11 +738,11 @@ function moTab(m, fn) { bam(m, mot(m, '[data-cdltab="' + fn + '"]')); }
       var c = V.chuTimTin({ ma: ma, ten: TIN[ma][1], giai_thich: TIN[ma][2] }, TIN[ma][0]);
       return c.indexOf('doi') >= 0 && c.indexOf('soat') >= 0;
     });
-    dung('tìm "doi soat" ra tin bill lệch đối tác', mong.indexOf('kt_ds_bill_lech') >= 0);
+    dung('tìm "doi soat" ra việc kế toán trong ngày (gộp thư đối soát chưa về)', mong.indexOf('v16_kt') >= 0);
     bang('chỉ hiện đúng các tin khớp, gõ không dấu', box.querySelectorAll('[data-cdlt]').map(function (d) { return d.getAttribute('data-cdlt'); }), mong);
     dung('nói đang hiện bao nhiêu trên tổng', chu(box).indexOf('Đang hiện ' + mong.length + ' trên ' + tong + ' tin') >= 0);
     bang('không lộ mã tin nào trong chữ của hộp', Object.keys(TIN).filter(function (ma) { return chu(box).indexOf(ma) >= 0; }), []);
-    box.onclick({ target: box.querySelectorAll('[data-cdlt]').filter(function (d) { return d.getAttribute('data-cdlt') === 'kt_ds_bill_lech'; })[0] });
+    box.onclick({ target: box.querySelectorAll('[data-cdlt]').filter(function (d) { return d.getAttribute('data-cdlt') === 'v16_kt'; })[0] });
     dung('tích xong ô tìm vẫn là ô cũ, giữ chữ', box.querySelectorAll('[data-cdlttim]')[0] === o && o.value === 'doi soat');
     bang('tích xong vẫn chỉ hiện các tin khớp', box.querySelectorAll('[data-cdlt]').length, mong.length);
     // Chọn cả khi đang tìm: chỉ các tin kế toán đang hiện, không đụng tin kế toán đang ẩn.
@@ -764,7 +764,7 @@ function moTab(m, fn) { bam(m, mot(m, '[data-cdltab="' + fn + '"]')); }
     dung('chip Đã tích đếm đúng', chu(chip[1]) === 'Đã tích (' + (ktHien.length + 1) + ')');
     box.onclick({ target: chip[1] });
     bang('chip Đã tích chỉ hiện tin đã tích', box.querySelectorAll('[data-cdlt]').map(function (d) { return d.getAttribute('data-cdlt'); }).sort(),
-      ktHien.concat(['ht_phat_hanh']).sort());
+      ktHien.concat(['b6_ht']).sort());
     box.onclick({ target: box.querySelectorAll('[data-cdltchi]')[0] });
     bang('chip Tất cả hiện đủ danh mục', box.querySelectorAll('[data-cdlt]').length, tong);
     box.onclick({ target: box.querySelectorAll('[data-cdltxong]')[0] });
@@ -773,7 +773,7 @@ function moTab(m, fn) { bam(m, mot(m, '[data-cdltab="' + fn + '"]')); }
     var g = m.goi.filter(function (x) { return x.duong === 'vagabond.cai_dat_loi.luu'; })[0];
     var b = JSON.parse(g.ts.bang).zalo_nhom;
     bang('lưu cả tin tích lúc đang ẩn, theo thứ tự danh mục', b[1].tin_nhan,
-      Object.keys(TIN).filter(function (ma) { return ktHien.indexOf(ma) >= 0 || ma === 'ht_phat_hanh'; }).join(', '));
+      Object.keys(TIN).filter(function (ma) { return ktHien.indexOf(ma) >= 0 || ma === 'b6_ht'; }).join(', '));
   });
 
   // v606 (Codex #492 P2 4325875324): bảng Bot thêm trên app không được đi lưới chung
