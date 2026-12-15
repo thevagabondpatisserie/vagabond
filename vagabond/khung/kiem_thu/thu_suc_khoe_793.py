@@ -5,7 +5,6 @@ mở, nặng lên, tự hết, tái phát, khi nào gắn nhãn Mới, không t�
 chạy trên bảng sự cố giả trong bộ nhớ. Dữ liệu trong ca là dữ liệu giả.
 """
 
-import json
 import re
 import subprocess
 from datetime import datetime, timedelta
@@ -381,40 +380,9 @@ def _hen_gio_da_xem():
 	la("màn sau Đã xem không còn Mới", (man["so_moi"], man["su_co"][0]["moi"]), (0, 0))
 
 
-_NODE_GON = r"""
-const fs = require('fs');
-const src = fs.readFileSync(process.argv[2], 'utf8');
-const lay = (dau, het) => { const i = src.indexOf(dau); return src.slice(i, src.indexOf(het, i)); };
-const h = (x) => String(x == null ? '' : x).replace(/</g, '&lt;');
-const ccChip = (c) => '<span class="chip">' + h(c) + '</span>';
-eval(lay('var HNGD_SK_DAU', '\nasync function hngdDaXem') + '\nglobalThis.hngdSucKhoe = hngdSucKhoe;');
-const vao = JSON.parse(fs.readFileSync(0, 'utf8'));
-const html = hngdSucKhoe(vao);
-const dem = (re) => (html.match(re) || []).length;
-const det = html.indexOf('<details');
-process.stdout.write(JSON.stringify({
-  dong_ngoai: dem(/min-height:60px/g) - (det >= 0 ? (html.slice(det).match(/min-height:60px/g) || []).length : 0),
-  dong_het: dem(/min-height:60px/g), con: (html.match(/và (\d+) sự cố nữa/) || [])[1] || null,
-  xem_truoc_ds: html.indexOf('data-hngdxem') < html.indexOf('min-height:60px'),
-}));
-"""
-
-
-@ca("#793 Codex #798: 60 sự cố mở thì màn chỉ bày 3 dòng nặng nhất, phần còn lại thu vào 'và 57 sự cố nữa'; nút Đã xem trên danh sách")
+@ca("#793 Codex #798: nạp cả màn Hôm nay của giám đốc với 60 sự cố: 3 dòng nặng nhất, phần còn lại thu vào 'và 57 sự cố nữa'; bấm Đã xem bằng sự kiện thật (hanh_vi/hngd_suc_khoe_793.js)")
 def _man_gon():
-	ds = [{"ten": "Tác vụ nền theo lịch", "chu_tt": "Số liệu cũ", "muc": 2, "pham_vi": "ca793.%d" % i, "moi": 1} for i in range(60)]
-	vao = {"tong": "y", "chip": "Có sự cố", "may_kiem": "on", "lan_quet": "10:00 01/03", "su_co": ds, "so_moi": 60, "chua_kiem": []}
-	tep = "/tmp/vgb_thu_hngd_gon_793.js"
-	with open(tep, "w", encoding="utf-8") as f:
-		f.write(_NODE_GON)
-	r = subprocess.run(["node", tep, str(GOC / "vagabond/public/js/bep/58-crm.js")], input=json.dumps(vao).encode("utf-8"),
-		capture_output=True, timeout=60)
-	la("node chạy được", (r.returncode, r.stderr.decode("utf-8")[:300]), (0, ""))
-	kq = json.loads(r.stdout.decode("utf-8") or "{}")
-	la("ngoài phần thu gọn chỉ 3 dòng; đủ 60 dòng khi mở; đếm phần còn lại", (kq.get("dong_ngoai"), kq.get("dong_het"), kq.get("con")), (3, 60, "57"))
-	dung("nút Đã xem đặt trên danh sách", kq.get("xem_truoc_ds") is True)
-	vao["su_co"] = ds[:2]
-	r = subprocess.run(["node", tep, str(GOC / "vagabond/public/js/bep/58-crm.js")], input=json.dumps(vao).encode("utf-8"),
-		capture_output=True, timeout=60)
-	kq = json.loads(r.stdout.decode("utf-8") or "{}")
-	la("2 sự cố: bày hết, không có dòng đếm", (kq.get("dong_ngoai"), kq.get("con")), (2, None))
+	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/hngd_suc_khoe_793.js"], cwd=GOC, capture_output=True, timeout=120)
+	ra = r.stdout.decode("utf-8")
+	la("ca hành vi node đạt hết", (r.returncode, [d for d in ra.splitlines() if "HONG" in d or "NO:" in d][:5], r.stderr.decode("utf-8")[:300]), (0, [], ""))
+	dung("ca node có chạy", " ca đạt, 0 ca hỏng." in ra)

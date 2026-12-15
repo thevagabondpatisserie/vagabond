@@ -83,7 +83,7 @@ def _chen(dt, **o):
 	return d.name
 
 
-@ca("#793 nguồn đọc trên bảng thật của MariaDB nhưng CHỈ dòng của ca: Scheduled Job Type/Log, Error Log, thư mục sao lưu giả; khoá quét")
+@ca("#793 nguồn đọc trên bảng thật của MariaDB nhưng CHỈ dòng của ca: Scheduled Job Type/Log, Error Log (chỉ đọc), thư mục sao lưu giả; khoá quét")
 def _nguon_cua_ca():
 	"""Codex #798: ca không đọc tác vụ, nhật ký tác vụ, Error Log thật. Câu đọc thật chạy với bộ lọc của
 	ca (chi_ten, tien_to, thu_muc) để vẫn kiểm đúng cột trên MariaDB."""
@@ -94,8 +94,6 @@ def _nguon_cua_ca():
 		frequency="Cron", cron_format="*/15 * * * *", stopped=1, last_execution=bay_gio - timedelta(minutes=5))
 	_chen("Scheduled Job Log", scheduled_job_type=ten, status="Complete", creation=bay_gio - timedelta(minutes=20))
 	_chen("Scheduled Job Log", scheduled_job_type=ten, status="Failed", creation=bay_gio - timedelta(minutes=5))
-	for i in range(5):
-		_chen("Error Log", method="ca793_nguon: hỏng giả %d" % i, error="dữ liệu giả của ca", creation=bay_gio - timedelta(minutes=i))
 
 	la("bảng tác vụ: chỉ đúng tác vụ của ca", [v["name"] for v in S._doc_viec([ten])], [ten])
 	la("danh sách rỗng: không đọc tác vụ thật nào", S._doc_viec([]), [])
@@ -107,8 +105,13 @@ def _nguon_cua_ca():
 	la("hỏng sau lần xong: Đang lỗi đúng phạm vi", [(q["pham_vi"], q["tt"]) for q in qs if q["tt"] != T.ON], [("ca793_nguon.viec_gia", T.LOI)])
 	la("đọc qua đường thật: tác vụ đang dừng không mở sự cố, nguồn đọc được", [q["tt"] for q in S._nguon_tac_vu(bay_gio, chi_ten=[ten])], [T.ON])
 
-	la("Error Log: chỉ dòng của ca", len(S._doc_loi(bay_gio, "ca793_nguon")), 5)
-	qs = S._nguon_loi_lap(bay_gio, tien_to="ca793_nguon")
+	# Error Log KHÔNG lùi theo điểm lưu (bench 60a87e4: 5 dòng giả còn sót sau ca), nên ca không chèn
+	# vào Error Log. Câu đọc thật chạy với tiền tố riêng của ca (không dòng nào khớp, không đọc dòng
+	# thật); phép gom lỗi lặp kiểm trên dòng giả truyền thẳng.
+	la("Error Log: câu đọc thật đúng cột, chỉ dòng mang tiền tố của ca", list(S._doc_loi(bay_gio, "ca793_nguon_" + frappe.generate_hash(length=8))), [])
+	la("không có dòng của ca: lỗi lặp bình thường", [q["tt"] for q in S._nguon_loi_lap(bay_gio, tien_to="ca793_nguon_khong_co")], [T.ON])
+	gia = [("ca793_nguon: hỏng giả %d" % i, bay_gio - timedelta(minutes=i)) for i in range(5)]
+	qs = S._nguon_loi_lap(bay_gio, gia)
 	la("năm lần cùng mô-đun: một sự cố lỗi lặp", [(q["pham_vi"], q["tt"], q["so"]) for q in qs], [("ca793_nguon", T.LOI, 5)])
 
 	tm = tempfile.mkdtemp(prefix="ca793-")
