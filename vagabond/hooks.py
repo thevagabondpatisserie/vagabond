@@ -1323,6 +1323,9 @@ scheduler_events.setdefault("cron", {}).setdefault("17 8 * * 1", []).append("vag
 # v805 (#760): bản tin sáng Telegram cho giám đốc 08:00, thử lại 08:20, 08:40 nếu chưa gửi được.
 # Đọc số của lượt 07:13 (không gọi Meta thêm) và tiến độ #760 trên GitHub. Công tắc mặc định tắt.
 scheduler_events.setdefault("cron", {}).setdefault("0,20,40 8 * * *", []).append("vagabond.bao_cao_sang_meta.chay")
+# v818 (#760 nền + M01): mỗi 15 phút tìm khách chưa chốt từ chat, form khách, đơn web; chỉ mô phỏng,
+# mọi quy tắc mặc định Tắt, dừng khẩn thì không làm gì. Tự đóng cơ hội khi khách đã mua.
+scheduler_events.setdefault("cron", {}).setdefault("3,18,33,48 * * * *", []).append("vagabond.co_hoi.quet")
 scheduler_events.setdefault("cron", {}).setdefault("47 2 * * *", []).append("vagabond.chi_phi_242.quet_tu_dong")
 for _event in ("before_submit", "before_update_after_submit"):
     _old = doc_events.setdefault("Journal Entry", {}).get(_event, [])

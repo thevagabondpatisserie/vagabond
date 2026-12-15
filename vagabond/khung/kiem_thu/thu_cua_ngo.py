@@ -877,6 +877,8 @@ CUA_NGO = {
 	# v805 (#760): bản tin sáng. `nhip` là điểm nhịp công khai (allow_guest, chỉ trả
 	# ngày và trạng thái) cho máy giám sát ngoài; còn lại đòi quyền xem.
 	"bao_cao_sang_meta.py": ["nhip", "tai_bang", "xem_truoc"],
+	# v818 (#760 nền + M01 + M02): màn Hôm nay; đổi chế độ, dừng khẩn chỉ giám đốc.
+	"co_hoi.py": ["hom_nay", "xu_ly", "bo_qua", "dat_che_do", "dung_khan"],
 	# v674 khuôn bút toán nháp theo tháng: chỉ gọi từ hai mô đun trên.
 	"but_toan_nhap.py": [],
 	# v507: chot kho diem ban. Cung de ra Material Issue nhu hai man tren,
