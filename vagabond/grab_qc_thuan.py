@@ -137,6 +137,21 @@ def chon_mon(mon_ds, so_ngay, he_so_tang=0.0, toi_da=TOI_DA_MON):
 	return chon[:toi_da], loai
 
 
+def ton_bo_mon(thanh_phan, ton):
+	"""Số bộ món làm được từ tồn thành phần: min(tồn / số lượng mỗi bộ).
+	thanh_phan: [(mã, số lượng mỗi bộ, có theo tồn kho)]; ton: {mã: tồn}, thiếu mã là chưa đọc.
+	Thành phần không theo tồn kho thì không giới hạn. Không có thành phần nào theo tồn: None."""
+	so_bo = None
+	for ma, sl, la_kho in thanh_phan:
+		if not la_kho:
+			continue
+		if ma not in ton or ton[ma] is None or not sl or float(sl) <= 0:
+			return None
+		n = math.floor(float(ton[ma]) / float(sl) + 1e-9)
+		so_bo = n if so_bo is None else min(so_bo, n)
+	return so_bo
+
+
 def tu_khoa(chon):
 	"""Từ khoá tìm kiếm không chứa tên thương hiệu, lấy từ tên món và từ chung."""
 	ra = []

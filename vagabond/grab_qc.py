@@ -26,6 +26,8 @@ DT = "Vagabond Grab QC Nhap"
 LAP = ("Giám đốc", "AP Giám đốc", "Marketing", "System Manager")
 TRAN_THAT = 0
 SO_NGAY_CHO_PHEP = (3, 5, 7)
+GIU_JSON_CS = ("tran_that", "nguong_kiem", "nguong_so_du")
+GIU_JSON_PA = ("lai_moi_don", "hoa_von_don")
 
 
 def _bay_gio():
@@ -91,14 +93,30 @@ def _mon(merchant, tu, den, chi=None):
 				m["gia_von"] = None
 			else:
 				m["gia_von"] += sle.get(x[1], 0) + (n["gv"] - truc_tiep) * ty
+	# Bộ món (Product Bundle): món cha không theo tồn, tồn là số bộ làm được từ thành phần.
+	bo = {}
+	if gom:
+		for b in frappe.db.sql("""select pb.new_item_code, pbi.item_code, pbi.qty, ifnull(it.is_stock_item, 0)
+				from `tabProduct Bundle` pb join `tabProduct Bundle Item` pbi on pbi.parent=pb.name
+				left join `tabItem` it on it.name=pbi.item_code where pb.new_item_code in %s""", (tuple(gom),)):
+			bo.setdefault(b[0], []).append((b[1], float(b[2] or 0), int(b[3] or 0)))
 	ra = []
 	for m in gom.values():
 		ton = None
-		if m["co_hang_kho"] and m["kho"]:
-			ton = frappe.db.get_value("Bin", {"item_code": m["item"], "warehouse": m["kho"]}, "actual_qty")
-			ton = None if ton is None else float(ton)
+		if m["item"] in bo:
+			tp = bo[m["item"]]
+			m["co_hang_kho"] = 1 if any(x[2] for x in tp) else 0
+			if m["kho"]:
+				ton = T.ton_bo_mon(tp, {x[0]: _ton(x[0], m["kho"]) for x in tp if x[2]})
+		elif m["co_hang_kho"] and m["kho"]:
+			ton = _ton(m["item"], m["kho"])
 		ra.append(dict(m, ton_kho=ton, so_ngay_ban=(den - tu).days + 1, ngay=len(m["ngay"])))
 	return ra
+
+
+def _ton(item, kho):
+	"""Tồn thật ở kho bán. Chưa có Bin nghĩa là chưa từng có hàng ở kho đó: 0."""
+	return float(frappe.db.get_value("Bin", {"item_code": item, "warehouse": kho}, "actual_qty") or 0)
 
 
 def _lai_moi_don(merchant, tu, den, chi=None):
@@ -147,6 +165,8 @@ def _lap_nhap(merchant, tu_ngay, so_ngay, ngan_sach_ngay, nguong_kiem=None, nguo
 	pa = T.phuong_an(mon, tu, so_ngay, ns, lai_don, None, 0.0, GL._ngay_le())
 	cs = {"tran_that": TRAN_THAT, "nguong_kiem": _so_hoac_none(nguong_kiem), "nguong_so_du": _so_hoac_none(nguong_so_du),
 		"cho_tu_chay": False, "dung_khan": False}
+	# Ô Currency, Int của Frappe lưu None thành 0: giữ bản gốc (có "chưa biết") trong JSON.
+	pa["chinh_sach"] = {k: cs[k] for k in GIU_JSON_CS}
 	khoa_lk = "vgb_grab_qc_nhap:" + merchant
 	if not frappe.db.sql("select get_lock(%s, 10)", khoa_lk)[0][0]:
 		frappe.throw("Đang có người lập phương án cho cửa hàng này, thử lại sau ít giây.")
@@ -174,6 +194,14 @@ def _mot(ten):
 		"ngan_sach_ngay", "tong_ngan_sach", "tran_that", "nguong_kiem", "nguong_so_du", "lai_moi_don", "hoa_von_don",
 		"so_chan", "noi_dung", "chan", "tao_boi", "tao_luc"], as_dict=True)
 	r["noi_dung"] = json.loads(r.noi_dung or "{}")
+	# Số "chưa biết" đọc từ JSON, không từ cột (cột đã thành 0).
+	cs = r["noi_dung"].get("chinh_sach") or {}
+	for k in GIU_JSON_CS:
+		if k in cs:
+			r[k] = cs[k]
+	for k in GIU_JSON_PA:
+		if k in r["noi_dung"]:
+			r[k] = r["noi_dung"][k]
 	r["chan"] = [x for x in (r.chan or "").split("\n") if x]
 	for k in ("tu_ngay", "den_ngay", "tao_luc"):
 		r[k] = str(r.get(k) or "")

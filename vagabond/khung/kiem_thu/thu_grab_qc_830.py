@@ -292,3 +292,50 @@ def _an_toan():
 	vai = sorted(p["role"] for p in dt["permissions"] if p.get("read"))
 	dung("Sales không đọc", "Sales User" not in vai)
 	dung("không ai sửa, tạo trên Desk", not [p for p in dt["permissions"] if p.get("write") or p.get("create") or p.get("delete")])
+
+
+@ca("v830 Codex #794: bộ món lấy tồn từ thành phần; thành phần hết thì không đề xuất")
+def _bo_mon():
+	la("đủ hai thành phần", T.ton_bo_mon([("A", 2, 1), ("B", 1, 1)], {"A": 9, "B": 3}), 3)
+	la("thành phần hết", T.ton_bo_mon([("A", 2, 1), ("B", 1, 1)], {"A": 9, "B": 0}), 0)
+	la("thành phần không theo tồn không giới hạn", T.ton_bo_mon([("A", 2, 1), ("HOP", 1, 0)], {"A": 4}), 2)
+	la("chưa đọc tồn thành phần", T.ton_bo_mon([("A", 2, 1)], {}), None)
+	la("không thành phần nào theo tồn", T.ton_bo_mon([("HOP", 1, 0)], {}), None)
+	from unittest import mock
+	from vagabond import grab_qc as G
+	from vagabond import grab_lai as GL
+	dong = [frappe._dict(loai="ban", sales_invoice="SI-1", trang_thai_khop="Đã nối", thuc_nhan=200000, ngay="2027-01-02")]
+	hd = {"SI-1": {"docstatus": 1, "update_stock": 1, "co_hang_kho": 1, "qua_phieu_giao": 0, "vgb_chua_tru_kho": 0,
+		"vgb_tru_bu": "", "gv_hoa_don": 60000, "gv_tru_bu": 0, "gv_tra_hang": 0, "thue": 0}}
+
+	def sql(q, *a, **k):
+		if "Sales Invoice Item" in q:
+			return [("SI-1", "SII-1", "BO-1", "Bộ hai croissant", 1, 200000, "KHO-1", 0, "")]
+		if "Stock Ledger Entry" in q:
+			return []
+		if "Product Bundle" in q:
+			return [("BO-1", "CRO", 2, 1), ("HOP", "HOP", 1, 0)]
+		raise AssertionError(q)
+	ton = {"CRO": 1}
+	with mock.patch.object(GL, "_nguon", lambda tu, den, gh: {"N1": {"merchant": "MC", "ok": True}}), \
+			mock.patch.object(GL, "_dong", lambda n: dong), mock.patch.object(GL, "_hoa_don", lambda ds: hd), \
+			mock.patch.object(frappe.db, "sql", sql, create=True), \
+			mock.patch.object(frappe.db, "get_value", lambda dt, f, c: ton.get(f["item_code"]), create=True):
+		m = G._mon("MC", D(2026, 12, 6), D(2027, 1, 2))
+	la("bộ món theo tồn, tồn 1 croissant làm được 0 bộ", [(x["item"], x["co_hang_kho"], x["ton_kho"]) for x in m], [("BO-1", 1, 0)])
+	chon, loai = T.chon_mon(m, 3)
+	la("không đề xuất bộ khi thành phần hết", ([r["item"] for r in chon], [r["item"] for r in loai]), ([], ["BO-1"]))
+
+
+@ca("v830 Codex #794: ngưỡng chưa đặt, lãi chưa tính giữ Chưa biết qua lưu và đọc (cột số của Frappe lưu None thành 0)")
+def _chua_biet_qua_luu():
+	from unittest import mock
+	from vagabond import grab_qc as G
+	pa = T.phuong_an([], "2027-01-05", 3, 70000, None)
+	pa["chinh_sach"] = {"tran_that": 0, "nguong_kiem": None, "nguong_so_du": None}
+	cot = frappe._dict(name="GQC-1", nguong_kiem=0, nguong_so_du=0, tran_that=0, lai_moi_don=0, hoa_von_don=0,
+		noi_dung=json.dumps(pa), chan="", tu_ngay="2027-01-05", den_ngay="2027-01-07", tao_luc="")
+	with mock.patch.object(frappe.db, "get_value", lambda *a, **k: frappe._dict(cot), create=True):
+		r = G._mot("GQC-1")
+	la("đọc lại vẫn chưa biết", (r["nguong_kiem"], r["nguong_so_du"], r["lai_moi_don"], r["hoa_von_don"], r["tran_that"]),
+		(None, None, None, None, 0))

@@ -18,14 +18,14 @@ from vagabond import grab_lai as GL
 from vagabond import grab_qc as G
 from vagabond import grab_qc_thuan as T
 from vagabond.khung.kiem_that.nen import ca, dung, la
-from vagabond.khung.kiem_that.thu_grab_lai_829 import _dong, _nguon
-from vagabond.khung.kiem_that.thu_hach_toan_kho_542 import _hoa_don, _nen, _sach
+from vagabond.khung.kiem_that.thu_grab_lai_829 import _dong, _giu, _nguon
+from vagabond.khung.kiem_that.thu_hach_toan_kho_542 import _hoa_don, _nen
 from vagabond.khung.kiem_that.thu_ma_cap_so import _mon_thu
 from vagabond.khung.kiem_that.thu_tru_kho_bu_550 import _nhap
 
 
 @ca("830 lập nháp: giá vốn món từ sổ kho thật, tồn từ Bin thật; bản 2 thay bản 1; còn chặn tạo vì không có API và trần 0 đ")
-@_sach
+@_giu
 def _lap_nhap():
 	ct, kho, *_ = _nen("KT830-")
 	a = _mon_thu("KT830-A-" + frappe.generate_hash(length=8))
@@ -62,9 +62,11 @@ def _lap_nhap():
 	dung("còn chặn: không có API", T.KHONG_API in b2["chan"])
 	dung("còn chặn: trần 0 đ", "Trần chi thật đang là 0 đ." in b2["chan"])
 	la("trần thật lưu trên bản", float(b2["tran_that"]), 0.0)
-	la("ngưỡng chưa đặt lưu trống, không thành 0", frappe.db.get_value(G.DT, b1["name"], "nguong_so_du") or None, None)
+	la("ngưỡng chưa đặt đọc lại vẫn Chưa đặt, không thành 0", (b1["nguong_so_du"], b1["nguong_kiem"]), (None, None))
+	la("ngưỡng đã đặt giữ đúng", b2["nguong_kiem"], 500000)
 	ds = G._ds_nhap(mc)
 	la("danh sách mới nhất trước", [x["phien_ban"] for x in ds["ban"]], [2, 1])
+	la("đọc lại qua danh sách vẫn Chưa đặt", ds["ban"][1]["nguong_so_du"], None)
 	doc = frappe.get_doc(G.DT, b2["name"])
 	doc.ngan_sach_ngay = 999
 	try:
