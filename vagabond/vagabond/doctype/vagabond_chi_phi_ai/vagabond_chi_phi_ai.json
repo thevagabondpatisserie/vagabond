@@ -11,6 +11,7 @@
   "viec",
   "mo_hinh",
   "usd",
+  "co_gia",
   "col_1",
   "token_vao",
   "token_ra",
@@ -56,7 +57,15 @@
    "read_only": 1,
    "in_list_view": 1,
    "precision": "6",
-   "description": "Để trống khi mô hình chưa có trong bảng giá."
+   "description": "Frappe lưu ô số trống thành 0, nên lượt mô hình chưa có giá nhận biết bằng ô Có giá."
+  },
+  {
+   "fieldname": "co_gia",
+   "fieldtype": "Check",
+   "label": "Có giá",
+   "read_only": 1,
+   "default": "0",
+   "description": "Bỏ trống khi mô hình chưa có trong bảng giá: USD khi đó là 0, không phải miễn phí."
   },
   {
    "fieldname": "col_1",
@@ -97,7 +106,7 @@
  "in_create": 1,
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-15 20:00:00.000000",
+ "modified": "2026-12-15 21:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Chi Phi AI",

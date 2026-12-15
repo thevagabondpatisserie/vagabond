@@ -278,7 +278,14 @@ def _ghi_dong():
 	with um.patch.object(frappe, "get_doc", lambda d: Doc(d)), \
 			um.patch.object(frappe.utils, "get_datetime", lambda v: __import__("datetime").datetime(2026, 12, 15, 9, 30)):
 		C.ghi_dong("tra_loi_khach", "claude-haiku-5-5", {"input_tokens": 2000000, "output_tokens": 0}, luc="2026-12-15 09:30:00", nguoi="")
-	la("tiền", ghi["usd"], 0.2)
+	la("tiền", (ghi["usd"], ghi["co_gia"]), (0.2, 1))
+	ghi.clear()
+	with um.patch.object(frappe, "get_doc", lambda d: Doc(d)), \
+			um.patch.object(frappe.utils, "get_datetime", lambda v: __import__("datetime").datetime(2026, 12, 15, 9, 30)):
+		C.ghi_dong("bo_de", "muse-ember-1.1", {"input_tokens": 10}, luc="2026-12-15 09:30:00")
+	la("chưa có giá: lưu 0 kèm cờ Có giá bỏ trống (Frappe đổi ô Float trống thành 0)", (ghi["usd"], ghi["co_gia"]), (0, 0))
+	with um.patch.object(frappe, "get_all", lambda dt, **k: [{"viec": "bo_de", "usd": 0.0, "co_gia": 0}, {"viec": "soan_bai", "usd": 0.5, "co_gia": 1}]):
+		la("đọc lại: chưa giá thành None", C.dong_ngay("2026-12-15"), [{"viec": "bo_de", "usd": None}, {"viec": "soan_bai", "usd": 0.5}])
 	la("ngày theo lúc gọi", str(ghi["ngay"]), "2026-12-15")
 	la("không người", ghi["nguoi"], None)
 	j = json.load(open(GOC / "vagabond/vagabond/doctype/vagabond_chi_phi_ai/vagabond_chi_phi_ai.json", encoding="utf-8"))

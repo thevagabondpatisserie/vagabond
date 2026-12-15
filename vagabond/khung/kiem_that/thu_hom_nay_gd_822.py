@@ -54,9 +54,13 @@ def _so():
 	la("dòng soạn bài", (r.viec, r.mo_hinh, r.token_vao, r.token_ra, round(r.usd, 6), str(r.ngay)),
 		("soan_bai", "claude-sonnet-5-5", 1000000, 100000, 3.0, NGAY))
 	la("trả lời khách", round(frappe.db.get_value(C.DT, b, "usd"), 6), 0.2)
-	la("chưa có giá thì tiền để trống", frappe.db.get_value(C.DT, c, "usd"), None)
+	# Frappe lưu ô Float trống thành 0 (bench 15/12 bắt): lượt chưa có giá phân biệt bằng ô Có giá.
+	la("chưa có giá: USD 0 và Có giá bỏ trống", (frappe.db.get_value(C.DT, c, "usd"), frappe.db.get_value(C.DT, c, "co_gia")), (0, 0))
+	la("có giá thì đánh dấu", frappe.db.get_value(C.DT, a, "co_gia"), 1)
 	la("tổng ngày (dòng trống tiền không cộng)", round(C.da_chi(NGAY), 6), 3.2)
-	la("đọc dòng của ngày", sorted(x.viec for x in C.dong_ngay(NGAY)), ["bo_de", "soan_bai", "tra_loi_khach"])
+	la("đọc dòng của ngày, lượt chưa giá trả None cho tóm tắt", sorted((x["viec"], x["usd"] is None) for x in C.dong_ngay(NGAY)),
+		[("bo_de", True), ("soan_bai", False), ("tra_loi_khach", False)])
+	la("tóm tắt đếm lượt chưa giá", C.T.tom_tat(C.dong_ngay(NGAY), None)["chua_gia"], 1)
 
 
 @ca("v822 không ghi tay dòng chi phí AI, kể cả quản trị")

@@ -39,10 +39,12 @@ def tran_dang_ap():
 def dong_ngay(ngay=None):
 	"""Các lần gọi trong ngày [{viec, usd}]. Bảng chưa có (chưa migrate) thì rỗng."""
 	try:
-		return frappe.get_all(DT, filters={"ngay": ngay or _hom_nay()}, fields=["viec", "usd"],
+		dong = frappe.get_all(DT, filters={"ngay": ngay or _hom_nay()}, fields=["viec", "usd", "co_gia"],
 			limit_page_length=0)
 	except Exception:
 		return []
+	# Frappe lưu ô Float trống thành 0: lượt chưa có giá nhận biết bằng co_gia, không bằng usd None.
+	return [{"viec": r.get("viec"), "usd": r.get("usd") if r.get("co_gia") else None} for r in dong]
 
 
 def da_chi(ngay=None):
@@ -84,9 +86,10 @@ def ghi_dong(viec, mo_hinh, usage, luc=None, nguoi=None):
 	"""Việc nền: ghi một dòng. Không gọi trực tiếp từ màn."""
 	t = T.doc_usage(usage)
 	luc = frappe.utils.get_datetime(luc) if luc else frappe.utils.now_datetime()
+	usd = T.tinh_usd(mo_hinh, usage)
 	d = frappe.get_doc({"doctype": DT, "luc": luc, "ngay": luc.date(), "viec": T.ma_viec(viec),
 		"mo_hinh": mo_hinh, "token_vao": t["vao"], "token_ra": t["ra"], "token_doc_cache": t["doc_cache"],
-		"token_ghi_cache": t["ghi_cache"], "usd": T.tinh_usd(mo_hinh, usage),
+		"token_ghi_cache": t["ghi_cache"], "usd": usd or 0, "co_gia": 0 if usd is None else 1,
 		"nguoi": nguoi if nguoi and frappe.db.exists("User", nguoi) else None})
 	d.flags.vgb_chi_phi_ai = True
 	d.flags.ignore_permissions = True
