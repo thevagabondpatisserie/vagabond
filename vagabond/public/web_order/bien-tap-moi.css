@@ -203,6 +203,11 @@ body.bt-che-do-moi header a{color:#fff}
 @media(max-width:700px){.bt-anh-luoi{grid-template-columns:repeat(2,minmax(0,1fr))}.bt-banh-ct{padding:16px}}
 /* v647: xem trước banner ở hai khung máy tính và điện thoại. */
 .bt-xem-banner{display:grid;gap:12px}
+/* v821: xem trước banner chữ Mời vào Club. */
+.bt-xem-moi-club{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:12px 14px;border:1px solid #4FDBF2;border-radius:16px;background:#071c20;color:#fff;font-size:14px;line-height:1.4}
+.bt-xem-moi-club b{flex-basis:100%;color:#4FDBF2;font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:500}
+.bt-xem-moi-club span{flex:1;min-width:0}
+.bt-xem-moi-club em{font-style:normal;font-weight:700;font-size:13px;color:#04262c;background:#4FDBF2;border-radius:999px;padding:12px 16px}
 .bt-xem-banner-o{margin:0}
 .bt-xem-banner-o figcaption{font-size:12px;color:#667085;margin:0 0 4px}
 .bt-xem-banner-o img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid #e4e7ec}

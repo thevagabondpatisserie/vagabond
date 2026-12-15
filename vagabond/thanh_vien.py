@@ -121,6 +121,41 @@ def chuan_sinh_nhat(ngay, thang, nam=None, hom_nay=None):
 	return ra, ""
 
 
+def sinh_nhat_tu_don(ngay, thang, cu, hom_nay=None):
+	"""v821: ngày sinh khách chọn ở giỏ hàng (không có năm). THUẦN.
+
+	Trả ngày cần ghi, hoặc None khi không ghi: hồ sơ đã có ngày sinh (không ghi
+	đè, vì số người đặt chưa xác minh như trang thành viên), hai ô trống, thiếu
+	một ô hay ngày không có thật (31/02).
+	"""
+	if cu:
+		return None
+	d, loi = chuan_sinh_nhat(ngay, thang, None, hom_nay)
+	return d if d and not loi else None
+
+
+def ghi_sinh_nhat_tu_don(dien_thoai, ten, ngay, thang, don_web=None):
+	"""v821: ghi ngày sinh từ đơn web vào hồ sơ khách theo số người đặt.
+
+	Chỉ ghi khi hồ sơ chưa có ngày sinh; đọc lại SAU khi khoá dòng khách để hai
+	đơn cùng số không ghi chồng nhau. Bên gọi (don_hang.tao_don) bắt lỗi, lỗi ở
+	đây không làm hỏng đơn.
+	"""
+	if not sinh_nhat_tu_don(ngay, thang, None, _hom_nay()):
+		return {"ok": 0, "ly_do": "ngay_sinh_khong_dung"}
+	from vagabond.nhap_khach import khach_cho_don
+
+	ma = khach_cho_don(dien_thoai, ten)
+	if not ma:
+		return {"ok": 0, "ly_do": "khong_gan_duoc_khach"}
+	cu = frappe.db.get_value("Customer", ma, "vgb_sinh_nhat", for_update=True)
+	d = sinh_nhat_tu_don(ngay, thang, cu, _hom_nay())
+	if not d:
+		return {"ok": 0, "ly_do": "da_co_ngay_sinh", "khach": ma}
+	frappe.db.set_value("Customer", ma, "vgb_sinh_nhat", d, update_modified=False)
+	return {"ok": 1, "khach": ma, "don_web": don_web or ""}
+
+
 def hien_sinh_nhat(v):
 	"""{ngay, thang, nam} cho ô trên màn. THUẦN. Năm ẩn (NAM_AN) thì để trống."""
 	if not v:

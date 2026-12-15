@@ -14,6 +14,11 @@
   })();
   const maQuay = ten => String(thamSo.get(ten) || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 20).toUpperCase();
   const quayQua = maQuay('qua'), quayBang = maQuay('bang');
+  /* v821 (anh Việt chọn A 15/12/2026): khách vào từ lời mời Club (#ho-so) thì
+     đăng nhập xong mở thẳng tab Hồ sơ, câu mời trên trang đăng nhập nói việc thêm ngày sinh. */
+  const tuLoiMoi = (function () { try { return typeof location !== 'undefined' && String(location.hash || '') === '#ho-so'; } catch (e) { return false; } })();
+  /* Cờ dùng chung với trang Đặt bánh (noi-dung.js HO_SO_DU): hồ sơ đã đủ mục nhận quà thì ẩn lời mời Club. */
+  function ghiCoHoSo(du) { try { if (window.localStorage) { if (du) window.localStorage.setItem('vgb_ho_so_du', '1'); else window.localStorage.removeItem('vgb_ho_so_du'); } } catch (e) { /* trình duyệt chặn bộ nhớ */ } }
   let soDaGui = '', duLieu = null, sanSang = null;
   const lyDo = {get chua_mo(){return chuWeb("thanh_vien_7df724744", "Chúng tôi đang hoàn thiện đăng nhập thành viên. Nhắn Zalo cho chúng tôi để tra điểm.");},get so_dien_thoai_khong_dung(){return chuWeb("thanh_vien_09fcbe5fb", "Kiểm tra lại số điện thoại.");},get gui_qua_nhieu(){return chuWeb("thanh_vien_c3f74f579", "Đã gửi nhiều mã. Chờ 30 phút rồi thử lại.");},get khong_gui_duoc(){return chuWeb("tv767_tv_khong_gui", "Chưa gửi được mã. Chờ một chút hoặc gọi cho chúng tôi.");},get ma_het_han(){return chuWeb("thanh_vien_27c413c51", "Mã đã hết hạn. Gửi mã mới để tiếp tục.");},get ma_khong_dung(){return chuWeb("tv767_tv_sai_ma", "Mã chưa đúng. Kiểm tra tin nhắn vừa nhận.");},get sai_qua_nhieu(){return chuWeb("thanh_vien_aa07e7c30", "Đã nhập sai quá nhiều lần. Gửi mã mới để tiếp tục.");},get can_doi_chieu(){return chuWeb("thanh_vien_dd4609ef6", "Hồ sơ cần được chúng tôi đối chiếu. Nhắn Zalo cho chúng tôi để được hỗ trợ.");},
     get chua_dang_nhap(){return C('tv6_ly_chua_dn', 'Phiên đăng nhập đã hết. Nhập lại số điện thoại để tiếp tục.');},
@@ -497,6 +502,7 @@
     veT1(tim('the-le'), tl, hang, td);
     veU3(tim('dung-diem'), dungDuoc ? tl : null, d.diem, true);
     const muc = d.muc || { du: 0, tong: 5, thieu_qua: [] };
+    if (d.muc) ghiCoHoSo(!(d.muc.thieu_qua || []).length);
     /* Anh Việt 14/11/2026: ô Voucher hiện "00" trông như lỗi chữ. Số đếm ghi đúng số, không đệm số 0. */
     /* v731: số đơn là tổng máy chủ đếm, không phải số dòng đang hiện (lịch sử chia trang). */
     tim('so-don').textContent = String(d.so_don != null ? d.so_don : (d.don || []).length);
@@ -654,6 +660,7 @@
     if (viBao) d = await api('toi');
     veHoSo(d);
     if (viBao) { moTab('vi'); bao(viBao); }
+    else if (tuLoiMoi && ((d.muc || {}).thieu_qua || []).length) moTab('ho-so');
     return true;
   }
   async function luuHoSo(them) {
@@ -806,6 +813,10 @@
       if (!sanSang.otp) { nutMa().forEach(n => n.disabled = true); bao(lyDo.chua_mo); }
       /* v658: trang đăng nhập Club đã có câu mời riêng (khối CLUB), dòng trạng thái để trống tới khi có việc cần báo. */
       else bao(quayQua ? C('tv767_qua_bat_dau', 'Nhập số điện thoại để nhận quà.') : '');
+      if (tuLoiMoi && !quayQua) {
+        const cau = document.querySelector('.cl-cau');
+        if (cau) cau.textContent = C('tv821_cau_moi', 'Đăng nhập để thêm ngày sinh và nhận quà sinh nhật theo hạng thành viên.');
+      }
     }
   } catch (e) { bao(e.message, true); moDangNhap(); }
 })();

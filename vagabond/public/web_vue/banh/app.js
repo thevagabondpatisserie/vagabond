@@ -323,7 +323,7 @@ export function khoiDong(goc = '#app') {
   }
   function dongYBo() { if (kho.dongYBo() === 'sua') nav('#/gio-hang', true); }
 
-  const CHO = {lich: '#c-days', ten: '#f-name', sdt: '#f-phone', diem_nhan: '#pickList', dia_chi: '#f-addr', cach_nhan: '#m-pick', dong_y: '#c-dongy', uu_dai: '#sum', ghi_chu: '#f-note'};
+  const CHO = {lich: '#c-days', ten: '#f-name', sdt: '#f-phone', diem_nhan: '#pickList', dia_chi: '#f-addr', cach_nhan: '#m-pick', dong_y: '#c-dongy', sinh_nhat: '#gioSn', uu_dai: '#sum', ghi_chu: '#f-note'};
   async function guiDon() {
     const kq = await kho.submitOrder();
     if (kq.buoc === 'xong' && kq.duong_dan) { location.assign(location.pathname.startsWith('/web_moi/') ? '/web_moi' + kq.duong_dan : kq.duong_dan); return; }

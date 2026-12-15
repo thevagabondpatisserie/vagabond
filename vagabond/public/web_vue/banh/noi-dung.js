@@ -25,7 +25,7 @@ export const KhoiNoiDung = {
     const ds = (ND.khoi || []).filter(k => k.hien && !LOAI_RIENG.includes(k.loai) && !LOAI_AN_O_BANH.includes(k.loai) && (k.vi_tri || 'cuoi_trang') === this.viTri);
     const hn = ngayVN();
     return ds.map(k => {
-      if (k.loai === 'banner') return BannerAnh(k, hn);
+      if (k.loai === 'banner') return k.kieu === 'moi_club' ? BannerMoiClub(k, hn) : BannerAnh(k, hn);
       if (k.loai === 'hoi_dap') {
         return h('details', {class: 'web-khoi web-hoi-dap' + lopChon(k), 'data-khoi': k.id, onClick: bamKhoi(k)},
           [h('summary', null, k.tieu_de), h('p', {class: 'web-doan'}, k.noi_dung)]);
@@ -54,6 +54,39 @@ export function BannerAnh(k, homNay) {
   const chung = {class: 'web-banner' + lopChon(k), 'data-khoi': k.id, 'data-banner': k.vi_tri};
   if (anToan(k.lien_ket) && !ND.xemThu) return h('a', Object.assign(chung, {href: k.lien_ket}), [anh]);
   return h('div', Object.assign(chung, {onClick: bamKhoi(k)}), [anh]);
+}
+
+/* ---------- banner chữ Mời vào Club (v821, anh Việt chọn A 15/12/2026) ----------
+   Mời khách thêm ngày sinh, tích nhận tin Zalo ở trang Thành viên để nhận quà sinh
+   nhật. Marketing soạn ở thẻ Banner (kiểu Mời vào Club). Ẩn với khách đã bấm ✕ trong
+   30 ngày và khách mà trang Thành viên đã ghi nhận hồ sơ đủ (cờ vgb_ho_so_du,
+   thanh-vien.js ghi). Xem thử trong trình biên tập thì luôn vẽ. */
+export const MOI_CLUB_AN = 'vgb_moi_club_an';
+export const HO_SO_DU = 'vgb_ho_so_du';
+export const MOI_CLUB_AN_NGAY = 30;
+const MC = reactive({an: 0});
+function khoLay(k) { try { return globalThis.localStorage ? globalThis.localStorage.getItem(k) : null; } catch (e) { return null; } }
+function khoDat(k, v) { try { if (globalThis.localStorage) globalThis.localStorage.setItem(k, v); } catch (e) { /* trình duyệt chặn bộ nhớ: chỉ ẩn trong lần xem này */ } }
+/* THUẦN: khách đã ẩn lời mời chưa (bấm ✕ trong N ngày, hoặc hồ sơ đã đủ). */
+export function moiClubDaAn(luc, du, bay) {
+  if (String(du || '') === '1') return true;
+  const n = Number(luc);
+  return Number.isFinite(n) && n > 0 && (bay - n) >= 0 && (bay - n) < MOI_CLUB_AN_NGAY * 86400000;
+}
+export function BannerMoiClub(k, homNay) {
+  if (!ND.xemThu && (!khachThay(k, homNay) || !String(k.noi_dung || '').trim())) return null;
+  if (!ND.xemThu && (MC.an || moiClubDaAn(khoLay(MOI_CLUB_AN), khoLay(HO_SO_DU), Date.now()))) return null;
+  const lk = anToan(k.lien_ket) ? k.lien_ket : '/thanh-vien#ho-so';
+  const ic = h('span', {class: 'mc-ic', 'aria-hidden': 'true'}, [h('svg', {viewBox: '0 0 24 24'}, [
+    h('path', {d: 'M4 11h16v9H4zM3 7.5h18V11H3zM12 7.5V20'}), h('path', {d: 'M12 7.5c-1.5-3.5-5-3.5-5-1.2 0 1.6 2.7 1.2 5 1.2zM12 7.5c1.5-3.5 5-3.5 5-1.2 0 1.6-2.7 1.2-5 1.2z'})])]);
+  const chu = h('span', {class: 'mc-chu'}, [k.nhan ? h('span', {class: 'mc-nhan'}, k.nhan) : null, k.noi_dung]);
+  const nut = ND.xemThu
+    ? h('span', {class: 'mc-nut'}, k.nut || t('moi_club_nut', 'Nhận quà'))
+    : h('a', {class: 'mc-nut', href: lk}, k.nut || t('moi_club_nut', 'Nhận quà'));
+  const an = h('button', {type: 'button', class: 'mc-an', 'aria-label': t('moi_club_an', 'Ẩn lời mời 30 ngày'),
+    onClick: e => { e.stopPropagation(); if (ND.xemThu) return; khoDat(MOI_CLUB_AN, String(Date.now())); MC.an = 1; }},
+    [h('svg', {viewBox: '0 0 24 24', 'aria-hidden': 'true'}, [h('path', {d: 'M6 6l12 12M18 6L6 18'})])]);
+  return h('aside', {class: 'web-moi-club' + lopChon(k), 'data-khoi': k.id, 'data-banner': k.vi_tri, 'aria-label': k.tieu_de || t('moi_club_ten', 'Mời vào The Vagabond Club'), onClick: bamKhoi(k)}, [ic, chu, nut, an]);
 }
 
 /* ---------- tiêu đề mục có thể thay (data-vgb-tieu-de cũ) ---------- */

@@ -50,6 +50,17 @@
     {ma: 'club', ten: 'Trang thành viên', mo: 'Ảnh lớn trên trang đăng nhập The Vagabond Club. Banner thứ nhất là ảnh dọc bên trái, banner thứ hai là ảnh nhỏ bên phải.'},
   ];
   const tenCho = ma => (CHO_BANNER.find(c => c.ma === ma) || {}).ten || '';
+  /* v821 (anh Việt chọn A 15/12/2026): banner chữ "Mời vào Club" không cần ảnh, mời
+     khách thêm ngày sinh và tích nhận tin Zalo. Mã trùng noi_dung_web.KIEU_BANNER. */
+  const KIEU_BANNER = [
+    {ma: '', ten: 'Ảnh', mo: 'Ảnh Marketing tự thiết kế, bấm mở một trang.'},
+    {ma: 'moi_club', ten: 'Mời vào Club', mo: 'Một dòng chữ có nút, mời khách thêm ngày sinh và tích nhận tin Zalo để nhận quà sinh nhật. Khách bấm X thì ẩn 30 ngày; khách đã đủ hồ sơ không thấy.'},
+  ];
+  const laMoiClub = k => k && k.loai === 'banner' && k.kieu === 'moi_club';
+  /* Codex #784: biên nhận Đặt xong là trang riêng chỉ vẽ banner ảnh, nên lời mời Club chỉ đặt ở Đầu trang, Giỏ hàng
+     (khách vừa gửi đơn đã thấy ô ngày sinh và ô nhận tin Zalo trong giỏ). Trùng noi_dung_web.VI_TRI_MOI_CLUB. */
+  const CHO_MOI_CLUB = ['dau_trang', 'gio_hang'];
+  const choCua = k => (laMoiClub(k) ? CHO_BANNER.filter(c => CHO_MOI_CLUB.includes(c.ma)) : CHO_BANNER);
   const HINH_THUC = ['Toàn thời gian', 'Bán thời gian', 'Thời vụ'];
 
   let B = null;            // dữ liệu máy chủ (bang_moi): bản khách đang thấy
@@ -96,18 +107,24 @@
     return ['dang', k.loai === 'uu_dai' ? 'Đang diễn ra' : 'Đang tuyển'];
   }
   function khachThay(k) {
+    if (laMoiClub(k)) return !!k.hien && !!String(k.noi_dung || '').trim() && trangThai(k, homNay())[0] === 'dang';
     if (k.loai === 'banner') return !!k.hien && !!k.anh && trangThai(k, homNay())[0] === 'dang';
     if (k.loai === 'dac_biet_tuan') return !!k.hien && trangThai(k, homNay())[0] === 'dang';
     return window.vgbKhachThayMuc ? window.vgbKhachThayMuc(k, homNay()) : !!k.hien;
   }
   function chuCongTac(k) {
     if (!k.hien) return 'Khách không thấy';
-    if (k.loai === 'banner' && !k.anh) return 'Chưa có ảnh, khách không thấy';
+    if (laMoiClub(k) && !String(k.noi_dung || '').trim()) return 'Chưa có câu mời, khách không thấy';
+    if (k.loai === 'banner' && !laMoiClub(k) && !k.anh) return 'Chưa có ảnh, khách không thấy';
     if ((k.loai === 'banner' || k.loai === 'dac_biet_tuan') && trangThai(k, homNay())[0] === 'sap') return 'Chưa tới ngày, khách chưa thấy';
     if (!khachThay(k)) return 'Đã hết hạn, khách không thấy';
     return trangThai(k, homNay())[0] === 'sap' ? 'Khách thấy nhãn Sắp diễn ra' : 'Khách đang thấy';
   }
   function moTa(k) {
+    if (laMoiClub(k)) {
+      return ['Mời vào Club', tenCho(k.vi_tri) || 'Chưa chọn chỗ đặt', 'bấm mở ' + (k.lien_ket || '/thanh-vien#ho-so'),
+        k.bat_dau || k.ket_thuc ? [ngayVN(k.bat_dau), ngayVN(k.ket_thuc)].filter(Boolean).join(' - ') : 'không giới hạn ngày'].join(' · ');
+    }
     if (k.loai === 'banner') {
       return [tenCho(k.vi_tri) || 'Chưa chọn chỗ đặt', k.lien_ket ? 'bấm mở ' + k.lien_ket : 'không có link',
         k.bat_dau || k.ket_thuc ? [ngayVN(k.bat_dau), ngayVN(k.ket_thuc)].filter(Boolean).join(' - ') : 'không giới hạn ngày',
@@ -582,17 +599,33 @@
     const dat = truong => v => { m[truong] = v; xem(); };
 
     if (loai === 'banner') {
-      const cho = chip('Chỗ đặt banner', CHO_BANNER.map(c => c.ten), () => tenCho(m.vi_tri),
-        v => { const c = CHO_BANNER.find(x => x.ten === v); m.vi_tri = c ? c.ma : ''; const p = cho.querySelector('[data-mo-cho]'); if (p) p.textContent = c ? c.mo : ''; xem(); }, false);
-      const moCho = tao('span', 'bt-goi-y', (CHO_BANNER.find(c => c.ma === m.vi_tri) || {}).mo || 'Chọn một chỗ.'); moCho.dataset.moCho = '1';
+      const dsCho = choCua(m);
+      const cho = chip('Chỗ đặt banner', dsCho.map(c => c.ten), () => tenCho(m.vi_tri),
+        v => { const c = dsCho.find(x => x.ten === v); m.vi_tri = c ? c.ma : ''; const p = cho.querySelector('[data-mo-cho]'); if (p) p.textContent = c ? c.mo : ''; xem(); }, false);
+      const moCho = tao('span', 'bt-goi-y', (dsCho.find(c => c.ma === m.vi_tri) || {}).mo || 'Chọn một chỗ.'); moCho.dataset.moCho = '1';
       cho.append(moCho);
+      /* v821: đổi kiểu thì vẽ lại form (ô ảnh hay ô câu mời). */
+      const kieu = chip('Kiểu banner', KIEU_BANNER.map(c => c.ten), () => (KIEU_BANNER.find(c => c.ma === (m.kieu || '')) || {}).ten,
+        v => { const c = KIEU_BANNER.find(x => x.ten === v); if (!c) return; m.kieu = c.ma; if (c.ma === 'moi_club') { if (!CHO_MOI_CLUB.includes(m.vi_tri)) m.vi_tri = 'dau_trang'; if (!m.lien_ket || m.lien_ket === '/thanh-vien') m.lien_ket = '/thanh-vien#ho-so'; } ve(); }, false);
+      kieu.append(tao('span', 'bt-goi-y', (KIEU_BANNER.find(c => c.ma === (m.kieu || '')) || {}).mo || ''));
       const ngay = tao('div', 'bt-hai-cot');
       ngay.append(o('Hiện từ ngày (không bắt buộc)', m.bat_dau, dat('bat_dau'), {kieu: 'date', ten: 'bat_dau', chu: 'Để trống là hiện ngay khi lưu.'}),
         o('Đến hết ngày (không bắt buộc)', m.ket_thuc, dat('ket_thuc'), {kieu: 'date', ten: 'ket_thuc', chu: 'Qua ngày này web tự gỡ banner. Để trống là hiện tới khi tắt.'}));
-      f.append(
-        muc(1, 'Tên và chỗ đặt'),
+      if (laMoiClub(m)) f.append(
+        muc(1, 'Tên, kiểu và chỗ đặt'),
+        o('Tên banner', m.tieu_de, dat('tieu_de'), {ten: 'tieu_de', goi: 'Mời thêm ngày sinh nhận quà', chu: 'Chỉ để nhận ra trong danh sách này, khách không thấy.'}),
+        kieu, cho,
+        muc(2, 'Chữ khách thấy'),
+        o('Dòng nhỏ phía trên (không bắt buộc)', m.nhan, dat('nhan'), {ten: 'nhan', goi: 'The Vagabond Club', chu: 'Chữ in hoa màu xanh, ngắn.'}),
+        o('Câu mời', m.noi_dung, dat('noi_dung'), {ten: 'noi_dung', goi: 'Thêm ngày sinh, nhận quà sinh nhật theo hạng qua Zalo', chu: 'Một câu ngắn, bắt buộc trước khi bật hiện. Quà sinh nhật theo hạng thành viên: viết đúng để khách không hụt.'}),
+        o('Chữ trên nút (không bắt buộc)', m.nut, dat('nut'), {ten: 'nut', goi: 'Nhận quà', chu: 'Để trống thì nút ghi "Nhận quà". Nên dưới 12 ký tự để vừa màn điện thoại.'}),
+        muc(3, 'Khi khách bấm và ngày hiện'),
+        o('Mở trang khi bấm', m.lien_ket, dat('lien_ket'), {ten: 'lien_ket', goi: '/thanh-vien#ho-so', chu: '/thanh-vien#ho-so mở trang thành viên, khách xác minh số qua Zalo rồi vào thẳng phần Hồ sơ để thêm ngày sinh.'}),
+        ngay);
+      else f.append(
+        muc(1, 'Tên, kiểu và chỗ đặt'),
         o('Tên banner', m.tieu_de, dat('tieu_de'), {ten: 'tieu_de', goi: 'Cập nhật sinh nhật nhận quà', chu: 'Chỉ để nhận ra trong danh sách này, khách không thấy.'}),
-        cho,
+        kieu, cho,
         muc(2, 'Ảnh'),
         oAnh(m, xem, 'anh', 'Ảnh máy tính', 'Ảnh ngang 1600 x 500 (tỉ lệ 16:5), PNG, JPG hoặc WebP dưới 10 MB. Ảnh hiện trọn, không bị cắt. Bắt buộc trước khi bật hiện.'),
         oAnh(m, xem, 'anh_dt', 'Ảnh điện thoại (không bắt buộc)', 'Ảnh 1080 x 720 (tỉ lệ 3:2) cho màn hình điện thoại, chữ to hơn để đọc được. Để trống thì điện thoại dùng ảnh máy tính.'),
@@ -903,14 +936,25 @@
 
   /* v647: kiểm banner trước khi gửi, trùng luật noi_dung_web._kiem_banner. */
   function loiBanner(m) {
-    if (!CHO_BANNER.some(c => c.ma === m.vi_tri)) return 'Chọn chỗ đặt banner: Đầu trang, Giỏ hàng hoặc Đặt xong.';
-    if (m.hien && !m.anh) return 'Tải ảnh máy tính trước khi bật hiện trên web.';
+    if (laMoiClub(m)) {
+      if (!choCua(m).some(c => c.ma === m.vi_tri)) return 'Chọn chỗ đặt lời mời Club: Đầu trang hoặc Giỏ hàng.';
+      if (m.hien && !String(m.noi_dung || '').trim()) return 'Viết câu mời trước khi bật hiện trên web.';
+    } else if (!CHO_BANNER.some(c => c.ma === m.vi_tri)) return 'Chọn chỗ đặt banner: Đầu trang, Giỏ hàng hoặc Đặt xong.';
+    else if (m.hien && !m.anh) return 'Tải ảnh máy tính trước khi bật hiện trên web.';
     if (m.bat_dau && m.ket_thuc && m.bat_dau > m.ket_thuc) return 'Ngày kết thúc không được trước ngày bắt đầu.';
     return '';
   }
   /* Xem trước: hai khung máy tính và điện thoại, đúng ảnh khách sẽ thấy. */
   function xemBanner(m) {
     const g = tao('div', 'bt-xem-banner');
+    if (laMoiClub(m)) {
+      /* v821: xem trước lời mời Club đúng chữ khách sẽ thấy (kiểu dáng thật xem ở nút Xem thử trang). */
+      const d = tao('div', 'bt-xem-moi-club');
+      if (m.nhan) d.append(tao('b', '', m.nhan));
+      d.append(tao('span', '', m.noi_dung || 'Chưa có câu mời.'), tao('em', '', m.nut || 'Nhận quà'));
+      g.append(d, tao('p', 'bt-tom-tat', 'Hiện ở: ' + (tenCho(m.vi_tri) || 'chưa chọn chỗ') + '. Bấm mở ' + (m.lien_ket || '/thanh-vien#ho-so') + '. Khách bấm X thì ẩn 30 ngày.'));
+      return g;
+    }
     [['Máy tính', m.anh], ['Điện thoại', m.anh_dt || m.anh]].forEach(([ten, url]) => {
       const o2 = tao('figure', 'bt-xem-banner-o'); o2.append(tao('figcaption', '', ten + (ten === 'Điện thoại' && !m.anh_dt && m.anh ? ' (dùng ảnh máy tính)' : '')));
       if (url) { const i = tao('img', ''); i.src = url; i.alt = m.mo_ta_anh || ''; o2.append(i); }
