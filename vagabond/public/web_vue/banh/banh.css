@@ -885,6 +885,24 @@ html body .bar.gb-bar .go{flex:none;border-radius:999px;min-height:48px;padding:
 a.web-banner:focus-visible{outline:3px solid #4FDBF2;outline-offset:3px}
 #noi-dung-marketing .web-banner{margin:12px auto;width:calc(100% - 32px)}
 .noi-dung-gio .web-banner,.noi-dung-dat-xong .web-banner{margin:16px 0}
+/* v821 (anh Việt chọn A 15/12/2026): banner chữ Mời vào Club. Chạm 44 điểm, chữ từ 13. */
+.web-moi-club{display:flex;align-items:center;gap:12px;max-width:1200px;margin:12px auto;width:calc(100% - 32px);padding:10px 6px 10px 12px;border:1px solid var(--cyan,#4FDBF2);border-radius:18px;background:linear-gradient(90deg,rgba(79,219,242,.14),rgba(79,219,242,.03));color:var(--paper,#fff)}
+.noi-dung-gio .web-moi-club,.noi-dung-dat-xong .web-moi-club{width:100%;margin:16px 0}
+.web-moi-club .mc-ic{flex:0 0 40px;height:40px;border-radius:50%;background:var(--cyan,#4FDBF2);display:grid;place-items:center}
+.web-moi-club .mc-ic svg{width:22px;height:22px;fill:none;stroke:#04262c;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.web-moi-club .mc-chu{flex:1;min-width:0;font-size:14px;line-height:1.35}
+.web-moi-club .mc-nhan{display:block;color:var(--cyan,#4FDBF2);font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+.web-moi-club .mc-nut{flex:0 0 auto;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--cyan,#4FDBF2);color:#04262c;font-weight:700;font-size:13.5px;text-decoration:none;white-space:nowrap}
+.web-moi-club .mc-nut:focus-visible,.web-moi-club .mc-an:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.web-moi-club .mc-an{flex:0 0 44px;width:44px;height:44px;display:grid;place-items:center;background:none;border:0;color:var(--fog,#9fb3b7);cursor:pointer;border-radius:50%}
+.web-moi-club .mc-an svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none}
+@media(max-width:380px){.web-moi-club .mc-nut{padding:0 12px}.web-moi-club .mc-ic{display:none}}
+/* v821: ngày sinh người đặt ở giỏ hàng. */
+.gio-sn{padding:14px 0;border-bottom:1px solid var(--line-2)}
+.gio-sn-nhan{display:block;font-size:14.5px;margin-bottom:8px}
+.gio-sn-o{display:flex;gap:10px}
+.gio-sn-o select{flex:1;min-width:0;min-height:48px;border-radius:12px;background:var(--bg-2);color:var(--paper);border:1px solid var(--line);padding:0 12px;font:15px var(--sans)}
+.gio-sn small{display:block;color:var(--fog-2);font-size:13px;line-height:1.5;margin-top:8px}
 /* ---------- v722 thanh "Đang xem" và bảng chọn mục (anh Việt duyệt Figma E2, 05/12/2026) ----------
    Thay Vành nghiêng v658. Thanh dính đầu màn khi cuộn; bấm mở bảng phủ cả màn,
    tên mục chữ Vagabond Sans căn phải, số đứng trước, mục đang xem màu xanh. */

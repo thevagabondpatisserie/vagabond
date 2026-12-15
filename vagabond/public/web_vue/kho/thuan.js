@@ -780,3 +780,17 @@ export function lichThang(ngay, moc, nhan) {
     return {nam, thang: th + 1, tuan};
   });
 }
+
+/* v821: ngày sinh người đặt ở giỏ hàng (không có năm). THUẦN, trùng luật
+   thanh_vien.chuan_sinh_nhat (năm nhuận 1904 để nhận 29/02). Trả '' khi hợp lệ
+   hoặc trống cả hai, 'thieu' khi chỉ chọn một ô, 'sai' khi ngày không có thật. */
+export function loiSinhNhat(ngay, thang) {
+  const so = x => (/^\d{1,2}$/.test(String(x == null ? '' : x).trim()) ? parseInt(String(x).trim(), 10) : null);
+  const coD = String(ngay == null ? '' : ngay).trim() !== '', coM = String(thang == null ? '' : thang).trim() !== '';
+  if (!coD && !coM) return '';
+  if (!coD || !coM) return 'thieu';
+  const d = so(ngay), m = so(thang);
+  if (d === null || m === null || m < 1 || m > 12 || d < 1) return 'sai';
+  const cuoi = new Date(Date.UTC(1904, m, 0)).getUTCDate();
+  return d > cuoi ? 'sai' : '';
+}

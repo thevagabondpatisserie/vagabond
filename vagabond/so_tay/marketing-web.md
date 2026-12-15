@@ -65,6 +65,34 @@ Từ khoá: banner, ảnh quảng cáo, banner sinh nhật, đầu trang, giỏ 
 - Không có ảnh điện thoại thì điện thoại dùng ảnh máy tính, chữ nhỏ khó đọc.
 - Qua ngày kết thúc web tự gỡ. Nội dung quà sinh nhật: việc này do giám đốc quyết.
 
+## Lời mời thêm ngày sinh nhận quà (banner Mời vào Club)
+Từ khoá: mời vào Club, quà sinh nhật, thêm ngày sinh, hoàn thiện hồ sơ, banner chữ, đầu trang, nhận tin Zalo
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Biên tập website (/bien-tap-web), thẻ Banner | nút + Thêm banner, chip Mời vào Club |
+
+Một dòng chữ có nút, không cần ảnh, mời khách thêm ngày sinh và tích nhận tin Zalo để nhận quà sinh nhật. Web chưa có lời mời nào: Marketing tạo thì khách mới thấy.
+
+**Các bước**
+1. Mở Biên tập website, thẻ Banner, bấm nút + Thêm banner.
+2. Ở hàng Kiểu banner bấm chip Mời vào Club.
+3. Chọn chỗ đặt: Đầu trang, Giỏ hàng hoặc Đặt xong.
+4. Gõ Câu mời (bắt buộc), Dòng nhỏ phía trên và Chữ trên nút nếu muốn.
+5. Ô Mở trang khi bấm để sẵn /thanh-vien#ho-so: khách đăng nhập xong mở thẳng phần Hồ sơ.
+6. Bật Hiện trên web, bấm nút Lưu banner.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Viết câu mời trước khi bật hiện trên web. | Gõ Câu mời, hoặc tắt Hiện trên web để lưu nháp |
+| Chọn chỗ đặt lời mời Club: Đầu trang, Giỏ hàng hoặc Đặt xong. | Bấm một chỗ, lời mời không đặt ở trang thành viên |
+
+**Lưu ý**
+- Khách bấm X thì lời mời ẩn 30 ngày trên máy đó. Khách đã đủ ngày sinh và đồng ý Zalo không thấy nữa.
+- Quà sinh nhật hiện theo hạng thành viên. Viết câu mời đúng như vậy để khách hạng thấp không hụt.
+- Chữ mặc định của nút, ô ngày sinh trong giỏ hàng sửa ở thẻ Trang và chữ, nhóm Giỏ hàng.
+
 ## Ảnh trang đăng nhập The Vagabond Club
 Từ khoá: the vagabond club, trang thành viên, ảnh khách ăn bánh, ảnh đăng nhập, banner trang thành viên, thay ảnh club
 

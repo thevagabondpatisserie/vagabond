@@ -430,6 +430,29 @@ Sau khi đăng nhập, khách thấy:
 
 **Bạn cần làm:** khách hỏi điểm khi nào hết hạn thì chỉ khối Dùng điểm thế nào. Khách AMBASSADOR không có khối điểm vì hạng này giảm thẳng trên hoá đơn, ưu đãi nằm trên thẻ hạng. Đổi lịch gửi quà thì sửa kịch bản Zalo, trang tự đổi.
 
+## Khách ghi ngày sinh ngay trong giỏ hàng web
+Từ khoá: ngày sinh, sinh nhật, giỏ hàng, quà sinh nhật, hồ sơ khách, vgb sinh nhật
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, Chăm sóc khách | Trang đặt bánh web, giỏ hàng | (khách tự chọn) |
+
+Dưới ô tích nhận tin Zalo, giỏ hàng có hai ô chọn Ngày và Tháng sinh, không bắt buộc. Khách chọn đủ hai ô thì khi gửi đơn, ngày sinh ghi vào hồ sơ khách theo số điện thoại đặt.
+
+**Các bước**
+1. Khách chọn Ngày và Tháng sinh trong giỏ hàng (không cần năm).
+2. Khách gửi đơn: ngày sinh lưu vào hồ sơ khách, dùng cho tin quà sinh nhật Zalo.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Quý khách chọn đủ ngày và tháng sinh, hoặc để trống cả hai. | Chọn ô còn thiếu, hoặc bỏ trống cả hai |
+| Ngày sinh chưa đúng, quý khách chọn lại. | Chọn lại (ví dụ 31 tháng 4 không có) |
+
+**Lưu ý**
+- Hồ sơ đã có ngày sinh thì giỏ hàng KHÔNG ghi đè. Khách muốn sửa thì nhắn Zalo OA, Sales sửa trong hồ sơ khách.
+- Ngày sinh ghi ngay lúc gửi đơn, kể cả đơn chưa thanh toán xong.
+
 ## Trang thành viên: lịch sử đơn bánh đủ đơn online và mua tại cửa hàng
 Từ khoá: lịch sử đơn, đơn bánh, thành viên, không thấy đơn, thiếu đơn, mua tại cửa hàng, xem thêm, mua lại
 

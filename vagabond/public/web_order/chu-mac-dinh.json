@@ -10388,5 +10388,71 @@
     "nhom": "bien_nhan",
     "mac_dinh": "Quý khách trả tại quầy cửa hàng bằng tiền mặt hoặc quẹt thẻ. Nhân viên thu xong, đơn hiện Đã thanh toán.",
     "nhieu_dong": true
+  },
+  "gio_sn_nhan": {
+    "ten": "Giỏ hàng: nhãn ô ngày sinh người đặt",
+    "nhom": "gio_hang",
+    "mac_dinh": "Ngày sinh của quý khách (không bắt buộc)",
+    "nhieu_dong": false
+  },
+  "gio_sn_ngay": {
+    "ten": "Giỏ hàng: ô chọn ngày sinh",
+    "nhom": "gio_hang",
+    "mac_dinh": "Ngày",
+    "nhieu_dong": false
+  },
+  "gio_sn_thang": {
+    "ten": "Giỏ hàng: ô chọn tháng sinh",
+    "nhom": "gio_hang",
+    "mac_dinh": "Tháng",
+    "nhieu_dong": false
+  },
+  "gio_sn_thang_so": {
+    "ten": "Giỏ hàng: tên từng tháng trong ô chọn ({so} là số tháng)",
+    "nhom": "gio_hang",
+    "mac_dinh": "Tháng {so}",
+    "nhieu_dong": false
+  },
+  "gio_sn_goi_y": {
+    "ten": "Giỏ hàng: câu giải thích dưới ô ngày sinh",
+    "nhom": "gio_hang",
+    "mac_dinh": "Tích ô nhận tin Zalo phía trên và thêm ngày sinh: quà sinh nhật The Vagabond Club theo hạng thành viên gửi qua Zalo. Không cần năm sinh.",
+    "nhieu_dong": true
+  },
+  "gio_sn_thieu": {
+    "ten": "Giỏ hàng: nhắc khi chỉ chọn ngày hoặc tháng sinh",
+    "nhom": "gio_hang",
+    "mac_dinh": "Quý khách chọn đủ ngày và tháng sinh, hoặc để trống cả hai.",
+    "nhieu_dong": true
+  },
+  "gio_sn_sai": {
+    "ten": "Giỏ hàng: nhắc khi ngày sinh không có thật",
+    "nhom": "gio_hang",
+    "mac_dinh": "Ngày sinh chưa đúng, quý khách chọn lại.",
+    "nhieu_dong": false
+  },
+  "moi_club_nut": {
+    "ten": "Lời mời Club: chữ nút khi banner để trống",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Nhận quà",
+    "nhieu_dong": false
+  },
+  "moi_club_an": {
+    "ten": "Lời mời Club: tên nút X cho trình đọc màn hình",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Ẩn lời mời 30 ngày",
+    "nhieu_dong": false
+  },
+  "moi_club_ten": {
+    "ten": "Lời mời Club: tên vùng cho trình đọc màn hình",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Mời vào The Vagabond Club",
+    "nhieu_dong": false
+  },
+  "tv821_cau_moi": {
+    "ten": "Trang thành viên: câu trên ô đăng nhập khi khách vào từ lời mời Club",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Đăng nhập để thêm ngày sinh và nhận quà sinh nhật theo hạng thành viên.",
+    "nhieu_dong": true
   }
 }
