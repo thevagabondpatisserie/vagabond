@@ -49,7 +49,11 @@ MAC_DINH = {
 		"muon_trong_bt": 0, "som_trong_bt": 0, "muon_qua_bt": 0, "som_qua_bt": 0},
 	"dung_gio_sua": 1,
 	"noi_tiep": 1,
-	"tu_duyet_phat_sinh": 0,
+	# v823 (anh Việt 15/12/2026): Ca phát sinh tự chấm, KHÔNG chờ duyệt nữa (đa phần là quản lý vào giờ
+	# bất thường). Bỏ công tắc "Tự duyệt ca phát sinh"; giá trị cũ còn lưu trong Cài đặt bị bỏ qua.
+	# v823 (anh Việt chốt 15/12/2026): Ca phát sinh có chuẩn số giờ tính từ giờ vào. Đủ chuẩn là 1 công,
+	# thiếu thì theo tỉ lệ, làm quá không cộng; không tính đi muộn, về sớm.
+	"gio_chuan_phat_sinh": 8,
 	# Yêu cầu: cho gửi, tối đa mỗi tháng (None là không giới hạn, 0 là không cho gửi), gửi
 	# trước giờ ca ít nhất (giờ), số cấp duyệt. Đổi ca, Nhờ làm thay 2 cấp như iPOS.
 	"yeu_cau": {
@@ -89,10 +93,10 @@ MAC_DINH = {
 }
 GIOI_HAN = {"giu_anh_thang": (1, 36), "vao_som_phut": (0, 240), "ra_muon_phut": (0, 480),
 	"sua_sau_tuan_ngay": (0, 31), "sua_sau_khoa_ngay": (0, 31), "dang_ky_truoc_ngay": (0, 14), "nhac_sau_phut": (5, 120),
-	"ngay_khoa_ky": (0, 28)}
+	"ngay_khoa_ky": (0, 28), "gio_chuan_phat_sinh": (1, 12)}
 RE_THANG = re.compile(r"^(20\d\d)-(0[1-9]|1[0-2])$")
 CONG_TAC = ("cham_diem_khac", "ngoai_vi_tri_cho_duyet", "chup_anh", "chi_thiet_bi", "dung_gio_sua", "noi_tiep",
-	"tu_duyet_phat_sinh", "dang_ky_ca", "nhac_quen_cham", "chan_het_phep", "chan_vuot_thang")
+	"dang_ky_ca", "nhac_quen_cham", "chan_het_phep", "chan_vuot_thang")
 # v706: các nút nhân sự gán được cho từng tài khoản (Quyền nhân sự).
 CHUC_NS = (("duyet", "Cấp quản lý duyệt đơn"), ("xep_lich", "Xếp lịch"), ("bang_cong", "Bảng chấm công"), ("nhan_vien", "Nhân viên"))
 RE_GIO = re.compile(r"^([01]?\d|2[0-3]):([0-5]\d)$")
@@ -688,6 +692,8 @@ def tinh_ca(r, cd, bay_gio, nghi_duyet=None, xin=None):
 		return _kq("phat_sinh", 0, 0, _gio(vao, ra, 0), 0)
 	if not bd:
 		return _kq("chua_cham", 0, 0, 0, 0)
+	if r.get("phat_sinh"):
+		return _tinh_phat_sinh(r, cd, bay_gio, bd, kt, vao, ra)
 	muon = max(0, int((vao - bd).total_seconds() // 60)) if vao else 0
 	som = max(0, int((kt - ra).total_seconds() // 60)) if ra else 0
 	cho_muon = int(r.get("cho_muon") or 0) + int(xin.get("di_muon") or 0)
@@ -735,9 +741,37 @@ def tinh_ca(r, cd, bay_gio, nghi_duyet=None, xin=None):
 		k["chu"] = "Về sớm %d phút" % s
 	else:
 		k = _kq("dung_gio", 0, 0, gio, cong)
-	if r.get("phat_sinh"):
-		k["chu"] = "Ca phát sinh"
-		k["mau"] = "g"
+	return k
+
+
+def ket_chuan_phat_sinh(vao, cd):
+	"""THUẦN v823: mốc hết chuẩn của Ca phát sinh: giờ vào cộng gio_chuan_phat_sinh giờ."""
+	return vao + datetime.timedelta(hours=int(cd.get("gio_chuan_phat_sinh") or MAC_DINH["gio_chuan_phat_sinh"]))
+
+
+def _tinh_phat_sinh(r, cd, bay_gio, bd, kt, vao, ra):
+	"""THUẦN v823: Ca phát sinh đã ghi nhận. Khung lưu trên dòng (giờ bấm vào tới 23:59) chỉ là hạn chấm
+	ra; công tính theo chuẩn gio_chuan_phat_sinh giờ từ giờ vào (giờ quản lý sửa nếu có): đủ chuẩn là
+	1 công nhân hệ số, thiếu theo tỉ lệ, làm quá không cộng. Không có đi muộn, về sớm."""
+	if not vao and not ra:
+		if bay_gio and bay_gio < kt:
+			return _kq("chua_cham", 0, 0, 0, 0)
+		return _kq("nghi_khong_phep", 0, 0, 0, 0)
+	if vao and not ra:
+		if bay_gio and bay_gio < kt + datetime.timedelta(minutes=cd["ra_muon_phut"]):
+			return _kq("dang_lam", 0, 0, 0, 0)
+		if int(r.get("can_ra", 1) or 0):
+			return _kq("quen_ra", 0, 0, 0, 0)
+		ra = ket_chuan_phat_sinh(vao, cd)
+	if ra and not vao:
+		return _kq("quen_vao", 0, 0, 0, 0)
+	nghi = int(r.get("nghi_giua") or 0)
+	gio = _gio(vao, min(ra, ket_chuan_phat_sinh(vao, cd)), nghi)
+	gio_ca = _gio(vao, ket_chuan_phat_sinh(vao, cd), nghi)
+	he_so = float(r.get("he_so") or 1)
+	cong = round(he_so * min(1.0, gio / gio_ca), 3) if gio_ca else 0
+	k = _kq("dung_gio", 0, 0, gio, cong)
+	k["chu"] = "Ca phát sinh"
 	return k
 
 
@@ -933,6 +967,62 @@ def sua_duoc(ngay_ca, hom_nay, khoa, cd):
 		return bool(ngay_khoa) and cd["sua_sau_khoa_ngay"] > 0 and (hn - ngay_khoa).days < cd["sua_sau_khoa_ngay"]
 	het_tuan = dau_tuan(d) + datetime.timedelta(days=6)
 	return (hn - het_tuan).days <= cd["sua_sau_tuan_ngay"]
+
+
+# v823 (anh Việt chọn 15/12/2026): quản lý sửa thẳng giờ chấm công nhưng MỖI lần sửa thêm một dòng
+# nhật ký (ai, lúc nào, giờ cũ thành giờ mới, lý do), không đè lần trước; giờ máy chấm gốc giữ nguyên.
+LY_DO_SUA = ("Quên chấm", "Máy chấm lỗi", "Mạng lỗi", "Khác")
+NHAT_KY_TOI_DA = 60
+
+
+def gio_phut(v):
+	"""THUẦN: giờ:phút của một mốc (rỗng khi không có)."""
+	return str(luc(v) or "")[11:16]
+
+
+def gio_dang_dung(r):
+	"""THUẦN v823: giờ vào, ra đang dùng để tính công của dòng (giờ quản lý sửa nếu có, không thì giờ
+	máy chấm), dạng HH:MM. Dùng cho nhật ký: "giờ cũ" là giờ người sửa nhìn thấy trước khi sửa."""
+	return (gio_phut(r.get("sua_vao")) or gio_phut(r.get("vao_luc")), gio_phut(r.get("sua_ra")) or gio_phut(r.get("ra_luc")))
+
+
+def muc_nhat_ky(luc_sua, nguoi, ten, cu, moi, ly_do, nguon="sua"):
+	"""THUẦN v823: một dòng nhật ký sửa giờ. cu, moi: (vào, ra) dạng HH:MM, rỗng là không có giờ."""
+	return {"luc": str(luc_sua or "")[:16], "nguoi": nguoi or "", "ten": ten or nguoi or "", "vao_cu": cu[0] or "", "ra_cu": cu[1] or "",
+		"vao_moi": moi[0] or "", "ra_moi": moi[1] or "", "ly_do": str(ly_do or "").strip()[:300], "nguon": nguon}
+
+
+def doc_nhat_ky(tho):
+	"""THUẦN v823: đọc ô nhat_ky_sua (JSON). Hỏng hay rỗng là danh sách rỗng."""
+	try:
+		ds = json.loads(tho or "[]")
+	except (TypeError, ValueError):
+		return []
+	return [x for x in ds if isinstance(x, dict)] if isinstance(ds, list) else []
+
+
+def them_nhat_ky(tho, muc):
+	"""THUẦN v823: thêm một dòng vào cuối nhật ký (không sửa dòng cũ). Giữ NHAT_KY_TOI_DA dòng mới nhất."""
+	return json.dumps((doc_nhat_ky(tho) + [muc])[-NHAT_KY_TOI_DA:], ensure_ascii=False)
+
+
+def nhat_ky_cho_man(r):
+	"""THUẦN v823: nhật ký để hiện, mới nhất trước. Dòng sửa TRƯỚC v823 chỉ còn lần sửa cuối (lý do,
+	người sửa, giờ đã sửa) nên hiện một dòng "trước khi có nhật ký", không đoán giờ cũ."""
+	ds = doc_nhat_ky(r.get("nhat_ky_sua"))
+	if not ds and (r.get("ly_do_sua") or r.get("nguoi_sua")):
+		ds = [{"luc": "", "nguoi": r.get("nguoi_sua") or "", "ten": r.get("nguoi_sua") or "", "vao_cu": "", "ra_cu": "",
+			"vao_moi": gio_phut(r.get("sua_vao")), "ra_moi": gio_phut(r.get("sua_ra")), "ly_do": r.get("ly_do_sua") or "", "nguon": "cu"}]
+	return list(reversed(ds))
+
+
+def nhat_ky_goc(r):
+	"""THUẦN v823: nhật ký làm nền trước khi thêm dòng mới. Dòng đã sửa trước v823 mà chưa có nhật ký
+	thì giữ lần sửa cũ thành dòng đầu, để lần sửa mới không làm mất dấu lần trước."""
+	if doc_nhat_ky(r.get("nhat_ky_sua")):
+		return r.get("nhat_ky_sua")
+	cu = nhat_ky_cho_man(r)
+	return json.dumps(cu, ensure_ascii=False) if cu else "[]"
 
 
 # ------------------------------------------------------------- phần chạm Frappe
@@ -1299,7 +1389,8 @@ def cua_toi(tb=None):
 	return {
 		"co_ho_so": 1, "ho_ten": hs.ho_ten, "bay_gio": str(bg)[:16], "nut": {"viec": nut["viec"], "chu": nut["chu"]},
 		"ca": {"ma": ca.name, "ten_ca": ca.ten_ca, "gio": "%s - %s" % (ca.gio_vao, ca.gio_ra), "ten_ngay": ten_ngay(ca.ngay, hn),
-			"vao": str(luc(ca.vao_luc) or "")[11:16], "diem": ca.diem} if ca else None,
+			"vao": str(luc(ca.vao_luc) or "")[11:16], "diem": ca.diem, "phat_sinh": int(ca.phat_sinh or 0)} if ca else None,
+		"gio_chuan_ps": cd["gio_chuan_phat_sinh"],
 		"dk": dk["dk"], "chan": dk["chan"], "cho_duyet": dk["cho_duyet"],
 		"dong_y": dy, "phien_ban_dong_y": PHIEN_BAN_DONG_Y, "chup_anh": cd["chup_anh"] and bool((dy or {}).get("anh")),
 		"anh_dang_ky": anh_dk.get("anh_dang_ky_tt") or "",
@@ -1447,12 +1538,11 @@ def _tao_phat_sinh(hs, bg, diem, cd):
 	doc = frappe.get_doc({"doctype": DT_LICH, "ngay": bg.date(), "nhan_vien": hs.nhan_vien, "ho_ten": hs.ho_ten,
 		"bo_phan": hs.bo_phan, "diem": diem, "ten_ca": "Ca phát sinh", "gio_vao": str(bg)[11:16], "gio_ra": "23:59",
 		"he_so": 1, "can_ra": 1, "loai_nv": hs.loai_nv or "", "phat_sinh": 1,
-		"trang_thai": DA_GUI if cd["tu_duyet_phat_sinh"] else CHO_DUYET, "ban_luu": 0})
+		"trang_thai": DA_GUI, "ban_luu": 0})
+	# v823: Ca phát sinh ghi nhận ngay, không tạo đơn chờ duyệt (anh Việt 15/12/2026). Wifi, vị trí, ảnh,
+	# thiết bị vẫn kiểm trước khi tới đây; lượt ngoài vị trí vẫn chờ quản lý xác nhận như ca thường.
 	doc.flags.vgb_cc = True
 	doc.insert(ignore_permissions=True)
-	if not cd["tu_duyet_phat_sinh"]:
-		from vagabond import yeu_cau_ns as yc
-		yc.tao_phat_sinh(doc, hs)
 	return frappe._dict(doc.as_dict())
 
 
@@ -2162,7 +2252,11 @@ def lam_bang_cong(che_do, ngay_xem=None, thang=None, chi_ma=None, bay_gio=None, 
 		for x in dong:
 			dem[x["k"]] = dem.get(x["k"], 0) + 1
 		dem["da_vao"] = sum(1 for x in dong if x["vao"])
-		return {"che_do": che_do, "ngay": str(d0), "dong": dong, "dem": dem, "sua": 1, "sua_gio": _sua_gio_duoc()}
+		# v823: Ca phát sinh ghi nhận ngay nên mang trạng thái thật (đang làm, xong...); chip "Ca phát sinh"
+		# đếm theo cờ của dòng, không theo trạng thái.
+		dem["phat_sinh"] = sum(1 for x in dong if x["phat_sinh"])
+		return {"che_do": che_do, "ngay": str(d0), "dong": dong, "dem": dem, "sua": 1, "sua_gio": _sua_gio_duoc(),
+			"gio_chuan_ps": cd["gio_chuan_phat_sinh"]}
 	theo = {}
 	for r, t in tinh:
 		g = theo.setdefault(r.nhan_vien, {"nhan_vien": r.nhan_vien, "ho_ten": r.ho_ten, "bo_phan": r.bo_phan, "ds": [], "dong": []})
@@ -2176,7 +2270,7 @@ def lam_bang_cong(che_do, ngay_xem=None, thang=None, chi_ma=None, bay_gio=None, 
 			"dong": g["dong"]})
 	nguoi.sort(key=lambda x: ({"r": 0, "y": 1, "g": 2}[x["mau"]], x["ho_ten"] or ""))
 	return {"che_do": che_do, "tu": str(d0), "den": str(d1), "nguoi": nguoi, "ky": ky or {}, "ke_toan": 1 if la_ke_toan_gd() else 0,
-		"thang": str(d0)[:7], "hom_nay": str(hn), "sua_gio": _sua_gio_duoc()}
+		"thang": str(d0)[:7], "hom_nay": str(hn), "sua_gio": _sua_gio_duoc(), "gio_chuan_ps": cd["gio_chuan_phat_sinh"]}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -2211,8 +2305,78 @@ def sua_gio(ma=None, vao=None, ra=None, ly_do=None, ban_luu=None):
 		frappe.throw("Giờ ra phải sau giờ vào.")
 	gt["ly_do_sua"] = str(ly_do).strip()[:300]
 	gt["nguoi_sua"] = frappe.session.user
+	cu, moi = ghi_nhat_ky_sua(r, gt, "sua")
 	doc = _ghi_dong(ma, gt)
+	_bao_nv_sua_gio(r, cu, moi, gt["ly_do_sua"])
 	return {"ok": 1, "ban_luu": doc.ban_luu}
+
+
+def ghi_nhat_ky_sua(r, gt, nguon):
+	"""v823: thêm vào gt ô nhat_ky_sua một dòng (giờ đang dùng trước khi sửa thành giờ sau khi sửa).
+	r: dòng lịch đọc SAU khoá. Mọi đường sửa giờ (Sửa giờ của quản lý, duyệt Bổ sung công) gọi hàm này
+	để không đường nào sửa mà không để lại dấu. Trả (giờ cũ, giờ mới) dạng (vào, ra)."""
+	from frappe.utils import get_fullname
+	cu = gio_dang_dung(r)
+	sau = dict(r if isinstance(r, dict) else r.as_dict(), **{k: v for k, v in gt.items() if k in ("sua_vao", "sua_ra")})
+	moi = gio_dang_dung(sau)
+	gt["nhat_ky_sua"] = them_nhat_ky(nhat_ky_goc(r), muc_nhat_ky(_bay_gio(), frappe.session.user, get_fullname(frappe.session.user),
+		cu, moi, gt.get("ly_do_sua") or "", nguon))
+	return cu, moi
+
+
+def tin_sua_gio(r, cu, moi, ly_do):
+	"""THUẦN v823: tiêu đề và nội dung thông báo cho nhân viên khi quản lý sửa giờ của họ."""
+	d = ngay(r.get("ngay"))
+	ten_ngay_ca = "%02d/%02d" % (d.day, d.month) if d else ""
+	doi = []
+	for nhan, a, b in (("vào", cu[0], moi[0]), ("ra", cu[1], moi[1])):
+		if a != b:
+			doi.append("giờ %s %s thành %s" % (nhan, a or "trống", b or "trống"))
+	than = "Ca %s ngày %s: %s. Lý do: %s" % (r.get("ten_ca") or "", ten_ngay_ca, ", ".join(doi) or "giữ giờ cũ", ly_do or "")
+	return "Giờ chấm công của bạn vừa được sửa", than[:240]
+
+
+def _bao_nv_sua_gio(r, cu, moi, ly_do):
+	"""v823: báo nhân viên (chuông app) khi người khác sửa giờ của họ. Không bao giờ làm hỏng lượt sửa."""
+	try:
+		from vagabond import ho_so_nhan_su as hs_m
+		from vagabond import thong_bao
+		nguoi = frappe.db.get_value(hs_m.DT, {"nhan_vien": r.get("nhan_vien"), "nguoi_dung": ["is", "set"]}, "nguoi_dung")
+		if not nguoi or nguoi == frappe.session.user:
+			return
+		td, than = tin_sua_gio(r, cu, moi, ly_do)
+		frappe.db.after_commit.add(lambda: thong_bao.gui(nguoi, td, than, "/bep/cham-cong", "suagio:%s" % r.get("name")))
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "cham_cong: báo nhân viên sửa giờ")
+
+
+@frappe.whitelist()
+def chi_tiet_ca(ma=None):
+	"""v823: màn Chi tiết ca của Bảng chấm công: giờ máy chấm, giờ đang dùng, giờ công, số công, nhật ký
+	sửa giờ và có sửa được không (cùng luật với sua_gio). Chỉ người xem được bảng công của dòng đó."""
+	_kiem_quan_ly("bang_cong")
+	if not ma or not frappe.db.exists(DT_LICH, ma):
+		frappe.throw("Không thấy ca.")
+	r = dong_lich({"name": ma}, None)
+	r = r[0] if r else None
+	if not r or not _trong_pham_vi({"bo_phan": r.bo_phan, "diem": r.diem}, quan_ly_cua(chuc="bang_cong")):
+		frappe.throw("Bạn không xem ca của người này.", frappe.PermissionError)
+	cd = _cd()
+	bg = _bay_gio()
+	t = tinh_nhieu([r], cd, bg)[0][1]
+	ky = frappe.db.get_value(DT_KY, {"thang": str(r.ngay)[:7], "khoa": 1}, "khoa_luc")
+	quyen = _trong_pham_vi({"bo_phan": r.bo_phan, "diem": r.diem}, quan_ly_cua(vai_sua_cong(_vai()), chuc="bang_cong"))
+	han = sua_duoc(r.ngay, bg.date(), ky, cd)
+	ly = "" if quyen and han else ("Tài khoản đang chỉ xem bảng công." if not quyen else
+		"Đã quá hạn sửa giờ ca này%s." % (" (kỳ công đã khoá)" if ky else ""))
+	nk = nhat_ky_cho_man(frappe.db.get_value(DT_LICH, ma, ["nhat_ky_sua", "ly_do_sua", "nguoi_sua", "sua_vao", "sua_ra"], as_dict=True) or {})
+	from frappe.utils import get_fullname
+	for x in nk:
+		if x.get("nguon") == "cu" and x.get("nguoi"):
+			x["ten"] = get_fullname(x["nguoi"])
+	vao, ra = gio_dang_dung(r)
+	return dict(_cho_man_dong(r, t, bg.date()), vao_dung=vao, ra_dung=ra, nhat_ky=nk, sua_duoc=0 if ly else 1, ly_khong_sua=ly,
+		ban_luu=int(r.get("ban_luu") or 0), gio_chuan_ps=cd["gio_chuan_phat_sinh"], ly_do_mau=list(LY_DO_SUA), dung_gio_sua=cd["dung_gio_sua"])
 
 
 @frappe.whitelist(methods=["POST"])

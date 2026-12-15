@@ -982,3 +982,56 @@ Trong giao diện mới, emoji cũ trên nút, chip, nhãn, dòng cảnh báo v�
 Chip lọc, ô nhập và ô chọn cao đủ một ngón tay. Thẻ có một nút bên cạnh đoạn giải thích (ví dụ Đền bù khách gặp sự cố ở Khuyến mãi): khi màn hẹp, nút xuống một hàng riêng để đoạn chữ không bị ép thành cột.
 
 Những chỗ giữ nguyên emoji: nội dung tin nhắn, kịch bản, xem trước bài đăng và ô đang soạn, vì đó là chữ sẽ gửi đi đúng như đang thấy. Giao diện cũ không đổi gì.
+
+## Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
+Từ khoá: hôm nay của giám đốc, việc chờ duyệt, bộ phận vướng, tổng quan, chi phí AI, giám đốc
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, AP Giám đốc | Hôm nay của giám đốc (/hom-nay-giam-doc) | Bấm một dòng để mở đúng phiếu, đúng màn |
+
+Một màn gom việc mỗi sáng: việc đang chờ chính giám đốc quyết, mỗi bộ phận đang ổn hay vướng, và AI hôm nay tốn bao nhiêu. Chỉ đọc, không đổi dữ liệu.
+
+**Các bước**
+1. Trên trang chủ bấm ô Hôm nay của giám đốc (ô nằm trên Việc cần làm, chỉ giám đốc thấy).
+2. Ba ô đầu màn: Chờ anh (mở Việc cần làm), Bộ phận vướng (cuộn tới phần Bộ phận), Việc ca xong (mở Công việc).
+3. Phần Anh cần quyết: bấm một dòng là mở đúng phiếu. Hơn 6 việc thì bấm nút Xem cả các việc ở cuối phần.
+4. Phần Bộ phận: mỗi dòng là một con số lấy từ đúng màn của bộ phận đó, bấm để mở màn.
+
+**Màu chip bộ phận**
+| Chip | Nghĩa |
+|---|---|
+| Ổn | Không có việc tồn |
+| Cần xem | Có việc tồn, chưa tới mức vướng |
+| Đang vướng | Việc tồn nhiều (ví dụ 5 chat khách chưa trả lời) |
+| Chưa đọc được | Màn của bộ phận đang lỗi, mở màn đó để xem |
+
+**Lưu ý**
+- Tài khoản không có quyền xem một màn thì dòng đó không hiện, không phải là không có việc.
+- Gợi ý việc nên giao và lời nói trong họp sẽ có ở bản sau.
+
+## Trần chi AI mỗi ngày
+Từ khoá: chi phí AI, trần chi, USD, Anthropic, hết tiền AI, tạm dừng AI, đã dùng AI bao nhiêu
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, AP Giám đốc | Hôm nay của giám đốc, phần Chi phí AI hôm nay | Công tắc Trần chi mỗi ngày, [[Lưu]] |
+
+Mỗi lần máy gọi AI (trợ lý trả lời khách, gợi ý cho Sales, điền đơn từ chat, soạn bài đăng, đọc hồ sơ ứng viên, trợ lý hướng dẫn, bộ đề) đều ghi tốn bao nhiêu USD, cho việc gì.
+
+**Các bước**
+1. Mở Hôm nay của giám đốc, kéo xuống Chi phí AI hôm nay.
+2. Gõ số USD mỗi ngày vào ô Số USD mỗi ngày, bấm [[Lưu]]. Trần bật ngay.
+3. Muốn bỏ trần thì bấm công tắc Trần chi mỗi ngày cho tắt.
+
+**Vì sao AI báo tạm dừng**
+| Máy báo | Cách gỡ |
+|---|---|
+| Hôm nay máy đã dùng ... USD cho AI, chạm trần ... | Giám đốc nâng trần ở Chi phí AI hôm nay, hoặc chờ sang ngày mai |
+| ... lượt chưa có giá | Mô hình mới chưa có trong bảng giá, báo quản trị cập nhật |
+
+**Lưu ý**
+- Trợ lý trả lời khách vẫn chạy khi chạm trần, để khách không phải chờ.
+- Đặt 0 là dừng mọi việc AI trừ Trợ lý trả lời khách.
+- Hai việc gọi cùng lúc có thể làm tổng vượt trần một chút.
+- Số tiền tính theo bảng giá API Anthropic, gần đúng hoá đơn thật; hoá đơn thật xem ở console.anthropic.com.

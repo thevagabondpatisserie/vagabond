@@ -262,6 +262,8 @@
   "col_cd_23",
   "tro_ly_luot_ngay",
   "tro_ly_luot_thang",
+  "ai_tran_bat",
+  "ai_tran_usd_ngay",
   "sec_bai_dang_ai",
   "bai_dang_giong_vgb",
   "bai_dang_giong_so",
@@ -1765,6 +1767,20 @@
    "label": "Hạn mức lượt cả tiệm mỗi tháng"
   },
   {
+   "default": "0",
+   "description": "v822: bật thì mỗi ngày máy chỉ gọi AI tới trần dưới đây; chạm trần thì các việc AI tạm dừng tới ngày mai, riêng Trợ lý trả lời khách vẫn chạy. Giám đốc đặt ở màn Hôm nay của giám đốc.",
+   "fieldname": "ai_tran_bat",
+   "fieldtype": "Check",
+   "label": "Bật trần chi AI mỗi ngày"
+  },
+  {
+   "description": "Số USD tối đa mỗi ngày cho mọi việc gọi AI. Để 0 là chặn hết trừ Trợ lý trả lời khách.",
+   "fieldname": "ai_tran_usd_ngay",
+   "fieldtype": "Float",
+   "label": "Trần chi AI mỗi ngày (USD)",
+   "precision": "2"
+  },
+  {
    "fieldname": "sec_bai_dang_ai",
    "fieldtype": "Section Break",
    "label": "Giọng văn AI bài đăng"
@@ -1836,7 +1852,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-14 22:00:00.000000",
+ "modified": "2026-12-15 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Settings",

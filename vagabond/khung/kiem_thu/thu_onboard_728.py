@@ -19,7 +19,8 @@ GOC = Path(__file__).resolve().parents[3]
 def _du(**k):
 	d = {"ho_ten": "Phan Gia Huy", "sdt": "0900000318", "email": "giahuy@example.com", "bo_phan": "Giao hàng - VGB",
 		"truong_bo_phan": "Người phụ trách Giao hàng", "ngay_bat_dau": "2026-12-01", "luong_chinh_thuc": 7000000,
-		"ten_phu_cap": "", "phu_cap": None, "noi_lam": "Điểm bán Mẫu", "hinh_thuc": "Bán thời gian", "phan_loai": "Chính thức"}
+		"ten_phu_cap": "", "phu_cap": None, "noi_lam": "Điểm bán Mẫu", "hinh_thuc": "Bán thời gian", "phan_loai": "Chính thức",
+		"thoi_han_hd": "12 tháng"}
 	d.update(k)
 	return d
 
@@ -92,9 +93,11 @@ def _email():
 	dung("9. lương giờ", "9. Lương chính thức: 30.000 đ/giờ, tính theo giờ công" in than2)
 	dung("theo giờ không ghi đ/tháng ở dòng lương", "/tháng" not in [d for d in than2.split("\n") if d.startswith("9.")][0])
 	cu = {k: v for k, v in p.items() if k not in ("noi_lam", "hinh_thuc", "phan_loai", "cach_tinh_luong", "luong_gio")}
+	# v824: phiếu cũ chưa có thời hạn hợp đồng thì email không có mục 11, mười mục còn lại giữ nguyên.
+	cu.pop("thoi_han_hd", None)
 	_, than3 = ob.van_ban(dict(cu, hinh_thuc="Thực tập"), {})
 	so = [d.split(".")[0] for d in than3.split("\n") if re.match(r"^\d+\. ", d)]
-	la("phiếu cũ vẫn đủ 11 mục", so, [str(i) for i in range(1, 12)])
+	la("phiếu cũ vẫn đủ 10 mục (chưa có thời hạn hợp đồng)", so, [str(i) for i in range(1, 11)])
 	dung("phiếu cũ Thực tập ghi ở phân loại", "7. Phân loại nhân viên: Thực tập" in than3 and "6. Hình thức làm việc: \n" in than3 + "\n")
 	dung("phiếu cũ tính theo tháng", "7.000.000 đ/tháng" in than3)
 	html = ob.thu_html("T", than2)

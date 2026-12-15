@@ -61,6 +61,10 @@ def loi_mo_hinh(ma_trang_thai, than, mo_hinh=""):
 		ma = 0
 	thap = (loi or "").lower()
 
+	# v822: trần chi AI mỗi ngày đã chạm (mo_hinh_ai.TraLoiVuotTran): câu báo đã viết sẵn.
+	if kieu == "vuot_tran_ngay" and loi:
+		return loi
+
 	if "credit balance" in thap or "insufficient" in thap:
 		return ("Tài khoản Anthropic của tiệm đã hết số dư nên trợ lý không "
 			"gọi được mô hình. Vào console.anthropic.com, mục Billing, nạp "

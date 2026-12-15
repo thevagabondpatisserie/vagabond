@@ -54,7 +54,9 @@ def _du(bp, **k):
 		"truong_bo_phan": "Người phụ trách thử", "ngay_bat_dau": "2026-12-01", "luong_chinh_thuc": 7000000,
 		"ten_phu_cap": "Xe máy cá nhân", "phu_cap": 500000,
 		# v728: nơi làm lấy đúng nơi làm của vị trí tuyển giả do _ung_vien tạo.
-		"noi_lam": "Bếp thử", "hinh_thuc": "Toàn thời gian", "phan_loai": "Chính thức"}
+		"noi_lam": "Bếp thử", "hinh_thuc": "Toàn thời gian", "phan_loai": "Chính thức",
+		# v824: thời hạn hợp đồng bắt buộc khi đề xuất.
+		"thoi_han_hd": "12 tháng"}
 	d.update(k)
 	return json.dumps(d)
 
@@ -241,6 +243,43 @@ def _v728():
 		("Theo giờ", 30000.0, 0.0, "", "Thực tập", "Bếp thử"))
 	dung("email xem trước ghi lương giờ", "30.000 đ/giờ" in r["xem_truoc"]["than"])
 	la("chip nơi làm có nơi của vị trí", "Bếp thử" in r["lua_chon"]["noi_lam"], True)
+
+
+@ca("v824 onboard trên ERPNext thật: thiếu thời hạn hợp đồng không đề xuất được; không thử việc lưu 100% dù gửi 85; thời hạn lưu và vào email; đổi thời hạn phải duyệt lại")
+def _v824():
+	# Codex #790: không ghi Cài đặt nhân sự thật (tabSingles). Ca cấp khối cài đặt giả cho mọi chỗ
+	# onboard đọc cài đặt, rồi chứng minh tabSingles của Cài đặt nhân sự giữ nguyên.
+	that_truoc = frappe.db.sql("select field, value from `tabSingles` where doctype=%s order by field", ob.DT_CD)
+	gia = ob.doc_cai_dat([("email_phong_nhan_su", "nhansu-thu@example.com")])
+	bp = _bo_phan()
+	uv = _ung_vien(bp)
+	with um.patch.object(ob, "_cai_dat_tho", lambda: dict(gia)):
+		_v824_than(bp, uv)
+	la("Cài đặt nhân sự thật giữ nguyên", frappe.db.sql("select field, value from `tabSingles` where doctype=%s order by field", ob.DT_CD), that_truoc)
+
+
+def _v824_than(bp, uv):
+	try:
+		ob.luu(uv, _du(bp, thoi_han_hd=""), 0, 1)
+		dung("thiếu thời hạn hợp đồng phải bị chặn", False)
+	except frappe.ValidationError:
+		pass
+	la("bị chặn thì không tạo phiếu", frappe.db.count(ob.DT, {"ung_vien": uv}), 0)
+	r = ob.luu(uv, _du(bp, ngay_bat_dau="2026-12-16", thang_thu_viec=0, ty_le_thu_viec=85, thoi_han_hd="6 tháng"), 0, 1)
+	g = frappe.db.get_value(ob.DT, r["ma"], ["thang_thu_viec", "ty_le_thu_viec", "thoi_han_hd", "het_thu_viec"], as_dict=True)
+	la("đọc lại từ ERPNext", (g.thang_thu_viec, float(g.ty_le_thu_viec), g.thoi_han_hd, g.het_thu_viec), (0, 100.0, "6 tháng", None))
+	r = ob.duyet(r["ma"], r["ban_luu"])
+	than = r["xem_truoc"]["than"]
+	dung("email: không thử việc 100%", "10. Thử việc: không thử việc, hưởng 100% lương chính thức từ ngày bắt đầu" in than)
+	dung("email: thời hạn có ngày", "11. Thời hạn hợp đồng: 6 tháng, hợp đồng lao động từ 16/12/2026 tới 15/06/2027" in than)
+	dung("email không còn 85%", "85%" not in than)
+	try:
+		ob.luu(uv, _du(bp, ngay_bat_dau="2026-12-16", thang_thu_viec=0, thoi_han_hd="12 tháng"), r["ban_luu"], 0)
+		dung("đổi thời hạn sau duyệt mà chỉ lưu nháp phải bị chặn", False)
+	except frappe.ValidationError:
+		pass
+	r = ob.luu(uv, _du(bp, ngay_bat_dau="2026-12-16", thang_thu_viec=0, thoi_han_hd="12 tháng"), r["ban_luu"], 1)
+	la("đổi thời hạn: về Chờ duyệt", r["trang_thai"], ob.CHO_DUYET)
 
 
 @ca("v699 xoá theo hạn lưu trên ERPNext thật: phiếu chưa được Phòng Nhân sự duyệt xoá lương và thông tin cá nhân")

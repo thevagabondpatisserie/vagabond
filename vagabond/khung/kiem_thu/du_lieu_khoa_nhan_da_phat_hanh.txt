@@ -1260,6 +1260,7 @@ mv_ly_sl
 mv_ly_sot
 mv_ngay_day
 mv_ngay_ngung
+mv_ngung_bao
 mv_nguyen_lieu
 mv_nguyen_lieu_chinh
 mv_sl_toi_da

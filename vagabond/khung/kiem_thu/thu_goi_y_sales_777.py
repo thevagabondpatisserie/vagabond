@@ -288,7 +288,7 @@ def _doc_mot(tin, ai, moc=MOC):
 
 	ghi = {}
 
-	def goi(c, he, hoi, dai):
+	def goi(c, he, hoi, dai, **k):
 		ghi["hoi"] = hoi
 		return json.dumps(ai, ensure_ascii=False)
 
