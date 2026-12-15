@@ -5,7 +5,8 @@
 Ca chốt:
   - bản in sẵn cho máy tìm kiếm có câu đó ngay SAU dòng lịch nhận, chỉ khi có dòng lịch;
   - Marketing đổi được câu ở Biên tập web (khoá mv_ngung_bao), bản in sẵn theo đúng nhãn;
-  - trang Vue (mau.js) và bản in sẵn dùng cùng khoá, cùng câu mặc định, sổ nhãn có khoá.
+  - sổ nhãn có khoá. Hành vi trang Vue (vị trí, nhãn đổi, nhãn trống, mùa không lịch)
+    kiểm bằng trang chạy thật ở ca DOM N822 (Codex #785).
 """
 import copy
 import datetime
@@ -50,15 +51,8 @@ def _():
 	la("mùa không có lịch nhận thì không hiện câu", 'id="muaNgung"' in _html(kl), False)
 
 
-@ca("v822 trang Vue và bản in sẵn dùng cùng khoá mv_ngung_bao, cùng câu mặc định; sổ nhãn có khoá")
+@ca("v822 sổ nhãn có khoá mv_ngung_bao đúng câu, nhóm Trang đặt bánh (hành vi trang Vue: ca DOM N822 trong cong_cu/kiem_web_vue_dom.cjs)")
 def _():
-	mau = (GOC / "vagabond/public/web_vue/banh/mau.js").read_text(encoding="utf-8")
-	dong = [x for x in mau.splitlines() if 'id="muaNgung"' in x]
-	la("mau.js có đúng một dòng câu", len(dong), 1)
-	la("mau.js: cùng khoá, cùng câu, cùng điều kiện với dòng lịch",
-		("t('mv_ngung_bao','%s')" % CAU in dong[0], 'v-if="kho.luatTabMua.value"' in dong[0]), (True, True))
-	vt = [i for i, x in enumerate(mau.splitlines()) if 'id="muaLuat"' in x or 'id="muaNgung"' in x]
-	la("mau.js: câu đứng ngay dưới dòng lịch", len(vt) == 2 and vt[1] == vt[0] + 1, True)
 	so = json.loads((GOC / "vagabond/public/web_order/chu-mac-dinh.json").read_text(encoding="utf-8"))
 	la("sổ nhãn có khoá, đúng câu, nhóm Trang đặt bánh",
 		(so.get("mv_ngung_bao", {}).get("mac_dinh"), so.get("mv_ngung_bao", {}).get("nhom")), (CAU, "dat_banh"))
