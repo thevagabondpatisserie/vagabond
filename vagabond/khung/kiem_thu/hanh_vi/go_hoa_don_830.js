@@ -237,14 +237,17 @@ async function dongY(m) { bam(hop(m).querySelector('[data-hkok]'), 'Go hoa don')
     }
   });
 
-  await ca('60 to da noi: mot dong dem so, nut ngay sau, danh sach day du thu vao Xem nam duoi nut (luat 17)', async () => {
+  await ca('60 to da noi: khoi go dung truoc danh sach tham chieu cua man, mot dong dem so, nut ngay sau, danh sach day du thu vao Xem (luat 17)', async () => {
     const refs = [];
     for (let i = 1; i <= 60; i++) refs.push(['PI-GIA-' + String(i).padStart(3, '0'), 10000]);
     const m = dung({ refs });
     await moPhieu(m);
     const than = m.tai.getElementById('vgbBody');
-    const khoi = than.querySelectorAll('.card');
-    const the = khoi[khoi.length - 1];
+    const the = nut(m).parentNode;
+    /* Codex 4934100205: khoi go dung TRUOC danh sach "Hoa don thanh toan" 60 dong cua man. */
+    const tep = than.children.map(e => e.textContent.slice(0, 20));
+    const iKhoi = than.children.indexOf(the), iRefs = tep.findIndex(x => x.indexOf('Hoá đơn thanh toán') === 0);
+    assert(iRefs > 0 && iKhoi >= 0 && iKhoi < iRefs, 'khoi go truoc danh sach tham chieu: ' + iKhoi + ' / ' + iRefs);
     const con = the.children.map(e => e.tagName + '#' + (e.getAttribute('id') || ''));
     const iNut = con.indexOf('BUTTON#pvGoHd'), iDs = con.indexOf('DETAILS#pvGoDs');
     assert(iNut >= 0 && iDs > iNut, 'nut truoc danh sach: ' + con.join(','));

@@ -9761,6 +9761,16 @@ async function scrPayView(name) {
   }
   var files = await getList('File', { fields: ['file_url', 'file_name'], filters: { attached_to_doctype: 'Payment Entry', attached_to_name: name }, limit_page_length: 20 });
   var acts = PAYFLOW.filter(function (t) { return t.state === d.workflow_state && hasRole(t.role); });
+  /* v830: go hoa don da noi nham (chi Dung 15/12, APP-26-11-167). Chi hien
+     khi phieu co lan can tren app; may chu tra dung cac to go duoc. Khoi dat
+     NGAY DUOI the so tien, TRUOC danh sach "Hoa don thanh toan" (luat 17,
+     Codex 4934100205): phieu noi 60 to thi nut van o man dau. */
+  var goDs = null, khoiGo = '';
+  if (d.docstatus === 1 && d.party_type === 'Supplier' && d.vgb_lan_can_coc && hsCoQuyenCanCoc()) {
+    try { goDs = (await api('vagabond.coc_app.go_duoc', { payment_entry: name })).rows || []; }
+    catch (e) { goDs = null; khoiGo = pvKhoiGoHd(null, errMsg(e)); }
+    if (goDs && goDs.length) khoiGo = pvKhoiGoHd(goDs);
+  }
   var refs = (d.references || []).map(function (r) {
     return '<div class="kv"><span style="flex:1;text-align:left;color:#16181d">' + h(r.reference_name) + '</span><b>' + money(r.allocated_amount) + '</b></div>';
   }).join('');
@@ -9777,7 +9787,7 @@ async function scrPayView(name) {
     '<div class="kv"><span>Tài khoản chi</span><b>' + h(d.paid_from || '-') + '</b></div>' +
     '<div class="kv"><span>Trạng thái</span><b>' + h(payNhan(d.workflow_state)) + '</b></div>' +
     '<div class="kv"><span>Người lập</span><b>' + h(d.nguoi_lap_ten || d.owner) + '</b></div>' +
-    '</div>' +
+    '</div>' + khoiGo +
     (refs ? '<div class="sec">Hoá đơn thanh toán</div><div class="card">' + refs + '</div>' : '') +
     (d.remarks ? '<div class="sec">Diễn giải</div><div class="card"><div style="padding:12px 14px;font-size:14.5px;line-height:1.55;color:#3a404e">' + h(String(d.remarks).replace(/<[^>]*>/g, '')) + '</div></div>' : '') +
     (files.length ? '<div class="sec">Chứng từ đính kèm (' + files.length + ')</div><div class="card"><div class="att">' +
@@ -9813,15 +9823,6 @@ async function scrPayView(name) {
     try { tt = await api('vagabond.coc_app.tra_truoc_xem', { payment_entry: name }); }
     catch (e) { tt = { loi: errMsg(e) || 'Chưa đọc được tình hình khoản trả trước.' }; }
     html += pvKhoiTraTruoc(tt);
-  }
-
-  /* v830: go hoa don da noi nham (chi Dung 15/12, APP-26-11-167). Chi hien
-     khi phieu co lan can tren app; may chu tra dung cac to go duoc. */
-  var goDs = null;
-  if (d.docstatus === 1 && d.party_type === 'Supplier' && d.vgb_lan_can_coc && hsCoQuyenCanCoc()) {
-    try { goDs = (await api('vagabond.coc_app.go_duoc', { payment_entry: name })).rows || []; }
-    catch (e) { goDs = null; html += pvKhoiGoHd(null, errMsg(e)); }
-    if (goDs && goDs.length) html += pvKhoiGoHd(goDs);
   }
 
   var ft = acts.map(function (t) {
