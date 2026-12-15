@@ -1,4 +1,4 @@
-"""v825 Quản lý đơn hàng đặt trước: chi tiết đơn kiểu A, sửa ngay trên màn (anh Việt 15/12/2026).
+"""v828 Quản lý đơn hàng đặt trước: chi tiết đơn kiểu A, sửa ngay trên màn (anh Việt 15/12/2026).
 
 Chỉ đơn chat lên thẳng ERP (có phiếu đặt) sửa được, qua đúng đường Sửa đơn của Chat tư vấn
 (sua_don.mo_sua_don, xem_sua, cap_nhat_don). Đơn Pancake sửa trên Pancake POS; nguồn khác chỉ xem.
@@ -60,7 +60,7 @@ def _ma_man():
 		_js("97-hop-thu.js", "htkTomSua") + _js("63-don-dat-truoc.js", *MAN)
 
 
-@ca("v825 thuần: chỉ dòng có mã sửa (đơn chat ERP) sửa được; Pancake, chat lên Pancake, web, quầy, thiết kế, sỉ khoá kèm chỗ sửa")
+@ca("v828 thuần: chỉ dòng có mã sửa (đơn chat ERP) sửa được; Pancake, chat lên Pancake, web, quầy, thiết kế, sỉ khoá kèm chỗ sửa")
 def _khoa():
 	ma = _ma_man() + """
 var ra = {};
@@ -75,7 +75,7 @@ process.stdout.write(JSON.stringify(ra));
 	dung("nguồn khác có chỗ sửa", all(kq[n] for n in ("web", "quay", "dat_truoc", "si", "la")))
 
 
-@ca("v825 thuần: tách thông tin hoá đơn lẫn trong lời chúc (công ty, MST, email, số dài) chỉ để xem; lời chúc thường giữ nguyên")
+@ca("v828 thuần: tách thông tin hoá đơn lẫn trong lời chúc (công ty, MST, email, số dài) chỉ để xem; lời chúc thường giữ nguyên")
 def _tach():
 	ma = _ma_man() + """
 process.stdout.write(JSON.stringify([
@@ -94,7 +94,7 @@ process.stdout.write(JSON.stringify([
 	la("chỉ hoá đơn", (e["loi_chuc"], e["hd"]), ("", "0100000000 cty Giả"))
 
 
-@ca("v825 thuần: bản gửi máy chủ giữ ô không đổi (cách trả, giảm, phí, địa chỉ), áp ô đã đổi, món về 0 thì bỏ; chuỗi rỗng Sales xoá vẫn là giá trị (không nuốt)")
+@ca("v828 thuần: bản gửi máy chủ giữ ô không đổi (cách trả, giảm, phí, địa chỉ), áp ô đã đổi, món về 0 thì bỏ; chuỗi rỗng Sales xoá vẫn là giá trị (không nuốt)")
 def _ban_sua():
 	ma = _ma_man() + """
 var p = { ten: 'Chị Giả', sdt: '0900000001', thanh_toan: 'chuyen_khoan', giam: 20000, phi_giao: 30000, dia_chi: '1 Đường Giả',
@@ -153,7 +153,7 @@ DAP.mo_sua_don = { p: { ten: 'Chị Giả', sdt: '0900000001', tai_quay: 0, dia_
 """
 
 
-@ca("v825 form: đơn chat ERP mở mo_sua_don đúng mã; đủ khối, chip điểm, ngày, giờ, ô tên, SĐT, lời chúc, món −/+ có ảnh; chạm 44 điểm, hàng flex khai chiều; chữ khách được thoát")
+@ca("v828 form: đơn chat ERP mở mo_sua_don đúng mã; đủ khối, chip điểm, ngày, giờ, ô tên, SĐT, lời chúc, món −/+ có ảnh; chạm 44 điểm, hàng flex khai chiều; chữ khách được thoát")
 def _form():
 	ma = _ma_man() + DOM_GIA + DON + """
 (async function () {
@@ -178,7 +178,7 @@ def _form():
 	dung("hàng chip, chân sheet, tên-SĐT khai chiều ngang", x.count("display:flex;flex-direction:row") >= 4)
 
 
-@ca("v825 lưu: đổi điểm, ngày, giờ, lời chúc, bớt món về 0 rồi Lưu: xem_sua trước, hỏi xác nhận, cap_nhat_don đúng mã, dữ liệu, phiên bản; giữ cách trả")
+@ca("v828 lưu: đổi điểm, ngày, giờ, lời chúc, bớt món về 0 rồi Lưu: xem_sua trước, hỏi xác nhận, cap_nhat_don đúng mã, dữ liệu, phiên bản; giữ cách trả")
 def _luu():
 	ma = _ma_man() + DOM_GIA + DON + """
 (async function () {
@@ -212,7 +212,7 @@ def _luu():
 	la("đóng form", kq["mo"], False)
 
 
-@ca("v825 lưu: máy chủ báo lỗi hay không đổi gì thì KHÔNG gọi cap_nhat_don; huỷ xác nhận cũng không ghi")
+@ca("v828 lưu: máy chủ báo lỗi hay không đổi gì thì KHÔNG gọi cap_nhat_don; huỷ xác nhận cũng không ghi")
 def _luu_chan():
 	ma = _ma_man() + DOM_GIA + DON + """
 async function thu(xem, dongY) {
@@ -236,7 +236,7 @@ async function thu(xem, dongY) {
 	la("huỷ xác nhận", c["goi"], ["mo_sua_don", "xem_sua"])
 
 
-@ca("v825 khoá: đơn Pancake không gọi máy chủ, hiện xem gọn kèm câu sửa trên Pancake POS; máy chủ báo khoá (đã gọi xe) thì xem gọn kèm lý do; Thêm món mở thẻ Tạo đơn đúng đơn")
+@ca("v828 khoá: đơn Pancake không gọi máy chủ, hiện xem gọn kèm câu sửa trên Pancake POS; máy chủ báo khoá (đã gọi xe) thì xem gọn kèm lý do; Thêm món mở thẻ Tạo đơn đúng đơn")
 def _xem_khoa():
 	ma = _ma_man() + DOM_GIA + DON + """
 (async function () {
@@ -263,7 +263,7 @@ def _xem_khoa():
 	la("chưa sửa gì thì không hỏi", kq["xac"], 0)
 
 
-@ca("v825 Codex #791: đã sửa ô (lời chúc, số món) rồi bấm Thêm món hay Mở chat thì hỏi Bỏ thay đổi; Huỷ thì ở lại form, giữ thay đổi để Lưu; đồng ý mới rời")
+@ca("v828 Codex #791: đã sửa ô (lời chúc, số món) rồi bấm Thêm món hay Mở chat thì hỏi Bỏ thay đổi; Huỷ thì ở lại form, giữ thay đổi để Lưu; đồng ý mới rời")
 def _roi_form():
 	ma = _ma_man() + DOM_GIA + DON + """
 var tra = false;
@@ -293,7 +293,7 @@ confirmSheet = async function (t, m, ok) { ghi.xac.push([t, m, ok]); return tra;
 	la("đồng ý bỏ thì mới rời sang thẻ Tạo đơn", (kq["mo"], kq["htk"], kq["man"]), (False, ["HT-1", "DHT-0001"], ["khach", "HT-1", 1]))
 
 
-@ca("v825 máy chủ: dòng đơn chat có phiếu đặt mang mã sửa (tên đơn hộp thư); đơn chat lên Pancake không có")
+@ca("v828 máy chủ: dòng đơn chat có phiếu đặt mang mã sửa (tên đơn hộp thư); đơn chat lên Pancake không có")
 def _may_chu():
 	src = open(os.path.join(os.path.dirname(__file__), "..", "..", "so_don.py"), encoding="utf-8").read()
 	i = src.index("def _doc_chat(")

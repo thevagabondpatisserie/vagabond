@@ -1690,6 +1690,7 @@ Khách chọn tối đa 2 hũ cho mỗi bánh. Giá theo giá bán của mã hà
 - Ghi sai dạng thì máy không cho lưu và nói cách ghi đúng.
 - Bảng sốt để trống thì web không hiện mục sốt. Sốt chỉ bán kèm Panettone.
 - Mã sốt chưa đồng bộ Pancake thì đơn có sốt báo lỗi mã bán hàng.
+- Dưới dòng lịch nhận, tab In season ghi câu báo có thể ngưng nhận đặt khi đủ đơn. Đổi câu ở Biên tập web, nhóm Trang đặt bánh.
 
 ## Bánh mùa vụ trên web: trần mỗi ngày và ngưng nhận một ngày
 Từ khoá: trần mỗi ngày, giới hạn số bánh mỗi ngày, ngày đủ đơn, ngưng nhận ngày này, mở nhận lại, đặt xa ngày, bûche 23/12, lịch tháng
@@ -2917,13 +2918,13 @@ Từ khoá: đơn đặt trước, đơn tương lai, đơn ngày mai, đơn c�
 |---|---|---|
 | Sales, quản lý cửa hàng, Kế toán, giám đốc | Bán hàng, ô Quản lý đơn hàng đặt trước | [[Mở ...]] |
 
-Mọi đơn có ngày nhận (Chat tư vấn khách, trang đặt bánh, Pancake, thiết kế riêng, sỉ web, web tại quầy) nằm đúng ngày nhận, kể cả ngày xa. Đơn chat lên thẳng ERP sửa ngay trên màn; đơn khác xử lý ở màn gốc.
+Mọi đơn có ngày nhận (chat, web, Pancake, thiết kế riêng, sỉ, web tại quầy) nằm đúng ngày nhận, kể cả ngày xa. Đơn chat lên thẳng ERP sửa ngay trên màn; đơn khác xử lý ở màn gốc.
 
 **Các bước**
 1. Bán hàng, bấm ô Quản lý đơn hàng đặt trước (dưới Chat tư vấn khách).
-2. Chọn chip điểm bán (máy nhớ), rồi chip ngày. Ngày khác bấm [[Chọn một ngày]]. Dòng đỏ "đơn trễ giao" hay chip Trễ giao: đơn đã qua ngày nhận (7 ngày gần nhất) mà chưa giao xong.
+2. Chọn chip điểm bán (máy nhớ), rồi chip ngày (vuốt ngang). Ngày khác bấm [[Chọn ngày]]. Chip Trễ giao: đã qua ngày nhận (7 ngày gần nhất) mà chưa giao xong.
 3. Khối Cần chuẩn bị: tổng bánh theo món, không tính đơn huỷ.
-4. Mỗi dòng có ✍️ lời chúc và 💵 tiền thu khi giao; tiêu đề ngày cộng tiền cần thu.
+4. Mỗi đơn: cột giờ bên trái tô màu trạng thái, đơn xếp theo giờ; bên phải khách, món, ✍️ lời chúc, nơi giao, 💵 tiền thu. Tiêu đề ngày cộng tiền cần thu.
 5. Bấm một đơn (có Sales phụ trách), rồi [[Mở ...]] để xử lý.
 
 **Đơn nằm ở điểm nào**

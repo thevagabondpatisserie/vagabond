@@ -12,8 +12,29 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v825
+## v828
 - Sửa đơn chat ngay ở Quản lý đơn hàng đặt trước
+- Quản lý đơn hàng đặt trước: mọi đơn theo ngày nhận và điểm bán
+
+## v827
+- Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
+- Trần chi AI mỗi ngày
+
+## v826
+- Thử việc và thời hạn hợp đồng trên phiếu onboard
+- Cài đặt nhân sự: email Phòng Nhân sự và thử việc mặc định
+
+## v825
+- Nối hoá đơn về sau vào phiếu chi trả trước
+
+## v824
+- Ca phát sinh chuẩn 8 tiếng và nhật ký sửa giờ
+- Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
+
+## v823
+- Bánh mùa Giáng sinh trên web: sốt chấm và lịch nhận
+
+## v822
 - Quản lý đơn hàng đặt trước: mọi đơn theo ngày nhận và điểm bán
 
 ## v821

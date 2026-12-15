@@ -3,7 +3,7 @@
  "name": "Vagabond Onboard",
  "module": "Vagabond",
  "engine": "InnoDB",
- "modified": "2026-12-07 14:00:00.000000",
+ "modified": "2026-12-15 19:00:00.000000",
  "autoname": "OB-.YY.-.MM.-.####",
  "track_changes": 1,
  "title_field": "ho_ten",
@@ -152,6 +152,13 @@
    "fieldname": "het_thu_viec",
    "fieldtype": "Date",
    "label": "Hết thử việc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "thoi_han_hd",
+   "fieldtype": "Select",
+   "label": "Thời hạn hợp đồng",
+   "options": "\n1 tháng\n3 tháng\n6 tháng\n12 tháng\n24 tháng\n36 tháng\nKhông xác định thời hạn",
    "read_only": 1
   },
   {
@@ -375,6 +382,7 @@
   "ty_le_thu_viec",
   "thang_thu_viec",
   "het_thu_viec",
+  "thoi_han_hd",
   "sec_vet",
   "nguoi_de_xuat",
   "luc_de_xuat",

@@ -1,9 +1,9 @@
-/* v825 Quản lý đơn hàng đặt trước: chi tiết đơn kiểu A, sửa ngay đơn chat lên thẳng ERP.
+/* v828 Quản lý đơn hàng đặt trước: chi tiết đơn kiểu A, sửa ngay đơn chat lên thẳng ERP.
  * Dùng lại danh sách giả của v745; thêm mã sửa cho đơn chat DHT-00012 và trả lời mo_sua_don giả.
  * Dữ liệu bịa, không lấy từ site thật.
  *
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_825_sua_chi_tiet.cjs --che-do bat \
- *     --khung 390x844 --ra /tmp/anh825
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_828_sua_chi_tiet.cjs --che-do bat \
+ *     --khung 390x844 --ra /tmp/anh828
  */
 'use strict';
 var goc = require('./kich_ban_745_so_don.cjs');

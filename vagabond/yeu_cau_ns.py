@@ -358,6 +358,38 @@ def tao_phat_sinh(lich, hs):
 		"cap_can": 1, "trang_thai": CHO_DUYET})
 
 
+def tu_duyet_phat_sinh_dang_cho(chi_ma=None):
+	"""v823 (anh Việt 15/12/2026): Ca phát sinh tự chấm không cần duyệt nữa. Các đơn Ca phát sinh còn
+	chờ từ trước thì ghi nhận luôn: dòng lịch chờ duyệt thành Đã gửi, đơn thành Đã duyệt, nhật ký đơn ghi
+	rõ máy tự ghi nhận theo quyết định này. Bỏ qua tháng đã khoá kỳ (số đã gửi Phòng Nhân sự) và dòng lịch
+	đã huỷ. chi_ma: chỉ xét các đơn này (ca bench). Chạy lại không đổi gì. Trả số đơn đã ghi nhận."""
+	loc = {"loai": "phat_sinh", "trang_thai": ["in", list(DANG_CHO)]}
+	if chi_ma is not None:
+		loc["name"] = ["in", list(chi_ma) or [""]]
+	da = 0
+	for ten in frappe.get_all(DT, filters=loc, pluck="name", order_by="creation asc", limit_page_length=0):
+		frappe.db.sql("select name from `tab%s` where name=%%s for update" % DT, (ten,))
+		doc = frappe.get_doc(DT, ten)
+		if doc.trang_thai not in DANG_CHO or not doc.lich_ca:
+			continue
+		thang = str(doc.ngay or "")[:7]
+		if thang and frappe.db.get_value(cc.DT_KY, {"thang": thang, "khoa": 1}, "name"):
+			continue
+		tt = frappe.db.sql("select trang_thai from `tab%s` where name=%%s for update" % cc.DT_LICH, (doc.lich_ca,))
+		tt = tt[0][0] if tt else None
+		if tt not in (cc.CHO_DUYET, cc.DA_GUI):
+			continue
+		if tt == cc.CHO_DUYET:
+			frappe.db.set_value(cc.DT_LICH, doc.lich_ca, "trang_thai", cc.DA_GUI)
+		doc.trang_thai = DA_DUYET
+		doc.ban_luu = int(doc.ban_luu or 0) + 1
+		_nk(doc, "Duyệt", "Máy tự ghi nhận: từ 15/12/2026 Ca phát sinh không cần duyệt.")
+		doc.flags.vgb_yc = True
+		doc.save(ignore_permissions=True)
+		da += 1
+	return da
+
+
 def tao_thiet_bi(tb, hs):
 	_tao({"loai": "thiet_bi", "nhan_vien": hs.nhan_vien, "ho_ten": hs.ho_ten, "bo_phan": hs.bo_phan, "ngay": cc._hom_nay(),
 		"ly_do": "Đăng ký thiết bị chấm công mới", "thiet_bi": tb, "nguoi_gui": frappe.session.user, "cap_can": 1,
@@ -655,6 +687,8 @@ def _doi_nguoi(lich_ma, nv, ten):
 def _ap_bo_sung(doc):
 	gt = {"ly_do_sua": ("Bổ sung công: " + (doc.ly_do or ""))[:300], "nguoi_sua": frappe.session.user}
 	if doc.lich_ca:
+		# v823: khoá dòng lịch rồi mới đọc, để nhật ký sửa giờ ghi đúng giờ cũ khi có người sửa cùng lúc.
+		frappe.db.sql("select name from `tab%s` where name=%%s for update" % cc.DT_LICH, (doc.lich_ca,))
 		l = frappe.get_doc(cc.DT_LICH, doc.lich_ca)
 		bd, kt = cc.khung_ca(l.ngay, l.gio_vao, l.gio_ra)
 		# Cùng một luật dựng giờ với Sửa giờ của quản lý (cc.gio_sua).
@@ -662,6 +696,7 @@ def _ap_bo_sung(doc):
 			gt["sua_vao"] = cc.gio_sua(bd, doc.gio_vao)
 		if doc.gio_ra:
 			gt["sua_ra"] = cc.gio_sua(bd, doc.gio_ra, True)
+		cc.ghi_nhat_ky_sua(l, gt, "bo_sung")
 		cc._ghi_dong(l.name, gt)
 	else:
 		# Ngày không có ca: thành ca phát sinh đã duyệt với giờ đề nghị.
@@ -674,6 +709,9 @@ def _ap_bo_sung(doc):
 			"loai_nv": hs.get("loai_nv") or "", "phat_sinh": 1, "trang_thai": cc.DA_GUI, "ban_luu": 0})
 		bd, kt = cc.khung_ca(d, gio_vao, gio_ra)
 		l.update({"sua_vao": bd if doc.gio_vao else None, "sua_ra": kt if doc.gio_ra else None, **gt})
+		g2 = {"sua_vao": l.sua_vao, "sua_ra": l.sua_ra, "ly_do_sua": gt["ly_do_sua"]}
+		cc.ghi_nhat_ky_sua(frappe._dict(), g2, "bo_sung")
+		l.nhat_ky_sua = g2["nhat_ky_sua"]
 		l.flags.vgb_cc = True
 		l.insert(ignore_permissions=True)
 		doc.lich_ca = l.name

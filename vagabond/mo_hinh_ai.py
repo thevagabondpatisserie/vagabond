@@ -223,12 +223,63 @@ def lay_danh_sach(rq, khoa, cho=15):
 	return loc_danh_sach(cac_trang), ""
 
 
-def goi(rq, khoa, mo_hinh, dung_than, cho, api="https://api.anthropic.com/v1/messages"):
+class TraLoiVuotTran(object):
+	"""v822: câu trả lời giả khi trần chi AI mỗi ngày đã chạm. Mã 429 để mọi người gọi đi đúng
+	đường lỗi sẵn có (r.status_code >= 400); tro_ly_loi đọc kiểu vuot_tran_ngay ra câu báo."""
+
+	status_code = 429
+	vuot_tran = True
+
+	def __init__(self, cau):
+		self.text = cau
+		self._than = {"type": "error", "error": {"type": KIEU_VUOT_TRAN, "message": cau}}
+
+	def json(self):
+		return self._than
+
+
+KIEU_VUOT_TRAN = "vuot_tran_ngay"
+
+
+def _kiem_tran(viec):
+	try:
+		from vagabond import chi_phi_ai
+		return chi_phi_ai.kiem_tran(viec)
+	except Exception:
+		return ""
+
+
+def _ghi_chi_phi(viec, mo_hinh, r):
+	try:
+		usage = (r.json() or {}).get("usage")
+	except Exception:
+		return
+	try:
+		from vagabond import chi_phi_ai
+		chi_phi_ai.ghi(viec, mo_hinh, usage)
+	except Exception:
+		pass
+
+
+def goi(rq, khoa, mo_hinh, dung_than, cho, api="https://api.anthropic.com/v1/messages", viec="khac"):
 	"""Gọi /v1/messages. Mô hình không có (bị ngừng) thì tự gọi lại MỘT lần bằng
 	bản thay thế, ghi cảnh báo. Trả (phản hồi, tên mô hình thật đã dùng).
 
 	dung_than(ten_mo_hinh) dựng thân yêu cầu cho đúng tên đó (đời mới, đời cũ
-	khác nhau). Lỗi mạng để người gọi tự bắt như trước."""
+	khác nhau). Lỗi mạng để người gọi tự bắt như trước.
+
+	v822: viec là mã việc trong chi_phi_ai_thuan.TEN_VIEC. Trước khi gọi hỏi trần chi mỗi ngày
+	(chạm trần thì trả TraLoiVuotTran, không gọi mạng); gọi xong thì ghi chi phí lần gọi đó."""
+	cau = _kiem_tran(viec)
+	if cau:
+		return TraLoiVuotTran(cau), mo_hinh
+	r, mo_hinh = _goi_that(rq, khoa, mo_hinh, dung_than, cho, api)
+	if getattr(r, "status_code", 500) < 400:
+		_ghi_chi_phi(viec, mo_hinh, r)
+	return r, mo_hinh
+
+
+def _goi_that(rq, khoa, mo_hinh, dung_than, cho, api):
 	tieu_de = {"x-api-key": khoa, "anthropic-version": "2023-06-01", "content-type": "application/json"}
 	# Đã biết tên này bị ngừng (cảnh báo còn hạn): gọi thẳng bản thay thế, khỏi
 	# mất một lượt 404 ở mọi câu hỏi cho tới khi người quản lý chọn lại.

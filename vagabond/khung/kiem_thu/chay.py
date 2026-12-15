@@ -183,7 +183,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_gia_von_tam,
 	thu_chuoi_tung_don_602,
 	thu_tin_zalo_604,
-	thu_gom_tin_zalo_817, thu_ban_va_dang_ky_820,
+	thu_gom_tin_zalo_817, thu_ban_va_dang_ky_820, thu_mua_ngung_822,
 	thu_ahamove_url_608,
 	thu_doi_soat_ck_610,
 	thu_ten_mien_605,
@@ -230,7 +230,9 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tu_noi_771,
 	# v745 Quản lý đơn hàng đặt trước (anh Việt 08/12/2026).
 	thu_so_don_745,
-	thu_so_don_sua_825,
+	# v819 Quản lý đơn hàng đặt trước: chip cuộn ngang, hộp Điểm làm đơn web (anh Việt 15/12/2026).
+	thu_so_don_chip_819,
+	thu_so_don_sua_828,
 	# v747 đơn chat lên thẳng ERP, phiếu đặt mã CHT (anh Việt duyệt 08/12/2026).
 	thu_don_chat_erp_747,
 	thu_ma_don_vgb_778,
@@ -333,6 +335,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bao_cao_sang_805,
 	# v818 (#760 nền + M01 + M02) cơ hội bán hàng máy tự tìm, màn Hôm nay, chỉ mô phỏng.
 	thu_co_hoi_818,
+	# v822 màn Hôm nay của giám đốc (phương án B) và chi phí AI theo việc có trần chi mỗi ngày.
+	thu_hom_nay_gd_822,
 	# v779 một nguồn phiên bản Graph API của Meta (v21.0 hết hạn 21/01/2027).
 	thu_meta_graph_779,
 	# v718 gắn sao kê cho bút toán tay và màn Sao kê chưa có chứng từ (anh Việt 04/12/2026).
@@ -516,6 +520,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_nhan_su_ipos_793,
 	# v794 nhân sự phần 2: khoá kỳ ngày 2 + tự gửi tệp tính lương, phép iPOS, biến động nhân sự, giám đốc tự duyệt hồ sơ (anh Việt 12/12/2026).
 	thu_nhan_su_phan_2_794,
+	# v823 Ca phát sinh chuẩn 8 tiếng, không chờ duyệt, nhật ký sửa giờ (anh Việt 15/12/2026).
+	thu_cham_cong_823,
 	# v797 đối soát nhà cung cấp: tải tay đã duyệt thôi báo thư chưa về; lượt mỗi giờ nối lại Chuyến đi (chị Dung 12/12/2026).
 	thu_doi_soat_tai_tay_795,
 	# v798 hồ sơ giám đốc không bắt buộc bằng THPT, sơ yếu lý lịch (anh Việt 12/12/2026).
@@ -538,6 +544,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_xep_lich_tat_ca_762,
 	# v811 Trợ lý trả lời khách: tư liệu mới, câu mẫu, học từ Sales, sổ tay chia mục, bộ đề (#774 mục 7, anh Việt 14/12/2026).
 	thu_tro_ly_811,
+	# v824 phiếu onboard: thời hạn hợp đồng, không thử việc là 100% lương (anh Việt 15/12/2026).
+	thu_onboard_824,
 )
 
 

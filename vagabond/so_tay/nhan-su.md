@@ -270,6 +270,32 @@ Email 11 mục điền sẵn từ hồ sơ ứng viên.
 - Chip [[Chưa onboard]] trên danh sách lọc người còn sót; nhãn đỏ Gửi chưa được là email lỗi.
 - Email đi từ hộp thư gửi mặc định, thư trả lời về đó.
 
+## Thử việc và thời hạn hợp đồng trên phiếu onboard
+Từ khoá: thời hạn hợp đồng, ký hợp đồng bao lâu, hợp đồng lao động, không thử việc, lương 100%, lương thử việc 85%, Adecco hỏi lại
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý được xem Tuyển dụng | Phiếu onboard, thẻ Ngày và lương | [[Đề xuất onboard]] |
+
+Email gửi Phòng Nhân sự có một dòng Thử việc và một dòng Thời hạn hợp đồng có ngày, để Phòng Nhân sự không phải hỏi lại.
+
+**Các bước**
+1. Ở Thời gian thử việc, chọn chip Không khi người mới làm chính thức ngay: ô lương thử việc ẩn, email ghi hưởng 100% lương.
+2. Có thử việc thì chọn số tháng và ghi lương thử việc từ 85 tới 100 phần trăm.
+3. Ở Thời hạn hợp đồng, chọn 1, 3, 6, 12, 24, 36 tháng hoặc Không thời hạn. Màn hiện ngày bắt đầu và ngày cuối hợp đồng.
+4. Bấm [[Đề xuất onboard]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Còn thiếu: Thời hạn hợp đồng. | Chọn một chip thời hạn |
+| Lương thử việc phải từ 85 tới 100 phần trăm | Luật cho lương thử việc ít nhất 85%: ghi lại |
+
+**Lưu ý**
+- Có thử việc thì hợp đồng tính từ ngày sau khi hết thử việc.
+- Phiếu gửi trước bản này chưa có thời hạn: sửa phiếu, bấm [[Đề xuất onboard]] rồi [[Gửi bản cập nhật]].
+- Thời hạn 12, 24, 36 tháng hoặc Không thời hạn được điền sẵn vào phiếu Đánh giá thử việc.
+
 ## Cài đặt nhân sự: email Phòng Nhân sự và thử việc mặc định
 Từ khoá: cài đặt nhân sự, email Phòng Nhân sự, Adecco, tài khoản Phòng Nhân sự, Phòng Nhân sự duyệt trên app, tài khoản chỉ xem, lương thử việc mặc định, thời gian thử việc
 
@@ -283,7 +309,7 @@ Một chỗ đặt nơi nhận email onboard và số mặc định của phiế
 1. Mở Nhân sự, bấm ô Cài đặt nhân sự.
 2. Ghi email Phòng Nhân sự, mỗi dòng một địa chỉ. Bật hoặc tắt Đồng gửi email Kế toán.
 3. Có tài khoản Phòng Nhân sự thì bấm ô Tài khoản Phòng Nhân sự và chọn trong danh sách. Công tắc Phòng Nhân sự duyệt trên app để tắt (mặc định) thì tài khoản đó chỉ xem và xuất bảng công, không mời, xếp lịch, sửa giờ, duyệt yêu cầu; Kế toán hoặc giám đốc duyệt hồ sơ, ghi nhận onboard và thử việc.
-4. Lương thử việc và thời gian thử việc: để trống là dùng mặc định 85% và 2 tháng; ghi 0 tháng là không thử việc.
+4. Lương thử việc và thời gian thử việc: để trống là dùng mặc định 85% và 2 tháng; ghi 0 tháng là không thử việc (hưởng 100% lương). Lương thử việc ghi từ 85 tới 100.
 5. Bấm [[Lưu cài đặt]].
 
 **Vì sao bị chặn**
@@ -708,7 +734,7 @@ Từ khoá: bảng chấm công, bảng công tháng, sửa giờ chấm, khoá 
 
 **Các bước**
 1. Chip Hôm nay: bấm ô Đã vào, Đi muộn, Chưa chấm, Nghỉ phép để lọc.
-2. Chạm một người để sửa giờ (ghi lý do). Giờ sửa dùng để tính công.
+2. Chạm một ca để mở màn Chi tiết ca (giờ máy chấm, giờ công, số công, nhật ký sửa giờ). Cần sửa thì chọn lý do ở thẻ Điều chỉnh giờ, sửa giờ vào, giờ ra, bấm [[Lưu điều chỉnh]]. Giờ sửa dùng để tính công.
 3. Chip Tháng: mặc định chỉ người Cần xem. Hàng Kỳ công chọn tháng (tháng này và ba tháng trước), đầu tháng mới vẫn khoá được tháng trước. Kế toán bấm [[Khoá kỳ tháng]] rồi [[Xuất Excel]] để gửi Phòng Nhân sự.
 4. Chip Hôm nay cũng có [[Xuất Excel]]: mỗi ca một dòng, có giờ chấm và giờ đã sửa.
 
@@ -717,6 +743,26 @@ Từ khoá: bảng chấm công, bảng công tháng, sửa giờ chấm, khoá 
 - Tệp xuất có công, giờ, đi muộn, về sớm, quên chấm, nghỉ; không có ảnh, vị trí, lương.
 - Ai xem được bảng thì xuất được, tệp chỉ gồm người trong phạm vi của người đó. Khoá kỳ vẫn chỉ Kế toán, giám đốc.
 - Tháng chưa khoá kỳ thì dòng đầu tệp ghi Chưa khoá kỳ: số còn có thể đổi.
+
+## Ca phát sinh chuẩn 8 tiếng và nhật ký sửa giờ
+Từ khoá: ca phát sinh, chấm khi chưa có lịch, chuẩn 8 tiếng, số công, sửa giờ chấm công, nhật ký sửa giờ, chi tiết ca, lý do sửa giờ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Nhân viên, quản lý, Kế toán, giám đốc | Nhân sự, Chấm công (/cham-cong); Nhân sự, Bảng chấm công (/bang-cham-cong) | [[Lưu điều chỉnh]] |
+
+**Các bước**
+1. Chấm khi chưa có lịch: bấm nút chấm như thường. Ca phát sinh ghi nhận ngay, không chờ duyệt.
+2. Ở Bảng chấm công, chip Hôm nay, mỗi ca có dòng giờ công và số công. Ca phát sinh ghi "Chuẩn 8 tiếng · 8 giờ · 1 công".
+3. Quản lý chạm một ca để mở Chi tiết ca: thấy giờ máy chấm, giờ đang dùng tính công; Nhật ký sửa giờ nằm cuối màn, bấm [[Xem]] để mở.
+4. Cần sửa giờ: ở thẻ Điều chỉnh giờ chọn lý do (Quên chấm, Máy chấm lỗi, Mạng lỗi, Khác), sửa giờ vào hoặc giờ ra, ghi chú (lý do Khác bắt buộc ghi), bấm [[Lưu điều chỉnh]].
+
+**Lưu ý**
+- Ca phát sinh đủ 8 tiếng tính từ giờ vào là 1 công; thiếu thì theo tỉ lệ (4 tiếng là 0,5 công); làm quá không cộng thêm. Không tính đi muộn, về sớm.
+- Đổi số tiếng chuẩn: Cài đặt chấm công, nhóm Tính công. Chấm ngoài vị trí vẫn chờ xác nhận lượt chấm.
+- Ca phát sinh chờ duyệt từ trước được máy ghi nhận lúc cập nhật, trừ tháng đã khoá kỳ.
+- Giờ máy chấm không bị sửa. Mỗi lần sửa thêm một dòng nhật ký (ai, lúc nào, giờ cũ thành giờ mới, lý do); nhân viên nhận thông báo trên app.
+- Chỉ xem, quá hạn sửa hay đã khoá kỳ thì không có thẻ Điều chỉnh giờ, màn nói rõ vì sao.
 
 ## Cài đặt chấm công: điểm làm, ca, loại nghỉ, người phụ trách
 Từ khoá: cài đặt chấm công, điểm làm, địa chỉ mạng, ca làm việc, loại nghỉ, người phụ trách

@@ -51,6 +51,14 @@ TOI_DA_TIEU_CHI = 8
 # Thời hạn hợp đồng đề nghị Phòng Nhân sự (Điều 20: xác định thời hạn tối đa 36 tháng).
 THOI_HAN_HD = ("Theo Phòng Nhân sự", "12 tháng", "24 tháng", "36 tháng", "Không xác định thời hạn")
 
+
+def thoi_han_tu_onboard(v):
+	"""THUẦN (v824): phiếu đánh giá mở với thời hạn hợp đồng đã ghi trên phiếu onboard nếu nằm trong
+	danh sách của màn đánh giá; 1, 3, 6 tháng, phiếu cũ chưa ghi hay chữ lạ thì Theo Phòng Nhân sự."""
+	v = str(v or "").strip()
+	return v if v in THOI_HAN_HD else THOI_HAN_HD[0]
+
+
 MAC_DINH = {"nhac_danh_gia_tv": 7}
 GIOI_HAN = {"nhac_danh_gia_tv": (0, 30)}
 TEN_CAI_DAT = {"nhac_danh_gia_tv": "Nhắc đánh giá trước khi hết thử việc (ngày)"}
@@ -633,7 +641,7 @@ def tao(onboard, nguoi=None):
 		"ngay_bat_dau": ob.ngay_bat_dau, "het_thu_viec": ob.het_thu_viec, "nguoi_danh_gia": ob.nguoi_de_xuat,
 		"trang_thai": CHO_DG, "diem": json.dumps(chuan_diem([], _cd()["tieu_chi"])[1], ensure_ascii=False),
 		"ngay_chinh_thuc": ngay_sau(ob.het_thu_viec), "luong_chinh_thuc": ob.luong_chinh_thuc,
-		"ten_phu_cap": ob.ten_phu_cap, "phu_cap": ob.phu_cap, "thoi_han_hd": THOI_HAN_HD[0], "ban_luu": 0,
+		"ten_phu_cap": ob.ten_phu_cap, "phu_cap": ob.phu_cap, "thoi_han_hd": thoi_han_tu_onboard(ob.get("thoi_han_hd")), "ban_luu": 0,
 	})
 	_ghi_nk(doc, "Tạo phiếu đánh giá thử việc", "Quản lý mở sớm" if nguoi else "Tới hạn nhắc trong Cài đặt nhân sự")
 	doc.flags.vgb_thu_viec = True

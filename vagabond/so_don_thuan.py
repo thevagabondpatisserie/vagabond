@@ -385,7 +385,19 @@ def tong_mon(rows):
 	return sorted(dem.values(), key=lambda x: (-x["sl"], x["ten"]))
 
 
+def phut_gio(gio):
+	"""Số phút từ 0h của giờ BẮT ĐẦU, để xếp theo giờ thật chứ không theo chữ (v821):
+	'7h - 9h' là 420, '10:15' là 615, '13h30 - 15h' là 810. Không đọc được giờ thì 9999 (cuối ngày)."""
+	m = re.match(r"\s*(\d{1,2})\s*(?:[h:gG.]\s*(\d{1,2})?)?", str(gio or ""))
+	if not m:
+		return 9999
+	h, ph = int(m.group(1)), int(m.group(2) or 0)
+	if h > 23 or ph > 59:
+		return 9999
+	return h * 60 + ph
+
+
 def sap_xep(rows):
-	"""Theo ngày nhận, giờ, rồi mã; đơn huỷ xuống cuối ngày của nó."""
+	"""Theo ngày nhận, giờ bắt đầu (theo phút, không theo chữ), rồi mã; đơn huỷ xuống cuối ngày của nó."""
 	return sorted(rows or [], key=lambda r: (r.get("ngay") or "9999", 1 if r.get("tt") == "da_huy" else 0,
-		r.get("gio") or "99", r.get("ma") or ""))
+		phut_gio(r.get("gio")), r.get("ma") or ""))

@@ -100,7 +100,7 @@ CUA_NGO = {
 		"cai_dat_xem", "cai_dat_luu"],
 	"bo_phan_ns.py": ["ds", "luu"],
 	"cham_cong.py": ["cai_dat_xem", "cai_dat_luu", "cua_toi", "dong_y", "cham", "xem_anh", "anh_dang_ky", "lich_toi", "dong_nghiep",
-		"ds_nguoi", "xep_lich_xem", "xep_them", "xep_bo", "chep_tuan_truoc", "gui_lich", "bang_cong", "sua_gio", "khoa_ky", "xuat", "dang_ky_xem", "dang_ky_gui", "xep_nhan", "xep_nhan_het",
+		"ds_nguoi", "xep_lich_xem", "xep_them", "xep_bo", "chep_tuan_truoc", "gui_lich", "bang_cong", "sua_gio", "chi_tiet_ca", "khoa_ky", "xuat", "dang_ky_xem", "dang_ky_gui", "xep_nhan", "xep_nhan_het",
 		"luu_mau_lich", "xoa_mau_lich", "xep_theo_mau"],
 	# v712: tình trạng nhóm cài đặt, báo cáo nhân sự tổng quan, một cửa xuất Excel của Nhân sự.
 	"bao_cao_ns.py": ["cai_dat_tong_quan", "bao_cao_tong_quan", "xuat_excel"],
@@ -879,6 +879,9 @@ CUA_NGO = {
 	"bao_cao_sang_meta.py": ["nhip", "tai_bang", "xem_truoc"],
 	# v818 (#760 nền + M01 + M02): màn Hôm nay; đổi chế độ, dừng khẩn chỉ giám đốc.
 	"co_hoi.py": ["hom_nay", "xu_ly", "bo_qua", "dat_che_do", "dung_khan"],
+	# v822 màn Hôm nay của giám đốc (chỉ đọc) và trần chi AI (chỉ Giám đốc, AP Giám đốc đặt).
+	"hom_nay_gd.py": ["tong_hop"],
+	"chi_phi_ai.py": ["hom_nay", "luu_tran"],
 	# v674 khuôn bút toán nháp theo tháng: chỉ gọi từ hai mô đun trên.
 	"but_toan_nhap.py": [],
 	# v507: chot kho diem ban. Cung de ra Material Issue nhu hai man tren,

@@ -39,6 +39,8 @@ var STUB = [
   'function man(tt, quyen, them) { var q = {luu:0,de_xuat:0,duyet:0,tra_lai:0,gui:0,pns_duyet:0,pns_tra_lai:0}; for (var k in quyen) q[k] = quyen[k];',
   '  return Object.assign({ma: tt ? "OB-26-11-0001" : "", ung_vien:"UV-26-11-0007", trang_thai: tt, ban_luu: 3, phieu: ' + PHIEU + ', quyen: q, ghi_nhan_thay: 1, co_email_pns: 1,',
   '    email_pns: ["nhansu@example.com"], email_tt: "", gui_lan: 0, ly_do_tra_lai: "", tra_lai_boi: "",',
+  '    lua_chon: {cach_tinh_luong:["Theo tháng","Theo giờ"], hinh_thuc:["Toàn thời gian","Bán thời gian","Thời vụ"], phan_loai:["Chính thức","Thực tập"], noi_lam:["Bếp NVT","Xưởng Mẫu"],',
+  '      thoi_han_hd:["1 tháng","3 tháng","6 tháng","12 tháng","24 tháng","36 tháng","Không xác định thời hạn"]},',
   '    xem_truoc: {tieu_de: "Onboard nhân viên mới: Phan Gia Huy, bắt đầu 01/12/2026", than: "Kính gửi Phòng Nhân sự, The Vagabond Pâtisserie gửi thông tin nhân viên mới như sau:\\n\\n1. Họ và tên: Phan Gia Huy\\n2. Số điện thoại: 0900000318\\n3. Email: giahuy@example.com\\n4. Bộ phận: Giao hàng, trưởng bộ phận: Người phụ trách Giao hàng\\n5. Ngày bắt đầu tính lương: 01/12/2026\\n6. Lương chính thức: 7.000.000 đ/tháng, phụ cấp xe máy cá nhân 500.000 đ/tháng\\n7. Lương thử việc: 85% lương chính thức\\n8. Thời gian thử việc: 2 tháng từ 01/12/2026, tới 31/01/2027"},',
   '    nhat_ky: [{luc:"2026-11-28 13:50:00",nguoi:"Quản lý",viec:"Đề xuất onboard",ghi_chu:""},{luc:"2026-11-28 14:02:00",nguoi:"Kế toán",viec:"Duyệt đề xuất",ghi_chu:""}]}, them || {}); }',
   'function api(m) { if (m === "vagabond.onboard.xem") return Promise.resolve(KQ);',
@@ -80,12 +82,26 @@ async function chay() {
     ['699-2-cho-duyet', '["Accounts Manager"]', 'man("Chờ duyệt", {duyet:1, tra_lai:1}, {nhat_ky: [{luc:"2026-11-28 13:50:00",nguoi:"Quản lý",viec:"Đề xuất onboard",ghi_chu:""}]})'],
     ['699-3-gui', '["Accounts Manager"]', 'man("Đã duyệt", {gui:1})'],
     ['699-4-ghi-nhan', '["Accounts Manager"]', 'man("Đã gửi Phòng Nhân sự", {pns_duyet:1, pns_tra_lai:1})'],
+    /* v824: không thử việc (ẩn ô lương thử việc, câu 100%), chip Thời hạn hợp đồng có ngày; phiếu đã gửi chỉ đọc kèm email mới. */
+    ['824-1-khong-thu-viec', '["VGB - Tuyển dụng"]', 'man("", {luu:1, de_xuat:1}, {phieu: Object.assign(' + PHIEU + ', {ngay_bat_dau:"2026-12-16", hinh_thuc:"Thời vụ", cach_tinh_luong:"Theo giờ", luong_gio:28000, luong_chinh_thuc:null, phu_cap:null, ten_phu_cap:"", thang_thu_viec:0, ty_le_thu_viec:100, het_thu_viec:null, thoi_han_hd:"6 tháng"}), nhat_ky: []})'],
+    ['824-2-co-thu-viec', '["VGB - Tuyển dụng"]', 'man("", {luu:1, de_xuat:1}, {phieu: Object.assign(' + PHIEU + ', {thoi_han_hd:""}), nhat_ky: []})'],
+    ['824-3-da-gui', '["Accounts Manager"]', 'man("Đã gửi Phòng Nhân sự", {pns_duyet:1, pns_tra_lai:1}, {phieu: Object.assign(' + PHIEU + ', {ngay_bat_dau:"2026-12-16", hinh_thuc:"Thời vụ", cach_tinh_luong:"Theo giờ", luong_gio:28000, luong_chinh_thuc:null, phu_cap:null, ten_phu_cap:"", thang_thu_viec:0, ty_le_thu_viec:100, het_thu_viec:null, thoi_han_hd:"6 tháng"}),' +
+      ' xem_truoc: {tieu_de: "Onboard nhân viên mới: Phan Gia Huy, bắt đầu 16/12/2026", than: "1. Họ và tên: Phan Gia Huy\\n8. Ngày bắt đầu tính lương: 16/12/2026\\n9. Lương chính thức: 28.000 đ/giờ, tính theo giờ công\\n10. Thử việc: không thử việc, hưởng 100% lương giờ từ ngày bắt đầu\\n11. Thời hạn hợp đồng: 6 tháng, hợp đồng lao động từ 16/12/2026 tới 15/06/2027"}})'],
   ];
   for (var i = 0; i < CA.length; i++) {
     await trang.evaluate('VAI = ' + CA[i][1] + '; KQ = ' + CA[i][2] + '; scrObPhieu("UV-26-11-0007");');
     await trang.waitForTimeout(250);
     await doDo(CA[i][0]);
     await trang.screenshot({ path: path.join(RA, CA[i][0] + '.png'), fullPage: true });
+    /* v824: màn cuộn trong khung nên ảnh cả trang không tới phần thử việc: chụp riêng thẻ có
+       Thời hạn hợp đồng (và thẻ email nếu có). */
+    if (CA[i][0].indexOf('824') === 0) {
+      await trang.setViewportSize({ width: 390, height: 2600 }); await trang.waitForTimeout(100);
+      await trang.locator('.card', { hasText: 'Thời hạn hợp đồng' }).first().screenshot({ path: path.join(RA, CA[i][0] + '-the.png') });
+      var mail = trang.locator('[data-obmail]');
+      if (await mail.count()) await mail.first().screenshot({ path: path.join(RA, CA[i][0] + '-email.png') });
+      await trang.setViewportSize({ width: 390, height: 844 });
+    }
   }
   await trang.evaluate('VAI = ["Accounts Manager"]; scrNsCaiDat();');
   await trang.waitForTimeout(250);

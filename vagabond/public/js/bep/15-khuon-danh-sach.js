@@ -560,7 +560,12 @@ function ttnbTienTrinh(r) {
 var DS_KY = [['', 'Mọi ngày'], ['hom_nay', 'Hôm nay'], ['7_ngay', '7 ngày'],
   ['thang_nay', 'Tháng này'], ['thang_truoc', 'Tháng trước'], ['tuy_chon', 'Tuỳ chọn']];
 
-function dsccHang(ho, ds, dem, chon, tatCa, mau, hienDu) {
+/* v819 (anh Việt 15/12/2026, ảnh màn Quản lý đơn hàng đặt trước): bốn họ chip
+   xuống dòng chiếm gần hết màn 390 px. Màn khai c.cuon thì mỗi họ là MỘT hàng
+   cuộn ngang (2b.3), kéo chuột được trên máy tính (95-cuon-ngang.js). Màn chưa
+   khai giữ hàng xuống dòng như cũ. them: chip riêng của màn nối cuối hàng.
+   Viết thẳng trong dsccHang (không tách hàm): các ca hành vi nạp dsccHang riêng lẻ. */
+function dsccHang(ho, ds, dem, chon, tatCa, mau, hienDu, cuon, them) {
   var so = function (k) { var n = (dem || {})[k || 'tat_ca']; return n ? ' <b>' + money(n) + '</b>' : (hienDu && k ? ' <b>0</b>' : ''); };
   var ra = [];
   if (tatCa) ra.push(posChipNut('data-dscc="' + h(ho) + '|"', h(tatCa) + so(''), !chon, false, mau));
@@ -573,7 +578,9 @@ function dsccHang(ho, ds, dem, chon, tatCa, mau, hienDu) {
     ra.push(posChipNut('data-dscc="' + h(ho) + '|' + h(x.k) + '"',
       (x.ic ? x.ic + ' ' : '') + h(x.ten) + so(x.k), chon === x.k, false, mau));
   });
-  return ra.length ? kmHangChip(ra.join('')) : '';
+  if (them) ra.push(them);
+  if (!ra.length) return '';
+  return cuon ? '<div class="cuon-ngang ds-cuon" style="display:flex;flex-direction:row;flex-wrap:nowrap;gap:7px;overflow-x:auto;padding:2px 0;min-width:0">' + ra.join('') + '</div>' : kmHangChip(ra.join(''));
 }
 
 /* v617: thanh tiến độ kiểu bước 1-2-3-4 dùng chung (anh Việt 28/10/2026:
@@ -603,7 +610,7 @@ function dsCongCu(c) {
   var hang = [];
   if (c.chang) hang.push(dsccHang('chang', c.chang.ds, c.chang.dem, c.chang.chon || '', c.chang.tatCa || 'Mọi chặng', '#0d9488'));
   (c.ho || []).forEach(function (f) {
-    hang.push(dsccHang(f.k, f.ds, f.dem, f.chon || '', f.tatCa, f.mau || '#4338ca', f.hienDu));
+    hang.push(dsccHang(f.k, f.ds, f.dem, f.chon || '', f.tatCa, f.mau || '#4338ca', f.hienDu, c.cuon, f.them));
   });
   if (c.ky) {
     var k = c.ky.chon || '';

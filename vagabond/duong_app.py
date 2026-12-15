@@ -143,6 +143,8 @@ MAN = (
 	("QCMETA", "Quảng cáo Meta", None),
 	# v818 Hôm nay: cơ hội bán hàng máy tự tìm, chỉ mô phỏng (co_hoi.py, 58-crm.js, #760 M01, M02).
 	("HOMNAY", "Hôm nay", "co-hoi-hom-nay"),
+	# v822 Hôm nay của giám đốc (hom_nay_gd.py, 58-crm.js; anh Việt chọn phương án B 15/12/2026).
+	("HNGD", "Hôm nay của giám đốc", "hom-nay-giam-doc"),
 	("TRUKHO", "Hoá đơn chưa trừ kho", None),
 	# --- Nhan su (HRM). Anh Viet chot 01/09/2026, lam trong app Vagabond
 	# chu chua cai phan he HR cua Frappe.

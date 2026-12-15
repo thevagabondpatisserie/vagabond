@@ -1682,6 +1682,43 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     assert.ok(await t.locator('#formGiam li').nth(4).isVisible(),'bấm Xem đủ thì thấy cả 5 món');
     assert.deepEqual(loi,[]); await c.close();
   });
+  await test('N822 v822 tab In season: câu ngưng nhận đặt ngay dưới dòng lịch nhận; Biên tập web đổi được, nhãn trống dùng câu mặc định; mùa không có lịch thì ẩn',async()=>{
+    const CAU='Bánh có thể ngưng nhận đặt do đã nhận đủ đơn hàng mà không thể báo trước';
+    const mo=async(nhan,boLuat)=>{
+      const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh'});
+      await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+      await c.route('**/api/method/vagabond.mua_vu.hang_theo_mua*',async r=>{
+        const d=await (await r.fetch({url:url+'/api/method/vagabond.mua_vu.hang_theo_mua?vgb_mua=noel'})).json();
+        if(boLuat) d.message.luat={};
+        return r.fulfill({json:d});});
+      const p=await c.newPage(); const loi=[]; p.on('pageerror',e=>loi.push(e.message));
+      if(nhan) await p.route('**/api/method/vagabond.noi_dung_web.cong_khai*',async r=>{
+        const d=await (await r.fetch()).json(); d.message.nhan=Object.assign(d.message.nhan||{},nhan); return r.fulfill({json:d});});
+      await p.goto(url+'/web_moi/banh#/in-season'); await p.locator('#muaLuoi .card').first().waitFor();
+      return {c,p,loi};
+    };
+    let {c,p,loi}=await mo(null,false);
+    await p.locator('#muaNgung').waitFor();
+    assert.equal((await p.locator('#muaNgung').innerText()).trim(),CAU,'câu mặc định');
+    const vt=await p.evaluate(()=>{const l=document.getElementById('muaLuat'),n=document.getElementById('muaNgung');
+      return {ke:l.nextElementSibling===n,duoi:n.getBoundingClientRect().top>=l.getBoundingClientRect().bottom,
+        co:parseFloat(getComputedStyle(n).fontSize),ngang:document.documentElement.scrollWidth};});
+    assert.ok(vt.ke&&vt.duoi,'câu nằm ngay dưới dòng lịch nhận');
+    assert.ok(vt.co>=13,'chữ từ 13 px: '+vt.co); assert.ok(vt.ngang<=390,'390 px không tràn: '+vt.ngang);
+    assert.deepEqual(loi,[]); await c.close();
+    ({c,p,loi}=await mo({mv_ngung_bao:'Câu Marketing đổi <thử>'},false));
+    await p.locator('#muaNgung').waitFor();
+    assert.equal((await p.locator('#muaNgung').innerText()).trim(),'Câu Marketing đổi <thử>','nhãn Biên tập web thắng, hiện như chữ thường');
+    await c.close();
+    ({c,p,loi}=await mo({mv_ngung_bao:'   '},false));
+    await p.locator('#muaNgung').waitFor();
+    assert.equal((await p.locator('#muaNgung').innerText()).trim(),CAU,'nhãn trống thì dùng câu mặc định');
+    await c.close();
+    ({c,p,loi}=await mo(null,true));
+    assert.equal(await p.locator('#muaLuat').count(),0,'mùa không có lịch nhận thì không có dòng lịch');
+    assert.equal(await p.locator('#muaNgung').count(),0,'và không có câu ngưng nhận');
+    assert.deepEqual(loi,[]); await c.close();
+  });
   await test('L794 biên nhận trên iPhone: bảng Khác có logo ngân hàng (VPBank, HDBank) tải được, app không có logo hiện chữ viết tắt, dòng cao từ 44 px, 390 px không tràn', async()=>{
     const fs=require('node:fs');
     const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh',
