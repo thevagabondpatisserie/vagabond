@@ -250,6 +250,10 @@ def _khoi_vi_tri(nd, vi_tri, bay):
 			continue
 		kid = e(k.get("id"))
 		if k.get("loai") == "banner":
+			# v821: banner chữ "Mời vào Club" chỉ vẽ ở trình duyệt (ẩn theo máy khách:
+			# đã bấm ẩn hoặc hồ sơ đã đủ), không in sẵn để khách đã ẩn không thấy nháy.
+			if k.get("kieu"):
+				continue
 			if not k.get("anh") or not an_toan(k.get("anh")) or not ((not k.get("bat_dau") or k["bat_dau"] <= hn) and (not k.get("ket_thuc") or k["ket_thuc"] >= hn)):
 				continue
 			nguon = '<source media="(max-width: 640px)" srcset="%s">' % e(k["anh_dt"]) if k.get("anh_dt") and an_toan(k.get("anh_dt")) else ""

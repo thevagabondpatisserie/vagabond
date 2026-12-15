@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v821
+- Lời mời thêm ngày sinh nhận quà (banner Mời vào Club)
+- Khách ghi ngày sinh ngay trong giỏ hàng web
+
 ## v820
 - Chọn tin Zalo cho từng nhóm nhận tin
 - Tin Zalo máy tự gửi buổi sáng

@@ -52,6 +52,8 @@ export function taoKho(moiTruong) {
     /* v693: thẻ mùa vụ đang mở: {khoa, ma (size đang chọn), sl, sot: {mã: số hũ mỗi bánh}}. */
     muaXem: null,
     CO: {mode: 'ship', pickupId: 'bep-tan-son-hoa', pay: 'bank', other: false, gift: false, vat: false, dongy: false, uudai: false,
+      /* v821: ngày, tháng sinh người đặt (không bắt buộc) để nhận quà sinh nhật Club. */
+      snNgay: '', snThang: '',
       ship: null, shipTrangThai: null, shipKm: null, payBao: false, phuong: '', phTim: '', phMo: false, nonce: '', daBaoDat: '', addrList: [], addrSel: -1, pickedLoc: null, nnSo: null,
       ngoaiVung: false, uuMa: '', uu: null, uuDangHoi: null,
       /* v645 ưu đãi đơn đầu tiên trên web: bước xác thực số qua Zalo. */
@@ -1547,6 +1549,9 @@ export function taoKho(moiTruong) {
       toast(t('gc_thieu_di_ung', 'Quý khách ghi rõ dị ứng với gì để bếp chuẩn bị đúng.')); return {buoc: 'ghi_chu', sel: '#f-note'};
     }
     if (!S.CO.dongy) { toast(t('dat_banh_ea9153cee', 'Quý khách chọn ô đồng ý ngay trên nút gửi.')); return {buoc: 'dong_y'}; }
+    /* v821: ngày sinh ở giỏ hàng: chọn đủ cả hai ô hoặc để trống cả hai; ngày phải có thật. */
+    const snLoi = T.loiSinhNhat(S.CO.snNgay, S.CO.snThang);
+    if (snLoi) { toast(snLoi === 'thieu' ? t('gio_sn_thieu', 'Quý khách chọn đủ ngày và tháng sinh, hoặc để trống cả hai.') : t('gio_sn_sai', 'Ngày sinh chưa đúng, quý khách chọn lại.')); return {buoc: 'sinh_nhat'}; }
     if (!S.CO.nonce) S.CO.nonce = T.taoNonce(ngauNhien);
 
     /* note_print bếp đọc khi in phiếu: lời chúc, phụ kiện, dụng cụ từng bánh. */
@@ -1615,6 +1620,7 @@ export function taoKho(moiTruong) {
       chiec: T.chiecGui(S.CART, tenMonGio), ghi_chu_nhanh: gcMa, gio_tre_nhat: gcMa.includes('gio_tre_nhat') ? S.CO.gcGio : '',
       note_print: lines.join('\n'), note, hoa_don: vat,
       nonce: S.CO.nonce, dong_y: true, nhan_uu_dai: S.CO.uudai === true,
+      sinh_nhat: S.CO.snNgay && S.CO.snThang ? {ngay: S.CO.snNgay, thang: S.CO.snThang} : null,
       thanh_toan: paysHien.value.some(p => p.k === S.CO.pay) ? S.CO.pay : 'bank', ma_gioi_thieu: soGioiThieu(),
       diem_lay_ten: tuLay ? diemNhanChon.value.n : '', diem_lay_id: tuLay ? diemNhanChon.value.id : '',
       ma_uu_dai: S.CO.uuMa || '', giam_da_xem: giam.value, dung_diem: S.CO.dungDiem ? 1 : 0, fbp: fb.fbp, fbc: fb.fbc
