@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v823
+- Ca phát sinh chuẩn 8 tiếng và nhật ký sửa giờ
+- Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
+
 ## v820
 - Chọn tin Zalo cho từng nhóm nhận tin
 - Tin Zalo máy tự gửi buổi sáng

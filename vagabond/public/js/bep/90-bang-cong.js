@@ -2,7 +2,9 @@
 
 Hôm nay: ô đếm (Đã vào, Đi muộn, Chưa chấm, Nghỉ phép) bấm được để lọc, người cần chú ý
 đứng đầu. Tuần, Tháng: mỗi người một dòng (công, giờ, đi muộn, quên chấm), mặc định chỉ người
-Cần xem. Chạm một người: các ca, sửa giờ (phải ghi lý do, giờ quản lý sửa dùng để tính công).
+Cần xem. Chạm một người: các ca. v823: chạm một ca mở màn Chi tiết ca (giờ máy chấm, giờ công,
+số công, nhật ký sửa giờ); sửa giờ ở cuối màn đó, phải chọn lý do, mỗi lần sửa thêm một dòng nhật ký
+và nhân viên nhận thông báo.
 Kế toán khoá kỳ tháng và xuất gửi Phòng Nhân sự. Máy chủ: cham_cong.bang_cong. */
 
 var bcS = { che_do: 'hom_nay', loc: '', thang: '', ngay: '' };
@@ -44,8 +46,35 @@ function bcLocNgay(dong, loc) {
     if (!loc) return true;
     if (loc === 'da_vao') return !!r.vao;
     if (loc === 'nghi_phep') return r.k === 'nghi_phep';
+    if (loc === 'phat_sinh') return !!+r.phat_sinh;
     return r.k === loc;
   });
+}
+
+/* THUẦN v823: dòng phụ thứ hai của một ca: giờ công và số công. Ca phát sinh ghi chuẩn số giờ (anh
+   Việt chốt 15/12/2026: đủ chuẩn là 1 công, thiếu theo tỉ lệ, quá không cộng). Ca phát sinh còn chờ
+   duyệt từ trước bản 823 thì chưa tính công. Ca chưa xong (đang làm, chưa chấm) không ghi số. */
+function bcCongChu(r, gioChuan) {
+  if (!r) return '';
+  var ps = +r.phat_sinh;
+  var dau = ps ? 'Chuẩn ' + (+gioChuan || 8) + ' tiếng' : '';
+  if (ps && r.trang_thai === 'Chờ duyệt') return [dau, 'chờ duyệt, chưa tính công'].filter(Boolean).join(' · ');
+  var xong = (+r.gio_cong > 0) || (+r.cong > 0) || (!!r.ra && ['dung_gio', 'di_muon', 've_som'].indexOf(r.k) >= 0);
+  if (!xong) return dau;
+  return [dau, bcSo(r.gio_cong) + ' giờ', bcSo(r.cong) + ' công'].filter(Boolean).join(' · ');
+}
+/* THUẦN v823: số giờ, số công dạng Việt Nam (dấu phẩy thập phân, tối đa hai số lẻ). */
+function bcSo(n) { return String(Math.round((+n || 0) * 100) / 100).replace('.', ','); }
+
+/* THUẦN v823: một dòng nhật ký sửa giờ để hiện. */
+function bcNhatKyChu(x) {
+  var doi = [];
+  if ((x.vao_cu || '') !== (x.vao_moi || '')) doi.push('vào ' + (x.vao_cu || 'trống') + ' thành ' + (x.vao_moi || 'trống'));
+  if ((x.ra_cu || '') !== (x.ra_moi || '')) doi.push('ra ' + (x.ra_cu || 'trống') + ' thành ' + (x.ra_moi || 'trống'));
+  if (x.nguon === 'cu') doi = [[x.vao_moi ? 'vào ' + x.vao_moi : '', x.ra_moi ? 'ra ' + x.ra_moi : ''].filter(Boolean).join(', ') || 'giữ giờ chấm'];
+  var luc = String(x.luc || '');
+  var dau = x.nguon === 'cu' ? 'Lần sửa trước khi có nhật ký' : (luc ? luc.slice(8, 10) + '/' + luc.slice(5, 7) + ' ' + luc.slice(11, 16) : '');
+  return { dau: [dau, x.ten || x.nguoi || ''].filter(Boolean).join(' · '), doi: (doi.join(', ') || 'giữ giờ cũ') + (x.nguon === 'bo_sung' ? ' (duyệt Bổ sung công)' : ''), ly_do: x.ly_do || '' };
 }
 
 async function scrBangCong() {
@@ -89,7 +118,8 @@ function bcVe() {
         '<div class="card" style="padding:0 16px">' + ds.map(function (r, i) {
           return '<div role="button" tabindex="0" data-phim="1" data-bcca="' + h(r.ma) + '" style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:60px;padding:10px 0;cursor:pointer;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' +
             '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + h(r.ho_ten) + '</div><div style="font-size:13px;color:var(--ui-text-2,#475467)">' +
-            h([r.ten_ca, r.vao ? 'vào ' + r.vao : '', r.ra ? 'ra ' + r.ra : '', (r.sua_vao || r.sua_ra) ? 'đã sửa giờ' : ''].filter(Boolean).join(' · ')) + '</div></div>' + ccChip(r.chu, r.mau) + '</div>';
+            h([r.ten_ca, r.vao ? 'vào ' + r.vao : '', r.ra ? 'ra ' + r.ra : '', (r.sua_vao || r.sua_ra) ? 'đã sửa giờ' : ''].filter(Boolean).join(' · ')) + '</div>' +
+            (bcCongChu(r, kq.gio_chuan_ps) ? '<div style="font-size:13px;color:var(--ui-ink,#101828);font-weight:600">' + h(bcCongChu(r, kq.gio_chuan_ps)) + '</div>' : '') + '</div>' + ccChip(r.chu, r.mau) + '</div>';
         }).join('') + '</div>');
   } else {
     var ng = kq.nguoi || [];
@@ -123,18 +153,86 @@ function bcVe() {
   if (vf) vf.onclick = bcBam;
 }
 
-async function bcSuaGio(r) {
-  /* v787: tài khoản Phòng Nhân sự chỉ xem (công tắc duyệt trên app tắt) thì không mở hộp sửa giờ. */
-  if (bcKq && bcKq.sua_gio === 0) { toast('Tài khoản đang chỉ xem bảng công. Kế toán hoặc giám đốc sửa giờ.', 4500); return; }
-  var vao = await hoiChu('Sửa giờ ' + r.ho_ten, 'Giờ vào (để trống nếu giữ giờ chấm), dạng 06:00', r.sua_vao || r.vao || '', {});
-  if (vao == null) return;
-  var ra = await hoiChu('Sửa giờ ' + r.ho_ten, 'Giờ ra (để trống nếu giữ giờ chấm), dạng 14:30', r.sua_ra || r.ra || '', {});
-  if (ra == null) return;
-  var ly = await hoiChu('Lý do sửa giờ', 'Lý do (lưu cùng tên người sửa)', '', {});
-  if (ly == null) return;
-  if (!String(ly).trim()) { toast('Ghi lý do sửa giờ.', 3000); return; }
-  try { await api('vagabond.cham_cong.sua_gio', { ma: r.ma, vao: vao, ra: ra, ly_do: ly }); toast('Đã sửa giờ.', 3000); go(scrBangCong, true); }
-  catch (er) { toast(errMsg(er), 5000); }
+/* v823 màn Chi tiết ca: thay hộp Sửa giờ bật ngay khi chạm dòng (anh Việt 15/12/2026). Giờ máy chấm
+   giữ nguyên, sửa giờ ở thẻ cuối màn, mỗi lần sửa thêm một dòng nhật ký. */
+var bcCa = { ma: '', kq: null, sua: null };
+
+function bcMoCa(ma) { bcCa = { ma: ma, kq: null, sua: null }; go(scrBcCa); }
+
+async function scrBcCa() {
+  frame('Chi tiết ca', ccCho('Đang tải ca...'));
+  try { bcCa.kq = await api('vagabond.cham_cong.chi_tiet_ca', { ma: bcCa.ma }); }
+  catch (e) { var k0 = frame('Chi tiết ca', ccLoi(errMsg(e), 'data-bccathu="1"')); k0.onclick = function (ev) { if (ev.target.closest('[data-bccathu]')) go(scrBcCa, true); }; return; }
+  var x = bcCa.kq;
+  bcCa.sua = { vao: x.vao_dung || '', ra: x.ra_dung || '', ly: '', ghi: '' };
+  bcCaVe();
+}
+
+function bcCaVe() {
+  var x = bcCa.kq || {}, st = bcCa.sua || {};
+  var o = function (nhan, gt) {
+    return '<div style="display:flex;flex-direction:row;justify-content:space-between;gap:10px;min-height:44px;align-items:center;border-top:1px solid #f2f4f7">' +
+      '<span style="font-size:14px;color:var(--ui-text-2,#475467)">' + nhan + '</span><span style="font-size:15px;font-weight:700;text-align:right">' + h(gt) + '</span></div>';
+  };
+  var html = '<div class="card" style="padding:12px 16px">' +
+    '<div style="display:flex;flex-direction:row;align-items:flex-start;gap:10px"><div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:700">' + h(x.ho_ten || '') + '</div>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h([x.ten_ngay, x.ten_ca, +x.phat_sinh ? '' : x.gio].filter(Boolean).join(' · ')) + '</div></div>' + ccChip(x.chu, x.mau) + '</div>' +
+    '<div style="margin-top:8px">' + o('Giờ máy chấm', (x.vao ? 'vào ' + x.vao : 'chưa vào') + ' · ' + (x.ra ? 'ra ' + x.ra : 'chưa ra')) +
+    (((x.vao_dung || '') !== (x.vao || '') || (x.ra_dung || '') !== (x.ra || '')) ? o('Giờ đang dùng tính công', (x.vao_dung ? 'vào ' + x.vao_dung : 'chưa vào') + ' · ' + (x.ra_dung ? 'ra ' + x.ra_dung : 'chưa ra')) : '') +
+    o('Công', bcCongChu(x, x.gio_chuan_ps) || 'Chưa xong ca, chưa tính') + '</div>' +
+    (+x.phat_sinh ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:6px;line-height:1.5">Ca phát sinh: đủ ' + (+x.gio_chuan_ps || 8) + ' tiếng tính từ giờ vào là 1 công, thiếu thì theo tỉ lệ, làm quá không cộng thêm.</div>' : '') + '</div>';
+  var nk = x.nhat_ky || [];
+  html += '<div class="card" style="padding:12px 16px"><div style="font-size:15px;font-weight:700">Nhật ký sửa giờ' + (nk.length ? ' (' + nk.length + ')' : '') + '</div>' +
+    (nk.length ? nk.map(function (n) {
+      var c = bcNhatKyChu(n);
+      return '<div style="padding:8px 0;border-top:1px solid #f2f4f7"><div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h(c.dau) + '</div>' +
+        '<div style="font-size:14px;font-weight:700">' + h(c.doi) + '</div>' + (c.ly_do ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);overflow-wrap:anywhere">Lý do: ' + h(c.ly_do) + '</div>' : '') + '</div>';
+    }).join('') : '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px">Chưa sửa lần nào. Giờ trên là giờ máy chấm.</div>') + '</div>';
+  var footer = '';
+  if (+x.sua_duoc) {
+    var lab = function (t) { return '<div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#667085);margin:10px 0 4px">' + t + '</div>'; };
+    html += '<div class="card" style="padding:12px 16px"><div style="font-size:15px;font-weight:700">Điều chỉnh giờ</div>' +
+      '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:2px;line-height:1.5">Giờ máy chấm vẫn giữ. Nhân viên nhận thông báo, nhật ký lưu tên bạn.</div>' +
+      lab('Lý do') + ccHang((x.ly_do_mau || []).map(function (l) { return ccNutChip('data-bccaly="' + h(l) + '"', l, null, st.ly === l, '#0f2b46'); }).join('')) +
+      lab('Giờ dùng để tính công') + '<div style="display:flex;flex-direction:row;gap:8px">' +
+      '<label style="flex:1"><span style="font-size:13px;color:var(--ui-text-2,#475467)">Giờ vào</span><input class="nt" type="time" data-bccagio="vao" value="' + h(st.vao || '') + '" style="height:48px"></label>' +
+      '<label style="flex:1"><span style="font-size:13px;color:var(--ui-text-2,#475467)">Giờ ra</span><input class="nt" type="time" data-bccagio="ra" value="' + h(st.ra || '') + '" style="height:48px"></label></div>' +
+      lab('Ghi chú' + (st.ly === 'Khác' ? ' (bắt buộc)' : '')) + '<textarea class="nt" id="bcca_ghi" rows="2" placeholder="Ví dụ: quên chấm ra, quản lý thấy về lúc 17:00">' + h(st.ghi || '') + '</textarea>' +
+      (+x.dung_gio_sua ? '' : '<div style="font-size:13px;color:#b54708;margin-top:6px">Cài đặt đang tắt "Dùng giờ quản lý sửa để tính công": giờ sửa chỉ lưu, chưa đổi công.</div>') + '</div>';
+    footer = '<button type="button" class="btn" data-bccaluu="1" style="min-height:48px">Lưu điều chỉnh</button>';
+  } else if (x.ly_khong_sua) {
+    html += '<div class="card" style="padding:12px 16px;font-size:13px;color:var(--ui-text-2,#475467)">' + h(x.ly_khong_sua) + '</div>';
+  }
+  var k = frame('Chi tiết ca', html + '<div style="height:20px"></div>', footer ? { footer: footer } : {});
+  var g = k.querySelector('#bcca_ghi');
+  if (g) g.oninput = function () { bcCa.sua.ghi = g.value; };
+  Array.prototype.forEach.call(k.querySelectorAll('[data-bccagio]'), function (i) { i.oninput = i.onchange = function () { bcCa.sua[i.getAttribute('data-bccagio')] = i.value; }; });
+  ccGanBam(k, bcCaBam);
+}
+
+/* THUẦN v823: lý do gửi máy chủ, hoặc câu báo thiếu. */
+function bcLyDoSua(st) {
+  if (!st || !st.ly) return { loi: 'Chọn lý do sửa giờ.' };
+  var ghi = String(st.ghi || '').trim();
+  if (st.ly === 'Khác' && !ghi) return { loi: 'Lý do Khác: ghi chú rõ vì sao sửa.' };
+  return { ly_do: st.ly + (ghi ? ': ' + ghi : '') };
+}
+
+async function bcCaBam(e) {
+  var t, x = bcCa.kq || {}, st = bcCa.sua || {};
+  var g = document.querySelector('#bcca_ghi'); if (g) st.ghi = g.value;
+  if ((t = e.target.closest('[data-bccaly]'))) { st.ly = t.getAttribute('data-bccaly'); bcCaVe(); return; }
+  if (e.target.closest('[data-bccaluu]')) {
+    var l = bcLyDoSua(st);
+    if (l.loi) { toast(l.loi, 3000); return; }
+    if ((st.vao || '') === (x.vao_dung || '') && (st.ra || '') === (x.ra_dung || '')) { toast('Giờ chưa đổi.', 3000); return; }
+    var nut = e.target.closest('[data-bccaluu]'); nut.disabled = true;
+    try {
+      await api('vagabond.cham_cong.sua_gio', { ma: x.ma, vao: st.vao || '', ra: st.ra || '', ly_do: l.ly_do, ban_luu: x.ban_luu });
+      toast('Đã sửa giờ, đã báo nhân viên.', 3000);
+      go(scrBcCa, true);
+    } catch (er) { nut.disabled = false; toast(errMsg(er), 5000); }
+  }
 }
 
 function bcCacThang(homNay, so) {
@@ -156,15 +254,15 @@ async function bcBam(e) {
   if ((t = e.target.closest('[data-bcbp]'))) { bcS.bp = t.getAttribute('data-bcbp'); bcVe(); return; }
   if ((t = e.target.closest('[data-bcca]'))) {
     var r = (kq.dong || []).filter(function (x) { return x.ma === t.getAttribute('data-bcca'); })[0];
-    if (r) bcSuaGio(r);
+    if (r) bcMoCa(r.ma);
     return;
   }
   if ((t = e.target.closest('[data-bcnguoi]'))) {
     var x = (kq.nguoi || []).filter(function (n) { return n.nhan_vien === t.getAttribute('data-bcnguoi'); })[0];
     if (!x) return;
     sheet(x.ho_ten, x.dong.map(function (d) {
-      return { value: d.ma, label: d.ten_ngay + ' · ' + d.ten_ca + ' · ' + d.chu, phu: [d.vao ? 'vào ' + d.vao : 'chưa vào', d.ra ? 'ra ' + d.ra : 'chưa ra', (d.sua_vao || d.sua_ra) ? 'đã sửa' : ''].filter(Boolean).join(' · ') };
-    }), '', function (it) { var d = x.dong.filter(function (y) { return y.ma === it.value; })[0]; if (d) bcSuaGio(Object.assign({ ho_ten: x.ho_ten }, d)); }, x.dong.length > 7);
+      return { value: d.ma, label: d.ten_ngay + ' · ' + d.ten_ca + ' · ' + d.chu, phu: [d.vao ? 'vào ' + d.vao : 'chưa vào', d.ra ? 'ra ' + d.ra : 'chưa ra', (d.sua_vao || d.sua_ra) ? 'đã sửa' : '', bcCongChu(d, kq.gio_chuan_ps)].filter(Boolean).join(' · ') };
+    }), '', function (it) { bcMoCa(it.value); }, x.dong.length > 7);
     return;
   }
   if (e.target.closest('[data-bckhoa]')) {
