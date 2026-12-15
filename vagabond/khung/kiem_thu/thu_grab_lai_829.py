@@ -290,3 +290,19 @@ def _ly_do_gon():
 	dung("node chạy được: " + (r.stdout[-1500:] + r.stderr[-800:]), r.returncode == 0)
 	dung("đủ 5 ca", "5 dat, 0 hong" in r.stdout)
 	la("lý do Thiếu báo cáo vẫn hiện thẳng (vừa hai dòng)", len(T.LY_THIEU) <= 84, True)
+
+
+@ca("v829 Codex #794: chip 7/30/45 ngày lấy đúng số ngày (gồm hôm nay), tổng tiền khớp nhãn")
+def _khoang_dung_so_ngay():
+	nay = datetime.datetime(2027, 1, 20, 9, 0)
+	theo = {}
+	for i in range(70):
+		x = nay.date() - datetime.timedelta(days=i)
+		theo[x] = {"ngay": x, "trang_thai": T.TT_DU, "so_don": 1, "thuc_nhan_don": 100, "gia_von": 40, "lai_truoc_qc": 60, "qc_cp": 0}
+	for k in (7, 30, 45):
+		with um.patch.object(G, "_bay_gio", lambda: nay), um.patch.object(G, "_ngay_le", lambda: set()), \
+				um.patch.object(G, "_theo_ngay", lambda mc, tu, den, chi: {a: dict(b) for a, b in theo.items() if tu <= a <= den}):
+			kq = G._lai_grab(MC, k, chi={})
+		la("%d ngày: số dòng" % k, len(kq["dong"]), k)
+		la("%d ngày: ngày đầu" % k, kq["dong"][-1]["ngay"], (nay.date() - datetime.timedelta(days=k - 1)).isoformat())
+		la("%d ngày: tổng đơn" % k, kq["tong"]["so_don"], k)
