@@ -245,12 +245,12 @@ class _SoGia:
 		self.commit_luc = []
 
 	def sql(self, q, tham=None):
-		if "luc_gui=%s where trang_thai='Hoãn giờ im'" in q:
-			# Codex #425 vòng 9: tin hoãn của nhóm không còn bật thì Bỏ qua.
+		if "luc_gui=%s where trang_thai in ('Hoãn giờ im', 'Hoãn gom')" in q:
+			# Codex #425 vòng 9: tin hoãn (giờ im, v817 cả tin giữ tới giờ gom) của nhóm không còn bật thì Bỏ qua.
 			tt, loi, _luc, *bat = tham
 			assert q.count("%s") == 3 + len(bat)
 			for d in self.dong:
-				if d["trang_thai"] == "Hoãn giờ im" and d.get("chat_id") not in bat:
+				if d["trang_thai"] in ("Hoãn giờ im", "Hoãn gom") and d.get("chat_id") not in bat:
 					d["trang_thai"], d["loi"] = tt, loi
 			return []
 		if "where ma_lo=%s and trang_thai='Đang gửi gộp' and name in" in q:
@@ -261,11 +261,26 @@ class _SoGia:
 					d["trang_thai"], d["modified"] = tt, self.gio
 			return []
 		if q.rstrip().endswith("where ma_lo=%s and trang_thai='Đang gửi gộp'"):
-			# Vòng 11: mạng hỏng trước khi gửi, các phần chưa gọi của lô về Hoãn giờ im.
-			_luc, ma = tham
+			# Vòng 11: mạng hỏng trước khi gửi, các phần chưa gọi của lô về trạng thái giữ
+			# (Hoãn giờ im, v817 Hoãn gom cho lượt gom).
+			giu, _luc, ma = tham
 			for d in self.dong:
 				if d.get("ma_lo") == ma and d["trang_thai"] == "Đang gửi gộp":
-					d["trang_thai"], d["ma_lo"], d["modified"] = "Hoãn giờ im", None, self.gio
+					d["trang_thai"], d["ma_lo"], d["modified"] = giu, None, self.gio
+			return []
+		if "where trang_thai='Đang gửi gộp' and modified < %s and ma_tin in (" in q:
+			# v817: dòng gộp kẹt của lượt gom về Hoãn gom.
+			tt, _luc, han, *ma = tham
+			for d in self.dong:
+				if d["trang_thai"] == "Đang gửi gộp" and d.get("modified", self.gio) < han and d.get("ma_tin") in ma:
+					d["trang_thai"], d["ma_lo"], d["modified"] = tt, None, self.gio
+			return []
+		if "set trang_thai='Đang gửi gộp', ma_lo=%s, modified=%s where trang_thai=%s and name in (" in q:
+			# v817: nhận các tin Hoãn gom đã tới giờ theo tên, có điều kiện trạng thái.
+			ma, _luc, cu, *ten = tham
+			for d in self.dong:
+				if d["name"] in ten and d["trang_thai"] == cu:
+					d["trang_thai"], d["ma_lo"], d["modified"] = "Đang gửi gộp", ma, self.gio
 			return []
 		if "ma_lo=null" in q and "modified < %s" in q:
 			tt, _luc, cu, han = tham
@@ -284,8 +299,8 @@ class _SoGia:
 			return []
 		raise AssertionError("câu SQL lạ: " + q[:60])
 
-	def get_all(self, dt, filters=None, fields=None, order_by=None, limit_page_length=None):
-		ra = [_Dong(d) for d in self.dong if all(d.get(k) == v for k, v in (filters or {}).items())]
+	def get_all(self, dt, filters=None, fields=None, order_by=None, limit_page_length=None, limit_start=0):
+		ra = [_Dong(d) for d in self.dong if all(d.get(k) == v for k, v in (filters or {}).items())][limit_start or 0:]
 		return ra[:limit_page_length] if limit_page_length else ra
 
 	def get_value(self, dt, ten, fields=None, as_dict=False):

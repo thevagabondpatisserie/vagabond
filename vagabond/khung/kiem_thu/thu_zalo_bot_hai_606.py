@@ -158,9 +158,13 @@ def _mot_cua():
 	la("một chỗ gửi tin gọi _goi", src.count("_goi(method, body, bot)"), 1)
 	la("tên hàm gửi chỉ nằm ở goi_gui", (src.count('"sendMessage"'), src.count('"sendPhoto"')), (1, 1))
 	dung("_gui_zalo dùng goi_gui", "goi_gui(chat_id, tin, anh)" in src.split("def _gui_zalo", 1)[1].split("\ndef ", 1)[0])
-	for ham in ("def _gui_mot", "def xa_gio_im", "def chao_nhom", "def gui_thu"):
+	for ham in ("def _gui_mot", "def chao_nhom", "def gui_thu", "def _gui_cac_phan"):
 		than = src.split(ham, 1)[1].split("\ndef ", 1)[0]
 		dung(ham + " gửi qua _gui_zalo", "_gui_zalo(" in than and "_goi(" not in than)
+	# v817: xa_gio_im và tin gộp theo giờ (xa_tin_gom) gửi qua _gui_cac_phan, hàm này gọi _gui_zalo.
+	for ham in ("def xa_gio_im", "def xa_tin_gom"):
+		than = src.split(ham, 1)[1].split("\ndef ", 1)[0]
+		dung(ham + " gửi qua _gui_cac_phan", "_gui_cac_phan(" in than and "_goi(" not in than)
 	dung("không còn cách làm cứng hai bot", "BOT = (1, 2)" not in src and "_2\"" not in src and "TEN_BOT" not in src)
 
 

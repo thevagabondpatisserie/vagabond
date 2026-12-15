@@ -271,11 +271,12 @@ def _lich():
 
 	def gio(ham):
 		return [g for g, ds in cron.items() if ham in ds]
-	la("kiểm kê sáng", gio("vagabond.tin_tai_chinh.nhac_kiem_ke_sang"), ["30 7 * * *"])
+	# v817: kiểm kê sáng vào tin kho đầu ngày 06:00; tiền cuối ngày cùng 23:30 với báo cáo, gom 23:50.
+	la("kiểm kê sáng", gio("vagabond.tin_tai_chinh.nhac_kiem_ke_sang"), ["45 5 * * *"])
 	la("tiền ra", gio("vagabond.tin_tai_chinh.nhac_tien_ra"), ["0 8 * * *"])
 	la("tuần", gio("vagabond.tin_tai_chinh.gui_tuan"), ["0 8 * * 1"])
 	la("tháng", gio("vagabond.tin_tai_chinh.gui_thang"), ["0 8 5 * *"])
-	la("cuối ngày", gio("vagabond.tin_tai_chinh.gui_cuoi_ngay"), ["35 23 * * *"])
+	la("cuối ngày", gio("vagabond.tin_tai_chinh.gui_cuoi_ngay"), ["30 23 * * *"])
 
 
 # ------------------------------------------------------------- chạm hệ (hàm thật)

@@ -1052,6 +1052,8 @@ scheduler_events.setdefault("hourly", []).append("vagabond.don_web.doi_soat_uu_d
 scheduler_events.setdefault("hourly", []).append("vagabond.kenh_zalo.xa_gio_im")
 # Codex #425: gửi bù tin Zalo còn Chờ gửi (hàng đợi hỏng lúc xếp).
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.kenh_zalo.quet_cho_gui")
+# v817: gửi tin gom tới giờ (việc kho 06:00, kế toán 09:00, nhật ký kho 22:00, bản tin tối 23:50).
+scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.kenh_zalo.xa_tin_gom")
 # v606: báo cáo cuối ngày cho chủ vào nhóm Zalo đã tích tin "Báo cáo cuối ngày".
 scheduler_events.setdefault("cron", {}).setdefault("30 23 * * *", []).append("vagabond.bao_cao_chu.gui_cuoi_ngay")
 # v585: bản tin phát hành (cùng nguồn [ĐÃ DEPLOY] với Telegram) vào nhóm Zalo.
@@ -1160,10 +1162,11 @@ for _dt_tm in ("Purchase Order", "Purchase Receipt", "Purchase Invoice", "Suppli
 	doc_events[_dt_tm]["validate"] = ([_cu_tm] if isinstance(_cu_tm, str) else list(_cu_tm)) + [
 		"vagabond.thue_don_mua.bo_thue_ra_chung_tu_mua"]
 del _dt_tm, _cu_tm
-scheduler_events.setdefault("cron", {}).setdefault("0 7 * * *", []).append("vagabond.tin_kho.nhac_lo_sap_het_han")
+# v817: tin kho đầu ngày gom một tin lúc 06:00 (anh Việt chốt 14/12/2026), nên nơi phát chạy 05:40.
+scheduler_events.setdefault("cron", {}).setdefault("40 5 * * *", []).append("vagabond.tin_kho.nhac_lo_sap_het_han")
 # v660: đợt refill vừa qua ngày nhận đơn thì chốt số đã nhận một lần, giữ 60 ngày.
 scheduler_events.setdefault("cron", {}).setdefault("20 0 * * *", []).append("vagabond.refill.chot_dot_da_qua_nen")
-scheduler_events.setdefault("cron", {}).setdefault("0 7 * * *", []).append("vagabond.tin_kho.nhac_ton_duoi_muc")
+scheduler_events.setdefault("cron", {}).setdefault("40 5 * * *", []).append("vagabond.tin_kho.nhac_ton_duoi_muc")
 scheduler_events.setdefault("cron", {}).setdefault("0 8 * * *", []).append("vagabond.tin_kho.nhac_don_mua_tre_hen")
 scheduler_events.setdefault("cron", {}).setdefault("25 8 * * *", []).append("vagabond.tin_kho.nhac_hang_ve_chua_hoa_don")
 scheduler_events.setdefault("hourly", []).append("vagabond.tin_kho.nhac_chuyen_chua_nhan")
@@ -1180,7 +1183,7 @@ for _dt_v611, _sk_v611, _ham_v611 in (
 del _dt_v611, _sk_v611, _ham_v611, _cu_v611
 scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("vagabond.dat_ban.nhac_sap_toi")
 scheduler_events.setdefault("cron", {}).setdefault("30 20 * * *", []).append("vagabond.tin_kho.nhac_ycsx_ngay_mai")
-scheduler_events.setdefault("cron", {}).setdefault("0 8 * * *", []).append("vagabond.tin_kho.nhac_ycdc_treo")
+scheduler_events.setdefault("cron", {}).setdefault("40 5 * * *", []).append("vagabond.tin_kho.nhac_ycdc_treo")
 scheduler_events.setdefault("cron", {}).setdefault("0 8 * * *", []).append("vagabond.tin_ban_hang.nhac_tien_chua_gan")
 
 # v613 (anh Việt 27/10/2026): tin Zalo tồn kho, sản xuất (có ảnh bảng) và từng bước duyệt
@@ -1195,7 +1198,8 @@ for _dt_v613, _sk_v613, _ham_v613 in (
 del _dt_v613, _sk_v613, _ham_v613, _cu_v613
 for _gio_v613, _ham_v613 in (
 	("0 23 * * *", "vagabond.tin_ton_sx.gui_ton_quay_cuoi_ngay"),
-	("0 8 * * *", "vagabond.tin_ton_sx.nhac_ton_am"),
+	# v817: vào tin kho đầu ngày 06:00.
+	("40 5 * * *", "vagabond.tin_ton_sx.nhac_ton_am"),
 	("5 8 * * 1", "vagabond.tin_ton_sx.nhac_hang_nam_im"),
 	("45 20 * * *", "vagabond.tin_ton_sx.nhac_thieu_nvl_ngay_mai"),
 	("0 21 * * *", "vagabond.tin_ton_sx.gui_san_luong_bep"),
@@ -1222,11 +1226,13 @@ scheduler_events.setdefault("cron", {}).setdefault("40 3 * * *", []).append("vag
 # v628 (anh Việt duyệt mẫu 02/11/2026): tin Zalo Tài chính cho Ban giám đốc, kế toán, và
 # tin kiểm kê sáng cho bếp (tin_tai_chinh.py). Tin két lệch gọi thẳng từ ca_quay.chot_ca.
 for _gio_v628, _ham_v628 in (
-	("30 7 * * *", "vagabond.tin_tai_chinh.nhac_kiem_ke_sang"),
+	# v817: vào tin kho đầu ngày 06:00 (nhóm bếp).
+	("45 5 * * *", "vagabond.tin_tai_chinh.nhac_kiem_ke_sang"),
 	("0 8 * * *", "vagabond.tin_tai_chinh.nhac_tien_ra"),
 	("0 8 * * 1", "vagabond.tin_tai_chinh.gui_tuan"),
 	("0 8 5 * *", "vagabond.tin_tai_chinh.gui_thang"),
-	("35 23 * * *", "vagabond.tin_tai_chinh.gui_cuoi_ngay"),
+	# v817: cùng giờ báo cáo cuối ngày, hai tin gom thành một bản tin tối lúc 23:50.
+	("30 23 * * *", "vagabond.tin_tai_chinh.gui_cuoi_ngay"),
 	# Quỹ tiền mặt: nhắc kế toán phiếu nộp ngân hàng quá 2 ngày chưa thấy tiền về.
 	("10 8 * * *", "vagabond.quy_tien_mat.nhac_nop_chua_khop"),
 ):
