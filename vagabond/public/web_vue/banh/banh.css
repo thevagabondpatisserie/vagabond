@@ -1206,6 +1206,7 @@ html body .ph-rong{margin:0;padding:14px 16px;font-size:14px;line-height:1.45}
    thẻ thiệp miễn phí của từng chiếc bánh mùa vụ. Chữ không dưới 13 px. */
 .mua-luat{font-family:var(--sans);font-size:13px;line-height:1.5;color:var(--fog);margin-top:8px;text-wrap:pretty}
 .fine.mua-luat-ct{color:var(--amber)}
+.mua-luat.mua-ngung{margin-top:4px}
 .acc .acc-chu{flex:0 0 62px;width:62px;height:62px;display:grid;place-items:center;text-align:center;padding:4px;border:1px dashed var(--line);border-radius:8px;font-size:13px;line-height:1.2;color:var(--fog-2);overflow:hidden;overflow-wrap:anywhere}
 .mua-sot{margin-top:14px}
 .th-mua{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center;margin-top:12px}

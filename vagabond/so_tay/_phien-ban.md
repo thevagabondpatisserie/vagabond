@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v823
+- Bánh mùa Giáng sinh trên web: sốt chấm và lịch nhận
+
 ## v822
 - Quản lý đơn hàng đặt trước: mọi đơn theo ngày nhận và điểm bán
 

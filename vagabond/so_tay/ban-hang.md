@@ -1690,6 +1690,7 @@ Khách chọn tối đa 2 hũ cho mỗi bánh. Giá theo giá bán của mã hà
 - Ghi sai dạng thì máy không cho lưu và nói cách ghi đúng.
 - Bảng sốt để trống thì web không hiện mục sốt. Sốt chỉ bán kèm Panettone.
 - Mã sốt chưa đồng bộ Pancake thì đơn có sốt báo lỗi mã bán hàng.
+- Dưới dòng lịch nhận, tab In season ghi câu báo có thể ngưng nhận đặt khi đủ đơn. Đổi câu ở Biên tập web, nhóm Trang đặt bánh.
 
 ## Bánh mùa vụ trên web: trần mỗi ngày và ngưng nhận một ngày
 Từ khoá: trần mỗi ngày, giới hạn số bánh mỗi ngày, ngày đủ đơn, ngưng nhận ngày này, mở nhận lại, đặt xa ngày, bûche 23/12, lịch tháng
