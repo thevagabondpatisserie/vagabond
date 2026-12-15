@@ -172,6 +172,27 @@ function loiGoi(a, m) { return a.cho.filter(function (x) { return x.m === m; });
   tk[0].tra({ tk: [{ ma: 'TK-A' }] }); await nghi();
   la('danh sách tài khoản là của người đang chọn', vm.runInContext('[hsTkDs.tk[0].ma, hsTkHoan]', u.g), ['TK-B', 'TK-B']);
 
+  /* 6c. Codex #797: đã có tài khoản của A, đổi sang B, rời màn khi tài khoản của B chưa về.
+     Mở lại bản đang soạn phải hỏi lại tài khoản của B, không bày tài khoản A cho người B. */
+  var c = napApp();
+  vm.runInContext('hsTaoLoai = "Hoan ung HD"; hsTaoNguoiUng = "NUNG-A";', c.g);
+  await moTuKeToan(c, c.g.scrHoSoTTTao);
+  loiGoi(c, 'vagabond.ho_so_tt.ds_ncc_chon')[0].tra({ ncc: [] }); await nghi();
+  loiGoi(c, 'vagabond.ho_so_tt.ds_nguoi_ung')[0].tra({ ncc: [] }); await nghi();
+  loiGoi(c, 'vagabond.ho_so_tt.ds_tk_hoan_ung')[0].tra({ tk: [{ ma: 'TK-A' }] }); await nghi();
+  la('đã nạp tài khoản của A', vm.runInContext('[hsTkCua, hsTkDs.tk[0].ma]', c.g), ['NUNG-A', 'TK-A']);
+  vm.runInContext('hsTaoNguoiUng = "NUNG-B";', c.g); c.g.go(c.g.scrHoSoTTTao, true); await nghi();
+  loiGoi(c, 'vagabond.ho_so_tt.ds_ncc_chon')[1].tra({ ncc: [] }); await nghi();
+  bamTrangChu(c); await nghi();
+  loiGoi(c, 'vagabond.ho_so_tt.ds_tk_hoan_ung')[1].tra({ tk: [{ ma: 'TK-B' }] }); await nghi();
+  la('rời màn giữa lúc tải: chủ bộ nhớ đệm và danh sách cùng giữ người cũ', vm.runInContext('[hsTkCua, hsTkDs.tk[0].ma]', c.g), ['NUNG-A', 'TK-A']);
+  c.g.go(c.g.scrHoSoTTTao); await nghi();
+  var ncc3 = loiGoi(c, 'vagabond.ho_so_tt.ds_ncc_chon'); if (ncc3[2]) { ncc3[2].tra({ ncc: [] }); await nghi(); }
+  var tk3 = loiGoi(c, 'vagabond.ho_so_tt.ds_tk_hoan_ung');
+  la('mở lại thì hỏi lại tài khoản của B', tk3.length >= 3 ? tk3[2].ts.nguoi : null, 'NUNG-B');
+  if (tk3[2]) { tk3[2].tra({ tk: [{ ma: 'TK-B' }] }); await nghi(); }
+  la('bày tài khoản của B', vm.runInContext('[hsTkCua, hsTkDs.tk[0].ma]', c.g), ['NUNG-B', 'TK-B']);
+
   /* 7. Lô chi: chip gọi thẳng scrLoChi (không qua render), lời đáp đảo thứ tự. */
   var k = napApp();
   await moTuKeToan(k, function () { return k.g.scrLoChiXem('LC-THU-1'); });

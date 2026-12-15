@@ -42343,17 +42343,19 @@ async function scrHoSoTTTao() {
   var hsDoiNguoi = laHU && hsTaoNguoiUng && hsTkCua !== hsTaoNguoiUng;
   if (laHU && hsTaoNguoiUng && (hsDoiNguoi || !hsTkDs)) {
     if (hsDoiNguoi) {
-      hsTkCua = hsTaoNguoiUng; hsTkHoan = '';
+      hsTkHoan = '';
       /* Đổi người ứng: giao dịch đã nối là của tài khoản người cũ, gỡ hết. */
       hsGdCua = {};
     }
-    var tkDs;
-    try { tkDs = await api('vagabond.ho_so_tt.ds_tk_hoan_ung', { nguoi: hsTaoNguoiUng }); }
+    var nguoiNap = hsTaoNguoiUng, tkDs;
+    try { tkDs = await api('vagabond.ho_so_tt.ds_tk_hoan_ung', { nguoi: nguoiNap }); }
     catch (e4) { tkDs = { tk: [], doan: 0 }; }
     /* #793: lời đáp muộn của người ứng CŨ không được ghi đè danh sách tài khoản nhận tiền
-       của người đang chọn (chọn nhầm tài khoản là chuyển nhầm tiền). */
+       của người đang chọn (chọn nhầm tài khoản là chuyển nhầm tiền). Chủ bộ nhớ đệm
+       (hsTkCua) và danh sách (hsTkDs) đổi CÙNG lúc, sau khi kiểm: rời màn giữa lúc tải thì
+       cả hai giữ nguyên người cũ, mở lại thấy lệch người nên tải lại (Codex #797). */
     if (!conMan()) return;
-    hsTkDs = tkDs;
+    hsTkCua = nguoiNap; hsTkDs = tkDs;
     /* Chi co dung MOT tai khoan thi chon san cho do mot nhip bam. Co tu HAI
        tro len thi de trong va bat chon tay: ACB voi OCB nhin luot rat giong
        nhau, may chon ho la may chon sai ma khong ai hay. */
