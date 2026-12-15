@@ -120,6 +120,7 @@ def _nguon_sua():
 	with patch.object(G, "_ngay_le", lambda: set()):
 		kq = G._lai_grab(mc, 30, chi=chi)
 	la("màn đọc đúng ba ngày của ca", sorted(r["ngay"] for r in kq["dong"]), sorted(x.isoformat() for x in so))
-	la("đếm trạng thái", [x["so"] for x in kq["dem_tt"]], [1, 1, 1])
+	# Hai ngày có báo cáo đều có đơn chưa nối hoá đơn nên Chưa đủ; ngày giữa Thiếu báo cáo.
+	la("đếm trạng thái", [x["so"] for x in kq["dem_tt"]], [0, 2, 1])
 	nen = [r["name"] for r in kq["dong"]]
 	dung("màn không đọc số ngoài ca", set(nen) <= set(chi))
