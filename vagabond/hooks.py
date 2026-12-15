@@ -1398,3 +1398,5 @@ scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vaga
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.hop_thu_don.quet_tien_chat")
 # v772 Gợi ý cho Sales (Chat tư vấn khách): mỗi phút gom hội thoại khách đã ngừng nhắn để trợ lý đọc một lượt.
 scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vagabond.hop_thu_goi_y.quet")
+# v811 Trợ lý trả lời khách: mỗi ngày câu trợ lý Sales sửa rồi gửi thành câu mẫu chờ duyệt.
+scheduler_events.setdefault("daily", []).append("vagabond.tro_ly_hoc.gom_cau_sua")

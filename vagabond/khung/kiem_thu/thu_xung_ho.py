@@ -48,7 +48,8 @@ CHUA_TEP_PY = {"mau_chuan.py"}
 # v777: LUAT_GOI_Y_THEM (goi_y_sales_thuan.py) dặn trợ lý soạn câu hỏi khách phần
 # còn thiếu, cũng là câu Sales gửi khách, cùng lý do như trên.
 # v810: CAU_HOI_XUNG (hop_thu_thuan.py) là câu trợ lý hỏi khách mới anh hay chị, cùng lý do.
-CHUA_HANG = ("LOI_NHAN_MAU", "LOI_NHAN_HD_MAU", "LUAT_SALES_GUI_KHACH", "LUAT_GOI_Y_THEM", "CAU_HOI_XUNG")
+# v811: LUAT_THEM (hop_thu_tro_ly.py) là luật thêm cho trợ lý soạn câu gửi khách, cùng lý do.
+CHUA_HANG = ("LOI_NHAN_MAU", "LOI_NHAN_HD_MAU", "LUAT_SALES_GUI_KHACH", "LUAT_GOI_Y_THEM", "CAU_HOI_XUNG", "LUAT_THEM")
 
 CAU_SALES_GUI_KHACH = {
 	"Anh chị xem giúp em phần Điều 2 rồi phản hồi trước thứ Sáu ạ.",

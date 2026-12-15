@@ -559,10 +559,21 @@ def gio_hop_le(s):
 
 # v810 (#774): tên chủ đề để ghi lý do chờ duyệt cho Sales đọc.
 TEN_CHU_DE = {"hoi_gia": "Hỏi giá", "hoi_vi": "Hỏi vị", "gio_giao": "Giờ giao", "chao_hoi": "Chào hỏi",
-	"dat_don": "Chốt đơn", "muon_dat": "Muốn đặt", "khieu_nai": "Khiếu nại", "khac": "Câu khác"}
+	"dat_don": "Chốt đơn", "muon_dat": "Muốn đặt", "khieu_nai": "Khiếu nại", "khac": "Câu khác",
+	# v811 (#774 mục 7.3): chủ đề mới. Ba chủ đề đầu mở tự gửi được (CHU_DE_MO_DUOC) khi anh Việt
+	# hoặc quản lý Sales duyệt sau bộ đề; ba chủ đề sau chỉ để xếp loại và ghi lý do.
+	"tu_van_chon": "Tư vấn chọn bánh", "bao_quan": "Bảo quản", "thong_tin_quan": "Thông tin quán",
+	"thanh_toan": "Thanh toán", "hoi_don": "Hỏi đơn đã đặt", "con_banh": "Còn bánh"}
+CHU_DE_MO_DUOC = ("tu_van_chon", "bao_quan", "thong_tin_quan")
+# Chủ đề luôn chờ duyệt ở mọi chế độ: số tài khoản, QR (lộ tiền), hỏi đơn đã đặt (lộ đơn nhầm người).
+CHU_DE_LUON_CHO = ("thanh_toan", "hoi_don")
+# Chủ đề mới chỉ tự gửi khi đã mở (ô "Chủ đề tự gửi thêm"), ở CẢ Tự động lẫn Duyệt tin quan trọng
+# (Codex #774: chưa qua bộ đề thì chưa tự gửi). Còn bánh không mở được: luôn chờ.
+CHU_DE_MOI = CHU_DE_MO_DUOC + ("con_banh",)
 
 
-def quyet_va_ly_do(che_do, kenh_tu_dong, nhom, nhom_bat, can_nguoi, chu_de, trong_gio_lam, muon_dat_ok=False):
+def quyet_va_ly_do(che_do, kenh_tu_dong, nhom, nhom_bat, can_nguoi, chu_de, trong_gio_lam, muon_dat_ok=False,
+		chu_de_them=()):
 	"""Câu trợ lý soạn: ('cho_duyet' | 'tu_gui' | 'hen', lý do cho Sales đọc). THUẦN, MỘT nguồn
 	quyết cho trợ lý (quyet_gui gọi lại hàm này).
 
@@ -571,7 +582,9 @@ def quyet_va_ly_do(che_do, kenh_tu_dong, nhom, nhom_bat, can_nguoi, chu_de, tron
 	- Trợ lý tự báo cần người, hay dính nhóm quan trọng đang bật: chờ duyệt.
 	- Duyệt tin quan trọng: chỉ tự gửi câu hỏi thường gặp (CHU_DE_THUONG), và v810 (#774)
 	  câu "muốn đặt" khi máy chủ đã kiểm muon_dat_ok (muon_dat_hop_le): khi đó nhóm Nhận đơn
-	  không chặn, vì câu trả lời chỉ hỏi thông tin, không nhận đơn.
+	  không chặn, vì câu trả lời chỉ hỏi thông tin, không nhận đơn. v811: thêm chủ đề trong
+	  chu_de_them (ô "Chủ đề tự gửi thêm", chỉ nhận chủ đề thuộc CHU_DE_MO_DUOC).
+	- v811: chủ đề mới (CHU_DE_MOI) chưa mở thì chờ duyệt ở mọi chế độ.
 	- Tự động: tự gửi mọi câu còn lại.
 	"""
 	if che_do not in CHE_DO:
@@ -584,6 +597,8 @@ def quyet_va_ly_do(che_do, kenh_tu_dong, nhom, nhom_bat, can_nguoi, chu_de, tron
 		return "hen", "Ngoài giờ trợ lý làm việc"
 	if can_nguoi:
 		return "cho_duyet", "Trợ lý báo cần Sales xem"
+	if chu_de in CHU_DE_LUON_CHO:
+		return "cho_duyet", "Chủ đề %s luôn chờ Sales duyệt" % TEN_CHU_DE[chu_de]
 	nhom = set(nhom or ())
 	md = chu_de == "muon_dat"
 	if md and not muon_dat_ok:
@@ -594,7 +609,10 @@ def quyet_va_ly_do(che_do, kenh_tu_dong, nhom, nhom_bat, can_nguoi, chu_de, tron
 	if dinh:
 		ten = dict((a, b) for a, b, _ in NHOM_QUAN_TRONG)
 		return "cho_duyet", "Nhóm " + ", ".join(ten[x] for x in dinh)
-	if che_do == "duyet_quan_trong" and chu_de not in CHU_DE_THUONG and not md:
+	them = set(x for x in (chu_de_them or ()) if x in CHU_DE_MO_DUOC)
+	if chu_de in CHU_DE_MOI and chu_de not in them:
+		return "cho_duyet", "Chủ đề %s chưa mở tự gửi (quản lý Sales mở sau khi chạy bộ đề)" % TEN_CHU_DE[chu_de]
+	if che_do == "duyet_quan_trong" and chu_de not in CHU_DE_THUONG and chu_de not in them and not md:
 		return "cho_duyet", "Chủ đề %s chỉ tự gửi ở chế độ Tự động" % TEN_CHU_DE.get(chu_de, TEN_CHU_DE["khac"])
 	return "tu_gui", ""
 
@@ -602,6 +620,17 @@ def quyet_va_ly_do(che_do, kenh_tu_dong, nhom, nhom_bat, can_nguoi, chu_de, tron
 def quyet_gui(che_do, kenh_tu_dong, nhom, nhom_bat, can_nguoi, chu_de, trong_gio_lam, muon_dat_ok=False):
 	"""Như quyet_va_ly_do, chỉ trả quyết định. THUẦN."""
 	return quyet_va_ly_do(che_do, kenh_tu_dong, nhom, nhom_bat, can_nguoi, chu_de, trong_gio_lam, muon_dat_ok)[0]
+
+
+def doc_chu_de_them(gia_tri):
+	"""THUẦN: ô "Chủ đề tự gửi thêm" (JSON danh sách) -> chỉ giữ chủ đề thuộc CHU_DE_MO_DUOC."""
+	import json
+
+	try:
+		ds = json.loads(gia_tri) if isinstance(gia_tri, str) and gia_tri.strip() else (gia_tri or [])
+	except ValueError:
+		ds = []
+	return [x for x in CHU_DE_MO_DUOC if x in (ds if isinstance(ds, list) else [])]
 
 
 # ---------------------------------------------------------------- v810 (#774) câu "muốn đặt"
@@ -816,7 +845,7 @@ def doc_tra_loi_tro_ly(chu):
 TRAN_MON_TRO_LY = 3
 # #774 mục 3.3, 3.5: thẻ món chỉ đi theo câu tư vấn món (giá, vị, cỡ). Câu "muốn đặt" chỉ hỏi ngày,
 # món và gửi link; chào hỏi, giờ giao, khiếu nại, đặt đơn không kèm thẻ dù mô hình trả mã.
-CHU_DE_KEM_THE = ("hoi_gia", "hoi_vi", "khac")
+CHU_DE_KEM_THE = ("hoi_gia", "hoi_vi", "khac", "tu_van_chon")
 
 
 def mon_theo_chu_de(chu_de, ma_ds):
@@ -1602,3 +1631,13 @@ def duoc_tu_noi(hang):
 	if not hang:
 		return False
 	return not (hang.get("khach") or int(hang.get("khong_tu_noi") or 0))
+
+
+# v811 (#774 mục 7.2): chủ đề câu mẫu ưu tiên theo loại chat của hội thoại (đoán trước khi gọi AI).
+_CHU_DE_THEO_LOAI = {"Hỏi mua": "tu_van_chon", "Chốt đơn": "dat_don", "Khiếu nại": "khieu_nai",
+	"Hỏi thông tin": "gio_giao"}
+
+
+def chu_de_tu_loai(loai_chat):
+	"""THUẦN: loại chat -> chủ đề câu mẫu nên đưa trước; không rõ thì None."""
+	return _CHU_DE_THEO_LOAI.get(str(loai_chat or ""))

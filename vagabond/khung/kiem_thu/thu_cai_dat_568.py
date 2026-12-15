@@ -298,7 +298,8 @@ def _():
 	# v715: công tắc In sẵn nội dung các trang đặt bánh khác (Check, mặc định tắt), thêm mới.
 	# v774: hai ô Giọng văn AI bài đăng (The Vagabond, Sonneto), thêm mới, để trống là mặc định.
 	# v780: bốn ô ngưỡng Lô chi MB, thêm mới, để trống là mặc định (lo_chi.cai_dat).
-	la("ô có giá trị mới thêm", sorted(moi - can_co - _o_cu()), sorted(["html_du_lieu_app", "bai_dang_giong_vgb", "bai_dang_giong_so", "nguon_phi_giao_web", "mien_phi_giao_km",
+	# v811: ô Khoá Meta Model API (Muse Ember, bộ đề so mô hình), thêm mới.
+	la("ô có giá trị mới thêm", sorted(moi - can_co - _o_cu()), sorted(["html_du_lieu_app", "bai_dang_giong_vgb", "bai_dang_giong_so", "nguon_phi_giao_web", "mien_phi_giao_km", "meta_model_khoa",
 		"onepay_access_code", "onepay_bat", "onepay_cong", "onepay_hash_code", "onepay_merchant", "onepay_query_password",
 		"onepay_query_user", "web_ban_vue", "web_ten_mien_chinh", "web_in_san", "web_in_san_khac", "indexnow_bat", "indexnow_khoa", "indexnow_tao_khoa", "indexnow_gui_het", "indexnow_lan_gui", "lo_chi_lech_pt", "lo_chi_lech_tran", "lo_chi_nguong_xem", "lo_chi_tk_moi_ngay", "zalo_bot_ma_cuoi", "zalo_bot_phu", "zalo_nhom_the",
 		"zalo_oa_anh", "zalo_oa_bat", "zalo_oa_id", "zalo_oa_khoa_webhook", "zalo_oa_uid_thu", "zalo_tac_vu",

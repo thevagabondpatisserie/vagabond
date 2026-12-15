@@ -2859,6 +2859,57 @@ Từ khoá: trợ lý không tự trả lời, chờ duyệt vì, trợ lý tr�
 - Câu hỏi anh hay chị chỉ tự gửi khi kênh bật tự gửi, trong giờ làm, không ở Duyệt từng tin.
 - Khách im hơn một ngày rồi nhắn lại: trợ lý theo lượt mới, vẫn nhớ món, ngày đã nói.
 
+## Chat tư vấn khách: trợ lý đọc tư liệu mới, học câu mẫu Sales
+Từ khoá: tư liệu mới, trợ lý học, câu mẫu, lưu làm câu mẫu, câu trợ lý tốt, chưa tốt, sổ tay chia mục, sổ địa chỉ, còn nhận, ưu đãi đơn đầu web
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý Sales, giám đốc | Cài đặt trợ lý, mục Trợ lý học từ đâu | [[Lưu cài đặt]] |
+| Sales | Chat tư vấn khách, khung hội thoại | [[Lưu làm câu mẫu]] |
+
+**Các bước**
+1. Quản lý Sales bật công tắc Tư liệu mới, bấm [[Lưu cài đặt]]. Mặc định tắt.
+2. Bật rồi thì trợ lý đọc mô tả món khách nhắc, Sổ địa chỉ của khách đã nối hồ sơ, số bánh còn nhận của ngày khách nói, ưu đãi đơn đầu web, câu mẫu đã duyệt. Trợ lý hỏi ngày nhận trước khi tư vấn món.
+3. Sổ tay chia mục: bấm [[Thêm mục]], ghi tên mục (Giao hàng, Dĩa nĩa...) và nội dung. Mục quá 60 ngày chưa sửa có nhãn Cần xem lại.
+4. Sales chạm vào tin đã gửi: [[Lưu làm câu mẫu]], hoặc [[Câu trợ lý tốt]], [[Câu trợ lý chưa tốt]] kèm lý do. Câu soạn sẵn cũng có hai nút đánh giá.
+
+**Lưu ý**
+- Câu Sales sửa từ bản trợ lý tự thành câu mẫu chờ duyệt mỗi đêm.
+- Số điện thoại, số tài khoản, email trong câu mẫu được che.
+
+## Câu mẫu trợ lý: duyệt, rút từ hội thoại cũ, mở chủ đề tự gửi
+Từ khoá: duyệt câu mẫu, rút câu mẫu, hội thoại cũ, chủ đề tự gửi, Sales gửi nguyên văn, nên mở
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý Sales, giám đốc | Cài đặt trợ lý, nút Câu mẫu trợ lý | [[Duyệt]] |
+
+**Các bước**
+1. Cài đặt trợ lý, bấm [[Câu mẫu trợ lý]].
+2. Chọn chip Chờ duyệt, chủ đề, khoảng ngày; gõ ô tìm. Mỗi câu bấm [[Duyệt]], [[Sửa]] hoặc [[Bỏ]]. Một người duyệt là đủ.
+3. Lần đầu bấm [[Rút câu mẫu từ hội thoại cũ]]: máy lấy tối đa 200 câu Sales trả lời, chia đều theo loại chat (cả khách hỏi rồi im, khiếu nại).
+4. Bảng trên cùng: 14 ngày Sales gửi nguyên văn, sửa, bỏ câu trợ lý theo chủ đề. Chủ đề có nhãn Nên mở thì bật công tắc để trợ lý tự gửi ở Duyệt tin quan trọng.
+
+**Lưu ý**
+- Chỉ câu đã duyệt mới vào tư liệu trợ lý.
+- Thanh toán, hỏi đơn đã đặt luôn chờ Sales duyệt.
+
+## Bộ đề trợ lý: chấm 60 câu, so mô hình Muse Ember
+Từ khoá: bộ đề, chấm trợ lý, so mô hình, Muse Ember, Meta Model API, khoá Meta
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý Sales, giám đốc | Cài đặt trợ lý, nút Bộ đề, so mô hình | [[Mô hình đang dùng]] |
+
+**Các bước**
+1. Cài đặt trợ lý, bấm [[Bộ đề, so mô hình]].
+2. Bấm [[Mô hình đang dùng]] để chấm 60 câu hỏi giả (khoảng 5 tới 10 phút). Không gửi tin cho khách nào.
+3. Muốn so Muse Ember: giám đốc dán khoá tạo ở dev.meta.ai vào ô Khoá Meta Model API, bấm [[Lưu khoá]], rồi bấm [[Muse Ember 1.1]].
+4. Chạm một lượt để xem điểm theo nhóm và các câu chưa đạt.
+
+**Lưu ý**
+- Câu gửi khách thật vẫn dùng mô hình đang chọn ở Cài đặt chung.
+
 ## Quản lý đơn hàng đặt trước: mọi đơn theo ngày nhận và điểm bán
 Từ khoá: đơn đặt trước, đơn tương lai, đơn ngày mai, đơn của điểm bán, sổ đơn, danh sách đơn, đơn web, đơn chat, cần chuẩn bị bao nhiêu bánh
 

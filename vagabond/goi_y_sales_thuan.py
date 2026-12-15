@@ -36,6 +36,9 @@ MAU_LOAI = {"Khiếu nại": "do", "Chốt đơn": "xa", "Hỏi mua": "va", "H�
 LOAI_TU_CHU_DE = {
 	"hoi_gia": "Hỏi mua", "hoi_vi": "Hỏi mua", "dat_don": "Chốt đơn", "muon_dat": "Hỏi mua", "khieu_nai": "Khiếu nại",
 	"gio_giao": "Hỏi thông tin", "chao_hoi": "Khác", "khac": "Khác",
+	# v811 (#774 mục 7.3): chủ đề mới của trợ lý.
+	"tu_van_chon": "Hỏi mua", "con_banh": "Hỏi mua", "bao_quan": "Hỏi thông tin", "thong_tin_quan": "Hỏi thông tin",
+	"hoi_don": "Hỏi thông tin", "thanh_toan": "Chốt đơn",
 }
 
 # Việc gợi ý được phép, và chữ trên nút. Không có việc nào tự gửi khách: nút chỉ mở đúng

@@ -1,0 +1,95 @@
+{
+ "actions": [],
+ "creation": "2026-12-14 22:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "module": "Vagabond",
+ "name": "Vagabond Lan Cham Tro Ly",
+ "modified": "2026-12-14 23:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "description": "Một lượt chạy bộ đề Trợ lý trả lời khách: mô hình, điểm theo chủ đề. Không gửi tin cho khách.",
+ "permissions": [
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Sales Manager"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Giám đốc"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "VGB - Quản lý cửa hàng"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "write": 1,
+   "create": 1,
+   "role": "System Manager"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "links": [],
+ "field_order": [
+  "mo_hinh",
+  "trang_thai",
+  "dat",
+  "tong",
+  "loi",
+  "ket_qua",
+  "nguoi"
+ ],
+ "fields": [
+  {
+   "fieldname": "mo_hinh",
+   "fieldtype": "Data",
+   "label": "Mô hình",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "options": "Đang chạy\nXong\nLỗi",
+   "default": "Đang chạy",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "dat",
+   "fieldtype": "Int",
+   "label": "Đạt",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "tong",
+   "fieldtype": "Int",
+   "label": "Tổng"
+  },
+  {
+   "fieldname": "loi",
+   "fieldtype": "Small Text",
+   "label": "Lỗi"
+  },
+  {
+   "fieldname": "ket_qua",
+   "fieldtype": "Long Text",
+   "label": "Kết quả (JSON)",
+   "hidden": 1
+  },
+  {
+   "fieldname": "nguoi",
+   "fieldtype": "Link",
+   "label": "Người chạy",
+   "options": "User",
+   "read_only": 1
+  }
+ ],
+ "autoname": "hash"
+}

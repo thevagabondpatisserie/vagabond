@@ -1,0 +1,45 @@
+{
+ "actions": [],
+ "creation": "2026-12-14 22:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "module": "Vagabond",
+ "name": "Vagabond Muc So Tay Tro Ly",
+ "modified": "2026-12-14 22:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "description": "Một mục sổ tay trả lời khách (giao hàng, thanh toán, bảo quản...)",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "links": [],
+ "field_order": [
+  "tieu_de",
+  "noi_dung",
+  "cap_nhat"
+ ],
+ "fields": [
+  {
+   "fieldname": "tieu_de",
+   "fieldtype": "Data",
+   "label": "Tiêu đề",
+   "in_list_view": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "noi_dung",
+   "fieldtype": "Long Text",
+   "label": "Nội dung",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cap_nhat",
+   "fieldtype": "Date",
+   "label": "Cập nhật",
+   "in_list_view": 1
+  }
+ ],
+ "istable": 1,
+ "editable_grid": 1
+}

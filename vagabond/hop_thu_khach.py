@@ -587,6 +587,9 @@ def gui_trong_khoa(ht, chu, nguon, nguoi, khoa_gui, du_thao=None, tin_khach_cuoi
 			frappe.throw("Câu trợ lý soạn này đã được gửi hoặc bỏ. Mở lại hội thoại.")
 		if (d.noi_dung or "").strip() != chu:
 			nguon = "Sales"
+			# v811 (#774 mục 7.2): giữ bản trợ lý soạn để học chỗ Sales sửa (lần sửa đầu là bản gốc).
+			if not d.get("ban_tro_ly"):
+				d.ban_tro_ly = d.noi_dung or ""
 		d.update({"noi_dung": chu, "trang_thai": "Đang gửi", "nguon": nguon, "nguoi": nguoi, "luc": bay_gio,
 			"khoa_gui": khoa_gui or "", "loi": ""})
 		d.save(ignore_permissions=True)
@@ -847,11 +850,13 @@ def mo(ht=None, truoc=None):
 	if truoc:
 		loc["luc"] = ["<", truoc]
 	tin = frappe.get_all(DT_TIN, filters=loc, fields=["name", "chieu", "loai", "noi_dung", "tep", "luc", "nguon",
-		"nguoi", "trang_thai", "loi", "dua_tren", "the_mon"], order_by="luc desc, creation desc", limit_page_length=TRANG_TIN + 1)
+		"nguoi", "trang_thai", "loi", "dua_tren", "the_mon", "chu_de", "danh_gia"], order_by="luc desc, creation desc",
+		limit_page_length=TRANG_TIN + 1)
 	con_cu = 1 if len(tin) > TRANG_TIN else 0
 	tin = list(reversed(tin[:TRANG_TIN]))
 	du_thao = frappe.get_all(DT_TIN, filters={"hoi_thoai": ht, "trang_thai": "Chờ duyệt"},
-		fields=["name", "noi_dung", "dua_tren", "nhom", "luc", "ly_do_cho", "mon_kem"], order_by="luc desc", limit_page_length=3)
+		fields=["name", "noi_dung", "dua_tren", "nhom", "luc", "ly_do_cho", "mon_kem", "chu_de", "danh_gia"], order_by="luc desc",
+		limit_page_length=3)
 	ghi_chu = frappe.get_all(DT_TIN, filters={"hoi_thoai": ht, "chieu": "Nội bộ"},
 		fields=["name", "noi_dung", "tep", "luc", "nguoi"], order_by="luc desc", limit_page_length=20)
 	ten = _ten_nguoi([x.nguoi for x in tin] + [x.nguoi for x in ghi_chu] + [h.sales])
@@ -1263,11 +1268,40 @@ def cai_dat():
 		"gio_tu": c.get("gio_tu") or t.GIO_LAM_MAC_DINH[0],
 		"gio_den": c.get("gio_den") or t.GIO_LAM_MAC_DINH[1],
 		"so_tay": c.get("so_tay") or "",
+		# v811 (#774 mục 7): tư liệu mới của trợ lý và sổ tay chia mục.
+		"tl_tu_lieu_moi": cint(c.get("tl_tu_lieu_moi")),
+		"so_tay_muc": _muc_so_tay_man(c),
 		"co_khoa_meta": 1 if _khoa_cd(c, "meta_verify_token") else 0,
 		"duoc_sua": 1 if _co(VAI_CAI) else 0,
 		"cua_nhan_meta": "/api/method/vagabond.hop_thu_khach.meta",
 		"ket_noi": _ket_noi(c),
 	}
+
+
+def _muc_so_tay_man(c):
+	from frappe.utils import nowdate
+
+	from vagabond import tro_ly_tu_lieu as TL
+	from vagabond import tro_ly_tu_lieu_thuan as TT
+
+	muc = TL.muc_so_tay(c)
+	can = set(TT.muc_can_xem(muc, nowdate()))
+	return [dict(m, can_xem=1 if m["tieu_de"] in can else 0) for m in muc]
+
+
+def _luu_muc_so_tay(c, ds):
+	"""v811: bảng con sổ tay chia mục. Mục đổi chữ thì ghi ngày cập nhật hôm nay; mục giữ nguyên
+	giữ ngày cũ (nhắc xem lại sau 60 ngày)."""
+	from frappe.utils import nowdate
+
+	cu = {(r.tieu_de or "", r.noi_dung or ""): str(r.cap_nhat or "") for r in (c.get("so_tay_muc") or [])}
+	c.set("so_tay_muc", [])
+	for m in (ds or [])[:30]:
+		td = str((m or {}).get("tieu_de") or "").strip()[:80]
+		nd = str((m or {}).get("noi_dung") or "").strip()[:8000]
+		if not td or not nd:
+			continue
+		c.append("so_tay_muc", {"tieu_de": td, "noi_dung": nd, "cap_nhat": cu.get((td, nd)) or nowdate()})
 
 
 def _form_cai_dat(c):
@@ -1421,6 +1455,10 @@ def luu_cai_dat(du_lieu=None):
 		form_khach.luu_tu_man(c, d["form_khach"])
 	if d.get("so_tay") is not None:
 		c.so_tay = str(d["so_tay"])[:60000]
+	if d.get("tl_tu_lieu_moi") is not None:
+		c.tl_tu_lieu_moi = 1 if cint(d["tl_tu_lieu_moi"]) else 0
+	if d.get("so_tay_muc") is not None:
+		_luu_muc_so_tay(c, d["so_tay_muc"] if isinstance(d["so_tay_muc"], list) else [])
 	c.flags.ignore_permissions = True
 	c.save()
 	frappe.db.commit()
