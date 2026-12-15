@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v831
+- Không đổi thao tác: bấm Trang chủ, lùi hay đổi lọc khi Hồ sơ thanh toán, Lô chi đang tải thì lời đáp cũ không còn vẽ đè màn mới (#793).
+
 ## v827
 - Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
 - Trần chi AI mỗi ngày
