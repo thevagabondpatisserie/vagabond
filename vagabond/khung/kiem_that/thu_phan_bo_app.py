@@ -165,6 +165,31 @@ def _():
     la("hết nợ", float(hd.outstanding_amount), 0.0)
 
 
+@ca("v823 trả trước NCC đã cấn hết vào hoá đơn vẫn nhận ra đơn mua gốc (chị Dung 15/12)")
+def _():
+    # ERPNext v16 cấn trừ khoản ứng trước bằng cách xoá dòng trỏ đơn mua và
+    # thêm dòng trỏ hoá đơn mua mang dấu advance_voucher_*. Màn Hồ sơ thanh
+    # toán (tra_truoc.gom_phieu) phải đọc được dấu đó, không thì phiếu biến
+    # mất. Ca đọc lại bảng tham chiếu THẬT sau khi cấn, chỉ của phiếu ca dựng.
+    from vagabond import tra_truoc as tt
+    hd, pe, g = _coc(theo_po=True)
+    po = [r.reference_name for r in pe.references if r.reference_doctype == "Purchase Order"]
+    la("trước khi cấn phiếu trỏ đúng một đơn mua", len(po), 1)
+    kq = coc_app.can_coc(hd.supplier, pe.name,
+        [{"hoa_don": hd.name, "so_tien": 3000000}], "coc-po-823-0001")
+    la("cấn được", kq["ok"], 1)
+    dong = frappe.get_all("Payment Entry Reference",
+        filters={"parent": pe.name},
+        fields=["parent", "reference_doctype", "reference_name",
+            "advance_voucher_type", "advance_voucher_no"],
+        order_by="idx asc")
+    la("cấn hết thì không còn dòng trỏ thẳng đơn mua",
+        [d.reference_name for d in dong if d.reference_doctype == "Purchase Order"], [])
+    neo = tt.neo_don_mua(dong)
+    la("vẫn nhận ra đơn mua gốc và hoá đơn đã cấn",
+        neo.get(pe.name), {"don": po, "hd": [hd.name]})
+
+
 @ca("APP cọc: bộ đối chiếu lõi không cắt mất hóa đơn thứ 51")
 def _():
     dau, pe, g = _coc()

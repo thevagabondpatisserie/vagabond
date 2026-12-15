@@ -149,7 +149,88 @@ def _loc_dung_pham_vi():
 	dung("loc party_type Supplier", '"party_type": "Supplier"' in than)
 	dung("loc payment_type Pay", '"payment_type": "Pay"' in than)
 	dung("bo phieu da huy", '"docstatus": ["<", 2]' in than)
-	dung("bat buoc co neo don mua", "if not don:" in than)
+	dung("bat buoc co neo don mua", 'if not n or not n["don"]:' in than)
+
+
+# ------------------------- Phiếu trả trước đã nối hoá đơn không được biến mất
+#
+# Chị Dung báo 15/12/2026: nối hoá đơn xong thì phiếu trả trước mất khỏi màn
+# Hồ sơ thanh toán. ERPNext v16 cấn trừ khoản ứng trước bằng cách xoá dòng
+# trỏ đơn mua và thêm dòng trỏ hoá đơn mua mang dấu advance_voucher_*. Dữ
+# liệu trong ca là giả.
+
+
+def _dong(cha, dt, ten, adv_dt=None, adv_ten=None):
+	from vagabond.khung.kiem_thu.nen import Doi
+
+	return Doi(parent=cha, reference_doctype=dt, reference_name=ten,
+		advance_voucher_type=adv_dt, advance_voucher_no=adv_ten)
+
+
+@ca("tra truoc da noi hoa don: neo don mua doc ca dong da can tru")
+def _neo_doc_dong_da_can_tru():
+	from vagabond import tra_truoc as tt
+
+	PI = "Purchase Invoice"
+	neo = tt.neo_don_mua([
+		# Chưa nối: còn trỏ thẳng đơn mua.
+		_dong("APP-T-1", tt.PO, "PO-T-1"),
+		# Nối đủ: dòng đơn mua đã bị xoá, chỉ còn dòng hoá đơn mang dấu đơn gốc.
+		_dong("APP-T-2", PI, "PI-T-2", tt.PO, "PO-T-2"),
+		# Nối một phần: còn cả hai dòng, đơn mua chỉ đếm một lần.
+		_dong("APP-T-3", tt.PO, "PO-T-3"),
+		_dong("APP-T-3", PI, "PI-T-3", tt.PO, "PO-T-3"),
+		# Phiếu trả công nợ thường: chỉ trỏ hoá đơn, không có dấu đơn mua.
+		_dong("APP-T-4", PI, "PI-T-4"),
+	])
+	la("chua noi", neo["APP-T-1"], {"don": ["PO-T-1"], "hd": []})
+	la("noi du van con", neo["APP-T-2"], {"don": ["PO-T-2"], "hd": ["PI-T-2"]})
+	la("noi mot phan", neo["APP-T-3"], {"don": ["PO-T-3"], "hd": ["PI-T-3"]})
+	dung("phieu tra cong no thuong khong lot vao", "APP-T-4" not in neo)
+	la("rong", tt.neo_don_mua([]), {})
+
+
+@ca("tra truoc da noi hoa don: gom_phieu van tra phieu va bat chip da noi")
+def _gom_phieu_giu_phieu_da_noi():
+	from vagabond import tra_truoc as tt
+	from vagabond.khung.kiem_thu.nen import Doi
+	from vagabond.chip_ho_so_tt import chip_cua_dong
+
+	PI = "Purchase Invoice"
+	phieu = [
+		Doi(name="APP-T-2", posting_date="2026-11-20", party="NCC-T",
+			party_name="Nha cung cap gia", paid_amount=150000,
+			workflow_state=tt.TT_DA_GHI_SO, owner="a@gia", remarks="",
+			creation="2026-11-20"),
+		Doi(name="APP-T-4", posting_date="2026-11-21", party="NCC-T",
+			party_name="Nha cung cap gia", paid_amount=90000,
+			workflow_state=tt.TT_DA_GHI_SO, owner="a@gia", remarks="",
+			creation="2026-11-21"),
+	]
+	dong = [
+		_dong("APP-T-2", PI, "PI-T-2", tt.PO, "PO-T-2"),
+		_dong("APP-T-4", PI, "PI-T-4"),
+	]
+	goi = []
+
+	def get_all(dt, **k):
+		goi.append((dt, k))
+		return phieu if dt == tt.PE else dong
+
+	cu = tt.frappe.get_all
+	tt.frappe.get_all = get_all
+	try:
+		ra = tt.gom_phieu(so_ngay=90)
+		ra_tim = tt.gom_phieu(so_ngay=90, tu_khoa="pi-t-2")
+	finally:
+		tt.frappe.get_all = cu
+	la("chi mot phieu tra truoc", [x["ma"] for x in ra], ["APP-T-2"])
+	la("don mua goc van hien", ra[0]["don_mua"], ["PO-T-2"])
+	la("dem hoa don da noi", ra[0]["so_da_noi_hoa_don"], 1)
+	dung("chip Da noi hoa don bat", "da_noi_hoa_don" in chip_cua_dong(ra[0]))
+	la("tim theo so hoa don", [x["ma"] for x in ra_tim], ["APP-T-2"])
+	loc = [k for dt, k in goi if dt == "Payment Entry Reference"][0]["filters"]
+	dung("khong loc rieng dong tro don mua", "reference_doctype" not in loc)
 
 
 # ------------------------------------------------- Ô rỗng màn Duyệt phiếu chi

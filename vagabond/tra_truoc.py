@@ -715,6 +715,45 @@ def con_treo(buoc):
 	return str(buoc or "").strip() in TT_CON_TREO
 
 
+def neo_don_mua(dong_tham_chieu):
+	"""Gom dong tham chieu Payment Entry thanh don mua va hoa don da can tru. THUAN.
+
+	Tra ve {phieu: {"don": [don mua], "hd": [hoa don mua da can tru]}}.
+
+	Chi Dung bao 15/12/2026: phieu tra truoc noi hoa don xong thi mat khoi
+	man Ho so thanh toan, ca chip Tra truoc NCC lan Tat ca. Ly do: khi hoa
+	don mua keo khoan ung truoc vao can tru, ERPNext v16
+	(`accounts.utils.update_reference_in_payment_entry`) tru het so phan bo
+	cua dong tro vao DON MUA, xoa dong do (`clear_unallocated_reference_
+	document_rows`), va them dong moi tro vao HOA DON MUA, ghi don goc o
+	`advance_voucher_type`/`advance_voucher_no`. Truoc day ham nay chi doc
+	dong `reference_doctype = Purchase Order` nen phieu da can tru het khong
+	con neo nao va roi khoi danh sach.
+
+	Nen don mua lay tu CA HAI cho: dong con tro thang vao don mua (chua can
+	tru, hoac can tru mot phan) va dong da can tru mang dau don goc. Phieu
+	khong co dong nao dinh toi don mua (phieu tra cong no thuong) van bi bo.
+	"""
+	ra = {}
+	for r in dong_tham_chieu or []:
+		g = r.get
+		cha = g("parent")
+		if not cha:
+			continue
+		muc = ra.setdefault(cha, {"don": [], "hd": []})
+		don = None
+		if g("reference_doctype") == PO:
+			don = g("reference_name")
+		elif g("advance_voucher_type") == PO:
+			don = g("advance_voucher_no")
+			hd = g("reference_name")
+			if hd and hd not in muc["hd"]:
+				muc["hd"].append(hd)
+		if don and don not in muc["don"]:
+			muc["don"].append(don)
+	return {k: v for k, v in ra.items() if v["don"]}
+
+
 @frappe.whitelist()
 def ds_phieu(so_ngay=90, tu=None, den=None, tu_khoa=""):
 	"""Cua ngo cho app goi thang. Quyen giong quyen lap phieu tra truoc."""
@@ -765,24 +804,28 @@ def gom_phieu(so_ngay=90, tu=None, den=None, tu_khoa=""):
 		return []
 
 	# Chi giu phieu CO neo vao don mua hang. Mot truy van cho ca danh sach.
-	neo = {}
-	for r in frappe.get_all(
+	# Doc ca dong da can tru hoa don (advance_voucher_*), xem `neo_don_mua`.
+	neo = neo_don_mua(frappe.get_all(
 		"Payment Entry Reference",
-		filters={"parent": ["in", [x.name for x in ds]], "reference_doctype": PO},
-		fields=["parent", "reference_name"],
+		filters={"parent": ["in", [x.name for x in ds]]},
+		fields=[
+			"parent", "reference_doctype", "reference_name",
+			"advance_voucher_type", "advance_voucher_no",
+		],
+		order_by="idx asc",
 		limit_page_length=0,
-	):
-		neo.setdefault(r.parent, []).append(r.reference_name)
+	))
 
 	hom_nay = getdate(nowdate())
 	q = (tu_khoa or "").strip().lower()
 	ra = []
 	for x in ds:
-		don = neo.get(x.name)
-		if not don:
+		n = neo.get(x.name)
+		if not n or not n["don"]:
 			continue
+		don, hd = n["don"], n["hd"]
 		if q and q not in ((x.name or "") + " " + (x.party_name or "") + " "
-				+ " ".join(don)).lower():
+				+ " ".join(don + hd)).lower():
 			continue
 		ma_tt = dich_buoc(x.workflow_state)
 		ra.append({
@@ -801,6 +844,10 @@ def gom_phieu(so_ngay=90, tu=None, den=None, tu_khoa=""):
 			"con_lai": flt(x.paid_amount),
 			"so_hd": len(don),
 			"don_mua": don,
+			# Hoa don mua da can tru vao phieu nay: man bat chip "Da noi
+			# hoa don" cho dong nay thay vi de no bien mat.
+			"hoa_don_da_noi": hd,
+			"so_da_noi_hoa_don": len(hd),
 			"han_tra_som_nhat": None,
 			"tre_ngay": 0,
 			"co_unc": 0,
