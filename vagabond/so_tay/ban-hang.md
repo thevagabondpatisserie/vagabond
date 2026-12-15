@@ -2915,16 +2915,16 @@ Từ khoá: đơn đặt trước, đơn tương lai, đơn ngày mai, đơn c�
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, quản lý cửa hàng, Kế toán, giám đốc | Bán hàng, ô Quản lý đơn hàng đặt trước | [[Mở ở màn ...]] |
+| Sales, quản lý cửa hàng, Kế toán, giám đốc | Bán hàng, ô Quản lý đơn hàng đặt trước | [[Mở ...]] |
 
-Mọi đơn có ngày nhận (Chat tư vấn khách, trang đặt bánh, Pancake, thiết kế riêng, sỉ web, web tại quầy) nằm đúng ngày nhận, kể cả ngày xa. Màn chỉ để xem; xử lý ở màn gốc.
+Mọi đơn có ngày nhận (Chat tư vấn khách, trang đặt bánh, Pancake, thiết kế riêng, sỉ web, web tại quầy) nằm đúng ngày nhận, kể cả ngày xa. Đơn chat lên thẳng ERP sửa ngay trên màn; đơn khác xử lý ở màn gốc.
 
 **Các bước**
 1. Bán hàng, bấm ô Quản lý đơn hàng đặt trước (dưới Chat tư vấn khách).
 2. Chọn chip điểm bán (máy nhớ), rồi chip ngày. Ngày khác bấm [[Chọn một ngày]]. Dòng đỏ "đơn trễ giao" hay chip Trễ giao: đơn đã qua ngày nhận (7 ngày gần nhất) mà chưa giao xong.
 3. Khối Cần chuẩn bị: tổng bánh theo món, không tính đơn huỷ.
 4. Mỗi dòng có ✍️ lời chúc và 💵 tiền thu khi giao; tiêu đề ngày cộng tiền cần thu.
-5. Bấm một đơn (có Sales phụ trách), rồi [[Mở ở màn ...]] để xử lý.
+5. Bấm một đơn (có Sales phụ trách), rồi [[Mở ...]] để xử lý.
 
 **Đơn nằm ở điểm nào**
 | Nguồn | Điểm bán |
@@ -2940,6 +2940,28 @@ Mọi đơn có ngày nhận (Chat tư vấn khách, trang đặt bánh, Pancake
 - Đơn chưa biết điểm nằm ở chip Chưa rõ điểm.
 - Đơn Pancake ngày xa về sau tối đa 30 phút.
 - Vàng Chờ thanh toán: chọn chuyển khoản hoặc thẻ mà chưa thấy tiền về.
+
+## Sửa đơn chat ngay ở Quản lý đơn hàng đặt trước
+Từ khoá: sửa đơn, khách đổi ngày, đổi giờ nhận, đổi lời chúc, đổi điểm làm bánh, bớt món, xuất hoá đơn VAT, chi tiết đơn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Bán hàng, ô Quản lý đơn hàng đặt trước | [[💾 Lưu thay đổi]] |
+
+Chỉ đơn chat lên thẳng ERP (mã VGB hoặc CHT) sửa được ở đây. Đơn Pancake sửa trên Pancake POS; đơn web, thiết kế riêng, sỉ sửa ở màn gốc (dòng 🔒 ghi rõ chỗ sửa).
+
+**Các bước**
+1. Bấm một đơn chat. Chi tiết chia khối: Khách hàng, Nhận bánh, Lời chúc và hoá đơn, Món, Thanh toán.
+2. Sửa tên, số điện thoại trong ô; chạm chip Điểm làm bánh, chip ngày (Hôm nay, Ngày mai, 📅 Ngày khác), chip khung giờ.
+3. Lời chúc, ghi chú, Xuất hoá đơn VAT (bật thì điền mã số thuế, tên công ty, email) nằm riêng từng ô.
+4. Món: bấm − hoặc +; về 0 là bỏ món khỏi đơn.
+5. Bấm [[💾 Lưu thay đổi]], đọc các thay đổi và tổng cũ, tổng mới, rồi bấm [[Lưu thay đổi]].
+6. Thêm món mới, đổi địa chỉ hay phí giao: bấm [[Thêm món, đổi địa chỉ]] (mở thẻ Tạo đơn ở Chat tư vấn khách).
+
+**Lưu ý**
+- Tổng tăng mà khách trả chuyển khoản: máy hỏi mở Chat tư vấn khách để gửi QR phần thiếu.
+- Không đổi cách trả, giảm giá. Đơn đã gọi xe, đã giao, đã xuất hoá đơn hay đã huỷ thì khoá, dòng 🔒 ghi lý do.
+- Hai người cùng sửa: người lưu sau được báo mở lại đơn.
 
 ## Thu tiền đơn web khách trả tại quầy
 Từ khoá: thu hộ, đơn web trả tại quầy, khách đặt web trả tiền mặt, quẹt thẻ đơn web, D1 giữ tiền, lệch ca Sales
