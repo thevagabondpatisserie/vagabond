@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v824
+- Thử việc và thời hạn hợp đồng trên phiếu onboard
+- Cài đặt nhân sự: email Phòng Nhân sự và thử việc mặc định
+
 ## v820
 - Chọn tin Zalo cho từng nhóm nhận tin
 - Tin Zalo máy tự gửi buổi sáng
