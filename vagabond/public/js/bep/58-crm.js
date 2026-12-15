@@ -1713,6 +1713,7 @@ function hngdAi(a) {
 /* #793 Sức khoẻ hệ thống (đợt 2 của Hôm nay của giám đốc). Máy chủ: vagabond.suc_khoe (máy kiểm nền
    15 phút ghi sự cố; cho_man đọc; da_xem bỏ nhãn Mới). Gọn khi không có sự cố, không bao giờ tô xanh
    khi còn nguồn chưa kiểm được. Không có tên khách, nội dung thư, log thô. */
+var HNGD_SK_DAU = 3;
 function hngdSucKhoe(s) {
   if (!s) return '<div class="card" style="padding:14px 16px;font-size:14px;color:#475467">Chưa đọc được Sức khoẻ hệ thống. Kéo xuống để tải lại.</div>';
   var ck = (s.chua_kiem || []).length;
@@ -1724,7 +1725,10 @@ function hngdSucKhoe(s) {
       h(s.may_kiem === 'cu' ? 'Máy kiểm nền đã ngừng: hơn 45 phút không cập nhật. Các dòng dưới có thể đã cũ. Báo kỹ thuật kiểm bộ hẹn giờ.' : 'Máy kiểm nền chưa chạy lần nào kể từ khi cập nhật. Chờ khoảng 15 phút.') + '</div>';
   }
   var ds = s.su_co || [];
-  var than = ds.length ? ds.map(function (x) {
+  /* #793 (Codex #798): nhiều tác vụ cùng trễ thì danh sách dài; khối chỉ đọc không được đẩy nút
+     Đã xem và khối Bộ phận ra xa (AGENTS.md bep mục 17). Hiện HNGD_SK_DAU dòng nặng nhất, phần
+     còn lại thu vào một dòng đếm, bấm mới mở. Nút Đã xem đặt TRÊN danh sách. */
+  var dong = function (x) {
     var phu = [x.chu_muc, x.bo_phan, x.so != null && x.so !== '' ? x.so + ' trường hợp' : '', x.ton ? 'tồn ' + x.ton : '', x.thanh_cong ? 'ổn gần nhất ' + x.thanh_cong : '', x.tai_phat ? 'tái phát ' + x.tai_phat + ' lần' : ''].filter(Boolean).join(' · ');
     return '<div ' + (x.mo ? 'role="button" tabindex="0" data-phim="1" data-hngdgo="' + h(x.mo) + '" ' : '') + 'style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:60px;padding:10px 0;border-top:1px solid #f2f4f7;' + (x.mo ? 'cursor:pointer' : '') + '">' +
       '<div style="flex:1;min-width:0"><div style="display:flex;flex-direction:row;align-items:center;gap:6px;flex-wrap:wrap"><span style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">' + h(x.ten) + '</span>' +
@@ -1734,13 +1738,17 @@ function hngdSucKhoe(s) {
       (x.hanh_dong ? '<div style="font-size:13px;color:#344054;margin-top:4px">' + h('Cần làm: ' + x.hanh_dong) + '</div>' : '') +
       (x.pham_vi ? '<div style="font-size:13px;color:#667085;margin-top:2px;overflow-wrap:anywhere">' + h('Mã cho kỹ thuật: ' + x.pham_vi) + '</div>' : '') + '</div>' +
       (x.mo ? '<span aria-hidden="true" style="color:#475467;flex:none">›</span>' : '') + '</div>';
-  }).join('') : '<div style="font-size:14px;color:#344054;border-top:1px solid #f2f4f7;padding:10px 0">' + h('Không có sự cố đang mở' + (s.da_dong_24h ? '. ' + s.da_dong_24h + ' sự cố đã tự hết trong 24 giờ qua' : '') + '.') + '</div>';
+  };
+  var con = ds.length - HNGD_SK_DAU;
+  var than = ds.length ? ds.slice(0, HNGD_SK_DAU).map(dong).join('') +
+    (con > 0 ? '<details style="border-top:1px solid #f2f4f7"><summary style="min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;color:#344054;cursor:pointer">' + h('và ' + con + ' sự cố nữa') + '</summary>' + ds.slice(HNGD_SK_DAU).map(dong).join('') + '</details>' : '')
+    : '<div style="font-size:14px;color:#344054;border-top:1px solid #f2f4f7;padding:10px 0">' + h('Không có sự cố đang mở' + (s.da_dong_24h ? '. ' + s.da_dong_24h + ' sự cố đã tự hết trong 24 giờ qua' : '') + '.') + '</div>';
   var xem = s.so_moi ? '<button type="button" class="btn gh" data-hngdxem="1" style="min-height:44px;margin:2px 0 10px">' + h('Đã xem ' + s.so_moi + ' sự cố mới') + '</button>' : '';
   var chua = ck ? '<details style="border-top:1px solid #f2f4f7;padding:6px 0 10px"><summary style="min-height:44px;display:flex;align-items:center;font-size:14px;color:#344054;cursor:pointer">' + h(ck + ' nguồn chưa kiểm được') + '</summary>' +
     (s.chua_kiem || []).map(function (c) {
       return '<div style="display:flex;flex-direction:row;align-items:center;gap:8px;min-height:44px;font-size:14px;color:#344054"><div style="flex:1;min-width:0">' + h(c.ten) + '</div>' + ccChip(c.chu_tt, 'x') + '</div>';
     }).join('') + '<div style="font-size:13px;color:#475467">Nguồn chưa kiểm được không tính là bình thường.</div></details>' : '';
-  return '<div class="card" style="padding:6px 16px 0">' + dau + than + xem + chua + '</div>';
+  return '<div class="card" style="padding:6px 16px 0">' + dau + xem + than + chua + '</div>';
 }
 async function hngdDaXem() {
   try { hngdKq.suc_khoe = await api('vagabond.suc_khoe.da_xem', {}); toast('Đã xem các sự cố mới'); }

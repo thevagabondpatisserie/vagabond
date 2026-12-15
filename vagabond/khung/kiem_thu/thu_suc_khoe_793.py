@@ -5,7 +5,9 @@ mở, nặng lên, tự hết, tái phát, khi nào gắn nhãn Mới, không t�
 chạy trên bảng sự cố giả trong bộ nhớ. Dữ liệu trong ca là dữ liệu giả.
 """
 
+import json
 import re
+import subprocess
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -194,7 +196,7 @@ class _Bang:
 				continue
 			if "name" in filters and ten not in filters["name"][1]:
 				continue
-			ra.append(frappe._dict(name=ten, khoa=r["khoa"], nguon=r["nguon"]))
+			ra.append(frappe._dict(name=ten, khoa=r["khoa"], nguon=r["nguon"], pham_vi=r["pham_vi"]))
 		return ra
 
 
@@ -275,7 +277,7 @@ def _nguon_man():
 	qs = S._nguon_sao_luu(LUC, [_p(-60)])
 	la("sao lưu ổn, phục hồi thử chưa nối", [(q["nguon"], q["tt"]) for q in qs], [("sao_luu", T.ON), ("phuc_hoi_thu", T.THIEU_NGUON)])
 	moi = (GOC / "vagabond/suc_khoe.py").read_text() + (GOC / "vagabond/suc_khoe_thuan.py").read_text()
-	dung("không gạch dài", "—" not in moi and "–" not in moi)
+	dung("không gạch dài", "\u2014" not in moi and "\u2013" not in moi)
 	hooks = (GOC / "vagabond/hooks.py").read_text()
 	dung("lịch 15 phút đã đăng ký", re.search(r'"7,22,37,52 \* \* \* \*".*vagabond\.suc_khoe\.quet', hooks) is not None)
 	dung("không gửi tin ra ngoài", not re.search(r"zalo|sendmail|thong_bao|enqueue", (GOC / "vagabond/suc_khoe.py").read_text()))
@@ -292,3 +294,127 @@ def _nguon_man():
 		dung("không vai giám đốc thì da_xem bị chặn", da_chan)
 	finally:
 		frappe.get_roles = lambda *a: ["System Manager"]
+
+
+# ------------------------------------------------------------ Codex #798 vòng 1
+
+
+@ca("#793 Codex #798: tác vụ chưa kiểm được giữ sự cố cũ của chính nó và nguồn không xanh; tác vụ khác chạy lại vẫn tự hết")
+def _tac_vu_chua_kiem():
+	b = _Bang()
+	kq = _luot(b, _gia(tac_vu=_viec(-60, "vagabond.ca793.a") + _viec(-60, "vagabond.ca793.b")), 0)
+	la("mở hai sự cố", kq["mo"], 2)
+	viec2 = [dict(_viec(28, "vagabond.ca793.a")[0], cron_format="??")] + _viec(28, "vagabond.ca793.b")
+	qs = S._nguon_tac_vu(_p(30), [dict(x) for x in viec2], {})
+	la("cron hỏng: chưa kiểm được, đúng phạm vi", [(q["pham_vi"], q["tt"]) for q in qs if q["tt"] != T.ON], [("ca793.a", T.THIEU_NGUON)])
+	la("nguồn không tô xanh", T.tom_nguon(qs)["tac_vu_nen"], T.THIEU_NGUON)
+	kq = _luot(b, _gia(tac_vu=viec2), 30)
+	la("a giữ mở (chưa có bằng chứng), b tự hết", (kq["het"], {r["pham_vi"]: r["trang_thai"] for r in b.ds.values()}),
+		(1, {"ca793.a": T.MO, "ca793.b": T.HET}))
+	# Phép thuần: thiếu nguồn ở phạm vi khác không chặn; thiếu nguồn của cả nguồn thì chặn mọi phạm vi.
+	ds = [T.quan_sat("tac_vu_nen", T.THIEU_NGUON, pham_vi="ca793.a"), T.quan_sat("tac_vu_nen", T.ON)]
+	la("phạm vi a không đọc được, b đọc được", (T.nguon_doc_duoc(ds, "ca793.a"), T.nguon_doc_duoc(ds, "Ca793.B ")), (False, True))
+	la("thiếu nguồn chung chặn mọi phạm vi", T.nguon_doc_duoc([T.quan_sat("tac_vu_nen", T.THIEU_NGUON)], "ca793.b"), False)
+
+
+@ca("#793 Codex #798: không đọc được nhật ký tác vụ là chưa kiểm được, sự cố lỗi đang mở không bị tự đóng")
+def _nhat_ky_hong():
+	b = _Bang()
+	g = dict(_gia(tac_vu=_viec(-5)), nhat_ky={"vagabond.ca793.viec_gia": {"Failed": _p(-3), "Complete": _p(-20)}})
+	kq = _luot(b, g, 0)
+	la("mở sự cố Đang lỗi", (kq["mo"], list(b.ds.values())[0]["tt"]), (1, T.LOI))
+	g = _gia()
+	del g["tac_vu"]
+	cu = (S._doc_viec, S._doc_nhat_ky)
+
+	def _hong(*a, **k):
+		raise RuntimeError("đọc nhật ký hỏng (giả)")
+	S._doc_viec = lambda chi_ten=None: _viec(10)
+	S._doc_nhat_ky = _hong
+	co_pe = hasattr(S.frappe, "PermissionError")
+	if not co_pe:
+		S.frappe.PermissionError = type("PermissionError", (Exception,), {})
+	try:
+		qs = S._nguon_tac_vu(_p(15))
+		kq = _luot(b, g, 15)
+	finally:
+		S._doc_viec, S._doc_nhat_ky = cu
+		if not co_pe:
+			del S.frappe.PermissionError
+	la("nguồn báo chưa kiểm được", [q["tt"] for q in qs], [T.THIEU_NGUON])
+	la("sự cố lỗi giữ mở", (kq["het"], list(b.ds.values())[0]["trang_thai"]), (0, T.MO))
+
+
+@ca("#793 Codex #798: bộ hẹn giờ tắt: Đã xem được lưu, không gắn Mới lại; tắt lần sau (sau một lượt quét mới) mới Mới lại")
+def _hen_gio_da_xem():
+	on = {m: T.ON for m, _, _, _ in T.NGUON}
+	k = T.cho_man([], on, _p(-30), LUC, hen_gio_tat=True, hen_gio_da_xem=_p(-10))
+	la("đã xem sau lượt quét cuối: không Mới, không nút Đã xem", (k["su_co"][0]["moi"], k["so_moi"], k["tong"]), (0, 0, "r"))
+	k = T.cho_man([], on, _p(-30), LUC, hen_gio_tat=True, hen_gio_da_xem=_p(-40))
+	la("đã xem lần tắt trước: lần này Mới lại", (k["su_co"][0]["moi"], k["so_moi"]), (1, 1))
+	k = T.cho_man([], on, None, LUC, hen_gio_tat=True, hen_gio_da_xem=_p(-1))
+	la("chưa quét lượt nào mà đã xem: không Mới", k["so_moi"], 0)
+	# Đường máy chủ: bấm Đã xem khi bộ hẹn giờ tắt thì lưu lúc xem, màn trả về hết Mới.
+	luu = {}
+	db = S.frappe.db
+	thay = {"set_global": lambda k, v, *a, **kw: luu.__setitem__(k, v),
+		"get_global": lambda k, *a, **kw: luu.get(k, {S.G_LAN_QUET: str(_p(-30))}.get(k)),
+		"get_value": lambda *a, **kw: S.DT, "count": lambda *a, **kw: 0, "sql": lambda *a, **kw: []}
+	cu_db = {k: getattr(db, k) for k in thay if hasattr(db, k)}
+	cu = (S._nguon_hen_gio, S._bay_gio, S.frappe.get_roles, S.frappe.get_all)
+	S.frappe.get_all = lambda *a, **kw: []
+	S._nguon_hen_gio = lambda bay_gio: [T.quan_sat("hen_gio", T.LOI)]
+	S._bay_gio = lambda: LUC
+	S.frappe.get_roles = lambda *a: ["Giám đốc"]
+	for k, v in thay.items():
+		setattr(db, k, v)
+	try:
+		man = S.da_xem()
+	finally:
+		S._nguon_hen_gio, S._bay_gio, S.frappe.get_roles, S.frappe.get_all = cu
+		for k in thay:
+			if k in cu_db:
+				setattr(db, k, cu_db[k])
+			else:
+				delattr(db, k)
+	la("lưu lúc đã xem", luu.get(S.G_HEN_GIO_XEM), str(LUC)[:19])
+	la("màn sau Đã xem không còn Mới", (man["so_moi"], man["su_co"][0]["moi"]), (0, 0))
+
+
+_NODE_GON = r"""
+const fs = require('fs');
+const src = fs.readFileSync(process.argv[2], 'utf8');
+const lay = (dau, het) => { const i = src.indexOf(dau); return src.slice(i, src.indexOf(het, i)); };
+const h = (x) => String(x == null ? '' : x).replace(/</g, '&lt;');
+const ccChip = (c) => '<span class="chip">' + h(c) + '</span>';
+eval(lay('var HNGD_SK_DAU', '\nasync function hngdDaXem') + '\nglobalThis.hngdSucKhoe = hngdSucKhoe;');
+const vao = JSON.parse(fs.readFileSync(0, 'utf8'));
+const html = hngdSucKhoe(vao);
+const dem = (re) => (html.match(re) || []).length;
+const det = html.indexOf('<details');
+process.stdout.write(JSON.stringify({
+  dong_ngoai: dem(/min-height:60px/g) - (det >= 0 ? (html.slice(det).match(/min-height:60px/g) || []).length : 0),
+  dong_het: dem(/min-height:60px/g), con: (html.match(/và (\d+) sự cố nữa/) || [])[1] || null,
+  xem_truoc_ds: html.indexOf('data-hngdxem') < html.indexOf('min-height:60px'),
+}));
+"""
+
+
+@ca("#793 Codex #798: 60 sự cố mở thì màn chỉ bày 3 dòng nặng nhất, phần còn lại thu vào 'và 57 sự cố nữa'; nút Đã xem trên danh sách")
+def _man_gon():
+	ds = [{"ten": "Tác vụ nền theo lịch", "chu_tt": "Số liệu cũ", "muc": 2, "pham_vi": "ca793.%d" % i, "moi": 1} for i in range(60)]
+	vao = {"tong": "y", "chip": "Có sự cố", "may_kiem": "on", "lan_quet": "10:00 01/03", "su_co": ds, "so_moi": 60, "chua_kiem": []}
+	tep = "/tmp/vgb_thu_hngd_gon_793.js"
+	with open(tep, "w", encoding="utf-8") as f:
+		f.write(_NODE_GON)
+	r = subprocess.run(["node", tep, str(GOC / "vagabond/public/js/bep/58-crm.js")], input=json.dumps(vao).encode("utf-8"),
+		capture_output=True, timeout=60)
+	la("node chạy được", (r.returncode, r.stderr.decode("utf-8")[:300]), (0, ""))
+	kq = json.loads(r.stdout.decode("utf-8") or "{}")
+	la("ngoài phần thu gọn chỉ 3 dòng; đủ 60 dòng khi mở; đếm phần còn lại", (kq.get("dong_ngoai"), kq.get("dong_het"), kq.get("con")), (3, 60, "57"))
+	dung("nút Đã xem đặt trên danh sách", kq.get("xem_truoc_ds") is True)
+	vao["su_co"] = ds[:2]
+	r = subprocess.run(["node", tep, str(GOC / "vagabond/public/js/bep/58-crm.js")], input=json.dumps(vao).encode("utf-8"),
+		capture_output=True, timeout=60)
+	kq = json.loads(r.stdout.decode("utf-8") or "{}")
+	la("2 sự cố: bày hết, không có dòng đếm", (kq.get("dong_ngoai"), kq.get("con")), (2, None))

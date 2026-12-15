@@ -21,6 +21,7 @@ DT = "Vagabond Su Co He Thong"
 KHOA_QUET = "vgb_suc_khoe_quet"
 G_LAN_QUET = "vgb_suc_khoe_lan_quet"
 G_NGUON = "vgb_suc_khoe_nguon"
+G_HEN_GIO_XEM = "vgb_suc_khoe_hen_gio_xem"
 VAI_XEM = frozenset(["Giám đốc", "AP Giám đốc", "System Manager"])
 
 
@@ -55,50 +56,95 @@ def _nguon_hen_gio(bay_gio):
 	return [T.quan_sat("hen_gio", T.ON)]
 
 
-def _nguon_tac_vu(bay_gio, viec=None):
-	"""Tác vụ nền của app vagabond. viec (ca kiểm) thay cho bảng Scheduled Job Type thật."""
+O_VIEC = ["name", "method", "frequency", "cron_format", "stopped", "last_execution", "creation"]
+
+
+def _doc_viec(chi_ten=None):
+	"""Bảng Scheduled Job Type của app vagabond. chi_ten (ca kiểm): chỉ các tác vụ của ca."""
+	loc = {"method": ["like", "vagabond.%"]}
+	if chi_ten is not None:
+		loc["name"] = ["in", list(chi_ten) or ["~khong-co~"]]
+	return frappe.get_all("Scheduled Job Type", filters=loc, fields=O_VIEC, limit_page_length=0)
+
+
+def _doc_nhat_ky(bay_gio, chi_ten=None):
+	"""{tác vụ: {trạng thái: lần cuối}} từ Scheduled Job Log 24 giờ qua. Ném lỗi khi không đọc được:
+	nơi gọi phải coi là thiếu nguồn, KHÔNG coi nhật ký rỗng là không có lần hỏng (Codex #798)."""
+	sql = """select scheduled_job_type, status, max(creation) from `tabScheduled Job Log`
+		where creation >= %(tu)s"""
+	tham = {"tu": frappe.utils.add_to_date(bay_gio, hours=-24)}
+	if chi_ten is not None:
+		sql += " and scheduled_job_type in %(chi)s"
+		tham["chi"] = tuple(chi_ten) or ("~khong-co~",)
+	ra = {}
+	for r in frappe.db.sql(sql + " group by scheduled_job_type, status", tham):
+		ra.setdefault(r[0], {})[r[1]] = r[2]
+	return ra
+
+
+def _nguon_tac_vu(bay_gio, viec=None, nhat_ky=None, chi_ten=None):
+	"""Tác vụ nền của app vagabond. viec, nhat_ky (ca kiểm): thay cho bảng thật; chi_ten (ca bench):
+	chỉ đọc các tác vụ và nhật ký của ca.
+
+	Mỗi tác vụ chưa kiểm được (lịch đọc không ra, chưa chạy mà còn trong thời gian chờ) giữ một quan
+	sát thiếu nguồn mang đúng phạm vi của nó: sự cố cũ của tác vụ đó không bị tự đóng khi chưa có
+	bằng chứng phục hồi, và nguồn không được tô xanh (Codex #798)."""
 	if viec is None:
 		try:
-			viec = frappe.get_all("Scheduled Job Type", filters={"method": ["like", "vagabond.%"]},
-				fields=["name", "method", "frequency", "cron_format", "stopped", "last_execution", "creation"])
+			viec = _doc_viec(chi_ten)
 		except frappe.PermissionError:
 			return [T.quan_sat("tac_vu_nen", T.THIEU_QUYEN)]
 		except Exception:
 			return [T.quan_sat("tac_vu_nen", T.THIEU_NGUON)]
-		loi = {}
+	if nhat_ky is None:
 		try:
-			for r in frappe.db.sql("""select scheduled_job_type, status, max(creation) from `tabScheduled Job Log`
-					where creation >= %s group by scheduled_job_type, status""", (frappe.utils.add_to_date(bay_gio, hours=-24),)):
-				loi.setdefault(r[0], {})[r[1]] = r[2]
+			nhat_ky = _doc_nhat_ky(bay_gio, chi_ten)
+		except frappe.PermissionError:
+			return [T.quan_sat("tac_vu_nen", T.THIEU_QUYEN)]
 		except Exception:
-			loi = {}
-		for v in viec:
-			x = loi.get(v.get("name"), {})
-			v["loi_cuoi"] = _dt(x.get("Failed"))
-			v["xong_cuoi"] = _dt(x.get("Complete"))
-	ra, hong = [], 0
+			return [T.quan_sat("tac_vu_nen", T.THIEU_NGUON)]
+	ra = []
 	for v in viec:
+		v = dict(v)
+		x = nhat_ky.get(v.get("name"))
+		if x is not None:
+			v["loi_cuoi"], v["xong_cuoi"] = x.get("Failed"), x.get("Complete")
+		v["loi_cuoi"], v["xong_cuoi"] = _dt(v.get("loi_cuoi")), _dt(v.get("xong_cuoi"))
 		v["last_execution"] = _dt(v.get("last_execution"))
 		v["creation"] = _dt(v.get("creation"))
 		tt = T.danh_gia_tac_vu(v, bay_gio)
+		ten = str(v.get("method") or "").replace("vagabond.", "", 1)
+		if tt in (T.THIEU_NGUON, T.THIEU_QUYEN):
+			ra.append(T.quan_sat("tac_vu_nen", tt, pham_vi=ten))
+			continue
 		if not T.la_su_co({"tt": tt}):
 			continue
-		hong += 1
-		ten = str(v.get("method") or "").replace("vagabond.", "", 1)
 		ra.append(T.quan_sat("tac_vu_nen", tt, pham_vi=ten, nguyen_nhan=tt, muc=T.VUA, so=1,
 			anh_huong="Một việc tự động %s." % ("đang lỗi" if tt == T.LOI else ("chưa chạy lần nào" if tt == T.CHUA_CHAY else "không chạy đúng lịch")),
 			hanh_dong="Báo kỹ thuật xem lần chạy cuối của việc này trên Desk (Scheduled Job Log).",
 			thanh_cong=v.get("xong_cuoi") or (v["last_execution"] if tt != T.LOI else None)))
-	if not hong:
-		ra.append(T.quan_sat("tac_vu_nen", T.ON if viec else T.THIEU_NGUON))
+	# Quan sát chung của nguồn: đọc được bảng mà có ít nhất một tác vụ thì là bình thường ở mức nguồn
+	# (tom_nguon vẫn lấy trạng thái xấu nhất của các tác vụ).
+	ra.append(T.quan_sat("tac_vu_nen", T.ON if viec else T.THIEU_NGUON))
 	return ra
 
 
-def _nguon_loi_lap(bay_gio, dong=None):
+def _doc_loi(bay_gio, tien_to=None):
+	"""Error Log 24 giờ qua, tối đa 5000 dòng mới nhất. tien_to (ca bench): chỉ dòng của ca."""
+	sql = "select method, creation from `tabError Log` where creation >= %(tu)s"
+	tham = {"tu": frappe.utils.add_to_date(bay_gio, hours=-24)}
+	if tien_to is not None:
+		sql += " and method like %(tt)s"
+		tham["tt"] = tien_to + "%"
+	return frappe.db.sql(sql + " order by creation desc limit 5000", tham)
+
+
+def _nguon_loi_lap(bay_gio, dong=None, tien_to=None):
 	if dong is None:
 		try:
-			dong = frappe.db.sql("select method, creation from `tabError Log` where creation >= %s order by creation desc limit 5000",
-				(frappe.utils.add_to_date(bay_gio, hours=-24),))
+			dong = _doc_loi(bay_gio, tien_to)
+		except frappe.PermissionError:
+			return [T.quan_sat("loi_lap", T.THIEU_QUYEN)]
 		except Exception:
 			return [T.quan_sat("loi_lap", T.THIEU_NGUON)]
 	nhom = T.gom_loi_lap([(r[0], _dt(r[1])) for r in dong])
@@ -132,11 +178,12 @@ def _thu_muc_sao_luu():
 	return frappe.get_site_path("private", "backups")
 
 
-def _nguon_sao_luu(bay_gio, cac_tep=None):
+def _nguon_sao_luu(bay_gio, cac_tep=None, thu_muc=None):
+	"""thu_muc (ca bench): thư mục giả của ca thay cho thư mục sao lưu thật."""
 	doc_duoc = True
 	if cac_tep is None:
 		try:
-			tm = _thu_muc_sao_luu()
+			tm = thu_muc or _thu_muc_sao_luu()
 			cac_tep = [datetime.fromtimestamp(os.path.getmtime(os.path.join(tm, t)))
 				for t in os.listdir(tm) if t.endswith((".sql.gz", ".sql"))]
 		except Exception:
@@ -156,7 +203,7 @@ def doc_nguon(bay_gio, gia=None):
 	gia = gia or {}
 	ra = []
 	ra += gia["hen_gio"] if "hen_gio" in gia else _nguon_hen_gio(bay_gio)
-	ra += _nguon_tac_vu(bay_gio, gia.get("tac_vu"))
+	ra += _nguon_tac_vu(bay_gio, gia.get("tac_vu"), gia.get("nhat_ky", {} if "tac_vu" in gia else None))
 	ra += _nguon_loi_lap(bay_gio, gia.get("loi"))
 	ra += _nguon_ai(bay_gio, gia.get("ai"))
 	ra += _nguon_sao_luu(bay_gio, gia.get("sao_luu"))
@@ -217,15 +264,16 @@ def ap_luot(qs, bay_gio, chi_ten=None):
 			kq["moi"] += 1
 		kq["ten"].append(_ghi_sc(cu and cu["name"], moi, {"luc": bay_gio, "viec": viec, "so": q.get("so"), "muc": moi["muc"]} if viec != "giu" else None))
 		kq[viec] += 1
-	# Tự đóng: sự cố đang mở mà lượt này không còn thấy khoá đó, và nguồn của nó đọc được.
+	# Tự đóng: sự cố đang mở mà lượt này không còn thấy khoá đó, và nguồn của nó đọc được ở đúng
+	# phạm vi của sự cố (một tác vụ chưa kiểm được không chặn tự đóng của tác vụ khác).
 	loc = {"trang_thai": T.MO}
 	if chi_ten is not None:
 		loc["name"] = ["in", list(chi_ten) or ["~khong-co~"]]
-	for sc in frappe.get_all(DT, filters=loc, fields=["name", "khoa", "nguon"], limit_page_length=0):
+	for sc in frappe.get_all(DT, filters=loc, fields=["name", "khoa", "nguon", "pham_vi"], limit_page_length=0):
 		if sc.khoa in da_thay:
 			continue
 		cu = _doc_sc(sc.khoa)
-		moi, viec = T.tu_dong(cu, T.nguon_doc_duoc(theo_nguon.get(sc.nguon)), bay_gio)
+		moi, viec = T.tu_dong(cu, T.nguon_doc_duoc(theo_nguon.get(sc.nguon), sc.pham_vi), bay_gio)
 		if viec == "het":
 			kq["ten"].append(_ghi_sc(cu["name"], moi, {"luc": bay_gio, "viec": "het"}))
 			kq["het"] += 1
@@ -254,12 +302,16 @@ def quet(gia=None, bay_gio=None):
 # ------------------------------------------------------------ cho màn
 
 
-def cho_man(bay_gio=None):
-	"""Mục Sức khoẻ hệ thống của màn Hôm nay (hom_nay_gd.tong_hop đã kiểm vai)."""
+def cho_man(bay_gio=None, chi_ten=None):
+	"""Mục Sức khoẻ hệ thống của màn Hôm nay (hom_nay_gd.tong_hop đã kiểm vai). chi_ten (ca bench):
+	chỉ các sự cố của ca."""
 	bay_gio = bay_gio or _bay_gio()
 	if not frappe.db.get_value("DocType", DT, "name"):
 		return T.cho_man([], {}, None, bay_gio)
-	mo = frappe.get_all(DT, filters={"trang_thai": T.MO}, fields=list(O_BANG), order_by="muc desc, lan_dau asc", limit_page_length=0)
+	loc = {"trang_thai": T.MO}
+	if chi_ten is not None:
+		loc["name"] = ["in", list(chi_ten) or ["~khong-co~"]]
+	mo = frappe.get_all(DT, filters=loc, fields=list(O_BANG), order_by="muc desc, lan_dau asc", limit_page_length=0)
 	dong24 = frappe.db.count(DT, {"trang_thai": T.HET, "het_luc": [">=", frappe.utils.add_to_date(bay_gio, hours=-24)]})
 	try:
 		tt = json.loads(frappe.db.get_global(G_NGUON) or "{}")
@@ -269,7 +321,8 @@ def cho_man(bay_gio=None):
 		for o in ("lan_dau", "lan_cuoi", "het_luc", "thanh_cong"):
 			r[o] = _dt(r.get(o))
 	hg = _nguon_hen_gio(bay_gio)[0]["tt"]
-	kq = T.cho_man(mo, tt, _dt(frappe.db.get_global(G_LAN_QUET)), bay_gio, dong24, hen_gio_tat=(hg == T.LOI))
+	kq = T.cho_man(mo, tt, _dt(frappe.db.get_global(G_LAN_QUET)), bay_gio, dong24, hen_gio_tat=(hg == T.LOI),
+		hen_gio_da_xem=_dt(frappe.db.get_global(G_HEN_GIO_XEM)))
 	return kq
 
 
@@ -280,4 +333,9 @@ def da_xem():
 		frappe.throw("Chỉ Giám đốc, AP Giám đốc xem được Sức khoẻ hệ thống.", frappe.PermissionError)
 	if frappe.db.get_value("DocType", DT, "name"):
 		frappe.db.sql("update `tab%s` set can_xem=0 where trang_thai=%%s and can_xem=1" % DT, (T.MO,))
-	return cho_man()
+	# Dòng "bộ hẹn giờ tắt" dựng tại chỗ (máy kiểm không chạy được để ghi): lưu lúc đã xem, lần tắt
+	# sau (sau một lượt quét mới) mới gắn Mới lại (Codex #798).
+	bay_gio = _bay_gio()
+	if _nguon_hen_gio(bay_gio)[0]["tt"] == T.LOI:
+		frappe.db.set_global(G_HEN_GIO_XEM, str(bay_gio)[:19])
+	return cho_man(bay_gio)

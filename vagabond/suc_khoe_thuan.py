@@ -263,11 +263,20 @@ def tu_dong(cu, doc_duoc, bay_gio):
 	return moi, "het"
 
 
-def nguon_doc_duoc(qs_cua_nguon):
+def nguon_doc_duoc(qs_cua_nguon, pham_vi=None):
 	"""Các quan sát của MỘT nguồn trong lượt. Đọc được khi có ít nhất một quan sát và không quan sát
-	nào là thiếu nguồn hay thiếu quyền. Tắt chủ động là đọc được: nguồn tắt thì sự cố cũ không còn."""
+	nào là thiếu nguồn hay thiếu quyền. Tắt chủ động là đọc được: nguồn tắt thì sự cố cũ không còn.
+
+	pham_vi (phạm vi của sự cố đang xét đóng): chỉ tính quan sát thiếu nguồn của cả nguồn (phạm vi
+	rỗng) và của đúng phạm vi đó. Một tác vụ chưa kiểm được thì sự cố cũ của CHÍNH nó giữ mở, sự cố
+	của tác vụ khác đã chạy lại vẫn tự đóng (Codex #798)."""
 	ds = list(qs_cua_nguon or ())
-	return bool(ds) and not any(q.get("tt") in (THIEU_NGUON, THIEU_QUYEN) for q in ds)
+	if pham_vi is not None:
+		pv = str(pham_vi or "").strip().lower()
+		xet = [q for q in ds if str(q.get("pham_vi") or "").strip().lower() in ("", pv)]
+	else:
+		xet = ds
+	return bool(ds) and not any(q.get("tt") in (THIEU_NGUON, THIEU_QUYEN) for q in xet)
 
 
 def nen_bao(viec, cu=None, moi=None):
@@ -323,19 +332,22 @@ HEN_GIO_TAT = {"khoa": "hen_gio-tat", "nguon": "hen_gio", "tt": LOI, "muc": NANG
 	"hanh_dong": "Báo quản trị bật lại bộ hẹn giờ của site trên Frappe Cloud."}
 
 
-def cho_man(su_co_mo, nguon_tt, lan_quet, bay_gio, da_dong_24h=0, hen_gio_tat=False):
+def cho_man(su_co_mo, nguon_tt, lan_quet, bay_gio, da_dong_24h=0, hen_gio_tat=False, hen_gio_da_xem=None):
 	"""Dữ liệu mục Sức khoẻ hệ thống. su_co_mo: các sự cố đang mở; nguon_tt: {nguồn: trạng thái}
 	của lượt quét gần nhất. Nặng trước, rồi tồn lâu trước.
 
 	hen_gio_tat: đọc lúc mở màn. Bộ hẹn giờ tắt thì chính máy kiểm cũng không chạy nên không thể
-	tự ghi sự cố này: màn dựng dòng đó tại chỗ.
+	tự ghi sự cố này: màn dựng dòng đó tại chỗ. hen_gio_da_xem: lúc giám đốc bấm Đã xem khi đang tắt.
+	Đã xem SAU lượt quét cuối thì lần tắt này đã xem, bỏ nhãn Mới; bật lại, quét được rồi tắt lần nữa
+	thì lượt quét mới hơn lúc xem nên Mới trở lại (Codex #798).
 
 	`tong`: "r" có sự cố nặng hoặc máy kiểm ngừng; "y" có sự cố; "x" các nguồn đã kiểm đều ổn
 	nhưng còn nguồn chưa kiểm được; "g" CHỈ khi mọi nguồn đều đã kiểm và bình thường."""
 	mk = may_kiem(lan_quet, bay_gio)
 	su_co_mo = list(su_co_mo or ())
 	if hen_gio_tat:
-		su_co_mo.append(dict(HEN_GIO_TAT, lan_dau=lan_quet, can_xem=1))
+		da_xem = bool(hen_gio_da_xem) and (not lan_quet or hen_gio_da_xem >= lan_quet)
+		su_co_mo.append(dict(HEN_GIO_TAT, lan_dau=lan_quet, can_xem=0 if da_xem else 1))
 	xep = sorted(su_co_mo, key=lambda s: (-int(s.get("muc") or NHE), s.get("lan_dau") or bay_gio))
 	ds = [dong_man(s, bay_gio) for s in xep]
 	nguon_tt = dict(nguon_tt or {})
