@@ -82452,6 +82452,18 @@ var GL_KHOANG = [[7, '7 ngày'], [30, '30 ngày'], [45, '45 ngày']];
 var glKq = null;
 function glTien(n) { return n === null || n === undefined ? 'Chưa tính được' : money(n) + ' đ'; }
 function glNgay(s) { var p = String(s || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] : s; }
+/* Luật 17: lý do chỉ để đọc tối đa hai dòng; dài hơn thu về một dòng đếm số, bấm mới mở, mở ra cũng chỉ in vài mục đầu rồi "và N nữa". */
+var GL_LY_DO_NGAN = 84, GL_LY_DO_XEM = 8;
+function glLyDoHtml(ds, nhan) {
+  ds = (ds || []).map(function (x) { return String(x === null || x === undefined ? '' : x).trim(); }).filter(Boolean);
+  if (!ds.length) return '';
+  if (ds.length === 1 && ds[0].length <= GL_LY_DO_NGAN) return '<div style="font-size:13px;color:#93370d;line-height:1.45">' + h(ds[0]) + '</div>';
+  var xem = ds.slice(0, GL_LY_DO_XEM), con = ds.length - xem.length;
+  return '<details data-glly="' + ds.length + '" style="font-size:13px;color:#93370d;line-height:1.45">' +
+    '<summary style="min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600">' + h(ds.length === 1 ? 'Xem lý do' : ds.length + ' ' + nhan + ', bấm để xem') + '</summary>' +
+    '<ul style="margin:0 0 6px;padding-left:18px">' + xem.map(function (x) { return '<li>' + h(x) + '</li>'; }).join('') + '</ul>' +
+    (con > 0 ? '<div>' + h('và ' + con + ' lý do nữa.') + '</div>' : '') + '</details>';
+}
 async function scrGrabLai() {
   frame('Lãi GrabFood', ccCho('Đang đọc số GrabFood...'));
   try { glKq = await api('vagabond.grab_lai.lai_grab', { merchant: GL.merchant, khoang: GL.khoang }); }
@@ -82566,7 +82578,7 @@ function glDanhGiaHtml(dg) {
   var s = '<div class="card" style="padding:12px 16px;display:flex;flex-direction:column;gap:6px">' +
     '<div style="display:flex;flex-direction:row;align-items:center;gap:8px"><div style="flex:1;font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">' + h('Đợt quảng cáo ' + ky) + '</div>' + ccChip('Tin cậy: ' + tc, mau) + '</div>';
   if (dg.tang_don === undefined) {
-    s += '<div style="font-size:13px;color:#93370d;line-height:1.5">' + h((dg.ly_do || []).join(' ')) + '</div></div>';
+    s += (glLyDoHtml(dg.ly_do, 'lý do chưa đánh giá được') || '<div style="font-size:13px;color:#93370d">Chưa đủ dữ liệu để đánh giá.</div>') + '</div>';
     return s;
   }
   s += dong('Đơn kỳ chạy / mức đối chứng', dg.so_don_chay + ' / ' + dg.so_don_nen) +
@@ -82578,7 +82590,7 @@ function glDanhGiaHtml(dg) {
     dong('Quảng cáo tiệm chịu (trước thuế)', glTien(dg.qc_tiem_chiu)) +
     dong('Chi phí mỗi đơn tăng thêm', glTien(dg.chi_phi_moi_don_tang)) +
     dong('Hoà vốn khi tăng thêm', dg.hoa_von_don === null || dg.hoa_von_don === undefined ? 'Chưa tính được' : dg.hoa_von_don + ' đơn') +
-    ((dg.ly_do || []).length ? '<div style="font-size:13px;color:#93370d;line-height:1.5">' + h(dg.ly_do.join(' ')) + '</div>' : '') +
+    glLyDoHtml(dg.ly_do, 'lưu ý về số đánh giá') +
     '<div style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.5">Đối chứng là ngày cùng thứ tuần trước và tuần sau, đủ dữ liệu, không quảng cáo, không phải ngày lễ. Số tiền trước thuế.</div></div>';
   return s;
 }
@@ -82593,7 +82605,7 @@ function glDsHtml(kq) {
       (du ? '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h(r.so_don + ' đơn · thực nhận ' + money(r.thuc_nhan_don) + ' đ · giá vốn ' + money(r.gia_von) + ' đ') + '</div>' +
         '<div style="font-size:13px;color:var(--ui-ink,#101828);font-weight:700">' + h('Lãi trước quảng cáo ' + money(r.lai_truoc_qc) + ' đ' + (+r.qc_cp ? ' · quảng cáo ' + money(r.qc_cp) + ' đ' : '')) + '</div>' +
         (r.so_don ? '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h('Độ phủ đối soát ' + r.do_phu + '% (' + r.so_don_du + '/' + r.so_don + ' đơn đủ giá vốn)') + '</div>' : '') : '') +
-      (r.ly_do ? '<div style="font-size:13px;color:#93370d;line-height:1.45">' + h(r.ly_do.split('\n').join(' ')) + '</div>' : '') + '</div>' +
+      (r.ly_do ? glLyDoHtml(String(r.ly_do).split('\n'), 'lý do') : '') + '</div>' +
       ccChip(r.trang_thai === 'Chưa đủ dữ liệu' ? 'Chưa đủ' : r.trang_thai, r.chu_tt) + '</div>';
   }).join('') + '</div>';
 }
