@@ -43,7 +43,8 @@ function danhGiaLopVe(soThe, css, nhomDom) {
   if (soThe >= 1 && String(css || '').indexOf('html.ui-b{') < 0) loi.push('bảng kiểu thiếu bảng biến chung');
   /* Hai ô đặc biệt của trang chủ có kiểu riêng, không dùng màu nhóm: Việc cần làm (thẻ
      Midnight) và Sổ tay. */
-  var RIENG = ['VCL', 'SOTAY'];
+  /* v822: ô Hôm nay của giám đốc dùng chung kiểu thẻ Việc cần làm. */
+  var RIENG = ['VCL', 'SOTAY', 'HNGD'];
   var thieu = (nhomDom || []).filter(function (k) { return RIENG.indexOf(k) < 0 &&  String(css || '').indexOf('[data-uinhom="' + k + '"]') < 0; });
   if (soThe >= 1 && thieu.length) loi.push('bảng kiểu thiếu màu của nhóm: ' + thieu.join(', '));
   return loi;

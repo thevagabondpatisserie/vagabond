@@ -669,7 +669,7 @@ def dien_tu_chat(ht=None):
 	ds_mon = _mon_cho_ai()
 	moc = moc_don_cua(ht)
 	try:
-		chu = hop_thu_tro_ly._goi(c, t.LUAT_DIEN_DON, hoi_dien(tin, ds_mon, "", moc), DAI_DIEN)
+		chu = hop_thu_tro_ly._goi(c, t.LUAT_DIEN_DON, hoi_dien(tin, ds_mon, "", moc), DAI_DIEN, viec="dien_don")
 	except Exception:
 		frappe.log_error(title="Chat tư vấn khách: Điền từ chat chưa đọc được", message=frappe.get_traceback())
 		frappe.throw("Trợ lý chưa đọc được hội thoại lúc này. Thử lại sau ít phút hoặc điền tay.")

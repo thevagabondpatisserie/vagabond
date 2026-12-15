@@ -78,7 +78,7 @@ def cham(lan):
 			hoi = tu_lieu + "\nHỘI THOẠI (cũ trước, mới sau; đầu dòng là lúc gửi tin):\n" + t.hoi_thoai_theo_luot(
 				_hoi_thoai_gia(de, bay_gio))
 			try:
-				kq = t.doc_tra_loi_tro_ly(TLY._goi(c_goc, he_thong, hoi, mo_hinh=d.mo_hinh))
+				kq = t.doc_tra_loi_tro_ly(TLY._goi(c_goc, he_thong, hoi, mo_hinh=d.mo_hinh, viec="bo_de"))
 				r = T.cham(de, kq)
 			except Exception as e:
 				kq, r = {}, {"dat": False, "loi": ["Lỗi gọi mô hình: %s" % str(e)[:200]]}

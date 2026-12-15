@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v822
+- Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
+- Trần chi AI mỗi ngày
+
 ## v821
 - Lời mời thêm ngày sinh nhận quà (banner Mời vào Club)
 - Khách ghi ngày sinh ngay trong giỏ hàng web

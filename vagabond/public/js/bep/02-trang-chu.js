@@ -1458,6 +1458,11 @@ function vgbGomNhom() {
   var g = '<div id="vgbKQ" class="vgbkq" style="display:none"></div>' +
     '<div id="vgbGhimW"></div>' +
     '<div class="gwrap">' +
+    /* v822: ô Hôm nay của giám đốc đứng trên Việc cần làm, chỉ Giám đốc và AP Giám đốc thấy. */
+    (hasRole('Giám đốc') || hasRole('AP Giám đốc') ? '<div class="gt vcl" data-nhom="HNGD">' +
+      '<div class="gi">\ud83e\udded</div>' +
+      '<div><div class="gn">H\u00f4m nay c\u1ee7a gi\u00e1m \u0111\u1ed1c</div>' +
+      '<div class="gs">Vi\u1ec7c ch\u1edd anh quy\u1ebft, b\u1ed9 ph\u1eadn n\u00e0o \u0111ang v\u01b0\u1edbng, chi ph\u00ed AI</div></div></div>' : '') +
     '<div class="gt vcl" data-nhom="VCL">' +
     '<span class="gb" id="vgbSoVCL" style="display:none"></span>' +
     '<div class="gi">' + VGB_O_RIENG[0].ic + '</div>' +
@@ -1530,6 +1535,7 @@ function vgbGomNhom() {
        chi. Bo qua cua nay dung mot lan la o lon mat dia chi, va do dung la
        loi anh Viet bao ngay 24/08 voi phan he Ke toan. */
     if (t.dataset.nhom === 'VCL') return vgbGo('VCL');
+    if (t.dataset.nhom === 'HNGD') return vgbGo('HNGD');
     if (t.dataset.nhom === 'SOTAY') return vgbGo('SOTAY');
     if (nh) vgbGo('PH:' + nh.k);
   };
@@ -2270,6 +2276,7 @@ var VGB_DUONG = {
   'hoa-don-mua': 'HDMUA',
   'hoa-hong-gioi-thieu': 'HHGT',
   'hoan-tien': 'HT',
+  'hom-nay-giam-doc': 'HNGD',
   'hop-dong': 'HDG',
   'huong-dan-che-bien': 'HDCB',
   'in-qr-tai-ban': 'GMBQR',
@@ -2500,6 +2507,8 @@ function vgbGo(k) {
     return go(function () { scrNhom(nhx); });
   }
   if (k === 'VCL') return go(scrVclList);
+  /* v822 Hôm nay của giám đốc (58-crm.js, anh Việt chọn phương án B 15/12/2026). */
+  if (k === 'HNGD') return go(scrHomNayGd);
   /* v619: chuông thông báo (59-chuong.js) và đủ danh sách của tin Dữ liệu hao hụt
      (báo cáo BC18, mở sẵn tuần trước vì tin gửi sáng thứ Hai cho tuần đó). */
   if (k === 'CHUONG') return go(scrChuong);

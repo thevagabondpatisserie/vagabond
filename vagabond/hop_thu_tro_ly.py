@@ -84,9 +84,10 @@ def _dong_mon(ds):
 	return "\n".join("%s | %s | %s đ" % (m.ma, m.ten or m.ma, "{:,}".format(int(m.gia or 0)).replace(",", ".")) for m in ds or [])
 
 
-def _goi(c_goc, he_thong, nguoi, dai=DAI_TRA_LOI, mo_hinh=None):
+def _goi(c_goc, he_thong, nguoi, dai=DAI_TRA_LOI, mo_hinh=None, viec="tra_loi_khach"):
 	"""Gọi mô hình. mo_hinh: chỉ bộ đề truyền (so mô hình); câu gửi khách luôn dùng ô Mô hình chung.
-	v811: tên bắt đầu bằng muse- gọi Meta Model API bằng khoá riêng (meta_model_khoa)."""
+	v811: tên bắt đầu bằng muse- gọi Meta Model API bằng khoá riêng (meta_model_khoa).
+	v822: viec để ghi chi phí AI đúng việc (điền đơn, gợi ý Sales, bộ đề truyền mã riêng)."""
 	import requests
 
 	from vagabond import mo_hinh_ai, tro_ly
@@ -106,7 +107,9 @@ def _goi(c_goc, he_thong, nguoi, dai=DAI_TRA_LOI, mo_hinh=None):
 		raise ValueError("Chưa khai khoá API cho trợ lý trong màn Cài đặt.")
 	mo_hinh = mo_hinh_ai.chon_mo_hinh(mo_hinh or c_goc.get("tro_ly_mo_hinh"))
 	r, mo_hinh = mo_hinh_ai.goi(requests, khoa, mo_hinh,
-		lambda m: mo_hinh_ai.than_yeu_cau(m, he_thong, nguoi, dai, 0), CHO_MO_HINH, tro_ly.API)
+		lambda m: mo_hinh_ai.than_yeu_cau(m, he_thong, nguoi, dai, 0), CHO_MO_HINH, tro_ly.API, viec=viec)
+	if getattr(r, "vuot_tran", False):
+		raise ValueError(r.text)
 	if r.status_code >= 400:
 		raise ValueError("Mô hình trả lỗi %s: %s" % (r.status_code, r.text[:300]))
 	return mo_hinh_ai.doc_chu(r.json())

@@ -205,7 +205,7 @@ def _goi_mo_hinh(c, cau_hoi, tu_lieu, man):
 	try:
 		r, mo_hinh = mo_hinh_ai.goi(requests, khoa, mo_hinh,
 			lambda m: mo_hinh_ai.than_yeu_cau(m, LUAT + tu_lieu, nguoi, DAI_TRA_LOI, NHIET_DO),
-			CHO_MO_HINH, API)
+			CHO_MO_HINH, API, viec="tro_ly_huong_dan")
 	except (requests.Timeout, requests.ConnectionError) as e:
 		# 03/10/2026 v556: truoc day dung TIMEOUT chung 12 giay cua lib. Tu
 		# khi co so tay (v554) tu lieu dai hon nen cau tra loi hay qua 12 giay,

@@ -119,7 +119,7 @@ def _ai(doc, tra, goi_ai=None, giong=None, luu_giong=None, goc_doi=None, **k):
 	goc_doi: nội dung gốc người duyệt sửa trong lúc AI đang viết."""
 	nhat = {"he": [], "noi": [], "luot": 0, "than": []}
 
-	def _goi(req, khoa, mo_hinh, lam, tg):
+	def _goi(req, khoa, mo_hinh, lam, tg, *a, **k):
 		than = lam("claude-sonnet-5-5")
 		if goc_doi is not None:
 			nhat["goc_gui"] = doc.y_chinh
