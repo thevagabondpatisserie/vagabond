@@ -247,9 +247,18 @@ def _v728():
 
 @ca("v824 onboard trên ERPNext thật: thiếu thời hạn hợp đồng không đề xuất được; không thử việc lưu 100% dù gửi 85; thời hạn lưu và vào email; đổi thời hạn phải duyệt lại")
 def _v824():
+	# Codex #790: không ghi Cài đặt nhân sự thật (tabSingles). Ca cấp khối cài đặt giả cho mọi chỗ
+	# onboard đọc cài đặt, rồi chứng minh tabSingles của Cài đặt nhân sự giữ nguyên.
+	that_truoc = frappe.db.sql("select field, value from `tabSingles` where doctype=%s order by field", ob.DT_CD)
+	gia = ob.doc_cai_dat([("email_phong_nhan_su", "nhansu-thu@example.com")])
 	bp = _bo_phan()
 	uv = _ung_vien(bp)
-	ob.cai_dat_luu(json.dumps({"email_phong_nhan_su": "nhansu-thu@example.com"}))
+	with um.patch.object(ob, "_cai_dat_tho", lambda: dict(gia)):
+		_v824_than(bp, uv)
+	la("Cài đặt nhân sự thật giữ nguyên", frappe.db.sql("select field, value from `tabSingles` where doctype=%s order by field", ob.DT_CD), that_truoc)
+
+
+def _v824_than(bp, uv):
 	try:
 		ob.luu(uv, _du(bp, thoi_han_hd=""), 0, 1)
 		dung("thiếu thời hạn hợp đồng phải bị chặn", False)
