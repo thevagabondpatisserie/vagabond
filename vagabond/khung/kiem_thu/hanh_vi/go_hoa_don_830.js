@@ -1,125 +1,246 @@
-/* v830: nút "Gỡ hoá đơn đã nối" trên màn phiếu chi chạy thật trên DOM giả.
+/* v830: nút "Gỡ hoá đơn đã nối" chạy THẬT từ điểm vào màn Duyệt phiếu chi.
  *
- * Cắt đúng hai hàm pvKhoiGoHd, pvNoiGoHd từ nguồn 04-tao-phieu.js, vẽ khối,
- * bấm nút như kế toán: chọn tờ, ghi lý do, xác nhận. Kiểm: bấm hai lần chỉ
- * một yêu cầu; mất phản hồi thì bấm lại giữ đúng mã lần; thôi ở bước lý do
- * hay xác nhận thì không gọi máy chủ. Dữ liệu giả.
+ * Codex 4933306668 (PR 796): bản đầu chỉ cắt hai hàm và thay hộp thoại bằng hàm
+ * giả, nên màn phiếu không gọi tới khối mới thì ca vẫn xanh. Bản này nạp THẬT:
+ *   - scrPayView, pvKhoiGoHd, pvNoiGoHd, pvHoiGoHd, pvLaTraTruoc, payNhan,
+ *     PAYFLOW, PAYNHAN (04-tao-phieu.js);
+ *   - hopKhung, hoiChon, hoiChu, hoiCo, baoTin, ô tìm (07-hop-thoai.js);
+ *   - hsCoQuyenCanCoc, hsMaLanCanCoc (19-ho-so-tt.js), sinhMaLanNhan, errMsg
+ *     (03-kho-chung-tu.js), h, money, dmy, getList (00-nen.js).
+ * Chỉ thay: api (máy chủ giả giữ trạng thái phiếu), frame (vẽ thân và thanh
+ * đáy vào #vgb như bản thật, bỏ phần đầu trang và cuộn), go (chạy lại màn như
+ * render của bản thật), busy, toast, hasRole. Tên toàn cục khác chưa nạp thì
+ * NÉM LỖI, không nuốt.
+ *
+ * Mỗi ca bấm đúng chuỗi của kế toán: mở phiếu, bấm nút, chọn tờ trong hộp,
+ * gõ lý do vào ô, bấm Tiếp tục, bấm Gỡ hoá đơn; rồi đọc yêu cầu gửi đi và
+ * màn mở lại. Dữ liệu giả.
  *
  *   node vagabond/khung/kiem_thu/hanh_vi/go_hoa_don_830.js
  */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
 const dg = require('./dom_gia.js');
-const NGUON = process.env.NGUON_TAO_PHIEU || path.resolve(__dirname, '../../../public/js/bep/04-tao-phieu.js');
-const src = fs.readFileSync(NGUON, 'utf8');
-function cat(ten) {
-  const i = src.indexOf('function ' + ten + '(');
-  assert(i >= 0, 'thieu ham ' + ten);
-  const j = src.indexOf('\n}\n', i);
-  return src.slice(i, j + 3);
+
+const BEP = path.resolve(__dirname, '../../../public/js/bep');
+function doc(t) { return fs.readFileSync(path.join(BEP, t), 'utf8'); }
+const TP = process.env.NGUON_TAO_PHIEU ? fs.readFileSync(process.env.NGUON_TAO_PHIEU, 'utf8') : doc('04-tao-phieu.js');
+const HOP = doc('07-hop-thoai.js'), NEN = doc('00-nen.js'), KCT = doc('03-kho-chung-tu.js'), HS = doc('19-ho-so-tt.js');
+
+function layHam(src, ten) {
+  let dau = src.indexOf('\nfunction ' + ten + '(');
+  if (dau < 0) dau = src.indexOf('\nasync function ' + ten + '(');
+  if (dau < 0) throw new Error('Khong thay ham ' + ten);
+  dau += 1;
+  const i = src.indexOf('{', dau); let sau = 0;
+  for (let j = i; j < src.length; j++) {
+    if (src[j] === '{') sau++;
+    else if (src[j] === '}') { sau--; if (!sau) return src.slice(dau, j + 1); }
+  }
+  throw new Error('Ham ' + ten + ' khong dong ngoac');
 }
-const CODE = cat('pvKhoiGoHd') + cat('pvNoiGoHd');
+function layBien(src, ten) {
+  const a = src.indexOf('\nvar ' + ten + ' = ');
+  if (a < 0) throw new Error('Khong thay bien ' + ten);
+  const mo = src[src.indexOf('=', a) + 2];
+  const dong = mo === '[' ? '\n];' : '\n};';
+  return src.slice(a + 1, src.indexOf(dong, a) + 3);
+}
+
+const MA = [
+  require('./tim_chung.js'),
+  layHam(NEN, 'h'), layHam(NEN, 'money'), layHam(NEN, 'dmy'), layHam(NEN, 'getList'),
+  layHam(KCT, 'errMsg'), layHam(KCT, 'sinhMaLanNhan'),
+  layHam(HS, 'hsCoQuyenCanCoc'), layHam(HS, 'hsMaLanCanCoc'),
+  'var VGB_NGUONG_TIM = 7;', layHam(HOP, 'vgbCanOTim'), layHam(HOP, 'vgbOTim'), layHam(HOP, 'vgbNoiOTim'),
+  layHam(HOP, 'hopKhung'), layHam(HOP, 'hoiChon'), layHam(HOP, 'hoiChu'), layHam(HOP, 'hoiCo'), layHam(HOP, 'baoTin'),
+  layBien(TP, 'PAYFLOW'), layBien(TP, 'PAYNHAN'), layHam(TP, 'payNhan'), layHam(TP, 'payKhongCo'),
+  layHam(TP, 'pvLaTraTruoc'), layHam(TP, 'pvKhoiGoHd'), layHam(TP, 'pvNoiGoHd'), layHam(TP, 'pvHoiGoHd'),
+  layHam(TP, 'scrPayView'),
+].join('\n;\n');
 
 let dat = 0, hong = 0;
 async function ca(ten, f) {
   try { await f(); dat++; console.log('  DAT   ' + ten); }
-  catch (e) { hong++; console.log('  HONG  ' + ten + '\n        ' + (e && e.stack || e)); }
+  catch (e) { hong++; console.log('  HONG  ' + ten + '\n        ' + (e && e.stack || e).toString().split('\n').slice(0, 4).join('\n        ')); }
+}
+async function cho(n) { for (let i = 0; i < (n || 12); i++) await new Promise(r => setImmediate(r)); }
+
+/* Máy chủ giả: phiếu chi đã ghi sổ, nối bằng app hai tờ; go_duoc đọc đúng
+   các dòng còn lại; gỡ xong thì dòng đó mất khỏi phiếu. */
+function mayChu(o) {
+  const pe = {
+    name: 'APP-GIA-1', doctype: 'Payment Entry', docstatus: 1, payment_type: 'Pay', party_type: 'Supplier',
+    party: 'NCC-GIA', party_name: 'Nhà cung cấp giả', paid_amount: 3650000, posting_date: '2026-11-05',
+    workflow_state: 'Đã duyệt - Đã ghi sổ', mode_of_payment: 'Chuyển khoản', paid_from: 'TK giả', owner: 'kt@gia',
+    vgb_lan_can_coc: o.coLan === false ? '' : '{"CC-cu":{}}',
+    references: (o.refs || [['PI-GIA-1', 50000], ['PI-GIA-2', 150000]]).map(r => ({ reference_doctype: 'Purchase Invoice', reference_name: r[0], allocated_amount: r[1] })),
+  };
+  return { pe, loi: o.loi || 0, goi: [] };
 }
 
-function moi(o) {
+function dung(o) {
   o = o || {};
-  const tl = dg.taiLieuGia();
-  const goi = [], bao = [];
-  let soMa = 0;
-  const c = {
-    console, JSON, Number, String, Promise, document: tl,
-    h: x => String(x == null ? '' : x), money: x => String(x),
-    busy: () => {}, toast: x => bao.push(x), baoTin: x => bao.push(x), errMsg: e => (e && e.message) || '',
-    go: () => { c.__ve = (c.__ve || 0) + 1; },
-    scrPayView: () => {},
-    hsMaLanCanCoc: () => 'CC-ma-lan-gia-' + (++soMa),
-    hoiChon: async () => (o.chon === undefined ? 'PI-GIA-2' : o.chon),
-    hoiChu: async (t, n, m, tc) => {
-      c.__hoiChu = tc;
-      return o.lyDo === undefined ? 'noi nham, dung ra phieu tra truoc' : o.lyDo;
+  const tai = dg.taiLieuGia();
+  const may = mayChu(o);
+  const toast = [];
+  let soVe = 0;
+  const root = tai.createElement('div'); root.setAttribute('id', 'vgb'); tai.body.appendChild(root);
+  const that = {
+    document: tai, root, console, Math, JSON, Date, String, Number, Array, Object, RegExp, Promise, Error,
+    setTimeout, clearTimeout, sessionStorage: { getItem: () => null, setItem() {} },
+    window: { open() {} },
+    hasRole: v => (o.vai || ['Accounts User']).indexOf(v) >= 0,
+    busy() {}, toast: m => toast.push(String(m)),
+    frame(title, body, opt) {
+      soVe++;
+      root.innerHTML = '<div class="vb" id="vgbBody">' + body + '</div>' + (opt && opt.footer ? '<div class="vf">' + opt.footer + '</div>' : '');
+      return tai.getElementById('vgbBody');
     },
-    hoiCo: async () => (o.dongY === undefined ? true : o.dongY),
-    api: async (m, a) => {
-      goi.push({ m, a: JSON.parse(JSON.stringify(a)) });
+    go(fn) { return fn(); },
+    api: async (duong, ts) => {
+      may.goi.push({ duong, ts: JSON.parse(JSON.stringify(ts || {})) });
       await new Promise(r => setImmediate(r));
-      if (o.loi && goi.length <= o.loi) throw new Error('Mat phan hoi');
-      return { ok: 1, hoa_don: a.hoa_don, tien: 150000, payment_entry: a.payment_entry };
+      if (duong === 'frappe.client.get') return JSON.parse(JSON.stringify(may.pe));
+      if (duong === 'frappe.client.get_list') return [];
+      if (duong === 'vagabond.coc_app.go_duoc') {
+        return { rows: may.pe.references.map(r => ({ hoa_don: r.reference_name, tien: r.allocated_amount })) };
+      }
+      if (duong === 'vagabond.coc_app.go_hoa_don_da_noi') {
+        if (may.loi > 0) { may.loi--; throw new Error('Mất kết nối'); }
+        const r = may.pe.references.filter(x => x.reference_name === ts.hoa_don)[0];
+        may.pe.references = may.pe.references.filter(x => x !== r);
+        return { ok: 1, payment_entry: ts.payment_entry, hoa_don: ts.hoa_don, tien: r ? r.allocated_amount : 0 };
+      }
+      throw new Error('api chua gia lap: ' + duong);
     },
   };
-  vm.createContext(c);
-  vm.runInContext(CODE, c);
-  return { c, tl, goi, bao };
+  that.globalThis = that;
+  const bay = new Proxy(that, {
+    has: () => true,
+    get(t, k) {
+      if (k in t) return t[k];
+      if (typeof k === 'symbol') return undefined;
+      if (k in globalThis) return globalThis[k];
+      throw new ReferenceError('Ten toan cuc "' + k + '" chua nap');
+    },
+    set(t, k, v) { t[k] = v; return true; },
+  });
+  vm.runInNewContext(MA, bay, { filename: 'go_hoa_don_830' });
+  return { g: that, tai, may, toast, soVe: () => soVe };
 }
 
-function ve(m, ds) {
-  const khung = new dg.ElementGia('div');
-  khung.innerHTML = m.c.pvKhoiGoHd(ds);
-  m.tl.body.children = [khung];
-  khung.parentNode = m.tl.body;
-  m.c.pvNoiGoHd(ds, 'APP-GIA-1');
-  return m.tl.getElementById('pvGoHd');
-}
-
-const DS = [{ hoa_don: 'PI-GIA-1', tien: 50000 }, { hoa_don: 'PI-GIA-2', tien: 150000 }];
+function hop(m) { const ds = m.tai.body.querySelectorAll('.shb'); return ds[ds.length - 1] || null; }
+function soHop(m) { return m.tai.body.querySelectorAll('.shb').length; }
+function nut(m) { return m.tai.getElementById('pvGoHd'); }
+function bam(el, mo) { assert(el, 'khong co phan tu de bam: ' + (mo || '')); el.click(); }
+function goiGo(m) { return m.may.goi.filter(x => x.duong === 'vagabond.coc_app.go_hoa_don_da_noi'); }
+function chu(m) { return m.tai.getElementById('vgbBody').textContent; }
+async function moPhieu(m) { await m.g.scrPayView('APP-GIA-1'); await cho(); }
+async function chonTo(m, to) { bam(hop(m).querySelector('[data-hc="' + to + '"]'), 'to ' + to); await cho(); }
+async function goLyDo(m, v) { hop(m).querySelector('#hqIn').value = v; bam(hop(m).querySelector('[data-hqok]'), 'Tiep tuc'); await cho(); }
+async function dongY(m) { bam(hop(m).querySelector('[data-hkok]'), 'Go hoa don'); await cho(); }
 
 (async () => {
-  await ca('khoi ve du to va nut Go hoa don da noi', async () => {
-    const m = moi();
-    const html = m.c.pvKhoiGoHd(DS);
-    assert(html.includes('PI-GIA-1') && html.includes('PI-GIA-2'));
-    assert(html.includes('Gỡ hoá đơn đã nối'));
-    assert(html.includes('bút toán chi giữ nguyên'));
-    assert(m.c.pvKhoiGoHd(null, 'Loi doc').includes('Loi doc'));
+  await ca('mo phieu tu scrPayView: khoi Hoa don da noi co hai to va nut Go, thanh day giu nguyen', async () => {
+    const m = dung();
+    await moPhieu(m);
+    assert(nut(m), 'nut Go hoa don da noi');
+    assert(chu(m).includes('Hoá đơn đã nối') && chu(m).includes('PI-GIA-1') && chu(m).includes('PI-GIA-2'));
+    assert(m.tai.querySelector('.vf').textContent.includes('Không có thao tác cho vai trò của bạn'));
+    assert.deepStrictEqual(m.may.goi.filter(x => x.duong === 'vagabond.coc_app.go_duoc').map(x => x.ts), [{ payment_entry: 'APP-GIA-1' }]);
   });
 
-  await ca('bam hai lan lien chi gui mot yeu cau, dung to, ly do, ma lan', async () => {
-    const m = moi();
-    const nut = ve(m, DS);
-    await Promise.all([nut.onclick(), nut.onclick()]);
-    const g = m.goi.filter(x => x.m === 'vagabond.coc_app.go_hoa_don_da_noi');
+  await ca('chuoi day du: chon to, ly do ngan bi chan, ly do dung, xac nhan -> mot yeu cau, man mo lai con mot to', async () => {
+    const m = dung();
+    await moPhieu(m);
+    bam(nut(m)); await cho();
+    await chonTo(m, 'PI-GIA-2');
+    await goLyDo(m, 'abc');
+    assert.equal(hop(m).querySelector('#hqLoi').textContent, 'Ghi rõ lý do, ít nhất 5 ký tự.');
+    assert.equal(goiGo(m).length, 0);
+    await goLyDo(m, 'nối nhầm, đúng ra phiếu trả trước');
+    assert(hop(m).textContent.includes('Gỡ PI-GIA-2 (150.000 đ) khỏi phiếu APP-GIA-1'), hop(m).textContent);
+    assert.equal(goiGo(m).length, 0, 'chua gui truoc khi xac nhan');
+    await dongY(m);
+    const g = goiGo(m);
     assert.equal(g.length, 1);
-    assert.deepStrictEqual(g[0].a, { payment_entry: 'APP-GIA-1', hoa_don: 'PI-GIA-2',
-      ly_do: 'noi nham, dung ra phieu tra truoc', ma_lan: 'CC-ma-lan-gia-1' });
-    assert.equal(m.c.__ve, 1);
+    assert.equal(g[0].ts.payment_entry, 'APP-GIA-1');
+    assert.equal(g[0].ts.hoa_don, 'PI-GIA-2');
+    assert.equal(g[0].ts.ly_do, 'nối nhầm, đúng ra phiếu trả trước');
+    assert(/^CC-/.test(g[0].ts.ma_lan), g[0].ts.ma_lan);
+    assert.equal(soHop(m), 0, 'het hop');
+    assert(m.toast.join(' ').includes('Đã gỡ PI-GIA-2'));
+    assert(chu(m).includes('PI-GIA-1') && !chu(m).includes('PI-GIA-2'), 'man mo lai con mot to');
+    assert(nut(m), 'van con nut cho to con lai');
   });
 
-  await ca('mat phan hoi roi bam lai giu dung ma lan', async () => {
-    const m = moi({ loi: 1 });
-    const nut = ve(m, DS);
-    await nut.onclick();
-    assert.equal(nut.disabled, false);
-    await nut.onclick();
-    const g = m.goi.filter(x => x.m === 'vagabond.coc_app.go_hoa_don_da_noi');
-    assert.equal(g.length, 2);
-    assert.equal(g[0].a.ma_lan, g[1].a.ma_lan);
+  await ca('go to cuoi cung: man mo lai khong con khoi, khong con nut', async () => {
+    const m = dung({ refs: [['PI-GIA-1', 50000]] });
+    await moPhieu(m);
+    bam(nut(m)); await cho();
+    assert(!hop(m).querySelector('[data-hc]'), 'mot to thi khong hoi chon to');
+    await goLyDo(m, 'nối nhầm hoá đơn');
+    await dongY(m);
+    assert.equal(goiGo(m)[0].ts.hoa_don, 'PI-GIA-1');
+    assert(!nut(m) && !chu(m).includes('Hoá đơn đã nối'));
   });
 
-  await ca('thoi o buoc chon to, ly do hoac xac nhan thi khong goi may chu', async () => {
-    for (const o of [{ chon: null }, { lyDo: null }, { dongY: false }]) {
-      const m = moi(o);
-      await ve(m, DS).onclick();
-      assert.equal(m.goi.length, 0, JSON.stringify(o));
+  await ca('cham hai lan lien vao nut: chi mo mot hop, chi mot yeu cau', async () => {
+    const m = dung();
+    await moPhieu(m);
+    const n = nut(m);
+    n.click(); n.click(); await cho();
+    assert.equal(soHop(m), 1, 'mot hop');
+    await chonTo(m, 'PI-GIA-1');
+    await goLyDo(m, 'nối nhầm hoá đơn');
+    await dongY(m);
+    assert.equal(goiGo(m).length, 1);
+    assert.equal(soHop(m), 0);
+  });
+
+  await ca('bam Thoi o tung hop: khong goi may chu, man giu nguyen', async () => {
+    for (const buoc of ['chon', 'lydo', 'xacnhan']) {
+      const m = dung();
+      await moPhieu(m);
+      bam(nut(m)); await cho();
+      if (buoc === 'chon') { bam(hop(m).querySelector('[data-hcx]')); await cho(); }
+      else {
+        await chonTo(m, 'PI-GIA-1');
+        if (buoc === 'lydo') { bam(hop(m).querySelector('[data-hqx]')); await cho(); }
+        else { await goLyDo(m, 'nối nhầm hoá đơn'); bam(hop(m).querySelector('[data-hkx]')); await cho(); }
+      }
+      assert.equal(goiGo(m).length, 0, buoc);
+      assert.equal(soHop(m), 0, buoc);
+      assert(chu(m).includes('PI-GIA-2'), buoc);
+      bam(nut(m)); await cho();
+      assert.equal(soHop(m), 1, 'bam lai mo duoc hop: ' + buoc);
     }
   });
 
-  await ca('o ly do bat buoc va chan duoi 5 ky tu', async () => {
-    const m = moi();
-    await ve(m, DS).onclick();
-    const tc = m.c.__hoiChu;
-    assert.equal(tc.bat_buoc, true);
-    assert(tc.kiem('abc'));
-    assert.equal(tc.kiem('noi nham'), '');
+  await ca('mat phan hoi: bao loi, bam lai cung to cung ly do giu dung ma lan, man mo lai sau khi xong', async () => {
+    const m = dung({ loi: 1 });
+    await moPhieu(m);
+    bam(nut(m)); await cho();
+    await chonTo(m, 'PI-GIA-2'); await goLyDo(m, 'nối nhầm hoá đơn'); await dongY(m);
+    assert(hop(m) && hop(m).textContent.includes('Mất kết nối'), 'hop bao loi');
+    bam(hop(m).querySelector('[data-hbok]')); await cho();
+    assert.equal(nut(m).disabled, false);
+    bam(nut(m)); await cho();
+    await chonTo(m, 'PI-GIA-2'); await goLyDo(m, 'nối nhầm hoá đơn'); await dongY(m);
+    const g = goiGo(m);
+    assert.equal(g.length, 2);
+    assert.equal(g[0].ts.ma_lan, g[1].ts.ma_lan);
+    assert(!chu(m).includes('PI-GIA-2'));
   });
 
-  await ca('mot to thi khong hoi chon to', async () => {
-    const m = moi({ chon: 'KHONG-DUOC-GOI' });
-    await ve(m, [DS[0]]).onclick();
-    assert.equal(m.goi[0].a.hoa_don, 'PI-GIA-1');
+  await ca('phieu khong co lan can tren app hoac nguoi khong co vai ke toan: khong goi go_duoc, khong co nut', async () => {
+    for (const o of [{ coLan: false }, { vai: ['AP Officer'] }]) {
+      const m = dung(o);
+      await moPhieu(m);
+      assert(!nut(m), JSON.stringify(o));
+      assert.equal(m.may.goi.filter(x => x.duong === 'vagabond.coc_app.go_duoc').length, 0, JSON.stringify(o));
+    }
   });
 
   console.log('\n' + dat + ' ca dat, ' + hong + ' ca hong');

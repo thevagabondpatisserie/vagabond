@@ -119,18 +119,10 @@ def _chan():
 	nem("mã lần sai dạng", lambda: _chay(pe, ma_lan="x"))
 
 
-@ca("v830 màn thật: nút Gỡ hoá đơn đã nối (hanh_vi/go_hoa_don_830.js)")
+@ca("v830 màn thật từ scrPayView: nút Gỡ hoá đơn đã nối, hộp thoại thật (hanh_vi/go_hoa_don_830.js)")
 def _man():
 	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/go_hoa_don_830.js"], cwd=GOC,
 		capture_output=True, text=True, timeout=120)
 	la(r.stdout[-1500:] + r.stderr[-1500:], r.returncode, 0)
-	dung("đủ 6 ca", "6 ca dat, 0 ca hong" in r.stdout)
+	dung("đủ 7 ca", "7 ca dat, 0 ca hong" in r.stdout)
 
-
-@ca("v830 màn phiếu chi gọi go_duoc chỉ khi phiếu có lần cấn và người xem là kế toán")
-def _dieu_kien_man():
-	s = (GOC / "vagabond" / "public" / "js" / "bep" / "04-tao-phieu.js").read_text(encoding="utf-8")
-	i = s.index("var goDs = null;")
-	than = s[i:i + 600]
-	dung("điều kiện đủ", "d.docstatus === 1 && d.party_type === 'Supplier' && d.vgb_lan_can_coc && hsCoQuyenCanCoc()" in than)
-	dung("nối nút sau khi vẽ", "if (goDs && goDs.length) pvNoiGoHd(goDs, name);" in s)

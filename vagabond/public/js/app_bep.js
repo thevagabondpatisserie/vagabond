@@ -9689,30 +9689,37 @@ function pvNoiGoHd(ds, name) {
   var nut = document.getElementById('pvGoHd');
   if (!nut) return;
   nut.onclick = async function () {
-    var ma = ds.length === 1 ? ds[0].hoa_don : await hoiChon('Gỡ hoá đơn đã nối',
-      'Chọn tờ hoá đơn đã nối nhầm vào phiếu ' + name + '.',
-      ds.map(function (x) { return { k: x.hoa_don, nhan: x.hoa_don, mo_ta: 'Đang nối ' + money(x.tien) + ' đ', icon: '🧾' }; }));
-    if (!ma) return;
-    var x = ds.filter(function (r) { return r.hoa_don === ma; })[0];
-    var lyDo = await hoiChu('Lý do gỡ', 'Lý do được ghi vào lịch sử của phiếu.', '', {
-      nhieu_dong: true, bat_buoc: true, nut: 'Tiếp tục', goi_y: 'Ví dụ: nối nhầm, đúng ra nối vào phiếu trả trước ngày 05/11',
-      kiem: function (v) { return v.length < 5 ? 'Ghi rõ lý do, ít nhất 5 ký tự.' : ''; } });
-    if (lyDo == null) return;
-    if (!(await hoiCo('Gỡ hoá đơn đã nối', 'Gỡ ' + ma + ' (' + money(x.tien) + ' đ) khỏi phiếu ' + name + '? ' +
-      'Tiền đã chi và bút toán chi giữ nguyên, hoá đơn quay lại còn nợ để nối đúng phiếu.', 'Gỡ hoá đơn', true))) return;
-    /* Mat phan hoi thi bam lai giu dung ma lan: may chu tra ket qua cu, khong go hai lan. */
-    if (nut._dang) return;
-    if (!nut._maLan || nut._maLanCho !== ma + '|' + lyDo) { nut._maLan = hsMaLanCanCoc(); nut._maLanCho = ma + '|' + lyDo; }
-    nut._dang = true;
-    nut.disabled = true;
-    busy(true);
-    try {
-      var kq = await api('vagabond.coc_app.go_hoa_don_da_noi', { payment_entry: name, hoa_don: ma, ly_do: lyDo, ma_lan: nut._maLan });
-      busy(false);
-      toast('Đã gỡ ' + kq.hoa_don + ' (' + money(kq.tien) + ' đ). Hoá đơn quay lại còn nợ.', 5000);
-      go(function () { scrPayView(name); }, true);
-    } catch (e) { busy(false); nut._dang = false; nut.disabled = false; baoTin(errMsg(e) || 'Chưa gỡ được. Bấm lại để kiểm kết quả.'); }
+    /* Cham hai lan lien: chi mo mot chuoi hop, khong chong hai bo hop len nhau. */
+    if (nut._dang || nut._hoi) return;
+    nut._hoi = true;
+    try { await pvHoiGoHd(nut, ds, name); } finally { nut._hoi = false; }
   };
+}
+
+async function pvHoiGoHd(nut, ds, name) {
+  var ma = ds.length === 1 ? ds[0].hoa_don : await hoiChon('Gỡ hoá đơn đã nối',
+    'Chọn tờ hoá đơn đã nối nhầm vào phiếu ' + name + '.',
+    ds.map(function (x) { return { k: x.hoa_don, nhan: x.hoa_don, mo_ta: 'Đang nối ' + money(x.tien) + ' đ', icon: '🧾' }; }));
+  if (!ma) return;
+  var x = ds.filter(function (r) { return r.hoa_don === ma; })[0];
+  var lyDo = await hoiChu('Lý do gỡ', 'Lý do được ghi vào lịch sử của phiếu.', '', {
+    nhieu_dong: true, bat_buoc: true, nut: 'Tiếp tục', goi_y: 'Ví dụ: nối nhầm, đúng ra nối vào phiếu trả trước ngày 05/11',
+    kiem: function (v) { return v.length < 5 ? 'Ghi rõ lý do, ít nhất 5 ký tự.' : ''; } });
+  if (lyDo == null) return;
+  if (!(await hoiCo('Gỡ hoá đơn đã nối', 'Gỡ ' + ma + ' (' + money(x.tien) + ' đ) khỏi phiếu ' + name + '? ' +
+    'Tiền đã chi và bút toán chi giữ nguyên, hoá đơn quay lại còn nợ để nối đúng phiếu.', 'Gỡ hoá đơn', true))) return;
+  /* Mat phan hoi thi bam lai giu dung ma lan: may chu tra ket qua cu, khong go hai lan. */
+  if (nut._dang) return;
+  if (!nut._maLan || nut._maLanCho !== ma + '|' + lyDo) { nut._maLan = hsMaLanCanCoc(); nut._maLanCho = ma + '|' + lyDo; }
+  nut._dang = true;
+  nut.disabled = true;
+  busy(true);
+  try {
+    var kq = await api('vagabond.coc_app.go_hoa_don_da_noi', { payment_entry: name, hoa_don: ma, ly_do: lyDo, ma_lan: nut._maLan });
+    busy(false);
+    toast('Đã gỡ ' + kq.hoa_don + ' (' + money(kq.tien) + ' đ). Hoá đơn quay lại còn nợ.', 5000);
+    go(function () { scrPayView(name); }, true);
+  } catch (e) { busy(false); nut._dang = false; nut.disabled = false; baoTin(errMsg(e) || 'Chưa gỡ được. Bấm lại để kiểm kết quả.'); }
 }
 
 /* THUẦN: lỗi đọc phiếu có phải "không tìm thấy" không (Frappe trả 404, DoesNotExistError). */
