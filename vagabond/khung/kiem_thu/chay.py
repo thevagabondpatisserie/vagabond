@@ -465,6 +465,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_cam_on_nguoi_dat_803,
 	# v727 nhãn đã gỡ không chặn việc lưu ở Biên tập web (anh Việt 07/12/2026).
 	thu_nhan_da_go_727,
+	# v821 mời khách thêm ngày sinh, tích Zalo nhận quà sinh nhật Club: ô ngày sinh giỏ hàng, banner Mời vào Club (anh Việt 15/12/2026).
+	thu_moi_club_821,
 	# v731 màu bánh Candle trên web (máy chủ chốt dòng màu) và lịch sử đơn thành viên đọc từ hoá đơn.
 	thu_mau_banh_731,
 	# v728 in sẵn trang một bánh, một ưu đãi, một vị trí tuyển; chân trang; llms.txt (anh Việt 07/12/2026).
