@@ -348,3 +348,34 @@ def _ly_do_gon():
 	r = subprocess.run(["node", str(js)], capture_output=True, text=True, timeout=120)
 	dung("node chạy được: " + (r.stdout[-1500:] + r.stderr[-800:]), r.returncode == 0)
 	dung("đủ 4 ca", "4 dat, 0 hong" in r.stdout)
+
+
+@ca("v830 Codex #794: đơn gộp nối chung một hoá đơn cộng đủ thực nhận; số lượng theo đơn vị kho để so với tồn")
+def _don_gop_don_vi():
+	from unittest import mock
+	from vagabond import grab_qc as G
+	from vagabond import grab_lai as GL
+	dong = [frappe._dict(loai="ban", sales_invoice="SI-1", trang_thai_khop="Đã nối", thuc_nhan=60000, ngay="2027-01-02"),
+		frappe._dict(loai="ban", sales_invoice="SI-1", trang_thai_khop="Đã nối", thuc_nhan=40000, ngay="2027-01-02")]
+	hd = {"SI-1": {"docstatus": 1, "update_stock": 1, "co_hang_kho": 1, "qua_phieu_giao": 0, "vgb_chua_tru_kho": 0,
+		"vgb_tru_bu": "", "gv_hoa_don": 30000, "gv_tru_bu": 0, "gv_tra_hang": 0, "thue": 8000}}
+
+	def sql(q, *a, **k):
+		if "Sales Invoice Item" in q:
+			# Một hộp bán ra = 6 chiếc theo đơn vị kho: cơ sở dữ liệu thật trả stock_qty 6, qty 1.
+			return [("SI-1", "SII-1", "HOP6", "Hộp 6 chiếc", 6 if "stock_qty" in q else 1, 100000, "KHO-1", 1, "")]
+		if "Stock Ledger Entry" in q:
+			return [("SII-1", 30000)]
+		if "Product Bundle" in q:
+			return []
+		raise AssertionError(q)
+	with mock.patch.object(GL, "_nguon", lambda tu, den, gh: {"N1": {"merchant": "MC", "ok": True}}), \
+			mock.patch.object(GL, "_dong", lambda n: dong), mock.patch.object(GL, "_hoa_don", lambda ds: hd), \
+			mock.patch.object(frappe.db, "sql", sql, create=True), \
+			mock.patch.object(frappe.db, "get_value", lambda dt, f, c: 10, create=True):
+		m = G._mon("MC", D(2026, 12, 6), D(2027, 1, 2))
+	la("doanh thu ròng = 60.000 + 40.000 - thuế 8.000", m[0]["doanh_thu_rong"], 92000.0)
+	la("số lượng theo đơn vị kho", m[0]["so_luong"], 6.0)
+	r = dict(m[0], so_ngay_ban=1)
+	chon, loai = T.chon_mon([r], 3)
+	la("cần 18 chiếc cho 3 ngày, tồn 10: không đủ tồn", ([x["item"] for x in chon], [x["item"] for x in loai]), ([], ["HOP6"]))

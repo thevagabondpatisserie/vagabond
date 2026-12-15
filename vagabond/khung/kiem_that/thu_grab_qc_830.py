@@ -37,7 +37,9 @@ def _lap_nhap():
 	mc = "5-KIEM830" + frappe.generate_hash(length=8).upper()
 	ngay = add_days(today(), -1)
 	n = _nguon(ct, mc, ngay)
-	_dong(ct, n, mc, ngay, "ban", hd.name, tien_hang=216000, giam_gia=0, phi=43200, thuc_nhan=172800)
+	# Đơn gộp (Codex #794): hai dòng Grab nối chung một hoá đơn, thực nhận phải cộng đủ.
+	_dong(ct, n, mc, ngay, "ban", hd.name, tien_hang=120000, giam_gia=0, phi=24000, thuc_nhan=96000)
+	_dong(ct, n, mc, ngay, "ban", hd.name, tien_hang=96000, giam_gia=0, phi=19200, thuc_nhan=76800)
 	GL.quet({"nguon": [n]})
 	lai = [r.name for r in frappe.get_all(GL.DT, filters={"merchant": mc}, fields=["name"])]
 	ngoai = frappe.db.sql("select count(*), ifnull(max(modified), '') from `tab%s` where merchant!=%%s" % G.DT, mc)[0]

@@ -51,18 +51,23 @@ def _mon(merchant, tu, den, chi=None):
 	if not dong:
 		return []
 	hd = GL._hoa_don([r.sales_invoice for r in dong])
-	nhan, da = {}, set()
+	# Đơn gộp: nhiều dòng Grab nối chung một hoá đơn. Thực nhận cộng đủ mọi dòng; thuế,
+	# giá vốn và dòng món của hoá đơn chỉ tính một lần (như grab_lai_thuan.tinh_ngay).
+	nhan = {}
 	for r in dong:
-		if r.sales_invoice in da:
-			continue
-		da.add(r.sales_invoice)
-		h = hd.get(r.sales_invoice) or {}
-		gv, _ = TL.gia_von_hoa_don(h) if h else (None, "")
-		nhan[r.sales_invoice] = {"tn": float(r.thuc_nhan or 0) - float(h.get("thue") or 0), "gv": gv, "ngay": TL.d(r.ngay)}
+		s = r.sales_invoice
+		if s not in nhan:
+			h = hd.get(s) or {}
+			gv, _ = TL.gia_von_hoa_don(h) if h else (None, "")
+			nhan[s] = {"tn": -float(h.get("thue") or 0), "gv": gv, "ngay": TL.d(r.ngay)}
+		nhan[s]["tn"] += float(r.thuc_nhan or 0)
 	si = sorted(nhan)
 	dong_mon = []
 	for i in range(0, len(si), 200):
-		dong_mon += frappe.db.sql("""select sii.parent, sii.name, sii.item_code, sii.item_name, sii.qty, sii.net_amount,
+		# Số lượng theo ĐƠN VỊ KHO (stock_qty) để so được với tồn Bin và cộng được các dòng
+		# bán bằng đơn vị khác nhau; lãi mỗi phần cũng tính theo đơn vị kho.
+		dong_mon += frappe.db.sql("""select sii.parent, sii.name, sii.item_code, sii.item_name,
+			ifnull(nullif(sii.stock_qty, 0), sii.qty * ifnull(nullif(sii.conversion_factor, 0), 1)), sii.net_amount,
 			sii.warehouse, ifnull(it.is_stock_item, 0), it.image from `tabSales Invoice Item` sii left join `tabItem` it on it.name=sii.item_code
 			where sii.parent in %s order by sii.parent, sii.idx""", (tuple(si[i:i + 200]),))
 	# Giá vốn từng dòng: theo dòng sổ kho của chính dòng hoá đơn; phần còn lại (bộ món,
