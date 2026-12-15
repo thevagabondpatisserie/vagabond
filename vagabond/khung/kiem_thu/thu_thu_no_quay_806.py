@@ -8,11 +8,14 @@ Ca chốt ở tầng khung (không Frappe thật; bench ở khung/kiem_that/thu_
   - Khoá chống trùng là ĐÚNG khoá lõi thu_tien tự tính (một nguồn), đọc ngược
     được, mẫu LIKE của ca quầy và của dò mã trùng bắt đúng nó.
   - Cửa thu chặn: hoá đơn chưa ghi sổ, trả hàng, huỷ, không khách, khác pháp
-    nhân, đang trong phiếu đòi nợ, đã tất toán, màn cũ, thu quá số nợ, máy chưa
+    nhân, đã tất toán, màn cũ, thu quá số nợ, máy chưa
     báo thành công, thiếu hoặc sai dạng mã chuẩn chi, mã đã ghi cho hoá đơn
     khác. Thu một phần đúng luật thì cho.
   - Màn xem trước chặn ngay mọi điều biết ở mức tờ (cùng phép với lúc ghi),
-    nhất là phiếu đòi nợ đang mở (Codex #768).
+    (Codex #768).
+  - v816 (anh Việt 14/12): hoá đơn đang nằm trong phiếu đòi nợ VẪN cà được;
+    `thu` khoá phiếu TRƯỚC hoá đơn, ghi phiếu thu rồi trừ số đã cà vào phiếu;
+    lỗi trừ phiếu lùi riêng phần phiếu, giữ phiếu thu.
   - MỘT lượt cà mỗi tờ: `bat_dau` khoá hàng TRƯỚC khi đọc lượt và số còn nợ,
     tờ đã có lượt thì không giữ thêm; `thu` chỉ ghi đúng lượt đang giữ, lấy
     quầy, máy, số từ lượt; `bo_cho` cần lý do và đúng lượt. Gọi lại cùng mã
@@ -55,11 +58,11 @@ HD = {"name": "HD-GIA-0001", "docstatus": 1, "is_return": 0, "vgb_huy": 0, "cust
 TOM = {"tong_don": 500000.0, "da_thu": 200000.0, "con_no": 300000.0}
 
 
-def _loi(hd=None, tom=None, pt=SH, so=300000, con_bao=300000, ma="f6 2221", may_ok=True, ct="CT-GIA", phieu="", khac=""):
+def _loi(hd=None, tom=None, pt=SH, so=300000, con_bao=300000, ma="f6 2221", may_ok=True, ct="CT-GIA", khac=""):
 	h = dict(HD)
 	h.update(hd or {})
 	return q.loi_thu(h, tom if tom is not None else TOM, pt, THE, so, con_bao, ma, r"^[A-Z0-9]{6}$", "Mã sai dạng.",
-		may_ok, ct, phieu, khac)
+		may_ok, ct, khac)
 
 
 def _like(mau, s):
@@ -85,7 +88,7 @@ def _khoa():
 	la("phiếu thu thường không phải POS", q.doc_khoa(thu_tien.khoa_chong_trung("HD-GIA-0001", "ghi_so|" + SH)), None)
 
 
-@ca("v808 cửa thu chặn đủ mười bốn trường hợp sai và cho thu đủ hoặc thu một phần đúng luật")
+@ca("v808 cửa thu chặn đủ mười ba trường hợp sai và cho thu đủ hoặc thu một phần đúng luật")
 def _loi_thu():
 	la("hợp lệ, thu đủ", _loi(), "")
 	la("hợp lệ, thu một phần", _loi(so=100000), "")
@@ -94,7 +97,6 @@ def _loi_thu():
 	dung("huỷ", "đã huỷ" in _loi(hd={"vgb_huy": 1}))
 	dung("không khách", "chưa có khách" in _loi(hd={"customer": ""}))
 	dung("khác pháp nhân", "pháp nhân khác" in _loi(ct="CT-KHAC"))
-	dung("đang trong phiếu đòi nợ", "phiếu đòi nợ DNTT-GIA" in _loi(phieu="DNTT-GIA"))
 	dung("OnePay không phải máy thẻ quầy", "Chọn đúng máy thẻ" in _loi(pt="OnePay"))
 	dung("tiền mặt không phải máy thẻ", "Chọn đúng máy thẻ" in _loi(pt="Tiền mặt"))
 	dung("đã tất toán", "không còn nợ" in _loi(tom=dict(TOM, con_no=0)))
@@ -108,15 +110,33 @@ def _loi_thu():
 	la("không có máy thẻ nào bật", "Chưa có hình thức cà thẻ" in q.loi_thu(HD, TOM, SH, [], 300000, 300000, "F62221", "", "", True), True)
 
 
-@ca("v808 màn xem trước và cửa giữ lượt chặn cùng một phép ở mức tờ: phiếu đòi nợ, tất toán, khác pháp nhân bị chặn TRƯỚC khi bảo cà")
+@ca("v808 màn xem trước và cửa giữ lượt chặn cùng một phép ở mức tờ: tất toán, khác pháp nhân bị chặn TRƯỚC khi bảo cà")
 def _loi_truoc():
-	la("tờ hợp lệ", q.loi_hd(HD, TOM, "CT-GIA", ""), "")
-	dung("phiếu đòi nợ chặn ở mức tờ", "phiếu đòi nợ DNTT-GIA" in q.loi_hd(HD, TOM, "CT-GIA", "DNTT-GIA"))
-	dung("tất toán chặn ở mức tờ", "không còn nợ" in q.loi_hd(HD, dict(TOM, con_no=0), "CT-GIA", ""))
-	la("giữ lượt không đòi mã, không đòi máy báo thành công", q.loi_bat_dau(HD, TOM, SH, THE, 300000, 300000, "CT-GIA", ""), "")
-	dung("giữ lượt chặn phiếu đòi nợ", "phiếu đòi nợ" in q.loi_bat_dau(HD, TOM, SH, THE, 300000, 300000, "CT-GIA", "DNTT-GIA"))
-	dung("giữ lượt chặn OnePay", "Chọn đúng máy thẻ" in q.loi_bat_dau(HD, TOM, "OnePay", THE, 300000, 300000, "CT-GIA", ""))
-	dung("giữ lượt chặn quá số nợ", "lớn hơn số còn nợ" in q.loi_bat_dau(HD, TOM, SH, THE, 300001, 300000, "CT-GIA", ""))
+	la("tờ hợp lệ", q.loi_hd(HD, TOM, "CT-GIA"), "")
+	dung("tất toán chặn ở mức tờ", "không còn nợ" in q.loi_hd(HD, dict(TOM, con_no=0), "CT-GIA"))
+	dung("khác pháp nhân chặn ở mức tờ", "pháp nhân khác" in q.loi_hd(HD, TOM, "CT-KHAC"))
+	la("giữ lượt không đòi mã, không đòi máy báo thành công", q.loi_bat_dau(HD, TOM, SH, THE, 300000, 300000, "CT-GIA"), "")
+	dung("giữ lượt chặn OnePay", "Chọn đúng máy thẻ" in q.loi_bat_dau(HD, TOM, "OnePay", THE, 300000, 300000, "CT-GIA"))
+	dung("giữ lượt chặn quá số nợ", "lớn hơn số còn nợ" in q.loi_bat_dau(HD, TOM, SH, THE, 300001, 300000, "CT-GIA"))
+
+
+@ca("v816 hoá đơn trong phiếu đòi nợ không còn bị chặn ở bất kỳ cửa nào (anh Việt 14/12: cho cà thẻ luôn)")
+def _phieu_khong_chan():
+	import inspect
+
+	for ham in (q.loi_hd, q.loi_bat_dau, q.loi_thu):
+		dung("%s không nhận phiếu đòi nợ" % ham.__name__, "phieu_doi" not in inspect.signature(ham).parameters)
+	dung("không còn câu chặn phiếu đòi nợ", "gỡ hoá đơn khỏi phiếu" not in open(q.__file__, encoding="utf-8").read())
+
+
+@ca("v816 trừ vào phiếu đòi nợ: cộng dồn Đã thu, không vượt tổng phiếu, đủ thì Đã thu đủ, thiếu thì Thu thiếu (cùng luật OnePay)")
+def _tinh_tru_phieu():
+	la("trừ một phần", q.tinh_tru_phieu(500000, 0, 300000), {"da_thu": 300000.0, "tru": 300000.0, "trang_thai": "Thu thieu", "con": 200000.0})
+	la("trừ đủ", q.tinh_tru_phieu(500000, 200000, 300000), {"da_thu": 500000.0, "tru": 300000.0, "trang_thai": "Da thu du", "con": 0.0})
+	la("không vượt tổng", q.tinh_tru_phieu(500000, 400000, 300000), {"da_thu": 500000.0, "tru": 100000.0, "trang_thai": "Da thu du", "con": 0.0})
+	la("lệch dưới 1 đ coi như đủ", q.tinh_tru_phieu(500000, 0, 499999.5)["trang_thai"], "Da thu du")
+	la("số âm không trừ", q.tinh_tru_phieu(500000, 100000, -5)["da_thu"], 100000.0)
+	la("ô trống đọc là 0", q.tinh_tru_phieu(500000, None, 300000)["da_thu"], 300000.0)
 
 
 @ca("v808 ô lượt đang xử lý: đọc ghi đúng, ô hỏng hay rỗng là không có lượt; lượt màn gửi phải đúng lượt đang giữ")
@@ -203,16 +223,27 @@ def _gom():
 class _May(object):
 	"""Máy chủ giả cho cửa thu: tờ hoá đơn, ô lượt, thứ tự gọi."""
 
-	def __init__(self, con_no=300000, cho=None, da_co=None, ghi=("PE-GIA-1",), phieu_doi=""):
-		self.thu_tu, self.o, self.con_no, self.da_co, self.ghi, self.phieu_doi = [], cho, con_no, da_co, ghi, phieu_doi
+	def __init__(self, con_no=300000, cho=None, da_co=None, ghi=("PE-GIA-1",), phieu_doi=None, loi_tru=None, phieu_con=800000.0, giu=()):
+		self.thu_tu, self.o, self.con_no, self.da_co, self.ghi = [], cho, con_no, da_co, ghi
+		self.phieu_doi = {"name": "CN-GIA-1", "ma_phieu": phieu_doi} if phieu_doi else None
+		self.loi_tru, self.tru, self.phieu_con, self.giu = loi_tru, [], phieu_con, list(giu)
 
 
 def _chay(may, ham, *a):
 	import frappe
 
-	def _hd(si, khoa_hang=False):
+	def _hd(si, khoa_hang=False, khoa_phieu=None):
+		if khoa_phieu:
+			may.thu_tu.append(("khoa_phieu", khoa_phieu))
 		may.thu_tu.append("khoa" if khoa_hang else "doc")
 		return frappe._dict(HD)
+
+	def _tru(ten, si, pe, so, quay, ma):
+		may.thu_tu.append(("tru_phieu", ten, pe, so))
+		if may.loi_tru:
+			raise may.loi_tru
+		may.tru.append((ten, pe, so))
+		return "Đã trừ vào phiếu đòi nợ %s, phiếu còn phải thu 0 đ." % may.phieu_doi["ma_phieu"]
 
 	def _tom(si):
 		may.thu_tu.append("tom_tat")
@@ -238,7 +269,12 @@ def _chay(may, ham, *a):
 		(q, "_dat_cho", _dat_cho), (q, "_da_thu_pos", lambda si: []), (q, "_ten_nguoi", lambda u: "Thu Ngân Giả"),
 		(thu_tien, "tom_tat_thu", _tom), (thu_tien, "ghi_thu_tien", _ghi),
 		(thu_tien, "tk_tien_thu", lambda ct, pt: ("1314 - GIA", None)), (frappe, "generate_hash", lambda length=10: "PGIA"),
-		(frappe.db, "exists", lambda *x, **k: True), (frappe, "has_permission", lambda *x, **k: True), (frappe.db, "commit", lambda: may.thu_tu.append("commit"))]
+		(frappe.db, "exists", lambda *x, **k: True), (frappe, "has_permission", lambda *x, **k: True), (frappe.db, "commit", lambda: may.thu_tu.append("commit")),
+		(q, "_tru_vao_phieu", _tru), (q, "_con_phieu", lambda ten: may.phieu_con), (q, "_giu_tren_phieu", lambda ten, si: list(may.giu)),
+		(frappe.db, "savepoint", lambda ten: may.thu_tu.append(("savepoint", ten))),
+		(frappe.db, "rollback", lambda save_point=None, **k: may.thu_tu.append(("rollback", save_point))),
+		(frappe, "log_error", lambda *x, **k: may.thu_tu.append(("log_error",))),
+		(frappe, "get_traceback", lambda *x, **k: "tb")]
 	with ExitStack() as st:
 		for o, ten, f in vá:
 			st.enter_context(patch.object(o, ten, f, create=True))
@@ -264,22 +300,48 @@ def _bat_dau():
 	dung("máy thứ hai không ghi ô, không đọc số nợ", ("dat_cho", True) not in m.thu_tu and "tom_tat" not in m.thu_tu)
 	m3 = _May(phieu_doi="DNTT-GIA")
 	r3 = _chay(m3, q.bat_dau, "HD-GIA-0001", "QG1", SH, 300000, 300000)
-	dung("phiếu đòi nợ: không giữ lượt", "phiếu đòi nợ" in r3.get("loi", "") and m3.o is None)
+	dung("v816 hoá đơn trong phiếu đòi nợ: vẫn giữ lượt", r3.get("ok") == 1 and q.doc_cho(m3.o)["phien"] == "PGIA")
+	m5 = _May(phieu_doi="DNTT-GIA", phieu_con=120000.0)
+	r5 = _chay(m5, q.bat_dau, "HD-GIA-0001", "QG1", SH, 300000, 300000)
+	dung("Codex #780: cà quá số phiếu còn phải thu (khách đã chuyển một phần): không giữ lượt",
+		"chỉ còn được cà 120.000" in r5.get("loi", "") and m5.o is None)
+	r6 = _chay(_May(phieu_doi="DNTT-GIA", phieu_con=120000.0), q.bat_dau, "HD-GIA-0001", "QG1", SH, 120000, 300000)
+	la("cà đúng số phiếu còn phải thu thì giữ lượt", r6.get("ok"), 1)
+	# Codex #780 vòng 3: hai bill cùng phiếu xin lượt nối nhau.
+	m7 = _May(phieu_doi="DNTT-GIA", phieu_con=300000.0, giu=[300000.0])
+	r7 = _chay(m7, q.bat_dau, "HD-GIA-0001", "QG1", SH, 300000, 300000)
+	dung("bill khác cùng phiếu đang giữ hết số phiếu còn: không giữ lượt", "đang giữ lượt cà" in r7.get("loi", "") and m7.o is None)
+	la("khoá phiếu TRƯỚC tờ khi giữ lượt", _ten(m7.thu_tu)[:3], ["quyen", "khoa_phieu", "khoa"])
+	m8 = _May(phieu_doi="DNTT-GIA", phieu_con=500000.0, giu=[300000.0])
+	r8 = _chay(m8, q.bat_dau, "HD-GIA-0001", "QG1", SH, 300000, 300000)
+	dung("phần còn lại sau lượt bill khác: cà quá thì chặn, nói lượt kia", "200.000" in r8.get("loi", "") and "đang giữ lượt cà 300.000" in r8.get("loi", ""))
+	la("cà đúng phần còn lại thì giữ lượt", _chay(_May(phieu_doi="DNTT-GIA", phieu_con=500000.0, giu=[300000.0]), q.bat_dau,
+		"HD-GIA-0001", "QG1", SH, 200000, 300000).get("ok"), 1)
+	m9 = _May()
+	_chay(m9, q.bat_dau, "HD-GIA-0001", "QG1", SH, 300000, 300000)
+	dung("tờ ngoài phiếu: không khoá phiếu", "khoa_phieu" not in _ten(m9.thu_tu))
 	m4 = _May(con_no=100000)
 	r4 = _chay(m4, q.bat_dau, "HD-GIA-0001", "QG1", SH, 300000, 300000)
 	dung("tờ vừa được thu chỗ khác: không giữ lượt", "đã cũ" in r4.get("loi", "") and m4.o is None)
 
 
-@ca("v808 xem trước: tờ trong phiếu đòi nợ hay đang có lượt thì không được thu, nói lý do, trả lượt cho màn")
+@ca("v808 xem trước: tờ đang có lượt thì không được thu, trả lượt cho màn; v816 tờ trong phiếu đòi nợ thu được, màn biết phiếu và số phiếu còn phải thu")
 def _xem_truoc():
 	m = _May(phieu_doi="DNTT-GIA")
 	x = _chay(m, q.xem_truoc, "HD-GIA-0001", "QG1")
-	la("phiếu đòi nợ", (x["duoc_thu"], "phiếu đòi nợ DNTT-GIA" in x["chan"]), (0, True))
+	la("phiếu đòi nợ", (x["duoc_thu"], x["chan"], x["phieu_doi"], x["phieu_con"], x["toi_da"]), (1, "", "DNTT-GIA", 800000.0, 300000.0))
+	# Codex #780: phiếu đã nhận chuyển khoản một phần (SePay chưa khớp) thì cà tối đa số phiếu còn phải thu.
+	xs = _chay(_May(phieu_doi="DNTT-GIA", phieu_con=120000.0), q.xem_truoc, "HD-GIA-0001", "QG1")
+	la("phiếu còn ít hơn nợ của tờ: tối đa theo phiếu", (xs["duoc_thu"], xs["toi_da"], xs["phieu_con"]), (1, 120000.0, 120000.0))
+	xd = _chay(_May(phieu_doi="DNTT-GIA", phieu_con=0.0), q.xem_truoc, "HD-GIA-0001", "QG1")
+	dung("phiếu đã nhận đủ chuyển khoản: chặn ngay, nói lý do", xd["duoc_thu"] == 0 and "đã nhận đủ tiền" in xd["chan"])
+	xh = _chay(_May(phieu_doi="DNTT-GIA", phieu_con=None), q.xem_truoc, "HD-GIA-0001", "QG1")
+	la("đọc phiếu hỏng: không chặn theo phiếu, tối đa theo tờ", (xh["duoc_thu"], xh["toi_da"]), (1, 300000.0))
 	m2 = _May(cho=q.lap_cho("P9", "QG2", SH, 300000, 300000, "u", "2026-12-14 10:00:00"))
 	x2 = _chay(m2, q.xem_truoc, "HD-GIA-0001", "QG1")
 	la("đang có lượt", (x2["duoc_thu"], x2["cho"]["phien"], x2["cho"]["quay"]), (0, "P9", "QG2"))
 	x3 = _chay(_May(), q.xem_truoc, "HD-GIA-0001", "QG1")
-	la("tờ thường thu được", (x3["duoc_thu"], x3["chan"], x3["cho"]), (1, "", None))
+	la("tờ thường thu được", (x3["duoc_thu"], x3["chan"], x3["cho"], x3["phieu_doi"], x3["phieu_con"], x3["toi_da"]), (1, "", None, "", 0.0, 300000.0))
 
 
 @ca("v808 ghi: chỉ ghi đúng lượt đang giữ, quầy, máy, số lấy từ lượt; xong thì bỏ lượt; không có lượt hay lượt cũ thì chặn, không gọi lõi")
@@ -289,6 +351,7 @@ def _thu():
 	r = _chay(m, q.thu, "HD-GIA-0001", "P1", "f6 2221", 1)
 	la("trả phiếu mới", (r.get("ok"), r.get("da_co"), r.get("pe"), r.get("so")), (1, 0, "PE-GIA-1", 250000.0))
 	la("thứ tự", _ten(m.thu_tu), ["quyen", "khoa", "doc_cho", "tom_tat", "ghi", "dat_cho", "commit", "tom_tat"])
+	la("tờ ngoài phiếu: không trừ phiếu, không câu báo phiếu", (m.tru, r.get("bao_phieu")), ([], ""))
 	la("ghi đúng nguồn, máy, số của lượt", m.thu_tu[4], ("ghi", "POS:QG1:F62221", SH, 250000.0))
 	la("hết lượt đang giữ, nhớ lượt P1 đã ghi phiếu nào", (q.doc_cho(m.o), q.phieu_cua_luot(m.o, "P1")), (None, "PE-GIA-1"))
 	m2 = _May()
@@ -300,6 +363,79 @@ def _thu():
 	m4 = _May(cho=o)
 	r4 = _chay(m4, q.thu, "HD-GIA-0001", "P1", "F62221", 0)
 	dung("máy chưa báo thành công: chặn, lượt vẫn giữ", "THÀNH CÔNG" in r4.get("loi", "") and m4.o == o)
+
+
+@ca("Codex #780: chặn cà quá số PHIẾU còn phải thu ở bước giữ lượt; phiếu đã nhận đủ thì chặn; đọc hỏng thì không chặn theo phiếu")
+def _loi_phieu_con():
+	P = {"ma": "DNTT-GIA", "con": 200000.0}
+	la("không phiếu", q.loi_phieu_con(300000, None), "")
+	la("đọc hỏng", q.loi_phieu_con(300000, {"ma": "DNTT-GIA", "con": None}), "")
+	la("đúng số phiếu còn", q.loi_phieu_con(200000, P), "")
+	dung("quá số phiếu còn", "chỉ còn được cà 200.000" in q.loi_phieu_con(200001, P))
+	dung("phiếu đã nhận đủ", "đã nhận đủ tiền" in q.loi_phieu_con(1000, {"ma": "DNTT-GIA", "con": 500}))
+	dung("giữ lượt áp phép phiếu", "chỉ còn được cà" in q.loi_bat_dau(HD, TOM, SH, THE, 300000, 300000, "CT-GIA", P))
+	la("giữ lượt tờ ngoài phiếu như cũ", q.loi_bat_dau(HD, TOM, SH, THE, 300000, 300000, "CT-GIA", None), "")
+	la("lúc ghi không chặn theo phiếu (máy đã trừ tiền khách)", _loi(), "")
+
+
+@ca("Codex #780 vòng 3: số phiếu còn được cà trừ lượt đang giữ trên bill khác cùng phiếu; đọc hỏng thì không chặn")
+def _con_kha_dung():
+	la("không lượt nào", q.con_kha_dung(500000, []), 500000.0)
+	la("trừ lượt bill khác", q.con_kha_dung(500000, [300000, 100000]), 100000.0)
+	la("không âm", q.con_kha_dung(200000, [300000]), 0.0)
+	la("đọc hỏng", q.con_kha_dung(None, [300000]), None)
+
+
+@ca("Codex #780: câu báo sau khi trừ phiếu dùng ĐÚNG phép số phiếu còn phải thu (đã tính chuyển khoản theo phiếu), không tự tính tổng trừ đã thu")
+def _tru_bao_dung_phep():
+	import frappe
+
+	class _Doc(frappe._dict):
+		def save(self, **k):
+			self.luu = True
+
+		def add_comment(self, kieu, cau):
+			self.cau = cau
+
+	d = _Doc(name="CN-GIA-1", ma_phieu="DNTT-GIA", trang_thai="Cho thu", tong_tien=500000, da_thu=0, khach="KH-GIA",
+		ten_khach="Khách Giả", dong=[], flags=frappe._dict())
+	import sys
+	import types
+
+	tin = []
+	kz = types.ModuleType("vagabond.kenh_zalo")
+	kz.bao = lambda *a, **k: tin.append(k)
+	with patch.object(frappe, "get_doc", lambda *a, **k: d), patch.object(q, "_con_phieu", lambda ten: 0.0), \
+			patch.dict(sys.modules, {"vagabond.kenh_zalo": kz}):
+		cau = q._tru_vao_phieu("CN-GIA-1", "HD-GIA-0001", "PE-GIA-1", 300000, "QG1", "F62221")
+	la("phiếu ghi đúng", (d.da_thu, d.trang_thai, getattr(d, "luu", None)), (300000.0, "Thu thieu", True))
+	dung("câu báo màn: còn phải thu 0 đ (khách đã chuyển phần còn lại theo phiếu)", "còn phải thu 0 đ" in cau)
+	dung("vết trên phiếu cùng số", "Phiếu còn phải thu 0 đ" in d.cau)
+	la("một tin kế toán", [k.get("ma_tin") for k in tin], ["kt_tnq_phieu"])
+
+
+@ca("v816 thu tờ trong phiếu đòi nợ: khoá phiếu TRƯỚC hoá đơn, ghi phiếu thu rồi mới trừ đúng số của lượt vào phiếu, trong điểm lưu riêng, commit sau cùng")
+def _thu_trong_phieu():
+	o = q.lap_cho("P1", "QG1", SH, 250000, 300000, "u", "2026-12-14 10:00:00")
+	m = _May(cho=o, phieu_doi="DNTT-GIA")
+	r = _chay(m, q.thu, "HD-GIA-0001", "P1", "F62221", 1)
+	la("ghi được, có câu báo phiếu", (r.get("ok"), r.get("pe"), "DNTT-GIA" in r.get("bao_phieu", "")), (1, "PE-GIA-1", True))
+	la("thứ tự", _ten(m.thu_tu), ["quyen", "khoa_phieu", "khoa", "doc_cho", "tom_tat", "ghi", "dat_cho", "savepoint",
+		"tru_phieu", "commit", "tom_tat"])
+	la("khoá đúng phiếu", m.thu_tu[1], ("khoa_phieu", "CN-GIA-1"))
+	la("trừ đúng phiếu, đúng phiếu thu, đúng số của lượt", m.tru, [("CN-GIA-1", "PE-GIA-1", 250000.0)])
+	m2 = _May(cho=o, phieu_doi="DNTT-GIA", loi_tru=RuntimeError("hỏng giả"))
+	r2 = _chay(m2, q.thu, "HD-GIA-0001", "P1", "F62221", 1)
+	la("trừ phiếu hỏng: phiếu thu vẫn giữ, lượt vẫn xong", (r2.get("ok"), r2.get("pe"), q.phieu_cua_luot(m2.o, "P1")), (1, "PE-GIA-1", "PE-GIA-1"))
+	dung("lùi đúng điểm lưu phiếu rồi mới commit", ("rollback", "tnq_phieu") in m2.thu_tu
+		and m2.thu_tu.index(("rollback", "tnq_phieu")) < m2.thu_tu.index("commit"))
+	dung("báo màn chưa trừ được", "Chưa trừ được vào phiếu đòi nợ DNTT-GIA" in r2.get("bao_phieu", ""))
+	m4 = _May(cho=o, phieu_doi="DNTT-GIA", phieu_con=100000.0)
+	r4 = _chay(m4, q.thu, "HD-GIA-0001", "P1", "F62221", 1)
+	la("lúc ghi máy đã trừ tiền khách: phiếu còn ít hơn vẫn ghi phiếu thu, không chặn", (r4.get("ok"), r4.get("pe")), (1, "PE-GIA-1"))
+	m3 = _May(cho=o)
+	_chay(m3, q.thu, "HD-GIA-0001", "P1", "F62221", 1)
+	dung("tờ ngoài phiếu: không khoá phiếu, không điểm lưu", not [x for x in m3.thu_tu if not isinstance(x, str) and x[0] in ("khoa_phieu", "savepoint")])
 
 
 @ca("v808 bấm lại sau khi mất phản hồi: CHÍNH lượt đã ghi thì trả lại phiếu đó, không gọi lõi lần hai; mã của lần cà KHÁC thì chặn, giữ lượt mới, không nhận phiếu cũ")
@@ -421,11 +557,22 @@ def _man_tu_choi():
 	la("từ chối", _kq()["tu_choi"], {"noi_ly_do": True, "khong_ca_lai": True, "con_luot": True, "khong_giu_ma": True, "van_o_buoc2": True})
 
 
-@ca("v808 quá số nợ chặn ngay trên màn, không xin lượt; tờ bị chặn (phiếu đòi nợ) không có nút, nói lý do; hết nợ thì không có khối")
+@ca("v808 quá số nợ chặn ngay trên màn, không xin lượt; tờ bị chặn (khác pháp nhân) không có nút, nói lý do; hết nợ thì không có khối")
 def _man_chan():
 	la("quá số nợ", _kq()["qua_so_no"], {"chan": True, "khong_giu": True})
 	la("chặn trước", _kq()["chan_truoc"], {"khong_nut": True, "noi_ly_do": True})
 	la("hết nợ", _kq()["het_no"], {"rong": True, "khong_nut": True})
+
+
+@ca("v816 tờ trong phiếu đòi nợ: có nút cà, màn và hộp cà nói trước máy trừ vào phiếu kèm số phiếu còn phải thu; cà xong báo đã trừ; tờ thường không có dòng này")
+def _man_trong_phieu():
+	la("trong phiếu", _kq()["trong_phieu"], {"co_nut": True, "bao_truoc": True, "duoi_nut": True, "thu_gon": True, "sheet_bao": True,
+		"ghi": True, "bao_da_tru": True, "to_thuong_khong_bao": True})
+
+
+@ca("Codex #780: phiếu đã nhận chuyển khoản một phần: hộp cà mặc định số phiếu còn phải thu, gõ quá thì chặn ngay, không xin lượt")
+def _man_phieu_con_it():
+	la("phiếu còn ít", _kq()["phieu_con_it"], {"mac_dinh": True, "noi_phieu": True, "chan": True})
 
 
 @ca("v808 lịch sử cà thẻ nằm dưới nút, hiện số lần và 2 lần gần nhất, bấm mới mở hết")

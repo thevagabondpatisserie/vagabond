@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v818
+- Cà thẻ tại quầy cho bill còn nợ
+
 ## v817
 - Lô chi MB cho hồ sơ TK công ty và hoàn ứng
 

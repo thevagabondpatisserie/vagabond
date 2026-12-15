@@ -91,6 +91,7 @@ var VGB_ZALO_TIN = {
 	kt_de_nghi_chi_da_chi: ['Hoá đơn, kế toán', 'Đề nghị chi đã chi xong', 'Khoản chi của đề nghị chi đã khớp sao kê ngân hàng, người lập biết tiền đã đi.'],
 	kt_du_lieu_hao_hut: ['Hoá đơn, kế toán', 'Dữ liệu để tính hao hụt (thứ Hai 08:00)', 'Thứ Hai 08:00: lệnh thiếu, tiêu hao chưa xác minh, dấu hiệu số cân, kiểm kê, giá lệch.'],
 	kt_the_onepay: ['Hoá đơn, kế toán', 'Khách trả thẻ OnePay cho phiếu đề nghị thanh toán', 'Khách quét mã trên phiếu và trả thẻ thành công; máy đã ghi sổ phiếu thu. Trả dư thì tin ghi số cần hoàn.'],
+	kt_tnq_phieu: ['Hoá đơn, kế toán', 'Quầy cà thẻ cho hoá đơn trong phiếu đòi nợ', 'Quầy cà thẻ POS cho hoá đơn đang nằm trong phiếu đòi nợ; máy đã trừ số đã cà vào phiếu.'],
 	kt_ds_thu_gia_danh: ['Hoá đơn, kế toán', 'Thư đối soát giả danh đối tác bị chặn', 'Ngay khi hộp thư doisoat@ nhận thư tự xưng đối tác mà không có chữ ký số đúng tên miền: không nhận số liệu.'],
 	kt_ds_thieu_thu: ['Hoá đơn, kế toán', 'Thư đối soát chưa về (12:30, nhắc 18:30)', '12:30 mỗi ngày: thư đối tác dự kiến đã quá hạn mà chưa về; 18:30 nhắc lại nếu vẫn chưa về.'],
 	kt_ds_lech_tien: ['Hoá đơn, kế toán', 'Tiền về khác số đối tác báo chuyển', 'Ngay khi tiền về ngân hàng (SePay) khác số đối tác báo chuyển, từ ngưỡng khai trong Cài đặt.'],

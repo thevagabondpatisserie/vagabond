@@ -378,17 +378,129 @@ def _sai_quyen():
 		la("không lập phiếu", _pe_cua(n.si.name), truoc)
 
 
-@ca("v808 hoá đơn đang nằm trong phiếu đòi nợ chưa thu xong: chặn cà thẻ, báo gỡ khỏi phiếu trước")
+@ca("v816 hoá đơn trong phiếu đòi nợ chưa thu xong: cà thẻ được (anh Việt 14/12), phiếu thu lõi ghi đúng số, phiếu đòi nợ trừ đúng số đã cà, báo kế toán; trả đủ thì phiếu Đã thu đủ, thư báo xếp SAU commit; phiếu không thu lại tờ đã trả")
 def _trong_phieu():
+	from vagabond import cong_no, kenh_zalo
+
 	n = _dung_nen()
-	with _canh(n):
+	tin, sau_commit = [], []
+
+	def hen_cua_tnq(truoc):
+		# CallbackManager không cho thay hàm add: đọc hàng việc hẹn sau commit
+		# (nen.py trả lại hàng cũ sau ca), chỉ lấy việc mới của thu_no_quay.
+		return [f for f in list(frappe.db.after_commit._functions) if f not in truoc
+			and getattr(getattr(f, "__code__", None), "co_filename", "").endswith("thu_no_quay.py")]
+	with _canh(n), patch.object(kenh_zalo, "bao", lambda *a, **k: tin.append((a, k))), \
+			patch.object(tt, "xep_gui_thu", lambda ds: sau_commit.append(list(ds))):
 		_da_tra_truoc(n)
 		_mo_ca(n)
 		p = khong_nem("lập phiếu đòi nợ", lambda: _phieu([n.si], n.kh))
 		if not p:
 			return
+		tong = flt(p.tong_tien)
+		con_truoc = cong_no.con_phai_thu_phieu(p.name)
 		x = q.xem_truoc(n.si.name, n.diem)
-		la("màn báo phiếu, chặn ngay ở xem trước", (x["phieu_doi"], x["duoc_thu"], p.ma_phieu in x["chan"]), (p.ma_phieu, 0, True))
+		la("màn báo phiếu mà vẫn cho cà", (x["phieu_doi"], x["duoc_thu"], x["chan"], x["phieu_con"]), (p.ma_phieu, 1, "", con_truoc))
 		truoc = _pe_cua(n.si.name)
-		_chan("đang trong phiếu đòi nợ: không giữ lượt", lambda: _bat(n, 300000, 300000), "phiếu đòi nợ")
-		la("không lập phiếu", _pe_cua(n.si.name), truoc)
+		r = khong_nem("cà thẻ tờ trong phiếu", lambda: _thu(n, 300000, 300000))
+		if not r:
+			return
+		moi = [x for x in _pe_cua(n.si.name) if x not in truoc]
+		la("đúng một phiếu thu mới, đúng phiếu màn nhận", moi, [r["pe"]])
+		la("sổ: Nợ TK thẻ / Có phải thu khách, đúng 300.000", [(a, d, c) for a, d, c, _ in _gl(moi)],
+			sorted([(n.tk_the, 300000.0, 0.0), (frappe.db.get_value("Sales Invoice", n.si.name, "debit_to"), 0.0, 300000.0)]))
+		la("tờ hết nợ", flt(frappe.db.get_value("Sales Invoice", n.si.name, "outstanding_amount")), 0.0)
+		d = frappe.get_doc("Vagabond Cong No", p.name)
+		k = q.tinh_tru_phieu(tong, 0, 300000)
+		la("phiếu trừ đúng số đã cà", (flt(d.da_thu), d.trang_thai), (k["da_thu"], k["trang_thai"]))
+		la("phiếu còn phải thu giảm đúng số đã cà", cong_no.con_phai_thu_phieu(p.name), max(0.0, con_truoc - 300000))
+		dung("màn nhận câu đã trừ vào phiếu", p.ma_phieu in (r.get("bao_phieu") or "") and "Đã trừ" in r["bao_phieu"])
+		dung("vết trên phiếu ghi quầy, mã chuẩn chi, phiếu thu", bool(frappe.get_all("Comment", filters={
+			"reference_doctype": "Vagabond Cong No", "reference_name": p.name, "content": ["like", "%%%s%%%s%%" % (n.ma, r["pe"])]})))
+		la("một tin kế toán đúng mã, khoá theo phiếu thu", [(t[1].get("ma_tin"), t[1].get("khoa")) for t in tin],
+			[("kt_tnq_phieu", "tnq:%s" % r["pe"])])
+		# Khách chuyển nốt theo phiếu: phiếu không lập thêm phiếu thu cho tờ đã trả ở quầy.
+		_chan("phiếu không thu lại tờ đã trả: khớp tay từ chối, không lập phiếu thu",
+			lambda: cong_no.ghi_thu_cho_phieu(d, "Chuyển khoản", "ca 816", so_tien=200000, khoa="kt816", chat=True),
+			"không còn phần nợ nào")
+		la("không thêm phiếu thu cho tờ", sorted(_pe_cua(n.si.name)), sorted(truoc + moi))
+
+		# Tờ thứ hai trả đủ cả phiếu ngay tại quầy.
+		p2 = khong_nem("lập phiếu đòi nợ thứ hai", lambda: _phieu([n.dc], n.kh))
+		if not p2:
+			return
+		truoc_hen = list(frappe.db.after_commit._functions)
+		r2 = khong_nem("cà đủ tờ thứ hai", lambda: _thu(n, 400000, 400000, ma="D81602", si=n.dc.name))
+		if not r2:
+			return
+		d2 = frappe.get_doc("Vagabond Cong No", p2.name)
+		la("phiếu trả đủ thành Đã thu đủ", (flt(d2.da_thu), d2.trang_thai), (flt(d2.tong_tien), "Da thu du"))
+		dung("phiếu đã thu đủ không còn giữ tờ", q._phieu_doi_mo(n.dc.name) is None)
+		la("chưa xếp thư trước commit", sau_commit, [])
+		hen = hen_cua_tnq(truoc_hen)
+		la("tờ trả đủ hẹn đúng một việc sau commit", len(hen), 1)
+		for f in hen:
+			f()
+		la("việc hẹn xếp thư báo nhận tiền đúng tờ", sau_commit, [[n.dc.name]])
+
+
+@ca("Codex #780: phiếu đòi nợ đã nhận chuyển khoản một phần (SePay theo mã phiếu chưa khớp): không cho cà quá số phiếu còn phải thu; cà đúng số đó thì phiếu báo còn 0 theo cùng phép màn phiếu")
+def _trong_phieu_da_chuyen():
+	from vagabond import cong_no, kenh_zalo
+
+	n = _dung_nen()
+	tin = []
+	with _canh(n), patch.object(kenh_zalo, "bao", lambda *a, **k: tin.append(k)), \
+			patch.object(tt, "xep_gui_thu", lambda ds: None):
+		_da_tra_truoc(n)
+		_mo_ca(n)
+		p = khong_nem("lập phiếu đòi nợ", lambda: _phieu([n.si], n.kh))
+		if not p:
+			return
+		# SePay giả lập: một giao dịch mang mã phiếu đã về, chưa khớp (không đọc sao kê thật).
+		with patch.object(cong_no, "_gd_chua_ghi", lambda ma_gd, gd: {"BT-GIA-816": 300000.0}), \
+				patch.object(cong_no, "_sepay_cn", lambda ma: {"gd": ["BT-GIA-816"]}):
+			con = cong_no.con_phai_thu_phieu(p.name)
+			la("phiếu còn phải thu đã trừ chuyển khoản", con, flt(p.tong_tien) - 300000)
+			x = q.xem_truoc(n.si.name, n.diem)
+			la("màn: tối đa theo phiếu", (x["duoc_thu"], x["toi_da"], x["phieu_con"]), (1, min(300000.0, con), con))
+			truoc = _pe_cua(n.si.name)
+			_chan("cà quá số phiếu còn: không giữ lượt", lambda: _bat(n, 300000, 300000), "chỉ còn được cà")
+			la("không lập phiếu thu", _pe_cua(n.si.name), truoc)
+			r = khong_nem("cà đúng số phiếu còn", lambda: _thu(n, con, 300000))
+			if not r:
+				return
+			la("một phiếu thu đúng số", [x for x in _pe_cua(n.si.name) if x not in truoc], [r["pe"]])
+			dung("câu báo cùng phép màn phiếu: còn 0 đ", "còn phải thu 0 đ" in (r.get("bao_phieu") or ""))
+			la("phiếu cộng dồn tiền quầy, chuyển khoản vẫn để khớp sau", flt(frappe.db.get_value("Vagabond Cong No", p.name, "da_thu")), con)
+			la("một tin kế toán", [k.get("ma_tin") for k in tin], ["kt_tnq_phieu"])
+
+
+
+@ca("Codex #780 vòng 3: hai bill cùng phiếu đòi nợ xin lượt nối nhau trên ERPNext thật: bill sau không được cà quá số phiếu còn sau lượt bill trước; bỏ lượt bill trước thì bill sau cà được")
+def _hai_bill_mot_phieu():
+	from vagabond import cong_no, kenh_zalo
+
+	n = _dung_nen()
+	with _canh(n), patch.object(kenh_zalo, "bao", lambda *a, **k: None), patch.object(tt, "xep_gui_thu", lambda ds: None):
+		_da_tra_truoc(n)
+		_mo_ca(n)
+		p = khong_nem("lập phiếu hai bill", lambda: _phieu([n.si, n.dc], n.kh))
+		if not p:
+			return
+		# SePay giả lập: phiếu đã nhận chuyển khoản, còn phải thu đúng 300.000.
+		da_ve = flt(p.tong_tien) - 300000
+		with patch.object(cong_no, "_gd_chua_ghi", lambda ma_gd, gd: {"BT-GIA-8162": da_ve}), \
+				patch.object(cong_no, "_sepay_cn", lambda ma: {"gd": ["BT-GIA-8162"]}):
+			la("phiếu còn phải thu 300.000", cong_no.con_phai_thu_phieu(p.name), 300000.0)
+			a = khong_nem("bill thứ nhất giữ lượt 300.000", lambda: _bat(n, 300000, 300000))
+			if not a or not a.get("ok"):
+				return
+			x = q.xem_truoc(n.dc.name, n.diem)
+			la("màn bill thứ hai thấy hết chỗ cà", (x["duoc_thu"], x["toi_da"]), (0, 0.0))
+			truoc = _pe_cua(n.dc.name)
+			_chan("bill thứ hai cùng phiếu: không giữ lượt", lambda: _bat(n, 300000, 400000, si=n.dc.name), "đang giữ lượt cà")
+			la("bill thứ hai không có lượt, không phiếu thu", (q.doc_cho(q._doc_o(n.dc.name)), _pe_cua(n.dc.name)), (None, truoc))
+			q.bo_cho(n.si.name, a["cho"]["phien"], "da_huy")
+			b = khong_nem("bỏ lượt bill thứ nhất rồi bill thứ hai giữ lượt", lambda: _bat(n, 300000, 400000, si=n.dc.name))
+			la("bill thứ hai giữ được", (b or {}).get("ok"), 1)
