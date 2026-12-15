@@ -73421,24 +73421,34 @@ function sddTenDiem(kq, ma) {
   var d = (kq.cac_diem || []).filter(function (x) { return x.ma === ma; })[0];
   return d ? d.ten : '';
 }
+/* THUẦN: giờ bắt đầu to, giờ kết thúc nhỏ ở cột giờ ("13h - 15h" thành 13h / 15h). */
+function sddGioCot(g) {
+  var p = String(g || '').split(/\s*-\s*/);
+  if (!g) return '<b style="font-size:14px">Chưa có giờ</b>';
+  return '<b style="font-size:17px">' + h(p[0]) + '</b>' + (p.length > 1 && p[1] ? '<span>' + h(p[1]) + '</span>' : '');
+}
+/* v821 thẻ đơn kiểu A (anh Việt chọn 15/12/2026): cột giờ bên trái tô màu trạng thái
+   (màu kèm biểu tượng, chữ trạng thái ở góc phải), bên phải khách, món, lời chúc,
+   nơi giao hoặc tự lấy, tiền thu, nguồn và mã đơn. */
 function sddThe(r, kq) {
-  var phu = [];
-  if (r.tu_lay) phu.push('Tự lấy' + (r.diem ? ' tại ' + h(sddTenDiem(kq, r.diem)) : ''));
-  else if (r.dia_chi) phu.push('Giao: ' + h(String(r.dia_chi).slice(0, 60)));
-  if (!r.diem) phu.push('<b style="color:#b45309">Chưa rõ điểm</b>');
-  return '<div class="card" data-sddthe="' + h(r.khoa) + '" role="button" tabindex="0" data-phim="1" style="padding:11px 13px;cursor:pointer;min-height:44px">' +
-    '<div style="display:flex;align-items:center;gap:10px">' + anhMon(r.anh) +
-    '<div style="flex:1;min-width:0">' +
+  var m = SDD_MAU[r.tt] || SDD_MAU.cho_giao;
+  var noi = r.tu_lay ? '🏬 Tự lấy' + (r.diem ? ' tại ' + h(sddTenDiem(kq, r.diem)) : '')
+    : '🛵 ' + (r.dia_chi ? h(String(r.dia_chi).slice(0, 60)) : 'Giao tận nơi');
+  return '<div class="card" data-sddthe="' + h(r.khoa) + '" role="button" tabindex="0" data-phim="1" style="padding:0;cursor:pointer;min-height:44px;display:flex;flex-direction:row;overflow:hidden">' +
+    '<div style="flex:none;width:68px;background:' + m.nen + ';color:' + m.chu + ';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;padding:10px 4px;text-align:center;line-height:1.15">' +
+    sddGioCot(r.gio) + '<span aria-hidden="true" style="margin-top:4px">' + m.ic + '</span></div>' +
+    '<div style="flex:1;min-width:0;padding:10px 12px">' +
     '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">' +
-    '<span style="font-size:15px;font-weight:800;color:#0b2a33;min-width:0;overflow-wrap:anywhere">' +
-    (r.gio ? h(r.gio) + ' · ' : '') + h(r.khach || 'Khách') + '</span>' + sddChipTt(r) + '</div>' +
-    '<div style="font-size:14px;margin-top:2px">' + sddMonChu(r) + '</div>' +
+    '<span style="font-size:15.5px;font-weight:800;color:#0b2a33;min-width:0;overflow-wrap:anywhere">' + h(r.khach || 'Khách') + '</span>' +
+    '<span style="font-size:13px;font-weight:700;color:' + m.chu + ';white-space:nowrap">' + h(dsNhanGon(r.nhan_tt || '')) + '</span></div>' +
+    '<div style="font-size:14px;margin-top:3px;color:#1d2939">' + sddMonChu(r) + '</div>' +
     (r.loi_chuc ? '<div style="font-size:13.5px;margin-top:3px;color:#6d28d9;overflow-wrap:anywhere">✍️ ' + h(r.loi_chuc) + '</div>' : '') +
-    (Number(r.thu) > 0 ? '<div style="font-size:13.5px;margin-top:3px;font-weight:700;color:#344054">💵 Thu ' + money(r.thu) + 'đ khi giao</div>' : '') +
-    '<div style="font-size:13px;color:#475467;margin-top:2px">' +
-    '<span style="background:#eef2ff;color:#3730a3;border-radius:6px;padding:1px 6px;font-weight:700">' + h(r.nhan_nguon) + '</span> ' +
-    h(r.ma) + (phu.length ? ' · ' + phu.join(' · ') : '') + '</div>' +
-    '</div></div></div>';
+    '<div style="font-size:13px;color:#475467;margin-top:5px;display:flex;flex-wrap:wrap;gap:4px 10px">' +
+    '<span style="overflow-wrap:anywhere">' + noi + '</span>' +
+    (Number(r.thu) > 0 ? '<b style="color:#344054">💵 Thu ' + money(r.thu) + 'đ</b>' : '') +
+    (!r.diem ? '<b style="color:#b45309">Chưa rõ điểm</b>' : '') +
+    '<span style="color:#667085">' + h(r.nhan_nguon) + ' · ' + h(r.ma) + '</span></div>' +
+    '</div></div>';
 }
 function sddChuanBi(rows) {
   var mon = sddTongMon(rows);

@@ -1,4 +1,4 @@
-"""v819 Quản lý đơn hàng đặt trước: mỗi nhóm chip là một hàng cuộn ngang, chip Chọn ngày
+"""v819-v821 Quản lý đơn hàng đặt trước: thẻ đơn kiểu A (cột giờ), xếp theo giờ; mỗi nhóm chip là một hàng cuộn ngang, chip Chọn ngày
 nằm trong hàng ngày, hộp Điểm làm đơn web dùng hộp chọn chuẩn (anh Việt 15/12/2026).
 
 Mã của màn chạy thật trong node. Dữ liệu giả, không đụng site.
@@ -55,3 +55,41 @@ def _man():
 	dung("chip ngày", "them: chipNgay" in man and "id=\"sddBoNgay\"" not in man)
 	cd = g._ham_js(src, "sddCaiDat")
 	dung("hoiChon", "hoiChon(" in cd and "class=\"btn" not in cd)
+
+
+@ca("v821 xếp đơn trong ngày theo giờ bắt đầu thật: 7h trước 10:15, 13h30 sau 13h, chưa có giờ xuống cuối; đơn huỷ vẫn cuối ngày")
+def _sap_gio():
+	from vagabond import so_don_thuan as t
+	la("phút", [t.phut_gio(x) for x in ("7h - 9h", "10:15", "13h30 - 15h", "13h - 15h", "", "Sáng", "09:00", "25h")],
+		[420, 615, 810, 780, 9999, 9999, 540, 9999])
+	rows = [
+		{"ma": "A", "ngay": "2026-12-15", "gio": "13h - 15h", "tt": "cho_giao"},
+		{"ma": "B", "ngay": "2026-12-15", "gio": "10:15", "tt": "cho_giao"},
+		{"ma": "C", "ngay": "2026-12-15", "gio": "7h - 9h", "tt": "da_huy"},
+		{"ma": "D", "ngay": "2026-12-15", "gio": "", "tt": "cho_giao"},
+		{"ma": "E", "ngay": "2026-12-15", "gio": "7h - 9h", "tt": "cho_giao"},
+		{"ma": "F", "ngay": "2026-12-14", "gio": "18h", "tt": "cho_giao"},
+	]
+	la("thứ tự", [r["ma"] for r in t.sap_xep(rows)], ["F", "E", "B", "A", "D", "C"])
+
+
+@ca("v821 thẻ đơn kiểu A: cột giờ tô màu trạng thái, giờ bắt đầu to; tên khách, món, lời chúc, nơi giao, tiền thu, chưa rõ điểm, nguồn và mã; chữ khách được thoát HTML")
+def _the_a():
+	ma = NEN + """
+var SDD_MAU = { cho_giao: { ic: '📦', nen: '#e0f2fe', chu: '#075985', mau: '#0369a1' }, can_xu: { ic: '⚠️', nen: '#fee2e2', chu: '#991b1b', mau: '#b42318' } };
+function dsNhanGon(s) { return s; }
+""" + _js("63-don-dat-truoc.js", "sddMonChu", "sddTenDiem", "sddGioCot", "sddThe") + """
+var kq = { cac_diem: [{ ma: 'TCV', ten: '9TCV' }] };
+var a = sddThe({ khoa: 'chat:1', ma: 'CHT-1', nhan_nguon: 'Chat', gio: '13h - 15h', khach: 'Chị <b>Giả</b>', tt: 'cho_giao', nhan_tt: 'Chờ giao',
+  mon: [{ ten: 'Bánh A', sl: 2 }], loi_chuc: 'Chúc mừng', dia_chi: '1 Đường Giả', diem: 'TCV', thu: 450000 }, kq);
+var b = sddThe({ khoa: 'web:2', ma: 'W-2', nhan_nguon: 'Web', gio: '', khach: 'Anh Giả', tt: 'can_xu', nhan_tt: 'Cần xử lý', mon: [], tu_lay: 1, diem: '' }, kq);
+process.stdout.write(JSON.stringify({ a: a, b: b }));
+"""
+	kq = _node(ma)
+	a, b = kq["a"], kq["b"]
+	dung("cột giờ màu chờ giao", "background:#e0f2fe" in a and '<b style="font-size:17px">13h</b><span>15h</span>' in a)
+	dung("đủ thông tin", all(x in a for x in ("Bánh A x2", "✍️ Chúc mừng", "🛵 1 Đường Giả", "💵 Thu 450.000đ", "Chat · CHT-1", "Chờ giao")))
+	dung("thoát HTML", "Chị &lt;b&gt;Giả&lt;/b&gt;" in a)
+	dung("cần xử lý tô đỏ, chưa có giờ, tự lấy, chưa rõ điểm", "background:#fee2e2" in b and "Chưa có giờ" in b and "🏬 Tự lấy" in b and "Chưa rõ điểm" in b)
+	dung("không thu thì không có dòng thu", "Thu " not in b)
+	dung("chạm được", 'data-sddthe="chat:1"' in a and "min-height:44px" in a and "flex-direction:row" in a)
