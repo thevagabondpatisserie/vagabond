@@ -190,6 +190,10 @@ def _quet(gh):
 		for t in T.ngay_thieu(ngay, tu, den):
 			if (mc, t) not in da:
 				so.append(T.ngay_thieu_bao_cao(mc, t, le))
+	# Ngày đã lưu mà nguồn nay bị từ chối, gỡ: chuyển thành Thiếu báo cáo, không giữ số cũ.
+	da = {(x["merchant"], x["ngay"]) for x in so}
+	for mc, t in T.ngay_mat_can_cu(_da_luu(tu, den, gh), da, tu, den):
+		so.append(T.ngay_thieu_bao_cao(mc, t, le, T.LY_HET_HIEU_LUC))
 	moi = doi = 0
 	for x in so:
 		if not x["merchant"] or not x["ngay"] or x["ngay"] < tu:
@@ -198,6 +202,19 @@ def _quet(gh):
 		moi += r == "moi"
 		doi += r == "doi"
 	return {"ngay": len(so), "moi": moi, "doi": doi}
+
+
+def _da_luu(tu, den, gh):
+	"""Ngày đã lưu trong cửa sổ. Ca bench (gh) chỉ thấy cửa hàng của các nguồn của ca,
+	kể cả nguồn đã bị từ chối."""
+	loc = [["ngay", ">=", tu], ["ngay", "<=", den]]
+	if gh is not None:
+		mc = set()
+		for n in frappe.get_all(DT_NGUON, filters=[["name", "in", list(gh.get("nguon") or []) or ["__khong__"]]],
+				fields=["tai_khoan"], ignore_permissions=True):
+			mc.add(str(n.tai_khoan or "").split(":", 1)[-1])
+		loc.append(["merchant", "in", sorted(mc) or ["__khong__"]])
+	return [(r.merchant, T.d(r.ngay), r.trang_thai) for r in _doc_het(DT, loc, ["merchant", "ngay", "trang_thai"])]
 
 
 def _ghi(x, luc):
