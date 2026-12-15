@@ -18,6 +18,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Tin Zalo máy tự gửi buổi tối và theo nhịp
 - Tin Zalo gộp theo giờ và nhật ký cuối ngày
 
+## v816
+- Chat tư vấn khách: trợ lý đọc tư liệu mới, học câu mẫu Sales
+- Câu mẫu trợ lý: duyệt, rút từ hội thoại cũ, mở chủ đề tự gửi
+- Bộ đề trợ lý: chấm 60 câu, so mô hình Muse Ember
+
 ## v815
 - Không đổi thao tác: thanh tiến độ trên trang xác nhận đơn web (Nhận đơn, Thanh toán, Nhận bánh) không còn gạch nối đâm vào vòng tròn đang chờ, gạch nằm đúng giữa chấm
 

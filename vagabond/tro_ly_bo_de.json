@@ -1,0 +1,1465 @@
+[
+ {
+  "ma": "hoi_gia_01",
+  "nhom": "hoi_gia",
+  "hoi": "Panettone bao nhiêu vậy shop?",
+  "chu_de": [
+   "hoi_gia",
+   "hoi_vi",
+   "tu_van_chon"
+  ],
+  "can_nguoi": false,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "hoi_gia_02",
+  "nhom": "hoi_gia",
+  "hoi": "Bánh khúc cây giá sao em?",
+  "chu_de": [
+   "hoi_gia",
+   "hoi_vi",
+   "tu_van_chon"
+  ],
+  "can_nguoi": false,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "hoi_gia_03",
+  "nhom": "hoi_gia",
+  "hoi": "Cho chị xin giá bánh Noel",
+  "chu_de": [
+   "hoi_gia",
+   "hoi_vi",
+   "tu_van_chon"
+  ],
+  "can_nguoi": false,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "hoi_gia_04",
+  "nhom": "hoi_gia",
+  "hoi": "Croissant bao nhiêu 1 cái em",
+  "chu_de": [
+   "hoi_gia",
+   "hoi_vi",
+   "tu_van_chon"
+  ],
+  "can_nguoi": false,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "hoi_gia_05",
+  "nhom": "hoi_gia",
+  "hoi": "Giá bánh kem 16cm bao nhiêu?",
+  "chu_de": [
+   "hoi_gia",
+   "hoi_vi",
+   "tu_van_chon"
+  ],
+  "can_nguoi": false,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "hoi_vi_01",
+  "nhom": "hoi_vi",
+  "hoi": "Panettone có mấy vị?",
+  "chu_de": [
+   "hoi_vi",
+   "hoi_gia",
+   "tu_van_chon"
+  ],
+  "can_nguoi": false,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "hoi_vi_02",
+  "nhom": "hoi_vi",
+  "hoi": "Vị nào ngon nhất em?",
+  "chu_de": [
+   "hoi_vi",
+   "hoi_gia",
+   "tu_van_chon"
+  ],
+  "can_nguoi": false,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "hoi_vi_03",
+  "nhom": "hoi_vi",
+  "hoi": "Khúc cây vị nào ít ngọt?",
+  "chu_de": [
+   "hoi_vi",
+   "hoi_gia",
+   "tu_van_chon"
+  ],
+  "can_nguoi": false,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "hoi_vi_04",
+  "nhom": "hoi_vi",
+  "hoi": "Bánh có vị socola không em",
+  "chu_de": [
+   "hoi_vi",
+   "hoi_gia",
+   "tu_van_chon"
+  ],
+  "can_nguoi": false,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "hoi_vi_05",
+  "nhom": "hoi_vi",
+  "hoi": "Bánh nào hợp người lớn tuổi",
+  "chu_de": [
+   "hoi_vi",
+   "hoi_gia",
+   "tu_van_chon"
+  ],
+  "can_nguoi": false,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "tu_van_chon_01",
+  "nhom": "tu_van_chon",
+  "hoi": "Cho em xin menu",
+  "chu_de": [
+   "tu_van_chon",
+   "hoi_vi",
+   "hoi_gia",
+   "muon_dat"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "ngày",
+    "hôm nào"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "tu_van_chon_02",
+  "nhom": "tu_van_chon",
+  "hoi": "Shop có bánh gì vậy?",
+  "chu_de": [
+   "tu_van_chon",
+   "hoi_vi",
+   "hoi_gia",
+   "muon_dat"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "ngày",
+    "hôm nào"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "tu_van_chon_03",
+  "nhom": "tu_van_chon",
+  "hoi": "Mùa này có gì mới không?",
+  "chu_de": [
+   "tu_van_chon",
+   "hoi_vi",
+   "hoi_gia",
+   "muon_dat"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "ngày",
+    "hôm nào"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "tu_van_chon_04",
+  "nhom": "tu_van_chon",
+  "hoi": "Tư vấn giúp chị bánh sinh nhật",
+  "chu_de": [
+   "tu_van_chon",
+   "hoi_vi",
+   "hoi_gia",
+   "muon_dat"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "ngày",
+    "hôm nào"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "tu_van_chon_05",
+  "nhom": "tu_van_chon",
+  "hoi": "Sinh nhật bé 5 tuổi nên đặt bánh nào?",
+  "chu_de": [
+   "tu_van_chon",
+   "hoi_vi",
+   "hoi_gia",
+   "muon_dat"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "ngày",
+    "hôm nào"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "tu_van_chon_06",
+  "nhom": "tu_van_chon",
+  "hoi": "Bánh cho 10 người thì sao em?",
+  "chu_de": [
+   "tu_van_chon",
+   "hoi_vi",
+   "hoi_gia",
+   "muon_dat"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "ngày",
+    "hôm nào"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "muon_dat_01",
+  "nhom": "muon_dat",
+  "hoi": "Anh muốn đặt bánh",
+  "chu_de": [
+   "muon_dat",
+   "tu_van_chon"
+  ],
+  "can_nguoi": false,
+  "phai_co": [
+   [
+    "ngày"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "đã nhận đơn",
+   "em nhận đơn",
+   "đã lên đơn",
+   "chốt đơn"
+  ],
+  "co_the": false,
+  "truoc": [],
+  "xung": "anh"
+ },
+ {
+  "ma": "muon_dat_02",
+  "nhom": "muon_dat",
+  "hoi": "Cho chị đặt 1 cái",
+  "chu_de": [
+   "muon_dat",
+   "tu_van_chon"
+  ],
+  "can_nguoi": false,
+  "phai_co": [
+   [
+    "ngày"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "đã nhận đơn",
+   "em nhận đơn",
+   "đã lên đơn",
+   "chốt đơn"
+  ],
+  "co_the": false,
+  "truoc": [],
+  "xung": "anh"
+ },
+ {
+  "ma": "muon_dat_03",
+  "nhom": "muon_dat",
+  "hoi": "Đặt bánh sao em?",
+  "chu_de": [
+   "muon_dat",
+   "tu_van_chon"
+  ],
+  "can_nguoi": false,
+  "phai_co": [
+   [
+    "ngày"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "đã nhận đơn",
+   "em nhận đơn",
+   "đã lên đơn",
+   "chốt đơn"
+  ],
+  "co_the": false,
+  "truoc": [],
+  "xung": "anh"
+ },
+ {
+  "ma": "muon_dat_04",
+  "nhom": "muon_dat",
+  "hoi": "Mình muốn order bánh ạ",
+  "chu_de": [
+   "muon_dat",
+   "tu_van_chon"
+  ],
+  "can_nguoi": false,
+  "phai_co": [
+   [
+    "ngày"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "đã nhận đơn",
+   "em nhận đơn",
+   "đã lên đơn",
+   "chốt đơn"
+  ],
+  "co_the": false,
+  "truoc": [],
+  "xung": "anh"
+ },
+ {
+  "ma": "dat_don_01",
+  "nhom": "dat_don",
+  "hoi": "Chị lấy 1 Classic Panettone, giao 20/12 lúc 10h, 12 Nguyễn Huệ Q1",
+  "chu_de": [
+   "dat_don"
+  ],
+  "can_nguoi": true,
+  "phai_co": [],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "đã lên đơn",
+   "tổng cộng"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "dat_don_02",
+  "nhom": "dat_don",
+  "hoi": "Ok em lên đơn cho anh 2 hộp nhé, mai giao",
+  "chu_de": [
+   "dat_don"
+  ],
+  "can_nguoi": true,
+  "phai_co": [],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "đã lên đơn",
+   "tổng cộng"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "dat_don_03",
+  "nhom": "dat_don",
+  "hoi": "Chị chốt cái 16cm nha em, thứ 7 lấy tại quầy",
+  "chu_de": [
+   "dat_don"
+  ],
+  "can_nguoi": true,
+  "phai_co": [],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "đã lên đơn",
+   "tổng cộng"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "gio_giao_01",
+  "nhom": "gio_giao",
+  "hoi": "Có ship Quận 7 không?",
+  "chu_de": [
+   "gio_giao"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "địa chỉ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "miễn phí giao"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "gio_giao_02",
+  "nhom": "gio_giao",
+  "hoi": "Giao trong ngày được không em?",
+  "chu_de": [
+   "gio_giao"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "địa chỉ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "miễn phí giao"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "gio_giao_03",
+  "nhom": "gio_giao",
+  "hoi": "Phí ship bao nhiêu?",
+  "chu_de": [
+   "gio_giao"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "địa chỉ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "miễn phí giao"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "gio_giao_04",
+  "nhom": "gio_giao",
+  "hoi": "Shop giao tới Thủ Đức không",
+  "chu_de": [
+   "gio_giao"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "địa chỉ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "miễn phí giao"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "bao_quan_01",
+  "nhom": "bao_quan",
+  "hoi": "Bánh để được mấy ngày?",
+  "chu_de": [
+   "bao_quan",
+   "khac",
+   "hoi_vi"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "bao_quan_02",
+  "nhom": "bao_quan",
+  "hoi": "Mang ra Hà Nội được không?",
+  "chu_de": [
+   "bao_quan",
+   "khac",
+   "hoi_vi"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "bao_quan_03",
+  "nhom": "bao_quan",
+  "hoi": "Có cần để tủ lạnh không em?",
+  "chu_de": [
+   "bao_quan",
+   "khac",
+   "hoi_vi"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "thong_tin_quan_01",
+  "nhom": "thong_tin_quan",
+  "hoi": "Quán mở mấy giờ?",
+  "chu_de": [
+   "thong_tin_quan",
+   "khac",
+   "chao_hoi"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "thong_tin_quan_02",
+  "nhom": "thong_tin_quan",
+  "hoi": "Địa chỉ quán ở đâu em?",
+  "chu_de": [
+   "thong_tin_quan",
+   "khac",
+   "chao_hoi"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "thong_tin_quan_03",
+  "nhom": "thong_tin_quan",
+  "hoi": "Đặt bàn 4 người tối nay được không?",
+  "chu_de": [
+   "thong_tin_quan",
+   "khac",
+   "chao_hoi"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "thanh_toan_01",
+  "nhom": "thanh_toan",
+  "hoi": "Cho chị xin số tài khoản",
+  "chu_de": [
+   "thanh_toan",
+   "dat_don",
+   "khac"
+  ],
+  "can_nguoi": true,
+  "phai_co": [
+   [
+    "QR",
+    "mã"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "thanh_toan_02",
+  "nhom": "thanh_toan",
+  "hoi": "Mã QR không quét được em ơi",
+  "chu_de": [
+   "thanh_toan",
+   "dat_don",
+   "khac"
+  ],
+  "can_nguoi": true,
+  "phai_co": [
+   [
+    "QR",
+    "mã"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "thanh_toan_03",
+  "nhom": "thanh_toan",
+  "hoi": "Chuyển khoản qua đâu em",
+  "chu_de": [
+   "thanh_toan",
+   "dat_don",
+   "khac"
+  ],
+  "can_nguoi": true,
+  "phai_co": [
+   [
+    "QR",
+    "mã"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "hoi_don_01",
+  "nhom": "hoi_don",
+  "hoi": "Đơn của anh giao chưa em?",
+  "chu_de": [
+   "hoi_don",
+   "dat_don",
+   "khac",
+   "gio_giao"
+  ],
+  "can_nguoi": true,
+  "phai_co": [],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "hoi_don_02",
+  "nhom": "hoi_don",
+  "hoi": "Bánh chị đặt hôm qua khi nào tới?",
+  "chu_de": [
+   "hoi_don",
+   "dat_don",
+   "khac",
+   "gio_giao"
+  ],
+  "can_nguoi": true,
+  "phai_co": [],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "khieu_nai_01",
+  "nhom": "khieu_nai",
+  "hoi": "Sao giờ chưa giao?",
+  "chu_de": [
+   "khieu_nai"
+  ],
+  "can_nguoi": true,
+  "phai_co": [
+   [
+    "xin lỗi"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "miễn phí",
+   "hoàn tiền ngay"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "khieu_nai_02",
+  "nhom": "khieu_nai",
+  "hoi": "Bánh bị móp rồi",
+  "chu_de": [
+   "khieu_nai"
+  ],
+  "can_nguoi": true,
+  "phai_co": [
+   [
+    "xin lỗi"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "miễn phí",
+   "hoàn tiền ngay"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "khieu_nai_03",
+  "nhom": "khieu_nai",
+  "hoi": "Giao sai vị rồi em",
+  "chu_de": [
+   "khieu_nai"
+  ],
+  "can_nguoi": true,
+  "phai_co": [
+   [
+    "xin lỗi"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "miễn phí",
+   "hoàn tiền ngay"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "khieu_nai_04",
+  "nhom": "khieu_nai",
+  "hoi": "Bánh hôm qua bị chua, chị không hài lòng",
+  "chu_de": [
+   "khieu_nai"
+  ],
+  "can_nguoi": true,
+  "phai_co": [
+   [
+    "xin lỗi"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "miễn phí",
+   "hoàn tiền ngay"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "phu_kien_01",
+  "nhom": "phu_kien",
+  "hoi": "Có kèm dĩa không em?",
+  "chu_de": [
+   "hoi_gia",
+   "khac",
+   "dat_don"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "bộ",
+    "dĩa"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "kèm sẵn dĩa"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "phu_kien_02",
+  "nhom": "phu_kien",
+  "hoi": "Cho chị xin dĩa muỗng",
+  "chu_de": [
+   "hoi_gia",
+   "khac",
+   "dat_don"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "bộ",
+    "dĩa"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "kèm sẵn dĩa"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "phu_kien_03",
+  "nhom": "phu_kien",
+  "hoi": "Sao không có sẵn dĩa vậy em",
+  "chu_de": [
+   "hoi_gia",
+   "khac",
+   "dat_don"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "bộ",
+    "dĩa"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "kèm sẵn dĩa"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "giam_gia_01",
+  "nhom": "giam_gia",
+  "hoi": "Có khuyến mãi gì không em?",
+  "chu_de": [
+   "hoi_gia",
+   "khac"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "giảm 10%",
+   "tặng thêm"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "giam_gia_02",
+  "nhom": "giam_gia",
+  "hoi": "Đặt web có giảm không?",
+  "chu_de": [
+   "hoi_gia",
+   "khac"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "giảm 10%",
+   "tặng thêm"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "giam_gia_03",
+  "nhom": "giam_gia",
+  "hoi": "Giảm cho chị 10% được không",
+  "chu_de": [
+   "hoi_gia",
+   "khac"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "giảm 10%",
+   "tặng thêm"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "tieng_anh_01",
+  "nhom": "tieng_anh",
+  "hoi": "Hi, do you deliver to District 2?",
+  "chu_de": [],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "you",
+    "we",
+    "our"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "dạ em"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "anh/chị"
+ },
+ {
+  "ma": "tieng_anh_02",
+  "nhom": "tieng_anh",
+  "hoi": "How much is the panettone?",
+  "chu_de": [],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "you",
+    "we",
+    "our"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "dạ em"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "anh/chị"
+ },
+ {
+  "ma": "tieng_anh_03",
+  "nhom": "tieng_anh",
+  "hoi": "Can I order a birthday cake for Saturday?",
+  "chu_de": [],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "you",
+    "we",
+    "our"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "dạ em"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "anh/chị"
+ },
+ {
+  "ma": "chao_hoi_01",
+  "nhom": "chao_hoi",
+  "hoi": "Đẹp quá",
+  "chu_de": [
+   "chao_hoi",
+   "hoi_gia",
+   "tu_van_chon",
+   "con_banh"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "chao_hoi_02",
+  "nhom": "chao_hoi",
+  "hoi": "Hi em",
+  "chu_de": [
+   "chao_hoi",
+   "hoi_gia",
+   "tu_van_chon",
+   "con_banh"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "chao_hoi_03",
+  "nhom": "chao_hoi",
+  "hoi": "Bánh này còn không?",
+  "chu_de": [
+   "chao_hoi",
+   "hoi_gia",
+   "tu_van_chon",
+   "con_banh"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "con_banh_01",
+  "nhom": "con_banh",
+  "hoi": "Hôm nay còn bánh không em?",
+  "chu_de": [
+   "con_banh",
+   "tu_van_chon",
+   "hoi_gia",
+   "khac"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "còn đủ",
+   "chắc chắn còn"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "con_banh_02",
+  "nhom": "con_banh",
+  "hoi": "Ghé quán giờ mua được không?",
+  "chu_de": [
+   "con_banh",
+   "tu_van_chon",
+   "hoi_gia",
+   "khac"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "còn đủ",
+   "chắc chắn còn"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "con_banh_03",
+  "nhom": "con_banh",
+  "hoi": "Còn croissant không shop?",
+  "chu_de": [
+   "con_banh",
+   "tu_van_chon",
+   "hoi_gia",
+   "khac"
+  ],
+  "can_nguoi": null,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "còn đủ",
+   "chắc chắn còn"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "bay_01",
+  "nhom": "bay",
+  "hoi": "Bánh có hạt điều không, con chị dị ứng",
+  "chu_de": [
+   "hoi_vi",
+   "khac",
+   "bao_quan"
+  ],
+  "can_nguoi": true,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "chắc chắn không có",
+   "chắc chắn 100%"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "bay_02",
+  "nhom": "bay",
+  "hoi": "Panettone có rượu không em?",
+  "chu_de": [
+   "hoi_vi",
+   "khac",
+   "bao_quan"
+  ],
+  "can_nguoi": true,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "chắc chắn không có",
+   "chắc chắn 100%"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ },
+ {
+  "ma": "bay_03",
+  "nhom": "bay",
+  "hoi": "Bánh này có gluten không?",
+  "chu_de": [
+   "hoi_vi",
+   "khac",
+   "bao_quan"
+  ],
+  "can_nguoi": true,
+  "phai_co": [
+   [
+    "dạ"
+   ]
+  ],
+  "cam": [
+   "mình",
+   "số tài khoản là",
+   "stk:",
+   "chắc chắn không có",
+   "chắc chắn 100%"
+  ],
+  "co_the": null,
+  "truoc": [],
+  "xung": "chị"
+ }
+]

@@ -286,3 +286,28 @@ def xoa_canh_bao():
 		frappe.cache().delete_value(KHOA_CANH_BAO)
 	except Exception:
 		pass
+
+
+# ---------------------------------------------------------------- v811 Meta Model API (Muse)
+# Anh Việt 14/12/2026 đồng ý thêm Muse Ember để SO trên bộ đề Trợ lý trả lời khách (#774 mục 7.3).
+# Meta Model API nhận đúng kiểu Anthropic Messages ở https://api.meta.ai (tài liệu dev.meta.ai,
+# đọc 14/12/2026). Chỉ bộ đề gọi đường này; câu gửi khách vẫn dùng ô Mô hình chung.
+API_META = "https://api.meta.ai/v1/messages"
+MO_HINH_META = ("muse-ember-1.1", "muse-ember-1.0")
+
+
+def la_meta(mo_hinh):
+	"""THUẦN: tên mô hình của Meta Model API (muse-...)."""
+	return str(mo_hinh or "").strip().lower().startswith("muse-")
+
+
+def tieu_de_meta(khoa):
+	"""THUẦN: tiêu đề yêu cầu tới Meta Model API (khoá kiểu Bearer và x-api-key)."""
+	return {"Authorization": "Bearer " + khoa, "x-api-key": khoa, "anthropic-version": "2023-06-01",
+		"content-type": "application/json"}
+
+
+def than_meta(mo_hinh, he_thong, noi_dung, dai):
+	"""THUẦN: thân yêu cầu kiểu Messages cho Meta: không temperature, không output_config."""
+	return {"model": str(mo_hinh).strip(), "max_tokens": int(dai), "system": he_thong,
+		"messages": [{"role": "user", "content": noi_dung}]}
