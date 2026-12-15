@@ -969,6 +969,50 @@ function pvNoiTraTruoc(tt, name) {
   };
 }
 
+/* v830: khoi "Hoa don da noi" va nut Go hoa don da noi. Go bang Unreconcile
+   Payment loi (coc_app.go_hoa_don_da_noi): tien da chi va but toan chi giu
+   nguyen, hoa don quay lai con no de noi dung phieu. */
+function pvKhoiGoHd(ds, loi) {
+  var html = '<div class="sec">Hoá đơn đã nối</div><div class="card" style="padding:13px 14px">';
+  if (!ds) return html + '<div style="font-size:13px;color:#b3261e">' + h(loi || 'Chưa đọc được hoá đơn đã nối.') + '</div></div>';
+  html += ds.map(function (x) {
+    return '<div style="font-size:13.5px;line-height:1.7">🧾 <b>' + h(x.hoa_don) + '</b> · ' + money(x.tien) + ' đ</div>';
+  }).join('');
+  html += '<div style="font-size:13px;color:#667085;margin-top:6px;line-height:1.55">Nối nhầm thì gỡ ra rồi nối lại đúng phiếu. ' +
+    'Tiền đã chi và bút toán chi giữ nguyên, hoá đơn quay lại còn nợ.</div>';
+  return html + '<button class="btn gh" id="pvGoHd" style="margin:12px 0 0">↩️ Gỡ hoá đơn đã nối</button></div>';
+}
+
+function pvNoiGoHd(ds, name) {
+  var nut = document.getElementById('pvGoHd');
+  if (!nut) return;
+  nut.onclick = async function () {
+    var ma = ds.length === 1 ? ds[0].hoa_don : await hoiChon('Gỡ hoá đơn đã nối',
+      'Chọn tờ hoá đơn đã nối nhầm vào phiếu ' + name + '.',
+      ds.map(function (x) { return { k: x.hoa_don, nhan: x.hoa_don, mo_ta: 'Đang nối ' + money(x.tien) + ' đ', icon: '🧾' }; }));
+    if (!ma) return;
+    var x = ds.filter(function (r) { return r.hoa_don === ma; })[0];
+    var lyDo = await hoiChu('Lý do gỡ', 'Lý do được ghi vào lịch sử của phiếu.', '', {
+      nhieu_dong: true, bat_buoc: true, nut: 'Tiếp tục', goi_y: 'Ví dụ: nối nhầm, đúng ra nối vào phiếu trả trước ngày 05/11',
+      kiem: function (v) { return v.length < 5 ? 'Ghi rõ lý do, ít nhất 5 ký tự.' : ''; } });
+    if (lyDo == null) return;
+    if (!(await hoiCo('Gỡ hoá đơn đã nối', 'Gỡ ' + ma + ' (' + money(x.tien) + ' đ) khỏi phiếu ' + name + '? ' +
+      'Tiền đã chi và bút toán chi giữ nguyên, hoá đơn quay lại còn nợ để nối đúng phiếu.', 'Gỡ hoá đơn', true))) return;
+    /* Mat phan hoi thi bam lai giu dung ma lan: may chu tra ket qua cu, khong go hai lan. */
+    if (nut._dang) return;
+    if (!nut._maLan || nut._maLanCho !== ma + '|' + lyDo) { nut._maLan = hsMaLanCanCoc(); nut._maLanCho = ma + '|' + lyDo; }
+    nut._dang = true;
+    nut.disabled = true;
+    busy(true);
+    try {
+      var kq = await api('vagabond.coc_app.go_hoa_don_da_noi', { payment_entry: name, hoa_don: ma, ly_do: lyDo, ma_lan: nut._maLan });
+      busy(false);
+      toast('Đã gỡ ' + kq.hoa_don + ' (' + money(kq.tien) + ' đ). Hoá đơn quay lại còn nợ.', 5000);
+      go(function () { scrPayView(name); }, true);
+    } catch (e) { busy(false); nut._dang = false; nut.disabled = false; baoTin(errMsg(e) || 'Chưa gỡ được. Bấm lại để kiểm kết quả.'); }
+  };
+}
+
 /* THUẦN: lỗi đọc phiếu có phải "không tìm thấy" không (Frappe trả 404, DoesNotExistError). */
 function payKhongCo(e) {
   if (!e) return false;
@@ -1055,11 +1099,21 @@ async function scrPayView(name) {
     html += pvKhoiTraTruoc(tt);
   }
 
+  /* v830: go hoa don da noi nham (chi Dung 15/12, APP-26-11-167). Chi hien
+     khi phieu co lan can tren app; may chu tra dung cac to go duoc. */
+  var goDs = null;
+  if (d.docstatus === 1 && d.party_type === 'Supplier' && d.vgb_lan_can_coc && hsCoQuyenCanCoc()) {
+    try { goDs = (await api('vagabond.coc_app.go_duoc', { payment_entry: name })).rows || []; }
+    catch (e) { goDs = null; html += pvKhoiGoHd(null, errMsg(e)); }
+    if (goDs && goDs.length) html += pvKhoiGoHd(goDs);
+  }
+
   var ft = acts.map(function (t) {
     return '<button class="btn ' + (t.ok ? 'gr' : 'dg') + '" data-act="' + h(t.action) + '" style="margin-bottom:9px">' + h(t.action) + '</button>';
   }).join('');
   var b = frame(name, html, { footer: ft || '<button class="btn gh" disabled>Không có thao tác cho vai trò của bạn</button>' });
   if (tt && tt.la_tra_truoc) pvNoiTraTruoc(tt, name);
+  if (goDs && goDs.length) pvNoiGoHd(goDs, name);
   if (chuyenTien) {
     var khungUnc = document.getElementById('pvUnc');
     if (khungUnc) {

@@ -323,7 +323,7 @@ CUA_NGO = {
 	# sach: do la phep noi bo doc va khoa chung tu. `chan_sua_lich_su` la HOOK
 	# tren duong luu cua MOI Payment Entry, mo ra ngoai la cho trinh duyet goi
 	# thang vao duong chan.
-	"coc_app.py": ["can_coc", "danh_sach", "noi_sao_ke_coc", "sao_ke_coc", "tra_truoc_xem"],
+	"coc_app.py": ["can_coc", "danh_sach", "go_duoc", "go_hoa_don_da_noi", "noi_sao_ke_coc", "sao_ke_coc", "tra_truoc_xem"],
 	# `phan_bo_app.py` KHONG co ham nao mo ra ngoai: toan bo la phep thuan va
 	# phep kiem, ho_so_tt va doctype goi thang. Chot danh sach rong de mot
 	# decorator bam nham vao day se bi ca kiem bat ngay.

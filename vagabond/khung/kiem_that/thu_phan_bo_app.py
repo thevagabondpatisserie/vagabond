@@ -190,6 +190,40 @@ def _():
         neo.get(pe.name), {"don": po, "hd": [hd.name]})
 
 
+@ca("v830 gỡ hoá đơn đã nối nhầm: hoá đơn về còn nợ, phiếu chi không đổi tiền và sổ cái, bấm lại không gỡ hai lần")
+def _():
+    # Chị Dung 15/12: nối nhầm hoá đơn vào phiếu chi, cần gỡ ra để nối đúng
+    # phiếu. Chỉ chứng từ ca dựng; Unreconcile Payment lõi chạy thật.
+    from vagabond.khung.kiem_that.nen import so_cai_cua
+    hd, pe, g = _coc()
+    kq = coc_app.can_coc(hd.supplier, pe.name,
+        [{"hoa_don": hd.name, "so_tien": 3000000}], "coc-830-noi-0001")
+    la("nối được", kq["ok"], 1)
+    hd.reload()
+    no_sau_noi = float(hd.outstanding_amount)
+    gl_truoc = sorted((x["account"], float(x["debit"]), float(x["credit"]))
+        for x in so_cai_cua(frappe.get_doc("Payment Entry", pe.name)))
+    ds = coc_app.go_duoc(pe.name)["rows"]
+    la("màn thấy đúng tờ gỡ được", ds, [{"hoa_don": hd.name, "tien": 3000000.0}])
+    kq = coc_app.go_hoa_don_da_noi(pe.name, hd.name, "noi nham phieu, ca kiem", "go-830-ca-0001")
+    la("gỡ được", (kq["ok"], kq["hoa_don"], kq["tien"]), (1, hd.name, 3000000.0))
+    _DA_TAO.append(("Unreconcile Payment", kq["go_phan_bo"]))
+    hd.reload()
+    la("hoá đơn quay lại còn nợ thêm đúng số đã gỡ", float(hd.outstanding_amount), no_sau_noi + 3000000.0)
+    p = frappe.get_doc("Payment Entry", pe.name)
+    la("phiếu chi vẫn ghi sổ", p.docstatus, 1)
+    la("phiếu chi trở lại chưa phân bổ đủ tiền", float(p.unallocated_amount), 3000000.0)
+    la("phiếu không còn trỏ tờ đã gỡ", [r.reference_name for r in p.references
+        if r.reference_doctype == "Purchase Invoice" and float(r.allocated_amount) > 0], [])
+    gl_sau = sorted((x["account"], float(x["debit"]), float(x["credit"])) for x in so_cai_cua(p))
+    la("sổ cái phiếu chi không đổi", gl_sau, gl_truoc)
+    la("màn hết tờ gỡ được", coc_app.go_duoc(pe.name)["rows"], [])
+    kq2 = coc_app.go_hoa_don_da_noi(pe.name, hd.name, "noi nham phieu, ca kiem", "go-830-ca-0001")
+    la("bấm lại trả kết quả cũ, không gỡ lần hai", (kq2.get("da_lam_roi"), kq2["go_phan_bo"]), (1, kq["go_phan_bo"]))
+    la("chỉ một chứng từ gỡ", frappe.db.count("Unreconcile Payment", {"voucher_no": pe.name, "docstatus": 1}), 1)
+    _chan(lambda: coc_app.go_hoa_don_da_noi(pe.name, hd.name, "noi nham lan nua", "go-830-ca-0002"))
+
+
 @ca("APP cọc: bộ đối chiếu lõi không cắt mất hóa đơn thứ 51")
 def _():
     dau, pe, g = _coc()
