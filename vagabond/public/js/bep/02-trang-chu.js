@@ -1459,7 +1459,7 @@ function vgbGomNhom() {
     '<div id="vgbGhimW"></div>' +
     '<div class="gwrap">' +
     /* v822: ô Hôm nay của giám đốc đứng trên Việc cần làm, chỉ Giám đốc và AP Giám đốc thấy. */
-    (hasRole('Giám đốc') || hasRole('AP Giám đốc') ? '<div class="gt vcl" data-nhom="HNGD">' +
+    (typeof hasRole === 'function' && (hasRole('Giám đốc') || hasRole('AP Giám đốc')) ? '<div class="gt vcl" data-nhom="HNGD">' +
       '<div class="gi">\ud83e\udded</div>' +
       '<div><div class="gn">H\u00f4m nay c\u1ee7a gi\u00e1m \u0111\u1ed1c</div>' +
       '<div class="gs">Vi\u1ec7c ch\u1edd anh quy\u1ebft, b\u1ed9 ph\u1eadn n\u00e0o \u0111ang v\u01b0\u1edbng, chi ph\u00ed AI</div></div></div>' : '') +

@@ -292,7 +292,7 @@ def _man():
 	s = (GOC / "vagabond/public/js/bep/02-trang-chu.js").read_text(encoding="utf-8")
 	dung("đường dẫn", "'hom-nay-giam-doc': 'HNGD'," in s)
 	dung("vgbGo", "if (k === 'HNGD') return go(scrHomNayGd);" in s)
-	dung("ô chỉ Giám đốc, AP Giám đốc", "(hasRole('Giám đốc') || hasRole('AP Giám đốc') ? '<div class=\"gt vcl\" data-nhom=\"HNGD\">'" in s)
+	dung("ô chỉ Giám đốc, AP Giám đốc", "(hasRole('Giám đốc') || hasRole('AP Giám đốc')) ? '<div class=\"gt vcl\" data-nhom=\"HNGD\">'" in s)
 	dung("bấm ô đi qua vgbGo", "if (t.dataset.nhom === 'HNGD') return vgbGo('HNGD');" in s)
 	c = (GOC / "vagabond/public/js/bep/58-crm.js").read_text(encoding="utf-8")
 	dung("gọi tong_hop", "api('vagabond.hom_nay_gd.tong_hop'" in c)
