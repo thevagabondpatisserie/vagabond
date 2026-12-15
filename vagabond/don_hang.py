@@ -1213,6 +1213,20 @@ def tao_don(don=None):
 			frappe.db.rollback()
 			frappe.log_error(title="Vagabond: ghi đồng ý nhận tin từ web", message=frappe.get_traceback())
 
+	sn = don.get("sinh_nhat")
+	if isinstance(sn, dict) and (sn.get("ngay") or sn.get("thang")):
+		# v821 (anh Việt chọn C 15/12/2026): khách chọn ngày sinh ở giỏ hàng để
+		# nhận quà sinh nhật Club. Ghi vào hồ sơ khi hồ sơ chưa có ngày sinh, sau
+		# khi đơn đã lưu và trong khối riêng như ô nhận tin: lỗi không hỏng đơn.
+		try:
+			from vagabond import thanh_vien
+
+			thanh_vien.ghi_sinh_nhat_tu_don(dien_thoai, ten, sn.get("ngay"), sn.get("thang"), ban_ghi.name)
+			frappe.db.commit()
+		except Exception:
+			frappe.db.rollback()
+			frappe.log_error(title="Vagabond: ghi ngày sinh từ đơn web", message=frappe.get_traceback())
+
 	# KHONG tu gui lai: Pancake khong co co che chong trung cong khai nao de
 	# dua vao, gui lai sau mot lan mat phan hoi la nguy co hai don.
 	# NGOAI LE DUY NHAT (v598): Pancake tra loi ro rang la chan THE ("[tags]"),

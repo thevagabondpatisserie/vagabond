@@ -462,6 +462,15 @@ export const MAU = `
     <p class="doc-cs" id="docChinhSach"><a v-if="baoMat" :href="baoMat.duong" target="_blank" rel="noopener">{{ t('doc_bao_mat','Đọc chính sách bảo mật') }}</a></p>
     <button class="chk" id="c-uudai" :class="{on: S.CO.uudai}" @click="tgl('uudai')" role="checkbox" :aria-checked="S.CO.uudai ? 'true' : 'false'"><span class="bx">{{ S.CO.uudai ? '✓' : '' }}</span>
       <span class="tx"><span>{{ t('uu_dai_nhan_tin','Tôi muốn nhận tin món mới và ưu đãi dịp lễ của The Vagabond Pâtisserie qua Zalo hoặc gọi điện. Tôi đổi ý lúc nào cũng được.') }}</span><small>{{ t('uu_dai_khong_bat_buoc','Không bắt buộc, không tích vẫn đặt bánh bình thường.') }}</small></span></button>
+    <!-- v821 (15/12/2026): ngày sinh người đặt để nhận quà sinh nhật The Vagabond Club. Không bắt buộc; máy chủ chỉ ghi khi hồ sơ chưa có ngày sinh. -->
+    <div class="fld gio-sn" id="gioSn">
+      <span class="gio-sn-nhan" id="gioSnNhan">{{ t('gio_sn_nhan','Ngày sinh của quý khách (không bắt buộc)') }}</span>
+      <div class="gio-sn-o">
+        <select id="gioSnNgay" v-model="S.CO.snNgay" :aria-label="t('gio_sn_ngay','Ngày')" aria-describedby="gioSnGoiY"><option value="">{{ t('gio_sn_ngay','Ngày') }}</option><option v-for="d in 31" :key="d" :value="String(d)">{{ d }}</option></select>
+        <select id="gioSnThang" v-model="S.CO.snThang" :aria-label="t('gio_sn_thang','Tháng')" aria-describedby="gioSnGoiY"><option value="">{{ t('gio_sn_thang','Tháng') }}</option><option v-for="m in 12" :key="m" :value="String(m)">{{ t('gio_sn_thang_so','Tháng {so}', {so: m}) }}</option></select>
+      </div>
+      <small id="gioSnGoiY">{{ t('gio_sn_goi_y','Tích ô nhận tin Zalo phía trên và thêm ngày sinh: quà sinh nhật The Vagabond Club theo hạng thành viên gửi qua Zalo. Không cần năm sinh.') }}</small>
+    </div>
 
     <div class="cta">
       <button class="btn" id="btnSend" style="width:100%" v-show="!S.guiXong || S.dangGui" :disabled="S.dangGui" :style="{opacity: S.dangGui ? .55 : 1, pointerEvents: S.dangGui ? 'none' : 'auto'}" @click="guiDon()">{{ S.dangGui ? t('dat_banh_848d6282f','Đang gửi đơn...') : (kho.dangForm() ? t('form_nut_gui','Gửi đơn') : t('dat_banh_df2154067','Gửi yêu cầu đặt bánh')) }}</button>
