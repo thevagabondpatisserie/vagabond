@@ -57,7 +57,10 @@
     {ma: 'moi_club', ten: 'Mời vào Club', mo: 'Một dòng chữ có nút, mời khách thêm ngày sinh và tích nhận tin Zalo để nhận quà sinh nhật. Khách bấm X thì ẩn 30 ngày; khách đã đủ hồ sơ không thấy.'},
   ];
   const laMoiClub = k => k && k.loai === 'banner' && k.kieu === 'moi_club';
-  const choCua = k => (laMoiClub(k) ? CHO_BANNER.filter(c => c.ma !== 'club') : CHO_BANNER);
+  /* Codex #784: biên nhận Đặt xong là trang riêng chỉ vẽ banner ảnh, nên lời mời Club chỉ đặt ở Đầu trang, Giỏ hàng
+     (khách vừa gửi đơn đã thấy ô ngày sinh và ô nhận tin Zalo trong giỏ). Trùng noi_dung_web.VI_TRI_MOI_CLUB. */
+  const CHO_MOI_CLUB = ['dau_trang', 'gio_hang'];
+  const choCua = k => (laMoiClub(k) ? CHO_BANNER.filter(c => CHO_MOI_CLUB.includes(c.ma)) : CHO_BANNER);
   const HINH_THUC = ['Toàn thời gian', 'Bán thời gian', 'Thời vụ'];
 
   let B = null;            // dữ liệu máy chủ (bang_moi): bản khách đang thấy
@@ -603,7 +606,7 @@
       cho.append(moCho);
       /* v821: đổi kiểu thì vẽ lại form (ô ảnh hay ô câu mời). */
       const kieu = chip('Kiểu banner', KIEU_BANNER.map(c => c.ten), () => (KIEU_BANNER.find(c => c.ma === (m.kieu || '')) || {}).ten,
-        v => { const c = KIEU_BANNER.find(x => x.ten === v); if (!c) return; m.kieu = c.ma; if (c.ma === 'moi_club') { if (m.vi_tri === 'club') m.vi_tri = 'dau_trang'; if (!m.lien_ket || m.lien_ket === '/thanh-vien') m.lien_ket = '/thanh-vien#ho-so'; } ve(); }, false);
+        v => { const c = KIEU_BANNER.find(x => x.ten === v); if (!c) return; m.kieu = c.ma; if (c.ma === 'moi_club') { if (!CHO_MOI_CLUB.includes(m.vi_tri)) m.vi_tri = 'dau_trang'; if (!m.lien_ket || m.lien_ket === '/thanh-vien') m.lien_ket = '/thanh-vien#ho-so'; } ve(); }, false);
       kieu.append(tao('span', 'bt-goi-y', (KIEU_BANNER.find(c => c.ma === (m.kieu || '')) || {}).mo || ''));
       const ngay = tao('div', 'bt-hai-cot');
       ngay.append(o('Hiện từ ngày (không bắt buộc)', m.bat_dau, dat('bat_dau'), {kieu: 'date', ten: 'bat_dau', chu: 'Để trống là hiện ngay khi lưu.'}),
@@ -934,7 +937,7 @@
   /* v647: kiểm banner trước khi gửi, trùng luật noi_dung_web._kiem_banner. */
   function loiBanner(m) {
     if (laMoiClub(m)) {
-      if (!choCua(m).some(c => c.ma === m.vi_tri)) return 'Chọn chỗ đặt lời mời Club: Đầu trang, Giỏ hàng hoặc Đặt xong.';
+      if (!choCua(m).some(c => c.ma === m.vi_tri)) return 'Chọn chỗ đặt lời mời Club: Đầu trang hoặc Giỏ hàng.';
       if (m.hien && !String(m.noi_dung || '').trim()) return 'Viết câu mời trước khi bật hiện trên web.';
     } else if (!CHO_BANNER.some(c => c.ma === m.vi_tri)) return 'Chọn chỗ đặt banner: Đầu trang, Giỏ hàng hoặc Đặt xong.';
     else if (m.hien && !m.anh) return 'Tải ảnh máy tính trước khi bật hiện trên web.';

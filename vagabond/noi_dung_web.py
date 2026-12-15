@@ -43,7 +43,7 @@ VI_TRI_BANNER = ("dau_trang", "gio_hang", "dat_xong", "club")
 # mời khách thêm ngày sinh, tích nhận tin Zalo để nhận quà sinh nhật. Kiểu trống
 # là banner ảnh như cũ. Banner chữ không đặt ở trang thành viên (đã ở trong Club).
 KIEU_BANNER = ("", "moi_club")
-VI_TRI_MOI_CLUB = ("dau_trang", "gio_hang", "dat_xong")
+VI_TRI_MOI_CLUB = ("dau_trang", "gio_hang")
 # Các loại có thẻ riêng trong trình biên tập mới, mỗi mục một thẻ trên web.
 LOAI_MUC = ("uu_dai", "tuyen_dung", "tiec", "thiet_ke_rieng", "banner", "dac_biet_tuan")
 # Trần giá một size hoặc một trang trí (đồng, đã gồm VAT): chặn gõ thừa số 0.
@@ -540,7 +540,7 @@ def _kiem_banner(k):
         raise ValueError("Kiểu banner không đúng: chọn Ảnh hoặc Mời vào Club.")
     if kieu == "moi_club":
         if k.get("vi_tri") not in VI_TRI_MOI_CLUB:
-            raise ValueError("Chọn chỗ đặt lời mời Club: Đầu trang, Giỏ hàng hoặc Đặt xong.")
+            raise ValueError("Chọn chỗ đặt lời mời Club: Đầu trang hoặc Giỏ hàng.")
         if k.get("hien") and not str(k.get("noi_dung") or "").strip():
             raise ValueError("Viết câu mời trước khi bật hiện trên web.")
         return

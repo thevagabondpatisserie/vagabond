@@ -56,11 +56,12 @@ def _loi(nd):
 	return ""
 
 
-@ca("v821 lời mời Club: không cần ảnh; bật hiện phải có câu mời; chỉ Đầu trang, Giỏ hàng, Đặt xong; kiểu lạ bị chặn")
+@ca("v821 lời mời Club: không cần ảnh; bật hiện phải có câu mời; chỉ Đầu trang, Giỏ hàng (Codex #784: biên nhận Đặt xong không vẽ lời mời); kiểu lạ bị chặn")
 def _kiem_moi_club():
-	for cho in ("dau_trang", "gio_hang", "dat_xong"):
+	for cho in ("dau_trang", "gio_hang"):
 		la("nhận chỗ " + cho, _loi(_nd(_mc(vi_tri=cho))), "")
 	dung("chặn trang thành viên", "lời mời Club" in _loi(_nd(_mc(vi_tri="club"))))
+	dung("chặn Đặt xong (biên nhận chỉ vẽ banner ảnh)", "lời mời Club" in _loi(_nd(_mc(vi_tri="dat_xong"))))
 	dung("chặn chỗ lạ", "lời mời Club" in _loi(_nd(_mc(vi_tri="today"))))
 	la("bật mà câu mời trống thì chặn", _loi(_nd(_mc(noi_dung="  "))), "Viết câu mời trước khi bật hiện trên web.")
 	la("đang ẩn thì chưa cần câu mời (lưu nháp)", _loi(_nd(_mc(noi_dung="", hien=False))), "")
@@ -187,3 +188,15 @@ def _vue():
 	r = subprocess.run(["node", os.path.join(GOC, "vagabond", "khung", "kiem_thu", "hanh_vi", "moi_club_821.mjs")],
 		capture_output=True, text=True, timeout=120, cwd=GOC)
 	la("moi_club_821.mjs chạy xanh", (r.returncode, (r.stderr or "")[-600:]), (0, ""))
+
+
+@ca("v821 Codex #784: chỗ đặt lời mời Club trên trình biên tập trùng máy chủ, không có Đặt xong (biên nhận chỉ vẽ banner ảnh)")
+def _cho_moi_club_dong_bo():
+	import os
+	import re
+	goc = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+	js = open(os.path.join(goc, "public", "web_order", "bien-tap-moi.js"), encoding="utf-8").read()
+	m = re.findall(r"const CHO_MOI_CLUB = \[([^\]]*)\];", js)
+	la("đúng một khai báo CHO_MOI_CLUB", len(m), 1)
+	la("trình biên tập trùng noi_dung_web.VI_TRI_MOI_CLUB", tuple(re.findall(r"'([a-z_]+)'", m[0])), nw.VI_TRI_MOI_CLUB)
+	dung("không có dat_xong", "dat_xong" not in nw.VI_TRI_MOI_CLUB)

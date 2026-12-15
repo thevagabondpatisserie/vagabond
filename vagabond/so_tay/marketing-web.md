@@ -77,7 +77,7 @@ Một dòng chữ có nút, không cần ảnh, mời khách thêm ngày sinh v�
 **Các bước**
 1. Mở Biên tập website, thẻ Banner, bấm nút + Thêm banner.
 2. Ở hàng Kiểu banner bấm chip Mời vào Club.
-3. Chọn chỗ đặt: Đầu trang, Giỏ hàng hoặc Đặt xong.
+3. Chọn chỗ đặt: Đầu trang hoặc Giỏ hàng (biên nhận Đặt xong chỉ nhận banner ảnh).
 4. Gõ Câu mời (bắt buộc), Dòng nhỏ phía trên và Chữ trên nút nếu muốn.
 5. Ô Mở trang khi bấm để sẵn /thanh-vien#ho-so: khách đăng nhập xong mở thẳng phần Hồ sơ.
 6. Bật Hiện trên web, bấm nút Lưu banner.
@@ -86,7 +86,7 @@ Một dòng chữ có nút, không cần ảnh, mời khách thêm ngày sinh v�
 | Máy báo | Cách gỡ |
 |---|---|
 | Viết câu mời trước khi bật hiện trên web. | Gõ Câu mời, hoặc tắt Hiện trên web để lưu nháp |
-| Chọn chỗ đặt lời mời Club: Đầu trang, Giỏ hàng hoặc Đặt xong. | Bấm một chỗ, lời mời không đặt ở trang thành viên |
+| Chọn chỗ đặt lời mời Club: Đầu trang hoặc Giỏ hàng. | Bấm một trong hai chỗ |
 
 **Lưu ý**
 - Khách bấm X thì lời mời ẩn 30 ngày trên máy đó. Khách đã đủ ngày sinh và đồng ý Zalo không thấy nữa.
