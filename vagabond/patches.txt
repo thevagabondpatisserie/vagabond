@@ -625,3 +625,4 @@ vagabond.patches.v823_tu_duyet_phat_sinh
 vagabond.patches.dong_bo_cau_truc #v825
 vagabond.patches.dong_bo_cau_truc #v826
 vagabond.patches.dong_bo_cau_truc #v827
+vagabond.patches.dong_bo_cau_truc #v832

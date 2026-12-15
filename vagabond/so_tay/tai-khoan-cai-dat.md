@@ -1008,7 +1008,34 @@ Một màn gom việc mỗi sáng: việc đang chờ chính giám đốc quyế
 
 **Lưu ý**
 - Tài khoản không có quyền xem một màn thì dòng đó không hiện, không phải là không có việc.
+- Phần Sức khoẻ hệ thống: xem mục Sức khoẻ hệ thống trên Hôm nay của giám đốc.
 - Gợi ý việc nên giao và lời nói trong họp sẽ có ở bản sau.
+
+## Sức khoẻ hệ thống trên Hôm nay của giám đốc
+Từ khoá: sức khoẻ hệ thống, sự cố, máy kiểm, tác vụ nền, lỗi lặp, sao lưu, hệ thống có ổn không, việc tự động đứng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, AP Giám đốc | Hôm nay của giám đốc, phần Sức khoẻ hệ thống | Đã xem các sự cố mới |
+
+Máy tự kiểm mỗi 15 phút cả khi không ai mở app: việc tự động theo lịch có chạy đúng giờ không, lỗi nào lặp nhiều lần, trần chi AI, bản sao lưu. Chỉ đọc, không tự sửa hay tự phục hồi gì, không gửi tin.
+
+**Các bước**
+1. Mở Hôm nay của giám đốc, phần Sức khoẻ hệ thống nằm dưới Anh cần quyết.
+2. Không có sự cố thì chỉ một dòng giờ máy kiểm gần nhất.
+3. Mỗi sự cố ghi ảnh hưởng, bộ phận, số trường hợp, đã tồn bao lâu, lần ổn gần nhất và việc cần làm. Dòng có chữ Mới là mới, nặng lên hoặc tái phát.
+4. Đọc xong bấm Đã xem các sự cố mới. Sự cố vẫn còn tới khi máy kiểm thấy đã hết.
+
+**Chip**
+| Chip | Nghĩa |
+|---|---|
+| Có sự cố | Có việc đang lỗi hay trễ |
+| Sự cố nặng | Ảnh hưởng bán hàng, tiền, hoặc máy kiểm đã ngừng hơn 45 phút |
+| Chưa kiểm đủ | Không có sự cố nhưng còn nguồn chưa kiểm được (xem danh sách) |
+
+**Lưu ý**
+- Hết lỗi thì sự cố tự đóng; lỗi quay lại thì mở lại đúng sự cố cũ, ghi số lần tái phát.
+- Nguồn chưa kiểm được không bao giờ được tính là ổn.
 
 ## Trần chi AI mỗi ngày
 Từ khoá: chi phí AI, trần chi, USD, Anthropic, hết tiền AI, tạm dừng AI, đã dùng AI bao nhiêu

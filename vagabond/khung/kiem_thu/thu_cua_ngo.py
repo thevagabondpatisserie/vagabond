@@ -882,6 +882,7 @@ CUA_NGO = {
 	# v822 màn Hôm nay của giám đốc (chỉ đọc) và trần chi AI (chỉ Giám đốc, AP Giám đốc đặt).
 	"hom_nay_gd.py": ["tong_hop"],
 	"chi_phi_ai.py": ["hom_nay", "luu_tran"],
+	"suc_khoe.py": ["da_xem"],
 	# v674 khuôn bút toán nháp theo tháng: chỉ gọi từ hai mô đun trên.
 	"but_toan_nhap.py": [],
 	# v507: chot kho diem ban. Cung de ra Material Issue nhu hai man tren,
