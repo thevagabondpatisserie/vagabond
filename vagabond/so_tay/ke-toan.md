@@ -165,7 +165,7 @@ Từ khoá: nối hoá đơn về sau, cấn trừ, cấn cọc, cọc đã chi,
 |---|---|---|
 | Kế toán | Duyệt phiếu chi (/thanh-toan) | [[Nối hoá đơn về sau (cấn trừ)]] |
 
-Hoá đơn của khoản trả trước đã về và đã ghi sổ thì kế toán cấn khoản trả trước vào tờ đó.
+Hoá đơn của khoản trả trước đã về và đã ghi sổ thì kế toán cấn vào tờ đó.
 
 **Các bước**
 1. Mở Duyệt phiếu chi, mở phiếu chi trả trước đã ghi sổ. Khối "Chi trước, hoá đơn về sau" có ba dòng: Sao kê ngân hàng, Uỷ nhiệm chi, Hoá đơn đã cấn.
@@ -191,6 +191,7 @@ Làm trên hồ sơ trả nhà cung cấp: tick hoá đơn, bấm [[Cấn cọc 
 **Lưu ý**
 - Chỉ kế toán cấn được; người khác thấy dòng "Cấn cọc do kế toán thực hiện".
 - Mất phản hồi thì bấm [[Kiểm kết quả lần cấn trước]], không bấm cấn lại.
+- Cấn xong vẫn xem ở chip [[Trả trước NCC]] màn Hồ sơ thanh toán.
 
 ## Hồ sơ chi từ tài khoản công ty có hoá đơn đến sau
 Từ khoá: hoá đơn đến sau, chi trước hoá đơn sau, nối hoá đơn đến sau, gỡ hoá đơn, bù trừ, cấn trừ, Adecco, chi từ TK công ty, phiếu chi trả trước, chi phí hai lần
