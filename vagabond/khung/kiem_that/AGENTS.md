@@ -4,7 +4,7 @@
 
 - Từ #793 (anh Việt 15/12/2026): bộ ca chỉ chạy trên site THỬ có `vagabond_bench_thu=1` trong site_config (bench CI). `cua.chay` từ chối site chưa được đánh dấu, trước lần ghi đầu tiên. Ca vẫn không được đọc, cập nhật hay ghi sổ bản ghi thật.
 - Ca cần đổi Cài đặt (doctype Single) thì bọc trong `nen.singles_rieng(<doctype>)`: đọc, ghi đi sang tên giả, Cài đặt thật không bị chạm. Khung so toàn bộ tabSingles trước và sau từng ca; lệch là ca đỏ và lượt không sạch (`cai_dat_lech`).
-- Trong ca: thư câm (`mute_emails`), `frappe.enqueue` chỉ ghi lại (`da_chan.tac_vu`), gọi HTTP ra ngoài bị chặn (`da_chan.goi_ra_ngoai`). Ca cần kiểm việc xếp hàng thì tự patch đè.
+- Trong ca: thư câm (`mute_emails`), tác vụ nền chặn ở `rq.Queue.enqueue_call`, chỉ ghi lại (`da_chan.tac_vu`) và trả job giả; logic của `frappe.enqueue` vẫn chạy thật, gọi HTTP ra ngoài bị chặn (`da_chan.goi_ra_ngoai`). Ca cần kiểm việc xếp hàng thì tự patch `rq.Queue.enqueue_call` đè lên (như HĐĐT #266).
 - Cách ly khoá bản ghi tháng bằng hậu tố riêng (xem `_cach_ly` trong `thu_chi_phi_674.py`) và lọc nguồn dữ liệu về đúng bản ghi của ca.
 - Hàm lịch gọi trong ca phải nhận danh sách bản ghi của ca (ví dụ `noi_sao_ke_con_thieu(chi_phieu=...)`).
 - Có phép kiểm chứng minh bản ghi thật giữ nguyên trạng thái ban đầu.

@@ -173,14 +173,32 @@ def _chan_ra_ngoai():
     rs.Session = Session
     rq = ModuleType("requests")
     rq.sessions = rs
-    with patch.dict(sys.modules, {"requests": rq, "requests.sessions": rs}):
+    # rq giả: Queue.enqueue_call là lớp cuối trước Redis, nơi khung chặn tác vụ nền.
+    day_redis = []
+
+    class Queue:
+        def enqueue_call(self, func=None, *a, **k):
+            day_redis.append(func)
+            return "job-that"
+    rqm = ModuleType("rq")
+    rqm.Queue = Queue
+    with patch.dict(sys.modules, {"requests": rq, "requests.sessions": rs, "rq": rqm}):
         f, n = _nap()
         f.flags.mute_emails = "cũ"
         trong = {}
 
         def ca_no():
             trong["mute"] = f.flags.mute_emails
-            dung("enqueue trả None", f.enqueue("vagabond.gui_tin", tin="x") is None)
+            job = Queue().enqueue_call(func="frappe.utils.background_jobs.execute_job", job_id="vgb-gui-tin",
+                kwargs={"method": "vagabond.gui_tin", "tin": "x"})
+            la("trả job giả mang đúng job_id (logic Frappe phía trên vẫn chạy)", (job.id, job.get_status()), ("vgb-gui-tin", "queued"))
+            # Ca tự giả lập Redis hỏng (như HĐĐT #266) vẫn đè được lớp chặn của khung.
+            with patch.object(Queue, "enqueue_call", side_effect=RuntimeError("redis hỏng giả")):
+                try:
+                    Queue().enqueue_call(func="x")
+                    dung("patch của ca phải đè lớp chặn", False)
+                except RuntimeError:
+                    pass
             la("gọi nội bộ vẫn được", Session().request("GET", "http://127.0.0.1:8000/api"), "ok")
             try:
                 Session().request("POST", "https://openapi.zalo.me/v3/oa/message?access_token=bi-mat")
@@ -191,11 +209,11 @@ def _chan_ra_ngoai():
         n["CA"].append(("ca nổ", ca_no))
         k = n["chay_het"](im=0)
         la("thư câm trong ca", trong["mute"], True)
-        la("tác vụ nền không chạy thật", f.goi_that, [])
+        la("tác vụ nền không vào Redis", day_redis, [])
         la("đếm tác vụ đã chặn", k["da_chan"]["tac_vu"], 1)
         la("ghi lời gọi bị chặn, không lộ token", k["da_chan"]["goi_ra_ngoai"], ["POST https://openapi.zalo.me/v3/oa/message"])
         la("chỉ lời gọi nội bộ đi qua", ra, ["http://127.0.0.1:8000/api"])
         la("ca nổ vẫn đỏ", k["hong"], 1)
         la("cờ thư trả nguyên", f.flags.mute_emails, "cũ")
-        dung("enqueue trả về hàm gốc", f.enqueue("a") is None and f.goi_that == [("a",)])
+        la("enqueue_call trả về hàm gốc", (Queue().enqueue_call(func="a"), day_redis), ("job-that", ["a"]))
         la("Session.request trả về gốc", Session().request("GET", "https://vi.du"), "ok")

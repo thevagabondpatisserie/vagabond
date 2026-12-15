@@ -55,6 +55,7 @@ Anh Việt chốt 13/08/2026: dữ liệu quá khứ là vùng cấm.
 """
 
 import traceback
+import types
 import re
 from contextlib import contextmanager
 from unittest.mock import patch
@@ -301,9 +302,17 @@ def cai_dat_rieng_cho_tep(ten_mo_dun, *cac_dt):
 			CA[i] = (ten, _boc_rieng(ham, cac_dt))
 
 
-def _chan_viec(*a, **kw):
-	_DA_CHAN.append(("tac_vu", str(a[0] if a else kw.get("method", ""))[:120]))
-	return None
+def _chan_viec(self, f=None, *a, **kw):
+	"""Thay rq.Queue.enqueue_call trong ca: ghi lại, trả một job giả, không đẩy vào Redis.
+
+	Chặn ở tầng rq (lớp cuối trước Redis), không ở frappe.enqueue: mọi logic của Frappe (job_id,
+	deduplicate, enqueue_after_commit) vẫn chạy thật, và ca tự patch rq.Queue.enqueue_call (như
+	HĐĐT #266 giả lập Redis hỏng để đi đường dự phòng) vẫn đè được lớp này."""
+	ham = kw.get("func", f)
+	ten = (kw.get("kwargs") or {}).get("method") or ham
+	_DA_CHAN.append(("tac_vu", str(getattr(ten, "__name__", ten) or "")[:120]))
+	ma = kw.get("job_id") or "ca-kiem-chan"
+	return types.SimpleNamespace(id=ma, get_id=lambda: ma, get_status=lambda refresh=False: "queued")
 
 
 def _la_noi_bo(url):
@@ -363,13 +372,11 @@ def _cach_ly():
 
 	# #793 P0: điểm lưu không lùi được tác vụ đã đẩy vào hàng đợi Redis, thư gửi ngay
 	# hay lời gọi HTTP. Trong ca: thư câm, tác vụ nền chỉ ghi lại, gọi ra ngoài bị chặn.
-	# Ca nào cần kiểm việc xếp hàng thì tự patch frappe.enqueue đè lên lớp này.
+	# Tác vụ nền chặn ở rq.Queue.enqueue_call (xem _chan_viec): ca tự patch tầng đó vẫn đè được.
 	vo = []
-	if hasattr(frappe, "enqueue"):
-		vo.append(patch.object(frappe, "enqueue", _chan_viec))
 	try:
-		from frappe.utils import background_jobs as _bj
-		vo.append(patch.object(_bj, "enqueue", _chan_viec))
+		import rq as _rq
+		vo.append(patch.object(_rq.Queue, "enqueue_call", _chan_viec))
 	except Exception:
 		pass
 	try:
