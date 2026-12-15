@@ -23,8 +23,10 @@ function layHam(src, ten) {
 }
 var NEN = doc('00-nen.js');
 var a = NEN.indexOf('var CSS = `') + 'var CSS = `'.length, CSS = NEN.slice(a, NEN.indexOf('`;', a));
-var HAM = ['h', 'money'].map(function (t) { return layHam(NEN, t); }).join('\n') + '\n' + layHam(doc('04-tao-phieu.js'), 'pvKhoiGoHd');
-var DS = [{ hoa_don: 'HDM-26-11-0123', tien: 3650000 }, { hoa_don: 'HDM-26-11-0456', tien: 1200000 }];
+var HAM = ['h', 'money'].map(function (t) { return layHam(NEN, t); }).join('\n') + '\n' + layHam(doc('04-tao-phieu.js'), 'pvRutGon') + '\n' + layHam(doc('04-tao-phieu.js'), 'pvKhoiGoHd');
+/* Ca xau nhat (Codex 4933306654): 60 to da noi, danh sach phai thu gon. */
+var DS = [];
+for (var i = 1; i <= 60; i++) DS.push({ hoa_don: 'HDM-26-11-' + String(i).padStart(4, '0'), tien: 60000 + i * 1000 });
 
 (async function () {
   var b;
@@ -39,7 +41,9 @@ var DS = [{ hoa_don: 'HDM-26-11-0123', tien: 3650000 }, { hoa_don: 'HDM-26-11-04
   var kq = await trang.evaluate(function () {
     var r = { tran: document.scrollingElement.scrollWidth > window.innerWidth + 1, nut: [], nhoChu: [] };
     var n = document.getElementById('pvGoHd'), rc = n.getBoundingClientRect();
-    r.nut = [n.textContent.trim(), Math.round(rc.height)];
+    r.nut = [n.textContent.trim(), Math.round(rc.height), Math.round(rc.bottom)];
+    var sm = document.querySelector('#pvGoDs summary');
+    r.xem = sm ? [sm.textContent.trim(), Math.round(sm.getBoundingClientRect().height)] : null;
     var tw = document.createTreeWalker(document.getElementById('khoi'), NodeFilter.SHOW_TEXT);
     while (tw.nextNode()) {
       var t = tw.currentNode; if (!t.textContent.trim()) continue;
@@ -51,7 +55,7 @@ var DS = [{ hoa_don: 'HDM-26-11-0123', tien: 3650000 }, { hoa_don: 'HDM-26-11-04
   await trang.screenshot({ path: path.join(RA, 'go-hoa-don-da-noi-390.png') });
   await b.close();
   console.log(JSON.stringify(kq));
-  var hong = kq.tran || kq.nut[1] < 44 || kq.nhoChu.length;
+  var hong = kq.tran || kq.nut[1] < 44 || kq.nut[2] > 844 || !kq.xem || kq.xem[1] < 44 || kq.nhoChu.length;
   console.log(hong ? 'HONG' : 'DAT');
   process.exit(hong ? 1 : 0);
 })();

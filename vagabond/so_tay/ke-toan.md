@@ -203,7 +203,7 @@ Từ khoá: gỡ hoá đơn, nối nhầm, cấn nhầm, gỡ cấn, bỏ nối,
 Dùng khi đã cấn một hoá đơn vào nhầm phiếu chi. Gỡ ra rồi nối lại đúng phiếu.
 
 **Các bước**
-1. Mở Duyệt phiếu chi, mở phiếu chi bị nối nhầm. Khối "Hoá đơn đã nối" liệt kê các tờ đã cấn trên app.
+1. Mở Duyệt phiếu chi, mở phiếu chi bị nối nhầm. Khối "Hoá đơn đã nối" ghi số tờ đã cấn trên app; nhiều tờ thì bấm "Xem ... hoá đơn đã nối" dưới nút để mở danh sách.
 2. Bấm [[Gỡ hoá đơn đã nối]], chọn tờ nối nhầm (phiếu chỉ có một tờ thì bỏ qua bước chọn).
 3. Ghi lý do, bấm [[Tiếp tục]], đọc hộp xác nhận rồi bấm [[Gỡ hoá đơn]].
 4. Hoá đơn quay lại còn nợ. Mở đúng phiếu chi, bấm [[Nối hoá đơn về sau (cấn trừ)]] để nối lại.

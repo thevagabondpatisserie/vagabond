@@ -975,12 +975,19 @@ function pvNoiTraTruoc(tt, name) {
 function pvKhoiGoHd(ds, loi) {
   var html = '<div class="sec">Hoá đơn đã nối</div><div class="card" style="padding:13px 14px">';
   if (!ds) return html + '<div style="font-size:13px;color:#b3261e">' + h(loi || 'Chưa đọc được hoá đơn đã nối.') + '</div></div>';
-  html += ds.map(function (x) {
-    return '<div style="font-size:13.5px;line-height:1.7">🧾 <b>' + h(x.hoa_don) + '</b> · ' + money(x.tien) + ' đ</div>';
-  }).join('');
-  html += '<div style="font-size:13px;color:#667085;margin-top:6px;line-height:1.55">Nối nhầm thì gỡ ra rồi nối lại đúng phiếu. ' +
+  /* Luat 17: mot dong dem so cong vai to dau, nut ngay sau; danh sach day du
+     (co the vai chuc to) thu vao "Xem" va nam DUOI nut. */
+  var tong = ds.reduce(function (t, x) { return t + (Number(x.tien) || 0); }, 0);
+  html += '<div style="font-size:13.5px;line-height:1.6">🧾 <b>' + ds.length + ' hoá đơn</b> · ' + money(tong) + ' đ: ' +
+    h(pvRutGon(ds.map(function (x) { return x.hoa_don; }), 2)) + '</div>';
+  html += '<div style="font-size:13px;color:#667085;margin-top:4px;line-height:1.55">Nối nhầm thì gỡ ra rồi nối lại đúng phiếu. ' +
     'Tiền đã chi và bút toán chi giữ nguyên, hoá đơn quay lại còn nợ.</div>';
-  return html + '<button class="btn gh" id="pvGoHd" style="margin:12px 0 0">↩️ Gỡ hoá đơn đã nối</button></div>';
+  html += '<button class="btn gh" id="pvGoHd" style="margin:12px 0 0">↩️ Gỡ hoá đơn đã nối</button>';
+  if (ds.length > 2) {
+    html += '<details id="pvGoDs" style="margin-top:6px;font-size:13px"><summary style="min-height:44px;line-height:44px;cursor:pointer">Xem ' + ds.length + ' hoá đơn đã nối</summary>' +
+      ds.map(function (x) { return '<div data-gods style="line-height:1.7">' + h(x.hoa_don) + ' · ' + money(x.tien) + ' đ</div>'; }).join('') + '</details>';
+  }
+  return html + '</div>';
 }
 
 function pvNoiGoHd(ds, name) {

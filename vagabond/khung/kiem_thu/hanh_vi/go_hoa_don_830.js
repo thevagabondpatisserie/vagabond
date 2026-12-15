@@ -9,8 +9,8 @@
  *     (03-kho-chung-tu.js), h, money, dmy, getList (00-nen.js).
  * Chỉ thay: api (máy chủ giả giữ trạng thái phiếu), frame (vẽ thân và thanh
  * đáy vào #vgb như bản thật, bỏ phần đầu trang và cuộn), go (chạy lại màn như
- * render của bản thật), busy, toast, hasRole. Tên toàn cục khác chưa nạp thì
- * NÉM LỖI, không nuốt.
+ * render của bản thật), busy, toast, hasRole. Ngữ cảnh vm thường: tên chưa
+ * nạp thì JavaScript tự ném ReferenceError, không nuốt.
  *
  * Mỗi ca bấm đúng chuỗi của kế toán: mở phiếu, bấm nút, chọn tờ trong hộp,
  * gõ lý do vào ô, bấm Tiếp tục, bấm Gỡ hoá đơn; rồi đọc yêu cầu gửi đi và
@@ -55,7 +55,7 @@ const MA = [
   'var VGB_NGUONG_TIM = 7;', layHam(HOP, 'vgbCanOTim'), layHam(HOP, 'vgbOTim'), layHam(HOP, 'vgbNoiOTim'),
   layHam(HOP, 'hopKhung'), layHam(HOP, 'hoiChon'), layHam(HOP, 'hoiChu'), layHam(HOP, 'hoiCo'), layHam(HOP, 'baoTin'),
   layBien(TP, 'PAYFLOW'), layBien(TP, 'PAYNHAN'), layHam(TP, 'payNhan'), layHam(TP, 'payKhongCo'),
-  layHam(TP, 'pvLaTraTruoc'), layHam(TP, 'pvKhoiGoHd'), layHam(TP, 'pvNoiGoHd'), layHam(TP, 'pvHoiGoHd'),
+  layHam(TP, 'pvLaTraTruoc'), layHam(TP, 'pvRutGon'), layHam(TP, 'pvKhoiGoHd'), layHam(TP, 'pvNoiGoHd'), layHam(TP, 'pvHoiGoHd'),
   layHam(TP, 'scrPayView'),
 ].join('\n;\n');
 
@@ -116,17 +116,11 @@ function dung(o) {
     },
   };
   that.globalThis = that;
-  const bay = new Proxy(that, {
-    has: () => true,
-    get(t, k) {
-      if (k in t) return t[k];
-      if (typeof k === 'symbol') return undefined;
-      if (k in globalThis) return globalThis[k];
-      throw new ReferenceError('Ten toan cuc "' + k + '" chua nap');
-    },
-    set(t, k, v) { t[k] = v; return true; },
-  });
-  vm.runInNewContext(MA, bay, { filename: 'go_hoa_don_830' });
+  /* Ngu canh thuong, khong Proxy (Codex 4933683467: Node 20 goi bay get khi
+     khai bao ham, nem loi oan). Ten chua nap thi chinh JavaScript nem
+     ReferenceError khi goi toi, nen thieu ham van do ca. */
+  vm.createContext(that);
+  vm.runInContext(MA, that, { filename: 'go_hoa_don_830' });
   return { g: that, tai, may, toast, soVe: () => soVe };
 }
 
@@ -241,6 +235,25 @@ async function dongY(m) { bam(hop(m).querySelector('[data-hkok]'), 'Go hoa don')
       assert(!nut(m), JSON.stringify(o));
       assert.equal(m.may.goi.filter(x => x.duong === 'vagabond.coc_app.go_duoc').length, 0, JSON.stringify(o));
     }
+  });
+
+  await ca('60 to da noi: mot dong dem so, nut ngay sau, danh sach day du thu vao Xem nam duoi nut (luat 17)', async () => {
+    const refs = [];
+    for (let i = 1; i <= 60; i++) refs.push(['PI-GIA-' + String(i).padStart(3, '0'), 10000]);
+    const m = dung({ refs });
+    await moPhieu(m);
+    const than = m.tai.getElementById('vgbBody');
+    const khoi = than.querySelectorAll('.card');
+    const the = khoi[khoi.length - 1];
+    const con = the.children.map(e => e.tagName + '#' + (e.getAttribute('id') || ''));
+    const iNut = con.indexOf('BUTTON#pvGoHd'), iDs = con.indexOf('DETAILS#pvGoDs');
+    assert(iNut >= 0 && iDs > iNut, 'nut truoc danh sach: ' + con.join(','));
+    assert.equal(the.querySelectorAll('[data-gods]').length, 60);
+    const truocNut = the.children.slice(0, iNut).map(e => e.textContent).join(' ');
+    assert(truocNut.includes('60 hoá đơn') && truocNut.includes('600.000') && truocNut.includes('và 58 tờ nữa'), truocNut);
+    assert(!truocNut.includes('PI-GIA-003'), 'khong in het truoc nut');
+    bam(nut(m)); await cho();
+    assert(hop(m).querySelector('#hcTim'), 'hop chon 60 to co o tim');
   });
 
   console.log('\n' + dat + ' ca dat, ' + hong + ' ca hong');
