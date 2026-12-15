@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v830
+- Phương án quảng cáo GrabFood (nháp)
+
 ## v829
 - Lãi GrabFood: lãi theo ngày và hiệu quả quảng cáo
 

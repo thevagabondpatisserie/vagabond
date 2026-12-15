@@ -1,0 +1,193 @@
+# -*- coding: utf-8 -*-
+"""v830 #760 M06b: phương án quảng cáo GrabFood dạng nháp, phần chạm hệ.
+
+Người có quyền bấm "Lập phương án mới" ở màn Lãi GrabFood: máy đọc 28 ngày bán
+GrabFood đã nối hoá đơn (số của M06a), giá vốn thực tế trong sổ kho, tồn ở kho bán,
+rồi ghi MỘT bản nháp có số bản (Vagabond Grab QC Nhap). Bản trước thành "Đã thay".
+Không có lịch tự chạy, không gọi Grab, không tạo quảng cáo, không ghi sổ.
+
+Trạng thái tài khoản quảng cáo Grab (số dư, hạn tín dụng, phí ngoài gói, chiến
+dịch dùng chung) không đọc được vì Grab chưa có API quảng cáo chính thức, nên mọi
+mục đó là "chưa biết" và cổng chặn tạo luôn còn lý do. Trần chi thật là 0 đ theo
+chỉ đạo của giám đốc cho đợt này.
+"""
+
+import datetime
+import json
+
+import frappe
+from frappe.utils import now_datetime
+
+from vagabond import grab_lai as GL
+from vagabond import grab_lai_thuan as TL
+from vagabond import grab_qc_thuan as T
+
+DT = "Vagabond Grab QC Nhap"
+LAP = ("Giám đốc", "AP Giám đốc", "Marketing", "System Manager")
+TRAN_THAT = 0
+SO_NGAY_CHO_PHEP = (3, 5, 7)
+
+
+def _bay_gio():
+	return now_datetime()
+
+
+def trang_thai_tai_khoan():
+	"""Trạng thái tài khoản quảng cáo Grab. Không có API chính thức: mọi mục là chưa biết."""
+	return {"api_chinh_thuc": False, "so_du": None, "chien_dich_chung": None, "tin_dung_het_han": None,
+		"phi_ngoai_goi": None}
+
+
+# ---------------------------------------------------------------- đọc số
+
+
+def _mon(merchant, tu, den, chi=None):
+	"""Số bán từng món qua GrabFood trong khoảng, từ dòng đối soát đã nối hoá đơn.
+	chi: ca bench truyền {"nguon": [...]} để chỉ đọc nguồn của ca."""
+	nguon = {k: v for k, v in GL._nguon(tu, den, chi).items() if v["merchant"] == merchant and v["ok"]}
+	dong = [r for r in GL._dong(nguon) if r.loai == "ban" and r.sales_invoice and r.trang_thai_khop == "Đã nối"]
+	if not dong:
+		return []
+	hd = GL._hoa_don([r.sales_invoice for r in dong])
+	nhan, da = {}, set()
+	for r in dong:
+		if r.sales_invoice in da:
+			continue
+		da.add(r.sales_invoice)
+		h = hd.get(r.sales_invoice) or {}
+		gv, _ = TL.gia_von_hoa_don(h) if h else (None, "")
+		nhan[r.sales_invoice] = {"tn": float(r.thuc_nhan or 0) - float(h.get("thue") or 0), "gv": gv, "ngay": TL.d(r.ngay)}
+	si = sorted(nhan)
+	dong_mon = []
+	for i in range(0, len(si), 200):
+		dong_mon += frappe.db.sql("""select sii.parent, sii.name, sii.item_code, sii.item_name, sii.qty, sii.net_amount,
+			sii.warehouse, ifnull(it.is_stock_item, 0), it.image from `tabSales Invoice Item` sii left join `tabItem` it on it.name=sii.item_code
+			where sii.parent in %s order by sii.parent, sii.idx""", (tuple(si[i:i + 200]),))
+	# Giá vốn từng dòng: theo dòng sổ kho của chính dòng hoá đơn; phần còn lại (bộ món,
+	# trừ bù, trả hàng) chia theo tiền hàng để tổng khớp giá vốn hoá đơn của M06a.
+	sle = {}
+	for i in range(0, len(si), 200):
+		for a, b in frappe.db.sql("""select voucher_detail_no, -sum(stock_value_difference) from `tabStock Ledger Entry`
+				where voucher_type='Sales Invoice' and voucher_no in %s and is_cancelled=0 group by voucher_detail_no""",
+				(tuple(si[i:i + 200]),)):
+			sle[a] = float(b or 0)
+	theo_hd = {}
+	for x in dong_mon:
+		theo_hd.setdefault(x[0], []).append(x)
+	gom = {}
+	for s, ds in theo_hd.items():
+		n = nhan[s]
+		tong_tien = sum(float(x[5] or 0) for x in ds)
+		truc_tiep = sum(sle.get(x[1], 0) for x in ds)
+		for x in ds:
+			ty = float(x[5] or 0) / tong_tien if tong_tien else 1.0 / len(ds)
+			m = gom.setdefault(x[2], {"item": x[2], "ten": x[3], "so_luong": 0.0, "doanh_thu_rong": 0.0, "gia_von": 0.0,
+				"co_hang_kho": int(x[7] or 0), "kho": x[6], "anh": x[8] or "", "ngay": set()})
+			m["so_luong"] += float(x[4] or 0)
+			m["doanh_thu_rong"] += n["tn"] * ty
+			m["ngay"].add(n["ngay"])
+			m["kho"] = x[6] or m["kho"]
+			if n["gv"] is None or m["gia_von"] is None:
+				m["gia_von"] = None
+			else:
+				m["gia_von"] += sle.get(x[1], 0) + (n["gv"] - truc_tiep) * ty
+	ra = []
+	for m in gom.values():
+		ton = None
+		if m["co_hang_kho"] and m["kho"]:
+			ton = frappe.db.get_value("Bin", {"item_code": m["item"], "warehouse": m["kho"]}, "actual_qty")
+			ton = None if ton is None else float(ton)
+		ra.append(dict(m, ton_kho=ton, so_ngay_ban=(den - tu).days + 1, ngay=len(m["ngay"])))
+	return ra
+
+
+def _lai_moi_don(merchant, tu, den, chi=None):
+	"""Lãi trước quảng cáo mỗi đơn của các ngày đủ dữ liệu, không quảng cáo (số M06a)."""
+	r = [x for x in GL._theo_ngay(merchant, tu, den, chi).values() if x.get("trang_thai") == TL.TT_DU
+		and not (x.get("qc_cp") or 0) and x.get("so_don")]
+	don = sum(x["so_don"] for x in r)
+	return None if not don else sum(x["lai_truoc_qc"] or 0 for x in r) / float(don)
+
+
+# ---------------------------------------------------------------- lập nháp
+
+
+def _so_hoac_none(x):
+	return None if x is None or str(x).strip() == "" else T.so(x)
+
+
+@frappe.whitelist()
+def lap_nhap(merchant, tu_ngay, so_ngay, ngan_sach_ngay, nguong_kiem=None, nguong_so_du=None):
+	"""Lập một bản nháp phương án mới cho cửa hàng. Không gọi Grab, không tạo quảng cáo."""
+	GL._kiem(LAP, "lập phương án quảng cáo GrabFood")
+	return _lap_nhap(merchant, tu_ngay, so_ngay, ngan_sach_ngay, nguong_kiem, nguong_so_du)
+
+
+def _lap_nhap(merchant, tu_ngay, so_ngay, ngan_sach_ngay, nguong_kiem=None, nguong_so_du=None, chi=None):
+	merchant = str(merchant or "").strip()
+	if not merchant:
+		frappe.throw("Chọn cửa hàng GrabFood trước khi lập phương án.")
+	so_ngay = int(so_ngay or 0)
+	if so_ngay not in SO_NGAY_CHO_PHEP:
+		frappe.throw("Số ngày chạy chọn 3, 5 hoặc 7 ngày.")
+	ns = _so_hoac_none(ngan_sach_ngay)
+	if not ns or ns <= 0:
+		frappe.throw("Nhập ngân sách mỗi ngày lớn hơn 0 đ (chỉ để tính trên nháp, trần chi thật vẫn là 0 đ).")
+	bay_gio = _bay_gio()
+	try:
+		tu = T.d(tu_ngay)
+	except ValueError:
+		tu = None
+	if not tu or tu <= bay_gio.date():
+		frappe.throw("Ngày bắt đầu phải sau hôm nay.")
+	den = bay_gio.date()
+	tu_xem = den - datetime.timedelta(days=T.SO_NGAY_QUAN_SAT - 1)
+	mon = _mon(merchant, tu_xem, den, chi)
+	lai_don = _lai_moi_don(merchant, tu_xem, den, None if chi is None else chi.get("lai"))
+	pa = T.phuong_an(mon, tu, so_ngay, ns, lai_don, None, 0.0, GL._ngay_le())
+	cs = {"tran_that": TRAN_THAT, "nguong_kiem": _so_hoac_none(nguong_kiem), "nguong_so_du": _so_hoac_none(nguong_so_du),
+		"cho_tu_chay": False, "dung_khan": False}
+	khoa_lk = "vgb_grab_qc_nhap:" + merchant
+	if not frappe.db.sql("select get_lock(%s, 10)", khoa_lk)[0][0]:
+		frappe.throw("Đang có người lập phương án cho cửa hàng này, thử lại sau ít giây.")
+	try:
+		cu = frappe.db.sql("select name, phien_ban, tu_ngay, den_ngay, ngan_sach_ngay from `tab%s` where merchant=%%s "
+			"order by phien_ban desc limit 1 for update" % DT, merchant, as_dict=True)
+		pb = (cu[0].phien_ban if cu else 0) + 1
+		chan = T.cong_tao(pa, trang_thai_tai_khoan(), cs, None)
+		doc = frappe.get_doc(dict(doctype=DT, merchant=merchant, phien_ban=pb, trang_thai=T.TT_NHAP, tu_ngay=pa["tu_ngay"],
+			den_ngay=pa["den_ngay"], so_ngay=so_ngay, ngan_sach_ngay=ns, tong_ngan_sach=pa["tong_ngan_sach"], tran_that=TRAN_THAT,
+			nguong_kiem=cs["nguong_kiem"], nguong_so_du=cs["nguong_so_du"], lai_moi_don=pa["lai_moi_don"],
+			hoa_von_don=pa["hoa_von_don"], so_chan=len(chan), noi_dung=json.dumps(pa, ensure_ascii=False),
+			chan="\n".join(chan), khoa="%s|%d" % (merchant, pb), tao_boi=frappe.session.user, tao_luc=bay_gio))
+		doc.flags.vgb_grab_qc = True
+		doc.insert(ignore_permissions=True)
+		frappe.db.sql("update `tab%s` set trang_thai=%%s where merchant=%%s and name!=%%s and trang_thai=%%s" % DT,
+			(T.TT_THAY, merchant, doc.name, T.TT_NHAP))
+	finally:
+		frappe.db.sql("select release_lock(%s)", khoa_lk)
+	return _mot(doc.name)
+
+
+def _mot(ten):
+	r = frappe.db.get_value(DT, ten, ["name", "merchant", "phien_ban", "trang_thai", "tu_ngay", "den_ngay", "so_ngay",
+		"ngan_sach_ngay", "tong_ngan_sach", "tran_that", "nguong_kiem", "nguong_so_du", "lai_moi_don", "hoa_von_don",
+		"so_chan", "noi_dung", "chan", "tao_boi", "tao_luc"], as_dict=True)
+	r["noi_dung"] = json.loads(r.noi_dung or "{}")
+	r["chan"] = [x for x in (r.chan or "").split("\n") if x]
+	for k in ("tu_ngay", "den_ngay", "tao_luc"):
+		r[k] = str(r.get(k) or "")
+	return r
+
+
+@frappe.whitelist()
+def ds_nhap(merchant=""):
+	"""Các bản phương án của một cửa hàng, mới nhất trước (tối đa 10 bản)."""
+	GL._kiem(GL.XEM, "xem phương án quảng cáo GrabFood")
+	return _ds_nhap(merchant)
+
+
+def _ds_nhap(merchant=""):
+	ten = [r.name for r in frappe.get_all(DT, filters={"merchant": str(merchant or "")}, fields=["name"],
+		order_by="phien_ban desc", limit_page_length=10, ignore_permissions=True)]
+	return {"ban": [_mot(x) for x in ten], "duoc_lap": GL._co(LAP), "khong_api": T.KHONG_API, "tran_that": TRAN_THAT}
