@@ -267,7 +267,7 @@ def _lai_grab(merchant="", khoang=30, chi=None):
 		if r.merchant] if chi is None else []
 	merchant = merchant or (cua_hang[0] if cua_hang else "")
 	den = bay_gio.date()
-	tu = den - datetime.timedelta(days=khoang)
+	tu = den - datetime.timedelta(days=khoang - 1)  # khoảng xem gồm cả hôm nay: đúng khoang ngày
 	# Đối chứng cần cả hai tuần trước kỳ xem.
 	theo = _theo_ngay(merchant, tu - datetime.timedelta(days=14), den, chi)
 	trong = [r for x, r in sorted(theo.items(), reverse=True) if x >= tu]
