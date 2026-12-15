@@ -810,6 +810,22 @@ Từ khoá: bản tin sáng, báo cáo sáng, báo cáo Meta, Telegram, chi tiê
 - Nguồn thiếu ghi Thiếu nguồn, không ghi 0. Doanh thu theo Meta không phải sổ sách.
 - 08:00 lỗi thì thử lại 08:20, 08:40. Gửi lại khi chưa rõ: một lần, có nhãn.
 
+## Lãi GrabFood: lãi theo ngày và hiệu quả quảng cáo
+Từ khoá: lãi grab, grabfood, giá vốn grab, quảng cáo grab, hiệu quả quảng cáo, lãi tăng thêm, tài trợ quảng cáo, thiếu báo cáo
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, Marketing, kế toán | Lãi GrabFood (/lai-grabfood) | Chip trạng thái, cửa hàng, khoảng ngày |
+
+Máy tự tính từ "Báo cáo kinh doanh hàng ngày" Grab gửi về hộp thư đối soát: nối từng đơn với hoá đơn bán, lấy giá vốn đã trừ kho. Mỗi giờ tính lại 45 ngày gần nhất, thư đến muộn hay Grab gửi bản sửa thì số tự cập nhật. Không ai nhập gì, màn chỉ xem.
+
+**Đọc một ngày**
+1. Lãi trước quảng cáo = thực nhận từ Grab - thuế đầu ra - giá vốn thực tế.
+2. Chip Đủ dữ liệu: mọi đơn đã nối hoá đơn và có giá vốn. Chưa đủ ghi lý do (đơn chưa nối, hoá đơn chưa trừ kho đủ, báo cáo chờ duyệt). Thiếu báo cáo: chưa có thư của ngày đó, không phải ngày không bán.
+3. Hết Chưa đủ khi kế toán nối đơn ở Đối soát nhà cung cấp và kho trừ bù ở Hoá đơn chưa trừ kho.
+
+**Hiệu quả quảng cáo**: máy so đợt quảng cáo gần nhất với ngày cùng thứ tuần trước, tuần sau không quảng cáo, không phải lễ. Hiện đơn tăng thêm, lãi sau tiền tiệm chịu, lãi nếu tự trả toàn bộ, số đơn để hoà vốn. Thiếu đối chứng thì ghi Chưa đủ dữ liệu.
+
 ## Hôm nay: khách đã muốn mua mà chưa xong
 Từ khoá: hôm nay, cơ hội, khách chưa chốt, đơn bỏ dở, chat im, form khách bỏ dở, đơn web bị từ chối, mô phỏng, dừng khẩn, trần liên hệ
 
