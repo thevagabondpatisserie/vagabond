@@ -84,6 +84,8 @@ LOAI_CUA_MA = {
 	"kt_nop_nh_chua_khop": "v15", "kt_ds_chua_thay_tien": "v15", "kt_ds_don_thieu_erp": "v15", "kt_ds_bill_lech": "v15",
 	"kt_tra_truoc_erp": "v16", "kt_tra_truoc_kiem": "v16", "kt_hop_dong_dc": "v16", "kt_the_onepay": "v16",
 	"kt_ds_thieu_thu": "v16", "bh_don_web_treo": "v16",
+	# #780 (gộp đợt #782): quầy cà thẻ cho hoá đơn trong phiếu đòi nợ, cùng loại với kt_the_onepay.
+	"kt_tnq_phieu": "v16",
 	"bgd_lo_chi": "v17", "bgd_kiem_quy_lech": "v17", "bgd_ds_tai_tay": "v17",
 	"ns_ung_vien_moi": "v18", "ns_ung_vien_qua_han": "v18", "bgd_ung_vien_qua_han": "v18",
 	"ns_quen_cham": "v19", "ns_viec_nhac": "v19", "ns_viec_khong": "v19", "ns_viec_danh_gia": "v19",
