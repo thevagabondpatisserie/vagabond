@@ -352,7 +352,11 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     bam(q(m, '[data-bcca="P1"]')); await tick(); await tick();
     var ct = m.khung.innerHTML;
     dung('giờ máy chấm', ct.indexOf('vào 08:38 · ra 17:05') >= 0);
-    dung('nhật ký có người, giờ cũ thành giờ mới, lý do', ct.indexOf('15/12 17:20 · Quản Lý Thử') >= 0 && ct.indexOf('vào 08:30 thành 08:38') >= 0 && ct.indexOf('Lý do: Máy chấm lỗi') >= 0);
+    dung('nhật ký đóng sẵn: một dòng đếm, lần gần nhất, chưa in chi tiết', ct.indexOf('Nhật ký sửa giờ (1)') >= 0 && ct.indexOf('Gần nhất: 15/12 17:20 · Quản Lý Thử') >= 0 && ct.indexOf('vào 08:30 thành 08:38') < 0);
+    dung('nhật ký đặt dưới thẻ Điều chỉnh giờ', ct.indexOf('Điều chỉnh giờ') >= 0 && ct.indexOf('Nhật ký sửa giờ (1)') > ct.indexOf('data-bccagio'));
+    bam(q(m, '[data-bccank]')); await tick();
+    ct = m.khung.innerHTML;
+    dung('bấm mở: có người, giờ cũ thành giờ mới, lý do', ct.indexOf('15/12 17:20 · Quản Lý Thử') >= 0 && ct.indexOf('vào 08:30 thành 08:38') >= 0 && ct.indexOf('Lý do: Máy chấm lỗi') >= 0);
     dung('chuẩn ca phát sinh có câu giải thích', ct.indexOf('đủ 8 tiếng tính từ giờ vào là 1 công') >= 0);
     bam(m.chan.querySelectorAll('[data-bccaluu]')[0]); await tick();
     bang('chưa chọn lý do: không gửi', goiCua(m, 'vagabond.cham_cong.sua_gio').length, 0);
@@ -366,6 +370,31 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     bam(m.chan.querySelectorAll('[data-bccaluu]')[0]); await tick(); await tick();
     bang('gửi đúng giờ, lý do, số lần lưu', goiCua(m, 'vagabond.cham_cong.sua_gio').map(function (x) { return x.ts; }),
       [{ ma: 'P1', vao: '08:38', ra: '16:30', ly_do: 'Quên chấm: về lúc 16:30', ban_luu: 3 }]);
+  });
+
+  await ca('v823 Codex #786 (luật 2b.17): ca sửa 12 lần, nhật ký đóng sẵn thành một dòng đếm dưới thẻ Điều chỉnh giờ, ô giờ đứng trước; bấm mới mở đủ 12 lần, bấm lại thu gọn; giờ đang gõ không mất', async function () {
+    var nk12 = [];
+    for (var i = 0; i < 12; i++) nk12.push({ luc: '2026-12-15 1' + (i % 10) + ':0' + (i % 6), ten: 'Quản Lý ' + i, vao_cu: '08:0' + (i % 10), ra_cu: '17:00', vao_moi: '08:1' + (i % 10), ra_moi: '17:00', ly_do: 'Máy chấm lỗi', nguon: 'sua' });
+    TRA_THEO = { 'vagabond.cham_cong.bang_cong': function () {
+      return { che_do: 'hom_nay', ngay: HN, sua: 1, sua_gio: 1, gio_chuan_ps: 8, dem: { da_vao: 1 }, dong: [
+        { ma: 'P9', ho_ten: 'Người Chín', ten_ca: 'Full Sáng', k: 'dung_gio', chu: 'Đúng giờ', mau: 'g', vao: '08:00', ra: '17:00', phat_sinh: 0, gio_cong: 8, cong: 1 }] };
+    }, 'vagabond.cham_cong.chi_tiet_ca': { ma: 'P9', ho_ten: 'Người Chín', ten_ca: 'Full Sáng', k: 'dung_gio', chu: 'Đúng giờ', mau: 'g', vao: '08:00', ra: '17:00',
+      vao_dung: '08:19', ra_dung: '17:00', gio_cong: 8, cong: 1, sua_duoc: 1, ban_luu: 12, dung_gio_sua: 1, ly_do_mau: ['Quên chấm', 'Máy chấm lỗi', 'Mạng lỗi', 'Khác'], nhat_ky: nk12 } };
+    var m = dungMoi(['Accounts Manager']);
+    m.g.bcS = { che_do: 'hom_nay', loc: '', thang: '', ngay: '' };
+    await m.g.scrBangCong(); await tick();
+    bam(q(m, '[data-bcca="P9"]')); await tick(); await tick();
+    var ct = m.khung.innerHTML;
+    var dem = function (html) { return html.split('thành 08:1').length - 1; };
+    bang('đóng sẵn: không in dòng nhật ký nào', dem(ct), 0);
+    dung('dòng đếm 12 lần', ct.indexOf('Nhật ký sửa giờ (12)') >= 0);
+    dung('ô giờ đứng trước nhật ký', ct.indexOf('data-bccagio') >= 0 && ct.indexOf('data-bccagio') < ct.indexOf('Nhật ký sửa giờ (12)'));
+    var gr = m.khung.querySelectorAll('[data-bccagio="ra"]')[0]; gr.value = '16:45'; gr.oninput();
+    bam(q(m, '[data-bccank]')); await tick();
+    bang('bấm mở: đủ 12 lần', dem(m.khung.innerHTML), 12);
+    bang('giờ đang gõ giữ nguyên', m.khung.querySelectorAll('[data-bccagio="ra"]')[0].value, '16:45');
+    bam(q(m, '[data-bccank]')); await tick();
+    bang('bấm lại thu gọn', dem(m.khung.innerHTML), 0);
   });
 
   await ca('Codex #637: Bảng chấm công chọn tháng trước rồi Khoá kỳ và Xuất gửi đúng tháng đã chọn', async function () {

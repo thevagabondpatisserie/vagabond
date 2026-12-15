@@ -95,13 +95,18 @@ def _ban_va():
 	hs, nv, bp, _t, _d = _chuyen(tag)
 	ho = _ho(hs[0])
 	hn = frappe.utils.getdate(frappe.utils.nowdate())
-	thang_khoa = "20%02d-%02d" % (1 + int(tag[:2], 16) % 9, 1 + int(tag[2:4], 16) % 12)
-	if not frappe.db.exists(cc.DT_KY, {"thang": thang_khoa}):
-		k = frappe.get_doc({"doctype": cc.DT_KY, "thang": thang_khoa, "khoa": 1, "ban": 1})
-		k.insert(ignore_permissions=True)
-		nen._DA_TAO.append((cc.DT_KY, k.name))
-	else:
-		frappe.db.set_value(cc.DT_KY, {"thang": thang_khoa}, "khoa", 1)
+	# Codex #786 (loại 15): kỳ công khoá của ca là bản ghi riêng ca TẠO MỚI ở một tháng giả chưa có kỳ;
+	# không bao giờ sửa kỳ có sẵn. Ảnh chụp mọi kỳ có sẵn trước ca để chứng minh giữ nguyên.
+	ky_co_san = sorted((x.name, x.thang, x.khoa, x.ban) for x in frappe.get_all(cc.DT_KY, fields=["name", "thang", "khoa", "ban"]))
+	da_co = {x[1] for x in ky_co_san}
+	bat_dau = int(tag[:4], 16) % 108
+	thang_khoa = next((t for t in ("20%02d-%02d" % (1 + (bat_dau + i) // 12 % 9, 1 + (bat_dau + i) % 12) for i in range(108)) if t not in da_co), None)
+	dung("có tháng giả 2001-2009 chưa có kỳ công cho ca", thang_khoa is not None)
+	if thang_khoa is None:
+		return
+	k = frappe.get_doc({"doctype": cc.DT_KY, "thang": thang_khoa, "khoa": 1, "ban": 1})
+	k.insert(ignore_permissions=True)
+	nen._DA_TAO.append((cc.DT_KY, k.name))
 
 	def dong(ngay):
 		d = frappe.get_doc({"doctype": cc.DT_LICH, "ngay": ngay, "nhan_vien": nv[0], "ho_ten": ho.ho_ten, "bo_phan": bp, "diem": "d-kt",
@@ -135,3 +140,4 @@ def _ban_va():
 		(cc.CHO_DUYET, yc.CHO_DUYET))
 	la("đơn ngoài phạm vi giữ nguyên", (frappe.db.get_value(cc.DT_LICH, l3, "trang_thai"), frappe.db.get_value(yc.DT, y3, "trang_thai")),
 		(cc.CHO_DUYET, yc.CHO_DUYET))
+	la("kỳ công có sẵn giữ nguyên", sorted((x.name, x.thang, x.khoa, x.ban) for x in frappe.get_all(cc.DT_KY, fields=["name", "thang", "khoa", "ban"]) if x.name != k.name), ky_co_san)

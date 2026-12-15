@@ -728,7 +728,7 @@ Từ khoá: ca phát sinh, chấm khi chưa có lịch, chuẩn 8 tiếng, số 
 **Các bước**
 1. Chấm khi chưa có lịch: bấm nút chấm như thường. Ca phát sinh ghi nhận ngay, không chờ duyệt.
 2. Ở Bảng chấm công, chip Hôm nay, mỗi ca có dòng giờ công và số công. Ca phát sinh ghi "Chuẩn 8 tiếng · 8 giờ · 1 công".
-3. Quản lý chạm một ca để mở Chi tiết ca: thấy giờ máy chấm, giờ đang dùng tính công và Nhật ký sửa giờ.
+3. Quản lý chạm một ca để mở Chi tiết ca: thấy giờ máy chấm, giờ đang dùng tính công; Nhật ký sửa giờ nằm cuối màn, bấm [[Xem]] để mở.
 4. Cần sửa giờ: ở thẻ Điều chỉnh giờ chọn lý do (Quên chấm, Máy chấm lỗi, Mạng lỗi, Khác), sửa giờ vào hoặc giờ ra, ghi chú (lý do Khác bắt buộc ghi), bấm [[Lưu điều chỉnh]].
 
 **Lưu ý**

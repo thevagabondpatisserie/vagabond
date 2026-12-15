@@ -181,13 +181,6 @@ function bcCaVe() {
     (((x.vao_dung || '') !== (x.vao || '') || (x.ra_dung || '') !== (x.ra || '')) ? o('Giờ đang dùng tính công', (x.vao_dung ? 'vào ' + x.vao_dung : 'chưa vào') + ' · ' + (x.ra_dung ? 'ra ' + x.ra_dung : 'chưa ra')) : '') +
     o('Công', bcCongChu(x, x.gio_chuan_ps) || 'Chưa xong ca, chưa tính') + '</div>' +
     (+x.phat_sinh ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:6px;line-height:1.5">Ca phát sinh: đủ ' + (+x.gio_chuan_ps || 8) + ' tiếng tính từ giờ vào là 1 công, thiếu thì theo tỉ lệ, làm quá không cộng thêm.</div>' : '') + '</div>';
-  var nk = x.nhat_ky || [];
-  html += '<div class="card" style="padding:12px 16px"><div style="font-size:15px;font-weight:700">Nhật ký sửa giờ' + (nk.length ? ' (' + nk.length + ')' : '') + '</div>' +
-    (nk.length ? nk.map(function (n) {
-      var c = bcNhatKyChu(n);
-      return '<div style="padding:8px 0;border-top:1px solid #f2f4f7"><div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h(c.dau) + '</div>' +
-        '<div style="font-size:14px;font-weight:700">' + h(c.doi) + '</div>' + (c.ly_do ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);overflow-wrap:anywhere">Lý do: ' + h(c.ly_do) + '</div>' : '') + '</div>';
-    }).join('') : '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px">Chưa sửa lần nào. Giờ trên là giờ máy chấm.</div>') + '</div>';
   var footer = '';
   if (+x.sua_duoc) {
     var lab = function (t) { return '<div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#667085);margin:10px 0 4px">' + t + '</div>'; };
@@ -203,11 +196,29 @@ function bcCaVe() {
   } else if (x.ly_khong_sua) {
     html += '<div class="card" style="padding:12px 16px;font-size:13px;color:var(--ui-text-2,#475467)">' + h(x.ly_khong_sua) + '</div>';
   }
+  /* v823 Codex #786 (luật 2b.17): nhật ký chỉ để đọc, nên thu về một dòng đếm, bấm mới mở, và đặt DƯỚI thẻ Điều chỉnh giờ. */
+  html += bcNhatKyThe(x.nhat_ky || [], !!bcCa.moNk);
   var k = frame('Chi tiết ca', html + '<div style="height:20px"></div>', footer ? { footer: footer } : {});
   var g = k.querySelector('#bcca_ghi');
   if (g) g.oninput = function () { bcCa.sua.ghi = g.value; };
   Array.prototype.forEach.call(k.querySelectorAll('[data-bccagio]'), function (i) { i.oninput = i.onchange = function () { bcCa.sua[i.getAttribute('data-bccagio')] = i.value; }; });
   ccGanBam(k, bcCaBam);
+}
+
+/* THUẦN v823: thẻ Nhật ký sửa giờ. Đóng: một dòng đếm kèm lần sửa gần nhất, bấm mới mở. Mở: mọi lần sửa, mới nhất trước. */
+function bcNhatKyThe(nk, mo) {
+  var phu = 'font-size:13px;color:var(--ui-text-2,#475467)';
+  if (!nk.length) return '<div class="card" style="padding:12px 16px;' + phu + '">Nhật ký sửa giờ: chưa sửa lần nào.</div>';
+  var dau = bcNhatKyChu(nk[0]).dau;
+  var hang = '<div role="button" tabindex="0" data-phim="1" data-bccank="1" style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:44px;cursor:pointer">' +
+    '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">Nhật ký sửa giờ (' + nk.length + ')</div>' +
+    '<div style="' + phu + '">Gần nhất: ' + h(dau) + '</div></div><span style="font-size:13px;font-weight:700;color:#0f2b46">' + (mo ? 'Thu gọn' : 'Xem') + '</span></div>';
+  if (!mo) return '<div class="card" style="padding:8px 16px">' + hang + '</div>';
+  return '<div class="card" style="padding:8px 16px">' + hang + nk.map(function (n) {
+    var c = bcNhatKyChu(n);
+    return '<div style="padding:8px 0;border-top:1px solid #f2f4f7"><div style="' + phu + '">' + h(c.dau) + '</div>' +
+      '<div style="font-size:14px;font-weight:700">' + h(c.doi) + '</div>' + (c.ly_do ? '<div style="' + phu + ';overflow-wrap:anywhere">Lý do: ' + h(c.ly_do) + '</div>' : '') + '</div>';
+  }).join('') + '</div>';
 }
 
 /* THUẦN v823: lý do gửi máy chủ, hoặc câu báo thiếu. */
@@ -222,6 +233,7 @@ async function bcCaBam(e) {
   var t, x = bcCa.kq || {}, st = bcCa.sua || {};
   var g = document.querySelector('#bcca_ghi'); if (g) st.ghi = g.value;
   if ((t = e.target.closest('[data-bccaly]'))) { st.ly = t.getAttribute('data-bccaly'); bcCaVe(); return; }
+  if (e.target.closest('[data-bccank]')) { bcCa.moNk = !bcCa.moNk; bcCaVe(); return; }
   if (e.target.closest('[data-bccaluu]')) {
     var l = bcLyDoSua(st);
     if (l.loi) { toast(l.loi, 3000); return; }
