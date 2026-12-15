@@ -133,7 +133,7 @@ def _chay(tin=None, co_khoa=True, tra=None, loi=None, bo=None, co_ht=True):
 	tin = tin if tin is not None else [Doi(chieu="Vào", noi_dung="Cho em 2 bánh M1 giao 24/12 lúc 2 giờ chiều", luc="2026-12-09 10:00:00"),
 		Doi(chieu="Ra", noi_dung="Dạ tiệm ghi nhận ạ", luc="2026-12-09 10:01:00")]
 
-	def goi(c, he, hoi, dai):
+	def goi(c, he, hoi, dai, **k):
 		ghi["goi"].append((he, hoi, dai))
 		if loi:
 			raise loi

@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v827
+- Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
+- Trần chi AI mỗi ngày
+
 ## v826
 - Thử việc và thời hạn hợp đồng trên phiếu onboard
 - Cài đặt nhân sự: email Phòng Nhân sự và thử việc mặc định

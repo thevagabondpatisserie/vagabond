@@ -1,0 +1,150 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-15 20:00:00.000000",
+ "description": "v822: mỗi lần máy gọi AI một dòng (việc, mô hình, token, USD). Màn Hôm nay của giám đốc, mục Chi phí AI. Hệ thống ghi.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "luc",
+  "ngay",
+  "viec",
+  "mo_hinh",
+  "usd",
+  "co_gia",
+  "col_1",
+  "token_vao",
+  "token_ra",
+  "token_doc_cache",
+  "token_ghi_cache",
+  "nguoi"
+ ],
+ "fields": [
+  {
+   "fieldname": "luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ngay",
+   "fieldtype": "Date",
+   "label": "Ngày",
+   "read_only": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "viec",
+   "fieldtype": "Data",
+   "label": "Việc",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "mo_hinh",
+   "fieldtype": "Data",
+   "label": "Mô hình",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "usd",
+   "fieldtype": "Float",
+   "label": "USD",
+   "read_only": 1,
+   "in_list_view": 1,
+   "precision": "6",
+   "description": "Frappe lưu ô số trống thành 0, nên lượt mô hình chưa có giá nhận biết bằng ô Có giá."
+  },
+  {
+   "fieldname": "co_gia",
+   "fieldtype": "Check",
+   "label": "Có giá",
+   "read_only": 1,
+   "default": "0",
+   "description": "Bỏ trống khi mô hình chưa có trong bảng giá: USD khi đó là 0, không phải miễn phí."
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "token_vao",
+   "fieldtype": "Int",
+   "label": "Token vào",
+   "read_only": 1
+  },
+  {
+   "fieldname": "token_ra",
+   "fieldtype": "Int",
+   "label": "Token ra",
+   "read_only": 1
+  },
+  {
+   "fieldname": "token_doc_cache",
+   "fieldtype": "Int",
+   "label": "Token đọc cache",
+   "read_only": 1
+  },
+  {
+   "fieldname": "token_ghi_cache",
+   "fieldtype": "Int",
+   "label": "Token ghi cache",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi",
+   "fieldtype": "Link",
+   "label": "Người gọi",
+   "read_only": 1,
+   "options": "User"
+  }
+ ],
+ "in_create": 1,
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-15 21:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Chi Phi AI",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Giám đốc",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "AP Giám đốc",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  }
+ ],
+ "sort_field": "luc",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0
+}

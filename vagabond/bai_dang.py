@@ -2111,7 +2111,7 @@ def _goi_ai(doc, noi, hieu):
 	try:
 		he = loi_dan_ai(_giong_van(hieu), hieu)
 		r, mo_hinh = mo_hinh_ai.goi(requests, khoa, mo_hinh,
-			lambda m: mo_hinh_ai.than_yeu_cau(m, he, noi, 5000, 0.7, MUC_AI_VIET), 150)
+			lambda m: mo_hinh_ai.than_yeu_cau(m, he, noi, 5000, 0.7, MUC_AI_VIET), 150, viec="soan_bai")
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "bai_dang: AI soạn chữ không gọi được")
 		frappe.throw("AI chưa trả lời kịp. Bấm lần nữa sau ít phút.")
