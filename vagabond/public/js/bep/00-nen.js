@@ -219,6 +219,8 @@ label.lgl{display:block}
 /* v617: hàng cuộn ngang (chip lọc, tab) không lộ thanh cuộn xám bên dưới. */
 .cuon-ngang{display:flex;gap:7px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 0}
 .cuon-ngang::-webkit-scrollbar{display:none}
+/* v819: chip trong hàng cuộn ngang của khuôn danh sách giữ một dòng, không co. */
+.ds-cuon>*{flex:0 0 auto!important;white-space:nowrap!important;max-width:none!important}
 /* v617: thanh tiến độ kiểu bước 1-2-3-4 dùng chung (hàm veBuoc ở 15-khuon-danh-sach.js). */
 .buoc{display:flex;align-items:flex-start;margin:6px 0 4px}
 .buoc .b{flex:1 1 0;display:flex;flex-direction:column;align-items:center;position:relative;min-width:0}

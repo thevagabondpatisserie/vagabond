@@ -54,5 +54,5 @@ module.exports = [
   { ten: 'so-don-cuon', cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) { await moSoDon(t); await t.evaluate(function () { var s = document.querySelector('[data-sddthe]'); if (s) s.scrollIntoView(); }); await t.waitForTimeout(300); } },
   { ten: 'so-don-chi-tiet', cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) { await moSoDon(t); await t.click('[data-sddthe]'); await t.waitForSelector('.sh'); await t.waitForTimeout(400); } },
   { ten: 'so-don-tre-giao', cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) { await moSoDon(t); await t.click('[data-sddtre]'); await t.waitForSelector('[data-sddthe]'); await t.waitForTimeout(400); } },
-  { ten: 'so-don-cai-dat', cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) { await moSoDon(t); await t.click('#vgbAct'); await t.waitForSelector('.sh'); await t.waitForTimeout(400); } }
+  { ten: 'so-don-cai-dat', cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) { await moSoDon(t); await t.click('#vgbAct'); await t.waitForSelector('[data-hc]'); await t.waitForTimeout(400); } }
 ];

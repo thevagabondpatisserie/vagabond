@@ -640,12 +640,15 @@ async function scrSoDonDatTruoc() {
   var goDiem = goc.filter(function (r) { return sddDungDiem(r, sdd.diem); });
   var demNgay = sddDemNgay(goDiem, homNay);
   if (ngayLe) demNgay.tat_ca = goDiem.length;
+  /* v819: "Chọn một ngày" là chip cuối hàng ngày (trước là nút to chiếm cả hàng). */
+  var chipNgay = posChipNut('id="sddChonNgay" data-sddngay="1"', '📅 ' + (ngayLe ? 'Ngày ' + h(String(sdd.tu).slice(8, 10) + '/' + String(sdd.tu).slice(5, 7)) : 'Chọn ngày'),
+    !!ngayLe, false, '#0d9488');
   var cc = {
-    ma: 'sdd',
+    ma: 'sdd', cuon: 1,
     ho: [
       { k: 'diem', chon: sdd.diem, tatCa: 'Mọi điểm', dem: demDiem, ds: dsDiem, mau: '#0B7C93' },
-      { k: 'ngay', chon: ngayLe ? '' : sdd.ngay, tatCa: ngayLe ? 'Mọi ngày' : 'Mọi ngày tới', mau: '#0d9488',
-        dem: demNgay, ds: dsNgay },
+      { k: 'ngay', chon: ngayLe ? 'mot_ngay' : sdd.ngay, tatCa: ngayLe ? 'Mọi ngày' : 'Mọi ngày tới', mau: '#0d9488',
+        dem: demNgay, ds: dsNgay, them: chipNgay },
       { k: 'nguon', chon: sdd.nguon, tatCa: 'Mọi nguồn', dem: dsDemTheo(theoDiem, function (r) { return r.nguon; }),
         ds: (kq.nguon || []).map(function (x) { return { k: x.k, ten: x.ten }; }) },
       { k: 'tt', chon: sdd.tt, tatCa: 'Tất cả', dem: dsDemTheo(theoNguon, function (r) { return r.tt; }), hienDu: false,
@@ -653,11 +656,7 @@ async function scrSoDonDatTruoc() {
     ],
     tim: { gt: sdd.tim, goiY: '🔎 Tìm khách, mã đơn, món' },
   };
-  var nutNgay = '<div style="display:flex;gap:8px;margin:2px 14px 6px">' +
-    '<button class="btn gh" id="sddChonNgay" style="margin:0;min-height:44px;flex:1">📅 ' +
-    (ngayLe ? 'Ngày ' + h(sddNhanNgay(sdd.tu, homNay).toLowerCase()) : 'Chọn một ngày') + '</button>' +
-    (ngayLe ? '<button class="btn gh" id="sddBoNgay" style="margin:0;min-height:44px">Bỏ chọn</button>' : '') + '</div>' +
-    '<input type="date" id="sddNgayO" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none" value="' + h(sdd.tu || homNay) + '">';
+  var nutNgay = '<input type="date" id="sddNgayO" aria-label="Chọn một ngày nhận" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none" value="' + h(sdd.tu || homNay) + '">';
   var an = (kq.an || []).length ? '<div style="font-size:13px;color:#b45309;margin:4px 16px">Chưa đọc được: ' +
     kq.an.map(function (x) { return h((kq.nguon || []).filter(function (n) { return n.k === x.nguon; }).map(function (n) { return n.ten; })[0] || x.nguon) + ' (' + h(x.ly_do) + ')'; }).join(', ') + '</div>' : '';
   var html = dsCongCu(cc) + nutNgay + an + sddTomTat(locTt, kq, ngayLe || sdd.ngay === 'tre_giao' ? 0 : goDiem.filter(function (r) { return r.tre && (!sdd.nguon || r.nguon === sdd.nguon); }).length) + sddChuanBi(loc) + '<div id="sddDs">' + sddVeDs(loc, kq) + '</div>' +
@@ -675,12 +674,9 @@ async function scrSoDonDatTruoc() {
     go(scrSoDonDatTruoc, true);
   });
   var oNgay = document.getElementById('sddNgayO');
-  var bn = document.getElementById('sddChonNgay');
-  if (bn && oNgay) bn.onclick = function () { try { oNgay.showPicker(); } catch (e) { oNgay.focus(); oNgay.click(); } };
   if (oNgay) oNgay.onchange = function () { if (oNgay.value) { sdd.tu = sdd.den = oNgay.value; sdd.ngay = ''; go(scrSoDonDatTruoc, true); } };
-  var bb = document.getElementById('sddBoNgay');
-  if (bb) bb.onclick = function () { sdd.tu = sdd.den = ''; go(scrSoDonDatTruoc, true); };
   than.addEventListener('click', function (e) {
+    if (e.target.closest('[data-sddngay]')) { if (oNgay) { try { oNgay.showPicker(); } catch (er) { oNgay.focus(); oNgay.click(); } } return; }
     var t = e.target.closest('[data-sddthe]');
     if (t) { var r = loc.filter(function (x) { return x.khoa === t.getAttribute('data-sddthe'); })[0]; if (r) sddXem(r, kq); return; }
     t = e.target.closest('[data-sddso]');
@@ -740,23 +736,21 @@ function sddXem(r, kq) {
   var b = ov.querySelector('#sddMoGoc');
   if (b) b.onclick = function () { ov.remove(); sddMo(r); };
 }
-/* Cài đặt điểm làm đơn web giao tận nơi (dưới 8 lựa chọn nên dùng chip). */
-function sddCaiDat() {
+/* Cài đặt điểm làm đơn web giao tận nơi. v819: dùng hộp chọn chuẩn hoiChon (dòng có lề,
+   dòng giải thích, ô đang chọn tô đậm); bản cũ dùng nút .btn tròn hai đầu nên chữ hai dòng
+   lấn sát viền bo (ảnh anh Việt 15/12/2026). */
+async function sddCaiDat() {
   var kq = sdd.kq || {};
-  var chip = [{ ma: '', ten: 'Chưa chọn' }].concat(kq.cac_diem || []).map(function (d) {
-    var giai = d.ma ? 'Đơn web giao tận nơi hiện trong danh sách của ' + d.ten + '.' : 'Đơn web giao tận nơi vào chip Chưa rõ điểm, Sales tự xem.';
-    return '<button class="btn ' + ((kq.diem_giao_web || '') === d.ma ? '' : 'gh') + '" data-sddgw="' + h(d.ma) + '" style="margin:0 0 8px;width:100%;min-height:52px;text-align:left;display:block">' +
-      '<div style="font-weight:800">' + h(d.ten) + '</div><div style="font-size:13px;font-weight:500;opacity:.85;margin-top:2px">' + h(giai) + '</div></button>';
-  }).join('');
-  var ov = sddSheet('<div style="font-size:17px;font-weight:800">Điểm làm đơn web giao tận nơi</div>' +
-    '<div style="font-size:13.5px;color:#475467;margin:4px 0 12px;line-height:1.5">Đơn khách đặt giao trên trang đặt bánh sẽ nằm trong danh sách của điểm này. Chưa chọn thì đơn vào chip Chưa rõ điểm. Đơn tự lấy luôn theo điểm khách chọn.</div>' + chip);
-  ov.addEventListener('click', async function (e) {
-    var t = e.target.closest('[data-sddgw]');
-    if (!t) return;
-    busy(true);
-    try {
-      await api('vagabond.so_don.luu_diem_giao_web', { ma: t.getAttribute('data-sddgw') });
-      busy(false); ov.remove(); toast('Đã lưu điểm làm đơn web giao tận nơi.', 3000); go(scrSoDonDatTruoc, true);
-    } catch (er) { busy(false); toast(errMsg(er), 6000); }
+  var lc = [{ ma: '', ten: 'Chưa chọn' }].concat(kq.cac_diem || []).map(function (d) {
+    return { k: d.ma, nhan: d.ten, icon: d.ma ? '📍' : '❓',
+      mo_ta: d.ma ? 'Đơn web giao tận nơi hiện trong danh sách của ' + d.ten + '.' : 'Đơn web giao tận nơi vào chip Chưa rõ điểm, Sales tự xem.' };
   });
+  var ma = await hoiChon('Điểm làm đơn web giao tận nơi',
+    'Đơn khách đặt giao trên trang đặt bánh sẽ nằm trong danh sách của điểm này. Đơn tự lấy luôn theo điểm khách chọn.', lc, kq.diem_giao_web || '');
+  if (ma === null || ma === undefined || ma === (kq.diem_giao_web || '')) return;
+  busy(true);
+  try {
+    await api('vagabond.so_don.luu_diem_giao_web', { ma: ma });
+    busy(false); toast('Đã lưu điểm làm đơn web giao tận nơi.', 3000); go(scrSoDonDatTruoc, true);
+  } catch (er) { busy(false); toast(errMsg(er), 6000); }
 }
