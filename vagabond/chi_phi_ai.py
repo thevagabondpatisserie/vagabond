@@ -7,6 +7,10 @@ ghi() sau khi có câu trả lời. Phép tính nằm ở chi_phi_ai_thuan.py.
 Trần là trần MỀM: hai lần gọi cùng lúc đều đọc tổng cũ rồi cùng được gọi, nên tổng ngày có thể
 vượt trần một ít (tối đa bằng số lần gọi đang chạy dở). Không khoá ở đây vì khoá sẽ bắt mọi câu
 trả lời khách xếp hàng; vượt một ít đã nói rõ trên màn.
+
+Dòng chi phí ghi qua hàng đợi nền nên có độ trễ (Codex #789: cả lô việc AI xếp trước việc ghi).
+Vì vậy ghi() cộng NGAY số USD vào bộ đếm Redis của ngày, và kiem_tran() đọc số lớn hơn giữa bộ
+đếm đó và tổng đã ghi xuống bảng. Redis mất khoá (khởi động lại) thì vẫn còn tổng trong bảng.
 """
 
 import frappe
@@ -18,6 +22,7 @@ SETTINGS = "Vagabond Settings"
 VAI_DAT_TRAN = frozenset(["Giám đốc", "AP Giám đốc"])
 VAI_XEM = VAI_DAT_TRAN | {"System Manager"}
 TRAN_USD_TOI_DA = 10000.0
+GIAY_GIU_DEM = 2 * 86400
 
 
 def _hom_nay():
@@ -57,13 +62,43 @@ def da_chi(ngay=None):
 		return 0.0
 
 
+def _khoa_dem(ngay=None):
+	return "vgb_chi_phi_ai_dem:" + str(ngay or _hom_nay())
+
+
+def cong_nhanh(usd, ngay=None):
+	"""Cộng ngay số USD của một lần gọi vào bộ đếm của ngày (không chờ việc nền ghi bảng)."""
+	if not usd:
+		return
+	try:
+		c = frappe.cache()
+		k = c.make_key(_khoa_dem(ngay))
+		c.incrbyfloat(k, float(usd))
+		c.expire(k, GIAY_GIU_DEM)
+	except Exception:
+		pass
+
+
+def dem_nhanh(ngay=None):
+	try:
+		c = frappe.cache()
+		return float(c.get(c.make_key(_khoa_dem(ngay))) or 0)
+	except Exception:
+		return 0.0
+
+
+def da_chi_tam(ngay=None):
+	"""Số dùng để chặn: lớn hơn giữa bộ đếm tức thời và tổng đã ghi bảng."""
+	return max(da_chi(ngay), dem_nhanh(ngay))
+
+
 def kiem_tran(viec):
 	"""Câu báo nếu lần gọi này bị chặn vì trần, chuỗi rỗng nếu được gọi. Hỏng gì cũng cho gọi."""
 	try:
 		tran = tran_dang_ap()
 		if tran is None or T.ma_viec(viec) in T.UU_TIEN:
 			return ""
-		return T.bi_chan(viec, da_chi(), tran)
+		return T.bi_chan(viec, da_chi_tam(), tran)
 	except Exception:
 		return ""
 
@@ -73,6 +108,7 @@ def ghi(viec, mo_hinh, usage):
 	người gọi lùi giao dịch sau đó. Hỏng thì bỏ qua, không làm hỏng câu trả lời."""
 	try:
 		t = T.doc_usage(usage)
+		cong_nhanh(T.tinh_usd(mo_hinh, usage))
 		frappe.enqueue("vagabond.chi_phi_ai.ghi_dong", queue="short", enqueue_after_commit=False,
 			viec=T.ma_viec(viec), mo_hinh=str(mo_hinh or "")[:140], usage=dict(
 				input_tokens=t["vao"], output_tokens=t["ra"], cache_read_input_tokens=t["doc_cache"],

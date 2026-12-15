@@ -42,28 +42,51 @@ def _lay(ham, khoa):
 	return chay
 
 
+def _co_vai(vai):
+	return bool(set(vai) & set(frappe.get_roles()))
+
+
+# Cổng quyền cho các hàm đếm của trang chủ trả 0 khi thiếu quyền thay vì báo lỗi (Codex #789):
+# 0 đó nghĩa là "không hiện huy hiệu", không phải "không có việc tồn", nên thiếu quyền phải bỏ dòng.
+def _cong_chat(mod):
+	return mod._co(mod.VAI_XEM) and bool(frappe.utils.cint(mod.cd().get("bat")))
+
+
+def _cong_dat_ban(mod):
+	return _co_vai(mod.QUYEN_DAT_BAN)
+
+
+def _cong_tuyen_dung(mod):
+	return mod.co_quyen()
+
+
 def _nguon():
-	"""(mã chỉ số, hàm trả số). Nạp mô-đun trong thân hàm: hỏng một mô-đun không làm hỏng cả màn."""
-	def m(ten, ham, khoa):
+	"""(mã chỉ số, hàm trả số). Nạp mô-đun trong thân hàm: hỏng một mô-đun không làm hỏng cả màn.
+	cong: hàm đếm nào trả 0 khi thiếu quyền thì kiểm quyền trước, thiếu thì coi như báo lỗi quyền."""
+	def m(ten, ham, khoa, cong=None):
 		def chay():
 			import importlib
 			mod = importlib.import_module("vagabond." + ten)
+			if cong is not None and not cong(mod):
+				raise frappe.PermissionError("thiếu quyền " + ten)
 			return _lay(getattr(mod, ham), khoa)()
 		return chay
 	return (
-		("chat", m("hop_thu_khach", "dem", "so")),
+		("chat", m("hop_thu_khach", "dem", "so", _cong_chat)),
 		("don_treo", m("ban_hang", "dem_don_treo", "so")),
-		("dat_ban", m("dat_ban", "dem_cho_xac_nhan", "so")),
+		("dat_ban", m("dat_ban", "dem_cho_xac_nhan", "so", _cong_dat_ban)),
 		("tru_kho", m("tru_kho_bu", "dem_chua_tru_kho", "so")),
 		("hang_tang", m("hang_tang", "dem_cho_duyet", "cho")),
 		("co_hoi", _co_hoi_mo),
 		("hoan_tien", m("hoan_tien", "dem_cho_chi", "cho_chi")),
-		("ung_vien", m("tuyen_dung", "dem_cho_goi", "so")),
+		("ung_vien", m("tuyen_dung", "dem_cho_goi", "so", _cong_tuyen_dung)),
 	)
 
 
 def _co_hoi_mo():
 	from vagabond import co_hoi
+	if not co_hoi._co(co_hoi.XEM):
+		raise frappe.PermissionError("thiếu quyền co_hoi")
 	return frappe.db.count(co_hoi.DT, {"trang_thai": "Mở"})
 
 

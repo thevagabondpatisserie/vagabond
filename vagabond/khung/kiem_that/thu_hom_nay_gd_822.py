@@ -31,10 +31,13 @@ def _nguoi(email, vai):
 
 def _ghi_qua_hang_doi(viec, mo_hinh, usage):
 	"""Đi đúng đường thật: ghi() xếp hàng, ca bắt tham số rồi chạy việc nền bằng chính các tham số đó."""
-	xep = []
-	with patch.object(frappe, "enqueue", lambda ham, **k: xep.append((ham, k))):
+	xep, cong = [], []
+	# Bộ đếm tức thời dùng khoá của HÔM NAY: chặn để ca không cộng tiền giả vào bộ đếm thật của site.
+	with patch.object(frappe, "enqueue", lambda ham, **k: xep.append((ham, k))), \
+			patch.object(C, "cong_nhanh", lambda usd, ngay=None: cong.append(usd)):
 		C.ghi(viec, mo_hinh, usage)
 	la("xếp đúng một việc nền", [x[0] for x in xep], ["vagabond.chi_phi_ai.ghi_dong"])
+	la("cộng bộ đếm tức thời đúng một lần", len(cong), 1)
 	k = dict(xep[0][1])
 	for bo in ("queue", "enqueue_after_commit"):
 		k.pop(bo, None)
@@ -61,6 +64,32 @@ def _so():
 	la("đọc dòng của ngày, lượt chưa giá trả None cho tóm tắt", sorted((x["viec"], x["usd"] is None) for x in C.dong_ngay(NGAY)),
 		[("bo_de", True), ("soan_bai", False), ("tra_loi_khach", False)])
 	la("tóm tắt đếm lượt chưa giá", C.T.tom_tat(C.dong_ngay(NGAY), None)["chua_gia"], 1)
+
+
+@ca("v822 Codex #789: bộ đếm tức thời trên Redis thật cộng số thực, giữ có hạn, lần kiểm sau đọc được trước khi việc nền ghi bảng")
+def _dem_redis():
+	c = frappe.cache()
+	k = c.make_key(C._khoa_dem(NGAY))
+	c.delete(k)
+	try:
+		la("chưa có khoá", C.dem_nhanh(NGAY), 0.0)
+		C.cong_nhanh(0.75, NGAY)
+		C.cong_nhanh(0.5, NGAY)
+		la("cộng số thực", round(C.dem_nhanh(NGAY), 6), 1.25)
+		dung("khoá có hạn tối đa 2 ngày", 0 < c.ttl(k) <= C.GIAY_GIU_DEM)
+		la("bảng chưa có dòng ngày này nhưng số dùng để chặn đã tăng", round(C.da_chi_tam(NGAY), 6), 1.25)
+	finally:
+		c.delete(k)
+
+
+@ca("v822 Codex #789: cổng quyền trỏ đúng tên thật trong các mô-đun đếm trang chủ")
+def _cong_that():
+	from vagabond import co_hoi, dat_ban, hop_thu_khach, tuyen_dung
+	for mod, ten in ((hop_thu_khach, "_co"), (hop_thu_khach, "VAI_XEM"), (hop_thu_khach, "cd"), (dat_ban, "QUYEN_DAT_BAN"),
+			(tuyen_dung, "co_quyen"), (co_hoi, "_co"), (co_hoi, "XEM")):
+		dung("%s.%s có thật" % (mod.__name__, ten), hasattr(mod, ten))
+	la("Administrator qua cổng đặt bàn", G._cong_dat_ban(dat_ban), True)
+	dung("cổng chat chạy được trên Cài đặt thật", G._cong_chat(hop_thu_khach) in (True, False))
 
 
 @ca("v822 không ghi tay dòng chi phí AI, kể cả quản trị")

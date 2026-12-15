@@ -264,6 +264,108 @@ def _doc_o():
 	frappe.db.sql = lambda *a, **k: []
 
 
+class _Redis:
+	"""Redis giả đủ cho bộ đếm: make_key, incrbyfloat, expire, get."""
+
+	def __init__(self):
+		self.d, self.han = {}, {}
+
+	def make_key(self, k):
+		return "site|" + k
+
+	def incrbyfloat(self, k, v):
+		self.d[k] = float(self.d.get(k) or 0) + v
+		return self.d[k]
+
+	def expire(self, k, giay):
+		self.han[k] = giay
+
+	def get(self, k):
+		v = self.d.get(k)
+		return None if v is None else str(v).encode()
+
+
+@ca("v822 Codex #789: cả lô gọi AI khi việc ghi bảng còn xếp hàng thì lần kiểm sau vẫn thấy tiền đã chi (bộ đếm tức thời)")
+def _dem_nhanh():
+	r = _Redis()
+	xep = []
+	frappe.db.get_single_value = lambda dt, o: {"ai_tran_bat": 1, "ai_tran_usd_ngay": 1.0}[o]
+	frappe.db.sql = lambda *a, **k: [(0,)]
+	with um.patch.object(frappe, "cache", lambda *a, **k: r), \
+			um.patch.object(frappe, "enqueue", lambda *a, **k: xep.append(k), create=True), \
+			um.patch.object(frappe.utils, "today", lambda: "2026-12-15"):
+		la("chưa gọi: được gọi", C.kiem_tran("soan_bai"), "")
+		# Sonnet 5.5: 100k token ra = 1 USD; việc ghi bảng chỉ mới xếp hàng, bảng vẫn 0
+		C.ghi("soan_bai", "claude-sonnet-5-5", {"output_tokens": 100000})
+		la("việc ghi đã xếp, chưa chạy", len(xep), 1)
+		la("bộ đếm cộng ngay", C.dem_nhanh(), 1.0)
+		dung("lần sau bị chặn dù bảng chưa có dòng", C.kiem_tran("goi_y_sales") != "")
+		la("trả lời khách vẫn gọi", C.kiem_tran("tra_loi_khach"), "")
+		dung("khoá giữ có hạn", list(r.han.values()) == [C.GIAY_GIU_DEM])
+		dung("khoá theo ngày", "site|vgb_chi_phi_ai_dem:2026-12-15" in r.d)
+		C.ghi("bo_de", "muse-ember-1.1", {"input_tokens": 10})
+		la("mô hình chưa có giá không cộng", C.dem_nhanh(), 1.0)
+	r2 = _Redis()
+	frappe.db.sql = lambda *a, **k: [(2.5,)]
+	with um.patch.object(frappe, "cache", lambda *a, **k: r2):
+		la("Redis mất khoá thì dùng tổng trong bảng", C.da_chi_tam("2026-12-15"), 2.5)
+	with um.patch.object(frappe, "cache", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("redis"))):
+		la("Redis hỏng thì vẫn đọc bảng", C.da_chi_tam("2026-12-15"), 2.5)
+		C.cong_nhanh(1.0)
+	frappe.db.sql = lambda *a, **k: []
+
+
+@ca("v822 Codex #789: hàm đếm trang chủ trả 0 khi thiếu quyền thì màn giám đốc bỏ dòng, không hiện 0 xanh")
+def _cong_quyen():
+	import importlib
+	class PE(Exception):
+		pass
+	frappe.PermissionError = PE
+	frappe.local.message_log = []
+	goi = []
+
+	def mo(ten, **k):
+		m = types.SimpleNamespace(**k)
+		return m
+
+	def dem0():
+		goi.append(1)
+		return {"so": 0}
+	chat_bat = {"bat": 1}
+	mods = {
+		"vagabond.hop_thu_khach": mo("hop_thu_khach", dem=dem0, VAI_XEM=("Sales User",),
+			_co=lambda v: bool(set(v) & set(frappe.get_roles())), cd=lambda: chat_bat),
+		"vagabond.ban_hang": mo("ban_hang", dem_don_treo=lambda: {"so": 2}),
+		"vagabond.dat_ban": mo("dat_ban", dem_cho_xac_nhan=dem0, QUYEN_DAT_BAN=("Sales User",)),
+		"vagabond.tru_kho_bu": mo("tru_kho_bu", dem_chua_tru_kho=lambda: {"so": 1}),
+		"vagabond.hang_tang": mo("hang_tang", dem_cho_duyet=lambda: {"cho": 0}),
+		"vagabond.hoan_tien": mo("hoan_tien", dem_cho_chi=lambda: {"cho_chi": 0}),
+		"vagabond.tuyen_dung": mo("tuyen_dung", dem_cho_goi=dem0, co_quyen=lambda: "Sales User" in frappe.get_roles()),
+	}
+	that = importlib.import_module
+	with um.patch.object(importlib, "import_module", lambda t, *a: mods[t] if t in mods else that(t, *a)), \
+			um.patch.object(G, "_co_hoi_mo", lambda: 4):
+		with um.patch.object(frappe, "get_roles", lambda *a: ["Giám đốc"]):
+			kq = G.so_lieu()
+		la("Giám đốc không có vai Sales: bỏ chat, đặt bàn, ứng viên", sorted(kq), sorted(["don_treo", "tru_kho", "hang_tang", "co_hoi", "hoan_tien"]))
+		la("không gọi hàm đếm khi thiếu quyền", goi, [])
+		with um.patch.object(frappe, "get_roles", lambda *a: ["Giám đốc", "Sales User"]):
+			kq = G.so_lieu()
+		la("có vai Sales: đủ dòng, 0 thật", (kq["chat"], kq["dat_ban"], kq["ung_vien"]), (0, 0, 0))
+		chat_bat["bat"] = 0
+		with um.patch.object(frappe, "get_roles", lambda *a: ["Giám đốc", "Sales User"]):
+			dung("Chat tư vấn chưa bật: bỏ dòng chat", "chat" not in G.so_lieu())
+	la("không để lại câu báo", frappe.local.message_log, [])
+	from vagabond import co_hoi
+	with um.patch.object(frappe, "get_roles", lambda *a: ["Accounts User"]), \
+			um.patch.object(frappe.db, "count", lambda *a, **k: 9, create=True):
+		nem("cơ hội: thiếu vai xem thì báo lỗi quyền (bị bỏ dòng)", G._co_hoi_mo)
+	with um.patch.object(frappe, "get_roles", lambda *a: ["Giám đốc"]), \
+			um.patch.object(frappe.db, "count", lambda *a, **k: 9, create=True):
+		la("cơ hội: Giám đốc đọc được", G._co_hoi_mo(), 9)
+	dung("co_hoi.XEM có Giám đốc", "Giám đốc" in co_hoi.XEM)
+
+
 @ca("v822 ghi dòng chi phí: việc nền, tiền theo bảng giá, giữ cờ hệ thống; doctype chỉ đọc cho người")
 def _ghi_dong():
 	ghi = {}
