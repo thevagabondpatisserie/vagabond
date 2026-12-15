@@ -16,7 +16,7 @@
 // v604: thêm Tin nhận; điều kiện nạp lại đổi sang hàm mới nhất (tinTheoBoPhan).
 // v648: ô tìm tin; hàm mới nhất là locTin.
 // v817: Tin nhận tích theo danh mục gom; hàm mới nhất là maGom.
-if (typeof VGB_CD === 'undefined' || !VGB_CD || !VGB_CD.maGom) {
+if (typeof VGB_CD === 'undefined' || !VGB_CD || !VGB_CD.tachTinNhan) {
 // v562 Codex #417, #423: Loại tin và Chủ đề chỉ chọn từ danh mục (hai ô này
 // read_only, không gõ tay được); máy chủ vẫn kiểm lại lúc lưu.
 var VGB_ZALO_DANH_MUC = {
@@ -278,6 +278,8 @@ var VGB_CD = (function () {
 	var ZALO_TIN_GOP = VGB_ZALO_TIN_GOP, ZALO_GOP = {};
 	Object.keys(ZALO_TIN_GOP).forEach(function (g) { ZALO_TIN_GOP[g][4].forEach(function (m) { ZALO_GOP[m] = g; }); });
 	// v817: mã gom của một mã nguồn (kenh_zalo.GOP); mã gom thì trả chính nó.
+	// Bản sao kenh_zalo.CHI_KHI_TICH (ca thu_gom_tin_zalo_817 chốt hai bên trùng).
+	var ZALO_CHI_KHI_TICH = { bgd_ung_vien_qua_han: 1 };
 	function maGom(ma) { return ZALO_TIN_GOP[ma] ? ma : (ZALO_GOP[ma] || null); }
 	function boDau(s) {
 		return String(s == null ? '' : s).toLowerCase()
@@ -446,6 +448,8 @@ var VGB_CD = (function () {
 			var tn = tach(r.tin_nhan);
 			// v817: nhóm tích mã gom thì nhận mọi mã nguồn gộp vào đó (cùng luật kenh_zalo.chon_nhom).
 			if (tn.length) return !!maTin && (tn.indexOf(maTin) >= 0 || (!!ZALO_GOP[maTin] && tn.indexOf(ZALO_GOP[maTin]) >= 0));
+			// Rà #779: tin chỉ tới nhóm đã tích rõ (kenh_zalo.CHI_KHI_TICH), nhóm để trống không nhận.
+			if (ZALO_CHI_KHI_TICH[maTin]) return false;
 			var lt = tach(r.loai_tin), cd = tach(r.chu_de);
 			return (!lt.length || lt.indexOf(loai) >= 0) && (!cd.length || !chuDe || cd.indexOf(chuDe) >= 0);
 		});
@@ -676,12 +680,41 @@ var VGB_CD = (function () {
 			}) };
 		}).filter(function (bp) { return bp.tin.length; });
 	}
-	// v817: danh sách mã đang tích -> mã gom theo thứ tự danh mục gom (mã nguồn cũ đổi
-	// sang mã gom của nó, mã lạ bỏ: máy chủ chặn mã lạ). Cùng luật tin_gop.doi_tin_nhan.
-	function chuanTinNhan(ds) {
-		var co = {};
-		(ds || []).forEach(function (m) { var g = maGom(m); if (g) co[g] = 1; });
-		return Object.keys(ZALO_TIN_GOP).filter(function (g) { return co[g]; });
+	// v817, rà #779: tách danh sách mã đang tích thành {dang: [mã gom đã tích đủ cả loại],
+	// motPhan: {mã gom: [mã nguồn đang nhận]}} cho loại chỉ nhận một phần. Cùng luật
+	// tin_gop.doi_tin_nhan: tích đủ mã nguồn của một loại mới coi là tích cả loại, KHÔNG
+	// tự mở rộng. Mã lạ bỏ (máy chủ chặn mã lạ).
+	function tachTinNhan(ds) {
+		var dang = {}, mp = {};
+		(ds || []).forEach(function (m) {
+			if (ZALO_TIN_GOP[m]) { dang[m] = 1; return; }
+			var g = ZALO_GOP[m];
+			if (g) { mp[g] = mp[g] || []; if (mp[g].indexOf(m) < 0) mp[g].push(m); }
+		});
+		var motPhan = {};
+		Object.keys(mp).forEach(function (g) {
+			if (dang[g]) return;
+			var du = ZALO_TIN_GOP[g][4].every(function (m) { return mp[g].indexOf(m) >= 0; });
+			if (du) dang[g] = 1; else motPhan[g] = ZALO_TIN_GOP[g][4].filter(function (m) { return mp[g].indexOf(m) >= 0; });
+		});
+		return { dang: Object.keys(ZALO_TIN_GOP).filter(function (g) { return dang[g]; }), motPhan: motPhan };
+	}
+	// Ghép lại để lưu: loại đã tích lưu mã gom; loại còn nhận một phần (chưa bấm) lưu đúng
+	// các mã nguồn cũ. Thứ tự theo danh mục gom.
+	function ghepTinNhan(dang, motPhan) {
+		motPhan = motPhan || {};
+		var ra = [];
+		Object.keys(ZALO_TIN_GOP).forEach(function (g) {
+			if ((dang || []).indexOf(g) >= 0) ra.push(g);
+			else if (motPhan[g]) ra = ra.concat(motPhan[g]);
+		});
+		return ra;
+	}
+	function chuanTinNhan(ds) { var t = tachTinNhan(ds); return ghepTinNhan(t.dang, t.motPhan); }
+	// Câu cho loại đang nhận một phần: tên các tin con đang nhận.
+	function chuMotPhan(g, ds) {
+		return 'Đang nhận một phần: ' + (ds || []).map(function (m) { return (ZALO_TIN[m] || [null, m])[1]; }).join('; ') +
+			'. Tích để nhận cả loại.';
 	}
 	// Tóm tắt Tin nhận cho thẻ nhóm: tối đa 3 tên rồi "và N tin nữa" (điều 17).
 	function tomTatTin(s) {
@@ -741,6 +774,7 @@ var VGB_CD = (function () {
 		ZALO_NHAN: ZALO_NHAN, ZALO_DANH_MUC: ZALO_DANH_MUC, theNhomZalo: theNhomZalo, tachMa: tachMa,
 		maNhomZalo: maNhomZalo, nhanNhomZalo: nhanNhomZalo,
 		ZALO_TIN_GOP: ZALO_TIN_GOP, maGom: maGom, chuanTinNhan: chuanTinNhan,
+		tachTinNhan: tachTinNhan, ghepTinNhan: ghepTinNhan, chuMotPhan: chuMotPhan, ZALO_CHI_KHI_TICH: ZALO_CHI_KHI_TICH,
 		ZALO_TIN: ZALO_TIN, ZALO_BO_PHAN: ZALO_BO_PHAN, coNhomZalo: coNhomZalo, tenTin: tenTin, tinTheoBoPhan: tinTheoBoPhan,
 		tomTatTin: tomTatTin, GHI_CHU_TIN: GHI_CHU_TIN, locTin: locTin, khopTim: khopTim, chuTimTin: chuTimTin };
 })();

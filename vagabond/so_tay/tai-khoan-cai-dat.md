@@ -417,11 +417,10 @@ Tin nội bộ chỉ đi nhóm Zalo: 34 loại, tách theo bộ phận, tích m�
 
 **Lưu ý**
 - Không tích tin nào thì nhóm nhận theo Loại tin và Chủ đề.
-- Tick cũ (trước v817) máy tự đổi.
+- Tick cũ giữ đúng tin đang nhận. Ô tô nửa: Đang nhận một phần, bấm để nhận cả loại.
 - Chip Đã tích chỉ hiện tin đang nhận. Tin ẩn khi tìm vẫn giữ tích.
-- Giờ im chỉ Cảnh báo được gửi, tin khác gộp gửi sau. Nhóm nhận Bản tin tối đừng im lúc 23:50.
-- Thẻ Thư cảnh báo vàng: nhóm nhận tin Email không gửi được mà Zalo Bot đang tắt.
-- Desk cũng có Chọn tin nhận.
+- Giờ im chỉ Cảnh báo được gửi, tin khác gửi sau. Nhóm nhận Bản tin tối đừng im lúc 23:50.
+- Thẻ Thư cảnh báo vàng: nhóm nhận tin Email lỗi mà Zalo Bot tắt.
 
 ## Thêm bot Zalo khi bot chính đầy nhóm
 Từ khoá: bot Zalo thứ hai, thêm bot, bot đầy nhóm, vượt quá số lượng nhóm, token bot, nối bot, đổi token, gửi bằng bot số, Zalo Bot Manager
@@ -565,7 +564,7 @@ Từ v817 tin nhỏ được giữ tới giờ gộp rồi gửi một tin, mỗ
 
 **Lưu ý**
 - Phiếu kho đã xong không còn báo từng phiếu. Đơn web vẫn báo từng đơn.
-- Bậc nhắc: tới hạn nhắc người làm, quá 1 ngày lên quản lý, quá 3 ngày lên giám đốc. Kiểm kê chờ duyệt lên giám đốc sau 72 giờ, ứng viên quá 3 ngày chưa ai gọi báo Ban giám đốc.
+- Bậc nhắc: tới hạn nhắc người làm, quá 1 ngày lên quản lý, quá 3 ngày lên giám đốc. Kiểm kê chờ duyệt lên giám đốc sau 72 giờ, ứng viên quá 3 ngày chỉ báo nhóm đã tích tin đó, không kèm tên, số điện thoại.
 - Giờ im trùng giờ gộp thì tin gửi khi hết giờ im.
 
 ## Cài đặt SePay nhận giao dịch ngân hàng

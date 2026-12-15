@@ -508,9 +508,13 @@ TIN_MOC = {
 	"bh_ban_da_chuyen_khoan": "bh_goi_mon_tai_ban",
 	# v678: nhóm đang nhận tin hộp thư đối soát lỗi nhận thêm tin tệp đối soát đọc lỗi.
 	"ht_ds_tep_loi": "ht_ds_hop_thu_loi",
-	# v817: nhóm giám đốc đang nhận bậc 2 kiểm kê nhận thêm bậc giám đốc của ứng viên.
-	"bgd_ung_vien_qua_han": "bgd_kiem_ke_qua_han",
 }
+
+# Rà trước phát hành #779 (15/12/2026): tin có thể mang thông tin người ngoài (hồ sơ ứng
+# viên) chỉ tới nhóm đã TÍCH RÕ mã nguồn hoặc mã gom của nó. Không tự tích theo mốc, nhóm
+# để trống Tin nhận (nhận theo Loại tin, Chủ đề) không nhận. Chưa nhóm nào chọn thì không
+# gửi Zalo, việc nằm lại trong app (màn Ứng viên).
+CHI_KHI_TICH = frozenset({"bgd_ung_vien_qua_han"})
 
 
 def tin_them_theo_moc(tin_nhan, moi, moc):
@@ -553,13 +557,12 @@ def tich_theo_moc(cac_ma):
 def doi_sang_tin_gop():
 	"""v817: đổi ô Tin nhận của mọi nhóm Zalo từ mã nguồn sang mã gom (TIN_GOP).
 
-	Nhóm đang nhận tin nào thì sau khi đổi vẫn nhận tin đó (mã gom của nó), cộng các
-	tin cùng loại gom của cùng bộ phận. Nhóm để trống giữ nguyên. Chạy lại không đổi.
+	Nhóm nhận ĐÚNG các tin như trước (tin_gop.doi_tin_nhan: tích đủ cả loại mới đổi sang
+	mã gom, tích một phần giữ mã nguồn), không nhận thêm tin nào. Nhóm để trống giữ
+	nguyên. Tin mới bgd_ung_vien_qua_han không tự tích (CHI_KHI_TICH). Chạy lại không đổi.
 	Không commit (bản vá chạy giữa lượt cập nhật site). Trả số nhóm đã đổi."""
 	if not frappe.db.has_column("Vagabond Kenh Zalo", "tin_nhan"):
 		return 0
-	# Tin mới của v817 tích theo mốc TRƯỚC khi đổi (mốc là mã cũ).
-	tich_theo_moc(["bgd_ung_vien_qua_han"])
 	rows = frappe.get_all("Vagabond Kenh Zalo", filters={"parenttype": "Vagabond Settings", "parentfield": "zalo_nhom"},
 		fields=["name", "tin_nhan"], order_by="idx asc", limit_page_length=0)
 	doi = 0
@@ -662,6 +665,8 @@ def chon_nhom(ds, loai, chu_de, ma_tin=None):
 			# (nhóm chưa qua bản vá đổi tick) vẫn nhận như cũ.
 			if ma_tin and (ma_tin in tn or GOP.get(ma_tin) in tn):
 				ra.append(r)
+			continue
+		if ma_tin in CHI_KHI_TICH:
 			continue
 		lt, cd = tach_ds(r.get("loai_tin")), tach_ds(r.get("chu_de"))
 		if lt and loai not in lt:

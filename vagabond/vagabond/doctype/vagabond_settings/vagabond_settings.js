@@ -14,13 +14,13 @@
 // v817: Tin nhận tích theo danh mục gom (maGom).
 var VGB_CD_KHOA_NAP = '__vgb_cd_nap_817';
 function vgb_nap_cd_chung() {
-	if (window.VGB_CD && window.VGB_CD.maGom) return Promise.resolve(window.VGB_CD);
+	if (window.VGB_CD && window.VGB_CD.tachTinNhan) return Promise.resolve(window.VGB_CD);
 	if (window[VGB_CD_KHOA_NAP]) return window[VGB_CD_KHOA_NAP];
 	window[VGB_CD_KHOA_NAP] = new Promise(function (ok, hong) {
 		var s = document.createElement('script');
 		s.src = '/assets/vagabond/js/cai_dat_loi_chung.js?t=' + Date.now();
 		s.onload = function () {
-			if (window.VGB_CD && window.VGB_CD.maGom) return ok(window.VGB_CD);
+			if (window.VGB_CD && window.VGB_CD.tachTinNhan) return ok(window.VGB_CD);
 			window[VGB_CD_KHOA_NAP] = null;
 			hong(new Error('Tệp cài đặt dùng chung còn bản cũ. Tải lại trang (Ctrl+Shift+R).'));
 		};
@@ -34,7 +34,8 @@ function vgb_nap_cd_chung() {
 // cả mục. Giá trị lưu là mã nối ", " như hai ô loại tin, chủ đề.
 // v648 (anh Việt 11/11/2026): ô tìm tin và ô "Chỉ hiện tin đã tích" ở đầu hộp,
 // cùng phép lọc VGB_CD.khopTim với app. Dòng ẩn vẫn giữ ô tích, Xong lưu đủ.
-function zalo_chon_tin_html(dang) {
+function zalo_chon_tin_html(dang, motPhan) {
+	motPhan = motPhan || {};
 	const e = frappe.utils.escape_html;
 	return '<div class="vgbz-goi">' + e(VGB_CD.GHI_CHU_TIN) + '</div>' +
 		'<div class="vgbz-tim"><input type="text" class="form-control vgbz-tim-o" placeholder="Tìm tin, ví dụ: đối soát, lệch tiền, bill, kho" autocomplete="off">' +
@@ -42,7 +43,11 @@ function zalo_chon_tin_html(dang) {
 		VGB_CD.tinTheoBoPhan().map((bp, i) => '<div class="vgbz-bp" data-vgbzbph="' + i + '"><b>' + e(bp.bo_phan) + '</b>' +
 			'<button type="button" class="btn btn-default btn-sm vgbz-ca" data-vgbzbp="' + i + '">Chọn cả mục</button></div>' +
 			bp.tin.map(t => '<label class="vgbz-dong" data-vgbzbpd="' + i + '" data-vgbztim="' + e(VGB_CD.chuTimTin(t, bp.bo_phan)) + '"><input type="checkbox" value="' + e(t.ma) + '"' +
-				(dang.includes(t.ma) ? ' checked' : '') + '><span><b>' + e(t.ten) + '</b><small>' + e(t.giai_thich) + '</small></span></label>').join('')
+				(dang.includes(t.ma) ? ' checked' : '') + '><span><b>' + e(t.ten) + '</b><small>' + e(t.giai_thich) + '</small></span></label>' +
+				// Rà #779: loại đang nhận một phần thì có ô "giữ phần đang nhận" (mặc định tích):
+				// bỏ tích ô này mà không tích cả loại là thôi nhận phần đó.
+				(motPhan[t.ma] ? '<label class="vgbz-dong vgbz-mp" data-vgbzbpd="' + i + '" data-vgbztim="' + e(VGB_CD.chuTimTin(t, bp.bo_phan)) + '"><input type="checkbox" value="mp:' + e(t.ma) + '" checked>' +
+					'<span><b>Giữ phần đang nhận</b><small>' + e(VGB_CD.chuMotPhan(t.ma, motPhan[t.ma])) + '</small></span></label>' : '')).join('')
 		).join('') + '<div class="vgbz-goi vgbz-trong" style="display:none">Không có tin nào khớp. Thử chữ khác, gõ không dấu cũng được.</div>';
 }
 // Lọc dòng theo ô tìm và ô Chỉ hiện tin đã tích; bộ phận không còn dòng nào thì ẩn cả
@@ -74,11 +79,13 @@ function zalo_chon_ca_muc(goc, i) {
 function zalo_chon(frm, cdt, cdn, truong) {
 	const row = locals[cdt][cdn];
 	let dang = (row[truong] || '').split(/[,;]/).map(s => s.trim()).filter(Boolean);
-	// v817: nhóm còn tích mã nguồn cũ thì hiện ngay ở mã gom tương ứng.
-	if (truong === 'tin_nhan') dang = VGB_CD.chuanTinNhan(dang);
+	// v817: nhóm còn tích mã nguồn cũ: đủ cả loại hiện ở mã gom, một phần (rà #779) có ô
+	// "Giữ phần đang nhận" riêng, không tự mở rộng.
+	let motPhan = {};
+	if (truong === 'tin_nhan') { const t = VGB_CD.tachTinNhan(dang); dang = t.dang; motPhan = t.motPhan; }
 	const nhan = VGB_CD.ZALO_NHAN[truong];
 	const e = frappe.utils.escape_html;
-	const html = (truong === 'tin_nhan' ? zalo_chon_tin_html(dang) : (
+	const html = (truong === 'tin_nhan' ? zalo_chon_tin_html(dang, motPhan) : (
 		(VGB_CD.tachMa(row.tin_nhan).length ? '<div class="vgbz-goi">Nhóm này đã chọn Tin nhận nên ô này đang không dùng.</div>' : '') +
 		'<div class="vgbz-goi">Không tích ô nào là nhóm nhận <b>tất cả</b> ' +
 		(truong === 'loai_tin' ? 'loại tin.' : 'chủ đề.') + '</div>' +
@@ -101,7 +108,11 @@ function zalo_chon(frm, cdt, cdn, truong) {
 		primary_action_label: 'Xong',
 		primary_action() {
 			let chon = d.$wrapper.find('.vgbz-dong input:checked').map((i, x) => x.value).get();
-			if (truong === 'tin_nhan') chon = VGB_CD.chuanTinNhan(chon);
+			if (truong === 'tin_nhan') {
+				const giu = {};
+				chon.filter(x => x.indexOf('mp:') === 0).forEach(x => { const g = x.slice(3); if (motPhan[g]) giu[g] = motPhan[g]; });
+				chon = VGB_CD.ghepTinNhan(chon.filter(x => x.indexOf('mp:') !== 0), giu);
+			}
 			frappe.model.set_value(cdt, cdn, truong, chon.join(', '));
 			d.hide();
 		},
@@ -592,7 +603,8 @@ frappe.ui.form.on('Vagabond Kenh Zalo', {
 	}
 	// v604: phần Tin nhận của hộp Thêm/Sửa nhóm. Mỗi bộ phận một mục có nút Chọn cả
 	// mục, mỗi tin một ô tích có tên và dòng giải thích hiện ra. hop() trả hộp sau khi dựng.
-	function oChonTin(dang, hop) {
+	function oChonTin(tach, hop) {
+		var dang = tach.dang, motPhan = tach.motPhan || {};
 		// v648: ô tìm tin và ô Chỉ hiện tin đã tích đứng đầu phần Tin nhận (ganTimTin nối sự kiện).
 		var ra = [{ fieldtype: 'Section Break', label: 'Nhóm này nhận những tin nào?', description: VGB_CD.GHI_CHU_TIN },
 			{ fieldname: 'tim_tin', fieldtype: 'Data', label: 'Tìm tin', placeholder: 'Ví dụ: đối soát, lệch tiền, bill, kho',
@@ -611,6 +623,9 @@ frappe.ui.form.on('Vagabond Kenh Zalo', {
 			} });
 			bp.tin.forEach(function (t) {
 				ra.push({ fieldname: 'tin_nhan__' + t.ma, fieldtype: 'Check', label: t.ten, description: t.giai_thich, default: dang.indexOf(t.ma) >= 0 ? 1 : 0 });
+				// Rà #779: loại đang nhận một phần có ô "Giữ phần đang nhận" (mặc định tích).
+				if (motPhan[t.ma]) ra.push({ fieldname: 'tin_mp__' + t.ma, fieldtype: 'Check', label: 'Giữ phần đang nhận',
+					description: VGB_CD.chuMotPhan(t.ma, motPhan[t.ma]), default: 1 });
 			});
 		});
 		return ra;
@@ -635,9 +650,12 @@ frappe.ui.form.on('Vagabond Kenh Zalo', {
 		d.fields_dict.tim_tin.$input.on('input', loc);
 		d.fields_dict.chi_tin_da_tich.$input.on('change', loc);
 	}
-	function tinDaChon(v) {
-		// v817: lưu mã gom theo thứ tự danh mục gom.
-		return Object.keys(VGB_CD.ZALO_TIN_GOP).filter(function (ma) { return v['tin_nhan__' + ma]; });
+	function tinDaChon(v, motPhan) {
+		// v817: lưu mã gom theo thứ tự danh mục gom; loại một phần còn tích "Giữ phần đang
+		// nhận" mà chưa tích cả loại thì lưu đúng mã nguồn cũ (rà #779).
+		var giu = {};
+		Object.keys(motPhan || {}).forEach(function (g) { if (v['tin_mp__' + g]) giu[g] = motPhan[g]; });
+		return VGB_CD.ghepTinNhan(Object.keys(VGB_CD.ZALO_TIN_GOP).filter(function (ma) { return v['tin_nhan__' + ma]; }), giu);
 	}
 
 	// i < 0 là thêm nhóm mới. Ghi vào bảng gốc theo đúng cách lưu cũ: mã nối bằng ", ".
@@ -648,6 +666,7 @@ frappe.ui.form.on('Vagabond Kenh Zalo', {
 		var dsChat = VGB_CD.docJson(frm.doc.zalo_chat_moi) || [];
 		var nhomBot = (Array.isArray(dsChat) ? dsChat : []).filter(function (x) { return String(x.loai || '').toUpperCase() === 'GROUP'; });
 		var nhan = VGB_CD.nhanNhomZalo;
+		var tachTin = VGB_CD.tachTinNhan(VGB_CD.tachMa(r && r.tin_nhan));
 		var dang = nhomBot.filter(function (x) { return x.chat_id === nhap.chat_id; })[0];
 		// Danh sách chat chỉ giữ 20 cuộc gần nhất; nhóm đã lưu từ trước mà không còn
 		// trong đó vẫn phải sửa được mà không bị bắt chọn lại.
@@ -660,7 +679,7 @@ frappe.ui.form.on('Vagabond Kenh Zalo', {
 						: 'Chưa có nhóm nào nhắn bot. Thêm bot vào nhóm Zalo, @nhắc bot một lần, rồi mở lại hộp này.' },
 				{ fieldname: 'ten_nhom', fieldtype: 'Data', label: 'Tên gọi trong ERP', reqd: 1, default: nhap.ten_nhom, description: 'Để bạn nhận ra nhóm, ví dụ Kế toán, Bếp.' },
 				{ fieldname: 'bat', fieldtype: 'Check', label: 'Nhóm đang nhận tin', default: nhap.bat ? 1 : 0 },
-			].concat(oChonTin(VGB_CD.chuanTinNhan(VGB_CD.tachMa(r && r.tin_nhan)), function () { return d; }), [
+			].concat(oChonTin(tachTin, function () { return d; }), [
 				{ fieldtype: 'Section Break', label: 'Nhóm nhận loại tin nào?', description: 'Không tích ô nào là nhóm nhận tất cả loại tin. Đã tích tin ở phần Tin nhận thì phần này không dùng.' },
 			], oChonMa('loai_tin', VGB_CD.tachMa(r && r.loai_tin)), [
 				{ fieldtype: 'Section Break', label: 'Nhóm nhận chủ đề nào?', description: 'Không tích ô nào là nhóm nhận tất cả chủ đề. Đã tích tin ở phần Tin nhận thì phần này không dùng.' },
@@ -678,7 +697,7 @@ frappe.ui.form.on('Vagabond Kenh Zalo', {
 				var row = r || frm.add_child('zalo_nhom');
 				var gt = { ten_nhom: String(v.ten_nhom || '').trim(), chat_id: chat, bat: v.bat ? 1 : 0,
 					loai_tin: maDaChon('loai_tin', v).join(', '), chu_de: maDaChon('chu_de', v).join(', '),
-					tin_nhan: tinDaChon(v).join(', '),
+					tin_nhan: tinDaChon(v, tachTin.motPhan).join(', '),
 					im_tu: String(v.im_tu || '').trim(), im_den: String(v.im_den || '').trim() };
 				Object.keys(gt).forEach(function (k) { frappe.model.set_value(row.doctype, row.name, k, gt[k]); });
 				d.hide();

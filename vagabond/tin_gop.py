@@ -176,22 +176,45 @@ def dung_danh_muc(tin, bo_phan):
 def doi_tin_nhan(tin_nhan, gop, tin_gop):
 	"""THUẦN: chuỗi Tin nhận mới khi đổi mã nguồn sang mã gom; None nếu không đổi.
 
-	Nhóm để trống (nhận theo Loại tin, Chủ đề) giữ nguyên. Mã đã là mã gom giữ nguyên.
-	Mã nguồn đổi sang mã gom của nó (gộp trùng). Mã lạ không có trong cả hai danh mục
-	giữ nguyên để kiem_bo_loc báo ra, không âm thầm xoá. Thứ tự theo TIN_GOP."""
+	Rà độc lập #779 (15/12/2026): bản vá KHÔNG được mở rộng phạm vi nhận tin của nhóm.
+	Nhóm đã tích ĐỦ mọi mã nguồn của một mã gom thì đổi sang mã gom (nhận đúng như cũ).
+	Nhóm chỉ tích một phần thì GIỮ nguyên các mã nguồn đó (chon_nhom vẫn nhận mã nguồn);
+	muốn nhận cả loại thì người quản trị tự tích trong hộp Chọn tin nhận. Nhóm để trống
+	giữ nguyên. Mã đã là mã gom giữ nguyên. Mã lạ giữ nguyên để kiem_bo_loc báo ra.
+	Thứ tự theo TIN_GOP, mã nguồn giữ lại đứng ở chỗ mã gom của nó."""
 	cu = [m.strip() for m in str(tin_nhan or "").replace(";", ",").split(",") if m.strip()]
 	if not cu:
 		return None
-	co, la = set(), []
+	co, nguon, la = set(), {}, []
 	for m in cu:
 		if m in tin_gop:
 			co.add(m)
 		elif m in gop:
-			co.add(gop[m])
+			nguon.setdefault(gop[m], [])
+			if m not in nguon[gop[m]]:
+				nguon[gop[m]].append(m)
 		elif m not in la:
 			la.append(m)
-	moi = ", ".join([g for g in tin_gop if g in co] + la)
+	ra = []
+	for g in tin_gop:
+		if g in co or (g in nguon and set(nguon[g]) == set(tin_gop[g][4])):
+			ra.append(g)
+		elif g in nguon:
+			ra += [m for m in tin_gop[g][4] if m in nguon[g]]
+	moi = ", ".join(ra + la)
 	return None if moi == ", ".join(cu) else moi
+
+
+def them_khi_tich_ca_loai(tin_nhan, gop, tin_gop):
+	"""THUẦN: {mã gom: [mã nguồn sẽ nhận thêm]} nếu nhóm tích cả loại cho các loại đang
+	nhận một phần. Dùng để xem trước, không đổi gì."""
+	cu = {m.strip() for m in str(tin_nhan or "").replace(";", ",").split(",") if m.strip()}
+	ra = {}
+	for g, v in tin_gop.items():
+		co = [m for m in v[4] if m in cu]
+		if co and g not in cu and len(co) < len(v[4]):
+			ra[g] = [m for m in v[4] if m not in cu]
+	return ra
 
 
 # Luật gom 3 "cùng giờ, cùng người thì một tin" và luật 4 "chỉ để biết thì vào bản tin"

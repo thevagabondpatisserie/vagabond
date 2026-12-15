@@ -93,35 +93,60 @@ def _js_trung():
 	la("hộp chọn đúng các mã gom", [m for b in j["hop"] for m in b], list(kz.TIN_GOP))
 
 
+V1_DU = "kt_de_nghi_chi, kt_app_da_duyet, kt_app_tra_lai, kt_app_da_chi, kt_de_nghi_chi_da_chi"
 CA_DOI = [
 	("trống giữ nguyên", "", None),
-	("mã cũ sang mã gom, gộp trùng", "kt_app_da_duyet, kt_app_tra_lai", "v1_kt"),
-	("nhiều loại, xếp theo danh mục gom", "hd_trung, kt_ds_bill_lech, kt_app_da_duyet", "v1_kt, v15_kt, c1_kt"),
+	("tích một phần loại thì giữ đúng mã nguồn, không mở rộng", "kt_app_da_duyet, kt_app_tra_lai", None),
+	("tích đủ mọi mã nguồn của loại thì sang mã gom", V1_DU, "v1_kt"),
+	("đủ một loại, một phần loại khác: chỉ loại đủ sang mã gom", "hd_trung, " + V1_DU, "v1_kt, hd_trung"),
+	("nhiều loại một phần, xếp theo danh mục gom, không thêm mã", "hd_trung, kt_ds_bill_lech, kt_app_da_duyet",
+		"kt_app_da_duyet, kt_ds_bill_lech, hd_trung"),
 	("đã là mã gom, đúng thứ tự thì không đổi", "v1_kt, c1_kt", None),
 	("đã là mã gom, sai thứ tự thì xếp lại", "c1_kt, v1_kt", "v1_kt, c1_kt"),
-	("mã lạ giữ lại cuối để kiem_bo_loc báo", "hd_trung, tin_la", "c1_kt, tin_la"),
-	("dấu chấm phẩy và khoảng trắng", " kho_da_nhap ; kho_da_huy ", "b2_kho"),
+	("mã gom kèm mã nguồn của chính nó thì chỉ giữ mã gom", "v1_kt, kt_app_da_duyet", "v1_kt"),
+	("mã lạ giữ lại cuối để kiem_bo_loc báo", "tin_la, hd_trung", "hd_trung, tin_la"),
+	("đối chứng: nhóm chỉ nhận đăng ký sỉ giữ đúng một mã", "bh_si_dang_ky", None),
+	("dấu chấm phẩy và khoảng trắng, một phần nhật ký kho giữ mã nguồn", " kho_da_nhap ; kho_da_huy ", None),
 ]
 
 
-@ca("v817 doi_tin_nhan: nhóm đang nhận tin nào vẫn nhận tin đó dưới mã gom, chạy lại không đổi")
+@ca("v817 doi_tin_nhan: bản vá KHÔNG mở rộng tin nhóm đang nhận; chỉ loại tích đủ mới sang mã gom; chạy lại không đổi")
 def _doi():
 	for ten, cu, mong in CA_DOI:
 		moi = tin_gop.doi_tin_nhan(cu, kz.GOP, kz.TIN_GOP)
 		la(ten, moi, mong)
 		sau = moi if moi is not None else cu
 		la(ten + ", chạy lại", tin_gop.doi_tin_nhan(sau, kz.GOP, kz.TIN_GOP), None)
-		for m in kz.tach_ds(cu):
-			if m in kz.TIN:
-				dung(ten + ": vẫn nhận " + m, bool(kz.chon_nhom([_nhom(tin_nhan=sau)], "viec", "kho", m)))
+		truoc = {m for m in kz.TIN if kz.chon_nhom([_nhom(tin_nhan=cu)], "viec", "kho", m)} if cu.strip() else set()
+		sau_ds = {m for m in kz.TIN if kz.chon_nhom([_nhom(tin_nhan=sau)], "viec", "kho", m)} if cu.strip() else set()
+		la(ten + ": đúng tập tin nhận như trước bản vá", sorted(sau_ds), sorted(truoc))
 	# JS dùng cùng phép khi lưu từ hộp chọn (mã lạ bỏ, máy chủ chặn mã lạ).
 	js = _node("var ds=JSON.parse(process.argv[2]);process.stdout.write(JSON.stringify(ds.map(function(s){"
 		"return V.chuanTinNhan(V.tachMa(s)).join(', ');})))", json.dumps([c for _, c, _ in CA_DOI]))
 	mong = []
 	for _, c, _ in CA_DOI:
 		sau = tin_gop.doi_tin_nhan(c, kz.GOP, kz.TIN_GOP) or c
-		mong.append(", ".join(x.strip() for x in sau.split(",") if x.strip() in kz.TIN_GOP))
+		mong.append(", ".join(x.strip() for x in sau.replace(";", ",").split(",")
+			if x.strip() in kz.TIN_GOP or x.strip() in kz.GOP))
 	la("chuanTinNhan (JS) cùng kết quả", js, mong)
+
+
+@ca("v817 đối chứng nhóm chỉ nhận đăng ký sỉ: không nhận đơn sỉ mới, đã thanh toán; xem trước liệt kê đúng tin thêm khi tích cả loại")
+def _doi_chung_si():
+	nhom = [_nhom(tin_nhan="bh_si_dang_ky")]
+	dung("nhận đăng ký sỉ", bool(kz.chon_nhom(nhom, "viec", "kho", "bh_si_dang_ky")))
+	for m in ("bh_si_don_moi", "bh_si_da_tt", "bep_si_don"):
+		dung("không nhận " + m, not kz.chon_nhom(nhom, "viec", "kho", m))
+	la("xem trước tin thêm", tin_gop.them_khi_tich_ca_loai("bh_si_dang_ky", kz.GOP, kz.TIN_GOP),
+		{"v5_bh": ["bh_si_don_moi", "bh_si_da_tt"]})
+	la("đã tích cả loại thì không còn gì thêm", tin_gop.them_khi_tich_ca_loai("v5_bh", kz.GOP, kz.TIN_GOP), {})
+	la("tích đủ nguồn thì không còn gì thêm", tin_gop.them_khi_tich_ca_loai(V1_DU, kz.GOP, kz.TIN_GOP), {})
+	js = _node("var t=V.tachTinNhan(['bh_si_dang_ky']);process.stdout.write(JSON.stringify([t,"
+		"V.coNhomZalo({zalo_nhom:[{bat:1,chat_id:'c1',tin_nhan:'bh_si_dang_ky'}]},'viec','kho','bh_si_don_moi'),"
+		"V.chuMotPhan('v5_bh',t.motPhan.v5_bh)]))")
+	la("JS: loại sỉ ở trạng thái một phần, chưa tích", js[0], {"dang": [], "motPhan": {"v5_bh": ["bh_si_dang_ky"]}})
+	la("JS: không nhận đơn sỉ mới", js[1], False)
+	dung("JS: dòng giải thích nói đang nhận một phần", js[2].startswith("Đang nhận một phần: ") and "Tích để nhận cả loại" in js[2])
 
 
 @ca("v817 kiem_bo_loc nhận mã gom và mã nguồn cũ, vẫn chặn mã lạ")
@@ -284,7 +309,7 @@ def _dong_gom_giu_chi_tiet():
 @ca("v817 Codex #779 P1: bản vá đổi Tin nhận sang mã gom rồi bước dọn sau migrate (don_tin_da_bo) vẫn giữ nguyên, chạy lại cũng giữ")
 def _ban_va_roi_don_sau_migrate():
 	f = kz.frappe
-	dong = [{"name": "Z1", "ten_nhom": "Kế toán", "tin_nhan": "kt_app_da_duyet, hd_trung"},
+	dong = [{"name": "Z1", "ten_nhom": "Kế toán", "tin_nhan": "hd_trung, " + V1_DU},
 		{"name": "Z2", "ten_nhom": "Kho", "tin_nhan": "kho_da_nhap, kho_ton_am, ma_go_sai"},
 		{"name": "Z3", "ten_nhom": "Trống", "tin_nhan": ""}]
 
@@ -305,10 +330,11 @@ def _ban_va_roi_don_sau_migrate():
 			patch.object(kz, "tich_theo_moc", lambda ma: 0):
 		la("bản vá đổi hai nhóm", kz.doi_sang_tin_gop(), 2)
 		sau_va = [d["tin_nhan"] for d in dong]
-		la("mã gom", sau_va[:2], ["v1_kt, c1_kt", "v11_kho, b2_kho, ma_go_sai"])
+		la("loại tích đủ sang mã gom, loại một phần giữ mã nguồn", sau_va[:2],
+			["v1_kt, hd_trung", "kho_ton_am, kho_da_nhap, ma_go_sai"])
 		bo = kz.don_tin_da_bo()
-		la("bước dọn chỉ gỡ mã gõ sai, không gỡ mã gom", [x["bo"] for x in bo], [["ma_go_sai"]])
-		la("Tin nhận giữ mã gom", [d["tin_nhan"] for d in dong], ["v1_kt, c1_kt", "v11_kho, b2_kho", ""])
+		la("bước dọn chỉ gỡ mã gõ sai, không gỡ mã gom hay mã nguồn", [x["bo"] for x in bo], [["ma_go_sai"]])
+		la("Tin nhận giữ mã gom và mã nguồn", [d["tin_nhan"] for d in dong], ["v1_kt, hd_trung", "kho_ton_am, kho_da_nhap", ""])
 		la("migrate lần sau không gỡ gì", kz.don_tin_da_bo(), [])
 	la("mọi mã gom là mã hợp lệ của bước dọn", kz.go_ma_da_bo(", ".join(kz.TIN_GOP))[1], [])
 
@@ -363,23 +389,33 @@ def _bien_khac():
 
 # ------------------------------------------------------------ BẬC NHẮC (đợt 2)
 
-@ca("v817 bậc nhắc ứng viên: quá 24 giờ nhắc Nhân sự; quá 3 ngày báo thêm Ban giám đốc, khoá riêng một lần, cùng điều kiện hỏi lại")
-def _bac_ung_vien():
+def _chay_ung_vien(uv, bay_gio):
+	"""Chạy tuyen_dung.nhac_qua_han trên site giả (dữ liệu giả), trả các lần gọi kenh_zalo.bao."""
 	import unittest.mock as um
 	from vagabond import tuyen_dung as td
 	from vagabond.khung.kiem_thu import thu_tuyen_dung_622 as t622
 
 	goi = []
-	zalo = types.SimpleNamespace(bao=lambda loai, chu_de, tieu_de, dong=None, **kw: goi.append(dict(kw, tieu_de=tieu_de, dong=dong)))
+	zalo = types.SimpleNamespace(bao=lambda loai, chu_de, tieu_de, dong=None, **kw: goi.append(
+		dict(kw, loai=loai, chu_de=chu_de, tieu_de=tieu_de, dong=dong)))
+	site = t622._Site(uv=uv)
+	with um.patch.dict(sys.modules, {"vagabond.kenh_zalo": zalo}), um.patch.object(td.frappe.utils, "now_datetime", lambda: bay_gio):
+		import vagabond
+		with um.patch.object(vagabond, "kenh_zalo", zalo, create=True):
+			t622._chay(site, td.nhac_qua_han)
+	return goi
+
+
+@ca("v817 bậc nhắc ứng viên: quá 24 giờ nhắc Nhân sự; quá 3 ngày báo thêm Ban giám đốc, khoá riêng một lần, cùng điều kiện hỏi lại")
+def _bac_ung_vien():
+	from vagabond import tuyen_dung as td
+	from vagabond.khung.kiem_thu import thu_tuyen_dung_622 as t622
+
 	mot_ngay = dict(t622._hs(), name="UV-1", sdt="0909000001", ten_vi_tri="Thu ngân", trang_thai=td.MOI, da_an_danh=0,
 		creation=t622.BAY_GIO - _dt.timedelta(hours=30))
 	ba_ngay = dict(mot_ngay, name="UV-2", creation=t622.BAY_GIO - _dt.timedelta(hours=73))
 	da_goi = dict(ba_ngay, name="UV-3", lien_he_luc=t622.BAY_GIO - _dt.timedelta(hours=1))
-	site = t622._Site(uv=[mot_ngay, ba_ngay, da_goi])
-	with um.patch.dict(sys.modules, {"vagabond.kenh_zalo": zalo}), um.patch.object(td.frappe.utils, "now_datetime", lambda: t622.BAY_GIO):
-		import vagabond
-		with um.patch.object(vagabond, "kenh_zalo", zalo, create=True):
-			t622._chay(site, td.nhac_qua_han)
+	goi = _chay_ung_vien([mot_ngay, ba_ngay, da_goi], t622.BAY_GIO)
 	la("UV-1 chỉ bậc Nhân sự; UV-2 hai bậc; đã gọi thì không", sorted((g["nguon"], g["ma_tin"]) for g in goi),
 		[("UV-1", "ns_ung_vien_qua_han"), ("UV-2", "bgd_ung_vien_qua_han"), ("UV-2", "ns_ung_vien_qua_han")])
 	g = next(x for x in goi if x["ma_tin"] == "bgd_ung_vien_qua_han")
@@ -387,6 +423,62 @@ def _bac_ung_vien():
 	dung("tiêu đề nói 3 ngày", g["tieu_de"] == "Hồ sơ quá 3 ngày chưa ai gọi")
 	la("bậc giám đốc vào dòng gom ứng viên của Ban giám đốc", kz.GOP["bgd_ung_vien_qua_han"], "v18_bgd")
 	dung("tin bậc giám đốc nằm trong danh sách xoá bản chép khi hết hạn lưu", "bgd_ung_vien_qua_han" in td.MA_TIN_TUYEN_DUNG)
+
+
+@ca("v817 rà #779 nghiệm thu tin ứng viên 3 ngày: chỉ nhóm đã chọn rõ nhận; nhóm kho, nhóm để trống, không có đích thì không ghi tin nào")
+def _ung_vien_chi_nhom_chon():
+	from vagabond import tuyen_dung as td
+	from vagabond.khung.kiem_thu import thu_tuyen_dung_622 as t622
+
+	# Hồ sơ giả: còn Mới nhận 71 giờ (chưa tới bậc giám đốc), 73 giờ (tới), 73 giờ đã gọi (không nhắc).
+	gio = t622.BAY_GIO
+	hs = dict(t622._hs(), ho_ten="Ứng Viên Giả", sdt="0900000073", email="gia@vagabond.test", ten_vi_tri="Thu ngân",
+		trang_thai=td.MOI, da_an_danh=0)
+	chua_toi = dict(hs, name="UV-71", creation=gio - _dt.timedelta(hours=71))
+	toi = dict(hs, name="UV-73", creation=gio - _dt.timedelta(hours=73))
+	da_xu_ly = dict(hs, name="UV-73-goi", creation=gio - _dt.timedelta(hours=73), lien_he_luc=gio - _dt.timedelta(hours=2))
+	goi = _chay_ung_vien([chua_toi, toi, da_xu_ly], gio)
+	gd = [x for x in goi if x["ma_tin"] == "bgd_ung_vien_qua_han"]
+	la("tới 72 giờ mới lên giám đốc, đã xử lý thì không", [x["nguon"] for x in gd], ["UV-73"])
+	g = gd[0]
+	chu = " ".join([g["tieu_de"]] + list(g["dong"] or []))
+	for ten, gia in (("họ tên", "Ứng Viên Giả"), ("số điện thoại", "0900000073"), ("email", "gia@vagabond.test")):
+		dung("tin không mang " + ten, gia not in chu)
+	dung("tin có vị trí và thời gian chờ", "Vị trí: Thu ngân" in chu and "đã chờ 73 giờ" in chu)
+	dung("tin có đường mở hồ sơ", bool(g.get("link")))
+	# Lượt sau cùng hồ sơ: cùng khoá, sổ tin chống trùng nên chỉ gửi một lần.
+	goi2 = _chay_ung_vien([toi], gio + _dt.timedelta(hours=5))
+	la("lượt sau cùng khoá (một lần)", [x["khoa"] for x in goi2 if x["ma_tin"] == "bgd_ung_vien_qua_han"], [g["khoa"]])
+
+	tin = {"loai": g["loai"], "chu_de": g["chu_de"], "tieu_de": g["tieu_de"], "dong": g["dong"], "link": g["link"],
+		"khoa": g["khoa"], "kiem": g["kiem"], "nguon": g["nguon"], "ma_tin": g["ma_tin"]}
+	n = t562.nhom
+	ma_tran = [
+		("nhóm kho (chỉ tích việc kho)", [n(ten_nhom="Kho", tin_nhan="v11_kho")], []),
+		("nhóm kiểm kê cũ của giám đốc (chỉ tích bậc hai kiểm kê)", [n(ten_nhom="GĐ", tin_nhan="bgd_kiem_ke_qua_han")], []),
+		("nhóm để trống Tin nhận, bộ lọc trống", [n(ten_nhom="Cũ")], []),
+		("nhóm để trống Tin nhận, lọc đúng loại việc và chủ đề tuyển dụng", [n(ten_nhom="Cũ", loai_tin="viec", chu_de="tuyen_dung")], []),
+		("không có nhóm nào", [], []),
+		("nhóm tuyển dụng đã tích rõ dòng gom", [n(ten_nhom="TD", chat_id="c9", tin_nhan="v18_bgd")], ["c9"]),
+		("nhóm đã tích rõ mã tin", [n(ten_nhom="TD", chat_id="c9", tin_nhan="bgd_ung_vien_qua_han")], ["c9"]),
+		("đủ loại nhóm, chỉ nhóm chọn rõ nhận", [n(ten_nhom="Kho", tin_nhan="v11_kho"), n(ten_nhom="Cũ"),
+			n(ten_nhom="TD", chat_id="c9", tin_nhan="v18_bgd")], ["c9"]),
+	]
+	for ten, ds, mong in ma_tran:
+		goi_z, chen, _ = t562._chay(ds, tin)
+		la(ten + ": nhóm nhận", [c for c, _ in goi_z], mong)
+		la(ten + ": số dòng ghi sổ", len(chen), len(mong))
+		dung(ten + ": cùng luật kenh_zalo.co_nhom_nhan", bool(kz.chon_nhom(ds, tin["loai"], tin["chu_de"], tin["ma_tin"])) == bool(mong))
+	# Cùng luật bên JS (thẻ nhóm, ô chọn) và cùng danh sách tin chỉ khi tích.
+	js = _node("var m=JSON.parse(process.argv[2]);process.stdout.write(JSON.stringify([m.map(function(c){"
+		"return V.coNhomZalo({zalo_nhom:c[1]},'viec','tuyen_dung','bgd_ung_vien_qua_han');}),Object.keys(V.ZALO_CHI_KHI_TICH)]))",
+		json.dumps([[t, d] for t, d, _ in ma_tran]))
+	la("coNhomZalo (JS) cùng kết quả", js[0], [bool(m) for _, _, m in ma_tran])
+	la("ZALO_CHI_KHI_TICH (JS) trùng CHI_KHI_TICH", sorted(js[1]), sorted(kz.CHI_KHI_TICH))
+	la("bản vá không còn tự tích tin này theo mốc", "bgd_ung_vien_qua_han" in kz.TIN_MOC, False)
+	# Tin Nhân sự 24 giờ giữ luật cũ (nhóm để trống bộ lọc vẫn nhận).
+	ns = next(x for x in goi if x["ma_tin"] == "ns_ung_vien_qua_han" and x["nguon"] == "UV-73")
+	dung("tin Nhân sự 24 giờ giữ luật cũ", bool(kz.chon_nhom([n(ten_nhom="Cũ")], ns["loai"], ns["chu_de"], ns["ma_tin"])))
 
 
 @ca("v817 bậc nhắc kiểm kê: bậc hai mặc định 72 giờ (3 ngày); dòng còn 48 cũ nâng lên 72, dòng người dùng đặt khác giữ nguyên")

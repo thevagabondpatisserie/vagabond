@@ -626,6 +626,22 @@ def soan_tin_qua_han(r, bay_gio):
 	]
 
 
+def soan_tin_len_giam_doc(r, bay_gio):
+	"""THUẦN (rà #779): (tiêu đề, dòng) tin bậc giám đốc khi hồ sơ quá 72 giờ chưa ai gọi.
+
+	Chỉ việc, vị trí, thời gian chờ. KHÔNG họ tên, số điện thoại hay thông tin liên hệ:
+	tin đã nằm trong Zalo thì quyền mở app không bảo vệ được nữa. Ai cần gọi thì mở
+	link hồ sơ (có kiểm quyền)."""
+	luc = r.get("creation")
+	if isinstance(luc, str):
+		luc = datetime.strptime(luc[:19], "%Y-%m-%d %H:%M:%S")
+	gio = int((bay_gio - luc).total_seconds() // 3600) if luc else GIO_LEN_GIAM_DOC
+	return "Hồ sơ quá %d ngày chưa ai gọi" % (GIO_LEN_GIAM_DOC // 24), [
+		"Vị trí: %s · đã chờ %d giờ" % (r.get("ten_vi_tri") or r.get("vi_tri") or "chưa ghi", gio),
+		"Bộ phận tuyển dụng chưa liên hệ. Nhắc người phụ trách gọi ngay, hoặc chuyển hồ sơ sang Dừng nếu không cần.",
+	]
+
+
 # ------------------------------------------------------------------ chạm Frappe
 
 import frappe  # noqa: E402
@@ -921,9 +937,11 @@ def nhac_qua_han():
 				ma_tin="ns_ung_vien_qua_han")
 			# v817 bậc nhắc (anh Việt chốt 14/12/2026): 3 ngày chưa ai gọi thì lên giám đốc,
 			# cùng việc, khoá riêng một lần, kiểm lại hồ sơ còn Mới nhận trước khi gửi.
+			# Rà #779: chỉ tới nhóm đã tích rõ tin này (kenh_zalo.CHI_KHI_TICH), không mang
+			# thông tin liên hệ; chưa nhóm nào chọn thì không gửi, hồ sơ vẫn ở màn Ứng viên.
 			if qua_han_goi(r, bay_gio, GIO_LEN_GIAM_DOC):
-				kenh_zalo.bao("viec", "tuyen_dung", "Hồ sơ quá %d ngày chưa ai gọi" % (GIO_LEN_GIAM_DOC // 24), dong[:2] + [
-					"Bộ phận tuyển dụng chưa liên hệ. Nhắc người phụ trách gọi ngay, hoặc chuyển hồ sơ sang Dừng nếu không cần."],
+				td_gd, dong_gd = soan_tin_len_giam_doc(r, bay_gio)
+				kenh_zalo.bao("viec", "tuyen_dung", td_gd, dong_gd,
 					link=frappe.utils.get_url(link_ho_so(r["name"])), khoa="ung-vien-qua-han-gd:%s" % r["name"],
 					kiem="ung_vien_moi", nguon=r["name"], ma_tin="bgd_ung_vien_qua_han")
 	except Exception:

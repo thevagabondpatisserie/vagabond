@@ -1051,7 +1051,8 @@ ca('Codex 3d0b446: Desk đang giữ bản chung CŨ (thiếu tongHop) thì vgb_n
   // v604: bản cũ còn trong bộ nhớ là bản v596 (có tongHop) nhưng thiếu Tin nhận (tinTheoBoPhan).
   // v648: bản v604 (có tinTheoBoPhan) cũng là bản cũ vì thiếu ô tìm tin (locTin).
   // v817: bản v648 (có locTin) cũng là bản cũ vì thiếu danh mục gom (maGom).
-  var cu = { tinhTrang: function () { return []; }, tongHop: function () { return {}; }, tinTheoBoPhan: function () { return []; }, locTin: function () { return []; } };
+  // Rà #779: bản có maGom mà thiếu tachTinNhan (giữ loại nhận một phần) cũng là bản cũ.
+  var cu = { tinhTrang: function () { return []; }, tongHop: function () { return {}; }, tinTheoBoPhan: function () { return []; }, locTin: function () { return []; }, maGom: function () { return null; } };
   var gan = [];
   var g = {
     frappe: { ui: { form: { on: function () {} } } },
@@ -1072,7 +1073,7 @@ ca('Codex 3d0b446: Desk đang giữ bản chung CŨ (thiếu tongHop) thì vgb_n
   la('đang nạp dở thì gọi lần hai không gắn thêm thẻ script', gan.length, 1);
   dung('gọi lần hai nhận cùng lời hứa', hua2 === hua);
   // Tệp mới nạp xong (có tongHop): gọi tiếp trả ngay bản mới, không gắn thêm script.
-  g.VGB_CD = { tinhTrang: function () { return []; }, tongHop: function () { return {}; }, tinTheoBoPhan: function () { return []; }, locTin: function () { return []; }, maGom: function () { return null; } };
+  g.VGB_CD = { tinhTrang: function () { return []; }, tongHop: function () { return {}; }, tinTheoBoPhan: function () { return []; }, locTin: function () { return []; }, maGom: function () { return null; }, tachTinNhan: function () { return { dang: [], motPhan: {} }; } };
   gan[0].onload();
   g.vgb_nap_cd_chung();
   la('đã có bản mới thì không nạp nữa', gan.length, 1);

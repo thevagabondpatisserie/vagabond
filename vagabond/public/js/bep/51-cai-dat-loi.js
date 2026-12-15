@@ -46,7 +46,7 @@ var CDL_MAN = {
 function cdlNapChung() {
   /* v648: bản chung có ô tìm tin (locTin); v817: Tin nhận theo danh mục gom (maGom).
      Bản cũ trong bộ nhớ thì nạp lại. */
-  if (typeof VGB_CD !== 'undefined' && VGB_CD && VGB_CD.maGom) return Promise.resolve();
+  if (typeof VGB_CD !== 'undefined' && VGB_CD && VGB_CD.tachTinNhan) return Promise.resolve();
   return inNapJs('/assets/vagabond/js/cai_dat_loi_chung.js?v=' + APPVER);
 }
 
@@ -970,8 +970,12 @@ function cdlChonZalo(cot, nhap, xong) {
 function cdlChonTinZalo(nhap, xong) {
   var BP = VGB_CD['tinTheoBoPhan']();
   var TONG = BP.reduce(function (n, bp) { return n + bp.tin.length; }, 0);
-  /* v817: nhóm còn tích mã nguồn cũ thì hiện ngay ở mã gom tương ứng. */
-  var dang = VGB_CD.chuanTinNhan(VGB_CD.tachMa(nhap.tin_nhan));
+  /* v817: nhóm còn tích mã nguồn cũ: tích đủ cả loại thì hiện ở mã gom; tích một phần
+     (rà #779) thì hiện ô tô nửa (màu nâu) kèm tên tin đang nhận, lưu lại đúng mã cũ cho tới khi
+     người quản trị tự bấm nhận cả loại hoặc bỏ. */
+  var tach0 = VGB_CD.tachTinNhan(VGB_CD.tachMa(nhap.tin_nhan));
+  var dang = tach0.dang, motPhan = tach0.motPhan;
+  function daTich() { return dang.concat(Object.keys(motPhan)); }
   /* v648 (anh Việt 11/11/2026: "ma trận tin báo làm anh nhức đầu mỗi lần tìm rồi
      cài"): ô tìm và chip Đã tích ở đầu hộp. Phần đầu dựng MỘT lần để ô tìm giữ
      chữ và con trỏ khi gõ; mỗi lần gõ, tích, bỏ tích chỉ vẽ lại danh sách. */
@@ -984,7 +988,7 @@ function cdlChonTinZalo(nhap, xong) {
     '<div data-cdltloc="1" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:0 14px 6px"></div>' +
     '<div class="shl" data-cdltds="1"></div>' +
     '<div style="padding:10px 14px"><button class="btn" data-cdltxong="1" style="width:100%;margin:0">Xong</button></div>';
-  function hien() { return VGB_CD.locTin(BP, tu, chiDaTich, dang); }
+  function hien() { return VGB_CD.locTin(BP, tu, chiDaTich, daTich()); }
   function ve() {
     /* Anh Việt 02/11/2026: tích một tin là cả bảng cuộn về đầu, khó thao tác.
        Chỉ vẽ lại danh sách nên giữ được vị trí cuộn cũ. */
@@ -993,15 +997,17 @@ function cdlChonTinZalo(nhap, xong) {
     var soHien = cac.reduce(function (n, bp) { return n + bp.tin.length; }, 0);
     box.querySelector('[data-cdltloc]').innerHTML =
       '<button class="chip' + (chiDaTich ? '' : ' on') + '" data-cdltchi="0">Tất cả (' + TONG + ')</button>' +
-      '<button class="chip' + (chiDaTich ? ' on' : '') + '" data-cdltchi="1">Đã tích (' + dang.length + ')</button>' +
+      '<button class="chip' + (chiDaTich ? ' on' : '') + '" data-cdltchi="1">Đã tích (' + daTich().length + ')</button>' +
       '<span class="cdl-mo" style="margin:0">' + ((tu || chiDaTich) ? 'Đang hiện ' + soHien + ' trên ' + TONG + ' tin' : '') + '</span>';
     ds.innerHTML = cac.length ? cac.map(function (bp) {
       var k = BP.map(function (x) { return x.bo_phan; }).indexOf(bp.bo_phan);
       return '<div' + (typeof uiB === 'function' && uiB() ? ' class="ui-dong-chon"' : '') + ' style="display:flex;align-items:center;gap:8px;padding:10px 14px 2px;font-size:14px"><b style="flex:1">' + h(bp.bo_phan) + '</b>' +
         '<button class="cdl-lnk" data-cdltca="' + k + '">' + ((tu || chiDaTich) ? 'Chọn cả ' + bp.tin.length + ' tin đang hiện' : 'Chọn cả mục') + '</button></div>' +
         bp.tin.map(function (t) {
-          return '<div class="shi" data-cdlt="' + h(t.ma) + '" role="checkbox" tabindex="0" data-phim="1" aria-checked="' + (dang.indexOf(t.ma) >= 0) + '" style="align-items:flex-start;min-height:60px"><span style="font-size:18px">' + (dang.indexOf(t.ma) >= 0 ? '☑' : '☐') +
-            '</span><span style="flex:1"><b>' + h(t.ten) + '</b><div class="cdl-mo">' + h(t.giai_thich) + '</div></span></div>';
+          var tich = dang.indexOf(t.ma) >= 0, nua = !tich && motPhan[t.ma];
+          return '<div class="shi" data-cdlt="' + h(t.ma) + '" role="checkbox" tabindex="0" data-phim="1" aria-checked="' + (tich ? 'true' : (nua ? 'mixed' : 'false')) + '" style="align-items:flex-start;min-height:60px"><span style="font-size:18px">' + (tich ? '☑' : (nua ? '<i aria-hidden="true" style="display:inline-block;width:13px;height:13px;margin:3px 2px 0;border:2px solid #92400e;border-radius:3px;background:linear-gradient(90deg,#92400e 50%,transparent 50%)"></i>' : '☐')) +
+            '</span><span style="flex:1"><b>' + h(t.ten) + '</b><div class="cdl-mo">' + h(t.giai_thich) + '</div>' +
+            (nua ? '<div class="cdl-mo" data-cdltmp="1" style="color:#92400e">' + h(VGB_CD.chuMotPhan(t.ma, motPhan[t.ma])) + '</div>' : '') + '</span></div>';
         }).join('');
     }).join('') : '<div class="cdl-mo" data-cdltrong="1" style="padding:16px 14px">' +
       (chiDaTich && !tu ? 'Nhóm này chưa tích tin nào. Bấm Tất cả để xem danh mục.' : 'Không có tin nào khớp "' + h(tu) + '". Thử chữ khác, gõ không dấu cũng được.') + '</div>';
@@ -1018,8 +1024,10 @@ function cdlChonTinZalo(nhap, xong) {
   box.onclick = function (e) {
     var r = e.target.closest('[data-cdlt]');
     if (r) {
+      /* Nửa -> cả loại -> bỏ. Bấm vào loại đang nhận một phần là chọn mở rộng rõ ràng. */
       var m = r.getAttribute('data-cdlt'), k = dang.indexOf(m);
       if (k >= 0) dang.splice(k, 1); else dang.push(m);
+      delete motPhan[m];
       ve();
       return cdlGiuFocus(box, 'data-cdlt', m);
     }
@@ -1035,12 +1043,12 @@ function cdlChonTinZalo(nhap, xong) {
       var ten = (BP[parseInt(ca.getAttribute('data-cdltca'), 10)] || {}).bo_phan;
       var ds = (hien().filter(function (bp) { return bp.bo_phan === ten; })[0] || { tin: [] }).tin.map(function (t) { return t.ma; });
       var het = ds.every(function (m) { return dang.indexOf(m) >= 0; });
-      ds.forEach(function (m) { var j = dang.indexOf(m); if (het && j >= 0) dang.splice(j, 1); if (!het && j < 0) dang.push(m); });
+      ds.forEach(function (m) { var j = dang.indexOf(m); if (het && j >= 0) dang.splice(j, 1); if (!het && j < 0) dang.push(m); delete motPhan[m]; });
       return ve();
     }
     if (e.target.closest('[data-cdltxong]') || e.target.closest('.x')) {
       // Lưu theo thứ tự danh mục, mã đã bỏ khỏi danh mục rơi ra (máy chủ cũng chặn mã lạ).
-      if (e.target.closest('[data-cdltxong]')) nhap.tin_nhan = VGB_CD.chuanTinNhan(dang).join(', ');
+      if (e.target.closest('[data-cdltxong]')) nhap.tin_nhan = VGB_CD.ghepTinNhan(dang, motPhan).join(', ');
       ov.remove();
       xong();
     }
