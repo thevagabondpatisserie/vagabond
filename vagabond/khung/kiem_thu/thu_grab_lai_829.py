@@ -40,7 +40,7 @@ def _hd(gv, thue=8000, **k):
 def _qc(tong, thue, mo_ta, ngay=NG):
 	return {"nguon": "N1", "merchant": MC, "diem_ban": "TCV", "ngay": ngay.isoformat(), "gio": "12:04:00", "loai": "phi_ky",
 		"ma_don": "", "mo_ta": "Quảng cáo: " + mo_ta, "tien_hang": 0, "giam_gia": 0, "phi": tong, "dieu_chinh": 0,
-		"thue": -thue, "thuc_nhan": tong, "trang_thai_khop": "", "sales_invoice": ""}
+		"thue": thue, "thuc_nhan": -tong, "trang_thai_khop": "", "sales_invoice": ""}
 
 
 NGUON = {"N1": {"merchant": MC, "ngay": NG.isoformat(), "ok": True, "ly_do": ""}}
@@ -229,6 +229,39 @@ def _khong_gui():
 		ma = (GOC / "vagabond" / tep).read_text(encoding="utf-8").split('"""', 2)[-1]
 		for cam in ("requests", "sendmail", "gui_tin", "enqueue", "submit", "Journal Entry", "Payment Entry", "telegram", "zalo"):
 			dung("%s không có %s" % (tep, cam), not re.search(r"\b" + re.escape(cam) + r"\b", ma))
+
+
+@ca("v829 Codex #792: dòng quảng cáo đọc thẳng từ bộ đọc Grab (mẫu NVHTN 10/11): chi phí trước thuế 45.500, thuế 3.639")
+def _qc_tu_bo_doc():
+	from vagabond import doi_soat_mau as M
+	from vagabond.khung.kiem_thu import thu_doi_soat_grab_649 as G649
+	kq = M.doc(G649._nvhtn())
+	dong = [dict(r, nguon="N1", merchant=MC) for r in kq["dong"]]
+	ng = datetime.date(2026, 11, 10)
+	nguon = {"N1": {"merchant": MC, "ngay": ng.isoformat(), "ok": True, "ly_do": ""}}
+	x = {r["ngay"]: r for r in T.tinh_ngay(dong, {}, nguon)}[ng]
+	la("chi phí trước thuế, thuế, cấn trừ", (x["qc_cp"], x["qc_cp_thue"], x["qc_can_tru"]), (45500, 3639, 49139))
+
+
+@ca("v829 Codex #792: ngày đã lưu mà nguồn nay bị từ chối thì thành Thiếu báo cáo, kể cả ngày đầu, cuối, ngày duy nhất")
+def _mat_can_cu():
+	tu, den = datetime.date(2027, 1, 1), datetime.date(2027, 1, 31)
+	luu = [(MC, datetime.date(2027, 1, 3), T.TT_DU), (MC, datetime.date(2027, 1, 4), T.TT_CHUA),
+		(MC, datetime.date(2027, 1, 5), T.TT_THIEU), ("KHAC", datetime.date(2027, 1, 3), T.TT_DU),
+		(MC, datetime.date(2026, 12, 20), T.TT_DU)]
+	la("chỉ ngày còn số mà mất căn cứ, trong cửa sổ", T.ngay_mat_can_cu(luu, {(MC, datetime.date(2027, 1, 4))}, tu, den),
+		[(MC, datetime.date(2027, 1, 3)), ("KHAC", datetime.date(2027, 1, 3))])
+	x = T.ngay_thieu_bao_cao(MC, datetime.date(2027, 1, 3), (), T.LY_HET_HIEU_LUC)
+	la("số về 0, có lý do", (x["trang_thai"], x["so_don"], x["thuc_nhan_don"], x["ly_do"]), (T.TT_THIEU, 0, 0, [T.LY_HET_HIEU_LUC]))
+	ghi = []
+	with um.patch.object(G, "_bay_gio", lambda: datetime.datetime(2027, 1, 20, 10, 0)), \
+			um.patch.object(G, "_nguon", lambda tu, den, gh: {}), um.patch.object(G, "_dong", lambda n: []), \
+			um.patch.object(G, "_hoa_don", lambda ds: {}), um.patch.object(G, "_ngay_le", lambda: set()), \
+			um.patch.object(G, "_da_luu", lambda tu, den, gh: [(MC, datetime.date(2027, 1, 18), T.TT_DU)]), \
+			um.patch.object(G, "_ghi", lambda x, luc: ghi.append(x) or "doi"):
+		G._quet(None)
+	la("lượt tính ghi ngày mất căn cứ", [(x["merchant"], x["ngay"], x["trang_thai"], x["so_don"]) for x in ghi],
+		[(MC, datetime.date(2027, 1, 18), T.TT_THIEU, 0)])
 
 
 @ca("v829 doctype Vagabond Grab Lai Ngay: cột màn có trên doctype; khoá duy nhất; Sales không đọc được giá vốn")

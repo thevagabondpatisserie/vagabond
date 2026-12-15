@@ -138,9 +138,10 @@ def tinh_ngay(dong_ds, hoa_don, nguon_ds, ngay_loai=()):
 		ng = d(r.get("ngay"))
 		mc = r.get("merchant") or ""
 		if la_quang_cao(r):
-			# phi: tổng gồm thuế (dương là tiền ra), thue: âm thuế quảng cáo.
+			# doi_soat_mau.doc_grab: phi là tổng gồm thuế, thue là thuế quảng cáo, CÙNG dấu
+			# (dương là tiền ra). Chi phí trước thuế = phi - thue.
 			tong = so(r.get("phi")) or 0
-			thue = -(so(r.get("thue")) or 0)
+			thue = so(r.get("thue")) or 0
 			ng_cp, _ = ngay_chi_phi(r.get("mo_ta"), ng)
 			x = o(mc, ng_cp)
 			x["qc_cp"] += tong - thue
@@ -211,13 +212,24 @@ def _rong(mc, ng):
 		"qc_can_tru": 0, "nguon": set(), "ly_do": [], "co_bao_cao": False, "nguon_loi": []}
 
 
-def ngay_thieu_bao_cao(mc, ng, ngay_loai=()):
+LY_THIEU = "Chưa có báo cáo GrabFood của ngày này; máy tự tính lại khi thư tới."
+LY_HET_HIEU_LUC = "Báo cáo GrabFood của ngày này không còn hiệu lực (bị từ chối hoặc gỡ); số cũ không còn được tính."
+
+
+def ngay_thieu_bao_cao(mc, ng, ngay_loai=(), ly_do=LY_THIEU):
 	"""Số của một ngày không có báo cáo: ngoại lệ, KHÔNG phải ngày 0 đơn."""
 	x = _rong(mc, ng)
 	x.pop("nguon_loi")
-	x.update(nguon=[], do_phu=0.0, trang_thai=TT_THIEU, ngay_loai=ng in set(ngay_loai or ()),
-		ly_do=["Chưa có báo cáo GrabFood của ngày này; máy tự tính lại khi thư tới."])
+	x.update(nguon=[], do_phu=0.0, trang_thai=TT_THIEU, ngay_loai=ng in set(ngay_loai or ()), ly_do=[ly_do])
 	return x
+
+
+def ngay_mat_can_cu(da_luu, da_tinh, tu, den):
+	"""Ngày đã lưu số trong cửa sổ mà lượt này không còn nguồn hiệu lực nào tính ra.
+	da_luu: [(merchant, ngày, trạng thái)] đang lưu; da_tinh: tập (merchant, ngày) lượt này có.
+	Trả [(merchant, ngày)] cần chuyển thành Thiếu báo cáo (không giữ số cũ)."""
+	return sorted((mc, ng) for mc, ng, tt in da_luu
+		if tu <= ng <= den and (mc, ng) not in da_tinh and tt != TT_THIEU)
 
 
 def _gon_ly_do(ly):

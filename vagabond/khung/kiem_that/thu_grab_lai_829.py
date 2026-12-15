@@ -18,9 +18,52 @@ from vagabond import grab_lai as G
 from vagabond import grab_lai_thuan as T
 from vagabond import tru_kho_bu as tb
 from vagabond.khung.kiem_that.nen import ca, dung, la
-from vagabond.khung.kiem_that.thu_hach_toan_kho_542 import _hoa_don, _luu, _nen, _sach
+from vagabond.khung.kiem_that.thu_hach_toan_kho_542 import _hoa_don, _luu, _nen, _tat
 from vagabond.khung.kiem_that.thu_ma_cap_so import _mon_thu
 from vagabond.khung.kiem_that.thu_tru_kho_bu_550 import _nhap
+
+
+CAU_HINH = ("Stock Settings", "Vagabond Settings")
+SO_TK = ("621", "154", "632")
+
+
+def _anh_cau_hinh():
+	"""Ảnh cấu hình thật mà nền kho (_nen) có thể đổi: Singles của hai Cài đặt và loại tài khoản 621/154/632."""
+	sg = frappe.db.sql("select doctype, field, value from `tabSingles` where doctype in %s order by doctype, field", (CAU_HINH,))
+	tk = frappe.db.sql("select name, account_type, disabled from `tabAccount` where account_number in %s order by name", (SO_TK,))
+	return [tuple(r) for r in sg], [tuple(r) for r in tk]
+
+
+def _tra_cau_hinh(anh):
+	sg, tk = anh
+	frappe.db.sql("delete from `tabSingles` where doctype in %s", (CAU_HINH,))
+	for r in sg:
+		frappe.db.sql("insert into `tabSingles` (doctype, field, value) values (%s, %s, %s)", r)
+	for ten, loai, tat in tk:
+		frappe.db.sql("update `tabAccount` set account_type=%s, disabled=%s where name=%s", (loai, tat, ten))
+	for dt in CAU_HINH:
+		frappe.clear_document_cache(dt)
+		frappe.clear_cache(doctype=dt)
+
+
+def _giu(ham):
+	"""Ca dùng nền kho của v542 (đổi Cài đặt kho, ngày bật hạch toán, cấu hình điểm bán) phải trả
+	nguyên cấu hình thật sau ca và chứng minh đã trả: Codex #792 P1."""
+	import functools
+
+	@functools.wraps(ham)
+	def boc():
+		anh = _anh_cau_hinh()
+		try:
+			return ham()
+		finally:
+			_tat()
+			_tra_cau_hinh(anh)
+			sg, tk = _anh_cau_hinh()
+			cu = {r[0] for r in anh[1]}
+			# Tài khoản ca tự tạo (chưa có trên site) là dữ liệu của ca, lùi theo điểm lưu.
+			la("cấu hình thật trả nguyên sau ca", (sg, [r for r in tk if r[0] in cu]), anh)
+	return boc
 
 
 def _mc():
@@ -47,7 +90,7 @@ def _so(mc):
 
 
 @ca("829 giá vốn thật: hoá đơn trừ kho đủ và trừ bù đọc từ sổ kho; trừ thiếu thì Chưa đủ, hàng về thì tự Đủ; lượt sau không ghi lại")
-@_sach
+@_giu
 def _gia_von():
 	ct, kho, *_ = _nen("KT829-")
 	a = _mon_thu("KT829-A-" + frappe.generate_hash(length=8))
@@ -65,7 +108,7 @@ def _gia_von():
 	n = _nguon(ct, mc, ngay)
 	_dong(ct, n, mc, ngay, "ban", hd1.name, tien_hang=216000, giam_gia=0, phi=43200, thuc_nhan=172800)
 	_dong(ct, n, mc, ngay, "ban", hd2.name, tien_hang=216000, giam_gia=0, phi=43200, thuc_nhan=172800)
-	_dong(ct, n, mc, ngay, "phi_ky", phi=54000, thue=-4000, thuc_nhan=54000, ma_don="",
+	_dong(ct, n, mc, ngay, "phi_ky", phi=54000, thue=4000, thuc_nhan=-54000, ma_don="",
 		mo_ta="Quảng cáo: Tự động tìm từ khoá - " + str(getdate(ngay)))
 	gh = {"nguon": [n]}
 	ngoai = frappe.db.sql("select count(*), ifnull(max(modified), '') from `tab%s` where merchant!=%%s" % G.DT, mc)[0]
@@ -96,7 +139,7 @@ def _gia_von():
 
 
 @ca("829 bản sửa và nguồn từ chối không tính; ngày giữa hai báo cáo thiếu thư là Thiếu báo cáo; màn chỉ đọc số của ca")
-@_sach
+@_giu
 def _nguon_sua():
 	ct, kho, *_ = _nen("KT829-")
 	mc = _mc()
@@ -124,3 +167,9 @@ def _nguon_sua():
 	la("đếm trạng thái", [x["so"] for x in kq["dem_tt"]], [0, 2, 1])
 	nen = [r["name"] for r in kq["dong"]]
 	dung("màn không đọc số ngoài ca", set(nen) <= set(chi))
+	# Codex #792 P2: nguồn đã tính rồi mới bị từ chối thì ngày đó thôi giữ số cũ.
+	frappe.db.set_value("Vagabond Doi Soat Nguon", n3, "duong_vao", "Từ chối", update_modified=False)
+	G.quet({"nguon": [n1, n3, tc]})
+	r3 = _so(mc)[getdate(d3)]
+	la("ngày của nguồn bị từ chối thành Thiếu báo cáo", (r3.trang_thai, r3.so_don, r3.thuc_nhan_don), (T.TT_THIEU, 0, 0))
+	dung("có lý do hết hiệu lực", T.LY_HET_HIEU_LUC in (r3.ly_do or ""))
