@@ -249,8 +249,16 @@ def _mat_can_cu():
 	luu = [(MC, datetime.date(2027, 1, 3), T.TT_DU), (MC, datetime.date(2027, 1, 4), T.TT_CHUA),
 		(MC, datetime.date(2027, 1, 5), T.TT_THIEU), ("KHAC", datetime.date(2027, 1, 3), T.TT_DU),
 		(MC, datetime.date(2026, 12, 20), T.TT_DU)]
-	la("chỉ ngày còn số mà mất căn cứ, trong cửa sổ", T.ngay_mat_can_cu(luu, {(MC, datetime.date(2027, 1, 4))}, tu, den),
-		[(MC, datetime.date(2027, 1, 3)), ("KHAC", datetime.date(2027, 1, 3))])
+	la("ngày mất căn cứ trong cửa sổ, kể cả ngày đang Thiếu báo cáo", T.ngay_mat_can_cu(luu, {(MC, datetime.date(2027, 1, 4))}, tu, den),
+		[(MC, datetime.date(2027, 1, 3)), (MC, datetime.date(2027, 1, 5)), ("KHAC", datetime.date(2027, 1, 3))])
+	# Codex #794: báo cáo 14 mang phí quảng cáo ngày 13 (chưa có báo cáo ngày 13). Ngày 13 lưu Thiếu báo cáo
+	# mà có chi phí; báo cáo 14 bị từ chối thì ngày 13 phải về 0.
+	d13, d14 = datetime.date(2027, 1, 13), datetime.date(2027, 1, 14)
+	n14 = {"N1": {"merchant": MC, "ngay": d14.isoformat(), "ok": True, "ly_do": ""}}
+	truoc = {r["ngay"]: r for r in T.tinh_ngay([_qc(54000, 4000, "Tự động tìm từ khoá - 2027-01-13", ngay=d14)], {}, n14)}
+	la("ngày 13 mang chi phí khi chưa có báo cáo", (truoc[d13]["qc_cp"], truoc[d13]["co_bao_cao"]), (50000, False))
+	luu2 = [(MC, d13, T.TT_THIEU), (MC, d14, T.TT_DU)]
+	la("báo cáo 14 bị từ chối: cả hai ngày ghi lại", T.ngay_mat_can_cu(luu2, set(), tu, den), [(MC, d13), (MC, d14)])
 	x = T.ngay_thieu_bao_cao(MC, datetime.date(2027, 1, 3), (), T.LY_HET_HIEU_LUC)
 	la("số về 0, có lý do", (x["trang_thai"], x["so_don"], x["thuc_nhan_don"], x["ly_do"]), (T.TT_THIEU, 0, 0, [T.LY_HET_HIEU_LUC]))
 	ghi = []
