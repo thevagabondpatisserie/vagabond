@@ -73605,7 +73605,8 @@ function sddSheet(html) {
   ov.innerHTML = '<div class="shb" style="padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 18px);max-height:86vh;overflow:auto">' +
     '<div style="width:40px;height:4px;background:#d0d5dd;border-radius:2px;margin:0 auto 8px"></div>' + html + '</div>';
   document.body.appendChild(ov);
-  ov.addEventListener('click', function (e) { if (e.target === ov) ov.remove(); });
+  /* v825: sheet có ô đang sửa đặt ov._giu để chạm ra ngoài không lặng lẽ bỏ thay đổi. */
+  ov.addEventListener('click', function (e) { if (e.target === ov && !(ov._giu && ov._giu())) ov.remove(); });
   return ov;
 }
 function sddXemMon(rows) {
@@ -73803,6 +73804,8 @@ function sddFormSua(r, kq, d) {
       '<div style="font-size:13px;color:#475467;margin-top:6px">Cách trả và giảm giá giữ như lúc lên đơn. Đổi món thì máy tính lại tổng và tiền còn thiếu khi bấm Lưu thay đổi.</div>') +
     sddChanCt(r, '<button class="btn" id="sddLuu" style="margin:0;flex:1.3 1 0;width:auto;min-width:0;min-height:48px">💾 Lưu thay đổi</button>');
   var ov = sddMoSheetCt(html);
+  /* Codex #791 (cùng loại): chạm nền ngoài sheet khi còn thay đổi chưa lưu cũng hỏi trước. */
+  ov._giu = function () { if (!sddCoDoi(p, f)) return false; sddRoiForm(ov, p, f, function () {}); return true; };
   function veLai(id, fn) { var el = ov.querySelector('#' + id); if (el) el.innerHTML = fn(); }
   ov.addEventListener('input', function (e) {
     var k = e.target.getAttribute && e.target.getAttribute('data-sddo');
@@ -73831,15 +73834,27 @@ function sddFormSua(r, kq, d) {
       f.sl[ma] = Math.max(0, Math.min(999, cu + Number(t.getAttribute('data-sddd'))));
       veLai('sddKMon', veMon); return;
     }
-    if (e.target.closest('#sddDoiMon')) { ov.remove(); sddMoSuaChat(r); return; }
-    if (e.target.closest('#sddMoGoc')) { ov.remove(); sddMo(r); return; }
+    /* Codex #791: rời form khi còn thay đổi chưa lưu thì hỏi trước, không lặng lẽ bỏ. */
+    if (e.target.closest('#sddDoiMon')) return sddRoiForm(ov, p, f, function () { sddMoSuaChat(r); });
+    if (e.target.closest('#sddMoGoc')) return sddRoiForm(ov, p, f, function () { sddMo(r); });
     t = e.target.closest('#sddLuu');
     if (t) return sddLuuSua(t, ov, r, sua, sddBanSua(p, f));
   });
 }
-/* Đổi món mới, địa chỉ, phí giao: mở thẻ Tạo đơn của hội thoại ở chế độ Sửa đơn (Chat tư vấn khách). */
+/* THUẦN: form có thay đổi chưa lưu không (so bản gửi máy chủ với dữ liệu lúc mở). */
+function sddCoDoi(p, f) { return JSON.stringify(sddBanSua(p, f)) !== JSON.stringify(sddBanSua(p, { sl: {} })); }
+async function sddRoiForm(ov, p, f, sang) {
+  if (sddCoDoi(p, f)) {
+    var bo = await confirmSheet('Bỏ thay đổi chưa lưu?', 'Các ô vừa sửa trên đơn này chưa được lưu. Muốn giữ thì bấm Huỷ rồi bấm Lưu thay đổi trước.', 'Bỏ thay đổi', true);
+    if (!bo) return;
+  }
+  ov.remove();
+  sang();
+}
+/* Đổi món mới, địa chỉ, phí giao: mở thẳng thẻ Tạo đơn (tab 1 của khách trong Chat tư vấn) ở chế độ
+   Sửa đơn của đúng đơn; htkTaoDon đọc HTK_SUA rồi gọi mo_sua_don (Codex #791). */
 function sddMoSuaChat(r) {
-  htkMoSua(r.mo, { name: r.sua }, function () { go(function () { return scrHoiThoai(r.mo); }); });
+  htkMoSua(r.mo, { name: r.sua }, function () { go(function () { return scrKhachHt(r.mo, 1); }); });
 }
 /* Lưu: máy chủ xem trước các thay đổi và tiền, Sales xác nhận rồi mới ghi (cùng đường Cập nhật đơn). */
 async function sddLuuSua(b, ov, r, sua, q) {

@@ -51,7 +51,8 @@ var SDD_TEN_MAN = { HTK: 'Chat tư vấn khách', VD: 'Vận đơn' };
 """
 
 MAN = ["sddLyDoKhoa", "sddTachHd", "sddNgayThuong", "sddBanSua", "sddKhoi", "sddONhap", "sddChipChon", "sddHangChip", "sddNhanNho",
-	"sddDongXem", "sddDauCt", "sddMonDong", "sddChanCt", "sddXemChi", "sddXem", "sddFormSua", "sddMoSuaChat", "sddLuuSua"]
+	"sddDongXem", "sddDauCt", "sddMonDong", "sddChanCt", "sddXemChi", "sddXem", "sddFormSua", "sddMoSuaChat", "sddLuuSua",
+	"sddCoDoi", "sddRoiForm"]
 
 
 def _ma_man():
@@ -116,8 +117,8 @@ var ghi = { api: [], toast: [], go: [], xac: [], htk: null, mo: [] };
 var DAP = {};
 async function api(m, a) { ghi.api.push([m.split('.').pop(), a]); var x = DAP[m.split('.').pop()]; if (x instanceof Error) throw x; return x; }
 function busy() {} function toast(t) { ghi.toast.push(t); } function errMsg(e) { return e.message; }
-function go(f) { ghi.go.push(typeof f === 'function' ? (f.name || 'fn') : f); }
-function scrSoDonDatTruoc() {} function scrHoiThoai() {}
+function go(f) { ghi.go.push(typeof f === 'function' ? (f.name || 'fn') : f); if (typeof f === 'function' && !f.name) f(); }
+function scrSoDonDatTruoc() {} function scrHoiThoai(ht) { ghi.man = ['hoi_thoai', ht]; } function scrKhachHt(ht, tab) { ghi.man = ['khach', ht, tab]; }
 function sddMo(r) { ghi.mo.push(r.ma); }
 function htkMoSua(ht, x, sang) { ghi.htk = [ht, x.name]; sang(); }
 async function confirmSheet(t, m, ok) { ghi.xac.push([t, m, ok]); return true; }
@@ -247,8 +248,8 @@ def _xem_khoa():
   var b = OV.html;
   DAP.mo_sua_don = JSON.parse(JSON.stringify(DON_GOC));
   await sddXem(r, kq);
-  bam('id', 'sddDoiMon');
-  process.stdout.write(JSON.stringify({ a: a, b: b, htk: ghi.htk }));
+  await bam('id', 'sddDoiMon');
+  process.stdout.write(JSON.stringify({ a: a, b: b, htk: ghi.htk, man: ghi.man, xac: ghi.xac.length }));
 })();
 """.replace("(async function () {\n  var pc", "var DON_GOC = JSON.parse(JSON.stringify(DAP.mo_sua_don));\n(async function () {\n  var pc", 1)
 	kq = _node(ma)
@@ -258,6 +259,38 @@ def _xem_khoa():
 		and ">HPBD</span>" in kq["a"]["html"] and "Công ty Giả MST 0100000000" in kq["a"]["html"])
 	dung("khoá máy chủ: lý do, không ô sửa", "Đã gọi xe" in kq["b"] and "data-sddo" not in kq["b"])
 	la("Thêm món mở thẻ Tạo đơn của đúng hội thoại, đúng đơn", kq["htk"], ["HT-1", "DHT-0001"])
+	la("Codex #791: tới thẳng thẻ Tạo đơn (tab 1), không chỉ khung chat", kq["man"], ["khach", "HT-1", 1])
+	la("chưa sửa gì thì không hỏi", kq["xac"], 0)
+
+
+@ca("v825 Codex #791: đã sửa ô (lời chúc, số món) rồi bấm Thêm món hay Mở chat thì hỏi Bỏ thay đổi; Huỷ thì ở lại form, giữ thay đổi để Lưu; đồng ý mới rời")
+def _roi_form():
+	ma = _ma_man() + DOM_GIA + DON + """
+var tra = false;
+confirmSheet = async function (t, m, ok) { ghi.xac.push([t, m, ok]); return tra; };
+(async function () {
+  await sddXem(r, kq);
+  go2('loi_chuc', 'Chúc mới'); bam('data-sddsl', 'A', { 'data-sddd': '1' });
+  await bam('id', 'sddDoiMon');
+  var o1 = { mo: OV.isConnected, htk: ghi.htk, man: ghi.man || null, xac: ghi.xac.map(function (x) { return x[2]; }) };
+  await bam('id', 'sddMoGoc');
+  var o2 = { mo: OV.isConnected, mo_goc: ghi.mo.slice(), nen: OV._giu(), soHoi: ghi.xac.length };
+  DAP.xem_sua = { thay_doi: ['x'], loi: [], tong_cu: 1, tong_moi: 1 };
+  confirmSheet = async function (t, m, ok) { ghi.xac.push([t, m, ok]); return false; };
+  await bam('id', 'sddLuu');
+  var gui = JSON.parse(ghi.api[ghi.api.length - 1][1].du_lieu);
+  tra = true;
+  confirmSheet = async function (t, m, ok) { ghi.xac.push([t, m, ok]); return tra; };
+  await bam('id', 'sddDoiMon');
+  process.stdout.write(JSON.stringify({ o1: o1, o2: o2, gui: { lc: gui.loi_chuc, a: gui.mon[0].sl }, mo: OV.isConnected, htk: ghi.htk, man: ghi.man }));
+})();
+"""
+	kq = _node(ma)
+	la("hỏi trước khi bỏ, Huỷ thì ở lại", (kq["o1"]["mo"], kq["o1"]["htk"], kq["o1"]["man"], kq["o1"]["xac"]), (True, None, None, ["Bỏ thay đổi"]))
+	la("Mở chat cũng hỏi, Huỷ thì ở lại", (kq["o2"]["mo"], kq["o2"]["mo_goc"]), (True, []))
+	la("chạm nền ngoài sheet: giữ sheet và hỏi", (kq["o2"]["nen"], kq["o2"]["soHoi"]), (True, 3))
+	la("thay đổi còn giữ để Lưu", kq["gui"], {"lc": "Chúc mới", "a": 2})
+	la("đồng ý bỏ thì mới rời sang thẻ Tạo đơn", (kq["mo"], kq["htk"], kq["man"]), (False, ["HT-1", "DHT-0001"], ["khach", "HT-1", 1]))
 
 
 @ca("v825 máy chủ: dòng đơn chat có phiếu đặt mang mã sửa (tên đơn hộp thư); đơn chat lên Pancake không có")
