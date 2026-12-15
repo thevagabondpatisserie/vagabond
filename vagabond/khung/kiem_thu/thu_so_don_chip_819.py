@@ -73,15 +73,15 @@ def _sap_gio():
 	la("thứ tự", [r["ma"] for r in t.sap_xep(rows)], ["F", "E", "B", "A", "D", "C"])
 
 
-@ca("v821 thẻ đơn kiểu A: cột giờ tô màu trạng thái, giờ bắt đầu to; tên khách, món, lời chúc, nơi giao, tiền thu, chưa rõ điểm, nguồn và mã; chữ khách được thoát HTML")
+@ca("v821 thẻ đơn kiểu A: cột giờ tô màu trạng thái, giờ bắt đầu to; tên khách, ảnh món, món, lời chúc, nơi giao, tiền thu, chưa rõ điểm, nguồn và mã; chữ khách được thoát HTML")
 def _the_a():
 	ma = NEN + """
 var SDD_MAU = { cho_giao: { ic: '📦', nen: '#e0f2fe', chu: '#075985', mau: '#0369a1' }, can_xu: { ic: '⚠️', nen: '#fee2e2', chu: '#991b1b', mau: '#b42318' } };
 function dsNhanGon(s) { return s; }
-""" + _js("63-don-dat-truoc.js", "sddMonChu", "sddTenDiem", "sddGioCot", "sddThe") + """
+""" + _js("00-nen.js", "anhMon") + _js("63-don-dat-truoc.js", "sddMonChu", "sddTenDiem", "sddGioCot", "sddThe") + """
 var kq = { cac_diem: [{ ma: 'TCV', ten: '9TCV' }] };
 var a = sddThe({ khoa: 'chat:1', ma: 'CHT-1', nhan_nguon: 'Chat', gio: '13h - 15h', khach: 'Chị <b>Giả</b>', tt: 'cho_giao', nhan_tt: 'Chờ giao',
-  mon: [{ ten: 'Bánh A', sl: 2 }], loi_chuc: 'Chúc mừng', dia_chi: '1 Đường Giả', diem: 'TCV', thu: 450000 }, kq);
+  mon: [{ ten: 'Bánh A', sl: 2 }], anh: '/files/banh-a.jpg', loi_chuc: 'Chúc mừng', dia_chi: '1 Đường Giả', diem: 'TCV', thu: 450000 }, kq);
 var b = sddThe({ khoa: 'web:2', ma: 'W-2', nhan_nguon: 'Web', gio: '', khach: 'Anh Giả', tt: 'can_xu', nhan_tt: 'Cần xử lý', mon: [], tu_lay: 1, diem: '' }, kq);
 process.stdout.write(JSON.stringify({ a: a, b: b }));
 """
@@ -92,4 +92,5 @@ process.stdout.write(JSON.stringify({ a: a, b: b }));
 	dung("thoát HTML", "Chị &lt;b&gt;Giả&lt;/b&gt;" in a)
 	dung("cần xử lý tô đỏ, chưa có giờ, tự lấy, chưa rõ điểm", "background:#fee2e2" in b and "Chưa có giờ" in b and "🏬 Tự lấy" in b and "Chưa rõ điểm" in b)
 	dung("không thu thì không có dòng thu", "Thu " not in b)
+	dung("ảnh món (2b.4): có ảnh thì ảnh, thiếu ảnh ô 🍰", '<img class="imm" src="/files/banh-a.jpg"' in a and 'class="imm immp">🍰' in b)
 	dung("chạm được", 'data-sddthe="chat:1"' in a and "min-height:44px" in a and "flex-direction:row" in a)
