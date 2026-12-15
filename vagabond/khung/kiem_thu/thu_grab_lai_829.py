@@ -281,3 +281,12 @@ def _doctype():
 	vai = sorted(p["role"] for p in dt["permissions"] if p.get("read"))
 	la("vai đọc thẳng doctype đều là vai xem màn", [v for v in vai if v not in G.XEM], [])
 	dung("Sales không có", "Sales User" not in vai and "Sales User" not in G.XEM)
+
+
+@ca("v829 màn Lãi GrabFood theo luật 17: lý do dài thu về một dòng đếm số, bấm mới mở (node hanh_vi/grab_ly_do_829.js)")
+def _ly_do_gon():
+	import subprocess
+	r = subprocess.run(["node", str(GOC / "vagabond/khung/kiem_thu/hanh_vi/grab_ly_do_829.js")], capture_output=True, text=True, timeout=120)
+	dung("node chạy được: " + (r.stdout[-1500:] + r.stderr[-800:]), r.returncode == 0)
+	dung("đủ 5 ca", "5 dat, 0 hong" in r.stdout)
+	la("lý do Thiếu báo cáo vẫn hiện thẳng (vừa hai dòng)", len(T.LY_THIEU) <= 84, True)
