@@ -41,7 +41,8 @@ def _loi(ham):
 @ca("816 câu mẫu trợ lý trên Frappe thật: Sales chỉ đọc, không tự duyệt qua Desk, API hay đường app; quản lý duyệt được; chữ che khi lưu")
 def _():
 	sales, ql = _nguoi("Sales User"), _nguoi("Sales Manager")
-	dau = "Kiểm816 " + frappe.generate_hash(length=6)
+	# Mã ca chỉ có chữ: mã có dãy số dài bị máy che số khi lưu, làm ca đỏ ngẫu nhiên (bench #782).
+	dau = "Kiểm câu mẫu " + frappe.generate_hash(length=8).translate(str.maketrans("0123456789", "ghijkmnpqr"))
 
 	def moi(tt, cau):
 		return frappe.get_doc({"doctype": DT, "chu_de": "hoi_gia", "cau": cau, "cau_khach": "Khách hỏi, số 0900000816",

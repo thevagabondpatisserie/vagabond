@@ -307,6 +307,8 @@ async function tcDungHtml(can) {
     var crmn = 0;
     try { crmn = (await tcGoi(can, 'crm.tong_quan', function () { return api('vagabond.crm.tong_quan', {}); }, {})).viec_toi || 0; } catch (e) { }
     html += '<div class="sec">Khách hàng &amp; Marketing</div><div class="card">' +
+      /* v818 (#760 M01, M02): cơ hội bán hàng máy tự tìm, chỉ mô phỏng (co_hoi.py). */
+      card('🎯', 'Hôm nay', 'Khách đã muốn mua mà chưa xong: chat im, form bỏ dở, đơn web bị từ chối', 0, 'HOMNAY') +
       card('📞', 'Danh sách gọi của tôi', 'Khách được chia cho bạn: gọi, chép tin Zalo, ghi kết quả', crmn, 'CRMGOI') +
       (isSales() ? card('👤', 'Tra cứu khách hàng', 'Hồ sơ đầy đủ: món hay mua, dịp đã mua, nhật ký liên hệ, đồng ý nhận tin', 0, 'KH') : '') +
       card('🧩', 'Nhóm khách', '6 nhóm máy tự chia mỗi đêm và các bộ lọc đã lưu', 0, 'CRMNHOM') +
@@ -787,9 +789,9 @@ var VGB_NHOM = [
      mẫu 27/10/2026. */
   {
     k: 'KHG', ten: 'Khách hàng & Marketing', icon: '💝',
-    keys: ['CRMGOI', 'KH', 'CRMNHOM', 'CRMDY', 'CRMCD', 'CRMHQ', 'CRMZL', 'BAIDANG', 'QCMETA', 'MONDK', 'DXMON'],
+    keys: ['HOMNAY', 'CRMGOI', 'KH', 'CRMNHOM', 'CRMDY', 'CRMCD', 'CRMHQ', 'CRMZL', 'BAIDANG', 'QCMETA', 'MONDK', 'DXMON'],
     nhom: [
-      { t: 'Việc hôm nay', p: '', keys: ['CRMGOI'] },
+      { t: 'Việc hôm nay', p: '', keys: ['HOMNAY', 'CRMGOI'] },
       { t: 'Hồ sơ khách', p: '', keys: ['KH', 'CRMNHOM', 'CRMDY'] },
       { t: 'Chiến dịch', p: '', keys: ['CRMCD', 'CRMHQ'] },
       { t: 'Tin tự động', p: '', keys: ['CRMZL'] },
@@ -2224,6 +2226,7 @@ var VGB_DUONG = {
   'chien-dich': 'CRMCD',
   'chuong-thong-bao': 'CHUONG',
   'chuyen-phantom': 'PTCH',
+  'co-hoi-hom-nay': 'HOMNAY',
   'cong-no': 'CN',
   'cong-no-phai-tra': 'CNPT',
   'cong-thuc': 'CTBOM',
@@ -2561,6 +2564,7 @@ function vgbGo(k) {
   if (k === 'TQV') return go(scrTqDot);
   /* v614 phân hệ Khách hàng (58-crm.js). */
   if (k === 'CRMGOI') return go(scrCrmGoi);
+  if (k === 'HOMNAY') return go(scrHomNay);
   if (k === 'CRMNHOM') return go(scrCrmNhom);
   if (k === 'CRMDY') return go(scrCrmDongY);
   if (k === 'CRMCD') return go(scrCrmCdDs);

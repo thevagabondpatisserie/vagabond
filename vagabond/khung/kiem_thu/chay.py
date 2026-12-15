@@ -183,6 +183,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_gia_von_tam,
 	thu_chuoi_tung_don_602,
 	thu_tin_zalo_604,
+	thu_gom_tin_zalo_817, thu_ban_va_dang_ky_820,
 	thu_ahamove_url_608,
 	thu_doi_soat_ck_610,
 	thu_ten_mien_605,
@@ -329,6 +330,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_chi_phi_242_674, thu_chi_phi_meta_674, thu_meta_don_that_762, thu_qc_meta_gio_762, thu_tien_chua_chung_tu_675,
 	# v805 (#760) bản tin sáng Telegram trên máy chủ ERP, số hội thoại, lượt mua trong lượt 07:13.
 	thu_bao_cao_sang_805,
+	# v818 (#760 nền + M01 + M02) cơ hội bán hàng máy tự tìm, màn Hôm nay, chỉ mô phỏng.
+	thu_co_hoi_818,
 	# v779 một nguồn phiên bản Graph API của Meta (v21.0 hết hạn 21/01/2027).
 	thu_meta_graph_779,
 	# v718 gắn sao kê cho bút toán tay và màn Sao kê chưa có chứng từ (anh Việt 04/12/2026).
@@ -497,6 +500,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_thu_tu_chat_783,
 	# v784 Lô chi MB phần 2: Gửi BGĐ, UNC cả lô, Chia sẻ UNC (anh Việt 11/12/2026).
 	thu_lo_chi_784,
+	thu_lo_chi_816,
 	# v787 Pancake huỷ đơn thì Chat, Quản lý đơn hàng đặt trước, mã QR cùng biết (kiểm thử Sales 11/12/2026).
 	thu_huy_don_chat_787,
 	# v788 form khách không mất món, Gửi món không có mã bánh sỉ (kiểm thử Sales 11/12/2026, BL-15, BL-02).

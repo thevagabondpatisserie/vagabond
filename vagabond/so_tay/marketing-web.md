@@ -782,6 +782,32 @@ Từ khoá: bản tin sáng, báo cáo sáng, báo cáo Meta, Telegram, chi tiê
 - Nguồn thiếu ghi Thiếu nguồn, không ghi 0. Doanh thu theo Meta không phải sổ sách.
 - 08:00 lỗi thì thử lại 08:20, 08:40. Gửi lại khi chưa rõ: một lần, có nhãn.
 
+## Hôm nay: khách đã muốn mua mà chưa xong
+Từ khoá: hôm nay, cơ hội, khách chưa chốt, đơn bỏ dở, chat im, form khách bỏ dở, đơn web bị từ chối, mô phỏng, dừng khẩn, trần liên hệ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quản lý cửa hàng, Marketing | Hôm nay (/co-hoi-hom-nay) | [[Mở chat]], [[Đã xử lý]], [[Bỏ qua]] |
+| Giám đốc | Hôm nay, phần Quy tắc | [[Mô phỏng]], [[Tắt]], Dừng khẩn |
+
+Máy quét 15 phút, tìm chat khách im sau Lên đơn hay Thanh toán, form khách mở rồi hết hạn, đơn web bị từ chối. Khách mua ở kênh nào cũng tự đóng. Chỉ mô phỏng: máy KHÔNG gửi gì cho khách.
+
+**Các bước**
+1. Giám đốc mở Hôm nay, ở phần Quy tắc bấm [[Mô phỏng]] cho từng quy tắc muốn chạy. Máy chỉ xét chuyện từ lúc bật.
+2. Sales bấm một dòng ở chip [[Cần xử lý]], bấm [[Mở chat]] nhắn khách, rồi [[Đã xử lý]] hoặc [[Bỏ qua]] và chọn lý do.
+3. Muốn ngừng ngay thì giám đốc bật Dừng khẩn ở cuối màn.
+
+**Vì sao không thấy cơ hội**
+| Màn ghi | Cách gỡ |
+|---|---|
+| Mọi quy tắc đang Tắt | Giám đốc bấm [[Mô phỏng]] |
+| Lượt quét cuối quá 45 phút | Báo quản trị kiểm lịch chạy của máy chủ |
+| Bỏ qua: Khách chưa đồng ý nhận tin | Hỏi khách đồng ý ở quầy, ghi vào Sổ đồng ý nhận tin |
+
+**Lưu ý**
+- Lý do chỉ ghi khi có mã lỗi rõ; không có thì Chưa rõ. Giá trị ước tính chỉ có ở đơn web, không phải doanh thu.
+- Khách nhắn sau cùng là lượt Sales trả lời ở Chat tư vấn khách, không vào đây.
+
 ## Gửi đơn thật về Meta để quảng cáo học đúng
 Từ khoá: đơn thật, chiến dịch học sai, Conversions API, CAPI, Purchase, lượt mua, đơn chat, đơn quầy, Sales đặt hộ
 

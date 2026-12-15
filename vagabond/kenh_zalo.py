@@ -35,6 +35,8 @@ import secrets
 import frappe
 from frappe.utils import cint, get_url, now_datetime
 
+from vagabond import tin_gop
+
 API = "https://bot-api.zaloplatforms.com"
 TIMEOUT = 10
 TOI_DA_KY_TU = 2000
@@ -98,7 +100,11 @@ TIN = {
 		"Ngay khi có người tải tay tệp đối soát, hoặc thư đối tác không chữ ký số đang chờ duyệt.", "viec", "cong_no"),
 	# v646 Cài đặt tự động hoá (viec_tu_dong.py): việc máy soạn sẵn, quá hạn mới báo.
 	"bgd_kiem_ke_qua_han": ("Ban giám đốc", "Phiếu kiểm kê chờ duyệt quá lâu (bậc 2)",
-		"Phiếu kiểm kê Chờ duyệt quá bậc hai (mặc định 48 giờ) mà quản lý kho chưa ghi sổ.", "viec", "kho"),
+		"Phiếu kiểm kê Chờ duyệt quá bậc hai (mặc định 72 giờ, tức 3 ngày) mà quản lý kho chưa ghi sổ.", "viec", "kho"),
+	# v817 (anh Việt chốt bậc nhắc 14/12/2026: tới hạn nhắc người làm, sau 1 ngày lên quản lý,
+	# sau 3 ngày lên giám đốc): hồ sơ ứng tuyển 3 ngày chưa ai gọi thì báo Ban giám đốc.
+	"bgd_ung_vien_qua_han": ("Ban giám đốc", "Hồ sơ ứng tuyển quá 3 ngày chưa ai gọi (lên giám đốc)",
+		"Mỗi giờ: hồ sơ còn Mới nhận đã nộp quá 3 ngày mà chưa ai liên hệ, mỗi hồ sơ báo một lần.", "viec", "tuyen_dung"),
 	"hd_ket_ghi_so": ("Hoá đơn, kế toán", "Kẹt ghi sổ, kẹt hoá đơn cuối ngày",
 		"20 và 45 phút sau giờ chạy cuối ngày, và 07:30 sáng hôm sau, còn đơn chưa ghi sổ.", "canh_bao", "hoa_don"),
 	"hd_don_chua_ghi_so": ("Hoá đơn, kế toán", "Đơn chưa ghi sổ còn sót lúc 23:55",
@@ -153,6 +159,9 @@ TIN = {
 	# v633 (anh Việt 03/11/2026): khách trả phiếu đề nghị thanh toán bằng thẻ OnePay.
 	"kt_the_onepay": ("Hoá đơn, kế toán", "Khách trả thẻ OnePay cho phiếu đề nghị thanh toán",
 		"Khách quét mã trên phiếu và trả thẻ thành công; máy đã ghi sổ phiếu thu. Trả dư thì tin ghi số cần hoàn.", "thong_bao", "cong_no"),
+	# v816 (anh Việt 14/12/2026): quầy cà thẻ cho hoá đơn đang nằm trong phiếu đòi nợ (thu_no_quay.py).
+	"kt_tnq_phieu": ("Hoá đơn, kế toán", "Quầy cà thẻ cho hoá đơn trong phiếu đòi nợ",
+		"Quầy cà thẻ POS cho hoá đơn đang nằm trong phiếu đòi nợ; máy đã trừ số đã cà vào phiếu.", "thong_bao", "cong_no"),
 	# v641 (anh Việt duyệt 06/11/2026): đối soát qua hộp thư doisoat@ (doi_soat_thu.py).
 	"kt_ds_thu_gia_danh": ("Hoá đơn, kế toán", "Thư đối soát giả danh đối tác bị chặn",
 		"Ngay khi hộp thư doisoat@ nhận thư tự xưng đối tác mà không có chữ ký số đúng tên miền: không nhận số liệu.", "canh_bao", "cong_no"),
@@ -395,6 +404,12 @@ TIN = {
 		"Ngay khi tệp trong thư đối tác đọc lỗi hoặc thư báo cáo không có tệp đọc được.", "canh_bao", "he_thong"),
 }
 
+# v817 (anh Việt 13/12/2026: "138 loại tin nhiều quá lại còn trùng nhau"): người dùng
+# tích ở ô Tin nhận theo danh mục GOM (34 loại, tách theo bộ phận), không theo 138 mã
+# nguồn ở trên. Mã nguồn vẫn là mã ghi trên từng tin (chuông, chống trùng, kiểm lại).
+# TIN_GOP: mã gom -> (bộ phận, tên, giải thích, nhóm hiển thị, [mã nguồn]); GOP: mã nguồn -> mã gom.
+TIN_GOP, GOP = tin_gop.dung_danh_muc(TIN, BO_PHAN)
+
 # Codex #413 P2: tin "việc cần làm" phải kiểm lại việc còn mở ngay trước khi
 # gửi. Mã kiểm -> hàm(nguon) trả True nếu việc vẫn cần làm. Chỉ tra trong bảng
 # này, không gọi hàm theo tên tuỳ ý.
@@ -434,6 +449,8 @@ BO_QUA = "Bỏ qua (đã xử lý)"
 CHO_GUI = "Chờ gửi"
 DANG_GUI = "Đang gửi"
 CHUA_RO = "Chưa rõ"
+# v817: tin giữ lại tới giờ gom (tin_gop.GIO_GOM), rồi mỗi nhóm nhận một tin gộp.
+HOAN_GOM = "Hoãn gom"
 # Dòng nằm "Đang gửi" quá chừng này phút là worker đã chết TRƯỚC khi gọi Zalo
 # (trước khi gọi máy luôn đổi sang "Chưa rõ"), nên trả về Chờ gửi là an toàn.
 KET_PHUT = 10
@@ -496,12 +513,22 @@ TIN_MOC = {
 	"ht_ds_tep_loi": "ht_ds_hop_thu_loi",
 }
 
+# Rà trước phát hành #779 (15/12/2026): tin có thể mang thông tin người ngoài (hồ sơ ứng
+# viên) chỉ tới nhóm đã TÍCH RÕ mã nguồn hoặc mã gom của nó. Không tự tích theo mốc, nhóm
+# để trống Tin nhận (nhận theo Loại tin, Chủ đề) không nhận. Chưa nhóm nào chọn thì không
+# gửi Zalo, việc nằm lại trong app (màn Ứng viên).
+CHI_KHI_TICH = frozenset({"bgd_ung_vien_qua_han"})
+
 
 def tin_them_theo_moc(tin_nhan, moi, moc):
 	"""THUẦN (v670): chuỗi Tin nhận mới của một nhóm khi tích thêm `moi` cho nhóm
 	đang nhận `moc`; None nếu không đổi (nhóm nhận tất cả, chưa nhận mốc, đã có)."""
 	cu = [m.strip() for m in str(tin_nhan or "").replace(";", ",").split(",") if m.strip()]
-	if not cu or moc not in cu or moi in cu:
+	# v817: nhóm đã đổi sang mã gom thì mốc tính theo mã gom của mốc, và tích mã gom
+	# của tin mới (đã có thì thôi: tin mới tự tới nhóm qua mã gom).
+	dang_nhan_moc = moc in cu or GOP.get(moc) in cu
+	moi = GOP.get(moi, moi) if GOP.get(moc) in cu else moi
+	if not cu or not dang_nhan_moc or moi in cu or GOP.get(moi) in cu:
 		return None
 	return ", ".join(cu + [moi])
 
@@ -527,6 +554,28 @@ def tich_theo_moc(cac_ma):
 			frappe.db.set_value("Vagabond Kenh Zalo", r["name"], "tin_nhan", moi, update_modified=False)
 			doi += 1
 	frappe.clear_cache(doctype="Vagabond Settings")
+	return doi
+
+
+def doi_sang_tin_gop():
+	"""v817: đổi ô Tin nhận của mọi nhóm Zalo từ mã nguồn sang mã gom (TIN_GOP).
+
+	Nhóm nhận ĐÚNG các tin như trước (tin_gop.doi_tin_nhan: tích đủ cả loại mới đổi sang
+	mã gom, tích một phần giữ mã nguồn), không nhận thêm tin nào. Nhóm để trống giữ
+	nguyên. Tin mới bgd_ung_vien_qua_han không tự tích (CHI_KHI_TICH). Chạy lại không đổi.
+	Không commit (bản vá chạy giữa lượt cập nhật site). Trả số nhóm đã đổi."""
+	if not frappe.db.has_column("Vagabond Kenh Zalo", "tin_nhan"):
+		return 0
+	rows = frappe.get_all("Vagabond Kenh Zalo", filters={"parenttype": "Vagabond Settings", "parentfield": "zalo_nhom"},
+		fields=["name", "tin_nhan"], order_by="idx asc", limit_page_length=0)
+	doi = 0
+	for r in rows:
+		moi = tin_gop.doi_tin_nhan(r.get("tin_nhan"), GOP, TIN_GOP)
+		if moi:
+			frappe.db.set_value("Vagabond Kenh Zalo", r["name"], "tin_nhan", moi, update_modified=False)
+			doi += 1
+	if doi:
+		frappe.clear_cache(doctype="Vagabond Settings")
 	return doi
 
 
@@ -615,8 +664,12 @@ def chon_nhom(ds, loai, chu_de, ma_tin=None):
 			continue
 		tn = tach_ds(r.get("tin_nhan"))
 		if tn:
-			if ma_tin and ma_tin in tn:
+			# v817: nhóm tích mã gom thì nhận mọi mã nguồn gộp vào đó; mã nguồn đã tích
+			# (nhóm chưa qua bản vá đổi tick) vẫn nhận như cũ.
+			if ma_tin and (ma_tin in tn or GOP.get(ma_tin) in tn):
 				ra.append(r)
+			continue
+		if ma_tin in CHI_KHI_TICH:
 			continue
 		lt, cd = tach_ds(r.get("loai_tin")), tach_ds(r.get("chu_de"))
 		if lt and loai not in lt:
@@ -678,7 +731,7 @@ def kiem_bo_loc(ds):
 			loi.append("dòng %s Chủ đề không có: %s" % (i, ", ".join(la_cd)))
 		# v604: mã tin lạ (gõ tay, hoặc tin đã bỏ khỏi danh mục) thì nhóm lặng lẽ
 		# không nhận gì; chặn lúc lưu, nói tên nhóm để người sửa biết mở nhóm nào.
-		la = sorted(tach_ds(r.get("tin_nhan")) - set(TIN))
+		la = sorted(tach_ds(r.get("tin_nhan")) - set(TIN) - set(TIN_GOP))
 		if la:
 			la_tin.append("nhóm %s có %d tin không còn trong danh mục (%s)" % (
 				str(r.get("ten_nhom") or "").strip() or ("dòng %s" % i), len(la), ", ".join(la)))
@@ -787,7 +840,31 @@ def dong_gop(noi_dung):
 	return d[:TOI_DA_DONG_GOP]
 
 
-def chia_lo_gop(dong, tieu_de="Tin trong giờ im"):
+def dong_gom(noi_dung):
+	"""THUẦN (v817, Codex #779 P2): một dòng của tin gộp theo giờ, GIỮ đủ chi tiết.
+
+	Khác dong_gop (giờ im, chỉ dòng đầu): tin gốc thường để tên kho, mặt hàng, số tồn,
+	mã phiếu, số tiền ở các dòng "- ...", nên dòng gom giữ tiêu đề (bỏ biểu tượng và
+	loại tin), mọi dòng chi tiết nối bằng "; ", rồi đường mở. Dài quá TOI_DA_DONG_GOP
+	thì trả None để người gọi gửi nguyên văn, không cắt mất chữ."""
+	ds = [x.strip() for x in str(noi_dung or "").split("\n") if x.strip()]
+	if not ds:
+		return ""
+	dau = ds[0]
+	for bt, ten in LOAI.values():
+		tien_to = "%s %s: " % (bt, ten.upper())
+		if dau.startswith(tien_to):
+			dau = dau[len(tien_to):]
+			break
+	mo = [x for x in ds[1:] if x.startswith("Mở")]
+	than = [x[2:].strip() if x.startswith("- ") else x for x in ds[1:] if not x.startswith("Mở")]
+	d = dau + ((": " + "; ".join(than)) if than else "")
+	if mo:
+		d += " | " + mo[0]
+	return d if len(d) <= TOI_DA_DONG_GOP else None
+
+
+def chia_lo_gop(dong, tieu_de="Tin trong giờ im", loai="ban_tin"):
 	"""THUẦN: chia các dòng tin gộp thành nhiều tin, mỗi tin <= TOI_DA_KY_TU.
 
 	Codex #413 P1: trước đây gộp hết vào MỘT tin rồi cắt ở 2.000 ký tự, việc
@@ -808,7 +885,7 @@ def chia_lo_gop(dong, tieu_de="Tin trong giờ im"):
 	ra, k = [], len(nhom)
 	for j, idx in enumerate(nhom):
 		tieu = "%s (%s tin%s)" % (tieu_de, len(idx), (", phần %s/%s" % (j + 1, k)) if k > 1 else "")
-		ra.append((soan_tin("ban_tin", tieu, [dong[i] for i in idx]), idx))
+		ra.append((soan_tin(loai, tieu, [dong[i] for i in idx]), idx))
 	return ra
 
 
@@ -824,6 +901,41 @@ def chia_lo_gui(con):
 		anh = str(r.get("anh") or "").strip()
 		if anh:
 			ra.append((r.get("noi_dung") or "", [i], anh))
+	return ra
+
+
+def soan_lo_gom(con, ngay=""):
+	"""THUẦN (v817): các tin giữ tới giờ gom của MỘT nhóm thành những lần gửi.
+
+	con: [{"ma_tin", "noi_dung", "anh"}] theo thứ tự tạo. Mỗi dòng gom (TIN_GOP) một tin
+	tiêu đề là tên dòng gom và ngày; dòng gom bản tin dài (tin_gop.GOM_NGUYEN_VAN) nối
+	nguyên văn, dòng gom khác mỗi tin một dòng (dong_gom: tiêu đề, chi tiết, đường mở;
+	tin quá dài gửi nguyên văn riêng). Tin có ảnh gửi
+	riêng kèm ảnh. Trả [(nội dung, [chỉ số trong con], ảnh hoặc None)]."""
+	ra, anh = [], []
+	for (g, tieu_rieng), idx in tin_gop.chia_theo_dong_gom(con, GOP):
+		chu = [i for i in idx if not str(con[i].get("anh") or "").strip()]
+		anh += [i for i in idx if str(con[i].get("anh") or "").strip()]
+		if not chu:
+			continue
+		loai_gom = g.split("_")[0]
+		if loai_gom in tin_gop.GOM_NGUYEN_VAN:
+			for tin, j in tin_gop.noi_nguyen_van([con[i].get("noi_dung") for i in chu], TOI_DA_KY_TU):
+				ra.append((tin, [chu[k] for k in j], None))
+			continue
+		ten = TIN_GOP[g][1] if g in TIN_GOP else "Tin gộp"
+		loai = "viec" if loai_gom[:1] == "v" else ("canh_bao" if loai_gom[:1] == "c" else "ban_tin")
+		tieu = ("%s %s" % (tieu_rieng or ten, ngay)).strip()
+		dong = [dong_gom(con[i].get("noi_dung")) for i in chu]
+		dai = [chu[k] for k, d in enumerate(dong) if d is None]
+		gon = [(chu[k], d) for k, d in enumerate(dong) if d is not None]
+		if gon:
+			for tin, j in chia_lo_gop([d for _, d in gon], tieu, loai):
+				ra.append((tin, [gon[k][0] for k in j], None))
+		for i in dai:
+			ra.append((con[i].get("noi_dung") or "", [i], None))
+	for i in sorted(anh):
+		ra.append((con[i].get("noi_dung") or "", [i], str(con[i].get("anh")).strip()))
 	return ra
 
 
@@ -1408,8 +1520,8 @@ def _nhan_mot(ten):
 	frappe.db.sql("""update `tabVagabond Tin Kenh` set trang_thai='Đang gửi', ma_lo=%s, modified=%s
 		where name=%s and trang_thai=%s""", (ma, now_datetime(), ten, CHO_GUI))
 	frappe.db.commit()
-	r = frappe.db.get_value("Vagabond Tin Kenh", ten, ["name", "chat_id", "loai", "noi_dung", "kiem", "nguon", "ma_lo", "anh"],
-		as_dict=True)
+	r = frappe.db.get_value("Vagabond Tin Kenh", ten, ["name", "chat_id", "loai", "noi_dung", "kiem", "nguon", "ma_lo", "anh",
+		"ma_tin"], as_dict=True)
 	return r if r and r.get("ma_lo") == ma else None
 
 
@@ -1421,6 +1533,12 @@ def _gui_mot(ten, theo_chat, gio):
 	if not n or not cint(n.get("bat")):
 		frappe.db.set_value("Vagabond Tin Kenh", ten, {"trang_thai": BO_QUA, "loi": NHOM_TAT,
 			"luc_gui": now_datetime()})
+		frappe.db.commit()
+		return
+	# v817: tin thuộc lượt gom (việc buổi sáng, nhật ký cuối ngày) giữ lại, xa_tin_gom gửi
+	# một tin gộp tới giờ gom. Đứng TRƯỚC giờ im: tới giờ gom mà nhóm đang im thì chờ hết im.
+	if r.get("ma_tin") in tin_gop.GIO_GOM:
+		frappe.db.set_value("Vagabond Tin Kenh", ten, {"trang_thai": HOAN_GOM, "ma_lo": None})
 		frappe.db.commit()
 		return
 	if r.get("loai") != "canh_bao" and trong_gio_im(gio, n.get("im_tu"), n.get("im_den")):
@@ -1466,6 +1584,11 @@ def quet_cho_gui():
 	# "Đang gửi"; quá KET_PHUT phút thì trả về Chờ gửi, xoá mã lô để lượt cũ (nếu
 	# còn sống) không gửi được nữa.
 	han = add_to_date(now_datetime(), minutes=-KET_PHUT)
+	# v817: dòng gộp kẹt của lượt gom về lại Hoãn gom (không thành tin giờ im).
+	ma_gom = sorted(tin_gop.GIO_GOM)
+	frappe.db.sql("""update `tabVagabond Tin Kenh` set trang_thai=%s, ma_lo=null, modified=%s
+		where trang_thai='Đang gửi gộp' and modified < %s and ma_tin in (""" + ", ".join(["%s"] * len(ma_gom)) + ")",
+		tuple([HOAN_GOM, now_datetime(), han] + ma_gom))
 	for cu, moi in ((DANG_GUI, CHO_GUI), ("Đang gửi gộp", "Hoãn giờ im")):
 		# Vòng 10: dòng gộp kẹt cũng chưa gọi Zalo (có mốc Chưa rõ), trả về Hoãn giờ im
 		# để lượt xả sau gửi lại.
@@ -1511,7 +1634,7 @@ def _bo_hoan_nhom_tat(dang_bat):
 	để bật lại nhóm sau này không bắn ra tin cũ."""
 	# Giờ lấy từ máy chủ ứng dụng (múi giờ của site), không lấy giờ của MariaDB
 	# vì múi giờ cơ sở dữ liệu có thể khác.
-	q = "update `tabVagabond Tin Kenh` set trang_thai=%s, loi=%s, luc_gui=%s where trang_thai='Hoãn giờ im'"
+	q = "update `tabVagabond Tin Kenh` set trang_thai=%s, loi=%s, luc_gui=%s where trang_thai in ('Hoãn giờ im', 'Hoãn gom')"
 	if dang_bat:
 		q += " and chat_id not in (" + ", ".join(["%s"] * len(dang_bat)) + ")"
 	frappe.db.sql(q, tuple([BO_QUA, NHOM_TAT, now_datetime()] + list(dang_bat)))
@@ -1550,23 +1673,78 @@ def xa_gio_im():
 			continue
 		# Codex #504 P2: tin có ảnh bảng (tồn cuối ngày, sản lượng) không gộp được vào tin
 		# chữ, nên gửi riêng từng tin kèm ảnh, theo đúng thứ tự; tin chữ gộp như cũ.
-		for tin, idx, anh in chia_lo_gui(con):
-			if not _moc_chua_ro([con[i].name for i in idx], ma):
-				break
-			tt, loi = _gui_zalo(chat, tin, anh)
-			if tt == MANG_LOI:
-				# Mạng hỏng trước khi gửi: phần này và mọi phần chưa gọi của lô về Hoãn
-				# giờ im để lượt xả sau gửi lại; dừng nhóm này.
-				for i in idx:
-					frappe.db.set_value("Vagabond Tin Kenh", con[i].name, {"trang_thai": "Hoãn giờ im", "ma_lo": None, "loi": loi})
-				frappe.db.sql("""update `tabVagabond Tin Kenh` set trang_thai='Hoãn giờ im', ma_lo=null, modified=%s
-					where ma_lo=%s and trang_thai='Đang gửi gộp'""", (now_datetime(), ma))
-				frappe.db.commit()
-				break
+		_gui_cac_phan(chat, con, chia_lo_gui(con), ma, "Hoãn giờ im")
+
+
+def _gui_cac_phan(chat, con, cac_phan, ma, giu):
+	"""Gửi từng phần của một lô đã nhận (ma_lo=ma). Mạng hỏng thì phần này và mọi phần
+	chưa gọi về trạng thái giữ `giu` để lượt sau gửi lại. Dùng chung cho xả giờ im và gom."""
+	for tin, idx, anh in cac_phan:
+		if not _moc_chua_ro([con[i].name for i in idx], ma):
+			break
+		tt, loi = _gui_zalo(chat, tin, anh)
+		if tt == MANG_LOI:
 			for i in idx:
-				frappe.db.set_value("Vagabond Tin Kenh", con[i].name, {
-					"trang_thai": "Đã gửi gộp" if tt == "Đã gửi" else tt, "loi": loi, "luc_gui": now_datetime()})
+				frappe.db.set_value("Vagabond Tin Kenh", con[i].name, {"trang_thai": giu, "ma_lo": None, "loi": loi})
+			frappe.db.sql("""update `tabVagabond Tin Kenh` set trang_thai=%s, ma_lo=null, modified=%s
+				where ma_lo=%s and trang_thai='Đang gửi gộp'""", (giu, now_datetime(), ma))
 			frappe.db.commit()
+			break
+		for i in idx:
+			frappe.db.set_value("Vagabond Tin Kenh", con[i].name, {
+				"trang_thai": "Đã gửi gộp" if tt == "Đã gửi" else tt, "loi": loi, "luc_gui": now_datetime()})
+		frappe.db.commit()
+
+
+def _nhan_lo_gom(chat_id, ma_lo, bay_gio):
+	"""v817: nhận NGUYÊN TỬ các tin Hoãn gom đã tới giờ gom của một nhóm (UPDATE có điều
+	kiện theo tên và trạng thái, hai lượt chạy chồng thì mỗi dòng chỉ một lượt nhận)."""
+	# Codex #779 P2: lọc tới giờ TRƯỚC khi cắt lô. Đọc theo trang các dòng đang giữ (chỉ
+	# tên, mã, giờ tạo), gom đủ LO_GOP dòng đã tới giờ; dòng chưa tới giờ (vd. nhật ký
+	# 22:00) đứng trước không chắn dòng tới giờ (vd. việc kho 06:00) phía sau.
+	ten, dau = [], 0
+	while len(ten) < LO_GOP:
+		ds = frappe.get_all("Vagabond Tin Kenh", filters={"chat_id": chat_id, "trang_thai": HOAN_GOM},
+			fields=["name", "ma_tin", "creation"], order_by="creation asc, name asc",
+			limit_start=dau, limit_page_length=LO_GOP)
+		ten += [r.name for r in ds if tin_gop.den_luot_gom(r.get("ma_tin"), r.get("creation"), bay_gio)]
+		if len(ds) < LO_GOP:
+			break
+		dau += LO_GOP
+	ten = ten[:LO_GOP]
+	if not ten:
+		return []
+	frappe.db.sql("update `tabVagabond Tin Kenh` set trang_thai='Đang gửi gộp', ma_lo=%s, modified=%s where trang_thai=%s"
+		" and name in (" + ", ".join(["%s"] * len(ten)) + ")", tuple([ma_lo, now_datetime(), HOAN_GOM] + ten))
+	frappe.db.commit()
+	return frappe.get_all("Vagabond Tin Kenh", filters={"ma_lo": ma_lo},
+		fields=["name", "noi_dung", "kiem", "nguon", "anh", "ma_tin"], order_by="creation asc", limit_page_length=LO_GOP)
+
+
+def xa_tin_gom():
+	"""v817, 5 phút một lần: nhóm nào có tin giữ đã tới giờ gom (tin_gop.GIO_GOM) thì gửi
+	mỗi dòng gom một tin. Nhóm đang giờ im thì chờ hết im (tin gom không phải cảnh báo).
+	Trước khi gửi vẫn hỏi lại việc còn mở và soạn lại như tin thường."""
+	if not _bat():
+		return
+	bay_gio = now_datetime()
+	gio = bay_gio.strftime("%H:%M")
+	for n in _cac_nhom():
+		chat = str(n.get("chat_id") or "").strip()
+		if not cint(n.get("bat")) or not chat or trong_gio_im(gio, n.get("im_tu"), n.get("im_den")):
+			continue
+		ma = frappe.generate_hash(length=20)
+		con = []
+		for r in _nhan_lo_gom(chat, ma, bay_gio):
+			tin = _soan_lai(r.name, r) if _con_can(r.get("kiem"), r.get("nguon")) else None
+			if tin is not None:
+				r["noi_dung"] = tin
+				con.append(r)
+			else:
+				frappe.db.set_value("Vagabond Tin Kenh", r.name, {"trang_thai": BO_QUA, "luc_gui": now_datetime()})
+		frappe.db.commit()
+		if con:
+			_gui_cac_phan(chat, con, soan_lo_gom(con, bay_gio.strftime("%d/%m")), ma, HOAN_GOM)
 
 
 # ------------------------------------------------------------ CỬA NGÕ
@@ -1834,7 +2012,8 @@ def xem_truoc(loai="viec"):
 def go_ma_da_bo(tin_nhan, danh_muc=None):
 	"""THUẦN: (chuỗi Tin nhận mới, [mã đã gỡ]). Giữ thứ tự và các mã còn trong
 	danh mục; không có mã nào bị gỡ thì trả nguyên chuỗi cũ."""
-	dm = set(TIN if danh_muc is None else danh_muc)
+	# Codex #779 P1: từ v817 ô Tin nhận lưu mã GOM (TIN_GOP), mã nguồn (TIN) vẫn hợp lệ.
+	dm = (set(TIN) | set(TIN_GOP)) if danh_muc is None else set(danh_muc)
 	ma = [x.strip() for x in str(tin_nhan or "").replace(";", ",").split(",") if x.strip()]
 	bo = [x for x in ma if x not in dm]
 	if not bo:

@@ -392,17 +392,17 @@ Thông báo bắn cho người phải xử lý bước kế tiếp, theo chức 
 | Trình duyệt này không có Web Push. | Dùng Safari trên iPhone hoặc Chrome trên Android |
 
 ## Chọn tin Zalo cho từng nhóm nhận tin
-Từ khoá: nhóm Zalo, nhóm nhận tin, chọn tin nhận, tìm tin Zalo, tin Zalo nội bộ, cảnh báo Zalo, giờ im, mã nhóm, thêm nhóm Zalo, thư cảnh báo, không nhận được tin Zalo
+Từ khoá: nhóm Zalo, nhóm nhận tin, chọn tin nhận, tìm tin Zalo, tin Zalo nội bộ, 34 loại tin, giờ im, mã nhóm, thêm nhóm Zalo, không nhận được tin Zalo
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Quản trị hệ thống | Cài đặt lõi và API (/cai-dat-loi-va-api), nhóm Tin nhắn & cảnh báo | [[Chọn tin nhận]] |
 
-Tin báo nội bộ chỉ đi nhóm Zalo. Mỗi nhóm tích đúng tin cần nhận.
+Tin nội bộ chỉ đi nhóm Zalo: 34 loại, tách theo bộ phận, tích một loại là nhận đủ tin ở dòng Gồm.
 
 **Các bước**
 1. Trong Zalo: thêm bot vào nhóm, gõ @ chọn bot rồi gửi một lần. Bot trả lời mã nhóm.
-2. App: Cài đặt, [[Cài đặt lõi và API]], nhóm Tin nhắn & cảnh báo, bấm [[Thêm nhóm nhận tin]] (hoặc bấm một nhóm có sẵn).
+2. App: Cài đặt, [[Cài đặt lõi và API]], nhóm Tin nhắn & cảnh báo, bấm [[Thêm nhóm nhận tin]] (hoặc nhóm có sẵn).
 3. Gõ Tên nhóm, bấm [[Chọn nhóm đã nhắn bot]], chọn đúng mã nhóm.
 4. Bấm [[Chọn tin nhận]], gõ chữ vào ô tìm (vd: đối soát), tích tin, bấm [[Xong]].
 5. Giờ im nếu cần: điền đủ hai ô dạng HH:MM. Bấm [[Xong]].
@@ -416,11 +416,11 @@ Tin báo nội bộ chỉ đi nhóm Zalo. Mỗi nhóm tích đúng tin cần nh�
 | ... phải dạng HH:MM từ 00:00 đến 23:59 | Gõ lại, ví dụ 22:00 |
 
 **Lưu ý**
-- Không tích tin nào thì nhóm nhận theo Loại tin và Chủ đề như cũ.
-- Chip Đã tích chỉ hiện tin đang nhận. Tin ẩn khi tìm vẫn giữ ô tích.
-- Giờ im chỉ Cảnh báo được gửi, tin khác gộp gửi sau. Nhóm nhận Báo cáo cuối ngày đừng im lúc 23:30.
-- Thẻ Thư cảnh báo vàng: có nhóm nhận tin Email của tiệm không gửi được mà Zalo Bot đang tắt.
-- Desk cũng có nút Chọn tin nhận và ô tìm.
+- Không tích tin nào thì nhóm nhận theo Loại tin và Chủ đề.
+- Tick cũ giữ đúng tin đang nhận. Ô tô nửa: nhận một phần, dòng nâu ghi tin nhận thêm nếu bấm.
+- Chip Đã tích chỉ hiện tin đang nhận. Tin ẩn khi tìm vẫn giữ tích.
+- Giờ im chỉ Cảnh báo được gửi, tin khác gửi sau. Nhóm nhận Bản tin tối đừng im lúc 23:50.
+- Thẻ Thư cảnh báo vàng: nhóm nhận tin Email lỗi mà Zalo Bot tắt.
 
 ## Thêm bot Zalo khi bot chính đầy nhóm
 Từ khoá: bot Zalo thứ hai, thêm bot, bot đầy nhóm, vượt quá số lượng nhóm, token bot, nối bot, đổi token, gửi bằng bot số, Zalo Bot Manager
@@ -491,23 +491,21 @@ Tin chỉ tới nhóm đã tích tin đó. Tên đúng như trong hộp Chọn t
 | Giờ | Tin | Bộ phận |
 |---|---|---|
 | 05:00 | Kế hoạch sản xuất hôm nay (05:00) | Bếp |
-| 05:00 | Điểm khách hết hạn: máy tự dừng vì chạm trần | Kế toán |
-| 07:00 | Lô sắp hết hạn trong 3 ngày (07:00) | Kho |
-| 07:00 | Tồn kho dưới mức tối thiểu (07:00) | Kho |
+| 06:00 | Việc kho đầu ngày (06:00) | Kho |
+| 06:00 | Kiểm kê sáng của bếp | Bếp |
 | 07:30 | Kẹt ghi sổ, kẹt hoá đơn cuối ngày | Kế toán |
-| 08:00 | Tiền vào tài khoản công ty chưa gắn chứng từ (08:00) | Kế toán |
 | 08:00 | Đơn mua trễ hẹn chưa về đủ (08:00) | Thu mua |
 | 08:00 | Lệnh sản xuất quá ngày chưa ghi hoàn tất (08:00) | Bếp |
-| 08:00 | Yêu cầu điều chuyển treo quá 2 ngày (08:00) | Kho |
-| 08:00 | Tồn âm trên máy (08:00) | Kho |
 | 08:25 | Hàng về quá 3 ngày chưa có hoá đơn (08:25) | Thu mua |
-| 08:25 | Hoá đơn đầu vào m-invoice tắc nhịp hoặc trùng | Kế toán |
+| 09:00 | Việc kế toán buổi sáng (09:00) | Kế toán |
+| 09:00, 15:00 | Yêu cầu mua mới | Thu mua |
 | Thứ Hai 08:00 | Dữ liệu để tính hao hụt (thứ Hai 08:00) | Kế toán |
 | Thứ Hai 08:00 | Dữ liệu sản xuất cần ghi đủ (thứ Hai 08:00) | Bếp |
 | Thứ Hai 08:05 | Hàng nằm im 30 ngày (Thứ Hai 08:05) | Kho |
 
 **Lưu ý**
 - Không có gì để báo thì máy không gửi. Tin kẹt ghi sổ còn gửi 20 và 45 phút sau giờ chuỗi cuối ngày.
+- Tin gộp: xem mục Tin Zalo gộp theo giờ và nhật ký cuối ngày.
 - Giờ im trùng giờ gửi thì tin bị gộp gửi khi hết giờ im.
 - Tin nào tới nhóm nào: việc này do giám đốc quyết.
 
@@ -526,19 +524,48 @@ Tin theo giờ buổi tối và tin nhắc lặp theo nhịp. Tên đúng như t
 | 20:30 | Tổng yêu cầu sản xuất cho ngày mai (20:30) | Bếp |
 | 20:45 | Thiếu nguyên liệu cho yêu cầu ngày mai (20:45) | Bếp |
 | 21:00 | Sản lượng cuối ngày từng bếp, kèm ảnh bảng (21:00) | Bếp |
+| 22:00 | Nhật ký cuối ngày (tin gộp) | Từng bộ phận |
 | 23:00 | Tồn bánh cuối ngày từng chi nhánh, kèm ảnh bảng (23:00) | Kho |
-| 23:30 | Báo cáo cuối ngày (23:30) | Ban giám đốc |
+| 23:50 | Bản tin tối cho giám đốc (23:50) | Ban giám đốc |
 | 23:55 | Đơn chưa ghi sổ còn sót lúc 23:55 | Kế toán |
 | 23:55 | Đã ghi sổ mà chưa xuất hoá đơn điện tử | Kế toán |
 | 02:00 | Đơn có hoá đơn trùng (doanh thu tính đôi) | Kế toán |
 | Mỗi 15 phút | Đặt bàn còn 3 giờ mà chưa xác nhận | Bán hàng, cửa hàng |
 | Mỗi giờ | Hàng chuyển tới quá 2 giờ chưa xác nhận | Kho |
 | Mỗi giờ | Hồ sơ quá 24 giờ chưa ai gọi | Nhân sự |
+| Mỗi giờ | Hồ sơ quá 3 ngày chưa ai gọi | Ban giám đốc |
 
 **Lưu ý**
 - Báo cáo cuối ngày có doanh thu, giảm giá, sửa huỷ và mục Cần để ý; số giống màn Báo cáo.
-- Các tin còn lại trong hộp Chọn tin nhận gửi ngay khi việc xảy ra (phiếu ghi sổ, đơn web mới, yêu cầu mới...).
+- Tin còn lại gửi ngay khi việc xảy ra, trừ tin gộp theo giờ.
 - Ngưỡng của mục Cần để ý: việc này do giám đốc quyết.
+
+## Tin Zalo gộp theo giờ và nhật ký cuối ngày
+Từ khoá: tin gộp, gom tin Zalo, 34 loại tin, nhật ký kho, nhật ký cuối ngày, tin 22 giờ, bậc nhắc, lên giám đốc, phiếu kho đã xong
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản trị hệ thống chọn nhóm nhận | Cài đặt lõi và API (/cai-dat-loi-va-api) | [[Chọn tin nhận]] |
+
+Từ v817 tin nhỏ được giữ tới giờ gộp rồi gửi một tin, mỗi việc một dòng.
+
+**Giờ gộp**
+| Giờ | Tin trong hộp Chọn tin nhận | Gồm |
+|---|---|---|
+| 06:00 | Việc kho đầu ngày (06:00) | Lô sắp hết hạn, tồn dưới mức, tồn âm, yêu cầu điều chuyển treo |
+| 06:00 | Kiểm kê sáng của bếp | Kiểm kê sáng |
+| 09:00 | Việc kế toán buổi sáng (09:00) | Tiền chưa gắn chứng từ, đối soát lệch, hoá đơn đầu vào, điểm khách hết hạn |
+| 09:00, 15:00 | Việc thu mua | Yêu cầu mua mới |
+| 22:00 | Nhật ký kho cuối ngày (22:00) | Phiếu nhập, chuyển, nhận, huỷ, xuất nội bộ, giao sỉ, kiểm kê đã ghi sổ |
+| 22:00 | Nhật ký kho, kèm giá vốn (Kế toán) | Huỷ hàng, kiểm kê lệch |
+| 22:00 | Phiếu chi, đề nghị chi tới lượt bạn | Phiếu đã chi trong ngày |
+| 22:00 | Nhật ký bếp, nhật ký thu mua (22:00) | Lệnh đã xuất nguyên liệu, đơn mua vừa đặt |
+| 23:50 | Bản tin tối cho giám đốc (23:50) | Báo cáo cuối ngày, tiền cuối ngày |
+
+**Lưu ý**
+- Phiếu kho đã xong không còn báo từng phiếu. Đơn web vẫn báo từng đơn.
+- Bậc nhắc: tới hạn nhắc người làm, quá 1 ngày lên quản lý, quá 3 ngày lên giám đốc. Kiểm kê chờ duyệt lên giám đốc sau 72 giờ, ứng viên quá 3 ngày chỉ báo nhóm đã tích tin đó, không kèm tên, số điện thoại.
+- Giờ im trùng giờ gộp thì tin gửi khi hết giờ im.
 
 ## Cài đặt SePay nhận giao dịch ngân hàng
 Từ khoá: SePay, webhook, sao kê, giao dịch ngân hàng, khoá HMAC, secret key, whsec, bản đồ tài khoản, nạp bù sao kê, tiền về không thấy, bank, ACB, MB
