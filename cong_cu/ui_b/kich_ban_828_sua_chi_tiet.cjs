@@ -32,3 +32,34 @@ module.exports = [
     await t.evaluate(function () { var b = document.querySelector('.sh .shb'); b.scrollTop = 99999; }); await t.waitForTimeout(300); } },
   { ten: 'xem-pancake', cho: '.gwrap', du_lieu: dl, mo: function (t) { return moDon(t, 'pancake:PC-55120'); } }
 ];
+
+/* Codex #791 vòng 3: đi THẬT cả chuỗi trên app_bep.js (chỉ giả biên API): Quản lý đơn hàng đặt trước, bấm đơn chat,
+ * sửa lời chúc, bấm Thêm món, đổi địa chỉ, đồng ý Bỏ thay đổi, tới thẻ Tạo đơn ở chế độ sửa của ĐÚNG đơn
+ * (htkTaoDon đọc HTK_SUA, gọi mo_sua_don). Sai bước nào thì ném lỗi, ô chụp báo LỖI.
+ * Dữ liệu hội thoại, thẻ Tạo đơn lấy từ kịch bản v780 (dữ liệu bịa). */
+var K780 = require('./kich_ban_780_sua_don.cjs');
+var DU780 = K780.filter(function (m) { return m.ten === 'the-sua-don'; })[0].du_lieu;
+var dlTD = JSON.parse(JSON.stringify(DU780));
+Object.keys(dl).forEach(function (k) { if (k !== 'vagabond.sua_don.mo_sua_don') dlTD[k] = dl[k]; });
+dlTD['vagabond.so_don.danh_sach'].message.rows.forEach(function (r) { if (r.ma === 'DHT-00012') { r.sua = 'DHT-A'; r.mo = 'HT-1'; } });
+async function chuoiThemMon(t) {
+  var goi = [];
+  t.on('request', function (q) {
+    if (q.url().indexOf('vagabond.sua_don.mo_sua_don') >= 0) goi.push(q.postData() || q.url());
+  });
+  await moDon(t, 'chat:DHT-00012');
+  if (goi.length !== 1 || goi[0].indexOf('DHT-A') < 0) throw new Error('mở chi tiết không gọi mo_sua_don đúng đơn: ' + JSON.stringify(goi));
+  await t.fill('.sh [data-sddo="loi_chuc"]', 'Lời chúc sửa dở');
+  await t.click('#sddDoiMon');
+  await t.waitForSelector('.sh [data-y]');
+  var cau = await t.evaluate(function () { return document.querySelector('.sh [data-y]').closest('.sh').innerText; });
+  if (cau.indexOf('Bỏ thay đổi chưa lưu') < 0) throw new Error('không hỏi Bỏ thay đổi: ' + cau);
+  await t.click('.sh [data-y]');
+  await t.waitForSelector('.hk-suaw', { timeout: 10000 });
+  var dai = await t.evaluate(function () { return document.querySelector('.hk-suaw').innerText; });
+  if (dai.indexOf('VGB2612D0123') < 0) throw new Error('thẻ Tạo đơn không ở chế độ sửa đúng đơn: ' + dai);
+  if (goi.length !== 2 || goi[1].indexOf('DHT-A') < 0) throw new Error('thẻ Tạo đơn không gọi mo_sua_don đúng đơn: ' + JSON.stringify(goi));
+  if (await t.$('.sh [data-sddo]')) throw new Error('sheet chi tiết còn mở');
+  await t.waitForTimeout(400);
+}
+module.exports.push({ ten: 'them-mon-toi-the-sua', cho: '.gwrap', du_lieu: dlTD, mo: chuoiThemMon });
