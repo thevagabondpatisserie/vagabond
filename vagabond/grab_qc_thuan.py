@@ -348,7 +348,9 @@ def gui_tao(khoa, pa, cong, nhat_ky, chan, luc=None):
 		return x
 	if chan:
 		return ghi("Bị chặn", ly_do=list(chan))
-	cu = _cuoi([x for x in nhat_ky if x.get("viec") == "tao"], khoa)
+	# Lượt bị chặn không gửi gì đi: bỏ qua khi tìm kết quả gửi trước, kẻo một lượt chặn
+	# chen giữa làm quên lần đã tạo (Thành công) hay lần mất phản hồi (Không rõ).
+	cu = _cuoi([x for x in nhat_ky if x.get("viec") == "tao" and x.get("ket_qua") != "Bị chặn"], khoa)
 	if cu and cu["ket_qua"] == "Thành công":
 		return dict(cu, lap_lai=True)
 	if cu and cu["ket_qua"] == "Đang gửi":

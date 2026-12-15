@@ -379,3 +379,20 @@ def _don_gop_don_vi():
 	r = dict(m[0], so_ngay_ban=1)
 	chon, loai = T.chon_mon([r], 3)
 	la("cần 18 chiếc cho 3 ngày, tồn 10: không đủ tồn", ([x["item"] for x in chon], [x["item"] for x in loai]), ([], ["HOP6"]))
+
+
+@ca("v830 Codex #794: lượt bị chặn chen giữa không làm quên lần đã tạo hay lần mất phản hồi")
+def _chan_chen_giua():
+	nk, c = [], _Cong()
+	la("tạo được", T.gui_tao("K5", {}, c, nk, [])["ket_qua"], "Thành công")
+	la("lượt sau bị chặn", T.gui_tao("K5", {}, c, nk, ["Số dư dưới ngưỡng."])["ket_qua"], "Bị chặn")
+	r = T.gui_tao("K5", {}, c, nk, [])
+	la("hết chặn: dùng kết quả đã tạo", (r["ket_qua"], r.get("lap_lai"), r.get("ma")), ("Thành công", True, "QC-1"))
+	la("chỉ tạo một lần", c.goi.count("tao"), 1)
+	nk, c = [], _Cong(mat_tao=True)
+	T.gui_tao("K6", {}, c, nk, [])
+	T.gui_tao("K6", {}, c, nk, ["Số dư dưới ngưỡng."])
+	c.mat_tao, c.co = False, "QC-7"
+	r = T.gui_tao("K6", {}, c, nk, [])
+	la("mất phản hồi, bị chặn, hết chặn: tìm theo khoá", (r["ket_qua"], r.get("ma"), r.get("tim_lai")), ("Thành công", "QC-7", True))
+	la("không tạo lại", c.goi.count("tao"), 1)
