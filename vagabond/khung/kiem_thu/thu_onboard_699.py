@@ -45,7 +45,9 @@ def _du(**k):
 		"truong_bo_phan": "Người phụ trách Giao hàng", "ngay_bat_dau": "2026-12-01", "luong_chinh_thuc": 7000000,
 		"ten_phu_cap": "Xe máy cá nhân", "phu_cap": 500000,
 		# v728: nơi làm, hình thức, phân loại vào email (dữ liệu giả).
-		"noi_lam": "Điểm bán Mẫu", "hinh_thuc": "Toàn thời gian", "phan_loai": "Chính thức"}
+		"noi_lam": "Điểm bán Mẫu", "hinh_thuc": "Toàn thời gian", "phan_loai": "Chính thức",
+		# v824: thời hạn hợp đồng bắt buộc khi đề xuất.
+		"thoi_han_hd": "12 tháng"}
 	d.update(k)
 	return d
 
@@ -101,7 +103,7 @@ def _kiem_xem_truoc():
 	dung("luu kiểm quyền trước khi trả màn xung đột", src.index("_kiem_xem()", src.index("def luu")) < src.index("_xung_dot(doc, ban_luu)", src.index("def luu")))
 
 
-@ca("v699 chuẩn hoá phiếu: đề xuất phải đủ 8 mục; 0 tháng là không thử việc; ô trống lấy mặc định Cài đặt, không nuốt 0")
+@ca("v699 chuẩn hoá phiếu: đề xuất phải đủ mục (v824 thêm thời hạn hợp đồng); 0 tháng là không thử việc; ô trống lấy mặc định Cài đặt, không nuốt 0")
 def _chuan_phieu():
 	loi, gt = ob.chuan_phieu(_du(), {}, de_xuat=True)
 	la("đủ thì không lỗi", loi, "")
@@ -120,6 +122,7 @@ def _chuan_phieu():
 	dung("email sai bị chặn", ob.chuan_phieu(_du(email="gia huy@"), {}, False)[0])
 	dung("lương âm bị chặn", ob.chuan_phieu(_du(luong_chinh_thuc=-1), {}, False)[0])
 	dung("thử việc 0% bị chặn", ob.chuan_phieu(_du(ty_le_thu_viec=0), {}, False)[0])
+	dung("v824 thử việc 84% bị chặn (Điều 26 tối thiểu 85%)", ob.chuan_phieu(_du(ty_le_thu_viec=84), {}, False)[0])
 	dung("thử việc quá 100% bị chặn", ob.chuan_phieu(_du(ty_le_thu_viec=101), {}, False)[0])
 	dung("tháng lẻ bị chặn", ob.chuan_phieu(_du(thang_thu_viec=1.5), {}, False)[0])
 	dung("có tiền phụ cấp mà thiếu tên", ob.chuan_phieu(_du(ten_phu_cap=""), {}, False)[0])
@@ -149,18 +152,19 @@ def _email():
 	la("đúng 11 mục, đúng thứ tự", [d.split(".")[0] for d in dong], [str(i) for i in range(1, 12)])
 	dung("bộ phận hiện tên, không hiện mã", "Bộ phận: Giao hàng, trưởng bộ phận" in than and "- VGB" not in than)
 	dung("lương có dấu chấm và phụ cấp", "7.000.000 đ/tháng, phụ cấp xe máy cá nhân 500.000 đ/tháng" in than)
-	dung("thử việc 85%", "10. Lương thử việc: 85% lương chính thức" in than)
-	dung("thời gian thử việc tới ngày hết", "11. Thời gian thử việc: 2 tháng từ 01/12/2026, tới 31/01/2027" in than)
+	dung("v824 thử việc một dòng: số tháng, ngày, 85%", "10. Thử việc: 2 tháng từ 01/12/2026 tới 31/01/2027, hưởng 85% lương chính thức" in than)
+	dung("v824 hợp đồng sau thử việc", "11. Thời hạn hợp đồng: 12 tháng, hợp đồng lao động sau thử việc từ 01/02/2027 tới 31/01/2028" in than)
 	td2, than2 = ob.van_ban(p, {}, doi=["luong_chinh_thuc"], lan=2)
 	dung("bản cập nhật có dấu ở tiêu đề", td2.startswith("[Cập nhật lần 1] "))
 	dung("bản cập nhật nói mục đổi", "Bản cập nhật: đổi lương chính thức." in than2)
 	td3, _ = ob.van_ban(p, {"tieu_de_email": "Onboard {ho_ten} {sai_cho}"})
 	la("mẫu tiêu đề sai chỗ trống thì dùng mẫu sẵn", td3, td)
 	_, than4 = ob.van_ban(dict(p, thang_thu_viec=0), {})
-	dung("0 tháng ghi không thử việc", "11. Thời gian thử việc: không thử việc" in than4)
+	dung("0 tháng ghi không thử việc, 100%", "10. Thử việc: không thử việc, hưởng 100% lương chính thức từ ngày bắt đầu" in than4)
+	dung("v824 0 tháng không còn chữ 85%", "85%" not in than4)
 	html = ob.thu_html(td, than)
 	dung("thư đi qua khuôn chung và đủ 11 nhãn", all(n in html for n in ("Họ và tên", "Số điện thoại", "Email", "Bộ phận",
-		"Nơi làm", "Hình thức làm việc", "Phân loại nhân viên", "Ngày bắt đầu tính lương", "Lương chính thức", "Lương thử việc", "Thời gian thử việc")))
+		"Nơi làm", "Hình thức làm việc", "Phân loại nhân viên", "Ngày bắt đầu tính lương", "Lương chính thức", "Thử việc", "Thời hạn hợp đồng")))
 	dung("thoát HTML trong ô người gõ", "&lt;b&gt;" in ob.thu_html(td, ob.van_ban(dict(p, ho_ten="<b>A</b>"), {})[1]))
 
 
@@ -255,6 +259,9 @@ def _app():
 	# Ca "ngày hết thử việc" bên node đọc chính BANG_HET của tệp này, nên app và máy
 	# chủ phải ra cùng ngày trên cùng bảng.
 	dung("node đã chạy đủ bảng ngày hết", ("bang ngay het %d dong" % len(BANG_HET)) in r.stdout)
+	# v824: bảng ngày hợp đồng của thu_onboard_824 cũng chạy bên node.
+	from vagabond.khung.kiem_thu.thu_onboard_824 import BANG_HD
+	dung("node đã chạy đủ bảng ngày hợp đồng", ("bang ngay hop dong %d dong" % len(BANG_HD)) in r.stdout)
 
 
 @ca("v787 kế hoạch #731 phần 5: giữ tài khoản Phòng Nhân sự, công tắc duyệt trên app mặc định tắt; một nguồn quyết người làm bước Phòng Nhân sự")

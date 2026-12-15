@@ -82,6 +82,8 @@ def _dat():
 	la("điền sẵn từ onboard", (d.trang_thai, float(d.luong_chinh_thuc), str(d.ngay_chinh_thuc), str(d.het_thu_viec)),
 		(tv.CHO_DG, 7500000.0, tv.ngay_sau(het), het))
 	la("người chấm là người đề xuất onboard", d.nguoi_danh_gia, goc)
+	# v824: thời hạn hợp đồng đã ghi trên onboard (12 tháng, _du của thu_onboard_699) đi sang phiếu đánh giá.
+	la("thời hạn hợp đồng điền sẵn từ onboard", frappe.db.get_value(tv.DT, ma, "thoi_han_hd"), "12 tháng")
 
 	bep = "bep%s@example.com" % tag
 	frappe.get_doc({"doctype": "User", "email": bep, "first_name": "Bếp thử", "send_welcome_email": 0}).insert(ignore_permissions=True)

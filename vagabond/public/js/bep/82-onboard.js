@@ -56,10 +56,41 @@ function obHetThuViec(ngay, thang) {
   var p = function (n) { return (n < 10 ? '0' : '') + n; };
   return kq.getFullYear() + '-' + p(kq.getMonth() + 1) + '-' + p(kq.getDate());
 }
+/* v824 THUẦN, cùng luật onboard.ty_le_tv, thang_hd, bat_dau_hd, het_hd (ca kiểm chốt hai bên
+   trên cùng bảng): không thử việc là 100% lương; hợp đồng bắt đầu ngày bắt đầu tính lương, có
+   thử việc thì ngày sau ngày hết thử việc; ngày cuối cộng tháng như ngày hết thử việc. */
+var OB_KHONG_XD = 'Không xác định thời hạn';
+function obTyLeTv(thang, tl) { return (+thang || 0) > 0 ? tl : 100; }
+function obThangHd(v) { var m = String(v || '').trim().match(/^(\d+) tháng$/); return m ? +m[1] : null; }
+function obBatDauHd(ngay, thangTv) {
+  var m = String(ngay || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return '';
+  var het = obHetThuViec(ngay, thangTv);
+  if (!het) return m[0];
+  var x = het.split('-'), d = new Date(+x[0], +x[1] - 1, +x[2] + 1);
+  var p = function (n) { return (n < 10 ? '0' : '') + n; };
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+function obHetHd(ngay, thangTv, thoiHan) { return obHetThuViec(obBatDauHd(ngay, thangTv), obThangHd(thoiHan)); }
+/* Câu thời hạn hợp đồng trên màn (cùng ý onboard.dong_hd). */
+function obCauHd(s) {
+  var th = String((s && s.thoi_han_hd) || '').trim();
+  if (!th) return '';
+  var bd = obBatDauHd(s.ngay_bat_dau, s.thang_thu_viec), het = obHetHd(s.ngay_bat_dau, s.thang_thu_viec, th);
+  var ten = (+s.thang_thu_viec ? 'hợp đồng sau thử việc' : 'hợp đồng');
+  if (th === OB_KHONG_XD) return th + (bd ? ', ' + ten + ' từ ' + obDmy(bd) : '');
+  return th + (bd && het ? ', ' + ten + ' từ ' + obDmy(bd) + ' tới ' + obDmy(het) : '');
+}
+function obCauHdO(s) {
+  return obCauHd(s) ? obCauHd(s) + '.' : (s && s.thoi_han_hd ? 'Chọn ngày bắt đầu để thấy ngày hợp đồng.' : 'Chưa chọn thời hạn hợp đồng.');
+}
+function obCauTv(s, het) {
+  return het ? 'Hết thử việc ' + obDmy(het) + '.' : (+s.thang_thu_viec ? 'Chọn ngày bắt đầu để thấy ngày hết thử việc.' : 'Không thử việc: hưởng 100% lương từ ngày bắt đầu.');
+}
 /* THUẦN: các ô vào email đang khác bản máy chủ (Codex #633: Kế toán vừa có quyền
    tuyển dụng vừa có quyền duyệt sửa lương rồi bấm Duyệt thì hệ thống duyệt số cũ). */
 var OB_O_KHOA = ['ho_ten', 'sdt', 'email', 'bo_phan', 'truong_bo_phan', 'noi_lam', 'hinh_thuc', 'phan_loai', 'ngay_bat_dau',
-  'cach_tinh_luong', 'luong_chinh_thuc', 'luong_gio', 'ten_phu_cap', 'phu_cap', 'ty_le_thu_viec', 'thang_thu_viec'];
+  'cach_tinh_luong', 'luong_chinh_thuc', 'luong_gio', 'ten_phu_cap', 'phu_cap', 'ty_le_thu_viec', 'thang_thu_viec', 'thoi_han_hd'];
 /* v728: cùng luật onboard.cach_tinh và nang_phan_loai (phiếu cũ không có cách tính lương là
    Theo tháng; Thực tập ghi ở ô hình thức cũ là phân loại nhân viên). */
 function obCachTinh(v) { return v === 'Theo giờ' ? 'Theo giờ' : 'Theo tháng'; }
@@ -70,6 +101,8 @@ function obNangPl(p) {
 function obDoi(tay, goc) {
   if (!tay || !goc) return [];
   tay = Object.assign({}, tay, obNangPl(tay)); goc = Object.assign({}, goc, obNangPl(goc));
+  /* v824: không thử việc thì tỷ lệ luôn 100 (cùng onboard.doi_khoa): ô 85% còn trong bản nháp không tính là sửa. */
+  tay.ty_le_thu_viec = obTyLeTv(tay.thang_thu_viec, tay.ty_le_thu_viec); goc.ty_le_thu_viec = obTyLeTv(goc.thang_thu_viec, goc.ty_le_thu_viec);
   var c = function (k, v) {
     if (k === 'cach_tinh_luong') return obCachTinh(v);
     if (['luong_chinh_thuc', 'luong_gio', 'phu_cap', 'ty_le_thu_viec', 'thang_thu_viec'].indexOf(k) >= 0) return (v == null || v === '') ? '' : String(+v);
@@ -173,9 +206,14 @@ function obVe(kq) {
         : nhan('Lương chính thức', 'Đồng một tháng.') + o('ob_luong', obTienO(s.luong_chinh_thuc), ' inputmode="numeric" placeholder="Ví dụ 7.000.000"')) +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div>' + nhan('Tên phụ cấp') + o('ob_ten_phu_cap', s.ten_phu_cap, ' maxlength="140" placeholder="Xe máy cá nhân"') + '</div>' +
       '<div>' + nhan('Phụ cấp') + o('ob_phu_cap', obTienO(s.phu_cap), ' inputmode="numeric" placeholder="0"') + '</div></div>' +
-      nhan('Lương thử việc', 'Phần trăm lương ' + (theoGio ? 'giờ' : 'chính thức') + '. Mặc định đặt trong Cài đặt nhân sự.') + o('ob_ty_le', s.ty_le_thu_viec, ' inputmode="decimal"') +
-      nhan('Thời gian thử việc') + kmHangChip(chipTh) +
-      '<div data-obhet="1" style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:8px">' + (het ? 'Hết thử việc ' + obDmy(het) + '.' : (+s.thang_thu_viec ? 'Chọn ngày bắt đầu để thấy ngày hết thử việc.' : 'Không thử việc.')) + '</div></div>';
+      nhan('Thời gian thử việc', 'Chọn Không nếu người mới làm chính thức ngay, hưởng đủ lương.') + kmHangChip(chipTh) +
+      (+s.thang_thu_viec ? nhan('Lương thử việc', 'Phần trăm lương ' + (theoGio ? 'giờ' : 'chính thức') + ', từ 85 tới 100. Mặc định đặt trong Cài đặt nhân sự.') + o('ob_ty_le', s.ty_le_thu_viec, ' inputmode="decimal"') : '') +
+      '<div data-obhet="1" style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:8px">' + obCauTv(s, het) + '</div>' +
+      nhan('Thời hạn hợp đồng', 'Phòng Nhân sự soạn hợp đồng lao động theo thời hạn này. Có thử việc thì hợp đồng tính từ ngày sau khi hết thử việc.') +
+      kmHangChip((lc.thoi_han_hd || []).map(function (x) {
+        return posChipNut('data-obhd="' + h(x) + '"', x === OB_KHONG_XD ? 'Không thời hạn' : h(x), s.thoi_han_hd === x, false, '#0d9488').replace('style="', 'style="min-height:44px;');
+      }).join('')) +
+      '<div data-obhdngay="1" style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:8px">' + h(obCauHdO(s)) + '</div></div>';
   } else {
     than = '<div class="card" style="padding:8px 16px 12px">' +
       xem('Họ và tên', s.ho_ten) + xem('Số điện thoại', s.sdt) + xem('Email', s.email) + xem('Bộ phận', s.ten_bo_phan) +
@@ -185,8 +223,8 @@ function obVe(kq) {
       (obCachTinh(s.cach_tinh_luong) === 'Theo giờ' ? xem('Lương giờ', s.luong_gio ? money(s.luong_gio) + ' đ/giờ' : '')
         : xem('Lương chính thức', s.luong_chinh_thuc ? money(s.luong_chinh_thuc) + ' đ' : '')) +
       (+s.phu_cap ? xem('Phụ cấp ' + (s.ten_phu_cap || '').toLowerCase(), money(s.phu_cap) + ' đ') : '') +
-      xem('Lương thử việc', s.ty_le_thu_viec != null ? String(s.ty_le_thu_viec).replace('.', ',') + '%' : '') +
-      xem('Thử việc', +s.thang_thu_viec ? s.thang_thu_viec + ' tháng, tới ' + obDmy(s.het_thu_viec || het) : 'Không thử việc') + '</div>';
+      xem('Thử việc', +s.thang_thu_viec ? s.thang_thu_viec + ' tháng, tới ' + obDmy(s.het_thu_viec || het) + ', hưởng ' + String(s.ty_le_thu_viec == null ? '' : s.ty_le_thu_viec).replace('.', ',') + '%' : 'Không thử việc, hưởng 100%') +
+      xem('Thời hạn hợp đồng', obCauHd(s)) + '</div>';
   }
   /* Xem trước email: từ lúc đã duyệt (nút gửi) và sau khi gửi (đối chiếu). */
   var mail = '';
@@ -268,7 +306,9 @@ function obVe(kq) {
     obDocO(k);
     if (e.target.id === 'ob_ngay_bat_dau') {
       var o2 = k.querySelector('[data-obhet]'), hh = obHetThuViec(obTay.ngay_bat_dau, obTay.thang_thu_viec);
-      if (o2) o2.textContent = hh ? 'Hết thử việc ' + obDmy(hh) + '.' : (+obTay.thang_thu_viec ? 'Chọn ngày bắt đầu để thấy ngày hết thử việc.' : 'Không thử việc.');
+      if (o2) o2.textContent = obCauTv(obTay, hh);
+      var o3 = k.querySelector('[data-obhdngay]');
+      if (o3) o3.textContent = obCauHdO(obTay);
     }
   });
   /* Còn ô đã sửa chưa đề xuất lại thì không cho Duyệt, Gửi, Ghi nhận, Chép: các nút này
@@ -285,7 +325,7 @@ function obVe(kq) {
     var t;
     if (e.target.closest('[data-obduyet],[data-obgui],[data-obpns],[data-obchep]') && chanKhiSua()) return;
     if ((t = e.target.closest('[data-obthang]'))) { obDocO(k); obTay.thang_thu_viec = +t.getAttribute('data-obthang'); veLai(); return; }
-    var chipO = { 'data-obnl': 'noi_lam', 'data-obht': 'hinh_thuc', 'data-obpl': 'phan_loai', 'data-obctl': 'cach_tinh_luong' };
+    var chipO = { 'data-obnl': 'noi_lam', 'data-obht': 'hinh_thuc', 'data-obpl': 'phan_loai', 'data-obctl': 'cach_tinh_luong', 'data-obhd': 'thoi_han_hd' };
     for (var a in chipO) {
       if ((t = e.target.closest('[' + a + ']'))) { obDocO(k); obTay[chipO[a]] = t.getAttribute(a); veLai(); return; }
     }

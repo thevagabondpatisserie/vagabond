@@ -67,15 +67,23 @@ MAC_DINH = {
 # Các ô vào email. Đổi một ô trong số này sau khi đã duyệt thì phiếu về Chờ duyệt.
 O_KHOA = ("ho_ten", "sdt", "email", "bo_phan", "truong_bo_phan", "noi_lam", "hinh_thuc", "phan_loai",
 	"ngay_bat_dau", "cach_tinh_luong", "luong_chinh_thuc", "luong_gio",
-	"ten_phu_cap", "phu_cap", "ty_le_thu_viec", "thang_thu_viec")
+	"ten_phu_cap", "phu_cap", "ty_le_thu_viec", "thang_thu_viec", "thoi_han_hd")
 TEN_O = {
 	"ho_ten": "Họ và tên", "sdt": "Số điện thoại", "email": "Email", "bo_phan": "Bộ phận",
 	"truong_bo_phan": "Trưởng bộ phận", "ngay_bat_dau": "Ngày bắt đầu tính lương",
 	"luong_chinh_thuc": "Lương chính thức", "ten_phu_cap": "Tên phụ cấp", "phu_cap": "Phụ cấp",
 	"ty_le_thu_viec": "Lương thử việc", "thang_thu_viec": "Thời gian thử việc",
 	"noi_lam": "Nơi làm", "hinh_thuc": "Hình thức làm việc", "phan_loai": "Phân loại nhân viên",
-	"cach_tinh_luong": "Cách tính lương", "luong_gio": "Lương giờ",
+	"cach_tinh_luong": "Cách tính lương", "luong_gio": "Lương giờ", "thoi_han_hd": "Thời hạn hợp đồng",
 }
+
+# v824 (anh Việt 15/12/2026): Phòng Nhân sự phải hỏi lại "ký hợp đồng bao lâu" và "không thử việc
+# mà lương thử việc 85%". Phiếu ghi thời hạn hợp đồng lao động; không thử việc thì lương 100%.
+# Bộ luật Lao động 2019: Điều 20 hợp đồng xác định thời hạn tối đa 36 tháng; Điều 26 lương thử
+# việc ít nhất 85% lương của công việc đó.
+KHONG_XD = "Không xác định thời hạn"
+THOI_HAN_HD = ("1 tháng", "3 tháng", "6 tháng", "12 tháng", "24 tháng", "36 tháng", KHONG_XD)
+TY_LE_TV_TOI_THIEU = 85
 
 # v728 (anh Việt 07/12/2026): cách tính lương, hình thức làm việc, phân loại nhân viên.
 THEO_THANG, THEO_GIO = "Theo tháng", "Theo giờ"
@@ -190,8 +198,8 @@ def kiem_cai_dat(du_lieu):
 	ra["email_phong_nhan_su"] = "\n".join(ok)
 	ra["dong_gui_ke_toan"] = 1 if int(d.get("dong_gui_ke_toan") or 0) else 0
 	tl = _so(d.get("ty_le_thu_viec"))
-	if tl is not None and (tl == "loi" or tl <= 0 or tl > 100):
-		return "Lương thử việc phải từ 1 tới 100 phần trăm lương chính thức.", {}
+	if tl is not None and (tl == "loi" or tl < TY_LE_TV_TOI_THIEU or tl > 100):
+		return LOI_TY_LE, {}
 	ra["ty_le_thu_viec"] = tl
 	th = _so(d.get("thang_thu_viec"))
 	if th is not None and (th == "loi" or th < 0 or th > 6 or th != int(th)):
@@ -207,6 +215,57 @@ def kiem_cai_dat(du_lieu):
 		v = d.get("pns_thao_tac")
 		ra["pns_thao_tac"] = 1 if v is not None and str(v).strip() not in ("", "0", "False", "false") else 0
 	return "", ra
+
+
+LOI_TY_LE = "Lương thử việc phải từ %d tới 100 phần trăm lương chính thức (Bộ luật Lao động, Điều 26)." % TY_LE_TV_TOI_THIEU
+
+
+def ty_le_tv(thang, ty_le):
+	"""THUẦN: tỷ lệ lương thử việc có hiệu lực. Không thử việc (0 tháng) là 100%, dù phiếu cũ
+	hay Cài đặt nhân sự đang ghi 85% (Kế toán xác nhận với Phòng Nhân sự 15/12/2026). Ô sai
+	("loi") giữ nguyên để chỗ gọi báo lỗi."""
+	try:
+		khong_tv = int(float(thang or 0)) <= 0
+	except (TypeError, ValueError):
+		khong_tv = False
+	return 100.0 if khong_tv else ty_le
+
+
+def thang_hd(thoi_han):
+	"""THUẦN: số tháng của thời hạn hợp đồng ("12 tháng" là 12). Không xác định thời hạn,
+	chưa chọn hay chữ lạ là None."""
+	m = re.match(r"^(\d+) tháng$", str(thoi_han or "").strip())
+	return int(m.group(1)) if m else None
+
+
+def bat_dau_hd(ngay_bat_dau, thang_tv):
+	"""THUẦN: ngày hợp đồng lao động bắt đầu. Không thử việc là ngày bắt đầu tính lương; có thử
+	việc là ngày sau ngày hết thử việc (hợp đồng chính thức ký sau khi đạt thử việc)."""
+	d = _ngay(ngay_bat_dau)
+	if not d:
+		return None
+	het = het_thu_viec(d, thang_tv)
+	return date.fromordinal(het.toordinal() + 1) if het else d
+
+
+def het_hd(ngay_bat_dau, thang_tv, thoi_han):
+	"""THUẦN: ngày cuối hợp đồng xác định thời hạn, cùng luật cộng tháng của het_thu_viec.
+	Không xác định thời hạn hay chưa đủ ngày là None."""
+	return het_thu_viec(bat_dau_hd(ngay_bat_dau, thang_tv), thang_hd(thoi_han))
+
+
+def dong_hd(p):
+	"""THUẦN: câu thời hạn hợp đồng trong email và trên màn. Phiếu cũ chưa chọn là chuỗi rỗng."""
+	th = str(p.get("thoi_han_hd") or "").strip()
+	if not th:
+		return ""
+	tv = int(p.get("thang_thu_viec") or 0)
+	bd = bat_dau_hd(p.get("ngay_bat_dau"), tv)
+	ten = "hợp đồng lao động sau thử việc" if tv else "hợp đồng lao động"
+	if th == KHONG_XD:
+		return "%s, %s%s" % (th, ten, (" từ " + _dmy(bd)) if bd else "")
+	het = het_hd(p.get("ngay_bat_dau"), tv, th)
+	return "%s, %s%s" % (th, ten, (" từ %s tới %s" % (_dmy(bd), _dmy(het))) if bd and het else "")
 
 
 def het_thu_viec(ngay_bat_dau, thang):
@@ -259,24 +318,30 @@ def chuan_phieu(du_lieu, cai_dat, de_xuat=False):
 		ra["luong_chinh_thuc"] = None
 	else:
 		ra["luong_gio"] = None
-	tl = _so(d.get("ty_le_thu_viec"))
-	if tl is None:
-		tl = float(cd["ty_le_thu_viec"])
-	if tl == "loi" or tl <= 0 or tl > 100:
-		return "Lương thử việc phải từ 1 tới 100 phần trăm lương chính thức.", {}
-	ra["ty_le_thu_viec"] = tl
 	th = _so(d.get("thang_thu_viec"))
 	if th is None:
 		th = cd["thang_thu_viec"]
 	if th == "loi" or th < 0 or th > 6 or float(th) != int(th):
 		return "Thời gian thử việc là số tháng nguyên từ 0 tới 6.", {}
 	ra["thang_thu_viec"] = int(th)
+	tl = _so(d.get("ty_le_thu_viec"))
+	if tl is None:
+		tl = float(cd["ty_le_thu_viec"])
+	# v824: không thử việc thì không có lương thử việc, hưởng 100% từ ngày đầu.
+	tl = ty_le_tv(ra["thang_thu_viec"], tl)
+	if tl == "loi" or tl < TY_LE_TV_TOI_THIEU or tl > 100:
+		return LOI_TY_LE, {}
+	ra["ty_le_thu_viec"] = tl
 	ra["het_thu_viec"] = str(het_thu_viec(nbd, ra["thang_thu_viec"]) or "") or None
+	hd = str(d.get("thoi_han_hd") or "").strip()
+	if hd and hd not in THOI_HAN_HD:
+		return "Thời hạn hợp đồng chọn một trong: %s." % ", ".join(THOI_HAN_HD), {}
+	ra["thoi_han_hd"] = hd
 	if ra["phu_cap"] and not ra["ten_phu_cap"]:
 		return "Ghi tên phụ cấp (ví dụ Xe máy cá nhân).", {}
 	if de_xuat:
 		thieu = [TEN_O[k] for k in ("ho_ten", "sdt", "email", "bo_phan", "truong_bo_phan", "noi_lam",
-			"hinh_thuc", "phan_loai", "ngay_bat_dau") if not ra.get(k)]
+			"hinh_thuc", "phan_loai", "ngay_bat_dau", "thoi_han_hd") if not ra.get(k)]
 		if ra["cach_tinh_luong"] == THEO_GIO and not ra.get("luong_gio"):
 			thieu.append("Lương giờ")
 		if ra["cach_tinh_luong"] == THEO_THANG and not ra.get("luong_chinh_thuc"):
@@ -323,8 +388,10 @@ def doi_khoa(cu, moi):
 			return str(v or "")[:10]
 		return str(v or "").strip()
 	cu, moi = dict(cu or {}), dict(moi or {})
-	cu.update(nang_phan_loai(cu))
-	moi.update(nang_phan_loai(moi))
+	for x in (cu, moi):
+		x.update(nang_phan_loai(x))
+		# v824: không thử việc thì tỷ lệ luôn 100: phiếu cũ ghi 85% không bị coi là đổi.
+		x["ty_le_thu_viec"] = ty_le_tv(x.get("thang_thu_viec"), x.get("ty_le_thu_viec"))
 	return [k for k in O_KHOA if chuan(k, cu.get(k)) != chuan(k, moi.get(k))]
 
 
@@ -411,7 +478,8 @@ def _so_dep(v):
 
 def van_ban(p, cai_dat, doi=None, lan=1):
 	"""THUẦN: tiêu đề và thân email onboard: 8 mục của tin nhắn tay cũ, từ v728 thêm nơi làm,
-	hình thức làm việc, phân loại nhân viên và cách tính lương (11 mục).
+	hình thức làm việc, phân loại nhân viên và cách tính lương; v824 gộp thử việc một dòng và
+	thêm thời hạn hợp đồng (11 mục, phiếu cũ chưa chọn thời hạn thì 10 mục).
 	Bản gửi lại (lan > 1) ghi rõ mục nào đổi. Trả (tiêu đề, thân chữ thường)."""
 	cd = lay_cai_dat(cai_dat)
 	try:
@@ -425,8 +493,8 @@ def van_ban(p, cai_dat, doi=None, lan=1):
 	luong = (_tien(p.get("luong_gio")) + "/giờ, tính theo giờ công") if theo_gio else (_tien(p.get("luong_chinh_thuc")) + "/tháng")
 	if float(p.get("phu_cap") or 0) > 0:
 		luong += ", phụ cấp %s %s/tháng" % ((p.get("ten_phu_cap") or "").lower(), _tien(p.get("phu_cap")))
-	th = int(p.get("thang_thu_viec") or 0)
 	pl = nang_phan_loai(p)
+	hd = dong_hd(p)
 	dong = [
 		"1. Họ và tên: %s" % (p.get("ho_ten") or ""),
 		"2. Số điện thoại: %s" % (p.get("sdt") or ""),
@@ -437,14 +505,28 @@ def van_ban(p, cai_dat, doi=None, lan=1):
 		"7. Phân loại nhân viên: %s" % (pl["phan_loai"] or ""),
 		"8. Ngày bắt đầu tính lương: %s" % _dmy(p.get("ngay_bat_dau")),
 		"9. Lương chính thức: %s" % luong,
-		"10. Lương thử việc: %s%% lương chính thức" % _so_dep(p.get("ty_le_thu_viec")),
-		("11. Thời gian thử việc: %d tháng từ %s, tới %s" % (th, _dmy(p.get("ngay_bat_dau")), _dmy(p.get("het_thu_viec"))))
-			if th else "11. Thời gian thử việc: không thử việc",
-	]
+		"10. Thử việc: %s" % dong_tv(p),
+	] + (["11. Thời hạn hợp đồng: %s" % hd] if hd else [])
 	dau = [str(cd["loi_mo_dau"] or "").strip()] if str(cd["loi_mo_dau"] or "").strip() else []
 	if lan > 1 and doi:
 		dau.append("Bản cập nhật: đổi %s." % ", ".join(TEN_O.get(k, k).lower() for k in doi))
 	return td, "\n".join(dau + [""] + dong if dau else dong)
+
+
+def dong_tv(p):
+	"""THUẦN: câu thử việc trong email (v824 gộp hai dòng cũ Lương thử việc và Thời gian thử
+	việc để không còn "85%" đi cùng "không thử việc"). Lương giờ ghi kèm số tiền một giờ."""
+	th = int(p.get("thang_thu_viec") or 0)
+	theo_gio = cach_tinh(p.get("cach_tinh_luong")) == THEO_GIO
+	goc = "lương giờ" if theo_gio else "lương chính thức"
+	if not th:
+		return "không thử việc, hưởng 100%% %s từ ngày bắt đầu" % goc
+	tl = float(p.get("ty_le_thu_viec") or 0)
+	tien = ""
+	if theo_gio and p.get("luong_gio"):
+		tien = " (%s/giờ)" % _tien(round(float(p.get("luong_gio")) * tl / 100))
+	return "%d tháng từ %s tới %s, hưởng %s%% %s%s" % (th, _dmy(p.get("ngay_bat_dau")),
+		_dmy(p.get("het_thu_viec") or het_thu_viec(p.get("ngay_bat_dau"), th)), _so_dep(tl), goc, tien)
 
 
 def thu_html(tieu_de, than):
@@ -604,7 +686,7 @@ def _dien_san(ung_vien):
 		"hinh_thuc": nang_phan_loai(vt)["hinh_thuc"] or "", "phan_loai": nang_phan_loai(vt)["phan_loai"] or "Chính thức",
 		"ngay_bat_dau": None, "cach_tinh_luong": THEO_THANG, "luong_chinh_thuc": None, "luong_gio": None, "ten_phu_cap": "", "phu_cap": None,
 		"ty_le_thu_viec": float(cd["ty_le_thu_viec"]), "thang_thu_viec": int(cd["thang_thu_viec"]),
-		"het_thu_viec": None, "ten_vi_tri": uv.get("ten_vi_tri") or ""}
+		"het_thu_viec": None, "thoi_han_hd": "", "ten_vi_tri": uv.get("ten_vi_tri") or ""}
 
 
 def _ten_bp(bp):
@@ -644,6 +726,8 @@ def _cho_man(doc=None, ung_vien=None):
 	p = {k: (doc.get(k) if doc else None) for k in O_KHOA + ("ten_bo_phan", "het_thu_viec")} if doc else _dien_san(ung_vien)
 	p.update(nang_phan_loai(p))
 	p["cach_tinh_luong"] = cach_tinh(p.get("cach_tinh_luong"))
+	p["ty_le_thu_viec"] = ty_le_tv(p.get("thang_thu_viec"), p.get("ty_le_thu_viec"))
+	p["thoi_han_hd"] = p.get("thoi_han_hd") or ""
 	for k in ("ngay_bat_dau", "het_thu_viec"):
 		if p.get(k):
 			p[k] = str(p[k])[:10]
@@ -667,7 +751,7 @@ def _cho_man(doc=None, ung_vien=None):
 			for x in (doc.nhat_ky if doc else [])],
 		"ho_so": _ho_so_tom_tat(doc),
 		"lua_chon": {"cach_tinh_luong": list(CACH_TINH_LUONG), "hinh_thuc": list(HINH_THUC_LAM),
-			"phan_loai": list(PHAN_LOAI), "noi_lam": ds_noi_lam(_noi_lam_mau(), p.get("noi_lam"))},
+			"phan_loai": list(PHAN_LOAI), "thoi_han_hd": list(THOI_HAN_HD), "noi_lam": ds_noi_lam(_noi_lam_mau(), p.get("noi_lam"))},
 	}
 
 

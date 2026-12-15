@@ -270,6 +270,32 @@ Email 11 mục điền sẵn từ hồ sơ ứng viên.
 - Chip [[Chưa onboard]] trên danh sách lọc người còn sót; nhãn đỏ Gửi chưa được là email lỗi.
 - Email đi từ hộp thư gửi mặc định, thư trả lời về đó.
 
+## Thử việc và thời hạn hợp đồng trên phiếu onboard
+Từ khoá: thời hạn hợp đồng, ký hợp đồng bao lâu, hợp đồng lao động, không thử việc, lương 100%, lương thử việc 85%, Adecco hỏi lại
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý được xem Tuyển dụng | Phiếu onboard, thẻ Ngày và lương | [[Đề xuất onboard]] |
+
+Email gửi Phòng Nhân sự có một dòng Thử việc và một dòng Thời hạn hợp đồng có ngày, để Phòng Nhân sự không phải hỏi lại.
+
+**Các bước**
+1. Ở Thời gian thử việc, chọn chip Không khi người mới làm chính thức ngay: ô lương thử việc ẩn, email ghi hưởng 100% lương.
+2. Có thử việc thì chọn số tháng và ghi lương thử việc từ 85 tới 100 phần trăm.
+3. Ở Thời hạn hợp đồng, chọn 1, 3, 6, 12, 24, 36 tháng hoặc Không thời hạn. Màn hiện ngày bắt đầu và ngày cuối hợp đồng.
+4. Bấm [[Đề xuất onboard]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Còn thiếu: Thời hạn hợp đồng. | Chọn một chip thời hạn |
+| Lương thử việc phải từ 85 tới 100 phần trăm | Luật cho lương thử việc ít nhất 85%: ghi lại |
+
+**Lưu ý**
+- Có thử việc thì hợp đồng tính từ ngày sau khi hết thử việc.
+- Phiếu gửi trước bản này chưa có thời hạn: sửa phiếu, bấm [[Đề xuất onboard]] rồi [[Gửi bản cập nhật]].
+- Thời hạn 12, 24, 36 tháng hoặc Không thời hạn được điền sẵn vào phiếu Đánh giá thử việc.
+
 ## Cài đặt nhân sự: email Phòng Nhân sự và thử việc mặc định
 Từ khoá: cài đặt nhân sự, email Phòng Nhân sự, Adecco, tài khoản Phòng Nhân sự, Phòng Nhân sự duyệt trên app, tài khoản chỉ xem, lương thử việc mặc định, thời gian thử việc
 
@@ -283,7 +309,7 @@ Một chỗ đặt nơi nhận email onboard và số mặc định của phiế
 1. Mở Nhân sự, bấm ô Cài đặt nhân sự.
 2. Ghi email Phòng Nhân sự, mỗi dòng một địa chỉ. Bật hoặc tắt Đồng gửi email Kế toán.
 3. Có tài khoản Phòng Nhân sự thì bấm ô Tài khoản Phòng Nhân sự và chọn trong danh sách. Công tắc Phòng Nhân sự duyệt trên app để tắt (mặc định) thì tài khoản đó chỉ xem và xuất bảng công, không mời, xếp lịch, sửa giờ, duyệt yêu cầu; Kế toán hoặc giám đốc duyệt hồ sơ, ghi nhận onboard và thử việc.
-4. Lương thử việc và thời gian thử việc: để trống là dùng mặc định 85% và 2 tháng; ghi 0 tháng là không thử việc.
+4. Lương thử việc và thời gian thử việc: để trống là dùng mặc định 85% và 2 tháng; ghi 0 tháng là không thử việc (hưởng 100% lương). Lương thử việc ghi từ 85 tới 100.
 5. Bấm [[Lưu cài đặt]].
 
 **Vì sao bị chặn**
