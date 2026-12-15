@@ -339,3 +339,12 @@ def _chua_biet_qua_luu():
 		r = G._mot("GQC-1")
 	la("đọc lại vẫn chưa biết", (r["nguong_kiem"], r["nguong_so_du"], r["lai_moi_don"], r["hoa_von_don"], r["tran_that"]),
 		(None, None, None, None, 0))
+
+
+@ca("v830 phần Phương án quảng cáo theo luật 17: lời không có API dưới nút, danh sách dài thu gọn (node hanh_vi/grab_qc_ly_do_830.js)")
+def _ly_do_gon():
+	import subprocess
+	js = GOC / "vagabond/khung/kiem_thu/hanh_vi/grab_qc_ly_do_830.js"
+	r = subprocess.run(["node", str(js)], capture_output=True, text=True, timeout=120)
+	dung("node chạy được: " + (r.stdout[-1500:] + r.stderr[-800:]), r.returncode == 0)
+	dung("đủ 4 ca", "4 dat, 0 hong" in r.stdout)

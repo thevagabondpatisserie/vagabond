@@ -447,7 +447,7 @@ async function scrGrabLai() {
 /* v830 #760 M06b: phương án quảng cáo GrabFood dạng nháp (grab_qc.py). Chỉ lập bản
    nháp có số bản và liệt kê lý do còn chặn tạo; không gọi Grab, không chạy quảng cáo. */
 var glQc = null;
-var GLQ = { mo: false, ngay: 3, dang: false, loi: '' };
+var GLQ = { mo: false, ngay: 3, dang: false, loi: '' }, GLQ_XEM = 8;
 async function glQcTai() {
   if (!GL.merchant) { glQc = null; return; }
   try { glQc = await api('vagabond.grab_qc.ds_nhap', { merchant: GL.merchant }); }
@@ -481,14 +481,16 @@ function glQcBanHtml(b) {
     return '<div class="li" style="padding:8px 0;cursor:default;min-height:52px">' + anhMon(m.anh) + '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700;color:var(--ui-ink,#101828)">' + h(m.ten || m.item) + '</div>' +
       '<div style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.45">' + h(m.ly_do || '') + '</div></div>' + ccChip('Chọn', 'g') + '</div>';
   }).join('') : '<div style="font-size:13px;color:var(--ui-text-2,#475467)">Chưa có món nào đủ điều kiện (bán qua GrabFood, đủ giá vốn, có lãi, đủ tồn).</div>';
-  (nd.mon_loai || []).slice(0, 5).forEach(function (m) {
+  var loai = nd.mon_loai || [];
+  loai.slice(0, 5).forEach(function (m) {
     s += '<div class="li" style="padding:8px 0;cursor:default;min-height:52px">' + anhMon(m.anh) + '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600;color:var(--ui-ink,#101828)">' + h(m.ten || m.item) + '</div>' +
       '<div style="font-size:13px;color:#93370d;line-height:1.45">' + h(m.ly_do || '') + '</div></div>' + ccChip('Không chọn', 'x') + '</div>';
   });
+  var tk = nd.tu_khoa || [];
+  if (loai.length > 5) s += '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h('và ' + (loai.length - 5) + ' món nữa không chọn.') + '</div>';
   s += '<div style="font-size:14px;font-weight:700;color:var(--ui-ink,#101828);margin-top:6px">Từ khoá (không tên tiệm)</div>' +
-    '<div style="font-size:14px;color:var(--ui-ink,#101828);line-height:1.5">' + h((nd.tu_khoa || []).join(', ') || 'Chưa có') + '</div>';
-  if (chan.length) s += '<div style="font-size:14px;font-weight:700;color:#b42318;margin-top:6px">Lý do còn chặn tạo quảng cáo</div>' +
-    chan.map(function (x) { return '<div style="font-size:13px;color:#93370d;line-height:1.5">• ' + h(x) + '</div>'; }).join('');
+    '<div style="font-size:14px;color:var(--ui-ink,#101828);line-height:1.5">' + h(tk.length ? tk.slice(0, GLQ_XEM).join(', ') + (tk.length > GLQ_XEM ? ' và ' + (tk.length - GLQ_XEM) + ' từ nữa' : '') : 'Chưa có') + '</div>';
+  s += glLyDoHtml(chan.length === 1 ? ['Còn chặn tạo quảng cáo: ' + chan[0]] : chan, 'lý do còn chặn tạo quảng cáo');
   return s + '<div style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.5">' + h('Lập lúc ' + String(b.tao_luc || '').slice(11, 16) + ' ngày ' + glNgay(String(b.tao_luc || '').slice(0, 10)) + '. Bản nháp không tự chạy lại, muốn đổi thì lập bản mới.') + '</div></div>';
 }
 function glQcFormHtml() {
@@ -514,14 +516,18 @@ function glQcHtml() {
   var s = '<div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828);margin:18px 4px 8px">Phương án quảng cáo (nháp)</div>';
   if (!q) return s + ccCho('Đang đọc phương án...');
   if (q.loi) return s + ccLoi(q.loi, 'data-glqthu="1"');
-  s += '<div class="card" style="padding:12px 16px;font-size:13px;color:#93370d;line-height:1.5">' + h(q.khong_api || '') + '</div>';
   if (GLQ.mo) s += glQcFormHtml();
   else if (q.duoc_lap) s += '<button class="btn" data-glqmo="1" style="margin:8px 0;min-height:48px;width:100%">Lập phương án mới</button>';
+  /* Luật 17: lời giải thích chỉ để đọc thu về một dòng, đặt dưới nút. */
+  if (q.khong_api) s += '<details data-glqapi="1" class="card" style="padding:0 16px;margin:8px 0;font-size:13px;color:#93370d;line-height:1.5">' +
+    '<summary style="min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600">Máy chỉ lập nháp, chưa tự tạo được trên Grab</summary>' +
+    '<div style="padding-bottom:10px">' + h(q.khong_api) + '</div></details>';
   var ban = q.ban || [];
   if (!ban.length) return s + '<div class="emp"><div class="e1">🔎</div><div class="e2">Chưa có phương án nào.</div><div class="e3">' +
     h(q.duoc_lap ? 'Bấm Lập phương án mới: máy chọn món đang có hàng, có lãi từ 28 ngày bán GrabFood và tính hoà vốn.' : 'Giám đốc hoặc Marketing lập phương án ở màn này.') + '</div></div>';
   s += glQcBanHtml(ban[0]);
-  if (ban.length > 1) s += '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:8px 4px">' + h('Các bản trước: ' + ban.slice(1).map(function (b) { return 'bản ' + b.phien_ban + ' (' + glNgay(b.tu_ngay) + ', ' + money(b.tong_ngan_sach) + ' đ)'; }).join('; ') + '.') + '</div>';
+  var cu = ban.slice(1);
+  if (cu.length) s += '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:8px 4px">' + h('Các bản trước: ' + cu.slice(0, 3).map(function (b) { return 'bản ' + b.phien_ban + ' (' + glNgay(b.tu_ngay) + ', ' + money(b.tong_ngan_sach) + ' đ)'; }).join('; ') + (cu.length > 3 ? ' và các bản cũ hơn' : '') + '.') + '</div>';
   return s;
 }
 var glqGiu = {};
