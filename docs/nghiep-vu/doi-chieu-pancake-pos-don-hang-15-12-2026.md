@@ -17,7 +17,7 @@ Mục tiêu anh đặt: bớt nhầm lẫn, dễ dùng. Mỗi mục ghi: Pancake
 | # | Pancake | Mình đang có | Đề xuất | Thao tác mới? |
 |---|---|---|---|---|
 | A | Bước "Đang đóng hàng" trước khi gửi | Không có bước soát bánh trước khi đưa shipper | Màn soát: mở đơn, chạm từng món đã cho vào hộp, đủ thì đơn chuyển "Đã đóng, chờ shipper". Bắt được sót nến, thiếu phụ kiện, nhầm cỡ | Có (một bước mới cho quầy) |
-| B | Lịch sử đơn hàng trên chi tiết đơn | Mỗi nguồn đơn có lịch sử riêng ở màn gốc; màn này không gom | Thêm khối "Lịch sử" trong chi tiết đơn: tạo, sửa giờ, sửa địa chỉ, in phiếu (ai, lúc nào), giao xong | Không |
+| B | Lịch sử đơn hàng trên chi tiết đơn | Mỗi nguồn đơn có lịch sử riêng ở màn gốc; màn này không gom | Thêm khối "Lịch sử" trong chi tiết đơn: tạo, sửa giờ, sửa địa chỉ, gán shipper, giao xong | Không |
 | C | Cột "Ghi chú để in" tách khỏi ghi chú nội bộ | Đơn chat, đơn sỉ dùng chung một ô cho ghi chú nội bộ và ghi chú cho shipper; Vận đơn hiện cả ô đó cho shipper | Tách "Ghi chú cho shipper" khỏi "Ghi chú nội bộ" ở thẻ Tạo đơn | Có (thêm một ô ở thẻ Tạo đơn) |
 | D | (Pancake không có) | Không cảnh báo đơn trùng | Báo "Có thể trùng" khi cùng số điện thoại, cùng ngày nhận, từ hai nguồn (vd. khách vừa nhắn chat vừa đặt web) | Không |
 | F | Phân công nhân viên hàng loạt | Vận đơn đã gán shipper; Sales phụ trách lấy từ thẻ Tạo đơn | Không làm ở màn này, tránh ghi hai nơi | Không |
