@@ -1,4 +1,4 @@
-"""Cửa chạy bộ kiểm thử tích hợp trên site thật.
+"""Cửa chạy bộ kiểm thử tích hợp trên site THỬ (site_config vagabond_bench_thu=1, #793).
 
 	bench --site <site> execute vagabond.khung.kiem_that.cua.chay
 
@@ -13,6 +13,7 @@ cho cả tiệm bấm.
 import frappe
 
 from vagabond.khung.kiem_that import nen
+from vagabond.khung.kiem_that import cach_ly_thuan as clt
 
 # Nạp các mô đun ca kiểm. Thêm bộ ca mới thì thêm tên vào đây, giống cách
 # `khung/kiem_thu/chay.py` làm.
@@ -98,6 +99,11 @@ def _chan():
 	if not set(frappe.get_roles()) & set(QUYEN):
 		frappe.throw("Chỉ giám đốc hoặc quản trị hệ thống mới chạy được bộ "
 			"kiểm thử tích hợp, vì nó ghi chứng từ thử xuống cơ sở dữ liệu.")
+	# #793 P0 (anh Việt 15/12/2026): chỉ chạy trên môi trường thử với dữ liệu giả.
+	# Chặn TRƯỚC lần ghi đầu tiên khi site chưa được đánh dấu là site thử.
+	duoc, ly_do = clt.moi_truong_thu(frappe.conf)
+	if not duoc:
+		frappe.throw(ly_do)
 
 
 @frappe.whitelist()
