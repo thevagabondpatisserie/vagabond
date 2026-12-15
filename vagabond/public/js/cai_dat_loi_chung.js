@@ -712,9 +712,13 @@ var VGB_CD = (function () {
 	}
 	function chuanTinNhan(ds) { var t = tachTinNhan(ds); return ghepTinNhan(t.dang, t.motPhan); }
 	// Câu cho loại đang nhận một phần: tên các tin con đang nhận.
+	// Rà #779: nói rõ các tin sẽ nhận THÊM trước khi người quản trị tích cả loại.
 	function chuMotPhan(g, ds) {
-		return 'Đang nhận một phần: ' + (ds || []).map(function (m) { return (ZALO_TIN[m] || [null, m])[1]; }).join('; ') +
-			'. Tích để nhận cả loại.';
+		ds = ds || [];
+		var ten = function (m) { return (ZALO_TIN[m] || [null, m])[1]; };
+		var them = ((ZALO_TIN_GOP[g] || [])[4] || []).filter(function (m) { return ds.indexOf(m) < 0; });
+		return 'Đang nhận một phần: ' + ds.map(ten).join('; ') + '.' +
+			(them.length ? ' Tích thì nhận thêm: ' + them.map(ten).join('; ') + '.' : '');
 	}
 	// Tóm tắt Tin nhận cho thẻ nhóm: tối đa 3 tên rồi "và N tin nữa" (điều 17).
 	function tomTatTin(s) {

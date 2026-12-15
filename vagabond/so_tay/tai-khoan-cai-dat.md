@@ -417,7 +417,7 @@ Tin nội bộ chỉ đi nhóm Zalo: 34 loại, tách theo bộ phận, tích m�
 
 **Lưu ý**
 - Không tích tin nào thì nhóm nhận theo Loại tin và Chủ đề.
-- Tick cũ giữ đúng tin đang nhận. Ô tô nửa: Đang nhận một phần, bấm để nhận cả loại.
+- Tick cũ giữ đúng tin đang nhận. Ô tô nửa: nhận một phần, dòng nâu ghi tin nhận thêm nếu bấm.
 - Chip Đã tích chỉ hiện tin đang nhận. Tin ẩn khi tìm vẫn giữ tích.
 - Giờ im chỉ Cảnh báo được gửi, tin khác gửi sau. Nhóm nhận Bản tin tối đừng im lúc 23:50.
 - Thẻ Thư cảnh báo vàng: nhóm nhận tin Email lỗi mà Zalo Bot tắt.

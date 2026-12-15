@@ -146,7 +146,9 @@ def _doi_chung_si():
 		"V.chuMotPhan('v5_bh',t.motPhan.v5_bh)]))")
 	la("JS: loại sỉ ở trạng thái một phần, chưa tích", js[0], {"dang": [], "motPhan": {"v5_bh": ["bh_si_dang_ky"]}})
 	la("JS: không nhận đơn sỉ mới", js[1], False)
-	dung("JS: dòng giải thích nói đang nhận một phần", js[2].startswith("Đang nhận một phần: ") and "Tích để nhận cả loại" in js[2])
+	ten = {m: kz.TIN[m][1] for m in ("bh_si_dang_ky", "bh_si_don_moi", "bh_si_da_tt")}
+	la("JS: dòng giải thích nêu tin đang nhận và đúng các loại tin sẽ nhận thêm", js[2],
+		"Đang nhận một phần: %s. Tích thì nhận thêm: %s; %s." % (ten["bh_si_dang_ky"], ten["bh_si_don_moi"], ten["bh_si_da_tt"]))
 
 
 @ca("v817 kiem_bo_loc nhận mã gom và mã nguồn cũ, vẫn chặn mã lạ")
