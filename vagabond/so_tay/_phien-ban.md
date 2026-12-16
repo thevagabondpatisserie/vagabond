@@ -12,8 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v838
+## v848
 - Thiết bị và bảo trì: vệ sinh, báo hỏng, sửa tủ đông, tủ mát, máy lạnh
+
+## v838
+- Xem phiếu chi trả trước theo khuôn hồ sơ APP
+- Gỡ hoá đơn đã nối nhầm vào phiếu chi
 
 ## v837
 - Nhận đơn khách gọi món tại bàn qua QR

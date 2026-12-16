@@ -323,7 +323,7 @@ CUA_NGO = {
 	# sach: do la phep noi bo doc va khoa chung tu. `chan_sua_lich_su` la HOOK
 	# tren duong luu cua MOI Payment Entry, mo ra ngoai la cho trinh duyet goi
 	# thang vao duong chan.
-	"coc_app.py": ["can_coc", "danh_sach", "noi_sao_ke_coc", "sao_ke_coc", "tra_truoc_xem"],
+	"coc_app.py": ["can_coc", "danh_sach", "go_duoc", "go_hoa_don_da_noi", "noi_sao_ke_coc", "sao_ke_coc", "tra_truoc_xem"],
 	# `phan_bo_app.py` KHONG co ham nao mo ra ngoai: toan bo la phep thuan va
 	# phep kiem, ho_so_tt va doctype goi thang. Chot danh sach rong de mot
 	# decorator bam nham vao day se bi ca kiem bat ngay.
@@ -822,7 +822,7 @@ CUA_NGO = {
 	# la HOOK va `dung_workflow` dung lai duong duyet, ca hai phai nam NGOAI
 	# danh sach: mo ra ngoai la cho phep goi thang tu trinh duyet vao dung
 	# cho quyet dinh tien co roi khoi tai khoan hay khong.
-	"duyet_chi.py": ["tinh_hinh", "xac_nhan_da_chuyen", "dinh_unc_sau"],
+	"duyet_chi.py": ["chuoi_duyet", "them_chung_tu", "tinh_hinh", "xac_nhan_da_chuyen", "dinh_unc_sau"],
 	# Xuat kho: dieu chuyen va xuat huy. `go_anh_xuat_huy` them 24/08/2026
 	# (v294), chan khi da ghi so hoac da huy - luc do anh la chung tu.
 	"xuat_kho.py": [
