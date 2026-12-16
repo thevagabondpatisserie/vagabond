@@ -71,7 +71,7 @@ VAI_KE_TOAN = {"AP Kiểm soát (FIN)", "Accounts Manager", "System Manager"}
 NV_CHI_PHI = "Chi phí"
 NV_TAM_UNG = "Tạm ứng"
 NV_HOAN_UNG = "Hoàn ứng"
-# v851 (anh Việt 16/12/2026): Marketing đề nghị nạp tiền trước rồi mới có hoá
+# v859 (anh Việt 16/12/2026): Marketing đề nghị nạp tiền trước rồi mới có hoá
 # đơn (ZBS, ShopeeFood, Google, TikTok). Bản chất là duyệt chi TRƯỚC: chỉ kế
 # toán duyệt, không qua Thu mua và giám đốc, không chặn 500.000 đ, không bắt
 # đính biên nhận lúc đề nghị. Kế toán duyệt xong máy soạn hồ sơ chi thẳng
@@ -136,7 +136,7 @@ PHAN_LOAI = tuple(TK_THEO_PHAN_LOAI.keys())
 def loai_chi_ho_so(phan_loai):
 	"""Đổi phân loại của đề nghị sang ô Loại chi của dòng hồ sơ thanh toán.
 
-	Ô Loại chi trên hồ sơ chỉ nhận "Hang hoa", "Chi phi"... (v851, bench bắt:
+	Ô Loại chi trên hồ sơ chỉ nhận "Hang hoa", "Chi phi"... (v859, bench bắt:
 	chép thẳng "Quảng cáo-marketing" thì ERPNext từ chối lưu hồ sơ)."""
 	return "Hang hoa" if (phan_loai or "").strip() == "Mua nguyên vật liệu" else "Chi phi"
 
@@ -260,7 +260,7 @@ def can_giam_doc_duyet(so_tien, nguong=NGUONG_GIAM_DOC):
 
 
 def la_duyet_truoc(loai_nghiep_vu):
-	"""Phiếu Duyệt chi trước (v851). THUẦN."""
+	"""Phiếu Duyệt chi trước (v859). THUẦN."""
 	return (loai_nghiep_vu or "").strip() == NV_DUYET_TRUOC
 
 
@@ -290,7 +290,7 @@ def ly_do_chan_duyet_truoc(phieu):
 
 
 def mau_tu_phieu(phieu):
-	"""Rút phần dùng lại được của một phiếu để làm mẫu (v851). THUẦN.
+	"""Rút phần dùng lại được của một phiếu để làm mẫu (v859). THUẦN.
 
 	Không giữ ngày, tệp, số hoá đơn hay số tài khoản: số tài khoản đọc lại từ
 	nhà cung cấp mỗi lần lập, mẫu cũ không được giữ một số tài khoản đã đổi."""
@@ -558,7 +558,7 @@ def ly_do_chan_vat(phieu):
 	p = phieu or {}
 	nv = (p.get("loai_nghiep_vu") or "").strip()
 	if la_duyet_truoc(nv):
-		# v851: anh Việt chọn miễn trần 500.000 đ; chưa có biên nhận lúc đề nghị.
+		# v859: anh Việt chọn miễn trần 500.000 đ; chưa có biên nhận lúc đề nghị.
 		return None
 	tien = tien_phieu(p)
 	if la_tam_ung(nv):
@@ -1138,7 +1138,7 @@ def gui_duyet(ma_phieu):
 def duyet(ma_phieu, ghi_chu=None, tk_chi=None):
 	"""Duyệt một bước. Ai bấm thì hệ tự biết đang ở bước nào.
 
-	tk_chi: chỉ dùng cho phiếu Duyệt chi trước ở bước kế toán (v851), là tài
+	tk_chi: chỉ dùng cho phiếu Duyệt chi trước ở bước kế toán (v859), là tài
 	khoản ngân hàng công ty sẽ chi; máy soạn hồ sơ chi thẳng từ tài khoản đó.
 	Khoá dòng phiếu trước khi đọc trạng thái: hai người bấm cùng lúc thì người
 	sau thấy trạng thái mới và bị chặn, không lập hai hồ sơ chi."""
@@ -1545,7 +1545,7 @@ def danh_muc():
 	}
 
 
-# ================================================== mẫu lặp hàng tháng (v851)
+# ================================================== mẫu lặp hàng tháng (v859)
 #
 # Anh Việt 16/12/2026: nạp ZBS, ShopeeFood, Google... lặp lại mỗi tháng, cho
 # Minh Vũ lưu làm mẫu. Mẫu là của RIÊNG người lập: mỗi người chỉ thấy, chỉ
@@ -1618,7 +1618,7 @@ def xoa_mau(ma):
 
 @frappe.whitelist()
 def ds_ncc():
-	"""Nhà cung cấp cho ô chọn có tìm (v851). Ai lập phiếu cũng cần chọn được
+	"""Nhà cung cấp cho ô chọn có tìm (v859). Ai lập phiếu cũng cần chọn được
 	người nhận tiền, nên trả tên và mã, không trả số tài khoản. Ô tìm lọc ngay
 	trên máy (hoiChon), nên trả cả danh mục đang dùng."""
 	ds = frappe.get_all("Supplier", filters={"disabled": 0},
@@ -1866,7 +1866,7 @@ def chi_tiet(ma_phieu=None):
 	ra["hoan_ung_cu"] = 1 if _phieu_kiem_317(doc).get("_hoan_ung_cu") else 0
 	ra["can_giam_doc"] = 1 if can_giam_doc_duyet(ra["tien"]) else 0
 	ra["so_tep"] = _so_tep(ma_phieu)
-	# v851: phiếu Duyệt chi trước chi qua hồ sơ máy soạn, nên người lập xem
+	# v859: phiếu Duyệt chi trước chi qua hồ sơ máy soạn, nên người lập xem
 	# trạng thái chuyển tiền ở hồ sơ đó.
 	ra["la_duyet_truoc"] = 1 if la_duyet_truoc(doc.get("loai_nghiep_vu")) else 0
 	if doc.get("nha_cung_cap"):
@@ -2106,7 +2106,7 @@ def _phieu_cho_chi():
 	"""
 	return frappe.get_all(
 		DT,
-		# v851: phiếu Duyệt chi trước chi qua hồ sơ chi máy soạn, đối soát ở hồ
+		# v859: phiếu Duyệt chi trước chi qua hồ sơ chi máy soạn, đối soát ở hồ
 		# sơ đó; khớp thêm ở đây là một lần tiền ra ghi hai nơi.
 		filters={"trang_thai": TT_HOAN_TAT, "loai_nghiep_vu": ["!=", NV_DUYET_TRUOC]},
 		fields=["name", "tong_tien", "so_tien", "trang_thai"],

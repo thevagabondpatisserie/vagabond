@@ -940,7 +940,7 @@ def tao_hoan_ung(nguoi_ung=None, dong=None, ghi_chu="", da_tam_ung=0, gui_luon=0
 def tao_chi_cong_ty(ncc=None, tk_chi=None, loai_cp_thue=None, dong=None, ghi_chu="", gui_luon=0,
 		loai_chung_tu=None, tep=None):
 	"""Cửa màn hình của `_lap_chi_cong_ty`. Màn không nối được phiếu nội bộ vào
-	đây: chỉ đường Duyệt chi trước (v851, de_nghi_chi.duyet) gọi thẳng hàm
+	đây: chỉ đường Duyệt chi trước (v859, de_nghi_chi.duyet) gọi thẳng hàm
 	trong với mã phiếu đã khoá và đã kiểm."""
 	return _lap_chi_cong_ty(ncc=ncc, tk_chi=tk_chi, loai_cp_thue=loai_cp_thue, dong=dong,
 		ghi_chu=ghi_chu, gui_luon=gui_luon, loai_chung_tu=loai_chung_tu, tep=tep)
@@ -1039,7 +1039,7 @@ def _lap_chi_cong_ty(ncc=None, tk_chi=None, loai_cp_thue=None, dong=None, ghi_ch
 			"ghi_chu": (x.get("ghi_chu") or "").strip(),
 			"loai_chung_tu": (x.get("loai_chung_tu") or "").strip() or None,
 			"tep": "\n".join(ma_tep),
-			# v851: chỉ đường Duyệt chi trước truyền mã phiếu, không đọc từ dòng.
+			# v859: chỉ đường Duyệt chi trước truyền mã phiếu, không đọc từ dòng.
 			"de_nghi_chi": de_nghi_chi or None,
 		})
 
@@ -1117,7 +1117,7 @@ def _lap_chi_cong_ty(ncc=None, tk_chi=None, loai_cp_thue=None, dong=None, ghi_ch
 
 
 def app_cua_phieu_dct(ma_dnc):
-	"""Hồ sơ còn sống đã lập từ một phiếu Duyệt chi trước (v851), hoặc None.
+	"""Hồ sơ còn sống đã lập từ một phiếu Duyệt chi trước (v859), hoặc None.
 
 	Dò theo dòng nối phiếu chứ không tin ô ho_so_tt trên phiếu: hồ sơ được ghi
 	và commit TRƯỚC khi phiếu đổi trạng thái, nên lần bấm lại sau một lỗi giữa
@@ -1132,7 +1132,7 @@ def app_cua_phieu_dct(ma_dnc):
 
 
 def lap_tu_duyet_chi_truoc(dnc, tk_chi):
-	"""Kế toán duyệt phiếu Duyệt chi trước: máy soạn hồ sơ chi thẳng (v851).
+	"""Kế toán duyệt phiếu Duyệt chi trước: máy soạn hồ sơ chi thẳng (v859).
 
 	Anh Việt chốt 16/12/2026: khoản đề nghị nạp tiền trước (ZBS, ShopeeFood,
 	Google, TikTok) chỉ KẾ TOÁN duyệt, không qua Thu mua, không qua giám đốc.
@@ -1732,7 +1732,7 @@ def danh_sach(trang_thai=None, ncc=None, tu=None, den=None, tu_khoa="", so_ngay=
 		for d in frappe.get_all(
 			"Vagabond Ho So TT Dong",
 			filters={"parent": ["in", [r.name for r in ds]]},
-			fields=["parent", "cho_hoa_don", "hoa_don_bo_sung", "hoa_don", "so_tien", "tk_no"],
+			fields=["parent", "cho_hoa_don", "hoa_don_bo_sung", "hoa_don", "so_tien", "tk_no", "tra_truoc"],
 			limit_page_length=0,
 		):
 			so_dong[d.parent] = so_dong.get(d.parent, 0) + 1
@@ -2011,6 +2011,7 @@ def chi_tiet(name):
 	for d in doc.dong:
 		o = {
 			"cho_hoa_don": cint(d.get("cho_hoa_don")),
+			"tra_truoc": cint(d.get("tra_truoc")),
 			"hoa_don_bo_sung": d.get("hoa_don_bo_sung") or "",
 			"hoa_don": d.hoa_don or "", "so_hd_ncc": d.so_hd_ncc or "",
 			"ngay_hd": str(d.ngay_hd or ""), "han_tra": str(d.han_tra or ""),
@@ -2299,7 +2300,7 @@ def _nha_het_phieu_noi_bo(doc):
 			r = frappe.db.get_value(DNC, ma, ["ho_so_tt", "loai_nghiep_vu", "trang_thai"], as_dict=True) or {}
 			if r.get("ho_so_tt") == doc.name:
 				gt = {"ho_so_tt": None}
-				# v851: hồ sơ máy soạn từ Duyệt chi trước bị từ chối hay huỷ thì
+				# v859: hồ sơ máy soạn từ Duyệt chi trước bị từ chối hay huỷ thì
 				# phiếu quay lại chờ kế toán, để duyệt lại ra hồ sơ mới.
 				from vagabond import de_nghi_chi as dc
 				if dc.la_duyet_truoc(r.get("loai_nghiep_vu")) and r.get("trang_thai") == dc.TT_HOAN_TAT:
@@ -2683,6 +2684,12 @@ def _ghi_nhan_da_tra(name, ngay=None, ma_giao_dich=None, phuong_thuc="Chuyển k
 					title="Chưa thấy tiền ra khỏi tài khoản",
 				)
 			doc.vgb_tt_ly_do_som = ly_do
+
+	# v858: ngày chi là ngày tiền ra trên sao kê đã đối chiếu, không phải ngày
+	# bấm (hồ sơ duyệt sau khi đã chuyển tiền). Một nguồn cho phiếu chi, bút
+	# toán và ô ngày thanh toán của hồ sơ.
+	from vagabond.tu_ghi_nhan_app import ngay_chi_that
+	ngay = ngay_chi_that(ngay, getattr(gd_doi_chieu, "date", None) if gd_doi_chieu else None) or nowdate()
 
 	# BUT TOAN DA CO CHUA (Codex #225 R1). Lan bam truoc co the da ghi so
 	# but toan roi hong o buoc luu ho so (truoc v445 hai buoc do o hai giao

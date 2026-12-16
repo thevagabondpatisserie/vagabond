@@ -29232,7 +29232,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '851';
+var APPVER = '859';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -35618,7 +35618,7 @@ function dncDoc() {
    Vẽ lại cả trang mỗi lần gõ một chữ số thì ô đang gõ mất con trỏ. */
 function dncHuongDuyet(f, nguong) {
   var tong = dncTong(f), nv = f.loai_nghiep_vu || 'Chi phí';
-  /* v851: Duyệt chi trước chỉ kế toán duyệt (anh Việt chốt 16/12/2026). */
+  /* v859: Duyệt chi trước chỉ kế toán duyệt (anh Việt chốt 16/12/2026). */
   if (nv === 'Duyệt chi trước') return 'Chỉ kế toán duyệt. Duyệt xong máy soạn hồ sơ chi, kế toán chuyển tiền rồi nối hoá đơn khi về.';
   if (nv === 'Chi phí' && tong > 500000) return 'Trên 500.000 đ: lập YCPS rồi thanh toán qua phiếu chi APP.';
   if (nv === 'Tạm ứng') return (tong > 500000 ? 'Cần YCPS hợp lệ. ' : '') +
@@ -35735,13 +35735,13 @@ function dncVe(lichSu) {
   var tong = dncTong(f);
   var khoan = f.cac_khoan || [];
 
-  /* v851: Duyệt chi trước có thẻ giải thích riêng, không nói trần 500.000 đ. */
+  /* v859: Duyệt chi trước có thẻ giải thích riêng, không nói trần 500.000 đ. */
   var html = f.loai_nghiep_vu === 'Duyệt chi trước' ? '' : '<div class="card" style="padding:12px 14px;font-size:13px;line-height:1.65;color:#374151">' +
     'Bạn ứng tiền túi mua đồ cho tiệm, hoặc cần công ty trả thẳng cho người bán thì lập phiếu ở đây. ' +
     'Mỗi hoá đơn hoặc biên nhận một phiếu, tối đa <b>500.000 đ</b>. Nhiều dòng cùng một chứng từ được ghi chung. ' +
     'Trên mức này lập Yêu cầu mua hàng phát sinh (YCPS).</div>';
 
-  /* v851: mẫu lặp hàng tháng (nạp ZBS, ShopeeFood, Google...). */
+  /* v859: mẫu lặp hàng tháng (nạp ZBS, ShopeeFood, Google...). */
   html += '<div style="display:flex;gap:8px;margin:0 0 10px">' +
     '<button class="btn gh" id="dncLayMau" style="margin:0;flex:1">📋 Lấy từ mẫu</button>' +
     '<button class="btn gh" id="dncLuuMau" style="margin:0;flex:1;' + (f.luu_mau ? 'border-color:#0f766e;color:#0f766e;font-weight:800' : '') + '">' +
@@ -35792,7 +35792,7 @@ function dncVe(lichSu) {
 
   html += chip('Ai nhận tiền', dm.hinh_thuc, 'hinh_thuc');
   if (f.hinh_thuc === 'Thanh toán cho nhà cung cấp') {
-    /* v851: ô chọn có tìm thay ô gõ mã (luật E2, mã danh mục không gõ tay). */
+    /* v859: ô chọn có tìm thay ô gõ mã (luật E2, mã danh mục không gõ tay). */
     html += '<div class="card" style="padding:12px 14px">' +
       '<button class="btn gh" id="dncNcc" style="margin:0;width:100%;text-align:left;color:' +
       (f.nha_cung_cap ? '#0f172a' : '#9ca3af') + '">' +
@@ -36087,7 +36087,7 @@ function dncVe(lichSu) {
       var goi = JSON.parse(JSON.stringify(f2));
       (goi.cac_khoan || []).forEach(function (k) { k.so_tien = soTien(k.so_tien); });
       var r = await api('vagabond.de_nghi_chi.tao', { du_lieu: JSON.stringify(goi), gui_luon: gui ? 1 : 0 });
-      /* v851: phiếu đã lập rồi mới lưu mẫu. Lưu mẫu hỏng thì phiếu vẫn còn,
+      /* v859: phiếu đã lập rồi mới lưu mẫu. Lưu mẫu hỏng thì phiếu vẫn còn,
          chỉ báo để bấm lại lần sau. */
       if (f2.luu_mau) {
         try { await api('vagabond.de_nghi_chi.luu_mau', { ma_phieu: r.ma, ten_mau: f2.luu_mau }); }
@@ -36445,7 +36445,7 @@ async function ttnbCt(ma) {
     dong('Số tài khoản', d.so_tk || '', 1) +
     dong('Ngân hàng', d.ngan_hang || '') + '</div>';
 
-  /* v851: Duyệt chi trước chi qua hồ sơ máy soạn; đối soát ở hồ sơ đó. */
+  /* v859: Duyệt chi trước chi qua hồ sơ máy soạn; đối soát ở hồ sơ đó. */
   if (d.la_duyet_truoc) {
     html += '<div class="sec">Hồ sơ chi</div><div class="card" style="padding:12px 14px">' +
       (d.ho_so_tt
@@ -36522,7 +36522,7 @@ async function ttnbCt(ma) {
     var oLyDo = document.getElementById('ttnbLyDoCu');
     var lyDoCu = oLyDo ? oLyDo.value.trim() : '';
     if (oLyDo && !lyDoCu) return baoTin('Kế toán cần kiểm chứng từ và nhập lý do chấp nhận ngoại lệ.');
-    /* v851: Duyệt chi trước ở bước kế toán thì chọn tài khoản công ty sẽ chi,
+    /* v859: Duyệt chi trước ở bước kế toán thì chọn tài khoản công ty sẽ chi,
        máy soạn hồ sơ chi thẳng từ tài khoản đó, đi thẳng Đã duyệt. */
     var tkChi = '';
     if (d.la_duyet_truoc && d.trang_thai === 'Cho ke toan') {
@@ -44130,11 +44130,12 @@ async function scrHoSoTTView(name) {
       (x.hoa_don
         ? '<div class="h2">' + h(x.hoa_don) + (x.trang_thai_hd ? ' · ' + h(x.trang_thai_hd) : '') +
           ' · còn nợ ' + money(x.con_no_hien_tai) + ' đ</div>'
-        : '<div class="h2" style="color:#92400e">Chưa sinh hoá đơn mua · máy lập khi giám đốc duyệt</div>') +
+        : hsDongChuaHd(x, hs, Q, d.phu_hd_sau)) +
       /* v642: hoá đơn hoàn ứng đã nối giao dịch sao kê thì kế toán thấy ngay khoản chi nào. */
       (x.hoa_don && x.ma_giao_dich ? '<div class="h2" style="color:#0f766e">🏦 Đã chi theo sao kê: <b>' + h(x.ma_giao_dich) + '</b></div>' : '') +
       (soCT ? '<div class="h2" style="color:#0e7490">' + (mo ? '▾' : '▸') + ' ' + soCT + ' chứng từ kèm theo</div>' : '') +
-      '</div><b style="white-space:nowrap">' + money(x.so_tien) + ' đ</b></div>';
+      '</div><b style="white-space:nowrap">' + money(x.so_tien) + ' đ</b></div>' +
+      (x.hoa_don ? '' : hsNutGanHd(x, hs, Q, d.phu_hd_sau));
 
     if (mo) {
       var ct = '';
@@ -45638,6 +45639,40 @@ async function hsSauGan(maApp, kq) {
    Máy chủ tự đánh dấu khoản đủ điều kiện, tự lập bút toán bù trừ cho tờ đã
    ghi sổ. Luật và lý do nằm ở vagabond/hoa_don_sau.py. */
 
+/* Dòng chưa có hoá đơn mua. v858 (chị Dung 16/12/2026, APP-261214-000316):
+   hồ sơ Chi từ TK công ty không bao giờ sinh hoá đơn mua (chi bằng phiếu chi
+   trả trước hoặc bút toán), nên câu "máy lập khi giám đốc duyệt" ở đó là sai,
+   kể cả khi giám đốc đã duyệt. Khoản chờ hoá đơn đến sau có nút gắn ngay trên
+   dòng, cả sau khi đã thanh toán, cho kế toán và giám đốc. */
+function hsDongChuaHd(x, hs, Q, phu) {
+  Q = Q || {};
+  phu = phu || {};
+  var cho = Number(x.cho_hoa_don || 0) || Number(x.tra_truoc || 0);
+  if (hs.loai !== 'TK cong ty') {
+    return '<div class="h2" style="color:#92400e">Chưa sinh hoá đơn mua · máy lập khi giám đốc duyệt</div>';
+  }
+  if (!cho) return '<div class="h2">Chi thẳng từ tài khoản công ty · không lập hoá đơn mua</div>';
+  if (phu.du && Number(phu.da_noi || 0) > 0) {
+    return '<div class="h2" style="color:#047857">Đã gắn đủ hoá đơn đến sau · xem khối bên dưới</div>';
+  }
+  var nhan = Number(x.tra_truoc || 0)
+    ? 'Đã trả trước nhà cung cấp · chờ hoá đơn đến sau'
+    : 'Chờ hoá đơn đến sau · gắn khi nhà cung cấp gửi';
+  return '<div class="h2" style="color:#92400e">' + nhan + '</div>';
+}
+
+/* Nút gắn hoá đơn đến sau đặt NGAY DƯỚI dòng khoản, rộng hết thẻ (đặt trong
+   cột chữ của dòng thì 390 px bẻ nhãn thành ba hàng). */
+function hsNutGanHd(x, hs, Q, phu) {
+  Q = Q || {};
+  phu = phu || {};
+  if (hs.loai !== 'TK cong ty' || x.hoa_don || x.hoa_don_bo_sung) return '';
+  if (!(Number(x.cho_hoa_don || 0) || Number(x.tra_truoc || 0))) return '';
+  if (phu.du && Number(phu.da_noi || 0) > 0) return '';
+  if (!((Q.fin || Q.gd) && hs.trang_thai !== 'Huy' && hs.trang_thai !== 'Tu choi')) return '';
+  return '<div style="padding:0 14px 12px"><button class="btn gh" data-hsv="noihds" style="width:100%;margin:0;min-height:44px;font-size:14px">🧾 Gắn hoá đơn đến sau</button></div>';
+}
+
 function hsKhoiHdSau(d, hs, Q) {
   Q = Q || {};
   var phu = d.phu_hd_sau || { can: 0, da_noi: 0, con_thieu: 0, thua: 0, du: true };
@@ -45672,10 +45707,16 @@ function hsKhoiHdSau(d, hs, Q) {
       + (duoc ? '<button class="btn gh" style="margin:0;flex:0 0 auto;width:auto;padding:11px 16px;font-size:14px;color:#b42318" data-hsv="gohds|' + h(x.hoa_don) + '">Gỡ</button>' : '')
       + '</div></div>';
   });
-  if (duoc && phu.can > 0 && !phu.du) {
+  /* v858: dòng khoản chờ hoá đơn đã có nút gắn riêng thì không lặp nút ở đây. */
+  var nutDong = hs.loai === 'TK cong ty' && (d.dong || []).some(function (x) {
+    return !x.hoa_don && !x.hoa_don_bo_sung && (Number(x.cho_hoa_don || 0) || Number(x.tra_truoc || 0));
+  });
+  if (duoc && phu.can > 0 && !phu.du && !nutDong) {
     o += '<button class="btn" style="margin-top:10px" data-hsv="noihds">🧾 Nối hoá đơn đến sau</button>';
   }
-  o += '<div style="font-size:12.5px;line-height:1.6;color:#667085;margin-top:8px">Chọn được nhiều tờ cho một hồ sơ. Tờ đã ghi sổ thì máy lập bút toán bù trừ, chi phí không tính hai lần và công nợ tờ về 0.</div>';
+  o += '<div style="font-size:12.5px;line-height:1.6;color:#667085;margin-top:8px">' + (nutDong
+    ? 'Chọn được nhiều tờ cho một hồ sơ. Tờ đã ghi sổ thì máy phân bổ phiếu chi trả trước vào tờ, công nợ tờ về 0, không ghi lại sổ cũ.'
+    : 'Chọn được nhiều tờ cho một hồ sơ. Tờ đã ghi sổ thì máy lập bút toán bù trừ, chi phí không tính hai lần và công nợ tờ về 0.') + '</div>';
   return o + '</div>';
 }
 

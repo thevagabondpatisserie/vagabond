@@ -4730,7 +4730,7 @@ _pcc42 = _dnc42.split("def _phieu_cho_chi(")[1].split("\n@frappe.whitelist()")[0
 la("phieu cho chi khong gom phieu Nhap", "TT_NHAP" in _pcc42, False)
 la("phieu cho chi la phieu da qua duyet",
    'filters={"trang_thai": TT_HOAN_TAT' in _pcc42, True)
-# v851: phieu Duyet chi truoc doi soat o ho so chi, khong khop o TTNB.
+# v859: phieu Duyet chi truoc doi soat o ho so chi, khong khop o TTNB.
 la("phieu cho chi bo Duyet chi truoc",
    '"loai_nghiep_vu": ["!=", NV_DUYET_TRUOC]' in _pcc42, True)
 # Bai hoc v238: mot dong tien ra chi khop cho MOT phieu.

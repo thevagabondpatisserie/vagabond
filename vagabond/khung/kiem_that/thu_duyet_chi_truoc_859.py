@@ -1,4 +1,4 @@
-"""v851: Duyệt chi trước (đề nghị nạp tiền) trên Document và sổ cái THẬT.
+"""v859: Duyệt chi trước (đề nghị nạp tiền) trên Document và sổ cái THẬT.
 
 Anh Việt chốt 16/12/2026: Marketing đề nghị nạp tiền trước (ZBS, ShopeeFood,
 Google), chỉ kế toán duyệt, không qua Thu mua và giám đốc, không chặn 500.000 đ.
@@ -52,7 +52,7 @@ def _so_app(ma):
 		where d.parenttype = 'Vagabond Ho So TT' and d.de_nghi_chi = %s""", (ma,))[0][0]
 
 
-@ca("v851 Duyệt chi trước: gửi thẳng kế toán, không biên nhận, không chặn 500.000 đ")
+@ca("v859 Duyệt chi trước: gửi thẳng kế toán, không biên nhận, không chặn 500.000 đ")
 def _gui():
 	ncc = mot_nha_cung_cap()
 	if not ncc:
@@ -68,7 +68,7 @@ def _gui():
 	la("không nằm trong hàng chờ đối soát của phiếu", p.name in [r["name"] for r in dc._phieu_cho_chi()], False)
 
 
-@ca("v851 kế toán duyệt: máy soạn một hồ sơ chi Đã duyệt, bấm lại không sinh hồ sơ thứ hai")
+@ca("v859 kế toán duyệt: máy soạn một hồ sơ chi Đã duyệt, bấm lại không sinh hồ sơ thứ hai")
 def _duyet():
 	ncc = mot_nha_cung_cap()
 	p = khong_nem("lập phiếu", lambda: _phieu_dct(ncc)) if ncc else None
@@ -113,7 +113,7 @@ def _duyet():
 	la("dùng lại hồ sơ cũ", (frappe.db.get_value(dc.DT, p.name, "ho_so_tt"), _so_app(p.name)), (h.name, 1))
 
 
-@ca("v851 H10.5: ghi nhận đã chi ra phiếu chi Nợ 331 đúng nhà cung cấp / Có ngân hàng, đúng 1.250.000")
+@ca("v859 H10.5: ghi nhận đã chi ra phiếu chi Nợ 331 đúng nhà cung cấp / Có ngân hàng, đúng 1.250.000")
 def _so_cai():
 	ncc = mot_nha_cung_cap()
 	p = khong_nem("lập phiếu", lambda: _phieu_dct(ncc)) if ncc else None
@@ -149,7 +149,7 @@ def _so_cai():
 	dung("không dòng chi phí nào", "Expense" not in loai_tk)
 
 
-@ca("v851 hồ sơ máy soạn bị từ chối: phiếu quay lại chờ kế toán, duyệt lại ra hồ sơ mới")
+@ca("v859 hồ sơ máy soạn bị từ chối: phiếu quay lại chờ kế toán, duyệt lại ra hồ sơ mới")
 def _tu_choi():
 	ncc = mot_nha_cung_cap()
 	p = khong_nem("lập phiếu", lambda: _phieu_dct(ncc)) if ncc else None
