@@ -198,6 +198,7 @@ from vagabond.khung.kiem_that import thu_blog_728  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_bao_cao_sang_808  # noqa: F401,E402
 # v818 (#760 nền + M01 + M02): quét cơ hội bán hàng trên doctype thật, chống trùng, tự đóng.
 from vagabond.khung.kiem_that import thu_co_hoi_818  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_grab_lai_829  # noqa: F401,E402
 # v822 sổ chi phí AI trên doctype thật, quyền màn Hôm nay của giám đốc với vai thật.
 from vagabond.khung.kiem_that import thu_hom_nay_gd_822  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_sao_ke_but_toan_718  # noqa: F401,E402

@@ -412,3 +412,98 @@ async function scrDsMetaThang(ky) {
     } catch (er) { if (n) n.disabled = false; toast(errMsg(er)); }
   };
 }
+
+/* v829 #760 M06a Lãi GrabFood (grab_lai.py): số theo ngày máy tự tính từ báo cáo Grab
+   đã đọc qua hộp thư đối soát, ghép hoá đơn bán và giá vốn thực tế ERP; đánh giá đợt
+   quảng cáo gần nhất so với ngày cùng thứ. Chỉ xem, không nút nào ghi gì. */
+var GL_QUYEN = ['Giám đốc', 'AP Giám đốc', 'Marketing', 'System Manager', 'Accounts Manager'];
+function coQuyenGrabLai() { return GL_QUYEN.some(function (v) { return hasRole(v); }); }
+var GL = { merchant: '', khoang: 30, tt: '' };
+var GL_TT = [['Đủ dữ liệu', 'Đủ dữ liệu', 'g'], ['Chưa đủ dữ liệu', 'Chưa đủ', 'y'], ['Thiếu báo cáo', 'Thiếu báo cáo', 'r']];
+var GL_KHOANG = [[7, '7 ngày'], [30, '30 ngày'], [45, '45 ngày']];
+var glKq = null;
+function glTien(n) { return n === null || n === undefined ? 'Chưa tính được' : money(n) + ' đ'; }
+function glNgay(s) { var p = String(s || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] : s; }
+/* Luật 17: lý do chỉ để đọc tối đa hai dòng; dài hơn thu về một dòng đếm số, bấm mới mở, mở ra cũng chỉ in vài mục đầu rồi "và N nữa". */
+var GL_LY_DO_NGAN = 84, GL_LY_DO_XEM = 8;
+function glLyDoHtml(ds, nhan) {
+  ds = (ds || []).map(function (x) { return String(x === null || x === undefined ? '' : x).trim(); }).filter(Boolean);
+  if (!ds.length) return '';
+  if (ds.length === 1 && ds[0].length <= GL_LY_DO_NGAN) return '<div style="font-size:13px;color:#93370d;line-height:1.45">' + h(ds[0]) + '</div>';
+  var xem = ds.slice(0, GL_LY_DO_XEM), con = ds.length - xem.length;
+  return '<details data-glly="' + ds.length + '" style="font-size:13px;color:#93370d;line-height:1.45">' +
+    '<summary style="min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600">' + h(ds.length === 1 ? 'Xem lý do' : ds.length + ' ' + nhan + ', bấm để xem') + '</summary>' +
+    '<ul style="margin:0 0 6px;padding-left:18px">' + xem.map(function (x) { return '<li>' + h(x) + '</li>'; }).join('') + '</ul>' +
+    (con > 0 ? '<div>' + h('và ' + con + ' lý do nữa.') + '</div>' : '') + '</details>';
+}
+async function scrGrabLai() {
+  frame('Lãi GrabFood', ccCho('Đang đọc số GrabFood...'));
+  try { glKq = await api('vagabond.grab_lai.lai_grab', { merchant: GL.merchant, khoang: GL.khoang }); }
+  catch (e) { var k0 = frame('Lãi GrabFood', ccLoi(errMsg(e), 'data-glthu="1"')); k0.onclick = function (ev) { if (ev.target.closest('[data-glthu]')) go(scrGrabLai, true); }; return; }
+  GL.merchant = glKq.merchant || '';
+  glVe();
+}
+function glDanhGiaHtml(dg) {
+  if (!dg) return '<div class="card" style="padding:12px 16px;font-size:14px;line-height:1.5;color:var(--ui-text-2,#475467)">Chưa có đợt quảng cáo nào trong khoảng đã chọn. Khi báo cáo Grab có phí quảng cáo, máy tự so với ngày cùng thứ không quảng cáo.</div>';
+  var tc = dg.tin_cay || '', mau = tc === 'Cao' ? 'g' : (tc === 'Vừa' ? 'b' : 'y');
+  var dong = function (nhan, gt, dam) {
+    return '<div style="display:flex;flex-direction:row;justify-content:space-between;gap:10px;min-height:28px;align-items:center;font-size:14px">' +
+      '<span style="color:var(--ui-text-2,#475467)">' + h(nhan) + '</span><span style="font-weight:' + (dam ? 800 : 600) + ';color:var(--ui-ink,#101828);text-align:right">' + h(gt) + '</span></div>';
+  };
+  var a = dg.ngay_chay || [], ky = a.length ? glNgay(a[0]) + (a.length > 1 ? ' - ' + glNgay(a[a.length - 1]) : '') : '';
+  var s = '<div class="card" style="padding:12px 16px;display:flex;flex-direction:column;gap:6px">' +
+    '<div style="display:flex;flex-direction:row;align-items:center;gap:8px"><div style="flex:1;font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">' + h('Đợt quảng cáo ' + ky) + '</div>' + ccChip('Tin cậy: ' + tc, mau) + '</div>';
+  if (dg.tang_don === undefined) {
+    s += (glLyDoHtml(dg.ly_do, 'lý do chưa đánh giá được') || '<div style="font-size:13px;color:#93370d">Chưa đủ dữ liệu để đánh giá.</div>') + '</div>';
+    return s;
+  }
+  s += dong('Đơn kỳ chạy / mức đối chứng', dg.so_don_chay + ' / ' + dg.so_don_nen) +
+    dong('Đơn tăng thêm ước tính', String(dg.tang_don), true) +
+    (dg.don_quy_nguon !== null && dg.don_quy_nguon !== undefined ? dong('Đơn Grab ghi do quảng cáo', String(dg.don_quy_nguon)) : '') +
+    dong('Lãi tăng thêm trước quảng cáo', glTien(dg.lai_tang_truoc_qc)) +
+    dong('Lãi sau tiền tiệm chịu', glTien(dg.lai_sau_tiem_chiu), true) +
+    dong('Lãi nếu tự trả toàn bộ', glTien(dg.lai_neu_tu_tra), true) +
+    dong('Quảng cáo tiệm chịu (trước thuế)', glTien(dg.qc_tiem_chiu)) +
+    dong('Chi phí mỗi đơn tăng thêm', glTien(dg.chi_phi_moi_don_tang)) +
+    dong('Hoà vốn khi tăng thêm', dg.hoa_von_don === null || dg.hoa_von_don === undefined ? 'Chưa tính được' : dg.hoa_von_don + ' đơn') +
+    glLyDoHtml(dg.ly_do, 'lưu ý về số đánh giá') +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.5">Đối chứng là ngày cùng thứ tuần trước và tuần sau, đủ dữ liệu, không quảng cáo, không phải ngày lễ. Số tiền trước thuế.</div></div>';
+  return s;
+}
+function glDsHtml(kq) {
+  var ds = (kq.dong || []).filter(function (r) { return !GL.tt || r.trang_thai === GL.tt; });
+  if (!ds.length) return '<div class="emp"><div class="e1">🔎</div><div class="e2">' + h((kq.dong || []).length ? 'Không có ngày nào khớp bộ lọc.' : 'Chưa có số GrabFood.') + '</div><div class="e3">' +
+    h('Máy tính mỗi giờ từ báo cáo Grab gửi về hộp thư đối soát. Báo cáo cần nối đơn với hoá đơn bán ở màn Đối soát nhà cung cấp.') + '</div></div>';
+  return '<div class="card" style="padding:4px 16px">' + ds.map(function (r, i) {
+    var du = r.trang_thai !== 'Thiếu báo cáo';
+    return '<div style="display:flex;flex-direction:row;align-items:flex-start;gap:10px;min-height:60px;padding:10px 0;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' +
+      '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">' + h(glNgay(r.ngay) + (+r.ngay_loai ? ' · ngày lễ' : '')) + '</div>' +
+      (du ? '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h(r.so_don + ' đơn · thực nhận ' + money(r.thuc_nhan_don) + ' đ · giá vốn ' + money(r.gia_von) + ' đ') + '</div>' +
+        '<div style="font-size:13px;color:var(--ui-ink,#101828);font-weight:700">' + h('Lãi trước quảng cáo ' + money(r.lai_truoc_qc) + ' đ' + (+r.qc_cp ? ' · quảng cáo ' + money(r.qc_cp) + ' đ' : '')) + '</div>' +
+        (r.so_don ? '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h('Độ phủ đối soát ' + r.do_phu + '% (' + r.so_don_du + '/' + r.so_don + ' đơn đủ giá vốn)') + '</div>' : '') : '') +
+      (r.ly_do ? glLyDoHtml(String(r.ly_do).split('\n'), 'lý do') : '') + '</div>' +
+      ccChip(r.trang_thai === 'Chưa đủ dữ liệu' ? 'Chưa đủ' : r.trang_thai, r.chu_tt) + '</div>';
+  }).join('') + '</div>';
+}
+function glVe() {
+  var kq = glKq || {}, tg = kq.tong || {};
+  var c1 = GL_TT.map(function (x) {
+    var so = ((kq.dem_tt || []).filter(function (d) { return d.t === x[0]; })[0] || {}).so || 0;
+    return ccNutChip('data-gltt="' + h(x[0]) + '"', x[1], so, GL.tt === x[0], x[2] === 'g' ? '#067647' : (x[2] === 'y' ? '#b54708' : '#b42318'));
+  }).join('') + ccNutChip('data-gltt=""', 'Tất cả', (kq.dong || []).length, !GL.tt);
+  var c2 = (kq.cua_hang || []).map(function (c) { return ccNutChip('data-glch="' + h(c.ma) + '"', c.ten, null, GL.merchant === c.ma, '#4338ca'); }).join('');
+  var c3 = GL_KHOANG.map(function (x) { return ccNutChip('data-glkg="' + x[0] + '"', x[1], null, GL.khoang === x[0], '#075985'); }).join('');
+  var dau = '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' +
+    '<div style="font-size:14px;color:var(--ui-ink,#101828);line-height:1.5">' + h('Máy tự tính từ báo cáo Grab gửi về hộp thư đối soát, ghép hoá đơn bán và giá vốn thực tế trong sổ kho. ' +
+      (tg.so_don ? 'Khoảng đã chọn: ' + tg.so_don + ' đơn, lãi trước quảng cáo ' + money(tg.lai_truoc_qc) + ' đ, quảng cáo ' + money(tg.qc_cp) + ' đ.' : '')) + '</div>' +
+    (kq.lan_tinh ? '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h('Tính lần cuối lúc ' + String(kq.lan_tinh).slice(11, 16) + ' ngày ' + glNgay(String(kq.lan_tinh).slice(0, 10))) + '</div>' : '') +
+    ccNhanHang('Trạng thái') + ccHang(c1) + (c2 ? ccNhanHang('Cửa hàng') + ccHang(c2) : '') + ccNhanHang('Khoảng ngày') + ccHang(c3) + '</div>';
+  var k = frame('Lãi GrabFood', dau + '<div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828);margin:18px 4px 8px">Hiệu quả quảng cáo</div>' +
+    glDanhGiaHtml(kq.danh_gia) + '<div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828);margin:18px 4px 8px">Theo ngày</div>' + glDsHtml(kq) + '<div style="height:20px"></div>');
+  ccGanBam(k, function (e) {
+    var t;
+    if ((t = e.target.closest('[data-gltt]'))) { GL.tt = t.getAttribute('data-gltt'); return glVe(); }
+    if ((t = e.target.closest('[data-glch]'))) { GL.merchant = t.getAttribute('data-glch'); return scrGrabLai(); }
+    if ((t = e.target.closest('[data-glkg]'))) { GL.khoang = +t.getAttribute('data-glkg'); return scrGrabLai(); }
+  });
+}
