@@ -7936,6 +7936,9 @@ async function scrXkCkNew() {
   }
   async function chonYcDc(ten) {
     if (XK.yc === ten) { XK.yc = ''; veLai(); return; }
+    return napYcDc(ten);
+  }
+  async function napYcDc(ten) {
     busy(1);
     try {
       var ct = await api('vagabond.xuat_kho.dong_cua_yeu_cau', { name: ten });
@@ -8001,6 +8004,9 @@ async function scrXkCkNew() {
 
   noi();
   if (XK.kho && XK.khoNhan) { dangTai = true; veLai(); await taiGoiY(); veLai(); }
+  /* Codex #807: mở từ nút Soạn hàng (kho xuất) của phiếu yêu cầu thì XK.yc đã
+     chọn sẵn, giỏ rỗng: tự điền dòng của phiếu như màn cũ. */
+  if (XK.yc && !XK.gio.length) await napYcDc(XK.yc);
 }
 
 /* ----- Xem mot phieu xuat ----- */
@@ -13117,7 +13123,11 @@ async function scrRecvDoc(name) {
     name: name, doc: doc, docs: docs,
     /* tat[ten phieu] = 1: phieu khong ve trong chuyen nay (khong ghi so). */
     tat: {},
-    anh1: doc.custom_hinh_nhan_hang_1 || '', anh2: doc.custom_hinh_nhan_hang_2 || '', scan: doc.custom_scan_bien_ban || '',
+    /* Codex #807: nhận gộp KHÔNG lấy tệp của phiếu đầu làm tệp chung; ô ảnh để
+       trống, chỉ tệp người nhận vừa tải (moi) mới gắn cho mọi phiếu, phiếu nào
+       đã có tệp riêng thì giữ nguyên. */
+    anh1: nhieu ? '' : doc.custom_hinh_nhan_hang_1 || '', anh2: nhieu ? '' : doc.custom_hinh_nhan_hang_2 || '',
+    scan: nhieu ? '' : doc.custom_scan_bien_ban || '', moi: {},
     lines: tatItems.map(function (r) {
       var po = poRow[r.purchase_order_item] || null;
       var tren = r.qty || 0;
@@ -13292,6 +13302,7 @@ async function scrRecvDoc(name) {
         ok.textContent = 'Đang tải lên...';
         try {
           rcvD[key] = await vxUpAnh(f);
+          rcvD.moi = rcvD.moi || {}; rcvD.moi[key] = 1;
           ok.innerHTML = 'Đã tải lên: <a href="' + h(rcvD[key]) + '" target="_blank">xem</a>';
         } catch (e) { ok.style.color = '#d92d20'; ok.textContent = 'Không tải được: ' + (e.message || e); }
       };
@@ -13315,16 +13326,20 @@ function rcvDauPhieu(d, L, tat, homNay) {
 }
 
 /* v838 THUAN: dung goi gui may chu tu cac dong co so > 0. Moi phieu co dong
-   moi gui; anh chung tu giao nhan ap cho moi phieu cua chuyen. */
+   moi gui. Mot phieu: gui ca ba o tep nhu cu. Nhieu phieu (Codex #807): chi gui
+   o tep nguoi nhan vua tai trong chuyen nay (anh.moi), o khong gui thi may chu
+   giu tep rieng da co cua tung phieu. */
+var RCV_TEP = [['anh1', 'custom_hinh_nhan_hang_1'], ['anh2', 'custom_hinh_nhan_hang_2'], ['scan', 'custom_scan_bien_ban']];
 function rcvGoiPhieu(docs, keep, anh) {
   var theo = {};
   (keep || []).forEach(function (x) {
     (theo[x.pr] = theo[x.pr] || []).push({ dong: x.row, sl: x.got, hsd: x.giu ? null : (x.hsd || ''), giu: x.giu || 0 });
   });
+  var mot = (docs || []).length === 1, moi = anh.moi || {};
   return (docs || []).filter(function (d) { return theo[d.name]; }).map(function (d) {
-    return { doc: { doctype: 'Purchase Receipt', name: d.name, modified: d.modified,
-      custom_hinh_nhan_hang_1: anh.anh1 || '', custom_hinh_nhan_hang_2: anh.anh2 || '', custom_scan_bien_ban: anh.scan || '' },
-      dong: theo[d.name] };
+    var doc = { doctype: 'Purchase Receipt', name: d.name, modified: d.modified };
+    RCV_TEP.forEach(function (t) { if (mot || moi[t[0]]) doc[t[1]] = anh[t[0]] || ''; });
+    return { doc: doc, dong: theo[d.name] };
   });
 }
 
@@ -64002,13 +64017,15 @@ sdKhai('nhap_kho', 'scrRecvDoc', {
   ten: 'Nhập kho theo phiếu',
   lay: function () {
     if (!rcvD) return null;
-    return { anh1: rcvD.anh1, anh2: rcvD.anh2, scan: rcvD.scan, tat: rcvD.tat || {},
+    return { anh1: rcvD.anh1, anh2: rcvD.anh2, scan: rcvD.scan, tat: rcvD.tat || {}, moi: rcvD.moi || {},
       lines: (rcvD.lines || []).map(function (x) { return { row: x.row, got: x.got, hsd: x.hsd, ok: x.ok }; }) };
   },
   ghep: function (moi, v) {
     moi = sdGhepDong(moi, v, 'row');
     /* v838: nhan gop nhieu phieu, giu lua chon "Khong ve lan nay" cua tung phieu. */
     if (moi && v && v.tat && typeof v.tat === 'object') moi.tat = v.tat;
+    /* Codex #807: tep vua tai trong chuyen gop (gan cho moi phieu). */
+    if (moi && v && v.moi && typeof v.moi === 'object') moi.moi = v.moi;
     return moi;
   },
   /* v838: man nhan ca chuyen nhieu phieu (args[0] la danh sach ten): khoa

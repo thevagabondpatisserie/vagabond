@@ -116,10 +116,13 @@ def _():
 	la("đọc đủ ba phiếu", k["doc_ba_phieu"], ["PNK-GIA-A", "PNK-GIA-B", "PNK-GIA-C"])
 	la("mỗi phiếu có đầu mục", k["co_dau_phieu"], [True, True, True])
 	dung("phiếu quá hạn mặc định Không về lần này", k["phieu_qua_han_tat_san"])
-	la("lần 1: gửi A, B (bỏ C quá hạn), đúng dòng, ảnh chung",
-		[(x["ten"], x["anh"], x["dong"]) for x in k["lan1"]],
-		[("PNK-GIA-A", "/files/anh-gia.jpg", [["PNK-GIA-A-R1", 10], ["PNK-GIA-A-R2", 5]]),
-		 ("PNK-GIA-B", "/files/anh-gia.jpg", [["PNK-GIA-B-R1", 2]])])
+	la("Codex #807: nhận gộp không lấy tệp phiếu đầu làm tệp chung", k["o_anh_trong"], ["", ""])
+	la("Codex #807: chưa tải tệp mới thì không gửi ô tệp nào (tệp riêng của từng phiếu giữ nguyên)", k["lan0"],
+		[["PNK-GIA-A", []], ["PNK-GIA-B", []]])
+	la("lần 1: gửi A, B (bỏ C quá hạn), đúng dòng; ảnh vừa tải gắn mọi phiếu, ô biên bản không gửi",
+		[(x["ten"], x["anh"], x["o_tep"], x["dong"]) for x in k["lan1"]],
+		[("PNK-GIA-A", "/files/anh-gia.jpg", ["custom_hinh_nhan_hang_1"], [["PNK-GIA-A-R1", 10], ["PNK-GIA-A-R2", 5]]),
+		 ("PNK-GIA-B", "/files/anh-gia.jpg", ["custom_hinh_nhan_hang_1"], [["PNK-GIA-B-R1", 2]])])
 	la("lần 1 không gọi từng phiếu", k["lan1_khong_goi_tung_phieu"], 0)
 	la("bật lại C: gửi cả ba", k["lan2"], ["PNK-GIA-A", "PNK-GIA-B", "PNK-GIA-C"])
 	la("còn một phiếu có số: ghi_phieu_nhap như cũ", k["lan3"], ["PNK-GIA-B", ["PNK-GIA-B-R1"]])
@@ -132,6 +135,7 @@ def _():
 	k = _kq()["mot_phieu"]
 	dung("không có đầu mục", k["khong_dau_phieu"])
 	la("gửi đúng", k["goi"], ["PNK-GIA-A", [["PNK-GIA-A-R1", 10], ["PNK-GIA-A-R2", 5]]])
+	la("một phiếu vẫn gửi đủ ba ô tệp như cũ", k["o_tep"], ["custom_hinh_nhan_hang_1", "custom_hinh_nhan_hang_2", "custom_scan_bien_ban"])
 	la("không gọi gộp", k["khong_goi_gop"], 0)
 
 
@@ -147,3 +151,4 @@ def _():
 	la("giỏ: CROI giữ 12, BAGU thêm số 0", k["gio"], [["CROI", 12], ["BAGU", 0]])
 	la("lưu: bỏ món 0, gửi phiếu nối", (k["luu"]["yeu_cau_ch"], k["luu"]["dong"]), (["MR-GIA-1", "MR-GIA-2"], [{"ma": "CROI", "sl": 12}]))
 	la("Bỏ nối thì không gửi phiếu nối", k["bo_noi_gui"], "")
+	la("Codex #807: mở từ Soạn hàng (kho xuất) thì tự điền dòng của phiếu yêu cầu", k["soan_hang"], {"goi": 1, "gio": [["BOT", 15]]})

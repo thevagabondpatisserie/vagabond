@@ -127,7 +127,9 @@ def _nhan_gop():
 	from vagabond.khung.kiem_that.gram_bom_252 import _kho_rieng
 	ct = cong_ty()
 	kho, _tk = _kho_rieng(ct, "838-NHAN")
-	ncc = nen.mot_nha_cung_cap()
+	# Codex #807: nhà cung cấp GIẢ của ca, không dùng nhà cung cấp thật trên site.
+	ncc = _luu(frappe.get_doc(dict(doctype="Supplier", supplier_name="KT838 NCC giả " + frappe.generate_hash(length=8),
+		supplier_group=frappe.db.get_value("Supplier Group", {"is_group": 0}, "name"), supplier_type="Company"))).name
 	a = _mon_thu("KT838-A-" + uuid.uuid4().hex[:8])
 	b = _mon_thu("KT838-B-" + uuid.uuid4().hex[:8])
 	p1, p2 = _pr_nhap(ct, ncc, a, kho, 5), _pr_nhap(ct, ncc, b, kho, 3)

@@ -705,6 +705,9 @@ async function scrXkCkNew() {
   }
   async function chonYcDc(ten) {
     if (XK.yc === ten) { XK.yc = ''; veLai(); return; }
+    return napYcDc(ten);
+  }
+  async function napYcDc(ten) {
     busy(1);
     try {
       var ct = await api('vagabond.xuat_kho.dong_cua_yeu_cau', { name: ten });
@@ -770,6 +773,9 @@ async function scrXkCkNew() {
 
   noi();
   if (XK.kho && XK.khoNhan) { dangTai = true; veLai(); await taiGoiY(); veLai(); }
+  /* Codex #807: mở từ nút Soạn hàng (kho xuất) của phiếu yêu cầu thì XK.yc đã
+     chọn sẵn, giỏ rỗng: tự điền dòng của phiếu như màn cũ. */
+  if (XK.yc && !XK.gio.length) await napYcDc(XK.yc);
 }
 
 /* ----- Xem mot phieu xuat ----- */

@@ -41,7 +41,7 @@ function mayChu() {
   const s = { goi: [] };
   const NHAP = {
     'PNK-GIA-A': phieuNhap('PNK-GIA-A', 1, [['BOT', 10], ['DUONG', 5]]),
-    'PNK-GIA-B': phieuNhap('PNK-GIA-B', 0, [['BO', 2]]),
+    'PNK-GIA-B': Object.assign(phieuNhap('PNK-GIA-B', 0, [['BO', 2]]), { custom_scan_bien_ban: '/files/bien-ban-rieng-B.pdf' }),
     'PNK-GIA-C': phieuNhap('PNK-GIA-C', 20, [['SUA', 4]])
   };
   s.goiHam = function (m, a) {
@@ -63,6 +63,9 @@ function mayChu() {
     }
     if (m === 'vagabond.chuyen_nhanh.dien_hay_chuyen') {
       return Promise.resolve({ dong: [{ ma: 'CROI', ten: 'Bánh Giả 1', dvt: 'Cái', ton: 20, sl: 0, lan: 9 }, { ma: 'BAGU', ten: 'Bánh Giả 3', dvt: 'Cái', ton: 5, sl: 0, lan: 4 }] });
+    }
+    if (m === 'vagabond.xuat_kho.dong_cua_yeu_cau') {
+      return Promise.resolve({ dong: [{ ma: 'BOT', ten: 'Bột Giả', dvt: 'Kg', ton: 40, sl: 15 }] });
     }
     if (m === 'vagabond.xuat_kho.luu_dieu_chuyen') return Promise.resolve({ name: 'MAT-STE-GIA-1' });
     return Promise.resolve({ dong: [], items: [] });
@@ -112,7 +115,8 @@ function appMoi(may, ls0) {
 }
 
 function goiGui(a) {
-  return JSON.parse(a.phieu).map(x => ({ ten: x.doc.name, anh: x.doc.custom_hinh_nhan_hang_1, dong: x.dong.map(d => [d.dong, d.sl]) }));
+  return JSON.parse(a.phieu).map(x => ({ ten: x.doc.name, anh: x.doc.custom_hinh_nhan_hang_1,
+    o_tep: Object.keys(x.doc).filter(k => /^custom_/.test(k)).sort(), dong: x.dong.map(d => [d.dong, d.sl]) }));
 }
 
 async function caNhanGop() {
@@ -123,7 +127,12 @@ async function caNhanGop() {
   ra.doc_ba_phieu = s.goi.filter(x => x.m === 'frappe.client.get').map(x => x.a.name).sort();
   ra.co_dau_phieu = ['PNK-GIA-A', 'PNK-GIA-B', 'PNK-GIA-C'].map(t => !!a.tim('[data-tat="' + t + '"]'));
   ra.phieu_qua_han_tat_san = /Không về lần này/.test(a.chu()) && !a.tim('[data-r="3"]');
-  a.chay('rcvD.anh1 = "/files/anh-gia.jpg"');
+  /* Codex #807: chưa tải tệp mới thì không gửi ô tệp nào, tệp riêng của phiếu B giữ nguyên. */
+  ra.o_anh_trong = [a.chay('rcvD.anh1'), a.chay('rcvD.scan')];
+  await a.bam('#rcvSub');
+  ra.lan0 = goiGui(s.cuoi('vagabond.nhan_hang.ghi_nhieu_phieu')).map(x => [x.ten, x.o_tep]);
+  /* Người nhận tải một ảnh hàng mới (như ganAnh sau vxUpAnh): chỉ ô đó gửi cho mọi phiếu. */
+  a.chay('rcvD.anh1 = "/files/anh-gia.jpg"; rcvD.moi = { anh1: 1 }');
   await a.bam('#rcvSub');
   const g1 = s.cuoi('vagabond.nhan_hang.ghi_nhieu_phieu');
   ra.lan1 = g1 ? goiGui(g1) : null;
@@ -151,6 +160,7 @@ async function caMotPhieu() {
   await a.bam('#rcvSub');
   const g = s.cuoi('vagabond.nhan_hang.ghi_phieu_nhap');
   ra.goi = g ? [g.doc.name, JSON.parse(g.dong).map(d => [d.dong, d.sl])] : null;
+  ra.o_tep = g ? Object.keys(g.doc).filter(k => /^custom_/.test(k)).sort() : null;
   ra.khong_goi_gop = s.dem('vagabond.nhan_hang.ghi_nhieu_phieu');
   return ra;
 }
@@ -180,6 +190,11 @@ async function caDieuChuyen() {
   await b.bam('#vxLuu');
   const l2 = s2.cuoi('vagabond.xuat_kho.luu_dieu_chuyen');
   ra.bo_noi_gui = l2 ? l2.yeu_cau_ch : null;
+  /* Codex #807: mở từ nút Soạn hàng (kho xuất) của phiếu yêu cầu: giỏ tự điền dòng của phiếu. */
+  const s3 = mayChu(), c = appMoi(s3);
+  c.chay('XK.gio = []; XK.ghiChu = ""; XK.yc = "MR-GIA-DC"; XK.kho = "' + KX + '"; XK.khoNhan = "' + KN + '"; go(scrXkCkNew)');
+  await nghi(); await nghi(); await nghi(); await nghi();
+  ra.soan_hang = { goi: s3.dem('vagabond.xuat_kho.dong_cua_yeu_cau'), gio: JSON.parse(JSON.stringify(c.chay('XK.gio.map(function (d) { return [d.ma, d.sl]; })'))) };
   return ra;
 }
 
