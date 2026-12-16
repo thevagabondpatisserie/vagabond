@@ -18,7 +18,7 @@ var BEP = path.join(GOC, 'vagabond', 'public', 'js', 'bep');
 function doc(t) { return fs.readFileSync(path.join(BEP, t), 'utf8'); }
 var NEN = doc('00-nen.js'), POS = doc('09-tinh-tien-quay.js'), KHO = doc('03-kho-chung-tu.js');
 var OB = doc('82-onboard.js'), TV = doc('84-thu-viec.js'), TD = doc('60-tuyen-dung.js');
-var CH = doc('59-chuong.js');
+var CH = doc('59-chuong.js'), KHUNG = doc('01-khung-app.js');
 var MAN = CH.slice(CH.indexOf('/* ==================== v852'));
 
 function layHam(src, ten) {
@@ -33,7 +33,7 @@ function layHam(src, ten) {
 }
 var HAM = ['h', 'money', 'vgbChuan', 'vgbKhop'].map(function (t) { return layHam(NEN, t); })
   .concat([layHam(POS, 'posChipNut'), layHam(KHO, 'errMsg'), layHam(OB, 'obChip'), layHam(TV, 'dgChip'), layHam(TD, 'tdChuCai')])
-  .concat([OB.match(/^var OB_MAU = .*$/m)[0]]).join('\n');
+  .concat([OB.match(/^var OB_MAU = .*$/m)[0], 'var VGB_SO_VE = 0;', layHam(KHUNG, 'vgbManNay')]).join('\n');
 
 var LOAI = [{ ma: 'v11_kho', ten: 'Việc kho đầu ngày (06:00)', nhom: 'Việc cần làm', nhan: 1 },
   { ma: 'v12_kho', ten: 'Phiếu kho chờ đếm, ghi sổ, xác nhận', nhom: 'Việc cần làm', nhan: 1 },
@@ -48,7 +48,7 @@ var DS = { ds: [
   { user: 'c@vi-du.vn', ten: 'Võ Anh Tuấn', phong_ban: 'Bếp Baker', bo_phan: ['Bếp'], tt: 'loi', luc_noi: '2026-12-01 08:00', loi: 'Zalo báo lỗi' },
   { user: 'd@vi-du.vn', ten: 'Phạm Hà My', phong_ban: '', bo_phan: [], tt: 'chua', luc_noi: '', loi: '' }
 ], dem: {}, link_bot: '', sua_link: 1, hom_nay: '2026-12-16' };
-var TRA = {}, LOI = {};
+var TRA = {}, LOI = {}, CTX = null;
 
 function dungMoi(vai) {
   var tai = dg.taiLieuGia();
@@ -81,7 +81,7 @@ function dungMoi(vai) {
       return Promise.resolve({ ok: 1 });
     }
   };
-  that.window = that;
+  that.window = that; CTX = that;
   vm.runInNewContext(HAM, that, { filename: 'ham-nen.js' });
   vm.runInNewContext(MAN, that, { filename: '59-chuong.js (v852)' });
   return { g: that, tai: tai, khung: khung, goi: goi, toast: toastDs, bao: bao, man: man };
@@ -211,6 +211,16 @@ async function moToi(kq, vai) { TRA = { cua_toi: kq, lay_ma: { ma: '4821', link_
     q(m.khung, '#zr_link').value = 'https://zalo.me/bot-moi';
     bam(q(m.khung, '[data-zrlink]')); await tick(); await tick();
     bang('lưu link', goiTen(m, 'luu_link')[0].ts, { link: 'https://zalo.me/bot-moi' });
+  });
+
+  await ca('#793 rời màn khi máy chủ chưa trả lời: không vẽ đè màn mới, không lấy mã', async function () {
+    TRA = { cua_toi: function () { CTX.VGB_SO_VE++; return cuaToi(); } }; LOI = {};
+    var m = dungMoi([]); await m.g.scrZaloRieng(); await tick();
+    bang('không lấy mã', goiTen(m, 'lay_ma').length, 0);
+    dung('không vẽ màn nối', chu(m.khung).indexOf('Mã nối của bạn') < 0 && !q(m.khung, '[data-zrmozalo]'));
+    TRA = { danh_sach: function () { CTX.VGB_SO_VE++; return DS; } };
+    var m2 = dungMoi(['Giám đốc']); await m2.g.scrZaloRiengDs(); await tick();
+    dung('không vẽ danh sách', !q(m2.khung, '#zr_tim'));
   });
 
   console.log('\n  v852 Zalo riêng: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');

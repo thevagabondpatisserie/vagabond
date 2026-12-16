@@ -307,18 +307,24 @@ function zrLuc(s) {
 }
 
 async function scrZaloRieng() {
-  var td = 'Nhận tin việc qua Zalo';
+  var td = 'Nhận tin việc qua Zalo', conMan = vgbManNay(scrZaloRieng);
   frame(td, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc cài đặt Zalo của bạn...</div></div>');
-  try { zrKq = await api('vagabond.zalo_rieng.cua_toi', {}); }
+  var kq;
+  try { kq = await api('vagabond.zalo_rieng.cua_toi', {}); }
   catch (e) {
+    if (!conMan()) return;
     var k0 = frame(td, '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e)) + '</div>' +
       '<button type="button" class="btn gh" data-zrthu="1" style="margin:16px auto 0;width:auto;padding:0 16px;min-height:44px">Thử lại</button></div>');
     k0.onclick = function (ev) { if (ev.target.closest('[data-zrthu]')) go(scrZaloRieng, true); };
     return;
   }
+  /* Người đã rời màn (lùi, Trang chủ) trước khi máy chủ trả lời thì không vẽ đè màn mới (#793). */
+  if (!conMan()) return;
+  zrKq = kq;
   if (!zrKq.da_noi && zrKq.san_sang && zrKq.bo_phan.length && !zrKq.ma) {
     try { var m = await api('vagabond.zalo_rieng.lay_ma', {}); zrKq.ma = m.ma; zrKq.link_bot = m.link_bot || zrKq.link_bot; }
     catch (e) { zrKq.loi_ma = errMsg(e); }
+    if (!conMan()) return;
   }
   zrVe();
 }
@@ -394,13 +400,13 @@ async function zrXemDaNoi() {
 }
 
 async function zrBam(e) {
-  var t;
+  var t, conMan = vgbManNay();
   if (e.target.closest('[data-zrchuong]')) { go(scrThongBao); return; }
   if (e.target.closest('[data-zrmalai]')) {
     busy(true);
     try { zrKq.ma = ''; var m = await api('vagabond.zalo_rieng.lay_ma', {}); zrKq.ma = m.ma; zrKq.link_bot = m.link_bot || zrKq.link_bot; }
     catch (er) { zrKq.loi_ma = errMsg(er); }
-    busy(false); zrVe(); return;
+    busy(false); if (conMan()) zrVe(); return;
   }
   if ((t = e.target.closest('[data-zrloai]'))) {
     var x = zrKq.loai[+t.getAttribute('data-zrloai')]; if (!x) return;
@@ -408,7 +414,7 @@ async function zrBam(e) {
     var tat = zrKq.loai.filter(function (y) { return !y.nhan; }).map(function (y) { return y.ma; }).join(', ');
     try { await api('vagabond.zalo_rieng.luu', { tat_ma: tat }); toast(x.nhan ? 'Đã bật lại: ' + x.ten : 'Đã tắt: ' + x.ten, 2500); }
     catch (er) { x.nhan = x.nhan ? 0 : 1; baoTin(h(errMsg(er)), 'Chưa lưu được'); }
-    zrVe(); return;
+    if (conMan()) zrVe(); return;
   }
   if (e.target.closest('[data-zrthugui]')) {
     busy(true);
@@ -465,16 +471,20 @@ function zrDem(rows, loc, hn) {
 }
 
 async function scrZaloRiengDs() {
-  var td = 'Ai đã nhận tin Zalo';
+  var td = 'Ai đã nhận tin Zalo', conMan = vgbManNay(scrZaloRiengDs);
   if (!coQuyenZrDs()) { frame(td, '<div class="emp"><div class="e1">🔒</div><div>Màn này chỉ mở cho quản lý và quản trị hệ thống.</div></div>'); return; }
   frame(td, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc danh sách nhân viên...</div></div>');
-  try { zrDs = await api('vagabond.zalo_rieng.danh_sach', {}); }
+  var ds;
+  try { ds = await api('vagabond.zalo_rieng.danh_sach', {}); }
   catch (e) {
+    if (!conMan()) return;
     var k0 = frame(td, '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e)) + '</div>' +
       '<button type="button" class="btn gh" data-zrthu="1" style="margin:16px auto 0;width:auto;padding:0 16px;min-height:44px">Thử lại</button></div>');
     k0.onclick = function (ev) { if (ev.target.closest('[data-zrthu]')) go(scrZaloRiengDs, true); };
     return;
   }
+  if (!conMan()) return;
+  zrDs = ds;
   zrDsVe();
 }
 
@@ -520,7 +530,7 @@ function zrDsVe() {
 }
 
 async function zrDsBam(e) {
-  var t;
+  var t, conMan = vgbManNay();
   if ((t = e.target.closest('[data-zrtt]'))) { zrLocS.tt = t.getAttribute('data-zrtt'); zrDsVe(); return; }
   if ((t = e.target.closest('[data-zrbp]'))) { zrLocS.bp = t.getAttribute('data-zrbp'); zrDsVe(); return; }
   if ((t = e.target.closest('[data-zrngay]'))) { zrLocS.ngay = t.getAttribute('data-zrngay'); zrDsVe(); return; }
@@ -528,7 +538,7 @@ async function zrDsBam(e) {
   if (e.target.closest('[data-zrlink]')) {
     var v = (document.getElementById('zr_link') || {}).value || '';
     busy(true);
-    try { var r = await api('vagabond.zalo_rieng.luu_link', { link: v }); busy(false); zrDs.link_bot = r.link_bot; toast('Đã lưu đường mở bot.', 2500); zrDsVe(); }
+    try { var r = await api('vagabond.zalo_rieng.luu_link', { link: v }); busy(false); zrDs.link_bot = r.link_bot; toast('Đã lưu đường mở bot.', 2500); if (conMan()) zrDsVe(); }
     catch (er) { busy(false); baoTin(h(errMsg(er)), 'Chưa lưu được'); }
     return;
   }
