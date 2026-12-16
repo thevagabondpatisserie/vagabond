@@ -300,7 +300,7 @@ def _():
 	la("gộp kết quả", sorted((k, v[0]) for k, v in ra.items()), [("D2026-10", "Đã nối"), ("D2026-11", "Đã nối")])
 
 
-@ca("v877 thẻ tín dụng: bảng gõ tay mượn dư nợ của bản sao kê gốc trùng kỳ nhiều nhất; bỏ bản chưa dựng được, trùng ít ngày")
+@ca("v878 thẻ tín dụng: bảng gõ tay mượn dư nợ của bản sao kê gốc trùng kỳ nhiều nhất; bỏ bản chưa dựng được, trùng ít ngày")
 def _():
 	from vagabond import doi_soat_khop as K
 	T = {"0001"}
@@ -324,7 +324,7 @@ def _():
 	dung("ghi chú nói bản gốc", "PDF-T8" in kt["ghi_chu"] and "khớp" in kt["ghi_chu"])
 
 
-@ca("v877 thẻ tín dụng: đối chiếu bảng gõ tay ghi kết quả dư nợ của bản gốc cùng kỳ; bản gốc chờ duyệt hay từ chối không tính")
+@ca("v878 thẻ tín dụng: đối chiếu bảng gõ tay ghi kết quả dư nợ của bản gốc cùng kỳ; bản gốc chờ duyệt hay từ chối không tính")
 def _():
 	import json
 	from types import SimpleNamespace as NS2
@@ -352,7 +352,7 @@ def _():
 	la("mượn bản gốc đã nhận", (ghi["ky_the"]["du"], ghi["ky_the"]["ban_goc"]), (True, "PDF-T8"))
 
 
-@ca("v877 Codex #811: lượt mỗi giờ đối chiếu lại nguồn thẻ đã nối hết nhưng chưa có kết quả dư nợ; nguồn khác đã nối hết thì không")
+@ca("v878 Codex #811: lượt mỗi giờ đối chiếu lại nguồn thẻ đã nối hết nhưng chưa có kết quả dư nợ; nguồn khác đã nối hết thì không")
 def _():
 	from vagabond import doi_soat_khop as K
 	from vagabond import doi_soat_vendor as V
@@ -368,7 +368,7 @@ def _():
 	la("hàng chờ có bảng gõ tay", [r["name"] for r in V.chon_nguon_noi_lai(ds, 10)], ["GT"])
 
 
-@ca("v877 Codex #811: lượt mỗi giờ thật sự chạy đối chiếu bảng gõ tay đã nối hết mà chưa có kết quả dư nợ")
+@ca("v878 Codex #811: lượt mỗi giờ thật sự chạy đối chiếu bảng gõ tay đã nối hết mà chưa có kết quả dư nợ")
 def _():
 	from contextlib import nullcontext
 	from types import SimpleNamespace as NS2

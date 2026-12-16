@@ -1555,7 +1555,7 @@ def _ky_the(nguon):
 	tong_truoc = json.loads(truoc[0].du_lieu or "{}").get("tong") if truoc else None
 	kt = khop.ky_the(d.get("tong"), tong_truoc)
 	if kt.get("du") is None:
-		# v877: bảng gõ tay mượn kết quả dư nợ của bản sao kê gốc cùng kỳ.
+		# v878: bảng gõ tay mượn kết quả dư nợ của bản sao kê gốc cùng kỳ.
 		uv = frappe.get_all(DT_NGUON, filters={"company": nguon.company, "nhom": nguon.nhom, "name": ["!=", nguon.name],
 			"mau": ["!=", nguon.mau], "trang_thai": "Đã nhận",
 			"tu_ngay": ["<=", nguon.den_ngay], "den_ngay": [">=", nguon.tu_ngay]},
