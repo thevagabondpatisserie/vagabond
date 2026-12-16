@@ -599,6 +599,15 @@ context.beanMode=false;context.calmMode=true;
 const calm=(id,pose='nghi',step=0,turn=0)=>context.build(id,pose,2,step,turn);
 function checkCalmFace(root){
   const body=beanPart(root,'body'),fine=beanPart(root,'features'),columns=new Map();
+  if(root.children.some(g=>g.userData.part==='tail')){
+    for(const side of [-1,1]){
+      const eye=fine.filter(v=>v[2]*side>0&&v[3]==='#3b2f2a');
+      if(eye.length<12)throw Error('Thiếu mắt cá');
+      for(const v of eye){const r=Math.hypot(v[0]/2-3,v[1]/2-1,v[2]/2);if(r<11.7||r>12.6)throw Error('Mắt cá rời thân');}
+      if(!fine.some(v=>v[2]*side>0&&v[3]==='#f58fa8'))throw Error('Thiếu má hồng');
+    }
+    return;
+  }
   for(const v of fine){const k=v[0]+','+v[1];if(!columns.has(k))columns.set(k,[]);columns.get(k).push(v[2]);}
   if(!fine.some(v=>v[3]==='#3b2f2a')||!fine.some(v=>v[3]==='#f58fa8'))throw Error('Thiếu mặt Tịnh tâm');
   for(const [key,zs] of columns){const [x,y]=key.split(',').map(Number),base=Math.max(...body.filter(v=>v[0]===Math.round(x/4)&&v[1]===Math.round(y/4)).map(v=>v[2]));zs.sort((a,b)=>a-b);if(zs[0]!==base*4+2||zs.some((z,i)=>i&&z!==zs[i-1]+1))throw Error('Mắt Tịnh tâm rời mặt');}
@@ -632,34 +641,14 @@ function extent(data,axis,scale=1){return (Math.max(...data.map(v=>v[axis]))-Mat
 function checkCalmShape(root,id,pose){
   const body=beanPart(root,'body');
   if(id==='go-mo'){
-    if(extent(body,0)!==20||extent(body,1)/extent(body,0)<.85||extent(body,2)<17)throw Error('Mõ còn dẹt');
-    for(const color of ['#b9633f','#d5855c'])if(!body.some(v=>v[3]===color))throw Error('Thiếu màu gỗ');
+    if(extent(body,1,.5)<24||extent(body,1,.5)>25||extent(body,2,.5)<24)throw Error('Đầu không tròn');
+    for(const color of ['#d08b4a','#b87338','#e5ab6c','#4a2414','#a8652f'])if(!body.some(v=>v[3]===color))throw Error('Thiếu gỗ hoặc lòng tối');
     const pad=beanPart(root,'cushion');
-    if(extent(pad,0)!==24||extent(pad,1)>3||pad.some(v=>!['#a8dccb','#f7c3d0'].includes(v[3])))throw Error('Sai gối bạc hà sen hồng');
-    const handle=beanPart(root,'handle');
-    if(extent(handle,0,.5)<8||extent(handle,1,.5)<4||!handle.some(v=>v[1]>=24)||handle.some(v=>Math.abs(v[0]-1)<3&&v[1]===22))throw Error('Quai thiếu lỗ rỗng');
-    const slit=body.filter(v=>v[3]==='#5a2c1c');
-    if(!slit.some(v=>v[0]===0&&v[1]===-5)||![-7,8].every(x=>slit.filter(v=>Math.abs(v[0]-x)<=1&&Math.abs(v[1]+3)<=1).length>=5))throw Error('Khe không cong hoặc thiếu lỗ cuối');
-    const frontCell=(x,y)=>body.filter(v=>v[0]===x&&v[1]===y).sort((a,b)=>b[2]-a[2])[0];
-    for(let x=-5;x<=6;x++){
-      const column=slit.filter(v=>v[0]===x);
-      if(column.length!==1)throw Error('Khe không dày đúng một khối');
-      for(const dy of [-1,1])if(frontCell(x,column[0][1]+dy)?.[3]!=='#b9633f')throw Error('Thiếu gỗ trên hoặc dưới khe');
-    }
-    if(body.some(v=>v[1]<-5&&v[3]!=='#b9633f'))throw Error('Đáy còn mảng tối');
-    const shine=body.filter(v=>v[3]==='#d5855c');
-    if(extent(shine,0)!==4||extent(shine,1)!==5||shine.some(v=>v[0]>-4||v[1]<3)||shine.length>=20)throw Error('Vai sáng chưa bo tròn hoặc chạm mặt');
-    const curls=beanPart(root,'curls');
-    for(const sign of [-1,1]){const side=curls.filter(v=>v[0]*sign>0);if(side.length<35||extent(side,0,.5)<4||extent(side,1,.5)<4)throw Error('Vân mây thành chấm');}
-    const mallet=beanPart(root,'mallet'),red=mallet.filter(v=>v[3]==='#d8485e');
-    if(extent(red,0,.5)<4.5||extent(red,1,.5)<4.5)throw Error('Đầu chày nhỏ');
-    if(pose==='go'){
-      const sound=beanPart(root,'sound'),remaining=new Set(sound.map(v=>v.slice(0,3).join(',')));let components=0;
-      while(remaining.size){components++;const queue=[[...remaining][0].split(',').map(Number)];remaining.delete(queue[0].join(','));
-        for(let i=0;i<queue.length;i++)for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){const p=queue[i].map((n,k)=>n+[x,y,z][k]),key=p.join(',');if(remaining.delete(key))queue.push(p);}
-      }
-      if(components!==3)throw Error('Ba vạch âm thanh chưa liền nét');
-    }
+    if(extent(pad,1,.5)>3||pad.some(v=>!['#8f2f45','#e8c15f'].includes(v[3])))throw Error('Sai đệm');
+    const tail=beanPart(root,'tail');if(extent(tail,1,.5)<12||Math.min(...tail.map(v=>v[0]))>-44)throw Error('Sai đuôi');
+    const red=beanPart(root,'mallet').filter(v=>v[3]==='#d8485e');if(extent(red,1,.5)<3.5)throw Error('Sai đầu chày');
+    checkOpaqueSlit(root);
+    if(pose==='go'&&!beanPart(root,'sound').every(v=>v[2]===-28&&Math.abs(v[0])<40&&v[1]<60))throw Error('Vòng âm sai lớp');
   }else{
     if(extent(body,0)!==15)throw Error('Sai cỡ hạt cái');
     for(const bead of root.children.filter(g=>g.userData.part.startsWith('bead-')))if(extent(bead.children[0].userData.voxels,0,bead.scale.x)!==5)throw Error('Sai cỡ hạt nhỏ');
@@ -673,21 +662,32 @@ function checkCalmShape(root,id,pose){
     for(const sign of [-1,1])if(beanPart(root,'arms').filter(v=>v[0]*sign>=7&&v[3]==='#a56f4d').length<8)throw Error('Thiếu bàn tay nắm hạt');
   }
 }
+// Dò tia qua vùng lõi ở mọi phương vị, cả góc ngẩng/cúi.
+function checkOpaqueSlit(root){
+  const body=beanPart(root,'body'),map=new Map(body.map(v=>[v.slice(0,3).join(','),v[3]]));
+  for(let deg=0;deg<360;deg+=2)for(const elevation of [-75,-45,-12,0,12,45,75]){
+    const a=deg*Math.PI/180,e=elevation*Math.PI/180;let blocked=false;
+    for(let t=18;t>=-18;t-=.2){const p=[3+t*Math.cos(a)*Math.cos(e),-2+t*Math.sin(e),t*Math.sin(a)*Math.cos(e)].map(n=>Math.round(n*2));if(map.has(p.join(','))){blocked=true;break;}}
+    if(!blocked)throw Error('Thấy nền qua khe');
+  }
+  // Rãnh có chiều sâu, lõi đặc, lỗ cuối cùng lõi tối.
+  if(map.has('29,-6,0')||map.get('19,-6,0')!=='#4a2414'||map.get('-8,-1,0')!=='#4a2414')throw Error('Sai rãnh hoặc lõi');
+}
 let shapeMutations=0;
-for(const kind of ['flat','pad','handle','slit','cloud','mallet','sound','lotus','tassel']){
+for(const kind of ['flat','pad','tail','core','eye','mallet','sound','lotus','tassel']){
   const id=['lotus','tassel'].includes(kind)?'lan-chuoi':'go-mo',r=calm(id,'go');
   if(kind==='flat')beanPart(r,'body').forEach(v=>v[1]*=.5);
   if(kind==='pad')beanPart(r,'cushion')[0][3]='#f3b24f';
-  if(kind==='handle')beanPart(r,'handle').push([1,22,0,'#8f4a30']);
-  if(kind==='slit')beanPart(r,'body').filter(v=>v[3]==='#5a2c1c').forEach(v=>v[1]=-3);
-  if(kind==='cloud')beanPart(r,'curls').forEach(v=>v[1]=0);
+  if(kind==='tail')beanPart(r,'tail').forEach(v=>v[1]=0);
+  if(kind==='core')beanPart(r,'body').forEach(v=>{if(v[3]==='#4a2414')v[1]+=100;});
+  if(kind==='eye')beanPart(r,'features').forEach(v=>v[2]=Math.abs(v[2]));
   if(kind==='mallet')beanPart(r,'mallet').filter(v=>v[3]==='#d8485e').forEach(v=>v[1]=0);
-  if(kind==='sound')beanPart(r,'sound').push([99,99,99,'#f6d27a']);
+  if(kind==='sound')beanPart(r,'sound').push([99,99,99,'#e8c15f']);
   if(kind==='lotus')beanPart(r,'lotus').forEach(v=>v[1]+=15);
   if(kind==='tassel')beanPart(r,'tassel').forEach(v=>v[2]=0);
-  try{checkCalmShape(r,id,'go');}catch(e){shapeMutations++;continue;}throw Error('Lọt đột biến hình: '+kind);
+  try{checkCalmShape(r,id,'go');checkCalmFace(r);}catch(e){shapeMutations++;continue;}throw Error('Lọt đột biến hình: '+kind);
 }
-console.log(`Nhận diện mõ và chuỗi: bắt ${shapeMutations}/9 đột biến hình.`);
+console.log(`Nhận diện cá gỗ và chuỗi: bắt ${shapeMutations}/9 đột biến hình.`);
 let calmAngles=0;
 for(const id of ['lan-chuoi','go-mo'])for(const pose of ['nghi',id==='lan-chuoi'?'lan':'go'])for(let step=0;step<(id==='lan-chuoi'?4:1);step++)for(let turn=0;turn<(id==='lan-chuoi'?2:1);turn++){
   const root=calm(id,pose,step,turn);checkCalmShape(root,id,pose);checkCalmFace(root);if(id==='lan-chuoi')checkBeads(root);else checkContact(root,pose==='go');
@@ -703,7 +703,7 @@ for(let turn=0;turn<2;turn++){
 if(signature(calm('lan-chuoi','lan',0,0))!==signature(calm('lan-chuoi','lan',0,2)))throw Error('Chu kỳ hai nấc bị giật');
 if(signature(calm('lan-chuoi','lan',0,0),['bead-'])===signature(calm('lan-chuoi','lan',0,1),['bead-']))throw Error('Thiếu chẵn lẻ màu');
 let calmMutations=0;
-for(const kind of ['eye','bead','touch','rest','hit']){const r=calm(['bead','touch'].includes(kind)?'lan-chuoi':'go-mo',kind==='hit'?'go':'nghi');if(kind==='eye')beanPart(r,'features').forEach(v=>v[2]+=3);if(kind==='bead')r.children.splice(r.children.findIndex(g=>g.userData.part==='bead-0'),1);if(kind==='touch'){const beads=r.children.filter(g=>g.userData.part.startsWith('bead-'));Object.assign(beads[1].position,beads[0].position);}if(kind==='rest'||kind==='hit')beanPart(r,'mallet').forEach(v=>{v[0]+=kind==='rest'?-16:40;v[1]+=kind==='rest'?-14:0;});try{if(kind==='eye')checkCalmFace(r);else if(['bead','touch'].includes(kind))checkBeads(r);else checkContact(r,kind==='hit');}catch(e){calmMutations++;continue;}throw Error('Lọt đột biến Tịnh tâm: '+kind);}
+for(const kind of ['eye','bead','touch','rest','hit']){const r=calm(['bead','touch'].includes(kind)?'lan-chuoi':'go-mo',kind==='hit'?'go':'nghi');if(kind==='eye')beanPart(r,'features').forEach(v=>v[2]+=3);if(kind==='bead')r.children.splice(r.children.findIndex(g=>g.userData.part==='bead-0'),1);if(kind==='touch'){const beads=r.children.filter(g=>g.userData.part.startsWith('bead-'));Object.assign(beads[1].position,beads[0].position);}if(kind==='rest'||kind==='hit')beanPart(r,'mallet').forEach(v=>{v[0]+=kind==='rest'?22:40;v[1]+=kind==='rest'?-12:0;});try{if(kind==='eye')checkCalmFace(r);else if(['bead','touch'].includes(kind))checkBeads(r);else checkContact(r,kind==='hit');}catch(e){calmMutations++;continue;}throw Error('Lọt đột biến Tịnh tâm: '+kind);}
 for(const id of ['lan-chuoi','go-mo']){const s={pet:[id],pose:'nghi',step:0,turn:0,queue:7},tick=context.window.TINH_TAM.tick;for(let t=0;t<=4000;t+=25)tick(s,t,false);if(s.queue||s.turn!==7||s.pose!=='nghi'||s.step!==0)throw Error('Mất lượt bấm nhanh');s.queue=3;tick(s,4100,true);if(s.queue||s.turn!==10||s.pose!=='nghi')throw Error('Giảm chuyển động còn hàng đợi');}
 console.log(`Tịnh tâm: ${calmAngles} góc, mắt liền mặt, 18 hạt, tiếp xúc chày, nối vòng hai nấc, 7 lượt liên tục; bắt ${calmMutations}/5 đột biến.`);
 // Kiểm nút thật của bộ mới, giảm chuyển động và âm thanh chỉ sau thao tác.

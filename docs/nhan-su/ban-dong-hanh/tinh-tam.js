@@ -45,47 +45,66 @@
       // Phóng cả cụm hạt cái quanh cổ để mắt và nụ cười còn rõ ở canvas 128 px; tua hạ theo cằm.
       root.children.forEach(function(g){var n=g.userData.part;if(['body','features','arms','lotus'].includes(n)){g.scale.setScalar(g.scale.x*1.45);g.position.y+=-5*(1-1.45);}if(n==='tassel')g.position.y-=3.6;});
     }else if(id==='go-mo'){
-      var hit=pose==='go',dy=hit?-.5:0;
-      var cushion=part('cushion');
-      cushion.v.ball(.5,-10,0,12,1.4,9,'#a8dccb');
-      // Cánh sen chỉ viền quanh gối, không xếp thành các tầng ngang.
-      for(var petal=0;petal<10;petal++){var pa=petal*Math.PI/5;cushion.v.ball(.5+10*Math.cos(pa),-10,7*Math.sin(pa),2,1,2,'#f7c3d0');}
-      done(cushion);
-      var shell=part('body');
-      // Thân 20 x 18 khối, bụng dưới nở và vai thu. Chiều sâu giữ tròn ở góc cạnh.
-      for(var x=-9;x<=10;x++)for(var y=-8;y<=9;y++)for(var z=-9;z<=9;z++){
-        var yy=(y-.5)/9,rx=y>1?9.8-(y-1)*.12:10;
-        if(Math.pow((x-.5)/rx,2)+yy*yy+Math.pow(z/9,2)<=1)
-          shell.v.put(x,y,z,'#b9633f');
+      var hit=pose==='go',dy=hit?-.6:0,wood='#d08b4a',edge='#e5ab6c',ink='#a8652f';
+      // Mọi tọa độ hình học dùng đơn vị gốc; lưới nhỏ nửa đơn vị.
+      function dot(p,x,y,z,c){p.v.put(x*2,y*2,z*2,c);}
+      function radius(x){if(x>=-3)return Math.sqrt(Math.max(0,144-(x-3)*(x-3)));var t=(x+15)/12;return 3+(Math.sqrt(108)-3)*t*t;}
+      function smile(x){return -3+2.5*Math.pow(Math.max(0,(15-x)/19),2);}
+      var shell=part('body',.5);
+      for(var x=-15;x<=15;x+=.5)for(var y=-11;y<=13;y+=.5)for(var z=-12;z<=12;z+=.5){
+        var r=radius(x),rr=Math.hypot(y-1,z);if(rr>r)continue;
+        var radial=Math.hypot(x-3,y-1,z),depth=12-radial;
+        var cut=(x>=-4&&Math.abs(y-smile(x))<=1.3)||((x+4)*(x+4)+(y+.5)*(y+.5)<=2.6*2.6);
+        if(cut&&depth<4)continue;
+        var c=cut?'#4a2414':y<-6?'#b87338':wood;
+        if(!cut&&x>=-4&&Math.abs(Math.abs(y-smile(x))-1.6)<.26&&depth<.7)c=edge;
+        if(!cut&&y>10.2+.7*Math.sin(x*.16)&&z>1&&z<6)c=edge;
+        dot(shell,x,y,z,c);
       }
-      function front(x,y){var z=-Infinity;shell.v.cells.forEach(function(v){if(v[0]===x&&v[1]===y)z=Math.max(z,v[2]);});return z;}
-      // Vệt sáng bầu dục 4 x 5 ở vai trái, chỉ tô mặt vỏ.
-      for(var lx=-7;lx<=-4;lx++)for(var ly=3;ly<=7;ly++)if(Math.pow((lx+5.5)/2,2)+Math.pow((ly-5)/2.5,2)<=1){
-        var lz=front(lx,ly);if(Number.isFinite(lz))shell.v.put(lx,ly,lz,'#d5855c');
+      // Nét liền bám theo mặt gỗ, không thêm nhiễu ngẫu nhiên.
+      function skin(p,x,y,sign,c){var z=Math.sqrt(Math.max(0,radius(x)*radius(x)-(y-1)*(y-1)));dot(p,x,y,sign*(z+.1),c);}
+      for(var sign of [-1,1]){
+        for(var q=0;q<=180;q++){var t=q/180*Math.PI*3,r=2.5*q/180;for(var w=-.25;w<=.25;w+=.25)skin(shell,-7+(r+w)*Math.cos(t),3+(r+w)*Math.sin(t),sign,ink);}
+        for(var row=0;row<2;row++)for(var col=0;col<3;col++)for(var q=0;q<=30;q++){var t=q*Math.PI/30;skin(shell,-13+col*1.4+.85*Math.cos(t),row*2-.8-.8*Math.sin(t),sign,ink);}
+        for(var line=0;line<3;line++)for(var q=0;q<120;q++){var xx=-3+q*.12;skin(shell,xx,-5.2-line*1.2+.55*Math.sin(q/50),sign,'#c78547');}
       }
-      // Khe cong một khối, dưới khe còn ba hàng gỗ nâu đỏ.
-      for(var sx=-7;sx<=8;sx++){var sy=-5+Math.round(2*Math.pow((sx-.5)/7.5,2));shell.v.put(sx,sy,front(sx,sy),'#5a2c1c');}
-      [-7,8].forEach(function(cx){for(var hx=-1;hx<=1;hx++)for(var hy=-1;hy<=1;hy++){if(Math.abs(hx)+Math.abs(hy)>1)continue;var z=front(cx+hx,-3+hy);if(Number.isFinite(z))shell.v.put(cx+hx,-3+hy,z,'#5a2c1c');}});
-      done(shell);face(shell.v,3,hit,9.5);
-      var handle=part('handle',.5);
-      for(var h=0;h<=48;h++){var a=h/48*Math.PI;handle.v.ball(1+6.5*Math.cos(a),19+6*Math.sin(a),0,1.4,1.4,2,'#8f4a30');}
-      [-1,1].forEach(function(s){handle.v.ball(1+s*6,19,0,2,2,2,'#8f4a30');handle.v.ball(1+s*6,19,2,1,1,.5,'#d5855c');});done(handle);
-      // Vân mây 5 x 5 ô, bám lớp vỏ nên còn đọc được khi xoay.
-      var curls=part('curls',.5),cloud=[[0,0],[1,0],[2,0],[2,1],[2,2],[1,2],[0,2],[-1,2],[-2,1],[-2,0],[-2,-1],[-1,-2],[0,-2],[1,-2]];
-      [-1,1].forEach(function(s){cloud.forEach(function(p,i){var q=cloud[Math.max(0,i-1)];
-        var ax=s*(6+p[0]),ay=1+p[1],bx=s*(6+q[0]),by=1+q[1];
-        var n=Math.ceil(Math.hypot(ax-bx,ay-by)*8);for(var j=0;j<=n;j++){var t=j/(n||1),xx=bx+(ax-bx)*t,yy=by+(ay-by)*t,zz=front(Math.round(xx),Math.round(yy));if(Number.isFinite(zz))curls.v.ball(xx*2,yy*2,zz*2+1,.7,.7,.7,gold);}
-      });});done(curls);
-      var arm=part('arms');tube(arm.v,[8,0,5],[11,1,8],1,dark);arm.v.ball(11,1,8,1.3,1.3,1.3,light);done(arm);
-      var mallet=part('mallet',.5),end=hit?[7,6,5]:[13,12,5];
-      tube(mallet.v,[22,2,16],end.map(function(v){return v*2;}),1.8,light);
-      mallet.v.ball(end[0]*2,end[1]*2,end[2]*2,4.8,4.8,4.8,'#d8485e');
-      mallet.v.ball(end[0]*2-1,end[1]*2+2,end[2]*2+3,2,1.2,1.2,'#f7c3d0');done(mallet);
-      if(hit){var sound=part('sound',.5);for(var arc=0;arc<3;arc++)for(var t=0;t<=48;t++){
-        var a=.15+t*.023,r=5+arc*3;sound.v.ball(13+r*Math.cos(a),12+r*Math.sin(a),5,.65,.65,.65,gold);
-      }done(sound);}
-      // Nhún chung để giữ quai, mặt, khe và vân cùng gắn trên vỏ.
-      if(dy)root.children.forEach(function(g){if(['body','features','handle','curls'].indexOf(g.userData.part)>=0)g.position.y=dy;});
+      done(shell);shell.g.position.y=dy;
+      var tail=part('tail',.5);
+      function duoi(x,y){var d=-14.5-x,v=Math.abs(y-1.5-d*.12),cao=2.8+d*.62,hom=Math.max(0,(d-3.5)*.75);return d>=0&&v<=cao&&v>=hom&&Math.hypot(d-1,v*.55)<=8.4;}
+      for(var x=-23;x<=-14.5;x+=.5)for(var y=-8;y<=11;y+=.5)for(var z=-1.5;z<=1.5;z+=.5){
+        var inside=duoi(x,y)&&(Math.abs(z)<1.5||(duoi(x-.5,y)&&duoi(x,y+.5)&&duoi(x,y-.5)));
+        if(inside)dot(tail,x,y,z,wood);
+      }
+      for(var sign of [-1,1])for(var l of [-1,1])for(var line=0;line<2;line++)for(var q=0;q<=48;q++){
+        var d=1+q*.125,xx=-14.5-d,yy=1.5+d*.12+l*(line?1.9+d*.42:.9+d*.6*.62+Math.max(0,(d-3.5)*.4));if(duoi(xx-.5,yy)&&duoi(xx,yy+.5)&&duoi(xx,yy-.5))dot(tail,xx,yy,sign*1.5,ink);
+      }
+      done(tail);tail.g.position.y=dy+(hit?1:0);
+      var fins=part('fins',.5);
+      for(var sign of [-1,1])for(var q=0;q<=40;q++){var a=q*Math.PI/80;for(var r=0;r<=3;r+=.25)skin(fins,-5-r*Math.sin(a),-4-r*Math.cos(a),sign,q%10===0?ink:wood);}done(fins);fins.g.position.y=dy;
+      var features=part('features',.5);
+      function patch(sign,angle,cy,w,h,color,closed){
+        for(var u=-w/2;u<=w/2;u+=.125)for(var v=-h/2;v<=h/2;v+=.125){
+          if(closed?Math.abs(v-(.8-1.6*Math.pow(u/(w/2),2)))>.35:u*u/(w*w/4)+v*v/(h*h/4)>1)continue;
+          var y=cy+v,a=sign*angle+u/12,rr=Math.sqrt(144-(y-1)*(y-1))+.22;
+          dot(features,3+rr*Math.cos(a),y,rr*Math.sin(a),color);
+        }
+      }
+      [-1,1].forEach(function(sign){patch(sign,50*Math.PI/180,3.6,hit?5:4.4,5.6,'#3b2f2a',hit);if(!hit){patch(sign,50*Math.PI/180-sign*.05,4.8,1.7,1.7,'#ffffff',false);patch(sign,50*Math.PI/180+sign*.07,2.2,.8,.8,'#ffffff',false);}patch(sign,78*Math.PI/180,1.6,3.6,2,pink,false);});done(features);features.g.position.y=dy;
+      var cushion=part('cushion',.5);
+      for(var x=-10;x<=12;x+=.5)for(var y=-12.25;y<=-10.25;y+=.5)for(var z=-11;z<=11;z+=.5){
+        var rr=Math.hypot(x-1,z);if(rr>10+Math.sqrt(Math.max(0,1-Math.pow((y+11.25)/1.25,2))))continue;if(Math.abs(y+11.25)>1.25)continue;
+        dot(cushion,x,y,z,Math.abs(y+11.25)<.26&&rr>10.3?'#e8c15f':'#8f2f45');
+      }done(cushion);cushion.g.position.y=-.25;
+      // Trục xoay tại đuôi cán, đầu chày bổ theo cung tròn.
+      var mallet=part('mallet',.5),angle=40*Math.PI/180;
+      var hx=-8,hy=18,px=hx+16*Math.cos(angle),py=hy+16*Math.sin(angle);
+      tube(mallet.v,[-32*Math.cos(angle),-32*Math.sin(angle),0],[0,0,0],1.6,'#b87338');
+      mallet.v.ball(-32*Math.cos(angle),-32*Math.sin(angle),0,5,4,4,'#d8485e');
+      for(var q=0;q<100;q++){var t=q*Math.PI/50;mallet.v.put(-28*Math.cos(angle)+1.8*Math.cos(t),-28*Math.sin(angle),1.8*Math.sin(t),'#e8c15f');}
+      done(mallet);mallet.g.position.set(px,py,0);mallet.g.userData.pivot=[px,py,0];
+      // Góc gõ đưa đầu chày xuống mặt cầu.
+      mallet.g.rotation.z=hit?.58:0;
+      if(hit){var sound=part('sound',.5);for(var ring=0;ring<3;ring++)for(var q=0;q<180;q++){var t=q*Math.PI/90,r=7+ring*3;dot(sound,3+r*Math.cos(t),13+r*Math.sin(t),-14,'#e8c15f');}done(sound);}
     }else throw Error('Không có hình Tịnh tâm: '+id);
     return root;
   }
@@ -106,9 +125,9 @@
     if(s.started==null)s.started=time;
     var elapsed=time-s.started;
     while(elapsed>=duration&&s.queue){s.queue--;s.turn++;s.started+=duration;elapsed=time-s.started;}
-    var pose=s.queue?(bead?'lan':(elapsed<100?'nghi':elapsed<260?'go':'nghi')):'nghi',step=s.queue&&bead?Math.min(3,Math.floor(elapsed/125)):0;
+    var pose=s.queue?(bead?'lan':(elapsed<60?'nghi':elapsed<260?'go':'nghi')):'nghi',step=s.queue&&bead?Math.min(3,Math.floor(elapsed/125)):0;
     var changed=pose!==s.pose||step!==s.step||s.lastTurn!==s.turn;s.pose=pose;s.step=step;s.lastTurn=s.turn;if(!s.queue)s.started=null;return changed;
   }
-  function bounds(id){return id==='lan-chuoi'?{minX:-23,maxX:23,minY:-29,maxY:37}:{minX:-14,maxX:14,minY:-12,maxY:16};}
-  window.TINH_TAM={bounds:bounds,pets:pets,build:build,controls:controls,tick:tick,toggleSound:function(){muted=!muted;return muted;}};
+  function bounds(id){return id==='lan-chuoi'?{minX:-23,maxX:23,minY:-29,maxY:37}:{minX:-26,maxX:30,minY:-17,maxY:38};}
+  window.TINH_TAM={viewAngle:-.27,bounds:bounds,pets:pets,build:build,controls:controls,tick:tick,toggleSound:function(){muted=!muted;return muted;}};
 })();
