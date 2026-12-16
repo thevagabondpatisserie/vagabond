@@ -35646,7 +35646,7 @@ async function scrDeNghiChi() {
 function dncDoc() {
   var f = dncForm;
   var g = function (id) { var o = document.getElementById(id); return o ? o.value : null; };
-  ['ngay_can_tt', 'dien_giai', 'nha_cung_cap', 'ten_tk', 'so_tk'].forEach(function (k) {
+  ['ngay_can_tt', 'dien_giai', 'ten_tk', 'so_tk'].forEach(function (k) {
     var v = g('dnc_' + k);
     if (v !== null) f[k] = v;
   });
@@ -35666,6 +35666,8 @@ function dncDoc() {
    Vẽ lại cả trang mỗi lần gõ một chữ số thì ô đang gõ mất con trỏ. */
 function dncHuongDuyet(f, nguong) {
   var tong = dncTong(f), nv = f.loai_nghiep_vu || 'Chi phí';
+  /* v871: Duyệt chi trước chỉ kế toán duyệt (anh Việt chốt 16/12/2026). */
+  if (nv === 'Duyệt chi trước') return 'Chỉ kế toán duyệt. Duyệt xong máy soạn hồ sơ chi, kế toán chuyển tiền rồi nối hoá đơn khi về.';
   if (nv === 'Chi phí' && tong > 500000) return 'Trên 500.000 đ: lập YCPS rồi thanh toán qua phiếu chi APP.';
   if (nv === 'Tạm ứng') return (tong > 500000 ? 'Cần YCPS hợp lệ. ' : '') +
     (tong >= nguong ? 'Tạm ứng này cần giám đốc duyệt thêm một cấp.' : 'Tạm ứng đi từ mua hàng sang kế toán.');
@@ -35722,6 +35724,9 @@ function dncTheKhoan(k, i, tong) {
     'color:' + (k.phan_loai ? '#0f172a' : '#9ca3af') + ';font-weight:' + (k.phan_loai ? '600' : '400') + ';margin-bottom:8px">' +
     (k.phan_loai ? h(k.phan_loai) : 'Chọn phân loại chi phí') + '</button>';
 
+  if (dncForm && dncForm.loai_nghiep_vu === 'Duyệt chi trước') {
+    html += '<div style="font-size:12px;color:#6b7280;line-height:1.55">Chưa cần chứng từ: hoá đơn về sau kế toán nối vào hồ sơ chi. Có ảnh màn nạp tiền thì đính thêm bên dưới.</div>';
+  } else
   html += '<button class="dncCt" data-kid="' + h(k.id) + '" style="width:100%;text-align:left;border:1.5px solid ' +
     (k.loai_chung_tu ? '#0f766e' : '#e5e7eb') + ';background:#fff;border-radius:11px;padding:11px 13px;font-size:14px;' +
     'color:' + (k.loai_chung_tu ? '#0f172a' : '#9ca3af') + ';font-weight:' + (k.loai_chung_tu ? '600' : '400') + '">' +
@@ -35778,12 +35783,25 @@ function dncVe(lichSu) {
   var tong = dncTong(f);
   var khoan = f.cac_khoan || [];
 
-  var html = '<div class="card" style="padding:12px 14px;font-size:13px;line-height:1.65;color:#374151">' +
+  /* v871: Duyệt chi trước có thẻ giải thích riêng, không nói trần 500.000 đ. */
+  var html = f.loai_nghiep_vu === 'Duyệt chi trước' ? '' : '<div class="card" style="padding:12px 14px;font-size:13px;line-height:1.65;color:#374151">' +
     'Bạn ứng tiền túi mua đồ cho tiệm, hoặc cần công ty trả thẳng cho người bán thì lập phiếu ở đây. ' +
     'Mỗi hoá đơn hoặc biên nhận một phiếu, tối đa <b>500.000 đ</b>. Nhiều dòng cùng một chứng từ được ghi chung. ' +
     'Trên mức này lập Yêu cầu mua hàng phát sinh (YCPS).</div>';
 
+  /* v871: mẫu lặp hàng tháng (nạp ZBS, ShopeeFood, Google...). */
+  html += '<div style="display:flex;gap:8px;margin:0 0 10px">' +
+    '<button class="btn gh" id="dncLayMau" style="margin:0;flex:1">📋 Lấy từ mẫu</button>' +
+    '<button class="btn gh" id="dncLuuMau" style="margin:0;flex:1;' + (f.luu_mau ? 'border-color:#0f766e;color:#0f766e;font-weight:800' : '') + '">' +
+    (f.luu_mau ? '✓ Sẽ lưu làm mẫu' : '⭐ Lưu làm mẫu') + '</button></div>';
+  if (f.tu_mau) html += '<div class="hint" style="margin:-4px 0 10px">Đang dùng mẫu "' + h(f.tu_mau) + '". Sửa số tiền tháng này rồi gửi.</div>';
+
   html += chip('Loại nghiệp vụ', dm.loai_nghiep_vu, 'loai_nghiep_vu');
+  if (f.loai_nghiep_vu === 'Duyệt chi trước') {
+    html += '<div class="card" style="padding:12px 14px;font-size:13px;line-height:1.65;color:#374151;background:#f0fdfa;border:1.5px solid #99f6e4">' +
+      'Dùng khi cần công ty <b>chuyển tiền trước</b> rồi mới có hoá đơn: nạp Zalo ZBS, ShopeeFood, Google, TikTok. ' +
+      'Không cần biên nhận, không giới hạn 500.000 đ. Chỉ kế toán duyệt; duyệt xong máy soạn sẵn hồ sơ chi.</div>';
+  }
   if (f.loai_nghiep_vu === 'Tạm ứng') html += '<button class="btn gh" id="dncYcps">' + h(f.yeu_cau_phat_sinh || 'Chọn YCPS (bắt buộc khi trên 500.000)') + '</button>';
 
   /* Hoàn ứng thì phải nói rõ hoàn cho lần tạm ứng nào, nếu không thì bảng
@@ -35822,9 +35840,12 @@ function dncVe(lichSu) {
 
   html += chip('Ai nhận tiền', dm.hinh_thuc, 'hinh_thuc');
   if (f.hinh_thuc === 'Thanh toán cho nhà cung cấp') {
+    /* v871: ô chọn có tìm thay ô gõ mã (luật E2, mã danh mục không gõ tay). */
     html += '<div class="card" style="padding:12px 14px">' +
-      '<input class="tin" id="dnc_nha_cung_cap" placeholder="Mã nhà cung cấp" value="' + h(f.nha_cung_cap) + '">' +
-      '<div style="font-size:11.5px;color:#98a2b3;margin-top:6px;line-height:1.6">' + h(dm.nhac_ncc || '') + '</div></div>';
+      '<button class="btn gh" id="dncNcc" style="margin:0;width:100%;text-align:left;color:' +
+      (f.nha_cung_cap ? '#0f172a' : '#9ca3af') + '">' +
+      (f.nha_cung_cap ? '🏪 ' + h(f.ten_ncc || f.nha_cung_cap) : '🏪 Chọn nhà cung cấp') + '</button>' +
+      '<div style="font-size:12px;color:#98a2b3;margin-top:6px;line-height:1.6">' + h(dm.nhac_ncc || '') + '</div></div>';
   }
 
   html += chip('Phương thức thanh toán', dm.phuong_thuc, 'phuong_thuc');
@@ -35900,6 +35921,11 @@ function dncVe(lichSu) {
          thuộc loại này. */
       (dncForm.cac_khoan || []).forEach(function (k) { k.phan_loai = ''; });
       if (p[1] !== 'Hoàn ứng') dncForm.thuoc_tam_ung = '';
+      if (p[1] === 'Duyệt chi trước') {
+        dncForm.hinh_thuc = 'Thanh toán cho nhà cung cấp';
+        dncForm.phuong_thuc = 'Chuyển khoản';
+        (dncForm.cac_khoan || []).forEach(function (k) { k.loai_chung_tu = ''; k.phan_loai = 'Quảng cáo-marketing'; });
+      }
     }
     dncVe(lichSu);
   });
@@ -35992,6 +36018,82 @@ function dncVe(lichSu) {
       function (it) { dncForm.yeu_cau_phat_sinh = ''; dncForm.thuoc_tam_ung = it.value; dncVe(lichSu); }, true);
   };
 
+  var nNcc = document.getElementById('dncNcc');
+  if (nNcc) nNcc.onclick = async function () {
+    dncDoc();
+    busy(true);
+    var ds = [];
+    try { ds = (await api('vagabond.de_nghi_chi.ds_ncc', {})).ncc || []; }
+    catch (eN) { busy(false); return baoTin((eN && eN.message) || 'Chưa đọc được danh mục nhà cung cấp.'); }
+    busy(false);
+    if (!ds.length) return baoTin(dm.nhac_ncc || 'Chưa có nhà cung cấp nào.', 'Chưa có nhà cung cấp');
+    var k = await hoiChon('Chọn nhà cung cấp', 'Gõ vài chữ tên để tìm nhanh.', ds.map(function (x) {
+      return { k: x.ma, nhan: x.ten, mo_ta: x.nhom || '' };
+    }), dncForm.nha_cung_cap || null);
+    if (!k) return;
+    var x = ds.filter(function (y) { return y.ma === k; })[0] || {};
+    dncForm.nha_cung_cap = k;
+    dncForm.ten_ncc = x.ten || k;
+    /* Tài khoản nhận đổi theo nhà cung cấp: xoá số cũ để máy chủ điền lại. */
+    dncForm.ten_tk = ''; dncForm.so_tk = ''; dncForm.ngan_hang = '';
+    try {
+      var tk = await api('vagabond.de_nghi_chi.goi_y_tai_khoan', { hinh_thuc: dncForm.hinh_thuc, nha_cung_cap: k });
+      if (tk) { dncForm.ten_tk = tk.ten_tk || ''; dncForm.so_tk = tk.so_tk || ''; dncForm.ngan_hang = tk.ngan_hang || ''; }
+    } catch (eT) { }
+    dncVe(lichSu);
+  };
+
+  var nLuuMau = document.getElementById('dncLuuMau');
+  if (nLuuMau) nLuuMau.onclick = async function () {
+    dncDoc();
+    if (dncForm.luu_mau) { dncForm.luu_mau = ''; return dncVe(lichSu); }
+    var goiY = dncForm.tu_mau || ((dncForm.cac_khoan || [])[0] || {}).noi_dung || '';
+    var ten = await hoiChu('Lưu làm mẫu', 'Đặt tên mẫu để tháng sau chọn lại, ví dụ "Nạp Zalo ZBS hàng tháng". Mẫu lưu khi bấm lập phiếu.', goiY);
+    if (!ten || !ten.trim()) return;
+    dncForm.luu_mau = ten.trim();
+    dncVe(lichSu);
+  };
+
+  var nLayMau = document.getElementById('dncLayMau');
+  if (nLayMau) nLayMau.onclick = async function () {
+    dncDoc();
+    busy(true);
+    var ds = [];
+    try { ds = (await api('vagabond.de_nghi_chi.ds_mau', {})).mau || []; }
+    catch (eL) { busy(false); return baoTin((eL && eL.message) || 'Chưa đọc được mẫu.'); }
+    busy(false);
+    if (!ds.length) return baoTin('Anh chị chưa lưu mẫu nào. Lập phiếu, bấm Lưu làm mẫu trước khi gửi, tháng sau chọn lại ở đây.', 'Chưa có mẫu');
+    var k = await hoiChon('Lấy từ mẫu', 'Chọn mẫu, máy điền sẵn phiếu. Số tiền sửa lại được.', ds.map(function (x) {
+      return { k: x.ma, nhan: x.ten_mau, mo_ta: [x.loai_nghiep_vu, x.ten_ncc, x.so_khoan + ' khoản', money(x.tong_tien) + ' đ'].filter(Boolean).join(' · ') };
+    }), null);
+    if (!k) return;
+    var m = ds.filter(function (y) { return y.ma === k; })[0];
+    if (!m) return;
+    var du = m.du_lieu || {};
+    tdkXoaHet();
+    var moi = dncMoi();
+    ['loai_nghiep_vu', 'hinh_thuc', 'nha_cung_cap', 'phuong_thuc', 'dien_giai'].forEach(function (o) {
+      if (du[o]) moi[o] = du[o];
+    });
+    moi.ten_ncc = m.ten_ncc || '';
+    moi.tu_mau = m.ten_mau;
+    moi.cac_khoan = (du.cac_khoan || []).map(function (x) {
+      var kh = dncKhoanMoi();
+      kh.noi_dung = x.noi_dung || ''; kh.so_tien = x.so_tien ? tienChuoi(x.so_tien) : '';
+      kh.phan_loai = x.phan_loai || ''; kh.loai_chung_tu = moi.loai_nghiep_vu === 'Duyệt chi trước' ? '' : (x.loai_chung_tu || '');
+      return kh;
+    });
+    if (!moi.cac_khoan.length) moi.cac_khoan = [dncKhoanMoi()];
+    if (moi.nha_cung_cap) {
+      try {
+        var tk = await api('vagabond.de_nghi_chi.goi_y_tai_khoan', { hinh_thuc: moi.hinh_thuc, nha_cung_cap: moi.nha_cung_cap });
+        if (tk) { moi.ten_tk = tk.ten_tk || ''; moi.so_tk = tk.so_tk || ''; moi.ngan_hang = tk.ngan_hang || ''; }
+      } catch (eT2) { }
+    }
+    dncForm = moi;
+    dncVe(lichSu);
+  };
+
   var luu = async function (gui) {
     var f2 = dncDoc();
     /* Nhắc CẢ danh sách còn thiếu trong một lần, không bắt sửa một cái rồi
@@ -36002,7 +36104,7 @@ function dncVe(lichSu) {
       if (!(k.noi_dung || '').trim()) thieu.push(stt + ': chưa ghi nội dung');
       if (!(soTien(k.so_tien) > 0)) thieu.push(stt + ': chưa nhập số tiền');
       if (!k.phan_loai) thieu.push(stt + ': chưa chọn phân loại');
-      if (!k.loai_chung_tu) thieu.push(stt + ': chưa chọn loại chứng từ');
+      if (!k.loai_chung_tu && f2.loai_nghiep_vu !== 'Duyệt chi trước') thieu.push(stt + ': chưa chọn loại chứng từ');
       if (dncCoCT(k.loai_chung_tu).la_hoa_don_vat) {
         if (!(k.so_hoa_don || '').trim()) thieu.push(stt + ': thiếu số hoá đơn');
         if (!k.ngay_hoa_don) thieu.push(stt + ': thiếu ngày hoá đơn');
@@ -36015,7 +36117,8 @@ function dncVe(lichSu) {
     /* Gửi duyệt thì cả phiếu phải có ít nhất một tấm ảnh. Máy chủ cũng chặn
        câu này, nhưng nó chặn SAU khi phiếu đã lưu, nên bắt ở đây thì anh chị
        không bị đẻ ra một phiếu nháp thừa mỗi lần quên ảnh. */
-    if (gui && !thieu.length) {
+    if (f2.loai_nghiep_vu === 'Duyệt chi trước' && !f2.nha_cung_cap) thieu.push('Chưa chọn nhà cung cấp nhận tiền');
+    if (gui && !thieu.length && f2.loai_nghiep_vu !== 'Duyệt chi trước') {
       var coAnh = (f2.cac_khoan || []).some(function (k) { return (k.tep || []).length; });
       if (!coAnh) {
         return baoTin('Phải đính kèm ít nhất một ảnh bill, hoá đơn hoặc ảnh hàng hoá ' +
@@ -36032,6 +36135,12 @@ function dncVe(lichSu) {
       var goi = JSON.parse(JSON.stringify(f2));
       (goi.cac_khoan || []).forEach(function (k) { k.so_tien = soTien(k.so_tien); });
       var r = await api('vagabond.de_nghi_chi.tao', { du_lieu: JSON.stringify(goi), gui_luon: gui ? 1 : 0 });
+      /* v871: phiếu đã lập rồi mới lưu mẫu. Lưu mẫu hỏng thì phiếu vẫn còn,
+         chỉ báo để bấm lại lần sau. */
+      if (f2.luu_mau) {
+        try { await api('vagabond.de_nghi_chi.luu_mau', { ma_phieu: r.ma, ten_mau: f2.luu_mau }); }
+        catch (eM) { toast('Đã lập phiếu nhưng chưa lưu được mẫu: ' + ((eM && eM.message) || ''), 5000); }
+      }
       busy(false);
       /* Dọn kho tệp của màn vừa lập. Giữ lại thì phiếu sau mở ra đã thấy sẵn
          ảnh của phiếu trước, mà tệp đó đã buộc vào phiếu trước rồi. */
@@ -36379,11 +36488,19 @@ async function ttnbCt(ma) {
   html += '<div class="sec">Người nhận tiền</div><div class="card" style="padding:2px 14px 8px">' +
     dong('Hình thức', d.hinh_thuc || '') +
     dong('Phương thức', d.phuong_thuc || '') +
-    (d.nha_cung_cap ? dong('Nhà cung cấp', d.nha_cung_cap) : '') +
+    (d.nha_cung_cap ? dong('Nhà cung cấp', d.ten_ncc || d.nha_cung_cap) : '') +
     dong('Chủ tài khoản', d.ten_tk || '') +
     dong('Số tài khoản', d.so_tk || '', 1) +
     dong('Ngân hàng', d.ngan_hang || '') + '</div>';
 
+  /* v871: Duyệt chi trước chi qua hồ sơ máy soạn; đối soát ở hồ sơ đó. */
+  if (d.la_duyet_truoc) {
+    html += '<div class="sec">Hồ sơ chi</div><div class="card" style="padding:12px 14px">' +
+      (d.ho_so_tt
+        ? dong('Hồ sơ chi', d.ho_so_tt, 1) + dong('Trạng thái', d.nhan_ho_so_tt || '')
+        : '<div style="font-size:13px;color:#374151;line-height:1.6">Kế toán duyệt xong, máy soạn hồ sơ chi ở đây.</div>') +
+      '</div>';
+  } else
   /* Nội dung chuyển khoản: chính chuỗi này là thứ duy nhất phép đối soát bám
      vào, nên phải bày ra thật rõ và chép được. */
   html += '<div class="sec">Đối soát ngân hàng</div><div class="card" style="padding:12px 14px">' +
@@ -36453,13 +36570,29 @@ async function ttnbCt(ma) {
     var oLyDo = document.getElementById('ttnbLyDoCu');
     var lyDoCu = oLyDo ? oLyDo.value.trim() : '';
     if (oLyDo && !lyDoCu) return baoTin('Kế toán cần kiểm chứng từ và nhập lý do chấp nhận ngoại lệ.');
+    /* v871: Duyệt chi trước ở bước kế toán thì chọn tài khoản công ty sẽ chi,
+       máy soạn hồ sơ chi thẳng từ tài khoản đó, đi thẳng Đã duyệt. */
+    var tkChi = '';
+    if (d.la_duyet_truoc && d.trang_thai === 'Cho ke toan') {
+      busy(true);
+      var dstk = [];
+      try { dstk = (await api('vagabond.ho_so_tt.ds_tk_cong_ty', {})).tk || []; }
+      catch (eK) { busy(false); return baoTin((eK && eK.message) || 'Chưa đọc được tài khoản công ty.'); }
+      busy(false);
+      if (!dstk.length) return baoTin('Chưa có tài khoản ngân hàng công ty nào gắn tài khoản sổ cái.', 'Chưa có tài khoản chi');
+      tkChi = await hoiChon('Chi từ tài khoản nào', 'Máy soạn hồ sơ chi từ tài khoản này, khoản trả trước chờ hoá đơn.', dstk.map(function (t) {
+        return { k: t.ma, nhan: t.ten, mo_ta: [t.ngan_hang, t.so_tk ? '···' + String(t.so_tk).slice(-4) : ''].filter(Boolean).join(' · ') };
+      }), null);
+      if (!tkChi) return;
+    }
     if (!await hoiCo('Duyệt thanh toán nội bộ',
-      'Duyệt phiếu ' + h(d.name) + ' số tiền ' + money(d.tien) + ' đ?', 'Duyệt')) return;
+      'Duyệt phiếu ' + h(d.name) + ' số tiền ' + money(d.tien) + ' đ?' +
+      (tkChi ? '\n\nMáy soạn hồ sơ chi, đi thẳng Đã duyệt, chờ chuyển tiền (không qua giám đốc).' : ''), 'Duyệt')) return;
     busy(true);
     try {
-      var r = await api('vagabond.de_nghi_chi.duyet', { ma_phieu: d.name, ghi_chu: lyDoCu });
+      var r = await api('vagabond.de_nghi_chi.duyet', { ma_phieu: d.name, ghi_chu: lyDoCu, tk_chi: tkChi });
       busy(false);
-      toast('Đã duyệt, phiếu chuyển sang ' + h(r.nhan_trang_thai || r.trang_thai || ''), 4500);
+      toast(r.ho_so_tt ? ('Đã duyệt, máy soạn hồ sơ chi ' + h(r.ho_so_tt)) : ('Đã duyệt, phiếu chuyển sang ' + h(r.nhan_trang_thai || r.trang_thai || '')), 4500);
       ttnbCt(d.name);
     } catch (e) { busy(false); baoTin((e && e.message) || 'Không duyệt được'); }
   };
