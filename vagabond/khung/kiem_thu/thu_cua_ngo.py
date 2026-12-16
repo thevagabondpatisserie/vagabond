@@ -89,7 +89,7 @@ CUA_NGO = {
 	"ho_so_nhan_su.py": ["cua_toi", "xem", "dong_y", "luu_phan", "tai_tep", "xoa_tep", "xem_tep", "gui", "duyet", "tra_lai",
 		"ngan_hang_chon", "gui_lai_thu_moi"],
 	# v702: đánh giá thử việc, báo Phòng Nhân sự ký hợp đồng và ô Nhân viên (nhân sự đợt 1c).
-	"thu_viec.py": ["mo", "xem", "luu", "duyet", "tra_lai", "gui", "pns_xong", "pns_tra_lai", "nhan_vien", "ghi_nhan_tv"],
+	"thu_viec.py": ["mo", "xem", "luu", "duyet", "tra_lai", "gui", "pns_xong", "pns_tra_lai", "nhan_vien", "ghi_nhan_tv", "chay_thu_ct", "ghi_ct"],
 	"chuyen_ho_so.py": ["chay_thu", "chuyen_that", "moi_tai_khoan", "chay_thu_tv", "nhap_tv", "chay_thu_duyet", "duyet_ipos",
 		"loai_phep", "chay_thu_phep", "nhap_phep"],
 	"anh_dai_dien.py": ["doi_anh", "anh_toi"],
@@ -162,7 +162,7 @@ CUA_NGO = {
 	# v570: trang Cài đặt lõi và API trên app. Phép thuần (bo_cuc, gia_tri,
 	# ep_kieu, kiem_thay_doi, kiem_dong_bang) KHÔNG mở ra ngoài.
 	"doi_soat_vendor.py": ["bill_doi_tac", "bo_chon_tien_ve", "chi_tiet", "chon_tien_ve", "cua_hoa_don", "doc_hop_thu_ngay", "doc_lai_tep", "doc_lai_thu", "doi_chieu_lai", "ds", "ds_thu", "dung_ban_sua", "duyet_nguon", "hop_thu", "nhan", "quet_email", "suc_khoe", "tai_len", "tai_thu_goc", "thu_ket_noi", "tu_choi_nguon", "ung_vien_tien_ve", "xac_nhan_noi", "xac_nhan_nguon", "xem_truoc"],
-	# v851: chứng từ chi thẻ tín dụng không thuộc Meta (kế toán chọn tài khoản).
+	# v855: chứng từ chi thẻ tín dụng không thuộc Meta (kế toán chọn tài khoản).
 	"chi_the_khac.py": ["ghi_so_chi_the", "lap_chi_the", "quyet_trung_the", "soan_chi_the"],
 	"cai_dat_loi.py": ["lay", "luu", "tim_lien_ket"],
 	# v550: trừ kho từng món và trừ bù. tru_bu, tru_bu_kho, xuat_ds là nội bộ
@@ -567,7 +567,9 @@ CUA_NGO = {
 		"chi_tiet", "duyet", "tu_choi", "bao_cao",
 		# v607: một nút lưu đơn tặng, gợi ý tên khách và ghi chú Pancake,
 		# giám đốc nhắc người lập khai nốt.
-		"luu_tang", "goi_y", "nhac_nguoi_lap"],
+		"luu_tang", "goi_y", "nhac_nguoi_lap",
+		# v838: quản lý duyệt hàng tặng tại quầy.
+		"ql_trang_thai", "ql_duyet", "ql_tu_choi"],
 	# Hoa don dien tu thanh chung tu, them 26/08/2026 sau khi phat hien 125
 	# to bi nuot. `con_sot` chi DOC, `mo_lai` chi doi co, `chay_bu` dung
 	# chung tu that. `chay_tu_dong` la nhip lap lich, `_chay`, `_mot_to`,
@@ -879,11 +881,16 @@ CUA_NGO = {
 	# v805 (#760): bản tin sáng. `nhip` là điểm nhịp công khai (allow_guest, chỉ trả
 	# ngày và trạng thái) cho máy giám sát ngoài; còn lại đòi quyền xem.
 	"bao_cao_sang_meta.py": ["nhip", "tai_bang", "xem_truoc"],
+	# v836: cửa đọc tóm tắt đã làm sạch cho GitHub Actions (tài khoản máy, vai Giám sát máy).
+	"giam_sat_may.py": ["bao_cao"],
 	# v818 (#760 nền + M01 + M02): màn Hôm nay; đổi chế độ, dừng khẩn chỉ giám đốc.
 	"co_hoi.py": ["hom_nay", "xu_ly", "bo_qua", "dat_che_do", "dung_khan"],
+	"grab_lai.py": ["lai_grab"],
+	"grab_qc.py": ["lap_nhap", "ds_nhap"],
 	# v822 màn Hôm nay của giám đốc (chỉ đọc) và trần chi AI (chỉ Giám đốc, AP Giám đốc đặt).
 	"hom_nay_gd.py": ["tong_hop"],
 	"chi_phi_ai.py": ["hom_nay", "luu_tran"],
+	"suc_khoe.py": ["da_xem"],
 	# v674 khuôn bút toán nháp theo tháng: chỉ gọi từ hai mô đun trên.
 	"but_toan_nhap.py": [],
 	# v507: chot kho diem ban. Cung de ra Material Issue nhu hai man tren,

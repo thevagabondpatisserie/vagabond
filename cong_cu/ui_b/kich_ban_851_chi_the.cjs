@@ -1,4 +1,4 @@
-/* v851 Đối soát thẻ tín dụng: dòng chi không thuộc Meta có nút Soạn chứng từ chi;
+/* v855 Đối soát thẻ tín dụng: dòng chi không thuộc Meta có nút Soạn chứng từ chi;
  * bấm nút mở hộp chọn với tài khoản gợi ý. Dữ liệu bịa, không lấy từ site thật.
  *
  *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_851_chi_the.cjs --che-do bat \
@@ -46,6 +46,6 @@ async function moSoan(t) {
 var DL = { 'vagabond.nhan_su.khoi_dong': KD, 'vagabond.doi_soat_vendor.hop_thu': HT, 'vagabond.doi_soat_vendor.ds': DS,
   'vagabond.doi_soat_vendor.chi_tiet': CT, 'vagabond.doi_soat_vendor.suc_khoe': { message: [] }, 'vagabond.chi_the_khac.soan_chi_the': SOAN };
 module.exports = [
-  { ten: 'v851-dong-the', cho: '.gwrap', mo: moCt, du_lieu: DL },
-  { ten: 'v851-soan-chi', cho: '.gwrap', mo: moSoan, du_lieu: DL }
+  { ten: 'v855-dong-the', cho: '.gwrap', mo: moCt, du_lieu: DL },
+  { ten: 'v855-soan-chi', cho: '.gwrap', mo: moSoan, du_lieu: DL }
 ];

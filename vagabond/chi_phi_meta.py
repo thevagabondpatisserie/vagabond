@@ -457,7 +457,7 @@ def _bo_phan_marketing(cty):
 
 def _doc_dong_the(cty, nguon_trong=None):
 	"""Dòng sao kê thẻ tín dụng hợp lệ của công ty: bỏ dòng đã bị thay bởi lần nạp
-	sau, bỏ bản chờ giám đốc duyệt hoặc bị từ chối, bỏ tệp lỗi. nguon_trong (v851,
+	sau, bỏ bản chờ giám đốc duyệt hoặc bị từ chối, bỏ tệp lỗi. nguon_trong (v855,
 	Codex #811): chỉ đọc các nguồn này, để ca bench không đọc sao kê thật."""
 	loc = " and n.name in %(ng)s" if nguon_trong else ""
 	rows = frappe.db.sql(
