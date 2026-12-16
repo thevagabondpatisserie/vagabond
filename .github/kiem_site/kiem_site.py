@@ -169,6 +169,9 @@ def ma_tra_ve(kq):
     """0 đạt, 1 hỏng, 2 thiếu khoá. THUẦN."""
     if not kq['ping']:
         return 1
+    # Codex #805: không đọc được APPVER là hỏng, kể cả khi không có số mong để so.
+    if not kq.get('appver'):
+        return 1
     if kq.get('appver_mong') and kq.get('appver') != kq['appver_mong']:
         return 1
     if not kq.get('co_khoa'):

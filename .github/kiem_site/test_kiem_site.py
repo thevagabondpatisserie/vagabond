@@ -161,6 +161,22 @@ class KiemSite(unittest.TestCase):
         # Không thấy APPVER thì nói rõ, không im lặng.
         self.assertEqual(K.doc_js(SITE, lambda url, khoa='', timeout=30: _Tra(b'x' * 10)), ('', 'không thấy APPVER trong app_bep.js'))
 
+    def test_khong_doc_duoc_appver_la_hong_ca_khi_khong_so(self):
+        # Codex #805 vòng 2: bỏ trống APPVER mong chỉ bỏ phép so, không bỏ qua lỗi đọc app_bep.js.
+        for js in ('khong co so', None):
+            may = _May(js=js or '')
+            if js is None:
+                goc = may.__call__
+
+                def may(url, khoa='', timeout=30, goc=goc):
+                    if K.DUONG_JS in url:
+                        raise _loi(url, 404)
+                    return goc(url, khoa, timeout)
+            kq = K.chay(_env(), may)
+            self.assertEqual(kq['appver'], '')
+            self.assertTrue(kq['appver_cau'])
+            self.assertEqual(K.ma_tra_ve(kq), 1)
+
 
 if __name__ == '__main__':
     unittest.main()
