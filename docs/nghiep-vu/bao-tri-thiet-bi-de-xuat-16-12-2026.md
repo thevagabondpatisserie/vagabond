@@ -26,28 +26,30 @@ Tài liệu này chỉ để chốt hướng, chưa có code. Theo luật F củ
 - Thêm kiểu lặp "Mỗi N ngày" vào Giao việc tự động. Quản lý tạo một cấu hình "Bảo trì thiết bị" cho bộ phận Kho, mỗi máy là một việc ("Vệ sinh dàn tủ đông bếp Pastry, 30 ngày"), bằng chứng ảnh.
 - Gọi thợ, trả tiền: lập Đề nghị chi như hiện nay, ghi tên máy vào diễn giải.
 - **Được:** ít code nhất (một kiểu lặp), dùng lại màn đã quen.
+- **Mất (thêm sau góp ý Codex):** việc của Công việc của ca luôn vào điểm tháng: `cong_viec.tinh_viec()` cho việc quá hạn chưa làm 0 điểm, `ai_chiu()` chia cho mọi người phải làm theo lịch, `diem_thang()` đưa vào điểm trung bình tháng, không phụ thuộc công tắc chặn Ra ca hay phạt. Việc chờ thợ, kéo sang ca khác sẽ kéo điểm nhân viên xuống. Muốn dùng A phải chốt thêm "việc bảo trì có tính điểm KPI không" và sửa phần điểm, nên A không còn là "chỉ thêm một kiểu lặp".
 - **Mất:** không có danh sách máy; không biết lần vệ sinh thật gần nhất (hạn tính theo lịch, ngày đó kho nghỉ thì việc trôi sang chu kỳ sau); không có báo hỏng; không cộng được chi phí theo máy; việc dài như vệ sinh dàn nóng bị đưa vào chặn Ra ca của một ca.
 
 ### B. Sổ thiết bị gọn, nhắc qua đường sẵn có (khuyên)
-- **Một doctype mới** `Vagabond Thiet Bi` (một dòng một máy) kèm bảng con nhật ký. Ô: tên máy, loại (chip: Tủ đông, Tủ mát, Máy lạnh, Khác), điểm đặt, chỗ đặt, chu kỳ vệ sinh (ngày, mặc định theo loại), thợ quen (ô chọn có tìm nhà cung cấp), ảnh máy, liên kết Tài sản nếu kế toán đã khai (không bắt buộc), trạng thái Đang chạy, Đang hỏng, Ngưng dùng.
-- **Nhật ký** mỗi dòng là một lần: Vệ sinh (ảnh trước, ảnh sau), Báo hỏng (ảnh, mô tả, người báo), Đã sửa (thợ, chi phí, liên kết Đề nghị chi). Hạn kế tiếp = lần vệ sinh xong gần nhất + chu kỳ, nên bỏ lỡ không bị trôi mà thành quá hạn và bị nhắc lên.
+- **Hai doctype nhỏ:** `Vagabond Thiet Bi` (một dòng một máy) và nhật ký `Vagabond Bao Tri`. Ô: tên máy, loại (chip: Tủ đông, Tủ mát, Máy lạnh, Khác), điểm đặt, chỗ đặt, chu kỳ vệ sinh (ngày, mặc định theo loại), thợ quen (ô chọn có tìm nhà cung cấp), ảnh máy, liên kết Tài sản nếu kế toán đã khai (không bắt buộc), trạng thái Đang chạy, Đang hỏng, Ngưng dùng.
+- **Nhật ký** là doctype riêng `Vagabond Bao Tri` (không phải bảng con): mỗi lần ghi là một bản ghi chèn độc lập nên hai người ghi cùng lúc không đè nhau, lọc chi phí theo tháng trên mọi máy dễ. Hạn, lần vệ sinh cuối, trạng thái Đang hỏng đều TÍNH từ nhật ký (một nguồn), không lưu trùng trên máy. Mỗi bản ghi là một lần: Vệ sinh (ảnh trước, ảnh sau), Báo hỏng (ảnh, mô tả, người báo), Đã sửa (thợ, chi phí, liên kết Đề nghị chi). Hạn kế tiếp = lần vệ sinh xong gần nhất + chu kỳ, nên bỏ lỡ không bị trôi mà thành quá hạn và bị nhắc lên.
 - **Nhắc:** thêm một dòng "Bảo trì thiết bị" vào sổ Tự động hoá (bật tắt, giờ nhắc). Máy tới hạn hoặc đang hỏng hiện trong Việc cần làm của Kho, tin Zalo gom vào tin sáng Kho 06:00; quá 1 ngày lên quản lý, quá 3 ngày lên giám đốc theo luật nhắc anh đã chốt.
 - **Báo hỏng:** dán tem QR lên từng máy, ai đăng nhập app quét là mở đúng máy, chụp ảnh, ghi một câu. Kho nhận việc ngay.
 - **Chi phí:** không có đường ghi sổ mới. Tiền thợ vẫn qua Đề nghị chi, kế toán duyệt như cũ; nhật ký chỉ liên kết phiếu đó để cộng chi phí theo máy, theo năm.
 - **Màn:** một màn "Thiết bị" trong nhóm Kho: ba hàng chip (Quá hạn, Sắp tới hạn, Đang hỏng, Tất cả có đếm; điểm đặt; loại máy), chip trạng thái trên từng dòng, ô tìm; chi tiết máy có nhật ký và tổng chi phí năm.
-- **Được:** đủ bốn phần quy trình chuẩn của phần mềm quản lý bảo trì (danh mục, lịch phòng ngừa, báo hỏng, chi phí) mà chỉ thêm một doctype, dùng lại Việc cần làm, Tự động hoá, tin Zalo, Đề nghị chi.
+- **Được:** đủ bốn phần quy trình chuẩn của phần mềm quản lý bảo trì (danh mục, lịch phòng ngừa, báo hỏng, chi phí) mà chỉ thêm hai doctype nhỏ, không đụng điểm tháng của Công việc của ca, dùng lại Việc cần làm, Tự động hoá, tin Zalo, Đề nghị chi.
 - **Mất:** kho phải khai danh sách máy một lần (ước 15 đến 30 máy, khoảng 30 phút).
 
 ### C. Asset Maintenance chuẩn của ERPNext
 - Mỗi máy phải là một Asset đã khai (Item tài sản, nhóm tài sản, nguyên giá, ngày dùng), bật "Maintenance Required", lập Maintenance Team, lịch theo Asset Maintenance Task; sửa bằng Asset Repair.
 - **Được:** có sẵn trong ERPNext, không viết doctype.
-- **Mất:** đụng sổ kế toán (khai Asset là khai nguyên giá và khấu hao, tủ cũ đã hết khấu hao vẫn phải khai); chỉ chạy trên Desk tiếng Anh, nhân viên kho không dùng; Asset Repair có thể ghi sổ chi phí, cần cổng kế toán H10.5; vẫn phải tự viết màn app, nhắc Zalo, báo hỏng. Thực tế nặng hơn B.
+- **Sửa sau góp ý Codex (đọc mã lõi version-16):** khai Asset KHÔNG bắt buộc khấu hao. Asset "Existing Asset" tắt `calculate_depreciation` thì không có lịch khấu hao, không liên kết chứng từ mua thì không ghi sổ. Asset Repair chỉ ghi sổ khi tích `capitalize_repair_cost`. Nên C không tự sinh bút toán.
+- **Mất:** vẫn phải có cho từng máy: Item tài sản, nhóm tài sản, Location, nguyên giá (tủ cũ không ai nhớ giá), Asset đã submit; Asset Maintenance bắt buộc Maintenance Team và giao từng việc cho một User trong nhóm (ra ToDo của Desk, không ra Việc cần làm của app, không ra tin Zalo); Asset Maintenance Log, Asset Repair chỉ có trên Desk tiếng Anh, nhân viên kho không dùng; báo hỏng bằng QR, nhắc Zalo, màn app vẫn phải tự viết. Danh mục máy lại lẫn vào sổ tài sản của kế toán. Thực tế nặng hơn B, chỉ đỡ được phần lịch.
 
 ## Nhiệt độ tủ hằng ngày
 Không cần code: quản lý tạo trong Giao việc tự động (Công việc của ca) việc "Chụp nhiệt kế tủ đông, tủ mát" cho ca mở cửa, bằng chứng ảnh. Nếu sau này gắn cảm biến thì tính tiếp.
 
 ## Phạm vi code nếu anh chọn B (một PR)
-- Doctype `Vagabond Thiet Bi` + bảng con nhật ký; phép thuần tính hạn, trạng thái, chip (ca kiểm khung: 28/02, cuối tháng, chưa từng vệ sinh, chu kỳ 0 hay trống, máy Ngưng dùng không nhắc).
+- Doctype `Vagabond Thiet Bi`, `Vagabond Bao Tri`; phép thuần tính hạn, trạng thái, chip (ca kiểm khung: 28/02, cuối tháng, chưa từng vệ sinh, chu kỳ 0 hay trống, máy Ngưng dùng không nhắc).
 - Hàm whitelist: danh sách, chi tiết, khai máy, ghi vệ sinh, báo hỏng, ghi đã sửa (khoá theo máy khi ghi nhật ký, đọc lại sau khoá).
 - Một dòng `bao_tri_thiet_bi` trong sổ `viec_tu_dong.VIEC`, một mục trong `viec_can_lam`, một mã tin trong `tin_gop` nhóm Kho, mặc định TẮT tới khi kho khai xong máy.
 - Màn Thiết bị (danh sách, chi tiết, form khai, ghi vệ sinh có hai ô ảnh, báo hỏng) theo cổng giao diện E2; tem QR in từ chi tiết máy.
