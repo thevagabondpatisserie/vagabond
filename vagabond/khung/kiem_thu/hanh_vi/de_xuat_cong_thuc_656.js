@@ -349,6 +349,16 @@ const PHIEU = (tt, dl, them) => Object.assign({ name: 'DXCT-26-11-0001', loai: '
     const trong = { viet: 'Trứng', sl: 2, dvt: 'Gram', dvt_so: '', can_chon: 1 };
     a.g.dxDatMa(trong, 'NVL-TRUNG', 'Trứng gà', 'Quả');
     assert.deepEqual([trong.sl, trong.dvt, trong.xem_so], [2, 'Quả', undefined], 'sổ không ghi đơn vị: lấy đơn vị của mã');
+    /* Codex #839 vòng 3: dòng trùng nhiều thành phần trong phiếu, Bếp chọn đúng thành phần. */
+    const tr = { viet: 'Kem vani', ten: 'Kem vani', sl: 0.2, dvt: 'Kg', dvt_so: 'Kg', can_chon: 1, chon: [], chon_trong: [{ id: 's2', ten: 'Kem vani' }, { id: 's3', ten: 'Kem vani' }] };
+    a.g.dxNoiTrong(tr, { id: 's3', ten: 'Kem vani' });
+    assert.deepEqual([tr.dong_id, tr.sl, tr.dvt, tr.can_chon, tr.chon_trong, tr.xem_so], ['s3', 200, 'Gram', undefined, undefined, undefined], 'chọn thành phần: nối đúng, 0,2 Kg thành 200 g');
+    const tm = { viet: 'Kem', sl: 30, dvt: 'Ml', dvt_so: 'Ml', can_chon: 1, chon_trong: [{ id: 's2', ten: 'Kem' }] };
+    a.g.dxNoiTrong(tm, { id: 's2', ten: 'Kem' });
+    assert(tm.dong_id === 's2' && /nhập lại số/.test(tm.xem_so), 'Ml sang thành phần gram: bắt nhập lại số');
+    const tma = { viet: 'Kem', sl: 30, dvt: 'Gram', dvt_so: '', can_chon: 1, chon_trong: [{ id: 's2', ten: 'Kem' }] };
+    a.g.dxDatMa(tma, 'NVL-KEM', 'Kem', 'Gram');
+    assert.equal(tma.chon_trong, undefined, 'chọn mã danh mục thì bỏ lựa chọn thành phần');
   }
   {
     /* 10. Codex #839: dòng cần nhập lại số nền vàng, chặn Gửi; Bếp nhập số thì gửi được. */
@@ -375,5 +385,31 @@ const PHIEU = (tt, dl, them) => Object.assign({ name: 'DXCT-26-11-0001', loai: '
     assert.deepEqual([daLuu.dong[0].con.dong[1].sl, daLuu.dong[0].con.dong[1].xem_so], [120, undefined], 'gửi số mới, bỏ dấu cần nhập');
     assert.deepEqual([daLuu.dong[0].con.me, daLuu.dong[0].con.me_tu], [620, undefined], 'mẻ Bếp gõ gửi lên không còn dấu máy cộng');
   }
-  console.log('de_xuat_cong_thuc_656: 10 nhóm ca đạt');
+  {
+    /* 11. Codex #839 vòng 3: dòng sổ trùng tên hai thành phần trong phiếu: chip chọn thành phần, chọn xong mới gửi. */
+    const DL = () => ({ sizes: [], dong: [
+      { id: 's0', ten: 'Kem vani', dvt: 'Gram', dich: '', gram: {}, con: { me: 100, dong: [{ viet: 'Bơ', ten: 'Bơ lạt', ma: 'NVL-BO', sl: 100, dvt: 'Gram' }] } },
+      { id: 's1', ten: 'Kem vani', dvt: 'Gram', dich: '', gram: {}, con: { me: 50, dong: [{ viet: 'Bơ', ten: 'Bơ lạt', ma: 'NVL-BO', sl: 50, dvt: 'Gram' }] } },
+      { id: 's2', ten: 'Bánh', dvt: 'Gram', dich: '', gram: {}, con: { me: 0, dong: [
+        { viet: 'Kem vani', ten: 'Kem vani', sl: 30, dvt: 'Gram', dvt_so: '', can_chon: 1, chon: [], chon_trong: [{ id: 's0', ten: 'Kem vani' }, { id: 's1', ten: 'Kem vani' }] }] } }] });
+    let daLuu = null;
+    const may = {
+      chi_tiet: () => PHIEU('Nháp', DL(), { ai_trang_thai: 'Đã đọc' }),
+      luu: a => { daLuu = JSON.parse(a.du_lieu); return PHIEU('Nháp', daLuu, { ai_trang_thai: 'Đã đọc' }); },
+      gui: () => PHIEU('Chờ Kế toán', daLuu, { quyen: { sua: 0, duyet: 0 } }),
+    };
+    const a = appMoi(may, ['soan']);
+    await a.mo(() => a.g.dxMo('DXCT-26-12-0003'));
+    assert(a.html().indexOf('Trùng tên nhiều thành phần trong phiếu') >= 0, 'dòng trùng nói rõ phải chọn thành phần');
+    chuanCham(a, ['[data-dxcnoi]'], 'chip chọn thành phần');
+    const truoc = a.goi.length;
+    await a.nut('dxGui');
+    assert.equal(a.goi.length, truoc, 'chưa chọn thành phần: không gửi');
+    await a.bam('[data-dxcnoi="s2|0|s1"]');
+    await a.nut('dxGui');
+    assert.deepEqual(a.goi.slice(-2).map(x => x.m.split('.').pop()), ['luu', 'gui'], 'chọn xong thì gửi');
+    const y = daLuu.dong[2].con.dong[0];
+    assert.deepEqual([y.dong_id, y.can_chon, y.chon_trong], ['s1', undefined, undefined], 'gửi đúng thành phần đã chọn');
+  }
+  console.log('de_xuat_cong_thuc_656: 11 nhóm ca đạt');
 })().catch(e => { console.error(e); process.exit(1); });

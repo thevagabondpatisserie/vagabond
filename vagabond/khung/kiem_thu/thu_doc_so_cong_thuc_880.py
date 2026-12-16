@@ -257,3 +257,40 @@ def _codex_839_v2():
 	p["dong"][0]["con"].pop("me_tu")
 	dx.chuan_bi_luu(p)
 	la("Bếp tự nhập mẻ (ô mẻ bỏ dấu máy cộng): giữ 400", p["dong"][0]["con"]["me"], 400)
+
+
+@ca("v880 Codex #839 vòng 3: tên khác nhau bằng con số (Kem vani 1, Kem vani 2) không tự nối nhầm; trùng nhiều thành phần thì Bếp chọn")
+def _codex_839_v3():
+	kq = x.doc_tra_loi(json.dumps({"cong_thuc": [
+		{"ten": "Kem vani 1", "dong": [{"viet": "Bơ lạt", "sl": 100, "chac": True}]},
+		{"ten": "Kem vani 2", "dong": [{"viet": "Đường cát trắng", "sl": 50, "chac": True}]},
+		{"ten": "Kem vani", "dong": [{"viet": "Bơ lạt", "sl": 10, "chac": True}]},
+		{"ten": "Kem vani", "dong": [{"viet": "Bơ lạt", "sl": 20, "chac": True}]},
+		{"ten": "Bánh thử", "dong": [
+			{"viet": "Kem vani 2", "sl": 200, "chac": True},
+			{"viet": "kem VANI 1", "sl": 1, "dvt": "kg", "chac": True},
+			{"viet": "Kem vani", "sl": 30, "chac": True},
+			{"viet": "Kem vani 3", "sl": 30, "chac": True}]}]}, ensure_ascii=False))
+	d = x.dung_nhap(kq, tim)
+	c = d["dong"][4]["con"]["dong"]
+	la("Kem vani 2 nối đúng thành phần thứ hai", (c[0].get("dong_id"), c[0]["ten"]), ("s1", "Kem vani 2"))
+	la("kem VANI 1 (1 kg) nối thành phần thứ nhất, đổi 1000 g", (c[1].get("dong_id"), c[1]["sl"]), ("s0", 1000.0))
+	la("Kem vani trùng hai thành phần cùng tên: không tự nối, để chọn",
+		(c[2].get("dong_id"), c[2].get("can_chon"), [g["id"] for g in c[2].get("chon_trong", [])]), (None, 1, ["s2", "s3"]))
+	la("Kem vani 3 không có trong phiếu: không nối vào 1 hay 2", c[3].get("dong_id"), None)
+	dung("đếm: dòng trùng là dòng chờ", x.dem(d)["cho"] >= 1)
+	loi = dx.kiem_phieu(dx.LOAI_MOI, "B", dx.chuan_bi_luu(json.loads(json.dumps(d))), buoc=dx.BUOC_GUI)
+	dung("dòng trùng chặn gửi", any("Kem vani" in s for s in loi))
+	dm = [{"ma": "BTPX90001", "ten": "Kem vani 1", "dvt": "Gram"}]
+	la("mã Kem vani 1 không tự khớp cho sổ ghi Kem vani 2", x.khop_ma("Kem vani 2", dm)["ma"], "")
+	la("sổ ghi Kem vani 1 vẫn khớp", x.khop_ma("Kem vani 1", dm)["ma"], "BTPX90001")
+	la("tên không số vẫn khớp mã có số", x.khop_ma("Bơ lạt", [{"ma": "NVLT90001", "ten": "Bơ lạt 82", "dvt": "Gram"}])["ma"], "NVLT90001")
+	kq = x.doc_tra_loi(json.dumps({"cong_thuc": [
+		{"ten": "Kem vani 1", "dong": [{"viet": "Bơ lạt", "sl": 100, "chac": True}]},
+		{"ten": "Kem vani 2", "dong": [{"viet": "Bơ lạt", "sl": 100, "chac": True}]},
+		{"ten": "Sốt dâu", "dong": [{"viet": "Bơ lạt", "sl": 100, "chac": True}]},
+		{"ten": "Dâu sốt", "dong": [{"viet": "Bơ lạt", "sl": 100, "chac": True}]},
+		{"ten": "Bánh", "dong": [{"viet": "Vani kem 2", "sl": 50, "chac": True}, {"viet": "Sốt dâu", "sl": 50, "chac": True}]}]}, ensure_ascii=False))
+	c = x.dung_nhap(kq, tim)["dong"][4]["con"]["dong"]
+	la("Vani kem 2 (đảo chữ) khớp theo chữ và số: chỉ Kem vani 2", (c[0].get("dong_id"), c[0].get("can_chon")), ("s1", None))
+	la("Sốt dâu khớp nguyên văn thì ưu tiên, không coi Dâu sốt là trùng", (c[1].get("dong_id"), c[1].get("can_chon")), ("s2", None))

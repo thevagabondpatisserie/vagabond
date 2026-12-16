@@ -24,6 +24,14 @@ function duLieu(daChon) {
       daChon ? nl('NVLT90005', 'Kem sữa béo Mẫu', 400, 'Ml', { viet: 'Kem' }) : nl('', 'Kem', 400, 'Ml', { can_chon: 1, chon: CHO_KEM }),
       { viet: 'Đào confit', ten: 'Đào confit', sl: 200, dvt: 'Gram', dong_id: 's0' }] } }] };
 }
+function duLieuTrung() {
+  /* Codex #839 vòng 3: hai thành phần cùng tên, dòng sổ trùng thì Bếp chọn đúng thành phần. */
+  var d = duLieu(true);
+  d.dong[1].ten = d.dong[1].viet = 'Đào confit';
+  d.dong.push({ id: 's2', ten: 'Bánh Đào Mẫu', viet: 'Bánh Đào Mẫu', dvt: 'Gram', dich: '', gram: {}, con: { me: 0, dong: [
+    nl('', 'Đào confit', 120, 'Gram', { dvt_so: '', can_chon: 1, chon: [], chon_trong: [{ id: 's0', ten: 'Đào confit' }, { id: 's1', ten: 'Đào confit' }] })] } });
+  return d;
+}
 function phieu(tt, ai, dl, quyen) {
   return { message: { name: 'DXCT-26-12-0090', loai: 'Mới', ten_banh: ai === 'Đang đọc' ? '' : 'Bánh Đào Mẫu', trang_thai: tt, bom_goc: '', ly_do: '',
     ghi_chu_khai: '', nguoi_de_xuat: 'bep@mau.thu', ten_nguoi_de_xuat: 'Bếp Mẫu', ket_qua: {}, thieu_gia: [], gia: {},
@@ -47,5 +55,6 @@ module.exports = [
   m('880-3-dang-doc', du(phieu('Nháp', 'Đang đọc', { sizes: [], dong: [] })), moPhieu),
   m('880-4-nhap-dau', du(phieu('Nháp', 'Đã đọc', duLieu(false))), moPhieu),
   m('880-5-dong-vang', du(phieu('Nháp', 'Đã đọc', duLieu(false))), async function (t) { await moPhieu(t); await cuon(t, '[data-dxcchon]'); }),
+  m('880-7-trung-thanh-phan', du(phieu('Nháp', 'Đã đọc', duLieuTrung())), async function (t) { await moPhieu(t); await cuon(t, '[data-dxcnoi]'); }),
   m('880-6-ke-toan', du(phieu('Chờ Kế toán', 'Đã đọc', duLieu(true), { sua: 1, duyet: 1 })), async function (t) { await moPhieu(t); await cuon(t, '[data-dxdich]'); }),
 ];

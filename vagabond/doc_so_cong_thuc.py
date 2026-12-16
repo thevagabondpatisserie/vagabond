@@ -161,15 +161,34 @@ def khop_ma(viet, ung_vien, chac=True):
 		return {"ma": "", "chon": chon}
 	dau = xep[0]
 	hoa = [u for u in xep if u["diem"] == dau["diem"]]
+	# Số trong tên (Kem vani 2, Bơ 82) phải có trong tên mã: tach_chu bỏ số nên không tự
+	# khớp "Kem vani 2" vào mã "Kem vani 1" (Codex #839 vòng 3).
+	if _so_ten(viet) - _so_ten(dau.get("ten")):
+		return {"ma": "", "chon": chon}
 	if dau["diem"] == len(chu) and (len(hoa) == 1 or dx.chuan_hoa(dau.get("ten")) == dx.chuan_hoa(viet)):
 		return {"ma": dau["ma"], "chon": []}
 	return {"ma": "", "chon": chon}
 
 
+def _so_ten(s):
+	"""Các con số đứng riêng trong tên (1, 2, 82...). THUẦN."""
+	return {t for t in dx.chuan_hoa(s).split() if t.isdigit()}
+
+
 def _cung_ten(a, b):
-	"""Hai tên chỉ cùng một công thức con trong phiếu (bỏ dấu, bỏ chữ chung chung). THUẦN."""
+	"""Hai tên chỉ cùng một công thức con trong phiếu (bỏ dấu, bỏ chữ chung chung, GIỮ số:
+	"Kem vani 1" khác "Kem vani 2"). THUẦN."""
 	x, y = dx.tach_chu(a), dx.tach_chu(b)
-	return bool(x) and sorted(x) == sorted(y)
+	return bool(x) and sorted(x) == sorted(y) and _so_ten(a) == _so_ten(b)
+
+
+def _noi_trong(viet, ct, i):
+	"""Các công thức con khác trong phiếu mà dòng sổ trỏ tới. Tên khớp nguyên văn (bỏ dấu)
+	thì ưu tiên; không có thì khớp theo chữ. Trả danh sách chỉ số; hơn một là chưa rõ,
+	không được tự chọn cái đầu (Codex #839 vòng 3). THUẦN."""
+	khac = [j for j in range(len(ct)) if j != i]
+	dung = [j for j in khac if dx.chuan_hoa(viet) and dx.chuan_hoa(viet) == dx.chuan_hoa(ct[j]["ten"])]
+	return dung or [j for j in khac if _cung_ten(viet, ct[j]["ten"])]
 
 
 def dung_nhap(kq, tim_ung_vien, id_moi=None):
@@ -195,8 +214,17 @@ def dung_nhap(kq, tim_ung_vien, id_moi=None):
 				y["xem_so"] = 'Sổ ghi đơn vị "%s": nhập lại số theo đơn vị của mã.' % d["dvt_la"]
 			if not d["sl"]:
 				y["xem_so"] = "Máy không đọc được số trên sổ: nhập số."
-			trong = [ids[j] for j, k in enumerate(ct) if j != i and _cung_ten(d["viet"], k["ten"])]
-			if trong:
+			noi = _noi_trong(d["viet"], ct, i)
+			trong = [ids[j] for j in noi]
+			if len(trong) > 1:
+				# Trùng nhiều thành phần trong phiếu: không tự nối cái đầu; dòng vàng để Bếp
+				# chọn đúng thành phần (chon_trong), còn chờ thì không Gửi được.
+				y["can_chon"] = 1
+				y["chon"] = []
+				y["chon_trong"] = [{"id": ids[j], "ten": ct[j]["ten"]} for j in noi]
+				if d["sl"] and not d.get("chac", True):
+					y["xem_so"] = "Máy đọc dòng này chưa chắc: so với sổ rồi nhập lại số (gram)."
+			elif trong:
 				y["dong_id"] = trong[0]
 				y["ten"] = ct[ids.index(trong[0])]["ten"]
 				y["dvt"] = "Gram"
