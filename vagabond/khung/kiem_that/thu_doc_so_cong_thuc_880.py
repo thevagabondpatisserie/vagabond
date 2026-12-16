@@ -37,7 +37,7 @@ def _jpg():
 
 @ca("v880 chụp sổ: ảnh riêng tư gắn phiếu, máy đọc thành nháp, Bếp chọn dòng vàng rồi gửi, Kế toán xếp cấp và Tạo mã ra BOM thật")
 def _chup_so():
-	_uom("Gram")
+	_uom("Gram"); _uom("Cái")
 	tag = uuid.uuid4().hex[:4].upper()
 	_nhom(dx.NHOM_THANH_PHAN, "KSA" + tag)
 	_nhom(dx.NHOM_CAP, "KSB" + tag)
