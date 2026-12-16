@@ -282,6 +282,33 @@ def dia_chi_khong_chu(ten, mst, dia_chi, ten_mac_dinh):
 	return (not t) or t == str(ten_mac_dinh or "").strip()
 
 
+# v839 (chị Dung 16/12/2026): tờ HDB-261210-001951 mang ô địa chỉ là NGUYÊN DÒNG ghi chú
+# "[HOÁ ĐƠN] MST ... · tên · địa chỉ · mail , Việt Nam". Trang đặt bánh ghi dòng đó vào ghi
+# chú Pancake; khách bỏ trống email nên dòng không có "@", và kịch bản nạp thông tin hoá đơn
+# trên Desk coi cả dòng là địa chỉ. Ba dấu dưới đây không bao giờ có trong một địa chỉ thật.
+LOI_DIA_CHI_LAN = (
+	"Ô địa chỉ hoá đơn đang chứa cả dòng ghi chú (mã số thuế, tên công ty, email) chứ không chỉ "
+	"địa chỉ. Mở khối Hoá đơn điện tử, xoá ô địa chỉ rồi bấm tra mã số thuế, hoặc chép đúng "
+	"phần địa chỉ, rồi lưu lại trước khi xuất."
+)
+_RE_LAN_MST = re.compile(r"\bMST\b\s*:?\s*\d{9,}")
+_RE_LAN_MAIL = re.compile(r"(^|[\u00b7,;|])\s*MAIL\b")
+
+
+def dia_chi_lan_ghi_chu(dia_chi):
+	"""Ô địa chỉ có đang chứa cả dòng ghi chú hoá đơn không. THUẦN.
+
+	Đúng khi có nhãn "[HOÁ ĐƠN]" (mọi cách viết dấu), cụm "MST" liền sau là dãy số, hay chữ
+	"mail" đứng đầu hay sau dấu "·", ",", ";". Địa chỉ thật ("12 Đông Du, Phường Sài Gòn") không dính cả ba.
+	"""
+	t = bo_dau(dia_chi).upper()
+	if not t.strip():
+		return False
+	if "[HOA DON]" in t.replace("  ", " "):
+		return True
+	return bool(_RE_LAN_MST.search(t) or _RE_LAN_MAIL.search(t))
+
+
 def mau_va_ky_hieu(ky_hieu):
 	"""Tach "mau so" va "ky hieu" tu chuoi in tren to hoa don.
 

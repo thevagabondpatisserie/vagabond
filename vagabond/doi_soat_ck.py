@@ -51,6 +51,10 @@ QUYEN_GAN_NGOAI = (
 )
 
 NHAN_CTY = "Vào thẳng tài khoản chính công ty"
+# v839 (chị Dung 16/12/2026): ngân hàng ghi tài khoản ảo mặc định là "VAGABOND1" trên sao kê,
+# kế toán không biết của điểm nào. Thật ra nó nhận tiền đơn web (mã DW, kể cả link Sales gửi
+# khách) và điểm chưa khai tài khoản riêng (Sự kiện), không phải D1 hay Sales.
+NHAN_MAC_DINH = "Tài khoản ảo chung (đơn web, điểm chưa khai riêng)"
 
 # Trạng thái tiền của một bill chuyển khoản.
 TT_DU = "du"        # ngân hàng đã nhận đủ
@@ -96,7 +100,7 @@ def bang_dau(cau_hinh, ten_diem=None):
 		da.add(d)
 	md = dau_tk(((cau_hinh or {}).get("mac_dinh") or {}).get("stk"))
 	if md and md not in da:
-		ra.append({"dau": md, "khoa": "@mac_dinh", "nhan": "Tài khoản ảo mặc định"})
+		ra.append({"dau": md, "khoa": "@mac_dinh", "nhan": NHAN_MAC_DINH})
 	return ra
 
 

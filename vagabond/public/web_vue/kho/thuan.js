@@ -531,6 +531,19 @@ export function chuDungCu(o) {
     thiep ? `${thiep} thiệp nhỏ` : ''].filter(Boolean).join(', ');
 }
 
+/* v839 (chị Dung 16/12/2026): dòng hoá đơn trong ghi chú đơn chỉ còn MST và tên. Địa chỉ, email
+   đã đi riêng (invoice_info_list của Pancake, bản ghi Vagabond Hoa Don). Dòng cũ có cả địa chỉ;
+   khách bỏ trống email thì dòng không có "@" và kịch bản nạp hoá đơn trên Desk lấy NGUYÊN DÒNG
+   làm địa chỉ người mua (tờ HĐĐT 30908). Không có MST thì không ghi dòng nào. */
+export function dongHoaDonGhiChu(vat) {
+  const mst = String((vat && vat.tax_code) || '').replace(/[^0-9]/g, '');
+  if (!mst) return '';
+  /* Codex #812: Server Script nạp hoá đơn lấy dòng KHÔNG nhãn có dấu phẩy + chữ địa danh
+     ("quan" khớp cả tên "QUANG") làm địa chỉ. Dòng này không được có dấu phẩy nào, kể cả trong tên. */
+  const ten = String((vat && vat.name) || '').replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
+  return `[HOÁ ĐƠN] MST ${mst}${ten ? ' · ' + ten : ''} (địa chỉ và email ở mục hoá đơn của đơn)`;
+}
+
 /* ---------------- Danh mục ---------------- */
 
 export function tronMon(cakes, nhom) {
