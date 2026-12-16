@@ -57,7 +57,7 @@ function appMoi(khoChung, sua) {
     goi.push(m.replace('vagabond.', ''));
     if (m === 'vagabond.bao_tri.cai_dat') return Promise.resolve({ diem: [{ ma: 'Q1', ten: 'Điểm giả Q1' }, { ma: 'Q3', ten: 'Điểm giả Q3' }],
       loai: ['Tủ đông', 'Tủ mát', 'Máy lạnh', 'Dàn nóng', 'Khác'], loi_hong: ['Không lạnh', 'Khác'], bo_phan: ['Cửa hàng', 'Bếp', 'Kho'],
-      chu_ky: {}, sua: sua ? 1 : 0, nhac_bat: 1, hom_nay: '2026-12-16' });
+      chu_ky: {}, sua: sua ? 1 : 0, nhac_bat: 1, hom_nay: g.__caiNgay || '2026-12-16' });
     if (m === 'vagabond.bao_tri.danh_sach') return Promise.resolve({ ds: SO, hom_nay: '2026-12-16' });
     if (m === 'vagabond.bao_tri.chi_tiet') {
       const d = Object.assign({}, SO.find(x => x.name === a.name), { ghi: [], chi_phi_nam: 0, lan_sua_nam: 0, nam: 2026, sua: sua ? 1 : 0, tho: '', ten_tho: '' });
@@ -186,6 +186,18 @@ const NO_NEN = [];
   y.chay('tbiMoForm(TBI.d)'); await nghi();
   y.chay('document.getElementById("tbiLuu").onclick()'); await nghi(); await nghi();
   kq.dung_yen = { d: y.chay('TBI.d.ten_may'), f: y.chay('TBI.f') === null, ct: y.chay('S.stack[S.stack.length - 1] === scrTbiCt') };
+  /* Codex #804: app mở qua đêm. Cài đặt đọc hôm trước (hom_nay cũ) thì lần ghi mới vẫn lấy ngày
+     hôm nay của máy, và qua ngày thì đọc lại cài đặt. */
+  const q = lap(true);
+  q.g.__caiNgay = '2000-01-01';
+  q.chay('go')(q.chay('scrTbi')); await nghi(); await nghi();
+  q.chay('tbiMo')('TB-00004'); await nghi(); await nghi();
+  q.chay('tbiMoGhi')('Vệ sinh'); await nghi();
+  const homNay = q.chay('today()');
+  const goiCai = () => q.goi.filter(x => x === 'bao_tri.cai_dat').length;
+  const truoc = goiCai();
+  q.chay('TBI.caiNgay = "2000-01-01";'); await q.chay('tbiCai()');
+  kq.qua_dem = { ngay: (q.chay('TBI.g') || {}).ngay === homNay, max: cuoi(q).indexOf('max="' + homNay + '"') >= 0, doc_lai: goiCai() - truoc };
   kq.no_nen = NO_NEN;
   process.stdout.write(JSON.stringify(kq));
 })().catch(function (e) { process.stdout.write(JSON.stringify({ loi: String(e && e.stack || e) })); process.exit(1); });

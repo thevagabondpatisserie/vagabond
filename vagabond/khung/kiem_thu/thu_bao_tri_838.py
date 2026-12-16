@@ -252,3 +252,5 @@ def _hanh_vi():
 	la("Lưu chậm, đã về chi tiết đúng máy đó: chi tiết vẽ lại với số mới", k.get("roi_ve_ct"),
 		{"d": "Đã lưu TB-00004", "ct": True, "moi": True})
 	la("đứng yên chờ lưu: về chi tiết như cũ", k.get("dung_yen"), {"d": "Đã lưu TB-00004", "f": True, "ct": True})
+	la("app mở qua đêm: lần ghi mới lấy ngày hôm nay, ô ngày cho chọn hôm nay, qua ngày đọc lại cài đặt", k.get("qua_dem"),
+		{"ngay": True, "max": True, "doc_lai": 1})

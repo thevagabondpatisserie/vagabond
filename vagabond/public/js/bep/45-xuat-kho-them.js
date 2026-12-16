@@ -1361,8 +1361,15 @@ function tbiTrang(e) {
 }
 
 async function tbiCai() {
-  if (!TBI.cai) TBI.cai = await api('vagabond.bao_tri.cai_dat', {});
+  /* Giữ cài đặt trong ngày; app để mở qua đêm thì đọc lại (Codex #804: ngày mặc định cũ). */
+  if (!TBI.cai || TBI.caiNgay !== today()) { TBI.cai = await api('vagabond.bao_tri.cai_dat', {}); TBI.caiNgay = today(); }
   return TBI.cai;
+}
+/* Hôm nay cho ô ngày và lần ghi mới: ngày muộn hơn giữa máy và lần đọc cài đặt, nên app để mở
+   qua đêm không giữ ngày hôm trước (Codex #804). Máy chủ vẫn chặn ngày tương lai, quá 30 ngày. */
+function tbiHomNay() {
+  var t = today(), c = (TBI.cai && TBI.cai.hom_nay) || '';
+  return c > t ? c : t;
 }
 
 /* ---------------- danh sách ---------------- */
@@ -1601,7 +1608,7 @@ function scrTbiSua(name) {
     '<input class="nt" id="tbiCk" inputmode="numeric" placeholder="' + h(f.loai && cai.chu_ky[f.loai] != null ? cai.chu_ky[f.loai] + ' (mặc định của ' + f.loai.toLowerCase() + ')' : 'Ví dụ: 30') + '" value="' + h(f.chu_ky_ngay) + '" style="height:46px">' +
     '<div class="mut" style="font-size:13px;margin-top:4px">Để trống thì dùng mặc định: tủ đông, tủ mát 30 ngày, máy lạnh 60 ngày, dàn nóng 90 ngày.</div>' +
     (name ? '' : tbiNhan('Lần vệ sinh gần nhất trước khi có sổ', 'không nhớ thì để trống') +
-      '<input class="nt" id="tbiTruoc" type="date" value="' + h(f.lan_ve_sinh_truoc) + '" max="' + h(cai.hom_nay) + '" style="height:46px">') +
+      '<input class="nt" id="tbiTruoc" type="date" value="' + h(f.lan_ve_sinh_truoc) + '" max="' + h(tbiHomNay()) + '" style="height:46px">') +
     tbiNhan('Thợ quen', 'không bắt buộc') + tbiThe('tbiTho', f.ten_tho || f.tho, '', 'Chọn nhà cung cấp sửa máy') +
     tbiNhan('Ghi chú') + '<textarea class="nt" id="tbiGc" rows="2" maxlength="500" placeholder="Ví dụ: hãng, công suất, bảo hành tới tháng mấy">' + h(f.ghi_chu) + '</textarea>' +
     (name ? '<label style="display:flex;gap:10px;align-items:center;min-height:44px;margin-top:10px;font-size:15px"><input type="checkbox" id="tbiNgung" style="width:22px;height:22px"' + (f.ngung ? ' checked' : '') + '> Ngưng dùng (không nhắc nữa)</label>' : '') +
@@ -1655,7 +1662,7 @@ async function tbiChonTho(cb) {
 /* ---------------- ghi Vệ sinh, Báo hỏng, Đã sửa ---------------- */
 function tbiMoGhi(loai) {
   tbiDau(true);
-  TBI.g = { loai: loai, may: TBI.d.name, ngay: (TBI.cai && TBI.cai.hom_nay) || today(), anh_truoc: '', anh_sau: '', anh: '', loi: [], ghi_chu: '', so_tien: '', tho: TBI.d.tho || '', ten_tho: TBI.d.ten_tho || '', de_nghi_chi: '', ten_dnc: '' };
+  TBI.g = { loai: loai, may: TBI.d.name, ngay: tbiHomNay(), anh_truoc: '', anh_sau: '', anh: '', loi: [], ghi_chu: '', so_tien: '', tho: TBI.d.tho || '', ten_tho: TBI.d.ten_tho || '', de_nghi_chi: '', ten_dnc: '' };
   go(function () { return scrTbiGhi(TBI.d.name, loai); });
 }
 function tbiDocGhi() {
@@ -1677,7 +1684,7 @@ function scrTbiGhi(may, loai) {
     Promise.all([tbiCai(), api('vagabond.bao_tri.chi_tiet', { name: may })]).then(function (r) {
       if (!tbiConDung(dau)) return;
       TBI.d = r[1];
-      if (!TBI.g) TBI.g = { loai: loai, may: may, ngay: TBI.cai.hom_nay, loi: [], tho: r[1].tho || '', ten_tho: r[1].ten_tho || '' };
+      if (!TBI.g) TBI.g = { loai: loai, may: may, ngay: tbiHomNay(), loi: [], tho: r[1].tho || '', ten_tho: r[1].ten_tho || '' };
       scrTbiGhi(may, loai);
     }, function (e) { if (tbiConDung(dau)) frame(loai, tbiTrang(e)); });
     return;
@@ -1689,7 +1696,7 @@ function scrTbiGhi(may, loai) {
   if (loai === 'Vệ sinh') {
     b += '<div style="font-size:13px;color:#374151;line-height:1.5">Xả đá, vệ sinh dàn lạnh, lau gioăng cửa, quét bụi dàn nóng, kiểm quạt. Chụp cùng một góc trước và sau khi làm.</div>' +
       tbiNhan('Ảnh bắt buộc') + '<div style="display:flex;gap:10px">' + tbiOAnh('tbiATruoc', g.anh_truoc, 'Ảnh trước', 'trước khi làm') + tbiOAnh('tbiASau', g.anh_sau, 'Ảnh sau', 'cùng góc, sau khi làm') + '</div>' +
-      tbiNhan('Ngày làm', 'ghi bù tối đa 30 ngày') + '<input class="nt" id="tbiGNgay" type="date" value="' + h(g.ngay) + '" max="' + h(TBI.cai.hom_nay) + '" style="height:46px">';
+      tbiNhan('Ngày làm', 'ghi bù tối đa 30 ngày') + '<input class="nt" id="tbiGNgay" type="date" value="' + h(g.ngay) + '" max="' + h(tbiHomNay()) + '" style="height:46px">';
   }
   if (loai === 'Báo hỏng') {
     b += tbiNhan('Máy bị gì', 'chọn được nhiều') + tbiChipChon('loi', TBI.cai.loi_hong, g.loi || []) +
