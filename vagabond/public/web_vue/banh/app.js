@@ -51,7 +51,9 @@ export function khoiDong(goc = '#app') {
     try { const g = ND.xemThu ? null : gaTuMeta(ten, du); if (g && typeof window.gtag === 'function') window.gtag('event', g[0], g[1]); } catch (e) { /* im lặng */ }
   };
   const kho = taoKho({t, tMon, doc, ghi, luuTru: luuTruAnToan(), suKien, ngauNhien, xemThu: () => ND.xemThu, mxh, nd: ND,
-    cookie: () => document.cookie, timKiem: () => location.search});
+    cookie: () => document.cookie, timKiem: () => location.search,
+    /* v835: dấu khách đến từ đâu (nguon_den.THE_GHI_NGUON ghi); null khi trình duyệt chặn kho lưu. */
+    nguonDen: () => { try { return window.localStorage.getItem('vgb_nguon') || ''; } catch (e) { return null; } }});
   const S = kho.S;
 
   /* v598 (port v597): hộp Cách chọn size. Đóng bảng chi tiết hay đổi đường dẫn thì hộp đóng theo. */
