@@ -353,7 +353,21 @@ def khoa_get(r, ten):
 	return r.get(ten) if isinstance(r, dict) else getattr(r, ten, None)
 
 
-def khop_hoa_don(kieu, dong_ds, ung_vien):
+def ghi_chu_chua_hoa_don(so_don, hd_nhap=""):
+	"""Ghi chú của dòng OnePay có số đơn mà chưa có hoá đơn bán đã ghi sổ. THUẦN.
+	v836 (chị Dung 16/12/2026, anh Việt chốt: máy tự lên hoá đơn, không bắt
+	Sales): nói rõ kế toán không cần làm gì. Máy kéo đơn Pancake thành hoá đơn
+	nháp vào NGÀY GIAO (ban_hang.dong_bo_doanh_so_tu_dong) và tự ghi sổ cuối
+	ngày (tu_ghi_so_cuoi_ngay); đơn trả trước OnePay thường trả trước ngày giao
+	nhiều hôm nên dòng chờ tới lúc đó."""
+	if hd_nhap:
+		return ("Đơn Pancake #%s đã có hoá đơn nháp %s. Máy tự ghi sổ hoá đơn cuối ngày giao rồi tự nối "
+			"dòng này. Kế toán không cần làm gì." % (so_don, hd_nhap))
+	return ("Đơn Pancake #%s chưa tới ngày giao nên chưa có hoá đơn. Máy tự lập hoá đơn vào ngày giao, "
+		"ghi sổ cuối ngày rồi tự nối dòng này. Kế toán không cần làm gì." % so_don)
+
+
+def khop_hoa_don(kieu, dong_ds, ung_vien, hd_nhap=None):
 	"""Nối từng dòng bán của vendor với một hoá đơn bán, một đối một.
 
 	ung_vien: [{name, ngay, tien, ma: [mã tham chiếu trên hoá đơn]}], máy chủ
@@ -362,6 +376,7 @@ def khop_hoa_don(kieu, dong_ds, ung_vien):
 	chỉ cho dòng chưa nối: nối theo tiền khi đúng một hoá đơn còn trống cùng
 	tiền trong khoảng ngày; hai hoá đơn trở lên là Nhiều chứng từ. Không bao
 	giờ nối một hoá đơn cho hai dòng.
+	hd_nhap: {số đơn: tên hoá đơn nháp} để ghi chú dòng chưa có hoá đơn (v836).
 	"""
 	kq = {}
 	da_dung = set()
@@ -403,9 +418,9 @@ def khop_hoa_don(kieu, dong_ds, ung_vien):
 			kq[i] = dict(trang_thai="Nhiều chứng từ", hoa_don="",
 				ghi_chu="Cùng tiền, cùng ngày: " + ", ".join(u["name"] for u in hop[:5]))
 		elif ma_rieng_cua_dong(kieu, d):
+			so = ma_rieng_cua_dong(kieu, d)
 			kq[i] = dict(trang_thai="Không thấy chứng từ", hoa_don="",
-				ghi_chu="Chưa có hoá đơn bán của đơn Pancake #%s (đơn trả trước chưa nhận thì hoá đơn có sau). "
-				"Máy tự đối chiếu lại mỗi giờ." % ma_rieng_cua_dong(kieu, d))
+				ghi_chu=ghi_chu_chua_hoa_don(so, (hd_nhap or {}).get(so, "")))
 		else:
 			kq[i] = dict(trang_thai="Không thấy chứng từ", hoa_don="",
 				ghi_chu="Không có hoá đơn bán cùng mã hoặc cùng tiền trong khoảng ngày.")

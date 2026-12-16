@@ -29020,7 +29020,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '835';
+var APPVER = '836';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -65817,7 +65817,7 @@ async function scrDsvn() {
     html += '<div class="emp"><div class="e1">📭</div><div>Chưa có nguồn đối soát trong bộ lọc này. Nhận từ email hoặc bấm Tải file.</div></div>';
   } else {
     html += '<div class="card" style="padding:0">' + hang.map(function (n) {
-      return '<div class="shi" data-dsvnct="' + h(n.name) + '" style="padding:12px 14px;border-bottom:1px solid #f2f4f7;cursor:pointer;min-height:44px">' +
+      return '<div class="shi" data-dsvnct="' + h(n.name) + '" style="display:block;padding:12px 14px;border-bottom:1px solid #f2f4f7;cursor:pointer;min-height:44px">' +
         '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>' + h(n.vendor) +
         '</b><span>' + dsvnChip(n.trang_thai) + '</span></div>' +
         '<div style="font-size:13px;color:#667085;margin-top:3px">' + h(n.ten_mau || '') + ' · ' + dsvnKy(n) +
@@ -65969,7 +65969,7 @@ async function scrDsvnBill() {
         ngay = x.ngay;
         dau = '<div style="padding:8px 14px;background:#f9fafb;font-size:12.5px;color:#667085;font-weight:600">' + h(dsvnNgay(x.ngay)) + '</div>';
       }
-      return dau + '<div class="shi" data-dsvnbill-si="' + h(x.name) + '" style="padding:12px 14px;border-bottom:1px solid #f2f4f7;cursor:pointer;min-height:44px">' +
+      return dau + '<div class="shi" data-dsvnbill-si="' + h(x.name) + '" style="display:block;padding:12px 14px;border-bottom:1px solid #f2f4f7;cursor:pointer;min-height:44px">' +
         '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>' + h(x.name) + '</b>' +
         dsvnChip(x.trang_thai) + '</div>' +
         '<div style="font-size:13px;color:#667085;margin-top:3px">' + h(tenDiem[x.diem] || x.diem || 'Chưa rõ điểm') + ' · ' +
@@ -66101,7 +66101,7 @@ async function scrDsvnThu() {
     }).join('');
   } else {
     html += '<div class="card" style="padding:0">' + ds.map(function (n) {
-      return '<div class="shi" data-dsvnct="' + h(n.name) + '" style="padding:12px 14px;border-bottom:1px solid #f2f4f7;cursor:pointer;min-height:44px">' +
+      return '<div class="shi" data-dsvnct="' + h(n.name) + '" style="display:block;padding:12px 14px;border-bottom:1px solid #f2f4f7;cursor:pointer;min-height:44px">' +
         '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>' + h(n.vendor) + ' · ' + dsvnKy(n) + '</b>' +
         dsvnDuongChip('cho_duyet') + '</div><div style="font-size:13px;color:#667085;margin-top:3px">' +
         (n.kenh_nhan === 'Hộp thư đối soát' ? 'Thư không có chữ ký số' : 'Tải tay') + ' · ' + money(n.so_dong) + ' dòng · ' + money(n.thuc_nhan) + ' đ</div>' +
@@ -66325,7 +66325,7 @@ async function scrDsvnCt() {
   }).join('') +
     '<div style="font-size:12.5px;color:#475467;margin-top:6px">Khớp tiền chưa có nghĩa đã hạch toán. Máy chỉ lưu và đối chiếu, không lập phiếu.</div></div>';
   if (t.chon_tien_ve && q.xac_nhan) html += dsvnKhoiChonTien(n, t);
-  html += dsvnKhoiDuyet(n, q) + dsvnCanCu(kq.can_cu, n);
+  html += dsvnKhoiDuyet(n, q) + dsvnCanCu(kq.can_cu, n) + (kq.doc_lai_tep ? dsvnDocLaiTep(n) : '');
   if (t.phi_vuot && t.phi_vuot.tong > 0) html += dsvnPhiVuot(t.phi_vuot);
   if (t.ky_the) html += dsvnTheTD(t.ky_the);
   if (t.doi_bien_ban) {
@@ -66410,6 +66410,17 @@ async function scrDsvnCt() {
       try {
         var f = await api('vagabond.doi_soat_vendor.tai_thu_goc', { name: eml.getAttribute('data-dsvneml') });
         dsvnTaiXuong(f.ten, f.noi_dung);
+      } catch (er) { baoTin(errMsg(er)); }
+      finally { busy(false); }
+      return;
+    }
+    var dlt = e.target.closest('[data-dsvndoclaitep]');
+    if (dlt) {
+      busy(true);
+      try {
+        var rt = await api('vagabond.doi_soat_vendor.doc_lai_tep', { name: dlt.getAttribute('data-dsvndoclaitep') });
+        toast(rt && rt.trang_thai !== 'Lỗi tệp' ? 'Đã đọc lại tệp: ' + (rt.vendor || '') + '.' : 'Máy vẫn chưa đọc được tệp này. Gửi tệp cho kỹ thuật.');
+        go(scrDsvnCt, true);
       } catch (er) { baoTin(errMsg(er)); }
       finally { busy(false); }
       return;
@@ -66570,6 +66581,16 @@ function dsvnKhoiDuyet(n, q) {
 }
 
 /* Khối Căn cứ thư gốc. */
+/* v836: nguồn tải tay lỗi (ví dụ tệp beFood tải trước khi máy có mẫu) đọc
+   lại bằng chính tệp đã lưu, không phải tải lại. Hiện khi máy chủ báo
+   doc_lai_tep (một nguồn điều kiện: doi_soat_vendor.doc_lai_tep_duoc). */
+function dsvnDocLaiTep(n) {
+  return '<div class="card" style="padding:12px 14px"><b>Đọc lại tệp đã tải</b>' +
+    '<div style="font-size:13px;color:#475467;margin-top:4px">Máy chưa đọc được tệp này lúc tải. Kỹ thuật đã thêm cách đọc mẫu mới thì bấm Đọc lại tệp: ' +
+    'máy đọc lại đúng tệp đã lưu vào nguồn này, giữ nguyên phần giám đốc đã duyệt.</div>' +
+    '<button class="btn" data-dsvndoclaitep="' + h(n.name) + '" style="margin:8px 0 0;min-height:44px">Đọc lại tệp</button></div>';
+}
+
 function dsvnCanCu(c, n) {
   if (!c) return '';
   var dong = function (a, b) { return '<div style="display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:4px 0"><span style="color:#667085">' +

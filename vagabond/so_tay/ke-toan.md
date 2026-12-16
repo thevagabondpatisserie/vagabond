@@ -1399,6 +1399,26 @@ beFood không gửi file đối soát qua email. Kế toán tải tệp Báo cá
 - Đơn không thành công có thu nhập 0 thì máy bỏ qua.
 - Bill BeFood chưa có báo cáo thì hiện Chờ báo cáo ở màn Bill chưa khớp đối tác, không gửi tin nhắc.
 
+## Đối soát: dòng chưa có hoá đơn bán và đọc lại tệp tải tay bị lỗi
+Từ khoá: không thấy chứng từ, chưa có hoá đơn bán, hoá đơn nháp, OnePay, đơn Pancake, đọc lại tệp, mẫu chưa nhận, beFood, lỗi tệp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Đối soát nhà cung cấp, Nguồn đối soát | [[Đọc lại tệp]], [[Đối chiếu lại]] |
+
+**Dòng "Không thấy chứng từ" của OnePay**
+Đọc ghi chú dưới dòng:
+- "đã có hoá đơn nháp ...": máy tự ghi sổ hoá đơn cuối ngày giao rồi tự nối dòng.
+- "chưa tới ngày giao nên chưa có hoá đơn": khách trả trước nhiều hôm. Máy tự lập hoá đơn vào ngày giao, ghi sổ cuối ngày rồi tự nối dòng.
+
+Hai trường hợp này kế toán không cần làm gì. Nút Xác nhận của nguồn mở khi mọi dòng đã nối.
+
+**Tệp tải tay bị lỗi, nằm ở "Mẫu chưa nhận"**
+Tệp tải lên trước khi máy có cách đọc mẫu đó (ví dụ beFood tải trước v765) nằm ở chip "Mẫu chưa nhận", trạng thái Lỗi tệp.
+1. Mở nguồn đó.
+2. Bấm [[Đọc lại tệp]]. Máy đọc lại đúng tệp đã lưu, nguồn chuyển sang đúng đối tác (ví dụ beFood), phần giám đốc đã duyệt giữ nguyên.
+3. Máy vẫn báo chưa đọc được thì gửi tệp cho kỹ thuật thêm mẫu.
+
 ## Đối soát Grab for Business, Xanh SM, Be, thẻ Shinhan tải tay hằng tháng
 Từ khoá: Grab for Business, Xanh SM doanh nghiệp, Be for Business, thẻ tín dụng Shinhan, tải tay, thư đối soát chưa về, chưa nối, hoá đơn mua cả kỳ
 

@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v836
+- Đối soát: dòng chưa có hoá đơn bán và đọc lại tệp tải tay bị lỗi
+
 ## v835
 - Báo cáo BC19: đơn web đến từ Google và các kênh khác
 
