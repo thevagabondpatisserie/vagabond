@@ -643,3 +643,4 @@ vagabond.patches.dong_bo_cau_truc #v850
 vagabond.patches.v838_tang_quan_ly
 vagabond.patches.dong_bo_cau_truc #v858
 vagabond.patches.v858_ngay_thanh_toan_sao_ke
+vagabond.patches.dong_bo_cau_truc #v874

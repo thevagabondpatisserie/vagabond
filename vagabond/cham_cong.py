@@ -1396,7 +1396,22 @@ def cua_toi(tb=None):
 		"anh_dang_ky": anh_dk.get("anh_dang_ky_tt") or "",
 		"gan_day": [_cho_man_dong(r, t, hn) for r, t in reversed(tinh) if t["k"] not in ("sap_toi",)][:7],
 		"tb_tt": tb_tt, "kiem": cd["kiem"], "viec": _viec_cua_ca(hs, [x for x in (ca, nut.get("ca2")) if x], bg),
+		"ban_dong_hanh": _phan_vui(hs, "ban_dong_hanh", ca, bg), "dau": _phan_vui(hs, "dau_tich_phuoc", ca, bg),
 	}
+
+
+def _phan_vui(hs, mo_dun, ca, bg):
+	"""v874: Bạn đồng hành, Đậu tích phước trên màn Chấm công. Lỗi đọc phần này không được làm hỏng
+	màn chấm công: trả None thì app giữ màn như cũ."""
+	try:
+		if mo_dun == "ban_dong_hanh":
+			from vagabond import ban_dong_hanh
+			return ban_dong_hanh.cho_man(hs)
+		from vagabond import dau_tich_phuoc
+		return dau_tich_phuoc.cho_man(hs, ca, bg)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "cham_cong: doc " + mo_dun)
+		return None
 
 
 def _viec_cua_ca(hs, ca, bg):

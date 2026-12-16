@@ -568,6 +568,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_ke_toan_loi_839,
 	# v858 hồ sơ APP trả trước NCC: gắn hoá đơn đến sau, ngày chi theo sao kê (chị Dung 16/12/2026).
 	thu_app_hd_sau_851,
+	# v874 Bạn đồng hành, Đậu tích phước trên màn Chấm công (anh Việt duyệt 16/12/2026, PR 808).
+	thu_ban_dong_hanh_874,
 )
 
 

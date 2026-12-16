@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v874
+- Bạn đồng hành trên màn Chấm công
+- Tặng đậu tích phước cho đồng nghiệp
+
 ## v858
 - Hồ sơ chi từ tài khoản công ty có hoá đơn đến sau
 
