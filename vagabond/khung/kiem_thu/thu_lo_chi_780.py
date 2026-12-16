@@ -322,7 +322,7 @@ def _ghi_nhan():
 			um.patch.object(lc, "_cho_man", lambda l: {}):
 		kq = lc.ghi_nhan_khop("LC-1")["ket_qua"]
 	la("chỉ APP-A được ghi, đúng dòng sao kê", ghi, [("APP-A", "BT-GIA-APP-A")])
-	la("v859: lô chưa có bảng MB thì không tự đặt ngày, để thân ghi nhận lấy ngày sao kê (v858)", ngay, [None])
+	la("v861: lô chưa có bảng MB thì không tự đặt ngày, để thân ghi nhận lấy ngày sao kê (v858)", ngay, [None])
 	la("kết quả từng dòng", [(x["ho_so"], x["ok"]) for x in kq], [("APP-A", 1), ("APP-B", 0), ("APP-C", 0), ("APP-D", 0)])
 	dung("APP-C báo đúng lý do v727", "uỷ nhiệm chi" in kq[2]["cau"])
 	la("lùi điểm lưu cho dòng thiếu UNC và dòng hỏng", len(lui), 2)

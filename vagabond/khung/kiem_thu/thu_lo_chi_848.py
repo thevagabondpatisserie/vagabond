@@ -306,7 +306,7 @@ def _gop_theo_mb():
 	la("dòng gộp gồm cả lệnh MB báo hỏng thì lệch", g2["ket_qua"], "lech")
 
 
-@ca("v859 (Codex #815): hồ sơ sửa tiền sau khi tải bảng MB thì kết quả lưu sẵn bị đối chiếu lại theo tiền hiện tại, dòng gộp không còn chia theo số cũ")
+@ca("v861 (Codex #815): hồ sơ sửa tiền sau khi tải bảng MB thì kết quả lưu sẵn bị đối chiếu lại theo tiền hiện tại, dòng gộp không còn chia theo số cũ")
 def _mb_doi_tien():
 	b = lc.doc_bang_lo(BANG_GIA)
 	kq = {"ref": b["ref"], "tong": b["tong"], "so_gd": b["so_gd"], "dong": b["dong"],
@@ -342,7 +342,7 @@ def _mb_doi_tien():
 	dung("không hồ sơ nào nhận đúng phần riêng theo số mới", all(v["chi"] == 3299920 for v in sp1.values()))
 
 
-@ca("v859 (anh Việt 16/12): ngày chi của lô lấy theo ngày tạo lệnh trên MB, không theo ngày tải tệp; chưa có bảng thì thân ghi nhận lấy ngày sao kê")
+@ca("v861 (anh Việt 16/12): ngày chi của lô lấy theo ngày tạo lệnh trên MB, không theo ngày tải tệp; chưa có bảng thì thân ghi nhận lấy ngày sao kê")
 def _ngay_tao_lenh():
 	b = lc.doc_bang_lo(BANG_GIA)
 	la("đọc ngày khởi tạo, không lấy ngày phê duyệt", b["ngay_tao"], "2026-12-15")
