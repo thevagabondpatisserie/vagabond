@@ -6,7 +6,8 @@ câu `select ... for update` trên bảng thật chạy được, lọc `creatio
 trả đúng dòng, bấm đóng lần hai không ghi đè, và lọc phiếu onboard theo người đề xuất đọc đúng ô thật.
 
 Dữ liệu giả (nhà cung cấp, số hoá đơn, đường dẫn), mã thư ngẫu nhiên, điểm lưu của nen.py. Ca chỉ đọc
-và sửa các dòng do chính ca tạo (chi_ma); phép kiểm cuối chứng minh dòng thư có sẵn trên site giữ nguyên.
+và sửa các dòng do chính ca tạo (chi_ma), KHÔNG đọc thư thật (Codex #809, sổ mẫu lỗi loại 15); một thư giả
+đối chứng nằm ngoài chi_ma chứng minh các hàm của ca không đụng dòng ngoài phạm vi.
 """
 
 import uuid
@@ -33,7 +34,9 @@ def _thu(trang_thai, so_ngay, ncc="CÔNG TY TNHH KT839 MẪU", so="00839"):
 
 @ca("v839 thư hoá đơn trên Việc cần làm: đúng cửa sổ 14 ngày, thẻ có tên NCC và số HĐ, nút đóng ghi trạng thái mới trên doctype thật, bấm lần hai không ghi đè")
 def _thu_hoa_don():
-	that = {r.name: (r.trang_thai, r.ghi_chu) for r in frappe.get_all(hdt.DT, fields=["name", "trang_thai", "ghi_chu"], limit_page_length=0)}
+	# Codex #809 (loại 15): không đọc thư thật. Thư giả đối chứng nằm NGOÀI chi_ma, phải giữ nguyên.
+	doi_chung = _thu(hdt.TT_LINK, 1, ncc="CÔNG TY TNHH KT839 ĐỐI CHỨNG", so="00840")
+	goc = frappe.db.get_value(hdt.DT, doi_chung, ["trang_thai", "ghi_chu", "modified"], as_dict=True)
 	moi = _thu(hdt.TT_LINK, 2)
 	cu = _thu(hdt.TT_LINK, 40)
 	cho = _thu(hdt.TT_CHO, 5)
@@ -56,7 +59,5 @@ def _thu_hoa_don():
 	except frappe.ValidationError:
 		chan = True
 	dung("Không cần mà trống lý do bị chặn", chan and frappe.db.get_value(hdt.DT, cho, "trang_thai") == hdt.TT_CHO)
-	sau = {r.name: (r.trang_thai, r.ghi_chu) for r in frappe.get_all(hdt.DT, filters={"name": ["in", list(that) or [""]]},
-		fields=["name", "trang_thai", "ghi_chu"], limit_page_length=0)}
-	# Không in dòng thật ra log CI (repo công khai): chỉ so bằng nhau và đếm.
-	dung("dòng thư thật trên site giữ nguyên (%d dòng)" % len(that), sau == that)
+	dung("thư đối chứng ngoài chi_ma không vào danh sách của ca", doi_chung not in {d["ma"] for d in hdt.viec({"Purchase Manager"}, chi_ma=ma)})
+	la("thư đối chứng ngoài chi_ma giữ nguyên", frappe.db.get_value(hdt.DT, doi_chung, ["trang_thai", "ghi_chu", "modified"], as_dict=True), goc)
