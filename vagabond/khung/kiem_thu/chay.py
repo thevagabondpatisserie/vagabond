@@ -338,6 +338,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_co_hoi_818,
 	# v822 màn Hôm nay của giám đốc (phương án B) và chi phí AI theo việc có trần chi mỗi ngày.
 	thu_hom_nay_gd_822,
+	# v828 Ghi chính thức hàng loạt người thử việc chuyển từ iPOS (anh Việt 16/12/2026).
+	thu_tv_ipos_ct_828,
 	# v779 một nguồn phiên bản Graph API của Meta (v21.0 hết hạn 21/01/2027).
 	thu_meta_graph_779,
 	# v718 gắn sao kê cho bút toán tay và màn Sao kê chưa có chứng từ (anh Việt 04/12/2026).
