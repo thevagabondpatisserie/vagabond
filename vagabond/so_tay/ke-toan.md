@@ -1617,6 +1617,26 @@ Máy soạn tin tổng chi theo nhóm nhà cung cấp gửi Ban giám đốc, gi
 - Chip "Đã gửi email" chỉ hiện khi hộp thư đã gửi xong; thư còn trong hàng đợi là "Thư đang chờ gửi".
 - Máy không đọc Zalo: chip "Đã mở chia sẻ" chỉ ghi giờ bấm. Thu mua bổ sung email nhà cung cấp để lần sau máy tự gửi.
 
+## Lô chi MB: tên ngân hàng có chi nhánh và khai tài khoản ngay trên lô
+Từ khoá: tên ngân hàng có chi nhánh, VCB chi nhánh, PGD, tên ngân hàng không khớp danh mục MB, khai tài khoản nhà cung cấp, tài khoản không có trong danh sách
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Hồ sơ thanh toán > [[Lô chi MB: kiểm, xuất tệp, gửi UNC]] > bấm một lô > bấm lệnh Bị chặn | [[Khai tài khoản này]] |
+
+Hồ sơ ghi ngân hàng kèm chi nhánh (VCB - CN Tân Bình, VCB TAN BINH-PGD BAU CAT, Vietcombank Tân Bình) thì máy tự quy về đúng tên trong danh mục ngân hàng của MB khi lên tệp. Không cần mở tệp MB chép tên.
+
+**Các bước**
+1. Mở lô, bấm [[Kiểm lại]] để máy đọc lại tên ngân hàng.
+2. Lệnh còn báo "Số tài khoản trên hồ sơ không có trong danh sách tài khoản": bấm lệnh, bấm [[Khai tài khoản này]], đọc số, ngân hàng, tên người nhận, bấm [[Khai tài khoản]].
+3. Lệnh chuyển sang Cần xem "Tài khoản nhận mới khai": gọi nhà cung cấp xác nhận số, bấm [[Chấp nhận]], ghi lý do.
+
+**Lưu ý**
+- Phần chi nhánh chỉ bỏ khi lên tệp; hồ sơ giữ nguyên chữ cũ. Lệnh có dòng lưu ý ghi rõ tên máy đã dùng.
+- Chuyển nhanh 24/7 đi theo số tài khoản nên MB không cần chi nhánh.
+- Máy không tự chọn khi tên khớp nhiều ngân hàng (Kho bạc, Ngân hàng Phát triển) hay không nhận ra: mở hồ sơ chọn ngân hàng trong ô chọn.
+- Số tài khoản đang khai cho nhà cung cấp khác thì máy không khai trùng.
+
 ## Bảng kê chi phí trả trước 242
 Từ khoá: bảng kê 242, chi phí trả trước, CCDC, khai số tháng, phân bổ tay, gắn khoản, prepaid
 

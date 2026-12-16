@@ -109,6 +109,28 @@ BI_DANH = {
 	"pvcombank": "PVC",
 	"namabank": "NAMABANK",
 	"vietinbank": "VIETINBANK",
+	# v848 (Lo chi, ke toan 16/12/2026): them ten thuong mai hay gap tren ho so
+	# NCC. Moi ma ben phai da doi chieu co THAT va chi MOT dong trong napas.json
+	# (ca thu_ngan_hang_chi_nhanh_848 chot dieu nay).
+	"shinhan": "SHBVN",
+	"shinhanbank": "SHBVN",
+	"seabank": "SEAB",
+	"lpbank": "LPB",
+	"lienvietpostbank": "LPB",
+	"kienlongbank": "KLB",
+	"vietabank": "VAB",
+	"bacabank": "NASB",
+	"saigonbank": "SGB",
+	"pgbank": "PGB",
+	"baovietbank": "BVB",
+	"banviet": "VCCB",
+	"vietcapitalbank": "VCCB",
+	"gpbank": "GPB",
+	"hongleong": "HLB",
+	"indovina": "IVB",
+	"publicbank": "VID",
+	"cake": "CAKEVPB",
+	"ubank": "UBANKVPB",
 }
 
 
@@ -406,6 +428,46 @@ def khop_ten(tu_khoa, danh_muc):
 	do = [ten for ten, _ in ds if kd in _khong_dau(ten)]
 	if len(do) == 1:
 		return {"ten": do[0], "goi_y": [], "cach": "do chuoi"}
+
+	# Buoc 5 (v848): ten ghi KEM CHI NHANH hay phong giao dich. Ke toan bao
+	# 16/12/2026: ho so ghi "VCB TAN BINH-PGD BAU CAT", "VCB - CN ...",
+	# "Vietcombank Tan Binh" thi Lo chi chan "khong khop danh muc", ke toan
+	# phai mo tep MB chep tay ten chuan. Tep lo MB chi co MOT cot "Ngan hang
+	# thu huong/Chi nhanh" va dien dung ten trong danh muc; chuyen nhanh 24/7
+	# di theo so tai khoan, khong can chi nhanh. Nen may cat phan chi nhanh,
+	# tim ngan hang o phan dau, HEP TRUOC RONG SAU:
+	#   a. phan dau la chuoi con cua dung MOT ten danh muc;
+	#   b. ca phan dau la ma hay ten thuong mai ("vcb", "mb bank");
+	#   c. chu dau tien la ma hay ten thuong mai ("VCB tan binh").
+	# Ma nhieu chi nhanh (KBNN, VDB) khong bao gio tu chon. Phan da cat tra o
+	# "chi_nhanh" de man noi ro may da bo gi.
+	ma_ds = {}
+	for ten, _ in ds:
+		ma_ds.setdefault(ten.split(" - ")[0].strip().upper().replace(" ", ""), []).append(ten)
+
+	def _theo_ma(chu):
+		c = _khong_dau(chu).replace(" ", "")
+		if not c:
+			return ""
+		for m in (c.upper(), BI_DANH.get(c, "")):
+			hang = ma_ds.get(m) or [] if m else []
+			if len(hang) == 1:
+				return hang[0]
+		return ""
+
+	moc_hep = r"\s+-\s*|\s*-\s+|\s*[,;(/]\s*|\s+(?:cn|chi nhanh|pgd|phong giao dich|sgd|so giao dich|tai)\b"
+	dau = []
+	for moc in (moc_hep, moc_hep + r"|-"):
+		d = re.split(moc, kd, maxsplit=1)[0].strip()
+		d = re.sub(r"^(?:ngan hang|nh|tmcp|thuong mai co phan)\b\s*", "", d).strip()
+		d = re.sub(r"^(?:tmcp|thuong mai co phan)\b\s*", "", d).strip()
+		if d and d not in dau:
+			dau.append(d)
+	for d in dau:
+		hang = [ten for ten, _ in ds if len(d) >= 4 and d in _khong_dau(ten)]
+		ten = hang[0] if len(hang) == 1 else (_theo_ma(d) or _theo_ma(d.split()[0]))
+		if ten:
+			return {"ten": ten, "goi_y": [], "cach": "bo chi nhanh", "chi_nhanh": tk}
 	return {"ten": "", "goi_y": do[:8], "cach": "khong ro" if do else "khong co"}
 
 

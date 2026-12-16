@@ -108,6 +108,9 @@ SO_NGAY_TRUNG = 30
 DONG_DAU = 3
 CAU_SO_DU = ("Số dư khả dụng: chưa kiểm. Máy chỉ thấy số dư SePay báo, không gồm "
 	"hạn mức thấu chi. Kế toán xem trên MB Biz trước khi duyệt OTP.")
+# v848: câu đầu của lý do "tài khoản chưa khai". Màn dựa vào ĐÚNG chuỗi này để
+# hiện nút "Khai tài khoản này cho ..." trên dòng (một nguồn, ca 848 chốt).
+CAU_TK_CHUA_KHAI = "Số tài khoản trên hồ sơ không có trong danh sách tài khoản của "
 CAU_MOT_LENH = ("MB chỉ nhận tệp lô từ 2 lệnh trở lên. Lô chỉ còn 1 dòng thì chuyển "
 	"thẳng trên MB Biz, không cần tệp.")
 
@@ -186,8 +189,7 @@ def kiem_tk(stk, ds_tk_ncc, ncc_khac, ngan_hang_chuan, hom_nay, cd, ai="nhà cun
 		return [(CHAN, "Hồ sơ chưa có số tài khoản nhận.")]
 	cua = [t for t in ds_tk_ncc or [] if t.get("so") == stk]
 	if not cua:
-		ra.append((CHAN, "Số tài khoản trên hồ sơ không có trong danh sách tài khoản của %s. "
-			"Khai tài khoản cho %s trước, hoặc sửa tài khoản trên hồ sơ." % (ai, ai)))
+		ra.append((CHAN, CAU_TK_CHUA_KHAI + "%s. Bấm \"+ Khai tài khoản này\" ngay dưới, hoặc sửa tài khoản trên hồ sơ." % ai))
 	else:
 		so_ngay = cd["lo_chi_tk_moi_ngay"]
 		moi = [t for t in cua if t.get("sua") and (hom_nay - t["sua"]).days < int(so_ngay or 0)]
@@ -207,6 +209,23 @@ def kiem_tk(stk, ds_tk_ncc, ncc_khac, ngan_hang_chuan, hom_nay, cd, ai="nhà cun
 	if not ngan_hang_chuan:
 		ra.append((CHAN, "Tên ngân hàng trên hồ sơ không khớp danh mục ngân hàng của MB. Mở hồ sơ chọn lại ngân hàng."))
 	return ra
+
+
+def nhac_chi_nhanh(goc, chuan, cach):
+	"""Lưu ý khi máy tự quy tên ngân hàng có chi nhánh về danh mục MB. THUẦN.
+
+	v848 (kế toán 16/12/2026): hồ sơ ghi "VCB TAN BINH-PGD BAU CAT" thì máy
+	ghi tên đúng danh mục vào tệp, không bắt kế toán chép tay, nhưng nói rõ đã
+	bỏ phần chi nhánh để người duyệt thấy."""
+	if not chuan or cach != "bo chi nhanh":
+		return []
+	return ["Hồ sơ ghi ngân hàng \"%s\". Tệp MB ghi đúng tên danh mục \"%s\"; chuyển nhanh theo số tài khoản "
+		"nên không cần chi nhánh." % (str(goc or "").strip(), chuan)]
+
+
+def can_khai_tk(ly_do):
+	"""Dòng có lý do "tài khoản chưa khai cho người nhận" không. THUẦN."""
+	return any(m == CHAN and str(c or "").startswith(CAU_TK_CHUA_KHAI) for m, c in ly_do or [])
 
 
 def la_mb(ten):
@@ -312,6 +331,7 @@ def kiem_dong(x, cd):
 				hd.get("ten"), tien_vn(hd.get("so_tien")), tien_vn(hd.get("con_no")))))
 	if int(x.get("khoan_khong_hd") or 0):
 		ly.append((XEM, "Có %d khoản chưa có hoá đơn mua (chi trước, hoá đơn về sau)." % int(x["khoan_khong_hd"])))
+	nhac += list(x.get("nhac_nh") or [])
 	if int(x.get("khoan_chung_tu") or 0):
 		nhac.append("Có %d khoản chi không hoá đơn, kèm chứng từ." % int(x["khoan_chung_tu"]))
 	if x.get("loai") == LOAI_TKCT and (x.get("nguon") or {}).get("tk"):
@@ -752,11 +772,13 @@ def _dong_tep(doc):
 	except Exception as e:
 		phai, loi = None, str(e)[:200]
 	so_tien = phai if phai is not None else flt(doc.con_lai if doc.con_lai is not None else doc.tong_tien)
-	chuan = nh.khop_ten(doc.ngan_hang_nhan, nh.doc_danh_muc()).get("ten") or "" if doc.ngan_hang_nhan else ""
+	kq = nh.khop_ten(doc.ngan_hang_nhan, nh.doc_danh_muc()) if doc.ngan_hang_nhan else {}
+	chuan = kq.get("ten") or ""
 	r, nhac = nh.dong_mb(1, doc.stk_nhan, doc.ten_nhan or doc.ten_ncc, chuan or doc.ngan_hang_nhan, so_tien, hs._noi_dung_ck(doc))
 	return {
 		"ho_so": doc.name, "so_tk": r[1], "ten_nhan": r[2], "ngan_hang": r[3], "so_tien": r[4], "noi_dung": r[5],
 		"chuan": chuan, "nhac": [c for c in nhac if "cắt" in c], "phai": phai, "loi_phai": loi,
+		"nhac_nh": nhac_chi_nhanh(doc.ngan_hang_nhan, chuan, kq.get("cach")),
 	}
 
 
@@ -827,7 +849,7 @@ def _doc_dong(doc, tep, tru_ma, sepay, nguon=None, loi_nguon="", nguon_lo="", te
 		"hoa_don": hoa_don, "khoan_khong_hd": khong_hd, "khoan_chung_tu": chung_tu, "nhap": _nhap_cua(list(ds_hd)),
 		"nguon": nguon, "loi_nguon": loi_nguon, "nguon_lo": nguon_lo, "ten_nguon_lo": ten_nguon_lo,
 		"stk": tep["so_tk"], "ds_tk_ncc": _tk_ncc(doc.nha_cung_cap), "ncc_khac": _ncc_khac(tep["so_tk"], doc.nha_cung_cap),
-		"ngan_hang_chuan": tep["chuan"], "da_chi": sp.get("chi"), "so_gd_chi": sp.get("so_gd"),
+		"ngan_hang_chuan": tep["chuan"], "nhac_nh": tep.get("nhac_nh") or [], "da_chi": sp.get("chi"), "so_gd_chi": sp.get("so_gd"),
 		"lo_khac": _lo_khac(doc.name, tru_ma), "trung": _trung(doc, tep["so_tien"]),
 		"nhac_mb": tep["nhac"], "ma_mat": not co_ma(tep["noi_dung"], doc.name),
 		"co_email": bool((doc.get("email_ncc") or "").strip()), "hom_nay": getdate(nowdate()),
@@ -937,6 +959,7 @@ def _cho_man(lo):
 			"stk4": (d.stk_nhan or "")[-4:], "ngan_hang": d.ngan_hang_nhan, "so_tien": flt(d.so_tien), "noi_dung": d.noi_dung,
 			"ket_qua": d.ket_qua, "nhan_kq": nhan_dong(d.ket_qua, muc_duyet(d.ly_do, d.ket_qua), k),
 			"ly_do": [{"muc": m, "nhan": NHAN_MUC.get(m, m), "cau": c} for m, c in ct.get("ly_do") or []],
+			"khai_tk": can_khai_tk(ct.get("ly_do")),
 			"nhac": ct.get("nhac") or [],
 			"chap_nhan": cint(d.chap_nhan_ban) == cint(lo.ban) and d.ket_qua == XEM,
 			"chap_nhan_ly_do": d.chap_nhan_ly_do or "",
@@ -1161,6 +1184,83 @@ def bo_dong(ma, ho_so):
 		_kiem_lai(lo)
 	_luu(lo)
 	_vet(lo, "Bỏ %s khỏi lô; lô sang bản %s." % (ho_so, lo.ban))
+	frappe.db.commit()
+	return _cho_man(lo)
+
+
+def _khai_tk_cua_ho_so(doc):
+	"""Thêm số tài khoản trên hồ sơ vào Bank Account của người nhận.
+
+	Trả tên Bank Account vừa tạo, hoặc "" nếu số đã có sẵn. Không sửa tài
+	khoản cũ (ncc.luu_tai_khoan thì sửa đè tài khoản mặc định; ở đây chỉ
+	THÊM, nhà cung cấp có thể có nhiều tài khoản). Ngân hàng lấy theo danh mục
+	MB, tên có chi nhánh đã được khop_ten quy về (v848)."""
+	from vagabond import ncc as mncc
+	from vagabond import ngan_hang as nh
+
+	ncc = (doc.nha_cung_cap or "").strip()
+	if not ncc or not frappe.db.exists("Supplier", ncc):
+		frappe.throw("Hồ sơ %s chưa gắn nhà cung cấp (hay người ứng), máy không biết khai tài khoản cho ai. Mở hồ sơ kiểm lại." % doc.name)
+	so, loi = mncc.soat_so_tk(doc.stk_nhan)
+	if loi:
+		frappe.throw("Số tài khoản trên hồ sơ chưa đúng dạng: %s Mở hồ sơ sửa tài khoản nhận." % loi)
+	if any(t.get("so") == so for t in _tk_ncc(ncc)):
+		return ""
+	khac = _ncc_khac(so, ncc)
+	if khac:
+		frappe.throw("Số tài khoản ···%s đang khai cho người nhận khác (%s). Máy không khai trùng: gọi nhà cung cấp "
+			"xác nhận rồi sửa ở màn Nhà cung cấp." % (so[-4:], ", ".join(khac)))
+	chuan = nh.khop_ten(doc.ngan_hang_nhan, nh.doc_danh_muc()).get("ten") or "" if doc.ngan_hang_nhan else ""
+	if not chuan:
+		frappe.throw("Máy chưa nhận ra ngân hàng \"%s\" trong danh mục MB. Mở hồ sơ, chọn ngân hàng trong ô chọn rồi bấm lại."
+			% (doc.ngan_hang_nhan or ""))
+	ten_nh = nh.chuan_hoa_hoac_bao(chuan)
+	chu = (doc.ten_nhan or doc.ten_ncc or ncc).strip()
+	co_mac_dinh = frappe.db.exists("Bank Account", {"party_type": "Supplier", "party": ncc, "is_default": 1, "disabled": 0})
+	# Tên Bank Account do ERPNext ghép từ tên chủ tài khoản và ngân hàng: hai tài
+	# khoản cùng chủ cùng ngân hàng thì trùng tên, nên lần hai thêm 4 số cuối.
+	for i, ten_tk in enumerate((chu[:120], "%s %s" % (chu[:110], so[-4:]))):
+		ba = frappe.get_doc({"doctype": "Bank Account", "account_name": ten_tk, "bank": ten_nh,
+			"party_type": "Supplier", "party": ncc, "bank_account_no": so, "is_default": 0 if co_mac_dinh else 1})
+		ba.flags.ignore_permissions = True
+		try:
+			ba.insert(ignore_permissions=True)
+			return ba.name
+		except frappe.DuplicateEntryError:
+			if i:
+				raise
+	return ""
+
+
+@frappe.whitelist(methods=["POST"])
+def khai_tk_ncc(ma, ho_so):
+	"""v848: một bấm khai số tài khoản trên hồ sơ cho người nhận, ngay trên lô.
+
+	Kế toán 16/12/2026: dòng bị chặn "Số tài khoản trên hồ sơ không có trong
+	danh sách tài khoản của nhà cung cấp" thì phải rời lô sang màn Nhà cung cấp
+	khai rồi quay lại. Nút này khai đúng số, đúng tên người nhận, đúng ngân hàng
+	theo danh mục MB, rồi kiểm lại lô. Tài khoản vừa khai vẫn rơi vào luật "mới
+	khai dưới N ngày, gọi xác nhận" (Cần xem): nút bớt thao tác, không bớt bước
+	gọi nhà cung cấp xác nhận số. Không ghi sổ, không đổi dữ liệu chi của hồ sơ."""
+	hs = _hs()
+	_chan(hs.VAI_FIN, "khai tài khoản cho nhà cung cấp")
+	lo = _mo(ma)
+	if lo.trang_thai not in TT_SONG:
+		frappe.throw("Lô %s đã %s, không sửa được." % (ma, NHAN_TT.get(lo.trang_thai, lo.trang_thai).lower()))
+	if not any(d.ho_so == ho_so for d in lo.dong):
+		frappe.throw("Hồ sơ %s không nằm trong lô %s." % (ho_so, ma))
+	doc = frappe.get_doc(DT_HS, ho_so)
+	if doc.trang_thai == HS_DA_TRA:
+		frappe.throw("Hồ sơ %s đã thanh toán, không khai thêm tài khoản từ hồ sơ này." % ho_so)
+	ten = _khai_tk_cua_ho_so(doc)
+	ban = cint(lo.ban)
+	_kiem_lai(lo)
+	_luu(lo)
+	if ten:
+		cau = "Khai tài khoản ···%s (%s) cho %s từ hồ sơ %s, bởi %s." % (
+			(doc.stk_nhan or "")[-4:], ten, doc.nha_cung_cap, ho_so, frappe.session.user)
+		_vet(lo, cau + ((" Lô sang bản %s." % lo.ban) if cint(lo.ban) != ban else ""))
+		hs._ghi_vet(ho_so, cau)
 	frappe.db.commit()
 	return _cho_man(lo)
 

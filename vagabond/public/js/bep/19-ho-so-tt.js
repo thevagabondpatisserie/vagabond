@@ -4474,6 +4474,8 @@ function lcXemDong(lo, d, sua) {
     (d.chap_nhan ? '<div style="font-size:13px;color:#047857;margin-top:6px">Đã chấp nhận ở bản ' + lo.ban + ': ' + h(d.chap_nhan_ly_do) + '</div>' : '') + '</div>';
   var nut = '<button class="btn gh" data-hkx style="flex:1 1 40%;white-space:nowrap;margin:0;min-height:44px">Đóng</button>' +
     '<button class="btn gh" data-lcmo style="flex:1 1 40%;white-space:nowrap;margin:0;min-height:44px">Mở hồ sơ</button>';
+  /* v848: tài khoản trên hồ sơ chưa khai cho người nhận thì khai ngay trên lô, một bấm. */
+  if (sua && d.khai_tk) nut += '<button class="btn" data-lckt style="flex:1 1 100%;margin:0;min-height:44px">+ Khai tài khoản này</button>';
   if (sua && d.ket_qua === 'Can xem' && !d.chap_nhan) nut += '<button class="btn" data-lccn style="flex:1 1 40%;white-space:nowrap;margin:0;min-height:44px">Chấp nhận</button>';
   if (sua) nut += '<button class="btn gh" data-lcbo style="flex:1 1 40%;white-space:nowrap;margin:0;min-height:44px;color:#b3261e">Bỏ khỏi lô</button>';
   if (lcSauChi(lo) && lcChiaSeDuoc(d, lo.quyen)) nut += '<button class="btn" data-lccs style="flex:1 1 40%;white-space:nowrap;margin:0;min-height:44px">↗ Chia sẻ UNC</button>';
@@ -4484,6 +4486,12 @@ function lcXemDong(lo, d, sua) {
   var x = q('[data-hkx]'); if (x) x.onclick = function () { k.dong(); };
   x = q('[data-lcmo]'); if (x) x.onclick = function () { k.dong(); go(function () { scrHoSoTTView(d.ho_so); }); };
   x = q('[data-lccs]'); if (x) x.onclick = function () { k.dong(); lcChiaSe(lo, d); };
+  x = q('[data-lckt]'); if (x) x.onclick = function () {
+    k.dong();
+    hoiCo('Khai tài khoản', 'Thêm tài khoản ···' + d.stk4 + ' · ' + d.ngan_hang + ' · ' + d.ten_nhan + ' vào danh sách tài khoản của ' + (d.ten_ncc || d.ncc) +
+      '. Ngân hàng ghi theo danh mục MB. Tài khoản mới khai vẫn cần gọi xác nhận trước khi chuyển.', 'Khai tài khoản')
+      .then(function (ok) { if (ok) lcGoi('khai_tk_ncc', { ma: lo.ma, ho_so: d.ho_so }, 'Đã khai tài khoản, lô đã kiểm lại'); });
+  };
   x = q('[data-lccn]'); if (x) x.onclick = function () {
     k.dong();
     hoiChu('Chấp nhận ' + d.ho_so, 'Chấp nhận chỉ đúng cho bản ' + lo.ban + '. Ghi lý do (ví dụ: đã gọi nhà cung cấp xác nhận tài khoản).', '', { nhieu_dong: 1 })
