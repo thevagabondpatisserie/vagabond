@@ -156,4 +156,4 @@ def _man():
 	la("lọc", json.loads(ra.stdout or "null"), [1, 2, 1, 1, 1, 4, 3, 3])
 	for chu in ("Sẽ ghi", "Chưa tới ngày", "Cần sửa", "Mọi trạng thái", "Chưa có dữ liệu", "Vào làm + 60 ngày"):
 		dung("chip ngắn: " + chu, len(chu) <= 18)
-	dung("không có dấu gạch dài", "—" not in s and "–" not in s)
+	dung("không có dấu gạch dài", "\u2014" not in s and "\u2013" not in s)
