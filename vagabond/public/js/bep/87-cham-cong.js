@@ -39,12 +39,12 @@ function ccGanBam(k, bam) {
 /* THUẦN v823: dòng tên ca to trên nút chấm công. Ca phát sinh không hiện giờ ra tạm 23:59 mà hiện chuẩn
    số tiếng (anh Việt 15/12/2026: ghi nhận ngay, không chờ duyệt). */
 function ccTenCaNut(ca, gioChuan) {
-  /* v856: Ca phát sinh tính theo giờ tháng (không chuẩn theo ngày). gioChuan giữ tham số cho chỗ gọi cũ. */
+  /* v869: Ca phát sinh tính theo giờ tháng (không chuẩn theo ngày). gioChuan giữ tham số cho chỗ gọi cũ. */
   if (!ca) return 'Chấm lúc này là Ca phát sinh, tính theo giờ tháng';
   if (+ca.phat_sinh) return 'Ca phát sinh · tính theo giờ tháng';
   return ca.ten_ca + ' ' + ca.gio;
 }
-/* THUẦN v856: dòng tiến độ Ca phát sinh tháng trên màn Chấm công. */
+/* THUẦN v869: dòng tiến độ Ca phát sinh tháng trên màn Chấm công. */
 function ccPsThang(p) {
   if (!p) return '';
   return 'Ca phát sinh tháng này: ' + ccSoGio(p.gio) + '/' + ccSoGio(p.can) + ' tiếng' + (+p.thieu > 0 ? ', còn thiếu ' + ccSoGio(p.thieu) : ', đã đủ');

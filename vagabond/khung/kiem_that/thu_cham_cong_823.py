@@ -29,7 +29,7 @@ def _ho(hs):
 	return frappe._dict(frappe.db.get_value(hs_m.DT, hs, ["name", "nhan_vien", "ho_ten", "bo_phan", "loai_nv"], as_dict=True))
 
 
-@ca("v823 thật: chấm khi chưa có lịch thành Ca phát sinh Đã gửi, không đơn chờ duyệt; ra sau 8 giờ 27 phút: ngày ghi 8,45 giờ, không về sớm; v856 bảng công tháng cộng giờ so chuẩn (số ngày - 4) x 8, công 1,056, còn thiếu đúng phần còn lại")
+@ca("v823 thật: chấm khi chưa có lịch thành Ca phát sinh Đã gửi, không đơn chờ duyệt; ra sau 8 giờ 27 phút: ngày ghi 8,45 giờ, không về sớm; v869 bảng công tháng cộng giờ so chuẩn (số ngày - 4) x 8, công 1,056, còn thiếu đúng phần còn lại")
 def _phat_sinh():
 	tag = uuid.uuid4().hex[:6]
 	hs, nv, bp, _t, _d = _chuyen(tag)
@@ -97,7 +97,7 @@ def _nhat_ky():
 		la("công tính theo giờ sửa: 8 giờ", (ct["gio_cong"], ct["cong"]), (8.0, 1.0))
 
 
-@ca("v856 thật (Codex #820): Chi tiết ca của quản lý chỉ cộng giờ Ca phát sinh trong phạm vi người xem như Bảng chấm công; màn Chấm công của chính nhân viên (không phạm vi) cộng đủ tháng")
+@ca("v869 thật (Codex #820): Chi tiết ca của quản lý chỉ cộng giờ Ca phát sinh trong phạm vi người xem như Bảng chấm công; màn Chấm công của chính nhân viên (không phạm vi) cộng đủ tháng")
 def _ps_thang_pham_vi():
 	tag = uuid.uuid4().hex[:6]
 	_hs, nv, bp, _t, _d = _chuyen(tag)

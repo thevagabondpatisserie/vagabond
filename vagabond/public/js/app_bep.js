@@ -29232,7 +29232,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '856';
+var APPVER = '869';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -43997,11 +43997,12 @@ async function scrHoSoTTView(name) {
       (x.hoa_don
         ? '<div class="h2">' + h(x.hoa_don) + (x.trang_thai_hd ? ' · ' + h(x.trang_thai_hd) : '') +
           ' · còn nợ ' + money(x.con_no_hien_tai) + ' đ</div>'
-        : '<div class="h2" style="color:#92400e">Chưa sinh hoá đơn mua · máy lập khi giám đốc duyệt</div>') +
+        : hsDongChuaHd(x, hs, Q, d.phu_hd_sau)) +
       /* v642: hoá đơn hoàn ứng đã nối giao dịch sao kê thì kế toán thấy ngay khoản chi nào. */
       (x.hoa_don && x.ma_giao_dich ? '<div class="h2" style="color:#0f766e">🏦 Đã chi theo sao kê: <b>' + h(x.ma_giao_dich) + '</b></div>' : '') +
       (soCT ? '<div class="h2" style="color:#0e7490">' + (mo ? '▾' : '▸') + ' ' + soCT + ' chứng từ kèm theo</div>' : '') +
-      '</div><b style="white-space:nowrap">' + money(x.so_tien) + ' đ</b></div>';
+      '</div><b style="white-space:nowrap">' + money(x.so_tien) + ' đ</b></div>' +
+      (x.hoa_don ? '' : hsNutGanHd(x, hs, Q, d.phu_hd_sau));
 
     if (mo) {
       var ct = '';
@@ -45505,6 +45506,40 @@ async function hsSauGan(maApp, kq) {
    Máy chủ tự đánh dấu khoản đủ điều kiện, tự lập bút toán bù trừ cho tờ đã
    ghi sổ. Luật và lý do nằm ở vagabond/hoa_don_sau.py. */
 
+/* Dòng chưa có hoá đơn mua. v858 (chị Dung 16/12/2026, APP-261214-000316):
+   hồ sơ Chi từ TK công ty không bao giờ sinh hoá đơn mua (chi bằng phiếu chi
+   trả trước hoặc bút toán), nên câu "máy lập khi giám đốc duyệt" ở đó là sai,
+   kể cả khi giám đốc đã duyệt. Khoản chờ hoá đơn đến sau có nút gắn ngay trên
+   dòng, cả sau khi đã thanh toán, cho kế toán và giám đốc. */
+function hsDongChuaHd(x, hs, Q, phu) {
+  Q = Q || {};
+  phu = phu || {};
+  var cho = Number(x.cho_hoa_don || 0) || Number(x.tra_truoc || 0);
+  if (hs.loai !== 'TK cong ty') {
+    return '<div class="h2" style="color:#92400e">Chưa sinh hoá đơn mua · máy lập khi giám đốc duyệt</div>';
+  }
+  if (!cho) return '<div class="h2">Chi thẳng từ tài khoản công ty · không lập hoá đơn mua</div>';
+  if (phu.du && Number(phu.da_noi || 0) > 0) {
+    return '<div class="h2" style="color:#047857">Đã gắn đủ hoá đơn đến sau · xem khối bên dưới</div>';
+  }
+  var nhan = Number(x.tra_truoc || 0)
+    ? 'Đã trả trước nhà cung cấp · chờ hoá đơn đến sau'
+    : 'Chờ hoá đơn đến sau · gắn khi nhà cung cấp gửi';
+  return '<div class="h2" style="color:#92400e">' + nhan + '</div>';
+}
+
+/* Nút gắn hoá đơn đến sau đặt NGAY DƯỚI dòng khoản, rộng hết thẻ (đặt trong
+   cột chữ của dòng thì 390 px bẻ nhãn thành ba hàng). */
+function hsNutGanHd(x, hs, Q, phu) {
+  Q = Q || {};
+  phu = phu || {};
+  if (hs.loai !== 'TK cong ty' || x.hoa_don || x.hoa_don_bo_sung) return '';
+  if (!(Number(x.cho_hoa_don || 0) || Number(x.tra_truoc || 0))) return '';
+  if (phu.du && Number(phu.da_noi || 0) > 0) return '';
+  if (!((Q.fin || Q.gd) && hs.trang_thai !== 'Huy' && hs.trang_thai !== 'Tu choi')) return '';
+  return '<div style="padding:0 14px 12px"><button class="btn gh" data-hsv="noihds" style="width:100%;margin:0;min-height:44px;font-size:14px">🧾 Gắn hoá đơn đến sau</button></div>';
+}
+
 function hsKhoiHdSau(d, hs, Q) {
   Q = Q || {};
   var phu = d.phu_hd_sau || { can: 0, da_noi: 0, con_thieu: 0, thua: 0, du: true };
@@ -45539,10 +45574,16 @@ function hsKhoiHdSau(d, hs, Q) {
       + (duoc ? '<button class="btn gh" style="margin:0;flex:0 0 auto;width:auto;padding:11px 16px;font-size:14px;color:#b42318" data-hsv="gohds|' + h(x.hoa_don) + '">Gỡ</button>' : '')
       + '</div></div>';
   });
-  if (duoc && phu.can > 0 && !phu.du) {
+  /* v858: dòng khoản chờ hoá đơn đã có nút gắn riêng thì không lặp nút ở đây. */
+  var nutDong = hs.loai === 'TK cong ty' && (d.dong || []).some(function (x) {
+    return !x.hoa_don && !x.hoa_don_bo_sung && (Number(x.cho_hoa_don || 0) || Number(x.tra_truoc || 0));
+  });
+  if (duoc && phu.can > 0 && !phu.du && !nutDong) {
     o += '<button class="btn" style="margin-top:10px" data-hsv="noihds">🧾 Nối hoá đơn đến sau</button>';
   }
-  o += '<div style="font-size:12.5px;line-height:1.6;color:#667085;margin-top:8px">Chọn được nhiều tờ cho một hồ sơ. Tờ đã ghi sổ thì máy lập bút toán bù trừ, chi phí không tính hai lần và công nợ tờ về 0.</div>';
+  o += '<div style="font-size:12.5px;line-height:1.6;color:#667085;margin-top:8px">' + (nutDong
+    ? 'Chọn được nhiều tờ cho một hồ sơ. Tờ đã ghi sổ thì máy phân bổ phiếu chi trả trước vào tờ, công nợ tờ về 0, không ghi lại sổ cũ.'
+    : 'Chọn được nhiều tờ cho một hồ sơ. Tờ đã ghi sổ thì máy lập bút toán bù trừ, chi phí không tính hai lần và công nợ tờ về 0.') + '</div>';
   return o + '</div>';
 }
 
@@ -87456,12 +87497,12 @@ function ccGanBam(k, bam) {
 /* THUẦN v823: dòng tên ca to trên nút chấm công. Ca phát sinh không hiện giờ ra tạm 23:59 mà hiện chuẩn
    số tiếng (anh Việt 15/12/2026: ghi nhận ngay, không chờ duyệt). */
 function ccTenCaNut(ca, gioChuan) {
-  /* v856: Ca phát sinh tính theo giờ tháng (không chuẩn theo ngày). gioChuan giữ tham số cho chỗ gọi cũ. */
+  /* v869: Ca phát sinh tính theo giờ tháng (không chuẩn theo ngày). gioChuan giữ tham số cho chỗ gọi cũ. */
   if (!ca) return 'Chấm lúc này là Ca phát sinh, tính theo giờ tháng';
   if (+ca.phat_sinh) return 'Ca phát sinh · tính theo giờ tháng';
   return ca.ten_ca + ' ' + ca.gio;
 }
-/* THUẦN v856: dòng tiến độ Ca phát sinh tháng trên màn Chấm công. */
+/* THUẦN v869: dòng tiến độ Ca phát sinh tháng trên màn Chấm công. */
 function ccPsThang(p) {
   if (!p) return '';
   return 'Ca phát sinh tháng này: ' + ccSoGio(p.gio) + '/' + ccSoGio(p.can) + ' tiếng' + (+p.thieu > 0 ? ', còn thiếu ' + ccSoGio(p.thieu) : ', đã đủ');
@@ -88856,13 +88897,13 @@ function bcLocNgay(dong, loc) {
   });
 }
 
-/* THUẦN v823, v856: dòng phụ thứ hai của một ca: giờ công và số công. Ca phát sinh chỉ ghi số giờ (anh
+/* THUẦN v823, v869: dòng phụ thứ hai của một ca: giờ công và số công. Ca phát sinh chỉ ghi số giờ (anh
    Việt chốt 16/12/2026: tính theo giờ tháng, công chốt ở bảng công tháng). Ca phát sinh còn chờ
    duyệt từ trước bản 823 thì chưa tính công. Ca chưa xong (đang làm, chưa chấm) không ghi số. */
 function bcCongChu(r, gioChuan) {
   if (!r) return '';
   var ps = +r.phat_sinh;
-  /* v856 (anh Việt 16/12/2026): Ca phát sinh tính theo giờ tháng, ngày chỉ ghi số giờ, không ghi công. */
+  /* v869 (anh Việt 16/12/2026): Ca phát sinh tính theo giờ tháng, ngày chỉ ghi số giờ, không ghi công. */
   var dau = ps ? 'Tính theo giờ tháng' : '';
   if (ps && r.trang_thai === 'Chờ duyệt') return [dau, 'chờ duyệt, chưa tính'].filter(Boolean).join(' · ');
   var xong = (+r.gio_cong > 0) || (+r.cong > 0) || (!!r.ra && ['dung_gio', 'di_muon', 've_som'].indexOf(r.k) >= 0);

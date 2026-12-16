@@ -1,4 +1,4 @@
-/* v856: kịch bản máy chụp Ca phát sinh theo giờ tháng: Bảng chấm công Hôm nay, Tháng, Chi tiết ca, màn Chấm công. Dữ liệu bịa.
+/* v869: kịch bản máy chụp Ca phát sinh theo giờ tháng: Bảng chấm công Hôm nay, Tháng, Chi tiết ca, màn Chấm công. Dữ liệu bịa.
  *
  *   node cong_cu/ui_b/chup.cjs --ra /tmp/anh --khung 390x844 --kich-ban cong_cu/ui_b/kich_ban_856_ps_thang.cjs
  */

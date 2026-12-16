@@ -330,7 +330,7 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     dung('báo chỉ xem', m.khung.innerHTML.indexOf('chỉ xem') >= 0);
   });
 
-  await ca('v823, v856 Ca phát sinh và sửa giờ: dòng Hôm nay ghi tính theo giờ tháng và số giờ, không ghi công theo ngày; Chi tiết ca hiện giờ tháng X/216, còn thiếu; chạm dòng mở Chi tiết ca (giờ máy chấm, nhật ký); sửa phải chọn lý do, Khác phải ghi chú, gửi đúng giờ, lý do, số lần lưu', async function () {
+  await ca('v823, v869 Ca phát sinh và sửa giờ: dòng Hôm nay ghi tính theo giờ tháng và số giờ, không ghi công theo ngày; Chi tiết ca hiện giờ tháng X/216, còn thiếu; chạm dòng mở Chi tiết ca (giờ máy chấm, nhật ký); sửa phải chọn lý do, Khác phải ghi chú, gửi đúng giờ, lý do, số lần lưu', async function () {
     TRA_THEO = { 'vagabond.cham_cong.bang_cong': function () {
       return { che_do: 'hom_nay', ngay: HN, sua: 1, sua_gio: 1, gio_chuan_ps: 8, dem: { da_vao: 2, phat_sinh: 2 }, dong: [
         { ma: 'P1', ho_ten: 'Người Một', ten_ca: 'Ca phát sinh', k: 'dung_gio', chu: 'Ca phát sinh', mau: 'g', vao: '08:38', ra: '17:05', phat_sinh: 1, trang_thai: 'Đã gửi', gio_cong: 8, cong: 1 },
@@ -398,7 +398,7 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     bang('bấm lại thu gọn', dem(m.khung.innerHTML), 0);
   });
 
-  await ca('v856 Ca phát sinh theo giờ tháng: màn Chấm công ghi "tính theo giờ tháng" và tiến độ tháng 120/216, còn thiếu 96; đủ thì ghi đã đủ; Bảng công tháng ghi phát sinh X/Y tiếng, thiếu Z', async function () {
+  await ca('v869 Ca phát sinh theo giờ tháng: màn Chấm công ghi "tính theo giờ tháng" và tiến độ tháng 120/216, còn thiếu 96; đủ thì ghi đã đủ; Bảng công tháng ghi phát sinh X/Y tiếng, thiếu Z', async function () {
     var kq = { co_ho_so: 1, dong_y: { anh: 0, vi_tri: 0, thiet_bi: 1 }, nut: { viec: 'vao', chu: 'Vào ca' }, bay_gio: '2026-12-16 09:00', ca: null, chup_anh: 0, kiem: 'wifi',
       dk: [], gan_day: [], ps_thang: { thang: '2026-12', gio: 120, can: 216, thieu: 96, gio_thang: 216 } };
     TRA_THEO = { 'vagabond.cham_cong.cua_toi': kq };

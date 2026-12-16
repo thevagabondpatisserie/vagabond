@@ -1,6 +1,6 @@
-"""Ca kiểm v823, v856: Ca phát sinh tính theo giờ tháng, ghi nhận ngay không chờ duyệt, nhật ký sửa giờ.
+"""Ca kiểm v823, v869: Ca phát sinh tính theo giờ tháng, ghi nhận ngay không chờ duyệt, nhật ký sửa giờ.
 
-v856 (anh Việt 16/12/2026): bỏ chuẩn 8 tiếng mỗi ngày; ngày chỉ ghi giờ, tháng cộng giờ so chuẩn
+v869 (anh Việt 16/12/2026): bỏ chuẩn 8 tiếng mỗi ngày; ngày chỉ ghi giờ, tháng cộng giờ so chuẩn
 (số ngày của tháng - 4) x 8, thiếu trừ theo tỉ lệ, dư không cộng.
 
 Anh Việt chốt 15/12/2026: Ca phát sinh đủ chuẩn (mặc định 8 tiếng, tính từ giờ vào) là 1 công, thiếu
@@ -33,7 +33,7 @@ def _ps(vao, ra=None, **k):
 TOI = "2026-12-15 23:30:00"
 
 
-@ca("v856 Ca phát sinh ngày chỉ ghi giờ thực làm, không chuẩn 8 tiếng/ngày: làm quá không bị cắt, làm ít không bị ghi về sớm; công tạm = giờ / 8 (anh Việt 16/12/2026)")
+@ca("v869 Ca phát sinh ngày chỉ ghi giờ thực làm, không chuẩn 8 tiếng/ngày: làm quá không bị cắt, làm ít không bị ghi về sớm; công tạm = giờ / 8 (anh Việt 16/12/2026)")
 def _ngay_chi_ghi_gio():
 	t = cc.tinh_ca(_ps("08:38", "17:05"), _cd(), TOI)
 	la("8,45 giờ, công tạm 1,056, không muộn, không sớm", (t["gio"], t["cong"], t["muon"], t["som"], t["ps"]), (8.45, 1.056, 0, 0, 1))
@@ -50,7 +50,7 @@ def _ngay_chi_ghi_gio():
 	la("nghỉ giữa trừ vào giờ làm", (t["gio"], t["cong"]), (7.5, 0.938))
 
 
-@ca("v856 chuẩn tháng Ca phát sinh = (số ngày của tháng - 4) x 8: 30 ngày 208, 31 ngày 216, tháng 2 192, năm nhuận 200; Cài đặt 6 giờ một công thì 31 ngày 162")
+@ca("v869 chuẩn tháng Ca phát sinh = (số ngày của tháng - 4) x 8: 30 ngày 208, 31 ngày 216, tháng 2 192, năm nhuận 200; Cài đặt 6 giờ một công thì 31 ngày 162")
 def _chuan_thang():
 	la("tháng 11 (30 ngày)", (cc.chuan_thang_ps("2026-11", _cd())["ngay_cong"], cc.chuan_thang_ps("2026-11", _cd())["gio_thang"]), (26, 208))
 	la("tháng 12 (31 ngày), nhận cả một ngày trong tháng", cc.chuan_thang_ps("2026-12-31", _cd())["gio_thang"], 216)
@@ -63,7 +63,7 @@ def _ps_ngay(ngay, vao, ra):
 	return cc.tinh_ca(_ps(vao, ra, ngay=ngay, vao_luc="%s %s:00" % (ngay, vao), ra_luc="%s %s:00" % (ngay, ra)), _cd(), "2026-12-31 23:59:00")
 
 
-@ca("v856 tổng tháng Ca phát sinh: về sớm ngày này làm bù ngày sau thì đủ; đủ chuẩn đủ công; thiếu trừ theo tỉ lệ; dư không cộng; ca có lịch tính như cũ và công phát sinh chỉ lấp phần còn lại")
+@ca("v869 tổng tháng Ca phát sinh: về sớm ngày này làm bù ngày sau thì đủ; đủ chuẩn đủ công; thiếu trừ theo tỉ lệ; dư không cộng; ca có lịch tính như cũ và công phát sinh chỉ lấp phần còn lại")
 def _tong_thang():
 	chuan = cc.chuan_thang_ps("2026-11", _cd())
 	bu = [_ps_ngay("2026-11-02", "08:00", "13:00"), _ps_ngay("2026-11-03", "08:00", "19:00")]
