@@ -179,3 +179,16 @@ def _cua_document():
 	h = open(hs.__file__, encoding="utf-8").read()
 	k = h.index("def _chan_gui_lai_dct(")
 	dung("hàng rào gộp dòng bản cũ", "cu.dong" in h[k:k + 800])
+
+
+@ca("v871 (Codex #824 vòng 3): liên kết dòng với phiếu Duyệt chi trước không gỡ được ở mọi trạng thái")
+def _khong_go_lien_ket():
+	from vagabond import ho_so_tt as hs
+	dct = {"TTNB-1"}.__contains__
+	la("xoá ô phiếu Duyệt chi trước bị bắt", hs.phieu_dct_bi_go({"TTNB-1", "TTNB-2"}, {"TTNB-2"}, dct), ["TTNB-1"])
+	la("gỡ phiếu thường thì không bắt", hs.phieu_dct_bi_go({"TTNB-2"}, set(), dct), [])
+	la("giữ nguyên thì không bắt", hs.phieu_dct_bi_go({"TTNB-1"}, {"TTNB-1"}, dct), [])
+	la("thêm phiếu thì không bắt", hs.phieu_dct_bi_go(set(), {"TTNB-1"}, dct), [])
+	src = open(os.path.join(GOC, "vagabond/doctype/vagabond_ho_so_tt/vagabond_ho_so_tt.py"), encoding="utf-8").read()
+	v = src[src.index("def validate(self)"):src.index("kiem_app(self)")]
+	dung("validate gọi chốt gỡ liên kết ở mọi trạng thái", "_chan_go_phieu_dct(self, cu)" in v and v.index("_chan_go_phieu_dct(self, cu)") < v.index("if cu_tt in"))

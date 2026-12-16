@@ -1201,6 +1201,32 @@ def phieu_dct_da_roi(dong, phieu):
 	return ra
 
 
+def phieu_dct_bi_go(ma_cu, ma_moi, la_dct):
+	"""Mã phiếu Duyệt chi trước có trên bản đã lưu mà bản đang lưu không còn (THUẦN).
+
+	Liên kết dòng hồ sơ với phiếu Duyệt chi trước là nguồn của hàng rào chống chi
+	hai lần, nên không gỡ được ở bất kỳ trạng thái nào (Codex #824 vòng 3: gỡ khi
+	hồ sơ còn Từ chối rồi lần lưu sau mới mở lại)."""
+	moi = set(ma_moi or [])
+	return sorted(m for m in set(ma_cu or []) if m and m not in moi and la_dct(m))
+
+
+def _ma_phieu_dong(doc):
+	return {(getattr(d, "de_nghi_chi", "") or "").strip() for d in ((doc.dong or []) if doc else [])} - {""}
+
+
+def _chan_go_phieu_dct(doc, cu):
+	if not cu:
+		return
+	from vagabond import de_nghi_chi as dc
+	go = phieu_dct_bi_go(_ma_phieu_dong(cu), _ma_phieu_dong(doc),
+		lambda m: dc.la_duyet_truoc(frappe.db.get_value(DNC, m, "loai_nghiep_vu")))
+	if go:
+		frappe.throw(
+			"Không gỡ được phiếu Duyệt chi trước %s khỏi hồ sơ %s: liên kết này giữ cho một "
+			"đề nghị không bị chi hai lần." % (", ".join(go), doc.name))
+
+
 def _chan_gui_lai_dct(doc, cu=None):
 	"""Hàng rào cho mọi cửa đưa hồ sơ đã chết (Từ chối, Huỷ) sống lại: nút Gửi
 	và lưu thẳng qua Document/Desk (Codex #824 vòng 2). cu: bản đã lưu, để người
