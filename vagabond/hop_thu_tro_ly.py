@@ -84,6 +84,16 @@ def _dong_mon(ds):
 	return "\n".join("%s | %s | %s đ" % (m.ma, m.ten or m.ma, "{:,}".format(int(m.gia or 0)).replace(",", ".")) for m in ds or [])
 
 
+class AiTamDung(ValueError):
+	"""v872: AI đang tạm dừng vì lý do đã biết (chạm trần chi trong ngày, tài khoản hết số dư).
+	Việc nền bắt lớp này thì ghi lý do lên hội thoại cho Sales, KHÔNG ghi Error Log mỗi lần (mo_hinh_ai
+	đã ghi một dòng cho cả đợt). Là ValueError để các chỗ bắt cũ vẫn chạy như trước."""
+
+	def __init__(self, cau, ngan=""):
+		ValueError.__init__(self, cau)
+		self.ngan = ngan or cau
+
+
 def _goi(c_goc, he_thong, nguoi, dai=DAI_TRA_LOI, mo_hinh=None, viec="tra_loi_khach"):
 	"""Gọi mô hình. mo_hinh: chỉ bộ đề truyền (so mô hình); câu gửi khách luôn dùng ô Mô hình chung.
 	v811: tên bắt đầu bằng muse- gọi Meta Model API bằng khoá riêng (meta_model_khoa).
@@ -109,7 +119,9 @@ def _goi(c_goc, he_thong, nguoi, dai=DAI_TRA_LOI, mo_hinh=None, viec="tra_loi_kh
 	r, mo_hinh = mo_hinh_ai.goi(requests, khoa, mo_hinh,
 		lambda m: mo_hinh_ai.than_yeu_cau(m, he_thong, nguoi, dai, 0), CHO_MO_HINH, tro_ly.API, viec=viec)
 	if getattr(r, "vuot_tran", False):
-		raise ValueError(r.text)
+		raise AiTamDung(r.text)
+	if getattr(r, "tam_dung", False):
+		raise AiTamDung(r.text, mo_hinh_ai.CAU_NGAN_HET_SO_DU)
 	if r.status_code >= 400:
 		raise ValueError("Mô hình trả lỗi %s: %s" % (r.status_code, r.text[:300]))
 	return mo_hinh_ai.doc_chu(r.json())
@@ -198,6 +210,9 @@ def soan(ht, ep=0):
 	hoi = tu_lieu + "\nHỘI THOẠI (cũ trước, mới sau; đầu dòng là lúc gửi tin):\n" + t.hoi_thoai_theo_luot(tin)
 	try:
 		kq = t.doc_tra_loi_tro_ly(_goi(cfg(), he_thong, hoi))
+	except AiTamDung as e:
+		ghi("khong_soan", e.ngan[:200])
+		return ""
 	except Exception:
 		frappe.log_error(title="Chat tư vấn khách: trợ lý chưa soạn được", message=frappe.get_traceback())
 		ghi("loi", "Trợ lý gọi AI lỗi, quản trị xem Error Log")

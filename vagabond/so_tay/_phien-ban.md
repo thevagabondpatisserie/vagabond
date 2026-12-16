@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v872
+- Không đổi thao tác: tài khoản AI (Anthropic) hết số dư thì máy nghỉ gọi 15 phút mỗi lần, Chat tư vấn khách ghi "Tài khoản AI của tiệm hết số dư" trên hội thoại thay vì ghi lỗi mỗi phút; nạp xong tự chạy lại. Lịch kéo đơn Pancake 5 phút gặp lượt kéo đơn xa đang chạy thì bỏ lượt êm, nút Đồng bộ báo chờ 1 phút. Lượt đọc site qua GitHub ghi đúng tệp, dòng của lỗi.
+
 ## v870
 - Nhận tin việc qua Zalo riêng
 - Xem ai đã nhận tin Zalo riêng
