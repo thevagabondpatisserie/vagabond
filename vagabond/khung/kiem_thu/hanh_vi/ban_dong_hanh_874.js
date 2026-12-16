@@ -161,7 +161,11 @@ ca('Hũ đậu lỗi máy chủ: có câu lỗi và nút Thử lại; lỗi về
     dung('câu lỗi', g.ra.html.indexOf('Mất mạng') >= 0 && g.ra.html.indexOf('data-bdhlai') >= 0);
     var truoc = g.ra.khung.length;
     cho3[0].r({ dem: {}, dong: [] });
-    return p1.then(function () { dung('lời đáp cũ không vẽ', g.ra.khung.length === truoc && lan === 2); });
+    return p1.then(function () {
+      dung('lời đáp cũ không vẽ', g.ra.khung.length === truoc && lan === 2);
+      g.ra.bam(nut('data-bdhlai', '1'));
+      dung('bấm Thử lại trên khung lỗi thì tải lại', lan === 3);
+    });
   });
 });
 

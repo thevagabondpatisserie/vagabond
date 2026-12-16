@@ -1179,7 +1179,11 @@ async function scrHuDau() {
   var conMan = vgbManNay(scrHuDau);
   frame('Hũ đậu của bạn', ccCho('Đang mở hũ đậu...'));
   var r;
-  try { r = await api('vagabond.dau_tich_phuoc.hu_dau', { xem: bdhHuS.xem, kem: bdhHuS.kem, khoang: bdhHuS.khoang }); } catch (e) { if (conMan()) frame('Hũ đậu của bạn', ccLoi(errMsg(e), 'data-bdhlai')); return; }
+  try { r = await api('vagabond.dau_tich_phuoc.hu_dau', { xem: bdhHuS.xem, kem: bdhHuS.kem, khoang: bdhHuS.khoang }); } catch (e) {
+    /* Codex #808: khung lỗi tự gắn nút Thử lại, vì frame() thay cả màn và phần gắn bấm bên dưới chỉ chạy khi tải được. */
+    if (conMan()) ccGanBam(frame('Hũ đậu của bạn', ccLoi(errMsg(e), 'data-bdhlai')), function (ev) { if (ev.target.closest('[data-bdhlai]')) scrHuDau(); });
+    return;
+  }
   if (!conMan()) return;
   r = r || {};
   var dem = r.dem || {}, ds = r.dong || [], nhan = bdhHuS.xem === 'nhan';
@@ -1201,7 +1205,8 @@ async function scrHuDau() {
       (nhan && x.kem && !x.da_moi ? '<button type="button" class="btn sec" data-bdhmoi="' + h(x.ma) + '" style="margin:8px 0 0;min-height:44px;width:auto;padding:0 16px">Đã được mời</button>' : '') +
       '</div></div>';
   }).join('') : '<div class="emp"><img src="' + bdhAnhDau('') + '" alt="" style="width:72px;height:72px;image-rendering:pixelated"><div>' +
-    (nhan ? 'Hũ còn trống. Khi đồng nghiệp gửi lời cảm ơn, hạt đậu sẽ nằm ở đây.' : 'Bạn chưa tặng hạt đậu nào trong khoảng này.') + '</div></div>') + '</div>';
+    (nhan ? 'Hũ còn trống. Khi đồng nghiệp gửi lời cảm ơn, hạt đậu sẽ nằm ở đây.' : 'Bạn chưa tặng hạt đậu nào trong khoảng này.') + '</div></div>') +
+    (+r.con_nua ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);padding:4px 0 12px">Đang hiện ' + ds.length + ' hạt gần nhất. Chọn Tuần này hoặc Tháng này để xem gọn hơn.</div>' : '') + '</div>';
   var k = frame('Hũ đậu của bạn', dau + loc + list + '<div style="height:16px"></div>', {
     footer: '<button type="button" class="btn" data-bdhgui="1" style="margin:0;min-height:48px">Tặng đậu tích phước</button>'
   });
