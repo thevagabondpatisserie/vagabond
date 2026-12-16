@@ -77912,7 +77912,7 @@ async function gmChot(g) {
 
    Tiền tố khm = kế hoạch mua. */
 
-var KHM = { d: null, mua: null, tab: 'nvl', loc: { nvl: '', btp: '', db: '' }, tim: '', sua: {}, ngay: '', dangGhi: 0, canTai: 0, hangLuu: null, choDb: {}, soCho: 0, luotTai: 0, choSua: null };
+var KHM = { d: null, mua: null, tab: 'nvl', loc: { nvl: '', btp: '', db: '' }, tim: '', sua: {}, ngay: '', dangGhi: 0, canTai: 0, hangLuu: null, choDb: {}, soCho: 0, dangTaiBu: 0, sangNvl: null, luotTai: 0, choSua: null };
 var KHM_RONG = 900;
 /* Bản nháp tự lưu (phần 48): số mua đã sửa mà chưa bấm Tạo yêu cầu mua. */
 var khmKhoiPhuc = null;
@@ -78388,21 +78388,31 @@ async function khmLuuDb(o, ma) {
       if (KHM.nenDb) KHM.nenDb[ma] = v == null ? '' : String(v);
     }
   }
-  /* Còn lượt lưu khác đang chờ thì để lượt xong sau cùng tải lại; lượt hỏng cũng phải
-     tải lại nếu trước nó đã có lượt lưu được mà chưa ai tải. */
-  if (KHM.dangGhi > 0 || !KHM.canTai || mua !== KHM.mua) return;
-  /* Lượt tải lại cũng tính là việc còn dở (giữ KHM.dangGhi) để các nút đọc kế hoạch chờ;
-     có lượt lưu xong TRONG LÚC đang tải thì tải thêm một lượt nữa. */
+  return khmTaiBu();
+}
+
+/* MỘT chỗ duy nhất tính lại kế hoạch sau khi lưu Dự bán (Codex #816 vòng 6).
+   Gọi sau MỖI lượt lưu xong. Chỉ một vòng chạy tại một thời điểm (KHM.dangTaiBu); lượt
+   lưu xong trong lúc vòng đang chờ chỉ cần dựng cờ KHM.canTai, vòng sẽ tải thêm. Vòng
+   luôn tải mùa ĐANG ĐỨNG (khmTai đọc KHM.mua lúc gọi), nên đổi mùa giữa chừng thì lượt
+   tải bù là của mùa mới; lời đáp của mùa cũ khmTai tự bỏ. Còn lượt lưu đang chờ thì
+   vòng nghỉ, lượt lưu cuối cùng xong sẽ gọi lại. */
+async function khmTaiBu() {
+  if (KHM.dangTaiBu) return;
+  KHM.dangTaiBu = 1;
   var moiNhat = false;
-  while (KHM.canTai && KHM.dangGhi === 0 && mua === KHM.mua) {
-    KHM.canTai = 0;
-    KHM.dangGhi++;
-    try { moiNhat = await khmTai(); } catch (er2) { KHM.dangGhi--; return; }
-    KHM.dangGhi--;
-  }
-  /* Trong lúc chờ tải lại người dùng có thể đã gõ ô khác, đổi mùa, rời màn:
-     xét lại SAU khi chờ, và vẽ lại bằng hàm giữ nguyên chữ đang gõ. */
-  if (!moiNhat || mua !== KHM.mua) return;
+  try {
+    while (KHM.canTai && KHM.dangGhi === 0) {
+      KHM.canTai = 0;
+      try { moiNhat = await khmTai(); }
+      catch (e) { toast('Chưa tính lại được kế hoạch: ' + errMsg(e) + ' Bấm nút làm mới để thử lại.', 6000); break; }
+    }
+  } finally { KHM.dangTaiBu = 0; }
+  if (!moiNhat) return;
+  /* Vừa nhập Số mua từ Excel thì sang tab Nguyên liệu; còn ô Dự bán đang gõ dở thì ở lại
+     tab đang đứng để không mất số đang gõ. */
+  if (KHM.sangNvl) { if (KHM.sangNvl === KHM.mua && !khmCoODo()) KHM.tab = 'nvl'; KHM.sangNvl = null; }
+  /* Vẽ lại bằng hàm giữ nguyên chữ đang gõ; rời màn rồi thì không vẽ. */
   if (document.getElementById('khmThan')) return khmVeLaiGiuO();
   /* Người dùng vừa bấm làm mới: lượt tải của nút đó bị lượt này vượt nên không
      vẽ, màn còn đứng ở khung "Đang tính". Vẽ bằng dữ liệu mới nhất vừa về. */
@@ -78412,7 +78422,7 @@ async function khmLuuDb(o, ma) {
 /* Còn lượt lưu Dự bán chưa xong thì kế hoạch trên màn chưa phải số cuối: chưa cho tạo
    yêu cầu mua, xuất hay nhập Excel. */
 function khmConGhi() {
-  if (KHM.dangGhi > 0) { toast('Máy đang lưu dự bán và tính lại kế hoạch. Chờ một chút rồi bấm lại.', 4000); return true; }
+  if (KHM.dangGhi > 0 || KHM.dangTaiBu || KHM.canTai) { toast('Máy đang lưu dự bán và tính lại kế hoạch. Chờ một chút rồi bấm lại.', 4000); return true; }
   return false;
 }
 
@@ -78471,7 +78481,6 @@ function khmNhapExcel() {
   inp.onchange = async function () {
     var f = inp.files && inp.files[0];
     if (!f) return;
-    var conMan = vgbManNay();
     var b64 = await new Promise(function (ok) {
       var fr = new FileReader();
       fr.onload = function () { ok(String(fr.result).split(',')[1] || ''); };
@@ -78499,12 +78508,11 @@ function khmNhapExcel() {
        gửi cho khmTai áp, để lượt tải nào về cũng không làm rơi. */
     if (soSua) KHM.choSua = { mua: mua, sua: thu.sua };
     toast('Đã nhập xong từ Excel.', 4000);
-    var moiNhat;
-    try { moiNhat = await khmTai(); } catch (e3) { return conMan() ? scrKeHoachMua() : null; }
-    if (!moiNhat || mua !== KHM.mua || !conMan()) return;
-    /* Còn ô Dự bán đang gõ dở thì ở lại tab đang đứng để không mất số đang gõ. */
-    if (soSua && !khmCoODo()) KHM.tab = 'nvl';
-    return khmVeLaiGiuO();
+    /* Tính lại bằng cùng một vòng với lưu Dự bán (khmTaiBu): trong lúc chờ các nút đọc
+       kế hoạch báo chờ, và mọi lượt lưu chen vào đều được tính đủ. */
+    if (soSua) KHM.sangNvl = mua;
+    KHM.canTai = 1;
+    return khmTaiBu();
   };
   inp.click();
 }
