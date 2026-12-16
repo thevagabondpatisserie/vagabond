@@ -5,7 +5,7 @@ Tầng khung đã kiểm phép làm sạch và cổng vai trên bản giả. T�
 scheduled_job_type, status (Scheduled Job Log) có thật trên doctype của v16; bộ lọc và frappe.db.count
 chạy được; vai thật chặn đúng người.
 
-Dữ liệu giả, riêng của ca (loại 15): ca tạo dòng Error Log, Patch Log, Scheduled Job Log có nhãn riêng,
+Dữ liệu giả, riêng của ca (loại 15): ca tạo dòng Patch Log, Scheduled Job Log có nhãn riêng (Error Log thì không: Frappe ghi nó ngoài điểm lưu),
 rồi khoá mọi lần đọc của bao_cao vào ĐÚNG tên các dòng đó (bọc _doc thêm bộ lọc name in ...), nên
 không đọc dòng thật nào của site. Mọi dòng nằm trong điểm lưu của nen.py, biến mất sau ca."""
 from unittest.mock import patch
@@ -44,13 +44,14 @@ def _():
 	vai_cua_hang._dung_vai(GS.VAI_GIAM_SAT, 0)
 	la("vai không vào Desk", frappe.db.get_value("Role", GS.VAI_GIAM_SAT, "desk_access"), 0)
 	nhan = "kt836_" + frappe.generate_hash(length=6)
-	vet = ('Traceback (most recent call last):\n'
-		'  File "/home/frappe/frappe-bench/apps/vagabond/vagabond/giao_hang.py", line 40, in phi_giao\n'
-		'frappe.exceptions.ValidationError: Trần Thị Giả 0912345678 khach.gia@example.com\n')
+
 	ten = {"Error Log": [], "Patch Log": [], "Scheduled Job Log": []}
-	for _i in range(2):
-		ten["Error Log"].append(_tao({"doctype": "Error Log", "method": nhan + ": Trần Thị Giả", "error": vet,
-			"reference_doctype": "ToDo", "reference_name": "khach.gia@example.com"}))
+	# Error Log của Frappe ghi qua kết nối riêng, không lùi theo điểm lưu (bench #805 lần 1 để sót 2 dòng):
+	# ca KHÔNG tạo Error Log. Chốt cột thật bằng meta và một lần đọc thật khoá vào tên không tồn tại;
+	# phép gom nhóm, làm sạch đã có ca tầng khung.
+	meta = frappe.get_meta("Error Log")
+	la("cột Error Log có thật", [c for c in ("method", "error", "reference_doctype") if not meta.has_field(c)], [])
+	ten["Error Log"].append(nhan + "-khong-co")
 	ten["Patch Log"].append(_tao({"doctype": "Patch Log", "patch": "vagabond.patches." + nhan + " #v836"}))
 	ten["Scheduled Job Log"].append(_tao({"doctype": "Scheduled Job Log", "scheduled_job_type": nhan + ".quet",
 		"status": "Failed", "details": "Trần Thị Giả 0912345678"}))
@@ -76,9 +77,7 @@ def _():
 	finally:
 		frappe.set_user(cu)
 
-	la("Error Log: một nhóm hai lần", [(g["nhom"], g["lop_loi"], g["cho"], g["doctype"], g["so_lan"])
-		for g in kq["loi"]["nhom"]], [(nhan, "ValidationError", "vagabond/giao_hang.py:40 phi_giao", "ToDo", 2)])
-	la("tổng không cắt", (kq["loi"]["tong"], kq["loi"]["bi_cat"]), (2, 0))
+	la("Error Log đọc thật chạy được, khoá vào ca nên rỗng", (kq["loi"]["tong"], kq["loi"]["bi_cat"], kq["loi"]["nhom"]), (0, 0, []))
 	la("Patch Log", [b["ban_va"] for b in kq["ban_va"]["ds"]], ["vagabond.patches." + nhan + " #v836"])
 	la("tác vụ hỏng", [(t["tac_vu"], t["so_lan"]) for t in kq["tac_vu_hong"]["nhom"]], [(nhan + ".quet", 1)])
 	s = frappe.as_json(kq)
