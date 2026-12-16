@@ -452,8 +452,8 @@ Bếp vẫn viết công thức vào sổ như cũ. Chụp trang sổ, máy đ�
 **Các bước**
 1. Mở Sản xuất, bấm ô [[Đề xuất công thức]], bấm [[Chụp trang sổ công thức]].
 2. Chụp hoặc chọn 1 đến 5 trang sổ (đủ sáng, thẳng trang, thấy rõ số).
-3. Chờ máy đọc, thường dưới một phút. Phiếu hiện từng công thức con, nguyên liệu đã có mã, mẻ ra máy tự cộng.
-4. Dòng nền vàng là chữ máy chưa chắc: bấm đúng nguyên liệu, hoặc [[🔍 Tìm mã khác]].
+3. Chờ máy đọc, thường dưới một phút. Sổ ghi kg, lít thì máy đổi theo đơn vị của mã. Mẻ ra để trống thì lúc lưu máy cộng các dòng gram.
+4. Dòng nền vàng: bấm đúng nguyên liệu, hoặc [[🔍 Tìm mã khác]]. Dòng vàng ghi "nhập lại số" (máy không đọc được số, hoặc đơn vị như ml, muỗng không đổi được): gõ lại số.
 5. Gõ Tên bánh, xem lại số. Size và gram từng size ghi nếu biết, không bắt buộc.
 6. Bấm [[Gửi Kế toán]].
 
@@ -461,13 +461,13 @@ Bếp vẫn viết công thức vào sổ như cũ. Chụp trang sổ, máy đ�
 | Máy báo | Cách gỡ |
 |---|---|
 | ... sổ ghi "...", chọn đúng nguyên liệu | Bấm một chip trong ô vàng hoặc Tìm mã khác |
+| ... cần nhập lại số | Gõ số vào ô số của dòng đó |
 | Máy đang đọc ảnh sổ của phiếu này | Chờ đọc xong rồi sửa |
 | Máy chưa đọc được trang sổ | Bấm [[Đọc lại ảnh này]], hoặc chụp lại rõ hơn |
 | Đã dùng đủ ... lượt đọc sổ trong tháng | Báo quản trị hệ thống |
 
 **Lưu ý**
 - Ảnh sổ đi kèm phiếu, Kế toán xem được để đối chiếu.
-- Máy đọc dùng AI loại rẻ, ảnh được thu nhỏ trước khi gửi.
 
 ## Đề xuất công thức bánh mới
 Từ khoá: phiếu đề xuất công thức, bánh mới, recipe mới, gửi kế toán, gửi Khải, nhiều size, giá vốn dự kiến, mã gần giống

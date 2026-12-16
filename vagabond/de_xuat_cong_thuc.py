@@ -227,7 +227,10 @@ def kiem_phieu(loai, ten_banh, du_lieu, bom_goc=None, buoc=BUOC_TAO):
 			loi.append("%s: chọn thành phần này vào ruột (cấp 1), khuôn (cấp 2) hay thành phẩm." % ten)
 		if not x.get("ma"):
 			con = x.get("con") or {}
-			if _so(con.get("me")) <= 0:
+			dc0 = [y for y in (con.get("dong") or []) if isinstance(y, dict)]
+			# v880: còn dòng chờ chọn hay cần nhập lại số thì báo các dòng đó; mẻ ra máy cộng sau.
+			cho_dong = any((y.get("can_chon") and not y.get("ma")) or y.get("xem_so") for y in dc0)
+			if _so(con.get("me")) <= 0 and not cho_dong:
 				loi.append("%s là thành phần mới: ghi một mẻ ra được bao nhiêu gram." % ten)
 			dc = [y for y in (con.get("dong") or []) if isinstance(y, dict)]
 			if not dc:
@@ -235,6 +238,10 @@ def kiem_phieu(loai, ten_banh, du_lieu, bom_goc=None, buoc=BUOC_TAO):
 			for y in dc:
 				if y.get("can_chon") and not y.get("ma"):
 					loi.append("%s: sổ ghi \"%s\", chọn đúng nguyên liệu." % (ten, y.get("viet") or y.get("ten") or ""))
+					continue
+				if y.get("xem_so"):
+					# Codex #839: số trên sổ chưa đọc được hoặc đơn vị không đổi được sang mã.
+					loi.append("%s: dòng \"%s\" cần nhập lại số. %s" % (ten, y.get("viet") or y.get("ten") or "", y["xem_so"]))
 					continue
 				if not y.get("ma") and y.get("dong_id") not in moi:
 					loi.append("%s: dòng con phải là mã có sẵn hoặc một thành phần mới trong phiếu." % ten)
@@ -262,7 +269,9 @@ def chuan_bi_luu(d):
 			if isinstance(y, dict) and y.get("ma"):
 				y.pop("can_chon", None)
 				y.pop("chon", None)
-		if _so(con.get("me")) <= 0:
+		cho = any(isinstance(y, dict) and ((y.get("can_chon") and not y.get("ma")) or y.get("xem_so")) for y in con.get("dong") or ())
+		# Còn dòng chờ chọn hay cần nhập lại số thì chưa cộng: tổng lúc đó là số chưa đúng.
+		if _so(con.get("me")) <= 0 and not cho:
 			t = tong_gram_con(con.get("dong"))
 			if t > 0:
 				con["me"] = t

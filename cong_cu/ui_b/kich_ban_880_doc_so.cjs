@@ -18,7 +18,8 @@ function duLieu(daChon) {
     { id: 's0', ten: 'Đào confit', viet: 'Đào confit', dvt: 'Gram', dich: '', gram: {}, con: { me: 430.5, dong: [
       nl('NVLT90003', 'Đào ngâm hộp', 300.5, 'Gram', { viet: 'Đào ngâm' }), nl('NVLT90002', 'Đường cát trắng', 80, 'Gram', { viet: 'Đường' }),
       daChon ? nl('NVLT90004', 'Đào tươi', 50, 'Gram', { viet: 'Đào' }) : nl('', 'Đào', 50, 'Gram', { can_chon: 1, chon: CHO_DAO }),
-      nl('NVLT90006', 'Trứng gà', 2, 'Quả', { viet: 'Trứng' })] } },
+      daChon ? nl('NVLT90006', 'Trứng gà', 2, 'Quả', { viet: 'Trứng' })
+        : nl('NVLT90006', 'Trứng gà', 0, 'Quả', { viet: 'Trứng', xem_so: 'Máy không đọc được số trên sổ: nhập số.' })] } },
     { id: 's1', ten: 'Ganache đào', viet: 'Ganache đào', dvt: 'Gram', dich: daChon ? 'cap1' : '', gram: {}, con: { me: 600, dong: [
       daChon ? nl('NVLT90005', 'Kem sữa béo Mẫu', 400, 'Ml', { viet: 'Kem' }) : nl('', 'Kem', 400, 'Ml', { can_chon: 1, chon: CHO_KEM }),
       { viet: 'Đào confit', ten: 'Đào confit', sl: 200, dvt: 'Gram', dong_id: 's0' }] } }] };

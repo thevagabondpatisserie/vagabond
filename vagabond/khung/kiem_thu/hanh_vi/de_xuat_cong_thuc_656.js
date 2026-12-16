@@ -339,6 +339,38 @@ const PHIEU = (tt, dl, them) => Object.assign({ name: 'DXCT-26-11-0001', loai: '
     assert.deepEqual(a.goi.slice(-2).map(x => x.m.split('.').pop()), ['luu', 'gui'], 'chọn hết: lưu rồi gửi');
     const y = daLuu.dong[0].con.dong[1];
     assert.deepEqual([y.ma, y.can_chon, y.chon], ['NVL-DAO-TUOI', undefined, undefined], 'dòng đã chọn gửi mã, bỏ dấu chờ');
+    /* Codex #839: chọn mã khác đơn vị thì đổi cả số; không đổi được thì bắt nhập lại. */
+    const kg = { viet: 'Bơ', sl: 1.5, dvt: 'Kg', dvt_so: 'Kg', can_chon: 1 };
+    a.g.dxDatMa(kg, 'NVL-BO', 'Bơ lạt', 'Gram');
+    assert.deepEqual([kg.sl, kg.dvt, kg.xem_so], [1500, 'Gram', undefined], '1,5 Kg thành 1500 Gram');
+    const ml = { viet: 'Kem', sl: 400, dvt: 'Ml', dvt_so: 'Ml', can_chon: 1 };
+    a.g.dxDatMa(ml, 'NVL-KEM', 'Kem phô mai', 'Gram');
+    assert(ml.sl === 400 && ml.dvt === 'Gram' && /nhập lại số/.test(ml.xem_so), 'Ml sang Gram: giữ số, bắt nhập lại');
+    const trong = { viet: 'Trứng', sl: 2, dvt: 'Gram', dvt_so: '', can_chon: 1 };
+    a.g.dxDatMa(trong, 'NVL-TRUNG', 'Trứng gà', 'Quả');
+    assert.deepEqual([trong.sl, trong.dvt, trong.xem_so], [2, 'Quả', undefined], 'sổ không ghi đơn vị: lấy đơn vị của mã');
   }
-  console.log('de_xuat_cong_thuc_656: 9 nhóm ca đạt');
+  {
+    /* 10. Codex #839: dòng cần nhập lại số nền vàng, chặn Gửi; Bếp nhập số thì gửi được. */
+    const DL = () => ({ sizes: [], dong: [{ id: 's0', ten: 'Kem bơ', dvt: 'Gram', dich: '', gram: {}, con: { me: 0, dong: [
+      { viet: 'Bơ', ten: 'Bơ lạt', ma: 'NVL-BO', sl: 500, dvt: 'Gram' },
+      { viet: 'Đường', ten: 'Đường cát', ma: 'NVL-DUONG', sl: 0, dvt: 'Gram', xem_so: 'Máy không đọc được số trên sổ: nhập số.' }] } }] });
+    let daLuu = null;
+    const may = {
+      chi_tiet: () => PHIEU('Nháp', DL(), { anh_so: ['/private/files/so-2.jpg'], ai_trang_thai: 'Đã đọc' }),
+      luu: a => { daLuu = JSON.parse(a.du_lieu); return PHIEU('Nháp', daLuu, { ai_trang_thai: 'Đã đọc' }); },
+      gui: () => PHIEU('Chờ Kế toán', daLuu, { quyen: { sua: 0, duyet: 0 } }),
+    };
+    const a = appMoi(may, ['soan']);
+    await a.mo(() => a.g.dxMo('DXCT-26-12-0002'));
+    assert(a.html().indexOf('Máy không đọc được số trên sổ') >= 0 && a.html().indexOf('1 dòng cần chọn') >= 0, 'dòng thiếu số hiện vàng, đếm là dòng chờ');
+    const truoc = a.goi.length;
+    await a.nut('dxGui');
+    assert.equal(a.goi.length, truoc, 'còn dòng thiếu số: không gửi');
+    await a.go('[data-dxcsl="s0|1"]', '120');
+    await a.nut('dxGui');
+    assert.deepEqual(a.goi.slice(-2).map(x => x.m.split('.').pop()), ['luu', 'gui'], 'nhập số xong thì gửi');
+    assert.deepEqual([daLuu.dong[0].con.dong[1].sl, daLuu.dong[0].con.dong[1].xem_so], [120, undefined], 'gửi số mới, bỏ dấu cần nhập');
+  }
+  console.log('de_xuat_cong_thuc_656: 10 nhóm ca đạt');
 })().catch(e => { console.error(e); process.exit(1); });

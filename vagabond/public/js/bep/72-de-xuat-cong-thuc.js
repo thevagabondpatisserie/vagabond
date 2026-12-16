@@ -124,7 +124,7 @@ function dxChupSo() {
 function dxDem(dl) {
   var khop = 0, cho = 0;
   (dl.dong || []).forEach(function (x) {
-    ((x.con || {}).dong || []).forEach(function (y) { if (y.can_chon && !y.ma) cho++; else khop++; });
+    ((x.con || {}).dong || []).forEach(function (y) { if ((y.can_chon && !y.ma) || y.xem_so) cho++; else khop++; });
   });
   return { khop: khop, cho: cho };
 }
@@ -391,7 +391,9 @@ function scrDxSua(name) {
     var cm = t.getAttribute('data-dxme');
     if (cm) { var z = timDong(cm); if (z) { z.con = z.con || { me: 0, dong: [] }; z.con.me = dxSo(t.value); } return; }
     var cs = t.getAttribute('data-dxcsl');
-    if (cs) { var q = cs.split('|'), w = timDong(q[0]); if (w && w.con && w.con.dong[+q[1]]) w.con.dong[+q[1]].sl = dxSo(t.value); }
+    if (cs) { var q = cs.split('|'), w = timDong(q[0]); var yy = w && w.con && w.con.dong[+q[1]];
+      /* v880: Bếp nhập lại số thì bỏ dấu "cần nhập lại số" (Codex #839). */
+      if (yy) { yy.sl = dxSo(t.value); if (yy.xem_so && yy.sl > 0) delete yy.xem_so; } }
   }
 
   function dxBam(e) {
@@ -648,11 +650,13 @@ function dxCon(x, sua) {
       if (y.can_chon && !y.ma) return dxDongCho(x, y, i, sua);
       var soGhi = (y.viet && y.viet !== y.ten) ? ' · sổ ghi "' + h(y.viet) + '"' : '';
       var cot = (y.sl_cot && y.sl_cot.length) ? ' · cột sau: ' + h(y.sl_cot.join(' · ')) : '';
-      return '<div style="display:flex;gap:8px;align-items:flex-end;margin-top:7px"><div style="flex:1;min-width:0;font-size:14px">' + h(y.ten || y.ma || '') +
-        '<div class="l2">' + (y.ma ? h(y.ma) : 'thành phần mới trong phiếu') + soGhi + cot + '</div></div>' +
+      var xem = y.xem_so ? '<div style="font-size:13px;color:#92400e">⚠️ ' + h(y.xem_so) + '</div>' : '';
+      return (y.xem_so ? '<div style="background:#fff7e0;border-radius:10px;padding:2px 10px 8px;margin-top:7px">' : '') +
+        '<div style="display:flex;gap:8px;align-items:flex-end;margin-top:7px"><div style="flex:1;min-width:0;font-size:14px">' + h(y.ten || y.ma || '') +
+        '<div class="l2">' + (y.ma ? h(y.ma) : 'thành phần mới trong phiếu') + soGhi + cot + '</div>' + xem + '</div>' +
         '<input class="nt" type="number" inputmode="decimal" data-dxcsl="' + h(x.id) + '|' + i + '" value="' + (y.sl ? h(String(y.sl)) : '') + '" placeholder="' + h(y.dvt || 'Gram') + '"' +
         (sua ? '' : ' disabled') + ' style="height:44px;width:96px;font-size:15px">' +
-        (sua ? '<button class="btn gh" data-dxcbo="' + h(x.id) + '|' + i + '" style="width:44px;min-height:44px;flex:0 0 44px;color:#b3261e">&times;</button>' : '') + '</div>';
+        (sua ? '<button class="btn gh" data-dxcbo="' + h(x.id) + '|' + i + '" style="width:44px;min-height:44px;flex:0 0 44px;color:#b3261e">&times;</button>' : '') + '</div>' + (y.xem_so ? '</div>' : '');
     }).join('') +
     (sua ? '<div class="row2" style="margin-top:8px"><button class="btn gh" data-dxcco="' + h(x.id) + '" style="' + DX_NUT + '">+ Nguyên liệu</button>' +
       '<button class="btn gh" data-dxcmoi="' + h(x.id) + '" style="' + DX_NUT + '">+ Thành phần mới</button></div>' : '') + '</div>';
@@ -671,8 +675,21 @@ function dxDongCho(x, y, i, sua) {
     }).join('') + '<div class="chip" data-dxctim="' + k + '" style="' + DX_NUT + '">🔍 Tìm mã khác</div></div>' : '') + '</div>';
 }
 
+/* v880 (Codex #839): đổi đơn vị theo mã thì đổi cả số (1 Kg thành 1000 Gram); không đổi
+   được (Ml sang Gram) thì giữ số nhưng bắt Bếp nhập lại, không coi là đã khớp. */
+var DX_HE_SO = { 'Kg|Gram': 1000, 'Lít|Ml': 1000 };
+function dxQuyDoi(sl, tu, den) {
+  if (!tu || tu === den) return sl;
+  if (DX_HE_SO[tu + '|' + den]) return Math.round(sl * DX_HE_SO[tu + '|' + den] * 10000) / 10000;
+  if (DX_HE_SO[den + '|' + tu]) return Math.round(sl / DX_HE_SO[den + '|' + tu] * 1000000) / 1000000;
+  return null;
+}
 function dxDatMa(y, ma, ten, dvt) {
-  y.ma = ma; y.ten = ten || ma; y.dvt = dvt || y.dvt || 'Gram';
+  var den = dvt || y.dvt || 'Gram', tu = y.dvt_so === undefined ? (y.can_chon ? y.dvt : den) : y.dvt_so;
+  var q = y.sl ? dxQuyDoi(y.sl, tu, den) : y.sl;
+  if (q === null) y.xem_so = 'Sổ ghi ' + y.sl + ' ' + tu + ', mã tính bằng ' + den + ': nhập lại số.';
+  else y.sl = q;
+  y.ma = ma; y.ten = ten || ma; y.dvt = den; y.dvt_so = den;
   delete y.can_chon; delete y.chon; delete y.dong_id;
 }
 

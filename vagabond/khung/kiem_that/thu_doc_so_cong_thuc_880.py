@@ -43,12 +43,12 @@ def _chup_so():
 		{"ma": duong, "ten": "Đường cát trắng", "dvt": dvt}]
 	tra_loi = json.dumps({"ten_banh": "Bánh thử " + tag, "cong_thuc": [
 		{"ten": "Đào confit", "me": None, "dong": [
-			{"viet": "Đào ngâm hộp", "sl": 300, "dvt": "g", "chac": True},
-			{"viet": "Đường", "sl": 100, "dvt": "g", "chac": True},
-			{"viet": "Đào", "sl": 100, "dvt": "g", "chac": True}]},
+			{"viet": "Đào ngâm hộp", "sl": 300, "dvt": "", "chac": True},
+			{"viet": "Đường", "sl": 100, "dvt": "", "chac": True},
+			{"viet": "Đào", "sl": 100, "dvt": "", "chac": True}]},
 		{"ten": "Ganache đào", "me": 600, "dong": [
-			{"viet": "Đào confit", "sl": 250, "dvt": "g", "chac": True},
-			{"viet": "Đường", "sl": 50, "dvt": "g", "chac": True}]}]}, ensure_ascii=False)
+			{"viet": "Đào confit", "sl": 250, "dvt": "", "chac": True},
+			{"viet": "Đường", "sl": 50, "dvt": "", "chac": True}]}]}, ensure_ascii=False)
 
 	with um.patch.object(ds, "_xep", lambda name: None), um.patch.object(dx, "_bao_khai", lambda doc: None):
 		r = ds.doc_anh(json.dumps([JPG]))
@@ -81,14 +81,16 @@ def _chup_so():
 		except frappe.ValidationError:
 			dung("còn dòng vàng thì Gửi bị chặn", True)
 
-		# Bếp bấm chọn Đào tươi rồi Gửi (app lưu trước rồi gửi), mẻ để trống cho máy cộng.
+		# Bếp bấm chọn Đào tươi, ghi mẻ ra rồi Gửi (app lưu trước rồi gửi). Sổ không ghi đơn
+		# vị nên dòng lấy đơn vị kho của mã (mã thử của bench không tính bằng gram).
+		la("sổ không ghi đơn vị: dòng lấy đơn vị của mã", c0[0]["dvt"], dvt)
 		c0[2].update({"ma": dao_tuoi, "ten": "Đào tươi", "dvt": dvt})
-		d["dong"][0]["con"]["me"] = ""
+		d["dong"][0]["con"]["me"] = 500
 		dx.luu(name, r["ten_banh"], json.dumps(d), dx.LOAI_MOI)
 		r = dx.gui(name)
 		la("gửi xong thành Chờ Kế toán dù chưa cấp, chưa size", r["trang_thai"], dx.TT_CHO)
 		d = r["du_lieu"]
-		la("mẻ trống thành tổng gram 500", float(d["dong"][0]["con"]["me"]), 500.0)
+		la("mẻ Bếp ghi giữ nguyên", float(d["dong"][0]["con"]["me"]), 500.0)
 		dung("dòng đã chọn bỏ dấu chờ", "can_chon" not in d["dong"][0]["con"]["dong"][2])
 
 		# Kế toán xếp: Đào confit vào cấp 1, Ganache vào cấp 2, size 16.

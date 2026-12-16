@@ -74,9 +74,28 @@ def _so(x):
 
 
 def dvt_chuan(s):
-	"""Đơn vị chữ trên sổ thành đơn vị ERP; trống hay lạ thì Gram (sổ bếp ghi gram). THUẦN."""
+	"""Đơn vị chữ trên sổ thành đơn vị ERP. Trống thì "" (dùng đơn vị của mã); chữ lạ
+	(muỗng, chén...) thì None: dòng phải để Bếp kiểm lại số, không tự coi là gram. THUẦN."""
 	k = dx.chuan_hoa(s).replace(" ", "")
-	return CAC_DVT.get(k, "Gram")
+	if not k:
+		return ""
+	return CAC_DVT.get(k)
+
+
+# Đổi được giữa hai đơn vị thì nhân hệ số; còn lại (Ml sang Gram, Quả sang Gram) không đoán.
+HE_SO = {("Kg", "Gram"): 1000, ("Lít", "Ml"): 1000}
+
+
+def quy_doi(sl, tu, den):
+	"""Số lượng theo đơn vị sổ (tu) đổi sang đơn vị của mã (den). Không đổi được thì None.
+	Codex #839: đổi đơn vị mà giữ số (1 kg thành 1 Gram) làm sai công thức. THUẦN."""
+	if not tu or tu == den:
+		return sl
+	if (tu, den) in HE_SO:
+		return round(sl * HE_SO[(tu, den)], 4)
+	if (den, tu) in HE_SO:
+		return round(sl / HE_SO[(den, tu)], 6)
+	return None
 
 
 def lay_json(chu):
@@ -95,8 +114,9 @@ def lay_json(chu):
 
 def doc_tra_loi(chu):
 	"""Câu trả lời của AI thành {"ten_banh", "cong_thuc": [{"ten", "me", "cot", "dong": [...]}]}.
-	Bỏ dòng không tên hoặc không số, bỏ công thức không còn dòng. Không đọc được thì
-	ValueError (câu báo cho người dùng). THUẦN."""
+	Bỏ dòng không tên, bỏ công thức không còn dòng. Dòng có tên mà không đọc được số
+	vẫn GIỮ (sl None) để Bếp nhập lại, không bỏ âm thầm (Codex #839). Không đọc được
+	thì ValueError (câu báo cho người dùng). THUẦN."""
 	v = lay_json(chu)
 	if v is None:
 		raise ValueError("Máy chưa đọc được trang sổ. Chụp lại rõ hơn, đủ sáng, thẳng trang.")
@@ -110,18 +130,21 @@ def doc_tra_loi(chu):
 				continue
 			viet = str(d.get("viet") or "").strip()[:140]
 			sl = _so(d.get("sl"))
-			if not viet or sl is None:
+			if not viet:
 				continue
 			khac = [s for s in (_so(x) for x in (d.get("sl_cot") or []) if not isinstance(d.get("sl_cot"), str)) if s is not None]
-			dong.append({"viet": viet, "sl": sl, "dvt": dvt_chuan(d.get("dvt")), "sl_cot": khac[:6],
-				"chac": d.get("chac") is not False})
+			dv = dvt_chuan(d.get("dvt"))
+			y = {"viet": viet, "sl": sl, "dvt": dv or "", "sl_cot": khac[:6], "chac": d.get("chac") is not False}
+			if dv is None:
+				y["dvt_la"] = str(d.get("dvt")).strip()[:20]
+			dong.append(y)
 		if not dong:
 			continue
 		cot = [str(x).strip()[:20] for x in (c.get("cot") or []) if str(x).strip()] if isinstance(c.get("cot"), list) else []
 		ra["cong_thuc"].append({"ten": str(c.get("ten") or "").strip()[:140] or "Công thức %d" % (len(ra["cong_thuc"]) + 1),
 			"me": _so(c.get("me")), "cot": cot[:6], "dong": dong})
 	if not ra["cong_thuc"]:
-		raise ValueError("Máy không thấy dòng nguyên liệu nào có số trên ảnh. Chụp gần hơn, đủ sáng.")
+		raise ValueError("Máy không thấy dòng nguyên liệu nào trên ảnh. Chụp gần hơn, đủ sáng.")
 	return ra
 
 
@@ -155,7 +178,7 @@ def dung_nhap(kq, tim_ung_vien, id_moi=None):
 	tim_ung_vien(viet) -> [{"ma", "ten", "dvt"}] (phần chạm hệ đưa vào).
 	Mỗi công thức con là một thành phần mới có công thức con. Dòng nguyên liệu trùng
 	tên một công thức con khác trong cùng phiếu thì trỏ vào nó (dong_id), không tìm mã.
-	Mẻ ra: sổ ghi thì giữ, không thì cộng các dòng gram. Bếp không chọn cấp (dich trống):
+	Mẻ ra: sổ ghi thì giữ, không thì để trống cho lúc lưu cộng. Bếp không chọn cấp (dich trống):
 	Kế toán xếp lúc lên mã."""
 	id_moi = id_moi or (lambda i: "s%d" % i)
 	ct = kq.get("cong_thuc") or []
@@ -164,24 +187,40 @@ def dung_nhap(kq, tim_ung_vien, id_moi=None):
 	for i, c in enumerate(ct):
 		con = []
 		for d in c["dong"]:
-			y = {"viet": d["viet"], "ten": d["viet"], "sl": d["sl"], "dvt": d["dvt"]}
+			so = d.get("dvt") or ""
+			y = {"viet": d["viet"], "ten": d["viet"], "sl": d["sl"] or 0, "dvt": so or "Gram", "dvt_so": so}
 			if d.get("sl_cot"):
 				y["sl_cot"] = d["sl_cot"]
+			if d.get("dvt_la"):
+				y["xem_so"] = 'Sổ ghi đơn vị "%s": nhập lại số theo đơn vị của mã.' % d["dvt_la"]
+			if not d["sl"]:
+				y["xem_so"] = "Máy không đọc được số trên sổ: nhập số."
 			trong = [ids[j] for j, k in enumerate(ct) if j != i and _cung_ten(d["viet"], k["ten"])]
 			if trong:
 				y["dong_id"] = trong[0]
 				y["ten"] = ct[ids.index(trong[0])]["ten"]
 				y["dvt"] = "Gram"
+				if d["sl"] and quy_doi(d["sl"], so, "Gram") is None:
+					y["xem_so"] = "Sổ ghi %s %s, thành phần trong phiếu tính bằng gram: nhập lại số." % (d["sl"], so)
+				elif d["sl"]:
+					y["sl"] = quy_doi(d["sl"], so, "Gram")
 			else:
 				k = khop_ma(d["viet"], tim_ung_vien(d["viet"]), d.get("chac", True))
-				if k["ma"]:
-					u = [x for x in tim_ung_vien(d["viet"]) if x["ma"] == k["ma"]][0]
-					y.update({"ma": u["ma"], "ten": u.get("ten") or u["ma"], "dvt": u.get("dvt") or y["dvt"]})
+				u = [x for x in tim_ung_vien(d["viet"]) if x["ma"] == k["ma"]][:1] if k["ma"] else []
+				dv = (u[0].get("dvt") or "Gram") if u else ""
+				q = quy_doi(d["sl"], so, dv) if u and d["sl"] else None
+				if u and (q is not None or not d["sl"]):
+					y.update({"ma": u[0]["ma"], "ten": u[0].get("ten") or u[0]["ma"], "dvt": dv})
+					if q is not None:
+						y["sl"] = q
 				else:
+					# Đơn vị sổ không đổi được sang đơn vị của mã: để Bếp chọn, không tự khớp.
 					y["can_chon"] = 1
-					y["chon"] = k["chon"]
+					y["chon"] = k["chon"] or [{"ma": x["ma"], "ten": x.get("ten") or x["ma"], "dvt": x.get("dvt") or "Gram"} for x in u]
 			con.append(y)
-		me = c.get("me") or tong_gram(con)
+		# Sổ không ghi mẻ ra thì để trống: lúc lưu máy cộng các dòng gram theo số Bếp đã sửa
+		# (chuan_bi_luu), không chốt tổng từ số máy vừa đọc.
+		me = c.get("me") or 0
 		x = {"id": ids[i], "ten": c["ten"], "viet": c["ten"], "dvt": "Gram", "dich": "", "gram": {},
 			"con": {"me": me, "dong": con}}
 		if c.get("cot"):
@@ -203,7 +242,7 @@ def dem(du_lieu):
 		for y in ((x.get("con") or {}).get("dong") or []):
 			if not isinstance(y, dict):
 				continue
-			if y.get("can_chon") and not y.get("ma"):
+			if (y.get("can_chon") and not y.get("ma")) or y.get("xem_so"):
 				cho += 1
 			else:
 				khop += 1

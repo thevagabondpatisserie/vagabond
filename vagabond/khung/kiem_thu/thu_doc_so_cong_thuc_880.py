@@ -42,13 +42,13 @@ TRA_LOI = """Đây là kết quả:
    {"viet": "Đường", "sl": 80, "dvt": "", "chac": true},
    {"viet": "Đào", "sl": 50, "dvt": "g", "chac": true},
    {"viet": "Trứng", "sl": 2, "dvt": "quả", "chac": true},
-   {"viet": "khuấy đều", "sl": null}
+   {"viet": "", "sl": 5}
  ]},
  {"ten": "Ganache đào", "me": 900, "dong": [
    {"viet": "Kem sữa béo", "sl": 400, "dvt": "ml", "chac": false},
    {"viet": "Dao confit", "sl": 200, "dvt": "g", "chac": true}
  ]},
- {"ten": "Ghi chú", "dong": [{"viet": "để lạnh qua đêm", "sl": "?"}]}
+ {"ten": "Ghi chú", "dong": [{"viet": "", "sl": 3}]}
 ]}
 ```"""
 
@@ -60,23 +60,23 @@ def _mo_hinh():
 	dung("lời hỏi không chứa mã danh mục (không gửi danh mục cho AI)", "NVL" not in x.HOI and "NVL" not in x.HE_THONG)
 
 
-@ca("v880: đọc câu trả lời AI: bóc khối JSON, đổi số dấu phẩy, bỏ dòng không số, bỏ công thức rỗng")
+@ca("v880: đọc câu trả lời AI: bóc khối JSON, đổi số dấu phẩy, bỏ dòng không tên, bỏ công thức rỗng")
 def _doc():
 	kq = x.doc_tra_loi(TRA_LOI)
 	la("tên bánh", kq["ten_banh"], "Bánh Đào Thử")
 	la("hai công thức còn dòng (Ghi chú bị bỏ)", [c["ten"] for c in kq["cong_thuc"]], ["Đào confit", "Ganache đào"])
 	d0 = kq["cong_thuc"][0]["dong"]
-	la("bỏ dòng cách làm không số", [d["viet"] for d in d0], ["Đào ngâm hộp", "Đường", "Đào", "Trứng"])
+	la("bỏ dòng không tên", [d["viet"] for d in d0], ["Đào ngâm hộp", "Đường", "Đào", "Trứng"])
 	la("300,5 thành 300.5", d0[0]["sl"], 300.5)
 	la("cột sau giữ số", d0[0]["sl_cot"], [601.0])
-	la("đơn vị trống là Gram", d0[1]["dvt"], "Gram")
+	la("đơn vị trống để trống (dùng đơn vị của mã)", d0[1]["dvt"], "")
 	la("quả thành Quả", d0[3]["dvt"], "Quả")
 	la("ml thành Ml", kq["cong_thuc"][1]["dong"][0]["dvt"], "Ml")
 	la("chac=false giữ", kq["cong_thuc"][1]["dong"][0]["chac"], False)
 	la("mẻ sổ ghi 900", kq["cong_thuc"][1]["me"], 900.0)
 	la("mẻ null thành None", kq["cong_thuc"][0]["me"], None)
 	nem("không có JSON thì báo chụp lại", lambda: x.doc_tra_loi("Tôi không đọc được"), ValueError)
-	nem("JSON không dòng nào có số thì báo", lambda: x.doc_tra_loi('{"cong_thuc":[{"ten":"a","dong":[{"viet":"b"}]}]}'), ValueError)
+	nem("JSON không dòng nào có tên thì báo", lambda: x.doc_tra_loi('{"cong_thuc":[{"ten":"a","dong":[{"sl":3}]}]}'), ValueError)
 	la("số âm, chữ, True không phải số", [x._so(-1), x._so("abc"), x._so(True), x._so("0")], [None, None, None, None])
 
 
@@ -109,7 +109,8 @@ def _dung():
 	la("tên viết giữ để Kế toán so", c0[0]["viet"], "Đào ngâm hộp")
 	la("Đào: chờ chọn", (c0[2].get("ma"), c0[2].get("can_chon")), (None, 1))
 	la("Trứng 2 quả: đơn vị mã", (c0[3].get("ma"), c0[3]["dvt"]), ("NVLT90006", "Quả"))
-	la("mẻ không ghi: cộng dòng gram (300.5 + 80 + 50, bỏ 2 quả)", d["dong"][0]["con"]["me"], 430.5)
+	la("mẻ không ghi: để trống", d["dong"][0]["con"]["me"], 0)
+	la("còn dòng chờ chọn: lưu chưa cộng mẻ", dx.chuan_bi_luu(json.loads(json.dumps(d)))["dong"][0]["con"]["me"], 0)
 	la("mẻ sổ ghi giữ", d["dong"][1]["con"]["me"], 900.0)
 	c1 = d["dong"][1]["con"]["dong"]
 	la("Kem đọc không rõ: chờ chọn", c1[0].get("can_chon"), 1)
@@ -121,12 +122,13 @@ def _dung():
 @ca("v880: Gửi bị chặn khi còn dòng chờ chọn; Bếp gửi không cần cấp, size; Kế toán Tạo mã vẫn đủ điều")
 def _kiem():
 	d = x.dung_nhap(x.doc_tra_loi(TRA_LOI), tim)
-	loi = dx.kiem_phieu(dx.LOAI_MOI, "Bánh Đào Thử", d, buoc=dx.BUOC_GUI)
+	loi = dx.kiem_phieu(dx.LOAI_MOI, "Bánh Đào Thử", dx.chuan_bi_luu(d), buoc=dx.BUOC_GUI)
 	la("hai dòng chờ chọn chặn gửi", loi, ['Đào confit: sổ ghi "Đào", chọn đúng nguyên liệu.',
 		'Ganache đào: sổ ghi "Kem sữa béo", chọn đúng nguyên liệu.'])
 	d["dong"][0]["con"]["dong"][2].update({"ma": "NVLT90004", "ten": "Đào tươi"})
 	d["dong"][1]["con"]["dong"][0].update({"ma": "NVLT90005", "ten": "Kem sữa béo Gia Lập", "dvt": "Ml"})
-	la("chọn hết: gửi được dù chưa cấp, chưa size", dx.kiem_phieu(dx.LOAI_MOI, "Bánh Đào Thử", d, buoc=dx.BUOC_GUI), [])
+	la("chọn hết: gửi được dù chưa cấp, chưa size", dx.kiem_phieu(dx.LOAI_MOI, "Bánh Đào Thử", dx.chuan_bi_luu(d), buoc=dx.BUOC_GUI), [])
+	la("chọn hết thì lưu cộng mẻ (300.5 + 80 + 50, bỏ 2 quả)", d["dong"][0]["con"]["me"], 430.5)
 	tao = dx.kiem_phieu(dx.LOAI_MOI, "Bánh Đào Thử", d)
 	dung("Tạo mã vẫn bắt chọn size", "Chọn ít nhất một size." in tao)
 	dung("Tạo mã vẫn bắt chọn cấp", any("chọn thành phần này vào ruột" in s for s in tao))
@@ -151,7 +153,14 @@ def _luu():
 	y = d["dong"][0]["con"]["dong"]
 	la("dòng có mã bỏ can_chon, chon", ("can_chon" in y[0], "chon" in y[0]), (False, False))
 	la("dòng chưa mã giữ can_chon", y[1].get("can_chon"), 1)
-	la("mẻ trống = 100 + 30 (bỏ Ml)", d["dong"][0]["con"]["me"], 130.0)
+	la("còn dòng Kem chờ chọn: chưa cộng mẻ", d["dong"][0]["con"]["me"], "")
+	y.pop(1)
+	dx.chuan_bi_luu(d)
+	la("hết dòng chờ: mẻ trống = 100 + 30", d["dong"][0]["con"]["me"], 130.0)
+	d["dong"][0]["con"]["me"] = 0
+	y.append({"viet": "Muối", "ma": "NVLT90010", "sl": 0, "xem_so": "Máy không đọc được số trên sổ: nhập số."})
+	dx.chuan_bi_luu(d)
+	la("dòng cần nhập số: chưa cộng mẻ", d["dong"][0]["con"]["me"], 0)
 	la("mẻ đã ghi giữ", d["dong"][1]["con"]["me"], 777)
 	la("dòng có mã (không phải thành phần mới) không đụng", d["dong"][2]["con"]["me"], 0)
 	la("một nguồn tổng gram", x.tong_gram(y), dx.tong_gram_con(y))
@@ -169,3 +178,44 @@ def _anh():
 	to = base64.b64encode(b"\xff\xd8\xff" + b"0" * (x.BYTE_TOI_DA + 1)).decode()
 	nem("quá 4 MB", lambda: x.giai_anh([to]), ValueError)
 	la("WebP", x.loai_anh(b"RIFF\x00\x00\x00\x00WEBPVP8 "), "image/webp")
+
+
+@ca("v880 Codex #839: đơn vị sổ khác đơn vị mã thì đổi cả số hoặc bắt nhập lại; dòng không đọc được số vẫn giữ và chặn gửi")
+def _codex_839():
+	dm = [{"ma": "NVLT90001", "ten": "Bơ lạt Gia Lập 82%", "dvt": "Gram"}, {"ma": "NVLT90005", "ten": "Kem sữa béo Gia Lập", "dvt": "Gram"},
+		{"ma": "NVLT90002", "ten": "Đường cát trắng", "dvt": "Gram"}, {"ma": "NVLT90009", "ten": "Sữa tươi Gia Lập", "dvt": "Lít"}]
+
+	def tim2(viet):
+		return [u for u in dm if dx.xep_goi_y(viet, [u])]
+	kq = x.doc_tra_loi(json.dumps({"cong_thuc": [{"ten": "Kem bơ", "dong": [
+		{"viet": "Bơ lạt", "sl": 1, "dvt": "kg", "chac": True},
+		{"viet": "Kem sữa béo", "sl": 400, "dvt": "ml", "chac": True},
+		{"viet": "Đường cát trắng", "sl": None, "chac": False},
+		{"viet": "Sữa tươi", "sl": 250, "dvt": "ml", "chac": True},
+		{"viet": "Bơ lạt", "sl": 2, "dvt": "muỗng", "chac": True}]}]}, ensure_ascii=False))
+	la("dòng không đọc được số vẫn giữ", [d["viet"] for d in kq["cong_thuc"][0]["dong"]], ["Bơ lạt", "Kem sữa béo", "Đường cát trắng", "Sữa tươi", "Bơ lạt"])
+	la("đơn vị lạ ghi lại chữ sổ", kq["cong_thuc"][0]["dong"][4].get("dvt_la"), "muỗng")
+	d = x.dung_nhap(kq, tim2)
+	c = d["dong"][0]["con"]["dong"]
+	la("1 kg bơ thành 1000 Gram", (c[0].get("ma"), c[0]["sl"], c[0]["dvt"]), ("NVLT90001", 1000.0, "Gram"))
+	la("400 ml kem, mã tính Gram: không tự khớp, để Bếp chọn", (c[1].get("ma"), c[1].get("can_chon"), c[1]["sl"]), (None, 1, 400.0))
+	la("đường không số, AI không chắc: chờ chọn và cần nhập số", (c[2].get("can_chon"), c[2]["sl"], bool(c[2].get("xem_so"))), (1, 0, True))
+	la("250 ml sữa thành 0.25 Lít", (c[3].get("ma"), c[3]["sl"], c[3]["dvt"]), ("NVLT90009", 0.25, "Lít"))
+	dung("2 muỗng: cần nhập lại số", bool(c[4].get("xem_so")))
+	la("đếm: dòng cần nhập số là dòng chờ", x.dem(d), {"khop": 2, "cho": 3})
+	c4 = dict(c[4])
+	loi = dx.kiem_phieu(dx.LOAI_MOI, "B", dx.chuan_bi_luu(d), buoc=dx.BUOC_GUI)
+	dung("dòng không số chặn gửi", any("Đường cát trắng" in s for s in loi))
+	dung("dòng đơn vị lạ chặn gửi", any("muỗng" in s for s in loi))
+	c[1].update({"ma": "NVLT90005", "dvt": "Gram", "sl": 380})
+	c[1].pop("can_chon")
+	c[2].update({"ma": "NVLT90002", "dvt": "Gram"})
+	c[2].pop("can_chon")
+	for y in (c[2], c[4]):
+		y["sl"] = 30
+		y.pop("xem_so")
+	la("nhập lại số xong thì gửi được", dx.kiem_phieu(dx.LOAI_MOI, "B", dx.chuan_bi_luu(d), buoc=dx.BUOC_GUI), [])
+	la("quy đổi: không đổi được Ml sang Gram", [x.quy_doi(1, "Kg", "Gram"), x.quy_doi(500, "Gram", "Kg"), x.quy_doi(5, "Ml", "Gram"), x.quy_doi(5, "", "Quả")],
+		[1000, 0.5, None, 5])
+	la("lưu: mẻ cộng số Bếp đã sửa (1000 + 380 + 30 + 30)", dx.chuan_bi_luu(d)["dong"][0]["con"]["me"], 1440.0)
+	la("dòng đơn vị lạ chỉ có mã khi khớp chắc", c4.get("ma"), "NVLT90001")
