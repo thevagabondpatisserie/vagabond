@@ -1561,10 +1561,23 @@ def _ky_the(nguon):
 			"tu_ngay": ["<=", nguon.den_ngay], "den_ngay": [">=", nguon.tu_ngay]},
 			fields=["name", "tu_ngay", "den_ngay", "du_lieu", "duong_vao"], limit_page_length=20)
 		ban = khop.ban_pdf_cung_ky(nguon.tu_ngay, nguon.den_ngay, [dict(name=u.name, tu_ngay=u.tu_ngay, den_ngay=u.den_ngay,
-			ky_the=json.loads(u.du_lieu or "{}").get("ky_the")) for u in uv if (u.duong_vao or "") not in ("Chờ duyệt", "Từ chối")])
+			ky_the=json.loads(u.du_lieu or "{}").get("ky_the"), the=_the_nguon(u.name, u.du_lieu))
+			for u in uv if (u.duong_vao or "") not in ("Chờ duyệt", "Từ chối")], the=_the_nguon(nguon.name, nguon.du_lieu))
 		if ban:
 			kt = khop.ky_the_theo_ban_goc(kt, ban)
 	_ghi_them(nguon.name, ky_the=kt)
+
+
+def _the_nguon(ten, du_lieu):
+	"""Bốn số cuối các thẻ của một nguồn sao kê thẻ: ô them.the lúc đọc tệp, không
+	có thì lấy từ căn cước giao dịch các dòng."""
+	from vagabond import chi_phi_meta as M
+
+	the = (json.loads(du_lieu or "{}").get("them") or {}).get("the") or []
+	if not the:
+		the = [(M.tach_su_kien(m) or {}).get("the4") for m in frappe.get_all(DT_DONG, filters={"nguon": ten, "trang_thai_khop": ["!=", khop.DA_THAY]},
+			pluck="ma_su_kien", limit_page_length=0)]
+	return {str(x)[-4:] for x in the if x}
 
 
 def ket_qua_noi_the(dong, theo_meta, chung_tu=None):
@@ -2167,7 +2180,7 @@ def chon_nguon_noi_lai(ds, toi_da, lan_thu=None):
 	kẹt thì lượt nào cũng chọn lại đúng 60 nguồn đó, nguồn cũ hơn không bao giờ
 	tới lượt cho tới khi rơi khỏi cửa sổ 30 ngày. lan_thu: {tên: giờ thử gần nhất}."""
 	lan = lan_thu or {}
-	ra = [r for r in ds if r.get("duong_vao") != "Từ chối" and int(r.get("so_chua_noi") or 0) > 0]
+	ra = [r for r in ds if r.get("duong_vao") != "Từ chối" and khop.can_noi_lai(r)]
 	ra.sort(key=lambda r: (str(r.get("den_ngay") or ""), r.get("name") or ""), reverse=True)
 	ra.sort(key=lambda r: str(lan.get(r.get("name")) or ""))
 	return ra[:max(0, int(toi_da))]
@@ -2198,9 +2211,9 @@ def doi_chieu_lai_dong(hom_nay=None, tu_ngay=None, toi_da=None):
 	vá chạy một lần (từ 01/10/2026)."""
 	hom = hom_nay or frappe.utils.nowdate()
 	tu = tu_ngay or frappe.utils.add_days(hom, -max(NGAY_NOI_LAI_NHOM.values()))
-	ds = frappe.get_all(DT_NGUON, filters={"nhom": ["in", list(NHOM_NOI_LAI)], "trang_thai": "Đã nhận", "so_chua_noi": [">", 0],
-		"den_ngay": [">=", tu]}, fields=["name", "nhom", "duong_vao", "so_chua_noi", "den_ngay"], limit_page_length=0)
-	ds = [r for r in ds if con_trong_cua_so(r, hom, tu_ngay)]
+	ds = frappe.get_all(DT_NGUON, filters={"nhom": ["in", list(NHOM_NOI_LAI)], "trang_thai": "Đã nhận",
+		"den_ngay": [">=", tu]}, fields=["name", "nhom", "duong_vao", "so_chua_noi", "den_ngay", "kiem_so_du"], limit_page_length=0)
+	ds = [r for r in ds if khop.can_noi_lai(r) and con_trong_cua_so(r, hom, tu_ngay)]
 	lan_thu = _doc_lan_thu()
 	chon = chon_nguon_noi_lai(ds, TOI_DA_NOI_LAI if toi_da is None else toi_da, lan_thu)
 	doi, da_thu = 0, []
@@ -2210,9 +2223,10 @@ def doi_chieu_lai_dong(hom_nay=None, tu_ngay=None, toi_da=None):
 			# Cùng khoá với lượt nhận tệp và nút Đối chiếu lại; khoá commit để mở
 			# ảnh dữ liệu mới, nên đọc lại nguồn SAU khi có khoá.
 			with khoa_doi_chieu():
-				n = frappe.db.get_value(DT_NGUON, r.name, ["trang_thai", "duong_vao", "so_chua_noi", "nhom"], as_dict=True)
+				n = frappe.db.get_value(DT_NGUON, r.name, ["trang_thai", "duong_vao", "so_chua_noi", "nhom", "kiem_so_du"],
+					as_dict=True)
 				if not n or n.nhom not in NHOM_NOI_LAI or n.trang_thai != "Đã nhận" or n.duong_vao == "Từ chối" \
-						or not int(n.so_chua_noi or 0):
+						or not khop.can_noi_lai(n):
 					continue
 				_doi_chieu(r.name)
 				if int(frappe.db.get_value(DT_NGUON, r.name, "so_chua_noi") or 0) != int(n.so_chua_noi or 0):
