@@ -151,7 +151,7 @@ def cong_ty_cua_tk():
 	return {r["name"]: r.get("company") or "" for r in bank_account_cong_ty()}
 
 
-def dong_cua(g, chieu, nhan=None, cty_tk=None, cho=None):
+def dong_cua(g, chieu, nhan=None, cty_tk=None, cho=None, bang_va=None):
 	"""Một dòng của màn cho một khoản do tien_vao, tien_ra đọc: MỘT chỗ gọi tcc.dong_man, cho cả màn
 	và cửa duyệt (sao_ke_duyet đọc lại bút toán máy soạn ở đây, không tự tính lần hai).
 
@@ -162,7 +162,7 @@ def dong_cua(g, chieu, nhan=None, cty_tk=None, cho=None):
 	cty = cty_tk.get(g.get("tk")) or ""
 	if chieu == VAO and cty not in cho:
 		cho[cty] = tk_cho_doi_tac(cty)
-	return tcc.dong_man(g, chieu, g["con"], nhan, cho.get(cty) if chieu == VAO else None)
+	return tcc.dong_man(g, chieu, g["con"], nhan, cho.get(cty) if chieu == VAO else None, bang_va)
 
 
 @frappe.whitelist()
@@ -174,7 +174,11 @@ def danh_sach(chieu="", nhom="", so_ngay=0, tu_khoa=""):
 	nhan = _nhan_tk()
 	cty_tk, cho = cong_ty_cua_tk(), {}
 	tk = tk_cong_ty()
-	tho = [dong_cua(g, VAO, nhan, cty_tk, cho) for g in tien_vao(0, tk)] + \
+	# v839: tiền vào tài khoản ảo nào (điểm bán, đơn web) để kế toán khỏi đoán "VAGABOND1".
+	from vagabond import doi_soat_ck as dsck
+
+	va = dsck.bang_dau_he()
+	tho = [dong_cua(g, VAO, nhan, cty_tk, cho, va) for g in tien_vao(0, tk)] + \
 		[dong_cua(g, RA, nhan, cty_tk, cho) for g in tien_ra(0, tk)]
 	from frappe.utils import nowdate
 

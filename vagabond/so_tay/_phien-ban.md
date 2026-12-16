@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v839
+- Xuất hoá đơn công ty (hoá đơn đỏ, VAT) cho khách
+- Tặng quà khách VIP: nhắc đóng đợt đã hết hạn
+- Sao kê chưa có chứng từ: tiền đơn web vào tài khoản ảo chung
+
 ## v835
 - Báo cáo BC19: đơn web đến từ Google và các kênh khác
 
