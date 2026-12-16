@@ -255,20 +255,24 @@ def _la_hang_ton(ma):
 
 def can_cua(si, kho):
 	"""Lượng phải trừ theo (mã, kho điểm bán), đúng đơn vị kho của lõi."""
-	return can_tu_dong(si.get("items") or [], si.get("packed_items") or [], kho)
+	return can_tu_dong(si.get("items") or [], si.get("packed_items") or [], kho, si.get("posting_date"))
 
 
-def can_tu_dong(items, packed, kho):
+def can_tu_dong(items, packed, kho, ngay=None):
 	"""Một nguồn cho số cần trừ: dùng cho cả một tờ (can_cua) lẫn cả lô (_dung).
 
 	items: dòng hàng có item_code, stock_qty; packed: thành phần bộ có
-	item_code, qty. Chỉ món theo dõi tồn kho.
+	item_code, qty. Món theo dõi tồn kho, cộng nguyên liệu theo công thức của
+	món không theo dõi tồn (v876, tru_nvl_cong_thuc) khi hoá đơn ghi từ ngày bật.
 	"""
 	from vagabond.hach_toan_kho import nhu_cau_kho
+	from vagabond.tru_nvl_cong_thuc import can_cong_thuc
 	dong = [frappe._dict(item_code=d.get("item_code"), warehouse=kho, stock_qty=d.get("stock_qty"))
 		for d in items if _la_hang_ton(d.get("item_code"))]
 	tp = [frappe._dict(item_code=p.get("item_code"), warehouse=kho, qty=p.get("qty"))
 		for p in packed if _la_hang_ton(p.get("item_code"))]
+	tp += [frappe._dict(item_code=ma, warehouse=k, qty=sl)
+		for (ma, k), sl in sorted(can_cong_thuc(items, kho, ngay).items())]
 	return nhu_cau_kho(dong, tp)
 
 
@@ -375,7 +379,8 @@ def _lap_phieu(si, kho, tk632, lay, nguon):
 	se.company = si.company
 	se.from_warehouse = kho
 	se.vgb_hd_tru_bu = si.name
-	se.remarks = ("Trừ kho bù cho hoá đơn %s (bán lúc kho chưa có hàng). Lập bởi: %s." % (si.name, nguon))[:1000]
+	se.remarks = ("Trừ kho bù cho hoá đơn %s (bán lúc kho chưa có hàng, hoặc nguyên liệu theo công thức món "
+		"không theo dõi tồn). Lập bởi: %s." % (si.name, nguon))[:1000]
 	tt = _tt_chi_phi(si)
 	for (ma, k), sl in sorted(lay.items()):
 		dvt = frappe.get_cached_value("Item", ma, "stock_uom")
@@ -536,10 +541,21 @@ def quet_moi_gio():
 # ------------------------------------------------------------ hook
 
 def khi_ghi_so_hd(doc, method=None):
-	"""on_submit Sales Invoice: thiếu hàng thì trừ ngay những món đang có."""
-	if not cint(doc.get("vgb_tru_kho_ban")) or not cint(doc.get("vgb_chua_tru_kho")):
+	"""on_submit Sales Invoice: thiếu hàng thì trừ ngay những món đang có.
+
+	v876: tờ có món bung công thức (tru_nvl_cong_thuc) thì nguyên liệu luôn
+	trừ bằng Phiếu xuất dùng gắn hoá đơn, nên đánh dấu chờ trừ rồi trừ ngay.
+	"""
+	if not cint(doc.get("vgb_tru_kho_ban")):
 		return
 	try:
+		if not cint(doc.get("vgb_chua_tru_kho")):
+			from vagabond.tru_nvl_cong_thuc import can_cong_thuc
+			kho = _kho_diem_ban(doc)
+			if not can_cong_thuc(doc.get("items") or [], kho, doc.get("posting_date")):
+				return
+			_ghi_hd(doc, {"vgb_chua_tru_kho": 1,
+				"vgb_ly_do_chua_tru_kho": "Chờ trừ nguyên liệu theo công thức món không theo dõi tồn."})
 		tru_bu(doc.name, nguon="máy: lúc ghi sổ hoá đơn")
 		# Đọc lại trạng thái vào bản trong bộ nhớ cho các hook sau.
 		for o in ("vgb_chua_tru_kho", "vgb_ly_do_chua_tru_kho", "vgb_tru_bu"):
@@ -661,7 +677,7 @@ def _dung(rows):
 	tam, cap_ton = [], set()
 	for r in rows:
 		kho = _kho_diem_ban(r)
-		can = can_tu_dong(items.get(r.name, []), packed.get(r.name, []), kho) if kho else {}
+		can = can_tu_dong(items.get(r.name, []), packed.get(r.name, []), kho, r.get("posting_date")) if kho else {}
 		cap_ton.update(can)
 		tam.append((r, kho, can, da_ds.get(r.name, {})))
 	ton = _ton(cap_ton)

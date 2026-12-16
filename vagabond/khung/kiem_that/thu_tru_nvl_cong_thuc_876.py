@@ -1,0 +1,174 @@
+"""v876 chạy thật trong điểm lưu: bán món không theo dõi tồn có công thức thì trừ nguyên liệu.
+
+Khải báo 16/12/2026: món nước District 1 đã có công thức (BOM) nhưng tắt theo
+dõi tồn, bấm Bill bán ERP không trừ nguyên liệu. Anh Việt chốt: D1 pha nước thì
+trừ thẳng, không lệnh sản xuất; bán thành phẩm pha tại D1 bung công thức.
+
+Dựng đúng chuỗi người dùng: kế toán có công thức món (kho nguồn là kho điểm
+bán) và ngày bật trong Cài đặt, thu ngân lập hoá đơn bán rồi ghi sổ. Mọi mã,
+kho, công thức là của ca (hậu tố ngẫu nhiên), không đọc hay ghi bản ghi thật.
+Cổng kế toán H10.5: phiếu xuất dùng gắn hoá đơn, sổ kho trừ đúng nguyên liệu,
+Nợ 632 bằng đúng giá trị kho giảm.
+"""
+from unittest.mock import patch
+
+import frappe
+
+from vagabond import hach_toan_kho as hk
+from vagabond import tru_kho_bu as tb
+from vagabond.khung.kiem_that import nen
+from vagabond.khung.kiem_that.nen import ca, dung, la
+from vagabond.khung.kiem_that.thu_hach_toan_kho_542 import _bat, _gl, _hoa_don, _nen, _sach, _so
+from vagabond.khung.kiem_that.thu_ma_cap_so import _mon_thu, _nhom_hang, _uom
+from vagabond.khung.kiem_that.thu_tru_kho_bu_550 import _bu, _nhap, _sle_bu, _ton
+
+
+def _tat_ct():
+	frappe.db.sql("delete from `tabSingles` where doctype=%s and field=%s", ("Vagabond Settings", hk.O_CT_TU))
+	frappe.clear_document_cache("Vagabond Settings")
+	frappe.clear_cache(doctype="Vagabond Settings")
+	la("đã tắt ngày trừ nguyên liệu theo công thức", hk._moc(hk.O_CT_TU), None)
+	frappe.local.vgb_bom_ct = {}
+
+
+def _sach_ct(ham):
+	import functools
+
+	@functools.wraps(ham)
+	def boc():
+		frappe.local.vgb_bom_ct = {}
+		try:
+			return ham()
+		finally:
+			_tat_ct()
+	return _sach(boc)
+
+
+def _khong_ton(ma, ten):
+	"""Món không theo dõi tồn kho của ca (như món nước, foam pha tại quầy, nước lọc)."""
+	it = frappe.new_doc("Item")
+	it.item_code = ma
+	it.item_name = "Ca kiem tich hop %s %s" % (ten, ma)
+	it.item_group = _nhom_hang()
+	it.stock_uom = _uom()
+	it.is_stock_item = 0
+	it.include_item_in_manufacturing = 1
+	it.flags.ignore_permissions = True
+	it.insert(ignore_permissions=True)
+	nen._DA_TAO.append(("Item", it.name))
+	return it.name
+
+
+def _cong_thuc(ct, mon, ra, dong, kho_nguon):
+	bom = frappe.new_doc("BOM")
+	bom.item = mon
+	bom.company = ct
+	bom.quantity = ra
+	bom.is_active = 1
+	bom.is_default = 1
+	bom.rm_cost_as_per = "Valuation Rate"
+	if kho_nguon:
+		bom.default_source_warehouse = kho_nguon
+		bom.default_target_warehouse = kho_nguon
+	for ma, sl in dong:
+		bom.append("items", {"item_code": ma, "qty": sl, "uom": _uom(), "rate": 1})
+	bom.flags.ignore_permissions = True
+	bom.insert(ignore_permissions=True)
+	bom.submit()
+	nen._DA_TAO.append(("BOM", bom.name))
+	frappe.clear_document_cache("Item", mon)
+	la("công thức là mặc định của món " + mon, frappe.db.get_value("Item", mon, "default_bom"), bom.name)
+	return bom
+
+
+def _dung_mon(ct, kho, kho_nguon=None):
+	"""Ly nước: 10 cacao + 30 nước lọc + 6 foam; foam mẻ 10 ra từ 5 kem."""
+	h = frappe.generate_hash(length=8)
+	cacao = _mon_thu("KT876-CACAO-" + h)
+	kem = _mon_thu("KT876-KEM-" + h)
+	nuoc = _khong_ton("KT876-NUOC-" + h, "nuoc loc")
+	foam = _khong_ton("KT876-FOAM-" + h, "foam pha tai quay")
+	ly = _khong_ton("KT876-LY-" + h, "mon nuoc")
+	nguon = kho if kho_nguon is None else kho_nguon
+	_cong_thuc(ct, foam, 10, [(kem, 5)], nguon)
+	_cong_thuc(ct, ly, 1, [(cacao, 10), (nuoc, 30), (foam, 6)], nguon)
+	return ly, cacao, kem, nuoc, foam
+
+
+def _ghi_so(hd):
+	with patch.object(frappe, "enqueue", lambda *a, **k: None):
+		hd.submit()
+	hd.reload()
+	return hd
+
+
+@ca("v876 bán 2 ly món nước không theo dõi tồn: phiếu xuất dùng gắn hoá đơn trừ cacao 20, kem 6 (bung foam), không trừ nước lọc, Nợ 632")
+@_sach_ct
+def _ban_tru_nvl():
+	ct, kho, tk621, tk154, tk632 = _nen("KT876-")
+	_bat(hk.O_CT_TU)
+	ly, cacao, kem, nuoc, foam = _dung_mon(ct, kho)
+	_nhap(ct, kho, cacao, 100)
+	_nhap(ct, kho, kem, 50)
+	hd = _ghi_so(_hoa_don(ct, ly, 2))
+	la("vẫn ghi sổ doanh thu", hd.docstatus, 1)
+	la("hoá đơn tự nó không trừ kho (món không theo dõi tồn)", hd.update_stock, 0)
+	bu = _bu(hd.name)
+	la("một phiếu xuất dùng gắn hoá đơn", [b.purpose for b in bu], ["Material Issue"])
+	sle = _sle_bu(bu[0].name)
+	la("sổ kho trừ đúng nguyên liệu tại kho điểm bán",
+		sorted((d.item_code, d.warehouse, d.actual_qty) for d in sle), sorted([(cacao, kho, -20), (kem, kho, -6)]))
+	gia = -sum(d.stock_value_difference for d in sle)
+	dung("giá vốn dương", gia > 0)
+	gl = _gl("Stock Entry", bu[0].name)
+	la("Nợ 632 đúng giá trị kho giảm", _so(gl, tk632), round(gia, 2))
+	la("sổ cái cân", round(sum(d.debit - d.credit for d in gl), 2), 0)
+	la("hết Chưa trừ kho", (hd.vgb_chua_tru_kho, hd.vgb_tru_bu), (0, "Đủ"))
+	la("tồn cacao 80, kem 44", (_ton(cacao, kho), _ton(kem, kho)), (80, 44))
+	la("số cần của nút Trừ bù trùng phiếu", tb.can_cua(hd, kho), {(cacao, kho): 20.0, (kem, kho): 6.0})
+	# Huỷ hoá đơn: phiếu huỷ theo, nguyên liệu trở lại kho.
+	hd.flags.ignore_permissions = True
+	hd.cancel()
+	la("phiếu xuất dùng huỷ theo hoá đơn", _bu(hd.name), [])
+	la("nguyên liệu trở lại kho", (_ton(cacao, kho), _ton(kem, kho)), (100, 50))
+
+
+@ca("v876 thiếu nguyên liệu: vẫn bán, hoá đơn Chưa trừ kho; nguyên liệu về thì trừ bù đủ, không trừ hai lần")
+@_sach_ct
+def _thieu_roi_ve():
+	ct, kho, tk621, tk154, tk632 = _nen("KT876-")
+	_bat(hk.O_CT_TU)
+	ly, cacao, kem, nuoc, foam = _dung_mon(ct, kho)
+	_nhap(ct, kho, cacao, 100)
+	hd = _ghi_so(_hoa_don(ct, ly, 1))
+	la("vẫn ghi sổ", hd.docstatus, 1)
+	la("Chưa trừ kho, đã trừ một phần", (hd.vgb_chua_tru_kho, hd.vgb_tru_bu), (1, "Một phần"))
+	dung("lý do nêu nguyên liệu còn chờ", kem in (hd.vgb_ly_do_chua_tru_kho or ""))
+	la("cacao đã trừ 10", _ton(cacao, kho), 90)
+	with patch.object(frappe, "enqueue", lambda *a, **k: None):
+		_nhap(ct, kho, kem, 10)
+	tb.tru_bu_kho(kho=kho, nguon="máy: hàng về kho")
+	hd.reload()
+	la("đủ", (hd.vgb_chua_tru_kho, hd.vgb_tru_bu), (0, "Đủ"))
+	la("kem trừ 3, cacao không trừ lại", (_ton(kem, kho), _ton(cacao, kho)), (7, 90))
+	la("hai phiếu xuất dùng", len(_bu(hd.name)), 2)
+
+
+@ca("v876 không bung khi: hoá đơn trước ngày bật, ngày bật trống, hoặc công thức không ghi kho nguồn là kho điểm bán")
+@_sach_ct
+def _khong_bung():
+	ct, kho, tk621, tk154, tk632 = _nen("KT876-")
+	ly, cacao, kem, nuoc, foam = _dung_mon(ct, kho)
+	_nhap(ct, kho, cacao, 100)
+	_nhap(ct, kho, kem, 50)
+	hd = _ghi_so(_hoa_don(ct, ly, 1))
+	la("ngày bật trống: không phiếu, không chờ trừ", (_bu(hd.name), hd.vgb_chua_tru_kho), ([], 0))
+	_bat(hk.O_CT_TU, frappe.utils.add_days(frappe.utils.today(), 1))
+	hd = _ghi_so(_hoa_don(ct, ly, 1))
+	la("hoá đơn trước ngày bật: không phiếu", (_bu(hd.name), hd.vgb_chua_tru_kho), ([], 0))
+	_bat(hk.O_CT_TU)
+	ly2, cacao2, kem2, nuoc2, foam2 = _dung_mon(ct, kho, kho_nguon="")
+	_nhap(ct, kho, cacao2, 100)
+	hd = _ghi_so(_hoa_don(ct, ly2, 1))
+	la("công thức không ghi kho nguồn (bánh làm ở bếp): không phiếu", (_bu(hd.name), hd.vgb_chua_tru_kho), ([], 0))
+	la("tồn giữ nguyên", (_ton(cacao, kho), _ton(cacao2, kho)), (100, 100))

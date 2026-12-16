@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v876
+- Món nước pha tại quầy trừ nguyên liệu theo công thức
+- Xuất kho phục vụ bán hàng: chốt bao bì, nguyên liệu tại điểm bán
+
 ## v858
 - Hồ sơ chi từ tài khoản công ty có hoá đơn đến sau
 

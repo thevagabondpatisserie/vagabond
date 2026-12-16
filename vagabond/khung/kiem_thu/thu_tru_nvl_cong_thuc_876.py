@@ -1,0 +1,168 @@
+# -*- coding: utf-8 -*-
+"""v876: bán món không theo dõi tồn có công thức thì trừ thẳng nguyên liệu.
+
+Khải báo 16/12/2026: món nước District 1 (mã NU...) đã có công thức nhưng tắt
+theo dõi tồn, bấm Bill bán ERP không trừ nguyên liệu. Anh Việt chốt: D1 pha
+nước thì trừ thẳng, không lệnh sản xuất; bán thành phẩm pha tại D1 bung công
+thức. Mã và số dưới đây là dữ liệu giả cùng dạng.
+
+Sổ kho, sổ cái thật nằm ở bench: vagabond/khung/kiem_that/thu_tru_nvl_cong_thuc_876.py.
+"""
+from types import SimpleNamespace as NS
+from unittest.mock import patch
+
+from vagabond import tru_kho_bu as tb
+from vagabond import tru_nvl_cong_thuc as ct
+from vagabond.khung.kiem_thu.nen import ca, dung, la
+
+KHO = "Kho D1 - TV"
+KHAC = "Kho Q3 - TV"
+
+TON = {"NVL-CACAO", "NVL-SUA", "NVL-KEM", "NVL-DUONG", "BTP-LAB"}
+BOM = {
+	# Ly cacao kem: một ly, nước lọc không theo dõi tồn, foam pha tại quầy.
+	"NU-CACAO-KEM": {"sl": 1, "kho": KHO, "tp": [("NVL-CACAO", 10), ("NUOC", 30), ("NVL-SUA", 50), ("BTP-FOAM", 60)]},
+	# Foam pha tại D1, không theo dõi tồn: mẻ ra 420 g.
+	"BTP-FOAM": {"sl": 420, "kho": KHO, "tp": [("NVL-KEM", 210), ("NVL-DUONG", 42)]},
+	# Trà sữa dùng bán thành phẩm nhận từ Lab (theo dõi tồn): trừ bán thành phẩm.
+	"NU-TRA": {"sl": 1, "kho": KHO, "tp": [("BTP-LAB", 150), ("NVL-SUA", 10)]},
+	# Bánh không theo dõi tồn, công thức không ghi kho nguồn: không bung.
+	"BANH-KHO": {"sl": 1, "kho": "", "tp": [("NVL-KEM", 20)]},
+	# Món pha ở điểm khác.
+	"NU-Q3": {"sl": 1, "kho": KHAC, "tp": [("NVL-SUA", 100)]},
+	# Công thức vòng: A chứa B, B chứa A.
+	"VONG-A": {"sl": 1, "kho": KHO, "tp": [("VONG-B", 1), ("NVL-SUA", 1)]},
+	"VONG-B": {"sl": 1, "kho": KHO, "tp": [("VONG-A", 1), ("NVL-DUONG", 1)]},
+}
+
+
+def _bung(dong, kho=KHO):
+	return ct.bung_cong_thuc(dong, kho, lambda m: m in TON, BOM.get)
+
+
+@ca("v876 bung công thức: ly cacao kem trừ cacao, sữa và nguyên liệu foam theo tỉ lệ mẻ; nước lọc bỏ qua")
+def _cacao():
+	ra = _bung([("NU-CACAO-KEM", 2)])
+	la("đúng từng nguyên liệu", ra, {("NVL-CACAO", KHO): 20.0, ("NVL-SUA", KHO): 100.0,
+		("NVL-KEM", KHO): 60.0, ("NVL-DUONG", KHO): 12.0})
+	dung("không trừ bán thành phẩm foam (đã bung)", ("BTP-FOAM", KHO) not in ra)
+	dung("không trừ nước lọc", ("NUOC", KHO) not in ra)
+
+
+@ca("v876 bán thành phẩm nhận từ Lab (theo dõi tồn) thì trừ bán thành phẩm, không bung tiếp")
+def _btp_lab():
+	la("trà sữa", _bung([("NU-TRA", 3)]), {("BTP-LAB", KHO): 450.0, ("NVL-SUA", KHO): 30.0})
+
+
+@ca("v876 chỉ bung khi kho nguồn của công thức là kho điểm bán; món theo dõi tồn và món không công thức không bung")
+def _pham_vi():
+	la("bánh không ghi kho nguồn", _bung([("BANH-KHO", 5)]), {})
+	la("món của điểm khác bán ở D1", _bung([("NU-Q3", 1)]), {})
+	la("món của điểm khác bán đúng điểm đó", _bung([("NU-Q3", 1)], KHAC), {("NVL-SUA", KHAC): 100.0})
+	la("món theo dõi tồn bán thẳng không bung", _bung([("NVL-SUA", 4)]), {})
+	la("món không công thức", _bung([("LA", 1)]), {})
+	la("không có kho điểm bán", _bung([("NU-TRA", 1)], ""), {})
+	la("số lượng 0 hay âm (dòng trả) không trừ", _bung([("NU-TRA", 0), ("NU-TRA", -1)]), {})
+
+
+@ca("v876 hai ly cùng món trên một tờ cộng dồn; công thức vòng không lặp mãi")
+def _cong_don():
+	la("cộng hai dòng", _bung([("NU-TRA", 1), ("NU-TRA", 2)]), {("BTP-LAB", KHO): 450.0, ("NVL-SUA", KHO): 30.0})
+	ra = _bung([("VONG-A", 1)])
+	la("vòng: mỗi tầng trừ một lần rồi dừng", ra, {("NVL-SUA", KHO): 1.0, ("NVL-DUONG", KHO): 1.0})
+
+
+@ca("v876 số ra của công thức bằng 0 thì không chia, không trừ")
+def _so_ra_0():
+	la("không chia 0", ct.bung_cong_thuc([("X", 1)], KHO, lambda m: m in TON,
+		{"X": {"sl": 0, "kho": KHO, "tp": [("NVL-SUA", 1)]}}.get), {})
+
+
+# ----------------------------------- một nguồn: can_tu_dong gọi bung công thức
+
+class Item(dict):
+	__getattr__ = dict.get
+
+
+def _vua(ngay_bat):
+	f = tb.frappe
+	return [
+		patch.object(f, "get_cached_value", lambda dt, ma, o: (ma in TON) if o == "is_stock_item" else None, create=True),
+		patch.object(f, "_dict", Item, create=True),
+		patch.object(ct, "bom_cua", BOM.get),
+		patch("vagabond.hach_toan_kho._moc", lambda o: ngay_bat if o == "vgb_tru_nvl_ct_tu" else None),
+	]
+
+
+def _chay(vua, ham):
+	for v in vua:
+		v.start()
+	try:
+		return ham()
+	finally:
+		for v in reversed(vua):
+			v.stop()
+
+
+@ca("v876 số cần trừ của hoá đơn (nút Trừ bù, màn Hoá đơn chưa trừ kho, Excel) gồm nguyên liệu theo công thức từ ngày bật")
+def _mot_nguon():
+	items = [{"item_code": "NU-TRA", "stock_qty": 2}, {"item_code": "NVL-SUA", "stock_qty": 5}]
+	ra = _chay(_vua("2026-12-17"), lambda: tb.can_tu_dong(items, [], KHO, "2026-12-17"))
+	la("món bán thẳng cộng với nguyên liệu công thức", ra, {("NVL-SUA", KHO): 25.0, ("BTP-LAB", KHO): 300.0})
+	ra = _chay(_vua("2026-12-17"), lambda: tb.can_tu_dong(items, [], KHO, "2026-12-16"))
+	la("hoá đơn trước ngày bật: không trừ công thức", ra, {("NVL-SUA", KHO): 5.0})
+	ra = _chay(_vua(None), lambda: tb.can_tu_dong(items, [], KHO, "2026-12-17"))
+	la("ngày bật trống là tắt", ra, {("NVL-SUA", KHO): 5.0})
+	si = Item(items=items, packed_items=[], posting_date="2026-12-17")
+	ra = _chay(_vua("2026-12-17"), lambda: tb.can_cua(si, KHO))
+	la("can_cua truyền ngày hoá đơn", ra, {("NVL-SUA", KHO): 25.0, ("BTP-LAB", KHO): 300.0})
+
+
+# ----------------------------------- hook ghi sổ hoá đơn
+
+class Doc(Item):
+	def set(self, k, v):
+		self[k] = v
+
+
+def _hook(doc, can_ct):
+	goi, ghi = [], []
+	f = tb.frappe
+	db = NS(get_value=lambda dt, ten, o: doc.get(o))
+	with patch.object(f, "db", db), \
+			patch.object(f, "log_error", lambda *a, **k: goi.append(("loi", a)), create=True), \
+			patch.object(f, "get_traceback", lambda: "tb", create=True), \
+			patch.object(tb, "_kho_diem_ban", lambda d: KHO), \
+			patch.object(ct, "can_cong_thuc", lambda items, kho, ngay: dict(can_ct)), \
+			patch.object(tb, "_ghi_hd", lambda si, gt: (ghi.append(dict(gt)), si.update(gt))), \
+			patch.object(tb, "tru_bu", lambda ten, nguon="": goi.append(("tru_bu", ten, nguon)) or {"ok": 1}):
+		tb.khi_ghi_so_hd(doc)
+	return goi, ghi
+
+
+@ca("v876 ghi sổ hoá đơn có món bung công thức: đánh dấu chờ trừ rồi trừ ngay bằng phiếu xuất dùng")
+def _hook_ghi_so():
+	doc = Doc(name="HDB-GIA-1", vgb_tru_kho_ban=1, vgb_chua_tru_kho=0, items=[], posting_date="2026-12-17")
+	goi, ghi = _hook(doc, {("NVL-SUA", KHO): 10.0})
+	la("đánh dấu chờ trừ", [g.get("vgb_chua_tru_kho") for g in ghi], [1])
+	la("gọi trừ bù một lần", [g[0] for g in goi], ["tru_bu"])
+	doc = Doc(name="HDB-GIA-2", vgb_tru_kho_ban=1, vgb_chua_tru_kho=0, items=[], posting_date="2026-12-17")
+	goi, ghi = _hook(doc, {})
+	la("tờ không có công thức: không đánh dấu, không trừ bù", (goi, ghi), ([], []))
+	doc = Doc(name="HDB-GIA-3", vgb_tru_kho_ban=0, vgb_chua_tru_kho=0, items=[], posting_date="2026-12-17")
+	goi, ghi = _hook(doc, {("NVL-SUA", KHO): 10.0})
+	la("hoá đơn không qua luồng bán trừ kho (trả hàng, hàng tặng, trước ngày): bỏ qua", (goi, ghi), ([], []))
+	doc = Doc(name="HDB-GIA-4", vgb_tru_kho_ban=1, vgb_chua_tru_kho=1, items=[], posting_date="2026-12-17")
+	goi, ghi = _hook(doc, {})
+	la("tờ thiếu hàng sẵn: trừ bù như cũ", [g[0] for g in goi], ["tru_bu"])
+	la("không ghi đè lý do thiếu hàng", ghi, [])
+
+
+@ca("v876 Cài đặt có ô Trừ nguyên liệu theo công thức từ ngày, đặt ngay sau ô Sản xuất qua 621/154")
+def _o_cai_dat():
+	from vagabond import hach_toan_kho as hk
+	o = [d for d in hk.TRUONG_MOI["Vagabond Settings"] if d["fieldname"] == hk.O_CT_TU]
+	la("có một ô", len(o), 1)
+	la("kiểu ngày", o[0]["fieldtype"], "Date")
+	la("đặt sau ô sản xuất", o[0]["insert_after"], hk.O_SX_TU)
+	dung("mô tả nói rõ để trống là tắt", "Để trống là tắt" in o[0]["description"])
