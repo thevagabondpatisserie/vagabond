@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v847
+- Không đổi thao tác: sửa lượt đọc chi phí Meta hết giờ từ 15/12 (đọc ngày mới trước, đọc bù số tin nhắn và đơn từng 7 ngày). Màn Quảng cáo Meta tự có số sau lượt đọc kế tiếp.
+
 ## v846
 - Tài khoản máy cho GitHub đọc site
 
