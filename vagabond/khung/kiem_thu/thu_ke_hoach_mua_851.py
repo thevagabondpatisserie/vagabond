@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v850 Kế hoạch mua hàng bánh theo mùa và nhập công thức từ Excel.
+"""v851 Kế hoạch mua hàng bánh theo mùa và nhập công thức từ Excel.
 
 Ca chốt, toàn dữ liệu GIẢ:
   - bánh còn phải làm = dự bán + phần nằm trong hộp (định mức) trừ bếp đã làm; số
@@ -36,7 +36,7 @@ def _dong(ma, du_ban=None, san_xuat=0, luc=LUC):
 		"san_xuat": san_xuat}
 
 
-@ca("v850: bánh còn phải làm = dự bán + phần trong hộp trừ bếp đã làm; 0 là đã nhập, chưa nhập thì không tính")
+@ca("v851: bánh còn phải làm = dự bán + phần trong hộp trừ bếp đã làm; 0 là đã nhập, chưa nhập thì không tính")
 def _nhu_cau():
 	dong = [_dong("A", 1000, 300), _dong("B", 0), _dong("C"), _dong("HOP", 100), _dong("HOP2")]
 	dm = [{"ma_hop": "HOP", "ma_banh": "A", "so_luong": 4}, {"ma_hop": "HOP", "ma_banh": "C", "so_luong": 2},
@@ -51,7 +51,7 @@ def _nhu_cau():
 	la("dự bán có số mà không có mốc giờ nhập thì chưa tính (ô chưa ai nhập)", k.nhu_cau_banh([_dong("A", 50, 0, luc=None)], [])[0]["can_lam"], 0)
 
 
-@ca("v850: chọn công thức theo mã: bản đang dùng, rồi bản đã ghi sổ mới nhất, cuối cùng bản nháp có gắn cờ")
+@ca("v851: chọn công thức theo mã: bản đang dùng, rồi bản đã ghi sổ mới nhất, cuối cùng bản nháp có gắn cờ")
 def _chon():
 	ds = [
 		{"name": "B-A-1", "item": "A", "quantity": 10, "is_default": 0, "is_active": 1, "docstatus": 1, "modified": "2026-12-10"},
@@ -85,7 +85,7 @@ def _cay():
 	return ct, dong
 
 
-@ca("v850: nhân công thức nhiều tầng, bán thành phẩm dùng ở hai bánh cộng đủ rồi mới trừ tồn một lần")
+@ca("v851: nhân công thức nhiều tầng, bán thành phẩm dùng ở hai bánh cộng đủ rồi mới trừ tồn một lần")
 def _no():
 	ct, dong = _cay()
 	r = k.no_cong_thuc({"A": 100, "B": 200}, ct, dong, {"KEM": 1000, "SOT": 100}, ["A", "B", "HOP"])
@@ -103,7 +103,7 @@ def _no():
 	la("bánh chưa có công thức được nêu tên, bánh khác vẫn tính", (r["thieu"], r["nvl"]["BOT"]["can"]), (["X"], 100.0))
 
 
-@ca("v850: công thức vòng (kem cần sốt, sốt cần kem) không treo máy, mã vòng được nêu")
+@ca("v851: công thức vòng (kem cần sốt, sốt cần kem) không treo máy, mã vòng được nêu")
 def _vong():
 	ct = {"A": {"bom": "bA", "me": 1.0, "nhap": 0}, "K": {"bom": "bK", "me": 100.0, "nhap": 0}, "S": {"bom": "bS", "me": 100.0, "nhap": 0}}
 	dong = {"bA": [{"ma": "K", "sl": 10}], "bK": [{"ma": "S", "sl": 50}, {"ma": "N1", "sl": 50}], "bS": [{"ma": "K", "sl": 20}, {"ma": "N2", "sl": 80}]}
@@ -112,7 +112,7 @@ def _vong():
 	la("vẫn ra nguyên liệu, mỗi tầng một lần", (r["btp"]["K"]["lam"], r["btp"]["S"]["lam"], r["nvl"]["N1"]["can"], r["nvl"]["N2"]["can"]), (100.0, 50.0, 50.0, 40.0))
 
 
-@ca("v850: nguyên liệu trừ tồn, chờ về, yêu cầu mua đang chờ; số mua làm tròn LÊN theo đơn vị mua; chưa có giá thì tiền để trống")
+@ca("v851: nguyên liệu trừ tồn, chờ về, yêu cầu mua đang chờ; số mua làm tròn LÊN theo đơn vị mua; chưa có giá thì tiền để trống")
 def _mua():
 	dv = {"dvt": "Gram", "dvt_mua": "Bao", "he_so": 25000, "gia_mua": 462500}
 	d = k.dong_mua("BOT", 52300, {"ton_tat_ca": 12500, "cho_ve": 0, "cho_duyet": 0}, dv)
@@ -130,7 +130,7 @@ def _mua():
 	la("giá 0 đồng người khai là giá, khác với chưa có giá", k.dong_mua("X", 10, {}, {"dvt": "Cái", "gia_mua": 0})["tien"], 0)
 
 
-@ca("v850: đọc ô số kiểu Việt; ô trống khác số 0; số âm, chữ, số lẻ ở ô nguyên đều báo")
+@ca("v851: đọc ô số kiểu Việt; ô trống khác số 0; số âm, chữ, số lẻ ở ô nguyên đều báo")
 def _doc_so():
 	la("1.300 là một nghìn ba", k.doc_so("1.300", nguyen=True), (1300, None))
 	la("1,300 cũng vậy", k.doc_so("1,300", nguyen=True), (1300, None))
@@ -145,7 +145,7 @@ def _doc_so():
 	dung("quá lớn", k.doc_so(10 ** 9)[1])
 
 
-@ca("v850: nhập Dự bán từ Excel: ô trống không đổi, mã lạ, mã lặp, số sai báo đúng dòng; không lỗi mới có dòng đổi")
+@ca("v851: nhập Dự bán từ Excel: ô trống không đổi, mã lạ, mã lặp, số sai báo đúng dòng; không lỗi mới có dòng đổi")
 def _bang_du_ban():
 	hang = [["Mã hàng", "Tên bánh", "Dự bán"], ["bass1", "Bánh một", "1.500"], ["BASS2", "Bánh hai", None], ["BASS3", "Bánh ba", 0],
 		["LA", "Lạ", 5], ["BASS1", "Lặp", 7], ["BASS4", "Sai", "nhiều"], [None, None, None]]
@@ -158,7 +158,7 @@ def _bang_du_ban():
 	la("tên cột không dấu, viết thường vẫn nhận", k.doc_bang_du_ban([["ma hang", "du ban"], ["A", 3]], ["A"])["doi"], [{"ma": "A", "du_ban": 3}])
 
 
-@ca("v850: nhập Số mua từ Excel chỉ nhận món đang thiếu; món đủ bỏ qua không báo; số sai báo")
+@ca("v851: nhập Số mua từ Excel chỉ nhận món đang thiếu; món đủ bỏ qua không báo; số sai báo")
 def _bang_so_mua():
 	hang = [["Mã hàng", "Tên", "Số mua"], ["N1", "a", "2,5"], ["N2", "b", 9], ["N3", "c", "x"], ["N4", "d", None]]
 	r = k.doc_bang_so_mua(hang, ["N1", "N3", "N4"])
@@ -170,7 +170,7 @@ def _kh():
 	return [{"ma": "N1", "thieu": 39800.0, "he_so": 25000.0, "dvt": "Gram"}, {"ma": "N2", "thieu": 0.0, "he_so": 1.0, "dvt": "Cái"}]
 
 
-@ca("v850: tạo yêu cầu mua: số thiếu đã khác số người dùng thấy (bấm hai lần, hàng vừa về) thì dừng; số gửi quy về đơn vị kho")
+@ca("v851: tạo yêu cầu mua: số thiếu đã khác số người dùng thấy (bấm hai lần, hàng vừa về) thì dừng; số gửi quy về đơn vị kho")
 def _soat():
 	ds, loi = k.soat_dong_tao([{"ma": "N1", "sl": 2, "thieu": 39800}], _kh())
 	la("2 bao là 50.000 g trên phiếu", (ds, loi), ([{"ma": "N1", "sl_kho": 50000.0, "dvt": "Gram"}], None))
@@ -194,7 +194,7 @@ def _kq():
 	}
 
 
-@ca("v850: tệp xuất ra là mẫu nhập lại: ba sheet, sửa cột Dự bán và Số mua rồi đọc lại bằng chính hàm nhập")
+@ca("v851: tệp xuất ra là mẫu nhập lại: ba sheet, sửa cột Dự bán và Số mua rồi đọc lại bằng chính hàm nhập")
 def _xuat_nhap():
 	bang = dict(k.bang_xuat(_kq()))
 	la("ba sheet đúng tên", sorted(bang), sorted([k.TEN_SHEET_NVL, k.TEN_SHEET_BTP, k.TEN_SHEET_DU_BAN]))
@@ -242,7 +242,7 @@ def _tra(chu):
 	return tr[0] if tr else {"goi_y": ["Kem sữa mẫu (NVL001)"] if "kem" in dxe._chuan(c) else []}
 
 
-@ca("v850 nhập công thức từ Excel: mã, tên trùng một mã, thành phần mới kèm công thức con, size đọc từ tên cột")
+@ca("v851 nhập công thức từ Excel: mã, tên trùng một mã, thành phần mới kèm công thức con, size đọc từ tên cột")
 def _excel_cong_thuc():
 	tp = [["Thành phần (mã hoặc tên)", "Vào đâu", "Size 16", "18cm", "Slice"],
 		["btp001", "Cấp 1", 100, 130, None],
@@ -270,7 +270,7 @@ def _excel_cong_thuc():
 	dung("dữ liệu nạp ra đúng khuôn phiếu: phép kiểm của phiếu đọc được và chỉ nhắc dòng sốt chưa có gram", all("Sốt bưởi mẫu" in x for x in loi))
 
 
-@ca("v850 nhập công thức từ Excel: tên lạ, tên trùng nhiều mã, thiếu Vào đâu, số sai, dùng lại chính nó đều báo rõ, không đoán")
+@ca("v851 nhập công thức từ Excel: tên lạ, tên trùng nhiều mã, thiếu Vào đâu, số sai, dùng lại chính nó đều báo rõ, không đoán")
 def _excel_loi():
 	tp = [["Thành phần", "Vào đâu", "Size 16", "Size 16"],
 		["Kem lạ mẫu", "Cấp 2", 10], ["Đường mẫu", "Cấp 2", 5], ["BTP001", "", 5], ["NVL001", "Cấp 1", "nhiều"], ["nvl001", "Cấp 1", 3]]
@@ -290,7 +290,7 @@ def _excel_loi():
 	dung("không có cột size", "cột size" in dxe.doc_bang([["a", "b"], ["NVL001", "Cấp 1"]], [], _tra)["loi"][0])
 
 
-@ca("v850: ô Dự bán chỉ đọc trên Desk, có mốc giờ nhập; mọi đường lưu mùa vụ đọc lại dự bán từ cơ sở dữ liệu trước khi lưu")
+@ca("v851: ô Dự bán chỉ đọc trên Desk, có mốc giờ nhập; mọi đường lưu mùa vụ đọc lại dự bán từ cơ sở dữ liệu trước khi lưu")
 def _doctype():
 	import inspect
 
@@ -330,7 +330,7 @@ def _doctype():
 	la("dòng mới chưa lưu giữ nguyên", doc["dong"][1]["du_ban"], 0)
 
 
-@ca("v850: máy chủ kiểm quyền ở mọi cửa; tạo yêu cầu mua khoá mùa vụ TRƯỚC khi tính lại; không lập đơn mua, không ghi kho")
+@ca("v851: máy chủ kiểm quyền ở mọi cửa; tạo yêu cầu mua khoá mùa vụ TRƯỚC khi tính lại; không lập đơn mua, không ghi kho")
 def _nguon():
 	import inspect
 
@@ -348,10 +348,10 @@ def _nguon():
 	dung("Sales không nhận giá và nguyên liệu", 'kq["btp"], kq["nvl"] = [], []' in inspect.getsource(k.xem))
 
 
-@ca("v850 app: màn Kế hoạch mua hàng và nút Nhập từ Excel của phiếu Đề xuất công thức chạy bộ kiểm hành vi node")
+@ca("v851 app: màn Kế hoạch mua hàng và nút Nhập từ Excel của phiếu Đề xuất công thức chạy bộ kiểm hành vi node")
 def _node():
 	import subprocess
 
 	goc = os.path.dirname(os.path.abspath(__file__))
-	r = subprocess.run(["node", os.path.join(goc, "hanh_vi", "ke_hoach_mua_850.js")], capture_output=True, text=True)
-	la("ke_hoach_mua_850.js", (r.returncode, r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr[-300:]), (0, "7 dat, 0 hong"))
+	r = subprocess.run(["node", os.path.join(goc, "hanh_vi", "ke_hoach_mua_851.js")], capture_output=True, text=True)
+	la("ke_hoach_mua_851.js", (r.returncode, r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr[-300:]), (0, "7 dat, 0 hong"))

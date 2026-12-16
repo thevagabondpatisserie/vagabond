@@ -6535,6 +6535,8 @@ function vclMo(x) {
        ycmh       da co scrDuyetYcXem tu lau
        ho_so_tt   da co scrHoSoTTView tu lau
      Mo phieu tang qua theo dung cach man CRM tu mo: dat tq.form roi go. */
+  /* v839: dòng "Đợt tặng quà hết hạn, chưa đóng" (la_dot) mở màn đợt để đóng, không mở phiếu. */
+  if (l === 'tang_qua' && +x.la_dot) return go(scrTqDot);
   if (l === 'tang_qua') return go(function () { tq.form = { ma: x.ma }; return scrTqSua(); });
   if (l === 'ycmh') return go(function () { scrDuyetYcXem(x.ma); });
   /* Hai duong khac nhau duoi cung mot nhan.
@@ -26138,7 +26140,7 @@ function mvVe() {
         ';border-radius:9px;padding:8px 4px;font-size:12px;font-weight:' + (on ? '800' : '600') + '">' +
         h(x[1]) + '</button>';
     }).join('') + '</div>' +
-    /* v850: Sales nhập dự bán cả mùa cho Thu mua tính nguyên liệu (màn Kế hoạch mua hàng, tab Dự bán). */
+    /* v851: Sales nhập dự bán cả mùa cho Thu mua tính nguyên liệu (màn Kế hoạch mua hàng, tab Dự bán). */
     (MV.xem === 'sp' ? '<button class="btn gh" id="mvDuBan" style="margin:0 0 10px;min-height:44px">📈 Nhập dự bán cả mùa</button>' : '');
 
   html += MV.xem === 'sp' ? mvVeSanPham(ds)
@@ -29222,7 +29224,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '850';
+var APPVER = '851';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -47651,6 +47653,8 @@ async function scrSaoKeCho() {
       '<div class="hub-i" aria-hidden="true" style="background:#f5f7fa">' + (r.chieu === 'vao' ? '⬇️' : '⬆️') + '</div>' +
       '<div class="hub-t" style="flex:1;min-width:0"><div class="t1" style="white-space:normal;overflow-wrap:anywhere">' + h(r.mo_ta || '(không có nội dung)') + '</div>' +
       '<div class="t2">' + h(hsNgayVn(r.ngay)) + ' · ' + h(r.nhan_ngan_hang) + '</div>' +
+      /* v839: tiền vào tài khoản ảo nào, đơn web nào (thay cho chữ VAGABOND1 ngân hàng ghi). */
+      (r.nguon_tien ? '<div class="t2" style="overflow-wrap:anywhere">🏷️ ' + h(r.nguon_tien) + '</div>' : '') +
       '<div class="t2"><span class="vxtag c">Chưa có chứng từ</span> <span class="vxtag c2">' + h(skcNhanNhom(r.nhom, r.ten_nhom)) + '</span>' +
       (+r.may_soan ? ' <span class="vxtag d">Máy soạn sẵn</span>' : '') + '</div></div>' +
       '<b style="white-space:nowrap;margin-left:auto;padding-left:10px">' + (r.chieu === 'vao' ? '+' : '-') + money(r.tien) + ' đ</b></div>';
@@ -63984,7 +63988,7 @@ sdKhai('gom_mua', 'scrGomMua', {
   tieuDe: function (v) { var n = v && v.sua ? Object.keys(v.sua).length : 0; return n ? n + ' món đã sửa số mua' : ''; },
   luu: [function (m, a) { return m === 'vagabond.gom_mua.chot' && !gmConSuaKhac(a); }]
 });
-/* v850 Kế hoạch mua hàng (70, sau 48): chỉ giữ số mua đã sửa của đúng mùa,
+/* v851 Kế hoạch mua hàng (70, sau 48): chỉ giữ số mua đã sửa của đúng mùa,
    ghép bằng dat() vào khmKhoiPhuc. Tạo yêu cầu mua xong là hết nháp. */
 sdKhai('ke_hoach_mua', 'scrKeHoachMua', {
   ten: 'Kế hoạch mua hàng', khongO: 1,
@@ -77314,7 +77318,7 @@ async function gmChot(g) {
 }
 
 
-/* ---------- 70b. Kế hoạch mua hàng cho bánh theo mùa (v850) ----------
+/* ---------- 70b. Kế hoạch mua hàng cho bánh theo mùa (v851) ----------
    Nằm chung tệp với Gom yêu cầu mua vì số phần 00 tới 98 đã dùng hết.
 
    Thu mua đề xuất 16/12/2026: dự bán của Sales nhân công thức của bếp ra bán
@@ -79104,7 +79108,7 @@ function scrDxSua(name) {
       : '<div class="emp" style="padding:20px"><div class="e2">Chưa có thành phần nào</div></div>') +
       (sua ? '<div class="row2"><button class="btn gh" id="dxThemCo" style="' + DX_NUT + '">+ Mã có sẵn</button>' +
         (dc ? '' : '<button class="btn gh" id="dxThemMoi" style="' + DX_NUT + '">+ Thành phần mới</button>') + '</div>' +
-        /* v850: người làm công thức tính thử trên bảng tính rồi nhập cả tệp, khỏi gõ từng dòng. */
+        /* v851: người làm công thức tính thử trên bảng tính rồi nhập cả tệp, khỏi gõ từng dòng. */
         (dc ? '' : '<div class="row2" style="margin-top:8px"><button class="btn gh" id="dxExcel" style="' + DX_NUT + '">⬆️ Nhập từ Excel</button>' +
           '<button class="btn gh" id="dxMau" style="' + DX_NUT + '">⬇️ Tải tệp mẫu</button></div>') : '');
     body += '<div class="sec">Giá vốn dự kiến</div><div class="card" style="padding:12px 13px">' + hopGia() + '</div>' + thieuGia() + ketQua();

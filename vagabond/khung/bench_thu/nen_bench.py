@@ -223,7 +223,7 @@ def dung():
 		# chỉnh, Thay thế), máy dựng tờ từ M-Invoice ghi vào đó.
 		{"fieldname": "custom_trang_thai_hddt", "fieldtype": "Data", "label": "Trạng thái HĐĐT", "read_only": 1, "insert_after": "custom_minvoice_id"},
 	])
-	# v850: huỷ mềm trên Đơn mua hàng, site thật có bốn ô này (staging/cau_truc_cu.json).
+	# v851: huỷ mềm trên Đơn mua hàng, site thật có bốn ô này (staging/cau_truc_cu.json).
 	# duyet_ycmh.boi_canh_hang đọc po.vgb_huy để bỏ đơn đã huỷ khỏi số đang chờ về;
 	# bench thiếu thì màn Duyệt yêu cầu mua và Kế hoạch mua hàng nổ Unknown column.
 	_truong("Purchase Order", [
