@@ -270,11 +270,24 @@ def chuan_bi_luu(d):
 				y.pop("can_chon", None)
 				y.pop("chon", None)
 		cho = any(isinstance(y, dict) and ((y.get("can_chon") and not y.get("ma")) or y.get("xem_so")) for y in con.get("dong") or ())
+		# Mẻ do máy cộng (me_tu) tính lại MỖI lần lưu theo số dòng mới; mẻ Bếp tự nhập
+		# (không có me_tu, me > 0) thì giữ nguyên (Codex #839 vòng 2).
+		tu = bool(con.get("me_tu")) or _so(con.get("me")) <= 0
+		if not tu:
+			con.pop("me_tu", None)
+			continue
 		# Còn dòng chờ chọn hay cần nhập lại số thì chưa cộng: tổng lúc đó là số chưa đúng.
-		if _so(con.get("me")) <= 0 and not cho:
-			t = tong_gram_con(con.get("dong"))
-			if t > 0:
-				con["me"] = t
+		# Mẻ máy cộng lần trước thì xoá về trống, không giữ tổng cũ.
+		if cho:
+			if con.pop("me_tu", None):
+				con["me"] = 0
+			continue
+		t = tong_gram_con(con.get("dong"))
+		if t > 0:
+			con["me"] = t
+			con["me_tu"] = 1
+		elif con.pop("me_tu", None):
+			con["me"] = 0
 	return d
 
 

@@ -352,7 +352,7 @@ const PHIEU = (tt, dl, them) => Object.assign({ name: 'DXCT-26-11-0001', loai: '
   }
   {
     /* 10. Codex #839: dòng cần nhập lại số nền vàng, chặn Gửi; Bếp nhập số thì gửi được. */
-    const DL = () => ({ sizes: [], dong: [{ id: 's0', ten: 'Kem bơ', dvt: 'Gram', dich: '', gram: {}, con: { me: 0, dong: [
+    const DL = () => ({ sizes: [], dong: [{ id: 's0', ten: 'Kem bơ', dvt: 'Gram', dich: '', gram: {}, con: { me: 500, me_tu: 1, dong: [
       { viet: 'Bơ', ten: 'Bơ lạt', ma: 'NVL-BO', sl: 500, dvt: 'Gram' },
       { viet: 'Đường', ten: 'Đường cát', ma: 'NVL-DUONG', sl: 0, dvt: 'Gram', xem_so: 'Máy không đọc được số trên sổ: nhập số.' }] } }] });
     let daLuu = null;
@@ -368,9 +368,12 @@ const PHIEU = (tt, dl, them) => Object.assign({ name: 'DXCT-26-11-0001', loai: '
     await a.nut('dxGui');
     assert.equal(a.goi.length, truoc, 'còn dòng thiếu số: không gửi');
     await a.go('[data-dxcsl="s0|1"]', '120');
+    /* Codex #839 vòng 2: Bếp gõ mẻ thì bỏ dấu máy cộng, máy chủ giữ số Bếp nhập. */
+    await a.go('[data-dxme="s0"]', '620');
     await a.nut('dxGui');
     assert.deepEqual(a.goi.slice(-2).map(x => x.m.split('.').pop()), ['luu', 'gui'], 'nhập số xong thì gửi');
     assert.deepEqual([daLuu.dong[0].con.dong[1].sl, daLuu.dong[0].con.dong[1].xem_so], [120, undefined], 'gửi số mới, bỏ dấu cần nhập');
+    assert.deepEqual([daLuu.dong[0].con.me, daLuu.dong[0].con.me_tu], [620, undefined], 'mẻ Bếp gõ gửi lên không còn dấu máy cộng');
   }
   console.log('de_xuat_cong_thuc_656: 10 nhóm ca đạt');
 })().catch(e => { console.error(e); process.exit(1); });

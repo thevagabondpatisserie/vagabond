@@ -389,7 +389,7 @@ function scrDxSua(name) {
       return;
     }
     var cm = t.getAttribute('data-dxme');
-    if (cm) { var z = timDong(cm); if (z) { z.con = z.con || { me: 0, dong: [] }; z.con.me = dxSo(t.value); } return; }
+    if (cm) { var z = timDong(cm); if (z) { z.con = z.con || { me: 0, dong: [] }; z.con.me = dxSo(t.value); delete z.con.me_tu; } return; }
     var cs = t.getAttribute('data-dxcsl');
     if (cs) { var q = cs.split('|'), w = timDong(q[0]); var yy = w && w.con && w.con.dong[+q[1]];
       /* v880: Bếp nhập lại số thì bỏ dấu "cần nhập lại số" (Codex #839). */

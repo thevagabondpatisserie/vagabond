@@ -204,6 +204,10 @@ def dung_nhap(kq, tim_ung_vien, id_moi=None):
 					y["xem_so"] = "Sổ ghi %s %s, thành phần trong phiếu tính bằng gram: nhập lại số." % (d["sl"], so)
 				elif d["sl"]:
 					y["sl"] = quy_doi(d["sl"], so, "Gram")
+					# Máy đọc chưa chắc (tên hoặc số) thì vẫn hiện vàng như nhánh tìm mã:
+					# nối thành phần trong phiếu không được bỏ qua độ chắc (Codex #839 vòng 2).
+					if not d.get("chac", True):
+						y["xem_so"] = "Máy đọc dòng này chưa chắc: so với sổ rồi nhập lại số (gram)."
 			else:
 				k = khop_ma(d["viet"], tim_ung_vien(d["viet"]), d.get("chac", True))
 				u = [x for x in tim_ung_vien(d["viet"]) if x["ma"] == k["ma"]][:1] if k["ma"] else []

@@ -219,3 +219,41 @@ def _codex_839():
 		[1000, 0.5, None, 5])
 	la("lưu: mẻ cộng số Bếp đã sửa (1000 + 380 + 30 + 30)", dx.chuan_bi_luu(d)["dong"][0]["con"]["me"], 1440.0)
 	la("dòng đơn vị lạ chỉ có mã khi khớp chắc", c4.get("ma"), "NVLT90001")
+
+
+@ca("v880 Codex #839 vòng 2: dòng nối thành phần trong phiếu mà máy đọc chưa chắc vẫn hiện vàng; mẻ máy cộng tính lại khi sửa dòng, mẻ Bếp nhập giữ nguyên")
+def _codex_839_v2():
+	kq = x.doc_tra_loi(json.dumps({"cong_thuc": [
+		{"ten": "Kem thử", "dong": [{"viet": "Bơ lạt", "sl": 200, "chac": True}]},
+		{"ten": "Bánh thử", "dong": [{"viet": "Kem thử", "sl": 200, "chac": False},
+			{"viet": "Kem thử", "sl": 150, "chac": True}]}]}, ensure_ascii=False))
+	d = x.dung_nhap(kq, tim)
+	c = d["dong"][1]["con"]["dong"]
+	la("cả hai dòng nối vào thành phần Kem thử", [y.get("dong_id") for y in c], ["s0", "s0"])
+	dung("dòng chưa chắc: cần nhập lại số", bool(c[0].get("xem_so")))
+	dung("dòng chắc: không vàng", not c[1].get("xem_so"))
+	la("đếm: dòng chưa chắc là dòng chờ", x.dem(d)["cho"] >= 1, True)
+	loi = dx.kiem_phieu(dx.LOAI_MOI, "B", dx.chuan_bi_luu(json.loads(json.dumps(d))), buoc=dx.BUOC_GUI)
+	dung("dòng nối chưa chắc chặn gửi", any("Kem thử" in s for s in loi))
+
+	p = {"dong": [{"id": "a", "ten": "Kem", "con": {"me": "", "dong": [{"ma": "NVLT90001", "sl": 100, "dvt": "Gram"}]}},
+		{"id": "b", "ten": "Đế", "con": {"me": 500, "dong": [{"ma": "NVLT90001", "sl": 100, "dvt": "Gram"}]}}]}
+	dx.chuan_bi_luu(p)
+	la("lưu lần đầu: máy cộng 100", (p["dong"][0]["con"]["me"], p["dong"][0]["con"].get("me_tu")), (100.0, 1))
+	p = json.loads(json.dumps(p))
+	p["dong"][0]["con"]["dong"][0]["sl"] = 300
+	p["dong"][1]["con"]["dong"][0]["sl"] = 300
+	dx.chuan_bi_luu(p)
+	la("sửa dòng 300 rồi lưu: mẻ máy cộng thành 300", p["dong"][0]["con"]["me"], 300.0)
+	la("mẻ Bếp nhập 500 giữ nguyên", (p["dong"][1]["con"]["me"], "me_tu" in p["dong"][1]["con"]), (500, False))
+	p["dong"][0]["con"]["dong"].append({"viet": "Muối", "sl": 0, "xem_so": "Máy không đọc được số trên sổ: nhập số."})
+	dx.chuan_bi_luu(p)
+	la("còn dòng cần nhập số: mẻ máy cộng xoá về trống", (p["dong"][0]["con"]["me"], "me_tu" in p["dong"][0]["con"]), (0, False))
+	p["dong"][0]["con"]["dong"][1].update({"ma": "NVLT90002", "sl": 20, "dvt": "Gram"})
+	p["dong"][0]["con"]["dong"][1].pop("xem_so")
+	dx.chuan_bi_luu(p)
+	la("nhập số xong: cộng lại 320", p["dong"][0]["con"]["me"], 320.0)
+	p["dong"][0]["con"]["me"] = 400
+	p["dong"][0]["con"].pop("me_tu")
+	dx.chuan_bi_luu(p)
+	la("Bếp tự nhập mẻ (ô mẻ bỏ dấu máy cộng): giữ 400", p["dong"][0]["con"]["me"], 400)
