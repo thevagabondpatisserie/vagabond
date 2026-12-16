@@ -206,13 +206,15 @@ def _quet(gh):
 				so.append(T.ngay_thieu_bao_cao(mc, t, le))
 	# Ngày đã lưu mà nguồn nay bị từ chối, gỡ: chuyển thành Thiếu báo cáo, không giữ số cũ.
 	da = {(x["merchant"], x["ngay"]) for x in so}
-	for mc, t in T.ngay_mat_can_cu(_da_luu(tu, den, gh), da, tu, den):
+	luu = _da_luu(tu, den, gh)
+	kenh_luu = T.kenh_da_luu(luu)
+	for mc, t in T.ngay_mat_can_cu(luu, da, tu, den):
 		so.append(T.ngay_thieu_bao_cao(mc, t, le, T.LY_HET_HIEU_LUC))
 	moi = doi = 0
 	for x in so:
 		if not x["merchant"] or not x["ngay"] or x["ngay"] < tu:
 			continue
-		x["kenh"] = kenh_cua.get(x["merchant"]) or x.get("kenh") or KENH_GRAB
+		x["kenh"] = kenh_cua.get(x["merchant"]) or kenh_luu.get(x["merchant"]) or x.get("kenh") or KENH_GRAB
 		r = _ghi(x, bay_gio)
 		moi += r == "moi"
 		doi += r == "doi"
@@ -220,7 +222,7 @@ def _quet(gh):
 
 
 def _da_luu(tu, den, gh):
-	"""Ngày đã lưu trong cửa sổ. Ca bench (gh) chỉ thấy cửa hàng của các nguồn của ca,
+	"""Ngày đã lưu trong cửa sổ [(merchant, ngày, trạng thái, sàn)]. Ca bench (gh) chỉ thấy cửa hàng của các nguồn của ca,
 	kể cả nguồn đã bị từ chối."""
 	loc = [["ngay", ">=", tu], ["ngay", "<=", den]]
 	if gh is not None:
@@ -237,7 +239,7 @@ def _da_luu(tu, den, gh):
 		loc.append(["merchant", "in", sorted(mc) or ["__khong__"]])
 	ra = []
 	for r in _doc_het(DT, loc, ["merchant", "ngay", "trang_thai", "kenh"]):
-		ra.append((r.merchant, T.d(r.ngay), r.trang_thai))
+		ra.append((r.merchant, T.d(r.ngay), r.trang_thai, r.kenh or ""))
 	return ra
 
 

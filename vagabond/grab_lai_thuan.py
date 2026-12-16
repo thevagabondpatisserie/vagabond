@@ -259,11 +259,22 @@ def ngay_thieu_bao_cao(mc, ng, ngay_loai=(), ly_do=LY_THIEU):
 
 def ngay_mat_can_cu(da_luu, da_tinh, tu, den):
 	"""Ngày đã lưu trong cửa sổ mà lượt này không còn nguồn hiệu lực nào tính ra.
-	da_luu: [(merchant, ngày, trạng thái)] đang lưu; da_tinh: tập (merchant, ngày) lượt này có.
+	da_luu: [(merchant, ngày, trạng thái[, sàn])] đang lưu; da_tinh: tập (merchant, ngày) lượt này có.
 	Trả [(merchant, ngày)] cần ghi lại thành Thiếu báo cáo, số về 0. Kể cả ngày đang Thiếu
 	báo cáo: ngày đó vẫn có thể mang phí quảng cáo từ báo cáo ngày khác (Codex #794).
 	Ngày đã đúng số 0 thì _ghi so dấu nội dung và không ghi lại."""
-	return sorted((mc, ng) for mc, ng, _tt in da_luu if tu <= ng <= den and (mc, ng) not in da_tinh)
+	return sorted((x[0], x[1]) for x in da_luu if tu <= x[1] <= den and (x[0], x[1]) not in da_tinh)
+
+
+def kenh_da_luu(da_luu):
+	"""{merchant: sàn} đọc từ các ngày đã lưu [(merchant, ngày, trạng thái, sàn)]. Dùng khi
+	lượt này không còn nguồn hiệu lực nào của cửa hàng (nguồn cuối bị từ chối, gỡ): ngày
+	dựng lại thành Thiếu báo cáo phải giữ sàn đã lưu, không mặc định GrabFood (Codex #801)."""
+	ra = {}
+	for x in da_luu:
+		if len(x) > 3 and x[3]:
+			ra[x[0]] = x[3]
+	return ra
 
 
 def _gon_ly_do(ly):

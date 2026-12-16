@@ -213,4 +213,11 @@ def _shopee_chung():
 	la("màn chọn ShopeeFood, không đánh giá quảng cáo", (kq["kenh"], kq["co_qc"], kq["danh_gia"]), (G.KENH_SHOPEE, False, None))
 	la("cửa hàng của sàn", sorted(c["ma"] for c in kq["cua_hang"]), sorted([a, b]))
 	dung("màn không đọc số ngoài ca", {r["name"] for r in kq["dong"]} <= set(chi))
+	# Codex #801 P2: nguồn ShopeeFood cuối của cửa hàng B bị từ chối thì các ngày của B thành
+	# Thiếu báo cáo nhưng vẫn thuộc sàn ShopeeFood, không lẫn sang GrabFood.
+	frappe.db.set_value("Vagabond Doi Soat Nguon", n1, "duong_vao", "Từ chối", update_modified=False)
+	with patch.object(G, "_ngay_le", lambda: set()):
+		G.quet({"nguon": [n1, n2]})
+	sb = _so(b)
+	la("ngày của B mất căn cứ: Thiếu báo cáo, giữ sàn ShopeeFood", {(r.trang_thai, r.kenh) for r in sb.values()}, {(T.TT_THIEU, G.KENH_SHOPEE)})
 	la("số thật ngoài ca giữ nguyên", frappe.db.sql("select count(*), ifnull(max(modified), '') from `tab%s` where merchant not in (%%s, %%s)" % G.DT, (a, b))[0], ngoai)

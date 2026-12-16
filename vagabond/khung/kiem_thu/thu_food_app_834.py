@@ -76,6 +76,23 @@ def _quet_kenh():
 	la("kênh theo cửa hàng", sorted({(x["merchant"], x["kenh"]) for x in ghi}), [(GR, G.KENH_GRAB), (SP1, G.KENH_SHOPEE)])
 
 
+@ca("v834 nguồn ShopeeFood cuối của cửa hàng bị từ chối: ngày dựng lại thành Thiếu báo cáo giữ sàn đã lưu (Codex #801)")
+def _mat_nguon_giu_san():
+	ng = {"S2": {"kenh": G.KENH_SHOPEE, "merchant": "", "ngay": N2.isoformat(), "ok": True, "ly_do": ""}}
+	ghi = []
+	luu = [(SP2, N1, T.TT_DU, G.KENH_SHOPEE), (GR, N1, T.TT_DU, G.KENH_GRAB)]
+	with um.patch.object(G, "_bay_gio", lambda: datetime.datetime(2027, 1, 7, 10, 0)), \
+			um.patch.object(G, "_nguon", lambda tu, den, gh, mau=None: {k: dict(v) for k, v in ng.items()}), \
+			um.patch.object(G, "_dong", lambda n: []), um.patch.object(G, "_hoa_don", lambda ds: {}), \
+			um.patch.object(G, "_ngay_le", lambda: set()), um.patch.object(G, "_da_luu", lambda tu, den, gh: list(luu)), \
+			um.patch.object(G, "_ghi", lambda x, luc: ghi.append(dict(x)) or "doi"):
+		G._quet(None)
+	theo = {(x["merchant"], x["ngay"]): x for x in ghi}
+	la("ngày Shopee mất căn cứ vẫn là ShopeeFood", (theo[(SP2, N1)]["kenh"], theo[(SP2, N1)]["trang_thai"]), (G.KENH_SHOPEE, T.TT_THIEU))
+	la("ngày Grab mất căn cứ vẫn là GrabFood", theo[(GR, N1)]["kenh"], G.KENH_GRAB)
+	la("sàn đọc từ ngày đã lưu", T.kenh_da_luu(luu + [("X", N1, T.TT_DU)]), {SP2: G.KENH_SHOPEE, GR: G.KENH_GRAB})
+
+
 @ca("v834 màn: chọn ShopeeFood chỉ thấy cửa hàng Shopee, không đánh giá quảng cáo dù có số quảng cáo")
 def _lai_kenh():
 	nay = datetime.datetime(2027, 1, 20, 9, 0)
