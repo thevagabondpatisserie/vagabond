@@ -85,3 +85,40 @@ nào không theo đạo cũng có lựa chọn.
   Cánh mái chèo dày 2 tới 3 khối, đầu tròn. Chào cầm phới lệch phải,
   lộ croissant 5 x 3 giữa tạp dề xanh robin; Vươn vai giơ phới; Ngủ buông phới.
   Cấp 2 có nút kem, cấp 3 có croissant nhỏ trên mũ. Nơ sau lưng, không khăn quàng.
+
+
+## Đậu tích phước
+
+Mở [bang-hat-dau.html](bang-hat-dau.html): “Một hạt đậu nhỏ, một lời cảm ơn riêng.
+Không điểm, không xếp hạng.” Sáu hạt đi kèm lời cảm ơn cuối ca gửi riêng cho đồng
+nghiệp, không có chip dáng hoặc cấp.
+
+| Mã | Tên | Hình và món quà |
+|---|---|---|
+| `dau-cam-on` | Đậu Cảm Ơn | Xanh `#a9d98c`, ôm trái tim hồng `#f58fa8`, chỉ một lời cảm ơn |
+| `dau-tra-sua` | Kèm trà sữa | Đỏ dịu `#d9776a`, ly nắp vòm, trân châu và ống hút hồng |
+| `dau-ca-phe` | Kèm cà phê | Nâu sữa `#c99a6b`, tách kem có khói và đĩa lót |
+| `dau-bua-trua` | Kèm bữa trưa mai | Vàng `#f2cb5e`, bento mở nắp, cơm, trứng, rau và đũa |
+| `dau-banh-ngot` | Kèm bánh ngọt | Hồng `#f4aebe`, miếng bánh kem dâu |
+| `dau-do-tay` | Kèm một lần đỡ ca bận | Xanh robin `#7fdcec`, giơ hai tay, băng đô bạc hà |
+
+`hat-dau.js` chứa dữ liệu và hàm dựng riêng, nạp trước `nhan-vat.js`. Trang mới đặt
+`window.BAN_DONG_HANH_BO = "hat-dau"` trước khi nạp script. Cả hai bộ dùng chung
+renderer, nhún, tự xoay, kéo tay, phím mũi tên, chế độ giảm chuyển động và camera.
+`bang-xem.html` vẫn chỉ hiện tám bạn cũ.
+
+Ví dụ khóa góc: `bang-hat-dau.html#nv=dau-tra-sua&goc=25`. Canvas giữ các dataset
+`goc`, `dang=chao`, `cap=2`; `document.documentElement.dataset.sanSang` báo hình đã
+vẽ. Đậu không đổi dáng/cấp theo hash.
+
+- `node kiem-hinh.cjs`: 2.160 góc đậu, mắt liền mặt, tay liền thân, bắt 18/18
+  đột biến mắt/tay; đối chiếu SHA-256 của tám bạn cũ ở đủ 72 biến thể.
+- [Ảnh chiếu màu](hat-dau-cac-goc.jpg): các góc 0, 25, 90, 180 và hình 64 px.
+  Đây là ảnh chiếu trực tiếp từ voxel, không phải ảnh chụp WebGL.
+  Dựng lại bằng `node chieu-hat-dau.cjs` khi môi trường đã có `@napi-rs/canvas`.
+- Trang giữ bố cục co theo chiều rộng và chữ từ 13 px. Phiên này chưa xác nhận
+  bằng trình duyệt ở 390 px: Chromium headless bị sandbox chặn khởi chạy
+  (`bootstrap_check_in: Permission denied`). Cần kiểm WebGL, hash/dataset và
+  thao tác xoay trong trình duyệt khi môi trường cho phép.
+
+Ảnh từng hạt nền trong suốt 128 px để đưa vào app: thư mục `hat-dau/`. Ảnh xem cả bộ: `bang-hat-dau.png`.

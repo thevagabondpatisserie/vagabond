@@ -18,7 +18,7 @@ class InstancedMesh extends Group {
 }
 class Matrix4 { makeTranslation(){} }
 class Color { set(){return this;} multiplyScalar(){return this;} }
-const context={THREE:{Group,InstancedMesh,Matrix4,Color},Map,Math,Number,geometry:{},material:{}};
+const context={window:{},THREE:{Group,InstancedMesh,Matrix4,Color},Map,Math,Number,geometry:{},material:{}};
 vm.createContext(context);
 vm.runInContext('"use strict";\n'+source.slice(source.indexOf('  var P ='),source.indexOf('  var hash ='))+
   source.slice(source.indexOf('  function voxels()'),source.indexOf('  function rebuild('))+
@@ -454,3 +454,107 @@ for(const pet of context.pets){
 output.push(`Đạt: ${silhouetteMutations}/45 đột biến trán và quầng mắt; ${variants} biến thể, ${angles} góc kiểm biên và camera cố định, ${min} tới ${max} voxel/biến thể; bắt 18/18 đột biến tay Rùa và ${correctedMutations}/12 đột biến rãnh bánh, mặt, khói nối vòi, tay khói; ${detailMutations}/18 đột biến thân tre và mỏ liền mặt; ${newMutations}/54 đột biến mắt và tay hai bạn mới; ${finalMutations}/5 đột biến màu tay, khe má, cổ, đầu tròn, nơ.`);
 if(process.argv.includes('--luoi'))console.log(output.join('\n'));
 console.log(output.at(-1));
+
+// Dấu vân tay thu trước khi thêm đậu: cả voxel, màu, đỉnh khối và biến đổi.
+const fingerprints={"chu-tieu":"229b4dfcd34c4d28dd976de54d45da931d1bd333ec029bc42617380e10e8853a","be-sen":"7cc8a0cc9100829f85106f352649c00b57b7e195eaaef6ae25ff791037fc9ea2","meo-muop":"a26f69942525f4dbf5ccc58bdda9cf5f6c265cf5dcfb81c33e5fcceb2890036a","banh-sung-bo":"aa687205eb071669897a10af1d229f7368b6dc536779915ea4b870921195e48a","rua-cham-rai":"840ef1c290f46690ecee520b80c68979f1169fc50a69ca14536fc076697fc4a5","gau-truc":"36221fc82e78cc41ea68e36846ad4290b6250f8666c9ae85cf93de9ea766914c","than-den":"045846e80fd40ae048dde5f49f45e3a147ff45ae00197e4c9644d2f4167e955c","canh-cut-dau-bep":"2687a461d8b7c250a06575317027efac5a3b66097696ee6c548e999e99ae1df0"};
+for(const pet of context.pets){
+  const data=[];for(const pose of ['chao','vuon-vai','ngu'])for(let k=1;k<=3;k++)data.push(collect(context.build(pet[0],pose,k)));
+  if(require('node:crypto').createHash('sha256').update(JSON.stringify(data)).digest('hex')!==fingerprints[pet[0]])throw Error('Đổi bạn cũ: '+pet[0]);
+}
+vm.runInContext(fs.readFileSync(path.join(__dirname,'hat-dau.js'),'utf8'),context);
+context.beanMode=true;
+function beanPart(root,name){return root.children.find(o=>o.userData.part===name).children[0]?.userData.voxels||[];}
+function checkBean(root){
+  const body=beanPart(root,'body'),arms=beanPart(root,'arms'),fine=beanPart(root,'features');
+  const all=new Set([...body,...arms].map(v=>v.slice(0,3).join(',')));
+  const queue=[body[0].slice(0,3)],seen=new Set([queue[0].join(',')]);
+  for(let i=0;i<queue.length;i++)for(let axis=0;axis<3;axis++)for(const sign of [-1,1]){
+    const next=queue[i].slice();next[axis]+=sign;const key=next.join(',');if(all.has(key)&&!seen.has(key)){seen.add(key);queue.push(next);}
+  }
+  if(seen.size!==all.size)throw Error('Tay đậu rời thân');
+  const columns=new Map();for(const v of fine){const key=v[0]+','+v[1];if(!columns.has(key))columns.set(key,[]);columns.get(key).push(v[2]);}
+  if(!fine.some(v=>v[3]==='#ffffff')||!fine.some(v=>v[3]==='#3b2f2a'))throw Error('Thiếu mắt đậu');
+  for(const [key,zs] of columns){
+    const [x,y]=key.split(',').map(Number);const base=Math.max(...body.filter(v=>v[0]===Math.round(x/4)&&v[1]===Math.round(y/4)).map(v=>v[2]));
+    zs.sort((a,b)=>a-b);if(zs[0]!==base*4+2||zs.some((z,i)=>i&&z!==zs[i-1]+1))throw Error('Mắt đậu rời mặt');
+  }
+}
+// Kiểm khả năng đọc mặt và khoảng trống giữa miệng với món quà.
+function checkBeanDetails(root,id){
+  const fine=beanPart(root,'features'),props=beanPart(root,'props');
+  const mouth=fine.filter(v=>v[3]==='#3b2f2a'&&v[1]<10);
+  if(mouth.length<12)throw Error('Miệng đậu thiếu nét đậm');
+  for(const sign of [-1,1]){
+    const eye=fine.filter(v=>v[3]==='#3b2f2a'&&v[1]>=10&&Math.sign(v[0]+2)===sign);
+    const width=(Math.max(...eye.map(v=>v[0]))-Math.min(...eye.map(v=>v[0]))+1)/4;
+    const height=(Math.max(...eye.map(v=>v[1]))-Math.min(...eye.map(v=>v[1]))+1)/4;
+    if(width<1.7||height<2.7||height<=width)throw Error('Mắt đậu quá nhỏ');
+    const glints=fine.filter(v=>v[3]==='#ffffff'&&Math.sign(v[0]+2)===sign);
+    if(new Set(glints.map(v=>v[0]+','+v[1])).size<4)throw Error('Mắt thiếu đốm sáng');
+  }
+  const blush=fine.filter(v=>['#ffc2c8','#df668b','#ef7899'].includes(v[3]));
+  if(new Set(blush.map(v=>v[0]+','+v[1])).size<56)throw Error('Má đậu quá nhỏ');
+  if(id==='dau-tra-sua'&&!blush.every(v=>v[3]==='#ffc2c8'))throw Error('Má đậu đỏ thiếu tương phản');
+  for(const deg of [0,25,90,180]){
+    const a=deg*Math.PI/180;
+    const project=(v,scale)=>{
+      const x=scale*(v[0]*Math.cos(a)+v[2]*Math.sin(a));
+      const z=scale*(-v[0]*Math.sin(a)+v[2]*Math.cos(a));
+      return [x,scale*v[1]*Math.cos(.22)-z*Math.sin(.22),scale*v[1]*Math.sin(.22)+z*Math.cos(.22)];
+    };
+    const halfX=.375*(Math.abs(Math.cos(a))+Math.abs(Math.sin(a)));
+    const halfY=.375*(Math.cos(.22)+Math.sin(.22)*(Math.abs(Math.cos(a))+Math.abs(Math.sin(a))));
+    for(const m of mouth){const mp=project(m,.25);
+      for(const p of props){const pp=project(p,.5);
+        if(pp[2]>mp[2]&&Math.abs(pp[0]-mp[0])<halfX&&Math.abs(pp[1]-mp[1])<halfY)
+          throw Error('Món quà che miệng: '+id+' '+deg);
+      }
+    }
+  }
+  if(id==='dau-bua-trua'){
+    if(props.some(v=>v[1]>-4))throw Error('Bento còn nắp cao');
+    for(const color of ['#a8553c','#ffffff','#3b2f2a','#f3c34c','#55985b'])
+      if(!props.some(v=>v[3]===color))throw Error('Bento thiếu cơm, mè, trứng hoặc rau');
+    const divider=props.filter(v=>v[0]===0&&v[3]==='#a8553c');
+    if(new Set(divider.map(v=>v[2])).size<9)throw Error('Bento thiếu vách ngăn');
+    const sticks=props.filter(v=>v[3]==='#79513f');
+    if(new Set(sticks.map(v=>v[1])).size!==2||new Set(sticks.map(v=>v[2])).size!==1)
+      throw Error('Đũa chưa nằm ngang');
+  }
+}
+let beanAngles=0,beanMutations=0;
+for(const pet of context.window.HAT_DAU.pets){
+  const root=context.build(pet[0],'chao',2);checkBean(root);checkBeanDetails(root,pet[0]);
+  const {corners}=collect(root),cameraBounds=context.rotationBounds(corners);
+  context.camera={position:{set(){}},lookAt(x,y,z){this.target={x,y,z};},updateProjectionMatrix(){}};
+  context.fitCamera({cameraBounds,level:'2'});const camera=context.camera,c=Math.cos(.22),n=Math.sin(.22),cy=camera.target.y*c-camera.target.z*n;
+  // Một vòng đủ 360 độ, kể cả biên nhún. rotationBounds dùng cực trị giải tích.
+  for(let deg=0;deg<360;deg++){
+    const a=deg*Math.PI/180;
+    for(const p of corners){const x=p.x*Math.cos(a)+p.z*Math.sin(a);const z=-p.x*Math.sin(a)+p.z*Math.cos(a);const y=p.y*c-z*n-cy;
+      if(x<=camera.left||x>=camera.right||y-.16<=camera.bottom||y+.16>=camera.top)throw Error('Đậu cắt khung: '+pet[0]+' '+deg);
+    }beanAngles++;
+  }
+  for(const kind of ['eye','left','right']){
+    const broken=context.build(pet[0],'chao',2);
+    if(kind==='eye')beanPart(broken,'features').forEach(v=>v[2]+=8);
+    else beanPart(broken,'arms').forEach(v=>{if(v[0]*(kind==='left'?-1:1)>0)v[0]+=30;});
+    try{checkBean(broken);}catch(e){beanMutations++;continue;}throw Error('Lọt đột biến đậu: '+kind);
+  }
+}
+console.log(`Đậu: 6 hình, ${beanAngles} góc không cắt khung; mắt và tay liền; bắt ${beanMutations}/18 đột biến; 8 dấu vân tay cũ giữ nguyên.`);
+
+let beanDetailMutations=0;
+for(const kind of ['mouth','eye','blush','lid','divider','chopsticks']){
+  const root=context.build('dau-bua-trua','chao',2);
+  const fine=beanPart(root,'features'),props=beanPart(root,'props');
+  if(kind==='mouth')fine.filter(v=>v[1]<10&&v[3]==='#3b2f2a').forEach(v=>v[3]='#936045');
+  if(kind==='eye')fine.filter(v=>v[1]>=10).forEach(v=>v[1]=15);
+  if(kind==='blush')fine.filter(v=>v[3]==='#ef7899').forEach(v=>v[3]='#f2cb5e');
+  if(kind==='lid')props.push([0,2,10,'#a8553c']);
+  if(kind==='divider')props.filter(v=>v[0]===0&&v[3]==='#a8553c').forEach(v=>v[3]='#ffffff');
+  if(kind==='chopsticks')props.find(v=>v[3]==='#79513f')[1]+=1;
+  try{checkBeanDetails(root,'dau-bua-trua');}catch(e){beanDetailMutations++;continue;}
+  throw Error('Lọt đột biến chi tiết đậu: '+kind);
+}
+console.log(`Chi tiết đậu: mặt rõ, món quà cách miệng ở bốn góc, bento hai ngăn; bắt ${beanDetailMutations}/6 đột biến.`);

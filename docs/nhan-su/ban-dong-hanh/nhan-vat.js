@@ -17,6 +17,8 @@
     ['than-den','Thần Đèn','Mỗi ngày một điều ước nhỏ.','#eee1d7'],
     ['canh-cut-dau-bep','Cánh Cụt Đầu Bếp','Lò ấm rồi, mình cùng làm bánh nhé.','#dfe8f1']
   ];
+  var beanMode = window.BAN_DONG_HANH_BO === 'hat-dau';
+  if (beanMode) pets = window.HAT_DAU.pets;
   var poses = [['chao','Chào'],['vuon-vai','Vươn vai'],['ngu','Ngủ']];
   var levels = [['1','Mới gặp'],['2','Thân quen'],['3','Tri kỷ']];
   var notes = ['Dáng bé tròn. Một cuộc gặp mới bắt đầu.',
@@ -57,8 +59,8 @@
   pets.forEach(function(p,i){
     var s = {pet:p, pose:'chao',level:'2',angle:0,visible:false,dirty:true,group:null,drag:null};
     if (p[0] === target) {
-      if (poses.some(function(v){return v[0]===hash.get('dang');})) s.pose=hash.get('dang');
-      if (levels.some(function(v){return v[0]===hash.get('cap');})) s.level=hash.get('cap');
+      if (!beanMode && poses.some(function(v){return v[0]===hash.get('dang');})) s.pose=hash.get('dang');
+      if (!beanMode && levels.some(function(v){return v[0]===hash.get('cap');})) s.level=hash.get('cap');
       if (frozen) s.angle=angleValue*Math.PI/180;
     }
     var card=document.createElement('article');card.className='card';card.id=p[0];
@@ -73,9 +75,11 @@
     var hint=document.createElement('p');hint.className='hint';hint.textContent='↔ Kéo ngang để ngắm quanh';card.appendChild(hint);
     var controls=document.createElement('div');controls.className='controls';
     s.note=document.createElement('p');s.note.className='growth-note';s.note.textContent=notes[Number(s.level)-1];
-    controls.appendChild(chips(s,poses,'pose','Một nhịp trong ngày'));
-    controls.appendChild(chips(s,levels,'level','Lớn lên cùng bạn','growth'));
-    controls.appendChild(s.note);card.appendChild(controls);
+    if (!beanMode) {
+      controls.appendChild(chips(s,poses,'pose','Một nhịp trong ngày'));
+      controls.appendChild(chips(s,levels,'level','Lớn lên cùng bạn','growth'));
+      controls.appendChild(s.note);card.appendChild(controls);
+    }
     document.getElementById('collection').appendChild(card);states.push(s);
     canvas.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse' && e.button!==0)return;s.drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:s.angle,axis:null};});
     canvas.addEventListener('pointermove',function(e){
@@ -278,6 +282,7 @@
     root.scale.setScalar([.82,.94,1][k-1]);return root;
   }
   function build(id,pose,level){
+    if (beanMode) return window.HAT_DAU.build(id, {THREE:THREE, voxels:voxels, mesh:mesh});
     if(id==='gau-truc'||id==='canh-cut-dau-bep')return buildCompanion(id,pose,Number(level));
     var root=new THREE.Group(),body=voxels(),head=voxels(),extra=voxels(),bow=voxels();
     var k=Number(level),r=4+k, by=-3, hy=2, faceZ=4, faceY=2, armX=r, armY=-2;
