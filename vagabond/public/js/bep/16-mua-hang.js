@@ -2344,12 +2344,15 @@ async function ttnbCt(ma) {
 var HDT_TT = { 'Chỉ có đường dẫn': ['w', 'chờ tải'], 'Lỗi': ['w', 'chờ đính'], 'Chờ khớp': ['w', 'chờ khớp'],
   'Thiếu tệp': ['r', 'thiếu tệp'], 'Đã đính': ['g', 'đã đính'], 'Đã xử lý tay': ['g', 'đã xử lý'], 'Không phải hoá đơn': ['n', 'bỏ qua'] };
 async function scrHdThu(ma) {
+  var conMan = vgbManNay(scrHdThu);
   frame('Thư hoá đơn', '<div class="emp"><div class="e1">⏳</div><div class="e2">Đang mở thư...</div></div>');
   var d;
   try { d = await api('vagabond.hoa_don_thu.xem', { ten: ma }); }
   catch (e) {
+    if (!conMan()) return;
     return frame('Thư hoá đơn', '<div class="emp"><div class="e1">⚠️</div><div class="e2">' + h(errMsg(e) || 'Không mở được thư này.') + '</div></div>');
   }
+  if (!conMan()) return;
   var t = HDT_TT[d.trang_thai] || ['n', d.trang_thai || ''];
   var html = '<div class="card" style="padding:14px">' +
     '<div style="margin-bottom:6px"><span class="st ' + t[0] + '">' + h(t[1]) + '</span></div>' +
@@ -2373,11 +2376,13 @@ async function scrHdThu(ma) {
     '<button class="btn" id="hdtXong" style="flex:2">Đã tải về đính tay</button></div>' : '';
   var b = frame('Thư hoá đơn', html, chan ? { footer: chan } : {});
   async function dongThu(cach, lyDo) {
+    var conDong = vgbManNay();
     busy(true);
     try {
       var kq = await api('vagabond.hoa_don_thu.dong', { ten: ma, cach: cach, ly_do: lyDo || '' });
       busy(false);
       toast(kq && kq.da_xu_ly ? 'Thư này đã có người xử lý trước.' : 'Đã đóng thư khỏi Việc cần làm.');
+      if (!conDong()) return;
       go(function () { return scrHdThu(ma); }, true);
     } catch (e) { busy(false); toast(errMsg(e) || 'Chưa đóng được thư'); }
   }
