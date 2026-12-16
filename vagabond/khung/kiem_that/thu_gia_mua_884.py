@@ -92,6 +92,9 @@ def _():
 	if not frappe.db.exists("UOM", dvt):
 		frappe.get_doc({"doctype": "UOM", "uom_name": dvt}).insert(ignore_permissions=True)
 		nen._DA_TAO.append(("UOM", dvt))
+	it = frappe.get_doc("Item", ma)  # ERPNext đòi đơn vị của dòng giá có trong quy đổi của mã
+	it.append("uoms", {"uom": dvt, "conversion_factor": 1000})
+	it.save(ignore_permissions=True)
 	# Dòng riêng nhà cung cấp theo Kg, và dòng chung Kg đã hết hạn hôm qua.
 	rieng = _ip(ma, bang, dvt, 27000, supplier=ncc.name)
 	het = _ip(ma, bang, dvt, 28000, valid_from=frappe.utils.add_days(hn, -30), valid_upto=frappe.utils.add_days(hn, -1))
