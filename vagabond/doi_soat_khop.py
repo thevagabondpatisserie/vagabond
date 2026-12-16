@@ -1007,11 +1007,13 @@ def ban_pdf_cung_ky(tu, den, ung_vien, the=None, toi_thieu=NGAY_CHUNG_KY):
 
 
 def ky_the_theo_ban_goc(go_tay, ban):
-	"""THUẦN. Kết quả dư nợ của bảng gõ tay mượn từ bản gốc cùng kỳ, ghi rõ nguồn."""
+	"""THUẦN. Kết quả dư nợ của bảng gõ tay mượn TRỌN phương trình của bản gốc cùng
+	kỳ (đầu kỳ, phát sinh, phí, đã trả, cuối kỳ cùng một nguồn, Codex #834); số của
+	bảng gõ tay giữ riêng ở go_tay để không ghép lẫn hai nguồn."""
 	kt = ban.get("ky_the") or {}
-	ra = dict(go_tay or {})
-	ra.update(du=kt.get("du"), ban_goc=ban["name"], dau_ky=kt.get("dau_ky"), da_tra=kt.get("da_tra"),
-		cuoi_ky=kt.get("cuoi_ky") if kt.get("cuoi_ky") is not None else ra.get("cuoi_ky"))
+	ra = {k: kt.get(k) for k in ("du", "dau_ky", "da_tra", "phat_sinh", "phi", "cuoi_ky") if k in kt}
+	ra["ban_goc"] = ban["name"]
+	ra["go_tay"] = {k: v for k, v in (go_tay or {}).items() if k != "ghi_chu"}
 	ra["ghi_chu"] = ("Bảng gõ tay không có ô Đến hạn; dư nợ kiểm theo bản sao kê gốc cùng kỳ %s: %s" % (
 		ban["name"], "khớp." if kt.get("du") else (kt.get("ghi_chu") or "lệch.")))
 	return ra

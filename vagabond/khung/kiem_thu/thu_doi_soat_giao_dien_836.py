@@ -320,8 +320,13 @@ def _():
 	la("thiếu căn cước thẻ thì không mượn", (K.ban_pdf_cung_ky("2026-08-01", "2026-08-31", uv, set()),
 		K.ban_pdf_cung_ky("2026-08-01", "2026-08-31", [dict(uv[0], the=set())], T)), (None, None))
 	kt = K.ky_the_theo_ban_goc({"du": None, "phat_sinh": 3, "cuoi_ky": 7}, uv[0])
-	la("mượn kết quả, giữ phát sinh, ghi nguồn", (kt["du"], kt["phat_sinh"], kt["ban_goc"], kt["cuoi_ky"]), (True, 3, "PDF-T8", 9))
-	dung("ghi chú nói bản gốc", "PDF-T8" in kt["ghi_chu"] and "khớp" in kt["ghi_chu"])
+	la("mượn kết quả, ghi nguồn, giữ số gõ tay riêng", (kt["du"], kt["ban_goc"], kt["cuoi_ky"], kt["go_tay"]["phat_sinh"]),
+		(True, "PDF-T8", 9, 3))
+	goc = {"name": "PDF-X", "ky_the": {"du": True, "dau_ky": 100, "phat_sinh": 200, "phi": 10, "da_tra": 100, "cuoi_ky": 210}}
+	kt = K.ky_the_theo_ban_goc({"du": None, "phat_sinh": 150, "phi": 0, "cuoi_ky": 150}, goc)
+	la("hai nguồn khác tổng: phương trình trọn của bản gốc (Codex #834)", kt["dau_ky"] + kt["phat_sinh"] + kt["phi"] - kt["da_tra"],
+		kt["cuoi_ky"])
+	dung("ghi chú nói bản gốc", "PDF-X" in kt["ghi_chu"] and "khớp" in kt["ghi_chu"])
 
 
 @ca("v878 thẻ tín dụng: đối chiếu bảng gõ tay ghi kết quả dư nợ của bản gốc cùng kỳ; bản gốc chờ duyệt hay từ chối không tính")
