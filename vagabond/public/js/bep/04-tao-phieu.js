@@ -992,7 +992,12 @@ function pvKhoiGoHd(ds, loi) {
     h(pvRutGon(ds.map(function (x) { return x.hoa_don; }), 2)) + '</div>';
   html += '<div style="font-size:13px;color:#667085;margin-top:4px;line-height:1.55">Nối nhầm thì gỡ ra rồi nối lại đúng phiếu. ' +
     'Tiền đã chi và bút toán chi giữ nguyên, hoá đơn quay lại còn nợ.</div>';
-  html += '<button class="btn gh" id="pvGoHd" style="margin:12px 0 0">↩️ Gỡ hoá đơn đã nối</button>';
+  var khoa = ds.filter(function (x) { return x.khoa; });
+  if (khoa.length === ds.length) {
+    html += '<div data-gokhoa style="font-size:13px;color:#b54708;margin-top:8px;line-height:1.55">🔒 ' + h(khoa[0].khoa) + '</div>';
+  } else {
+    html += '<button class="btn gh" id="pvGoHd" style="margin:12px 0 0">↩️ Gỡ hoá đơn đã nối</button>';
+  }
   if (ds.length > 2) {
     html += '<details id="pvGoDs" style="margin-top:6px;font-size:13px"><summary style="min-height:44px;line-height:44px;cursor:pointer">Xem ' + ds.length + ' hoá đơn đã nối</summary>' +
       ds.map(function (x) { return '<div data-gods style="line-height:1.7">' + h(x.hoa_don) + ' · ' + money(x.tien) + ' đ</div>'; }).join('') + '</details>';
@@ -1017,12 +1022,14 @@ async function pvHoiGoHd(nut, ds, name) {
     ds.map(function (x) { return { k: x.hoa_don, nhan: x.hoa_don, mo_ta: 'Đang nối ' + money(x.tien) + ' đ', icon: '🧾' }; }));
   if (!ma) return;
   var x = ds.filter(function (r) { return r.hoa_don === ma; })[0];
+  /* #793: to nam trong vung so da khoa, khac cong ty hay nha cung cap thi bao
+     ly do ngay, khong hoi ly do go roi moi bi tu choi. */
+  if (x.khoa) { baoTin(x.khoa); return; }
   var lyDo = await hoiChu('Lý do gỡ', 'Lý do được ghi vào lịch sử của phiếu.', '', {
     nhieu_dong: true, bat_buoc: true, nut: 'Tiếp tục', goi_y: 'Ví dụ: nối nhầm, đúng ra nối vào phiếu trả trước ngày 05/11',
     kiem: function (v) { return v.length < 5 ? 'Ghi rõ lý do, ít nhất 5 ký tự.' : ''; } });
   if (lyDo == null) return;
-  if (!(await hoiCo('Gỡ hoá đơn đã nối', 'Gỡ ' + ma + ' (' + money(x.tien) + ' đ) khỏi phiếu ' + name + '? ' +
-    'Tiền đã chi và bút toán chi giữ nguyên, hoá đơn quay lại còn nợ để nối đúng phiếu.', 'Gỡ hoá đơn', true))) return;
+  if (!(await hoiCo('Gỡ hoá đơn đã nối', pvCauGoHd(x, ma, name), 'Gỡ hoá đơn', true))) return;
   /* Mat phan hoi thi bam lai giu dung ma lan: may chu tra ket qua cu, khong go hai lan. */
   if (nut._dang) return;
   if (!nut._maLan || nut._maLanCho !== ma + '|' + lyDo) { nut._maLan = hsMaLanCanCoc(); nut._maLanCho = ma + '|' + lyDo; }
@@ -1035,6 +1042,19 @@ async function pvHoiGoHd(nut, ds, name) {
     toast('Đã gỡ ' + kq.hoa_don + ' (' + money(kq.tien) + ' đ). Hoá đơn quay lại còn nợ.', 5000);
     go(function () { scrPayView(name); }, true);
   } catch (e) { busy(false); nut._dang = false; nut.disabled = false; baoTin(errMsg(e) || 'Chưa gỡ được. Bấm lại để kiểm kết quả.'); }
+}
+
+/* THUẦN (#793): câu xác nhận gỡ kèm số trước và sau, để kế toán thấy hoá đơn
+   quay lại còn nợ bao nhiêu và phiếu còn bao nhiêu chưa phân bổ. */
+function pvCauGoHd(x, ma, name) {
+  var c = 'Gỡ ' + ma + ' (' + money(x.tien) + ' đ) khỏi phiếu ' + name + '?';
+  var t = x.xem_truoc;
+  if (t) {
+    c += '\n\nHoá đơn còn nợ: ' + money(t.hd_truoc) + ' đ → ' + money(t.hd_sau) + ' đ' +
+      '\nPhiếu chưa phân bổ: ' + money(t.pe_truoc) + ' đ → ' + money(t.pe_sau) + ' đ';
+  }
+  return c + '\n\nTiền đã chi và bút toán chi giữ nguyên. Hoá đơn sẽ hiện lại ở Dự chi công nợ: ' +
+    'nối lại đúng phiếu trước ngày chi để không trả hai lần.';
 }
 
 /* THUẦN: lỗi đọc phiếu có phải "không tìm thấy" không (Frappe trả 404, DoesNotExistError). */

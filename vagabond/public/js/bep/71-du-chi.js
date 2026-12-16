@@ -221,11 +221,28 @@ function dcnDatPt(dong, pt) {
   (dong || []).forEach(function (r) { if (!r.app) dcnSua(r.hoa_don, 'so_tra', dcnTheoPt(r, pt)); });
 }
 
+/* THUẦN (#793): phần trả trước chưa nối của một nhà cung cấp, null là không có. */
+function dcnTraTruoc(d, ncc) {
+  var x = ((d && d.tra_truoc) || {})[ncc];
+  return x && Number(x.tien) > 0.5 ? x : null;
+}
+
+/* THUẦN (#793): câu nhắc kế toán, kèm tối đa 3 phiếu chi. */
+function dcnCauTraTruoc(tt) {
+  var p = tt.phieu || [];
+  return 'Nhà cung cấp còn ' + money(tt.tien) + ' đ đã trả trước chưa nối hoá đơn' +
+    (p.length ? ' (' + p.slice(0, 3).join(', ') + (p.length > 3 ? ' và ' + (p.length - 3) + ' phiếu nữa' : '') + ')' : '') +
+    '. Kế toán nối vào hoá đơn ở màn Duyệt phiếu chi, hoặc ghi chú vì sao giữ lại, trước khi duyệt đợt để không trả hai lần.';
+}
+
 function dcnNcc(g, i, d, sua) {
   var t = dcnTong(g.dong), no = (d.so_ngay_no || {})[g.ncc], mo = !!DCN.moNcc[g.ncc];
   var qua = g.dong.filter(function (r) { return dcnToiHan(r, d.ngay_dot); }).length;
   var hong = g.dong.filter(dcnHong).length, loi = g.dong.filter(function (r) { return r.ket_qua; }).length;
   var app = g.dong.filter(function (r) { return r.app; }).length;
+  /* #793: nhà cung cấp còn phiếu chi trả trước chưa nối hoá đơn (vd. vừa Gỡ hoá
+     đơn đã nối): báo ngay trên dòng nhà cung cấp để không trả hai lần. */
+  var tt = dcnTraTruoc(d, g.ncc);
   /* v711 (ảnh duyệt 2/4, hướng A): mỗi nhà cung cấp một dòng, đóng sẵn. Dòng đầu
      là thứ người dùng cần: tên, số hoá đơn, số trả đợt này. Bấm mới mở hoá đơn. */
   var dau = '<div data-dcnnccmo="' + i + '" role="button" tabindex="0" data-phim="1" aria-expanded="' + (mo ? 'true' : 'false') + '" style="display:flex;gap:10px;align-items:flex-start;min-height:44px;cursor:pointer">' +
@@ -233,7 +250,8 @@ function dcnNcc(g, i, d, sua) {
     '<div style="font-size:13px;color:#475467;line-height:1.5;margin-top:2px">' + g.dong.length + ' hoá đơn · ' + money(t.de_nghi) + ' đ' +
     (qua ? ' · <b style="color:#b42318">' + qua + ' tới hạn</b>' : '') +
     (hong ? ' · <b style="color:#b42318">' + hong + ' số trả sai</b>' : '') + (loi ? ' · <b style="color:#b42318">' + loi + ' chưa lập được APP</b>' : '') +
-    (app ? ' · <b style="color:#067647">' + app + ' đã lập APP</b>' : '') + '</div></div>' +
+    (app ? ' · <b style="color:#067647">' + app + ' đã lập APP</b>' : '') +
+    (tt ? ' · <b data-dcntt style="color:#b54708">Trả trước chưa nối ' + money(tt.tien) + ' đ</b>' : '') + '</div></div>' +
     '<div data-dcnncctra aria-label="Trả đợt này" style="flex:none;text-align:right;line-height:44px;font-size:' + (t.tra > 0 ? '15px;font-weight:800;color:#0B7C93' : '13px;color:#667085') + '">' +
     (t.tra > 0 ? money(t.tra) + ' đ' : 'Chưa chọn') + '</div>' +
     '<div aria-hidden="true" style="flex:none;font-size:18px;color:#667085;line-height:44px;width:18px;text-align:center">' + (mo ? '▾' : '▸') + '</div></div>';
@@ -242,6 +260,7 @@ function dcnNcc(g, i, d, sua) {
       '<button type="button" class="st ' + (no && no.nguon === 'khai' ? 'b' : 'w') + '" data-dcnno="' + h(g.ncc) + '" style="font-size:13px;padding:4px 12px;border:0;min-height:44px;cursor:pointer">' + h(dcnChuNo(no)) + (sua ? ' ✎' : '') + '</button>' +
       (g.nhom ? dcnSt(g.nhom, 'n') : '') + '</div>' +
       (sua ? '<div class="chips" style="flex-wrap:wrap;overflow:visible;margin-bottom:10px">' + dcnNutPt('ncc|' + i, dcnPtDang(g.dong)) + '</div>' : '') +
+      (tt ? '<div data-dcnttcau style="font-size:13px;color:#b54708;line-height:1.55;margin:0 2px 10px">' + h(dcnCauTraTruoc(tt)) + '</div>' : '') +
       '<div class="lst">' + g.dong.map(function (r) { return dcnDong(r, sua, d.ngay_dot); }).join('') + '</div>' +
       '<div style="font-size:13.5px;color:#374151;margin:10px 2px 2px;line-height:1.5">Trả đợt này <b>' + money(t.tra) + ' đ</b> · gia hạn <b>' + money(t.gia_han) + ' đ</b></div>' : '') +
     '</div>';

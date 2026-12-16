@@ -649,3 +649,23 @@ def _lich_giu_ke_hoach_khi_app_nhap():
 		la("APP đã gửi duyệt: dòng đợt thôi giữ, không đếm hai lần", ldc._dot_dong(), [])
 	# Không có dòng giữ (hành vi lỗi Codex chỉ ra): cả 100 bị đề xuất lại theo hạn, quá hạn nên xếp hôm nay.
 	la("đối chứng: mất dòng giữ thì lịch quay về 100 hôm nay", lich([]), [("2026-12-03", "may", 100)])
+
+
+@ca("#793 Gỡ cấn: Dự chi báo phần trả trước chưa nối theo nhà cung cấp (chỉ phiếu đã ghi sổ, còn chưa phân bổ)")
+def _tra_truoc_chua_noi():
+	loc = []
+
+	def get_all(dt_, filters=None, **k):
+		loc.append((dt_, filters))
+		return [fr._dict(name="APP-GIA-2", party="NCC-A", unallocated_amount=100000.4),
+			fr._dict(name="APP-GIA-3", party="NCC-A", unallocated_amount=50000.2),
+			fr._dict(name="APP-GIA-9", party="NCC-B", unallocated_amount=7000)]
+	with um.patch.object(fr, "get_all", get_all):
+		ra = dc.tra_truoc_chua_noi({"NCC-A", "NCC-B", "", None})
+		rong = dc.tra_truoc_chua_noi(set())
+	la("gộp theo nhà", ra, {"NCC-A": {"tien": 150000.6, "phieu": ["APP-GIA-2", "APP-GIA-3"]},
+		"NCC-B": {"tien": 7000.0, "phieu": ["APP-GIA-9"]}})
+	la("rỗng không đọc", (rong, len(loc)), ({}, 1))
+	f = loc[0][1]
+	la("lọc phiếu chi NCC đã ghi sổ còn chưa phân bổ", (loc[0][0], f["docstatus"], f["payment_type"], f["party_type"], f["party"], f["unallocated_amount"]),
+		("Payment Entry", 1, "Pay", "Supplier", ["in", ["NCC-A", "NCC-B"]], [">", 0.5]))

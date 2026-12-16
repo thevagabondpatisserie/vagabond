@@ -221,28 +221,31 @@ Từ khoá: gỡ hoá đơn, nối nhầm, cấn nhầm, gỡ cấn, bỏ nối,
 |---|---|---|
 | Kế toán | Duyệt phiếu chi (/thanh-toan) | [[Gỡ hoá đơn đã nối]] |
 
-Dùng khi đã cấn một hoá đơn vào nhầm phiếu chi. Gỡ ra rồi nối lại đúng phiếu.
+Dùng khi đã cấn nhầm hoá đơn vào phiếu chi.
 
 **Các bước**
-1. Mở Duyệt phiếu chi, mở phiếu chi bị nối nhầm. Khối "Hoá đơn đã nối" ghi số tờ đã cấn trên app; nhiều tờ thì bấm "Xem ... hoá đơn đã nối" dưới nút để mở danh sách.
-2. Bấm [[Gỡ hoá đơn đã nối]], chọn tờ nối nhầm (phiếu chỉ có một tờ thì bỏ qua bước chọn).
-3. Ghi lý do, bấm [[Tiếp tục]], đọc hộp xác nhận rồi bấm [[Gỡ hoá đơn]].
+1. Mở Duyệt phiếu chi, mở phiếu bị nối nhầm. Khối "Hoá đơn đã nối" ghi số tờ đã cấn trên app.
+2. Bấm [[Gỡ hoá đơn đã nối]], chọn tờ nối nhầm.
+3. Ghi lý do, bấm [[Tiếp tục]]. Hộp xác nhận ghi hoá đơn còn nợ và phiếu chưa phân bổ, trước và sau khi gỡ. Bấm [[Gỡ hoá đơn]].
 4. Hoá đơn quay lại còn nợ. Mở đúng phiếu chi, bấm [[Nối hoá đơn về sau (cấn trừ)]] để nối lại.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Hoá đơn ... không do lần cấn trên app nối vào phiếu ... | Tờ nối từ lúc lập phiếu hoặc nối trên Desk: nhờ người có vai Accounts Manager gỡ bằng UnReconcile trên Desk |
+| Hoá đơn ... không do lần cấn trên app nối vào phiếu ... | Tờ nối lúc lập phiếu hay trên Desk: Accounts Manager gỡ bằng UnReconcile trên Desk |
 | Ghi lý do gỡ ... | Ghi lý do ít nhất 5 ký tự |
+| 🔒 ... nằm trong vùng sổ đã khoá | Kế toán trưởng mở khoá ở Cài đặt, mục Khoá sổ |
+| Hoá đơn thuộc công ty khác, nhà cung cấp khác | Xem lại trên Desk |
 
 **Hạch toán**
 | Nợ | Có | Khi nào |
 |---|---|---|
-| Không sinh bút toán mới | | Phiếu chi giữ nguyên tiền và bút toán, chỉ bỏ phần phân bổ vào hoá đơn |
+| Không sinh bút toán mới | | Chỉ bỏ phần phân bổ vào hoá đơn |
 
 **Lưu ý**
-- Lý do và người gỡ được ghi vào lịch sử của phiếu chi.
+- Lý do, người gỡ, số trước và sau được ghi vào lịch sử của phiếu chi.
 - Mất phản hồi thì bấm lại, máy không gỡ hai lần.
+- Hoá đơn vừa gỡ hiện lại ở Dự chi công nợ: nối lại trước ngày chi để không trả hai lần.
 - Phiếu trả trước gỡ hết hoá đơn vẫn ở chip Trả trước NCC để nối lại: máy nhận theo câu diễn giải "Trả trước ... cho đơn mua ...", đừng xoá câu đó.
 
 ## Hồ sơ chi từ tài khoản công ty có hoá đơn đến sau

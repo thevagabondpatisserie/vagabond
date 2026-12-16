@@ -89,6 +89,7 @@ class _PE(object):
 	def __init__(self, lich, refs, docstatus=1):
 		self.name, self.docstatus = "APP-GIA-1", docstatus
 		self.payment_type, self.party_type = "Pay", "Supplier"
+		self.party, self.company, self.posting_date, self.unallocated_amount = "NCC-GIA", "CTY-GIA", "2026-12-05", 0
 		self.references = [_Dong(r) for r in refs]
 		self._lich = json.dumps(lich)
 		self.binh_luan = []
@@ -103,7 +104,7 @@ class _PE(object):
 		self.binh_luan.append(a)
 
 
-def _chay(pe, **kw):
+def _chay(pe, hd=None, moc=None, **kw):
 	from vagabond import coc_app as c
 
 	go, ghi = [], []
@@ -116,7 +117,8 @@ def _chay(pe, **kw):
 
 	with unittest.mock.patch.object(c.hs, "_kiem", lambda *a: None), \
 			unittest.mock.patch.object(c.frappe, "get_doc", lambda *a, **k: pe), \
-			unittest.mock.patch.object(c.frappe.db, "get_value", lambda *a, **k: None), \
+			unittest.mock.patch.object(c.frappe.db, "get_value", lambda *a, **k: hd if a[2:3] and isinstance(a[2], list) else None), \
+			unittest.mock.patch.object(c, "_moc_khoa", lambda: moc), \
 			unittest.mock.patch.object(c.frappe.db, "set_value", set_value), \
 			unittest.mock.patch("vagabond.tra_truoc_ncc.go_phan_bo", lambda p, h: go.append((p, h)) or "UNREC-GIA-1"):
 		kq = c.go_hoa_don_da_noi(**tham_so)
@@ -152,5 +154,68 @@ def _man():
 	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/go_hoa_don_830.js"], cwd=GOC,
 		capture_output=True, text=True, timeout=120)
 	la(r.stdout[-1500:] + r.stderr[-1500:], r.returncode, 0)
-	dung("đủ 20 ca", "20 ca dat, 0 ca hong" in r.stdout)
+	dung("đủ 23 ca", "23 ca dat, 0 ca hong" in r.stdout)
 
+
+
+# ------------------------------------------------------------------ #793 Gỡ cấn
+
+_HD = {"outstanding_amount": 20000, "posting_date": "2026-12-01", "company": "CTY-GIA", "supplier": "NCC-GIA"}
+
+
+@ca("#793 số trước và sau khi gỡ: hoá đơn còn nợ tăng đúng phần gỡ, phiếu chưa phân bổ tăng đúng phần gỡ")
+def _xem_truoc():
+	from vagabond import coc_app as c
+
+	la("so", c.xem_truoc_go(150000, 20000, 5000.5),
+		{"tien": 150000.0, "hd_truoc": 20000.0, "hd_sau": 170000.0, "pe_truoc": 5000.5, "pe_sau": 155000.5})
+	la("rong la 0", c.xem_truoc_go(1000, None, None)["hd_sau"], 1000.0)
+
+
+@ca("#793 không gỡ: sổ đã khoá (phiếu hay hoá đơn, đúng ngày mốc), khác công ty, khác nhà cung cấp")
+def _khong_go():
+	from vagabond import coc_app as c
+	import datetime as dt
+
+	k = lambda moc, a, b, **x: c.ly_do_khong_go(moc, a, b, x.get("cp", "C"), x.get("ch", "C"), x.get("np", "N"), x.get("nh", "N"))  # noqa: E731
+	la("khong khoa", k(None, "2026-11-05", "2026-11-01"), "")
+	la("sau moc", k("2026-10-31", "2026-11-05", "2026-11-01"), "")
+	dung("phieu dung ngay moc", "Phiếu chi ngày 30/11/2026" in k(dt.date(2026, 11, 30), dt.date(2026, 11, 30), "2026-12-02"))
+	dung("hoa don truoc moc", "Hoá đơn ngày 01/11/2026" in k("2026-11-30", "2026-12-05", "2026-11-01"))
+	dung("khac cong ty", "công ty khác" in k(None, "2026-12-05", "2026-12-01", ch="C2"))
+	dung("khac nha cung cap", "nhà cung cấp khác" in k(None, "2026-12-05", "2026-12-01", nh="N2"))
+
+
+@ca("#793 gỡ trên máy chủ: sổ đã khoá thì chặn trước khi gọi Unreconcile; gỡ xong ghi số trước/sau vào lịch sử phiếu")
+def _go_khoa_va_so():
+	pe = _PE({"CC-1": _lan("PI-A")}, [_ref("Purchase Invoice", "PI-A", 150000)])
+	pe.posting_date = "2026-11-05"
+	da_go = []
+
+	def thu():
+		_kq, go, _g = _chay(pe, hd=dict(_HD), moc="2026-11-30")
+		da_go.extend(go)
+	nem("so da khoa", thu)
+	la("khong goi go khi khoa", da_go, [])
+	nem("khac cong ty", lambda: _chay(pe, hd=dict(_HD, company="CTY-KHAC")))
+	pe.posting_date = "2026-12-05"
+	pe.unallocated_amount = 5000
+	kq, go, _g = _chay(pe, hd=dict(_HD), moc="2026-11-30")
+	la("go dung to", go, [("APP-GIA-1", "PI-A")])
+	la("so truoc sau", kq["xem_truoc"], {"tien": 150000.0, "hd_truoc": 20000.0, "hd_sau": 170000.0, "pe_truoc": 5000.0, "pe_sau": 155000.0})
+	dung("loi ghi lich su co so truoc sau", "còn nợ 20.000 đ thành 170.000 đ" in pe.binh_luan[-1][1] and "155.000 đ" in pe.binh_luan[-1][1])
+
+
+@ca("#793 go_duoc trả kèm số trước/sau và lý do khoá cho từng tờ")
+def _go_duoc_them():
+	from vagabond import coc_app as c
+
+	pe = _PE({"CC-1": _lan("PI-A")}, [_ref("Purchase Invoice", "PI-A", 150000)])
+	pe.posting_date = "2026-11-05"
+	with unittest.mock.patch.object(c.hs, "_kiem", lambda *a: None), \
+			unittest.mock.patch.object(c.frappe, "get_doc", lambda *a, **k: pe), \
+			unittest.mock.patch.object(c.frappe.db, "get_value", lambda *a, **k: dict(_HD)), \
+			unittest.mock.patch.object(c, "_moc_khoa", lambda: "2026-11-30"):
+		r = c.go_duoc("APP-GIA-1")["rows"][0]
+	la("so", (r["xem_truoc"]["hd_sau"], r["xem_truoc"]["pe_sau"]), (170000.0, 150000.0))
+	dung("khoa", "vùng sổ đã khoá" in r["khoa"])

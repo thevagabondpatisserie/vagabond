@@ -591,6 +591,25 @@ def _xem_so_du():
 		return False
 
 
+def tra_truoc_chua_noi(ds_ncc):
+	"""{ncc: {"tien", "phieu"}}: phiếu chi nhà cung cấp đã ghi sổ còn phần chưa phân
+	bổ (#793 Gỡ cấn). Gỡ hoá đơn đã nối (coc_app.go_hoa_don_da_noi) làm hoá đơn
+	quay lại còn nợ và hiện lại trên đợt, trong khi tiền đã chi nằm ở phiếu: màn
+	Dự chi báo để kế toán nối lại thay vì trả lần hai. Chỉ báo, không tự trừ số
+	trả, vì phần trả trước có thể đang giữ cho đơn mua chưa có hoá đơn."""
+	ds_ncc = sorted({x for x in (ds_ncc or ()) if x})
+	if not ds_ncc:
+		return {}
+	ra = {}
+	for r in frappe.get_all("Payment Entry", filters={"docstatus": 1, "payment_type": "Pay", "party_type": "Supplier",
+			"party": ["in", ds_ncc], "unallocated_amount": [">", 0.5]},
+			fields=["name", "party", "unallocated_amount"], order_by="posting_date asc, name asc", limit_page_length=0):
+		x = ra.setdefault(r.party, {"tien": 0.0, "phieu": []})
+		x["tien"] = round(x["tien"] + flt(r.unallocated_amount), 2)
+		x["phieu"].append(r.name)
+	return ra
+
+
 def _cho_man(doc):
 	ho = _ho_so()
 	dong = []
@@ -616,6 +635,7 @@ def _cho_man(doc):
 		"gd_boi": ho._ten_nguoi(doc.gd_boi) if doc.gd_boi else "", "gd_luc": str(doc.gd_luc or ""),
 		"ly_do_tra_lai": doc.ly_do_tra_lai or "", "dong": dong,
 		"so_ngay_no": {k: {"so": v[0], "nguon": v[1], "goi_y": v[2]} for k, v in so.items()},
+		"tra_truoc": tra_truoc_chua_noi({d["ncc"] for d in dong if not d["app"]}),
 		"quyen": {"sua": 1 if (_vai() & ho.VAI_LAP) else 0, "fin": 1 if (_vai() & ho.VAI_FIN) else 0,
 			"gd": 1 if (_vai() & ho.VAI_GD) else 0},
 	}
