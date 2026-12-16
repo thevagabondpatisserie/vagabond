@@ -43,6 +43,34 @@ def _go_duoc():
 	la("lịch sử hỏng", c.hoa_don_go_duoc(None, refs), [])
 
 
+def _go(hd, tien):
+	return {"payload": {"hoa_don": hd, "ly_do": "noi nham"}, "ket_qua": {"ok": 1, "hoa_don": hd, "tien": tien}}
+
+
+@ca("v830 Codex 4940278316: gỡ rồi nối lại trên Desk, hoặc tờ có cả phân bổ gốc, thì không gỡ trên app")
+def _go_chi_phan_app():
+	from vagabond import coc_app as c
+
+	PI = "Purchase Invoice"
+	# Cấn trên app 150.000, gỡ, rồi nối lại trên Desk 150.000: phần app còn 0.
+	lich = {"CC-1": _lan("PI-A"), "go:G-1": _go("PI-A", 150000.0)}
+	la("go roi noi lai tren Desk", c.hoa_don_go_duoc(lich, [_ref(PI, "PI-A", 150000)]), [])
+	# Phân bổ gốc 80.000 + cấn thêm trên app 150.000 cùng một tờ.
+	la("phan bo goc lan phan app", c.hoa_don_go_duoc({"CC-1": _lan("PI-A")}, [
+		_ref(PI, "PI-A", 80000), _ref(PI, "PI-A", 150000)]), [])
+	# Gỡ rồi cấn lại trên app: phần app lại 150.000, gỡ được.
+	lich2 = {"CC-1": _lan("PI-A"), "go:G-1": _go("PI-A", 150000.0), "CC-2": _lan("PI-A")}
+	la("go roi can lai tren app", c.hoa_don_go_duoc(lich2, [_ref(PI, "PI-A", 150000)]),
+		[{"hoa_don": "PI-A", "tien": 150000.0}])
+	# Hai lần cấn trên app cùng tờ cộng dồn.
+	la("hai lan can cung to", c.hoa_don_go_duoc({"CC-1": _lan("PI-A"), "CC-2": _lan("PI-A")},
+		[_ref(PI, "PI-A", 300000)]), [{"hoa_don": "PI-A", "tien": 300000.0}])
+	# Lần gỡ hỏng không trừ.
+	lich3 = {"CC-1": _lan("PI-A"), "go:G-1": {"payload": {}, "ket_qua": {"ok": 0, "hoa_don": "PI-A", "tien": 150000}}}
+	la("lan go hong khong tru", c.hoa_don_go_duoc(lich3, [_ref(PI, "PI-A", 150000)]),
+		[{"hoa_don": "PI-A", "tien": 150000.0}])
+
+
 @ca("v830 lý do gỡ bắt buộc, gọn khoảng trắng")
 def _ly_do():
 	from vagabond import coc_app as c

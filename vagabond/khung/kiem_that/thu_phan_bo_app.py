@@ -226,6 +226,20 @@ def _():
     la("bấm lại trả kết quả cũ, không gỡ lần hai", (kq2.get("da_lam_roi"), kq2["go_phan_bo"]), (1, kq["go_phan_bo"]))
     la("chỉ một chứng từ gỡ", frappe.db.count("Unreconcile Payment", {"voucher_no": pe.name, "docstatus": 1}), 1)
     _chan(lambda: coc_app.go_hoa_don_da_noi(pe.name, hd.name, "noi nham lan nua", "go-830-ca-0002"))
+    # Codex 4940278316: nối lại tờ đó bằng Payment Reconciliation lõi (như trên
+    # Desk, không qua app): phần đó không phải lần cấn trên app, không gỡ được.
+    rec, payments = coc_app._doi_chieu(frappe.get_doc("Payment Entry", pe.name))
+    hd.reload()
+    match = [i.as_dict() for i in rec.invoices if i.invoice_type == "Purchase Invoice" and i.invoice_number == hd.name]
+    la("Desk thấy tờ vừa gỡ", len(match), 1)
+    match[0]["outstanding_amount"] = 3000000.0
+    rec.allocate_entries({"payments": payments, "invoices": match})
+    rec.reconcile()
+    p = frappe.get_doc("Payment Entry", pe.name)
+    la("nối lại trên Desk đủ 3 triệu", sum(float(r.allocated_amount) for r in p.references
+        if r.reference_doctype == "Purchase Invoice" and r.reference_name == hd.name), 3000000.0)
+    la("nối lại trên Desk thì app không cho gỡ", coc_app.go_duoc(pe.name)["rows"], [])
+    _chan(lambda: coc_app.go_hoa_don_da_noi(pe.name, hd.name, "noi nham lan ba", "go-830-ca-0003"))
 
 
 @ca("v830 phiếu trả trước bị gỡ hết hoá đơn vẫn là phiếu trả trước, nối lại được (chị Dung 16/12)")

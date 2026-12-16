@@ -303,22 +303,33 @@ def hoa_don_go_duoc(lich_su, refs):
 
     `lich_su`: dict đọc từ vgb_lan_can_coc. `refs`: dòng tham chiếu hiện có
     của phiếu. Trả [{"hoa_don", "tien"}], tiền là tổng đang phân bổ vào tờ đó.
+
+    Codex 4940278316: Unreconcile lõi (go_phan_bo) gỡ TOÀN BỘ phân bổ của
+    phiếu vào một tờ, nên chỉ cho gỡ khi phân bổ hiện tại đúng bằng phần mà
+    các lần cấn trên app còn hiệu lực (cấn trừ đi các lần gỡ đã làm). Tờ gỡ
+    rồi nối lại trên Desk (phần app còn 0) hoặc tờ vừa có phân bổ gốc vừa
+    có phần cấn thêm trên app (hiện tại lớn hơn phần app) đều không gỡ ở đây.
     """
-    da_can = set()
+    con = {}
     for khoa, lan in (lich_su or {}).items():
-        if str(khoa).startswith(TIEN_TO_GO) or not isinstance(lan, dict):
+        if not isinstance(lan, dict) or not (lan.get("ket_qua") or {}).get("ok"):
             continue
-        if not (lan.get("ket_qua") or {}).get("ok"):
+        if str(khoa).startswith(TIEN_TO_GO):
+            kq = lan.get("ket_qua") or {}
+            if kq.get("hoa_don"):
+                con[kq["hoa_don"]] = con.get(kq["hoa_don"], 0.0) - flt(kq.get("tien"))
             continue
-        da_can.update(((lan.get("payload") or {}).get("hoa_don") or {}).keys())
+        for ten, tien in (((lan.get("payload") or {}).get("hoa_don") or {}).items()):
+            con[ten] = con.get(ten, 0.0) + flt(tien)
     tien = {}
     for r in refs or []:
         if r.get("reference_doctype") != "Purchase Invoice":
             continue
         ten = r.get("reference_name")
-        if ten in da_can and flt(r.get("allocated_amount")) > 0:
+        if ten and flt(r.get("allocated_amount")) > 0:
             tien[ten] = tien.get(ten, 0.0) + flt(r.get("allocated_amount"))
-    return [{"hoa_don": k, "tien": v} for k, v in sorted(tien.items())]
+    return [{"hoa_don": k, "tien": v} for k, v in sorted(tien.items())
+        if con.get(k, 0.0) > 0.5 and abs(v - con[k]) < 0.5]
 
 
 def kiem_ly_do_go(ly_do):
