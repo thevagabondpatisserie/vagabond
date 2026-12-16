@@ -68,8 +68,8 @@ function mayChu() {
     }
     if (ten === 'vagabond.ke_hoach_mua.nhap_excel') {
       /* Tep gia: doi Du ban cua GIA-A thanh 20, khong doi So mua. */
-      if (String(a.that_su) === '1') m.banh['GIA-A'].du_ban = 20;
-      return Promise.resolve({ du_ban: [{ ma: 'GIA-A', ten: 'Bánh A mẫu', du_ban: 20 }], sua: m.tepSua || {}, bo_qua: [], so_loi: 0, loi: [] });
+      if (String(a.that_su) === '1' && !m.tepKhongDuBan) m.banh['GIA-A'].du_ban = 20;
+      return Promise.resolve({ du_ban: m.tepKhongDuBan ? [] : [{ ma: 'GIA-A', ten: 'Bánh A mẫu', du_ban: 20 }], sua: m.tepSua || {}, bo_qua: [], so_loi: 0, loi: [] });
     }
     if (ten === 'vagabond.ke_hoach_mua.tao_yeu_cau_mua') { m.phieu++; m.tonBot = 1e9; return Promise.resolve({ ok: 1, phieu: 'YC-MAU-' + m.phieu, so_mon: JSON.parse(a.dong).length }); }
     return Promise.resolve({});
@@ -436,7 +436,7 @@ function appMoi(rong) {
     bang('tinh xong thi nut Tao yeu cau mua bam duoc', a.tim('[data-hkok]').length, 1);
   });
 
-  await ca('22. Luot tinh lai sau luu bi loi mang: may bao chua tinh lai duoc, cac nut khong bi khoa mai', async () => {
+  await ca('22. Luot tinh lai sau luu bi loi mang: may bao chua tinh lai duoc va CHUA cho tao yeu cau mua; bam lam moi xong thi bam duoc', async () => {
     const a = appMoi();
     await a.mo('db');
     a.may.hongXem = true;
@@ -444,7 +444,29 @@ function appMoi(rong) {
     a.may.hongXem = false;
     await a.bam(a.tim('[data-khmtab]').find(x => x.getAttribute('data-khmtab') === 'nvl'));
     await a.bam(a.tim('#khmTao')[0]);
-    bang('nut Tao yeu cau mua van bam duoc', a.tim('[data-hkok]').length, 1);
+    bang('ke hoach con la so cu: khong mo hop hoi', a.tim('[data-hkok]').length, 0);
+    await a.bam(a.tim('#vgbAct')[0]);
+    bang('lam moi xong: goi y tinh du (12 + 5) banh = 2 bao', a.o('sl', 'GIA-BOT').value, '2');
+    await a.bam(a.tim('#khmTao')[0]);
+    bang('tinh lai duoc roi thi bam duoc', a.tim('[data-hkok]').length, 1);
+  });
+
+  await ca('24. Tep Excel chi doi So mua, luot tinh lai sau nhap bi loi mang: KHONG tao phieu bang so cu; lam moi xong thi o hien so cua tep va tao phieu dung so do', async () => {
+    const a = appMoi();
+    a.may.tepSua = { 'GIA-BOT': 8 }; a.may.tepKhongDuBan = true;
+    await a.mo('nvl');
+    await a.bam(a.tim('#khmNhap')[0]);
+    await a.chonTep();
+    a.may.hongXem = true;
+    await a.bam(a.tim('[data-hkok]')[0]);
+    a.may.hongXem = false;
+    await a.bam(a.tim('#khmTao')[0]);
+    bang('khong mo hop hoi, khong goi tao phieu', [a.tim('[data-hkok]').length, a.may.goi.filter(x => /tao_yeu_cau_mua/.test(x.m)).length], [0, 0]);
+    await a.bam(a.tim('#vgbAct')[0]);
+    bang('lam moi xong: o So mua hien so cua tep', a.o('sl', 'GIA-BOT').value, '8');
+    await a.bam(a.tim('#khmTao')[0]);
+    await a.bam(a.tim('[data-hkok]')[0]);
+    bang('phieu tao dung so cua tep', a.may.goi.filter(x => /tao_yeu_cau_mua/.test(x.m)).map(x => JSON.parse(x.a.dong).map(d => d.sl)), [[8]]);
   });
 
   await ca('23. Nhap Excel xong, may con dang tinh lai: bam Tao yeu cau mua thi bao cho; roi man luc do roi mo lai thi cac nut khong bi khoa', async () => {

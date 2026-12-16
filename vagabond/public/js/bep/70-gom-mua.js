@@ -311,7 +311,7 @@ async function gmChot(g) {
 
    Tiền tố khm = kế hoạch mua. */
 
-var KHM = { d: null, mua: null, tab: 'nvl', loc: { nvl: '', btp: '', db: '' }, tim: '', sua: {}, ngay: '', dangGhi: 0, canTai: 0, hangLuu: null, choDb: {}, soCho: 0, dangTaiBu: 0, sangNvl: null, luotTai: 0, choSua: null };
+var KHM = { d: null, mua: null, tab: 'nvl', loc: { nvl: '', btp: '', db: '' }, tim: '', sua: {}, ngay: '', dangGhi: 0, soGhi: 0, daTai: 0, hangLuu: null, choDb: {}, soCho: 0, dangTaiBu: 0, sangNvl: null, luotTai: 0, choSua: null };
 var KHM_RONG = 900;
 /* Bản nháp tự lưu (phần 48): số mua đã sửa mà chưa bấm Tạo yêu cầu mua. */
 var khmKhoiPhuc = null;
@@ -573,16 +573,22 @@ function khmTieuDe() { return (KHM.d && !KHM.d.quyen.mua) ? 'Dự bán cả mùa
 /* Trả false khi lượt tải này đã bị một lượt tải mới hơn (hoặc mùa khác) vượt:
    câu trả lời về muộn không được ghi đè dữ liệu mới hơn đang trên màn. */
 async function khmTai() {
-  var luot = ++KHM.luotTai, mua = KHM.mua || '';
+  /* KHM.soGhi tăng mỗi lần ghi xong lên máy chủ (lưu Dự bán, Nhập Excel). Lượt tải ghi
+     lại số đó LÚC BẮT ĐẦU; về tới nơi thì KHM.daTai nhận số ấy. Kế hoạch trên màn là số
+     cuối khi và chỉ khi KHM.daTai === KHM.soGhi (xem khmChuaTinh). Lượt tải lỗi hay bị
+     vượt không đổi KHM.daTai, nên màn vẫn biết mình chưa tính lại (Codex #816 vòng 7). */
+  var luot = ++KHM.luotTai, mua = KHM.mua || '', soGhi = KHM.soGhi;
   var d = await api('vagabond.ke_hoach_mua.xem', { mua: mua });
   if (luot !== KHM.luotTai || mua !== (KHM.mua || '')) return false;
+  KHM.daTai = soGhi;
   KHM.d = d;
   KHM.mua = KHM.d.mua ? KHM.d.mua.name : null;
   if (!KHM.d.quyen.mua) KHM.tab = 'db';
   /* Số mua vừa nhập từ Excel chờ ở KHM.choSua: lượt tải NÀO của đúng mùa về trước thì
-     lượt đó áp, kể cả khi lượt tải của chính Nhập Excel bị lượt khác vượt (Codex #816 vòng 3). */
-  if (KHM.choSua) {
-    if (KHM.choSua.mua === KHM.mua) Object.keys(KHM.choSua.sua).forEach(function (k) { KHM.sua[k] = KHM.choSua.sua[k]; });
+     lượt đó áp, kể cả khi lượt tải của chính Nhập Excel bị lượt khác vượt (Codex #816 vòng 3).
+     Đang đứng ở mùa khác thì giữ nguyên, chờ lượt tải của đúng mùa đó. */
+  if (KHM.choSua && KHM.choSua.mua === KHM.mua) {
+    Object.keys(KHM.choSua.sua).forEach(function (k) { KHM.sua[k] = KHM.choSua.sua[k]; });
     KHM.choSua = null;
   }
   KHM.sua = khmGiuSua(KHM.sua, KHM.d);
@@ -777,7 +783,7 @@ async function khmLuuDb(o, ma) {
   if (KHM.choDb[khoa] && KHM.choDb[khoa].n === soCho) delete KHM.choDb[khoa];
   if (hong) { o.style.borderColor = '#b3261e'; toast(errMsg(hong), 6000); }
   else {
-    KHM.canTai = 1;
+    KHM.soGhi++;
     toast('Đã lưu dự bán ' + (x.ten || ''), 2500);
     /* Số vừa lưu vào mô hình ĐANG DÙNG (mô hình có thể đã được một lượt tải khác thay),
        để ô này không còn bị coi là đang gõ dở. */
@@ -792,7 +798,7 @@ async function khmLuuDb(o, ma) {
 
 /* MỘT chỗ duy nhất tính lại kế hoạch sau khi lưu Dự bán (Codex #816 vòng 6).
    Gọi sau MỖI lượt lưu xong. Chỉ một vòng chạy tại một thời điểm (KHM.dangTaiBu); lượt
-   lưu xong trong lúc vòng đang chờ chỉ cần dựng cờ KHM.canTai, vòng sẽ tải thêm. Vòng
+   lưu xong trong lúc vòng đang chờ chỉ tăng KHM.soGhi, vòng thấy lệch sẽ tải thêm. Vòng
    luôn tải mùa ĐANG ĐỨNG (khmTai đọc KHM.mua lúc gọi), nên đổi mùa giữa chừng thì lượt
    tải bù là của mùa mới; lời đáp của mùa cũ khmTai tự bỏ. Còn lượt lưu đang chờ thì
    vòng nghỉ, lượt lưu cuối cùng xong sẽ gọi lại. */
@@ -801,10 +807,13 @@ async function khmTaiBu() {
   KHM.dangTaiBu = 1;
   var moiNhat = false;
   try {
-    while (KHM.canTai && KHM.dangGhi === 0) {
-      KHM.canTai = 0;
-      try { moiNhat = await khmTai(); }
-      catch (e) { toast('Chưa tính lại được kế hoạch: ' + errMsg(e) + ' Bấm nút làm mới để thử lại.', 6000); break; }
+    while (khmChuaTinh() && KHM.dangGhi === 0) {
+      var ve;
+      try { ve = await khmTai(); }
+      catch (e) { toast('Chưa tính lại được kế hoạch: ' + errMsg(e) + ' Bấm nút làm mới ở góc trên để thử lại.', 7000); break; }
+      /* Bị lượt tải khác vượt (bấm làm mới, đổi mùa): xét lại điều kiện của vòng. Lượt
+         kia mà đã gồm mọi lần ghi thì vòng dừng; chưa thì vòng tải tiếp cho mùa đang đứng. */
+      if (ve) moiNhat = true;
     }
   } finally { KHM.dangTaiBu = 0; }
   if (!moiNhat) return;
@@ -818,10 +827,15 @@ async function khmTaiBu() {
   if (VGB_TD === 'Kế hoạch mua hàng') return scrKeHoachMua(null, 1);
 }
 
+/* Đã có lần ghi lên máy chủ mà kế hoạch trên màn chưa được tải lại sau lần ghi đó. */
+function khmChuaTinh() { return KHM.daTai !== KHM.soGhi; }
+
 /* Còn lượt lưu Dự bán chưa xong thì kế hoạch trên màn chưa phải số cuối: chưa cho tạo
    yêu cầu mua, xuất hay nhập Excel. */
 function khmConGhi() {
-  if (KHM.dangGhi > 0 || KHM.dangTaiBu || KHM.canTai) { toast('Máy đang lưu dự bán và tính lại kế hoạch. Chờ một chút rồi bấm lại.', 4000); return true; }
+  if (KHM.dangGhi > 0 || KHM.dangTaiBu) { toast('Máy đang lưu dự bán và tính lại kế hoạch. Chờ một chút rồi bấm lại.', 4000); return true; }
+  /* Đã ghi xong nhưng lượt tính lại bị lỗi: số trên màn là số cũ, chưa cho dùng. */
+  if (khmChuaTinh()) { toast('Kế hoạch chưa tính lại được sau lần lưu vừa rồi. Bấm nút làm mới ở góc trên rồi thử lại.', 6000); return true; }
   return false;
 }
 
@@ -910,7 +924,7 @@ function khmNhapExcel() {
     /* Tính lại bằng cùng một vòng với lưu Dự bán (khmTaiBu): trong lúc chờ các nút đọc
        kế hoạch báo chờ, và mọi lượt lưu chen vào đều được tính đủ. */
     if (soSua) KHM.sangNvl = mua;
-    KHM.canTai = 1;
+    KHM.soGhi++;
     return khmTaiBu();
   };
   inp.click();

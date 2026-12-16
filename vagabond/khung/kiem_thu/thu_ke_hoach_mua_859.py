@@ -366,7 +366,7 @@ def _node_trang():
 
 	goc = os.path.dirname(os.path.abspath(__file__))
 	r = subprocess.run(["node", os.path.join(goc, "hanh_vi", "ke_hoach_mua_trang_859.js")], capture_output=True, text=True)
-	la("ke_hoach_mua_trang_859.js", (r.returncode, r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr[-300:]), (0, "23 ca dat, 0 ca hong, tong 23 ca."))
+	la("ke_hoach_mua_trang_859.js", (r.returncode, r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr[-300:]), (0, "24 ca dat, 0 ca hong, tong 24 ca."))
 
 
 @ca("v859 app: màn Kế hoạch mua hàng và nút Nhập từ Excel của phiếu Đề xuất công thức chạy bộ kiểm hành vi node")
