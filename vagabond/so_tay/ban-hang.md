@@ -512,6 +512,57 @@ Từ khoá: nạp tiền, trả trước, khách gửi tiền trước, trừ d�
 - Chip Sắp hết là còn dưới 1.000.000 đ.
 - Nhận trả trước của khách nào: việc này do giám đốc quyết.
 
+## Hoàn cọc khách đã chuyển vào TK cá nhân Giám đốc
+Từ khoá: hoàn cọc, trả lại cọc, cọc thừa, cọc thành tiền dư, khách đã trả đủ hợp đồng, hoàn số dư trả trước, tài khoản Giám đốc
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales (gửi); Giám đốc (chuyển tiền) | Số dư trả trước của khách (/so-du-tra-truoc), sổ của khách | [[↩ Hoàn cọc cho khách]] |
+
+**Các bước**
+1. Mở sổ của khách. Hợp đồng đã thu đủ mà cọc còn thì sổ hiện khung vàng "Cọc đã thành tiền dư".
+2. Bấm [[↩ Hoàn cọc cho khách]].
+3. Chọn Hoàn hết số dư hoặc Nhập số khác; chọn lý do (Khác thì gõ Diễn giải).
+4. Bấm [[Chọn ngân hàng]], gõ Số tài khoản, Tên chủ tài khoản của khách.
+5. Bấm [[Gửi yêu cầu hoàn cọc]]. Máy báo nhóm Zalo kế toán.
+6. Giám đốc chuyển trả từ TK cá nhân, gõ đúng nội dung trên phiếu (THE VAGABOND HOAN COC kèm mã phiếu).
+7. Máy dò sao kê mỗi giờ ([[🔍 Dò lại sao kê]] để dò ngay), thấy tiền ra thì ghi sổ và báo Sales.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Khách không còn phần cọc nào... | Bấm [[＋ Nạp thêm]], chọn Tài khoản cá nhân Giám đốc, đính ảnh cọc, chờ kế toán ghi sổ |
+| Chỉ hoàn được tối đa ... đ | Giảm số tiền (phần còn lại đang giữ chỗ cho đơn) |
+
+**Lưu ý**
+- Từ lúc gửi, phần tiền này không trừ vào đơn mới được. Chip Chờ hoàn cọc đếm khách đang chờ.
+- Còn Chờ chuyển thì bấm [[Huỷ yêu cầu]] trên phiếu, ghi lý do. Sao kê đã có dòng tiền ra mang mã phiếu thì máy không cho huỷ.
+
+## Kế toán ghi sổ hoàn cọc khi TK cá nhân chưa nối sao kê
+Từ khoá: ghi sổ hoàn cọc, đính ảnh hoàn cọc, đã chuyển ghi sổ, hoàn cọc chưa thấy sao kê, bút toán hoàn cọc, phải thu Giám đốc
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Số dư trả trước của khách (/so-du-tra-truoc), sổ của khách, Phiếu hoàn cọc | [[✅ Đã chuyển, ghi sổ]] |
+
+**Các bước**
+1. Mở sổ của khách, bấm dòng ở mục Đang hoàn cọc để mở Phiếu hoàn cọc.
+2. Phiếu còn Chờ chuyển: bấm [[Đính ảnh chuyển khoản]], chọn ảnh chuyển khoản từ TK cá nhân Giám đốc (có số tiền, tài khoản nhận).
+3. Bấm [[✅ Đã chuyển, ghi sổ]].
+4. Máy lập bút toán Nợ 131 khách / Có Tài khoản phải thu Giám đốc thu hộ, cấn vào phiếu nạp cọc cũ nhất, rồi báo nhóm Sales.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Đính ảnh chuyển khoản từ TK cá nhân Giám đốc trước khi ghi sổ. | Đính ảnh |
+| Phần cọc của khách chỉ còn hoàn được ... đ | Có đơn đã trừ vào cọc sau khi gửi yêu cầu: xem lại sổ khách, huỷ yêu cầu, gửi lại đúng số |
+| Chưa chọn Tài khoản phải thu Giám đốc thu hộ... | Chọn ở màn Nạp tiền trả trước, nút Chọn tài khoản |
+
+**Lưu ý**
+- Máy chỉ tự ghi sổ khi tiền ra từ TK đã chọn ở Cài đặt, mục Khách nạp tiền trả trước, ô Tài khoản ngân hàng cá nhân Giám đốc (đã nối SePay). Chưa chọn thì kế toán đính ảnh, ghi sổ như trên.
+- Phiếu hiện cảnh báo đỏ "Sao kê có dòng tiền ra ... đi từ tài khoản ..." là tiền đi từ tài khoản khác: máy không ghi sổ, kế toán xem lại.
+- Hoàn cọc không xuất hay sửa hoá đơn điện tử nào.
+
 ## Trừ một đơn vào số dư trả trước của khách
 Từ khoá: trừ số dư, dùng số dư, trừ tiền trả trước, khách đã nạp tiền, phần còn lại, giữ chỗ, prepaid balance
 

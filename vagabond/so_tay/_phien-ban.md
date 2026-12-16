@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v868
+- Hoàn cọc khách đã chuyển vào TK cá nhân Giám đốc
+- Kế toán ghi sổ hoàn cọc khi TK cá nhân chưa nối sao kê
+
 ## v866
 - Đối soát: dòng chưa có hoá đơn bán và đọc lại tệp tải tay bị lỗi
 - Đối soát thẻ tín dụng: dòng Meta tự nối với bút toán Chi phí Meta

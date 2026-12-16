@@ -1,0 +1,440 @@
+# -*- coding: utf-8 -*-
+"""Kiểm thử v851: hoàn cọc khách đã chuyển vào TK cá nhân Giám đốc.
+
+Ca gốc 16/12/2026: khách cọc vào TK cá nhân Giám đốc, công ty khách trả đủ
+hợp đồng vào TK công ty, Sales phải nhắn Zalo nhờ hoàn vì app không có nút.
+Anh Việt chọn: trả từ chính TK cá nhân Giám đốc. Các ca dưới chốt phép tính
+số hoàn tối đa, phép giữ phần chờ hoàn khỏi đơn mới, phép chọn dòng sao kê
+tiền ra (không nhận tiền ra từ tài khoản công ty), lời tin nhắn, và đường
+cửa tạo yêu cầu (khoá, gửi lại cùng mã lần). Dữ liệu đều giả.
+"""
+
+from types import SimpleNamespace as NS
+from unittest.mock import patch
+
+from vagabond.khung.kiem_thu.nen import ca, dung, la
+from vagabond import hoan_coc as hc
+from vagabond import tra_truoc_khach as tk
+
+
+class D(dict):
+	__getattr__ = dict.get
+
+	def __setattr__(self, k, v):
+		self[k] = v
+
+
+class Chan(Exception):
+	pass
+
+
+def _nem(msg, *a, **k):
+	raise Chan(msg)
+
+
+@ca("v851 số dư: yêu cầu hoàn đang chờ bớt khả dụng; đã hoàn không tính là đã trừ")
+def _():
+	nap = [{"docstatus": 1, "tong": 17760000, "con": 17760000}]
+	s = tk.tong_so(nap, 0, 17760000, 0)
+	la("chờ hoàn hết thì khả dụng 0", s["kha_dung"], 0.0)
+	la("khả dụng tạm cũng 0", s["kha_dung_tam"], 0.0)
+	la("đã trừ vẫn 0", s["da_tru"], 0.0)
+	# Sau khi ghi sổ hoàn: dòng cọc đã cấn nên con về 0, da_hoan ghi lại.
+	s = tk.tong_so([{"docstatus": 1, "tong": 17760000, "con": 0}], 0, 0, 17760000)
+	la("đã hoàn không phải đã trừ đơn", s["da_tru"], 0.0)
+	la("đã hoàn", s["da_hoan"], 17760000.0)
+	la("khả dụng 0", s["kha_dung"], 0.0)
+	# Đơn giữ chỗ + chờ hoàn một phần.
+	s = tk.tong_so([{"docstatus": 1, "tong": 10000000, "con": 10000000}, {"docstatus": 0, "tong": 2000000}], 3000000, 4000000)
+	la("khả dụng = con - giữ - chờ hoàn", s["kha_dung"], 3000000.0)
+	la("khả dụng tạm thêm phiếu chờ ghi sổ", s["kha_dung_tam"], 5000000.0)
+	la("tham số cũ hai đối số vẫn chạy", tk.tong_so(nap, 0)["kha_dung"], 17760000.0)
+
+
+@ca("v851 tối đa hoàn: không vượt phần cọc Giám đốc trừ yêu cầu khác, không vượt khả dụng")
+def _():
+	la("đủ cả hai", hc.toi_da_hoan(17760000, 0, 20000000), 17760000.0)
+	la("khả dụng ít hơn vì đơn giữ chỗ", hc.toi_da_hoan(17760000, 0, 5000000), 5000000.0)
+	la("trừ yêu cầu khác", hc.toi_da_hoan(17760000, 7760000, 20000000), 10000000.0)
+	la("âm thì 0", hc.toi_da_hoan(1000000, 2000000, 5000000), 0.0)
+
+
+@ca("v851 kiểm yêu cầu: số nguyên dương, không quá tối đa, lý do, ngân hàng, số TK, tên")
+def _():
+	ok = dict(so_tien=5000000, toi_da=17760000, ly_do="tra_du", dien_giai="", ngan_hang="Ngân hàng Mẫu",
+		so_tk="0123 456 789", ten_tk="NGUYEN VAN MAU")
+	la("hợp lệ", hc.kiem_yeu_cau(**ok), "")
+	for sua, tim in (({"so_tien": 0}, "lớn hơn 0"), ({"so_tien": 1000.5}, "số nguyên"),
+			({"so_tien": "abc"}, "lớn hơn 0"), ({"toi_da": 0}, "Nạp thêm"),
+			({"so_tien": 20000000}, "tối đa 17.760.000"), ({"ly_do": "lung_tung"}, "lý do"),
+			({"ly_do": "khac"}, "Diễn giải"), ({"ngan_hang": ""}, "ngân hàng"),
+			({"so_tk": "12-34"}, "6 tới 20"), ({"so_tk": "1" * 21}, "6 tới 20"), ({"ten_tk": " "}, "tên chủ")):
+		x = dict(ok)
+		x.update(sua)
+		dung("chặn %s" % sua, tim in hc.kiem_yeu_cau(**x))
+	x = dict(ok, ly_do="khac", dien_giai="khách xin lại")
+	la("Khác có diễn giải thì qua", hc.kiem_yeu_cau(**x), "")
+
+
+@ca("v851 mã phiếu trong nội dung chuyển khoản: không dấu cách, khớp sao kê bỏ dấu, chữ thường")
+def _():
+	la("mã gọn", hc.ma_gon("HC-2026-00042"), "HC202600042")
+	la("nội dung", hc.noi_dung_ck("HC-2026-00042"), "THE VAGABOND HOAN COC HC202600042")
+	dung("khớp mô tả ngân hàng chèn dấu", hc.khop_mo_ta("MBVCB.123.the vagabond hoan coc hc-2026-00042.CT tu 0000", "HC-2026-00042"))
+	dung("không khớp mã khác", not hc.khop_mo_ta("THE VAGABOND HOAN COC HC202600043", "HC-2026-00042"))
+	dung("mã rỗng không khớp", not hc.khop_mo_ta("bất kỳ", ""))
+
+
+@ca("v851 chọn dòng tiền ra: đúng số, có mã, chưa dùng, CHỈ từ TK cá nhân Giám đốc (Codex #819 P1)")
+def _():
+	ten = "HC-2026-00042"
+	g = [
+		{"name": "BT-1", "withdrawal": 17760000, "description": "HOAN COC HC202600042", "bank_account": "MB Cong ty", "date": "2026-12-16"},
+		{"name": "BT-5", "withdrawal": 17760000, "description": "HOAN COC HC202600042", "bank_account": "MB nhan vien khac", "date": "2026-12-16"},
+		{"name": "BT-2", "withdrawal": 17760000, "description": "hoan coc HC-2026-00042", "bank_account": "MB ca nhan GD", "date": "2026-12-17"},
+		{"name": "BT-3", "withdrawal": 1776000, "description": "HOAN COC HC202600042", "bank_account": "MB ca nhan GD", "date": "2026-12-16"},
+		{"name": "BT-4", "withdrawal": 17760000, "description": "chuyen tien", "bank_account": "MB ca nhan GD", "date": "2026-12-16"},
+	]
+	d, cb = hc.chon_gd_ra(g, 17760000, ten, {"MB ca nhan GD"})
+	la("chọn dòng TK cá nhân Giám đốc, mã có gạch vẫn khớp", (d or {}).get("name"), "BT-2")
+	la("không cảnh báo", cb, "")
+	d, cb = hc.chon_gd_ra(g, 17760000, ten, {"MB ca nhan GD"}, da_dung={"BT-2"})
+	la("dòng đã dùng thì bỏ", d, None)
+	dung("chỉ còn dòng TK công ty, TK người khác: cảnh báo, không ghi", "KHÔNG ghi sổ" in cb)
+	d, cb = hc.chon_gd_ra(g[1:2], 17760000, ten, {"MB ca nhan GD"})
+	la("TK cá nhân người khác không được nhận", d, None)
+	dung("cảnh báo nêu tài khoản", "MB nhan vien khac" in cb)
+	d, cb = hc.chon_gd_ra(g, 17760000, ten, set())
+	la("chưa khai TK Giám đốc thì không tự ghi", d, None)
+	d, cb = hc.chon_gd_ra(g[3:], 17760000, ten, {"MB ca nhan GD"})
+	la("sai số tiền hoặc thiếu mã thì không nhận", (d, cb), (None, ""))
+
+
+@ca("v851 dò tiền ra: lấy ứng viên theo số tiền, ngày, KHÔNG lọc LIKE mã liền (Codex #819 P2)")
+def _():
+	loc = {}
+
+	def ga(dt, filters=None, fields=None, order_by=None, limit_page_length=None):
+		loc.update(filters)
+		return []
+
+	fr = NS(get_all=ga, utils=NS(add_days=lambda d, n: "2026-12-15"))
+	with patch.object(hc, "frappe", fr):
+		hc._gd_ung_vien(D(name="HC-2026-00042", so_tien=17760000, creation="2026-12-16 10:00:00"))
+	la("không lọc theo mô tả", "description" in loc, False)
+	la("lọc đúng số tiền, từ ngày gửi trừ một", (loc.get("withdrawal"), loc.get("date")), (17760000.0, [">=", "2026-12-15"]))
+
+
+@ca("v851 cọc thành tiền dư: hợp đồng đã thu đủ trong khi cọc còn")
+def _():
+	hd = [{"name": "HD1", "ten": "HĐ-01", "gia_tri": 30000000, "da_thu": 10000000},
+		{"name": "HD2", "ten": "HĐ-02", "gia_tri": 30551000, "da_thu": 30551000}]
+	la("chọn hợp đồng thu đủ", (hc.coc_du(17760000, hd) or {}).get("name"), "HD2")
+	la("cọc hết thì không báo", hc.coc_du(0, hd), None)
+	la("hợp đồng giá trị 0 không tính", hc.coc_du(1, [{"gia_tri": 0, "da_thu": 0}]), None)
+
+
+@ca("v851 giữ phần chờ hoàn khỏi đơn mới: bớt dòng cọc Giám đốc cũ nhất trước, nguồn khác không đụng")
+def _():
+	nguon = [
+		{"ten": "PE|PE-1|", "con": 3000000, "ngay": "2026-12-01", "coc_gd": False},
+		{"ten": "JE|JE-2|r2", "con": 5000000, "ngay": "2026-12-07", "coc_gd": True},
+		{"ten": "JE|JE-1|r1", "con": 4000000, "ngay": "2026-12-02", "coc_gd": True},
+	]
+	la("giữ đủ", tk.giu_hoan(nguon, 6000000), 0.0)
+	la("dòng Giám đốc cũ nhất về 0", nguon[2]["con"], 0.0)
+	la("dòng Giám đốc sau còn 3 triệu", nguon[1]["con"], 3000000.0)
+	la("phiếu nạp công ty không đụng", nguon[0]["con"], 3000000.0)
+	la("thiếu thì trả phần thiếu", tk.giu_hoan([{"con": 1000, "coc_gd": True, "ngay": "a", "ten": "x"}], 5000), 4000.0)
+
+
+@ca("v851 hook ghi sổ đơn: đơn mới không cấn vào phần cọc đang chờ hoàn")
+def _():
+	adv = [
+		D(reference_type="Journal Entry", reference_name="JE-COC", reference_row="r1", amount=5000000),
+		D(reference_type="Payment Entry", reference_name="PE-NAP", reference_row=None, amount=2000000, paid_to="131"),
+	]
+	nap_ = [{"loai": "Journal Entry", "name": "JE-COC", "docstatus": 1},
+		{"loai": "Payment Entry", "name": "PE-NAP", "docstatus": 1}]
+
+	def gv(dt, n, f):
+		return "gd_thu_ho" if (n, f) == ("JE-COC", tk.O_NGUON) else "2026-12-0%s" % (1 if n == "JE-COC" else 2)
+
+	fr = NS(throw=_nem, db=NS(get_value=gv))
+
+	def chay(tong, cho):
+		d = D(name="SINV-T", customer="KH-T", company="C", grand_total=tong, vgb_pt_thanh_toan=tk.PT_SO_DU,
+			vgb_huy=0, custom_pancake_display_id="")
+		d.get = lambda k, mac=None: dict.get(d, k, mac)
+		d.get_advance_entries = lambda include_unallocated=True: adv
+		d.advances = []
+		d.set = lambda k, v: d.__setitem__(k, list(v))
+		d.append = lambda k, v: d[k].append(v)
+		d.calculate_taxes_and_totals = lambda: None
+		with patch.object(tk, "frappe", fr), patch.object(tk, "cac_phieu_nap", lambda k, cty=None: nap_), \
+				patch.object(tk, "_dong_cua", lambda doc: []), \
+				patch.object(tk, "so_du_khach", lambda k, tru=None, cty=None: tk.tong_so([], 0)), \
+				patch.object(tk, "_hoan", lambda *a, **k: ({"KH-T": cho}, {})):
+			tk.can_tru_khi_ghi_so(d)
+		return [(a["reference_name"], a["allocated_amount"]) for a in d.advances]
+
+	la("không chờ hoàn: cấn cọc trước", chay(1000000, 0), [("JE-COC", 1000000.0)])
+	la("chờ hoàn 4,5 triệu: cọc chỉ còn 500 nghìn, phần còn lại từ phiếu nạp khác",
+		chay(1000000, 4500000), [("JE-COC", 500000.0), ("PE-NAP", 500000.0)])
+	try:
+		chay(3000000, 5000000)
+	except Chan as e:
+		dung("thiếu thì chặn", "Chưa đủ" in str(e) or "cần trừ" in str(e))
+	else:
+		dung("cọc đang chờ hoàn hết, đơn 3 triệu phải bị chặn", False)
+
+
+@ca("v851 tin nhắn: nhóm kế toán có số tiền và nội dung CK, không số tài khoản; nhóm Sales không số tiền")
+def _():
+	tieu, dong = hc.soan_tin_ke_toan("HC-2026-00042", "Công ty Mẫu", 17760000, "tra_du", "", "Hợp đồng HĐ-01 đã thu đủ", "sales@mau.vn")
+	dung("tiêu đề có số tiền", "17.760.000" in tieu and "HC-2026-00042" in tieu)
+	chu = "\n".join(dong)
+	dung("có nội dung CK", "THE VAGABOND HOAN COC HC202600042" in chu)
+	dung("có căn cứ", "HĐ-01" in chu)
+	dung("nói rõ chuyển từ TK cá nhân Giám đốc", "TK cá nhân Giám đốc" in chu)
+	tieu, dong = hc.soan_tin_sales("HC-2026-00042", "Công ty Mẫu")
+	chu = tieu + "\n".join(dong)
+	import re
+	dung("tin Sales không có số tiền, số tài khoản", not re.search(r"[0-9]{3}", chu.replace("HC-2026-00042", "")))
+
+
+class _Db(object):
+	def __init__(self):
+		self.sql_log = []
+		self.commit_n = 0
+		self.khoa = 1
+
+	def sql(self, q, a=None, **k):
+		self.sql_log.append(q)
+		if "get_lock" in q:
+			return ((self.khoa,),)
+		return ()
+
+	def commit(self):
+		self.commit_n += 1
+
+	def exists(self, dt, n=None):
+		return True
+
+	def get_value(self, dt, loc, f=None, as_dict=False):
+		return None
+
+
+@ca("v851 tạo yêu cầu: đọc số dư SAU khoá; khoá bận thì không tạo; chặn vượt tối đa; gửi lại cùng mã thì trả phiếu cũ")
+def _():
+	db = _Db()
+	thu_tu = []
+	tao_ra = []
+
+	class Doc(D):
+		flags = NS()
+
+		def insert(self, ignore_permissions=False):
+			self.name = "HC-2026-00001"
+			tao_ra.append(self)
+
+		def db_set(self, k, v, update_modified=True):
+			self[k] = v
+
+	fr = NS(db=db, throw=_nem, session=NS(user="sales@mau.vn"), new_doc=lambda dt: Doc(doctype=dt),
+		flags=NS(), log_error=lambda *a, **k: None)
+
+	def toi_da(khach, tru=None):
+		thu_tu.append(("toi_da", len([q for q in db.sql_log if "get_lock" in q])))
+		return 10000000, 10000000, {}
+
+	ma = "a" * 32
+	goi = dict(khach="KH-T", so_tien=5000000, ly_do="tra_du", ngan_hang="NH", so_tk="0123456789", ten_tk="Mau", ma_lan=ma)
+	with patch.object(hc, "frappe", fr), patch.object(hc, "_quyen_ban", lambda: None), \
+			patch.object(hc, "_toi_da", toi_da), patch.object(hc, "_bao_ke_toan", lambda d: thu_tu.append(("bao", d.name))), \
+			patch.object(hc, "_phieu_theo_ma_lan", lambda m: None), patch.object(tk, "_cong_ty", lambda: "C"):
+		kq = hc.tao(**goi)
+		la("tạo được", kq["name"], "HC-2026-00001")
+		la("đọc tối đa sau khi lấy khoá", thu_tu[0], ("toi_da", 1))
+		la("báo kế toán", thu_tu[-1], ("bao", "HC-2026-00001"))
+		la("nội dung CK có mã", tao_ra[0]["noi_dung_ck"], "THE VAGABOND HOAN COC HC202600001")
+		la("số TK gọn, tên viết hoa", (tao_ra[0]["so_tk"], tao_ra[0]["ten_tk"]), ("0123456789", "MAU"))
+		dung("nhả khoá", any("release_lock" in q for q in db.sql_log))
+		try:
+			hc.tao(**dict(goi, so_tien=12000000))
+		except Chan as e:
+			dung("vượt tối đa thì chặn", "tối đa" in str(e))
+		else:
+			dung("vượt tối đa phải chặn", False)
+		db.khoa = 0
+		try:
+			hc.tao(**goi)
+		except Chan as e:
+			dung("khoá bận thì báo", "Đang có thao tác" in str(e))
+		else:
+			dung("khoá bận phải chặn", False)
+		la("không tạo thêm", len(tao_ra), 1)
+		try:
+			hc.tao(**dict(goi, ma_lan="ngắn"))
+		except Chan as e:
+			dung("mã lần hỏng thì chặn", "Tải lại app" in str(e))
+	db.khoa = 1
+	with patch.object(hc, "frappe", fr), patch.object(hc, "_quyen_ban", lambda: None), \
+			patch.object(hc, "_toi_da", toi_da), \
+			patch.object(hc, "_phieu_theo_ma_lan", lambda m: D(name="HC-2026-00001", khach="KH-T", so_tien=5000000)):
+		la("gửi lại cùng mã thì trả phiếu cũ", hc.tao(**goi), {"ok": 1, "name": "HC-2026-00001", "trung": 1})
+		try:
+			hc.tao(**dict(goi, so_tien=4000000))
+		except Chan as e:
+			dung("cùng mã khác số tiền thì chặn", "đã gửi yêu cầu" in str(e))
+	la("không tạo thêm khi gửi lại", len(tao_ra), 1)
+
+
+@ca("v851 huỷ: chỉ khi còn Chờ chuyển, phải có lý do")
+def _():
+	ghi = {}
+	tt = {"v": hc.TT_CHO}
+	db = NS(sql=lambda q, a=None: ((tt["v"],),), set_value=lambda dt, n, v: ghi.update(v), commit=lambda: None)
+	fr = NS(db=db, throw=_nem, session=NS(user="sales@mau.vn"),
+		get_doc=lambda dt, n: D(name=n, so_tien=5000000, creation="2026-12-16 10:00:00"))
+	with patch.object(hc, "frappe", fr), patch.object(hc, "_quyen_ban", lambda: None), \
+			patch.object(hc, "_gd_ung_vien", lambda d: []), patch.object(hc, "_gd_da_dung", lambda t: set()):
+		try:
+			hc.huy("HC-1", "")
+		except Chan as e:
+			dung("thiếu lý do", "lý do" in str(e))
+		tt["v"] = hc.TT_DA_CHUYEN
+		try:
+			hc.huy("HC-1", "khách đổi ý")
+		except Chan as e:
+			dung("tiền đã ra thì không huỷ", "Chờ chuyển" in str(e))
+		la("chưa ghi gì", ghi, {})
+		tt["v"] = hc.TT_CHO
+		hc.huy("HC-1", "khách đổi ý")
+		la("huỷ được", ghi.get("trang_thai"), hc.TT_HUY)
+
+
+@ca("v851 ghi sổ tay: chỉ kế toán; Chờ chuyển phải có ảnh; đã ghi sổ thì trả lại không lập thêm")
+def _():
+	st = {"tt": hc.TT_CHO, "anh": 0, "goi": 0}
+	db = NS(get_value=lambda dt, n, f: st["tt"], count=lambda dt, loc: st["anh"])
+	fr = NS(db=db, throw=_nem, session=NS(user="kt@mau.vn"), parse_json=lambda s: [])
+
+	def ghi_mot(ten, cach=""):
+		st["goi"] += 1
+		return "JE-1"
+
+	with patch.object(hc, "frappe", fr), patch.object(hc, "ghi_so_mot", ghi_mot):
+		with patch.object(hc, "_la_ke_toan", lambda: False):
+			try:
+				hc.ghi_so("HC-1")
+			except Chan as e:
+				dung("không phải kế toán thì chặn", "Chỉ kế toán" in str(e))
+		with patch.object(hc, "_la_ke_toan", lambda: True):
+			try:
+				hc.ghi_so("HC-1")
+			except Chan as e:
+				dung("chờ chuyển thiếu ảnh thì chặn", "Đính ảnh" in str(e))
+			la("chưa ghi", st["goi"], 0)
+			st["anh"] = 1
+			hc.ghi_so("HC-1")
+			la("có ảnh thì ghi", st["goi"], 1)
+			st["tt"], st["anh"] = hc.TT_DA_CHUYEN, 0
+			hc.ghi_so("HC-1")
+			la("máy đã thấy tiền ra thì không cần ảnh", st["goi"], 2)
+			st["tt"] = hc.TT_GHI_SO
+			la("đã ghi sổ thì trả trùng", hc.ghi_so("HC-1"), {"ok": 1, "trung": 1})
+			la("không lập thêm", st["goi"], 2)
+
+
+@ca("v851 huỷ khi tiền đã ra mà chưa tới nhịp quét: thấy dòng khớp mã thì chặn, từ mọi tài khoản (Codex #819 vòng 2 P1)")
+def _():
+	ghi = {}
+	db = NS(sql=lambda q, a=None: ((hc.TT_CHO,),), set_value=lambda dt, n, v: ghi.update(v), commit=lambda: None)
+	fr = NS(db=db, throw=_nem, session=NS(user="sales@mau.vn"),
+		get_doc=lambda dt, n: D(name=n, so_tien=5000000, creation="2026-12-16 10:00:00"))
+	ds = [{"name": "BT-9", "withdrawal": 5000000, "description": "THE VAGABOND HOAN COC HC-2026-00001",
+		"bank_account": "TK cong ty", "date": "2026-12-16"}]
+	dung_roi = {"v": set()}
+	with patch.object(hc, "frappe", fr), patch.object(hc, "_quyen_ban", lambda: None), \
+			patch.object(hc, "_gd_ung_vien", lambda d: ds), patch.object(hc, "_gd_da_dung", lambda t: dung_roi["v"]):
+		try:
+			hc.huy("HC-2026-00001", "khách đổi ý")
+			dung("phải chặn", False)
+		except Chan as e:
+			dung("báo tiền đã chuyển", "đã chuyển" in str(e) and "BT-9" in str(e))
+		la("không đổi trạng thái", ghi, {})
+		# Dòng đó đã thuộc phiếu khác thì không chặn phiếu này.
+		dung_roi["v"] = {"BT-9"}
+		hc.huy("HC-2026-00001", "khách đổi ý")
+		la("huỷ được khi dòng thuộc phiếu khác", ghi.get("trang_thai"), hc.TT_HUY)
+	la("thuần: sai số tiền thì không chặn", hc.gd_chan_huy(ds, 4000000, "HC-2026-00001"), None)
+	la("thuần: mã khác thì không chặn", hc.gd_chan_huy(ds, 5000000, "HC-2026-00002"), None)
+
+
+@ca("v851 TK cá nhân Giám đốc lấy từ ô Cài đặt, không theo sổ cái phải thu (SePay buộc sổ cái 141; Codex #819 vòng 2 P2)")
+def _():
+	from vagabond import lib
+
+	cfg_goc = lib.cfg
+	bang = {"MB GD": {"is_company_account": 0, "disabled": 0}, "MB CTY": {"is_company_account": 1, "disabled": 0},
+		"MB TAT": {"is_company_account": 0, "disabled": 1}}
+	fr = NS(db=NS(get_value=lambda dt, n, f, as_dict=False: bang.get(n)))
+	try:
+		with patch.object(hc, "frappe", fr):
+			for ten, mong in (("MB GD", {"MB GD"}), ("MB CTY", set()), ("MB TAT", set()), ("", set()), ("KHONG CO", set())):
+				lib.cfg = lambda t=ten: {"tk_gd_thu_ho": "1388 - GD", "tk_nh_ca_nhan_gd": t}
+				la("ô Cài đặt %r" % ten, hc._tk_gd(), mong)
+	finally:
+		lib.cfg = cfg_goc
+	f = [x for x in tk.TRUONG_MOI["Vagabond Settings"] if x["fieldname"] == "tk_nh_ca_nhan_gd"]
+	la("có ô Cài đặt, liên kết Bank Account", (len(f), f and f[0]["options"]), (1, "Bank Account"))
+	from vagabond import cai_dat_loi
+
+	la("ô chọn chỉ TK không phải công ty", cai_dat_loi.LOC_LIEN_KET.get("tk_nh_ca_nhan_gd"),
+		{"is_company_account": 0, "disabled": 0})
+
+
+@ca("v868 dò tiền ra chạy đồng thời: đọc trạng thái SAU khoá khách, lượt sau không kéo Đã ghi sổ về Đã chuyển (Codex #819 vòng 3 P1)")
+def _():
+	kho = {"tt": hc.TT_CHO}
+	ghi, goi_ghi_so, thu_tu = [], [], []
+
+	def sql(q, a=None):
+		if "get_lock" in q:
+			thu_tu.append("khoa")
+			# Lượt kia (nút Dò lại) vừa ghi sổ xong trong lúc lượt này chờ khoá.
+			kho["tt"] = hc.TT_GHI_SO
+			return ((1,),)
+		if "for update" in q:
+			thu_tu.append("khoa_dong")
+		return ()
+
+	def get_doc(dt, n):
+		thu_tu.append("doc")
+		return D(name=n, khach="KH-MAU", so_tien=5000000, trang_thai=kho["tt"], canh_bao="",
+			creation="2026-12-16 10:00:00")
+
+	db = NS(sql=sql, get_value=lambda dt, n, f, *a, **k: "KH-MAU" if f == "khach" else kho["tt"],
+		set_value=lambda dt, n, v, *a, **k: ghi.append(v), commit=lambda: None, rollback=lambda: None)
+	fr = NS(db=db, get_doc=get_doc, throw=_nem)
+	ds = [{"name": "BT-1", "withdrawal": 5000000, "description": "HOAN COC HC202600001",
+		"bank_account": "MB GD", "date": "2026-12-16"}]
+	with patch.object(hc, "frappe", fr), patch.object(hc, "_gd_ung_vien", lambda d: ds), \
+			patch.object(hc, "_gd_da_dung", lambda t: set()), \
+			patch.object(hc, "ghi_so_mot", lambda t, cach="": goi_ghi_so.append(t)):
+		kq = hc.do_mot("HC-2026-00001", {"MB GD"})
+	la("trả trạng thái mới đọc sau khoá", kq, hc.TT_GHI_SO)
+	la("không ghi đè trạng thái", ghi, [])
+	la("không lập thêm bút toán", goi_ghi_so, [])
+	dung("đọc phiếu sau khi có khoá khách và khoá dòng",
+		"doc" in thu_tu and thu_tu.index("khoa") < thu_tu.index("doc") and thu_tu.index("khoa_dong") < thu_tu.index("doc"))
+	# Lượt đơn lẻ vẫn chạy: còn Chờ chuyển thì đánh dấu rồi ghi sổ.
+	kho["tt"], ghi[:], thu_tu[:] = hc.TT_CHO, [], []
+	db.sql = lambda q, a=None: ((1,),) if "get_lock" in q else ()
+	with patch.object(hc, "frappe", fr), patch.object(hc, "_gd_ung_vien", lambda d: ds), \
+			patch.object(hc, "_gd_da_dung", lambda t: set()), patch.object(hc, "now_datetime", lambda: "2026-12-16 11:00:00"), \
+			patch.object(hc, "ghi_so_mot", lambda t, cach="": goi_ghi_so.append(t)):
+		hc.do_mot("HC-2026-00001", {"MB GD"})
+	la("đánh dấu Đã chuyển đúng dòng", (ghi[0]["trang_thai"], ghi[0]["gd_ra"]), (hc.TT_DA_CHUYEN, "BT-1"))
+	la("gọi ghi sổ một lần", goi_ghi_so, ["HC-2026-00001"])

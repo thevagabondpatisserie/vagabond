@@ -629,6 +629,9 @@ CUA_NGO = {
 	# v615: kế toán chọn tài khoản phải thu Giám đốc thu hộ ngay trên màn nạp (kiểm quyền trong hàm).
 	"tra_truoc_khach.py": ["ap_dung", "cai_dat", "ds", "ghi_so_phieu_nap", "luu_tk_gd", "so_du", "so_khach", "tao_phieu_nap",
 		"tim_tk_gd"],
+	# v851: hoàn cọc khách vào TK cá nhân Giám đốc. tao, huy, do_tien_ra, mo_form, chi_tiet,
+	# cac_ngan_hang kiểm vai bán hàng; ghi_so kiểm vai kế toán trong hàm.
+	"hoan_coc.py": ["cac_ngan_hang", "chi_tiet", "do_tien_ra", "ghi_so", "huy", "mo_form", "tao"],
 	"thong_bao.py": ["dang_ky", "khoa_cong_khai", "tinh_hinh", "thu_gui"],
 	# Tang doi soat SePay dung chung, them 24/08/2026. Ba cua ngo nay phuc vu
 	# MOI man co doi soat, nen thieu mot ten la mot man mat nut.

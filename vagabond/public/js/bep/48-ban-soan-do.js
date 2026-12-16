@@ -800,6 +800,15 @@ sdKhai('nap_tra_truoc', 'scrSoDuNap', {
   },
   luu: ['vagabond.tra_truoc_khach.tao_phieu_nap']
 });
+sdKhai('hoan_coc', 'scrHoanCoc', {
+  /* v851: yêu cầu hoàn cọc vào TK cá nhân Giám đốc. Giữ mã lần gửi (ma_lan) như phiếu nạp:
+     bấm lại sau khi mất phản hồi thì máy chủ trả đúng phiếu đã lập. */
+  ten: 'Yêu cầu hoàn cọc', lay: function () { return hcForm; }, dat: function (v) { hcForm = v; },
+  tieuDe: function (v) {
+    return v && v.khach ? 'Hoàn cọc ' + (v.khach.ten || v.khach.ma) + (v.so_tien ? ', ' + money(v.so_tien) + ' đ' : '') : '';
+  },
+  luu: ['vagabond.hoan_coc.tao']
+});
 /* v728 Codex #670: ghi tiền khách trả trước từ dòng sao kê. Giữ dòng sao kê, khách, phiếu thanh toán
    hợp đồng đã chọn; gợi ý phiếu đọc lại từ máy chủ. Ảnh chuyển khoản chưa gửi không lưu (luật chung). */
 sdKhai('sao_ke_tra_truoc', 'scrSaoKeChoTraTruoc', {
@@ -1060,6 +1069,7 @@ scrMfgDeclare = sdBoc('khai_sx', 'scrMfgDeclare', scrMfgDeclare);
 scrSaoKeChoTraTruoc = sdBoc('sao_ke_tra_truoc', 'scrSaoKeChoTraTruoc', scrSaoKeChoTraTruoc);
 gvtManPhieu = sdBoc('gia_thu', 'gvtManPhieu', gvtManPhieu);
 scrSoDuNap = sdBoc('nap_tra_truoc', 'scrSoDuNap', scrSoDuNap);
+scrHoanCoc = sdBoc('hoan_coc', 'scrHoanCoc', scrHoanCoc);
 scrCrmCd = sdBoc('chien_dich', 'scrCrmCd', scrCrmCd);
 scrTdViTri = sdBoc('vi_tri_tuyen', 'scrTdViTri', scrTdViTri);
 scrTdThemHs = sdBoc('ho_so_ung_vien', 'scrTdThemHs', scrTdThemHs);
