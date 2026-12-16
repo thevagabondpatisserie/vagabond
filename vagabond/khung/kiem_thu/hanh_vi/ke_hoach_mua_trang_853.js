@@ -63,6 +63,11 @@ function mayChu() {
       JSON.parse(a.dong).forEach(x => { m.banh[x.ma].du_ban = x.du_ban === '' ? null : Number(x.du_ban); });
       return Promise.resolve({ ok: 1, so_dong: 1 });
     }
+    if (ten === 'vagabond.ke_hoach_mua.nhap_excel') {
+      /* Tep gia: doi Du ban cua GIA-A thanh 20, khong doi So mua. */
+      if (String(a.that_su) === '1') m.banh['GIA-A'].du_ban = 20;
+      return Promise.resolve({ du_ban: [{ ma: 'GIA-A', ten: 'Bánh A mẫu', du_ban: 20 }], sua: {}, bo_qua: [], so_loi: 0, loi: [] });
+    }
     if (ten === 'vagabond.ke_hoach_mua.tao_yeu_cau_mua') { m.phieu++; m.tonBot = 1e9; return Promise.resolve({ ok: 1, phieu: 'YC-MAU-' + m.phieu, so_mon: JSON.parse(a.dong).length }); }
     return Promise.resolve({});
   };
@@ -76,6 +81,9 @@ function appMoi(rong) {
   if (!tl.documentElement) tl.documentElement = tl.createElement('html');
   const vgb = tl.createElement('div'); vgb.id = 'vgb'; tl.body.appendChild(vgb);
   const may = mayChu();
+  /* O chon tep cua Nhap tu Excel: giu lai de ca kiem "chon tep" nhu nguoi dung. */
+  const oTep = [];
+  { const tao = tl.createElement; tl.createElement = function (t) { const e = tao.call(tl, t); if (t === 'input') { oTep.push(e); if (!e.click) e.click = () => {}; } return e; }; }
   const kho = () => { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; } }; };
   const g = {
     console: { log() {}, warn() {}, error() {}, info() {} }, document: tl, innerWidth: rong ? 1366 : 390,
@@ -87,7 +95,8 @@ function appMoi(rong) {
     setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {},
     requestAnimationFrame: f => f(), matchMedia: () => ({ matches: false, addEventListener() {}, addListener() {} }),
     addEventListener() {}, removeEventListener() {}, getComputedStyle: () => ({}),
-    URL, URLSearchParams, Blob, Intl, TextEncoder
+    URL, URLSearchParams, Blob, Intl, TextEncoder,
+    FileReader: function () { this.readAsDataURL = function () { this.result = 'data:x;base64,QUJD'; this.onload(); }; }
   };
   g.window = g; g.self = g;
   g.__api = may.api;
@@ -104,6 +113,7 @@ function appMoi(rong) {
   const ban = async (el, loai) => { el.dispatchEvent(dom.suKien(loai, {}, el)); await nghi(); };
   return {
     tl, may, chay, tim, o,
+    chonTep: async () => { const e = oTep.filter(x => x.type === 'file').pop(); e.files = [{ name: 'ke-hoach.xlsx' }]; e.onchange(); await nghi(); },
     mo: async tab => { chay('KHM.d = null; KHM.mua = null; KHM.sua = {}; scrKeHoachMua({ tab: "' + tab + '" })'); await nghi(); },
     /* Nguoi dung dung vao o va go (chua roi o). */
     /* Cay DOM gia khong co defaultValue: dat nhu trinh duyet (chu luc man ve o ra). */
@@ -231,6 +241,39 @@ function appMoi(rong) {
     a.may.tha(); await nghi();
     dung('man khac con nguyen sau khi cau tra loi cu ve', a.tim('#manKhac').length === 1);
     dung('khong co o Du ban nao bi ve len man khac', !a.o('db', 'GIA-A'));
+  });
+
+  await ca('9. Nhap tu Excel doi Du ban cua A; trong luc man cho tai lai, go o B: tai lai ve KHONG xoa so dang go o B, o A hien so cua tep; roi o B thi luu dung so', async () => {
+    const a = appMoi();
+    await a.mo('db');
+    await a.bam(a.tim('#khmNhap')[0]);
+    await a.chonTep();
+    a.may.giuXem = true;
+    await a.bam(a.tim('[data-hkok]')[0]);              /* dong y nhap: may ghi, roi tai lai (cau tra loi con treo) */
+    dung('luot tai lai sau nhap dang treo', a.may.cho.length === 1);
+    dung('trong luc cho, o Du ban van con tren man', !!a.o('db', 'GIA-B'));
+    await a.go(a.o('db', 'GIA-B'), '7');
+    a.may.tha(); await nghi();
+    bang('o B con nguyen so dang go', a.o('db', 'GIA-B').value, '7');
+    bang('o A hien so cua tep', a.o('db', 'GIA-A').value, '20');
+    a.may.giuXem = false;
+    await a.roi(a.o('db', 'GIA-B'));
+    bang('roi o B thi luu dung so', a.luu().map(x => [x.ma, String(x.du_ban)]), [['GIA-B', '7']]);
+  });
+
+  await ca('10. Nhap tu Excel, roi o B NGAY trong luc man cho tai lai: khong vo, so cua B duoc luu', async () => {
+    const a = appMoi();
+    await a.mo('db');
+    await a.bam(a.tim('#khmNhap')[0]);
+    await a.chonTep();
+    a.may.giuXem = true;
+    await a.bam(a.tim('[data-hkok]')[0]);
+    await a.go(a.o('db', 'GIA-B'), '9');
+    await a.roi(a.o('db', 'GIA-B'));
+    bang('B duoc luu ngay ca khi man dang cho', a.luu().map(x => [x.ma, String(x.du_ban)]), [['GIA-B', '9']]);
+    a.may.giuXem = false; a.may.tha(); await nghi(); a.may.tha(); await nghi();
+    bang('sau khi moi luot ve: o B giu so da luu', a.o('db', 'GIA-B').value, '9');
+    bang('o A hien so cua tep', a.o('db', 'GIA-A').value, '20');
   });
 
   xongHet = true;

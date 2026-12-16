@@ -594,6 +594,19 @@ function khmChuDb(ma) {
    các ô Dự bán gõ dở (khác số trên máy, chưa kịp lưu) được điền lại nguyên chữ,
    ô đang đứng (Dự bán, Số mua, ô tìm) được trả lại con trỏ. Ô Dự bán gõ dở vẫn
    còn "dở" nên lúc rời ô máy lưu như thường. */
+/* KHM.nenDb: chữ của từng ô Dự bán ĐÚNG NHƯ ĐANG VẼ trên màn (ghi lúc vẽ, cập nhật khi
+   lưu xong một ô). Ô "đang gõ dở" là ô có chữ khác số đang vẽ, không so với mô hình:
+   lượt tải lại (sau lưu, sau Nhập Excel) đổi mô hình trước khi màn kịp vẽ lại. */
+function khmNenDb() {
+  var nen = {};
+  ((KHM.d && KHM.d.banh) || []).forEach(function (y) { nen[y.ma] = khmChuDb(y.ma); });
+  return nen;
+}
+function khmODo(o) {
+  var ma = o.getAttribute('data-khmdb'), nen = KHM.nenDb || {};
+  return String(o.value == null ? '' : o.value).trim() !== (ma in nen ? nen[ma] : khmChuDb(ma));
+}
+function khmCoODo() { return Array.prototype.some.call(document.querySelectorAll('[data-khmdb]'), khmODo); }
 async function khmVeLaiGiuO() {
   var dang = document.activeElement, lay = function (o, k) { return o && o.getAttribute ? o.getAttribute(k) : null; };
   var giu = lay(dang, 'data-khmdb') ? '[data-khmdb="' + lay(dang, 'data-khmdb') + '"]'
@@ -603,7 +616,7 @@ async function khmVeLaiGiuO() {
   var doDang = [];
   Array.prototype.forEach.call(document.querySelectorAll('[data-khmdb]'), function (o) {
     var ma = o.getAttribute('data-khmdb'), chu = String(o.value == null ? '' : o.value);
-    if (chu.trim() !== khmChuDb(ma)) doDang.push({ ma: ma, chu: chu, vien: o.style ? o.style.borderColor : '' });
+    if (khmODo(o)) doDang.push({ ma: ma, chu: chu, vien: o.style ? o.style.borderColor : '' });
   });
   await scrKeHoachMua(null, 1);
   doDang.forEach(function (x) {
@@ -637,6 +650,7 @@ async function scrKeHoachMua(cho, giu) {
     if (!moiNhat || !conMan()) return;
   }
   var d = KHM.d, t = d.tong || {};
+  KHM.nenDb = khmNenDb();
   if (!d.mua) {
     frame(khmTieuDe(), '<div class="emp"><div class="e1">🗓️</div><div class="e2">Chưa có mùa vụ nào. Sales lập mùa ở màn Kiểm bánh theo mùa, thêm sản phẩm rồi quay lại đây.</div></div>');
     return;
@@ -727,7 +741,7 @@ function khmNoi(b) {
 }
 
 async function khmLuuDb(o, ma) {
-  var x = (KHM.d.banh || []).filter(function (y) { return y.ma === ma; })[0];
+  var x = ((KHM.d && KHM.d.banh) || []).filter(function (y) { return y.ma === ma; })[0];
   if (!x) return;
   var v = khmDocSo(o.value, true);
   if (v != null && isNaN(v)) { o.style.borderColor = '#b3261e'; return toast('Dự bán là số nguyên từ 0 trở lên.', 4000); }
@@ -740,6 +754,7 @@ async function khmLuuDb(o, ma) {
   toast('Đã lưu dự bán ' + (x.ten || ''), 2500);
   /* Số vừa lưu vào mô hình ngay, để ô này không còn bị coi là đang gõ dở. */
   x.co_du_ban = v == null ? 0 : 1; x.du_ban = v == null ? null : v;
+  if (KHM.nenDb) KHM.nenDb[ma] = khmChuDb(ma);
   /* Nhiều ô lưu nối nhau: chỉ lượt cuối tải lại, và chỉ khi còn ở đúng mùa này. */
   if (lan !== KHM.dangLuu || mua !== KHM.mua) return;
   var moiNhat;
@@ -827,7 +842,8 @@ function khmNhapExcel() {
       busy(0);
     }
     if (mua !== KHM.mua) return;
-    KHM.d = null;
+    /* Giữ mô hình đang hiện trong lúc chờ tải lại: màn đã mở lại thao tác, người dùng
+       có thể gõ và rời một ô Dự bán khác ngay lúc này (Codex #816 vòng 2). */
     var moiNhat;
     try { moiNhat = await khmTai(); } catch (e3) { return conMan() ? scrKeHoachMua() : null; }
     if (!moiNhat || mua !== KHM.mua || !conMan()) return;
@@ -835,9 +851,10 @@ function khmNhapExcel() {
     var sua = thu.sua || {};
     Object.keys(sua).forEach(function (k) { KHM.sua[k] = sua[k]; });
     KHM.sua = khmGiuSua(KHM.sua, KHM.d);
-    if (soSua) KHM.tab = 'nvl';
+    /* Còn ô Dự bán đang gõ dở thì ở lại tab đang đứng để không mất số đang gõ. */
+    if (soSua && !khmCoODo()) KHM.tab = 'nvl';
     toast('Đã nhập xong từ Excel.', 4000);
-    return scrKeHoachMua(null, 1);
+    return khmVeLaiGiuO();
   };
   inp.click();
 }
