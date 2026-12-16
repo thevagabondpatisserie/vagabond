@@ -72,19 +72,71 @@ def doi_moi(mo_hinh):
 	return not _DOI_CU.match(str(mo_hinh or "").strip().lower())
 
 
-def than_yeu_cau(mo_hinh, he_thong, noi_dung, dai, nhiet_do=None, muc=None):
+# ==================== v874: cache lời gọi AI (anh Việt 16/12/2026) ====================
+#
+# 16/12/2026 chi AI 11,3 USD một ngày, ~13 nghìn token vào mỗi lượt, không lượt nào đọc cache.
+# Phần lớn mỗi lượt là phần KHÔNG đổi giữa các lượt: luật, sổ tay trả lời khách, danh sách món.
+# Anthropic cho đánh dấu "cache_control" để lượt sau đọc lại phần đầu giống hệt với giá thấp
+# (Sonnet 5.5: 0,05 lần giá vào). Phần đầu phải GIỐNG TỪNG BYTE: giờ phút, hội thoại phải nằm SAU
+# điểm đánh dấu. TTL 1 giờ: khách nhắn rải rác, khoảng cách hai lượt cùng phần đầu hay quá 5 phút.
+CACHE_TTL = "1h"
+
+
+def khoi_cache(chu, ttl=CACHE_TTL):
+	"""THUẦN: một khối chữ có đánh dấu cache (phần đầu không đổi giữa các lượt)."""
+	return {"type": "text", "text": chu, "cache_control": {"type": "ephemeral", "ttl": ttl}}
+
+
+class HaiPhan(tuple):
+	"""Lời người hỏi tách hai phần: (phần không đổi giữa các lượt, phần đổi theo lượt).
+	Là tuple nên chỗ cần chuỗi gọi chuoi() để ghép lại đúng thứ tự."""
+
+	def __new__(cls, on_dinh, thay_doi):
+		return tuple.__new__(cls, (on_dinh or "", thay_doi or ""))
+
+	def chuoi(self):
+		return self[0] + self[1]
+
+
+def chuoi_nguoi(noi_dung):
+	"""THUẦN: lời người hỏi dạng chuỗi (đường không dùng cache, ví dụ Meta Model API)."""
+	return noi_dung.chuoi() if isinstance(noi_dung, HaiPhan) else noi_dung
+
+
+def noi_dung_cache(noi_dung):
+	"""THUẦN: HaiPhan thành hai khối, khối đầu có đánh dấu cache. Phần đầu rỗng thì gửi chuỗi
+	như cũ. Kiểu khác (chuỗi, danh sách khối ảnh/PDF) giữ nguyên."""
+	if not isinstance(noi_dung, HaiPhan):
+		return noi_dung
+	if not noi_dung[0]:
+		return noi_dung[1]
+	khoi = [khoi_cache(noi_dung[0])]
+	if noi_dung[1]:
+		khoi.append({"type": "text", "text": noi_dung[1]})
+	return khoi
+
+
+def than_yeu_cau(mo_hinh, he_thong, noi_dung, dai, nhiet_do=None, muc=None, cache=False):
 	"""THUẦN: thân yêu cầu POST /v1/messages.
 
 	noi_dung: chuỗi hoặc danh sách khối (ảnh, PDF, chữ) của lượt người hỏi.
 	dai: số token tối đa cho phần chữ trả về.
 	nhiet_do: chỉ gửi cho đời cũ; đời mới trả 400 nếu gửi giá trị khác mặc định.
 	muc: mức suy nghĩ cho đời mới (low, medium, high); None là MUC_SUY_NGHI. v774: viết
-	bài đăng dùng medium, các việc khác giữ low."""
+	bài đăng dùng medium, các việc khác giữ low.
+	cache: v874, đánh dấu cache câu dặn hệ thống (luật) và phần đầu HaiPhan. Chỉ bật cho việc gọi
+	lặp lại nhiều lần một ngày (trả lời khách, Gợi ý, Điền đơn); việc gọi lẻ (hồ sơ, bài đăng)
+	để tắt vì ghi cache 1 giờ tốn gấp đôi giá vào mà không có lượt sau đọc lại."""
+	if cache:
+		he = [khoi_cache(he_thong)] if he_thong else he_thong
+		nd = noi_dung_cache(noi_dung)
+	else:
+		he, nd = he_thong, chuoi_nguoi(noi_dung)
 	than = {
 		"model": mo_hinh,
 		"max_tokens": int(dai),
-		"system": he_thong,
-		"messages": [{"role": "user", "content": noi_dung}],
+		"system": he,
+		"messages": [{"role": "user", "content": nd}],
 	}
 	if doi_moi(mo_hinh):
 		than["max_tokens"] = int(dai) + CHO_SUY_NGHI

@@ -24,6 +24,7 @@ frappe = gia_lap()
 
 from vagabond import hop_thu_thuan as t  # noqa: E402
 from vagabond import tro_ly_tu_lieu_thuan as T  # noqa: E402
+from vagabond import mo_hinh_ai as M  # noqa: E402
 
 GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -196,19 +197,20 @@ def _soan_tu_lieu():
 			return json.dumps({"tra_loi": "Dạ vâng ạ", "chu_de": "hoi_vi", "can_nguoi": False})
 
 		def gia_dung(c, h, tin, xung, loai=None, bay_gio=None):
+			# v874: soạn câu gọi dung_hai_phan (phần sổ tay đọc cache, phần đổi theo lượt).
 			dung_goi.append(loai)
-			return "TƯ LIỆU GIẢ v811\n", []
+			return ("", "TƯ LIỆU GIẢ v811\n"), []
 		from vagabond import hop_thu_tro_ly as TLY
 
-		with um.patch.object(TL, "dung", gia_dung), um.patch.object(TLY, "_goi", gia_goi):
+		with um.patch.object(TL, "dung_hai_phan", gia_dung), um.patch.object(TLY, "_goi", gia_goi):
 			_soan_ghi(kho)
 		if bat:
 			dung("bật: gọi tư liệu mới một lần", len(dung_goi) == 1)
-			dung("bật: chữ tư liệu tới mô hình", goi and goi[0][1].startswith("TƯ LIỆU GIẢ v811"))
+			dung("bật: chữ tư liệu tới mô hình", goi and M.chuoi_nguoi(goi[0][1]).startswith("TƯ LIỆU GIẢ v811"))
 			dung("bật: luật thêm", goi and "Luật thêm" in goi[0][0])
 		else:
 			la("tắt: không gọi tư liệu mới", dung_goi, [])
-			dung("tắt: tư liệu cũ có SỔ TAY và MÓN", goi and "SỔ TAY TRẢ LỜI KHÁCH" in goi[0][1] and "Luật thêm" not in goi[0][0])
+			dung("tắt: tư liệu cũ có SỔ TAY và MÓN", goi and "SỔ TAY TRẢ LỜI KHÁCH" in M.chuoi_nguoi(goi[0][1]) and "Luật thêm" not in goi[0][0])
 
 
 def _soan_ghi(kho):
