@@ -15,6 +15,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v860
 - Quản lý đơn hàng đặt trước: mọi đơn theo ngày nhận và điểm bán
 
+## v858
+- Hồ sơ chi từ tài khoản công ty có hoá đơn đến sau
+
 ## v850
 - Bán hàng tặng: lập đơn và chọn lý do tặng
 - Quản lý duyệt hàng tặng tại quầy
