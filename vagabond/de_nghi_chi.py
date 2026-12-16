@@ -1609,18 +1609,15 @@ def xoa_mau(ma):
 
 
 @frappe.whitelist()
-def ds_ncc(tim=""):
+def ds_ncc():
 	"""Nhà cung cấp cho ô chọn có tìm (v851). Ai lập phiếu cũng cần chọn được
-	người nhận tiền, nên trả tên và mã, không trả số tài khoản."""
-	tim = (tim or "").strip()
-	loc = {"disabled": 0}
-	hoac = None
-	if tim:
-		hoac = {"supplier_name": ["like", "%%%s%%" % tim], "name": ["like", "%%%s%%" % tim]}
-	ds = frappe.get_all("Supplier", filters=loc, or_filters=hoac,
+	người nhận tiền, nên trả tên và mã, không trả số tài khoản. Ô tìm lọc ngay
+	trên máy (hoiChon), nên trả cả danh mục đang dùng."""
+	ds = frappe.get_all("Supplier", filters={"disabled": 0},
 		fields=["name", "supplier_name", "supplier_group"], order_by="supplier_name asc",
-		limit_page_length=40)
+		limit_page_length=3000)
 	return {"ncc": [{"ma": r.name, "ten": r.supplier_name or r.name, "nhom": r.supplier_group or ""} for r in ds]}
+
 
 
 @frappe.whitelist()
@@ -1864,6 +1861,8 @@ def chi_tiet(ma_phieu=None):
 	# v851: phiếu Duyệt chi trước chi qua hồ sơ máy soạn, nên người lập xem
 	# trạng thái chuyển tiền ở hồ sơ đó.
 	ra["la_duyet_truoc"] = 1 if la_duyet_truoc(doc.get("loai_nghiep_vu")) else 0
+	if doc.get("nha_cung_cap"):
+		ra["ten_ncc"] = frappe.db.get_value("Supplier", doc.nha_cung_cap, "supplier_name") or doc.nha_cung_cap
 	if ra["la_duyet_truoc"] and doc.get("ho_so_tt"):
 		from vagabond.ho_so_tt import NHAN as NHAN_HS
 		tt_hs = frappe.db.get_value(HO_SO_TT, doc.ho_so_tt, "trang_thai")

@@ -35735,7 +35735,8 @@ function dncVe(lichSu) {
   var tong = dncTong(f);
   var khoan = f.cac_khoan || [];
 
-  var html = '<div class="card" style="padding:12px 14px;font-size:13px;line-height:1.65;color:#374151">' +
+  /* v851: Duyệt chi trước có thẻ giải thích riêng, không nói trần 500.000 đ. */
+  var html = f.loai_nghiep_vu === 'Duyệt chi trước' ? '' : '<div class="card" style="padding:12px 14px;font-size:13px;line-height:1.65;color:#374151">' +
     'Bạn ứng tiền túi mua đồ cho tiệm, hoặc cần công ty trả thẳng cho người bán thì lập phiếu ở đây. ' +
     'Mỗi hoá đơn hoặc biên nhận một phiếu, tối đa <b>500.000 đ</b>. Nhiều dòng cùng một chứng từ được ghi chung. ' +
     'Trên mức này lập Yêu cầu mua hàng phát sinh (YCPS).</div>';
@@ -36439,7 +36440,7 @@ async function ttnbCt(ma) {
   html += '<div class="sec">Người nhận tiền</div><div class="card" style="padding:2px 14px 8px">' +
     dong('Hình thức', d.hinh_thuc || '') +
     dong('Phương thức', d.phuong_thuc || '') +
-    (d.nha_cung_cap ? dong('Nhà cung cấp', d.nha_cung_cap) : '') +
+    (d.nha_cung_cap ? dong('Nhà cung cấp', d.ten_ncc || d.nha_cung_cap) : '') +
     dong('Chủ tài khoản', d.ten_tk || '') +
     dong('Số tài khoản', d.so_tk || '', 1) +
     dong('Ngân hàng', d.ngan_hang || '') + '</div>';

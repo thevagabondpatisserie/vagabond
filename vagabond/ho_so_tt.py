@@ -1163,8 +1163,7 @@ def lap_tu_duyet_chi_truoc(dnc, tk_chi):
 	doc.trang_thai = TT_DA_DUYET
 	doc.flags.ignore_permissions = True
 	doc.save(ignore_permissions=True)
-	_ghi_vet(ma, "Duyệt chi trước %s: kế toán %s duyệt, không qua giám đốc (anh Việt chốt 16/12/2026)." % (
-		dnc.name, frappe.session.user))
+	_ghi_vet(ma, "Duyệt chi trước %s: kế toán duyệt, không qua giám đốc theo quy định Duyệt chi trước." % dnc.name)
 	return ma
 
 def _tao_but_toan_tkct(doc, ngay, phuong_thuc):
@@ -2295,8 +2294,15 @@ def _nha_het_phieu_noi_bo(doc):
 		if not ma:
 			continue
 		try:
-			if frappe.db.get_value(DNC, ma, "ho_so_tt") == doc.name:
-				frappe.db.set_value(DNC, ma, "ho_so_tt", None, update_modified=False)
+			r = frappe.db.get_value(DNC, ma, ["ho_so_tt", "loai_nghiep_vu", "trang_thai"], as_dict=True) or {}
+			if r.get("ho_so_tt") == doc.name:
+				gt = {"ho_so_tt": None}
+				# v851: hồ sơ máy soạn từ Duyệt chi trước bị từ chối hay huỷ thì
+				# phiếu quay lại chờ kế toán, để duyệt lại ra hồ sơ mới.
+				from vagabond import de_nghi_chi as dc
+				if dc.la_duyet_truoc(r.get("loai_nghiep_vu")) and r.get("trang_thai") == dc.TT_HOAN_TAT:
+					gt["trang_thai"] = dc.TT_CHO_KE_TOAN
+				frappe.db.set_value(DNC, ma, gt, update_modified=False)
 		except Exception:
 			frappe.log_error(frappe.get_traceback(), "ho_so_tt: nha phieu noi bo khi ho so chet")
 

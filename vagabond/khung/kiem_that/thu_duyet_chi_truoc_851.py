@@ -147,3 +147,27 @@ def _so_cai():
 	la("Có ngân hàng", sum(flt(g["credit"]) for g in gl if g["account"] == tk_nh), TIEN)
 	loai_tk = {frappe.db.get_value("Account", g["account"], "root_type") for g in gl}
 	dung("không dòng chi phí nào", "Expense" not in loai_tk)
+
+
+@ca("v851 hồ sơ máy soạn bị từ chối: phiếu quay lại chờ kế toán, duyệt lại ra hồ sơ mới")
+def _tu_choi():
+	ncc = mot_nha_cung_cap()
+	p = khong_nem("lập phiếu", lambda: _phieu_dct(ncc)) if ncc else None
+	if not p:
+		return
+	tk = _tk_ngan_hang(cong_ty())
+	khong_nem("kế toán duyệt", lambda: dc.duyet(p.name, tk_chi=tk))
+	p.reload()
+	cu = p.ho_so_tt
+	if not cu:
+		dung("có hồ sơ chi", False)
+		return
+	_DA_TAO.append(("Vagabond Ho So TT", cu))
+	khong_nem("từ chối hồ sơ", lambda: hs.duyet(cu, "tu_choi", ly_do="Sai số tiền thử 851"))
+	p.reload()
+	la("phiếu chờ kế toán lại, bỏ trỏ hồ sơ", (p.trang_thai, p.ho_so_tt or ""), (dc.TT_CHO_KE_TOAN, ""))
+	khong_nem("duyệt lại", lambda: dc.duyet(p.name, tk_chi=tk))
+	p.reload()
+	dung("hồ sơ mới khác hồ sơ đã từ chối", bool(p.ho_so_tt) and p.ho_so_tt != cu)
+	if p.ho_so_tt:
+		_DA_TAO.append(("Vagabond Ho So TT", p.ho_so_tt))
