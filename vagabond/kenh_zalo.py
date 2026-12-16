@@ -361,7 +361,7 @@ TIN = {
 		"Nhân viên bấm Không làm được kèm lý do: tên việc, người báo, ca, lý do để quản lý xét.", "viec", "tuyen_dung"),
 	"ns_viec_danh_gia": ("Nhân sự", "Điểm hoàn thành việc dưới mức",
 		"Quản lý bấm Đưa vào đánh giá trên màn Điểm hoàn thành việc: danh sách người dưới mức điểm tháng.", "viec", "tuyen_dung"),
-	# v873 (Test chấm công 16/12/2026): nhà mạng đổi địa chỉ, ghim điểm làm lệch (cham_cong.bao_soat_diem).
+	# v875 (Test chấm công 16/12/2026): nhà mạng đổi địa chỉ, ghim điểm làm lệch (cham_cong.bao_soat_diem).
 	"ns_diem_lech": ("Nhân sự", "Điểm làm cần sửa mạng hoặc vị trí (08:15)",
 		"08:15 mỗi sáng: Wifi điểm làm đổi địa chỉ, hoặc ghim vị trí lệch chỗ nhân viên chấm. Mỗi vấn đề báo một lần.", "viec", "tuyen_dung"),
 	# v794 (anh Việt chốt 11/12/2026): tự khoá kỳ công, gửi tệp tính lương, phiếu biến động nhân sự.

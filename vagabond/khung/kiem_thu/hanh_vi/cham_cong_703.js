@@ -911,8 +911,8 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     bang('trống hoặc trùng thì im', [m.g.cdcGioCa('', '08:00').chu, m.g.cdcGioCa('08:00', '08:00').chu], ['', '']);
   });
 
-  /* ---------------- v873 (Test chấm công 16/12/2026): mạng đổi, ghim lệch, đơn của chính mình ---------------- */
-  await ca('v873 Cài đặt chấm công: thẻ MÁY THẤY CẦN SỬA ở Điểm làm, không lộ địa chỉ mạng; Thêm mạng này gọi đúng gợi ý và phiên bản, xong thì thẻ biến mất', async function () {
+  /* ---------------- v875 (Test chấm công 16/12/2026): mạng đổi, ghim lệch, đơn của chính mình ---------------- */
+  await ca('v875 Cài đặt chấm công: thẻ MÁY THẤY CẦN SỬA ở Điểm làm, không lộ địa chỉ mạng; Thêm mạng này gọi đúng gợi ý và phiên bản, xong thì thẻ biến mất', async function () {
     var co = CD6();
     co.tinh_trang = { diem: ['Cần xem 2 gợi ý', 'y'] };
     co.goi_y_diem = [{ ma: 'd1', ten: 'Điểm Mẫu', loai: 'mang_moi', ip: '192.0.2.44', so_luot: 9, so_nguoi: 4 },
@@ -936,7 +936,7 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     bang('vẫn ở nhóm Điểm làm', m.g._t, 'Điểm làm');
   });
 
-  await ca('v873 Cài đặt chấm công: gợi ý không còn đúng thì báo lỗi, nút bấm lại được; không có gợi ý thì không có thẻ', async function () {
+  await ca('v875 Cài đặt chấm công: gợi ý không còn đúng thì báo lỗi, nút bấm lại được; không có gợi ý thì không có thẻ', async function () {
     var co = CD6();
     co.goi_y_diem = [{ ma: 'd1', ten: 'Điểm Mẫu', loai: 'ghim_lech', vi_do: 10.7801, kinh_do: 106.7012, cach_m: 360, so_luot: 6, so_nguoi: 3 }];
     TRA_THEO = { 'vagabond.cham_cong.cai_dat_xem': co, 'vagabond.cham_cong.ap_goi_y_diem': new Error('Gợi ý này không còn đúng nữa') };
@@ -953,7 +953,7 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     dung('không thẻ', chu(m.khung).indexOf('MÁY THẤY CẦN SỬA') < 0 && !q(m, '[data-cdcgy]'));
   });
 
-  await ca('v873 Chấm công: chip Wifi xám (không X, không câu đỏ) khi máy chủ trả ok null; vẫn bấm được', async function () {
+  await ca('v875 Chấm công: chip Wifi xám (không X, không câu đỏ) khi máy chủ trả ok null; vẫn bấm được', async function () {
     var kq = { co_ho_so: 1, dong_y: { anh: 0, vi_tri: 1, thiet_bi: 1 }, nut: { viec: 'vao', chu: 'Vào ca' }, bay_gio: '2026-12-01 05:52', chup_anh: 0, kiem: 'wifi_dinh_vi',
       dk: [{ k: 'wifi', ok: null, chu: 'Wifi công ty', cach: 'Mạng đang dùng chưa có trong danh sách Wifi của điểm làm. Máy xét định vị khi bấm.' },
         { k: 'vi_tri', ok: null, chu: 'Đúng vị trí', cach: '' }, { k: 'thiet_bi', ok: 1, chu: 'Thiết bị đúng' }], gan_day: [] };
@@ -966,7 +966,7 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     dung('nút còn bấm', !!m.khung.querySelectorAll('[data-cccham]')[0]);
   });
 
-  await ca('v873 Duyệt: đơn của chính mình không có nút Duyệt mà có câu giải thích; đơn người khác không có câu đó', async function () {
+  await ca('v875 Duyệt: đơn của chính mình không có nút Duyệt mà có câu giải thích; đơn người khác không có câu đó', async function () {
     var dy = { hom_nay: HN, dong: [
       { ma: 'Y9', loai: 'xac_nhan', nhom: 'cham_cong', ten_loai: 'Xác nhận lượt chấm', ten_ngay: 'Thứ Ba 01/12', ngay: '2026-12-01', ho_ten: 'Quản Lý Mẫu', tt: 'Chờ duyệt', mau: 'y', ly_do: 'Ra ca lúc 16:46: chấm ngoài vị trí', duyet: 0, cua_minh: 1, co_anh: 1, luot_cham: 'L9' },
       { ma: 'Y8', loai: 'xac_nhan', nhom: 'cham_cong', ten_loai: 'Xác nhận lượt chấm', ten_ngay: 'Thứ Ba 01/12', ngay: '2026-12-01', ho_ten: 'Nhân Viên Hai', tt: 'Chờ duyệt', mau: 'y', duyet: 1, cua_minh: 0 }] };
@@ -979,7 +979,7 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     dung('đơn của mình không có nút', !q(m, '[data-dyok="Y9"]') && !!q(m, '[data-dyok="Y8"]'));
   });
 
-  await ca('v873 định vị: lượt chính xác cao hỏng (trong nhà) thì hỏi lại kiểu thường và lấy được vị trí; cả hai hỏng thì trả rỗng', async function () {
+  await ca('v875 định vị: lượt chính xác cao hỏng (trong nhà) thì hỏi lại kiểu thường và lấy được vị trí; cả hai hỏng thì trả rỗng', async function () {
     var m = dungMoi([]), hoi = [];
     m.g.navigator.geolocation = { getCurrentPosition: function (ok, loi, tc) {
       hoi.push(tc.enableHighAccuracy);

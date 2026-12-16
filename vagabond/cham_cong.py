@@ -611,7 +611,7 @@ def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y):
 			diem_khop = khop[0]["ma"]
 			dk.append({"k": "wifi", "ok": 1, "chu": "Wifi công ty", "cach": ""})
 		elif dung_dv:
-			# v873: Wifi + Định vị đúng một là đủ. Mạng lệch (nhà mạng đổi địa chỉ, 4G) không chặn ai,
+			# v875: Wifi + Định vị đúng một là đủ. Mạng lệch (nhà mạng đổi địa chỉ, 4G) không chặn ai,
 			# nên câu không được bảo "kết nối rồi bấm lại" như thể bị chặn (Test chấm công 16/12/2026).
 			dk.append({"k": "wifi", "ok": 0, "chu": "Wifi công ty", "cach": CAU_MANG_LECH})
 		else:
@@ -669,7 +669,7 @@ def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y):
 
 def dk_luc_mo_man(dk):
 	"""THUẦN: chip điều kiện lúc MỞ màn Chấm công (chưa bấm, chưa đo vị trí). Vị trí chưa lấy thì
-	xám, app tự lấy lúc bấm. v873: Wifi + Định vị mà mạng lệch thì cũng xám, không dấu X đỏ, vì định
+	xám, app tự lấy lúc bấm. v875: Wifi + Định vị mà mạng lệch thì cũng xám, không dấu X đỏ, vì định
 	vị đúng là chấm được (Test chấm công 16/12/2026: mạng lệch hiện X đỏ làm người ta tưởng bị chặn)."""
 	for x in dk:
 		if x["k"] == "vi_tri" and not x["ok"] and "Chưa lấy được vị trí" in x["cach"]:
@@ -680,7 +680,7 @@ def dk_luc_mo_man(dk):
 	return dk
 
 
-# ------------------------------------------------------------- thuần: soát cài đặt điểm làm (v873)
+# ------------------------------------------------------------- thuần: soát cài đặt điểm làm (v875)
 
 SOAT_NGAY = 7          # đọc lượt chấm bao nhiêu ngày gần đây
 SOAT_NGUOI = 2         # tối thiểu số người khác nhau
@@ -703,7 +703,7 @@ def _trung_vi(a):
 
 
 def soat_diem(diem_ds, luot_ds):
-	"""THUẦN (v873, Test chấm công 16/12/2026): đọc lượt chấm gần đây để thấy hai lỗi cài đặt
+	"""THUẦN (v875, Test chấm công 16/12/2026): đọc lượt chấm gần đây để thấy hai lỗi cài đặt
 	điểm làm mà nhân viên không tự thấy:
 	- mang_moi: nhà mạng đổi địa chỉ mạng của điểm. Nhiều người đứng trong bán kính điểm mà mạng
 	  không có trong danh sách. Bỏ mạng đã thuộc điểm khác và mạng từng gặp ở ngoài mọi điểm
@@ -761,8 +761,13 @@ def soat_diem(diem_ds, luot_ds):
 		gan = [x for x in ds if khoang_cach(x["vi_do"], x["kinh_do"], vd, kd) <= bk / 2]
 		if len(gan) * 5 < len(ds) * 4:
 			continue
+		# Chỗ tụ phải do đủ người xác nhận (Codex PR 831): một điện thoại nhiều lượt không đủ để dời
+		# ghim. Số lượt, số người báo ra đếm trong cụm, không đếm lượt rơi ngoài cụm.
+		nguoi_gan = {x.get("nhan_vien") for x in gan}
+		if len(gan) < SOAT_LUOT or len(nguoi_gan) < SOAT_NGUOI:
+			continue
 		ra.append({"ma": d["ma"], "ten": ten[d["ma"]], "loai": "ghim_lech", "vi_do": round(vd, 6), "kinh_do": round(kd, 6),
-			"cach_m": int(round(khoang_cach(vd, kd, d["vi_do"], d["kinh_do"]))), "so_luot": len(ds), "so_nguoi": len(nguoi)})
+			"cach_m": int(round(khoang_cach(vd, kd, d["vi_do"], d["kinh_do"]))), "so_luot": len(gan), "so_nguoi": len(nguoi_gan)})
 	return ra
 
 
@@ -1331,7 +1336,7 @@ def cai_dat_xem():
 
 
 def _soat_diem_gan_day(cd, bay_gio=None, chi_luot=None):
-	"""v873: gợi ý sửa điểm làm từ lượt chấm SOAT_NGAY ngày gần đây (soat_diem). Đọc đủ mọi lượt
+	"""v875: gợi ý sửa điểm làm từ lượt chấm SOAT_NGAY ngày gần đây (soat_diem). Đọc đủ mọi lượt
 	trong khoảng, không cắt trang. chi_luot: ca bench truyền đúng các lượt của ca."""
 	bg = luc(bay_gio) or _bay_gio()
 	loc = {"luc": [">=", bg - datetime.timedelta(days=SOAT_NGAY)]}
@@ -1343,7 +1348,7 @@ def _soat_diem_gan_day(cd, bay_gio=None, chi_luot=None):
 
 @frappe.whitelist(methods=["POST"])
 def ap_goi_y_diem(ma=None, loai=None, ip=None, ban=None):
-	"""v873: bấm Thêm mạng này / Dời ghim về chỗ này trên Cài đặt chấm công, Điểm làm. Máy tính lại
+	"""v875: bấm Thêm mạng này / Dời ghim về chỗ này trên Cài đặt chấm công, Điểm làm. Máy tính lại
 	gợi ý SAU khoá và chỉ áp đúng gợi ý còn đứng, không nhận toạ độ hay mạng gõ từ máy người bấm."""
 	if not la_cai_dat_ns():
 		frappe.throw("Cài đặt chấm công chỉ mở cho Kế toán, giám đốc và người có vai Cài đặt nhân sự.", frappe.PermissionError)
@@ -2714,7 +2719,7 @@ def tom_tat_trang_chu():
 
 
 def soan_soat_diem(g):
-	"""THUẦN (v873): tiêu đề và dòng tin Zalo cho một gợi ý soat_diem."""
+	"""THUẦN (v875): tiêu đề và dòng tin Zalo cho một gợi ý soat_diem."""
 	if g["loai"] == "mang_moi":
 		td = "%s: mạng Wifi có vẻ đã đổi" % g["ten"]
 		dong = ["%d lượt của %d người đứng đúng vị trí %s mà mạng không có trong danh sách (nhà mạng thường đổi địa chỉ khi khởi động lại modem)."
@@ -2735,7 +2740,7 @@ def khoa_soat_diem(g):
 
 
 def bao_soat_diem(bay_gio=None, chi_luot=None):
-	"""Việc nền 08:15 (v873): báo nhóm Zalo Nhân sự từng gợi ý soat_diem, mỗi gợi ý một lần (khoá).
+	"""Việc nền 08:15 (v875): báo nhóm Zalo Nhân sự từng gợi ý soat_diem, mỗi gợi ý một lần (khoá).
 	chi_luot: ca bench truyền đúng các lượt của ca để không đọc lượt thật."""
 	goi_y = _soat_diem_gan_day(_cd(), bay_gio, chi_luot)
 	if not goi_y:

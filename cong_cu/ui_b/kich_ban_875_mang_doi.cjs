@@ -1,7 +1,7 @@
-/* v873: kịch bản máy chụp thẻ MÁY THẤY CẦN SỬA (Cài đặt chấm công, Điểm làm), chip Wifi xám trên
+/* v875: kịch bản máy chụp thẻ MÁY THẤY CẦN SỬA (Cài đặt chấm công, Điểm làm), chip Wifi xám trên
  * Chấm công khi mạng lệch, câu "Yêu cầu của chính bạn" trên Cấp quản lý duyệt đơn. Dữ liệu bịa.
  *
- *   node cong_cu/ui_b/chup.cjs --ra /tmp/anh873 --che-do bat --khung 390x844 --kich-ban cong_cu/ui_b/kich_ban_873_mang_doi.cjs
+ *   node cong_cu/ui_b/chup.cjs --ra /tmp/anh875 --che-do bat --khung 390x844 --kich-ban cong_cu/ui_b/kich_ban_875_mang_doi.cjs
  */
 'use strict';
 
@@ -31,11 +31,11 @@ function choPhong(mo) {
   return async function (t) { await mo(t); await t.evaluate(function () { return document.fonts && document.fonts.ready; }); await t.waitForTimeout(1000); };
 }
 module.exports = [
-  { ten: 'v873-diem-lam-goi-y', cho: '.gwrap', du_lieu: DLCDC, mo: async function (t) {
+  { ten: 'v875-diem-lam-goi-y', cho: '.gwrap', du_lieu: DLCDC, mo: async function (t) {
     /* Ô Cài đặt chấm công nay nằm trong Cài đặt nhân sự (một ô), không còn trên lưới Nhân sự: mở thẳng màn. */
     await t.goto('http://vgb.thu/cai-dat-cham-cong'); await t.waitForSelector('[data-cdcnhom="diem"]');
     await t.click('[data-cdcnhom="diem"]'); await t.waitForTimeout(400);
   } },
-  { ten: 'v873-cham-cong-wifi-xam', cho: '.gwrap', du_lieu: DLCC, mo: choPhong(cc.mo) },
-  { ten: 'v873-duyet-cua-minh', cho: '.gwrap', du_lieu: DLDY, mo: choPhong(dy.mo) }
+  { ten: 'v875-cham-cong-wifi-xam', cho: '.gwrap', du_lieu: DLCC, mo: choPhong(cc.mo) },
+  { ten: 'v875-duyet-cua-minh', cho: '.gwrap', du_lieu: DLDY, mo: choPhong(dy.mo) }
 ];

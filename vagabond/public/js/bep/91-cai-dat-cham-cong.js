@@ -258,7 +258,7 @@ function cdcGioCaHtml(vao, ra) {
   return (g.chu ? '<div style="color:var(--ui-text-2,#475467)">' + h(g.chu) + '</div>' : '') + (g.nhac ? '<div style="color:#b54708;font-weight:600">' + h(g.nhac) + '</div>' : '');
 }
 
-/* THUẦN (v873, Test chấm công 16/12/2026): thẻ gợi ý sửa điểm làm máy đọc ra từ lượt chấm 7 ngày
+/* THUẦN (v875, Test chấm công 16/12/2026): thẻ gợi ý sửa điểm làm máy đọc ra từ lượt chấm 7 ngày
    (cham_cong.soat_diem): nhà mạng đổi địa chỉ mạng, hoặc ghim vị trí đặt lệch. Không hiện địa chỉ
    mạng hay toạ độ thô: người cài chỉ cần biết điểm nào, vì sao, và một nút sửa. */
 function cdcGoiYHtml(ds) {

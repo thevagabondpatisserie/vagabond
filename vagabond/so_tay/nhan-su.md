@@ -719,7 +719,7 @@ Từ khoá: cấp quản lý duyệt đơn, duyệt yêu cầu, duyệt nghỉ, 
 
 **Lưu ý**
 - Đổi ca, Nhờ làm thay cần hai cấp: người phụ trách rồi Kế toán hoặc giám đốc.
-- Không tự duyệt yêu cầu của mình. Hai người bấm cùng lúc chỉ ghi một lượt. Từ v873 dòng của chính bạn có câu "Yêu cầu của chính bạn: người phụ trách khác hoặc Kế toán duyệt." thay cho hai nút.
+- Không tự duyệt yêu cầu của mình. Hai người bấm cùng lúc chỉ ghi một lượt. Từ v875 dòng của chính bạn có câu "Yêu cầu của chính bạn: người phụ trách khác hoặc Kế toán duyệt." thay cho hai nút.
 - Ô này trước tên là Duyệt.
 - Dòng đỏ xin quá số ngày còn chỉ hiện khi Cài đặt đã tắt luật chặn hết phép; khi đó người duyệt quyết.
 - Tệp xuất có cột Lý do.

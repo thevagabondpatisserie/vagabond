@@ -29232,7 +29232,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '873';
+var APPVER = '875';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -87538,7 +87538,7 @@ function ccViTri() {
     var xong = 0;
     function tra(v) { if (!xong) { xong = 1; ok(v); } }
     setTimeout(function () { tra(null); }, CC_TRAN_VI_TRI_MS);
-    /* v873 (Test chấm công 16/12/2026): trong nhà nhiều tầng, định vị chính xác cao (GPS) hay hết giờ
+    /* v875 (Test chấm công 16/12/2026): trong nhà nhiều tầng, định vị chính xác cao (GPS) hay hết giờ
        mà không ra vị trí. Hỏng lượt đầu thì hỏi lại kiểu thường (theo Wifi, trạm phát), nhanh hơn,
        vẫn đủ cho bán kính 100 m. Cả hai lượt nằm trong trần chung ở trên. */
     function tot(p) { tra({ vi_do: p.coords.latitude, kinh_do: p.coords.longitude }); }
@@ -88520,7 +88520,7 @@ function dyVe() {
         var nut = +r.duyet ? '<div style="display:flex;flex-direction:row;gap:8px;margin-top:10px">' +
           '<button type="button" class="btn gh" data-dytc="' + h(r.ma) + '" style="flex:1;min-height:48px;color:#b42318">Từ chối</button>' +
           '<button type="button" class="btn" data-dyok="' + h(r.ma) + '" style="flex:1;min-height:48px">Duyệt</button></div>' :
-          /* v873: đơn của chính mình không có nút Duyệt, nói rõ để khỏi tưởng màn lỗi. */
+          /* v875: đơn của chính mình không có nút Duyệt, nói rõ để khỏi tưởng màn lỗi. */
           (+r.cua_minh ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:8px">Yêu cầu của chính bạn: người phụ trách khác hoặc Kế toán duyệt.</div>' : '');
         return '<div class="card" style="padding:14px 16px"><div style="display:flex;flex-direction:row;gap:12px;align-items:flex-start">' +
           '<span aria-hidden="true" style="flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#e0f2fe;color:#075985;font-weight:700">' + h(tdChuCai(r.ho_ten)) + '</span>' +
@@ -89414,7 +89414,7 @@ function cdcGioCaHtml(vao, ra) {
   return (g.chu ? '<div style="color:var(--ui-text-2,#475467)">' + h(g.chu) + '</div>' : '') + (g.nhac ? '<div style="color:#b54708;font-weight:600">' + h(g.nhac) + '</div>' : '');
 }
 
-/* THUẦN (v873, Test chấm công 16/12/2026): thẻ gợi ý sửa điểm làm máy đọc ra từ lượt chấm 7 ngày
+/* THUẦN (v875, Test chấm công 16/12/2026): thẻ gợi ý sửa điểm làm máy đọc ra từ lượt chấm 7 ngày
    (cham_cong.soat_diem): nhà mạng đổi địa chỉ mạng, hoặc ghim vị trí đặt lệch. Không hiện địa chỉ
    mạng hay toạ độ thô: người cài chỉ cần biết điểm nào, vì sao, và một nút sửa. */
 function cdcGoiYHtml(ds) {

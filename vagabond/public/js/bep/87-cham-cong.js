@@ -80,7 +80,7 @@ function ccViTri() {
     var xong = 0;
     function tra(v) { if (!xong) { xong = 1; ok(v); } }
     setTimeout(function () { tra(null); }, CC_TRAN_VI_TRI_MS);
-    /* v873 (Test chấm công 16/12/2026): trong nhà nhiều tầng, định vị chính xác cao (GPS) hay hết giờ
+    /* v875 (Test chấm công 16/12/2026): trong nhà nhiều tầng, định vị chính xác cao (GPS) hay hết giờ
        mà không ra vị trí. Hỏng lượt đầu thì hỏi lại kiểu thường (theo Wifi, trạm phát), nhanh hơn,
        vẫn đủ cho bán kính 100 m. Cả hai lượt nằm trong trần chung ở trên. */
     function tot(p) { tra({ vi_do: p.coords.latitude, kinh_do: p.coords.longitude }); }

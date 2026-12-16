@@ -482,7 +482,7 @@ def _dong(r, nguoi=None, pv=None, kt_gd=False):
 		"thong_tin": r.thong_tin or ""}
 	if nguoi is not None:
 		d["duyet"] = 1 if duyet_duoc(tt, nguoi, r.nguoi_gui, kt_gd, _la_phu_trach(r, pv)) else 0
-		# v873: dòng của chính người xem không có nút Duyệt (không ai tự duyệt): màn nói rõ vì sao.
+		# v875: dòng của chính người xem không có nút Duyệt (không ai tự duyệt): màn nói rõ vì sao.
 		d["cua_minh"] = 1 if (nguoi == r.nguoi_gui and tt in (CHO_DUYET, CHO_CAP_2)) else 0
 	return d
 
