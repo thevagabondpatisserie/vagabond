@@ -1322,3 +1322,33 @@ Từ v736 (giám đốc chốt 07/12/2026).
 **Lưu ý**
 - Ảnh nào cũng cần Mô tả ảnh (alt).
 - Xoá được bài Nháp. Bài đã đăng thì "Chuyển về nháp" trước.
+
+## Báo cáo BC19: đơn web đến từ Google và các kênh khác
+Từ khoá: BC19, nguồn khách, khách đến từ, Google Shopping, Google Merchant, đơn từ Google, đo lường, Facebook, Zalo
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, giám đốc | Báo cáo (/bao-cao), thẻ Đơn web theo nguồn khách | Chọn kỳ, [[Xuất Excel cho kế toán]] |
+| Kế toán, Sales | Desk, Vagabond Don Web, ô Khách đến từ | Bộ lọc Khách đến từ |
+
+Từ v835 (giám đốc giao 16/12/2026).
+
+Google Shopping ở Việt Nam không có thanh toán trên Google: khách bấm bánh trên Google, sang trang của The Vagabond rồi đặt như đơn web thường (đơn vào ERP, báo Zalo như cũ). Máy nay ghi thêm khách đến từ đâu để đếm.
+
+**Các nhãn**
+| Nhãn | Nghĩa |
+|---|---|
+| Google Shopping | Bấm bánh trong mục Mua sắm, ảnh bánh trên Google |
+| Google Ads | Bấm quảng cáo Google trả tiền |
+| Google tìm kiếm | Bấm kết quả tìm kiếm thường của Google |
+| Facebook, Instagram / Zalo / TikTok | Bấm link từ các kênh này (kể cả link có utm_source) |
+| Form Chat tư vấn | Khách điền form Sales gửi |
+| Vào thẳng | Gõ địa chỉ, mở dấu trang, không rõ trang trước |
+| Chưa rõ | Đơn gửi trước v835 hay trình duyệt chặn lưu |
+
+**Bạn cần làm**
+1. Mở Báo cáo, chọn thẻ Đơn web theo nguồn khách, chọn kỳ.
+2. Link quảng cáo tự đặt nên gắn utm_source (vd. utm_source=zalo) để máy xếp đúng kênh.
+
+**Lưu ý**
+- Máy nhớ kênh khách đến trong 30 ngày trên cùng điện thoại: khách xem từ Google hôm nay, mai quay lại gõ thẳng vẫn tính Google.

@@ -153,6 +153,23 @@ export function docFb(cookie, timKiem, bayGioMs) {
   return {fbp, fbc};
 }
 
+/* v835: dấu "khách đến từ đâu" do đoạn ghi nguồn trong <head> lưu (nguon_den.THE_GHI_NGUON,
+   localStorage vgb_nguon). Gửi kèm đơn để máy chủ phân loại Google Shopping, Facebook...
+   null: không đọc được kho lưu (máy chủ ghi Chưa rõ). {}: không có dấu, hoặc dấu quá 30 ngày. */
+export const NGUON_HAN_MS = 30 * 24 * 3600 * 1000;
+export function docNguonDen(tho, bayGioMs) {
+  if (tho === null || tho === undefined) return null;
+  let d = null;
+  try { d = JSON.parse(String(tho || '') || '{}'); } catch (e) { return {}; }
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return {};
+  const t = Number(d.t) || 0;
+  if (!t || Number(bayGioMs) - t > NGUON_HAN_MS) return {};
+  const ra = {};
+  ['s', 'g', 'f'].forEach(k => { if (d[k] === 1 || d[k] === '1' || d[k] === true) ra[k] = 1; });
+  ['us', 'um', 'uc', 'r'].forEach(k => { const v = String(d[k] || '').toLowerCase().replace(/[^a-z0-9._-]+/g, '').slice(0, k === 'r' ? 80 : 60); if (v) ra[k] = v; });
+  return ra;
+}
+
 export function slug(s) {
   return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
     .replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
