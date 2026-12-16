@@ -605,14 +605,17 @@ def ds_de_nghi_chi(tim=None):
 
 @frappe.whitelist()
 def ds_tho(tim=None):
-	"""Thợ quen: nhà cung cấp đang dùng, tìm theo tên."""
+	"""Thợ quen: nhà cung cấp đang dùng, tìm theo tên.
+
+	Không LIMIT (Codex #804): hộp chọn trên app chỉ lọc danh sách đã nhận, nên phải tải đủ mọi nhà
+	cung cấp đang dùng thì gõ tên thợ nằm sau 50 tên đầu mới tìm thấy. Hai cột, vài trăm dòng."""
 	_kiem_sua()
 	tim = _gon(tim, 60)
 	from vagabond import tim_kiem
 	# Một phép tìm chung (v583): gõ có dấu, không dấu đều ra.
 	loc = tim_kiem.them_loc({"disabled": 0}, "Supplier", tim, ["name", "supplier_name"], 500)
 	rows = frappe.get_all("Supplier", filters=loc, fields=["name", "supplier_name"], order_by="supplier_name asc",
-		limit_page_length=50)
+		limit_page_length=0)
 	return [{"name": r.name, "ten": r.supplier_name or r.name} for r in rows]
 
 

@@ -187,6 +187,27 @@ def _noi():
 		dung("%s theo dõi thay đổi" % dt, j.get("track_changes") == 1)
 
 
+@ca("v838 chọn thợ quen: hơn 50 nhà cung cấp vẫn tải đủ để ô tìm của hộp chọn tìm được mọi tên (Codex #804)")
+def _ds_tho():
+	import frappe
+	ncc = [{"name": "NCC-%03d" % i, "supplier_name": "Thợ giả %03d" % i} for i in range(60)]
+
+	class _R(dict):
+		__getattr__ = dict.get
+
+	def get_all(dt, filters=None, fields=None, order_by=None, limit_page_length=20, **k):
+		la("chỉ đọc Supplier", dt, "Supplier")
+		return [_R(x) for x in (ncc if not limit_page_length else ncc[:limit_page_length])]
+	cu = (frappe.get_all, bt._kiem_sua)
+	frappe.get_all, bt._kiem_sua = get_all, (lambda: None)
+	try:
+		ds = bt.ds_tho()
+	finally:
+		frappe.get_all, bt._kiem_sua = cu
+	la("đủ 60 thợ", len(ds), 60)
+	la("thợ cuối vẫn có", ds[-1], {"name": "NCC-059", "ten": "Thợ giả 059"})
+
+
 @ca("v838 tin máy: mã tin ghi bằng chữ ở nơi gửi, Kho không có số tiền, mỗi bậc một khoá")
 def _noi_gui():
 	s = io.open(os.path.join(GOC, "bao_tri.py"), encoding="utf-8").read()
