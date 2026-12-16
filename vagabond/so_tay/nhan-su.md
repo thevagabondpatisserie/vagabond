@@ -706,6 +706,25 @@ Dưới nút chấm công có thẻ Đậu tích phước. Ai muốn có thể t
 - Hũ đậu có chip Nhận được, Đã tặng; Tặng kèm Tất cả, Chờ mời, Đã mời; và khoảng ngày Tuần này, Tháng này, Tất cả.
 - Không tự tặng mình được. Mỗi người tặng tối đa 20 hạt một ngày.
 
+## Góc tĩnh: lần chuỗi tịnh tâm, gõ mõ tịnh khẩu
+Từ khoá: góc tĩnh, lần chuỗi, chuỗi hạt, tịnh tâm, gõ mõ, tịnh khẩu, tắt tiếng, chánh niệm, chấm công
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Chấm công (/cham-cong) | [[Lần chuỗi tịnh tâm]], [[Gõ mõ tịnh khẩu]], [[Lần một hạt]], [[Gõ một tiếng]], [[Tắt tiếng]] |
+
+Dưới thẻ Pháp ngữ hôm nay có thẻ Góc tĩnh với hai ô. Lần chuỗi: mỗi lần bấm, bạn nhỏ nhắm mắt và chuỗi chạy một hạt. Gõ mõ: mỗi lần bấm là một tiếng mõ.
+
+**Các bước**
+1. Mở Chấm công, bấm [[Lần chuỗi tịnh tâm]] hoặc [[Gõ mõ tịnh khẩu]].
+2. Bấm [[Lần một hạt]] hoặc [[Gõ một tiếng]], mỗi lần một hơi thở chậm.
+3. Đang ở quầy thì bấm [[Tắt tiếng]] trước khi gõ mõ.
+4. Bấm dấu X để đóng.
+
+**Lưu ý**
+- Số hạt, số tiếng chỉ đếm cho lượt đang mở: không lưu, không điểm, không cần đủ số.
+- Không ảnh hưởng chấm công.
+
 ## Đăng ký ca
 Từ khoá: đăng ký ca, chọn ca, ca muốn làm, đăng ký lịch, nhận đăng ký
 

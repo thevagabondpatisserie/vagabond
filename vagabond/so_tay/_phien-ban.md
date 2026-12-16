@@ -15,6 +15,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v874
 - Bạn đồng hành trên màn Chấm công
 - Tặng đậu tích phước cho đồng nghiệp
+- Góc tĩnh: lần chuỗi tịnh tâm, gõ mõ tịnh khẩu
 
 ## v858
 - Hồ sơ chi từ tài khoản công ty có hoá đơn đến sau

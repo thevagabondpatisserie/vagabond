@@ -17,7 +17,7 @@ var GOC = path.resolve(__dirname, '..', '..', '..', '..');
 function doc(t) { return fs.readFileSync(path.join(GOC, 'vagabond', 'public', 'js', 'bep', t), 'utf8'); }
 
 function phanTu() {
-  var el = { innerHTML: '', className: '', disabled: false, conTrongBody: false, remove: function () { el.conTrongBody = false; } };
+  var el = { innerHTML: '', className: '', disabled: false, conTrongBody: false, setAttribute: function () {}, remove: function () { el.conTrongBody = false; } };
   return el;
 }
 
@@ -163,6 +163,29 @@ ca('Hũ đậu lỗi máy chủ: có câu lỗi và nút Thử lại; lỗi về
     cho3[0].r({ dem: {}, dong: [] });
     return p1.then(function () { dung('lời đáp cũ không vẽ', g.ra.khung.length === truoc && lan === 2); });
   });
+});
+
+ca('Góc tĩnh: chỉ hiện khi máy chủ trả phần mới; khung chuỗi xen hai màu hạt; bấm đếm đúng, mõ tắt tiếng được', function () {
+  var g = moi(function () { return Promise.resolve({}); });
+  dung('không phần mới: không Góc tĩnh', g.bdhGocTinh({}) === '');
+  var html = g.bdhGocTinh({ ban_dong_hanh: { ma: '', so_ca: 0 } });
+  dung('hai ô', dem(html, 'data-bdhtinh=') === 2 && html.indexOf('Lần chuỗi tịnh tâm') >= 0 && html.indexOf('Gõ mõ tịnh khẩu') >= 0);
+  var k0 = g.bdhKhungTinh('chuoi', 0), k1 = g.bdhKhungTinh('chuoi', 1);
+  dung('lượt chẵn lan-0..3 nghỉ nghi-le', k0.chay.join() === 'lan-chuoi-lan-0,lan-chuoi-lan-1,lan-chuoi-lan-2,lan-chuoi-lan-3' && k0.nghi === 'lan-chuoi-nghi-le');
+  dung('lượt lẻ lan-4..7 nghỉ nghi', k1.chay[0] === 'lan-chuoi-lan-4' && k1.chay[3] === 'lan-chuoi-lan-7' && k1.nghi === 'lan-chuoi-nghi');
+  dung('mõ', g.bdhKhungTinh('mo', 5).chay.join() === 'go-mo-go');
+  var phan = {};
+  var hop = g.ra; var cu = g.document.createElement;
+  g.document.createElement = function () { var el = cu(); el.querySelector = function (s) { return phan[s] || (phan[s] = { textContent: '', src: '' }); }; return el; };
+  g.document.body.contains = function () { return true; };
+  var r = g.bdhTinhTam('mo');
+  var bam = nut('data-bdhtinhbam', '1');
+  r.ov.onclick(bam); r.ov.onclick(bam); r.ov.onclick(bam);
+  dung('đếm 3 tiếng', r.st.dem === 3 && phan['[data-bdhtinhdem]'].textContent === '3 tiếng');
+  var tt = { textContent: 'Tắt tiếng' };
+  r.ov.onclick({ target: { closest: function (s) { return s === '[data-bdhtinhtieng]' ? tt : null; } } });
+  dung('tắt tiếng', g.bdhTatTieng === true && tt.textContent === 'Bật tiếng');
+  dung('loại lạ không mở', g.bdhTinhTam('xx') === undefined && hop);
 });
 
 Promise.all(cho).then(function () {

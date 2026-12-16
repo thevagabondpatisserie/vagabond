@@ -266,7 +266,7 @@ function ccVe() {
   /* Ra ca: bộ câu nghỉ ngơi, thiền (CC_CAU_RA). */
   var cau = ccTheCau(ccCauI >= 0 && ccCauBo === (ra ? 'ra' : 'vao') ? ccCauI : ccCauMoi(ra), !ra, ra);
   ccCauLuc = Date.now();
-  var k = frame('Chấm công', dau + (ra ? ccTheViec(kq.viec) + bdhTheDau(kq, ra) + cau : cau + ccTheViec(kq.viec) + bdhTheDau(kq, ra)) + anhDk + ds + '<div style="height:20px"></div>', {
+  var k = frame('Chấm công', dau + (ra ? ccTheViec(kq.viec) + bdhTheDau(kq, ra) + cau + bdhGocTinh(kq) : cau + bdhGocTinh(kq) + ccTheViec(kq.viec) + bdhTheDau(kq, ra)) + anhDk + ds + '<div style="height:20px"></div>', {
     footer: '<div style="display:flex;flex-direction:row;gap:8px"><button type="button" class="btn gh" data-cclich="1" style="flex:1;min-height:48px">Lịch làm việc</button>' +
       '<button type="button" class="btn gh" data-ccbs="1" style="flex:1;min-height:48px">Bổ sung công</button></div>'
   });
@@ -305,6 +305,8 @@ async function ccBam(e) {
   if (e.target.closest('[data-ccvdx]')) { cvMoDaXong(); return; }
   if (e.target.closest('[data-ccbs]')) { go(function () { return scrYc('bo_sung', null); }); return; }
   if (e.target.closest('[data-cctho]')) { ccTho(); return; }
+  var gt = e.target.closest('[data-bdhtinh]');
+  if (gt) { bdhTinhTam(gt.getAttribute('data-bdhtinh')); return; }
   if (e.target.closest('[data-cccaukhac]')) {
     var cuTheCau = document.querySelector('[data-ccthecau]');
     if (!cuTheCau) return;
@@ -1217,4 +1219,89 @@ async function scrHuDau() {
     if (e.target.closest('[data-bdhgui]')) { bdhGuiDau(null, scrHuDau); return; }
     if (e.target.closest('[data-bdhlai]')) scrHuDau();
   });
+}
+
+/* ---------- Góc tĩnh: Lần chuỗi tịnh tâm, Gõ mõ tịnh khẩu (anh Việt 16/12/2026, PR 808) ----------
+ * Hình chibi Codex vẽ (docs/nhan-su/ban-dong-hanh/tinh-tam.js), ảnh 128 px ở images/ban_dong_hanh/tinh-tam/.
+ * Đếm hạt, tiếng chỉ cho lượt đang mở: không lưu, không điểm, không cần đủ số. */
+var BDH_TINH = {
+  chuoi: { ten: 'Lần chuỗi tịnh tâm', nut: 'Lần một hạt', don: 'hạt', goi: 'Mỗi hạt một hơi thở chậm. Không cần đủ số.' },
+  mo: { ten: 'Gõ mõ tịnh khẩu', nut: 'Gõ một tiếng', don: 'tiếng', goi: 'Mỗi tiếng mõ một lần lắng lại. Đang ở quầy thì tắt tiếng.' }
+};
+function bdhAnhTinh(t) { return '/assets/vagabond/images/ban_dong_hanh/tinh-tam/' + t + '.png'; }
+/* THUẦN: các khung hình của lượt thứ n (đếm từ 0). Chuỗi có hai màu hạt xen nhau nên lượt chẵn chạy
+   lan-0..3 rồi nghỉ ở nghi-le, lượt lẻ chạy lan-4..7 rồi nghỉ ở nghi. Mõ: gõ rồi nghỉ. */
+function bdhKhungTinh(loai, n) {
+  if (loai === 'mo') return { chay: ['go-mo-go'], nghi: 'go-mo-nghi' };
+  var le = n % 2 === 1, dau = le ? 4 : 0;
+  return { chay: [0, 1, 2, 3].map(function (i) { return 'lan-chuoi-lan-' + (dau + i); }), nghi: le ? 'lan-chuoi-nghi' : 'lan-chuoi-nghi-le' };
+}
+function bdhGocTinh(kq) {
+  if (!kq || !kq.ban_dong_hanh) return '';
+  function o(k, anh) {
+    return '<button type="button" data-bdhtinh="' + k + '" style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:120px;padding:6px 4px 10px;border:1.5px solid #e4e7ec;border-radius:16px;background:#fff;font:inherit;cursor:pointer;color:inherit">' +
+      '<img src="' + bdhAnhTinh(anh) + '" alt="" style="width:84px;height:84px;image-rendering:pixelated">' +
+      '<span style="font-size:14px;font-weight:700;text-align:center">' + BDH_TINH[k].ten + '</span></button>';
+  }
+  return '<div class="card" style="padding:12px 16px 14px">' + ccNhanHang('Góc tĩnh') +
+    '<div style="display:flex;flex-direction:row;gap:8px;margin-top:10px">' + o('chuoi', 'lan-chuoi-nghi') + o('mo', 'go-mo-nghi') + '</div></div>';
+}
+var bdhTatTieng = false;
+function bdhTiengMo() {
+  if (bdhTatTieng) return;
+  try {
+    var A = window.AudioContext || window.webkitAudioContext;
+    if (!A) return;
+    bdhTiengMo.am = bdhTiengMo.am || new A();
+    var am = bdhTiengMo.am, bay = am.currentTime;
+    if (am.resume) am.resume();
+    [180, 287, 413].forEach(function (f, i) {
+      var o = am.createOscillator(), g = am.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(f, bay);
+      g.gain.setValueAtTime(0.0001, bay); g.gain.exponentialRampToValueAtTime(0.16 / (i + 1), bay + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, bay + 0.22);
+      o.connect(g); g.connect(am.destination); o.start(bay); o.stop(bay + 0.24);
+    });
+  } catch (e) { /* Máy không phát được âm thanh vẫn dùng được hình. */ }
+}
+/* Hộp gắn vào body (thẻ .card có backdrop-filter cắt phần tử position:fixed). */
+function bdhTinhTam(loai) {
+  var c = BDH_TINH[loai];
+  if (!c) return;
+  var yen = false;
+  try { yen = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { }
+  var st = { n: 0, dem: 0, cho: 0, chay: false };
+  var ov = document.createElement('div'); ov.className = 'sh';
+  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', c.ten);
+  ov.innerHTML = '<div class="shb" style="max-height:94%"><div class="shh"><b>' + c.ten + '</b><div class="x" role="button" tabindex="0" aria-label="Đóng" data-phim="1" data-hcx="1">&times;</div></div>' +
+    '<div style="padding:4px 16px 16px;display:flex;flex-direction:column;align-items:center;gap:8px">' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);text-align:center;line-height:1.5">' + c.goi + '</div>' +
+    '<img data-bdhtinhanh="1" src="' + bdhAnhTinh(bdhKhungTinh(loai, 1).nghi) + '" alt="" style="width:220px;height:220px;image-rendering:pixelated">' +
+    '<div data-bdhtinhdem="1" aria-live="polite" style="font-size:17px;font-weight:700">0 ' + c.don + '</div>' +
+    '<button type="button" class="btn" data-bdhtinhbam="1" style="margin:0;min-height:56px">' + c.nut + '</button>' +
+    (loai === 'mo' ? '<button type="button" class="btn gh" data-bdhtinhtieng="1" style="margin:0;min-height:44px">' + (bdhTatTieng ? 'Bật tiếng' : 'Tắt tiếng') + '</button>' : '') +
+    '</div></div>';
+  document.body.appendChild(ov);
+  var anh = ov.querySelector('[data-bdhtinhanh]'), so = ov.querySelector('[data-bdhtinhdem]');
+  function chay() {
+    if (!st.cho || !document.body.contains(ov)) { st.chay = false; return; }
+    st.chay = true; st.cho--;
+    var k = bdhKhungTinh(loai, st.n++), i = 0;
+    if (loai === 'mo') bdhTiengMo();
+    if (yen) { anh.src = bdhAnhTinh(k.nghi); return setTimeout(chay, 150); }
+    (function buoc() {
+      if (i < k.chay.length) { anh.src = bdhAnhTinh(k.chay[i++]); return setTimeout(buoc, loai === 'mo' ? 160 : 125); }
+      anh.src = bdhAnhTinh(k.nghi); setTimeout(chay, loai === 'mo' ? 90 : 0);
+    })();
+  }
+  ov.onclick = function (e) {
+    if (e.target === ov || e.target.closest('.x')) { ov.remove(); return; }
+    if (e.target.closest('[data-bdhtinhbam]')) {
+      st.dem++; so.textContent = st.dem + ' ' + c.don; st.cho++;
+      if (!st.chay) chay();
+      return;
+    }
+    var t = e.target.closest('[data-bdhtinhtieng]');
+    if (t) { bdhTatTieng = !bdhTatTieng; t.textContent = bdhTatTieng ? 'Bật tiếng' : 'Tắt tiếng'; }
+  };
+  return { ov: ov, st: st };
 }

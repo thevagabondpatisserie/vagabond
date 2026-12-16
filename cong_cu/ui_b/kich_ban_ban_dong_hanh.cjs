@@ -20,10 +20,10 @@ function ccToi(them) {
 }
 var RA = { nut: { viec: 'ra', chu: 'Ra ca' }, bay_gio: '2026-12-01 14:31', ca: { ma: 'L1', ten_ca: 'Full Sáng', gio: '06:00 - 14:30', ten_ngay: 'Hôm nay 01/12', diem: 'Điểm Mẫu', vao: '05:52' } };
 var HU = { dem: { nhan: 5, gui: 3, cho_moi: 2, da_moi: 1 }, dong: [
-  { ten: 'Bảo Ngọc', cau: 'Cảm ơn em đã đỡ quầy lúc đông.', kem: 'tra_sua', da_moi: 0, luc: 'Hôm nay 14:32' },
-  { ten: 'Minh Khang', cau: 'Cảm ơn đã dọn bếp giúp mình tối qua.', kem: 'bua_trua', da_moi: 0, luc: 'Hôm qua 21:05' },
-  { ten: 'Thu Hà', cau: 'Hôm nay làm cùng vui lắm.', kem: 'mon_khac', mon: 'Một ly nước mía', da_moi: 0, luc: 'Thứ Bảy 28/11' }, { ten: 'Quốc Huy', cau: 'Cảm ơn anh đã đứng quầy thay em.', kem: '', luc: 'Thứ Sáu 27/11' },
-  { ten: 'Lan Chi', cau: 'Cảm ơn chị đã chỉ em pha lại ly matcha.', kem: 'ca_phe', da_moi: 1, luc: 'Thứ Năm 26/11' }] };
+  { ma: 'DTP-1', ten: 'Bảo Ngọc', cau: 'Cảm ơn bạn đã đỡ quầy lúc đông.', kem: 'tra_sua', da_moi: 0, luc: 'Hôm nay 14:32' },
+  { ma: 'DTP-2', ten: 'Minh Khang', cau: 'Cảm ơn đã dọn bếp giúp mình tối qua.', kem: 'bua_trua', da_moi: 0, luc: 'Hôm qua 21:05' },
+  { ma: 'DTP-3', ten: 'Thu Hà', cau: 'Hôm nay làm cùng vui lắm.', kem: 'mon_khac', mon: 'Một ly nước mía', da_moi: 0, luc: 'Thứ Bảy 28/11' }, { ma: 'DTP-4', ten: 'Quốc Huy', cau: 'Cảm ơn anh đã đứng quầy thay em.', kem: '', luc: 'Thứ Sáu 27/11' },
+  { ma: 'DTP-5', ten: 'Lan Chi', cau: 'Cảm ơn chị đã chỉ em pha lại ly matcha.', kem: 'ca_phe', da_moi: 1, luc: 'Thứ Năm 26/11' }] };
 function moCC(t) { return t.click('.gt[data-nhom="NS"]').then(function () { return t.waitForSelector('[data-go="NSCC"]'); }).then(function () { return t.click('[data-go="NSCC"]'); }).then(function () { return t.waitForTimeout(700); }); }
 function dl(cc) { return { 'vagabond.nhan_su.khoi_dong': khoiDong(), 'vagabond.cham_cong.cua_toi': { message: cc }, 'vagabond.dau_tich_phuoc.hu_dau': { message: HU }, 'vagabond.ban_dong_hanh.chon': { message: { ok: 1 } } }; }
 module.exports = [
@@ -35,5 +35,8 @@ module.exports = [
   { ten: 'bdh-ra-ca-dau', cho: '.gwrap', mo: moCC, du_lieu: dl(ccToi(Object.assign({ ban_dong_hanh: { ma: 'than-den', so_ca: 71 } }, RA))) },
   { ten: 'dau-gui', cho: '.gwrap', mo: async function (t) { await moCC(t); await t.click('[data-bdhgui]'); await t.waitForTimeout(300); await t.click('[data-bdhng="E1"]'); await t.waitForTimeout(150); await t.click('[data-bdhgy="0"]'); await t.waitForTimeout(150); await t.click('[data-bdhkem="tra_sua"]'); await t.waitForTimeout(400); }, du_lieu: dl(ccToi(RA)) },
   { ten: 'dau-gui-mon-khac', cho: '.gwrap', mo: async function (t) { await moCC(t); await t.click('[data-bdhgui]'); await t.waitForTimeout(300); await t.click('[data-bdhng="E1"]'); await t.waitForTimeout(150); await t.click('[data-bdhgy="0"]'); await t.waitForTimeout(150); await t.click('[data-bdhkem="mon_khac"]'); await t.waitForTimeout(200); await t.fill('[data-bdhmon]', 'Một ly nước mía'); await t.evaluate(function () { var x = document.querySelector('[data-bdhmon]'); if (x) x.scrollIntoView({ block: 'end' }); }); await t.waitForTimeout(400); }, du_lieu: dl(ccToi(RA)) },
+  { ten: 'goc-tinh', cho: '.gwrap', mo: async function (t) { await moCC(t); await t.evaluate(function () { var x = document.querySelector('[data-bdhtinh]'); if (x) x.scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(300); }, du_lieu: dl(ccToi()) },
+  { ten: 'tinh-chuoi', cho: '.gwrap', mo: async function (t) { await moCC(t); await t.click('[data-bdhtinh="chuoi"]'); await t.waitForTimeout(300); for (var i = 0; i < 3; i++) { await t.click('[data-bdhtinhbam]'); } await t.waitForTimeout(2000); }, du_lieu: dl(ccToi()) },
+  { ten: 'tinh-mo', cho: '.gwrap', mo: async function (t) { await moCC(t); await t.click('[data-bdhtinh="mo"]'); await t.waitForTimeout(300); for (var i = 0; i < 7; i++) { await t.click('[data-bdhtinhbam]'); } await t.waitForTimeout(150); }, du_lieu: dl(ccToi()) },
   { ten: 'hu-dau', cho: '.gwrap', mo: async function (t) { await moCC(t); await t.click('[data-bdhhu]'); await t.waitForTimeout(800); }, du_lieu: dl(ccToi()) }
 ];
