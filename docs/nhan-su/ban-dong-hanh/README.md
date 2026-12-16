@@ -116,7 +116,7 @@ vẽ. Đậu không đổi dáng/cấp theo hash.
   đột biến mắt/tay; đối chiếu SHA-256 của năm hạt giữ lại và tám bạn cũ ở đủ 72 biến thể.
   Hai hạt mới giữ nguyên hình học thân, mặt, tay, mầm; kiểm túi loe và sợi ló lên,
   bắt 3/3 đột biến món quà.
-- [Ảnh chiếu màu](hat-dau-cac-goc.jpg): các góc 0, 25, 90, 180, 270 và hình 64 px.
+- Ảnh chiếu nhiều góc: chạy `node chieu-hat-dau.cjs <tệp.jpg>` (0, 25, 90, 180, 270 độ và cỡ 64 px).
   Đây là ảnh chiếu trực tiếp từ voxel, không phải ảnh chụp WebGL.
   Dựng lại bằng `node chieu-hat-dau.cjs` khi môi trường đã có `@napi-rs/canvas`.
 - Trang giữ bố cục co theo chiều rộng và chữ từ 13 px. Lần sửa bộ bảy hạt đã
