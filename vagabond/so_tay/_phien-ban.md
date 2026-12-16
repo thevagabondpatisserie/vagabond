@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v838
+- Sửa đơn chat ngay ở Quản lý đơn hàng đặt trước
+- Quản lý đơn hàng đặt trước: mọi đơn theo ngày nhận và điểm bán
+
 ## v837
 - Nhận đơn khách gọi món tại bàn qua QR
 - Chọn tiếng chuông báo đơn gọi món tại bàn
