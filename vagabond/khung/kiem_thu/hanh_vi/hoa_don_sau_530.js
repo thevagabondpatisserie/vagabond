@@ -84,7 +84,7 @@ function dungMan(canh) {
   var ma = [layHam(NEN, 'h'), layHam(NEN, 'money'), layHam(KH, 'mvKhongDau'),
     layHam(HOP, 'hopKhung'), layHam(HOP, 'hoiCo'), layHam(HOP, 'baoTin'), layHam(HOP, 'hoiChon'),
     'var VGB_NGUONG_TIM = 7;', layHam(HOP, 'vgbCanOTim'), layHam(HOP, 'vgbOTim'), layHam(HOP, 'vgbNoiOTim'),
-    layHam(HS, 'hsKhoiHdSau'), layHam(HS, 'hsNoiHdSau'), layHam(HS, 'hsChonHdSau')].join('\n');
+    layHam(HS, 'hsDongChuaHd'), layHam(HS, 'hsNutGanHd'), layHam(HS, 'hsKhoiHdSau'), layHam(HS, 'hsNoiHdSau'), layHam(HS, 'hsChonHdSau')].join('\n');
   vm.runInNewContext(require('./tim_chung.js') + ma, that, { filename: 'v530.js' });
   return { g: that, tai: tai, goi: goi };
 }
@@ -217,6 +217,33 @@ function tong(m) { return hopDangMo(m).querySelector('[data-hdstong]').textConte
     dung('ghi but toan bu tru', html.indexOf('PKT-2026-00100') >= 0);
     html = m.g.hsKhoiHdSau(d, { trang_thai: 'Da thanh toan' }, {});
     dung('sales: khong co nut go', html.indexOf('gohds') < 0);
+  });
+
+  await ca('v858 APP-261214-000316: khoan tra truoc NCC cho hoa don co nut Gan ngay duoi dong, ke ca da thanh toan; khoi duoi khong lap nut', async function () {
+    var m = dungMan();
+    var HS851 = { ma: 'APP-261214-000316', loai: 'TK cong ty', trang_thai: 'Da thanh toan' };
+    var x = { hoa_don: '', hoa_don_bo_sung: '', cho_hoa_don: 1, tra_truoc: 1, so_tien: 12614400 };
+    var phu = { can: 12614400, da_noi: 0, con_thieu: 12614400, thua: 0, du: false };
+    function dong(xx, hh, q, p) { return m.g.hsDongChuaHd(xx, hh, q, p) + m.g.hsNutGanHd(xx, hh, q, p); }
+    var o = dong(x, HS851, { fin: 1 }, phu);
+    dung('khong con cau may lap khi giam doc duyet', o.indexOf('máy lập khi giám đốc duyệt') < 0);
+    dung('noi ro da tra truoc, cho hoa don', o.indexOf('Đã trả trước nhà cung cấp') >= 0);
+    dung('co nut gan duoi dong', o.indexOf('data-hsv="noihds"') >= 0);
+    dung('nut cao 44, rong het the', o.indexOf('min-height:44px') >= 0 && o.indexOf('width:100%') >= 0);
+    dung('giam doc cung gan duoc', dong(x, HS851, { gd: 1 }, phu).indexOf('noihds') >= 0);
+    dung('nguoi lap khong co nut', dong(x, HS851, { lap: 1 }, phu).indexOf('noihds') < 0);
+    dung('ho so huy khong co nut', dong(x, { loai: 'TK cong ty', trang_thai: 'Huy' }, { fin: 1 }, phu).indexOf('noihds') < 0);
+    var khoi = m.g.hsKhoiHdSau({ dong: [x], hd_sau: [], phu_hd_sau: phu }, HS851, { fin: 1 });
+    dung('khoi duoi van bao con thieu', khoi.indexOf('còn thiếu') >= 0);
+    dung('khoi duoi noi phan bo phieu chi tra truoc', khoi.indexOf('phân bổ phiếu chi trả trước') >= 0);
+    bang('chi mot nut gan tren man', (o + khoi).split('data-hsv="noihds"').length - 1, 1);
+    var du = { can: 12614400, da_noi: 12614400, con_thieu: 0, thua: 0, du: true };
+    o = dong(x, HS851, { fin: 1 }, du);
+    dung('da gan du: het nut, bao da gan', o.indexOf('noihds') < 0 && o.indexOf('Đã gắn đủ') >= 0);
+    o = dong({ hoa_don: '', cho_hoa_don: 0, tra_truoc: 0 }, HS851, { fin: 1 }, phu);
+    dung('khoan chi thang TK cong ty: khong hua lap hoa don mua', o.indexOf('không lập hoá đơn mua') >= 0 && o.indexOf('noihds') < 0);
+    o = dong({ hoa_don: '' }, { loai: 'NCC', trang_thai: 'Cho giam doc' }, { fin: 1 }, {});
+    dung('ho so NCC giu cau cu, khong nut', o.indexOf('máy lập khi giám đốc duyệt') >= 0 && o.indexOf('noihds') < 0);
   });
 
   console.log('Bo ca kiem HANH VI noi hoa don den sau muc ho so (v530)');

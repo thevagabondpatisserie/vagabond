@@ -16,6 +16,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Gỡ hoá đơn đã nối nhầm vào phiếu chi
 - Dự chi công nợ: đợt trả nhà cung cấp ngày 10 và 20
 
+## v858
+- Hồ sơ chi từ tài khoản công ty có hoá đơn đến sau
+
 ## v850
 - Bán hàng tặng: lập đơn và chọn lý do tặng
 - Quản lý duyệt hàng tặng tại quầy
