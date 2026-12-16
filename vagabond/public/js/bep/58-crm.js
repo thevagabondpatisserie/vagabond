@@ -1643,7 +1643,7 @@ function hnChiTiet(r) {
 
 /* ===== v822 Hôm nay của giám đốc (anh Việt chọn phương án B "Việc của anh trước", 15/12/2026).
    Máy chủ: vagabond.hom_nay_gd.tong_hop (chỉ đọc), vagabond.chi_phi_ai.luu_tran (đặt trần chi AI).
-   Đợt 1: Anh cần quyết, Bộ phận, Chi phí AI. Gợi ý việc và lời họp để đợt 2. ===== */
+   Đợt 1: Anh cần quyết, Bộ phận, Chi phí AI. Đợt 2 (#793): Sức khoẻ hệ thống. Gợi ý việc và lời họp để sau. ===== */
 var hngdKq = null;
 var HNGD_ICON = { sales: 'store', bep: 'croissant', marketing: 'megaphone', ke_toan: 'receipt', nhan_su: 'users' };
 function hngdUsd(v) { return (+v || 0).toFixed(2).replace('.', ','); }
@@ -1710,6 +1710,55 @@ function hngdAi(a) {
   return '<div class="card" style="padding:14px 16px 0;display:flex;flex-direction:column;gap:8px">' + tren + viec +
     (a.chua_gia ? '<div style="font-size:13px;color:#93370d">' + h(a.chua_gia + ' lượt dùng mô hình chưa có trong bảng giá nên chưa tính tiền.') + '</div>' : '') + dat + '</div>';
 }
+/* #793 Sức khoẻ hệ thống (đợt 2 của Hôm nay của giám đốc). Máy chủ: vagabond.suc_khoe (máy kiểm nền
+   15 phút ghi sự cố; cho_man đọc; da_xem bỏ nhãn Mới). Gọn khi không có sự cố, không bao giờ tô xanh
+   khi còn nguồn chưa kiểm được. Không có tên khách, nội dung thư, log thô. */
+var HNGD_SK_DAU = 3;
+function hngdSucKhoe(s) {
+  if (!s) return '<div class="card" style="padding:14px 16px;font-size:14px;color:#475467">Chưa đọc được Sức khoẻ hệ thống. Kéo xuống để tải lại.</div>';
+  var ck = (s.chua_kiem || []).length;
+  var dau = '<div style="display:flex;flex-direction:row;align-items:center;gap:8px;min-height:44px;flex-wrap:wrap">' +
+    '<div style="flex:1;min-width:160px;font-size:14px;color:#344054">' + h(s.lan_quet ? 'Máy kiểm lúc ' + s.lan_quet + (s.quet_cach ? ' (' + s.quet_cach + ' trước)' : '') : 'Máy kiểm nền chưa chạy lượt nào') + '</div>' +
+    ccChip(s.chip, s.tong) + '</div>';
+  if (s.may_kiem !== 'on') {
+    dau += '<div style="font-size:14px;color:' + (s.may_kiem === 'cu' ? '#b42318' : '#93370d') + ';padding-bottom:8px">' +
+      h(s.may_kiem === 'cu' ? 'Máy kiểm nền đã ngừng: hơn 45 phút không cập nhật. Các dòng dưới có thể đã cũ. Báo kỹ thuật kiểm bộ hẹn giờ.' : 'Máy kiểm nền chưa chạy lần nào kể từ khi cập nhật. Chờ khoảng 15 phút.') + '</div>';
+  }
+  var ds = s.su_co || [];
+  /* #793 (Codex #798): nhiều tác vụ cùng trễ thì danh sách dài; khối chỉ đọc không được đẩy nút
+     Đã xem và khối Bộ phận ra xa (AGENTS.md bep mục 17). Hiện HNGD_SK_DAU dòng nặng nhất, phần
+     còn lại thu vào một dòng đếm, bấm mới mở. Nút Đã xem đặt TRÊN danh sách. */
+  var dong = function (x) {
+    var phu = [x.chu_muc, x.bo_phan, x.so != null && x.so !== '' ? x.so + ' trường hợp' : '', x.ton ? 'tồn ' + x.ton : '', x.thanh_cong ? 'ổn gần nhất ' + x.thanh_cong : '', x.tai_phat ? 'tái phát ' + x.tai_phat + ' lần' : ''].filter(Boolean).join(' · ');
+    return '<div ' + (x.mo ? 'role="button" tabindex="0" data-phim="1" data-hngdgo="' + h(x.mo) + '" ' : '') + 'style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:60px;padding:10px 0;border-top:1px solid #f2f4f7;' + (x.mo ? 'cursor:pointer' : '') + '">' +
+      '<div style="flex:1;min-width:0"><div style="display:flex;flex-direction:row;align-items:center;gap:6px;flex-wrap:wrap"><span style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">' + h(x.ten) + '</span>' +
+      ccChip(x.chu_tt, x.muc >= 3 ? 'r' : 'y') + (x.moi ? ccChip('Mới', 'b') : '') + '</div>' +
+      (x.anh_huong ? '<div style="font-size:14px;color:#344054;margin-top:4px">' + h(x.anh_huong) + '</div>' : '') +
+      '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:2px">' + h(phu) + '</div>' +
+      (x.hanh_dong ? '<div style="font-size:13px;color:#344054;margin-top:4px">' + h('Cần làm: ' + x.hanh_dong) + '</div>' : '') +
+      (x.pham_vi ? '<div style="font-size:13px;color:#667085;margin-top:2px;overflow-wrap:anywhere">' + h('Mã cho kỹ thuật: ' + x.pham_vi) + '</div>' : '') + '</div>' +
+      (x.mo ? '<span aria-hidden="true" style="color:#475467;flex:none">›</span>' : '') + '</div>';
+  };
+  var con = ds.length - HNGD_SK_DAU;
+  var than = ds.length ? ds.slice(0, HNGD_SK_DAU).map(dong).join('') +
+    (con > 0 ? '<details style="border-top:1px solid #f2f4f7"><summary style="min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;color:#344054;cursor:pointer">' + h('và ' + con + ' sự cố nữa') + '</summary>' + ds.slice(HNGD_SK_DAU).map(dong).join('') + '</details>' : '')
+    : '<div style="font-size:14px;color:#344054;border-top:1px solid #f2f4f7;padding:10px 0">' + h('Không có sự cố đang mở' + (s.da_dong_24h ? '. ' + s.da_dong_24h + ' sự cố đã tự hết trong 24 giờ qua' : '') + '.') + '</div>';
+  var xem = s.so_moi ? '<button type="button" class="btn gh" data-hngdxem="1" style="min-height:44px;margin:2px 0 10px">' + h('Đã xem ' + s.so_moi + ' sự cố mới') + '</button>' : '';
+  var chua = ck ? '<details style="border-top:1px solid #f2f4f7;padding:6px 0 10px"><summary style="min-height:44px;display:flex;align-items:center;font-size:14px;color:#344054;cursor:pointer">' + h(ck + ' nguồn chưa kiểm được') + '</summary>' +
+    (s.chua_kiem || []).map(function (c) {
+      return '<div style="display:flex;flex-direction:row;align-items:center;gap:8px;min-height:44px;font-size:14px;color:#344054"><div style="flex:1;min-width:0">' + h(c.ten) + '</div>' + ccChip(c.chu_tt, 'x') + '</div>';
+    }).join('') + '<div style="font-size:13px;color:#475467">Nguồn chưa kiểm được không tính là bình thường.</div></details>' : '';
+  return '<div class="card" style="padding:6px 16px 0">' + dau + xem + than + chua + '</div>';
+}
+async function hngdDaXem() {
+  /* Codex #813: rời màn Hôm nay trong lúc chờ thì không vẽ đè màn mới. */
+  var con = vgbManNay(), kq = hngdKq, sk;
+  try { sk = await api('vagabond.suc_khoe.da_xem', {}); }
+  catch (e) { if (con()) toast(errMsg(e), 5000); return; }
+  if (!con() || hngdKq !== kq) return;
+  kq.suc_khoe = sk; toast('Đã xem các sự cố mới');
+  hngdVe();
+}
 function hngdNgay() {
   var t = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'], d = new Date();
   return t[d.getDay()] + ' ' + ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2);
@@ -1720,6 +1769,7 @@ function hngdVe() {
     '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:0 4px 10px">' + h(hngdNgay() + ' · số đọc lúc ' + String(kq.luc || '').slice(11, 16)) + '</div>' +
     hngdBaSo(d) +
     hngdTieuDe('Anh cần quyết (' + (c.tong || 0) + ')', 'Bấm một dòng là mở đúng phiếu, không phải đi tìm') + hngdChoAnh(c) +
+    hngdTieuDe('Sức khoẻ hệ thống', 'Máy tự kiểm mỗi 15 phút. Hết lỗi thì tự đóng') + hngdSucKhoe(kq.suc_khoe) +
     '<div id="hngdBp">' + hngdTieuDe('Bộ phận', 'Số lấy từ đúng màn của bộ phận. Bấm một dòng để mở màn đó') + hngdBoPhan(kq.bo_phan) + '</div>' +
     hngdTieuDe('Chi phí AI hôm nay', 'Mỗi lần máy gọi AI đều ghi tốn bao nhiêu, cho việc gì') + hngdAi(kq.chi_phi_ai) + '</div>';
   var k = frame('Hôm nay của giám đốc', html);
@@ -1745,6 +1795,7 @@ function hngdBam(e) {
   if (t.closest('[data-hngdcuon]')) { var bp = document.getElementById('hngdBp'); if (bp) bp.scrollIntoView({ behavior: 'smooth' }); return; }
   if (t.closest('[data-hngdtran]')) return hngdLuuTran(!(+((hngdKq || {}).chi_phi_ai || {}).bat));
   if (t.closest('[data-hngdluu]')) return hngdLuuTran(1);
+  if (t.closest('[data-hngdxem]')) return hngdDaXem();
   if (t.closest('[data-hngdthu]')) return go(scrHomNayGd, true);
 }
 async function scrHomNayGd() {

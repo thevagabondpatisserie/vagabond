@@ -163,7 +163,9 @@ function nvVe() {
   var chuyen = +kq.chuyen_ho_so ? '<div style="margin:0 12px 8px"><button type="button" class="btn gh" data-nvchuyen="1" style="margin:0;min-height:48px">' +
     '📥 Chuyển hồ sơ từ iPOS HRM</button>' +
     /* v793: ngày chính thức, kỳ thử việc từ iPOS (cùng quyền với chuyển hồ sơ). */
-    '<button type="button" class="btn gh" data-nvtvi="1" style="margin:8px 0 0;min-height:48px">Nhập ngày chính thức từ iPOS</button></div>' : '';
+    '<button type="button" class="btn gh" data-nvtvi="1" style="margin:8px 0 0;min-height:48px">Nhập ngày chính thức từ iPOS</button>' +
+    /* v828: ghi chính thức hàng loạt người thử việc từ iPOS. */
+    '<button type="button" class="btn gh" data-nvtct="1" style="margin:8px 0 0;min-height:48px">Ghi chính thức hàng loạt</button></div>' : '';
   var html = '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:0 16px 8px">' + money(ds.length) + ' người khớp bộ lọc. Không hiện lương, giấy tờ.</div>' +
     chuyen + tim + tom + loc3 + nsNutXuat('data-nvxuat="1"', 'Xuất Excel') + dong + '<div style="height:20px"></div>';
   var k = frame('Nhân viên', html);
@@ -191,6 +193,7 @@ function nvVe() {
     }
     if (e.target.closest('[data-nvchuyen]')) { go(scrChuyenHs); return; }
     if (e.target.closest('[data-nvtvi]')) { go(scrTvIpos); return; }
+    if (e.target.closest('[data-nvtct]')) { go(scrTvCt); return; }
     if (e.target.closest('[data-nvbo]')) { nvLocS = nvLocMoi(); nvVe(); return; }
     if ((t = e.target.closest('[data-nvdong]'))) nvMo(ds[+t.getAttribute('data-nvdong')]);
   };

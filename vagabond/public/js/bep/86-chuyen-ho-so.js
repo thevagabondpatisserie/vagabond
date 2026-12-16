@@ -538,3 +538,134 @@ async function pdiBam(e) {
     s.dang = 0; pdiVe();
   }
 }
+
+/* ==================== v828 Ghi chính thức hàng loạt người thử việc từ iPOS ====================
+Anh Việt 16/12/2026 (chọn phương án A): người iPOS ghi đang thử việc hoặc chưa có dữ liệu thử
+việc mà đã đi làm lâu thì máy tính ngày chính thức, Kế toán hoặc giám đốc xem trước rồi bấm
+một lần. Ngày: hết thử việc trên iPOS cộng 1 ngày, không có thì vào làm cộng 60 ngày. Ngày
+chưa tới thì chưa ghi. Ba hàng chip: kết quả, trạng thái trên iPOS, cách tính ngày. */
+var TCT_KQ = [{ k: '', t: 'Tất cả' }, { k: 'se_ghi', t: 'Sẽ ghi', m: 'g' }, { k: 'chua_toi', t: 'Chưa tới ngày', m: 'y' }, { k: 'loi', t: 'Cần sửa', m: 'r' }];
+var TCT_TT = [{ k: '', t: 'Mọi trạng thái' }, { k: 'Đang thử việc', t: 'Đang thử việc' }, { k: 'Chưa rõ', t: 'Chưa có dữ liệu' }];
+var TCT_CACH = [{ k: '', t: 'Mọi cách tính' }, { k: 'ipos', t: 'Theo iPOS' }, { k: 'vao_lam', t: 'Vào làm + 60 ngày' }];
+var tctS = null;
+function tctKhoi() { return { kq: null, loc: { kq: '', tt: '', cach: '', tim: '' }, xong: null, dang: 0, loi: '' }; }
+/* THUẦN: lọc dòng theo ba hàng chip và ô tìm. bo: bỏ qua một hàng để đếm số trên chip hàng đó. */
+function tctLoc(dong, loc, bo) {
+  loc = loc || {};
+  return (dong || []).filter(function (r) {
+    if (bo !== 'kq' && loc.kq && r.kq !== loc.kq) return false;
+    if (bo !== 'tt' && loc.tt && r.tv_ipos !== loc.tt) return false;
+    if (bo !== 'cach' && loc.cach && r.cach !== loc.cach) return false;
+    if (loc.tim && !vgbKhop([r.ho_ten, r.bo_phan], loc.tim)) return false;
+    return true;
+  });
+}
+async function scrTvCt() {
+  tctS = tctKhoi();
+  tctVe();
+  await tctChayThu();
+}
+async function tctChayThu() {
+  /* Codex #813: rời màn trong lúc chờ thì lời đáp cũ không vẽ đè màn mới. */
+  var s = tctS, con = vgbManNay(), kq = null, loi = '';
+  s.dang = 1; tctVe();
+  try { kq = await api('vagabond.thu_viec.chay_thu_ct', {}); }
+  catch (e) { loi = errMsg(e); }
+  if (!con() || tctS !== s) return;
+  s.kq = kq; s.loi = loi; s.dang = 0; tctVe();
+}
+function tctVe() {
+  var s = tctS, kq = s.kq;
+  var dau = '<div class="card" style="padding:12px 16px;font-size:14px;color:var(--ui-text-2,#475467);line-height:1.55">' +
+    '<div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">Người thử việc chuyển từ iPOS</div>' +
+    'iPOS ghi các bạn này đang thử việc hoặc chưa có dữ liệu thử việc. Máy tính ngày chính thức: ngày hết thử việc trên iPOS cộng 1 ngày, ' +
+    'không có thì ngày vào làm cộng 60 ngày. Ngày chưa tới thì chưa ghi. Xem danh sách rồi bấm Ghi ở dưới.</div>';
+  var than = '', footer = '';
+  if (s.xong) {
+    than = '<div class="card" style="padding:16px"><div style="font-size:17px;font-weight:700;color:#067647">Đã ghi chính thức ' + money(s.xong.da_ghi || 0) + ' người</div>' +
+      '<div style="font-size:14px;color:var(--ui-text-2,#475467);margin-top:6px;line-height:1.55">Ô Nhân viên giờ hiện Chính thức từ ngày đã ghi. ' +
+      'Cần đổi ngày của một người thì sửa ngày chính thức trên hồ sơ Nhân viên.</div>' +
+      '<button type="button" class="btn" data-tctnv="1" style="margin-top:12px;min-height:48px">Mở ô Nhân viên</button></div>';
+  } else if (s.dang) {
+    than = '<div class="emp"><div>Đang tính ngày chính thức...</div></div>';
+  } else if (s.loi) {
+    than = '<div class="emp"><div style="color:#b42318">' + h(s.loi) + '</div></div>';
+  } else if (!kq || !(kq.dong || []).length) {
+    than = '<div class="emp"><div>Không còn ai thử việc theo iPOS chờ ghi chính thức.</div></div>';
+  } else {
+    than = tctBang(kq);
+    var n = +((kq.dem || {}).se_ghi) || 0;
+    footer = '<button type="button" class="btn" data-tctghi="1" style="min-height:48px"' + (n ? '' : ' disabled') + '>' +
+      (n ? 'Ghi chính thức ' + money(n) + ' người' : 'Chưa có ai tới ngày') + '</button>';
+  }
+  var k = frame('Ghi chính thức hàng loạt', dau + than + '<div style="height:20px"></div>', footer ? { footer: footer } : {});
+  var o = k.querySelector('#tct_tim');
+  if (o) o.oninput = function () {
+    tctS.loc.tim = o.value; var vt = o.selectionStart; tctVe();
+    var o2 = document.querySelector('#tct_tim'); if (o2) { o2.focus(); try { o2.setSelectionRange(vt, vt); } catch (e) { } }
+  };
+  k.onclick = tctBam;
+  var vf = k.parentNode && k.parentNode.querySelector('.vf');
+  if (vf) { var nut = vf.querySelector('[data-tctghi]'); if (nut) nut.onclick = tctBam; }
+}
+function tctBang(kq) {
+  var loc = tctS.loc, dong = kq.dong || [];
+  var chip = function (attr, chu, so, dang, mau) { return posChipNut(attr, chu + ' ' + money(so), dang, false, mau).replace('style="', 'style="min-height:44px;'); };
+  var dK = tctLoc(dong, loc, 'kq'), dT = tctLoc(dong, loc, 'tt'), dC = tctLoc(dong, loc, 'cach');
+  var hK = TCT_KQ.map(function (x) {
+    return chip('data-tctkq="' + x.k + '"', x.t, x.k ? dK.filter(function (r) { return r.kq === x.k; }).length : dK.length, (loc.kq || '') === x.k, x.m === 'r' ? '#b42318' : '#0d9488');
+  }).join('');
+  var hT = TCT_TT.map(function (x) {
+    return chip('data-tcttt="' + h(x.k) + '"', x.t, x.k ? dT.filter(function (r) { return r.tv_ipos === x.k; }).length : dT.length, (loc.tt || '') === x.k, '#4338ca');
+  }).join('');
+  var hC = TCT_CACH.map(function (x) {
+    return chip('data-tctcach="' + x.k + '"', x.t, x.k ? dC.filter(function (r) { return r.cach === x.k; }).length : dC.length, (loc.cach || '') === x.k, '#075985');
+  }).join('');
+  var mot = function (ten, noi) {
+    return '<div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#667085);margin:0 0 -3px">' + ten + '</div>' +
+      '<div class="cuon-ngang" style="display:flex;flex-direction:row;flex-wrap:nowrap;gap:7px;overflow-x:auto;padding:2px 0">' + noi + '</div>';
+  };
+  var dem = kq.dem || {};
+  var tom = '<div class="card" style="padding:12px 16px;font-size:14px;color:var(--ui-text-2,#475467);line-height:1.55"><b>' + money(dong.length) + '</b> người: ' +
+    TCT_KQ.slice(1).map(function (x) { return money(dem[x.k] || 0) + ' ' + x.t.toLowerCase(); }).join(', ') + '.</div>';
+  var tim = '<div style="margin:0 12px 8px"><input class="nt" id="tct_tim" type="search" style="height:46px" placeholder="Tìm theo tên, bộ phận" value="' + h(loc.tim || '') + '" aria-label="Tìm người"></div>';
+  var hang = '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' +
+    mot('Kết quả', hK) + mot('Trạng thái trên iPOS', hT) + mot('Cách tính ngày', hC) + '</div>';
+  var ten = {}, mau = {};
+  TCT_KQ.forEach(function (x) { ten[x.k] = x.t; mau[x.k] = x.m; });
+  var tenCach = kq.ten_cach || {};
+  var ds = tctLoc(dong, loc, '');
+  var dongHtml = !ds.length ? '<div class="emp"><div>Không có ai khớp bộ lọc.</div></div>' :
+    '<div class="card" style="padding:0 12px">' + ds.map(function (r, i) {
+      var moi = r.ngay && r.kq === 'se_ghi' ? 'Chính thức từ ' + obDmy(r.ngay) + (tenCach[r.cach] ? ' · ' + tenCach[r.cach] : '') : '';
+      return '<div style="display:flex;flex-direction:row;align-items:center;gap:12px;min-height:64px;padding:10px 0;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' +
+        '<span aria-hidden="true" style="flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#ccfbf1;color:#115e59;font-weight:700;font-size:15px">' + h(tdChuCai(r.ho_ten || '?')) + '</span>' +
+        '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828);overflow-wrap:anywhere">' + h(r.ho_ten || '(không tên)') + '</div>' +
+        '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:2px;overflow-wrap:anywhere">' + h([r.bo_phan, r.vao ? 'vào ' + obDmy(r.vao) : ''].filter(Boolean).join(' · ')) + '</div>' +
+        (moi ? '<div style="font-size:13px;margin-top:2px;color:' + (r.kq === 'se_ghi' ? '#067647' : 'var(--ui-text-2,#475467)') + ';font-weight:600">' + h(moi) + '</div>' : '') +
+        (r.ly_do ? '<div style="font-size:13px;margin-top:2px;color:' + (r.kq === 'loi' ? '#b42318' : 'var(--ui-text-2,#475467)') + '">' + h(r.ly_do) + '</div>' : '') +
+        '<div style="margin-top:6px">' + dgChip(ten[r.kq] || r.kq, mau[r.kq] || 'x') + '</div></div></div>';
+    }).join('') + '</div>';
+  return tom + tim + hang + dongHtml;
+}
+async function tctBam(e) {
+  var t, s = tctS;
+  if (e.target.closest('[data-tctnv]')) { tctS = null; nvKq = null; nvLocS.nhom = 'chinh_thuc'; go(scrNv, true); return; }
+  if ((t = e.target.closest('[data-tctkq]'))) { s.loc.kq = t.getAttribute('data-tctkq'); tctVe(); return; }
+  if ((t = e.target.closest('[data-tcttt]'))) { s.loc.tt = t.getAttribute('data-tcttt'); tctVe(); return; }
+  if ((t = e.target.closest('[data-tctcach]'))) { s.loc.cach = t.getAttribute('data-tctcach'); tctVe(); return; }
+  if (e.target.closest('[data-tctghi]')) {
+    var n = +(((s.kq || {}).dem || {}).se_ghi) || 0;
+    if (!n || s.dang) return;
+    if (!await hoiCo('Ghi chính thức ' + n + ' người?',
+      'Ghi ngày chính thức như danh sách trên vào hồ sơ Nhân viên. Người chưa tới ngày hoặc cần sửa giữ nguyên. Không gửi email, không sửa gì bên iPOS.',
+      'Ghi ' + n + ' người')) return;
+    var con = vgbManNay();
+    s.dang = 1; tctVe();
+    try { s.xong = await api('vagabond.thu_viec.ghi_ct', {}); nvKq = null; }
+    catch (er) { toast(errMsg(er), 5000); }
+    s.dang = 0;
+    if (!con() || tctS !== s) return;
+    tctVe();
+  }
+}
