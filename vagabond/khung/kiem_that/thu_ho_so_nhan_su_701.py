@@ -382,3 +382,7 @@ def _doi_email():
 		if ma:
 			_xoa_tep_cua(ma)
 
+
+
+# #793 P0 (loại 15): mọi ca của tệp này đọc, ghi Cài đặt nhân sự RIÊNG của ca, không chạm dòng thật.
+nen.cai_dat_rieng_cho_tep(__name__, ob.DT_CD)

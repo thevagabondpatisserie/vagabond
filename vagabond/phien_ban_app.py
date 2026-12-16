@@ -46,7 +46,7 @@ def hien_tai():
 	return {"appver": doc_so()}
 
 
-# ------------------------------------------------------------------ v847
+# ------------------------------------------------------------------ v854
 # Bản tin "Có gì mới" ngay trong app (anh Việt 16/12/2026, phương án A): bong
 # bóng ở nút tải lại cho mọi nhân viên, có tính năng mới và việc cần làm của
 # từng bộ phận. Nguồn DUY NHẤT là mục `## vNNN` trong so_tay/_phien-ban.md,

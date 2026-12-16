@@ -8,7 +8,7 @@ Máy quầy chạy bản cũ vì trang mở từ hôm trước, app không biế
 
 Ca kiểm chạy THẬT tệp 73-ban-moi.js trong node với trang giả, không dò chuỗi.
 
-v847 (anh Việt 16/12/2026, phương án A): dải cam thay bằng nút tải lại tròn
+v854 (anh Việt 16/12/2026, phương án A): dải cam thay bằng nút tải lại tròn
 trên đầu trang, bong bóng và bảng Bản mới. Ca chạy trên DOM giả dom_gia.js
 (hanh_vi/ban_moi_847.js) để bấm thật các nút.
 """
@@ -74,7 +74,7 @@ def _trang():
 	la("máy chủ không trả số: không làm gì", k["mayChuLoi"], "giu")
 
 
-@ca("v847 bản mới: nút tròn chen vào đầu trang trước nút Trang chủ, bong bóng nói điều mới và việc của bộ phận mình")
+@ca("v854 bản mới: nút tròn chen vào đầu trang trước nút Trang chủ, bong bóng nói điều mới và việc của bộ phận mình")
 def _nut_bong_bong():
 	k = _chay()
 	if not k:
@@ -90,7 +90,7 @@ def _nut_bong_bong():
 	la("vẽ lại đầu trang không gắn trùng nút", k["motNut"], 1)
 
 
-@ca("v847 bảng Bản mới: việc của mình mở sẵn, bộ phận khác gọn một dòng, Để sau, Tải lại ngay, Xem hướng dẫn")
+@ca("v854 bảng Bản mới: việc của mình mở sẵn, bộ phận khác gọn một dòng, Để sau, Tải lại ngay, Xem hướng dẫn")
 def _bang():
 	k = _chay()
 	if not k:
@@ -113,7 +113,7 @@ def _bang():
 	dung("khi đang tìm trong Sổ tay thì không chen ô này", not k["soTayKhiTim"])
 
 
-@ca("v847 sau khi tải: bảng Đã lên hiện một lần, bản sửa ngầm không hiện, đang làm dở thì chờ")
+@ca("v854 sau khi tải: bảng Đã lên hiện một lần, bản sửa ngầm không hiện, đang làm dở thì chờ")
 def _sau_tai():
 	k = _chay()
 	if not k:
@@ -127,7 +127,7 @@ def _sau_tai():
 	la("đang làm dở: chờ về trang chủ", k["cho"], "cho")
 
 
-@ca("v847 màn Các bản đã lên: lọc trạng thái, bộ phận, khoảng ngày, ô tìm; gộp nhiều bản")
+@ca("v854 màn Các bản đã lên: lọc trạng thái, bộ phận, khoảng ngày, ô tìm; gộp nhiều bản")
 def _cac_ban():
 	k = _chay()
 	if not k:
@@ -139,7 +139,7 @@ def _cac_ban():
 		[2, 2, ["Bếp / Kho", "Marketing"], [848, 847], ["2 điều mới, gồm M1", "Có việc cho 2 bộ phận"]])
 
 
-@ca("v847 bản mới: chữ và nút theo luật giao diện")
+@ca("v854 bản mới: chữ và nút theo luật giao diện")
 def _chu():
 	js = _doc("vagabond/public/js/bep/73-ban-moi.js")
 	dung("nút cao 44 điểm", js.count("min-height:44px") >= 2 and "width:44px;height:44px" in js)

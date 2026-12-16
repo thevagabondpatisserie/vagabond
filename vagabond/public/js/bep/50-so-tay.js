@@ -226,7 +226,7 @@ function stDsHtml() {
       : '<div class="stRong">Chưa có mục nào khớp. Thử chữ khác, hoặc hỏi trợ lý.</div>';
   }
   if (!stS.chuong) {
-    /* v847 (Codex #817): lối vào thường trực màn Các bản đã lên, để đọc lại
+    /* v854 (Codex #817): lối vào thường trực màn Các bản đã lên, để đọc lại
        Có gì mới và việc của các bản trước giữa hai lần phát hành. */
     var bm = typeof scrBmCacBan === 'function'
       ? '<button type="button" class="stO" data-stbm="1" style="display:block;width:100%;min-height:56px;margin:0 0 10px;border:0;text-align:left;font:inherit">' +
@@ -243,7 +243,7 @@ function stDsHtml() {
     : '<div class="stRong">Không thấy chương này.</div>';
 }
 
-/* v847: mở thẳng một mục theo đúng tên (nút Xem hướng dẫn trong bảng Bản mới,
+/* v854: mở thẳng một mục theo đúng tên (nút Xem hướng dẫn trong bảng Bản mới,
    73-ban-moi.js). Tìm theo tên rồi mở sẵn mục trùng tên. */
 function stMoMuc(ten) {
   stS.tim = ten || ''; stS.chuong = ''; stS.mo = {}; stS.moTen = ten || '';

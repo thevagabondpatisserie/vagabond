@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""v847 bản tin Có gì mới trong app (anh Việt 16/12/2026, phương án A).
+"""v854 bản tin Có gì mới trong app (anh Việt 16/12/2026, phương án A).
 
 Nguồn duy nhất là mục `## vNNN` của vagabond/so_tay/_phien-ban.md: app đọc
 qua vagabond.phien_ban_app.ban_tin, tin Zalo/Telegram phát hành in bằng
-cong_cu/tin_phat_hanh.py. Ca kiểm dùng chuỗi giả, và chặn bản thật từ v847
+cong_cu/tin_phat_hanh.py. Ca kiểm dùng chuỗi giả, và chặn bản thật từ v854
 viết quá dài hay trỏ mục sổ tay không có.
 """
 
@@ -43,7 +43,7 @@ def _goc():
 	return os.path.dirname(os.path.dirname(os.path.abspath(p.__file__)))
 
 
-@ca("v847 bản tin: đọc dòng Mới, Việc theo nhóm, bản sửa ngầm, bản cũ chỉ có tên mục")
+@ca("v854 bản tin: đọc dòng Mới, Việc theo nhóm, bản sửa ngầm, bản cũ chỉ có tên mục")
 def _doc():
 	b = p.doc_ban_tin(_GIA)
 	la("các bản", sorted(b), [10, 11, 12])
@@ -60,7 +60,7 @@ def _doc():
 	la("sửa ngầm không có gì mới", p.mot_ban(11, b[11])["ngam"], True)
 
 
-@ca("v847 bản tin: gộp khoảng bản (đợt deploy gộp), mới nhất trước, có trần")
+@ca("v854 bản tin: gộp khoảng bản (đợt deploy gộp), mới nhất trước, có trần")
 def _gop():
 	b = p.doc_ban_tin(_GIA)
 	la("tu < số <= den", [x["so"] for x in p.gop_khoang(b, 10, 12)], [12, 11])
@@ -70,7 +70,7 @@ def _gop():
 	la("không trả quá TRAN_KHOANG bản", len(p.gop_khoang(nhieu, 0, 199)), p.TRAN_KHOANG)
 
 
-@ca("v847 bản tin: bộ phận trên tài khoản ra nhóm nhận việc, không rõ thì thấy mọi nhóm")
+@ca("v854 bản tin: bộ phận trên tài khoản ra nhóm nhận việc, không rõ thì thấy mọi nhóm")
 def _nhom():
 	la("Bếp Baker - TV", p.nhom_cua("Bếp Baker - TV"), "Bếp / Kho")
 	la("Thu ngân", p.nhom_cua("Thu ngân"), "Sales / Quầy")
@@ -80,7 +80,7 @@ def _nhom():
 	dung("mọi nhóm đích có trong NHOM", set(p.NHOM_BO_PHAN.values()) <= set(p.NHOM))
 
 
-@ca("v847 bản tin: giờ lên site của từng bản đọc từ Patch Log, lấy lần sớm nhất")
+@ca("v854 bản tin: giờ lên site của từng bản đọc từ Patch Log, lấy lần sớm nhất")
 def _ngay():
 	la("ngày", p.ngay_len([
 		("vagabond.patches.dong_bo_cau_truc #v12", "2026-11-19 22:10:05.1"),
@@ -90,7 +90,7 @@ def _ngay():
 		(None, "2026-11-01 00:00:00")]), {12: "2026-11-19 22:10"})
 
 
-@ca("v847 bản tin: luật độ dài, việc phải trỏ mục sổ tay")
+@ca("v854 bản tin: luật độ dài, việc phải trỏ mục sổ tay")
 def _loi():
 	b = p.doc_ban_tin(_GIA)
 	la("bản giả: một việc không thiếu mục", p.loi_ban_tin(b[12]), [])
@@ -114,20 +114,20 @@ def _ten_muc():
 	return ten
 
 
-@ca("v847 bản tin thật: mọi bản từ v847 viết gọn và mọi mục được trỏ có trong sổ tay")
+@ca("v854 bản tin thật: mọi bản từ v854 viết gọn và mọi mục được trỏ có trong sổ tay")
 def _that():
 	ban = p.doc_tat_ca()
-	dung("có bản v847", 847 in ban)
+	dung("có bản v854", 854 in ban)
 	ten = _ten_muc()
-	for so in sorted(s for s in ban if s >= 847):
+	for so in sorted(s for s in ban if s >= 854):
 		b = ban[so]
 		la("v%d gọn" % so, p.loi_ban_tin(b), [])
 		muc = [x["muc"] for x in b["moi"] if x["muc"]] + [x["muc"] for ds in b["viec"].values() for x in ds]
 		la("v%d trỏ mục có thật" % so, sorted(set(m for m in muc if m not in ten)), [])
-	la("v847 có Mới và việc cho đủ bốn nhóm", [bool(ban[847]["moi"]), sorted(ban[847]["viec"])], [True, sorted(p.NHOM)])
+	la("v854 có Mới và việc cho đủ bốn nhóm", [bool(ban[854]["moi"]), sorted(ban[854]["viec"])], [True, sorted(p.NHOM)])
 
 
-@ca("v847 bản tin: cửa ban_tin, cac_ban trả đúng dạng cho app")
+@ca("v854 bản tin: cửa ban_tin, cac_ban trả đúng dạng cho app")
 def _cua():
 	cu = (p.doc_tat_ca, p.doc_so, p._ngay_len)
 	try:
@@ -149,7 +149,7 @@ def _cua():
 		p.doc_tat_ca, p.doc_so, p._ngay_len = cu
 
 
-@ca("v847 tin phát hành: features và tin việc theo bộ phận cùng nguồn với app")
+@ca("v854 tin phát hành: features và tin việc theo bộ phận cùng nguồn với app")
 def _tin():
 	sys.path.insert(0, _goc())
 	t = importlib.import_module("cong_cu.tin_phat_hanh")

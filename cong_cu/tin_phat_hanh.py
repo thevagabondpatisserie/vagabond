@@ -6,8 +6,8 @@ tin "Việc cần làm cho các bộ phận" phải cùng một nội dung, khô
 lần. App đọc thẳng mục đó (vagabond.phien_ban_app.ban_tin); công cụ này in
 cho người soạn bàn giao [ĐÃ DEPLOY]:
 
-    python3 cong_cu/tin_phat_hanh.py v847            một bản
-    python3 cong_cu/tin_phat_hanh.py v838 v847       cả đợt gộp (v838 tới v847)
+    python3 cong_cu/tin_phat_hanh.py v854            một bản
+    python3 cong_cu/tin_phat_hanh.py v838 v854       cả đợt gộp (v838 tới v854)
 
 In ra: mảng `features` cho khối telegram-release (tối đa 5 dòng, các dòng Mới
 của bản mới nhất trước) và tin việc theo bộ phận để dán Zalo.

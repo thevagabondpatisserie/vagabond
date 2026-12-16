@@ -1,4 +1,4 @@
-/* v847 bảng Bản mới: chạy THẬT 73-ban-moi.js trên DOM giả (dom_gia.js).
+/* v854 bảng Bản mới: chạy THẬT 73-ban-moi.js trên DOM giả (dom_gia.js).
    Dùng bởi thu_ban_moi_657.py: in một JSON kết quả ra stdout.
    Đối số: đường dẫn 73-ban-moi.js. Dữ liệu bản tin là dữ liệu giả. */
 'use strict';

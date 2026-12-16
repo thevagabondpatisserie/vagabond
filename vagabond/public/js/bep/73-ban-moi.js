@@ -14,7 +14,7 @@
    Mỗi số bản chỉ tự tải MỘT lần trong một phiên thẻ: tải xong mà mã vẫn cũ
    (bộ nhớ đệm) thì chỉ báo, không tải lặp vô hạn.
 
-   v847 (anh Việt 16/12/2026, chọn phương án A trên ảnh duyệt): thay dải cam
+   v854 (anh Việt 16/12/2026, chọn phương án A trên ảnh duyệt): thay dải cam
    "Hệ thống đã có bản app mới" bằng NÚT TẢI LẠI TRÒN trên đầu trang (chấm
    đỏ) và một BONG BÓNG chỉ vào nút: mấy điều mới, mấy việc của bộ phận mình.
    Bấm Xem mở bảng Bản mới: Có gì mới, Việc của bạn (theo bộ phận trên tài
@@ -369,6 +369,8 @@ async function bmSauTai() {
   var tu = da > 0 && da < cur ? da : cur - 1;
   var tin;
   try { tin = await bmNapTin(tu, cur); } catch (e) { return 'loi'; }
+  /* Trong lúc chờ đã mở màn khác: chờ lần sau, không mở bảng đè lên. */
+  if (!banMoiRanh()) return 'cho';
   var g = bmGop(tin);
   if (!bmCoNoiDung(g)) { bmGhiXem(cur); return 'rong'; }
   await bmMoBang('da_len', tin, g.so.length > 1 ? 'Các bản v' + g.so[g.so.length - 1] + ' tới v' + cur : null);
@@ -405,14 +407,20 @@ function bmLocBan(ds, loc, nhom, tim, khoang, homNay) {
 
 async function scrBmCacBan() {
   bmCss();
+  var conMan = vgbManNay(scrBmCacBan);
   frame('Các bản đã lên', '<div class="emp"><div class="e2">Đang tải các bản...</div></div>');
+  var tin;
   try {
-    BM_DS.tin = await bmGoi('cac_ban', { n: 30, bo_phan: bmBoPhan() });
+    tin = await bmGoi('cac_ban', { n: 30, bo_phan: bmBoPhan() });
   } catch (e) {
+    if (!conMan()) return;
     var b0 = frame('Các bản đã lên', '<div class="emp"><div class="e2">' + h(errMsg(e)) + '</div><button class="btn" id="bmThuLai" style="margin-top:12px">Thử lại</button></div>');
     var tl = document.getElementById('bmThuLai'); if (tl) tl.onclick = function () { scrBmCacBan(); };
     return b0;
   }
+  /* Người dùng đã sang màn khác trong lúc chờ: bỏ lượt vẽ, không ghi đè. */
+  if (!conMan()) return;
+  BM_DS.tin = tin;
   if (BM_DS.nhom === '' && BM_DS.tin && BM_DS.tin.nhom) BM_DS.nhom = BM_DS.tin.nhom;
   return bmVeDs();
 }

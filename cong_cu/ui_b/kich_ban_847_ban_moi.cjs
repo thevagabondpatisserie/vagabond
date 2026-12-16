@@ -1,4 +1,4 @@
-/* v847: nút tải lại tròn, bong bóng và bảng Bản mới, màn Các bản đã lên. Chụp bằng ĐÚNG app_bep.js,
+/* v854: nút tải lại tròn, bong bóng và bảng Bản mới, màn Các bản đã lên. Chụp bằng ĐÚNG app_bep.js,
  * máy chủ giả. Nội dung bản tin bịa theo dạng mục _phien-ban.md, không lấy từ site.
  *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_847_ban_moi.cjs --che-do bat --khung 390x844 --ra /tmp/anh847
  */
@@ -31,19 +31,19 @@ async function coBanMoi(t) {
   await t.waitForTimeout(400);
 }
 module.exports = [
-  { ten: 'v847-1-nut-bong-bong', cho: '.gwrap', du_lieu: DU_MOI, mo: coBanMoi },
-  { ten: 'v847-2-bang-ban-moi', cho: '.gwrap', du_lieu: DU_MOI, mo: async function (t) {
+  { ten: 'v854-1-nut-bong-bong', cho: '.gwrap', du_lieu: DU_MOI, mo: coBanMoi },
+  { ten: 'v854-2-bang-ban-moi', cho: '.gwrap', du_lieu: DU_MOI, mo: async function (t) {
     await coBanMoi(t); await t.click('#vgbBmBb [data-bmbb="xem"]'); await t.waitForSelector('#vgbBmBang .bmHero'); await t.waitForTimeout(300); } },
-  { ten: 'v847-3-bang-bo-phan-khac', cho: '.gwrap', du_lieu: DU_MOI, mo: async function (t) {
+  { ten: 'v854-3-bang-bo-phan-khac', cho: '.gwrap', du_lieu: DU_MOI, mo: async function (t) {
     await coBanMoi(t); await t.click('#vgbBanMoiNut'); await t.waitForSelector('#vgbBmBang .bmHero');
     await t.click('[data-bmnhom="Marketing"]'); await t.waitForTimeout(200);
     await t.evaluate(function () { var c = document.querySelector('#vgbBmBang .bmCu'); c.scrollTop = c.scrollHeight; }); await t.waitForTimeout(300); } },
-  { ten: 'v847-4-da-len-sau-tai', cho: '.gwrap', du_lieu: {
+  { ten: 'v854-4-da-len-sau-tai', cho: '.gwrap', du_lieu: {
     'vagabond.phien_ban_app.hien_tai': { message: { appver: 847 } },
     'vagabond.phien_ban_app.ban_tin': tin([V847], 'Bếp / Kho') }, mo: async function (t) {
     await t.evaluate(function () { try { localStorage.removeItem('vgb_bm_da_xem'); } catch (e) { } });
     await t.waitForSelector('#vgbBmBang .bmHero', { timeout: 12000 }); await t.waitForTimeout(300); } },
-  { ten: 'v847-5-cac-ban-da-len', cho: '.gwrap', du_lieu: DU_MOI, mo: async function (t) {
+  { ten: 'v854-5-cac-ban-da-len', cho: '.gwrap', du_lieu: DU_MOI, mo: async function (t) {
     await coBanMoi(t); await t.click('#vgbBanMoiNut'); await t.waitForSelector('#vgbBmBang [data-bmb="cac_ban"]');
     await t.click('#vgbBmBang [data-bmb="cac_ban"]'); await t.waitForSelector('.bmDs .bmDong', { timeout: 8000 }); await t.waitForTimeout(300); } }
 ];
