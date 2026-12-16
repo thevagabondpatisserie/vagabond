@@ -349,3 +349,11 @@ def _ngay_tao_lenh():
 	la("không có dòng ngày thì rỗng", lc.doc_bang_lo(BANG_GIA.replace("Date of creating", "Date of x"))["ngay_tao"], "")
 	la("có bảng: ngày tạo lệnh", lc.ngay_chi_lo({"ngay_tao": "2026-12-15"}), "2026-12-15")
 	la("chưa có bảng: để thân ghi nhận lấy ngày sao kê (v858)", (lc.ngay_chi_lo({}), lc.ngay_chi_lo(None)), (None, None))
+
+
+@ca("v861 lô chi (Codex #815): thẻ Kết quả chuyển từ MB vẽ thật, tóm tắt hai dòng, danh sách đủ bấm mới mở, nằm dưới nút (hanh_vi/the_mb_861.js)")
+def _the_mb():
+	r = subprocess.run(["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "the_mb_861.js")],
+		capture_output=True, text=True, timeout=120)
+	dung("bộ hành vi chạy đạt:\n" + (r.stdout + r.stderr)[-1500:], r.returncode == 0)
+	dung("đủ 3 ca", "3 ca đạt, 0 ca hỏng" in r.stdout)
