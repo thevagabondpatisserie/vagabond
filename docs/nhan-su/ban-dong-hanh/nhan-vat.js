@@ -60,7 +60,7 @@
   }
   pets.forEach(function(p,i){
     var s = {pet:p, pose:'chao',level:'2',angle:0,visible:false,dirty:true,group:null,drag:null};
-    if(calmMode){s.pose='nghi';s.step=0;s.turn=0;s.swing=0;}
+    if(calmMode){s.pose='nghi';s.step=0;s.turn=0;s.swing=0;if(p[0]==='go-mo')s.angle=window.TINH_TAM.viewAngle;}
     if (p[0] === target) {
       if(calmMode){if(['nghi',p[0]==='lan-chuoi'?'lan':'go'].includes(hash.get('dang')))s.pose=hash.get('dang');s.step=Math.max(0,Math.min(3,Math.floor(Number(hash.get('buoc'))||0)));s.turn=hash.get('nac')==='1'?1:0;}
       if (!beanMode && !calmMode && poses.some(function(v){return v[0]===hash.get('dang');})) s.pose=hash.get('dang');
@@ -647,7 +647,7 @@
       if(calmMode){var changed=window.TINH_TAM.tick(s,time,reduce.matches);if(changed||s.refresh){rebuild(s);s.refresh=false;s.dirty=true;}}
       if(!s.group)rebuild(s);
       if(!s.dirty&&!animate)return;
-      if(animate&&!s.drag){if(calmMode){s.swing+=dt*.45;var goal=Math.sin(s.swing)*25*Math.PI/180;s.angle+=(goal-s.angle)*Math.min(1,dt*2);}else s.angle+=dt*.19;}
+      if(animate&&!s.drag){if(calmMode){s.swing+=dt*.45;var goal=(s.pet[0]==='go-mo'?window.TINH_TAM.viewAngle:0)+Math.sin(s.swing)*25*Math.PI/180;s.angle+=(goal-s.angle)*Math.min(1,dt*2);}else s.angle+=dt*.19;}
       s.group.rotation.y=s.angle;
       s.group.position.y=animate&&!calmMode?Math.sin(time*.0018)*.16:0;
       fitCamera(s);
