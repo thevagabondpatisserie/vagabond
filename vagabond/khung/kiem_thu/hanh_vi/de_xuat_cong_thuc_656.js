@@ -2,7 +2,7 @@
    câu): chạy THẬT khung app (01) và màn phiếu (72) trong node, máy chủ giả.
    Chốt:
      1. Bếp lập phiếu mới: tên bánh, size 16 và 20, thành phần mới gõ tên thì
-        máy báo mã gần giống, bấm dùng mã có sẵn; chip Vào đâu; gram size 16
+        máy báo mã gần giống, bấm dùng mã có sẵn; (v880: chip Vào đâu chỉ còn ở phần Kế toán); gram size 16
         rồi Gợi ý size còn trống ra size 20 theo diện tích khuôn (100 g thành
         156 g), dòng thành phẩm giữ nguyên.
      2. Lưu nháp gửi đúng dữ liệu; máy chủ trả giá vốn và dòng thiếu giá, màn
@@ -143,28 +143,26 @@ const PHIEU = (tt, dl, them) => Object.assign({ name: 'DXCT-26-11-0001', loai: '
     await a.tua(500);
     assert.deepEqual(a.goi.filter(x => x.m.endsWith('goi_y_ma')).map(x => x.a.ten), ['mousse buoi'], 'gõ xong mới tìm mã gần giống một lần');
     assert(a.html().indexOf('Đã có mã gần giống') >= 0 && a.html().indexOf('Mousse bưởi hồng') >= 0, 'báo mã gần giống');
-    chuanCham(a, ['[data-dxdung]', '[data-dxboqua]', '[data-dxsize]', '[data-dxdich]', '[data-dxg]', '[data-dxbo]', '[data-dxgy]', '[data-dxme]', '[data-dxcco]', '[data-dxcmoi]', '#dxTen', '#dxLuu', '#dxGui', '#dxThemCo', '#dxThemMoi', '#dxSizeKhac'], 'phiếu mới');
+    chuanCham(a, ['[data-dxdung]', '[data-dxboqua]', '[data-dxsize]', '[data-dxg]', '[data-dxbo]', '[data-dxgy]', '[data-dxme]', '[data-dxcco]', '[data-dxcmoi]', '#dxTen', '#dxLuu', '#dxGui', '#dxThemCo', '#dxThemMoi', '#dxSizeKhac'], 'phiếu mới');
     await a.bam('[data-dxdung="' + id1 + '|BTPB-0012"]');
     assert(a.html().indexOf('BTPB-0012 · mã có sẵn') >= 0, 'bấm dùng mã có sẵn');
-    await a.bam('[data-dxdich="' + id1 + '|cap1"]');
+    /* v880 (Khải 16/12: Bếp khai, Kế toán duyệt): Bếp không chọn cấp, chip Vào đâu chỉ Kế toán thấy. */
+    assert(!a.tl.querySelector('[data-dxdich]'), 'Bếp không thấy chip Vào đâu');
     await a.go('[data-dxg="' + id1 + '|16"]', '100');
     await a.bam('[data-dxgy="' + id1 + '"]');
     assert.equal(a.tl.querySelector('[data-dxg="' + id1 + '|20"]').value, '156', 'gợi ý size 20 theo diện tích khuôn');
     const gy = a.goi.filter(x => x.m.endsWith('goi_y_size_dong'))[0].a;
-    assert.deepEqual([JSON.parse(gy.dong), JSON.parse(gy.sizes)], [{ dich: 'cap1', gram: { '16': 100 } }, ['16', '20']], 'hỏi máy chủ đúng dòng và size');
+    assert.deepEqual([JSON.parse(gy.dong), JSON.parse(gy.sizes)], [{ dich: '', gram: { '16': 100 } }, ['16', '20']], 'hỏi máy chủ đúng dòng và size');
     await a.go('[data-dxten="' + id2 + '"]', 'Hoa trang trí');
     await a.tua(800);
-    await a.bam('[data-dxdich="' + id2 + '|thanh_pham"]');
     await a.go('[data-dxg="' + id2 + '|16"]', '3');
-    await a.bam('[data-dxgy="' + id2 + '"]');
-    assert.equal(a.tl.querySelector('[data-dxg="' + id2 + '|20"]').value, '3', 'dòng thành phẩm không nhân theo diện tích');
     await a.nut('dxLuu');
     const l = a.goi.filter(x => x.m.endsWith('.luu'));
     assert.equal(l.length, 1, 'Lưu nháp gọi máy chủ một lần');
     assert.equal(l[0].a.ten_banh, 'Bánh Pinkpom bưởi');
     assert.deepEqual(daLuu.sizes, ['16', '20']);
     assert.deepEqual(daLuu.dong.map(x => [x.ma || '', x.ten, x.dich, x.gram['16'], x.gram['20']]),
-      [['BTPB-0012', 'Mousse bưởi hồng', 'cap1', 100, 156], ['', 'Hoa trang trí', 'thanh_pham', 3, 3]], 'gửi đúng dòng, vào đâu, gram');
+      [['BTPB-0012', 'Mousse bưởi hồng', '', 100, 156], ['', 'Hoa trang trí', '', 3, undefined]], 'gửi đúng dòng, chưa xếp cấp, gram');
     assert(a.html().indexOf('⚠️ Thiếu giá 1 nguyên liệu: Bột bưởi.') >= 0, 'thiếu giá hiện chữ đỏ');
     assert(a.html().indexOf('152000 đ') >= 0, 'hiện giá vốn dự kiến máy chủ tính');
     await a.nut('dxGui');
@@ -182,7 +180,11 @@ const PHIEU = (tt, dl, them) => Object.assign({ name: 'DXCT-26-11-0001', loai: '
     const a = appMoi(may, ['ghi']);
     await a.mo(() => a.g.dxMo('DXCT-26-11-0001'));
     assert((a.html().match(/chưa chọn mã thành phẩm/g) || []).length === 2, 'hai size chưa có mã thì ghi đỏ cả hai');
-    chuanCham(a, ['[data-dxtp]', '#dxTra', '#dxTao'], 'phần Khải');
+    chuanCham(a, ['[data-dxtp]', '#dxTra', '#dxTao', '[data-dxdich]'], 'phần Khải');
+    /* v880: Kế toán xếp cấp lúc lên mã. */
+    await a.bam('[data-dxdich="d1|cap2"]');
+    assert(a.tl.querySelector('[data-dxdich="d1|cap2"]').className.indexOf('on') >= 0, 'Kế toán chọn cấp được');
+    await a.bam('[data-dxdich="d1|cap1"]');
     a.g.__chonMa.push('TP-PINK-16'); await a.bam('[data-dxtp="16"]');
     a.g.__chonMa.push('TP-PINK-20'); await a.bam('[data-dxtp="20"]');
     assert((a.html().match(/chưa chọn mã thành phẩm/g) || []).length === 0, 'chọn đủ mã');
@@ -301,5 +303,42 @@ const PHIEU = (tt, dl, them) => Object.assign({ name: 'DXCT-26-11-0001', loai: '
     assert(/<details[^>]*><summary style="min-height:44px[^"]*">Xem đủ 5 nguyên liệu thiếu giá<\/summary><div[^>]*>A1, A2, A3, A4, A5<\/div><\/details>/.test(ht), 'có Xem đủ mở hết năm tên');
     assert(g.ctHopGiaVon({ mot: 1, thieu: ['A1'], dvt: 'Cái' }).indexOf('<details') < 0, 'ba tên trở xuống không cần nút');
   }
-  console.log('de_xuat_cong_thuc_656: 8 nhóm ca đạt');
+  {
+    /* 9. v880 chụp sổ: danh sách có nút Chụp; đang đọc thì hỏi lại tới khi xong; dòng vàng chặn Gửi,
+       chọn gợi ý thì có mã, chọn hết mới gọi lưu rồi gửi. Dữ liệu giả. */
+    const cho = (ma, ten) => ({ ma, ten, dvt: 'Gram' });
+    const DL = () => ({ sizes: [], dong: [{ id: 's0', ten: 'Đào confit', viet: 'Đào confit', dvt: 'Gram', dich: '', gram: {}, con: { me: 350, dong: [
+      { viet: 'Đường', ten: 'Đường cát', ma: 'NVL-DUONG', sl: 100, dvt: 'Gram' },
+      { viet: 'Đào', ten: 'Đào', sl: 250, dvt: 'Gram', can_chon: 1, chon: [cho('NVL-DAO-HOP', 'Đào ngâm hộp'), cho('NVL-DAO-TUOI', 'Đào tươi')] }] } }] });
+    let lan = 0, daLuu = null;
+    const may = {
+      danh_sach: () => ({ ds: [], dem: { tat_ca: 0 }, con_nua: 0 }),
+      chi_tiet: () => { lan++; return PHIEU('Nháp', lan < 3 ? { sizes: [], dong: [] } : DL(), { ten_banh: 'Bánh Đào Thử', anh_so: ['/private/files/so-1.jpg'], ai_trang_thai: lan < 3 ? 'Đang đọc' : 'Đã đọc', ai_loi: '' }); },
+      luu: a => { daLuu = JSON.parse(a.du_lieu); return PHIEU('Nháp', daLuu, { anh_so: ['/private/files/so-1.jpg'], ai_trang_thai: 'Đã đọc' }); },
+      gui: () => PHIEU('Chờ Kế toán', daLuu, { quyen: { sua: 0, duyet: 0 } }),
+    };
+    const a = appMoi(may, ['soan']);
+    await a.mo(() => a.g.go(a.g.scrDxDs));
+    chuanCham(a, ['#dxChup'], 'nút Chụp trang sổ');
+    await a.mo(() => a.g.dxMo('DXCT-26-12-0001'));
+    assert(a.html().indexOf('Máy đang đọc 1 trang sổ') >= 0, 'đang đọc thì nói rõ');
+    assert(!a.tl.getElementById('dxGui'), 'đang đọc thì chưa có nút Gửi');
+    await a.tua(3100); await nghi();
+    assert(a.html().indexOf('Máy đang đọc') >= 0 && lan === 2, 'lần hỏi đầu máy chưa đọc xong: vẫn chờ');
+    await a.tua(3100); await nghi();
+    assert(a.html().indexOf('1 dòng cần chọn') >= 0 && a.html().indexOf('1 dòng đã có mã') >= 0, 'đọc xong tự vẽ lại, đếm dòng');
+    assert(a.html().indexOf('Sổ ghi "Đào"') >= 0, 'dòng vàng nói chữ sổ ghi');
+    chuanCham(a, ['[data-dxcchon]', '[data-dxctim]', '#dxGui'], 'dòng vàng');
+    const truoc = a.goi.length;
+    await a.nut('dxGui');
+    assert.equal(a.goi.length, truoc, 'còn dòng vàng: bấm Gửi không gọi máy chủ');
+    assert(a.g.__tin.some(t => t.indexOf('Còn 1 dòng nền vàng') >= 0), 'báo còn dòng vàng');
+    await a.bam('[data-dxcchon="s0|1|NVL-DAO-TUOI"]');
+    assert(a.html().indexOf('Sổ ghi "Đào"') < 0 && a.html().indexOf('Đào tươi') >= 0, 'chọn gợi ý thì hết vàng, hiện tên mã');
+    await a.nut('dxGui');
+    assert.deepEqual(a.goi.slice(-2).map(x => x.m.split('.').pop()), ['luu', 'gui'], 'chọn hết: lưu rồi gửi');
+    const y = daLuu.dong[0].con.dong[1];
+    assert.deepEqual([y.ma, y.can_chon, y.chon], ['NVL-DAO-TUOI', undefined, undefined], 'dòng đã chọn gửi mã, bỏ dấu chờ');
+  }
+  console.log('de_xuat_cong_thuc_656: 9 nhóm ca đạt');
 })().catch(e => { console.error(e); process.exit(1); });

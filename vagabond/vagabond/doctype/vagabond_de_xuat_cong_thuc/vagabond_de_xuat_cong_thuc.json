@@ -18,7 +18,11 @@
   "sb2",
   "du_lieu",
   "ma_thanh_pham",
-  "ket_qua"
+  "ket_qua",
+  "sb3",
+  "anh_so",
+  "ai_trang_thai",
+  "ai_loi"
  ],
  "fields": [
   {
@@ -111,10 +115,33 @@
    "fieldtype": "Long Text",
    "label": "Mã và công thức đã tạo (JSON)",
    "read_only": 1
+  },
+  {
+   "fieldname": "sb3",
+   "fieldtype": "Section Break",
+   "label": "Ảnh sổ (v880)"
+  },
+  {
+   "fieldname": "anh_so",
+   "fieldtype": "Long Text",
+   "label": "Ảnh trang sổ (JSON)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ai_trang_thai",
+   "fieldtype": "Data",
+   "label": "Máy đọc sổ",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ai_loi",
+   "fieldtype": "Small Text",
+   "label": "Lỗi máy đọc sổ",
+   "read_only": 1
   }
  ],
  "links": [],
- "modified": "2026-11-14 11:00:00.000000",
+ "modified": "2026-12-16 22:30:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond De Xuat Cong Thuc",

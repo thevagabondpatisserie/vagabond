@@ -582,6 +582,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_app_hd_sau_851,
 	# v859 Kế hoạch mua hàng bánh theo mùa, nhập công thức từ Excel (Thu mua đề xuất 16/12/2026).
 	thu_ke_hoach_mua_859,
+	# v880 Chụp trang sổ công thức thành phiếu đề xuất (anh Việt chọn 16/12/2026).
+	thu_doc_so_cong_thuc_880,
 	# v838 sổ Thiết bị và bảo trì: tủ đông, tủ mát, máy lạnh của Kho (anh Việt chọn hướng B 16/12/2026, #804).
 	thu_bao_tri_838,
 	# v839 Việc cần làm: người mới, onboard bị trả lại chỉ tới người đề xuất; hồ sơ của bạn (Thu mua báo 16/12/2026).

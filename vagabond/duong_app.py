@@ -276,6 +276,8 @@ MAN = (
 	("MFG", "Sản xuất", None),
 	("CTBOM", "Công thức", None),
 	("CTNHATKY", "Nhật ký sửa công thức", None),
+	# v880 (anh Việt 16/12/2026): thẻ riêng ở Trang chủ, Bếp chụp trang sổ công thức thành phiếu.
+	("DXCT", "Đề xuất công thức", None),
 	# Ke hoach san xuat trong ngay (anh Viet giao 28/08/2026). Dung Production
 	# Plan co san cua ERPNext, khong de them doctype.
 	("KHSX", "Lập kế hoạch sản xuất", None),
