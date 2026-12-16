@@ -229,11 +229,11 @@ def chang_cua(tang_duyet, docstatus, ql_tt=""):
 		ds = 0
 	if ds == 1:
 		return "hoan_tat"
-	if chuoi(ql_tt) == QL_CHO:
-		return "cho_quan_ly"
 	tt = (tang_duyet or "").strip()
 	if tt == TT_TU_CHOI:
 		return "tu_choi"
+	if chuoi(ql_tt) == QL_CHO:
+		return "cho_quan_ly"
 	if tt == TT_DUYET:
 		return "cho_ghi_so"
 	return "cho_duyet"
@@ -952,6 +952,14 @@ def _quyen():
 	_kiem_quyen_ban()
 
 
+def _quyen_ql():
+	"""Cổng của màn duyệt tại quầy (v835, Codex #802): người bán, kế toán, hoặc người có vai được chọn
+	làm quản lý duyệt (VAI_QL, cùng tập `ds_quan_ly` dùng). Người được chọn thì mở được màn và bấm được."""
+	if VAI_QL & set(frappe.get_roles()):
+		return
+	_quyen()
+
+
 def _thieu_tai_khoan():
 	"""Đã khai Tài khoản chi phí biếu tặng chưa. CHỈ ĐỌC, không ném lỗi.
 
@@ -1172,6 +1180,10 @@ def _xin_ql(si, quan_ly, ma_ly_do):
 			"vgb_tang_ql_luc_xin": now_datetime(), "vgb_tang_ql_luc": now_datetime()}
 	if chuoi(si.get("vgb_phieu_qua")):
 		return None
+	# Codex #802: đơn đã Không cần quản lý (đơn nháp cũ bản vá đánh dấu, quà VIP máy gắn) lưu lại
+	# vẫn giữ miễn. Chỉ máy đặt được trạng thái này (hook trả lưu giả về giá trị cũ).
+	if chuoi(si.get("vgb_tang_ql_tt")) == QL_KHONG_CAN:
+		return None
 	qm = chuoi(quan_ly)
 	if (chuoi(si.get("vgb_tang_ql_tt")) == QL_DUYET
 			and chuoi(si.get("vgb_tang_ma_ly_do")).upper() == chuoi(ma_ly_do).upper()
@@ -1248,8 +1260,9 @@ def danh_dau_don_cu(chi=None):
 
 def con_cho_ql(ten):
 	"""Kiểm lại trước khi gửi tin: đơn còn chờ quản lý duyệt không."""
-	r = frappe.db.get_value(SI, ten, ["docstatus", "vgb_huy", "vgb_tang_ql_tt"], as_dict=True)
-	return bool(r and cint(r.docstatus) == 0 and not cint(r.vgb_huy) and chuoi(r.vgb_tang_ql_tt) == QL_CHO)
+	r = frappe.db.get_value(SI, ten, ["docstatus", "vgb_huy", "vgb_tang_ql_tt", "vgb_tang_duyet"], as_dict=True)
+	return bool(r and cint(r.docstatus) == 0 and not cint(r.vgb_huy) and chuoi(r.vgb_tang_ql_tt) == QL_CHO
+		and chuoi(r.vgb_tang_duyet) != TT_TU_CHOI)
 
 
 @frappe.whitelist()
@@ -1358,7 +1371,7 @@ def _ql_cua(name):
 @frappe.whitelist()
 def ql_trang_thai(name):
 	"""v835: quầy hỏi lại đơn tặng đã được quản lý duyệt chưa (màn quầy tự đổi màu)."""
-	_quyen()
+	_quyen_ql()
 	r = _ql_cua(name)
 	r.pop("ds_ql", None)
 	return r
@@ -1386,7 +1399,7 @@ def ql_duyet(name):
 	Khoá tờ trước khi đọc trạng thái (hai người bấm cùng lúc). Bấm lại khi đã duyệt thì trả
 	kết quả cũ, không ghi lần hai.
 	"""
-	_quyen()
+	_quyen_ql()
 	frappe.db.get_value(SI, name, "name", for_update=True)
 	si = frappe.get_doc(SI, name)
 	if chuoi(si.get("vgb_tang_ql_tt")) == QL_DUYET:
@@ -1411,7 +1424,7 @@ def ql_duyet(name):
 @frappe.whitelist()
 def ql_tu_choi(name, ly_do=""):
 	"""v835: quản lý từ chối đơn tặng tại quầy. Bắt buộc lý do, đơn về chặng Từ chối."""
-	_quyen()
+	_quyen_ql()
 	ly = chuoi(ly_do)
 	if len(ly) < 5:
 		frappe.throw("Từ chối thì ghi lý do để quầy biết đường sửa. Ví dụ: tặng sai đối tượng, quá nhiều món.",
@@ -1666,7 +1679,7 @@ def ds_don(diem="", trang_thai="", loai="", tim="", so_dong=200, chang="", ky=""
 	Phép lọc và đếm nằm ở `_tap`, dùng chung với Excel (`xuat_ds`). Phép cắt
 	dòng làm ở bước CUỐI, sau khi đã lọc và đã đếm xong.
 	"""
-	_quyen()
+	_quyen_ql()
 	t = _tap(diem, chang, loai, tim, ky, tu, den, trang_thai)
 	ra = t["ra"]
 	return {
@@ -1734,7 +1747,7 @@ def chi_tiet(name):
 	Duyệt mà không thấy món thì chỉ là bấm một cái nút. Đây là màn duyệt
 	chứ không phải màn xác nhận.
 	"""
-	_quyen()
+	_quyen_ql()
 	d = frappe.db.get_value(
 		SI, name,
 		["name", "customer_name", "grand_total", "vgb_tang_loai",
@@ -1928,13 +1941,18 @@ def tu_choi(name, ly_do=""):
 	if cint(si.docstatus) != 0:
 		frappe.throw("Đơn %s đã ghi sổ hoặc đã huỷ." % name)
 
-	frappe.db.set_value(SI, name, {
+	gt = {
 		"vgb_tang_duyet": TT_TU_CHOI,
 		"vgb_tang_nguoi_duyet": frappe.session.user,
 		"vgb_tang_luc_duyet": now_datetime(),
 		"vgb_tang_y_kien": ly,
 		"vgb_tang_dau_van": "",
-	}, update_modified=False)
+	}
+	# v835: giám đốc từ chối đơn còn chờ quản lý thì bậc quản lý cũng là Từ chối (giám đốc nằm trong VAI_QL),
+	# để quầy thấy hộp đỏ, chặng là Từ chối, và tin nhắc quản lý thôi gửi.
+	if chuoi(si.get("vgb_tang_ql_tt")) == QL_CHO:
+		gt.update({"vgb_tang_ql_tt": QL_TU_CHOI, "vgb_tang_ql": frappe.session.user, "vgb_tang_ql_luc": now_datetime()})
+	frappe.db.set_value(SI, name, gt, update_modified=False)
 	frappe.db.commit()
 	_ghi_vet(name, "Từ chối đơn hàng tặng: %s" % ly)
 	return {"ok": 1, "trang_thai": TT_TU_CHOI}

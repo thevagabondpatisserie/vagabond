@@ -87,8 +87,9 @@ def _nem(nhan, ham, chu):
 def _luong():
 	tag = uuid.uuid4().hex[:6]
 	nv = _nguoi(tag, "nv", ["Sales User"])
-	ql = _nguoi(tag, "ql", ["Sales User", VAI_QL])
-	khac = _nguoi(tag, "ql2", ["Sales User", VAI_QL])
+	# Codex #802: quản lý chỉ có vai Quản lý cửa hàng (không vai bán) vẫn mở và bấm duyệt được.
+	ql = _nguoi(tag, "ql", [VAI_QL])
+	khac = _nguoi(tag, "ql2", [VAI_QL])
 	hd = _hoa_don(tang=False)
 	with _cua_pt():
 		with _la(nv):
@@ -119,6 +120,8 @@ def _luong():
 		with _la(khac):
 			_nem("quản lý khác (không phải người được xin)", lambda: ht.ql_duyet(hd.name), "Chỉ người đó")
 		with _la(ql):
+			# Chỉ đọc đơn của ca (không gọi ds_don hay chi_tiet: chúng cộng cả đơn thật trên site, luật #592).
+			la("quản lý chỉ có vai Quản lý cửa hàng qua cổng, đọc được trạng thái", ht.ql_trang_thai(hd.name)["ql_tt"], ht.QL_CHO)
 			la("quản lý Duyệt", ht.ql_duyet(hd.name)["ql_tt"], ht.QL_DUYET)
 			la("bấm lại không ghi lần hai", ht.ql_duyet(hd.name).get("da_co"), 1)
 		d = _ql(hd.name)
@@ -140,7 +143,7 @@ def _luong():
 		la("từ chối: bậc quản lý và cả đơn", (d.vgb_tang_ql_tt, d.vgb_tang_duyet), (ht.QL_TU_CHOI, ht.TT_TU_CHOI))
 
 
-@ca("v835 thật: giám đốc duyệt đơn tặng (_ghi_duyet) ghi luôn bậc quản lý Đã duyệt; quà VIP máy gắn (dat_hang_tang) là Không cần quản lý")
+@ca("v835 thật: giám đốc duyệt đơn tặng (_ghi_duyet) ghi luôn bậc quản lý Đã duyệt; quà VIP máy gắn (dat_hang_tang) là Không cần quản lý; giám đốc từ chối đơn chờ quản lý thì bậc quản lý cũng Từ chối")
 def _giam_doc():
 	hd = _hoa_don(tang=True)
 	d = _ql(hd.name)
@@ -151,6 +154,15 @@ def _giam_doc():
 		si = frappe.get_doc("Sales Invoice", hd2.name)
 		ht.dat_hang_tang(si, "V3", "Khách Kiểm Thử")
 	la("quà VIP không cần quản lý", _ql(hd2.name).vgb_tang_ql_tt, ht.QL_KHONG_CAN)
+	# Giám đốc (phiên Administrator của bench) từ chối một đơn còn chờ quản lý: bậc quản lý cũng Từ chối, tin nhắc thôi gửi.
+	hd3 = _hoa_don(tang=False)
+	frappe.db.set_value("Sales Invoice", hd3.name, {"vgb_pt_thanh_toan": ht.PT_TANG, "vgb_tang_loai": "vip",
+		"vgb_tang_ly_do": "Tặng sinh nhật khách: Khách Kiểm Thử", "vgb_tang_ql_tt": ht.QL_CHO}, update_modified=False)
+	dung("phiên bench là giám đốc", ht.duoc_duyet())
+	ht.tu_choi(hd3.name, "Không đúng đối tượng tặng")
+	d = _ql(hd3.name)
+	la("giám đốc từ chối đơn chờ quản lý", (d.vgb_tang_duyet, d.vgb_tang_ql_tt), (ht.TT_TU_CHOI, ht.QL_TU_CHOI))
+	dung("tin nhắc quản lý thôi gửi", not ht.con_cho_ql(hd3.name))
 
 
 @ca("v835 thật: bản vá execute() đánh dấu đơn tặng nháp cũ (ô quản lý trống) là Không cần quản lý, chạy lại không đổi; đơn đã có trạng thái và đơn ngoài phạm vi giữ nguyên")

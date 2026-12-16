@@ -637,6 +637,22 @@ function chuTrongKhoi(k) { return k.tl.getElementById('pbTgForm').innerHTML; }
     bang('không có khung thiếu', s.indexOf('Chưa duyệt được, còn thiếu'), -1);
   });
 
+  /* v835 (bench staging #296): giám đốc mở đơn còn chờ quản lý vẫn có nút Duyệt đơn (duyệt tính luôn bước quản lý);
+     quản lý được xin có Duyệt cho giao; người khác chỉ thấy đang chờ ai. */
+  await ca('v835 màn duyệt: đơn Chờ quản lý: giám đốc có Duyệt đơn, quản lý được xin có Duyệt cho giao, người khác không có nút', async function () {
+    var m = manDuyet({ mon: [], anh: [], cau_thieu: [] });
+    var cho = { name: 'SI-95631', vgb_tang_duyet: 'Chờ duyệt', da_ghi_so: 0, chang: 'cho_quan_ly', vgb_tang_ql_tt: 'Chờ quản lý', vgb_tang_ql_ten: 'Quản Lý Mẫu A' };
+    var gd = m.g.dtgThan(Object.assign({ ql_duoc: 1 }, cho), { duyet_duoc: 1 });
+    dung('giám đốc có Duyệt đơn', gd.indexOf('data-dtgok="SI-95631"') >= 0);
+    dung('giám đốc được báo duyệt tính luôn bước quản lý', gd.indexOf('tính luôn bước quản lý') >= 0);
+    var ql = m.g.dtgThan(Object.assign({ ql_duoc: 1 }, cho), { duyet_duoc: 0 });
+    dung('quản lý có Duyệt cho giao', ql.indexOf('data-dtgqlok="SI-95631"') >= 0);
+    bang('quản lý không có Duyệt đơn của giám đốc', ql.indexOf('data-dtgok'), -1);
+    var khac = m.g.dtgThan(Object.assign({ ql_duoc: 0 }, cho), { duyet_duoc: 0 });
+    bang('người khác không có nút duyệt', [khac.indexOf('data-dtgok'), khac.indexOf('data-dtgqlok')], [-1, -1]);
+    dung('người khác thấy đang chờ ai', khac.indexOf('Đang chờ Quản Lý Mẫu A') >= 0);
+  });
+
   /* ---------------------------------------------- Codex #493 vòng 6 (SHA 4cf9ceae9)
      Màn Bill quầy THẬT: nạp nguyên 01 + 08 + 10 + 54 + 55, cộng vài hàm lấy
      nguyên văn từ 00-nen.js và 09 (00-nen là phần mở đầu của bản ghép nên
@@ -999,6 +1015,20 @@ function chuTrongKhoi(k) { return k.tl.getElementById('pbTgForm').innerHTML; }
       { vgb_tang_loai: 'vip', vgb_tang_ma_ly_do: 'V1', vgb_tang_ly_do: 'Tặng sinh nhật khách: Chị Mai' });
     dung('hộp xanh đã duyệt', chuTrongKhoi(k2).indexOf('Quản Lý Mẫu A đã duyệt') >= 0);
     bang('không còn mục chọn quản lý', k2.tat('[data-tgql]').length, 0);
+    /* Codex #802: đã duyệt mà đổi lý do (V1 sang V3) là lần xin mới: hiện lại phần chọn quản lý, chưa chọn thì không gọi máy chủ. */
+    await k2.bam(k2.mot('[data-tgm="V3"]'));
+    bang('đổi lý do: hiện lại danh sách quản lý', k2.tat('[data-tgql]').length, 2);
+    await k2.bam(k2.mot('#pbTgLuu'));
+    bang('đổi lý do mà chưa chọn quản lý: không gọi luu_tang', k2.mc.cac('vagabond.hang_tang.luu_tang').length, 0);
+    await k2.bam(k2.mot('[data-tgql="ql1@gia"]'));
+    await k2.bam(k2.mot('#pbTgLuu'));
+    bang('đổi lý do: gửi kèm quản lý', k2.mc.cac('vagabond.hang_tang.luu_tang').map(function (x) { return [x.a.ma_ly_do, x.a.quan_ly]; }), [['V3', 'ql1@gia']]);
+    var k4 = await moKhoiTang({ 'vagabond.hang_tang.goi_y': gyQl({ ql_tt: 'Không cần quản lý' }) },
+      { vgb_tang_loai: 'vip', vgb_tang_ma_ly_do: 'V1', vgb_tang_ly_do: 'Tặng sinh nhật khách: Chị Mai' });
+    bang('đơn Không cần quản lý: không có mục chọn', k4.tat('[data-tgql]').length, 0);
+    await k4.bam(k4.mot('[data-tgm="V3"]'));
+    await k4.bam(k4.mot('#pbTgLuu'));
+    bang('đơn Không cần quản lý lưu lại không cần chọn', k4.mc.cac('vagabond.hang_tang.luu_tang').map(function (x) { return [x.a.ma_ly_do, x.a.quan_ly || '']; }), [['V3', '']]);
     var k3 = await moKhoiTang({ 'vagabond.hang_tang.goi_y': gyQl({ tu_lap_khong_can: 1 }) });
     bang('giám đốc tự lập: không có mục chọn quản lý', k3.tat('[data-tgql]').length, 0);
   });

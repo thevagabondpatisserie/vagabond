@@ -282,8 +282,14 @@ function dtgThan(r, kq) {
       'border-radius:8px;font-size:12.5px;color:#b3261e;line-height:1.55"><b>Chưa duyệt được, còn thiếu:</b>' +
       thieu.map(function (c) { return '<div>- ' + h(c) + '</div>'; }).join('') + '</div>';
   }
-  if (r.chang === 'cho_quan_ly') {
-    /* v835: bậc quản lý. Người được xin (hoặc giám đốc) thấy hai nút; người khác chỉ thấy đang chờ ai. */
+  /* v835: giám đốc mở đơn còn chờ quản lý thì vẫn bấm Duyệt đơn như cũ: duyệt đơn tính luôn bước quản lý
+     (máy chủ _ghi_duyet). Ca staging #296 giám đốc duyệt một đơn tặng mới lập phải ghi sổ được. */
+  if (r.chang === 'cho_quan_ly' && kq.duyet_duoc && !r.da_ghi_so) {
+    s += '<div style="margin-top:10px;font-size:12.5px;color:#9a3412">Đơn còn chờ ' + h(r.vgb_tang_ql_ten || 'quản lý') +
+      ' duyệt tại quầy. Giám đốc duyệt đơn thì tính luôn bước quản lý.</div>';
+  }
+  if (r.chang === 'cho_quan_ly' && !kq.duyet_duoc) {
+    /* v835: bậc quản lý. Người được xin thấy hai nút; người khác chỉ thấy đang chờ ai. */
     if (r.ql_duoc && !thieu.length) {
       s += '<div style="display:flex;gap:9px;margin-top:10px">' +
         '<button class="btn gh" data-dtgqltc="' + h(r.name) + '" style="flex:1;margin:0">✖️ Từ chối</button>' +

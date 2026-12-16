@@ -59167,8 +59167,14 @@ function dtgThan(r, kq) {
       'border-radius:8px;font-size:12.5px;color:#b3261e;line-height:1.55"><b>Chưa duyệt được, còn thiếu:</b>' +
       thieu.map(function (c) { return '<div>- ' + h(c) + '</div>'; }).join('') + '</div>';
   }
-  if (r.chang === 'cho_quan_ly') {
-    /* v835: bậc quản lý. Người được xin (hoặc giám đốc) thấy hai nút; người khác chỉ thấy đang chờ ai. */
+  /* v835: giám đốc mở đơn còn chờ quản lý thì vẫn bấm Duyệt đơn như cũ: duyệt đơn tính luôn bước quản lý
+     (máy chủ _ghi_duyet). Ca staging #296 giám đốc duyệt một đơn tặng mới lập phải ghi sổ được. */
+  if (r.chang === 'cho_quan_ly' && kq.duyet_duoc && !r.da_ghi_so) {
+    s += '<div style="margin-top:10px;font-size:12.5px;color:#9a3412">Đơn còn chờ ' + h(r.vgb_tang_ql_ten || 'quản lý') +
+      ' duyệt tại quầy. Giám đốc duyệt đơn thì tính luôn bước quản lý.</div>';
+  }
+  if (r.chang === 'cho_quan_ly' && !kq.duyet_duoc) {
+    /* v835: bậc quản lý. Người được xin thấy hai nút; người khác chỉ thấy đang chờ ai. */
     if (r.ql_duoc && !thieu.length) {
       s += '<div style="display:flex;gap:9px;margin-top:10px">' +
         '<button class="btn gh" data-dtgqltc="' + h(r.name) + '" style="flex:1;margin:0">✖️ Từ chối</button>' +
@@ -67733,9 +67739,13 @@ function tangTachCu(cd, d) {
 var TANG_QL = { cho: 'Chờ quản lý', duyet: 'Quản lý đã duyệt', tu_choi: 'Quản lý từ chối', khong: 'Không cần quản lý' };
 var tangHoiQl = {};
 
-function tangCanQl(gy) {
+function tangCanQl(gy, st) {
   if (!gy || gy.tu_lap_khong_can) return false;
-  return gy.ql_tt !== TANG_QL.khong && gy.ql_tt !== TANG_QL.duyet;
+  if (gy.ql_tt === TANG_QL.khong) return false;
+  /* Codex #802: quản lý đã duyệt mà người lập đổi lý do thì máy chủ coi là một lần xin mới,
+     nên phải hiện lại phần chọn quản lý (máy chủ giữ duyệt khi chỉ thêm ảnh, cùng lý do). */
+  if (gy.ql_tt === TANG_QL.duyet) return !!(st && st.ma && String(st.ma).toUpperCase() !== String(gy.ma_goc || '').toUpperCase());
+  return true;
 }
 
 /* Hộp trạng thái bậc quản lý, đầu khối Hàng tặng. Màu kèm chữ. */
@@ -67776,7 +67786,7 @@ function tangThieu(cd, st, soAnh, gy) {
   if ((cd.loai_can_anh || []).indexOf(st.loai) >= 0 && !soAnh) {
     return 'Đơn Đền bù sự cố phải đính ít nhất một ảnh chứng minh.';
   }
-  if (tangCanQl(gy) && !st.ql) return 'Chọn quản lý duyệt.';
+  if (tangCanQl(gy, st) && !st.ql) return 'Chọn quản lý duyệt.';
   return '';
 }
 
@@ -67847,7 +67857,7 @@ function tangVeForm(px, o, cd, st, gy) {
   }
   /* v835: chọn quản lý duyệt tại quầy. Dưới 8 người thì danh sách nút, nhiều hơn vẫn là nút
      (thường chỉ vài quản lý và giám đốc), mỗi nút một dòng giải thích. */
-  if (tangCanQl(gy)) {
+  if (tangCanQl(gy, st)) {
     var ds = gy.ds_ql || [];
     s += '<div style="font-size:13px;font-weight:700;margin:12px 0 6px">Quản lý duyệt <b style="color:#b3261e">*</b></div>';
     if (!ds.length) {
@@ -67869,7 +67879,7 @@ function tangVeForm(px, o, cd, st, gy) {
   s += '<div id="' + px + 'TgThieu" style="margin-top:8px;font-size:12.5px;color:#b3261e;line-height:1.5;display:' +
     (thieu ? 'block' : 'none') + '">' + h(thieu) + '</div>' +
     '<button class="btn" id="' + px + 'TgLuu" style="margin:8px 0 0;' + (thieu ? 'opacity:.55' : '') + '">' +
-    (tangCanQl(gy) ? '📨 Gửi quản lý duyệt' : '🎁 Lưu và gửi giám đốc duyệt') + '</button>';
+    (tangCanQl(gy, st) ? '📨 Gửi quản lý duyệt' : '🎁 Lưu và gửi giám đốc duyệt') + '</button>';
   o.innerHTML = s;
 }
 
@@ -67887,6 +67897,7 @@ async function tangGan(px, d, layGhiChu, sauLuu) {
     return;
   }
   try { gy = await api('vagabond.hang_tang.goi_y', { name: d.name }); } catch (e) { gy = {}; }
+  gy.ma_goc = String(d.vgb_tang_ma_ly_do || '');
   var st = tangChon[px + d.name];
   if (!st) {
     st = tangTachCu(cd, d);

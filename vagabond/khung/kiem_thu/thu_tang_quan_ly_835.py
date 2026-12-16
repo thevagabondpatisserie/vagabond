@@ -83,6 +83,7 @@ def _():
 	dung("quản lý từ chối thì chặn", bool(ht.ql_chan(ht.QL_TU_CHOI)))
 	for tt in (ht.QL_DUYET, ht.QL_KHONG_CAN, ""):
 		la("không chặn khi %r" % tt, ht.ql_chan(tt), "")
+	la("giám đốc đã từ chối thì chặng Từ chối dù ô quản lý còn Chờ", ht.chang_cua(ht.TT_TU_CHOI, 0, ht.QL_CHO), "tu_choi")
 
 
 @ca("v835 quản lý duyệt tặng: hook lưu không cho tự đặt Quản lý đã duyệt")
@@ -156,6 +157,8 @@ def _():
 		la("đổi lý do thì là lần xin mới", ht._xin_ql(da, "ql1@gia", "V3")["vgb_tang_ql_tt"], ht.QL_CHO)
 		nem("đổi lý do mà không chọn quản lý", lambda: ht._xin_ql(da, "", "V3"), frappe.ValidationError)
 		la("quà theo đợt không đụng", ht._xin_ql(Don(**_don(vgb_phieu_qua="PQ-1")), "", "V1"), None)
+		# Codex #802: đơn đã Không cần quản lý (nháp cũ bản vá đánh dấu) lưu lại lý do, ảnh thì giữ miễn.
+		la("đơn Không cần quản lý lưu lại: giữ nguyên", ht._xin_ql(Don(**_don(vgb_tang_ql_tt=ht.QL_KHONG_CAN)), "", "V3"), None)
 	finally:
 		tra()
 	tra = _voi("gd@gia", gd=True)
@@ -181,6 +184,31 @@ def _():
 			tra()
 	nem("tờ đã ghi sổ không quyết nữa", lambda: ht._kiem_ql_duoc(Don(**_don(docstatus=1, vgb_tang_ql="ql1@gia"))),
 		frappe.ValidationError)
+
+
+@ca("v835 quản lý duyệt tặng (Codex #802): người chỉ có vai Quản lý cửa hàng mở được màn duyệt và bấm được; người không vai nào bị chặn")
+def _():
+	cu = (frappe.get_roles, ht._quyen)
+	chan = []
+
+	def quyen_ban():
+		chan.append(1)
+		raise frappe.ValidationError("chưa được cấp quyền bán hàng")
+	try:
+		ht._quyen = quyen_ban
+		frappe.get_roles = lambda u=None: ["VGB - Quản lý cửa hàng"]
+		ht._quyen_ql()
+		la("vai Quản lý cửa hàng qua cổng, không hỏi quyền bán", chan, [])
+		frappe.get_roles = lambda u=None: ["Employee"]
+		nem("không vai nào thì hỏi quyền bán và bị chặn", ht._quyen_ql, frappe.ValidationError)
+		import inspect
+		for ten in ("ql_duyet", "ql_tu_choi", "ql_trang_thai", "ds_don", "chi_tiet"):
+			ham = getattr(ht, ten)
+			ham = getattr(ham, "__wrapped__", ham)
+			dung("%s dùng cổng quản lý" % ten, "_quyen_ql()" in inspect.getsource(ham))
+		la("cổng quản lý và danh sách chọn cùng một tập vai", ht.VAI_QL >= {"VGB - Quản lý cửa hàng"}, True)
+	finally:
+		frappe.get_roles, ht._quyen = cu
 
 
 @ca("v835 quản lý duyệt tặng: ghi sổ bị chặn khi quản lý chưa duyệt hoặc đã từ chối")

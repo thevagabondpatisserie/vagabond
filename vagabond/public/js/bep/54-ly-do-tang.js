@@ -49,9 +49,13 @@ function tangTachCu(cd, d) {
 var TANG_QL = { cho: 'Chờ quản lý', duyet: 'Quản lý đã duyệt', tu_choi: 'Quản lý từ chối', khong: 'Không cần quản lý' };
 var tangHoiQl = {};
 
-function tangCanQl(gy) {
+function tangCanQl(gy, st) {
   if (!gy || gy.tu_lap_khong_can) return false;
-  return gy.ql_tt !== TANG_QL.khong && gy.ql_tt !== TANG_QL.duyet;
+  if (gy.ql_tt === TANG_QL.khong) return false;
+  /* Codex #802: quản lý đã duyệt mà người lập đổi lý do thì máy chủ coi là một lần xin mới,
+     nên phải hiện lại phần chọn quản lý (máy chủ giữ duyệt khi chỉ thêm ảnh, cùng lý do). */
+  if (gy.ql_tt === TANG_QL.duyet) return !!(st && st.ma && String(st.ma).toUpperCase() !== String(gy.ma_goc || '').toUpperCase());
+  return true;
 }
 
 /* Hộp trạng thái bậc quản lý, đầu khối Hàng tặng. Màu kèm chữ. */
@@ -92,7 +96,7 @@ function tangThieu(cd, st, soAnh, gy) {
   if ((cd.loai_can_anh || []).indexOf(st.loai) >= 0 && !soAnh) {
     return 'Đơn Đền bù sự cố phải đính ít nhất một ảnh chứng minh.';
   }
-  if (tangCanQl(gy) && !st.ql) return 'Chọn quản lý duyệt.';
+  if (tangCanQl(gy, st) && !st.ql) return 'Chọn quản lý duyệt.';
   return '';
 }
 
@@ -163,7 +167,7 @@ function tangVeForm(px, o, cd, st, gy) {
   }
   /* v835: chọn quản lý duyệt tại quầy. Dưới 8 người thì danh sách nút, nhiều hơn vẫn là nút
      (thường chỉ vài quản lý và giám đốc), mỗi nút một dòng giải thích. */
-  if (tangCanQl(gy)) {
+  if (tangCanQl(gy, st)) {
     var ds = gy.ds_ql || [];
     s += '<div style="font-size:13px;font-weight:700;margin:12px 0 6px">Quản lý duyệt <b style="color:#b3261e">*</b></div>';
     if (!ds.length) {
@@ -185,7 +189,7 @@ function tangVeForm(px, o, cd, st, gy) {
   s += '<div id="' + px + 'TgThieu" style="margin-top:8px;font-size:12.5px;color:#b3261e;line-height:1.5;display:' +
     (thieu ? 'block' : 'none') + '">' + h(thieu) + '</div>' +
     '<button class="btn" id="' + px + 'TgLuu" style="margin:8px 0 0;' + (thieu ? 'opacity:.55' : '') + '">' +
-    (tangCanQl(gy) ? '📨 Gửi quản lý duyệt' : '🎁 Lưu và gửi giám đốc duyệt') + '</button>';
+    (tangCanQl(gy, st) ? '📨 Gửi quản lý duyệt' : '🎁 Lưu và gửi giám đốc duyệt') + '</button>';
   o.innerHTML = s;
 }
 
@@ -203,6 +207,7 @@ async function tangGan(px, d, layGhiChu, sauLuu) {
     return;
   }
   try { gy = await api('vagabond.hang_tang.goi_y', { name: d.name }); } catch (e) { gy = {}; }
+  gy.ma_goc = String(d.vgb_tang_ma_ly_do || '');
   var st = tangChon[px + d.name];
   if (!st) {
     st = tangTachCu(cd, d);

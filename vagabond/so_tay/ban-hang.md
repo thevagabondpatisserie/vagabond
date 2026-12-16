@@ -642,7 +642,7 @@ Từ khoá: duyệt tặng tại quầy, quản lý duyệt hàng tặng, chờ 
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Quản lý cửa hàng, Giám đốc | Duyệt hàng tặng tại quầy (/duyet-tang-tai-quay) | [[Duyệt cho giao]], [[Từ chối]] |
+| Quản lý cửa hàng | Duyệt hàng tặng tại quầy (/duyet-tang-tai-quay) | [[Duyệt cho giao]], [[Từ chối]] |
 
 Quầy chọn Hàng tặng thì phải xin một quản lý duyệt trước khi giao hàng. Nhóm Zalo quầy nhận tin "Quầy ... xin duyệt hàng tặng" kèm link.
 
@@ -661,7 +661,7 @@ Quầy chọn Hàng tặng thì phải xin một quản lý duyệt trước khi
 
 **Lưu ý**
 - Danh sách chọn gồm tài khoản có vai VGB - Quản lý cửa hàng, Giám đốc, AP Giám đốc. Quản trị gán vai thì người đó mới hiện.
-- Sửa món hay số tiền sau khi quản lý duyệt thì phải xin lại.
+- Sửa món, số tiền hay đổi lý do sau khi quản lý duyệt thì phải xin lại.
 - Quà VIP theo đợt, đơn giám đốc tự lập và đơn tặng lập trước v835 không cần bước này.
 - Giám đốc vẫn duyệt lần cuối khi ghi sổ.
 
@@ -672,7 +672,7 @@ Từ khoá: duyệt hàng tặng, duyệt đơn tặng, giám đốc duyệt, t�
 |---|---|---|
 | Giám đốc | Duyệt đơn hàng tặng (/duyet-don-hang-tang) | [[Duyệt đơn]], [[Từ chối]] |
 
-Đơn hàng tặng chỉ ghi sổ được sau khi Giám đốc duyệt. Đơn còn chờ quản lý tại quầy thì giám đốc bấm Duyệt cho giao trước, hoặc duyệt đơn là duyệt thay cả bậc quản lý.
+Đơn hàng tặng chỉ ghi sổ được sau khi Giám đốc duyệt. Đơn còn chờ quản lý tại quầy thì giám đốc bấm Duyệt đơn như thường, tính luôn bước quản lý; giám đốc từ chối thì quầy thấy hộp đỏ.
 
 **Các bước**
 1. Mở màn Duyệt đơn hàng tặng.
