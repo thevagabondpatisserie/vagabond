@@ -71,7 +71,9 @@ def _():
 		c = g.ngu_canh({})
 	dung("ngữ cảnh có thẻ", "G-RMWD2XHNZ8" in str(c["vgb_ga_head"]))
 	with mock.patch.object(g, "ga_id", lambda: ""):
-		la("chưa khai thì rỗng", str(g.ngu_canh({})["vgb_ga_head"]), "")
+		# v835: chưa khai GA thì không nạp gtag; chỉ còn đoạn ghi nguồn khách (không gửi đi đâu).
+		from vagabond import nguon_den
+		la("chưa khai thì chỉ có đoạn ghi nguồn", str(g.ngu_canh({})["vgb_ga_head"]), nguon_den.THE_GHI_NGUON)
 	# Máy CI không có markupsafe (không Frappe): hook vẫn đặt được thẻ (CI #575 đỏ vì nuốt ImportError).
 	import sys
 	with mock.patch.dict(sys.modules, {"markupsafe": None}), mock.patch.object(g, "ga_id", lambda: "G-RMWD2XHNZ8"):
