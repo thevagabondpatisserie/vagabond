@@ -48,9 +48,12 @@ def _hang_that(w):
 @ca("v881 bench: ô Hao sơ chế có trên mã hàng sau migrate; nguyên liệu chỉ trừ tồn Kho tổng, bán thành phẩm vẫn trừ tồn mọi kho")
 def _():
 	dung("mã hàng có ô Hao sơ chế", frappe.get_meta("Item").has_field(kh.O_HAO))
-	w = _the_gioi(ton_nvl1=300)
+	# Dựng ĐỦ hai kho trước phiếu nhập đầu tiên: ERPNext nhớ bản đồ kho, tài khoản
+	# của lượt chạy sau phiếu kho đầu, kho tạo sau đó bị báo chưa gắn tài khoản.
+	w = _the_gioi(ton_nvl1=0)
 	bep = _kho_khac(w)
-	_nhap_kho(w, w.n1, 200, bep)   # nguyên liệu đã nằm ở bếp
+	_nhap_kho(w, w.n1, 300, w.kho)  # Kho tổng của ca
+	_nhap_kho(w, w.n1, 200, bep)    # nguyên liệu đã nằm ở bếp
 	_nhap_kho(w, w.p, 1200, bep)   # bán thành phẩm bếp đã làm sẵn
 	with _khung(w):
 		_du_ban(w, b=10, h=5)      # 16 bánh còn phải làm

@@ -178,7 +178,7 @@ Nguyên liệu mất một phần khi sơ chế (gọt vỏ, bỏ hạt, lọc) 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Hao sơ chế là số từ 0 tới 100 | Gõ lại số nguyên trong khoảng đó |
+| Hao sơ chế là số từ 0 tới 100 | Gõ lại số trong khoảng đó, ví dụ 8 hoặc 2,5 |
 | Máy đang lưu dự bán và tính lại kế hoạch | Chờ vài giây rồi bấm lại |
 
 **Lưu ý**

@@ -79568,6 +79568,15 @@ function khmCss() {
   document.head.appendChild(st);
 }
 
+/* THUẦN: đọc phần trăm hao người dùng gõ. Rỗng là 0; nhận 8, 2,5, 2.5, 8%; còn lại
+   (số âm, chữ, quá 100, quá hai số lẻ, 1e2) là NaN. Không sửa giúp, không bỏ ký tự. */
+function khmDocHao(chu) {
+  var s = String(chu == null ? '' : chu).trim().replace(/\s*%$/, '');
+  if (s === '') return 0;
+  if (!/^\d{1,3}([.,]\d{1,2})?$/.test(s)) return NaN;
+  var n = Number(s.replace(',', '.'));
+  return n >= 0 && n <= 100 ? n : NaN;
+}
 /* THUẦN: chữ trên nút Hao sơ chế của một nguyên liệu. */
 function khmChuHao(x) { return x.hao > 0 ? 'Hao sơ chế ' + num(x.hao) + '%' : 'Thêm hao sơ chế'; }
 /* THUẦN: câu "cần" của một nguyên liệu, có hao thì nói rõ phép cộng. */
@@ -79941,10 +79950,14 @@ async function khmSuaHao(ma) {
   var x = ((KHM.d && KHM.d.nvl) || []).filter(function (y) { return y.ma === ma; })[0];
   if (!x || !KHM.d.quyen.mua) return;
   var cu = Number(x.hao) || 0;
-  var v = await hoiSo('Hao sơ chế: ' + (x.ten || ''), 'Phần trăm mất khi sơ chế (gọt vỏ, bỏ hạt, lọc), số nguyên từ 0 tới 100. Gõ 0 là không cộng hao.', cu);
-  if (v === null) return;
-  if (!(v >= 0 && v <= 100)) return toast('Hao sơ chế là số từ 0 tới 100.', 4000);
-  if (v === cu) return;
+  /* Đọc NGUYÊN chữ người dùng gõ (hoiChu), không dùng hoiSo: hoiSo là bộ đọc số tiền,
+     xoá mọi ký tự không phải chữ số nên -5 thành 5 và 2,5 thành 25 (Codex #836). Chữ
+     sai thì hộp giữ lại và báo ngay dưới ô. */
+  var chu = await hoiChu('Hao sơ chế: ' + (x.ten || ''), 'Phần trăm mất khi sơ chế (gọt vỏ, bỏ hạt, lọc), số từ 0 tới 100. Gõ 0 là không cộng hao.',
+    cu ? String(cu).replace('.', ',') : '', { goi_y: '0', kiem: function (c) { return isNaN(khmDocHao(c)) ? 'Hao sơ chế là số từ 0 tới 100, ví dụ 8 hoặc 2,5.' : ''; } });
+  if (chu === null) return;
+  var v = khmDocHao(chu);
+  if (isNaN(v) || v === cu) return;
   var hong = null;
   KHM.dangGhi++;
   var gui = function () { return api('vagabond.ke_hoach_mua.luu_hao', { ma: ma, hao: v }); };

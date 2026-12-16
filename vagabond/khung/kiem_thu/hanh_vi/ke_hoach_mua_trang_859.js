@@ -131,8 +131,20 @@ function appMoi(rong) {
     /* Roi o: con tro sang o ke (Tab) TRUOC, roi trinh duyet moi ban change cho o vua roi. */
     roi: async (el, sang) => { if (sang) { if (sang.defaultValue === undefined) sang.defaultValue = sang.value; sang.focus(); } await ban(el, 'change'); },
     bam: el => ban(el, 'click'),
-    /* v881: nguoi dung tra loi hop hoi so (hoiSo) bang so nay; null la bam Thoi. */
-    traLoiSo: v => { g.__so = v; chay('hoiSo = function () { window.__hoiSo = (window.__hoiSo || 0) + 1; return Promise.resolve(window.__so); }'); },
+    /* v881: bam nut hao, go CHU vao hop nhap THAT roi bam Xong (null la bam Thoi). Tra ve cau loi hop dang hien
+       (rong la hop da dong). Hop con mo vi chu sai thi bam Thoi de dong. */
+    suaHao: async (nut, chu) => {
+      await ban(nut, 'click');
+      const inp = tim('#hqIn')[0];
+      if (!inp) return 'KHONG MO HOP';
+      if (chu === null) { await ban(tim('[data-hqx]')[0], 'click'); return ''; }
+      inp.value = chu;
+      await ban(tim('[data-hqok]')[0], 'click');
+      if (!tim('#hqIn').length) return '';
+      const loi = (tim('#hqLoi')[0] || {}).textContent || 'HOP CON MO';
+      await ban(tim('[data-hqx]')[0], 'click');
+      return loi;
+    },
     chu: () => tl.body.textContent || '',
     hao: () => may.goi.filter(x => x.m === 'vagabond.ke_hoach_mua.luu_hao').map(x => x.a),
     luu: () => may.goi.filter(x => x.m === 'vagabond.ke_hoach_mua.luu_du_ban').map(x => JSON.parse(x.a.dong)[0]),
@@ -503,8 +515,7 @@ function appMoi(rong) {
     await a.mo('nvl');   /* GIA-C du ban 5 -> can 500 g bot */
     const nut = a.o('hao', 'GIA-BOT');
     dung('co nut hao tren the nguyen lieu', nut && /Thêm hao sơ chế/.test(nut.textContent));
-    a.traLoiSo(10);
-    await a.bam(nut);
+    bang('hop dong sau khi go 10', await a.suaHao(nut, '10'), '');
     bang('gui dung ma va so', a.hao(), [{ ma: 'GIA-BOT', hao: 10 }]);
     const n2 = a.o('hao', 'GIA-BOT');
     dung('nut doi chu theo so moi: ' + n2.textContent, /Hao sơ chế 10%/.test(n2.textContent));
@@ -517,8 +528,7 @@ function appMoi(rong) {
     const a = appMoi();
     await a.mo('nvl');
     a.may.giuLuu = true;
-    a.traLoiSo(20);
-    await a.bam(a.o('hao', 'GIA-BOT'));
+    await a.suaHao(a.o('hao', 'GIA-BOT'), '20');
     bang('luot luu hao dang cho', a.may.choLuu.length, 1);
     await a.bam(a.tim('#khmTao')[0]);
     bang('khong mo hop hoi, khong goi tao phieu', [a.tim('[data-hkok]').length, a.may.goi.filter(x => /tao_yeu_cau_mua/.test(x.m)).length], [0, 0]);
@@ -532,14 +542,21 @@ function appMoi(rong) {
     bang('bay gio mo hop hoi', a.tim('[data-hkok]').length, 1);
   });
 
-  await ca('27. Bam Thoi, go so ngoai 0 toi 100, hoac go lai dung so cu: KHONG goi may chu', async () => {
+  await ca('27. Bam Thoi, go so sai (-5, 125, chu, 1e2, ba so le) hoac go lai dung so cu: KHONG goi may chu; -5 va 2,5 KHONG bi doc thanh 5 va 25 (Codex #836)', async () => {
     const a = appMoi();
     await a.mo('nvl');
-    a.traLoiSo(null); await a.bam(a.o('hao', 'GIA-BOT'));
-    a.traLoiSo(125); await a.bam(a.o('hao', 'GIA-BOT'));
-    a.traLoiSo(0); await a.bam(a.o('hao', 'GIA-BOT'));
-    bang('ba lan hoi', a.chay('window.__hoiSo'), 3);
+    bang('bam Thoi', await a.suaHao(a.o('hao', 'GIA-BOT'), null), '');
+    for (const sai of ['-5', '125', 'nhiều', '1e2', '2,555', '5 5', '100,5']) {
+      dung('go ' + sai + ' thi hop giu lai va bao loi', /từ 0 tới 100/.test(await a.suaHao(a.o('hao', 'GIA-BOT'), sai)));
+    }
+    bang('go 0 khi dang 0: dong hop, khong goi', await a.suaHao(a.o('hao', 'GIA-BOT'), '0'), '');
+    bang('de trong khi dang 0: dong hop, khong goi', await a.suaHao(a.o('hao', 'GIA-BOT'), ''), '');
     bang('khong lan nao goi may chu', a.hao(), []);
+    bang('go 2,5 thi luu dung 2,5', await a.suaHao(a.o('hao', 'GIA-BOT'), '2,5'), '');
+    bang('may chu nhan 2.5, khong phai 25', a.hao(), [{ ma: 'GIA-BOT', hao: 2.5 }]);
+    dung('nut ghi 2,5%: ' + a.o('hao', 'GIA-BOT').textContent, /Hao sơ chế 2,5%/.test(a.o('hao', 'GIA-BOT').textContent));
+    bang('go 8% thi luu 8', await a.suaHao(a.o('hao', 'GIA-BOT'), '8%'), '');
+    bang('lan luu thu hai la 8', a.hao()[1], { ma: 'GIA-BOT', hao: 8 });
     dung('cac nut khong bi khoa', a.chay('KHM.daTai === KHM.soGhi && KHM.dangGhi === 0'));
   });
 
@@ -547,8 +564,7 @@ function appMoi(rong) {
     const a = appMoi();
     await a.mo('nvl');
     a.may.hongHao = true;
-    a.traLoiSo(15);
-    await a.bam(a.o('hao', 'GIA-BOT'));
+    await a.suaHao(a.o('hao', 'GIA-BOT'), '15');
     bang('da thu gui mot lan', a.hao().length, 1);
     dung('nut van la Them hao so che', /Thêm hao sơ chế/.test(a.o('hao', 'GIA-BOT').textContent));
     await a.bam(a.tim('#khmTao')[0]);
@@ -559,8 +575,7 @@ function appMoi(rong) {
     const a = appMoi(true);
     await a.mo('nvl');
     dung('dau bang co hai cot moi', /Hao sơ chế/.test(a.chu()) && /Tồn Kho tổng/.test(a.chu()));
-    a.traLoiSo(5);
-    await a.bam(a.o('hao', 'GIA-BOT'));
+    await a.suaHao(a.o('hao', 'GIA-BOT'), '5');
     bang('gui dung so', a.hao(), [{ ma: 'GIA-BOT', hao: 5 }]);
     dung('o Can ca mua ghi ca so theo cong thuc', /công thức/.test(a.chu()));
   });
@@ -571,9 +586,8 @@ function appMoi(rong) {
     a.may.giuLuu = true;
     await a.go(a.o('db', 'GIA-A'), '3');
     await a.roi(a.o('db', 'GIA-A'));
-    a.traLoiSo(10);
     a.chay('khmSuaHao("GIA-BOT")'); await nghi();
-    bang('khong hoi, khong goi', [a.chay('window.__hoiSo || 0'), a.hao().length], [0, 0]);
+    bang('khong mo hop, khong goi', [a.tim('#hqIn').length, a.hao().length], [0, 0]);
   });
 
   xongHet = true;
