@@ -87,6 +87,9 @@ def _tong_thang():
 	la("ca lịch đã vượt chuẩn: ca lịch giữ nguyên 28 công, phát sinh không cộng", (t["cong"], t["can_ps_gio"]), (28.0, 0.0))
 	t = cc.tong_hop(lich)
 	dung("không có Ca phát sinh: không có ô giờ phát sinh", "gio_ps" not in t and t["cong"] == 20.0)
+	le = [_ps_ngay("2026-11-%02d" % d, "08:00", "16:03") for d in range(1, 25)] + [_ps_ngay("2026-11-%02d" % d, "08:00", "15:24") for d in (25, 26)]
+	t = cc.tong_hop(le, chuan)
+	la("Codex #820: 24 ca 8,05 giờ + 2 ca 7,4 giờ = 208 giờ: đủ 26 công (cộng công chưa làm tròn từng ca)", (t["gio_ps"], t["thieu_ps_gio"], t["cong"]), (208.0, 0.0, 26.0))
 	t = cc.tong_hop(bu)
 	la("xem tuần (không chuẩn tháng): công tạm, không trần", (t["gio_ps"], t["cong"], "can_ps_gio" in t), (16.0, 2.0, False))
 

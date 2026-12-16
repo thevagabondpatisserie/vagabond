@@ -97,6 +97,33 @@ def _nhat_ky():
 		la("công tính theo giờ sửa: 8 giờ", (ct["gio_cong"], ct["cong"]), (8.0, 1.0))
 
 
+@ca("v856 thật (Codex #820): Chi tiết ca của quản lý chỉ cộng giờ Ca phát sinh trong phạm vi người xem như Bảng chấm công; màn Chấm công của chính nhân viên (không phạm vi) cộng đủ tháng")
+def _ps_thang_pham_vi():
+	tag = uuid.uuid4().hex[:6]
+	_hs, nv, bp, _t, _d = _chuyen(tag)
+	cd = _cd_ca("203.0.113.252")
+	hn = frappe.utils.getdate(frappe.utils.nowdate())
+	ma = []
+	for diem, vao, ra in (("d-kt-%s" % tag, "08:00", "16:00"), ("d-kh-%s" % tag, "08:00", "12:00")):
+		doc = frappe.get_doc({"doctype": cc.DT_LICH, "ngay": hn, "nhan_vien": nv[0], "ho_ten": "Kiểm Thử %s" % tag, "bo_phan": bp, "diem": diem,
+			"ten_ca": "Ca phát sinh", "gio_vao": vao, "gio_ra": "23:59", "he_so": 1, "can_ra": 1, "phat_sinh": 1, "trang_thai": cc.DA_GUI,
+			"vao_luc": "%s %s:00" % (hn, vao), "ra_luc": "%s %s:00" % (hn, ra), "ban_luu": 0})
+		doc.flags.vgb_cc = True
+		doc.insert(ignore_permissions=True)
+		nen._DA_TAO.append((cc.DT_LICH, doc.name))
+		ma.append(doc.name)
+	bg = frappe.utils.get_datetime("%s 23:30:00" % hn)
+	x = cc.ps_thang_cua(nv[0], hn, cd, bg, (False, set(), {"d-kt-%s" % tag}))
+	la("quản lý điểm thứ nhất: chỉ 8 giờ của điểm mình", x["gio"], 8.0)
+	x = cc.ps_thang_cua(nv[0], hn, cd, bg)
+	la("chính nhân viên: đủ 12 giờ cả tháng", x["gio"], 12.0)
+	la("quản lý không phạm vi nào: không có số tháng", cc.ps_thang_cua(nv[0], hn, cd, bg, (False, set(), set())), None)
+	with patch.object(cc, "_cd", lambda: cd), patch.object(cc, "quan_ly_cua", lambda *a, **k: (False, set(), {"d-kt-%s" % tag})), \
+			patch.object(cc, "_kiem_quan_ly", lambda *a, **k: None):
+		ct = cc.chi_tiet_ca(ma[0])
+		la("Chi tiết ca đi qua phạm vi người xem", ct["ps_thang"]["gio"], 8.0)
+
+
 @ca("v823 thật: bản vá execute() ghi nhận đơn Ca phát sinh đang chờ của ca (dòng lịch thành Đã gửi, đơn Đã duyệt, nhật ký đơn), bỏ qua tháng đã khoá kỳ, chạy lại không đổi; đơn ngoài phạm vi giữ nguyên")
 def _ban_va():
 	from vagabond.patches import v823_tu_duyet_phat_sinh as vp

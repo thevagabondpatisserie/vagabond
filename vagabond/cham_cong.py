@@ -791,10 +791,12 @@ def _tinh_phat_sinh(r, cd, bay_gio, bd, kt, vao, ra):
 	nghi = int(r.get("nghi_giua") or 0)
 	gio = _gio(vao, ra, nghi)
 	he_so = float(r.get("he_so") or 1)
-	cong = round(he_so * gio / gio_mot_cong_ps(cd), 3)
-	k = _kq("dung_gio", 0, 0, gio, cong)
+	cong_tho = he_so * gio / gio_mot_cong_ps(cd)
+	k = _kq("dung_gio", 0, 0, gio, round(cong_tho, 3))
 	k["chu"] = "Ca phát sinh"
 	k["ps"] = 1
+	# Codex #820: tong_hop cộng công CHƯA làm tròn rồi mới áp trần, làm tròn kết quả tháng.
+	k["cong_tho"] = cong_tho
 	return k
 
 
@@ -912,7 +914,7 @@ def tong_hop(dong_tinh, chuan=None):
 		t["so_ca"] += 1
 		if d.get("ps"):
 			co_ps = True
-			cong_ps += float(d.get("cong") or 0)
+			cong_ps += float(d["cong_tho"] if d.get("cong_tho") is not None else (d.get("cong") or 0))
 			gio_ps += float(d.get("gio") or 0)
 		else:
 			cong_lich += float(d.get("cong") or 0)
@@ -2418,14 +2420,17 @@ def chi_tiet_ca(ma=None):
 	vao, ra = gio_dang_dung(r)
 	return dict(_cho_man_dong(r, t, bg.date()), vao_dung=vao, ra_dung=ra, nhat_ky=nk, sua_duoc=0 if ly else 1, ly_khong_sua=ly,
 		ban_luu=int(r.get("ban_luu") or 0), gio_chuan_ps=gio_mot_cong_ps(cd), ly_do_mau=list(LY_DO_SUA), dung_gio_sua=cd["dung_gio_sua"],
-		ps_thang=ps_thang_cua(r.nhan_vien, r.ngay, cd, bg) if int(r.get("phat_sinh") or 0) else None)
+		ps_thang=ps_thang_cua(r.nhan_vien, r.ngay, cd, bg, quan_ly_cua(chuc="bang_cong")) if int(r.get("phat_sinh") or 0) else None)
 
 
-def ps_thang_cua(nhan_vien, ngay_trong_thang, cd, bg):
+def ps_thang_cua(nhan_vien, ngay_trong_thang, cd, bg, pv=None):
 	"""v856: giờ Ca phát sinh trong tháng của một người so với chuẩn (cùng tong_hop của bảng công tháng).
-	None khi tháng chưa có Ca phát sinh."""
+	None khi tháng chưa có Ca phát sinh. pv: phạm vi người xem (Codex #820: Chi tiết ca của quản lý chỉ
+	cộng ca trong phạm vi, như Bảng chấm công); None là đọc đủ tháng (màn Chấm công của chính nhân viên)."""
 	d0 = ngay(str(ngay_trong_thang)[:7] + "-01")
 	ds = dong_lich({"nhan_vien": nhan_vien, "ngay": ["between", [d0, cuoi_thang(d0)]], "trang_thai": ["in", [DA_GUI, CHO_DUYET]]})
+	if pv is not None:
+		ds = [r for r in ds if _trong_pham_vi({"bo_phan": r.bo_phan, "diem": r.diem}, pv)]
 	t = tong_hop([x for _r, x in tinh_nhieu(ds, cd, bg)], chuan_thang_ps(d0, cd))
 	if "gio_ps" not in t:
 		return None
