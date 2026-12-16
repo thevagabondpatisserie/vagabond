@@ -113,7 +113,7 @@ def _bo_sung_sau_duyet():
 		frappe.set_user(email)
 		k = hs_m.cua_toi()
 		la("đã duyệt, còn đường bổ sung", (k["trang_thai"], k["bo_sung"], k["quyen"]["luu"], k["quyen"]["gui"]), (hs_m.DA_DUYET, 1, 1, 0))
-		la("Việc cần làm: bổ sung", [x["nhom"] for x in hs_m.viec(email, set(frappe.get_roles(email)), chi_ma=[ma])], ["Bổ sung hồ sơ nhân sự"])
+		la("Việc cần làm: bổ sung", [x["nhom"] for x in hs_m.viec(email, set(frappe.get_roles(email)), chi_ma=[ma])], ["Hồ sơ của bạn còn thiếu"])  # v839: nhãn mới của thẻ (Thu mua báo 16/12/2026)
 		try:
 			hs_m._tai(ma, "cccd_1", _anh_jpg(400, 300), k["ban_luu"])
 			dung("chưa đồng ý thì chưa tải", False)
