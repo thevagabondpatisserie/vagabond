@@ -269,9 +269,10 @@ def _khop_sau_dong():
 	nhat_ky = []
 	dong = {"name": "T-9", "trang_thai": hdt.TT_THIEU, "ghi_chu": "", "mst_ban": "0100000839", "so_hd": "839", "ky_hieu": "1C26TAA",
 		"pdf_trong_thu": 1}
-	# Thu mua bấm Không cần đúng lúc nhịp khớp vừa vào: giao dịch của nút đóng xong ngay sau thao tác
-	# đọc ghi đầu tiên của khop. Khoá trước thì khop chờ tới khi đóng xong rồi mới đọc; đọc trước thì
-	# khop cầm bản cũ (Thiếu tệp) rồi ghi đè.
+	# Ảnh chụp giao dịch của nhịp khớp mở TRƯỚC khi Thu mua đóng (get_all của _khop_lai): SELECT thường
+	# trả ảnh này (MariaDB REPEATABLE READ), chỉ đọc khoá (for update) mới thấy bản đã lưu mới nhất.
+	anh_chup = dict(dong)
+	# Thu mua bấm Không cần đúng lúc nhịp khớp vừa vào: nút đóng chạy xong ngay khi khop xin khoá.
 	chen = {"cho": False}
 
 	def thu_mua_dong():
@@ -280,21 +281,23 @@ def _khop_sau_dong():
 
 	def sql(q, *a, **k):
 		if "for update" in q:
-			# Khoá của nút đóng (đang chen giữa) ghi riêng, chỉ so thứ tự thao tác của khop.
-			nhat_ky.append("khoa" if chen["cho"] or not chen.get("da_chen") else "khoa_dong")
+			# Khoá của nút đóng ghi riêng, chỉ so thao tác của khop.
+			nhat_ky.append("khoa" if chen["cho"] else "khoa_dong")
 			if chen["cho"]:
-				chen["da_chen"] = True
 				thu_mua_dong()
 			return [_R(trang_thai=dong["trang_thai"])]
 		return []
 
-	def get_doc(dt, ten):
-		nhat_ky.append("doc")
-		d = _R(dong)
+	def get_doc(dt, ten, for_update=False):
+		if for_update:
+			nhat_ky.append("doc_khoa")
+			if chen["cho"]:
+				thu_mua_dong()
+			d = _R(dong)
+		else:
+			nhat_ky.append("doc")
+			d = _R(anh_chup)
 		d.db_set = lambda v, **k: (nhat_ky.append("ghi"), dong.update(v))
-		if chen["cho"]:
-			chen["da_chen"] = True
-			thu_mua_dong()
 		return d
 
 	def set_value(dt, ten, v, **k):
@@ -317,4 +320,4 @@ def _khop_sau_dong():
 	dung("ghi chú người đóng có trước", dong["ghi_chu"].startswith("Không cần · Người Thu Mua"))
 	la("khớp gặp thư vừa đóng: không ghi gì", (kq, "ghi" in nhat_ky), (0, False))
 	la("trạng thái giữ Đã xử lý tay", dong["trang_thai"], hdt.TT_DONG)
-	la("khoá dòng trước khi đọc", [x for x in nhat_ky if x in ("khoa", "doc")], ["khoa", "doc"])
+	la("đọc trạng thái bằng phép khoá, không đọc ảnh chụp cũ", [x for x in nhat_ky if x != "khoa_dong"], ["doc_khoa"])
