@@ -14,6 +14,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v848
 - Lô chi MB: tên ngân hàng có chi nhánh và khai tài khoản ngay trên lô
+- Lô chi MB: MB trừ cả lô một dòng sao kê
 
 ## v838
 - Xem phiếu chi trả trước theo khuôn hồ sơ APP

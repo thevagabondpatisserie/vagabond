@@ -36,7 +36,11 @@
   "cb3",
   "unc_lo_tep",
   "unc_lo_boi",
-  "unc_lo_luc"
+  "unc_lo_luc",
+  "sb4",
+  "ket_qua_mb",
+  "ket_qua_mb_luc",
+  "ket_qua_mb_boi"
  ],
  "fields": [
   {
@@ -239,10 +243,35 @@
    "fieldtype": "Datetime",
    "label": "Lúc đính UNC cả lô",
    "read_only": 1
+  },
+  {
+   "fieldname": "sb4",
+   "fieldtype": "Section Break",
+   "label": "Kết quả MB"
+  },
+  {
+   "fieldname": "ket_qua_mb",
+   "fieldtype": "Long Text",
+   "label": "Kết quả chi tiền theo lô (MB)",
+   "read_only": 1,
+   "description": "Máy ghi khi kế toán tải bảng kết quả lô từ BIZ MBBank: số tham chiếu lô, trạng thái từng lệnh, mã bút toán. Không ghi số tài khoản."
+  },
+  {
+   "fieldname": "ket_qua_mb_luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc tải kết quả MB",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ket_qua_mb_boi",
+   "fieldtype": "Link",
+   "options": "User",
+   "label": "Người tải kết quả MB",
+   "read_only": 1
   }
  ],
  "links": [],
- "modified": "2026-12-11 10:00:00.000000",
+ "modified": "2026-12-16 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Lo Chi",

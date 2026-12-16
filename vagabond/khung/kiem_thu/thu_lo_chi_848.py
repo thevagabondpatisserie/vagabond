@@ -143,3 +143,158 @@ def _da_xem():
 	dung("ngân hàng đổi", "ngân hàng" in lc.lech_tk_da_xem(xem, dict(lo, ngan_hang="ACB - Ngân hàng TMCP Á Châu")))
 	dung("tên đổi", "tên người nhận" in lc.lech_tk_da_xem(xem, dict(lo, ten_nhan="CONG TY KHAC")))
 	dung("màn cũ không gửi gì thì từ chối", lc.lech_tk_da_xem({}, lo) != "")
+
+
+# ---- v848 dòng tiền ra gộp cả lô (anh Việt 16/12/2026: MB trừ một dòng
+# "VAGABOND TT Lo LC-261216-001 16 GD ...", không mang mã APP từng hồ sơ).
+
+@ca("v848 lô chi: nhận mã lô trong dòng sao kê dù có gạch, cách, chấm hay bị bỏ ngăn cách; không nhận khúc của số dài hơn")
+def _ma_lo():
+	la("nội dung MB lô", lc.ma_lo_trong("VAGABOND TT Lo LC-261216-001 16 GD 2026121600000000"), {"LC-261216-001"})
+	la("bỏ ngăn cách", lc.ma_lo_trong("VAGABOND TT LO LC261216001 16GD"), {"LC-261216-001"})
+	la("chữ thường, dấu chấm", lc.ma_lo_trong("tt lo lc.261216.002"), {"LC-261216-002"})
+	la("dính chữ số phía sau thì không nhận", lc.ma_lo_trong("LC-261216-0019"), set())
+	la("không có mã lô", lc.ma_lo_trong("CK APP-261216-000362 NCC"), set())
+	la("rỗng", lc.ma_lo_trong(None), set())
+
+
+def _dong3():
+	return [{"ho_so": "APP-A", "so_tien": 1000000, "so_gd_rieng": 0},
+		{"ho_so": "APP-B", "so_tien": 2500000, "so_gd_rieng": 0},
+		{"ho_so": "APP-C", "so_tien": 750000, "so_gd_rieng": 1}]
+
+
+@ca("v848 lô chi: một dòng gộp đúng tổng lô thì gán cho các hồ sơ chưa có dòng riêng, mỗi hồ sơ đúng số của nó")
+def _gop_khop():
+	g = lc.chia_gop(_dong3(), [{"name": "BT-GIA-1", "tien": 4250000}])
+	la("khớp", (g["ket_qua"], g["bt"], g["ho_so"]), ("khop", "BT-GIA-1", ["APP-A", "APP-B"]))
+	sp = lc.gop_vao_sepay({"APP-C": {"chi": 750000, "so_gd": 1}}, _dong3(), g)
+	la("mỗi hồ sơ đúng số", {k: (v["chi"], v["so_gd"]) for k, v in sp.items()},
+		{"APP-A": (1000000, 1), "APP-B": (2500000, 1), "APP-C": (750000, 1)})
+	la("dòng riêng giữ nguyên, không mang dấu gộp", sp["APP-C"].get("gop"), None)
+	la("màn: đã khớp, chờ ghi nhận", lc.sau_chi("Da duyet", 1000000, sp["APP-A"]["chi"], sp["APP-A"]["so_gd"])[0], "khop")
+	la("không dòng gộp thì không đổi gì", lc.gop_vao_sepay({}, _dong3(), lc.chia_gop(_dong3(), []))
+		, {})
+
+
+@ca("v848 lô chi: dòng gộp lệch tổng (phí, thiếu dòng) hay nhiều dòng mang mã lô thì máy không tự tách")
+def _gop_lech():
+	g = lc.chia_gop(_dong3(), [{"name": "BT-GIA-1", "tien": 4261000}])
+	la("lệch tổng", (g["ket_qua"], g["ho_so"]), ("lech", []))
+	dung("câu nói hai số", "4.261.000" in g["cau"] and "4.250.000" in g["cau"])
+	sp = lc.gop_vao_sepay({}, _dong3(), g)
+	la("màn: cần đối chiếu", lc.sau_chi("Da duyet", 1000000, sp["APP-A"]["chi"], sp["APP-A"]["so_gd"])[0], "lech")
+	g2 = lc.chia_gop(_dong3(), [{"name": "BT-1", "tien": 1000000}, {"name": "BT-2", "tien": 3250000}])
+	la("hai dòng mang mã lô", (g2["ket_qua"], g2["bt"], g2["ho_so"]), ("lech", "", []))
+
+
+@ca("v848 lô chi: đã có dòng gộp của lô thì mọi lệnh bị chặn chuyển lần hai, giám đốc vẫn duyệt được")
+def _gop_chan():
+	kq = lc.kiem_dong(_x(da_chi=4860000, so_gd_chi=1, gop_lo=9000000), CD)
+	la("chặn chuyển", kq["ket_qua"], lc.CHAN)
+	dung("nói dòng gộp", any("gộp của lô" in c for m, c in kq["ly_do"] if m == lc.CHAN))
+	dung("không chặn duyệt vì tiền đã ra", kq["ket_qua_duyet"] != lc.CHAN)
+	la("chip ghi Tiền đã đi", lc.nhan_dong(kq["ket_qua"], kq["ket_qua_duyet"], "cho_gd"), "Tiền đã đi")
+	kq2 = lc.kiem_dong(_x(da_chi=9000000, so_gd_chi=1, gop_lo=9000000), CD)
+	la("dòng gộp lệch vẫn chặn chuyển", kq2["ket_qua"], lc.CHAN)
+
+
+# ---- bảng kết quả lô và UNC lẻ tải từ BIZ MBBank (anh Việt 16/12/2026). Chữ
+# dưới đây dựng theo đúng dạng pypdf đọc ra từ tệp MB, số liệu GIẢ.
+
+BANG_GIA = """THÔNG TIN CHI TIẾT GIAO DỊCH LÔ
+Detailed Statement of Bulk Transaction
+ (Applicant) CONG TY GIA  Số tham chiếu (Ref No.) 202612169990000001
+ Số Tài khoản (A/C No.) 99990001  Loại tiền
+ (Currency) VND  Tổng số tiền
+ (Total amount of bulk in number) 7,255,920.00
+ (The number of transactions in bulk) 3
+ GHI CHÚ
+ (Note)
+ BÚT TOÁN
+ (FT number)
+1 9990000011 NGUYEN VAN GIA NGÂN HÀNG TMCP QUÂN ĐỘI 1,330,000.00 VAGABOND APP 261215 000901 HOAN UNG
+HD1 MB QUY 9990000011 0.00 Trong MB Thành công Đã trừ tiền FT26350000000001
+2 9990000022 CT CP GIA HAI NGÂN HÀNG TMCP NGOẠI
+THƯƠNG VIỆT NAM 1,969,920.00
+VAGABOND APP 261216 000902 THANH TOAN
+HD2 HD3 CT CP GIA HAI
+0.00 Nhanh 247 Thành công Đã trừ tiền FT26350000000002
+3 9990000033 CONG TY GIA BA NGÂN HÀNG TMCP Á CHÂU 3,956,000.00
+VAGABOND APP 261216 000903 THANH TOAN
+HD4 CONG TY GIA BA
+0.00 Nhanh 247 Không thành công Chưa trừ tiền FT26350000000003
+"""
+
+UNC_GIA = """ỦY NHIỆM CHI
+(Payment Order)
+Mã bút toán (FT number): Phí chuyển tiền
+202612169990000001
+Một triệu chín trăm sáu mươi chín nghìn chín trăm hai mươi đồng
+1,969,920
+0 VND
+CT CP GIA HAI
+9990000022
+VAGABOND APP 261216 000902 THANH TOAN HD2 HD3 CT CP
+GIA HAI
+1,969,920 VND
+VND
+16/12/2026 14:05:31
+FT26350000000002
+"""
+
+LO3 = [{"ho_so": "APP-261215-000901", "so_tien": 1330000}, {"ho_so": "APP-261216-000902", "so_tien": 1969920},
+	{"ho_so": "APP-261216-000903", "so_tien": 3956000}]
+
+
+@ca("v848 bảng kết quả lô MB: đọc đủ lệnh, số tiền, trạng thái, mã bút toán; không giữ số tài khoản, tên người nhận")
+def _bang_mb():
+	b = lc.doc_bang_lo(BANG_GIA)
+	la("đầu bảng", (b["ref"], b["tong"], b["so_gd"]), ("202612169990000001", 7255920.0, 3))
+	la("từng lệnh", [(r["stt"], r["app"], r["tien"], r["ok"], r["ft"]) for r in b["dong"]], [
+		(1, "APP-261215-000901", 1330000.0, True, "FT26350000000001"),
+		(2, "APP-261216-000902", 1969920.0, True, "FT26350000000002"),
+		(3, "APP-261216-000903", 3956000.0, False, "FT26350000000003")])
+	la("trạng thái lệnh hỏng", b["dong"][2]["trang_thai"], "Không thành công, chưa trừ tiền")
+	dung("không giữ số tài khoản, tên người nhận", "9990000011" not in json.dumps(b) and "GIA HAI" not in json.dumps(b))
+	la("tệp lạ không ra lệnh nào", lc.doc_bang_lo("tệp khác")["dong"], [])
+	b2 = lc.doc_bang_lo(BANG_GIA.replace("Nhanh 247 Thành công Đã trừ tiền FT26350000000002", "Nhanh 247 Thành công Chưa trừ tiền FT26350000000002"))
+	la("thành công mà MB chưa trừ tiền thì chưa tính", b2["dong"][1]["ok"], False)
+
+
+@ca("v848 UNC lẻ MB: đọc mã APP, số tiền (không lấy phí 0), mã bút toán, số tham chiếu lô")
+def _unc_mb():
+	la("tờ UNC", lc.doc_unc_mb(UNC_GIA), {"app": "APP-261216-000902", "tien": 1969920.0, "ft": "FT26350000000002",
+		"ref": "202612169990000001"})
+	la("hai mã APP thì không đoán", lc.doc_unc_mb(UNC_GIA + " APP 261216 000999")["app"], "")
+
+
+@ca("v848 đối chiếu kết quả MB với lô: lệnh thành công, lệnh hỏng, lệnh lệch tiền, lệnh ngoài lô, UNC lạc lô")
+def _doi_chieu_mb():
+	b = lc.doc_bang_lo(BANG_GIA)
+	u = dict(lc.doc_unc_mb(UNC_GIA), idx=0)
+	kq = lc.doi_chieu_mb(LO3, b, [u, {"app": "APP-261216-000777", "tien": 5, "ft": "FT9", "idx": 1},
+		dict(u, tien=1, idx=2)])
+	la("thành công", kq["thanh_cong"], ["APP-261215-000901", "APP-261216-000902"])
+	la("lệnh hỏng báo kế toán", [(x["ho_so"], x["cau"]) for x in kq["loi"]],
+		[("APP-261216-000903", "MB báo lệnh không thành công, chưa trừ tiền.")])
+	la("UNC đúng hồ sơ đúng tiền thì đính", kq["unc"], [{"ho_so": "APP-261216-000902", "idx": 0, "ft": "FT26350000000002"}])
+	la("UNC lạc lô hay lệch tiền thì không đính", len(kq["unc_bo"]), 2)
+	la("tổng khớp", kq["tong_loi"], "")
+	kq2 = lc.doi_chieu_mb(LO3[:2] + [{"ho_so": "APP-261216-000903", "so_tien": 3956001.5}], b, [])
+	dung("lệch tiền", any("lô ghi" in x["cau"] for x in kq2["loi"]))
+	kq3 = lc.doi_chieu_mb(LO3[:2], b, [])
+	la("lệnh MB ngoài lô", len(kq3["ngoai_lo"]), 1)
+	b2 = dict(b, dong=b["dong"][:2])
+	dung("đọc thiếu dòng thì báo", "đọc thiếu" in lc.doi_chieu_mb(LO3, b2, [])["tong_loi"])
+
+
+@ca("v848 dòng gộp + bảng MB: chỉ lệnh MB báo thành công được gán phần dòng gộp; tổng theo các lệnh thành công")
+def _gop_theo_mb():
+	dong = [dict(d, so_gd_rieng=0) for d in LO3]
+	g = lc.chia_gop(dong, [{"name": "BT-GIA", "tien": 3299920}], thanh_cong=["APP-261215-000901", "APP-261216-000902"])
+	la("khớp tổng các lệnh thành công", (g["ket_qua"], g["ho_so"]), ("khop", ["APP-261215-000901", "APP-261216-000902"]))
+	sp = lc.gop_vao_sepay({}, dong, g)
+	dung("lệnh hỏng không được gán tiền", "APP-261216-000903" not in sp)
+	g2 = lc.chia_gop(dong, [{"name": "BT-GIA", "tien": 7255920}], thanh_cong=["APP-261215-000901", "APP-261216-000902"])
+	la("dòng gộp gồm cả lệnh MB báo hỏng thì lệch", g2["ket_qua"], "lech")
