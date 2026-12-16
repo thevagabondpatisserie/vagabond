@@ -156,9 +156,15 @@ def _():
     la("PE chưa phân bổ bằng 0", float(pe.unallocated_amount), 0.0)
     ds = coc_app.danh_sach(hd.supplier)
     dung("cọc PO có trong danh sách", any(x["name"] == pe.name for x in ds["rows"]))
+    # Codex #821: Dự chi đọc cùng nguồn đối chiếu lõi, nên thấy cả cọc neo đơn mua.
+    from vagabond import du_chi
+    dung("Dự chi báo cọc neo đơn mua còn cấn được",
+        pe.name in (du_chi.tra_truoc_chua_noi([hd.supplier]).get(hd.supplier) or {}).get("phieu", []))
     kq = coc_app.can_coc(hd.supplier, pe.name,
         [{"hoa_don": hd.name, "so_tien": 3000000}], "coc-po-247-0001")
     la("cấn được", kq["ok"], 1)
+    dung("cấn hết thì Dự chi thôi báo phiếu này",
+        pe.name not in (du_chi.tra_truoc_chua_noi([hd.supplier]).get(hd.supplier) or {}).get("phieu", []))
     hd.reload()
     la("còn nợ 7 triệu", float(hd.outstanding_amount), 7000000.0)
     h = _app(hd, 7000000)
@@ -208,9 +214,18 @@ def _():
     gl_truoc = sorted((x["account"], float(x["debit"]), float(x["credit"]))
         for x in so_cai_cua(frappe.get_doc("Payment Entry", pe.name)))
     ds = coc_app.go_duoc(pe.name)["rows"]
-    la("màn thấy đúng tờ gỡ được", ds, [{"hoa_don": hd.name, "tien": 3000000.0}])
+    la("màn thấy đúng tờ gỡ được", [(x["hoa_don"], x["tien"]) for x in ds], [(hd.name, 3000000.0)])
+    # #793: số trước/sau đọc từ chứng từ thật, sổ chưa khoá nên không có lý do chặn.
+    xt = {"tien": 3000000.0, "hd_truoc": no_sau_noi, "hd_sau": no_sau_noi + 3000000.0, "pe_truoc": 0.0, "pe_sau": 3000000.0}
+    la("số trước và sau khi gỡ", ds[0]["xem_truoc"], xt)
+    la("sổ chưa khoá thì gỡ được", ds[0]["khoa"], "")
+    from vagabond import du_chi
+    la("trước khi gỡ Dự chi không báo phiếu này", pe.name in (du_chi.tra_truoc_chua_noi([hd.supplier]).get(hd.supplier) or {}).get("phieu", []), False)
     kq = coc_app.go_hoa_don_da_noi(pe.name, hd.name, "noi nham phieu, ca kiem", "go-830-ca-0001")
     la("gỡ được", (kq["ok"], kq["hoa_don"], kq["tien"]), (1, hd.name, 3000000.0))
+    la("kết quả mang số trước/sau", kq["xem_truoc"], xt)
+    tt = du_chi.tra_truoc_chua_noi([hd.supplier]).get(hd.supplier) or {}
+    dung("gỡ xong Dự chi báo phiếu còn tiền chưa nối", pe.name in tt.get("phieu", []) and tt.get("tien", 0) >= 3000000.0)
     _DA_TAO.append(("Unreconcile Payment", kq["go_phan_bo"]))
     hd.reload()
     la("hoá đơn quay lại còn nợ thêm đúng số đã gỡ", float(hd.outstanding_amount), no_sau_noi + 3000000.0)
