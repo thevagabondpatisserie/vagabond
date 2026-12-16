@@ -223,7 +223,7 @@ function ccVe() {
   }).join('');
   if (kq.viec && ra && +kq.viec.chan_bat) dk += conViec ? ccChip('✕ Còn ' + conViec + ' việc của ca', 'r') : ccChip('✓ Xong ' + kq.viec.xong + '/' + kq.viec.tong + ' việc', 'g');
   var cach = (kq.dk || []).filter(function (x) { return x.ok === 0 && x.cach; }).map(function (x) { return x.cach; });
-  var dau = '<div class="card" style="padding:16px;text-align:center">' +
+  var dau = '<div class="card" style="padding:16px;text-align:center">' + bdhKhoi(kq, ra) +
     '<div data-ccchao="1" style="font-size:17px;font-weight:700;color:var(--ui-ink,#101828);margin-bottom:6px">' + h(ccLoiChao(kq.bay_gio, kq.ho_ten)) + '</div>' +
     '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h(ca ? (ca.ten_ngay + (ca.diem ? ' · ' + ca.diem : '')) : 'Chưa có ca trong lịch lúc này') + '</div>' +
     '<div style="font-size:18px;font-weight:700;color:var(--ui-ink,#101828);margin-top:2px">' + h(ccTenCaNut(ca, kq.gio_chuan_ps)) + '</div>' +
@@ -266,7 +266,7 @@ function ccVe() {
   /* Ra ca: bộ câu nghỉ ngơi, thiền (CC_CAU_RA). */
   var cau = ccTheCau(ccCauI >= 0 && ccCauBo === (ra ? 'ra' : 'vao') ? ccCauI : ccCauMoi(ra), !ra, ra);
   ccCauLuc = Date.now();
-  var k = frame('Chấm công', dau + (ra ? ccTheViec(kq.viec) + cau : cau + ccTheViec(kq.viec)) + anhDk + ds + '<div style="height:20px"></div>', {
+  var k = frame('Chấm công', dau + (ra ? ccTheViec(kq.viec) + bdhTheDau(kq, ra) + cau : cau + ccTheViec(kq.viec) + bdhTheDau(kq, ra)) + anhDk + ds + '<div style="height:20px"></div>', {
     footer: '<div style="display:flex;flex-direction:row;gap:8px"><button type="button" class="btn gh" data-cclich="1" style="flex:1;min-height:48px">Lịch làm việc</button>' +
       '<button type="button" class="btn gh" data-ccbs="1" style="flex:1;min-height:48px">Bổ sung công</button></div>'
   });
@@ -296,6 +296,10 @@ function ccBienNhan(r, viec) {
 var ccDang = 0;
 async function ccBam(e) {
   var kq = ccKq || {};
+  /* Bản dựng thử PR 808: Bạn đồng hành, Đậu tích phước (87-ban-dong-hanh.js). */
+  if (e.target.closest('[data-bdhchon]')) { bdhChon(); return; }
+  if (e.target.closest('[data-bdhgui]')) { bdhGuiDau(); return; }
+  if (e.target.closest('[data-bdhhu]')) { go(scrHuDau); return; }
   if (e.target.closest('[data-cclich]')) { go(scrLlv); return; }
   if (e.target.closest('[data-ccdk]')) { dkS.tuan = ''; go(scrDkCa); return; }
   if (e.target.closest('[data-ccvdx]')) { cvMoDaXong(); return; }
