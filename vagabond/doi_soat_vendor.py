@@ -1553,7 +1553,18 @@ def _ky_the(nguon):
 		"den_ngay": ["<", nguon.tu_ngay], "name": ["!=", nguon.name]}, fields=["du_lieu"],
 		order_by="den_ngay desc", limit_page_length=1)
 	tong_truoc = json.loads(truoc[0].du_lieu or "{}").get("tong") if truoc else None
-	_ghi_them(nguon.name, ky_the=khop.ky_the(d.get("tong"), tong_truoc))
+	kt = khop.ky_the(d.get("tong"), tong_truoc)
+	if kt.get("du") is None:
+		# v866: bảng gõ tay mượn kết quả dư nợ của bản sao kê gốc cùng kỳ.
+		uv = frappe.get_all(DT_NGUON, filters={"company": nguon.company, "nhom": nguon.nhom, "name": ["!=", nguon.name],
+			"mau": ["!=", nguon.mau], "trang_thai": "Đã nhận",
+			"tu_ngay": ["<=", nguon.den_ngay], "den_ngay": [">=", nguon.tu_ngay]},
+			fields=["name", "tu_ngay", "den_ngay", "du_lieu", "duong_vao"], limit_page_length=20)
+		ban = khop.ban_pdf_cung_ky(nguon.tu_ngay, nguon.den_ngay, [dict(name=u.name, tu_ngay=u.tu_ngay, den_ngay=u.den_ngay,
+			ky_the=json.loads(u.du_lieu or "{}").get("ky_the")) for u in uv if (u.duong_vao or "") not in ("Chờ duyệt", "Từ chối")])
+		if ban:
+			kt = khop.ky_the_theo_ban_goc(kt, ban)
+	_ghi_them(nguon.name, ky_the=kt)
 
 
 def ket_qua_noi_the(dong, theo_meta, chung_tu=None):

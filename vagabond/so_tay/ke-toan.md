@@ -1481,6 +1481,8 @@ Dòng FACEBK trên sao kê thẻ nối theo màn **Chi phí Meta**, không cần
 - Kế toán bấm "Đã ghi ở chứng từ khác" ở Chi phí Meta: dòng thành Đã nối, ghi lý do.
 - Chưa ghi sổ: dòng ghi "Chờ bút toán Chi phí Meta tháng ...". Vào Chi phí Meta lập và ghi sổ; mỗi giờ máy đối chiếu lại.
 
+Bảng gõ tay (tệp xlsx) không có ô Đến hạn nên tự nó không dựng được dư nợ. Khi cùng kỳ đã có bản sao kê gốc (PDF hay thư Shinhan), bước 4 Khớp tiền lấy kết quả dư nợ của bản gốc đó và ghi tên bản gốc ở khung Số dư thẻ. Không cần tải thêm. Kỳ đầu tiên của thẻ chưa có sao kê kỳ trước thì bản gốc cũng chưa dựng được dư nợ.
+
 Dòng trả nợ thẻ, lãi: Không áp dụng. Chi khác không thuộc Meta (Frappe Cloud, Zalo, nhà hàng, phí thường niên): xem mục dưới.
 
 ## Đối soát thẻ tín dụng: soạn chứng từ chi cho khoản không thuộc Meta
