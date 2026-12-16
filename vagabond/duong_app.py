@@ -310,6 +310,8 @@ MAN = (
 	("CDTL", "Trợ lý", None),
 	("CDSE", "SePay", None),
 	("CDTB", "Thông báo", None),
+	("CDZR", "Nhận tin việc qua Zalo", None),
+	("CDZRDS", "Ai đã nhận tin Zalo", None),
 	("CDWEB", "Trang đặt bánh web", None),
 	("DSVN", "Đối soát nhà cung cấp", None),
 	("CDLOI", "Cài đặt lõi và API", None),

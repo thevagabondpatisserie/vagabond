@@ -575,6 +575,9 @@ async function tcDungHtml(can) {
        đó. Để trong Cài đặt chứ không hỏi ngay lúc mở app: trình duyệt chỉ
        cho hỏi một lần, bấm Chặn là chặn vĩnh viễn. */
     card('🔔', 'Thông báo trên điện thoại', 'Bật rung khi có phiếu chờ bạn duyệt, và kiểm thử một tin', 0, 'CDTB') +
+    /* v870: mọi người nối Zalo riêng để nhận việc của bộ phận mình (zalo_rieng.py). */
+    card('💬', 'Nhận tin việc qua Zalo', 'Nối Zalo một lần, máy gửi riêng việc của bộ phận bạn', 0, 'CDZR') +
+    (coQuyenZrDs() ? card('👥', 'Ai đã nhận tin Zalo', 'Ai đã nối Zalo, ai chưa, nhắc người chưa nối', 0, 'CDZRDS') : '') +
     card('📦', 'Tra tồn kho', 'Xem tồn hiện tại theo kho', 0, 'STOCK') +
     card('🧭', 'Tồn kho theo chặng', 'Hàng của bếp đang đứng ở chặng nào: nguyên liệu, BTP sơ cấp, BTP sẵn sàng hay thành phẩm', 0, 'TONCHANG') +
     card('👤', 'Tài khoản', 'Thông tin tài khoản và đăng xuất', 0, 'ACC') +
@@ -878,13 +881,13 @@ var VGB_NHOM = [
   },
   {
     k: 'KHAC', ten: 'Cài đặt', icon: '⚙️',
-    keys: ['CDLOI', 'CDTDH', 'CDDB', 'BGDB', 'CDKS', 'CDPT', 'CDTK', 'CDSP', 'CDMI', 'CDMU', 'CDQQ', 'CDHT', 'CDCN', 'CDKHO', 'CDTL', 'CDSE', 'NHAPSK', 'CDTB', 'CDWEB', 'PTDON', 'PTCH', 'QLND', 'QLQ', 'ACC', 'STOCK', 'TONCHANG'],
+    keys: ['CDLOI', 'CDTDH', 'CDDB', 'BGDB', 'CDKS', 'CDPT', 'CDTK', 'CDSP', 'CDMI', 'CDMU', 'CDQQ', 'CDHT', 'CDCN', 'CDKHO', 'CDTL', 'CDSE', 'NHAPSK', 'CDTB', 'CDZR', 'CDZRDS', 'CDWEB', 'PTDON', 'PTCH', 'QLND', 'QLQ', 'ACC', 'STOCK', 'TONCHANG'],
     nhom: [
       { t: 'Lõi hệ thống', p: '', keys: ['CDLOI', 'CDTDH'] },
       { t: 'Cửa hàng và bán hàng', p: '', keys: ['CDDB', 'BGDB', 'CDPT', 'CDQQ', 'CDHT', 'CDCN', 'CDWEB'] },
       { t: 'Kho và sản phẩm', p: '', keys: ['CDSP', 'CDKHO', 'STOCK', 'TONCHANG', 'PTCH'] },
       { t: 'Kế toán và ngân hàng', p: '', keys: ['CDKS', 'CDTK', 'CDSE', 'NHAPSK', 'PTDON'] },
-      { t: 'In ấn và nhắc việc', p: '', keys: ['CDMI', 'CDMU', 'CDTB', 'CDTL'] },
+      { t: 'In ấn và nhắc việc', p: '', keys: ['CDMI', 'CDMU', 'CDTB', 'CDZR', 'CDZRDS', 'CDTL'] },
       { t: 'Người dùng', p: '', keys: ['QLND', 'QLQ', 'ACC'] }
     ]
   }
@@ -2223,6 +2226,7 @@ function scrNhom(nh) {
    Sua ben do roi chay: python3 sinh_duong.py
    Sua tay o day thi ca kiem thu_duong_app.py do ngay. */
 var VGB_DUONG = {
+  'ai-da-nhan-tin-zalo': 'CDZRDS',
   'bai-dang-mang-xa-hoi': 'BAIDANG',
   'ban-tai-quay': 'POS',
   'bang-bep-hom-nay': 'KIT',
@@ -2320,6 +2324,7 @@ var VGB_DUONG = {
   'nghien-cuu-phat-trien': 'RND',
   'nguoi-dung': 'QLND',
   'nha-cung-cap': 'NCC',
+  'nhan-tin-viec-qua-zalo': 'CDZR',
   'nhan-vien': 'NSNV',
   'nhap-kho': 'RCV',
   'nhap-sao-ke': 'NHAPSK',
@@ -2689,6 +2694,8 @@ function vgbGo(k) {
   if (k === 'CDSE') return go(scrSePay);
   if (k === 'CDTL') return go(scrTroLyCaiDat);
   if (k === 'CDTB') return go(scrThongBao);
+  if (k === 'CDZR') return go(scrZaloRieng);
+  if (k === 'CDZRDS') return go(scrZaloRiengDs);
   if (k === 'CDWEB') return go(scrCaiDatWeb);
   if (k === 'CDLOI') return go(scrCaiDatLoi);
   if (k === 'CDTDH') return go(function () { TDH.d = null; return scrTuDongHoa(); });

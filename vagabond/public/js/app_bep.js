@@ -5114,6 +5114,9 @@ async function tcDungHtml(can) {
        đó. Để trong Cài đặt chứ không hỏi ngay lúc mở app: trình duyệt chỉ
        cho hỏi một lần, bấm Chặn là chặn vĩnh viễn. */
     card('🔔', 'Thông báo trên điện thoại', 'Bật rung khi có phiếu chờ bạn duyệt, và kiểm thử một tin', 0, 'CDTB') +
+    /* v870: mọi người nối Zalo riêng để nhận việc của bộ phận mình (zalo_rieng.py). */
+    card('💬', 'Nhận tin việc qua Zalo', 'Nối Zalo một lần, máy gửi riêng việc của bộ phận bạn', 0, 'CDZR') +
+    (coQuyenZrDs() ? card('👥', 'Ai đã nhận tin Zalo', 'Ai đã nối Zalo, ai chưa, nhắc người chưa nối', 0, 'CDZRDS') : '') +
     card('📦', 'Tra tồn kho', 'Xem tồn hiện tại theo kho', 0, 'STOCK') +
     card('🧭', 'Tồn kho theo chặng', 'Hàng của bếp đang đứng ở chặng nào: nguyên liệu, BTP sơ cấp, BTP sẵn sàng hay thành phẩm', 0, 'TONCHANG') +
     card('👤', 'Tài khoản', 'Thông tin tài khoản và đăng xuất', 0, 'ACC') +
@@ -5417,13 +5420,13 @@ var VGB_NHOM = [
   },
   {
     k: 'KHAC', ten: 'Cài đặt', icon: '⚙️',
-    keys: ['CDLOI', 'CDTDH', 'CDDB', 'BGDB', 'CDKS', 'CDPT', 'CDTK', 'CDSP', 'CDMI', 'CDMU', 'CDQQ', 'CDHT', 'CDCN', 'CDKHO', 'CDTL', 'CDSE', 'NHAPSK', 'CDTB', 'CDWEB', 'PTDON', 'PTCH', 'QLND', 'QLQ', 'ACC', 'STOCK', 'TONCHANG'],
+    keys: ['CDLOI', 'CDTDH', 'CDDB', 'BGDB', 'CDKS', 'CDPT', 'CDTK', 'CDSP', 'CDMI', 'CDMU', 'CDQQ', 'CDHT', 'CDCN', 'CDKHO', 'CDTL', 'CDSE', 'NHAPSK', 'CDTB', 'CDZR', 'CDZRDS', 'CDWEB', 'PTDON', 'PTCH', 'QLND', 'QLQ', 'ACC', 'STOCK', 'TONCHANG'],
     nhom: [
       { t: 'Lõi hệ thống', p: '', keys: ['CDLOI', 'CDTDH'] },
       { t: 'Cửa hàng và bán hàng', p: '', keys: ['CDDB', 'BGDB', 'CDPT', 'CDQQ', 'CDHT', 'CDCN', 'CDWEB'] },
       { t: 'Kho và sản phẩm', p: '', keys: ['CDSP', 'CDKHO', 'STOCK', 'TONCHANG', 'PTCH'] },
       { t: 'Kế toán và ngân hàng', p: '', keys: ['CDKS', 'CDTK', 'CDSE', 'NHAPSK', 'PTDON'] },
-      { t: 'In ấn và nhắc việc', p: '', keys: ['CDMI', 'CDMU', 'CDTB', 'CDTL'] },
+      { t: 'In ấn và nhắc việc', p: '', keys: ['CDMI', 'CDMU', 'CDTB', 'CDZR', 'CDZRDS', 'CDTL'] },
       { t: 'Người dùng', p: '', keys: ['QLND', 'QLQ', 'ACC'] }
     ]
   }
@@ -6762,6 +6765,7 @@ function scrNhom(nh) {
    Sua ben do roi chay: python3 sinh_duong.py
    Sua tay o day thi ca kiem thu_duong_app.py do ngay. */
 var VGB_DUONG = {
+  'ai-da-nhan-tin-zalo': 'CDZRDS',
   'bai-dang-mang-xa-hoi': 'BAIDANG',
   'ban-tai-quay': 'POS',
   'bang-bep-hom-nay': 'KIT',
@@ -6859,6 +6863,7 @@ var VGB_DUONG = {
   'nghien-cuu-phat-trien': 'RND',
   'nguoi-dung': 'QLND',
   'nha-cung-cap': 'NCC',
+  'nhan-tin-viec-qua-zalo': 'CDZR',
   'nhan-vien': 'NSNV',
   'nhap-kho': 'RCV',
   'nhap-sao-ke': 'NHAPSK',
@@ -7228,6 +7233,8 @@ function vgbGo(k) {
   if (k === 'CDSE') return go(scrSePay);
   if (k === 'CDTL') return go(scrTroLyCaiDat);
   if (k === 'CDTB') return go(scrThongBao);
+  if (k === 'CDZR') return go(scrZaloRieng);
+  if (k === 'CDZRDS') return go(scrZaloRiengDs);
   if (k === 'CDWEB') return go(scrCaiDatWeb);
   if (k === 'CDLOI') return go(scrCaiDatLoi);
   if (k === 'CDTDH') return go(function () { TDH.d = null; return scrTuDongHoa(); });
@@ -29273,7 +29280,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '869';
+var APPVER = '870';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -72583,6 +72590,295 @@ function vdnVe() {
       if (r) vdnMo(r);
     }
   });
+}
+
+/* ==================== v870 Nhận tin việc qua Zalo riêng (anh Việt chọn 16/12/2026, hướng A + B) ====================
+
+Anh Việt: "Phần tin nhắc qua zalo anh phải tự thao tác nhiều quá (tạo bot, add bot,...)". Mỗi bot Zalo
+chỉ vào được khoảng hai nhóm, nên thay vì nhóm, bot nhắn RIÊNG từng người: một bot đủ cho cả tiệm.
+Máy chủ: vagabond/zalo_rieng.py. Hai màn:
+- scrZaloRieng: của mỗi người. Lấy mã 4 số, gửi mã cho bot trong Zalo, bot trả lời "Đã nối". Sau đó
+  tắt bật từng loại tin, gửi thử, ngừng nhận. Có lối sang Thông báo trên điện thoại (chuông app
+  dự phòng khi Zalo từ chối gửi).
+- scrZaloRiengDs: của quản lý. Ai đã nối, ai chưa, ai bị Zalo từ chối; nhắc người chưa nối qua chuông
+  app. Quản trị dán đường mở chat với bot một lần cho cả tiệm. */
+
+var zrKq = null;
+var zrDs = null;
+var zrLocS = { tt: '', bp: '', ngay: '', tim: '' };
+var zrHen = 0;
+var ZR_TT = [
+  { k: '', t: 'Tất cả', m: 'x' }, { k: 'noi', t: 'Đã nối', m: 'g' }, { k: 'chua', t: 'Chưa nối', m: 'y' }, { k: 'loi', t: 'Zalo từ chối', m: 'r' }
+];
+var ZR_NGAY = [{ k: '', t: 'Mọi lúc' }, { k: '1', t: 'Hôm nay' }, { k: '7', t: '7 ngày' }, { k: '30', t: '30 ngày' }];
+
+function zrGan(than, bam) {
+  than.onclick = bam;
+  var vf = than.parentNode && than.parentNode.querySelector('.vf');
+  if (vf) vf.onclick = bam;
+}
+function zrChipTt(k) {
+  var x = ZR_TT.filter(function (y) { return y.k === k; })[0];
+  return x ? dgChip(x.t, x.m) : '';
+}
+function zrDong(trai, chu, phai, attr) {
+  return '<div ' + (attr || '') + ' style="display:flex;flex-direction:row;align-items:center;gap:12px;min-height:56px;padding:10px 0;border-top:1px solid #f2f4f7">' +
+    trai + '<div style="flex:1;min-width:0;font-size:15px;line-height:1.45;color:var(--ui-ink,#101828)">' + chu + '</div>' + (phai || '') + '</div>';
+}
+function zrSo(n) {
+  return '<span aria-hidden="true" style="flex:none;width:30px;height:30px;border-radius:50%;background:#16181d;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">' + n + '</span>';
+}
+function zrPhu(s) { return '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:2px">' + s + '</div>'; }
+
+/* THUẦN: dd/mm HH:MM từ "YYYY-MM-DD HH:MM". */
+function zrLuc(s) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(s || ''));
+  return m ? m[3] + '/' + m[2] + ' ' + m[4] + ':' + m[5] : '';
+}
+
+async function scrZaloRieng() {
+  var td = 'Nhận tin việc qua Zalo', conMan = vgbManNay(scrZaloRieng);
+  frame(td, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc cài đặt Zalo của bạn...</div></div>');
+  var kq;
+  try { kq = await api('vagabond.zalo_rieng.cua_toi', {}); }
+  catch (e) {
+    if (!conMan()) return;
+    var k0 = frame(td, '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e)) + '</div>' +
+      '<button type="button" class="btn gh" data-zrthu="1" style="margin:16px auto 0;width:auto;padding:0 16px;min-height:44px">Thử lại</button></div>');
+    k0.onclick = function (ev) { if (ev.target.closest('[data-zrthu]')) go(scrZaloRieng, true); };
+    return;
+  }
+  /* Người đã rời màn (lùi, Trang chủ) trước khi máy chủ trả lời thì không vẽ đè màn mới (#793). */
+  if (!conMan()) return;
+  zrKq = kq;
+  if (!zrKq.da_noi && zrKq.san_sang && zrKq.bo_phan.length && !zrKq.ma) {
+    try { var m = await api('vagabond.zalo_rieng.lay_ma', {}); zrKq.ma = m.ma; zrKq.link_bot = m.link_bot || zrKq.link_bot; }
+    catch (e) { zrKq.loi_ma = errMsg(e); }
+    if (!conMan()) return;
+  }
+  zrVe();
+}
+
+function zrVe() {
+  var kq = zrKq || {}, td = 'Nhận tin việc qua Zalo';
+  clearTimeout(zrHen);
+  var hero = function (t, m) {
+    return '<div class="card" style="padding:16px 18px;color:#fff;background:linear-gradient(135deg,#2a2c6b 0%,#33508c 60%,#3c7fa8 100%)">' +
+      '<div style="font-size:21px;font-weight:700">' + t + '</div><div style="font-size:14px;line-height:1.45;margin-top:4px;opacity:.92">' + m + '</div></div>';
+  };
+  if (!kq.san_sang) {
+    frame(td, hero('Chưa dùng được', 'Hệ thống đang cập nhật phần nhận tin Zalo riêng. Mở lại sau ít phút.'));
+    return;
+  }
+  if (!kq.bo_phan.length) {
+    frame(td, hero('Tài khoản chưa gắn bộ phận', 'Máy gửi việc theo bộ phận, nên cần biết bạn ở bộ phận nào.') +
+      '<div class="card" style="padding:14px;font-size:15px;line-height:1.55">Nhờ quản lý mở <b>Quản lý người dùng</b>, chọn tài khoản của bạn, ' +
+      'chọn <b>Phòng ban</b>, rồi mở lại màn này.' + (kq.phong_ban ? '<br>Phòng ban đang ghi: ' + h(kq.phong_ban) + ' (chưa có loại tin riêng).' : '') + '</div>');
+    return;
+  }
+  var bp = kq.bo_phan.join(', ');
+  var loai = '<div class="sec">' + (kq.da_noi ? 'Bạn đang nhận' : 'Bạn sẽ nhận') + '</div><div class="card" style="padding:0 14px">' +
+    kq.loai.map(function (x, i) {
+      var nut = kq.da_noi ? '<button type="button" role="switch" aria-checked="' + (x.nhan ? 'true' : 'false') + '" data-zrloai="' + i + '" style="flex:none;min-height:44px;min-width:72px;border-radius:999px;border:1.5px solid ' +
+        (x.nhan ? '#047857;background:#ecfdf5;color:#047857' : '#e2e6ee;background:#fff;color:#475467') + ';font:inherit;font-size:13px;font-weight:700;padding:0 12px">' + (x.nhan ? 'Đang nhận' : 'Đã tắt') + '</button>' : '';
+      return zrDong('', h(x.ten) + zrPhu(h(x.nhom)), nut).replace('border-top:1px solid #f2f4f7', i ? 'border-top:1px solid #f2f4f7' : 'border-top:0');
+    }).join('') + '</div>';
+  var chuong = '<div class="sec">Chuông app dự phòng</div><div class="card" style="padding:0 14px">' +
+    zrDong('<span aria-hidden="true" style="font-size:20px">🔔</span>', 'Bật thông báo trên máy này' +
+      zrPhu('Zalo không gửi được cho bạn thì máy rung báo bằng chuông app.'), '<span style="color:#98a2b3;font-size:20px">›</span>', 'role="button" tabindex="0" data-phim="1" data-zrchuong="1"').replace('border-top:1px solid #f2f4f7', 'border-top:0') +
+    '</div>';
+  var html, ft;
+  if (kq.da_noi) {
+    var loiHtml = kq.loi_cuoi ? '<div class="card" style="padding:12px 14px;border:1.5px solid #fecaca;background:#fef2f2;font-size:14px;line-height:1.5;color:#b3261e">' +
+      '<b>Lần gửi gần nhất Zalo từ chối.</b> Có thể bạn đã chặn hoặc xoá chat với bot. Mở Zalo, bỏ chặn bot, rồi bấm Gửi thử cho tôi.</div>' : '';
+    html = hero('Đã nối Zalo', 'Bộ phận ' + h(bp) + '. Nối lúc ' + h(zrLuc(kq.luc_noi)) + '.') + loiHtml + loai +
+      '<div class="sec">Giờ im</div><div class="card" style="padding:0 14px">' +
+      zrDong('<span aria-hidden="true" style="font-size:20px">🌙</span>', h(kq.gio_im[0]) + ' tới ' + h(kq.gio_im[1]) +
+        zrPhu('Tin trong giờ im gộp lại gửi khi hết giờ im. Cảnh báo khẩn vẫn gửi ngay.'), dgChip('Đang bật', 'g')).replace('border-top:1px solid #f2f4f7', 'border-top:0') + '</div>' +
+      chuong + '<div style="height:16px"></div>';
+    ft = '<div style="display:flex;gap:8px"><button type="button" class="btn gh" data-zrngung="1" style="margin:0;flex:0 0 40%;min-height:48px">Ngừng nhận</button>' +
+      '<button type="button" class="btn" data-zrthugui="1" style="margin:0;flex:1;min-height:48px">Gửi thử cho tôi</button></div>';
+  } else {
+    var ma = kq.ma ? '<div style="margin:4px 0 0;border:2px dashed #33508c;border-radius:16px;padding:10px;text-align:center;font-size:28px;font-weight:800;letter-spacing:.12em;color:#2a2c6b;background:#f3f6fc">VGB ' + h(kq.ma) + '</div>' +
+      '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:6px;line-height:1.45">Mã dùng được 30 phút, chỉ nối đúng tài khoản của bạn.</div>'
+      : '<div style="font-size:14px;color:#b3261e;line-height:1.5">' + h(kq.loi_ma || 'Chưa lấy được mã.') + '</div>';
+    var buoc1 = kq.link_bot ? 'Bấm <b>Mở Zalo</b> ở dưới' : 'Mở Zalo, tìm bot nhắc việc của tiệm (hỏi quản lý tên bot)';
+    html = hero('Nhận tin việc qua Zalo', 'Nối một lần. Máy tự gửi việc của bộ phận ' + h(bp) + ' vào Zalo riêng của bạn.') +
+      '<div class="sec">3 bước, khoảng 30 giây</div><div class="card" style="padding:0 14px">' +
+      zrDong(zrSo(1), buoc1).replace('border-top:1px solid #f2f4f7', 'border-top:0') +
+      zrDong(zrSo(2), 'Trong khung chat với bot, gõ mã ở dưới rồi bấm <b>Gửi</b>') +
+      zrDong(zrSo(3), 'Bot trả lời "Đã nối" là xong. Màn này tự đổi sang Đã nối') + '</div>' +
+      '<div class="sec">Mã nối của bạn</div><div class="card" style="padding:12px 14px">' + ma + '</div>' + loai + chuong + '<div style="height:16px"></div>';
+    ft = kq.link_bot ? '<div style="display:flex;gap:8px"><button type="button" class="btn gh" data-zrmalai="1" style="margin:0;flex:0 0 40%;min-height:48px">Lấy mã mới</button>' +
+      '<a class="btn" data-zrmozalo="1" href="' + h(kq.link_bot) + '" target="_blank" rel="noopener" style="margin:0;flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;background:#0068ff;text-decoration:none">Mở Zalo</a></div>'
+      : '<button type="button" class="btn gh" data-zrmalai="1" style="margin:0;min-height:48px">Lấy mã mới</button>';
+  }
+  var k = frame(td, html, { footer: ft });
+  zrGan(k, zrBam);
+  if (!kq.da_noi && kq.ma) zrHen = setTimeout(zrXemDaNoi, 5000);
+}
+
+/* Chờ người gửi mã trong Zalo: đọc lại mỗi 5 giây khi màn còn mở, tối đa 30 phút (mã hết hạn). */
+async function zrXemDaNoi() {
+  if (!document.querySelector('[data-zrmalai]')) return;
+  try {
+    var kq = await api('vagabond.zalo_rieng.cua_toi', {});
+    if (!document.querySelector('[data-zrmalai]')) return;
+    if (kq.da_noi) { zrKq = kq; toast('Đã nối Zalo.', 3000); zrVe(); return; }
+  } catch (e) { }
+  zrHen = setTimeout(zrXemDaNoi, 5000);
+}
+
+async function zrBam(e) {
+  var t, conMan = vgbManNay();
+  if (e.target.closest('[data-zrchuong]')) { go(scrThongBao); return; }
+  if (e.target.closest('[data-zrmalai]')) {
+    busy(true);
+    try { zrKq.ma = ''; var m = await api('vagabond.zalo_rieng.lay_ma', {}); zrKq.ma = m.ma; zrKq.link_bot = m.link_bot || zrKq.link_bot; }
+    catch (er) { zrKq.loi_ma = errMsg(er); }
+    busy(false); if (conMan()) zrVe(); return;
+  }
+  if ((t = e.target.closest('[data-zrloai]'))) {
+    var x = zrKq.loai[+t.getAttribute('data-zrloai')]; if (!x) return;
+    x.nhan = x.nhan ? 0 : 1;
+    var tat = zrKq.loai.filter(function (y) { return !y.nhan; }).map(function (y) { return y.ma; }).join(', ');
+    try { await api('vagabond.zalo_rieng.luu', { tat_ma: tat }); toast(x.nhan ? 'Đã bật lại: ' + x.ten : 'Đã tắt: ' + x.ten, 2500); }
+    catch (er) { x.nhan = x.nhan ? 0 : 1; baoTin(h(errMsg(er)), 'Chưa lưu được'); }
+    if (conMan()) zrVe(); return;
+  }
+  if (e.target.closest('[data-zrthugui]')) {
+    busy(true);
+    try {
+      var r = await api('vagabond.zalo_rieng.gui_thu', {}); busy(false);
+      baoTin(r.ok ? 'Mở Zalo xem tin thử từ bot.' : h(r.loi || 'Zalo chưa nhận.'), r.ok ? 'Đã gửi tin thử' : 'Chưa gửi được');
+      if (!r.ok) go(scrZaloRieng, true);
+    } catch (er) { busy(false); baoTin(h(errMsg(er)), 'Chưa gửi được'); }
+    return;
+  }
+  if (e.target.closest('[data-zrngung]')) {
+    var ok = await confirmSheet('Ngừng nhận tin Zalo?', 'Bot không gửi việc cho bạn nữa. Việc vẫn hiện trong app và chuông app. Muốn nhận lại thì nối lại bằng mã mới.', 'Ngừng nhận', true);
+    if (!ok) return;
+    busy(true);
+    try { await api('vagabond.zalo_rieng.ngung', {}); busy(false); toast('Đã ngừng nhận tin Zalo.', 3000); go(scrZaloRieng, true); }
+    catch (er) { busy(false); baoTin(h(errMsg(er)), 'Chưa ngừng được'); }
+  }
+}
+
+/* ---------- Màn quản lý: Ai đã nhận tin Zalo ---------- */
+
+function coQuyenZrDs() {
+  return hasRole('System Manager') || hasRole('Giám đốc') || hasRole('AP Giám đốc') || hasRole('Quản lý cửa hàng') || hasRole('Quản lý người dùng');
+}
+
+/* THUẦN: số ngày từ "YYYY-MM-DD..." tới hôm nay (hn "YYYY-MM-DD"); null nếu thiếu. */
+function zrCachNgay(s, hn) {
+  var a = /^(\d{4}-\d{2}-\d{2})/.exec(String(s || '')), b = /^(\d{4}-\d{2}-\d{2})/.exec(String(hn || ''));
+  if (!a || !b) return null;
+  return Math.round((Date.parse(b[1] + 'T00:00:00Z') - Date.parse(a[1] + 'T00:00:00Z')) / 86400000);
+}
+/* THUẦN: lọc danh sách. bo: bỏ một hàng khi đếm số trên chip của chính hàng đó. */
+function zrLoc(rows, loc, hn, bo) {
+  loc = loc || {};
+  return (rows || []).filter(function (r) {
+    if (loc.tim && !vgbKhop([r.ten, r.phong_ban], loc.tim)) return false;
+    if (bo !== 'tt' && loc.tt && r.tt !== loc.tt) return false;
+    if (bo !== 'bp' && loc.bp && (r.bo_phan || []).indexOf(loc.bp) < 0) return false;
+    if (bo !== 'ngay' && loc.ngay) {
+      var c = zrCachNgay(r.luc_noi, hn);
+      if (c == null || c >= +loc.ngay || c < 0) return false;
+    }
+    return true;
+  });
+}
+/* THUẦN: số trên chip từng hàng. */
+function zrDem(rows, loc, hn) {
+  var dT = zrLoc(rows, loc, hn, 'tt'), dB = zrLoc(rows, loc, hn, 'bp'), dN = zrLoc(rows, loc, hn, 'ngay');
+  var tt = {}, bp = { '': dB.length }, ngay = {};
+  ZR_TT.forEach(function (x) { tt[x.k] = x.k ? dT.filter(function (r) { return r.tt === x.k; }).length : dT.length; });
+  dB.forEach(function (r) { (r.bo_phan || []).forEach(function (b) { bp[b] = (bp[b] || 0) + 1; }); });
+  ZR_NGAY.forEach(function (x) { ngay[x.k] = zrLoc(dN, { ngay: x.k }, hn).length; });
+  return { tt: tt, bp: bp, ngay: ngay };
+}
+
+async function scrZaloRiengDs() {
+  var td = 'Ai đã nhận tin Zalo', conMan = vgbManNay(scrZaloRiengDs);
+  if (!coQuyenZrDs()) { frame(td, '<div class="emp"><div class="e1">🔒</div><div>Màn này chỉ mở cho quản lý và quản trị hệ thống.</div></div>'); return; }
+  frame(td, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc danh sách nhân viên...</div></div>');
+  var ds;
+  try { ds = await api('vagabond.zalo_rieng.danh_sach', {}); }
+  catch (e) {
+    if (!conMan()) return;
+    var k0 = frame(td, '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e)) + '</div>' +
+      '<button type="button" class="btn gh" data-zrthu="1" style="margin:16px auto 0;width:auto;padding:0 16px;min-height:44px">Thử lại</button></div>');
+    k0.onclick = function (ev) { if (ev.target.closest('[data-zrthu]')) go(scrZaloRiengDs, true); };
+    return;
+  }
+  if (!conMan()) return;
+  zrDs = ds;
+  zrDsVe();
+}
+
+function zrDsVe() {
+  var kq = zrDs || { ds: [] }, rows = kq.ds || [], loc = zrLocS, hn = kq.hom_nay || '';
+  var dem = zrDem(rows, loc, hn), ds = zrLoc(rows, loc, hn);
+  var chip = function (attr, chu, so, dang, mau) { return posChipNut(attr, chu + ' ' + money(so || 0), dang, false, mau || '#0d9488').replace('style="', 'style="min-height:44px;'); };
+  var hang = function (nd) { return '<div class="cuon-ngang" style="display:flex;flex-direction:row;flex-wrap:nowrap;gap:7px;overflow-x:auto;padding:2px 0">' + nd + '</div>'; };
+  var nhan = function (c) { return '<div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#667085);margin:0 0 -3px">' + c + '</div>'; };
+  var bpDs = Object.keys(dem.bp).filter(function (b) { return b; }).sort(function (a, b) { return a.localeCompare(b, 'vi'); });
+  var hTt = ZR_TT.map(function (x) { return chip('data-zrtt="' + x.k + '"', x.t, dem.tt[x.k], (loc.tt || '') === x.k, x.m === 'r' ? '#b42318' : '#0d9488'); }).join('');
+  var hBp = [chip('data-zrbp=""', 'Mọi bộ phận', dem.bp[''], !loc.bp, '#4338ca')].concat(bpDs.map(function (b) {
+    /* Chip tối đa khoảng 16 ký tự (E2): bỏ phần sau dấu phẩy ("Bán hàng, cửa hàng" thành "Bán hàng"). */
+    return chip('data-zrbp="' + h(b) + '"', h(b.split(',')[0]), dem.bp[b], loc.bp === b, '#4338ca');
+  })).join('');
+  var hNg = ZR_NGAY.map(function (x) { return chip('data-zrngay="' + x.k + '"', x.t, dem.ngay[x.k], (loc.ngay || '') === x.k, '#075985'); }).join('');
+  var chua = rows.filter(function (r) { return r.tt === 'chua' && (r.bo_phan || []).length; }).length;
+  var tim = '<div style="margin:0 12px 8px"><input class="nt" id="zr_tim" type="search" style="height:46px" placeholder="Tìm theo tên, phòng ban" value="' + h(loc.tim || '') + '" aria-label="Tìm nhân viên"></div>';
+  var loc3 = '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' + nhan('Trạng thái') + hang(hTt) + nhan('Bộ phận') + hang(hBp) + nhan('Nối trong') + hang(hNg) + '</div>';
+  var dong;
+  if (!rows.length) dong = '<div class="emp"><div class="e1">👥</div><div>Chưa có tài khoản nhân viên nào đang bật.</div></div>';
+  else if (!ds.length) dong = '<div class="emp"><div class="e1">🔎</div><div>Không có ai khớp bộ lọc.</div><button type="button" class="btn gh" data-zrbo="1" style="margin:16px auto 0;width:auto;padding:0 16px;min-height:44px">Bỏ lọc</button></div>';
+  else dong = '<div class="card" style="padding:0 12px">' + ds.map(function (r, i) {
+    var phu = [r.phong_ban || 'Chưa gắn bộ phận', r.tt === 'noi' || r.tt === 'loi' ? 'nối ' + zrLuc(r.luc_noi) : ''].filter(Boolean).join(' · ');
+    return '<div style="display:flex;flex-direction:row;align-items:center;gap:12px;min-height:64px;padding:10px 0;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' +
+      '<span aria-hidden="true" style="flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#e0e7ff;color:#3730a3;font-weight:700;font-size:15px">' + h(tdChuCai(r.ten)) + '</span>' +
+      '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828);overflow-wrap:anywhere">' + h(r.ten) + '</div>' +
+      '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:2px;overflow-wrap:anywhere">' + h(phu) + '</div></div>' + zrChipTt(r.tt) + '</div>';
+  }).join('') + '</div>';
+  var link = kq.sua_link ? '<div class="sec">Đường mở chat với bot</div><div class="card" style="padding:12px 14px">' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.5;margin-bottom:8px">Dán một lần cho cả tiệm: đường chia sẻ của bot (https://zalo.me/...) lấy ở trang quản lý bot Zalo. Có đường này thì nút Mở Zalo của nhân viên mở thẳng chat với bot.</div>' +
+    '<input class="nt" id="zr_link" style="height:46px" placeholder="https://zalo.me/..." value="' + h(kq.link_bot || '') + '" aria-label="Đường mở chat với bot">' +
+    '<button type="button" class="btn gh" data-zrlink="1" style="margin:8px 0 0;min-height:44px">Lưu đường mở bot</button></div>' : '';
+  var html = '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:0 16px 8px;line-height:1.5">Mỗi người nối Zalo một lần ở Cài đặt > Nhận tin việc qua Zalo, máy gửi riêng việc của bộ phận người đó. ' +
+    'Không cần tạo bot hay thêm bot vào nhóm. Người chưa nối vẫn thấy việc trong app.</div>' + tim + loc3 + dong + link + '<div style="height:16px"></div>';
+  var k = frame('Ai đã nhận tin Zalo', html, chua ? { footer: '<button type="button" class="btn" data-zrnhac="1" style="margin:0;min-height:48px">Nhắc ' + chua + ' người chưa nối</button>' } : null);
+  var o = k.querySelector('#zr_tim');
+  if (o) o.oninput = function () {
+    zrLocS.tim = o.value; var vt = o.selectionStart; zrDsVe();
+    var o2 = document.querySelector('#zr_tim'); if (o2) { o2.focus(); try { o2.setSelectionRange(vt, vt); } catch (e) { } }
+  };
+  zrGan(k, zrDsBam);
+}
+
+async function zrDsBam(e) {
+  var t, conMan = vgbManNay();
+  if ((t = e.target.closest('[data-zrtt]'))) { zrLocS.tt = t.getAttribute('data-zrtt'); zrDsVe(); return; }
+  if ((t = e.target.closest('[data-zrbp]'))) { zrLocS.bp = t.getAttribute('data-zrbp'); zrDsVe(); return; }
+  if ((t = e.target.closest('[data-zrngay]'))) { zrLocS.ngay = t.getAttribute('data-zrngay'); zrDsVe(); return; }
+  if (e.target.closest('[data-zrbo]')) { zrLocS = { tt: '', bp: '', ngay: '', tim: '' }; zrDsVe(); return; }
+  if (e.target.closest('[data-zrlink]')) {
+    var v = (document.getElementById('zr_link') || {}).value || '';
+    busy(true);
+    try { var r = await api('vagabond.zalo_rieng.luu_link', { link: v }); busy(false); zrDs.link_bot = r.link_bot; toast('Đã lưu đường mở bot.', 2500); if (conMan()) zrDsVe(); }
+    catch (er) { busy(false); baoTin(h(errMsg(er)), 'Chưa lưu được'); }
+    return;
+  }
+  if (e.target.closest('[data-zrnhac]')) {
+    var ok = await confirmSheet('Nhắc người chưa nối?', 'Máy bắn thông báo trong app cho người chưa nối Zalo, bấm vào mở thẳng màn Nhận tin việc qua Zalo. Ai chưa bật thông báo trên máy thì không nhận được nhắc này.', 'Nhắc');
+    if (!ok) return;
+    busy(true);
+    try { var n = await api('vagabond.zalo_rieng.nhac_chua_noi', {}); busy(false); baoTin('Đã nhắc tới ' + (n.gui || 0) + ' máy.', 'Đã nhắc'); }
+    catch (er) { busy(false); baoTin(h(errMsg(er)), 'Chưa nhắc được'); }
+  }
 }
 /* ---------------- Tuyển dụng (v622)
 

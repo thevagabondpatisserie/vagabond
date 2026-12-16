@@ -412,6 +412,45 @@ Thông báo bắn cho người phải xử lý bước kế tiếp, theo chức 
 | Phải thêm app ra màn hình chính trước đã. | Làm bước 1 |
 | Trình duyệt này không có Web Push. | Dùng Safari trên iPhone hoặc Chrome trên Android |
 
+## Nhận tin việc qua Zalo riêng
+Từ khoá: nối Zalo, nhận tin việc qua Zalo, Zalo riêng, mã nối, bot nhắc việc, không vào nhóm Zalo, tin việc của bộ phận, ngừng nhận tin Zalo
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên có bộ phận | Nhận tin việc qua Zalo (/nhan-tin-viec-qua-zalo) | [[Mở Zalo]] |
+
+Nối Zalo của mình với bot nhắc việc MỘT lần. Từ đó máy tự nhắn riêng việc của bộ phận mình, không cần vào nhóm Zalo, không ai phải thêm bot.
+
+**Các bước**
+1. Trang chủ, ô [[Cài đặt]], bấm [[Nhận tin việc qua Zalo]].
+2. Bấm [[Mở Zalo]] để mở chat với bot nhắc việc.
+3. Gõ mã 4 số trên màn (Mã nối của bạn) vào chat, bấm Gửi. Mã dùng được 30 phút.
+4. Bot trả lời "Đã nối" và màn đổi sang Đã nối Zalo. Bấm [[Gửi thử cho tôi]] để thử.
+
+Đã nối thì bấm từng loại tin để tắt hay bật lại. Không muốn nhận nữa thì bấm [[Ngừng nhận]]. Zalo không gửi được thì máy báo bằng chuông app, nên nên bật cả [[Bật thông báo trên máy này]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Tài khoản chưa gắn bộ phận | Nhờ quản lý mở tài khoản, chọn ô Phòng ban |
+| Bot không trả lời "Đã nối" | Mã quá 30 phút hoặc gõ sai: bấm [[Lấy mã mới]] |
+
+## Xem ai đã nhận tin Zalo riêng
+Từ khoá: ai đã nối Zalo, ai chưa nối Zalo, nhắc nối Zalo, Zalo từ chối, đường mở bot, danh sách nhận tin Zalo
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, Quản lý cửa hàng, Quản trị | Ai đã nhận tin Zalo (/ai-da-nhan-tin-zalo) | [[Nhắc người chưa nối]] |
+
+Xem từng nhân viên đã nối Zalo riêng chưa, lần gửi gần nhất có bị Zalo từ chối không. Màn trống tới khi nhân viên tự nối.
+
+**Các bước**
+1. Trang chủ, ô [[Cài đặt]], bấm [[Ai đã nhận tin Zalo]].
+2. Lọc bằng chip Đã nối, Chưa nối, Zalo từ chối, chip bộ phận và chip ngày.
+3. Bấm [[Nhắc người chưa nối]]: máy gửi chuông app cho người có bộ phận mà chưa nối.
+
+Quản trị hệ thống dán đường mở chat với bot (dạng https://zalo.me/...) một lần ở ô cuối màn, bấm [[Lưu đường mở bot]]. Chưa dán thì nút Mở Zalo của nhân viên không mở được bot.
+
 ## Chọn tin Zalo cho từng nhóm nhận tin
 Từ khoá: nhóm Zalo, nhóm nhận tin, chọn tin nhận, tìm tin Zalo, tin Zalo nội bộ, 34 loại tin, giờ im, mã nhóm, thêm nhóm Zalo, không nhận được tin Zalo
 

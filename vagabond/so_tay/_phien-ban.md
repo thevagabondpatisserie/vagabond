@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v870
+- Nhận tin việc qua Zalo riêng
+- Xem ai đã nhận tin Zalo riêng
+
 ## v869
 - Ca phát sinh theo giờ tháng và nhật ký sửa giờ
 - Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
