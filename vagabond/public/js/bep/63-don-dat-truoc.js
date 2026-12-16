@@ -536,21 +536,39 @@ function sddThe(r, kq) {
     '<span style="color:#667085">' + h(r.nhan_nguon) + ' · ' + h(r.ma) + '</span></div>' +
     '</div></div>';
 }
+/* #793 (Bán hàng trực tiếp): đơn CÒN PHẢI LÀM là chờ thanh toán, chờ giao, cần xử
+   lý (kể cả đơn tạm dừng vì lỗi: vẫn giữ bánh). Đã giao và đã huỷ chỉ nằm trong
+   tổng của kỳ, không vào số cần làm, không vào lượng cần chuẩn bị, không vào tiền
+   cần thu. Trước đây 24 đơn gồm 16 đã giao vẫn ghi "24 đơn cần làm". */
+var SDD_CON_LAM = { cho_tt: 1, cho_giao: 1, can_xu: 1 };
+function sddConLam(rows) { return (rows || []).filter(function (r) { return !!SDD_CON_LAM[r.tt]; }); }
+/* THUẦN: phạm vi đang xem bằng chữ (ngày, điểm, nguồn), để số tổng và câu rỗng nói rõ đang đếm trong đâu. */
+function sddPhamVi(kq) {
+  var ngay = sdd.tu ? 'ngày ' + String(sdd.tu).slice(8, 10) + '/' + String(sdd.tu).slice(5, 7)
+    : ((sddKhoangNgay().filter(function (x) { return x.k === sdd.ngay; })[0] || { ten: 'mọi ngày tới' }).ten);
+  var p = [String(ngay).charAt(0).toLowerCase() + String(ngay).slice(1)];
+  if (sdd.diem === SDD_CHUA_RO) p.push('chưa rõ điểm');
+  else if (sdd.diem) p.push(sddTenDiem(kq, sdd.diem) || sdd.diem);
+  else p.push('mọi điểm');
+  if (sdd.nguon) p.push(((kq.nguon || []).filter(function (n) { return n.k === sdd.nguon; })[0] || { ten: sdd.nguon }).ten);
+  return p.join(', ');
+}
 function sddChuanBi(rows) {
-  var mon = sddTongMon(rows);
+  var mon = sddTongMon(sddConLam(rows));
   if (!mon.length) return '';
   var dau = mon.slice(0, 4).map(function (m) {
     return '<div style="display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:3px 0"><span>' + h(m.ten) + '</span><b>' + m.sl + '</b></div>';
   }).join('');
   return '<div class="card" style="padding:12px 13px">' +
-    '<div style="font-size:12.5px;color:#475467;letter-spacing:.3px;font-weight:700">CẦN CHUẨN BỊ (KHÔNG TÍNH ĐƠN HUỶ)</div>' + dau +
+    '<div style="font-size:12.5px;color:#475467;letter-spacing:.3px;font-weight:700">CẦN CHUẨN BỊ (ĐƠN CHƯA GIAO)</div>' + dau +
     (mon.length > 4 ? '<button class="btn gh" data-sddmon="1" style="margin:6px 0 0;min-height:44px;width:100%">Xem đủ ' + mon.length + ' món</button>' : '') +
     '</div>';
 }
 /* Thẻ tóm tắt đầu màn (2b.6): số đơn theo trạng thái của phần đang lọc điểm,
    nguồn, ngày; bấm số là lọc trạng thái đó. */
 function sddTomTat(rows, kq, soTre) {
-  var con = rows.filter(function (r) { return r.tt !== 'da_huy'; });
+  var con = sddConLam(rows);
+  var giao = rows.filter(function (r) { return r.tt === 'da_giao'; }).length, huy = rows.filter(function (r) { return r.tt === 'da_huy'; }).length;
   var o = (kq.tt || []).filter(function (t) { return t.k !== 'da_huy'; }).map(function (t) {
     var m = SDD_MAU[t.k], n = rows.filter(function (r) { return r.tt === t.k; }).length, chon = sdd.tt === t.k;
     /* Không dùng lớp btn: giao diện mới cho .btn chiếm trọn hàng, lưới hai cột thành một cột. */
@@ -558,13 +576,15 @@ function sddTomTat(rows, kq, soTre) {
       'border-radius:11px;background:#fff;cursor:pointer;font:inherit;border:' + (chon ? '2px solid ' + m.mau : '1.5px solid #d7dce5') + '"><div style="font-size:13px;color:#475467">' + m.ic + ' ' + h(t.ten) + '</div>' +
       '<div style="font-size:17px;font-weight:800;color:' + (n ? m.mau : '#667085') + '">' + n + ' đơn</div></button>';
   }).join('');
-  var thu = sddTongThu(rows);
+  var thu = sddTongThu(con);
   return (soTre ? '<button type="button" data-sddtre="1" style="display:block;width:calc(100% - 28px);margin:6px 14px;min-height:48px;padding:10px 13px;' +
       'border-radius:12px;border:1.5px solid #fda29b;background:#fef3f2;color:#b42318;font:inherit;font-size:14.5px;font-weight:700;text-align:left;cursor:pointer">' +
       '⚠️ ' + soTre + ' đơn trễ giao: đã qua ngày nhận mà chưa giao xong. Bấm để xem.</button>' : '') +
     '<div class="card" style="padding:12px 13px">' +
-    '<div style="font-size:21px;font-weight:800;margin:0 0 8px">' + con.length + ' đơn cần làm' +
+    '<div data-sddcon style="font-size:21px;font-weight:800;margin:0">' + con.length + ' đơn còn phải làm' +
     (sdd.diem && sdd.diem !== SDD_CHUA_RO ? ' · ' + h(sddTenDiem(kq, sdd.diem)) : '') + '</div>' +
+    '<div data-sddphamvi style="font-size:13px;color:#475467;margin:2px 0 8px;line-height:1.5">Tổng ' + h(sddPhamVi(kq)) + ': ' + rows.length + ' đơn' +
+    (giao ? ' · ' + giao + ' đã giao' : '') + (huy ? ' · ' + huy + ' đã huỷ' : '') + '</div>' +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">' + o + '</div>' +
     (thu ? '<div style="font-size:14px;color:#344054;margin-top:8px">💵 Cần thu khi giao: <b>' + money(thu) + 'đ</b></div>' : '') + '</div>';
 }
@@ -573,7 +593,8 @@ function sddVeDs(rows, kq) {
   if (!ds.length) {
     var coLoc = sdd.tim || sdd.tt || sdd.nguon || sdd.ngay || sdd.diem;
     return '<div class="card"><div class="emp" style="padding:24px"><div class="e1">📒</div><div>' +
-      (coLoc ? 'Không có đơn nào khớp bộ lọc. Bấm Mọi điểm, Mọi nguồn, Tất cả hoặc Mọi ngày để xem hết.' :
+      (coLoc ? 'Không có đơn nào khớp bộ lọc trong ' + h(sddPhamVi(kq)) + (sdd.tt ? ', trạng thái ' + h(((kq.tt || []).filter(function (t) { return t.k === sdd.tt; })[0] || { ten: sdd.tt }).ten) : '') +
+        (sdd.tim ? ', tìm "' + h(sdd.tim) + '"' : '') + '. Bấm Mọi điểm, Mọi nguồn, Tất cả hoặc Mọi ngày để xem hết.' :
         'Chưa có đơn nào trong khoảng ngày này. Đơn lên từ Chat tư vấn khách, trang đặt bánh, Pancake, bánh thiết kế riêng và đơn sỉ đều hiện ở đây theo ngày nhận.') +
       '</div></div></div>';
   }
@@ -711,7 +732,7 @@ function sddSheet(html) {
   return ov;
 }
 function sddXemMon(rows) {
-  var mon = sddTongMon(rows);
+  var mon = sddTongMon(sddConLam(rows));
   sddSheet('<div style="font-size:17px;font-weight:800;margin-bottom:6px">Cần chuẩn bị · ' + mon.length + ' món</div>' +
     mon.map(function (m) {
       return '<div style="display:flex;justify-content:space-between;gap:8px;font-size:14.5px;padding:9px 0;border-top:1px solid #f2f4f7;min-height:44px;align-items:center"><span>' +

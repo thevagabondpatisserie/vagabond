@@ -2964,14 +2964,15 @@ Từ khoá: đơn đặt trước, đơn tương lai, đơn ngày mai, đơn c�
 |---|---|---|
 | Sales, quản lý cửa hàng, Kế toán, giám đốc | Bán hàng, ô Quản lý đơn hàng đặt trước | [[Mở ...]] |
 
-Mọi đơn có ngày nhận (chat, web, Pancake, thiết kế riêng, sỉ, web tại quầy) nằm đúng ngày nhận, kể cả ngày xa. Đơn chat lên thẳng ERP sửa ngay trên màn; đơn khác xử lý ở màn gốc.
+Mọi đơn có ngày nhận nằm đúng ngày nhận, kể cả ngày xa. Đơn chat ERP sửa ngay trên màn; đơn khác xử lý ở màn gốc.
 
 **Các bước**
 1. Bán hàng, bấm ô Quản lý đơn hàng đặt trước (dưới Chat tư vấn khách).
-2. Chọn chip điểm bán (máy nhớ), rồi chip ngày (vuốt ngang). Ngày khác bấm [[Chọn ngày]]. Chip Trễ giao: đã qua ngày nhận (7 ngày gần nhất) mà chưa giao xong.
-3. Khối Cần chuẩn bị: tổng bánh theo món, không tính đơn huỷ.
-4. Mỗi đơn: cột giờ bên trái tô màu trạng thái, đơn xếp theo giờ; bên phải khách, món, ✍️ lời chúc, nơi giao, 💵 tiền thu. Tiêu đề ngày cộng tiền cần thu.
-5. Bấm một đơn (có Sales phụ trách), rồi [[Mở ...]] để xử lý.
+2. Chọn chip điểm bán (máy nhớ), rồi chip ngày. Chip Trễ giao: đã qua ngày nhận mà chưa giao xong.
+3. Số to đầu màn là đơn còn phải làm (chưa giao, chưa huỷ); dòng dưới là tổng của ngày, điểm, nguồn đang xem.
+4. Cần chuẩn bị và Cần thu khi giao chỉ tính đơn chưa giao (cả Cần xử lý).
+5. Mỗi đơn: cột giờ tô màu trạng thái; khách, món, ✍️ lời chúc, nơi giao, 💵 tiền thu.
+6. Bấm một đơn (có Sales phụ trách), rồi [[Mở ...]] để xử lý.
 
 **Đơn nằm ở điểm nào**
 | Nguồn | Điểm bán |
@@ -2985,6 +2986,7 @@ Mọi đơn có ngày nhận (chat, web, Pancake, thiết kế riêng, sỉ, web
 
 **Lưu ý**
 - Đơn chưa biết điểm nằm ở chip Chưa rõ điểm.
+- Lọc không ra đơn: câu báo ghi đúng phạm vi đang lọc.
 - Đơn Pancake ngày xa về sau tối đa 30 phút.
 - Vàng Chờ thanh toán: chọn chuyển khoản hoặc thẻ mà chưa thấy tiền về.
 
