@@ -4,7 +4,7 @@ Trước đây đầu màn đếm mọi đơn chưa huỷ là "đơn cần làm"
 giao vẫn ghi "24 đơn cần làm", khung Cần chuẩn bị và tiền Cần thu khi giao cũng cộng
 cả đơn đã giao. Đơn cần xử lý (tạm dừng vì lỗi) vẫn giữ bánh nên vẫn tính.
 
-Mã của màn chạy thật trong node. Dữ liệu giả, không đụng site.
+Mã của màn chạy thật trong node: ba ca đầu chạy từng hàm, ca cuối nạp cả màn (hanh_vi/so_don_con_lam_793.js). Dữ liệu giả.
 """
 
 import json
@@ -91,3 +91,11 @@ sdd.ngay = ''; sdd.tu = '2026-12-24'; sdd.diem = '_chua_ro'; sdd.nguon = 'chat';
 process.stdout.write(JSON.stringify({ a: sddVeDs([], kq) }));
 """))
 	dung("phạm vi đủ, chữ tìm được thoát", "Không có đơn nào khớp bộ lọc trong ngày 24/12, chưa rõ điểm, Chat, trạng thái Cần xử lý, tìm \"&lt;x&gt;\"" in kq["a"])
+
+
+@ca("#793 Codex #823: nạp cả màn (scrSoDonDatTruoc), bấm chip ngày, điểm, nguồn, trạng thái, Xem đủ món, ô tìm; số trên DOM đúng (hanh_vi/so_don_con_lam_793.js)")
+def _ca_man():
+	r = subprocess.run(["node", os.path.join(os.path.dirname(__file__), "hanh_vi", "so_don_con_lam_793.js")],
+		capture_output=True, text=True, timeout=120)
+	la(r.stdout[-1500:] + r.stderr[-800:], r.returncode, 0)
+	dung("đủ 16 ca", "16 ca đạt, 0 ca hỏng" in r.stdout)
