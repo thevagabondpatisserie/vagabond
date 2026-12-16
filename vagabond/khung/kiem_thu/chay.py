@@ -18,6 +18,7 @@ if GOC not in sys.path:
 
 from vagabond.khung.kiem_thu import thu_cach_ly_243
 from vagabond.khung.kiem_thu import thu_cach_ly_793  # noqa: F401
+from vagabond.khung.kiem_thu import thu_tai_muon_793  # noqa: F401
 from vagabond.khung.kiem_thu import nen  # noqa: E402
 
 # Cai ban Frappe gia TRUOC khi nap bat ky mo dun nghiep vu nao. Neu doi thu
