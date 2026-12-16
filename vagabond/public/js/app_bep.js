@@ -29280,7 +29280,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '879';
+var APPVER = '882';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -72835,7 +72835,7 @@ function zrVe() {
     var ma = kq.ma ? '<div style="margin:4px 0 0;border:2px dashed #33508c;border-radius:16px;padding:10px;text-align:center;font-size:28px;font-weight:800;letter-spacing:.12em;color:#2a2c6b;background:#f3f6fc">VGB ' + h(kq.ma) + '</div>' +
       '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:6px;line-height:1.45">Mã dùng được 30 phút, chỉ nối đúng tài khoản của bạn.</div>'
       : '<div style="font-size:14px;color:#b3261e;line-height:1.5">' + h(kq.loi_ma || 'Chưa lấy được mã.') + '</div>';
-    var buoc1 = kq.link_bot ? 'Bấm <b>Mở Zalo</b> ở dưới' : /* v879: anh Việt thử 16/12, link zalo.me theo tên bot không mở được; đường chắc chắn là qua danh sách thành viên nhóm. */
+    var buoc1 = kq.link_bot ? 'Bấm <b>Mở Zalo</b> ở dưới' : /* v882: anh Việt thử 16/12, link zalo.me theo tên bot không mở được; đường chắc chắn là qua danh sách thành viên nhóm. */
       'Trong Zalo, mở một nhóm nội bộ có bot của tiệm, vào <b>Quản lý thành viên</b>, bấm vào bot (dòng ghi Tài khoản Bot), bấm nút <b>nhắn tin</b>';
     html = hero('Nhận tin việc qua Zalo', 'Nối một lần. Máy tự gửi việc của bộ phận ' + h(bp) + ' vào Zalo riêng của bạn.') +
       '<div class="sec">3 bước, khoảng 30 giây</div><div class="card" style="padding:0 14px">' +

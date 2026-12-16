@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v879
+## v882
 - Nhận tin việc qua Zalo riêng
 - Xem ai đã nhận tin Zalo riêng
 
