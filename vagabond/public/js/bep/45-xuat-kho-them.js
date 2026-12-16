@@ -1292,7 +1292,7 @@ async function scrNhanDcXacNhan(phieu) {
 var TBI = { cai: null, ds: null, tt: 'can_lam', diem: '', loai: '', han: '', tim: '', d: null, f: null, g: null, luot: 0 };
 var tbiKhoiPhuc = null, tbiGhiKhoiPhuc = null;
 var TBI_NUT = 'min-height:48px;font-size:15px;margin:0';
-var TBI_IC = { 'Tủ đông': '🧊', 'Tủ mát': '🧊', 'Máy lạnh': '❄️', 'Khác': '🔧' };
+var TBI_IC = { 'Tủ đông': '🧊', 'Tủ mát': '🧊', 'Máy lạnh': '❄️', 'Dàn nóng': '☀️', 'Khác': '🔧' };
 /* Chip trạng thái trên từng dòng (2b điều 3): đỏ cần xử, vàng sắp tới, xanh đúng hạn, xám. */
 var TBI_TT = [['can_lam', 'Cần làm'], ['Đang hỏng', 'Đang hỏng'], ['Quá hạn', 'Quá hạn'], ['Sắp tới hạn', 'Sắp tới hạn'],
   ['Đúng hạn', 'Đúng hạn'], ['Không nhắc lịch', 'Không nhắc'], ['Ngưng dùng', 'Ngưng dùng']];
@@ -1592,12 +1592,13 @@ function scrTbiSua(name) {
     '<div style="display:flex;gap:12px">' + tbiOAnh('tbiAnhMay', f.anh, 'Ảnh máy', 'chụp cả máy, thấy tem hãng') + '</div>' +
     tbiNhan('Tên máy') + '<input class="nt" id="tbiTen" maxlength="80" placeholder="Ví dụ: Tủ đông đứng 2 cánh" value="' + h(f.ten_may) + '" style="height:46px">' +
     tbiNhan('Loại máy') + tbiChipChon('loai', cai.loai, f.loai) +
+    '<div class="mut" style="font-size:13px;margin-top:4px">Máy lạnh là dàn lạnh trong phòng. Dàn nóng ngoài trời khai thành một máy riêng, dán tem riêng.</div>' +
     tbiNhan('Điểm đặt máy') + tbiThe('tbiDiem', tenDiem, '', 'Chọn điểm') +
     tbiNhan('Bộ phận dùng máy', 'nhận tin khi máy hỏng, quá hạn') + tbiChipChon('bo_phan_dung', cai.bo_phan, f.bo_phan_dung) +
     tbiNhan('Chỗ đặt', 'để Kho tìm nhanh') + '<input class="nt" id="tbiCho" maxlength="140" placeholder="Ví dụ: góc trái cạnh bồn rửa" value="' + h(f.cho_dat) + '" style="height:46px">' +
     tbiNhan('Vệ sinh bao nhiêu ngày một lần', '0 là không nhắc') +
     '<input class="nt" id="tbiCk" inputmode="numeric" placeholder="' + h(f.loai && cai.chu_ky[f.loai] != null ? cai.chu_ky[f.loai] + ' (mặc định của ' + f.loai.toLowerCase() + ')' : 'Ví dụ: 30') + '" value="' + h(f.chu_ky_ngay) + '" style="height:46px">' +
-    '<div class="mut" style="font-size:13px;margin-top:4px">Để trống thì dùng mặc định: tủ đông, tủ mát 30 ngày, máy lạnh 60 ngày.</div>' +
+    '<div class="mut" style="font-size:13px;margin-top:4px">Để trống thì dùng mặc định: tủ đông, tủ mát 30 ngày, máy lạnh 60 ngày, dàn nóng 90 ngày.</div>' +
     (name ? '' : tbiNhan('Lần vệ sinh gần nhất trước khi có sổ', 'không nhớ thì để trống') +
       '<input class="nt" id="tbiTruoc" type="date" value="' + h(f.lan_ve_sinh_truoc) + '" max="' + h(cai.hom_nay) + '" style="height:46px">') +
     tbiNhan('Thợ quen', 'không bắt buộc') + tbiThe('tbiTho', f.ten_tho || f.tho, '', 'Chọn nhà cung cấp sửa máy') +
@@ -1634,7 +1635,7 @@ function scrTbiSua(name) {
       if (TBI.f === f) TBI.f = null;
       if (!tbiConDung(dau)) return tbiLuuKhiDaRoi(r, f.name ? 'Đã lưu máy ' + r.ten_may + '.' : 'Đã thêm máy ' + r.ten_may + '.');
       TBI.d = r;
-      toast(f.name ? 'Đã lưu máy.' : 'Đã thêm máy. Bấm In tem QR để dán lên máy.', 4000);
+      toast(f.name ? 'Đã lưu máy.' : (r.loai === 'Máy lạnh' ? 'Đã thêm máy. In tem QR, rồi bấm Thêm máy để khai dàn nóng của máy này.' : 'Đã thêm máy. Bấm In tem QR để dán lên máy.'), 5000);
       go(scrTbiCt, true);
     } catch (e) { busy(0); nl.disabled = false; if (tbiConDung(dau)) baoTin(errMsg(e)); else toast(errMsg(e), 6000); }
   };

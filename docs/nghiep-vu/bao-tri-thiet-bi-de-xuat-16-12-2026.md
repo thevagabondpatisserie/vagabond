@@ -60,3 +60,8 @@ Không cần code: quản lý tạo trong Giao việc tự động (Công việc
 1. Chọn A, B hay C (khuyên B).
 2. Chu kỳ vệ sinh mặc định: tủ đông 30 ngày, tủ mát 30 ngày, máy lạnh 60 ngày (dàn lạnh) và 90 ngày (dàn nóng)? Kho sửa từng máy được.
 3. Báo hỏng gửi ai ngoài Kho: quản lý cửa hàng của điểm đó?
+
+## Anh đã chốt (16/12/2026)
+1. Hướng B.
+2. Tủ đông, tủ mát 30 ngày; máy lạnh tách dàn nóng: loại Máy lạnh (dàn lạnh) 60 ngày, loại Dàn nóng 90 ngày, khai thành hai dòng, mỗi dòng một tem QR.
+3. Báo hỏng gửi Kho và nhóm Zalo của bộ phận dùng máy.

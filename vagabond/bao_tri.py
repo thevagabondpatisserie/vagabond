@@ -34,10 +34,12 @@ import re
 DT_MAY = "Vagabond Thiet Bi"
 DT_GHI = "Vagabond Bao Tri"
 
-LOAI_MAY = ("Tủ đông", "Tủ mát", "Máy lạnh", "Khác")
-# Chu kỳ mặc định khi thêm máy (anh Việt chưa cho số khác, dùng số em khuyên 16/12/2026).
+# "Máy lạnh" là dàn lạnh trong phòng. Dàn nóng ngoài trời khai thành một máy riêng, tem QR riêng,
+# chu kỳ riêng (anh Việt chọn tách dàn nóng 16/12/2026): mỗi máy vẫn một chu kỳ, không thêm cột.
+LOAI_MAY = ("Tủ đông", "Tủ mát", "Máy lạnh", "Dàn nóng", "Khác")
+# Chu kỳ mặc định khi thêm máy (số em khuyên, anh Việt chốt tách dàn nóng 90 ngày 16/12/2026).
 # Kho sửa được từng máy. 0 là "không nhắc lịch" (máy chỉ ghi báo hỏng, sửa).
-CHU_KY_MAC_DINH = {"Tủ đông": 30, "Tủ mát": 30, "Máy lạnh": 60, "Khác": 90}
+CHU_KY_MAC_DINH = {"Tủ đông": 30, "Tủ mát": 30, "Máy lạnh": 60, "Dàn nóng": 90, "Khác": 90}
 CHU_KY_TOI_DA = 365
 
 BO_PHAN_DUNG = ("Cửa hàng", "Bếp", "Kho")

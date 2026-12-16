@@ -56,7 +56,7 @@ function appMoi(khoChung, sua) {
   g.__api = function (m, a) {
     goi.push(m.replace('vagabond.', ''));
     if (m === 'vagabond.bao_tri.cai_dat') return Promise.resolve({ diem: [{ ma: 'Q1', ten: 'Điểm giả Q1' }, { ma: 'Q3', ten: 'Điểm giả Q3' }],
-      loai: ['Tủ đông', 'Tủ mát', 'Máy lạnh', 'Khác'], loi_hong: ['Không lạnh', 'Khác'], bo_phan: ['Cửa hàng', 'Bếp', 'Kho'],
+      loai: ['Tủ đông', 'Tủ mát', 'Máy lạnh', 'Dàn nóng', 'Khác'], loi_hong: ['Không lạnh', 'Khác'], bo_phan: ['Cửa hàng', 'Bếp', 'Kho'],
       chu_ky: {}, sua: sua ? 1 : 0, nhac_bat: 1, hom_nay: '2026-12-16' });
     if (m === 'vagabond.bao_tri.danh_sach') return Promise.resolve({ ds: SO, hom_nay: '2026-12-16' });
     if (m === 'vagabond.bao_tri.chi_tiet') {
