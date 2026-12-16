@@ -966,7 +966,7 @@ la("chinh noi khai quyen cung khong duoc co Bo phan dat hang",
    "Bộ phận đặt hàng" in _q_src, False)
 
 # --- Mot noi khai, khong co ban sao ---
-la("co mot noi duy nhat khai quyen Thu mua", "QUYEN_THU_MUA = {" in _q_src, True)
+la("co mot noi duy nhat khai quyen Thu mua", _q_src.count("\nQUYEN_THU_MUA = ") == 1, True)
 for _t, _n in ((_mh_src, "mua_hang"), (_dy_src, "duyet_ycmh"), (_ncc_src, "ncc"), (_bg_src, "bang_gia")):
 	la("%s nap quyen tu quyen_phan_he chu khong chep lai" % _n,
 	   "from vagabond.quyen_phan_he import" in _t, True)
@@ -4410,9 +4410,15 @@ def _nap_ham_vcl43():
 	for _hs in ("VAI_QLCH", "VAI_MARKETING"):
 		exec(compile(re.search(r"^%s = .*$" % _hs, _vch, re.M).group(0),
 					 "vai_cua_hang:%s" % _hs, "exec"), mt, mt)
+	# v879 (#825): VAI_THU_MUA lay tu quyen_phan_he.VAI_LAM_THU_MUA (mot nguon).
+	_qph = open("vagabond/quyen_phan_he.py", encoding="utf-8").read()
+	for _hs in ("ROLE_THU_MUA", "VAI_LAM_THU_MUA"):
+		exec(compile(re.search(r"^%s = .*$" % _hs, _qph, re.M).group(0),
+					 "quyen_phan_he:%s" % _hs, "exec"), mt, mt)
 	for ten in ("VAI_KE_TOAN", "VAI_THU_MUA", "VAI_KHO", "VAI_GIAM_DOC",
 			"VAI_QUAN_LY", "VAI_SALES", "VAI_MKT"):
-		m = re.search(r"^%s = \{.*?\}" % re.escape(ten), src, re.S | re.M)
+		m = (re.search(r"^%s = \{.*?\}" % re.escape(ten), src, re.S | re.M)
+			or re.search(r"^%s = set\(\w+\).*$" % re.escape(ten), src, re.M))
 		exec(compile(m.group(0), "viec_can_lam:%s" % ten, "exec"), mt, mt)
 	# v699: loai onboard lay vai tu tuyen_dung.py va onboard.py (import, mot nguon).
 	# Doc dung dong khai bao trong ma nguon, khong go lai chuoi o day.

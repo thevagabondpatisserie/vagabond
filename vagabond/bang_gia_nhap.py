@@ -52,9 +52,10 @@ vốn thật đã do chính tờ hoá đơn này quyết rồi.
 import frappe
 from frappe.utils import flt, nowdate
 
-from vagabond import dvt_mua
+from vagabond import dvt_mua, gia_mua
 
-TEN_BANG_GIA = "Bảng giá nhập"
+# #825: tên bảng và phép ghi một dòng nằm ở gia_mua.py (một nguồn cho mọi màn).
+TEN_BANG_GIA = gia_mua.BANG_GIA_MAC_DINH
 
 
 # ------------------------------------------------------------- phần thuần
@@ -91,61 +92,22 @@ def ly_do_bo_qua(ma_hang, dvt_dong, he_so_dong, gia, dvt_ncc=""):
 	return ""
 
 
-def dang_ke(gia_cu, gia_moi, nguong=0.005):
-	"""Giá có thật sự đổi không, hay chỉ là sai số làm tròn. THUẦN.
-
-	Không có phép này thì mỗi lần ghi sổ một tờ hoá đơn là một dòng ghi chú
-	mới trên bảng giá dù giá y hệt, và sau ba tháng không ai đọc nổi lịch
-	sử của một món nào nữa.
-	"""
-	try:
-		a = float(gia_cu or 0)
-		b = float(gia_moi or 0)
-	except (TypeError, ValueError):
-		return False
-	return abs(a - b) > float(nguong)
+# Giữ tên cũ cho ca kiểm và chỗ đang gọi; phép nằm ở gia_mua.py.
+dang_ke = gia_mua.dang_ke
 
 
 # ------------------------------------------------------- phần cần Frappe
 
 
 def _ghi_mot_dong(ma_hang, dvt, gia, ngay, so_hd, ten_hd):
-	"""Đặt lại giá của một món trong Bảng giá nhập. Trả 'sua', 'them' hoặc ''."""
-	ten = frappe.db.get_value(
-		"Item Price", {"item_code": ma_hang, "price_list": TEN_BANG_GIA, "uom": dvt}, "name"
+	"""Đặt lại giá của một món trong bảng giá mua mặc định. Trả 'sua', 'them' hoặc ''."""
+	# Số hoá đơn đi qua phép %% thứ hai trong ghi_gia: nhân đôi dấu % có sẵn.
+	nguon = tuple(str(x or "").replace("%", "%%") for x in (so_hd or ten_hd, ten_hd))
+	return gia_mua.ghi_gia(
+		ma_hang, dvt, gia, ngay,
+		"Giá nhập đổi từ %%(cu)s thành %%(moi)s mỗi %%(dvt)s, theo hoá đơn %s (%s)." % nguon,
+		"Dựng giá nhập %%(moi)s mỗi %%(dvt)s theo hoá đơn %s (%s)." % nguon,
 	)
-	if ten:
-		cu = flt(frappe.db.get_value("Item Price", ten, "price_list_rate"))
-		if not dang_ke(cu, gia):
-			return ""
-		doc = frappe.get_doc("Item Price", ten)
-		doc.price_list_rate = gia
-		doc.valid_from = ngay
-		doc.flags.ignore_permissions = True
-		doc.save()
-		doc.add_comment(
-			"Comment",
-			"Giá nhập đổi từ %s thành %s mỗi %s, theo hoá đơn %s (%s)."
-			% (cu, gia, dvt, so_hd or ten_hd, ten_hd),
-		)
-		return "sua"
-
-	doc = frappe.get_doc({
-		"doctype": "Item Price",
-		"item_code": ma_hang,
-		"price_list": TEN_BANG_GIA,
-		"uom": dvt,
-		"price_list_rate": gia,
-		"valid_from": ngay,
-		"buying": 1,
-	})
-	doc.flags.ignore_permissions = True
-	doc.insert(ignore_permissions=True)
-	doc.add_comment(
-		"Comment",
-		"Dựng giá nhập %s mỗi %s theo hoá đơn %s (%s)." % (gia, dvt, so_hd or ten_hd, ten_hd),
-	)
-	return "them"
 
 
 def cap_nhat_tu_hoa_don(doc, method=None):

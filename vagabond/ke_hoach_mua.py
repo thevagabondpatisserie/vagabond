@@ -482,42 +482,33 @@ def _chon_mua(mua, ds):
 
 
 def _don_vi(cac_ma):
-	"""Đơn vị kho, đơn vị mua, hệ số và giá một đơn vị mua của từng mã."""
+	"""Đơn vị kho, đơn vị mua, hệ số và giá một đơn vị mua của từng mã.
+
+	#825: giá lấy từ gia_mua.gia_kho (bảng giá mua mặc định mà đơn mua đọc, rồi
+	giá mua lần cuối), không tự đọc "Standard Buying" nữa."""
 	if not cac_ma:
 		return {}
-	from vagabond.bang_gia import BANG_GIA_MUA
+	from vagabond import gia_mua
 
 	ra = {}
 	for i in frappe.get_all("Item", filters={"name": ["in", cac_ma]},
-			fields=["name", "item_name", "stock_uom", "purchase_uom", "last_purchase_rate", "image"], limit_page_length=0):
+			fields=["name", "item_name", "stock_uom", "purchase_uom", "image"], limit_page_length=0):
 		ra[i["name"]] = {"ten": i.get("item_name") or i["name"], "dvt": i.get("stock_uom") or "",
-			"dvt_mua": i.get("purchase_uom") or "", "he_so": 1.0, "gia_mua": None, "anh": i.get("image") or "",
-			"_gia_kho": _so(i.get("last_purchase_rate"))}
+			"dvt_mua": i.get("purchase_uom") or "", "he_so": 1.0, "gia_mua": None, "nguon_gia": "",
+			"anh": i.get("image") or ""}
 	hs = {}
 	for r in frappe.get_all("UOM Conversion Detail", filters={"parent": ["in", cac_ma], "parenttype": "Item"},
 			fields=["parent", "uom", "conversion_factor"], limit_page_length=0):
 		hs[(r["parent"], r["uom"])] = _so(r.get("conversion_factor"))
-	gia = {}
-	for r in frappe.get_all("Item Price", filters={"item_code": ["in", cac_ma], "price_list": BANG_GIA_MUA, "buying": 1},
-			fields=["item_code", "price_list_rate", "uom", "modified"], order_by="modified asc", limit_page_length=0):
-		gia[r["item_code"]] = r  # dòng sửa sau cùng thắng
+	gia = gia_mua.gia_kho(list(ra))
 	for ma, o in ra.items():
 		if o["dvt_mua"] and o["dvt_mua"] != o["dvt"] and hs.get((ma, o["dvt_mua"]), 0) > EPS:
 			o["he_so"] = hs[(ma, o["dvt_mua"])]
 		else:
 			o["dvt_mua"] = o["dvt"]
-		g = gia.get(ma)
-		if g and _so(g.get("price_list_rate")) > 0:
-			dv_gia = g.get("uom") or o["dvt"]
-			if dv_gia == o["dvt_mua"]:
-				o["gia_mua"] = _so(g["price_list_rate"])
-			elif dv_gia == o["dvt"]:
-				o["gia_mua"] = _so(g["price_list_rate"]) * o["he_so"]
-			elif hs.get((ma, dv_gia), 0) > EPS:
-				o["gia_mua"] = _so(g["price_list_rate"]) / hs[(ma, dv_gia)] * o["he_so"]
-		if o["gia_mua"] is None and o["_gia_kho"] > 0:
-			o["gia_mua"] = o["_gia_kho"] * o["he_so"]
-		o.pop("_gia_kho", None)
+		g = gia.get(ma) or {}
+		o["gia_mua"] = gia_mua.theo_don_vi(g.get("gia"), o["he_so"])
+		o["nguon_gia"] = g.get("nguon") or ""
 	return ra
 
 

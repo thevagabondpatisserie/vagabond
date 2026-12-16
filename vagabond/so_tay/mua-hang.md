@@ -388,6 +388,40 @@ Giá mua khai ở đây tự điền vào đơn mua hàng và dùng để tính 
 **Lưu ý**
 - Món nằm ở thẻ Thiếu quy đổi thì giá vốn đang sai, khai bù sớm.
 - Giá bao nhiêu, mua nhà nào: việc này do giám đốc quyết. Màn này chỉ ghi lại.
+- Dòng ghi "Chưa có trong bảng giá, đang lấy giá mua lần cuối" là món chưa khai giá, máy tạm lấy giá đơn mua gần nhất. Bấm vào dòng để khai.
+
+## Một giá mua chung cho Bảng giá, Gom yêu cầu mua và Kế hoạch mua hàng
+Từ khoá: giá mua lệch, ba màn ba giá, giá mua lần cuối, Bảng giá nhập, Standard Buying, giá đơn mua, nguồn giá, giá vốn tạm tính
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kế toán | Bảng giá (/bang-gia), Gom yêu cầu mua, Kế hoạch mua hàng | [[Lưu giá]] |
+
+Từ bản này ba màn đọc cùng MỘT giá mua: giá trong bảng giá mua mà đơn mua hàng tự điền (Cài đặt mua hàng, thường là Bảng giá nhập). Trước đây Bảng giá mua ghi vào một bảng khác nên giá khai không tới được đơn mua, còn Gom yêu cầu mua lấy giá đơn mua gần nhất.
+
+**Các bước**
+1. Mở Bảng giá, khai giá mỗi đơn vị mua như mục Khai bảng giá mua. Bấm [[Lưu giá]].
+2. Mở Gom yêu cầu mua hoặc Kế hoạch mua hàng: giá của món đó đã là giá vừa khai.
+3. Đơn mua lập từ Gom yêu cầu mua mang đúng giá đó.
+
+**Lưu ý**
+- Món chưa có trong bảng giá thì máy tạm lấy giá đơn mua gần nhất, chưa có cả hai thì để trống, không ghi 0.
+- Hoá đơn mua đã ghi sổ tự cập nhật bảng giá, nên giá mới nhất theo ngày luôn được chọn.
+- Giá vốn tạm tính của món cũng chọn dòng giá mới nhất, không còn lấy dòng cũ theo đơn vị kho.
+
+## Việc mua hàng chỉ tới người làm Thu mua
+Từ khoá: Việc cần làm, Bộ phận đặt hàng, Thu mua, Purchase User, Purchase Manager, vai thu mua, việc thu mua hiện cho cửa hàng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, cửa hàng | Việc cần làm | Không có nút mới |
+
+Việc của Thu mua (duyệt yêu cầu mua, đơn mua chờ, đề nghị chi, hồ sơ thanh toán, Gom yêu cầu mua, hoá đơn nhà cung cấp, nhập kho) chỉ hiện cho tài khoản có vai Thu mua, Purchase User, Purchase Manager hoặc AP Officer. Người chỉ có vai Bộ phận đặt hàng (nhân viên cửa hàng gửi yêu cầu mua) không còn thấy các việc này.
+
+**Lưu ý**
+- Nhân viên cửa hàng vẫn tạo phiếu yêu cầu mua và xem phiếu của mình như cũ.
+- Thủ kho có thêm vai Bộ phận đặt hàng giờ chỉ thấy việc nhập kho của kho mình.
+- Ai cần làm thu mua mà mất việc thì nhờ quản trị gán vai Thu mua ở Đổi gói chức vụ và phân quyền cho nhân viên.
 
 ## Luồng duyệt phiếu chi 3 cấp (trả tiền nhà cung cấp)
 Từ khoá: duyệt chi, phiếu chi, APP, trả tiền nhà cung cấp, thanh toán NCC, duyệt 3 cấp, gửi kiểm tra, xác nhận hợp lệ, giám đốc duyệt chi, trả lại, uỷ nhiệm chi, UNC, xác nhận đã chuyển tiền, payment entry

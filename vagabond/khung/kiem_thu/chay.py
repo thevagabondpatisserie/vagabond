@@ -588,6 +588,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_viec_dung_nguoi_839,
 	# v854 bản tin Có gì mới trong app, việc theo bộ phận, cùng nguồn _phien-ban.md (anh Việt 16/12/2026).
 	thu_ban_tin_847,
+	# v879 một nguồn giá mua (Bảng giá nhập) và vai Thu mua gom một chỗ (anh Việt chốt 16/12/2026, #825).
+	thu_gia_mua_879,
 )
 
 

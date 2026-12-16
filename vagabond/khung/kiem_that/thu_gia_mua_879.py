@@ -1,0 +1,75 @@
+"""v879 Một nguồn giá mua (#825): ca tích hợp trên ERPNext thật.
+
+Cài đặt mua hàng của ca là bản RIÊNG (singles_rieng), trỏ vào một bảng giá mua
+thử tên ngẫu nhiên. Mã hàng thử, không đọc hay ghi giá của mã thật.
+  - Khai giá trên màn Bảng giá mua ghi đúng bảng giá trong Cài đặt mua hàng
+    (bảng mà đơn mua của ERPNext đọc), không ghi vào Standard Buying;
+  - gia_mua.gia_kho, Gom yêu cầu mua và Kế hoạch mua hàng đọc cùng một giá;
+  - ERPNext điền đúng giá đó vào dòng đơn mua khi đơn dùng bảng giá này;
+  - mã chưa có trong bảng giá thì lấy giá mua lần cuối, có ghi nguồn.
+Savepoint của nen.py, không commit.
+"""
+import frappe
+from vagabond import bang_gia, gia_mua, gom_mua
+from vagabond.khung.kiem_that import nen
+from vagabond.khung.kiem_that.nen import ca, cong_ty, dung, la
+from vagabond.khung.kiem_that.thu_ma_cap_so import _mon_thu
+
+
+def _bang_thu():
+	ten = "Bảng giá mua kiểm 879 " + frappe.generate_hash(length=8)
+	d = frappe.get_doc({"doctype": "Price List", "price_list_name": ten, "buying": 1, "selling": 0,
+		"enabled": 1, "currency": frappe.db.get_value("Company", cong_ty(), "default_currency") or "VND"})
+	d.insert(ignore_permissions=True)
+	nen._DA_TAO.append(("Price List", d.name))
+	frappe.db.set_single_value("Buying Settings", "buying_price_list", d.name)
+	return d.name
+
+
+@ca("v879 bench #825: khai giá trên Bảng giá mua ghi vào bảng giá của Cài đặt mua hàng; Gom yêu cầu mua, Kế hoạch mua hàng và đơn mua của ERPNext đọc cùng một giá")
+def _():
+	bang = _bang_thu()
+	la("gia_mua đọc bảng giá trong Cài đặt mua hàng", gia_mua.bang_gia_mua(), bang)
+	ma = _mon_thu("BASS-KT879-" + frappe.generate_hash(length=8))
+	dvt = frappe.db.get_value("Item", ma, "stock_uom")
+	bang_gia.dat_gia(ma, 1234)
+	la("một dòng giá trong bảng của ca",
+		frappe.get_all("Item Price", filters={"item_code": ma, "price_list": bang}, pluck="price_list_rate"), [1234.0])
+	la("không ghi vào Standard Buying",
+		frappe.get_all("Item Price", filters={"item_code": ma, "price_list": "Standard Buying"}, pluck="name"), [])
+	la("gia_kho đọc đúng giá và nguồn", gia_mua.gia_kho([ma])[ma], {"gia": 1234.0, "nguon": gia_mua.NGUON_BANG})
+	la("Gom yêu cầu mua cùng giá", gom_mua._gia_anh([ma])[0][ma], 1234.0)
+	from vagabond import ke_hoach_mua
+	o = ke_hoach_mua._don_vi([ma])[ma]
+	la("Kế hoạch mua hàng cùng giá", (o["gia_mua"], o["nguon_gia"]), (1234.0, gia_mua.NGUON_BANG))
+	from erpnext.stock.get_item_details import get_item_details
+	ct = get_item_details({"item_code": ma, "company": cong_ty(), "doctype": "Purchase Order",
+		"buying_price_list": bang, "price_list_currency": frappe.db.get_value("Price List", bang, "currency"),
+		"plc_conversion_rate": 1, "conversion_rate": 1, "qty": 1, "uom": dvt, "conversion_factor": 1,
+		"transaction_date": frappe.utils.nowdate()})
+	la("ERPNext điền giá đó vào dòng đơn mua", float(ct.get("price_list_rate") or 0), 1234.0)
+
+	bang_gia.dat_gia(ma, 1500)
+	la("khai lại: vẫn một dòng, giá mới",
+		frappe.get_all("Item Price", filters={"item_code": ma, "price_list": bang}, pluck="price_list_rate"), [1500.0])
+	la("gia_kho theo giá mới", gia_mua.gia_kho([ma])[ma]["gia"], 1500.0)
+
+
+@ca("v879 bench #825: mã chưa có trong bảng giá mua thì lấy giá mua lần cuối, ghi nguồn; chưa có cả hai thì để trống, không về 0 giả")
+def _():
+	_bang_thu()
+	a = _mon_thu("BASS-KT879A-" + frappe.generate_hash(length=8))
+	b = _mon_thu("BASS-KT879B-" + frappe.generate_hash(length=8))
+	frappe.db.set_value("Item", a, "last_purchase_rate", 777)
+	g = gia_mua.gia_kho([a, b])
+	la("giá mua lần cuối", g[a], {"gia": 777.0, "nguon": gia_mua.NGUON_LAN_CUOI})
+	la("chưa có giá", g[b], {"gia": None, "nguon": ""})
+	dung("Bảng giá mua báo nguồn giá mua lần cuối",
+		any(r.get("ma") == a and r.get("nguon") == gia_mua.NGUON_LAN_CUOI for r in _hang(a)))
+
+
+def _hang(ma):
+	return bang_gia.danh_sach(tu_khoa=ma).get("rows") or []
+
+
+nen.cai_dat_rieng_cho_tep(__name__, "Buying Settings")
