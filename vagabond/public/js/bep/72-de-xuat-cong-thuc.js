@@ -258,7 +258,10 @@ function scrDxSua(name) {
     body += '<div class="sec">Thành phần</div>' + (dl.dong.length ? dl.dong.map(theDong).join('')
       : '<div class="emp" style="padding:20px"><div class="e2">Chưa có thành phần nào</div></div>') +
       (sua ? '<div class="row2"><button class="btn gh" id="dxThemCo" style="' + DX_NUT + '">+ Mã có sẵn</button>' +
-        (dc ? '' : '<button class="btn gh" id="dxThemMoi" style="' + DX_NUT + '">+ Thành phần mới</button>') + '</div>' : '');
+        (dc ? '' : '<button class="btn gh" id="dxThemMoi" style="' + DX_NUT + '">+ Thành phần mới</button>') + '</div>' +
+        /* v859: người làm công thức tính thử trên bảng tính rồi nhập cả tệp, khỏi gõ từng dòng. */
+        (dc ? '' : '<div class="row2" style="margin-top:8px"><button class="btn gh" id="dxExcel" style="' + DX_NUT + '">⬆️ Nhập từ Excel</button>' +
+          '<button class="btn gh" id="dxMau" style="' + DX_NUT + '">⬇️ Tải tệp mẫu</button></div>') : '');
     body += '<div class="sec">Giá vốn dự kiến</div><div class="card" style="padding:12px 13px">' + hopGia() + '</div>' + thieuGia() + ketQua();
     var nut = sua ? '<div class="row2"><button class="btn gh" id="dxLuu" style="' + DX_NUT + '">💾 Lưu nháp</button>' +
       '<button class="btn gr" id="dxGui" style="' + DX_NUT + '">📤 Gửi Kế toán</button></div>' +
@@ -379,6 +382,31 @@ function scrDxSua(name) {
       v = (v || '').trim().replace(/cm$/i, '').trim();
       if (v && dl.sizes.indexOf(v) < 0) { dl.sizes.push(v); draw(); }
     };
+    var mau = document.getElementById('dxMau');
+    if (mau) mau.onclick = async function () {
+      busy(1);
+      try { var r = await api('vagabond.de_xuat_cong_thuc_excel.mau_excel', {}); bcTaiVe(r.ten_file, r.b64, r.kieu); }
+      catch (er) { toast(errMsg(er), 6000); }
+      finally { busy(0); }
+    };
+    var ex = document.getElementById('dxExcel');
+    if (ex) ex.onclick = function () {
+      dxChonTep(async function (b64) {
+        var r;
+        busy(1);
+        try { r = await api('vagabond.de_xuat_cong_thuc_excel.doc_excel', { b64: b64 }); }
+        catch (er) { busy(0); return baoTin(errMsg(er), 'Chưa đọc được tệp'); }
+        busy(0);
+        if (!conMan()) return;
+        if (r.so_loi) return baoTin(r.so_loi + ' chỗ cần sửa trong tệp:\n' + (r.loi || []).slice(0, 10).join('\n') + '\n\nPhiếu chưa đổi gì. Sửa tệp rồi nhập lại.', 'Tệp còn lỗi');
+        var tom = dxTomTatExcel(r);
+        if (dl.dong.length && !await confirmSheet('Thay thành phần đang có?', 'Phiếu đang có ' + dl.dong.length + ' thành phần. Nhập tệp sẽ thay hết bằng ' + tom + '.', 'Thay bằng tệp')) return;
+        if (!conMan()) return;
+        dl.sizes = r.du_lieu.sizes; dl.dong = r.du_lieu.dong;
+        draw();
+        toast('Đã nạp ' + tom + '. Xem lại rồi bấm Lưu nháp.', 6000);
+      });
+    };
     var lu = document.getElementById('dxLuu');
     if (lu) lu.onclick = function () { dxLuu(false); };
     var gu = document.getElementById('dxGui');
@@ -470,6 +498,27 @@ function scrDxSua(name) {
   }
 
   draw();
+}
+
+/* THUẦN: lời tóm tắt tệp Excel vừa đọc. */
+function dxTomTatExcel(r) {
+  var d = (r && r.du_lieu) || { sizes: [], dong: [] };
+  return d.dong.length + ' thành phần (' + (r.so_co_san || 0) + ' mã có sẵn, ' + (r.so_moi || 0) + ' thành phần mới), ' + d.sizes.length + ' size';
+}
+
+/* Mở hộp chọn tệp .xlsx, đọc thành base64 rồi gọi xong(b64). */
+function dxChonTep(xong) {
+  var inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = '.xlsx';
+  inp.onchange = function () {
+    var f = inp.files && inp.files[0];
+    if (!f) return;
+    var fr = new FileReader();
+    fr.onload = function () { xong(String(fr.result).split(',')[1] || ''); };
+    fr.readAsDataURL(f);
+  };
+  inp.click();
 }
 
 function dxCon(x, sua) {

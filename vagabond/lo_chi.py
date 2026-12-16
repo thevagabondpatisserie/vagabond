@@ -108,6 +108,9 @@ SO_NGAY_TRUNG = 30
 DONG_DAU = 3
 CAU_SO_DU = ("Số dư khả dụng: chưa kiểm. Máy chỉ thấy số dư SePay báo, không gồm "
 	"hạn mức thấu chi. Kế toán xem trên MB Biz trước khi duyệt OTP.")
+# v861: câu đầu của lý do "tài khoản chưa khai". Màn dựa vào ĐÚNG chuỗi này để
+# hiện nút "Khai tài khoản này cho ..." trên dòng (một nguồn, ca 848 chốt).
+CAU_TK_CHUA_KHAI = "Số tài khoản trên hồ sơ không có trong danh sách tài khoản của "
 CAU_MOT_LENH = ("MB chỉ nhận tệp lô từ 2 lệnh trở lên. Lô chỉ còn 1 dòng thì chuyển "
 	"thẳng trên MB Biz, không cần tệp.")
 
@@ -186,8 +189,7 @@ def kiem_tk(stk, ds_tk_ncc, ncc_khac, ngan_hang_chuan, hom_nay, cd, ai="nhà cun
 		return [(CHAN, "Hồ sơ chưa có số tài khoản nhận.")]
 	cua = [t for t in ds_tk_ncc or [] if t.get("so") == stk]
 	if not cua:
-		ra.append((CHAN, "Số tài khoản trên hồ sơ không có trong danh sách tài khoản của %s. "
-			"Khai tài khoản cho %s trước, hoặc sửa tài khoản trên hồ sơ." % (ai, ai)))
+		ra.append((CHAN, CAU_TK_CHUA_KHAI + "%s. Bấm \"+ Khai tài khoản này\" ngay dưới, hoặc sửa tài khoản trên hồ sơ." % ai))
 	else:
 		so_ngay = cd["lo_chi_tk_moi_ngay"]
 		moi = [t for t in cua if t.get("sua") and (hom_nay - t["sua"]).days < int(so_ngay or 0)]
@@ -207,6 +209,23 @@ def kiem_tk(stk, ds_tk_ncc, ncc_khac, ngan_hang_chuan, hom_nay, cd, ai="nhà cun
 	if not ngan_hang_chuan:
 		ra.append((CHAN, "Tên ngân hàng trên hồ sơ không khớp danh mục ngân hàng của MB. Mở hồ sơ chọn lại ngân hàng."))
 	return ra
+
+
+def nhac_chi_nhanh(goc, chuan, cach):
+	"""Lưu ý khi máy tự quy tên ngân hàng có chi nhánh về danh mục MB. THUẦN.
+
+	v861 (kế toán 16/12/2026): hồ sơ ghi "VCB TAN BINH-PGD BAU CAT" thì máy
+	ghi tên đúng danh mục vào tệp, không bắt kế toán chép tay, nhưng nói rõ đã
+	bỏ phần chi nhánh để người duyệt thấy."""
+	if not chuan or cach != "bo chi nhanh":
+		return []
+	return ["Hồ sơ ghi ngân hàng \"%s\". Tệp MB ghi đúng tên danh mục \"%s\"; chuyển nhanh theo số tài khoản "
+		"nên không cần chi nhánh." % (str(goc or "").strip(), chuan)]
+
+
+def can_khai_tk(ly_do):
+	"""Dòng có lý do "tài khoản chưa khai cho người nhận" không. THUẦN."""
+	return any(m == CHAN and str(c or "").startswith(CAU_TK_CHUA_KHAI) for m, c in ly_do or [])
 
 
 def la_mb(ten):
@@ -312,6 +331,7 @@ def kiem_dong(x, cd):
 				hd.get("ten"), tien_vn(hd.get("so_tien")), tien_vn(hd.get("con_no")))))
 	if int(x.get("khoan_khong_hd") or 0):
 		ly.append((XEM, "Có %d khoản chưa có hoá đơn mua (chi trước, hoá đơn về sau)." % int(x["khoan_khong_hd"])))
+	nhac += list(x.get("nhac_nh") or [])
 	if int(x.get("khoan_chung_tu") or 0):
 		nhac.append("Có %d khoản chi không hoá đơn, kèm chứng từ." % int(x["khoan_chung_tu"]))
 	if x.get("loai") == LOAI_TKCT and (x.get("nguon") or {}).get("tk"):
@@ -327,7 +347,11 @@ def kiem_dong(x, cd):
 	# Tiền đã ra đủ: chặn CHUYỂN lần hai, nhưng không chặn DUYỆT (anh Việt giữ
 	# thứ tự linh hoạt: kế toán chuyển trước, giám đốc duyệt sau; Codex #721).
 	da_ra = []
-	if int(x.get("so_gd_chi") or 0):
+	if x.get("gop_lo"):
+		# Anh Việt 16/12/2026: MB trừ cả lô một dòng. Tiền của lô đã ra thì
+		# chặn chuyển lần hai bất kể dòng gộp có đúng tổng hay không.
+		da_ra = [(CHAN, "Sao kê đã có dòng tiền ra gộp của lô (%s đ). Không chuyển lần hai." % tien_vn(x["gop_lo"]))]
+	elif int(x.get("so_gd_chi") or 0):
 		if da_chi + DUNG_SAI >= float(pc if pc is not None else so_tien):
 			da_ra = [(CHAN, "Sao kê đã có %s đ tiền ra mang mã hồ sơ này. Không chuyển lần hai." % tien_vn(da_chi))]
 		else:
@@ -406,6 +430,231 @@ def sau_chi(tt_ho_so, so_tien, da_chi, so_gd):
 			return "cho_gd", "Tiền đã ra, chờ giám đốc duyệt hồ sơ"
 		return "khop", "Đã thấy tiền ra đúng số, chờ kế toán ghi nhận"
 	return "lech", "Cần đối chiếu: %d dòng sao kê, tổng %s đ" % (int(so_gd), tien_vn(da_chi))
+
+
+_MA_LO_RE = None
+
+
+def ma_lo_trong(mo_ta):
+	"""Các mã lô LC-YYMMDD-NNN có trong một dòng sao kê. THUẦN.
+
+	Anh Việt 16/12/2026: MB trừ cả lô MỘT dòng, nội dung "VAGABOND TT Lo
+	LC-261216-001 16 GD ...", không mang mã APP từng hồ sơ. Ngăn cách giữa các
+	khúc mã có thể là gạch, cách, chấm hoặc bị ngân hàng bỏ hẳn; sau ba số cuối
+	không được là chữ số (khúc của một số dài hơn)."""
+	import re
+
+	global _MA_LO_RE
+	if _MA_LO_RE is None:
+		_MA_LO_RE = re.compile(r"LC[\s.\-_/]{0,2}(\d{6})[\s.\-_/]{0,2}(\d{3})(?!\d)", re.I)
+	return {"LC-%s-%s" % (a, b) for a, b in _MA_LO_RE.findall(str(mo_ta or ""))}
+
+
+def chia_gop(dong, gop, thanh_cong=None):
+	"""Gán dòng tiền ra GỘP của lô cho các hồ sơ. THUẦN.
+
+	dong: list dict {ho_so, so_tien, so_gd_rieng} theo thứ tự lô; so_gd_rieng
+	là số dòng sao kê mang mã APP riêng của hồ sơ. gop: list dict {name, tien}
+	các dòng sao kê tiền ra mang mã lô.
+	Trả {bt, tien, ket_qua, cau, ho_so}:
+	  ket_qua "" (không có dòng gộp), "khop" (đúng một dòng, đúng tổng lô: gán
+	  cho mọi hồ sơ chưa có dòng riêng, mỗi hồ sơ đúng số của nó), "lech" (máy
+	  không tự tách, kế toán đối chiếu tay). Tổng lệch (MB trừ kèm phí, lô
+	  chuyển thiếu dòng) thì không đoán."""
+	gop = list(gop or [])
+	if not gop:
+		return {"bt": "", "tien": 0.0, "ket_qua": "", "cau": "", "ho_so": []}
+	tien = sum(float(g.get("tien") or 0) for g in gop)
+	if len(gop) > 1:
+		return {"bt": "", "tien": tien, "ket_qua": "lech", "ho_so": [],
+			"cau": "Sao kê có %d dòng tiền ra mang mã lô, tổng %s đ. Máy không tự tách, kế toán đối chiếu tay từng hồ sơ." % (
+				len(gop), tien_vn(tien))}
+	if thanh_cong is not None:
+		# Có bảng kết quả MB: chỉ các lệnh MB báo thành công, đã trừ tiền mới
+		# nằm trong dòng gộp; lệnh hỏng không được gán tiền.
+		dong = [d for d in dong or [] if d["ho_so"] in set(thanh_cong)]
+	tong = sum(float(d.get("so_tien") or 0) for d in dong or [])
+	if abs(tien - tong) > DUNG_SAI:
+		return {"bt": gop[0].get("name") or "", "tien": tien, "ket_qua": "lech", "ho_so": [],
+			"cau": "Dòng tiền ra gộp của lô %s đ khác tổng %s %s đ. Máy không tự tách, kế toán đối chiếu tay từng hồ sơ." % (
+				tien_vn(tien), "lô" if thanh_cong is None else "các lệnh MB báo thành công", tien_vn(tong))}
+	return {"bt": gop[0].get("name") or "", "tien": tien, "ket_qua": "khop",
+		"ho_so": [d["ho_so"] for d in dong or [] if not int(d.get("so_gd_rieng") or 0)],
+		"cau": "Sao kê có một dòng tiền ra gộp cả lô %s đ, đúng tổng %s. Bấm Ghi nhận các dòng đã khớp để máy tách đúng số từng hồ sơ." % (
+			tien_vn(tien), "lô" if thanh_cong is None else "các lệnh MB báo thành công")}
+
+
+def _gon(chu):
+	"""Chữ thường, bỏ dấu, gộp khoảng trắng: để so chữ trên tệp MB. THUẦN."""
+	import re
+	import unicodedata
+
+	t = unicodedata.normalize("NFD", str(chu or ""))
+	t = "".join(c for c in t if unicodedata.category(c) != "Mn").replace("đ", "d").replace("Đ", "D")
+	return re.sub(r"\s+", " ", t).strip().lower()
+
+
+def _so_mb(chu):
+	"""Số tiền MB in "1,969,920.00" hoặc "5,832,000". THUẦN."""
+	try:
+		return float(str(chu or "").replace(",", ""))
+	except ValueError:
+		return None
+
+
+def _ma_app_mb(chu):
+	"""Mã hồ sơ trong nội dung MB: "VAGABOND APP 261216 000358" ra
+	APP-261216-000358. THUẦN. Trả "" khi không có hoặc có hơn một mã."""
+	import re
+
+	ds = {"APP-%s-%s" % (a, b) for a, b in re.findall(r"APP[\s.\-_]*(\d{6})[\s.\-_]*(\d{6})(?!\d)", str(chu or ""), re.I)}
+	return ds.pop() if len(ds) == 1 else ""
+
+
+def doc_bang_lo(chu):
+	"""Đọc chữ của tệp "Thông tin chi tiết giao dịch lô" BIZ MBBank. THUẦN.
+
+	Anh Việt 16/12/2026: MB không gửi bảng này qua email, kế toán tải tay.
+	Mỗi lệnh kết thúc bằng mã bút toán FT; trong đoạn của lệnh: số tiền là số
+	có hai số lẻ đứng đầu, mã APP trong chi tiết thanh toán, trạng thái giao
+	dịch và trạng thái hạch toán. KHÔNG giữ số tài khoản, tên người nhận.
+	Trả {ref, tong, so_gd, ngay_tao (YYYY-MM-DD hoặc ""), dong: [{stt, app, tien, ok, trang_thai, ft}]}."""
+	import re
+
+	t = str(chu or "")
+	m = re.search(r"Ref\s*No\.?\)?\s*(\d{12,})", t)
+	ref = m.group(1) if m else ""
+	m = re.search(r"Total amount of bulk in number\)\s*([\d,]+(?:\.\d+)?)", t, re.I)
+	tong = _so_mb(m.group(1)) if m else None
+	m = re.search(r"number of transactions in bulk\)\s*(\d+)", t, re.I)
+	so_gd = int(m.group(1)) if m else None
+	# Ngày khởi tạo lệnh lô trên MB: ngày ghi sổ chi (anh Việt 16/12/2026: kế
+	# toán thường tải tệp hôm sau, ngày chi vẫn là ngày tạo lệnh).
+	m = re.search(r"Date of creating\s*transaction\)\s*(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})", t, re.I)
+	ngay_tao = "%s-%02d-%02d" % (m.group(3), int(m.group(2)), int(m.group(1))) if m else ""
+	i = t.find("FT number)")
+	than = t[i + len("FT number)"):] if i >= 0 else t
+	dong, dau = [], 0
+	for f in re.finditer(r"FT\d{8,}", than):
+		doan = than[dau:f.start()]
+		dau = f.end()
+		tien = re.findall(r"(?<![\d,.])(\d{1,3}(?:,\d{3})+\.\d{2}|\d+\.\d{2})(?![\d,])", doan)
+		g = _gon(doan)
+		if "khong thanh cong" in g or "that bai" in g:
+			tt = "Không thành công"
+		elif "thanh cong" in g:
+			tt = "Thành công"
+		else:
+			tt = "Chưa rõ"
+		da_tru = "da tru tien" in g
+		m = re.match(r"\s*(\d{1,3})\s", doan)
+		dong.append({"stt": int(m.group(1)) if m else len(dong) + 1, "app": _ma_app_mb(doan),
+			"tien": _so_mb(tien[0]) if tien else None, "ok": tt == "Thành công" and da_tru,
+			"trang_thai": tt + (", đã trừ tiền" if da_tru else ", chưa trừ tiền"), "ft": f.group(0)})
+	return {"ref": ref, "tong": tong, "so_gd": so_gd, "ngay_tao": ngay_tao, "dong": dong}
+
+
+def doc_unc_mb(chu):
+	"""Đọc chữ một tờ uỷ nhiệm chi lẻ BIZ MBBank (tệp zip của lô). THUẦN.
+	Trả {app, tien, ft, ref}."""
+	import re
+
+	t = str(chu or "")
+	ft = re.findall(r"FT\d{8,}", t)
+	tien = [v for v in (_so_mb(x) for x in re.findall(r"(\d{1,3}(?:,\d{3})+|\d+)\s*VND", t)) if v]
+	ref = re.findall(r"(?<!\d)(\d{18})(?!\d)", t)
+	return {"app": _ma_app_mb(t), "tien": max(tien) if tien else None, "ft": ft[0] if len(set(ft)) == 1 else "",
+		"ref": ref[0] if len(set(ref)) == 1 else ""}
+
+
+def doi_chieu_mb(dong, bang, uncs):
+	"""Đối chiếu kết quả MB với các lệnh của lô. THUẦN.
+
+	dong: [{ho_so, so_tien}] của lô. bang: kết quả doc_bang_lo hoặc None.
+	uncs: [doc_unc_mb + {idx}] các tờ UNC lẻ.
+	Trả {thanh_cong: [ho_so], loi: [{ho_so, cau}], ngoai_lo: [cau], tong_loi:
+	cau, unc: [{ho_so, idx, ft}], unc_bo: [cau]}. Lệnh chỉ "thành công" khi MB
+	ghi Thành công VÀ Đã trừ tiền VÀ đúng số tiền của lô."""
+	lo = {d["ho_so"]: float(d.get("so_tien") or 0) for d in dong or []}
+	ra = {"thanh_cong": [], "loi": [], "ngoai_lo": [], "tong_loi": "", "unc": [], "unc_bo": []}
+	if bang:
+		theo = {}
+		for r in bang.get("dong") or []:
+			theo.setdefault(r.get("app") or "", []).append(r)
+		for ten, tien in lo.items():
+			ds = theo.get(ten) or []
+			if len(ds) != 1:
+				ra["loi"].append({"ho_so": ten, "cau": "Bảng kết quả MB không có lệnh này." if not ds else
+					"Bảng kết quả MB có %d lệnh mang mã này." % len(ds)})
+			elif ds[0].get("tien") is None or abs(ds[0]["tien"] - tien) > DUNG_SAI:
+				ra["loi"].append({"ho_so": ten, "cau": "MB ghi %s đ, lô ghi %s đ." % (tien_vn(ds[0].get("tien") or 0), tien_vn(tien))})
+			elif not ds[0].get("ok"):
+				ra["loi"].append({"ho_so": ten, "cau": "MB báo lệnh %s." % ds[0].get("trang_thai", "").lower()})
+			else:
+				ra["thanh_cong"].append(ten)
+		for app, ds in theo.items():
+			if app not in lo:
+				ra["ngoai_lo"].append("Bảng MB có %d lệnh không thuộc lô này%s." % (len(ds), (" (" + app + ")") if app else ""))
+		tong = sum(float(r.get("tien") or 0) for r in bang.get("dong") or [])
+		if bang.get("tong") is not None and abs(float(bang["tong"]) - tong) > DUNG_SAI:
+			ra["tong_loi"] = "Máy đọc được %s đ trên các dòng, đầu bảng MB ghi %s đ: tệp đọc thiếu, kế toán xem lại tệp." % (
+				tien_vn(tong), tien_vn(bang["tong"]))
+		elif bang.get("so_gd") is not None and int(bang["so_gd"]) != len(bang.get("dong") or []):
+			ra["tong_loi"] = "Máy đọc được %d lệnh, đầu bảng MB ghi %d lệnh: kế toán xem lại tệp." % (
+				len(bang.get("dong") or []), int(bang["so_gd"]))
+	for u in uncs or []:
+		ten = u.get("app") or ""
+		if ten not in lo:
+			ra["unc_bo"].append("Tờ UNC %s không thuộc lô này." % (u.get("ft") or ten or "?"))
+		elif u.get("tien") is None or abs(float(u["tien"]) - lo[ten]) > DUNG_SAI:
+			ra["unc_bo"].append("Tờ UNC của %s ghi %s đ, lô ghi %s đ: không đính." % (ten, tien_vn(u.get("tien") or 0), tien_vn(lo[ten])))
+		else:
+			ra["unc"].append({"ho_so": ten, "idx": u.get("idx"), "ft": u.get("ft") or ""})
+	return ra
+
+
+def mb_theo_lo(dong, kq):
+	"""Đối chiếu LẠI bảng kết quả MB đã lưu với số tiền HIỆN TẠI của lô. THUẦN.
+
+	Kết quả lưu lúc tải bảng có thể cũ: hồ sơ bị trả lại, sửa tiền rồi duyệt
+	lại thì danh sách "thành công" lưu sẵn không còn đúng (Codex #815). Mọi chỗ
+	dùng kết quả MB (chia dòng gộp, màn, ghi nhận) đi qua hàm này, không đọc
+	thẳng thanh_cong, loi đã lưu. Chưa có bảng thì None."""
+	if not kq or not isinstance(kq.get("dong"), list):
+		return None
+	return doi_chieu_mb(dong, {"dong": kq["dong"], "tong": kq.get("tong"), "so_gd": kq.get("so_gd")}, [])
+
+
+def ngay_chi_lo(kq_mb):
+	"""Ngày ghi sổ chi cho hồ sơ của lô khi có bảng kết quả MB. THUẦN.
+
+	Anh Việt 16/12/2026: tệp kết quả MB thường tải hôm sau, nên ngày chi lấy
+	theo ngày tạo lệnh trên MB, không theo ngày bấm. Chưa có bảng thì None:
+	thân ghi nhận tự lấy ngày dòng sao kê đã đối chiếu (v858
+	tu_ghi_nhan_app.ngay_chi_that), không tính ngày lần hai ở đây."""
+	n = str((kq_mb or {}).get("ngay_tao") or "").strip()[:10]
+	return n or None
+
+
+def gop_vao_sepay(sp, dong, g):
+	"""Gộp kết quả dòng gộp vào bảng tiền ra theo hồ sơ. THUẦN.
+
+	sp: {ho_so: {chi, so_gd}} từ dòng mang mã APP. Hồ sơ được gán dòng gộp
+	(khop) nhận đúng số của nó; dòng gộp lệch thì hồ sơ chưa có dòng riêng
+	nhận cả dòng gộp để màn hiện "Cần đối chiếu". Mọi hồ sơ được chạm mang
+	"gop" để luật chặn chuyển lần hai nói đúng lý do."""
+	ra = {k: dict(v) for k, v in (sp or {}).items()}
+	if not g or not g.get("ket_qua"):
+		return ra
+	for d in dong or []:
+		ten = d["ho_so"]
+		if ra.get(ten, {}).get("so_gd"):
+			continue
+		if g["ket_qua"] == "khop" and ten in g["ho_so"]:
+			ra[ten] = {"chi": float(d.get("so_tien") or 0), "so_gd": 1, "gop": g["tien"]}
+		elif g["ket_qua"] == "lech":
+			ra[ten] = {"chi": g["tien"], "so_gd": 1, "gop": g["tien"]}
+	return ra
 
 
 def nhan_dong(ket_qua, kq_duyet, sau):
@@ -752,11 +1001,13 @@ def _dong_tep(doc):
 	except Exception as e:
 		phai, loi = None, str(e)[:200]
 	so_tien = phai if phai is not None else flt(doc.con_lai if doc.con_lai is not None else doc.tong_tien)
-	chuan = nh.khop_ten(doc.ngan_hang_nhan, nh.doc_danh_muc()).get("ten") or "" if doc.ngan_hang_nhan else ""
+	kq = nh.khop_ten(doc.ngan_hang_nhan, nh.doc_danh_muc()) if doc.ngan_hang_nhan else {}
+	chuan = kq.get("ten") or ""
 	r, nhac = nh.dong_mb(1, doc.stk_nhan, doc.ten_nhan or doc.ten_ncc, chuan or doc.ngan_hang_nhan, so_tien, hs._noi_dung_ck(doc))
 	return {
 		"ho_so": doc.name, "so_tk": r[1], "ten_nhan": r[2], "ngan_hang": r[3], "so_tien": r[4], "noi_dung": r[5],
 		"chuan": chuan, "nhac": [c for c in nhac if "cắt" in c], "phai": phai, "loi_phai": loi,
+		"nhac_nh": nhac_chi_nhanh(doc.ngan_hang_nhan, chuan, kq.get("cach")),
 	}
 
 
@@ -827,25 +1078,76 @@ def _doc_dong(doc, tep, tru_ma, sepay, nguon=None, loi_nguon="", nguon_lo="", te
 		"hoa_don": hoa_don, "khoan_khong_hd": khong_hd, "khoan_chung_tu": chung_tu, "nhap": _nhap_cua(list(ds_hd)),
 		"nguon": nguon, "loi_nguon": loi_nguon, "nguon_lo": nguon_lo, "ten_nguon_lo": ten_nguon_lo,
 		"stk": tep["so_tk"], "ds_tk_ncc": _tk_ncc(doc.nha_cung_cap), "ncc_khac": _ncc_khac(tep["so_tk"], doc.nha_cung_cap),
-		"ngan_hang_chuan": tep["chuan"], "da_chi": sp.get("chi"), "so_gd_chi": sp.get("so_gd"),
+		"ngan_hang_chuan": tep["chuan"], "nhac_nh": tep.get("nhac_nh") or [], "da_chi": sp.get("chi"), "so_gd_chi": sp.get("so_gd"),
+		"gop_lo": sp.get("gop"),
 		"lo_khac": _lo_khac(doc.name, tru_ma), "trung": _trung(doc, tep["so_tien"]),
 		"nhac_mb": tep["nhac"], "ma_mat": not co_ma(tep["noi_dung"], doc.name),
 		"co_email": bool((doc.get("email_ncc") or "").strip()), "hom_nay": getdate(nowdate()),
 	}
 
 
+def _dong_gop(ma, ref=""):
+	"""Dòng sao kê tiền ra (đã ghi sổ) mang mã lô, hay mang số tham chiếu lô
+	của MB (bảng kết quả lô), trong nội dung hay tham chiếu."""
+	if not ma:
+		return []
+	dk, ts = ["description like %s", "reference_number like %s"], ["%LC%", "%LC%"]
+	if ref:
+		dk += ["description like %s", "reference_number like %s"]
+		ts += ["%" + ref + "%", "%" + ref + "%"]
+	hang = frappe.db.sql(
+		"""select name, description, reference_number, withdrawal
+		from `tabBank Transaction`
+		where docstatus = 1 and withdrawal > 0 and ifnull(deposit, 0) = 0
+		and (""" + " or ".join(dk) + ")",
+		tuple(ts), as_dict=True,
+	)
+	import re
+
+	def co_ref(chu):
+		return bool(ref) and bool(re.search(r"(?<!\d)%s(?!\d)" % re.escape(ref), str(chu or "")))
+
+	return [{"name": h.name, "tien": flt(h.withdrawal)} for h in hang
+		if ma in (ma_lo_trong(h.get("description")) | ma_lo_trong(h.get("reference_number")))
+		or co_ref(h.get("description")) or co_ref(h.get("reference_number"))]
+
+
+def _kq_mb(lo):
+	"""Kết quả MB đã lưu trên lô (bảng kết quả lô kế toán tải), hoặc {}."""
+	try:
+		return json.loads(lo.get("ket_qua_mb") or "{}") or {}
+	except Exception:
+		return {}
+
+
+def _sepay_lo(lo, ds_dong):
+	"""Tiền ra theo hồ sơ: dòng mang mã APP riêng, cộng dòng gộp mang mã lô.
+
+	ds_dong: list dict {ho_so, so_tien}. Có bảng kết quả MB thì chỉ lệnh MB
+	báo thành công mới được gán phần dòng gộp. Trả (sp, g)."""
+	hs = _hs()
+	ds = [d["ho_so"] for d in ds_dong]
+	sp = hs._sepay_theo_ma_app(ds) if ds else {}
+	dong = [dict(d, so_gd_rieng=(sp.get(d["ho_so"]) or {}).get("so_gd") or 0) for d in ds_dong]
+	kq = _kq_mb(lo) if hasattr(lo, "get") else {}
+	mb = mb_theo_lo(ds_dong, kq)
+	# Lô mới chưa có tên (mã cấp lúc lưu) thì chưa thể có dòng gộp.
+	g = chia_gop(dong, _dong_gop(getattr(lo, "name", None), kq.get("ref") or ""),
+		thanh_cong=mb["thanh_cong"] if mb is not None else None)
+	return gop_vao_sepay(sp, dong, g), g
+
+
 def _kiem_lai(lo):
 	"""Đọc lại từng hồ sơ, dựng dòng tệp, kiểm, đặt bản. Không lưu."""
-	hs = _hs()
 	cd = cai_dat()
 	ds = [d.ho_so for d in lo.dong]
-	sepay = hs._sepay_theo_ma_app(ds)
 	tep_cu = {d.ho_so: d for d in lo.dong}
 	doc_tep = []
 	for ten in ds:
 		doc = frappe.get_doc(DT_HS, ten)
 		nguon, loi = _nguon_cua(doc)
 		doc_tep.append((ten, doc, _dong_tep(doc), nguon, loi))
+	sepay, _g = _sepay_lo(lo, [{"ho_so": t, "so_tien": p["so_tien"]} for t, _d, p, _n, _l in doc_tep])
 	# Một tệp lô MB trừ từ một tài khoản: chọn tài khoản chung trước, rồi mới
 	# kiểm từng dòng (v809).
 	chung = nguon_chung([n for _t, _d, _p, n, _l in doc_tep])
@@ -922,8 +1224,11 @@ def _cho_man(lo):
 		for r in frappe.get_all(DT_HS, filters={"name": ["in", ds]},
 				fields=["name", "trang_thai", "email_ncc", "nha_cung_cap", "email_da_gui", "email_gui_luc"], limit_page_length=0):
 			tt_hs[r.name] = r
-	sp = hs._sepay_theo_ma_app(ds) if ds else {}
+	sp, gop = _sepay_lo(lo, [{"ho_so": d.ho_so, "so_tien": flt(d.so_tien)} for d in lo.dong])
 	unc = _unc_tung_dong(lo, tt_hs)
+	kq_mb = _kq_mb(lo)
+	mb = mb_theo_lo([{"ho_so": d.ho_so, "so_tien": flt(d.so_tien)} for d in lo.dong], kq_mb) or {}
+	mb_loi = {x["ho_so"]: x["cau"] for x in mb.get("loi") or []}
 	dong = []
 	for d in lo.dong:
 		try:
@@ -932,11 +1237,14 @@ def _cho_man(lo):
 			ct = {}
 		h = tt_hs.get(d.ho_so) or {}
 		k, cau = sau_chi(h.get("trang_thai"), d.so_tien, (sp.get(d.ho_so) or {}).get("chi"), (sp.get(d.ho_so) or {}).get("so_gd"))
+		if d.ho_so in mb_loi and k != "ghi":
+			cau = mb_loi[d.ho_so] + " " + cau
 		dong.append(dict({
 			"idx": d.idx, "ho_so": d.ho_so, "ncc": d.nha_cung_cap, "ten_ncc": d.ten_ncc, "ten_nhan": d.ten_nhan,
 			"stk4": (d.stk_nhan or "")[-4:], "ngan_hang": d.ngan_hang_nhan, "so_tien": flt(d.so_tien), "noi_dung": d.noi_dung,
 			"ket_qua": d.ket_qua, "nhan_kq": nhan_dong(d.ket_qua, muc_duyet(d.ly_do, d.ket_qua), k),
 			"ly_do": [{"muc": m, "nhan": NHAN_MUC.get(m, m), "cau": c} for m, c in ct.get("ly_do") or []],
+			"khai_tk": can_khai_tk(ct.get("ly_do")),
 			"nhac": ct.get("nhac") or [],
 			"chap_nhan": cint(d.chap_nhan_ban) == cint(lo.ban) and d.ket_qua == XEM,
 			"chap_nhan_ly_do": d.chap_nhan_ly_do or "",
@@ -957,6 +1265,11 @@ def _cho_man(lo):
 		"bgd_ban": cint(lo.get("bgd_ban")), "bgd_luc": str(lo.get("bgd_luc") or ""),
 		"bgd_ly_do": ly_do_khong_gui_bgd(lo.trang_thai, lo.ban, lo.ke_toan_ban, lo.get("bgd_ban")),
 		"unc_lo": _unc_lo_cho_man(lo, v, hs),
+		"gop": {"ket_qua": gop["ket_qua"], "cau": gop["cau"]} if gop["ket_qua"] else None,
+		"mb": {"ref4": (kq_mb.get("ref") or "")[-4:], "ngay_tao": kq_mb.get("ngay_tao") or "", "thanh_cong": len(mb.get("thanh_cong") or []), "so_dong": len(dong),
+			"loi": [("%s: %s" % (x["ho_so"], x["cau"])) for x in mb.get("loi") or []] + list(mb.get("ngoai_lo") or [])
+			+ ([mb["tong_loi"]] if mb.get("tong_loi") else []),
+			"luc": str(lo.get("ket_qua_mb_luc") or "")} if mb else None,
 		"quyen": _quyen(v, hs),
 	}
 
@@ -1165,6 +1478,115 @@ def bo_dong(ma, ho_so):
 	return _cho_man(lo)
 
 
+def _khai_tk_cua_ho_so(doc):
+	"""Thêm số tài khoản trên hồ sơ vào Bank Account của người nhận.
+
+	Trả tên Bank Account vừa tạo, hoặc "" nếu số đã có sẵn. Không sửa tài
+	khoản cũ (ncc.luu_tai_khoan thì sửa đè tài khoản mặc định; ở đây chỉ
+	THÊM, nhà cung cấp có thể có nhiều tài khoản). Ngân hàng lấy theo danh mục
+	MB, tên có chi nhánh đã được khop_ten quy về (v861)."""
+	from vagabond import ncc as mncc
+	from vagabond import ngan_hang as nh
+
+	ncc = (doc.nha_cung_cap or "").strip()
+	if not ncc or not frappe.db.exists("Supplier", ncc):
+		frappe.throw("Hồ sơ %s chưa gắn nhà cung cấp (hay người ứng), máy không biết khai tài khoản cho ai. Mở hồ sơ kiểm lại." % doc.name)
+	so, loi = mncc.soat_so_tk(doc.stk_nhan)
+	if loi:
+		frappe.throw("Số tài khoản trên hồ sơ chưa đúng dạng: %s Mở hồ sơ sửa tài khoản nhận." % loi)
+	if any(t.get("so") == so for t in _tk_ncc(ncc)):
+		return ""
+	khac = _ncc_khac(so, ncc)
+	if khac:
+		frappe.throw("Số tài khoản ···%s đang khai cho người nhận khác (%s). Máy không khai trùng: gọi nhà cung cấp "
+			"xác nhận rồi sửa ở màn Nhà cung cấp." % (so[-4:], ", ".join(khac)))
+	chuan = nh.khop_ten(doc.ngan_hang_nhan, nh.doc_danh_muc()).get("ten") or "" if doc.ngan_hang_nhan else ""
+	if not chuan:
+		frappe.throw("Máy chưa nhận ra ngân hàng \"%s\" trong danh mục MB. Mở hồ sơ, chọn ngân hàng trong ô chọn rồi bấm lại."
+			% (doc.ngan_hang_nhan or ""))
+	ten_nh = nh.chuan_hoa_hoac_bao(chuan)
+	chu = (doc.ten_nhan or doc.ten_ncc or ncc).strip()
+	co_mac_dinh = frappe.db.exists("Bank Account", {"party_type": "Supplier", "party": ncc, "is_default": 1, "disabled": 0})
+	# Tên Bank Account do ERPNext ghép từ tên chủ tài khoản và ngân hàng: hai tài
+	# khoản cùng chủ cùng ngân hàng thì trùng tên, nên lần hai thêm 4 số cuối.
+	for i, ten_tk in enumerate((chu[:120], "%s %s" % (chu[:110], so[-4:]))):
+		ba = frappe.get_doc({"doctype": "Bank Account", "account_name": ten_tk, "bank": ten_nh,
+			"party_type": "Supplier", "party": ncc, "bank_account_no": so, "is_default": 0 if co_mac_dinh else 1})
+		ba.flags.ignore_permissions = True
+		try:
+			ba.insert(ignore_permissions=True)
+			return ba.name
+		except frappe.DuplicateEntryError:
+			if i:
+				raise
+	return ""
+
+
+def lech_tk_da_xem(xem, dong):
+	"""Tài khoản kế toán đã xem trên hộp hỏi có còn đúng dòng lô không. THUẦN.
+
+	xem: dict {ban, stk4, ngan_hang, ten_nhan} màn gửi lên (đúng chữ trên hộp
+	hỏi). dong: dict {ban, stk, ngan_hang, ten_nhan} của lô hiện tại. Trả câu
+	lý do khi lệch, chuỗi rỗng khi khớp (Codex #815: hồ sơ đổi tài khoản giữa
+	lúc mở hộp và lúc bấm thì không được khai số kế toán chưa thấy)."""
+	if int(xem.get("ban") or 0) != int(dong.get("ban") or 0):
+		return "Lô đã sang bản %s." % dong.get("ban")
+	for k, ten in (("stk4", "số tài khoản"), ("ngan_hang", "ngân hàng"), ("ten_nhan", "tên người nhận")):
+		thay = str(xem.get(k) or "").strip()
+		that = str(dong.get("stk") or "")[-4:] if k == "stk4" else str(dong.get(k) or "").strip()
+		if thay != that:
+			return "Tài khoản nhận của lệnh vừa đổi (%s)." % ten
+	return ""
+
+
+@frappe.whitelist(methods=["POST"])
+def khai_tk_ncc(ma, ho_so, ban=None, stk4=None, ngan_hang=None, ten_nhan=None):
+	"""v861: một bấm khai số tài khoản trên hồ sơ cho người nhận, ngay trên lô.
+
+	Kế toán 16/12/2026: dòng bị chặn "Số tài khoản trên hồ sơ không có trong
+	danh sách tài khoản của nhà cung cấp" thì phải rời lô sang màn Nhà cung cấp
+	khai rồi quay lại. Nút này khai đúng số, đúng tên người nhận, đúng ngân hàng
+	theo danh mục MB, rồi kiểm lại lô. Tài khoản vừa khai vẫn rơi vào luật "mới
+	khai dưới N ngày, gọi xác nhận" (Cần xem): nút bớt thao tác, không bớt bước
+	gọi nhà cung cấp xác nhận số. Không ghi sổ, không đổi dữ liệu chi của hồ sơ."""
+	hs = _hs()
+	_chan(hs.VAI_FIN, "khai tài khoản cho nhà cung cấp")
+	lo = _mo(ma)
+	if lo.trang_thai not in TT_SONG:
+		frappe.throw("Lô %s đã %s, không sửa được." % (ma, NHAN_TT.get(lo.trang_thai, lo.trang_thai).lower()))
+	if not any(d.ho_so == ho_so for d in lo.dong):
+		frappe.throw("Hồ sơ %s không nằm trong lô %s." % (ho_so, ma))
+	doc = frappe.get_doc(DT_HS, ho_so)
+	if doc.trang_thai == HS_DA_TRA:
+		frappe.throw("Hồ sơ %s đã thanh toán, không khai thêm tài khoản từ hồ sơ này." % ho_so)
+	# Codex #815: chỉ khai ĐÚNG tài khoản kế toán vừa xem. So ba lớp: chữ trên
+	# hộp hỏi với dòng lô (bản, 4 số cuối, ngân hàng, tên), rồi dòng lô với hồ sơ
+	# đọc lại dưới khoá (sua_tk_nhan không giữ khoá lô nên hồ sơ có thể vừa đổi).
+	dong = next(d for d in lo.dong if d.ho_so == ho_so)
+	tep = _dong_tep(doc)
+	cua_lo = {"ban": cint(lo.ban), "stk": dong.stk_nhan, "ngan_hang": dong.ngan_hang_nhan, "ten_nhan": dong.ten_nhan}
+	lech = lech_tk_da_xem({"ban": ban, "stk4": stk4, "ngan_hang": ngan_hang, "ten_nhan": ten_nhan}, cua_lo)
+	if not lech and (tep["so_tk"], tep["ngan_hang"], tep["ten_nhan"]) != (dong.stk_nhan, dong.ngan_hang_nhan, dong.ten_nhan):
+		_kiem_lai(lo)
+		_luu(lo)
+		frappe.db.commit()
+		lech = "Tài khoản nhận trên hồ sơ vừa đổi, lô đã kiểm lại sang bản %s." % lo.ban
+	if lech:
+		frappe.throw(lech + " Mở lại lệnh, đọc tài khoản rồi bấm Khai tài khoản này lần nữa. Máy chưa khai gì.",
+			title="Tài khoản vừa đổi")
+	ten = _khai_tk_cua_ho_so(doc)
+	ban = cint(lo.ban)
+	_kiem_lai(lo)
+	_luu(lo)
+	if ten:
+		cau = "Khai tài khoản ···%s (%s) cho %s từ hồ sơ %s, bởi %s." % (
+			(doc.stk_nhan or "")[-4:], ten, doc.nha_cung_cap, ho_so, frappe.session.user)
+		_vet(lo, cau + ((" Lô sang bản %s." % lo.ban) if cint(lo.ban) != ban else ""))
+		hs._ghi_vet(ho_so, cau)
+	frappe.db.commit()
+	return _cho_man(lo)
+
+
 @frappe.whitelist(methods=["POST"])
 def chap_nhan(ma, ho_so, ban, ly_do=""):
 	"""Kế toán chấp nhận một dòng Cần xem cho ĐÚNG bản đang xem, kèm lý do."""
@@ -1343,6 +1765,8 @@ def ghi_nhan_khop(ma):
 	_chan(hs.VAI_FIN, "ghi nhận đã thanh toán")
 	lo = frappe.get_doc(DT, ma)
 	ds = [(d.ho_so, flt(d.so_tien)) for d in lo.dong]
+	_sp, gop = _sepay_lo(lo, [{"ho_so": t, "so_tien": s} for t, s in ds])
+	kq_mb = _kq_mb(lo)
 	kq = []
 	for ten, so_tien in ds:
 		tt = frappe.db.get_value(DT_HS, ten, "trang_thai")
@@ -1360,13 +1784,27 @@ def ghi_nhan_khop(ma):
 			if abs(flt(phai) - so_tien) > DUNG_SAI:
 				raise frappe.ValidationError("Số trên lô %s đ khác số hồ sơ còn phải chuyển %s đ." % (tien_vn(so_tien), tien_vn(phai)))
 			vi_sao = tg._xet(ten)
+			theo_gop = bool(vi_sao) and ten in gop["ho_so"] and not _co_bo_giu(doc)
+			if theo_gop:
+				vi_sao = _xet_gop(doc, phai)
 			if vi_sao:
 				frappe.db.rollback(save_point=diem)
 				kq.append({"ho_so": ten, "ok": 0, "cau": vi_sao})
 				continue
-			gd = frappe.flags.get("vgb_tu_ghi_nhan_gd")
-			r = hs._ghi_nhan_da_tra(ten, ma_giao_dich=gd, gui_thu=1)
-			hs._ghi_vet(ten, "Kế toán ghi nhận đã thanh toán từ lô %s: dòng sao kê %s đúng số tiền." % (ma, gd))
+			if theo_gop:
+				# Dòng gộp cả lô: hồ sơ chỉ giữ ĐÚNG phần của nó trên dòng đó, qua
+				# cùng cửa chọn bộ sao kê của Đối chiếu tay (bo_sao_ke_db.chon kiểm
+				# nguồn chi, phần còn lại, chủ giữ khác).
+				gd = gop["bt"]
+				ngay = ngay_chi_lo(kq_mb)
+				r = hs._ghi_nhan_da_tra(ten, ngay=ngay, ma_giao_dich=json.dumps([{"name": gd, "phan_bo": phai}]), gui_thu=1)
+				hs._ghi_vet(ten, "Kế toán ghi nhận đã thanh toán từ lô %s: %s đ trên dòng sao kê gộp cả lô %s, ngày chi %s." % (
+					ma, tien_vn(phai), gd, ngay or "theo sao kê"))
+			else:
+				gd = frappe.flags.get("vgb_tu_ghi_nhan_gd")
+				ngay = ngay_chi_lo(kq_mb)
+				r = hs._ghi_nhan_da_tra(ten, ngay=ngay, ma_giao_dich=gd, gui_thu=1)
+				hs._ghi_vet(ten, "Kế toán ghi nhận đã thanh toán từ lô %s: dòng sao kê %s đúng số tiền, ngày chi %s." % (ma, gd, ngay or "theo sao kê"))
 			kq.append({"ho_so": ten, "ok": 1, "cau": "Đã ghi nhận, bút toán %s." % (r.get("but_toan") or "")})
 		except Exception as e:
 			frappe.db.rollback(save_point=diem)
@@ -1384,6 +1822,31 @@ def ghi_nhan_khop(ma):
 		sum(1 for x in kq if x["ok"]), sum(1 for x in kq if not x["ok"])))
 	frappe.db.commit()
 	return {"ket_qua": kq, "lo": _cho_man(lo)}
+
+
+def _co_bo_giu(doc):
+	"""Hồ sơ đã giữ một bộ sao kê (kế toán đối chiếu tay) thì theo bộ đó."""
+	from vagabond import bo_sao_ke_db as bs
+
+	return bool(bs.doc_hien_tai(doc)["dong"])
+
+
+def _xet_gop(doc, phai):
+	"""Điều kiện v727 cho hồ sơ trả bằng phần của dòng gộp cả lô.
+
+	Cùng hàm thuần `ly_do_chua_tu_ghi`: đã duyệt, quyền kế toán, số phải chuyển,
+	không trừ tạm ứng, có UNC. Dòng sao kê là phần đúng số của hồ sơ trên dòng
+	gộp (chia_gop đã kiểm đúng tổng lô); phần còn lại, nguồn chi, chủ giữ khác
+	do bo_sao_ke_db.chon kiểm lại dưới khoá lúc ghi."""
+	from vagabond import tu_ghi_nhan_app as tg
+	from vagabond.tra_tien_app import dem_unc
+
+	hs = _hs()
+	so = hs._so_phai_chuyen(doc, hs._do_chinh_xac())
+	return tg.ly_do_chua_tu_ghi(
+		da_duyet=doc.trang_thai == hs.TT_DA_DUYET, phai_chuyen=so["con"], tam_ung=so["tam_ung"],
+		co_can_ung=bool(doc.get("vgb_can_ung")), so_unc=dem_unc(doc.name), co_gd=True, theo_mau=False,
+		so_dong=1, tien_gd=phai, co_vai_ke_toan=bool(hs.VAI_FIN & set(frappe.get_roles())))
 
 
 @frappe.whitelist(methods=["POST"])
@@ -1500,6 +1963,163 @@ def dinh_unc_lo(ma, tep=None):
 	_vet(lo, "Đính UNC cả lô %s%s. Chỉ lưu nội bộ." % (f.file_name or f.name, (" (thay %s)" % cu) if cu and cu != f.name else ""))
 	frappe.db.commit()
 	return _cho_man(lo)
+
+
+TEP_MB_TOI_DA = 5
+ZIP_TOI_DA_TEP = 200
+ZIP_TOI_DA_BYTE = 80 * 1024 * 1024
+PDF_TOI_DA_BYTE = 8 * 1024 * 1024
+
+
+def _chu_pdf(b):
+	"""Chữ của mọi trang một tệp PDF. Tệp hỏng thì chuỗi rỗng."""
+	import io
+
+	try:
+		from pypdf import PdfReader
+
+		return "\n".join((p.extract_text() or "") for p in PdfReader(io.BytesIO(b)).pages[:20])
+	except Exception:
+		return ""
+
+
+def _pdf_trong(ten, b):
+	"""Các PDF của một tệp tải lên: chính nó, hoặc các PDF trong tệp zip MB
+	(BIZ MBBank tải UNC cả lô thành một zip, mỗi lệnh một tờ). Giới hạn số tệp
+	và dung lượng giải nén; bỏ đường dẫn lạ. Trả [(tên, byte)]."""
+	import io
+	import zipfile
+
+	ten = str(ten or "")
+	if b[:4] == b"%PDF":
+		return [(ten, b)]
+	if not zipfile.is_zipfile(io.BytesIO(b)):
+		frappe.throw("Tệp %s không phải PDF hay zip tải từ BIZ MBBank." % ten)
+	ra, tong = [], 0
+	with zipfile.ZipFile(io.BytesIO(b)) as z:
+		ds = [i for i in z.infolist() if not i.is_dir()]
+		if len(ds) > ZIP_TOI_DA_TEP:
+			frappe.throw("Tệp zip có %d tệp, quá %d. Tải từng phần từ MB." % (len(ds), ZIP_TOI_DA_TEP))
+		for i in ds:
+			ten_i = i.filename.replace("\\", "/")
+			if ten_i.startswith("/") or ".." in ten_i.split("/") or not ten_i.lower().endswith(".pdf"):
+				continue
+			if i.file_size > PDF_TOI_DA_BYTE:
+				continue
+			tong += i.file_size
+			if tong > ZIP_TOI_DA_BYTE:
+				frappe.throw("Tệp zip giải nén quá %d MB. Tải từng phần từ MB." % (ZIP_TOI_DA_BYTE // 1024 // 1024))
+			d = z.read(i)
+			if d[:4] == b"%PDF":
+				ra.append((ten_i.rsplit("/", 1)[-1], d))
+	return ra
+
+
+def _dinh_unc_mb(ho_so, ten_tep, b, ft, ma):
+	"""Đính một tờ UNC lẻ của MB vào hồ sơ (cùng ô unc_tep của nút Đính UNC).
+	Tờ cùng mã bút toán đã có thì không đính lần hai. Trả True khi vừa đính."""
+	from vagabond import tra_tien_app as tt
+
+	if frappe.db.get_value(DT_HS, ho_so, "trang_thai") in ("Huy", "Tu choi"):
+		return False
+	# Tên "UNC-MB-<FT>-<mã lô>.pdf". Frappe có thể dán đuôi mã băm ngay trước
+	# ".pdf" lúc lưu, nên nhận tờ đã đính theo phần đầu "UNC-MB-<FT>-" (có gạch
+	# chặn sau FT), không theo tên đầy đủ.
+	goc = "UNC-MB-%s-" % (ft or frappe.generate_hash(length=8))
+	ten = goc + "%s.pdf" % ma
+	cu = tt.ds_unc_tho(ho_so)
+	if ft and any((f.file_name or "").startswith(goc) for f in cu):
+		return False
+	f = frappe.get_doc({"doctype": "File", "file_name": ten, "content": b, "is_private": 1,
+		"attached_to_doctype": DT_HS, "attached_to_name": ho_so})
+	f.flags.ignore_permissions = True
+	f.insert(ignore_permissions=True)
+	frappe.db.set_value(DT_HS, ho_so, {"unc_tep": tt.gop_ma([x.name for x in cu] + [f.name]),
+		"unc_nguoi": frappe.session.user, "unc_luc": now_datetime()}, update_modified=False)
+	_hs()._ghi_vet(ho_so, "Máy đính UNC %s từ tệp kết quả MB của lô %s." % (ten, ma))
+	return True
+
+
+@frappe.whitelist(methods=["POST"])
+def nap_ket_qua_mb(ma, tep=None):
+	"""v861: kế toán tải tệp kết quả lô từ BIZ MBBank (anh Việt 16/12/2026).
+
+	Nhận bảng "Thông tin chi tiết giao dịch lô" (PDF) và/hoặc tệp zip UNC lẻ
+	(mỗi lệnh một tờ). Máy đọc trạng thái từng lệnh, đối chiếu mã APP và số
+	tiền với lô, lưu kết quả lên lô (không lưu số tài khoản), đính đúng tờ UNC
+	vào từng hồ sơ. Không ghi sổ: kết quả chỉ là căn cứ để "Ghi nhận các dòng
+	đã khớp" tách dòng sao kê gộp, chỉ cho lệnh MB báo thành công."""
+	hs = _hs()
+	_chan(hs.VAI_FIN, "tải kết quả lô từ MB")
+	lo = _mo(ma)
+	if lo.trang_thai == TT_HUY:
+		frappe.throw("Lô %s đã huỷ." % ma)
+	if not cint(lo.xuat_ban):
+		frappe.throw("Lô chưa xuất tệp MB nên chưa có kết quả chuyển. Xuất tệp, chuyển trên MB rồi mới tải kết quả.")
+	ds = hs._tep_hop_le(tep)
+	if not ds or len(ds) > TEP_MB_TOI_DA:
+		frappe.throw("Chọn từ 1 tới %d tệp tải từ BIZ MBBank (bảng kết quả lô, tệp zip UNC)." % TEP_MB_TOI_DA)
+	pdfs = []
+	for ten in ds:
+		f = frappe.get_doc("File", ten)
+		if f.owner != frappe.session.user or (f.attached_to_doctype and (f.attached_to_doctype, f.attached_to_name) != (DT, lo.name)):
+			frappe.throw("Tệp %s không phải tệp bạn vừa tải lên cho lô. Chọn tệp rồi tải lại." % (f.file_name or ten))
+		b = f.get_content()
+		if isinstance(b, str):
+			b = b.encode("latin-1", "ignore")
+		pdfs += _pdf_trong(f.file_name or ten, b or b"")
+		frappe.db.set_value("File", f.name, {"attached_to_doctype": DT, "attached_to_name": lo.name, "is_private": 1}, update_modified=False)
+	bang, uncs, la = None, [], 0
+	for ten, b in pdfs:
+		chu = _chu_pdf(b)
+		g = _gon(chu)
+		if "bulk transaction" in g or "giao dich lo" in g:
+			bang = doc_bang_lo(chu)
+		elif "payment order" in g or "uy nhiem chi" in g:
+			u = doc_unc_mb(chu)
+			u["idx"] = len(uncs)
+			uncs.append((u, ten, b))
+		else:
+			la += 1
+	if not bang and not uncs:
+		frappe.throw("Máy không đọc được bảng kết quả lô hay tờ UNC nào trong tệp. Tải đúng tệp PDF từ BIZ MBBank (không chụp ảnh).")
+	cu = _kq_mb(lo)
+	ref = (bang or {}).get("ref") or cu.get("ref") or ""
+	if uncs and not ref:
+		# Tờ UNC chỉ chứng minh đúng lô khi so được số tham chiếu với bảng kết
+		# quả (Codex #815): chưa có bảng thì không đính tờ nào.
+		frappe.throw("Chưa có bảng kết quả lô nên máy chưa biết số tham chiếu lô để kiểm tờ UNC. "
+			"Tải tệp PDF \"Kết quả giao dịch\" của lô (cùng lúc với tệp zip UNC cũng được).")
+	lech_ref = [u for u, _t, _b in uncs if u.get("ref") != ref]
+	if lech_ref:
+		frappe.throw("Có %d tờ UNC không mang số tham chiếu ···%s của lô này (thuộc lô MB khác hoặc máy không đọc được số). "
+			"Tải đúng tệp của lô này." % (len(lech_ref), ref[-4:]))
+	dong = [{"ho_so": d.ho_so, "so_tien": flt(d.so_tien)} for d in lo.dong]
+	kq = doi_chieu_mb(dong, bang, [u for u, _t, _b in uncs])
+	da_dinh = 0
+	for x in kq["unc"]:
+		_u, ten, b = uncs[x["idx"]]
+		if _dinh_unc_mb(x["ho_so"], ten, b, x["ft"], lo.name):
+			da_dinh += 1
+	if bang:
+		lo.ket_qua_mb = json.dumps({
+			"ref": bang["ref"], "tong": bang["tong"], "so_gd": bang["so_gd"], "ngay_tao": bang.get("ngay_tao") or "",
+			"dong": [{"app": r["app"], "tien": r["tien"], "ok": r["ok"], "trang_thai": r["trang_thai"], "ft": r["ft"]} for r in bang["dong"]],
+			"thanh_cong": kq["thanh_cong"], "loi": kq["loi"], "ngoai_lo": kq["ngoai_lo"], "tong_loi": kq["tong_loi"],
+		}, ensure_ascii=False)
+		lo.ket_qua_mb_luc = now_datetime()
+		lo.ket_qua_mb_boi = frappe.session.user
+	_luu(lo)
+	_vet(lo, "Tải kết quả MB%s: %s%d tờ UNC đính mới%s." % (
+		(" (tham chiếu ···%s)" % ref[-4:]) if ref else "",
+		("%d/%d lệnh thành công, " % (len(kq["thanh_cong"]), len(dong))) if bang else "",
+		da_dinh, (", %d tệp không đọc được" % la) if la else ""))
+	frappe.db.commit()
+	ra = _cho_man(lo)
+	ra["nap"] = {"co_bang": bool(bang), "thanh_cong": len(kq["thanh_cong"]), "so_dong": len(dong),
+		"loi": [("%s: %s" % (x["ho_so"], x["cau"])) for x in kq["loi"]] + kq["ngoai_lo"] + ([kq["tong_loi"]] if kq["tong_loi"] else []),
+		"unc_moi": da_dinh, "unc_bo": kq["unc_bo"], "khong_doc": la}
+	return ra
 
 
 @frappe.whitelist(methods=["POST"])

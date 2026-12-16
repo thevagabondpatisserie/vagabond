@@ -123,7 +123,7 @@ function cdcVeNhom() {
       }).join('')) +
       cdcThe(cdcBat('dung_gio_sua', 'Dùng giờ quản lý sửa để tính công', st.dung_gio_sua, 'Giống iPOS đang đặt.') +
         cdcBat('noi_tiep', 'Hai ca nối tiếp tự vào ca sau', st.noi_tiep, 'Chấm ra một lần cuối ca sau là đủ.') +
-        cdcO('gio_chuan_phat_sinh', 'Chuẩn giờ Ca phát sinh (tiếng)', st.gio_chuan_phat_sinh, 'Từ 1 tới 12. Chấm khi chưa có lịch là Ca phát sinh, ghi nhận ngay không chờ duyệt. Đủ số tiếng này tính từ giờ vào là 1 công, thiếu theo tỉ lệ, làm quá không cộng.', 'so'));
+        cdcO('gio_chuan_phat_sinh', 'Số giờ một công Ca phát sinh', st.gio_chuan_phat_sinh, 'Từ 1 tới 12. Chấm khi chưa có lịch là Ca phát sinh, ghi nhận ngay. Cộng giờ cả tháng: chuẩn tháng là (số ngày của tháng trừ 4) nhân số giờ này, 8 giờ thì tháng 30 ngày 208 tiếng, 31 ngày 216. Thiếu trừ công theo tỉ lệ, dư không cộng.', 'so'));
   } else if (s.nhom === 'yc') {
     var ten = cdcKq.ten_yc || {};
     html = Object.keys(st.yeu_cau || {}).map(function (l) {

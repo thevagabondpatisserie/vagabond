@@ -111,6 +111,10 @@ def doc_mot(ht):
 	if not vao:
 		return ""
 	moc_tin = vao[-1]
+	if _da_doc(ht, moc_tin.name):
+		# v874 (Codex #828): tin khách mới nhất đã có kết quả đọc (hẹn lặp, việc nền chạy lại) thì
+		# không gọi AI lại cho cùng một hội thoại chưa đổi.
+		return ""
 	moc_don = _moc_don(ht)
 	co_sau = moc_don is None or any(get_datetime(x.luc) > moc_don for x in vao)
 	mau = [m["ten"] for m in hop_thu.cau_mau(c)]
@@ -126,6 +130,10 @@ def doc_mot(ht):
 	D._dem_dien()
 	try:
 		chu = hop_thu_tro_ly._goi(cg, t.LUAT_DIEN_DON + G.LUAT_GOI_Y_THEM, D.hoi_dien(tin, ds_mon, them, moc_don), DAI_DOC, viec="goi_y_sales")
+	except hop_thu_tro_ly.AiTamDung as e:
+		# v872: AI tạm dừng (hết số dư, chạm trần): ghi lý do cho Sales, không thêm Error Log mỗi phút.
+		_ghi_loi(ht, e.ngan[:200])
+		return ""
 	except Exception:
 		frappe.log_error(title="Chat tư vấn khách: Gợi ý cho Sales chưa đọc được", message=frappe.get_traceback())
 		_ghi_loi(ht, "gọi AI lỗi, quản trị xem Error Log")
@@ -142,6 +150,11 @@ def doc_mot(ht):
 		"lap_lai": kq["lap_lai"] if co_sau else 0,
 	}
 	return moc_tin.name if ghi(ht, luu) else ""
+
+
+def _da_doc(ht, ten_tin):
+	"""v874: kết quả đang lưu trên hội thoại đã đọc tới đúng tin khách này chưa."""
+	return bool(ten_tin) and G.doc_luu(frappe.db.get_value(hop_thu.DT_HT, ht, "goi_y")).get("tin") == ten_tin
 
 
 def _ghi_loi(ht, ly_do):

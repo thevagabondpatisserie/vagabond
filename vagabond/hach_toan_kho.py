@@ -84,7 +84,7 @@ O_MAY_GAN = "vgb_tk_may_gan"
 O_TK_TRUOC = "vgb_tk_truoc"
 O_TT_TRUOC = "vgb_tt_truoc"
 O_BAN_TU = "vgb_ban_tru_kho_tu"
-# v876: món không theo dõi tồn có công thức (món nước pha tại quầy) thì bán ra
+# v877: món không theo dõi tồn có công thức (món nước pha tại quầy) thì bán ra
 # trừ thẳng nguyên liệu theo công thức (tru_nvl_cong_thuc.py).
 O_CT_TU = "vgb_tru_nvl_ct_tu"
 

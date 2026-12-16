@@ -263,7 +263,7 @@ def can_tu_dong(items, packed, kho, ngay=None):
 
 	items: dòng hàng có item_code, stock_qty; packed: thành phần bộ có
 	item_code, qty. Món theo dõi tồn kho, cộng nguyên liệu theo công thức của
-	món không theo dõi tồn (v876, tru_nvl_cong_thuc) khi hoá đơn ghi từ ngày bật.
+	món không theo dõi tồn (v877, tru_nvl_cong_thuc) khi hoá đơn ghi từ ngày bật.
 	"""
 	from vagabond.hach_toan_kho import nhu_cau_kho
 	from vagabond.tru_nvl_cong_thuc import can_cong_thuc
@@ -543,7 +543,7 @@ def quet_moi_gio():
 def khi_ghi_so_hd(doc, method=None):
 	"""on_submit Sales Invoice: thiếu hàng thì trừ ngay những món đang có.
 
-	v876: tờ có món bung công thức (tru_nvl_cong_thuc) thì nguyên liệu luôn
+	v877: tờ có món bung công thức (tru_nvl_cong_thuc) thì nguyên liệu luôn
 	trừ bằng Phiếu xuất dùng gắn hoá đơn, nên đánh dấu chờ trừ rồi trừ ngay.
 	"""
 	if not cint(doc.get("vgb_tru_kho_ban")):

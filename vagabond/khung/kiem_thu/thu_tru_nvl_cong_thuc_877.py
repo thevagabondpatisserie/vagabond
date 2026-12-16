@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""v876: bán món không theo dõi tồn có công thức thì trừ thẳng nguyên liệu.
+"""v877: bán món không theo dõi tồn có công thức thì trừ thẳng nguyên liệu.
 
 Khải báo 16/12/2026: món nước District 1 (mã NU...) đã có công thức nhưng tắt
 theo dõi tồn, bấm Bill bán ERP không trừ nguyên liệu. Anh Việt chốt: D1 pha
 nước thì trừ thẳng, không lệnh sản xuất; bán thành phẩm pha tại D1 bung công
 thức. Mã và số dưới đây là dữ liệu giả cùng dạng.
 
-Sổ kho, sổ cái thật nằm ở bench: vagabond/khung/kiem_that/thu_tru_nvl_cong_thuc_876.py.
+Sổ kho, sổ cái thật nằm ở bench: vagabond/khung/kiem_that/thu_tru_nvl_cong_thuc_877.py.
 """
 from types import SimpleNamespace as NS
 from unittest.mock import patch
@@ -40,7 +40,7 @@ def _bung(dong, kho=KHO):
 	return ct.bung_cong_thuc(dong, kho, lambda m: m in TON, BOM.get)
 
 
-@ca("v876 bung công thức: ly cacao kem trừ cacao, sữa và nguyên liệu foam theo tỉ lệ mẻ; nước lọc bỏ qua")
+@ca("v877 bung công thức: ly cacao kem trừ cacao, sữa và nguyên liệu foam theo tỉ lệ mẻ; nước lọc bỏ qua")
 def _cacao():
 	ra = _bung([("NU-CACAO-KEM", 2)])
 	la("đúng từng nguyên liệu", ra, {("NVL-CACAO", KHO): 20.0, ("NVL-SUA", KHO): 100.0,
@@ -49,12 +49,12 @@ def _cacao():
 	dung("không trừ nước lọc", ("NUOC", KHO) not in ra)
 
 
-@ca("v876 bán thành phẩm nhận từ Lab (theo dõi tồn) thì trừ bán thành phẩm, không bung tiếp")
+@ca("v877 bán thành phẩm nhận từ Lab (theo dõi tồn) thì trừ bán thành phẩm, không bung tiếp")
 def _btp_lab():
 	la("trà sữa", _bung([("NU-TRA", 3)]), {("BTP-LAB", KHO): 450.0, ("NVL-SUA", KHO): 30.0})
 
 
-@ca("v876 chỉ bung khi kho nguồn của công thức là kho điểm bán; món theo dõi tồn và món không công thức không bung")
+@ca("v877 chỉ bung khi kho nguồn của công thức là kho điểm bán; món theo dõi tồn và món không công thức không bung")
 def _pham_vi():
 	la("bánh không ghi kho nguồn", _bung([("BANH-KHO", 5)]), {})
 	la("món của điểm khác bán ở D1", _bung([("NU-Q3", 1)]), {})
@@ -65,14 +65,14 @@ def _pham_vi():
 	la("số lượng 0 hay âm (dòng trả) không trừ", _bung([("NU-TRA", 0), ("NU-TRA", -1)]), {})
 
 
-@ca("v876 hai ly cùng món trên một tờ cộng dồn; công thức vòng không lặp mãi")
+@ca("v877 hai ly cùng món trên một tờ cộng dồn; công thức vòng không lặp mãi")
 def _cong_don():
 	la("cộng hai dòng", _bung([("NU-TRA", 1), ("NU-TRA", 2)]), {("BTP-LAB", KHO): 450.0, ("NVL-SUA", KHO): 30.0})
 	ra = _bung([("VONG-A", 1)])
 	la("vòng: mỗi tầng trừ một lần rồi dừng", ra, {("NVL-SUA", KHO): 1.0, ("NVL-DUONG", KHO): 1.0})
 
 
-@ca("v876 số ra của công thức bằng 0 thì không chia, không trừ")
+@ca("v877 số ra của công thức bằng 0 thì không chia, không trừ")
 def _so_ra_0():
 	la("không chia 0", ct.bung_cong_thuc([("X", 1)], KHO, lambda m: m in TON,
 		{"X": {"sl": 0, "kho": KHO, "tp": [("NVL-SUA", 1)]}}.get), {})
@@ -104,7 +104,7 @@ def _chay(vua, ham):
 			v.stop()
 
 
-@ca("v876 số cần trừ của hoá đơn (nút Trừ bù, màn Hoá đơn chưa trừ kho, Excel) gồm nguyên liệu theo công thức từ ngày bật")
+@ca("v877 số cần trừ của hoá đơn (nút Trừ bù, màn Hoá đơn chưa trừ kho, Excel) gồm nguyên liệu theo công thức từ ngày bật")
 def _mot_nguon():
 	items = [{"item_code": "NU-TRA", "stock_qty": 2}, {"item_code": "NVL-SUA", "stock_qty": 5}]
 	ra = _chay(_vua("2026-12-17"), lambda: tb.can_tu_dong(items, [], KHO, "2026-12-17"))
@@ -140,7 +140,7 @@ def _hook(doc, can_ct):
 	return goi, ghi
 
 
-@ca("v876 ghi sổ hoá đơn có món bung công thức: đánh dấu chờ trừ rồi trừ ngay bằng phiếu xuất dùng")
+@ca("v877 ghi sổ hoá đơn có món bung công thức: đánh dấu chờ trừ rồi trừ ngay bằng phiếu xuất dùng")
 def _hook_ghi_so():
 	doc = Doc(name="HDB-GIA-1", vgb_tru_kho_ban=1, vgb_chua_tru_kho=0, items=[], posting_date="2026-12-17")
 	goi, ghi = _hook(doc, {("NVL-SUA", KHO): 10.0})
@@ -158,7 +158,7 @@ def _hook_ghi_so():
 	la("không ghi đè lý do thiếu hàng", ghi, [])
 
 
-@ca("v876 Cài đặt có ô Trừ nguyên liệu theo công thức từ ngày, đặt ngay sau ô Sản xuất qua 621/154")
+@ca("v877 Cài đặt có ô Trừ nguyên liệu theo công thức từ ngày, đặt ngay sau ô Sản xuất qua 621/154")
 def _o_cai_dat():
 	from vagabond import hach_toan_kho as hk
 	o = [d for d in hk.TRUONG_MOI["Vagabond Settings"] if d["fieldname"] == hk.O_CT_TU]

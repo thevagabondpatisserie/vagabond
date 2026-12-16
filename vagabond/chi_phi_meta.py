@@ -231,6 +231,9 @@ def gop_giao_dich(dong, quyet_dinh=None):
 			for x in ds_sx[1:]:
 				x["bo_vi_trung"] = ds_sx[0]["khoa"]
 				ds_sx[0]["bang_chung"] = ds_sx[0]["bang_chung"] + x["bang_chung"]
+				# Codex #811 P1: giữ khoá của giao dịch bị gộp để tìm chứng từ đã lập
+				# theo khoá đó (ghi sổ trước, bản thứ hai về sau rồi mới chọn Một).
+				ds_sx[0]["khoa_gop"] = ds_sx[0].get("khoa_gop", []) + [x["khoa"]] + x.get("khoa_gop", [])
 			continue
 		for x in ds:
 			x["can_quyet"] = {"loai": "trung", "khoa_quyet": kq,
@@ -273,6 +276,12 @@ def thieu_sao_ke(chu_ky, ky, hom_nay, tre=NGAY_TRE):
 	return thieu
 
 
+def cac_khoa(g):
+	"""THUẦN. Khoá giao dịch và khoá các giao dịch đã gộp vào khi kế toán chọn Một
+	giao dịch (khoa_gop): bút toán đã ghi theo khoá cũ vẫn được nhận (Codex #811)."""
+	return [g["khoa"]] + list(g.get("khoa_gop") or [])
+
+
 def chon_giao_dich(gd_thang, quyet_dinh, da_ghi):
 	"""Trạng thái từng giao dịch của tháng và danh sách được đưa vào bút toán. THUẦN.
 
@@ -286,7 +295,7 @@ def chon_giao_dich(gd_thang, quyet_dinh, da_ghi):
 			g["trang_thai"] = GD_KHONG
 		elif g.get("purchase_invoice"):
 			g["trang_thai"] = GD_CT_KHAC
-		elif g["khoa"] in da_ghi:
+		elif any(k in da_ghi for k in cac_khoa(g)):
 			g["trang_thai"] = GD_DA_GHI
 		elif g.get("da_co_ct"):
 			# Dòng sao kê MB đã đối chiếu với chứng từ khác: kế toán đã ghi tay, không ghi lần hai.
@@ -383,6 +392,40 @@ def khoa_da_ghi(lich_su, je_da_ghi):
 	return ra
 
 
+def ket_qua_dong_the(gd_thang, lich_su, quyet_dinh, ky):
+	"""v839 (chị Dung 16/12/2026): trạng thái nối của TỪNG dòng sao kê thẻ bên Đối
+	soát nhà cung cấp, đọc từ chính luồng Chi phí Meta. THUẦN. Một nguồn cho mỗi
+	lần Meta trừ tiền: khoá giao dịch của gop_giao_dich (dòng trùng giữa bản gõ
+	tay và bản từ thư gộp chung một giao dịch, bang_chung là các dòng của nó).
+
+	Trả {tên dòng: (trạng thái khớp, ghi chú, khoá giao dịch)}. Chỉ dòng của
+	giao dịch đã có chứng từ (bút toán Meta đã ghi sổ, hoá đơn mua, kế toán ghi
+	ở chứng từ khác) mới là Đã nối; còn chờ lập hay chờ chọn thì Chưa nối kèm
+	việc cần làm ở màn Chi phí Meta. Giao dịch thẻ Visa MB không có dòng ở đây."""
+	thang = "%s/%s" % (ky[5:7], ky[:4])
+	qd = quyet_dinh or {}
+	ra = {}
+	for g in gd_thang or []:
+		if g.get("nguon") == NGUON_MB:
+			continue
+		tt = g.get("trang_thai")
+		if tt == GD_DA_GHI:
+			je = next((l.get("je") for l in reversed(lich_su or []) if set(cac_khoa(g)) & set(l.get("khoa") or [])), "")
+			kq = ("Đã nối", "Bút toán chi phí Meta tháng %s%s." % (thang, ": " + je if je else ""))
+		elif tt == GD_CT_KHAC and g.get("purchase_invoice"):
+			kq = ("Đã nối", "Hoá đơn mua %s." % g["purchase_invoice"])
+		elif tt == GD_BO:
+			ly = ((qd.get("chon:" + g["khoa"]) or {}).get("ly_do") or "").strip()
+			kq = ("Đã nối", "Kế toán ghi ở chứng từ khác (màn Chi phí Meta)%s." % (": " + ly if ly else ""))
+		elif tt == GD_CHO:
+			kq = ("Chưa nối", "Chờ kế toán chọn ở màn Chi phí Meta tháng %s." % thang)
+		else:
+			kq = ("Chưa nối", "Chờ bút toán Chi phí Meta tháng %s: kế toán lập và ghi sổ ở màn Chi phí Meta." % thang)
+		for b in g.get("bang_chung") or []:
+			ra[b] = kq + (g["khoa"],)
+	return ra
+
+
 # ------------------------------------------------ phần chạm Frappe
 
 import frappe  # noqa: E402
@@ -421,16 +464,18 @@ def _bo_phan_marketing(cty):
 	return cc if frappe.db.exists("Cost Center", cc) else (frappe.db.get_value("Company", cty, "cost_center") or "")
 
 
-def _doc_dong_the(cty):
+def _doc_dong_the(cty, nguon_trong=None):
 	"""Dòng sao kê thẻ tín dụng hợp lệ của công ty: bỏ dòng đã bị thay bởi lần nạp
-	sau, bỏ bản chờ giám đốc duyệt hoặc bị từ chối, bỏ tệp lỗi."""
+	sau, bỏ bản chờ giám đốc duyệt hoặc bị từ chối, bỏ tệp lỗi. nguon_trong (v866,
+	Codex #811): chỉ đọc các nguồn này, để ca bench không đọc sao kê thật."""
+	loc = " and n.name in %(ng)s" if nguon_trong else ""
 	rows = frappe.db.sql(
 		"""select d.name, d.nguon, d.loai, d.ma_su_kien, d.ma_don, d.mo_ta, d.thuc_nhan, d.ngay,
 			coalesce(d.purchase_invoice, '') purchase_invoice, n.mau
 		from `tabVagabond Doi Soat Dong` d join `tabVagabond Doi Soat Nguon` n on n.name = d.nguon
 		where n.nhom = 'Thẻ tín dụng' and n.company = %(c)s and coalesce(d.thay_bang, '') = ''
-			and n.trang_thai != 'Lỗi tệp' and coalesce(n.duong_vao, '') not in ('Chờ duyệt', 'Từ chối')""",
-		{"c": cty}, as_dict=True)
+			and n.trang_thai != 'Lỗi tệp' and coalesce(n.duong_vao, '') not in ('Chờ duyệt', 'Từ chối')""" + loc,
+		{"c": cty, "ng": tuple(nguon_trong or ())}, as_dict=True)
 	ra = []
 	for r in rows:
 		sk = tach_su_kien(r.ma_su_kien)
@@ -584,6 +629,19 @@ def tinh_thang(cty, ky, bg=None):
 		"da_tieu": _da_tieu_meta(ky), "trang_thai": trang_thai_thang(co_sk, thieu, con_quyet, ct_chua_xem, da_tru, da_ghi_so),
 		"da_ghi_khoa": da_ghi_khoa, "lich_su": ls, "quyet_dinh": qd,
 	}
+
+
+def dong_the_theo_meta(cty, cac_ky):
+	"""v839: {tên dòng sao kê thẻ: (trạng thái, ghi chú, khoá giao dịch)} cho các
+	tháng giao dịch đã cho, tính bằng đúng tinh_thang của màn Chi phí Meta (một
+	nguồn). Chỉ đọc, không lập hay sửa chứng từ."""
+	ra = {}
+	for ky in sorted(set(cac_ky or [])):
+		if not BN.ky_hop_le(ky):
+			continue
+		t = tinh_thang(cty, ky, BN.doc_ban_ghi(BN.LOAI_META, cty, ky))
+		ra.update(ket_qua_dong_the(t["giao_dich"], t["lich_su"], t["quyet_dinh"], ky))
+	return ra
 
 
 def _ds_ky(so_thang):

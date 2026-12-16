@@ -173,17 +173,19 @@ def _():
 	la("tệp đã duyệt của pháp nhân khác không tính cho pháp nhân đang xem", len(k.chay("ds_thu", "chua_ve", ["CT-MAU"])["ds"]), 4)
 
 
-@ca("v797 lượt mỗi giờ: Chuyến đi trong 60 ngày được đối chiếu lại; Tiền bán giữ 30 ngày; nhóm khác không")
+@ca("v797 lượt mỗi giờ: Chuyến đi trong 60 ngày được đối chiếu lại; Tiền bán giữ 30 ngày; v839 thẻ tín dụng 400 ngày; nhóm khác không")
 def _():
 	from vagabond.khung.kiem_thu.thu_doi_soat_onepay_655 import KhoNoiLai, _n
 	k = KhoNoiLai([_n("DSN-XANH", "2026-11-25", 454, nhom="Chuyến đi"), _n("DSN-GRAB-CU", "2026-09-10", 3, nhom="Chuyến đi"),
 		_n("DSN-BAN-CU", "2026-10-10", 2), _n("DSN-BAN", "2026-11-12", 2), _n("DSN-THE", "2026-11-30", 14, nhom="Thẻ tín dụng")])
 	k.chay()
-	la("đối chiếu đúng nguồn", sorted(x[1] for x in k.nhat if x[0] == "doi_chieu"), ["DSN-BAN", "DSN-XANH"])
+	# v839: sao kê thẻ cũng đối chiếu lại (dòng thẻ nối theo bút toán Chi phí Meta ghi sổ sau kỳ).
+	la("đối chiếu đúng nguồn", sorted(x[1] for x in k.nhat if x[0] == "doi_chieu"), ["DSN-BAN", "DSN-THE", "DSN-XANH"])
 	from vagabond import doi_soat_vendor as V
 	la("cửa sổ theo nhóm", [V.con_trong_cua_so(dict(nhom=n, den_ngay=d), "2026-11-13") for n, d in (
 		("Chuyến đi", "2026-09-14"), ("Chuyến đi", "2026-09-13"), ("Tiền bán", "2026-10-14"), ("Tiền bán", "2026-10-13"),
-		("Thẻ tín dụng", "2026-11-12"), ("Chuyến đi", ""))], [True, False, True, False, False, False])
+		("Thẻ tín dụng", "2026-11-12"), ("Chuyến đi", ""), ("Thẻ tín dụng", "2025-10-09"), ("Hoá đơn", "2026-11-12"))],
+		[True, False, True, False, True, False, True, False])
 	la("bản vá một lần dùng một mốc cho mọi nhóm", V.con_trong_cua_so(dict(nhom="Tiền bán", den_ngay="2026-10-01"),
 		"2026-11-13", "2026-10-01"), True)
 

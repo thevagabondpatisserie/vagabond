@@ -843,6 +843,7 @@ def _doi_chieu(name):
 		nguon.db_set("trang_thai_tien", "Không áp dụng")
 	elif nguon.nhom == "Thẻ tín dụng":
 		_ky_the(nguon)
+		_noi_the(nguon, dong)
 		nguon.db_set("trang_thai_tien", "Không áp dụng")
 	else:
 		_tong_hop(nguon)
@@ -909,7 +910,7 @@ def _noi_hoa_don_ban(nguon, dong):
 	if kieu == "onepay":
 		# v740: khoản trả thẻ trên web mang mã đơn web, gắn số đơn Pancake của đơn đó.
 		gan_so_don_web(dong_ds)
-	kq = khop.khop_hoa_don(kieu, dong_ds, uv)
+	kq = khop.khop_hoa_don(kieu, dong_ds, uv, hd_theo_so=_hd_theo_so(kieu, dong_ds, nguon.company))
 	for i, d in enumerate(can_khop):
 		r = kq.get(i)
 		if not r:
@@ -923,6 +924,30 @@ def _noi_hoa_don_ban(nguon, dong):
 
 
 DT_DON_WEB = "Vagabond Don Web"
+
+
+def _hd_theo_so(kieu, dong_ds, cong_ty):
+	"""v839: {số đơn Pancake: {name, docstatus}} hoá đơn bán (nháp hay đã ghi sổ,
+	chưa huỷ) cho các dòng OnePay có số đơn, để ghi chú dòng không nối được nói
+	đúng tình trạng (khop.ghi_chu_chua_hoa_don). Chỉ đọc, không dùng để nối.
+	Có cả hoá đơn đã ghi sổ thì lấy hoá đơn đó. Đọc đủ theo lô 500."""
+	so = sorted({khop.ma_rieng_cua_dong(kieu, d) for d in dong_ds} - {""})
+	if not so:
+		return {}
+	meta = frappe.get_meta("Sales Invoice")
+	if not meta.has_field("custom_pancake_display_id"):
+		return {}
+	loc = {"docstatus": ["in", [0, 1]], "company": cong_ty}
+	if meta.has_field("vgb_huy"):
+		loc["vgb_huy"] = 0
+	ra = {}
+	for i in range(0, len(so), 500):
+		for r in frappe.get_all("Sales Invoice", filters=dict(loc, custom_pancake_display_id=["in", so[i:i + 500]]),
+				fields=["name", "docstatus", "custom_pancake_display_id"], order_by="creation desc", limit_page_length=0):
+			k = khop.so_don_pancake(r.custom_pancake_display_id)
+			if k not in ra or (r.docstatus == 1 and ra[k]["docstatus"] != 1):
+				ra[k] = dict(name=r.name, docstatus=r.docstatus)
+	return ra
 
 
 def gan_so_don_web(dong):
@@ -1531,6 +1556,79 @@ def _ky_the(nguon):
 	_ghi_them(nguon.name, ky_the=khop.ky_the(d.get("tong"), tong_truoc))
 
 
+def ket_qua_noi_the(dong, theo_meta, chung_tu=None):
+	"""THUẦN (v839, chị Dung 16/12/2026). Trạng thái nối của từng dòng sao kê thẻ.
+	theo_meta: {tên dòng: (trạng thái, ghi chú, khoá)} từ chi_phi_meta.dong_the_theo_meta,
+	MỘT nguồn với màn Chi phí Meta (cùng khoá giao dịch, dòng trùng giữa bản gõ tay
+	và bản từ thư nối cùng một chứng từ). Dòng trả nợ thẻ, lãi là Không áp dụng.
+	Chi khác không thuộc Meta (v866): chung_tu {tên dòng: chứng từ chi thẻ hay None}
+	từ chi_the_khac.je_theo_gd; ghi sổ rồi là Đã nối, nháp hay chưa có là Chưa nối.
+	Trả {tên dòng: (trạng thái, ghi chú)} chỉ cho dòng đổi so với hiện tại."""
+	from vagabond import chi_phi_meta as M
+	from vagabond import chi_the_khac as CK
+
+	chung_tu = chung_tu or {}
+
+	ra = {}
+	for d in dong:
+		lay = d.get if isinstance(d, dict) else (lambda k, d=d: getattr(d, k, None))
+		if lay("trang_thai_khop") == khop.DA_THAY:
+			continue
+		loai = lay("loai")
+		if lay("name") in theo_meta:
+			moi = tuple(theo_meta[lay("name")][:2])
+		elif loai in ("thanh_toan", "lai"):
+			moi = ("Không áp dụng", "Trả nợ thẻ hay lãi: không cần chứng từ chi." if loai == "thanh_toan" else
+				"Lãi thẻ: kế toán ghi chi phí lãi khi trả nợ thẻ.")
+		elif M.la_meta((M.tach_su_kien(lay("ma_su_kien")) or {}).get("dv") or lay("mo_ta")):
+			moi = ("Chưa nối", "Giao dịch Meta chưa có ở màn Chi phí Meta (sao kê chưa duyệt hoặc tháng chưa mở).")
+		else:
+			moi = CK.trang_thai_chung_tu(chung_tu.get(lay("name")))
+		if (lay("trang_thai_khop"), lay("ghi_chu_khop") or "") != moi:
+			ra[lay("name")] = moi
+	return ra
+
+
+def _noi_the(nguon, dong):
+	"""v839: nối dòng sao kê thẻ với chứng từ theo luồng Chi phí Meta. Chỉ đổi
+	trạng thái đối soát, không lập hay sửa chứng từ."""
+	from vagabond import chi_phi_meta as M
+
+	cac_ky = set()
+	for d in dong:
+		sk = M.tach_su_kien(d.ma_su_kien)
+		if sk and sk.get("ngay_gd"):
+			cac_ky.add(str(sk["ngay_gd"])[:7])
+	theo_meta = M.dong_the_theo_meta(nguon.company, cac_ky) if cac_ky else {}
+	chung_tu = _chung_tu_chi_the(nguon.company, [d for d in dong if d.name not in theo_meta])
+	for ten, (tt, gc) in ket_qua_noi_the(dong, theo_meta, chung_tu).items():
+		frappe.db.set_value(DT_DONG, ten, {"trang_thai_khop": tt, "ghi_chu_khop": gc}, update_modified=False)
+
+
+def _chung_tu_chi_the(cty, dong):
+	"""v866: {tên dòng: chứng từ chi thẻ (nháp hay đã ghi sổ) hay None} cho dòng chi
+	không thuộc Meta, theo khoá giao dịch của chi_phi_meta.gop_giao_dich (một nguồn
+	với màn Chi phí Meta và nút Soạn chứng từ chi)."""
+	from vagabond import chi_phi_meta as M
+	from vagabond import chi_the_khac as CK
+
+	can = [d.name for d in dong if CK.la_chi_khac(d.loai, (M.tach_su_kien(d.ma_su_kien) or {}).get("dv") or d.mo_ta)]
+	if not can:
+		return {}
+	cac_ky = {str((M.tach_su_kien(d.ma_su_kien) or {}).get("ngay_gd") or "")[:7] for d in dong if d.name in set(can)}
+	khoa = {}
+	cac_gd = []
+	for g in CK.giao_dich_the(cty, cac_ky):
+		if g.get("can_quyet"):
+			continue
+		if any(t in set(can) for t in g.get("bang_chung") or []):
+			cac_gd.append(g)
+		for ten in g.get("bang_chung") or []:
+			khoa[ten] = g["khoa"]
+	je = CK.je_theo_gd(cty, cac_gd)
+	return {t: je.get(khoa.get(t)) for t in can}
+
+
 def _tong_hop(nguon):
 	"""Biên bản tháng OnePay: so tổng biên bản với các thông báo ngày đã nhận."""
 	d = json.loads(nguon.du_lieu or "{}")
@@ -1750,14 +1848,15 @@ def chi_tiet(name=None, loc=None, trang=0):
 	trang = int(trang or 0)
 	dong = frappe.get_all(DT_DONG, filters=f, fields=["name", "ngay", "gio", "loai", "ma_don", "ma_tham_chieu",
 		"mo_ta", "nguoi", "tien_hang", "giam_gia", "phi", "thuc_nhan", "trang_thai_khop", "sales_invoice",
-		"purchase_invoice", "van_don", "ghi_chu_khop", "diem_ban"], order_by="ngay asc, gio asc",
+		"purchase_invoice", "van_don", "ghi_chu_khop", "diem_ban", "ma_su_kien"], order_by="ngay asc, gio asc",
 		start=trang * 100, page_length=101)
+	_co_soan_chi(n, dong)
 	return dict(nguon=dict((k, n.get(k)) for k in ("name", "nhom", "vendor", "ten_mau", "tai_khoan", "tu_ngay",
 		"den_ngay", "ngay_tien_ve", "trang_thai", "ly_do", "kenh_nhan", "ten_tep", "tep", "so_dong", "so_moi",
 		"so_trung", "so_loi", "tien_hang", "phi", "thuc_nhan", "tong_tep", "trang_thai_tien", "giao_dich_ngan_hang",
 		"so_da_noi", "so_chua_noi", "creation", "communication", "duong_vao", "thu", "ly_do_tai_tay", "duyet_boi",
 		"duyet_luc", "ly_do_duyet", "xac_nhan_boi", "xac_nhan_luc", "kiem_so_du", "phi_vuot")),
-		buoc=_buoc_ct(n), can_cu=_can_cu(n), quyen=_quyen_ct(n),
+		buoc=_buoc_ct(n), can_cu=_can_cu(n), quyen=_quyen_ct(n), doc_lai_tep=1 if doc_lai_tep_duoc(n) else 0,
 		them=dict(loi=d.get("loi") or [], canh_bao=d.get("canh_bao") or [], dong_loi=(d.get("dong_loi") or [])[:100],
 			tien_ve=d.get("tien_ve") or "", ky_the=d.get("ky_the"), doi_bien_ban=d.get("doi_bien_ban"),
 			tien_ve_chon=(d.get("tien_ve_chon") or {}).get("gd") or "" if isinstance(d.get("tien_ve_chon"), dict) else "",
@@ -1766,6 +1865,27 @@ def chi_tiet(name=None, loc=None, trang=0):
 			dau_tep=(d.get("them") or {}).get("dau_tep") or [], ban_sua=_ban_sua_hien(n, d),
 			phi_vuot=_phi_vuot_ct(d)),
 		dong=dong[:100], con=len(dong) > 100)
+
+
+def soan_chi_duoc(nhom, loai, ma_su_kien, mo_ta, trang_thai_khop, co_quyen):
+	"""THUẦN (v866). Dòng sao kê thẻ có nút Soạn chứng từ chi: chi (hay hoàn) không
+	thuộc Meta, chưa có chứng từ đã ghi sổ, người xem có quyền lập."""
+	from vagabond import chi_phi_meta as M
+	from vagabond import chi_the_khac as CK
+
+	if nhom != "Thẻ tín dụng" or not co_quyen or trang_thai_khop in ("Đã nối", khop.DA_THAY):
+		return False
+	return CK.la_chi_khac(loai, (M.tach_su_kien(ma_su_kien) or {}).get("dv") or mo_ta)
+
+
+def _co_soan_chi(n, dong):
+	from vagabond import but_toan_nhap as BN
+
+	co = bool(set(frappe.get_roles()) & set(BN.QUYEN_LAP))
+	for d in dong:
+		d["soan_chi"] = 1 if soan_chi_duoc(n.nhom, d.get("loai"), d.get("ma_su_kien"), d.get("mo_ta"),
+			d.get("trang_thai_khop"), co) else 0
+		d.pop("ma_su_kien", None)
 
 
 def _buoc_ct(n):
@@ -2002,8 +2122,10 @@ TOI_DA_NOI_LAI = 60
 # hoá đơn sau kỳ, _hoa_don_ky tìm tới 40 ngày sau kỳ), dòng kẹt "0/454 đã nối"
 # mãi vì lượt mỗi giờ chỉ đối chiếu lại Tiền bán. Nay lượt mỗi giờ đối chiếu lại
 # cả Chuyến đi, cửa sổ đủ dài để phủ hạn xuất hoá đơn sau kỳ.
-NHOM_NOI_LAI = ("Tiền bán", "Chuyến đi")
-NGAY_NOI_LAI_NHOM = {"Tiền bán": NGAY_NOI_LAI, "Chuyến đi": 60}
+NHOM_NOI_LAI = ("Tiền bán", "Chuyến đi", "Thẻ tín dụng")
+# v839: dòng thẻ nối theo bút toán Chi phí Meta; kế toán ghi sổ bút toán tháng
+# sau kỳ sao kê, nên đối chiếu lại sao kê thẻ trong một năm (vài nguồn một tháng).
+NGAY_NOI_LAI_NHOM = {"Tiền bán": NGAY_NOI_LAI, "Chuyến đi": 60, "Thẻ tín dụng": 400}
 
 
 # Lần đối chiếu lại gần nhất của từng nguồn ({tên nguồn: giờ}), lưu bền trong
@@ -2205,6 +2327,40 @@ def doc_lai_thu(name=None):
 		frappe.throw("Không thấy thư này. Tải lại màn hình.")
 	_chan_cong_ty(ct)
 	return doi_soat_thu.doc_lai_thu(name)
+
+
+def doc_lai_tep_duoc(n):
+	"""THUẦN (v839). Nguồn tải tay đang Lỗi tệp hay Cần xử lý, còn tệp đã lưu,
+	chưa bị giám đốc từ chối thì đọc lại được bằng chính tệp đó (sau khi máy có
+	mẫu mới, ví dụ beFood tải ngày 09/12 trước khi có mẫu). Nguồn từ hộp thư
+	dùng "Đọc lại thư gốc" (kiểm lại chữ ký số)."""
+	lay = n.get if isinstance(n, dict) else (lambda k: getattr(n, k, None))
+	return bool(lay("tep")) and lay("kenh_nhan") != "Hộp thư đối soát" and lay("duong_vao") != "Từ chối" \
+		and khop.doc_lai_duoc(lay("trang_thai"))
+
+
+@frappe.whitelist()
+def doc_lai_tep(name=None):
+	"""v839: nút "Đọc lại tệp" của nguồn tải tay lỗi. Đọc lại đúng tệp đã lưu
+	của nguồn vào chính nguồn đó (cùng mã băm). Kết luận duyệt và lý do tải tay
+	giữ nguyên (giu_khi_doc_lai): nội dung không đổi nên không phải duyệt lại."""
+	_chan(True)
+	n = frappe.db.get_value(DT_NGUON, name, ["name", "company", "kenh_nhan", "trang_thai", "tep", "ten_tep", "duong_vao"],
+		as_dict=True) if name else None
+	if not n:
+		frappe.throw("Không thấy nguồn này. Tải lại màn hình.")
+	_chan_cong_ty(n.company)
+	if not doc_lai_tep_duoc(n):
+		frappe.throw("Nguồn này không cần đọc lại (đã đọc được, đã bị từ chối hoặc không còn tệp lưu).")
+	f = frappe.get_all("File", filters={"file_url": n.tep}, pluck="name", order_by="creation asc", limit_page_length=1)
+	if not f:
+		frappe.throw("Không còn tệp đã lưu của nguồn này. Tải lại tệp gốc bằng nút Tải file.")
+	doc = frappe.get_doc("File", f[0])
+	noi = doc.get_content()
+	ket = _nhan_byte(n.ten_tep or doc.file_name, noi if isinstance(noi, bytes) else noi.encode("utf-8"), n.kenh_nhan,
+		file_url=n.tep, cong_ty=n.company)
+	return dict(ket=ket, trang_thai=frappe.db.get_value(DT_NGUON, n.name, "trang_thai"),
+		vendor=frappe.db.get_value(DT_NGUON, n.name, "vendor"))
 
 
 @frappe.whitelist()

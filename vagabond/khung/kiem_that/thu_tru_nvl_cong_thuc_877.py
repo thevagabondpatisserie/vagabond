@@ -1,4 +1,4 @@
-"""v876 chạy thật trong điểm lưu: bán món không theo dõi tồn có công thức thì trừ nguyên liệu.
+"""v877 chạy thật trong điểm lưu: bán món không theo dõi tồn có công thức thì trừ nguyên liệu.
 
 Khải báo 16/12/2026: món nước District 1 đã có công thức (BOM) nhưng tắt theo
 dõi tồn, bấm Bill bán ERP không trừ nguyên liệu. Anh Việt chốt: D1 pha nước thì
@@ -84,11 +84,11 @@ def _cong_thuc(ct, mon, ra, dong, kho_nguon):
 def _dung_mon(ct, kho, kho_nguon=None):
 	"""Ly nước: 10 cacao + 30 nước lọc + 6 foam; foam mẻ 10 ra từ 5 kem."""
 	h = frappe.generate_hash(length=8)
-	cacao = _mon_thu("KT876-CACAO-" + h)
-	kem = _mon_thu("KT876-KEM-" + h)
-	nuoc = _khong_ton("KT876-NUOC-" + h, "nuoc loc")
-	foam = _khong_ton("KT876-FOAM-" + h, "foam pha tai quay")
-	ly = _khong_ton("KT876-LY-" + h, "mon nuoc")
+	cacao = _mon_thu("KT877-CACAO-" + h)
+	kem = _mon_thu("KT877-KEM-" + h)
+	nuoc = _khong_ton("KT877-NUOC-" + h, "nuoc loc")
+	foam = _khong_ton("KT877-FOAM-" + h, "foam pha tai quay")
+	ly = _khong_ton("KT877-LY-" + h, "mon nuoc")
 	nguon = kho if kho_nguon is None else kho_nguon
 	_cong_thuc(ct, foam, 10, [(kem, 5)], nguon)
 	_cong_thuc(ct, ly, 1, [(cacao, 10), (nuoc, 30), (foam, 6)], nguon)
@@ -102,10 +102,10 @@ def _ghi_so(hd):
 	return hd
 
 
-@ca("v876 bán 2 ly món nước không theo dõi tồn: phiếu xuất dùng gắn hoá đơn trừ cacao 20, kem 6 (bung foam), không trừ nước lọc, Nợ 632")
+@ca("v877 bán 2 ly món nước không theo dõi tồn: phiếu xuất dùng gắn hoá đơn trừ cacao 20, kem 6 (bung foam), không trừ nước lọc, Nợ 632")
 @_sach_ct
 def _ban_tru_nvl():
-	ct, kho, tk621, tk154, tk632 = _nen("KT876-")
+	ct, kho, tk621, tk154, tk632 = _nen("KT877-")
 	_bat(hk.O_CT_TU)
 	ly, cacao, kem, nuoc, foam = _dung_mon(ct, kho)
 	_nhap(ct, kho, cacao, 100)
@@ -133,10 +133,10 @@ def _ban_tru_nvl():
 	la("nguyên liệu trở lại kho", (_ton(cacao, kho), _ton(kem, kho)), (100, 50))
 
 
-@ca("v876 thiếu nguyên liệu: vẫn bán, hoá đơn Chưa trừ kho; nguyên liệu về thì trừ bù đủ, không trừ hai lần")
+@ca("v877 thiếu nguyên liệu: vẫn bán, hoá đơn Chưa trừ kho; nguyên liệu về thì trừ bù đủ, không trừ hai lần")
 @_sach_ct
 def _thieu_roi_ve():
-	ct, kho, tk621, tk154, tk632 = _nen("KT876-")
+	ct, kho, tk621, tk154, tk632 = _nen("KT877-")
 	_bat(hk.O_CT_TU)
 	ly, cacao, kem, nuoc, foam = _dung_mon(ct, kho)
 	_nhap(ct, kho, cacao, 100)
@@ -154,10 +154,10 @@ def _thieu_roi_ve():
 	la("hai phiếu xuất dùng", len(_bu(hd.name)), 2)
 
 
-@ca("v876 không bung khi: hoá đơn trước ngày bật, ngày bật trống, hoặc công thức không ghi kho nguồn là kho điểm bán")
+@ca("v877 không bung khi: hoá đơn trước ngày bật, ngày bật trống, hoặc công thức không ghi kho nguồn là kho điểm bán")
 @_sach_ct
 def _khong_bung():
-	ct, kho, tk621, tk154, tk632 = _nen("KT876-")
+	ct, kho, tk621, tk154, tk632 = _nen("KT877-")
 	ly, cacao, kem, nuoc, foam = _dung_mon(ct, kho)
 	_nhap(ct, kho, cacao, 100)
 	_nhap(ct, kho, kem, 50)

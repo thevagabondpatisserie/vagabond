@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v876: bán món không theo dõi tồn kho thì trừ thẳng nguyên liệu theo công thức.
+"""v877: bán món không theo dõi tồn kho thì trừ thẳng nguyên liệu theo công thức.
 
 VÌ SAO CÓ TỆP NÀY (Khải báo 16/12/2026)
 ---------------------------------------

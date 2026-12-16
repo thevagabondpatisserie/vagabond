@@ -591,6 +591,46 @@ def _xem_so_du():
 		return False
 
 
+def tra_truoc_chua_noi(ds_ncc):
+	"""{ncc: {"tien", "phieu"}}: tiền đã chi cho nhà cung cấp còn cấn được vào hoá
+	đơn (#793 Gỡ cấn). Gỡ hoá đơn đã nối (coc_app.go_hoa_don_da_noi) làm hoá đơn
+	quay lại còn nợ và hiện lại trên đợt, trong khi tiền đã chi nằm ở phiếu: màn
+	Dự chi báo để kế toán nối lại thay vì trả lần hai. Chỉ báo, không tự trừ số
+	trả, vì phần trả trước có thể đang giữ cho đơn mua chưa có hoá đơn.
+
+	Codex #821: phiếu cọc neo Purchase Order có unallocated_amount = 0 mà vẫn
+	còn tiền cấn được. Đọc khả dụng từ bộ đối chiếu lõi (Payment Reconciliation,
+	cùng nguồn coc_app._doi_chieu), không đọc ô chưa phân bổ của phiếu."""
+	ds_ncc = sorted({x for x in (ds_ncc or ()) if x})
+	if not ds_ncc:
+		return {}
+	ra = {}
+	nhom = frappe.get_all("Payment Entry", filters={"docstatus": 1, "payment_type": "Pay", "party_type": "Supplier",
+		"party": ["in", ds_ncc]}, fields=["company", "party", "paid_to"], distinct=True, limit_page_length=0)
+	for k in sorted({(r.company, r.party, r.paid_to) for r in nhom if r.party and r.paid_to}):
+		for ten, tien in phieu_con_can_duoc(*k):
+			x = ra.setdefault(k[1], {"tien": 0.0, "phieu": []})
+			x["tien"] = round(x["tien"] + tien, 2)
+			x["phieu"].append(ten)
+	return ra
+
+
+def phieu_con_can_duoc(cong_ty, ncc, tk_cong_no):
+	"""[(phiếu chi, tiền còn cấn được)] của một nhà cung cấp trên một tài khoản công
+	nợ, theo Payment Reconciliation lõi (gồm cọc neo đơn mua), cũ trước."""
+	rec = frappe.new_doc("Payment Reconciliation")
+	rec.company, rec.party_type, rec.party = cong_ty, "Supplier", ncc
+	rec.receivable_payable_account = tk_cong_no
+	rec.invoice_limit = 0
+	rec.payment_limit = 0
+	rec.get_unreconciled_entries()
+	tien = {}
+	for p in rec.payments:
+		if p.reference_type == "Payment Entry" and flt(p.amount) > 0.5:
+			tien[p.reference_name] = tien.get(p.reference_name, 0.0) + flt(p.amount)
+	return sorted(tien.items())
+
+
 def _cho_man(doc):
 	ho = _ho_so()
 	dong = []
@@ -616,6 +656,7 @@ def _cho_man(doc):
 		"gd_boi": ho._ten_nguoi(doc.gd_boi) if doc.gd_boi else "", "gd_luc": str(doc.gd_luc or ""),
 		"ly_do_tra_lai": doc.ly_do_tra_lai or "", "dong": dong,
 		"so_ngay_no": {k: {"so": v[0], "nguon": v[1], "goi_y": v[2]} for k, v in so.items()},
+		"tra_truoc": tra_truoc_chua_noi({d["ncc"] for d in dong if not d["app"]}),
 		"quyen": {"sua": 1 if (_vai() & ho.VAI_LAP) else 0, "fin": 1 if (_vai() & ho.VAI_FIN) else 0,
 			"gd": 1 if (_vai() & ho.VAI_GD) else 0},
 	}

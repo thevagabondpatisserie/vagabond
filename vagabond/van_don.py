@@ -595,7 +595,14 @@ def dong_bo_pancake(ngay=None):
 	"""
 	if not (_la_sales() or _la_ke_toan()):
 		frappe.throw("Chỉ sales và kế toán đồng bộ được vận đơn.")
-	return _dong_bo_pancake(ngay)
+	from frappe.utils.file_lock import LockTimeoutError
+
+	try:
+		return _dong_bo_pancake(ngay)
+	except LockTimeoutError:
+		# v872: lượt kéo tự động đang chạy. Dịch câu lõi thành việc cần làm, giữ lớp lỗi gốc.
+		frappe.throw("Máy đang tự kéo đơn Pancake (mỗi 5 phút). Anh chị chờ khoảng 1 phút rồi bấm Đồng bộ lại.",
+			LockTimeoutError)
 
 
 def _theo_ngay_giao(o, cu, pid):
@@ -851,12 +858,49 @@ def _bo_sung_don_da_co(ds, ngay, c, k, loi, doi_chieu=None, den=None):
 	return list(bang.values())
 
 
-def _dong_bo_pancake(ngay=None, den=None):
+KHOA_PANCAKE = "vagabond_van_don_pancake"
+# v872: lịch 5 phút chờ khoá tối đa ngần này giây rồi bỏ lượt êm (lượt sau kéo lại).
+CHO_KHOA_LICH = 20
+# Bỏ lượt liền nhau tới ngần này lần (khoảng 20 phút không kéo được) thì ghi MỘT dòng Error Log.
+BAO_KHI_BO_LIEN = 4
+KHOA_DEM_BO_LUOT = "vgb_van_don_bo_luot"
+
+
+def _khoa_pancake(cho):
+	"""v872: khoá chung của mọi lượt kéo đơn Pancake về Van Don (lịch 5 phút, lịch đơn xa, nút tay).
+
+	Cùng tệp khoá sites/<site>/locks/vagabond_van_don_pancake.lock với frappe filelock (đường cũ),
+	nhưng KHÔNG ghi Error Log "Filelock: Failed to aquire" mỗi lần bận: khoá bận ở đây là chuyện
+	bình thường (hai lịch chạy chồng), không phải lỗi. Ngày 16/12/2026 có 34 dòng như vậy, cộng
+	15 dòng LockTimeoutError của lịch 5 phút đụng lịch đơn xa phút 18, 48.
+	Bận quá `cho` giây thì ném frappe LockTimeoutError như cũ để người gọi tự quyết."""
+	import contextlib
+	import os
+
+	from filelock import FileLock, Timeout
+	from frappe.utils import get_site_path
+	from frappe.utils.file_lock import LockTimeoutError
+
+	@contextlib.contextmanager
+	def _giu():
+		k = FileLock(os.path.abspath(get_site_path("locks", KHOA_PANCAKE + ".lock")), timeout=cho)
+		try:
+			k.acquire()
+		except Timeout as e:
+			raise LockTimeoutError("Khoá %s đang bận (lượt kéo đơn Pancake khác đang chạy)." % KHOA_PANCAKE) from e
+		try:
+			yield
+		finally:
+			k.release()
+
+	return _giu()
+
+
+def _dong_bo_pancake(ngay=None, den=None, cho=1):
 	# Cùng khoá giữa cron và nút tay; savepoint bảo vệ cả ngày lẫn bảng món.
-	# Frappe filelock dùng site_path/locks, đã được dùng ở đồng bộ Sales.
 	# v745: den là ngày cuối của một khúc nhiều ngày (so_don.dong_bo_xa kéo đơn xa).
-	from frappe.utils.synchronization import filelock
-	with filelock("vagabond_van_don_pancake", timeout=1):
+	# v872: cho là số giây chờ khoá (lịch 5 phút chờ lâu hơn nút tay).
+	with _khoa_pancake(cho):
 		frappe.db.savepoint("dong_bo_van_don")
 		try:
 			ra = _dong_bo_pancake_ruot(ngay, den)
@@ -1047,13 +1091,44 @@ def dong_bo_tu_dong():
 	theo chu khong doi sales bam nut (Loan Anh 10/08/2026). Ngay mai cung
 	keo vi sales chot don giao hom sau tu chieu hom truoc.
 	"""
+	from frappe.utils.file_lock import LockTimeoutError
+
 	for ngay in (nowdate(), add_days(nowdate(), 1)):
 		try:
-			ra = _dong_bo_pancake(ngay)
+			ra = _dong_bo_pancake(ngay, cho=CHO_KHOA_LICH)
 			if ra.get("loi"):
 				frappe.log_error(frappe.as_json(ra["loi"]), "van_don: đơn cần đồng bộ lại")
+		except LockTimeoutError:
+			# v872: lượt khác (lịch đơn xa phút 18, 48 hay nút tay) đang giữ khoá. Bỏ lượt này, 5 phút
+			# sau kéo lại; chỉ báo khi bỏ liền nhiều lượt (khoá kẹt thật).
+			_dem_bo_luot(bo=True)
+			return
 		except Exception:
 			frappe.log_error(frappe.get_traceback(), "van_don: dong bo tu dong %s" % ngay)
+	_dem_bo_luot(bo=False)
+
+
+def dem_bo_luot_moi(cu, bo):
+	"""v872 THUẦN: số lượt bỏ liền nhau sau lượt này, và có phải ghi Error Log không.
+	Chỉ báo đúng một lần khi chạm BAO_KHI_BO_LIEN; kéo được thì về 0."""
+	if not bo:
+		return 0, False
+	moi = max(0, cint(cu)) + 1
+	return moi, moi == BAO_KHI_BO_LIEN
+
+
+def _dem_bo_luot(bo):
+	try:
+		ca = frappe.cache()
+		moi, bao = dem_bo_luot_moi(ca.get_value(KHOA_DEM_BO_LUOT), bo)
+		ca.set_value(KHOA_DEM_BO_LUOT, moi, expires_in_sec=86400)
+	except Exception:
+		return
+	if bao:
+		frappe.log_error(title="van_don: khoa keo don Pancake bi giu lien tuc",
+			message="Lịch kéo đơn Pancake 5 phút đã bỏ %d lượt liền vì khoá %s đang bị giữ (khoảng %d phút chưa "
+			"kéo được đơn hôm nay, ngày mai). Xem lịch so_don.dong_bo_xa hoặc tác vụ nền đang treo."
+			% (moi, KHOA_PANCAKE, moi * 5))
 
 
 TRUONG_DS = [
