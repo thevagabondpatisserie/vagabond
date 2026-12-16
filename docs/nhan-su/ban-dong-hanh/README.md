@@ -50,11 +50,11 @@ dễ thương (kiểu khối vuông voxel, như đồ chơi xếp hình).
 | `meo-muop` | Mèo mướp | Mèo mướp vằn nâu, đuôi cuộn, đeo khăn bạc hà |
 | `banh-sung-bo` | Bánh Sừng Bò | Bánh croissant nướng vàng nâu, bảy đốt tròn mập chồng sâu, hai mút ngắn cong nhẹ, chân nhỏ |
 | `rua-cham-rai` | Rùa Chậm Rãi | Rùa nhỏ mai bạc hà, vẻ thong thả |
-| `chim-se` | Chim Sẻ | Chim sẻ tròn như cục bông, nâu nhạt |
+| `gau-truc` | Gấu Trúc | Gấu trúc con ngồi xếp bằng, tay chắp, bụng kem và nhánh tre bạc hà |
 | `than-den` | Thần Đèn | Thần khói xanh dương, đầu tròn đội khăn sen hồng, sao vàng trước trán, đuôi chữ S liền vòi đèn vàng đồng |
-| `trang-ram` | Trăng Rằm | Mặt trăng tròn vàng nhạt có mặt, vài vì sao nhỏ |
+| `canh-cut-dau-bep` | Cánh Cụt Đầu Bếp | Cánh cụt xanh than, mặt trái tim, mũ đầu bếp ba múi, tạp dề xanh robin và phới lồng |
 
-Có nhân vật không mang nghĩa tôn giáo (mèo, bánh, rùa, chim, thần đèn, trăng) để bạn
+Có nhân vật không mang nghĩa tôn giáo (mèo, bánh, rùa, gấu trúc, thần đèn, cánh cụt) để bạn
 nào không theo đạo cũng có lựa chọn.
 
 
@@ -68,3 +68,20 @@ nào không theo đạo cũng có lựa chọn.
 - Vươn vai có khe trống giữa tay và má từ ngang mắt; Ngủ buông tay.
 - Đuôi khói chữ S nối vòi đèn vàng, quai rỗng, vòi cong, nắp và núm nhỏ.
 - Tri kỷ có ba chấm sáng mỗi mặt đèn; sao bay tăng theo cấp, chữ ngủ tím nhạt.
+
+- Gấu Trúc: "Chậm một chút, thở một chút." Đầu kem, tai và tay đen mềm.
+  Quầng mắt `#4a4246` là lớp đặc liền mặt có mặt trước chung để không lộ sọc kem khi xoay.
+  Mắt `#2b2422`, đốm sáng trắng 2 x 2 nét nhỏ. Ngủ chỉ có mi kem `#fff7ec`
+  cong xuống, dày hai nét nhỏ, không con ngươi hoặc đốm sáng.
+  Chào giữ dáng chắp tay, đệm hồng và tre chéo sau vai. Vươn vai nắm hai đầu tre
+  ngay trên tai, năm lá, thân `#80ba95` liền mạch. Ngủ ôm tre.
+  Cấp 2 có lá trên tai, cấp 3 có hoa sen nhỏ và thân tre dày hơn.
+- Cánh Cụt Đầu Bếp: "Lò ấm rồi, mình cùng làm bánh nhé." Đầu cầu xanh than
+  `#4b5c7a` rộng và sâu 11 khối, thân tròn bầu rộng bằng đầu. Mặt trái tim kem
+  chỉ ở giữa và dưới mặt trước, viền hai bên ít nhất hai cột; rãnh giữa nối trán.
+  Trán còn ít nhất hai hàng xanh than dưới mũ ở mọi dáng và cấp.
+  Mũ trắng `#fffdf8` nằm trên đầu, đế rộng 7 cao 2, chân đế `#ddd3c8`, chỏm ba múi
+  rộng 10 cao 4 với rãnh `#e6ddd2`; mũ chiếm khoảng 30% chiều cao.
+  Cánh mái chèo dày 2 tới 3 khối, đầu tròn. Chào cầm phới lệch phải,
+  lộ croissant 5 x 3 giữa tạp dề xanh robin; Vươn vai giơ phới; Ngủ buông phới.
+  Cấp 2 có nút kem, cấp 3 có croissant nhỏ trên mũ. Nơ sau lưng, không khăn quàng.

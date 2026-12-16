@@ -13,9 +13,9 @@
     ['meo-muop','Mèo mướp','Cuộn tròn bên bạn, ấm như nắng sớm.','#e7edda'],
     ['banh-sung-bo','Bánh Sừng Bò','Thơm một chút bơ, vui cả một ngày.','#f9e7bb'],
     ['rua-cham-rai','Rùa Chậm Rãi','Cứ thong thả, mình cùng tiến lên.','#d9eee3'],
-    ['chim-se','Chim Sẻ','Một cục bông mang theo chuyện nhỏ.','#ede0ce'],
+    ['gau-truc','Gấu Trúc','Chậm một chút, thở một chút.','#e1ecdf'],
     ['than-den','Thần Đèn','Mỗi ngày một điều ước nhỏ.','#eee1d7'],
-    ['trang-ram','Trăng Rằm','Dịu dàng soi một góc ngày của bạn.','#f1eccd']
+    ['canh-cut-dau-bep','Cánh Cụt Đầu Bếp','Lò ấm rồi, mình cùng làm bánh nhé.','#dfe8f1']
   ];
   var poses = [['chao','Chào'],['vuon-vai','Vươn vai'],['ngu','Ngủ']];
   var levels = [['1','Mới gặp'],['2','Thân quen'],['3','Tri kỷ']];
@@ -111,7 +111,174 @@
     m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;m.userData.voxels=data;parent.add(m);return m;
   }
   function flower(v,x,y,z){v.put(x,y,z,P.gold);[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(a){v.put(x+a[0],y+a[1],z,P.pink);});}
+  // Hai bạn mới dùng mặt bám bề mặt, độc lập với hình học sáu bạn đã duyệt.
+  function buildCompanion(id,pose,k){
+    var panda=id==='gau-truc',sleep=pose==='ngu',stretch=pose==='vuon-vai';
+    var cream='#fff7ec',shadow='#e6ddd2',dark=panda?'#4a4246':'#4b5c7a';
+    var root=new THREE.Group(),body=voxels(),head=voxels(),arms=voxels(),props=voxels();
+    function tube(v,a,b,c,r){
+      var n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])*4);
+      for(var j=0;j<=n;j++){var t=n?j/n:0;v.ball(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t,r,r,r,c);}
+    }
+    function surface(v,x,y){
+      var z=-Infinity;v.cells.forEach(function(c){if(c[0]===x&&c[1]===y)z=Math.max(z,c[2]);});return z;
+    }
+    function paint(v,x,y,c){var z=surface(v,x,y);if(Number.isFinite(z))v.put(x,y,z,c);}
+    body.ball(0,-3,0,4.4,4.3,3.5,dark);
+    if(panda){
+      body.ball(0,-3,1,3.5,3.4,3.2,cream);
+      body.ball(0,-5,-3.5,1.6,1.5,1.5,cream);
+      head.ball(0,3,0,5.7,5.2,4.6,function(x,y,z){
+        var shade=Math.max(0,Math.min(1,(-z/4.6)*.55+Math.max(0,(1-y)/6)*.25));
+        return '#'+[255,247,236].map(function(c,i){return Math.round(c-shade*[15,16,18][i]).toString(16).padStart(2,'0');}).join('');
+      });
+      [-1,1].forEach(function(sign){
+        head.ball(sign*4,7,0,2.5,2.5,1.8,dark);
+        body.ball(sign*3,-6,1,2.6,1.7,2.7,dark);
+        body.ball(sign*3,-6,3,1.2,.8,.7,P.cheek);
+      });
+      if(k>=2){tube(head,[-4,7,1],[-2,8,2],P.leaf,.65);head.ball(-3,8,2,1.3,.65,.7,P.mint);}
+      if(k===3)flower(head,3,8,1);
+    }else{
+      body.ball(0,-3.5,0,5.5,3.7,4.5,dark);
+      head.ball(0,1,0,5.7,5.7,5.7,dark);
+      // Trái tim thấp trên mặt trước, rãnh nối trán, hai cột viền mỗi bên.
+      var heartRows={3:[-2,2],2:[-3,-2,-1,1,2,3],1:[-3,-2,-1,0,1,2,3],
+        0:[-3,-2,-1,0,1,2,3],'-1':[-2,-1,0,1,2],'-2':[-1,0,1],'-3':[0]};
+      Object.keys(heartRows).forEach(function(y){heartRows[y].forEach(function(x){paint(head,x,Number(y),cream);});});
+      body.ball(0,-4,2,3.5,3,2,cream);
+      [-1,1].forEach(function(sign){body.ball(sign*2,-7,1,1.8,.7,2.3,'#f2a24a');});
+      body.ball(0,-5,-3,1.7,1.2,2,dark);
+      // Tạp dề và nơ sau lưng.
+      for(var x=-2;x<=2;x++)for(var y=-5;y<=-1;y++)body.put(x,y,4,P.blue);
+      for(var x=-4;x<=4;x++)body.put(x,-3,-2,P.blue);
+      [-1,1].forEach(function(sign){body.ball(sign,-3,-3,1.2,.8,.7,P.blue);});
+      body.put(0,-3,-4,P.leaf);
+      if(k>=2){[-2,2].forEach(function(x){body.put(x,-2,4,cream);});}
+      // Croissant nhỏ: ba múi vàng và hai mút cong.
+      function pastry(v,x,y,z){
+        v.put(x,y,z,'#d89b4a');v.put(x-1,y,z,P.gold);v.put(x+1,y,z,P.gold);
+        v.put(x-2,y-1,z,'#d89b4a');v.put(x+2,y-1,z,'#d89b4a');
+        v.put(x-2,y-2,z,P.gold);v.put(x+2,y-2,z,P.gold);
+      }
+      pastry(body,0,-2,5);
+      // Mũ đặt trên đỉnh cầu: đế hai hàng, chỏm ba múi cao bốn hàng.
+      var hx=.5,hat='#fffdf8';
+      for(var y=7;y<=8;y++)for(var x=-3;x<=3;x++)for(var z=-3;z<=3;z++)
+        if(x*x+z*z<=10)head.put(x,y,z,y===7?'#ddd3c8':hat);
+      [-1,0,1].forEach(function(sign){
+        head.ball(hx+sign*2.5,sign===0?10.5:10,0,2.3,sign===0?2:1.8,3,hat);
+      });
+      [-1,1].forEach(function(sign){
+        for(var y=9;y<=11;y++)paint(head,Math.round(hx+sign*1.5),y,shadow);
+      });
+      if(k===3){head.put(Math.round(hx),9,3,P.gold);head.put(Math.round(hx)-1,9,3,'#d89b4a');head.put(Math.round(hx)+1,9,3,'#d89b4a');}
+
+    }
+    var face=new THREE.Group();face.userData.part='head';mesh(head,face);root.add(face);
+    // Nét mặt một phần tư voxel nối từ đúng bề mặt đầu.
+    var fine=voxels(),eyeY=panda?3:1,eyeX=2;
+    function dot(x,y,color,anchor){
+      var front=surface(head,Math.round(x),Math.round(y));
+      if(!Number.isFinite(front))return;
+      var end=Math.max(front,anchor===undefined?front:anchor)+.625;
+      for(var z=front+.625;z<=end+.01;z+=.25){
+        var cell=[x*4,y*4,z*4,color];fine.cells.set(cell.slice(0,3).join(','),cell);
+      }
+    }
+    if(panda){
+      // Nét một phần tư khối bo tròn quầng mắt, chừa má hồng bên dưới.
+      for(var sign=-1;sign<=1;sign+=2)for(var ix=3;ix<=16;ix++)for(var iy=10;iy<=21;iy++){
+        var x=ix/4,y=iy/4,dx=x-(2.1+(3.8-y)*.38),dy=y-3.8;
+        if(dx*dx/1.56+dy*dy/2.1<=1)dot(sign*x,y,dark,4);
+      }
+    }
+    [-1,1].forEach(function(sign){
+      var ex=sign*eyeX,anchor=-Infinity;
+      for(var dx=-2;dx<=2;dx++)for(var dy=-2;dy<=3;dy++)anchor=Math.max(anchor,surface(head,Math.round(ex+dx*.25),Math.round(eyeY+dy*.25)),surface(head,Math.round(-ex+dx*.25),Math.round(eyeY+dy*.25)));
+      if(panda)anchor=4;
+      if(sleep){
+        for(var j=-3;j<=3;j++)for(var row=0;row<(panda?2:1);row++)
+          dot(ex+j*.25,eyeY-.25+(Math.abs(j)>1?.25:0)+row*.25,panda?cream:P.ink,anchor);
+      }
+      else{
+        for(var dx=-2;dx<=2;dx++)for(var dy=-2;dy<=3;dy++)if(Math.abs(dx)<2||(dy>-2&&dy<3))dot(ex+dx*.25,eyeY+dy*.25,panda?'#2b2422':P.ink,anchor);
+        for(var sx=-1;sx<=0;sx++)for(var sy=1;sy<=2;sy++)dot(ex+sx*.25,eyeY+sy*.25,'#ffffff',anchor);
+      }
+      for(var dx=-2;dx<=2;dx++)for(var dy=0;dy<2;dy++)dot(sign*3+dx*.25,eyeY-1+dy*.25,P.cheek);
+    });
+    if(panda){
+      for(var x=-1;x<=1;x++)dot(x*.25,1.5,dark);
+      dot(0,1.25,dark);
+      [-.5,.5].forEach(function(x){dot(x,.75,P.brown);});
+      [-.25,0,.25].forEach(function(x){dot(x,.5,P.brown);});
+    }else{
+      // Mỏ liền mặt, thu tròn về đầu và nhô hai khối khi nhìn nghiêng.
+      var beak=voxels();
+      for(var ix=-5;ix<=5;ix++)for(var iy=-1;iy<=4;iy++){
+        var bx=ix/4,by=iy/4-1;
+        if(Math.abs(bx)>1.15-(1-by)*.55)continue;
+        var base=surface(head,Math.round(bx),Math.round(by));
+        var depth=2-Math.abs(bx)*.65-Math.abs(by-.5)*.5;
+        for(var iz=base*4+2;iz<=Math.floor((base+depth)*4);iz++)beak.put(ix,iy-4,iz,'#f2a24a');
+      }
+      var beakMesh=mesh(beak,face,true);beakMesh.scale.setScalar(.25);beakMesh.userData.part='beak';
+    }
+    var fg=new THREE.Group();fg.userData.part='features';mesh(fine,fg,true);fg.scale.setScalar(.25);face.add(fg);
+    [-1,1].forEach(function(sign){
+      var a=[sign*3,-1,0],b=[sign*4,-3,3],c=[sign*.7,-2,5];
+      if(stretch){
+        a=[sign*(panda?4:5),panda?-1:-2,0];c=[sign*9,panda?10:4,0];
+        var middle=panda?[sign*9,6,0]:a.map(function(v,i){return (v+c[i])/2;});
+        tube(arms,a,middle,dark,1.45);tube(arms,middle,c,dark,panda?1.45:1.1);
+      }else if(!panda){
+        c=sleep?[sign*5,-5,1]:[sign*4,-4,5];
+        // Cánh mái chèo dày ở gốc, đầu tròn thu nhỏ.
+        var middle=a.map(function(v,i){return (v+c[i])/2;});
+        tube(arms,a,middle,dark,1.5);tube(arms,middle,c,dark,1.15);
+      }else{
+        if(sleep){b=[sign*4,-4,2];c=[sign*2,-4,4];}
+        tube(arms,a,b,dark,1.45);tube(arms,b,c,dark,1.45);
+        if(!sleep){arms.ball(sign,-2,5,1,1,1,'#6b6066');arms.put(sign,-2,6,P.cheek);}
+      }
+    });
+    if(panda){
+      var a=stretch?[-9,10,0]:(sleep?[-3,-5,5]:[-4,-4,1]);
+      var b=stretch?[9,10,0]:(sleep?[3,-2,5]:[-6,4,-2]);
+      tube(props,a,b,P.leaf,k===3?.8:.6);
+      for(var t=0;t<=1;t+=.25){
+        var x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,z=a[2]+(b[2]-a[2])*t;
+        props.put(x,y,z,'#528964');
+      }
+      // Ba lá gọn, không lặp thành răng cưa.
+      var leaves=stretch?[[-6,11,0],[-3,12,0],[0,11,0],[3,12,0],[6,11,0]]:
+        [[b[0]-1,b[1]+1,b[2]],[b[0]+1,b[1],b[2]],[b[0],b[1]+2,b[2]]];
+      leaves.forEach(function(p){props.ball(p[0],p[1],p[2],1.3,.75,.65,P.mint);});
+    }else{
+      // Cán và hai vòng lồng bầu, giữ thấp để lộ yếm tạp dề.
+      var wx=stretch?9:(sleep?5:4.5),wy=stretch?4:(sleep?-6:-5),wz=stretch?0:(sleep?1:6.5);
+      var wire=voxels();
+      tube(wire,[wx*4,wy*4,wz*4],[wx*4,(wy+1.5)*4,wz*4],'#9caab5',1);
+      for(var t=0;t<=Math.PI*2+.01;t+=.08){
+        var yy=wy+2.8+1.4*Math.cos(t),xx=1.15*Math.sin(t);
+        wire.put((wx+xx)*4,yy*4,wz*4,'#dce4e8');wire.put(wx*4,yy*4,(wz+xx)*4,'#bbc8d1');
+      }
+    }
+    var bm=mesh(body,root);bm.userData.part='body';
+    var am=mesh(arms,root);am.userData.part='arms';
+    var pm=mesh(panda?props:wire,root);pm.userData.part='props';if(!panda)pm.scale.setScalar(.25);
+    if(!panda&&pose==='chao')root.rotation.x=.06;
+    if(sleep){
+      root.rotation.x=.12;root.rotation.z=panda?-.08:.08;
+      var zz=voxels();[[8,7,0],[10,10,0]].forEach(function(c){
+        zz.line([c[0],c[1]+2,c[2]],[c[0]+2,c[1]+2,c[2]],P.blue);
+        zz.line([c[0]+2,c[1]+2,c[2]],c,P.blue);zz.line(c,[c[0]+2,c[1],c[2]],P.blue);
+      });mesh(zz,root);
+    }
+    root.scale.setScalar([.82,.94,1][k-1]);return root;
+  }
   function build(id,pose,level){
+    if(id==='gau-truc'||id==='canh-cut-dau-bep')return buildCompanion(id,pose,Number(level));
     var root=new THREE.Group(),body=voxels(),head=voxels(),extra=voxels(),bow=voxels();
     var k=Number(level),r=4+k, by=-3, hy=2, faceZ=4, faceY=2, armX=r, armY=-2;
     var armColor=P.wood, armZ=1, armShape=[1.5,2,1.5];
@@ -214,15 +381,6 @@
       armX=r-1;armY=-2;armZ=5;armColor=P.mint;
       if(k>=2)flower(extra,0,4,-2);
       if(k===3){flower(extra,-3,2,-5);flower(extra,3,2,-5);}
-    }else if(id==='chim-se'){
-      head.ball(0,0,0,r,r+1,r*.8,P.light);head.ball(0,-2,3,r-1,4,2,P.cream);
-      faceZ=Math.round(r*.8);faceY=2;head.ball(0,0,faceZ,1.5,1,2,P.gold);head.put(0,0,faceZ+2,P.wood);
-      [-1,1].forEach(function(sign){head.ball(sign*(r-1),-1,-1,1.5,3,3,P.brown);});
-      body.line([-2,-7,0],[-2,-8,2],P.wood);body.line([2,-7,0],[2,-8,2],P.wood);
-      for(var t=-1;t<=1;t++)body.line([t,-3,-3],[t*2,-1,-r-4],t===0?P.brown:P.wood);
-      armX=r-1;armY=-2;armColor=P.brown;armShape=[1.5,3,2.5];
-      if(k>=2)head.line([0,6,0],[1,8,-1],P.brown);
-      if(k===3){flower(extra,3,5,2);body.ball(0,-5,0,4,1,4,P.mint);}
     }else if(id==='than-den'){
       var brass='#e9b949', brassLight='#ffe09a', smokeY=pose==='ngu'?4:7;
       var tube=function(v,a,b,color,radius){
@@ -281,23 +439,6 @@
           [-3,-1,1].forEach(function(x){body.put(x,-11,side*3,'#fff0b8');});
         });
       }
-    }else{
-      r+=1;head.ball(0,1,0,r,r,4,P.moon);faceZ=4;faceY=2;armColor=P.moon;armX=r-1;armY=-2;
-      [[-2,3,-3],[3,0,-3],[-2,-2,-3]].forEach(function(c){head.ball(c[0],c[1],c[2],1.5,1.5,1,'#e6cb86');});
-      // Miệng hõm trăng và cụm mây liền, không có chân.
-      body.ball(0,-r,0,4,1.3,2,P.cream);body.ball(-3,-r+1,0,2,1.5,2,P.cream);body.ball(2,-r+1,0,2,1.5,2,P.cream);
-      function star(x,y,z){
-        // Sao năm cánh đặc ở giữa, dùng nửa voxel để giữ dáng nhỏ gọn.
-        var v=voxels(),shape=['...#...','...#...','#######','.#####.','..###..','.##.##.','.#...#.'];
-        shape.forEach(function(row,iy){for(var ix=0;ix<row.length;ix++)
-          if(row[ix]==='#')v.put(ix-3,3-iy,0,P.gold);
-        });
-        v.put(0,0,0,P.cream);
-        var starGroup=new THREE.Group();mesh(v,starGroup);starGroup.scale.setScalar(.5);
-        starGroup.position.set(x,y,z);root.add(starGroup);
-      }
-      head.ball(-3,4,3,1.2,.8,.5,'#e6cb86');head.ball(3,-1,3,1,1,.5,'#e6cb86');
-      star(-r,4,2);if(k>=2)star(r,0,2);if(k===3)star(3,r,1);
     }
     // Đầu ngủ nghiêng quanh tâm riêng, giữ bụng và đuôi nguyên tại vòi.
     if(id==='than-den'&&pose==='ngu'){
@@ -370,7 +511,7 @@
       }
       for(var cx=-2;cx<=2;cx++)for(var cy=0;cy<2;cy++)dot(sign*(eyeX+1)+cx*.25,faceY-1+cy*.25,faceZ+.5,P.cheek);
     });
-    if(id!=='chim-se'){
+    {
       dot(-.5,faceY-1.25,faceZ+.65,P.brown);dot(.5,faceY-1.25,faceZ+.65,P.brown);
       for(var smile=-1;smile<=1;smile++)dot(smile*.25,faceY-1.5,faceZ+.65,P.brown);
     }
