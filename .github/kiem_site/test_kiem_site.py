@@ -147,7 +147,20 @@ class KiemSite(unittest.TestCase):
                           'loi': {'tong': 2005, 'bi_cat': 1, 'nhom': []}}}
         t = K.tom_tat(K.chay(_env(), _May(bao_cao=bc)))
         self.assertIn('Bộ hẹn giờ của site đang TẮT', t)
-        self.assertIn('đọc bị cắt', t)
+        self.assertIn('bị cắt', t)
+
+    def test_tom_tat_bao_so_bi_bo_va_phan_an(self):
+        # Codex #805 vòng 4: cắt sau gom và phần bảng không hiện đều phải nói ra.
+        nhom = [{'nhom': 'n%d' % i, 'so_lan': 1} for i in range(25)]
+        bc = {'message': {'tu_luc': 'a', 'luc_site': 'b',
+                          'loi': {'tong': 26, 'bi_cat': 1, 'doc_bi_cat': 0, 'so_bi_bo': 1, 'nhom': nhom},
+                          'ban_va': {'tong': 201, 'bi_cat': 1, 'so_bi_bo': 1, 'ds': [{'ban_va': 'p%d' % i} for i in range(200)]}}}
+        kq = K.chay(_env(), _May(bao_cao=bc))
+        t = K.tom_tat(kq)
+        self.assertIn('máy chủ bỏ bớt 1 mục', t)
+        self.assertIn('còn 5 nhóm nữa', t)
+        self.assertIn('còn 185 bản vá cũ hơn nữa', t)
+        self.assertEqual(len(kq['bao_cao']['ban_va']['ds']), 200)
 
     def test_doc_appver_tren_bundle_that(self):
         # Codex #805: APPVER nằm sâu trong bundle thật (hơn 1,6 MB), không ở đầu tệp.

@@ -85,7 +85,11 @@ def _gom_loi():
 	la("giờ đầu, giờ cuối", (dau["dau"], dau["cuoi"]), ("2026-12-16 06:30:00", "2026-12-16 08:30:00"))
 	la("số nhóm", len(kq), 3)
 	nhieu = [{"method": "m%d" % i, "error": "", "creation": BAY_GIO} for i in range(T.TRAN_NHOM + 15)]
-	la("trần số nhóm", len(T.gom_loi(nhieu)), T.TRAN_NHOM)
+	la("gom trả đủ nhóm", len(T.gom_loi(nhieu)), T.TRAN_NHOM + 15)
+	giu, bo = T.cat_bot(T.gom_loi(nhieu), T.TRAN_NHOM)
+	la("cắt về trần và đếm số bị bỏ", (len(giu), bo), (T.TRAN_NHOM, 15))
+	la("không vượt trần thì không bỏ", T.cat_bot([1, 2], 5), ([1, 2], 0))
+	la("Patch Log giữ phần mới nhất", T.cat_bot([1, 2, 3], 2, giu_cuoi=True), ([2, 3], 1))
 
 
 @ca("v836 Patch Log và tác vụ nền hỏng chỉ trả tên mã, giờ, số lần")
@@ -186,6 +190,22 @@ def _bao_cao():
 	la("mốc trả lại", kq["tu_luc"], "2026-12-16 08:00:00")
 	la("không lộ dữ liệu giả", _lot(kq), [])
 	nem("mốc sai dạng", lambda: _goi("may@vagabond.test", [GS.VAI_GIAM_SAT], tu_luc="hôm qua"))
+
+
+@ca("v836 Codex #805: cắt sau bước gom (hơn 60 nhóm, hơn 200 bản vá) cũng báo bi_cat và số bị bỏ")
+def _cat_sau_gom():
+	n = T.TRAN_NHOM + 1
+	dong = {"Error Log": [{"method": "nhom_%d" % i, "error": "", "creation": BAY_GIO} for i in range(n)],
+		"Patch Log": [{"patch": "vagabond.patches.p%d" % i, "skipped": 0, "creation": BAY_GIO - dt.timedelta(minutes=i)}
+			for i in range(T.TRAN_BAN_VA + 1)],
+		"Scheduled Job Log": [{"scheduled_job_type": "viec_%d.chay" % i, "creation": BAY_GIO} for i in range(n)]}
+	tong = {"Error Log": n, "Patch Log": T.TRAN_BAN_VA + 1, "Scheduled Job Log": n}
+	kq, _, _ = _goi("may@vagabond.test", [GS.VAI_GIAM_SAT], tong, dong)
+	for khoa, ds in (("loi", "nhom"), ("ban_va", "ds"), ("tac_vu_hong", "nhom")):
+		k = kq[khoa]
+		la(khoa + " báo cắt sau gom", (k["bi_cat"], k["doc_bi_cat"], k["so_bi_bo"], len(k[ds]) + k["so_bi_bo"]),
+			(1, 0, 1, tong[{"loi": "Error Log", "ban_va": "Patch Log", "tac_vu_hong": "Scheduled Job Log"}[khoa]]))
+	la("Patch Log giữ bản mới nhất", kq["ban_va"]["ds"][-1]["ban_va"], "vagabond.patches.p0")
 
 
 @ca("v836 vai Giám sát máy được dựng lúc migrate, không vào Desk, cùng tên với máy chủ")

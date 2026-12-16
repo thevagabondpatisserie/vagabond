@@ -91,13 +91,22 @@ def bao_cao(tu_luc=None):
 		"Scheduled Job Log", ["scheduled_job_type", "creation"], moc, [["status", "=", "Failed"]]
 	)
 
+	nhom_loi, bo_loi = T.cat_bot(T.gom_loi(loi), T.TRAN_NHOM)
+	ds_bv, bo_bv = T.cat_bot(T.ds_ban_va(ban_va), T.TRAN_BAN_VA, giu_cuoi=True)
+	nhom_hong, bo_hong = T.cat_bot(T.gom_tac_vu_hong(hong), T.TRAN_NHOM)
+
+	def _khoi(tong, cat_doc, bo, khoa, ds):
+		# bi_cat = 1 khi thiếu ở BẤT KỲ bước nào: trần đọc hay trần sau gom.
+		return {"tong": tong, "bi_cat": 1 if (cat_doc or bo) else 0, "doc_bi_cat": 1 if cat_doc else 0,
+			"so_bi_bo": bo, khoa: ds}
+
 	return {
 		"luc_site": bay_gio.strftime("%Y-%m-%d %H:%M:%S"),
 		"tu_luc": moc.strftime("%Y-%m-%d %H:%M:%S"),
 		"moc_bi_keo_ve_7_ngay": 1 if bi_keo else 0,
 		"phien_ban": _phien_ban(),
 		"hen_gio_tat": _hen_gio_tat(),
-		"loi": {"tong": tong_loi, "bi_cat": 1 if cat_loi else 0, "nhom": T.gom_loi(loi)},
-		"ban_va": {"tong": tong_ban_va, "bi_cat": 1 if cat_ban_va else 0, "ds": T.ds_ban_va(ban_va)},
-		"tac_vu_hong": {"tong": tong_hong, "bi_cat": 1 if cat_hong else 0, "nhom": T.gom_tac_vu_hong(hong)},
+		"loi": _khoi(tong_loi, cat_loi, bo_loi, "nhom", nhom_loi),
+		"ban_va": _khoi(tong_ban_va, cat_ban_va, bo_bv, "ds", ds_bv),
+		"tac_vu_hong": _khoi(tong_hong, cat_hong, bo_hong, "nhom", nhom_hong),
 	}

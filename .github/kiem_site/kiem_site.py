@@ -31,6 +31,8 @@ DUONG_JS = '/assets/vagabond/js/app_bep.js'
 DUONG_BAO_CAO = '/api/method/vagabond.giam_sat_may.bao_cao'
 DAU_JSON = 'KET_QUA_JSON '
 TRAN_JS = 40 * 1024 * 1024
+# Lớn hơn mọi trần danh sách của máy chủ (60 nhóm, 200 bản vá) để không cắt lần hai.
+TRAN_DS = 500
 _APPVER = re.compile(r"var APPVER\s*=\s*'(\d+)'")
 _SO_DAI = re.compile(r'\d{5,}')
 _THU = re.compile(r'[^\s@]+@[^\s@]+')
@@ -50,7 +52,7 @@ def sach_sau(x):
     if isinstance(x, dict):
         return {sach(k): sach_sau(v) for k, v in x.items()}
     if isinstance(x, list):
-        return [sach_sau(v) for v in x[:200]]
+        return [sach_sau(v) for v in x[:TRAN_DS]]
     if isinstance(x, bool) or x is None:
         return x
     if isinstance(x, (int, float)):
@@ -130,6 +132,22 @@ def doc_bao_cao(site, khoa, tu_luc, mo=_mo):
     return sach_sau(x), ''
 
 
+def _cat(khoi):
+    if not khoi.get('bi_cat'):
+        return ''
+    phan = []
+    if khoi.get('doc_bi_cat'):
+        phan.append('đọc chạm trần')
+    if khoi.get('so_bi_bo'):
+        phan.append('máy chủ bỏ bớt %s mục' % khoi['so_bi_bo'])
+    return ' (bị cắt: %s)' % (', '.join(phan) or 'không rõ')
+
+
+def _con(ds, hien, ten):
+    con = len(ds or []) - hien
+    return ['  - còn %d %s nữa, xem dòng KET_QUA_JSON' % (con, ten)] if con > 0 else []
+
+
 def tom_tat(kq):
     """Bảng markdown ngắn cho trang tóm tắt của job. THUẦN."""
     d = ['## Kiểm site', '']
@@ -149,17 +167,20 @@ def tom_tat(kq):
     if bc.get('hen_gio_tat'):
         d.append('- **Bộ hẹn giờ của site đang TẮT**')
     loi = bc.get('loi') or {}
-    d.append('- Error Log: %s dòng%s' % (loi.get('tong', 0), ' (đọc bị cắt)' if loi.get('bi_cat') else ''))
+    d.append('- Error Log: %s dòng%s' % (loi.get('tong', 0), _cat(loi)))
+    d.extend(_con(loi.get('nhom'), 20, 'nhóm'))
     for g in (loi.get('nhom') or [])[:20]:
         d.append('  - %s lần | %s | %s | %s | %s | %s tới %s' % (
             g.get('so_lan'), g.get('nhom'), g.get('lop_loi'), g.get('cho') or '-', g.get('doctype') or '-',
             g.get('dau'), g.get('cuoi')))
     bv = bc.get('ban_va') or {}
-    d.append('- Patch Log: %s dòng' % bv.get('tong', 0))
+    d.append('- Patch Log: %s dòng%s' % (bv.get('tong', 0), _cat(bv)))
+    d.extend(_con(bv.get('ds'), 15, 'bản vá cũ hơn'))
     for b in (bv.get('ds') or [])[-15:]:
         d.append('  - %s %s%s' % (b.get('luc'), b.get('ban_va'), ' (bỏ qua)' if b.get('bo_qua') else ''))
     tv = bc.get('tac_vu_hong') or {}
-    d.append('- Tác vụ nền hỏng: %s lần' % tv.get('tong', 0))
+    d.append('- Tác vụ nền hỏng: %s lần%s' % (tv.get('tong', 0), _cat(tv)))
+    d.extend(_con(tv.get('nhom'), 15, 'tác vụ'))
     for t in (tv.get('nhom') or [])[:15]:
         d.append('  - %s lần | %s | cuối %s' % (t.get('so_lan'), t.get('tac_vu'), t.get('cuoi')))
     return '\n'.join(d) + '\n'

@@ -30,6 +30,7 @@ NGAY_TOI_DA = 7
 # đang thiếu, không im lặng (sổ mẫu lỗi loại 2).
 TRAN_DONG = 2000
 TRAN_NHOM = 60
+TRAN_BAN_VA = 200
 
 _MA = re.compile(r"^[A-Za-z_][A-Za-z0-9_.\-]{0,79}$")
 _LOP_LOI = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*\.)*([A-Za-z_][A-Za-z0-9_]*)$")
@@ -137,7 +138,7 @@ def gom_loi(ds):
 	"""Gom các dòng Error Log thành nhóm đã làm sạch. THUẦN.
 
 	ds: danh sách dict có method (tiêu đề), error (traceback), reference_doctype,
-	creation. Trả danh sách nhóm sắp nhiều lần trước, tối đa TRAN_NHOM nhóm.
+	creation. Trả ĐỦ các nhóm, sắp nhiều lần trước; cắt bằng cat_bot để còn đếm số bị bỏ.
 	"""
 	nhom = {}
 	for d in ds or []:
@@ -169,7 +170,20 @@ def gom_loi(ds):
 			"cuoi": _gio(g["cuoi"]),
 		})
 	kq.sort(key=lambda x: (-x["so_lan"], x["nhom"], x["lop_loi"], x["cho"]))
-	return kq[:TRAN_NHOM]
+	return kq
+
+
+def cat_bot(ds, tran, giu_cuoi=False):
+	"""Cắt danh sách đã gom về tối đa `tran` mục. THUẦN.
+
+	Trả (phần giữ, số mục bị bỏ). Codex #805: cắt sau bước gom cũng phải báo,
+	không chỉ trần đọc cơ sở dữ liệu (sổ mẫu lỗi loại 2).
+	"""
+	ds = list(ds or [])
+	bo = max(0, len(ds) - tran)
+	if not bo:
+		return ds, 0
+	return (ds[-tran:] if giu_cuoi else ds[:tran]), bo
 
 
 def ds_ban_va(ds):
@@ -183,7 +197,7 @@ def ds_ban_va(ds):
 			"bo_qua": 1 if d.get("skipped") else 0,
 		})
 	kq.sort(key=lambda x: x["luc"])
-	return kq[-200:]
+	return kq
 
 
 def gom_tac_vu_hong(ds):
@@ -199,4 +213,4 @@ def gom_tac_vu_hong(ds):
 			g["cuoi"] = luc
 	kq = [{"tac_vu": lam_sach(k), "so_lan": v["so_lan"], "cuoi": _gio(v["cuoi"])} for k, v in nhom.items()]
 	kq.sort(key=lambda x: (-x["so_lan"], x["tac_vu"]))
-	return kq[:TRAN_NHOM]
+	return kq
