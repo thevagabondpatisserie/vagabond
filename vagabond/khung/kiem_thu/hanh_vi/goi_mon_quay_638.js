@@ -374,26 +374,44 @@ function bamTrong(goc, chon) { var el = goc.querySelector(chon); if (!el) throw 
       [true, false, true, false, false]);
   });
 
-  await ca('v664 bảng Gọi món tại bàn có dòng Tiếng chuông: năm chip cao 44 điểm, bấm Chuông tháp thì máy nhớ và nghe luôn, Nghe thử kêu đúng mẫu', async function () {
+  await ca('v837 (Felix 16/12) bảng Gọi món tại bàn: đơn nằm trong vùng cuộn riêng, hàng nút Nhận đơn dính đáy, chuông thu một dòng; Đổi chuông mở bảng chọn, chọn Chuông tháp thì dòng đổi tên theo', async function () {
     var m = moApp();
     manQuay(m);
     m.g.gmbBatDau('TCV');
     await choDen(function () { return chu(m.tai.getElementById('gmbDai')).indexOf('đang chờ nhận') >= 0; });
     bamTrong(m.tai.getElementById('gmbDai'), '[data-gmbmo]');
     var sh = sheetCuoi(m);
-    var chip = sh.querySelectorAll('[data-gmbmau]');
-    bang('năm chip', chip.length, 5);
-    chip.forEach(function (c) { dung('chip cao 44', /min-height:44px/.test(c.getAttribute('style'))); });
-    dung('dòng giải thích mẫu đang chọn (Hộp nhạc mặc định)', chu(sh).indexOf('như hộp nhạc') >= 0 && chu(sh).indexOf('Hộp nhạc (mặc định)') >= 0 && chu(sh).indexOf('1 phút kêu lại') >= 0);
+    bang('bảng gọi món', sh.getAttribute('id'), 'gmbSheet');
+    var cuon = sh.querySelector('#gmbCuon');
+    dung('có vùng cuộn .shl', !!cuon && /\bshl\b/.test(cuon.getAttribute('class')));
+    var st = cuon.getAttribute('style');
+    dung('vùng cuộn co giãn và được nhỏ hơn nội dung (min-height:0), nếu không .shb bóp dẹt thẻ', /flex:1 1 auto/.test(st) && /min-height:0/.test(st));
+    dung('vùng cuộn không có padding đáy (nút dính sẽ hở mép)', !/padding:[^;]*calc/.test(st));
+    dung('thẻ đơn nằm TRONG vùng cuộn', !!cuon.querySelector('[data-gmbthe]'));
+    var shb = sh.querySelector('.shb');
+    dung('.shb không còn tự cuộn (overflow:auto) để vùng cuộn duy nhất là .shl', !/overflow:auto/.test(shb.getAttribute('style') || ''));
+    var the = cuon.querySelector('[data-gmbthe]');
+    dung('thẻ đơn không ẩn phần tràn (sticky cần)', /overflow:visible/.test(the.getAttribute('style')));
+    var hang = the.querySelector('[data-gmbhangnut]');
+    dung('hàng nút dính đáy', !!hang && /position:sticky/.test(hang.getAttribute('style')) && /bottom:0/.test(hang.getAttribute('style')));
+    dung('hàng nút có nền đặc', /background:var\(--ui-glass-solid,#fff\)/.test(hang.getAttribute('style')));
+    dung('Nhận đơn và Từ chối nằm trong hàng nút', !!hang.querySelector('[data-gmbnhan]') && !!hang.querySelector('[data-gmbtuchoi]'));
+    [hang.querySelector('[data-gmbnhan]'), hang.querySelector('[data-gmbtuchoi]')].forEach(function (n) { dung('nút cao từ 44', /min-height:48px/.test(n.getAttribute('style'))); });
+    bang('không còn năm chip chuông trong bảng đơn', sh.querySelectorAll('[data-gmbmau]').length, 0);
+    dung('dòng chuông gọn có tên mẫu đang chọn', chu(sh).indexOf('Chuông máy này: Hộp nhạc') >= 0);
+    var doi = sh.querySelector('[data-gmbchon]');
+    dung('nút Đổi chuông cao 44', /min-height:44px/.test(doi.getAttribute('style')));
     var truoc = m.keu.length;
-    bamTrong(sh, '[data-gmbmau="thap"]');
+    bamTrong(sh, '[data-gmbchon]');
+    var chon = sheetCuoi(m);
+    bang('mở bảng chọn chuông', chon.getAttribute('id'), 'gmbChonChuong');
+    bang('năm chip', chon.querySelectorAll('[data-gmbmau]').length, 5);
+    bamTrong(chon, '[data-gmbmau="thap"]');
     bang('máy nhớ mẫu', m.ls.vgb_gmb_mau_chuong, 'thap');
     bang('chọn là nghe luôn', m.keu.length, truoc + 1);
-    sh = sheetCuoi(m);
-    dung('chip Chuông tháp sáng', sh.querySelector('[data-gmbmau="thap"]').getAttribute('aria-pressed') === 'true');
-    dung('dòng giải thích đổi theo', chu(sh).indexOf('tháp đồng hồ cổ') >= 0);
-    bamTrong(sh, '[data-gmbnghe]');
-    bang('Nghe thử kêu', m.keu.length, truoc + 2);
+    dung('dòng chuông bảng đơn đổi tên theo', chu(m.tai.getElementById('gmbSheet')).indexOf('Chuông máy này: Chuông tháp') >= 0);
+    bamTrong(sheetCuoi(m), '[data-gmbdong]');
+    dung('đóng bảng chọn, bảng đơn còn', !m.tai.getElementById('gmbChonChuong') && !!m.tai.getElementById('gmbSheet'));
   });
 
   await ca('v664 nút Chọn chuông trên dải báo đơn mở bảng chọn tiếng chuông riêng; chọn Chuông gió thì máy nhớ, nghe luôn; đóng được', async function () {

@@ -8,6 +8,9 @@
  * cuộn gần nhất rồi chạm thử bằng document.elementFromPoint ở tâm nút; nút
  * không nhận được chạm là hỏng.
  *
+ * v837 (Felix 16/12): thêm bảng Gọi món tại bàn có đơn 13 món: nút Nhận đơn, Từ chối,
+ * Đổi chuông phải chạm được (trước đây .shb bóp dẹt thẻ đơn, nút bị giấu).
+ *
  * Chạy:  node cong_cu/do_cuon_chuong_664.cjs
  * Mã 0 là đạt; thiếu Playwright hoặc Chromium thì trả 2 và nói rõ chưa đo được.
  * Không nằm trong kiem_truoc_deploy.sh (máy CI không có trình duyệt).
@@ -41,7 +44,7 @@ function cssNen() {
 
 function dungHtml() {
   var NEN = doc('00-nen.js'), POS = doc('09-tinh-tien-quay.js');
-  var MA = ['h', 'money'].map(function (t) { return layHam(NEN, t); }).join('\n') + '\n' +
+  var MA = ['h', 'money', 'anhMon'].map(function (t) { return layHam(NEN, t); }).join('\n') + '\n' +
     'var posPollId = null, posSepayNhan = 0, posSepayGoiY = 0;\n' + layHam(POS, 'posCfgCk') + '\n' + layHam(POS, 'posTkCk') + '\n' + layHam(POS, 'posQrSheet') + '\n' +
     doc('66-goi-mon-tai-ban.js') + '\n' + doc('77-chuong-mau.js');
   var tai = dg.taiLieuGia();
@@ -54,7 +57,8 @@ function dungHtml() {
     toast: function () {}, api: function () { return new Promise(function () {}); },
     posTaiKhoan: function () { return { ten: 'The Vagabond Patisserie', bank: 'MB', stk: '0001234567' }; },
     posQrUrl: function () { return 'data:image/gif;base64,R0lGODlhAQABAAAAACw='; },
-    posQrLoi: function () { return ''; }, posNutIn: function () { return ''; }, posBillVua: 'TCVG8FRJ', siName: 'TCVG8FRJ'
+    posQrLoi: function () { return ''; }, posNutIn: function () { return ''; }, posBillVua: 'TCVG8FRJ', siName: 'TCVG8FRJ',
+    posQuay: null, posLaNuoc: function () { return false; }
   };
   g.window = g;
   vm.runInNewContext(MA, g, { filename: 'do-cuon.js' });
@@ -62,17 +66,25 @@ function dungHtml() {
   var chon = tai.body.children[tai.body.children.length - 1].outerHTML;
   g.posQrSheet('TCVG8FRJ', 95000, 'TCVG8FRJ', '', 'TCV');
   var qr = tai.body.children[tai.body.children.length - 1].outerHTML;
+  /* Đơn giả 13 món (Felix 16/12 gặp đúng cỡ này), dữ liệu bịa. */
+  var mon = [];
+  for (var i = 0; i < 13; i++) mon.push({ ma: 'MON-GIA-' + i, ten: 'Món giả số ' + (i + 1) + (i % 3 ? '' : ', Đá/Iced cỡ lớn'), sl: 1, nhom: 'Bánh', anh: '', tc: i % 4 === 1 ? ['50% đường'] : [] });
+  g.GMB_DIEM = 'TCV'; g.GMB_TG = []; g.GMB_WEB = 0; g.GMB_WH = 0;
+  g.GMB_DS = [{ ma: 'GMB-GIA-1', ban: 'SFL1', phut: 5, so_mon: 13, tam_tinh: 1220000, mon: mon, ghi_chu: 'Ghi chú giả', ten_goi: '' }];
+  g.gmbMoDs();
+  var gmb = tai.body.children[tai.body.children.length - 1].outerHTML;
   function trang(than) {
     return '<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
       '<style>html,body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}' + cssNen() +
       '</style></head><body>' + than + '</body></html>';
   }
-  return { chon: trang(chon), qr: trang(qr) };
+  return { chon: trang(chon), qr: trang(qr), gmb: trang(gmb) };
 }
 
 var NUT = {
   chon: ['[data-gmbmau]', '[data-gmbnghe]', '[data-tienmau]', '[data-tiennghe]', '[data-gmbdong]'],
-  qr: ['[data-amchon]', '[data-y]', '[data-in]']
+  qr: ['[data-amchon]', '[data-y]', '[data-in]'],
+  gmb: ['[data-gmbnhan]', '[data-gmbtuchoi]', '[data-gmbchon]', '[data-gmbdong]']
 };
 var MAN = [{ ten: 'điện thoại nằm ngang 667x375', w: 667, h: 375 }, { ten: 'điện thoại đứng 390x844', w: 390, h: 844 },
   { ten: 'điện thoại nhỏ nằm ngang 568x320', w: 568, h: 320 }];
@@ -85,7 +97,7 @@ var MAN = [{ ten: 'điện thoại nằm ngang 667x375', w: 667, h: 375 }, { ten
   var html = dungHtml(), hong = 0, dat = 0;
   for (var m of MAN) {
     var p = await br.newPage({ viewport: { width: m.w, height: m.h } });
-    for (var k of ['chon', 'qr']) {
+    for (var k of ['chon', 'qr', 'gmb']) {
       await p.setContent(html[k]);
       var ds = await p.evaluate(function (chon) {
         var ra = [];
@@ -107,7 +119,7 @@ var MAN = [{ ten: 'điện thoại nằm ngang 667x375', w: 667, h: 375 }, { ten
               ok: !!(t && (t === el || el.contains(t))), cao: Math.round(r.height) };
           }, d);
           if (x.ok) break;
-          var hop = await p.evaluate(function () { var r = document.querySelector('.shb').getBoundingClientRect(); return [r.left + r.width / 2, Math.max(r.top, 0) + 40]; });
+          var hop = await p.evaluate(function () { var r = (document.querySelector('.shl') || document.querySelector('.shb')).getBoundingClientRect(); return [r.left + r.width / 2, Math.max(r.top, 0) + 40]; });
           await p.mouse.move(hop[0], hop[1]);
           await p.mouse.wheel(0, 120);
           await p.waitForTimeout(30);
