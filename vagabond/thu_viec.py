@@ -1016,8 +1016,10 @@ def ds_tv_ipos(chi_hs=None):
 	ds = frappe.get_all(hs_m.DT, filters=loc, fields=["name", "ho_ten", "ten_bo_phan", "tv_ipos", "ngay_bat_dau", "het_thu_viec", "nhan_vien"],
 		order_by="ngay_bat_dau asc", limit_page_length=0)
 	nv = [h.nhan_vien for h in ds]
-	dang = {e.name for e in frappe.get_all("Employee", filters={"name": ["in", nv], "status": "Active"}, fields=["name"],
-		limit_page_length=0)} if nv else set()
+	# Codex #800: Employee đã có ngày chính thức (Kế toán nhập tay trên Employee) thì trang_thai_nv đã coi
+	# là Chính thức: không nhắc, không ghi đè ngày đã xác nhận.
+	dang = {e.name for e in frappe.get_all("Employee", filters={"name": ["in", nv], "status": "Active"},
+		fields=["name", "final_confirmation_date"], limit_page_length=0) if not e.final_confirmation_date} if nv else set()
 	ra = []
 	for h in ds:
 		if h.nhan_vien in dang:
@@ -1137,9 +1139,19 @@ def lam_ghi_ct(chi_hs=None):
 			if d["kq"] != CT_SE_GHI:
 				continue
 			doc = hs_m._doc_khoa(d["ho_so"])
-			if doc.tv_ipos not in TV_IPOS_THEO_DOI or not doc.nhan_vien or \
-					frappe.db.get_value("Employee", doc.nhan_vien, "status") != "Active":
+			if doc.tv_ipos not in TV_IPOS_THEO_DOI or not doc.nhan_vien:
 				continue
+			e = frappe.db.get_value("Employee", doc.nhan_vien, ["status", "final_confirmation_date"], as_dict=True, for_update=True)
+			if not e or e.status != "Active" or e.final_confirmation_date:
+				continue
+			# Codex #800: tính lại ngày từ hồ sơ ĐÃ KHOÁ (lượt Nhập ngày chính thức từ iPOS có thể vừa đổi
+			# ngày hết thử việc), không dùng ngày của kế hoạch đọc trước khoá.
+			m = ke_hoach_ct([{"ho_so": doc.name, "tv_ipos": doc.tv_ipos, "ngay_bat_dau": doc.ngay_bat_dau,
+				"het_thu_viec": doc.het_thu_viec}], kh["hom_nay"])["dong"][0]
+			if m["kq"] != CT_SE_GHI:
+				d.update(kq=m["kq"], ly_do=m["ly_do"], ngay=m["ngay"], cach=m["cach"])
+				continue
+			d.update(ngay=m["ngay"], cach=m["cach"], het=m["het"], vao=m["vao"])
 			frappe.db.set_value("Employee", doc.nhan_vien, "final_confirmation_date", d["ngay"])
 			doc.tv_ipos = "Chính thức"
 			doc.tv_ipos_xong = d["ngay"]

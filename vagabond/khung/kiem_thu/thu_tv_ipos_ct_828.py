@@ -57,31 +57,47 @@ class _Doc(types.SimpleNamespace):
 @ca("v828 ghi hàng loạt: khoá chung, tính lại sau khoá, khoá từng hồ sơ rồi đọc lại; người vừa ghi nhận tay hay vừa nghỉ thì bỏ qua; nhả khoá kể cả khi lỗi")
 def _ghi():
 	from vagabond import ho_so_nhan_su as hs_m
-	docs = {"A": _Doc(name="A", tv_ipos="Đang thử việc", nhan_vien="E-A"),
-		"B": _Doc(name="B", tv_ipos="Chính thức", nhan_vien="E-B"),
-		"C": _Doc(name="C", tv_ipos="Chưa rõ", nhan_vien="E-C")}
-	trang = {"E-A": "Active", "E-B": "Active", "E-C": "Left"}
+	bd = "2026-05-01"
+	docs = {"A": _Doc(name="A", tv_ipos="Đang thử việc", nhan_vien="E-A", ngay_bat_dau=bd, het_thu_viec=None),
+		"B": _Doc(name="B", tv_ipos="Chính thức", nhan_vien="E-B", ngay_bat_dau=bd, het_thu_viec=None),
+		"C": _Doc(name="C", tv_ipos="Chưa rõ", nhan_vien="E-C", ngay_bat_dau=bd, het_thu_viec=None),
+		# Codex #800: lượt Nhập ngày chính thức từ iPOS vừa ghi ngày hết thử việc SAU lúc lập kế hoạch.
+		"G": _Doc(name="G", tv_ipos="Đang thử việc", nhan_vien="E-G", ngay_bat_dau=bd, het_thu_viec="2026-08-31"),
+		"H": _Doc(name="H", tv_ipos="Đang thử việc", nhan_vien="E-H", ngay_bat_dau=bd, het_thu_viec="2026-12-31"),
+		# Codex #800: Kế toán vừa nhập ngày chính thức thẳng trên Employee.
+		"K": _Doc(name="K", tv_ipos="Chưa rõ", nhan_vien="E-K", ngay_bat_dau=bd, het_thu_viec=None)}
+	trang = {"E-A": ("Active", None), "E-B": ("Active", None), "E-C": ("Left", None), "E-G": ("Active", None),
+		"E-H": ("Active", None), "E-K": ("Active", "2026-06-15")}
+	khoa_nv = []
+
+	def gv(dt, n, f, *a, **k):
+		khoa_nv.append((n, k.get("for_update")))
+		return frappe._dict(status=trang[n][0], final_confirmation_date=trang[n][1])
 	sql, ghi_nv, luu, nk, khoa = [], [], [], [], []
 
 	def sq(q, v=None, *a, **k):
 		sql.append((q, v))
 		return [[1]]
-	ds = [_r("A", bd="2026-05-01"), _r("B", bd="2026-05-01"), _r("C", bd="2026-05-01"), _r("D", bd="2026-12-10")]
+	ds = [_r("A", bd=bd), _r("B", bd=bd), _r("C", bd=bd), _r("D", bd="2026-12-10"), _r("G", bd=bd), _r("H", bd=bd), _r("K", bd=bd)]
 	with um.patch.object(frappe.db, "sql", sq), \
 			um.patch.object(TV, "ds_tv_ipos", lambda chi_hs=None: [dict(x) for x in ds]), \
 			um.patch.object(TV, "_hom_nay", lambda: TV._ngay(HN)), \
 			um.patch.object(hs_m, "_doc_khoa", lambda m: (khoa.append(m), docs[m])[1]), \
 			um.patch.object(hs_m, "_luu", lambda d: luu.append(d.name)), \
 			um.patch.object(hs_m, "_ghi_nk", lambda d, v, g="": nk.append((d.name, v, g))), \
-			um.patch.object(frappe.db, "get_value", lambda dt, n, f, *a, **k: trang[n], create=True), \
+			um.patch.object(frappe.db, "get_value", gv, create=True), \
 			um.patch.object(frappe.db, "set_value", lambda dt, n, f, v, *a, **k: ghi_nv.append((dt, n, f, v)), create=True):
 		kq = TV.lam_ghi_ct()
-	la("khoá từng hồ sơ Sẽ ghi (không khoá người chưa tới ngày)", khoa, ["A", "B", "C"])
-	la("chỉ ghi người còn thử việc và đang làm", ghi_nv, [("Employee", "E-A", "final_confirmation_date", "2026-06-30")])
+	la("khoá từng hồ sơ Sẽ ghi (không khoá người chưa tới ngày)", khoa, ["A", "B", "C", "G", "H", "K"])
+	la("chỉ ghi người còn thử việc, đang làm, chưa có ngày chính thức; ngày tính lại từ hồ sơ đã khoá", ghi_nv,
+		[("Employee", "E-A", "final_confirmation_date", "2026-06-30"), ("Employee", "E-G", "final_confirmation_date", "2026-09-01")])
+	la("Employee đọc kèm khoá dòng", sorted(set(khoa_nv)), [("E-A", True), ("E-C", True), ("E-G", True), ("E-H", True), ("E-K", True)])
+	la("ngày hết mới sau hôm nay thì chưa ghi", (docs["H"].tv_ipos, [d["kq"] for d in kq["dong"] if d["ho_so"] == "H"]), ("Đang thử việc", ["chua_toi"]))
+	la("ngày Kế toán đã nhập giữ nguyên", (docs["K"].tv_ipos, trang["E-K"][1]), ("Chưa rõ", "2026-06-15"))
 	la("hồ sơ", (docs["A"].tv_ipos, docs["A"].tv_ipos_xong, docs["B"].tv_ipos), ("Chính thức", "2026-06-30", "Chính thức"))
-	la("lưu và nhật ký", (luu, nk[0][1]), (["A"], "Ghi chính thức hàng loạt"))
+	la("lưu và nhật ký", (luu, nk[0][1]), (["A", "G"], "Ghi chính thức hàng loạt"))
 	dung("nhật ký nói cách tính", "Vào làm cộng 60 ngày" in nk[0][2])
-	la("đếm đã ghi", kq["da_ghi"], 1)
+	la("đếm đã ghi", kq["da_ghi"], 2)
 	la("lấy rồi nhả khoá chung", [q.split("(")[0].split()[-1] for q, v in sql], ["get_lock", "release_lock"])
 	sql.clear()
 
@@ -127,16 +143,17 @@ def _viec():
 		v = TV.viec_tv_ipos()
 	la("mở màn mới", (v[0]["mo"], v[0]["tieu_de"]), ("ghi_ct", "Ghi chính thức người thử việc từ iPOS"))
 	dung("nói iPOS chưa có dữ liệu", "chưa có dữ liệu thử việc" in v[0]["phu"])
-	hs = [frappe._dict(name="A", nhan_vien="E1"), frappe._dict(name="B", nhan_vien="E2")]
+	hs = [frappe._dict(name="A", nhan_vien="E1"), frappe._dict(name="B", nhan_vien="E2"), frappe._dict(name="C", nhan_vien="E3")]
 	goi = []
 
 	def ga(dt, filters=None, **k):
 		goi.append((dt, filters))
-		return hs if dt != "Employee" else [frappe._dict(name="E1")]
+		return hs if dt != "Employee" else [frappe._dict(name="E1", final_confirmation_date=None),
+			frappe._dict(name="E3", final_confirmation_date="2026-06-15")]
 	with um.patch.object(frappe, "get_all", ga):
 		r = TV.ds_tv_ipos()
-	la("bỏ người đã nghỉ", [x["ho_so"] for x in r], ["A"])
-	la("lọc Employee đang làm trong một lần đọc", goi[1], ("Employee", {"name": ["in", ["E1", "E2"]], "status": "Active"}))
+	la("bỏ người đã nghỉ và người đã có ngày chính thức trên Employee (Codex #800)", [x["ho_so"] for x in r], ["A"])
+	la("lọc Employee đang làm trong một lần đọc", goi[1], ("Employee", {"name": ["in", ["E1", "E2", "E3"]], "status": "Active"}))
 
 
 @ca("v828 màn app: vgbGo mở màn từ dòng việc, nút ở ô Nhân viên, lọc ba hàng chip (chạy thật tctLoc bằng node)")
