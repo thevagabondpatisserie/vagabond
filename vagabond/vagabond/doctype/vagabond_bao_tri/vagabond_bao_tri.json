@@ -1,0 +1,146 @@
+{
+ "actions": [],
+ "autoname": "BT-.YY.-.MM.-.#####",
+ "creation": "2026-12-16 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "thiet_bi",
+  "ten_may",
+  "diem",
+  "loai_ghi",
+  "ngay",
+  "luc",
+  "nguoi",
+  "ho_ten",
+  "anh_truoc",
+  "anh_sau",
+  "anh",
+  "loi",
+  "ghi_chu",
+  "so_tien",
+  "de_nghi_chi",
+  "tho"
+ ],
+ "fields": [
+  {
+   "fieldname": "thiet_bi",
+   "fieldtype": "Link",
+   "label": "Máy",
+   "options": "Vagabond Thiet Bi",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "ten_may",
+   "fieldtype": "Data",
+   "label": "Tên máy",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "diem",
+   "fieldtype": "Data",
+   "label": "Mã điểm"
+  },
+  {
+   "fieldname": "loai_ghi",
+   "fieldtype": "Select",
+   "label": "Loại ghi",
+   "options": "Vệ sinh\nBáo hỏng\nĐã sửa",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ngay",
+   "fieldtype": "Date",
+   "label": "Ngày làm",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc ghi",
+   "search_index": 1
+  },
+  {
+   "fieldname": "nguoi",
+   "fieldtype": "Link",
+   "label": "Người ghi",
+   "options": "User"
+  },
+  {
+   "fieldname": "ho_ten",
+   "fieldtype": "Data",
+   "label": "Họ tên"
+  },
+  {
+   "fieldname": "anh_truoc",
+   "fieldtype": "Data",
+   "label": "Ảnh trước"
+  },
+  {
+   "fieldname": "anh_sau",
+   "fieldtype": "Data",
+   "label": "Ảnh sau"
+  },
+  {
+   "fieldname": "anh",
+   "fieldtype": "Data",
+   "label": "Ảnh"
+  },
+  {
+   "fieldname": "loi",
+   "fieldtype": "Data",
+   "label": "Máy bị gì"
+  },
+  {
+   "fieldname": "ghi_chu",
+   "fieldtype": "Small Text",
+   "label": "Ghi chú"
+  },
+  {
+   "fieldname": "so_tien",
+   "fieldtype": "Currency",
+   "label": "Chi phí sửa"
+  },
+  {
+   "fieldname": "de_nghi_chi",
+   "fieldtype": "Link",
+   "label": "Đề nghị chi",
+   "options": "Vagabond De Nghi Chi"
+  },
+  {
+   "fieldname": "tho",
+   "fieldtype": "Link",
+   "label": "Thợ",
+   "options": "Supplier"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-16 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Bao Tri",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1
+  },
+  {
+   "role": "Stock Manager",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "search_fields": "ten_may,loai_ghi",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "ten_may",
+ "track_changes": 1
+}

@@ -923,6 +923,17 @@ sdKhai('de_xuat_mon', 'scrDxmPhieu', {
   tieuDe: sdTieuDe('#dxmTen', 'ten_mon'),
   luu: ['vagabond.de_xuat_mon.gui']
 });
+/* v838: khai máy và ghi nhật ký bảo trì (45-xuat-kho-them.js, đứng trước 48): ô đang gõ nằm ở
+   TBI.f, TBI.g; màn ghép lại từ tbiKhoiPhuc, tbiGhiKhoiPhuc lúc dựng. Lưu thành công là xong nháp. */
+sdKhai('thiet_bi', 'scrTbiSua', {
+  ten: 'Khai máy', lay: function () { tbiDocMay(); return TBI.f; }, dat: function (v) { tbiKhoiPhuc = v || null; },
+  ma: function (a) { return a[0] || ''; }, tieuDe: sdTieuDe('#tbiTen', 'ten_may'), luu: ['vagabond.bao_tri.luu_may']
+});
+sdKhai('bao_tri_ghi', 'scrTbiGhi', {
+  ten: 'Ghi bảo trì máy', lay: function () { tbiDocGhi(); return TBI.g; }, dat: function (v) { tbiGhiKhoiPhuc = v || null; },
+  ma: function (a) { return (a[0] || '') + ':' + (a[1] || ''); }, tieuDe: function (v) { return (v && v.loai) || 'Ghi bảo trì'; },
+  luu: ['vagabond.bao_tri.ghi']
+});
 /* v622: hai màn lập phiếu của Tuyển dụng (60-tuyen-dung.js, đứng sau 48 nên
    ghép bằng dat() vào biến khôi phục, màn tự ghép lúc dựng trạng thái). */
 sdKhai('vi_tri_tuyen', 'scrTdViTri', {
@@ -1066,6 +1077,8 @@ scrDuChiThem = sdBoc('du_chi_tay', 'scrDuChiThem', scrDuChiThem);
 scrLichChi = sdBoc('lich_chi', 'scrLichChi', scrLichChi);
 scrDxSua = sdBoc('de_xuat_ct', 'scrDxSua', scrDxSua);
 scrDxmPhieu = sdBoc('de_xuat_mon', 'scrDxmPhieu', scrDxmPhieu);
+scrTbiSua = sdBoc('thiet_bi', 'scrTbiSua', scrTbiSua);
+scrTbiGhi = sdBoc('bao_tri_ghi', 'scrTbiGhi', scrTbiGhi);
 hoanMoForm = sdBocHop('hoan_tien', 'hoanMoForm', hoanMoForm);
 hoanMoFormDu = sdBocHop('hoan_du', 'hoanMoFormDu', hoanMoFormDu);
 hoanMoFormHuy = sdBocHop('hoan_huy', 'hoanMoFormHuy', hoanMoFormHuy);

@@ -778,6 +778,7 @@ MIEN = {
 	# v801: quầy thu tiền đơn web, vài chục đơn trong 24 giờ hoặc 7 ngày tới; có ba hàng chip có đếm và
 	# ô tìm riêng; sổ để tra đơn web là Quản lý đơn hàng đặt trước, sổ tiền là màn Hoá đơn.
 	"scrThuDonWeb": KHONG_PHAI,
+	"scrTbiGhi": "v838 form ghi Vệ sinh, Báo hỏng, Đã sửa; chỉ đọc vài Đề nghị chi của chính người ghi để liên kết, không phải sổ để tra",
 }
 DOT1 = ("scrCongNo", "scrDuyetTang")
 

@@ -105,6 +105,9 @@ TIN = {
 	# sau 3 ngày lên giám đốc): hồ sơ ứng tuyển 3 ngày chưa ai gọi thì báo Ban giám đốc.
 	"bgd_ung_vien_qua_han": ("Ban giám đốc", "Hồ sơ ứng tuyển quá 3 ngày chưa ai gọi (lên giám đốc)",
 		"Mỗi giờ: hồ sơ còn Mới nhận đã nộp quá 3 ngày mà chưa ai liên hệ, mỗi hồ sơ báo một lần.", "viec", "tuyen_dung"),
+	# v838 (anh Việt chọn hướng B 16/12/2026): sổ Thiết bị và bảo trì (bao_tri.py), bậc nhắc 14/12.
+	"bgd_bao_tri_qua_han": ("Ban giám đốc", "Máy quá hạn vệ sinh quá lâu (bậc 2)",
+		"Tủ, máy lạnh quá hạn vệ sinh quá 72 giờ (sửa được), mỗi máy mỗi hạn báo một lần.", "canh_bao", "kho"),
 	"hd_ket_ghi_so": ("Hoá đơn, kế toán", "Kẹt ghi sổ, kẹt hoá đơn cuối ngày",
 		"20 và 45 phút sau giờ chạy cuối ngày, và 07:30 sáng hôm sau, còn đơn chưa ghi sổ.", "canh_bao", "hoa_don"),
 	"hd_don_chua_ghi_so": ("Hoá đơn, kế toán", "Đơn chưa ghi sổ còn sót lúc 23:55",
@@ -248,6 +251,9 @@ TIN = {
 		"Kế toán tạo mã cho món mới, hoặc trả lại đề xuất kèm lý do: tên món, mã, người đề xuất. Giá bán xem trên app.", "thong_bao", "ban_hang"),
 	"bh_banh_co_san": ("Bán hàng, cửa hàng", "Bánh có sẵn hôm nay, kèm ảnh bánh",
 		"Bảng Kiểm bánh hôm nay đổi số bán được (cách 15 phút, 08:00 tới 21:30): ảnh từng bánh, số còn.", "ban_tin", "ban_hang"),
+	# v838: máy của cửa hàng báo hỏng, hoặc quá hạn vệ sinh quá bậc một (bao_tri.py).
+	"bh_bao_tri": ("Bán hàng, cửa hàng", "Máy ở cửa hàng hỏng hoặc quá hạn vệ sinh",
+		"Ngay khi có người báo hỏng tủ, máy lạnh của cửa hàng; hoặc máy quá hạn vệ sinh quá 24 giờ (sửa được).", "canh_bao", "kho"),
 	# v656 (anh Việt 13/11): phiếu đề xuất công thức (de_xuat_cong_thuc.py).
 	"bep_cong_thuc_tra_lai": ("Bếp", "Kế toán trả lại phiếu đề xuất công thức",
 		"Kế toán trả phiếu đề xuất công thức về bếp kèm câu hỏi: tên bánh, câu kế toán hỏi.", "viec", "san_xuat"),
@@ -286,6 +292,9 @@ TIN = {
 		"Quá 07:00 (sửa được) mà kế hoạch hôm nay chưa ra lệnh nào.", "viec", "san_xuat"),
 	"bep_chua_ghi_nhan": ("Bếp", "Lệnh hôm nay chưa ghi nhận sản lượng",
 		"Quá 22:00 (sửa được) còn lệnh hôm nay chưa ghi số làm ra, một tin mỗi bếp.", "viec", "san_xuat"),
+	# v838: máy của bếp báo hỏng, hoặc quá hạn vệ sinh quá bậc một (bao_tri.py).
+	"bep_bao_tri": ("Bếp", "Máy ở bếp hỏng hoặc quá hạn vệ sinh",
+		"Ngay khi có người báo hỏng tủ, máy lạnh của bếp; hoặc máy quá hạn vệ sinh quá 24 giờ (sửa được).", "canh_bao", "kho"),
 	"tm_yeu_cau_mua": ("Thu mua", "Yêu cầu mua hàng mới",
 		"Bộ phận vừa lập yêu cầu mua: tên hàng, số lượng, ngày cần.", "viec", "kho"),
 	"tm_don_mua_moi": ("Thu mua", "Đơn mua hàng vừa đặt",
@@ -345,6 +354,11 @@ TIN = {
 		"08:00 mỗi sáng: món đang âm kho, tức còn phiếu nhập hay sản xuất chưa ghi.", "viec", "kho"),
 	"kho_hang_nam_im": ("Kho", "Hàng nằm im 30 ngày (Thứ Hai 08:05)",
 		"Thứ Hai hằng tuần: nguyên liệu, bao bì còn tồn mà 30 ngày không xuất lần nào.", "thong_bao", "kho"),
+	# v838 (anh Việt chọn hướng B 16/12/2026): sổ Thiết bị và bảo trì (bao_tri.py).
+	"kho_bao_tri_sang": ("Kho", "Máy cần vệ sinh, sửa hôm nay (06:00)",
+		"06:00 (sửa được) khi việc bảo trì máy đang bật: máy hỏng, quá hạn, còn 7 ngày tới hạn.", "viec", "kho"),
+	"kho_bao_tri": ("Kho", "Máy báo hỏng, máy của kho quá hạn vệ sinh",
+		"Ngay khi có người báo hỏng bất kỳ tủ, máy lạnh nào; hoặc máy của kho quá hạn vệ sinh quá 24 giờ (sửa được).", "canh_bao", "kho"),
 	# v622 (anh Việt 30/10/2026): phân hệ Tuyển dụng (tuyen_dung.py). Người tốt nộp nhiều
 	# nơi cùng lúc, nên tin quan trọng nhất là hồ sơ quá 24 giờ chưa ai gọi.
 	"ns_ung_vien_moi": ("Nhân sự", "Hồ sơ ứng tuyển mới",
@@ -515,6 +529,12 @@ TIN_MOC = {
 	"bh_ban_da_chuyen_khoan": "bh_goi_mon_tai_ban",
 	# v678: nhóm đang nhận tin hộp thư đối soát lỗi nhận thêm tin tệp đối soát đọc lỗi.
 	"ht_ds_tep_loi": "ht_ds_hop_thu_loi",
+	# v838: tin bảo trì máy tới nhóm đang nhận tin cùng kiểu của bộ phận đó.
+	"kho_bao_tri_sang": "kho_ton_am",
+	"kho_bao_tri": "kho_nhan_thieu_ton",
+	"bh_bao_tri": "bh_weborder_moi",
+	"bep_bao_tri": "bep_ycsx_moi",
+	"bgd_bao_tri_qua_han": "bgd_kiem_ke_qua_han",
 }
 
 # Rà trước phát hành #779 (15/12/2026): tin có thể mang thông tin người ngoài (hồ sơ ứng

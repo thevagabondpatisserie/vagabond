@@ -773,7 +773,7 @@ var VGB_NHOM = [
       { t: 'Xuất bỏ', p: '', keys: ['XKH'] }
     ]
   },
-  { k: 'KK', ten: 'Kiểm kê', icon: '🧮', keys: ['KK', 'STOCK', 'TONCHANG'] },
+  { k: 'KK', ten: 'Kiểm kê', icon: '🧮', keys: ['KK', 'STOCK', 'TONCHANG', 'TBI'] },
   {
     k: 'BH', ten: 'Bán hàng', icon: '🎂',
     keys: ['KBD', 'KBM', 'POS', 'HDG', 'OTP', 'KM', 'CN', 'SOTANG', 'SODU', 'DATBAN', 'DDT', 'KSK', 'BSI', 'BSIKH', 'DTREO', 'DSCK', 'PHHUY', 'BNTM', 'GMBQR', 'BTM', 'DGQ', 'TDW', 'TQV', 'DXMON', 'HTK', 'QLDT'],
@@ -1417,6 +1417,12 @@ function vgbGomNhom() {
     cnt: 0,
     html: vgbODong('DXMON', '🆕', 'Đề xuất món mới', 'Gửi Kế toán tên món, nhóm, giá, ảnh; Kế toán duyệt là hệ thống cấp mã')
   };
+  /* v838 (anh Việt chọn hướng B 16/12/2026): sổ tủ đông, tủ mát, máy lạnh của Kho. Không khoá
+     theo vai: ai cũng mở được để Báo hỏng; khai máy, ghi vệ sinh máy chủ kiểm vai (bao_tri.py). */
+  VGB_HUB.TBI = {
+    cnt: 0,
+    html: vgbODong('TBI', '🧊', 'Thiết bị và bảo trì', 'Tủ đông, tủ mát, máy lạnh: hạn vệ sinh, báo hỏng, chi phí sửa')
+  };
   VGB_HUB.NHANDC = {
     cnt: 0,
     html: vgbODong('NHANDC', '📦', 'Hàng chuyển về kho tôi', 'Kho khác vừa chuyển gì sang bộ phận mình')
@@ -1925,7 +1931,7 @@ function vclVe(kq) {
         body += '<div data-v="' + i + '" style="background:#fff;border-radius:16px;margin:8px 12px;padding:13px 15px;' +
           'display:flex;align-items:center;gap:12px;box-shadow:0 1px 3px rgba(16,24,40,.07)">' +
           '<div style="font-size:22px">' + (vclIcon(x.loai) || '📄') + '</div>' +
-          '<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:15px">' + h(x.ma) +
+          '<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:15px">' + h(x.tieu_de || x.ma) +
           /* Dấu này chỉ hiện khi máy đã GIAO đích danh phiếu cho người đang
              xem. Việc của bộ phận và việc giao cho mình là hai chuyện, và
              lẫn hai chuyện đó là cách một phiếu nằm ba ngày không ai nhận. */
@@ -1964,7 +1970,8 @@ function vclIcon(l) {
     kiem_ke: '🧮', sai_kho: '⚠️', ycmh: '🛒', de_nghi_chi: '🧾', hoan_tien: '💸',
     ho_so_tt: '🏦', don_mua: '⚠️', tang_qua: '🎁',
     nop_quy: '💵', hang_tang: '🎁', doi_soat_duyet: '📨', goi_y: '📌',
-    ke_hoach_sx: '📋', ghi_nhan_sx: '✅', ycsx_thieu: '🎂', gom_mua: '🧺', ycmh_nhap: '🛒', du_chi: '📅', hoa_don_thu: '📧', de_xuat_ct: '📝', de_xuat_mon: '🆕', bai_dang: '📣', onboard: '🧑‍💼', ho_so_nv: '🪪', thu_viec: '⭐', yeu_cau_ns: '🗓️'
+    ke_hoach_sx: '📋', ghi_nhan_sx: '✅', ycsx_thieu: '🎂', gom_mua: '🧺', ycmh_nhap: '🛒', du_chi: '📅', hoa_don_thu: '📧', de_xuat_ct: '📝', de_xuat_mon: '🆕', bai_dang: '📣', onboard: '🧑‍💼', ho_so_nv: '🪪', thu_viec: '⭐', yeu_cau_ns: '🗓️',
+    bao_tri: '🧊'
   }[l] || '';
 }
 
@@ -2043,6 +2050,8 @@ function vclMo(x) {
   /* v656: phiếu đề xuất công thức chờ Khải, hoặc bị trả về bếp: mở thẳng phiếu. */
   if (l === 'de_xuat_ct') return dxMo(x.ma);
   if (l === 'de_xuat_mon') return dxmMo(x.ma);
+  /* v838: máy đang hỏng, quá hạn, sắp tới hạn vệ sinh: mở thẳng chi tiết máy. */
+  if (l === 'bao_tri') return tbiMo(x.ma);
   /* v666: bài đăng chờ giám đốc duyệt, hoặc bị giám đốc trả lại: mở thẳng bài. */
   if (l === 'bai_dang') return go(function () { return scrBaiDangSoan(x.ma); });
   /* v699: phiếu onboard chờ duyệt, chờ gửi, chờ Phòng Nhân sự hoặc bị trả lại. */
@@ -2353,6 +2362,7 @@ var VGB_DUONG = {
   'tao-nha-cung-cap': 'NCCTAO',
   'thanh-toan': 'PAY',
   'thanh-toan-noi-bo': 'DNC',
+  'thiet-bi-va-bao-tri': 'TBI',
   'thong-bao': 'CDTB',
   'thong-tin-dat-ban': 'DATBAN',
   'ti-le-gia-von-va-hao-hut': 'TCTL',
@@ -2578,6 +2588,7 @@ function vgbGo(k) {
   if (k === 'GMBQR') return go(scrGmbInQr);
   if (k === 'BTM') return go(scrBienTapMenu);
   if (k === 'DXMON') return go(scrDxMon);
+  if (k === 'TBI') return go(scrTbi);
   if (k === 'DGQ') return go(function () { scrDonGiaoQuay(); });
   if (k === 'TDW') return go(function () { scrThuDonWeb(); });
   if (k === 'TQV') return go(scrTqDot);

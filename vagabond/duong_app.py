@@ -129,6 +129,8 @@ MAN = (
 	("BTM", "Biên tập menu", None),
 	# v732: đề xuất món mới, mọi tài khoản gửi, Kế toán duyệt là máy cấp mã (de_xuat_mon.py, 96-de-xuat-mon.js).
 	("DXMON", "Đề xuất món mới", None),
+	# v838: sổ tủ đông, tủ mát, máy lạnh của Kho; tem QR mở ?mo=<mã máy> (bao_tri.py, 45-xuat-kho-them.js).
+	("TBI", "Thiết bị và bảo trì", None),
 	# v614 phân hệ Khách hàng (crm.py, 58-crm.js).
 	("CRMGOI", "Danh sách gọi của tôi", None),
 	("CRMNHOM", "Nhóm khách", None),
