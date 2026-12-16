@@ -566,6 +566,44 @@ def chuoi_duyet(name):
 	return {"buoc": ra}
 
 
+VAI_THEM_CHUNG_TU = VAI_FIN | {"AP Officer", "Purchase User", "Purchase Manager"}
+
+
+def duoc_them_chung_tu(nguoi, chu_phieu, vai, docstatus, payment_type, party_type):
+	"""Ai được thêm chứng từ vào phiếu chi nhà cung cấp. THUẦN.
+
+	Thu mua Uyên báo 16/12/2026 (APP-261210-000218): người lập phiếu trả trước
+	là người bổ sung chứng từ (hoá đơn, phiếu giao hàng), kế toán duyệt sau;
+	màn lại báo "Không có thao tác cho vai trò của bạn". Người lập phiếu, Thu
+	mua và kế toán được thêm; phiếu đã huỷ thì không.
+	"""
+	if payment_type != "Pay" or party_type != "Supplier" or cint(docstatus) == 2:
+		return False
+	return bool(nguoi and nguoi == chu_phieu) or bool(VAI_THEM_CHUNG_TU & set(vai or ()))
+
+
+@frappe.whitelist(methods=["POST"])
+def them_chung_tu(name, tep=None):
+	"""Thêm chứng từ (hoá đơn, phiếu giao hàng...) vào phiếu chi nhà cung cấp.
+
+	Chỉ buộc tệp vào phiếu, không đụng bút toán, không đổi trạng thái duyệt.
+	Bấm lại với cùng tệp thì không buộc hai lần (tep_dinh_kem.gan_vao).
+	"""
+	doc = frappe.get_doc(PE, name)
+	doc.check_permission("read")
+	if not duoc_them_chung_tu(frappe.session.user, doc.owner, frappe.get_roles(), doc.docstatus,
+			doc.payment_type, doc.party_type):
+		frappe.throw("Chỉ người lập phiếu, Thu mua hoặc kế toán mới thêm chứng từ vào phiếu chi này.")
+	from vagabond import tep_dinh_kem
+
+	them = tep_dinh_kem.gan_vao(PE, doc.name, None, tep)
+	if not them:
+		frappe.throw("Chưa có tệp nào được thêm. Chọn lại tệp rồi bấm lưu.")
+	_ghi_vet(doc.name, "Thêm %d chứng từ vào phiếu" % len(them))
+	frappe.db.commit()
+	return {"ok": 1, "so_tep": len(them)}
+
+
 @frappe.whitelist()
 def tinh_hinh(name):
 	"""Phieu nay dang thieu gi de ghi so. Chi DOC, khong ghi gi."""

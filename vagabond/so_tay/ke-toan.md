@@ -194,11 +194,11 @@ Làm trên hồ sơ trả nhà cung cấp: tick hoá đơn, bấm [[Cấn cọc 
 - Cấn xong vẫn xem ở chip [[Trả trước NCC]] màn Hồ sơ thanh toán.
 
 ## Xem phiếu chi trả trước theo khuôn hồ sơ APP
-Từ khoá: phiếu chi trả trước, màn phiếu chi, chuỗi duyệt, đã cấn, còn chưa cấn, duyệt chi trả trước, màn dài
+Từ khoá: phiếu chi trả trước, màn phiếu chi, thêm chứng từ, Thu mua, chuỗi duyệt, đã cấn, còn chưa cấn, duyệt chi trả trước, màn dài
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Kế toán, Giám đốc | Duyệt phiếu chi (/thanh-toan) | [[Duyệt chi]] |
+| Kế toán, Giám đốc, Thu mua | Duyệt phiếu chi (/thanh-toan) | [[Lưu chứng từ vào phiếu]] |
 
 Phiếu chi trả trước nhà cung cấp mở ra giống màn hồ sơ APP, ngắn gọn trong khoảng một màn rưỡi.
 
@@ -208,6 +208,7 @@ Phiếu chi trả trước nhà cung cấp mở ra giống màn hồ sơ APP, ng
 3. Chuỗi duyệt ghi ai lập, ai kiểm, ai duyệt, ai chuyển tiền và ngày.
 4. Hoá đơn trên phiếu, chứng từ đính kèm, diễn giải: bấm dòng đó để mở.
 5. Giám đốc bấm [[Duyệt chi]] hoặc [[Trả lại]] ở thanh đáy.
+6. Hoá đơn, phiếu giao hàng về: người lập phiếu hoặc Thu mua mở khối Việc của bạn, chọn tệp, bấm [[Lưu chứng từ vào phiếu]]. Kế toán nối hoá đơn sau.
 
 **Lưu ý**
 - Phiếu bị trả lại rồi gửi lại thì chuỗi duyệt tính lại từ lượt gửi mới.

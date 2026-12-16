@@ -820,7 +820,7 @@ CUA_NGO = {
 	# la HOOK va `dung_workflow` dung lai duong duyet, ca hai phai nam NGOAI
 	# danh sach: mo ra ngoai la cho phep goi thang tu trinh duyet vao dung
 	# cho quyet dinh tien co roi khoi tai khoan hay khong.
-	"duyet_chi.py": ["chuoi_duyet", "tinh_hinh", "xac_nhan_da_chuyen", "dinh_unc_sau"],
+	"duyet_chi.py": ["chuoi_duyet", "them_chung_tu", "tinh_hinh", "xac_nhan_da_chuyen", "dinh_unc_sau"],
 	# Xuat kho: dieu chuyen va xuat huy. `go_anh_xuat_huy` them 24/08/2026
 	# (v294), chan khi da ghi so hoac da huy - luc do anh la chung tu.
 	"xuat_kho.py": [

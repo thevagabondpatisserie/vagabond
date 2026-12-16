@@ -294,6 +294,25 @@ def _():
     la("phiếu đã ghi sổ thì bước chuyển tiền xong", ra[3]["xong"], 1)
 
 
+@ca("v837 thêm chứng từ vào phiếu chi đã ghi sổ: buộc tệp, không đổi bút toán, bấm lại không buộc hai lần")
+def _():
+    from vagabond import duyet_chi
+    from vagabond.khung.kiem_that.nen import so_cai_cua
+    hd, pe, g = _coc()
+    gl = sorted((x["account"], float(x["debit"]), float(x["credit"])) for x in so_cai_cua(frappe.get_doc("Payment Entry", pe.name)))
+    f = frappe.get_doc({"doctype": "File", "file_name": "hoa-don-gia-837.txt", "content": "hoa don gia", "is_private": 1})
+    f.insert(ignore_permissions=True)
+    _DA_TAO.append((f.doctype, f.name))
+    kq = duyet_chi.them_chung_tu(pe.name, frappe.as_json([f.file_url]))
+    la("thêm được một tệp", (kq["ok"], kq["so_tep"]), (1, 1))
+    la("tệp thuộc đúng phiếu", frappe.db.get_value("File", f.name, ["attached_to_doctype", "attached_to_name"]),
+        ("Payment Entry", pe.name))
+    kq2 = duyet_chi.them_chung_tu(pe.name, frappe.as_json([f.file_url]))
+    la("bấm lại không sinh bản sao", (kq2["so_tep"], frappe.db.count("File", {"file_url": f.file_url})), (1, 1))
+    p = frappe.get_doc("Payment Entry", pe.name)
+    la("phiếu vẫn ghi sổ, sổ cái không đổi", (p.docstatus, sorted((x["account"], float(x["debit"]), float(x["credit"])) for x in so_cai_cua(p))), (1, gl))
+
+
 @ca("APP cọc: bộ đối chiếu lõi không cắt mất hóa đơn thứ 51")
 def _():
     dau, pe, g = _coc()

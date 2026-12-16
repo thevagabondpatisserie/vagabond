@@ -52,3 +52,20 @@ def _chua_ghi_so():
 	la("kế toán xong, chuyển tiền chưa", [(x["ma"], x["xong"], x["ai"]) for x in ra[1:]],
 		[("fin", 1, "kt@gia"), ("gd", 0, ""), ("chi", 0, "")])
 	la("vết rỗng", [x["xong"] for x in dc.dung_chuoi_duyet(None, "", "", "", "", False)], [1, 0, 0, 0])
+
+
+@ca("v837 thêm chứng từ (Thu mua Uyên 16/12): người lập, Thu mua, kế toán được; người khác, phiếu huỷ, phiếu thu thì không")
+def _them_chung_tu():
+	from vagabond import duyet_chi as dc
+
+	def d(nguoi="tm@gia", chu="tm@gia", vai=(), ds=1, pt="Pay", bt="Supplier"):
+		return dc.duoc_them_chung_tu(nguoi, chu, vai, ds, pt, bt)
+
+	la("người lập phiếu", d(), True)
+	la("Thu mua không lập phiếu", d(nguoi="tm2@gia", vai=["Purchase User"]), True)
+	la("kế toán", d(nguoi="kt@gia", vai=["Accounts User"]), True)
+	la("người khác không vai", d(nguoi="ban@gia", vai=["Sales User"]), False)
+	la("người dùng rỗng không trùng chủ rỗng", d(nguoi="", chu=""), False)
+	la("phiếu đã huỷ", d(ds=2), False)
+	la("phiếu thu", d(pt="Receive"), False)
+	la("phiếu chi cho khách", d(bt="Customer"), False)

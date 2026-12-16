@@ -1092,6 +1092,41 @@ function pvChuoiDuyet(cd) {
   });
   return html + '</div>';
 }
+/* Thu mua Uyên 16/12/2026 (APP-261210-000218): người lập phiếu bổ sung chứng từ
+ * (hoá đơn, phiếu giao hàng), kế toán duyệt sau. Cùng luật với máy chủ
+ * duyet_chi.duoc_them_chung_tu; máy chủ kiểm lại. */
+function pvDuocThemCT(d) {
+  if (!d || d.payment_type !== 'Pay' || d.party_type !== 'Supplier' || d.docstatus === 2) return false;
+  var toi = (typeof S !== 'undefined' && S && S.user) || '';
+  return (!!toi && d.owner === toi) || ['AP Officer', 'Purchase User', 'Purchase Manager', 'AP Kiểm soát (FIN)',
+    'Accounts Manager', 'Accounts User', 'System Manager'].some(function (v) { return hasRole(v); });
+}
+function pvKhoiThemCT(laKeToan) {
+  var than = '<div style="font-size:13px;color:#4b5563;line-height:1.55;margin-bottom:8px">Hoá đơn, phiếu giao hàng về thì thêm vào đây. ' +
+    (laKeToan ? 'Thêm xong thì nối hoá đơn ở khối trên.' : 'Kế toán nối hoá đơn và duyệt sau.') + '</div>' +
+    '<div id="pvCTThem"></div><button class="btn gh" id="pvLuuCT" style="margin:8px 0 0">💾 Lưu chứng từ vào phiếu</button>';
+  if (laKeToan) return pvGon('📎 Thêm chứng từ (hoá đơn, phiếu giao hàng)', than, 'pvThemCT');
+  return '<div class="sec">Việc của bạn</div><div class="card" id="pvThemCT" style="padding:13px 14px">' + than + '</div>';
+}
+function pvNoiThemCT(name) {
+  var khung = document.getElementById('pvCTThem');
+  if (!khung) return;
+  var o = { nhan: '📎 Chọn tệp chứng từ', goi_y: 'Ảnh chụp hoặc tệp PDF hoá đơn, phiếu giao hàng.', style: 'margin-top:0' };
+  tdkNap('pvctthem', []); khung.innerHTML = tdkKhoi('pvctthem', o); tdkNoi(khung, 'pvctthem', o);
+  var nut = document.getElementById('pvLuuCT');
+  nut.onclick = async function () {
+    if (nut._dang) return;
+    var tep = (tdkDs('pvctthem') || []).map(function (x) { return typeof x === 'string' ? x : (x && x.url) || ''; }).filter(Boolean);
+    if (!tep.length) return baoTin('Chọn tệp chứng từ trước rồi bấm lưu.');
+    nut._dang = true; busy(true);
+    try {
+      var r = await api('vagabond.duyet_chi.them_chung_tu', { name: name, tep: JSON.stringify(tep) });
+      busy(false); toast('Đã thêm ' + r.so_tep + ' chứng từ vào phiếu.', 3500);
+    } catch (e) { busy(false); nut._dang = false; return baoTin(errMsg(e) || 'Chưa lưu được chứng từ.'); }
+    tdkNap('pvctthem', []);
+    go(function () { scrPayView(name); }, true);
+  };
+}
 function pvGon(tieu_de, than, id) {
   return '<details class="card" ' + (id ? 'id="' + id + '" ' : '') + 'style="padding:0 14px"><summary style="min-height:48px;line-height:48px;cursor:pointer;font-size:14px;font-weight:700;color:#3a404e">' +
     tieu_de + '</summary><div style="padding:0 0 12px">' + than + '</div></details>';
@@ -1175,7 +1210,8 @@ async function scrPayView(name) {
     tep += docs2.map(function (f) { return '<div class="kv" style="padding:8px 0"><span style="flex:1;text-align:left">📎 ' + h(f.file_name) + '</span><a href="' + h(f.file_url) + '" target="_blank" style="display:inline-block;min-height:44px;min-width:44px;line-height:44px;text-align:center"><b style="color:#0B7C93">Mở</b></a></div>'; }).join('');
     html = pvTheTraTruoc(d, tt);
     /* Việc còn lại ngay dưới thẻ: chuyển tiền (trước ghi sổ) hoặc ba việc trả trước (sau ghi sổ). */
-    html += '<div id="pvViecTT"></div>' + khoiGo + pvChuoiDuyet(cd);
+    var themCT = pvDuocThemCT(d);
+    html += '<div id="pvViecTT"></div>' + (themCT ? pvKhoiThemCT(hsCoQuyenCanCoc()) : '') + khoiGo + pvChuoiDuyet(cd);
     if (refs) html += pvGon('🧾 Hoá đơn, đơn mua trên phiếu (' + (d.references || []).length + ')', refs);
     if (files.length) html += pvGon('📎 Chứng từ đính kèm (' + files.length + ')', tep);
     if (d.remarks) html += pvGon('📝 Diễn giải', '<div style="font-size:14px;line-height:1.55;color:#3a404e">' + h(String(d.remarks).replace(/<[^>]*>/g, '')) + '</div>');
@@ -1214,10 +1250,11 @@ async function scrPayView(name) {
   }).join('');
   /* v830 (anh Viet 16/12): man con viec lam duoc trong than (Go hoa don da noi, khoi Tra truoc)
      thi thanh day khong ghi "Khong co thao tac", tranh nguoi dung tuong khong lam gi duoc. */
-  var coViecTrongMan = !!((goDs && goDs.length) || (tt && tt.la_tra_truoc));
+  var coViecTrongMan = !!((goDs && goDs.length) || (tt && tt.la_tra_truoc) || (laTT && themCT));
   var b = frame(name, html, { footer: ft || (coViecTrongMan ? '' : '<button class="btn gh" disabled>Không có thao tác cho vai trò của bạn</button>') });
   if (tt && tt.la_tra_truoc) pvNoiTraTruoc(tt, name);
   if (goDs && goDs.length) pvNoiGoHd(goDs, name);
+  if (laTT && themCT) pvNoiThemCT(name);
   if (chuyenTien) {
     var khungUnc = document.getElementById('pvUnc');
     if (khungUnc) {

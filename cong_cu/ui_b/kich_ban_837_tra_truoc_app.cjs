@@ -20,8 +20,9 @@ var VET = [
   { content: 'Chờ giám đốc duyệt', owner: 'Kế toán Mẫu', creation: '2026-12-10 11:00:00' },
   { content: 'Đã duyệt chi - chờ chuyển tiền', owner: 'Giám đốc Mẫu', creation: '2026-12-10 15:00:00' }
 ];
-function duLieu(buoc) {
+function duLieu(buoc, chu) {
   var pe = phieu(buoc);
+  if (chu) pe.owner = chu;
   var vet = buoc === 'Chờ giám đốc duyệt' ? VET.slice(0, 2) : VET;
   return {
     'frappe.client.get_list': function (t) {
@@ -62,5 +63,20 @@ module.exports = [
   { ten: 'v837-tra-truoc-da-ghi-so', cho: '.gwrap', du_lieu: duLieu('Đã duyệt - Đã ghi sổ'), mo: moPhieu('Đã xử lý') },
   { ten: 'v837-tra-truoc-mo-them-unc', cho: '.gwrap', du_lieu: duLieu('Đã duyệt - Đã ghi sổ'),
     mo: async function (t) { await moPhieu('Đã xử lý')(t); await t.click('#pvThemUnc summary'); await t.waitForTimeout(300); } },
+  /* Thu mua Uyên 16/12: người lập phiếu (vai AP Officer, Purchase User, không vai kế toán) thấy khối
+     Việc của bạn. Chủ phiếu là người đang đăng nhập của máy giả. */
+  { ten: 'v837-nguoi-lap-them-chung-tu', cho: '.gwrap', du_lieu: Object.assign(duLieu('Đã duyệt - Đã ghi sổ', 'thu.nghiem@vagabond.thu'), {
+      'vagabond.nhan_su.khoi_dong': { message: { kho: ['Kho Tổng - TV'], nhom: [], vai: ['AP Officer', 'Purchase User', 'Stock User'],
+        toi: { full_name: 'Nhân viên Thu mua', bo_phan: 'Thu mua' }, quyen_nen: null } } }),
+    mo: async function (t) {
+      await t.click('.gt[data-nhom="KT"]').catch(function () {});
+      await t.waitForSelector('[data-go="PAY"]', { timeout: 10000 });
+      await t.click('[data-go="PAY"]');
+      await t.waitForSelector('[data-s="Đã xử lý"]', { timeout: 10000 });
+      await t.click('[data-s="Đã xử lý"]');
+      await t.waitForSelector('[data-n="APP-261210-000999"]', { timeout: 10000 });
+      await t.click('[data-n="APP-261210-000999"]');
+      await t.waitForSelector('#pvLuuCT', { timeout: 10000 }); await t.waitForTimeout(400);
+    } },
   { ten: 'v837-tra-truoc-cho-gd-duyet', cho: '.gwrap', du_lieu: duLieu('Chờ giám đốc duyệt'), mo: moPhieu('Chờ giám đốc duyệt') }
 ];

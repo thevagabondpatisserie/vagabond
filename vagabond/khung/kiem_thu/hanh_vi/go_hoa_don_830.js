@@ -59,6 +59,7 @@ const MA = [
   layHam(TP, 'pvKhoiTraTruoc'), layHam(TP, 'pvNoiTraTruoc'),
   layBien(HS, 'hsMau'), layBien(TP, 'PV_MAU'), layHam(TP, 'pvTongDon'), layHam(TP, 'pvDonDienGiai'),
   layHam(TP, 'pvTheTraTruoc'), layHam(TP, 'pvChuoiDuyet'), layHam(TP, 'pvGon'),
+  layHam(TP, 'pvDuocThemCT'), layHam(TP, 'pvKhoiThemCT'), layHam(TP, 'pvNoiThemCT'),
   layHam(TP, 'scrPayView'),
 ].join('\n;\n');
 
@@ -98,7 +99,7 @@ function dung(o) {
     hasRole: v => (o.vai || ['Accounts User']).indexOf(v) >= 0,
     busy() {}, toast: m => toast.push(String(m)),
     /* Khoi Tra truoc goi khung dinh tep va hop can coc: ngoai pham vi ca, de rong. */
-    tdkNap() {}, tdkKhoi: () => '', tdkNoi() {}, tdkDs: () => [], hsNoiSaoKeCoc() {}, hsChonCanCoc() {},
+    tdkNap() {}, tdkKhoi: () => '', tdkNoi() {}, tdkDs: () => (o.tep || []), S: { user: o.user || 'kt@gia' }, hsNoiSaoKeCoc() {}, hsChonCanCoc() {},
     frame(title, body, opt) {
       soVe++;
       root.innerHTML = '<div class="vb" id="vgbBody">' + body + '</div>' + (opt && opt.footer ? '<div class="vf">' + opt.footer + '</div>' : '');
@@ -110,6 +111,7 @@ function dung(o) {
       await new Promise(r => setImmediate(r));
       if (duong === 'frappe.client.get') return JSON.parse(JSON.stringify(may.pe));
       if (duong === 'frappe.client.get_list') return [];
+      if (duong === 'vagabond.duyet_chi.them_chung_tu') return { ok: 1, so_tep: JSON.parse(ts.tep).length };
       if (duong === 'vagabond.duyet_chi.chuoi_duyet') {
         if (o.cdLoi) throw new Error(o.cdLoi);
         return JSON.parse(JSON.stringify(o.cd || { buoc: [] }));
@@ -331,7 +333,7 @@ async function dongY(m) { bam(hop(m).querySelector('[data-hkok]'), 'Go hoa don')
     assert(m.tai.getElementById('pvNoiHd'), 'nut noi hoa don');
     const chuoi = chu(m);
     assert(chuoi.includes('Chuỗi duyệt') && chuoi.includes('Kế toán giả') && chuoi.includes('Giám đốc duyệt chi'), 'chuoi duyet');
-    const gon = Array.from(m.tai.body.querySelectorAll('details')).filter(e => (e.getAttribute('class') || '').split(' ').indexOf('card') >= 0);
+    const gon = Array.from(m.tai.body.querySelectorAll('details')).filter(e => (e.getAttribute('class') || '').split(' ').indexOf('card') >= 0 && e.getAttribute('id') !== 'pvThemCT');
     assert.equal(gon.length, 2, 'hai phan thu gon (phieu gia khong co tep dinh kem)');
     assert(gon[0].textContent.includes('PI-GIA-9') && gon[1].textContent.includes('Bảng báo giá'), 'hoa don va dien giai nam trong phan thu gon');
     assert(gon[0].getAttribute('open') == null && gon[1].getAttribute('open') == null, 'thu gon mac dinh');
@@ -368,6 +370,59 @@ async function dongY(m) { bam(hop(m).querySelector('[data-hkok]'), 'Go hoa don')
     await moPhieu(m);
     assert(chu(m).includes('Mất kết nối'), chu(m));
     assert(m.tai.getElementById('pvNoiHd'), 'van co nut noi hoa don');
+  });
+
+  /* Thu mua Uyen 16/12 (APP-261210-000218): nguoi lap phieu bo sung chung tu, ke toan duyet sau. */
+  const UYEN = { refsTho: [{ reference_doctype: 'Purchase Invoice', reference_name: 'PI-GIA-9', allocated_amount: 3650000,
+    advance_voucher_type: 'Purchase Order', advance_voucher_no: 'PO-GIA-9' }], remarks: DG2, coLan: false, cd: CD,
+    user: 'tm@gia', vai: ['Purchase User'], pe: { owner: 'tm@gia' } };
+  await ca('v837 nguoi lap phieu (Thu mua, khong vai ke toan): co khoi Viec cua ban de them chung tu, khong bao Khong co thao tac', async () => {
+    const m = dung(UYEN);
+    await moPhieu(m);
+    assert.equal(m.may.goi.filter(x => x.duong === 'vagabond.coc_app.tra_truoc_xem').length, 0, 'khong vai ke toan thi khong doc tra_truoc_xem');
+    assert(chu(m).includes('Việc của bạn') && chu(m).includes('Kế toán nối hoá đơn và duyệt sau'), chu(m));
+    assert(m.tai.getElementById('pvLuuCT'), 'nut Luu chung tu');
+    assert(!m.tai.querySelector('.vf'), 'khong bao Khong co thao tac');
+    assert(!m.tai.getElementById('pvNoiHd') && !m.tai.getElementById('pvGoHd'), 'khong co nut cua ke toan');
+  });
+
+  await ca('v837 them chung tu: chua chon tep thi bao, chon roi bam hai lan chi goi mot lan, man mo lai', async () => {
+    let m = dung(UYEN);
+    await moPhieu(m);
+    bam(m.tai.getElementById('pvLuuCT')); await cho();
+    assert.equal(m.may.goi.filter(x => x.duong === 'vagabond.duyet_chi.them_chung_tu').length, 0);
+    assert(m.tai.body.textContent.includes('Chọn tệp chứng từ trước'), 'bao chua chon tep');
+    m = dung(Object.assign({}, UYEN, { tep: ['/private/files/hd-gia.pdf'] }));
+    await moPhieu(m);
+    const truoc = m.soVe();
+    const n = m.tai.getElementById('pvLuuCT');
+    n.click(); n.click(); await cho();
+    const g = m.may.goi.filter(x => x.duong === 'vagabond.duyet_chi.them_chung_tu');
+    assert.equal(g.length, 1, 'bam hai lan chi goi mot lan');
+    assert.deepEqual(JSON.parse(g[0].ts.tep), ['/private/files/hd-gia.pdf']);
+    assert(m.toast.some(t => t.includes('Đã thêm 1 chứng từ')), m.toast.join('|'));
+    assert(m.soVe() > truoc, 'man mo lai');
+  });
+
+  await ca('v837 nguoi lap phieu khong co vai Thu mua van them duoc chung tu cua phieu minh', async () => {
+    const m = dung(Object.assign({}, UYEN, { vai: ['Sales User'] }));
+    await moPhieu(m);
+    assert(m.tai.getElementById('pvLuuCT'), 'chu phieu co khoi them chung tu');
+  });
+
+  await ca('v837 nguoi khong lap phieu, khong vai: khong co khoi them chung tu, van bao Khong co thao tac', async () => {
+    const m = dung(Object.assign({}, UYEN, { user: 'nguoi-khac@gia', vai: ['Sales User'] }));
+    await moPhieu(m);
+    assert(!m.tai.getElementById('pvLuuCT'));
+    assert(m.tai.querySelector('.vf').textContent.includes('Không có thao tác cho vai trò của bạn'));
+  });
+
+  await ca('v837 ke toan: them chung tu thu gon mot dong, khoi viec con lai van dung dau', async () => {
+    const m = dung({ refsTho: UYEN.refsTho, remarks: DG2, coLan: false, cd: CD, ttXem: XEM });
+    await moPhieu(m);
+    const k = m.tai.getElementById('pvThemCT');
+    assert(k && k.tagName === 'DETAILS' && k.getAttribute('open') == null, 'thu gon');
+    assert(con(m)[1].textContent.includes('Chi trước, hoá đơn về sau'));
   });
 
   console.log('\n' + dat + ' ca dat, ' + hong + ' ca hong');
