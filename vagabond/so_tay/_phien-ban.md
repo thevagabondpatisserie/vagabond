@@ -32,7 +32,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Phương án quảng cáo GrabFood (nháp)
 
 ## v840
-- Lãi GrabFood: lãi theo ngày và hiệu quả quảng cáo
+- Lãi và quảng cáo Food App: GrabFood, ShopeeFood
 
 ## v839
 - Ghi chính thức hàng loạt người thử việc từ iPOS
