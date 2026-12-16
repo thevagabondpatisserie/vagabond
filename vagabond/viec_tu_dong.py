@@ -164,6 +164,18 @@ VIEC = (
 		"bao": "",
 		"mac_dinh": 1, "co_san": 1, "chi_xem": 1, "man": "DSCK",
 	},
+	{
+		# v838 (anh Việt chọn hướng B 16/12/2026): sổ thiết bị và bảo trì (bao_tri.py). Tắt sẵn
+		# tới khi Kho khai xong máy; bật ở đây là có tin sáng, nhắc quá hạn, dòng Việc cần làm.
+		"ma": "bao_tri_thiet_bi", "bo_phan": "Kho", "icon": "🧊",
+		"ten": "Vệ sinh, sửa tủ đông, tủ mát, máy lạnh",
+		"mo": "Tủ bẩn lâu ngày hỏng block, sửa tốn cả chục triệu.",
+		"may": "Giờ chạy, máy đọc sổ Thiết bị và bảo trì: máy đang hỏng, quá hạn, còn 7 ngày tới hạn vệ sinh thì nhắn nhóm Kho một tin và đưa vào Việc cần làm của Kho.",
+		"nguoi": "Kho vệ sinh xong mở máy (quét tem QR hoặc màn Thiết bị và bảo trì), chụp ảnh trước, ảnh sau, bấm Đã vệ sinh. Ai thấy máy hỏng thì quét tem, bấm Báo hỏng.",
+		"o": "san", "gio": "06:00", "gio_sua": 1, "han": "24", "han_kieu": "sau_gio", "han2": "72",
+		"bao": "Quá hạn vệ sinh quá bậc 1: nhắn nhóm bộ phận dùng máy (cửa hàng, bếp). Quá bậc 2: nhắn Ban giám đốc.",
+		"mac_dinh": 0, "co_san": 0, "man": "TBI",
+	},
 )
 
 MA = tuple(v["ma"] for v in VIEC)
@@ -957,7 +969,13 @@ HANH_DONG = (
 	("gom_yeu_cau_mua", lam_gom_mua),
 	("du_chi_dot", lam_du_chi),
 	("ycsx_thieu", lam_ycsx_thieu),
+	("bao_tri_thiet_bi", lambda c, bay: _bao_tri().lam_nhac(c, bay)),
 )
+
+
+def _bao_tri():
+	from vagabond import bao_tri
+	return bao_tri
 
 
 def _gieo_bang():
@@ -1077,6 +1095,8 @@ def _tinh_hinh(c):
 			return "Đợt %s soạn ngày %s" % (nd.strftime("%d/%m"), du_chi.ngay_soan(nd).strftime("%d/%m")), "x"
 		return "Đợt %s: %s, trả %s đ" % (nd.strftime("%d/%m"), du_chi.NHAN.get(ten.trang_thai, ten.trang_thai),
 			du_chi.dinh_dang(ten.tong_tra)), ("g" if ten.trang_thai == du_chi.TT_DA_CHOT else "y")
+	if ma == "bao_tri_thiet_bi":
+		return _bao_tri().tinh_hinh()
 	return "Đang chạy ở màn riêng", "g"
 
 

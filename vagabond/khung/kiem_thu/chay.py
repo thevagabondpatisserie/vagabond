@@ -547,6 +547,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_onboard_824,
 	# v835 đơn web ghi khách đến từ đâu, báo cáo BC19 (anh Việt 16/12/2026: đo đơn từ Google).
 	thu_nguon_den_835,
+	# v838 sổ Thiết bị và bảo trì: tủ đông, tủ mát, máy lạnh của Kho (anh Việt chọn hướng B 16/12/2026, #804).
+	thu_bao_tri_838,
 )
 
 
