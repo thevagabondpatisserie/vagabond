@@ -789,21 +789,27 @@ def _tinh_phat_sinh(r, cd, bay_gio, bd, kt, vao, ra):
 	if ra and not vao:
 		return _kq("quen_vao", 0, 0, 0, 0)
 	nghi = int(r.get("nghi_giua") or 0)
-	gio = _gio(vao, ra, nghi)
+	gio_tho = _gio_tho(vao, ra, nghi)
 	he_so = float(r.get("he_so") or 1)
-	cong_tho = he_so * gio / gio_mot_cong_ps(cd)
-	k = _kq("dung_gio", 0, 0, gio, round(cong_tho, 3))
+	cong_tho = he_so * gio_tho / gio_mot_cong_ps(cd)
+	k = _kq("dung_gio", 0, 0, round(gio_tho, 2), round(cong_tho, 3))
 	k["chu"] = "Ca phát sinh"
 	k["ps"] = 1
-	# Codex #820: tong_hop cộng công CHƯA làm tròn rồi mới áp trần, làm tròn kết quả tháng.
+	# Codex #820: tong_hop cộng giờ và công CHƯA làm tròn rồi mới áp trần, chỉ làm tròn kết quả tháng.
+	k["gio_tho"] = gio_tho
 	k["cong_tho"] = cong_tho
 	return k
 
 
-def _gio(a, b, nghi):
+def _gio_tho(a, b, nghi):
+	"""THUẦN: số giờ làm CHƯA làm tròn (Codex #820: cộng tháng Ca phát sinh trên số này)."""
 	if not a or not b or b <= a:
 		return 0.0
-	return round(max(0.0, (b - a).total_seconds() / 3600.0 - nghi / 60.0), 2)
+	return max(0.0, (b - a).total_seconds() / 3600.0 - nghi / 60.0)
+
+
+def _gio(a, b, nghi):
+	return round(_gio_tho(a, b, nghi), 2)
 
 
 def _kq(k, muon, som, gio, cong):
@@ -906,7 +912,7 @@ def tong_hop(dong_tinh, chuan=None):
 	trừ theo tỉ lệ, dư không cộng. MỘT chỗ tính cho màn, tệp xuất, tệp tính lương."""
 	t = {"so_ca": 0, "cong": 0.0, "gio": 0.0, "di_muon": 0, "phut_muon": 0, "ve_som": 0, "phut_som": 0,
 		"quen_vao": 0, "quen_ra": 0, "nghi_phep": 0, "nghi_khong_phep": 0, "phat_sinh": 0, "chua_cham": 0}
-	cong_lich, cong_ps, gio_ps, co_ps = 0.0, 0.0, 0.0, False
+	cong_lich, cong_ps, gio_ps, co_ps, gio_tong = 0.0, 0.0, 0.0, False, 0.0
 	for d in dong_tinh:
 		k = d["k"]
 		if k in ("huy", "sap_toi"):
@@ -915,10 +921,12 @@ def tong_hop(dong_tinh, chuan=None):
 		if d.get("ps"):
 			co_ps = True
 			cong_ps += float(d["cong_tho"] if d.get("cong_tho") is not None else (d.get("cong") or 0))
-			gio_ps += float(d.get("gio") or 0)
+			gio_d = float(d["gio_tho"] if d.get("gio_tho") is not None else (d.get("gio") or 0))
+			gio_ps += gio_d
 		else:
 			cong_lich += float(d.get("cong") or 0)
-		t["gio"] = round(t["gio"] + float(d.get("gio") or 0), 2)
+			gio_d = float(d.get("gio") or 0)
+		gio_tong += gio_d
 		if d.get("muon"):
 			t["di_muon"] += 1
 			t["phut_muon"] += int(d["muon"])
@@ -937,6 +945,7 @@ def tong_hop(dong_tinh, chuan=None):
 		t.update(gio_ps=round(gio_ps, 2), can_ps_gio=can, thieu_ps_gio=round(max(0.0, can - gio_ps), 2), gio_thang_ps=chuan["gio_thang"])
 	elif co_ps:
 		t["gio_ps"] = round(gio_ps, 2)
+	t["gio"] = round(gio_tong, 2)
 	t["cong"] = round(cong_lich + cong_ps, 3)
 	return t
 

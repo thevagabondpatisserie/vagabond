@@ -90,6 +90,10 @@ def _tong_thang():
 	le = [_ps_ngay("2026-11-%02d" % d, "08:00", "16:03") for d in range(1, 25)] + [_ps_ngay("2026-11-%02d" % d, "08:00", "15:24") for d in (25, 26)]
 	t = cc.tong_hop(le, chuan)
 	la("Codex #820: 24 ca 8,05 giờ + 2 ca 7,4 giờ = 208 giờ: đủ 26 công (cộng công chưa làm tròn từng ca)", (t["gio_ps"], t["thieu_ps_gio"], t["cong"]), (208.0, 0.0, 26.0))
+	le2 = [_ps_ngay("2026-11-%02d" % d, "08:00", "16:02") for d in range(1, 25)] + [_ps_ngay("2026-11-%02d" % d, "08:00", "15:36") for d in (25, 26)]
+	t = cc.tong_hop(le2, chuan)
+	la("Codex #820 vòng 2: 24 ca 8 giờ 2 phút + 2 ca 7 giờ 36 phút = 208 giờ thực: đủ 208, thiếu 0, 26 công (cộng giờ chưa làm tròn từng ca)", (t["gio_ps"], t["thieu_ps_gio"], t["cong"], t["gio"]), (208.0, 0.0, 26.0, 208.0))
+	la("từng ca vẫn hiện giờ làm tròn 2 số", le2[0]["gio"], 8.03)
 	t = cc.tong_hop(bu)
 	la("xem tuần (không chuẩn tháng): công tạm, không trần", (t["gio_ps"], t["cong"], "can_ps_gio" in t), (16.0, 2.0, False))
 
