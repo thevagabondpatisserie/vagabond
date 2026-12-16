@@ -128,11 +128,13 @@ def tinh_ngay(dong_ds, hoa_don, nguon_ds, ngay_loai=()):
 		return ngay[k]
 
 	for ten, n in (nguon_ds or {}).items():
-		x = o(n["merchant"], d(n["ngay"]))
-		x["co_bao_cao"] = True
-		x["nguon"].add(ten)
-		if not n.get("ok", True):
-			x["nguon_loi"].append(n.get("ly_do") or "Báo cáo chưa đọc trọn.")
+		# Báo cáo chung nhiều cửa hàng (ShopeeFood) đã được chia_nguon_chung gắn danh sách cửa hàng.
+		for mc in (n.get("ds_merchant") if n.get("ds_merchant") is not None else [n["merchant"]]):
+			x = o(mc, d(n["ngay"]))
+			x["co_bao_cao"] = True
+			x["nguon"].add(ten)
+			if not n.get("ok", True):
+				x["nguon_loi"].append(n.get("ly_do") or "Báo cáo chưa đọc trọn.")
 	da_tinh = set()
 	for r in sorted(dong_ds, key=lambda r: (str(r.get("ngay")), str(r.get("gio") or ""), str(r.get("ma_don") or ""))):
 		ng = d(r.get("ngay"))
@@ -194,7 +196,7 @@ def tinh_ngay(dong_ds, hoa_don, nguon_ds, ngay_loai=()):
 		ly = list(x.pop("nguon_loi")) + x["ly_do"]
 		if not x["co_bao_cao"]:
 			x["trang_thai"] = TT_THIEU
-			ly = ["Chưa có báo cáo GrabFood của ngày này."] + ly
+			ly = ["Chưa có báo cáo của sàn cho ngày này."] + ly
 		elif ly:
 			x["trang_thai"] = TT_CHUA
 		else:
@@ -212,8 +214,39 @@ def _rong(mc, ng):
 		"qc_can_tru": 0, "nguon": set(), "ly_do": [], "co_bao_cao": False, "nguon_loi": []}
 
 
-LY_THIEU = "Chưa có báo cáo GrabFood của ngày này; máy tự tính lại khi thư tới."
-LY_HET_HIEU_LUC = "Báo cáo GrabFood của ngày này không còn hiệu lực (bị từ chối hoặc gỡ); số cũ không còn được tính."
+LY_THIEU = "Chưa có báo cáo của sàn cho ngày này; máy tự tính lại khi thư tới."
+LY_HET_HIEU_LUC = "Báo cáo của ngày này không còn hiệu lực (bị từ chối hoặc gỡ); số cũ không còn được tính."
+
+
+def chia_nguon_chung(nguon_ds, dong_ds):
+	"""v834 M06c: báo cáo không ghi mã cửa hàng (ShopeeFood gửi một tệp cho mọi cửa hàng)
+	là báo cáo của MỌI cửa hàng cùng sàn có dòng đơn trong cửa sổ, kể cả cửa hàng 0 đơn
+	hôm đó. Gắn ds_merchant vào từng nguồn chung; nguồn có mã cửa hàng giữ nguyên.
+	Sàn không có dòng nào trong cửa sổ thì nguồn chung không gắn cửa hàng nào."""
+	theo_kenh = {}
+	for r in dong_ds:
+		n = nguon_ds.get(r.get("nguon"))
+		if n is not None and not n.get("merchant") and r.get("merchant"):
+			theo_kenh.setdefault(n.get("kenh") or "", set()).add(r["merchant"])
+	for n in nguon_ds.values():
+		if not n.get("merchant"):
+			n["ds_merchant"] = sorted(theo_kenh.get(n.get("kenh") or "", ()))
+	return nguon_ds
+
+
+def kenh_cua_hang(nguon_ds, dong_ds):
+	"""{mã cửa hàng: kênh} từ nguồn có mã và dòng đơn của nguồn chung."""
+	ra = {}
+	for n in nguon_ds.values():
+		if n.get("merchant"):
+			ra[n["merchant"]] = n.get("kenh") or ""
+		for mc in n.get("ds_merchant") or ():
+			ra[mc] = n.get("kenh") or ""
+	for r in dong_ds:
+		n = nguon_ds.get(r.get("nguon"))
+		if n is not None and r.get("merchant"):
+			ra.setdefault(r["merchant"], n.get("kenh") or "")
+	return ra
 
 
 def ngay_thieu_bao_cao(mc, ng, ngay_loai=(), ly_do=LY_THIEU):
@@ -226,11 +259,22 @@ def ngay_thieu_bao_cao(mc, ng, ngay_loai=(), ly_do=LY_THIEU):
 
 def ngay_mat_can_cu(da_luu, da_tinh, tu, den):
 	"""Ngày đã lưu trong cửa sổ mà lượt này không còn nguồn hiệu lực nào tính ra.
-	da_luu: [(merchant, ngày, trạng thái)] đang lưu; da_tinh: tập (merchant, ngày) lượt này có.
+	da_luu: [(merchant, ngày, trạng thái[, sàn])] đang lưu; da_tinh: tập (merchant, ngày) lượt này có.
 	Trả [(merchant, ngày)] cần ghi lại thành Thiếu báo cáo, số về 0. Kể cả ngày đang Thiếu
 	báo cáo: ngày đó vẫn có thể mang phí quảng cáo từ báo cáo ngày khác (Codex #794).
 	Ngày đã đúng số 0 thì _ghi so dấu nội dung và không ghi lại."""
-	return sorted((mc, ng) for mc, ng, _tt in da_luu if tu <= ng <= den and (mc, ng) not in da_tinh)
+	return sorted((x[0], x[1]) for x in da_luu if tu <= x[1] <= den and (x[0], x[1]) not in da_tinh)
+
+
+def kenh_da_luu(da_luu):
+	"""{merchant: sàn} đọc từ các ngày đã lưu [(merchant, ngày, trạng thái, sàn)]. Dùng khi
+	lượt này không còn nguồn hiệu lực nào của cửa hàng (nguồn cuối bị từ chối, gỡ): ngày
+	dựng lại thành Thiếu báo cáo phải giữ sàn đã lưu, không mặc định GrabFood (Codex #801)."""
+	ra = {}
+	for x in da_luu:
+		if len(x) > 3 and x[3]:
+			ra[x[0]] = x[3]
+	return ra
 
 
 def _gon_ly_do(ly):

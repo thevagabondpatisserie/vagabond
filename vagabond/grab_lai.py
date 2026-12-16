@@ -23,19 +23,26 @@ DT = "Vagabond Grab Lai Ngay"
 DT_NGUON = "Vagabond Doi Soat Nguon"
 DT_DONG = "Vagabond Doi Soat Dong"
 MAU = "grabfood"
+# v834 #760 M06c: cùng một màn cho các sàn giao đồ ăn có báo cáo qua thư đối soát.
+# ShopeeFood gửi MỘT báo cáo mỗi ngày cho mọi cửa hàng (tai_khoan "SHOPEEFOOD", không
+# có mã cửa hàng): cửa hàng lấy từ dòng đơn. Báo cáo ShopeeFood không có phí quảng cáo.
+KENH_GRAB = "GrabFood"
+KENH_SHOPEE = "ShopeeFood"
+MAU_KENH = {"grabfood": KENH_GRAB, "shopeefood": KENH_SHOPEE}
+KENH_DS = (KENH_GRAB, KENH_SHOPEE)
 KHOA_QUET = "vgb_grab_lai_quet"
 TRANG = 500
 
 XEM = ("Giám đốc", "AP Giám đốc", "Marketing", "System Manager", "Accounts Manager")
 
-TEN_CUA_HANG = {"TCV": "Trần Cao Vân", "SALES": "Delivery Kitchen", "NVHTN": "Nhà Văn Hoá Thanh Niên"}
+TEN_CUA_HANG = {"TCV": "Trần Cao Vân", "SALES": "Delivery Kitchen", "NVHTN": "NVH Thanh Niên"}
 
 COT_DONG = ["name", "nguon", "merchant", "diem_ban", "ngay", "gio", "loai", "ma_don", "mo_ta", "tien_hang",
 	"giam_gia", "phi", "dieu_chinh", "thue", "thuc_nhan", "trang_thai_khop", "sales_invoice"]
 COT_SO = ["so_don", "so_don_giao", "so_don_tai_quan", "doanh_thu", "giam_gia", "phi_san", "dieu_chinh",
 	"thuc_nhan_don", "thue_dau_ra", "gia_von", "so_don_du", "thuc_nhan_du", "do_phu", "lai_truoc_qc", "qc_cp",
 	"qc_cp_thue", "qc_can_tru"]
-COT_MAN = ["name", "merchant", "diem_ban", "ngay", "trang_thai", "ly_do", "ngay_loai", "tinh_luc"] + COT_SO
+COT_MAN = ["name", "kenh", "merchant", "diem_ban", "ngay", "trang_thai", "ly_do", "ngay_loai", "tinh_luc"] + COT_SO
 
 
 def _co(vai):
@@ -73,21 +80,24 @@ def _gioi_han(loc, ds):
 # ---------------------------------------------------------------- đọc nguồn
 
 
-def _nguon(tu, den, gh):
-	"""Báo cáo GrabFood trong cửa sổ: {tên: {merchant, ngay, ok, ly_do}}.
-	Nguồn bị giám đốc từ chối không tính; tải tay chờ duyệt là chưa đủ căn cứ."""
-	loc = _gioi_han([["mau", "=", MAU], ["den_ngay", ">=", tu], ["tu_ngay", "<=", den]], (gh or {}).get("nguon"))
+def _nguon(tu, den, gh, mau=(MAU,)):
+	"""Báo cáo của sàn trong cửa sổ: {tên: {kenh, merchant, ngay, ok, ly_do}}.
+	Nguồn bị giám đốc từ chối không tính; tải tay chờ duyệt là chưa đủ căn cứ.
+	Mặc định chỉ GrabFood (M06b dùng); lượt tính đọc mọi sàn trong MAU_KENH."""
+	loc = _gioi_han([["mau", "in", list(mau)], ["den_ngay", ">=", tu], ["tu_ngay", "<=", den]], (gh or {}).get("nguon"))
 	ra = {}
-	for n in _doc_het(DT_NGUON, loc, ["name", "tai_khoan", "tu_ngay", "trang_thai", "so_loi", "duong_vao", "ly_do"]):
+	for n in _doc_het(DT_NGUON, loc, ["name", "mau", "tai_khoan", "tu_ngay", "trang_thai", "so_loi", "duong_vao", "ly_do"]):
 		if n.duong_vao == "Từ chối":
 			continue
-		mc = str(n.tai_khoan or "").split(":", 1)[-1]
+		kenh = MAU_KENH.get(n.mau, KENH_GRAB)
+		tk = str(n.tai_khoan or "")
+		mc = tk.split(":", 1)[1] if ":" in tk else ""
 		ly = ""
 		if n.duong_vao == "Chờ duyệt":
 			ly = "Báo cáo tải tay đang chờ giám đốc duyệt."
 		elif n.trang_thai != "Đã nhận" or int(n.so_loi or 0):
-			ly = "Báo cáo GrabFood đọc chưa trọn (%s)." % (n.ly_do or n.trang_thai or "có dòng lỗi")
-		ra[n.name] = {"merchant": mc, "ngay": n.tu_ngay, "ok": not ly, "ly_do": ly}
+			ly = "Báo cáo %s đọc chưa trọn (%s)." % (kenh, n.ly_do or n.trang_thai or "có dòng lỗi")
+		ra[n.name] = {"kenh": kenh, "merchant": mc, "ngay": n.tu_ngay, "ok": not ly, "ly_do": ly}
 	return ra
 
 
@@ -175,8 +185,12 @@ def _quet(gh):
 	bay_gio = _bay_gio()
 	den = bay_gio.date()
 	tu = den - datetime.timedelta(days=T.CUA_SO_NGAY)
-	nguon_ds = _nguon(tu, den, gh)
+	nguon_ds = _nguon(tu, den, gh, tuple(MAU_KENH))
 	dong = _dong(nguon_ds)
+	# Báo cáo chung nhiều cửa hàng (ShopeeFood): một báo cáo là có báo cáo cho mọi cửa
+	# hàng của sàn đó đã bán trong cửa sổ, kể cả cửa hàng 0 đơn ngày đó.
+	T.chia_nguon_chung(nguon_ds, [dict(r) for r in dong])
+	kenh_cua = T.kenh_cua_hang(nguon_ds, [dict(r) for r in dong])
 	hd = _hoa_don([r.sales_invoice for r in dong if r.sales_invoice])
 	le = _ngay_le()
 	so = T.tinh_ngay([dict(r) for r in dong], hd, nguon_ds, le)
@@ -192,12 +206,15 @@ def _quet(gh):
 				so.append(T.ngay_thieu_bao_cao(mc, t, le))
 	# Ngày đã lưu mà nguồn nay bị từ chối, gỡ: chuyển thành Thiếu báo cáo, không giữ số cũ.
 	da = {(x["merchant"], x["ngay"]) for x in so}
-	for mc, t in T.ngay_mat_can_cu(_da_luu(tu, den, gh), da, tu, den):
+	luu = _da_luu(tu, den, gh)
+	kenh_luu = T.kenh_da_luu(luu)
+	for mc, t in T.ngay_mat_can_cu(luu, da, tu, den):
 		so.append(T.ngay_thieu_bao_cao(mc, t, le, T.LY_HET_HIEU_LUC))
 	moi = doi = 0
 	for x in so:
 		if not x["merchant"] or not x["ngay"] or x["ngay"] < tu:
 			continue
+		x["kenh"] = kenh_cua.get(x["merchant"]) or kenh_luu.get(x["merchant"]) or x.get("kenh") or KENH_GRAB
 		r = _ghi(x, bay_gio)
 		moi += r == "moi"
 		doi += r == "doi"
@@ -205,22 +222,31 @@ def _quet(gh):
 
 
 def _da_luu(tu, den, gh):
-	"""Ngày đã lưu trong cửa sổ. Ca bench (gh) chỉ thấy cửa hàng của các nguồn của ca,
+	"""Ngày đã lưu trong cửa sổ [(merchant, ngày, trạng thái, sàn)]. Ca bench (gh) chỉ thấy cửa hàng của các nguồn của ca,
 	kể cả nguồn đã bị từ chối."""
 	loc = [["ngay", ">=", tu], ["ngay", "<=", den]]
 	if gh is not None:
 		mc = set()
-		for n in frappe.get_all(DT_NGUON, filters=[["name", "in", list(gh.get("nguon") or []) or ["__khong__"]]],
-				fields=["tai_khoan"], ignore_permissions=True):
-			mc.add(str(n.tai_khoan or "").split(":", 1)[-1])
+		ten = list(gh.get("nguon") or []) or ["__khong__"]
+		for n in frappe.get_all(DT_NGUON, filters=[["name", "in", ten]], fields=["tai_khoan"], ignore_permissions=True):
+			tk = str(n.tai_khoan or "")
+			if ":" in tk:
+				mc.add(tk.split(":", 1)[1])
+		# Báo cáo chung (ShopeeFood): cửa hàng của ca nằm trên dòng đơn của các nguồn đó.
+		for r in frappe.get_all(DT_DONG, filters=[["nguon", "in", ten]], fields=["merchant"], ignore_permissions=True):
+			if r.merchant:
+				mc.add(r.merchant)
 		loc.append(["merchant", "in", sorted(mc) or ["__khong__"]])
-	return [(r.merchant, T.d(r.ngay), r.trang_thai) for r in _doc_het(DT, loc, ["merchant", "ngay", "trang_thai"])]
+	ra = []
+	for r in _doc_het(DT, loc, ["merchant", "ngay", "trang_thai", "kenh"]):
+		ra.append((r.merchant, T.d(r.ngay), r.trang_thai, r.kenh or ""))
+	return ra
 
 
 def _ghi(x, luc):
 	khoa = "%s|%s" % (x["merchant"], x["ngay"].isoformat())
 	gia_tri = {k: x[k] for k in COT_SO}
-	gia_tri.update(merchant=x["merchant"], diem_ban=x["diem_ban"] or "", ngay=x["ngay"], trang_thai=x["trang_thai"],
+	gia_tri.update(kenh=x.get("kenh") or KENH_GRAB, merchant=x["merchant"], diem_ban=x["diem_ban"] or "", ngay=x["ngay"], trang_thai=x["trang_thai"],
 		ly_do="\n".join(x["ly_do"]), ngay_loai=1 if x["ngay_loai"] else 0, nguon=json.dumps(x["nguon"]))
 	dau = T.dau_van_tay(gia_tri)
 	ten = frappe.db.get_value(DT, {"khoa": khoa}, "name")
@@ -241,7 +267,7 @@ def _ghi(x, luc):
 	return "doi"
 
 
-# ---------------------------------------------------------------- API màn Lãi GrabFood
+# ---------------------------------------------------------------- API màn Lãi và quảng cáo Food App
 
 
 def _theo_ngay(merchant, tu, den, chi=None):
@@ -254,24 +280,41 @@ def _theo_ngay(merchant, tu, den, chi=None):
 
 
 @frappe.whitelist()
-def lai_grab(merchant="", khoang=30):
-	"""Số theo ngày của một cửa hàng và đánh giá đợt quảng cáo gần nhất."""
-	_kiem(XEM, "xem lãi GrabFood")
-	return _lai_grab(merchant, khoang)
+def lai_grab(merchant="", khoang=30, kenh=""):
+	"""Số theo ngày của một cửa hàng trên một sàn và đánh giá đợt quảng cáo gần nhất."""
+	_kiem(XEM, "xem lãi và quảng cáo Food App")
+	return _lai_grab(merchant, khoang, kenh=kenh)
 
 
-def _lai_grab(merchant="", khoang=30, chi=None):
+def _cua_hang(chi=None):
+	"""[(kênh, mã cửa hàng)] đã có số, theo thứ tự kênh rồi mã."""
+	if chi is not None:
+		ds = frappe.get_all(DT, filters=[["name", "in", list(chi) or ["__khong__"]]], fields=["kenh", "merchant"],
+			ignore_permissions=True)
+	else:
+		ds = frappe.get_all(DT, fields=["kenh", "merchant"], group_by="kenh, merchant", ignore_permissions=True)
+	return sorted({(r.kenh or KENH_GRAB, r.merchant) for r in ds if r.merchant},
+		key=lambda x: (KENH_DS.index(x[0]) if x[0] in KENH_DS else 9, x[1]))
+
+
+def _lai_grab(merchant="", khoang=30, chi=None, kenh=""):
 	bay_gio = _bay_gio()
 	khoang = max(7, min(int(khoang or 30), T.CUA_SO_NGAY))
-	cua_hang = [r.merchant for r in frappe.get_all(DT, fields=["merchant"], group_by="merchant", ignore_permissions=True)
-		if r.merchant] if chi is None else []
-	merchant = merchant or (cua_hang[0] if cua_hang else "")
+	tat_ca = _cua_hang(chi)
+	theo_mc = dict((m, k) for k, m in tat_ca)
+	if merchant and merchant in theo_mc and not kenh:
+		kenh = theo_mc[merchant]
+	kenh = kenh if kenh in KENH_DS else (tat_ca[0][0] if tat_ca else KENH_GRAB)
+	cua_hang = [m for k, m in tat_ca if k == kenh]
+	if merchant not in cua_hang:
+		merchant = cua_hang[0] if cua_hang else (merchant if chi is not None else "")
 	den = bay_gio.date()
 	tu = den - datetime.timedelta(days=khoang - 1)  # khoảng xem gồm cả hôm nay: đúng khoang ngày
 	# Đối chứng cần cả hai tuần trước kỳ xem.
 	theo = _theo_ngay(merchant, tu - datetime.timedelta(days=14), den, chi)
 	trong = [r for x, r in sorted(theo.items(), reverse=True) if x >= tu]
-	dot = T.chuoi_chay([x for x, r in theo.items() if (r.get("qc_cp") or 0) > 0 and x >= tu])
+	co_qc = kenh == KENH_GRAB
+	dot = T.chuoi_chay([x for x, r in theo.items() if (r.get("qc_cp") or 0) > 0 and x >= tu]) if co_qc else []
 	dg = None
 	if dot:
 		a, b = dot[0]
@@ -282,7 +325,9 @@ def _lai_grab(merchant="", khoang=30, chi=None):
 		r["ngay"] = r["ngay"].isoformat()
 		r["tinh_luc"] = str(r.get("tinh_luc") or "")
 	return {
-		"merchant": merchant, "cua_hang": [{"ma": m, "ten": ten_cua_hang(m)} for m in cua_hang],
+		"kenh": kenh, "co_qc": co_qc,
+		"kenh_ds": [{"ma": k, "so": sum(1 for x, _m in tat_ca if x == k)} for k in KENH_DS],
+		"merchant": merchant, "cua_hang": [{"ma": m, "ten": ten_cua_hang(m, kenh)} for m in cua_hang],
 		"dong": trong, "dem_tt": [{"t": t, "so": sum(1 for r in trong if r.get("trang_thai") == t)} for t in T.TRANG_THAI],
 		"danh_gia": dg, "dot": [[a.isoformat(), b.isoformat()] for a, b in dot],
 		"tong": {k: sum((r.get(k) or 0) for r in trong) for k in ("so_don", "thuc_nhan_don", "gia_von", "lai_truoc_qc", "qc_cp")},
@@ -290,6 +335,12 @@ def _lai_grab(merchant="", khoang=30, chi=None):
 	}
 
 
-def ten_cua_hang(merchant):
-	from vagabond.doi_soat_mau import GRAB_DIEM
-	return TEN_CUA_HANG.get(GRAB_DIEM.get(merchant, ""), "Cửa hàng " + str(merchant)[-4:])
+def kenh_cua(merchant):
+	"""Kênh của một cửa hàng đã có số (GrabFood khi chưa có)."""
+	return frappe.db.get_value(DT, {"merchant": merchant}, "kenh") or KENH_GRAB
+
+
+def ten_cua_hang(merchant, kenh=KENH_GRAB):
+	from vagabond.doi_soat_mau import GRAB_DIEM, SHOPEE_DIEM
+	diem = (SHOPEE_DIEM if kenh == KENH_SHOPEE else GRAB_DIEM).get(merchant, "")
+	return TEN_CUA_HANG.get(diem, "Cửa hàng " + str(merchant)[-4:])

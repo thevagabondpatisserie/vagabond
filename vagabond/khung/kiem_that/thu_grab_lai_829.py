@@ -173,3 +173,51 @@ def _nguon_sua():
 	r3 = _so(mc)[getdate(d3)]
 	la("ngày của nguồn bị từ chối thành Thiếu báo cáo", (r3.trang_thai, r3.so_don, r3.thuc_nhan_don), (T.TT_THIEU, 0, 0))
 	dung("có lý do hết hiệu lực", T.LY_HET_HIEU_LUC in (r3.ly_do or ""))
+
+
+@ca("834 ShopeeFood: một báo cáo chung cho mọi cửa hàng, lượt tính tách theo cửa hàng, ghi kênh ShopeeFood; ngày 0 đơn không phải Thiếu báo cáo; màn chọn sàn chỉ thấy số của ca")
+@_giu
+def _shopee_chung():
+	ct, kho, *_ = _nen("KT834-")
+	a = "9" + frappe.generate_hash(length=7).upper()
+	b = "9" + frappe.generate_hash(length=7).upper()
+	d1, d2 = add_days(today(), -3), add_days(today(), -2)
+
+	def nguon(ngay):
+		return _luu(frappe.get_doc(dict(doctype="Vagabond Doi Soat Nguon", company=ct, nhom="Tiền bán", vendor="ShopeeFood",
+			mau="shopeefood", tai_khoan="SHOPEEFOOD", tu_ngay=ngay, den_ngay=ngay, trang_thai="Đã nhận",
+			kenh_nhan="Hộp thư đối soát", duong_vao="Từ thư"))).name
+
+	def don(n, mc, ngay, tn):
+		return _luu(frappe.get_doc(dict(doctype="Vagabond Doi Soat Dong", nguon=n, company=ct, nhom="Tiền bán", vendor="ShopeeFood",
+			tai_khoan="SHOPEEFOOD", khoa="KT834-" + frappe.generate_hash(length=12), ngay=ngay, loai="ban", merchant=mc,
+			diem_ban="", ma_don="SPF-" + frappe.generate_hash(length=4).upper(), trang_thai_khop="Chưa nối",
+			tien_hang=tn + 25000, giam_gia=0, phi=25000, thuc_nhan=tn)))
+
+	n1, n2 = nguon(d1), nguon(d2)
+	don(n1, a, d1, 100000)
+	don(n1, b, d1, 80000)
+	don(n2, a, d2, 60000)
+	ngoai = frappe.db.sql("select count(*), ifnull(max(modified), '') from `tab%s` where merchant not in (%%s, %%s)" % G.DT, (a, b))[0]
+	with patch.object(G, "_ngay_le", lambda: set()):
+		G.quet({"nguon": [n1, n2]})
+	sa, sb = _so(a), _so(b)
+	la("hai cửa hàng tách từ một báo cáo", (sorted(sa), sorted(sb)), (sorted([getdate(d1), getdate(d2)]), sorted([getdate(d1), getdate(d2)])))
+	la("kênh ShopeeFood", {r.kenh for r in list(sa.values()) + list(sb.values())}, {G.KENH_SHOPEE})
+	la("cửa hàng A ngày 1", (sa[getdate(d1)].so_don, sa[getdate(d1)].thuc_nhan_don), (1, 100000))
+	rb = sb[getdate(d2)]
+	dung("cửa hàng B ngày 0 đơn vẫn có báo cáo, không phải Thiếu báo cáo", rb.trang_thai != T.TT_THIEU and rb.so_don == 0)
+	chi = [r.name for r in list(sa.values()) + list(sb.values())]
+	with patch.object(G, "_ngay_le", lambda: set()):
+		kq = G._lai_grab("", 30, chi=chi, kenh=G.KENH_SHOPEE)
+	la("màn chọn ShopeeFood, không đánh giá quảng cáo", (kq["kenh"], kq["co_qc"], kq["danh_gia"]), (G.KENH_SHOPEE, False, None))
+	la("cửa hàng của sàn", sorted(c["ma"] for c in kq["cua_hang"]), sorted([a, b]))
+	dung("màn không đọc số ngoài ca", {r["name"] for r in kq["dong"]} <= set(chi))
+	# Codex #801 P2: nguồn ShopeeFood cuối của cửa hàng B bị từ chối thì các ngày của B thành
+	# Thiếu báo cáo nhưng vẫn thuộc sàn ShopeeFood, không lẫn sang GrabFood.
+	frappe.db.set_value("Vagabond Doi Soat Nguon", n1, "duong_vao", "Từ chối", update_modified=False)
+	with patch.object(G, "_ngay_le", lambda: set()):
+		G.quet({"nguon": [n1, n2]})
+	sb = _so(b)
+	la("ngày của B mất căn cứ: Thiếu báo cáo, giữ sàn ShopeeFood", {(r.trang_thai, r.kenh) for r in sb.values()}, {(T.TT_THIEU, G.KENH_SHOPEE)})
+	la("số thật ngoài ca giữ nguyên", frappe.db.sql("select count(*), ifnull(max(modified), '') from `tab%s` where merchant not in (%%s, %%s)" % G.DT, (a, b))[0], ngoai)

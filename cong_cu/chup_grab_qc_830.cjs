@@ -28,7 +28,7 @@ var a = NEN.indexOf('var CSS = `') + 'var CSS = `'.length, CSS = NEN.slice(a, NE
 var HAM = ['h', 'money', 'anhMon'].map(function (t) { return layHam(NEN, t); }).join('\n') + '\n' + layHam(doc('09-tinh-tien-quay.js'), 'posChipNut') + '\n' +
   CC.slice(CC.indexOf('var CC_MAU'), CC.indexOf('var ccKq')) + '\n' +
   ['ccChip', 'ccNutChip', 'ccCongTac', 'ccHang', 'ccNhanHang', 'ccCho', 'ccLoi', 'ccGanBam'].map(function (t) { return layHam(CC, t); }).join('\n') + '\n' +
-  QC.slice(QC.indexOf('/* v829 #760 M06a Lãi GrabFood'));
+  QC.slice(QC.indexOf('/* v829 #760 M06a'));
 var STUB = [
   'var root = document.getElementById("vgb"); var KQ = null;',
   'function frame(t, html) { root.innerHTML = "<div class=\\"vh\\"><b>" + h(t) + "</b></div><div class=\\"vb\\" id=\\"vgbBody\\">" + html + "</div>"; return document.getElementById("vgbBody"); }',
@@ -41,7 +41,7 @@ var DONG = '[{name:"GLN-1",ngay:"2027-01-07",trang_thai:"Đủ dữ liệu",chu_
   '{name:"GLN-2",ngay:"2027-01-06",trang_thai:"Chưa đủ dữ liệu",chu_tt:"y",so_don:11,so_don_du:9,do_phu:81.8,thuc_nhan_don:2420000,gia_von:700000,lai_truoc_qc:405000,qc_cp:70000,ly_do:"Đơn GF-7A2 chưa nối chắc hoá đơn bán.\\nĐơn GF-7B9: Hoá đơn chưa trừ kho đủ, giá vốn chưa đủ căn cứ.",ngay_loai:0},' +
   '{name:"GLN-3",ngay:"2027-01-04",trang_thai:"Thiếu báo cáo",chu_tt:"r",so_don:0,so_don_du:0,do_phu:0,thuc_nhan_don:0,gia_von:0,lai_truoc_qc:0,qc_cp:0,ly_do:"Chưa có báo cáo GrabFood của ngày này; máy tự tính lại khi thư tới.",ngay_loai:0},' +
   '{name:"GLN-4",ngay:"2027-01-01",trang_thai:"Đủ dữ liệu",chu_tt:"g",so_don:8,so_don_du:8,do_phu:100,thuc_nhan_don:1760000,gia_von:560000,lai_truoc_qc:360000,qc_cp:0,ly_do:"",ngay_loai:1}]';
-var CH = 'cua_hang:[{ma:"5-A",ten:"Trần Cao Vân"},{ma:"5-B",ten:"Delivery Kitchen"},{ma:"5-C",ten:"Nhà Văn Hoá Thanh Niên"}],merchant:"5-A",lan_tinh:"2027-01-08 09:27:00"';
+var CH = 'cua_hang:[{ma:"5-A",ten:"Trần Cao Vân"},{ma:"5-B",ten:"Delivery Kitchen"},{ma:"5-C",ten:"NVH Thanh Niên"}],merchant:"5-A",kenh:"GrabFood",co_qc:true,kenh_ds:[{ma:"GrabFood",so:3},{ma:"ShopeeFood",so:2}],lan_tinh:"2027-01-08 09:27:00"';
 var DEM = 'dem_tt:[{t:"Đủ dữ liệu",so:2},{t:"Chưa đủ dữ liệu",so:1},{t:"Thiếu báo cáo",so:1}],tong:{so_don:32,thuc_nhan_don:7040000,gia_von:2170000,lai_truoc_qc:1350000,qc_cp:140000}';
 var DG = '{ngay_chay:["2027-01-05","2027-01-06","2027-01-07"],so_don_chay:34,so_don_nen:30,tang_don:4,don_quy_nguon:12,lai_tang_truoc_qc:180000,lai_sau_tiem_chiu:180000,lai_neu_tu_tra:-30000,qc_tiem_chiu:0,chi_phi_moi_don_tang:52500,hoa_von_don:5,tin_cay:"Cao",ly_do:[]}';
 var KQ0 = '({dong:' + DONG + ',danh_gia:' + DG + ',' + CH + ',' + DEM + '})';
