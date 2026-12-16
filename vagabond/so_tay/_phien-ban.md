@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v839
+- Đóng thư hoá đơn nhà cung cấp trên Việc cần làm
+- Ai nhận việc nhắc người mới chưa gửi hồ sơ
+
 ## v835
 - Báo cáo BC19: đơn web đến từ Google và các kênh khác
 

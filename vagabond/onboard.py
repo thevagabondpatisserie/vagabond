@@ -403,6 +403,16 @@ def la_pns(vai):
 	return VAI_PNS in set(vai or ())
 
 
+def nhan_viec_cua_phieu(nguoi_de_xuat, nguoi, vai):
+	"""THUẦN (v839, Thu mua báo 16/12/2026): việc theo dõi một người mới (onboard bị trả lại,
+	người mới chưa gửi hồ sơ) tới ĐÚNG người đã đề xuất onboard người đó, không tới mọi quản lý
+	có quyền tuyển dụng (trước đây vai Thu mua thấy người mới của Sales). Phiếu không ghi người
+	đề xuất thì tới người duyệt onboard (Kế toán, giám đốc), để việc không rơi mất."""
+	if nguoi_de_xuat:
+		return nguoi_de_xuat == nguoi
+	return la_nguoi_duyet(vai)
+
+
 VIEC = ("luu", "de_xuat", "duyet", "tra_lai", "gui", "pns_duyet", "pns_tra_lai")
 
 
@@ -1028,13 +1038,15 @@ def nhan_theo_ung_vien(rows):
 	return ra
 
 
-def viec(vai, chi_ma=None):
+def viec(vai, chi_ma=None, nguoi=None):
 	"""Dòng Việc cần làm: Kế toán, giám đốc thấy phiếu chờ duyệt, phiếu đã duyệt chưa gửi
 	và (khi chưa có tài khoản Phòng Nhân sự) phiếu chờ ghi nhận; Phòng Nhân sự thấy phiếu
-	đã gửi; quản lý tuyển dụng thấy phiếu bị trả lại. Đọc đủ, không giới hạn số dòng.
+	đã gửi; phiếu bị trả lại chỉ tới người đã đề xuất phiếu đó (nhan_viec_cua_phieu, v839).
+	Đọc đủ, không giới hạn số dòng.
 	chi_ma: ca bench truyền đúng các phiếu của ca để không đọc phiếu thật."""
 	from vagabond import viec_tu_dong as vtd
 	vai = set(vai or ())
+	nguoi = nguoi or frappe.session.user
 	co_tk = pns_lam_tren_app()
 	muon = []
 	if la_nguoi_duyet(vai):
@@ -1043,7 +1055,7 @@ def viec(vai, chi_ma=None):
 			muon.append((DA_GUI, "Onboard chờ ghi nhận Phòng Nhân sự", "cho_pns"))
 	if la_pns(vai) and co_tk:
 		muon.append((DA_GUI, "Onboard chờ Phòng Nhân sự duyệt", "cho_pns"))
-	if _co_tuyen_dung():
+	if _co_tuyen_dung() or la_nguoi_duyet(vai):
 		muon.append((TRA_LAI, "Onboard bị trả lại", "tra_lai"))
 	ra, da = [], set()
 	for tt, nhom, ma_tt in muon:
@@ -1051,9 +1063,11 @@ def viec(vai, chi_ma=None):
 		if chi_ma is not None:
 			loc["name"] = ["in", list(chi_ma) or [""]]
 		for r in frappe.get_all(DT, filters=loc,
-				fields=["name", "ung_vien", "ho_ten", "ten_bo_phan", "ngay_bat_dau", "ly_do_tra_lai", "modified"],
+				fields=["name", "ung_vien", "ho_ten", "ten_bo_phan", "ngay_bat_dau", "ly_do_tra_lai", "modified", "nguoi_de_xuat"],
 				order_by="modified asc", limit_page_length=0):
 			if (r.name, ma_tt) in da:
+				continue
+			if tt == TRA_LAI and not nhan_viec_cua_phieu(r.get("nguoi_de_xuat"), nguoi, vai):
 				continue
 			da.add((r.name, ma_tt))
 			phu = "%s · %s · bắt đầu %s" % (r.ho_ten or "", r.ten_bo_phan or "", _dmy(r.ngay_bat_dau))

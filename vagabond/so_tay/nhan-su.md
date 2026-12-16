@@ -370,6 +370,20 @@ Từ khoá: mời từ onboard, onboard đã duyệt chờ mời, mời người
 - Chi nhánh đã có người phụ trách thì giữ người cũ, sửa ở Cài đặt chấm công.
 - Đề xuất chưa có email thì màn báo đỏ: thêm email ở đề xuất rồi duyệt lại.
 
+## Ai nhận việc nhắc người mới chưa gửi hồ sơ
+Từ khoá: người mới chưa gửi hồ sơ, onboard bị trả lại, việc cần làm hồ sơ, hồ sơ của bạn còn thiếu
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý bộ phận, Kế toán, giám đốc, mọi nhân viên | Việc cần làm, chip [[Hồ sơ nhân sự]], [[Onboard nhân viên mới]] | Chạm thẻ |
+
+Từ v839 (Thu mua báo 16/12/2026). Trước đây thẻ "Người mới chưa gửi hồ sơ" và "Onboard bị trả lại" hiện cho mọi quản lý có quyền tuyển dụng, kể cả bộ phận khác.
+
+**Từ nay**
+- Hai thẻ đó chỉ tới người đã đề xuất onboard người mới đó.
+- Phiếu onboard không ghi người đề xuất thì tới Kế toán hoặc giám đốc.
+- Hồ sơ của chính bạn đã duyệt mà còn thiếu (tài khoản nhận lương, bằng cấp...) hiện thẻ "Hồ sơ của bạn còn thiếu". Chạm thẻ, bổ sung, bấm Gửi.
+
 ## Hoàn thiện hồ sơ nhân sự của người mới
 Từ khoá: hồ sơ nhân sự, người mới, căn cước, CCCD, tài khoản nhận lương, bằng THPT, sơ yếu lý lịch, giấy khám sức khoẻ
 
