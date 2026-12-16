@@ -193,6 +193,58 @@ Làm trên hồ sơ trả nhà cung cấp: tick hoá đơn, bấm [[Cấn cọc 
 - Mất phản hồi thì bấm [[Kiểm kết quả lần cấn trước]], không bấm cấn lại.
 - Cấn xong vẫn xem ở chip [[Trả trước NCC]] màn Hồ sơ thanh toán.
 
+## Xem phiếu chi trả trước theo khuôn hồ sơ APP
+Từ khoá: phiếu chi trả trước, màn phiếu chi, thêm chứng từ, Thu mua, chuỗi duyệt, đã cấn, còn chưa cấn, duyệt chi trả trước, màn dài
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, Giám đốc, Thu mua | Duyệt phiếu chi (/thanh-toan) | [[Lưu chứng từ vào phiếu]] |
+
+Phiếu chi trả trước nhà cung cấp mở ra giống màn hồ sơ APP, ngắn gọn trong khoảng một màn rưỡi.
+
+**Các bước**
+1. Mở Duyệt phiếu chi, mở phiếu trả trước. Thẻ màu đầu màn ghi trạng thái, số tiền, đơn mua kèm tổng tiền và tỉ lệ trả trước, đã cấn bao nhiêu, còn bao nhiêu.
+2. Ngay dưới là việc còn lại: Chuyển tiền (chờ chuyển tiền) hoặc ba việc sao kê, uỷ nhiệm chi, hoá đơn (đã ghi sổ).
+3. Chuỗi duyệt ghi ai lập, ai kiểm, ai duyệt, ai chuyển tiền và ngày.
+4. Hoá đơn trên phiếu, chứng từ đính kèm, diễn giải: bấm dòng đó để mở.
+5. Giám đốc bấm [[Duyệt chi]] hoặc [[Trả lại]] ở thanh đáy.
+6. Hoá đơn, phiếu giao hàng về: người lập phiếu hoặc Thu mua mở khối Việc của bạn, chọn tệp, bấm [[Lưu chứng từ vào phiếu]]. Kế toán nối hoá đơn sau.
+
+**Lưu ý**
+- Phiếu bị trả lại rồi gửi lại thì chuỗi duyệt tính lại từ lượt gửi mới.
+- Phiếu chi thường (không trả trước) giữ màn cũ.
+
+## Gỡ hoá đơn đã nối nhầm vào phiếu chi
+Từ khoá: gỡ hoá đơn, nối nhầm, cấn nhầm, gỡ cấn, bỏ nối, unreconcile, gỡ phân bổ, phiếu chi, trả trước, cọc nhà cung cấp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Duyệt phiếu chi (/thanh-toan) | [[Gỡ hoá đơn đã nối]] |
+
+Dùng khi đã cấn một hoá đơn vào nhầm phiếu chi. Gỡ ra rồi nối lại đúng phiếu.
+
+**Các bước**
+1. Mở Duyệt phiếu chi, mở phiếu chi bị nối nhầm. Khối "Hoá đơn đã nối" ghi số tờ đã cấn trên app; nhiều tờ thì bấm "Xem ... hoá đơn đã nối" dưới nút để mở danh sách.
+2. Bấm [[Gỡ hoá đơn đã nối]], chọn tờ nối nhầm (phiếu chỉ có một tờ thì bỏ qua bước chọn).
+3. Ghi lý do, bấm [[Tiếp tục]], đọc hộp xác nhận rồi bấm [[Gỡ hoá đơn]].
+4. Hoá đơn quay lại còn nợ. Mở đúng phiếu chi, bấm [[Nối hoá đơn về sau (cấn trừ)]] để nối lại.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Hoá đơn ... không do lần cấn trên app nối vào phiếu ... | Tờ nối từ lúc lập phiếu hoặc nối trên Desk: nhờ người có vai Accounts Manager gỡ bằng UnReconcile trên Desk |
+| Ghi lý do gỡ ... | Ghi lý do ít nhất 5 ký tự |
+
+**Hạch toán**
+| Nợ | Có | Khi nào |
+|---|---|---|
+| Không sinh bút toán mới | | Phiếu chi giữ nguyên tiền và bút toán, chỉ bỏ phần phân bổ vào hoá đơn |
+
+**Lưu ý**
+- Lý do và người gỡ được ghi vào lịch sử của phiếu chi.
+- Mất phản hồi thì bấm lại, máy không gỡ hai lần.
+- Phiếu trả trước gỡ hết hoá đơn vẫn ở chip Trả trước NCC để nối lại: máy nhận theo câu diễn giải "Trả trước ... cho đơn mua ...", đừng xoá câu đó.
+
 ## Hồ sơ chi từ tài khoản công ty có hoá đơn đến sau
 Từ khoá: hoá đơn đến sau, chi trước hoá đơn sau, nối hoá đơn đến sau, gỡ hoá đơn, bù trừ, cấn trừ, Adecco, chi từ TK công ty, phiếu chi trả trước, chi phí hai lần
 
