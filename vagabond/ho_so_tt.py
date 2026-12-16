@@ -1201,8 +1201,12 @@ def phieu_dct_da_roi(dong, phieu):
 	return ra
 
 
-def _chan_gui_lai_dct(doc):
-	ma = sorted({(getattr(d, "de_nghi_chi", "") or "").strip() for d in (doc.dong or [])} - {""})
+def _chan_gui_lai_dct(doc, cu=None):
+	"""Hàng rào cho mọi cửa đưa hồ sơ đã chết (Từ chối, Huỷ) sống lại: nút Gửi
+	và lưu thẳng qua Document/Desk (Codex #824 vòng 2). cu: bản đã lưu, để người
+	gọi không lách được bằng cách xoá ô phiếu trên dòng trong cùng lần lưu."""
+	dong = list(doc.dong or []) + list((cu.dong or []) if cu else [])
+	ma = sorted({(getattr(d, "de_nghi_chi", "") or "").strip() for d in dong} - {""})
 	if not ma:
 		return
 	phieu = {}
@@ -1210,7 +1214,7 @@ def _chan_gui_lai_dct(doc):
 		r = frappe.db.get_value(DNC, m, ["loai_nghiep_vu", "ho_so_tt"], as_dict=True, for_update=True) or {}
 		r["_ho_so_nay"] = doc.name
 		phieu[m] = r
-	roi = phieu_dct_da_roi(doc.dong, phieu)
+	roi = phieu_dct_da_roi([{"de_nghi_chi": m} for m in ma], phieu)
 	if roi:
 		frappe.throw(
 			"Hồ sơ %s lập từ phiếu Duyệt chi trước %s đã bị trả lại; phiếu đã quay về kế toán "

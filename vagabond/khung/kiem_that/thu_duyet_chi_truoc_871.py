@@ -189,4 +189,18 @@ def _tu_choi():
 		dung("chặn gửi lại, nói rõ phiếu đã ra hồ sơ mới", "Duyệt chi trước" in str(e))
 	else:
 		raise AssertionError("Gửi lại hồ sơ đã bị thay thế vẫn qua")
+	# Codex #824 vòng 2: cửa Document/Desk cũng không đưa hồ sơ cũ sống lại được,
+	# kể cả khi xoá ô phiếu trên dòng trong cùng lần lưu.
+	for tt, xoa_phieu in ((hs.TT_DA_DUYET, False), (hs.TT_NHAP, False), (hs.TT_DA_DUYET, True)):
+		a = frappe.get_doc("Vagabond Ho So TT", cu)
+		a.trang_thai = tt
+		if xoa_phieu:
+			for d in a.dong:
+				d.de_nghi_chi = None
+		try:
+			a.save(ignore_permissions=True)
+		except frappe.ValidationError as e:
+			dung("Desk đổi sang %s%s bị chặn" % (tt, " (xoá ô phiếu)" if xoa_phieu else ""), "Duyệt chi trước" in str(e))
+		else:
+			raise AssertionError("Desk đưa hồ sơ đã bị thay sang %s vẫn lưu được" % tt)
 	la("hồ sơ cũ vẫn Từ chối", frappe.db.get_value("Vagabond Ho So TT", cu, "trang_thai"), hs.TT_TU_CHOI)

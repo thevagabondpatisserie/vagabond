@@ -168,3 +168,14 @@ def _gui_lai_ho_so_cu():
 	i = src.index("\ndef duyet(name, buoc")
 	gui = src[i:src.index('elif buoc == "fin"', i)]
 	dung("cửa gửi lại gọi hàng rào", "_chan_gui_lai_dct(doc)" in gui)
+
+
+@ca("v871 (Codex #824 vòng 2): cửa Document/Desk đưa hồ sơ Từ chối, Huỷ sống lại cũng qua hàng rào, đọc cả dòng bản cũ")
+def _cua_document():
+	from vagabond import ho_so_tt as hs
+	src = open(os.path.join(GOC, "vagabond/doctype/vagabond_ho_so_tt/vagabond_ho_so_tt.py"), encoding="utf-8").read()
+	v = src[src.index("def validate(self)"):src.index("kiem_app(self)")]
+	dung("validate gọi hàng rào khi rời Từ chối/Huỷ", "_chan_gui_lai_dct(self, cu)" in v and '("Tu choi", "Huy")' in v)
+	h = open(hs.__file__, encoding="utf-8").read()
+	k = h.index("def _chan_gui_lai_dct(")
+	dung("hàng rào gộp dòng bản cũ", "cu.dong" in h[k:k + 800])
