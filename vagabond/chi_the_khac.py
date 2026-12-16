@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v855: chứng từ chi cho khoản thẻ tín dụng KHÔNG thuộc Meta.
+"""v866: chứng từ chi cho khoản thẻ tín dụng KHÔNG thuộc Meta.
 
 Quyết định (anh Việt chọn "Máy soạn, kế toán duyệt", 16/12/2026; chị Dung báo
 TK 3411 chỉ có bút toán Meta, chi khác như Frappe Cloud, Zalo ZBS, nhà hàng,
