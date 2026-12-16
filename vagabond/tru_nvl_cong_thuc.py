@@ -82,6 +82,27 @@ def bung_cong_thuc(dong, kho, la_ton, bom_cua, sau=SAU_TOI_DA):
 	return {k: round(v, 6) for k, v in ra.items() if v > 0.000001}
 
 
+def dong_luu(can):
+	"""Chuỗi JSON chốt số nguyên liệu {(mã, kho): số} lúc ghi sổ hoá đơn. THUẦN."""
+	import json
+	return json.dumps([[k[0], k[1], v] for k, v in sorted((can or {}).items())], ensure_ascii=False)
+
+
+def doc_luu(txt):
+	"""{(mã, kho): số} từ chuỗi đã chốt; None nếu chưa chốt hoặc chuỗi hỏng. THUẦN.
+
+	Codex #833 P1: trừ bù về sau phải dùng đúng số lúc bán, không đọc lại công
+	thức mặc định đã đổi trong lúc hoá đơn chờ hàng về.
+	"""
+	import json
+	if not txt:
+		return None
+	try:
+		return {(m, k): float(v) for m, k, v in json.loads(txt)}
+	except (ValueError, TypeError):
+		return None
+
+
 import frappe
 
 

@@ -166,3 +166,50 @@ def _o_cai_dat():
 	la("kiểu ngày", o[0]["fieldtype"], "Date")
 	la("đặt sau ô sản xuất", o[0]["insert_after"], hk.O_SX_TU)
 	dung("mô tả nói rõ để trống là tắt", "Để trống là tắt" in o[0]["description"])
+
+
+@ca("v877 Codex #833: số nguyên liệu chốt lúc ghi sổ; đổi công thức trong lúc chờ hàng về thì trừ bù vẫn theo số đã chốt")
+def _chot_luu():
+	chot = ct.dong_luu({("NVL-SUA", KHO): 25.0, ("BTP-LAB", KHO): 300.0})
+	la("vòng đi vòng về", ct.doc_luu(chot), {("NVL-SUA", KHO): 25.0, ("BTP-LAB", KHO): 300.0})
+	la("chưa chốt", ct.doc_luu(None), None)
+	la("chuỗi rỗng", ct.doc_luu(""), None)
+	la("chuỗi hỏng không ném", ct.doc_luu("{khong phai json"), None)
+	la("chốt rỗng là không có nguyên liệu, khác chưa chốt", ct.doc_luu("[]"), {})
+	items = [{"item_code": "NU-TRA", "stock_qty": 2}]
+	# Công thức đã đổi (NU-TRA nay cần 999 sữa) nhưng hoá đơn đã chốt số cũ.
+	moi = dict(BOM, **{"NU-TRA": {"sl": 1, "kho": KHO, "tp": [("NVL-SUA", 999)]}})
+	vua = [v for v in _vua("2026-12-17") if getattr(v, "attribute", "") != "bom_cua"]
+	vua.append(patch.object(ct, "bom_cua", moi.get))
+	ra = _chay(vua, lambda: tb.can_tu_dong(items, [], KHO, "2026-12-17", chot))
+	la("dùng số đã chốt, không đọc công thức mới", ra, {("NVL-SUA", KHO): 25.0, ("BTP-LAB", KHO): 300.0})
+	ra = _chay(vua, lambda: tb.can_tu_dong(items, [], KHO, "2026-12-17", None))
+	la("chưa chốt thì tính theo công thức hiện tại", ra, {("NVL-SUA", KHO): 1998.0})
+	si = Item(items=items, packed_items=[], posting_date="2026-12-17", vgb_nvl_ct=chot)
+	ra = _chay(vua, lambda: tb.can_cua(si, KHO))
+	la("can_cua (nút Trừ bù) đọc ô đã chốt", ra, {("NVL-SUA", KHO): 25.0, ("BTP-LAB", KHO): 300.0})
+	dung("danh sách màn hình đọc cột đã chốt", "vgb_nvl_ct" in tb._O_DS)
+
+
+@ca("v877 ghi sổ lần đầu chốt nguyên liệu vào hoá đơn; hoá đơn đã chốt thì không tính lại")
+def _hook_chot():
+	doc = Doc(name="HDB-GIA-5", vgb_tru_kho_ban=1, vgb_chua_tru_kho=0, items=[], posting_date="2026-12-17")
+	goi, ghi = _hook(doc, {("NVL-SUA", KHO): 10.0})
+	la("chốt cùng lúc đánh dấu chờ trừ", [sorted(g) for g in ghi],
+		[["vgb_chua_tru_kho", "vgb_ly_do_chua_tru_kho", "vgb_nvl_ct"]])
+	la("số chốt đúng", ct.doc_luu(ghi[0]["vgb_nvl_ct"]), {("NVL-SUA", KHO): 10.0})
+	doc = Doc(name="HDB-GIA-6", vgb_tru_kho_ban=1, vgb_chua_tru_kho=1, items=[], posting_date="2026-12-17")
+	goi, ghi = _hook(doc, {("NVL-SUA", KHO): 10.0})
+	la("tờ đã thiếu hàng sẵn: chỉ thêm số chốt, giữ lý do thiếu hàng", [sorted(g) for g in ghi], [["vgb_nvl_ct"]])
+	doc = Doc(name="HDB-GIA-7", vgb_tru_kho_ban=1, vgb_chua_tru_kho=1, items=[], posting_date="2026-12-17",
+		vgb_nvl_ct=ct.dong_luu({("NVL-SUA", KHO): 3.0}))
+	goi, ghi = _hook(doc, {("NVL-SUA", KHO): 99.0})
+	la("đã chốt rồi thì không chốt lại", ghi, [])
+
+
+@ca("v877 ô vgb_nvl_ct có trong bộ ô mới của hoá đơn, ẩn và chỉ đọc")
+def _o_chot():
+	from vagabond import hach_toan_kho as hk
+	o = [d for d in hk.TRUONG_MOI["Sales Invoice"] if d["fieldname"] == "vgb_nvl_ct"]
+	la("có một ô", len(o), 1)
+	la("ẩn, chỉ đọc, không chép sang bản sao", (o[0]["hidden"], o[0]["read_only"], o[0]["no_copy"]), (1, 1, 1))

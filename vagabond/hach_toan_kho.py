@@ -259,6 +259,9 @@ TRUONG_MOI = {
 			description="Hoá đơn ghi sổ doanh thu nhưng không trừ kho vì thiếu hàng tại kho điểm bán. Kế toán xử lý tay."),
 		dict(fieldname="vgb_ly_do_chua_tru_kho", label="Lý do chưa trừ kho", fieldtype="Small Text",
 			read_only=1, no_copy=1, depends_on="eval:doc.vgb_chua_tru_kho", insert_after="vgb_chua_tru_kho"),
+		# v877: nguyên liệu theo công thức CHỐT lúc ghi sổ, để trừ bù về sau không đọc lại công thức đã đổi.
+		dict(fieldname="vgb_nvl_ct", label="Nguyên liệu công thức đã chốt (v877)", fieldtype="Long Text",
+			read_only=1, no_copy=1, hidden=1, insert_after="vgb_ly_do_chua_tru_kho"),
 	],
 	"Stock Entry Detail": [
 		dict(fieldname=O_MAY_GAN, label="Máy gắn 621/154 (v544)", fieldtype="Check",

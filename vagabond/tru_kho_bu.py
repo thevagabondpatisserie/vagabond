@@ -255,24 +255,29 @@ def _la_hang_ton(ma):
 
 def can_cua(si, kho):
 	"""Lượng phải trừ theo (mã, kho điểm bán), đúng đơn vị kho của lõi."""
-	return can_tu_dong(si.get("items") or [], si.get("packed_items") or [], kho, si.get("posting_date"))
+	return can_tu_dong(si.get("items") or [], si.get("packed_items") or [], kho, si.get("posting_date"),
+		si.get("vgb_nvl_ct"))
 
 
-def can_tu_dong(items, packed, kho, ngay=None):
+def can_tu_dong(items, packed, kho, ngay=None, ct_luu=None):
 	"""Một nguồn cho số cần trừ: dùng cho cả một tờ (can_cua) lẫn cả lô (_dung).
 
 	items: dòng hàng có item_code, stock_qty; packed: thành phần bộ có
 	item_code, qty. Món theo dõi tồn kho, cộng nguyên liệu theo công thức của
 	món không theo dõi tồn (v877, tru_nvl_cong_thuc) khi hoá đơn ghi từ ngày bật.
+	ct_luu: số nguyên liệu công thức đã chốt lúc ghi sổ (ô vgb_nvl_ct); có thì
+	dùng đúng số đó, không đọc lại công thức mặc định hiện tại (Codex #833 P1).
 	"""
 	from vagabond.hach_toan_kho import nhu_cau_kho
-	from vagabond.tru_nvl_cong_thuc import can_cong_thuc
+	from vagabond.tru_nvl_cong_thuc import can_cong_thuc, doc_luu
 	dong = [frappe._dict(item_code=d.get("item_code"), warehouse=kho, stock_qty=d.get("stock_qty"))
 		for d in items if _la_hang_ton(d.get("item_code"))]
 	tp = [frappe._dict(item_code=p.get("item_code"), warehouse=kho, qty=p.get("qty"))
 		for p in packed if _la_hang_ton(p.get("item_code"))]
-	tp += [frappe._dict(item_code=ma, warehouse=k, qty=sl)
-		for (ma, k), sl in sorted(can_cong_thuc(items, kho, ngay).items())]
+	chot = doc_luu(ct_luu)
+	if chot is None:
+		chot = can_cong_thuc(items, kho, ngay)
+	tp += [frappe._dict(item_code=ma, warehouse=k, qty=sl) for (ma, k), sl in sorted(chot.items())]
 	return nhu_cau_kho(dong, tp)
 
 
@@ -544,18 +549,24 @@ def khi_ghi_so_hd(doc, method=None):
 	"""on_submit Sales Invoice: thiếu hàng thì trừ ngay những món đang có.
 
 	v877: tờ có món bung công thức (tru_nvl_cong_thuc) thì nguyên liệu luôn
-	trừ bằng Phiếu xuất dùng gắn hoá đơn, nên đánh dấu chờ trừ rồi trừ ngay.
+	trừ bằng Phiếu xuất dùng gắn hoá đơn: chốt số nguyên liệu theo công thức
+	lúc ghi sổ vào ô vgb_nvl_ct (trừ bù về sau dùng đúng số này), đánh dấu chờ
+	trừ rồi trừ ngay.
 	"""
 	if not cint(doc.get("vgb_tru_kho_ban")):
 		return
 	try:
+		if not doc.get("vgb_nvl_ct"):
+			from vagabond.tru_nvl_cong_thuc import can_cong_thuc, dong_luu
+			can_ct = can_cong_thuc(doc.get("items") or [], _kho_diem_ban(doc), doc.get("posting_date"))
+			if can_ct:
+				gt = {"vgb_nvl_ct": dong_luu(can_ct)}
+				if not cint(doc.get("vgb_chua_tru_kho")):
+					gt["vgb_chua_tru_kho"] = 1
+					gt["vgb_ly_do_chua_tru_kho"] = "Chờ trừ nguyên liệu theo công thức món không theo dõi tồn."
+				_ghi_hd(doc, gt)
 		if not cint(doc.get("vgb_chua_tru_kho")):
-			from vagabond.tru_nvl_cong_thuc import can_cong_thuc
-			kho = _kho_diem_ban(doc)
-			if not can_cong_thuc(doc.get("items") or [], kho, doc.get("posting_date")):
-				return
-			_ghi_hd(doc, {"vgb_chua_tru_kho": 1,
-				"vgb_ly_do_chua_tru_kho": "Chờ trừ nguyên liệu theo công thức món không theo dõi tồn."})
+			return
 		tru_bu(doc.name, nguon="máy: lúc ghi sổ hoá đơn")
 		# Đọc lại trạng thái vào bản trong bộ nhớ cho các hook sau.
 		for o in ("vgb_chua_tru_kho", "vgb_ly_do_chua_tru_kho", "vgb_tru_bu"):
@@ -657,7 +668,8 @@ def _kiem_tru():
 
 
 _O_DS = ["name", "posting_date", "posting_time", "customer_name", "grand_total", "vgb_quay",
-	"vgb_chua_tru_kho", "vgb_ly_do_chua_tru_kho", "vgb_tru_bu", "vgb_tru_kho_ban", "update_stock", "docstatus"]
+	"vgb_chua_tru_kho", "vgb_ly_do_chua_tru_kho", "vgb_tru_bu", "vgb_tru_kho_ban", "update_stock", "docstatus",
+	"vgb_nvl_ct"]
 
 
 def _dung(rows):
@@ -677,7 +689,8 @@ def _dung(rows):
 	tam, cap_ton = [], set()
 	for r in rows:
 		kho = _kho_diem_ban(r)
-		can = can_tu_dong(items.get(r.name, []), packed.get(r.name, []), kho, r.get("posting_date")) if kho else {}
+		can = can_tu_dong(items.get(r.name, []), packed.get(r.name, []), kho, r.get("posting_date"),
+			r.get("vgb_nvl_ct")) if kho else {}
 		cap_ton.update(can)
 		tam.append((r, kho, can, da_ds.get(r.name, {})))
 	ton = _ton(cap_ton)

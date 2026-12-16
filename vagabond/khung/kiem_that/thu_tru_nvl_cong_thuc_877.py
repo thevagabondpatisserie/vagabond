@@ -10,8 +10,6 @@ kho, công thức là của ca (hậu tố ngẫu nhiên), không đọc hay ghi
 Cổng kế toán H10.5: phiếu xuất dùng gắn hoá đơn, sổ kho trừ đúng nguyên liệu,
 Nợ 632 bằng đúng giá trị kho giảm.
 """
-from unittest.mock import patch
-
 import frappe
 
 from vagabond import hach_toan_kho as hk
@@ -96,8 +94,9 @@ def _dung_mon(ct, kho, kho_nguon=None):
 
 
 def _ghi_so(hd):
-	with patch.object(frappe, "enqueue", lambda *a, **k: None):
-		hd.submit()
+	# Không vá frappe.enqueue (Codex #833): logic xếp việc của Frappe chạy thật, tác vụ nền
+	# bị chặn ở rq.Queue.enqueue_call của khung bench.
+	hd.submit()
 	hd.reload()
 	return hd
 
@@ -145,13 +144,21 @@ def _thieu_roi_ve():
 	la("Chưa trừ kho, đã trừ một phần", (hd.vgb_chua_tru_kho, hd.vgb_tru_bu), (1, "Một phần"))
 	dung("lý do nêu nguyên liệu còn chờ", kem in (hd.vgb_ly_do_chua_tru_kho or ""))
 	la("cacao đã trừ 10", _ton(cacao, kho), 90)
-	with patch.object(frappe, "enqueue", lambda *a, **k: None):
-		_nhap(ct, kho, kem, 10)
+	# Công thức đổi trong lúc chờ hàng về (Codex #833 P1): hoá đơn vẫn theo số đã chốt lúc bán.
+	_cong_thuc(ct, ly, 1, [(cacao, 20), (nuoc, 30), (foam, 12)], kho)
+	frappe.local.vgb_bom_ct = {}
+	_nhap(ct, kho, kem, 10)
 	tb.tru_bu_kho(kho=kho, nguon="máy: hàng về kho")
 	hd.reload()
 	la("đủ", (hd.vgb_chua_tru_kho, hd.vgb_tru_bu), (0, "Đủ"))
-	la("kem trừ 3, cacao không trừ lại", (_ton(kem, kho), _ton(cacao, kho)), (7, 90))
+	la("kem trừ 3 theo công thức cũ, cacao không trừ thêm", (_ton(kem, kho), _ton(cacao, kho)), (7, 90))
 	la("hai phiếu xuất dùng", len(_bu(hd.name)), 2)
+	la("số cần của hoá đơn vẫn là số đã chốt", tb.can_cua(hd, kho), {(cacao, kho): 10.0, (kem, kho): 3.0})
+	# Màn Hoá đơn chưa trừ kho đọc theo lô: cũng phải theo số đã chốt.
+	dong = tb._dung(frappe.get_all("Sales Invoice", filters={"name": hd.name}, fields=tb._O_DS))[0]["dong"]
+	la("màn danh sách theo số đã chốt", {(d["ma"], kho): d["can"] for d in dong}, {(cacao, kho): 10.0, (kem, kho): 3.0})
+	hd2 = _ghi_so(_hoa_don(ct, ly, 1))
+	la("hoá đơn lập sau khi đổi dùng công thức mới", tb.can_cua(hd2, kho), {(cacao, kho): 20.0, (kem, kho): 6.0})
 
 
 @ca("v877 không bung khi: hoá đơn trước ngày bật, ngày bật trống, hoặc công thức không ghi kho nguồn là kho điểm bán")
@@ -172,3 +179,7 @@ def _khong_bung():
 	hd = _ghi_so(_hoa_don(ct, ly2, 1))
 	la("công thức không ghi kho nguồn (bánh làm ở bếp): không phiếu", (_bu(hd.name), hd.vgb_chua_tru_kho), ([], 0))
 	la("tồn giữ nguyên", (_ton(cacao, kho), _ton(cacao2, kho)), (100, 100))
+
+
+# Cách ly Cài đặt (Codex #833, #793): ca chỉ đọc, ghi Vagabond Settings và Stock Settings giả.
+nen.cai_dat_rieng_cho_tep(__name__, "Vagabond Settings", "Stock Settings")
