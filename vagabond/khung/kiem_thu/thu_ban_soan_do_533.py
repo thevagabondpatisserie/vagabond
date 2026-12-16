@@ -51,6 +51,7 @@ MAN_LAP_PHIEU = [
 	"scrDuChiThem", "scrLichChi",  # v654 Codex #561: form Thêm dự chi, Lịch chi hằng tháng
 	"scrDxSua",  # v656: phiếu đề xuất công thức (bánh mới, điều chỉnh)
 	"scrSaoKeChoTraTruoc",  # v728 Codex #670: ghi tiền khách trả trước từ dòng sao kê (21, trước 48)
+	"scrHoanCoc",  # v851: yêu cầu hoàn cọc khách vào TK cá nhân Giám đốc (55, sau 48)
 ]
 # Man lap phieu nam o phan SAU 48, duoc duyet tung ten (v600 Codex #486).
 # So phan 00-47 da het cho, ma man Phieu tinh gia thu thuoc 53-gia-von-tam.js.
@@ -63,6 +64,8 @@ SAU_48_DUOC_BOC = {"gvtManPhieu": "53-gia-von-tam.js",
 	# v607 Codex #493 vòng 3: màn Nạp tiền trả trước nằm ở 55, cùng lý do và
 	# cùng điều kiện như gvtManPhieu ở trên.
 	"scrSoDuNap": "55-so-du-tra-truoc.js",
+	# v851: màn Hoàn cọc cho khách ở 55, cùng điều kiện như scrSoDuNap.
+	"scrHoanCoc": "55-so-du-tra-truoc.js",
 	# v614 Codex #505: màn Chiến dịch ở 58, cùng điều kiện. Không móc sdGhep
 	# (luật phần sau 48): ghép bản nháp bằng dat() vào crmCdKhoiPhuc.
 	"scrCrmCd": "58-crm.js",

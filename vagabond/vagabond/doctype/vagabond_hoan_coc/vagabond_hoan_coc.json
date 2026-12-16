@@ -1,0 +1,288 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "format:HC-{YYYY}-{#####}",
+ "creation": "2026-12-16 15:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "khach",
+  "ten_khach",
+  "so_tien",
+  "cb1",
+  "trang_thai",
+  "ly_do",
+  "dien_giai",
+  "can_cu",
+  "cong_ty",
+  "sec_nh",
+  "ngan_hang",
+  "so_tk",
+  "cb2",
+  "ten_tk",
+  "noi_dung_ck",
+  "sec_tien",
+  "gd_ra",
+  "ngay_thay_tien",
+  "canh_bao",
+  "cb3",
+  "phieu_ghi_so",
+  "ngay_ghi_so",
+  "nguoi_ghi_so",
+  "cach_ghi_so",
+  "sec_nguoi",
+  "nguoi_gui",
+  "ma_lan",
+  "cb4",
+  "nguoi_huy",
+  "ly_do_huy"
+ ],
+ "fields": [
+  {
+   "fieldname": "khach",
+   "fieldtype": "Link",
+   "label": "Khach hang",
+   "options": "Customer",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "ten_khach",
+   "fieldtype": "Data",
+   "label": "Ten khach",
+   "fetch_from": "khach.customer_name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "so_tien",
+   "fieldtype": "Currency",
+   "label": "So tien hoan",
+   "reqd": 1,
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trang thai",
+   "options": "Cho chuyen\nDa chuyen\nDa ghi so\nDa huy",
+   "default": "Cho chuyen",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "ly_do",
+   "fieldtype": "Select",
+   "label": "Ly do",
+   "options": "tra_du\nkhach_huy\nkhac",
+   "read_only": 1
+  },
+  {
+   "fieldname": "dien_giai",
+   "fieldtype": "Small Text",
+   "label": "Dien giai",
+   "read_only": 1
+  },
+  {
+   "fieldname": "can_cu",
+   "fieldtype": "Data",
+   "label": "Can cu (hop dong, don)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cong_ty",
+   "fieldtype": "Link",
+   "label": "Cong ty",
+   "options": "Company",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_nh",
+   "fieldtype": "Section Break",
+   "label": "Tai khoan nhan cua khach"
+  },
+  {
+   "fieldname": "ngan_hang",
+   "fieldtype": "Link",
+   "label": "Ngan hang",
+   "options": "Bank",
+   "read_only": 1
+  },
+  {
+   "fieldname": "so_tk",
+   "fieldtype": "Data",
+   "label": "So tai khoan",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "ten_tk",
+   "fieldtype": "Data",
+   "label": "Ten chu tai khoan",
+   "read_only": 1
+  },
+  {
+   "fieldname": "noi_dung_ck",
+   "fieldtype": "Data",
+   "label": "Noi dung chuyen khoan",
+   "read_only": 1,
+   "description": "Co ma phieu de may do sao ke tien ra."
+  },
+  {
+   "fieldname": "sec_tien",
+   "fieldtype": "Section Break",
+   "label": "Tien ra va ghi so"
+  },
+  {
+   "fieldname": "gd_ra",
+   "fieldtype": "Link",
+   "label": "Dong sao ke tien ra",
+   "options": "Bank Transaction",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ngay_thay_tien",
+   "fieldtype": "Datetime",
+   "label": "Luc may thay tien ra",
+   "read_only": 1
+  },
+  {
+   "fieldname": "canh_bao",
+   "fieldtype": "Small Text",
+   "label": "Canh bao",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb3",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "phieu_ghi_so",
+   "fieldtype": "Link",
+   "label": "But toan hoan coc",
+   "options": "Journal Entry",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ngay_ghi_so",
+   "fieldtype": "Datetime",
+   "label": "Luc ghi so",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi_ghi_so",
+   "fieldtype": "Link",
+   "label": "Nguoi ghi so",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cach_ghi_so",
+   "fieldtype": "Small Text",
+   "label": "Cach ghi so",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_nguoi",
+   "fieldtype": "Section Break",
+   "label": "Nguoi lam"
+  },
+  {
+   "fieldname": "nguoi_gui",
+   "fieldtype": "Link",
+   "label": "Nguoi gui yeu cau",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ma_lan",
+   "fieldtype": "Data",
+   "label": "Ma lan gui",
+   "read_only": 1,
+   "hidden": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "cb4",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "nguoi_huy",
+   "fieldtype": "Link",
+   "label": "Nguoi huy",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ly_do_huy",
+   "fieldtype": "Small Text",
+   "label": "Ly do huy",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-16 15:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Hoan Coc",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "create": 1,
+   "write": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1,
+   "create": 1,
+   "write": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Sales User",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Sales Manager",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "title_field": "ten_khach"
+}
