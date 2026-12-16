@@ -557,11 +557,13 @@ def khi_ghi_so_hd(doc, method=None):
 		return
 	try:
 		if not doc.get("vgb_nvl_ct"):
-			from vagabond.tru_nvl_cong_thuc import can_cong_thuc, dong_luu
-			can_ct = can_cong_thuc(doc.get("items") or [], _kho_diem_ban(doc), doc.get("posting_date"))
-			if can_ct:
+			from vagabond.tru_nvl_cong_thuc import ap_dung, can_cong_thuc, dong_luu
+			if ap_dung(doc.get("posting_date")):
+				# Chốt cả kết quả rỗng (Codex #833 P2): công thức thêm hay đổi kho nguồn
+				# sau này không được kéo thêm nguyên liệu vào hoá đơn đã ghi sổ.
+				can_ct = can_cong_thuc(doc.get("items") or [], _kho_diem_ban(doc), doc.get("posting_date"))
 				gt = {"vgb_nvl_ct": dong_luu(can_ct)}
-				if not cint(doc.get("vgb_chua_tru_kho")):
+				if can_ct and not cint(doc.get("vgb_chua_tru_kho")):
 					gt["vgb_chua_tru_kho"] = 1
 					gt["vgb_ly_do_chua_tru_kho"] = "Chờ trừ nguyên liệu theo công thức món không theo dõi tồn."
 				_ghi_hd(doc, gt)

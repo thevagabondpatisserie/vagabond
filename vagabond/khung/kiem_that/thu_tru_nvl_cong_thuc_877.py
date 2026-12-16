@@ -161,6 +161,27 @@ def _thieu_roi_ve():
 	la("hoá đơn lập sau khi đổi dùng công thức mới", tb.can_cua(hd2, kho), {(cacao, kho): 20.0, (kem, kho): 6.0})
 
 
+@ca("v877 Codex #833 P2: hoá đơn chờ hàng khi món nước chưa đủ điều kiện công thức; thêm công thức sau thì lần trừ bù không xuất thêm nguyên liệu")
+@_sach_ct
+def _chot_rong():
+	ct, kho, tk621, tk154, tk632 = _nen("KT877-")
+	_bat(hk.O_CT_TU)
+	ly, cacao, kem, nuoc, foam = _dung_mon(ct, kho, kho_nguon="")
+	banh = _mon_thu("KT877-BANH-" + frappe.generate_hash(length=8))
+	_nhap(ct, kho, cacao, 100)
+	hd = _ghi_so(_hoa_don(ct, banh, 1, dong=[(ly, 1), (banh, 1)]))
+	la("chờ hàng vì món tồn kho chưa có tồn", (hd.vgb_chua_tru_kho, hd.vgb_tru_bu), (1, ""))
+	la("đã chốt rỗng lúc ghi sổ", hd.vgb_nvl_ct, "[]")
+	_cong_thuc(ct, ly, 1, [(cacao, 10), (nuoc, 30)], kho)
+	frappe.local.vgb_bom_ct = {}
+	_nhap(ct, kho, banh, 5)
+	tb.tru_bu_kho(kho=kho, nguon="máy: hàng về kho")
+	hd.reload()
+	la("trừ nốt món tồn kho, đủ", (hd.vgb_chua_tru_kho, hd.vgb_tru_bu), (0, "Đủ"))
+	la("không xuất nguyên liệu theo công thức mới cho hoá đơn cũ", (_ton(cacao, kho), _ton(banh, kho)), (100, 4))
+	la("số cần của hoá đơn chỉ có món tồn kho", tb.can_cua(hd, kho), {(banh, kho): 1.0})
+
+
 @ca("v877 không bung khi: hoá đơn trước ngày bật, ngày bật trống, hoặc công thức không ghi kho nguồn là kho điểm bán")
 @_sach_ct
 def _khong_bung():

@@ -125,7 +125,7 @@ class Doc(Item):
 		self[k] = v
 
 
-def _hook(doc, can_ct):
+def _hook(doc, can_ct, bat=True):
 	goi, ghi = [], []
 	f = tb.frappe
 	db = NS(get_value=lambda dt, ten, o: doc.get(o))
@@ -134,6 +134,7 @@ def _hook(doc, can_ct):
 			patch.object(f, "get_traceback", lambda: "tb", create=True), \
 			patch.object(tb, "_kho_diem_ban", lambda d: KHO), \
 			patch.object(ct, "can_cong_thuc", lambda items, kho, ngay: dict(can_ct)), \
+			patch.object(ct, "ap_dung", lambda ngay: bat), \
 			patch.object(tb, "_ghi_hd", lambda si, gt: (ghi.append(dict(gt)), si.update(gt))), \
 			patch.object(tb, "tru_bu", lambda ten, nguon="": goi.append(("tru_bu", ten, nguon)) or {"ok": 1}):
 		tb.khi_ghi_so_hd(doc)
@@ -148,14 +149,19 @@ def _hook_ghi_so():
 	la("gọi trừ bù một lần", [g[0] for g in goi], ["tru_bu"])
 	doc = Doc(name="HDB-GIA-2", vgb_tru_kho_ban=1, vgb_chua_tru_kho=0, items=[], posting_date="2026-12-17")
 	goi, ghi = _hook(doc, {})
-	la("tờ không có công thức: không đánh dấu, không trừ bù", (goi, ghi), ([], []))
+	la("tờ không có công thức: chốt rỗng, không đánh dấu, không trừ bù", (goi, [sorted(g) for g in ghi]), ([], [["vgb_nvl_ct"]]))
+	la("chốt rỗng là danh sách rỗng", ct.doc_luu(ghi[0]["vgb_nvl_ct"]), {})
+	doc = Doc(name="HDB-GIA-2B", vgb_tru_kho_ban=1, vgb_chua_tru_kho=0, items=[], posting_date="2026-12-10")
+	goi, ghi = _hook(doc, {("NVL-SUA", KHO): 10.0}, bat=False)
+	la("hoá đơn trước ngày bật: không chốt, không trừ", (goi, ghi), ([], []))
 	doc = Doc(name="HDB-GIA-3", vgb_tru_kho_ban=0, vgb_chua_tru_kho=0, items=[], posting_date="2026-12-17")
 	goi, ghi = _hook(doc, {("NVL-SUA", KHO): 10.0})
 	la("hoá đơn không qua luồng bán trừ kho (trả hàng, hàng tặng, trước ngày): bỏ qua", (goi, ghi), ([], []))
 	doc = Doc(name="HDB-GIA-4", vgb_tru_kho_ban=1, vgb_chua_tru_kho=1, items=[], posting_date="2026-12-17")
 	goi, ghi = _hook(doc, {})
 	la("tờ thiếu hàng sẵn: trừ bù như cũ", [g[0] for g in goi], ["tru_bu"])
-	la("không ghi đè lý do thiếu hàng", ghi, [])
+	la("không ghi đè lý do thiếu hàng, chỉ chốt rỗng", [sorted(g) for g in ghi], [["vgb_nvl_ct"]])
+	la("chốt rỗng", ct.doc_luu(ghi[0]["vgb_nvl_ct"]), {})
 
 
 @ca("v877 Cài đặt có ô Trừ nguyên liệu theo công thức từ ngày, đặt ngay sau ô Sản xuất qua 621/154")
