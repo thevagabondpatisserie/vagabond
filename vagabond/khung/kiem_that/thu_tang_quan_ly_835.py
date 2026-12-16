@@ -54,6 +54,28 @@ def _la(email):
 		frappe.set_user(cu)
 
 
+@contextmanager
+def _chi_nguoi(ds):
+	"""Codex #802 (luật #592): danh sách quản lý chỉ đọc tài khoản của ca, không đọc Has Role, User thật."""
+	goc = frappe.get_all
+
+	def loc(dt, *a, **k):
+		if dt in ("Has Role", "User"):
+			khoa = "parent" if dt == "Has Role" else "name"
+			f = k.get("filters")
+			f = dict(f or {}) if isinstance(f, dict) or f is None else f
+			cu = f.get(khoa) if isinstance(f, dict) else None
+			# Chỉ thu hẹp truy vấn quét nhiều người (không lọc hoặc lọc "in"); hỏi đúng một người (get_roles) giữ nguyên.
+			if isinstance(f, dict) and (cu is None or (isinstance(cu, (list, tuple)) and len(cu) == 2 and cu[0] == "in")):
+				ten = set(ds) if cu is None else set(cu[1]) & set(ds)
+				f[khoa] = ["in", sorted(ten) or ["__khong_co__"]]
+				k = dict(k, filters=f)
+		return goc(dt, *a, **k)
+
+	with patch.object(frappe, "get_all", side_effect=loc):
+		yield
+
+
 def _chon_pt(si, pt, doi_pt=True):
 	# Phương thức thanh toán của site thử không phải việc của ca này: chỉ đặt ô như cửa thật làm.
 	si.vgb_pt_thanh_toan = ht.PT_TANG
@@ -91,7 +113,8 @@ def _luong():
 	ql = _nguoi(tag, "ql", [VAI_QL])
 	khac = _nguoi(tag, "ql2", [VAI_QL])
 	hd = _hoa_don(tang=False)
-	with _cua_pt():
+	with _cua_pt(), _chi_nguoi([nv, ql, khac]):
+		la("danh sách quản lý chỉ gồm tài khoản của ca", sorted(r["u"] for r in ht.ds_quan_ly()), sorted([ql, khac]))
 		with _la(nv):
 			dung("người duyệt có trong danh sách chọn", ql in {r["u"] for r in ht.ds_quan_ly(tru=nv)})
 			dung("người xin không có trong danh sách chọn", nv not in {r["u"] for r in ht.ds_quan_ly(tru=nv)})

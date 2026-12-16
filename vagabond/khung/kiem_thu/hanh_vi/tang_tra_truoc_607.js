@@ -83,7 +83,7 @@ function khoiMoi(tuy) {
     Promise: Promise, Error: Error, RegExp: RegExp, parseFloat: parseFloat, parseInt: parseInt, isNaN: isNaN, Date: Date,
     document: tl, setTimeout: function (f) { return 1; }, clearTimeout: function () {}, setInterval: function () { return 2; }, clearInterval: function () {},
     FileReader: function () {},
-    __tin: tin, __mc: mc, __chonKhach: null,
+    __tin: tin, __mc: mc, __chonKhach: null, __chonSheet: null,
   };
   g.window = g;
   vm.createContext(g);
@@ -96,6 +96,7 @@ function khoiMoi(tuy) {
     'function errMsg(e) { return String((e && e.message) || e); }',
     'function api(m, a) { return __mc.api(m, a); }',
     'function sheetTimKhach(t, cb) { __tin.push("sheet:" + t); if (__chonKhach) cb(__chonKhach); }',
+    'function sheet(t, ds, cur, cb, tim) { __tin.push("sheetChon:" + t + ":" + ds.length + ":" + tim); if (__chonSheet != null) cb(ds[__chonSheet]); }',
   ].join('\n'), g);
   vm.runInContext(doc('54-ly-do-tang.js'), g);
   vm.runInContext(doc('55-so-du-tra-truoc.js'), g);
@@ -1031,6 +1032,22 @@ function chuTrongKhoi(k) { return k.tl.getElementById('pbTgForm').innerHTML; }
     bang('đơn Không cần quản lý lưu lại không cần chọn', k4.mc.cac('vagabond.hang_tang.luu_tang').map(function (x) { return [x.a.ma_ly_do, x.a.quan_ly || '']; }), [['V3', '']]);
     var k3 = await moKhoiTang({ 'vagabond.hang_tang.goi_y': gyQl({ tu_lap_khong_can: 1 }) });
     bang('giám đốc tự lập: không có mục chọn quản lý', k3.tat('[data-tgql]').length, 0);
+  });
+
+  /* Codex #802 vòng 2 (AGENTS bep điều 2): hơn 8 quản lý thì một thẻ chạm mở sheet có ô tìm, không xổ 9 nút. */
+  await ca('v835 quầy: hơn 8 quản lý thì thẻ chọn mở sheet có ô tìm (không nút quét), chọn rồi gửi đúng người', async function () {
+    var nhieu = [];
+    for (var i = 1; i <= 9; i++) nhieu.push({ u: 'ql' + i + '@gia', u_ten: 'Quản Lý Mẫu ' + i, giai: 'Quản lý cửa hàng' });
+    var k = await moKhoiTang({ 'vagabond.hang_tang.goi_y': gyQl({ ds_ql: nhieu }) });
+    bang('không xổ nút từng người', k.tat('[data-tgql]').length, 0);
+    await k.bam(k.mot('[data-tgl="vip"]'));
+    await k.bam(k.mot('[data-tgm="V1"]'));
+    k.g.__chonSheet = 2;
+    await k.bam(k.mot('[data-tgqlmo]'));
+    dung('mở sheet có ô tìm, đủ 9 người', k.tin.indexOf('sheetChon:Chọn quản lý duyệt:9:tim') >= 0);
+    dung('thẻ hiện người vừa chọn', chuTrongKhoi(k).indexOf('Quản Lý Mẫu 3') >= 0);
+    await k.bam(k.mot('#pbTgLuu'));
+    bang('gửi đúng người chọn trong sheet', k.mc.cac('vagabond.hang_tang.luu_tang').map(function (x) { return x.a.quan_ly; }), ['ql3@gia']);
   });
 
   console.log('Bo ca kiem HANH VI v607 (ly do tang chon san, so du tra truoc)');

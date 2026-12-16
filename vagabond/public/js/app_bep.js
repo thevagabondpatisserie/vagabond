@@ -3411,7 +3411,9 @@ function sheet(title, items, cur, onPick, searchable) {
   var ov = document.createElement('div'); ov.className = 'sh';
   var box = document.createElement('div'); box.className = 'shb';
   var hd = '<div class="shh"><b>' + h(title) + '</b><div class="x" role="button" tabindex="0" aria-label="Đóng" data-phim="1">&times;</div></div>';
-  if (searchable) hd += '<div style="padding:10px 14px 4px;display:flex;gap:8px"><input class="nt" placeholder="Tìm nhanh..." style="height:46px;padding:0 12px;flex:1"><button class="nt" id="shQuet" title="Quét mã vạch" style="height:46px;width:54px;flex:none;font-size:20px;cursor:pointer">&#128247;</button></div>';
+  /* v835: searchable === 'tim' là ô tìm không có nút quét mã vạch (danh sách người, không phải hàng hoá). */
+  if (searchable) hd += '<div style="padding:10px 14px 4px;display:flex;gap:8px"><input class="nt" placeholder="Tìm nhanh..." style="height:46px;padding:0 12px;flex:1">' +
+    (searchable === 'tim' ? '' : '<button class="nt" id="shQuet" title="Quét mã vạch" style="height:46px;width:54px;flex:none;font-size:20px;cursor:pointer">&#128247;</button>') + '</div>';
   box.innerHTML = hd + '<div class="shl" role="listbox" aria-label="' + h(title) + '"></div>';
   var lst = box.querySelector('.shl');
   function draw(q) {
@@ -67855,14 +67857,23 @@ function tangVeForm(px, o, cd, st, gy) {
     s += '<div style="margin-top:10px;padding:8px 10px;background:#f8fafc;border-radius:9px;font-size:12.5px;color:#3e4c59">' +
       'Lưu thành: <b id="' + px + 'TgXem">' + h(xem) + '</b></div>';
   }
-  /* v835: chọn quản lý duyệt tại quầy. Dưới 8 người thì danh sách nút, nhiều hơn vẫn là nút
-     (thường chỉ vài quản lý và giám đốc), mỗi nút một dòng giải thích. */
+  /* v835: chọn quản lý duyệt tại quầy. Tới 8 người thì danh sách nút, mỗi nút một dòng giải thích.
+     Hơn 8 người (Codex #802, AGENTS bep điều 2) thì một thẻ giá trị đang chọn, chạm mở sheet có ô tìm. */
   if (tangCanQl(gy, st)) {
     var ds = gy.ds_ql || [];
     s += '<div style="font-size:13px;font-weight:700;margin:12px 0 6px">Quản lý duyệt <b style="color:#b3261e">*</b></div>';
     if (!ds.length) {
       s += '<div style="font-size:13px;color:#b3261e;line-height:1.5">Chưa có tài khoản nào có vai Quản lý cửa hàng ' +
         'hay Giám đốc. Nhờ quản trị gán vai rồi mở lại đơn.</div>';
+    } else if (ds.length > 8) {
+      var chon = ds.filter(function (q) { return q.u === st.ql; })[0];
+      s += '<button type="button" data-tgqlmo="1" style="display:flex;gap:9px;align-items:center;width:100%;' +
+        'text-align:left;min-height:52px;padding:9px 12px;border-radius:10px;font-size:13.5px;cursor:pointer;' +
+        'border:1.5px solid ' + (chon ? '#0d9488;background:#f0fdfa' : '#e4e7eb;background:#fff') + '">' +
+        '<span style="flex:1;min-width:0">' + (chon
+          ? '<b>' + h(chon.u_ten || chon.u) + '</b><small style="display:block;color:#7b8794;font-size:12px">' + h(chon.giai || '') + '</small>'
+          : '<span style="color:#7b8794">Chạm để tìm và chọn quản lý (' + ds.length + ' người)</span>') +
+        '</span><span style="color:#7b8794;font-size:18px">›</span></button>';
     } else {
       s += '<div id="' + px + 'TgQl" style="display:grid;gap:6px">' + ds.map(function (q) {
         var on = q.u === st.ql;
@@ -67923,6 +67934,10 @@ async function tangGan(px, d, layGhiChu, sauLuu) {
     }
     t = ev.target.closest('[data-tgql]');
     if (t) { st.ql = t.getAttribute('data-tgql'); return ve(); }
+    if (ev.target.closest('[data-tgqlmo]')) {
+      var dsQl = (gy.ds_ql || []).map(function (q) { return { value: q.u, label: q.u_ten || q.u, phu: q.giai || '', tim: q.u }; });
+      return sheet('Chọn quản lý duyệt', dsQl, st.ql, function (it) { st.ql = it.value; ve(); }, 'tim');
+    }
     t = ev.target.closest('[data-tgm]');
     if (t) {
       st.ma = t.getAttribute('data-tgm');
