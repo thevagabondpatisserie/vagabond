@@ -9633,7 +9633,10 @@ function pvKhoiTraTruoc(tt) {
     (tt.con_coc > 0 ? ' · còn trả trước chưa cấn <b>' + money(tt.con_coc) + ' đ</b>' : ''));
   html += '<div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">';
   if (tt.can_noi_sao_ke) html += '<button class="btn gh" id="pvKhopSk" style="margin:0">🏦 Khớp sao kê thủ công</button>';
-  html += '<div id="pvUncSau"></div><button class="btn gh" id="pvLuuUnc" style="margin:0">' + (tt.so_unc ? '📎 Lưu thêm uỷ nhiệm chi' : '📎 Lưu uỷ nhiệm chi') + '</button>';
+  /* v837: đã có uỷ nhiệm chi thì khung chọn tệp thu vào một dòng, màn không dài thêm. */
+  var khungUnc = '<div id="pvUncSau"></div><button class="btn gh" id="pvLuuUnc" style="margin:0">' + (tt.so_unc ? '📎 Lưu thêm uỷ nhiệm chi' : '📎 Lưu uỷ nhiệm chi') + '</button>';
+  html += tt.so_unc ? '<details id="pvThemUnc"><summary style="min-height:44px;line-height:44px;cursor:pointer;font-size:13.5px;color:#0B7C93">📎 Đính thêm uỷ nhiệm chi</summary>' +
+    '<div style="display:flex;flex-direction:column;gap:8px">' + khungUnc + '</div></details>' : khungUnc;
   if (tt.con_coc > 0) html += '<button class="btn" id="pvNoiHd" style="margin:0">🔗 Nối hoá đơn về sau (cấn trừ)</button>';
   html += '</div>';
   if ((tt.nhap || []).length) html += '<div style="font-size:12.5px;color:#92400e;margin-top:9px;line-height:1.55">Nhà cung cấp này còn ' + tt.nhap.length +
@@ -9743,6 +9746,68 @@ function payKhongCo(e) {
   return /DoesNotExist|Không tìm thấy|not found|\b404\b/i.test(t);
 }
 
+/* v837 (anh Việt 16/12/2026, chị Dung báo màn dài lê thê): phiếu chi TRẢ TRƯỚC
+ * vẽ theo khuôn hồ sơ APP: thẻ trạng thái màu, việc còn lại ngay dưới, chuỗi
+ * duyệt, phần dài (hoá đơn, chứng từ, diễn giải) thu gọn. */
+var PV_MAU = {
+  'Nháp': 'Nhap', 'Chờ FIN kiểm tra': 'Cho ke toan', 'Chờ giám đốc duyệt': 'Cho giam doc',
+  'Đã duyệt chi - chờ chuyển tiền': 'Da duyet', 'Đã duyệt - Đã ghi sổ': 'Da thanh toan', 'Bị trả lại': 'Tu choi'
+};
+function pvTongDon(remarks) {
+  var m = String(remarks || '').normalize('NFC').split(/\s+/).join(' ').match(/tổng giá trị đơn ([\d.]+) đ/);
+  return m ? Number(m[1].replace(/\./g, '')) : 0;
+}
+function pvDonDienGiai(remarks) {
+  var m = String(remarks || '').normalize('NFC').split(/\s+/).join(' ').match(/Trả trước [\d.,]+ đ cho đơn mua (\S+) \(/);
+  return m ? m[1] : '';
+}
+function pvTheTraTruoc(d, tt) {
+  var m = hsMau[PV_MAU[d.workflow_state] || (d.docstatus === 1 ? 'Da thanh toan' : 'Nhap')] || hsMau.Nhap;
+  var don = (tt && tt.don_mua && tt.don_mua.length) ? tt.don_mua : (d.references || []).filter(function (r) {
+    return r.reference_doctype === 'Purchase Order'; }).map(function (r) { return r.reference_name; });
+  if (!don.length && pvDonDienGiai(d.remarks)) don = [pvDonDienGiai(d.remarks)];
+  var tong = pvTongDon(d.remarks), tien = Number(d.paid_amount) || 0;
+  var phanTram = tong > 0 ? Math.round(tien * 100 / tong) : 0;
+  var daCan = tt && tt.la_tra_truoc ? (tt.da_can || []).reduce(function (a, x) { return a + (Number(x.tien) || 0); }, 0) : 0;
+  return '<div class="card" style="padding:14px;background:' + m[0] + ';border:1.5px solid ' + m[1] + '">' +
+    '<div style="font-size:22px">' + m[3] + '</div>' +
+    '<div style="font-size:17px;font-weight:800;color:' + m[2] + ';margin-top:4px">' + h(payNhan(d.workflow_state) || (d.docstatus === 1 ? 'Đã ghi sổ' : 'Nháp')) + '</div>' +
+    '<div style="font-size:13.5px;color:#374151;margin-top:6px">💰 Trả trước · ' + h(d.party_name || d.party || '') + '</div>' +
+    '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px">' +
+    '<span style="font-size:13px;color:#6b7280">' + h(d.name) + ' · lập ' + dmy(d.posting_date) + '</span>' +
+    '<b style="font-size:22px;white-space:nowrap;color:' + m[2] + '">' + money(tien) + ' đ</b></div>' +
+    (don.length ? '<div style="font-size:13px;color:#374151;margin-top:6px">🛒 Đơn mua <b>' + h(don.join(', ')) + '</b>' +
+      (tong ? ' · tổng ' + money(tong) + ' đ' + (phanTram ? ' · trả trước ' + phanTram + '%' : '') : '') + '</div>' : '') +
+    (tt && tt.la_tra_truoc ? '<div style="display:flex;justify-content:space-between;font-size:13px;color:#374151;margin-top:4px">' +
+      '<span>Đã cấn vào hoá đơn <b>' + money(daCan) + ' đ</b></span><span>còn <b>' + money(tt.con_coc) + ' đ</b></span></div>' : '') +
+    '<div style="font-size:13px;color:#0f766e;margin-top:6px">🏦 ' + h(d.mode_of_payment || 'Chuyển khoản') + ' từ ' + h(d.paid_from || '-') + '</div>' +
+    '</div>';
+}
+function pvChuoiDuyet(d, vet) {
+  /* vet: dòng Comment kiểu Workflow (nội dung là bước mới), cũ trước. */
+  var luc = {};
+  (vet || []).forEach(function (c) { var k = String(c.content || '').replace(/<[^>]*>/g, '').trim(); luc[k] = c; });
+  var buoc = [
+    ['Lập phiếu', d.nguoi_lap_ten || d.owner, d.posting_date, 1],
+    ['Kế toán kiểm tra', luc['Chờ giám đốc duyệt'], null, 0],
+    ['Giám đốc duyệt chi', luc['Đã duyệt chi - chờ chuyển tiền'], null, 0],
+    ['Chuyển tiền, ghi sổ', d.vgb_chi_boi ? { owner: d.vgb_chi_boi, creation: d.modified } : null, null, d.docstatus === 1 ? 1 : 0]
+  ];
+  var html = '<div class="sec">Chuỗi duyệt</div><div class="card">';
+  buoc.forEach(function (x, i) {
+    var c = x[1], xong = x[3] || (c && typeof c === 'object');
+    var ai = typeof c === 'string' ? c : (c && (c.ten || c.owner)) || '';
+    var ngay = i === 0 ? x[2] : (c && c.creation ? String(c.creation).split(' ')[0] : '');
+    html += '<div class="hub" style="cursor:default"><div class="hi" style="background:' + (xong ? '#f0fdf4' : '#f8fafc') + '">' + (xong ? '✅' : '⬜') + '</div>' +
+      '<div class="ht"><div class="h1">' + x[0] + '</div><div class="h2">' + (xong ? h(ai || '-') + (ngay ? ' · ' + dmy(ngay) : '') : 'chưa') + '</div></div></div>';
+  });
+  return html + '</div>';
+}
+function pvGon(tieu_de, than, id) {
+  return '<details class="card" ' + (id ? 'id="' + id + '" ' : '') + 'style="padding:0 14px"><summary style="min-height:48px;line-height:48px;cursor:pointer;font-size:14px;font-weight:700;color:#3a404e">' +
+    tieu_de + '</summary><div style="padding:0 0 12px">' + than + '</div></details>';
+}
+
 async function scrPayView(name) {
   frame(name, '<div class="emp"><div class="e1">⏳</div></div>');
   var d;
@@ -9781,9 +9846,21 @@ async function scrPayView(name) {
   var refs = (d.references || []).map(function (r) {
     return '<div class="kv"><span style="flex:1;text-align:left;color:#16181d">' + h(r.reference_name) + '</span><b>' + money(r.allocated_amount) + '</b></div>';
   }).join('');
+  /* v837: phiếu trả trước vẽ theo khuôn hồ sơ APP. Đọc tình hình trả trước TRƯỚC khi vẽ
+     để thẻ trạng thái có số đã cấn, còn chưa cấn. */
+  var laTT = pvLaTraTruoc(d);
+  var tt = null, vet = [];
+  if (laTT && d.docstatus === 1 && hsCoQuyenCanCoc()) {
+    try { tt = await api('vagabond.coc_app.tra_truoc_xem', { payment_entry: name }); }
+    catch (e) { tt = { loi: errMsg(e) || 'Chưa đọc được tình hình khoản trả trước.' }; }
+  }
+  if (laTT) {
+    try { vet = await getList('Comment', { fields: ['content', 'owner', 'creation'], filters: { reference_doctype: 'Payment Entry', reference_name: name, comment_type: 'Workflow' }, order_by: 'creation asc', limit_page_length: 50 }); }
+    catch (e) { vet = []; }
+  }
   var imgs = files.filter(function (f) { return /\.(jpe?g|png|webp|gif)$/i.test(f.file_url || ''); });
   var docs2 = files.filter(function (f) { return imgs.indexOf(f) < 0; });
-  var html = '<div class="card">' +
+  var html = laTT ? '' : '<div class="card">' +
     '<div style="padding:16px 14px;background:#E4F9FD"><div style="font-size:12.5px;color:#4E7C88;margin-bottom:4px">Số tiền chi</div>' +
     '<div style="font-size:28px;font-weight:800;color:#0B7C93">' + money(d.paid_amount) + ' đ</div></div>' +
     '<div class="kv"><span>Số phiếu</span><b>' + h(d.name) + '</b></div>' +
@@ -9802,16 +9879,28 @@ async function scrPayView(name) {
       docs2.map(function (f) { return '<div class="kv"><span style="flex:1;text-align:left">📎 ' + h(f.file_name) + '</span><a href="' + h(f.file_url) + '" target="_blank"><b style="color:#0B7C93">Mở</b></a></div>'; }).join('') +
       '</div>' : '') +
     '<button class="btn gh" id="pvPrint" style="margin-bottom:10px">Xem bản in đầy đủ</button>';
+  if (laTT) {
+    var tep = imgs.length ? '<div class="att">' + imgs.map(function (f) { return '<a href="' + h(f.file_url) + '" target="_blank"><img src="' + h(f.file_url) + '"></a>'; }).join('') + '</div>' : '';
+    tep += docs2.map(function (f) { return '<div class="kv" style="padding:8px 0"><span style="flex:1;text-align:left">📎 ' + h(f.file_name) + '</span><a href="' + h(f.file_url) + '" target="_blank"><b style="color:#0B7C93">Mở</b></a></div>'; }).join('');
+    html = pvTheTraTruoc(d, tt);
+    /* Việc còn lại ngay dưới thẻ: chuyển tiền (trước ghi sổ) hoặc ba việc trả trước (sau ghi sổ). */
+    html += '<div id="pvViecTT"></div>' + khoiGo + pvChuoiDuyet(d, vet);
+    if (refs) html += pvGon('🧾 Hoá đơn, đơn mua trên phiếu (' + (d.references || []).length + ')', refs);
+    if (files.length) html += pvGon('📎 Chứng từ đính kèm (' + files.length + ')', tep);
+    if (d.remarks) html += pvGon('📝 Diễn giải', '<div style="font-size:14px;line-height:1.55;color:#3a404e">' + h(String(d.remarks).replace(/<[^>]*>/g, '')) + '</div>');
+    html += '<button class="btn gh" id="pvPrint" style="margin-bottom:10px">Xem bản in đầy đủ</button>';
+  }
 
   /* BUOC CHUYEN TIEN. Phieu da co chu ky giam doc, gio la viec cua ke
      toan: chuyen tien that, dinh to uy nhiem chi, doi chieu giao dich ngan
      hang. Man noi ro dang thieu cai nao chu khong de nguoi ta bam roi mo
      doan cau bao loi. */
   var chuyenTien = d.workflow_state === 'Đã duyệt chi - chờ chuyển tiền' && hasRole('AP Kiểm soát (FIN)');
+  var viecTT = '';
   if (chuyenTien) {
     var th = null;
     try { th = await api('vagabond.duyet_chi.tinh_hinh', { name: name }); } catch (e) { th = null; }
-    html += '<div class="sec">Chuyển tiền</div><div class="card" style="padding:13px 14px">' +
+    viecTT = '<div class="sec">Chuyển tiền</div><div class="card" style="padding:13px 14px">' +
       '<div style="font-size:13.5px;color:#3a404e;line-height:1.6">Giám đốc đã duyệt chi. ' +
       'Chuyển tiền xong thì đính tờ uỷ nhiệm chi vào đây, máy dò giao dịch ngân hàng mang mã phiếu, ' +
       'đủ hai thứ thì phiếu mới ghi sổ.</div>' +
@@ -9825,12 +9914,9 @@ async function scrPayView(name) {
   }
 
   /* v528: phieu tra truoc da ghi so, hoa don ve sau. */
-  var tt = null;
-  if (d.docstatus === 1 && pvLaTraTruoc(d) && hsCoQuyenCanCoc()) {
-    try { tt = await api('vagabond.coc_app.tra_truoc_xem', { payment_entry: name }); }
-    catch (e) { tt = { loi: errMsg(e) || 'Chưa đọc được tình hình khoản trả trước.' }; }
-    html += pvKhoiTraTruoc(tt);
-  }
+  if (tt) viecTT += pvKhoiTraTruoc(tt);
+  if (laTT) html = html.replace('<div id="pvViecTT"></div>', viecTT);
+  else html += viecTT;
 
   var ft = acts.map(function (t) {
     return '<button class="btn ' + (t.ok ? 'gr' : 'dg') + '" data-act="' + h(t.action) + '" style="margin-bottom:9px">' + h(t.action) + '</button>';
