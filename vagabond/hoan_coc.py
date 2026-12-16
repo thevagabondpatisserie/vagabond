@@ -560,20 +560,38 @@ def _gd_da_dung(ten):
 
 
 def do_mot(ten, tk_gd=None):
-	"""Dò tiền ra cho một phiếu Chờ chuyển. Thấy thì ghi sổ (chính sách anh duyệt 16/12)."""
-	d = frappe.get_doc(DT, ten)
-	if d.trang_thai != TT_CHO:
-		return d.trang_thai
-	da_dung = _gd_da_dung(ten)
-	gd, canh_bao = chon_gd_ra(_gd_ung_vien(d), d.so_tien, d.name,
-		_tk_gd() if tk_gd is None else tk_gd, da_dung)
-	if not gd:
-		if chuoi(canh_bao) != chuoi(d.canh_bao):
-			frappe.db.set_value(DT, ten, "canh_bao", canh_bao, update_modified=False)
-		return d.trang_thai
-	frappe.db.set_value(DT, ten, {"trang_thai": TT_DA_CHUYEN, "gd_ra": gd["name"],
-		"ngay_thay_tien": now_datetime(), "canh_bao": ""})
-	frappe.db.commit()
+	"""Dò tiền ra cho một phiếu Chờ chuyển. Thấy thì ghi sổ (chính sách anh duyệt 16/12).
+
+	Đọc trạng thái, chọn dòng sao kê và đánh dấu Đã chuyển đều làm SAU khoá theo
+	khách (chung khoá với tạo, ghi sổ) và khoá dòng phiếu: lịch quét và nút Dò lại
+	chạy cùng lúc thì lượt sau thấy trạng thái mới, không kéo Đã ghi sổ về Đã
+	chuyển rồi lập thêm bút toán (Codex #819 vòng 3 P1)."""
+	khach = frappe.db.get_value(DT, ten, "khach")
+	if not khach:
+		return None
+	khoa = KHOA + khach
+	r = frappe.db.sql("select get_lock(%s, %s)", (khoa, 15))
+	if not r or r[0][0] != 1:
+		frappe.throw("Đang có thao tác hoàn cọc khác của khách này. Thử lại sau vài giây.")
+	try:
+		frappe.db.commit()
+		frappe.db.sql("select name from `tab%s` where name=%%s for update" % DT, ten)
+		d = frappe.get_doc(DT, ten)
+		if d.trang_thai != TT_CHO:
+			return d.trang_thai
+		da_dung = _gd_da_dung(ten)
+		gd, canh_bao = chon_gd_ra(_gd_ung_vien(d), d.so_tien, d.name,
+			_tk_gd() if tk_gd is None else tk_gd, da_dung)
+		if not gd:
+			if chuoi(canh_bao) != chuoi(d.canh_bao):
+				frappe.db.set_value(DT, ten, "canh_bao", canh_bao, update_modified=False)
+				frappe.db.commit()
+			return d.trang_thai
+		frappe.db.set_value(DT, ten, {"trang_thai": TT_DA_CHUYEN, "gd_ra": gd["name"],
+			"ngay_thay_tien": now_datetime(), "canh_bao": ""})
+		frappe.db.commit()
+	finally:
+		frappe.db.sql("select release_lock(%s)", (khoa,))
 	try:
 		ghi_so_mot(ten, cach="Máy thấy tiền ra trên sao kê %s" % gd["name"])
 	except Exception as e:

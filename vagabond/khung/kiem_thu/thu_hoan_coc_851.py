@@ -393,3 +393,48 @@ def _():
 
 	la("ô chọn chỉ TK không phải công ty", cai_dat_loi.LOC_LIEN_KET.get("tk_nh_ca_nhan_gd"),
 		{"is_company_account": 0, "disabled": 0})
+
+
+@ca("v868 dò tiền ra chạy đồng thời: đọc trạng thái SAU khoá khách, lượt sau không kéo Đã ghi sổ về Đã chuyển (Codex #819 vòng 3 P1)")
+def _():
+	kho = {"tt": hc.TT_CHO}
+	ghi, goi_ghi_so, thu_tu = [], [], []
+
+	def sql(q, a=None):
+		if "get_lock" in q:
+			thu_tu.append("khoa")
+			# Lượt kia (nút Dò lại) vừa ghi sổ xong trong lúc lượt này chờ khoá.
+			kho["tt"] = hc.TT_GHI_SO
+			return ((1,),)
+		if "for update" in q:
+			thu_tu.append("khoa_dong")
+		return ()
+
+	def get_doc(dt, n):
+		thu_tu.append("doc")
+		return D(name=n, khach="KH-MAU", so_tien=5000000, trang_thai=kho["tt"], canh_bao="",
+			creation="2026-12-16 10:00:00")
+
+	db = NS(sql=sql, get_value=lambda dt, n, f, *a, **k: "KH-MAU" if f == "khach" else kho["tt"],
+		set_value=lambda dt, n, v, *a, **k: ghi.append(v), commit=lambda: None, rollback=lambda: None)
+	fr = NS(db=db, get_doc=get_doc, throw=_nem)
+	ds = [{"name": "BT-1", "withdrawal": 5000000, "description": "HOAN COC HC202600001",
+		"bank_account": "MB GD", "date": "2026-12-16"}]
+	with patch.object(hc, "frappe", fr), patch.object(hc, "_gd_ung_vien", lambda d: ds), \
+			patch.object(hc, "_gd_da_dung", lambda t: set()), \
+			patch.object(hc, "ghi_so_mot", lambda t, cach="": goi_ghi_so.append(t)):
+		kq = hc.do_mot("HC-2026-00001", {"MB GD"})
+	la("trả trạng thái mới đọc sau khoá", kq, hc.TT_GHI_SO)
+	la("không ghi đè trạng thái", ghi, [])
+	la("không lập thêm bút toán", goi_ghi_so, [])
+	dung("đọc phiếu sau khi có khoá khách và khoá dòng",
+		"doc" in thu_tu and thu_tu.index("khoa") < thu_tu.index("doc") and thu_tu.index("khoa_dong") < thu_tu.index("doc"))
+	# Lượt đơn lẻ vẫn chạy: còn Chờ chuyển thì đánh dấu rồi ghi sổ.
+	kho["tt"], ghi[:], thu_tu[:] = hc.TT_CHO, [], []
+	db.sql = lambda q, a=None: ((1,),) if "get_lock" in q else ()
+	with patch.object(hc, "frappe", fr), patch.object(hc, "_gd_ung_vien", lambda d: ds), \
+			patch.object(hc, "_gd_da_dung", lambda t: set()), patch.object(hc, "now_datetime", lambda: "2026-12-16 11:00:00"), \
+			patch.object(hc, "ghi_so_mot", lambda t, cach="": goi_ghi_so.append(t)):
+		hc.do_mot("HC-2026-00001", {"MB GD"})
+	la("đánh dấu Đã chuyển đúng dòng", (ghi[0]["trang_thai"], ghi[0]["gd_ra"]), (hc.TT_DA_CHUYEN, "BT-1"))
+	la("gọi ghi sổ một lần", goi_ghi_so, ["HC-2026-00001"])
