@@ -1,4 +1,4 @@
-/* v851 hồ sơ APP Chi từ TK công ty trả trước nhà cung cấp, chờ hoá đơn đến sau: nút Gắn hoá đơn đến sau
+/* v858 hồ sơ APP Chi từ TK công ty trả trước nhà cung cấp, chờ hoá đơn đến sau: nút Gắn hoá đơn đến sau
  * trên dòng khoản, cả khi hồ sơ đã thanh toán. Dữ liệu bịa, không lấy từ site thật.
  *
  *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_851_hd_sau.cjs --che-do bat \
@@ -40,6 +40,6 @@ async function moCuon(t) {
   await t.waitForTimeout(300);
 }
 module.exports = [
-  { ten: 'v851-cho-hoa-don', cho: '.gwrap', mo: moCuon, du_lieu: { 'vagabond.nhan_su.khoi_dong': KD, 'vagabond.ho_so_tt.danh_sach': DS, 'vagabond.ho_so_tt.chi_tiet': hoSo(CHUA) } },
-  { ten: 'v851-da-gan-du', cho: '.gwrap', mo: moCuon, du_lieu: { 'vagabond.nhan_su.khoi_dong': KD, 'vagabond.ho_so_tt.danh_sach': DS, 'vagabond.ho_so_tt.chi_tiet': hoSo(DU, TO) } }
+  { ten: 'v858-cho-hoa-don', cho: '.gwrap', mo: moCuon, du_lieu: { 'vagabond.nhan_su.khoi_dong': KD, 'vagabond.ho_so_tt.danh_sach': DS, 'vagabond.ho_so_tt.chi_tiet': hoSo(CHUA) } },
+  { ten: 'v858-da-gan-du', cho: '.gwrap', mo: moCuon, du_lieu: { 'vagabond.nhan_su.khoi_dong': KD, 'vagabond.ho_so_tt.danh_sach': DS, 'vagabond.ho_so_tt.chi_tiet': hoSo(DU, TO) } }
 ];

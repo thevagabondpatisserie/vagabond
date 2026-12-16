@@ -195,6 +195,9 @@ function dungMan(canh) {
     /* Quyen tao nha cung cap la ham THAT, khong bia lai: bay nut ra ma bam
        vao bi tu choi quyen thi con te hon la khong co nut. */
     layHam(docTep('01-khung-app.js'), 'coQuyenMua'),
+    /* #793: màn tải của 19-ho-so-tt.js hỏi vgbManNay THẬT của khung (lời đáp muộn không vẽ đè). */
+    'var VGB_SO_VE = 0;',
+    layHam(docTep('01-khung-app.js'), 'vgbManNay'),
     layDong(hop, 'var VGB_NGUONG_TIM'),
     layHam(hop, 'hopKhung'),
     layHam(hop, 'vgbCanOTim'),

@@ -93,7 +93,7 @@ def ly_do_chua_tu_ghi(da_duyet, phai_chuyen, tam_ung, co_can_ung, so_unc, co_gd,
 def ngay_chi_that(ngay_nhap=None, ngay_sao_ke=None):
 	"""Ngày ghi nhận tiền đã chi của hồ sơ APP. THUẦN.
 
-	v851 (chị Dung 16/12/2026, APP-261214-000316): tiền ra ngày 14/12 nhưng
+	v858 (chị Dung 16/12/2026, APP-261214-000316): tiền ra ngày 14/12 nhưng
 	giám đốc duyệt 16/12, máy ghi nhận lúc duyệt nên phiếu chi và chip "trả"
 	mang ngày 16/12. Ngày chi là ngày tiền ra trên dòng sao kê đã đối chiếu
 	(bộ nhiều dòng thì ngày dòng cuối). Người bấm có nhập ngày thì giữ ngày đó.
@@ -109,7 +109,7 @@ def ngay_chi_that(ngay_nhap=None, ngay_sao_ke=None):
 def ngay_sua_lai(ngay_ghi, ngay_cac_dong):
 	"""Ngày thanh toán đúng cho hồ sơ cũ đã ghi nhận. THUẦN.
 
-	v851 (anh Việt chọn 16/12/2026): hồ sơ đã thanh toán trước v851 mang ngày
+	v858 (anh Việt chọn 16/12/2026): hồ sơ đã thanh toán trước v858 mang ngày
 	bấm ghi nhận. Ngày đúng là ngày dòng sao kê cuối của bộ đã nối (cùng cách
 	`doi_chieu_app.chon` trả ngày). Trả ngày mới khi khác ngày đang ghi, None
 	khi đã đúng hoặc không có dòng sao kê nào để dựa."""

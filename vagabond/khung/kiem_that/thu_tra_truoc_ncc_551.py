@@ -132,7 +132,7 @@ def _noi_va_go():
 	la("bảng tờ nối trống", len(frappe.get_doc("Vagabond Ho So TT", h.name).hd_sau), 0)
 
 
-@ca("v851 khoản ghi Nợ 331 đánh dấu hoá đơn đến sau: chi ra phiếu trả trước, màn thấy cần hoá đơn, nối tờ thì phân bổ phiếu chi")
+@ca("v858 khoản ghi Nợ 331 đánh dấu hoá đơn đến sau: chi ra phiếu trả trước, màn thấy cần hoá đơn, nối tờ thì phân bổ phiếu chi")
 def _no_331_cho_hd():
 	from vagabond import ho_so_bo_sung as bo
 	hd = khong_nem("tờ đã ghi sổ 120.000", lambda: _hoa_don_mua(120000))

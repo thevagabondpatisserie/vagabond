@@ -341,7 +341,7 @@ def ngay_bu_tru(ngay_thanh_toan, ngay_to):
 def la_tra_no(k):
 	"""Khoản ghi Nợ thẳng công nợ là TRẢ NỢ (không chờ hoá đơn) không. THUẦN.
 
-	v851 (chị Dung 16/12/2026, APP-261214-000316): khoản Nợ 331 mà người lập
+	v858 (chị Dung 16/12/2026, APP-261214-000316): khoản Nợ 331 mà người lập
 	đánh dấu hoá đơn đến sau, hoặc máy đã chi bằng phiếu trả trước NCC (dấu
 	tra_truoc), là TRẢ TRƯỚC chờ hoá đơn chứ không phải trả nợ. Coi nó là trả
 	nợ thì mức phủ cần 0 đ, khối "Hóa đơn đến sau thanh toán" và nút nối hoá

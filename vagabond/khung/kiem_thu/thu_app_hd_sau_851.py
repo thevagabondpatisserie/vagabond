@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v851: hồ sơ APP Chi từ TK công ty trả trước nhà cung cấp, chờ hoá đơn đến sau.
+"""v858: hồ sơ APP Chi từ TK công ty trả trước nhà cung cấp, chờ hoá đơn đến sau.
 
 Chị Dung báo 16/12/2026 (hồ sơ máy trộn bột, số liệu dưới đây là số GIẢ cùng
 dạng):
@@ -18,7 +18,7 @@ TRA_TRUOC = {"so_tien": 9876500, "hoa_don": "", "hoa_don_bo_sung": "", "tk_no": 
 	"cong_no": True, "cho_hoa_don": 1, "tra_truoc": 1}
 
 
-@ca("v851 khoản Nợ 331 trả trước NCC chờ hoá đơn: màn chi tiết cần hoá đơn đúng số tiền, khớp chip danh sách")
+@ca("v858 khoản Nợ 331 trả trước NCC chờ hoá đơn: màn chi tiết cần hoá đơn đúng số tiền, khớp chip danh sách")
 def _phu_tra_truoc():
 	p = hs.do_phu([dict(TRA_TRUOC)], [])
 	la("cần đủ số tiền khoản", p["can"], 9876500)
@@ -37,7 +37,7 @@ def _phu_tra_truoc():
 	la("chưa nối thì không hợp lệ", hs.nen_hop_le([dict(TRA_TRUOC)], []), False)
 
 
-@ca("v851 khoản Nợ 331 trả nợ thật (không chờ hoá đơn, không trả trước) vẫn không tính vào số cần")
+@ca("v858 khoản Nợ 331 trả nợ thật (không chờ hoá đơn, không trả trước) vẫn không tính vào số cần")
 def _tra_no_that():
 	k = dict(TRA_TRUOC, cho_hoa_don=0, tra_truoc=0)
 	la("trả nợ không cần hoá đơn", hs.do_phu([k], [])["can"], 0)
@@ -47,7 +47,7 @@ def _tra_no_that():
 		hs.do_phu([k, {"so_tien": 500000, "cho_hoa_don": 1}], [])["can"], 500000)
 
 
-@ca("v851 ngày chi: lấy ngày tiền ra trên sao kê, không lấy ngày bấm; người bấm nhập ngày thì giữ")
+@ca("v858 ngày chi: lấy ngày tiền ra trên sao kê, không lấy ngày bấm; người bấm nhập ngày thì giữ")
 def _ngay_chi():
 	la("sao kê 14/12", tg.ngay_chi_that(None, "2026-12-14"), "2026-12-14")
 	la("sao kê kiểu ngày", tg.ngay_chi_that(None, __import__("datetime").date(2026, 2, 28)), "2026-02-28")
@@ -66,7 +66,7 @@ def _ngay_sua_lai():
 	la("ô ngày trống vẫn sửa", tg.ngay_sua_lai(None, ["2026-02-28"]), "2026-02-28")
 
 
-@ca("v851 ghi nhận đã thanh toán: ngày phiếu chi và ô ngày thanh toán cùng đi qua ngay_chi_that, sau khi chọn sao kê")
+@ca("v858 ghi nhận đã thanh toán: ngày phiếu chi và ô ngày thanh toán cùng đi qua ngay_chi_that, sau khi chọn sao kê")
 def _mot_nguon_ngay():
 	from pathlib import Path
 	src = (Path(__file__).resolve().parents[2] / "ho_so_tt.py").read_text(encoding="utf-8")

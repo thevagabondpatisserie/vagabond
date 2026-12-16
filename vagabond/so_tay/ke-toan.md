@@ -271,7 +271,7 @@ Dùng khi chi thẳng từ tài khoản công ty cho nhà cung cấp mà hoá đ
 **Lưu ý**
 - Tờ đã ghi sổ: lúc nối máy phân bổ phiếu chi vào tờ, 331 của tờ về 0. Tờ còn nháp: nối xong ghi sổ tờ như thường.
 - Gỡ: công nợ tờ trở lại, phiếu chi trở lại khoản trả trước, không huỷ phiếu chi.
-- Ngày thanh toán là ngày tiền ra trên sao kê đã đối chiếu, không phải ngày bấm hay ngày giám đốc duyệt.
+- Ngày thanh toán là ngày tiền ra trên sao kê, không phải ngày bấm hay ngày duyệt. Hồ sơ cũ đã sửa theo sao kê.
 - Hồ sơ đường cũ là hồ sơ đã ghi chi phí ngay lúc chi; không nối thì chi phí bị ghi hai lần.
 
 ## Cấn trừ phí sàn với công nợ sàn (Grab, Shopee, Be)

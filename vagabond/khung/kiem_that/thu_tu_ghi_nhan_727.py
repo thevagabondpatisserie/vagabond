@@ -129,7 +129,7 @@ def _tu_ghi():
 	la("bản ghi thật giữ nguyên số lượng và trạng thái đối chiếu", _dem_that(), truoc)
 
 
-@ca("v851 tiền ra trước ngày giám đốc duyệt: phiếu chi, sổ cái và ngày thanh toán của hồ sơ mang ngày sao kê, không mang ngày bấm")
+@ca("v858 tiền ra trước ngày giám đốc duyệt: phiếu chi, sổ cái và ngày thanh toán của hồ sơ mang ngày sao kê, không mang ngày bấm")
 def _ngay_sao_ke():
 	tien = 3912000
 	ngay = add_days(today(), -2)
@@ -159,7 +159,7 @@ def _sua_ngay_cu():
 	kq, bo = _duyet(h)
 	la("tự ghi nhận", (kq.get("tu_ghi_nhan") or {}).get("ok"), 1)
 	pe = frappe.get_doc(bo[0]["doctype"], bo[0]["name"])
-	# Dựng lại hồ sơ cũ trước v851: ô ngày mang ngày bấm.
+	# Dựng lại hồ sơ cũ trước v858: ô ngày mang ngày bấm.
 	frappe.db.set_value(DT, h.name, "ngay_thanh_toan", today(), update_modified=False)
 	gl_truoc = sorted((str(r.posting_date), r.account, r.debit, r.credit) for r in frappe.get_all("GL Entry",
 		filters={"voucher_type": pe.doctype, "voucher_no": pe.name, "is_cancelled": 0},

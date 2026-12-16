@@ -2615,7 +2615,7 @@ def _ghi_nhan_da_tra(name, ngay=None, ma_giao_dich=None, phuong_thuc="Chuyển k
 				)
 			doc.vgb_tt_ly_do_som = ly_do
 
-	# v851: ngày chi là ngày tiền ra trên sao kê đã đối chiếu, không phải ngày
+	# v858: ngày chi là ngày tiền ra trên sao kê đã đối chiếu, không phải ngày
 	# bấm (hồ sơ duyệt sau khi đã chuyển tiền). Một nguồn cho phiếu chi, bút
 	# toán và ô ngày thanh toán của hồ sơ.
 	from vagabond.tu_ghi_nhan_app import ngay_chi_that

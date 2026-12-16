@@ -219,7 +219,7 @@ function tong(m) { return hopDangMo(m).querySelector('[data-hdstong]').textConte
     dung('sales: khong co nut go', html.indexOf('gohds') < 0);
   });
 
-  await ca('v851 APP-261214-000316: khoan tra truoc NCC cho hoa don co nut Gan ngay duoi dong, ke ca da thanh toan; khoi duoi khong lap nut', async function () {
+  await ca('v858 APP-261214-000316: khoan tra truoc NCC cho hoa don co nut Gan ngay duoi dong, ke ca da thanh toan; khoi duoi khong lap nut', async function () {
     var m = dungMan();
     var HS851 = { ma: 'APP-261214-000316', loai: 'TK cong ty', trang_thai: 'Da thanh toan' };
     var x = { hoa_don: '', hoa_don_bo_sung: '', cho_hoa_don: 1, tra_truoc: 1, so_tien: 12614400 };
