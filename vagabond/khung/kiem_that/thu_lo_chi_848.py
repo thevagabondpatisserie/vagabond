@@ -15,6 +15,8 @@ Cách ly: nhà cung cấp, hoá đơn, ngân hàng, sao kê GIẢ của ca (theo
 dòng thời gian lô bị chặn trong ca; Bank Account vừa tạo ghi vào _DA_TAO; phép
 kiểm cuối chứng minh Bank Account thật giữ nguyên.
 """
+import contextlib
+
 import frappe
 from unittest.mock import patch
 
@@ -46,8 +48,26 @@ def _khai(lo, ho_so, **doi):
 		return lc.khai_tk_ncc(lo["ma"], ho_so, **ts)
 
 
+@contextlib.contextmanager
+def _rieng_ca():
+	"""Cách ly hai thứ không thuộc ca khỏi kết quả dòng:
+	- số ngày "mới khai" lấy từ Cài đặt của site (bench có thể đang để 0): ca cố
+	  định 30 ngày như mặc định;
+	- _ho_so dựng sẵn một dòng sao kê tiền ra mang mã hồ sơ (cho ca ghi nhận
+	  v816), làm dòng Bị chặn "đã chuyển": ca này chỉ xét tài khoản nhận."""
+	cd = dict(lc.cai_dat(), lo_chi_tk_moi_ngay=30)
+	with patch.object(lc, "cai_dat", return_value=cd), \
+			patch.object(lc._hs(), "_sepay_theo_ma_app", return_value={}):
+		yield
+
+
 @ca("v848 lô chi: tên ngân hàng kèm chi nhánh không còn bị chặn; nút khai tài khoản tạo đúng một Bank Account, lô hết Bị chặn")
 def _khai_tk():
+	with _rieng_ca():
+		_khai_tk_than()
+
+
+def _khai_tk_than():
 	truoc = _ba_that()
 	hd, h, g, ba = _ho_so("TK cong ty", 1484800)
 	so = "848" + frappe.generate_hash(length=9).upper()
@@ -55,6 +75,8 @@ def _khai_tk():
 	lo = _tao_lo([h.name])
 	d = lo["dong"][0]
 	la("bị chặn vì tài khoản chưa khai", d["ket_qua"], lc.CHAN)
+	la("lý do chặn duy nhất là tài khoản chưa khai", [x["cau"][:len(lc.CAU_TK_CHUA_KHAI)] for x in d["ly_do"] if x["muc"] == lc.CHAN],
+		[lc.CAU_TK_CHUA_KHAI])
 	dung("có cờ khai_tk", d["khai_tk"])
 	dung("không còn chặn vì tên ngân hàng", not any("danh mục ngân hàng của MB" in x["cau"] for x in d["ly_do"]))
 	la("tệp ghi đúng tên danh mục", d["ngan_hang"], VCB)
@@ -68,7 +90,7 @@ def _khai_tk():
 	la("ngân hàng theo danh mục", moi[0].bank, VCB)
 	la("tên người nhận", moi[0].account_name, "CONG TY GIA 848")
 	d = lo2["dong"][0]
-	la("hết Bị chặn, còn Cần xem", d["ket_qua"], lc.XEM)
+	la("hết Bị chặn, còn Cần xem", (d["ket_qua"], [x["cau"] for x in d["ly_do"] if x["muc"] == lc.CHAN]), (lc.XEM, []))
 	dung("Cần xem vì tài khoản mới khai", any("mới khai" in x["cau"] for x in d["ly_do"]))
 	dung("hết cờ khai", not d["khai_tk"])
 	la("hồ sơ giữ nguyên chữ ngân hàng gốc", frappe.db.get_value(DT, h.name, "ngan_hang_nhan"), "VCB TAN BINH-PGD BAU CAT")
