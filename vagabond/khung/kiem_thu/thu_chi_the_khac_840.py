@@ -88,11 +88,11 @@ def _():
 		[True, False, False, False, False, False, False])
 
 
-def _lap(je_co=None, ghi=0, quyen=("Accounts User",), tk="6427 - CP"):
+def _lap(je_co=None, ghi=0, quyen=("Accounts User",), tk="6427 - CP", g=None, je_cua=None):
 	"""Chạy lap_chi_the với phần chạm hệ giả; trả nhật ký các lời gọi."""
 	nk = {"khoa": [], "quyen": [], "doc": None, "set": {}, "insert": 0, "save": 0, "submit": 0}
 	r = NS(name="F1", loai="phat_sinh", company="CT")
-	g = {"khoa": "2316:2026-11-03:2026-11-05:FRAPPE CLOUD:1343742:1", "the4": "2316", "ngay_gd": "2026-11-03",
+	g = g or {"khoa": "2316:2026-11-03:2026-11-05:FRAPPE CLOUD:1343742:1", "the4": "2316", "ngay_gd": "2026-11-03",
 		"dv": "FRAPPE CLOUD", "tien": 1343742, "bang_chung": ["F1", "G1"]}
 
 	class Doc(NS):
@@ -134,7 +134,7 @@ def _lap(je_co=None, ghi=0, quyen=("Accounts User",), tk="6427 - CP"):
 		nk["doc"] = Doc(name=ten, docstatus=0, vgb_tu_lap="cu")
 		return nk["doc"]
 	with patch.object(CK, "_dong", lambda ten: r), patch.object(CK, "_giao_dich", lambda r: g), \
-			patch.object(CK, "_je_cua", lambda cty, ma: je_co), patch.object(CK, "_tk_the", lambda cty: "3411 - THE"), \
+			patch.object(CK, "_je_cua", je_cua or (lambda cty, ma: je_co)), patch.object(CK, "_tk_the", lambda cty: "3411 - THE"), \
 			patch.object(CK, "_kiem_tk", lambda cty, tk, the: None), patch.object(CK.BN, "chan_khoa_so", lambda n: None), \
 			patch.object(CK.BN, "kiem_quyen", kiem_quyen), patch.object(CK.frappe.db, "sql", sql), \
 			patch.object(CK.frappe.db, "get_value", lambda *a, **k: "CC - CT"), \
@@ -280,11 +280,98 @@ def _():
 		bat["ky"] = (cty, sorted(ky))
 		return [{"khoa": "k1", "bang_chung": ["A1"], "can_quyet": {"loai": "trung"}}, {"khoa": "k2", "bang_chung": ["B1"]}]
 
-	def je(cty, khoa):
-		bat["khoa"] = sorted(khoa)
+	def je(cty, cac_gd):
+		bat["khoa"] = sorted(g["khoa"] for g in cac_gd)
 		return {"k2": {"name": "PKT-2", "docstatus": 1}}
-	with patch.object(CK, "giao_dich_the", gd), patch.object(CK, "je_theo_khoa", je):
+	with patch.object(CK, "giao_dich_the", gd), patch.object(CK, "je_theo_gd", je):
 		kq = V._chung_tu_chi_the("CT", dong)
 	la("tháng giao dịch", bat["ky"], ("CT", ["2026-11"]))
 	la("chỉ khoá đã chốt", bat["khoa"], ["k2"])
 	la("dòng nghi trùng chưa có chứng từ", (kq["A1"], kq["B1"]["name"]), (None, "PKT-2"))
+
+
+def _ra_gop(dong):
+	from vagabond import chi_phi_meta as M
+	ra = []
+	for d in dong:
+		sk = M.tach_su_kien(d["ma_su_kien"])
+		ra.append({"name": d["name"], "nguon": d["nguon"], "the4": sk["the4"], "ngay_gd": sk["ngay_gd"], "ngay_bt": sk["ngay_bt"],
+			"dv": sk["dv"], "tien": sk["tien"], "n": sk["n"], "phan_loai": M.phan_loai(d["loai"], sk["dv"]), "purchase_invoice": ""})
+	return ra
+
+
+def _get_all_je(da_lap):
+	"""frappe.get_all giả cho Journal Entry: da_lap {mã vgb_tu_lap: (tên, docstatus)}."""
+	def get_all(dt, filters=None, **k):
+		ma = (filters or {}).get("vgb_tu_lap")
+		ds = ma[1] if isinstance(ma, list) else [ma]
+		return [NS(name=da_lap[m][0], docstatus=da_lap[m][1], vgb_tu_lap=m, posting_date="2026-11-03")
+			for m in ds if m in da_lap]
+	return get_all
+
+
+@ca("v855 Codex #811 vòng 2: ghi sổ khi mới có một bản, bản thứ hai về khác chữ, chọn Một giao dịch: vẫn thấy chứng từ cũ, không ghi lần hai, dòng Đã nối")
+def _():
+	from vagabond import chi_phi_meta as M
+	from vagabond import doi_soat_vendor as V
+	dong = _hai_ban()
+	# Lúc đầu chỉ có bản THU (chữ dài hơn): kế toán ghi sổ theo khoá giao dịch đó.
+	mot_ban = M.gop_giao_dich(_ra_gop(dong[1:]), {})
+	khoa_cu = mot_ban[0]["khoa"]
+	da_lap = {CK.ma_tu_lap(khoa_cu): ("PKT-CU", 1)}
+	# Bản gõ tay về sau, chữ ngắn hơn đứng trước theo thứ tự: giao dịch giữ lại mang khoá khác.
+	ra = _ra_gop(dong)
+	kq = M.gop_giao_dich(ra, {})[0]["can_quyet"]["khoa_quyet"]
+	gop = M.gop_giao_dich(ra, {kq: {"gia_tri": "mot"}})
+	g = gop[0]
+	dung("khoá giữ lại khác khoá đã ghi sổ", g["khoa"] != khoa_cu)
+	la("giữ khoá giao dịch bị gộp", g.get("khoa_gop"), [khoa_cu])
+	la("mọi mã của giao dịch", CK.cac_ma(g), [CK.ma_tu_lap(g["khoa"]), CK.ma_tu_lap(khoa_cu)])
+	with patch.object(CK.frappe, "get_all", _get_all_je(da_lap)):
+		la("tìm ra chứng từ đã ghi sổ", (CK._je_cua("CT", g).name, CK._je_cua("CT", g).docstatus), ("PKT-CU", 1))
+		la("đối chiếu nối theo khoá giữ lại", CK.je_theo_gd("CT", gop), {g["khoa"]: {"name": "PKT-CU", "docstatus": 1}})
+		gg = dict(g, bang_chung=["F1", "G1"])
+		nem("lập lần hai bị chặn", lambda: _lap(g=gg, je_cua=CK._je_cua))
+		with patch.object(CK, "giao_dich_the", lambda cty, ky: gop):
+			ct = V._chung_tu_chi_the("CT", [NS(**d) for d in dong])
+	la("hai dòng nối cùng chứng từ", (ct["A1"]["name"], ct["B1"]["name"]), ("PKT-CU", "PKT-CU"))
+	la("trạng thái Đã nối", CK.trang_thai_chung_tu(ct["A1"])[0], "Đã nối")
+
+
+@ca("v855 Codex #811 vòng 2: tìm tài khoản chi theo pháp nhân của dòng, bỏ công nợ, tiền, tài khoản thẻ, ngoại tệ")
+def _():
+	from vagabond import but_toan as BT
+	from vagabond import tim_kiem
+	bat = {}
+	r = NS(name="F1", company="CT-B")
+
+	def get_all(dt, filters=None, **k):
+		bat["loc"] = filters
+		return [NS(name=n, account_name=n, account_number="", account_type=t, root_type="Expense", account_currency=c)
+			for n, t, c in (("6427 - B", "", "VND"), ("131 - B", "Receivable", "VND"), ("1121 - B", "Bank", "VND"),
+				("3411 - B", "", "VND"), ("6428 - B", "", "USD"))]
+	with patch.object(CK, "_dong", lambda ten: r), patch.object(CK.BN, "kiem_quyen", lambda q, v: bat.setdefault("quyen", q)), \
+			patch.object(CK, "_tk_the", lambda cty: "3411 - B"), patch.object(CK.frappe, "get_all", get_all), \
+			patch.object(tim_kiem, "them_loc", lambda dk, *a: dk), patch.object(BT, "nhan_tk", lambda so, ten: ten):
+		kq = CK.tim_tk_chi("F1", "64")
+	la("lọc theo công ty của dòng", bat["loc"]["company"], "CT-B")
+	la("chỉ tài khoản dùng được", [x["ma"] for x in kq["rows"]], ["6427 - B"])
+	la("quyền lập", bat["quyen"], CK.BN.QUYEN_LAP)
+
+	def chan(ten):
+		raise PermissionError("pháp nhân")
+	with patch.object(CK, "_dong", chan), patch.object(CK.BN, "kiem_quyen", lambda q, v: None), \
+			patch.object(CK.frappe, "get_all", lambda *a, **k: (_ for _ in ()).throw(AssertionError("không được tìm"))):
+		nem("dòng ngoài pháp nhân thì chặn trước khi tìm", lambda: CK.tim_tk_chi("F1", "64"), PermissionError)
+
+
+@ca("v855 Codex #811 vòng 2 (cùng loại, màn Chi phí Meta): bút toán Meta đã ghi theo khoá cũ, chọn Một giao dịch thì vẫn Đã ghi sổ, không vào bút toán lần hai")
+def _():
+	from vagabond import chi_phi_meta as M
+	g = {"khoa": "moi", "khoa_gop": ["cu"], "phan_loai": "quang_cao", "bang_chung": ["A1", "B1"]}
+	vao = M.chon_giao_dich([g], {}, {"cu"})
+	la("không vào bút toán", (vao, g["trang_thai"]), ([], M.GD_DA_GHI))
+	kq = M.ket_qua_dong_the([g], [{"je": "PKT-META", "khoa": ["cu"]}], {}, "2026-11")
+	dung("nối đúng bút toán đã ghi", "PKT-META" in kq["A1"][1] and kq["B1"][0] == "Đã nối")
+	g2 = {"khoa": "moi", "phan_loai": "quang_cao", "bang_chung": ["A1"]}
+	la("không có khoá gộp thì vẫn vào bút toán", len(M.chon_giao_dich([g2], {}, {"cu"})), 1)

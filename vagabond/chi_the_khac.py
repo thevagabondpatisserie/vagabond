@@ -33,6 +33,12 @@ def ma_tu_lap(khoa):
 	return TIEN_TO + hashlib.sha1(str(khoa).encode("utf-8")).hexdigest()[:20]
 
 
+def cac_ma(g):
+	"""THUẦN. Mọi mã chứng từ có thể thuộc giao dịch: khoá của nó và khoá các giao
+	dịch đã gộp vào khi kế toán chọn Một giao dịch (Codex #811 P1)."""
+	return [ma_tu_lap(k) for k in [g["khoa"]] + list(g.get("khoa_gop") or [])]  # cùng chi_phi_meta.cac_khoa
+
+
 def la_chi_khac(loai, dv):
 	"""THUẦN. Dòng sao kê thẻ thuộc luồng chứng từ chi không phải Meta."""
 	from vagabond import chi_phi_meta as M
@@ -187,15 +193,21 @@ def kiem_quyet(can_quyet, khoa_quyet, gia_tri):
 	return "Loại câu hỏi không hợp lệ."
 
 
-def _je_cua(cty, ma):
-	r = frappe.get_all("Journal Entry", filters={"company": cty, "vgb_tu_lap": ma, "docstatus": ["<", 2]},
+def _je_cua(cty, g):
+	"""Chứng từ chi đã có của giao dịch g, tìm theo mọi khoá thành viên (cac_ma).
+	Đã ghi sổ đứng trước nháp."""
+	r = frappe.get_all("Journal Entry", filters={"company": cty, "vgb_tu_lap": ["in", cac_ma(g)], "docstatus": ["<", 2]},
 		fields=["name", "docstatus", "posting_date"], order_by="docstatus desc, creation desc", limit_page_length=1)
 	return r[0] if r else None
 
 
-def je_theo_khoa(cty, cac_khoa):
-	"""{khoá giao dịch: {"name", "docstatus"}} cho đối soát nối dòng."""
-	ma = {ma_tu_lap(k): k for k in cac_khoa or []}
+def je_theo_gd(cty, cac_gd):
+	"""{khoá giao dịch: {"name", "docstatus"}} cho đối soát nối dòng, tìm theo mọi
+	khoá thành viên của giao dịch; chứng từ đã ghi sổ thắng nháp."""
+	ma = {}
+	for g in cac_gd or []:
+		for m in cac_ma(g):
+			ma[m] = g["khoa"]
 	if not ma:
 		return {}
 	ra = {}
@@ -260,7 +272,7 @@ def soan_chi_the(dong):
 		return {"dong": r.name, "ngay": g["ngay_gd"], "dv": g["dv"], "tien": abs(int(g["tien"])),
 			"can_quyet": {"loai": cq.get("loai"), "khoa_quyet": cq.get("khoa_quyet"), "mo": cq.get("mo"),
 				"it": cq.get("it"), "nhieu": cq.get("nhieu")}}
-	je = _je_cua(r.company, ma_tu_lap(g["khoa"]))
+	je = _je_cua(r.company, g)
 	goi_y = goi_y_tai_khoan(g["dv"], _lich_tk(r.company))
 	tk_nhap = ""
 	if je and not je.docstatus:
@@ -272,6 +284,28 @@ def soan_chi_the(dong):
 		"je": je.name if je else "", "docstatus": je.docstatus if je else None, "tk_nhap": tk_nhap,
 		"goi_y": goi_y, "ten_goi_y": frappe.db.get_value("Account", goi_y, "account_name") if goi_y else "",
 		"ghi_duoc": 1 if set(frappe.get_roles()) & set(BN.QUYEN_GHI) else 0}
+
+
+@frappe.whitelist()
+def tim_tk_chi(dong, tu_khoa="", so_dong=30):
+	"""Tìm tài khoản chi cho dòng thẻ, theo đúng pháp nhân của dòng (Codex #811 P2:
+	không dùng Company mặc định). Chỉ tài khoản chi tiết, còn dùng, VND, không phải
+	công nợ hay tiền, khác tài khoản thẻ (cùng phép kiểm _kiem_tk lúc lập)."""
+	BN.kiem_quyen(BN.QUYEN_LAP, "tìm tài khoản chi thẻ")
+	r = _dong(dong)
+	from vagabond import but_toan as BT
+	from vagabond import tim_kiem
+
+	tk_the = _tk_the(r.company)
+	dk = {"company": r.company, "is_group": 0, "disabled": 0, "freeze_account": ["!=", "Yes"]}
+	ds = frappe.get_all("Account",
+		filters=tim_kiem.them_loc(dk, "Account", tu_khoa, ["name", "account_name", "account_number"]),
+		fields=["name", "account_name", "account_type", "root_type", "account_number", "account_currency"],
+		order_by="account_number asc, account_name asc", limit_page_length=(cint(so_dong) or 30) * 3)
+	rows = [{"ma": x.name, "ten": BT.nhan_tk(x.account_number, x.account_name), "kieu": x.account_type or "",
+		"loai": x.root_type or ""} for x in ds
+		if (x.account_type or "") not in KIEU_CAM and x.name != tk_the and (x.account_currency or "VND") == "VND"]
+	return {"rows": rows[:cint(so_dong) or 30], "company": r.company}
 
 
 @frappe.whitelist()
@@ -287,7 +321,7 @@ def lap_chi_the(dong, tai_khoan, ghi=0):
 	ma = ma_tu_lap(g["khoa"])
 	# Khoá mọi dòng bằng chứng của cùng giao dịch (bản gõ tay và bản từ thư).
 	frappe.db.sql("select name from `tabVagabond Doi Soat Dong` where name in %s for update", (tuple(g["bang_chung"]),))
-	je_co = _je_cua(cty, ma)
+	je_co = _je_cua(cty, g)
 	if je_co and je_co.docstatus == 1:
 		frappe.throw("Giao dịch này đã có chứng từ chi %s ghi sổ rồi." % je_co.name)
 	tk_the = _tk_the(cty)
@@ -329,7 +363,7 @@ def ghi_so_chi_the(dong):
 	r = _dong(dong)
 	g = _giao_dich(r)
 	frappe.db.sql("select name from `tabVagabond Doi Soat Dong` where name in %s for update", (tuple(g["bang_chung"]),))
-	je_co = _je_cua(r.company, ma_tu_lap(g["khoa"]))
+	je_co = _je_cua(r.company, g)
 	if not je_co or je_co.docstatus != 0:
 		frappe.throw("Giao dịch này không có nháp chờ ghi sổ.")
 	je = frappe.get_doc("Journal Entry", je_co.name)

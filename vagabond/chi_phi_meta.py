@@ -231,6 +231,9 @@ def gop_giao_dich(dong, quyet_dinh=None):
 			for x in ds_sx[1:]:
 				x["bo_vi_trung"] = ds_sx[0]["khoa"]
 				ds_sx[0]["bang_chung"] = ds_sx[0]["bang_chung"] + x["bang_chung"]
+				# Codex #811 P1: giữ khoá của giao dịch bị gộp để tìm chứng từ đã lập
+				# theo khoá đó (ghi sổ trước, bản thứ hai về sau rồi mới chọn Một).
+				ds_sx[0]["khoa_gop"] = ds_sx[0].get("khoa_gop", []) + [x["khoa"]] + x.get("khoa_gop", [])
 			continue
 		for x in ds:
 			x["can_quyet"] = {"loai": "trung", "khoa_quyet": kq,
@@ -273,6 +276,12 @@ def thieu_sao_ke(chu_ky, ky, hom_nay, tre=NGAY_TRE):
 	return thieu
 
 
+def cac_khoa(g):
+	"""THUẦN. Khoá giao dịch và khoá các giao dịch đã gộp vào khi kế toán chọn Một
+	giao dịch (khoa_gop): bút toán đã ghi theo khoá cũ vẫn được nhận (Codex #811)."""
+	return [g["khoa"]] + list(g.get("khoa_gop") or [])
+
+
 def chon_giao_dich(gd_thang, quyet_dinh, da_ghi):
 	"""Trạng thái từng giao dịch của tháng và danh sách được đưa vào bút toán. THUẦN.
 
@@ -286,7 +295,7 @@ def chon_giao_dich(gd_thang, quyet_dinh, da_ghi):
 			g["trang_thai"] = GD_KHONG
 		elif g.get("purchase_invoice"):
 			g["trang_thai"] = GD_CT_KHAC
-		elif g["khoa"] in da_ghi:
+		elif any(k in da_ghi for k in cac_khoa(g)):
 			g["trang_thai"] = GD_DA_GHI
 		elif g.get("da_co_ct"):
 			# Dòng sao kê MB đã đối chiếu với chứng từ khác: kế toán đã ghi tay, không ghi lần hai.
@@ -401,7 +410,7 @@ def ket_qua_dong_the(gd_thang, lich_su, quyet_dinh, ky):
 			continue
 		tt = g.get("trang_thai")
 		if tt == GD_DA_GHI:
-			je = next((l.get("je") for l in reversed(lich_su or []) if g["khoa"] in (l.get("khoa") or [])), "")
+			je = next((l.get("je") for l in reversed(lich_su or []) if set(cac_khoa(g)) & set(l.get("khoa") or [])), "")
 			kq = ("Đã nối", "Bút toán chi phí Meta tháng %s%s." % (thang, ": " + je if je else ""))
 		elif tt == GD_CT_KHAC and g.get("purchase_invoice"):
 			kq = ("Đã nối", "Hoá đơn mua %s." % g["purchase_invoice"])

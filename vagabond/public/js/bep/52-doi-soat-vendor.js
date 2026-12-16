@@ -1073,13 +1073,14 @@ function dsvnDong(d) {
 /* v855 (anh Việt chọn "Máy soạn, kế toán duyệt", 16/12/2026): chi thẻ tín dụng
    không thuộc Meta. Máy soạn sẵn ngày, số tiền, đơn vị, Có 3411 và gợi ý tài
    khoản theo lần ghi trước; kế toán chọn tài khoản (ô tìm) rồi ghi sổ hay lưu nháp. */
-async function dsvnTimTkChi() {
+async function dsvnTimTkChi(ten) {
   var tu = await hoiChu('Tìm tài khoản chi', 'Gõ số hiệu hoặc tên tài khoản.', '', { goi_y: '6427 hoặc phần mềm' });
   if (tu === null) return null;
   var d;
-  try { d = await api('vagabond.but_toan.tim_tai_khoan', { tu_khoa: tu || '' }); }
+  // Codex #811 P2: tìm theo pháp nhân của dòng sao kê, không theo công ty mặc định.
+  try { d = await api('vagabond.chi_the_khac.tim_tk_chi', { dong: ten, tu_khoa: tu || '' }); }
   catch (e) { baoTin(errMsg(e)); return null; }
-  var rows = (d.rows || []).filter(function (x) { return !x.can_ben; });
+  var rows = d.rows || [];
   if (!rows.length) { baoTin('Không thấy tài khoản nào khớp "' + tu + '".'); return null; }
   var tk = await hoiChon('Chọn tài khoản chi', 'Chỉ hiện tài khoản chi tiết, không hiện tài khoản nhóm và công nợ.',
     rows.slice(0, 30).map(function (x) { return { k: x.ma, nhan: x.ten, mo_ta: x.kieu || x.loai, icon: '🏷' }; }), null);
@@ -1137,7 +1138,7 @@ async function dsvnSoanChi(ten) {
     }
   } catch (e2) { busy(false); return baoTin(errMsg(e2)); }
   busy(false);
-  var tk = c === 'goi_y' ? { ma: s.goi_y, ten: s.goi_y } : await dsvnTimTkChi();
+  var tk = c === 'goi_y' ? { ma: s.goi_y, ten: s.goi_y } : await dsvnTimTkChi(ten);
   if (!tk) return;
   var cach = [{ k: 'nhap', nhan: 'Lưu nháp', mo_ta: 'Kế toán trưởng xem rồi ghi sổ sau.', icon: '📝' }];
   if (+s.ghi_duoc) cach.unshift({ k: 'ghi', nhan: 'Ghi sổ ngay', mo_ta: (s.chieu === 'hoan' ? 'Nợ 3411, Có ' + tk.ten : 'Nợ ' + tk.ten + ', Có 3411') + ', ' + tien + '.', icon: '✅' });

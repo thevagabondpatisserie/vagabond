@@ -1562,7 +1562,7 @@ def ket_qua_noi_the(dong, theo_meta, chung_tu=None):
 	MỘT nguồn với màn Chi phí Meta (cùng khoá giao dịch, dòng trùng giữa bản gõ tay
 	và bản từ thư nối cùng một chứng từ). Dòng trả nợ thẻ, lãi là Không áp dụng.
 	Chi khác không thuộc Meta (v855): chung_tu {tên dòng: chứng từ chi thẻ hay None}
-	từ chi_the_khac.je_theo_khoa; ghi sổ rồi là Đã nối, nháp hay chưa có là Chưa nối.
+	từ chi_the_khac.je_theo_gd; ghi sổ rồi là Đã nối, nháp hay chưa có là Chưa nối.
 	Trả {tên dòng: (trạng thái, ghi chú)} chỉ cho dòng đổi so với hiện tại."""
 	from vagabond import chi_phi_meta as M
 	from vagabond import chi_the_khac as CK
@@ -1617,12 +1617,15 @@ def _chung_tu_chi_the(cty, dong):
 		return {}
 	cac_ky = {str((M.tach_su_kien(d.ma_su_kien) or {}).get("ngay_gd") or "")[:7] for d in dong if d.name in set(can)}
 	khoa = {}
+	cac_gd = []
 	for g in CK.giao_dich_the(cty, cac_ky):
 		if g.get("can_quyet"):
 			continue
+		if any(t in set(can) for t in g.get("bang_chung") or []):
+			cac_gd.append(g)
 		for ten in g.get("bang_chung") or []:
 			khoa[ten] = g["khoa"]
-	je = CK.je_theo_khoa(cty, {khoa[t] for t in can if t in khoa})
+	je = CK.je_theo_gd(cty, cac_gd)
 	return {t: je.get(khoa.get(t)) for t in can}
 
 
