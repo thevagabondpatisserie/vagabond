@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v837
+- Nhận đơn khách gọi món tại bàn qua QR
+- Chọn tiếng chuông báo đơn gọi món tại bàn
+
 ## v835
 - Báo cáo BC19: đơn web đến từ Google và các kênh khác
 
