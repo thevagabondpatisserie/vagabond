@@ -43,7 +43,9 @@ def _tao(d):
 def _():
 	vai_cua_hang._dung_vai(GS.VAI_GIAM_SAT, 0)
 	la("vai không vào Desk", frappe.db.get_value("Role", GS.VAI_GIAM_SAT, "desk_access"), 0)
-	nhan = "kt836_" + frappe.generate_hash(length=6)
+	# Bench #813: mã băm toàn số (vd. 411034) bị bộ làm sạch che thành [so] nên ca đỏ ngẫu nhiên;
+	# đổi chữ số sang chữ cái để nhãn của ca không bao giờ có dãy số dài.
+	nhan = "kt836_" + frappe.generate_hash(length=8).translate(str.maketrans("0123456789", "ghijklmnop"))
 
 	ten = {"Error Log": [], "Patch Log": [], "Scheduled Job Log": []}
 	# Error Log của Frappe ghi qua kết nối riêng, không lùi theo điểm lưu (bench #805 lần 1 để sót 2 dòng):
