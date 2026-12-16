@@ -12,6 +12,17 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v865
+- Tải lại app khi có bản mới
+- Xem Có gì mới và việc của bộ phận sau mỗi bản
+Mới: Nút tải lại tròn trên đầu trang, bong bóng báo bản mới có gì và việc của bộ phận bạn. | Tải lại app khi có bản mới
+Mới: Bảng Bản mới hiện một lần sau khi tải lại, chỉ mở sẵn việc của bộ phận mình. | Xem Có gì mới và việc của bộ phận sau mỗi bản
+Mới: Màn Các bản đã lên để xem lại các bản trước. | Xem Có gì mới và việc của bộ phận sau mỗi bản
+Việc Sales / Quầy: Máy quầy mở app cả ngày: thấy nút tròn chấm đỏ thì lưu xong việc rồi bấm Tải lại ngay. | Tải lại app khi có bản mới
+Việc Bếp / Kho: Sau mỗi bản, đọc Việc của bạn trên bảng Bản mới rồi bấm Đã đọc. | Xem Có gì mới và việc của bộ phận sau mỗi bản
+Việc Kế toán / Thu mua: Sau mỗi bản, đọc Việc của bạn trên bảng Bản mới rồi bấm Đã đọc. | Xem Có gì mới và việc của bộ phận sau mỗi bản
+Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản mới rồi bấm Đã đọc. | Xem Có gì mới và việc của bộ phận sau mỗi bản
+
 ## v864
 - Đóng thư hoá đơn nhà cung cấp trên Việc cần làm
 - Ai nhận việc nhắc người mới chưa gửi hồ sơ
