@@ -298,3 +298,44 @@ def _():
 		ra = M.dong_the_theo_meta("CT", {"2026-11", "2026-10", "sai"})
 	la("hai tháng, đúng bản ghi khoá của tháng", goi, [("CT", "2026-10", "BG-2026-10"), ("CT", "2026-11", "BG-2026-11")])
 	la("gộp kết quả", sorted((k, v[0]) for k, v in ra.items()), [("D2026-10", "Đã nối"), ("D2026-11", "Đã nối")])
+
+
+@ca("v866 thẻ tín dụng: bảng gõ tay mượn dư nợ của bản sao kê gốc trùng kỳ nhiều nhất; bỏ bản chưa dựng được, trùng ít ngày")
+def _():
+	from vagabond import doi_soat_khop as K
+	uv = [{"name": "PDF-T8", "tu_ngay": "2026-07-31", "den_ngay": "2026-09-02", "ky_the": {"du": True, "dau_ky": 1, "cuoi_ky": 9}},
+		{"name": "PDF-T9", "tu_ngay": "2026-09-03", "den_ngay": "2026-09-30", "ky_the": {"du": True, "dau_ky": 1}},
+		{"name": "GO-TAY", "tu_ngay": "2026-08-01", "den_ngay": "2026-08-31", "ky_the": {"du": None}}]
+	la("tháng 8 lấy bản 31/07-02/09", K.ban_pdf_cung_ky("2026-08-01", "2026-08-31", uv)["name"], "PDF-T8")
+	la("tháng 9 lấy bản 03/09-30/09 (28 ngày hơn 2 ngày)", K.ban_pdf_cung_ky("2026-09-01", "2026-09-30", uv)["name"], "PDF-T9")
+	la("trùng dưới 20 ngày thì không", K.ban_pdf_cung_ky("2026-09-20", "2026-10-15", uv), None)
+	thieu = [{"name": "PDF-T6", "tu_ngay": "2026-06-01", "den_ngay": "2026-06-30",
+		"ky_the": {"du": False, "ghi_chu": "Chưa có sao kê kỳ trước", "cuoi_ky": 5}}]
+	la("bản gốc thiếu kỳ trước thì không mượn", K.ban_pdf_cung_ky("2026-06-01", "2026-06-30", thieu), None)
+	lech = [{"name": "PDF-L", "tu_ngay": "2026-06-01", "den_ngay": "2026-06-30", "ky_the": {"du": False, "dau_ky": 1, "ghi_chu": "lệch 5"}}]
+	la("bản gốc lệch thật thì mượn", K.ban_pdf_cung_ky("2026-06-01", "2026-06-30", lech)["name"], "PDF-L")
+	kt = K.ky_the_theo_ban_goc({"du": None, "phat_sinh": 3, "cuoi_ky": 7}, uv[0])
+	la("mượn kết quả, giữ phát sinh, ghi nguồn", (kt["du"], kt["phat_sinh"], kt["ban_goc"], kt["cuoi_ky"]), (True, 3, "PDF-T8", 9))
+	dung("ghi chú nói bản gốc", "PDF-T8" in kt["ghi_chu"] and "khớp" in kt["ghi_chu"])
+
+
+@ca("v866 thẻ tín dụng: đối chiếu bảng gõ tay ghi kết quả dư nợ của bản gốc cùng kỳ; bản gốc chờ duyệt hay từ chối không tính")
+def _():
+	import json
+	from types import SimpleNamespace as NS2
+	from unittest.mock import patch as p2
+	from vagabond import doi_soat_vendor as V
+	nguon = NS2(name="GT8", mau="the_shinhan_bang", tai_khoan="", company="CT", nhom="Thẻ tín dụng", tu_ngay="2026-08-01",
+		den_ngay="2026-08-31", du_lieu=json.dumps({"tong": {"spend": 3, "fees": 0, "billing": 3}}))
+	ghi = {}
+
+	def get_all(dt, filters=None, **k):
+		if "mau" in filters and filters["mau"] == nguon.mau:
+			return []
+		return [NS2(name="PDF-CHO", tu_ngay="2026-08-01", den_ngay="2026-08-31", duong_vao="Chờ duyệt",
+				du_lieu=json.dumps({"ky_the": {"du": True, "dau_ky": 0}})),
+			NS2(name="PDF-T8", tu_ngay="2026-07-31", den_ngay="2026-09-02", duong_vao=None,
+				du_lieu=json.dumps({"ky_the": {"du": True, "dau_ky": 1, "cuoi_ky": 9}}))]
+	with p2.object(V.frappe, "get_all", get_all), p2.object(V, "_ghi_them", lambda ten, **k: ghi.update(k)):
+		V._ky_the(nguon)
+	la("mượn bản gốc đã nhận", (ghi["ky_the"]["du"], ghi["ky_the"]["ban_goc"]), (True, "PDF-T8"))
