@@ -52,6 +52,13 @@
   // Vị trí hạt n trên dây: hai bên hạt cái dãn thêm NOI nấc cho sen, tua và gương mặt.
   var NOI=.45;
   function trenDay(x){function f(n){return n+NOI*(Math.floor(n/18)+Math.floor((n-1)/18));}var a=Math.floor(x);return f(a)+(f(a+1)-f(a))*(x-a);}
+  // Quãng ngón tay đi, đổi ra số hạt. Vòng tròn: xoay quanh tâm, đúng một vòng là 18 hạt, thuận kim đồng hồ là tiến.
+  // Gần tâm thì chặn bán kính nhỏ nhất để chuỗi không quay giật.
+  function quangKeo(ten,x,y,dx,dy,w,h){
+    if(ten!=='vong')return dy/(w*KIEU[ten].keo);
+    var r=Math.min(w*.37,h*.27),rx=x-w/2,ry=y-h*.44,xa=Math.max(Math.hypot(rx,ry),r*.6);
+    return (rx*dy-ry*dx)/(xa*xa)*18/(2*Math.PI);
+  }
   // Điểm đặt hạt cách hạt đang lần d nấc (d dương là hạt đã lần qua).
   function viTriHat(ten,d,w,h){
     if(ten==='doc'){var dy=d*w*.21+Math.sign(d)*Math.min(1,Math.abs(d))*w*.045;return [w/2+Math.sin(dy/w*1.9)*w*.05,h*.47+dy];}
@@ -60,7 +67,7 @@
     var t=d*.155,x=-Math.sign(t)*.43*(1-Math.exp(-Math.abs(t)*2.6)),len=Math.abs(t);
     return [w/2+x*w,h*.61-(len*len/(len+.42))*w*1.25];
   }
-  var apiExport={KIEU:KIEU,HINH:HINH,viTriHat:viTriHat,trenDay:trenDay,dangGo:dangGo,taoAm:taoAm,taoLogic:taoLogic,dichTha:dichTha,hatCai:hatCai};global.TOAN_MAN=apiExport;
+  var apiExport={KIEU:KIEU,HINH:HINH,viTriHat:viTriHat,trenDay:trenDay,quangKeo:quangKeo,dangGo:dangGo,taoAm:taoAm,taoLogic:taoLogic,dichTha:dichTha,hatCai:hatCai};global.TOAN_MAN=apiExport;
   if(typeof module!=='undefined')module.exports=apiExport;
   if(typeof document==='undefined')return;
   var ctx,buffers,master,compressor;
@@ -78,7 +85,7 @@
   function play(kind){if(!ctx||!buffers||ctx.state!=='running')return false;var source=ctx.createBufferSource();source.buffer=buffers[kind];source.playbackRate.value=kind==='mo'?1+(Math.random()-.5)*.012:1;source.connect(master);source.start();source.onended=function(){source.disconnect();};return true;}
   var logic=taoLogic(play),s=logic.state;
   var reduced=matchMedia('(prefers-reduced-motion: reduce)'),$=function(id){return document.getElementById(id);},san=$('san'),home=$('dau'),canvas=$('hinh'),counter=$('dem'),hint=$('goi-y'),chon=$('chon');
-  var but=canvas.getContext('2d'),hinh={},width=390,height=700,drag=null,target=0,velocity=0,hitAt=-9999,crossAt=-9999,rungs=[],raf=0,last=0,originButton,kieu='doc';
+  var but=canvas.getContext('2d'),hinh={},width=390,height=700,drag=null,target=0,velocity=0,hitAt=-9999,crossAt=-9999,rungs=[],raf=0,last=0,originButton,kieu='vong';
   apiExport.trangThai=function(){return {man:s.man,dem:s.dem,viTri:s.viTri,soTiengDaPhat:s.soTiengDaPhat,tatTieng:s.tatTieng,kieu:kieu};};
 
   // Hình rời: tâm và bề ngang chuẩn tính theo tỉ lệ của ảnh. Bề ngang chuẩn của hạt cái là gương mặt, không gồm sen và tua.
@@ -123,8 +130,7 @@
     if(drag||logic.pending()||Math.abs(target-s.viTri)>.0001||time-crossAt<1500||time-hitAt<1000)raf=requestAnimationFrame(frame);
   }
   function wake(){if(!raf&&s.man!=='dau'){last=performance.now();raf=requestAnimationFrame(frame);}}
-  function buoc(){return width*KIEU[kieu].keo;}
-  function doiKieu(ten){kieu=ten;logic.cancel();target=Math.round(s.viTri);if(s.viTri!==target)moved(target);velocity=0;drag=null;Array.from(chon.children).forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.kieu===ten));});draw(performance.now());wake();}
+  function doiKieu(ten){kieu=ten;san.classList.toggle('vong',ten==='vong');hint.textContent=ten==='vong'?'Đưa ngón tay xoay chuỗi':'Vuốt xuống để lần hạt';logic.cancel();target=Math.round(s.viTri);if(s.viTri!==target)moved(target);velocity=0;drag=null;Array.from(chon.children).forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.kieu===ten));});draw(performance.now());wake();}
   Object.keys(KIEU).forEach(function(ten){var b=document.createElement('button');b.type='button';b.dataset.kieu=ten;b.textContent=KIEU[ten].ten;b.onclick=function(){doiKieu(ten);};chon.appendChild(b);});
   function isButton(e){return !!e.target.closest('button');}
   document.querySelectorAll('.the').forEach(function(b){b.addEventListener('click',function(){
@@ -133,8 +139,8 @@
     hint.textContent=s.man==='mo'?'Chạm để gõ':'Vuốt xuống để lần hạt';hint.hidden=false;canvas.setAttribute('aria-label',hint.textContent);updateCount();resize();if(s.man==='chuoi')doiKieu(kieu);canvas.focus({preventScroll:true});});});
   $('dong').onclick=function(){logic.close();drag=null;cancelAnimationFrame(raf);raf=0;san.hidden=true;home.hidden=false;document.body.classList.remove('dang-choi');document.documentElement.classList.remove('dang-choi');originButton.focus();};
   $('tieng').onclick=function(){unlock();var muted=logic.mute();master&&(master.gain.value=muted?0:.8);this.textContent=muted?'Tiếng tắt':'Tiếng bật';this.setAttribute('aria-pressed',String(muted));};
-  san.addEventListener('pointerdown',function(e){if(isButton(e)||e.button>0)return;e.preventDefault();if(ctx&&ctx.state!=='running')ctx.resume().catch(function(){});if(s.man==='mo'){action(false);return;}if(drag)return;san.setPointerCapture(e.pointerId);drag={id:e.pointerId,startY:e.clientY,y:e.clientY,start:s.viTri,t:e.timeStamp,v:0,moved:false};velocity=0;wake();});
-  san.addEventListener('pointermove',function(e){if(!drag||drag.id!==e.pointerId)return;var dt=e.timeStamp-drag.t;if(dt>0)drag.v=(e.clientY-drag.y)/buoc()/(dt/1000);drag.y=e.clientY;drag.t=e.timeStamp;if(Math.abs(e.clientY-drag.startY)>5)drag.moved=true;if(drag.moved){logic.cancel();hint.hidden=true;moved(drag.start+(e.clientY-drag.startY)/buoc());draw(performance.now());}});
+  san.addEventListener('pointerdown',function(e){if(isButton(e)||e.button>0)return;e.preventDefault();if(ctx&&ctx.state!=='running')ctx.resume().catch(function(){});if(s.man==='mo'){action(false);return;}if(drag)return;san.setPointerCapture(e.pointerId);drag={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,p:s.viTri,t:e.timeStamp,v:0,moved:false};velocity=0;wake();});
+  san.addEventListener('pointermove',function(e){if(!drag||drag.id!==e.pointerId)return;var dt=e.timeStamp-drag.t;var o=san.getBoundingClientRect(),q=quangKeo(kieu,(e.clientX+drag.x)/2-o.left,(e.clientY+drag.y)/2-o.top,e.clientX-drag.x,e.clientY-drag.y,width,height);if(dt>0)drag.v=q/(dt/1000);drag.p+=q;drag.x=e.clientX;drag.y=e.clientY;drag.t=e.timeStamp;if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>5)drag.moved=true;if(drag.moved){logic.cancel();hint.hidden=true;moved(drag.p);draw(performance.now());}});
   function release(e,cancel){if(!drag||drag.id!==e.pointerId)return;var d=drag;drag=null;if(!cancel&&!d.moved){action(false);return;}target=dichTha(s.viTri,cancel||e.timeStamp-d.t>90?0:d.v,reduced.matches);velocity=0;wake();}
   san.addEventListener('pointerup',function(e){release(e,false);});san.addEventListener('pointercancel',function(e){release(e,true);});san.addEventListener('lostpointercapture',function(e){release(e,true);});
   san.addEventListener('contextmenu',function(e){e.preventDefault();});san.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});san.addEventListener('gesturestart',function(e){e.preventDefault();});

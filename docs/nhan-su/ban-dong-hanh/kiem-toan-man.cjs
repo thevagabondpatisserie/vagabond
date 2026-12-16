@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const { taoLogic, dichTha, hatCai, taoAm, KIEU, HINH, viTriHat, trenDay, dangGo } = require('./toan-man.js');
+const { taoLogic, dichTha, hatCai, taoAm, KIEU, HINH, viTriHat, trenDay, dangGo, quangKeo } = require('./toan-man.js');
 let count = 0;
 function test(name, run) { run(); count++; console.log('Đạt: ' + name); }
 function fresh(man) { const sounds = []; const l = taoLogic(k => sounds.push(k)); l.open(man); return { l, s: l.state, sounds }; }
@@ -87,6 +87,14 @@ test('Ba kiểu chuỗi: hạt nhỏ, không chồng nhau, dây liền khi kéo'
       const giua = cho(7, 7); assert.ok(Math.abs(giua[0] - w / 2) < 1 && giua[1] > h * .3 && giua[1] < h * .8);
     }
   }
+});
+test('Vòng tròn xoay theo ngón tay: một vòng đúng 18 hạt, ngược chiều thì lùi, qua tâm không giật', () => {
+  const w = 390, h = 670, r = w * .37;
+  const xoay = (chieu, xa) => { let p = 0; for (let i = 0; i < 360; i++) { const a = chieu * i * Math.PI / 180, b = chieu * (i + 1) * Math.PI / 180;
+    const x = Math.cos(a) * xa, y = Math.sin(a) * xa, dx = Math.cos(b) * xa - x, dy = Math.sin(b) * xa - y; p += quangKeo('vong', w / 2 + x + dx / 2, h * .44 + y + dy / 2, dx, dy, w, h); } return p; };
+  for (const xa of [r * .7, r, r * 1.25]) { assert.ok(Math.abs(xoay(1, xa) - 18) < .01); assert.ok(Math.abs(xoay(-1, xa) + 18) < .01); }
+  for (let x = -20; x <= 20; x += 2) assert.ok(Math.abs(quangKeo('vong', w / 2 + x, h * .44, 0, 10, w, h)) < .3);
+  assert.ok(Math.abs(quangKeo('doc', 1, 1, 50, w * KIEU.doc.keo, w, h) - 1) < 1e-9);
 });
 test('Gõ: chày chạm ở 60 ms rồi về chỗ, giảm chuyển động thì đứng yên', () => {
   assert.equal(dangGo(0, false).p, 0); assert.equal(dangGo(60, false).p, 1); assert.equal(dangGo(320, false).p, 0); assert.equal(dangGo(60, true).p, 0);
