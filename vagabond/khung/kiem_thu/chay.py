@@ -487,6 +487,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_nhan_da_go_727,
 	# v821 mời khách thêm ngày sinh, tích Zalo nhận quà sinh nhật Club: ô ngày sinh giỏ hàng, banner Mời vào Club (anh Việt 15/12/2026).
 	thu_moi_club_821,
+	# v878 khối Thông báo vẽ thành thẻ ảnh bánh + nút Đặt bánh có vệt sáng (anh Việt chọn kiểu A 16/12/2026).
+	thu_thong_bao_the_878,
 	# v731 màu bánh Candle trên web (máy chủ chốt dòng màu) và lịch sử đơn thành viên đọc từ hoá đơn.
 	thu_mau_banh_731,
 	# v728 in sẵn trang một bánh, một ưu đãi, một vị trí tuyển; chân trang; llms.txt (anh Việt 07/12/2026).
