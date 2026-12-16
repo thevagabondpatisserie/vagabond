@@ -106,6 +106,10 @@ BANG_VAI = (
 	# v799 (anh Việt 13/12/2026): mở Cài đặt nhân sự cho người không phải Kế toán, giám đốc.
 	# Tên khớp cham_cong.VAI_CAI_DAT_NS (ca thu_vai_cai_dat_ns_799 chốt).
 	{"vai": "VGB - Cài đặt nhân sự", "ho_so": "", "them_san": ()},
+	# v836 (anh Việt 16/12/2026): tài khoản máy riêng cho GitHub Actions đọc tóm tắt
+	# Error Log, Patch Log đã làm sạch. Không vào Desk (desk 0), không quyền doctype nào.
+	# Tên khớp giam_sat_may.VAI_GIAM_SAT (ca thu_giam_sat_may_836 chốt).
+	{"vai": "VGB - Giám sát máy", "ho_so": "", "them_san": (), "desk": 0},
 )
 
 
@@ -130,7 +134,7 @@ def dung():
 	da_them = {}
 	for muc in BANG_VAI:
 		try:
-			_dung_vai(muc["vai"])
+			_dung_vai(muc["vai"], muc.get("desk", 1))
 			# Vai bo phan don le thi khong co ho so nao de gan. Goi
 			# `_gan_vao_ho_so` voi ho so rong chi de lai mot dong bao loi
 			# "thieu ho so" trong nhat ky moi lan migrate, khong sua duoc gi.
@@ -151,13 +155,13 @@ def dung():
 	return da_them
 
 
-def _dung_vai(ten):
+def _dung_vai(ten, desk=1):
 	if frappe.db.exists("Role", ten):
 		return
 	doc = frappe.get_doc({
 		"doctype": "Role",
 		"role_name": ten,
-		"desk_access": 1,
+		"desk_access": 1 if desk else 0,
 		# Khong phai vai he thong: de nguoi dung gan va go binh thuong.
 		"is_custom": 1,
 	})

@@ -200,8 +200,9 @@ def _node(kich, tep):
 		s = (goc / t).read_text(encoding="utf-8")
 		m = re.search(r"\nfunction %s\([^)]*\) ?\{.*?\n\}" % ten, s, re.S)
 		return m.group(0)
+	# #793: màn tải của 19-ho-so-tt.js hỏi vgbManNay THẬT của khung (lời đáp muộn không vẽ đè).
 	nen = cat("00-nen.js", "h") + cat("00-nen.js", "money") + cat("09-tinh-tien-quay.js", "posChipNut") + \
-		cat("13-khuyen-mai.js", "kmHangChip")
+		cat("13-khuyen-mai.js", "kmHangChip") + "\nvar VGB_SO_VE = 0;" + cat("01-khung-app.js", "vgbManNay")
 	# Mã nguồn đọc thẳng từ đĩa trong node, kịch bản đi qua stdin: nhét cả
 	# tệp vào dòng lệnh thì vượt giới hạn độ dài tham số của hệ điều hành.
 	ma = " + ".join("require('fs').readFileSync(%s, 'utf8')" % json.dumps(str(goc / t)) for t in tep)

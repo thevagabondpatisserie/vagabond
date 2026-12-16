@@ -605,13 +605,17 @@ function pbXongKhoiRieng(name) {
    treo o man duyet vi vay. */
 function pbKhoiTang(d, hien) {
   var tt = String(d.vgb_tang_duyet || '') || 'Chờ duyệt';
+  /* v838: còn ở bậc quản lý (chưa xin, đang chờ, bị từ chối) thì hộp trạng thái quản lý trong
+     khối chọn (tangHopQl) nói thay, không hiện thêm hộp giám đốc dễ hiểu lầm. */
+  var qlTt = String(d.vgb_tang_ql_tt || '');
+  var anGd = d.docstatus === 0 && (qlTt === '' || qlTt === 'Chờ quản lý' || qlTt === 'Quản lý từ chối');
   var mau = tt === 'Đã duyệt' ? ['#ecfdf3', '#a6f4c5', '#05603a']
     : (tt === 'Từ chối' ? ['#fef2f2', '#fecaca', '#b3261e'] : ['#fffbeb', '#fde68a', '#92400e']);
   var s = '<div id="pbTang" style="display:' + (hien ? 'block' : 'none') + '">' +
     '<div class="sec">Hàng tặng không thu tiền</div>' +
     '<div class="card" style="padding:12px 14px;display:grid;gap:9px">' +
     '<div style="padding:8px 11px;background:' + mau[0] + ';border:1px solid ' + mau[1] +
-    ';border-radius:9px;font-size:12.5px;color:' + mau[2] + ';line-height:1.55">' +
+    ';border-radius:9px;font-size:12.5px;color:' + mau[2] + ';line-height:1.55' + (anGd ? ';display:none' : '') + '">' +
     '<b>' + h(tt) + '.</b> ' +
     (tt === 'Đã duyệt'
       ? 'Giám đốc đã duyệt, ghi sổ được rồi. Sửa lại món hay số tiền thì đơn quay về chờ duyệt.'
