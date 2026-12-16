@@ -1,11 +1,11 @@
-"""v835 ca TÍCH HỢP: quản lý duyệt hàng tặng tại quầy trước khi giao.
+"""v838 ca TÍCH HỢP: quản lý duyệt hàng tặng tại quầy trước khi giao.
 
 Tầng khung chốt phép thuần (trạng thái bậc quản lý, chặng, câu chặn, quyền). Tầng này hỏi điều bản giả
 không trả lời: các ô vgb_tang_ql_* có thật trên Sales Invoice; hook before_save thật giữ Chờ quản lý khi
 tờ bị lưu giả Đã duyệt; hook before_submit thật chặn ghi sổ; đổi số lượng trên tờ thật làm dấu vân lệch
-nên rơi về Chờ quản lý; người xin không tự duyệt; bản vá v835 gọi thật execute().
+nên rơi về Chờ quản lý; người xin không tự duyệt; bản vá v838 gọi thật execute().
 
-Luật bench #592: người dùng giả (email kiem835-...@example.com) có vai thật, hoá đơn thử của nen.py trong
+Luật bench #592: người dùng giả (email kiem838-...@example.com) có vai thật, hoá đơn thử của nen.py trong
 điểm lưu; bản vá chỉ thấy đơn của ca (lọc get_all) và có phép kiểm đơn ngoài phạm vi giữ nguyên.
 """
 
@@ -35,8 +35,8 @@ def _vai(ten):
 def _nguoi(tag, ten, vai):
 	for v in vai:
 		_vai(v)
-	email = "kiem835-%s-%s@example.com" % (ten, tag)
-	u = frappe.get_doc({"doctype": "User", "email": email, "first_name": "Kiểm thử 835 %s" % ten,
+	email = "kiem838-%s-%s@example.com" % (ten, tag)
+	u = frappe.get_doc({"doctype": "User", "email": email, "first_name": "Kiểm thử 838 %s" % ten,
 		"send_welcome_email": 0, "user_type": "System User", "enabled": 1, "roles": [{"role": r} for r in vai]})
 	u.flags.ignore_permissions = True
 	u.insert(ignore_permissions=True)
@@ -105,7 +105,7 @@ def _nem(nhan, ham, chu):
 		return c
 
 
-@ca("v835 thật: nhân viên lưu Hàng tặng xin quản lý thì Chờ quản lý; lưu giả Đã duyệt vẫn Chờ; ghi sổ bị chặn câu quản lý; người xin không tự duyệt; quản lý Duyệt ghi người, dấu vân; đổi số lượng rơi về Chờ; từ chối thì cả đơn Từ chối")
+@ca("v838 thật: nhân viên lưu Hàng tặng xin quản lý thì Chờ quản lý; lưu giả Đã duyệt vẫn Chờ; ghi sổ bị chặn câu quản lý; người xin không tự duyệt; quản lý Duyệt ghi người, dấu vân; đổi số lượng rơi về Chờ; từ chối thì cả đơn Từ chối")
 def _luong():
 	tag = uuid.uuid4().hex[:6]
 	nv = _nguoi(tag, "nv", ["Sales User"])
@@ -166,7 +166,7 @@ def _luong():
 		la("từ chối: bậc quản lý và cả đơn", (d.vgb_tang_ql_tt, d.vgb_tang_duyet), (ht.QL_TU_CHOI, ht.TT_TU_CHOI))
 
 
-@ca("v835 thật: giám đốc duyệt đơn tặng (_ghi_duyet) ghi luôn bậc quản lý Đã duyệt; quà VIP máy gắn (dat_hang_tang) là Không cần quản lý; giám đốc từ chối đơn chờ quản lý thì bậc quản lý cũng Từ chối")
+@ca("v838 thật: giám đốc duyệt đơn tặng (_ghi_duyet) ghi luôn bậc quản lý Đã duyệt; quà VIP máy gắn (dat_hang_tang) là Không cần quản lý; giám đốc từ chối đơn chờ quản lý thì bậc quản lý cũng Từ chối")
 def _giam_doc():
 	hd = _hoa_don(tang=True)
 	d = _ql(hd.name)
@@ -188,9 +188,9 @@ def _giam_doc():
 	dung("tin nhắc quản lý thôi gửi", not ht.con_cho_ql(hd3.name))
 
 
-@ca("v835 thật: bản vá execute() đánh dấu đơn tặng nháp cũ (ô quản lý trống) là Không cần quản lý, chạy lại không đổi; đơn đã có trạng thái và đơn ngoài phạm vi giữ nguyên")
+@ca("v838 thật: bản vá execute() đánh dấu đơn tặng nháp cũ (ô quản lý trống) là Không cần quản lý, chạy lại không đổi; đơn đã có trạng thái và đơn ngoài phạm vi giữ nguyên")
 def _ban_va():
-	from vagabond.patches import v835_tang_quan_ly as vp
+	from vagabond.patches import v838_tang_quan_ly as vp
 
 	cu = _hoa_don(tang=False)
 	co = _hoa_don(tang=False)

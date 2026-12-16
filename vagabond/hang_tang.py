@@ -167,7 +167,7 @@ CHANG = (
 )
 KHOA_CHANG = tuple(k for k, _, _ in CHANG)
 
-# QUẢN LÝ DUYỆT TẠI QUẦY (v835, anh Việt chốt 16/12/2026).
+# QUẢN LÝ DUYỆT TẠI QUẦY (v838, anh Việt chốt 16/12/2026).
 #
 # Anh Việt: *"Mấy cái hàng tặng anh đang thấy nó bị khó kiểm soát"*. Giám đốc
 # duyệt ở bước ghi sổ, lúc bánh đã ra khỏi quầy, nên duyệt chỉ còn là hợp thức
@@ -179,7 +179,7 @@ QL_CHO = "Chờ quản lý"
 QL_DUYET = "Quản lý đã duyệt"
 QL_TU_CHOI = "Quản lý từ chối"
 # Không cần bậc quản lý: quà VIP theo đợt (đã duyệt cả đợt), đơn giám đốc tự
-# lập, đơn tặng lập trước v835 (bản vá v835 đánh dấu).
+# lập, đơn tặng lập trước v838 (bản vá v838 đánh dấu).
 QL_KHONG_CAN = "Không cần quản lý"
 QL_DS = (QL_CHO, QL_DUYET, QL_TU_CHOI, QL_KHONG_CAN)
 
@@ -220,7 +220,7 @@ def chang_cua(tang_duyet, docstatus, ql_tt=""):
 	Đã ghi sổ thì là Hoàn tất, bất kể ô duyệt: máy chủ chặn ghi sổ đơn chưa
 	duyệt, nên đơn đã ghi sổ mà ô duyệt trống chỉ có thể là đơn cũ trước khi
 	có luồng duyệt. Còn nháp thì đọc ô duyệt; ô trống là Chờ duyệt.
-	v835: nháp còn chờ quản lý duyệt tại quầy là chặng Chờ quản lý, đứng trước
+	v838: nháp còn chờ quản lý duyệt tại quầy là chặng Chờ quản lý, đứng trước
 	Chờ duyệt (giám đốc).
 	"""
 	try:
@@ -610,7 +610,7 @@ TRUONG_MOI = {
 			"hidden": 1,
 			"description": "Mã lý do chọn sẵn, để báo cáo cộng theo lý do.",
 		},
-		# v835: quản lý duyệt tại quầy, trước khi giao hàng tặng.
+		# v838: quản lý duyệt tại quầy, trước khi giao hàng tặng.
 		{
 			"fieldname": "vgb_tang_ql_tt",
 			"label": "Quản lý duyệt tại quầy",
@@ -777,7 +777,7 @@ def truoc_khi_luu(doc, method=None):
 
 
 def _ql_khi_luu(doc):
-	"""v835: đặt bậc quản lý duyệt tại quầy mỗi lần lưu tờ.
+	"""v838: đặt bậc quản lý duyệt tại quầy mỗi lần lưu tờ.
 
 	Chỉ ba đường của máy được đặt Quản lý đã duyệt hay Không cần quản lý (cờ
 	`vgb_ql_may`): nút Duyệt cho giao, đơn quà VIP theo đợt, giám đốc tự lập.
@@ -838,7 +838,7 @@ def truoc_khi_ghi_so(doc, method=None):
 			"một lần để nó quay về hàng chờ duyệt.",
 			title="Đơn tặng đã đổi ruột sau khi duyệt",
 		)
-	# v835: lớp chặn thứ hai. Giám đốc duyệt thì `_ghi_duyet` đã ghi luôn bậc quản lý,
+	# v838: lớp chặn thứ hai. Giám đốc duyệt thì `_ghi_duyet` đã ghi luôn bậc quản lý,
 	# nên câu này chỉ hiện khi ô quản lý bị đặt lệch bằng đường khác.
 	cau = ql_chan(doc.get("vgb_tang_ql_tt"))
 	if cau:
@@ -953,7 +953,7 @@ def _quyen():
 
 
 def _quyen_ql():
-	"""Cổng của màn duyệt tại quầy (v835, Codex #802): người bán, kế toán, hoặc người có vai được chọn
+	"""Cổng của màn duyệt tại quầy (v838, Codex #802): người bán, kế toán, hoặc người có vai được chọn
 	làm quản lý duyệt (VAI_QL, cùng tập `ds_quan_ly` dùng). Người được chọn thì mở được màn và bấm được."""
 	if VAI_QL & set(frappe.get_roles()):
 		return
@@ -1114,7 +1114,7 @@ def _gan_tang(si, loai, ly, ma_ly_do, ghi_chu=None, ql=None):
 		si.vgb_tang_dau_van = ""
 		si.vgb_tang_nguoi_duyet = None
 		si.vgb_tang_luc_duyet = None
-	# v835: bậc quản lý duyệt tại quầy. `ql` None là giữ nguyên trạng thái đang có.
+	# v838: bậc quản lý duyệt tại quầy. `ql` None là giữ nguyên trạng thái đang có.
 	if ql:
 		for k, v in ql.items():
 			si.set(k, v)
@@ -1135,7 +1135,7 @@ def dat_hang_tang(si, ma_ly_do, them=""):
 		frappe.throw(loi)
 	if can_anh(loai):
 		frappe.throw("Lý do %s cần ảnh chứng minh, máy không tự gắn được." % ma_ly_do)
-	# v835: quà VIP theo đợt đã duyệt cả đợt, không xin quản lý duyệt lại từng đơn.
+	# v838: quà VIP theo đợt đã duyệt cả đợt, không xin quản lý duyệt lại từng đơn.
 	_gan_tang(si, loai, ly, ma_ly_do, ql={"vgb_tang_ql_tt": QL_KHONG_CAN})
 
 
@@ -1143,7 +1143,7 @@ VAI_QL = {"VGB - Quản lý cửa hàng", ROLE_GIAM_DOC, "AP Giám đốc"}
 
 
 def ds_quan_ly(tru=None):
-	"""v835: người được chọn để duyệt tặng tại quầy: tài khoản đang bật có vai Quản lý cửa
+	"""v838: người được chọn để duyệt tặng tại quầy: tài khoản đang bật có vai Quản lý cửa
 	hàng, Giám đốc hoặc AP Giám đốc. Bỏ người đang xin (không tự duyệt cho mình)."""
 	dong = frappe.get_all("Has Role", filters={"parenttype": "User", "role": ["in", sorted(VAI_QL)]},
 		fields=["parent", "role"], limit_page_length=0)
@@ -1167,7 +1167,7 @@ def ds_quan_ly(tru=None):
 
 
 def _xin_ql(si, quan_ly, ma_ly_do):
-	"""v835: các ô bậc quản lý cho một lần bấm lưu. None là giữ nguyên.
+	"""v838: các ô bậc quản lý cho một lần bấm lưu. None là giữ nguyên.
 
 	- Giám đốc tự lập: Không cần quản lý.
 	- Quà VIP theo đợt: hook tự đặt Không cần, không đụng.
@@ -1243,7 +1243,7 @@ def _bao_ql(name):
 
 
 def danh_dau_don_cu(chi=None):
-	"""Bản vá v835: đơn tặng NHÁP lập trước v835 (ô quản lý trống) đã giao hàng từ trước,
+	"""Bản vá v838: đơn tặng NHÁP lập trước v838 (ô quản lý trống) đã giao hàng từ trước,
 	không bắt quay lại xin quản lý: đặt Không cần quản lý. Giám đốc vẫn duyệt như cũ.
 	Chỉ đụng nháp, không đụng tờ đã ghi sổ. Chạy lại không đổi gì. Trả số đơn đã đánh dấu.
 	chi: danh sách tên đơn được phép đụng (ca bench truyền đơn của ca, không đụng đơn thật)."""
@@ -1346,7 +1346,7 @@ def goi_y(name):
 	except Exception:
 		gc = ""
 	ra = {"khach": ten, "ghi_chu_pancake": gc[:500], "so_anh": len(_anh_cua_to(name))}
-	# v835: danh sách quản lý để chọn, và trạng thái bậc quản lý của đơn.
+	# v838: danh sách quản lý để chọn, và trạng thái bậc quản lý của đơn.
 	ra.update(_ql_cua(name))
 	return ra
 
@@ -1370,7 +1370,7 @@ def _ql_cua(name):
 
 @frappe.whitelist()
 def ql_trang_thai(name):
-	"""v835: quầy hỏi lại đơn tặng đã được quản lý duyệt chưa (màn quầy tự đổi màu)."""
+	"""v838: quầy hỏi lại đơn tặng đã được quản lý duyệt chưa (màn quầy tự đổi màu)."""
 	_quyen_ql()
 	r = _ql_cua(name)
 	r.pop("ds_ql", None)
@@ -1394,7 +1394,7 @@ def _kiem_ql_duoc(si):
 
 @frappe.whitelist()
 def ql_duyet(name):
-	"""v835: quản lý duyệt cho giao một đơn tặng tại quầy. Ghi người, giờ, dấu vân đơn.
+	"""v838: quản lý duyệt cho giao một đơn tặng tại quầy. Ghi người, giờ, dấu vân đơn.
 
 	Khoá tờ trước khi đọc trạng thái (hai người bấm cùng lúc). Bấm lại khi đã duyệt thì trả
 	kết quả cũ, không ghi lần hai.
@@ -1423,7 +1423,7 @@ def ql_duyet(name):
 
 @frappe.whitelist()
 def ql_tu_choi(name, ly_do=""):
-	"""v835: quản lý từ chối đơn tặng tại quầy. Bắt buộc lý do, đơn về chặng Từ chối."""
+	"""v838: quản lý từ chối đơn tặng tại quầy. Bắt buộc lý do, đơn về chặng Từ chối."""
 	_quyen_ql()
 	ly = chuoi(ly_do)
 	if len(ly) < 5:
@@ -1602,7 +1602,7 @@ def _tap(diem="", chang="", loai="", tim="", ky="", tu="", den="", trang_thai=""
 			"vgb_huy", "vgb_ghi_chu", "vgb_tang_loai", "vgb_tang_ly_do",
 			"vgb_tang_duyet", "vgb_tang_nguoi_duyet", "vgb_tang_luc_duyet",
 			"vgb_tang_y_kien", "vgb_but_toan_tang",
-			# v835: bậc quản lý duyệt tại quầy.
+			# v838: bậc quản lý duyệt tại quầy.
 			"vgb_tang_ql_tt", "vgb_tang_ql", "vgb_tang_ql_nguoi_xin", "vgb_tang_ql_luc",
 			# So hoa don dien tu da xuat cho don nay. Anh Viet 02/09/2026:
 			# duyet xong con phai doi chieu voi to hoa don that, ma di tra
@@ -1621,7 +1621,7 @@ def _tap(diem="", chang="", loai="", tim="", ky="", tu="", den="", trang_thai=""
 		d["nhan_loai"] = NHAN_LOAI.get(chuoi(d.get("vgb_tang_loai")), "Chưa chọn")
 		d["da_ghi_so"] = 1 if cint(d.get("docstatus")) == 1 else 0
 		d["chang"] = chang_cua(d.get("vgb_tang_duyet"), d.get("docstatus"), d.get("vgb_tang_ql_tt"))
-		# v835: người đang xem quyết được bậc quản lý của dòng này không (nút trên màn).
+		# v838: người đang xem quyết được bậc quản lý của dòng này không (nút trên màn).
 		d["ql_duoc"] = 1 if (d["chang"] == "cho_quan_ly" and nguoi != chuoi(d.get("vgb_tang_ql_nguoi_xin"))
 			and (nguoi == chuoi(d.get("vgb_tang_ql")) or gd)) else 0
 		d["vgb_tang_ql_luc"] = str(d.get("vgb_tang_ql_luc") or "")[:16]
@@ -1855,7 +1855,7 @@ def _ghi_duyet(si, y_kien=""):
 		"vgb_tang_y_kien": chuoi(y_kien),
 		"vgb_tang_dau_van": _dau_van_cua_to(si),
 	}
-	# v835: giám đốc là bậc trên quản lý. Đơn còn chờ (hay bị) quản lý thì giám đốc duyệt là
+	# v838: giám đốc là bậc trên quản lý. Đơn còn chờ (hay bị) quản lý thì giám đốc duyệt là
 	# duyệt thay luôn bậc quản lý, ghi đúng tên giám đốc. Màn chỉ đưa nút này khi quản lý xong.
 	if chuoi(si.get("vgb_tang_ql_tt")) not in (QL_DUYET, QL_KHONG_CAN):
 		gt.update({"vgb_tang_ql_tt": QL_DUYET, "vgb_tang_ql": frappe.session.user,
@@ -1948,7 +1948,7 @@ def tu_choi(name, ly_do=""):
 		"vgb_tang_y_kien": ly,
 		"vgb_tang_dau_van": "",
 	}
-	# v835: giám đốc từ chối đơn còn chờ quản lý thì bậc quản lý cũng là Từ chối (giám đốc nằm trong VAI_QL),
+	# v838: giám đốc từ chối đơn còn chờ quản lý thì bậc quản lý cũng là Từ chối (giám đốc nằm trong VAI_QL),
 	# để quầy thấy hộp đỏ, chặng là Từ chối, và tin nhắc quản lý thôi gửi.
 	if chuoi(si.get("vgb_tang_ql_tt")) == QL_CHO:
 		gt.update({"vgb_tang_ql_tt": QL_TU_CHOI, "vgb_tang_ql": frappe.session.user, "vgb_tang_ql_luc": now_datetime()})

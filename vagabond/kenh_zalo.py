@@ -203,7 +203,7 @@ TIN = {
 		"Khách chuyển khoản đủ tiền bill tạm tính (tại bàn hoặc quầy); hệ thống tự chốt bill, quầy không thu nữa.", "thong_bao", "ban_hang"),
 	"bh_khach_can_tro_giup": ("Bán hàng, cửa hàng", "Khách cần trợ giúp tại bàn",
 		"Khách bấm chuông trên trang bàn: gọi nhân viên, xin tính tiền, xin nước đá; quầy tới bàn rồi bấm Đã tới bàn.", "viec", "ban_hang"),
-	# v835 (anh Việt 16/12/2026): quầy xin quản lý duyệt hàng tặng trước khi giao.
+	# v838 (anh Việt 16/12/2026): quầy xin quản lý duyệt hàng tặng trước khi giao.
 	"bh_tang_cho_ql": ("Bán hàng, cửa hàng", "Hàng tặng chờ quản lý duyệt tại quầy",
 		"Quầy chọn Hàng tặng và xin một quản lý duyệt; quản lý mở link, xem món, tiền, lý do rồi bấm Duyệt cho giao.", "viec", "ban_hang"),
 	"bh_dat_ban": ("Bán hàng, cửa hàng", "Đặt bàn mới",

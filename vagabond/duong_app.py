@@ -109,7 +109,7 @@ MAN = (
 	("DHUY", "Đơn đã huỷ", None),
 	("PHHUY", "Danh sách phiếu hoàn tiền", "phieu-hoan-tien"),
 	("DUYETTANG", "Duyệt đơn hàng tặng", None),
-	# v835: quản lý mở từ tin Zalo, duyệt hàng tặng tại quầy (hang_tang.ql_duyet).
+	# v838: quản lý mở từ tin Zalo, duyệt hàng tặng tại quầy (hang_tang.ql_duyet).
 	("DTQ", "Duyệt hàng tặng tại quầy", "duyet-tang-tai-quay"),
 	# v607: khách nạp tiền trước, các đơn sau trừ dần (tra_truoc_khach.py).
 	("SODU", "Số dư trả trước của khách", "so-du-tra-truoc"),

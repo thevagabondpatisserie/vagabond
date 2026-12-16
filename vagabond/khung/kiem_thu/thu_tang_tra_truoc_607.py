@@ -148,7 +148,7 @@ def _goi_luu_tang(d, anh_cu=(), **kw):
 			patch.object(ht, "_dinh_anh", _dinh), \
 			patch.object(ht, "_xin_ql", lambda *a: None), \
 			patch.dict(sys.modules, {"vagabond.ban_hang": bh}):
-		# v835: bậc quản lý tại quầy có ca riêng (thu_tang_quan_ly_835); ở đây giữ nguyên trạng thái.
+		# v838: bậc quản lý tại quầy có ca riêng (thu_tang_quan_ly_838); ở đây giữ nguyên trạng thái.
 		return ht.luu_tang("SI-95631", **kw), dinh
 
 

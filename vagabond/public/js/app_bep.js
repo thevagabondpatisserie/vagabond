@@ -3411,7 +3411,7 @@ function sheet(title, items, cur, onPick, searchable) {
   var ov = document.createElement('div'); ov.className = 'sh';
   var box = document.createElement('div'); box.className = 'shb';
   var hd = '<div class="shh"><b>' + h(title) + '</b><div class="x" role="button" tabindex="0" aria-label="Đóng" data-phim="1">&times;</div></div>';
-  /* v835: searchable === 'tim' là ô tìm không có nút quét mã vạch (danh sách người, không phải hàng hoá). */
+  /* v838: searchable === 'tim' là ô tìm không có nút quét mã vạch (danh sách người, không phải hàng hoá). */
   if (searchable) hd += '<div style="padding:10px 14px 4px;display:flex;gap:8px"><input class="nt" placeholder="Tìm nhanh..." style="height:46px;padding:0 12px;flex:1">' +
     (searchable === 'tim' ? '' : '<button class="nt" id="shQuet" title="Quét mã vạch" style="height:46px;width:54px;flex:none;font-size:20px;cursor:pointer">&#128247;</button>') + '</div>';
   box.innerHTML = hd + '<div class="shl" role="listbox" aria-label="' + h(title) + '"></div>';
@@ -7137,7 +7137,7 @@ function vgbGo(k) {
   if (k === 'DSTTNB') return go(scrTTNB);
   if (k === 'DUYETTANG') { dtgChang = ''; return go(scrDuyetTang); }
   if (k === 'SOTANG') { dtgChang = 'hoan_tat'; return go(scrDuyetTang); }
-  /* v835: quản lý mở từ tin Zalo, chip Chờ quản lý bật sẵn. */
+  /* v838: quản lý mở từ tin Zalo, chip Chờ quản lý bật sẵn. */
   if (k === 'DTQ') { dtgChang = 'cho_quan_ly'; dtgDiem = ''; dtgLoai = ''; dtgTim = ''; dtgKy = ''; return go(scrDuyetTang); }
   if (k === 'SODU') return go(scrSoDuTraTruoc);
   if (k === 'HDMUA') return go(scrHdMua);
@@ -20620,7 +20620,7 @@ function pbXongKhoiRieng(name) {
    treo o man duyet vi vay. */
 function pbKhoiTang(d, hien) {
   var tt = String(d.vgb_tang_duyet || '') || 'Chờ duyệt';
-  /* v835: còn ở bậc quản lý (chưa xin, đang chờ, bị từ chối) thì hộp trạng thái quản lý trong
+  /* v838: còn ở bậc quản lý (chưa xin, đang chờ, bị từ chối) thì hộp trạng thái quản lý trong
      khối chọn (tangHopQl) nói thay, không hiện thêm hộp giám đốc dễ hiểu lầm. */
   var qlTt = String(d.vgb_tang_ql_tt || '');
   var anGd = d.docstatus === 0 && (qlTt === '' || qlTt === 'Chờ quản lý' || qlTt === 'Quản lý từ chối');
@@ -29029,7 +29029,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '835';
+var APPVER = '838';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -58991,7 +58991,7 @@ async function scrDuyetTang() {
     'Quản lý duyệt tại quầy trước khi giao, giám đốc duyệt khi ghi sổ.' +
     '</div>' +
     '<div style="margin-top:9px;display:flex;gap:18px;flex-wrap:wrap">' +
-    /* v835: tiền đơn còn chờ quản lý duyệt tại quầy. */
+    /* v838: tiền đơn còn chờ quản lý duyệt tại quầy. */
     (kq.tien_cho_ql ? '<div><div style="font-size:12px;color:#8a8f9c">CHỜ QUẢN LÝ</div>' +
       '<b style="font-size:19px;color:#9a3412">' + money(kq.tien_cho_ql) + ' đ</b></div>' : '') +
     '<div><div style="font-size:12px;color:#8a8f9c">ĐANG CHỜ DUYỆT</div>' +
@@ -59137,7 +59137,7 @@ function dtgThan(r, kq) {
   s += d('Loại tặng', ct.nhan_loai);
   s += d('Lý do tặng', ct.vgb_tang_ly_do);
   s += d('Người lập', ct.owner_ten || ct.owner);
-  /* v835: bậc quản lý duyệt tại quầy. */
+  /* v838: bậc quản lý duyệt tại quầy. */
   if (r.vgb_tang_ql_tt) {
     s += d('Quản lý tại quầy', r.vgb_tang_ql_tt + (r.vgb_tang_ql_ten ? ': ' + r.vgb_tang_ql_ten : '') +
       (r.vgb_tang_ql_luc && r.vgb_tang_ql_tt !== 'Chờ quản lý' ? ' · ' + r.vgb_tang_ql_luc : ''),
@@ -59169,14 +59169,14 @@ function dtgThan(r, kq) {
       'border-radius:8px;font-size:12.5px;color:#b3261e;line-height:1.55"><b>Chưa duyệt được, còn thiếu:</b>' +
       thieu.map(function (c) { return '<div>- ' + h(c) + '</div>'; }).join('') + '</div>';
   }
-  /* v835: giám đốc mở đơn còn chờ quản lý thì vẫn bấm Duyệt đơn như cũ: duyệt đơn tính luôn bước quản lý
+  /* v838: giám đốc mở đơn còn chờ quản lý thì vẫn bấm Duyệt đơn như cũ: duyệt đơn tính luôn bước quản lý
      (máy chủ _ghi_duyet). Ca staging #296 giám đốc duyệt một đơn tặng mới lập phải ghi sổ được. */
   if (r.chang === 'cho_quan_ly' && kq.duyet_duoc && !r.da_ghi_so) {
     s += '<div style="margin-top:10px;font-size:12.5px;color:#9a3412">Đơn còn chờ ' + h(r.vgb_tang_ql_ten || 'quản lý') +
       ' duyệt tại quầy. Giám đốc duyệt đơn thì tính luôn bước quản lý.</div>';
   }
   if (r.chang === 'cho_quan_ly' && !kq.duyet_duoc) {
-    /* v835: bậc quản lý. Người được xin thấy hai nút; người khác chỉ thấy đang chờ ai. */
+    /* v838: bậc quản lý. Người được xin thấy hai nút; người khác chỉ thấy đang chờ ai. */
     if (r.ql_duoc && !thieu.length) {
       s += '<div style="display:flex;gap:9px;margin-top:10px">' +
         '<button class="btn gh" data-dtgqltc="' + h(r.name) + '" style="flex:1;margin:0">✖️ Từ chối</button>' +
@@ -59226,7 +59226,7 @@ async function dtgBam(ev) {
     return go(scrDuyetTang, true);
   }
 
-  /* v835: quản lý duyệt hoặc từ chối hàng tặng tại quầy. */
+  /* v838: quản lý duyệt hoặc từ chối hàng tặng tại quầy. */
   t = ev.target.closest('[data-dtgqlok]');
   if (t) {
     var maQ = t.getAttribute('data-dtgqlok');
@@ -67736,7 +67736,7 @@ function tangTachCu(cd, d) {
 
 /* Kiểm như máy chủ để nút sáng hay mờ và nói thiếu gì. Máy chủ vẫn kiểm
    lại, đây chỉ để người lập thấy trước. */
-/* v835 (anh Việt chốt 16/12/2026): quầy xin MỘT quản lý duyệt trước khi giao hàng tặng.
+/* v838 (anh Việt chốt 16/12/2026): quầy xin MỘT quản lý duyệt trước khi giao hàng tặng.
    Giám đốc tự lập, quà VIP theo đợt, đơn quản lý đã duyệt thì không hiện phần chọn. */
 var TANG_QL = { cho: 'Chờ quản lý', duyet: 'Quản lý đã duyệt', tu_choi: 'Quản lý từ chối', khong: 'Không cần quản lý' };
 var tangHoiQl = {};
@@ -67857,7 +67857,7 @@ function tangVeForm(px, o, cd, st, gy) {
     s += '<div style="margin-top:10px;padding:8px 10px;background:#f8fafc;border-radius:9px;font-size:12.5px;color:#3e4c59">' +
       'Lưu thành: <b id="' + px + 'TgXem">' + h(xem) + '</b></div>';
   }
-  /* v835: chọn quản lý duyệt tại quầy. Tới 8 người thì danh sách nút, mỗi nút một dòng giải thích.
+  /* v838: chọn quản lý duyệt tại quầy. Tới 8 người thì danh sách nút, mỗi nút một dòng giải thích.
      Hơn 8 người (Codex #802, AGENTS bep điều 2) thì một thẻ giá trị đang chọn, chạm mở sheet có ô tìm. */
   if (tangCanQl(gy, st)) {
     var ds = gy.ds_ql || [];
@@ -67914,7 +67914,7 @@ async function tangGan(px, d, layGhiChu, sauLuu) {
     st = tangTachCu(cd, d);
     st.anh = [];
     st.soAnhCu = gy.so_anh || 0;
-    /* v835: xin lại thì chọn sẵn người đã xin lần trước. */
+    /* v838: xin lại thì chọn sẵn người đã xin lần trước. */
     st.ql = (gy.ql_tt === TANG_QL.cho || gy.ql_tt === TANG_QL.tu_choi) ? (gy.ql || '') : '';
     tangChon[px + d.name] = st;
   }
@@ -68001,7 +68001,7 @@ async function tangGan(px, d, layGhiChu, sauLuu) {
   };
 }
 
-/* v835: đơn đang chờ quản lý thì hỏi lại mỗi 10 giây; quản lý bấm xong thì vẽ lại màn (khối
+/* v838: đơn đang chờ quản lý thì hỏi lại mỗi 10 giây; quản lý bấm xong thì vẽ lại màn (khối
    chuyển xanh hoặc đỏ). Dừng khi khối không còn trên màn hay đã có quyết định. Một bộ hẹn
    giờ cho mỗi khối, mở lại màn không chồng thêm. */
 function tangTheoQl(px, name, gy, sauLuu) {

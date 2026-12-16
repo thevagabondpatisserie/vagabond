@@ -64,7 +64,7 @@ function mayChu(tuy) {
       goi.push({ m: m, a: a });
       if (tuy[m]) { var r = tuy[m](a); return r instanceof Promise ? r : Promise.resolve(r); }
       if (m === 'vagabond.hang_tang.cai_dat') return Promise.resolve(CAI_DAT_TANG);
-      /* v835: các ca v607 dựng như giám đốc tự lập (không qua bậc quản lý); bậc quản lý có ca riêng ở cuối tệp. */
+      /* v838: các ca v607 dựng như giám đốc tự lập (không qua bậc quản lý); bậc quản lý có ca riêng ở cuối tệp. */
       if (m === 'vagabond.hang_tang.goi_y') return Promise.resolve({ khach: 'Nguyễn Hoàng Việt', ghi_chu_pancake: 'Bánh tặng', so_anh: 0, tu_lap_khong_can: 1 });
       if (m === 'vagabond.hang_tang.luu_tang') return Promise.resolve({ ok: 1, cau_thieu: [] });
       if (m === 'vagabond.tra_truoc_khach.ap_dung') return Promise.resolve({ ok: 1 });
@@ -638,9 +638,9 @@ function chuTrongKhoi(k) { return k.tl.getElementById('pbTgForm').innerHTML; }
     bang('không có khung thiếu', s.indexOf('Chưa duyệt được, còn thiếu'), -1);
   });
 
-  /* v835 (bench staging #296): giám đốc mở đơn còn chờ quản lý vẫn có nút Duyệt đơn (duyệt tính luôn bước quản lý);
+  /* v838 (bench staging #296): giám đốc mở đơn còn chờ quản lý vẫn có nút Duyệt đơn (duyệt tính luôn bước quản lý);
      quản lý được xin có Duyệt cho giao; người khác chỉ thấy đang chờ ai. */
-  await ca('v835 màn duyệt: đơn Chờ quản lý: giám đốc có Duyệt đơn, quản lý được xin có Duyệt cho giao, người khác không có nút', async function () {
+  await ca('v838 màn duyệt: đơn Chờ quản lý: giám đốc có Duyệt đơn, quản lý được xin có Duyệt cho giao, người khác không có nút', async function () {
     var m = manDuyet({ mon: [], anh: [], cau_thieu: [] });
     var cho = { name: 'SI-95631', vgb_tang_duyet: 'Chờ duyệt', da_ghi_so: 0, chang: 'cho_quan_ly', vgb_tang_ql_tt: 'Chờ quản lý', vgb_tang_ql_ten: 'Quản Lý Mẫu A' };
     var gd = m.g.dtgThan(Object.assign({ ql_duoc: 1 }, cho), { duyet_duoc: 1 });
@@ -987,12 +987,12 @@ function chuTrongKhoi(k) { return k.tl.getElementById('pbTgForm').innerHTML; }
     bang('gửi giảm tay 10.000 (máy chủ tự cộng phần riêng)', sd.map(function (x) { return x.a.giam_gia; }), [10000]);
   });
 
-  /* v835 (anh Việt chốt 16/12/2026): quầy xin một quản lý duyệt hàng tặng trước khi giao. */
+  /* v838 (anh Việt chốt 16/12/2026): quầy xin một quản lý duyệt hàng tặng trước khi giao. */
   var DS_QL = [{ u: 'ql1@gia', u_ten: 'Quản Lý Mẫu A', giai: 'Quản lý cửa hàng' }, { u: 'gd@gia', u_ten: 'Giám Đốc Mẫu', giai: 'Giám đốc' }];
   function gyQl(o) {
     return function () { return Object.assign({ khach: 'Chị Mai', ghi_chu_pancake: '', so_anh: 0, ql_tt: '', tu_lap_khong_can: 0, ds_ql: DS_QL }, o || {}); };
   }
-  await ca('v835 quầy: chưa chọn quản lý thì không gọi máy chủ và nói rõ; chọn quản lý thì luu_tang gửi đúng người, nút là Gửi quản lý duyệt', async function () {
+  await ca('v838 quầy: chưa chọn quản lý thì không gọi máy chủ và nói rõ; chọn quản lý thì luu_tang gửi đúng người, nút là Gửi quản lý duyệt', async function () {
     var k = await moKhoiTang({ 'vagabond.hang_tang.goi_y': gyQl() });
     dung('nút ghi Gửi quản lý duyệt', k.mot('#pbTgLuu').textContent.indexOf('Gửi quản lý duyệt') >= 0);
     bang('danh sách quản lý để chọn', k.tat('[data-tgql]').map(function (b) { return b.getAttribute('data-tgql'); }), ['ql1@gia', 'gd@gia']);
@@ -1007,7 +1007,7 @@ function chuTrongKhoi(k) { return k.tl.getElementById('pbTgForm').innerHTML; }
     bang('gửi đúng quản lý', g.map(function (x) { return [x.a.ma_ly_do, x.a.quan_ly]; }), [['V1', 'ql1@gia']]);
   });
 
-  await ca('v835 quầy: đơn đang chờ quản lý hiện hộp cam nói chờ ai; quản lý đã duyệt thì hộp xanh, không còn mục chọn quản lý; giám đốc tự lập không thấy mục chọn', async function () {
+  await ca('v838 quầy: đơn đang chờ quản lý hiện hộp cam nói chờ ai; quản lý đã duyệt thì hộp xanh, không còn mục chọn quản lý; giám đốc tự lập không thấy mục chọn', async function () {
     var k = await moKhoiTang({ 'vagabond.hang_tang.goi_y': gyQl({ ql_tt: 'Chờ quản lý', ql: 'ql1@gia', ql_ten: 'Quản Lý Mẫu A', ql_luc_xin: '10:16' }) },
       { vgb_tang_loai: 'vip', vgb_tang_ma_ly_do: 'V1', vgb_tang_ly_do: 'Tặng sinh nhật khách: Chị Mai' });
     dung('hộp chờ nói tên quản lý', chuTrongKhoi(k).indexOf('Đang chờ Quản Lý Mẫu A duyệt') >= 0);
@@ -1035,7 +1035,7 @@ function chuTrongKhoi(k) { return k.tl.getElementById('pbTgForm').innerHTML; }
   });
 
   /* Codex #802 vòng 2 (AGENTS bep điều 2): hơn 8 quản lý thì một thẻ chạm mở sheet có ô tìm, không xổ 9 nút. */
-  await ca('v835 quầy: hơn 8 quản lý thì thẻ chọn mở sheet có ô tìm (không nút quét), chọn rồi gửi đúng người', async function () {
+  await ca('v838 quầy: hơn 8 quản lý thì thẻ chọn mở sheet có ô tìm (không nút quét), chọn rồi gửi đúng người', async function () {
     var nhieu = [];
     for (var i = 1; i <= 9; i++) nhieu.push({ u: 'ql' + i + '@gia', u_ten: 'Quản Lý Mẫu ' + i, giai: 'Quản lý cửa hàng' });
     var k = await moKhoiTang({ 'vagabond.hang_tang.goi_y': gyQl({ ds_ql: nhieu }) });

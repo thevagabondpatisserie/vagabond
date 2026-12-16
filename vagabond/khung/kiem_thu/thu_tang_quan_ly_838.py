@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v835: hàng tặng phải được quản lý duyệt tại quầy trước khi giao (anh Việt chốt 16/12/2026).
+"""v838: hàng tặng phải được quản lý duyệt tại quầy trước khi giao (anh Việt chốt 16/12/2026).
 
 Các ca chốt:
   1. Trạng thái bậc quản lý sau mỗi lần lưu: đơn tặng mới là Chờ quản lý, quà theo đợt là Không cần,
@@ -59,7 +59,7 @@ def _co_flags(d):
 	return d
 
 
-@ca("v835 quản lý duyệt tặng: trạng thái sau mỗi lần lưu (thuần)")
+@ca("v838 quản lý duyệt tặng: trạng thái sau mỗi lần lưu (thuần)")
 def _():
 	m = ht.ql_trang_thai_moi
 	la("đơn tặng mới chờ quản lý", m("", True, False, "", "x"), ht.QL_CHO)
@@ -72,7 +72,7 @@ def _():
 	la("đơn cũ đánh dấu Không cần giữ nguyên", m(ht.QL_KHONG_CAN, True, False, "", "b"), ht.QL_KHONG_CAN)
 
 
-@ca("v835 quản lý duyệt tặng: chặng Chờ quản lý đứng trước Chờ duyệt, câu chặn giám đốc")
+@ca("v838 quản lý duyệt tặng: chặng Chờ quản lý đứng trước Chờ duyệt, câu chặn giám đốc")
 def _():
 	la("chặng đầu là Chờ quản lý", ht.KHOA_CHANG[0], "cho_quan_ly")
 	la("nháp chờ quản lý", ht.chang_cua("", 0, ht.QL_CHO), "cho_quan_ly")
@@ -86,7 +86,7 @@ def _():
 	la("giám đốc đã từ chối thì chặng Từ chối dù ô quản lý còn Chờ", ht.chang_cua(ht.TT_TU_CHOI, 0, ht.QL_CHO), "tu_choi")
 
 
-@ca("v835 quản lý duyệt tặng: hook lưu không cho tự đặt Quản lý đã duyệt")
+@ca("v838 quản lý duyệt tặng: hook lưu không cho tự đặt Quản lý đã duyệt")
 def _():
 	# Đang chờ trong cơ sở dữ liệu, ai đó sửa thẳng ô thành Đã duyệt (Desk, frappe.client.set_value).
 	truoc = Don(**_don(vgb_tang_ql_tt=ht.QL_CHO))
@@ -106,7 +106,7 @@ def _():
 	la("đường máy đặt Không cần", d["vgb_tang_ql_tt"], ht.QL_KHONG_CAN)
 
 
-@ca("v835 quản lý duyệt tặng: đổi ruột sau khi quản lý duyệt thì xin lại; bỏ Hàng tặng thì xoá")
+@ca("v838 quản lý duyệt tặng: đổi ruột sau khi quản lý duyệt thì xin lại; bỏ Hàng tặng thì xoá")
 def _():
 	goc = _don()
 	dau = ht._dau_van_cua_to(Don(**goc))
@@ -140,7 +140,7 @@ def _voi(nguoi, gd=False, ds=None):
 	return tra
 
 
-@ca("v835 quản lý duyệt tặng: xin duyệt phải chọn đúng một quản lý khác mình")
+@ca("v838 quản lý duyệt tặng: xin duyệt phải chọn đúng một quản lý khác mình")
 def _():
 	tra = _voi("thungan@gia")
 	try:
@@ -168,7 +168,7 @@ def _():
 		tra()
 
 
-@ca("v835 quản lý duyệt tặng: chỉ người được xin hoặc giám đốc quyết, người xin không tự duyệt")
+@ca("v838 quản lý duyệt tặng: chỉ người được xin hoặc giám đốc quyết, người xin không tự duyệt")
 def _():
 	si = Don(**_don(vgb_tang_ql_tt=ht.QL_CHO, vgb_tang_ql="ql1@gia", vgb_tang_ql_nguoi_xin="thungan@gia"))
 	for nguoi, gd, duoc in (("ql1@gia", False, True), ("gd@gia", True, True), ("ql2@gia", False, False),
@@ -186,7 +186,7 @@ def _():
 		frappe.ValidationError)
 
 
-@ca("v835 quản lý duyệt tặng (Codex #802): người chỉ có vai Quản lý cửa hàng mở được màn duyệt và bấm được; người không vai nào bị chặn")
+@ca("v838 quản lý duyệt tặng (Codex #802): người chỉ có vai Quản lý cửa hàng mở được màn duyệt và bấm được; người không vai nào bị chặn")
 def _():
 	cu = (frappe.get_roles, ht._quyen)
 	chan = []
@@ -211,7 +211,7 @@ def _():
 		frappe.get_roles, ht._quyen = cu
 
 
-@ca("v835 quản lý duyệt tặng: ghi sổ bị chặn khi quản lý chưa duyệt hoặc đã từ chối")
+@ca("v838 quản lý duyệt tặng: ghi sổ bị chặn khi quản lý chưa duyệt hoặc đã từ chối")
 def _():
 	dau = ht._dau_van_cua_to(Don(**_don()))
 	for tt in (ht.QL_CHO, ht.QL_TU_CHOI):
@@ -230,7 +230,7 @@ def _():
 		dung("quản lý đã duyệt thì không chặn vì bậc quản lý", "quản lý" not in str(e).lower())
 
 
-@ca("v835 quản lý duyệt tặng: danh sách người duyệt bỏ người xin, tài khoản tắt, quản lý trước giám đốc")
+@ca("v838 quản lý duyệt tặng: danh sách người duyệt bỏ người xin, tài khoản tắt, quản lý trước giám đốc")
 def _():
 	cu = frappe.get_all
 
@@ -251,7 +251,7 @@ def _():
 	la("mỗi người có dòng giải thích", [bool(r["giai"]) for r in ds], [True, True])
 
 
-@ca("v835 quản lý duyệt tặng: tin Zalo nhóm quầy không mang tiền, nói rõ quầy đang chờ")
+@ca("v838 quản lý duyệt tặng: tin Zalo nhóm quầy không mang tiền, nói rõ quầy đang chờ")
 def _():
 	tieu, dong = ht.soan_tin_ql("#95001", "TCV", 2, "Tặng sinh nhật khách: Chị Giả", "Thu ngân Giả", "Quản lý Giả")
 	la("tiêu đề", tieu, "Quầy TCV xin duyệt hàng tặng 2 món")

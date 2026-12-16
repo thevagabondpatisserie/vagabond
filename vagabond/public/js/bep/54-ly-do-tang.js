@@ -44,7 +44,7 @@ function tangTachCu(cd, d) {
 
 /* Kiểm như máy chủ để nút sáng hay mờ và nói thiếu gì. Máy chủ vẫn kiểm
    lại, đây chỉ để người lập thấy trước. */
-/* v835 (anh Việt chốt 16/12/2026): quầy xin MỘT quản lý duyệt trước khi giao hàng tặng.
+/* v838 (anh Việt chốt 16/12/2026): quầy xin MỘT quản lý duyệt trước khi giao hàng tặng.
    Giám đốc tự lập, quà VIP theo đợt, đơn quản lý đã duyệt thì không hiện phần chọn. */
 var TANG_QL = { cho: 'Chờ quản lý', duyet: 'Quản lý đã duyệt', tu_choi: 'Quản lý từ chối', khong: 'Không cần quản lý' };
 var tangHoiQl = {};
@@ -165,7 +165,7 @@ function tangVeForm(px, o, cd, st, gy) {
     s += '<div style="margin-top:10px;padding:8px 10px;background:#f8fafc;border-radius:9px;font-size:12.5px;color:#3e4c59">' +
       'Lưu thành: <b id="' + px + 'TgXem">' + h(xem) + '</b></div>';
   }
-  /* v835: chọn quản lý duyệt tại quầy. Tới 8 người thì danh sách nút, mỗi nút một dòng giải thích.
+  /* v838: chọn quản lý duyệt tại quầy. Tới 8 người thì danh sách nút, mỗi nút một dòng giải thích.
      Hơn 8 người (Codex #802, AGENTS bep điều 2) thì một thẻ giá trị đang chọn, chạm mở sheet có ô tìm. */
   if (tangCanQl(gy, st)) {
     var ds = gy.ds_ql || [];
@@ -222,7 +222,7 @@ async function tangGan(px, d, layGhiChu, sauLuu) {
     st = tangTachCu(cd, d);
     st.anh = [];
     st.soAnhCu = gy.so_anh || 0;
-    /* v835: xin lại thì chọn sẵn người đã xin lần trước. */
+    /* v838: xin lại thì chọn sẵn người đã xin lần trước. */
     st.ql = (gy.ql_tt === TANG_QL.cho || gy.ql_tt === TANG_QL.tu_choi) ? (gy.ql || '') : '';
     tangChon[px + d.name] = st;
   }
@@ -309,7 +309,7 @@ async function tangGan(px, d, layGhiChu, sauLuu) {
   };
 }
 
-/* v835: đơn đang chờ quản lý thì hỏi lại mỗi 10 giây; quản lý bấm xong thì vẽ lại màn (khối
+/* v838: đơn đang chờ quản lý thì hỏi lại mỗi 10 giây; quản lý bấm xong thì vẽ lại màn (khối
    chuyển xanh hoặc đỏ). Dừng khi khối không còn trên màn hay đã có quyết định. Một bộ hẹn
    giờ cho mỗi khối, mở lại màn không chồng thêm. */
 function tangTheoQl(px, name, gy, sauLuu) {

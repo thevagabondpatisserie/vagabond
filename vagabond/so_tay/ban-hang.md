@@ -616,7 +616,7 @@ Từ khoá: hàng tặng, biếu tặng, quà tặng, đền bù, KOL, marketing
 |---|---|---|
 | Thu ngân, Sales | Bán tại quầy (/ban-tai-quay); Doanh số (/doanh-so) | [[Gửi quản lý duyệt]] |
 
-Khách không trả tiền, hoá đơn vẫn xuất nguyên giá, nguyên thuế theo luật hàng biếu tặng. Từ v835 phải có quản lý duyệt rồi mới giao hàng tặng cho khách.
+Khách không trả tiền, hoá đơn vẫn xuất nguyên giá, nguyên thuế theo luật hàng biếu tặng. Từ v838 phải có quản lý duyệt rồi mới giao hàng tặng cho khách.
 
 **Các bước**
 1. Tính tiền như thường, chọn Hàng tặng, bấm [[Thu tiền]]. Đơn online thì mở Chi tiết đơn bên Doanh số, bấm chip Hàng tặng.
@@ -662,7 +662,7 @@ Quầy chọn Hàng tặng thì phải xin một quản lý duyệt trước khi
 **Lưu ý**
 - Danh sách chọn gồm tài khoản có vai VGB - Quản lý cửa hàng, Giám đốc, AP Giám đốc. Quản trị gán vai thì người đó mới hiện.
 - Sửa món, số tiền hay đổi lý do sau khi quản lý duyệt thì phải xin lại.
-- Quà VIP theo đợt, đơn giám đốc tự lập và đơn tặng lập trước v835 không cần bước này.
+- Quà VIP theo đợt, đơn giám đốc tự lập và đơn tặng lập trước v838 không cần bước này.
 - Giám đốc vẫn duyệt lần cuối khi ghi sổ.
 
 ## Giám đốc duyệt đơn hàng tặng

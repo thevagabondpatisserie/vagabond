@@ -12,10 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v835
+## v838
 - Bán hàng tặng: lập đơn và chọn lý do tặng
 - Quản lý duyệt hàng tặng tại quầy
 - Giám đốc duyệt đơn hàng tặng
+
+## v835
+- Báo cáo BC19: đơn web đến từ Google và các kênh khác
 
 ## v827
 - Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
