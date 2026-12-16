@@ -463,8 +463,8 @@ for(const pet of context.pets){
 }
 vm.runInContext(fs.readFileSync(path.join(__dirname,'hat-dau.js'),'utf8'),context);
 context.beanMode=true;
-// Dấu vân tay năm hạt trước khi thay món quà, gồm tọa độ và màu từng khối.
-const beanFingerprints={"dau-cam-on":"5684836b117b3becca29920c3427db12f71d720198da1460fe3776c5b6fa1f3a","dau-tra-sua":"7f3d0aeab76265b4898d7550842c7e55fbbd5eb5010dc721413c53b70db2c018","dau-ca-phe":"48ed5ea0e2d24a72d942cd3bf1a433903893ecac263820ca71ebd3fa6f1880e2","dau-bua-trua":"6340a4227b5010257839c38cd9655cffea7b5d5c7102adc7208d1a0363cc12fe","dau-do-tay":"f0e6cc5558adbd80a14321adc9308399d04d215fd445d79bf16b5410888b7054"};
+// Dấu vân tay bảy hạt trước khi thêm Tịnh tâm, gồm tọa độ và màu từng khối.
+const beanFingerprints={"dau-banh-trang-tron":"10f161a8f87d78b6000fdbd9150a4f47ffa35d6f509f4f4a99990a89ae98a3b0","dau-mon-khac":"a6ec96863d9c52fe13ca50f9c7ae4882c071f76960775ba8c57da8bbae8b7130","dau-cam-on":"5684836b117b3becca29920c3427db12f71d720198da1460fe3776c5b6fa1f3a","dau-tra-sua":"7f3d0aeab76265b4898d7550842c7e55fbbd5eb5010dc721413c53b70db2c018","dau-ca-phe":"48ed5ea0e2d24a72d942cd3bf1a433903893ecac263820ca71ebd3fa6f1880e2","dau-bua-trua":"6340a4227b5010257839c38cd9655cffea7b5d5c7102adc7208d1a0363cc12fe","dau-do-tay":"f0e6cc5558adbd80a14321adc9308399d04d215fd445d79bf16b5410888b7054"};
 for(const [id,expected] of Object.entries(beanFingerprints)){
   const actual=require('node:crypto').createHash('sha256').update(JSON.stringify(collect(context.build(id,'chao',2)))).digest('hex');
   if(actual!==expected)throw Error('Đổi khối hạt cũ: '+id);
@@ -576,7 +576,7 @@ for(const pet of context.window.HAT_DAU.pets){
     try{checkBean(broken);}catch(e){beanMutations++;continue;}throw Error('Lọt đột biến đậu: '+kind);
   }
 }
-console.log(`Đậu: 7 hình, ${beanAngles} góc không cắt khung; mắt và tay liền; bắt ${beanMutations}/21 đột biến; 5 hạt và 8 dấu vân tay cũ giữ nguyên.`);
+console.log(`Đậu: 7 hình, ${beanAngles} góc không cắt khung; mắt và tay liền; bắt ${beanMutations}/21 đột biến; 7 hạt và 8 dấu vân tay cũ giữ nguyên.`);
 
 let beanDetailMutations=0;
 for(const kind of ['mouth','eye','blush','lid','divider','chopsticks']){
@@ -592,3 +592,144 @@ for(const kind of ['mouth','eye','blush','lid','divider','chopsticks']){
   throw Error('Lọt đột biến chi tiết đậu: '+kind);
 }
 console.log(`Chi tiết đậu: mặt rõ, món quà cách miệng ở năm góc, bento hai ngăn; bắt ${beanDetailMutations}/6 đột biến.`);
+
+// Bộ Tịnh tâm: kiểm khối thật, không chỉ metadata.
+vm.runInContext(fs.readFileSync(path.join(__dirname,'tinh-tam.js'),'utf8'),context);
+context.beanMode=false;context.calmMode=true;
+const calm=(id,pose='nghi',step=0,turn=0)=>context.build(id,pose,2,step,turn);
+function checkCalmFace(root){
+  const body=beanPart(root,'body'),fine=beanPart(root,'features'),columns=new Map();
+  for(const v of fine){const k=v[0]+','+v[1];if(!columns.has(k))columns.set(k,[]);columns.get(k).push(v[2]);}
+  if(!fine.some(v=>v[3]==='#3b2f2a')||!fine.some(v=>v[3]==='#f58fa8'))throw Error('Thiếu mặt Tịnh tâm');
+  for(const [key,zs] of columns){const [x,y]=key.split(',').map(Number),base=Math.max(...body.filter(v=>v[0]===Math.round(x/4)&&v[1]===Math.round(y/4)).map(v=>v[2]));zs.sort((a,b)=>a-b);if(zs[0]!==base*4+2||zs.some((z,i)=>i&&z!==zs[i-1]+1))throw Error('Mắt Tịnh tâm rời mặt');}
+}
+function checkBeads(root){
+  const beads=root.children.filter(g=>g.userData.part.startsWith('bead-'));
+  if(beads.length!==18)throw Error('Sai 18 hạt');
+  const world=beads.map(b=>collect({...root,children:[b]}).cells);
+  for(let i=0;i<beads.length;i++){
+    const data=beads[i].children[0].userData.voxels;
+    if(data.filter(v=>v[3]==='#e0b184').length!==1)throw Error('Hạt thiếu một đốm sáng');
+    // Khoảng cách giữa hai hộp voxel, kể cả tiếp xúc cạnh hoặc góc.
+    let gap=Infinity;
+    for(const a of world[i])for(const b of world[(i+1)%18]){
+      const d=a.slice(0,3).map((n,k)=>Math.max(0,Math.abs(n-b[k])-1));
+      gap=Math.min(gap,Math.hypot(...d));
+    }
+    if(gap<1||gap>2)throw Error('Hai hạt kề nhau chạm khối hoặc khe ngoài 1 tới 2 khối');
+  }
+  const cord=beanPart(root,'cord');
+  if(cord.some(v=>v[3]!=='#f6d27a')||extent(cord,2)!==1)throw Error('Dây không mảnh một khối màu vàng');
+}
+function checkContact(root,hit){
+  const world=name=>collect({...root,children:root.children.filter(g=>g.userData.part===name)}).cells;
+  const body=world('body'),head=world('mallet').filter(v=>v[3]==='#d8485e');
+  const touches=head.some(v=>body.some(b=>v.slice(0,3).every((n,i)=>Math.abs(n-b[i])<=.75)));
+  if(touches!==hit)throw Error('Sai tiếp xúc chày');
+}
+// Tỉ lệ và các chi tiết nhận diện: chặn thân dẹt, đệm nóng, quai kín, tua mỏng.
+function extent(data,axis,scale=1){return (Math.max(...data.map(v=>v[axis]))-Math.min(...data.map(v=>v[axis]))+1)*scale;}
+function checkCalmShape(root,id,pose){
+  const body=beanPart(root,'body');
+  if(id==='go-mo'){
+    if(extent(body,0)!==20||extent(body,1)/extent(body,0)<.85||extent(body,2)<17)throw Error('Mõ còn dẹt');
+    for(const color of ['#b9633f','#d5855c'])if(!body.some(v=>v[3]===color))throw Error('Thiếu màu gỗ');
+    const pad=beanPart(root,'cushion');
+    if(extent(pad,0)!==24||extent(pad,1)>3||pad.some(v=>!['#a8dccb','#f7c3d0'].includes(v[3])))throw Error('Sai gối bạc hà sen hồng');
+    const handle=beanPart(root,'handle');
+    if(extent(handle,0,.5)<8||extent(handle,1,.5)<4||!handle.some(v=>v[1]>=24)||handle.some(v=>Math.abs(v[0]-1)<3&&v[1]===22))throw Error('Quai thiếu lỗ rỗng');
+    const slit=body.filter(v=>v[3]==='#5a2c1c');
+    if(!slit.some(v=>v[0]===0&&v[1]===-5)||![-7,8].every(x=>slit.filter(v=>Math.abs(v[0]-x)<=1&&Math.abs(v[1]+3)<=1).length>=5))throw Error('Khe không cong hoặc thiếu lỗ cuối');
+    const frontCell=(x,y)=>body.filter(v=>v[0]===x&&v[1]===y).sort((a,b)=>b[2]-a[2])[0];
+    for(let x=-5;x<=6;x++){
+      const column=slit.filter(v=>v[0]===x);
+      if(column.length!==1)throw Error('Khe không dày đúng một khối');
+      for(const dy of [-1,1])if(frontCell(x,column[0][1]+dy)?.[3]!=='#b9633f')throw Error('Thiếu gỗ trên hoặc dưới khe');
+    }
+    if(body.some(v=>v[1]<-5&&v[3]!=='#b9633f'))throw Error('Đáy còn mảng tối');
+    const shine=body.filter(v=>v[3]==='#d5855c');
+    if(extent(shine,0)!==4||extent(shine,1)!==5||shine.some(v=>v[0]>-4||v[1]<3)||shine.length>=20)throw Error('Vai sáng chưa bo tròn hoặc chạm mặt');
+    const curls=beanPart(root,'curls');
+    for(const sign of [-1,1]){const side=curls.filter(v=>v[0]*sign>0);if(side.length<35||extent(side,0,.5)<4||extent(side,1,.5)<4)throw Error('Vân mây thành chấm');}
+    const mallet=beanPart(root,'mallet'),red=mallet.filter(v=>v[3]==='#d8485e');
+    if(extent(red,0,.5)<4.5||extent(red,1,.5)<4.5)throw Error('Đầu chày nhỏ');
+    if(pose==='go'){
+      const sound=beanPart(root,'sound'),remaining=new Set(sound.map(v=>v.slice(0,3).join(',')));let components=0;
+      while(remaining.size){components++;const queue=[[...remaining][0].split(',').map(Number)];remaining.delete(queue[0].join(','));
+        for(let i=0;i<queue.length;i++)for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){const p=queue[i].map((n,k)=>n+[x,y,z][k]),key=p.join(',');if(remaining.delete(key))queue.push(p);}
+      }
+      if(components!==3)throw Error('Ba vạch âm thanh chưa liền nét');
+    }
+  }else{
+    if(extent(body,0)!==15)throw Error('Sai cỡ hạt cái');
+    for(const bead of root.children.filter(g=>g.userData.part.startsWith('bead-')))if(extent(bead.children[0].userData.voxels,0,bead.scale.x)!==5)throw Error('Sai cỡ hạt nhỏ');
+    const lotus=beanPart(root,'lotus'),tassel=beanPart(root,'tassel'),threads=tassel.filter(v=>v[3]!=='#f6d27a');
+    if(extent(lotus,0,.5)<6.5||Math.max(...lotus.map(v=>v[1]))*.5>2||Math.min(...lotus.map(v=>v[1]))*.5>Math.max(...body.map(v=>v[1]))+.5)throw Error('Sen chưa cài đầu');
+    if(extent(threads,2,.5)<3||extent(threads,1,.5)<7.5||!tassel.some(v=>v[3]==='#f6d27a'))throw Error('Tua quá mỏng hoặc thiếu nút');
+    const row=y=>threads.filter(v=>v[1]===y);
+    if(extent(row(-31),0,.5)!==2||extent(row(-43),0,.5)!==5||extent(tassel.filter(v=>v[3]==='#f6d27a'),0,.5)!==3)throw Error('Tua chưa xoè hoặc sai nút vàng');
+    const ends=new Map();for(const v of threads)ends.set(v[0],Math.min(ends.get(v[0])??Infinity,v[1]));
+    if(new Set(ends.values()).size<3)throw Error('Đáy tua chưa so le');
+    for(const sign of [-1,1])if(beanPart(root,'arms').filter(v=>v[0]*sign>=7&&v[3]==='#a56f4d').length<8)throw Error('Thiếu bàn tay nắm hạt');
+  }
+}
+let shapeMutations=0;
+for(const kind of ['flat','pad','handle','slit','cloud','mallet','sound','lotus','tassel']){
+  const id=['lotus','tassel'].includes(kind)?'lan-chuoi':'go-mo',r=calm(id,'go');
+  if(kind==='flat')beanPart(r,'body').forEach(v=>v[1]*=.5);
+  if(kind==='pad')beanPart(r,'cushion')[0][3]='#f3b24f';
+  if(kind==='handle')beanPart(r,'handle').push([1,22,0,'#8f4a30']);
+  if(kind==='slit')beanPart(r,'body').filter(v=>v[3]==='#5a2c1c').forEach(v=>v[1]=-3);
+  if(kind==='cloud')beanPart(r,'curls').forEach(v=>v[1]=0);
+  if(kind==='mallet')beanPart(r,'mallet').filter(v=>v[3]==='#d8485e').forEach(v=>v[1]=0);
+  if(kind==='sound')beanPart(r,'sound').push([99,99,99,'#f6d27a']);
+  if(kind==='lotus')beanPart(r,'lotus').forEach(v=>v[1]+=15);
+  if(kind==='tassel')beanPart(r,'tassel').forEach(v=>v[2]=0);
+  try{checkCalmShape(r,id,'go');}catch(e){shapeMutations++;continue;}throw Error('Lọt đột biến hình: '+kind);
+}
+console.log(`Nhận diện mõ và chuỗi: bắt ${shapeMutations}/9 đột biến hình.`);
+let calmAngles=0;
+for(const id of ['lan-chuoi','go-mo'])for(const pose of ['nghi',id==='lan-chuoi'?'lan':'go'])for(let step=0;step<(id==='lan-chuoi'?4:1);step++)for(let turn=0;turn<(id==='lan-chuoi'?2:1);turn++){
+  const root=calm(id,pose,step,turn);checkCalmShape(root,id,pose);checkCalmFace(root);if(id==='lan-chuoi')checkBeads(root);else checkContact(root,pose==='go');
+  const {corners}=collect(root),cameraBounds=context.window.TINH_TAM.bounds(id);
+  context.fitCamera({cameraBounds,level:'2'});const cam=context.camera,ct=Math.cos(.22),st=Math.sin(.22),cy=cam.target.y*ct-cam.target.z*st;
+  for(let deg=0;deg<360;deg++){const a=deg*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);for(const p of corners){const x=p.x*ca+p.z*sa,z=-p.x*sa+p.z*ca,y=p.y*ct-z*st-cy;if(x<=cam.left||x>=cam.right||y<=cam.bottom||y>=cam.top)throw Error('Tịnh tâm cắt khung');}calmAngles++;}
+}
+function signature(root,parts){return JSON.stringify(collect({...root,children:root.children.filter(g=>!parts||parts.some(p=>g.userData.part.startsWith(p)))}).cells.map(v=>v.map(n=>typeof n==='number'?Number(n.toFixed(7)):n)).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))));}
+for(let turn=0;turn<2;turn++){
+  if(signature(calm('lan-chuoi','lan',4,turn))!==signature(calm('lan-chuoi','lan',0,turn+1)))throw Error('Bước 4 không nối bước 0');
+  for(let step=1;step<=4;step++)if(signature(calm('lan-chuoi','lan',step,turn),['body','tassel','arms'])!==signature(calm('lan-chuoi','lan',0,turn),['body','tassel','arms']))throw Error('Hạt cái hoặc tua bị trượt');
+}
+if(signature(calm('lan-chuoi','lan',0,0))!==signature(calm('lan-chuoi','lan',0,2)))throw Error('Chu kỳ hai nấc bị giật');
+if(signature(calm('lan-chuoi','lan',0,0),['bead-'])===signature(calm('lan-chuoi','lan',0,1),['bead-']))throw Error('Thiếu chẵn lẻ màu');
+let calmMutations=0;
+for(const kind of ['eye','bead','touch','rest','hit']){const r=calm(['bead','touch'].includes(kind)?'lan-chuoi':'go-mo',kind==='hit'?'go':'nghi');if(kind==='eye')beanPart(r,'features').forEach(v=>v[2]+=3);if(kind==='bead')r.children.splice(r.children.findIndex(g=>g.userData.part==='bead-0'),1);if(kind==='touch'){const beads=r.children.filter(g=>g.userData.part.startsWith('bead-'));Object.assign(beads[1].position,beads[0].position);}if(kind==='rest'||kind==='hit')beanPart(r,'mallet').forEach(v=>{v[0]+=kind==='rest'?-16:40;v[1]+=kind==='rest'?-14:0;});try{if(kind==='eye')checkCalmFace(r);else if(['bead','touch'].includes(kind))checkBeads(r);else checkContact(r,kind==='hit');}catch(e){calmMutations++;continue;}throw Error('Lọt đột biến Tịnh tâm: '+kind);}
+for(const id of ['lan-chuoi','go-mo']){const s={pet:[id],pose:'nghi',step:0,turn:0,queue:7},tick=context.window.TINH_TAM.tick;for(let t=0;t<=4000;t+=25)tick(s,t,false);if(s.queue||s.turn!==7||s.pose!=='nghi'||s.step!==0)throw Error('Mất lượt bấm nhanh');s.queue=3;tick(s,4100,true);if(s.queue||s.turn!==10||s.pose!=='nghi')throw Error('Giảm chuyển động còn hàng đợi');}
+console.log(`Tịnh tâm: ${calmAngles} góc, mắt liền mặt, 18 hạt, tiếp xúc chày, nối vòng hai nấc, 7 lượt liên tục; bắt ${calmMutations}/5 đột biến.`);
+// Kiểm nút thật của bộ mới, giảm chuyển động và âm thanh chỉ sau thao tác.
+const uiContext={window:{},performance:{now:()=>100},document:{createElement(){return {children:[],appendChild(c){this.children.push(c);},setAttribute(){}};}}};
+vm.createContext(uiContext);vm.runInContext(fs.readFileSync(path.join(__dirname,'tinh-tam.js'),'utf8'),uiContext);
+for(const id of ['lan-chuoi','go-mo']){
+  const s={pet:[id],pose:'nghi'},host={children:[],appendChild(c){this.children.push(c);}};let redraws=0;
+  uiContext.window.TINH_TAM.controls(s,host,()=>redraws++,()=>true);
+  for(let i=0;i<7;i++)host.children[0].onclick();
+  if(s.count!==7||s.turn!==7||s.queue!==0||s.pose!==(id==='lan-chuoi'?'lan':'go')||redraws!==7)throw Error('Nút giảm chuyển động sai');
+  uiContext.window.TINH_TAM.tick(s,1000,true);if(s.pose!=='nghi'||s.holdUntil)throw Error('Dáng giảm chuyển động chưa về nghỉ');
+  if(host.children[1].textContent!==(id==='lan-chuoi'?'7 hạt':'7 tiếng'))throw Error('Đếm lượt sai');
+}
+console.log('Nút: bảy lần bấm, bộ đếm và đổi dáng ngay khi giảm chuyển động đạt.');
+let audioContexts=0,oscillators=0;
+uiContext.window.AudioContext=class {
+  constructor(){audioContexts++;this.currentTime=0;this.destination={};}
+  resume(){return Promise.resolve();}
+  createOscillator(){oscillators++;return {frequency:{setValueAtTime(){}},connect(){},start(){},stop(){},disconnect(){}};}
+  createGain(){return {gain:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){},disconnect(){}};}
+};
+const soundHost={children:[],appendChild(c){this.children.push(c);}},soundState={pet:['go-mo'],pose:'nghi'};
+uiContext.window.TINH_TAM.controls(soundState,soundHost,()=>{},()=>false);
+if(audioContexts||oscillators)throw Error('Âm thanh tự phát');
+uiContext.window.TINH_TAM.toggleSound();soundHost.children[0].onclick();
+if(audioContexts||oscillators)throw Error('Tắt tiếng vẫn phát');
+uiContext.window.TINH_TAM.toggleSound();soundHost.children[0].onclick();soundHost.children[0].onclick();
+if(audioContexts!==1||oscillators!==6)throw Error('Âm thanh không tái dùng context');
+console.log('Âm thanh: chỉ tạo từ nút gõ, tắt tiếng có hiệu lực, tái dùng một AudioContext.');

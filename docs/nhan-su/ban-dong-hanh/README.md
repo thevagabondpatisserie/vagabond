@@ -126,3 +126,36 @@ vẽ. Đậu không đổi dáng/cấp theo hash.
 Các PNG trong `hat-dau/` và `bang-hat-dau.png` là bản sáu hạt trước lần sửa này,
 được giữ nguyên theo yêu cầu; chưa đồng bộ với bộ bảy hạt trong mã.
 Bản xem hiện tại dùng HTML và JPEG chiếu màu ở trên.
+
+## Tịnh tâm
+
+Mở [bang-tinh-tam.html](bang-tinh-tam.html): "Một phút lặng cho mình. Không tính
+điểm, không cần đủ số." Hai hình `lan-chuoi` và `go-mo` dựng trong `tinh-tam.js`,
+dùng renderer chung qua `window.BAN_DONG_HANH_BO = "tinh-tam"`. Không thay khối
+của tám nhân vật và bảy hạt đậu cũ.
+
+- Lần một hạt: bốn khung trong 500 ms, 18 hạt chuyển một nấc, hạt cái và tua đứng
+  yên. Chẵn lẻ nấc giữ màu nối liền qua hai nấc. Gõ một tiếng: nghỉ, gõ, nghỉ trong
+  400 ms; Web Audio chỉ phát sau khi bấm và có nút tắt tiếng.
+- Lượt bấm được xếp hàng, bộ đếm chỉ trong trang, không lưu. Giảm chuyển động đổi
+  ngay sang dáng hoạt động rồi về nghỉ, không tự xoay hay nhún. Bình thường tự xoay
+  qua lại trong khoảng -25 tới 25 độ; kéo và phím mũi tên vẫn xoay tự do.
+- Ví dụ: `bang-tinh-tam.html#nv=lan-chuoi&dang=lan&buoc=2&goc=25` hoặc
+  `#nv=go-mo&dang=go&goc=335`. Hash chọn trạng thái lúc tải trang; có `goc` thì dừng
+  tự xoay. `nac=1` chọn nấc lẻ. Canvas có dataset `nv`, `dang`, `buoc`, `nac`, `goc`, `cap`.
+- `node kiem-hinh.cjs` kiểm thêm 6.480 góc, mắt liền mặt, đúng 18 hạt, điểm chạm
+  chày, nối bước 4 với bước 0 nấc kế, chu kỳ màu hai nấc, lượt bấm liên tục và
+  giảm chuyển động; bắt 5/5 đột biến mặt, hạt và tiếp xúc cùng 9/9 đột biến nhận diện hình.
+  Dấu vân tay kiểm đủ 15 hình cũ.
+- `node chieu-tinh-tam.cjs [duong-dan.html]` xuất bản chiếu màu SVG tự chứa,
+  bốn góc 0, 25, 90, 335 độ và cỡ 64 px cho từng dáng, không cần cài thư viện.
+  Đây là bản chiếu voxel, không phải ảnh WebGL.
+- Đã mở `bang-tinh-tam.html` bằng Chromium ở 390 px: không cuộn ngang, nút cao 48 và 52 điểm,
+  bấm nhanh bảy lượt đếm đủ. Chưa nghe tiếng mõ và chưa thử trên iPhone thật.
+
+Ảnh nền trong suốt 128 px để đưa vào app, thư mục `tinh-tam/`; ảnh xem cả bộ: `bang-tinh-tam.png`.
+
+- `go-mo-nghi.png`, `go-mo-go.png`: một tiếng là nghỉ, gõ khoảng 0,15 giây, nghỉ.
+- Một hạt lẻ: `lan-chuoi-nghi`, `lan-chuoi-lan-0` tới `lan-3`, rồi `lan-chuoi-nghi-le`.
+- Một hạt chẵn: `lan-chuoi-nghi-le`, `lan-chuoi-lan-4` tới `lan-7`, rồi về `lan-chuoi-nghi`.
+  Hai màu hạt xen kẽ nên phải luân phiên hai chuỗi khung này thì hình mới không giật.
