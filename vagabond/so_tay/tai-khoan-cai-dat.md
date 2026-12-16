@@ -423,7 +423,7 @@ Nối Zalo của mình với bot nhắc việc MỘT lần. Từ đó máy tự 
 
 **Các bước**
 1. Trang chủ, ô [[Cài đặt]], bấm [[Nhận tin việc qua Zalo]].
-2. Bấm [[Mở Zalo]] để mở chat với bot nhắc việc.
+2. Mở chat riêng với bot: bấm [[Mở Zalo]] nếu màn có nút này. Không có nút thì trong Zalo mở một nhóm nội bộ có bot, vào Quản lý thành viên, bấm vào bot (dòng ghi Tài khoản Bot), bấm nút nhắn tin.
 3. Gõ mã 4 số trên màn (Mã nối của bạn) vào chat, bấm Gửi. Mã dùng được 30 phút.
 4. Bot trả lời "Đã nối" và màn đổi sang Đã nối Zalo. Bấm [[Gửi thử cho tôi]] để thử.
 
@@ -449,7 +449,7 @@ Xem từng nhân viên đã nối Zalo riêng chưa, lần gửi gần nhất c�
 2. Lọc bằng chip Đã nối, Chưa nối, Zalo từ chối, chip bộ phận và chip ngày.
 3. Bấm [[Nhắc người chưa nối]]: máy gửi chuông app cho người có bộ phận mà chưa nối.
 
-Quản trị hệ thống dán đường mở chat với bot (dạng https://zalo.me/...) một lần ở ô cuối màn, bấm [[Lưu đường mở bot]]. Chưa dán thì nút Mở Zalo của nhân viên không mở được bot.
+Quản trị hệ thống dán đường mở chat với bot (dạng https://zalo.me/...) một lần ở ô cuối màn, bấm [[Lưu đường mở bot]]. Chưa dán thì màn của nhân viên không có nút Mở Zalo, chỉ hướng dẫn mở bot qua Quản lý thành viên của nhóm. Link dạng zalo.me/bot.xxx (theo tên bot) KHÔNG mở được chat, đừng dán link này.
 
 ## Chọn tin Zalo cho từng nhóm nhận tin
 Từ khoá: nhóm Zalo, nhóm nhận tin, chọn tin nhận, tìm tin Zalo, tin Zalo nội bộ, 34 loại tin, giờ im, mã nhóm, thêm nhóm Zalo, không nhận được tin Zalo
