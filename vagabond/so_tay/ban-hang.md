@@ -560,6 +560,7 @@ Từ khoá: hoá đơn đỏ, hoá đơn VAT, xuất hoá đơn, HĐĐT, hoá đ
 | Mã số thuế phải 10 số (công ty), 12 số (hộ kinh doanh) hoặc 13 số (chi nhánh) | Chi nhánh gõ cả dấu gạch |
 | Hệ thống nghi ngờ tên công ty bị thiếu | Xem giấy phép kinh doanh của khách, gõ đủ tên |
 | Có mã số thuế thì phải có tên pháp nhân | Điền tên pháp nhân |
+| Ô địa chỉ lẫn ghi chú | Xoá ô địa chỉ, bấm [[Tra MST]] |
 
 **Lưu ý**
 - Bill quầy nằm yên 4 tiếng là máy tự xuất hoá đơn, muộn nhất 23:00; khách cần hoá đơn công ty thì phải có thông tin trước lúc đó. Màn bill ghi đúng câu này.
@@ -614,16 +615,16 @@ Từ khoá: hàng tặng, biếu tặng, quà tặng, đền bù, KOL, marketing
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Thu ngân, Sales | Bán tại quầy (/ban-tai-quay); Doanh số (/doanh-so) | [[Lưu và gửi giám đốc duyệt]] |
+| Thu ngân, Sales | Bán tại quầy (/ban-tai-quay); Doanh số (/doanh-so) | [[Gửi quản lý duyệt]] |
 
-Khách không trả tiền, hoá đơn vẫn xuất nguyên giá, nguyên thuế theo luật hàng biếu tặng.
+Khách không trả tiền, hoá đơn vẫn xuất nguyên giá, nguyên thuế theo luật hàng biếu tặng. Từ v838 phải có quản lý duyệt rồi mới giao hàng tặng cho khách.
 
 **Các bước**
-1. Tính tiền như thường, phương thức chọn Hàng tặng, bấm [[Thu tiền]]. Máy đưa thẳng sang màn hoá đơn. Đơn online thì mở Chi tiết đơn bên Doanh số, bấm chip Hàng tặng.
+1. Tính tiền như thường, chọn Hàng tặng, bấm [[Thu tiền]]. Đơn online thì mở Chi tiết đơn bên Doanh số, bấm chip Hàng tặng.
 2. Chọn Loại tặng: [[Khách VIP]], [[Đền bù]], [[Marketing]], [[Đối tác]], [[Nội bộ]] hoặc [[Khác]].
 3. Chọn một Lý do trong danh sách hiện ra.
-4. Cần ghi thêm thì điền ô bên dưới: Người nhận (máy lấy sẵn tên khách), Tên KOL hoặc chương trình, Tên đối tác, hoặc Lý do cụ thể. Có ghi chú Pancake thì bấm [[Chép vào]].
-5. Đọc dòng Lưu thành, bấm [[Lưu và gửi giám đốc duyệt]].
+4. Cần ghi thêm thì điền ô bên dưới (người nhận, KOL, đối tác, lý do cụ thể). Có ghi chú Pancake thì bấm [[Chép vào]].
+5. Ở mục Quản lý duyệt, chọn một quản lý, bấm [[Gửi quản lý duyệt]]. Chờ khối chuyển xanh rồi mới giao hàng cho khách.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -631,11 +632,39 @@ Khách không trả tiền, hoá đơn vẫn xuất nguyên giá, nguyên thuế
 | Điền người nhận cho lý do "..." | Gõ tên người nhận, KOL hoặc đối tác |
 | Lý do Khác phải ghi rõ ít nhất 10 ký tự: tặng cho ai, vì việc gì. | Ghi rõ hơn |
 | Đơn Đền bù sự cố phải đính ít nhất một ảnh chứng minh. | Bấm [[Đính ảnh chứng minh]] |
+| Chọn quản lý duyệt. | Chọn một người ở mục Quản lý duyệt |
 | Đơn ... đã ghi sổ, không đổi sang Hàng tặng được nữa. | Liên hệ kế toán trưởng |
 
 **Lưu ý**
-- Chọn Hàng tặng thì chỉ còn một nút, lưu cả phương thức, loại, lý do, ảnh. Thiếu một thứ là không lưu gì.
-- Tặng cho ai, bao nhiêu, danh sách lý do: việc này do giám đốc quyết.
+- Một nút lưu cả phương thức, loại, lý do, ảnh. Thiếu một thứ là không lưu gì.
+
+## Quản lý duyệt hàng tặng tại quầy
+Từ khoá: duyệt tặng tại quầy, quản lý duyệt hàng tặng, chờ quản lý, duyệt cho giao, xin duyệt tặng, hàng tặng chờ duyệt, từ chối tặng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý cửa hàng | Duyệt hàng tặng tại quầy (/duyet-tang-tai-quay) | [[Duyệt cho giao]], [[Từ chối]] |
+
+Quầy chọn Hàng tặng thì phải xin một quản lý duyệt trước khi giao hàng. Nhóm Zalo quầy nhận tin "Quầy ... xin duyệt hàng tặng" kèm link.
+
+**Các bước**
+1. Bấm link trong tin Zalo, hoặc mở Sổ hàng tặng, chip [[Chờ quản lý]].
+2. Bấm vào đơn, xem món, tiền, lý do, số đơn người lập đã tặng trong tháng.
+3. Bấm [[Duyệt cho giao]]. Màn quầy tự chuyển xanh, quầy giao hàng.
+4. Không đồng ý thì bấm [[Từ chối]] và ghi lý do. Quầy thu tiền khách hoặc sửa rồi xin lại.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Đơn này xin ... duyệt. Chỉ người đó hoặc giám đốc quyết được. | Nhờ đúng người được xin |
+| Người xin duyệt không tự duyệt đơn tặng của mình được. | Nhờ quản lý khác |
+| Đơn tặng còn chờ quản lý duyệt tại quầy. | Quản lý bấm Duyệt cho giao trước |
+
+**Lưu ý**
+- Danh sách chọn gồm tài khoản có vai VGB - Quản lý cửa hàng, Giám đốc, AP Giám đốc. Quản trị gán vai thì người đó mới hiện.
+- Sửa món, số tiền hay đổi lý do sau khi quản lý duyệt thì phải xin lại.
+- Quà VIP theo đợt, đơn giám đốc tự lập và đơn tặng lập trước v838 không cần bước này.
+- Giám đốc vẫn duyệt lần cuối khi ghi sổ.
 
 ## Giám đốc duyệt đơn hàng tặng
 Từ khoá: duyệt hàng tặng, duyệt đơn tặng, giám đốc duyệt, từ chối đơn tặng, đơn tặng chờ duyệt, hàng tặng bị từ chối, approve gift
@@ -644,7 +673,7 @@ Từ khoá: duyệt hàng tặng, duyệt đơn tặng, giám đốc duyệt, t�
 |---|---|---|
 | Giám đốc | Duyệt đơn hàng tặng (/duyet-don-hang-tang) | [[Duyệt đơn]], [[Từ chối]] |
 
-Đơn hàng tặng chỉ ghi sổ được sau khi Giám đốc duyệt.
+Đơn hàng tặng chỉ ghi sổ được sau khi Giám đốc duyệt. Đơn còn chờ quản lý tại quầy thì giám đốc bấm Duyệt đơn như thường, tính luôn bước quản lý; giám đốc từ chối thì quầy thấy hộp đỏ.
 
 **Các bước**
 1. Mở màn Duyệt đơn hàng tặng.
@@ -2391,6 +2420,23 @@ Trong phiếu, chạm ô Mẫu lời chúc, chọn dòng Thêm mẫu lời chúc
 - Trên thẻ và trong phiếu, ô Khách của ai và Người làm hiện họ tên.
 - Tặng lẻ hằng ngày, đền bù cho khách: vẫn lập đơn tại quầy và chọn Hàng tặng như cũ, không cần mở đợt.
 
+## Tặng quà khách VIP: nhắc đóng đợt đã hết hạn
+Từ khoá: đợt tặng quà hết hạn, Khách VIP chưa ai liên hệ, trễ hẹn, Việc cần làm tồn đơn tặng, đóng đợt, Trung thu
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý Sales, quản lý cửa hàng | Hôm nay, Việc cần làm; Tặng quà khách VIP, Đợt tặng quà | [[Sửa đợt]] |
+
+Đợt tặng quà quá ngày kết thúc 7 ngày mà chưa đóng thì Việc cần làm không bày từng phiếu nữa, chỉ còn MỘT dòng "Đợt tặng quà hết hạn, chưa đóng" kèm số phiếu chưa xong.
+
+**Các bước**
+1. Bấm dòng đó, màn Đợt tặng quà mở ra.
+2. Phiếu nào còn cần làm thì làm cho xong; không còn gì thì bấm [[Sửa đợt]], chọn trạng thái Đã đóng, bấm [[Lưu]].
+3. Đợt đã đóng thì dòng nhắc tự biến mất.
+
+**Lưu ý**
+- Phiếu tặng quà VIP không phải Hàng tặng tại quầy: duyệt Hàng tặng hằng ngày không làm hết các dòng này.
+
 ## Tài xế GreenSM huỷ đơn giao: tìm tài xế mới
 Từ khoá: tài xế huỷ, GreenSM huỷ, tìm tài xế mới, gọi xe lại, đơn giao của quầy, weborder, tài xế báo huỷ
 
@@ -2916,16 +2962,16 @@ Từ khoá: đơn đặt trước, đơn tương lai, đơn ngày mai, đơn c�
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, quản lý cửa hàng, Kế toán, giám đốc | Bán hàng, ô Quản lý đơn hàng đặt trước | [[Mở ở màn ...]] |
+| Sales, quản lý cửa hàng, Kế toán, giám đốc | Bán hàng, ô Quản lý đơn hàng đặt trước | [[Mở ...]] |
 
-Mọi đơn có ngày nhận (chat, web, Pancake, thiết kế riêng, sỉ, web tại quầy) nằm đúng ngày nhận, kể cả ngày xa. Màn chỉ để xem; xử lý ở màn gốc.
+Mọi đơn có ngày nhận (chat, web, Pancake, thiết kế riêng, sỉ, web tại quầy) nằm đúng ngày nhận, kể cả ngày xa. Đơn chat lên thẳng ERP sửa ngay trên màn; đơn khác xử lý ở màn gốc.
 
 **Các bước**
 1. Bán hàng, bấm ô Quản lý đơn hàng đặt trước (dưới Chat tư vấn khách).
 2. Chọn chip điểm bán (máy nhớ), rồi chip ngày (vuốt ngang). Ngày khác bấm [[Chọn ngày]]. Chip Trễ giao: đã qua ngày nhận (7 ngày gần nhất) mà chưa giao xong.
 3. Khối Cần chuẩn bị: tổng bánh theo món, không tính đơn huỷ.
 4. Mỗi đơn: cột giờ bên trái tô màu trạng thái, đơn xếp theo giờ; bên phải khách, món, ✍️ lời chúc, nơi giao, 💵 tiền thu. Tiêu đề ngày cộng tiền cần thu.
-5. Bấm một đơn (có Sales phụ trách), rồi [[Mở ở màn ...]] để xử lý.
+5. Bấm một đơn (có Sales phụ trách), rồi [[Mở ...]] để xử lý.
 
 **Đơn nằm ở điểm nào**
 | Nguồn | Điểm bán |
@@ -2941,6 +2987,28 @@ Mọi đơn có ngày nhận (chat, web, Pancake, thiết kế riêng, sỉ, web
 - Đơn chưa biết điểm nằm ở chip Chưa rõ điểm.
 - Đơn Pancake ngày xa về sau tối đa 30 phút.
 - Vàng Chờ thanh toán: chọn chuyển khoản hoặc thẻ mà chưa thấy tiền về.
+
+## Sửa đơn chat ngay ở Quản lý đơn hàng đặt trước
+Từ khoá: sửa đơn, khách đổi ngày, đổi giờ nhận, đổi lời chúc, đổi điểm làm bánh, bớt món, xuất hoá đơn VAT, chi tiết đơn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Bán hàng, ô Quản lý đơn hàng đặt trước | [[💾 Lưu thay đổi]] |
+
+Chỉ đơn chat lên thẳng ERP (mã VGB hoặc CHT) sửa được ở đây. Đơn Pancake sửa trên Pancake POS; đơn web, thiết kế riêng, sỉ sửa ở màn gốc (dòng 🔒 ghi rõ chỗ sửa).
+
+**Các bước**
+1. Bấm một đơn chat. Chi tiết chia khối: Khách hàng, Nhận bánh, Lời chúc và hoá đơn, Món, Thanh toán.
+2. Sửa tên, số điện thoại trong ô; chạm chip Điểm làm bánh, chip ngày (Hôm nay, Ngày mai, 📅 Ngày khác), chip khung giờ.
+3. Lời chúc, ghi chú, Xuất hoá đơn VAT (bật thì điền mã số thuế, tên công ty, email) nằm riêng từng ô.
+4. Món: bấm − hoặc +; về 0 là bỏ món khỏi đơn.
+5. Bấm [[💾 Lưu thay đổi]], đọc các thay đổi và tổng cũ, tổng mới, rồi bấm [[Lưu thay đổi]].
+6. Thêm món mới, đổi địa chỉ hay phí giao: bấm [[Thêm món, đổi địa chỉ]] (mở thẻ Tạo đơn ở Chat tư vấn khách).
+
+**Lưu ý**
+- Tổng tăng mà khách trả chuyển khoản: máy hỏi mở Chat tư vấn khách để gửi QR phần thiếu.
+- Không đổi cách trả, giảm giá. Đơn đã gọi xe, đã giao, đã xuất hoá đơn hay đã huỷ thì khoá, dòng 🔒 ghi lý do.
+- Hai người cùng sửa: người lưu sau được báo mở lại đơn.
 
 ## Thu tiền đơn web khách trả tại quầy
 Từ khoá: thu hộ, đơn web trả tại quầy, khách đặt web trả tiền mặt, quẹt thẻ đơn web, D1 giữ tiền, lệch ca Sales

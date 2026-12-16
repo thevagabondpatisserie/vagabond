@@ -1,0 +1,74 @@
+# v836 (anh Việt 16/12/2026): GitHub tự đọc site, thay trình duyệt trên máy anh.
+#
+# CHỈ ĐỌC. Kiểm site lên (ping), APPVER trên app_bep.js, rồi đọc tóm tắt ĐÃ LÀM SẠCH
+# Error Log, Patch Log, tác vụ nền hỏng qua vagabond.giam_sat_may.bao_cao bằng khoá API
+# của tài khoản máy (vai "VGB - Giám sát máy"). Repo công khai nên log job ai cũng
+# đọc: máy chủ và .github/kiem_site/kiem_site.py chỉ in tên mã, lớp lỗi, số lần, giờ.
+#
+# Phiên Claude gọi:
+#   gh workflow run kiem-site.yml --ref main -f tu_luc="2026-12-16 22:30" -f appver_mong=836 -f cho_phut=10
+# rồi đọc dòng KET_QUA_JSON trong log job (gh api repos/.../actions/jobs/<id>/logs).
+#
+# Bí mật (anh dán tay, Settings > Secrets and variables > Actions):
+#   VGB_SITE_API_KEY, VGB_SITE_API_SECRET
+# Biến tuỳ chọn: VGB_SITE_URL (mặc định https://app.thevagabondpatisserie.com).
+name: Kiem site
+
+on:
+  workflow_dispatch:
+    inputs:
+      tu_luc:
+        description: Đọc lỗi từ mốc giờ Việt Nam, dạng YYYY-MM-DD HH:MM (bỏ trống là 24 giờ qua)
+        required: false
+        default: ''
+      appver_mong:
+        description: APPVER mong thấy trên site (bỏ trống là không so)
+        required: false
+        default: ''
+      cho_phut:
+        description: Chờ site lên tối đa bao nhiêu phút (0 tới 15, dùng ngay sau deploy)
+        required: false
+        default: '0'
+  pull_request:
+    paths:
+      - '.github/kiem_site/**'
+      - '.github/workflows/kiem-site.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kiem-site-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ca-kiem:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s .github/kiem_site -v
+
+  doc-site:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          sparse-checkout: .github/kiem_site
+      - name: Đọc site (chỉ đọc)
+        working-directory: .github/kiem_site
+        env:
+          SITE_URL: ${{ vars.VGB_SITE_URL }}
+          VGB_SITE_API_KEY: ${{ secrets.VGB_SITE_API_KEY }}
+          VGB_SITE_API_SECRET: ${{ secrets.VGB_SITE_API_SECRET }}
+          TU_LUC: ${{ inputs.tu_luc }}
+          APPVER_MONG: ${{ inputs.appver_mong }}
+          CHO_PHUT: ${{ inputs.cho_phut }}
+        run: python3 kiem_site.py

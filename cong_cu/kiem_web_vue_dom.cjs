@@ -1708,6 +1708,9 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     assert.deepEqual(loi,[]); await c.close();
     ({c,p,loi}=await mo({mv_ngung_bao:'Câu Marketing đổi <thử>'},false));
     await p.locator('#muaNgung').waitFor();
+    /* v839: nhãn Biên tập web về sau khung mùa (hai lời gọi song song); chờ nhãn áp rồi mới đọc,
+       không thì ca đọc câu mặc định khi máy CI chậm (ngã hai lần trên PR 812). */
+    await p.waitForFunction(()=>{const n=document.getElementById('muaNgung');return n&&n.innerText.trim()==='Câu Marketing đổi <thử>';},null,{timeout:8000}).catch(()=>{});
     assert.equal((await p.locator('#muaNgung').innerText()).trim(),'Câu Marketing đổi <thử>','nhãn Biên tập web thắng, hiện như chữ thường');
     await c.close();
     ({c,p,loi}=await mo({mv_ngung_bao:'   '},false));
