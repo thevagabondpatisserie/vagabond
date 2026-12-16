@@ -15,7 +15,7 @@ không cần three.js. Mốc neo của từng ảnh ở bảng `HINH` trong `toa
 
 Ba kiểu lần chuỗi để chọn, đổi bằng nút ở đáy màn: Dây dọc, Vòng tròn, Vắt tay. Cỡ hạt và
 quãng kéo tay ở bảng `KIEU`. Cứ 18 hạt gặp hạt cái. Vòng tròn là kiểu mở đầu: đưa ngón tay xoay
-quanh chuỗi, đúng một vòng là 18 hạt. Hai kiểu kia vuốt dọc. Chuỗi theo tay hai chiều, kéo ngược không
+quanh chuỗi, đúng một vòng là 18 hạt; vuốt dọc ở giữa vòng cũng lần được. Hai kiểu kia vuốt dọc. Chuỗi theo tay hai chiều, kéo ngược không
 trừ, thả thì hít về hạt gần nhất, trôi tối đa ba hạt; chạm là trượt một hạt trong 220 ms.
 
 Gõ mõ: chạm bất cứ đâu, chày chạm đầu cá sau 60 ms, cá nhắm mắt cười. Cứ 5 tiếng mõ kèm

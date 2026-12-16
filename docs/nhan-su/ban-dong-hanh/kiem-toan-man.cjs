@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const { taoLogic, dichTha, hatCai, taoAm, KIEU, HINH, viTriHat, trenDay, dangGo, quangKeo } = require('./toan-man.js');
+const { taoLogic, dichTha, hatCai, taoAm, KIEU, HINH, viTriHat, trenDay, dangGo, quangKeo, laXoay } = require('./toan-man.js');
 let count = 0;
 function test(name, run) { run(); count++; console.log('Đạt: ' + name); }
 function fresh(man) { const sounds = []; const l = taoLogic(k => sounds.push(k)); l.open(man); return { l, s: l.state, sounds }; }
@@ -94,6 +94,8 @@ test('Vòng tròn xoay theo ngón tay: một vòng đúng 18 hạt, ngược chi
     const x = Math.cos(a) * xa, y = Math.sin(a) * xa, dx = Math.cos(b) * xa - x, dy = Math.sin(b) * xa - y; p += quangKeo('vong', w / 2 + x + dx / 2, h * .44 + y + dy / 2, dx, dy, w, h); } return p; };
   for (const xa of [r * .7, r, r * 1.25]) { assert.ok(Math.abs(xoay(1, xa) - 18) < .01); assert.ok(Math.abs(xoay(-1, xa) + 18) < .01); }
   for (let x = -20; x <= 20; x += 2) assert.ok(Math.abs(quangKeo('vong', w / 2 + x, h * .44, 0, 10, w, h)) < .3);
+  assert.ok(laXoay(w / 2 + r, h * .44, 0, 8, w, h)); assert.ok(!laXoay(w / 2, h * .44 - r, 0, 8, w, h)); assert.ok(!laXoay(w / 2 + 10, h * .44, 0, 8, w, h));
+  assert.ok(Math.abs(quangKeo('vong', w / 2, h * .44, 0, w * KIEU.vong.keo, w, h, true) - 1) < 1e-9);
   assert.ok(Math.abs(quangKeo('doc', 1, 1, 50, w * KIEU.doc.keo, w, h) - 1) < 1e-9);
 });
 test('Gõ: chày chạm ở 60 ms rồi về chỗ, giảm chuyển động thì đứng yên', () => {

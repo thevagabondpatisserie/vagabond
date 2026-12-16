@@ -54,8 +54,10 @@
   function trenDay(x){function f(n){return n+NOI*(Math.floor(n/18)+Math.floor((n-1)/18));}var a=Math.floor(x);return f(a)+(f(a+1)-f(a))*(x-a);}
   // Quãng ngón tay đi, đổi ra số hạt. Vòng tròn: xoay quanh tâm, đúng một vòng là 18 hạt, thuận kim đồng hồ là tiến.
   // Gần tâm thì chặn bán kính nhỏ nhất để chuỗi không quay giật.
-  function quangKeo(ten,x,y,dx,dy,w,h){
-    if(ten!=='vong')return dy/(w*KIEU[ten].keo);
+  // Đầu cử chỉ: đặt tay trong lòng vòng, hoặc vuốt hướng vào hay ra khỏi tâm, thì hiểu là vuốt dọc.
+  function laXoay(x,y,dx,dy,w,h){var r=Math.min(w*.37,h*.27),rx=x-w/2,ry=y-h*.44,xa=Math.hypot(rx,ry);return xa>r*.6&&Math.abs(rx*dy-ry*dx)>.6*Math.abs(rx*dx+ry*dy);}
+  function quangKeo(ten,x,y,dx,dy,w,h,doc){
+    if(ten!=='vong'||doc)return dy/(w*KIEU[ten].keo);
     var r=Math.min(w*.37,h*.27),rx=x-w/2,ry=y-h*.44,xa=Math.max(Math.hypot(rx,ry),r*.6);
     return (rx*dy-ry*dx)/(xa*xa)*18/(2*Math.PI);
   }
@@ -67,7 +69,7 @@
     var t=d*.155,x=-Math.sign(t)*.43*(1-Math.exp(-Math.abs(t)*2.6)),len=Math.abs(t);
     return [w/2+x*w,h*.61-(len*len/(len+.42))*w*1.25];
   }
-  var apiExport={KIEU:KIEU,HINH:HINH,viTriHat:viTriHat,trenDay:trenDay,quangKeo:quangKeo,dangGo:dangGo,taoAm:taoAm,taoLogic:taoLogic,dichTha:dichTha,hatCai:hatCai};global.TOAN_MAN=apiExport;
+  var apiExport={KIEU:KIEU,HINH:HINH,viTriHat:viTriHat,trenDay:trenDay,laXoay:laXoay,quangKeo:quangKeo,dangGo:dangGo,taoAm:taoAm,taoLogic:taoLogic,dichTha:dichTha,hatCai:hatCai};global.TOAN_MAN=apiExport;
   if(typeof module!=='undefined')module.exports=apiExport;
   if(typeof document==='undefined')return;
   var ctx,buffers,master,compressor;
@@ -140,7 +142,7 @@
   $('dong').onclick=function(){logic.close();drag=null;cancelAnimationFrame(raf);raf=0;san.hidden=true;home.hidden=false;document.body.classList.remove('dang-choi');document.documentElement.classList.remove('dang-choi');originButton.focus();};
   $('tieng').onclick=function(){unlock();var muted=logic.mute();master&&(master.gain.value=muted?0:.8);this.textContent=muted?'Tiếng tắt':'Tiếng bật';this.setAttribute('aria-pressed',String(muted));};
   san.addEventListener('pointerdown',function(e){if(isButton(e)||e.button>0)return;e.preventDefault();if(ctx&&ctx.state!=='running')ctx.resume().catch(function(){});if(s.man==='mo'){action(false);return;}if(drag)return;san.setPointerCapture(e.pointerId);drag={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,p:s.viTri,t:e.timeStamp,v:0,moved:false};velocity=0;wake();});
-  san.addEventListener('pointermove',function(e){if(!drag||drag.id!==e.pointerId)return;var dt=e.timeStamp-drag.t;var o=san.getBoundingClientRect(),q=quangKeo(kieu,(e.clientX+drag.x)/2-o.left,(e.clientY+drag.y)/2-o.top,e.clientX-drag.x,e.clientY-drag.y,width,height);if(dt>0)drag.v=q/(dt/1000);drag.p+=q;drag.x=e.clientX;drag.y=e.clientY;drag.t=e.timeStamp;if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>5)drag.moved=true;if(drag.moved){logic.cancel();hint.hidden=true;moved(drag.p);draw(performance.now());}});
+  san.addEventListener('pointermove',function(e){if(!drag||drag.id!==e.pointerId)return;var dt=e.timeStamp-drag.t;var o=san.getBoundingClientRect();if(!drag.moved){var ex=e.clientX-drag.x0,ey=e.clientY-drag.y0;if(Math.hypot(ex,ey)<=5)return;drag.moved=true;drag.doc=!laXoay(drag.x0-o.left,drag.y0-o.top,ex,ey,width,height);}var q=quangKeo(kieu,(e.clientX+drag.x)/2-o.left,(e.clientY+drag.y)/2-o.top,e.clientX-drag.x,e.clientY-drag.y,width,height,drag.doc);if(dt>0)drag.v=q/(dt/1000);drag.p+=q;drag.x=e.clientX;drag.y=e.clientY;drag.t=e.timeStamp;logic.cancel();hint.hidden=true;moved(drag.p);draw(performance.now());});
   function release(e,cancel){if(!drag||drag.id!==e.pointerId)return;var d=drag;drag=null;if(!cancel&&!d.moved){action(false);return;}target=dichTha(s.viTri,cancel||e.timeStamp-d.t>90?0:d.v,reduced.matches);velocity=0;wake();}
   san.addEventListener('pointerup',function(e){release(e,false);});san.addEventListener('pointercancel',function(e){release(e,true);});san.addEventListener('lostpointercapture',function(e){release(e,true);});
   san.addEventListener('contextmenu',function(e){e.preventDefault();});san.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});san.addEventListener('gesturestart',function(e){e.preventDefault();});
