@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v878
+## v879
 - Thông báo dạng thẻ ảnh bánh trên trang đặt bánh
 
 ## v874

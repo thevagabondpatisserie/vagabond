@@ -1,8 +1,8 @@
-/* Ca kiểm HÀNH VI v878 (16/12/2026, anh Việt chọn kiểu A): khối Thông báo trên trang đặt
+/* Ca kiểm HÀNH VI v879 (16/12/2026, anh Việt chọn kiểu A): khối Thông báo trên trang đặt
    bánh vẽ thành thẻ ảnh bánh + nút Đặt bánh. Chạy THẬT KhoiNoiDung, ThongBaoThe của
    web_vue/banh/noi-dung.js với Vue thật. Dữ liệu giả.
 
-   Chạy: node vagabond/khung/kiem_thu/hanh_vi/thong_bao_the_878.mjs */
+   Chạy: node vagabond/khung/kiem_thu/hanh_vi/thong_bao_the_879.mjs */
 const KHO = new Map();
 globalThis.localStorage = {getItem: k => (KHO.has(k) ? KHO.get(k) : null), setItem: (k, v) => KHO.set(k, String(v)), removeItem: k => KHO.delete(k)};
 
@@ -88,5 +88,5 @@ await ca('Chữ người soạn luôn là chữ (không chèn mã)', async () =>
   la('là chuỗi thường', t.con, ['<img src=x onerror=alert(1)>']);
 });
 
-console.log('thong_bao_the_878: ' + dat + ' ca đạt, ' + hong + ' ca hỏng');
+console.log('thong_bao_the_879: ' + dat + ' ca đạt, ' + hong + ' ca hỏng');
 if (hong) { console.error(loi.join('\n')); process.exit(1); }
