@@ -181,6 +181,16 @@ def _sua_ngay_cu():
 		"content": ["like", "%v858%"]}))
 	la("chạy lại không đổi gì", goc([h.name]), [])
 	la("danh sách rỗng không đụng gì", goc([]), [])
+	# Codex #818: hồ sơ cũ không có bộ sao kê, ô mã lưu SỐ THAM CHIẾU thay vì tên dòng sao kê.
+	g.reload()
+	cot = {"ma_giao_dich": g.reference_number, "ngay_thanh_toan": today()}
+	if frappe.db.has_column(DT, "vgb_bo_sao_ke"):
+		cot["vgb_bo_sao_ke"] = ""
+	frappe.db.set_value(DT, h.name, cot, update_modified=False)
+	la("mã là số tham chiếu: vẫn sửa đúng một hồ sơ", [x[0] for x in goc([h.name])], [h.name])
+	la("mã là số tham chiếu: ngày về ngày sao kê", getdate(frappe.db.get_value(DT, h.name, "ngay_thanh_toan")), getdate(ngay))
+	frappe.db.set_value(DT, h.name, {"ma_giao_dich": "FT-KHONG-CO-727", "ngay_thanh_toan": today()}, update_modified=False)
+	la("mã không ra dòng nào: không đoán", goc([h.name]), [])
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
 
 

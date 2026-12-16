@@ -146,7 +146,14 @@ def sua_ngay_thanh_toan_cu(ds_ho_so=None):
 		except Exception:
 			continue
 		if not ten and (h.ma_giao_dich or "").strip():
-			ten = [h.ma_giao_dich.strip()]
+			# Cùng cách `doi_chieu_app.chon` phân giải mã cũ: tên Bank Transaction,
+			# không có thì số tham chiếu khớp ĐÚNG một dòng đã ghi (Codex #818).
+			ma = h.ma_giao_dich.strip()
+			if not frappe.db.exists("Bank Transaction", ma):
+				ds = frappe.get_all("Bank Transaction", filters={"reference_number": ma, "docstatus": 1},
+					pluck="name", limit_page_length=2)
+				ma = ds[0] if len(ds) == 1 else None
+			ten = [ma] if ma else []
 		if not ten:
 			continue
 		ngay = [r.date for r in frappe.get_all("Bank Transaction", filters={"name": ["in", ten]}, fields=["date"])]
