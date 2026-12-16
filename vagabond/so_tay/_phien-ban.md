@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v828
+- Ghi chính thức hàng loạt người thử việc từ iPOS
+- Ghi nhận hết thử việc của người chuyển từ iPOS
+
 ## v827
 - Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
 - Trần chi AI mỗi ngày

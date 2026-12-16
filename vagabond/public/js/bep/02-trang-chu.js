@@ -2048,6 +2048,8 @@ function vclMo(x) {
   /* v702: phiếu đánh giá thử việc đúng bước của người xem (thu_viec.viec). */
   /* v703: dòng Theo dõi thử việc trên iPOS mở ô Nhân viên ở nhóm thử việc. */
   if (l === 'thu_viec' && x.mo === 'nv') { nvLocS.nhom = 'thu_viec'; return go(scrNv); }
+  /* v828: người thử việc từ iPOS: mở màn Ghi chính thức hàng loạt. */
+  if (l === 'thu_viec' && x.mo === 'ghi_ct') return go(scrTvCt);
   if (l === 'thu_viec') return go(function () { return scrDgtv(x.ma); });
   /* v703: yêu cầu nhân sự: người duyệt mở ô Duyệt; người nhận đổi ca, làm thay mở Lịch làm việc. */
   if (l === 'yeu_cau_ns' && x.mo === 'bien_dong') return go(scrBienDong);
