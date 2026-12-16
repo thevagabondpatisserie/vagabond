@@ -536,7 +536,7 @@ Từ khoá: hoàn cọc, trả lại cọc, cọc thừa, cọc thành tiền d�
 
 **Lưu ý**
 - Từ lúc gửi, phần tiền này không trừ vào đơn mới được. Chip Chờ hoàn cọc đếm khách đang chờ.
-- Còn Chờ chuyển thì bấm [[Huỷ yêu cầu]] trên phiếu, ghi lý do.
+- Còn Chờ chuyển thì bấm [[Huỷ yêu cầu]] trên phiếu, ghi lý do. Sao kê đã có dòng tiền ra mang mã phiếu thì máy không cho huỷ.
 
 ## Kế toán ghi sổ hoàn cọc khi TK cá nhân chưa nối sao kê
 Từ khoá: ghi sổ hoàn cọc, đính ảnh hoàn cọc, đã chuyển ghi sổ, hoàn cọc chưa thấy sao kê, bút toán hoàn cọc, phải thu Giám đốc
@@ -559,7 +559,7 @@ Từ khoá: ghi sổ hoàn cọc, đính ảnh hoàn cọc, đã chuyển ghi s�
 | Chưa chọn Tài khoản phải thu Giám đốc thu hộ... | Chọn ở màn Nạp tiền trả trước, nút Chọn tài khoản |
 
 **Lưu ý**
-- Máy chỉ tự ghi sổ khi tiền ra từ TK cá nhân Giám đốc đã nối SePay: tài khoản ngân hàng cá nhân khai trên hệ có tài khoản sổ cái là Tài khoản phải thu Giám đốc thu hộ. Chưa nối thì kế toán đính ảnh, ghi sổ như trên.
+- Máy chỉ tự ghi sổ khi tiền ra từ TK đã chọn ở Cài đặt, mục Khách nạp tiền trả trước, ô Tài khoản ngân hàng cá nhân Giám đốc (đã nối SePay). Chưa chọn thì kế toán đính ảnh, ghi sổ như trên.
 - Phiếu hiện cảnh báo đỏ "Sao kê có dòng tiền ra ... đi từ tài khoản ..." là tiền đi từ tài khoản khác: máy không ghi sổ, kế toán xem lại.
 - Hoàn cọc không xuất hay sửa hoá đơn điện tử nào.
 

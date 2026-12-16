@@ -185,6 +185,7 @@ def _():
 		"tk_chi_phi_qua_tang": ("tab_ke_toan", "sec_qua_tang"),
 		# v615: ô tài khoản Giám đốc thu hộ có mục riêng, không lẫn vào mục hàng biếu tặng.
 		"tk_gd_thu_ho": ("tab_ke_toan", "sec_tra_truoc_khach"),
+		"tk_nh_ca_nhan_gd": ("tab_ke_toan", "sec_tra_truoc_khach"),
 		"tu_ghi_so_bat": ("tab_ban_hang", "sec_vgb_tu_dong"),
 		"tu_ghi_so_nhat_ky": ("tab_ban_hang", "sec_vgb_tu_dong"),
 		# Ô cũ từng bị mục Hạch toán kho chen ngang và kéo đi:

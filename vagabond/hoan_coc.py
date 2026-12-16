@@ -152,25 +152,31 @@ def khop_mo_ta(mo_ta, ten):
 	return bool(ma) and ma in re.sub(r"[^0-9A-Z]", "", chuoi(mo_ta).upper())
 
 
-def chon_gd_ra(ds_gd, so_tien, ten, tk_gd, da_dung=()):
-	"""Chọn dòng sao kê tiền ra của một phiếu hoàn cọc. THUẦN.
-
-	`ds_gd`: list {name, withdrawal, description, bank_account, date}.
-	`tk_gd`: tập Bank Account được xác nhận là TK cá nhân Giám đốc (Bank
-	Account không phải tài khoản công ty, tài khoản sổ cái trùng Tài khoản
-	phải thu Giám đốc thu hộ).
-	Trả (dòng hoặc None, cảnh báo). Chỉ nhận dòng đúng số tiền, mô tả có mã
-	phiếu, chưa phiếu nào khác dùng, VÀ đi từ TK cá nhân Giám đốc. Đúng số,
-	đúng mã mà đi từ tài khoản khác (công ty, hay tài khoản cá nhân của người
-	khác) thì KHÔNG nhận, chỉ cảnh báo kế toán (Codex #819 P1).
-	"""
-	tk_gd = set(tk_gd or ())
+def dong_khop(ds_gd, so_tien, ten, da_dung=()):
+	"""Dòng sao kê đúng số tiền, mô tả có mã phiếu, chưa phiếu khác dùng, xếp theo
+	ngày. Một chỗ cho cả dò tự ghi lẫn chặn huỷ. THUẦN."""
 	da_dung = set(da_dung or ())
 	hop = [g for g in (ds_gd or [])
 		if chuoi(g.get("name")) not in da_dung
 		and tron(g.get("withdrawal")) == tron(so_tien)
 		and khop_mo_ta(g.get("description"), ten)]
 	hop.sort(key=lambda g: (chuoi(g.get("date")), chuoi(g.get("name"))))
+	return hop
+
+
+def chon_gd_ra(ds_gd, so_tien, ten, tk_gd, da_dung=()):
+	"""Chọn dòng sao kê tiền ra của một phiếu hoàn cọc. THUẦN.
+
+	`ds_gd`: list {name, withdrawal, description, bank_account, date}.
+	`tk_gd`: tập Bank Account được xác nhận là TK cá nhân Giám đốc (ô Tài
+	khoản ngân hàng cá nhân Giám đốc trong Cài đặt, không phải TK công ty).
+	Trả (dòng hoặc None, cảnh báo). Chỉ nhận dòng đúng số tiền, mô tả có mã
+	phiếu, chưa phiếu nào khác dùng, VÀ đi từ TK cá nhân Giám đốc. Đúng số,
+	đúng mã mà đi từ tài khoản khác (công ty, hay tài khoản cá nhân của người
+	khác) thì KHÔNG nhận, chỉ cảnh báo kế toán (Codex #819 P1).
+	"""
+	tk_gd = set(tk_gd or ())
+	hop = dong_khop(ds_gd, so_tien, ten, da_dung)
 	dung_tk = [g for g in hop if chuoi(g.get("bank_account")) in tk_gd]
 	if dung_tk:
 		return dung_tk[0], ""
@@ -180,6 +186,18 @@ def chon_gd_ra(ds_gd, so_tien, ten, tk_gd, da_dung=()):
 			"và bấm Đã chuyển, ghi sổ; công ty đã chi thì báo Giám đốc để xử lý khoản phải thu Giám đốc."
 			% (vnd(so_tien), ma_gon(ten), chuoi(hop[0].get("bank_account"))))
 	return None, ""
+
+
+def tk_gd_hop_le(b):
+	"""Bank Account khai làm TK cá nhân Giám đốc có dùng được không. THUẦN."""
+	return bool(b) and not int(b.get("is_company_account") or 0) and not int(b.get("disabled") or 0)
+
+
+def gd_chan_huy(ds_gd, so_tien, ten, da_dung=()):
+	"""Dòng sao kê tiền ra đúng số, mang mã phiếu, chưa phiếu khác dùng, từ BẤT KỲ
+	tài khoản nào: có thì không cho huỷ yêu cầu (Codex #819 vòng 2 P1). THUẦN."""
+	hop = dong_khop(ds_gd, so_tien, ten, da_dung)
+	return hop[0] if hop else None
 
 
 def coc_du(con_coc, hop_dong):
@@ -482,6 +500,14 @@ def huy(ten, ly_do_huy=""):
 	if r[0][0] != TT_CHO:
 		frappe.throw("Phiếu %s đang ở trạng thái %s, chỉ huỷ được khi còn Chờ chuyển."
 			% (ten, NHAN_TT.get(r[0][0], r[0][0])))
+	# Tiền có thể đã ra mà nhịp quét mỗi giờ chưa tới: dò sao kê ngay, thấy dòng
+	# khớp thì chặn huỷ, để không giải phóng phần cọc khách đã nhận lại.
+	d = frappe.get_doc(DT, ten)
+	gd = gd_chan_huy(_gd_ung_vien(d), d.so_tien, ten, _gd_da_dung(ten))
+	if gd:
+		frappe.throw("Sao kê đã có dòng tiền ra %s đ mang mã %s (%s). Tiền đã chuyển cho khách nên "
+			"không huỷ được. Bấm Dò lại sao kê hoặc nhờ kế toán ghi sổ." % (vnd(d.so_tien), ma_gon(ten), gd["name"]),
+			title="Không huỷ được")
 	frappe.db.set_value(DT, ten, {"trang_thai": TT_HUY, "ly_do_huy": chuoi(ly_do_huy)[:300],
 		"nguoi_huy": frappe.session.user})
 	frappe.db.commit()
@@ -504,16 +530,17 @@ def chi_tiet(ten):
 
 
 def _tk_gd():
-	"""Bank Account là TK cá nhân Giám đốc: không phải tài khoản công ty, tài khoản sổ
-	cái trùng Tài khoản phải thu Giám đốc thu hộ (Cài đặt). Chưa khai thì rỗng: máy
-	không tự ghi, kế toán đính ảnh ghi sổ (Codex #819 P1)."""
+	"""Bank Account là TK cá nhân Giám đốc: ô Tài khoản ngân hàng cá nhân Giám đốc
+	trong Cài đặt (không phải tài khoản công ty, còn dùng). Chưa khai thì rỗng: máy
+	không tự ghi, kế toán đính ảnh ghi sổ (Codex #819 P1, P2 vòng 2: SePay buộc TK
+	cá nhân trỏ sổ cái 141 nên không nhận theo sổ cái phải thu Giám đốc)."""
 	from vagabond.lib import cfg
 
-	tk = chuoi((cfg() or {}).get("tk_gd_thu_ho"))
-	if not tk:
+	ten = chuoi((cfg() or {}).get("tk_nh_ca_nhan_gd"))
+	if not ten:
 		return set()
-	return {r.name for r in frappe.get_all("Bank Account",
-		filters={"is_company_account": 0, "account": tk, "disabled": 0}, fields=["name"], limit_page_length=0)}
+	b = frappe.db.get_value("Bank Account", ten, ["is_company_account", "disabled"], as_dict=True)
+	return {ten} if tk_gd_hop_le(b) else set()
 
 
 def _gd_ung_vien(d):
@@ -526,13 +553,18 @@ def _gd_ung_vien(d):
 		order_by="date asc, name asc", limit_page_length=0)
 
 
+def _gd_da_dung(ten):
+	"""Dòng sao kê đã có phiếu hoàn cọc khác dùng."""
+	return {r.gd_ra for r in frappe.get_all(DT, filters={"gd_ra": ["is", "set"], "name": ["!=", ten]},
+		fields=["gd_ra"], limit_page_length=0)}
+
+
 def do_mot(ten, tk_gd=None):
 	"""Dò tiền ra cho một phiếu Chờ chuyển. Thấy thì ghi sổ (chính sách anh duyệt 16/12)."""
 	d = frappe.get_doc(DT, ten)
 	if d.trang_thai != TT_CHO:
 		return d.trang_thai
-	da_dung = {r.gd_ra for r in frappe.get_all(DT, filters={"gd_ra": ["is", "set"], "name": ["!=", ten]},
-		fields=["gd_ra"], limit_page_length=0)}
+	da_dung = _gd_da_dung(ten)
 	gd, canh_bao = chon_gd_ra(_gd_ung_vien(d), d.so_tien, d.name,
 		_tk_gd() if tk_gd is None else tk_gd, da_dung)
 	if not gd:

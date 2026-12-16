@@ -295,8 +295,10 @@ def _():
 	ghi = {}
 	tt = {"v": hc.TT_CHO}
 	db = NS(sql=lambda q, a=None: ((tt["v"],),), set_value=lambda dt, n, v: ghi.update(v), commit=lambda: None)
-	fr = NS(db=db, throw=_nem, session=NS(user="sales@mau.vn"))
-	with patch.object(hc, "frappe", fr), patch.object(hc, "_quyen_ban", lambda: None):
+	fr = NS(db=db, throw=_nem, session=NS(user="sales@mau.vn"),
+		get_doc=lambda dt, n: D(name=n, so_tien=5000000, creation="2026-12-16 10:00:00"))
+	with patch.object(hc, "frappe", fr), patch.object(hc, "_quyen_ban", lambda: None), \
+			patch.object(hc, "_gd_ung_vien", lambda d: []), patch.object(hc, "_gd_da_dung", lambda t: set()):
 		try:
 			hc.huy("HC-1", "")
 		except Chan as e:
@@ -343,3 +345,51 @@ def _():
 			st["tt"] = hc.TT_GHI_SO
 			la("đã ghi sổ thì trả trùng", hc.ghi_so("HC-1"), {"ok": 1, "trung": 1})
 			la("không lập thêm", st["goi"], 2)
+
+
+@ca("v851 huỷ khi tiền đã ra mà chưa tới nhịp quét: thấy dòng khớp mã thì chặn, từ mọi tài khoản (Codex #819 vòng 2 P1)")
+def _():
+	ghi = {}
+	db = NS(sql=lambda q, a=None: ((hc.TT_CHO,),), set_value=lambda dt, n, v: ghi.update(v), commit=lambda: None)
+	fr = NS(db=db, throw=_nem, session=NS(user="sales@mau.vn"),
+		get_doc=lambda dt, n: D(name=n, so_tien=5000000, creation="2026-12-16 10:00:00"))
+	ds = [{"name": "BT-9", "withdrawal": 5000000, "description": "THE VAGABOND HOAN COC HC-2026-00001",
+		"bank_account": "TK cong ty", "date": "2026-12-16"}]
+	dung_roi = {"v": set()}
+	with patch.object(hc, "frappe", fr), patch.object(hc, "_quyen_ban", lambda: None), \
+			patch.object(hc, "_gd_ung_vien", lambda d: ds), patch.object(hc, "_gd_da_dung", lambda t: dung_roi["v"]):
+		try:
+			hc.huy("HC-2026-00001", "khách đổi ý")
+			dung("phải chặn", False)
+		except Chan as e:
+			dung("báo tiền đã chuyển", "đã chuyển" in str(e) and "BT-9" in str(e))
+		la("không đổi trạng thái", ghi, {})
+		# Dòng đó đã thuộc phiếu khác thì không chặn phiếu này.
+		dung_roi["v"] = {"BT-9"}
+		hc.huy("HC-2026-00001", "khách đổi ý")
+		la("huỷ được khi dòng thuộc phiếu khác", ghi.get("trang_thai"), hc.TT_HUY)
+	la("thuần: sai số tiền thì không chặn", hc.gd_chan_huy(ds, 4000000, "HC-2026-00001"), None)
+	la("thuần: mã khác thì không chặn", hc.gd_chan_huy(ds, 5000000, "HC-2026-00002"), None)
+
+
+@ca("v851 TK cá nhân Giám đốc lấy từ ô Cài đặt, không theo sổ cái phải thu (SePay buộc sổ cái 141; Codex #819 vòng 2 P2)")
+def _():
+	from vagabond import lib
+
+	cfg_goc = lib.cfg
+	bang = {"MB GD": {"is_company_account": 0, "disabled": 0}, "MB CTY": {"is_company_account": 1, "disabled": 0},
+		"MB TAT": {"is_company_account": 0, "disabled": 1}}
+	fr = NS(db=NS(get_value=lambda dt, n, f, as_dict=False: bang.get(n)))
+	try:
+		with patch.object(hc, "frappe", fr):
+			for ten, mong in (("MB GD", {"MB GD"}), ("MB CTY", set()), ("MB TAT", set()), ("", set()), ("KHONG CO", set())):
+				lib.cfg = lambda t=ten: {"tk_gd_thu_ho": "1388 - GD", "tk_nh_ca_nhan_gd": t}
+				la("ô Cài đặt %r" % ten, hc._tk_gd(), mong)
+	finally:
+		lib.cfg = cfg_goc
+	f = [x for x in tk.TRUONG_MOI["Vagabond Settings"] if x["fieldname"] == "tk_nh_ca_nhan_gd"]
+	la("có ô Cài đặt, liên kết Bank Account", (len(f), f and f[0]["options"]), (1, "Bank Account"))
+	from vagabond import cai_dat_loi
+
+	la("ô chọn chỉ TK không phải công ty", cai_dat_loi.LOC_LIEN_KET.get("tk_nh_ca_nhan_gd"),
+		{"is_company_account": 0, "disabled": 0})

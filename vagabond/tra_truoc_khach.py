@@ -422,6 +422,21 @@ TRUONG_MOI = {
 				"chọn được ngay trên màn Số dư trả trước, không cần mở Cài đặt."
 			),
 		},
+		{
+			# v851 (Codex #819): SePay buộc TK cá nhân trỏ sổ cái nhóm 141, còn ô trên
+			# thường là 1388, nên không nhận TK Giám đốc theo sổ cái được. Khai thẳng.
+			"fieldname": "tk_nh_ca_nhan_gd",
+			"label": "Tài khoản ngân hàng cá nhân Giám đốc",
+			"fieldtype": "Link",
+			"options": "Bank Account",
+			"insert_after": "tk_gd_thu_ho",
+			"description": (
+				"Tài khoản ngân hàng cá nhân của Giám đốc đã nối sao kê. Khi Giám đốc "
+				"chuyển trả cọc cho khách từ tài khoản này, đúng số tiền và mã phiếu "
+				"hoàn cọc, máy tự ghi sổ. Chưa chọn thì kế toán đính ảnh chuyển khoản "
+				"và bấm Đã chuyển trên phiếu."
+			),
+		},
 	],
 }
 
