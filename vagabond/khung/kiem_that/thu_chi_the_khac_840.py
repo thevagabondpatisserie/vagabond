@@ -1,4 +1,4 @@
-"""v840 ca TÍCH HỢP: chứng từ chi cho khoản thẻ tín dụng không thuộc Meta.
+"""v851 ca TÍCH HỢP: chứng từ chi cho khoản thẻ tín dụng không thuộc Meta.
 
 Tầng khung chốt định khoản bằng bản giả. Tầng này hỏi điều bản giả không trả lời:
 ERPNext có THẬT SỰ nhận Journal Entry máy soạn (Nợ tài khoản chi kế toán chọn / Có
@@ -43,7 +43,7 @@ def _loi(nhan, ham, chua):
 		dung("%s: %s" % (nhan, nen.cau_loi(e)), chua in nen.cau_loi(e))
 
 
-@ca("v840 thật: chi thẻ không thuộc Meta có ở hai bản sao kê ra MỘT chứng từ Nợ tài khoản chọn / Có 3411; lập lại cập nhật nháp cũ; ghi sổ đúng sổ cái; hoàn tiền ghi ngược; đã ghi sổ thì chặn; dòng thật không đổi")
+@ca("v851 thật: chi thẻ không thuộc Meta có ở hai bản sao kê ra MỘT chứng từ Nợ tài khoản chọn / Có 3411; lập lại cập nhật nháp cũ; ghi sổ đúng sổ cái; hoàn tiền ghi ngược; đã ghi sổ thì chặn; dòng thật không đổi")
 def _chi_the():
 	ct = nen.cong_ty()
 	tkcp = _tk(ct, "6427", "Expense", "KT840 Chi phí dịch vụ mua ngoài quản lý")

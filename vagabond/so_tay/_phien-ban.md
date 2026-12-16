@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v840
+## v851
 - Đối soát: dòng chưa có hoá đơn bán và đọc lại tệp tải tay bị lỗi
 - Đối soát thẻ tín dụng: dòng Meta tự nối với bút toán Chi phí Meta
 - Đối soát thẻ tín dụng: soạn chứng từ chi cho khoản không thuộc Meta

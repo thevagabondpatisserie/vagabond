@@ -1561,7 +1561,7 @@ def ket_qua_noi_the(dong, theo_meta, chung_tu=None):
 	theo_meta: {tên dòng: (trạng thái, ghi chú, khoá)} từ chi_phi_meta.dong_the_theo_meta,
 	MỘT nguồn với màn Chi phí Meta (cùng khoá giao dịch, dòng trùng giữa bản gõ tay
 	và bản từ thư nối cùng một chứng từ). Dòng trả nợ thẻ, lãi là Không áp dụng.
-	Chi khác không thuộc Meta (v840): chung_tu {tên dòng: chứng từ chi thẻ hay None}
+	Chi khác không thuộc Meta (v851): chung_tu {tên dòng: chứng từ chi thẻ hay None}
 	từ chi_the_khac.je_theo_khoa; ghi sổ rồi là Đã nối, nháp hay chưa có là Chưa nối.
 	Trả {tên dòng: (trạng thái, ghi chú)} chỉ cho dòng đổi so với hiện tại."""
 	from vagabond import chi_phi_meta as M
@@ -1606,7 +1606,7 @@ def _noi_the(nguon, dong):
 
 
 def _chung_tu_chi_the(cty, dong):
-	"""v840: {tên dòng: chứng từ chi thẻ (nháp hay đã ghi sổ) hay None} cho dòng chi
+	"""v851: {tên dòng: chứng từ chi thẻ (nháp hay đã ghi sổ) hay None} cho dòng chi
 	không thuộc Meta, theo khoá giao dịch của chi_phi_meta.gop_giao_dich (một nguồn
 	với màn Chi phí Meta và nút Soạn chứng từ chi)."""
 	from vagabond import chi_phi_meta as M
@@ -1862,7 +1862,7 @@ def chi_tiet(name=None, loc=None, trang=0):
 
 
 def soan_chi_duoc(nhom, loai, ma_su_kien, mo_ta, trang_thai_khop, co_quyen):
-	"""THUẦN (v840). Dòng sao kê thẻ có nút Soạn chứng từ chi: chi (hay hoàn) không
+	"""THUẦN (v851). Dòng sao kê thẻ có nút Soạn chứng từ chi: chi (hay hoàn) không
 	thuộc Meta, chưa có chứng từ đã ghi sổ, người xem có quyền lập."""
 	from vagabond import chi_phi_meta as M
 	from vagabond import chi_the_khac as CK

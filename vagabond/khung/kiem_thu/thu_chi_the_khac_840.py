@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v840 (anh Việt chọn "Máy soạn, kế toán duyệt", 16/12/2026): chứng từ chi cho
+"""v851 (anh Việt chọn "Máy soạn, kế toán duyệt", 16/12/2026): chứng từ chi cho
 khoản thẻ tín dụng không thuộc Meta. Máy soạn ngày, số tiền, đơn vị, Có 3411 và
 gợi ý tài khoản; kế toán chọn tài khoản rồi ghi sổ. Một giao dịch một chứng từ,
 khoá theo khoá giao dịch của màn Chi phí Meta. Dữ liệu trong ca là dữ liệu giả.
@@ -11,7 +11,7 @@ from vagabond import chi_the_khac as CK
 from vagabond.khung.kiem_thu.nen import ca, dung, la, nem
 
 
-@ca("v840 chi thẻ khác: khoá chứng từ ổn định theo khoá giao dịch, đủ ngắn cho ô vgb_tu_lap")
+@ca("v851 chi thẻ khác: khoá chứng từ ổn định theo khoá giao dịch, đủ ngắn cho ô vgb_tu_lap")
 def _():
 	a = CK.ma_tu_lap("2316:2026-11-03:2026-11-05:FRAPPE CLOUD:1343742:1")
 	la("cùng khoá cùng mã", a, CK.ma_tu_lap("2316:2026-11-03:2026-11-05:FRAPPE CLOUD:1343742:1"))
@@ -19,14 +19,14 @@ def _():
 	dung("tiền tố THE: và ngắn", a.startswith("THE:") and len(a) == 24)
 
 
-@ca("v840 chi thẻ khác: chỉ chi, phí, hoàn không thuộc Meta; bỏ Meta, trả nợ, lãi")
+@ca("v851 chi thẻ khác: chỉ chi, phí, hoàn không thuộc Meta; bỏ Meta, trả nợ, lãi")
 def _():
 	la("các loại", [CK.la_chi_khac(l, dv) for l, dv in (("phat_sinh", "FRAPPE CLOUD"), ("phi", "Annual Fee"),
 		("hoan", "GRAB*REFUND"), ("phat_sinh", "FACEBK *AAA"), ("phi", "FACEBK FEE"), ("thanh_toan", "THANH TOAN"),
 		("lai", "INTEREST"))], [True, True, True, False, False, False, False])
 
 
-@ca("v840 chi thẻ khác: định khoản chi Nợ tài khoản chọn / Có 3411, hoàn ghi ngược, làm tròn đồng, tiền 0 thì chặn")
+@ca("v851 chi thẻ khác: định khoản chi Nợ tài khoản chọn / Có 3411, hoàn ghi ngược, làm tròn đồng, tiền 0 thì chặn")
 def _():
 	d = CK.dong_je(1343742.4, "phat_sinh", "6427 - CP", "3411 - THE", "CC")
 	la("chi", [(x["account"], x["debit_in_account_currency"], x["credit_in_account_currency"]) for x in d],
@@ -39,14 +39,14 @@ def _():
 	nem("tiền 0", lambda: CK.dong_je(0, "phat_sinh", "a", "b", "c"), ValueError)
 
 
-@ca("v840 chi thẻ khác: diễn giải chỉ bốn số cuối thẻ, ngày dd/mm/yyyy")
+@ca("v851 chi thẻ khác: diễn giải chỉ bốn số cuối thẻ, ngày dd/mm/yyyy")
 def _():
 	la("chi", CK.dien_giai("4111222233332316", "2026-11-03", "FRAPPE CLOUD ", "phat_sinh", 100),
 		"Chi bằng thẻ tín dụng ...2316 ngày 03/11/2026: FRAPPE CLOUD")
 	dung("hoàn", CK.dien_giai("2316", "2026-11-03", "X", "hoan", 100).startswith("Hoàn tiền thẻ tín dụng"))
 
 
-@ca("v840 chi thẻ khác: gợi ý tài khoản theo cùng đơn vị (mới nhất), rồi theo từ đầu đủ dài; không có thì rỗng")
+@ca("v851 chi thẻ khác: gợi ý tài khoản theo cùng đơn vị (mới nhất), rồi theo từ đầu đủ dài; không có thì rỗng")
 def _():
 	lich = [{"dv": "ZALO ZBS  HCM", "tk": "6418 - QC"}, {"dv": "GRAB*A-1", "tk": "6428 - DL"},
 		{"dv": "zalo zbs hcm", "tk": "6427 - CU"}]
@@ -57,7 +57,7 @@ def _():
 	la("từ đầu quá ngắn không đoán", CK.goi_y_tai_khoan("AB CD", [{"dv": "AB XY", "tk": "t"}]), "")
 
 
-@ca("v840 chi thẻ khác: trạng thái đối soát theo chứng từ, và nối dòng thẻ dùng đúng chứng từ của dòng")
+@ca("v851 chi thẻ khác: trạng thái đối soát theo chứng từ, và nối dòng thẻ dùng đúng chứng từ của dòng")
 def _():
 	from vagabond import doi_soat_vendor as V
 	la("chưa có", CK.trang_thai_chung_tu(None)[0], "Chưa nối")
@@ -73,7 +73,7 @@ def _():
 	la("chứng từ bị huỷ thì quay về Chưa nối", kq["F2"][0], "Chưa nối")
 
 
-@ca("v840 chi thẻ khác: nút Soạn chứng từ chi chỉ ở dòng chi khác chưa ghi sổ, nguồn thẻ, người có quyền")
+@ca("v851 chi thẻ khác: nút Soạn chứng từ chi chỉ ở dòng chi khác chưa ghi sổ, nguồn thẻ, người có quyền")
 def _():
 	from vagabond import doi_soat_vendor as V
 	mk = "2316:2026-11-03:2026-11-05:%s:100:1"
@@ -144,7 +144,7 @@ def _lap(je_co=None, ghi=0, quyen=("Accounts User",), tk="6427 - CP"):
 	return nk
 
 
-@ca("v840 chi thẻ khác: lập nháp đúng định khoản, ngày giao dịch, khoá giao dịch; khoá mọi dòng bằng chứng trước khi đọc chứng từ đã có")
+@ca("v851 chi thẻ khác: lập nháp đúng định khoản, ngày giao dịch, khoá giao dịch; khoá mọi dòng bằng chứng trước khi đọc chứng từ đã có")
 def _():
 	nk = _lap()
 	d = nk["doc"]
@@ -160,7 +160,7 @@ def _():
 	dung("ghi chú nháp", "Đã có nháp PKT-MOI" in nk["set"]["F1"]["ghi_chu_khop"])
 
 
-@ca("v840 chi thẻ khác: ghi sổ ngay cần quyền ghi sổ; nháp cũ cập nhật tại chỗ; đã ghi sổ thì chặn; chưa chọn tài khoản thì chặn")
+@ca("v851 chi thẻ khác: ghi sổ ngay cần quyền ghi sổ; nháp cũ cập nhật tại chỗ; đã ghi sổ thì chặn; chưa chọn tài khoản thì chặn")
 def _():
 	nk = _lap(ghi=1, quyen=("Accounts Manager",))
 	la("ghi sổ", (nk["submit"], nk["kq"]["docstatus"]), (1, 1))
@@ -174,7 +174,7 @@ def _():
 	nem("chưa chọn tài khoản", lambda: _lap(tk=" "))
 
 
-@ca("v840 chi thẻ khác: tài khoản chi phải là tài khoản chi tiết của đúng công ty, không công nợ, tiền, không trùng tài khoản thẻ")
+@ca("v851 chi thẻ khác: tài khoản chi phải là tài khoản chi tiết của đúng công ty, không công nợ, tiền, không trùng tài khoản thẻ")
 def _():
 	def tk(**k):
 		a = dict(company="CT", is_group=0, disabled=0, account_type="", freeze_account="No", account_currency="VND")

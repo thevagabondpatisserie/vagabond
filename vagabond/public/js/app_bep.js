@@ -29217,7 +29217,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '840';
+var APPVER = '851';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -66867,7 +66867,7 @@ function dsvnDong(d) {
       '" style="margin:6px 0 0;min-height:44px;width:100%">Soạn chứng từ chi</button>' : '') + '</div>';
 }
 
-/* v840 (anh Việt chọn "Máy soạn, kế toán duyệt", 16/12/2026): chi thẻ tín dụng
+/* v851 (anh Việt chọn "Máy soạn, kế toán duyệt", 16/12/2026): chi thẻ tín dụng
    không thuộc Meta. Máy soạn sẵn ngày, số tiền, đơn vị, Có 3411 và gợi ý tài
    khoản theo lần ghi trước; kế toán chọn tài khoản (ô tìm) rồi ghi sổ hay lưu nháp. */
 async function dsvnTimTkChi() {
