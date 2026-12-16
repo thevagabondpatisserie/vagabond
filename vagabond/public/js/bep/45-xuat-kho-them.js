@@ -1367,19 +1367,20 @@ async function tbiCai() {
 
 /* ---------------- danh sách ---------------- */
 async function scrTbi() {
-  var dau = tbiDau(true), kq;
+  /* Chốt chung của app (#793) cùng chốt riêng của màn: lời đáp muộn không vẽ đè màn mới. */
+  var dau = tbiDau(true), con = vgbManNay(scrTbi), kq;
   if (TBI_MO) { var mo = TBI_MO; TBI_MO = ''; tbiMo(mo); }
   frame('Thiết bị và bảo trì', '<div class="emp"><div class="e1">⏳</div><div class="e2">Đang đọc sổ thiết bị...</div></div>');
   try {
     await tbiCai();
     kq = await api('vagabond.bao_tri.danh_sach', {});
   } catch (e) {
-    if (!tbiConDung(dau)) return;
+    if (!tbiConDung(dau) || !con()) return;
     var bl = frame('Thiết bị và bảo trì', tbiTrang(e));
     var nl = bl.querySelector('#tbiLai'); if (nl) nl.onclick = function () { go(scrTbi, true); };
     return;
   }
-  if (!tbiConDung(dau)) return;
+  if (!tbiConDung(dau) || !con()) return;
   TBI.ds = kq.ds || [];
   var hn = kq.hom_nay || today(), loc = { tt: TBI.tt, diem: TBI.diem, loai: TBI.loai, han: TBI.han, tim: TBI.tim };
   var demTt = tbiDem(TBI.ds, loc, hn);

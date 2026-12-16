@@ -159,6 +159,7 @@ CHO_NGAY = 1
 # Manager hỏi 28/09/2026 chỗ xem lại các bill đã tặng thành công: đó chính là
 # chặng Hoàn tất, nên phải tách ra thành chip riêng.
 CHANG = (
+	("cho_quan_ly", "Chờ quản lý", "🙋"),
 	("cho_duyet", "Chờ duyệt", "⏳"),
 	("cho_ghi_so", "Chờ ghi sổ", "📝"),
 	("hoan_tat", "Hoàn tất", "✅"),
@@ -166,13 +167,61 @@ CHANG = (
 )
 KHOA_CHANG = tuple(k for k, _, _ in CHANG)
 
+# QUẢN LÝ DUYỆT TẠI QUẦY (v838, anh Việt chốt 16/12/2026).
+#
+# Anh Việt: *"Mấy cái hàng tặng anh đang thấy nó bị khó kiểm soát"*. Giám đốc
+# duyệt ở bước ghi sổ, lúc bánh đã ra khỏi quầy, nên duyệt chỉ còn là hợp thức
+# hoá. Nay thêm một bậc TRƯỚC khi giao: người lập chọn một quản lý, quản lý mở
+# app xem món, tiền, lý do rồi bấm Duyệt cho giao. Giám đốc vẫn duyệt lần cuối
+# khi ghi sổ. Anh chọn nút duyệt trên app thay cho mã OTP: biết đúng ai duyệt,
+# không đọc mã qua điện thoại cho nhau được, không chờ Zalo duyệt mẫu tin.
+QL_CHO = "Chờ quản lý"
+QL_DUYET = "Quản lý đã duyệt"
+QL_TU_CHOI = "Quản lý từ chối"
+# Không cần bậc quản lý: quà VIP theo đợt (đã duyệt cả đợt), đơn giám đốc tự
+# lập, đơn tặng lập trước v838 (bản vá v838 đánh dấu).
+QL_KHONG_CAN = "Không cần quản lý"
+QL_DS = (QL_CHO, QL_DUYET, QL_TU_CHOI, QL_KHONG_CAN)
 
-def chang_cua(tang_duyet, docstatus):
+
+def ql_trang_thai_moi(ql_cu, la_tang, co_phieu_qua, dau_ql, dau_moi):
+	"""Trạng thái bậc quản lý sau một lần lưu tờ. THUẦN.
+
+	- Không còn là đơn tặng: xoá trắng, đổi lại sang Hàng tặng là xin mới.
+	- Đơn tặng mới (ô trống): quà theo đợt thì Không cần, còn lại Chờ quản lý.
+	- Đã duyệt mà ruột đơn đổi (món, số lượng, tiền): rơi về Chờ quản lý, cùng
+	  hàng rào dấu vân đơn với bậc giám đốc.
+	"""
+	ql_cu = chuoi(ql_cu)
+	if not la_tang:
+		return ""
+	if not ql_cu:
+		return QL_KHONG_CAN if co_phieu_qua else QL_CHO
+	if ql_cu == QL_DUYET and can_duyet_lai(dau_ql, dau_moi):
+		return QL_CHO
+	return ql_cu
+
+
+def ql_chan(ql_tt):
+	"""Câu chặn ghi sổ khi bậc quản lý chưa qua. THUẦN. Rỗng là qua."""
+	ql_tt = chuoi(ql_tt)
+	if ql_tt == QL_CHO:
+		return ("Đơn tặng còn chờ quản lý duyệt tại quầy. Quản lý duyệt cho giao rồi "
+			"mới ghi sổ được.")
+	if ql_tt == QL_TU_CHOI:
+		return ("Quản lý đã từ chối đơn tặng này. Người lập sửa lại và gửi quản lý "
+			"duyệt lần nữa, hoặc đổi phương thức thanh toán.")
+	return ""
+
+
+def chang_cua(tang_duyet, docstatus, ql_tt=""):
 	"""Đơn tặng đang ở chặng nào. THUẦN.
 
 	Đã ghi sổ thì là Hoàn tất, bất kể ô duyệt: máy chủ chặn ghi sổ đơn chưa
 	duyệt, nên đơn đã ghi sổ mà ô duyệt trống chỉ có thể là đơn cũ trước khi
 	có luồng duyệt. Còn nháp thì đọc ô duyệt; ô trống là Chờ duyệt.
+	v838: nháp còn chờ quản lý duyệt tại quầy là chặng Chờ quản lý, đứng trước
+	Chờ duyệt (giám đốc).
 	"""
 	try:
 		ds = int(docstatus or 0)
@@ -183,6 +232,8 @@ def chang_cua(tang_duyet, docstatus):
 	tt = (tang_duyet or "").strip()
 	if tt == TT_TU_CHOI:
 		return "tu_choi"
+	if chuoi(ql_tt) == QL_CHO:
+		return "cho_quan_ly"
 	if tt == TT_DUYET:
 		return "cho_ghi_so"
 	return "cho_duyet"
@@ -559,6 +610,57 @@ TRUONG_MOI = {
 			"hidden": 1,
 			"description": "Mã lý do chọn sẵn, để báo cáo cộng theo lý do.",
 		},
+		# v838: quản lý duyệt tại quầy, trước khi giao hàng tặng.
+		{
+			"fieldname": "vgb_tang_ql_tt",
+			"label": "Quản lý duyệt tại quầy",
+			"fieldtype": "Select",
+			"insert_after": "vgb_tang_ma_ly_do",
+			"options": "\n" + "\n".join(QL_DS),
+			"read_only": 1,
+			"description": (
+				"Máy tự đặt. Chờ quản lý thì quầy chưa giao hàng tặng, giám đốc "
+				"chưa duyệt được. Sửa ruột đơn sau khi quản lý duyệt thì phải xin lại."
+			),
+		},
+		{
+			"fieldname": "vgb_tang_ql",
+			"label": "Quản lý được xin duyệt",
+			"fieldtype": "Link",
+			"options": "User",
+			"insert_after": "vgb_tang_ql_tt",
+			"read_only": 1,
+		},
+		{
+			"fieldname": "vgb_tang_ql_nguoi_xin",
+			"label": "Người xin duyệt tặng",
+			"fieldtype": "Link",
+			"options": "User",
+			"insert_after": "vgb_tang_ql",
+			"read_only": 1,
+		},
+		{
+			"fieldname": "vgb_tang_ql_luc_xin",
+			"label": "Xin duyệt lúc",
+			"fieldtype": "Datetime",
+			"insert_after": "vgb_tang_ql_nguoi_xin",
+			"read_only": 1,
+		},
+		{
+			"fieldname": "vgb_tang_ql_luc",
+			"label": "Quản lý duyệt lúc",
+			"fieldtype": "Datetime",
+			"insert_after": "vgb_tang_ql_luc_xin",
+			"read_only": 1,
+		},
+		{
+			"fieldname": "vgb_tang_ql_dau",
+			"label": "Dấu vân đơn lúc quản lý duyệt",
+			"fieldtype": "Data",
+			"insert_after": "vgb_tang_ql_luc",
+			"read_only": 1,
+			"hidden": 1,
+		},
 	],
 }
 
@@ -643,9 +745,10 @@ def truoc_khi_luu(doc, method=None):
 
 	Đơn đã huỷ mềm thì bỏ qua hết: không đụng vào một tờ đã chết.
 	"""
-	if not la_don_tang(doc):
-		return
 	if cint(doc.get("vgb_huy")):
+		return
+	_ql_khi_luu(doc)
+	if not la_don_tang(doc):
 		return
 
 	thieu = thieu_gi(doc)
@@ -671,6 +774,32 @@ def truoc_khi_luu(doc, method=None):
 			doc.vgb_tang_dau_van = ""
 			doc.vgb_tang_nguoi_duyet = None
 			doc.vgb_tang_luc_duyet = None
+
+
+def _ql_khi_luu(doc):
+	"""v838: đặt bậc quản lý duyệt tại quầy mỗi lần lưu tờ.
+
+	Chỉ ba đường của máy được đặt Quản lý đã duyệt hay Không cần quản lý (cờ
+	`vgb_ql_may`): nút Duyệt cho giao, đơn quà VIP theo đợt, giám đốc tự lập.
+	Ai sửa thẳng ô này bằng Desk hay API thì máy trả về giá trị cũ trong cơ sở
+	dữ liệu, không để tự duyệt cho mình.
+	"""
+	cu = chuoi(doc.get("vgb_tang_ql_tt"))
+	truoc = None if doc.is_new() else doc.get_doc_before_save()
+	cu_db = chuoi(truoc.get("vgb_tang_ql_tt")) if truoc else ""
+	if cu != cu_db and cu in (QL_DUYET, QL_KHONG_CAN) and not doc.flags.get("vgb_ql_may"):
+		cu = cu_db
+	moi = ql_trang_thai_moi(cu, la_don_tang(doc), bool(chuoi(doc.get("vgb_phieu_qua"))),
+		doc.get("vgb_tang_ql_dau"), _dau_van_cua_to(doc))
+	if not moi:
+		for o in ("vgb_tang_ql", "vgb_tang_ql_nguoi_xin", "vgb_tang_ql_luc_xin", "vgb_tang_ql_luc"):
+			doc.set(o, None)
+		doc.vgb_tang_ql_dau = ""
+	elif moi == QL_CHO and cu == QL_DUYET:
+		# Ruột đơn đổi sau khi quản lý duyệt: phải xin lại.
+		doc.vgb_tang_ql_luc = None
+		doc.vgb_tang_ql_dau = ""
+	doc.vgb_tang_ql_tt = moi
 
 
 def truoc_khi_ghi_so(doc, method=None):
@@ -709,6 +838,11 @@ def truoc_khi_ghi_so(doc, method=None):
 			"một lần để nó quay về hàng chờ duyệt.",
 			title="Đơn tặng đã đổi ruột sau khi duyệt",
 		)
+	# v838: lớp chặn thứ hai. Giám đốc duyệt thì `_ghi_duyet` đã ghi luôn bậc quản lý,
+	# nên câu này chỉ hiện khi ô quản lý bị đặt lệch bằng đường khác.
+	cau = ql_chan(doc.get("vgb_tang_ql_tt"))
+	if cau:
+		frappe.throw(cau, title="Quản lý chưa duyệt đơn tặng")
 
 	from vagabond import qua_tang_hoa_don
 
@@ -816,6 +950,14 @@ def _quyen():
 	from vagabond.ban_hang import _kiem_quyen_ban
 
 	_kiem_quyen_ban()
+
+
+def _quyen_ql():
+	"""Cổng của màn duyệt tại quầy (v838, Codex #802): người bán, kế toán, hoặc người có vai được chọn
+	làm quản lý duyệt (VAI_QL, cùng tập `ds_quan_ly` dùng). Người được chọn thì mở được màn và bấm được."""
+	if VAI_QL & set(frappe.get_roles()):
+		return
+	_quyen()
 
 
 def _thieu_tai_khoan():
@@ -949,7 +1091,7 @@ def _dem_anh_moi(anh):
 	return n
 
 
-def _gan_tang(si, loai, ly, ma_ly_do, ghi_chu=None):
+def _gan_tang(si, loai, ly, ma_ly_do, ghi_chu=None, ql=None):
 	"""Đặt phương thức Hàng tặng, loại, lý do lên tờ nháp rồi lưu. MỘT đường cho nút của Sales
 	(`luu_tang`) và cho đơn tặng khách VIP tự gắn (`dat_hang_tang`). Không ghi sổ."""
 	from vagabond.ban_hang import _kiem_pt
@@ -972,6 +1114,11 @@ def _gan_tang(si, loai, ly, ma_ly_do, ghi_chu=None):
 		si.vgb_tang_dau_van = ""
 		si.vgb_tang_nguoi_duyet = None
 		si.vgb_tang_luc_duyet = None
+	# v838: bậc quản lý duyệt tại quầy. `ql` None là giữ nguyên trạng thái đang có.
+	if ql:
+		for k, v in ql.items():
+			si.set(k, v)
+		si.flags.vgb_ql_may = True
 	si.flags.ignore_permissions = True
 	si.save()
 
@@ -988,11 +1135,138 @@ def dat_hang_tang(si, ma_ly_do, them=""):
 		frappe.throw(loi)
 	if can_anh(loai):
 		frappe.throw("Lý do %s cần ảnh chứng minh, máy không tự gắn được." % ma_ly_do)
-	_gan_tang(si, loai, ly, ma_ly_do)
+	# v838: quà VIP theo đợt đã duyệt cả đợt, không xin quản lý duyệt lại từng đơn.
+	_gan_tang(si, loai, ly, ma_ly_do, ql={"vgb_tang_ql_tt": QL_KHONG_CAN})
+
+
+VAI_QL = {"VGB - Quản lý cửa hàng", ROLE_GIAM_DOC, "AP Giám đốc"}
+
+
+def ds_quan_ly(tru=None):
+	"""v838: người được chọn để duyệt tặng tại quầy: tài khoản đang bật có vai Quản lý cửa
+	hàng, Giám đốc hoặc AP Giám đốc. Bỏ người đang xin (không tự duyệt cho mình)."""
+	dong = frappe.get_all("Has Role", filters={"parenttype": "User", "role": ["in", sorted(VAI_QL)]},
+		fields=["parent", "role"], limit_page_length=0)
+	vai = {}
+	for r in dong:
+		vai.setdefault(r["parent"], set()).add(r["role"])
+	if not vai:
+		return []
+	bat = set(frappe.get_all("User", filters={"name": ["in", list(vai)], "enabled": 1}, pluck="name"))
+	ra = []
+	for u in sorted(bat):
+		if u in ("Administrator", "Guest") or (tru and u == tru):
+			continue
+		gd = bool(vai[u] & {ROLE_GIAM_DOC, "AP Giám đốc"})
+		ra.append({"u": u, "gd": 1 if gd else 0,
+			"giai": "Giám đốc, duyệt được mọi đơn" if gd else "Quản lý cửa hàng"})
+	ten_nguoi.gan(ra, "u")
+	# Quản lý cửa hàng lên trước, giám đốc sau: việc tại quầy để quầy tự lo trước.
+	ra.sort(key=lambda r: (r["gd"], chuoi(r.get("u_ten")) or r["u"]))
+	return ra
+
+
+def _xin_ql(si, quan_ly, ma_ly_do):
+	"""v838: các ô bậc quản lý cho một lần bấm lưu. None là giữ nguyên.
+
+	- Giám đốc tự lập: Không cần quản lý.
+	- Quà VIP theo đợt: hook tự đặt Không cần, không đụng.
+	- Quản lý đã duyệt, cùng lý do, ruột đơn không đổi (chỉ thêm ảnh): giữ.
+	- Còn lại là một lần xin mới: phải chọn một quản lý khác người đang xin.
+	"""
+	nguoi = frappe.session.user
+	if duoc_duyet(nguoi):
+		return {"vgb_tang_ql_tt": QL_KHONG_CAN, "vgb_tang_ql": nguoi, "vgb_tang_ql_nguoi_xin": nguoi,
+			"vgb_tang_ql_luc_xin": now_datetime(), "vgb_tang_ql_luc": now_datetime()}
+	if chuoi(si.get("vgb_phieu_qua")):
+		return None
+	# Codex #802: đơn đã Không cần quản lý (đơn nháp cũ bản vá đánh dấu, quà VIP máy gắn) lưu lại
+	# vẫn giữ miễn. Chỉ máy đặt được trạng thái này (hook trả lưu giả về giá trị cũ).
+	if chuoi(si.get("vgb_tang_ql_tt")) == QL_KHONG_CAN:
+		return None
+	qm = chuoi(quan_ly)
+	if (chuoi(si.get("vgb_tang_ql_tt")) == QL_DUYET
+			and chuoi(si.get("vgb_tang_ma_ly_do")).upper() == chuoi(ma_ly_do).upper()
+			and not can_duyet_lai(si.get("vgb_tang_ql_dau"), _dau_van_cua_to(si))
+			and (not qm or qm == chuoi(si.get("vgb_tang_ql")))):
+		return None
+	if not qm:
+		frappe.throw("Chọn một quản lý để xin duyệt tặng. Quản lý chưa duyệt thì chưa giao hàng tặng cho khách.",
+			title="Chưa chọn quản lý duyệt")
+	if qm == nguoi:
+		frappe.throw("Không tự duyệt đơn tặng của mình được. Chọn một quản lý khác.",
+			title="Chọn người duyệt khác")
+	if qm not in {r["u"] for r in ds_quan_ly(tru=nguoi)}:
+		frappe.throw("Người được chọn không có vai Quản lý cửa hàng hay Giám đốc, hoặc tài khoản đã tắt. "
+			"Chọn lại trong danh sách.", title="Người duyệt không hợp lệ")
+	return {"vgb_tang_ql_tt": QL_CHO, "vgb_tang_ql": qm, "vgb_tang_ql_nguoi_xin": nguoi,
+		"vgb_tang_ql_luc_xin": now_datetime(), "vgb_tang_ql_luc": None, "vgb_tang_ql_dau": ""}
+
+
+def soan_tin_ql(ma_hien, diem, so_mon, ly_do, nguoi_xin, ten_ql):
+	"""Tin Zalo báo quản lý có đơn tặng chờ duyệt tại quầy. THUẦN. Trả (tiêu đề, dòng).
+
+	Không ghi số tiền: tin nhóm Bán hàng bị cấm hiện tiền (kenh_zalo.BO_PHAN_DUOC_TIEN).
+	Quản lý xem tiền trên app khi mở link."""
+	try:
+		n = int(float(so_mon or 0))
+	except (TypeError, ValueError):
+		n = 0
+	tieu = "Quầy %s xin duyệt hàng tặng%s" % (chuoi(diem) or "?", (" %d món" % n) if n > 0 else "")
+	dong = [
+		"Lý do: %s" % (chuoi(ly_do) or "chưa ghi"),
+		"Người xin: %s. Xin %s duyệt." % (chuoi(nguoi_xin) or "?", chuoi(ten_ql) or "quản lý"),
+		"Đơn %s. Quầy đang chờ, chưa giao hàng cho khách." % chuoi(ma_hien),
+	]
+	return tieu, dong
+
+
+def _bao_ql(name):
+	"""Tin nhóm quầy: có đơn tặng chờ quản lý duyệt. Lỗi gửi không chặn lần lưu."""
+	try:
+		from vagabond import kenh_zalo
+		from vagabond.lien_ket_app import goc_app
+
+		d = frappe.db.get_value(SI, name, ["name", "custom_pancake_display_id", "vgb_quay", "total_qty",
+			"vgb_tang_ly_do", "vgb_tang_ql", "vgb_tang_ql_nguoi_xin", "vgb_tang_ql_luc_xin"], as_dict=True)
+		if not d:
+			return
+		ten_nguoi.gan(d, "vgb_tang_ql", "vgb_tang_ql_nguoi_xin")
+		ma_hien = ("#" + d.custom_pancake_display_id) if d.get("custom_pancake_display_id") else d.name
+		tieu, dong = soan_tin_ql(ma_hien, _diem_cua_don(d.get("vgb_quay")), d.get("total_qty"),
+			d.get("vgb_tang_ly_do"), d.get("vgb_tang_ql_nguoi_xin_ten"), d.get("vgb_tang_ql_ten"))
+		kenh_zalo.bao("viec", "ban_hang", tieu, dong, link=goc_app() + "/duyet-tang-tai-quay",
+			khoa="tang-ql:%s:%s" % (name, str(d.get("vgb_tang_ql_luc_xin") or "")[:19]),
+			nguoi=d.get("vgb_tang_ql_ten"), kiem="tang_cho_ql", nguon=name, ma_tin="bh_tang_cho_ql")
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "hang_tang: báo quản lý duyệt tặng lỗi")
+
+
+def danh_dau_don_cu(chi=None):
+	"""Bản vá v838: đơn tặng NHÁP lập trước v838 (ô quản lý trống) đã giao hàng từ trước,
+	không bắt quay lại xin quản lý: đặt Không cần quản lý. Giám đốc vẫn duyệt như cũ.
+	Chỉ đụng nháp, không đụng tờ đã ghi sổ. Chạy lại không đổi gì. Trả số đơn đã đánh dấu.
+	chi: danh sách tên đơn được phép đụng (ca bench truyền đơn của ca, không đụng đơn thật)."""
+	loc = {"vgb_pt_thanh_toan": PT_TANG, "docstatus": 0}
+	if chi is not None:
+		loc["name"] = ["in", list(chi) or ["__khong_co__"]]
+	ds = frappe.get_all(SI, filters=loc,
+		or_filters=[["vgb_tang_ql_tt", "is", "not set"], ["vgb_tang_ql_tt", "=", ""]],
+		pluck="name", limit_page_length=0)
+	for ten in ds:
+		frappe.db.set_value(SI, ten, "vgb_tang_ql_tt", QL_KHONG_CAN, update_modified=False)
+	return len(ds)
+
+
+def con_cho_ql(ten):
+	"""Kiểm lại trước khi gửi tin: đơn còn chờ quản lý duyệt không."""
+	r = frappe.db.get_value(SI, ten, ["docstatus", "vgb_huy", "vgb_tang_ql_tt", "vgb_tang_duyet"], as_dict=True)
+	return bool(r and cint(r.docstatus) == 0 and not cint(r.vgb_huy) and chuoi(r.vgb_tang_ql_tt) == QL_CHO
+		and chuoi(r.vgb_tang_duyet) != TT_TU_CHOI)
 
 
 @frappe.whitelist()
-def luu_tang(name, ma_ly_do=None, them=None, anh=None, ghi_chu=None):
+def luu_tang(name, ma_ly_do=None, them=None, anh=None, ghi_chu=None, quan_ly=None):
 	"""MỘT nút lưu cho đơn Hàng tặng: phương thức, loại, lý do, ảnh cùng lúc.
 
 	v607 (anh Việt duyệt 20/10/2026). Trước đây có hai nút: "Lưu phương
@@ -1017,7 +1291,8 @@ def luu_tang(name, ma_ly_do=None, them=None, anh=None, ghi_chu=None):
 	if can_anh(loai) and not (_anh_cua_to(name) or _dem_anh_moi(anh)):
 		frappe.throw(THIEU["anh"], title="Chưa lưu đơn tặng")
 
-	_gan_tang(si, loai, ly, ma_ly_do, ghi_chu)
+	ql = _xin_ql(si, quan_ly, ma_ly_do)
+	_gan_tang(si, loai, ly, ma_ly_do, ghi_chu, ql=ql)
 	them_anh = _dinh_anh(name, anh) if anh else 0
 	da_co = _anh_cua_to(name)
 	# Codex #493 P1, cùng lỗi với phiếu nạp: `_dinh_anh` nuốt lỗi từng tệp.
@@ -1027,10 +1302,14 @@ def luu_tang(name, ma_ly_do=None, them=None, anh=None, ghi_chu=None):
 		frappe.throw(
 			"Không đính được ảnh chứng minh nên chưa lưu đơn tặng. Chụp lại ảnh "
 			"(JPG hoặc PNG) rồi lưu lại.", title="Chưa lưu đơn tặng")
+	if ql and ql.get("vgb_tang_ql_tt") == QL_CHO:
+		_ghi_vet(name, "Xin quản lý duyệt hàng tặng %s đ" % "{:,.0f}".format(flt(si.grand_total)))
+		_bao_ql(name)
 	frappe.db.commit()
 	thieu = thieu_gi(si, so_anh=len(da_co))
 	return {
 		"ok": 1,
+		"ql_tt": chuoi(si.get("vgb_tang_ql_tt")),
 		"trang_thai": chuoi(si.get("vgb_tang_duyet")),
 		"loai": chuoi(si.get("vgb_tang_loai")),
 		"ly_do": chuoi(si.get("vgb_tang_ly_do")),
@@ -1066,7 +1345,108 @@ def goi_y(name):
 		gc = chuoi(frappe.db.get_value("Van Don", {"hoa_don": name}, "ghi_chu"))
 	except Exception:
 		gc = ""
-	return {"khach": ten, "ghi_chu_pancake": gc[:500], "so_anh": len(_anh_cua_to(name))}
+	ra = {"khach": ten, "ghi_chu_pancake": gc[:500], "so_anh": len(_anh_cua_to(name))}
+	# v838: danh sách quản lý để chọn, và trạng thái bậc quản lý của đơn.
+	ra.update(_ql_cua(name))
+	return ra
+
+
+def _ql_cua(name):
+	d = frappe.db.get_value(SI, name, ["docstatus", "vgb_tang_ql_tt", "vgb_tang_ql", "vgb_tang_ql_nguoi_xin",
+		"vgb_tang_ql_luc_xin", "vgb_tang_ql_luc", "vgb_tang_y_kien"], as_dict=True) or {}
+	ten_nguoi.gan(d, "vgb_tang_ql")
+	nguoi = frappe.session.user
+	return {
+		"ql_tt": chuoi(d.get("vgb_tang_ql_tt")),
+		"ql": chuoi(d.get("vgb_tang_ql")),
+		"ql_ten": chuoi(d.get("vgb_tang_ql_ten")) or chuoi(d.get("vgb_tang_ql")),
+		"ql_luc_xin": str(d.get("vgb_tang_ql_luc_xin") or "")[11:16],
+		"ql_luc": str(d.get("vgb_tang_ql_luc") or "")[11:16],
+		"ql_y_kien": chuoi(d.get("vgb_tang_y_kien")) if chuoi(d.get("vgb_tang_ql_tt")) == QL_TU_CHOI else "",
+		"tu_lap_khong_can": 1 if duoc_duyet(nguoi) else 0,
+		"ds_ql": ds_quan_ly(tru=nguoi),
+	}
+
+
+@frappe.whitelist()
+def ql_trang_thai(name):
+	"""v838: quầy hỏi lại đơn tặng đã được quản lý duyệt chưa (màn quầy tự đổi màu)."""
+	_quyen_ql()
+	r = _ql_cua(name)
+	r.pop("ds_ql", None)
+	return r
+
+
+def _kiem_ql_duoc(si):
+	"""Người đang bấm có được quyết bậc quản lý cho đơn này không. Ném lỗi nếu không."""
+	nguoi = frappe.session.user
+	if not la_don_tang(si):
+		frappe.throw("Đơn %s không trả bằng %s." % (si.name, PT_TANG))
+	if cint(si.docstatus) != 0 or cint(si.get("vgb_huy")):
+		frappe.throw("Đơn %s đã ghi sổ hoặc đã huỷ." % si.name)
+	if nguoi == chuoi(si.get("vgb_tang_ql_nguoi_xin")):
+		frappe.throw("Người xin duyệt không tự duyệt đơn tặng của mình được.", title="Không có quyền duyệt")
+	if nguoi != chuoi(si.get("vgb_tang_ql")) and not duoc_duyet(nguoi):
+		frappe.throw("Đơn này xin %s duyệt. Chỉ người đó hoặc giám đốc quyết được."
+			% (ten_nguoi.ten(chuoi(si.get("vgb_tang_ql"))) or "quản lý khác"),
+			title="Không có quyền duyệt")
+
+
+@frappe.whitelist()
+def ql_duyet(name):
+	"""v838: quản lý duyệt cho giao một đơn tặng tại quầy. Ghi người, giờ, dấu vân đơn.
+
+	Khoá tờ trước khi đọc trạng thái (hai người bấm cùng lúc). Bấm lại khi đã duyệt thì trả
+	kết quả cũ, không ghi lần hai.
+	"""
+	_quyen_ql()
+	frappe.db.get_value(SI, name, "name", for_update=True)
+	si = frappe.get_doc(SI, name)
+	if chuoi(si.get("vgb_tang_ql_tt")) == QL_DUYET:
+		return {"ok": 1, "ql_tt": QL_DUYET, "da_co": 1}
+	_kiem_ql_duoc(si)
+	if chuoi(si.get("vgb_tang_ql_tt")) != QL_CHO:
+		frappe.throw("Đơn %s không còn chờ quản lý duyệt." % name)
+	thieu = thieu_gi(si, so_anh=len(_anh_cua_to(name)))
+	if thieu:
+		frappe.throw("<br>".join("- " + THIEU[m] for m in thieu), title="Đơn còn thiếu thông tin, chưa duyệt được")
+	frappe.db.set_value(SI, name, {
+		"vgb_tang_ql_tt": QL_DUYET,
+		"vgb_tang_ql": frappe.session.user,
+		"vgb_tang_ql_luc": now_datetime(),
+		"vgb_tang_ql_dau": _dau_van_cua_to(si),
+	}, update_modified=False)
+	_ghi_vet(name, "Quản lý duyệt cho giao hàng tặng %s đ" % "{:,.0f}".format(flt(si.grand_total)))
+	frappe.db.commit()
+	return {"ok": 1, "ql_tt": QL_DUYET}
+
+
+@frappe.whitelist()
+def ql_tu_choi(name, ly_do=""):
+	"""v838: quản lý từ chối đơn tặng tại quầy. Bắt buộc lý do, đơn về chặng Từ chối."""
+	_quyen_ql()
+	ly = chuoi(ly_do)
+	if len(ly) < 5:
+		frappe.throw("Từ chối thì ghi lý do để quầy biết đường sửa. Ví dụ: tặng sai đối tượng, quá nhiều món.",
+			title="Thiếu lý do từ chối")
+	frappe.db.get_value(SI, name, "name", for_update=True)
+	si = frappe.get_doc(SI, name)
+	_kiem_ql_duoc(si)
+	if chuoi(si.get("vgb_tang_ql_tt")) != QL_CHO:
+		frappe.throw("Đơn %s không còn chờ quản lý duyệt." % name)
+	frappe.db.set_value(SI, name, {
+		"vgb_tang_ql_tt": QL_TU_CHOI,
+		"vgb_tang_ql": frappe.session.user,
+		"vgb_tang_ql_luc": now_datetime(),
+		"vgb_tang_duyet": TT_TU_CHOI,
+		"vgb_tang_nguoi_duyet": frappe.session.user,
+		"vgb_tang_luc_duyet": now_datetime(),
+		"vgb_tang_y_kien": ly,
+		"vgb_tang_dau_van": "",
+	}, update_modified=False)
+	_ghi_vet(name, "Quản lý từ chối hàng tặng: %s" % ly)
+	frappe.db.commit()
+	return {"ok": 1, "ql_tt": QL_TU_CHOI}
 
 
 def nguoi_dat_tang(lich_su, chu_don):
@@ -1222,6 +1602,8 @@ def _tap(diem="", chang="", loai="", tim="", ky="", tu="", den="", trang_thai=""
 			"vgb_huy", "vgb_ghi_chu", "vgb_tang_loai", "vgb_tang_ly_do",
 			"vgb_tang_duyet", "vgb_tang_nguoi_duyet", "vgb_tang_luc_duyet",
 			"vgb_tang_y_kien", "vgb_but_toan_tang",
+			# v838: bậc quản lý duyệt tại quầy.
+			"vgb_tang_ql_tt", "vgb_tang_ql", "vgb_tang_ql_nguoi_xin", "vgb_tang_ql_luc",
 			# So hoa don dien tu da xuat cho don nay. Anh Viet 02/09/2026:
 			# duyet xong con phai doi chieu voi to hoa don that, ma di tra
 			# cuu o man khac thi mat luot.
@@ -1232,11 +1614,17 @@ def _tap(diem="", chang="", loai="", tim="", ky="", tu="", den="", trang_thai=""
 	)
 
 	hom_nay = nowdate()
+	nguoi = frappe.session.user
+	gd = duoc_duyet(nguoi)
 	for d in dong:
 		d["diem_ban"] = _diem_cua_don(d.get("vgb_quay"))
 		d["nhan_loai"] = NHAN_LOAI.get(chuoi(d.get("vgb_tang_loai")), "Chưa chọn")
 		d["da_ghi_so"] = 1 if cint(d.get("docstatus")) == 1 else 0
-		d["chang"] = chang_cua(d.get("vgb_tang_duyet"), d.get("docstatus"))
+		d["chang"] = chang_cua(d.get("vgb_tang_duyet"), d.get("docstatus"), d.get("vgb_tang_ql_tt"))
+		# v838: người đang xem quyết được bậc quản lý của dòng này không (nút trên màn).
+		d["ql_duoc"] = 1 if (d["chang"] == "cho_quan_ly" and nguoi != chuoi(d.get("vgb_tang_ql_nguoi_xin"))
+			and (nguoi == chuoi(d.get("vgb_tang_ql")) or gd)) else 0
+		d["vgb_tang_ql_luc"] = str(d.get("vgb_tang_ql_luc") or "")[:16]
 		so_ngay, keu = cho_bao_lau(d.get("vgb_tang_duyet"), d.get("creation"), hom_nay)
 		# Đơn đã ghi sổ thì không còn "chờ" gì nữa, đừng tô đỏ nó.
 		if d["da_ghi_so"]:
@@ -1250,6 +1638,7 @@ def _tap(diem="", chang="", loai="", tim="", ky="", tu="", den="", trang_thai=""
 	# Hien TEN nguoi chu khong hien dia chi thu, doi mot luot cho ca trang.
 	# Anh Viet chot 02/09/2026, xem `vagabond/ten_nguoi.py`.
 	ten_nguoi.gan(dong, "owner", "vgb_tang_nguoi_duyet")
+	ten_nguoi.gan(dong, "vgb_tang_ql", "vgb_tang_ql_nguoi_xin")
 
 	dm = chuoi(diem).upper()
 	lo = chuoi(loai)
@@ -1290,7 +1679,7 @@ def ds_don(diem="", trang_thai="", loai="", tim="", so_dong=200, chang="", ky=""
 	Phép lọc và đếm nằm ở `_tap`, dùng chung với Excel (`xuat_ds`). Phép cắt
 	dòng làm ở bước CUỐI, sau khi đã lọc và đã đếm xong.
 	"""
-	_quyen()
+	_quyen_ql()
 	t = _tap(diem, chang, loai, tim, ky, tu, den, trang_thai)
 	ra = t["ra"]
 	return {
@@ -1309,6 +1698,7 @@ def ds_don(diem="", trang_thai="", loai="", tim="", so_dong=200, chang="", ky=""
 		"dem": t["dem"],
 		"dem_loai": t["dem_loai"],
 		"tien_cho": sum(flt(r["grand_total"]) for r in ra if r["chang"] == "cho_duyet"),
+		"tien_cho_ql": sum(flt(r["grand_total"]) for r in ra if r["chang"] == "cho_quan_ly"),
 		"tien_duyet": sum(flt(r["grand_total"]) for r in ra if r["chang"] == "cho_ghi_so"),
 		"duyet_duoc": 1 if duoc_duyet() else 0,
 		"thieu_tai_khoan": _thieu_tai_khoan(),
@@ -1357,7 +1747,7 @@ def chi_tiet(name):
 	Duyệt mà không thấy món thì chỉ là bấm một cái nút. Đây là màn duyệt
 	chứ không phải màn xác nhận.
 	"""
-	_quyen()
+	_quyen_ql()
 	d = frappe.db.get_value(
 		SI, name,
 		["name", "customer_name", "grand_total", "vgb_tang_loai",
@@ -1458,13 +1848,19 @@ def duyet(name, y_kien=""):
 def _ghi_duyet(si, y_kien=""):
 	"""Ghi quyết định nội bộ; cửa duyet kiểm quyền và điều kiện trước khi gọi."""
 	name = si.name
-	frappe.db.set_value(SI, name, {
+	gt = {
 		"vgb_tang_duyet": TT_DUYET,
 		"vgb_tang_nguoi_duyet": frappe.session.user,
 		"vgb_tang_luc_duyet": now_datetime(),
 		"vgb_tang_y_kien": chuoi(y_kien),
 		"vgb_tang_dau_van": _dau_van_cua_to(si),
-	}, update_modified=False)
+	}
+	# v838: giám đốc là bậc trên quản lý. Đơn còn chờ (hay bị) quản lý thì giám đốc duyệt là
+	# duyệt thay luôn bậc quản lý, ghi đúng tên giám đốc. Màn chỉ đưa nút này khi quản lý xong.
+	if chuoi(si.get("vgb_tang_ql_tt")) not in (QL_DUYET, QL_KHONG_CAN):
+		gt.update({"vgb_tang_ql_tt": QL_DUYET, "vgb_tang_ql": frappe.session.user,
+			"vgb_tang_ql_luc": now_datetime(), "vgb_tang_ql_dau": _dau_van_cua_to(si)})
+	frappe.db.set_value(SI, name, gt, update_modified=False)
 	_ghi_vet(name, "Duyệt đơn hàng tặng %s đ%s" % (
 		"{:,.0f}".format(flt(si.grand_total)),
 		(", ý kiến: " + chuoi(y_kien)) if chuoi(y_kien) else ""))
@@ -1545,13 +1941,18 @@ def tu_choi(name, ly_do=""):
 	if cint(si.docstatus) != 0:
 		frappe.throw("Đơn %s đã ghi sổ hoặc đã huỷ." % name)
 
-	frappe.db.set_value(SI, name, {
+	gt = {
 		"vgb_tang_duyet": TT_TU_CHOI,
 		"vgb_tang_nguoi_duyet": frappe.session.user,
 		"vgb_tang_luc_duyet": now_datetime(),
 		"vgb_tang_y_kien": ly,
 		"vgb_tang_dau_van": "",
-	}, update_modified=False)
+	}
+	# v838: giám đốc từ chối đơn còn chờ quản lý thì bậc quản lý cũng là Từ chối (giám đốc nằm trong VAI_QL),
+	# để quầy thấy hộp đỏ, chặng là Từ chối, và tin nhắc quản lý thôi gửi.
+	if chuoi(si.get("vgb_tang_ql_tt")) == QL_CHO:
+		gt.update({"vgb_tang_ql_tt": QL_TU_CHOI, "vgb_tang_ql": frappe.session.user, "vgb_tang_ql_luc": now_datetime()})
+	frappe.db.set_value(SI, name, gt, update_modified=False)
 	frappe.db.commit()
 	_ghi_vet(name, "Từ chối đơn hàng tặng: %s" % ly)
 	return {"ok": 1, "trang_thai": TT_TU_CHOI}
