@@ -3386,7 +3386,9 @@ function mvVe() {
         ';background:' + (on ? '#ccfbf1' : '#fff') + ';color:' + (on ? '#0f766e' : '#374151') +
         ';border-radius:9px;padding:8px 4px;font-size:12px;font-weight:' + (on ? '800' : '600') + '">' +
         h(x[1]) + '</button>';
-    }).join('') + '</div>';
+    }).join('') + '</div>' +
+    /* v859: Sales nhập dự bán cả mùa cho Thu mua tính nguyên liệu (màn Kế hoạch mua hàng, tab Dự bán). */
+    (MV.xem === 'sp' ? '<button class="btn gh" id="mvDuBan" style="margin:0 0 10px;min-height:44px">📈 Nhập dự bán cả mùa</button>' : '');
 
   html += MV.xem === 'sp' ? mvVeSanPham(ds)
     : MV.xem === 'sl' ? mvVeCoTheBan(d)
@@ -3470,6 +3472,8 @@ function mvVe() {
     n.onclick = function () { mvXoaDm(n.getAttribute('data-hop'), n.getAttribute('data-banh')); };
   });
   document.getElementById('mvSoat').onclick = mvSoatTay;
+  var nutDb = document.getElementById('mvDuBan');
+  if (nutDb) nutDb.onclick = function () { var m = MV.mua; go(function () { return scrKeHoachMua({ mua: m, tab: 'db' }); }); };
 }
 
 /* Dòng mốc tách riêng ra hàm vì hai nơi dùng: lần vẽ đầu, và nhịp tự làm

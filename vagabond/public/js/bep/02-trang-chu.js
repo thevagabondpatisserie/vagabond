@@ -121,7 +121,8 @@ async function tcDungHtml(can) {
        khoi mo Desk (anh Viet 12/08/2026). Hai o nay chi hien voi ke toan,
        thu mua va giam doc - gia mua la thong tin nhay cam. */
     (coQuyenMua()
-      ? card('🧺', 'Gom yêu cầu mua', 'Máy gom yêu cầu các bộ phận theo nhà cung cấp: sửa số, bấm Chốt là có đơn mua', 0, 'GOMMUA') +
+      ? card('🗓️', 'Kế hoạch mua hàng', 'Bánh theo mùa: dự bán nhân công thức ra nguyên liệu phải mua, bấm một nút là có yêu cầu mua', 0, 'KHMUA') +
+        card('🧺', 'Gom yêu cầu mua', 'Máy gom yêu cầu các bộ phận theo nhà cung cấp: sửa số, bấm Chốt là có đơn mua', 0, 'GOMMUA') +
         card('✅', 'Duyệt yêu cầu mua', 'Duyệt từng dòng, kèm tồn kho và số đang chờ về để quyết ngay', 0, 'DUYETYC') +
         card('🧾', 'Đơn mua hàng', 'Đơn đã gửi nhà cung cấp, hàng về tới đâu', 0, 'PO') +
         card('💸', 'Công nợ phải trả', 'Còn nợ nhà cung cấp nào, khoản nào quá hạn', 0, 'CNPT') +
@@ -829,9 +830,9 @@ var VGB_NHOM = [
      03/10/2026. Hai ô đó dựng để đối chiếu số với bản cũ, số đã khớp từ
      lâu, giữ lại chỉ làm nhân viên thu mua bấm nhầm vào bản đối chiếu. */
   {
-    k: 'TM', ten: 'Thu mua', icon: '🧾', keys: ['GOMMUA', 'DUYETYC', 'PO', 'CNPT', 'DUCHI', 'NCC', 'BGIA'],
+    k: 'TM', ten: 'Thu mua', icon: '🧾', keys: ['GOMMUA', 'DUYETYC', 'PO', 'KHMUA', 'CNPT', 'DUCHI', 'NCC', 'BGIA'],
     nhom: [
-      { t: 'Mua hàng', p: 'việc hàng ngày', keys: ['GOMMUA', 'DUYETYC', 'PO'] },
+      { t: 'Mua hàng', p: 'việc hàng ngày', keys: ['GOMMUA', 'DUYETYC', 'PO', 'KHMUA'] },
       { t: 'Nhà cung cấp', p: '', keys: ['NCC', 'BGIA', 'CNPT', 'DUCHI'] }
     ]
   },
@@ -2287,6 +2288,7 @@ var VGB_DUONG = {
   'hop-dong': 'HDG',
   'huong-dan-che-bien': 'HDCB',
   'in-qr-tai-ban': 'GMBQR',
+  'ke-hoach-mua-hang': 'KHMUA',
   'khach-hang': 'KH',
   'khach-si-web': 'BSIKH',
   'khoa-so': 'CDKS',
@@ -2598,6 +2600,7 @@ function vgbGo(k) {
   if (k === 'DUYETYC') return go(scrDuyetYc);
   if (k === 'GOMMUA') return go(function () { GM.d = null; return scrGomMua(); });
   if (k === 'DUCHI') return go(scrDuChi);
+  if (k === 'KHMUA') return go(function () { KHM.d = null; return scrKeHoachMua(); });
   if (k === 'PO') return go(scrDonMua);
   if (k === 'KHPO') return kgMo('PO');
   if (k === 'KHHDM') return kgMo('HDM');

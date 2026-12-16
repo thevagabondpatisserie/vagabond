@@ -240,6 +240,8 @@ MAN = (
 	("GOMMUA", "Gom yêu cầu mua", None),
 	# v653: đợt trả nhà cung cấp ngày 10 và 20 (du_chi.py, 71-du-chi.js).
 	("DUCHI", "Dự chi công nợ", None),
+	# v859: kế hoạch mua hàng bánh theo mùa (ke_hoach_mua.py, cuối 70-gom-mua.js).
+	("KHMUA", "Kế hoạch mua hàng", None),
 	("NCC", "Nhà cung cấp", None),
 	("NCCTAO", "Tạo nhà cung cấp", None),
 	("BGIA", "Bảng giá", None),

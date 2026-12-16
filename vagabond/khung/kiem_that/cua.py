@@ -225,3 +225,4 @@ from vagabond.khung.kiem_that import thu_cau_mau_tro_ly_816  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_gom_tin_zalo_817  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tv_ipos_ct_828  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tang_quan_ly_838  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_ke_hoach_mua_859  # noqa: F401,E402

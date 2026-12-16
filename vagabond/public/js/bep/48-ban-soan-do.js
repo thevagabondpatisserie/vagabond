@@ -865,6 +865,15 @@ sdKhai('gom_mua', 'scrGomMua', {
   tieuDe: function (v) { var n = v && v.sua ? Object.keys(v.sua).length : 0; return n ? n + ' món đã sửa số mua' : ''; },
   luu: [function (m, a) { return m === 'vagabond.gom_mua.chot' && !gmConSuaKhac(a); }]
 });
+/* v859 Kế hoạch mua hàng (70, sau 48): chỉ giữ số mua đã sửa của đúng mùa,
+   ghép bằng dat() vào khmKhoiPhuc. Tạo yêu cầu mua xong là hết nháp. */
+sdKhai('ke_hoach_mua', 'scrKeHoachMua', {
+  ten: 'Kế hoạch mua hàng', khongO: 1,
+  lay: function () { var s = KHM.d ? khmGiuSua(KHM.sua, KHM.d) : {}; return Object.keys(s).length ? { mua: KHM.mua, sua: s } : null; },
+  dat: function (v) { khmKhoiPhuc = (v && v.sua) ? v : null; },
+  tieuDe: function (v) { var n = v && v.sua ? Object.keys(v.sua).length : 0; return n ? n + ' nguyên liệu đã sửa số mua' : ''; },
+  luu: ['vagabond.ke_hoach_mua.tao_yeu_cau_mua']
+});
 /* v653 Dự chi công nợ (71, sau 48): chỉ giữ số trả, ghi chú, hẹn đợt Uyên
    đã sửa mà chưa bấm Lưu, theo đúng mã đợt. Lưu (du_chi.luu) là xong nháp. */
 sdKhai('du_chi', 'scrDuChiXem', {
@@ -1051,6 +1060,7 @@ scrQuyKiem = sdBoc('kiem_quy', 'scrQuyKiem', scrQuyKiem);
 scrQuyNop = sdBoc('nop_ngan_hang', 'scrQuyNop', scrQuyNop);
 scrQuyChotDau = sdBoc('chot_dau_quy', 'scrQuyChotDau', scrQuyChotDau);
 scrGomMua = sdBoc('gom_mua', 'scrGomMua', scrGomMua);
+scrKeHoachMua = sdBoc('ke_hoach_mua', 'scrKeHoachMua', scrKeHoachMua);
 scrDuChiXem = sdBoc('du_chi', 'scrDuChiXem', scrDuChiXem);
 scrDuChiThem = sdBoc('du_chi_tay', 'scrDuChiThem', scrDuChiThem);
 scrLichChi = sdBoc('lich_chi', 'scrLichChi', scrLichChi);

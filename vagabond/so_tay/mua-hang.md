@@ -133,6 +133,79 @@ Máy gom yêu cầu mua đã gửi mà chưa duyệt, chia theo nhà cung cấp,
 - Mua ít hơn tổng xin: phiếu cần sớm nhất được trước.
 - VAT theo mẫu thuế khai trên món; chip Món chưa khai VAT thì sửa món trước khi chốt.
 
+## Kế hoạch mua hàng cho bánh theo mùa
+Từ khoá: kế hoạch mua hàng, bánh mùa, bánh Tết, nguyên liệu cần mua, bán thành phẩm làm thêm, purchase plan
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kế toán, Giám đốc | Kế hoạch mua hàng (/ke-hoach-mua-hang) | [[Tạo yêu cầu mua N món]] |
+
+Hệ thống lấy dự bán cả mùa của từng bánh, nhân công thức, trừ tồn kho và hàng đang chờ về, ra nguyên liệu còn thiếu và bán thành phẩm phải làm thêm.
+
+**Các bước**
+1. Trang chủ, ô [[Thu mua]], bấm [[Kế hoạch mua hàng]]. Có nhiều mùa thì chọn mùa ở hàng chip đầu màn.
+2. Dòng vàng báo bánh chưa có dự bán hoặc công thức: bấm để mở tab [[Dự bán]].
+3. Tab [[Nguyên liệu]]: chip đỏ Thiếu là món phải mua. Số mua đã làm tròn lên theo đơn vị mua (bao, khối, hộp), sửa được; gõ 0 là chưa mua đợt này.
+4. Chọn ô Cần hàng ngày, bấm [[Tạo yêu cầu mua N món]] rồi [[Tạo yêu cầu mua]]. Hệ thống lập một phiếu yêu cầu mua đã gửi.
+5. Mở Gom yêu cầu mua để chốt đơn như mọi phiếu khác.
+6. Tab [[Bán thành phẩm]]: chip vàng Làm thêm là phần bếp phải làm.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Số còn thiếu vừa đổi | Hàng vừa về hoặc vừa có yêu cầu mua khác. Màn đã tải số mới, xem lại rồi bấm lần nữa |
+
+**Lưu ý**
+- Bánh chỉ được tính khi đủ ba thứ: Sales đã lập mùa ở Kiểm bánh theo mùa, đã nhập Dự bán, bánh đã có công thức (Bếp lập ở Đề xuất công thức, Kế toán bấm Tạo mã và công thức).
+- Còn thiếu = cần cả mùa, trừ tồn mọi kho, trừ hàng đang chờ về, trừ yêu cầu mua đang chờ. Tồn tính chung với bánh bán hằng ngày.
+- Trên máy tính màn hiện dạng bảng.
+
+## Nhập dự bán cả mùa cho bánh theo mùa
+Từ khoá: dự bán, dự kiến bán, số dự bán, forecast, bánh mùa, nhập dự bán, Sales nhập dự bán
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, Thu mua | Kiểm bánh theo mùa, nút Nhập dự bán cả mùa | ô Dự bán từng bánh |
+
+Dự bán là số bánh dự kiến bán được trong cả mùa. Thu mua dùng số này để tính nguyên liệu phải mua.
+
+**Các bước**
+1. Mở Kiểm bánh theo mùa, chọn mùa, ở tab Sản phẩm bấm [[Nhập dự bán cả mùa]]. Thu mua mở thẳng Kế hoạch mua hàng, tab [[Dự bán]].
+2. Gõ số vào ô bên phải từng bánh. Rời ô là hệ thống lưu, không cần nút Lưu.
+3. Bánh không bán mùa này thì gõ 0. Xoá trắng ô là trả bánh về Chưa nhập dự bán.
+
+**Lưu ý**
+- Hộp quà: nhập số hộp dự bán. Bánh bên trong hệ thống tự cộng theo định mức của hộp, không nhập lại ở dòng bánh lẻ.
+- Dòng bánh lẻ chỉ nhập phần bán lẻ ngoài hộp.
+- Mùa đã đóng thì ô bị khoá.
+
+## Xuất và nhập Excel kế hoạch mua hàng
+Từ khoá: xuất Excel kế hoạch mua, nhập Excel dự bán, nhập số mua từ Excel, tệp kế hoạch mua hàng, import, export
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kế toán, Sales | Kế hoạch mua hàng | [[Xuất Excel]], [[Nhập từ Excel]] |
+
+Thay vì gõ từng ô trên màn, xuất tệp ra, sửa trong Excel rồi nhập lại.
+
+**Các bước**
+1. Bấm [[Xuất Excel]]. Tệp có ba sheet: Nguyên liệu, Bán thành phẩm, Dự bán.
+2. Chỉ sửa cột tô vàng: cột Dự bán ở sheet Dự bán, cột Số mua ở sheet Nguyên liệu. Không đổi tên cột, không đổi cột Mã hàng.
+3. Bấm [[Nhập từ Excel]], chọn tệp. Hệ thống soát và hiện tóm tắt những số sẽ đổi.
+4. Bấm [[Nhập]]. Dự bán được lưu ngay. Số mua chỉ điền vào ô trên màn, xem lại rồi bấm [[Tạo yêu cầu mua N món]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Tệp còn lỗi | Sửa đúng các dòng được nêu rồi nhập lại. Có một dòng lỗi thì hệ thống chưa ghi gì |
+| Mã ... không có trong mùa này | Thêm sản phẩm ở Kiểm bánh theo mùa trước |
+| Tệp không có sheet Dự bán hay sheet Nguyên liệu | Dùng tệp lấy từ nút Xuất Excel |
+
+**Lưu ý**
+- Ô để trống trong tệp là giữ nguyên số đang có.
+- Tệp đổi cả Dự bán: hệ thống tính lại Số mua theo dự bán mới. Ô Số mua còn nguyên số lúc xuất thì theo số mới, ô đã sửa thì giữ số đã sửa.
+- Sales chỉ nhận sheet Dự bán, không có giá và nguyên liệu.
+
 ## Sửa phiếu yêu cầu mua máy soạn rồi gửi duyệt
 Từ khoá: yêu cầu mua máy soạn, hàng sắp hết, phiếu nháp, sửa số lượng yêu cầu mua, gửi duyệt, lưu nháp
 
