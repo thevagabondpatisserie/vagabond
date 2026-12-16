@@ -1669,7 +1669,7 @@ def danh_sach(trang_thai=None, ncc=None, tu=None, den=None, tu_khoa="", so_ngay=
 		for d in frappe.get_all(
 			"Vagabond Ho So TT Dong",
 			filters={"parent": ["in", [r.name for r in ds]]},
-			fields=["parent", "cho_hoa_don", "hoa_don_bo_sung", "hoa_don", "so_tien", "tk_no"],
+			fields=["parent", "cho_hoa_don", "hoa_don_bo_sung", "hoa_don", "so_tien", "tk_no", "tra_truoc"],
 			limit_page_length=0,
 		):
 			so_dong[d.parent] = so_dong.get(d.parent, 0) + 1
@@ -1948,6 +1948,7 @@ def chi_tiet(name):
 	for d in doc.dong:
 		o = {
 			"cho_hoa_don": cint(d.get("cho_hoa_don")),
+			"tra_truoc": cint(d.get("tra_truoc")),
 			"hoa_don_bo_sung": d.get("hoa_don_bo_sung") or "",
 			"hoa_don": d.hoa_don or "", "so_hd_ncc": d.so_hd_ncc or "",
 			"ngay_hd": str(d.ngay_hd or ""), "han_tra": str(d.han_tra or ""),
@@ -2613,6 +2614,12 @@ def _ghi_nhan_da_tra(name, ngay=None, ma_giao_dich=None, phuong_thuc="Chuyển k
 					title="Chưa thấy tiền ra khỏi tài khoản",
 				)
 			doc.vgb_tt_ly_do_som = ly_do
+
+	# v858: ngày chi là ngày tiền ra trên sao kê đã đối chiếu, không phải ngày
+	# bấm (hồ sơ duyệt sau khi đã chuyển tiền). Một nguồn cho phiếu chi, bút
+	# toán và ô ngày thanh toán của hồ sơ.
+	from vagabond.tu_ghi_nhan_app import ngay_chi_that
+	ngay = ngay_chi_that(ngay, getattr(gd_doi_chieu, "date", None) if gd_doi_chieu else None) or nowdate()
 
 	# BUT TOAN DA CO CHUA (Codex #225 R1). Lan bam truoc co the da ghi so
 	# but toan roi hong o buoc luu ho so (truoc v445 hai buoc do o hai giao

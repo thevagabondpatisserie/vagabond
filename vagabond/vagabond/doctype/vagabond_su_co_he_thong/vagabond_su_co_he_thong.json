@@ -1,0 +1,212 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-16 00:30:00.000000",
+ "description": "#793: sự cố do máy kiểm nền (vagabond.suc_khoe.quet, 15 phút) ghi. Màn Hôm nay của giám đốc, mục Sức khoẻ hệ thống. Hệ thống ghi, không sửa tay.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "khoa",
+  "nguon",
+  "pham_vi",
+  "nguyen_nhan",
+  "trang_thai",
+  "tt",
+  "muc",
+  "muc_da_bao",
+  "can_xem",
+  "so",
+  "col_1",
+  "lan_dau",
+  "lan_cuoi",
+  "het_luc",
+  "thanh_cong",
+  "so_lan_tai_phat",
+  "sec_1",
+  "anh_huong",
+  "hanh_dong",
+  "mo",
+  "lich_su"
+ ],
+ "fields": [
+  {
+   "fieldname": "khoa",
+   "fieldtype": "Data",
+   "label": "Khoá gộp",
+   "read_only": 1,
+   "unique": 1,
+   "description": "Nguồn, phạm vi, nguyên nhân băm lại: cùng khoá là một sự cố."
+  },
+  {
+   "fieldname": "nguon",
+   "fieldtype": "Data",
+   "label": "Nguồn",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "pham_vi",
+   "fieldtype": "Data",
+   "label": "Phạm vi",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "nguyen_nhan",
+   "fieldtype": "Data",
+   "label": "Nguyên nhân",
+   "read_only": 1
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "read_only": 1,
+   "options": "Mở\nĐã hết",
+   "default": "Mở",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "tt",
+   "fieldtype": "Data",
+   "label": "Kết quả kiểm",
+   "read_only": 1
+  },
+  {
+   "fieldname": "muc",
+   "fieldtype": "Int",
+   "label": "Mức",
+   "read_only": 1,
+   "description": "1 cần xem, 2 ảnh hưởng một bộ phận, 3 ảnh hưởng bán hàng hoặc tiền."
+  },
+  {
+   "fieldname": "muc_da_bao",
+   "fieldtype": "Int",
+   "label": "Mức đã gắn nhãn Mới",
+   "read_only": 1
+  },
+  {
+   "fieldname": "can_xem",
+   "fieldtype": "Check",
+   "label": "Mới, giám đốc chưa xem",
+   "read_only": 1,
+   "default": "0"
+  },
+  {
+   "fieldname": "so",
+   "fieldtype": "Int",
+   "label": "Số trường hợp",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "lan_dau",
+   "fieldtype": "Datetime",
+   "label": "Bắt đầu",
+   "read_only": 1
+  },
+  {
+   "fieldname": "lan_cuoi",
+   "fieldtype": "Datetime",
+   "label": "Lần kiểm gần nhất còn thấy",
+   "read_only": 1
+  },
+  {
+   "fieldname": "het_luc",
+   "fieldtype": "Datetime",
+   "label": "Hết lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "thanh_cong",
+   "fieldtype": "Datetime",
+   "label": "Lần thành công gần nhất",
+   "read_only": 1
+  },
+  {
+   "fieldname": "so_lan_tai_phat",
+   "fieldtype": "Int",
+   "label": "Số lần tái phát",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_1",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "anh_huong",
+   "fieldtype": "Small Text",
+   "label": "Ảnh hưởng",
+   "read_only": 1
+  },
+  {
+   "fieldname": "hanh_dong",
+   "fieldtype": "Small Text",
+   "label": "Việc cần làm",
+   "read_only": 1
+  },
+  {
+   "fieldname": "mo",
+   "fieldtype": "Data",
+   "label": "Màn mở trong app",
+   "read_only": 1
+  },
+  {
+   "fieldname": "lich_su",
+   "fieldtype": "Long Text",
+   "label": "Lịch sử",
+   "read_only": 1,
+   "description": "30 lần đổi gần nhất (mở, nặng lên, tái phát, hết)."
+  }
+ ],
+ "in_create": 1,
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-16 00:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Su Co He Thong",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Giám đốc",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "AP Giám đốc",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  }
+ ],
+ "sort_field": "lan_cuoi",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0
+}

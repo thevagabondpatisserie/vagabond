@@ -233,6 +233,152 @@ def _gom_phieu_giu_phieu_da_noi():
 	dung("khong loc rieng dong tro don mua", "reference_doctype" not in loc)
 
 
+# ------------------- Phiếu trả trước bị gỡ hoá đơn mất dòng đơn mua (v830)
+#
+# Chị Dung báo 16/12/2026: gỡ hoá đơn khỏi phiếu trả trước rồi thì phiếu không
+# còn ở Hồ sơ thanh toán. ERPNext v16 gỡ phân bổ (remove_ref_doc_link_from_pe)
+# chỉ trả lại dòng đơn mua khi có payment_request, nên phiếu mất hết dòng tham
+# chiếu. App nhận lại theo diễn giải do tra_truoc._ghi_chu ghi. Dữ liệu giả.
+
+_DG = ("Trả trước 3.650.000 đ cho đơn mua PO-T-9 (Nha cung cap gia), tổng giá "
+	"trị đơn 7.300.000 đ. Khoản này KHÔNG phải chi phí.")
+
+
+def _phieu_gia(ten, remarks, party="NCC-T", company="Cty-T"):
+	from vagabond import tra_truoc as tt
+	from vagabond.khung.kiem_thu.nen import Doi
+
+	return Doi(name=ten, posting_date="2026-12-10", party=party,
+		party_name="Nha cung cap gia", paid_amount=3650000,
+		workflow_state=tt.TT_DA_GHI_SO, owner="a@gia", remarks=remarks,
+		creation="2026-12-10", company=company)
+
+
+@ca("tra truoc bi go hoa don: doc don mua tu dien giai")
+def _doc_don_mua_dien_giai():
+	from vagabond import tra_truoc as tt
+	import unicodedata
+
+	la("dien giai app ghi", tt.don_mua_dien_giai(_DG), "PO-T-9")
+	la("xuong dong, khoang trang thua", tt.don_mua_dien_giai(
+		"Ghi chu khac.  Trả trước 3.650.000 đ\ncho đơn mua  PO-T-9 (X)"), "PO-T-9")
+	la("chu dang tach dau (NFD)", tt.don_mua_dien_giai(unicodedata.normalize("NFD", _DG)), "PO-T-9")
+	la("khong co dau", tt.don_mua_dien_giai("Thanh toan cong no thang 11"), None)
+	la("rong", tt.don_mua_dien_giai(None), None)
+	la("chi nhac don mua, khong phai cau tra truoc",
+		tt.don_mua_dien_giai("Chi theo đơn mua PO-T-9 (X)"), None)
+
+
+@ca("tra truoc bi go hoa don: neo du phong chi nhan don that dung NCC")
+def _neo_du_phong():
+	from vagabond import tra_truoc as tt
+
+	PI = "Purchase Invoice"
+	phieu = [
+		_phieu_gia("APP-T-9", _DG),
+		_phieu_gia("APP-T-10", _DG, party="NCC-KHAC"),
+		_phieu_gia("APP-T-11", _DG, company="Cty-KHAC"),
+		_phieu_gia("APP-T-12", _DG.replace("PO-T-9", "PO-T-HUY")),
+		_phieu_gia("APP-T-13", "Thanh toan cong no"),
+		_phieu_gia("APP-T-14", _DG),
+	]
+	hop_le = {"PO-T-9": ("NCC-T", "Cty-T")}
+	dong = [
+		# Nối lại sau khi gỡ: dòng hoá đơn không còn dấu đơn gốc.
+		_dong("APP-T-14", PI, "PI-T-14"),
+		_dong("APP-T-14", PI, "PI-T-14"),
+	]
+	co_san = {"APP-T-1": {"don": ["PO-T-1"], "hd": []}}
+	neo = tt.neo_du_phong(co_san, phieu, hop_le, dong)
+	la("phieu mat het dong tham chieu", neo["APP-T-9"], {"don": ["PO-T-9"], "hd": [], "du_phong": 1})
+	la("noi lai hoa don sau khi go", neo["APP-T-14"], {"don": ["PO-T-9"], "hd": ["PI-T-14"], "du_phong": 1})
+	dung("sai nha cung cap khong nhan", "APP-T-10" not in neo)
+	dung("sai cong ty khong nhan", "APP-T-11" not in neo)
+	dung("don chua duyet hay khong co khong nhan", "APP-T-12" not in neo)
+	dung("phieu cong no thuong khong nhan", "APP-T-13" not in neo)
+	la("neo co san giu nguyen", neo["APP-T-1"], co_san["APP-T-1"])
+	dung("khong sua dict dau vao", "APP-T-9" not in co_san)
+
+
+@ca("tra truoc bi go hoa don: gom_phieu van tra phieu mat dong don mua")
+def _gom_phieu_phieu_mat_neo():
+	from vagabond import tra_truoc as tt
+
+	PI = "Purchase Invoice"
+	phieu = [_phieu_gia("APP-T-9", _DG), _phieu_gia("APP-T-10", _DG, party="NCC-KHAC"),
+		_phieu_gia("APP-T-14", _DG)]
+	dong = [_dong("APP-T-14", PI, "PI-T-14")]
+	goi = []
+
+	def get_all(dt, **k):
+		goi.append((dt, k))
+		if dt == tt.PE:
+			return phieu
+		if dt == tt.PO:
+			ten = k["filters"]["name"][1]
+			dung("chi doc don da duyet", k["filters"].get("docstatus") == 1)
+			from vagabond.khung.kiem_thu.nen import Doi
+			return [Doi(name="PO-T-9", supplier="NCC-T", company="Cty-T")] if "PO-T-9" in ten else []
+		return dong
+
+	cu = tt.frappe.get_all
+	tt.frappe.get_all = get_all
+	try:
+		ra = tt.gom_phieu(so_ngay=90)
+	finally:
+		tt.frappe.get_all = cu
+	la("hai phieu dung NCC hien lai", sorted(x["ma"] for x in ra), ["APP-T-14", "APP-T-9"])
+	theo = {x["ma"]: x for x in ra}
+	la("don mua goc lay tu dien giai", theo["APP-T-9"]["don_mua"], ["PO-T-9"])
+	la("hoa don noi lai van dem", theo["APP-T-14"]["so_da_noi_hoa_don"], 1)
+	dung("doc cot cong ty cua phieu", "company" in [k for dt, k in goi if dt == tt.PE][0]["fields"])
+	la("mot truy van don mua cho ca danh sach", len([1 for dt, k in goi if dt == tt.PO]), 1)
+
+
+@ca("tra truoc bi go hoa don: neo_phieu cho man phieu chi va dinh UNC")
+def _neo_phieu_mot_phieu():
+	from vagabond import tra_truoc as tt
+	from vagabond.khung.kiem_thu.nen import Doi
+
+	def pe(refs, remarks=_DG, party="NCC-T", **k):
+		d = dict(name="APP-T-9", payment_type="Pay", party_type="Supplier", party=party,
+			company="Cty-T", remarks=remarks, references=refs)
+		d.update(k)
+		return Doi(**d)
+
+	doc = []
+
+	def get_all(dt, **k):
+		doc.append(k["filters"]["name"][1])
+		return [Doi(name="PO-T-9", supplier="NCC-T", company="Cty-T")] if "PO-T-9" in k["filters"]["name"][1] else []
+
+	cu = tt.frappe.get_all
+	tt.frappe.get_all = get_all
+	try:
+		la("con dong don mua", tt.neo_phieu(pe([Doi(reference_doctype=tt.PO, reference_name="PO-T-1")])),
+			{"don": ["PO-T-1"], "hd": []})
+		la("khong doc don khi da co dong don mua", doc, [])
+		la("mat het dong", tt.neo_phieu(pe([])), {"don": ["PO-T-9"], "hd": [], "du_phong": 1})
+		la("sai NCC", tt.neo_phieu(pe([], party="NCC-KHAC")), None)
+		la("phieu thu", tt.neo_phieu(pe([], payment_type="Receive")), None)
+		la("phieu chi cho khach", tt.neo_phieu(pe([], party_type="Customer")), None)
+	finally:
+		tt.frappe.get_all = cu
+
+
+@ca("tra truoc bi go hoa don: man phieu chi va dinh UNC dung neo_phieu")
+def _cho_goi_neo_phieu():
+	c = _doc("coc_app.py")
+	than = c[c.index("def tra_truoc_xem("):c.index("TIEN_TO_GO =")]
+	dung("tra_truoc_xem doc neo_phieu", "neo_phieu(pe)" in than)
+	dung("tra_truoc_xem khong con chi doc dong don mua",
+		'r.reference_doctype == "Purchase Order"' not in than and "la_phieu_chi_app" not in than)
+	d = _doc("duyet_chi.py")
+	than = d[d.index("def dinh_unc_sau("):]
+	than = than[:than.index("\n\n\n")]
+	dung("dinh_unc_sau doc neo_phieu", "neo_phieu(doc)" in than and "la_phieu_chi_app" not in than)
+
+
 # ------------------------------------------------- Ô rỗng màn Duyệt phiếu chi
 
 

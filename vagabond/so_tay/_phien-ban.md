@@ -12,6 +12,56 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v858
+- Hồ sơ chi từ tài khoản công ty có hoá đơn đến sau
+
+## v850
+- Bán hàng tặng: lập đơn và chọn lý do tặng
+- Quản lý duyệt hàng tặng tại quầy
+- Giám đốc duyệt đơn hàng tặng
+
+## v849
+- Không đổi thao tác: sửa lượt đọc chi phí Meta hết giờ từ 15/12 (đọc ngày mới trước, đọc bù số tin nhắn và đơn từng 7 ngày). Màn Quảng cáo Meta tự có số sau lượt đọc kế tiếp.
+
+## v848
+- Tài khoản máy cho GitHub đọc site
+
+## v847
+- Không đổi thao tác: Kiểm bánh tab cao 44 px, nút xoá dòng gõ nhầm 44 x 44 có nhãn đủ dấu, hộp Thêm bánh và Bánh còn bán có nút Đóng, phím Esc đóng hộp (#793).
+
+## v846
+- Sức khoẻ hệ thống trên Hôm nay của giám đốc
+- Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
+
+## v845
+- Không đổi thao tác: bấm Trang chủ, lùi hay đổi lọc khi Hồ sơ thanh toán, Lô chi đang tải thì lời đáp cũ không còn vẽ đè màn mới (#793).
+
+## v844
+- Lãi và quảng cáo Food App: GrabFood, ShopeeFood
+
+## v843
+- Phương án quảng cáo GrabFood (nháp)
+
+## v842
+- Lãi và quảng cáo Food App: GrabFood, ShopeeFood
+
+## v841
+- Ghi chính thức hàng loạt người thử việc từ iPOS
+- Ghi nhận hết thử việc của người chuyển từ iPOS
+
+## v840
+- Sửa đơn chat ngay ở Quản lý đơn hàng đặt trước
+- Quản lý đơn hàng đặt trước: mọi đơn theo ngày nhận và điểm bán
+
+## v839
+- Xuất hoá đơn công ty (hoá đơn đỏ, VAT) cho khách
+- Tặng quà khách VIP: nhắc đóng đợt đã hết hạn
+- Sao kê chưa có chứng từ: tiền đơn web và chữ VAGABOND1
+
+## v838
+- Xem phiếu chi trả trước theo khuôn hồ sơ APP
+- Gỡ hoá đơn đã nối nhầm vào phiếu chi
+
 ## v837
 - Nhận đơn khách gọi món tại bàn qua QR
 - Chọn tiếng chuông báo đơn gọi món tại bàn

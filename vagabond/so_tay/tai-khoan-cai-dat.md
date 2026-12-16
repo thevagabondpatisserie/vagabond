@@ -1008,7 +1008,34 @@ Một màn gom việc mỗi sáng: việc đang chờ chính giám đốc quyế
 
 **Lưu ý**
 - Tài khoản không có quyền xem một màn thì dòng đó không hiện, không phải là không có việc.
+- Phần Sức khoẻ hệ thống: xem mục Sức khoẻ hệ thống trên Hôm nay của giám đốc.
 - Gợi ý việc nên giao và lời nói trong họp sẽ có ở bản sau.
+
+## Sức khoẻ hệ thống trên Hôm nay của giám đốc
+Từ khoá: sức khoẻ hệ thống, sự cố, máy kiểm, tác vụ nền, lỗi lặp, sao lưu, hệ thống có ổn không, việc tự động đứng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, AP Giám đốc | Hôm nay của giám đốc, phần Sức khoẻ hệ thống | Đã xem các sự cố mới |
+
+Máy tự kiểm mỗi 15 phút cả khi không ai mở app: việc tự động theo lịch có chạy đúng giờ không, lỗi nào lặp nhiều lần, trần chi AI, bản sao lưu. Chỉ đọc, không tự sửa hay tự phục hồi gì, không gửi tin.
+
+**Các bước**
+1. Mở Hôm nay của giám đốc, phần Sức khoẻ hệ thống nằm dưới Anh cần quyết.
+2. Không có sự cố thì chỉ một dòng giờ máy kiểm gần nhất.
+3. Mỗi sự cố ghi ảnh hưởng, bộ phận, số trường hợp, đã tồn bao lâu, lần ổn gần nhất và việc cần làm. Dòng có chữ Mới là mới, nặng lên hoặc tái phát.
+4. Đọc xong bấm Đã xem các sự cố mới. Sự cố vẫn còn tới khi máy kiểm thấy đã hết.
+
+**Chip**
+| Chip | Nghĩa |
+|---|---|
+| Có sự cố | Có việc đang lỗi hay trễ |
+| Sự cố nặng | Ảnh hưởng bán hàng, tiền, hoặc máy kiểm đã ngừng hơn 45 phút |
+| Chưa kiểm đủ | Không có sự cố nhưng còn nguồn chưa kiểm được (xem danh sách) |
+
+**Lưu ý**
+- Hết lỗi thì sự cố tự đóng; lỗi quay lại thì mở lại đúng sự cố cũ, ghi số lần tái phát.
+- Nguồn chưa kiểm được không bao giờ được tính là ổn.
 
 ## Trần chi AI mỗi ngày
 Từ khoá: chi phí AI, trần chi, USD, Anthropic, hết tiền AI, tạm dừng AI, đã dùng AI bao nhiêu
@@ -1035,3 +1062,22 @@ Mỗi lần máy gọi AI (trợ lý trả lời khách, gợi ý cho Sales, đi
 - Đặt 0 là dừng mọi việc AI trừ Trợ lý trả lời khách.
 - Hai việc gọi cùng lúc có thể làm tổng vượt trần một chút.
 - Số tiền tính theo bảng giá API Anthropic, gần đúng hoá đơn thật; hoá đơn thật xem ở console.anthropic.com.
+
+## Tài khoản máy cho GitHub đọc site
+Từ khoá: giám sát máy, GitHub Actions, khoá API, API key, kiểm site sau deploy, Error Log, Patch Log
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản trị hệ thống | Người dùng trên Desk (/app/user) | [[desk:Generate Keys]] |
+
+Một tài khoản riêng chỉ có vai VGB - Giám sát máy để GitHub tự đọc bản tóm tắt lỗi và bản vá của site sau mỗi lần deploy, không cần ai mở trình duyệt. Tài khoản này không vào được Desk, không xem được chứng từ nào; bản tóm tắt chỉ có tên mã, loại lỗi, số lần, giờ, không có tên khách hay nội dung lỗi.
+
+**Các bước**
+1. Trên Desk mở /app/user/new, gõ Email là một địa chỉ riêng cho máy, Tên là Giám sát máy, bỏ tích gửi thư chào mừng, lưu.
+2. Ở phần Vai trò của tài khoản đó chỉ tích VGB - Giám sát máy, lưu.
+3. Ở phần API Access bấm [[desk:Generate Keys]], chép Khoá bí mật hiện ra ngay (chỉ hiện một lần) và Khoá API.
+4. Dán hai khoá vào GitHub: Settings, Secrets and variables, Actions, tên VGB_SITE_API_KEY và VGB_SITE_API_SECRET.
+
+**Lưu ý**
+- Lộ khoá thì bấm lại [[desk:Generate Keys]] (khoá cũ hết hiệu lực) hoặc tắt tài khoản, rồi dán khoá mới vào GitHub.
+- Không gán thêm vai nào khác cho tài khoản này.

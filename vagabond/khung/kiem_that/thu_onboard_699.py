@@ -305,3 +305,7 @@ def _xoa():
 		dung("phiếu đã xoá thông tin không duyệt được", False)
 	except frappe.ValidationError:
 		pass
+
+
+# #793 P0 (loại 15): mọi ca của tệp này đọc, ghi Cài đặt nhân sự RIÊNG của ca, không chạm dòng thật.
+nen.cai_dat_rieng_cho_tep(__name__, ob.DT_CD)

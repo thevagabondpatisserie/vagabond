@@ -48,6 +48,9 @@ def nguoi_mua(si):
 			"inv_buyerTaxCode": "", "inv_buyerAddressLine": "", "inv_buyerEmail": ""}
 	if mst and hoa_don_vat.thieu_ten_rieng(ten):
 		raise ValueError(hoa_don_vat.LOI_TEN_CUT)
+	# v839: ô địa chỉ là nguyên dòng ghi chú hoá đơn thì không cho tờ ra khỏi hệ (tờ 30908, 16/12/2026).
+	if hoa_don_vat.dia_chi_lan_ghi_chu(si.get("vgb_xhd_dia_chi")):
+		raise ValueError(hoa_don_vat.LOI_DIA_CHI_LAN)
 	mail = chuoi(si.get("vgb_xhd_email"))
 	if mail and not re.fullmatch(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}", mail):
 		raise ValueError("Email nhận hoá đơn chưa hợp lệ. Mở khối Hoá đơn điện tử, xác nhận lại đúng email người mua.")

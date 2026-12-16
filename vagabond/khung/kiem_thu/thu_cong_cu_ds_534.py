@@ -107,7 +107,7 @@ def _cua_la():
 @ca("v534 hàng tặng: chặng tách Đã duyệt thành Chờ ghi sổ và Hoàn tất")
 def _chang():
 	from vagabond.hang_tang import chang_cua, KHOA_CHANG
-	la("bốn chặng", KHOA_CHANG, ("cho_duyet", "cho_ghi_so", "hoan_tat", "tu_choi"))
+	la("năm chặng (v838 thêm Chờ quản lý)", KHOA_CHANG, ("cho_quan_ly", "cho_duyet", "cho_ghi_so", "hoan_tat", "tu_choi"))
 	la("chờ duyệt", chang_cua("Chờ duyệt", 0), "cho_duyet")
 	la("ô trống là chờ duyệt", chang_cua("", 0), "cho_duyet")
 	la("đã duyệt chưa ghi sổ", chang_cua("Đã duyệt", 0), "cho_ghi_so")

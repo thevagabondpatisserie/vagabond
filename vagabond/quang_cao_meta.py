@@ -56,6 +56,9 @@ MUA = ("omni_purchase", "purchase", "offsite_conversion.fb_pixel_purchase")
 GIOI_HAN_TRANG = 500
 TOI_DA_TRANG = 200
 CUA_SO_NGAY = 31
+# v839: từ v805 mỗi lời gọi đọc thêm actions, action_values nên Meta trả chậm hẳn; cửa sổ
+# 31 ngày quá 25 giây (ReadTimeout 15/12, 16/12). Lượt đọc chia 7 ngày một lời gọi.
+CUA_SO_KQ = 7
 SO_LAN_THU = 3
 HAN_GIO = 25
 DOC_LAI_TOI_DA = 28
@@ -218,6 +221,27 @@ def moc_doc_bu_ket_qua(ngay_cuoi):
 	đủ cho lũy kế tháng của bản tin sáng (kể cả ngày 1), không đọc lại cả lịch sử. THUẦN."""
 	dau_thang = ngay_cuoi.replace(day=1)
 	return (dau_thang - timedelta(days=1)).replace(day=1)
+
+
+def ke_hoach_doc(ngay_cuoi, tu_ngay, doc_lai, moc_cu, thieu_tu=None, n=CUA_SO_KQ):
+	"""Các cửa sổ cần đọc lượt này. THUẦN. Trả {"chinh": [...], "bu": [...]}.
+
+	chinh: ngày mới và ngày lỡ (khoang_doc không tính đọc bù), tăng dần, mỗi cửa sổ
+	tối đa n ngày; đọc trọn mới dời mốc. bu (v805, sửa v839): dòng cũ thiếu số hội
+	thoại, lượt mua, đọc SAU phần chính, cửa sổ mới trước; lỗi phần bù không chặn
+	ngày mới và không dời mốc. Trước v839 phần bù gộp vào đầu một khoảng duy nhất nên
+	lời gọi đầu (01/11, nặng nhất) hết giờ là cả lượt không về số."""
+	k = khoang_doc(ngay_cuoi, tu_ngay, doc_lai, moc_cu)
+	if k is None:
+		return {"chinh": [], "bu": []}
+	chinh = chia_cua_so(k[0], k[1], n)
+	bu = []
+	if thieu_tu is not None:
+		a = max(thieu_tu, tu_ngay)
+		b = k[0] - timedelta(days=1)
+		if a <= b:
+			bu = list(reversed(chia_cua_so(a, b, n)))
+	return {"chinh": chinh, "bu": bu}
 
 
 def chia_cua_so(tu, den, n=CUA_SO_NGAY):
@@ -553,19 +577,31 @@ def dong_bo_tai_khoan(tk, cfg, ma, phien, bay_gio=None):
 			x = frappe.db.sql("""select min(ngay) from `tabVagabond Chi Phi Quang Cao Ngay`
 				where tai_khoan=%s and ifnull(co_ket_qua, 0)=0 and ngay >= %s""", (tk, moc_doc_bu_ket_qua(cuoi)))
 			thieu_tu = getdate(x[0][0]) if x and x[0][0] else None
-		khoang = khoang_doc(cuoi, cfg["tu_ngay"], cfg["doc_lai"], moc, thieu_tu)
+		kh = ke_hoach_doc(cuoi, cfg["tu_ngay"], cfg["doc_lai"], moc, thieu_tu)
 		so = 0
-		if khoang:
-			for a, b in chia_cua_so(*khoang):
+		for a, b in kh["chinh"]:
+			dong = doc_insights(tk, ma, phien, a, b)
+			g, v = _ghi_cua_so(tk, info, dong, a, b)
+			so += g + v
+			moc_moi = max(b, moc) if moc else b
+			_luu_trang_thai(tk, moc=moc_moi.isoformat(), lan_cuoi=str(now_datetime()), mui_gio=info["mui_gio"],
+				tien_te=info["tien_te"], ten=info["ten"], loi="", loai_loi="")
+			moc = moc_moi
+			frappe.db.commit()
+		bu_loi = None
+		for a, b in kh["bu"]:
+			try:
 				dong = doc_insights(tk, ma, phien, a, b)
 				g, v = _ghi_cua_so(tk, info, dong, a, b)
-				so += g + v
-				moc_moi = max(b, moc) if moc else b
-				_luu_trang_thai(tk, moc=moc_moi.isoformat(), lan_cuoi=str(now_datetime()), mui_gio=info["mui_gio"],
-					tien_te=info["tien_te"], ten=info["ten"], loi="", loai_loi="")
-				moc = moc_moi
-				frappe.db.commit()
-		return {"so_dong": so, "moc": moc.isoformat() if moc else None}
+			except LoiMeta as e:
+				# Phần bù chỉ thêm số hội thoại, lượt mua cho ngày cũ: lỗi thì dừng, lượt sau đọc tiếp.
+				frappe.db.rollback()
+				bu_loi = e.loai
+				frappe.log_error(che("%s: %s" % (e.loai, e.chu), ma), "Đọc bù số Meta dừng %s" % tk)
+				break
+			so += g + v
+			frappe.db.commit()
+		return {"so_dong": so, "moc": moc.isoformat() if moc else None, "bu_loi": bu_loi}
 	finally:
 		frappe.db.sql("select release_lock(%s)", (khoa,))
 

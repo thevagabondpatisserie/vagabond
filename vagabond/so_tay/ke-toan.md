@@ -193,19 +193,71 @@ Làm trên hồ sơ trả nhà cung cấp: tick hoá đơn, bấm [[Cấn cọc 
 - Mất phản hồi thì bấm [[Kiểm kết quả lần cấn trước]], không bấm cấn lại.
 - Cấn xong vẫn xem ở chip [[Trả trước NCC]] màn Hồ sơ thanh toán.
 
+## Xem phiếu chi trả trước theo khuôn hồ sơ APP
+Từ khoá: phiếu chi trả trước, màn phiếu chi, thêm chứng từ, Thu mua, chuỗi duyệt, đã cấn, còn chưa cấn, duyệt chi trả trước, màn dài
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, Giám đốc, Thu mua | Duyệt phiếu chi (/thanh-toan) | [[Lưu chứng từ vào phiếu]] |
+
+Phiếu chi trả trước nhà cung cấp mở ra giống màn hồ sơ APP, ngắn gọn trong khoảng một màn rưỡi.
+
+**Các bước**
+1. Mở Duyệt phiếu chi, mở phiếu trả trước. Thẻ màu đầu màn ghi trạng thái, số tiền, đơn mua kèm tổng tiền và tỉ lệ trả trước, đã cấn bao nhiêu, còn bao nhiêu.
+2. Ngay dưới là việc còn lại: Chuyển tiền (chờ chuyển tiền) hoặc ba việc sao kê, uỷ nhiệm chi, hoá đơn (đã ghi sổ).
+3. Chuỗi duyệt ghi ai lập, ai kiểm, ai duyệt, ai chuyển tiền và ngày.
+4. Hoá đơn trên phiếu, chứng từ đính kèm, diễn giải: bấm dòng đó để mở.
+5. Giám đốc bấm [[Duyệt chi]] hoặc [[Trả lại]] ở thanh đáy.
+6. Hoá đơn, phiếu giao hàng về: người lập phiếu hoặc Thu mua mở khối Việc của bạn, chọn tệp, bấm [[Lưu chứng từ vào phiếu]]. Kế toán nối hoá đơn sau.
+
+**Lưu ý**
+- Phiếu bị trả lại rồi gửi lại thì chuỗi duyệt tính lại từ lượt gửi mới.
+- Phiếu chi thường (không trả trước) giữ màn cũ.
+
+## Gỡ hoá đơn đã nối nhầm vào phiếu chi
+Từ khoá: gỡ hoá đơn, nối nhầm, cấn nhầm, gỡ cấn, bỏ nối, unreconcile, gỡ phân bổ, phiếu chi, trả trước, cọc nhà cung cấp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Duyệt phiếu chi (/thanh-toan) | [[Gỡ hoá đơn đã nối]] |
+
+Dùng khi đã cấn một hoá đơn vào nhầm phiếu chi. Gỡ ra rồi nối lại đúng phiếu.
+
+**Các bước**
+1. Mở Duyệt phiếu chi, mở phiếu chi bị nối nhầm. Khối "Hoá đơn đã nối" ghi số tờ đã cấn trên app; nhiều tờ thì bấm "Xem ... hoá đơn đã nối" dưới nút để mở danh sách.
+2. Bấm [[Gỡ hoá đơn đã nối]], chọn tờ nối nhầm (phiếu chỉ có một tờ thì bỏ qua bước chọn).
+3. Ghi lý do, bấm [[Tiếp tục]], đọc hộp xác nhận rồi bấm [[Gỡ hoá đơn]].
+4. Hoá đơn quay lại còn nợ. Mở đúng phiếu chi, bấm [[Nối hoá đơn về sau (cấn trừ)]] để nối lại.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Hoá đơn ... không do lần cấn trên app nối vào phiếu ... | Tờ nối từ lúc lập phiếu hoặc nối trên Desk: nhờ người có vai Accounts Manager gỡ bằng UnReconcile trên Desk |
+| Ghi lý do gỡ ... | Ghi lý do ít nhất 5 ký tự |
+
+**Hạch toán**
+| Nợ | Có | Khi nào |
+|---|---|---|
+| Không sinh bút toán mới | | Phiếu chi giữ nguyên tiền và bút toán, chỉ bỏ phần phân bổ vào hoá đơn |
+
+**Lưu ý**
+- Lý do và người gỡ được ghi vào lịch sử của phiếu chi.
+- Mất phản hồi thì bấm lại, máy không gỡ hai lần.
+- Phiếu trả trước gỡ hết hoá đơn vẫn ở chip Trả trước NCC để nối lại: máy nhận theo câu diễn giải "Trả trước ... cho đơn mua ...", đừng xoá câu đó.
+
 ## Hồ sơ chi từ tài khoản công ty có hoá đơn đến sau
 Từ khoá: hoá đơn đến sau, chi trước hoá đơn sau, nối hoá đơn đến sau, gỡ hoá đơn, bù trừ, cấn trừ, Adecco, chi từ TK công ty, phiếu chi trả trước, chi phí hai lần
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Kế toán, Giám đốc | Hồ sơ thanh toán (/ho-so-thanh-toan) | [[Nối hoá đơn đến sau]] |
+| Kế toán, Giám đốc | Hồ sơ thanh toán (/ho-so-thanh-toan) | [[Gắn hoá đơn đến sau]] |
 
 Dùng khi chi thẳng từ tài khoản công ty cho nhà cung cấp mà hoá đơn chưa về (ví dụ phí dịch vụ nhân sự tháng).
 
 **Các bước**
 1. Lập hồ sơ [[Chi thẳng từ một tài khoản công ty]], ở từng khoản bật chip [[Hóa đơn đến sau thanh toán]]. Khoản này không cần chọn tài khoản Nợ.
 2. Duyệt hai cấp, chuyển tiền, bấm [[Ghi nhận đã thanh toán]].
-3. Hoá đơn về: mở hồ sơ, phần Hóa đơn đến sau thanh toán bấm [[Nối hoá đơn đến sau]], chọn tờ. Chọn được nhiều tờ.
+3. Hoá đơn về: mở hồ sơ, ở dòng khoản chờ hoá đơn bấm [[Gắn hoá đơn đến sau]], chọn tờ. Chọn được nhiều tờ. Hồ sơ đã thanh toán vẫn gắn được.
 4. Đầu hồ sơ hiện đã nối đủ, còn thiếu hay thừa.
 5. Nối nhầm: bấm [[Gỡ]] ở dòng tờ đó.
 
@@ -219,6 +271,7 @@ Dùng khi chi thẳng từ tài khoản công ty cho nhà cung cấp mà hoá đ
 **Lưu ý**
 - Tờ đã ghi sổ: lúc nối máy phân bổ phiếu chi vào tờ, 331 của tờ về 0. Tờ còn nháp: nối xong ghi sổ tờ như thường.
 - Gỡ: công nợ tờ trở lại, phiếu chi trở lại khoản trả trước, không huỷ phiếu chi.
+- Ngày thanh toán là ngày tiền ra trên sao kê, không phải ngày bấm hay ngày duyệt. Hồ sơ cũ đã sửa theo sao kê.
 - Hồ sơ đường cũ là hồ sơ đã ghi chi phí ngay lúc chi; không nối thì chi phí bị ghi hai lần.
 
 ## Cấn trừ phí sàn với công nợ sàn (Grab, Shopee, Be)
@@ -646,6 +699,23 @@ Màn bày các khoản hai tin 08:00 của nhóm Kế toán đang nhắc, cộng
 - Bấm Lưu nháp thì chưa gắn; ghi sổ xong mở bút toán, bấm Gắn dòng này.
 - Chip Khác số tiền: bấm để mở bút toán, chọn đủ dòng.
 - Chỉ tính khoản từ 01/11/2026 ở tài khoản chính công ty; không tính quỹ tạm ứng và tài khoản ảo của điểm bán.
+
+## Sao kê chưa có chứng từ: tiền đơn web và chữ VAGABOND1
+Từ khoá: VAGABOND1, tài khoản ảo chung, tài khoản ảo mặc định, đơn web, DW, nội dung chuyển khoản lạ, tiền của Sales hay D1, nguồn tiền
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Sao kê chưa có chứng từ (/sao-ke-chua-co-chung-tu) | dòng 🏷️ nguồn tiền |
+
+Chữ "VAGABOND1" trong nội dung chuyển khoản là tên ngân hàng tự đặt cho tài khoản ảo chung của công ty, không phải tên điểm bán. Tài khoản này nhận tiền đơn đặt trên web (mã DW) và các điểm chưa có tài khoản ảo riêng. Ở bảng Dò tiền chuyển khoản, khoản này mang nhãn "Tài khoản ảo chung (đơn web, điểm chưa khai riêng)".
+
+**Các bước**
+1. Mở Kế toán, bấm Sao kê chưa có chứng từ, chip [[Tiền vào]].
+2. Khoản nào nội dung có mã đơn web thì dưới dòng có 🏷️ "Đơn web DW-...". Gõ mã DW vào ô tìm để lọc.
+
+**Lưu ý**
+- Khoản vào tài khoản ảo (VAGABOND1 và tài khoản ảo điểm bán) không nằm ở màn này: máy đối chiếu theo đơn.
+- Đơn web huỷ trên Pancake mà khách đã trả tiền nằm ở màn Đơn đã huỷ, trạng thái Chờ hoàn: Sales xử lý hoàn hoặc chuyển tiền sang đơn mới ở đó.
 
 ## Duyệt bút toán máy soạn cho tiền đối tác về
 Từ khoá: tiền đối tác về, quẹt thẻ Shinhan, Shinhan thanh toan cho MID, OnePay tạm ứng, Payoo, thu hộ, tài khoản chờ tiền về, máy soạn sẵn, duyệt cả loạt

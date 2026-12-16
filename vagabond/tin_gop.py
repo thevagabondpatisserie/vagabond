@@ -70,7 +70,7 @@ LOAI_CUA_MA = {
 	"bh_si_dang_ky": "v5", "bh_si_don_moi": "v5", "bh_si_da_tt": "v5", "bep_si_don": "v5",
 	"bh_dat_ban": "v6", "bh_dat_ban_xac_nhan": "v6", "bh_dat_ban_huy": "v6", "bh_dat_ban_sap_toi": "v6", "bh_tiec": "v6",
 	"bh_ahamove_huy": "v7", "bh_weborder_moi": "v7", "bh_weborder_tx_huy": "v7",
-	"bh_goi_mon_tai_ban": "v8", "bh_ban_da_chuyen_khoan": "v8", "bh_khach_can_tro_giup": "v8",
+	"bh_goi_mon_tai_ban": "v8", "bh_ban_da_chuyen_khoan": "v8", "bh_khach_can_tro_giup": "v8", "bh_tang_cho_ql": "v8",
 	"bh_banh_thieu_ngay_mai": "v9", "bep_ycsx_moi": "v9", "bep_ycsx_huy": "v9", "bep_ycsx_ngay_mai": "v9",
 	"bep_thieu_nvl_ngay_mai": "v9",
 	"bep_ke_hoach_sx": "v10", "bep_lenh_chua_xong": "v10", "bep_chua_chot_ke_hoach": "v10", "bep_chua_ghi_nhan": "v10",

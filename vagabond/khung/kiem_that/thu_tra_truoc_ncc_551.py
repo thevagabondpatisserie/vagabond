@@ -132,6 +132,34 @@ def _noi_va_go():
 	la("bảng tờ nối trống", len(frappe.get_doc("Vagabond Ho So TT", h.name).hd_sau), 0)
 
 
+@ca("v858 khoản ghi Nợ 331 đánh dấu hoá đơn đến sau: chi ra phiếu trả trước, màn thấy cần hoá đơn, nối tờ thì phân bổ phiếu chi")
+def _no_331_cho_hd():
+	from vagabond import ho_so_bo_sung as bo
+	hd = khong_nem("tờ đã ghi sổ 120.000", lambda: _hoa_don_mua(120000))
+	if not hd:
+		return
+	h = khong_nem("hồ sơ khoản Nợ 331 chờ hoá đơn", lambda: _ho_so(hd.supplier, [
+		{"noi_dung": "Máy trộn bột", "so_tien": 120000, "cho_hoa_don": 1, "tk_no": hd.credit_to}]))
+	if not h:
+		return
+	pe = _ghi_nhan(h).get("but_toan") or ""
+	if not frappe.db.exists("Payment Entry", pe):
+		dung("có phiếu chi trả trước", False)
+		return
+	p = frappe.get_doc("Vagabond Ho So TT", h.name)
+	la("khoản mang dấu trả trước", [r.tra_truoc for r in p.dong], [1])
+	phu = bo.phu_cua(p)
+	la("màn chi tiết: cần hoá đơn đúng số tiền, chưa đủ", (phu["can"], phu["du"]), (120000.0, False))
+	kq = khong_nem("nối tờ", lambda: bo.noi_nhieu(h.name, json.dumps([hd.name]))) or {}
+	la("phân bổ đúng phiếu chi trả trước", kq.get("but_toan"), [pe])
+	la("công nợ tờ về 0", flt(frappe.db.get_value("Purchase Invoice", hd.name, "outstanding_amount")), 0.0)
+	la("phiếu chi hết phần chưa phân bổ", flt(frappe.db.get_value("Payment Entry", pe, "unallocated_amount")), 0.0)
+	la("sau khi nối: đủ hoá đơn", bo.phu_cua(frappe.get_doc("Vagabond Ho So TT", h.name))["du"], True)
+	gl = _gl("Payment Entry", pe)
+	tk_nh = frappe.db.get_value("Bank Account", h.tk_chi, "account")
+	la("phiếu chi vẫn Nợ 331 / Có ngân hàng, không dòng chi phí", sorted({g["account"] for g in gl}), sorted({hd.credit_to, tk_nh}))
+
+
 @ca("v551 tờ còn nháp: nối làm căn cứ, ghi sổ tờ được và máy tự phân bổ phiếu chi lúc ghi sổ")
 def _to_nhap():
 	from vagabond import ho_so_bo_sung as bo

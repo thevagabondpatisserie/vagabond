@@ -89,7 +89,7 @@ CUA_NGO = {
 	"ho_so_nhan_su.py": ["cua_toi", "xem", "dong_y", "luu_phan", "tai_tep", "xoa_tep", "xem_tep", "gui", "duyet", "tra_lai",
 		"ngan_hang_chon", "gui_lai_thu_moi"],
 	# v702: đánh giá thử việc, báo Phòng Nhân sự ký hợp đồng và ô Nhân viên (nhân sự đợt 1c).
-	"thu_viec.py": ["mo", "xem", "luu", "duyet", "tra_lai", "gui", "pns_xong", "pns_tra_lai", "nhan_vien", "ghi_nhan_tv"],
+	"thu_viec.py": ["mo", "xem", "luu", "duyet", "tra_lai", "gui", "pns_xong", "pns_tra_lai", "nhan_vien", "ghi_nhan_tv", "chay_thu_ct", "ghi_ct"],
 	"chuyen_ho_so.py": ["chay_thu", "chuyen_that", "moi_tai_khoan", "chay_thu_tv", "nhap_tv", "chay_thu_duyet", "duyet_ipos",
 		"loai_phep", "chay_thu_phep", "nhap_phep"],
 	"anh_dai_dien.py": ["doi_anh", "anh_toi"],
@@ -323,7 +323,7 @@ CUA_NGO = {
 	# sach: do la phep noi bo doc va khoa chung tu. `chan_sua_lich_su` la HOOK
 	# tren duong luu cua MOI Payment Entry, mo ra ngoai la cho trinh duyet goi
 	# thang vao duong chan.
-	"coc_app.py": ["can_coc", "danh_sach", "noi_sao_ke_coc", "sao_ke_coc", "tra_truoc_xem"],
+	"coc_app.py": ["can_coc", "danh_sach", "go_duoc", "go_hoa_don_da_noi", "noi_sao_ke_coc", "sao_ke_coc", "tra_truoc_xem"],
 	# `phan_bo_app.py` KHONG co ham nao mo ra ngoai: toan bo la phep thuan va
 	# phep kiem, ho_so_tt va doctype goi thang. Chot danh sach rong de mot
 	# decorator bam nham vao day se bi ca kiem bat ngay.
@@ -565,7 +565,9 @@ CUA_NGO = {
 		"chi_tiet", "duyet", "tu_choi", "bao_cao",
 		# v607: một nút lưu đơn tặng, gợi ý tên khách và ghi chú Pancake,
 		# giám đốc nhắc người lập khai nốt.
-		"luu_tang", "goi_y", "nhac_nguoi_lap"],
+		"luu_tang", "goi_y", "nhac_nguoi_lap",
+		# v838: quản lý duyệt hàng tặng tại quầy.
+		"ql_trang_thai", "ql_duyet", "ql_tu_choi"],
 	# Hoa don dien tu thanh chung tu, them 26/08/2026 sau khi phat hien 125
 	# to bi nuot. `con_sot` chi DOC, `mo_lai` chi doi co, `chay_bu` dung
 	# chung tu that. `chay_tu_dong` la nhip lap lich, `_chay`, `_mot_to`,
@@ -820,7 +822,7 @@ CUA_NGO = {
 	# la HOOK va `dung_workflow` dung lai duong duyet, ca hai phai nam NGOAI
 	# danh sach: mo ra ngoai la cho phep goi thang tu trinh duyet vao dung
 	# cho quyet dinh tien co roi khoi tai khoan hay khong.
-	"duyet_chi.py": ["tinh_hinh", "xac_nhan_da_chuyen", "dinh_unc_sau"],
+	"duyet_chi.py": ["chuoi_duyet", "them_chung_tu", "tinh_hinh", "xac_nhan_da_chuyen", "dinh_unc_sau"],
 	# Xuat kho: dieu chuyen va xuat huy. `go_anh_xuat_huy` them 24/08/2026
 	# (v294), chan khi da ghi so hoac da huy - luc do anh la chung tu.
 	"xuat_kho.py": [
@@ -877,11 +879,16 @@ CUA_NGO = {
 	# v805 (#760): bản tin sáng. `nhip` là điểm nhịp công khai (allow_guest, chỉ trả
 	# ngày và trạng thái) cho máy giám sát ngoài; còn lại đòi quyền xem.
 	"bao_cao_sang_meta.py": ["nhip", "tai_bang", "xem_truoc"],
+	# v836: cửa đọc tóm tắt đã làm sạch cho GitHub Actions (tài khoản máy, vai Giám sát máy).
+	"giam_sat_may.py": ["bao_cao"],
 	# v818 (#760 nền + M01 + M02): màn Hôm nay; đổi chế độ, dừng khẩn chỉ giám đốc.
 	"co_hoi.py": ["hom_nay", "xu_ly", "bo_qua", "dat_che_do", "dung_khan"],
+	"grab_lai.py": ["lai_grab"],
+	"grab_qc.py": ["lap_nhap", "ds_nhap"],
 	# v822 màn Hôm nay của giám đốc (chỉ đọc) và trần chi AI (chỉ Giám đốc, AP Giám đốc đặt).
 	"hom_nay_gd.py": ["tong_hop"],
 	"chi_phi_ai.py": ["hom_nay", "luu_tran"],
+	"suc_khoe.py": ["da_xem"],
 	# v674 khuôn bút toán nháp theo tháng: chỉ gọi từ hai mô đun trên.
 	"but_toan_nhap.py": [],
 	# v507: chot kho diem ban. Cung de ra Material Issue nhu hai man tren,

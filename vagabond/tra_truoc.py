@@ -36,6 +36,8 @@ ghi so. Hai cap duyet, dung nhu cac luong khac.
 """
 
 import json
+import re
+import unicodedata
 
 import frappe
 from frappe.utils import cint, flt, nowdate
@@ -754,6 +756,89 @@ def neo_don_mua(dong_tham_chieu):
 	return {k: v for k, v in ra.items() if v["don"]}
 
 
+# Dấu `_ghi_chu` ghi vào diễn giải mọi phiếu trả trước lập trên app:
+# "Trả trước 3.650.000 đ cho đơn mua DMH-... (Tên NCC), ...".
+DAU_DON_MUA = re.compile(r"Trả trước [\d.,]+ đ cho đơn mua (\S+) \(")
+
+
+def don_mua_dien_giai(dien_giai):
+	"""Đơn mua ghi trong diễn giải phiếu trả trước, không có thì None. THUẦN.
+
+	Chị Dung báo 16/12/2026 (APP-261210-000219): gỡ hoá đơn khỏi phiếu trả
+	trước (UnReconcile trên Desk, hay nút Gỡ của app, cùng đi qua
+	`accounts.utils.remove_ref_doc_link_from_pe`) thì ERPNext v16 xoá dòng
+	hoá đơn và CHỈ trả lại dòng đơn mua khi dòng đó có payment_request. Phiếu
+	trả trước của app không đi qua payment request nên phiếu mất hết dòng
+	tham chiếu, không còn neo nào vào đơn mua. Diễn giải thì giữ nguyên, nên
+	đây là neo dự phòng. Chỉ là chữ người sửa được: nơi gọi phải kiểm đơn
+	mua có thật, đã duyệt, đúng nhà cung cấp và công ty (`neo_du_phong`).
+	"""
+	chu = unicodedata.normalize("NFC", " ".join(str(dien_giai or "").split()))
+	m = DAU_DON_MUA.search(chu)
+	return m.group(1).rstrip(",.;") if m else None
+
+
+def neo_du_phong(neo, phieu, don_hop_le, dong_tham_chieu):
+	"""Thêm neo cho phiếu trả trước đã mất dòng đơn mua. THUẦN.
+
+	`neo`: kết quả `neo_don_mua`. `phieu`: [{name, party, company, remarks}].
+	`don_hop_le`: {tên đơn mua: (nhà cung cấp, công ty)} chỉ gồm đơn đã duyệt.
+	`dong_tham_chieu`: dòng tham chiếu của các phiếu, như `neo_don_mua` nhận.
+	Phiếu đã có neo thì giữ nguyên. Phiếu chưa có neo mà diễn giải trỏ tới một
+	đơn hợp lệ cùng nhà cung cấp, cùng công ty thì nhận; hoá đơn đã nối là mọi
+	dòng trỏ vào hoá đơn mua đang còn trên phiếu (nối lại sau khi gỡ thì ERPNext
+	không ghi dấu đơn gốc nữa).
+	"""
+	ra = dict(neo or {})
+	for p in phieu or []:
+		g = p.get
+		ten = g("name")
+		if not ten or ra.get(ten):
+			continue
+		don = don_mua_dien_giai(g("remarks"))
+		if not don or don not in (don_hop_le or {}):
+			continue
+		if tuple(don_hop_le[don]) != (g("party"), g("company")):
+			continue
+		hd = []
+		for r in dong_tham_chieu or []:
+			if (r.get("parent") == ten and r.get("reference_doctype") == "Purchase Invoice"
+					and r.get("reference_name") and r.get("reference_name") not in hd):
+				hd.append(r.get("reference_name"))
+		ra[ten] = {"don": [don], "hd": hd, "du_phong": 1}
+	return ra
+
+
+def don_hop_le(ten_don):
+	"""{đơn mua: (nhà cung cấp, công ty)} cho các đơn đã duyệt trong danh sách."""
+	ten_don = sorted({x for x in ten_don or [] if x})
+	if not ten_don:
+		return {}
+	return {r.name: (r.supplier, r.company) for r in frappe.get_all(
+		PO, filters={"name": ["in", ten_don], "docstatus": 1},
+		fields=["name", "supplier", "company"], limit_page_length=0)}
+
+
+def neo_phieu(pe):
+	"""Neo đơn mua của MỘT phiếu chi (doc). Trả {"don", "hd"} hoặc None.
+
+	Một nguồn cho màn phiếu chi (coc_app.tra_truoc_xem) và đính UNC sau
+	(duyet_chi.dinh_unc_sau), cùng luật với danh sách `gom_phieu`.
+	"""
+	if (pe.get("payment_type") or "") != "Pay" or (pe.get("party_type") or "") != "Supplier":
+		return None
+	dong = [{"parent": pe.name, "reference_doctype": r.get("reference_doctype"),
+		"reference_name": r.get("reference_name"),
+		"advance_voucher_type": r.get("advance_voucher_type"),
+		"advance_voucher_no": r.get("advance_voucher_no")} for r in pe.get("references") or []]
+	neo = neo_don_mua(dong)
+	if not neo.get(pe.name):
+		ph = [{"name": pe.name, "party": pe.get("party"), "company": pe.get("company"),
+			"remarks": pe.get("remarks")}]
+		neo = neo_du_phong(neo, ph, don_hop_le([don_mua_dien_giai(pe.get("remarks"))]), dong)
+	return neo.get(pe.name)
+
+
 @frappe.whitelist()
 def ds_phieu(so_ngay=90, tu=None, den=None, tu_khoa=""):
 	"""Cua ngo cho app goi thang. Quyen giong quyen lap phieu tra truoc."""
@@ -795,7 +880,7 @@ def gom_phieu(so_ngay=90, tu=None, den=None, tu_khoa=""):
 		},
 		fields=[
 			"name", "posting_date", "party", "party_name", "paid_amount",
-			"workflow_state", "owner", "remarks", "creation",
+			"workflow_state", "owner", "remarks", "creation", "company",
 		],
 		order_by="posting_date desc, creation desc",
 		limit_page_length=0,
@@ -805,7 +890,7 @@ def gom_phieu(so_ngay=90, tu=None, den=None, tu_khoa=""):
 
 	# Chi giu phieu CO neo vao don mua hang. Mot truy van cho ca danh sach.
 	# Doc ca dong da can tru hoa don (advance_voucher_*), xem `neo_don_mua`.
-	neo = neo_don_mua(frappe.get_all(
+	dong = frappe.get_all(
 		"Payment Entry Reference",
 		filters={"parent": ["in", [x.name for x in ds]]},
 		fields=[
@@ -814,7 +899,14 @@ def gom_phieu(so_ngay=90, tu=None, den=None, tu_khoa=""):
 		],
 		order_by="idx asc",
 		limit_page_length=0,
-	))
+	)
+	neo = neo_don_mua(dong)
+	# Phiếu trả trước bị gỡ hoá đơn mất dòng đơn mua: nhận lại theo diễn giải,
+	# đơn phải có thật và đúng nhà cung cấp (xem `don_mua_dien_giai`).
+	mat_neo = [x for x in ds if not neo.get(x.name)]
+	if mat_neo:
+		neo = neo_du_phong(neo, mat_neo,
+			don_hop_le([don_mua_dien_giai(x.remarks) for x in mat_neo]), dong)
 
 	hom_nay = getdate(nowdate())
 	q = (tu_khoa or "").strip().lower()

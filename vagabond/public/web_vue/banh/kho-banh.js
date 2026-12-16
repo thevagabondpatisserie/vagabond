@@ -1590,7 +1590,8 @@ export function taoKho(moiTruong) {
       lines.push(`${++soDong}. ${bits.join(' | ')}`);
     });
     const vat = S.CO.vat ? {tax_code: (S.f.mst || '').replace(/[^0-9]/g, ''), name: (S.f.cname || '').trim(), address: (S.f.caddr || '').trim(), email: (S.f.cmail || '').trim()} : null;
-    const vatLine = vat ? `[HOÁ ĐƠN] MST ${vat.tax_code} · ${vat.name} · ${vat.address} · mail ${vat.email}` : '';
+    /* v839: chỉ MST và tên; địa chỉ, email đi riêng trong hoa_don (xem T.dongHoaDonGhiChu). */
+    const vatLine = vat ? T.dongHoaDonGhiChu(vat) : '';
     const dungCu = S.CART.filter(o => T.chuDungCu(o)).map(o => `${tenMonGio(o)} x${o.qty}: ${T.chuDungCu(o)}`).join('; ');
     /* v681: dòng đầu ghi chú chung là các viên chọn nhanh nối bằng " · ", rồi tới chữ khách gõ. */
     const note = [dongGhiChuNhanh(), (S.f.note || '').trim(), dungCu, vatLine].filter(Boolean).join('\n');

@@ -2950,13 +2950,23 @@ def _chan_doi_xhd_da_phat_hanh(si, moi):
 	return False
 
 
+def _chan_dia_chi_lan(dia_chi):
+	"""v839: ô địa chỉ không được là nguyên dòng ghi chú "[HOÁ ĐƠN] MST ... · mail"."""
+	if hoa_don_vat.dia_chi_lan_ghi_chu(dia_chi):
+		frappe.throw(hoa_don_vat.LOI_DIA_CHI_LAN, title="Địa chỉ hoá đơn lẫn ghi chú")
+
+
 def _chan_dia_chi_khong_chu(ten, so_mst, dia_chi):
 	"""Chan to hoa don co DIA CHI ma khong co chu cua no.
 
 	Quyet dinh nam o phep THUAN `hoa_don_vat.dia_chi_khong_chu`, o day chi
 	nem ra man. Tach nhu vay de kiem thu duoc HANH VI cua luat, khong phai
 	do chuoi trong ma nguon.
+
+	v839: cùng cửa này chặn luôn ô địa chỉ là nguyên dòng ghi chú hoá đơn
+	(hoa_don_vat.dia_chi_lan_ghi_chu), vì cả hai cửa người gõ đều đi qua đây.
 	"""
+	_chan_dia_chi_lan(dia_chi)
 	if not hoa_don_vat.dia_chi_khong_chu(ten, so_mst, dia_chi, XHD_MAC_DINH):
 		return
 	frappe.throw(
@@ -4988,6 +4998,7 @@ def tao_don_tay(
 			frappe.throw(hoa_don_vat.LOI_TEN_CUT)
 		si.vgb_xhd_ten = (xhd_ten or "").strip()
 		si.vgb_xhd_mst = so_mst
+		_chan_dia_chi_lan(xhd_dia_chi)
 		si.vgb_xhd_dia_chi = hoa_don_vat.sach_dia_chi_xhd(xhd_dia_chi)
 		si.vgb_xhd_email = (xhd_email or "").strip()
 	# Luu vet cac chuong trinh da ap ngay tren hoa don de bill in ra co dong
@@ -5334,6 +5345,9 @@ def xuat_hoa_don_dien_tu(si_name):
 			"chỉ có loại hình doanh nghiệp chứ không có tên riêng. %s"
 			% (si_name, mst_mua, ten_mua, hoa_don_vat.LOI_TEN_CUT)
 		)
+	# v839: ô địa chỉ là nguyên dòng ghi chú "[HOÁ ĐƠN] MST ... · mail" (tờ 30908, 16/12/2026).
+	if hoa_don_vat.dia_chi_lan_ghi_chu(dc_mua):
+		frappe.throw("Đơn %s: %s" % (si_name, hoa_don_vat.LOI_DIA_CHI_LAN))
 
 	c = cfg()
 	ts = flt(c.minvoice_ma_thue or 8)
@@ -7116,6 +7130,8 @@ def pos_sua_don(
 			# hop do. Thay vao do BO QUA lan ghi dia chi. To cu giu nguyen
 			# nhu no dang co, khong to moi nao nhiem them.
 			_moi = dc_moi
+			# v839: người gõ chủ động đưa vào nguyên dòng ghi chú thì báo, như hai cửa kia.
+			_chan_dia_chi_lan(_moi)
 			if not hoa_don_vat.dia_chi_khong_chu(
 					si.vgb_xhd_ten, si.vgb_xhd_mst, _moi, XHD_MAC_DINH):
 				si.vgb_xhd_dia_chi = _moi
