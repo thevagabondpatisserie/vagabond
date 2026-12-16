@@ -136,12 +136,13 @@ async function goLyDo(m, v) { hop(m).querySelector('#hqIn').value = v; bam(hop(m
 async function dongY(m) { bam(hop(m).querySelector('[data-hkok]'), 'Go hoa don'); await cho(); }
 
 (async () => {
-  await ca('mo phieu tu scrPayView: khoi Hoa don da noi co hai to va nut Go, thanh day giu nguyen', async () => {
+  await ca('mo phieu tu scrPayView: khoi Hoa don da noi co hai to va nut Go, thanh day khong ghi Khong co thao tac', async () => {
     const m = dung();
     await moPhieu(m);
     assert(nut(m), 'nut Go hoa don da noi');
     assert(chu(m).includes('Hoá đơn đã nối') && chu(m).includes('PI-GIA-1') && chu(m).includes('PI-GIA-2'));
-    assert(m.tai.querySelector('.vf').textContent.includes('Không có thao tác cho vai trò của bạn'));
+    /* Anh Viet 16/12: co nut Go trong than thi thanh day khong ghi "Khong co thao tac". */
+    assert(!m.tai.querySelector('.vf'), 'khong con thanh day Khong co thao tac');
     assert.deepStrictEqual(m.may.goi.filter(x => x.duong === 'vagabond.coc_app.go_duoc').map(x => x.ts), [{ payment_entry: 'APP-GIA-1' }]);
   });
 
@@ -178,6 +179,7 @@ async function dongY(m) { bam(hop(m).querySelector('[data-hkok]'), 'Go hoa don')
     await dongY(m);
     assert.equal(goiGo(m)[0].ts.hoa_don, 'PI-GIA-1');
     assert(!nut(m) && !chu(m).includes('Hoá đơn đã nối'));
+    assert(m.tai.querySelector('.vf').textContent.includes('Không có thao tác'), 'go het to thi thanh day bao lai');
   });
 
   await ca('cham hai lan lien vao nut: chi mo mot hop, chi mot yeu cau', async () => {
@@ -233,6 +235,7 @@ async function dongY(m) { bam(hop(m).querySelector('[data-hkok]'), 'Go hoa don')
       const m = dung(o);
       await moPhieu(m);
       assert(!nut(m), JSON.stringify(o));
+      assert(m.tai.querySelector('.vf').textContent.includes('Không có thao tác cho vai trò của bạn'), 'khong co viec thi van bao: ' + JSON.stringify(o));
       assert.equal(m.may.goi.filter(x => x.duong === 'vagabond.coc_app.go_duoc').length, 0, JSON.stringify(o));
     }
   });
