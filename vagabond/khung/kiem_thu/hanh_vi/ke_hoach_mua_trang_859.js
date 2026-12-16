@@ -32,7 +32,7 @@ async function nghi() { for (let i = 0; i < 40; i++) await Promise.resolve(); aw
 function mayChu() {
   const m = {
     banh: { 'GIA-A': { ten: 'Bánh A mẫu', du_ban: null }, 'GIA-B': { ten: 'Bánh B mẫu', du_ban: null }, 'GIA-C': { ten: 'Bánh C mẫu', du_ban: 5 } },
-    giuXem: false, cho: [], goi: [], phieu: 0, tonBot: 0,
+    giuXem: false, cho: [], giuLuu: false, choLuu: [], goi: [], phieu: 0, tonBot: 0,
     xem(mua) {
       const banh = Object.keys(m.banh).map(ma => {
         const b = m.banh[ma], co = b.du_ban != null;
@@ -60,8 +60,10 @@ function mayChu() {
       return new Promise(ok => m.cho.push(() => ok(d)));
     }
     if (ten === 'vagabond.ke_hoach_mua.luu_du_ban') {
-      JSON.parse(a.dong).forEach(x => { m.banh[x.ma].du_ban = x.du_ban === '' ? null : Number(x.du_ban); });
-      return Promise.resolve({ ok: 1, so_dong: 1 });
+      const ghi = () => JSON.parse(a.dong).forEach(x => { m.banh[x.ma].du_ban = x.du_ban === '' ? null : Number(x.du_ban); });
+      if (!m.giuLuu) { ghi(); return Promise.resolve({ ok: 1, so_dong: 1 }); }
+      /* Giu rieng tung luot luu: may chu ghi luc luot do duoc tha, tha theo thu tu ca kiem chon. */
+      return new Promise(ok => m.choLuu.push(() => { ghi(); ok({ ok: 1, so_dong: 1 }); }));
     }
     if (ten === 'vagabond.ke_hoach_mua.nhap_excel') {
       /* Tep gia: doi Du ban cua GIA-A thanh 20, khong doi So mua. */
@@ -312,6 +314,50 @@ function appMoi(rong) {
     await a.go(a.o('sl', 'GIA-BOT'), '5');
     a.may.giuXem = false; a.may.tha(); await nghi();
     bang('o So mua giu so go tay', a.o('sl', 'GIA-BOT').value, '5');
+  });
+
+  await ca('14. Luu A roi luu B khi mang cham: hai luot luu gui LAN LUOT dung thu tu go, ke hoach tinh lai sau luot luu cuoi cung hoan tat, du ca A lan B', async () => {
+    const a = appMoi();
+    await a.mo('db');
+    a.may.giuLuu = true;
+    await a.go(a.o('db', 'GIA-A'), '12'); await a.roi(a.o('db', 'GIA-A'), a.o('db', 'GIA-B'));
+    await a.go(a.o('db', 'GIA-B'), '7'); await a.roi(a.o('db', 'GIA-B'));
+    bang('chi luot luu A dang o may chu, B xep hang sau', a.luu().map(x => x.ma), ['GIA-A']);
+    const soXem = () => a.may.goi.filter(x => /ke_hoach_mua\.xem/.test(x.m)).length, truoc = soXem();
+    let c = a.may.choLuu; a.may.choLuu = []; c.forEach(f => f()); await nghi();
+    bang('A xong thi B moi gui', a.luu().map(x => x.ma), ['GIA-A', 'GIA-B']);
+    bang('con luot luu cho thi chua tai lai', soXem(), truoc);
+    c = a.may.choLuu; a.may.choLuu = []; c.forEach(f => f()); await nghi();
+    bang('luot luu cuoi xong thi tai lai dung mot lan', soXem(), truoc + 1);
+    bang('may chu giu ca hai so', [a.may.banh['GIA-A'].du_ban, a.may.banh['GIA-B'].du_ban], [12, 7]);
+    bang('o A, o B tren man', [a.o('db', 'GIA-A').value, a.o('db', 'GIA-B').value], ['12', '7']);
+    await a.bam(a.tim('[data-khmtab]').find(x => x.getAttribute('data-khmtab') === 'nvl'));
+    bang('goi y mua tinh du (12 + 7 + 5) banh = 2400 g = 3 bao', a.o('sl', 'GIA-BOT').value, '3');
+  });
+
+  await ca('16. Sua CUNG mot o hai lan lien nhau khi mang cham (12 roi 15): may chu nhan dung thu tu, so cuoi la 15', async () => {
+    const a = appMoi();
+    await a.mo('db');
+    a.may.giuLuu = true;
+    await a.go(a.o('db', 'GIA-A'), '12'); await a.roi(a.o('db', 'GIA-A'));
+    await a.go(a.o('db', 'GIA-A'), '15'); await a.roi(a.o('db', 'GIA-A'));
+    for (let i = 0; i < 3; i++) { const c = a.may.choLuu; a.may.choLuu = []; c.forEach(f => f()); await nghi(); }
+    bang('may chu giu so cuoi', a.may.banh['GIA-A'].du_ban, 15);
+    bang('o A tren man', a.o('db', 'GIA-A').value, '15');
+  });
+
+  await ca('15. Con luot luu Du ban chua xong ma bam Tao yeu cau mua: may bao cho, KHONG goi tao phieu', async () => {
+    const a = appMoi();
+    await a.mo('nvl');
+    a.may.giuLuu = true;
+    await a.bam(a.tim('[data-khmtab]').find(x => x.getAttribute('data-khmtab') === 'db'));
+    await a.go(a.o('db', 'GIA-A'), '12'); await a.roi(a.o('db', 'GIA-A'));
+    await a.bam(a.tim('[data-khmtab]').find(x => x.getAttribute('data-khmtab') === 'nvl'));
+    await a.bam(a.tim('#khmTao')[0]);
+    bang('khong co hop hoi va khong goi tao phieu', [a.tim('[data-hkok]').length, a.may.goi.filter(x => /tao_yeu_cau_mua/.test(x.m)).length], [0, 0]);
+    const c = a.may.choLuu; a.may.choLuu = []; c.forEach(f => f()); await nghi();
+    await a.bam(a.tim('#khmTao')[0]);
+    dung('luu xong thi bam lai duoc: hop hoi hien', a.tim('[data-hkok]').length === 1);
   });
 
   xongHet = true;

@@ -311,7 +311,7 @@ async function gmChot(g) {
 
    Tiền tố khm = kế hoạch mua. */
 
-var KHM = { d: null, mua: null, tab: 'nvl', loc: { nvl: '', btp: '', db: '' }, tim: '', sua: {}, ngay: '', dangLuu: 0, luotTai: 0, choSua: null };
+var KHM = { d: null, mua: null, tab: 'nvl', loc: { nvl: '', btp: '', db: '' }, tim: '', sua: {}, ngay: '', dangGhi: 0, canTai: 0, hangLuu: null, luotTai: 0, choSua: null };
 var KHM_RONG = 900;
 /* Bản nháp tự lưu (phần 48): số mua đã sửa mà chưa bấm Tạo yêu cầu mua. */
 var khmKhoiPhuc = null;
@@ -755,16 +755,34 @@ async function khmLuuDb(o, ma) {
   if (v != null && isNaN(v)) { o.style.borderColor = '#b3261e'; return toast('Dự bán là số nguyên từ 0 trở lên.', 4000); }
   if ((v == null && !x.co_du_ban) || (v != null && x.co_du_ban && v === x.du_ban)) return;
   o.style.borderColor = '';
-  var mua = KHM.mua, lan = ++KHM.dangLuu;
-  try {
-    await api('vagabond.ke_hoach_mua.luu_du_ban', { mua: mua, dong: JSON.stringify([{ ma: ma, du_ban: v == null ? '' : v }]) });
-  } catch (er) { o.style.borderColor = '#b3261e'; return toast(errMsg(er), 6000); }
-  toast('Đã lưu dự bán ' + (x.ten || ''), 2500);
-  /* Số vừa lưu vào mô hình ngay, để ô này không còn bị coi là đang gõ dở. */
-  x.co_du_ban = v == null ? 0 : 1; x.du_ban = v == null ? null : v;
-  if (KHM.nenDb) KHM.nenDb[ma] = khmChuDb(ma);
-  /* Nhiều ô lưu nối nhau: chỉ lượt cuối tải lại, và chỉ khi còn ở đúng mùa này. */
-  if (lan !== KHM.dangLuu || mua !== KHM.mua) return;
+  /* KHM.dangGhi đếm các lượt lưu CÒN CHỜ máy chủ. Nhiều ô lưu nối nhau có thể về ngược
+     thứ tự, nên máy tải lại kế hoạch khi lượt lưu CUỐI CÙNG HOÀN TẤT (đếm về 0), không
+     phải khi lượt khởi động sau cùng về (Codex #816 vòng 4). */
+  var mua = KHM.mua, hong = null;
+  KHM.dangGhi++;
+  /* Các lượt lưu xếp hàng, lượt sau chỉ gửi khi lượt trước đã xong: máy chủ nhận đúng
+     thứ tự người dùng gõ, kể cả khi sửa cùng một ô hai lần liền nhau. */
+  var gui = function () { return api('vagabond.ke_hoach_mua.luu_du_ban', { mua: mua, dong: JSON.stringify([{ ma: ma, du_ban: v == null ? '' : v }]) }); };
+  var luot = (KHM.hangLuu || Promise.resolve()).then(gui, gui);
+  KHM.hangLuu = luot.then(function () { }, function () { });
+  try { await luot; } catch (er) { hong = er; }
+  KHM.dangGhi--;
+  if (hong) { o.style.borderColor = '#b3261e'; toast(errMsg(hong), 6000); }
+  else {
+    KHM.canTai = 1;
+    toast('Đã lưu dự bán ' + (x.ten || ''), 2500);
+    /* Số vừa lưu vào mô hình ĐANG DÙNG (mô hình có thể đã được một lượt tải khác thay),
+       để ô này không còn bị coi là đang gõ dở. */
+    if (mua === KHM.mua) {
+      var y = ((KHM.d && KHM.d.banh) || []).filter(function (z) { return z.ma === ma; })[0];
+      if (y) { y.co_du_ban = v == null ? 0 : 1; y.du_ban = v == null ? null : v; }
+      if (KHM.nenDb) KHM.nenDb[ma] = v == null ? '' : String(v);
+    }
+  }
+  /* Còn lượt lưu khác đang chờ thì để lượt xong sau cùng tải lại; lượt hỏng cũng phải
+     tải lại nếu trước nó đã có lượt lưu được mà chưa ai tải. */
+  if (KHM.dangGhi > 0 || !KHM.canTai || mua !== KHM.mua) return;
+  KHM.canTai = 0;
   var moiNhat;
   try { moiNhat = await khmTai(); } catch (er2) { return; }
   /* Trong lúc chờ tải lại người dùng có thể đã gõ ô khác, đổi mùa, rời màn:
@@ -776,7 +794,15 @@ async function khmLuuDb(o, ma) {
   if (VGB_TD === 'Kế hoạch mua hàng') return scrKeHoachMua(null, 1);
 }
 
+/* Còn lượt lưu Dự bán chưa xong thì kế hoạch trên màn chưa phải số cuối: chưa cho tạo
+   yêu cầu mua, xuất hay nhập Excel. */
+function khmConGhi() {
+  if (KHM.dangGhi > 0) { toast('Máy đang lưu dự bán. Chờ một chút rồi bấm lại.', 4000); return true; }
+  return false;
+}
+
 async function khmTao() {
+  if (khmConGhi()) return;
   var m = khmSeMua(KHM.d, KHM.sua);
   var sai = Object.keys(KHM.sua).filter(function (k) { return KHM.sua[k] == null; });
   if (document.querySelector('[data-khmsl][style*="b3261e"]') || sai.length) return toast('Có ô Số mua gõ chưa đúng (viền đỏ). Sửa thành số rồi bấm lại.', 5000);
@@ -800,6 +826,7 @@ async function khmTao() {
 }
 
 async function khmXuat() {
+  if (khmConGhi()) return;
   busy(1);
   try { var r = await api('vagabond.ke_hoach_mua.xuat_excel', { mua: KHM.mua }); bcTaiVe(r.ten_file, r.b64, r.kieu); }
   catch (e) { toast(errMsg(e), 6000); }
@@ -822,6 +849,7 @@ function khmTomTatNhap(thu) {
 }
 
 function khmNhapExcel() {
+  if (khmConGhi()) return;
   var inp = document.createElement('input');
   inp.type = 'file';
   inp.accept = '.xlsx';
