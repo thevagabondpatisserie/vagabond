@@ -538,8 +538,10 @@ export function chuDungCu(o) {
 export function dongHoaDonGhiChu(vat) {
   const mst = String((vat && vat.tax_code) || '').replace(/[^0-9]/g, '');
   if (!mst) return '';
-  const ten = String((vat && vat.name) || '').replace(/\s+/g, ' ').trim();
-  return `[HOÁ ĐƠN] MST ${mst}${ten ? ' · ' + ten : ''} (địa chỉ, email ở mục hoá đơn của đơn)`;
+  /* Codex #812: Server Script nạp hoá đơn lấy dòng KHÔNG nhãn có dấu phẩy + chữ địa danh
+     ("quan" khớp cả tên "QUANG") làm địa chỉ. Dòng này không được có dấu phẩy nào, kể cả trong tên. */
+  const ten = String((vat && vat.name) || '').replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
+  return `[HOÁ ĐƠN] MST ${mst}${ten ? ' · ' + ten : ''} (địa chỉ và email ở mục hoá đơn của đơn)`;
 }
 
 /* ---------------- Danh mục ---------------- */

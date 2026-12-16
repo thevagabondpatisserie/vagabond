@@ -56,18 +56,22 @@ console.log(JSON.stringify(ds.map(v => T.dongHoaDonGhiChu(v))));
 		{"tax_code": "03-0000-0001", "name": "  CÔNG TY   MẪU  ", "address": "", "email": ""},
 		{"tax_code": "", "name": "Không mã", "address": DIA_CHI_DUNG, "email": ""},
 		None,
+		# Codex #812: tên có chữ khớp dấu địa danh ("QUANG" chứa "quan") hay có dấu phẩy.
+		{"tax_code": "0300000001", "name": "CÔNG TY TNHH MẪU QUANG", "address": "", "email": ""},
+		{"tax_code": "0300000001", "name": "CÔNG TY CỔ PHẦN MẪU, CHI NHÁNH QUẬN MẪU", "address": "", "email": ""},
 	]
 	r = subprocess.run(["node", "--input-type=module", "-e", ma, json.dumps(vat)], cwd=GOC,
 		capture_output=True, text=True, timeout=60)
 	la("node chạy được: " + r.stderr[-600:], r.returncode, 0)
 	ra = json.loads(r.stdout.strip().splitlines()[-1])
-	for d in ra[:3]:
+	for d in ra[:3] + ra[5:]:
 		dung("dòng mới không có địa chỉ: %s" % d, "Phường" not in d and "Đường" not in d and "Số 2" not in d)
 		dung("dòng mới không có email: %s" % d, "@" not in d and "· mail" not in d)
 		dung("kịch bản không lấy dòng mới làm địa chỉ: %s" % d, not _kich_ban_lay_lam_dia_chi(d))
 		dung("dòng mới vẫn có MST cho Sales đọc: %s" % d, "MST 0300000001" in d)
-	la("tên gọn khoảng trắng", ra[2], "[HOÁ ĐƠN] MST 0300000001 · CÔNG TY MẪU (địa chỉ, email ở mục hoá đơn của đơn)")
-	la("không MST thì không có dòng", ra[3:], ["", ""])
+		dung("dòng mới không có dấu phẩy nào, tên gì cũng không khớp nhánh địa chỉ: %s" % d, "," not in d)
+	la("tên gọn khoảng trắng", ra[2], "[HOÁ ĐƠN] MST 0300000001 · CÔNG TY MẪU (địa chỉ và email ở mục hoá đơn của đơn)")
+	la("không MST thì không có dòng", ra[3:5], ["", ""])
 	src = open(os.path.join(GOC, "vagabond", "public", "web_vue", "banh", "kho-banh.js"), encoding="utf-8").read()
 	dung("trang đặt bánh dùng đúng hàm (một nguồn)", "T.dongHoaDonGhiChu(vat)" in src and "· mail ${vat.email}" not in src)
 
