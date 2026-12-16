@@ -203,6 +203,9 @@ TIN = {
 		"Khách chuyển khoản đủ tiền bill tạm tính (tại bàn hoặc quầy); hệ thống tự chốt bill, quầy không thu nữa.", "thong_bao", "ban_hang"),
 	"bh_khach_can_tro_giup": ("Bán hàng, cửa hàng", "Khách cần trợ giúp tại bàn",
 		"Khách bấm chuông trên trang bàn: gọi nhân viên, xin tính tiền, xin nước đá; quầy tới bàn rồi bấm Đã tới bàn.", "viec", "ban_hang"),
+	# v838 (anh Việt 16/12/2026): quầy xin quản lý duyệt hàng tặng trước khi giao.
+	"bh_tang_cho_ql": ("Bán hàng, cửa hàng", "Hàng tặng chờ quản lý duyệt tại quầy",
+		"Quầy chọn Hàng tặng và xin một quản lý duyệt; quản lý mở link, xem món, tiền, lý do rồi bấm Duyệt cho giao.", "viec", "ban_hang"),
 	"bh_dat_ban": ("Bán hàng, cửa hàng", "Đặt bàn mới",
 		"Khách vừa gửi yêu cầu đặt bàn, chờ cửa hàng xác nhận.", "viec", "dat_ban"),
 	"bh_dat_ban_xac_nhan": ("Bán hàng, cửa hàng", "Đặt bàn đã xác nhận",
@@ -430,6 +433,7 @@ DIEU_KIEN = {
 	"weborder_cho": "vagabond.don_quay.con_cho_xac_nhan",
 	# v639: lời gọi nhân viên đã có người tới bàn hay quá 30 phút thì thôi.
 	"tro_giup_cho": "vagabond.goi_mon_ban.con_tro_giup",
+	"tang_cho_ql": "vagabond.hang_tang.con_cho_ql",
 	# v641: thư đối soát về muộn trong giờ im thì không nhắc nữa.
 	"ds_thieu_thu": "vagabond.doi_soat_thu.con_thieu_thu",
 	# v644: Marketing đã thêm ảnh (hết Chờ ảnh) thì không nhắc nữa.

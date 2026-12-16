@@ -560,6 +560,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_onboard_824,
 	# v835 đơn web ghi khách đến từ đâu, báo cáo BC19 (anh Việt 16/12/2026: đo đơn từ Google).
 	thu_nguon_den_835,
+	# v838 quản lý duyệt hàng tặng tại quầy trước khi giao (anh Việt 16/12/2026).
+	thu_tang_quan_ly_838,
 )
 
 

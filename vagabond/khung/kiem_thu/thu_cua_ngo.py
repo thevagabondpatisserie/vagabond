@@ -565,7 +565,9 @@ CUA_NGO = {
 		"chi_tiet", "duyet", "tu_choi", "bao_cao",
 		# v607: một nút lưu đơn tặng, gợi ý tên khách và ghi chú Pancake,
 		# giám đốc nhắc người lập khai nốt.
-		"luu_tang", "goi_y", "nhac_nguoi_lap"],
+		"luu_tang", "goi_y", "nhac_nguoi_lap",
+		# v838: quản lý duyệt hàng tặng tại quầy.
+		"ql_trang_thai", "ql_duyet", "ql_tu_choi"],
 	# Hoa don dien tu thanh chung tu, them 26/08/2026 sau khi phat hien 125
 	# to bi nuot. `con_sot` chi DOC, `mo_lai` chi doi co, `chay_bu` dung
 	# chung tu that. `chay_tu_dong` la nhip lap lich, `_chay`, `_mot_to`,

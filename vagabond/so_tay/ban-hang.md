@@ -614,16 +614,16 @@ Từ khoá: hàng tặng, biếu tặng, quà tặng, đền bù, KOL, marketing
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Thu ngân, Sales | Bán tại quầy (/ban-tai-quay); Doanh số (/doanh-so) | [[Lưu và gửi giám đốc duyệt]] |
+| Thu ngân, Sales | Bán tại quầy (/ban-tai-quay); Doanh số (/doanh-so) | [[Gửi quản lý duyệt]] |
 
-Khách không trả tiền, hoá đơn vẫn xuất nguyên giá, nguyên thuế theo luật hàng biếu tặng.
+Khách không trả tiền, hoá đơn vẫn xuất nguyên giá, nguyên thuế theo luật hàng biếu tặng. Từ v838 phải có quản lý duyệt rồi mới giao hàng tặng cho khách.
 
 **Các bước**
-1. Tính tiền như thường, phương thức chọn Hàng tặng, bấm [[Thu tiền]]. Máy đưa thẳng sang màn hoá đơn. Đơn online thì mở Chi tiết đơn bên Doanh số, bấm chip Hàng tặng.
+1. Tính tiền như thường, chọn Hàng tặng, bấm [[Thu tiền]]. Đơn online thì mở Chi tiết đơn bên Doanh số, bấm chip Hàng tặng.
 2. Chọn Loại tặng: [[Khách VIP]], [[Đền bù]], [[Marketing]], [[Đối tác]], [[Nội bộ]] hoặc [[Khác]].
 3. Chọn một Lý do trong danh sách hiện ra.
-4. Cần ghi thêm thì điền ô bên dưới: Người nhận (máy lấy sẵn tên khách), Tên KOL hoặc chương trình, Tên đối tác, hoặc Lý do cụ thể. Có ghi chú Pancake thì bấm [[Chép vào]].
-5. Đọc dòng Lưu thành, bấm [[Lưu và gửi giám đốc duyệt]].
+4. Cần ghi thêm thì điền ô bên dưới (người nhận, KOL, đối tác, lý do cụ thể). Có ghi chú Pancake thì bấm [[Chép vào]].
+5. Ở mục Quản lý duyệt, chọn một quản lý, bấm [[Gửi quản lý duyệt]]. Chờ khối chuyển xanh rồi mới giao hàng cho khách.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -631,11 +631,39 @@ Khách không trả tiền, hoá đơn vẫn xuất nguyên giá, nguyên thuế
 | Điền người nhận cho lý do "..." | Gõ tên người nhận, KOL hoặc đối tác |
 | Lý do Khác phải ghi rõ ít nhất 10 ký tự: tặng cho ai, vì việc gì. | Ghi rõ hơn |
 | Đơn Đền bù sự cố phải đính ít nhất một ảnh chứng minh. | Bấm [[Đính ảnh chứng minh]] |
+| Chọn quản lý duyệt. | Chọn một người ở mục Quản lý duyệt |
 | Đơn ... đã ghi sổ, không đổi sang Hàng tặng được nữa. | Liên hệ kế toán trưởng |
 
 **Lưu ý**
-- Chọn Hàng tặng thì chỉ còn một nút, lưu cả phương thức, loại, lý do, ảnh. Thiếu một thứ là không lưu gì.
-- Tặng cho ai, bao nhiêu, danh sách lý do: việc này do giám đốc quyết.
+- Một nút lưu cả phương thức, loại, lý do, ảnh. Thiếu một thứ là không lưu gì.
+
+## Quản lý duyệt hàng tặng tại quầy
+Từ khoá: duyệt tặng tại quầy, quản lý duyệt hàng tặng, chờ quản lý, duyệt cho giao, xin duyệt tặng, hàng tặng chờ duyệt, từ chối tặng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý cửa hàng | Duyệt hàng tặng tại quầy (/duyet-tang-tai-quay) | [[Duyệt cho giao]], [[Từ chối]] |
+
+Quầy chọn Hàng tặng thì phải xin một quản lý duyệt trước khi giao hàng. Nhóm Zalo quầy nhận tin "Quầy ... xin duyệt hàng tặng" kèm link.
+
+**Các bước**
+1. Bấm link trong tin Zalo, hoặc mở Sổ hàng tặng, chip [[Chờ quản lý]].
+2. Bấm vào đơn, xem món, tiền, lý do, số đơn người lập đã tặng trong tháng.
+3. Bấm [[Duyệt cho giao]]. Màn quầy tự chuyển xanh, quầy giao hàng.
+4. Không đồng ý thì bấm [[Từ chối]] và ghi lý do. Quầy thu tiền khách hoặc sửa rồi xin lại.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Đơn này xin ... duyệt. Chỉ người đó hoặc giám đốc quyết được. | Nhờ đúng người được xin |
+| Người xin duyệt không tự duyệt đơn tặng của mình được. | Nhờ quản lý khác |
+| Đơn tặng còn chờ quản lý duyệt tại quầy. | Quản lý bấm Duyệt cho giao trước |
+
+**Lưu ý**
+- Danh sách chọn gồm tài khoản có vai VGB - Quản lý cửa hàng, Giám đốc, AP Giám đốc. Quản trị gán vai thì người đó mới hiện.
+- Sửa món, số tiền hay đổi lý do sau khi quản lý duyệt thì phải xin lại.
+- Quà VIP theo đợt, đơn giám đốc tự lập và đơn tặng lập trước v838 không cần bước này.
+- Giám đốc vẫn duyệt lần cuối khi ghi sổ.
 
 ## Giám đốc duyệt đơn hàng tặng
 Từ khoá: duyệt hàng tặng, duyệt đơn tặng, giám đốc duyệt, từ chối đơn tặng, đơn tặng chờ duyệt, hàng tặng bị từ chối, approve gift
@@ -644,7 +672,7 @@ Từ khoá: duyệt hàng tặng, duyệt đơn tặng, giám đốc duyệt, t�
 |---|---|---|
 | Giám đốc | Duyệt đơn hàng tặng (/duyet-don-hang-tang) | [[Duyệt đơn]], [[Từ chối]] |
 
-Đơn hàng tặng chỉ ghi sổ được sau khi Giám đốc duyệt.
+Đơn hàng tặng chỉ ghi sổ được sau khi Giám đốc duyệt. Đơn còn chờ quản lý tại quầy thì giám đốc bấm Duyệt đơn như thường, tính luôn bước quản lý; giám đốc từ chối thì quầy thấy hộp đỏ.
 
 **Các bước**
 1. Mở màn Duyệt đơn hàng tặng.
