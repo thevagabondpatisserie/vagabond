@@ -132,6 +132,14 @@ TK_THEO_PHAN_LOAI = {
 
 PHAN_LOAI = tuple(TK_THEO_PHAN_LOAI.keys())
 
+
+def loai_chi_ho_so(phan_loai):
+	"""Đổi phân loại của đề nghị sang ô Loại chi của dòng hồ sơ thanh toán.
+
+	Ô Loại chi trên hồ sơ chỉ nhận "Hang hoa", "Chi phi"... (v851, bench bắt:
+	chép thẳng "Quảng cáo-marketing" thì ERPNext từ chối lưu hồ sơ)."""
+	return "Hang hoa" if (phan_loai or "").strip() == "Mua nguyên vật liệu" else "Chi phi"
+
 # Phân loại không được đi đường chi lặt vặt. Tài sản cố định cần đơn mua
 # hàng, cần theo dõi khấu hao, cần hồ sơ tài sản; nhét nó vào một phiếu hoàn
 # tiền là mất cả ba thứ đó.

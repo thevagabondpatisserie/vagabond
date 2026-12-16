@@ -1145,9 +1145,11 @@ def lap_tu_duyet_chi_truoc(dnc, tk_chi):
 	cu = app_cua_phieu_dct(dnc.name)
 	if cu:
 		return cu
+	from vagabond import de_nghi_chi as dc
 	dong = [{
-		"noi_dung": d.get("noi_dung"), "so_tien": flt(d.get("so_tien")),
-		"loai_chi": d.get("phan_loai") or "", "cho_hoa_don": 1, "co_vat": 0,
+		"noi_dung": " - ".join(x for x in (d.get("phan_loai"), d.get("noi_dung")) if x),
+		"so_tien": flt(d.get("so_tien")),
+		"loai_chi": dc.loai_chi_ho_so(d.get("phan_loai")), "cho_hoa_don": 1, "co_vat": 0,
 		"ben_ban": frappe.db.get_value("Supplier", dnc.nha_cung_cap, "supplier_name") or dnc.nha_cung_cap,
 		"ngay_hd": nowdate(),
 		"ghi_chu": "Duyệt chi trước %s" % dnc.name,

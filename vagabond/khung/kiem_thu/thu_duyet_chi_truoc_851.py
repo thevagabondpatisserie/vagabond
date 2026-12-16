@@ -88,3 +88,17 @@ def _man():
 	d = json.load(open(os.path.join(GOC, "vagabond/doctype/vagabond_de_nghi_chi/vagabond_de_nghi_chi.json"), encoding="utf-8"))
 	o = [f for f in d["fields"] if f["fieldname"] == "loai_nghiep_vu"][0]
 	la("Select đủ loại", o["options"].split("\n"), list(dc.LOAI_NGHIEP_VU))
+
+
+@ca("v851 phân loại đề nghị đổi sang Loại chi hồ sơ nằm trong danh sách ô nhận (bench bắt)")
+def _loai_chi():
+	import json
+	d = json.load(open(os.path.join(GOC, "vagabond/doctype/vagabond_ho_so_tt_dong/vagabond_ho_so_tt_dong.json"), encoding="utf-8"))
+	nhan = [f for f in d["fields"] if f["fieldname"] == "loai_chi"][0]["options"].split("\n")
+	for pl in dc.PHAN_LOAI + ("", None):
+		dung("%s vào được ô Loại chi" % pl, dc.loai_chi_ho_so(pl) in nhan)
+	la("quảng cáo là chi phí", dc.loai_chi_ho_so("Quảng cáo-marketing"), "Chi phi")
+	la("nguyên vật liệu là hàng hoá", dc.loai_chi_ho_so("Mua nguyên vật liệu"), "Hang hoa")
+	src = open(os.path.join(GOC, "ho_so_tt.py"), encoding="utf-8").read()
+	k = src.index("def lap_tu_duyet_chi_truoc")
+	dung("hồ sơ máy soạn dùng hàm đổi", "dc.loai_chi_ho_so(" in src[k:k + 2500])
