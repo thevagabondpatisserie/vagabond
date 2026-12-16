@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v851
+- Hồ sơ chi từ tài khoản công ty có hoá đơn đến sau
+
 ## v839
 - Xuất hoá đơn công ty (hoá đơn đỏ, VAT) cho khách
 - Tặng quà khách VIP: nhắc đóng đợt đã hết hạn

@@ -11,7 +11,7 @@ kê của hồ sơ chỉ thấy đúng dòng sao kê của ca. Mọi chứng t�
 điểm lưu; thư báo nhà cung cấp bị chặn trong ca.
 """
 import frappe
-from frappe.utils import today
+from frappe.utils import add_days, getdate, today
 from unittest.mock import patch
 
 from vagabond import ho_so_tt as hs
@@ -48,7 +48,7 @@ def _ngan_hang_gia(cty):
 	return tk, ba
 
 
-def _cho_giam_doc(tien, unc=True, tien_sao_ke=None):
+def _cho_giam_doc(tien, unc=True, tien_sao_ke=None, ngay_sao_ke=None):
 	"""Hồ sơ Chờ giám đốc của ca, cùng một dòng sao kê riêng mang mã hồ sơ."""
 	cty = cong_ty()
 	tk, ba = _ngan_hang_gia(cty)
@@ -69,7 +69,7 @@ def _cho_giam_doc(tien, unc=True, tien_sao_ke=None):
 	if unc:
 		_unc_gia(h)
 	g = frappe.new_doc("Bank Transaction")
-	g.date, g.bank_account, g.deposit = today(), ba, 0
+	g.date, g.bank_account, g.deposit = ngay_sao_ke or today(), ba, 0
 	g.withdrawal = tien if tien_sao_ke is None else tien_sao_ke
 	g.description = "CK %s KIEM 727" % h.name.replace(".", "")
 	g.reference_number = "FT-KIEM727-%s" % frappe.generate_hash(length=5)
@@ -127,6 +127,25 @@ def _tu_ghi():
 	la("sao kê đã đối chiếu lõi", g.status, "Reconciled")
 	la("sao kê không còn tiền chưa phân bổ", float(g.unallocated_amount), 0.0)
 	la("bản ghi thật giữ nguyên số lượng và trạng thái đối chiếu", _dem_that(), truoc)
+
+
+@ca("v851 tiền ra trước ngày giám đốc duyệt: phiếu chi, sổ cái và ngày thanh toán của hồ sơ mang ngày sao kê, không mang ngày bấm")
+def _ngay_sao_ke():
+	tien = 3912000
+	ngay = add_days(today(), -2)
+	truoc = _dem_that()
+	hd, h, g = _cho_giam_doc(tien, ngay_sao_ke=ngay)
+	kq, bo = _duyet(h)
+	la("tự ghi nhận", (kq.get("tu_ghi_nhan") or {}).get("ok"), 1)
+	la("một bút toán", len(bo), 1)
+	pe = frappe.get_doc(bo[0]["doctype"], bo[0]["name"])
+	la("phiếu chi mang ngày sao kê", getdate(pe.posting_date), getdate(ngay))
+	gl = frappe.get_all("GL Entry", filters={"voucher_type": pe.doctype, "voucher_no": pe.name, "is_cancelled": 0},
+		pluck="posting_date")
+	la("sổ cái mang ngày sao kê", sorted({getdate(x) for x in gl}), [getdate(ngay)])
+	la("ngày thanh toán của hồ sơ là ngày sao kê", getdate(frappe.db.get_value(DT, h.name, "ngay_thanh_toan")), getdate(ngay))
+	la("hoá đơn hết nợ", float(frappe.db.get_value("Purchase Invoice", hd.name, "outstanding_amount")), 0.0)
+	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
 
 
 @ca("v727 duyệt giám đốc: thiếu UNC hoặc sao kê lệch tiền thì không bút toán, hồ sơ giữ Đã duyệt, sao kê chưa đối chiếu")

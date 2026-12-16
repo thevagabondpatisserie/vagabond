@@ -90,6 +90,22 @@ def ly_do_chua_tu_ghi(da_duyet, phai_chuyen, tam_ung, co_can_ung, so_unc, co_gd,
 	return ""
 
 
+def ngay_chi_that(ngay_nhap=None, ngay_sao_ke=None):
+	"""Ngày ghi nhận tiền đã chi của hồ sơ APP. THUẦN.
+
+	v851 (chị Dung 16/12/2026, APP-261214-000316): tiền ra ngày 14/12 nhưng
+	giám đốc duyệt 16/12, máy ghi nhận lúc duyệt nên phiếu chi và chip "trả"
+	mang ngày 16/12. Ngày chi là ngày tiền ra trên dòng sao kê đã đối chiếu
+	(bộ nhiều dòng thì ngày dòng cuối). Người bấm có nhập ngày thì giữ ngày đó.
+	Không có sao kê (đường ghi nhận sớm có lý do) thì trả None: nơi gọi dùng
+	ngày hôm nay như trước."""
+	for v in (ngay_nhap, ngay_sao_ke):
+		v = str(v or "").strip()[:10]
+		if v:
+			return v
+	return None
+
+
 def _tien(v):
 	return "{:,.0f}".format(float(v or 0)).replace(",", ".")
 
