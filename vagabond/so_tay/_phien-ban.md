@@ -15,6 +15,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v848
 - Thiết bị và bảo trì: vệ sinh, báo hỏng, sửa tủ đông, tủ mát, máy lạnh
 
+## v839
+- Xuất hoá đơn công ty (hoá đơn đỏ, VAT) cho khách
+- Tặng quà khách VIP: nhắc đóng đợt đã hết hạn
+- Sao kê chưa có chứng từ: tiền đơn web và chữ VAGABOND1
+
 ## v838
 - Xem phiếu chi trả trước theo khuôn hồ sơ APP
 - Gỡ hoá đơn đã nối nhầm vào phiếu chi
