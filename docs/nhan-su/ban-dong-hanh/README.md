@@ -48,38 +48,23 @@ dễ thương (kiểu khối vuông voxel, như đồ chơi xếp hình).
 | `chu-tieu` | Chú tiểu | Chú tiểu đầu tròn trọc, áo nâu sồng, mắt cười hiền |
 | `be-sen` | Bé Sen | Bông sen hồng có mặt, hai lá sen làm tay |
 | `meo-muop` | Mèo mướp | Mèo mướp vằn nâu, đuôi cuộn, đeo khăn bạc hà |
-| `banh-sung-bo` | Bánh Sừng Bò | Bánh croissant vàng bơ có mặt, hai đầu cong là tay |
+| `banh-sung-bo` | Bánh Sừng Bò | Bánh croissant nướng vàng nâu, bảy đốt tròn mập chồng sâu, hai mút ngắn cong nhẹ, chân nhỏ |
 | `rua-cham-rai` | Rùa Chậm Rãi | Rùa nhỏ mai bạc hà, vẻ thong thả |
 | `chim-se` | Chim Sẻ | Chim sẻ tròn như cục bông, nâu nhạt |
-| `than-den` | Thần Đèn | Đèn dầu đồng thau ấm có vòi, quai, chân đế; khói xoáy mập màu kem và vàng nhạt, viền đào hoặc oải hương nhạt, đầu tròn mặt hiền, má hồng, hai tay khói nhỏ. Cho có điều ước. |
+| `than-den` | Thần Đèn | Thần khói xanh dương, đầu tròn đội khăn sen hồng, sao vàng trước trán, đuôi chữ S liền vòi đèn vàng đồng |
 | `trang-ram` | Trăng Rằm | Mặt trăng tròn vàng nhạt có mặt, vài vì sao nhỏ |
 
 Có nhân vật không mang nghĩa tôn giáo (mèo, bánh, rùa, chim, thần đèn, trăng) để bạn
 nào không theo đạo cũng có lựa chọn.
 
 
-## Ghi chú đổi của anh Việt 16/12/2026
+## Ghi chú hình hiện tại
 
-- Bỏ `am-tra` (Ấm Trà), thay đúng vị trí thứ bảy bằng `than-den` (Thần Đèn).
-  Dòng giới thiệu: "Mỗi ngày một điều ước nhỏ."
-- Thần Đèn là thiết kế tự dựng, không giống Disney hay Aladdin: không da xanh,
-  không râu, tóc búi hay tết, vòng tay vàng hoặc áo vest. Đèn và khói xoáy có
-  thể tích để nhận ra từ trước, bên, sau; viền khói nhạt phân biệt với Trăng Rằm.
-- Chào: chắp hai tay khói, cúi nhẹ. Vươn vai: khói vươn cao, hai tay giơ,
-  vài ngôi sao lấp lánh. Ngủ: khói thu thấp gần vòi đèn, mắt nhắm, chữ z.
-- Mới gặp: đèn và khói nhỏ. Thân quen: thêm một ngôi sao nhỏ.
-  Tri kỷ: đèn có hoa văn và vài ngôi sao điều ước quanh mình.
-- Bánh Sừng Bò đứng cao, đốt giữa phồng, thân chibi mập; tỉ lệ cao/rộng
-  khoảng 0,85 ở dáng Chào, đỉnh tròn rộng và bốn rãnh nâu chéo đối xứng,
-  hai đầu thon cong xuống, chân nhỏ, mặt to rõ.
-- Rùa Chậm Rãi cao hơn một chút; hai tay nối liền vai ở mọi dáng.
-- Giữ nguyên năm bạn còn lại, hợp đồng hash, dataset và camera cố định theo
-  nhân vật + dáng + cấp.
-
-## Chỉnh riêng Bánh Sừng Bò và Thần Đèn theo ảnh chạy thật
-
-- Bánh: vòm đỉnh liền, hai bên phồng, hai mũi cong xuống quặp vào trong,
-  hõm cong ở giữa và hai chân nhỏ; rãnh một khối, chừa mặt và đỉnh sáng.
-- Thần Đèn: đầu lớn hơn 20%, chỏm khói cong, thân và tay mập hơn. Mặt mật ong
-  `#ffe3a3`, xoáy đào `#f9c9a8`, oải hương `#d9c6ee`, đầu tròn trơn một màu.
-  Chào chắp tay trước ngực, Vươn vai giơ hai bên đầu, Ngủ buông tay.
+- Bánh Sừng Bò có bảy múi tròn, rãnh lõm, hai mút ngắn và chân nhỏ.
+- Nơ bạc hà rộng 5, cao 3 khối: hai cánh tam giác, nút giữa xanh `#80ba95`.
+- Chào ẩn nơ, chắp tay trước ngực; Vươn vai nâng mút bánh; Ngủ nghiêng nhẹ.
+- Thần Đèn có đầu tròn thu dần ở trán và cằm, khăn sen hồng ôm đỉnh.
+- Cánh tay `#3fa9dc`, bàn tay đầu mút `#8fdcf5`; cổ Chào có ngấn `#58c4ec`.
+- Vươn vai có khe trống giữa tay và má từ ngang mắt; Ngủ buông tay.
+- Đuôi khói chữ S nối vòi đèn vàng, quai rỗng, vòi cong, nắp và núm nhỏ.
+- Tri kỷ có ba chấm sáng mỗi mặt đèn; sao bay tăng theo cấp, chữ ngủ tím nhạt.

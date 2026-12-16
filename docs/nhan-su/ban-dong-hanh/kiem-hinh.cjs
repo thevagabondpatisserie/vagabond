@@ -44,7 +44,7 @@ function collect(root){
   }
   visit(root,[]);return {cells,corners};
 }
-const symbols={'#3b2f2a':'O','#fff4e3':'.','#f9b7b0':'+','#f3cfa8':'S','#f7b6c8':'P','#dc88a6':'p','#f5d2bc':'F','#bdeedd':'L','#80ba95':'l','#528964':'H','#a56f4d':'B','#c8935f':'b','#e8bf91':'t','#f6d27a':'G','#f9e5ac':'M','#e6cb86':'o','#d8aa62':'b','#a9744f':'B','#52d8f0':'Z','#c99b55':'D','#e5bc77':'d','#e5cfdc':'v','#f8e7b9':'c'};
+const symbols={'#eab65f':'B','#f8d88a':'b','#d89b4a':'d','#c48a4e':'r','#3fa9dc':'a','#8fdcf5':'A','#58c4ec':'a','#3a9fd6':'s','#c9f1fb':'c','#e9b949':'G','#ffe09a':'g','#fff0b8':'g','#e58fb0':'p','#b79ae0':'z','#3b2f2a':'O','#fff4e3':'.','#f9b7b0':'+','#f3cfa8':'S','#f7b6c8':'P','#dc88a6':'p','#f5d2bc':'F','#bdeedd':'L','#80ba95':'l','#528964':'H','#a56f4d':'B','#c8935f':'b','#e8bf91':'t','#f6d27a':'G','#f9e5ac':'M','#e6cb86':'o','#d8aa62':'b','#a9744f':'B','#52d8f0':'Z','#c99b55':'D','#e5bc77':'d','#e5cfdc':'v','#f8e7b9':'c'};
 function project(cells,angle){
   const grid=new Map(),c=Math.cos(angle),s=Math.sin(angle);
   for(const [x,y,z,color] of cells){
@@ -56,134 +56,161 @@ function project(cells,angle){
   for(let y=15;y>=-12;y--){let row='';for(let x=-15;x<=15;x++)row+=(grid.get(x+','+y)||{}).char||' ';out.push(row);}
   return out;
 }
-function checkCroissant(level){
-  const root=context.build('banh-sung-bo','chao',level);
-  const shell=root.children.find(o=>o.children.some(c=>c.userData.voxels));
-  const data=shell.children[0].userData.voxels;
-  const map=new Map(data.map(v=>[v.slice(0,3).join(','),v[3]]));
-  const grooves=data.filter(v=>v[3]==='#c8935f');
-  if(!grooves.length)throw Error('Mất rãnh bánh');
-  for(const [x,y,z,color] of data){
-    if(map.get([-x,y,z].join(','))!==color)throw Error('Vỏ bánh mất đối xứng');
-  }
-  for(const axis of [0,2])for(const sign of [-1,1]){
-    const visible=new Map();
-    for(const v of data){
-      const key=v.filter((_,i)=>i<3&&i!==axis).join(',');
-      if(!visible.has(key)||v[axis]*sign>visible.get(key)[axis]*sign)visible.set(key,v);
-    }
-    if([...visible.values()].filter(v=>v[3]==='#c8935f').length<4)
-      throw Error('Rãnh bị vùi ở mặt ngoài: '+[level,axis,sign]);
-  }
-}
-function checkCrescent(root){
-  const shell=root.children.find(o=>o.children.some(c=>c.userData.voxels)).children[0].userData.voxels;
-  const columns=new Map();
-  for(const [x,y] of shell){const old=columns.get(x)||[Infinity,-Infinity];columns.set(x,[Math.min(old[0],y),Math.max(old[1],y)]);}
-  const center=columns.get(0),lowest=Math.min(...[...columns.values()].map(v=>v[0]));
-  if(center[0]-lowest<4)throw Error('Mất hõm bánh');
-  const top=Math.max(...shell.map(v=>v[1]));
-  if([...columns.values()].filter(v=>v[1]===top).length<5)throw Error('Đỉnh bánh nhọn');
-  if(shell.some(v=>v[1]>=top-1&&v[3]==='#c8935f'))throw Error('Rãnh cắt đỉnh bánh');
-  if(shell.some(v=>Math.abs(v[0])<=2&&v[1]>=2&&v[1]<=4&&v[3]==='#c8935f'))throw Error('Rãnh cắt mắt');
-}
-function checkSmoke(root,pose,level){
-  const arms=root.children.find(o=>o.userData.part==='arms').userData.voxels;
-  const head=root.children.find(o=>o.children.some(c=>c.userData.voxels));
-  const shell=head.children[0].userData.voxels;
-  const faceY=pose==='ngu'?0:(pose==='vuon-vai'?6:4);
+function shell(root){return root.children.find(o=>o.userData.part==='head').children[0].userData.voxels;}
+function checkBread(root){
+  const data=shell(root),map=new Map(data.map(v=>[v.slice(0,3).join(','),v[3]]));
+  const ys=data.filter(v=>v[0]===0).map(v=>v[1]);
+  const low=Math.min(...data.map(v=>v[1]));
+  if(Math.min(...ys)-low>1)throw Error('Đáy bánh thành vòm');
+  if(data.some(v=>Math.abs(v[0])<=2&&v[1]>=0&&v[1]<=4&&v[3]==='#c48a4e'))throw Error('Rãnh cắt mặt');
   for(const sign of [-1,1]){
-    // Tay lộ ngoài bóng đầu ở góc trước; chắp tay nằm phía trước ngực.
-    const visible=arms.filter(v=>v[0]*sign>0&&!shell.some(h=>h[0]===v[0]&&h[1]===v[1]&&h[2]>=v[2]));
-    if(visible.length<12)throw Error('Tay khói bị che');
-    if(pose==='chao'&&!visible.some(v=>Math.abs(v[0])<=2&&v[2]>=4))throw Error('Tay chưa chắp trước ngực');
-    if(pose==='vuon-vai'&&!visible.some(v=>v[1]>=faceY+4))throw Error('Tay chưa giơ bên đầu');
-    if(pose==='ngu'&&!visible.some(v=>v[1]<=faceY-4))throw Error('Tay ngủ chưa buông');
+    const visible=new Map();
+    for(const v of data){const key=v[0]+','+v[1];if(!visible.has(key)||v[2]*sign>visible.get(key)[2]*sign)visible.set(key,v);}
+    if([...visible.values()].filter(v=>v[3]==='#c48a4e').length<8)throw Error('Thiếu rãnh trước hoặc sau');
   }
-  for(const color of ['#ffe3a3','#f9c9a8','#d9c6ee'])
-    if(!shell.some(v=>v[3]===color))throw Error('Thiếu màu khói '+color);
-  if(shell.some(v=>!['#ffe3a3','#f9c9a8','#d9c6ee'].includes(v[3]))||arms.some(v=>v[3]!=='#f9c9a8'))
-    throw Error('Khói có viền hoặc màu lốm đốm');
-  const radius=(3+level*.45)*1.2;
-  for(const [x,y,z,color] of shell){
-    if(x*x+(y-faceY)**2+z*z<=radius*radius&&y<faceY+radius-.5&&color!=='#ffe3a3')
-      throw Error('Đầu chưa tròn trơn một màu');
+  const width=Math.max(...data.map(v=>v[0]))-Math.min(...data.map(v=>v[0]))+1;
+  const height=Math.max(...data.map(v=>v[1]))+7.5;
+  if(height/width<.70||height/width>.85)throw Error('Sai tỉ lệ bánh: '+height/width);
+}
+function checkSmoke(root,pose){
+  const data=shell(root),arms=root.children.find(o=>o.userData.part==='arms').userData.voxels;
+  for(const color of ['#8fdcf5','#58c4ec','#3a9fd6','#c9f1fb'])if(!data.some(v=>v[3]===color))throw Error('Thiếu màu khói');
+  if(arms.some(v=>!['#3fa9dc','#8fdcf5'].includes(v[3])))throw Error('Sai màu tay');
+  for(const sign of [-1,1])for(const color of ['#3fa9dc','#8fdcf5'])
+    if(!arms.some(v=>v[0]*sign>0&&v[3]===color))throw Error('Thiếu màu cánh tay hoặc bàn tay');
+  const body=root.children.find(o=>o.userData.part==='body').userData.voxels;
+  const all=new Set([...data,...arms,...body].map(v=>v.slice(0,3).join(',')));
+  const start=[7,-7,0],queue=[start],seen=new Set([start.join(',')]);
+  if(!data.some(v=>v.slice(0,3).join(',')===start.join(',')))throw Error('Khói hở vòi');
+  for(let i=0;i<queue.length;i++)for(let axis=0;axis<3;axis++)for(const sign of [-1,1]){
+    const next=queue[i].slice();next[axis]+=sign;const key=next.join(',');
+    if(all.has(key)&&!seen.has(key)){seen.add(key);queue.push(next);}
+  }
+  if([...all].some(key=>!seen.has(key)))throw Error('Khối rời ở Thần Đèn');
+  const fy=pose==='ngu'?4:7;
+  for(const sign of [-1,1]){
+    if(!arms.some(v=>v[0]*sign>=3))throw Error('Thiếu tay');
+    if(pose==='vuon-vai'&&!arms.some(v=>v[0]*sign>=6&&v[1]>=fy+3))throw Error('Tay chưa giơ');
+  }
+  if(pose==='chao'&&Math.max(...arms.map(v=>v[1]))>=fy-2)throw Error('Tay che miệng');
+}
+function checkFinalShape(root,pose){
+  const data=shell(root),arms=root.children.find(o=>o.userData.part==='arms').userData.voxels;
+  const fy=pose==='ngu'?4:7;
+  if(pose==='vuon-vai')for(const v of arms.filter(v=>v[1]>=fy)){
+    const cheek=data.filter(w=>w[1]===v[1]&&w[3]==='#8fdcf5');
+    if(cheek.length&&Math.abs(v[0])-Math.max(...cheek.map(w=>Math.abs(w[0])))<2)
+      throw Error('Tay sát má, thiếu một khối trống');
   }
   if(pose==='chao'){
-    const mouth=collect(head).cells.filter(v=>v[3]==='#a56f4d');
-    const gap=Math.min(...mouth.map(v=>v[1]))-.125-Math.max(...arms.map(v=>v[1]))-.5;
-    if(gap<2)throw Error('Tay chắp quá gần miệng');
+    const neck=data.filter(v=>v[0]===0&&v[1]===fy-5).sort((a,b)=>b[2]-a[2])[0];
+    if(!neck||neck[3]!=='#58c4ec'||arms.some(v=>v[0]===0&&v[1]===neck[1]&&v[2]>=neck[2]))
+      throw Error('Ngấn cổ bị che');
   }
-  const key=v=>v.slice(0,3).join(','),all=new Set(shell.map(key));
-  const queue=[[6,-4,0]],seen=new Set(queue.map(key));
-  if(!all.has(key(queue[0])))throw Error('Khói hở vòi đèn');
-  for(let i=0;i<queue.length;i++)for(let axis=0;axis<3;axis++)for(const sign of [-1,1]){
-    const next=queue[i].slice();next[axis]+=sign;
-    if(all.has(key(next))&&!seen.has(key(next))){seen.add(key(next));queue.push(next);}
+  if(pose!=='ngu'){
+    const width=dy=>Math.max(...data.filter(v=>v[1]===fy+dy).map(v=>Math.abs(v[0])));
+    if(!(width(0)>width(2)&&width(2)>width(3)&&width(3)>width(4)&&
+        width(0)>width(-2)&&width(-2)>width(-3)&&width(-3)>width(-4)))
+      throw Error('Đầu chưa thu tròn ở trán và cằm');
   }
-  if(shell.some(v=>!seen.has(key(v))))throw Error('Khói đứt đoạn');
-  const features=head.children[1].children[0].userData.voxels;
-  if(features.filter(v=>v[3]==='#3b2f2a').length<10)throw Error('Mất mắt Thần Đèn');
 }
-function checkBreadStretch(level,stretch=context.build('banh-sung-bo','vuon-vai',level)){
-  const greeting=context.build('banh-sung-bo','chao',level);
-  const shell=root=>root.children.find(o=>o.children.some(c=>c.userData.voxels)).children[0].userData.voxels;
-  if(JSON.stringify(shell(greeting))!==JSON.stringify(shell(stretch)))throw Error('Thân bánh Vươn vai khác Chào');
-  checkCrescent(stretch);
-  const arms=stretch.children.find(o=>o.userData.part==='arms');
-  if(!arms)throw Error('Bánh thiếu tay vươn');
-  const body=shell(stretch),edge=Math.max(...body.map(v=>v[0]));
-  for(const sign of [-1,1]){
-    const outside=arms.userData.voxels.filter(v=>v[0]*sign>edge);
-    if(outside.length<12||!outside.some(v=>v[1]>=8))throw Error('Tay bánh chưa tách bóng thân');
-    if(!arms.userData.voxels.some(v=>body.some(b=>v.slice(0,3).reduce((n,c,i)=>n+Math.abs(c-b[i]),0)<=1)))
-      throw Error('Tay bánh rời thân');
+function checkLevels(root,pose,level){
+  const stars=root.children.filter(o=>o.scale.x===.4);
+  if(stars.length!==[0,1,3][level-1])throw Error('Sai số sao theo cấp');
+  if(stars.some(o=>o.children[0].userData.voxels.length<20))throw Error('Sao mất cánh');
+  if(pose==='ngu'){
+    const cells=collect(root).cells;
+    if(!cells.some(v=>v[3]==='#b79ae0'))throw Error('Sai màu chữ ngủ Thần Đèn');
   }
-  if(arms.userData.voxels.some(v=>v[3]!=='#f6d27a'))throw Error('Sai màu tay bánh');
 }
-for(let k=1;k<=3;k++)checkBreadStretch(k);
-const preservedBread=['chao','ngu'].flatMap(p=>[1,2,3].map(k=>collect(context.build('banh-sung-bo',p,k)).cells));
-if(require('node:crypto').createHash('sha256').update(JSON.stringify(preservedBread)).digest('hex')!==
-  '4814b17b450a626239e645217cbab8c1f1aa6095714bfeecf0e3db6a61c2dea6')throw Error('Đổi bánh Chào hoặc Ngủ');
+for(let level=1;level<=3;level++)for(const pose of ['chao','vuon-vai','ngu']){
+  checkBread(context.build('banh-sung-bo',pose,level));
+  const genie=context.build('than-den',pose,level);
+  checkSmoke(genie,pose);checkLevels(genie,pose,level);checkFinalShape(genie,pose);
+}
+// Tay phải nổi trước bề mặt và còn thấy ở hai góc chào chính.
+function checkRefinements(id,pose,level,root){
+  const data=shell(root),arms=root.children.find(o=>o.userData.part==='arms')?.userData.voxels||[];
+  if(id==='banh-sung-bo'){
+    if(data.some(v=>v[0]===0&&v[1]>=7))throw Error('Đỉnh bánh còn khối lẻ');
+    const head=root.children.find(o=>o.userData.part==='head');
+    const mint=head.children.flatMap(o=>o.userData.voxels||[]).filter(v=>v[3]==='#bdeedd');
+    if((mint.length>0)!==(level>=2&&pose!=='chao'))throw Error('Sai nơ bánh theo cấp/dáng');
+    if(mint.length){
+      const bow=head.children[1].userData.voxels;
+      const expected=['-2,-3,5,#bdeedd','-2,-2,5,#bdeedd','-2,-1,5,#bdeedd','-1,-2,5,#bdeedd',
+        '0,-2,5,#80ba95','1,-2,5,#bdeedd','2,-3,5,#bdeedd','2,-2,5,#bdeedd','2,-1,5,#bdeedd'];
+      if(JSON.stringify(bow.map(v=>v.join(',')).sort())!==JSON.stringify(expected.sort()))throw Error('Sai nơ bướm 5 x 3');
+    }
+    const grooves=data.filter(v=>v[3]==='#c48a4e'&&Math.abs(v[2])>=2);
+    if(!grooves.some(v=>!data.some(w=>w[0]===v[0]&&w[1]===v[1]&&w[2]===v[2]+Math.sign(v[2]))))throw Error('Rãnh chưa lõm');
+  }else{
+    for(const color of ['#f7b6c8','#e58fb0','#52d8f0'])if(!data.some(v=>v[3]===color))throw Error('Thiếu khăn hoặc chuyển màu khói');
+    const body=root.children.find(o=>o.userData.part==='body').userData.voxels;
+    if(body.some(v=>v[3]==='#b9763f'))throw Error('Đèn còn hoa văn nâu');
+    if(level===3&&body.filter(v=>v[3]==='#fff0b8').length!==6)throw Error('Thiếu ba chấm mỗi mặt đèn');
+    if(pose==='ngu'&&arms.some(v=>Math.abs(v[0])<2&&v[2]>=3))throw Error('Tay ngủ chưa buông');
+    const features=root.children.find(o=>o.userData.part==='head').children.at(-1).children[0].userData.voxels;
+    // Mỗi cột nét mặt phải liền từ mặt đầu ra trước; mặt trước mỗi mắt phẳng để không tách khối khi nhìn nghiêng.
+    const columns=new Map();
+    for(const v of features){const key=v[0]+','+v[1];if(!columns.has(key))columns.set(key,[]);columns.get(key).push(v);}
+    const eyeFronts={'-1':new Set(),'1':new Set()};
+    for(const column of columns.values()){
+      const [x,y,,color]=column[0],zs=column.map(v=>v[2]).sort((p,q)=>p-q);
+      const front=Math.max(...data.filter(w=>w[0]===Math.round(x*.25)&&w[1]===Math.round(y*.25)).map(w=>w[2]));
+      if(Math.abs(zs[0]*.25-front-.5)>.001||zs.some((z,i)=>i&&z!==zs[i-1]+1)||zs.at(-1)-zs[0]>8)throw Error('Nét mặt rời đầu');
+      if(color==='#3b2f2a')eyeFronts[Math.sign(x)].add(zs.at(-1));
+    }
+    if(Object.values(eyeFronts).some(set=>set.size!==1))throw Error('Mắt tách khối');
+  }
+  if(pose==='chao'){
+    const mouthY=id==='banh-sung-bo'?.5:5.5;
+    if(Math.max(...arms.map(v=>v[1]+.5))>mouthY-1)throw Error('Tay sát miệng');
+    for(const angle of [0,25*Math.PI/180]){
+      const projected=new Map(),c=Math.cos(angle),s=Math.sin(angle);
+      for(const [part,cells] of [['head',data],['arms',arms]])for(const v of cells){
+        const key=Math.round((v[0]*c+v[2]*s)*2)+','+v[1],depth=-v[0]*s+v[2]*c;
+        if(!projected.has(key)||depth>projected.get(key).depth)projected.set(key,{part,depth,v});
+      }
+      for(const sign of [-1,1])if(![...projected.values()].some(o=>o.part==='arms'&&o.v[0]*sign>0&&Math.abs(o.v[0])<=1&&o.v[2]>=5))throw Error('Bàn tay chìm khi chào');
+    }
+  }
+}
+for(const id of ['banh-sung-bo','than-den'])for(const pose of ['chao','vuon-vai','ngu'])for(let level=1;level<=3;level++)checkRefinements(id,pose,level,context.build(id,pose,level));
+for(let level=1;level<=3;level++){
+  const middle=pose=>shell(context.build('banh-sung-bo',pose,level)).filter(v=>Math.abs(v[0])<=2);
+  if(JSON.stringify(middle('chao'))!==JSON.stringify(middle('vuon-vai')))throw Error('Vươn vai đổi đốt giữa');
+}
 let correctedMutations=0;
-function mustReject(check,message){
-  try{check();}catch(e){if(e.message===message){correctedMutations++;return;}throw e;}
-  throw Error('Lọt đột biến: '+message);
-}
 for(let level=1;level<=3;level++){
-  const bread=context.build('banh-sung-bo','vuon-vai',level);
-  bread.children.find(o=>o.children.some(c=>c.userData.voxels)).children[0].userData.voxels[0][1]+=4;
-  mustReject(()=>checkBreadStretch(level,bread),'Thân bánh Vươn vai khác Chào');
-  for(const kind of ['color','mouth','gap']){
-    const root=context.build('than-den','chao',level);
-    const shell=root.children.find(o=>o.children.some(c=>c.userData.voxels)).children[0];
-    if(kind==='color')shell.userData.voxels.find(v=>v[3]==='#ffe3a3')[3]='#e7b87c';
-    if(kind==='mouth')root.children.find(o=>o.userData.part==='arms').userData.voxels.forEach(v=>{v[1]+=3;v[2]+=3;});
-    if(kind==='gap')shell.userData.voxels=shell.userData.voxels.filter(v=>v.slice(0,3).join(',')!=='6,-4,0');
-    mustReject(()=>checkSmoke(root,'chao',level),{color:'Khói có viền hoặc màu lốm đốm',mouth:'Tay chắp quá gần miệng',gap:'Khói hở vòi đèn'}[kind]);
+  for(const kind of ['groove','face','gap','arm']){
+    const id=kind==='groove'||kind==='face'?'banh-sung-bo':'than-den';
+    const root=context.build(id,'chao',level),data=shell(root);
+    if(kind==='groove')data.forEach(v=>{if(v[3]==='#c48a4e')v[3]='#eab65f';});
+    if(kind==='face')data.find(v=>v[0]===0&&v[1]===2)[3]='#c48a4e';
+    if(kind==='gap')data.find(v=>v.slice(0,3).join(',')==='7,-7,0')[0]+=40;
+    if(kind==='arm')root.children.find(o=>o.userData.part==='arms').userData.voxels.forEach(v=>{if(v[0]>0)v[0]+=40;});
+    try{if(id==='banh-sung-bo')checkBread(root);else checkSmoke(root,'chao');}catch(e){correctedMutations++;continue;}
+    throw Error('Lọt đột biến '+kind);
   }
 }
-if(correctedMutations!==12)throw Error('Chưa bắt đủ 12 đột biến sửa theo ảnh');
-let shapeMutations=0;
-const lampData=[];
-for(let level=1;level<=3;level++){
-  checkCrescent(context.build('banh-sung-bo','chao',level));
-  const broken=context.build('banh-sung-bo','chao',level);
-  broken.children.find(o=>o.children.some(c=>c.userData.voxels)).children[0].userData.voxels.push([0,-6,0,'#f6d27a']);
-  try{checkCrescent(broken);}catch(e){if(e.message==='Mất hõm bánh')shapeMutations++;else throw e;}
+let finalMutations=0;
+for(const kind of ['color','cheek','neck','round','bow']){
+  const pose=kind==='cheek'||kind==='bow'?'vuon-vai':'chao';
+  const id=kind==='bow'?'banh-sung-bo':'than-den',root=context.build(id,pose,3);
+  const arms=root.children.find(o=>o.userData.part==='arms')?.userData.voxels||[],data=shell(root);
+  if(kind==='color')arms.forEach(v=>{v[3]='#8fdcf5';});
+  if(kind==='cheek')arms.push([6,7,0,'#3fa9dc']);
+  if(kind==='neck')data.filter(v=>v[0]===0&&v[1]===2).forEach(v=>{v[3]='#8fdcf5';});
+  if(kind==='round')data.push([5,10,0,'#8fdcf5']);
+  if(kind==='bow')root.children.find(o=>o.userData.part==='head').children[1].userData.voxels.find(v=>v[0]===0)[3]='#bdeedd';
+  try{
+    if(kind==='bow')checkRefinements(id,pose,3,root);
+    else if(kind==='color')checkSmoke(root,pose);
+    else checkFinalShape(root,pose);
+  }catch(e){finalMutations++;continue;}
+  throw Error('Lọt đột biến tinh chỉnh '+kind);
 }
-for(const pose of ['chao','vuon-vai','ngu'])for(let level=1;level<=3;level++){
-  const root=context.build('than-den',pose,level);checkSmoke(root,pose,level);
-  lampData.push(root.children.filter(o=>o.userData.part==='body'||(o.userData.voxels&&!o.userData.part)).map(o=>o.userData.voxels));
-  for(const sign of [-1,1]){
-    const broken=context.build('than-den',pose,level),arms=broken.children.find(o=>o.userData.part==='arms');
-    arms.userData.voxels=arms.userData.voxels.filter(v=>v[0]*sign<=0);
-    try{checkSmoke(broken,pose,level);}catch(e){if(e.message==='Tay khói bị che')shapeMutations++;else throw e;}
-  }
-}
-if(shapeMutations!==21)throw Error('Chưa bắt đủ đột biến bánh và tay khói');
-if(require('node:crypto').createHash('sha256').update(JSON.stringify(lampData)).digest('hex')!==
-  '676df0a9fa055765e42f60bd8c83605c443784ec85a94fe635f50ad1a3b3f94c')throw Error('Đèn hoặc sao bị đổi');
 function checkTurtle(root){
   const body=root.children.find(o=>o.userData.part==='body').userData.voxels;
   const arms=root.children.find(o=>o.userData.part==='arms').userData.voxels;
@@ -200,12 +227,6 @@ function checkTurtle(root){
 }
 let caught=0;
 for(let level=1;level<=3;level++){
-  checkCroissant(level);
-  const bread=context.build('banh-sung-bo','chao',level);
-  const shape=collect(bread).cells;
-  const width=Math.max(...shape.map(v=>v[0]))-Math.min(...shape.map(v=>v[0]))+bread.scale.x;
-  const height=Math.max(...shape.map(v=>v[1]))-Math.min(...shape.map(v=>v[1]))+bread.scale.y;
-  if(height/width<.83||height/width>.94)throw Error('Bánh chưa đủ cao: '+height/width);
   for(const pose of ['chao','vuon-vai','ngu']){
     checkTurtle(context.build('rua-cham-rai',pose,level));
     // Cố ý tách từng tay: phép kiểm phải bắt cả trái lẫn phải, ở mọi cấp/dáng.
@@ -268,7 +289,7 @@ for(const pet of context.pets){
       if(actual>fill+1e-10)throw Error('Vượt tỉ lệ khung: '+[pet[0],pose,level,deg]);
       angles++;
     }
-    if(level===2){
+    if(level===2&&['banh-sung-bo','than-den'].includes(pet[0])){
       output.push(pet[1]+' | '+pose+' | cấp 2','TRƯỚC                          | BÊN                            | SAU');
       const views=[0,Math.PI/2,Math.PI].map(a=>project(cells,a));
       for(let i=0;i<views[0].length;i++)output.push(views.map(v=>v[i]).join(' | '));
@@ -276,6 +297,6 @@ for(const pet of context.pets){
     }
   }
 }
-output.push(`Đạt: ${variants} biến thể, ${angles} góc kiểm biên và camera cố định, ${min} tới ${max} voxel/biến thể; bắt 18/18 đột biến tay Rùa và 21/21 đột biến hõm bánh, tay khói và 12/12 đột biến thân bánh, màu đầu, khoảng cách miệng, khói nối vòi.`);
+output.push(`Đạt: ${variants} biến thể, ${angles} góc kiểm biên và camera cố định, ${min} tới ${max} voxel/biến thể; bắt 18/18 đột biến tay Rùa và ${correctedMutations}/12 đột biến rãnh bánh, mặt, khói nối vòi, tay khói; ${finalMutations}/5 đột biến màu tay, khe má, cổ, đầu tròn, nơ.`);
 if(process.argv.includes('--luoi'))console.log(output.join('\n'));
 console.log(output.at(-1));
