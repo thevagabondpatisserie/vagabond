@@ -127,6 +127,10 @@ def _kiem():
 		'Ganache đào: sổ ghi "Kem sữa béo", chọn đúng nguyên liệu.'])
 	d["dong"][0]["con"]["dong"][2].update({"ma": "NVLT90004", "ten": "Đào tươi"})
 	d["dong"][1]["con"]["dong"][0].update({"ma": "NVLT90005", "ten": "Kem sữa béo Gia Lập", "dvt": "Ml"})
+	# Codex #839 vòng 4: Kem máy đọc chưa chắc; chọn mã chưa đủ, phải nhập lại số.
+	la("chọn mã rồi vẫn chờ nhập lại số chưa chắc", dx.kiem_phieu(dx.LOAI_MOI, "Bánh Đào Thử", dx.chuan_bi_luu(d), buoc=dx.BUOC_GUI),
+		['Ganache đào: dòng "Kem sữa béo" cần nhập lại số. ' + x.XEM_SO_CHUA_CHAC])
+	d["dong"][1]["con"]["dong"][0].pop("xem_so")
 	la("chọn hết: gửi được dù chưa cấp, chưa size", dx.kiem_phieu(dx.LOAI_MOI, "Bánh Đào Thử", dx.chuan_bi_luu(d), buoc=dx.BUOC_GUI), [])
 	la("chọn hết thì lưu cộng mẻ (300.5 + 80 + 50, bỏ 2 quả)", d["dong"][0]["con"]["me"], 430.5)
 	tao = dx.kiem_phieu(dx.LOAI_MOI, "Bánh Đào Thử", d)
@@ -294,3 +298,27 @@ def _codex_839_v3():
 	c = x.dung_nhap(kq, tim)["dong"][4]["con"]["dong"]
 	la("Vani kem 2 (đảo chữ) khớp theo chữ và số: chỉ Kem vani 2", (c[0].get("dong_id"), c[0].get("can_chon")), ("s1", None))
 	la("Sốt dâu khớp nguyên văn thì ưu tiên, không coi Dâu sốt là trùng", (c[1].get("dong_id"), c[1].get("can_chon")), ("s2", None))
+
+
+
+@ca("v880 Codex #839 vòng 4: số máy đọc chưa chắc phải nhập lại ở MỌI nhánh, chọn mã danh mục không xoá cảnh báo")
+def _codex_839_v4():
+	kq = x.doc_tra_loi(json.dumps({"cong_thuc": [
+		{"ten": "Kem thử", "dong": [{"viet": "Bơ lạt", "sl": 100, "chac": True}]},
+		{"ten": "Kem thử", "dong": [{"viet": "Bơ lạt", "sl": 100, "chac": True}]},
+		{"ten": "Bánh", "dong": [
+			{"viet": "Đường", "sl": 200, "chac": False},
+			{"viet": "Bơ lạt Gia Lập 82%", "sl": 50, "chac": False},
+			{"viet": "Kem thử", "sl": 30, "chac": False},
+			{"viet": "Đường", "sl": 20, "chac": True}]}]}, ensure_ascii=False))
+	c = x.dung_nhap(kq, tim)["dong"][2]["con"]["dong"]
+	la("mọi dòng chưa chắc có số đều mang cảnh báo nhập lại số", [y.get("xem_so") for y in c[:3]], [x.XEM_SO_CHUA_CHAC] * 3)
+	la("dòng chắc không mang cảnh báo", c[3].get("xem_so"), None)
+	y = c[0]
+	y.update({"ma": "NVLT90002", "ten": "Đường cát trắng", "dvt": "Gram"})
+	y.pop("can_chon", None)
+	y.pop("chon", None)
+	d = {"dong": [{"id": "s9", "ten": "Bánh", "con": {"me": 0, "dong": [y]}}]}
+	la("Bếp chọn mã Đường mà chưa nhập lại số: vẫn là dòng chờ", x.dem(d), {"khop": 0, "cho": 1})
+	loi = dx.kiem_phieu(dx.LOAI_MOI, "B", dx.chuan_bi_luu(d), buoc=dx.BUOC_GUI)
+	dung("chưa nhập lại số: chặn gửi", any("Đường" in s and "nhập lại số" in s for s in loi))

@@ -359,6 +359,11 @@ const PHIEU = (tt, dl, them) => Object.assign({ name: 'DXCT-26-11-0001', loai: '
     const tma = { viet: 'Kem', sl: 30, dvt: 'Gram', dvt_so: '', can_chon: 1, chon_trong: [{ id: 's2', ten: 'Kem' }] };
     a.g.dxDatMa(tma, 'NVL-KEM', 'Kem', 'Gram');
     assert.equal(tma.chon_trong, undefined, 'chọn mã danh mục thì bỏ lựa chọn thành phần');
+    /* Codex #839 vòng 4: chọn mã không xoá cảnh báo số chưa chắc. */
+    const cc = { viet: 'Đường', sl: 200, dvt: 'Gram', dvt_so: '', can_chon: 1, xem_so: 'Máy đọc dòng này chưa chắc: so với sổ rồi nhập lại số.' };
+    a.g.dxDatMa(cc, 'NVL-DUONG', 'Đường cát', 'Gram');
+    assert(cc.ma === 'NVL-DUONG' && cc.can_chon === undefined && /chưa chắc/.test(cc.xem_so), 'chọn mã: vẫn giữ cảnh báo nhập lại số');
+    assert.equal(a.g.dxDem({ dong: [{ id: 's0', con: { dong: [cc] } }] }).cho, 1, 'vẫn đếm là dòng chờ');
   }
   {
     /* 10. Codex #839: dòng cần nhập lại số nền vàng, chặn Gửi; Bếp nhập số thì gửi được. */

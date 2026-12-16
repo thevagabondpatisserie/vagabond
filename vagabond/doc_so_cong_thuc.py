@@ -170,6 +170,9 @@ def khop_ma(viet, ung_vien, chac=True):
 	return {"ma": "", "chon": chon}
 
 
+XEM_SO_CHUA_CHAC = "Máy đọc dòng này chưa chắc: so với sổ rồi nhập lại số."
+
+
 def _so_ten(s):
 	"""Các con số đứng riêng trong tên (1, 2, 82...). THUẦN."""
 	return {t for t in dx.chuan_hoa(s).split() if t.isdigit()}
@@ -214,6 +217,11 @@ def dung_nhap(kq, tim_ung_vien, id_moi=None):
 				y["xem_so"] = 'Sổ ghi đơn vị "%s": nhập lại số theo đơn vị của mã.' % d["dvt_la"]
 			if not d["sl"]:
 				y["xem_so"] = "Máy không đọc được số trên sổ: nhập số."
+			elif not d.get("chac", True):
+				# Một nguồn cho MỌI nhánh (mã danh mục, thành phần trong phiếu, dòng trùng):
+				# số máy đọc chưa chắc phải được Bếp nhập lại, chọn mã không xoá cảnh báo này
+				# (Codex #839 vòng 2 và 4).
+				y["xem_so"] = XEM_SO_CHUA_CHAC
 			noi = _noi_trong(d["viet"], ct, i)
 			trong = [ids[j] for j in noi]
 			if len(trong) > 1:
@@ -222,8 +230,6 @@ def dung_nhap(kq, tim_ung_vien, id_moi=None):
 				y["can_chon"] = 1
 				y["chon"] = []
 				y["chon_trong"] = [{"id": ids[j], "ten": ct[j]["ten"]} for j in noi]
-				if d["sl"] and not d.get("chac", True):
-					y["xem_so"] = "Máy đọc dòng này chưa chắc: so với sổ rồi nhập lại số (gram)."
 			elif trong:
 				y["dong_id"] = trong[0]
 				y["ten"] = ct[ids.index(trong[0])]["ten"]
@@ -232,10 +238,6 @@ def dung_nhap(kq, tim_ung_vien, id_moi=None):
 					y["xem_so"] = "Sổ ghi %s %s, thành phần trong phiếu tính bằng gram: nhập lại số." % (d["sl"], so)
 				elif d["sl"]:
 					y["sl"] = quy_doi(d["sl"], so, "Gram")
-					# Máy đọc chưa chắc (tên hoặc số) thì vẫn hiện vàng như nhánh tìm mã:
-					# nối thành phần trong phiếu không được bỏ qua độ chắc (Codex #839 vòng 2).
-					if not d.get("chac", True):
-						y["xem_so"] = "Máy đọc dòng này chưa chắc: so với sổ rồi nhập lại số (gram)."
 			else:
 				k = khop_ma(d["viet"], tim_ung_vien(d["viet"]), d.get("chac", True))
 				u = [x for x in tim_ung_vien(d["viet"]) if x["ma"] == k["ma"]][:1] if k["ma"] else []
