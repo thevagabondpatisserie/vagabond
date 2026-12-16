@@ -4465,7 +4465,7 @@ function lcVeLo(lo) {
           lcChip(mb.thanh_cong + '/' + mb.so_dong + ' lệnh thành công', mb.thanh_cong === mb.so_dong ? LC_MAU['Dat'] : LC_MAU['Can xem']) +
           (mb.loi.length ? lcChip(mb.loi.length + ' việc cần xem', LC_MAU['Bi chan']) : '') + '</div>' +
           (mb.loi.length ? '<div style="font-size:13px;color:#b3261e;line-height:1.55;margin-top:6px">' + mb.loi.slice(0, 6).map(h).join('<br>') + (mb.loi.length > 6 ? '<br>và ' + (mb.loi.length - 6) + ' việc nữa' : '') + '</div>' : '') +
-          '<div style="font-size:13px;color:#4b5563;margin-top:6px">Tải lúc ' + h(String(mb.luc).slice(11, 16)) + (mb.ref4 ? ' · tham chiếu lô ···' + h(mb.ref4) : '') + '</div>'
+          '<div style="font-size:13px;color:#4b5563;margin-top:6px">Tải lúc ' + h(String(mb.luc).slice(11, 16)) + (mb.ref4 ? ' · tham chiếu lô ···' + h(mb.ref4) : '') + (mb.ngay_tao ? ' · ngày tạo lệnh ' + h(mb.ngay_tao.split('-').reverse().join('/')) : '') + '</div>'
         : '<div style="font-size:13.5px;color:#4b5563;margin-top:6px;line-height:1.5">Chưa tải. Trên BIZ MBBank tải bảng "Thông tin chi tiết giao dịch lô" (PDF) và tệp zip UNC của lô, rồi bấm nút dưới chọn cả hai.</div>') +
       (Q.fin ? '<button class="btn gh" id="lcMb" style="min-height:44px;margin:8px 0 0">' + (mb ? 'Tải lại kết quả từ MB' : 'Tải kết quả từ MB') + '</button>' : '') + '</div>';
   }

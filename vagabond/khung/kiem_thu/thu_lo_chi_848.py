@@ -208,6 +208,12 @@ Detailed Statement of Bulk Transaction
  Số Tài khoản (A/C No.) 99990001  Loại tiền
  (Currency) VND  Tổng số tiền
  (Total amount of bulk in number) 7,255,920.00
+ User khởi tạo
+ (Corporate Maker user) NGUOI GIA Ngày khởi tạo (Date of creating
+transaction) 15-12-2026 13:51:11  Tổng số tiền bằng chữ
+ User phê duyệt
+ (Corp releaser User) NGUOI GIA HAI Ngày phê duyệt (Date of approving
+transaction) 16-12-2026 14:05:31  Số giao dịch trong lô
  (The number of transactions in bulk) 3
  GHI CHÚ
  (Note)
@@ -298,3 +304,34 @@ def _gop_theo_mb():
 	dung("lệnh hỏng không được gán tiền", "APP-261216-000903" not in sp)
 	g2 = lc.chia_gop(dong, [{"name": "BT-GIA", "tien": 7255920}], thanh_cong=["APP-261215-000901", "APP-261216-000902"])
 	la("dòng gộp gồm cả lệnh MB báo hỏng thì lệch", g2["ket_qua"], "lech")
+
+
+@ca("v852 (Codex #815): hồ sơ sửa tiền sau khi tải bảng MB thì kết quả lưu sẵn bị đối chiếu lại theo tiền hiện tại, dòng gộp không còn chia theo số cũ")
+def _mb_doi_tien():
+	b = lc.doc_bang_lo(BANG_GIA)
+	kq = {"ref": b["ref"], "tong": b["tong"], "so_gd": b["so_gd"], "dong": b["dong"],
+		"thanh_cong": ["APP-261215-000901", "APP-261216-000902"]}
+	la("chưa có bảng thì không đối chiếu", (lc.mb_theo_lo(LO3, {}), lc.mb_theo_lo(LO3, {"ref": "x"})), (None, None))
+	la("tiền giữ nguyên: như lúc tải", lc.mb_theo_lo(LO3, kq)["thanh_cong"], ["APP-261215-000901", "APP-261216-000902"])
+	doi = [dict(LO3[0], so_tien=1649960), dict(LO3[1], so_tien=1649960), LO3[2]]
+	mb = lc.mb_theo_lo(doi, kq)
+	la("sửa tiền thì hai lệnh không còn thành công", mb["thanh_cong"], [])
+	dung("báo lệch tiền MB", all("MB ghi" in x["cau"] for x in mb["loi"] if x["ho_so"] != "APP-261216-000903"))
+	dong = [dict(d, so_gd_rieng=0) for d in doi]
+	g = lc.chia_gop(dong, [{"name": "BT-GIA", "tien": 3299920}], thanh_cong=mb["thanh_cong"])
+	la("dòng gộp cùng tổng không được chia theo số mới", g["ket_qua"], "lech")
+	sp = lc.gop_vao_sepay({}, dong, g)
+	la("mọi hồ sơ thấy cả dòng gộp (Cần đối chiếu), không ai nhận phần riêng", sorted(v["chi"] for v in sp.values()), [3299920.0] * 3)
+	# mọi chỗ dùng kết quả MB đi qua mb_theo_lo, không đọc thẳng danh sách lưu sẵn
+	nguon = open(os.path.join(os.path.dirname(lc.__file__), "lo_chi.py"), encoding="utf-8").read()
+	la("không còn chỗ đọc thẳng thanh_cong, loi đã lưu", [k for k in ('kq.get("thanh_cong")', 'kq_mb.get("thanh_cong")', 'kq_mb.get("loi")') if k in nguon], [])
+
+
+@ca("v852 (anh Việt 16/12): ngày chi của lô lấy theo ngày tạo lệnh trên MB, không theo ngày tải tệp; chưa có bảng thì theo ngày MB trừ tiền")
+def _ngay_tao_lenh():
+	b = lc.doc_bang_lo(BANG_GIA)
+	la("đọc ngày khởi tạo, không lấy ngày phê duyệt", b["ngay_tao"], "2026-12-15")
+	la("không có dòng ngày thì rỗng", lc.doc_bang_lo(BANG_GIA.replace("Date of creating", "Date of x"))["ngay_tao"], "")
+	la("có bảng: ngày tạo lệnh thắng ngày sao kê", lc.ngay_chi_lo({"ngay_tao": "2026-12-15"}, "2026-12-16"), "2026-12-15")
+	la("chưa có bảng: ngày dòng sao kê", lc.ngay_chi_lo({}, dt.date(2026, 12, 16)), "2026-12-16")
+	la("không có gì: để thân ghi nhận dùng hôm nay", lc.ngay_chi_lo(None, None), None)

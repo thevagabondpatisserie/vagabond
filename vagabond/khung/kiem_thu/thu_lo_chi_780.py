@@ -297,7 +297,7 @@ def _ghi_nhan():
 		fr._dict(ho_so="APP-A", so_tien=100), fr._dict(ho_so="APP-B", so_tien=200),
 		fr._dict(ho_so="APP-C", so_tien=300), fr._dict(ho_so="APP-D", so_tien=400)])
 	tt = {"APP-A": "Da duyet", "APP-B": "Cho giam doc", "APP-C": "Da duyet", "APP-D": "Da duyet"}
-	ghi, lui = [], []
+	ghi, lui, ngay = [], [], []
 
 	def xet(ten):
 		if ten == "APP-C":
@@ -309,9 +309,10 @@ def _ghi_nhan():
 		if ten == "APP-D":
 			raise fr.ValidationError("ERPNext từ chối")
 		ghi.append((ten, k.get("ma_giao_dich")))
+		ngay.append(k.get("ngay"))
 		return {"but_toan": "PE-GIA"}
 	with um.patch.object(fr, "get_doc", lambda dt_, ten=None, **k: lo if dt_ == lc.DT else fr._dict(name=ten, so=tt[ten])), \
-			um.patch.object(fr.db, "get_value", lambda dt_, ten, f, **k: tt[ten]), \
+			um.patch.object(fr.db, "get_value", lambda dt_, ten, f, **k: "2026-12-15" if dt_ == "Bank Transaction" else tt[ten]), \
 			um.patch.object(fr.db, "rollback", lambda **k: lui.append(k)), \
 			um.patch.object(fr, "get_all", lambda *a, **k: ["APP-B"]), \
 			um.patch.object(hs, "_so_phai_chuyen", lambda d, do=2: {"con": {"APP-A": 100, "APP-B": 200, "APP-C": 300, "APP-D": 400}[d.name]}), \
@@ -321,6 +322,7 @@ def _ghi_nhan():
 			um.patch.object(lc, "_cho_man", lambda l: {}):
 		kq = lc.ghi_nhan_khop("LC-1")["ket_qua"]
 	la("chỉ APP-A được ghi, đúng dòng sao kê", ghi, [("APP-A", "BT-GIA-APP-A")])
+	la("v852: ngày chi là ngày MB trừ tiền trên dòng sao kê, không phải ngày bấm", ngay, ["2026-12-15"])
 	la("kết quả từng dòng", [(x["ho_so"], x["ok"]) for x in kq], [("APP-A", 1), ("APP-B", 0), ("APP-C", 0), ("APP-D", 0)])
 	dung("APP-C báo đúng lý do v727", "uỷ nhiệm chi" in kq[2]["cau"])
 	la("lùi điểm lưu cho dòng thiếu UNC và dòng hỏng", len(lui), 2)

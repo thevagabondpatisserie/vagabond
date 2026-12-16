@@ -267,6 +267,18 @@ def _pdf_gia(khoa):
 	return b.getvalue()
 
 
+def _khoa_pdf(b):
+	"""Tiêu đề (khoá riêng của ca) ghi trong tệp PDF giả."""
+	import io
+
+	from pypdf import PdfReader
+
+	try:
+		return str((PdfReader(io.BytesIO(b)).metadata or {}).get("/Title") or "")
+	except Exception:
+		return ""
+
+
 def _tep_gia(ten, b):
 	f = frappe.get_doc({"doctype": "File", "file_name": ten, "content": b, "is_private": 1})
 	f.flags.ignore_permissions = True
@@ -292,6 +304,8 @@ def _bang_chu(ref, dong):
 	tong = sum(t for _h, t, _o, _f in dong)
 	ra = ["THÔNG TIN CHI TIẾT GIAO DỊCH LÔ", "Detailed Statement of Bulk Transaction",
 		" Số tham chiếu (Ref No.) %s" % ref, " (Total amount of bulk in number) {:,.2f}".format(tong),
+		" (Corporate Maker user) NGUOI GIA Ngày khởi tạo (Date of creating",
+		"transaction) %s 13:51:11  Tổng số tiền bằng chữ" % "-".join(reversed(today().split("-"))),
 		" (The number of transactions in bulk) %d" % len(dong), " BÚT TOÁN", " (FT number)"]
 	for i, (h, t, ok, ft) in enumerate(dong, 1):
 		ra.append("%d 9990000%03d CONG TY GIA NGÂN HÀNG TMCP Á CHÂU {:,.2f} %s THANH TOAN HD%d".format(t) % (i, i, _app_mb(h), i))
@@ -307,7 +321,10 @@ def _nap(lo, tep, chu):
 	"""Bấm Tải kết quả từ MB với các tệp của ca; _chu_pdf trả chữ theo tệp."""
 	import json as _j
 
-	with patch.object(lc, "_chu_pdf", lambda b: chu.get(b, "")), patch.object(lc, "_vet", lambda *a, **k: None):
+	# Frappe có thể viết lại tệp PDF lúc lưu File (gỡ mã nhúng), nên byte đọc
+	# lại khác byte ca dựng. Tra chữ theo tiêu đề tệp (khoá riêng của ca).
+	theo_khoa = {_khoa_pdf(b): c for b, c in chu.items()}
+	with patch.object(lc, "_chu_pdf", lambda b: chu.get(b) or theo_khoa.get(_khoa_pdf(b), "")), patch.object(lc, "_vet", lambda *a, **k: None):
 		return lc.nap_ket_qua_mb(lo["ma"], _j.dumps(tep))
 
 
@@ -342,11 +359,12 @@ def _nap_mb():
 			zz.writestr("99990001_FT%s.pdf" % f, b)
 	tep = [_tep_gia("Ket qua giao dich - gia.pdf", bang), _tep_gia("unc-gia.zip", z.getvalue())]
 	man = _nap(lo, tep, chu)
-	la("đọc đủ lệnh thành công", (man["nap"]["thanh_cong"], man["nap"]["so_dong"], man["nap"]["unc_moi"]), (2, 2, 2))
+	la("đọc đủ lệnh thành công", (man["nap"]["co_bang"], man["nap"]["khong_doc"], man["nap"]["thanh_cong"], man["nap"]["so_dong"], man["nap"]["unc_moi"]), (True, 0, 2, 2, 2))
 	for (_hd, h), f in zip(cap, ft):
 		la("%s có đúng một UNC của MB" % h.name, [x.file_name for x in ds_unc_tho(h.name)], ["UNC-MB-FT%s.pdf" % f])
 	kq = lc._kq_mb(frappe.get_doc(lc.DT, lo["ma"]))
-	la("lô lưu tham chiếu và lệnh thành công", (kq["ref"], sorted(kq["thanh_cong"])), (ref, sorted(h.name for _hd, h in cap)))
+	la("lô lưu tham chiếu, ngày tạo lệnh và lệnh thành công", (kq["ref"], kq["ngay_tao"], sorted(kq["thanh_cong"])),
+		(ref, today(), sorted(h.name for _hd, h in cap)))
 	dung("lô không lưu số tài khoản người nhận", "9990000001" not in frappe.db.get_value(lc.DT, lo["ma"], "ket_qua_mb"))
 	man2 = _nap(lo, [_tep_gia("unc-gia-2.zip", z.getvalue())], chu)
 	la("tải lại zip không đính thêm", (man2["nap"]["unc_moi"], [dem_unc(h.name) for _hd, h in cap]), (0, [1, 1]))
@@ -361,6 +379,8 @@ def _nap_mb():
 	kq = _ghi(lo)
 	la("ghi nhận đủ", sorted((x["ho_so"], x["ok"]) for x in kq["ket_qua"]), sorted((h.name, 1) for _hd, h in cap))
 	_DA_TAO.extend((b["doctype"], b["name"]) for _hd, h in cap for b in hs._but_toan_cua_ho_so(h.name))
+	for _hd, h in cap:
+		la("%s ngày chi là ngày tạo lệnh MB" % h.name, str(frappe.db.get_value(DT, h.name, "ngay_thanh_toan")), today())
 	g.reload()
 	la("dòng gộp đối chiếu lõi đủ", g.status, "Reconciled")
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
@@ -389,4 +409,46 @@ def _nap_mb_hong():
 	_DA_TAO.extend((b["doctype"], b["name"]) for _hd, h in cap for b in hs._but_toan_cua_ho_so(h.name))
 	la("lệnh hỏng giữ Đã duyệt, không bút toán", (frappe.db.get_value(DT, cap[1][1].name, "trang_thai"),
 		hs._but_toan_cua_ho_so(cap[1][1].name)), (hs.TT_DA_DUYET, []))
+	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
+
+
+@ca("v852 lô chi (Codex #815): tải riêng zip UNC khi lô chưa có bảng kết quả MB thì từ chối, không đính tờ nào; tờ khác số tham chiếu lô cũng từ chối")
+def _nap_unc_truoc_bang():
+	import io
+	import zipfile
+
+	from vagabond.tra_tien_app import dem_unc
+
+	truoc = _dem_that()
+	tk_ba = _ngan_hang_gia(cong_ty())
+	tien = [1360000]
+	cap = [_ho_so_chung(tk_ba, t, unc=False) for t in tien]
+	lo = _lo_da_xuat([h.name for _hd, h in cap])
+	ref = _ref_gia()
+	chu = {}
+	z = io.BytesIO()
+	with zipfile.ZipFile(z, "w") as zz:
+		b = _pdf_gia("unc-truoc-" + cap[0][1].name)
+		chu[b] = _unc_chu(ref, cap[0][1].name, tien[0], "2635%010d" % 21)
+		zz.writestr("99990001_FT2635%010d.pdf" % 21, b)
+	t1 = [_tep_gia("unc-truoc.zip", z.getvalue())]
+	frappe.db.savepoint("ca852_unc")
+	try:
+		_nap(lo, t1, chu)
+		dung("zip UNC khi chưa có bảng bị từ chối", False)
+	except frappe.ValidationError as e:
+		frappe.db.rollback(save_point="ca852_unc")
+		dung("báo cần bảng kết quả lô", "bảng kết quả" in str(e))
+	la("không đính tờ nào", dem_unc(cap[0][1].name), 0)
+	bang = _pdf_gia("bang-khac-" + lo["ma"])
+	chu[bang] = _bang_chu(_ref_gia(), [(cap[0][1].name, tien[0], True, "2635%010d" % 21)])
+	t2 = [_tep_gia("Ket qua giao dich - khac.pdf", bang), _tep_gia("unc-truoc-2.zip", z.getvalue())]
+	frappe.db.savepoint("ca852_unc")
+	try:
+		_nap(lo, t2, chu)
+		dung("tờ UNC khác số tham chiếu bảng bị từ chối", False)
+	except frappe.ValidationError as e:
+		frappe.db.rollback(save_point="ca852_unc")
+		dung("báo tờ không mang số tham chiếu lô", "số tham chiếu" in str(e))
+	la("vẫn không đính tờ nào", dem_unc(cap[0][1].name), 0)
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)

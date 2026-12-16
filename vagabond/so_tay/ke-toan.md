@@ -1726,6 +1726,8 @@ MB có thể trừ cả lô một dòng ("VAGABOND TT Lo LC-... N GD ..."). Máy
 - Đã có dòng gộp thì mọi lệnh trong lô bị chặn chuyển lần hai.
 - Chưa tải kết quả MB thì dòng gộp phải đúng tổng cả lô. Đã tải thì chỉ tính lệnh thành công.
 - Ảnh chụp không đọc được, phải là tệp tải từ BIZ MBBank. Tải lại không đính trùng UNC.
+- Zip UNC chỉ nhận khi đã có bảng kết quả của lô (tải trước hay cùng lúc), tờ khác số tham chiếu bị từ chối.
+- Tải hôm sau vẫn được: ngày chi ghi theo "Ngày khởi tạo" lệnh trên MB, không theo ngày tải.
 
 ## Bảng kê chi phí trả trước 242
 Từ khoá: bảng kê 242, chi phí trả trước, CCDC, khai số tháng, phân bổ tay, gắn khoản, prepaid
