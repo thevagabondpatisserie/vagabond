@@ -288,6 +288,12 @@ class _BangGiaGia:
 			elif isinstance(v, list) and v[0] == "is":
 				if (v[1] == "set") != bool(x):
 					return False
+			elif isinstance(v, list) and v[0] == "!=":
+				if x == v[1]:
+					return False
+			elif isinstance(v, list) and v[0] == ">":
+				if not str(x or "") > str(v[1] or ""):
+					return False
 			elif x != v:
 				return False
 		return True
@@ -299,10 +305,12 @@ class _BangGiaGia:
 		if dt == "UOM Conversion Detail":
 			ma = set(filters["parent"][1])
 			return [_D(r) for r in self.quy_doi if r["parent"] in ma]
-		ra = [_D(r) for r in self.dong if self._khop(r, filters)]
+		ra = [r for r in self.dong if self._khop(r, filters)]
 		if order_by:
 			ra.sort(key=lambda r: (str(r.get("valid_from") or ""), str(r.get("modified") or "")), reverse=True)
-		return ra[:limit_page_length] if limit_page_length else ra
+		ra = ra[:limit_page_length] if limit_page_length else ra
+		# Như Frappe: chỉ trả đúng các cột được hỏi.
+		return [_D({k: r.get(k) for k in fields}) if fields else _D(r) for r in ra]
 
 	def set_value(self, dt, ten, doi, *a, **k):
 		r = next(r for r in self.dong if r["name"] == ten)
@@ -405,3 +413,35 @@ def _dong_het_han():
 	kq, gia, dong = _luu_roi_doc([{"uom": "Kg", "price_list_rate": 30000, "valid_from": "2026-11-01", "valid_upto": "2026-12-15"}],
 		[("Kg", 30000, HOM)])
 	la("cùng giá mà hết hạn: đưa lại vào hiệu lực", (kq, dong[0].get("valid_upto"), gia), (["xac_nhan"], None, 30.0))
+
+
+@ca("v884 Codex #838 vòng 2: cùng ngày khai Kg, rồi Gram, rồi xác nhận lại Kg: đọc lại ra giá Kg")
+def _xac_nhan_cung_ngay():
+	kq, gia, _ = _luu_roi_doc([], [("Kg", 30000, HOM), ("Gram", 25, HOM), ("Kg", 30000, HOM)])
+	la("lần ba là xác nhận", kq, ["them", "them", "xac_nhan"])
+	la("đọc lại ra giá Kg", gia, 30.0)
+	kq, gia, _ = _luu_roi_doc([], [("Kg", 30000, HOM), ("Kg", 30000, HOM)])
+	la("không dòng nào lấn: xác nhận không ghi gì", (kq, gia), (["them", ""], 30.0))
+	kq, gia, _ = _luu_roi_doc([], [("Gram", 25, HOM), ("Kg", 30000, HOM), ("Kg", 30000, HOM)])
+	la("dòng Gram cùng ngày ghi TRƯỚC: xác nhận Kg không ghi gì", (kq, gia), (["them", "them", ""], 30.0))
+	kq, gia, dong = _luu_roi_doc([], [("Gram", 25, HOM), ("Kg", 30000, HOM), ("Gram", 25, "2026-12-10")])
+	la("hoá đơn cũ hơn cùng giá không đè giá mới", (kq[-1], gia), ("", 30.0))
+
+
+@ca("v884 Codex #838 vòng 2: Giá vốn tạm tính đọc giá mua qua gia_mua.doc_bang, dòng cùng ngày ghi sau thắng")
+def _gia_von_tam_cung_ngay():
+	from vagabond import gia_von_tam as GVT
+
+	b = _BangGiaGia([dict(item_code="BOT", price_list="Bảng giá nhập", uom="Gram", price_list_rate=25, valid_from="2026-08-01",
+			modified="2026-08-01 08:00:00"),
+		dict(item_code="BOT", price_list="Bảng giá nhập", uom="Kg", price_list_rate=30000, valid_from="2026-08-01",
+			modified="2026-08-01 09:00:00")], [{"parent": "BOT", "uom": "Kg", "conversion_factor": 1000}])
+	cu = frappe.get_all
+	frappe.get_all = b.get_all
+	try:
+		g = GVT._gia_ap_dung(["BOT"], "Bảng giá nhập", {"BOT": "Gram"})
+	finally:
+		frappe.get_all = cu
+	la("giá vốn tạm lấy dòng Kg ghi sau", g, {"BOT": 30.0})
+	dung("gia_von_tam không tự đọc Item Price cho bộ chọn",
+		"gia_mua.doc_bang(" in _doc("gia_von_tam.py") and "chon_gia_ap_dung(dong" not in _doc("gia_von_tam.py"))

@@ -727,23 +727,12 @@ def _theo_lo(doctype, truong, gia_tri, fields, them=None, lo=300, **kw):
 
 
 def _gia_ap_dung(cac_ma, bang_gia, dvt):
-	"""Mã -> giá đang áp dụng hôm nay trong một bảng giá (chon_gia_ap_dung)."""
-	theo_ma = {}
-	for p in _theo_lo("Item Price", "item_code", cac_ma,
-			["item_code", "price_list_rate", "uom", "valid_from", "valid_upto", "customer", "supplier", "batch_no"],
-			them={"price_list": bang_gia}):
-		theo_ma.setdefault(p.item_code, []).append(p)
-	he_so = {}
-	for c in _theo_lo("UOM Conversion Detail", "parent", list(theo_ma), ["parent", "uom", "conversion_factor"],
-			them={"parenttype": "Item"}):
-		he_so.setdefault(c.parent, {})[c.uom] = flt(c.conversion_factor)
-	ra = {}
-	hom_nay = nowdate()
-	for ma, dong in theo_ma.items():
-		g = chon_gia_ap_dung(dong, dvt.get(ma), hom_nay, he_so.get(ma))
-		if g is not None:
-			ra[ma] = g
-	return ra
+	"""Mã -> giá đang áp dụng hôm nay trong một bảng giá.
+
+	Codex #838 vòng 2: bản cũ tự đọc Item Price thiếu cột `modified`, nên dòng
+	cùng ngày ghi sau không thắng như ở Bảng giá mua. Nay đi qua
+	gia_mua.doc_bang, một đường đọc cho cả bảng giá mua lẫn bảng giá bán."""
+	return gia_mua.doc_bang(cac_ma, bang=bang_gia, dvt=dvt)
 
 
 def _he_so_da_luu():

@@ -39,6 +39,10 @@ from frappe.utils import flt, nowdate
 BANG_GIA_MAC_DINH = "Bảng giá nhập"
 
 NGUON_BANG = "Bảng giá nhập"
+# Cột Item Price mà chon_gia_ap_dung cần (Codex #838 vòng 2: thiếu `modified`
+# thì dòng cùng ngày ghi sau không thắng). Mọi chỗ đọc giá đi qua doc_bang.
+COT_GIA = ["item_code", "price_list_rate", "uom", "valid_from", "valid_upto", "customer", "supplier", "batch_no",
+	"modified"]
 NGUON_LAN_CUOI = "Giá mua lần cuối"
 
 
@@ -164,8 +168,7 @@ def doc_bang(cac_ma, bang=None, hom_nay=None, dvt=None):
 		dvt = {i.get("name"): i.get("stock_uom") for i in _theo_lo("Item", "name", cac_ma, ["name", "stock_uom"])}
 	theo_ma = {}
 	for p in _theo_lo("Item Price", "item_code", cac_ma,
-			["item_code", "price_list_rate", "uom", "valid_from", "valid_upto", "customer", "supplier", "batch_no",
-				"modified"],
+			COT_GIA,
 			them={"price_list": bang}):
 		theo_ma.setdefault(p.get("item_code"), []).append(p)
 	he_so = {}
@@ -200,6 +203,13 @@ def gia_kho(cac_ma, hom_nay=None):
 	return ra
 
 
+def _bi_lan_cung_ngay(ma_hang, bang, dvt, ngay, moc):
+	"""Có dòng giá chung khác đơn vị, cùng `valid_from`, ghi sau `moc` không."""
+	return bool(frappe.get_all("Item Price", filters={"item_code": ma_hang, "price_list": bang, "uom": ["!=", dvt],
+		"valid_from": ngay, "modified": [">", moc], "supplier": ["is", "not set"], "customer": ["is", "not set"],
+		"batch_no": ["is", "not set"]}, fields=["name"], limit_page_length=1))
+
+
 def ghi_gia(ma_hang, dvt, gia, ngay, ghi_chu_sua, ghi_chu_them):
 	"""Đặt giá một món theo MỘT đơn vị trong bảng giá mua mặc định.
 
@@ -213,13 +223,15 @@ def ghi_gia(ma_hang, dvt, gia, ngay, ghi_chu_sua, ghi_chu_them):
 	  - giá như cũ mà `valid_from` cũ hơn `ngay` thì dời `valid_from` về `ngay`
 	    (Thu mua xác nhận lại giá Kg khi dòng Gram mới hơn đang lấn);
 	  - dòng đã hết hạn (`valid_upto` trước `ngay`) thì bỏ hạn kết thúc;
-	  - cùng ngày nhiều đơn vị thì chon_gia_ap_dung lấy dòng ghi sau cùng.
+	  - cùng ngày nhiều đơn vị thì chon_gia_ap_dung lấy dòng ghi sau cùng; xác
+	    nhận lại giá cùng ngày mà dòng đơn vị khác ghi sau đang lấn thì chạm
+	    lại dòng (vòng 2).
 	"""
 	bang = bang_gia_mua()
 	ngay = str(ngay)[:10]
 	co = frappe.get_all("Item Price", filters={"item_code": ma_hang, "price_list": bang, "uom": dvt,
 		"supplier": ["is", "not set"], "customer": ["is", "not set"], "batch_no": ["is", "not set"]},
-		fields=["name", "price_list_rate", "valid_from", "valid_upto"],
+		fields=["name", "price_list_rate", "valid_from", "valid_upto", "modified"],
 		order_by="valid_from desc, modified desc", limit_page_length=1)
 	if co:
 		r = co[0]
@@ -228,7 +240,11 @@ def ghi_gia(ma_hang, dvt, gia, ngay, ghi_chu_sua, ghi_chu_them):
 		den = str(r.get("valid_upto") or "")[:10]
 		het_han = bool(den) and den < ngay
 		if not dang_ke(cu, gia):
-			if (tu and tu >= ngay) and not het_han:
+			# Codex #838 vòng 2: cùng ngày mà dòng đơn vị khác ghi SAU đang lấn
+			# thì vẫn chạm lại dòng này (modified mới) để giá vừa xác nhận thắng.
+			if (tu and tu > ngay) and not het_han:
+				return ""
+			if tu == ngay and not het_han and not _bi_lan_cung_ngay(ma_hang, bang, dvt, ngay, r.get("modified")):
 				return ""
 			doi = {"valid_from": max(tu, ngay) if tu else ngay}
 			if het_han:

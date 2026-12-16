@@ -107,6 +107,14 @@ def _():
 		tuple(frappe.db.get_value("Item Price", het, ["price_list_rate", "valid_upto"])), (30000.0, None))
 	o = ke_hoach_mua._don_vi([ma])[ma]
 	la("Kế hoạch mua hàng cùng giá theo Kg", o["gia_mua"], 30000.0)
+	# Codex #838 vòng 2: cùng ngày xác nhận lại giá cũ của đơn vị kia thì giá đó thắng lại.
+	bang_gia.dat_gia(ma, 25)
+	la("xác nhận lại 25 mỗi đơn vị kho cùng ngày: đọc lại 25", gia_mua.gia_kho([ma])[ma]["gia"], 25.0)
+	bang_gia.dat_gia(ma, 30000, dvt, 1000)
+	la("xác nhận lại 30.000 mỗi Kg cùng ngày: đọc lại 30", gia_mua.gia_kho([ma])[ma]["gia"], 30.0)
+	from vagabond import gia_von_tam
+	la("Giá vốn tạm tính đọc cùng giá", gia_von_tam._gia_ap_dung([ma], bang,
+		{ma: frappe.db.get_value("Item", ma, "stock_uom")}), {ma: 30.0})
 
 
 nen.cai_dat_rieng_cho_tep(__name__, "Buying Settings")
