@@ -16,6 +16,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Lô chi MB: tên ngân hàng có chi nhánh và khai tài khoản ngay trên lô
 - Lô chi MB: MB trừ cả lô một dòng sao kê
 
+## v839
+- Xuất hoá đơn công ty (hoá đơn đỏ, VAT) cho khách
+- Tặng quà khách VIP: nhắc đóng đợt đã hết hạn
+- Sao kê chưa có chứng từ: tiền đơn web và chữ VAGABOND1
+
 ## v838
 - Xem phiếu chi trả trước theo khuôn hồ sơ APP
 - Gỡ hoá đơn đã nối nhầm vào phiếu chi

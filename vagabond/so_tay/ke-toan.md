@@ -699,6 +699,23 @@ Màn bày các khoản hai tin 08:00 của nhóm Kế toán đang nhắc, cộng
 - Chip Khác số tiền: bấm để mở bút toán, chọn đủ dòng.
 - Chỉ tính khoản từ 01/11/2026 ở tài khoản chính công ty; không tính quỹ tạm ứng và tài khoản ảo của điểm bán.
 
+## Sao kê chưa có chứng từ: tiền đơn web và chữ VAGABOND1
+Từ khoá: VAGABOND1, tài khoản ảo chung, tài khoản ảo mặc định, đơn web, DW, nội dung chuyển khoản lạ, tiền của Sales hay D1, nguồn tiền
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Sao kê chưa có chứng từ (/sao-ke-chua-co-chung-tu) | dòng 🏷️ nguồn tiền |
+
+Chữ "VAGABOND1" trong nội dung chuyển khoản là tên ngân hàng tự đặt cho tài khoản ảo chung của công ty, không phải tên điểm bán. Tài khoản này nhận tiền đơn đặt trên web (mã DW) và các điểm chưa có tài khoản ảo riêng. Ở bảng Dò tiền chuyển khoản, khoản này mang nhãn "Tài khoản ảo chung (đơn web, điểm chưa khai riêng)".
+
+**Các bước**
+1. Mở Kế toán, bấm Sao kê chưa có chứng từ, chip [[Tiền vào]].
+2. Khoản nào nội dung có mã đơn web thì dưới dòng có 🏷️ "Đơn web DW-...". Gõ mã DW vào ô tìm để lọc.
+
+**Lưu ý**
+- Khoản vào tài khoản ảo (VAGABOND1 và tài khoản ảo điểm bán) không nằm ở màn này: máy đối chiếu theo đơn.
+- Đơn web huỷ trên Pancake mà khách đã trả tiền nằm ở màn Đơn đã huỷ, trạng thái Chờ hoàn: Sales xử lý hoàn hoặc chuyển tiền sang đơn mới ở đó.
+
 ## Duyệt bút toán máy soạn cho tiền đối tác về
 Từ khoá: tiền đối tác về, quẹt thẻ Shinhan, Shinhan thanh toan cho MID, OnePay tạm ứng, Payoo, thu hộ, tài khoản chờ tiền về, máy soạn sẵn, duyệt cả loạt
 
