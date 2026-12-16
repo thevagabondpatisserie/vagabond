@@ -161,7 +161,9 @@ CUA_NGO = {
 	"ghim.py": ["lay", "luu"],
 	# v570: trang Cài đặt lõi và API trên app. Phép thuần (bo_cuc, gia_tri,
 	# ep_kieu, kiem_thay_doi, kiem_dong_bang) KHÔNG mở ra ngoài.
-	"doi_soat_vendor.py": ["bill_doi_tac", "bo_chon_tien_ve", "chi_tiet", "chon_tien_ve", "cua_hoa_don", "doc_hop_thu_ngay", "doc_lai_thu", "doi_chieu_lai", "ds", "ds_thu", "dung_ban_sua", "duyet_nguon", "hop_thu", "nhan", "quet_email", "suc_khoe", "tai_len", "tai_thu_goc", "thu_ket_noi", "tu_choi_nguon", "ung_vien_tien_ve", "xac_nhan_noi", "xac_nhan_nguon", "xem_truoc"],
+	"doi_soat_vendor.py": ["bill_doi_tac", "bo_chon_tien_ve", "chi_tiet", "chon_tien_ve", "cua_hoa_don", "doc_hop_thu_ngay", "doc_lai_tep", "doc_lai_thu", "doi_chieu_lai", "ds", "ds_thu", "dung_ban_sua", "duyet_nguon", "hop_thu", "nhan", "quet_email", "suc_khoe", "tai_len", "tai_thu_goc", "thu_ket_noi", "tu_choi_nguon", "ung_vien_tien_ve", "xac_nhan_noi", "xac_nhan_nguon", "xem_truoc"],
+	# v866: chứng từ chi thẻ tín dụng không thuộc Meta (kế toán chọn tài khoản).
+	"chi_the_khac.py": ["ghi_so_chi_the", "lap_chi_the", "quyet_trung_the", "soan_chi_the", "tim_tk_chi"],
 	"cai_dat_loi.py": ["lay", "luu", "tim_lien_ket"],
 	# v550: trừ kho từng món và trừ bù. tru_bu, tru_bu_kho, xuat_ds là nội bộ
 	# (hook, việc nền, adapter Excel), không mở ra ngoài.

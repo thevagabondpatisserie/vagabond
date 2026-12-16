@@ -1472,6 +1472,57 @@ beFood không gửi file đối soát qua email. Kế toán tải tệp Báo cá
 - Đơn không thành công có thu nhập 0 thì máy bỏ qua.
 - Bill BeFood chưa có báo cáo thì hiện Chờ báo cáo ở màn Bill chưa khớp đối tác, không gửi tin nhắc.
 
+## Đối soát thẻ tín dụng: dòng Meta tự nối với bút toán Chi phí Meta
+Từ khoá: thẻ tín dụng, Shinhan, FACEBK, Meta, chưa nối, Chi phí Meta, sao kê thẻ, chi khác, bút toán Meta
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Đối soát nhà cung cấp (nhóm Thẻ tín dụng), Chi phí Meta | [[Đối chiếu lại]] |
+
+Dòng FACEBK trên sao kê thẻ nối theo màn **Chi phí Meta**, không cần làm hai lần:
+- Bút toán Meta của tháng đã ghi sổ: dòng thành Đã nối, ghi tên bút toán. Bản gõ tay và bản từ thư của cùng giao dịch nối chung một bút toán.
+- Kế toán bấm "Đã ghi ở chứng từ khác" ở Chi phí Meta: dòng thành Đã nối, ghi lý do.
+- Chưa ghi sổ: dòng ghi "Chờ bút toán Chi phí Meta tháng ...". Vào Chi phí Meta lập và ghi sổ; mỗi giờ máy đối chiếu lại.
+
+Dòng trả nợ thẻ, lãi: Không áp dụng. Chi khác không thuộc Meta (Frappe Cloud, Zalo, nhà hàng, phí thường niên): xem mục dưới.
+
+## Đối soát thẻ tín dụng: soạn chứng từ chi cho khoản không thuộc Meta
+Từ khoá: thẻ tín dụng, Shinhan, chi khác, chứng từ chi, 3411, soạn chứng từ chi, Frappe Cloud, Zalo, phí thường niên, hoàn tiền thẻ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Đối soát nhà cung cấp (nhóm Thẻ tín dụng), Nguồn đối soát | [[Soạn chứng từ chi]] |
+
+Máy soạn sẵn chứng từ cho từng giao dịch thẻ: ngày giao dịch, số tiền, đơn vị chấp nhận thẻ, Có 3411. Kế toán chỉ chọn tài khoản chi rồi ghi sổ.
+1. Mở nguồn sao kê thẻ, chip **Cần xem**. Dòng chi không thuộc Meta có nút **Soạn chứng từ chi**.
+2. Bấm nút. Chọn **Dùng tài khoản gợi ý** (máy lấy tài khoản lần trước đã ghi cho cùng đơn vị) hoặc **Chọn tài khoản khác** rồi gõ số hiệu hay tên để tìm.
+3. Chọn **Ghi sổ ngay** (Kế toán trưởng) hoặc **Lưu nháp** để người có quyền ghi sổ xem sau. Nháp đã có thì bấm lại nút, chọn **Ghi sổ nháp**.
+- Dòng thành Đã nối, ghi tên chứng từ chi. Bản gõ tay và bản từ thư của cùng giao dịch ra MỘT chứng từ.
+- Hoàn tiền (refund) ghi ngược: Nợ 3411, Có tài khoản đã chọn.
+- Không chọn được tài khoản công nợ, tiền, tài khoản nhóm hay chính 3411.
+- Dòng FACEBK không có nút này: ghi ở màn Chi phí Meta.
+
+## Đối soát: dòng chưa có hoá đơn bán và đọc lại tệp tải tay bị lỗi
+Từ khoá: không thấy chứng từ, chưa có hoá đơn bán, hoá đơn nháp, OnePay, đơn Pancake, đọc lại tệp, mẫu chưa nhận, beFood, lỗi tệp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Đối soát nhà cung cấp, Nguồn đối soát | [[Đọc lại tệp]], [[Đối chiếu lại]] |
+
+**Dòng "Không thấy chứng từ" của OnePay**
+Đọc ghi chú dưới dòng:
+- "đã có hoá đơn nháp ...": máy tự ghi sổ hoá đơn cuối ngày giao rồi tự nối dòng. Kế toán không cần làm gì.
+- "chưa có hoá đơn nào": khách trả trước nhiều hôm. Máy tự lập hoá đơn vào ngày giao rồi tự nối dòng. Quá ngày giao mà dòng vẫn còn thì báo kỹ thuật.
+- "có 2 giao dịch OnePay" hoặc "đã có hoá đơn ... nhưng không nối được": kế toán xem lại dòng đó (khách trả hai lần, tiền thêm, khác phương thức).
+
+Nút Xác nhận của nguồn mở khi mọi dòng đã nối.
+
+**Tệp tải tay bị lỗi, nằm ở "Mẫu chưa nhận"**
+Tệp tải lên trước khi máy có cách đọc mẫu đó (ví dụ beFood tải trước v765) nằm ở chip "Mẫu chưa nhận", trạng thái Lỗi tệp.
+1. Mở nguồn đó.
+2. Bấm [[Đọc lại tệp]]. Máy đọc lại đúng tệp đã lưu, nguồn chuyển sang đúng đối tác (ví dụ beFood), phần giám đốc đã duyệt giữ nguyên.
+3. Máy vẫn báo chưa đọc được thì gửi tệp cho kỹ thuật thêm mẫu.
+
 ## Đối soát Grab for Business, Xanh SM, Be, thẻ Shinhan tải tay hằng tháng
 Từ khoá: Grab for Business, Xanh SM doanh nghiệp, Be for Business, thẻ tín dụng Shinhan, tải tay, thư đối soát chưa về, chưa nối, hoá đơn mua cả kỳ
 

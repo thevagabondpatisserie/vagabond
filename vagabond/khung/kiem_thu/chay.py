@@ -539,6 +539,9 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_cham_cong_823,
 	# v797 đối soát nhà cung cấp: tải tay đã duyệt thôi báo thư chưa về; lượt mỗi giờ nối lại Chuyến đi (chị Dung 12/12/2026).
 	thu_doi_soat_tai_tay_795,
+	# v839 đối soát: dòng nguồn không nén chữ, ghi chú OnePay chưa có hoá đơn, Đọc lại tệp tải tay lỗi (chị Dung 16/12/2026).
+	thu_doi_soat_giao_dien_836,
+	thu_chi_the_khac_840,
 	# v798 hồ sơ giám đốc không bắt buộc bằng THPT, sơ yếu lý lịch (anh Việt 12/12/2026).
 	thu_ho_so_giam_doc_798,
 	# v800 vai riêng VGB - Cài đặt nhân sự (anh Việt 13/12/2026).
