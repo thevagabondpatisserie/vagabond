@@ -38,6 +38,10 @@ Việc Bếp / Kho: Sau mỗi bản, đọc Việc của bạn trên bảng Bả
 Việc Kế toán / Thu mua: Sau mỗi bản, đọc Việc của bạn trên bảng Bản mới rồi bấm Đã đọc. | Xem Có gì mới và việc của bộ phận sau mỗi bản
 Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản mới rồi bấm Đã đọc. | Xem Có gì mới và việc của bộ phận sau mỗi bản
 
+## v838
+- Xem phiếu chi trả trước theo khuôn hồ sơ APP
+- Gỡ hoá đơn đã nối nhầm vào phiếu chi
+
 ## v837
 - Nhận đơn khách gọi món tại bàn qua QR
 - Chọn tiếng chuông báo đơn gọi món tại bàn
