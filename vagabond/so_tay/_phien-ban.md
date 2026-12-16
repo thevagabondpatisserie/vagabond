@@ -38,6 +38,11 @@ Việc Bếp / Kho: Sau mỗi bản, đọc Việc của bạn trên bảng Bả
 Việc Kế toán / Thu mua: Sau mỗi bản, đọc Việc của bạn trên bảng Bản mới rồi bấm Đã đọc. | Xem Có gì mới và việc của bộ phận sau mỗi bản
 Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản mới rồi bấm Đã đọc. | Xem Có gì mới và việc của bộ phận sau mỗi bản
 
+## v839
+- Xuất hoá đơn công ty (hoá đơn đỏ, VAT) cho khách
+- Tặng quà khách VIP: nhắc đóng đợt đã hết hạn
+- Sao kê chưa có chứng từ: tiền đơn web và chữ VAGABOND1
+
 ## v838
 - Xem phiếu chi trả trước theo khuôn hồ sơ APP
 - Gỡ hoá đơn đã nối nhầm vào phiếu chi

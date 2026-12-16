@@ -151,7 +151,7 @@ def cong_ty_cua_tk():
 	return {r["name"]: r.get("company") or "" for r in bank_account_cong_ty()}
 
 
-def dong_cua(g, chieu, nhan=None, cty_tk=None, cho=None):
+def dong_cua(g, chieu, nhan=None, cty_tk=None, cho=None, bang_va=None):
 	"""Một dòng của màn cho một khoản do tien_vao, tien_ra đọc: MỘT chỗ gọi tcc.dong_man, cho cả màn
 	và cửa duyệt (sao_ke_duyet đọc lại bút toán máy soạn ở đây, không tự tính lần hai).
 
@@ -162,7 +162,7 @@ def dong_cua(g, chieu, nhan=None, cty_tk=None, cho=None):
 	cty = cty_tk.get(g.get("tk")) or ""
 	if chieu == VAO and cty not in cho:
 		cho[cty] = tk_cho_doi_tac(cty)
-	return tcc.dong_man(g, chieu, g["con"], nhan, cho.get(cty) if chieu == VAO else None)
+	return tcc.dong_man(g, chieu, g["con"], nhan, cho.get(cty) if chieu == VAO else None, bang_va)
 
 
 @frappe.whitelist()
@@ -174,6 +174,9 @@ def danh_sach(chieu="", nhom="", so_ngay=0, tu_khoa=""):
 	nhan = _nhan_tk()
 	cty_tk, cho = cong_ty_cua_tk(), {}
 	tk = tk_cong_ty()
+	# v839: khoản tiền vào mang mã đơn web DW ghi rõ "Đơn web DW-...". Codex #812: khoản vào tài
+	# khoản ảo (VAGABOND1 và tài khoản ảo điểm bán) KHÔNG vào màn này (tien_vao chỉ lấy tài khoản
+	# chính, các khoản đó đối chiếu theo đơn), nên không truyền bảng tài khoản ảo.
 	tho = [dong_cua(g, VAO, nhan, cty_tk, cho) for g in tien_vao(0, tk)] + \
 		[dong_cua(g, RA, nhan, cty_tk, cho) for g in tien_ra(0, tk)]
 	from frappe.utils import nowdate
