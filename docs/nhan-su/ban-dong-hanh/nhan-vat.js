@@ -14,7 +14,7 @@
     ['banh-sung-bo','Bánh Sừng Bò','Thơm một chút bơ, vui cả một ngày.','#f9e7bb'],
     ['rua-cham-rai','Rùa Chậm Rãi','Cứ thong thả, mình cùng tiến lên.','#d9eee3'],
     ['chim-se','Chim Sẻ','Một cục bông mang theo chuyện nhỏ.','#ede0ce'],
-    ['am-tra','Ấm Trà','Ngồi lại một chút, ấm lòng một chút.','#f0dcd1'],
+    ['than-den','Thần Đèn','Mỗi ngày một điều ước nhỏ.','#eee1d7'],
     ['trang-ram','Trăng Rằm','Dịu dàng soi một góc ngày của bạn.','#f1eccd']
   ];
   var poses = [['chao','Chào'],['vuon-vai','Vươn vai'],['ngu','Ngủ']];
@@ -104,11 +104,11 @@
     function line(a,b,c){var n=Math.ceil(Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]),Math.abs(b[2]-a[2])));for(var j=0;j<=n;j++){var t=n?j/n:0;put(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t,c);}}
     return {put:put,ball:ball,line:line,cells:cells};
   }
-  function mesh(v,parent){
+  function mesh(v,parent,smooth){
     var data=Array.from(v.cells.values());if(!data.length)return;
     var m=new THREE.InstancedMesh(geometry,material,data.length), matrix=new THREE.Matrix4(),color=new THREE.Color();
-    data.forEach(function(c,i){matrix.makeTranslation(c[0],c[1],c[2]);m.setMatrixAt(i,matrix);color.set(c[3]);color.multiplyScalar(1-((Math.abs(c[0]*13+c[1]*7+c[2]*3)%5)*.002));m.setColorAt(i,color);});
-    m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;m.userData.voxels=data;parent.add(m);
+    data.forEach(function(c,i){matrix.makeTranslation(c[0],c[1],c[2]);m.setMatrixAt(i,matrix);color.set(c[3]);if(!smooth)color.multiplyScalar(1-((Math.abs(c[0]*13+c[1]*7+c[2]*3)%5)*.002));m.setColorAt(i,color);});
+    m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;m.userData.voxels=data;parent.add(m);return m;
   }
   function flower(v,x,y,z){v.put(x,y,z,P.gold);[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(a){v.put(x+a[0],y+a[1],z,P.pink);});}
   function build(id,pose,level){
@@ -160,38 +160,42 @@
       if(k>=2)body.line([2,-2,4],[2,-5,4],P.mint);
       if(k===3){flower(extra,2,-3,5);body.line([-3,-4,-3],[-3,-6,-3],P.brown);}
     }else if(id==='banh-sung-bo'){
-      // Bảy đốt đối xứng. Rãnh chéo xuyên tiết diện nên lộ trên cả vỏ trước và sau.
-      var width=r+3;
-      for(var bx=-width;bx<=width;bx++)for(var by=-5;by<=7;by++){
-        var ax=Math.abs(bx),centerY=2-3.5*Math.pow(ax/width,2);
-        var band=(ax+.4*(by-2))*9/width;
-        var distance=Math.min.apply(null,[3.5,5.5,7.5].map(function(edge){return Math.abs(band-edge);}));
-        var groove=distance<.35;
-        // Đốt phồng hơn đáy rãnh đúng một khối theo cả chiều cao và chiều sâu.
-        var ry=4.5-ax*.36-(groove?1:0),rz=4.3-ax*.32-(groove?1:0);
-        for(var bz=-5;bz<=5;bz++){
-          if(ry>0&&rz>0&&Math.pow((by-centerY)/ry,2)+Math.pow(bz/rz,2)<=1)
-            head.put(bx,by,bz,distance<.6?P.wood:P.gold);
+      // Vòm ngoài tròn rộng, khoét hõm cong ở giữa, hai mũi quặp vào trong.
+      var width=r+1, topRows=[9,9,9,9,8,7,6,4,1], bottomRows=[1,1,0,-1,-2,-4,-5,-4,-2];
+      for(var bx=-width;bx<=width;bx++){
+        var ax=Math.abs(bx),u=ax*8/width,index=Math.min(7,Math.floor(u)),fraction=u-index;
+        var top=Math.round((topRows[index]*(1-fraction)+topRows[index+1]*fraction)*width/8);
+        var bottom=Math.round((bottomRows[index]*(1-fraction)+bottomRows[index+1]*fraction)*width/8);
+        for(var by=bottom;by<=top;by++){
+          var middle=(top+bottom)/2,half=(top-bottom+1)/2;
+          var depth=Math.max(1,Math.round((4.2-u*.28)*Math.sqrt(Math.max(0,1-Math.pow((by-middle)/(half+.5),2)))));
+          // Bốn rãnh cong chéo, mỗi hàng một khối, chừa đỉnh vàng liền.
+          var groove=by<top-1&&[4.5,7].some(function(edge){return ax===Math.round((edge-.42*(by-2)+.012*Math.pow(by-2,2))*width/8);});
+          if(ax<=2&&by>=0&&by<=4)groove=false;
+          for(var bz=-depth;bz<=depth;bz++){
+            var color=groove?P.wood:(by===top||(!groove&&by===top-1&&Math.abs(bz)>=depth)?'#ffe3a3':P.gold);
+            head.put(bx,by,bz,color);
+          }
         }
       }
       [-1,1].forEach(function(sign){
-        body.ball(sign*2,-3,1,1,.7,1.3,'#d8aa62');
+        body.ball(sign*2,-1,1, .8,1,1,'#d8aa62');
       });
-      faceZ=4;faceY=2;armX=r-1;armY=0;armColor=P.gold;
+      faceZ=4;faceY=3;armX=r-1;armY=0;armColor=P.gold;
     }else if(id==='rua-cham-rai'){
       // Các ô lục giác so le theo vòm mai.
-      body.ball(0,-3,-2,r,4+k*.4,r,function(x,y,z){
+      body.ball(0,-2,-2,r,5+k*.4,r,function(x,y,z){
         var band=Math.floor((y+12)/3),hx=((x+(band%2)*2)%4+4)%4;
         return hx===0||((y+12)%3===0&&(hx===1||hx===3))?'#528964':P.leaf;
       });
       body.ball(0,-6,-2,r,1,r,P.cream);
-      body.ball(0,-3,4,1.6,1.8,3,P.mint);
-      head.ball(0,-1,7,3+k*.3,3,3,P.mint);faceZ=10;faceY=0;
+      body.ball(0,-2,4,2,2.8,3,P.mint);
+      head.ball(0,0,7,3+k*.3,3.5,3,P.mint);faceZ=10;faceY=1;
       [-1,1].forEach(function(sign){[-5,2].forEach(function(z){body.ball(sign*(r-1),-7,z,1.7,1.2,2,P.mint);});});
       body.line([0,-5,-r-1],[0,-6,-r-4],P.mint);
-      armX=r;armY=-4;armZ=6;armColor=P.mint;
-      if(k>=2)flower(extra,0,2,-2);
-      if(k===3){flower(extra,-3,0,-5);flower(extra,3,0,-5);}
+      armX=r-1;armY=-2;armZ=5;armColor=P.mint;
+      if(k>=2)flower(extra,0,4,-2);
+      if(k===3){flower(extra,-3,2,-5);flower(extra,3,2,-5);}
     }else if(id==='chim-se'){
       head.ball(0,0,0,r,r+1,r*.8,P.light);head.ball(0,-2,3,r-1,4,2,P.cream);
       faceZ=Math.round(r*.8);faceY=2;head.ball(0,0,faceZ,1.5,1,2,P.gold);head.put(0,0,faceZ+2,P.wood);
@@ -201,16 +205,46 @@
       armX=r-1;armY=-2;armColor=P.brown;armShape=[1.5,3,2.5];
       if(k>=2)head.line([0,6,0],[1,8,-1],P.brown);
       if(k===3){flower(extra,3,5,2);body.ball(0,-5,0,4,1,4,P.mint);}
-    }else if(id==='am-tra'){
-      head.ball(0,0,0,r,r*.8,r*.8,P.wood);faceZ=Math.round(r*.8);faceY=1;
-      head.ball(0,5,0,r-1,1,r*.75,P.brown);head.ball(0,6,0,1.5,1.2,1.5,P.gold);
-      // Quai rỗng bên trái, vòi dài bên phải, đều có bề dày thật.
-      for(var a2=0;a2<Math.PI*2;a2+=.12){body.put(-r+Math.cos(a2)*3,Math.sin(a2)*3,0,P.brown);body.put(-r+Math.cos(a2)*3,Math.sin(a2)*3,-1,P.brown);}
-      body.ball(r,-1,0,3,2,2,P.wood);body.ball(r+2,1,0,1.5,3,1.5,P.wood);body.put(r+2,4,0,P.ink);
-      body.ball(0,-5,0,r-1,1,r*.7,P.brown);armX=3;armY=-3;armZ=4;armColor=P.light;armShape=[1,1.5,1];
-      extra.line([0,8,0],[1,9,0],P.cream);extra.line([1,10,0],[0,11,0],P.cream);
-      if(k>=2){head.line([-3,-2,faceZ],[3,-2,faceZ],P.gold);head.line([-3,-2,-faceZ],[3,-2,-faceZ],P.gold);}
-      if(k===3)flower(extra,0,-1,faceZ+1);
+    }else if(id==='than-den'){
+      // Đèn đồng có chân, quai rỗng và vòi; khói luôn mọc trực tiếp từ vòi.
+      var brass='#c99b55', brassLight='#e5bc77', smokeEdge='#d9c6ee';
+      var lampR=3+k*.35, smokeY=pose==='ngu'?0:(pose==='vuon-vai'?6:4);
+      body.ball(0,-7,0,lampR,1.8,2.6,brass);
+      body.ball(0,-9,0,2.5, .8,2,brassLight);
+      body.ball(0,-5,0,2, .7,1.8,brassLight);
+      for(var loop=0;loop<Math.PI*2;loop+=.12)
+        body.ball(-lampR+Math.cos(loop)*2,-6.5+Math.sin(loop)*1.8,0,.7,.7,.8,brass);
+      var tube=function(v,a,b,color,radius){
+        var steps=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])*3);
+        for(var step=0;step<=steps;step++){
+          var t=steps?step/steps:0;
+          v.ball(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t,radius,radius,radius,color);
+        }
+      };
+      tube(body,[2,-7,0],[6,-4,0],brassLight,1.1);
+      // Thân xoáy thu nhỏ liên tục tới miệng vòi, đầu một màu cả mặt sau.
+      var smokeR=(3+k*.45)*1.2, neckY=smokeY-smokeR;
+      var smokePath=[[6,-4,0],[5,-3,0],[3,-3,-1],[-1,Math.max(neckY-2,-5),0],[0,neckY,0]];
+      for(var si=1;si<smokePath.length;si++)
+        tube(head,smokePath[si-1],smokePath[si],smokeEdge,.8+si*.35);
+      head.ball(0,neckY,0,2.3,.55,2.3,'#f9c9a8');
+      tube(head,[0,smokeY+smokeR-.5,0],[1,smokeY+smokeR+1,0],'#f9c9a8',.9);
+      tube(head,[1,smokeY+smokeR+1,0],[2,smokeY+smokeR+1.2,0],'#f9c9a8',.7);
+      head.ball(0,smokeY,0,smokeR,smokeR,smokeR,'#ffe3a3');
+      faceY=smokeY;faceZ=4;armX=Math.ceil(smokeR);armY=smokeY-6;armZ=2;armColor='#f9c9a8';
+      function wishStar(x,y,z){
+        extra.put(x,y,z,P.gold);extra.put(x-1,y,z,P.gold);extra.put(x+1,y,z,P.gold);
+        extra.put(x,y-1,z,P.gold);extra.put(x,y+1,z,P.gold);
+      }
+      if(k>=2)wishStar(-6,smokeY+2,0);
+      if(k===3){
+        wishStar(5,smokeY+4,-1);wishStar(-5,smokeY-3,2);
+        [-1,1].forEach(function(side){
+          body.line([-2,-7,side*2],[0,-6,side*3],brassLight);
+          body.line([0,-6,side*3],[2,-7,side*2],brassLight);
+        });
+      }
+      if(pose==='vuon-vai')wishStar(0,smokeY+6,0);
     }else{
       r+=1;head.ball(0,1,0,r,r,4,P.moon);faceZ=4;faceY=2;armColor=P.moon;armX=r-1;armY=-2;
       [[-2,3,-3],[3,0,-3],[-2,-2,-3]].forEach(function(c){head.ball(c[0],c[1],c[2],1.5,1.5,1,'#e6cb86');});
@@ -230,9 +264,9 @@
       star(-r,4,2);if(k>=2)star(r,0,2);if(k===3)star(3,r,1);
     }
     // Nét mặt dùng lưới nhỏ hơn, khối thân vẫn kín khít.
-    mesh(body,root);
-    var faceGroup=new THREE.Group();mesh(head,faceGroup);root.add(faceGroup);
-    var detail=voxels(),unit=.25, eyeX=id==='banh-sung-bo'?1.25:(id==='be-sen'?1.5:2);
+    var bodyMesh=mesh(body,root);if(bodyMesh)bodyMesh.userData.part='body';
+    var faceGroup=new THREE.Group();mesh(head,faceGroup,id==='than-den');root.add(faceGroup);
+    var detail=voxels(),unit=.25, eyeX=id==='banh-sung-bo'?1.75:(id==='be-sen'?1.5:2);
     // Nét mặt bám đúng bề mặt cong, không treo ngoài đầu khi nhìn bên.
     var surfaces=new Map();
     head.cells.forEach(function(v){var key=v[0]+','+v[1];surfaces.set(key,Math.max(surfaces.has(key)?surfaces.get(key):-Infinity,v[2]));});
@@ -267,13 +301,51 @@
       for(var smile=-1;smile<=1;smile++)dot(smile*.25,faceY-1.5,faceZ+.65,P.brown);
     }
     var features=new THREE.Group();mesh(detail,features);features.scale.setScalar(unit);faceGroup.add(features);
-    if(pose==='ngu'){faceGroup.rotation.x=.30;faceGroup.position.y=-.7;}
+    if(id==='than-den'&&pose==='chao'){faceGroup.rotation.x=.06;}
+    if(pose==='ngu'&&id!=='than-den'){faceGroup.rotation.x=.30;faceGroup.position.y=-.7;}
     // Tay liền trục lưới: tay áo tới ngực, bàn tay nhỏ dựng đứng, không chạm mặt.
     var arms=voxels(),chestY=id==='banh-sung-bo'?0:(id==='rua-cham-rai'||id==='chu-tieu'?-4:-3);
     [-1,1].forEach(function(sign){
       var z=id==='chu-tieu'?4:Math.max(faceZ,armZ)+1;
+      if(id==='than-den'){
+        var shoulder=[sign*2,armY,1];
+        var elbow=[sign*3,armY-1,3];
+        var hand=[sign,armY,4];
+        if(pose==='vuon-vai'){
+          shoulder=[sign*(armX-1),smokeY-2,1];
+          elbow=[sign*(armX+1),smokeY,1];hand=[sign*(armX+2),smokeY+4,1];
+        }
+        if(pose==='ngu'){
+          shoulder=[sign*(armX-1),smokeY-2,1];
+          elbow=[sign*armX,smokeY-3,3];hand=[sign*armX,smokeY-4,3];
+        }
+        tube(arms,shoulder,elbow,armColor,1.2);tube(arms,elbow,hand,armColor,1.2);
+        return;
+      }
+      if(id==='rua-cham-rai'){
+        var shoulder=id==='rua-cham-rai'?[sign*(r-2),-3,2]:[sign*2,armY,1];
+        var elbow=[sign*armX,armY,armZ];
+        var hand=pose==='vuon-vai'?[sign*(armX+2),armY+6,armZ]:
+          (pose==='ngu'?[sign*(armX+1),armY-2,armZ]:[sign,armY-1,id==='rua-cham-rai'?10:4]);
+        // Khối tay dày nối nhau qua mặt voxel từ vai đến bàn tay.
+        [ [shoulder,elbow], [elbow,hand] ].forEach(function(segment){
+          var a=segment[0],b=segment[1],steps=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])*3);
+          for(var j=0;j<=steps;j++){
+            var t=j/steps;arms.ball(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t,1.2,1.2,1.2,armColor);
+          }
+        });
+        return;
+      }
+      if(id==='banh-sung-bo'){
+        if(pose==='vuon-vai'){
+          // Hai tay dày hai khối, gốc ngang má, vươn ra khỏi vòm bánh.
+          for(var thick=0;thick<2;thick++)for(var deep=0;deep<2;deep++)
+            arms.line([sign*(r+thick),faceY-1,deep],
+              [sign*(r+4+thick),faceY+5,deep],P.gold);
+        }
+        return;
+      }
       if(pose==='chao'){
-        if(id==='banh-sung-bo')return;
         arms.line([sign*armX,chestY+1,armZ],[sign*2,chestY,z],armColor);
         arms.line([sign*armX,chestY,armZ],[sign*2,chestY-1,z],armColor);
         if(id==='be-sen')arms.ball(sign,chestY,z,1,1.6,1,P.leaf);
@@ -291,7 +363,7 @@
         arms.line([sign*armX,armY,armZ],[sign*(armX+1),armY-2,armZ],armColor);
       }
     });
-    mesh(arms,root);
+    var armMesh=mesh(arms,root,id==='than-den');if(armMesh)armMesh.userData.part='arms';
     if(pose==='ngu'){
       var sleepTop=id==='rua-cham-rai'?2:(id==='chu-tieu'?r+4:r+2);
       [[r+1,sleepTop-1,2],[r+3,sleepTop+2,0]].forEach(function(c){extra.line([c[0],c[1]+2,c[2]],[c[0]+2,c[1]+2,c[2]],P.blue);extra.line([c[0]+2,c[1]+2,c[2]],[c[0],c[1],c[2]],P.blue);extra.line([c[0],c[1],c[2]],[c[0]+2,c[1],c[2]],P.blue);});
