@@ -184,3 +184,12 @@ def _hanh_vi():
 	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/ban_dong_hanh_874.js"], cwd=GOC, capture_output=True, text=True, timeout=120)
 	la("node xanh", (r.returncode, r.stderr[-600:]), (0, ""))
 	dung("đủ ca", "ca dat" in r.stdout)
+
+
+@ca("v875 Góc tĩnh toàn màn hình: logic chuỗi, mõ, tiếng, ba kiểu chạy thật trong node (hanh_vi/tinh_tam_toan_man_875.cjs); app nạp đúng tệp và đủ hình")
+def _tinh_tam_toan_man():
+	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/tinh_tam_toan_man_875.cjs"], cwd=GOC, capture_output=True, text=True, timeout=120)
+	la("node xanh", (r.returncode, r.stderr[-600:]), (0, ""))
+	js = JS.read_text(encoding="utf-8")
+	dung("app nạp tệp toàn màn hình, không còn hộp nhỏ", "tinh_tam_toan_man.js" in js and "bdhKhungTinh" not in js and "bdhTiengMo" not in js)
+	dung("tệp mã có trong app", (GOC / "vagabond/public/js/tinh_tam_toan_man.js").exists())

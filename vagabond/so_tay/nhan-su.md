@@ -721,22 +721,24 @@ Dưới nút chấm công có thẻ Đậu tích phước. Ai muốn có thể t
 - Không tự tặng mình được. Mỗi người tặng tối đa 20 hạt một ngày.
 
 ## Góc tĩnh: lần chuỗi tịnh tâm, gõ mõ tịnh khẩu
-Từ khoá: góc tĩnh, lần chuỗi, chuỗi hạt, tịnh tâm, gõ mõ, tịnh khẩu, tắt tiếng, chánh niệm, chấm công
+Từ khoá: góc tĩnh, lần chuỗi, chuỗi hạt, tịnh tâm, gõ mõ, tịnh khẩu, bạn cá, tắt tiếng, đổi kiểu chuỗi, chánh niệm, chấm công
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Mọi nhân viên | Chấm công (/cham-cong) | [[Lần chuỗi tịnh tâm]], [[Gõ mõ tịnh khẩu]], [[Lần một hạt]], [[Gõ một tiếng]], [[Tắt tiếng]] |
+| Mọi nhân viên | Chấm công (/cham-cong) | [[Lần chuỗi tịnh tâm]], [[Gõ mõ tịnh khẩu]], [[Dây dọc]], [[Vòng tròn]], [[Vắt tay]], nút Tiếng bật, [[Đóng]] |
 
-Dưới thẻ Pháp ngữ hôm nay có thẻ Góc tĩnh với hai ô. Lần chuỗi: mỗi lần bấm, bạn nhỏ nhắm mắt và chuỗi chạy một hạt. Gõ mõ: mỗi lần bấm là một tiếng mõ.
+Dưới thẻ Pháp ngữ hôm nay có thẻ Góc tĩnh với hai ô. Bấm vào là mở toàn màn hình, có tiếng.
 
 **Các bước**
 1. Mở Chấm công, bấm [[Lần chuỗi tịnh tâm]] hoặc [[Gõ mõ tịnh khẩu]].
-2. Bấm [[Lần một hạt]] hoặc [[Gõ một tiếng]], mỗi lần một hơi thở chậm.
-3. Đang ở quầy thì bấm [[Tắt tiếng]] trước khi gõ mõ.
-4. Bấm dấu X để đóng.
+2. Lần chuỗi: đưa ngón tay xoay vòng chuỗi (kiểu Vòng tròn), hoặc vuốt xuống (kiểu Dây dọc, Vắt tay). Mỗi hạt một tiếng gỗ nhẹ, đủ 18 hạt thì gặp hạt cái cài hoa sen và một tiếng chuông.
+3. Đổi kiểu chuỗi bằng ba nút ở đáy màn: [[Dây dọc]], [[Vòng tròn]], [[Vắt tay]]. Điện thoại nhớ kiểu đã chọn cho lần sau.
+4. Gõ mõ: chạm bất cứ đâu trên màn, bạn cá gõ một tiếng. Cứ 5 tiếng mõ thì có thêm một tiếng chuông.
+5. Đang ở quầy thì bấm nút Tiếng bật để tắt tiếng. Bấm [[Đóng]] để quay lại Chấm công.
 
 **Lưu ý**
 - Số hạt, số tiếng chỉ đếm cho lượt đang mở: không lưu, không điểm, không cần đủ số.
+- Không nghe tiếng thì gạt điện thoại khỏi chế độ im lặng.
 - Không ảnh hưởng chấm công.
 
 ## Đăng ký ca

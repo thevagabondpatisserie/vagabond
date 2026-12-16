@@ -26,7 +26,7 @@ function moi(traLoi) {
   var so = { ve: 0 };
   var g = {
     ra: ra, console: console, Promise: Promise, JSON: JSON, Math: Math, Date: Date, String: String, Object: Object, Number: Number,
-    location: { pathname: '/bep', search: '' }, window: {}, S: { user: 'nv@vi-du.test' },
+    location: { pathname: '/bep', search: '' }, window: {}, APPVER: '875', inNapJs: function () { return Promise.resolve(1); }, S: { user: 'nv@vi-du.test' },
     h: function (s) { return (s == null ? '' : String(s)).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); },
     errMsg: function (e) { return (e && e.message) || 'Lỗi'; },
     money: function (n) { return String(n); },
@@ -169,27 +169,27 @@ ca('Hũ đậu lỗi máy chủ: có câu lỗi và nút Thử lại; lỗi về
   });
 });
 
-ca('Góc tĩnh: chỉ hiện khi máy chủ trả phần mới; khung chuỗi xen hai màu hạt; bấm đếm đúng, mõ tắt tiếng được', function () {
+ca('Góc tĩnh: chỉ hiện khi máy chủ trả phần mới; hai ô dùng hình webp mới; bấm nạp mã toàn màn hình rồi mở đúng loại, mất mạng thì báo', function () {
   var g = moi(function () { return Promise.resolve({}); });
   dung('không phần mới: không Góc tĩnh', g.bdhGocTinh({}) === '');
   var html = g.bdhGocTinh({ ban_dong_hanh: { ma: '', so_ca: 0 } });
   dung('hai ô', dem(html, 'data-bdhtinh=') === 2 && html.indexOf('Lần chuỗi tịnh tâm') >= 0 && html.indexOf('Gõ mõ tịnh khẩu') >= 0);
-  var k0 = g.bdhKhungTinh('chuoi', 0), k1 = g.bdhKhungTinh('chuoi', 1);
-  dung('lượt chẵn lan-0..3 nghỉ nghi-le', k0.chay.join() === 'lan-chuoi-lan-0,lan-chuoi-lan-1,lan-chuoi-lan-2,lan-chuoi-lan-3' && k0.nghi === 'lan-chuoi-nghi-le');
-  dung('lượt lẻ lan-4..7 nghỉ nghi', k1.chay[0] === 'lan-chuoi-lan-4' && k1.chay[3] === 'lan-chuoi-lan-7' && k1.nghi === 'lan-chuoi-nghi');
-  dung('mõ', g.bdhKhungTinh('mo', 5).chay.join() === 'go-mo-go');
-  var phan = {};
-  var hop = g.ra; var cu = g.document.createElement;
-  g.document.createElement = function () { var el = cu(); el.querySelector = function (s) { return phan[s] || (phan[s] = { textContent: '', src: '' }); }; return el; };
-  g.document.body.contains = function () { return true; };
-  var r = g.bdhTinhTam('mo');
-  var bam = nut('data-bdhtinhbam', '1');
-  r.ov.onclick(bam); r.ov.onclick(bam); r.ov.onclick(bam);
-  dung('đếm 3 tiếng', r.st.dem === 3 && phan['[data-bdhtinhdem]'].textContent === '3 tiếng');
-  var tt = { textContent: 'Tắt tiếng' };
-  r.ov.onclick({ target: { closest: function (s) { return s === '[data-bdhtinhtieng]' ? tt : null; } } });
-  dung('tắt tiếng', g.bdhTatTieng === true && tt.textContent === 'Bật tiếng');
-  dung('loại lạ không mở', g.bdhTinhTam('xx') === undefined && hop);
+  dung('hình webp mới của bạn cá và hạt cái', html.indexOf('toan-man/ca-nghi.webp') >= 0 && html.indexOf('toan-man/cai-mo.webp') >= 0 && html.indexOf('tinh-tam/') < 0);
+  dung('loại lạ không mở', g.bdhTinhTam('xx') === undefined);
+  var nap = [], mo = [], loi = [];
+  g.inNapJs = function (d) { nap.push(d); return Promise.resolve(1); };
+  g.window.VGB_TINH_TAM = { mo: function (l) { mo.push(l); } };
+  g.toast = function (m) { loi.push(m); };
+  g.bdhTinhTam('mo');
+  return Promise.resolve().then(function () { return Promise.resolve(); }).then(function () {
+    dung('nạp đúng tệp có số phiên bản', nap.length === 1 && /^\/assets\/vagabond\/js\/tinh_tam_toan_man\.js\?v=/.test(nap[0]));
+    dung('mở loại mõ toàn màn hình', mo.join() === 'mo' && loi.length === 0);
+    g.inNapJs = function () { return Promise.reject(new Error('x')); };
+    g.bdhTinhTam('chuoi');
+    return Promise.resolve().then(function () { return Promise.resolve(); }).then(function () { return Promise.resolve(); });
+  }).then(function () {
+    dung('mất mạng: báo, không mở', loi.length === 1 && mo.length === 1);
+  });
 });
 
 Promise.all(cho).then(function () {
