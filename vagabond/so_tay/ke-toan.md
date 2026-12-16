@@ -1408,10 +1408,11 @@ Từ khoá: không thấy chứng từ, chưa có hoá đơn bán, hoá đơn nh
 
 **Dòng "Không thấy chứng từ" của OnePay**
 Đọc ghi chú dưới dòng:
-- "đã có hoá đơn nháp ...": máy tự ghi sổ hoá đơn cuối ngày giao rồi tự nối dòng.
-- "chưa tới ngày giao nên chưa có hoá đơn": khách trả trước nhiều hôm. Máy tự lập hoá đơn vào ngày giao, ghi sổ cuối ngày rồi tự nối dòng.
+- "đã có hoá đơn nháp ...": máy tự ghi sổ hoá đơn cuối ngày giao rồi tự nối dòng. Kế toán không cần làm gì.
+- "chưa có hoá đơn nào": khách trả trước nhiều hôm. Máy tự lập hoá đơn vào ngày giao rồi tự nối dòng. Quá ngày giao mà dòng vẫn còn thì báo kỹ thuật.
+- "có 2 giao dịch OnePay" hoặc "đã có hoá đơn ... nhưng không nối được": kế toán xem lại dòng đó (khách trả hai lần, tiền thêm, khác phương thức).
 
-Hai trường hợp này kế toán không cần làm gì. Nút Xác nhận của nguồn mở khi mọi dòng đã nối.
+Nút Xác nhận của nguồn mở khi mọi dòng đã nối.
 
 **Tệp tải tay bị lỗi, nằm ở "Mẫu chưa nhận"**
 Tệp tải lên trước khi máy có cách đọc mẫu đó (ví dụ beFood tải trước v765) nằm ở chip "Mẫu chưa nhận", trạng thái Lỗi tệp.

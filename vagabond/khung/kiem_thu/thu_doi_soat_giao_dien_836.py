@@ -24,61 +24,80 @@ def _d(so, tien=680000, ngay="2026-12-14"):
 
 @ca("v839 OnePay: dòng chưa có hoá đơn bán ghi rõ máy tự lập hoá đơn ngày giao, không bắt Sales hay kế toán làm gì")
 def _():
-	kq = K.khop_hoa_don("onepay", [_d("200040"), _d("200041", 650000)], [], hd_nhap={"200040": "HD-NHAP-1"})
+	kq = K.khop_hoa_don("onepay", [_d("200040"), _d("200041", 650000)], [],
+		hd_theo_so={"200040": dict(name="HD-NHAP-1", docstatus=0)})
 	la("cả hai vẫn chưa nối", [kq[0]["trang_thai"], kq[1]["trang_thai"]], ["Không thấy chứng từ"] * 2)
 	dung("đơn có hoá đơn nháp ghi tên hoá đơn nháp", "hoá đơn nháp HD-NHAP-1" in kq[0]["ghi_chu"])
-	dung("đơn chưa có hoá đơn: chưa tới ngày giao, máy tự lập", "chưa tới ngày giao" in kq[1]["ghi_chu"]
-		and "Máy tự lập hoá đơn vào ngày giao" in kq[1]["ghi_chu"])
+	dung("đơn chưa có hoá đơn: máy tự lập vào ngày giao", "chưa có hoá đơn nào" in kq[1]["ghi_chu"]
+		and "máy tự lập hoá đơn vào ngày giao" in kq[1]["ghi_chu"])
 	for g in (kq[0]["ghi_chu"], kq[1]["ghi_chu"]):
 		dung("không bảo báo Sales lên hoá đơn", "Sales" not in g)
-		dung("nói kế toán không cần làm gì", "Kế toán không cần làm gì" in g)
+		dung("nói kế toán không cần làm gì", "không cần làm gì" in g)
 	kq = K.khop_hoa_don("onepay", [_d("200041")], [])
-	dung("không truyền hoá đơn nháp vẫn chạy như cũ", "#200041 chưa tới ngày giao" in kq[0]["ghi_chu"])
+	dung("không truyền hoá đơn vẫn chạy như cũ", "#200041 chưa có hoá đơn nào" in kq[0]["ghi_chu"])
 	kq = K.khop_hoa_don("onepay", [dict(_d(""), ma_tham_chieu="KHONG-MA")], [])
 	la("dòng không có số đơn giữ câu cũ", kq[0]["ghi_chu"],
 		"Không có hoá đơn bán cùng mã hoặc cùng tiền trong khoảng ngày.")
 
 
-def _hd_nhap(kieu, dong_ds, si_ds, co_o=("custom_pancake_display_id", "vgb_huy")):
-	"""_hd_nhap_theo_so thật với bản giả lọc hoá đơn bán đúng theo bộ lọc gửi xuống."""
+@ca("v839 Codex #811: hai giao dịch cùng một đơn, hay hoá đơn đã ghi sổ mà không nối được, thì không hứa máy tự nối")
+def _():
+	uv = [dict(name="HD-1", ngay="2026-12-14", tien=680000, ma=["", "200040"], so_don="200040", tien_to="")]
+	kq = K.khop_hoa_don("onepay", [_d("200040"), _d("200040")], uv,
+		hd_theo_so={"200040": dict(name="HD-1", docstatus=1)})
+	la("dòng đầu nối, dòng sau không", [kq[0]["trang_thai"], kq[1]["trang_thai"]], ["Đã nối", "Không thấy chứng từ"])
+	dung("dòng sau mời kế toán xem lại", "Kế toán xem lại" in kq[1]["ghi_chu"] and "không cần làm gì" not in kq[1]["ghi_chu"])
+	kq = K.khop_hoa_don("onepay", [_d("200040"), _d("200040")], [],
+		hd_theo_so={"200040": dict(name="HD-N", docstatus=0)})
+	dung("hai giao dịch một đơn còn hoá đơn nháp: vẫn mời xem lại", all("Kế toán xem lại" in kq[i]["ghi_chu"] for i in (0, 1)))
+	kq = K.khop_hoa_don("onepay", [_d("200040")], [], hd_theo_so={"200040": dict(name="HD-1", docstatus=1)})
+	dung("hoá đơn đã ghi sổ nhưng không là ứng viên (khác phương thức, ngoài ngày): xem lại",
+		"đã có hoá đơn HD-1" in kq[0]["ghi_chu"] and "không cần làm gì" not in kq[0]["ghi_chu"])
+	kq = K.khop_hoa_don("onepay", [_d("200040"), dict(_d("200040"), loai="hoan")], [],
+		hd_theo_so={"200040": dict(name="HD-N", docstatus=0)})
+	dung("dòng hoàn cùng số đơn không tính là giao dịch thứ hai", "hoá đơn nháp HD-N" in kq[0]["ghi_chu"])
+
+
+def _hd_so(kieu, dong_ds, si_ds, co_o=("custom_pancake_display_id", "vgb_huy")):
+	"""_hd_theo_so thật với bản giả lọc hoá đơn bán đúng theo bộ lọc gửi xuống."""
 	from vagabond import doi_soat_vendor as V
 	bat = {"loc": []}
 
+	def khop_loc(s, o, v):
+		if isinstance(v, list) and v and v[0] == "in":
+			return s.get(o) in v[1]
+		return s.get(o) == v
+
 	def get_all(dt, filters=None, **k):
 		bat["loc"].append(dict(filters))
-		ra = []
-		for s in si_ds:
-			if any(s.get(o) != v for o, v in filters.items() if o != "custom_pancake_display_id"):
-				continue
-			if s["custom_pancake_display_id"] in filters["custom_pancake_display_id"][1]:
-				ra.append(NS(**s))
-		return ra
+		return [NS(**s) for s in si_ds if all(khop_loc(s, o, v) for o, v in filters.items())]
 	with patch.object(V.frappe, "get_all", get_all, create=True), \
 			patch.object(V.frappe, "get_meta", lambda dt: NS(has_field=lambda f: f in co_o), create=True):
-		return V._hd_nhap_theo_so(kieu, dong_ds, "CT"), bat
+		return V._hd_theo_so(kieu, dong_ds, "CT"), bat
 
 
 def _si(name, so, docstatus=0, company="CT", huy=0):
 	return dict(name=name, custom_pancake_display_id=so, docstatus=docstatus, company=company, vgb_huy=huy)
 
 
-@ca("v839 hoá đơn nháp theo số đơn: chỉ hoá đơn nháp, đúng pháp nhân, chưa huỷ mềm; đọc theo lô 500")
+@ca("v839 hoá đơn theo số đơn: nháp và đã ghi sổ, đúng pháp nhân, chưa huỷ; có hoá đơn đã ghi sổ thì lấy hoá đơn đó; đọc theo lô 500")
 def _():
 	si = [_si("HD-1", "200040"), _si("HD-2", "200041", docstatus=1), _si("HD-3", "200042", company="KHAC"),
-		_si("HD-4", "200043", huy=1)]
-	ra, bat = _hd_nhap("onepay", [_d(s) for s in ("200040", "200041", "200042", "200043")], si)
-	la("chỉ HD-1", ra, {"200040": "HD-1"})
-	la("lọc nháp, pháp nhân, chưa huỷ", {k: v for k, v in bat["loc"][0].items() if k != "custom_pancake_display_id"},
-		{"docstatus": 0, "company": "CT", "vgb_huy": 0})
-	ra, bat = _hd_nhap("onepay", [_d(str(300000 + i)) for i in range(1201)],
-		[_si("HD-CUOI", "301200")])
+		_si("HD-4", "200043", huy=1), _si("HD-5", "200044", docstatus=2),
+		_si("HD-7", "200045", docstatus=0), _si("HD-6", "200045", docstatus=1)]
+	ra, bat = _hd_so("onepay", [_d(s) for s in ("200040", "200041", "200042", "200043", "200044", "200045")], si)
+	la("đúng hoá đơn", ra, {"200040": dict(name="HD-1", docstatus=0), "200041": dict(name="HD-2", docstatus=1),
+		"200045": dict(name="HD-6", docstatus=1)})
+	la("lọc", {k: v for k, v in bat["loc"][0].items() if k != "custom_pancake_display_id"},
+		{"docstatus": ["in", [0, 1]], "company": "CT", "vgb_huy": 0})
+	ra, bat = _hd_so("onepay", [_d(str(300000 + i)) for i in range(1201)], [_si("HD-CUOI", "301200")])
 	la("1201 số đơn đọc 3 lô", len(bat["loc"]), 3)
-	la("đơn cuối vẫn thấy", ra, {"301200": "HD-CUOI"})
-	ra, bat = _hd_nhap("onepay", [_d("200040")], [_si("HD-1", "200040")], co_o=("custom_pancake_display_id",))
-	dung("site không có ô vgb_huy thì không lọc ô đó", "vgb_huy" not in bat["loc"][0] and ra == {"200040": "HD-1"})
-	ra, bat = _hd_nhap("grab", [dict(_d("200040"))], [_si("HD-1", "200040")])
+	la("đơn cuối vẫn thấy", ra, {"301200": dict(name="HD-CUOI", docstatus=0)})
+	ra, bat = _hd_so("onepay", [_d("200040")], [_si("HD-1", "200040")], co_o=("custom_pancake_display_id",))
+	dung("site không có ô vgb_huy thì không lọc ô đó", "vgb_huy" not in bat["loc"][0] and "200040" in ra)
+	ra, bat = _hd_so("grab", [dict(_d("200040"))], [_si("HD-1", "200040")])
 	dung("nguồn không phải OnePay không đọc", ra == {} and bat["loc"] == [])
-	ra, bat = _hd_nhap("onepay", [_d("200040")], [_si("HD-1", "200040")], co_o=())
+	ra, bat = _hd_so("onepay", [_d("200040")], [_si("HD-1", "200040")], co_o=())
 	dung("site không có ô số đơn Pancake thì không đọc", ra == {} and bat["loc"] == [])
 
 

@@ -909,7 +909,7 @@ def _noi_hoa_don_ban(nguon, dong):
 	if kieu == "onepay":
 		# v740: khoản trả thẻ trên web mang mã đơn web, gắn số đơn Pancake của đơn đó.
 		gan_so_don_web(dong_ds)
-	kq = khop.khop_hoa_don(kieu, dong_ds, uv, hd_nhap=_hd_nhap_theo_so(kieu, dong_ds, nguon.company))
+	kq = khop.khop_hoa_don(kieu, dong_ds, uv, hd_theo_so=_hd_theo_so(kieu, dong_ds, nguon.company))
 	for i, d in enumerate(can_khop):
 		r = kq.get(i)
 		if not r:
@@ -925,24 +925,27 @@ def _noi_hoa_don_ban(nguon, dong):
 DT_DON_WEB = "Vagabond Don Web"
 
 
-def _hd_nhap_theo_so(kieu, dong_ds, cong_ty):
-	"""v839: {số đơn Pancake: hoá đơn bán NHÁP} cho các dòng OnePay có số đơn,
-	để ghi chú dòng chưa nối nói rõ "hoá đơn nháp, chờ giao". Chỉ đọc, không
-	dùng để nối (hoá đơn nháp chưa phải chứng từ). Đọc đủ theo lô 500."""
+def _hd_theo_so(kieu, dong_ds, cong_ty):
+	"""v839: {số đơn Pancake: {name, docstatus}} hoá đơn bán (nháp hay đã ghi sổ,
+	chưa huỷ) cho các dòng OnePay có số đơn, để ghi chú dòng không nối được nói
+	đúng tình trạng (khop.ghi_chu_chua_hoa_don). Chỉ đọc, không dùng để nối.
+	Có cả hoá đơn đã ghi sổ thì lấy hoá đơn đó. Đọc đủ theo lô 500."""
 	so = sorted({khop.ma_rieng_cua_dong(kieu, d) for d in dong_ds} - {""})
 	if not so:
 		return {}
 	meta = frappe.get_meta("Sales Invoice")
 	if not meta.has_field("custom_pancake_display_id"):
 		return {}
-	loc = {"docstatus": 0, "company": cong_ty}
+	loc = {"docstatus": ["in", [0, 1]], "company": cong_ty}
 	if meta.has_field("vgb_huy"):
 		loc["vgb_huy"] = 0
 	ra = {}
 	for i in range(0, len(so), 500):
 		for r in frappe.get_all("Sales Invoice", filters=dict(loc, custom_pancake_display_id=["in", so[i:i + 500]]),
-				fields=["name", "custom_pancake_display_id"], order_by="creation desc", limit_page_length=0):
-			ra.setdefault(khop.so_don_pancake(r.custom_pancake_display_id), r.name)
+				fields=["name", "docstatus", "custom_pancake_display_id"], order_by="creation desc", limit_page_length=0):
+			k = khop.so_don_pancake(r.custom_pancake_display_id)
+			if k not in ra or (r.docstatus == 1 and ra[k]["docstatus"] != 1):
+				ra[k] = dict(name=r.name, docstatus=r.docstatus)
 	return ra
 
 
