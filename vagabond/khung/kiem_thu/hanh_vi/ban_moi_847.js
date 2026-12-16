@@ -169,6 +169,15 @@ function thuTu(vh) { return vh.children.map(function (x) { return x.getAttribute
   cst.stS.tim = 'x';
   kq.soTayKhiTim = cst.stDsHtml().indexOf('data-stbm') >= 0;
 
+  // Codex #817 vòng 3: lỗi mạng ở nhịp sau tải không chặn các nhịp sau.
+  var ln = { appver: '848', loiMang: 1, S: { stack: [], draft: null, user: 'nv@vd.vn' }, trangChu: 1 };
+  var lm = moi(ln);
+  lm.bmSauTaiNhip(); await choLau();
+  var sauLoi = [lm.BM_SAU_TAI.xong, !!lm.document.getElementById('vgbBmBang')];
+  ln.loiMang = 0;
+  lm.bmSauTaiNhip(); await choLau();
+  kq.thuLaiSauLoi = sauLoi.concat([lm.BM_SAU_TAI.xong, !!lm.document.getElementById('vgbBmBang')]);
+
   // Lọc màn Các bản đã lên.
   var ds = [
     { so: 848, ngay: '2026-11-19 22:10', moi: [{ chu: 'Gọi món tại bàn cuộn' }], viec: { 'Bếp / Kho': [{ chu: 'x' }] } },

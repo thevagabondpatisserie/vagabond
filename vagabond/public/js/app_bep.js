@@ -79897,7 +79897,9 @@ function bmSauTaiNhip() {
   if (BM_SAU_TAI.xong || BM_SAU_TAI.dang) return;
   if (!S || !S.user || S.user === 'Guest') return;
   BM_SAU_TAI.dang = 1;
-  bmSauTai().then(function (k) { if (k !== 'cho') BM_SAU_TAI.xong = 1; BM_SAU_TAI.dang = 0; })
+  /* Codex #817: chỉ xong khi đã xử lý thật (mở, rỗng, đã đọc). Chờ màn hay
+     lỗi mạng thì nhịp sau thử lại. */
+  bmSauTai().then(function (k) { if (k !== 'cho' && k !== 'loi') BM_SAU_TAI.xong = 1; BM_SAU_TAI.dang = 0; })
     .catch(function () { BM_SAU_TAI.dang = 0; });
 }
 

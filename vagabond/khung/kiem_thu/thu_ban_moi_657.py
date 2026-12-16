@@ -125,6 +125,7 @@ def _sau_tai():
 	la("lần sau không mở lại", k["sauTai2"], "da_doc")
 	la("bản sửa ngầm: không mở bảng, vẫn ghi đã đọc", k["ngam"], ["rong", False, "848"])
 	la("đang làm dở: chờ về trang chủ", k["cho"], "cho")
+	la("Codex #817: mất mạng thì nhịp sau thử lại và mở bảng", k["thuLaiSauLoi"], [0, False, 1, True])
 
 
 @ca("v854 màn Các bản đã lên: lọc trạng thái, bộ phận, khoảng ngày, ô tìm; gộp nhiều bản")
