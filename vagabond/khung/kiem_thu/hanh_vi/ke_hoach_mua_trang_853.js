@@ -66,7 +66,7 @@ function mayChu() {
     if (ten === 'vagabond.ke_hoach_mua.nhap_excel') {
       /* Tep gia: doi Du ban cua GIA-A thanh 20, khong doi So mua. */
       if (String(a.that_su) === '1') m.banh['GIA-A'].du_ban = 20;
-      return Promise.resolve({ du_ban: [{ ma: 'GIA-A', ten: 'Bánh A mẫu', du_ban: 20 }], sua: {}, bo_qua: [], so_loi: 0, loi: [] });
+      return Promise.resolve({ du_ban: [{ ma: 'GIA-A', ten: 'Bánh A mẫu', du_ban: 20 }], sua: m.tepSua || {}, bo_qua: [], so_loi: 0, loi: [] });
     }
     if (ten === 'vagabond.ke_hoach_mua.tao_yeu_cau_mua') { m.phieu++; m.tonBot = 1e9; return Promise.resolve({ ok: 1, phieu: 'YC-MAU-' + m.phieu, so_mon: JSON.parse(a.dong).length }); }
     return Promise.resolve({});
@@ -274,6 +274,44 @@ function appMoi(rong) {
     a.may.giuXem = false; a.may.tha(); await nghi(); a.may.tha(); await nghi();
     bang('sau khi moi luot ve: o B giu so da luu', a.o('db', 'GIA-B').value, '9');
     bang('o A hien so cua tep', a.o('db', 'GIA-A').value, '20');
+  });
+
+  await ca('11. Tep Excel doi ca Du ban lan So mua; roi o B trong luc cho tai lai (luot luu B vuot luot tai sau nhap): So mua cua tep van duoc dien', async () => {
+    const a = appMoi();
+    a.may.tepSua = { 'GIA-BOT': 8 };
+    await a.mo('db');
+    await a.bam(a.tim('#khmNhap')[0]);
+    await a.chonTep();
+    a.may.giuXem = true;
+    await a.bam(a.tim('[data-hkok]')[0]);
+    await a.go(a.o('db', 'GIA-B'), '9');
+    await a.roi(a.o('db', 'GIA-B'));
+    a.may.giuXem = false; a.may.tha(); await nghi(); a.may.tha(); await nghi();
+    await a.bam(a.tim('[data-khmtab]').find(x => x.getAttribute('data-khmtab') === 'nvl'));
+    bang('o So mua cua bot hien so trong tep', a.o('sl', 'GIA-BOT').value, '8');
+  });
+
+  await ca('12. Tep Excel co So mua, khong ai go gi trong luc cho: man sang tab Nguyen lieu, o So mua hien so cua tep', async () => {
+    const a = appMoi();
+    a.may.tepSua = { 'GIA-BOT': 8 };
+    await a.mo('db');
+    await a.bam(a.tim('#khmNhap')[0]);
+    await a.chonTep();
+    await a.bam(a.tim('[data-hkok]')[0]);
+    bang('o So mua cua bot hien so trong tep', a.o('sl', 'GIA-BOT') && a.o('sl', 'GIA-BOT').value, '8');
+  });
+
+  await ca('13. Tep Excel co So mua; trong luc cho tai lai nguoi dung go tay o So mua do: so go tay thang so cua tep', async () => {
+    const a = appMoi();
+    a.may.tepSua = { 'GIA-BOT': 8 };
+    await a.mo('nvl');
+    await a.bam(a.tim('#khmNhap')[0]);
+    await a.chonTep();
+    a.may.giuXem = true;
+    await a.bam(a.tim('[data-hkok]')[0]);
+    await a.go(a.o('sl', 'GIA-BOT'), '5');
+    a.may.giuXem = false; a.may.tha(); await nghi();
+    bang('o So mua giu so go tay', a.o('sl', 'GIA-BOT').value, '5');
   });
 
   xongHet = true;

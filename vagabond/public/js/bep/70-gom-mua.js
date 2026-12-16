@@ -311,7 +311,7 @@ async function gmChot(g) {
 
    Tiền tố khm = kế hoạch mua. */
 
-var KHM = { d: null, mua: null, tab: 'nvl', loc: { nvl: '', btp: '', db: '' }, tim: '', sua: {}, ngay: '', dangLuu: 0, luotTai: 0 };
+var KHM = { d: null, mua: null, tab: 'nvl', loc: { nvl: '', btp: '', db: '' }, tim: '', sua: {}, ngay: '', dangLuu: 0, luotTai: 0, choSua: null };
 var KHM_RONG = 900;
 /* Bản nháp tự lưu (phần 48): số mua đã sửa mà chưa bấm Tạo yêu cầu mua. */
 var khmKhoiPhuc = null;
@@ -579,6 +579,12 @@ async function khmTai() {
   KHM.d = d;
   KHM.mua = KHM.d.mua ? KHM.d.mua.name : null;
   if (!KHM.d.quyen.mua) KHM.tab = 'db';
+  /* Số mua vừa nhập từ Excel chờ ở KHM.choSua: lượt tải NÀO của đúng mùa về trước thì
+     lượt đó áp, kể cả khi lượt tải của chính Nhập Excel bị lượt khác vượt (Codex #816 vòng 3). */
+  if (KHM.choSua) {
+    if (KHM.choSua.mua === KHM.mua) Object.keys(KHM.choSua.sua).forEach(function (k) { KHM.sua[k] = KHM.choSua.sua[k]; });
+    KHM.choSua = null;
+  }
   KHM.sua = khmGiuSua(KHM.sua, KHM.d);
   if (khmKhoiPhuc) { if (khmKhoiPhuc.mua === KHM.mua) KHM.sua = khmGiuSua(khmKhoiPhuc.sua, KHM.d); khmKhoiPhuc = null; }
   return true;
@@ -713,6 +719,8 @@ function khmNoi(b) {
     if (!ma) return;
     var v = khmDocSo(o.value);
     KHM.sua[ma] = (v == null || isNaN(v)) ? null : v;
+    /* Gõ tay SAU khi nhập Excel thì số gõ tay thắng số của tệp còn đang chờ áp. */
+    if (KHM.choSua && KHM.choSua.sua) delete KHM.choSua.sua[ma];
     o.style.borderColor = (v != null && isNaN(v)) ? '#b3261e' : '';
     var x = (KHM.d.nvl || []).filter(function (y) { return y.ma === ma; })[0];
     var ot = b.querySelector('[data-khmtien="' + ma + '"]');
@@ -844,16 +852,15 @@ function khmNhapExcel() {
     if (mua !== KHM.mua) return;
     /* Giữ mô hình đang hiện trong lúc chờ tải lại: màn đã mở lại thao tác, người dùng
        có thể gõ và rời một ô Dự bán khác ngay lúc này (Codex #816 vòng 2). */
+    /* Số mua trong tệp chỉ điền vào ô của món còn thiếu SAU khi dự bán mới đã tính lại:
+       gửi cho khmTai áp, để lượt tải nào về cũng không làm rơi. */
+    if (soSua) KHM.choSua = { mua: mua, sua: thu.sua };
+    toast('Đã nhập xong từ Excel.', 4000);
     var moiNhat;
     try { moiNhat = await khmTai(); } catch (e3) { return conMan() ? scrKeHoachMua() : null; }
     if (!moiNhat || mua !== KHM.mua || !conMan()) return;
-    /* Số mua trong tệp chỉ điền vào ô của món còn thiếu SAU khi dự bán mới đã tính lại. */
-    var sua = thu.sua || {};
-    Object.keys(sua).forEach(function (k) { KHM.sua[k] = sua[k]; });
-    KHM.sua = khmGiuSua(KHM.sua, KHM.d);
     /* Còn ô Dự bán đang gõ dở thì ở lại tab đang đứng để không mất số đang gõ. */
     if (soSua && !khmCoODo()) KHM.tab = 'nvl';
-    toast('Đã nhập xong từ Excel.', 4000);
     return khmVeLaiGiuO();
   };
   inp.click();
