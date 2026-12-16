@@ -28,6 +28,16 @@ GIA = {
 }
 HE_SO_DOC_CACHE = 0.1
 HE_SO_GHI_CACHE = 1.25
+# v874: đọc cache rẻ hơn 0,1 ở đời mới (bảng giá Anthropic đọc 16/12/2026): Sonnet 5.5 và Opus 5.5
+# 0,05 lần giá vào; Fable 5.1, 5.2 0,025. Khớp tiền tố dài nhất như GIA.
+HE_SO_DOC_CACHE_RIENG = {
+	"claude-sonnet-5-5": 0.05,
+	"claude-opus-5-5": 0.05,
+	"claude-fable-5-2": 0.025,
+	"claude-fable-5-1": 0.025,
+}
+# v874: ghi cache TTL 1 giờ tính gấp đôi giá vào (TTL 5 phút 1,25).
+HE_SO_GHI_CACHE_1H = 2.0
 
 # Tên việc hiện trên màn. Mã lưu trong bản ghi, chữ chỉ để hiện.
 TEN_VIEC = {
@@ -52,15 +62,25 @@ def ma_viec(viec):
 	return v if v in TEN_VIEC else "khac"
 
 
-def gia_cua(mo_hinh):
-	"""THUẦN: (giá vào, giá ra) theo tên mô hình, None nếu chưa có trong bảng."""
+def _khop(bang, mo_hinh):
+	"""THUẦN: khoá dài nhất của bảng khớp tên mô hình (đúng tên hoặc tên + "-..."/"@..."), None nếu không."""
 	m = str(mo_hinh or "").strip().lower()
 	if not m:
 		return None
-	khop = [k for k in GIA if m == k or m.startswith(k + "-") or m.startswith(k + "@")]
-	if not khop:
-		return None
-	return GIA[max(khop, key=len)]
+	khop = [k for k in bang if m == k or m.startswith(k + "-") or m.startswith(k + "@")]
+	return max(khop, key=len) if khop else None
+
+
+def gia_cua(mo_hinh):
+	"""THUẦN: (giá vào, giá ra) theo tên mô hình, None nếu chưa có trong bảng."""
+	k = _khop(GIA, mo_hinh)
+	return GIA[k] if k else None
+
+
+def he_so_doc_cache(mo_hinh):
+	"""THUẦN: hệ số giá đọc cache so với giá vào, theo mô hình (v874)."""
+	k = _khop(HE_SO_DOC_CACHE_RIENG, mo_hinh)
+	return HE_SO_DOC_CACHE_RIENG[k] if k else HE_SO_DOC_CACHE
 
 
 def _so(v):
@@ -72,13 +92,16 @@ def _so(v):
 
 
 def doc_usage(usage):
-	"""THUẦN: bốn số token từ khối usage của câu trả lời (thiếu thì 0)."""
+	"""THUẦN: các số token từ khối usage của câu trả lời (thiếu thì 0)."""
 	u = usage if isinstance(usage, dict) else {}
 	return {
 		"vao": _so(u.get("input_tokens")),
 		"ra": _so(u.get("output_tokens")),
 		"doc_cache": _so(u.get("cache_read_input_tokens")),
 		"ghi_cache": _so(u.get("cache_creation_input_tokens")),
+		# v874: phần ghi cache TTL 1 giờ (usage.cache_creation.ephemeral_1h_input_tokens), nằm TRONG ghi_cache.
+		"ghi_cache_1h": _so((u.get("cache_creation") if isinstance(u.get("cache_creation"), dict) else {})
+			.get("ephemeral_1h_input_tokens")),
 	}
 
 
@@ -89,8 +112,10 @@ def tinh_usd(mo_hinh, usage):
 		return None
 	t = doc_usage(usage)
 	vao, ra = g
-	usd = (t["vao"] * vao + t["doc_cache"] * vao * HE_SO_DOC_CACHE
-		+ t["ghi_cache"] * vao * HE_SO_GHI_CACHE + t["ra"] * ra) / 1000000.0
+	gio = min(t["ghi_cache_1h"], t["ghi_cache"])
+	usd = (t["vao"] * vao + t["doc_cache"] * vao * he_so_doc_cache(mo_hinh)
+		+ (t["ghi_cache"] - gio) * vao * HE_SO_GHI_CACHE + gio * vao * HE_SO_GHI_CACHE_1H
+		+ t["ra"] * ra) / 1000000.0
 	return round(usd, 6)
 
 

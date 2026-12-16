@@ -147,18 +147,32 @@ def don_dau_web():
 
 
 # ---------------------------------------------------------------- ghép
+def phan_so_tay(chu):
+	"""v874 THUẦN: khối sổ tay đứng ĐẦU lời gửi trợ lý (phần không đổi giữa các lượt, đọc cache).
+	Một nguồn cho cả tư liệu mới (dung_hai_phan) lẫn bản cũ (hop_thu_tro_ly.soan khi tư liệu tắt)."""
+	return "SỔ TAY TRẢ LỜI KHÁCH:\n" + ((chu or "(chưa có)")[:30000]) + "\n\n"
+
+
 def dung(c, h, tin, xung, loai=None, bay_gio=None):
 	"""Tư liệu cho MỘT câu soạn. Trả (chữ tư liệu, danh sách món đã đưa vào).
 
 	tin: tin của lượt (name, chieu, noi_dung, luc), cũ trước. loai: chủ đề đoán trước (loại chat)
-	để chọn câu mẫu cùng chủ đề."""
+	để chọn câu mẫu cùng chủ đề. v874: chữ = phần không đổi + phần đổi theo lượt (dung_hai_phan),
+	bộ đề thử chạy đúng chữ như câu gửi khách thật."""
+	(on_dinh, thay_doi), mon = dung_hai_phan(c, h, tin, xung, loai, bay_gio)
+	return on_dinh + thay_doi, mon
+
+
+def dung_hai_phan(c, h, tin, xung, loai=None, bay_gio=None):
+	"""v874: như dung nhưng trả ((phần không đổi, phần đổi theo lượt), món). Phần không đổi chỉ có
+	sổ tay (giống từng byte giữa các hội thoại để đọc cache); giờ phút, món theo chữ khách, khách
+	đã biết, số còn nhận, ưu đãi, câu mẫu nằm ở phần sau."""
 	bay_gio = bay_gio or now_datetime()
 	vao = [x for x in tin if x.chieu == "Vào"]
 	dm = _an_toan("danh mục trang đặt bánh", _danh_muc_web, {})
 	ds = _an_toan("hồ sơ món", lambda: ho_so_mon(dm), [])
 	mon = T.chon_mon([x.noi_dung or "" for x in vao], ds)
 	phan = ["Hôm nay: %s." % bay_gio.strftime("%d/%m/%Y %H:%M"),
-		"SỔ TAY TRẢ LỜI KHÁCH:\n" + ((so_tay(c) or "(chưa có)")[:30000]),
 		"MÓN (mã | tên | giá | nhóm | mô tả):\n" + (T.dong_mon(mon) or "(chưa có)")]
 	k = _an_toan("khách đã biết", lambda: khoi_khach(h, xung), "")
 	if k:
@@ -177,7 +191,7 @@ def dung(c, h, tin, xung, loai=None, bay_gio=None):
 	cm = T.khoi_cau_mau(T.chon_cau_mau(_an_toan("câu mẫu", cau_mau_da_duyet, []), loai))
 	if cm:
 		phan.append(cm)
-	return "\n\n".join(phan) + "\n", mon
+	return (phan_so_tay(so_tay(c)), "\n\n".join(phan) + "\n"), mon
 
 
 def mon_thieu_mo_ta():
