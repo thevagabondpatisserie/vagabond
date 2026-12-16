@@ -157,8 +157,6 @@ def _pham_vi():
 	la("quản lý đếm cả phiếu vô chủ", [x["phu"] for x in ra], ["Trung thu mẫu - còn 3 phiếu chưa xong, mở đợt để đóng"])
 	la("hơn 200 phiếu (đã bỏ trần đọc) vẫn một dòng", len(vtq.gom([_p("P%d" % i, "TT") for i in range(450)], DOT,
 		"2026-12-16", "ql@mau.vn", True)), 1)
-	js = open(os.path.join(GOC, "vagabond", "public", "js", "bep", "02-trang-chu.js"), encoding="utf-8").read()
-	dung("màn Việc cần làm mở màn đợt cho dòng la_dot", "if (l === 'tang_qua' && +x.la_dot) return go(scrTqDot);" in js)
 	src = open(os.path.join(GOC, "vagabond", "viec_can_lam.py"), encoding="utf-8").read()
 	dung("viec_can_lam dùng phép thuần (một nguồn)", "vtq.gom(phieu, dot, nowdate(), nguoi, rong_tam_mat)" in src)
 
@@ -186,6 +184,11 @@ def _nguon_tien():
 	la("ô tìm tìm được theo nguồn tiền", len(ds["rows"]), 1)
 	src = open(os.path.join(GOC, "vagabond", "doi_soat_ck.py"), encoding="utf-8").read()
 	dung("nhãn tài khoản mặc định là một hằng", '"nhan": NHAN_MAC_DINH' in src and "Tài khoản ảo mặc định" not in src)
-	js = open(os.path.join(GOC, "vagabond", "public", "js", "bep", "21-ke-toan-khac.js"), encoding="utf-8").read()
-	dung("màn hiện dòng nguồn tiền", "r.nguon_tien ? '<div class=\"t2\"" in js)
 
+
+@ca("v839 Codex #812: chạy thật mã màn (bấm dòng nhắc đóng đợt mở màn đợt; Sao kê vẽ dòng nguồn tiền)")
+def _hanh_vi_man():
+	r = subprocess.run(["node", os.path.join(GOC, "vagabond", "khung", "kiem_thu", "hanh_vi", "viec_dot_tang_839.js")],
+		cwd=GOC, capture_output=True, text=True, timeout=60)
+	la("ca hành vi node đạt: " + (r.stdout + r.stderr)[-800:], r.returncode, 0)
+	dung("đủ 5 ca", "5 ca dat, 0 ca hong" in r.stdout)
