@@ -2,7 +2,9 @@
 
 ## Không đụng dữ liệu thật (#592, 22/11/2026)
 
-- Ca bench có thể chạy trên site thật. Ca không được đọc, cập nhật hay ghi sổ bản ghi thật.
+- Từ #793 (anh Việt 15/12/2026): bộ ca chỉ chạy trên site THỬ có `vagabond_bench_thu=1` trong site_config (bench CI). `cua.chay` từ chối site chưa được đánh dấu, trước lần ghi đầu tiên. Ca vẫn không được đọc, cập nhật hay ghi sổ bản ghi thật.
+- Ca cần đổi Cài đặt (doctype Single) thì bọc trong `nen.singles_rieng(<doctype>)`: đọc, ghi đi sang tên giả, Cài đặt thật không bị chạm. Khung so toàn bộ tabSingles trước và sau từng ca; lệch là ca đỏ và lượt không sạch (`cai_dat_lech`).
+- Trong ca: thư câm (`mute_emails`), tác vụ nền chặn ở `rq.Queue.enqueue_call`, chỉ ghi lại (`da_chan.tac_vu`) và trả job giả; logic của `frappe.enqueue` vẫn chạy thật, gọi HTTP ra ngoài bị chặn (`da_chan.goi_ra_ngoai`). Ca cần kiểm việc xếp hàng thì tự patch `rq.Queue.enqueue_call` đè lên (như HĐĐT #266).
 - Cách ly khoá bản ghi tháng bằng hậu tố riêng (xem `_cach_ly` trong `thu_chi_phi_674.py`) và lọc nguồn dữ liệu về đúng bản ghi của ca.
 - Hàm lịch gọi trong ca phải nhận danh sách bản ghi của ca (ví dụ `noi_sao_ke_con_thieu(chi_phieu=...)`).
 - Có phép kiểm chứng minh bản ghi thật giữ nguyên trạng thái ban đầu.
@@ -28,14 +30,14 @@ không được chỉ có unit test.** Bắt buộc có ca kiểm tích hợp tr
 3. **Frappe hay ERPNext ném lỗi thì ca kiểm ĐỎ**, kèm nguyên văn câu lỗi.
 4. Đọc lại sổ cái vừa sinh ra và chốt từng điều kiện mình cần.
 
-Chạy nó trên site thật:
+Chạy nó trên bench thử (CI `bench-tich-hop.yml`, site có `vagabond_bench_thu=1`):
 
 ```
-bench --site <site> execute vagabond.khung.kiem_that.cua.chay
+gh workflow run bench-tich-hop.yml --ref <nhánh>
 ```
 
-hoặc gọi cửa `vagabond.khung.kiem_that.cua.chay` từ Desk. Chỉ giám đốc và
-System Manager mở được.
+Cửa `vagabond.khung.kiem_that.cua.chay` chỉ giám đốc và System Manager mở
+được, và từ #793 từ chối mọi site chưa được đánh dấu là site thử.
 
 **Ba lớp bảo vệ dữ liệu thật, không được gỡ cái nào:**
 
