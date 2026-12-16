@@ -50,7 +50,7 @@ def chuan_ga_id(v):
 MAU_THE = """<script>(function(w,d,id){try{
 if(w.parent!==w&&new URLSearchParams(w.location.search).get('bien_tap')==='1')return;
 var sach=function(u){try{var x=new URL(u,w.location.href),g=new URLSearchParams();
-x.searchParams.forEach(function(v,k){if(/^(utm_[a-z_]+|gclid|gbraid|wbraid|fbclid|ttclid)$/.test(k))g.append(k,v);});
+x.searchParams.forEach(function(v,k){if(/^(utm_[a-z_]+|gclid|gbraid|wbraid|fbclid|ttclid|srsltid)$/.test(k))g.append(k,v);});
 var q=g.toString();return x.origin+x.pathname.replace(/\\/xong\\/[^\\/]+\\/?$/,'/xong')+(q?'?'+q:'');}catch(e){return '';}};
 var r=d.referrer||'',cfg={page_location:sach(w.location.href)};
 if(r){try{cfg.page_referrer=new URL(r).origin===w.location.origin?sach(r):new URL(r).origin+'/';}catch(e){}}
@@ -89,4 +89,12 @@ def ngu_canh(context=None):
 		context["vgb_ga_head"] = Markup(the_ga(ga_id()))
 	except Exception:
 		context["vgb_ga_head"] = ""
+	# v835: đoạn ghi "khách đến từ đâu" luôn nạp, kể cả khi chưa khai mã GA,
+	# vì đơn web cần nó để đếm đơn từ Google (nguon_den.py).
+	try:
+		from vagabond import nguon_den
+
+		context["vgb_ga_head"] = Markup(nguon_den.THE_GHI_NGUON + str(context.get("vgb_ga_head") or ""))
+	except Exception:
+		pass
 	return context
