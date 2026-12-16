@@ -24,8 +24,15 @@ from vagabond.khung.kiem_that.nen import ca, dung, la
 from vagabond.khung.kiem_that.thu_de_xuat_cong_thuc_656 import _dong, _nhom, _uom
 from vagabond.khung.kiem_that.thu_ma_cap_so import _mon_thu
 
-# JPEG nhỏ nhất đủ đầu tệp; máy chỉ xét loại theo byte đầu, AI là bản giả.
-JPG = base64.b64encode(b"\xff\xd8\xff\xe0" + b"\x00" * 64 + b"\xff\xd9").decode()
+
+def _jpg():
+	"""Ảnh JPEG thật (Frappe mở ảnh để bỏ EXIF lúc lưu tệp), nội dung giả."""
+	import io
+
+	from PIL import Image
+	b = io.BytesIO()
+	Image.new("RGB", (60, 80), (240, 235, 220)).save(b, "JPEG")
+	return base64.b64encode(b.getvalue()).decode()
 
 
 @ca("v880 chụp sổ: ảnh riêng tư gắn phiếu, máy đọc thành nháp, Bếp chọn dòng vàng rồi gửi, Kế toán xếp cấp và Tạo mã ra BOM thật")
@@ -51,7 +58,7 @@ def _chup_so():
 			{"viet": "Đường", "sl": 50, "dvt": "", "chac": True}]}]}, ensure_ascii=False)
 
 	with um.patch.object(ds, "_xep", lambda name: None), um.patch.object(dx, "_bao_khai", lambda doc: None):
-		r = ds.doc_anh(json.dumps([JPG]))
+		r = ds.doc_anh(json.dumps([_jpg()]))
 		name = r["name"]
 		la("phiếu mới là Nháp, máy đang đọc", (r["trang_thai"], r["ai_trang_thai"]), (dx.TT_NHAP, ds.AI_DANG))
 		tep = frappe.get_all("File", filters={"attached_to_doctype": dx.DT, "attached_to_name": name}, fields=["name", "is_private", "file_url"])

@@ -336,7 +336,6 @@ def doc_anh(anh):
 		anh = giai_anh(anh)
 	except ValueError as e:
 		frappe.throw(str(e))
-	from frappe.utils.file_manager import save_file
 	doc = frappe.new_doc(dx.DT)
 	doc.loai = dx.LOAI_MOI
 	doc.trang_thai = dx.TT_NHAP
@@ -349,7 +348,13 @@ def doc_anh(anh):
 	urls = []
 	for i, (b, k) in enumerate(anh, 1):
 		duoi = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}[k]
-		f = save_file("so-%s-%d.%s" % (doc.name, i, duoi), b, dx.DT, doc.name, is_private=1)
+		f = frappe.get_doc({"doctype": "File", "file_name": "so-%s-%d.%s" % (doc.name, i, duoi), "content": b,
+			"attached_to_doctype": dx.DT, "attached_to_name": doc.name, "is_private": 1})
+		try:
+			f.insert(ignore_permissions=True)
+		except (OSError, ValueError, TypeError):
+			# Đầu tệp đúng mà thân hỏng: thư viện ảnh của Frappe không mở được.
+			frappe.throw("Ảnh hỏng, chụp lại.")
 		urls.append(f.file_url)
 	doc.anh_so = json.dumps(urls)
 	dx._luu_doc(doc)
