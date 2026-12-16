@@ -2263,6 +2263,7 @@ var VGB_DUONG = {
   'du-lieu-hao-hut': 'BCHH',
   'duyet-don-hang-tang': 'DUYETTANG',
   'duyet-nhan-su': 'NSDY',
+  'duyet-tang-tai-quay': 'DTQ',
   'duyet-yeu-cau': 'DUYETYC',
   'gia-von-tam-tinh': 'GVT',
   'gom-yeu-cau-mua': 'GOMMUA',
@@ -2599,6 +2600,8 @@ function vgbGo(k) {
   if (k === 'DSTTNB') return go(scrTTNB);
   if (k === 'DUYETTANG') { dtgChang = ''; return go(scrDuyetTang); }
   if (k === 'SOTANG') { dtgChang = 'hoan_tat'; return go(scrDuyetTang); }
+  /* v835: quản lý mở từ tin Zalo, chip Chờ quản lý bật sẵn. */
+  if (k === 'DTQ') { dtgChang = 'cho_quan_ly'; dtgDiem = ''; dtgLoai = ''; dtgTim = ''; dtgKy = ''; return go(scrDuyetTang); }
   if (k === 'SODU') return go(scrSoDuTraTruoc);
   if (k === 'HDMUA') return go(scrHdMua);
   if (k === 'DCM') return go(scrDoiChieuMua);
