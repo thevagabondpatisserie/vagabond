@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v860
+- Quản lý đơn hàng đặt trước: mọi đơn theo ngày nhận và điểm bán
+
 ## v859
 - Kế hoạch mua hàng cho bánh theo mùa
 - Nhập dự bán cả mùa cho bánh theo mùa
