@@ -1062,3 +1062,22 @@ Mỗi lần máy gọi AI (trợ lý trả lời khách, gợi ý cho Sales, đi
 - Đặt 0 là dừng mọi việc AI trừ Trợ lý trả lời khách.
 - Hai việc gọi cùng lúc có thể làm tổng vượt trần một chút.
 - Số tiền tính theo bảng giá API Anthropic, gần đúng hoá đơn thật; hoá đơn thật xem ở console.anthropic.com.
+
+## Tài khoản máy cho GitHub đọc site
+Từ khoá: giám sát máy, GitHub Actions, khoá API, API key, kiểm site sau deploy, Error Log, Patch Log
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản trị hệ thống | Người dùng trên Desk (/app/user) | [[desk:Generate Keys]] |
+
+Một tài khoản riêng chỉ có vai VGB - Giám sát máy để GitHub tự đọc bản tóm tắt lỗi và bản vá của site sau mỗi lần deploy, không cần ai mở trình duyệt. Tài khoản này không vào được Desk, không xem được chứng từ nào; bản tóm tắt chỉ có tên mã, loại lỗi, số lần, giờ, không có tên khách hay nội dung lỗi.
+
+**Các bước**
+1. Trên Desk mở /app/user/new, gõ Email là một địa chỉ riêng cho máy, Tên là Giám sát máy, bỏ tích gửi thư chào mừng, lưu.
+2. Ở phần Vai trò của tài khoản đó chỉ tích VGB - Giám sát máy, lưu.
+3. Ở phần API Access bấm [[desk:Generate Keys]], chép Khoá bí mật hiện ra ngay (chỉ hiện một lần) và Khoá API.
+4. Dán hai khoá vào GitHub: Settings, Secrets and variables, Actions, tên VGB_SITE_API_KEY và VGB_SITE_API_SECRET.
+
+**Lưu ý**
+- Lộ khoá thì bấm lại [[desk:Generate Keys]] (khoá cũ hết hiệu lực) hoặc tắt tài khoản, rồi dán khoá mới vào GitHub.
+- Không gán thêm vai nào khác cho tài khoản này.
