@@ -338,6 +338,20 @@ def ngay_bu_tru(ngay_thanh_toan, ngay_to):
 	return max(a, b) if a and b else (a or b)
 
 
+def la_tra_no(k):
+	"""Khoản ghi Nợ thẳng công nợ là TRẢ NỢ (không chờ hoá đơn) không. THUẦN.
+
+	v858 (chị Dung 16/12/2026, APP-261214-000316): khoản Nợ 331 mà người lập
+	đánh dấu hoá đơn đến sau, hoặc máy đã chi bằng phiếu trả trước NCC (dấu
+	tra_truoc), là TRẢ TRƯỚC chờ hoá đơn chứ không phải trả nợ. Coi nó là trả
+	nợ thì mức phủ cần 0 đ, khối "Hóa đơn đến sau thanh toán" và nút nối hoá
+	đơn biến mất trong khi danh sách vẫn gắn chip "Chờ hóa đơn đến sau"."""
+	k = k or {}
+	if not k.get("cong_no"):
+		return False
+	return not (_so(k.get("cho_hoa_don")) or _so(k.get("tra_truoc")))
+
+
 def do_phu(khoan, lien_ket, nguong=NGUONG):
 	"""Mức phủ của hồ sơ. THUẦN.
 
@@ -348,7 +362,7 @@ def do_phu(khoan, lien_ket, nguong=NGUONG):
 	# hoá đơn: không tính vào số cần.
 	can = sum(_tien(k.get("so_tien")) for k in (khoan or [])
 		if not (k.get("hoa_don") or "").strip() and not (k.get("hoa_don_bo_sung") or "").strip()
-		and not k.get("cong_no"))
+		and not la_tra_no(k))
 	da = sum(_tien(x.get("tien_khop")) for x in (lien_ket or []))
 	return {"can": round(can, 2), "da_noi": round(da, 2), "con_thieu": round(max(can - da, 0.0), 2),
 		"thua": round(max(da - can, 0.0), 2), "du": abs(can - da) <= nguong}
@@ -388,7 +402,7 @@ def du_dieu_kien(khoan):
 	gan_cong_no) là trả nợ, không cần hoá đơn và không bao giờ được đánh dấu
 	chờ hoá đơn. Bỏ khỏi phép xét, như do_phu đã bỏ; giữ lại thì hồ sơ lẫn
 	chi phí và trả nợ không bao giờ lên Hợp lệ dù chi phí đã phủ đủ."""
-	ds = [k for k in (khoan or []) if not (k or {}).get("cong_no")]
+	ds = [k for k in (khoan or []) if not la_tra_no(k)]
 	return bool(ds) and all(co_hoa_don(k) for k in ds)
 
 

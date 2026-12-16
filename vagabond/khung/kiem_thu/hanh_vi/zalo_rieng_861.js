@@ -1,10 +1,10 @@
-/* Ca kiểm HÀNH VI v852: màn Nhận tin việc qua Zalo và Ai đã nhận tin Zalo (phần v852 trong 59-chuong.js).
+/* Ca kiểm HÀNH VI v861: màn Nhận tin việc qua Zalo và Ai đã nhận tin Zalo (phần v861 trong 59-chuong.js).
  *
- * Nạp THẬT phần v852 của 59-chuong.js cùng các hàm nền nó gọi (h, money, vgbKhop, posChipNut, errMsg,
+ * Nạp THẬT phần v861 của 59-chuong.js cùng các hàm nền nó gọi (h, money, vgbKhop, posChipNut, errMsg,
  * obChip, dgChip, tdChuCai) vào DOM giả; máy chủ giả trả đúng hình dạng của zalo_rieng.cua_toi,
  * lay_ma, luu, gui_thu, ngung, danh_sach, luu_link, nhac_chua_noi. Tên, mã là dữ liệu giả.
  *
- * Chạy:  node vagabond/khung/kiem_thu/hanh_vi/zalo_rieng_852.js
+ * Chạy:  node vagabond/khung/kiem_thu/hanh_vi/zalo_rieng_861.js
  */
 'use strict';
 
@@ -19,7 +19,7 @@ function doc(t) { return fs.readFileSync(path.join(BEP, t), 'utf8'); }
 var NEN = doc('00-nen.js'), POS = doc('09-tinh-tien-quay.js'), KHO = doc('03-kho-chung-tu.js');
 var OB = doc('82-onboard.js'), TV = doc('84-thu-viec.js'), TD = doc('60-tuyen-dung.js');
 var CH = doc('59-chuong.js'), KHUNG = doc('01-khung-app.js');
-var MAN = CH.slice(CH.indexOf('/* ==================== v852'));
+var MAN = CH.slice(CH.indexOf('/* ==================== v861'));
 
 function layHam(src, ten) {
   var dau = src.search(new RegExp('(?:async )?function ' + ten + '\\('));
@@ -83,7 +83,7 @@ function dungMoi(vai) {
   };
   that.window = that; CTX = that;
   vm.runInNewContext(HAM, that, { filename: 'ham-nen.js' });
-  vm.runInNewContext(MAN, that, { filename: '59-chuong.js (v852)' });
+  vm.runInNewContext(MAN, that, { filename: '59-chuong.js (v861)' });
   return { g: that, tai: tai, khung: khung, goi: goi, toast: toastDs, bao: bao, man: man };
 }
 
@@ -223,6 +223,6 @@ async function moToi(kq, vai) { TRA = { cua_toi: kq, lay_ma: { ma: '4821', link_
     dung('không vẽ danh sách', !q(m2.khung, '#zr_tim'));
   });
 
-  console.log('\n  v852 Zalo riêng: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');
+  console.log('\n  v861 Zalo riêng: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');
   process.exit(ket.hong ? 1 : 0);
 })();

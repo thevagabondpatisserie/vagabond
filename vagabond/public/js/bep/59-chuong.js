@@ -262,7 +262,7 @@ function vdnVe() {
   });
 }
 
-/* ==================== v852 Nhận tin việc qua Zalo riêng (anh Việt chọn 16/12/2026, hướng A + B) ====================
+/* ==================== v861 Nhận tin việc qua Zalo riêng (anh Việt chọn 16/12/2026, hướng A + B) ====================
 
 Anh Việt: "Phần tin nhắc qua zalo anh phải tự thao tác nhiều quá (tạo bot, add bot,...)". Mỗi bot Zalo
 chỉ vào được khoảng hai nhóm, nên thay vì nhóm, bot nhắn RIÊNG từng người: một bot đủ cho cả tiệm.
