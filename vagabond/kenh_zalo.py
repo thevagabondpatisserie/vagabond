@@ -459,7 +459,7 @@ HOAN_GOM = "Hoãn gom"
 # (trước khi gọi máy luôn đổi sang "Chưa rõ"), nên trả về Chờ gửi là an toàn.
 KET_PHUT = 10
 NHOM_TAT = "Nhóm đã tắt hoặc bị gỡ khỏi bảng."
-# v861: người nối Zalo riêng đã tắt loại tin này hoặc đổi bộ phận sau khi tin xếp hàng.
+# v870: người nối Zalo riêng đã tắt loại tin này hoặc đổi bộ phận sau khi tin xếp hàng.
 RIENG_THOI_NHAN = "Người nhận riêng không còn nhận loại tin này."
 # Codex #425 vòng 11: kết quả nội bộ của _goi khi lỗi mạng xảy ra TRƯỚC khi gửi
 # được gì tới Zalo (DNS, không mở được kết nối). Không ghi vào sổ: dòng được trả
@@ -687,7 +687,7 @@ def chon_nhom(ds, loai, chu_de, ma_tin=None):
 
 
 def rieng_con_nhan(n, ma_tin):
-	"""THUẦN, v861 (Codex #822): dòng tin xếp hàng tới một người nối Zalo riêng chỉ còn được
+	"""THUẦN, v870 (Codex #822): dòng tin xếp hàng tới một người nối Zalo riêng chỉ còn được
 	gửi nếu NGAY LÚC GỬI người đó vẫn nhận mã tin này (chưa tắt loại tin, chưa đổi bộ phận).
 	Dòng nhóm không xét (giữ luật cũ)."""
 	if not (n or {}).get("rieng"):
@@ -1231,7 +1231,7 @@ def _chi_nhom():
 
 
 def _cac_nhom():
-	"""Mọi NƠI NHẬN tin: các nhóm Zalo trong Cài đặt, rồi (v861) mỗi người đã nối Zalo riêng
+	"""Mọi NƠI NHẬN tin: các nhóm Zalo trong Cài đặt, rồi (v870) mỗi người đã nối Zalo riêng
 	là một dòng cùng dạng (zalo_rieng.dong_noi_nhan). Mọi đường gửi đọc qua đây nên tin riêng
 	đi đúng đường của tin nhóm: sổ tin, chống trùng theo mã chat, giờ im, gom giờ, gửi bù.
 	Đọc người nối lỗi thì vẫn trả các nhóm (tin nhóm không được mất vì phần mới)."""
@@ -1613,7 +1613,7 @@ def _gui_mot(ten, theo_chat, gio):
 
 
 def _sau_gui_rieng(n, tt, loi, noi_dung):
-	"""v861 hướng B: tin gửi riêng một người mà Zalo từ chối (người đó chặn bot, xoá chat) thì
+	"""v870 hướng B: tin gửi riêng một người mà Zalo từ chối (người đó chặn bot, xoá chat) thì
 	bắn thông báo đẩy của app cho người đó; gửi được thì xoá dấu lỗi cũ. Tin nhóm không đi đây.
 	"Chưa rõ" không bắn: tin có thể đã tới."""
 	if not (n or {}).get("rieng") or not n.get("user"):
@@ -1732,7 +1732,7 @@ def xa_gio_im():
 def _gui_cac_phan(chat, con, cac_phan, ma, giu, n=None):
 	"""Gửi từng phần của một lô đã nhận (ma_lo=ma). Mạng hỏng thì phần này và mọi phần
 	chưa gọi về trạng thái giữ `giu` để lượt sau gửi lại. Dùng chung cho xả giờ im và gom.
-	v861 (Codex #822): `n` là dòng nơi nhận; dòng người nối riêng thì kết quả từng phần đi
+	v870 (Codex #822): `n` là dòng nơi nhận; dòng người nối riêng thì kết quả từng phần đi
 	qua _sau_gui_rieng như tin gửi ngay (Zalo từ chối thì chuông app, gửi được thì xoá lỗi)."""
 	for tin, idx, anh in cac_phan:
 		if not _moc_chua_ro([con[i].name for i in idx], ma):
@@ -1849,7 +1849,7 @@ def nhan():
 		cu = []
 	ds, moi = ghi_chat_moi(cu, goi, now_datetime(), bot)
 	chao = False
-	# v861: chat RIÊNG gửi đúng mã 4 số lấy trong app thì nối người đó (zalo_rieng). Chỉ đọc
+	# v870: chat RIÊNG gửi đúng mã 4 số lấy trong app thì nối người đó (zalo_rieng). Chỉ đọc
 	# tin khớp mẫu mã, không lưu nội dung tin. Nối hay không, bot đều trả lời trong chat riêng.
 	noi = None
 	if moi and str(moi.get("loai") or "").upper() == "PRIVATE":

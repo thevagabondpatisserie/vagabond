@@ -566,8 +566,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v837 phiếu chi trả trước theo khuôn hồ sơ APP (anh Việt duyệt ảnh 16/12/2026).
 	thu_tra_truoc_app_837,
 	thu_ke_toan_loi_839,
-	# v861 tin việc qua Zalo riêng từng người, chuông app dự phòng (anh Việt chọn A+B 16/12/2026).
-	thu_zalo_rieng_861,
+	# v870 tin việc qua Zalo riêng từng người, chuông app dự phòng (anh Việt chọn A+B 16/12/2026).
+	thu_zalo_rieng_870,
 	# v858 hồ sơ APP trả trước NCC: gắn hoá đơn đến sau, ngày chi theo sao kê (chị Dung 16/12/2026).
 	thu_app_hd_sau_851,
 )

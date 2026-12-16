@@ -574,7 +574,7 @@ async function tcDungHtml(can) {
        đó. Để trong Cài đặt chứ không hỏi ngay lúc mở app: trình duyệt chỉ
        cho hỏi một lần, bấm Chặn là chặn vĩnh viễn. */
     card('🔔', 'Thông báo trên điện thoại', 'Bật rung khi có phiếu chờ bạn duyệt, và kiểm thử một tin', 0, 'CDTB') +
-    /* v861: mọi người nối Zalo riêng để nhận việc của bộ phận mình (zalo_rieng.py). */
+    /* v870: mọi người nối Zalo riêng để nhận việc của bộ phận mình (zalo_rieng.py). */
     card('💬', 'Nhận tin việc qua Zalo', 'Nối Zalo một lần, máy gửi riêng việc của bộ phận bạn', 0, 'CDZR') +
     (coQuyenZrDs() ? card('👥', 'Ai đã nhận tin Zalo', 'Ai đã nối Zalo, ai chưa, nhắc người chưa nối', 0, 'CDZRDS') : '') +
     card('📦', 'Tra tồn kho', 'Xem tồn hiện tại theo kho', 0, 'STOCK') +

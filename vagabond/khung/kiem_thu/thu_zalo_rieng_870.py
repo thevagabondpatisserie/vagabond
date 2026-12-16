@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v861 (anh Việt chọn 16/12/2026, hướng A + B): tin việc nội bộ gửi Zalo RIÊNG từng người.
+"""v870 (anh Việt chọn 16/12/2026, hướng A + B): tin việc nội bộ gửi Zalo RIÊNG từng người.
 
 Anh Việt: "Phần tin nhắc qua zalo anh phải tự thao tác nhiều quá (tạo bot, add bot,...)".
 Mỗi bot Zalo chỉ vào được khoảng hai nhóm, nên bot nhắn riêng từng người. Ca chạy hàm THẬT
@@ -34,7 +34,7 @@ def _nguoi(user, pb, chat="u-chat-1", tat="", bot="1"):
 	return {"user": user, "ten": "Người " + user[:3], "phong_ban": pb, "chat_id": chat, "tat_ma": tat, "bot": bot}
 
 
-@ca("v861 phòng ban ra bộ phận nhận riêng: mỗi người chỉ đúng bộ phận mình, giám đốc chỉ việc giám đốc")
+@ca("v870 phòng ban ra bộ phận nhận riêng: mỗi người chỉ đúng bộ phận mình, giám đốc chỉ việc giám đốc")
 def _bo_phan():
 	la("Bếp Pastry - TV", zr.bo_phan_nhan("Bếp Pastry - TV"), ("Bếp",))
 	la("Kho", zr.bo_phan_nhan("Kho - TV"), ("Kho",))
@@ -48,7 +48,7 @@ def _bo_phan():
 			dung("bộ phận của %s có trong kenh_zalo.BO_PHAN" % pb, b in kz.BO_PHAN)
 
 
-@ca("v861 dòng nơi nhận của người: chỉ mã gom của bộ phận mình, bỏ loại đã tắt, không bao giờ trống")
+@ca("v870 dòng nơi nhận của người: chỉ mã gom của bộ phận mình, bỏ loại đã tắt, không bao giờ trống")
 def _dong():
 	r = zr.dong_noi_nhan(_nguoi("kho1@vi-du.vn", "Kho - TV", tat="v12_kho"), TG)
 	ma = zr.tach_ds(r["tin_nhan"])
@@ -64,7 +64,7 @@ def _dong():
 	la("thiếu mã chat thì không có dòng", zr.dong_noi_nhan(_nguoi("a@vi-du.vn", "Kho", chat=" "), TG), None)
 
 
-@ca("v861 chon_nhom với dòng người: nhận tin bộ phận mình, không nhận tin bộ phận khác, tin chỉ-khi-tích chỉ tới giám đốc")
+@ca("v870 chon_nhom với dòng người: nhận tin bộ phận mình, không nhận tin bộ phận khác, tin chỉ-khi-tích chỉ tới giám đốc")
 def _chon():
 	kho = zr.dong_noi_nhan(_nguoi("kho1@vi-du.vn", "Kho", chat="u-kho"), TG)
 	bgd = zr.dong_noi_nhan(_nguoi("gd@vi-du.vn", "Ban Giám đốc", chat="u-gd"), TG)
@@ -79,7 +79,7 @@ def _chon():
 		la("tin chỉ-khi-tích %s chỉ tới giám đốc" % m, chat(m), ["u-gd"] if kz.GOP.get(m) in zr.tach_ds(bgd["tin_nhan"]) else [])
 
 
-@ca("v861 đọc mã nối: chỉ chat riêng, đúng 4 chữ số (có hay không chữ VGB); tin nhóm không nối được")
+@ca("v870 đọc mã nối: chỉ chat riêng, đúng 4 chữ số (có hay không chữ VGB); tin nhóm không nối được")
 def _doc_ma():
 	cap = lambda loai, text, cid="u-1": {"message": {"chat": {"id": cid, "chat_type": loai}, "text": text}}
 	la("VGB 4821", zr.doc_ma(cap("PRIVATE", "VGB 4821")), ("u-1", "4821"))
@@ -166,7 +166,7 @@ def _voi(ps, ham):
 			p.stop()
 
 
-@ca("v861 nối bằng mã: đúng mã thì nối đúng người đã lấy mã, mã dùng một lần, mã sai không nối, một mã chat chỉ thuộc một người")
+@ca("v870 nối bằng mã: đúng mã thì nối đúng người đã lấy mã, mã dùng một lần, mã sai không nối, một mã chat chỉ thuộc một người")
 def _noi():
 	bang, c = _Bang([{"name": "ZR-1", "user": "cu@vi-du.vn", "chat_id": "u-may-chung", "bat": 1}]), _Cache()
 	c.set_value("vgb_zr_ma:4821", "moi@vi-du.vn")
@@ -183,7 +183,7 @@ def _noi():
 		_voi(_gia(bang, c), lambda: zr.noi_bang_ma("u-cu", "1111", "1")), len(bang.dong))[2])(), 2)
 
 
-@ca("v861 điểm nhận của bot: chat riêng gửi mã thì nối và xếp tin trả lời; tin nhóm không gọi nối")
+@ca("v870 điểm nhận của bot: chat riêng gửi mã thì nối và xếp tin trả lời; tin nhóm không gọi nối")
 def _nhan():
 	f = kz.frappe
 	goi, xep = [], []
@@ -211,7 +211,7 @@ def _nhan():
 	la("chat riêng không phải mã thì không nối, không trả lời", (goi, xep), ([], []))
 
 
-@ca("v861 _cac_nhom gộp nhóm và người; đọc người nối lỗi thì nhóm vẫn còn; hộp chọn nhóm chỉ thấy nhóm")
+@ca("v870 _cac_nhom gộp nhóm và người; đọc người nối lỗi thì nhóm vẫn còn; hộp chọn nhóm chỉ thấy nhóm")
 def _gop():
 	nhom = [{"chat_id": "g-1", "ten_nhom": "Kho", "bat": 1}]
 	nguoi = [zr.dong_noi_nhan(_nguoi("kho1@vi-du.vn", "Kho", chat="u-kho"), TG)]
@@ -226,7 +226,7 @@ def _gop():
 	dung("hộp chọn nhóm đọc _chi_nhom", "return ds_nhom_chon(cm, _chi_nhom())" in nguon)
 
 
-@ca("v861 hướng B: Zalo từ chối tin riêng thì bắn chuông app cho đúng người; gửi được thì xoá dấu lỗi; tin nhóm và Chưa rõ không bắn")
+@ca("v870 hướng B: Zalo từ chối tin riêng thì bắn chuông app cho đúng người; gửi được thì xoá dấu lỗi; tin nhóm và Chưa rõ không bắn")
 def _du_phong():
 	ban, xoa = [], []
 	with patch.object(zr, "bao_du_phong", lambda u, nd, loi: ban.append((u, nd, loi))), \
@@ -249,7 +249,7 @@ def _ma_gd():
 	return next(m for m in kz.TIN if kz.chon_nhom([gd], None, None, m) and not kz.chon_nhom([kho], None, None, m))
 
 
-@ca("v861 Codex #822: tin xếp hàng chỉ gửi người riêng nếu lúc gửi người đó còn nhận mã tin (tắt loại, đổi bộ phận thì bỏ)")
+@ca("v870 Codex #822: tin xếp hàng chỉ gửi người riêng nếu lúc gửi người đó còn nhận mã tin (tắt loại, đổi bộ phận thì bỏ)")
 def _con_nhan():
 	kho = zr.dong_noi_nhan(_nguoi("kho1@vi-du.vn", "Kho", chat="u-kho"), TG)
 	dung("tin kho chuyển còn nhận", kz.rieng_con_nhan(kho, "kho_chuyen_chua_nhan"))
@@ -260,7 +260,7 @@ def _con_nhan():
 	dung("dòng nhóm giữ luật cũ", kz.rieng_con_nhan({"chat_id": "g-1", "bat": 1}, _ma_gd()))
 
 
-@ca("v861 Codex #822 P1: _gui_mot bỏ dòng Chờ gửi của mã tin người riêng không còn nhận, không gọi Zalo")
+@ca("v870 Codex #822 P1: _gui_mot bỏ dòng Chờ gửi của mã tin người riêng không còn nhận, không gọi Zalo")
 def _gui_mot_bo():
 	kho = zr.dong_noi_nhan(_nguoi("kho1@vi-du.vn", "Kho", chat="u-kho"), TG)
 	ghi, goi = [], []
@@ -299,7 +299,7 @@ class _Dong(dict):
 		return self.get(k)
 
 
-@ca("v861 Codex #822: xả giờ im và xả tin gom bỏ tin người riêng không còn nhận, và truyền nơi nhận để bắn chuông dự phòng")
+@ca("v870 Codex #822: xả giờ im và xả tin gom bỏ tin người riêng không còn nhận, và truyền nơi nhận để bắn chuông dự phòng")
 def _xa_lo():
 	kho = zr.dong_noi_nhan(_nguoi("kho1@vi-du.vn", "Kho", chat="u-kho"), TG)
 	dong = [{"name": "T-kho", "noi_dung": "✅ VIỆC\nMở: /a", "ma_tin": "kho_chuyen_chua_nhan", "anh": ""},
@@ -311,7 +311,7 @@ def _xa_lo():
 		la(ham.__name__ + ": tin giám đốc ghi bỏ", bo, ["T-gd"])
 
 
-@ca("v861 Codex #822 P2: lô gộp (giờ im, gom) gửi riêng bị Zalo từ chối thì bắn chuông app; gửi được thì xoá lỗi; lô nhóm không bắn")
+@ca("v870 Codex #822 P2: lô gộp (giờ im, gom) gửi riêng bị Zalo từ chối thì bắn chuông app; gửi được thì xoá lỗi; lô nhóm không bắn")
 def _lo_du_phong():
 	f = kz.frappe
 	ban = []
@@ -328,7 +328,7 @@ def _lo_du_phong():
 		la("kết quả %s" % tt, ban, mong)
 
 
-@ca("v861 Codex #822 P1: Zalo đổi chủ thì bỏ tin chưa gửi của mã chat đó; cùng người nối lại đúng Zalo thì giữ; Ngừng nhận cũng bỏ")
+@ca("v870 Codex #822 P1: Zalo đổi chủ thì bỏ tin chưa gửi của mã chat đó; cùng người nối lại đúng Zalo thì giữ; Ngừng nhận cũng bỏ")
 def _doi_chu():
 	bo = []
 	def chay(bang, ma, user, chat):
@@ -355,7 +355,7 @@ def _doi_chu():
 	la("Ngừng nhận: bỏ mã chat", (bang2.dong[0]["chat_id"], bang2.dong[0]["bat"]), ("", 0))
 
 
-@ca("v861 đếm màn Ai đã nhận tin Zalo; trạng thái từng người")
+@ca("v870 đếm màn Ai đã nhận tin Zalo; trạng thái từng người")
 def _dem():
 	ds = [{"tt": "noi", "bo_phan": ["Kho"]}, {"tt": "chua", "bo_phan": ["Kho"]}, {"tt": "loi", "bo_phan": ["Bếp"]},
 		{"tt": "chua", "bo_phan": []}]
@@ -366,9 +366,9 @@ def _dem():
 	dung("sinh mã tránh mã đang dùng", m in (None, "9999"))
 
 
-@ca("v861 màn app Nhận tin việc qua Zalo và Ai đã nhận tin Zalo chạy thật trong DOM giả (hanh_vi/zalo_rieng_861.js)")
+@ca("v870 màn app Nhận tin việc qua Zalo và Ai đã nhận tin Zalo chạy thật trong DOM giả (hanh_vi/zalo_rieng_870.js)")
 def _man():
-	js = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "zalo_rieng_861.js")
+	js = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "zalo_rieng_870.js")
 	try:
 		r = subprocess.run(["node", js], capture_output=True, text=True, timeout=120)
 	except FileNotFoundError:

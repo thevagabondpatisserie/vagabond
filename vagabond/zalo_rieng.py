@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v861: tin việc nội bộ gửi Zalo RIÊNG từng người (anh Việt chọn 16/12/2026, hướng A + B).
+"""v870: tin việc nội bộ gửi Zalo RIÊNG từng người (anh Việt chọn 16/12/2026, hướng A + B).
 
 Vì sao
 ------
