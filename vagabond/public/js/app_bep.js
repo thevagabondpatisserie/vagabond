@@ -29232,7 +29232,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '858';
+var APPVER = '873';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -87538,10 +87538,16 @@ function ccViTri() {
     var xong = 0;
     function tra(v) { if (!xong) { xong = 1; ok(v); } }
     setTimeout(function () { tra(null); }, CC_TRAN_VI_TRI_MS);
+    /* v873 (Test chấm công 16/12/2026): trong nhà nhiều tầng, định vị chính xác cao (GPS) hay hết giờ
+       mà không ra vị trí. Hỏng lượt đầu thì hỏi lại kiểu thường (theo Wifi, trạm phát), nhanh hơn,
+       vẫn đủ cho bán kính 100 m. Cả hai lượt nằm trong trần chung ở trên. */
+    function tot(p) { tra({ vi_do: p.coords.latitude, kinh_do: p.coords.longitude }); }
     try {
       if (!navigator.geolocation) return tra(null);
-      navigator.geolocation.getCurrentPosition(function (p) { tra({ vi_do: p.coords.latitude, kinh_do: p.coords.longitude }); },
-        function () { tra(null); }, { enableHighAccuracy: true, timeout: 9000, maximumAge: 30000 });
+      navigator.geolocation.getCurrentPosition(tot, function () {
+        try { navigator.geolocation.getCurrentPosition(tot, function () { tra(null); }, { enableHighAccuracy: false, timeout: 4000, maximumAge: 120000 }); }
+        catch (e2) { tra(null); }
+      }, { enableHighAccuracy: true, timeout: 5500, maximumAge: 30000 });
     } catch (e) { tra(null); }
   });
 }
@@ -88513,7 +88519,9 @@ function dyVe() {
       ds.map(function (r) {
         var nut = +r.duyet ? '<div style="display:flex;flex-direction:row;gap:8px;margin-top:10px">' +
           '<button type="button" class="btn gh" data-dytc="' + h(r.ma) + '" style="flex:1;min-height:48px;color:#b42318">Từ chối</button>' +
-          '<button type="button" class="btn" data-dyok="' + h(r.ma) + '" style="flex:1;min-height:48px">Duyệt</button></div>' : '';
+          '<button type="button" class="btn" data-dyok="' + h(r.ma) + '" style="flex:1;min-height:48px">Duyệt</button></div>' :
+          /* v873: đơn của chính mình không có nút Duyệt, nói rõ để khỏi tưởng màn lỗi. */
+          (+r.cua_minh ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:8px">Yêu cầu của chính bạn: người phụ trách khác hoặc Kế toán duyệt.</div>' : '');
         return '<div class="card" style="padding:14px 16px"><div style="display:flex;flex-direction:row;gap:12px;align-items:flex-start">' +
           '<span aria-hidden="true" style="flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#e0f2fe;color:#075985;font-weight:700">' + h(tdChuCai(r.ho_ten)) + '</span>' +
           '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">' + h(r.ho_ten) + '</div>' +
@@ -89243,7 +89251,7 @@ function cdcVeNhom() {
       '<button type="button" class="btn gh" data-cdcthem="1" style="margin:0 12px 12px;width:calc(100% - 24px);min-height:48px">+ Thêm ' + ten + '</button>';
   };
   if (s.nhom === 'diem') {
-    html = ds('diem', 'điểm làm', function (x) { return [(x.ip || []).length ? 'Mạng: ' + (x.ten_wifi || x.ip.length + ' địa chỉ') : 'Mạng: chưa khai', x.vi_do != null ? 'Vị trí: ' + cdcToaDo(x) : 'Vị trí: chưa khai', 'bán kính ' + x.ban_kinh + ' m'].join(' · '); });
+    html = cdcGoiYHtml((cdcKq || {}).goi_y_diem) + ds('diem', 'điểm làm', function (x) { return [(x.ip || []).length ? 'Mạng: ' + (x.ten_wifi || x.ip.length + ' địa chỉ') : 'Mạng: chưa khai', x.vi_do != null ? 'Vị trí: ' + cdcToaDo(x) : 'Vị trí: chưa khai', 'bán kính ' + x.ban_kinh + ' m'].join(' · '); });
   } else if (s.nhom === 'ca') {
     html = ds('ca', 'ca', function (x) { return [x.vao + ' - ' + x.ra, x.nghi_giua ? 'nghỉ giữa ' + x.nghi_giua + ' phút' : '', 'cần ' + x.so_nguoi + ' người', 'hệ số ' + x.he_so].filter(Boolean).join(' · '); });
   } else if (s.nhom === 'loai_nghi') {
@@ -89406,6 +89414,25 @@ function cdcGioCaHtml(vao, ra) {
   return (g.chu ? '<div style="color:var(--ui-text-2,#475467)">' + h(g.chu) + '</div>' : '') + (g.nhac ? '<div style="color:#b54708;font-weight:600">' + h(g.nhac) + '</div>' : '');
 }
 
+/* THUẦN (v873, Test chấm công 16/12/2026): thẻ gợi ý sửa điểm làm máy đọc ra từ lượt chấm 7 ngày
+   (cham_cong.soat_diem): nhà mạng đổi địa chỉ mạng, hoặc ghim vị trí đặt lệch. Không hiện địa chỉ
+   mạng hay toạ độ thô: người cài chỉ cần biết điểm nào, vì sao, và một nút sửa. */
+function cdcGoiYHtml(ds) {
+  if (!ds || !ds.length) return '';
+  return '<div class="card" style="padding:4px 16px 12px;border:1px solid #fedf89">' +
+    '<div style="font-size:13px;font-weight:700;color:#93370d;margin:10px 0 2px">MÁY THẤY CẦN SỬA</div>' +
+    ds.map(function (g, i) {
+      var mang = g.loai === 'mang_moi';
+      var td = mang ? g.ten + ': mạng Wifi có vẻ đã đổi' : g.ten + ': ghim vị trí lệch khoảng ' + g.cach_m + ' m';
+      var phu = mang ? g.so_luot + ' lượt của ' + g.so_nguoi + ' người đứng đúng vị trí mà mạng không có trong danh sách. Thêm thì giữ cả mạng cũ.'
+        : g.so_luot + ' lượt của ' + g.so_nguoi + ' người vào đúng Wifi của điểm mà định vị tụ ở một chỗ khác ghim.';
+      return '<div style="padding:10px 0;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' +
+        '<div style="display:flex;flex-direction:row;align-items:center;gap:8px"><div style="flex:1;min-width:0;font-size:15px;font-weight:700">' + h(td) + '</div>' + ccChip(mang ? 'Mạng đổi' : 'Ghim lệch', 'y') + '</div>' +
+        '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:4px 0 8px;line-height:1.5">' + h(phu) + '</div>' +
+        '<button type="button" class="btn" data-cdcgy="' + i + '" style="min-height:48px">' + (mang ? 'Thêm mạng này' : 'Dời ghim về chỗ này') + '</button></div>';
+    }).join('') + '</div>';
+}
+
 /* THUẦN: tọa độ gọn để hiện và để mở bản đồ. */
 function cdcToaDo(x) { return (+x.vi_do).toFixed(6) + ', ' + (+x.kinh_do).toFixed(6); }
 /* THUẦN: tọa độ người dán ("10.77, 106.70" hoặc "10.77 106.70"). Sai thì null. */
@@ -89468,6 +89495,18 @@ async function cdcBam(e) {
     sw.setAttribute('aria-checked', bat ? 'true' : 'false');
     var vt0 = sw.lastElementChild || sw.children[sw.children.length - 1];
     if (vt0) { vt0.style.background = bat ? '#0d9488' : '#d0d5dd'; var nub = vt0.firstElementChild || vt0.children[0]; if (nub) { nub.style.left = bat ? '' : '3px'; nub.style.right = bat ? '3px' : ''; } }
+    return;
+  }
+  if ((t = e.target.closest('[data-cdcgy]'))) {
+    var gy = ((cdcKq || {}).goi_y_diem || [])[+t.getAttribute('data-cdcgy')];
+    if (!gy || t.disabled) return;
+    t.disabled = true;
+    try {
+      cdcKq = await api('vagabond.cham_cong.ap_goi_y_diem', { ma: gy.ma, loai: gy.loai, ip: gy.ip || '', ban: cdcKq.ban });
+      toast(gy.loai === 'mang_moi' ? 'Đã thêm mạng mới cho ' + gy.ten + '.' : 'Đã dời ghim ' + gy.ten + '.', 3000);
+      s.sua = null;
+      cdcVeNhom();
+    } catch (er) { t.disabled = false; toast(errMsg(er), 6000); }
     return;
   }
   if ((t = e.target.closest('[data-cdcnhom]'))) {

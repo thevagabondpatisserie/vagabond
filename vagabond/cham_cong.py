@@ -590,6 +590,8 @@ def soan_nhac(dau, ds):
 
 # ------------------------------------------------------------- thuần: điều kiện chấm
 
+CAU_MANG_LECH = "Mạng đang dùng chưa có trong danh sách Wifi của điểm làm. Máy xét định vị khi bấm."
+
 def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y):
 	"""THUẦN: ba điều kiện trước khi bấm. diem_ds: các điểm làm đang được chấm (điểm của ca, hoặc
 	mọi điểm khi Chấm ở điểm khác bật). tb_tt: dung / moi / cho / tu_choi / khong_dung.
@@ -608,6 +610,10 @@ def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y):
 		elif khop:
 			diem_khop = khop[0]["ma"]
 			dk.append({"k": "wifi", "ok": 1, "chu": "Wifi công ty", "cach": ""})
+		elif dung_dv:
+			# v873: Wifi + Định vị đúng một là đủ. Mạng lệch (nhà mạng đổi địa chỉ, 4G) không chặn ai,
+			# nên câu không được bảo "kết nối rồi bấm lại" như thể bị chặn (Test chấm công 16/12/2026).
+			dk.append({"k": "wifi", "ok": 0, "chu": "Wifi công ty", "cach": CAU_MANG_LECH})
 		else:
 			dk.append({"k": "wifi", "ok": 0, "chu": "Wifi công ty", "cach": "Chưa kết nối Wifi công ty. Kết nối rồi bấm lại."})
 	if dung_dv:
@@ -659,6 +665,124 @@ def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y):
 	if tb and (dong_y or {}).get("thiet_bi") and not chan:
 		chan = tb[0]["cach"]
 	return {"dk": dk, "diem": diem_khop, "cho_duyet": 1 if ly_do_duyet else 0, "ly_do_duyet": ", ".join(ly_do_duyet), "chan": chan}
+
+
+def dk_luc_mo_man(dk):
+	"""THUẦN: chip điều kiện lúc MỞ màn Chấm công (chưa bấm, chưa đo vị trí). Vị trí chưa lấy thì
+	xám, app tự lấy lúc bấm. v873: Wifi + Định vị mà mạng lệch thì cũng xám, không dấu X đỏ, vì định
+	vị đúng là chấm được (Test chấm công 16/12/2026: mạng lệch hiện X đỏ làm người ta tưởng bị chặn)."""
+	for x in dk:
+		if x["k"] == "vi_tri" and not x["ok"] and "Chưa lấy được vị trí" in x["cach"]:
+			x["ok"] = None
+			x["cach"] = ""
+		if x["k"] == "wifi" and x["ok"] == 0 and x["cach"] == CAU_MANG_LECH:
+			x["ok"] = None
+	return dk
+
+
+# ------------------------------------------------------------- thuần: soát cài đặt điểm làm (v873)
+
+SOAT_NGAY = 7          # đọc lượt chấm bao nhiêu ngày gần đây
+SOAT_NGUOI = 2         # tối thiểu số người khác nhau
+SOAT_LUOT = 3          # tối thiểu số lượt
+
+
+def _co_vi_tri(x):
+	"""THUẦN: lượt có toạ độ thật không. Cột số trên site lưu 0 khi điện thoại không lấy được vị trí."""
+	vd, kd = x.get("vi_do"), x.get("kinh_do")
+	try:
+		vd, kd = float(vd), float(kd)
+	except (TypeError, ValueError):
+		return False
+	return not (vd == 0 and kd == 0)
+
+
+def _trung_vi(a):
+	a = sorted(a)
+	return a[len(a) // 2]
+
+
+def soat_diem(diem_ds, luot_ds):
+	"""THUẦN (v873, Test chấm công 16/12/2026): đọc lượt chấm gần đây để thấy hai lỗi cài đặt
+	điểm làm mà nhân viên không tự thấy:
+	- mang_moi: nhà mạng đổi địa chỉ mạng của điểm. Nhiều người đứng trong bán kính điểm mà mạng
+	  không có trong danh sách. Bỏ mạng đã thuộc điểm khác và mạng từng gặp ở ngoài mọi điểm
+	  (4G, mạng nhà), vì thêm nhầm là cho chấm từ xa.
+	- ghim_lech: ghim vị trí đặt sai. Nhiều người vào đúng mạng của điểm mà định vị luôn ngoài
+	  bán kính và tụ về một chỗ: gợi ý dời ghim về chỗ tụ.
+	luot_ds: [{nhan_vien, ip, vi_do, kinh_do}]. Trả danh sách gợi ý, mỗi gợi ý có ma, ten, loai,
+	so_luot, so_nguoi, và ip (mang_moi) hoặc vi_do, kinh_do, cach_m (ghim_lech)."""
+	diem = [d for d in (diem_ds or []) if d.get("hoat_dong", 1)]
+	mang_cu = {ip for d in diem for ip in (d.get("ip") or [])}
+	ghim = [d for d in diem if d.get("vi_do") is not None and d.get("kinh_do") is not None]
+
+	def gan_nhat(x):
+		tot = None
+		for d in ghim:
+			kc = khoang_cach(x["vi_do"], x["kinh_do"], d["vi_do"], d["kinh_do"])
+			if kc is not None and kc <= (d.get("ban_kinh") or 100) and (tot is None or kc < tot[0]):
+				tot = (kc, d)
+		return tot[1] if tot else None
+
+	moi, xa, lech, trong = {}, set(), {}, {}
+	for x in luot_ds or []:
+		ip = str(x.get("ip") or "")
+		co_vt = _co_vi_tri(x)
+		d = gan_nhat(x) if co_vt else None
+		if ip and ip not in mang_cu and co_vt:
+			if d:
+				m = moi.setdefault((d["ma"], ip), {"nguoi": set(), "luot": 0})
+				m["nguoi"].add(x.get("nhan_vien"))
+				m["luot"] += 1
+			else:
+				xa.add(ip)
+		if ip and ip in mang_cu and co_vt:
+			cua = [y for y in ghim if ip in (y.get("ip") or [])]
+			if len(cua) == 1:
+				if d and d["ma"] == cua[0]["ma"]:
+					trong[cua[0]["ma"]] = trong.get(cua[0]["ma"], 0) + 1
+				elif not d:
+					lech.setdefault(cua[0]["ma"], []).append(x)
+	ten = {d["ma"]: d.get("ten") or d["ma"] for d in diem}
+	ra = []
+	for (ma, ip), m in sorted(moi.items(), key=lambda z: (-z[1]["luot"], z[0])):
+		if ip in xa or len(m["nguoi"]) < SOAT_NGUOI or m["luot"] < SOAT_LUOT:
+			continue
+		ra.append({"ma": ma, "ten": ten[ma], "loai": "mang_moi", "ip": ip, "so_luot": m["luot"], "so_nguoi": len(m["nguoi"])})
+	for d in ghim:
+		ds = lech.get(d["ma"]) or []
+		nguoi = {x.get("nhan_vien") for x in ds}
+		if len(ds) < SOAT_LUOT or len(nguoi) < SOAT_NGUOI or len(ds) <= trong.get(d["ma"], 0):
+			continue
+		vd = _trung_vi([float(x["vi_do"]) for x in ds])
+		kd = _trung_vi([float(x["kinh_do"]) for x in ds])
+		bk = d.get("ban_kinh") or 100
+		# Chỉ gợi ý khi các lượt tụ về một chỗ (đa số trong nửa bán kính quanh điểm giữa).
+		gan = [x for x in ds if khoang_cach(x["vi_do"], x["kinh_do"], vd, kd) <= bk / 2]
+		if len(gan) * 5 < len(ds) * 4:
+			continue
+		ra.append({"ma": d["ma"], "ten": ten[d["ma"]], "loai": "ghim_lech", "vi_do": round(vd, 6), "kinh_do": round(kd, 6),
+			"cach_m": int(round(khoang_cach(vd, kd, d["vi_do"], d["kinh_do"]))), "so_luot": len(ds), "so_nguoi": len(nguoi)})
+	return ra
+
+
+def ap_goi_y(tho, g):
+	"""THUẦN: áp một gợi ý soat_diem vào khối cài đặt thô (bản sao). Trả (lỗi, khối mới)."""
+	tho = json.loads(json.dumps(tho or {}))
+	for d in tho.get("diem") or []:
+		if d.get("ma") != g.get("ma"):
+			continue
+		if g.get("loai") == "mang_moi":
+			ip = d.get("ip") or []
+			if g["ip"] not in ip:
+				# Giữ cả mạng cũ: nhà mạng có thể cấp lại địa chỉ cũ. Tối đa 10 như ô nhập tay.
+				d["ip"] = (ip + [g["ip"]])[-10:]
+			return "", tho
+		if g.get("loai") == "ghim_lech":
+			d["vi_do"], d["kinh_do"] = g["vi_do"], g["kinh_do"]
+			return "", tho
+		return "Gợi ý không đúng.", None
+	return "Điểm làm không còn trong cài đặt.", None
 
 
 # ------------------------------------------------------------- thuần: tính một ca
@@ -1198,8 +1322,47 @@ def cai_dat_xem():
 	from vagabond.onboard import _ten_bp
 	bp = [{"ma": r.name, "ten": _ten_bp(r.name)} for r in frappe.get_all("Department", filters={"disabled": 0, "is_group": 0},
 		fields=["name"], order_by="name asc", limit_page_length=0)]
-	return {"cd": ra, "ban": _ban_cd(), "tinh_trang": tinh_trang_cai_dat(cd), "ds_bo_phan": bp, "ten_yc": TEN_YC,
+	tt = tinh_trang_cai_dat(cd)
+	goi_y = _soat_diem_gan_day(cd)
+	if goi_y:
+		tt["diem"] = ("Cần xem %d gợi ý" % len(goi_y), "y")
+	return {"cd": ra, "ban": _ban_cd(), "tinh_trang": tt, "ds_bo_phan": bp, "ten_yc": TEN_YC, "goi_y_diem": goi_y,
 		"ten_kiem": TEN_KIEM, "ip_hien_tai_co": 1 if _ip() else 0, "ip_hien_tai": _ip(), "chuc_ns": [{"k": k, "t": t} for k, t in CHUC_NS]}
+
+
+def _soat_diem_gan_day(cd, bay_gio=None, chi_luot=None):
+	"""v873: gợi ý sửa điểm làm từ lượt chấm SOAT_NGAY ngày gần đây (soat_diem). Đọc đủ mọi lượt
+	trong khoảng, không cắt trang. chi_luot: ca bench truyền đúng các lượt của ca."""
+	bg = luc(bay_gio) or _bay_gio()
+	loc = {"luc": [">=", bg - datetime.timedelta(days=SOAT_NGAY)]}
+	if chi_luot is not None:
+		loc["name"] = ["in", list(chi_luot) or [""]]
+	ds = frappe.get_all(DT_LUOT, filters=loc, fields=["nhan_vien", "ip", "vi_do", "kinh_do"], limit_page_length=0)
+	return soat_diem(cd["diem"], ds)
+
+
+@frappe.whitelist(methods=["POST"])
+def ap_goi_y_diem(ma=None, loai=None, ip=None, ban=None):
+	"""v873: bấm Thêm mạng này / Dời ghim về chỗ này trên Cài đặt chấm công, Điểm làm. Máy tính lại
+	gợi ý SAU khoá và chỉ áp đúng gợi ý còn đứng, không nhận toạ độ hay mạng gõ từ máy người bấm."""
+	if not la_cai_dat_ns():
+		frappe.throw("Cài đặt chấm công chỉ mở cho Kế toán, giám đốc và người có vai Cài đặt nhân sự.", frappe.PermissionError)
+	if not frappe.db.sql("select get_lock('vgb_cai_dat_cham_cong', 10)")[0][0]:
+		frappe.throw("Đang có người lưu cài đặt chấm công. Đợi vài giây rồi bấm lại.")
+	try:
+		if ban is not None and str(ban) != "" and int(ban) != _ban_cd():
+			frappe.throw("Cài đặt vừa được người khác lưu. Mở lại màn rồi sửa tiếp.")
+		g = [x for x in _soat_diem_gan_day(_cd()) if x["ma"] == ma and x["loai"] == loai and (loai != "mang_moi" or x["ip"] == ip)]
+		if not g:
+			frappe.throw("Gợi ý này không còn đúng nữa (đã có người sửa, hoặc lượt chấm mới khác). Mở lại màn để xem.")
+		cu = _cd_tho()
+		loi, moi = ap_goi_y(cu, g[0])
+		if loi:
+			frappe.throw(loi)
+		_ghi_cd(cu, moi)
+	finally:
+		frappe.db.sql("select release_lock('vgb_cai_dat_cham_cong')")
+	return cai_dat_xem()
 
 
 @frappe.whitelist(methods=["POST"])
@@ -1376,11 +1539,7 @@ def cua_toi(tb=None):
 	tb_tt = tinh_trang_tb(ma_tb, ds_tb)
 	diem_ds = _diem_cham(cd, nut["ca"], hs)
 	dk = kiem_dieu_kien(cd, diem_ds, _ip(), None, None, "dung" if tb_tt == "dau" else tb_tt, dy or {})
-	# Vị trí chưa lấy ở bước mở màn: không hiện đỏ, app tự lấy lúc bấm.
-	for x in dk["dk"]:
-		if x["k"] == "vi_tri" and not x["ok"] and "Chưa lấy được vị trí" in x["cach"]:
-			x["ok"] = None
-			x["cach"] = ""
+	dk_luc_mo_man(dk["dk"])
 	gan = dong_lich({"nhan_vien": hs.nhan_vien, "ngay": ["between", [hn - datetime.timedelta(days=7), hn]],
 		"trang_thai": ["in", [DA_GUI, CHO_DUYET]]})
 	tinh = tinh_nhieu(gan, cd, bg)
@@ -2552,3 +2711,41 @@ def tom_tat_trang_chu():
 	# v706: "nv" vẫn là có hồ sơ; ô Chấm công nay hiện cho mọi tài khoản (màn tự nói khi chưa có hồ sơ).
 	return {"nv": 1 if hs else 0, "ql": 1 if ql else 0, "cho_duyet": so, "duyet": nut["duyet"], "xep": nut["xep_lich"],
 		"bang": nut["bang_cong"], "dang_ky": dk, "ql_nv": 1 if la_quan_ly_nv(vai) else 0}
+
+
+def soan_soat_diem(g):
+	"""THUẦN (v873): tiêu đề và dòng tin Zalo cho một gợi ý soat_diem."""
+	if g["loai"] == "mang_moi":
+		td = "%s: mạng Wifi có vẻ đã đổi" % g["ten"]
+		dong = ["%d lượt của %d người đứng đúng vị trí %s mà mạng không có trong danh sách (nhà mạng thường đổi địa chỉ khi khởi động lại modem)."
+			% (g["so_luot"], g["so_nguoi"], g["ten"]),
+			"Cài đặt chấm công > Điểm làm: bấm Thêm mạng này. Khi mạng lệch mà điện thoại không lấy được định vị, lượt chấm rơi vào hàng chờ duyệt."]
+	else:
+		td = "%s: ghim vị trí lệch khoảng %d m" % (g["ten"], g["cach_m"])
+		dong = ["%d lượt của %d người vào đúng Wifi %s mà định vị tụ ở một chỗ cách ghim khoảng %d m." % (g["so_luot"], g["so_nguoi"], g["ten"], g["cach_m"]),
+			"Cài đặt chấm công > Điểm làm: bấm Dời ghim về chỗ này, hoặc ra tiệm bấm Lấy vị trí ở đây."]
+	return td, dong
+
+
+def khoa_soat_diem(g):
+	"""THUẦN: khoá chống trùng của một gợi ý: cùng điểm, cùng mạng (hoặc cùng chỗ tụ làm tròn 3 số) báo một lần."""
+	if g["loai"] == "mang_moi":
+		return "ns-diem-lech:%s:mang:%s" % (g["ma"], hashlib.sha1(g["ip"].encode()).hexdigest()[:12])
+	return "ns-diem-lech:%s:ghim:%.3f,%.3f" % (g["ma"], g["vi_do"], g["kinh_do"])
+
+
+def bao_soat_diem(bay_gio=None, chi_luot=None):
+	"""Việc nền 08:15 (v873): báo nhóm Zalo Nhân sự từng gợi ý soat_diem, mỗi gợi ý một lần (khoá).
+	chi_luot: ca bench truyền đúng các lượt của ca để không đọc lượt thật."""
+	goi_y = _soat_diem_gan_day(_cd(), bay_gio, chi_luot)
+	if not goi_y:
+		return {"bao": 0}
+	from vagabond import kenh_zalo
+	from frappe.utils import get_url
+	n = 0
+	for g in goi_y:
+		td, dong = soan_soat_diem(g)
+		if kenh_zalo.bao_hoac_ghi_loi("viec", "tuyen_dung", td, dong, link=get_url("/bep/cai-dat-cham-cong"),
+				khoa=khoa_soat_diem(g), ma_tin="ns_diem_lech"):
+			n += 1
+	return {"bao": n, "goi_y": len(goi_y)}
