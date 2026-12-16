@@ -1,15 +1,16 @@
-/* Sáu món cảm ơn, dùng voxel và renderer chung. Không có cấp hay điểm. */
+/* Bảy món cảm ơn, dùng voxel và renderer chung. Không có cấp hay điểm. */
 (function () {
   'use strict';
   var pets = [
     ['dau-cam-on','Đậu Cảm Ơn','Chỉ một lời cảm ơn, gửi riêng tới bạn.','#e7f1dc'],
-    ['dau-tra-sua','Kèm trà sữa','Một ly ngọt dịu sau ca làm.','#f7e2dc'],
-    ['dau-ca-phe','Kèm cà phê','Một tách thơm, cảm ơn bạn hôm nay.','#f1e5d8'],
-    ['dau-bua-trua','Kèm bữa trưa mai','Bữa trưa mai, để mình mời nhé.','#fbefcc'],
-    ['dau-banh-ngot','Kèm bánh ngọt','Một miếng bánh cho ngày thêm vui.','#f9e3eb'],
-    ['dau-do-tay','Kèm một lần đỡ ca bận','Ca tới bận, mình cùng đỡ một tay.','#dff4f2']
+    ['dau-tra-sua','Tặng kèm trà sữa','Một ly ngọt dịu sau ca làm.','#f7e2dc'],
+    ['dau-ca-phe','Tặng kèm cà phê','Một tách thơm, cảm ơn bạn hôm nay.','#f1e5d8'],
+    ['dau-bua-trua','Tặng kèm bữa trưa mai','Bữa trưa mai, để mình mời nhé.','#fbefcc'],
+    ['dau-banh-trang-tron','Tặng kèm bánh tráng trộn','Một bịch bánh tráng trộn, mời bạn cùng vui.','#fbe7d7'],
+    ['dau-do-tay','Tặng kèm một lần đỡ ca bận','Ca tới bận, mình cùng đỡ một tay.','#dff4f2'],
+    ['dau-mon-khac','Tặng kèm món khác','Một món quà nhỏ, dành riêng cho bạn.','#eee5fa']
   ];
-  var colors=['#a9d98c','#e58a7b','#c99a6b','#f2cb5e','#f4aebe','#7fdcec'];
+  var colors=['#a9d98c','#e58a7b','#c99a6b','#f2cb5e','#f3ad78','#7fdcec','#c3aae8'];
   function tint(hex, amount) {
     return '#'+[1,3,5].map(function(i){var c=parseInt(hex.slice(i,i+2),16);return Math.round(amount>0?c+(255-c)*amount:c*(1+amount)).toString(16).padStart(2,'0');}).join('');
   }
@@ -50,7 +51,7 @@
         if(Math.abs(dx)<3||Math.abs(dy)<4)dot(ex+dx*.25,3.75+dy*.25,'#3b2f2a',4.75);
       for(var hx=-1;hx<=0;hx++)for(var hy=2;hy<=3;hy++)
         dot(ex+hx*.25,3.75+hy*.25,'#ffffff',5);
-      var blush=index===1?'#ffc2c8':(index===4?'#df668b':'#ef7899');
+      var blush=index===1?'#ffc2c8':'#ef7899';
       for(var xx=-4;xx<=4;xx++)for(var yy=-1;yy<=2;yy++)
         if(Math.abs(xx)<4||yy===0||yy===1)dot(ex+sign+xx*.25,1.75+yy*.25,blush);
     });
@@ -104,10 +105,49 @@
       tube(props,[-6,-11,20],[6,-11,20],.5,brown);
       tube(props,[-6,-13,20],[6,-13,20],.5,brown);
     }else if(index===4){
-      props.ball(0,-13,14,6,1,4,cream);
-      for(var y=-12;y<=-5;y++)for(var z=10;z<=17;z++){var w=Math.round((z-10)*.5)+1;box(-w,w,y,y,z,z,y===-5||y===-9?cream:(y<-9?'#e9bd88':'#f4aebe'));}
-      props.ball(0,-3,14,2,2,1.7,'#e9778e');props.put(-1,-3,16,cream);props.put(1,-4,16,cream);
-      props.line([-2,-1,14],[2,-1,14],'#80ba95');props.put(0,0,14,'#689b65');
+      // Túi mở loe, đáy thu nhỏ. Viền mỏng và nếp sáng gợi nilon trong.
+      var bag='#f7efe2',rice='#eba04f',mango='#b9d66b',herb='#4f9a5b';
+      for(var by=-14;by<=-5;by++){
+        var bw=3+Math.floor((by+14)/3);
+        box(-bw,bw,by,by,11,16,'#f3d4a9');
+        box(-bw,-bw,by,by,10,17,bag);box(bw,bw,by,by,10,17,bag);
+        box(-bw,bw,by,by,10,10,bag);
+      }
+      box(-3,3,-15,-15,11,16,bag);
+      // Các sợi đan chéo hiện qua mặt túi và ló cao khỏi miệng.
+      [[-5,-6,4,-12],[-4,-11,5,-7],[-3,-4,3,-10],[-5,-9,4,-5],[-2,-13,5,-9],[-4,-7,1,-3],[0,-12,4,-3],[-5,-4,2,-8]].forEach(function(p){
+        tube(props,[p[0],p[1],17],[p[2],p[3],17],.55,rice);
+      });
+      [[-4,-5,2,-8],[-2,-10,4,-7]].forEach(function(p){
+        tube(props,[p[0],p[1],18],[p[2],p[3],18],.5,mango);
+      });
+      // Hai mép bung không bít phần nhân bên trong.
+      tube(props,[-6,-5,11],[-7,-3,12],.55,bag);
+      tube(props,[6,-5,11],[7,-3,12],.55,bag);
+      tube(props,[-6,-6,18],[-4,-14,18],.5,bag);
+      tube(props,[6,-6,18],[3,-14,18],.5,bag);
+      [[-4,-4],[4,-8]].forEach(function(p){props.ball(p[0],p[1],19,.7,.7,.5,herb);});
+      props.ball(3,-4,18,1.8,2,1,'#fffdf5');
+      props.ball(3,-4,19,1,1,.5,'#f6c64e');
+      [[-3,-9],[1,-11],[4,-7]].forEach(function(p){props.put(p[0],p[1],19,'#d8483e');});
+      tube(props,[-2,-9,12],[7,1,12],.5,'#c79757');
+      tube(props,[2,-9,13],[-7,0,13],.5,'#d8b77d');
+    }else if(index===6){
+      // Hộp quà kem thấp, nơ hồng và trái tim nhỏ trên nắp.
+      box(-5,5,-13,-7,11,17,cream);
+      box(-6,6,-7,-6,10,18,'#f7e5cb');
+      box(-1,1,-13,-6,18,18,pink);
+      box(-1,1,-5,-5,10,18,pink);
+      box(-5,5,-10,-9,18,18,pink);
+      tube(props,[-1,-5,14],[-4,-3,14],.65,pink);
+      tube(props,[-4,-3,14],[-4,-5,14],.65,pink);
+      tube(props,[-4,-5,14],[0,-5,14],.65,pink);
+      tube(props,[1,-5,14],[4,-3,14],.65,pink);
+      tube(props,[4,-3,14],[4,-5,14],.65,pink);
+      tube(props,[4,-5,14],[0,-5,14],.65,pink);
+      ['##.##','#####','.###.','..#..'].forEach(function(row,iy){
+        for(var ix=0;ix<row.length;ix++)if(row[ix]==='#')props.put(ix-2,-2-iy,19,pink);
+      });
     }else{
       body.cells.forEach(function(v){if(v[1]===6||v[1]===7){var key=v[0]+','+v[1];if(v[2]===surfaces.get(key)||v[2]<-2)body.put(v[0],v[1],v[2],'#bdeedd');}});
       sprout.ball(5,6,-2,1,1.5,1,'#bdeedd');

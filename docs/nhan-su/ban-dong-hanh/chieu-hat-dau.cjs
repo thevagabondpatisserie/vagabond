@@ -9,9 +9,10 @@ harness=harness.slice(0,harness.indexOf('const symbols='));
 harness+=`\nvm.runInContext(fs.readFileSync(path.join(__dirname,'hat-dau.js'),'utf8'),context);context.beanMode=true;globalThis.model=context;`;
 const sandbox={require,__dirname};vm.runInNewContext(harness,sandbox);
 const model=sandbox.model;
-const canvas=createCanvas(1120,1510),ctx=canvas.getContext('2d');
-ctx.fillStyle='#f7f3ea';ctx.fillRect(0,0,1120,1510);ctx.fillStyle='#3b2f2a';ctx.font='bold 24px Arial';ctx.fillText('Đậu tích phước',24,36);
-ctx.font='15px Arial';ctx.fillText('Chiếu voxel: 0°, 25°, 90°, 180° và hình 64 px. Không phải ảnh chụp WebGL.',24,62);
+const height=100+model.window.HAT_DAU.pets.length*235;
+const canvas=createCanvas(1355,height),ctx=canvas.getContext('2d');
+ctx.fillStyle='#f7f3ea';ctx.fillRect(0,0,1355,height);ctx.fillStyle='#3b2f2a';ctx.font='bold 24px Arial';ctx.fillText('Đậu tích phước',24,36);
+ctx.font='15px Arial';ctx.fillText('Chiếu voxel: 0°, 25°, 90°, 180°, 270° và hình 64 px. Không phải ảnh chụp WebGL.',24,62);
 function cells(root){const out=[];for(const group of root.children)for(const mesh of group.children)for(const v of mesh.userData.voxels||[])out.push([v[0]*group.scale.x,v[1]*group.scale.x,v[2]*group.scale.x,v[3],group.scale.x]);return out;}
 function draw(data,angle,x0,y0,size){
   // Cùng khung cố định theo mọi góc, giống công thức camera của renderer.
@@ -30,7 +31,7 @@ function draw(data,angle,x0,y0,size){
 }
 model.window.HAT_DAU.pets.forEach((p,i)=>{
   const y=90+i*235,data=cells(model.build(p[0],'chao',2));ctx.fillStyle='#3b2f2a';ctx.font='bold 17px Arial';ctx.fillText(p[1],24,y+16);
-  [0,25,90,180].forEach((angle,j)=>{draw(data,angle,15+j*235,y+20,210);ctx.fillStyle='#77695e';ctx.font='13px Arial';ctx.fillText(angle+'°',30+j*235,y+215);});
-  draw(data,0,990,y+82,64);ctx.fillStyle='#77695e';ctx.font='13px Arial';ctx.fillText('64 px',1004,y+171);
+  [0,25,90,180,270].forEach((angle,j)=>{draw(data,angle,15+j*235,y+20,210);ctx.fillStyle='#77695e';ctx.font='13px Arial';ctx.fillText(angle+'°',30+j*235,y+215);});
+  draw(data,0,1225,y+82,64);ctx.fillStyle='#77695e';ctx.font='13px Arial';ctx.fillText('64 px',1239,y+171);
 });
 const dest=process.argv[2]||path.join(__dirname,'hat-dau-cac-goc.jpg');fs.writeFileSync(dest,canvas.toBuffer('image/jpeg',92));console.log(dest);
