@@ -97,6 +97,14 @@ def _hanh_vi():
 	dung("đủ số ca", so and int(so.group(1)) >= 70)
 
 
+@ca("Codex #813 hành vi: Lãi Food App đổi cửa hàng hay rời màn khi đang tải phương án, Ghi chính thức rời màn khi đang chạy thử hay đang ghi: lời đáp cũ không ghi đè, không vẽ (hanh_vi/tai_muon_gop_813.js)")
+def _hanh_vi_813():
+	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/tai_muon_gop_813.js"], cwd=GOC,
+		capture_output=True, text=True, timeout=60)
+	la(r.stdout[-2000:] + r.stderr[-1500:], r.returncode, 0)
+	so = re.search(r"(\d+) ca đạt, 0 ca hỏng", r.stdout)
+	dung("đủ số ca", so and int(so.group(1)) >= 8)
+
 @ca("#793 rà toàn app: màn tải MỚI phải hỏi vgbManNay; màn Hồ sơ thanh toán, Lô chi không còn trong danh sách nợ")
 def _ra_toan_app():
 	no = {tuple(d.split()) for d in NO.read_text(encoding="utf-8").splitlines() if d.strip() and not d.startswith("#")}

@@ -458,9 +458,15 @@ async function scrGrabLai() {
 var glQc = null;
 var GLQ = { mo: false, ngay: 3, dang: false, loi: '' }, GLQ_XEM = 8;
 async function glQcTai() {
-  if (!GL.merchant) { glQc = null; return; }
-  try { glQc = await api('vagabond.grab_qc.ds_nhap', { merchant: GL.merchant }); }
-  catch (e) { glQc = { loi: errMsg(e) || 'Không đọc được phương án.' }; }
+  /* Codex #813: chọn cửa hàng khác hay rời màn trong lúc chờ thì lời đáp cũ
+     không ghi đè glQc. Trả true khi đã nhận, false khi lời đáp đã cũ. */
+  var m = GL.merchant, con = vgbManNay(glQcTai), kq;
+  if (!m) { glQc = null; return true; }
+  try { kq = await api('vagabond.grab_qc.ds_nhap', { merchant: m }); }
+  catch (e) { kq = { loi: errMsg(e) || 'Không đọc được phương án.' }; }
+  if (!con() || GL.merchant !== m) return false;
+  glQc = kq;
+  return true;
 }
 function glQcDong(nhan, gt, dam) {
   return '<div style="display:flex;flex-direction:row;justify-content:space-between;gap:10px;min-height:28px;align-items:center;font-size:14px">' +
@@ -547,11 +553,13 @@ async function glQcLap() {
   var v = function (id) { return glqGiu[id] || ''; };
   var tham = { merchant: GL.merchant, tu_ngay: v('glqTu'), so_ngay: GLQ.ngay, ngan_sach_ngay: v('glqNs'), nguong_kiem: v('glqKiem'), nguong_so_du: v('glqSoDu') };
   if (!(+tham.ngan_sach_ngay > 0)) { GLQ.loi = 'Nhập ngân sách mỗi ngày lớn hơn 0 đ.'; return glVe(); }
+  var con = vgbManNay();
   GLQ.dang = true; GLQ.loi = ''; glVe();
   try { await api('vagabond.grab_qc.lap_nhap', tham); GLQ.mo = false; glqGiu = {}; }
   catch (e) { GLQ.loi = errMsg(e) || 'Không lập được phương án.'; }
   GLQ.dang = false;
-  await glQcTai();
+  if (!con()) return;
+  if (!(await glQcTai())) return;
   glVe();
 }
 function glDanhGiaHtml(dg) {
@@ -655,7 +663,7 @@ function glVe() {
     if ((t = e.target.closest('[data-glqhuy]'))) { GLQ.mo = false; GLQ.loi = ''; return glVe(); }
     if ((t = e.target.closest('[data-glqn]'))) { GLQ.ngay = +t.getAttribute('data-glqn'); return glVe(); }
     if ((t = e.target.closest('[data-glqlap]'))) { if (!GLQ.dang) glQcLap(); return; }
-    if ((t = e.target.closest('[data-glqthu]'))) { return glQcTai().then(glVe); }
+    if ((t = e.target.closest('[data-glqthu]'))) { return glQcTai().then(function (ok) { if (ok) glVe(); }); }
   });
   if (GLQ.mo) glQcTra();
 }

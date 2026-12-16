@@ -566,10 +566,13 @@ async function scrTvCt() {
   await tctChayThu();
 }
 async function tctChayThu() {
-  tctS.dang = 1; tctVe();
-  try { tctS.kq = await api('vagabond.thu_viec.chay_thu_ct', {}); tctS.loi = ''; }
-  catch (e) { tctS.kq = null; tctS.loi = errMsg(e); }
-  tctS.dang = 0; tctVe();
+  /* Codex #813: rời màn trong lúc chờ thì lời đáp cũ không vẽ đè màn mới. */
+  var s = tctS, con = vgbManNay(), kq = null, loi = '';
+  s.dang = 1; tctVe();
+  try { kq = await api('vagabond.thu_viec.chay_thu_ct', {}); }
+  catch (e) { loi = errMsg(e); }
+  if (!con() || tctS !== s) return;
+  s.kq = kq; s.loi = loi; s.dang = 0; tctVe();
 }
 function tctVe() {
   var s = tctS, kq = s.kq;
@@ -657,9 +660,12 @@ async function tctBam(e) {
     if (!await hoiCo('Ghi chính thức ' + n + ' người?',
       'Ghi ngày chính thức như danh sách trên vào hồ sơ Nhân viên. Người chưa tới ngày hoặc cần sửa giữ nguyên. Không gửi email, không sửa gì bên iPOS.',
       'Ghi ' + n + ' người')) return;
+    var con = vgbManNay();
     s.dang = 1; tctVe();
     try { s.xong = await api('vagabond.thu_viec.ghi_ct', {}); nvKq = null; }
     catch (er) { toast(errMsg(er), 5000); }
-    s.dang = 0; tctVe();
+    s.dang = 0;
+    if (!con() || tctS !== s) return;
+    tctVe();
   }
 }
