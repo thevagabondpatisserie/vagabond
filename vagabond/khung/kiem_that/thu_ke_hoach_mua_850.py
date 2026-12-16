@@ -65,7 +65,7 @@ def _the_gioi(ton_nvl1=300):
 	ten = "Mua Kiem Thu 850 " + tag
 	mua = frappe.get_doc({"doctype": "Vagabond Mua Vu", "ten_mua": ten, "tinh_trang": "Dang ban",
 		"tu_ngay": hn, "den_ngay": frappe.utils.add_days(hn, 30),
-		"dong": [{"ma_hang": b, "ten_banh": "Bánh Thử 850", "san_xuat": 4},
+		"dong": [{"ma_hang": b, "ten_banh": "Bánh Thử 850", "sx_dau_mua": 4},
 			{"ma_hang": h, "ten_banh": "Hộp Thử 850"}],
 		"dinh_muc": [{"ma_hop": h, "ma_banh": b, "so_luong": 2}]})
 	mua.insert(ignore_permissions=True)
