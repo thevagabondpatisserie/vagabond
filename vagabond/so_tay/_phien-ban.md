@@ -15,6 +15,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v836
 - Tài khoản máy cho GitHub đọc site
 
+## v835
+- Báo cáo BC19: đơn web đến từ Google và các kênh khác
+
 ## v827
 - Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
 - Trần chi AI mỗi ngày

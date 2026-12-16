@@ -4,7 +4,7 @@
  "module": "Vagabond",
  "engine": "InnoDB",
  "autoname": "format:DW-{YY}{MM}-{#####}",
- "modified": "2026-10-29 14:30:00.000000",
+ "modified": "2026-12-16 09:00:00.000000",
  "track_changes": 1,
  "sort_field": "creation",
  "sort_order": "DESC",
@@ -46,6 +46,7 @@
   "fbp",
   "fbc",
   "trinh_duyet",
+  "nguon_den",
   "sec_ky_thuat",
   "snapshot",
   "vgb_ngay_nguon_ton",
@@ -283,6 +284,14 @@
    "fieldtype": "Small Text",
    "label": "Trình duyệt",
    "read_only": 1
+  },
+  {
+   "fieldname": "nguon_den",
+   "fieldtype": "Data",
+   "label": "Khách đến từ",
+   "read_only": 1,
+   "in_standard_filter": 1,
+   "description": "Máy ghi lúc khách gửi đơn: Google Shopping, Google Ads, Google tìm kiếm, Facebook, Zalo... Đếm ở báo cáo BC19 Đơn web theo nguồn khách."
   },
   {
    "fieldname": "sec_ky_thuat",
