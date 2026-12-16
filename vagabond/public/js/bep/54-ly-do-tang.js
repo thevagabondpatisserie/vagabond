@@ -320,6 +320,8 @@ function tangTheoQl(px, name, gy, sauLuu) {
     if (!document.getElementById(px + 'TgForm')) { clearInterval(tangHoiQl[k]); delete tangHoiQl[k]; return; }
     var r;
     try { r = await api('vagabond.hang_tang.ql_trang_thai', { name: name }); } catch (e) { return; }
+    /* Codex #813: thẻ đã đóng trong lúc chờ thì lời đáp không còn chỗ để vẽ. */
+    if (!document.getElementById(px + 'TgForm')) { clearInterval(tangHoiQl[k]); delete tangHoiQl[k]; return; }
     if (!r || r.ql_tt === TANG_QL.cho) return;
     clearInterval(tangHoiQl[k]); delete tangHoiQl[k];
     toast(r.ql_tt === TANG_QL.duyet ? 'Quản lý đã duyệt, giao hàng cho khách được.' : 'Quản lý đã trả lời đơn tặng.', 5000);

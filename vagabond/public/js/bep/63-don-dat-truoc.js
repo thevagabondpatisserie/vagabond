@@ -843,11 +843,13 @@ function sddXemChi(r, kq, lyDo) {
 async function sddXem(r, kq) {
   var lyDo = sddLyDoKhoa(r);
   if (lyDo) return sddXemChi(r, kq, lyDo);
-  var d;
+  var d, con = vgbManNay();
   busy(true);
   try { d = await api('vagabond.sua_don.mo_sua_don', { ma: r.sua }); }
-  catch (e) { busy(false); return sddXemChi(r, kq, errMsg(e)); }
+  catch (e) { busy(false); if (!con()) return; return sddXemChi(r, kq, errMsg(e)); }
   busy(false);
+  /* Codex #813: rời màn trong lúc chờ thì không bật form sửa đè màn mới. */
+  if (!con()) return;
   sddFormSua(r, kq, d);
 }
 /* Form sửa đơn chat ERP. f: các ô Sales đã đổi; mỗi lần đổi chip chỉ vẽ lại đúng khối đó. */
@@ -968,10 +970,12 @@ async function sddLuuSua(b, ov, r, sua, q) {
     var ok = await confirmSheet('Lưu thay đổi đơn ' + (sua.ma_don || r.ma), htkTomSua(x), 'Lưu thay đổi');
     if (!ok || !ov.isConnected) return;
     busy(true);
+    var conL = vgbManNay();
     var kq = await api('vagabond.sua_don.cap_nhat_don', { ma: sua.ma, du_lieu: JSON.stringify(q), phien_ban: sua.phien_ban });
     busy(false);
     ov.remove();
     toast(kq.loi_nhan || 'Đã lưu thay đổi.', 7000);
+    if (!conL()) return;
     if (kq.gui_qr && r.mo) {
       var mo = await confirmSheet('Gửi QR phần còn thiếu', 'Tổng đơn tăng, khách còn thiếu tiền. Mở Chat tư vấn khách để gửi QR cho khách?', 'Mở chat');
       if (mo) return go(function () { return scrHoiThoai(r.mo); });

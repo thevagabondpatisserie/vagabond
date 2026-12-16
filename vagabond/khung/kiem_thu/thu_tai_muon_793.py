@@ -103,7 +103,7 @@ def _hanh_vi_813():
 		capture_output=True, text=True, timeout=60)
 	la(r.stdout[-2000:] + r.stderr[-1500:], r.returncode, 0)
 	so = re.search(r"(\d+) ca đạt, 0 ca hỏng", r.stdout)
-	dung("đủ số ca", so and int(so.group(1)) >= 11)
+	dung("đủ số ca", so and int(so.group(1)) >= 17)
 
 @ca("#793 rà toàn app: màn tải MỚI phải hỏi vgbManNay; màn Hồ sơ thanh toán, Lô chi không còn trong danh sách nợ")
 def _ra_toan_app():

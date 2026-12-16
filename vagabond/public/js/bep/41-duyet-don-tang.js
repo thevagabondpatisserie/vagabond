@@ -342,12 +342,14 @@ async function dtgBam(ev) {
   /* v838: quản lý duyệt hoặc từ chối hàng tặng tại quầy. */
   t = ev.target.closest('[data-dtgqlok]');
   if (t) {
-    var maQ = t.getAttribute('data-dtgqlok');
+    var maQ = t.getAttribute('data-dtgqlok'), conQ = vgbManNay();
     try {
       await api('vagabond.hang_tang.ql_duyet', { name: maQ });
       toast('Đã duyệt cho giao. Màn quầy tự chuyển xanh.', 4000);
-    } catch (e) { return baoTin(errMsg(e), 'Không duyệt được'); }
+    } catch (e) { if (!conQ()) return; return baoTin(errMsg(e), 'Không duyệt được'); }
     delete dtgChiTiet[maQ];
+    /* Codex #813: đã rời màn trong lúc chờ thì không kéo người dùng về Duyệt hàng tặng. */
+    if (!conQ()) return;
     return go(scrDuyetTang, true);
   }
   t = ev.target.closest('[data-dtgqltc]');
@@ -357,10 +359,12 @@ async function dtgBam(ev) {
       'Ghi rõ vì sao từ chối, để quầy biết đường sửa hoặc thu tiền khách.',
       '', { nhieu_dong: 1, bat_buoc: 1, goi_y: 'Ví dụ: tặng sai đối tượng, quá nhiều món' });
     if (lyQ === null) return;
+    var conT = vgbManNay();
     try {
       await api('vagabond.hang_tang.ql_tu_choi', { name: maQt, ly_do: lyQ });
-    } catch (e) { return baoTin(errMsg(e), 'Không từ chối được'); }
+    } catch (e) { if (!conT()) return; return baoTin(errMsg(e), 'Không từ chối được'); }
     delete dtgChiTiet[maQt];
+    if (!conT()) return;
     return go(scrDuyetTang, true);
   }
 

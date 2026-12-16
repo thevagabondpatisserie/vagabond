@@ -1751,8 +1751,12 @@ function hngdSucKhoe(s) {
   return '<div class="card" style="padding:6px 16px 0">' + dau + xem + than + chua + '</div>';
 }
 async function hngdDaXem() {
-  try { hngdKq.suc_khoe = await api('vagabond.suc_khoe.da_xem', {}); toast('Đã xem các sự cố mới'); }
-  catch (e) { toast(errMsg(e), 5000); }
+  /* Codex #813: rời màn Hôm nay trong lúc chờ thì không vẽ đè màn mới. */
+  var con = vgbManNay(), kq = hngdKq, sk;
+  try { sk = await api('vagabond.suc_khoe.da_xem', {}); }
+  catch (e) { if (con()) toast(errMsg(e), 5000); return; }
+  if (!con() || hngdKq !== kq) return;
+  kq.suc_khoe = sk; toast('Đã xem các sự cố mới');
   hngdVe();
 }
 function hngdNgay() {

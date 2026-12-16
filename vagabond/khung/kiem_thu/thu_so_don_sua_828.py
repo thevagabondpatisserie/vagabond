@@ -116,7 +116,7 @@ DOM_GIA = """
 var ghi = { api: [], toast: [], go: [], xac: [], htk: null, mo: [] };
 var DAP = {};
 async function api(m, a) { ghi.api.push([m.split('.').pop(), a]); var x = DAP[m.split('.').pop()]; if (x instanceof Error) throw x; return x; }
-function busy() {} function toast(t) { ghi.toast.push(t); } function errMsg(e) { return e.message; }
+function vgbManNay() { return function () { return true; }; } function busy() {} function toast(t) { ghi.toast.push(t); } function errMsg(e) { return e.message; }
 function go(f) { ghi.go.push(typeof f === 'function' ? (f.name || 'fn') : f); if (typeof f === 'function' && !f.name) f(); }
 function scrSoDonDatTruoc() {} function scrHoiThoai(ht) { ghi.man = ['hoi_thoai', ht]; } function scrKhachHt(ht, tab) { ghi.man = ['khach', ht, tab]; }
 function sddMo(r) { ghi.mo.push(r.ma); }

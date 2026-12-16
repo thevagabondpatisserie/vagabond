@@ -59489,12 +59489,14 @@ async function dtgBam(ev) {
   /* v838: quản lý duyệt hoặc từ chối hàng tặng tại quầy. */
   t = ev.target.closest('[data-dtgqlok]');
   if (t) {
-    var maQ = t.getAttribute('data-dtgqlok');
+    var maQ = t.getAttribute('data-dtgqlok'), conQ = vgbManNay();
     try {
       await api('vagabond.hang_tang.ql_duyet', { name: maQ });
       toast('Đã duyệt cho giao. Màn quầy tự chuyển xanh.', 4000);
-    } catch (e) { return baoTin(errMsg(e), 'Không duyệt được'); }
+    } catch (e) { if (!conQ()) return; return baoTin(errMsg(e), 'Không duyệt được'); }
     delete dtgChiTiet[maQ];
+    /* Codex #813: đã rời màn trong lúc chờ thì không kéo người dùng về Duyệt hàng tặng. */
+    if (!conQ()) return;
     return go(scrDuyetTang, true);
   }
   t = ev.target.closest('[data-dtgqltc]');
@@ -59504,10 +59506,12 @@ async function dtgBam(ev) {
       'Ghi rõ vì sao từ chối, để quầy biết đường sửa hoặc thu tiền khách.',
       '', { nhieu_dong: 1, bat_buoc: 1, goi_y: 'Ví dụ: tặng sai đối tượng, quá nhiều món' });
     if (lyQ === null) return;
+    var conT = vgbManNay();
     try {
       await api('vagabond.hang_tang.ql_tu_choi', { name: maQt, ly_do: lyQ });
-    } catch (e) { return baoTin(errMsg(e), 'Không từ chối được'); }
+    } catch (e) { if (!conT()) return; return baoTin(errMsg(e), 'Không từ chối được'); }
     delete dtgChiTiet[maQt];
+    if (!conT()) return;
     return go(scrDuyetTang, true);
   }
 
@@ -68272,6 +68276,8 @@ function tangTheoQl(px, name, gy, sauLuu) {
     if (!document.getElementById(px + 'TgForm')) { clearInterval(tangHoiQl[k]); delete tangHoiQl[k]; return; }
     var r;
     try { r = await api('vagabond.hang_tang.ql_trang_thai', { name: name }); } catch (e) { return; }
+    /* Codex #813: thẻ đã đóng trong lúc chờ thì lời đáp không còn chỗ để vẽ. */
+    if (!document.getElementById(px + 'TgForm')) { clearInterval(tangHoiQl[k]); delete tangHoiQl[k]; return; }
     if (!r || r.ql_tt === TANG_QL.cho) return;
     clearInterval(tangHoiQl[k]); delete tangHoiQl[k];
     toast(r.ql_tt === TANG_QL.duyet ? 'Quản lý đã duyệt, giao hàng cho khách được.' : 'Quản lý đã trả lời đơn tặng.', 5000);
@@ -71120,8 +71126,12 @@ function hngdSucKhoe(s) {
   return '<div class="card" style="padding:6px 16px 0">' + dau + xem + than + chua + '</div>';
 }
 async function hngdDaXem() {
-  try { hngdKq.suc_khoe = await api('vagabond.suc_khoe.da_xem', {}); toast('Đã xem các sự cố mới'); }
-  catch (e) { toast(errMsg(e), 5000); }
+  /* Codex #813: rời màn Hôm nay trong lúc chờ thì không vẽ đè màn mới. */
+  var con = vgbManNay(), kq = hngdKq, sk;
+  try { sk = await api('vagabond.suc_khoe.da_xem', {}); }
+  catch (e) { if (con()) toast(errMsg(e), 5000); return; }
+  if (!con() || hngdKq !== kq) return;
+  kq.suc_khoe = sk; toast('Đã xem các sự cố mới');
   hngdVe();
 }
 function hngdNgay() {
@@ -74353,11 +74363,13 @@ function sddXemChi(r, kq, lyDo) {
 async function sddXem(r, kq) {
   var lyDo = sddLyDoKhoa(r);
   if (lyDo) return sddXemChi(r, kq, lyDo);
-  var d;
+  var d, con = vgbManNay();
   busy(true);
   try { d = await api('vagabond.sua_don.mo_sua_don', { ma: r.sua }); }
-  catch (e) { busy(false); return sddXemChi(r, kq, errMsg(e)); }
+  catch (e) { busy(false); if (!con()) return; return sddXemChi(r, kq, errMsg(e)); }
   busy(false);
+  /* Codex #813: rời màn trong lúc chờ thì không bật form sửa đè màn mới. */
+  if (!con()) return;
   sddFormSua(r, kq, d);
 }
 /* Form sửa đơn chat ERP. f: các ô Sales đã đổi; mỗi lần đổi chip chỉ vẽ lại đúng khối đó. */
@@ -74478,10 +74490,12 @@ async function sddLuuSua(b, ov, r, sua, q) {
     var ok = await confirmSheet('Lưu thay đổi đơn ' + (sua.ma_don || r.ma), htkTomSua(x), 'Lưu thay đổi');
     if (!ok || !ov.isConnected) return;
     busy(true);
+    var conL = vgbManNay();
     var kq = await api('vagabond.sua_don.cap_nhat_don', { ma: sua.ma, du_lieu: JSON.stringify(q), phien_ban: sua.phien_ban });
     busy(false);
     ov.remove();
     toast(kq.loi_nhan || 'Đã lưu thay đổi.', 7000);
+    if (!conL()) return;
     if (kq.gui_qr && r.mo) {
       var mo = await confirmSheet('Gửi QR phần còn thiếu', 'Tổng đơn tăng, khách còn thiếu tiền. Mở Chat tư vấn khách để gửi QR cho khách?', 'Mở chat');
       if (mo) return go(function () { return scrHoiThoai(r.mo); });

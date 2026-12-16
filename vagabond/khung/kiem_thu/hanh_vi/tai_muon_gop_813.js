@@ -45,6 +45,28 @@ function nap() {
   ].join('\n'), g);
   return g;
 }
+function nap2() {
+  var cho = [], ve = [];
+  var g = { console: console, JSON: JSON, Promise: Promise, Object: Object, String: String,
+    api: function (m, ts) { return new Promise(function (tra, loi) { cho.push({ m: m, ts: ts, tra: tra, loi: loi }); }); },
+    errMsg: function (e) { return (e && e.message) || ''; }, toast: function () {}, busy: function () {},
+    baoTin: function () { ve.push('baoTin'); }, hoiChu: function () { return Promise.resolve('ly do'); },
+    go: function (f) { ve.push('go:' + (f && f.name)); }, scrDuyetTang: function scrDuyetTang() {},
+    hngdVe: function () { ve.push('hngd'); },
+    sddLyDoKhoa: function () { return ''; }, sddXemChi: function () { ve.push('chi'); },
+    sddFormSua: function () { ve.push('form'); },
+    cho: cho, ve: ve };
+  vm.createContext(g);
+  var K = doc('01-khung-app.js');
+  vm.runInContext([
+    'var VGB_SO_VE = 0;', ham(K, 'vgbManNay'), 'var hngdKq = null, dtgChiTiet = {};',
+    ham(doc('58-crm.js'), 'hngdDaXem'), ham(doc('41-duyet-don-tang.js'), 'dtgBam'),
+    ham(doc('63-don-dat-truoc.js'), 'sddXem'),
+    'function roiMan() { VGB_SO_VE++; }',
+  ].join('\n'), g);
+  return g;
+}
+function nutAttr(sel, gt) { return { target: { closest: function (s) { return s === sel ? { getAttribute: function () { return gt; } } : null; } } }; }
 function nut(sel) { return { target: { closest: function (s) { return s === sel ? {} : null; } } }; }
 (async function () {
   /* 1. Thử lại A rồi chọn B: B về trước, A về sau. */
@@ -124,6 +146,38 @@ function nut(sel) { return { target: { closest: function (s) { return s === sel 
   p = vm.runInContext('tctChayThu()', g);
   g.cho[0].tra({ dem: { se_ghi: 3 } }); await p;
   la('đứng yên: có kết quả và vẽ', [vm.runInContext('tctS.kq.dem.se_ghi', g), g.ve.slice(-1)[0]], [3, 'tct']);
+  /* 3. Hôm nay của giám đốc: bấm Đã xem rồi sang màn khác. */
+  g = nap2();
+  vm.runInContext('hngdKq = { suc_khoe: { moi: 2 } }', g);
+  p = vm.runInContext('hngdDaXem()', g);
+  vm.runInContext('roiMan()', g);
+  g.cho[0].tra({ moi: 0 }); await p;
+  la('Đã xem rồi rời màn: không vẽ đè', g.ve, []);
+  g = nap2();
+  vm.runInContext('hngdKq = { suc_khoe: { moi: 2 } }', g);
+  p = vm.runInContext('hngdDaXem()', g);
+  g.cho[0].tra({ moi: 0 }); await p;
+  la('Đã xem đứng yên: cập nhật và vẽ', [vm.runInContext('hngdKq.suc_khoe.moi', g), g.ve], [0, ['hngd']]);
+  /* 4. Duyệt hàng tặng: bấm Duyệt cho giao rồi rời màn, không kéo về màn duyệt. */
+  g = nap2();
+  p = g.dtgBam(nutAttr('[data-dtgqlok]', 'DT-1')); await nghi();
+  vm.runInContext('roiMan()', g);
+  g.cho[0].tra({}); await p;
+  la('duyệt hàng tặng rồi rời màn: không go về màn duyệt', g.ve, []);
+  g = nap2();
+  p = g.dtgBam(nutAttr('[data-dtgqlok]', 'DT-1')); await nghi();
+  g.cho[0].tra({}); await p;
+  la('duyệt hàng tặng đứng yên: về màn duyệt', g.ve, ['go:scrDuyetTang']);
+  /* 5. Quản lý đơn đặt trước: mở sửa đơn rồi rời màn, không bật form. */
+  g = nap2();
+  p = vm.runInContext('sddXem({ sua: "S-1" }, {})', g);
+  vm.runInContext('roiMan()', g);
+  g.cho[0].tra({ p: {} }); await p;
+  la('mở sửa đơn rồi rời màn: không bật form', g.ve, []);
+  g = nap2();
+  p = vm.runInContext('sddXem({ sua: "S-1" }, {})', g);
+  g.cho[0].tra({ p: {} }); await p;
+  la('mở sửa đơn đứng yên: bật form', g.ve, ['form']);
   console.log('\n' + dat + ' ca đạt, ' + hong + ' ca hỏng.');
   process.exit(hong ? 1 : 0);
 })().catch(function (e) { console.log('NO ' + (e && e.stack || e)); process.exit(1); });
