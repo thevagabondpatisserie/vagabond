@@ -66518,7 +66518,9 @@ async function scrDsvnCt() {
   html += '<div class="card" style="padding:12px 14px"><b>Tiến độ</b>' + DSVN_BUOC.map(function (ten, i) {
     return dsvnBuoc((i + 1) + ' · ' + ten, bc.tt.charAt(i) || 'n', (bc.nhan[i] || '') + (them[i + 1] ? '. ' + them[i + 1] : ''));
   }).join('') +
-    '<div style="font-size:12.5px;color:#475467;margin-top:6px">Khớp tiền chưa có nghĩa đã hạch toán. Máy chỉ lưu và đối chiếu, không lập phiếu.</div></div>';
+    '<div style="font-size:12.5px;color:#475467;margin-top:6px">' + (n.nhom === 'Thẻ tín dụng' ?
+      'Dòng Meta nối với bút toán ở màn Chi phí Meta. Chi khác: máy soạn sẵn, kế toán bấm Soạn chứng từ chi trên dòng, chọn tài khoản rồi ghi sổ.' :
+      'Khớp tiền chưa có nghĩa đã hạch toán. Máy chỉ lưu và đối chiếu, không lập phiếu.') + '</div></div>';
   if (t.chon_tien_ve && q.xac_nhan) html += dsvnKhoiChonTien(n, t);
   html += dsvnKhoiDuyet(n, q) + dsvnCanCu(kq.can_cu, n) + (kq.doc_lai_tep ? dsvnDocLaiTep(n) : '');
   if (t.phi_vuot && t.phi_vuot.tong > 0) html += dsvnPhiVuot(t.phi_vuot);
@@ -66609,6 +66611,8 @@ async function scrDsvnCt() {
       finally { busy(false); }
       return;
     }
+    var sct = e.target.closest('[data-dsvnchithe]');
+    if (sct) return dsvnSoanChi(sct.getAttribute('data-dsvnchithe'));
     var dlt = e.target.closest('[data-dsvndoclaitep]');
     if (dlt) {
       busy(true);
@@ -66854,7 +66858,68 @@ function dsvnDong(d) {
     /* Codex #450: nối theo tiền chỉ là gợi ý; kế toán xem hoá đơn rồi bấm xác
        nhận thì dòng mới tính là đã nối. */
     (d.trang_thai_khop === 'Nối theo tiền' && d.sales_invoice ? '<button class="btn gh" data-dsvnxn="' + h(d.name) +
-      '" style="margin:6px 0 0;min-height:44px;width:100%">✓ Đúng hoá đơn ' + h(d.sales_invoice) + ', xác nhận nối</button>' : '') + '</div>';
+      '" style="margin:6px 0 0;min-height:44px;width:100%">✓ Đúng hoá đơn ' + h(d.sales_invoice) + ', xác nhận nối</button>' : '') +
+    (+d.soan_chi ? '<button class="btn gh" data-dsvnchithe="' + h(d.name) +
+      '" style="margin:6px 0 0;min-height:44px;width:100%">Soạn chứng từ chi</button>' : '') + '</div>';
+}
+
+/* v840 (anh Việt chọn "Máy soạn, kế toán duyệt", 16/12/2026): chi thẻ tín dụng
+   không thuộc Meta. Máy soạn sẵn ngày, số tiền, đơn vị, Có 3411 và gợi ý tài
+   khoản theo lần ghi trước; kế toán chọn tài khoản (ô tìm) rồi ghi sổ hay lưu nháp. */
+async function dsvnTimTkChi() {
+  var tu = await hoiChu('Tìm tài khoản chi', 'Gõ số hiệu hoặc tên tài khoản.', '', { goi_y: '6427 hoặc phần mềm' });
+  if (tu === null) return null;
+  var d;
+  try { d = await api('vagabond.but_toan.tim_tai_khoan', { tu_khoa: tu || '' }); }
+  catch (e) { baoTin(errMsg(e)); return null; }
+  var rows = (d.rows || []).filter(function (x) { return !x.can_ben; });
+  if (!rows.length) { baoTin('Không thấy tài khoản nào khớp "' + tu + '".'); return null; }
+  var tk = await hoiChon('Chọn tài khoản chi', 'Chỉ hiện tài khoản chi tiết, không hiện tài khoản nhóm và công nợ.',
+    rows.slice(0, 30).map(function (x) { return { k: x.ma, nhan: x.ten, mo_ta: x.kieu || x.loai, icon: '🏷' }; }), null);
+  if (!tk) return null;
+  var r = rows.filter(function (x) { return x.ma === tk; })[0] || {};
+  return { ma: tk, ten: r.ten || tk };
+}
+
+async function dsvnSoanChi(ten) {
+  var s;
+  busy(true);
+  try { s = await api('vagabond.chi_the_khac.soan_chi_the', { dong: ten }); }
+  catch (e) { busy(false); return baoTin(errMsg(e)); }
+  busy(false);
+  var tien = money(s.tien) + ' đ';
+  var chon = [];
+  if (s.je && +s.docstatus === 0 && s.tk_nhap && +s.ghi_duoc) {
+    chon.push({ k: 'ghi_nhap', nhan: 'Ghi sổ nháp ' + s.je, mo_ta: 'Giữ tài khoản đã chọn: ' + s.tk_nhap + '.', icon: '✅' });
+  }
+  if (s.goi_y && s.goi_y !== s.tk_nhap) {
+    chon.push({ k: 'goi_y', nhan: 'Dùng tài khoản gợi ý', mo_ta: s.goi_y + ' (lần trước ghi cho đơn vị này).', icon: '💡' });
+  }
+  chon.push({ k: 'tim', nhan: 'Chọn tài khoản khác', mo_ta: 'Tìm theo số hiệu hoặc tên tài khoản.', icon: '🔎' });
+  var c = await hoiChon('Soạn chứng từ chi', h(s.dien_giai) + '. ' + tien + (s.chieu === 'hoan' ? ' · Nợ thẻ tín dụng, Có tài khoản chọn' :
+    ' · Nợ tài khoản chọn, Có thẻ tín dụng (3411)'), chon, null);
+  if (!c) return;
+  busy(true);
+  try {
+    if (c === 'ghi_nhap') {
+      var g = await api('vagabond.chi_the_khac.ghi_so_chi_the', { dong: ten });
+      busy(false); toast('Đã ghi sổ ' + g.journal_entry + '.'); return go(scrDsvnCt, true);
+    }
+  } catch (e2) { busy(false); return baoTin(errMsg(e2)); }
+  busy(false);
+  var tk = c === 'goi_y' ? { ma: s.goi_y, ten: s.goi_y } : await dsvnTimTkChi();
+  if (!tk) return;
+  var cach = [{ k: 'nhap', nhan: 'Lưu nháp', mo_ta: 'Kế toán trưởng xem rồi ghi sổ sau.', icon: '📝' }];
+  if (+s.ghi_duoc) cach.unshift({ k: 'ghi', nhan: 'Ghi sổ ngay', mo_ta: (s.chieu === 'hoan' ? 'Nợ 3411, Có ' + tk.ten : 'Nợ ' + tk.ten + ', Có 3411') + ', ' + tien + '.', icon: '✅' });
+  var k = await hoiChon('Ghi sổ hay lưu nháp', 'Ngày chứng từ là ngày giao dịch trên sao kê thẻ.', cach, null);
+  if (!k) return;
+  busy(true);
+  try {
+    var kq = await api('vagabond.chi_the_khac.lap_chi_the', { dong: ten, tai_khoan: tk.ma, ghi: k === 'ghi' ? 1 : 0 });
+    busy(false);
+    toast((+kq.docstatus === 1 ? 'Đã ghi sổ ' : 'Đã lưu nháp ') + kq.journal_entry + '.');
+    go(scrDsvnCt, true);
+  } catch (e3) { busy(false); baoTin(errMsg(e3)); }
 }
 
 /* ---------- Màn 01: vùng Đối soát trên Chi tiết đơn ---------- */

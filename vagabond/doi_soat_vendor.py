@@ -1556,14 +1556,18 @@ def _ky_the(nguon):
 	_ghi_them(nguon.name, ky_the=khop.ky_the(d.get("tong"), tong_truoc))
 
 
-def ket_qua_noi_the(dong, theo_meta):
+def ket_qua_noi_the(dong, theo_meta, chung_tu=None):
 	"""THUẦN (v839, chị Dung 16/12/2026). Trạng thái nối của từng dòng sao kê thẻ.
 	theo_meta: {tên dòng: (trạng thái, ghi chú, khoá)} từ chi_phi_meta.dong_the_theo_meta,
 	MỘT nguồn với màn Chi phí Meta (cùng khoá giao dịch, dòng trùng giữa bản gõ tay
 	và bản từ thư nối cùng một chứng từ). Dòng trả nợ thẻ, lãi là Không áp dụng.
-	Chi khác không thuộc Meta chưa có đường tự nối: Chưa nối, ghi rõ cần chứng từ.
+	Chi khác không thuộc Meta (v840): chung_tu {tên dòng: chứng từ chi thẻ hay None}
+	từ chi_the_khac.je_theo_khoa; ghi sổ rồi là Đã nối, nháp hay chưa có là Chưa nối.
 	Trả {tên dòng: (trạng thái, ghi chú)} chỉ cho dòng đổi so với hiện tại."""
 	from vagabond import chi_phi_meta as M
+	from vagabond import chi_the_khac as CK
+
+	chung_tu = chung_tu or {}
 
 	ra = {}
 	for d in dong:
@@ -1579,7 +1583,7 @@ def ket_qua_noi_the(dong, theo_meta):
 		elif M.la_meta((M.tach_su_kien(lay("ma_su_kien")) or {}).get("dv") or lay("mo_ta")):
 			moi = ("Chưa nối", "Giao dịch Meta chưa có ở màn Chi phí Meta (sao kê chưa duyệt hoặc tháng chưa mở).")
 		else:
-			moi = ("Chưa nối", "Chi không thuộc Meta: chưa có chứng từ chi ghi nợ thẻ cho khoản này.")
+			moi = CK.trang_thai_chung_tu(chung_tu.get(lay("name")))
 		if (lay("trang_thai_khop"), lay("ghi_chu_khop") or "") != moi:
 			ra[lay("name")] = moi
 	return ra
@@ -1596,8 +1600,27 @@ def _noi_the(nguon, dong):
 		if sk and sk.get("ngay_gd"):
 			cac_ky.add(str(sk["ngay_gd"])[:7])
 	theo_meta = M.dong_the_theo_meta(nguon.company, cac_ky) if cac_ky else {}
-	for ten, (tt, gc) in ket_qua_noi_the(dong, theo_meta).items():
+	chung_tu = _chung_tu_chi_the(nguon.company, [d for d in dong if d.name not in theo_meta])
+	for ten, (tt, gc) in ket_qua_noi_the(dong, theo_meta, chung_tu).items():
 		frappe.db.set_value(DT_DONG, ten, {"trang_thai_khop": tt, "ghi_chu_khop": gc}, update_modified=False)
+
+
+def _chung_tu_chi_the(cty, dong):
+	"""v840: {tên dòng: chứng từ chi thẻ (nháp hay đã ghi sổ) hay None} cho dòng chi
+	không thuộc Meta, theo khoá giao dịch của chi_phi_meta.gop_giao_dich (một nguồn
+	với màn Chi phí Meta và nút Soạn chứng từ chi)."""
+	from vagabond import chi_phi_meta as M
+	from vagabond import chi_the_khac as CK
+
+	can = [d.name for d in dong if CK.la_chi_khac(d.loai, (M.tach_su_kien(d.ma_su_kien) or {}).get("dv") or d.mo_ta)]
+	if not can:
+		return {}
+	khoa = {}
+	for g in M.gop_giao_dich(M._doc_dong_the(cty)):
+		for ten in g.get("bang_chung") or []:
+			khoa[ten] = g["khoa"]
+	je = CK.je_theo_khoa(cty, {khoa[t] for t in can if t in khoa})
+	return {t: je.get(khoa.get(t)) for t in can}
 
 
 def _tong_hop(nguon):
@@ -1819,8 +1842,9 @@ def chi_tiet(name=None, loc=None, trang=0):
 	trang = int(trang or 0)
 	dong = frappe.get_all(DT_DONG, filters=f, fields=["name", "ngay", "gio", "loai", "ma_don", "ma_tham_chieu",
 		"mo_ta", "nguoi", "tien_hang", "giam_gia", "phi", "thuc_nhan", "trang_thai_khop", "sales_invoice",
-		"purchase_invoice", "van_don", "ghi_chu_khop", "diem_ban"], order_by="ngay asc, gio asc",
+		"purchase_invoice", "van_don", "ghi_chu_khop", "diem_ban", "ma_su_kien"], order_by="ngay asc, gio asc",
 		start=trang * 100, page_length=101)
+	_co_soan_chi(n, dong)
 	return dict(nguon=dict((k, n.get(k)) for k in ("name", "nhom", "vendor", "ten_mau", "tai_khoan", "tu_ngay",
 		"den_ngay", "ngay_tien_ve", "trang_thai", "ly_do", "kenh_nhan", "ten_tep", "tep", "so_dong", "so_moi",
 		"so_trung", "so_loi", "tien_hang", "phi", "thuc_nhan", "tong_tep", "trang_thai_tien", "giao_dich_ngan_hang",
@@ -1835,6 +1859,27 @@ def chi_tiet(name=None, loc=None, trang=0):
 			dau_tep=(d.get("them") or {}).get("dau_tep") or [], ban_sua=_ban_sua_hien(n, d),
 			phi_vuot=_phi_vuot_ct(d)),
 		dong=dong[:100], con=len(dong) > 100)
+
+
+def soan_chi_duoc(nhom, loai, ma_su_kien, mo_ta, trang_thai_khop, co_quyen):
+	"""THUẦN (v840). Dòng sao kê thẻ có nút Soạn chứng từ chi: chi (hay hoàn) không
+	thuộc Meta, chưa có chứng từ đã ghi sổ, người xem có quyền lập."""
+	from vagabond import chi_phi_meta as M
+	from vagabond import chi_the_khac as CK
+
+	if nhom != "Thẻ tín dụng" or not co_quyen or trang_thai_khop in ("Đã nối", khop.DA_THAY):
+		return False
+	return CK.la_chi_khac(loai, (M.tach_su_kien(ma_su_kien) or {}).get("dv") or mo_ta)
+
+
+def _co_soan_chi(n, dong):
+	from vagabond import but_toan_nhap as BN
+
+	co = bool(set(frappe.get_roles()) & set(BN.QUYEN_LAP))
+	for d in dong:
+		d["soan_chi"] = 1 if soan_chi_duoc(n.nhom, d.get("loai"), d.get("ma_su_kien"), d.get("mo_ta"),
+			d.get("trang_thai_khop"), co) else 0
+		d.pop("ma_su_kien", None)
 
 
 def _buoc_ct(n):
