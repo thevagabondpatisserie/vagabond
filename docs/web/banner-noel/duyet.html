@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Banner Đặt bánh Giáng sinh - 4 phương án</title>
+<style>
+@font-face{font-family:'Vagabond Sans';src:url('VagabondSans-Regular.otf') format('opentype')}
+@font-face{font-family:'Qualy Text';src:url('Qualy.otf') format('opentype')}
+:root{--bg:#000;--cyan:#4FDBF2;--cyan-b:#8EEAF8;--line:#1E4A4F;--amber:#DB7E2A;--paper:#fff;--fog:#B9C6C4;
+--sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;--qualy:'Qualy Text',Georgia,serif;--vg:'Vagabond Sans',var(--sans)}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000;color:var(--paper);font-family:var(--sans)}
+.dien-thoai{width:390px;margin:0 auto;background:#000;overflow:hidden;position:relative}
+.nhan-pa{font:600 13px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#000;background:var(--cyan-b);padding:12px 16px;line-height:1.4}
+.nhan-pa small{display:block;font-weight:400;letter-spacing:0;text-transform:none;font-size:13px}
+/* đầu trang thật */
+.dau{display:flex;align-items:center;gap:6px;padding:16px 12px;border-bottom:1px solid var(--line)}
+.dau img{height:36px;width:auto;margin-right:auto}
+.dau a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border:1.5px solid #1F6A72;border-radius:99px;color:var(--cyan);font-size:13.5px;text-decoration:none;white-space:nowrap}
+.duoi{padding:14px 16px 0;color:var(--fog);font-size:14px}
+.dang-xem{margin:10px 16px 30px;border:1px solid #1F6A72;border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+.dang-xem b{display:block;font:600 13px var(--sans);letter-spacing:.14em;color:var(--fog)}
+.dang-xem span{font:26px var(--vg);color:var(--cyan)}
+.dang-xem i{font-style:normal;background:var(--cyan);color:#000;border-radius:99px;padding:12px 16px;font-size:14px;font-weight:600}
+
+/* nút chung */
+.nut{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border-radius:99px;background:var(--cyan);color:#061214;font:700 14px var(--sans);letter-spacing:.16em;text-transform:uppercase;text-decoration:none;padding:0 22px}
+.nut svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2}
+/* chuyển động 1: ánh sáng lướt qua nút, 6 giây một lần */
+.nut.luot::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:luot 6s ease-in-out infinite}
+@keyframes luot{0%,70%{left:-60%}88%,100%{left:130%}}
+/* chuyển động 2: vòng nhịp nhẹ quanh nút */
+.nut.nhip{box-shadow:0 0 0 0 rgba(79,219,242,.55);animation:nhip 2.8s ease-out infinite}
+@keyframes nhip{0%{box-shadow:0 0 0 0 rgba(79,219,242,.5)}70%{box-shadow:0 0 0 14px rgba(79,219,242,0)}100%{box-shadow:0 0 0 0 rgba(79,219,242,0)}}
+/* tuyết rơi khẽ */
+.tuyet{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tuyet i{position:absolute;top:-8px;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.0;animation:roi linear infinite}
+@keyframes roi{0%{transform:translateY(0);opacity:0}10%{opacity:.8}90%{opacity:.6}100%{transform:translateY(var(--cao,300px)) translateX(14px);opacity:0}}
+/* lấp lánh */
+.sao{position:absolute;width:10px;height:10px;pointer-events:none;animation:lap 3.2s ease-in-out infinite}
+.sao::before,.sao::after{content:"";position:absolute;left:50%;top:0;width:1.5px;height:100%;background:var(--cyan-b);transform:translateX(-50%)}
+.sao::after{transform:translateX(-50%) rotate(90deg)}
+@keyframes lap{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){.nut.luot::after,.nut.nhip,.tuyet i,.sao,.chay-trong{animation:none!important}.tuyet{display:none}}
+
+/* ===== A. Thẻ ảnh bánh ===== */
+.pa-a{padding:18px 16px 20px;border-bottom:1px solid var(--line)}
+.a-the{display:grid;grid-template-columns:128px 1fr;gap:14px;align-items:center;border:1px solid rgba(219,126,42,.55);border-radius:20px;padding:12px;background:linear-gradient(135deg,#140b04 0%,#000 60%);position:relative;overflow:hidden}
+.a-the img{width:128px;height:128px;object-fit:cover;border-radius:14px;display:block}
+.tag{font:600 13px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
+.a-the h2{margin:6px 0 4px;font:400 31px/1 var(--vg);text-transform:uppercase;color:var(--cyan);letter-spacing:.01em}
+.a-the p{margin:0;font:15px/1.35 var(--qualy);color:var(--paper);opacity:.92}
+.pa-a .nut{margin-top:14px}
+
+/* ===== B. Ảnh tràn ===== */
+.pa-b{position:relative;height:470px;border-bottom:1px solid var(--line);overflow:hidden}
+.pa-b>img{position:absolute;left:0;right:0;top:0;width:100%;height:330px;object-fit:cover;object-position:50% 45%}
+.pa-b::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0) 40%,rgba(0,0,0,.92) 66%,#000 72%)}
+.b-chu{position:absolute;left:0;right:0;bottom:0;padding:0 18px 22px;z-index:2}
+.b-chu h2{margin:6px 0 6px;font:400 46px/.95 var(--vg);text-transform:uppercase;color:var(--paper)}
+.b-chu h2 em{font-style:normal;color:var(--cyan)}
+.b-chu p{margin:0 0 16px;font:16px/1.35 var(--qualy);color:var(--fog)}
+.pa-b .tuyet{z-index:1}
+
+/* ===== C. Chữ + đếm ngày (không cần ảnh) ===== */
+.pa-c{padding:26px 18px 26px;text-align:center;border-bottom:1px solid var(--line);position:relative;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#0B2A2E 0%,#000 65%)}
+.pa-c .tag{display:inline-flex;align-items:center;gap:8px}
+.pa-c .tag::before,.pa-c .tag::after{content:"";width:26px;height:1px;background:var(--amber)}
+.pa-c h2{margin:10px 0 2px;font:400 44px/.95 var(--vg);text-transform:uppercase;color:var(--cyan)}
+.pa-c .phu{margin:6px 0 16px;font:17px/1.35 var(--qualy);color:var(--paper)}
+.dem{display:flex;justify-content:center;gap:10px;margin:0 0 18px}
+.dem div{min-width:110px;border:1px solid #1F6A72;border-radius:14px;padding:8px 6px}
+.dem b{display:block;font:400 30px/1 var(--vg);color:var(--paper)}
+.dem small{font-size:13px;color:var(--fog)}
+.pa-c .nut{max-width:280px;margin:0 auto}
+
+/* ===== D. Dải mảnh chữ chạy ===== */
+.pa-d{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 14px;border-bottom:1px solid var(--line);background:#07090A}
+.pa-d img{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none;border:1.5px solid var(--amber)}
+.chay{flex:1;overflow:hidden;white-space:nowrap;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.chay-trong{display:inline-block;animation:chay 18s linear infinite;font:15px var(--qualy);color:var(--paper)}
+.chay-trong b{font:400 19px var(--vg);color:var(--cyan);letter-spacing:.03em;text-transform:uppercase;margin:0 6px}
+@keyframes chay{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.pa-d .nut{flex:none;min-height:44px;padding:0 16px;letter-spacing:.1em;font-size:13px}
+
+.khoang{height:28px;background:#0d0d0d}
+.ghi{font:14px/1.5 var(--sans);color:var(--fog);padding:12px 16px 18px;background:#0d0d0d}
+.ghi b{color:#fff}
+</style></head>
+<body>
+<div class="dien-thoai" id="trang"></div>
+<template id="dau"><div class="dau"><img src="logo-trang.png" alt="The Vagabond Pâtisserie"><a>Đặt bàn</a><a>Khách sỉ</a><a>Thành viên</a></div></template>
+<template id="sau"><div class="duoi">Thứ 4, 16/12</div><div class="dang-xem"><div><b>ĐANG XEM · 01 / 09</b><span>Bánh ở hôm nay</span></div><i>Tất cả mục</i></div></template>
+
+<template id="A">
+<section class="pa-a"><div class="a-the">
+  <img src="buche.jpg" alt="Ours Bûche">
+  <div><div class="tag">Mùa Giáng sinh</div><h2>Bánh Giáng sinh</h2><p>Panettone, Bûche de Noël. Số lượng có giới hạn.</p></div>
+  <span class="sao" style="left:118px;top:14px"></span><span class="sao" style="left:20px;top:112px;animation-delay:1.4s"></span>
+</div>
+<a class="nut luot" href="#">Đặt bánh ngay <svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></a></section>
+</template>
+
+<template id="B">
+<section class="pa-b"><img src="panettone.jpg" alt="Classic Panettone"><div class="tuyet" style="--cao:470px"></div>
+<div class="b-chu"><div class="tag">Mùa Giáng sinh · số lượng có giới hạn</div><h2>Bánh <em>Giáng sinh</em></h2><p>Panettone ủ men tự nhiên 48 giờ và Bûche de Noël.</p>
+<a class="nut luot" href="#">Đặt bánh <svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></a></div></section>
+</template>
+
+<template id="C">
+<section class="pa-c"><div class="tuyet" style="--cao:330px"></div>
+<div class="tag">Giáng sinh 2026</div><h2>Đặt bánh<br>Giáng sinh</h2><p class="phu">Panettone và Bûche de Noël, số lượng có giới hạn.</p>
+<div class="dem"><div><b>09</b><small>ngày nữa</small></div><div><b>25/12</b><small>Giáng sinh</small></div></div>
+<a class="nut nhip" href="#">Đặt bánh ngay <svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></a></section>
+</template>
+
+<template id="D">
+<section class="pa-d"><img src="buche.jpg" alt="">
+<div class="chay"><span class="chay-trong"><b>Bánh Giáng sinh</b> Panettone · Bûche de Noël · số lượng có giới hạn · <b>Bánh Giáng sinh</b> Panettone · Bûche de Noël · số lượng có giới hạn · </span></div>
+<a class="nut luot" href="#">Đặt bánh</a></section>
+</template>
+
+<script>
+const ten={A:['A. Thẻ ảnh bánh','Ảnh bánh + chữ, nút có vệt sáng lướt 6 giây một lần. Ảnh thay ở Biên tập web.'],
+B:['B. Ảnh tràn màn hình','Ảnh bánh lớn, chữ đè lên, tuyết rơi khẽ. Ảnh thay ở Biên tập web.'],
+C:['C. Chữ + đếm ngày (không cần ảnh)','Máy tự đếm số ngày tới Giáng sinh, nút có vòng nhịp nhẹ.'],
+D:['D. Dải mảnh chữ chạy','Gọn nhất, chiếm ít chỗ, chữ chạy chậm. Ảnh tròn thay được.']};
+const q=new URLSearchParams(location.search), chon=(q.get('pa')||'ABCD').split(''), nhan=q.get('nhan')!=='0';
+const T=document.getElementById('trang'), lay=id=>document.getElementById(id).content.cloneNode(true);
+chon.forEach((p,i)=>{
+  if(nhan){const n=document.createElement('div');n.className='nhan-pa';n.innerHTML=ten[p][0]+'<small>'+ten[p][1]+'</small>';T.append(n)}
+  T.append(lay('dau'));T.append(lay(p));T.append(lay('sau'));
+  if(i<chon.length-1){const k=document.createElement('div');k.className='khoang';T.append(k)}
+});
+const ghi=document.createElement('div');ghi.className='ghi';ghi.innerHTML='<b>Chuyển động</b> chỉ chạy khi máy khách không bật "Giảm chuyển động". Bấm vào banner mở thẳng tab Bánh theo mùa.';if(nhan)T.append(ghi);
+document.querySelectorAll('.tuyet').forEach(t=>{for(let i=0;i<22;i++){const s=document.createElement('i');s.style.left=(Math.random()*100)+'%';s.style.animationDuration=(7+Math.random()*7)+'s';s.style.animationDelay=(-Math.random()*14)+'s';const z=1.5+Math.random()*2.5;s.style.width=s.style.height=z+'px';t.append(s)}});
+</script>
+</body></html>
