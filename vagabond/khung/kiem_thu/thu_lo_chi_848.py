@@ -322,9 +322,24 @@ def _mb_doi_tien():
 	la("dòng gộp cùng tổng không được chia theo số mới", g["ket_qua"], "lech")
 	sp = lc.gop_vao_sepay({}, dong, g)
 	la("mọi hồ sơ thấy cả dòng gộp (Cần đối chiếu), không ai nhận phần riêng", sorted(v["chi"] for v in sp.values()), [3299920.0] * 3)
-	# mọi chỗ dùng kết quả MB đi qua mb_theo_lo, không đọc thẳng danh sách lưu sẵn
-	nguon = open(os.path.join(os.path.dirname(lc.__file__), "lo_chi.py"), encoding="utf-8").read()
-	la("không còn chỗ đọc thẳng thanh_cong, loi đã lưu", [k for k in ('kq.get("thanh_cong")', 'kq_mb.get("thanh_cong")', 'kq_mb.get("loi")') if k in nguon], [])
+	# Codex #815 vòng 2: chạy THẬT đường dùng kết quả MB (_sepay_lo, chung cho
+	# kiểm lô, màn, ghi nhận) trên một lô có bảng MB đã lưu, không dò mã nguồn.
+	import unittest.mock as um
+
+	from vagabond import ho_so_tt as hs
+
+	class _LoGia(dict):
+		name = "LC-261216-901"
+
+	lo = _LoGia(ket_qua_mb=json.dumps(kq))
+	gop = [{"name": "BT-GIA", "tien": 3299920}]
+	with um.patch.object(hs, "_sepay_theo_ma_app", lambda ds: {}), um.patch.object(lc, "_dong_gop", lambda ma, ref="": gop):
+		sp0, g0 = lc._sepay_lo(lo, LO3)
+		sp1, g1 = lc._sepay_lo(lo, doi)
+	la("tiền giữ nguyên: dòng gộp chia đúng hai lệnh MB thành công", (g0["ket_qua"], sorted(g0["ho_so"]), sp0["APP-261215-000901"]["chi"]),
+		("khop", ["APP-261215-000901", "APP-261216-000902"], 1330000.0))
+	la("sửa tiền cùng tổng: _sepay_lo không chia theo kết quả cũ", (g1["ket_qua"], g1["ho_so"]), ("lech", []))
+	dung("không hồ sơ nào nhận đúng phần riêng theo số mới", all(v["chi"] == 3299920 for v in sp1.values()))
 
 
 @ca("v852 (anh Việt 16/12): ngày chi của lô lấy theo ngày tạo lệnh trên MB, không theo ngày tải tệp; chưa có bảng thì theo ngày MB trừ tiền")
