@@ -106,6 +106,69 @@ def ngay_chi_that(ngay_nhap=None, ngay_sao_ke=None):
 	return None
 
 
+def ngay_sua_lai(ngay_ghi, ngay_cac_dong):
+	"""Ngày thanh toán đúng cho hồ sơ cũ đã ghi nhận. THUẦN.
+
+	v851 (anh Việt chọn 16/12/2026): hồ sơ đã thanh toán trước v851 mang ngày
+	bấm ghi nhận. Ngày đúng là ngày dòng sao kê cuối của bộ đã nối (cùng cách
+	`doi_chieu_app.chon` trả ngày). Trả ngày mới khi khác ngày đang ghi, None
+	khi đã đúng hoặc không có dòng sao kê nào để dựa."""
+	ds = sorted(str(d)[:10] for d in (ngay_cac_dong or []) if str(d or "").strip())
+	if not ds:
+		return None
+	moi = ds[-1]
+	return None if moi == str(ngay_ghi or "")[:10] else moi
+
+
+def sua_ngay_thanh_toan_cu(ds_ho_so=None):
+	"""Đưa ô Ngày thanh toán của hồ sơ APP Đã thanh toán về ngày sao kê.
+
+	CHỈ sửa ô ngày trên hồ sơ (chứng từ đề nghị), KHÔNG đụng phiếu chi, bút
+	toán hay sổ cái: anh Việt chọn 16/12/2026 giữ ngày phiếu chi cũ, riêng
+	3 hồ sơ lệch sang tháng khác thì kế toán huỷ lập lại phiếu sau khi anh
+	duyệt từng hồ sơ. Ghi vết trên dòng thời gian của hồ sơ. Chạy lại không
+	đổi gì. `ds_ho_so` giới hạn phạm vi (ca bench truyền hồ sơ của ca).
+	Không commit (chạy trong lượt cập nhật site)."""
+	import frappe
+	from vagabond.bo_sao_ke import doc_bo
+
+	loc = {"trang_thai": "Da thanh toan"}
+	if ds_ho_so is not None:
+		if not ds_ho_so:
+			return []
+		loc["name"] = ["in", list(ds_ho_so)]
+	co_bo = frappe.db.has_column("Vagabond Ho So TT", "vgb_bo_sao_ke")
+	truong = ["name", "ngay_thanh_toan", "ma_giao_dich"] + (["vgb_bo_sao_ke"] if co_bo else [])
+	da_sua = []
+	for h in frappe.get_all("Vagabond Ho So TT", filters=loc, fields=truong, order_by="name asc", limit_page_length=0):
+		try:
+			ten = [d["name"] for d in doc_bo(h.get("vgb_bo_sao_ke"))["dong"]]
+		except Exception:
+			continue
+		if not ten and (h.ma_giao_dich or "").strip():
+			ten = [h.ma_giao_dich.strip()]
+		if not ten:
+			continue
+		ngay = [r.date for r in frappe.get_all("Bank Transaction", filters={"name": ["in", ten]}, fields=["date"])]
+		if len(ngay) != len(set(ten)):
+			continue
+		moi = ngay_sua_lai(h.ngay_thanh_toan, ngay)
+		if not moi:
+			continue
+		frappe.db.set_value("Vagabond Ho So TT", h.name, "ngay_thanh_toan", moi, update_modified=False)
+		try:
+			frappe.get_doc({
+				"doctype": "Comment", "comment_type": "Info",
+				"reference_doctype": "Vagabond Ho So TT", "reference_name": h.name,
+				"content": "Sửa ngày thanh toán %s thành %s theo ngày tiền ra trên sao kê (v858). Phiếu chi giữ nguyên." % (
+					str(h.ngay_thanh_toan or "")[:10], moi),
+			}).insert(ignore_permissions=True)
+		except Exception:
+			pass
+		da_sua.append((h.name, str(h.ngay_thanh_toan or "")[:10], moi))
+	return da_sua
+
+
 def _tien(v):
 	return "{:,.0f}".format(float(v or 0)).replace(",", ".")
 

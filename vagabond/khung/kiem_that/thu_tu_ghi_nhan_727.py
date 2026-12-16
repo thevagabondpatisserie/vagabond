@@ -148,6 +148,42 @@ def _ngay_sao_ke():
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
 
 
+@ca("v858 bản vá hồ sơ cũ: ngày thanh toán về ngày sao kê, phiếu chi và sổ cái giữ nguyên, chạy lại không đổi, chỉ đụng hồ sơ của ca")
+def _sua_ngay_cu():
+	from vagabond import tu_ghi_nhan_app as tg
+	from vagabond.patches import v858_ngay_thanh_toan_sao_ke as vp
+	tien = 2717000
+	ngay = add_days(today(), -3)
+	truoc = _dem_that()
+	hd, h, g = _cho_giam_doc(tien, ngay_sao_ke=ngay)
+	kq, bo = _duyet(h)
+	la("tự ghi nhận", (kq.get("tu_ghi_nhan") or {}).get("ok"), 1)
+	pe = frappe.get_doc(bo[0]["doctype"], bo[0]["name"])
+	# Dựng lại hồ sơ cũ trước v851: ô ngày mang ngày bấm.
+	frappe.db.set_value(DT, h.name, "ngay_thanh_toan", today(), update_modified=False)
+	gl_truoc = sorted((str(r.posting_date), r.account, r.debit, r.credit) for r in frappe.get_all("GL Entry",
+		filters={"voucher_type": pe.doctype, "voucher_no": pe.name, "is_cancelled": 0},
+		fields=["posting_date", "account", "debit", "credit"]))
+	# Gọi thật execute() của bản vá, giới hạn vào hồ sơ của ca để không đụng hồ sơ thật trên site.
+	goc = tg.sua_ngay_thanh_toan_cu
+	tg.sua_ngay_thanh_toan_cu = lambda ds_ho_so=None: goc([h.name])
+	try:
+		la("bản vá sửa đúng một hồ sơ", vp.execute(), 1)
+	finally:
+		tg.sua_ngay_thanh_toan_cu = goc
+	la("ngày thanh toán về ngày sao kê", getdate(frappe.db.get_value(DT, h.name, "ngay_thanh_toan")), getdate(ngay))
+	la("phiếu chi giữ ngày", getdate(frappe.db.get_value(pe.doctype, pe.name, "posting_date")), getdate(pe.posting_date))
+	gl_sau = sorted((str(r.posting_date), r.account, r.debit, r.credit) for r in frappe.get_all("GL Entry",
+		filters={"voucher_type": pe.doctype, "voucher_no": pe.name, "is_cancelled": 0},
+		fields=["posting_date", "account", "debit", "credit"]))
+	la("sổ cái giữ nguyên", gl_sau, gl_truoc)
+	dung("có ghi vết trên hồ sơ", frappe.db.exists("Comment", {"reference_doctype": DT, "reference_name": h.name,
+		"content": ["like", "%v858%"]}))
+	la("chạy lại không đổi gì", goc([h.name]), [])
+	la("danh sách rỗng không đụng gì", goc([]), [])
+	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
+
+
 @ca("v727 duyệt giám đốc: thiếu UNC hoặc sao kê lệch tiền thì không bút toán, hồ sơ giữ Đã duyệt, sao kê chưa đối chiếu")
 def _khong_tu_ghi():
 	for ten, k, chu in [("thiếu UNC", dict(unc=False), "uỷ nhiệm chi"),

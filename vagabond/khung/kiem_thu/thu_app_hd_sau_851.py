@@ -56,6 +56,16 @@ def _ngay_chi():
 	la("chuỗi rỗng là không có", tg.ngay_chi_that("", ""), None)
 
 
+@ca("v858 sửa ngày hồ sơ cũ: lấy ngày dòng sao kê cuối, đã đúng thì không sửa, không có dòng thì không đoán")
+def _ngay_sua_lai():
+	d = __import__("datetime").date
+	la("một dòng 14/12, ghi 16/12", tg.ngay_sua_lai("2026-12-16", ["2026-12-14"]), "2026-12-14")
+	la("bộ 7 dòng lấy dòng cuối", tg.ngay_sua_lai(d(2026, 11, 3), [d(2026, 10, 1), d(2026, 10, 15), d(2026, 10, 7)]), "2026-10-15")
+	la("đã đúng thì None", tg.ngay_sua_lai(d(2026, 12, 9), [d(2026, 12, 9)]), None)
+	la("không dòng thì None", tg.ngay_sua_lai("2026-12-16", []), None)
+	la("ô ngày trống vẫn sửa", tg.ngay_sua_lai(None, ["2026-02-28"]), "2026-02-28")
+
+
 @ca("v851 ghi nhận đã thanh toán: ngày phiếu chi và ô ngày thanh toán cùng đi qua ngay_chi_that, sau khi chọn sao kê")
 def _mot_nguon_ngay():
 	from pathlib import Path
