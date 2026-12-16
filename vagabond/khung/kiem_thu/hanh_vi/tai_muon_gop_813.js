@@ -38,7 +38,7 @@ function nap() {
   var K = doc('01-khung-app.js'), M = doc('80-chi-phi-meta.js'), C = doc('86-chuyen-ho-so.js');
   vm.runInContext([
     'var VGB_SO_VE = 0;', ham(K, 'vgbManNay'),
-    'var GL = { merchant: "" }, GLQ = { ngay: 7 }, glqGiu = {}, glQc = null, nvKq = null, nvLocS = {};',
+    'var GL = { merchant: "" }, GLQ = { ngay: 7, mo: false, dang: false, loi: "" }, glqGiu = {}, glQc = null, nvKq = null, nvLocS = {};',
     ham(M, 'glQcTai'), ham(M, 'glQcLap'),
     'var tctS = null;', ham(C, 'tctChayThu'), ham(C, 'tctBam'),
     'function roiMan() { VGB_SO_VE++; }',
@@ -72,6 +72,29 @@ function nut(sel) { return { target: { closest: function (s) { return s === sel 
   vm.runInContext('roiMan()', g);
   g.cho[0].tra({}); await nghi(); await p;
   la('lập phương án rồi rời màn: không tải lại, không vẽ', [g.cho.length, g.ve.length - veTruoc], [1, 0]);
+  /* 1d. Lập nháp A, rời màn, mở lại nhập B: lời đáp A không đóng biểu mẫu, không xoá số của B. */
+  g = nap();
+  vm.runInContext('GL.merchant = "A"; glqGiu = { glqNs: "100000" }; GLQ.mo = true', g);
+  p = vm.runInContext('glQcLap()', g);
+  vm.runInContext('roiMan(); GL.merchant = "B"; GLQ.mo = true; glqGiu = { glqNs: "200000" }', g);
+  g.cho[0].tra({}); await nghi(); await p;
+  la('lập A, mở lại nhập B: biểu mẫu B còn nguyên, nút Lập nhả',
+    vm.runInContext('[GLQ.mo, glqGiu.glqNs, GLQ.dang]', g), [true, '200000', false]);
+  /* 1e. Lập lỗi rồi rời màn: không ghi lỗi cũ lên màn mới. */
+  g = nap();
+  vm.runInContext('GL.merchant = "A"; glqGiu = { glqNs: "100000" }; GLQ.mo = true', g);
+  p = vm.runInContext('glQcLap()', g);
+  vm.runInContext('roiMan()', g);
+  g.cho[0].loi(new Error('hỏng')); await nghi(); await p;
+  la('lập lỗi rồi rời màn: không ghi lỗi cũ', vm.runInContext('GLQ.loi', g), '');
+  /* 1f. Đứng yên: lập xong thì đóng biểu mẫu, tải lại phương án, vẽ. */
+  g = nap();
+  vm.runInContext('GL.merchant = "A"; glqGiu = { glqNs: "100000" }; GLQ.mo = true', g);
+  p = vm.runInContext('glQcLap()', g);
+  g.cho[0].tra({}); await nghi();
+  g.cho[1].tra({ ma: 'A' }); await p;
+  la('đứng yên: đóng biểu mẫu, có phương án, vẽ',
+    [vm.runInContext('GLQ.mo', g), vm.runInContext('glQc.ma', g), g.ve.slice(-1)[0]], [false, 'A', 'gl:{"ma":"A"}']);
   /* 2. Ghi chính thức: chạy thử rồi rời màn. */
   g = nap();
   vm.runInContext('tctS = { kq: null, loc: {}, dang: 0, loi: "" }', g);

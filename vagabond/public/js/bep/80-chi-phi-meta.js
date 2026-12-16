@@ -553,12 +553,15 @@ async function glQcLap() {
   var v = function (id) { return glqGiu[id] || ''; };
   var tham = { merchant: GL.merchant, tu_ngay: v('glqTu'), so_ngay: GLQ.ngay, ngan_sach_ngay: v('glqNs'), nguong_kiem: v('glqKiem'), nguong_so_du: v('glqSoDu') };
   if (!(+tham.ngan_sach_ngay > 0)) { GLQ.loi = 'Nhập ngân sách mỗi ngày lớn hơn 0 đ.'; return glVe(); }
-  var con = vgbManNay();
+  /* Codex #813: GLQ, glqGiu dùng chung giữa các lần mở màn. Lời đáp cũ (đã rời màn
+     hay đổi cửa hàng) chỉ nhả nút Lập, không đóng biểu mẫu, không xoá số đang nhập. */
+  var con = vgbManNay(), m = GL.merchant, luot = GLQ.luot = (GLQ.luot || 0) + 1, ok = false, loi = '';
   GLQ.dang = true; GLQ.loi = ''; glVe();
-  try { await api('vagabond.grab_qc.lap_nhap', tham); GLQ.mo = false; glqGiu = {}; }
-  catch (e) { GLQ.loi = errMsg(e) || 'Không lập được phương án.'; }
-  GLQ.dang = false;
-  if (!con()) return;
+  try { await api('vagabond.grab_qc.lap_nhap', tham); ok = true; }
+  catch (e) { loi = errMsg(e) || 'Không lập được phương án.'; }
+  if (GLQ.luot === luot) GLQ.dang = false;
+  if (!con() || GL.merchant !== m || GLQ.luot !== luot) return;
+  if (ok) { GLQ.mo = false; glqGiu = {}; } else GLQ.loi = loi;
   if (!(await glQcTai())) return;
   glVe();
 }
