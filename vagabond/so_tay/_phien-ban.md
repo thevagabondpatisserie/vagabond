@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v878
+## v881
 - Hao sơ chế của nguyên liệu trong kế hoạch mua hàng
 - Kế hoạch mua hàng cho bánh theo mùa
 

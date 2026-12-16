@@ -1,4 +1,4 @@
-"""v878 Kế hoạch mua hàng: hao sơ chế và tồn Kho tổng, ca tích hợp trên ERPNext thật.
+"""v881 Kế hoạch mua hàng: hao sơ chế và tồn Kho tổng, ca tích hợp trên ERPNext thật.
 
 Dùng lại thế giới thử của ca v859 (mùa vụ thử, mã thử, kho thử đóng vai Kho tổng):
   - ô Hao sơ chế (%) có trên mã hàng sau migrate;
@@ -32,7 +32,7 @@ def _nhap_kho(w, ma, sl, kho):
 def _kho_khac(w):
 	from vagabond.khung.kiem_that.gram_bom_252 import _kho_rieng
 
-	return _kho_rieng(w.cty, "878-BEP")[0]
+	return _kho_rieng(w.cty, "881-BEP")[0]
 
 
 def _hang_that(w):
@@ -45,7 +45,7 @@ def _hang_that(w):
 	return int(r[0]), float(r[1]), str(r[2] or "")
 
 
-@ca("v878 bench: ô Hao sơ chế có trên mã hàng sau migrate; nguyên liệu chỉ trừ tồn Kho tổng, bán thành phẩm vẫn trừ tồn mọi kho")
+@ca("v881 bench: ô Hao sơ chế có trên mã hàng sau migrate; nguyên liệu chỉ trừ tồn Kho tổng, bán thành phẩm vẫn trừ tồn mọi kho")
 def _():
 	dung("mã hàng có ô Hao sơ chế", frappe.get_meta("Item").has_field(kh.O_HAO))
 	w = _the_gioi(ton_nvl1=300)
@@ -62,7 +62,7 @@ def _():
 		la("nguyên liệu của bán thành phẩm theo phần làm thêm: 2 lần x 300", round(n2["can"], 3), 600.0)
 
 
-@ca("v878 bench: lưu hao sơ chế ghi đúng mã thử, kế hoạch và phiếu yêu cầu mua theo số đã cộng hao; số sai, mã lạ, mã ngưng dùng, người không có quyền mua bị chặn; danh mục hàng thật giữ nguyên")
+@ca("v881 bench: lưu hao sơ chế ghi đúng mã thử, kế hoạch và phiếu yêu cầu mua theo số đã cộng hao; số sai, mã lạ, mã ngưng dùng, người không có quyền mua bị chặn; danh mục hàng thật giữ nguyên")
 def _():
 	w = _the_gioi(ton_nvl1=300)
 	vet = _hang_that(w)
@@ -79,7 +79,7 @@ def _():
 		dung("số quá 100 bị chặn", "từ 0 tới 100" in _nem(lambda: kh.luu_hao(w.n1, 150)))
 		dung("số âm bị chặn", "từ 0 tới 100" in _nem(lambda: kh.luu_hao(w.n1, -5)))
 		dung("chữ bị chặn", "phải là số" in _nem(lambda: kh.luu_hao(w.n1, "nhiều")))
-		dung("mã lạ bị chặn", "Không thấy nguyên liệu" in _nem(lambda: kh.luu_hao("KHONG-CO-MA-NAY-878", 5)))
+		dung("mã lạ bị chặn", "Không thấy nguyên liệu" in _nem(lambda: kh.luu_hao("KHONG-CO-MA-NAY-881", 5)))
 		dung("mã rỗng bị chặn", "Không thấy nguyên liệu" in _nem(lambda: kh.luu_hao("", 5)))
 		la("sau các lần bị chặn ô vẫn 10", float(frappe.db.get_value("Item", w.n1, kh.O_HAO)), 10.0)
 		frappe.db.set_value("Item", w.n2, "disabled", 1, update_modified=False)

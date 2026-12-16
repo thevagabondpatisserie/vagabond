@@ -29280,7 +29280,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '878';
+var APPVER = '881';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -79932,7 +79932,7 @@ async function khmLuuDb(o, ma) {
   return khmTaiBu();
 }
 
-/* v878 Sửa phần trăm hao sơ chế của một nguyên liệu. Hỏi bằng hộp (không phải ô gõ ngay
+/* v881 Sửa phần trăm hao sơ chế của một nguyên liệu. Hỏi bằng hộp (không phải ô gõ ngay
    trên dòng) nên không có chữ gõ dở phải giữ khi màn vẽ lại. Lượt ghi đi chung hàng đợi
    và bộ đếm với Dự bán: còn ghi hay chưa tính lại thì các nút Tạo yêu cầu mua, Xuất,
    Nhập Excel bị chặn (khmConGhi), ghi xong thì khmTaiBu tính lại kế hoạch. */

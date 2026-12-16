@@ -67,7 +67,7 @@ function mayChu() {
       return new Promise(ok => m.choLuu.push(() => { ghi(); ok({ ok: 1, so_dong: 1 }); }));
     }
     if (ten === 'vagabond.ke_hoach_mua.luu_hao') {
-      /* v878: ghi phan tram hao so che cua mot nguyen lieu. */
+      /* v881: ghi phan tram hao so che cua mot nguyen lieu. */
       if (m.hongHao) return Promise.reject(new Error('Không ghi được (giả)'));
       const ghi = () => { m.hao = Number(a.hao); };
       if (!m.giuLuu) { ghi(); return Promise.resolve({ ok: 1, ma: a.ma, hao: Number(a.hao) }); }
@@ -131,7 +131,7 @@ function appMoi(rong) {
     /* Roi o: con tro sang o ke (Tab) TRUOC, roi trinh duyet moi ban change cho o vua roi. */
     roi: async (el, sang) => { if (sang) { if (sang.defaultValue === undefined) sang.defaultValue = sang.value; sang.focus(); } await ban(el, 'change'); },
     bam: el => ban(el, 'click'),
-    /* v878: nguoi dung tra loi hop hoi so (hoiSo) bang so nay; null la bam Thoi. */
+    /* v881: nguoi dung tra loi hop hoi so (hoiSo) bang so nay; null la bam Thoi. */
     traLoiSo: v => { g.__so = v; chay('hoiSo = function () { window.__hoiSo = (window.__hoiSo || 0) + 1; return Promise.resolve(window.__so); }'); },
     chu: () => tl.body.textContent || '',
     hao: () => may.goi.filter(x => x.m === 'vagabond.ke_hoach_mua.luu_hao').map(x => x.a),
@@ -497,7 +497,7 @@ function appMoi(rong) {
     bang('mo lai man thi nut bam duoc', a.tim('[data-hkok]').length, 1);
   });
 
-  /* ---------- v878: hao so che ---------- */
+  /* ---------- v881: hao so che ---------- */
   await ca('25. Bam nut Them hao so che, go 10: may chu nhan dung ma va so, ke hoach tinh lai, the hien phep cong va so thieu moi', async () => {
     const a = appMoi();
     await a.mo('nvl');   /* GIA-C du ban 5 -> can 500 g bot */

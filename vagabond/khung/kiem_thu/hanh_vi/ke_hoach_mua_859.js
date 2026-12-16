@@ -94,7 +94,7 @@ ca('5. don vi mua noi ro mot don vi bang bao nhieu; the dien thoai co o so mua c
   var the = g.khmTheNvl(nl({}));
   assert.ok(the.indexOf('data-khmsl="N1"') > 0 && the.indexOf('Thiếu 39,8 kg') > 0 && the.indexOf('925.000 đ') > 0);
   assert.ok(g.khmTheNvl(nl({ trang_thai: 'du', thieu: 0 })).indexOf('data-khmsl') < 0);
-  /* v878: nut hao so che tren the, chu doi theo so; co hao thi noi ro phep cong. */
+  /* v881: nut hao so che tren the, chu doi theo so; co hao thi noi ro phep cong. */
   assert.ok(the.indexOf('data-khmhao="N1"') > 0 && the.indexOf('Thêm hao sơ chế') > 0 && the.indexOf('Kho tổng có') > 0);
   var theHao = g.khmTheNvl(nl({ can: 1000, hao: 10, can_hao: 1100 }));
   assert.ok(theHao.indexOf('Hao sơ chế 10%') > 0 && theHao.indexOf('+ hao 10% = 1,1 kg') > 0, theHao);

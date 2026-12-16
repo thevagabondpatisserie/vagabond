@@ -475,7 +475,7 @@ def dung():
 	from vagabond import thu_tien
 
 	_dung_nhom(thu_tien.TRUONG_MOI, "thu_tien")
-	# v878 Kế hoạch mua hàng: ô Hao sơ chế (%) trên mã hàng.
+	# v881 Kế hoạch mua hàng: ô Hao sơ chế (%) trên mã hàng.
 	from vagabond import ke_hoach_mua
 
 	_dung_nhom(ke_hoach_mua.TRUONG_MOI, "ke_hoach_mua")

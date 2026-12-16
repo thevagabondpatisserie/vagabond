@@ -13,7 +13,7 @@ phép đó trên số của hệ thống:
        trừ yêu cầu mua đang chờ
     -> số mua theo đơn vị mua, làm tròn lên.
 
-v878 (giám đốc chốt 16/12/2026):
+v881 (giám đốc chốt 16/12/2026):
   - Nguyên liệu chỉ trừ tồn của Kho tổng (kho_san_xuat.KHO_GOC). Hàng đã nằm ở
     bếp không kéo ngược về kho tổng được, và đó cũng là con số thu mua đang xem
     ở Gom yêu cầu mua. Bán thành phẩm nằm ở bếp nên vẫn trừ tồn mọi kho.
