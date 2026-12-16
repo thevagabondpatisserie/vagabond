@@ -897,9 +897,16 @@ async function pvXacNhan(d, name) {
    khop sao ke (coc_app.noi_sao_ke_coc), dinh uy nhiem chi
    (duyet_chi.dinh_unc_sau), noi hoa don ve = can tru khoan tra truoc vao hoa
    don (coc_app.can_coc, anh Viet chot "can tru luon"). */
+/* Phiếu trả trước nhà cung cấp: còn dòng đơn mua, dòng hoá đơn đã cấn mang
+ * dấu đơn gốc, hoặc diễn giải "Trả trước ... cho đơn mua ..." (gỡ hoá đơn
+ * trên Desk làm mất dòng đơn mua, chị Dung 16/12/2026). Máy chủ
+ * (tra_truoc.neo_phieu) kiểm lại đơn mua có thật, đúng nhà cung cấp. */
 function pvLaTraTruoc(d) {
   if (!d || d.payment_type !== 'Pay' || d.party_type !== 'Supplier') return false;
-  return (d.references || []).some(function (r) { return r.reference_doctype === 'Purchase Order'; });
+  if ((d.references || []).some(function (r) {
+    return r.reference_doctype === 'Purchase Order' || r.advance_voucher_type === 'Purchase Order';
+  })) return true;
+  return /Trả trước [\d.,]+ đ cho đơn mua \S+ \(/.test(String(d.remarks || '').normalize('NFC').split(/\s+/).join(' '));
 }
 
 /* "a, b, c và 4 tờ nữa": danh sách dài không chiếm hết màn. */

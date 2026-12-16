@@ -239,16 +239,19 @@ def tra_truoc_xem(payment_entry):
     duyet_chi.dinh_unc_sau, can_coc.
     """
     hs._kiem(hs.VAI_FIN, "xem khoản trả trước")
-    from vagabond.duyet_chi import la_phieu_chi_app
+    from vagabond.tra_truoc import neo_phieu
     from vagabond import tep_dinh_kem
     pe = frappe.get_doc("Payment Entry", payment_entry)
     pe.check_permission("read")
-    if pe.docstatus != 1 or not la_phieu_chi_app(pe):
+    # Neo đơn mua đọc cả dòng đã cấn và diễn giải (phiếu bị gỡ hoá đơn mất
+    # dòng đơn mua, chị Dung 16/12/2026): xem tra_truoc.neo_phieu.
+    neo = neo_phieu(pe) if pe.docstatus == 1 else None
+    if not neo:
         return {"la_tra_truoc": 0}
     pe, links = _phieu(pe.name, pe.party, can_sao_ke=False)
     _rec, payments = _doi_chieu(pe)
     con_coc = sum(flt(p.get("amount")) for p in payments)
-    don_mua = sorted({r.reference_name for r in pe.references if r.reference_doctype == "Purchase Order"})
+    don_mua = sorted(neo["don"])
     da_can = [{"hoa_don": r.reference_name, "tien": flt(r.allocated_amount)}
         for r in pe.references if r.reference_doctype == "Purchase Invoice"]
     loc = {"supplier": pe.party, "company": pe.company, "docstatus": 1, "outstanding_amount": [">", 0],

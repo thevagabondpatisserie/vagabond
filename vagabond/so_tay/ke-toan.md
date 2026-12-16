@@ -222,6 +222,7 @@ Dùng khi đã cấn một hoá đơn vào nhầm phiếu chi. Gỡ ra rồi n�
 **Lưu ý**
 - Lý do và người gỡ được ghi vào lịch sử của phiếu chi.
 - Mất phản hồi thì bấm lại, máy không gỡ hai lần.
+- Phiếu trả trước gỡ hết hoá đơn vẫn ở chip Trả trước NCC để nối lại: máy nhận theo câu diễn giải "Trả trước ... cho đơn mua ...", đừng xoá câu đó.
 
 ## Hồ sơ chi từ tài khoản công ty có hoá đơn đến sau
 Từ khoá: hoá đơn đến sau, chi trước hoá đơn sau, nối hoá đơn đến sau, gỡ hoá đơn, bù trừ, cấn trừ, Adecco, chi từ TK công ty, phiếu chi trả trước, chi phí hai lần

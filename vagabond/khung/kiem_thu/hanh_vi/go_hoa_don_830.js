@@ -56,6 +56,7 @@ const MA = [
   layHam(HOP, 'hopKhung'), layHam(HOP, 'hoiChon'), layHam(HOP, 'hoiChu'), layHam(HOP, 'hoiCo'), layHam(HOP, 'baoTin'),
   layBien(TP, 'PAYFLOW'), layBien(TP, 'PAYNHAN'), layHam(TP, 'payNhan'), layHam(TP, 'payKhongCo'),
   layHam(TP, 'pvLaTraTruoc'), layHam(TP, 'pvRutGon'), layHam(TP, 'pvKhoiGoHd'), layHam(TP, 'pvNoiGoHd'), layHam(TP, 'pvHoiGoHd'),
+  layHam(TP, 'pvKhoiTraTruoc'), layHam(TP, 'pvNoiTraTruoc'),
   layHam(TP, 'scrPayView'),
 ].join('\n;\n');
 
@@ -74,7 +75,8 @@ function mayChu(o) {
     party: 'NCC-GIA', party_name: 'Nhà cung cấp giả', paid_amount: 3650000, posting_date: '2026-11-05',
     workflow_state: 'Đã duyệt - Đã ghi sổ', mode_of_payment: 'Chuyển khoản', paid_from: 'TK giả', owner: 'kt@gia',
     vgb_lan_can_coc: o.coLan === false ? '' : '{"CC-cu":{}}',
-    references: (o.refs || [['PI-GIA-1', 50000], ['PI-GIA-2', 150000]]).map(r => ({ reference_doctype: 'Purchase Invoice', reference_name: r[0], allocated_amount: r[1] })),
+    remarks: o.remarks || '',
+    references: o.refsTho || (o.refs || [['PI-GIA-1', 50000], ['PI-GIA-2', 150000]]).map(r => ({ reference_doctype: 'Purchase Invoice', reference_name: r[0], allocated_amount: r[1] })),
   };
   return { pe, loi: o.loi || 0, goi: [] };
 }
@@ -92,6 +94,8 @@ function dung(o) {
     window: { open() {} },
     hasRole: v => (o.vai || ['Accounts User']).indexOf(v) >= 0,
     busy() {}, toast: m => toast.push(String(m)),
+    /* Khoi Tra truoc goi khung dinh tep va hop can coc: ngoai pham vi ca, de rong. */
+    tdkNap() {}, tdkKhoi: () => '', tdkNoi() {}, tdkDs: () => [], hsNoiSaoKeCoc() {}, hsChonCanCoc() {},
     frame(title, body, opt) {
       soVe++;
       root.innerHTML = '<div class="vb" id="vgbBody">' + body + '</div>' + (opt && opt.footer ? '<div class="vf">' + opt.footer + '</div>' : '');
@@ -103,6 +107,7 @@ function dung(o) {
       await new Promise(r => setImmediate(r));
       if (duong === 'frappe.client.get') return JSON.parse(JSON.stringify(may.pe));
       if (duong === 'frappe.client.get_list') return [];
+      if (duong === 'vagabond.coc_app.tra_truoc_xem') return JSON.parse(JSON.stringify(o.ttXem || { la_tra_truoc: 0 }));
       if (duong === 'vagabond.coc_app.go_duoc') {
         return { rows: may.pe.references.map(r => ({ hoa_don: r.reference_name, tien: r.allocated_amount })) };
       }
@@ -260,6 +265,42 @@ async function dongY(m) { bam(hop(m).querySelector('[data-hkok]'), 'Go hoa don')
     assert(!truocNut.includes('PI-GIA-003'), 'khong in het truoc nut');
     bam(nut(m)); await cho();
     assert(hop(m).querySelector('#hcTim'), 'hop chon 60 to co o tim');
+  });
+
+  /* Chi Dung 16/12/2026 (APP-261210-000219): go hoa don tren Desk lam phieu tra
+     truoc mat dong don mua, man khong hien khoi Tra truoc va thanh day bao
+     "Khong co thao tac". Man phai nhan phieu theo dien giai (may chu kiem lai). */
+  const DG = 'Trả trước 3.650.000 đ cho đơn mua PO-GIA-9 (Nhà cung cấp giả), tổng giá trị đơn 7.300.000 đ.';
+  const XEM = { la_tra_truoc: 1, payment_entry: 'APP-GIA-1', ncc: 'NCC-GIA', ten_ncc: 'Nhà cung cấp giả', tien: 3650000,
+    con_coc: 3650000, don_mua: ['PO-GIA-9'], sao_ke: ['BT-GIA-1'], can_noi_sao_ke: 0, so_unc: 1, da_can: [],
+    hoa_don: [{ name: 'PI-GIA-9', bill_no: '123', ngay: '2026-12-12', tong: 3650000, con_no: 3650000, cung_don: 1 }], nhap: [] };
+  await ca('phieu tra truoc bi go het hoa don (khong con dong nao, dien giai co don mua): hien khoi Tra truoc va nut Noi hoa don, thanh day khong bao Khong co thao tac', async () => {
+    const m = dung({ refsTho: [], remarks: DG, ttXem: XEM });
+    await moPhieu(m);
+    assert.equal(m.may.goi.filter(x => x.duong === 'vagabond.coc_app.tra_truoc_xem').length, 1, 'goi tra_truoc_xem');
+    assert(chu(m).includes('Chi trước, hoá đơn về sau'), chu(m));
+    assert(m.tai.getElementById('pvNoiHd'), 'co nut Noi hoa don ve sau');
+    assert(!m.tai.querySelector('.vf'), 'thanh day khong bao Khong co thao tac');
+  });
+
+  await ca('phieu tra truoc da can het (dong hoa don mang dau don goc) cung hien khoi Tra truoc', async () => {
+    const m = dung({ refsTho: [{ reference_doctype: 'Purchase Invoice', reference_name: 'PI-GIA-9', allocated_amount: 3650000,
+      advance_voucher_type: 'Purchase Order', advance_voucher_no: 'PO-GIA-9' }], coLan: false,
+      ttXem: Object.assign({}, XEM, { con_coc: 0, da_can: [{ hoa_don: 'PI-GIA-9', tien: 3650000 }] }) });
+    await moPhieu(m);
+    assert(chu(m).includes('Chi trước, hoá đơn về sau'), chu(m));
+    assert(!m.tai.querySelector('.vf'), 'thanh day khong bao Khong co thao tac');
+  });
+
+  await ca('phieu cong no thuong, dien giai khong co cau tra truoc: khong hoi tra_truoc_xem; may chu tra khong phai thi van bao Khong co thao tac', async () => {
+    for (const o of [{ refsTho: [], remarks: 'Thanh toán công nợ tháng 11 theo đơn mua PO-GIA-9 (X)' },
+                     { refsTho: [], remarks: DG, ttXem: { la_tra_truoc: 0 } }]) {
+      const m = dung(o);
+      await moPhieu(m);
+      assert.equal(m.may.goi.filter(x => x.duong === 'vagabond.coc_app.tra_truoc_xem').length, o.ttXem ? 1 : 0, JSON.stringify(o));
+      assert(!chu(m).includes('Chi trước, hoá đơn về sau'), JSON.stringify(o));
+      assert(m.tai.querySelector('.vf').textContent.includes('Không có thao tác cho vai trò của bạn'), JSON.stringify(o));
+    }
   });
 
   console.log('\n' + dat + ' ca dat, ' + hong + ' ca hong');

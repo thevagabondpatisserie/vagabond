@@ -716,7 +716,11 @@ def dinh_unc_sau(name, unc=None):
 	"""
 	_kiem_quyen_fin()
 	doc = frappe.get_doc(PE, name)
-	if not la_phieu_chi_app(doc):
+	# Phiếu đã ghi sổ: neo đơn mua đọc cả dòng đã cấn và diễn giải, vì gỡ hoá
+	# đơn trên Desk làm mất dòng đơn mua (xem tra_truoc.neo_phieu).
+	from vagabond.tra_truoc import neo_phieu
+
+	if not neo_phieu(doc):
 		frappe.throw("Phiếu này không phải phiếu trả trước nhà cung cấp.")
 	if cint(doc.docstatus) != 1:
 		frappe.throw("Phiếu chưa ghi sổ: đính uỷ nhiệm chi ở bước Xác nhận đã chuyển tiền.")

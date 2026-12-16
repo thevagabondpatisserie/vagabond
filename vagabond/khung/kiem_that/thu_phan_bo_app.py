@@ -94,7 +94,7 @@ def _():
     _chan(lambda: coc_app.can_coc(**args))
 
 
-def _coc(theo_po=False):
+def _coc(theo_po=False, dien_giai=False):
     from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
     hd = _hoa_don_mua(10000000)
     ba = _tk_ngan_hang(hd.company)
@@ -114,6 +114,10 @@ def _coc(theo_po=False):
         pe.set("references", [])
     pe.bank_account = ba
     pe.reference_no, pe.reference_date = "COC-APP-THU", today()
+    if theo_po and dien_giai:
+        # Đúng câu diễn giải màn Trả trước NCC ghi (tra_truoc._ghi_chu).
+        from vagabond import tra_truoc
+        tra_truoc._ghi_chu(pe, po, 3000000, "Tiền gửi ngân hàng (ca kiểm)", "Uỷ nhiệm chi", "")
     pe.insert(ignore_permissions=True)
     _DA_TAO.append((pe.doctype, pe.name))
     f = frappe.get_doc({"doctype": "File", "file_name": "UNC-coc-thu.txt",
@@ -222,6 +226,43 @@ def _():
     la("bấm lại trả kết quả cũ, không gỡ lần hai", (kq2.get("da_lam_roi"), kq2["go_phan_bo"]), (1, kq["go_phan_bo"]))
     la("chỉ một chứng từ gỡ", frappe.db.count("Unreconcile Payment", {"voucher_no": pe.name, "docstatus": 1}), 1)
     _chan(lambda: coc_app.go_hoa_don_da_noi(pe.name, hd.name, "noi nham lan nua", "go-830-ca-0002"))
+
+
+@ca("v830 phiếu trả trước bị gỡ hết hoá đơn vẫn là phiếu trả trước, nối lại được (chị Dung 16/12)")
+def _():
+    # Chị Dung 16/12 (APP-261210-000219): gỡ hoá đơn khỏi phiếu trả trước thì
+    # phiếu mất khỏi Hồ sơ thanh toán. ERPNext v16 gỡ phân bổ chỉ trả lại dòng
+    # đơn mua khi có payment_request, nên phiếu mất neo. App nhận lại theo diễn
+    # giải. Chỉ chứng từ ca dựng; Unreconcile Payment lõi chạy thật.
+    from vagabond import tra_truoc as tt
+    hd, pe, g = _coc(theo_po=True, dien_giai=True)
+    po = [r.reference_name for r in pe.references if r.reference_doctype == "Purchase Order"]
+    la("diễn giải mang đúng đơn mua",
+        tt.don_mua_dien_giai(frappe.db.get_value("Payment Entry", pe.name, "remarks")), po[0])
+    kq = coc_app.can_coc(hd.supplier, pe.name,
+        [{"hoa_don": hd.name, "so_tien": 3000000}], "coc-po-830-dg-0001")
+    la("cấn được", kq["ok"], 1)
+    kq = coc_app.go_hoa_don_da_noi(pe.name, hd.name, "noi nham phieu, ca kiem", "go-830-dg-0001")
+    la("gỡ được", kq["ok"], 1)
+    _DA_TAO.append(("Unreconcile Payment", kq["go_phan_bo"]))
+    p = frappe.get_doc("Payment Entry", pe.name)
+    la("ERPNext gỡ xong không trả lại dòng đơn mua (đúng lỗi chị Dung gặp)",
+        [r.reference_name for r in p.references if r.reference_doctype == "Purchase Order"], [])
+    la("neo theo dòng tham chiếu đã mất", tt.neo_don_mua([dict(parent=p.name,
+        reference_doctype=r.reference_doctype, reference_name=r.reference_name,
+        advance_voucher_type=r.get("advance_voucher_type"), advance_voucher_no=r.get("advance_voucher_no"))
+        for r in p.references]), {})
+    la("vẫn nhận ra phiếu trả trước theo diễn giải", tt.neo_phieu(p), {"don": po, "hd": [], "du_phong": 1})
+    x = coc_app.tra_truoc_xem(pe.name)
+    la("màn phiếu chi vẫn có khối trả trước, đủ tiền chưa cấn",
+        (x["la_tra_truoc"], x["don_mua"], x["con_coc"]), (1, po, 3000000.0))
+    dung("hoá đơn vừa gỡ có trong danh sách nối lại", hd.name in [h["name"] for h in x["hoa_don"]])
+    kq = coc_app.can_coc(hd.supplier, pe.name,
+        [{"hoa_don": hd.name, "so_tien": 3000000}], "coc-po-830-dg-0002")
+    la("nối lại được", kq["ok"], 1)
+    p.reload()
+    n = tt.neo_phieu(p)
+    la("nối lại xong vẫn nhận đơn mua gốc và hoá đơn", (n["don"], n["hd"]), (po, [hd.name]))
 
 
 @ca("APP cọc: bộ đối chiếu lõi không cắt mất hóa đơn thứ 51")
