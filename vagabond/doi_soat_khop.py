@@ -980,7 +980,7 @@ NGAY_CHUNG_KY = 20
 
 
 def ban_pdf_cung_ky(tu, den, ung_vien, the=None, toi_thieu=NGAY_CHUNG_KY):
-	"""THUẦN (v866, anh Việt 16/12/2026). Bảng gõ tay không có ô Đến hạn nên không
+	"""THUẦN (v877, anh Việt 16/12/2026). Bảng gõ tay không có ô Đến hạn nên không
 	dựng được dư nợ; dư nợ của kỳ đó kiểm ở bản sao kê gốc (PDF hay thân thư) cùng
 	kỳ. Chọn bản gốc trùng khoảng ngày nhiều nhất (ít nhất toi_thieu ngày) đã dựng
 	được phương trình (du không None). ung_vien: [{name, tu_ngay, den_ngay, ky_the, the}].
