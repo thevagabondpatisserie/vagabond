@@ -15,6 +15,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v839
 - Đối soát: dòng chưa có hoá đơn bán và đọc lại tệp tải tay bị lỗi
 
+## v838
+- Xem phiếu chi trả trước theo khuôn hồ sơ APP
+- Gỡ hoá đơn đã nối nhầm vào phiếu chi
+
 ## v837
 - Nhận đơn khách gọi món tại bàn qua QR
 - Chọn tiếng chuông báo đơn gọi món tại bàn
