@@ -559,7 +559,8 @@ Từ khoá: ghi sổ hoàn cọc, đính ảnh hoàn cọc, đã chuyển ghi s�
 | Chưa chọn Tài khoản phải thu Giám đốc thu hộ... | Chọn ở màn Nạp tiền trả trước, nút Chọn tài khoản |
 
 **Lưu ý**
-- Phiếu hiện cảnh báo đỏ "Sao kê tài khoản công ty có dòng tiền ra ..." là tiền đã đi từ tài khoản công ty: máy không ghi sổ, kế toán báo Giám đốc.
+- Máy chỉ tự ghi sổ khi tiền ra từ TK cá nhân Giám đốc đã nối SePay: tài khoản ngân hàng cá nhân khai trên hệ có tài khoản sổ cái là Tài khoản phải thu Giám đốc thu hộ. Chưa nối thì kế toán đính ảnh, ghi sổ như trên.
+- Phiếu hiện cảnh báo đỏ "Sao kê có dòng tiền ra ... đi từ tài khoản ..." là tiền đi từ tài khoản khác: máy không ghi sổ, kế toán xem lại.
 - Hoàn cọc không xuất hay sửa hoá đơn điện tử nào.
 
 ## Trừ một đơn vào số dư trả trước của khách

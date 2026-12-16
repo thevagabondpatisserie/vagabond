@@ -85,23 +85,44 @@ def _():
 	dung("mã rỗng không khớp", not hc.khop_mo_ta("bất kỳ", ""))
 
 
-@ca("v851 chọn dòng tiền ra: đúng số, có mã, chưa dùng, KHÔNG nhận tiền ra từ tài khoản công ty")
+@ca("v851 chọn dòng tiền ra: đúng số, có mã, chưa dùng, CHỈ từ TK cá nhân Giám đốc (Codex #819 P1)")
 def _():
 	ten = "HC-2026-00042"
 	g = [
 		{"name": "BT-1", "withdrawal": 17760000, "description": "HOAN COC HC202600042", "bank_account": "MB Cong ty", "date": "2026-12-16"},
-		{"name": "BT-2", "withdrawal": 17760000, "description": "HOAN COC HC202600042", "bank_account": "MB ca nhan GD", "date": "2026-12-17"},
+		{"name": "BT-5", "withdrawal": 17760000, "description": "HOAN COC HC202600042", "bank_account": "MB nhan vien khac", "date": "2026-12-16"},
+		{"name": "BT-2", "withdrawal": 17760000, "description": "hoan coc HC-2026-00042", "bank_account": "MB ca nhan GD", "date": "2026-12-17"},
 		{"name": "BT-3", "withdrawal": 1776000, "description": "HOAN COC HC202600042", "bank_account": "MB ca nhan GD", "date": "2026-12-16"},
 		{"name": "BT-4", "withdrawal": 17760000, "description": "chuyen tien", "bank_account": "MB ca nhan GD", "date": "2026-12-16"},
 	]
-	d, cb = hc.chon_gd_ra(g, 17760000, ten, {"MB Cong ty"})
-	la("chọn dòng TK cá nhân", (d or {}).get("name"), "BT-2")
+	d, cb = hc.chon_gd_ra(g, 17760000, ten, {"MB ca nhan GD"})
+	la("chọn dòng TK cá nhân Giám đốc, mã có gạch vẫn khớp", (d or {}).get("name"), "BT-2")
 	la("không cảnh báo", cb, "")
-	d, cb = hc.chon_gd_ra(g, 17760000, ten, {"MB Cong ty"}, da_dung={"BT-2"})
+	d, cb = hc.chon_gd_ra(g, 17760000, ten, {"MB ca nhan GD"}, da_dung={"BT-2"})
 	la("dòng đã dùng thì bỏ", d, None)
-	dung("chỉ còn dòng TK công ty: cảnh báo, không ghi", "KHÔNG ghi sổ" in cb)
-	d, cb = hc.chon_gd_ra(g[2:], 17760000, ten, {"MB Cong ty"})
+	dung("chỉ còn dòng TK công ty, TK người khác: cảnh báo, không ghi", "KHÔNG ghi sổ" in cb)
+	d, cb = hc.chon_gd_ra(g[1:2], 17760000, ten, {"MB ca nhan GD"})
+	la("TK cá nhân người khác không được nhận", d, None)
+	dung("cảnh báo nêu tài khoản", "MB nhan vien khac" in cb)
+	d, cb = hc.chon_gd_ra(g, 17760000, ten, set())
+	la("chưa khai TK Giám đốc thì không tự ghi", d, None)
+	d, cb = hc.chon_gd_ra(g[3:], 17760000, ten, {"MB ca nhan GD"})
 	la("sai số tiền hoặc thiếu mã thì không nhận", (d, cb), (None, ""))
+
+
+@ca("v851 dò tiền ra: lấy ứng viên theo số tiền, ngày, KHÔNG lọc LIKE mã liền (Codex #819 P2)")
+def _():
+	loc = {}
+
+	def ga(dt, filters=None, fields=None, order_by=None, limit_page_length=None):
+		loc.update(filters)
+		return []
+
+	fr = NS(get_all=ga, utils=NS(add_days=lambda d, n: "2026-12-15"))
+	with patch.object(hc, "frappe", fr):
+		hc._gd_ung_vien(D(name="HC-2026-00042", so_tien=17760000, creation="2026-12-16 10:00:00"))
+	la("không lọc theo mô tả", "description" in loc, False)
+	la("lọc đúng số tiền, từ ngày gửi trừ một", (loc.get("withdrawal"), loc.get("date")), (17760000.0, [">=", "2026-12-15"]))
 
 
 @ca("v851 cọc thành tiền dư: hợp đồng đã thu đủ trong khi cọc còn")
