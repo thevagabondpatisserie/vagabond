@@ -51,13 +51,13 @@ function bcLocNgay(dong, loc) {
   });
 }
 
-/* THUẦN v823, v852: dòng phụ thứ hai của một ca: giờ công và số công. Ca phát sinh chỉ ghi số giờ (anh
+/* THUẦN v823, v856: dòng phụ thứ hai của một ca: giờ công và số công. Ca phát sinh chỉ ghi số giờ (anh
    Việt chốt 16/12/2026: tính theo giờ tháng, công chốt ở bảng công tháng). Ca phát sinh còn chờ
    duyệt từ trước bản 823 thì chưa tính công. Ca chưa xong (đang làm, chưa chấm) không ghi số. */
 function bcCongChu(r, gioChuan) {
   if (!r) return '';
   var ps = +r.phat_sinh;
-  /* v852 (anh Việt 16/12/2026): Ca phát sinh tính theo giờ tháng, ngày chỉ ghi số giờ, không ghi công. */
+  /* v856 (anh Việt 16/12/2026): Ca phát sinh tính theo giờ tháng, ngày chỉ ghi số giờ, không ghi công. */
   var dau = ps ? 'Tính theo giờ tháng' : '';
   if (ps && r.trang_thai === 'Chờ duyệt') return [dau, 'chờ duyệt, chưa tính'].filter(Boolean).join(' · ');
   var xong = (+r.gio_cong > 0) || (+r.cong > 0) || (!!r.ra && ['dung_gio', 'di_muon', 've_som'].indexOf(r.k) >= 0);

@@ -554,13 +554,31 @@ Từ khoá: thử việc iPOS, ghi nhận chính thức, hết thử việc, ng�
 | Phòng Nhân sự (không duyệt trên app thì Kế toán, giám đốc) | Nhân sự, Nhân viên, chip Thử việc | [[Ghi nhận đã chính thức]], [[Ghi nhận đã nghỉ việc]] |
 
 **Các bước**
-1. Việc cần làm có dòng Theo dõi thử việc trên iPOS cho từng người. Phòng Nhân sự theo dõi tới hết kỳ trên iPOS theo điều kiện cũ.
+1. Việc cần làm có dòng Ghi chính thức người thử việc từ iPOS cho từng người. Nhiều người đã đi làm lâu thì dùng [[Ghi chính thức hàng loạt]] (mục bên dưới); từng người riêng thì làm tiếp bước 2.
 2. Khi iPOS hết kỳ: mở Nhân viên, chạm tên người có chip Thử việc iPOS.
 3. Chọn [[Ghi nhận đã chính thức]] (hoặc [[Ghi nhận đã nghỉ việc]]), chọn ngày theo iPOS, xác nhận.
 
 **Lưu ý**
 - Hệ thống không tự đổi số ca, số giờ thành ngày và không tự chuyển Chính thức.
 - Ghi nhận không gửi email, không tạo phiếu đánh giá. Dòng việc tự hết sau khi ghi nhận.
+
+## Ghi chính thức hàng loạt người thử việc từ iPOS
+Từ khoá: ghi chính thức hàng loạt, thử việc iPOS, chưa có dữ liệu thử việc, theo dõi thử việc, chính thức tất cả
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc | Nhân sự, Nhân viên, nút Ghi chính thức hàng loạt (hoặc chạm dòng Ghi chính thức người thử việc từ iPOS trong Việc cần làm, Hôm nay của giám đốc) | [[Ghi chính thức hàng loạt]], [[Ghi chính thức N người]] |
+
+**Các bước**
+1. Mở Nhân viên, bấm [[Ghi chính thức hàng loạt]]. Màn hiện từng người iPOS ghi đang thử việc hoặc chưa có dữ liệu thử việc, kèm ngày chính thức máy tính. Chưa ghi gì.
+2. Xem chip Sẽ ghi, Chưa tới ngày, Cần sửa; lọc theo trạng thái trên iPOS và cách tính ngày.
+3. Bấm [[Ghi chính thức N người]] ở dưới rồi xác nhận.
+
+**Lưu ý**
+- Ngày chính thức: ngày hết thử việc trên iPOS cộng 1 ngày; iPOS không có ngày hết thử việc thì ngày vào làm cộng 60 ngày.
+- Ngày chưa tới thì Chưa tới ngày, giữ nguyên tới khi đủ ngày. Thiếu cả ngày vào làm lẫn ngày hết thử việc thì Cần sửa, ghi nhận tay từng người.
+- Chỉ người có hồ sơ Nhân viên đang làm. Ghi xong dòng việc nhắc tự hết, nhật ký hồ sơ ghi "Ghi chính thức hàng loạt". Bấm hai lần không ghi hai lần.
+- Không gửi email, không sửa gì bên iPOS. Cần đổi ngày của một người thì sửa ngày chính thức trên hồ sơ Nhân viên.
 
 ## Nhập ngày chính thức, kỳ thử việc từ iPOS
 Từ khoá: ngày chính thức, ngày làm việc chính thức, kỳ thử việc, nhập thử việc, iPOS, toàn thử việc

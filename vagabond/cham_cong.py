@@ -51,7 +51,7 @@ MAC_DINH = {
 	"noi_tiep": 1,
 	# v823 (anh Việt 15/12/2026): Ca phát sinh tự chấm, KHÔNG chờ duyệt nữa (đa phần là quản lý vào giờ
 	# bất thường). Bỏ công tắc "Tự duyệt ca phát sinh"; giá trị cũ còn lưu trong Cài đặt bị bỏ qua.
-	# v852 (anh Việt chốt 16/12/2026): Ca phát sinh tính theo GIỜ THÁNG, không chuẩn theo ngày. Ô này là
+	# v856 (anh Việt chốt 16/12/2026): Ca phát sinh tính theo GIỜ THÁNG, không chuẩn theo ngày. Ô này là
 	# số giờ một công; chuẩn tháng = (số ngày của tháng - NGHI_THANG_PS) công nhân số giờ này. Về sớm
 	# hôm nay làm bù ngày khác; thiếu cả tháng thì trừ công theo tỉ lệ, dư không cộng. Không tính đi
 	# muộn, về sớm. (Tên ô giữ từ v823 để Cài đặt đã lưu vẫn đọc được.)
@@ -746,18 +746,18 @@ def tinh_ca(r, cd, bay_gio, nghi_duyet=None, xin=None):
 	return k
 
 
-# v852 (anh Việt chọn 16/12/2026): chuẩn tháng của Ca phát sinh = (số ngày của tháng - 4) ngày công.
+# v856 (anh Việt chọn 16/12/2026): chuẩn tháng của Ca phát sinh = (số ngày của tháng - 4) ngày công.
 NGHI_THANG_PS = 4
 
 
 def gio_mot_cong_ps(cd):
-	"""THUẦN v852: số giờ một công của Ca phát sinh (ô Cài đặt gio_chuan_phat_sinh, mặc định 8)."""
+	"""THUẦN v856: số giờ một công của Ca phát sinh (ô Cài đặt gio_chuan_phat_sinh, mặc định 8)."""
 	v = (cd or {}).get("gio_chuan_phat_sinh")
 	return int(MAC_DINH["gio_chuan_phat_sinh"] if v in (None, "", 0) else v)
 
 
 def chuan_thang_ps(thang, cd):
-	"""THUẦN v852: chuẩn Ca phát sinh của tháng (thang: 2026-12 hoặc một ngày trong tháng).
+	"""THUẦN v856: chuẩn Ca phát sinh của tháng (thang: 2026-12 hoặc một ngày trong tháng).
 	Tháng 30 ngày: 26 công, 208 giờ; 31 ngày: 27 công, 216 giờ; tháng 2 (28 ngày): 24 công, 192 giờ."""
 	d0 = ngay(str(thang)[:7] + "-01")
 	so_ngay = (cuoi_thang(d0) - d0).days + 1
@@ -772,8 +772,8 @@ def ket_chuan_phat_sinh(vao, cd):
 
 
 def _tinh_phat_sinh(r, cd, bay_gio, bd, kt, vao, ra):
-	"""THUẦN v823, v852: Ca phát sinh đã ghi nhận. Khung lưu trên dòng (giờ bấm vào tới 23:59) chỉ là hạn
-	chấm ra. v852: ngày chỉ ghi số giờ thực làm (giờ quản lý sửa nếu có), không chuẩn theo ngày; công
+	"""THUẦN v823, v856: Ca phát sinh đã ghi nhận. Khung lưu trên dòng (giờ bấm vào tới 23:59) chỉ là hạn
+	chấm ra. v856: ngày chỉ ghi số giờ thực làm (giờ quản lý sửa nếu có), không chuẩn theo ngày; công
 	tạm của dòng = giờ / số giờ một công, nhân hệ số. Trần công đặt ở tong_hop theo chuẩn THÁNG
 	(chuan_thang_ps). Đánh dấu "ps" để tong_hop cộng riêng. Không có đi muộn, về sớm."""
 	if not vao and not ra:
@@ -899,7 +899,7 @@ def tinh_trang_tb(ma, ds_tb):
 
 def tong_hop(dong_tinh, chuan=None):
 	"""THUẦN: cộng các ca đã tính của một người trong kỳ. dong_tinh: [{k, muon, som, gio, cong, ps}].
-	v852: Ca phát sinh (ps) cộng giờ cả kỳ; chuan (chuan_thang_ps của tháng, chỉ bảng công THÁNG) đặt
+	v856: Ca phát sinh (ps) cộng giờ cả kỳ; chuan (chuan_thang_ps của tháng, chỉ bảng công THÁNG) đặt
 	trần: công Ca phát sinh không vượt phần ngày công chuẩn còn lại sau ca có lịch, nên thiếu giờ thì
 	trừ theo tỉ lệ, dư không cộng. MỘT chỗ tính cho màn, tệp xuất, tệp tính lương."""
 	t = {"so_ca": 0, "cong": 0.0, "gio": 0.0, "di_muon": 0, "phut_muon": 0, "ve_som": 0, "phut_som": 0,
@@ -2422,7 +2422,7 @@ def chi_tiet_ca(ma=None):
 
 
 def ps_thang_cua(nhan_vien, ngay_trong_thang, cd, bg):
-	"""v852: giờ Ca phát sinh trong tháng của một người so với chuẩn (cùng tong_hop của bảng công tháng).
+	"""v856: giờ Ca phát sinh trong tháng của một người so với chuẩn (cùng tong_hop của bảng công tháng).
 	None khi tháng chưa có Ca phát sinh."""
 	d0 = ngay(str(ngay_trong_thang)[:7] + "-01")
 	ds = dong_lich({"nhan_vien": nhan_vien, "ngay": ["between", [d0, cuoi_thang(d0)]], "trang_thai": ["in", [DA_GUI, CHO_DUYET]]})
@@ -2450,7 +2450,7 @@ COT_XUAT = (("Mã nhân viên", "ma"), ("Họ tên", "ho_ten"), ("Bộ phận", 
 	("Giờ công", "gio"), ("Đi muộn (lần)", "di_muon"), ("Đi muộn (phút)", "phut_muon"), ("Về sớm (lần)", "ve_som"),
 	("Về sớm (phút)", "phut_som"), ("Quên chấm vào", "quen_vao"), ("Quên chấm ra", "quen_ra"), ("Nghỉ phép", "nghi_phep"),
 	("Nghỉ không phép", "nghi_khong_phep"), ("Ca phát sinh", "phat_sinh"),
-	# v852: Ca phát sinh tính theo giờ tháng: giờ đã làm và giờ cần để đủ ngày công chuẩn.
+	# v856: Ca phát sinh tính theo giờ tháng: giờ đã làm và giờ cần để đủ ngày công chuẩn.
 	("Giờ Ca phát sinh", "gio_ps"), ("Giờ Ca phát sinh cần", "can_ps_gio"))
 
 
