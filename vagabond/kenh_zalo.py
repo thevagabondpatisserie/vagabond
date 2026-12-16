@@ -1210,8 +1210,25 @@ def _bat():
 	return cint(frappe.db.get_single_value("Vagabond Settings", "zalo_bot_bat"))
 
 
-def _cac_nhom():
+def _chi_nhom():
+	"""Chỉ các dòng nhóm Zalo trong Cài đặt (hộp chọn nhóm, kiểm nhóm trùng)."""
 	return [r.as_dict() for r in (frappe.get_single("Vagabond Settings").get("zalo_nhom") or [])]
+
+
+def _cac_nhom():
+	"""Mọi NƠI NHẬN tin: các nhóm Zalo trong Cài đặt, rồi (v852) mỗi người đã nối Zalo riêng
+	là một dòng cùng dạng (zalo_rieng.dong_noi_nhan). Mọi đường gửi đọc qua đây nên tin riêng
+	đi đúng đường của tin nhóm: sổ tin, chống trùng theo mã chat, giờ im, gom giờ, gửi bù.
+	Đọc người nối lỗi thì vẫn trả các nhóm (tin nhóm không được mất vì phần mới)."""
+	ra = _chi_nhom()
+	try:
+		from vagabond import zalo_rieng
+		ra += zalo_rieng.noi_nhan()
+	except Exception as e:
+		if chet_giao_dich(e):
+			raise
+		frappe.log_error(frappe.get_traceback(), "kenh_zalo: doc nguoi noi rieng loi")
+	return ra
 
 
 def _goi(method, body, bot=BOT_CHINH, token=None):
@@ -1572,6 +1589,22 @@ def _gui_mot(ten, theo_chat, gio):
 	else:
 		frappe.db.set_value("Vagabond Tin Kenh", ten, {"trang_thai": tt, "loi": loi, "luc_gui": now_datetime()})
 	frappe.db.commit()
+	_sau_gui_rieng(n, tt, loi, r.get("noi_dung"))
+
+
+def _sau_gui_rieng(n, tt, loi, noi_dung):
+	"""v852 hướng B: tin gửi riêng một người mà Zalo từ chối (người đó chặn bot, xoá chat) thì
+	bắn thông báo đẩy của app cho người đó; gửi được thì xoá dấu lỗi cũ. Tin nhóm không đi đây.
+	"Chưa rõ" không bắn: tin có thể đã tới."""
+	if not (n or {}).get("rieng") or not n.get("user"):
+		return
+	from vagabond import zalo_rieng
+	if tt == "Lỗi":
+		zalo_rieng.bao_du_phong(n["user"], noi_dung, loi)
+		frappe.db.commit()
+	elif tt == "Đã gửi":
+		zalo_rieng.da_gui_duoc(n["user"])
+		frappe.db.commit()
 
 
 def quet_cho_gui():
@@ -1793,6 +1826,14 @@ def nhan():
 		cu = []
 	ds, moi = ghi_chat_moi(cu, goi, now_datetime(), bot)
 	chao = False
+	# v852: chat RIÊNG gửi đúng mã 4 số lấy trong app thì nối người đó (zalo_rieng). Chỉ đọc
+	# tin khớp mẫu mã, không lưu nội dung tin. Nối hay không, bot đều trả lời trong chat riêng.
+	noi = None
+	if moi and str(moi.get("loai") or "").upper() == "PRIVATE":
+		from vagabond import zalo_rieng
+		cid, ma = zalo_rieng.doc_ma(goi)
+		if ma:
+			noi = (cid, zalo_rieng.noi_bang_ma(cid, ma, bot)[0])
 	if moi:
 		# v591: nhóm nhắc bot lần đầu (hoặc lâu rồi chưa được trả lời) thì bot trả lời
 		# mã nhóm ngay trong nhóm. Ghi mốc trước khi commit để hai lần nhắc liền nhau
@@ -1802,6 +1843,11 @@ def nhan():
 			chao = True
 		frappe.db.set_single_value("Vagabond Settings", "zalo_chat_moi", json.dumps(ds, ensure_ascii=False))
 		frappe.db.commit()
+	if noi:
+		try:
+			frappe.enqueue("vagabond.zalo_rieng.tra_loi", queue="short", chat_id=noi[0], user=noi[1])
+		except Exception:
+			frappe.log_error("Chưa xếp được tin trả lời nối Zalo riêng %s." % ma_ngan(noi[0]), "kenh_zalo: noi rieng loi")
 	if chao:
 		try:
 			frappe.enqueue("vagabond.kenh_zalo.chao_nhom", queue="short", chat_id=moi["chat_id"])
@@ -1828,7 +1874,7 @@ def nhom_da_nhan_bot():
 		cm = json.loads((v[0][0] if v else None) or "[]")
 	except Exception:
 		cm = []
-	return ds_nhom_chon(cm, _cac_nhom())
+	return ds_nhom_chon(cm, _chi_nhom())
 
 
 def _ghi_noi(tt, goi_y, bot=BOT_CHINH):
