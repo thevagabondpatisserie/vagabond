@@ -6468,7 +6468,7 @@ function vclVe(kq) {
         body += '<div data-v="' + i + '" style="background:#fff;border-radius:16px;margin:8px 12px;padding:13px 15px;' +
           'display:flex;align-items:center;gap:12px;box-shadow:0 1px 3px rgba(16,24,40,.07)">' +
           '<div style="font-size:22px">' + (vclIcon(x.loai) || '📄') + '</div>' +
-          '<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:15px">' + h(x.tieu_de || x.ma) +
+          '<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:15px">' + h(x.tieu || x.tieu_de || x.ma) +
           /* Dấu này chỉ hiện khi máy đã GIAO đích danh phiếu cho người đang
              xem. Việc của bộ phận và việc giao cho mình là hai chuyện, và
              lẫn hai chuyện đó là cách một phiếu nằm ba ngày không ai nhận. */
@@ -6581,7 +6581,8 @@ function vclMo(x) {
   if (l === 'ghi_nhan_sx') return go(function () { mfg.tab = 'open'; mfg.han = 'nay'; mfg.mon = ''; return scrMfgList(); });
   if (l === 'gom_mua') return go(function () { GM.d = null; return scrGomMua(); });
   /* v653: hoá đơn trong hộp thư hoadon@ chưa tự đính được: mở bản ghi trên Desk (có PDF, XML, đường dẫn). */
-  if (l === 'hoa_don_thu') { window.open('/app/vagabond-hoa-don-thu/' + encodeURIComponent(x.ma), '_blank'); return; }
+  /* v839: màn thư trong app thay form Desk (vai Thu mua không đọc được doctype trên Desk). */
+  if (l === 'hoa_don_thu') return go(function () { return scrHdThu(x.ma); });
   if (l === 'du_chi') return go(function () { DCN.d = null; DCN.sua = {}; DCN.mo = {}; if (x.ma) { DCN.ma = x.ma; return scrDuChiXem(); } return scrDuChi(); });
   if (l === 'ycmh_nhap') return go(function () { scrMRView(x.ma, typeOf('Purchase')); });
   /* v656: phiếu đề xuất công thức chờ Khải, hoặc bị trả về bếp: mở thẳng phiếu. */
@@ -29270,7 +29271,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '863';
+var APPVER = '864';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -36483,6 +36484,70 @@ async function ttnbCt(ma) {
       ttnbCt(d.name);
     } catch (e) { busy(false); baoTin((e && e.message) || 'Không trả lại được'); }
   };
+}
+
+
+/* v839 (Thu mua báo 16/12/2026): một thư hoá đơn nhà cung cấp trên Việc cần làm. Trước đây chạm
+   thẻ mở form Desk Vagabond Hoa Don Thu, vai Thu mua không đọc được và không có lối đóng, nên
+   thư nằm mãi. Màn này: tên nhà cung cấp, số hoá đơn, đường dẫn tải, tệp trong thư, và hai nút
+   đóng dòng (Đã tải về đính tay, Không cần kèm lý do). */
+var HDT_TT = { 'Chỉ có đường dẫn': ['w', 'chờ tải'], 'Lỗi': ['w', 'chờ đính'], 'Chờ khớp': ['w', 'chờ khớp'],
+  'Thiếu tệp': ['r', 'thiếu tệp'], 'Đã đính': ['g', 'đã đính'], 'Đã xử lý tay': ['g', 'đã xử lý'], 'Không phải hoá đơn': ['n', 'bỏ qua'] };
+async function scrHdThu(ma) {
+  var conMan = vgbManNay(scrHdThu);
+  frame('Thư hoá đơn', '<div class="emp"><div class="e1">⏳</div><div class="e2">Đang mở thư...</div></div>');
+  var d;
+  try { d = await api('vagabond.hoa_don_thu.xem', { ten: ma }); }
+  catch (e) {
+    if (!conMan()) return;
+    return frame('Thư hoá đơn', '<div class="emp"><div class="e1">⚠️</div><div class="e2">' + h(errMsg(e) || 'Không mở được thư này.') + '</div></div>');
+  }
+  if (!conMan()) return;
+  var t = HDT_TT[d.trang_thai] || ['n', d.trang_thai || ''];
+  var html = '<div class="card" style="padding:14px">' +
+    '<div style="margin-bottom:6px"><span class="st ' + t[0] + '">' + h(t[1]) + '</span></div>' +
+    '<div style="font-size:16px;font-weight:600;line-height:1.35">' + h(d.tieu) + '</div>' +
+    '<div style="font-size:13px;color:#4a5061;line-height:1.55;margin-top:4px">' + h(d.tieu_de) + '</div></div>';
+  html += '<div class="card">' +
+    '<div class="kv"><span>Người gửi</span><b>' + h(d.nguoi_gui || 'Không rõ') + '</b></div>' +
+    '<div class="kv"><span>Gửi lúc</span><b>' + h(dmy(String(d.gui_luc || '').slice(0, 10)) + ' ' + String(d.gui_luc || '').slice(11, 16)) + '</b></div>' +
+    (d.ghi_chu ? '<div class="kv"><span>Ghi chú</span><b>' + h(d.ghi_chu) + '</b></div>' : '') + '</div>';
+  var dd = d.duong_dan || [];
+  html += '<div class="sec">Đường dẫn tải hoá đơn</div><div class="card">' + (dd.length ? dd.map(function (u) {
+    return '<a href="' + h(u) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:10px;min-height:44px;' +
+      'padding:10px 14px;font-size:14px;color:#0B7C93;text-decoration:none;word-break:break-all;border-bottom:1px solid #f0f1f4">🔗 ' + h(u) + '</a>';
+  }).join('') : '<div style="padding:12px 14px;font-size:13.5px;color:#6b7280">Thư không có đường dẫn tải.</div>') + '</div>';
+  var tep = d.tep || [];
+  html += '<div class="sec">Tệp trong thư</div><div class="card">' + (tep.length ? tep.map(function (f) {
+    return '<a href="' + h(f.file_url) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:10px;min-height:44px;' +
+      'padding:10px 14px;font-size:14px;color:#0B7C93;text-decoration:none;word-break:break-all;border-bottom:1px solid #f0f1f4">📎 ' + h(f.file_name) + '</a>';
+  }).join('') : '<div style="padding:12px 14px;font-size:13.5px;color:#6b7280">Thư không kèm tệp. Tải hoá đơn từ đường dẫn ở trên rồi đính vào hồ sơ thanh toán.</div>') + '</div>';
+  var chan = d.dong_duoc ? '<div style="display:flex;gap:8px"><button class="btn gh" id="hdtKhong" style="flex:1">Không cần</button>' +
+    '<button class="btn" id="hdtXong" style="flex:2">Đã tải về đính tay</button></div>' : '';
+  var b = frame('Thư hoá đơn', html, chan ? { footer: chan } : {});
+  async function dongThu(cach, lyDo) {
+    var conDong = vgbManNay();
+    busy(true);
+    try {
+      var kq = await api('vagabond.hoa_don_thu.dong', { ten: ma, cach: cach, ly_do: lyDo || '' });
+      busy(false);
+      toast(kq && kq.da_xu_ly ? 'Thư này đã có người xử lý trước.' : 'Đã đóng thư khỏi Việc cần làm.');
+      if (!conDong()) return;
+      go(function () { return scrHdThu(ma); }, true);
+    } catch (e) { busy(false); toast(errMsg(e) || 'Chưa đóng được thư'); }
+  }
+  var nx = document.getElementById('hdtXong');
+  if (nx) nx.onclick = async function () {
+    if (!(await confirmSheet('Đã tải về đính tay', 'Bạn đã tải hoá đơn của thư này và đính vào hồ sơ thanh toán. Thư sẽ rời Việc cần làm.', 'Đóng thư'))) return;
+    dongThu('da_dinh');
+  };
+  var nk = document.getElementById('hdtKhong');
+  if (nk) nk.onclick = async function () {
+    var ly = await hoiChu('Không cần tải hoá đơn này', 'Ghi ngắn vì sao, để kế toán đọc lại được.', '', { bat_buoc: true, goi_y: 'Ví dụ: hồ sơ đã thanh toán bằng bản M-Invoice' });
+    if (!ly) return;
+    dongThu('khong_can', ly);
+  };
+  return b;
 }
 /* ===== Cai dat: chuoi cuoi ngay theo tung diem ban (anh Viet 12/08/2026) =====
 

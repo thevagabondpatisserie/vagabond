@@ -593,7 +593,7 @@ CUA_NGO = {
 	# v653: Dự chi công nợ, đợt trả nhà cung cấp ngày 10 và 20.
 	# v653: WhatsApp đường phụ cho mã xác thực và ưu đãi.
 	# v653: hộp thư hoá đơn nhà cung cấp hoadon@.
-	"hoa_don_thu.py": ["doc_ngay", "quet_lai"],
+	"hoa_don_thu.py": ["doc_ngay", "quet_lai", "xem", "dong"],
 	# v768: nút Tải XML từ M-Invoice trên Hoá đơn mua vào.
 	"chu_ky_cqt.py": ["tai_xml"],
 	"whatsapp.py": ["dang_ky_su_kien", "gui_thu", "kich_hoat", "trang_thai", "webhook"],

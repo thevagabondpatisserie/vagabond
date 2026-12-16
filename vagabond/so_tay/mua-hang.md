@@ -568,8 +568,28 @@ Từ khoá: hoá đơn nhà cung cấp, PDF hoá đơn, XML hoá đơn, hoadon@,
 Trước đây: tải tay PDF hoá đơn nhà cung cấp về đính vào APP. Từ nay: 15 phút một lần máy đọc hộp thư hoadon@ (chỉ đọc, không đánh dấu đã đọc), thư mới nhất trước, lấy XML và PDF, khớp hoá đơn M-Invoice theo MST người bán, ký hiệu, số hoá đơn và MST người mua là công ty, đính PDF của nhà cung cấp để APP có sẵn.
 
 **Bạn cần làm**
-1. Việc cần làm hiện dòng Hoá đơn nhà cung cấp trong hộp thư khi thư chỉ có đường dẫn tra cứu, chỉ có PDF, hay 3 ngày chưa khớp.
-2. Bấm dòng đó, mở đường dẫn trong thư, tải hoá đơn, đính tay vào hoá đơn mua như trước.
+1. Việc cần làm hiện dòng Hoá đơn nhà cung cấp trong hộp thư khi thư chỉ có đường dẫn tra cứu, chỉ có PDF (trong 14 ngày), hay quá 3 ngày chưa khớp.
+2. Bấm dòng đó, mở đường dẫn trong thư, tải hoá đơn, đính tay rồi đóng thư (xem mục Đóng thư hoá đơn nhà cung cấp trên Việc cần làm).
+
+## Đóng thư hoá đơn nhà cung cấp trên Việc cần làm
+Từ khoá: thư hoá đơn, chỉ có đường dẫn, tải hoá đơn, đóng thư, không cần, việc cần làm thu mua, mã thư
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kế toán | Việc cần làm, chip [[Hoá đơn nhà cung cấp trong hộp thư]] | [[Đã tải về đính tay]], [[Không cần]] |
+
+Từ v839 (Thu mua báo 16/12/2026). Thẻ ghi tên nhà cung cấp và số hoá đơn, không còn hiện mã thư. Chỉ thư trong 14 ngày gần nhất là việc; thư cũ hơn (hồ sơ thanh toán đã đi bằng bản M-Invoice) không còn nằm trên Việc cần làm.
+
+**Các bước**
+1. Mở Việc cần làm, chạm chip [[Hoá đơn nhà cung cấp trong hộp thư]].
+2. Chạm thẻ thư. Màn Thư hoá đơn hiện người gửi, giờ gửi, đường dẫn tải và tệp trong thư.
+3. Chạm đường dẫn, tải hoá đơn, đính vào hồ sơ thanh toán.
+4. Bấm [[Đã tải về đính tay]], rồi [[Đóng thư]]. Thư rời Việc cần làm.
+5. Không cần tải (hồ sơ đã thanh toán, thư trùng) thì bấm [[Không cần]], ghi ngắn lý do.
+
+**Lưu ý**
+- Hai người cùng bấm thì người sau thấy "Thư này đã có người xử lý trước", không ghi đè.
+- Thư đã đóng vẫn xem được ở Desk Hoá đơn trong thư, ô Ghi chú ghi ai đóng, lúc nào, vì sao.
 
 ## Tin nhắc hàng về chưa có hoá đơn chỉ tính phiếu từ 01/11/2026
 Từ khoá: phiếu nhập chưa có hoá đơn, hàng về chưa hoá đơn, tin nhắc 08:25, nhóm Đặt hàng Nhận hàng
