@@ -557,7 +557,8 @@ def _ung_vien(hd):
 def _ghi_thu_hong(uid, so_lan):
 	"""Thư đọc hỏng đủ SO_LAN_THU lần: một dòng Lỗi để Thu mua tìm thư và đính tay."""
 	frappe = _frappe()
-	if frappe.db.exists(DT, {"uid": str(uid), "trang_thai": TT_LOI}):
+	# v839: dòng Lỗi Thu mua đã đóng tay (Đã xử lý tay) cũng tính là đã có, không sinh lại dòng mới.
+	if frappe.db.exists(DT, {"uid": str(uid), "trang_thai": ["in", [TT_LOI, TT_DONG]]}):
 		return
 	doc = frappe.get_doc({"doctype": DT, "trang_thai": TT_LOI, "uid": str(uid),
 		"tieu_de": "Thư UID %s máy đọc không được" % uid,
@@ -678,6 +679,10 @@ def khop(ten, bo_sung=False):
 	from vagabond.minvoice_tep import ten_tep_pdf
 
 	frappe = _frappe()
+	# Codex #809 (loại 1): khoá dòng TRƯỚC khi đọc trạng thái, cùng khoá với nút đóng (dong). Thu mua
+	# vừa đóng thư (Đã xử lý tay) thì nhịp khớp đọc lại sau khoá, thấy trạng thái đó và dừng, không
+	# ghi Thiếu tệp đè lên, không làm mất ghi chú người đóng.
+	frappe.db.sql("select name from `tab%s` where name=%%s for update" % DT, ten)
 	d = frappe.get_doc(DT, ten)
 	if d.trang_thai not in ((TT_CHO, TT_THIEU, TT_DINH) if bo_sung else (TT_CHO, TT_THIEU)):
 		return 0

@@ -260,3 +260,61 @@ def _dong_thu():
 		except _Chan:
 			bi_chan = True
 	dung("vai bếp bị chặn", bi_chan and not ghi)
+
+
+@ca("v839 Codex #809: Thu mua bấm đóng ĐÚNG LÚC nhịp khớp tự động đang chạy: khớp khoá dòng trước khi đọc, thấy thư đã đóng thì dừng; không ghi Thiếu tệp đè, ghi chú người đóng giữ nguyên")
+def _khop_sau_dong():
+	import sys
+	import types as ty
+	nhat_ky = []
+	dong = {"name": "T-9", "trang_thai": hdt.TT_THIEU, "ghi_chu": "", "mst_ban": "0100000839", "so_hd": "839", "ky_hieu": "1C26TAA",
+		"pdf_trong_thu": 1}
+	# Thu mua bấm Không cần đúng lúc nhịp khớp vừa vào: giao dịch của nút đóng xong ngay sau thao tác
+	# đọc ghi đầu tiên của khop. Khoá trước thì khop chờ tới khi đóng xong rồi mới đọc; đọc trước thì
+	# khop cầm bản cũ (Thiếu tệp) rồi ghi đè.
+	chen = {"cho": False}
+
+	def thu_mua_dong():
+		chen["cho"] = False
+		hdt.dong("T-9", "khong_can", "Hồ sơ đã thanh toán")
+
+	def sql(q, *a, **k):
+		if "for update" in q:
+			# Khoá của nút đóng (đang chen giữa) ghi riêng, chỉ so thứ tự thao tác của khop.
+			nhat_ky.append("khoa" if chen["cho"] or not chen.get("da_chen") else "khoa_dong")
+			if chen["cho"]:
+				chen["da_chen"] = True
+				thu_mua_dong()
+			return [_R(trang_thai=dong["trang_thai"])]
+		return []
+
+	def get_doc(dt, ten):
+		nhat_ky.append("doc")
+		d = _R(dong)
+		d.db_set = lambda v, **k: (nhat_ky.append("ghi"), dong.update(v))
+		if chen["cho"]:
+			chen["da_chen"] = True
+			thu_mua_dong()
+		return d
+
+	def set_value(dt, ten, v, **k):
+		dong.update(v)
+
+	fr = NS(db=NS(sql=sql, set_value=set_value, get_value=lambda *a, **k: None), get_doc=get_doc,
+		get_all=lambda *a, **k: [], throw=lambda m, *a: (_ for _ in ()).throw(_Chan(m)), get_roles=lambda *a: ["Purchase Manager"],
+		session=NS(user=THU_MUA), PermissionError=_Chan)
+	fu = ty.ModuleType("frappe.utils")
+	fu.get_fullname = lambda u: "Người Thu Mua"
+	fu.now_datetime = lambda: __import__("datetime").datetime(2026, 12, 16, 11, 0)
+	mt = ty.ModuleType("vagabond.minvoice_tep")
+	mt.ten_tep_pdf = lambda kh, so: "HDDT-%s-%s.pdf" % (kh, so)
+	import vagabond
+	with patch.object(hdt, "_frappe", lambda: fr), patch.object(hdt, "frappe", fr), \
+			patch.dict(sys.modules, {"frappe.utils": fu, "vagabond.minvoice_tep": mt}), patch.object(vagabond, "minvoice_tep", mt, create=True), \
+			patch.object(hdt, "_ung_vien", lambda hd: [{"name": "MI-1"}]), patch.object(hdt, "chon_hd", lambda hd, uv: {"name": "MI-1"}):
+		chen["cho"] = True
+		kq = hdt.khop("T-9")
+	dung("ghi chú người đóng có trước", dong["ghi_chu"].startswith("Không cần · Người Thu Mua"))
+	la("khớp gặp thư vừa đóng: không ghi gì", (kq, "ghi" in nhat_ky), (0, False))
+	la("trạng thái giữ Đã xử lý tay", dong["trang_thai"], hdt.TT_DONG)
+	la("khoá dòng trước khi đọc", [x for x in nhat_ky if x in ("khoa", "doc")], ["khoa", "doc"])
