@@ -1849,7 +1849,7 @@ Trang khách gọi món có hai nút lớn Bánh và Đồ uống; chọn Bánh 
 
 **Các bước**
 1. Thẻ đơn tại bàn hiện trên màn Tính tiền, hoặc bấm dải báo nổi ở màn khác: xem bàn, món, tuỳ chọn.
-2. Bấm [[Nhận đơn và in phiếu pha chế]], hoặc [[Từ chối đơn]] kèm lý do.
+2. Bấm [[Nhận đơn và in phiếu pha chế]], hoặc [[Từ chối đơn]] kèm lý do. Đơn dài thì kéo xem món; hai nút luôn ở đáy thẻ.
 3. Khách bấm chuông thì thẻ đỏ hiện: tới bàn rồi bấm [[Đã tới bàn]].
 4. Tính tiền: bấm [[Mở bill bàn]].
 5. In mã QR: xem mục In mã QR bàn theo khu.
@@ -1872,7 +1872,7 @@ Từ khoá: tiếng chuông, đổi chuông, chuông dài, chuông pha lê, chu�
 Có đơn gọi món tại bàn, bàn cần trợ giúp hay đơn giao chờ xác nhận thì máy quầy kêu một hồi chuông dài khoảng 5 giây. Còn việc chờ chưa ai xử lý thì cứ 1 phút kêu lại, xử lý xong là thôi.
 
 **Các bước**
-1. Bấm [[🎵 Chọn chuông]] trên dải báo đơn, hoặc ở chân màn Đơn giao của quầy (cạnh Tải lại). Bảng Gọi món tại bàn cũng có dòng Tiếng chuông ở cuối.
+1. Bấm [[🎵 Chọn chuông]] trên dải báo đơn, hoặc ở chân màn Đơn giao của quầy (cạnh Tải lại). Bảng Gọi món tại bàn có dòng "Chuông máy này" ở cuối, bấm [[Đổi chuông]].
 2. Bấm một trong năm mẫu: Chuông pha lê, Chuông quầy lễ tân, Chuông tháp, Chuông gió, Hộp nhạc (mặc định). Bấm là nghe luôn.
 3. Bấm [[Nghe thử]] để nghe lại mẫu đang chọn.
 
