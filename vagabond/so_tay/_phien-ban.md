@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v837
+- Xem phiếu chi trả trước theo khuôn hồ sơ APP
+
 ## v836
 - Gỡ hoá đơn đã nối nhầm vào phiếu chi
 

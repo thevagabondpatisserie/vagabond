@@ -279,6 +279,21 @@ def _():
     la("nối lại xong vẫn nhận đơn mua gốc và hoá đơn", (n["don"], n["hd"]), (po, [hd.name]))
 
 
+@ca("v837 chuỗi duyệt phiếu chi đọc vết Workflow thật và tên người, chỉ phiếu ca dựng")
+def _():
+    from vagabond import duyet_chi
+    hd, pe, g = _coc()
+    c = frappe.get_doc({"doctype": "Comment", "comment_type": "Workflow", "reference_doctype": "Payment Entry",
+        "reference_name": pe.name, "content": duyet_chi.TT_CHO_GD})
+    c.insert(ignore_permissions=True)
+    _DA_TAO.append((c.doctype, c.name))
+    ra = duyet_chi.chuoi_duyet(pe.name)["buoc"]
+    la("bốn bước theo thứ tự", [x["ma"] for x in ra], ["lap", "fin", "gd", "chi"])
+    la("kế toán đã kiểm, giám đốc chưa", (ra[1]["xong"], ra[2]["xong"]), (1, 0))
+    dung("tên người là tên đầy đủ, không rỗng", bool(ra[1]["ai"]))
+    la("phiếu đã ghi sổ thì bước chuyển tiền xong", ra[3]["xong"], 1)
+
+
 @ca("APP cọc: bộ đối chiếu lõi không cắt mất hóa đơn thứ 51")
 def _():
     dau, pe, g = _coc()

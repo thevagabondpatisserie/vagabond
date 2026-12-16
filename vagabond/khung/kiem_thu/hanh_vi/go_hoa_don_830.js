@@ -57,6 +57,8 @@ const MA = [
   layBien(TP, 'PAYFLOW'), layBien(TP, 'PAYNHAN'), layHam(TP, 'payNhan'), layHam(TP, 'payKhongCo'),
   layHam(TP, 'pvLaTraTruoc'), layHam(TP, 'pvRutGon'), layHam(TP, 'pvKhoiGoHd'), layHam(TP, 'pvNoiGoHd'), layHam(TP, 'pvHoiGoHd'),
   layHam(TP, 'pvKhoiTraTruoc'), layHam(TP, 'pvNoiTraTruoc'),
+  layBien(HS, 'hsMau'), layBien(TP, 'PV_MAU'), layHam(TP, 'pvTongDon'), layHam(TP, 'pvDonDienGiai'),
+  layHam(TP, 'pvTheTraTruoc'), layHam(TP, 'pvChuoiDuyet'), layHam(TP, 'pvGon'),
   layHam(TP, 'scrPayView'),
 ].join('\n;\n');
 
@@ -78,6 +80,7 @@ function mayChu(o) {
     remarks: o.remarks || '',
     references: o.refsTho || (o.refs || [['PI-GIA-1', 50000], ['PI-GIA-2', 150000]]).map(r => ({ reference_doctype: 'Purchase Invoice', reference_name: r[0], allocated_amount: r[1] })),
   };
+  Object.assign(pe, o.pe || {});
   return { pe, loi: o.loi || 0, goi: [] };
 }
 
@@ -107,6 +110,10 @@ function dung(o) {
       await new Promise(r => setImmediate(r));
       if (duong === 'frappe.client.get') return JSON.parse(JSON.stringify(may.pe));
       if (duong === 'frappe.client.get_list') return [];
+      if (duong === 'vagabond.duyet_chi.chuoi_duyet') {
+        if (o.cdLoi) throw new Error(o.cdLoi);
+        return JSON.parse(JSON.stringify(o.cd || { buoc: [] }));
+      }
       if (duong === 'vagabond.coc_app.tra_truoc_xem') return JSON.parse(JSON.stringify(o.ttXem || { la_tra_truoc: 0 }));
       if (duong === 'vagabond.coc_app.go_duoc') {
         return { rows: may.pe.references.map(r => ({ hoa_don: r.reference_name, tien: r.allocated_amount })) };
@@ -301,6 +308,66 @@ async function dongY(m) { bam(hop(m).querySelector('[data-hkok]'), 'Go hoa don')
       assert(!chu(m).includes('Chi trước, hoá đơn về sau'), JSON.stringify(o));
       assert(m.tai.querySelector('.vf').textContent.includes('Không có thao tác cho vai trò của bạn'), JSON.stringify(o));
     }
+  });
+
+  /* v837 (anh Viet duyet anh 16/12): phieu tra truoc ve theo khuon ho so APP. */
+  const CD = { buoc: [
+    { ma: 'lap', nhan: 'Lập phiếu', xong: 1, ai: 'Người lập giả', luc: '2026-12-10' },
+    { ma: 'fin', nhan: 'Kế toán kiểm tra', xong: 1, ai: 'Kế toán giả', luc: '2026-12-10' },
+    { ma: 'gd', nhan: 'Giám đốc duyệt chi', xong: 0, ai: '', luc: '' },
+    { ma: 'chi', nhan: 'Chuyển tiền, ghi sổ', xong: 0, ai: '', luc: '' }] };
+  const DG2 = DG + ' Khoản này KHÔNG phải chi phí. Chứng từ kèm theo: Bảng báo giá.';
+  function con(m) { return m.tai.getElementById('vgbBody').children; }
+  await ca('v837 tra truoc da ghi so: the trang thai dau man (so tien, don mua, ty le, da can/con), viec con lai ngay sau, chuoi duyet, phan dai thu gon', async () => {
+    const m = dung({ refsTho: [{ reference_doctype: 'Purchase Invoice', reference_name: 'PI-GIA-9', allocated_amount: 1650000,
+      advance_voucher_type: 'Purchase Order', advance_voucher_no: 'PO-GIA-9' }], remarks: DG2, coLan: false, cd: CD,
+      ttXem: Object.assign({}, XEM, { con_coc: 2000000, da_can: [{ hoa_don: 'PI-GIA-9', tien: 1650000 }] }) });
+    await moPhieu(m);
+    const c = con(m);
+    const the = c[0].textContent;
+    for (const x of ['Đã chuyển tiền, đã ghi sổ', 'Trả trước · Nhà cung cấp giả', '3.650.000 đ', 'Đơn mua', 'PO-GIA-9', 'tổng 7.300.000 đ', 'trả trước 50%', 'Đã cấn vào hoá đơn 1.650.000 đ', 'còn 2.000.000 đ'])
+      assert(the.includes(x), 'the trang thai thieu "' + x + '": ' + the);
+    assert(c[1].textContent.includes('Chi trước, hoá đơn về sau'), 'viec con lai ngay sau the: ' + c[1].textContent);
+    assert(m.tai.getElementById('pvNoiHd'), 'nut noi hoa don');
+    const chuoi = chu(m);
+    assert(chuoi.includes('Chuỗi duyệt') && chuoi.includes('Kế toán giả') && chuoi.includes('Giám đốc duyệt chi'), 'chuoi duyet');
+    const gon = Array.from(m.tai.body.querySelectorAll('details')).filter(e => (e.getAttribute('class') || '').split(' ').indexOf('card') >= 0);
+    assert.equal(gon.length, 2, 'hai phan thu gon (phieu gia khong co tep dinh kem)');
+    assert(gon[0].textContent.includes('PI-GIA-9') && gon[1].textContent.includes('Bảng báo giá'), 'hoa don va dien giai nam trong phan thu gon');
+    assert(gon[0].getAttribute('open') == null && gon[1].getAttribute('open') == null, 'thu gon mac dinh');
+    assert(!chuoi.includes('Số tiền chi'), 'khong con bang kv cu');
+    assert(!m.tai.querySelector('.vf'), 'khong bao Khong co thao tac');
+    assert(m.tai.getElementById('pvPrint'), 'nut ban in');
+  });
+
+  await ca('v837 tra truoc cho giam doc duyet: cung khuon, khong hoi tra_truoc_xem, nut Duyet chi o thanh day', async () => {
+    const m = dung({ refsTho: [{ reference_doctype: 'Purchase Order', reference_name: 'PO-GIA-9', allocated_amount: 3650000 }], remarks: DG2,
+      coLan: false, cd: CD, vai: ['AP Giám đốc'], pe: { docstatus: 0, workflow_state: 'Chờ giám đốc duyệt' } });
+    await moPhieu(m);
+    assert(con(m)[0].textContent.includes('Chờ giám đốc duyệt chi'), con(m)[0].textContent);
+    assert(con(m)[0].textContent.includes('Đơn mua') && con(m)[0].textContent.includes('PO-GIA-9'));
+    assert.equal(m.may.goi.filter(x => x.duong === 'vagabond.coc_app.tra_truoc_xem').length, 0);
+    assert(m.tai.querySelector('.vf').querySelector('[data-act="Duyệt chi"]'), 'nut Duyet chi o thanh day');
+    assert.equal(chu(m).split('✅').length - 1, 2, 'hai buoc da xong');
+  });
+
+  await ca('v837 phieu cong no thuong va phieu may chu bao khong phai tra truoc: giu man cu, khong hoi chuoi duyet', async () => {
+    for (const o of [{ coLan: false }, { refsTho: [], remarks: DG2, ttXem: { la_tra_truoc: 0 }, coLan: false }]) {
+      const m = dung(o);
+      await moPhieu(m);
+      assert(chu(m).includes('Số tiền chi'), 'man cu: ' + JSON.stringify(o));
+      assert(!chu(m).includes('Chuỗi duyệt'), JSON.stringify(o));
+    }
+    const m = dung({ coLan: false });
+    await moPhieu(m);
+    assert.equal(m.may.goi.filter(x => x.duong === 'vagabond.duyet_chi.chuoi_duyet').length, 0);
+  });
+
+  await ca('v837 doc chuoi duyet loi: bao bang chu, phan con lai van ve', async () => {
+    const m = dung({ refsTho: [], remarks: DG2, ttXem: XEM, coLan: false, cdLoi: 'Mất kết nối' });
+    await moPhieu(m);
+    assert(chu(m).includes('Mất kết nối'), chu(m));
+    assert(m.tai.getElementById('pvNoiHd'), 'van co nut noi hoa don');
   });
 
   console.log('\n' + dat + ' ca dat, ' + hong + ' ca hong');

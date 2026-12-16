@@ -490,6 +490,82 @@ def chan_ghi_so_som(doc, method=None):
 	frappe.throw(kq["vi_sao"], title="Chưa ghi sổ phiếu chi được")
 
 
+BUOC_CHUOI = (
+	("lap", "Lập phiếu", None),
+	("fin", "Kế toán kiểm tra", TT_CHO_GD),
+	("gd", "Giám đốc duyệt chi", TT_DA_DUYET_CHI),
+	("chi", "Chuyển tiền, ghi sổ", TT_DA_GHI_SO),
+)
+
+
+def dung_chuoi_duyet(vet, nguoi_lap, ngay_lap, chi_boi, chi_luc, da_ghi_so):
+	"""Chuỗi duyệt bốn bước của một phiếu chi, cho màn kiểu hồ sơ APP. THUẦN.
+
+	`vet`: dòng Comment kiểu Workflow của phiếu ({content, owner, creation}),
+	nội dung là bước MỚI sau mỗi lần bấm (frappe.model.workflow.apply_workflow).
+	Chỉ tính lượt gửi gần nhất: sau lần "Bị trả lại" cuối, người lập gửi lại
+	thì kế toán, giám đốc phải duyệt lại, dấu duyệt của lượt cũ không còn.
+	Bước chuyển tiền đi cửa riêng (xac_nhan_da_chuyen), không có Comment
+	Workflow: đọc vgb_chi_boi và trạng thái ghi sổ.
+	"""
+	ds = sorted([v for v in (vet or []) if v.get("content")], key=lambda v: str(v.get("creation") or ""))
+	tu = 0
+	for i, v in enumerate(ds):
+		if _chu(v.get("content")) == TT_TRA_LAI:
+			tu = i + 1
+	luot = {}
+	for v in ds[tu:]:
+		luot[_chu(v.get("content"))] = v
+	ra = []
+	for ma, nhan, buoc in BUOC_CHUOI:
+		if ma == "lap":
+			ra.append({"ma": ma, "nhan": nhan, "xong": 1, "ai": nguoi_lap or "", "luc": str(ngay_lap or "")})
+		elif ma == "chi":
+			xong = 1 if da_ghi_so else 0
+			ra.append({"ma": ma, "nhan": nhan, "xong": xong, "ai": (chi_boi or "") if xong else "",
+				"luc": str(chi_luc or "")[:10] if xong else ""})
+		else:
+			v = luot.get(buoc)
+			ra.append({"ma": ma, "nhan": nhan, "xong": 1 if v else 0, "ai": (v or {}).get("owner") or "",
+				"luc": str((v or {}).get("creation") or "")[:10]})
+	return ra
+
+
+def _chu(x):
+	import re
+
+	return re.sub(r"<[^>]*>", "", str(x or "")).strip()
+
+
+@frappe.whitelist()
+def chuoi_duyet(name):
+	"""Chuỗi duyệt của phiếu chi, tên người thật. Chỉ ĐỌC, ai đọc được phiếu thì đọc được."""
+	from frappe.utils import get_fullname
+
+	doc = frappe.get_doc(PE, name)
+	doc.check_permission("read")
+	vet = frappe.get_all("Comment", filters={"reference_doctype": PE, "reference_name": doc.name,
+		"comment_type": "Workflow"}, fields=["content", "owner", "creation"],
+		order_by="creation asc", limit_page_length=0)
+	ten = {}
+
+	def tn(u):
+		if u and u not in ten:
+			ten[u] = get_fullname(u) or u
+		return ten.get(u, "")
+
+	# Lúc ghi sổ: vết "Xác nhận đã chuyển tiền" do xac_nhan_da_chuyen ghi; không có thì lấy ngày phiếu.
+	chi = frappe.get_all("Comment", filters={"reference_doctype": PE, "reference_name": doc.name,
+		"comment_type": "Info", "content": ["like", "Xác nhận đã chuyển tiền%"]},
+		fields=["creation"], order_by="creation desc", limit_page_length=1)
+	ra = dung_chuoi_duyet(vet, doc.get("nguoi_lap_ten") or tn(doc.owner), doc.posting_date,
+		tn(doc.get("vgb_chi_boi")), chi[0].creation if chi else doc.posting_date, cint(doc.docstatus) == 1)
+	for b in ra:
+		if b["ma"] in ("fin", "gd") and b["ai"]:
+			b["ai"] = tn(b["ai"])
+	return {"buoc": ra}
+
+
 @frappe.whitelist()
 def tinh_hinh(name):
 	"""Phieu nay dang thieu gi de ghi so. Chi DOC, khong ghi gi."""

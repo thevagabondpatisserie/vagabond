@@ -1072,7 +1072,7 @@ function pvTheTraTruoc(d, tt) {
     '<div style="font-size:17px;font-weight:800;color:' + m[2] + ';margin-top:4px">' + h(payNhan(d.workflow_state) || (d.docstatus === 1 ? 'Đã ghi sổ' : 'Nháp')) + '</div>' +
     '<div style="font-size:13.5px;color:#374151;margin-top:6px">💰 Trả trước · ' + h(d.party_name || d.party || '') + '</div>' +
     '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px">' +
-    '<span style="font-size:13px;color:#6b7280">' + h(d.name) + ' · lập ' + dmy(d.posting_date) + '</span>' +
+    '<span style="font-size:13px;color:#4b5563">' + h(d.name) + ' · lập ' + dmy(d.posting_date) + '</span>' +
     '<b style="font-size:22px;white-space:nowrap;color:' + m[2] + '">' + money(tien) + ' đ</b></div>' +
     (don.length ? '<div style="font-size:13px;color:#374151;margin-top:6px">🛒 Đơn mua <b>' + h(don.join(', ')) + '</b>' +
       (tong ? ' · tổng ' + money(tong) + ' đ' + (phanTram ? ' · trả trước ' + phanTram + '%' : '') : '') + '</div>' : '') +
@@ -1081,23 +1081,14 @@ function pvTheTraTruoc(d, tt) {
     '<div style="font-size:13px;color:#0f766e;margin-top:6px">🏦 ' + h(d.mode_of_payment || 'Chuyển khoản') + ' từ ' + h(d.paid_from || '-') + '</div>' +
     '</div>';
 }
-function pvChuoiDuyet(d, vet) {
-  /* vet: dòng Comment kiểu Workflow (nội dung là bước mới), cũ trước. */
-  var luc = {};
-  (vet || []).forEach(function (c) { var k = String(c.content || '').replace(/<[^>]*>/g, '').trim(); luc[k] = c; });
-  var buoc = [
-    ['Lập phiếu', d.nguoi_lap_ten || d.owner, d.posting_date, 1],
-    ['Kế toán kiểm tra', luc['Chờ giám đốc duyệt'], null, 0],
-    ['Giám đốc duyệt chi', luc['Đã duyệt chi - chờ chuyển tiền'], null, 0],
-    ['Chuyển tiền, ghi sổ', d.vgb_chi_boi ? { owner: d.vgb_chi_boi, creation: d.modified } : null, null, d.docstatus === 1 ? 1 : 0]
-  ];
+function pvChuoiDuyet(cd) {
+  /* cd: kết quả vagabond.duyet_chi.chuoi_duyet (bốn bước, tên người thật, lượt gửi gần nhất). */
   var html = '<div class="sec">Chuỗi duyệt</div><div class="card">';
-  buoc.forEach(function (x, i) {
-    var c = x[1], xong = x[3] || (c && typeof c === 'object');
-    var ai = typeof c === 'string' ? c : (c && (c.ten || c.owner)) || '';
-    var ngay = i === 0 ? x[2] : (c && c.creation ? String(c.creation).split(' ')[0] : '');
-    html += '<div class="hub" style="cursor:default"><div class="hi" style="background:' + (xong ? '#f0fdf4' : '#f8fafc') + '">' + (xong ? '✅' : '⬜') + '</div>' +
-      '<div class="ht"><div class="h1">' + x[0] + '</div><div class="h2">' + (xong ? h(ai || '-') + (ngay ? ' · ' + dmy(ngay) : '') : 'chưa') + '</div></div></div>';
+  if (!cd || cd.loi) return html + '<div style="padding:12px 14px;font-size:13px;color:#b3261e">' + h((cd && cd.loi) || 'Chưa đọc được chuỗi duyệt.') + '</div></div>';
+  (cd.buoc || []).forEach(function (x) {
+    html += '<div class="hub" style="cursor:default"><div class="hi" style="background:' + (x.xong ? '#f0fdf4' : '#f8fafc') + '">' + (x.xong ? '✅' : '⬜') + '</div>' +
+      '<div class="ht"><div class="h1">' + h(x.nhan) + '</div><div class="h2">' +
+      (x.xong ? h(x.ai || '-') + (x.luc ? ' · ' + dmy(String(x.luc).slice(0, 10)) : '') : 'chưa') + '</div></div></div>';
   });
   return html + '</div>';
 }
@@ -1147,14 +1138,16 @@ async function scrPayView(name) {
   /* v837: phiếu trả trước vẽ theo khuôn hồ sơ APP. Đọc tình hình trả trước TRƯỚC khi vẽ
      để thẻ trạng thái có số đã cấn, còn chưa cấn. */
   var laTT = pvLaTraTruoc(d);
-  var tt = null, vet = [];
+  var tt = null, cd = null;
   if (laTT && d.docstatus === 1 && hsCoQuyenCanCoc()) {
     try { tt = await api('vagabond.coc_app.tra_truoc_xem', { payment_entry: name }); }
     catch (e) { tt = { loi: errMsg(e) || 'Chưa đọc được tình hình khoản trả trước.' }; }
+    /* Máy chủ kiểm đơn mua không khớp (sai NCC, đơn huỷ): không phải trả trước, vẽ như phiếu thường. */
+    if (tt && !tt.loi && !tt.la_tra_truoc) { laTT = false; tt = null; }
   }
   if (laTT) {
-    try { vet = await getList('Comment', { fields: ['content', 'owner', 'creation'], filters: { reference_doctype: 'Payment Entry', reference_name: name, comment_type: 'Workflow' }, order_by: 'creation asc', limit_page_length: 50 }); }
-    catch (e) { vet = []; }
+    try { cd = await api('vagabond.duyet_chi.chuoi_duyet', { name: name }); }
+    catch (e) { cd = { loi: errMsg(e) || 'Chưa đọc được chuỗi duyệt.' }; }
   }
   var imgs = files.filter(function (f) { return /\.(jpe?g|png|webp|gif)$/i.test(f.file_url || ''); });
   var docs2 = files.filter(function (f) { return imgs.indexOf(f) < 0; });
@@ -1179,10 +1172,10 @@ async function scrPayView(name) {
     '<button class="btn gh" id="pvPrint" style="margin-bottom:10px">Xem bản in đầy đủ</button>';
   if (laTT) {
     var tep = imgs.length ? '<div class="att">' + imgs.map(function (f) { return '<a href="' + h(f.file_url) + '" target="_blank"><img src="' + h(f.file_url) + '"></a>'; }).join('') + '</div>' : '';
-    tep += docs2.map(function (f) { return '<div class="kv" style="padding:8px 0"><span style="flex:1;text-align:left">📎 ' + h(f.file_name) + '</span><a href="' + h(f.file_url) + '" target="_blank"><b style="color:#0B7C93">Mở</b></a></div>'; }).join('');
+    tep += docs2.map(function (f) { return '<div class="kv" style="padding:8px 0"><span style="flex:1;text-align:left">📎 ' + h(f.file_name) + '</span><a href="' + h(f.file_url) + '" target="_blank" style="display:inline-block;min-height:44px;min-width:44px;line-height:44px;text-align:center"><b style="color:#0B7C93">Mở</b></a></div>'; }).join('');
     html = pvTheTraTruoc(d, tt);
     /* Việc còn lại ngay dưới thẻ: chuyển tiền (trước ghi sổ) hoặc ba việc trả trước (sau ghi sổ). */
-    html += '<div id="pvViecTT"></div>' + khoiGo + pvChuoiDuyet(d, vet);
+    html += '<div id="pvViecTT"></div>' + khoiGo + pvChuoiDuyet(cd);
     if (refs) html += pvGon('🧾 Hoá đơn, đơn mua trên phiếu (' + (d.references || []).length + ')', refs);
     if (files.length) html += pvGon('📎 Chứng từ đính kèm (' + files.length + ')', tep);
     if (d.remarks) html += pvGon('📝 Diễn giải', '<div style="font-size:14px;line-height:1.55;color:#3a404e">' + h(String(d.remarks).replace(/<[^>]*>/g, '')) + '</div>');

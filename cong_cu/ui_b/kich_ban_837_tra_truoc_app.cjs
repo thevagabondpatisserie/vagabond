@@ -27,13 +27,17 @@ function duLieu(buoc) {
     'frappe.client.get_list': function (t) {
       if (t && t.doctype === 'Payment Entry') return { message: [{ name: pe.name, party: pe.party, party_name: pe.party_name, party_type: 'Supplier', payment_type: 'Pay',
         paid_amount: pe.paid_amount, posting_date: pe.posting_date, workflow_state: pe.workflow_state, custom_loai_chi: pe.custom_loai_chi }] };
-      if (t && t.doctype === 'Comment') return { message: vet };
       if (t && t.doctype === 'File') return { message: [
         { file_url: '/files/bao-gia-mau.pdf', file_name: 'Bao-gia-don-mua-mau.pdf' },
         { file_url: '/files/unc-mau.pdf', file_name: 'UNC-5-508-000-mau.pdf' },
         { file_url: '/files/de-nghi-mau.pdf', file_name: 'De-nghi-thanh-toan-mau.pdf' }] };
       return { message: [] };
     },
+    'vagabond.duyet_chi.chuoi_duyet': { message: { buoc: [
+      { ma: 'lap', nhan: 'Lập phiếu', xong: 1, ai: 'Nhân viên Thu mua', luc: '2026-12-10' },
+      { ma: 'fin', nhan: 'Kế toán kiểm tra', xong: vet.length >= 2 ? 1 : 0, ai: 'Kế toán Mẫu', luc: '2026-12-10' },
+      { ma: 'gd', nhan: 'Giám đốc duyệt chi', xong: vet.length >= 3 ? 1 : 0, ai: 'Giám đốc Mẫu', luc: '2026-12-10' },
+      { ma: 'chi', nhan: 'Chuyển tiền, ghi sổ', xong: pe.docstatus === 1 ? 1 : 0, ai: 'Kế toán Mẫu', luc: '2026-12-11' }] } },
     'frappe.client.get': function (t) { return t && t.doctype === 'Payment Entry' ? { message: pe } : { message: {} }; },
     'vagabond.coc_app.tra_truoc_xem': { message: { la_tra_truoc: 1, payment_entry: pe.name, ncc: pe.party, ten_ncc: pe.party_name, tien: 5508000,
       con_coc: 0, don_mua: ['DMH-2026-00999'], sao_ke: ['ACC-BTN-2026-0999'], can_noi_sao_ke: 0, so_unc: 1,
@@ -56,5 +60,7 @@ function moPhieu(loc) {
 }
 module.exports = [
   { ten: 'v837-tra-truoc-da-ghi-so', cho: '.gwrap', du_lieu: duLieu('Đã duyệt - Đã ghi sổ'), mo: moPhieu('Đã xử lý') },
+  { ten: 'v837-tra-truoc-mo-them-unc', cho: '.gwrap', du_lieu: duLieu('Đã duyệt - Đã ghi sổ'),
+    mo: async function (t) { await moPhieu('Đã xử lý')(t); await t.click('#pvThemUnc summary'); await t.waitForTimeout(300); } },
   { ten: 'v837-tra-truoc-cho-gd-duyet', cho: '.gwrap', du_lieu: duLieu('Chờ giám đốc duyệt'), mo: moPhieu('Chờ giám đốc duyệt') }
 ];
