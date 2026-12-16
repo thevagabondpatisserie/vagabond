@@ -13,7 +13,7 @@ Hình do anh Việt chọn: cá chép gỗ đuôi quạt. Bảy ảnh WebP nền
 (cá mở mắt, cá nhắm mắt, chày, hai hạt gỗ, hạt cái mở mắt và nhắm mắt). Trang vẽ bằng canvas 2D,
 không cần three.js. Mốc neo của từng ảnh ở bảng `HINH` trong `toan-man.js`.
 
-Ba kiểu lần chuỗi để chọn, đổi bằng nút ở đáy màn: Dây dọc, Vòng tròn, Vắt tay. Cỡ hạt và
+Anh Việt chốt giữ cả ba kiểu lần chuỗi cho nhân viên tự đổi, máy nhớ kiểu đã chọn; đổi bằng nút ở đáy màn: Dây dọc, Vòng tròn, Vắt tay. Cỡ hạt và
 quãng kéo tay ở bảng `KIEU`. Cứ 18 hạt gặp hạt cái. Vòng tròn là kiểu mở đầu: đưa ngón tay xoay
 quanh chuỗi, đúng một vòng là 18 hạt; vuốt dọc ở giữa vòng cũng lần được. Hai kiểu kia vuốt dọc. Chuỗi theo tay hai chiều, kéo ngược không
 trừ, thả thì hít về hạt gần nhất, trôi tối đa ba hạt; chạm là trượt một hạt trong 220 ms.
@@ -23,7 +23,7 @@ Gõ mõ: chạm bất cứ đâu, chày chạm đầu cá sau 60 ms, cá nhắm 
 
 Âm thanh tự tổng hợp (bảng `THANH`), không dùng bản thu. Cao độ và độ tắt dựng theo số đo một
 bản thu tiếng mõ tụng kinh; anh Việt đã nghe và duyệt. Âm chỉ mở từ thao tác người dùng, có nút
-tắt tiếng. Bộ đếm chỉ tồn tại trong lượt mở, không lưu dữ liệu.
+tắt tiếng. Bộ đếm chỉ tồn tại trong lượt mở, không lưu số đếm. Chỉ nhớ kiểu chuỗi trên máy (`vgb_kieu_chuoi`).
 
 Cá mõ 3D trong `tinh-tam.js`, `bang-tinh-tam.html` và ảnh `go-mo-*.png` là bản cũ, không dùng cho app.
 
