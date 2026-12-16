@@ -496,6 +496,35 @@ Từ khoá: duyệt phiếu đề xuất công thức, tạo mã và công thứ
 **Lưu ý**
 - Giá vốn từng size và % giá bán hiện khi đã chọn mã thành phẩm có giá bán.
 
+## Nhập phiếu đề xuất công thức từ Excel
+Từ khoá: nhập công thức từ Excel, tệp mẫu công thức, tính thử công thức, import công thức, đề xuất công thức Excel
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp, Lab, quản lý sản xuất | Đề xuất công thức, phiếu bánh mới | [[Nhập từ Excel]] |
+
+Tính thử công thức trên Excel rồi nạp cả tệp vào phiếu, không gõ lại từng dòng. Tiện khi làm trên máy tính.
+
+**Các bước**
+1. Mở phiếu Đề xuất công thức mới, bấm [[Tải tệp mẫu]].
+2. Sheet Thành phần: mỗi thành phần một dòng, cột Vào đâu ghi Cấp 1, Cấp 2 hoặc Thành phẩm, mỗi cột Size là số gram của size đó. Thêm size thì thêm cột.
+3. Sheet Công thức con: chỉ ghi cho thành phần chưa có mã. Mỗi nguyên liệu một dòng, kèm Một mẻ ra bao nhiêu gram.
+4. Bấm [[Nhập từ Excel]], chọn tệp. Phiếu hiện đủ thành phần và giá vốn dự kiến.
+5. Xem lại, gõ Tên bánh rồi bấm [[Lưu nháp]] hoặc [[Gửi Kế toán]] như thường.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Không thấy ... trong danh mục | Ghi đúng mã hàng. Thành phần mới thì ghi công thức của nó ở sheet Công thức con |
+| Tên ... trùng nhiều mã | Ghi mã thay cho tên |
+| Cột Vào đâu ghi Cấp 1, Cấp 2 hoặc Thành phẩm | Điền một trong ba chữ đó |
+
+**Lưu ý**
+- Nhập tệp chưa lưu gì: phiếu chỉ được lưu khi bấm Lưu nháp.
+- Phiếu đang có thành phần thì hệ thống hỏi trước khi thay bằng tệp.
+- Sheet Ví dụ trong tệp mẫu chỉ để xem, hệ thống không đọc.
+- Kế toán bấm Tạo mã và công thức xong thì bánh mùa được tính ngay ở màn Kế hoạch mua hàng (chip Công thức còn nháp cho tới khi ghi sổ).
+
 ## Đề xuất điều chỉnh công thức đang dùng
 Từ khoá: đề xuất điều chỉnh, sửa công thức qua phiếu, bảng trước và sau, lý do sửa, duyệt và ghi sổ, giá vốn chênh
 

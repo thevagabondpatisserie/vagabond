@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v850
+- Kế hoạch mua hàng cho bánh theo mùa
+- Nhập dự bán cả mùa cho bánh theo mùa
+- Xuất và nhập Excel kế hoạch mua hàng
+- Nhập phiếu đề xuất công thức từ Excel
+
 ## v837
 - Nhận đơn khách gọi món tại bàn qua QR
 - Chọn tiếng chuông báo đơn gọi món tại bàn
