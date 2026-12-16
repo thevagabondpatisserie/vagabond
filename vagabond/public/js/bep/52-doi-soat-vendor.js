@@ -983,7 +983,7 @@ function dsvnKhoiDuyet(n, q) {
 }
 
 /* Khối Căn cứ thư gốc. */
-/* v836: nguồn tải tay lỗi (ví dụ tệp beFood tải trước khi máy có mẫu) đọc
+/* v839: nguồn tải tay lỗi (ví dụ tệp beFood tải trước khi máy có mẫu) đọc
    lại bằng chính tệp đã lưu, không phải tải lại. Hiện khi máy chủ báo
    doc_lai_tep (một nguồn điều kiện: doi_soat_vendor.doc_lai_tep_duoc). */
 function dsvnDocLaiTep(n) {

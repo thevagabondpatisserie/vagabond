@@ -1,4 +1,4 @@
-/* v836 Đối soát nhà cung cấp: dòng nguồn trên điện thoại không bị nén chữ thành
+/* v839 Đối soát nhà cung cấp: dòng nguồn trên điện thoại không bị nén chữ thành
  * cột dọc (thẻ .shi của UI-B là flex hàng ngang), và khối Đọc lại tệp của nguồn
  * tải tay lỗi. Dữ liệu bịa, không lấy từ site thật.
  *
@@ -43,6 +43,6 @@ async function moCt(t) {
 var DL = { 'vagabond.nhan_su.khoi_dong': KD, 'vagabond.doi_soat_vendor.hop_thu': HT, 'vagabond.doi_soat_vendor.ds': DS,
   'vagabond.doi_soat_vendor.chi_tiet': CT, 'vagabond.doi_soat_vendor.suc_khoe': { message: [] } };
 module.exports = [
-  { ten: 'v836-dong-nguon', cho: '.gwrap', mo: moDs, du_lieu: DL },
-  { ten: 'v836-doc-lai-tep', cho: '.gwrap', mo: moCt, du_lieu: DL }
+  { ten: 'v839-dong-nguon', cho: '.gwrap', mo: moDs, du_lieu: DL },
+  { ten: 'v839-doc-lai-tep', cho: '.gwrap', mo: moCt, du_lieu: DL }
 ];

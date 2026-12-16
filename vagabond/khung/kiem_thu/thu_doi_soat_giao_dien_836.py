@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v836 (chị Dung báo, anh Việt chuyển 16/12/2026): Đối soát nhà cung cấp.
+"""v839 (chị Dung báo, anh Việt chuyển 16/12/2026): Đối soát nhà cung cấp.
 
 1. Dòng nguồn trên màn Đối soát bị nén thành cột chữ dọc trên điện thoại
    (lớp .shi là flex hàng ngang): kiểm bằng kịch bản chụp
@@ -22,7 +22,7 @@ def _d(so, tien=680000, ngay="2026-12-14"):
 	return dict(loai="ban", ngay=ngay, ma_tham_chieu="S11111O%sT121256" % so, tien_hang=tien, giam_gia=0)
 
 
-@ca("v836 OnePay: dòng chưa có hoá đơn bán ghi rõ máy tự lập hoá đơn ngày giao, không bắt Sales hay kế toán làm gì")
+@ca("v839 OnePay: dòng chưa có hoá đơn bán ghi rõ máy tự lập hoá đơn ngày giao, không bắt Sales hay kế toán làm gì")
 def _():
 	kq = K.khop_hoa_don("onepay", [_d("200040"), _d("200041", 650000)], [], hd_nhap={"200040": "HD-NHAP-1"})
 	la("cả hai vẫn chưa nối", [kq[0]["trang_thai"], kq[1]["trang_thai"]], ["Không thấy chứng từ"] * 2)
@@ -62,7 +62,7 @@ def _si(name, so, docstatus=0, company="CT", huy=0):
 	return dict(name=name, custom_pancake_display_id=so, docstatus=docstatus, company=company, vgb_huy=huy)
 
 
-@ca("v836 hoá đơn nháp theo số đơn: chỉ hoá đơn nháp, đúng pháp nhân, chưa huỷ mềm; đọc theo lô 500")
+@ca("v839 hoá đơn nháp theo số đơn: chỉ hoá đơn nháp, đúng pháp nhân, chưa huỷ mềm; đọc theo lô 500")
 def _():
 	si = [_si("HD-1", "200040"), _si("HD-2", "200041", docstatus=1), _si("HD-3", "200042", company="KHAC"),
 		_si("HD-4", "200043", huy=1)]
@@ -89,7 +89,7 @@ def _n(**k):
 	return n
 
 
-@ca("v836 Đọc lại tệp: chỉ nguồn tải tay còn tệp, đang lỗi, chưa bị từ chối")
+@ca("v839 Đọc lại tệp: chỉ nguồn tải tay còn tệp, đang lỗi, chưa bị từ chối")
 def _():
 	from vagabond import doi_soat_vendor as V
 	dung("tải tay lỗi tệp đã duyệt", V.doc_lai_tep_duoc(_n()))
@@ -149,7 +149,7 @@ def _goi_doc_lai(n, tep_co=True, quyen=True, cong_ty_xem=("CT",)):
 			return "LOI: %s" % e, bat
 
 
-@ca("v836 Đọc lại tệp: đọc đúng tệp đã lưu vào đúng pháp nhân và kênh cũ, không ghi đè đường vào; chặn quyền và nguồn không hợp lệ")
+@ca("v839 Đọc lại tệp: đọc đúng tệp đã lưu vào đúng pháp nhân và kênh cũ, không ghi đè đường vào; chặn quyền và nguồn không hợp lệ")
 def _():
 	ra, bat = _goi_doc_lai(_n())
 	la("đọc đúng một lần", len(bat["nhan"]), 1)

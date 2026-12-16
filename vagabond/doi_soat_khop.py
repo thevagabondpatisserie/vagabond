@@ -355,7 +355,7 @@ def khoa_get(r, ten):
 
 def ghi_chu_chua_hoa_don(so_don, hd_nhap=""):
 	"""Ghi chú của dòng OnePay có số đơn mà chưa có hoá đơn bán đã ghi sổ. THUẦN.
-	v836 (chị Dung 16/12/2026, anh Việt chốt: máy tự lên hoá đơn, không bắt
+	v839 (chị Dung 16/12/2026, anh Việt chốt: máy tự lên hoá đơn, không bắt
 	Sales): nói rõ kế toán không cần làm gì. Máy kéo đơn Pancake thành hoá đơn
 	nháp vào NGÀY GIAO (ban_hang.dong_bo_doanh_so_tu_dong) và tự ghi sổ cuối
 	ngày (tu_ghi_so_cuoi_ngay); đơn trả trước OnePay thường trả trước ngày giao
@@ -376,7 +376,7 @@ def khop_hoa_don(kieu, dong_ds, ung_vien, hd_nhap=None):
 	chỉ cho dòng chưa nối: nối theo tiền khi đúng một hoá đơn còn trống cùng
 	tiền trong khoảng ngày; hai hoá đơn trở lên là Nhiều chứng từ. Không bao
 	giờ nối một hoá đơn cho hai dòng.
-	hd_nhap: {số đơn: tên hoá đơn nháp} để ghi chú dòng chưa có hoá đơn (v836).
+	hd_nhap: {số đơn: tên hoá đơn nháp} để ghi chú dòng chưa có hoá đơn (v839).
 	"""
 	kq = {}
 	da_dung = set()

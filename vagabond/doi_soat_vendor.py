@@ -926,7 +926,7 @@ DT_DON_WEB = "Vagabond Don Web"
 
 
 def _hd_nhap_theo_so(kieu, dong_ds, cong_ty):
-	"""v836: {số đơn Pancake: hoá đơn bán NHÁP} cho các dòng OnePay có số đơn,
+	"""v839: {số đơn Pancake: hoá đơn bán NHÁP} cho các dòng OnePay có số đơn,
 	để ghi chú dòng chưa nối nói rõ "hoá đơn nháp, chờ giao". Chỉ đọc, không
 	dùng để nối (hoá đơn nháp chưa phải chứng từ). Đọc đủ theo lô 500."""
 	so = sorted({khop.ma_rieng_cua_dong(kieu, d) for d in dong_ds} - {""})
@@ -2229,7 +2229,7 @@ def doc_lai_thu(name=None):
 
 
 def doc_lai_tep_duoc(n):
-	"""THUẦN (v836). Nguồn tải tay đang Lỗi tệp hay Cần xử lý, còn tệp đã lưu,
+	"""THUẦN (v839). Nguồn tải tay đang Lỗi tệp hay Cần xử lý, còn tệp đã lưu,
 	chưa bị giám đốc từ chối thì đọc lại được bằng chính tệp đó (sau khi máy có
 	mẫu mới, ví dụ beFood tải ngày 09/12 trước khi có mẫu). Nguồn từ hộp thư
 	dùng "Đọc lại thư gốc" (kiểm lại chữ ký số)."""
@@ -2240,7 +2240,7 @@ def doc_lai_tep_duoc(n):
 
 @frappe.whitelist()
 def doc_lai_tep(name=None):
-	"""v836: nút "Đọc lại tệp" của nguồn tải tay lỗi. Đọc lại đúng tệp đã lưu
+	"""v839: nút "Đọc lại tệp" của nguồn tải tay lỗi. Đọc lại đúng tệp đã lưu
 	của nguồn vào chính nguồn đó (cùng mã băm). Kết luận duyệt và lý do tải tay
 	giữ nguyên (giu_khi_doc_lai): nội dung không đổi nên không phải duyệt lại."""
 	_chan(True)

@@ -109,6 +109,16 @@ function gmbKhoiChonChuong() {
     '</div>';
 }
 
+/* v837: bảng chọn chuông mở chồng trên bảng Gọi món tại bàn; chọn xong thì dòng
+   "Chuông máy này" của bảng dưới đổi tên theo. */
+function gmbDoiTenChuong() {
+  var el = document.getElementById('gmbTenChuong');
+  if (!el) return;
+  var dang = gmbMauChuong();
+  var m = GMB_MAU_CHUONG.filter(function (x) { return x.ma === dang; })[0] || GMB_MAU_CHUONG[0];
+  el.textContent = m.ten;
+}
+
 /* Nút "Chọn chuông" (dải báo đơn, màn Đơn giao của quầy): bảng riêng chỉ có khối
    chọn tiếng chuông, mở được cả khi không có đơn chờ. */
 function gmbMoChonChuong() {
@@ -128,7 +138,7 @@ function gmbMoChonChuong() {
   ov.onclick = function (e) {
     if (e.target === ov || e.target.closest('[data-gmbdong]')) return ov.remove();
     var cm = e.target.closest('[data-gmbmau]');
-    if (cm) { gmbDatMauChuong(cm.getAttribute('data-gmbmau')); ve(); return gmbKeu(); }
+    if (cm) { gmbDatMauChuong(cm.getAttribute('data-gmbmau')); ve(); gmbDoiTenChuong(); return gmbKeu(); }
     if (e.target.closest('[data-gmbnghe]')) return gmbKeu();
     var tm = e.target.closest('[data-tienmau]');
     if (tm) { tienDatMauBao(tm.getAttribute('data-tienmau')); ve(); return tienBao(95000); }
