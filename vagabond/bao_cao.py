@@ -899,6 +899,30 @@ def _bc_ke_thanh_toan(hd, **kw):
 	}
 
 
+def _bc_nguon_khach_web(hd, tu=None, den=None, **kw):
+	"""BC19 (v835) - đơn web theo nguồn khách: Google Shopping, Google Ads, Facebook...
+
+	Đọc thẳng Vagabond Don Web theo ngày khách gửi đơn (creation), không đọc hoá
+	đơn: đơn web chưa ghi sổ vẫn là một khách Google mang về."""
+	from vagabond import nguon_den
+
+	ds = frappe.get_all(
+		"Vagabond Don Web",
+		filters={"creation": ["between", ["%s 00:00:00" % tu, "%s 23:59:59.999999" % den]]},
+		fields=["nguon_den", "trang_thai", "tien_banh"],
+		limit_page_length=0,
+	)
+	return {
+		"cot": _cot(
+			("nguon", "Khách đến từ", "chu"), ("so_don", "Số đơn", "so"),
+			("tien", "Tiền bánh", "tien"), ("ty_le", "Tỷ trọng đơn", "phan_tram"),
+			("so_huy", "Đơn huỷ", "so"),
+		),
+		"dong": nguon_den.gom_bao_cao(ds),
+		"bieu_do": {"nhan": "nguon", "gia_tri": "so_don"},
+	}
+
+
 # co "chot": 1 nghia la bao cao nay MAC DINH chi tinh don da ghi so. Chi dat
 # cho bao cao ma con so di thang ra giay to voi ben ngoai: so tren to khai
 # thue phai bang so tren so, khong duoc nhinh len vi mot don quay con dang
@@ -926,6 +950,10 @@ DANH_SACH = [
 		# v807: BC18 đọc ngày ghi sổ và dữ liệu kho, công thức hiện tại; không phải "ngày lập hoá đơn" của BC17.
 		"pham_vi": "Bán và lệnh theo ngày ghi sổ trong kỳ; tồn, giá vốn, công thức là số lúc đọc.",
 		"loc_mo": "Báo cáo này tính cho cả công ty, không lọc theo điểm bán, nguồn đơn hay phương thức thanh toán."},
+	{"ma": "BC19", "ten": "Đơn web theo nguồn khách", "ic": "🔍", "mo": "Khách đặt web đến từ Google Shopping, Google tìm kiếm, Facebook, Zalo...", "ham": _bc_nguon_khach_web, "nhom": "Khách hàng", "ss": None, "khong_loc": 1,
+		# v835: đọc đơn web theo ngày khách gửi, không theo hoá đơn.
+		"pham_vi": "Đơn web theo ngày khách gửi đơn, kể cả đơn chưa ghi sổ. Đơn gửi trước v835 ghi Chưa rõ.",
+		"loc_mo": "Báo cáo này đếm mọi đơn web của công ty, không lọc theo điểm bán, nguồn đơn hay phương thức thanh toán."},
 ]
 THEO_MA = {b["ma"]: b for b in DANH_SACH}
 

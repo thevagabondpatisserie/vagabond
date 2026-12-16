@@ -332,6 +332,8 @@ def _moi_truong_tao_don(pancake, trung=None, km=None, phi=None, cauhinh=None, to
 		contextlib=contextlib, don_dau_web=dau or _dau_gia(),
 		# v684: bảng phường mới là mô đun THUẦN, dùng bản thật.
 		phuong_giao=__import__("vagabond.phuong_giao", fromlist=["x"]),
+		# v835: khách đến từ đâu là mô đun THUẦN, dùng bản thật.
+		nguon_den=__import__("vagabond.nguon_den", fromlist=["x"]),
 	)
 	vet.km = g["khuyen_mai"]
 	vet.km.vet.su = vet.su
