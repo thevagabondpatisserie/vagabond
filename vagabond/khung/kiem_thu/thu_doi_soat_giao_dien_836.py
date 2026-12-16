@@ -186,3 +186,115 @@ def _():
 		ra, bat = _goi_doc_lai(n, **k)
 		dung("%s: báo lỗi" % mo_ta, isinstance(ra, str) and ra.startswith("LOI"))
 		la("%s: không đọc" % mo_ta, bat["nhan"], [])
+
+
+# ---------------------------------------------------------------- sao kê thẻ nối theo Chi phí Meta (v839)
+
+def _dong_the(ten, nguon, dv, tien, ngay_gd="2026-11-03", ngay_bt="2026-11-05", n=1, loai="phat_sinh", **k):
+	d = dict(name=ten, nguon=nguon, loai=loai, ma_su_kien="2316:%s:%s:%s:%d:%d" % (ngay_gd, ngay_bt, dv, tien, n),
+		mo_ta=dv, thuc_nhan=tien, trang_thai_khop="Chưa nối", ghi_chu_khop="")
+	d.update(k)
+	return d
+
+
+def _gd_meta(dong):
+	"""Chạy đúng gop_giao_dich của màn Chi phí Meta trên dòng giả."""
+	from vagabond import chi_phi_meta as M
+	ra = []
+	for d in dong:
+		sk = M.tach_su_kien(d["ma_su_kien"])
+		ra.append({"name": d["name"], "nguon": d["nguon"], "the4": sk["the4"], "ngay_gd": sk["ngay_gd"], "ngay_bt": sk["ngay_bt"],
+			"dv": sk["dv"], "tien": sk["tien"], "n": sk["n"], "phan_loai": M.phan_loai(d["loai"], sk["dv"]),
+			"purchase_invoice": d.get("purchase_invoice") or ""})
+	return M.gop_giao_dich(ra)
+
+
+@ca("v839 thẻ: dòng FACEBK nối theo bút toán Chi phí Meta đã ghi sổ, cả bản gõ tay lẫn bản từ thư; chưa ghi sổ thì chờ, nói việc ở màn Chi phí Meta")
+def _():
+	from vagabond import chi_phi_meta as M
+	dong = [_dong_the("A1", "TAY", "FACEBK *AAA", 4000000), _dong_the("B1", "THU", "FACEBK *AAA", 4000000),
+		_dong_the("A2", "TAY", "FACEBK *BBB", 2000000, ngay_gd="2026-11-20", ngay_bt="2026-11-21"),
+		_dong_the("A3", "TAY", "FACEBK *CCC", 3000000, ngay_gd="2026-11-22", ngay_bt="2026-11-23"),
+		_dong_the("A4", "TAY", "FACEBK *DDD", 1000000, ngay_gd="2026-11-24", ngay_bt="2026-11-25"),
+		_dong_the("A5", "TAY", "FACEBK *EEE", 500000, ngay_gd="2026-11-26", ngay_bt="2026-11-27", purchase_invoice="HDM-1")]
+	gd = _gd_meta(dong)
+	la("dòng trùng hai bản gộp một giao dịch", sorted(len(g["bang_chung"]) for g in gd), [1, 1, 1, 1, 2])
+	khoa = {g["dv"]: g["khoa"] for g in gd}
+	ls = [{"je": "PKT-1", "khoa": [khoa["FACEBK *AAA"]]}, {"je": "PKT-NHAP", "khoa": [khoa["FACEBK *BBB"]]}]
+	qd = {"chon:" + khoa["FACEBK *DDD"]: {"gia_tri": "bo", "ly_do": "Ghi ở phiếu chi PC-9"}}
+	da_ghi = M.khoa_da_ghi(ls, {"PKT-1"})
+	gd_thang = [dict(g) for g in gd]
+	M.chon_giao_dich(gd_thang, qd, da_ghi)
+	gd_thang[[g["dv"] for g in gd_thang].index("FACEBK *CCC")]["trang_thai"] = M.GD_CHO
+	kq = M.ket_qua_dong_the(gd_thang, ls, qd, "2026-11")
+	la("đã ghi sổ: cả hai bản Đã nối, ghi tên bút toán", [kq["A1"][:2], kq["B1"][:2]],
+		[("Đã nối", "Bút toán chi phí Meta tháng 11/2026: PKT-1.")] * 2)
+	la("cùng khoá giao dịch với màn Chi phí Meta", kq["A1"][2], khoa["FACEBK *AAA"])
+	la("bút toán nháp chưa ghi sổ: Chưa nối, chờ bút toán", kq["A2"][:2],
+		("Chưa nối", "Chờ bút toán Chi phí Meta tháng 11/2026: kế toán lập và ghi sổ ở màn Chi phí Meta."))
+	la("chờ kế toán chọn", kq["A3"][0], "Chưa nối")
+	la("kế toán ghi ở chứng từ khác: Đã nối kèm lý do", kq["A4"][:2],
+		("Đã nối", "Kế toán ghi ở chứng từ khác (màn Chi phí Meta): Ghi ở phiếu chi PC-9."))
+	la("có hoá đơn mua", kq["A5"][:2], ("Đã nối", "Hoá đơn mua HDM-1."))
+	mb = [{"khoa": "mb:BT-1", "nguon": M.NGUON_MB, "trang_thai": M.GD_DA_GHI, "bang_chung": ["BT-1"]}]
+	dung("giao dịch thẻ MB (không phải dòng sao kê thẻ) không vào", "BT-1" not in M.ket_qua_dong_the(mb, ls, {}, "2026-11"))
+
+
+@ca("v839 thẻ: trả nợ, lãi Không áp dụng; chi khác không thuộc Meta Chưa nối và nói cần chứng từ; chỉ ghi dòng đổi; bỏ dòng Đã thay")
+def _():
+	from vagabond import doi_soat_vendor as V
+	dong = [_dong_the("A1", "N", "FACEBK *AAA", 4000000), _dong_the("P1", "N", "THANH TOAN", 30000000, loai="thanh_toan"),
+		_dong_the("L1", "N", "INTEREST", 10000, loai="lai"), _dong_the("F1", "N", "FRAPPE CLOUD", 1343742),
+		_dong_the("Y1", "N", "Annual Fee", 220000, loai="phi"), _dong_the("M1", "N", "FACEBK *ZZZ", 900000),
+		_dong_the("T1", "N", "FACEBK *AAA", 4000000, trang_thai_khop="Đã thay"),
+		_dong_the("K1", "N", "FACEBK *KKK", 700000, trang_thai_khop="Đã nối", ghi_chu_khop="Bút toán chi phí Meta tháng 11/2026: PKT-1.")]
+	theo = {"A1": ("Đã nối", "Bút toán chi phí Meta tháng 11/2026: PKT-1.", "k1"),
+		"K1": ("Đã nối", "Bút toán chi phí Meta tháng 11/2026: PKT-1.", "k2")}
+	kq = V.ket_qua_noi_the(dong, theo)
+	la("Meta đã ghi sổ", kq["A1"][0], "Đã nối")
+	la("trả nợ, lãi", [kq["P1"][0], kq["L1"][0]], ["Không áp dụng"] * 2)
+	dung("chi khác: Chưa nối, cần chứng từ", kq["F1"][0] == "Chưa nối" and "không thuộc Meta" in kq["F1"][1]
+		and kq["Y1"][0] == "Chưa nối")
+	dung("FACEBK chưa có ở màn Chi phí Meta nói rõ", "chưa có ở màn Chi phí Meta" in kq["M1"][1])
+	dung("dòng Đã thay không đụng", "T1" not in kq)
+	dung("dòng không đổi không ghi lại", "K1" not in kq)
+	theo["A1"] = ("Chưa nối", "Chờ bút toán", "k1")
+	dung("Đã nối mà bút toán bị huỷ thì quay về Chưa nối", V.ket_qua_noi_the([dict(dong[0], trang_thai_khop="Đã nối")],
+		theo)["A1"][0] == "Chưa nối")
+
+
+@ca("v839 thẻ: _noi_the đọc Chi phí Meta đúng các tháng giao dịch của nguồn (kể cả giao dịch cuối tháng trước), ghi trạng thái lên dòng")
+def _():
+	from vagabond import chi_phi_meta as M
+	from vagabond import doi_soat_vendor as V
+	dong = [NS(**_dong_the("A1", "N", "FACEBK *AAA", 4000000, ngay_gd="2026-10-30", ngay_bt="2026-11-01")),
+		NS(**_dong_the("A2", "N", "FACEBK *BBB", 2000000))]
+	for d in dong:
+		d.get = (lambda k, d=d: getattr(d, k, None))
+	bat = {"ky": None, "ghi": {}}
+
+	def theo_meta(cty, cac_ky):
+		bat["ky"] = (cty, sorted(cac_ky))
+		return {"A1": ("Đã nối", "Bút toán chi phí Meta tháng 10/2026: PKT-10.", "k")}
+	with patch.object(M, "dong_the_theo_meta", theo_meta), \
+			patch.object(V.frappe.db, "set_value", lambda dt, n, v, **k: bat["ghi"].__setitem__(n, v), create=True):
+		V._noi_the(NS(company="CT", name="N"), dong)
+	la("đọc đúng pháp nhân và hai tháng", bat["ky"], ("CT", ["2026-10", "2026-11"]))
+	la("ghi dòng Meta đã ghi sổ", bat["ghi"]["A1"]["trang_thai_khop"], "Đã nối")
+	la("dòng tháng 11 chưa có ở Chi phí Meta", bat["ghi"]["A2"]["trang_thai_khop"], "Chưa nối")
+
+
+@ca("v839 thẻ: dong_the_theo_meta chạy đúng tinh_thang của màn Chi phí Meta cho từng tháng, bỏ tháng sai dạng")
+def _():
+	from vagabond import chi_phi_meta as M
+	goi = []
+
+	def tinh(cty, ky, bg=None):
+		goi.append((cty, ky, bg))
+		return {"giao_dich": [{"khoa": "k" + ky, "trang_thai": M.GD_DA_GHI, "bang_chung": ["D" + ky]}],
+			"lich_su": [{"je": "PKT-" + ky, "khoa": ["k" + ky]}], "quyet_dinh": {}}
+	with patch.object(M, "tinh_thang", tinh), patch.object(M.BN, "doc_ban_ghi", lambda loai, cty, ky: "BG-" + ky), \
+			patch.object(M.BN, "ky_hop_le", lambda ky: len(ky) == 7):
+		ra = M.dong_the_theo_meta("CT", {"2026-11", "2026-10", "sai"})
+	la("hai tháng, đúng bản ghi khoá của tháng", goi, [("CT", "2026-10", "BG-2026-10"), ("CT", "2026-11", "BG-2026-11")])
+	la("gộp kết quả", sorted((k, v[0]) for k, v in ra.items()), [("D2026-10", "Đã nối"), ("D2026-11", "Đã nối")])

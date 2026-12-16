@@ -14,6 +14,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v839
 - Đối soát: dòng chưa có hoá đơn bán và đọc lại tệp tải tay bị lỗi
+- Đối soát thẻ tín dụng: dòng Meta tự nối với bút toán Chi phí Meta
 
 ## v838
 - Xem phiếu chi trả trước theo khuôn hồ sơ APP

@@ -843,6 +843,7 @@ def _doi_chieu(name):
 		nguon.db_set("trang_thai_tien", "Không áp dụng")
 	elif nguon.nhom == "Thẻ tín dụng":
 		_ky_the(nguon)
+		_noi_the(nguon, dong)
 		nguon.db_set("trang_thai_tien", "Không áp dụng")
 	else:
 		_tong_hop(nguon)
@@ -1555,6 +1556,50 @@ def _ky_the(nguon):
 	_ghi_them(nguon.name, ky_the=khop.ky_the(d.get("tong"), tong_truoc))
 
 
+def ket_qua_noi_the(dong, theo_meta):
+	"""THUẦN (v839, chị Dung 16/12/2026). Trạng thái nối của từng dòng sao kê thẻ.
+	theo_meta: {tên dòng: (trạng thái, ghi chú, khoá)} từ chi_phi_meta.dong_the_theo_meta,
+	MỘT nguồn với màn Chi phí Meta (cùng khoá giao dịch, dòng trùng giữa bản gõ tay
+	và bản từ thư nối cùng một chứng từ). Dòng trả nợ thẻ, lãi là Không áp dụng.
+	Chi khác không thuộc Meta chưa có đường tự nối: Chưa nối, ghi rõ cần chứng từ.
+	Trả {tên dòng: (trạng thái, ghi chú)} chỉ cho dòng đổi so với hiện tại."""
+	from vagabond import chi_phi_meta as M
+
+	ra = {}
+	for d in dong:
+		lay = d.get if isinstance(d, dict) else (lambda k, d=d: getattr(d, k, None))
+		if lay("trang_thai_khop") == khop.DA_THAY:
+			continue
+		loai = lay("loai")
+		if lay("name") in theo_meta:
+			moi = tuple(theo_meta[lay("name")][:2])
+		elif loai in ("thanh_toan", "lai"):
+			moi = ("Không áp dụng", "Trả nợ thẻ hay lãi: không cần chứng từ chi." if loai == "thanh_toan" else
+				"Lãi thẻ: kế toán ghi chi phí lãi khi trả nợ thẻ.")
+		elif M.la_meta((M.tach_su_kien(lay("ma_su_kien")) or {}).get("dv") or lay("mo_ta")):
+			moi = ("Chưa nối", "Giao dịch Meta chưa có ở màn Chi phí Meta (sao kê chưa duyệt hoặc tháng chưa mở).")
+		else:
+			moi = ("Chưa nối", "Chi không thuộc Meta: chưa có chứng từ chi ghi nợ thẻ cho khoản này.")
+		if (lay("trang_thai_khop"), lay("ghi_chu_khop") or "") != moi:
+			ra[lay("name")] = moi
+	return ra
+
+
+def _noi_the(nguon, dong):
+	"""v839: nối dòng sao kê thẻ với chứng từ theo luồng Chi phí Meta. Chỉ đổi
+	trạng thái đối soát, không lập hay sửa chứng từ."""
+	from vagabond import chi_phi_meta as M
+
+	cac_ky = set()
+	for d in dong:
+		sk = M.tach_su_kien(d.ma_su_kien)
+		if sk and sk.get("ngay_gd"):
+			cac_ky.add(str(sk["ngay_gd"])[:7])
+	theo_meta = M.dong_the_theo_meta(nguon.company, cac_ky) if cac_ky else {}
+	for ten, (tt, gc) in ket_qua_noi_the(dong, theo_meta).items():
+		frappe.db.set_value(DT_DONG, ten, {"trang_thai_khop": tt, "ghi_chu_khop": gc}, update_modified=False)
+
+
 def _tong_hop(nguon):
 	"""Biên bản tháng OnePay: so tổng biên bản với các thông báo ngày đã nhận."""
 	d = json.loads(nguon.du_lieu or "{}")
@@ -2026,8 +2071,10 @@ TOI_DA_NOI_LAI = 60
 # hoá đơn sau kỳ, _hoa_don_ky tìm tới 40 ngày sau kỳ), dòng kẹt "0/454 đã nối"
 # mãi vì lượt mỗi giờ chỉ đối chiếu lại Tiền bán. Nay lượt mỗi giờ đối chiếu lại
 # cả Chuyến đi, cửa sổ đủ dài để phủ hạn xuất hoá đơn sau kỳ.
-NHOM_NOI_LAI = ("Tiền bán", "Chuyến đi")
-NGAY_NOI_LAI_NHOM = {"Tiền bán": NGAY_NOI_LAI, "Chuyến đi": 60}
+NHOM_NOI_LAI = ("Tiền bán", "Chuyến đi", "Thẻ tín dụng")
+# v839: dòng thẻ nối theo bút toán Chi phí Meta; kế toán ghi sổ bút toán tháng
+# sau kỳ sao kê, nên đối chiếu lại sao kê thẻ trong một năm (vài nguồn một tháng).
+NGAY_NOI_LAI_NHOM = {"Tiền bán": NGAY_NOI_LAI, "Chuyến đi": 60, "Thẻ tín dụng": 400}
 
 
 # Lần đối chiếu lại gần nhất của từng nguồn ({tên nguồn: giờ}), lưu bền trong

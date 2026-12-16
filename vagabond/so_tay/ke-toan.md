@@ -1451,6 +1451,20 @@ beFood không gửi file đối soát qua email. Kế toán tải tệp Báo cá
 - Đơn không thành công có thu nhập 0 thì máy bỏ qua.
 - Bill BeFood chưa có báo cáo thì hiện Chờ báo cáo ở màn Bill chưa khớp đối tác, không gửi tin nhắc.
 
+## Đối soát thẻ tín dụng: dòng Meta tự nối với bút toán Chi phí Meta
+Từ khoá: thẻ tín dụng, Shinhan, FACEBK, Meta, chưa nối, Chi phí Meta, sao kê thẻ, chi khác, bút toán Meta
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Đối soát nhà cung cấp (nhóm Thẻ tín dụng), Chi phí Meta | [[Đối chiếu lại]] |
+
+Dòng FACEBK trên sao kê thẻ nối theo màn **Chi phí Meta**, không cần làm hai lần:
+- Bút toán Meta của tháng đã ghi sổ: dòng thành Đã nối, ghi tên bút toán. Bản gõ tay và bản từ thư của cùng giao dịch nối chung một bút toán.
+- Kế toán bấm "Đã ghi ở chứng từ khác" ở Chi phí Meta: dòng thành Đã nối, ghi lý do.
+- Chưa ghi sổ: dòng ghi "Chờ bút toán Chi phí Meta tháng ...". Vào Chi phí Meta lập và ghi sổ; mỗi giờ máy đối chiếu lại.
+
+Dòng trả nợ thẻ, lãi: Không áp dụng. Chi khác không thuộc Meta (Frappe Cloud, Zalo, nhà hàng, phí thường niên) ghi "chưa có chứng từ chi": cần lập chứng từ chi cho khoản đó.
+
 ## Đối soát: dòng chưa có hoá đơn bán và đọc lại tệp tải tay bị lỗi
 Từ khoá: không thấy chứng từ, chưa có hoá đơn bán, hoá đơn nháp, OnePay, đơn Pancake, đọc lại tệp, mẫu chưa nhận, beFood, lỗi tệp
 
