@@ -776,8 +776,8 @@ Từ khoá: bảng chấm công, bảng công tháng, sửa giờ chấm, khoá 
 - Ai xem được bảng thì xuất được, tệp chỉ gồm người trong phạm vi của người đó. Khoá kỳ vẫn chỉ Kế toán, giám đốc.
 - Tháng chưa khoá kỳ thì dòng đầu tệp ghi Chưa khoá kỳ: số còn có thể đổi.
 
-## Ca phát sinh chuẩn 8 tiếng và nhật ký sửa giờ
-Từ khoá: ca phát sinh, chấm khi chưa có lịch, chuẩn 8 tiếng, số công, sửa giờ chấm công, nhật ký sửa giờ, chi tiết ca, lý do sửa giờ
+## Ca phát sinh theo giờ tháng và nhật ký sửa giờ
+Từ khoá: ca phát sinh, chấm khi chưa có lịch, giờ tháng, làm bù, làm từ xa, số công, sửa giờ chấm công, nhật ký sửa giờ, chi tiết ca, lý do sửa giờ
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -785,16 +785,15 @@ Từ khoá: ca phát sinh, chấm khi chưa có lịch, chuẩn 8 tiếng, số 
 
 **Các bước**
 1. Chấm khi chưa có lịch: bấm nút chấm như thường. Ca phát sinh ghi nhận ngay, không chờ duyệt.
-2. Ở Bảng chấm công, chip Hôm nay, mỗi ca có dòng giờ công và số công. Ca phát sinh ghi "Chuẩn 8 tiếng · 8 giờ · 1 công".
+2. Ở Bảng chấm công, chip Hôm nay, mỗi ca có dòng giờ công và số công; Ca phát sinh chỉ ghi số giờ. Chip Tháng ghi giờ phát sinh.
 3. Quản lý chạm một ca để mở Chi tiết ca: thấy giờ máy chấm, giờ đang dùng tính công; Nhật ký sửa giờ nằm cuối màn, bấm [[Xem]] để mở.
 4. Cần sửa giờ: ở thẻ Điều chỉnh giờ chọn lý do (Quên chấm, Máy chấm lỗi, Mạng lỗi, Khác), sửa giờ vào hoặc giờ ra, ghi chú (lý do Khác bắt buộc ghi), bấm [[Lưu điều chỉnh]].
 
 **Lưu ý**
-- Ca phát sinh đủ 8 tiếng tính từ giờ vào là 1 công; thiếu thì theo tỉ lệ (4 tiếng là 0,5 công); làm quá không cộng thêm. Không tính đi muộn, về sớm.
-- Đổi số tiếng chuẩn: Cài đặt chấm công, nhóm Tính công. Chấm ngoài vị trí vẫn chờ xác nhận lượt chấm.
-- Ca phát sinh chờ duyệt từ trước được máy ghi nhận lúc cập nhật, trừ tháng đã khoá kỳ.
-- Giờ máy chấm không bị sửa. Mỗi lần sửa thêm một dòng nhật ký (ai, lúc nào, giờ cũ thành giờ mới, lý do); nhân viên nhận thông báo trên app.
-- Chỉ xem, quá hạn sửa hay đã khoá kỳ thì không có thẻ Điều chỉnh giờ, màn nói rõ vì sao.
+- Ca phát sinh cộng giờ cả tháng, chuẩn là (số ngày của tháng trừ 4) x 8: tháng 30 ngày 208 tiếng, 31 ngày 216. Về sớm hôm nay thì làm bù ngày khác. Thiếu cả tháng thì trừ công theo tỉ lệ, dư không cộng. Có ca theo lịch thì phát sinh chỉ bù phần công còn thiếu.
+- Đổi số giờ một công: Cài đặt chấm công, nhóm Tính công. Chấm ngoài vị trí vẫn chờ xác nhận lượt chấm.
+- Giờ máy chấm không bị sửa. Mỗi lần sửa thêm một dòng nhật ký; nhân viên nhận thông báo trên app.
+- Chỉ xem, quá hạn hay đã khoá kỳ thì không có thẻ Điều chỉnh giờ.
 
 ## Cài đặt chấm công: điểm làm, ca, loại nghỉ, người phụ trách
 Từ khoá: cài đặt chấm công, điểm làm, địa chỉ mạng, ca làm việc, loại nghỉ, người phụ trách

@@ -29273,7 +29273,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '868';
+var APPVER = '869';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -89737,11 +89737,17 @@ function ccGanBam(k, bam) {
 /* THUẦN v823: dòng tên ca to trên nút chấm công. Ca phát sinh không hiện giờ ra tạm 23:59 mà hiện chuẩn
    số tiếng (anh Việt 15/12/2026: ghi nhận ngay, không chờ duyệt). */
 function ccTenCaNut(ca, gioChuan) {
-  var n = +gioChuan || 8;
-  if (!ca) return 'Chấm lúc này là Ca phát sinh, chuẩn ' + n + ' tiếng';
-  if (+ca.phat_sinh) return 'Ca phát sinh · chuẩn ' + n + ' tiếng';
+  /* v869: Ca phát sinh tính theo giờ tháng (không chuẩn theo ngày). gioChuan giữ tham số cho chỗ gọi cũ. */
+  if (!ca) return 'Chấm lúc này là Ca phát sinh, tính theo giờ tháng';
+  if (+ca.phat_sinh) return 'Ca phát sinh · tính theo giờ tháng';
   return ca.ten_ca + ' ' + ca.gio;
 }
+/* THUẦN v869: dòng tiến độ Ca phát sinh tháng trên màn Chấm công. */
+function ccPsThang(p) {
+  if (!p) return '';
+  return 'Ca phát sinh tháng này: ' + ccSoGio(p.gio) + '/' + ccSoGio(p.can) + ' tiếng' + (+p.thieu > 0 ? ', còn thiếu ' + ccSoGio(p.thieu) : ', đã đủ');
+}
+function ccSoGio(n) { return String(Math.round((+n || 0) * 100) / 100).replace('.', ','); }
 function ccDm(s) { var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + '/' + m[2] : ''; }
 /* THUẦN: cộng ngày cho chuỗi YYYY-MM-DD. */
 function ccCong(s, n) {
@@ -89926,6 +89932,7 @@ function ccVe() {
     '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h(ca ? (ca.ten_ngay + (ca.diem ? ' · ' + ca.diem : '')) : 'Chưa có ca trong lịch lúc này') + '</div>' +
     '<div style="font-size:18px;font-weight:700;color:var(--ui-ink,#101828);margin-top:2px">' + h(ccTenCaNut(ca, kq.gio_chuan_ps)) + '</div>' +
     (ra && ca && ca.vao ? '<div style="margin-top:8px">' + ccChip('Đã vào ca ' + ca.vao, 'g') + '</div>' : '') +
+    (kq.ps_thang ? '<div data-ccps="1" style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:6px">' + h(ccPsThang(kq.ps_thang)) + '</div>' : '') +
     '<button type="button" data-cccham="1" aria-label="' + h(nut.chu + (conViec ? ', còn ' + conViec + ' việc của ca' : '')) + '"' + (conViec ? ' aria-disabled="true"' : '') + ' style="margin:20px auto 16px;width:196px;height:196px;border-radius:50%;border:0;background:' + ccNenNut(conViec, ra) +
     ';color:' + (conViec ? '#344054' : '#fff') + ';display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer">' +
     ccHinhNut(ra) +
@@ -91130,17 +91137,18 @@ function bcLocNgay(dong, loc) {
   });
 }
 
-/* THUẦN v823: dòng phụ thứ hai của một ca: giờ công và số công. Ca phát sinh ghi chuẩn số giờ (anh
-   Việt chốt 15/12/2026: đủ chuẩn là 1 công, thiếu theo tỉ lệ, quá không cộng). Ca phát sinh còn chờ
+/* THUẦN v823, v869: dòng phụ thứ hai của một ca: giờ công và số công. Ca phát sinh chỉ ghi số giờ (anh
+   Việt chốt 16/12/2026: tính theo giờ tháng, công chốt ở bảng công tháng). Ca phát sinh còn chờ
    duyệt từ trước bản 823 thì chưa tính công. Ca chưa xong (đang làm, chưa chấm) không ghi số. */
 function bcCongChu(r, gioChuan) {
   if (!r) return '';
   var ps = +r.phat_sinh;
-  var dau = ps ? 'Chuẩn ' + (+gioChuan || 8) + ' tiếng' : '';
-  if (ps && r.trang_thai === 'Chờ duyệt') return [dau, 'chờ duyệt, chưa tính công'].filter(Boolean).join(' · ');
+  /* v869 (anh Việt 16/12/2026): Ca phát sinh tính theo giờ tháng, ngày chỉ ghi số giờ, không ghi công. */
+  var dau = ps ? 'Tính theo giờ tháng' : '';
+  if (ps && r.trang_thai === 'Chờ duyệt') return [dau, 'chờ duyệt, chưa tính'].filter(Boolean).join(' · ');
   var xong = (+r.gio_cong > 0) || (+r.cong > 0) || (!!r.ra && ['dung_gio', 'di_muon', 've_som'].indexOf(r.k) >= 0);
   if (!xong) return dau;
-  return [dau, bcSo(r.gio_cong) + ' giờ', bcSo(r.cong) + ' công'].filter(Boolean).join(' · ');
+  return ps ? dau + ' · ' + bcSo(r.gio_cong) + ' giờ' : bcSo(r.gio_cong) + ' giờ · ' + bcSo(r.cong) + ' công';
 }
 /* THUẦN v823: số giờ, số công dạng Việt Nam (dấu phẩy thập phân, tối đa hai số lẻ). */
 function bcSo(n) { return String(Math.round((+n || 0) * 100) / 100).replace('.', ','); }
@@ -91216,7 +91224,7 @@ function bcVe() {
           var t = x.tong;
           return '<div role="button" tabindex="0" data-phim="1" data-bcnguoi="' + h(x.nhan_vien) + '" style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:60px;padding:10px 0;cursor:pointer;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' +
             '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + h(x.ho_ten) + '</div><div style="font-size:13px;color:var(--ui-text-2,#475467)">' +
-            h([t.cong + ' công', t.gio + ' giờ', t.di_muon ? 'đi muộn ' + t.di_muon + ' lần' : '', (t.quen_vao + t.quen_ra) ? 'quên chấm ' + (t.quen_vao + t.quen_ra) : '', t.nghi_phep ? 'phép ' + t.nghi_phep : ''].filter(Boolean).join(' · ')) +
+            h([t.cong + ' công', t.gio + ' giờ', t.gio_ps != null && t.can_ps_gio != null ? 'phát sinh ' + bcSo(t.gio_ps) + '/' + bcSo(t.can_ps_gio) + ' tiếng' + (+t.thieu_ps_gio > 0 ? ', thiếu ' + bcSo(t.thieu_ps_gio) : '') : '', t.di_muon ? 'đi muộn ' + t.di_muon + ' lần' : '', (t.quen_vao + t.quen_ra) ? 'quên chấm ' + (t.quen_vao + t.quen_ra) : '', t.nghi_phep ? 'phép ' + t.nghi_phep : ''].filter(Boolean).join(' · ')) +
             '</div></div>' + ccChip(x.chu, x.mau) + '</div>';
         }).join('') + '</div>');
     /* v712: ai xem được bảng công tháng thì xuất được Excel (tệp chỉ gồm người trong phạm vi của họ); khoá kỳ vẫn chỉ Kế toán, giám đốc. */
@@ -91258,8 +91266,11 @@ function bcCaVe() {
     '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h([x.ten_ngay, x.ten_ca, +x.phat_sinh ? '' : x.gio].filter(Boolean).join(' · ')) + '</div></div>' + ccChip(x.chu, x.mau) + '</div>' +
     '<div style="margin-top:8px">' + o('Giờ máy chấm', (x.vao ? 'vào ' + x.vao : 'chưa vào') + ' · ' + (x.ra ? 'ra ' + x.ra : 'chưa ra')) +
     (((x.vao_dung || '') !== (x.vao || '') || (x.ra_dung || '') !== (x.ra || '')) ? o('Giờ đang dùng tính công', (x.vao_dung ? 'vào ' + x.vao_dung : 'chưa vào') + ' · ' + (x.ra_dung ? 'ra ' + x.ra_dung : 'chưa ra')) : '') +
-    o('Công', bcCongChu(x, x.gio_chuan_ps) || 'Chưa xong ca, chưa tính') + '</div>' +
-    (+x.phat_sinh ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:6px;line-height:1.5">Ca phát sinh: đủ ' + (+x.gio_chuan_ps || 8) + ' tiếng tính từ giờ vào là 1 công, thiếu thì theo tỉ lệ, làm quá không cộng thêm.</div>' : '') + '</div>';
+    o(+x.phat_sinh ? 'Giờ công' : 'Công', bcCongChu(x, x.gio_chuan_ps) || 'Chưa xong ca, chưa tính') +
+    (x.ps_thang ? o('Tháng ' + String(x.ps_thang.thang || '').slice(5, 7).replace(/^0/, ''), bcSo(x.ps_thang.gio) + '/' + bcSo(x.ps_thang.can) + ' tiếng') : '') + '</div>' +
+    (+x.phat_sinh ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:6px;line-height:1.5">Ca phát sinh cộng giờ cả tháng' +
+      (x.ps_thang ? ', chuẩn ' + bcSo(x.ps_thang.gio_thang) + ' tiếng' + (+x.ps_thang.thieu > 0 ? ', còn thiếu ' + bcSo(x.ps_thang.thieu) + ' tiếng' : ', đã đủ') : '') +
+      '. Về sớm ngày này thì làm bù ngày khác; thiếu cả tháng thì trừ công theo tỉ lệ, dư không cộng.</div>' : '') + '</div>';
   var footer = '';
   if (+x.sua_duoc) {
     var lab = function (t) { return '<div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#667085);margin:10px 0 4px">' + t + '</div>'; };
@@ -91511,7 +91522,7 @@ function cdcVeNhom() {
       }).join('')) +
       cdcThe(cdcBat('dung_gio_sua', 'Dùng giờ quản lý sửa để tính công', st.dung_gio_sua, 'Giống iPOS đang đặt.') +
         cdcBat('noi_tiep', 'Hai ca nối tiếp tự vào ca sau', st.noi_tiep, 'Chấm ra một lần cuối ca sau là đủ.') +
-        cdcO('gio_chuan_phat_sinh', 'Chuẩn giờ Ca phát sinh (tiếng)', st.gio_chuan_phat_sinh, 'Từ 1 tới 12. Chấm khi chưa có lịch là Ca phát sinh, ghi nhận ngay không chờ duyệt. Đủ số tiếng này tính từ giờ vào là 1 công, thiếu theo tỉ lệ, làm quá không cộng.', 'so'));
+        cdcO('gio_chuan_phat_sinh', 'Số giờ một công Ca phát sinh', st.gio_chuan_phat_sinh, 'Từ 1 tới 12. Chấm khi chưa có lịch là Ca phát sinh, ghi nhận ngay. Cộng giờ cả tháng: chuẩn tháng là (số ngày của tháng trừ 4) nhân số giờ này, 8 giờ thì tháng 30 ngày 208 tiếng, 31 ngày 216. Thiếu trừ công theo tỉ lệ, dư không cộng.', 'so'));
   } else if (s.nhom === 'yc') {
     var ten = cdcKq.ten_yc || {};
     html = Object.keys(st.yeu_cau || {}).map(function (l) {

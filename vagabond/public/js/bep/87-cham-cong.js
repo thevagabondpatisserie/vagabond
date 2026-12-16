@@ -39,11 +39,17 @@ function ccGanBam(k, bam) {
 /* THUẦN v823: dòng tên ca to trên nút chấm công. Ca phát sinh không hiện giờ ra tạm 23:59 mà hiện chuẩn
    số tiếng (anh Việt 15/12/2026: ghi nhận ngay, không chờ duyệt). */
 function ccTenCaNut(ca, gioChuan) {
-  var n = +gioChuan || 8;
-  if (!ca) return 'Chấm lúc này là Ca phát sinh, chuẩn ' + n + ' tiếng';
-  if (+ca.phat_sinh) return 'Ca phát sinh · chuẩn ' + n + ' tiếng';
+  /* v869: Ca phát sinh tính theo giờ tháng (không chuẩn theo ngày). gioChuan giữ tham số cho chỗ gọi cũ. */
+  if (!ca) return 'Chấm lúc này là Ca phát sinh, tính theo giờ tháng';
+  if (+ca.phat_sinh) return 'Ca phát sinh · tính theo giờ tháng';
   return ca.ten_ca + ' ' + ca.gio;
 }
+/* THUẦN v869: dòng tiến độ Ca phát sinh tháng trên màn Chấm công. */
+function ccPsThang(p) {
+  if (!p) return '';
+  return 'Ca phát sinh tháng này: ' + ccSoGio(p.gio) + '/' + ccSoGio(p.can) + ' tiếng' + (+p.thieu > 0 ? ', còn thiếu ' + ccSoGio(p.thieu) : ', đã đủ');
+}
+function ccSoGio(n) { return String(Math.round((+n || 0) * 100) / 100).replace('.', ','); }
 function ccDm(s) { var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + '/' + m[2] : ''; }
 /* THUẦN: cộng ngày cho chuỗi YYYY-MM-DD. */
 function ccCong(s, n) {
@@ -228,6 +234,7 @@ function ccVe() {
     '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h(ca ? (ca.ten_ngay + (ca.diem ? ' · ' + ca.diem : '')) : 'Chưa có ca trong lịch lúc này') + '</div>' +
     '<div style="font-size:18px;font-weight:700;color:var(--ui-ink,#101828);margin-top:2px">' + h(ccTenCaNut(ca, kq.gio_chuan_ps)) + '</div>' +
     (ra && ca && ca.vao ? '<div style="margin-top:8px">' + ccChip('Đã vào ca ' + ca.vao, 'g') + '</div>' : '') +
+    (kq.ps_thang ? '<div data-ccps="1" style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:6px">' + h(ccPsThang(kq.ps_thang)) + '</div>' : '') +
     '<button type="button" data-cccham="1" aria-label="' + h(nut.chu + (conViec ? ', còn ' + conViec + ' việc của ca' : '')) + '"' + (conViec ? ' aria-disabled="true"' : '') + ' style="margin:20px auto 16px;width:196px;height:196px;border-radius:50%;border:0;background:' + ccNenNut(conViec, ra) +
     ';color:' + (conViec ? '#344054' : '#fff') + ';display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer">' +
     ccHinhNut(ra) +
