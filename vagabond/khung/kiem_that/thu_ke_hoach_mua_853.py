@@ -1,4 +1,4 @@
-"""v851 Kế hoạch mua hàng cho bánh theo mùa: ca tích hợp trên ERPNext thật.
+"""v853 Kế hoạch mua hàng cho bánh theo mùa: ca tích hợp trên ERPNext thật.
 
 Dựng một mùa vụ THỬ với mã hàng thử (tên ngẫu nhiên mỗi lượt), công thức thật
 của ERPNext (BOM đã ghi sổ cho bánh, BOM còn nháp cho bán thành phẩm), tồn kho
@@ -49,9 +49,9 @@ def _the_gioi(ton_nvl1=300):
 	from vagabond.khung.kiem_that.gram_bom_252 import _kho_rieng
 
 	cty = cong_ty()
-	kho = _kho_rieng(cty, "851-KHO")[0]
+	kho = _kho_rieng(cty, "853-KHO")[0]
 	tag = uuid.uuid4().hex[:10]
-	b, h, p, n1, n2 = [_mon_thu("BASS-KT851-%s-%s" % (x, tag)) for x in ("B", "H", "P", "N1", "N2")]
+	b, h, p, n1, n2 = [_mon_thu("BASS-KT853-%s-%s" % (x, tag)) for x in ("B", "H", "P", "N1", "N2")]
 	uom = _uom()
 	_bom(p, cty, 1000, [{"item_code": n2, "qty": 300, "uom": uom, "rate": GIA}], ghi_so=0)
 	_bom(b, cty, 1, [{"item_code": p, "qty": 200, "uom": uom, "rate": GIA, "do_not_explode": 1},
@@ -62,11 +62,11 @@ def _the_gioi(ton_nvl1=300):
 		nen._DA_TAO.append(("Stock Entry", d.name))
 		d.submit()
 	hn = frappe.utils.getdate(frappe.utils.nowdate())
-	ten = "Mua Kiem Thu 851 " + tag
+	ten = "Mua Kiem Thu 853 " + tag
 	mua = frappe.get_doc({"doctype": "Vagabond Mua Vu", "ten_mua": ten, "tinh_trang": "Dang ban",
 		"tu_ngay": hn, "den_ngay": frappe.utils.add_days(hn, 30),
-		"dong": [{"ma_hang": b, "ten_banh": "Bánh Thử 851", "sx_dau_mua": 4},
-			{"ma_hang": h, "ten_banh": "Hộp Thử 851"}],
+		"dong": [{"ma_hang": b, "ten_banh": "Bánh Thử 853", "sx_dau_mua": 4},
+			{"ma_hang": h, "ten_banh": "Hộp Thử 853"}],
 		"dinh_muc": [{"ma_hop": h, "ma_banh": b, "so_luong": 2}]})
 	mua.insert(ignore_permissions=True)
 	nen._DA_TAO.append((mua.doctype, mua.name))
@@ -118,7 +118,7 @@ def _phieu_cua(ma):
 		fields=["parent", "qty", "warehouse", "conversion_factor", "docstatus"], limit_page_length=0)
 
 
-@ca("v851 bench: ba ô Dự bán có sau migrate; dự bán ghi từ màn không bị lượt lưu bản ghi cũ đè; số 0 vẫn là đã nhập; xoá số thì về chưa có dự bán")
+@ca("v853 bench: ba ô Dự bán có sau migrate; dự bán ghi từ màn không bị lượt lưu bản ghi cũ đè; số 0 vẫn là đã nhập; xoá số thì về chưa có dự bán")
 def _():
 	md = frappe.get_meta("Vagabond Mua Vu Dong")
 	dung("dòng Mùa vụ có ba ô Dự bán", all(md.has_field(f) for f in ("du_ban", "du_ban_luc", "du_ban_boi")))
@@ -138,7 +138,7 @@ def _():
 		kq = kh.xem(w.mua)
 		banh = {x["ma"]: x for x in kq["banh"]}
 		la("xoá số: hộp về chưa có dự bán", (banh[w.h]["co_du_ban"], banh[w.h]["du_ban"]), (0, None))
-		la("dải nhắc gọi đúng tên hộp", kq["tong"]["chua_du_ban"], ["Hộp Thử 851"])
+		la("dải nhắc gọi đúng tên hộp", kq["tong"]["chua_du_ban"], ["Hộp Thử 853"])
 		dung("số âm bị chặn", "số nguyên" in _nem(lambda: _du_ban(w, b=-3)))
 		dung("mã ngoài mùa bị chặn", "Không thấy mã" in _nem(
 			lambda: kh.luu_du_ban(w.mua, json.dumps([{"ma": w.n1, "du_ban": 5}]))))
@@ -148,7 +148,7 @@ def _():
 			{"parent": w.mua, "ma_hang": w.b}, "du_ban"), 10)
 
 
-@ca("v851 bench: kế hoạch đi qua công thức hai tầng, hộp theo định mức, trừ bếp đã làm và tồn kho; công thức nháp và bánh chưa có công thức được gọi tên")
+@ca("v853 bench: kế hoạch đi qua công thức hai tầng, hộp theo định mức, trừ bếp đã làm và tồn kho; công thức nháp và bánh chưa có công thức được gọi tên")
 def _():
 	w = _the_gioi(ton_nvl1=300)
 	with _khung(w):
@@ -159,7 +159,7 @@ def _():
 		la("bánh: nằm trong hộp, còn phải làm", (banh[w.b]["tu_hop"], banh[w.b]["da_lam"], banh[w.b]["can_lam"]), (10, 4, 16))
 		la("hộp: cần đúng số dự bán", banh[w.h]["can_lam"], 5)
 		la("trạng thái công thức", (banh[w.b]["cong_thuc"], banh[w.h]["cong_thuc"]), ("co", "thieu"))
-		la("hộp chưa có công thức được gọi tên", kq["tong"]["thieu_cong_thuc"], ["Hộp Thử 851"])
+		la("hộp chưa có công thức được gọi tên", kq["tong"]["thieu_cong_thuc"], ["Hộp Thử 853"])
 		la("một bán thành phẩm", [x["ma"] for x in kq["btp"]], [w.p])
 		p = kq["btp"][0]
 		la("bán thành phẩm: cần, làm thêm, số lần công thức, còn nháp",
@@ -167,11 +167,11 @@ def _():
 		n1, n2 = _nvl(kq, w.n1), _nvl(kq, w.n2)
 		la("nguyên liệu của bánh: cần 800, tồn 300, thiếu 500", (n1["can"], n1["ton"], n1["thieu"], n1["trang_thai"]), (800.0, 300.0, 500.0, "thieu"))
 		la("nguyên liệu của bán thành phẩm: 3,2 lần x 300", (round(n2["can"], 3), round(n2["thieu"], 3)), (960.0, 960.0))
-		la("dùng cho bánh nào", (n1["dung_cho"], n2["dung_cho"]), (["Bánh Thử 851"], ["Bánh Thử 851"]))
+		la("dùng cho bánh nào", (n1["dung_cho"], n2["dung_cho"]), (["Bánh Thử 853"], ["Bánh Thử 853"]))
 		la("đếm số món thiếu", (kq["tong"]["so_thieu"], kq["tong"]["so_btp_lam"]), (2, 1))
 
 
-@ca("v851 bench: Tạo yêu cầu mua lập MỘT phiếu yêu cầu mua đã gửi theo đơn vị kho; bấm lần hai với số cũ thì dừng; món đã có phiếu chờ thì hết thiếu; không ghi kho, không ghi sổ")
+@ca("v853 bench: Tạo yêu cầu mua lập MỘT phiếu yêu cầu mua đã gửi theo đơn vị kho; bấm lần hai với số cũ thì dừng; món đã có phiếu chờ thì hết thiếu; không ghi kho, không ghi sổ")
 def _():
 	w = _the_gioi(ton_nvl1=300)
 	with _khung(w):
@@ -206,7 +206,7 @@ def _():
 		la("mùa vụ thật giữ nguyên, toàn hệ thêm đúng một phiếu yêu cầu mua", _dau_vet_that(w), (vet, so_phieu + 1))
 
 
-@ca("v851 bench: Sales chỉ nhận phần Dự bán (không nguyên liệu, không giá), nhập được dự bán, không tạo được yêu cầu mua; tài khoản không vai bị chặn")
+@ca("v853 bench: Sales chỉ nhận phần Dự bán (không nguyên liệu, không giá), nhập được dự bán, không tạo được yêu cầu mua; tài khoản không vai bị chặn")
 def _():
 	w = _the_gioi(ton_nvl1=0)
 	with _khung(w):
@@ -232,7 +232,7 @@ def _():
 	la("không phiếu yêu cầu nào được lập", _phieu_cua(w.n1), [])
 
 
-@ca("v851 bench: xuất Excel ba sheet rồi nhập lại; sửa cột Dự bán và Số mua trong tệp; tệp có dòng lỗi thì không ghi gì")
+@ca("v853 bench: xuất Excel ba sheet rồi nhập lại; sửa cột Dự bán và Số mua trong tệp; tệp có dòng lỗi thì không ghi gì")
 def _():
 	from openpyxl import load_workbook
 
@@ -275,7 +275,7 @@ def _():
 			lambda: kh.nhap_excel(w.mua, base64.b64encode(b"khong phai excel").decode(), 0)))
 
 
-@ca("v851 Codex #816: tệp Excel đổi cả Dự bán lẫn Số mua: Số mua soát theo kế hoạch của dự bán MỚI (món đang đủ thành thiếu vẫn nhận số gõ tay), ô không sửa theo số mới, xem trước và ghi cho cùng kết quả")
+@ca("v853 Codex #816: tệp Excel đổi cả Dự bán lẫn Số mua: Số mua soát theo kế hoạch của dự bán MỚI (món đang đủ thành thiếu vẫn nhận số gõ tay), ô không sửa theo số mới, xem trước và ghi cho cùng kết quả")
 def _():
 	from openpyxl import load_workbook
 

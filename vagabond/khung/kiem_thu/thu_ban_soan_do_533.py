@@ -47,7 +47,7 @@ MAN_LAP_PHIEU = [
 	"scrQuyKiem", "scrQuyNop",  # v628 Codex #527 vòng 2: kiểm quỹ, nộp tiền mặt vào ngân hàng
 	"scrQuyChotDau",  # v635 Codex #536 vòng 2: chốt số dư đầu quỹ
 	"scrGomMua",  # v646 Codex 549: gom yêu cầu mua, số thu mua sửa trước khi chốt
-	"scrKeHoachMua",  # v851: kế hoạch mua hàng bánh mùa, số mua sửa trước khi tạo yêu cầu mua
+	"scrKeHoachMua",  # v853: kế hoạch mua hàng bánh mùa, số mua sửa trước khi tạo yêu cầu mua
 	"scrDuChiXem",  # v653: dự chi công nợ, số trả Uyên sửa trước khi bấm Lưu
 	"scrDuChiThem", "scrLichChi",  # v654 Codex #561: form Thêm dự chi, Lịch chi hằng tháng
 	"scrDxSua",  # v656: phiếu đề xuất công thức (bánh mới, điều chỉnh)
@@ -77,7 +77,7 @@ SAU_48_DUOC_BOC = {"gvtManPhieu": "53-gia-von-tam.js",
 	"scrQuyChotDau": "62-quy-tien-mat.js",
 	# v646 Codex 549: màn Gom yêu cầu mua ở 70, ghép bằng dat() vào gmKhoiPhuc.
 	"scrGomMua": "70-gom-mua.js",
-	# v851: màn Kế hoạch mua hàng nằm cuối 70 (số phần đã hết), ghép bằng dat() vào khmKhoiPhuc.
+	# v853: màn Kế hoạch mua hàng nằm cuối 70 (số phần đã hết), ghép bằng dat() vào khmKhoiPhuc.
 	"scrKeHoachMua": "70-gom-mua.js",
 	# v653: màn Dự chi công nợ ở 71, ghép bằng dat() vào dcnKhoiPhuc theo mã đợt.
 	"scrDuChiXem": "71-du-chi.js",

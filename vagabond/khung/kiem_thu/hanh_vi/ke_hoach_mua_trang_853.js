@@ -1,4 +1,4 @@
-/* Bo ca kiem HANH VI v851 (Codex #816 vong 1): man Ke hoach mua hang chay tren CA app.
+/* Bo ca kiem HANH VI v853 (Codex #816 vong 1): man Ke hoach mua hang chay tren CA app.
 
    Nap NGUYEN app_bep.js nhu trang /bep (cach cua mua_vu_ngung_697.js), chi thay cua
    ra mang rawCall bang may chu gia giu dung hop dong ke_hoach_mua.xem, luu_du_ban,
@@ -8,7 +8,7 @@
    Ca thao tac nhu nguoi dung: go vao o, roi o (su kien change), Tab sang o khac,
    bam chip, bam nut. Khong goi thang ham nao cua man ngoai luc mo man.
 
-   Chay: node vagabond/khung/kiem_thu/hanh_vi/ke_hoach_mua_trang_851.js
+   Chay: node vagabond/khung/kiem_thu/hanh_vi/ke_hoach_mua_trang_853.js
    NGUON_APP=<tep app_bep.js khac> de chay tren ban cu (ca 1, 2, 3, 6 phai do). */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -223,7 +223,7 @@ function appMoi(rong) {
   });
 
   xongHet = true;
-  console.log('Bo ca kiem HANH VI v851: man Ke hoach mua hang tren ca app');
+  console.log('Bo ca kiem HANH VI v853: man Ke hoach mua hang tren ca app');
   ket.loi.forEach(l => console.log('  HONG  ' + l));
   console.log(ket.dat + ' ca dat, ' + ket.hong + ' ca hong, tong ' + (ket.dat + ket.hong) + ' ca.');
   if (ket.hong) process.exitCode = 1;

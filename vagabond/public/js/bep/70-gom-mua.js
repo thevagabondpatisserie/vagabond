@@ -292,7 +292,7 @@ async function gmChot(g) {
 }
 
 
-/* ---------- 70b. Kế hoạch mua hàng cho bánh theo mùa (v851) ----------
+/* ---------- 70b. Kế hoạch mua hàng cho bánh theo mùa (v853) ----------
    Nằm chung tệp với Gom yêu cầu mua vì số phần 00 tới 98 đã dùng hết.
 
    Thu mua đề xuất 16/12/2026: dự bán của Sales nhân công thức của bếp ra bán

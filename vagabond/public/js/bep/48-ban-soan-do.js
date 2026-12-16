@@ -865,7 +865,7 @@ sdKhai('gom_mua', 'scrGomMua', {
   tieuDe: function (v) { var n = v && v.sua ? Object.keys(v.sua).length : 0; return n ? n + ' món đã sửa số mua' : ''; },
   luu: [function (m, a) { return m === 'vagabond.gom_mua.chot' && !gmConSuaKhac(a); }]
 });
-/* v851 Kế hoạch mua hàng (70, sau 48): chỉ giữ số mua đã sửa của đúng mùa,
+/* v853 Kế hoạch mua hàng (70, sau 48): chỉ giữ số mua đã sửa của đúng mùa,
    ghép bằng dat() vào khmKhoiPhuc. Tạo yêu cầu mua xong là hết nháp. */
 sdKhai('ke_hoach_mua', 'scrKeHoachMua', {
   ten: 'Kế hoạch mua hàng', khongO: 1,

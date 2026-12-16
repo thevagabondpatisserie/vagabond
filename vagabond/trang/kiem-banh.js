@@ -519,9 +519,12 @@ var KB_LOC = (function () {
 
 	function nutXoa(d) {
 		if (chiXem() || !trongTron(d)) return "";
-		return '<button type="button" data-xoa="' + d.ma_hang + '" title="Xoa ma go nham"'
+		/* #793 P2: vùng chạm 44 x 44 (v827 đo 31 x 22), nhãn đủ dấu nói rõ thao tác. */
+		var nhan = "Xoá dòng " + d.ma_hang + " gõ nhầm";
+		return '<button type="button" data-xoa="' + d.ma_hang + '" title="' + kbEsc(nhan) + '" aria-label="' + kbEsc(nhan) + '"'
 			+ ' style="margin-left:auto;border:0;background:transparent;color:#b23;'
-			+ 'font-size:18px;line-height:1;padding:2px 8px;cursor:pointer">&#10005;</button>';
+			+ 'font-size:18px;line-height:1;min-width:44px;min-height:44px;padding:0 8px;display:inline-flex;'
+			+ 'align-items:center;justify-content:center;cursor:pointer">&#10005;</button>';
 	}
 
 	/* Cong tac tam ngung ban mot ma tren web dat banh.
@@ -824,25 +827,46 @@ var KB_LOC = (function () {
 			+ 'align-items:center;justify-content:center;flex:0 0 46px;font-size:22px">' + (chu || "🎂") + '</div>';
 	}
 
+	/* Hộp nổi dùng chung (Thêm bánh, Bánh còn bán). #793 P2: nút Đóng là nút thật, có chữ,
+	   44 x 44; Escape đóng; đóng xong trả tiêu điểm về chỗ đã mở hộp; hộp khai role dialog. */
+	var kbSoHop = 0;
 	function kbLop(tieuDe) {
+		var truoc = document.activeElement;
+		var idTd = "kb-hop-td-" + (++kbSoHop);
 		var ov = document.createElement("div");
 		ov.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.45);"
 			+ "z-index:9999;display:flex;align-items:flex-end;justify-content:center";
 		var box = document.createElement("div");
+		box.setAttribute("role", "dialog");
+		box.setAttribute("aria-modal", "true");
+		box.setAttribute("aria-labelledby", idTd);
 		box.style.cssText = "background:#fff;width:100%;max-width:560px;max-height:88vh;"
 			+ "border-radius:16px 16px 0 0;display:flex;flex-direction:column;overflow:hidden";
-		box.innerHTML = '<div style="padding:13px 16px;border-bottom:1px solid #eee;display:flex;'
+		box.innerHTML = '<div style="padding:8px 8px 8px 16px;border-bottom:1px solid #eee;display:flex;'
 			+ 'align-items:center;justify-content:space-between;gap:10px">'
-			+ '<b style="font-size:16px">' + kbEsc(tieuDe) + '</b>'
-			+ '<span data-dong="1" style="font-size:28px;line-height:1;color:#999;cursor:pointer;'
-			+ 'padding:0 6px">&times;</span></div>';
+			+ '<b id="' + idTd + '" style="font-size:16px;min-width:0">' + kbEsc(tieuDe) + '</b>'
+			+ '<button type="button" data-dong="1" aria-label="Đóng hộp ' + kbEsc(tieuDe) + '" style="flex:none;min-width:44px;'
+			+ 'min-height:44px;padding:0 14px;border:1px solid #d1d5db;border-radius:10px;background:#fff;'
+			+ 'color:#374151;font-size:15px;font-weight:700;cursor:pointer">Đóng</button></div>';
 		ov.appendChild(box);
-		ov.dongLai = function () { if (ov.parentNode) ov.parentNode.removeChild(ov); };
-		ov.onclick = function (e) {
-			if (e.target === ov || (e.target.getAttribute && e.target.getAttribute("data-dong"))) ov.dongLai();
+		function phim(e) {
+			if (e.key === "Escape" || e.key === "Esc") { e.preventDefault(); ov.dongLai(); }
+		}
+		ov.dongLai = function () {
+			document.removeEventListener("keydown", phim, true);
+			if (!ov.parentNode) return;
+			ov.parentNode.removeChild(ov);
+			if (truoc && truoc.focus && document.body.contains(truoc)) { try { truoc.focus(); } catch (e) {} }
 		};
+		ov.onclick = function (e) {
+			var t = e.target;
+			if (t === ov || (t.closest && t.closest("[data-dong]"))) ov.dongLai();
+		};
+		document.addEventListener("keydown", phim, true);
 		document.body.appendChild(ov);
 		ov.hop = box;
+		var nutDong = box.querySelector("[data-dong]");
+		if (nutDong && nutDong.focus) nutDong.focus();
 		return ov;
 	}
 

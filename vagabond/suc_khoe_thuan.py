@@ -1,0 +1,367 @@
+# -*- coding: utf-8 -*-
+"""#793 Sức khoẻ hệ thống trên Hôm nay của giám đốc: phần THUẦN (không chạm Frappe).
+
+Anh Việt (issue #793): giám đốc phát hiện sớm việc bị gián đoạn mà không phải mở màn riêng.
+Máy tự kiểm nền mỗi 15 phút, chỉ gắn nhãn Mới cho thay đổi cần xử lý, hết lỗi thì tự đóng, thiếu dữ liệu
+thì ghi "chưa kiểm được" chứ không tô xanh.
+
+Tệp này quyết định MỌI thứ có thể sai về nghĩa:
+- trạng thái của một nguồn (bình thường, lỗi, số liệu cũ, chưa chạy, tắt chủ động, thiếu
+  nguồn, thiếu quyền) là bảy trạng thái KHÁC nhau, không gộp;
+- gộp một sự cố theo nguồn, phạm vi, nguyên nhân (khoá);
+- vòng đời sự cố: mở mới, nặng lên, giữ nguyên, tự đóng khi có bằng chứng phục hồi, tái phát;
+- khi nào gắn nhãn Mới (chỉ khi mới, nặng lên hoặc tái phát; chạy lại hay hai tiến trình không báo lại);
+- chu kỳ mong đợi của một lịch chạy, để biết tác vụ nền nào đã quá hạn;
+- máy kiểm nền có đang chạy không (thời điểm cập nhật trên màn).
+"""
+
+import hashlib
+import re
+from datetime import datetime, timedelta
+
+# Trạng thái của một nguồn kiểm. Chỉ "on" được tô xanh.
+ON, LOI, CU, CHUA_CHAY, TAT, THIEU_NGUON, THIEU_QUYEN = "on", "loi", "cu", "chua_chay", "tat", "thieu_nguon", "thieu_quyen"
+CHU_TT = {
+	ON: "Bình thường", LOI: "Đang lỗi", CU: "Số liệu cũ", CHUA_CHAY: "Chưa chạy",
+	TAT: "Đang tắt", THIEU_NGUON: "Chưa kiểm được", THIEU_QUYEN: "Không đủ quyền xem",
+}
+MAU_TT = {ON: "g", LOI: "r", CU: "y", CHUA_CHAY: "y", TAT: "x", THIEU_NGUON: "x", THIEU_QUYEN: "x"}
+
+# Mức nặng của sự cố: 1 cần xem, 2 ảnh hưởng một bộ phận, 3 ảnh hưởng bán hàng hoặc tiền.
+NHE, VUA, NANG = 1, 2, 3
+CHU_MUC = {NHE: "Cần xem", VUA: "Ảnh hưởng bộ phận", NANG: "Ảnh hưởng bán hàng, tiền"}
+
+MO, HET = "Mở", "Đã hết"
+CHIP_TONG = {"g": "Bình thường", "y": "Có sự cố", "r": "Sự cố nặng", "x": "Chưa kiểm đủ"}
+
+# Máy kiểm nền chạy mỗi 15 phút. Quá 45 phút không cập nhật là máy kiểm đã ngừng.
+CHU_KY_QUET_PHUT = 15
+QUET_CU_PHUT = 45
+
+# Nguồn đã nối và nguồn CHƯA nối: màn và PR nói thẳng nguồn nào chưa kiểm được.
+NGUON = (
+	# ma, ten, bo_phan, mo (khoá vgbGo hoặc "")
+	("may_kiem", "Máy kiểm nền", "Hệ thống", ""),
+	("hen_gio", "Bộ hẹn giờ của site", "Hệ thống", ""),
+	("tac_vu_nen", "Tác vụ nền theo lịch", "Hệ thống", ""),
+	("loi_lap", "Lỗi lặp lại trên máy chủ", "Hệ thống", ""),
+	("ai", "Dịch vụ AI và trần chi", "Giám đốc", "HNGD"),
+	("sao_luu", "Bản sao lưu dữ liệu", "Hệ thống", ""),
+	("phuc_hoi_thu", "Phục hồi thử bản sao lưu", "Hệ thống", ""),
+)
+CHUA_NOI = (
+	("email_doi_soat", "Email đối soát đủ theo kỳ, theo cửa hàng", "Kế toán / Thu mua"),
+	("gia_von_grab", "Độ phủ giá vốn GrabFood", "Kế toán / Thu mua"),
+	("dong_bo_ton_don", "Đồng bộ tồn và đơn (ngoài tác vụ nền)", "Bếp / Kho"),
+)
+TEN_NGUON = {m: t for m, t, _, _ in NGUON}
+BO_PHAN_NGUON = {m: b for m, _, b, _ in NGUON}
+
+
+def khoa(nguon, pham_vi="", nguyen_nhan=""):
+	"""Khoá gộp một sự cố: cùng nguồn, cùng phạm vi, cùng nguyên nhân là MỘT sự cố."""
+	tho = "|".join(str(x or "").strip().lower() for x in (nguon, pham_vi, nguyen_nhan))
+	return "%s-%s" % (str(nguon or "").strip().lower()[:20], hashlib.sha1(tho.encode("utf-8")).hexdigest()[:16])
+
+
+def quan_sat(nguon, trang_thai, pham_vi="", nguyen_nhan="", muc=NHE, so=None, anh_huong="",
+		hanh_dong="", mo="", thanh_cong=None, chi_tiet=""):
+	"""Một kết quả kiểm của một nguồn trong một lượt quét."""
+	return {"nguon": nguon, "tt": trang_thai, "pham_vi": pham_vi or "", "nguyen_nhan": nguyen_nhan or "",
+		"muc": int(muc or NHE), "so": so, "anh_huong": anh_huong, "hanh_dong": hanh_dong,
+		"mo": mo or "", "thanh_cong": thanh_cong, "chi_tiet": chi_tiet,
+		"khoa": khoa(nguon, pham_vi, nguyen_nhan)}
+
+
+def la_su_co(q):
+	"""Quan sát nào mở sự cố. Tắt chủ động, thiếu quyền, thiếu nguồn KHÔNG mở sự cố (không có gì
+	hỏng để sửa), nhưng cũng không được tính là bình thường trên màn."""
+	return q.get("tt") in (LOI, CU, CHUA_CHAY)
+
+
+_HANG = {LOI: 7, CU: 6, CHUA_CHAY: 5, THIEU_QUYEN: 4, THIEU_NGUON: 3, TAT: 2, ON: 1}
+
+
+def tom_nguon(qs):
+	"""{nguồn: trạng thái} của một lượt: mỗi nguồn lấy trạng thái xấu nhất trong các quan sát của nó
+	(lỗi, cũ, chưa chạy trước; rồi thiếu quyền, thiếu nguồn; rồi tắt; bình thường sau cùng)."""
+	ra = {}
+	for q in qs or ():
+		ng, tt = q.get("nguon"), q.get("tt")
+		if ng is None or tt not in _HANG:
+			continue
+		if ng not in ra or _HANG[tt] > _HANG[ra[ng]]:
+			ra[ng] = tt
+	return ra
+
+
+# ------------------------------------------------------------ chu kỳ lịch chạy
+
+
+def _khoang(truong, toi_da):
+	"""Các giá trị của một trường cron ('*', '*/n', 'a,b', 'a-b', số)."""
+	ra = set()
+	for p in str(truong).split(","):
+		buoc = 1
+		if "/" in p:
+			p, b = p.split("/", 1)
+			buoc = int(b)
+		if p in ("*", ""):
+			a, z = 0, toi_da - 1
+		elif "-" in p:
+			a, z = (int(x) for x in p.split("-", 1))
+		else:
+			a = z = int(p)
+		ra.update(range(a, z + 1, buoc))
+	return sorted(ra)
+
+
+def chu_ky_phut(tan_suat, cron=""):
+	"""Khoảng cách LỚN NHẤT (phút) giữa hai lần chạy liên tiếp của một lịch. None nếu không đọc được.
+
+	Lấy khoảng lớn nhất chứ không trung bình: lịch "8h và 20h" có thể vắng 12 tiếng là bình thường."""
+	t = str(tan_suat or "").strip()
+	co_dinh = {"All": 4, "Hourly": 60, "Hourly Long": 60, "Hourly Maintenance": 60, "Daily": 1440,
+		"Daily Long": 1440, "Daily Maintenance": 1440, "Weekly": 10080, "Weekly Long": 10080,
+		"Monthly": 44640, "Monthly Long": 44640, "Yearly": 527040, "Annual": 527040}
+	if t in co_dinh:
+		return co_dinh[t]
+	if t != "Cron":
+		return None
+	p = str(cron or "").split()
+	if len(p) != 5:
+		return None
+	try:
+		phut, gio = _khoang(p[0], 60), _khoang(p[1], 24)
+	except ValueError:
+		return None
+	if p[4] not in ("*", "?") or p[3] not in ("*", "?"):
+		return 10080 if p[2] in ("*", "?") else 44640
+	if p[2] not in ("*", "?"):
+		return 44640
+	moc = sorted(g * 60 + m for g in gio for m in phut)
+	if not moc:
+		return None
+	if len(moc) == 1:
+		return 1440
+	gap = [b - a for a, b in zip(moc, moc[1:])] + [moc[0] + 1440 - moc[-1]]
+	return max(gap)
+
+
+def han_tre(chu_ky):
+	"""Quá bao nhiêu phút kể từ lần chạy cuối thì coi là trễ: hai chu kỳ cộng 10 phút chờ hàng đợi."""
+	return None if chu_ky is None else 2 * chu_ky + 10
+
+
+def danh_gia_tac_vu(viec, bay_gio):
+	"""viec: {method, frequency, cron_format, stopped, last_execution, creation, loi_cuoi, xong_cuoi}.
+	Trả trạng thái của một tác vụ nền. Lỗi chỉ tính khi lần hỏng gần nhất MỚI hơn lần xong gần nhất:
+	hỏng một lần rồi chạy lại xong là đã phục hồi."""
+	if viec.get("stopped"):
+		return TAT
+	ck = chu_ky_phut(viec.get("frequency"), viec.get("cron_format"))
+	cuoi = viec.get("last_execution")
+	if ck is None:
+		return THIEU_NGUON
+	if not cuoi:
+		tao = viec.get("creation")
+		if tao and (bay_gio - tao) > timedelta(minutes=han_tre(ck)):
+			return CHUA_CHAY
+		return THIEU_NGUON
+	if (bay_gio - cuoi) > timedelta(minutes=han_tre(ck)):
+		return CU
+	loi, xong = viec.get("loi_cuoi"), viec.get("xong_cuoi")
+	if loi and (not xong or xong < loi):
+		return LOI
+	return ON
+
+
+# ------------------------------------------------------------ lỗi lặp
+
+
+_MO_DUN = re.compile(r"^([a-z][a-z0-9_]{2,40})(?=[:.\s]|$)")
+
+
+def nhom_loi(tieu_de):
+	"""Tên nhóm hiện được của một dòng Error Log, KHÔNG lộ nội dung: chỉ lấy tên mô-đun viết
+	thường đứng đầu tiêu đề (vd. "hom_nay_gd: đọc chỉ số hỏng" -> "hom_nay_gd"). Tiêu đề không
+	theo dạng đó (có thể chứa tên khách, mã, nội dung thư) thì về nhóm chung."""
+	m = _MO_DUN.match(str(tieu_de or "").strip())
+	return m.group(1) if m else "khac"
+
+
+def gom_loi_lap(dong, nguong=5):
+	"""dong: [(tieu_de, lan)] của Error Log trong 24 giờ. Trả {nhom: {so, dau, cuoi}} các nhóm
+	có từ `nguong` dòng trở lên (lặp lại, không phải một lần lẻ)."""
+	g = {}
+	for tieu_de, lan in dong or ():
+		n = nhom_loi(tieu_de)
+		x = g.setdefault(n, {"so": 0, "dau": lan, "cuoi": lan})
+		x["so"] += 1
+		if lan and (x["dau"] is None or lan < x["dau"]):
+			x["dau"] = lan
+		if lan and (x["cuoi"] is None or lan > x["cuoi"]):
+			x["cuoi"] = lan
+	return {k: v for k, v in g.items() if v["so"] >= nguong}
+
+
+def muc_loi_lap(so):
+	return NANG if so >= 200 else (VUA if so >= 30 else NHE)
+
+
+# ------------------------------------------------------------ sao lưu
+
+
+def danh_gia_sao_luu(lan_cuoi, bay_gio, doc_duoc=True):
+	"""Bản sao lưu gần nhất thấy trên máy chủ. Không đọc được thư mục là THIẾU NGUỒN (không xanh);
+	đọc được mà không có tệp nào là CHƯA CHẠY; quá 26 giờ là CŨ."""
+	if not doc_duoc:
+		return THIEU_NGUON
+	if not lan_cuoi:
+		return CHUA_CHAY
+	if bay_gio - lan_cuoi > timedelta(hours=26):
+		return CU
+	return ON
+
+
+# ------------------------------------------------------------ vòng đời sự cố
+
+
+def hop_nhat(cu, q, bay_gio):
+	"""Gộp quan sát q (đang là sự cố) vào bản ghi sự cố cu (dict hoặc None).
+
+	Trả (bản ghi mới, việc) với việc trong: "mo" (mới), "nang" (nặng lên), "tai_phat",
+	"giu" (không đổi gì đáng báo). Hai lượt quét cùng kết quả cho "giu" ở lượt sau."""
+	so = q.get("so")
+	if cu is None:
+		return ({"khoa": q["khoa"], "nguon": q["nguon"], "pham_vi": q["pham_vi"], "nguyen_nhan": q["nguyen_nhan"],
+			"trang_thai": MO, "tt": q["tt"], "muc": q["muc"], "muc_da_bao": 0, "can_xem": 0, "so": so, "lan_dau": bay_gio,
+			"lan_cuoi": bay_gio, "het_luc": None, "so_lan_tai_phat": 0, "anh_huong": q.get("anh_huong", ""),
+			"hanh_dong": q.get("hanh_dong", ""), "mo": q.get("mo", ""), "thanh_cong": q.get("thanh_cong")}, "mo")
+	moi = dict(cu)
+	moi.update({"tt": q["tt"], "so": so, "lan_cuoi": bay_gio, "anh_huong": q.get("anh_huong", ""),
+		"hanh_dong": q.get("hanh_dong", ""), "mo": q.get("mo", ""), "thanh_cong": q.get("thanh_cong") or cu.get("thanh_cong")})
+	if cu.get("trang_thai") == HET:
+		moi.update({"trang_thai": MO, "het_luc": None, "lan_dau": bay_gio, "muc": q["muc"],
+			"so_lan_tai_phat": int(cu.get("so_lan_tai_phat") or 0) + 1})
+		return moi, "tai_phat"
+	if q["muc"] > int(cu.get("muc") or 0):
+		moi["muc"] = q["muc"]
+		return moi, "nang"
+	moi["muc"] = max(int(cu.get("muc") or 0), q["muc"])
+	return moi, "giu"
+
+
+def tu_dong(cu, doc_duoc, bay_gio):
+	"""Sự cố đang mở mà lượt này KHÔNG còn thấy khoá của nó. Chỉ đóng khi nguồn của nó lượt này
+	đọc được (bằng chứng phục hồi). Nguồn không kiểm được (thiếu nguồn, thiếu quyền, đọc hỏng) thì
+	GIỮ mở: không có bằng chứng phục hồi thì không được coi là đã hết."""
+	if cu.get("trang_thai") != MO or not doc_duoc:
+		return cu, None
+	moi = dict(cu)
+	moi.update({"trang_thai": HET, "het_luc": bay_gio, "can_xem": 0})
+	return moi, "het"
+
+
+def nguon_doc_duoc(qs_cua_nguon, pham_vi=None):
+	"""Các quan sát của MỘT nguồn trong lượt. Đọc được khi có ít nhất một quan sát và không quan sát
+	nào là thiếu nguồn hay thiếu quyền. Tắt chủ động là đọc được: nguồn tắt thì sự cố cũ không còn.
+
+	pham_vi (phạm vi của sự cố đang xét đóng): chỉ tính quan sát thiếu nguồn của cả nguồn (phạm vi
+	rỗng) và của đúng phạm vi đó. Một tác vụ chưa kiểm được thì sự cố cũ của CHÍNH nó giữ mở, sự cố
+	của tác vụ khác đã chạy lại vẫn tự đóng (Codex #798)."""
+	ds = list(qs_cua_nguon or ())
+	if pham_vi is not None:
+		pv = str(pham_vi or "").strip().lower()
+		xet = [q for q in ds if str(q.get("pham_vi") or "").strip().lower() in ("", pv)]
+	else:
+		xet = ds
+	return bool(ds) and not any(q.get("tt") in (THIEU_NGUON, THIEU_QUYEN) for q in xet)
+
+
+def nen_bao(viec, cu=None, moi=None):
+	"""Chỉ gắn nhãn Mới (cần giám đốc xem) khi mới phát sinh, nặng lên hoặc tái phát. "giu" và
+	"het" không báo. Đã báo đúng mức này rồi (hai tiến trình cùng thấy, tải lại) thì không báo lại."""
+	if viec not in ("mo", "nang", "tai_phat"):
+		return False
+	da = int((cu or {}).get("muc_da_bao") or 0) if viec == "nang" else 0
+	return int((moi or {}).get("muc") or 0) > da
+
+
+# ------------------------------------------------------------ cho màn
+
+
+def may_kiem(lan_quet, bay_gio):
+	"""Trạng thái của chính máy kiểm nền, đọc từ thời điểm cập nhật lưu trên site."""
+	if not lan_quet:
+		return CHUA_CHAY
+	if bay_gio - lan_quet > timedelta(minutes=QUET_CU_PHUT):
+		return CU
+	return ON
+
+
+def _ton(tu, bay_gio):
+	if not tu:
+		return ""
+	p = int((bay_gio - tu).total_seconds() // 60)
+	if p < 60:
+		return "%d phút" % max(p, 0)
+	if p < 1440:
+		return "%d giờ" % (p // 60)
+	return "%d ngày" % (p // 1440)
+
+
+def _gio(x):
+	return x.strftime("%H:%M %d/%m") if isinstance(x, datetime) else ""
+
+
+def dong_man(sc, bay_gio):
+	"""Một dòng sự cố cho màn: ảnh hưởng, bộ phận, số trường hợp, lần thành công gần nhất, thời
+	gian tồn, việc cần làm, màn mở. Không có tên khách, nội dung thư hay log thô."""
+	ng = sc.get("nguon")
+	return {"khoa": sc.get("khoa"), "ten": TEN_NGUON.get(ng, ng), "pham_vi": sc.get("pham_vi") or "",
+		"tt": sc.get("tt"), "chu_tt": CHU_TT.get(sc.get("tt"), ""), "muc": int(sc.get("muc") or NHE),
+		"chu_muc": CHU_MUC.get(int(sc.get("muc") or NHE), ""), "bo_phan": BO_PHAN_NGUON.get(ng, ""),
+		"so": sc.get("so"), "anh_huong": sc.get("anh_huong") or "", "hanh_dong": sc.get("hanh_dong") or "",
+		"mo": sc.get("mo") or "", "thanh_cong": _gio(sc.get("thanh_cong")), "ton": _ton(sc.get("lan_dau"), bay_gio),
+		"tai_phat": int(sc.get("so_lan_tai_phat") or 0), "moi": 1 if sc.get("can_xem") else 0}
+
+
+HEN_GIO_TAT = {"khoa": "hen_gio-tat", "nguon": "hen_gio", "tt": LOI, "muc": NANG, "so": 1,
+	"anh_huong": "Mọi việc tự động (tin nhắc, đối soát, đồng bộ, máy kiểm này) đang đứng.",
+	"hanh_dong": "Báo quản trị bật lại bộ hẹn giờ của site trên Frappe Cloud."}
+
+
+def cho_man(su_co_mo, nguon_tt, lan_quet, bay_gio, da_dong_24h=0, hen_gio_tat=False, hen_gio_da_xem=None):
+	"""Dữ liệu mục Sức khoẻ hệ thống. su_co_mo: các sự cố đang mở; nguon_tt: {nguồn: trạng thái}
+	của lượt quét gần nhất. Nặng trước, rồi tồn lâu trước.
+
+	hen_gio_tat: đọc lúc mở màn. Bộ hẹn giờ tắt thì chính máy kiểm cũng không chạy nên không thể
+	tự ghi sự cố này: màn dựng dòng đó tại chỗ. hen_gio_da_xem: lúc giám đốc bấm Đã xem khi đang tắt.
+	Đã xem SAU lượt quét cuối thì lần tắt này đã xem, bỏ nhãn Mới; bật lại, quét được rồi tắt lần nữa
+	thì lượt quét mới hơn lúc xem nên Mới trở lại (Codex #798).
+
+	`tong`: "r" có sự cố nặng hoặc máy kiểm ngừng; "y" có sự cố; "x" các nguồn đã kiểm đều ổn
+	nhưng còn nguồn chưa kiểm được; "g" CHỈ khi mọi nguồn đều đã kiểm và bình thường."""
+	mk = may_kiem(lan_quet, bay_gio)
+	su_co_mo = list(su_co_mo or ())
+	if hen_gio_tat:
+		da_xem = bool(hen_gio_da_xem) and (not lan_quet or hen_gio_da_xem >= lan_quet)
+		su_co_mo.append(dict(HEN_GIO_TAT, lan_dau=lan_quet, can_xem=0 if da_xem else 1))
+	xep = sorted(su_co_mo, key=lambda s: (-int(s.get("muc") or NHE), s.get("lan_dau") or bay_gio))
+	ds = [dong_man(s, bay_gio) for s in xep]
+	nguon_tt = dict(nguon_tt or {})
+	chua_kiem = [{"ma": m, "ten": TEN_NGUON.get(m, m), "chu_tt": CHU_TT.get(nguon_tt.get(m), "Chưa kiểm lượt nào")}
+		for m, _, _, _ in NGUON if m != "may_kiem" and nguon_tt.get(m) in (None, THIEU_NGUON, THIEU_QUYEN, TAT)]
+	chua_kiem += [{"ma": m, "ten": t, "chu_tt": "Chưa nối nguồn"} for m, t, _ in CHUA_NOI]
+	if mk == CU or any(d["muc"] >= NANG for d in ds):
+		tong = "r"
+	elif mk != ON or ds:
+		tong = "y"
+	elif chua_kiem:
+		tong = "x"
+	else:
+		tong = "g"
+	return {"tong": tong, "may_kiem": mk, "chu_may_kiem": CHU_TT[mk], "lan_quet": _gio(lan_quet),
+		"quet_cach": _ton(lan_quet, bay_gio), "su_co": ds, "chua_kiem": chua_kiem, "da_dong_24h": int(da_dong_24h or 0),
+		"so_moi": len([d for d in ds if d["moi"]]), "chip": CHIP_TONG[tong]}

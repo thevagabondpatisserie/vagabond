@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v851 Kế hoạch mua hàng cho bánh theo mùa (Thu mua đề xuất 16/12/2026).
+"""v853 Kế hoạch mua hàng cho bánh theo mùa (Thu mua đề xuất 16/12/2026).
 
 Thu mua đang tự tính trên bảng tính: số dự bán của Sales nhân công thức của bếp
 ra bán thành phẩm phải làm thêm và nguyên liệu phải mua. Mô đun này làm đúng
@@ -17,7 +17,7 @@ qua màn Duyệt yêu cầu mua và Gom yêu cầu mua như mọi phiếu khác 
 người chốt đơn; mô đun này không lập đơn mua, không ghi sổ kho hay tiền).
 
 Phần THUẦN (không chạm Frappe) nằm trên, ca kiểm ở
-khung/kiem_thu/thu_ke_hoach_mua_851.py.
+khung/kiem_thu/thu_ke_hoach_mua_853.py.
 """
 
 import math
