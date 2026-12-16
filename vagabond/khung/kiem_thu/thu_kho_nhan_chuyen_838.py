@@ -152,3 +152,13 @@ def _():
 	la("lưu: bỏ món 0, gửi phiếu nối", (k["luu"]["yeu_cau_ch"], k["luu"]["dong"]), (["MR-GIA-1", "MR-GIA-2"], [{"ma": "CROI", "sl": 12}]))
 	la("Bỏ nối thì không gửi phiếu nối", k["bo_noi_gui"], "")
 	la("Codex #807: mở từ Soạn hàng (kho xuất) thì tự điền dòng của phiếu yêu cầu", k["soan_hang"], {"goi": 1, "gio": [["BOT", 15]]})
+
+
+@ca("v838 Codex #807 vòng 2: đã Điền theo yêu cầu rồi rời màn, mở phiếu MỚI bằng Lập thẳng, nút + hay Soạn hàng thì bỏ nối phiếu yêu cầu cũ; chỉ vẽ lại màn thì giữ")
+def _():
+	p = _kq()["dieu_chuyen"]["phieu_moi"]
+	la("trước khi rời đang nối hai phiếu", p["truoc"], ["MR-GIA-1", "MR-GIA-2"])
+	la("Lập thẳng phiếu sang kho khác: lưu không gửi phiếu yêu cầu cũ", p["lap_thang"], {"kho_nhan": "Kho Cửa hàng 2 - GIA", "yeu_cau_ch": ""})
+	la("nút + bắt đầu phiếu trống, không nối", p["nut_cong"], [[], 0])
+	la("Soạn hàng: chỉ giữ phiếu yêu cầu vừa mở, không nối phiếu cũ", p["soan_hang"], [[], "MR-GIA-DC", "Kho Cửa hàng 2 - GIA"])
+	la("vẽ lại màn (quay về từ chọn hàng) vẫn giữ nối", p["ve_lai_giu"], ["MR-GIA-1", "MR-GIA-2"])

@@ -29,7 +29,7 @@ function ngayLui(n) {
   const d = new Date(Date.now() - n * 864e5);
   return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
 }
-const KX = 'Baker - Thành phẩm - GIA', KN = 'Kho Cửa hàng - GIA';
+const KX = 'Baker - Thành phẩm - GIA', KN = 'Kho Cửa hàng - GIA', KN2 = 'Kho Cửa hàng 2 - GIA';
 
 function phieuNhap(ten, lui, dong) {
   return { doctype: 'Purchase Receipt', name: ten, docstatus: 0, supplier: 'NCC-GIA', supplier_name: 'Nhà cung cấp Giả',
@@ -48,14 +48,17 @@ function mayChu() {
     s.goi.push({ m: m, a: JSON.parse(JSON.stringify(a || {})) });
     if (m === 'frappe.client.get') {
       if (a.doctype === 'Purchase Receipt') return Promise.resolve(JSON.parse(JSON.stringify(NHAP[a.name])));
+      if (a.doctype === 'Material Request') return Promise.resolve({ doctype: 'Material Request', name: a.name, docstatus: 1, material_request_type: 'Material Transfer',
+        status: 'Pending', set_from_warehouse: KX, set_warehouse: KN2, items: [{ name: 'MRI-1', item_code: 'BOT', item_name: 'Bột Giả', qty: 15, ordered_qty: 0, uom: 'Kg' }] });
       return Promise.resolve({ doctype: a.doctype, name: a.name, docstatus: 1, items: [] });
     }
     if (m === 'frappe.client.get_list') return Promise.resolve([]);
     if (m === 'vagabond.nhan_hang.ghi_phieu_nhap') return Promise.resolve({ phieu: (a.doc || {}).name, canh_bao_han: [], thieu_gia: [] });
     if (m === 'vagabond.nhan_hang.ghi_nhieu_phieu') return Promise.resolve({ phieu: JSON.parse(a.phieu).map(x => x.doc.name), canh_bao_han: [], thieu_gia: [] });
-    if (m === 'vagabond.xuat_kho.khoi_dong') return Promise.resolve({ kho: [{ name: KX, warehouse_name: 'Baker thành phẩm' }, { name: KN, warehouse_name: 'Cửa hàng giả' }] });
+    if (m === 'vagabond.xuat_kho.khoi_dong') return Promise.resolve({ kho: [{ name: KX, warehouse_name: 'Baker thành phẩm' }, { name: KN, warehouse_name: 'Cửa hàng giả' }, { name: KN2, warehouse_name: 'Cửa hàng giả 2' }] });
     if (m === 'vagabond.chuyen_nhanh.goi_y') return Promise.resolve({ yc_hom_nay: 2, yc_mai: 1, hay_chuyen: 2 });
     if (m === 'vagabond.xuat_kho.yeu_cau_cho_chuyen') return Promise.resolve([]);
+    if (m === 'vagabond.xuat_kho.ds_phieu') return Promise.resolve([]);
     if (m === 'vagabond.chuyen_nhanh.dien_yeu_cau') {
       return Promise.resolve({ phieu: ['MR-GIA-1', 'MR-GIA-2'], ngay: a.ngay,
         dong: [{ ma: 'CROI', ten: 'Bánh Giả 1', dvt: 'Cái', anh: '', xin: 12, ton: 20, sl: 12, phieu: 'MR-GIA-1' }],
@@ -195,6 +198,43 @@ async function caDieuChuyen() {
   c.chay('XK.gio = []; XK.ghiChu = ""; XK.yc = "MR-GIA-DC"; XK.kho = "' + KX + '"; XK.khoNhan = "' + KN + '"; go(scrXkCkNew)');
   await nghi(); await nghi(); await nghi(); await nghi();
   ra.soan_hang = { goi: s3.dem('vagabond.xuat_kho.dong_cua_yeu_cau'), gio: JSON.parse(JSON.stringify(c.chay('XK.gio.map(function (d) { return [d.ma, d.sl]; })'))) };
+  ra.phieu_moi = await caPhieuMoiBoNoi();
+  return ra;
+}
+
+/* Codex #807 vòng 2: đã bấm Điền theo yêu cầu (nối MR-GIA-1, MR-GIA-2) rồi rời
+   màn chưa ghi sổ; mở phiếu MỚI bằng từng lối vào thì phiếu mới không được gửi
+   kèm các phiếu yêu cầu cũ. Quay lại từ màn chọn hàng thì vẫn giữ nối. */
+async function dienRoiRoi(s, ls) {
+  const a = appMoi(s, ls || { vgbKhoXuat: KX, vgbKhoNhanCk: KN });
+  a.chay('scrXkCkNew()'); await nghi(); await nghi(); await nghi();
+  await a.bam('#ckdnyc');
+  return a;
+}
+async function caPhieuMoiBoNoi() {
+  const ra = {};
+  /* Lối 1: Lập thẳng phiếu điều chuyển (từ phiếu yêu cầu kho mình phụ trách), sang kho khác. */
+  const s1 = mayChu(), a1 = await dienRoiRoi(s1);
+  ra.truoc = JSON.parse(JSON.stringify(a1.chay('XK.ycCh')));
+  a1.chay('window.vgbLapPhieuChuyen("' + KX + '", "' + KN2 + '")'); await nghi(); await nghi(); await nghi();
+  a1.chay('XK.gio = [{ ma: "BAGU", ten: "Bánh Giả 3", dvt: "Cái", ton: 5, sl: 3 }]'); a1.chay('scrXkCkNew()'); await nghi(); await nghi();
+  await a1.bam('#vxLuu');
+  const l1 = s1.cuoi('vagabond.xuat_kho.luu_dieu_chuyen');
+  ra.lap_thang = l1 ? { kho_nhan: l1.kho_nhan, yeu_cau_ch: l1.yeu_cau_ch } : null;
+  /* Lối 2: nút + ở danh sách Xuất điều chuyển. */
+  const s2 = mayChu(), a2 = await dienRoiRoi(s2);
+  a2.chay('scrXkCkList()'); await nghi(); await nghi(); await nghi();
+  await a2.bam('#vgbFab'); await nghi(); await nghi(); await nghi();
+  ra.nut_cong = JSON.parse(JSON.stringify(a2.chay('[XK.ycCh, XK.gio.length]')));
+  /* Lối 3: nút Soạn hàng (kho xuất) trên phiếu yêu cầu điều chuyển. */
+  const s3 = mayChu(), a3 = await dienRoiRoi(s3);
+  a3.chay('scrMRView("MR-GIA-DC", { key: "Material Transfer" })'); await nghi(); await nghi(); await nghi();
+  await a3.bam('#vSoan'); await nghi(); await nghi(); await nghi(); await nghi();
+  ra.soan_hang = JSON.parse(JSON.stringify(a3.chay('[XK.ycCh, XK.yc, XK.khoNhan]')));
+  /* Giữ nối khi chỉ vẽ lại màn (quay về từ màn chọn hàng). */
+  const s4 = mayChu(), a4 = await dienRoiRoi(s4);
+  a4.chay('scrXkCkNew()'); await nghi(); await nghi(); await nghi();
+  ra.ve_lai_giu = JSON.parse(JSON.stringify(a4.chay('XK.ycCh')));
   return ra;
 }
 

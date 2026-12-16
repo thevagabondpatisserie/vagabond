@@ -7271,8 +7271,7 @@ function vxKhoXuatOpt(ds, chon) {
 }
 try {
   window.vgbLapPhieuChuyen = function (khoXuat, khoNhan) {
-    XK.gio = []; XK.ghiChu = ''; XK.yc = '';
-    XK.kho = khoXuat || ''; XK.khoNhan = khoNhan || '';
+    ckPhieuMoi(khoXuat || '', khoNhan || '', '');
     go(scrXkCkNew);
   };
 } catch (eW) { }
@@ -7723,7 +7722,7 @@ async function scrXkCkList() {
   var body = frame('Xuất điều chuyển',
     vxTabsHtml(TB, XK.tabC, dem) + '<div class="vxf" id="vxLst">' + listHtml() + '</div>', {
     fab: 1,
-    onFab: function () { XK.gio = []; XK.khoNhan = ''; XK.ghiChu = ''; XK.yc = ''; go(scrXkCkNew); }
+    onFab: function () { ckPhieuMoi(null, '', ''); go(scrXkCkNew); }
   });
   body.onclick = function (e) {
     var tb = e.target.closest('[data-tb]');
@@ -7778,6 +7777,17 @@ function ckGhepGio(gio, moi, ghiDe) {
     them++;
   }
   return them;
+}
+
+/* Bắt đầu một phiếu điều chuyển MỚI (Codex #807 vòng 2): xoá giỏ, ghi chú,
+   phiếu yêu cầu đang chọn VÀ danh sách phiếu yêu cầu cửa hàng đã nối (ycCh),
+   để phiếu mới không nối nhầm yêu cầu của lần trước. khoXuat null = giữ kho
+   xuất đang nhớ. Quay lại từ màn chọn hàng hay mở tiếp bản nháp KHÔNG đi qua
+   đây nên vẫn giữ ycCh. */
+function ckPhieuMoi(khoXuat, khoNhan, yc) {
+  XK.gio = []; XK.ghiChu = ''; XK.yc = yc || ''; XK.ycCh = [];
+  if (khoXuat != null) XK.kho = khoXuat;
+  if (khoNhan != null) XK.khoNhan = khoNhan;
 }
 
 /* THUẦN: dòng gửi lên máy chủ, bỏ món để 0. */
@@ -8385,10 +8395,7 @@ async function scrMRView(name, T) {
       : (canGiaoBep(d, dlv) ? { footer: '<button class="btn" id="vGiao">🚚 Giao hàng sang ' + h(shortWh(d.set_warehouse)) + '</button>' } : {}))));
   var sn = document.getElementById('vSoan');
   if (sn) sn.onclick = function () {
-    XK.gio = []; XK.ghiChu = '';
-    XK.yc = d.name;
-    XK.kho = d.set_from_warehouse || '';
-    XK.khoNhan = d.set_warehouse || '';
+    ckPhieuMoi(d.set_from_warehouse || '', d.set_warehouse || '', d.name);
     go(scrXkCkNew);
   };
   var rc = document.getElementById('vRecv');
