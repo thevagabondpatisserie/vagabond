@@ -47,6 +47,28 @@ def da_co_du_ban(dong):
 	return bool((dong or {}).get("du_ban_luc"))
 
 
+def ap_du_ban(dong, doi):
+	"""Các dòng mùa vụ sau khi áp dự bán MỚI (chưa ghi). THUẦN.
+
+	doi: [{ma, du_ban}] (du_ban None là xoá số đã nhập). Dùng để tính kế hoạch
+	"sẽ có" khi một tệp Excel đổi cả Dự bán lẫn Số mua: Số mua trong tệp phải
+	được soát với kế hoạch theo dự bán của chính tệp đó, không phải kế hoạch cũ.
+	Không sửa danh sách gốc."""
+	moi = {str((x or {}).get("ma") or "").strip(): (x or {}).get("du_ban") for x in doi or []}
+	ra = []
+	for d in dong or []:
+		d = dict(d)
+		ma = str(d.get("ma_hang") or "").strip()
+		if ma in moi:
+			if moi[ma] is None:
+				d["du_ban"], d["du_ban_luc"] = 0, None
+			else:
+				d["du_ban"] = int(moi[ma])
+				d["du_ban_luc"] = d.get("du_ban_luc") or "sắp ghi"
+		ra.append(d)
+	return ra
+
+
 def nhu_cau_banh(dong, dinh_muc):
 	"""Mỗi bánh của mùa còn phải làm bao nhiêu.
 
@@ -529,12 +551,16 @@ def _doc_cong_thuc(goc):
 	return ct, dong, trong_cay
 
 
-def _tinh(mua):
-	"""Kế hoạch đầy đủ của một mùa (chưa lọc theo quyền)."""
+def _tinh(mua, du_ban_moi=None):
+	"""Kế hoạch đầy đủ của một mùa (chưa lọc theo quyền).
+
+	du_ban_moi: [{ma, du_ban}] thì tính theo dự bán sắp ghi (xem ap_du_ban)."""
 	from vagabond.duyet_ycmh import boi_canh_hang
 
 	doc = frappe.get_doc("Vagabond Mua Vu", mua)
 	dong = [d.as_dict() for d in doc.dong]
+	if du_ban_moi:
+		dong = ap_du_ban(dong, du_ban_moi)
 	dinh_muc = [m.as_dict() for m in doc.get("dinh_muc") or []]
 	banh = nhu_cau_banh(dong, dinh_muc)
 	can = {b["ma"]: b["can_lam"] for b in banh if b["can_lam"] > 0}
@@ -826,10 +852,23 @@ def nhap_excel(mua=None, b64=None, that_su=0):
 		ra["du_ban"] = [{"ma": x["ma"], "ten": ten.get(x["ma"], x["ma"]), "cu": cu.get(x["ma"]), "moi": x["du_ban"]} for x in doi]
 	if h_nvl is not None:
 		if _duoc_mua():
-			s = doc_bang_so_mua(h_nvl, [x["ma"] for x in kq["nvl"] if x["trang_thai"] == "thieu"])
+			# Tệp đổi cả Dự bán: Số mua soát với kế hoạch THEO DỰ BÁN MỚI của tệp (món
+			# đang đủ có thể thành thiếu, số máy gợi ý đổi), giống hệt nhau ở lượt
+			# xem trước và lượt ghi. Dự bán còn lỗi thì giữ kế hoạch hiện có.
+			sap = [{"ma": x["ma"], "du_ban": x["moi"]} for x in ra["du_ban"]]
+			ke = _tinh(mua, sap) if (sap and not ra["loi"]) else kq
+			s = doc_bang_so_mua(h_nvl, [x["ma"] for x in ke["nvl"] if x["trang_thai"] == "thieu"])
 			ra["loi"] += s["loi"]
-			goi_y = {x["ma"]: x["so_mua"] for x in kq["nvl"]}
-			ra["sua"] = {m: v for m, v in s["sua"].items() if abs(v - goi_y.get(m, 0)) > EPS}
+			goi_y = {x["ma"]: x["so_mua"] for x in ke["nvl"]}
+			# Ô Số mua người dùng KHÔNG sửa vẫn mang số máy gợi ý lúc xuất tệp (kế hoạch
+			# cũ). Ô nào còn đúng số cũ đó thì coi là chưa sửa và theo số mới; chỉ ô
+			# khác cả số cũ lẫn số mới mới là số người dùng chủ động gõ.
+			goi_y_cu = {x["ma"]: x["so_mua"] for x in kq["nvl"]}
+			ra["sua"] = {m: v for m, v in s["sua"].items()
+				if abs(v - goi_y.get(m, 0)) > EPS and abs(v - goi_y_cu.get(m, 0)) > EPS}
+			if sap and ke is not kq:
+				ra["bo_qua"].append("Dự bán đổi nên máy tính lại Số mua theo dự bán mới. Ô Số mua nào trong tệp còn "
+					"nguyên số lúc xuất thì theo số mới; ô bạn đã sửa thì giữ số của bạn.")
 		else:
 			ra["bo_qua"].append("Sheet %s chỉ Thu mua nhập được, máy bỏ qua." % TEN_SHEET_NVL)
 	ra["so_loi"] = len(ra["loi"])

@@ -348,6 +348,27 @@ def _nguon():
 	dung("Sales không nhận giá và nguyên liệu", 'kq["btp"], kq["nvl"] = [], []' in inspect.getsource(k.xem))
 
 
+@ca("v851 Codex #816: dự bán sắp ghi từ tệp Excel được áp lên bản sao các dòng (số mới, xoá số, số 0), không sửa dòng gốc, để Số mua soát theo kế hoạch mới")
+def _ap_du_ban():
+	goc = [{"ma_hang": "B1", "du_ban": 10, "du_ban_luc": "2026-12-01 08:00:00"}, {"ma_hang": "B2", "du_ban": 0, "du_ban_luc": None},
+		{"ma_hang": "B3", "du_ban": 7, "du_ban_luc": "2026-12-01 08:00:00"}, {"ma_hang": "B4", "du_ban": 0, "du_ban_luc": None}]
+	moi = k.ap_du_ban(goc, [{"ma": "B1", "du_ban": 100}, {"ma": "B2", "du_ban": 0}, {"ma": "B3", "du_ban": None}])
+	la("dòng gốc không đổi", [d["du_ban"] for d in goc], [10, 0, 7, 0])
+	la("số mới", [(d["ma_hang"], d["du_ban"], k.da_co_du_ban(d)) for d in moi], [("B1", 100, True), ("B2", 0, True), ("B3", 0, False), ("B4", 0, False)])
+	nc = {x["ma"]: x["can_lam"] for x in k.nhu_cau_banh(moi, [])}
+	la("nhu cầu tính theo số mới", nc, {"B1": 100, "B2": 0, "B3": 0, "B4": 0})
+	la("không có gì đổi thì giữ nguyên", k.ap_du_ban(goc, []), goc)
+
+
+@ca("v851 app (Codex #816): màn Kế hoạch mua hàng chạy trên CẢ app ghép thật: Tab qua nhiều ô khi mạng chậm không mất số đang gõ, bảng máy tính có ảnh món")
+def _node_trang():
+	import subprocess
+
+	goc = os.path.dirname(os.path.abspath(__file__))
+	r = subprocess.run(["node", os.path.join(goc, "hanh_vi", "ke_hoach_mua_trang_851.js")], capture_output=True, text=True)
+	la("ke_hoach_mua_trang_851.js", (r.returncode, r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr[-300:]), (0, "7 ca dat, 0 ca hong, tong 7 ca."))
+
+
 @ca("v851 app: màn Kế hoạch mua hàng và nút Nhập từ Excel của phiếu Đề xuất công thức chạy bộ kiểm hành vi node")
 def _node():
 	import subprocess

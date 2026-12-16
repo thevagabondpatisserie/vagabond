@@ -31,7 +31,7 @@ var g = {
 };
 vm.createContext(g);
 ['khmGiuSua', 'khmSoMua', 'khmTien', 'khmSeMua', 'khmDonViMua', 'khmChip', 'khmKhoaLoc', 'khmDsLoc', 'khmLoc', 'khmDocSo', 'khmSt', 'khmChips',
-  'khmDsNhac', 'khmTomTatNhap', 'khmLaRong', 'khmDuocNhapDb', 'khmTheNvl', 'khmTheDb', 'khmBang'].forEach(function (t) { vm.runInContext(layHam(SRC, t), g); });
+  'khmDsNhac', 'khmTomTatNhap', 'khmLaRong', 'khmDuocNhapDb', 'khmTheNvl', 'khmTheDb', 'khmOTen', 'khmBang'].forEach(function (t) { vm.runInContext(layHam(SRC, t), g); });
 vm.runInContext(layHam(SRC72, 'dxTomTatExcel'), g);
 
 var ket = { dat: 0, hong: 0 };

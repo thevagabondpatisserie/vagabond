@@ -273,3 +273,41 @@ def _():
 		la("bánh nhận số mới từ tệp", frappe.db.get_value("Vagabond Mua Vu Dong", {"parent": w.mua, "ma_hang": w.b}, "du_ban"), 12)
 		dung("tệp không phải Excel bị từ chối", "Không đọc được tệp" in _nem(
 			lambda: kh.nhap_excel(w.mua, base64.b64encode(b"khong phai excel").decode(), 0)))
+
+
+@ca("v851 Codex #816: tệp Excel đổi cả Dự bán lẫn Số mua: Số mua soát theo kế hoạch của dự bán MỚI (món đang đủ thành thiếu vẫn nhận số gõ tay), ô không sửa theo số mới, xem trước và ghi cho cùng kết quả")
+def _():
+	from openpyxl import load_workbook
+
+	w = _the_gioi(ton_nvl1=1000)
+	with _khung(w):
+		_du_ban(w, b=10, h=5)
+		kq = kh.xem(w.mua)
+		# 16 bánh x 50 = 800, tồn 1000: nguyên liệu của bánh đang ĐỦ.
+		la("trước khi nhập: nguyên liệu của bánh đủ", (_nvl(kq, w.n1)["trang_thai"], _nvl(kq, w.n1)["so_mua"]), ("du", 0.0))
+		wb = load_workbook(io.BytesIO(base64.b64decode(kh.xuat_excel(w.mua)["b64"])))
+
+		def sua(sheet, cot, ma, gia_tri):
+			ws = wb[sheet]
+			dau = [c.value for c in ws[1]]
+			for r in ws.iter_rows(min_row=2):
+				if r[0].value == ma:
+					r[dau.index(cot)].value = gia_tri
+
+		# Dự bán bánh 10 thành 20: (20 + 10 - 4) x 50 = 1300, thiếu 300. Người dùng gõ mua 450.
+		sua(kh.TEN_SHEET_DU_BAN, "Dự bán", w.b, 20)
+		sua(kh.TEN_SHEET_NVL, "Số mua", w.n1, 450)
+		buf = io.BytesIO()
+		wb.save(buf)
+		b64 = base64.b64encode(buf.getvalue()).decode()
+		thu = kh.nhap_excel(w.mua, b64, 0)
+		la("xem trước: món vừa thành thiếu nhận số gõ tay; ô không sửa (N2) không vào", thu["sua"], {w.n1: 450.0})
+		la("xem trước chưa ghi dự bán", frappe.db.get_value("Vagabond Mua Vu Dong", {"parent": w.mua, "ma_hang": w.b}, "du_ban"), 10)
+		dung("có câu nói rõ máy tính lại Số mua theo dự bán mới", any("dự bán mới" in x for x in thu["bo_qua"]))
+		that = kh.nhap_excel(w.mua, b64, 1)
+		la("lượt ghi cho cùng kết quả với lượt xem trước", that["sua"], thu["sua"])
+		kq = kh.xem(w.mua)
+		n1, n2 = _nvl(kq, w.n1), _nvl(kq, w.n2)
+		la("sau khi ghi: thiếu 300 theo dự bán mới", (n1["can"], n1["thieu"], n1["trang_thai"]), (1300.0, 300.0, "thieu"))
+		# N2: 26 bánh x 200 = 5200 bán thành phẩm, 5,2 lần x 300 = 1560; ô trong tệp còn số cũ 960 nên theo số mới.
+		la("ô không sửa theo số máy mới", (round(n2["thieu"], 3), n2["so_mua"]), (1560.0, 1560.0))

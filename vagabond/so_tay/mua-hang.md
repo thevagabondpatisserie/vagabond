@@ -203,6 +203,7 @@ Thay vì gõ từng ô trên màn, xuất tệp ra, sửa trong Excel rồi nh�
 
 **Lưu ý**
 - Ô để trống trong tệp là giữ nguyên số đang có.
+- Tệp đổi cả Dự bán: hệ thống tính lại Số mua theo dự bán mới. Ô Số mua còn nguyên số lúc xuất thì theo số mới, ô đã sửa thì giữ số đã sửa.
 - Sales chỉ nhận sheet Dự bán, không có giá và nguyên liệu.
 
 ## Sửa phiếu yêu cầu mua máy soạn rồi gửi duyệt
