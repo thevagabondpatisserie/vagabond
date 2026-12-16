@@ -361,7 +361,8 @@ def _nap_mb():
 	man = _nap(lo, tep, chu)
 	la("đọc đủ lệnh thành công", (man["nap"]["co_bang"], man["nap"]["khong_doc"], man["nap"]["thanh_cong"], man["nap"]["so_dong"], man["nap"]["unc_moi"]), (True, 0, 2, 2, 2))
 	for (_hd, h), f in zip(cap, ft):
-		la("%s có đúng một UNC của MB" % h.name, [x.file_name for x in ds_unc_tho(h.name)], ["UNC-MB-FT%s.pdf" % f])
+		ds = [x.file_name or "" for x in ds_unc_tho(h.name)]
+		la("%s có đúng một UNC của MB" % h.name, (len(ds), all(x.startswith("UNC-MB-FT%s-" % f) for x in ds)), (1, True))
 	kq = lc._kq_mb(frappe.get_doc(lc.DT, lo["ma"]))
 	la("lô lưu tham chiếu, ngày tạo lệnh và lệnh thành công", (kq["ref"], kq["ngay_tao"], sorted(kq["thanh_cong"])),
 		(ref, today(), sorted(h.name for _hd, h in cap)))

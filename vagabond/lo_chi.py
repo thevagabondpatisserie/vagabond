@@ -2022,9 +2022,13 @@ def _dinh_unc_mb(ho_so, ten_tep, b, ft, ma):
 
 	if frappe.db.get_value(DT_HS, ho_so, "trang_thai") in ("Huy", "Tu choi"):
 		return False
-	ten = "UNC-MB-%s.pdf" % (ft or frappe.generate_hash(length=8))
+	# Tên "UNC-MB-<FT>-<mã lô>.pdf". Frappe có thể dán đuôi mã băm ngay trước
+	# ".pdf" lúc lưu, nên nhận tờ đã đính theo phần đầu "UNC-MB-<FT>-" (có gạch
+	# chặn sau FT), không theo tên đầy đủ.
+	goc = "UNC-MB-%s-" % (ft or frappe.generate_hash(length=8))
+	ten = goc + "%s.pdf" % ma
 	cu = tt.ds_unc_tho(ho_so)
-	if any((f.file_name or "") == ten for f in cu):
+	if ft and any((f.file_name or "").startswith(goc) for f in cu):
 		return False
 	f = frappe.get_doc({"doctype": "File", "file_name": ten, "content": b, "is_private": 1,
 		"attached_to_doctype": DT_HS, "attached_to_name": ho_so})
