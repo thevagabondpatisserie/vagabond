@@ -1,7 +1,7 @@
-/* v859 (#793 Gỡ cấn): hộp xác nhận Gỡ hoá đơn đã nối ghi số trước và sau; tờ nằm trong vùng sổ
+/* v862 (#793 Gỡ cấn): hộp xác nhận Gỡ hoá đơn đã nối ghi số trước và sau; tờ nằm trong vùng sổ
  * đã khoá thì không có nút, ghi lý do. Dùng lại màn giả của v830. Dữ liệu bịa.
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_859_go_can.cjs --che-do bat \
- *     --khung 390x844 --ra /tmp/anh859
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_862_go_can.cjs --che-do bat \
+ *     --khung 390x844 --ra /tmp/anh862
  */
 'use strict';
 var goc = require('./kich_ban_830_go_hoa_don.cjs');
@@ -27,6 +27,6 @@ async function denXacNhan(t) {
   if (chu.indexOf('1.650.000') < 0 || chu.indexOf('Hoá đơn còn nợ') < 0) throw new Error('hộp xác nhận thiếu số trước sau: ' + chu);
 }
 module.exports = [
-  { ten: 'v859-xac-nhan-go', cho: '.gwrap', du_lieu: SO, mo: denXacNhan },
-  { ten: 'v859-so-da-khoa', cho: '.gwrap', du_lieu: KHOA, mo: function (t) { return goc[0].mo(t, '[data-gokhoa]'); } }
+  { ten: 'v862-xac-nhan-go', cho: '.gwrap', du_lieu: SO, mo: denXacNhan },
+  { ten: 'v862-so-da-khoa', cho: '.gwrap', du_lieu: KHOA, mo: function (t) { return goc[0].mo(t, '[data-gokhoa]'); } }
 ];
