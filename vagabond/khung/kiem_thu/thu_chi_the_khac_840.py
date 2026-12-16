@@ -188,3 +188,103 @@ def _():
 			nem(nhan, lambda ten=ten: CK._kiem_tk("CT", ten, "3411 - THE"))
 	with patch.object(CK.frappe.db, "get_value", lambda *x, **k: tk(account_type="Expense Account")):
 		CK._kiem_tk("CT", "6427 - CP", "3411 - THE")
+
+
+@ca("v851 Codex #811: cả bốn API chi thẻ chặn dòng của pháp nhân người dùng không được xem, trước khi trả hay ghi gì")
+def _():
+	from vagabond import doi_soat_vendor as V
+	hang = [NS(name="F1", nguon="N1", loai="phat_sinh", ma_su_kien="0000:2026-11-03:2026-11-05:FRAPPE:100:1", mo_ta="FRAPPE",
+		thuc_nhan=100, thay_bang="", company="CT2", nhom="Thẻ tín dụng", trang_thai="Đã nhận", duong_vao="Từ thư")]
+	ghi = []
+
+	def khong_duoc(*a, **k):
+		ghi.append(a)
+		raise AssertionError("không được tới bước này")
+	with patch.object(CK.frappe.db, "sql", lambda q, a=None, **k: hang if "tabVagabond Doi Soat Dong` d join" in q else []), \
+			patch.object(V, "_cong_ty_xem", lambda: ["CT"]), patch.object(CK.BN, "kiem_quyen", lambda q, v: None), \
+			patch.object(CK.frappe, "PermissionError", PermissionError, create=True), \
+			patch.object(CK, "_giao_dich", khong_duoc), patch.object(CK.BN, "khoa_ban_ghi", khong_duoc):
+		for ten, ham in (("soạn", lambda: CK.soan_chi_the("F1")), ("lập", lambda: CK.lap_chi_the("F1", "6427", 1)),
+				("ghi sổ", lambda: CK.ghi_so_chi_the("F1")), ("trả lời nghi trùng", lambda: CK.quyet_trung_the("F1", "trung:x", "mot", "lý do"))):
+			try:
+				ham()
+				dung("%s phải bị chặn" % ten, False)
+			except AssertionError:
+				dung("%s chặn trước khi đọc giao dịch" % ten, False)
+			except Exception as e:
+				dung("%s: chặn vì pháp nhân" % ten, "pháp nhân" in str(e))
+	la("không bước nào chạy sau chặn", ghi, [])
+
+
+def _hai_ban(dv2="FRAPPE CLOUD SG"):
+	from vagabond.khung.kiem_thu.thu_doi_soat_giao_dien_836 import _dong_the
+	return [_dong_the("A1", "TAY", "FRAPPE CLOUD", 1343742), _dong_the("B1", "THU", dv2, 1343742)]
+
+
+@ca("v851 Codex #811: giao dịch nghi trùng (khác chữ giữa hai bản) bị chặn lập, soạn thì hỏi; trả lời Một giao dịch thì hai dòng ra MỘT khoá chứng từ")
+def _():
+	from vagabond import chi_phi_meta as M
+	from vagabond.khung.kiem_thu.thu_doi_soat_giao_dien_836 import _gd_meta
+	dong = _hai_ban()
+	gd = _gd_meta(dong)
+	la("chưa quyết: hai giao dịch, cả hai còn câu hỏi", [bool(g.get("can_quyet")) for g in gd], [True, True])
+	r = NS(name="A1", loai="phat_sinh", ma_su_kien=dong[0]["ma_su_kien"], company="CT")
+	with patch.object(CK, "giao_dich_the", lambda cty, ky: gd):
+		nem("lập bị chặn khi còn nghi trùng", lambda: CK._giao_dich(r))
+		la("soạn trả giao dịch kèm câu hỏi", bool(CK._giao_dich(r, cho_quyet=True).get("can_quyet")), True)
+	kq = gd[0]["can_quyet"]["khoa_quyet"]
+	sk = {"name": None}
+	ra = []
+	for d in dong:
+		sk = M.tach_su_kien(d["ma_su_kien"])
+		ra.append({"name": d["name"], "nguon": d["nguon"], "the4": sk["the4"], "ngay_gd": sk["ngay_gd"], "ngay_bt": sk["ngay_bt"],
+			"dv": sk["dv"], "tien": sk["tien"], "n": sk["n"], "phan_loai": M.phan_loai(d["loai"], sk["dv"]), "purchase_invoice": ""})
+	mot = M.gop_giao_dich(ra, {kq: {"gia_tri": "mot"}})
+	la("Một giao dịch: một khoá, hai dòng bằng chứng", [(len(mot), sorted(mot[0]["bang_chung"]))], [(1, ["A1", "B1"])])
+	la("hai dòng tìm ra cùng giao dịch", CK.tim_giao_dich(mot, "A1")["khoa"], CK.tim_giao_dich(mot, "B1")["khoa"])
+	hai = M.gop_giao_dich(ra, {kq: {"gia_tri": "hai"}})
+	la("Hai giao dịch: hết câu hỏi, hai khoá", ([bool(g.get("can_quyet")) for g in hai], len({g["khoa"] for g in hai})), ([False, False], 2))
+
+
+@ca("v851 Codex #811: trả lời nghi trùng chỉ nhận đúng câu đang hỏi và giá trị hợp lệ; đếm lệch trong khoảng ít..nhiều")
+def _():
+	t = {"loai": "trung", "khoa_quyet": "trung:k"}
+	d = {"loai": "dem", "khoa_quyet": "dem:k", "it": 1, "nhieu": 2}
+	la("các trường hợp", [CK.kiem_quyet(*a) == "" for a in ((t, "trung:k", "mot"), (t, "trung:k", "hai"), (t, "trung:k", "ba"),
+		(t, "trung:khac", "mot"), (None, "trung:k", "mot"), (d, "dem:k", "2"), (d, "dem:k", "3"), (d, "dem:k", "0"), (d, "dem:k", "x"))],
+		[True, True, False, False, False, True, False, False, False])
+
+
+@ca("v851 Codex #811: soạn chứng từ cho giao dịch còn nghi trùng trả câu hỏi, không đọc chứng từ hay gợi ý tài khoản")
+def _():
+	r = NS(name="A1", loai="phat_sinh", company="CT")
+	g = {"khoa": "k", "ngay_gd": "2026-11-03", "dv": "FRAPPE", "tien": 100, "the4": "0000", "bang_chung": ["A1"],
+		"can_quyet": {"loai": "dem", "khoa_quyet": "dem:k", "mo": "Bản này có 2 dòng", "it": 1, "nhieu": 2}}
+
+	def khong(*a, **k):
+		raise AssertionError("không được đọc")
+	with patch.object(CK, "_dong", lambda ten: r), patch.object(CK, "_giao_dich", lambda r, cho_quyet=False: g), \
+			patch.object(CK.BN, "kiem_quyen", lambda q, v: None), patch.object(CK, "_je_cua", khong), patch.object(CK, "_lich_tk", khong):
+		s = CK.soan_chi_the("A1")
+	la("câu hỏi", (s["can_quyet"]["khoa_quyet"], s["can_quyet"]["it"], s["can_quyet"]["nhieu"]), ("dem:k", 1, 2))
+	dung("không có nút ghi", "ghi_duoc" not in s)
+
+
+@ca("v851 Codex #811: đối chiếu mỗi giờ bỏ qua giao dịch còn nghi trùng (không gán chứng từ theo khoá chưa chốt) và đọc quyết định đúng tháng")
+def _():
+	from vagabond import doi_soat_vendor as V
+	dong = [NS(**d) for d in _hai_ban()]
+	bat = {}
+
+	def gd(cty, ky):
+		bat["ky"] = (cty, sorted(ky))
+		return [{"khoa": "k1", "bang_chung": ["A1"], "can_quyet": {"loai": "trung"}}, {"khoa": "k2", "bang_chung": ["B1"]}]
+
+	def je(cty, khoa):
+		bat["khoa"] = sorted(khoa)
+		return {"k2": {"name": "PKT-2", "docstatus": 1}}
+	with patch.object(CK, "giao_dich_the", gd), patch.object(CK, "je_theo_khoa", je):
+		kq = V._chung_tu_chi_the("CT", dong)
+	la("tháng giao dịch", bat["ky"], ("CT", ["2026-11"]))
+	la("chỉ khoá đã chốt", bat["khoa"], ["k2"])
+	la("dòng nghi trùng chưa có chứng từ", (kq["A1"], kq["B1"]["name"]), (None, "PKT-2"))

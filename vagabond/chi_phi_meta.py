@@ -455,16 +455,18 @@ def _bo_phan_marketing(cty):
 	return cc if frappe.db.exists("Cost Center", cc) else (frappe.db.get_value("Company", cty, "cost_center") or "")
 
 
-def _doc_dong_the(cty):
+def _doc_dong_the(cty, nguon_trong=None):
 	"""Dòng sao kê thẻ tín dụng hợp lệ của công ty: bỏ dòng đã bị thay bởi lần nạp
-	sau, bỏ bản chờ giám đốc duyệt hoặc bị từ chối, bỏ tệp lỗi."""
+	sau, bỏ bản chờ giám đốc duyệt hoặc bị từ chối, bỏ tệp lỗi. nguon_trong (v851,
+	Codex #811): chỉ đọc các nguồn này, để ca bench không đọc sao kê thật."""
+	loc = " and n.name in %(ng)s" if nguon_trong else ""
 	rows = frappe.db.sql(
 		"""select d.name, d.nguon, d.loai, d.ma_su_kien, d.ma_don, d.mo_ta, d.thuc_nhan, d.ngay,
 			coalesce(d.purchase_invoice, '') purchase_invoice, n.mau
 		from `tabVagabond Doi Soat Dong` d join `tabVagabond Doi Soat Nguon` n on n.name = d.nguon
 		where n.nhom = 'Thẻ tín dụng' and n.company = %(c)s and coalesce(d.thay_bang, '') = ''
-			and n.trang_thai != 'Lỗi tệp' and coalesce(n.duong_vao, '') not in ('Chờ duyệt', 'Từ chối')""",
-		{"c": cty}, as_dict=True)
+			and n.trang_thai != 'Lỗi tệp' and coalesce(n.duong_vao, '') not in ('Chờ duyệt', 'Từ chối')""" + loc,
+		{"c": cty, "ng": tuple(nguon_trong or ())}, as_dict=True)
 	ra = []
 	for r in rows:
 		sk = tach_su_kien(r.ma_su_kien)

@@ -1615,8 +1615,11 @@ def _chung_tu_chi_the(cty, dong):
 	can = [d.name for d in dong if CK.la_chi_khac(d.loai, (M.tach_su_kien(d.ma_su_kien) or {}).get("dv") or d.mo_ta)]
 	if not can:
 		return {}
+	cac_ky = {str((M.tach_su_kien(d.ma_su_kien) or {}).get("ngay_gd") or "")[:7] for d in dong if d.name in set(can)}
 	khoa = {}
-	for g in M.gop_giao_dich(M._doc_dong_the(cty)):
+	for g in CK.giao_dich_the(cty, cac_ky):
+		if g.get("can_quyet"):
+			continue
 		for ten in g.get("bang_chung") or []:
 			khoa[ten] = g["khoa"]
 	je = CK.je_theo_khoa(cty, {khoa[t] for t in can if t in khoa})

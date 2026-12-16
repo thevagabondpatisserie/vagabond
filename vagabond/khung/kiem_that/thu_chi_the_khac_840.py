@@ -4,16 +4,21 @@ Tầng khung chốt định khoản bằng bản giả. Tầng này hỏi điề
 ERPNext có THẬT SỰ nhận Journal Entry máy soạn (Nợ tài khoản chi kế toán chọn / Có
 3411, hoàn tiền ghi ngược), ghi sổ ra đúng Nợ, Có, số tiền trên GL Entry; một giao
 dịch có ở hai bản sao kê chỉ ra MỘT chứng từ; lập lại cập nhật đúng nháp cũ; đã ghi
-sổ thì chặn lập lần hai; đối soát thẻ ghi Đã nối theo chứng từ đó. Ca chỉ dùng dòng
-sao kê giả của chính nó; dòng sao kê thật giữ nguyên trạng thái.
+sổ thì chặn lập lần hai; đối soát thẻ ghi Đã nối theo chứng từ đó.
+Codex #811: mọi nguồn ĐỌC được cách ly về dữ liệu của ca: dòng sao kê thẻ chỉ đọc
+hai nguồn giả của ca (_doc_dong_the nguon_trong), không đọc quyết định tháng Meta,
+lịch tài khoản đã ghi hay màn Chi phí Meta thật; chứng từ tìm theo khoá băm của
+giao dịch giả nên chỉ ra chứng từ của ca. Dòng sao kê thật giữ nguyên trạng thái.
 Mọi thứ lùi về điểm lưu, xem nen.py. Không chạm hoá đơn điện tử, không sửa dữ liệu cũ.
 """
 
 from datetime import timedelta
+from unittest.mock import patch
 
 import frappe
 from frappe.utils import flt, getdate, nowdate
 
+from vagabond import chi_phi_meta as M
 from vagabond import chi_the_khac as CK
 from vagabond import doi_soat_vendor as V
 from vagabond.khung.kiem_that import nen
@@ -60,7 +65,15 @@ def _chi_the():
 	b = _dong(ct, bang, ngd, nbt, "FRAPPE CLOUD KT840", 1343742)
 	h = _dong(ct, pdf, ngd, nbt, "GRAB*REFUND KT840", -50000, loai="hoan")
 	cua_ca = {a, b, h}
+	doc_goc = M._doc_dong_the
+	with patch.object(M, "_doc_dong_the", lambda cty, nguon_trong=None: doc_goc(cty, nguon_trong=(pdf, bang))), \
+			patch.object(CK, "quyet_dinh_thang", lambda cty, cac_ky: {}), patch.object(CK, "_lich_tk", lambda cty: []), \
+			patch.object(M, "dong_the_theo_meta", lambda cty, cac_ky: {}):
+		_trong_ca(ct, a, b, h, pdf, tkcp, tkcp2, tkthe, ngd)
+	la("dòng sao kê thẻ thật không đổi", _anh_dong_that(cua_ca), that_truoc)
 
+
+def _trong_ca(ct, a, b, h, pdf, tkcp, tkcp2, tkthe, ngd):
 	s = khong_nem("soạn sẵn", lambda: CK.soan_chi_the(a)) or {}
 	la("bản soạn: tiền, chiều, chưa có chứng từ", (s.get("tien"), s.get("chieu"), s.get("je")), (1343742, "chi", ""))
 	kq = khong_nem("lập nháp", lambda: CK.lap_chi_the(a, tkcp2, 0))
@@ -94,4 +107,3 @@ def _chi_the():
 	khong_nem("nối lại dòng thẻ", lambda: V._noi_the(frappe.get_doc("Vagabond Doi Soat Nguon", pdf), dong))
 	la("nối lại theo chứng từ đã ghi sổ", frappe.db.get_value("Vagabond Doi Soat Dong", a, ["trang_thai_khop", "ghi_chu_khop"]),
 		("Đã nối", "Chứng từ chi %s." % je.name))
-	la("dòng sao kê thẻ thật không đổi", _anh_dong_that(cua_ca), that_truoc)

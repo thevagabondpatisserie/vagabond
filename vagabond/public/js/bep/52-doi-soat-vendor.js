@@ -1088,12 +1088,35 @@ async function dsvnTimTkChi() {
   return { ma: tk, ten: r.ten || tk };
 }
 
+async function dsvnQuyetTrung(ten, s) {
+  var q = s.can_quyet, ds;
+  if (q.loai === 'dem') {
+    ds = [];
+    for (var i = +q.it; i <= +q.nhieu; i++) ds.push({ k: String(i), nhan: i + ' giao dịch', mo_ta: 'Ngân hàng trừ thẻ ' + i + ' lần khoản này.', icon: '🔢' });
+  } else {
+    ds = [{ k: 'mot', nhan: 'Một giao dịch', mo_ta: 'Hai bản sao kê ghi cùng một khoản, chỉ khác chữ.', icon: '1️⃣' },
+      { k: 'hai', nhan: 'Hai giao dịch', mo_ta: 'Hai khoản khác nhau, mỗi khoản một chứng từ.', icon: '2️⃣' }];
+  }
+  var gt = await hoiChon('Trả lời trước khi soạn', h(q.mo || ''), ds, null);
+  if (!gt) return;
+  var ly = await hoiChu('Lý do', 'Ghi ngắn để người sau còn đối chiếu.', '', { goi_y: 'Đối chiếu sao kê PDF ngân hàng' });
+  if (ly === null) return;
+  busy(true);
+  try { await api('vagabond.chi_the_khac.quyet_trung_the', { dong: ten, khoa_quyet: q.khoa_quyet, gia_tri: gt, ly_do: ly || '' }); }
+  catch (e) { busy(false); return baoTin(errMsg(e)); }
+  busy(false);
+  return dsvnSoanChi(ten);
+}
+
 async function dsvnSoanChi(ten) {
   var s;
   busy(true);
   try { s = await api('vagabond.chi_the_khac.soan_chi_the', { dong: ten }); }
   catch (e) { busy(false); return baoTin(errMsg(e)); }
   busy(false);
+  /* Codex #811: giao dịch còn nghi trùng hay lệch số dòng giữa hai bản sao kê thì
+     hỏi kế toán trước, không cho lập hai chứng từ cho một khoản. */
+  if (s.can_quyet) return dsvnQuyetTrung(ten, s);
   var tien = money(s.tien) + ' đ';
   var chon = [];
   if (s.je && +s.docstatus === 0 && s.tk_nhap && +s.ghi_duoc) {

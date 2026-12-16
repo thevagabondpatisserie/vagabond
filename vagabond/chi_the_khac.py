@@ -120,6 +120,11 @@ def _dong(ten):
 	if not r:
 		frappe.throw("Không thấy dòng sao kê %s." % ten)
 	r = r[0]
+	# Codex #811 P1: cùng phép kiểm pháp nhân của màn Đối soát (User Permission
+	# Company), TRƯỚC khi trả hay ghi gì; ghi sổ dưới đây bỏ qua quyền doctype.
+	from vagabond import doi_soat_vendor as V
+
+	V._chan_cong_ty(r.company)
 	if r.nhom != "Thẻ tín dụng":
 		frappe.throw("Dòng %s không phải sao kê thẻ tín dụng." % ten)
 	if r.thay_bang or r.trang_thai == "Lỗi tệp" or r.duong_vao in ("Chờ duyệt", "Từ chối"):
@@ -127,8 +132,30 @@ def _dong(ten):
 	return r
 
 
-def _giao_dich(r):
-	"""Giao dịch của dòng theo đúng phép gộp của màn Chi phí Meta (một nguồn)."""
+def quyet_dinh_thang(cty, cac_ky):
+	"""Quyết định nghi trùng, đếm lệch của kế toán, cất ở bản ghi tháng Meta (cùng
+	chỗ màn Chi phí Meta ghi). Khoá quyết định là chuỗi duy nhất nên gộp nhiều tháng."""
+	from vagabond import chi_phi_meta as M
+
+	qd = {}
+	for ky in sorted(set(cac_ky or [])):
+		if BN.ky_hop_le(ky):
+			qd.update(M._quyet_dinh(BN.doc_ban_ghi(BN.LOAI_META, cty, ky)))
+	return qd
+
+
+def giao_dich_the(cty, cac_ky):
+	"""Giao dịch thẻ của công ty theo đúng phép gộp và quyết định của màn Chi phí
+	Meta (một nguồn cho nút Soạn chứng từ chi và lượt đối chiếu mỗi giờ)."""
+	from vagabond import chi_phi_meta as M
+
+	return M.gop_giao_dich(M._doc_dong_the(cty), quyet_dinh_thang(cty, cac_ky))
+
+
+def _giao_dich(r, cho_quyet=False):
+	"""Giao dịch của dòng. Giao dịch còn nghi trùng hay lệch số dòng giữa hai bản
+	sao kê (can_quyet) thì chặn lập và ghi sổ (Codex #811 P1): kế toán quyết trước
+	bằng quyet_trung_the. cho_quyet=True trả giao dịch kèm can_quyet để soạn hỏi."""
 	from vagabond import chi_phi_meta as M
 
 	sk = M.tach_su_kien(r.ma_su_kien)
@@ -136,10 +163,28 @@ def _giao_dich(r):
 		frappe.throw("Dòng %s thiếu căn cước giao dịch thẻ (ngày, đơn vị, số tiền)." % r.name)
 	if not la_chi_khac(r.loai, sk["dv"]):
 		frappe.throw("Dòng %s không phải chi thẻ ngoài Meta. Dòng Meta ghi ở màn Chi phí Meta." % r.name)
-	g = tim_giao_dich(M.gop_giao_dich(M._doc_dong_the(r.company)), r.name)
+	g = tim_giao_dich(giao_dich_the(r.company, [str(sk["ngay_gd"])[:7]]), r.name)
 	if not g:
 		frappe.throw("Không ghép được dòng %s vào giao dịch thẻ. Bấm Đối chiếu lại ở nguồn rồi thử lại." % r.name)
+	if g.get("can_quyet") and not cho_quyet:
+		frappe.throw("Giao dịch này chưa rõ là một hay hai giao dịch giữa hai bản sao kê: %s Bấm Soạn chứng từ chi để "
+			"trả lời trước." % g["can_quyet"].get("mo", ""))
 	return g
+
+
+def kiem_quyet(can_quyet, khoa_quyet, gia_tri):
+	"""THUẦN. Quyết định gửi lên có đúng câu đang hỏi của giao dịch không, giá trị
+	hợp lệ không. Trả câu lỗi hay rỗng."""
+	if not can_quyet or can_quyet.get("khoa_quyet") != khoa_quyet:
+		return "Giao dịch này không còn câu hỏi đó. Mở lại dòng."
+	gia_tri = str(gia_tri or "").strip()
+	if can_quyet.get("loai") == "trung":
+		return "" if gia_tri in ("mot", "hai") else "Chọn một giao dịch hay hai giao dịch."
+	if can_quyet.get("loai") == "dem":
+		if not gia_tri.isdigit() or not int(can_quyet.get("it") or 0) <= int(gia_tri) <= int(can_quyet.get("nhieu") or 0):
+			return "Số giao dịch phải từ %s tới %s." % (can_quyet.get("it"), can_quyet.get("nhieu"))
+		return ""
+	return "Loại câu hỏi không hợp lệ."
 
 
 def _je_cua(cty, ma):
@@ -209,7 +254,12 @@ def soan_chi_the(dong):
 	gợi ý tài khoản, chứng từ đã có. Chỉ đọc."""
 	BN.kiem_quyen(BN.QUYEN_LAP, "soạn chứng từ chi thẻ")
 	r = _dong(dong)
-	g = _giao_dich(r)
+	g = _giao_dich(r, cho_quyet=True)
+	if g.get("can_quyet"):
+		cq = g["can_quyet"]
+		return {"dong": r.name, "ngay": g["ngay_gd"], "dv": g["dv"], "tien": abs(int(g["tien"])),
+			"can_quyet": {"loai": cq.get("loai"), "khoa_quyet": cq.get("khoa_quyet"), "mo": cq.get("mo"),
+				"it": cq.get("it"), "nhieu": cq.get("nhieu")}}
 	je = _je_cua(r.company, ma_tu_lap(g["khoa"]))
 	goi_y = goi_y_tai_khoan(g["dv"], _lich_tk(r.company))
 	tk_nhap = ""
@@ -288,3 +338,36 @@ def ghi_so_chi_the(dong):
 	je.submit()
 	_danh_dau_dong(g["bang_chung"], je)
 	return {"ok": 1, "journal_entry": je.name, "docstatus": je.docstatus}
+
+
+@frappe.whitelist()
+def quyet_trung_the(dong, khoa_quyet, gia_tri, ly_do=None):
+	"""Kế toán trả lời nghi trùng (một hay hai giao dịch) hoặc đếm lệch giữa hai
+	bản sao kê cho giao dịch thẻ không thuộc Meta. Ghi vào bản ghi tháng Meta của
+	đúng pháp nhân, đúng tháng giao dịch (cùng chỗ màn Chi phí Meta đọc), có khoá."""
+	import json
+
+	from frappe.utils import now_datetime
+
+	BN.kiem_quyen(BN.QUYEN_LAP, "trả lời nghi trùng sao kê thẻ")
+	if not (ly_do or "").strip():
+		frappe.throw("Ghi lý do để người sau còn đối chiếu.")
+	r = _dong(dong)
+	g = _giao_dich(r, cho_quyet=True)
+	ky = str(g["ngay_gd"])[:7]
+	bg = BN.khoa_ban_ghi(BN.LOAI_META, r.company, ky)
+	# Đọc lại sau khoá: người khác vừa trả lời thì câu hỏi đã hết.
+	g = _giao_dich(r, cho_quyet=True)
+	loi = kiem_quyet(g.get("can_quyet"), khoa_quyet, gia_tri)
+	if loi:
+		frappe.throw(loi)
+	from vagabond import chi_phi_meta as M
+
+	qd = M._quyet_dinh(bg)
+	qd[khoa_quyet] = {"gia_tri": str(gia_tri).strip(), "ly_do": ly_do.strip()[:300], "boi": frappe.session.user,
+		"luc": str(now_datetime())}
+	bg.quyet_dinh = json.dumps(qd, ensure_ascii=False)
+	bg.flags.vgb_tu_lap = True
+	bg.flags.ignore_permissions = True
+	bg.save(ignore_permissions=True)
+	return {"ok": 1}
