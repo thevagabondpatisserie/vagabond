@@ -15,6 +15,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v838
 - Thiết bị và bảo trì: vệ sinh, báo hỏng, sửa tủ đông, tủ mát, máy lạnh
 
+## v837
+- Nhận đơn khách gọi món tại bàn qua QR
+- Chọn tiếng chuông báo đơn gọi món tại bàn
+
 ## v835
 - Báo cáo BC19: đơn web đến từ Google và các kênh khác
 
