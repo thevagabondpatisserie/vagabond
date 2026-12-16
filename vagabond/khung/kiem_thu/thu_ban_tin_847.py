@@ -114,17 +114,17 @@ def _ten_muc():
 	return ten
 
 
-@ca("v854 bản tin thật: mọi bản từ v854 viết gọn và mọi mục được trỏ có trong sổ tay")
+@ca("v854 bản tin thật: mọi bản từ v865 viết gọn và mọi mục được trỏ có trong sổ tay")
 def _that():
 	ban = p.doc_tat_ca()
-	dung("có bản v854", 854 in ban)
+	dung("có bản v865 (bản đầu có bản tin, số trong đợt gộp 874)", 865 in ban)
 	ten = _ten_muc()
-	for so in sorted(s for s in ban if s >= 854):
+	for so in sorted(s for s in ban if s >= 865):
 		b = ban[so]
 		la("v%d gọn" % so, p.loi_ban_tin(b), [])
 		muc = [x["muc"] for x in b["moi"] if x["muc"]] + [x["muc"] for ds in b["viec"].values() for x in ds]
 		la("v%d trỏ mục có thật" % so, sorted(set(m for m in muc if m not in ten)), [])
-	la("v854 có Mới và việc cho đủ bốn nhóm", [bool(ban[854]["moi"]), sorted(ban[854]["viec"])], [True, sorted(p.NHOM)])
+	la("v865 có Mới và việc cho đủ bốn nhóm", [bool(ban[865]["moi"]), sorted(ban[865]["viec"])], [True, sorted(p.NHOM)])
 
 
 @ca("v854 bản tin: cửa ban_tin, cac_ban trả đúng dạng cho app")

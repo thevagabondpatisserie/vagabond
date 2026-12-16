@@ -142,7 +142,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Nối hoá đơn về sau vào phiếu chi trả trước
 
 ## v824
-- Ca phát sinh chuẩn 8 tiếng và nhật ký sửa giờ
+- Ca phát sinh theo giờ tháng và nhật ký sửa giờ
 - Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
 
 ## v823

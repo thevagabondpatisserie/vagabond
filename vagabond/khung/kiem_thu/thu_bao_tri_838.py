@@ -189,7 +189,7 @@ def _noi():
 	dung("nhân viên không có vai bán hàng vẫn thấy việc bảo trì", "bao_tri" in vcl.VIEC_KHONG_CAN_BAN_HANG)
 	pt = io.open(os.path.join(GOC, "patches.txt"), encoding="utf-8").read()
 	dung("patches.txt có bản vá tin", "vagabond.patches.v838_tin_bao_tri" in pt)
-	dung("patches.txt có dong_bo_cau_truc #v851", "vagabond.patches.dong_bo_cau_truc #v851" in pt)
+	dung("patches.txt có dong_bo_cau_truc #v863", "vagabond.patches.dong_bo_cau_truc #v863" in pt)
 	for dt in ("vagabond_thiet_bi", "vagabond_bao_tri"):
 		j = json.load(io.open(os.path.join(GOC, "vagabond", "doctype", dt, dt + ".json"), encoding="utf-8"))
 		dung("%s chỉ System Manager ghi" % dt, all(p.get("role") == "System Manager" or not p.get("write") for p in j["permissions"]))
