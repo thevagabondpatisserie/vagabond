@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v862
+- Gỡ hoá đơn đã nối nhầm vào phiếu chi
+- Dự chi công nợ: đợt trả nhà cung cấp ngày 10 và 20
+
 ## v861
 - Lô chi MB: tên ngân hàng có chi nhánh và khai tài khoản ngay trên lô
 - Lô chi MB: MB trừ cả lô một dòng sao kê

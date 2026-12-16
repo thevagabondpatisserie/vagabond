@@ -489,6 +489,7 @@ Trước đây: mỗi nhà cung cấp một thẻ mở sẵn mọi hoá đơn, t
 **Lưu ý**
 - Kế toán hay giám đốc trả lại thì đợt về Thu mua, có lý do ở đầu màn.
 - Phí sàn (Grab, ShopeeFood) cấn trừ vào tiền sàn trả nên không có trong đợt.
+- Chữ cam "Trả trước chưa nối": nhà còn tiền chi trước chưa nối hoá đơn. Nhờ kế toán nối trước khi duyệt để không trả hai lần.
 
 ## Dự chi công nợ: sau khi giám đốc duyệt đợt
 Từ khoá: duyệt đợt, duyệt dự chi, APP nháp, bổ sung chứng từ, duyệt lệnh tiền, danh sách chuyển khoản
