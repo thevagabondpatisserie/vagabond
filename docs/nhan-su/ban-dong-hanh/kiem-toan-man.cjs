@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const { taoLogic, dichTha, hatCai, taoAm } = require('./toan-man.js');
+const { taoLogic, dichTha, hatCai, taoAm, KIEU, HINH, viTriHat, trenDay, dangGo } = require('./toan-man.js');
 let count = 0;
 function test(name, run) { run(); count++; console.log('Đạt: ' + name); }
 function fresh(man) { const sounds = []; const l = taoLogic(k => sounds.push(k)); l.open(man); return { l, s: l.state, sounds }; }
@@ -55,17 +55,16 @@ test('Ba bộ đệm hữu hạn, đúng độ dài, không clipping và về im
     assert.ok(a.every(x => Number.isFinite(x) && Math.abs(x) < 1)); assert.ok(Math.abs(a[a.length - 1]) < .001);
   }
 });
-test('Đóng gói không src ngoài, escape thẻ script và JS vẫn phân tích được', () => {
-  const pack = require('./dong-goi-toan-man.cjs');
-  const html = pack('var REVISION="160"; var adversarial="</ScRiPt><script>";');
-  assert.ok(!/<script[^>]*\bsrc=/i.test(html));
-  const scripts = Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g)); assert.equal(scripts.length, 3);
-  scripts.forEach(m => new vm.Script(m[1]));
-  assert.throws(() => pack('var REVISION="159";'));
+test('Đóng gói một tệp: đủ bảy hình, không nạp ngoài, JS phân tích được', () => {
+  const html = require('./dong-goi-toan-man.cjs')();
+  assert.ok(!/<script[^>]*\bsrc=/i.test(html)); assert.equal(html.match(/data:image\/webp;base64,/g).length, 7);
+  const scripts = Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g)); assert.equal(scripts.length, 1);
+  new vm.Script(scripts[0][1]);
 });
-test('Trang mới dùng đúng CDN và safe area', () => {
-  const html = fs.readFileSync(require('node:path').join(__dirname, 'thu-toan-man.html'), 'utf8');
-  assert.ok(html.includes('three@0.160.1')); assert.ok(html.includes('safe-area-inset-top'));
+test('Trang không cần thư viện ngoài, có vùng an toàn, đủ bảy hình WebP', () => {
+  const path = require('node:path'), html = fs.readFileSync(path.join(__dirname, 'thu-toan-man.html'), 'utf8');
+  assert.ok(!/https?:/.test(html)); assert.ok(html.includes('safe-area-inset-top'));
+  for (const ten of Object.keys(HINH)) assert.equal(fs.readFileSync(path.join(__dirname, 'toan-man', ten + '.webp')).toString('latin1', 8, 12), 'WEBP');
 });
 test('5 chạm nhanh trượt từng hạt 220 ms, đủ 5 hạt và 5 tiếng', () => {
   const {l,s,sounds}=fresh('chuoi');
@@ -75,15 +74,22 @@ test('5 chạm nhanh trượt từng hạt 220 ms, đủ 5 hạt và 5 tiếng',
   for(let t=120;t<=1100;t+=10)l.advance(t,false);
   assert.equal(s.viTri,5);assert.equal(s.dem,5);assert.equal(sounds.length,5);assert.ok(!l.pending());
 });
-test('Lõi khe kín qua 1.260 tia, chày xoay chạm ở 60 ms',()=>{
-  const dir=__dirname,source=fs.readFileSync(require('node:path').join(dir,'kiem-hinh.cjs'),'utf8');
-  let h=source.slice(0,source.indexOf('const symbols='));
-  h+="\nfunction beanPart(root,name){return root.children.find(g=>g.userData.part===name).children[0].userData.voxels;}\n";
-  h+=source.slice(source.indexOf("vm.runInContext(fs.readFileSync(path.join(__dirname,'tinh-tam.js')"),source.indexOf('let shapeMutations=0;'));
-  h+=`\nconst root=calm('go-mo');checkOpaqueSlit(root);const part=n=>root.children.find(g=>g.userData.part===n);const {dangGo}=require('./toan-man.js');
-    for(const age of [0,20,40,60,180,320]){const p=dangGo(age,false);part('mallet').rotation.z=p.angle;part('body').position.y=p.bodyY;checkContact(root,age===60);}
-    if(dangGo(60,true).angle!==0)throw Error('Giảm chuyển động vẫn xoay');`;
-  vm.runInNewContext(h,{require,__dirname:dir});
+test('Ba kiểu chuỗi: hạt nhỏ, không chồng nhau, dây liền khi kéo', () => {
+  for (const [ten, k] of Object.entries(KIEU)) {
+    assert.ok(k.hat * k.to <= .25, ten + ' hạt còn to');
+    for (const [w, h] of [[390, 670], [375, 550], [430, 800]]) {
+      const cho = (p, n) => viTriHat(ten, trenDay(p) - trenDay(n), w, h);
+      for (let p = 0; p <= 37; p += .25) for (let n = Math.round(p) - 5; n <= Math.round(p) + 5; n++) {
+        const a = cho(p, n), b = cho(p, n + 1), kc = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        assert.ok(kc > w * k.hat * .98, [ten, w, h, p, n, kc / w].join(' ')); assert.ok(kc < w * .42);
+        const c = cho(p + .01, n); assert.ok(Math.hypot(a[0] - c[0], a[1] - c[1]) < w * .02, ten + ' giật ở ' + p);
+      }
+      const giua = cho(7, 7); assert.ok(Math.abs(giua[0] - w / 2) < 1 && giua[1] > h * .3 && giua[1] < h * .8);
+    }
+  }
+});
+test('Gõ: chày chạm ở 60 ms rồi về chỗ, giảm chuyển động thì đứng yên', () => {
+  assert.equal(dangGo(0, false).p, 0); assert.equal(dangGo(60, false).p, 1); assert.equal(dangGo(320, false).p, 0); assert.equal(dangGo(60, true).p, 0);
 });
 test('Biên độ mõ 0,8, hạt 0,28, chuông 0,2',()=>{
   const ctx={sampleRate:48000,createBuffer:(ch,n)=>{const a=new Float32Array(n);return {getChannelData:()=>a};}};
