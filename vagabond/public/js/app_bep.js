@@ -29280,7 +29280,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '874';
+var APPVER = '878';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -79559,11 +79559,24 @@ function khmCss() {
     '.khm-bang input{width:96px;min-height:44px;margin:0;text-align:right;font-size:15px}',
     '.khm-bang tr:hover td{background:#fafbfc}',
     '.khm-rong{max-width:1180px;margin:0 auto}',
+    '.khm-hao{min-height:44px;padding:0 12px;border:1px solid #cfd8dc;border-radius:22px;background:#fff;color:#0B7C93;font-size:13px;font-weight:600;white-space:nowrap}',
+    '.khm-nho{display:block;font-size:13px;color:#6b7780;font-weight:400}',
     '.khm-nut{display:flex;gap:8px;margin:10px 0}',
     '.khm-nut .btn{margin:0;flex:1 1 0;width:auto;min-width:0;min-height:44px}',
     '.khm-rong .khm-nut{margin:0 0 0 auto}.khm-rong .khm-nut .btn{flex:0 0 auto;padding:0 18px}'
   ].join('');
   document.head.appendChild(st);
+}
+
+/* THUẦN: chữ trên nút Hao sơ chế của một nguyên liệu. */
+function khmChuHao(x) { return x.hao > 0 ? 'Hao sơ chế ' + num(x.hao) + '%' : 'Thêm hao sơ chế'; }
+/* THUẦN: câu "cần" của một nguyên liệu, có hao thì nói rõ phép cộng. */
+function khmChuCan(x) {
+  return x.hao > 0 ? 'Cần ' + kl(x.can, x.dvt) + ' + hao ' + num(x.hao) + '% = ' + kl(x.can_hao, x.dvt) : 'Cần ' + kl(x.can, x.dvt);
+}
+function khmNutHao(x) {
+  if (!KHM.d.quyen.mua) return x.hao > 0 ? num(x.hao) + '%' : '';
+  return '<button type="button" class="khm-hao" data-khmhao="' + h(x.ma) + '" aria-label="Sửa hao sơ chế ' + h(x.ten) + '">' + h(khmChuHao(x)) + '</button>';
 }
 
 /* ---------- Thẻ trên điện thoại ---------- */
@@ -79573,10 +79586,11 @@ function khmTheNvl(x) {
   var tien = khmTien(x, KHM.sua);
   return '<div class="khsx-the"><div class="li" style="align-items:flex-start;min-height:44px">' + anhMon(x.anh) +
     '<div class="lt"><div class="l1" style="white-space:normal;word-break:break-word">' + h(x.ten) + '</div>' +
-    '<div class="khm-phu">Cần ' + kl(x.can, x.dvt) + ' · có ' + kl(x.ton, x.dvt) +
+    '<div class="khm-phu">' + khmChuCan(x) + ' · Kho tổng có ' + kl(x.ton, x.dvt) +
     (x.cho_ve > 0 ? ' · chờ về ' + kl(x.cho_ve, x.dvt) : '') + (x.cho_duyet > 0 ? ' · đã xin mua ' + kl(x.cho_duyet, x.dvt) : '') + '</div>' +
     '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">' + khmChips('nvl', x) + '</div>' +
     (thieu && tien != null ? '<div class="khm-phu" style="margin-top:5px">Tạm tính <b data-khmtien="' + h(x.ma) + '">' + money(tien) + ' đ</b></div>' : '') +
+    (KHM.d.quyen.mua ? '<div style="margin-top:6px">' + khmNutHao(x) + '</div>' : '') +
     '</div>' +
     (thieu && KHM.d.quyen.mua ? '<div class="khm-cot"><input class="tin khm-o" data-khmsl="' + h(x.ma) + '" inputmode="decimal" value="' + h(String(so).replace('.', ',')) + '"' +
       ' style="' + (sua ? 'border-color:#0B7C93;font-weight:700' : '') + '" aria-label="Số mua ' + h(x.ten) + '">' +
@@ -79618,11 +79632,12 @@ function khmOTen(x, phu) {
 function khmBang(tab, ds) {
   var dau, dong;
   if (tab === 'nvl') {
-    dau = ['Nguyên liệu', 'Trạng thái', 'Cần cả mùa', 'Tồn mọi kho', 'Chờ về', 'Đã xin mua', 'Còn thiếu', 'Số mua', 'Đơn vị mua', 'Tạm tính'];
+    dau = ['Nguyên liệu', 'Trạng thái', 'Cần cả mùa', 'Hao sơ chế', 'Tồn Kho tổng', 'Chờ về', 'Đã xin mua', 'Còn thiếu', 'Số mua', 'Đơn vị mua', 'Tạm tính'];
     dong = function (x) {
       var thieu = x.trang_thai === 'thieu', tien = khmTien(x, KHM.sua);
       return khmOTen(x, (x.dung_cho || []).length ? 'Dùng cho ' + x.dung_cho.join(', ') : '') +
-        '<td class="tr">' + khmChips('nvl', x) + '</td><td>' + kl(x.can, x.dvt) + '</td><td>' + kl(x.ton, x.dvt) + '</td><td>' +
+        '<td class="tr">' + khmChips('nvl', x) + '</td><td>' + kl(x.hao > 0 ? x.can_hao : x.can, x.dvt) + (x.hao > 0 ? '<small class="khm-nho">công thức ' + kl(x.can, x.dvt) + '</small>' : '') +
+        '</td><td class="tr">' + khmNutHao(x) + '</td><td>' + kl(x.ton, x.dvt) + '</td><td>' +
         (x.cho_ve > 0 ? kl(x.cho_ve, x.dvt) : '') + '</td><td>' + (x.cho_duyet > 0 ? kl(x.cho_duyet, x.dvt) : '') + '</td><td>' + (thieu ? kl(x.thieu, x.dvt) : '') + '</td><td>' +
         (thieu && KHM.d.quyen.mua ? '<input class="tin" data-khmsl="' + h(x.ma) + '" inputmode="decimal" value="' + h(String(khmSoMua(x, KHM.sua)).replace('.', ',')) +
           '" aria-label="Số mua ' + h(x.ten) + '">' : '') + '</td><td class="tr">' + (thieu ? h(khmDonViMua(x)) : '') + '</td>' +
@@ -79645,7 +79660,7 @@ function khmBang(tab, ds) {
         '<td class="tr">' + (x.co_du_ban ? h((x.du_ban_boi || '') + ' ' + dmy(x.du_ban_luc).slice(0, 5)) : '') + '</td>';
     };
   }
-  return '<table class="khm-bang"><thead><tr>' + dau.map(function (t, i) { return '<th' + (i === 1 || (tab === 'nvl' && i === 8) || (tab === 'db' && i === 6) ? ' class="tr"' : '') + '>' + h(t) + '</th>'; }).join('') +
+  return '<table class="khm-bang"><thead><tr>' + dau.map(function (t, i) { return '<th' + (i === 1 || (tab === 'nvl' && (i === 3 || i === 9)) || (tab === 'db' && i === 6) ? ' class="tr"' : '') + '>' + h(t) + '</th>'; }).join('') +
     '</tr></thead><tbody>' + ds.map(function (x) { return '<tr>' + dong(x) + '</tr>'; }).join('') + '</tbody></table>';
 }
 
@@ -79810,7 +79825,7 @@ async function scrKeHoachMua(cho, giu) {
     vgbOTim('khmTim', tat.length, '🔎 Gõ tên ' + (tab === 'db' ? 'bánh' : tab === 'btp' ? 'bán thành phẩm hoặc bánh dùng nó' : 'nguyên liệu hoặc bánh dùng nó')) +
     (tab === 'db' && d.mua.da_dong ? '<div class="khm-nhac">Mùa này đã đóng nên không sửa dự bán nữa.</div>' : '') +
     '<div id="khmThan">' + khmThan(tab) + '</div>' +
-    (tab === 'nvl' ? '<div class="khm-phu" style="margin:10px 2px 0">Còn thiếu = cần cả mùa trừ tồn mọi kho, trừ hàng đang chờ về, trừ yêu cầu mua đang chờ. ' +
+    (tab === 'nvl' ? '<div class="khm-phu" style="margin:10px 2px 0">Còn thiếu = cần cả mùa (đã cộng hao sơ chế) trừ tồn Kho tổng, trừ hàng đang chờ về, trừ yêu cầu mua đang chờ. ' +
       'Tồn tính chung với bánh bán hằng ngày. Số mua đã làm tròn lên theo đơn vị mua, sửa được.' +
       (t.so_chua_gia ? ' Tạm tính chưa gồm ' + t.so_chua_gia + ' món chưa có giá mua.' : '') + '</div>' : '') +
     (rong ? '' : nutExcel) + '</div>';
@@ -79864,6 +79879,7 @@ function khmNoi(b) {
     if ((t = e.target.closest('[data-khmtab]'))) { KHM.tab = t.getAttribute('data-khmtab'); KHM.tim = ''; return scrKeHoachMua(null, 1); }
     if ((t = e.target.closest('[data-khmloc]'))) { KHM.loc[KHM.tab] = t.getAttribute('data-khmloc') || ''; return scrKeHoachMua(null, 1); }
     if ((t = e.target.closest('[data-khmmua]'))) { KHM.mua = t.getAttribute('data-khmmua'); KHM.d = null; KHM.sua = {}; return scrKeHoachMua(); }
+    if ((t = e.target.closest('[data-khmhao]'))) return khmSuaHao(t.getAttribute('data-khmhao'));
     if (e.target.closest('#khmXuat')) return khmXuat();
     if (e.target.closest('#khmNhap')) return khmNhapExcel();
   };
@@ -79913,6 +79929,31 @@ async function khmLuuDb(o, ma) {
       if (KHM.nenDb) KHM.nenDb[ma] = v == null ? '' : String(v);
     }
   }
+  return khmTaiBu();
+}
+
+/* v878 Sửa phần trăm hao sơ chế của một nguyên liệu. Hỏi bằng hộp (không phải ô gõ ngay
+   trên dòng) nên không có chữ gõ dở phải giữ khi màn vẽ lại. Lượt ghi đi chung hàng đợi
+   và bộ đếm với Dự bán: còn ghi hay chưa tính lại thì các nút Tạo yêu cầu mua, Xuất,
+   Nhập Excel bị chặn (khmConGhi), ghi xong thì khmTaiBu tính lại kế hoạch. */
+async function khmSuaHao(ma) {
+  if (khmConGhi()) return;
+  var x = ((KHM.d && KHM.d.nvl) || []).filter(function (y) { return y.ma === ma; })[0];
+  if (!x || !KHM.d.quyen.mua) return;
+  var cu = Number(x.hao) || 0;
+  var v = await hoiSo('Hao sơ chế: ' + (x.ten || ''), 'Phần trăm mất khi sơ chế (gọt vỏ, bỏ hạt, lọc), số nguyên từ 0 tới 100. Gõ 0 là không cộng hao.', cu);
+  if (v === null) return;
+  if (!(v >= 0 && v <= 100)) return toast('Hao sơ chế là số từ 0 tới 100.', 4000);
+  if (v === cu) return;
+  var hong = null;
+  KHM.dangGhi++;
+  var gui = function () { return api('vagabond.ke_hoach_mua.luu_hao', { ma: ma, hao: v }); };
+  var luot = (KHM.hangLuu || Promise.resolve()).then(gui, gui);
+  KHM.hangLuu = luot.then(function () { }, function () { });
+  try { await luot; } catch (er) { hong = er; }
+  KHM.dangGhi--;
+  if (hong) toast(errMsg(hong), 6000);
+  else { KHM.soGhi++; toast('Đã lưu hao sơ chế ' + (x.ten || '') + ': ' + num(v) + '%', 2500); }
   return khmTaiBu();
 }
 

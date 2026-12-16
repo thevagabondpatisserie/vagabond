@@ -9,8 +9,16 @@ phép đó trên số của hệ thống:
     trừ số bếp đã làm, cộng bánh nằm trong hộp (định mức hộp của mùa)
     -> nhân công thức (bản đang dùng; chưa có thì lấy bản nháp, có gắn cờ)
     -> bán thành phẩm: trừ tồn mọi kho rồi mới tính tiếp xuống dưới
-    -> nguyên liệu: trừ tồn, trừ hàng đang chờ về, trừ yêu cầu mua đang chờ
+    -> nguyên liệu: cộng phần hao sơ chế, trừ tồn Kho tổng, trừ hàng đang chờ về,
+       trừ yêu cầu mua đang chờ
     -> số mua theo đơn vị mua, làm tròn lên.
+
+v878 (giám đốc chốt 16/12/2026):
+  - Nguyên liệu chỉ trừ tồn của Kho tổng (kho_san_xuat.KHO_GOC). Hàng đã nằm ở
+    bếp không kéo ngược về kho tổng được, và đó cũng là con số thu mua đang xem
+    ở Gom yêu cầu mua. Bán thành phẩm nằm ở bếp nên vẫn trừ tồn mọi kho.
+  - Mỗi nguyên liệu có ô "Hao sơ chế (%)" trên mã hàng (O_HAO). Cần gồm hao =
+    cần theo công thức x (1 + hao / 100). Để trống hoặc 0 là không cộng.
 
 Không doctype mới. Nút Tạo yêu cầu mua lập MỘT phiếu yêu cầu mua đã gửi, đi tiếp
 qua màn Duyệt yêu cầu mua và Gom yêu cầu mua như mọi phiếu khác (thu mua vẫn là
@@ -29,6 +37,16 @@ SO_TOI_DA = 1000000
 TEN_SHEET_NVL = "Nguyên liệu"
 TEN_SHEET_BTP = "Bán thành phẩm"
 TEN_SHEET_DU_BAN = "Dự bán"
+O_HAO = "custom_hao_so_che"
+HAO_TOI_DA = 100.0
+
+TRUONG_MOI = {
+	"Item": [
+		{"fieldname": O_HAO, "label": "Hao sơ chế (%)", "fieldtype": "Percent", "insert_after": "stock_uom",
+			"description": "Phần nguyên liệu mất khi sơ chế (gọt vỏ, bỏ hạt, lọc). Kế hoạch mua hàng cộng thêm phần này vào số cần mua. "
+				"Để trống là không cộng."},
+	],
+}
 KIEU_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
@@ -239,19 +257,47 @@ def lam_tron_len(so, buoc=1.0):
 	return math.ceil(so / buoc - 0.0001) * buoc
 
 
+def doc_hao(v):
+	"""Phần trăm hao sơ chế hợp lệ: số từ 0 tới HAO_TOI_DA. THUẦN.
+
+	Trả (số, None) hoặc (None, câu lỗi). Rỗng là 0 (không cộng hao)."""
+	if v is None or str(v).strip() == "":
+		return 0.0, None
+	try:
+		so = float(str(v).strip().replace("%", "").replace(",", "."))
+	except (TypeError, ValueError):
+		return None, "phải là số"
+	if so != so or so < 0 or so > HAO_TOI_DA:
+		return None, "phải từ 0 tới %d" % HAO_TOI_DA
+	return round(so, 2), None
+
+
+def can_gom_hao(can, hao):
+	"""Cần theo công thức cộng phần hao sơ chế. THUẦN. MỘT chỗ duy nhất tính.
+
+	Số hao đọc từ ô trên mã hàng có thể bị nhập sai trên Desk (âm, quá trần):
+	ngoài khoảng thì coi như không hao, không làm số mua phồng hay âm."""
+	h = _so(hao)
+	if h <= 0 or h > HAO_TOI_DA:
+		h = 0.0
+	return _so(can) * (1.0 + h / 100.0), h
+
+
 def dong_mua(ma, can, boi_canh=None, dv=None):
 	"""Một dòng nguyên liệu: cần, đã có, còn thiếu, số mua theo đơn vị mua. THUẦN.
 
-	boi_canh: {ton_tat_ca, cho_ve, cho_duyet} theo đơn vị kho.
-	dv:       {dvt, dvt_mua, he_so, gia_mua} (1 đơn vị mua = he_so đơn vị kho,
-	          gia_mua là giá một đơn vị mua, None khi chưa có giá).
+	boi_canh: {ton, cho_ve, cho_duyet} theo đơn vị kho; ton là tồn Kho tổng.
+	dv:       {dvt, dvt_mua, he_so, gia_mua, hao} (1 đơn vị mua = he_so đơn vị kho,
+	          gia_mua là giá một đơn vị mua, None khi chưa có giá, hao là phần
+	          trăm hao sơ chế).
 	"""
 	bc = boi_canh or {}
 	dv = dv or {}
-	ton = max(0.0, _so(bc.get("ton_tat_ca")))
+	ton = max(0.0, _so(bc.get("ton")))
 	cho_ve = max(0.0, _so(bc.get("cho_ve")))
 	cho_duyet = max(0.0, _so(bc.get("cho_duyet")))
-	thieu = max(0.0, _so(can) - ton - cho_ve - cho_duyet)
+	can_hao, hao = can_gom_hao(can, dv.get("hao"))
+	thieu = max(0.0, can_hao - ton - cho_ve - cho_duyet)
 	if thieu <= EPS:
 		thieu = 0.0
 	he_so = _so(dv.get("he_so"))
@@ -264,12 +310,12 @@ def dong_mua(ma, can, boi_canh=None, dv=None):
 	gia = dv.get("gia_mua")
 	if thieu:
 		tt = "thieu"
-	elif _so(can) - ton > EPS:
+	elif can_hao - ton > EPS:
 		tt = "cho"  # đủ nhờ hàng đang chờ về hoặc yêu cầu mua đang chờ
 	else:
 		tt = "du"
 	return {
-		"ma": ma, "can": _so(can), "ton": ton, "cho_ve": cho_ve, "cho_duyet": cho_duyet, "thieu": thieu,
+		"ma": ma, "can": _so(can), "hao": hao, "can_hao": can_hao, "ton": ton, "cho_ve": cho_ve, "cho_duyet": cho_duyet, "thieu": thieu,
 		"dvt": dvt, "dvt_mua": dvt_mua, "he_so": he_so, "so_mua": so_mua,
 		"gia_mua": None if gia is None else _so(gia),
 		"tien": None if gia is None else round(so_mua * _so(gia)),
@@ -489,9 +535,9 @@ def _don_vi(cac_ma):
 
 	ra = {}
 	for i in frappe.get_all("Item", filters={"name": ["in", cac_ma]},
-			fields=["name", "item_name", "stock_uom", "purchase_uom", "last_purchase_rate", "image"], limit_page_length=0):
+			fields=["name", "item_name", "stock_uom", "purchase_uom", "last_purchase_rate", "image", O_HAO], limit_page_length=0):
 		ra[i["name"]] = {"ten": i.get("item_name") or i["name"], "dvt": i.get("stock_uom") or "",
-			"dvt_mua": i.get("purchase_uom") or "", "he_so": 1.0, "gia_mua": None, "anh": i.get("image") or "",
+			"dvt_mua": i.get("purchase_uom") or "", "he_so": 1.0, "gia_mua": None, "anh": i.get("image") or "", "hao": _so(i.get(O_HAO)),
 			"_gia_kho": _so(i.get("last_purchase_rate"))}
 	hs = {}
 	for r in frappe.get_all("UOM Conversion Detail", filters={"parent": ["in", cac_ma], "parenttype": "Item"},
@@ -556,6 +602,7 @@ def _tinh(mua, du_ban_moi=None):
 
 	du_ban_moi: [{ma, du_ban}] thì tính theo dự bán sắp ghi (xem ap_du_ban)."""
 	from vagabond.duyet_ycmh import boi_canh_hang
+	from vagabond.kho_san_xuat import KHO_GOC
 
 	doc = frappe.get_doc("Vagabond Mua Vu", mua)
 	dong = [d.as_dict() for d in doc.dong]
@@ -567,7 +614,8 @@ def _tinh(mua, du_ban_moi=None):
 	ma_mua = [b["ma"] for b in banh]
 	ct, dong_bom, trong_cay = _doc_cong_thuc(ma_mua)
 	trong_cay -= set(ma_mua)
-	bc = boi_canh_hang(sorted(trong_cay)) if trong_cay else {}
+	# ton là tồn Kho tổng (cho nguyên liệu), ton_tat_ca là mọi kho (cho bán thành phẩm).
+	bc = boi_canh_hang(sorted(trong_cay), kho=KHO_GOC) if trong_cay else {}
 	ton = {m: _so(o.get("ton_tat_ca")) for m, o in bc.items()}
 	kq = no_cong_thuc(can, ct, dong_bom, ton, ma_mua)
 	dv = _don_vi(sorted(set(kq["nvl"]) | set(kq["btp"])))
@@ -688,6 +736,27 @@ def luu_du_ban(mua=None, dong=None):
 
 
 @frappe.whitelist()
+def luu_hao(ma=None, hao=None):
+	"""Ghi phần trăm hao sơ chế của MỘT nguyên liệu lên mã hàng (dùng chung cho mọi mùa).
+
+	Không ghi sổ: chỉ đổi một ô danh mục. Kế hoạch tính lại ở lượt xem sau."""
+	_chan_mua("sửa hao sơ chế của nguyên liệu")
+	ma = str(ma or "").strip()
+	so, loi = doc_hao(hao)
+	if loi:
+		frappe.throw("Hao sơ chế %s. Gõ số phần trăm từ 0 tới %d." % (loi, HAO_TOI_DA))
+	# Khoá dòng mã hàng: hai người sửa cùng lúc thì người sau ghi sau, không lẫn.
+	co = frappe.db.sql("select name, disabled from `tabItem` where name=%s for update", (ma,), as_dict=True)
+	if not ma or not co:
+		frappe.throw("Không thấy nguyên liệu này trong danh mục hàng. Tải lại màn rồi thử lại.")
+	if int(_so(co[0].get("disabled"))):
+		frappe.throw("Mã hàng này đã ngưng dùng nên không sửa hao sơ chế nữa.")
+	frappe.db.set_value("Item", ma, O_HAO, so)
+	frappe.db.commit()
+	return {"ok": 1, "ma": ma, "hao": so}
+
+
+@frappe.whitelist()
 def tao_yeu_cau_mua(mua=None, dong=None, ngay_can=None):
 	"""Lập MỘT phiếu yêu cầu mua đã gửi cho các nguyên liệu còn thiếu.
 
@@ -742,11 +811,11 @@ def tao_yeu_cau_mua(mua=None, dong=None, ngay_can=None):
 
 def bang_xuat(kq):
 	"""Ba bảng (tên sheet, các dòng) để ghi ra Excel. THUẦN."""
-	nvl = [["Mã hàng", "Tên nguyên liệu", "Trạng thái", "Cần cả mùa", "Tồn mọi kho", "Đang chờ về", "Yêu cầu mua đang chờ",
+	nvl = [["Mã hàng", "Tên nguyên liệu", "Trạng thái", "Cần theo công thức", "Hao sơ chế (%)", "Cần gồm hao", "Tồn Kho tổng", "Đang chờ về", "Yêu cầu mua đang chờ",
 		"Còn thiếu", "Đơn vị kho", "Số mua", "Đơn vị mua", "1 đơn vị mua bằng", "Giá một đơn vị mua", "Thành tiền", "Dùng cho"]]
 	nhan = {"thieu": "Còn thiếu", "cho": "Đủ khi hàng về", "du": "Đủ"}
 	for x in kq.get("nvl") or []:
-		nvl.append([x["ma"], x["ten"], nhan[x["trang_thai"]], round(x["can"], 3), round(x["ton"], 3), round(x["cho_ve"], 3),
+		nvl.append([x["ma"], x["ten"], nhan[x["trang_thai"]], round(x["can"], 3), x.get("hao") or 0, round(x.get("can_hao", x["can"]), 3), round(x["ton"], 3), round(x["cho_ve"], 3),
 			round(x["cho_duyet"], 3), round(x["thieu"], 3), x["dvt"], x["so_mua"], x["dvt_mua"], x["he_so"],
 			x["gia_mua"] if x["gia_mua"] is not None else "", x["tien"] if x["tien"] is not None else "", ", ".join(x["dung_cho"])])
 	btp = [["Mã hàng", "Tên bán thành phẩm", "Trạng thái", "Cần cả mùa", "Tồn mọi kho", "Làm thêm", "Đơn vị kho",

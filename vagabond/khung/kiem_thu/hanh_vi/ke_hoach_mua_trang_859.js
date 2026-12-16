@@ -32,15 +32,15 @@ async function nghi() { for (let i = 0; i < 40; i++) await Promise.resolve(); aw
 function mayChu() {
   const m = {
     banh: { 'GIA-A': { ten: 'Bánh A mẫu', du_ban: null }, 'GIA-B': { ten: 'Bánh B mẫu', du_ban: null }, 'GIA-C': { ten: 'Bánh C mẫu', du_ban: 5 } },
-    giuXem: false, cho: [], giuLuu: false, choLuu: [], goi: [], phieu: 0, tonBot: 0,
+    giuXem: false, cho: [], giuLuu: false, choLuu: [], goi: [], phieu: 0, tonBot: 0, hao: 0, hongHao: false,
     xem(mua) {
       const banh = Object.keys(m.banh).map(ma => {
         const b = m.banh[ma], co = b.du_ban != null;
         return { ma, ten: b.ten, anh: ma === 'GIA-A' ? '/files/a-mau.jpg' : '', la_hop: 0, co_du_ban: co ? 1 : 0, du_ban: co ? b.du_ban : null,
           du_ban_luc: co ? '2026-12-16 09:00:00' : '', du_ban_boi: co ? 'Người thử' : '', da_lam: 0, tu_hop: 0, can_lam: co ? b.du_ban : 0, cong_thuc: 'co' };
       });
-      const can = banh.reduce((s, b) => s + b.can_lam * 100, 0), thieu = Math.max(0, can - m.tonBot);
-      const nvl = can ? [{ ma: 'GIA-BOT', ten: 'Bột mẫu', anh: '', can, ton: m.tonBot, cho_ve: 0, cho_duyet: 0, thieu, dvt: 'Gram', dvt_mua: 'Bao', he_so: 1000,
+      const can = banh.reduce((s, b) => s + b.can_lam * 100, 0), canHao = can * (1 + m.hao / 100), thieu = Math.max(0, canHao - m.tonBot);
+      const nvl = can ? [{ ma: 'GIA-BOT', ten: 'Bột mẫu', anh: '', can, hao: m.hao, can_hao: canHao, ton: m.tonBot, cho_ve: 0, cho_duyet: 0, thieu, dvt: 'Gram', dvt_mua: 'Bao', he_so: 1000,
         so_mua: Math.ceil(thieu / 1000), gia_mua: 20000, tien: Math.ceil(thieu / 1000) * 20000, trang_thai: thieu ? 'thieu' : 'du', dung_cho: ['Bánh mẫu'] }] : [];
       return { cac_mua: [{ name: 'Mùa mẫu', ten_mua: 'Mùa mẫu' }, { name: 'Mùa khác', ten_mua: 'Mùa khác' }, { name: 'Mùa hai', ten_mua: 'Mùa hai' }], quyen: { mua: 1, du_ban: 1 },
         mua: { name: mua || 'Mùa mẫu', ten_mua: mua || 'Mùa mẫu', tu_ngay: '2026-12-01', den_ngay: '2027-02-01', da_dong: 0 },
@@ -65,6 +65,13 @@ function mayChu() {
       if (!m.giuLuu) { ghi(); return Promise.resolve({ ok: 1, so_dong: 1 }); }
       /* Giu rieng tung luot luu: may chu ghi luc luot do duoc tha, tha theo thu tu ca kiem chon. */
       return new Promise(ok => m.choLuu.push(() => { ghi(); ok({ ok: 1, so_dong: 1 }); }));
+    }
+    if (ten === 'vagabond.ke_hoach_mua.luu_hao') {
+      /* v878: ghi phan tram hao so che cua mot nguyen lieu. */
+      if (m.hongHao) return Promise.reject(new Error('Không ghi được (giả)'));
+      const ghi = () => { m.hao = Number(a.hao); };
+      if (!m.giuLuu) { ghi(); return Promise.resolve({ ok: 1, ma: a.ma, hao: Number(a.hao) }); }
+      return new Promise(ok => m.choLuu.push(() => { ghi(); ok({ ok: 1, ma: a.ma, hao: Number(a.hao) }); }));
     }
     if (ten === 'vagabond.ke_hoach_mua.nhap_excel') {
       /* Tep gia: doi Du ban cua GIA-A thanh 20, khong doi So mua. */
@@ -124,6 +131,10 @@ function appMoi(rong) {
     /* Roi o: con tro sang o ke (Tab) TRUOC, roi trinh duyet moi ban change cho o vua roi. */
     roi: async (el, sang) => { if (sang) { if (sang.defaultValue === undefined) sang.defaultValue = sang.value; sang.focus(); } await ban(el, 'change'); },
     bam: el => ban(el, 'click'),
+    /* v878: nguoi dung tra loi hop hoi so (hoiSo) bang so nay; null la bam Thoi. */
+    traLoiSo: v => { g.__so = v; chay('hoiSo = function () { window.__hoiSo = (window.__hoiSo || 0) + 1; return Promise.resolve(window.__so); }'); },
+    chu: () => tl.body.textContent || '',
+    hao: () => may.goi.filter(x => x.m === 'vagabond.ke_hoach_mua.luu_hao').map(x => x.a),
     luu: () => may.goi.filter(x => x.m === 'vagabond.ke_hoach_mua.luu_du_ban').map(x => JSON.parse(x.a.dong)[0]),
   };
 }
@@ -484,6 +495,85 @@ function appMoi(rong) {
     await a.mo('nvl');
     await a.bam(a.tim('#khmTao')[0]);
     bang('mo lai man thi nut bam duoc', a.tim('[data-hkok]').length, 1);
+  });
+
+  /* ---------- v878: hao so che ---------- */
+  await ca('25. Bam nut Them hao so che, go 10: may chu nhan dung ma va so, ke hoach tinh lai, the hien phep cong va so thieu moi', async () => {
+    const a = appMoi();
+    await a.mo('nvl');   /* GIA-C du ban 5 -> can 500 g bot */
+    const nut = a.o('hao', 'GIA-BOT');
+    dung('co nut hao tren the nguyen lieu', nut && /Thêm hao sơ chế/.test(nut.textContent));
+    a.traLoiSo(10);
+    await a.bam(nut);
+    bang('gui dung ma va so', a.hao(), [{ ma: 'GIA-BOT', hao: 10 }]);
+    const n2 = a.o('hao', 'GIA-BOT');
+    dung('nut doi chu theo so moi: ' + n2.textContent, /Hao sơ chế 10%/.test(n2.textContent));
+    dung('the noi ro phep cong', /\+ hao 10% =/.test(a.chu()));
+    bang('mo hinh tren man la so da cong hao', a.chay('[KHM.d.nvl[0].can, KHM.d.nvl[0].can_hao, KHM.d.nvl[0].thieu]'), [500, 550, 550]);
+    dung('ke hoach tren man la so cuoi', a.chay('KHM.daTai === KHM.soGhi && KHM.dangGhi === 0'));
+  });
+
+  await ca('26. Luot luu hao chua xong ma bam Tao yeu cau mua: KHONG tao phieu bang so chua cong hao; luu xong, tinh lai xong thi bam duoc', async () => {
+    const a = appMoi();
+    await a.mo('nvl');
+    a.may.giuLuu = true;
+    a.traLoiSo(20);
+    await a.bam(a.o('hao', 'GIA-BOT'));
+    bang('luot luu hao dang cho', a.may.choLuu.length, 1);
+    await a.bam(a.tim('#khmTao')[0]);
+    bang('khong mo hop hoi, khong goi tao phieu', [a.tim('[data-hkok]').length, a.may.goi.filter(x => /tao_yeu_cau_mua/.test(x.m)).length], [0, 0]);
+    a.may.giuXem = true;
+    a.may.choLuu.shift()(); await nghi();
+    await a.bam(a.tim('#khmTao')[0]);
+    bang('dang tinh lai sau luu hao thi van chua cho tao', a.tim('[data-hkok]').length, 0);
+    a.may.giuXem = false; a.may.tha(); await nghi();
+    bang('tinh lai xong: thieu da gom hao 20%', a.chay('KHM.d.nvl[0].thieu'), 600);
+    await a.bam(a.tim('#khmTao')[0]);
+    bang('bay gio mo hop hoi', a.tim('[data-hkok]').length, 1);
+  });
+
+  await ca('27. Bam Thoi, go so ngoai 0 toi 100, hoac go lai dung so cu: KHONG goi may chu', async () => {
+    const a = appMoi();
+    await a.mo('nvl');
+    a.traLoiSo(null); await a.bam(a.o('hao', 'GIA-BOT'));
+    a.traLoiSo(125); await a.bam(a.o('hao', 'GIA-BOT'));
+    a.traLoiSo(0); await a.bam(a.o('hao', 'GIA-BOT'));
+    bang('ba lan hoi', a.chay('window.__hoiSo'), 3);
+    bang('khong lan nao goi may chu', a.hao(), []);
+    dung('cac nut khong bi khoa', a.chay('KHM.daTai === KHM.soGhi && KHM.dangGhi === 0'));
+  });
+
+  await ca('28. Luu hao bi may chu tu choi: so tren man giu nguyen, cac nut khong bi khoa', async () => {
+    const a = appMoi();
+    await a.mo('nvl');
+    a.may.hongHao = true;
+    a.traLoiSo(15);
+    await a.bam(a.o('hao', 'GIA-BOT'));
+    bang('da thu gui mot lan', a.hao().length, 1);
+    dung('nut van la Them hao so che', /Thêm hao sơ chế/.test(a.o('hao', 'GIA-BOT').textContent));
+    await a.bam(a.tim('#khmTao')[0]);
+    bang('van tao yeu cau mua duoc', a.tim('[data-hkok]').length, 1);
+  });
+
+  await ca('29. Man rong (may tinh): bang Nguyen lieu co cot Hao so che va cot Ton Kho tong, nut hao bam duoc', async () => {
+    const a = appMoi(true);
+    await a.mo('nvl');
+    dung('dau bang co hai cot moi', /Hao sơ chế/.test(a.chu()) && /Tồn Kho tổng/.test(a.chu()));
+    a.traLoiSo(5);
+    await a.bam(a.o('hao', 'GIA-BOT'));
+    bang('gui dung so', a.hao(), [{ ma: 'GIA-BOT', hao: 5 }]);
+    dung('o Can ca mua ghi ca so theo cong thuc', /công thức/.test(a.chu()));
+  });
+
+  await ca('30. Dang co luot luu Du ban chua xong ma bam nut hao: may bao cho, KHONG mo hop hoi', async () => {
+    const a = appMoi();
+    await a.mo('db');
+    a.may.giuLuu = true;
+    await a.go(a.o('db', 'GIA-A'), '3');
+    await a.roi(a.o('db', 'GIA-A'));
+    a.traLoiSo(10);
+    a.chay('khmSuaHao("GIA-BOT")'); await nghi();
+    bang('khong hoi, khong goi', [a.chay('window.__hoiSo || 0'), a.hao().length], [0, 0]);
   });
 
   xongHet = true;

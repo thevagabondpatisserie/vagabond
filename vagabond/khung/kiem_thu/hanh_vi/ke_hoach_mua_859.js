@@ -31,7 +31,7 @@ var g = {
 };
 vm.createContext(g);
 ['khmGiuSua', 'khmSoMua', 'khmTien', 'khmSeMua', 'khmDonViMua', 'khmChip', 'khmKhoaLoc', 'khmDsLoc', 'khmLoc', 'khmDocSo', 'khmSt', 'khmChips',
-  'khmDsNhac', 'khmTomTatNhap', 'khmLaRong', 'khmDuocNhapDb', 'khmTheNvl', 'khmTheDb', 'khmOTen', 'khmBang'].forEach(function (t) { vm.runInContext(layHam(SRC, t), g); });
+  'khmDsNhac', 'khmTomTatNhap', 'khmLaRong', 'khmDuocNhapDb', 'khmChuHao', 'khmChuCan', 'khmNutHao', 'khmTheNvl', 'khmTheDb', 'khmOTen', 'khmBang'].forEach(function (t) { vm.runInContext(layHam(SRC, t), g); });
 vm.runInContext(layHam(SRC72, 'dxTomTatExcel'), g);
 
 var ket = { dat: 0, hong: 0 };
@@ -94,8 +94,14 @@ ca('5. don vi mua noi ro mot don vi bang bao nhieu; the dien thoai co o so mua c
   var the = g.khmTheNvl(nl({}));
   assert.ok(the.indexOf('data-khmsl="N1"') > 0 && the.indexOf('Thiếu 39,8 kg') > 0 && the.indexOf('925.000 đ') > 0);
   assert.ok(g.khmTheNvl(nl({ trang_thai: 'du', thieu: 0 })).indexOf('data-khmsl') < 0);
+  /* v878: nut hao so che tren the, chu doi theo so; co hao thi noi ro phep cong. */
+  assert.ok(the.indexOf('data-khmhao="N1"') > 0 && the.indexOf('Thêm hao sơ chế') > 0 && the.indexOf('Kho tổng có') > 0);
+  var theHao = g.khmTheNvl(nl({ can: 1000, hao: 10, can_hao: 1100 }));
+  assert.ok(theHao.indexOf('Hao sơ chế 10%') > 0 && theHao.indexOf('+ hao 10% = 1,1 kg') > 0, theHao);
+  assert.ok(g.khmChuHao({ hao: 12.5 }).length <= 22);
   g.KHM.d.quyen.mua = 0;
   assert.ok(g.khmTheNvl(nl({})).indexOf('data-khmsl') < 0);
+  assert.ok(g.khmTheNvl(nl({})).indexOf('data-khmhao') < 0, 'khong co quyen mua thi khong co nut hao');
   g.KHM.d.quyen.mua = 1;
   assert.ok(g.khmTheNvl(nl({ ten: '<b>x</b>' })).indexOf('<b>x</b>') < 0, 'ten mon phai duoc thoat ky tu');
 });
@@ -111,7 +117,9 @@ ca('6. du ban: mua da dong hoac khong co quyen thi o bi khoa; bang man rong co d
   assert.ok(g.khmTheDb(x).indexOf(' disabled') > 0);
   g.KHM.d.quyen.du_ban = 1;
   var b = g.khmBang('nvl', [nl({}), nl({ ma: 'N2', trang_thai: 'du', thieu: 0 })]);
-  assert.strictEqual((b.match(/<th[ >]/g) || []).length, 10);
+  assert.strictEqual((b.match(/<th[ >]/g) || []).length, 11);
+  assert.ok(b.indexOf('Hao sơ chế') > 0 && b.indexOf('Tồn Kho tổng') > 0 && b.indexOf('Tồn mọi kho') < 0);
+  assert.strictEqual((b.match(/data-khmhao=/g) || []).length, 2, 'mon du cung sua duoc hao');
   assert.strictEqual((b.match(/data-khmsl=/g) || []).length, 1);
   assert.strictEqual((g.khmBang('db', [x]).match(/data-khmdb=/g) || []).length, 1);
   assert.strictEqual((g.khmBang('btp', [{ ma: 'K', ten: 'Kem mẫu', trang_thai: 'lam', can: 5000, ton: 1000, lam: 4000, me: 1000, so_me: 4, dvt: 'Gram', dung_cho: [] }]).match(/<th[ >]/g) || []).length, 7);

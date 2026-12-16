@@ -140,7 +140,7 @@ Từ khoá: kế hoạch mua hàng, bánh mùa, bánh Tết, nguyên liệu cầ
 |---|---|---|
 | Thu mua, Kế toán, Giám đốc | Kế hoạch mua hàng (/ke-hoach-mua-hang) | [[Tạo yêu cầu mua N món]] |
 
-Hệ thống lấy dự bán cả mùa của từng bánh, nhân công thức, trừ tồn kho và hàng đang chờ về, ra nguyên liệu còn thiếu và bán thành phẩm phải làm thêm.
+Hệ thống lấy dự bán cả mùa của từng bánh, nhân công thức, cộng hao sơ chế, trừ tồn Kho tổng và hàng đang chờ về, ra nguyên liệu còn thiếu và bán thành phẩm phải làm thêm.
 
 **Các bước**
 1. Trang chủ, ô [[Thu mua]], bấm [[Kế hoạch mua hàng]]. Có nhiều mùa thì chọn mùa ở hàng chip đầu màn.
@@ -157,8 +157,36 @@ Hệ thống lấy dự bán cả mùa của từng bánh, nhân công thức, t
 
 **Lưu ý**
 - Bánh chỉ được tính khi đủ ba thứ: Sales đã lập mùa ở Kiểm bánh theo mùa, đã nhập Dự bán, bánh đã có công thức (Bếp lập ở Đề xuất công thức, Kế toán bấm Tạo mã và công thức).
-- Còn thiếu = cần cả mùa, trừ tồn mọi kho, trừ hàng đang chờ về, trừ yêu cầu mua đang chờ. Tồn tính chung với bánh bán hằng ngày.
-- Trên máy tính màn hiện dạng bảng.
+- Còn thiếu = cần cả mùa (đã cộng hao sơ chế), trừ tồn Kho tổng, trừ hàng đang chờ về, trừ yêu cầu mua đang chờ.
+- Hàng đã ở bếp không được trừ. Máy tính hiện dạng bảng.
+
+## Hao sơ chế của nguyên liệu trong kế hoạch mua hàng
+Từ khoá: hao sơ chế, hao hụt sơ chế, phần trăm hao, gọt vỏ, bỏ hạt, cộng hao vào số mua, thêm hao sơ chế
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kế toán, Giám đốc | Kế hoạch mua hàng, tab Nguyên liệu | [[Thêm hao sơ chế]] |
+
+Nguyên liệu mất một phần khi sơ chế (gọt vỏ, bỏ hạt, lọc) thì khai phần trăm hao để hệ thống mua dư đúng phần đó.
+
+**Các bước**
+1. Mở Kế hoạch mua hàng, tab [[Nguyên liệu]].
+2. Ở dòng nguyên liệu bấm [[Thêm hao sơ chế]]. Nguyên liệu đã khai thì nút ghi Hao sơ chế kèm số phần trăm, bấm để sửa.
+3. Gõ số phần trăm từ 0 tới 100 rồi bấm [[Xong]]. Hệ thống lưu và tính lại kế hoạch.
+4. Dòng nguyên liệu ghi rõ phép tính, ví dụ: Cần 10 kg + hao 10% = 11 kg.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Hao sơ chế là số từ 0 tới 100 | Gõ lại số nguyên trong khoảng đó |
+| Máy đang lưu dự bán và tính lại kế hoạch | Chờ vài giây rồi bấm lại |
+
+**Lưu ý**
+- Hao khai một lần cho nguyên liệu, dùng chung cho mọi mùa. Gõ 0 là bỏ hao.
+- Chưa khai thì hệ thống không cộng gì: số cần đúng bằng công thức.
+- Nguyên liệu chỉ trừ tồn Kho tổng. Bán thành phẩm nằm ở bếp nên vẫn trừ tồn mọi kho.
+- Người khác vừa sửa hao thì khi bấm Tạo yêu cầu mua máy báo Số còn thiếu vừa đổi và tải số mới.
+- Tệp Xuất Excel có cột Hao sơ chế (%) và Cần gồm hao để đối chiếu. Sửa hao thì sửa trên màn, không sửa trong tệp.
 
 ## Nhập dự bán cả mùa cho bánh theo mùa
 Từ khoá: dự bán, dự kiến bán, số dự bán, forecast, bánh mùa, nhập dự bán, Sales nhập dự bán
