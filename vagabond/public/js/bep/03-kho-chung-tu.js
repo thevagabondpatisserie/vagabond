@@ -606,7 +606,7 @@ async function scrXkCkNew() {
     }
     if (XK.ycCh.length) {
       s += '<div class="vfm" style="margin-top:8px">Đang nối ' + XK.ycCh.length + ' phiếu yêu cầu. Ghi sổ xong, phần đã giao tự trừ khỏi các phiếu đó. ' +
-        '<span id="ckbono" role="button" tabindex="0" data-phim="1" style="color:#b42318;font-weight:700;display:inline-flex;align-items:center;min-height:44px">Bỏ nối</span></div>';
+        '<span id="ckbono" role="button" tabindex="0" data-phim="1" style="color:#b42318;font-weight:700;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:56px;padding:0 6px">Bỏ nối</span></div>';
     }
     if (ycDc.length) {
       s += '<div style="font-size:14px;font-weight:700;color:#101828;margin:10px 0 6px">Yêu cầu điều chuyển chờ giao</div>' +
@@ -656,7 +656,8 @@ async function scrXkCkNew() {
   var body = frame('Lập phiếu điều chuyển', ve());
 
   function veLai() {
-    var vb = body.querySelector('.vxf'); if (vb) vb.outerHTML = ve();
+    /* Thân màn chỉ có khối .vxf (frame nhận đúng ve()), vẽ lại cả thân. */
+    body.innerHTML = ve();
     noi();
   }
   function sauDoi() { var t = body.querySelector('#cktom'); if (t) t.innerHTML = tomTatGio(); }
@@ -709,7 +710,7 @@ async function scrXkCkNew() {
       var ct = await api('vagabond.xuat_kho.dong_cua_yeu_cau', { name: ten });
       busy(0);
       XK.yc = ten;
-      ckGhepGio(XK.gio, (ct.dong || []).map(function (d) { return { ma: d.ma, ten: d.ten, dvt: d.dvt, ton: d.ton != null ? d.ton : null, sl: d.sl }; }), true);
+      ckGhepGio(XK.gio, (ct.dong || []).map(function (d) { return { ma: d.ma, ten: d.ten, dvt: d.dvt, ton: d.ton != null ? d.ton : d.sl, sl: d.sl }; }), true);
       veLai();
       toast('Đã điền ' + (ct.dong || []).length + ' món theo phiếu ' + ten + '.');
     } catch (e) { busy(0); toast(errMsg(e) || 'Không đọc được phiếu yêu cầu.'); }

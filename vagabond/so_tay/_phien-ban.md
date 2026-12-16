@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v838
+- Điền nhanh phiếu điều chuyển
+- Nhận một chuyến hàng gồm nhiều phiếu nhập kho
+- Xuất điều chuyển hàng sang kho khác
+
 ## v835
 - Báo cáo BC19: đơn web đến từ Google và các kênh khác
 

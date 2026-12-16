@@ -7837,7 +7837,7 @@ async function scrXkCkNew() {
     }
     if (XK.ycCh.length) {
       s += '<div class="vfm" style="margin-top:8px">Đang nối ' + XK.ycCh.length + ' phiếu yêu cầu. Ghi sổ xong, phần đã giao tự trừ khỏi các phiếu đó. ' +
-        '<span id="ckbono" role="button" tabindex="0" data-phim="1" style="color:#b42318;font-weight:700;display:inline-flex;align-items:center;min-height:44px">Bỏ nối</span></div>';
+        '<span id="ckbono" role="button" tabindex="0" data-phim="1" style="color:#b42318;font-weight:700;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:56px;padding:0 6px">Bỏ nối</span></div>';
     }
     if (ycDc.length) {
       s += '<div style="font-size:14px;font-weight:700;color:#101828;margin:10px 0 6px">Yêu cầu điều chuyển chờ giao</div>' +
@@ -7887,7 +7887,8 @@ async function scrXkCkNew() {
   var body = frame('Lập phiếu điều chuyển', ve());
 
   function veLai() {
-    var vb = body.querySelector('.vxf'); if (vb) vb.outerHTML = ve();
+    /* Thân màn chỉ có khối .vxf (frame nhận đúng ve()), vẽ lại cả thân. */
+    body.innerHTML = ve();
     noi();
   }
   function sauDoi() { var t = body.querySelector('#cktom'); if (t) t.innerHTML = tomTatGio(); }
@@ -7940,7 +7941,7 @@ async function scrXkCkNew() {
       var ct = await api('vagabond.xuat_kho.dong_cua_yeu_cau', { name: ten });
       busy(0);
       XK.yc = ten;
-      ckGhepGio(XK.gio, (ct.dong || []).map(function (d) { return { ma: d.ma, ten: d.ten, dvt: d.dvt, ton: d.ton != null ? d.ton : null, sl: d.sl }; }), true);
+      ckGhepGio(XK.gio, (ct.dong || []).map(function (d) { return { ma: d.ma, ten: d.ten, dvt: d.dvt, ton: d.ton != null ? d.ton : d.sl, sl: d.sl }; }), true);
       veLai();
       toast('Đã điền ' + (ct.dong || []).length + ' món theo phiếu ' + ten + '.');
     } catch (e) { busy(0); toast(errMsg(e) || 'Không đọc được phiếu yêu cầu.'); }
@@ -29336,7 +29337,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '835';
+var APPVER = '838';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -60966,11 +60967,13 @@ function xktCss() {
     '.xktthe:active{background:#f8fafc}' +
     '.thieu>.xktthe,.xktthe.thieu{border-color:#fda29b;background:#fffbfa}' +
     '.thieu.vf{box-shadow:0 0 0 2px #fecdca}' +
-    '.xktd{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;' +
+    /* v838: máy 390 px ở giao diện mới nút số to 44 điểm, tên món bị ép còn "Cr...".
+       Cho ô số xuống dòng dưới khi tên không còn đủ 150 px; nút bỏ món ở dòng trên. */
+    '.xktd{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#fff;border-radius:12px;' +
     'padding:10px 12px;margin-bottom:8px;box-shadow:0 1px 2px rgba(16,24,40,.06)}' +
-    '.xktd .t{flex:1;min-width:0}' +
+    '.xktd .t{flex:1 1 150px;min-width:0}.xktd .xktx{order:2}.xktd .xktsl{order:3;margin-left:auto}' +
     '.xktd .t b{display:block;font-size:14.5px;color:#101828;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-    '.xktd .t i{font-style:normal;font-size:12px;color:#98a2b3;display:block;margin-top:2px}' +
+    '.xktd .t i{font-style:normal;font-size:13px;color:#98a2b3;display:block;margin-top:2px}' +
     '.xktd .t i.r{color:#b42318;font-weight:600}' +
     '.xktsl{display:flex;align-items:center;gap:0;flex:none}' +
     '.xktsl button{width:36px;height:40px;border:1px solid #d0d5dd;background:#fff;font-size:20px;color:#101828;cursor:pointer}' +

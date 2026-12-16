@@ -152,11 +152,13 @@ function xktCss() {
     '.xktthe:active{background:#f8fafc}' +
     '.thieu>.xktthe,.xktthe.thieu{border-color:#fda29b;background:#fffbfa}' +
     '.thieu.vf{box-shadow:0 0 0 2px #fecdca}' +
-    '.xktd{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;' +
+    /* v838: máy 390 px ở giao diện mới nút số to 44 điểm, tên món bị ép còn "Cr...".
+       Cho ô số xuống dòng dưới khi tên không còn đủ 150 px; nút bỏ món ở dòng trên. */
+    '.xktd{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#fff;border-radius:12px;' +
     'padding:10px 12px;margin-bottom:8px;box-shadow:0 1px 2px rgba(16,24,40,.06)}' +
-    '.xktd .t{flex:1;min-width:0}' +
+    '.xktd .t{flex:1 1 150px;min-width:0}.xktd .xktx{order:2}.xktd .xktsl{order:3;margin-left:auto}' +
     '.xktd .t b{display:block;font-size:14.5px;color:#101828;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-    '.xktd .t i{font-style:normal;font-size:12px;color:#98a2b3;display:block;margin-top:2px}' +
+    '.xktd .t i{font-style:normal;font-size:13px;color:#98a2b3;display:block;margin-top:2px}' +
     '.xktd .t i.r{color:#b42318;font-weight:600}' +
     '.xktsl{display:flex;align-items:center;gap:0;flex:none}' +
     '.xktsl button{width:36px;height:40px;border:1px solid #d0d5dd;background:#fff;font-size:20px;color:#101828;cursor:pointer}' +
