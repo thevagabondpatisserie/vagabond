@@ -939,6 +939,15 @@ def tao_hoan_ung(nguoi_ung=None, dong=None, ghi_chu="", da_tam_ung=0, gui_luon=0
 @frappe.whitelist()
 def tao_chi_cong_ty(ncc=None, tk_chi=None, loai_cp_thue=None, dong=None, ghi_chu="", gui_luon=0,
 		loai_chung_tu=None, tep=None):
+	"""Cửa màn hình của `_lap_chi_cong_ty`. Màn không nối được phiếu nội bộ vào
+	đây: chỉ đường Duyệt chi trước (v851, de_nghi_chi.duyet) gọi thẳng hàm
+	trong với mã phiếu đã khoá và đã kiểm."""
+	return _lap_chi_cong_ty(ncc=ncc, tk_chi=tk_chi, loai_cp_thue=loai_cp_thue, dong=dong,
+		ghi_chu=ghi_chu, gui_luon=gui_luon, loai_chung_tu=loai_chung_tu, tep=tep)
+
+
+def _lap_chi_cong_ty(ncc=None, tk_chi=None, loai_cp_thue=None, dong=None, ghi_chu="", gui_luon=0,
+		loai_chung_tu=None, tep=None, de_nghi_chi=None):
 	"""Lập hồ sơ chi thẳng từ tài khoản công ty, không qua Purchasing.
 
 	Luồng thứ tư, anh Việt chốt 17/08/2026. Ba luồng cũ đều kết thúc bằng một
@@ -1030,6 +1039,8 @@ def tao_chi_cong_ty(ncc=None, tk_chi=None, loai_cp_thue=None, dong=None, ghi_chu
 			"ghi_chu": (x.get("ghi_chu") or "").strip(),
 			"loai_chung_tu": (x.get("loai_chung_tu") or "").strip() or None,
 			"tep": "\n".join(ma_tep),
+			# v851: chỉ đường Duyệt chi trước truyền mã phiếu, không đọc từ dòng.
+			"de_nghi_chi": de_nghi_chi or None,
 		})
 
 	# Luong chi tu TK cong ty cung phai chan: dong o day co the mang hoa don.
@@ -1104,6 +1115,57 @@ def tao_chi_cong_ty(ncc=None, tk_chi=None, loai_cp_thue=None, dong=None, ghi_chu
 	))
 	return {"ok": 1, "ma": doc.name, "trang_thai": doc.trang_thai}
 
+
+def app_cua_phieu_dct(ma_dnc):
+	"""Hồ sơ còn sống đã lập từ một phiếu Duyệt chi trước (v851), hoặc None.
+
+	Dò theo dòng nối phiếu chứ không tin ô ho_so_tt trên phiếu: hồ sơ được ghi
+	và commit TRƯỚC khi phiếu đổi trạng thái, nên lần bấm lại sau một lỗi giữa
+	chừng phải tìm ra hồ sơ cũ thay vì lập hồ sơ thứ hai."""
+	r = frappe.db.sql(
+		"""select h.name from `tabVagabond Ho So TT Dong` d
+		join `tabVagabond Ho So TT` h on h.name = d.parent
+		where d.parenttype = 'Vagabond Ho So TT' and d.de_nghi_chi = %s
+		and h.trang_thai not in (%s, %s) limit 1""",
+		(ma_dnc, TT_TU_CHOI, TT_HUY))
+	return r[0][0] if r else None
+
+
+def lap_tu_duyet_chi_truoc(dnc, tk_chi):
+	"""Kế toán duyệt phiếu Duyệt chi trước: máy soạn hồ sơ chi thẳng (v851).
+
+	Anh Việt chốt 16/12/2026: khoản đề nghị nạp tiền trước (ZBS, ShopeeFood,
+	Google, TikTok) chỉ KẾ TOÁN duyệt, không qua Thu mua, không qua giám đốc.
+	Nên hồ sơ lập ra đi thẳng Đã duyệt, chờ chuyển tiền, chữ ký kế toán là
+	người bấm. Đây là chính sách anh đã duyệt cho cổng H10.5.
+
+	Mỗi khoản là trả trước nhà cung cấp chờ hoá đơn (Nợ 331), tài khoản chi
+	phí đi theo tờ hoá đơn khi về, đúng luồng v551 của chị Dung. Gọi khi đã
+	khoá dòng phiếu (de_nghi_chi.duyet)."""
+	cu = app_cua_phieu_dct(dnc.name)
+	if cu:
+		return cu
+	dong = [{
+		"noi_dung": d.get("noi_dung"), "so_tien": flt(d.get("so_tien")),
+		"loai_chi": d.get("phan_loai") or "", "cho_hoa_don": 1, "co_vat": 0,
+		"ben_ban": frappe.db.get_value("Supplier", dnc.nha_cung_cap, "supplier_name") or dnc.nha_cung_cap,
+		"ngay_hd": nowdate(),
+		"ghi_chu": "Duyệt chi trước %s" % dnc.name,
+	} for d in (dnc.get("cac_khoan") or [])]
+	ra = _lap_chi_cong_ty(ncc=dnc.nha_cung_cap, tk_chi=tk_chi, loai_cp_thue=CP_HOP_LE, dong=dong,
+		ghi_chu=("Máy soạn từ đề nghị %s (Duyệt chi trước) của %s. %s" % (
+			dnc.name, dnc.get("nguoi_tao") or "", dnc.get("dien_giai") or "")).strip(),
+		gui_luon=1, de_nghi_chi=dnc.name)
+	ma = ra["ma"]
+	doc = frappe.get_doc("Vagabond Ho So TT", ma)
+	if not doc.get("fin_boi"):
+		doc.fin_boi, doc.fin_luc = frappe.session.user, now_datetime()
+	doc.trang_thai = TT_DA_DUYET
+	doc.flags.ignore_permissions = True
+	doc.save(ignore_permissions=True)
+	_ghi_vet(ma, "Duyệt chi trước %s: kế toán %s duyệt, không qua giám đốc (anh Việt chốt 16/12/2026)." % (
+		dnc.name, frappe.session.user))
+	return ma
 
 def _tao_but_toan_tkct(doc, ngay, phuong_thuc):
 	"""Chi thẳng từ tài khoản công ty: sinh Journal Entry theo định khoản kế toán chọn.

@@ -1386,3 +1386,36 @@ Google Shopping ở Việt Nam không có thanh toán trên Google: khách bấm
 
 **Lưu ý**
 - Máy nhớ kênh khách đến trong 30 ngày trên cùng điện thoại: khách xem từ Google hôm nay, mai quay lại gõ thẳng vẫn tính Google.
+
+## Đề nghị nạp tiền trước (Duyệt chi trước) và lưu làm mẫu
+Từ khoá: nạp tiền, nạp ZBS, Zalo ZBS, ShopeeFood, Google Ads, TikTok, duyệt chi trước, đề xuất nạp tiền, mẫu hàng tháng, lấy từ mẫu
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing lập, Kế toán duyệt | Đặt hàng > Thanh toán nội bộ | [[Lấy từ mẫu]], [[Lưu làm mẫu]], [[Lập và gửi duyệt]] |
+
+Dùng khi cần công ty chuyển tiền trước rồi mới có hoá đơn: nạp Zalo ZBS, ShopeeFood, Google, TikTok. Không cần biên nhận, không giới hạn 500.000 đ. Chỉ kế toán duyệt, không qua Thu mua và giám đốc. Kế toán duyệt xong máy soạn sẵn hồ sơ chi, kế toán chỉ việc chuyển tiền.
+
+**Lần đầu**
+1. Mở Thanh toán nội bộ, bấm [[Lập phiếu mới]].
+2. Ở Loại nghiệp vụ chọn [[Duyệt chi trước]]. Máy đặt sẵn Thanh toán cho nhà cung cấp, Chuyển khoản, phân loại Quảng cáo-marketing.
+3. Bấm [[Chọn nhà cung cấp]], gõ tên (ví dụ Zalo). Số tài khoản nhận tự điền theo nhà cung cấp.
+4. Ghi nội dung và số tiền từng khoản.
+5. Bấm [[Lưu làm mẫu]], đặt tên mẫu (ví dụ "Nạp Zalo ZBS hàng tháng").
+6. Bấm [[Lập và gửi duyệt]]. Phiếu đi thẳng tới kế toán, mẫu được lưu cùng lúc.
+
+**Các tháng sau**
+1. Bấm [[Lấy từ mẫu]], chọn mẫu. Máy điền sẵn cả phiếu.
+2. Sửa số tiền tháng này rồi bấm [[Lập và gửi duyệt]].
+
+**Kế toán duyệt**
+1. Mở phiếu ở Thanh toán nội bộ, bấm [[Duyệt và chi]].
+2. Chọn tài khoản công ty sẽ chi. Máy soạn hồ sơ chi (trả trước nhà cung cấp, chờ hoá đơn), đi thẳng Đã duyệt, chờ chuyển tiền.
+3. Chuyển tiền theo hồ sơ đó. Hoá đơn về thì nối vào hồ sơ như các khoản trả trước khác.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Chọn Thanh toán cho nhà cung cấp và chọn nhà cung cấp | Bấm [[Chọn nhà cung cấp]]. Chưa có thì nhờ Thu mua tạo mã |
+| Khoản đã có hoá đơn VAT thì không phải chi trước | Đổi Loại nghiệp vụ sang Chi phí |
+| Mỗi người lưu tối đa 30 mẫu | Mở [[Lấy từ mẫu]] để xem; lưu lại cùng tên thì mẫu cũ được thay |

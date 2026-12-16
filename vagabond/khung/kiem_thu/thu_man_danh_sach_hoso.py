@@ -366,7 +366,7 @@ def _tk_khong_ghi_so_duoc():
 @ca("#196C cửa nhận đọc lại trạng thái tài khoản từ máy chủ, cho cả Nợ lẫn Có")
 def _cua_nhan_doc_lai_may_chu():
 	s = _py("ho_so_tt.py")
-	than = _doan(s, "def tao_chi_cong_ty(", "\n@frappe.whitelist()")
+	than = _doan(s, "def _lap_chi_cong_ty(", "\n@frappe.whitelist()")
 
 	# Doc DU ba o, trong MOT lan hoi may chu.
 	dung("đọc lại đủ ba ô từ máy chủ",
