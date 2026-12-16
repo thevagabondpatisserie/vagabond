@@ -85,11 +85,15 @@ def cho_trong_app(vet, app="vagabond"):
 	Chỉ giữ đường dẫn sau thư mục apps/<app>/ (không lộ đường dẫn máy chủ).
 	"""
 	cuoi = ""
+	# v872: frappe.get_traceback() bỏ đường dẫn bench ở đầu, nên Error Log thật ghi
+	# "apps/vagabond/vagabond/x.py" (không có "/" đứng trước). Bản v836 chỉ khớp "/apps/vagabond/"
+	# nên mọi nhóm lỗi trên site đều có "cho" rỗng (lượt đọc 16/12 không chỉ ra được tệp nào lỗi).
+	moc = re.compile(r"(?:^|/)apps/%s/" % re.escape(app))
 	for duong, dong, ham in _KHUNG.findall(str(vet or "")):
-		moc = "/apps/%s/" % app
-		if moc not in duong:
+		m = moc.search(duong)
+		if not m:
 			continue
-		sau = duong.split(moc, 1)[1]
+		sau = duong[m.end():]
 		if not re.match(r"^[A-Za-z0-9_./\-]+$", sau):
 			continue
 		cuoi = "%s:%s %s" % (sau, dong, ham)

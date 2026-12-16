@@ -240,6 +240,67 @@ class TraLoiVuotTran(object):
 
 KIEU_VUOT_TRAN = "vuot_tran_ngay"
 
+# v872 (16/12/2026): tài khoản Anthropic hết số dư thì mọi lần gọi đều trả 400 "credit balance
+# is too low". Trước bản này, Gợi ý cho Sales (mỗi phút) và trợ lý soạn câu (mỗi tin khách) vẫn
+# gọi đều đặn, mỗi lần một dòng Error Log: 169 dòng ValueError chiều 16/12. Bây giờ lần đầu thấy
+# hết số dư thì nghỉ gọi NGHI_HET_SO_DU giây (nạp xong tự chạy lại ở lượt sau), và chỉ ghi MỘT
+# dòng Error Log trong BAO_LAI_HET_SO_DU giây.
+KIEU_HET_SO_DU = "het_so_du"
+KHOA_HET_SO_DU = "vgb_ai_het_so_du"
+KHOA_DA_BAO_HET_SO_DU = "vgb_ai_het_so_du_da_bao"
+NGHI_HET_SO_DU = 15 * 60
+BAO_LAI_HET_SO_DU = 6 * 3600
+CAU_NGAN_HET_SO_DU = "Tài khoản AI của tiệm hết số dư, quản trị nạp thêm; trong lúc chờ Sales trả lời tay."
+
+
+class TraLoiTamDung(object):
+	"""v872: câu trả lời giả khi máy đang nghỉ gọi vì hết số dư. Mã 400 để mọi người gọi đi đúng
+	đường lỗi sẵn có; tro_ly_loi đọc kiểu het_so_du ra câu nạp tiền."""
+
+	status_code = 400
+	tam_dung = True
+
+	def __init__(self):
+		from vagabond import tro_ly_loi
+
+		self._than = {"type": "error", "error": {"type": KIEU_HET_SO_DU, "message": CAU_NGAN_HET_SO_DU}}
+		self.text = tro_ly_loi.loi_mo_hinh(400, self._than)
+
+	def json(self):
+		return self._than
+
+
+def _doc_than(r):
+	try:
+		return r.json()
+	except Exception:
+		return getattr(r, "text", "")
+
+
+def _dang_het_so_du():
+	try:
+		import frappe
+		return bool(frappe.cache().get_value(KHOA_HET_SO_DU))
+	except Exception:
+		return False
+
+
+def _ghi_het_so_du():
+	"""Bật cờ nghỉ gọi và ghi MỘT dòng Error Log cho cả đợt hết số dư. Hỏng thì bỏ qua."""
+	try:
+		import frappe
+		ca = frappe.cache()
+		ca.set_value(KHOA_HET_SO_DU, 1, expires_in_sec=NGHI_HET_SO_DU)
+		if ca.get_value(KHOA_DA_BAO_HET_SO_DU):
+			return
+		ca.set_value(KHOA_DA_BAO_HET_SO_DU, 1, expires_in_sec=BAO_LAI_HET_SO_DU)
+		frappe.log_error(
+			title="mo_hinh_ai: het so du Anthropic", message="Tài khoản Anthropic hết số dư (API trả 'credit balance is too low'). Máy nghỉ gọi AI %d phút "
+			"mỗi lần rồi tự thử lại; nạp thêm ở console.anthropic.com, mục Billing. Dòng này ghi tối đa "
+			"một lần mỗi %d giờ." % (NGHI_HET_SO_DU // 60, BAO_LAI_HET_SO_DU // 3600))
+	except Exception:
+		pass
+
 
 def _kiem_tran(viec):
 	try:
@@ -273,9 +334,18 @@ def goi(rq, khoa, mo_hinh, dung_than, cho, api="https://api.anthropic.com/v1/mes
 	cau = _kiem_tran(viec)
 	if cau:
 		return TraLoiVuotTran(cau), mo_hinh
+	# v872: đang nghỉ vì hết số dư thì không gọi mạng.
+	if _dang_het_so_du():
+		return TraLoiTamDung(), mo_hinh
 	r, mo_hinh = _goi_that(rq, khoa, mo_hinh, dung_than, cho, api)
 	if getattr(r, "status_code", 500) < 400:
 		_ghi_chi_phi(viec, mo_hinh, r)
+		return r, mo_hinh
+	from vagabond import tro_ly_loi
+
+	if tro_ly_loi.la_het_so_du(_doc_than(r)):
+		_ghi_het_so_du()
+		return TraLoiTamDung(), mo_hinh
 	return r, mo_hinh
 
 

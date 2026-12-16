@@ -126,6 +126,10 @@ def doc_mot(ht):
 	D._dem_dien()
 	try:
 		chu = hop_thu_tro_ly._goi(cg, t.LUAT_DIEN_DON + G.LUAT_GOI_Y_THEM, D.hoi_dien(tin, ds_mon, them, moc_don), DAI_DOC, viec="goi_y_sales")
+	except hop_thu_tro_ly.AiTamDung as e:
+		# v872: AI tạm dừng (hết số dư, chạm trần): ghi lý do cho Sales, không thêm Error Log mỗi phút.
+		_ghi_loi(ht, e.ngan[:200])
+		return ""
 	except Exception:
 		frappe.log_error(title="Chat tư vấn khách: Gợi ý cho Sales chưa đọc được", message=frappe.get_traceback())
 		_ghi_loi(ht, "gọi AI lỗi, quản trị xem Error Log")
