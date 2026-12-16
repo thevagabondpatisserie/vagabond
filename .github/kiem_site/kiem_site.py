@@ -30,6 +30,7 @@ DUONG_PING = '/api/method/ping'
 DUONG_JS = '/assets/vagabond/js/app_bep.js'
 DUONG_BAO_CAO = '/api/method/vagabond.giam_sat_may.bao_cao'
 DAU_JSON = 'KET_QUA_JSON '
+TRAN_JS = 40 * 1024 * 1024
 _APPVER = re.compile(r"var APPVER\s*=\s*'(\d+)'")
 _SO_DAI = re.compile(r'\d{5,}')
 _THU = re.compile(r'[^\s@]+@[^\s@]+')
@@ -99,8 +100,10 @@ def cho_ping(site, cho_phut, mo=_mo, ngu=time.sleep, dong_ho=time.monotonic):
 
 def doc_js(site, mo=_mo):
     try:
+        # Codex #805: APPVER nằm sâu trong bundle (hơn 1,6 MB), phải đọc hết tệp (trần 40 MB).
         with mo(site + DUONG_JS + '?t=%d' % int(time.time())) as r:
-            return doc_appver(r.read(300000).decode('utf-8', 'replace')), ''
+            av = doc_appver(r.read(TRAN_JS).decode('utf-8', 'replace'))
+        return av, ('' if av else 'không thấy APPVER trong app_bep.js')
     except urllib.error.HTTPError as e:
         return '', 'app_bep.js trả HTTP %s' % e.code
     except Exception as e:
@@ -136,6 +139,8 @@ def tom_tat(kq):
         d.append('- APPVER: %s, mong %s: %s' % (av, kq['appver_mong'], 'khớp' if av == kq['appver_mong'] else 'LỆCH'))
     else:
         d.append('- APPVER: %s' % av)
+    if kq.get('appver_cau'):
+        d.append('  - %s' % kq['appver_cau'])
     bc = kq.get('bao_cao')
     if not bc:
         d.append('- Tóm tắt site: chưa đọc được (%s)' % (kq.get('bao_cao_cau') or 'không rõ'))

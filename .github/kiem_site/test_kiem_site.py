@@ -149,6 +149,18 @@ class KiemSite(unittest.TestCase):
         self.assertIn('Bộ hẹn giờ của site đang TẮT', t)
         self.assertIn('đọc bị cắt', t)
 
+    def test_doc_appver_tren_bundle_that(self):
+        # Codex #805: APPVER nằm sâu trong bundle thật (hơn 1,6 MB), không ở đầu tệp.
+        import os
+        goc = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
+        js = open(os.path.join(goc, 'vagabond/public/js/app_bep.js'), 'rb').read()
+        mong = K.doc_appver(open(os.path.join(goc, 'vagabond/public/js/bep/12-van-don.js'), encoding='utf-8').read())
+        self.assertTrue(mong)
+        av, loi = K.doc_js(SITE, lambda url, khoa='', timeout=30: _Tra(js))
+        self.assertEqual((av, loi), (mong, ''))
+        # Không thấy APPVER thì nói rõ, không im lặng.
+        self.assertEqual(K.doc_js(SITE, lambda url, khoa='', timeout=30: _Tra(b'x' * 10)), ('', 'không thấy APPVER trong app_bep.js'))
+
 
 if __name__ == '__main__':
     unittest.main()
