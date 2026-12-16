@@ -59,6 +59,7 @@ test('Đủ bảy hình WebP trong app, mã không cần thư viện ngoài, kh�
   const path = require('node:path'), goc = path.resolve(__dirname, '..', '..', '..', 'public');
   for (const ten of Object.keys(HINH)) assert.equal(fs.readFileSync(path.join(goc, 'images', 'ban_dong_hanh', 'toan-man', ten + '.webp')).toString('latin1', 8, 12), 'WEBP');
   const js = fs.readFileSync(path.join(goc, 'js', 'tinh_tam_toan_man.js'), 'utf8');
+  assert.ok(/#vgbtt-loi\{position:absolute;z-index:2;top:calc\(env\(safe-area-inset-top\)/.test(js), 'khối lỗi phải nằm trong vùng nhìn thấy, trên canvas');
   assert.ok(!/https?:\/\//.test(js)); assert.ok(js.includes('safe-area-inset-top')); new vm.Script(js);
 });
 test('5 chạm nhanh trượt từng hạt 220 ms, đủ 5 hạt và 5 tiếng', () => {

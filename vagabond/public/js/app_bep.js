@@ -91526,9 +91526,10 @@ function bdhGocTinh(kq) {
 /* Mở màn toàn màn hình. Mã vẽ nạp một lần rồi nhớ; mất mạng thì báo, bấm lại là nạp lại. */
 function bdhTinhTam(loai) {
   if (!BDH_TINH[loai]) return;
+  var conMan = vgbManNay(); /* nạp chậm mà nhân viên đã chuyển màn thì không mở lớp toàn màn hình che màn mới */
   inNapJs('/assets/vagabond/js/tinh_tam_toan_man.js?v=' + APPVER).then(function () {
-    if (window.VGB_TINH_TAM) window.VGB_TINH_TAM.mo(loai);
-  }).catch(function () { toast('Chưa mở được Góc tĩnh, kiểm tra mạng rồi bấm lại'); });
+    if (conMan() && window.VGB_TINH_TAM) window.VGB_TINH_TAM.mo(loai);
+  }).catch(function () { if (conMan()) toast('Chưa mở được Góc tĩnh, kiểm tra mạng rồi bấm lại'); });
 }
 /* ==================== v703 Duyệt yêu cầu nhân sự (bản vẽ 2, màn 5) ====================
 

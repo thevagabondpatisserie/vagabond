@@ -48,6 +48,7 @@ function moi(traLoi) {
     if (man) m = man.vgbLuot = (man.vgbLuot || 0) + 1;
     return function () { return n === so.ve && (!man || man.vgbLuot === m); };
   };
+  g.dieuHuong = function () { so.ve++; };
   vm.createContext(g);
   vm.runInContext(doc('87-cham-cong.js'), g, { filename: '87-cham-cong.js' });
   var goc = g.ccGanBam;
@@ -189,6 +190,19 @@ ca('Góc tĩnh: chỉ hiện khi máy chủ trả phần mới; hai ô dùng hì
     return Promise.resolve().then(function () { return Promise.resolve(); }).then(function () { return Promise.resolve(); });
   }).then(function () {
     dung('mất mạng: báo, không mở', loi.length === 1 && mo.length === 1);
+    // Codex #808 loại 8: nạp chậm, nhân viên đã chuyển màn thì không mở lớp toàn màn hình che màn mới.
+    var xong; g.inNapJs = function () { return new Promise(function (r) { xong = r; }); };
+    g.bdhTinhTam('mo');
+    g.dieuHuong();
+    xong(1);
+    return Promise.resolve().then(function () { return Promise.resolve(); }).then(function () {
+      dung('đã chuyển màn trong lúc nạp: không mở', mo.length === 1 && loi.length === 1);
+      var xong2; g.inNapJs = function () { return new Promise(function (r) { xong2 = r; }); };
+      g.bdhTinhTam('chuoi'); xong2(1);
+      return Promise.resolve().then(function () { return Promise.resolve(); }).then(function () {
+        dung('vẫn ở màn cũ: mở bình thường', mo.length === 2 && mo[1] === 'chuoi');
+      });
+    });
   });
 });
 
