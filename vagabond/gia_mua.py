@@ -29,7 +29,7 @@ bao nhiêu, lấy từ đâu":
 Và là chỗ DUY NHẤT ghi một dòng vào bảng đó (`ghi_gia`), dùng chung cho hoá
 đơn mua (bang_gia_nhap) và cho màn Bảng giá mua.
 
-Phần THUẦN ở trên, ca kiểm ở khung/kiem_thu/thu_gia_mua_879.py.
+Phần THUẦN ở trên, ca kiểm ở khung/kiem_thu/thu_gia_mua_884.py.
 """
 
 import frappe

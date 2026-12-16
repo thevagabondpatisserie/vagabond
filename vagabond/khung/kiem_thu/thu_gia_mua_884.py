@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v879 (#825): một nguồn giá mua và một danh sách người làm thu mua.
+"""v884 (#825): một nguồn giá mua và một danh sách người làm thu mua.
 
 Ca chốt, toàn dữ liệu GIẢ:
   - chọn giá đang áp dụng: dòng mới nhất thắng dù phải đổi đơn vị (bản cũ lấy
@@ -54,7 +54,7 @@ def _p(gia, **kw):
 	return dict({"price_list_rate": gia, "uom": "Gram", "valid_from": None, "valid_upto": None}, **kw)
 
 
-@ca("v879 #825: dòng Kg mới nhất thắng dòng Gram cũ (244 món trên site đang lấy giá cũ)")
+@ca("v884 #825: dòng Kg mới nhất thắng dòng Gram cũ (244 món trên site đang lấy giá cũ)")
 def _moi_nhat_thang():
 	C = G.chon_gia_ap_dung
 	la("Kg tuần này thắng Gram lần nhập đầu",
@@ -71,7 +71,7 @@ def _moi_nhat_thang():
 	la("giá riêng nhà cung cấp không phải giá chung", C([_p(25), _p(10, supplier="NCC-GIA", valid_from="2026-12-10")], "Gram", HOM), 25.0)
 
 
-@ca("v879 #825: giá một mã lấy bảng giá trước, giá mua lần cuối sau; không có là None, không phải 0")
+@ca("v884 #825: giá một mã lấy bảng giá trước, giá mua lần cuối sau; không có là None, không phải 0")
 def _gia_mot_ma():
 	la("có bảng giá", G.gia_mot_ma([_p(20)], "Gram", HOM, None, 99), (20.0, G.NGUON_BANG))
 	la("không có bảng giá thì lần cuối", G.gia_mot_ma([], "Gram", HOM, None, 99), (99.0, G.NGUON_LAN_CUOI))
@@ -127,7 +127,7 @@ GIA = [
 QD = [{"parent": "BOT", "uom": "Kg", "conversion_factor": 1000}]
 
 
-@ca("v879 #825: gia_kho đọc đúng bảng giá mua của Cài đặt mua hàng, lùi về giá mua lần cuối, món chưa mua là None")
+@ca("v884 #825: gia_kho đọc đúng bảng giá mua của Cài đặt mua hàng, lùi về giá mua lần cuối, món chưa mua là None")
 def _gia_kho():
 	cu, doc = _frappe_gia(MON, GIA, QD)
 	try:
@@ -146,7 +146,7 @@ def _gia_kho():
 		_tra(cu)
 
 
-@ca("v879 #825: Kế hoạch mua hàng và Gom yêu cầu mua ra cùng một giá với gia_kho (không còn giá tháng 7)")
+@ca("v884 #825: Kế hoạch mua hàng và Gom yêu cầu mua ra cùng một giá với gia_kho (không còn giá tháng 7)")
 def _cung_gia():
 	from vagabond import gom_mua, ke_hoach_mua
 
@@ -165,7 +165,7 @@ def _cung_gia():
 	la("Gom: món chưa có giá là 0 (đơn mua để ERPNext tự điền)", gia["MOI"], 0.0)
 
 
-@ca("v879 #825: không mô đun nào còn tự đọc giá mua ngoài gia_mua.py")
+@ca("v884 #825: không mô đun nào còn tự đọc giá mua ngoài gia_mua.py")
 def _mot_nguon():
 	for t in ("ke_hoach_mua.py", "gom_mua.py", "bang_gia.py"):
 		s = _doc(t)
@@ -185,7 +185,7 @@ def _mot_nguon():
 	la("không tệp nào còn gõ tên bảng Standard Buying", thua, [])
 
 
-@ca("v879 #825: khai giá trên màn Bảng giá mua ghi vào đúng bảng mà đơn mua đọc, đúng đơn vị")
+@ca("v884 #825: khai giá trên màn Bảng giá mua ghi vào đúng bảng mà đơn mua đọc, đúng đơn vị")
 def _dat_gia_dung_bang():
 	from vagabond import bang_gia
 
@@ -238,7 +238,7 @@ def _dat_gia_dung_bang():
 	dung("báo lại cho Thu mua", bool(kq.get("ok")))
 
 
-@ca("v879 #825: Việc cần làm lấy người làm thu mua từ quyen_phan_he; Bộ phận đặt hàng không thấy việc tiền và việc mua")
+@ca("v884 #825: Việc cần làm lấy người làm thu mua từ quyen_phan_he; Bộ phận đặt hàng không thấy việc tiền và việc mua")
 def _vai_thu_mua():
 	from vagabond import quyen_phan_he as Q
 	from vagabond import viec_can_lam as V

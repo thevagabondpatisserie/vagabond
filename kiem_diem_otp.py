@@ -4410,7 +4410,7 @@ def _nap_ham_vcl43():
 	for _hs in ("VAI_QLCH", "VAI_MARKETING"):
 		exec(compile(re.search(r"^%s = .*$" % _hs, _vch, re.M).group(0),
 					 "vai_cua_hang:%s" % _hs, "exec"), mt, mt)
-	# v879 (#825): VAI_THU_MUA lay tu quyen_phan_he.VAI_LAM_THU_MUA (mot nguon).
+	# v884 (#825): VAI_THU_MUA lay tu quyen_phan_he.VAI_LAM_THU_MUA (mot nguon).
 	_qph = open("vagabond/quyen_phan_he.py", encoding="utf-8").read()
 	for _hs in ("ROLE_THU_MUA", "VAI_LAM_THU_MUA"):
 		exec(compile(re.search(r"^%s = .*$" % _hs, _qph, re.M).group(0),

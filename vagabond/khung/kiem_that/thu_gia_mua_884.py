@@ -1,4 +1,4 @@
-"""v879 Một nguồn giá mua (#825): ca tích hợp trên ERPNext thật.
+"""v884 Một nguồn giá mua (#825): ca tích hợp trên ERPNext thật.
 
 Cài đặt mua hàng của ca là bản RIÊNG (singles_rieng), trỏ vào một bảng giá mua
 thử tên ngẫu nhiên. Mã hàng thử, không đọc hay ghi giá của mã thật.
@@ -17,7 +17,7 @@ from vagabond.khung.kiem_that.thu_ma_cap_so import _mon_thu
 
 
 def _bang_thu():
-	ten = "Bảng giá mua kiểm 879 " + frappe.generate_hash(length=8)
+	ten = "Bảng giá mua kiểm 884 " + frappe.generate_hash(length=8)
 	d = frappe.get_doc({"doctype": "Price List", "price_list_name": ten, "buying": 1, "selling": 0,
 		"enabled": 1, "currency": frappe.db.get_value("Company", cong_ty(), "default_currency") or "VND"})
 	d.insert(ignore_permissions=True)
@@ -26,11 +26,11 @@ def _bang_thu():
 	return d.name
 
 
-@ca("v879 bench #825: khai giá trên Bảng giá mua ghi vào bảng giá của Cài đặt mua hàng; Gom yêu cầu mua, Kế hoạch mua hàng và đơn mua của ERPNext đọc cùng một giá")
+@ca("v884 bench #825: khai giá trên Bảng giá mua ghi vào bảng giá của Cài đặt mua hàng; Gom yêu cầu mua, Kế hoạch mua hàng và đơn mua của ERPNext đọc cùng một giá")
 def _():
 	bang = _bang_thu()
 	la("gia_mua đọc bảng giá trong Cài đặt mua hàng", gia_mua.bang_gia_mua(), bang)
-	ma = _mon_thu("BASS-KT879-" + frappe.generate_hash(length=8))
+	ma = _mon_thu("BASS-KT884-" + frappe.generate_hash(length=8))
 	dvt = frappe.db.get_value("Item", ma, "stock_uom")
 	bang_gia.dat_gia(ma, 1234)
 	la("một dòng giá trong bảng của ca",
@@ -55,11 +55,11 @@ def _():
 	la("gia_kho theo giá mới", gia_mua.gia_kho([ma])[ma]["gia"], 1500.0)
 
 
-@ca("v879 bench #825: mã chưa có trong bảng giá mua thì lấy giá mua lần cuối, ghi nguồn; chưa có cả hai thì để trống, không về 0 giả")
+@ca("v884 bench #825: mã chưa có trong bảng giá mua thì lấy giá mua lần cuối, ghi nguồn; chưa có cả hai thì để trống, không về 0 giả")
 def _():
 	_bang_thu()
-	a = _mon_thu("BASS-KT879A-" + frappe.generate_hash(length=8))
-	b = _mon_thu("BASS-KT879B-" + frappe.generate_hash(length=8))
+	a = _mon_thu("BASS-KT884A-" + frappe.generate_hash(length=8))
+	b = _mon_thu("BASS-KT884B-" + frappe.generate_hash(length=8))
 	frappe.db.set_value("Item", a, "last_purchase_rate", 777)
 	g = gia_mua.gia_kho([a, b])
 	la("giá mua lần cuối", g[a], {"gia": 777.0, "nguon": gia_mua.NGUON_LAN_CUOI})
