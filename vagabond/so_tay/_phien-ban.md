@@ -17,6 +17,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Nhận một chuyến hàng gồm nhiều phiếu nhập kho
 - Xuất điều chuyển hàng sang kho khác
 
+## v837
+- Nhận đơn khách gọi món tại bàn qua QR
+- Chọn tiếng chuông báo đơn gọi món tại bàn
+
 ## v835
 - Báo cáo BC19: đơn web đến từ Google và các kênh khác
 

@@ -75316,7 +75316,9 @@ function gmbThe(x) {
       anhMon(m.anh) + '<b style="flex:none;min-width:28px">' + m.sl + 'x</b><div style="flex:1;min-width:0">' + h(m.ten) +
       ((m.tc || []).length ? '<div style="font-size:13px;color:#0f766e">⚙ ' + h(m.tc.join(', ')) + '</div>' : '') + '</div></div>';
   }).join('');
-  return '<div class="card" data-gmbthe="' + h(x.ma) + '" style="padding:12px 13px;margin-bottom:10px">' +
+  /* v837 (Felix 16/12): thẻ KHÔNG ẩn phần tràn để hàng nút dính đáy (sticky) được;
+     .card chung có overflow:hidden. */
+  return '<div class="card" data-gmbthe="' + h(x.ma) + '" style="padding:12px 13px 0;margin-bottom:10px;overflow:visible">' +
     '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">' +
     '<span style="font-size:20px;font-weight:800">Bàn ' + h(x.ban) + '</span>' +
     '<span style="background:#fef3c7;color:#92400e;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;white-space:nowrap">⏳ chờ ' + x.phut + ' phút</span></div>' +
@@ -75324,8 +75326,17 @@ function gmbThe(x) {
     (x.ten_goi ? ' · gọi tên: <b>' + h(x.ten_goi) + '</b>' : '') + '</div>' + mon +
     (x.ghi_chu ? '<div style="font-size:13.5px;margin-top:6px;background:#f8fafc;border-radius:8px;padding:7px 9px">📝 ' + h(x.ghi_chu) + '</div>' : '') +
     (x.gioi_thieu ? '<div style="font-size:13px;color:#475467;margin-top:5px">Người giới thiệu: ' + h(x.gioi_thieu) + '</div>' : '') +
-    '<button class="btn" data-gmbnhan="' + h(x.ma) + '" style="margin-top:10px">Nhận đơn và in phiếu pha chế</button>' +
-    '<button class="btn gh" data-gmbtuchoi="' + h(x.ma) + '" style="margin-top:8px">Từ chối</button></div>';
+    gmbHangNut(x.ma) + '</div>';
+}
+
+/* v837 (Felix 16/12, đơn 13 món): hàng nút của thẻ đơn dính đáy vùng cuộn
+   (position:sticky trong .shl), đơn dài cỡ nào thì nút Nhận đơn vẫn luôn thấy.
+   Nền đặc để món cuộn bên dưới không lộ qua nút. */
+function gmbHangNut(ma) {
+  return '<div data-gmbhangnut="1" style="position:sticky;bottom:0;z-index:2;display:flex;flex-direction:row;gap:8px;align-items:stretch;' +
+    'margin:10px -13px 0;padding:10px 13px 12px;box-sizing:border-box;background:var(--ui-glass-solid,#fff);border-top:1px solid #eef0f5;border-radius:0 0 16px 16px">' +
+    '<button class="btn gh" data-gmbtuchoi="' + h(ma) + '" style="flex:0 0 auto;width:auto;margin:0;min-height:48px;padding:8px 16px;font-size:15px">Từ chối</button>' +
+    '<button class="btn" data-gmbnhan="' + h(ma) + '" style="flex:1 1 auto;width:auto;min-width:0;margin:0;min-height:48px;padding:8px 12px;font-size:15px;line-height:1.25">Nhận đơn và in phiếu pha chế</button></div>';
 }
 
 function gmbMoDs() {
@@ -75333,8 +75344,14 @@ function gmbMoDs() {
   if (cu) cu.remove();
   var ov = document.createElement('div'); ov.className = 'sh'; ov.id = 'gmbSheet';
   function ve() {
-    ov.innerHTML = '<div class="shb" style="padding:16px 14px calc(env(safe-area-inset-bottom,0px) + 16px);max-height:88vh;overflow:auto">' +
-      '<div class="shh" style="padding:0 0 10px"><b>Gọi món tại bàn · ' + h((posQuay && (posQuay.ten_ngan || posQuay.ten)) || GMB_DIEM) + '</b><div class="x" data-gmbdong="1">&times;</div></div>' +
+    /* v837 (Felix 16/12): .shb là flex cột, overflow ẩn. Trước đây các thẻ nằm thẳng
+       trong .shb nên đơn nhiều món bị BÓP DẸT (flex-shrink) thay vì cuộn: không kéo
+       xuống được, nút Nhận đơn bị giấu. Nay đầu bảng đứng yên, mọi thứ còn lại nằm
+       trong một vùng cuộn (.shl, min-height:0). */
+    var cuon = ov.querySelector('#gmbCuon'), dang = cuon ? cuon.scrollTop : 0;
+    ov.innerHTML = '<div class="shb" style="padding:16px 14px 0">' +
+      '<div class="shh" style="padding:0 0 10px;flex:none"><b>Gọi món tại bàn · ' + h((posQuay && (posQuay.ten_ngan || posQuay.ten)) || GMB_DIEM) + '</b><div class="x" data-gmbdong="1">&times;</div></div>' +
+      '<div class="shl" id="gmbCuon" style="flex:1 1 auto;min-height:0;margin:0 -14px;padding:10px 14px 0">' +
       (GMB_WH ? '<button data-gmbweb="1" style="width:100%;min-height:48px;margin-bottom:10px;border:1.5px solid #fca5a5;background:#fef2f2;color:#991b1b;font-weight:700;font-size:14.5px;border-radius:12px;cursor:pointer">🛵 ' +
         GMB_WH + ' đơn giao tài xế đã huỷ · tìm tài xế mới</button>' : '') +
       (GMB_WEB ? '<button data-gmbweb="1" style="width:100%;min-height:48px;margin-bottom:10px;border:1.5px solid #7FE5F6;background:#E4F9FD;color:#0B7C93;font-weight:700;font-size:14.5px;border-radius:12px;cursor:pointer">🛵 ' +
@@ -75342,8 +75359,13 @@ function gmbMoDs() {
       GMB_TG.map(gmbTheTroGiup).join('') +
       (GMB_DS.length ? GMB_DS.map(gmbThe).join('')
         : (GMB_TG.length ? '' : '<div class="emp"><div class="e1">✅</div><div>Không còn đơn nào chờ. Đơn mới sẽ hiện ở dải trên cùng màn.</div></div>')) +
-      gmbKhoiChonChuong() +
-      '</div>';
+      gmbDongChuong() +
+      /* Khoảng đệm đáy là một khối riêng, không phải padding của vùng cuộn: padding
+         đáy làm hàng nút dính cách mép dưới và món cuộn lộ ra bên dưới nút. */
+      '<div style="height:calc(env(safe-area-inset-bottom,0px) + 16px)"></div>' +
+      '</div></div>';
+    var moi = ov.querySelector('#gmbCuon');
+    if (moi && dang) moi.scrollTop = dang;
   }
   ve();
   document.body.appendChild(ov);
@@ -75358,11 +75380,19 @@ function gmbMoDs() {
     if (x) return gmbXongTroGiup(x.getAttribute('data-gmbxong'), ve);
     var b = e.target.closest('[data-gmbbill]');
     if (b) { ov.remove(); return go(function () { scrPosBill(b.getAttribute('data-gmbbill')); }); }
-    /* v664: chọn tiếng chuông của máy này, chọn là nghe luôn. */
-    var cm = e.target.closest('[data-gmbmau]');
-    if (cm) { gmbDatMauChuong(cm.getAttribute('data-gmbmau')); ve(); return gmbKeu(); }
-    if (e.target.closest('[data-gmbnghe]')) return gmbKeu();
+    /* v837: chọn tiếng chuông mở bảng riêng (gmbMoChonChuong), bảng đơn gọn lại. */
+    if (e.target.closest('[data-gmbchon]')) return gmbMoChonChuong();
   };
+}
+
+/* v837 (Felix 16/12): khối chọn chuông năm chip chiếm nửa bảng, đẩy đơn lên. Thu
+   lại một dòng, bấm "Đổi chuông" mở bảng chọn chuông riêng. */
+function gmbDongChuong() {
+  var dang = gmbMauChuong();
+  var m = GMB_MAU_CHUONG.filter(function (x) { return x.ma === dang; })[0] || GMB_MAU_CHUONG[0];
+  return '<div style="display:flex;align-items:center;gap:10px;margin-top:6px;padding-top:10px;border-top:1px solid #eee">' +
+    '<div style="flex:1;min-width:0;font-size:13.5px;color:#52525b">🔔 Chuông máy này: <b id="gmbTenChuong" style="color:#27272a">' + h(m.ten) + '</b></div>' +
+    '<button data-gmbchon="1" style="flex:none;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #d4d4d8;background:#fff;font-size:13.5px;cursor:pointer">Đổi chuông</button></div>';
 }
 
 async function gmbNhan(ma, ov) {
@@ -81578,6 +81608,16 @@ function gmbKhoiChonChuong() {
     '</div>';
 }
 
+/* v837: bảng chọn chuông mở chồng trên bảng Gọi món tại bàn; chọn xong thì dòng
+   "Chuông máy này" của bảng dưới đổi tên theo. */
+function gmbDoiTenChuong() {
+  var el = document.getElementById('gmbTenChuong');
+  if (!el) return;
+  var dang = gmbMauChuong();
+  var m = GMB_MAU_CHUONG.filter(function (x) { return x.ma === dang; })[0] || GMB_MAU_CHUONG[0];
+  el.textContent = m.ten;
+}
+
 /* Nút "Chọn chuông" (dải báo đơn, màn Đơn giao của quầy): bảng riêng chỉ có khối
    chọn tiếng chuông, mở được cả khi không có đơn chờ. */
 function gmbMoChonChuong() {
@@ -81597,7 +81637,7 @@ function gmbMoChonChuong() {
   ov.onclick = function (e) {
     if (e.target === ov || e.target.closest('[data-gmbdong]')) return ov.remove();
     var cm = e.target.closest('[data-gmbmau]');
-    if (cm) { gmbDatMauChuong(cm.getAttribute('data-gmbmau')); ve(); return gmbKeu(); }
+    if (cm) { gmbDatMauChuong(cm.getAttribute('data-gmbmau')); ve(); gmbDoiTenChuong(); return gmbKeu(); }
     if (e.target.closest('[data-gmbnghe]')) return gmbKeu();
     var tm = e.target.closest('[data-tienmau]');
     if (tm) { tienDatMauBao(tm.getAttribute('data-tienmau')); ve(); return tienBao(95000); }
