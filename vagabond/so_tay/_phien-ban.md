@@ -16,6 +16,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Đóng thư hoá đơn nhà cung cấp trên Việc cần làm
 - Ai nhận việc nhắc người mới chưa gửi hồ sơ
 
+## v837
+- Nhận đơn khách gọi món tại bàn qua QR
+- Chọn tiếng chuông báo đơn gọi món tại bàn
+
 ## v835
 - Báo cáo BC19: đơn web đến từ Google và các kênh khác
 
