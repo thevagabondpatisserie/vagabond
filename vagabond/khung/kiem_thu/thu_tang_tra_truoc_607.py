@@ -399,7 +399,8 @@ def _():
 		d.tinh = 0
 		d.calculate_taxes_and_totals = lambda: d.__setitem__("tinh", d.tinh + 1)
 		with patch.object(tk, "frappe", fr), patch.object(tk, "cac_phieu_nap", lambda k, cty=None: nap_), \
-				patch.object(tk, "so_du_khach", lambda k, tru=None, cty=None: tk.tong_so([], 0)):
+				patch.object(tk, "so_du_khach", lambda k, tru=None, cty=None: tk.tong_so([], 0)), \
+				patch.object(tk, "_hoan", lambda *a, **k: ({}, {})):
 			tk.can_tru_khi_ghi_so(d)
 		return d
 

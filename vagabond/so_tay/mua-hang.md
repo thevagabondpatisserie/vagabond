@@ -133,6 +133,79 @@ Máy gom yêu cầu mua đã gửi mà chưa duyệt, chia theo nhà cung cấp,
 - Mua ít hơn tổng xin: phiếu cần sớm nhất được trước.
 - VAT theo mẫu thuế khai trên món; chip Món chưa khai VAT thì sửa món trước khi chốt.
 
+## Kế hoạch mua hàng cho bánh theo mùa
+Từ khoá: kế hoạch mua hàng, bánh mùa, bánh Tết, nguyên liệu cần mua, bán thành phẩm làm thêm, purchase plan
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kế toán, Giám đốc | Kế hoạch mua hàng (/ke-hoach-mua-hang) | [[Tạo yêu cầu mua N món]] |
+
+Hệ thống lấy dự bán cả mùa của từng bánh, nhân công thức, trừ tồn kho và hàng đang chờ về, ra nguyên liệu còn thiếu và bán thành phẩm phải làm thêm.
+
+**Các bước**
+1. Trang chủ, ô [[Thu mua]], bấm [[Kế hoạch mua hàng]]. Có nhiều mùa thì chọn mùa ở hàng chip đầu màn.
+2. Dòng vàng báo bánh chưa có dự bán hoặc công thức: bấm để mở tab [[Dự bán]].
+3. Tab [[Nguyên liệu]]: chip đỏ Thiếu là món phải mua. Số mua đã làm tròn lên theo đơn vị mua (bao, khối, hộp), sửa được; gõ 0 là chưa mua đợt này.
+4. Chọn ô Cần hàng ngày, bấm [[Tạo yêu cầu mua N món]] rồi [[Tạo yêu cầu mua]]. Hệ thống lập một phiếu yêu cầu mua đã gửi.
+5. Mở Gom yêu cầu mua để chốt đơn như mọi phiếu khác.
+6. Tab [[Bán thành phẩm]]: chip vàng Làm thêm là phần bếp phải làm.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Số còn thiếu vừa đổi | Hàng vừa về hoặc vừa có yêu cầu mua khác. Màn đã tải số mới, xem lại rồi bấm lần nữa |
+
+**Lưu ý**
+- Bánh chỉ được tính khi đủ ba thứ: Sales đã lập mùa ở Kiểm bánh theo mùa, đã nhập Dự bán, bánh đã có công thức (Bếp lập ở Đề xuất công thức, Kế toán bấm Tạo mã và công thức).
+- Còn thiếu = cần cả mùa, trừ tồn mọi kho, trừ hàng đang chờ về, trừ yêu cầu mua đang chờ. Tồn tính chung với bánh bán hằng ngày.
+- Trên máy tính màn hiện dạng bảng.
+
+## Nhập dự bán cả mùa cho bánh theo mùa
+Từ khoá: dự bán, dự kiến bán, số dự bán, forecast, bánh mùa, nhập dự bán, Sales nhập dự bán
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, Thu mua | Kiểm bánh theo mùa, nút Nhập dự bán cả mùa | ô Dự bán từng bánh |
+
+Dự bán là số bánh dự kiến bán được trong cả mùa. Thu mua dùng số này để tính nguyên liệu phải mua.
+
+**Các bước**
+1. Mở Kiểm bánh theo mùa, chọn mùa, ở tab Sản phẩm bấm [[Nhập dự bán cả mùa]]. Thu mua mở thẳng Kế hoạch mua hàng, tab [[Dự bán]].
+2. Gõ số vào ô bên phải từng bánh. Rời ô là hệ thống lưu, không cần nút Lưu.
+3. Bánh không bán mùa này thì gõ 0. Xoá trắng ô là trả bánh về Chưa nhập dự bán.
+
+**Lưu ý**
+- Hộp quà: nhập số hộp dự bán. Bánh bên trong hệ thống tự cộng theo định mức của hộp, không nhập lại ở dòng bánh lẻ.
+- Dòng bánh lẻ chỉ nhập phần bán lẻ ngoài hộp.
+- Mùa đã đóng thì ô bị khoá.
+
+## Xuất và nhập Excel kế hoạch mua hàng
+Từ khoá: xuất Excel kế hoạch mua, nhập Excel dự bán, nhập số mua từ Excel, tệp kế hoạch mua hàng, import, export
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kế toán, Sales | Kế hoạch mua hàng | [[Xuất Excel]], [[Nhập từ Excel]] |
+
+Thay vì gõ từng ô trên màn, xuất tệp ra, sửa trong Excel rồi nhập lại.
+
+**Các bước**
+1. Bấm [[Xuất Excel]]. Tệp có ba sheet: Nguyên liệu, Bán thành phẩm, Dự bán.
+2. Chỉ sửa cột tô vàng: cột Dự bán ở sheet Dự bán, cột Số mua ở sheet Nguyên liệu. Không đổi tên cột, không đổi cột Mã hàng.
+3. Bấm [[Nhập từ Excel]], chọn tệp. Hệ thống soát và hiện tóm tắt những số sẽ đổi.
+4. Bấm [[Nhập]]. Dự bán được lưu ngay. Số mua chỉ điền vào ô trên màn, xem lại rồi bấm [[Tạo yêu cầu mua N món]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Tệp còn lỗi | Sửa đúng các dòng được nêu rồi nhập lại. Có một dòng lỗi thì hệ thống chưa ghi gì |
+| Mã ... không có trong mùa này | Thêm sản phẩm ở Kiểm bánh theo mùa trước |
+| Tệp không có sheet Dự bán hay sheet Nguyên liệu | Dùng tệp lấy từ nút Xuất Excel |
+
+**Lưu ý**
+- Ô để trống trong tệp là giữ nguyên số đang có.
+- Tệp đổi cả Dự bán: hệ thống tính lại Số mua theo dự bán mới. Ô Số mua còn nguyên số lúc xuất thì theo số mới, ô đã sửa thì giữ số đã sửa.
+- Sales chỉ nhận sheet Dự bán, không có giá và nguyên liệu.
+
 ## Sửa phiếu yêu cầu mua máy soạn rồi gửi duyệt
 Từ khoá: yêu cầu mua máy soạn, hàng sắp hết, phiếu nháp, sửa số lượng yêu cầu mua, gửi duyệt, lưu nháp
 
@@ -416,6 +489,7 @@ Trước đây: mỗi nhà cung cấp một thẻ mở sẵn mọi hoá đơn, t
 **Lưu ý**
 - Kế toán hay giám đốc trả lại thì đợt về Thu mua, có lý do ở đầu màn.
 - Phí sàn (Grab, ShopeeFood) cấn trừ vào tiền sàn trả nên không có trong đợt.
+- Chữ cam "Trả trước chưa nối": nhà còn tiền chi trước chưa nối hoá đơn. Nhờ kế toán nối trước khi duyệt để không trả hai lần.
 
 ## Dự chi công nợ: sau khi giám đốc duyệt đợt
 Từ khoá: duyệt đợt, duyệt dự chi, APP nháp, bổ sung chứng từ, duyệt lệnh tiền, danh sách chuyển khoản
@@ -494,8 +568,28 @@ Từ khoá: hoá đơn nhà cung cấp, PDF hoá đơn, XML hoá đơn, hoadon@,
 Trước đây: tải tay PDF hoá đơn nhà cung cấp về đính vào APP. Từ nay: 15 phút một lần máy đọc hộp thư hoadon@ (chỉ đọc, không đánh dấu đã đọc), thư mới nhất trước, lấy XML và PDF, khớp hoá đơn M-Invoice theo MST người bán, ký hiệu, số hoá đơn và MST người mua là công ty, đính PDF của nhà cung cấp để APP có sẵn.
 
 **Bạn cần làm**
-1. Việc cần làm hiện dòng Hoá đơn nhà cung cấp trong hộp thư khi thư chỉ có đường dẫn tra cứu, chỉ có PDF, hay 3 ngày chưa khớp.
-2. Bấm dòng đó, mở đường dẫn trong thư, tải hoá đơn, đính tay vào hoá đơn mua như trước.
+1. Việc cần làm hiện dòng Hoá đơn nhà cung cấp trong hộp thư khi thư chỉ có đường dẫn tra cứu, chỉ có PDF (trong 14 ngày), hay quá 3 ngày chưa khớp.
+2. Bấm dòng đó, mở đường dẫn trong thư, tải hoá đơn, đính tay rồi đóng thư (xem mục Đóng thư hoá đơn nhà cung cấp trên Việc cần làm).
+
+## Đóng thư hoá đơn nhà cung cấp trên Việc cần làm
+Từ khoá: thư hoá đơn, chỉ có đường dẫn, tải hoá đơn, đóng thư, không cần, việc cần làm thu mua, mã thư
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kế toán | Việc cần làm, chip [[Hoá đơn nhà cung cấp trong hộp thư]] | [[Đã tải về đính tay]], [[Không cần]] |
+
+Từ v839 (Thu mua báo 16/12/2026). Thẻ ghi tên nhà cung cấp và số hoá đơn, không còn hiện mã thư. Chỉ thư trong 14 ngày gần nhất là việc; thư cũ hơn (hồ sơ thanh toán đã đi bằng bản M-Invoice) không còn nằm trên Việc cần làm.
+
+**Các bước**
+1. Mở Việc cần làm, chạm chip [[Hoá đơn nhà cung cấp trong hộp thư]].
+2. Chạm thẻ thư. Màn Thư hoá đơn hiện người gửi, giờ gửi, đường dẫn tải và tệp trong thư.
+3. Chạm đường dẫn, tải hoá đơn, đính vào hồ sơ thanh toán.
+4. Bấm [[Đã tải về đính tay]], rồi [[Đóng thư]]. Thư rời Việc cần làm.
+5. Không cần tải (hồ sơ đã thanh toán, thư trùng) thì bấm [[Không cần]], ghi ngắn lý do.
+
+**Lưu ý**
+- Hai người cùng bấm thì người sau thấy "Thư này đã có người xử lý trước", không ghi đè.
+- Thư đã đóng vẫn xem được ở Desk Hoá đơn trong thư, ô Ghi chú ghi ai đóng, lúc nào, vì sao.
 
 ## Tin nhắc hàng về chưa có hoá đơn chỉ tính phiếu từ 01/11/2026
 Từ khoá: phiếu nhập chưa có hoá đơn, hàng về chưa hoá đơn, tin nhắc 08:25, nhóm Đặt hàng Nhận hàng

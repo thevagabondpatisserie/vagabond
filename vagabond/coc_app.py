@@ -332,6 +332,40 @@ def hoa_don_go_duoc(lich_su, refs):
         if con.get(k, 0.0) > 0.5 and abs(v - con[k]) < 0.5]
 
 
+def xem_truoc_go(tien, hd_con_no, pe_chua_phan_bo):
+    """Số trước và sau khi gỡ, cho hộp xác nhận và lời ghi lịch sử. THUẦN.
+
+    #793 (Gỡ cấn): kế toán phải thấy hoá đơn còn nợ bao nhiêu và phiếu chi
+    còn bao nhiêu chưa phân bổ, trước và sau khi gỡ, rồi mới bấm."""
+    t = round(flt(tien), 2)
+    a, b = round(flt(hd_con_no), 2), round(flt(pe_chua_phan_bo), 2)
+    return {"tien": t, "hd_truoc": a, "hd_sau": round(a + t, 2), "pe_truoc": b, "pe_sau": round(b + t, 2)}
+
+
+def ly_do_khong_go(moc_khoa, ngay_pe, ngay_hd, cty_pe, cty_hd, ncc_pe, ncc_hd):
+    """Câu báo vì sao không gỡ được tờ này ở app, rỗng là gỡ được. THUẦN.
+
+    #793: Unreconcile Payment lõi không qua hook khoá sổ của app (chung_tu.KHOA_XOA
+    không có nó), nên kiểm ngày khoá ở đây: phiếu hay hoá đơn nằm trong vùng đã
+    khoá thì không gỡ. Khác công ty, khác nhà cung cấp thì dữ liệu đã lệch,
+    không gỡ ở app."""
+    if cty_hd and cty_pe and cty_hd != cty_pe:
+        return "Hoá đơn thuộc công ty khác với phiếu chi. Kế toán xem lại trên Desk."
+    if ncc_hd and ncc_pe and ncc_hd != ncc_pe:
+        return "Hoá đơn của nhà cung cấp khác với phiếu chi. Kế toán xem lại trên Desk."
+    if moc_khoa:
+        for ten, ngay in (("Phiếu chi", ngay_pe), ("Hoá đơn", ngay_hd)):
+            if ngay and str(ngay)[:10] <= str(moc_khoa)[:10]:
+                return ("%s ngày %s nằm trong vùng sổ đã khoá đến %s. Kế toán trưởng mở khoá ở Cài đặt, "
+                    "mục Khoá sổ, rồi gỡ lại." % (ten, _dmy(ngay), _dmy(moc_khoa)))
+    return ""
+
+
+def _dmy(v):
+    s = str(v or "")[:10]
+    return "%s/%s/%s" % (s[8:10], s[5:7], s[:4]) if len(s) == 10 else s
+
+
 def kiem_ly_do_go(ly_do):
     """Lý do gỡ đã đủ chưa. THUẦN. Trả (được, lý do đã gọn, câu báo)."""
     ly_do = " ".join(str(ly_do or "").split())
@@ -355,7 +389,24 @@ def go_duoc(payment_entry):
     pe.check_permission("read")
     if pe.docstatus != 1 or pe.payment_type != "Pay" or pe.party_type != "Supplier":
         return {"rows": []}
-    return {"rows": hoa_don_go_duoc(_lich_su(pe), [r.as_dict() for r in pe.references])}
+    rows = hoa_don_go_duoc(_lich_su(pe), [r.as_dict() for r in pe.references])
+    moc = _moc_khoa()
+    for r in rows:
+        hd = _hd_go(r["hoa_don"])
+        r["xem_truoc"] = xem_truoc_go(r["tien"], hd.get("outstanding_amount"), pe.unallocated_amount)
+        r["khoa"] = ly_do_khong_go(moc, pe.posting_date, hd.get("posting_date"), pe.company,
+            hd.get("company"), pe.party, hd.get("supplier"))
+    return {"rows": rows}
+
+
+def _moc_khoa():
+    from vagabond import chung_tu
+    return chung_tu.ngay_khoa()
+
+
+def _hd_go(hoa_don):
+    return frappe.db.get_value("Purchase Invoice", hoa_don,
+        ["outstanding_amount", "posting_date", "company", "supplier"], as_dict=True) or {}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -388,12 +439,24 @@ def go_hoa_don_da_noi(payment_entry, hoa_don, ly_do, ma_lan):
     if hoa_don not in co:
         frappe.throw("Hoá đơn %s không do lần cấn trên app nối vào phiếu %s, hoặc đã gỡ rồi. Tải lại phiếu."
             % (hoa_don or "(trống)", pe.name))
+    # #793: đọc hoá đơn SAU khoá (đã khoá tờ ở trên) rồi mới kiểm khoá sổ,
+    # công ty, nhà cung cấp và tính số trước/sau.
+    hd = _hd_go(hoa_don)
+    khong = ly_do_khong_go(_moc_khoa(), pe.posting_date, hd.get("posting_date"), pe.company,
+        hd.get("company"), pe.party, hd.get("supplier"))
+    if khong:
+        frappe.throw(khong, title="Chưa gỡ được")
+    xt = xem_truoc_go(co[hoa_don], hd.get("outstanding_amount"), pe.unallocated_amount)
     u = go_phan_bo(pe.name, hoa_don)
     if not u:
         frappe.throw("Chưa gỡ được: phiếu %s không còn phân bổ vào hoá đơn %s. Tải lại phiếu." % (pe.name, hoa_don))
-    pe.add_comment("Comment", "Gỡ hoá đơn đã nối %s (%s đ) bởi %s. Lý do: %s. Chứng từ gỡ: %s." %
-        (hoa_don, "{:,.0f}".format(co[hoa_don]).replace(",", "."), frappe.session.user, ly_do, u))
-    ket_qua = {"ok": 1, "payment_entry": pe.name, "hoa_don": hoa_don, "tien": co[hoa_don], "go_phan_bo": u}
+    d = lambda v: "{:,.0f}".format(flt(v)).replace(",", ".")  # noqa: E731
+    pe.add_comment("Comment", ("Gỡ hoá đơn đã nối %s (%s đ) bởi %s. Lý do: %s. Chứng từ gỡ: %s. "
+        "Hoá đơn còn nợ %s đ thành %s đ; phiếu chưa phân bổ %s đ thành %s đ.") %
+        (hoa_don, d(co[hoa_don]), frappe.session.user, ly_do, u, d(xt["hd_truoc"]), d(xt["hd_sau"]),
+            d(xt["pe_truoc"]), d(xt["pe_sau"])))
+    ket_qua = {"ok": 1, "payment_entry": pe.name, "hoa_don": hoa_don, "tien": co[hoa_don], "go_phan_bo": u,
+        "xem_truoc": xt}
     lich_su[khoa] = {"payload": payload, "ket_qua": ket_qua}
     frappe.db.set_value("Payment Entry", pe.name, "vgb_lan_can_coc", json.dumps(lich_su), update_modified=False)
     return ket_qua

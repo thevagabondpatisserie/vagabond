@@ -403,6 +403,8 @@ function frame(title, bodyHtml, opt) {
   var a = document.getElementById('vgbAct'); if (a && opt.onAction) a.onclick = opt.onAction;
   var f = document.getElementById('vgbFab'); if (f && opt.onFab) f.onclick = opt.onFab;
   dSkin(root);
+  /* v854: nút tải lại tròn khi máy chủ có bản mới (73-ban-moi.js). Gắn TRƯỚC khi đo tiêu đề. */
+  try { banMoiSauKhung(root.querySelector('.vh')); } catch (e) { }
   if (uiDau) uiBDauTrang(root.querySelector('.vh'));
   var moiOb = document.getElementById('vgbBody');
   vgbTheoDoiCuon(moiOb);

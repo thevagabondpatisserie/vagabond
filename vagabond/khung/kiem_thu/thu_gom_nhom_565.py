@@ -95,7 +95,7 @@ def _():
 		la("phân hệ %s không bỏ sót ô nào" % nh["ten"], thieu, [])
 
 
-@ca("gom nhóm: ba màn ba ô (Nhập kho, Kiểm kê, Nhân sự) CỐ Ý không gom")
+@ca("gom nhóm: ba màn ít ô (Nhập kho, Kiểm kê, Nhân sự) CỐ Ý không gom")
 def _():
 	# Anh Viet duyet mockup 03/10/2026: ba man nay chi co ba o, gom vao chi
 	# them mot lop chu de doc chu khong giup tim nhanh hon.
@@ -109,7 +109,7 @@ def _():
 	# hiện trên màn giảm, khoá cũ giữ để đường dẫn cũ vẫn mở được.
 	m = {x["k"]: x for x in _bang_nhom()["nhom"]}
 	# v741: thêm ô Mời nhân viên (18 khoá, chỉ Kế toán, giám đốc, Phòng Nhân sự thấy), không gom.
-	for k, so in (("NK", 3), ("KK", 3), ("NS", 20)):  # v752: thêm ô Công việc (NSCV); v794: ô Biến động nhân sự (NSBD)
+	for k, so in (("NK", 3), ("KK", 4), ("NS", 20)):  # v838: KK thêm ô Thiết bị và bảo trì, bốn ô vẫn vừa một màn, không gom; v752: thêm ô Công việc (NSCV); v794: ô Biến động nhân sự (NSBD)
 		dung("phân hệ %s không khai nhóm" % k, not m[k].get("nhom"))
 		la("phân hệ %s vẫn đúng %d ô" % (k, so), len(m[k]["keys"]), so)
 
@@ -140,7 +140,8 @@ def _():
 		dung("khoá %s không còn trong phân hệ Thu mua" % k, k not in m["TM"]["keys"])
 	# v646 (anh Việt 09/11/2026): thêm ô Gom yêu cầu mua, thành sáu ô.
 	# v653 (#555): thêm ô Dự chi công nợ, thành bảy ô.
-	la("phân hệ Thu mua có bảy ô", len(m["TM"]["keys"]), 7)
+	# v859: thêm ô Kế hoạch mua hàng (bánh theo mùa), thành tám ô.
+	la("phân hệ Thu mua có tám ô", len(m["TM"]["keys"]), 8)
 	ma = _ma_js()
 	dung("không còn nút nào dựng ô bản khung", "'KHPO')" not in ma.split("var VGB_DM")[0])
 	dung("vẫn còn đường đi tới màn bản khung", "if (k === 'KHPO')" in ma)

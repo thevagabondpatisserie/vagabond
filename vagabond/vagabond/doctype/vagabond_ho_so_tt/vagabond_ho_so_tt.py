@@ -48,6 +48,18 @@ class VagabondHoSoTT(Document):
 		self.chan_hoan_tat_khong_but_toan()
 		if not self.dong:
 			frappe.throw("Hồ sơ thanh toán phải có ít nhất một dòng.")
+		# v871 (Codex #824 vòng 2): hồ sơ Duyệt chi trước bị từ chối đã nhả phiếu,
+		# phiếu có thể đã ra hồ sơ mới. Đưa hồ sơ cũ sống lại bằng bất kỳ cửa nào
+		# (nút Gửi, Desk, API) là một phiếu chi hai lần.
+		# Liên kết dòng với phiếu Duyệt chi trước không gỡ được ở mọi trạng thái
+		# (vòng 3: gỡ lúc còn Từ chối rồi lần lưu sau mới mở lại).
+		if not self.is_new():
+			cu = self.get_doc_before_save()
+			from vagabond.ho_so_tt import _chan_go_phieu_dct, _chan_gui_lai_dct
+			_chan_go_phieu_dct(self, cu)
+			cu_tt = cu.trang_thai if cu else frappe.db.get_value(self.doctype, self.name, "trang_thai")
+			if cu_tt in ("Tu choi", "Huy") and self.trang_thai not in ("Tu choi", "Huy"):
+				_chan_gui_lai_dct(self, cu)
 		from vagabond.tam_ung_app import kiem_app
 		kiem_app(self)
 		from vagabond.ho_so_bo_sung import kiem_bo_sung
