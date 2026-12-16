@@ -89716,10 +89716,10 @@ function bdhTheDau(kq, ra) {
   return '<div class="card" style="padding:14px 16px">' +
     '<div style="display:flex;flex-direction:row;align-items:center;gap:12px">' +
     '<img src="/assets/vagabond/images/ban_dong_hanh/dau.png" alt="" style="width:54px;height:57px;image-rendering:pixelated;flex:none">' +
-    '<div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:700">' + (ra ? 'Cuối ca rồi, gửi một hạt đậu?' : 'Đậu tích phước') + '</div>' +
+    '<div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:700">' + (ra ? 'Cuối ca rồi, tặng một hạt đậu?' : 'Đậu tích phước') + '</div>' +
     '<div style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.45">Một lời cảm ơn riêng cho đồng nghiệp. Chỉ người nhận đọc được.</div></div></div>' +
     '<div style="display:flex;flex-direction:row;gap:8px;margin-top:12px">' +
-    '<button type="button" class="btn" data-bdhgui="1" style="flex:1;margin:0;min-height:48px">Gửi đậu</button>' +
+    '<button type="button" class="btn" data-bdhgui="1" style="flex:1;margin:0;min-height:48px">Tặng đậu tích phước</button>' +
     '<button type="button" class="btn gh" data-bdhhu="1" style="flex:1;margin:0;min-height:48px">Hũ đậu của bạn' + (+d.moi ? ' · ' + d.moi + ' mới' : '') + '</button></div></div>';
 }
 function bdhGuiDau() {
@@ -89733,7 +89733,7 @@ function bdhGuiDau() {
   }
   function ve() {
     var cauVe = st.cau;
-    ov.innerHTML = '<div class="shb" style="max-height:94%"><div class="shh"><b>Gửi đậu tích phước</b><div class="x" role="button" tabindex="0" aria-label="Đóng" data-phim="1">&times;</div></div>' +
+    ov.innerHTML = '<div class="shb" style="max-height:94%"><div class="shh"><b>Tặng đậu tích phước</b><div class="x" role="button" tabindex="0" aria-label="Đóng" data-phim="1">&times;</div></div>' +
       '<div style="overflow:auto;flex:1 1 auto;min-height:0;padding:2px 16px 12px">' +
       '<div style="display:flex;flex-direction:row;align-items:center;gap:12px;background:#f3faf1;border-radius:16px;padding:10px 12px;margin-bottom:12px">' +
       '<img src="/assets/vagabond/images/ban_dong_hanh/dau.png" alt="" style="width:46px;height:48px;image-rendering:pixelated;flex:none">' +
@@ -89752,7 +89752,7 @@ function bdhGuiDau() {
         return '<button type="button" data-bdhkem="' + x.k + '" aria-pressed="' + on + '" style="min-height:44px;padding:0 12px;border-radius:99px;border:' + (on ? '2px solid #3f9a6b' : '1.5px solid #e4e7ec') + ';background:' + (on ? '#eef8f1' : '#fff') + ';font:inherit;font-size:14px;font-weight:' + (on ? 700 : 500) + ';cursor:pointer">' + x.icon + ' ' + h(x.ten) + '</button>';
       }).join('') + '</div></div>' +
       '<div style="padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 12px);border-top:1px solid #f2f4f7"><button type="button" class="btn" data-bdhok="1" style="margin:0;min-height:48px">' +
-      (st.nguoi ? 'Gửi một hạt đậu cho ' + h(st.ten) : 'Chọn người nhận trước') + '</button></div></div>';
+      (st.nguoi ? 'Tặng một hạt đậu cho ' + h(st.ten) : 'Chọn người nhận trước') + '</button></div></div>';
   }
   ve(); document.body.appendChild(ov);
   ov.oninput = function (e) { if (e.target.matches('[data-bdhcau]')) st.cau = e.target.value; };
@@ -89771,7 +89771,7 @@ function bdhGuiDau() {
       if (!st.nguoi) { toast('Chọn người nhận hạt đậu.', 3000); return; }
       if (!String(st.cau || '').trim()) { toast('Viết một câu cảm ơn ngắn.', 3000); return; }
       try { await api('vagabond.dau_tich_phuoc.gui', { nguoi_nhan: st.nguoi, cau: st.cau, kem: st.kem }); } catch (er) { toast(errMsg(er), 4000); return; }
-      ov.remove(); toast('Đã gieo một hạt đậu cho ' + st.ten + '.', 3000);
+      ov.remove(); toast('Đã tặng một hạt đậu cho ' + st.ten + '.', 3000);
     }
   };
   return { ov: ov, st: st, ve: ve };
@@ -89802,7 +89802,7 @@ async function scrHuDau() {
       '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px">' + h(x.luc) + (x.kem ? (x.da_moi ? ' · Đã mời' : ' · Chờ mời') : '') + '</div></div></div>';
   }).join('') : '<div class="emp"><div class="e1">🫘</div><div>Hũ còn trống. Khi đồng nghiệp gửi lời cảm ơn, hạt đậu sẽ nằm ở đây.</div></div>') + '</div>';
   var k = frame('Hũ đậu của bạn', dau + loc + list + '<div style="height:16px"></div>', {
-    footer: '<button type="button" class="btn" data-bdhgui="1" style="margin:0;min-height:48px">Gửi một hạt đậu</button>'
+    footer: '<button type="button" class="btn" data-bdhgui="1" style="margin:0;min-height:48px">Tặng đậu tích phước</button>'
   });
   ccGanBam(k, function (e) {
     var t;
