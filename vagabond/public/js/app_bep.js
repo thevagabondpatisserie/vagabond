@@ -68171,11 +68171,14 @@ async function tangGan(px, d, layGhiChu, sauLuu) {
   try {
     cd = await tangCaiDat();
   } catch (e) {
+    if (document.getElementById(px + 'TgForm') !== o) return;
     o.innerHTML = '<div style="font-size:12.5px;color:#b3261e">Không tải được danh sách lý do tặng: ' +
       h(errMsg(e)) + '. Tải lại màn.</div>';
     return;
   }
   try { gy = await api('vagabond.hang_tang.goi_y', { name: d.name }); } catch (e) { gy = {}; }
+  /* Codex #813: đóng đơn này mở đơn khác (cùng ID thẻ) trong lúc chờ thì không vẽ đơn cũ lên thẻ mới. */
+  if (document.getElementById(px + 'TgForm') !== o) return;
   gy.ma_goc = String(d.vgb_tang_ma_ly_do || '');
   var st = tangChon[px + d.name];
   if (!st) {
@@ -68276,14 +68279,22 @@ function tangTheoQl(px, name, gy, sauLuu) {
   var k = px + name;
   if (tangHoiQl[k]) { clearInterval(tangHoiQl[k]); delete tangHoiQl[k]; }
   if (!gy || gy.ql_tt !== TANG_QL.cho) return;
-  tangHoiQl[k] = setInterval(async function () {
-    if (!document.getElementById(px + 'TgForm')) { clearInterval(tangHoiQl[k]); delete tangHoiQl[k]; return; }
+  /* Codex #813: gắn lượt hỏi với ĐÚNG thẻ đơn đang mở (node), không chỉ với ID: đóng đơn A
+     rồi mở đơn B cùng ID thẻ thì lượt của A dừng, không gọi sauLuu của A trên màn B. */
+  var the = document.getElementById(px + 'TgForm'), hen;
+  function conThe() {
+    var nay = document.getElementById(px + 'TgForm');
+    if (nay && !the) the = nay;
+    return !!nay && nay === the && tangHoiQl[k] === hen;
+  }
+  function dung() { clearInterval(hen); if (tangHoiQl[k] === hen) delete tangHoiQl[k]; }
+  hen = tangHoiQl[k] = setInterval(async function () {
+    if (!conThe()) { dung(); return; }
     var r;
     try { r = await api('vagabond.hang_tang.ql_trang_thai', { name: name }); } catch (e) { return; }
-    /* Codex #813: thẻ đã đóng trong lúc chờ thì lời đáp không còn chỗ để vẽ. */
-    if (!document.getElementById(px + 'TgForm')) { clearInterval(tangHoiQl[k]); delete tangHoiQl[k]; return; }
+    if (!conThe()) { dung(); return; }
     if (!r || r.ql_tt === TANG_QL.cho) return;
-    clearInterval(tangHoiQl[k]); delete tangHoiQl[k];
+    dung();
     toast(r.ql_tt === TANG_QL.duyet ? 'Quản lý đã duyệt, giao hàng cho khách được.' : 'Quản lý đã trả lời đơn tặng.', 5000);
     delete tangChon[k];
     if (sauLuu) sauLuu(r);

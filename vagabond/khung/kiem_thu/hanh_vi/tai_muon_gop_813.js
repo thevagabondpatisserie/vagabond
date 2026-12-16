@@ -67,6 +67,23 @@ function nap2() {
   return g;
 }
 function nutAttr(sel, gt) { return { target: { closest: function (s) { return s === sel ? { getAttribute: function () { return gt; } } : null; } } }; }
+async function thuHoiQl(doiThe) {
+  var cho = [], hen = [], sau = 0, A = { ten: 'A' }, B = { ten: 'B' }, hien = A;
+  var g = { console: console, JSON: JSON, Promise: Promise, Object: Object, String: String,
+    api: function (m, ts) { return new Promise(function (tra) { cho.push(tra); }); },
+    toast: function () {},
+    document: { getElementById: function () { return hien; } },
+    setInterval: function (f) { hen.push(f); return hen.length; }, clearInterval: function (i) { hen[i - 1] = null; } };
+  vm.createContext(g);
+  vm.runInContext('var tangHoiQl = {}, tangChon = {}, TANG_QL = { cho: "cho", duyet: "duyet" };\n' +
+    ham(doc('54-ly-do-tang.js'), 'tangTheoQl'), g);
+  g.sauLuu = function () { sau++; };
+  vm.runInContext('tangTheoQl("pb", "DT-A", { ql_tt: "cho" }, sauLuu)', g);
+  var p = hen[0]();
+  if (doiThe) hien = B;
+  cho[0]({ ql_tt: 'duyet' }); await p;
+  return { sau: sau, conHen: !!hen[0] };
+}
 function nut(sel) { return { target: { closest: function (s) { return s === sel ? {} : null; } } }; }
 (async function () {
   /* 1. Thử lại A rồi chọn B: B về trước, A về sau. */
@@ -178,6 +195,11 @@ function nut(sel) { return { target: { closest: function (s) { return s === sel 
   p = vm.runInContext('sddXem({ sua: "S-1" }, {})', g);
   g.cho[0].tra({ p: {} }); await p;
   la('mở sửa đơn đứng yên: bật form', g.ve, ['form']);
+  /* 6. Hàng tặng chờ quản lý: đóng đơn A mở đơn B (cùng ID thẻ) khi lượt hỏi của A đang chờ. */
+  var hq = await thuHoiQl(true);
+  la('đổi thẻ A sang B khi đang hỏi: không gọi sauLuu của A, dừng hẹn giờ', hq, { sau: 0, conHen: false });
+  hq = await thuHoiQl(false);
+  la('thẻ A vẫn mở: quản lý duyệt thì gọi sauLuu, dừng hẹn giờ', hq, { sau: 1, conHen: false });
   console.log('\n' + dat + ' ca đạt, ' + hong + ' ca hỏng.');
   process.exit(hong ? 1 : 0);
 })().catch(function (e) { console.log('NO ' + (e && e.stack || e)); process.exit(1); });
