@@ -1687,6 +1687,49 @@ Máy soạn tin tổng chi theo nhóm nhà cung cấp gửi Ban giám đốc, gi
 - Chip "Đã gửi email" chỉ hiện khi hộp thư đã gửi xong; thư còn trong hàng đợi là "Thư đang chờ gửi".
 - Máy không đọc Zalo: chip "Đã mở chia sẻ" chỉ ghi giờ bấm. Thu mua bổ sung email nhà cung cấp để lần sau máy tự gửi.
 
+## Lô chi MB: tên ngân hàng có chi nhánh và khai tài khoản ngay trên lô
+Từ khoá: tên ngân hàng có chi nhánh, VCB chi nhánh, PGD, tên ngân hàng không khớp danh mục MB, khai tài khoản nhà cung cấp, tài khoản không có trong danh sách
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Hồ sơ thanh toán > [[Lô chi MB: kiểm, xuất tệp, gửi UNC]] > bấm một lô > bấm lệnh Bị chặn | [[Khai tài khoản này]] |
+
+Hồ sơ ghi ngân hàng kèm chi nhánh (VCB - CN Tân Bình, VCB TAN BINH-PGD BAU CAT, Vietcombank Tân Bình) thì máy tự quy về đúng tên trong danh mục ngân hàng của MB khi lên tệp. Không cần mở tệp MB chép tên.
+
+**Các bước**
+1. Mở lô, bấm [[Kiểm lại]] để máy đọc lại tên ngân hàng.
+2. Lệnh còn báo "Số tài khoản trên hồ sơ không có trong danh sách tài khoản": bấm lệnh, bấm [[Khai tài khoản này]], đọc số, ngân hàng, tên người nhận, bấm [[Khai tài khoản]].
+3. Lệnh chuyển sang Cần xem "Tài khoản nhận mới khai": gọi nhà cung cấp xác nhận số, bấm [[Chấp nhận]], ghi lý do.
+
+**Lưu ý**
+- Phần chi nhánh chỉ bỏ khi lên tệp; hồ sơ giữ nguyên chữ cũ. Lệnh có dòng lưu ý ghi rõ tên máy đã dùng.
+- Chuyển nhanh 24/7 đi theo số tài khoản nên MB không cần chi nhánh.
+- Máy không tự chọn khi tên khớp nhiều ngân hàng (Kho bạc, Ngân hàng Phát triển) hay không nhận ra: mở hồ sơ chọn ngân hàng trong ô chọn.
+- Số tài khoản đang khai cho nhà cung cấp khác thì máy không khai trùng.
+
+## Lô chi MB: MB trừ cả lô một dòng sao kê
+Từ khoá: dòng gộp, trừ một cục, SePay báo một khoản cả lô, VAGABOND TT Lo, mã lô trên sao kê, tách dòng sao kê cho từng hồ sơ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Hồ sơ thanh toán > [[Lô chi MB: kiểm, xuất tệp, gửi UNC]] > bấm một lô | [[Tải kết quả từ MB]], [[Ghi nhận các dòng đã khớp]] |
+
+MB có thể trừ cả lô một dòng ("VAGABOND TT Lo LC-... N GD ..."). Máy nhận dòng đó theo mã lô hay số tham chiếu lô.
+
+**Các bước**
+1. Trên BIZ MBBank tải bảng "Thông tin chi tiết giao dịch lô" (PDF) và tệp zip UNC của lô.
+2. Mở lô, bấm [[Tải kết quả từ MB]], chọn cả hai tệp. Máy đọc trạng thái từng lệnh, tự đính UNC vào từng hồ sơ.
+3. Lệnh MB báo không thành công hay lệch tiền hiện đỏ: không được ghi nhận, kế toán xử riêng.
+4. Thẻ "Dòng gộp đúng tổng" hiện thì bấm [[Ghi nhận các dòng đã khớp]]: máy ghi phiếu chi đúng số từng hồ sơ, nối vào phần tương ứng của dòng gộp.
+
+**Lưu ý**
+- Thẻ "Dòng gộp lệch" (kèm phí, thiếu lệnh): máy không tách, kế toán đối chiếu tay từng hồ sơ.
+- Đã có dòng gộp thì mọi lệnh trong lô bị chặn chuyển lần hai.
+- Chưa tải kết quả MB thì dòng gộp phải đúng tổng cả lô. Đã tải thì chỉ tính lệnh thành công.
+- Ảnh chụp không đọc được, phải là tệp tải từ BIZ MBBank. Tải lại không đính trùng UNC.
+- Zip UNC chỉ nhận khi đã có bảng kết quả của lô (tải trước hay cùng lúc), tờ khác số tham chiếu bị từ chối.
+- Tải hôm sau vẫn được: ngày chi ghi theo "Ngày khởi tạo" lệnh trên MB, không theo ngày tải.
+
 ## Bảng kê chi phí trả trước 242
 Từ khoá: bảng kê 242, chi phí trả trước, CCDC, khai số tháng, phân bổ tay, gắn khoản, prepaid
 

@@ -521,6 +521,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v784 Lô chi MB phần 2: Gửi BGĐ, UNC cả lô, Chia sẻ UNC (anh Việt 11/12/2026).
 	thu_lo_chi_784,
 	thu_lo_chi_816,
+	# v848 Lô chi: tên ngân hàng có chi nhánh tự khớp danh mục MB, khai tài khoản ngay trên lô (kế toán 16/12/2026).
+	thu_lo_chi_848,
 	# v787 Pancake huỷ đơn thì Chat, Quản lý đơn hàng đặt trước, mã QR cùng biết (kiểm thử Sales 11/12/2026).
 	thu_huy_don_chat_787,
 	# v788 form khách không mất món, Gửi món không có mã bánh sỉ (kiểm thử Sales 11/12/2026, BL-15, BL-02).

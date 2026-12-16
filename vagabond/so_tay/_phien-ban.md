@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v861
+- Lô chi MB: tên ngân hàng có chi nhánh và khai tài khoản ngay trên lô
+- Lô chi MB: MB trừ cả lô một dòng sao kê
+
 ## v860
 - Quản lý đơn hàng đặt trước: mọi đơn theo ngày nhận và điểm bán
 
