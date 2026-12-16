@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v858
+- Hồ sơ chi từ tài khoản công ty có hoá đơn đến sau
+
 ## v850
 - Bán hàng tặng: lập đơn và chọn lý do tặng
 - Quản lý duyệt hàng tặng tại quầy
