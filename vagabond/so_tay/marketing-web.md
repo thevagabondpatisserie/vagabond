@@ -810,6 +810,40 @@ Từ khoá: bản tin sáng, báo cáo sáng, báo cáo Meta, Telegram, chi tiê
 - Nguồn thiếu ghi Thiếu nguồn, không ghi 0. Doanh thu theo Meta không phải sổ sách.
 - 08:00 lỗi thì thử lại 08:20, 08:40. Gửi lại khi chưa rõ: một lần, có nhãn.
 
+## Lãi và quảng cáo Food App: GrabFood, ShopeeFood
+Từ khoá: lãi grab, grabfood, shopeefood, shopee food, food app, giá vốn grab, quảng cáo grab, hiệu quả quảng cáo, lãi tăng thêm, tài trợ quảng cáo, thiếu báo cáo
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, Marketing, kế toán | Lãi và quảng cáo Food App (/lai-food-app) | Thanh Sàn, cửa hàng, khoảng ngày, ô lọc trạng thái |
+
+Nút ở nhóm Khách hàng & Marketing. Máy tự tính từ báo cáo hằng ngày GrabFood, ShopeeFood gửi về hộp thư đối soát: nối đơn với hoá đơn bán, lấy giá vốn đã trừ kho, mỗi giờ tính lại 45 ngày. Màn chỉ xem.
+
+**Các bước**
+1. Bấm GrabFood hoặc ShopeeFood ở thanh trên cùng, chọn cửa hàng, chọn 7, 30 hay 45 ngày.
+2. Ở Theo ngày, bấm ô lọc Tất cả, Đủ, Chưa đủ, Thiếu (số là số ngày).
+
+**Đọc một ngày**
+1. Lãi trước quảng cáo = thực nhận từ sàn - thuế đầu ra - giá vốn thực tế.
+2. Đủ: mọi đơn đã nối hoá đơn và có giá vốn. Chưa đủ ghi lý do (đơn chưa nối, hoá đơn chưa trừ kho đủ, báo cáo chờ duyệt). Thiếu: chưa có thư của ngày đó, không phải ngày không bán.
+3. Hết Chưa đủ khi kế toán nối đơn ở Đối soát nhà cung cấp và kho trừ bù ở Hoá đơn chưa trừ kho.
+
+**Hiệu quả quảng cáo** (chỉ GrabFood): máy so đợt quảng cáo gần nhất với ngày cùng thứ tuần trước, tuần sau không quảng cáo, không phải lễ. Hiện đơn tăng thêm, lãi sau tiền tiệm chịu, lãi nếu tự trả, số đơn để hoà vốn. Báo cáo ShopeeFood không có phí quảng cáo nên không có phần này.
+
+## Phương án quảng cáo GrabFood (nháp)
+Từ khoá: phương án quảng cáo grab, nháp quảng cáo, từ khoá grab, hoà vốn, ngân sách quảng cáo grab, chặn tạo quảng cáo
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, Marketing | Lãi và quảng cáo Food App, sàn GrabFood, phần Phương án quảng cáo (nháp) | [[Lập phương án mới]], [[Lập bản nháp]] |
+
+Máy chỉ lập bản nháp để người làm tay trên app Grab Merchant. Không tự chạy, không tạo quảng cáo thật: Grab chưa có API quảng cáo chính thức cho đối tác Việt Nam, trần chi thật đang là 0 đ.
+
+1. Mở Lãi và quảng cáo Food App, bấm GrabFood, chọn cửa hàng, bấm [[Lập phương án mới]].
+2. Chọn ngày bắt đầu, số ngày (3, 5, 7), ngân sách mỗi ngày; điền ngưỡng kiểm ngân sách và ngưỡng số dư nếu đã có. Bấm [[Lập bản nháp]].
+3. Máy chọn tối đa 5 món bán qua GrabFood 28 ngày qua, đủ giá vốn, có lãi, đủ tồn; ghi lý do từng món chọn và không chọn, từ khoá không có tên tiệm, số đơn tăng thêm để hoà vốn, lãi khi Grab tài trợ và khi tự trả.
+4. Mục Lý do còn chặn tạo liệt kê điều chưa đủ (số dư, hạn tín dụng, phí ngoài gói chưa biết...). Muốn đổi thì lập bản mới, bản cũ thành Đã thay.
+
 ## Hôm nay: khách đã muốn mua mà chưa xong
 Từ khoá: hôm nay, cơ hội, khách chưa chốt, đơn bỏ dở, chat im, form khách bỏ dở, đơn web bị từ chối, mô phỏng, dừng khẩn, trần liên hệ
 
@@ -1352,3 +1386,28 @@ Google Shopping ở Việt Nam không có thanh toán trên Google: khách bấm
 
 **Lưu ý**
 - Máy nhớ kênh khách đến trong 30 ngày trên cùng điện thoại: khách xem từ Google hôm nay, mai quay lại gõ thẳng vẫn tính Google.
+
+## Đề nghị nạp tiền trước (Duyệt chi trước) và lưu làm mẫu
+Từ khoá: nạp tiền, nạp ZBS, ShopeeFood, Google Ads, TikTok, duyệt chi trước, mẫu hàng tháng, lấy từ mẫu
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing lập, Kế toán duyệt | Thanh toán nội bộ | [[Lấy từ mẫu]], [[Lưu làm mẫu]], [[Lập và gửi duyệt]] |
+
+Cần công ty chuyển tiền trước rồi mới có hoá đơn (nạp ZBS, ShopeeFood, Google, TikTok). Không cần biên nhận, không giới hạn 500.000 đ, chỉ kế toán duyệt.
+
+**Lập phiếu**
+1. Bấm [[Lập phiếu mới]], chọn loại [[Duyệt chi trước]].
+2. Bấm [[Chọn nhà cung cấp]]. Số tài khoản nhận tự điền.
+3. Ghi nội dung, số tiền. Lần đầu bấm [[Lưu làm mẫu]] và đặt tên.
+4. Bấm [[Lập và gửi duyệt]]. Tháng sau bấm [[Lấy từ mẫu]], sửa số tiền rồi gửi.
+
+**Kế toán duyệt**
+1. Mở phiếu, bấm [[Duyệt và chi]], chọn tài khoản công ty sẽ chi.
+2. Máy soạn hồ sơ chi trả trước nhà cung cấp, đã duyệt, chờ chuyển tiền. Hoá đơn về thì nối vào hồ sơ.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Chọn nhà cung cấp | Bấm [[Chọn nhà cung cấp]]; chưa có thì nhờ Thu mua tạo mã |
+| Đã có hoá đơn VAT | Đổi loại sang Chi phí |

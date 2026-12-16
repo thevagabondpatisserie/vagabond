@@ -939,6 +939,15 @@ def tao_hoan_ung(nguoi_ung=None, dong=None, ghi_chu="", da_tam_ung=0, gui_luon=0
 @frappe.whitelist()
 def tao_chi_cong_ty(ncc=None, tk_chi=None, loai_cp_thue=None, dong=None, ghi_chu="", gui_luon=0,
 		loai_chung_tu=None, tep=None):
+	"""Cửa màn hình của `_lap_chi_cong_ty`. Màn không nối được phiếu nội bộ vào
+	đây: chỉ đường Duyệt chi trước (v871, de_nghi_chi.duyet) gọi thẳng hàm
+	trong với mã phiếu đã khoá và đã kiểm."""
+	return _lap_chi_cong_ty(ncc=ncc, tk_chi=tk_chi, loai_cp_thue=loai_cp_thue, dong=dong,
+		ghi_chu=ghi_chu, gui_luon=gui_luon, loai_chung_tu=loai_chung_tu, tep=tep)
+
+
+def _lap_chi_cong_ty(ncc=None, tk_chi=None, loai_cp_thue=None, dong=None, ghi_chu="", gui_luon=0,
+		loai_chung_tu=None, tep=None, de_nghi_chi=None):
 	"""Lập hồ sơ chi thẳng từ tài khoản công ty, không qua Purchasing.
 
 	Luồng thứ tư, anh Việt chốt 17/08/2026. Ba luồng cũ đều kết thúc bằng một
@@ -1030,6 +1039,8 @@ def tao_chi_cong_ty(ncc=None, tk_chi=None, loai_cp_thue=None, dong=None, ghi_chu
 			"ghi_chu": (x.get("ghi_chu") or "").strip(),
 			"loai_chung_tu": (x.get("loai_chung_tu") or "").strip() or None,
 			"tep": "\n".join(ma_tep),
+			# v871: chỉ đường Duyệt chi trước truyền mã phiếu, không đọc từ dòng.
+			"de_nghi_chi": de_nghi_chi or None,
 		})
 
 	# Luong chi tu TK cong ty cung phai chan: dong o day co the mang hoa don.
@@ -1104,6 +1115,137 @@ def tao_chi_cong_ty(ncc=None, tk_chi=None, loai_cp_thue=None, dong=None, ghi_chu
 	))
 	return {"ok": 1, "ma": doc.name, "trang_thai": doc.trang_thai}
 
+
+def app_cua_phieu_dct(ma_dnc):
+	"""Hồ sơ còn sống đã lập từ một phiếu Duyệt chi trước (v871), hoặc None.
+
+	Dò theo dòng nối phiếu chứ không tin ô ho_so_tt trên phiếu: hồ sơ được ghi
+	và commit TRƯỚC khi phiếu đổi trạng thái, nên lần bấm lại sau một lỗi giữa
+	chừng phải tìm ra hồ sơ cũ thay vì lập hồ sơ thứ hai."""
+	r = frappe.db.sql(
+		"""select h.name from `tabVagabond Ho So TT Dong` d
+		join `tabVagabond Ho So TT` h on h.name = d.parent
+		where d.parenttype = 'Vagabond Ho So TT' and d.de_nghi_chi = %s
+		and h.trang_thai not in (%s, %s) limit 1""",
+		(ma_dnc, TT_TU_CHOI, TT_HUY))
+	return r[0][0] if r else None
+
+
+def lap_tu_duyet_chi_truoc(dnc, tk_chi):
+	"""Kế toán duyệt phiếu Duyệt chi trước: máy soạn hồ sơ chi thẳng (v871).
+
+	Anh Việt chốt 16/12/2026: khoản đề nghị nạp tiền trước (ZBS, ShopeeFood,
+	Google, TikTok) chỉ KẾ TOÁN duyệt, không qua Thu mua, không qua giám đốc.
+	Nên hồ sơ lập ra đi thẳng Đã duyệt, chờ chuyển tiền, chữ ký kế toán là
+	người bấm. Đây là chính sách anh đã duyệt cho cổng H10.5.
+
+	Mỗi khoản là trả trước nhà cung cấp chờ hoá đơn (Nợ 331), tài khoản chi
+	phí đi theo tờ hoá đơn khi về, đúng luồng v551 của chị Dung. Gọi khi đã
+	khoá dòng phiếu (de_nghi_chi.duyet)."""
+	cu = app_cua_phieu_dct(dnc.name)
+	if cu:
+		# Lần trước có thể đã ghi hồ sơ rồi hỏng trước bước duyệt (Codex #824):
+		# hồ sơ còn ở Nháp, Chờ kế toán hay Chờ giám đốc thì làm nốt bước duyệt.
+		_hoan_tat_duyet_dct(cu, dnc.name)
+		return cu
+	from vagabond import de_nghi_chi as dc
+	dong = [{
+		"noi_dung": " - ".join(x for x in (d.get("phan_loai"), d.get("noi_dung")) if x),
+		"so_tien": flt(d.get("so_tien")),
+		"loai_chi": dc.loai_chi_ho_so(d.get("phan_loai")), "cho_hoa_don": 1, "co_vat": 0,
+		"ben_ban": frappe.db.get_value("Supplier", dnc.nha_cung_cap, "supplier_name") or dnc.nha_cung_cap,
+		"ngay_hd": nowdate(),
+		"ghi_chu": "Duyệt chi trước %s" % dnc.name,
+	} for d in (dnc.get("cac_khoan") or [])]
+	ra = _lap_chi_cong_ty(ncc=dnc.nha_cung_cap, tk_chi=tk_chi, loai_cp_thue=CP_HOP_LE, dong=dong,
+		ghi_chu=("Máy soạn từ đề nghị %s (Duyệt chi trước) của %s. %s" % (
+			dnc.name, dnc.get("nguoi_tao") or "", dnc.get("dien_giai") or "")).strip(),
+		gui_luon=1, de_nghi_chi=dnc.name)
+	ma = ra["ma"]
+	_hoan_tat_duyet_dct(ma, dnc.name)
+	return ma
+
+
+TT_CHUA_DUYET_DCT = (TT_NHAP, TT_CHO_FIN, TT_CHO_GD)
+
+
+def _hoan_tat_duyet_dct(ma, ma_dnc):
+	"""Đưa hồ sơ máy soạn từ Duyệt chi trước sang Đã duyệt, chữ ký kế toán là
+	người bấm. Dùng chung cho hồ sơ vừa lập và hồ sơ tìm lại sau lỗi giữa chừng;
+	hồ sơ đã Đã duyệt hay đã thanh toán thì để nguyên (bấm lại không đổi gì)."""
+	doc = frappe.get_doc("Vagabond Ho So TT", ma)
+	if doc.trang_thai not in TT_CHUA_DUYET_DCT:
+		return
+	if not doc.get("fin_boi"):
+		doc.fin_boi, doc.fin_luc = frappe.session.user, now_datetime()
+	doc.trang_thai = TT_DA_DUYET
+	doc.flags.ignore_permissions = True
+	doc.save(ignore_permissions=True)
+	_ghi_vet(ma, "Duyệt chi trước %s: kế toán duyệt, không qua giám đốc theo quy định Duyệt chi trước." % ma_dnc)
+
+
+def phieu_dct_da_roi(dong, phieu):
+	"""Mã phiếu Duyệt chi trước mà hồ sơ này không còn giữ (THUẦN).
+
+	dong: các dòng hồ sơ (mỗi dòng có de_nghi_chi). phieu: {mã phiếu: {loai,
+	ho_so_tt}} đọc từ phiếu. Hồ sơ bị từ chối thì phiếu đã trả về kế toán và có
+	thể đã ra hồ sơ thay thế: gửi lại hồ sơ cũ là một khoản chi hai lần
+	(Codex #824)."""
+	from vagabond import de_nghi_chi as dc
+	ra = []
+	for d in dong or []:
+		ma = ((d.get("de_nghi_chi") if isinstance(d, dict) else getattr(d, "de_nghi_chi", "")) or "").strip()
+		r = phieu.get(ma) if ma else None
+		if r and dc.la_duyet_truoc(r.get("loai_nghiep_vu")) and r.get("ho_so_tt") != r.get("_ho_so_nay") and ma not in ra:
+			ra.append(ma)
+	return ra
+
+
+def phieu_dct_bi_go(ma_cu, ma_moi, la_dct):
+	"""Mã phiếu Duyệt chi trước có trên bản đã lưu mà bản đang lưu không còn (THUẦN).
+
+	Liên kết dòng hồ sơ với phiếu Duyệt chi trước là nguồn của hàng rào chống chi
+	hai lần, nên không gỡ được ở bất kỳ trạng thái nào (Codex #824 vòng 3: gỡ khi
+	hồ sơ còn Từ chối rồi lần lưu sau mới mở lại)."""
+	moi = set(ma_moi or [])
+	return sorted(m for m in set(ma_cu or []) if m and m not in moi and la_dct(m))
+
+
+def _ma_phieu_dong(doc):
+	return {(getattr(d, "de_nghi_chi", "") or "").strip() for d in ((doc.dong or []) if doc else [])} - {""}
+
+
+def _chan_go_phieu_dct(doc, cu):
+	if not cu:
+		return
+	from vagabond import de_nghi_chi as dc
+	go = phieu_dct_bi_go(_ma_phieu_dong(cu), _ma_phieu_dong(doc),
+		lambda m: dc.la_duyet_truoc(frappe.db.get_value(DNC, m, "loai_nghiep_vu")))
+	if go:
+		frappe.throw(
+			"Không gỡ được phiếu Duyệt chi trước %s khỏi hồ sơ %s: liên kết này giữ cho một "
+			"đề nghị không bị chi hai lần." % (", ".join(go), doc.name))
+
+
+def _chan_gui_lai_dct(doc, cu=None):
+	"""Hàng rào cho mọi cửa đưa hồ sơ đã chết (Từ chối, Huỷ) sống lại: nút Gửi
+	và lưu thẳng qua Document/Desk (Codex #824 vòng 2). cu: bản đã lưu, để người
+	gọi không lách được bằng cách xoá ô phiếu trên dòng trong cùng lần lưu."""
+	dong = list(doc.dong or []) + list((cu.dong or []) if cu else [])
+	ma = sorted({(getattr(d, "de_nghi_chi", "") or "").strip() for d in dong} - {""})
+	if not ma:
+		return
+	phieu = {}
+	for m in ma:
+		r = frappe.db.get_value(DNC, m, ["loai_nghiep_vu", "ho_so_tt"], as_dict=True, for_update=True) or {}
+		r["_ho_so_nay"] = doc.name
+		phieu[m] = r
+	roi = phieu_dct_da_roi([{"de_nghi_chi": m} for m in ma], phieu)
+	if roi:
+		frappe.throw(
+			"Hồ sơ %s lập từ phiếu Duyệt chi trước %s đã bị trả lại; phiếu đã quay về kế toán "
+			"duyệt lại ra hồ sơ mới. Không gửi lại hồ sơ này được, dùng hồ sơ mới của phiếu."
+			% (doc.name, ", ".join(roi)))
 
 def _tao_but_toan_tkct(doc, ngay, phuong_thuc):
 	"""Chi thẳng từ tài khoản công ty: sinh Journal Entry theo định khoản kế toán chọn.
@@ -1669,7 +1811,7 @@ def danh_sach(trang_thai=None, ncc=None, tu=None, den=None, tu_khoa="", so_ngay=
 		for d in frappe.get_all(
 			"Vagabond Ho So TT Dong",
 			filters={"parent": ["in", [r.name for r in ds]]},
-			fields=["parent", "cho_hoa_don", "hoa_don_bo_sung", "hoa_don", "so_tien", "tk_no"],
+			fields=["parent", "cho_hoa_don", "hoa_don_bo_sung", "hoa_don", "so_tien", "tk_no", "tra_truoc"],
 			limit_page_length=0,
 		):
 			so_dong[d.parent] = so_dong.get(d.parent, 0) + 1
@@ -1948,6 +2090,7 @@ def chi_tiet(name):
 	for d in doc.dong:
 		o = {
 			"cho_hoa_don": cint(d.get("cho_hoa_don")),
+			"tra_truoc": cint(d.get("tra_truoc")),
 			"hoa_don_bo_sung": d.get("hoa_don_bo_sung") or "",
 			"hoa_don": d.hoa_don or "", "so_hd_ncc": d.so_hd_ncc or "",
 			"ngay_hd": str(d.ngay_hd or ""), "han_tra": str(d.han_tra or ""),
@@ -2233,8 +2376,15 @@ def _nha_het_phieu_noi_bo(doc):
 		if not ma:
 			continue
 		try:
-			if frappe.db.get_value(DNC, ma, "ho_so_tt") == doc.name:
-				frappe.db.set_value(DNC, ma, "ho_so_tt", None, update_modified=False)
+			r = frappe.db.get_value(DNC, ma, ["ho_so_tt", "loai_nghiep_vu", "trang_thai"], as_dict=True) or {}
+			if r.get("ho_so_tt") == doc.name:
+				gt = {"ho_so_tt": None}
+				# v871: hồ sơ máy soạn từ Duyệt chi trước bị từ chối hay huỷ thì
+				# phiếu quay lại chờ kế toán, để duyệt lại ra hồ sơ mới.
+				from vagabond import de_nghi_chi as dc
+				if dc.la_duyet_truoc(r.get("loai_nghiep_vu")) and r.get("trang_thai") == dc.TT_HOAN_TAT:
+					gt["trang_thai"] = dc.TT_CHO_KE_TOAN
+				frappe.db.set_value(DNC, ma, gt, update_modified=False)
 		except Exception:
 			frappe.log_error(frappe.get_traceback(), "ho_so_tt: nha phieu noi bo khi ho so chet")
 
@@ -2254,6 +2404,7 @@ def duyet(name, buoc, ly_do=""):
 		_kiem(VAI_LAP, "gửi hồ sơ đi duyệt")
 		if doc.trang_thai not in (TT_NHAP, TT_TU_CHOI):
 			frappe.throw("Hồ sơ đang ở trạng thái %s, không gửi lại được." % NHAN.get(doc.trang_thai))
+		_chan_gui_lai_dct(doc)
 		# Hang rao TAI KHOAN NHAN TIEN, chan ngay o cua gui di duyet.
 		# Ho so hoan ung khong co so tai khoan thi ca day duyet phia sau
 		# deu vo nghia: den luc chuyen tien khong ai biet chuyen di dau, ma
@@ -2613,6 +2764,12 @@ def _ghi_nhan_da_tra(name, ngay=None, ma_giao_dich=None, phuong_thuc="Chuyển k
 					title="Chưa thấy tiền ra khỏi tài khoản",
 				)
 			doc.vgb_tt_ly_do_som = ly_do
+
+	# v858: ngày chi là ngày tiền ra trên sao kê đã đối chiếu, không phải ngày
+	# bấm (hồ sơ duyệt sau khi đã chuyển tiền). Một nguồn cho phiếu chi, bút
+	# toán và ô ngày thanh toán của hồ sơ.
+	from vagabond.tu_ghi_nhan_app import ngay_chi_that
+	ngay = ngay_chi_that(ngay, getattr(gd_doi_chieu, "date", None) if gd_doi_chieu else None) or nowdate()
 
 	# BUT TOAN DA CO CHUA (Codex #225 R1). Lan bam truoc co the da ghi so
 	# but toan roi hong o buoc luu ho so (truoc v445 hai buoc do o hai giao

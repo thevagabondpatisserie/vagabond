@@ -109,6 +109,8 @@ MAN = (
 	("DHUY", "Đơn đã huỷ", None),
 	("PHHUY", "Danh sách phiếu hoàn tiền", "phieu-hoan-tien"),
 	("DUYETTANG", "Duyệt đơn hàng tặng", None),
+	# v838: quản lý mở từ tin Zalo, duyệt hàng tặng tại quầy (hang_tang.ql_duyet).
+	("DTQ", "Duyệt hàng tặng tại quầy", "duyet-tang-tai-quay"),
 	# v607: khách nạp tiền trước, các đơn sau trừ dần (tra_truoc_khach.py).
 	("SODU", "Số dư trả trước của khách", "so-du-tra-truoc"),
 	# v610: bill quầy chuyển khoản chưa khớp tiền (doi_soat_ck.py).
@@ -127,6 +129,8 @@ MAN = (
 	("BTM", "Biên tập menu", None),
 	# v732: đề xuất món mới, mọi tài khoản gửi, Kế toán duyệt là máy cấp mã (de_xuat_mon.py, 96-de-xuat-mon.js).
 	("DXMON", "Đề xuất món mới", None),
+	# v838: sổ tủ đông, tủ mát, máy lạnh của Kho; tem QR mở ?mo=<mã máy> (bao_tri.py, 45-xuat-kho-them.js).
+	("TBI", "Thiết bị và bảo trì", None),
 	# v614 phân hệ Khách hàng (crm.py, 58-crm.js).
 	("CRMGOI", "Danh sách gọi của tôi", None),
 	("CRMNHOM", "Nhóm khách", None),
@@ -143,6 +147,8 @@ MAN = (
 	("QCMETA", "Quảng cáo Meta", None),
 	# v818 Hôm nay: cơ hội bán hàng máy tự tìm, chỉ mô phỏng (co_hoi.py, 58-crm.js, #760 M01, M02).
 	("HOMNAY", "Hôm nay", "co-hoi-hom-nay"),
+	# v829 #760 M06a, v834 gộp ShopeeFood (grab_lai.py, 80-chi-phi-meta.js): máy tính từ báo cáo sàn, chỉ xem.
+	("GRABLAI", "Lãi và quảng cáo Food App", "lai-food-app"),
 	# v822 Hôm nay của giám đốc (hom_nay_gd.py, 58-crm.js; anh Việt chọn phương án B 15/12/2026).
 	("HNGD", "Hôm nay của giám đốc", "hom-nay-giam-doc"),
 	("TRUKHO", "Hoá đơn chưa trừ kho", None),
@@ -236,6 +242,8 @@ MAN = (
 	("GOMMUA", "Gom yêu cầu mua", None),
 	# v653: đợt trả nhà cung cấp ngày 10 và 20 (du_chi.py, 71-du-chi.js).
 	("DUCHI", "Dự chi công nợ", None),
+	# v859: kế hoạch mua hàng bánh theo mùa (ke_hoach_mua.py, cuối 70-gom-mua.js).
+	("KHMUA", "Kế hoạch mua hàng", None),
 	("NCC", "Nhà cung cấp", None),
 	("NCCTAO", "Tạo nhà cung cấp", None),
 	("BGIA", "Bảng giá", None),
@@ -302,6 +310,8 @@ MAN = (
 	("CDTL", "Trợ lý", None),
 	("CDSE", "SePay", None),
 	("CDTB", "Thông báo", None),
+	("CDZR", "Nhận tin việc qua Zalo", None),
+	("CDZRDS", "Ai đã nhận tin Zalo", None),
 	("CDWEB", "Trang đặt bánh web", None),
 	("DSVN", "Đối soát nhà cung cấp", None),
 	("CDLOI", "Cài đặt lõi và API", None),

@@ -161,6 +161,8 @@ def _():
 	fr.get_all = lambda dt, filters=None, **k: goc(dt, filters, **k) if dt == "Vagabond Don Web" else []
 	fr.utils = SimpleNamespace(add_days=lambda d, n: d)
 	fr.db.set_value = lambda dt, n, v, **k: ghi.__setitem__(n, v)
+	# v839: lượt nối đọc thêm hoá đơn nháp theo số đơn để ghi chú (site giả không có ô số đơn).
+	fr.get_meta = lambda dt: SimpleNamespace(has_field=lambda f: False)
 	with patch.object(V, "frappe", fr), patch.object(V, "_ung_vien_hd", lambda *a: [dict(u) for u in uv]):
 		V._noi_hoa_don_ban(SimpleNamespace(mau="onepay_ngay", company="CT", name="N1"), dong)
 	la("nối hoá đơn của đơn 90001", (ghi["R1"]["trang_thai_khop"], ghi["R1"]["sales_invoice"]), ("Lệch tiền", "HDB-A"))

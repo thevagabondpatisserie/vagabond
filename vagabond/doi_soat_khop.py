@@ -353,7 +353,33 @@ def khoa_get(r, ten):
 	return r.get(ten) if isinstance(r, dict) else getattr(r, ten, None)
 
 
-def khop_hoa_don(kieu, dong_ds, ung_vien):
+def ghi_chu_chua_hoa_don(so_don, hd=None, so_dong=1):
+	"""Ghi chú của dòng OnePay có số đơn mà không nối được hoá đơn bán. THUẦN.
+	v839 (chị Dung 16/12/2026, anh Việt chốt: máy tự lên hoá đơn, không bắt
+	Sales). Máy kéo đơn Pancake thành hoá đơn nháp vào NGÀY GIAO
+	(ban_hang.dong_bo_doanh_so_tu_dong) và tự ghi sổ cuối ngày
+	(tu_ghi_so_cuoi_ngay); đơn trả trước OnePay thường trả trước ngày giao nhiều
+	hôm. Chỉ nói "kế toán không cần làm gì" khi đã biết dòng đang chờ thật:
+	hd là {name, docstatus} của hoá đơn bán (nháp hay đã ghi sổ) mang số đơn
+	đó, so_dong là số dòng bán của nguồn mang cùng số đơn.
+	Codex #811: hoá đơn đã ghi sổ mà không nối được (đã nối dòng khác, khác
+	phương thức, ngoài khoảng ngày) hay nhiều giao dịch cùng một đơn thì câu
+	trung tính, mời kế toán xem lại; không hứa máy tự nối."""
+	if so_dong > 1:
+		return ("Đơn Pancake #%s có %d giao dịch OnePay trong tệp, mỗi hoá đơn chỉ nối một dòng. "
+			"Kế toán xem lại dòng này (trả hai lần hay tiền thêm)." % (so_don, so_dong))
+	if hd and hd.get("docstatus") == 1:
+		return ("Đơn Pancake #%s đã có hoá đơn %s nhưng không nối được với dòng này (đã nối dòng khác, khác "
+			"phương thức hoặc ngoài khoảng ngày). Kế toán xem lại." % (so_don, hd.get("name")))
+	if hd:
+		return ("Đơn Pancake #%s đã có hoá đơn nháp %s. Máy tự ghi sổ hoá đơn cuối ngày giao rồi tự nối "
+			"dòng này. Kế toán không cần làm gì." % (so_don, hd.get("name")))
+	return ("Đơn Pancake #%s chưa có hoá đơn nào. Đơn chưa giao thì máy tự lập hoá đơn vào ngày giao, ghi sổ "
+		"cuối ngày rồi tự nối dòng này, kế toán không cần làm gì. Đã quá ngày giao mà dòng vẫn ở đây thì "
+		"báo kỹ thuật." % so_don)
+
+
+def khop_hoa_don(kieu, dong_ds, ung_vien, hd_theo_so=None):
 	"""Nối từng dòng bán của vendor với một hoá đơn bán, một đối một.
 
 	ung_vien: [{name, ngay, tien, ma: [mã tham chiếu trên hoá đơn]}], máy chủ
@@ -362,6 +388,8 @@ def khop_hoa_don(kieu, dong_ds, ung_vien):
 	chỉ cho dòng chưa nối: nối theo tiền khi đúng một hoá đơn còn trống cùng
 	tiền trong khoảng ngày; hai hoá đơn trở lên là Nhiều chứng từ. Không bao
 	giờ nối một hoá đơn cho hai dòng.
+	hd_theo_so: {số đơn: {name, docstatus}} hoá đơn bán mang số đơn, để ghi chú
+	dòng không nối được (v839).
 	"""
 	kq = {}
 	da_dung = set()
@@ -403,9 +431,10 @@ def khop_hoa_don(kieu, dong_ds, ung_vien):
 			kq[i] = dict(trang_thai="Nhiều chứng từ", hoa_don="",
 				ghi_chu="Cùng tiền, cùng ngày: " + ", ".join(u["name"] for u in hop[:5]))
 		elif ma_rieng_cua_dong(kieu, d):
+			so = ma_rieng_cua_dong(kieu, d)
 			kq[i] = dict(trang_thai="Không thấy chứng từ", hoa_don="",
-				ghi_chu="Chưa có hoá đơn bán của đơn Pancake #%s (đơn trả trước chưa nhận thì hoá đơn có sau). "
-				"Máy tự đối chiếu lại mỗi giờ." % ma_rieng_cua_dong(kieu, d))
+				ghi_chu=ghi_chu_chua_hoa_don(so, (hd_theo_so or {}).get(so),
+					sum(1 for _j, x in ban if x["loai"] == d["loai"] and ma_rieng_cua_dong(kieu, x) == so)))
 		else:
 			kq[i] = dict(trang_thai="Không thấy chứng từ", hoa_don="",
 				ghi_chu="Không có hoá đơn bán cùng mã hoặc cùng tiền trong khoảng ngày.")

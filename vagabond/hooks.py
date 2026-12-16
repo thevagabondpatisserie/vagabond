@@ -990,6 +990,9 @@ _cu_bt = doc_events.setdefault("Journal Entry", {}).get("before_cancel", [])
 doc_events["Journal Entry"]["before_cancel"] = ([_cu_bt] if isinstance(_cu_bt, str) else list(_cu_bt)) + [
 	"vagabond.ho_so_bo_sung.chan_huy_bu_tru"]
 del _cu_bt
+# v851: hoàn cọc khách vào TK cá nhân Giám đốc. Mỗi giờ phút 47 dò sao kê tiền
+# ra có mã phiếu (lệch nhịp hoàn tiền phút 35, đề nghị chi phút 55).
+scheduler_events.setdefault("cron", {}).setdefault("47 * * * *", []).append("vagabond.hoan_coc.quet")
 # v536: mã khách kế toán (mã Fast) trên hoá đơn bán và cấp mã nối tiếp cho
 # khách hoặc NCC có MST mà chưa có mã. Nối vào chuỗi sẵn có, không thay hook
 # cũ. Đặt CUỐI dãy validate của Sales Invoice: ô Xuất HĐ cho đã qua các phép
@@ -1409,3 +1412,9 @@ scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("va
 scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vagabond.hop_thu_goi_y.quet")
 # v811 Trợ lý trả lời khách: mỗi ngày câu trợ lý Sales sửa rồi gửi thành câu mẫu chờ duyệt.
 scheduler_events.setdefault("daily", []).append("vagabond.tro_ly_hoc.gom_cau_sua")
+
+# v829 #760 M06a: lãi GrabFood theo ngày từ báo cáo Grab đã đọc qua hộp thư đối soát.
+# Chỉ đọc và ghi số vào Vagabond Grab Lai Ngay, không tạo chứng từ, không gọi Grab.
+scheduler_events.setdefault("cron", {}).setdefault("27 * * * *", []).append("vagabond.grab_lai.quet")
+# #793 Sức khoẻ hệ thống (Hôm nay của giám đốc): máy kiểm nền mỗi 15 phút, lệch phút 7 để không chồng các lịch */15.
+scheduler_events.setdefault("cron", {}).setdefault("7,22,37,52 * * * *", []).append("vagabond.suc_khoe.quet")

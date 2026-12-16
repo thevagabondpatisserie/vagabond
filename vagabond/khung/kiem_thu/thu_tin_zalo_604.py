@@ -148,6 +148,8 @@ NOI_PHAT = {
 	("goi_mon_ban.py", "_bao_quay"): "bh_goi_mon_tai_ban",
 	# v639: khách bấm chuông gọi nhân viên tại bàn, báo nhóm quầy (không mang tiền).
 	("goi_mon_ban.py", "_bao_tro_giup"): "bh_khach_can_tro_giup",
+	# v838: quầy xin quản lý duyệt hàng tặng, báo nhóm quầy (không mang tiền).
+	("hang_tang.py", "_bao_ql"): "bh_tang_cho_ql",
 }
 # Các hàm từng gửi thư nội bộ, nay chỉ được báo Zalo.
 DA_BO_THU = [
@@ -224,8 +226,8 @@ def _danh_muc():
 	# v646: thêm 9 tin Cài đặt tự động hoá và Thu mua (viec_tu_dong.py), anh Việt duyệt bản vẽ 09/11/2026.
 	# v662: thêm 2 tin Marketing cho bài đăng mạng xã hội (anh Việt 15/11/2026).
 	# v666: thêm 1 tin Marketing: giám đốc duyệt hoặc trả lại bài đăng (anh Việt 17/11/2026).
-	la("đủ 135 tin (23 tới v606, 21 tin kho và thu mua v609, 11 tin v611, 12 tin v613, 2 tin v619, 2 tin v622, "
-		"6 tin v628, 2 tin quỹ tiền mặt v628, 8 tin v630, 1 tin v633, 2 tin v638, 2 tin v639, 9 tin v641, 1 tin v644, 1 tin v645, 10 tin v646, 1 tin v647, 2 tin v653 dự chi và bánh có sẵn, 2 tin v656 đề xuất công thức, 2 tin v662 bài đăng mạng xã hội, 1 tin v663 đơn giao của quầy, 1 tin v666 giám đốc duyệt bài đăng, 1 tin v674 đọc chi phí Meta dừng, 1 tin v678 bàn đã chuyển khoản; v678 tin tệp đối soát đọc lỗi chuyển từ Kế toán sang Hệ thống, không đổi số; 1 tin v712 nhắc quên chấm công; 1 tin v727 tài xế GreenSM huỷ đơn giao; 4 tin v732 đề xuất món mới; 3 tin v752 công việc của ca; 1 tin v762 gợi ý quảng cáo Meta; 1 tin v784 lô chi gửi BGĐ; 3 tin v794 khoá kỳ, gửi tệp tính lương, biến động nhân sự; 1 tin v816 quầy cà thẻ cho hoá đơn trong phiếu đòi nợ; 1 tin v817 ứng viên quá 3 ngày lên giám đốc)", len(kz.TIN), 140)
+	la("đủ 146 tin (23 tới v606, 21 tin kho và thu mua v609, 11 tin v611, 12 tin v613, 2 tin v619, 2 tin v622, "
+		"6 tin v628, 2 tin quỹ tiền mặt v628, 8 tin v630, 1 tin v633, 2 tin v638, 2 tin v639, 9 tin v641, 1 tin v644, 1 tin v645, 10 tin v646, 1 tin v647, 2 tin v653 dự chi và bánh có sẵn, 2 tin v656 đề xuất công thức, 2 tin v662 bài đăng mạng xã hội, 1 tin v663 đơn giao của quầy, 1 tin v666 giám đốc duyệt bài đăng, 1 tin v674 đọc chi phí Meta dừng, 1 tin v678 bàn đã chuyển khoản; v678 tin tệp đối soát đọc lỗi chuyển từ Kế toán sang Hệ thống, không đổi số; 1 tin v712 nhắc quên chấm công; 1 tin v727 tài xế GreenSM huỷ đơn giao; 4 tin v732 đề xuất món mới; 3 tin v752 công việc của ca; 1 tin v762 gợi ý quảng cáo Meta; 1 tin v784 lô chi gửi BGĐ; 3 tin v794 khoá kỳ, gửi tệp tính lương, biến động nhân sự; 1 tin v816 quầy cà thẻ cho hoá đơn trong phiếu đòi nợ; 1 tin v817 ứng viên quá 3 ngày lên giám đốc; 1 tin v838 hàng tặng chờ quản lý duyệt tại quầy; 5 tin v851 bảo trì máy)", len(kz.TIN), 146)
 	la("chín bộ phận đúng thứ tự (v622 thêm Nhân sự, v644 thêm Marketing)", kz.BO_PHAN, ("Ban giám đốc", "Hoá đơn, kế toán", "Bán hàng, cửa hàng", "Bếp", "Thu mua", "Kho", "Nhân sự", "Marketing", "Hệ thống"))
 	# Luật tiền (anh Việt 22/10/2026): tin Kho, Bếp không nói tiền; chỉ Thu mua, Kế toán.
 	for ma, v in kz.TIN.items():
@@ -625,6 +627,8 @@ def _patch_map():
 		"bh_goi_mon_tai_ban",
 		# v639: tin khách bấm chuông gọi nhân viên, chưa có bản vá; tích tay cho nhóm quầy.
 		"bh_khach_can_tro_giup",
+		# v838: hàng tặng chờ quản lý; gom vào v8_bh nên nhóm quầy đã tích v8_bh tự nhận.
+		"bh_tang_cho_ql",
 		# v662: tin đơn giao của quầy đã trả tiền, chưa có bản vá; tích tay cho nhóm quầy.
 		"bh_weborder_moi",
 		# v727: tin tài xế GreenSM huỷ đơn giao; bản vá v727_tin_tai_xe_huy tích theo mốc bh_weborder_moi.
@@ -643,7 +647,9 @@ def _patch_map():
 		# v732: đề xuất món mới, chưa có bản vá; anh Việt tích tay cho nhóm Kế toán, Sales.
 		"kt_mon_moi_cho", "bh_mon_moi",
 		# v816: quầy cà thẻ cho hoá đơn trong phiếu đòi nợ, chưa có bản vá; anh Việt tích tay cho nhóm Kế toán.
-		"kt_tnq_phieu"}
+		"kt_tnq_phieu",
+		# v838: máy cửa hàng hỏng, quá hạn vệ sinh; bản vá v838_tin_bao_tri tích theo mốc bh_weborder_moi.
+		"bh_bao_tri"}
 	kt = [m for m, v in kz.TIN.items() if v[0] == "Hoá đơn, kế toán" and m not in v609] + ["ht_email_loi", "ht_phat_hanh"]
 	bh = [m for m, v in kz.TIN.items() if v[0] == "Bán hàng, cửa hàng" and m not in v609] + ["ht_phat_hanh"]
 	la("nhóm văn phòng kế toán", p.tin_cho_nhom("ERP Văn Phòng - Kế Toán - Thu Mua"), kt)

@@ -17,6 +17,8 @@ if GOC not in sys.path:
 	sys.path.insert(0, GOC)
 
 from vagabond.khung.kiem_thu import thu_cach_ly_243
+from vagabond.khung.kiem_thu import thu_cach_ly_793  # noqa: F401
+from vagabond.khung.kiem_thu import thu_tai_muon_793  # noqa: F401
 from vagabond.khung.kiem_thu import nen  # noqa: E402
 
 # Cai ban Frappe gia TRUOC khi nap bat ky mo dun nghiep vu nao. Neu doi thu
@@ -38,7 +40,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_chon_luong,
 	thu_man_danh_sach_hoso,
 	thu_cua_ngo, thu_cuon_va_o_tim,
-	thu_de_nghi_chi, thu_ttnb_317, thu_dien_giai, thu_dinh_kem_go,
+	thu_de_nghi_chi, thu_ttnb_317, thu_duyet_chi_truoc_871, thu_dien_giai, thu_dinh_kem_go,
 	thu_diem_ban_va_chiem,
 	thu_dinh_tuyen_ngan_hang, thu_sepay_mb_247,
 	thu_phi_book_app,
@@ -232,6 +234,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_so_don_745,
 	# v819 Quản lý đơn hàng đặt trước: chip cuộn ngang, hộp Điểm làm đơn web (anh Việt 15/12/2026).
 	thu_so_don_chip_819,
+	thu_so_don_sua_828,
+	thu_so_don_con_lam_793,
 	# v747 đơn chat lên thẳng ERP, phiếu đặt mã CHT (anh Việt duyệt 08/12/2026).
 	thu_don_chat_erp_747,
 	thu_ma_don_vgb_778,
@@ -252,6 +256,9 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v764 Gửi món dạng thẻ có ảnh, hai nút Xem và đặt trên web, Đặt qua tin nhắn (anh Việt duyệt 09/12/2026).
 	thu_gui_mon_766,
 	thu_dem_nhom_769,
+	thu_giam_sat_may_836,
+	thu_loi_lap_872,
+	thu_cache_ai_874,
 	# v771 Hoá đơn chưa trừ kho đếm chip và Xuất Excel trên tập đủ (Khải 10/12/2026).
 	thu_tru_kho_xuat_du_771,
 	# v772 WhatsApp dự phòng cho tin xác nhận đơn web và tin chăm sóc (anh Việt chọn 10/12/2026).
@@ -332,10 +339,19 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_chi_phi_242_674, thu_chi_phi_meta_674, thu_meta_don_that_762, thu_qc_meta_gio_762, thu_tien_chua_chung_tu_675,
 	# v805 (#760) bản tin sáng Telegram trên máy chủ ERP, số hội thoại, lượt mua trong lượt 07:13.
 	thu_bao_cao_sang_805,
+	thu_meta_doc_bu_839,
 	# v818 (#760 nền + M01 + M02) cơ hội bán hàng máy tự tìm, màn Hôm nay, chỉ mô phỏng.
 	thu_co_hoi_818,
+	thu_grab_lai_829,
+	# v830 (#760 M06b) phương án quảng cáo GrabFood dạng nháp, cổng chặn tạo, mô phỏng gửi lệnh.
+	thu_grab_qc_830,
+	thu_food_app_834,
 	# v822 màn Hôm nay của giám đốc (phương án B) và chi phí AI theo việc có trần chi mỗi ngày.
 	thu_hom_nay_gd_822,
+	# v828 Ghi chính thức hàng loạt người thử việc chuyển từ iPOS (anh Việt 16/12/2026).
+	thu_tv_ipos_ct_828,
+	# #793 Sức khoẻ hệ thống trên Hôm nay của giám đốc: trạng thái, vòng đời sự cố, lượt quét.
+	thu_suc_khoe_793,
 	# v779 một nguồn phiên bản Graph API của Meta (v21.0 hết hạn 21/01/2027).
 	thu_meta_graph_779,
 	# v718 gắn sao kê cho bút toán tay và màn Sao kê chưa có chứng từ (anh Việt 04/12/2026).
@@ -507,6 +523,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v784 Lô chi MB phần 2: Gửi BGĐ, UNC cả lô, Chia sẻ UNC (anh Việt 11/12/2026).
 	thu_lo_chi_784,
 	thu_lo_chi_816,
+	# v848 Lô chi: tên ngân hàng có chi nhánh tự khớp danh mục MB, khai tài khoản ngay trên lô (kế toán 16/12/2026).
+	thu_lo_chi_848,
 	# v787 Pancake huỷ đơn thì Chat, Quản lý đơn hàng đặt trước, mã QR cùng biết (kiểm thử Sales 11/12/2026).
 	thu_huy_don_chat_787,
 	# v788 form khách không mất món, Gửi món không có mã bánh sỉ (kiểm thử Sales 11/12/2026, BL-15, BL-02).
@@ -523,6 +541,9 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_cham_cong_823,
 	# v797 đối soát nhà cung cấp: tải tay đã duyệt thôi báo thư chưa về; lượt mỗi giờ nối lại Chuyến đi (chị Dung 12/12/2026).
 	thu_doi_soat_tai_tay_795,
+	# v839 đối soát: dòng nguồn không nén chữ, ghi chú OnePay chưa có hoá đơn, Đọc lại tệp tải tay lỗi (chị Dung 16/12/2026).
+	thu_doi_soat_giao_dien_836,
+	thu_chi_the_khac_840,
 	# v798 hồ sơ giám đốc không bắt buộc bằng THPT, sơ yếu lý lịch (anh Việt 12/12/2026).
 	thu_ho_so_giam_doc_798,
 	# v800 vai riêng VGB - Cài đặt nhân sự (anh Việt 13/12/2026).
@@ -547,10 +568,27 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_onboard_824,
 	# v835 đơn web ghi khách đến từ đâu, báo cáo BC19 (anh Việt 16/12/2026: đo đơn từ Google).
 	thu_nguon_den_835,
+	# v838 quản lý duyệt hàng tặng tại quầy trước khi giao (anh Việt 16/12/2026).
+	thu_tang_quan_ly_838,
 	thu_go_hoa_don_830,
 	# v837 phiếu chi trả trước theo khuôn hồ sơ APP (anh Việt duyệt ảnh 16/12/2026).
 	thu_tra_truoc_app_837,
-	# v839 nhận gộp theo nhà cung cấp, phiếu điều chuyển điền nhanh (anh Việt chọn A, B, C 16/12/2026).
+	thu_ke_toan_loi_839,
+	# v868 hoàn cọc khách vào TK cá nhân Giám đốc (anh Việt duyệt ảnh 16/12/2026).
+	thu_hoan_coc_851,
+	# v870 tin việc qua Zalo riêng từng người, chuông app dự phòng (anh Việt chọn A+B 16/12/2026).
+	thu_zalo_rieng_870,
+	# v858 hồ sơ APP trả trước NCC: gắn hoá đơn đến sau, ngày chi theo sao kê (chị Dung 16/12/2026).
+	thu_app_hd_sau_851,
+	# v859 Kế hoạch mua hàng bánh theo mùa, nhập công thức từ Excel (Thu mua đề xuất 16/12/2026).
+	thu_ke_hoach_mua_859,
+	# v838 sổ Thiết bị và bảo trì: tủ đông, tủ mát, máy lạnh của Kho (anh Việt chọn hướng B 16/12/2026, #804).
+	thu_bao_tri_838,
+	# v839 Việc cần làm: người mới, onboard bị trả lại chỉ tới người đề xuất; hồ sơ của bạn (Thu mua báo 16/12/2026).
+	thu_viec_dung_nguoi_839,
+	# v854 bản tin Có gì mới trong app, việc theo bộ phận, cùng nguồn _phien-ban.md (anh Việt 16/12/2026).
+	thu_ban_tin_847,
+	# v883 nhận gộp theo nhà cung cấp, phiếu điều chuyển điền nhanh (anh Việt chọn A, B, C 16/12/2026).
 	thu_kho_nhan_chuyen_838,
 )
 

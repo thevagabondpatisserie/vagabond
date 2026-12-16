@@ -125,7 +125,10 @@ def _doi_nguoi_thi_nap_lai():
 	t = _than(s, "async function scrHoSoTTTao()", "\nfunction huTong(")
 	# Giu chip cua nguoi truoc sau khi doi nguoi chinh la duong chuyen nham.
 	dung("neo cache vao nguoi dang chon", "hsTkCua !== hsTaoNguoiUng" in t)
-	dung("doi nguoi thi bo chip cu", "hsTkCua = hsTaoNguoiUng; hsTkHoan = '';" in t)
+	# #793 (Codex #797): doi nguoi thi bo chip cu ngay; chu bo nho dem (hsTkCua) chi doi
+	# CUNG luc voi danh sach, sau khi kiem man con song.
+	dung("doi nguoi thi bo chip cu", "if (hsDoiNguoi) {\n      hsTkHoan = '';" in t)
+	dung("chu bo nho dem doi cung danh sach", "hsTkCua = nguoiNap; hsTkDs = tkDs;" in t)
 	dung("bo nguoi thi don sach", "hsTkDs = null; hsTkCua = ''; hsTkHoan = '';" in t)
 
 

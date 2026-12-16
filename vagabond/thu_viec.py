@@ -469,6 +469,52 @@ def trang_thai_nv(e_status, het_thu_viec, ngay_chinh_thuc_emp, dg_tt, dg_kq, hom
 
 # ------------------------------------------------------------- phần chạm Frappe
 
+# v828 Ghi chính thức hàng loạt người thử việc chuyển từ iPOS (anh Việt chọn 16/12/2026).
+# Người iPOS ghi "Đang thử việc" hoặc chưa có dữ liệu thử việc mà đã đi làm lâu: máy tính ngày
+# chính thức, giám đốc hoặc Kế toán xem trước rồi bấm một lần. Ngày: ngày hết thử việc iPOS
+# cộng 1 nếu có, không có thì ngày vào làm cộng SO_NGAY_TV_IPOS. Ngày chưa tới thì chưa ghi.
+SO_NGAY_TV_IPOS = 60
+CT_SE_GHI = "se_ghi"
+CT_CHUA_TOI = "chua_toi"
+CT_LOI = "loi"
+TEN_CT = {CT_SE_GHI: "Sẽ ghi chính thức", CT_CHUA_TOI: "Chưa tới ngày", CT_LOI: "Cần sửa"}
+CACH_IPOS = "ipos"
+CACH_VAO_LAM = "vao_lam"
+TEN_CACH = {CACH_IPOS: "Theo ngày hết thử việc iPOS", CACH_VAO_LAM: "Vào làm cộng %d ngày" % SO_NGAY_TV_IPOS}
+
+
+def ke_hoach_ct(ds, hom_nay, so_ngay=SO_NGAY_TV_IPOS):
+	"""THUẦN: ngày chính thức cho từng người thử việc iPOS. ds: dict ho_so, ho_ten, ten_bo_phan,
+	tv_ipos, ngay_bat_dau, het_thu_viec. Kiểm bằng đúng luật của nút ghi nhận từng người
+	(kiem_ghi_nhan_tv), nên hai đường không lệch nhau. Trả {"dong", "dem"}."""
+	hn = _ngay(hom_nay)
+	dong, dem = [], {}
+	for r in ds or []:
+		bd, het = _ngay(r.get("ngay_bat_dau")), _ngay(r.get("het_thu_viec"))
+		ra = {"ho_so": r.get("ho_so"), "ho_ten": r.get("ho_ten") or "", "bo_phan": r.get("ten_bo_phan") or "",
+			"tv_ipos": r.get("tv_ipos") or "", "vao": str(bd or ""), "het": str(het or ""), "ngay": "", "cach": "", "kq": CT_LOI, "ly_do": ""}
+		if het:
+			ngay, ra["cach"] = het + timedelta(days=1), CACH_IPOS
+		elif bd:
+			ngay, ra["cach"] = bd + timedelta(days=int(so_ngay)), CACH_VAO_LAM
+		else:
+			ngay = None
+			ra["ly_do"] = "Thiếu ngày vào làm và ngày hết thử việc. Ghi nhận tay ở ô Nhân viên."
+		if ngay:
+			ra["ngay"] = str(ngay)
+			if hn and ngay > hn:
+				ra.update(kq=CT_CHUA_TOI, ly_do="Chính thức từ %s, sau hôm nay nên chưa ghi." % ngay.strftime("%d/%m/%Y"))
+			else:
+				loi = kiem_ghi_nhan_tv(r.get("tv_ipos"), "chinh_thuc", ngay, bd, hn)
+				if loi:
+					ra["ly_do"] = loi
+				else:
+					ra["kq"] = CT_SE_GHI
+		dong.append(ra)
+		dem[ra["kq"]] = dem.get(ra["kq"], 0) + 1
+	return {"dong": dong, "dem": dem, "hom_nay": str(hn or "")}
+
+
 import frappe  # noqa: E402
 
 
@@ -960,21 +1006,38 @@ def viec(nguoi, vai, chi_ma=None):
 	return ra
 
 
-def viec_tv_ipos(chi_hs=None):
+def ds_tv_ipos(chi_hs=None):
+	"""Người chuyển từ iPOS còn Đang thử việc hoặc Chưa rõ, hồ sơ Nhân viên đang làm. Một nguồn cho
+	dòng việc nhắc và màn Ghi chính thức hàng loạt. Đọc hết, không giới hạn số dòng."""
 	from vagabond import ho_so_nhan_su as hs_m
-	from vagabond import viec_tu_dong as vtd
 	loc = {"tv_ipos": ["in", list(TV_IPOS_THEO_DOI)], "nhan_vien": ["is", "set"]}
 	if chi_hs is not None:
 		loc["name"] = ["in", list(chi_hs) or [""]]
+	ds = frappe.get_all(hs_m.DT, filters=loc, fields=["name", "ho_ten", "ten_bo_phan", "tv_ipos", "ngay_bat_dau", "het_thu_viec", "nhan_vien"],
+		order_by="ngay_bat_dau asc", limit_page_length=0)
+	nv = [h.nhan_vien for h in ds]
+	# Codex #800: Employee đã có ngày chính thức (Kế toán nhập tay trên Employee) thì trang_thai_nv đã coi
+	# là Chính thức: không nhắc, không ghi đè ngày đã xác nhận.
+	dang = {e.name for e in frappe.get_all("Employee", filters={"name": ["in", nv], "status": "Active"},
+		fields=["name", "final_confirmation_date"], limit_page_length=0) if not e.final_confirmation_date} if nv else set()
 	ra = []
-	for h in frappe.get_all(hs_m.DT, filters=loc, fields=["name", "ho_ten", "ten_bo_phan", "tv_ipos", "ngay_bat_dau", "nhan_vien"],
-			order_by="ngay_bat_dau asc", limit_page_length=0):
-		if frappe.db.get_value("Employee", h.nhan_vien, "status") != "Active":
-			continue
-		d = vtd.dong_viec("thu_viec", h.name, "Theo dõi thử việc trên iPOS" if h.tv_ipos == "Đang thử việc" else "Xác nhận thử việc trên iPOS",
-			" · ".join(x for x in (h.ho_ten, h.ten_bo_phan, "ghi nhận ở ô Nhân viên khi iPOS hết kỳ") if x), str(h.ngay_bat_dau or "")[:10], False)
+	for h in ds:
+		if h.nhan_vien in dang:
+			h["ho_so"] = h.name
+			ra.append(h)
+	return ra
+
+
+def viec_tv_ipos(chi_hs=None):
+	from vagabond import viec_tu_dong as vtd
+	ra = []
+	for h in ds_tv_ipos(chi_hs):
+		d = vtd.dong_viec("thu_viec", h.name, "Ghi chính thức người thử việc từ iPOS",
+			" · ".join(x for x in (h.ho_ten, h.ten_bo_phan, "iPOS ghi " + ("đang thử việc" if h.tv_ipos == "Đang thử việc" else "chưa có dữ liệu thử việc")) if x),
+			str(h.ngay_bat_dau or "")[:10], False)
 		d["tt"] = "cho_pns"
-		d["mo"] = "nv"
+		# v828: mở màn Ghi chính thức hàng loạt (máy tính ngày, xem trước rồi bấm một lần).
+		d["mo"] = "ghi_ct"
 		ra.append(d)
 	return ra
 
@@ -1037,6 +1100,69 @@ def ghi_nhan_tv(ho_so=None, ket_qua=None, ngay=None):
 	frappe.db.set_value(hs_m.DT, ho_so, {"tv_ipos": "Chính thức" if ket_qua == "chinh_thuc" else "Đã nghỉ", "tv_ipos_xong": _ngay(ngay)},
 		update_modified=False)
 	return {"ok": 1}
+
+
+def _kiem_ghi_ct():
+	vai = _vai()
+	if not (la_nguoi_duyet(vai) or _pns_thao_tac(vai)):
+		frappe.throw("Chỉ Kế toán và giám đốc ghi chính thức hàng loạt được.", frappe.PermissionError)
+
+
+KHOA_CT = "vgb_ghi_ct_tv_ipos"
+
+
+@frappe.whitelist()
+def chay_thu_ct():
+	"""v828: xem trước Ghi chính thức hàng loạt. Không ghi gì."""
+	_kiem_ghi_ct()
+	kq = ke_hoach_ct(ds_tv_ipos(), _hom_nay())
+	kq.update(ten_kq=TEN_CT, ten_cach=TEN_CACH, so_ngay=SO_NGAY_TV_IPOS)
+	return kq
+
+
+@frappe.whitelist(methods=["POST"])
+def ghi_ct():
+	"""v828: ghi Chính thức cho mọi dòng Sẽ ghi chính thức. Tính lại SAU khoá; mỗi hồ sơ khoá dòng
+	rồi đọc lại (người vừa được ghi nhận tay, vừa nghỉ thì bỏ qua). Bấm hai lần không ghi hai lần."""
+	_kiem_ghi_ct()
+	return lam_ghi_ct()
+
+
+def lam_ghi_ct(chi_hs=None):
+	from vagabond import ho_so_nhan_su as hs_m
+	if not frappe.db.sql("select get_lock(%s, 20)", (KHOA_CT,))[0][0]:
+		frappe.throw("Đang có lượt ghi chính thức khác chạy. Đợi một phút rồi bấm lại.")
+	try:
+		kh = ke_hoach_ct(ds_tv_ipos(chi_hs), _hom_nay())
+		so = 0
+		for d in kh["dong"]:
+			if d["kq"] != CT_SE_GHI:
+				continue
+			doc = hs_m._doc_khoa(d["ho_so"])
+			if doc.tv_ipos not in TV_IPOS_THEO_DOI or not doc.nhan_vien:
+				continue
+			e = frappe.db.get_value("Employee", doc.nhan_vien, ["status", "final_confirmation_date"], as_dict=True, for_update=True)
+			if not e or e.status != "Active" or e.final_confirmation_date:
+				continue
+			# Codex #800: tính lại ngày từ hồ sơ ĐÃ KHOÁ (lượt Nhập ngày chính thức từ iPOS có thể vừa đổi
+			# ngày hết thử việc), không dùng ngày của kế hoạch đọc trước khoá.
+			m = ke_hoach_ct([{"ho_so": doc.name, "tv_ipos": doc.tv_ipos, "ngay_bat_dau": doc.ngay_bat_dau,
+				"het_thu_viec": doc.het_thu_viec}], kh["hom_nay"])["dong"][0]
+			if m["kq"] != CT_SE_GHI:
+				d.update(kq=m["kq"], ly_do=m["ly_do"], ngay=m["ngay"], cach=m["cach"])
+				continue
+			d.update(ngay=m["ngay"], cach=m["cach"], het=m["het"], vao=m["vao"])
+			frappe.db.set_value("Employee", doc.nhan_vien, "final_confirmation_date", d["ngay"])
+			doc.tv_ipos = "Chính thức"
+			doc.tv_ipos_xong = d["ngay"]
+			hs_m._ghi_nk(doc, "Ghi chính thức hàng loạt", "Chính thức từ %s (%s)" % (d["ngay"], TEN_CACH.get(d["cach"], "")))
+			hs_m._luu(doc)
+			d["da_ghi"] = 1
+			so += 1
+	finally:
+		frappe.db.sql("select release_lock(%s)", (KHOA_CT,))
+	kh["da_ghi"] = so
+	return kh
 
 
 @frappe.whitelist()

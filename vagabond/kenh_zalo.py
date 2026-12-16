@@ -105,6 +105,9 @@ TIN = {
 	# sau 3 ngày lên giám đốc): hồ sơ ứng tuyển 3 ngày chưa ai gọi thì báo Ban giám đốc.
 	"bgd_ung_vien_qua_han": ("Ban giám đốc", "Hồ sơ ứng tuyển quá 3 ngày chưa ai gọi (lên giám đốc)",
 		"Mỗi giờ: hồ sơ còn Mới nhận đã nộp quá 3 ngày mà chưa ai liên hệ, mỗi hồ sơ báo một lần.", "viec", "tuyen_dung"),
+	# v838 (anh Việt chọn hướng B 16/12/2026): sổ Thiết bị và bảo trì (bao_tri.py), bậc nhắc 14/12.
+	"bgd_bao_tri_qua_han": ("Ban giám đốc", "Máy quá hạn vệ sinh quá lâu (bậc 2)",
+		"Tủ, máy lạnh quá hạn vệ sinh quá 72 giờ (sửa được), mỗi máy mỗi hạn báo một lần.", "canh_bao", "kho"),
 	"hd_ket_ghi_so": ("Hoá đơn, kế toán", "Kẹt ghi sổ, kẹt hoá đơn cuối ngày",
 		"20 và 45 phút sau giờ chạy cuối ngày, và 07:30 sáng hôm sau, còn đơn chưa ghi sổ.", "canh_bao", "hoa_don"),
 	"hd_don_chua_ghi_so": ("Hoá đơn, kế toán", "Đơn chưa ghi sổ còn sót lúc 23:55",
@@ -203,6 +206,9 @@ TIN = {
 		"Khách chuyển khoản đủ tiền bill tạm tính (tại bàn hoặc quầy); hệ thống tự chốt bill, quầy không thu nữa.", "thong_bao", "ban_hang"),
 	"bh_khach_can_tro_giup": ("Bán hàng, cửa hàng", "Khách cần trợ giúp tại bàn",
 		"Khách bấm chuông trên trang bàn: gọi nhân viên, xin tính tiền, xin nước đá; quầy tới bàn rồi bấm Đã tới bàn.", "viec", "ban_hang"),
+	# v838 (anh Việt 16/12/2026): quầy xin quản lý duyệt hàng tặng trước khi giao.
+	"bh_tang_cho_ql": ("Bán hàng, cửa hàng", "Hàng tặng chờ quản lý duyệt tại quầy",
+		"Quầy chọn Hàng tặng và xin một quản lý duyệt; quản lý mở link, xem món, tiền, lý do rồi bấm Duyệt cho giao.", "viec", "ban_hang"),
 	"bh_dat_ban": ("Bán hàng, cửa hàng", "Đặt bàn mới",
 		"Khách vừa gửi yêu cầu đặt bàn, chờ cửa hàng xác nhận.", "viec", "dat_ban"),
 	"bh_dat_ban_xac_nhan": ("Bán hàng, cửa hàng", "Đặt bàn đã xác nhận",
@@ -245,6 +251,9 @@ TIN = {
 		"Kế toán tạo mã cho món mới, hoặc trả lại đề xuất kèm lý do: tên món, mã, người đề xuất. Giá bán xem trên app.", "thong_bao", "ban_hang"),
 	"bh_banh_co_san": ("Bán hàng, cửa hàng", "Bánh có sẵn hôm nay, kèm ảnh bánh",
 		"Bảng Kiểm bánh hôm nay đổi số bán được (cách 15 phút, 08:00 tới 21:30): ảnh từng bánh, số còn.", "ban_tin", "ban_hang"),
+	# v838: máy của cửa hàng báo hỏng, hoặc quá hạn vệ sinh quá bậc một (bao_tri.py).
+	"bh_bao_tri": ("Bán hàng, cửa hàng", "Máy ở cửa hàng hỏng hoặc quá hạn vệ sinh",
+		"Ngay khi có người báo hỏng tủ, máy lạnh của cửa hàng; hoặc máy quá hạn vệ sinh quá 24 giờ (sửa được).", "canh_bao", "kho"),
 	# v656 (anh Việt 13/11): phiếu đề xuất công thức (de_xuat_cong_thuc.py).
 	"bep_cong_thuc_tra_lai": ("Bếp", "Kế toán trả lại phiếu đề xuất công thức",
 		"Kế toán trả phiếu đề xuất công thức về bếp kèm câu hỏi: tên bánh, câu kế toán hỏi.", "viec", "san_xuat"),
@@ -283,6 +292,9 @@ TIN = {
 		"Quá 07:00 (sửa được) mà kế hoạch hôm nay chưa ra lệnh nào.", "viec", "san_xuat"),
 	"bep_chua_ghi_nhan": ("Bếp", "Lệnh hôm nay chưa ghi nhận sản lượng",
 		"Quá 22:00 (sửa được) còn lệnh hôm nay chưa ghi số làm ra, một tin mỗi bếp.", "viec", "san_xuat"),
+	# v838: máy của bếp báo hỏng, hoặc quá hạn vệ sinh quá bậc một (bao_tri.py).
+	"bep_bao_tri": ("Bếp", "Máy ở bếp hỏng hoặc quá hạn vệ sinh",
+		"Ngay khi có người báo hỏng tủ, máy lạnh của bếp; hoặc máy quá hạn vệ sinh quá 24 giờ (sửa được).", "canh_bao", "kho"),
 	"tm_yeu_cau_mua": ("Thu mua", "Yêu cầu mua hàng mới",
 		"Bộ phận vừa lập yêu cầu mua: tên hàng, số lượng, ngày cần.", "viec", "kho"),
 	"tm_don_mua_moi": ("Thu mua", "Đơn mua hàng vừa đặt",
@@ -342,6 +354,11 @@ TIN = {
 		"08:00 mỗi sáng: món đang âm kho, tức còn phiếu nhập hay sản xuất chưa ghi.", "viec", "kho"),
 	"kho_hang_nam_im": ("Kho", "Hàng nằm im 30 ngày (Thứ Hai 08:05)",
 		"Thứ Hai hằng tuần: nguyên liệu, bao bì còn tồn mà 30 ngày không xuất lần nào.", "thong_bao", "kho"),
+	# v838 (anh Việt chọn hướng B 16/12/2026): sổ Thiết bị và bảo trì (bao_tri.py).
+	"kho_bao_tri_sang": ("Kho", "Máy cần vệ sinh, sửa hôm nay (06:00)",
+		"06:00 (sửa được) khi việc bảo trì máy đang bật: máy hỏng, quá hạn, còn 7 ngày tới hạn.", "viec", "kho"),
+	"kho_bao_tri": ("Kho", "Máy báo hỏng, máy của kho quá hạn vệ sinh",
+		"Ngay khi có người báo hỏng bất kỳ tủ, máy lạnh nào; hoặc máy của kho quá hạn vệ sinh quá 24 giờ (sửa được).", "canh_bao", "kho"),
 	# v622 (anh Việt 30/10/2026): phân hệ Tuyển dụng (tuyen_dung.py). Người tốt nộp nhiều
 	# nơi cùng lúc, nên tin quan trọng nhất là hồ sơ quá 24 giờ chưa ai gọi.
 	"ns_ung_vien_moi": ("Nhân sự", "Hồ sơ ứng tuyển mới",
@@ -430,6 +447,7 @@ DIEU_KIEN = {
 	"weborder_cho": "vagabond.don_quay.con_cho_xac_nhan",
 	# v639: lời gọi nhân viên đã có người tới bàn hay quá 30 phút thì thôi.
 	"tro_giup_cho": "vagabond.goi_mon_ban.con_tro_giup",
+	"tang_cho_ql": "vagabond.hang_tang.con_cho_ql",
 	# v641: thư đối soát về muộn trong giờ im thì không nhắc nữa.
 	"ds_thieu_thu": "vagabond.doi_soat_thu.con_thieu_thu",
 	# v644: Marketing đã thêm ảnh (hết Chờ ảnh) thì không nhắc nữa.
@@ -455,6 +473,8 @@ HOAN_GOM = "Hoãn gom"
 # (trước khi gọi máy luôn đổi sang "Chưa rõ"), nên trả về Chờ gửi là an toàn.
 KET_PHUT = 10
 NHOM_TAT = "Nhóm đã tắt hoặc bị gỡ khỏi bảng."
+# v870: người nối Zalo riêng đã tắt loại tin này hoặc đổi bộ phận sau khi tin xếp hàng.
+RIENG_THOI_NHAN = "Người nhận riêng không còn nhận loại tin này."
 # Codex #425 vòng 11: kết quả nội bộ của _goi khi lỗi mạng xảy ra TRƯỚC khi gửi
 # được gì tới Zalo (DNS, không mở được kết nối). Không ghi vào sổ: dòng được trả
 # về trạng thái chờ để gửi lại. Lỗi mạng không rõ đã gửi hay chưa thì là Chưa rõ.
@@ -511,6 +531,12 @@ TIN_MOC = {
 	"bh_ban_da_chuyen_khoan": "bh_goi_mon_tai_ban",
 	# v678: nhóm đang nhận tin hộp thư đối soát lỗi nhận thêm tin tệp đối soát đọc lỗi.
 	"ht_ds_tep_loi": "ht_ds_hop_thu_loi",
+	# v838: tin bảo trì máy tới nhóm đang nhận tin cùng kiểu của bộ phận đó.
+	"kho_bao_tri_sang": "kho_ton_am",
+	"kho_bao_tri": "kho_nhan_thieu_ton",
+	"bh_bao_tri": "bh_weborder_moi",
+	"bep_bao_tri": "bep_ycsx_moi",
+	"bgd_bao_tri_qua_han": "bgd_kiem_ke_qua_han",
 }
 
 # Rà trước phát hành #779 (15/12/2026): tin có thể mang thông tin người ngoài (hồ sơ ứng
@@ -678,6 +704,15 @@ def chon_nhom(ds, loai, chu_de, ma_tin=None):
 			continue
 		ra.append(r)
 	return ra
+
+
+def rieng_con_nhan(n, ma_tin):
+	"""THUẦN, v870 (Codex #822): dòng tin xếp hàng tới một người nối Zalo riêng chỉ còn được
+	gửi nếu NGAY LÚC GỬI người đó vẫn nhận mã tin này (chưa tắt loại tin, chưa đổi bộ phận).
+	Dòng nhóm không xét (giữ luật cũ)."""
+	if not (n or {}).get("rieng"):
+		return True
+	return bool(chon_nhom([n], None, None, ma_tin or None))
 
 
 def khoa_tin(khoa_su_kien, chat_id):
@@ -1210,8 +1245,25 @@ def _bat():
 	return cint(frappe.db.get_single_value("Vagabond Settings", "zalo_bot_bat"))
 
 
-def _cac_nhom():
+def _chi_nhom():
+	"""Chỉ các dòng nhóm Zalo trong Cài đặt (hộp chọn nhóm, kiểm nhóm trùng)."""
 	return [r.as_dict() for r in (frappe.get_single("Vagabond Settings").get("zalo_nhom") or [])]
+
+
+def _cac_nhom():
+	"""Mọi NƠI NHẬN tin: các nhóm Zalo trong Cài đặt, rồi (v870) mỗi người đã nối Zalo riêng
+	là một dòng cùng dạng (zalo_rieng.dong_noi_nhan). Mọi đường gửi đọc qua đây nên tin riêng
+	đi đúng đường của tin nhóm: sổ tin, chống trùng theo mã chat, giờ im, gom giờ, gửi bù.
+	Đọc người nối lỗi thì vẫn trả các nhóm (tin nhóm không được mất vì phần mới)."""
+	ra = _chi_nhom()
+	try:
+		from vagabond import zalo_rieng
+		ra += zalo_rieng.noi_nhan()
+	except Exception as e:
+		if chet_giao_dich(e):
+			raise
+		frappe.log_error(frappe.get_traceback(), "kenh_zalo: doc nguoi noi rieng loi")
+	return ra
 
 
 def _goi(method, body, bot=BOT_CHINH, token=None):
@@ -1535,6 +1587,11 @@ def _gui_mot(ten, theo_chat, gio):
 			"luc_gui": now_datetime()})
 		frappe.db.commit()
 		return
+	if not rieng_con_nhan(n, r.get("ma_tin")):
+		frappe.db.set_value("Vagabond Tin Kenh", ten, {"trang_thai": BO_QUA, "loi": RIENG_THOI_NHAN,
+			"luc_gui": now_datetime()})
+		frappe.db.commit()
+		return
 	# v817: tin thuộc lượt gom (việc buổi sáng, nhật ký cuối ngày) giữ lại, xa_tin_gom gửi
 	# một tin gộp tới giờ gom. Đứng TRƯỚC giờ im: tới giờ gom mà nhóm đang im thì chờ hết im.
 	if r.get("ma_tin") in tin_gop.GIO_GOM:
@@ -1572,6 +1629,22 @@ def _gui_mot(ten, theo_chat, gio):
 	else:
 		frappe.db.set_value("Vagabond Tin Kenh", ten, {"trang_thai": tt, "loi": loi, "luc_gui": now_datetime()})
 	frappe.db.commit()
+	_sau_gui_rieng(n, tt, loi, r.get("noi_dung"))
+
+
+def _sau_gui_rieng(n, tt, loi, noi_dung):
+	"""v870 hướng B: tin gửi riêng một người mà Zalo từ chối (người đó chặn bot, xoá chat) thì
+	bắn thông báo đẩy của app cho người đó; gửi được thì xoá dấu lỗi cũ. Tin nhóm không đi đây.
+	"Chưa rõ" không bắn: tin có thể đã tới."""
+	if not (n or {}).get("rieng") or not n.get("user"):
+		return
+	from vagabond import zalo_rieng
+	if tt == "Lỗi":
+		zalo_rieng.bao_du_phong(n["user"], noi_dung, loi)
+		frappe.db.commit()
+	elif tt == "Đã gửi":
+		zalo_rieng.da_gui_duoc(n["user"])
+		frappe.db.commit()
 
 
 def quet_cho_gui():
@@ -1613,7 +1686,7 @@ def _nhan_lo(chat_id, ma_lo):
 		where chat_id=%s and trang_thai='Hoãn giờ im' order by creation limit %s""", (ma_lo, now_datetime(), chat_id, LO_GOP))
 	frappe.db.commit()
 	return frappe.get_all("Vagabond Tin Kenh", filters={"ma_lo": ma_lo},
-		fields=["name", "noi_dung", "kiem", "nguon", "anh"], order_by="creation asc", limit_page_length=LO_GOP)
+		fields=["name", "noi_dung", "kiem", "nguon", "anh", "ma_tin"], order_by="creation asc", limit_page_length=LO_GOP)
 
 
 def _moc_chua_ro(ten_ds, ma_lo):
@@ -1662,7 +1735,7 @@ def xa_gio_im():
 		ds = _nhan_lo(chat, ma)
 		con = []
 		for r in ds:
-			tin = _soan_lai(r.name, r) if _con_can(r.get("kiem"), r.get("nguon")) else None
+			tin = _soan_lai(r.name, r) if rieng_con_nhan(n, r.get("ma_tin")) and _con_can(r.get("kiem"), r.get("nguon")) else None
 			if tin is not None:
 				r["noi_dung"] = tin
 				con.append(r)
@@ -1673,12 +1746,14 @@ def xa_gio_im():
 			continue
 		# Codex #504 P2: tin có ảnh bảng (tồn cuối ngày, sản lượng) không gộp được vào tin
 		# chữ, nên gửi riêng từng tin kèm ảnh, theo đúng thứ tự; tin chữ gộp như cũ.
-		_gui_cac_phan(chat, con, chia_lo_gui(con), ma, "Hoãn giờ im")
+		_gui_cac_phan(chat, con, chia_lo_gui(con), ma, "Hoãn giờ im", n)
 
 
-def _gui_cac_phan(chat, con, cac_phan, ma, giu):
+def _gui_cac_phan(chat, con, cac_phan, ma, giu, n=None):
 	"""Gửi từng phần của một lô đã nhận (ma_lo=ma). Mạng hỏng thì phần này và mọi phần
-	chưa gọi về trạng thái giữ `giu` để lượt sau gửi lại. Dùng chung cho xả giờ im và gom."""
+	chưa gọi về trạng thái giữ `giu` để lượt sau gửi lại. Dùng chung cho xả giờ im và gom.
+	v870 (Codex #822): `n` là dòng nơi nhận; dòng người nối riêng thì kết quả từng phần đi
+	qua _sau_gui_rieng như tin gửi ngay (Zalo từ chối thì chuông app, gửi được thì xoá lỗi)."""
 	for tin, idx, anh in cac_phan:
 		if not _moc_chua_ro([con[i].name for i in idx], ma):
 			break
@@ -1694,6 +1769,7 @@ def _gui_cac_phan(chat, con, cac_phan, ma, giu):
 			frappe.db.set_value("Vagabond Tin Kenh", con[i].name, {
 				"trang_thai": "Đã gửi gộp" if tt == "Đã gửi" else tt, "loi": loi, "luc_gui": now_datetime()})
 		frappe.db.commit()
+		_sau_gui_rieng(n, tt, loi, tin)
 
 
 def _nhan_lo_gom(chat_id, ma_lo, bay_gio):
@@ -1736,7 +1812,7 @@ def xa_tin_gom():
 		ma = frappe.generate_hash(length=20)
 		con = []
 		for r in _nhan_lo_gom(chat, ma, bay_gio):
-			tin = _soan_lai(r.name, r) if _con_can(r.get("kiem"), r.get("nguon")) else None
+			tin = _soan_lai(r.name, r) if rieng_con_nhan(n, r.get("ma_tin")) and _con_can(r.get("kiem"), r.get("nguon")) else None
 			if tin is not None:
 				r["noi_dung"] = tin
 				con.append(r)
@@ -1744,7 +1820,7 @@ def xa_tin_gom():
 				frappe.db.set_value("Vagabond Tin Kenh", r.name, {"trang_thai": BO_QUA, "luc_gui": now_datetime()})
 		frappe.db.commit()
 		if con:
-			_gui_cac_phan(chat, con, soan_lo_gom(con, bay_gio.strftime("%d/%m")), ma, HOAN_GOM)
+			_gui_cac_phan(chat, con, soan_lo_gom(con, bay_gio.strftime("%d/%m")), ma, HOAN_GOM, n)
 
 
 # ------------------------------------------------------------ CỬA NGÕ
@@ -1793,6 +1869,14 @@ def nhan():
 		cu = []
 	ds, moi = ghi_chat_moi(cu, goi, now_datetime(), bot)
 	chao = False
+	# v870: chat RIÊNG gửi đúng mã 4 số lấy trong app thì nối người đó (zalo_rieng). Chỉ đọc
+	# tin khớp mẫu mã, không lưu nội dung tin. Nối hay không, bot đều trả lời trong chat riêng.
+	noi = None
+	if moi and str(moi.get("loai") or "").upper() == "PRIVATE":
+		from vagabond import zalo_rieng
+		cid, ma = zalo_rieng.doc_ma(goi)
+		if ma:
+			noi = (cid, zalo_rieng.noi_bang_ma(cid, ma, bot)[0])
 	if moi:
 		# v591: nhóm nhắc bot lần đầu (hoặc lâu rồi chưa được trả lời) thì bot trả lời
 		# mã nhóm ngay trong nhóm. Ghi mốc trước khi commit để hai lần nhắc liền nhau
@@ -1802,6 +1886,11 @@ def nhan():
 			chao = True
 		frappe.db.set_single_value("Vagabond Settings", "zalo_chat_moi", json.dumps(ds, ensure_ascii=False))
 		frappe.db.commit()
+	if noi:
+		try:
+			frappe.enqueue("vagabond.zalo_rieng.tra_loi", queue="short", chat_id=noi[0], user=noi[1])
+		except Exception:
+			frappe.log_error("Chưa xếp được tin trả lời nối Zalo riêng %s." % ma_ngan(noi[0]), "kenh_zalo: noi rieng loi")
 	if chao:
 		try:
 			frappe.enqueue("vagabond.kenh_zalo.chao_nhom", queue="short", chat_id=moi["chat_id"])
@@ -1828,7 +1917,7 @@ def nhom_da_nhan_bot():
 		cm = json.loads((v[0][0] if v else None) or "[]")
 	except Exception:
 		cm = []
-	return ds_nhom_chon(cm, _cac_nhom())
+	return ds_nhom_chon(cm, _chi_nhom())
 
 
 def _ghi_noi(tt, goi_y, bot=BOT_CHINH):

@@ -107,7 +107,7 @@ def _cua_la():
 @ca("v534 hàng tặng: chặng tách Đã duyệt thành Chờ ghi sổ và Hoàn tất")
 def _chang():
 	from vagabond.hang_tang import chang_cua, KHOA_CHANG
-	la("bốn chặng", KHOA_CHANG, ("cho_duyet", "cho_ghi_so", "hoan_tat", "tu_choi"))
+	la("năm chặng (v838 thêm Chờ quản lý)", KHOA_CHANG, ("cho_quan_ly", "cho_duyet", "cho_ghi_so", "hoan_tat", "tu_choi"))
 	la("chờ duyệt", chang_cua("Chờ duyệt", 0), "cho_duyet")
 	la("ô trống là chờ duyệt", chang_cua("", 0), "cho_duyet")
 	la("đã duyệt chưa ghi sổ", chang_cua("Đã duyệt", 0), "cho_ghi_so")
@@ -720,6 +720,7 @@ DOT3 = "đợt 3 (Kho, bếp, giao hàng)"
 KHONG_PHAI = "màn chọn trong lúc lập phiếu hoặc danh mục cài đặt ngắn, không phải sổ để tra"
 MIEN = {
 	"scrBienDong": "v794 màn nhân sự dùng ba hàng chip chuẩn E2 và ô tìm riêng như các màn Nhân sự khác",
+	"scrZaloRiengDs": "v870 danh sách người nhận tin Zalo dùng ba hàng chip chuẩn E2 và ô tìm riêng như màn Mời nhân viên",
 	"scrDsView": DOT1B, "scrKhachHang": DOT1B, "scrHopDong": DOT1B, "scrHopDongHub": DOT1B,
 	"scrBaoGia": DOT1B, "scrKhuyenMai": DOT1B, "scrHoanTien": DOT1B, "scrDonHuy": DOT1B,
 	"scrPhieuHoanHuy": DOT1B, "scrTqDot": DOT1B, "scrTqDs": DOT1B, "scrBntDs": DOT1B,
@@ -778,6 +779,7 @@ MIEN = {
 	# v801: quầy thu tiền đơn web, vài chục đơn trong 24 giờ hoặc 7 ngày tới; có ba hàng chip có đếm và
 	# ô tìm riêng; sổ để tra đơn web là Quản lý đơn hàng đặt trước, sổ tiền là màn Hoá đơn.
 	"scrThuDonWeb": KHONG_PHAI,
+	"scrTbiGhi": "v838 form ghi Vệ sinh, Báo hỏng, Đã sửa; chỉ đọc vài Đề nghị chi của chính người ghi để liên kết, không phải sổ để tra",
 }
 DOT1 = ("scrCongNo", "scrDuyetTang")
 

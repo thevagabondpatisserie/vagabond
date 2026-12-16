@@ -55,11 +55,14 @@ Anh Việt chốt 13/08/2026: dữ liệu quá khứ là vùng cấm.
 """
 
 import traceback
+import types
 import re
 from contextlib import contextmanager
 from unittest.mock import patch
 
 import frappe
+
+from vagabond.khung.kiem_that import cach_ly_thuan as clt
 
 # Tên điểm lưu. Một tên cố định là đủ, vì các ca chạy nối tiếp chứ không
 # lồng nhau.
@@ -68,6 +71,8 @@ DIEM_LUU = "vagabond_kiem_that"
 CA = []          # danh sách (tên, hàm)
 _LOI = []        # các câu báo hỏng của ca đang chạy
 _DA_TAO = []     # (doctype, tên) mọi chứng từ ca kiểm đã tạo ra
+_DA_CHAN = []    # (loại, chi tiết) tác vụ nền, lời gọi ra ngoài bị chặn trong ca (#793 P0)
+_SINGLES = None  # tên mọi doctype Single trên site, đọc một lần
 
 
 def ca(ten):
@@ -204,6 +209,118 @@ def _dem(cac_doctype):
 	return {dt: frappe.db.count(dt) for dt in cac_doctype}
 
 
+def _cac_singles():
+	global _SINGLES
+	if _SINGLES is None:
+		try:
+			_SINGLES = set(frappe.get_all("DocType", filters={"issingle": 1}, pluck="name") or ())
+		except Exception:
+			_SINGLES = set()
+	return _SINGLES
+
+
+def _gia_tri_sql(a, kw):
+	if "values" in kw:
+		return kw["values"]
+	return a[0] if a else ()
+
+
+def _doc_singles():
+	"""Toàn bộ tabSingles (doctype, field, value). Đọc trước và sau mỗi ca."""
+	try:
+		return list(frappe.db.sql("select doctype, field, value from `tabSingles`") or ())
+	except Exception:
+		return []
+
+
+def _don_cache_singles(cac_dt, xoa_goc):
+	for dt in cac_dt:
+		try:
+			xoa_goc(dt, dt)
+		except Exception:
+			pass
+		try:
+			frappe.clear_cache(doctype=dt)
+		except Exception:
+			pass
+
+
+@contextmanager
+def singles_rieng(*cac_dt):
+	"""Cài đặt riêng của ca (#793 P0, loại 15): mọi câu SQL đọc, ghi `tabSingles` của
+	các Cài đặt `cac_dt` được chuyển sang tên giả, kể cả câu Frappe tự dựng khi
+	get_doc, save, set_single_value. Ca bắt đầu với Cài đặt TRỐNG (không chép giá trị
+	thật), không đọc và không ghi dòng thật. Bộ đệm của Cài đặt được dọn trước và sau,
+	để giá trị giả không nằm lại trong Redis cho người dùng thật đọc."""
+	ban_do = {dt: clt.ten_gia(dt) for dt in cac_dt}
+	goc = frappe.db.sql
+
+	def sql(query, *a, **kw):
+		v = _gia_tri_sql(a, kw)
+		q, v2 = clt.doi_singles(query, v, ban_do)
+		if "values" in kw:
+			kw["values"] = v2
+		elif a:
+			a = (v2,) + tuple(a[1:])
+		elif v2 != v:
+			kw["values"] = v2
+		return goc(q, *a, **kw)
+
+	_don_cache_singles(cac_dt, frappe.clear_document_cache)
+	frappe.db.value_cache.clear()
+	try:
+		with patch.object(frappe.db, "sql", sql):
+			yield ban_do
+	finally:
+		frappe.db.value_cache.clear()
+		_don_cache_singles(cac_dt, frappe.clear_document_cache)
+
+
+def _dong_that(cac_dt):
+	return sorted(tuple("" if x is None else str(x) for x in r) for r in _doc_singles() if r[0] in cac_dt)
+
+
+def _boc_rieng(ham, cac_dt):
+	def boc():
+		that = _dong_that(cac_dt)
+		with singles_rieng(*cac_dt):
+			ham()
+		# Đọc NGAY sau ca, còn trong điểm lưu: chứng minh ca không ghi dòng thật,
+		# không chỉ chứng minh điểm lưu đã lùi.
+		la("Cài đặt thật giữ nguyên trong ca (%s)" % ", ".join(cac_dt), _dong_that(cac_dt), that)
+	boc.__module__ = getattr(ham, "__module__", None)
+	boc.__name__ = getattr(ham, "__name__", "ca")
+	boc.cai_dat_rieng = tuple(cac_dt)
+	return boc
+
+
+def cai_dat_rieng_cho_tep(ten_mo_dun, *cac_dt):
+	"""Bọc mọi ca đã đăng ký từ mô đun `ten_mo_dun` trong `singles_rieng(*cac_dt)`.
+	Gọi ở CUỐI tệp ca kiểm, sau khi mọi @ca đã chạy."""
+	for i, (ten, ham) in enumerate(CA):
+		if getattr(ham, "__module__", None) == ten_mo_dun and not getattr(ham, "cai_dat_rieng", None):
+			CA[i] = (ten, _boc_rieng(ham, cac_dt))
+
+
+def _chan_viec(self, f=None, *a, **kw):
+	"""Thay rq.Queue.enqueue_call trong ca: ghi lại, trả một job giả, không đẩy vào Redis.
+
+	Chặn ở tầng rq (lớp cuối trước Redis), không ở frappe.enqueue: mọi logic của Frappe (job_id,
+	deduplicate, enqueue_after_commit) vẫn chạy thật, và ca tự patch rq.Queue.enqueue_call (như
+	HĐĐT #266 giả lập Redis hỏng để đi đường dự phòng) vẫn đè được lớp này."""
+	ham = kw.get("func", f)
+	ten = (kw.get("kwargs") or {}).get("method") or ham
+	_DA_CHAN.append(("tac_vu", str(getattr(ten, "__name__", ten) or "")[:120]))
+	ma = kw.get("job_id") or "ca-kiem-chan"
+	return types.SimpleNamespace(id=ma, get_id=lambda: ma, get_status=lambda refresh=False: "queued")
+
+
+def _la_noi_bo(url):
+	m = re.match(r"^[a-z]+://(\[[^\]]+\]|[^/:?#]+)", str(url or ""), re.I)
+	host = (m.group(1) if m else "").strip("[]").lower()
+	return host in ("127.0.0.1", "localhost", "::1")
+
+
 # Frappe f33ac3f Database.rollback(save_point) chỉ dọn value_cache, không
 # chạy/reset CallbackManager; ERPNext de59166 stock.get_warehouse_account_map
 # giữ bản đồ ở flags suốt request. Ca sau phải thấy kho mới của chính nó.
@@ -230,6 +347,9 @@ def _cach_ly():
 	dau_tao = len(_DA_TAO)
 	xoa_goc = frappe.clear_document_cache
 	sql_goc = frappe.db.sql
+	singles = _cac_singles()
+	singles_ghi = set()
+	thu_cu = (("mute_emails" in frappe.flags), frappe.flags.get("mute_emails"))
 
 	def xoa(dt, name=None):
 		cham.add((dt, name))
@@ -246,18 +366,51 @@ def _cach_ly():
 		if (re.match(r"^(commit|begin|start\s+transaction|truncate|alter|drop|create|rename)\b", cau)
 				or (re.match(r"^rollback\b", cau) and not re.match(r"^rollback\s+to\s+(savepoint\s+)?\w+\s*;?$", cau))):
 			raise RuntimeError("Ca kiểm gọi SQL phá điểm lưu: " + cau[:120])
+		if singles and "singles" in cau:
+			singles_ghi.update(clt.singles_bi_ghi(query, _gia_tri_sql(a, kw), singles))
 		return sql_goc(query, *a, **kw)
+
+	# #793 P0: điểm lưu không lùi được tác vụ đã đẩy vào hàng đợi Redis, thư gửi ngay
+	# hay lời gọi HTTP. Trong ca: thư câm, tác vụ nền chỉ ghi lại, gọi ra ngoài bị chặn.
+	# Tác vụ nền chặn ở rq.Queue.enqueue_call (xem _chan_viec): ca tự patch tầng đó vẫn đè được.
+	vo = []
+	try:
+		import rq as _rq
+		vo.append(patch.object(_rq.Queue, "enqueue_call", _chan_viec))
+	except Exception:
+		pass
+	try:
+		import requests.sessions as _rs
+		goi_goc = _rs.Session.request
+
+		def goi(self, method, url, *a, **kw):
+			if _la_noi_bo(url):
+				return goi_goc(self, method, url, *a, **kw)
+			_DA_CHAN.append(("goi_ra_ngoai", "%s %s" % (method, str(url).split("?")[0][:120])))
+			raise RuntimeError("Ca kiểm cấm gọi ra ngoài: %s" % str(url).split("?")[0][:120])
+		vo.append(patch.object(_rs.Session, "request", goi))
+	except Exception:
+		pass
 
 	frappe.flags.pop("warehouse_account_map", None)
 	frappe.local.request_cache.clear()
 	frappe.db.value_cache.clear()
 	frappe.db._disable_transaction_control = khoa_cu + 1
 	frappe.flags.vagabond_kiem_that = True
+	frappe.flags.mute_emails = True
 	try:
 		with patch.object(frappe, "clear_document_cache", xoa), patch.object(frappe.db, "sql_ddl", chan_ddl), patch.object(frappe.db, "sql", sql):
-			yield
+			for v in vo:
+				v.start()
+			try:
+				yield
+			finally:
+				for v in reversed(vo):
+					v.stop()
 	finally:
 		try:
+			# Cài đặt (Single) ca đã ghi: dòng đã lùi bằng điểm lưu, bộ đệm thì không.
+			_don_cache_singles(singles_ghi, xoa_goc)
 			# Dọn cache của cả dữ liệu nền đã sửa lẫn tài liệu thử vừa tạo.
 			# Không xoá chứng từ. Dữ liệu chỉ được lùi bằng savepoint.
 			for dt, name in cham | set(_DA_TAO[dau_tao:]):
@@ -284,6 +437,10 @@ def _cach_ly():
 			frappe.local.request_cache.clear()
 			frappe.db.value_cache.clear()
 			frappe.db._disable_transaction_control = khoa_cu
+			if thu_cu[0]:
+				frappe.flags.mute_emails = thu_cu[1]
+			else:
+				frappe.flags.pop("mute_emails", None)
 			frappe.flags.vagabond_kiem_that = False
 			if co_co:
 				frappe.flags.vagabond_kiem_that = co_cu
@@ -302,6 +459,8 @@ def chay_het(im=1):
 	# Các ca cũ import danh sách này trực tiếp. Giữ cùng object qua hai
 	# lượt để không mất dấu chứng từ và cache cần dọn của những ca đó.
 	_DA_TAO.clear()
+	_DA_CHAN.clear()
+	cai_dat_lech = []
 	truoc = _dem(DEM_CANH)
 	ket = []
 	dat = hong = da_chay = 0
@@ -310,6 +469,7 @@ def chay_het(im=1):
 	for ten, ham in CA:
 		_LOI = []
 		da_chay += 1
+		sg_truoc = _doc_singles()
 		try:
 			with _cach_ly():
 				frappe.db.savepoint(DIEM_LUU)
@@ -326,6 +486,11 @@ def chay_het(im=1):
 		except Exception:
 			mat_diem_luu = True
 			_LOI.append("Lỗi bảo vệ khung kiểm, DỪNG lượt kiểm: " + traceback.format_exc())
+		if not mat_diem_luu:
+			lech_sg = clt.singles_lech(sg_truoc, _doc_singles())
+			if lech_sg:
+				cai_dat_lech.append({"ca": ten, "cai_dat": lech_sg})
+				_LOI.append("Cài đặt thật (tabSingles) khác trước ca: %s" % ", ".join(lech_sg))
 		if _LOI:
 			hong += 1
 			ket.append({"ca": ten, "dat": 0, "loi": list(_LOI)})
@@ -345,5 +510,8 @@ def chay_het(im=1):
 		"dat": dat, "hong": hong, "ket_qua": ket,
 		"mat_diem_luu": mat_diem_luu,
 		"chung_tu_con_sot": rac, "so_luong_lech": lech,
-		"sach": 1 if (not mat_diem_luu and not rac and not lech) else 0,
+		"cai_dat_lech": cai_dat_lech,
+		"da_chan": {"tac_vu": sum(1 for k, _ in _DA_CHAN if k == "tac_vu"),
+			"goi_ra_ngoai": sorted({c for k, c in _DA_CHAN if k == "goi_ra_ngoai"})[:20]},
+		"sach": 1 if (not mat_diem_luu and not rac and not lech and not cai_dat_lech) else 0,
 	}

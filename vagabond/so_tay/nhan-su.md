@@ -370,6 +370,20 @@ Từ khoá: mời từ onboard, onboard đã duyệt chờ mời, mời người
 - Chi nhánh đã có người phụ trách thì giữ người cũ, sửa ở Cài đặt chấm công.
 - Đề xuất chưa có email thì màn báo đỏ: thêm email ở đề xuất rồi duyệt lại.
 
+## Ai nhận việc nhắc người mới chưa gửi hồ sơ
+Từ khoá: người mới chưa gửi hồ sơ, onboard bị trả lại, việc cần làm hồ sơ, hồ sơ của bạn còn thiếu
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý bộ phận, Kế toán, giám đốc, mọi nhân viên | Việc cần làm, chip [[Hồ sơ nhân sự]], [[Onboard nhân viên mới]] | Chạm thẻ |
+
+Từ v839 (Thu mua báo 16/12/2026). Trước đây thẻ "Người mới chưa gửi hồ sơ" và "Onboard bị trả lại" hiện cho mọi quản lý có quyền tuyển dụng, kể cả bộ phận khác.
+
+**Từ nay**
+- Hai thẻ đó chỉ tới người đã đề xuất onboard người mới đó.
+- Phiếu onboard không ghi người đề xuất thì tới Kế toán hoặc giám đốc.
+- Hồ sơ của chính bạn đã duyệt mà còn thiếu (tài khoản nhận lương, bằng cấp...) hiện thẻ "Hồ sơ của bạn còn thiếu". Chạm thẻ, bổ sung, bấm Gửi.
+
 ## Hoàn thiện hồ sơ nhân sự của người mới
 Từ khoá: hồ sơ nhân sự, người mới, căn cước, CCCD, tài khoản nhận lương, bằng THPT, sơ yếu lý lịch, giấy khám sức khoẻ
 
@@ -554,13 +568,31 @@ Từ khoá: thử việc iPOS, ghi nhận chính thức, hết thử việc, ng�
 | Phòng Nhân sự (không duyệt trên app thì Kế toán, giám đốc) | Nhân sự, Nhân viên, chip Thử việc | [[Ghi nhận đã chính thức]], [[Ghi nhận đã nghỉ việc]] |
 
 **Các bước**
-1. Việc cần làm có dòng Theo dõi thử việc trên iPOS cho từng người. Phòng Nhân sự theo dõi tới hết kỳ trên iPOS theo điều kiện cũ.
+1. Việc cần làm có dòng Ghi chính thức người thử việc từ iPOS cho từng người. Nhiều người đã đi làm lâu thì dùng [[Ghi chính thức hàng loạt]] (mục bên dưới); từng người riêng thì làm tiếp bước 2.
 2. Khi iPOS hết kỳ: mở Nhân viên, chạm tên người có chip Thử việc iPOS.
 3. Chọn [[Ghi nhận đã chính thức]] (hoặc [[Ghi nhận đã nghỉ việc]]), chọn ngày theo iPOS, xác nhận.
 
 **Lưu ý**
 - Hệ thống không tự đổi số ca, số giờ thành ngày và không tự chuyển Chính thức.
 - Ghi nhận không gửi email, không tạo phiếu đánh giá. Dòng việc tự hết sau khi ghi nhận.
+
+## Ghi chính thức hàng loạt người thử việc từ iPOS
+Từ khoá: ghi chính thức hàng loạt, thử việc iPOS, chưa có dữ liệu thử việc, theo dõi thử việc, chính thức tất cả
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc | Nhân sự, Nhân viên, nút Ghi chính thức hàng loạt (hoặc chạm dòng Ghi chính thức người thử việc từ iPOS trong Việc cần làm, Hôm nay của giám đốc) | [[Ghi chính thức hàng loạt]], [[Ghi chính thức N người]] |
+
+**Các bước**
+1. Mở Nhân viên, bấm [[Ghi chính thức hàng loạt]]. Màn hiện từng người iPOS ghi đang thử việc hoặc chưa có dữ liệu thử việc, kèm ngày chính thức máy tính. Chưa ghi gì.
+2. Xem chip Sẽ ghi, Chưa tới ngày, Cần sửa; lọc theo trạng thái trên iPOS và cách tính ngày.
+3. Bấm [[Ghi chính thức N người]] ở dưới rồi xác nhận.
+
+**Lưu ý**
+- Ngày chính thức: ngày hết thử việc trên iPOS cộng 1 ngày; iPOS không có ngày hết thử việc thì ngày vào làm cộng 60 ngày.
+- Ngày chưa tới thì Chưa tới ngày, giữ nguyên tới khi đủ ngày. Thiếu cả ngày vào làm lẫn ngày hết thử việc thì Cần sửa, ghi nhận tay từng người.
+- Chỉ người có hồ sơ Nhân viên đang làm. Ghi xong dòng việc nhắc tự hết, nhật ký hồ sơ ghi "Ghi chính thức hàng loạt". Bấm hai lần không ghi hai lần.
+- Không gửi email, không sửa gì bên iPOS. Cần đổi ngày của một người thì sửa ngày chính thức trên hồ sơ Nhân viên.
 
 ## Nhập ngày chính thức, kỳ thử việc từ iPOS
 Từ khoá: ngày chính thức, ngày làm việc chính thức, kỳ thử việc, nhập thử việc, iPOS, toàn thử việc
@@ -627,15 +659,15 @@ Nút [[Chấm công]] lớn ở đầu phân hệ Nhân sự.
 - Tài khoản chưa nối hồ sơ nhân viên vẫn thấy nút [[Vào ca]] nhưng nút mờ, có câu nhờ Phòng Nhân sự nối hồ sơ.
 
 ## Pháp ngữ hôm nay và Thở 3 nhịp trên màn Chấm công
-Từ khoá: pháp ngữ hôm nay, câu cho hôm nay, câu khác, ngạn ngữ, danh ngôn, thở 3 nhịp, chánh niệm, lời chào, chấm công, ra ca, nghỉ ngơi, thiền, quy sơn cảnh sách
+Từ khoá: pháp ngữ hôm nay, câu cho hôm nay, câu khác, ngạn ngữ, danh ngôn, thở 3 nhịp, chánh niệm, lời chào, chấm công, ra ca, nghỉ ngơi, thiền, quy sơn cảnh sách, làng mai, thích nhất hạnh, chữa lành
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Mọi nhân viên | Chấm công (/cham-cong) | [[Câu khác]], [[Thở 3 nhịp trước khi vào ca]], [[Xong]] |
 
-Đầu thẻ chấm công có lời chào theo buổi và tên, ví dụ "Chào buổi sáng, Ngọc". Ngay dưới nút tròn là thẻ Pháp ngữ hôm nay: một câu về lao động, chánh niệm hoặc ý nghĩa sống, trích từ sách kinh điển phương Đông và phương Tây (Đạo Đức Kinh, Luận ngữ, Kinh Pháp Cú, Aristotle, Plato, Marcus Aurelius, Machiavelli...) và tục ngữ Việt Nam, ghi rõ tác giả, tác phẩm, chương. Dòng "Ý cho ca hôm nay" nói câu đó áp vào việc ở tiệm thế nào.
+Đầu thẻ chấm công có lời chào theo buổi và tên, ví dụ "Chào buổi sáng, Ngọc". Ngay dưới nút tròn là thẻ Pháp ngữ hôm nay: một câu để suy ngẫm hoặc chữa lành về tay nghề, chánh niệm, sự tử tế, chọn trong 100 câu (Làng Mai, Kinh Pháp Cú, Lão Tử, Khổng Tử, phái Khắc kỷ, Montaigne, Tagore, Gibran, Saint-Exupéry, tục ngữ Việt Nam...), ghi rõ tác giả, tác phẩm. Dòng "Ý cho ca hôm nay" nói câu đó áp vào việc ở tiệm thế nào.
 
-Lúc Ra ca, thẻ lấy bộ câu riêng về nghỉ ngơi, thiền (có Quy Sơn Cảnh Sách), dòng dưới là "Ý cho lúc nghỉ".
+Lúc Ra ca, thẻ lấy bộ 100 câu riêng về nghỉ ngơi, buông việc, trở về nhà, dòng dưới là "Ý cho lúc nghỉ". Không có câu nói tới chết hay trách móc.
 
 **Các bước**
 1. Mở Chấm công. Mỗi lần mở là một câu khác; muốn đổi ngay thì bấm [[Câu khác]].
@@ -744,8 +776,8 @@ Từ khoá: bảng chấm công, bảng công tháng, sửa giờ chấm, khoá 
 - Ai xem được bảng thì xuất được, tệp chỉ gồm người trong phạm vi của người đó. Khoá kỳ vẫn chỉ Kế toán, giám đốc.
 - Tháng chưa khoá kỳ thì dòng đầu tệp ghi Chưa khoá kỳ: số còn có thể đổi.
 
-## Ca phát sinh chuẩn 8 tiếng và nhật ký sửa giờ
-Từ khoá: ca phát sinh, chấm khi chưa có lịch, chuẩn 8 tiếng, số công, sửa giờ chấm công, nhật ký sửa giờ, chi tiết ca, lý do sửa giờ
+## Ca phát sinh theo giờ tháng và nhật ký sửa giờ
+Từ khoá: ca phát sinh, chấm khi chưa có lịch, giờ tháng, làm bù, làm từ xa, số công, sửa giờ chấm công, nhật ký sửa giờ, chi tiết ca, lý do sửa giờ
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -753,16 +785,15 @@ Từ khoá: ca phát sinh, chấm khi chưa có lịch, chuẩn 8 tiếng, số 
 
 **Các bước**
 1. Chấm khi chưa có lịch: bấm nút chấm như thường. Ca phát sinh ghi nhận ngay, không chờ duyệt.
-2. Ở Bảng chấm công, chip Hôm nay, mỗi ca có dòng giờ công và số công. Ca phát sinh ghi "Chuẩn 8 tiếng · 8 giờ · 1 công".
+2. Ở Bảng chấm công, chip Hôm nay, mỗi ca có dòng giờ công và số công; Ca phát sinh chỉ ghi số giờ. Chip Tháng ghi giờ phát sinh.
 3. Quản lý chạm một ca để mở Chi tiết ca: thấy giờ máy chấm, giờ đang dùng tính công; Nhật ký sửa giờ nằm cuối màn, bấm [[Xem]] để mở.
 4. Cần sửa giờ: ở thẻ Điều chỉnh giờ chọn lý do (Quên chấm, Máy chấm lỗi, Mạng lỗi, Khác), sửa giờ vào hoặc giờ ra, ghi chú (lý do Khác bắt buộc ghi), bấm [[Lưu điều chỉnh]].
 
 **Lưu ý**
-- Ca phát sinh đủ 8 tiếng tính từ giờ vào là 1 công; thiếu thì theo tỉ lệ (4 tiếng là 0,5 công); làm quá không cộng thêm. Không tính đi muộn, về sớm.
-- Đổi số tiếng chuẩn: Cài đặt chấm công, nhóm Tính công. Chấm ngoài vị trí vẫn chờ xác nhận lượt chấm.
-- Ca phát sinh chờ duyệt từ trước được máy ghi nhận lúc cập nhật, trừ tháng đã khoá kỳ.
-- Giờ máy chấm không bị sửa. Mỗi lần sửa thêm một dòng nhật ký (ai, lúc nào, giờ cũ thành giờ mới, lý do); nhân viên nhận thông báo trên app.
-- Chỉ xem, quá hạn sửa hay đã khoá kỳ thì không có thẻ Điều chỉnh giờ, màn nói rõ vì sao.
+- Ca phát sinh cộng giờ cả tháng, chuẩn là (số ngày của tháng trừ 4) x 8: tháng 30 ngày 208 tiếng, 31 ngày 216. Về sớm hôm nay thì làm bù ngày khác. Thiếu cả tháng thì trừ công theo tỉ lệ, dư không cộng. Có ca theo lịch thì phát sinh chỉ bù phần công còn thiếu.
+- Đổi số giờ một công: Cài đặt chấm công, nhóm Tính công. Chấm ngoài vị trí vẫn chờ xác nhận lượt chấm.
+- Giờ máy chấm không bị sửa. Mỗi lần sửa thêm một dòng nhật ký; nhân viên nhận thông báo trên app.
+- Chỉ xem, quá hạn hay đã khoá kỳ thì không có thẻ Điều chỉnh giờ.
 
 ## Cài đặt chấm công: điểm làm, ca, loại nghỉ, người phụ trách
 Từ khoá: cài đặt chấm công, điểm làm, địa chỉ mạng, ca làm việc, loại nghỉ, người phụ trách

@@ -1,0 +1,455 @@
+"""v848 Lô chi MB trên ERPNext thật: tên ngân hàng kèm chi nhánh và nút khai tài khoản.
+
+Kế toán 16/12/2026: hồ sơ gõ tay tài khoản nhận "VCB TAN BINH-PGD BAU CAT"
+(chưa khai cho nhà cung cấp) thì lệnh bị chặn hai lần: tài khoản không có trong
+danh sách và tên ngân hàng không khớp danh mục MB. Ca chứng minh trên ERPNext thật:
+  - lập lô: tên kèm chi nhánh KHÔNG còn bị chặn vì tên; tệp ghi đúng tên danh
+    mục; lệnh mang cờ khai_tk;
+  - khai_tk_ncc tạo đúng MỘT Bank Account cho nhà cung cấp của ca (đúng số,
+    đúng ngân hàng danh mục, đúng người nhận), lô kiểm lại: hết Bị chặn, còn
+    Cần xem "mới khai" (vẫn phải gọi xác nhận); bấm lần hai không tạo thêm;
+  - số đang khai cho nhà cung cấp khác thì từ chối, không tạo gì;
+  - hồ sơ đổi tài khoản sau khi kế toán mở lệnh thì từ chối (Codex #815).
+
+Cách ly: nhà cung cấp, hoá đơn, ngân hàng, sao kê GIẢ của ca (theo ca v816);
+dòng thời gian lô bị chặn trong ca; Bank Account vừa tạo ghi vào _DA_TAO; phép
+kiểm cuối chứng minh Bank Account thật giữ nguyên.
+"""
+import contextlib
+
+import frappe
+from frappe.utils import today
+from unittest.mock import patch
+
+from vagabond import lo_chi as lc
+from vagabond import ho_so_tt as hs
+from vagabond.khung.kiem_that.nen import ca, la, dung, _DA_TAO, cong_ty
+from vagabond.khung.kiem_that.thu_ho_so_tt_v445 import _hoa_don_mua, _unc_gia
+from vagabond.khung.kiem_that.thu_lo_chi_816 import _ghi, _ho_so, _tao_lo
+from vagabond.khung.kiem_that.thu_tu_ghi_nhan_727 import _dem_that, _luu, _ncc_gia, _ngan_hang_gia
+
+DT = "Vagabond Ho So TT"
+VCB = "VCB - Ngân hàng TMCP Ngoại thương Việt Nam"
+
+
+def _ba_that():
+	cua_ca = {n for d, n in _DA_TAO if d == "Bank Account"}
+	return sorted(n for n in frappe.get_all("Bank Account", pluck="name", limit_page_length=0) if n not in cua_ca)
+
+
+def _go_tay(h, so):
+	"""Hồ sơ gõ tay tài khoản nhận như kế toán báo: chưa khai cho nhà cung cấp."""
+	frappe.db.set_value(DT, h.name, {"stk_nhan": so, "ngan_hang_nhan": "VCB TAN BINH-PGD BAU CAT",
+		"ten_nhan": "CONG TY GIA 848"}, update_modified=False)
+
+
+def _khai(lo, ho_so, **doi):
+	"""Bấm "+ Khai tài khoản này" như màn: gửi bản và tài khoản kế toán đang xem."""
+	d = next(x for x in lo["dong"] if x["ho_so"] == ho_so)
+	ts = dict({"ban": lo["ban"], "stk4": d["stk4"], "ngan_hang": d["ngan_hang"], "ten_nhan": d["ten_nhan"]}, **doi)
+	with patch.object(lc, "_vet", lambda *a, **k: None):
+		return lc.khai_tk_ncc(lo["ma"], ho_so, **ts)
+
+
+@contextlib.contextmanager
+def _rieng_ca():
+	"""Cách ly hai thứ không thuộc ca khỏi kết quả dòng:
+	- số ngày "mới khai" lấy từ Cài đặt của site (bench có thể đang để 0): ca cố
+	  định 30 ngày như mặc định;
+	- _ho_so dựng sẵn một dòng sao kê tiền ra mang mã hồ sơ (cho ca ghi nhận
+	  v816), làm dòng Bị chặn "đã chuyển": ca này chỉ xét tài khoản nhận."""
+	cd = dict(lc.cai_dat(), lo_chi_tk_moi_ngay=30)
+	with patch.object(lc, "cai_dat", return_value=cd), \
+			patch.object(lc._hs(), "_sepay_theo_ma_app", return_value={}):
+		yield
+
+
+@ca("v848 lô chi: tên ngân hàng kèm chi nhánh không còn bị chặn; nút khai tài khoản tạo đúng một Bank Account, lô hết Bị chặn")
+def _khai_tk():
+	with _rieng_ca():
+		_khai_tk_than()
+
+
+def _khai_tk_than():
+	truoc = _ba_that()
+	hd, h, g, ba = _ho_so("TK cong ty", 1484800)
+	so = "848" + frappe.generate_hash(length=9).upper()
+	_go_tay(h, so)
+	lo = _tao_lo([h.name])
+	d = lo["dong"][0]
+	la("bị chặn vì tài khoản chưa khai", d["ket_qua"], lc.CHAN)
+	la("lý do chặn duy nhất là tài khoản chưa khai", [x["cau"][:len(lc.CAU_TK_CHUA_KHAI)] for x in d["ly_do"] if x["muc"] == lc.CHAN],
+		[lc.CAU_TK_CHUA_KHAI])
+	dung("có cờ khai_tk", d["khai_tk"])
+	dung("không còn chặn vì tên ngân hàng", not any("danh mục ngân hàng của MB" in x["cau"] for x in d["ly_do"]))
+	la("tệp ghi đúng tên danh mục", d["ngan_hang"], VCB)
+	dung("có lưu ý đã bỏ chi nhánh", any("VCB TAN BINH-PGD BAU CAT" in c for c in d["nhac"]))
+
+	lo2 = _khai(lo, h.name)
+	moi = frappe.get_all("Bank Account", filters={"party_type": "Supplier", "party": hd.supplier, "bank_account_no": so},
+		fields=["name", "bank", "account_name"])
+	_DA_TAO.extend(("Bank Account", m.name) for m in moi)
+	la("đúng một Bank Account", len(moi), 1)
+	la("ngân hàng theo danh mục", moi[0].bank, VCB)
+	la("tên người nhận", moi[0].account_name, "CONG TY GIA 848")
+	d = lo2["dong"][0]
+	la("hết Bị chặn, còn Cần xem", (d["ket_qua"], [x["cau"] for x in d["ly_do"] if x["muc"] == lc.CHAN]), (lc.XEM, []))
+	dung("Cần xem vì tài khoản mới khai", any("mới khai" in x["cau"] for x in d["ly_do"]))
+	dung("hết cờ khai", not d["khai_tk"])
+	la("hồ sơ giữ nguyên chữ ngân hàng gốc", frappe.db.get_value(DT, h.name, "ngan_hang_nhan"), "VCB TAN BINH-PGD BAU CAT")
+
+	_khai(lo2, h.name)
+	la("bấm lần hai không tạo thêm", frappe.db.count("Bank Account", {"party": hd.supplier, "bank_account_no": so}), 1)
+	la("Bank Account thật giữ nguyên", _ba_that(), truoc)
+
+
+@ca("v848 lô chi: số tài khoản đang khai cho nhà cung cấp khác thì nút khai từ chối, không tạo gì")
+def _khai_trung():
+	truoc = _ba_that()
+	hd, h, g, ba = _ho_so("TK cong ty", 1484900)
+	so = "849" + frappe.generate_hash(length=9).upper()
+	khac = _ncc_gia()
+	from vagabond.ngan_hang import chuan_hoa_hoac_bao
+	_luu(frappe.get_doc({"doctype": "Bank Account", "account_name": "Khác 848 " + frappe.generate_hash(length=8),
+		"bank": chuan_hoa_hoac_bao("VCB"), "party_type": "Supplier", "party": khac, "bank_account_no": so}))
+	_go_tay(h, so)
+	lo = _tao_lo([h.name])
+	tu_choi = False
+	try:
+		_khai(lo, h.name)
+	except frappe.ValidationError as e:
+		tu_choi = "người nhận khác" in str(e)
+	dung("từ chối, nói rõ trùng người nhận khác", tu_choi)
+	la("không tạo cho nhà cung cấp của hồ sơ", frappe.db.count("Bank Account", {"party": hd.supplier, "bank_account_no": so}), 0)
+	la("Bank Account thật giữ nguyên", _ba_that(), truoc)
+
+
+@ca("v848 lô chi (Codex #815): hồ sơ đổi tài khoản sau khi kế toán mở lệnh thì nút khai từ chối, không tạo Bank Account cho số chưa xem, lô kiểm lại")
+def _khai_lech():
+	truoc = _ba_that()
+	hd, h, g, ba = _ho_so("TK cong ty", 1485000)
+	so = "850" + frappe.generate_hash(length=9).upper()
+	_go_tay(h, so)
+	lo = _tao_lo([h.name])
+	moi = "851" + frappe.generate_hash(length=9).upper()
+	frappe.db.set_value(DT, h.name, "stk_nhan", moi, update_modified=False)
+	tu_choi = False
+	try:
+		_khai(lo, h.name)
+	except frappe.ValidationError as e:
+		tu_choi = "chưa khai gì" in str(e)
+	dung("từ chối, nói rõ máy chưa khai", tu_choi)
+	la("không tạo cho số mới", frappe.db.count("Bank Account", {"party": hd.supplier, "bank_account_no": moi}), 0)
+	la("không tạo cho số cũ", frappe.db.count("Bank Account", {"party": hd.supplier, "bank_account_no": so}), 0)
+	la("lô đã kiểm lại theo số mới", frappe.db.get_value(lc.DT_DONG, {"parent": lo["ma"], "ho_so": h.name}, "stk_nhan"), moi)
+	tu_choi = False
+	try:
+		_khai(lo, h.name, ban=lo["ban"] + 5)
+	except frappe.ValidationError as e:
+		tu_choi = "bản" in str(e)
+	dung("bản kế toán xem đã cũ thì từ chối", tu_choi)
+	la("Bank Account thật giữ nguyên", _ba_that(), truoc)
+
+
+# ---- dòng tiền ra gộp cả lô (anh Việt 16/12/2026) ---------------------------
+
+
+def _ho_so_chung(tk_ba, tien, unc=True):
+	"""Hồ sơ Chi từ TK công ty Đã duyệt, có UNC, chi từ Bank Account CHUNG của
+	ca, KHÔNG có dòng sao kê riêng: tiền ra bằng một dòng gộp mang mã lô."""
+	_tk, ba = tk_ba
+	hd = _hoa_don_mua(tien, ncc=_ncc_gia())
+	h = frappe.new_doc(DT)
+	h.ma = hs._sinh_ma()
+	h.loai, h.ngay, h.tk_chi = "TK cong ty", today(), ba
+	h.nha_cung_cap, h.ten_ncc = hd.supplier, hd.supplier_name
+	h.loai_cp_thue = "Chi phi hop le"
+	h.trang_thai, h.da_tam_ung = hs.TT_DA_DUYET, 0
+	h.append("dong", {"hoa_don": hd.name, "so_hd_ncc": hd.bill_no, "tong_hd": hd.grand_total,
+		"con_no": hd.outstanding_amount, "so_tien": hd.outstanding_amount})
+	so = "852" + frappe.generate_hash(length=9)
+	from vagabond.ngan_hang import chuan_hoa_hoac_bao
+	_luu(frappe.get_doc({"doctype": "Bank Account", "account_name": "Nhận 852 " + frappe.generate_hash(length=8),
+		"bank": chuan_hoa_hoac_bao("MB"), "party_type": "Supplier", "party": hd.supplier, "bank_account_no": so}))
+	h.stk_nhan, h.ngan_hang_nhan, h.ten_nhan = so, "MB", h.ten_ncc
+	_luu(h)
+	frappe.db.set_value(DT, h.name, {"nguoi_tao": "lap-thu@example.com", "fin_boi": "ketoan-thu@example.com",
+		"gd_boi": "gd-thu@example.com"}, update_modified=False)
+	if unc:
+		_unc_gia(h)
+	return hd, h
+
+
+def _dong_gop_gia(ba, ma_lo, tien, so_gd):
+	g = frappe.new_doc("Bank Transaction")
+	g.date, g.bank_account, g.deposit, g.withdrawal = today(), ba, 0, tien
+	g.description = "VAGABOND TT Lo %s %s GD 20261216%s" % (ma_lo, so_gd, frappe.generate_hash(length=6))
+	g.reference_number = "FT-KIEM852-%s" % frappe.generate_hash(length=5)
+	_luu(g)
+	g.submit()
+	return g
+
+
+@ca("v848 lô chi (anh Việt 16/12): MB trừ cả lô MỘT dòng gộp mang mã lô; Ghi nhận các dòng đã khớp tách đúng số từng hồ sơ: Nợ 331 đúng hoá đơn, Có đúng ngân hàng, dòng gộp đối chiếu lõi đủ")
+def _gop_ghi():
+	truoc = _dem_that()
+	tk_ba = _ngan_hang_gia(cong_ty())
+	tien = [1320000, 2475000]
+	cap = [_ho_so_chung(tk_ba, t) for t in tien]
+	lo = _tao_lo([h.name for _hd, h in cap])
+	la("chưa có dòng gộp: màn chưa thấy tiền ra", [d["sau_chi"] for d in lo["dong"]], ["chua", "chua"])
+	g = _dong_gop_gia(tk_ba[1], lo["ma"], sum(tien), len(tien))
+	man = lc._cho_man(frappe.get_doc(lc.DT, lo["ma"]))
+	la("màn: dòng gộp đúng tổng", (man["gop"] or {}).get("ket_qua"), "khop")
+	la("màn: mỗi dòng đã khớp", [d["sau_chi"] for d in man["dong"]], ["khop", "khop"])
+	with patch.object(lc, "_vet", lambda *a, **k: None):
+		lo2 = lc.kiem_lai(lo["ma"])
+	dung("kiểm lại: mọi lệnh bị chặn chuyển lần hai vì dòng gộp",
+		all(any("gộp của lô" in x["cau"] for x in d["ly_do"] if x["muc"] == lc.CHAN) for d in lo2["dong"]))
+	kq = _ghi(lo)
+	la("ghi nhận đủ hai hồ sơ", sorted((x["ho_so"], x["ok"]) for x in kq["ket_qua"]), sorted((h.name, 1) for _hd, h in cap))
+	tk_nh = frappe.db.get_value("Bank Account", tk_ba[1], "account")
+	for (hd, h), t in zip(cap, tien):
+		la("%s Đã thanh toán" % h.name, frappe.db.get_value(DT, h.name, "trang_thai"), hs.TT_DA_TRA)
+		bo = hs._but_toan_cua_ho_so(h.name)
+		_DA_TAO.extend((b["doctype"], b["name"]) for b in bo)
+		la("%s một bút toán" % h.name, len(bo), 1)
+		gl = frappe.get_all("GL Entry", filters={"voucher_type": bo[0]["doctype"], "voucher_no": bo[0]["name"], "is_cancelled": 0},
+			fields=["account", "debit", "credit", "party"])
+		la("%s Nợ 331 đúng hoá đơn, đúng số" % h.name,
+			[(r.account, float(r.debit), r.party) for r in gl if float(r.debit) > 0], [(hd.credit_to, float(t), hd.supplier)])
+		la("%s Có đúng ngân hàng, đúng số của hồ sơ (không phải cả dòng gộp)" % h.name,
+			[(r.account, float(r.credit)) for r in gl if float(r.credit) > 0], [(tk_nh, float(t))])
+		la("%s hoá đơn hết nợ" % h.name, float(frappe.db.get_value("Purchase Invoice", hd.name, "outstanding_amount")), 0.0)
+	g.reload()
+	la("dòng gộp nối hai phiếu chi", sorted(float(r.allocated_amount) for r in g.payment_entries), sorted(float(t) for t in tien))
+	la("dòng gộp đối chiếu lõi đủ", g.status, "Reconciled")
+	la("lô thành Đã ghi nhận đủ", frappe.db.get_value(lc.DT, lo["ma"], "trang_thai"), lc.TT_XONG)
+	kq2 = _ghi(lo)
+	la("bấm lại không ghi thêm", [x["cau"] for x in kq2["ket_qua"]], ["Đã ghi nhận từ trước."] * 2)
+	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
+
+
+@ca("v848 lô chi: dòng gộp lệch tổng lô (MB trừ kèm phí) thì máy không tách, không ghi sổ hồ sơ nào")
+def _gop_lech():
+	truoc = _dem_that()
+	tk_ba = _ngan_hang_gia(cong_ty())
+	tien = [1330000, 2485000]
+	cap = [_ho_so_chung(tk_ba, t) for t in tien]
+	lo = _tao_lo([h.name for _hd, h in cap])
+	_dong_gop_gia(tk_ba[1], lo["ma"], sum(tien) + 11000, len(tien))
+	man = lc._cho_man(frappe.get_doc(lc.DT, lo["ma"]))
+	la("màn: dòng gộp lệch", (man["gop"] or {}).get("ket_qua"), "lech")
+	la("màn: cần đối chiếu", [d["sau_chi"] for d in man["dong"]], ["lech", "lech"])
+	kq = _ghi(lo)
+	la("không ghi nhận hồ sơ nào", [x["ok"] for x in kq["ket_qua"]], [0, 0])
+	for _hd, h in cap:
+		la("%s giữ Đã duyệt" % h.name, frappe.db.get_value(DT, h.name, "trang_thai"), hs.TT_DA_DUYET)
+		la("%s không có bút toán" % h.name, hs._but_toan_cua_ho_so(h.name), [])
+	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
+
+
+# ---- tệp kết quả lô tải từ BIZ MBBank (anh Việt 16/12/2026) -----------------
+
+
+def _pdf_gia(khoa):
+	"""Một tệp PDF thật (trang trắng) mang khoá riêng, để Frappe nhận như PDF.
+	Chữ của tệp do ca cấp qua bản giả _chu_pdf (bench không dựng được PDF có chữ)."""
+	import io
+
+	from pypdf import PdfWriter
+
+	w = PdfWriter()
+	w.add_blank_page(width=200, height=200)
+	w.add_metadata({"/Title": khoa})
+	b = io.BytesIO()
+	w.write(b)
+	return b.getvalue()
+
+
+def _khoa_pdf(b):
+	"""Tiêu đề (khoá riêng của ca) ghi trong tệp PDF giả."""
+	import io
+
+	from pypdf import PdfReader
+
+	try:
+		return str((PdfReader(io.BytesIO(b)).metadata or {}).get("/Title") or "")
+	except Exception:
+		return ""
+
+
+def _tep_gia(ten, b):
+	f = frappe.get_doc({"doctype": "File", "file_name": ten, "content": b, "is_private": 1})
+	f.flags.ignore_permissions = True
+	f.insert(ignore_permissions=True)
+	_DA_TAO.append(("File", f.name))
+	return f.name
+
+
+def _ref_gia():
+	"""Số tham chiếu lô giả 18 chữ số, riêng cho từng ca."""
+	import random
+
+	return "2026121699%08d" % random.randint(0, 10 ** 8 - 1)
+
+
+def _app_mb(ten):
+	_a, ngay, so = ten.split("-")
+	return "VAGABOND APP %s %s" % (ngay, so)
+
+
+def _bang_chu(ref, dong):
+	"""dong: [(ten hồ sơ, tiền, thành công, ft)]."""
+	tong = sum(t for _h, t, _o, _f in dong)
+	ra = ["THÔNG TIN CHI TIẾT GIAO DỊCH LÔ", "Detailed Statement of Bulk Transaction",
+		" Số tham chiếu (Ref No.) %s" % ref, " (Total amount of bulk in number) {:,.2f}".format(tong),
+		" (Corporate Maker user) NGUOI GIA Ngày khởi tạo (Date of creating",
+		"transaction) %s 13:51:11  Tổng số tiền bằng chữ" % "-".join(reversed(today().split("-"))),
+		" (The number of transactions in bulk) %d" % len(dong), " BÚT TOÁN", " (FT number)"]
+	for i, (h, t, ok, ft) in enumerate(dong, 1):
+		ra.append("%d 9990000%03d CONG TY GIA NGÂN HÀNG TMCP Á CHÂU {:,.2f} %s THANH TOAN HD%d".format(t) % (i, i, _app_mb(h), i))
+		ra.append("0.00 Nhanh 247 %s FT%s" % ("Thành công Đã trừ tiền" if ok else "Không thành công Chưa trừ tiền", ft))
+	return "\n".join(ra)
+
+
+def _unc_chu(ref, h, t, ft):
+	return "ỦY NHIỆM CHI\n(Payment Order)\n%s\n{:,.0f}\n0 VND\n%s THANH TOAN\n{:,.0f} VND\nFT%s".format(t, t) % (ref, _app_mb(h), ft)
+
+
+def _nap(lo, tep, chu):
+	"""Bấm Tải kết quả từ MB với các tệp của ca; _chu_pdf trả chữ theo tệp."""
+	import json as _j
+
+	# Frappe có thể viết lại tệp PDF lúc lưu File (gỡ mã nhúng), nên byte đọc
+	# lại khác byte ca dựng. Tra chữ theo tiêu đề tệp (khoá riêng của ca).
+	theo_khoa = {_khoa_pdf(b): c for b, c in chu.items()}
+	with patch.object(lc, "_chu_pdf", lambda b: chu.get(b) or theo_khoa.get(_khoa_pdf(b), "")), patch.object(lc, "_vet", lambda *a, **k: None):
+		return lc.nap_ket_qua_mb(lo["ma"], _j.dumps(tep))
+
+
+def _lo_da_xuat(ds):
+	lo = _tao_lo(ds)
+	frappe.db.set_value(lc.DT, lo["ma"], {"xuat_ban": lo["ban"], "trang_thai": lc.TT_DA_XUAT}, update_modified=False)
+	return lo
+
+
+@ca("v848 lô chi (anh Việt 16/12): tải bảng kết quả lô và zip UNC lẻ từ MB: máy đính đúng UNC vào từng hồ sơ, lưu trạng thái lệnh; dòng gộp mang số tham chiếu lô; ghi nhận đủ, bấm lại không đính thêm")
+def _nap_mb():
+	import io
+	import zipfile
+
+	from vagabond.tra_tien_app import dem_unc, ds_unc_tho
+
+	truoc = _dem_that()
+	tk_ba = _ngan_hang_gia(cong_ty())
+	tien = [1340000, 2495000]
+	cap = [_ho_so_chung(tk_ba, t, unc=False) for t in tien]
+	lo = _lo_da_xuat([h.name for _hd, h in cap])
+	ref = _ref_gia()
+	ft = ["2635%010d" % (i + 1) for i in range(2)]
+	chu = {}
+	bang = _pdf_gia("bang-" + lo["ma"])
+	chu[bang] = _bang_chu(ref, [(h.name, t, True, f) for (_hd, h), t, f in zip(cap, tien, ft)])
+	z = io.BytesIO()
+	with zipfile.ZipFile(z, "w") as zz:
+		for (_hd, h), t, f in zip(cap, tien, ft):
+			b = _pdf_gia("unc-" + h.name)
+			chu[b] = _unc_chu(ref, h.name, t, f)
+			zz.writestr("99990001_FT%s.pdf" % f, b)
+	tep = [_tep_gia("Ket qua giao dich - gia.pdf", bang), _tep_gia("unc-gia.zip", z.getvalue())]
+	man = _nap(lo, tep, chu)
+	la("đọc đủ lệnh thành công", (man["nap"]["co_bang"], man["nap"]["khong_doc"], man["nap"]["thanh_cong"], man["nap"]["so_dong"], man["nap"]["unc_moi"]), (True, 0, 2, 2, 2))
+	for (_hd, h), f in zip(cap, ft):
+		ds = [x.file_name or "" for x in ds_unc_tho(h.name)]
+		la("%s có đúng một UNC của MB" % h.name, (len(ds), all(x.startswith("UNC-MB-FT%s-" % f) for x in ds)), (1, True))
+	kq = lc._kq_mb(frappe.get_doc(lc.DT, lo["ma"]))
+	la("lô lưu tham chiếu, ngày tạo lệnh và lệnh thành công", (kq["ref"], kq["ngay_tao"], sorted(kq["thanh_cong"])),
+		(ref, today(), sorted(h.name for _hd, h in cap)))
+	dung("lô không lưu số tài khoản người nhận", "9990000001" not in frappe.db.get_value(lc.DT, lo["ma"], "ket_qua_mb"))
+	man2 = _nap(lo, [_tep_gia("unc-gia-2.zip", z.getvalue())], chu)
+	la("tải lại zip không đính thêm", (man2["nap"]["unc_moi"], [dem_unc(h.name) for _hd, h in cap]), (0, [1, 1]))
+	g = frappe.new_doc("Bank Transaction")
+	g.date, g.bank_account, g.deposit, g.withdrawal = today(), tk_ba[1], 0, sum(tien)
+	g.description = "CHUYEN TIEN THEO LO %s" % ref
+	g.reference_number = "FT-KIEM852-%s" % frappe.generate_hash(length=5)
+	_luu(g)
+	g.submit()
+	man3 = lc._cho_man(frappe.get_doc(lc.DT, lo["ma"]))
+	la("dòng gộp nhận theo số tham chiếu lô", (man3["gop"] or {}).get("ket_qua"), "khop")
+	kq = _ghi(lo)
+	la("ghi nhận đủ", sorted((x["ho_so"], x["ok"]) for x in kq["ket_qua"]), sorted((h.name, 1) for _hd, h in cap))
+	_DA_TAO.extend((b["doctype"], b["name"]) for _hd, h in cap for b in hs._but_toan_cua_ho_so(h.name))
+	for _hd, h in cap:
+		la("%s ngày chi là ngày tạo lệnh MB" % h.name, str(frappe.db.get_value(DT, h.name, "ngay_thanh_toan")), today())
+	g.reload()
+	la("dòng gộp đối chiếu lõi đủ", g.status, "Reconciled")
+	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
+
+
+@ca("v848 lô chi: MB báo một lệnh không thành công: lệnh đó không được gán tiền, không ghi sổ; lệnh thành công vẫn ghi nhận từ dòng gộp")
+def _nap_mb_hong():
+	truoc = _dem_that()
+	tk_ba = _ngan_hang_gia(cong_ty())
+	tien = [1350000, 2505000]
+	cap = [_ho_so_chung(tk_ba, t) for t in tien]
+	lo = _lo_da_xuat([h.name for _hd, h in cap])
+	ref = _ref_gia()
+	chu = {}
+	bang = _pdf_gia("bang-hong-" + lo["ma"])
+	chu[bang] = _bang_chu(ref, [(cap[0][1].name, tien[0], True, "2635%010d" % 11), (cap[1][1].name, tien[1], False, "2635%010d" % 12)])
+	man = _nap(lo, [_tep_gia("Ket qua giao dich - hong.pdf", bang)], chu)
+	la("một lệnh thành công", man["nap"]["thanh_cong"], 1)
+	dung("báo lệnh hỏng", any(cap[1][1].name in x and "không thành công" in x for x in man["nap"]["loi"]))
+	_dong_gop_gia(tk_ba[1], lo["ma"], tien[0], 1)
+	man2 = lc._cho_man(frappe.get_doc(lc.DT, lo["ma"]))
+	la("dòng gộp đúng tổng lệnh thành công", (man2["gop"] or {}).get("ket_qua"), "khop")
+	la("màn: lệnh hỏng chưa thấy tiền ra", [d["sau_chi"] for d in man2["dong"]], ["khop", "chua"])
+	kq = _ghi(lo)
+	la("chỉ lệnh thành công được ghi nhận", [(x["ho_so"], x["ok"]) for x in kq["ket_qua"]], [(cap[0][1].name, 1), (cap[1][1].name, 0)])
+	_DA_TAO.extend((b["doctype"], b["name"]) for _hd, h in cap for b in hs._but_toan_cua_ho_so(h.name))
+	la("lệnh hỏng giữ Đã duyệt, không bút toán", (frappe.db.get_value(DT, cap[1][1].name, "trang_thai"),
+		hs._but_toan_cua_ho_so(cap[1][1].name)), (hs.TT_DA_DUYET, []))
+	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
+
+
+@ca("v861 lô chi (Codex #815): tải riêng zip UNC khi lô chưa có bảng kết quả MB thì từ chối, không đính tờ nào; tờ khác số tham chiếu lô cũng từ chối")
+def _nap_unc_truoc_bang():
+	import io
+	import zipfile
+
+	from vagabond.tra_tien_app import dem_unc
+
+	truoc = _dem_that()
+	tk_ba = _ngan_hang_gia(cong_ty())
+	tien = [1360000]
+	cap = [_ho_so_chung(tk_ba, t, unc=False) for t in tien]
+	lo = _lo_da_xuat([h.name for _hd, h in cap])
+	ref = _ref_gia()
+	chu = {}
+	z = io.BytesIO()
+	with zipfile.ZipFile(z, "w") as zz:
+		b = _pdf_gia("unc-truoc-" + cap[0][1].name)
+		chu[b] = _unc_chu(ref, cap[0][1].name, tien[0], "2635%010d" % 21)
+		zz.writestr("99990001_FT2635%010d.pdf" % 21, b)
+	t1 = [_tep_gia("unc-truoc.zip", z.getvalue())]
+	frappe.db.savepoint("ca852_unc")
+	try:
+		_nap(lo, t1, chu)
+		dung("zip UNC khi chưa có bảng bị từ chối", False)
+	except frappe.ValidationError as e:
+		frappe.db.rollback(save_point="ca852_unc")
+		dung("báo cần bảng kết quả lô", "bảng kết quả" in str(e))
+	la("không đính tờ nào", dem_unc(cap[0][1].name), 0)
+	bang = _pdf_gia("bang-khac-" + lo["ma"])
+	chu[bang] = _bang_chu(_ref_gia(), [(cap[0][1].name, tien[0], True, "2635%010d" % 21)])
+	t2 = [_tep_gia("Ket qua giao dich - khac.pdf", bang), _tep_gia("unc-truoc-2.zip", z.getvalue())]
+	frappe.db.savepoint("ca852_unc")
+	try:
+		_nap(lo, t2, chu)
+		dung("tờ UNC khác số tham chiếu bảng bị từ chối", False)
+	except frappe.ValidationError as e:
+		frappe.db.rollback(save_point="ca852_unc")
+		dung("báo tờ không mang số tham chiếu lô", "số tham chiếu" in str(e))
+	la("vẫn không đính tờ nào", dem_unc(cap[0][1].name), 0)
+	la("bản ghi thật giữ nguyên", _dem_that(), truoc)

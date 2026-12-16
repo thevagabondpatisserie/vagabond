@@ -55,7 +55,7 @@ const MA = [
   'var VGB_NGUONG_TIM = 7;', layHam(HOP, 'vgbCanOTim'), layHam(HOP, 'vgbOTim'), layHam(HOP, 'vgbNoiOTim'),
   layHam(HOP, 'hopKhung'), layHam(HOP, 'hoiChon'), layHam(HOP, 'hoiChu'), layHam(HOP, 'hoiCo'), layHam(HOP, 'baoTin'),
   layBien(TP, 'PAYFLOW'), layBien(TP, 'PAYNHAN'), layHam(TP, 'payNhan'), layHam(TP, 'payKhongCo'),
-  layHam(TP, 'pvLaTraTruoc'), layHam(TP, 'pvRutGon'), layHam(TP, 'pvKhoiGoHd'), layHam(TP, 'pvNoiGoHd'), layHam(TP, 'pvHoiGoHd'),
+  layHam(TP, 'pvLaTraTruoc'), layHam(TP, 'pvRutGon'), layHam(TP, 'pvKhoiGoHd'), layHam(TP, 'pvNoiGoHd'), layHam(TP, 'pvHoiGoHd'), layHam(TP, 'pvCauGoHd'),
   layHam(TP, 'pvKhoiTraTruoc'), layHam(TP, 'pvNoiTraTruoc'),
   layBien(HS, 'hsMau'), layBien(TP, 'PV_MAU'), layHam(TP, 'pvTongDon'), layHam(TP, 'pvDonDienGiai'),
   layHam(TP, 'pvTheTraTruoc'), layHam(TP, 'pvChuoiDuyet'), layHam(TP, 'pvGon'),
@@ -118,7 +118,8 @@ function dung(o) {
       }
       if (duong === 'vagabond.coc_app.tra_truoc_xem') return JSON.parse(JSON.stringify(o.ttXem || { la_tra_truoc: 0 }));
       if (duong === 'vagabond.coc_app.go_duoc') {
-        return { rows: may.pe.references.map(r => ({ hoa_don: r.reference_name, tien: r.allocated_amount })) };
+        return { rows: may.pe.references.map(r => Object.assign({ hoa_don: r.reference_name, tien: r.allocated_amount },
+          (o.them || {})[r.reference_name] || {})) };
       }
       if (duong === 'vagabond.coc_app.go_hoa_don_da_noi') {
         if (may.loi > 0) { may.loi--; throw new Error('Mất kết nối'); }
@@ -423,6 +424,37 @@ async function dongY(m) { bam(hop(m).querySelector('[data-hkok]'), 'Go hoa don')
     const k = m.tai.getElementById('pvThemCT');
     assert(k && k.tagName === 'DETAILS' && k.getAttribute('open') == null, 'thu gon');
     assert(con(m)[1].textContent.includes('Chi trước, hoá đơn về sau'));
+  });
+
+  await ca('#793 hop xac nhan ghi so truoc va sau: hoa don con no, phieu chua phan bo, nhac Du chi', async () => {
+    const m = dung({ refs: [['PI-GIA-1', 50000]], them: { 'PI-GIA-1': { xem_truoc: { tien: 50000, hd_truoc: 20000, hd_sau: 70000, pe_truoc: 0, pe_sau: 50000 }, khoa: '' } } });
+    await moPhieu(m);
+    bam(nut(m)); await cho();
+    await goLyDo(m, 'nối nhầm hoá đơn');
+    const t = hop(m).textContent;
+    assert(t.includes('Hoá đơn còn nợ: 20.000 đ → 70.000 đ'), t);
+    assert(t.includes('Phiếu chưa phân bổ: 0 đ → 50.000 đ'), t);
+    assert(t.includes('Dự chi công nợ'), t);
+  });
+
+  await ca('#793 to nam trong vung so da khoa: khong co nut Go, ghi ly do; khong goi go', async () => {
+    const LY = 'Phiếu chi ngày 05/11/2026 nằm trong vùng sổ đã khoá đến 30/11/2026.';
+    const m = dung({ refs: [['PI-GIA-1', 50000]], them: { 'PI-GIA-1': { khoa: LY } } });
+    await moPhieu(m);
+    assert(!nut(m), 'khong co nut Go');
+    assert(m.tai.querySelector('[data-gokhoa]').textContent.includes(LY));
+    assert.equal(goiGo(m).length, 0);
+  });
+
+  await ca('#793 hai to, mot to khoa: con nut, chon to khoa thi bao ly do, khong hoi ly do go', async () => {
+    const LY = 'Hoá đơn ngày 01/11/2026 nằm trong vùng sổ đã khoá.';
+    const m = dung({ them: { 'PI-GIA-2': { khoa: LY } } });
+    await moPhieu(m);
+    bam(nut(m)); await cho();
+    await chonTo(m, 'PI-GIA-2');
+    assert(m.tai.body.textContent.includes(LY), 'bao ly do');
+    assert(!m.tai.body.querySelector('#hqIn'), 'khong hoi ly do');
+    assert.equal(goiGo(m).length, 0);
   });
 
   console.log('\n' + dat + ' ca dat, ' + hong + ' ca hong');

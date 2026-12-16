@@ -105,6 +105,9 @@ def _doc_chat(tu, den, ds_diem, pids=None):
 		r.update({"_d_tt": d.trang_thai, "_pt": p.get("thanh_toan") or "", "_huy": 1 if d.get("huy_luc") else 0})
 		if d.get("phieu_dat"):
 			r["_so"] = d.phieu_dat
+			# v828 (anh Việt 15/12/2026): chỉ đơn chat lên thẳng ERP sửa được trên màn này, qua
+			# đúng đường Sửa đơn của Chat tư vấn (sua_don, kiểm khoá lại ở máy chủ). Đơn Pancake sửa trên Pancake.
+			r["sua"] = d.name
 		ra.append(r)
 	return _ap_phieu_dat(ra)
 

@@ -935,3 +935,23 @@ Từ v694 (giám đốc chốt 26/11/2026, Kho báo hai món không bấm dấu 
 - Nút chính là **Quay lại kiểm**. Muốn nhập luôn thì phải bấm đúng nút **Xác nhận nhập cả các dòng chưa đánh dấu**.
 
 **Bạn cần làm:** đếm tới đâu bấm Đã đếm tới đó. Món không về thì bấm − cho về 0 (bấm − hay sửa số cũng tự đánh dấu Đã đếm). Thấy danh sách hỏi lại thì quay lại kiểm từng món trong danh sách.
+
+## Thiết bị và bảo trì: vệ sinh, báo hỏng, sửa tủ đông, tủ mát, máy lạnh
+Từ khoá: bảo trì, vệ sinh tủ, tủ đông, tủ mát, máy lạnh, dàn nóng, dàn lạnh, báo hỏng, gọi thợ, sửa máy, tem QR, hạn vệ sinh
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kho, quản lý cửa hàng, bếp; ai thấy máy hỏng | Kiểm kê > Thiết bị và bảo trì (/thiet-bi-va-bao-tri) | [[Đã vệ sinh]], [[Báo hỏng]], [[Đã sửa]] |
+
+Mỗi máy một dòng, máy tự tính hạn vệ sinh kế tiếp từ lần vệ sinh cuối.
+
+**Các bước**
+1. Khai máy một lần: bấm [[＋ Thêm máy]], chọn loại, điểm, bộ phận dùng, ghi lần vệ sinh trước nếu nhớ. Bấm [[In tem QR]], dán tem lên máy. Máy lạnh khai hai dòng: loại Máy lạnh cho dàn lạnh trong phòng, loại Dàn nóng cho cục nóng ngoài trời, mỗi dòng một tem.
+2. Vệ sinh xong: quét tem hoặc mở máy, bấm [[Đã vệ sinh]], chụp ảnh trước, ảnh sau cùng một góc, bấm lưu.
+3. Máy hỏng: ai cũng quét tem được, bấm [[Báo hỏng]], chọn máy bị gì. Kho và nhóm Zalo của bộ phận dùng máy nhận tin ngay.
+4. Thợ sửa xong: Kho bấm [[Đã sửa]], ghi chi phí, chọn thợ, nối Đề nghị chi nếu có.
+
+**Lưu ý**
+- Chu kỳ mặc định: tủ đông, tủ mát 30 ngày, máy lạnh (dàn lạnh) 60 ngày, dàn nóng 90 ngày. Sửa ở [[Sửa máy]]. Ghi 0 là không nhắc lịch.
+- Tiền trả thợ vẫn lập Đề nghị chi như cũ. Ô chi phí chỉ để xem chi phí sửa năm của từng máy.
+- Nhắc Zalo 06:00 và Việc cần làm chỉ chạy khi giám đốc bật việc Vệ sinh, sửa tủ đông, tủ mát, máy lạnh ở Cài đặt tự động hoá. Quá hạn 1 ngày nhắc nhóm bộ phận dùng máy, 3 ngày nhắc Ban giám đốc.

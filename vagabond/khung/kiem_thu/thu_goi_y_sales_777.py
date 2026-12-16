@@ -289,7 +289,9 @@ def _doc_mot(tin, ai, moc=MOC):
 	ghi = {}
 
 	def goi(c, he, hoi, dai, **k):
-		ghi["hoi"] = hoi
+		from vagabond import mo_hinh_ai
+
+		ghi["hoi"] = mo_hinh_ai.chuoi_nguoi(hoi)  # v874: HaiPhan ghép lại thành chữ cũ
 		return json.dumps(ai, ensure_ascii=False)
 
 	va = [um.patch.object(M, "bat", lambda c: 1), um.patch.object(M.hop_thu, "cd", lambda: Doi(goi_y_bat=1, tu_dien_bat=1)),

@@ -47,10 +47,13 @@ MAN_LAP_PHIEU = [
 	"scrQuyKiem", "scrQuyNop",  # v628 Codex #527 vòng 2: kiểm quỹ, nộp tiền mặt vào ngân hàng
 	"scrQuyChotDau",  # v635 Codex #536 vòng 2: chốt số dư đầu quỹ
 	"scrGomMua",  # v646 Codex 549: gom yêu cầu mua, số thu mua sửa trước khi chốt
+	"scrKeHoachMua",  # v859: kế hoạch mua hàng bánh mùa, số mua sửa trước khi tạo yêu cầu mua
 	"scrDuChiXem",  # v653: dự chi công nợ, số trả Uyên sửa trước khi bấm Lưu
 	"scrDuChiThem", "scrLichChi",  # v654 Codex #561: form Thêm dự chi, Lịch chi hằng tháng
 	"scrDxSua",  # v656: phiếu đề xuất công thức (bánh mới, điều chỉnh)
 	"scrSaoKeChoTraTruoc",  # v728 Codex #670: ghi tiền khách trả trước từ dòng sao kê (21, trước 48)
+	"scrTbiSua", "scrTbiGhi",  # v838: khai, sửa máy; ghi Vệ sinh, Báo hỏng, Đã sửa (sổ Thiết bị và bảo trì)
+	"scrHoanCoc",  # v851: yêu cầu hoàn cọc khách vào TK cá nhân Giám đốc (55, sau 48)
 ]
 # Man lap phieu nam o phan SAU 48, duoc duyet tung ten (v600 Codex #486).
 # So phan 00-47 da het cho, ma man Phieu tinh gia thu thuoc 53-gia-von-tam.js.
@@ -63,6 +66,8 @@ SAU_48_DUOC_BOC = {"gvtManPhieu": "53-gia-von-tam.js",
 	# v607 Codex #493 vòng 3: màn Nạp tiền trả trước nằm ở 55, cùng lý do và
 	# cùng điều kiện như gvtManPhieu ở trên.
 	"scrSoDuNap": "55-so-du-tra-truoc.js",
+	# v851: màn Hoàn cọc cho khách ở 55, cùng điều kiện như scrSoDuNap.
+	"scrHoanCoc": "55-so-du-tra-truoc.js",
 	# v614 Codex #505: màn Chiến dịch ở 58, cùng điều kiện. Không móc sdGhep
 	# (luật phần sau 48): ghép bản nháp bằng dat() vào crmCdKhoiPhuc.
 	"scrCrmCd": "58-crm.js",
@@ -76,6 +81,8 @@ SAU_48_DUOC_BOC = {"gvtManPhieu": "53-gia-von-tam.js",
 	"scrQuyChotDau": "62-quy-tien-mat.js",
 	# v646 Codex 549: màn Gom yêu cầu mua ở 70, ghép bằng dat() vào gmKhoiPhuc.
 	"scrGomMua": "70-gom-mua.js",
+	# v859: màn Kế hoạch mua hàng nằm cuối 70 (số phần đã hết), ghép bằng dat() vào khmKhoiPhuc.
+	"scrKeHoachMua": "70-gom-mua.js",
 	# v653: màn Dự chi công nợ ở 71, ghép bằng dat() vào dcnKhoiPhuc theo mã đợt.
 	"scrDuChiXem": "71-du-chi.js",
 	# v654 Codex #561: form Thêm, Sửa dự chi và Lịch chi hằng tháng ở 71, ghép bằng

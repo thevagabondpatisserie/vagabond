@@ -33,11 +33,12 @@ def _gia():
 	la("không ăn nhầm tiền tố không có gạch", T.gia_cua("claude-opus-55"), None)
 	la("trống", T.gia_cua(""), None)
 	u = {"input_tokens": 1000000, "output_tokens": 100000, "cache_read_input_tokens": 1000000, "cache_creation_input_tokens": 1000000}
-	# 2 + 1 + 0,2 + 2,5 = 5,7 USD cho Sonnet 5.5
-	la("tính đủ bốn loại token", T.tinh_usd("claude-sonnet-5-5", u), 5.7)
+	# 2 + 1 + 0,1 + 2,5 = 5,6 USD cho Sonnet 5.5 (v874: đọc cache Sonnet 5.5 là 0,05 lần giá vào, không phải 0,1)
+	la("tính đủ bốn loại token", T.tinh_usd("claude-sonnet-5-5", u), 5.6)
 	la("thiếu usage là 0", T.tinh_usd("claude-sonnet-5-5", None), 0.0)
 	la("mô hình chưa có giá thì None, không 0", T.tinh_usd("muse-ember-1.1", u), None)
-	la("token âm hay chữ coi như 0", T.doc_usage({"input_tokens": -5, "output_tokens": "x"}), {"vao": 0, "ra": 0, "doc_cache": 0, "ghi_cache": 0})
+	la("token âm hay chữ coi như 0", T.doc_usage({"input_tokens": -5, "output_tokens": "x"}), {"vao": 0, "ra": 0, "doc_cache": 0, "ghi_cache": 0,
+		"ghi_cache_1h": 0})
 
 
 @ca("v822 trần chi: tắt thì không áp, 0 là giá trị giám đốc chọn (không đổi thành mặc định), Trợ lý trả lời khách không bị chặn")

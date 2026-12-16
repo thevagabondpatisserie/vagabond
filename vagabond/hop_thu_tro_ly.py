@@ -84,10 +84,22 @@ def _dong_mon(ds):
 	return "\n".join("%s | %s | %s đ" % (m.ma, m.ten or m.ma, "{:,}".format(int(m.gia or 0)).replace(",", ".")) for m in ds or [])
 
 
+class AiTamDung(ValueError):
+	"""v872: AI đang tạm dừng vì lý do đã biết (chạm trần chi trong ngày, tài khoản hết số dư).
+	Việc nền bắt lớp này thì ghi lý do lên hội thoại cho Sales, KHÔNG ghi Error Log mỗi lần (mo_hinh_ai
+	đã ghi một dòng cho cả đợt). Là ValueError để các chỗ bắt cũ vẫn chạy như trước."""
+
+	def __init__(self, cau, ngan=""):
+		ValueError.__init__(self, cau)
+		self.ngan = ngan or cau
+
+
 def _goi(c_goc, he_thong, nguoi, dai=DAI_TRA_LOI, mo_hinh=None, viec="tra_loi_khach"):
 	"""Gọi mô hình. mo_hinh: chỉ bộ đề truyền (so mô hình); câu gửi khách luôn dùng ô Mô hình chung.
 	v811: tên bắt đầu bằng muse- gọi Meta Model API bằng khoá riêng (meta_model_khoa).
-	v822: viec để ghi chi phí AI đúng việc (điền đơn, gợi ý Sales, bộ đề truyền mã riêng)."""
+	v822: viec để ghi chi phí AI đúng việc (điền đơn, gợi ý Sales, bộ đề truyền mã riêng).
+	v874: nguoi có thể là mo_hinh_ai.HaiPhan (phần không đổi, phần đổi theo lượt); đường Anthropic
+	bật cache cho luật và phần không đổi, đường Meta ghép lại thành chuỗi."""
 	import requests
 
 	from vagabond import mo_hinh_ai, tro_ly
@@ -98,7 +110,7 @@ def _goi(c_goc, he_thong, nguoi, dai=DAI_TRA_LOI, mo_hinh=None, viec="tra_loi_kh
 		if not khoa:
 			raise ValueError("Chưa khai Khoá Meta Model API trong màn Cài đặt trợ lý.")
 		r = requests.post(mo_hinh_ai.API_META, headers=mo_hinh_ai.tieu_de_meta(khoa),
-			data=json.dumps(mo_hinh_ai.than_meta(mo_hinh, he_thong, nguoi, dai)), timeout=CHO_MO_HINH)
+			data=json.dumps(mo_hinh_ai.than_meta(mo_hinh, he_thong, mo_hinh_ai.chuoi_nguoi(nguoi), dai)), timeout=CHO_MO_HINH)
 		if r.status_code >= 400:
 			raise ValueError("Meta Model API trả lỗi %s: %s" % (r.status_code, r.text[:300]))
 		return mo_hinh_ai.doc_chu(r.json())
@@ -107,9 +119,11 @@ def _goi(c_goc, he_thong, nguoi, dai=DAI_TRA_LOI, mo_hinh=None, viec="tra_loi_kh
 		raise ValueError("Chưa khai khoá API cho trợ lý trong màn Cài đặt.")
 	mo_hinh = mo_hinh_ai.chon_mo_hinh(mo_hinh or c_goc.get("tro_ly_mo_hinh"))
 	r, mo_hinh = mo_hinh_ai.goi(requests, khoa, mo_hinh,
-		lambda m: mo_hinh_ai.than_yeu_cau(m, he_thong, nguoi, dai, 0), CHO_MO_HINH, tro_ly.API, viec=viec)
+		lambda m: mo_hinh_ai.than_yeu_cau(m, he_thong, nguoi, dai, 0, cache=True), CHO_MO_HINH, tro_ly.API, viec=viec)
 	if getattr(r, "vuot_tran", False):
-		raise ValueError(r.text)
+		raise AiTamDung(r.text)
+	if getattr(r, "tam_dung", False):
+		raise AiTamDung(r.text, mo_hinh_ai.CAU_NGAN_HET_SO_DU)
 	if r.status_code >= 400:
 		raise ValueError("Mô hình trả lỗi %s: %s" % (r.status_code, r.text[:300]))
 	return mo_hinh_ai.doc_chu(r.json())
@@ -187,17 +201,24 @@ def soan(ht, ep=0):
 		_hoi_xung(ht, h, vao[-1].name)
 	he_thong = luat(c, t.TEN_KENH.get(h.kenh, h.kenh), cach_goi(xung))
 	ds_mon = _mon_tro_ly()
+	from vagabond import mo_hinh_ai
 	from vagabond import tro_ly_tu_lieu as TL
 
 	if TL.bat(c):
 		# v811 (#774 mục 7): hồ sơ món theo chữ khách, khách đã biết, còn nhận theo ngày, ưu đãi, câu mẫu.
-		tu_lieu = TL.dung(c, h, tin, xung, t.chu_de_tu_loai(h.get("loai_chat")), bay_gio)[0]
+		on_dinh, tu_lieu = TL.dung_hai_phan(c, h, tin, xung, t.chu_de_tu_loai(h.get("loai_chat")), bay_gio)[0]
 	else:
-		tu_lieu = "Hôm nay: %s.\n\nSỔ TAY TRẢ LỜI KHÁCH:\n%s\n\nMÓN (mã | tên | giá):\n%s\n" % (
-			bay_gio.strftime("%d/%m/%Y %H:%M"), (c.get("so_tay") or "(chưa có)")[:30000], _dong_mon(ds_mon) or "(chưa có)")
-	hoi = tu_lieu + "\nHỘI THOẠI (cũ trước, mới sau; đầu dòng là lúc gửi tin):\n" + t.hoi_thoai_theo_luot(tin)
+		# v874: sổ tay (dài, không đổi giữa các lượt) đứng đầu để đọc cache; giờ phút và món sau.
+		on_dinh = TL.phan_so_tay(c.get("so_tay"))
+		tu_lieu = "Hôm nay: %s.\n\nMÓN (mã | tên | giá):\n%s\n" % (
+			bay_gio.strftime("%d/%m/%Y %H:%M"), _dong_mon(ds_mon) or "(chưa có)")
+	hoi = mo_hinh_ai.HaiPhan(on_dinh, tu_lieu + "\nHỘI THOẠI (cũ trước, mới sau; đầu dòng là lúc gửi tin):\n"
+		+ t.hoi_thoai_theo_luot(tin))
 	try:
 		kq = t.doc_tra_loi_tro_ly(_goi(cfg(), he_thong, hoi))
+	except AiTamDung as e:
+		ghi("khong_soan", e.ngan[:200])
+		return ""
 	except Exception:
 		frappe.log_error(title="Chat tư vấn khách: trợ lý chưa soạn được", message=frappe.get_traceback())
 		ghi("loi", "Trợ lý gọi AI lỗi, quản trị xem Error Log")

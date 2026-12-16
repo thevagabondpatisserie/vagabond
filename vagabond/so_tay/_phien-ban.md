@@ -12,10 +12,120 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v839
+## v883
 - Điền nhanh phiếu điều chuyển
 - Nhận một chuyến hàng gồm nhiều phiếu nhập kho
 - Xuất điều chuyển hàng sang kho khác
+
+## v874
+- Không đổi thao tác: máy gửi AI phần không đổi (luật, sổ tay trả lời khách, danh sách món) theo cách Anthropic đọc lại từ bộ nhớ đệm với giá thấp, để trợ lý trả lời khách, Gợi ý cho Sales và Điền từ chat tốn ít tiền hơn. Gợi ý cho Sales không đọc lại hội thoại khi khách chưa nhắn thêm. Chi phí AI tính đúng giá đọc, ghi bộ nhớ đệm.
+
+## v873
+- Pháp ngữ hôm nay và Thở 3 nhịp trên màn Chấm công
+
+## v872
+- Không đổi thao tác: tài khoản AI (Anthropic) hết số dư thì máy nghỉ gọi 15 phút mỗi lần, Chat tư vấn khách ghi "Tài khoản AI của tiệm hết số dư" trên hội thoại thay vì ghi lỗi mỗi phút; nạp xong tự chạy lại. Lịch kéo đơn Pancake 5 phút gặp lượt kéo đơn xa đang chạy thì bỏ lượt êm, nút Đồng bộ báo chờ 1 phút. Lượt đọc site qua GitHub ghi đúng tệp, dòng của lỗi.
+
+## v871
+- Đề nghị nạp tiền trước (Duyệt chi trước) và lưu làm mẫu
+
+## v870
+- Nhận tin việc qua Zalo riêng
+- Xem ai đã nhận tin Zalo riêng
+
+## v869
+- Ca phát sinh theo giờ tháng và nhật ký sửa giờ
+- Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
+
+## v868
+- Hoàn cọc khách đã chuyển vào TK cá nhân Giám đốc
+- Kế toán ghi sổ hoàn cọc khi TK cá nhân chưa nối sao kê
+
+## v866
+- Đối soát: dòng chưa có hoá đơn bán và đọc lại tệp tải tay bị lỗi
+- Đối soát thẻ tín dụng: dòng Meta tự nối với bút toán Chi phí Meta
+- Đối soát thẻ tín dụng: soạn chứng từ chi cho khoản không thuộc Meta
+
+## v865
+- Tải lại app khi có bản mới
+- Xem Có gì mới và việc của bộ phận sau mỗi bản
+Mới: Nút tải lại tròn trên đầu trang, bong bóng báo bản mới có gì và việc của bộ phận bạn. | Tải lại app khi có bản mới
+Mới: Bảng Bản mới hiện một lần sau khi tải lại, chỉ mở sẵn việc của bộ phận mình. | Xem Có gì mới và việc của bộ phận sau mỗi bản
+Mới: Màn Các bản đã lên để xem lại các bản trước. | Xem Có gì mới và việc của bộ phận sau mỗi bản
+Việc Sales / Quầy: Máy quầy mở app cả ngày: thấy nút tròn chấm đỏ thì lưu xong việc rồi bấm Tải lại ngay. | Tải lại app khi có bản mới
+Việc Bếp / Kho: Sau mỗi bản, đọc Việc của bạn trên bảng Bản mới rồi bấm Đã đọc. | Xem Có gì mới và việc của bộ phận sau mỗi bản
+Việc Kế toán / Thu mua: Sau mỗi bản, đọc Việc của bạn trên bảng Bản mới rồi bấm Đã đọc. | Xem Có gì mới và việc của bộ phận sau mỗi bản
+Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản mới rồi bấm Đã đọc. | Xem Có gì mới và việc của bộ phận sau mỗi bản
+
+## v864
+- Đóng thư hoá đơn nhà cung cấp trên Việc cần làm
+- Ai nhận việc nhắc người mới chưa gửi hồ sơ
+
+## v863
+- Thiết bị và bảo trì: vệ sinh, báo hỏng, sửa tủ đông, tủ mát, máy lạnh
+
+## v862
+- Gỡ hoá đơn đã nối nhầm vào phiếu chi
+- Dự chi công nợ: đợt trả nhà cung cấp ngày 10 và 20
+
+## v861
+- Lô chi MB: tên ngân hàng có chi nhánh và khai tài khoản ngay trên lô
+- Lô chi MB: MB trừ cả lô một dòng sao kê
+
+## v860
+- Quản lý đơn hàng đặt trước: mọi đơn theo ngày nhận và điểm bán
+
+## v859
+- Kế hoạch mua hàng cho bánh theo mùa
+- Nhập dự bán cả mùa cho bánh theo mùa
+- Xuất và nhập Excel kế hoạch mua hàng
+- Nhập phiếu đề xuất công thức từ Excel
+
+## v858
+- Hồ sơ chi từ tài khoản công ty có hoá đơn đến sau
+
+## v850
+- Bán hàng tặng: lập đơn và chọn lý do tặng
+- Quản lý duyệt hàng tặng tại quầy
+- Giám đốc duyệt đơn hàng tặng
+
+## v849
+- Không đổi thao tác: sửa lượt đọc chi phí Meta hết giờ từ 15/12 (đọc ngày mới trước, đọc bù số tin nhắn và đơn từng 7 ngày). Màn Quảng cáo Meta tự có số sau lượt đọc kế tiếp.
+
+## v848
+- Tài khoản máy cho GitHub đọc site
+
+## v847
+- Không đổi thao tác: Kiểm bánh tab cao 44 px, nút xoá dòng gõ nhầm 44 x 44 có nhãn đủ dấu, hộp Thêm bánh và Bánh còn bán có nút Đóng, phím Esc đóng hộp (#793).
+
+## v846
+- Sức khoẻ hệ thống trên Hôm nay của giám đốc
+- Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
+
+## v845
+- Không đổi thao tác: bấm Trang chủ, lùi hay đổi lọc khi Hồ sơ thanh toán, Lô chi đang tải thì lời đáp cũ không còn vẽ đè màn mới (#793).
+
+## v844
+- Lãi và quảng cáo Food App: GrabFood, ShopeeFood
+
+## v843
+- Phương án quảng cáo GrabFood (nháp)
+
+## v842
+- Lãi và quảng cáo Food App: GrabFood, ShopeeFood
+
+## v841
+- Ghi chính thức hàng loạt người thử việc từ iPOS
+- Ghi nhận hết thử việc của người chuyển từ iPOS
+
+## v840
+- Sửa đơn chat ngay ở Quản lý đơn hàng đặt trước
+- Quản lý đơn hàng đặt trước: mọi đơn theo ngày nhận và điểm bán
+
+## v839
+- Xuất hoá đơn công ty (hoá đơn đỏ, VAT) cho khách
+- Tặng quà khách VIP: nhắc đóng đợt đã hết hạn
+- Sao kê chưa có chứng từ: tiền đơn web và chữ VAGABOND1
 
 ## v838
 - Xem phiếu chi trả trước theo khuôn hồ sơ APP
@@ -40,7 +150,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Nối hoá đơn về sau vào phiếu chi trả trước
 
 ## v824
-- Ca phát sinh chuẩn 8 tiếng và nhật ký sửa giờ
+- Ca phát sinh theo giờ tháng và nhật ký sửa giờ
 - Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
 
 ## v823

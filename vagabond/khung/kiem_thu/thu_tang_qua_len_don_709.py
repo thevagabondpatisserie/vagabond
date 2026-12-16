@@ -200,7 +200,8 @@ def _da_lien_he():
 	la("mọi dịp có chữ", sorted(t.TEN_DIP), sorted(t.DIP))
 	py = _doc(GOI, "tang_qua.py")
 	la("tang_qua.py không còn chỗ tự so chuỗi Da lien he", py.count('== "Da lien he"') + py.count('!= "Da lien he"'), 0)
-	for tep in ("giao_viec.py", "viec_can_lam.py"):
+	# v839: luật gom việc tặng quà chuyển sang phép thuần viec_tang_qua_thuan.py.
+	for tep in ("giao_viec.py", "viec_tang_qua_thuan.py"):
 		la(tep + " nhận cả Khach xac nhan", '"Da lien he", "Khach xac nhan"' in _doc(GOI, tep), True)
 	dt = json.loads(_doc(GOI, "vagabond", "doctype", "vagabond_tang_qua_vip", "vagabond_tang_qua_vip.json"))
 	o = {x["fieldname"]: x for x in dt["fields"]}

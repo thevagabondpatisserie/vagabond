@@ -649,3 +649,43 @@ def _lich_giu_ke_hoach_khi_app_nhap():
 		la("APP đã gửi duyệt: dòng đợt thôi giữ, không đếm hai lần", ldc._dot_dong(), [])
 	# Không có dòng giữ (hành vi lỗi Codex chỉ ra): cả 100 bị đề xuất lại theo hạn, quá hạn nên xếp hôm nay.
 	la("đối chứng: mất dòng giữ thì lịch quay về 100 hôm nay", lich([]), [("2026-12-03", "may", 100)])
+
+
+@ca("#793 Gỡ cấn: Dự chi báo tiền đã chi còn cấn được theo nhà cung cấp, đọc từ bộ đối chiếu lõi (Codex #821: cả cọc neo đơn mua)")
+def _tra_truoc_chua_noi():
+	loc, goi = [], []
+
+	def get_all(dt_, filters=None, **k):
+		loc.append((dt_, filters, k.get("distinct")))
+		return [fr._dict(company="CTY-GIA", party="NCC-A", paid_to="331-GIA"), fr._dict(company="CTY-GIA", party="NCC-A", paid_to="331-GIA"),
+			fr._dict(company="CTY-GIA", party="NCC-B", paid_to="331-GIA"), fr._dict(company="CTY-GIA", party="NCC-B", paid_to=None)]
+
+	def con(cty, ncc, tk):
+		goi.append((cty, ncc, tk))
+		return {"NCC-A": [("APP-GIA-2", 100000.4), ("APP-GIA-3", 50000.2)], "NCC-B": [("APP-GIA-9", 7000.0)]}[ncc]
+	with um.patch.object(fr, "get_all", get_all), um.patch.object(dc, "phieu_con_can_duoc", con):
+		ra = dc.tra_truoc_chua_noi({"NCC-A", "NCC-B", "", None})
+		rong = dc.tra_truoc_chua_noi(set())
+	la("gộp theo nhà", ra, {"NCC-A": {"tien": 150000.6, "phieu": ["APP-GIA-2", "APP-GIA-3"]},
+		"NCC-B": {"tien": 7000.0, "phieu": ["APP-GIA-9"]}})
+	la("mỗi nhóm công ty, nhà, tài khoản đối chiếu một lần", goi, [("CTY-GIA", "NCC-A", "331-GIA"), ("CTY-GIA", "NCC-B", "331-GIA")])
+	la("rỗng không đọc", (rong, len(loc)), ({}, 1))
+	f = loc[0][1]
+	la("không lọc theo ô chưa phân bổ của phiếu (cọc neo đơn mua có ô này bằng 0)",
+		(loc[0][0], f["docstatus"], f["payment_type"], f["party_type"], f["party"], "unallocated_amount" in f, loc[0][2]),
+		("Payment Entry", 1, "Pay", "Supplier", ["in", ["NCC-A", "NCC-B"]], False, True))
+
+
+@ca("#793 phieu_con_can_duoc: chỉ dòng Payment Entry còn tiền của bộ đối chiếu lõi, không giới hạn 50 dòng")
+def _phieu_con_can_duoc():
+	class _Rec(dict):
+		def get_unreconciled_entries(self):
+			self.payments = [fr._dict(reference_type="Payment Entry", reference_name="APP-GIA-2", amount=3000000),
+				fr._dict(reference_type="Payment Entry", reference_name="APP-GIA-2", amount=1000),
+				fr._dict(reference_type="Journal Entry", reference_name="JV-GIA", amount=5000),
+				fr._dict(reference_type="Payment Entry", reference_name="APP-GIA-1", amount=0)]
+	r = _Rec()
+	with um.patch.object(fr, "new_doc", lambda dt_: r, create=True):
+		ra = dc.phieu_con_can_duoc("CTY-GIA", "NCC-A", "331-GIA")
+	la("đúng phiếu, cộng dòng", ra, [("APP-GIA-2", 3001000.0)])
+	la("bỏ giới hạn và đúng tài khoản", (r.invoice_limit, r.payment_limit, r.receivable_payable_account, r.party_type), (0, 0, "331-GIA", "Supplier"))

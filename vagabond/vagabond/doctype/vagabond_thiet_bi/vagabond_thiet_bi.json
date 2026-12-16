@@ -1,0 +1,125 @@
+{
+ "actions": [],
+ "autoname": "TB-.#####",
+ "creation": "2026-12-16 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "ten_may",
+  "loai",
+  "diem",
+  "ten_diem",
+  "bo_phan_dung",
+  "cho_dat",
+  "chu_ky_ngay",
+  "lan_ve_sinh_truoc",
+  "tho",
+  "tai_san",
+  "anh",
+  "ngung",
+  "ghi_chu"
+ ],
+ "fields": [
+  {
+   "fieldname": "ten_may",
+   "fieldtype": "Data",
+   "label": "Tên máy",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "loai",
+   "fieldtype": "Select",
+   "label": "Loại máy",
+   "options": "Tủ đông\nTủ mát\nMáy lạnh\nDàn nóng\nKhác",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "diem",
+   "fieldtype": "Data",
+   "label": "Mã điểm",
+   "search_index": 1
+  },
+  {
+   "fieldname": "ten_diem",
+   "fieldtype": "Data",
+   "label": "Điểm đặt",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "bo_phan_dung",
+   "fieldtype": "Select",
+   "label": "Bộ phận dùng",
+   "options": "Cửa hàng\nBếp\nKho"
+  },
+  {
+   "fieldname": "cho_dat",
+   "fieldtype": "Data",
+   "label": "Chỗ đặt"
+  },
+  {
+   "fieldname": "chu_ky_ngay",
+   "fieldtype": "Int",
+   "label": "Chu kỳ vệ sinh (ngày, 0 là không nhắc)"
+  },
+  {
+   "fieldname": "lan_ve_sinh_truoc",
+   "fieldtype": "Date",
+   "label": "Lần vệ sinh trước khi có sổ"
+  },
+  {
+   "fieldname": "tho",
+   "fieldtype": "Link",
+   "label": "Thợ quen",
+   "options": "Supplier"
+  },
+  {
+   "fieldname": "tai_san",
+   "fieldtype": "Link",
+   "label": "Tài sản kế toán",
+   "options": "Asset"
+  },
+  {
+   "fieldname": "anh",
+   "fieldtype": "Data",
+   "label": "Ảnh máy"
+  },
+  {
+   "fieldname": "ngung",
+   "fieldtype": "Check",
+   "label": "Ngưng dùng"
+  },
+  {
+   "fieldname": "ghi_chu",
+   "fieldtype": "Small Text",
+   "label": "Ghi chú"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-16 14:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Thiet Bi",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1
+  },
+  {
+   "role": "Stock Manager",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "search_fields": "ten_may,ten_diem",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "ten_may",
+ "track_changes": 1
+}

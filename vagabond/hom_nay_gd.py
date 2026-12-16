@@ -126,10 +126,14 @@ def _cho_anh():
 def tong_hop():
 	"""Toàn bộ số cho màn Hôm nay của giám đốc. Chỉ đọc."""
 	_kiem()
-	from vagabond import chi_phi_ai
+	from vagabond import chi_phi_ai, suc_khoe
 	cho = _cho_anh()
 	vc = _viec_ca()
 	bp = T.bo_phan(so_lieu(), vc)
 	ok, ai = _im_lang(chi_phi_ai.tom_tat_hom_nay)
+	# #793 Sức khoẻ hệ thống: đọc bảng sự cố máy kiểm nền đã ghi; đọc hỏng thì None (màn ghi
+	# "chưa đọc được", không tô xanh).
+	ok_sk, sk = _im_lang(suc_khoe.cho_man)
 	return {"dau": T.dau_trang(cho, bp, vc), "cho_anh": cho, "bo_phan": bp,
-		"chi_phi_ai": ai if ok else None, "luc": str(frappe.utils.now_datetime())[:16]}
+		"chi_phi_ai": ai if ok else None, "suc_khoe": sk if ok_sk else None,
+		"luc": str(frappe.utils.now_datetime())[:16]}

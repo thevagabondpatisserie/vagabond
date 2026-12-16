@@ -146,7 +146,9 @@ def _goi_luu_tang(d, anh_cu=(), **kw):
 	with patch.object(ht, "frappe", fr), patch.object(ht, "_quyen", lambda: None), \
 			patch.object(ht, "_anh_cua_to", lambda n: list(co)), \
 			patch.object(ht, "_dinh_anh", _dinh), \
+			patch.object(ht, "_xin_ql", lambda *a: None), \
 			patch.dict(sys.modules, {"vagabond.ban_hang": bh}):
+		# v838: bậc quản lý tại quầy có ca riêng (thu_tang_quan_ly_838); ở đây giữ nguyên trạng thái.
 		return ht.luu_tang("SI-95631", **kw), dinh
 
 
@@ -397,7 +399,8 @@ def _():
 		d.tinh = 0
 		d.calculate_taxes_and_totals = lambda: d.__setitem__("tinh", d.tinh + 1)
 		with patch.object(tk, "frappe", fr), patch.object(tk, "cac_phieu_nap", lambda k, cty=None: nap_), \
-				patch.object(tk, "so_du_khach", lambda k, tru=None, cty=None: tk.tong_so([], 0)):
+				patch.object(tk, "so_du_khach", lambda k, tru=None, cty=None: tk.tong_so([], 0)), \
+				patch.object(tk, "_hoan", lambda *a, **k: ({}, {})):
 			tk.can_tru_khi_ghi_so(d)
 		return d
 
@@ -533,6 +536,7 @@ def _():
 	bh._kiem_pt = lambda pt, nguon: pt
 	with patch.object(ht, "frappe", fr), patch.object(ht, "_quyen", lambda: None), \
 			patch.object(ht, "_anh_cua_to", lambda n: []), patch.object(ht, "_dinh_anh", lambda n, a: 0), \
+			patch.object(ht, "_xin_ql", lambda *a: None), \
 			patch.dict(sys.modules, {"vagabond.ban_hang": bh}):
 		try:
 			ht.luu_tang("SI-95631", ma_ly_do="D3", them="Chị Mai",

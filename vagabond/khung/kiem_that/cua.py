@@ -1,4 +1,4 @@
-"""Cửa chạy bộ kiểm thử tích hợp trên site thật.
+"""Cửa chạy bộ kiểm thử tích hợp trên site THỬ (site_config vagabond_bench_thu=1, #793).
 
 	bench --site <site> execute vagabond.khung.kiem_that.cua.chay
 
@@ -13,6 +13,7 @@ cho cả tiệm bấm.
 import frappe
 
 from vagabond.khung.kiem_that import nen
+from vagabond.khung.kiem_that import cach_ly_thuan as clt
 
 # Nạp các mô đun ca kiểm. Thêm bộ ca mới thì thêm tên vào đây, giống cách
 # `khung/kiem_thu/chay.py` làm.
@@ -65,6 +66,7 @@ from vagabond.khung.kiem_that import quy_cach_252  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_hang_tang_227  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tang_qua_v714  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tra_truoc_khach_607  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_hoan_coc_851  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_crm_614  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_crm_dot2_617  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_dong_mon_619  # noqa: F401,E402
@@ -98,6 +100,11 @@ def _chan():
 	if not set(frappe.get_roles()) & set(QUYEN):
 		frappe.throw("Chỉ giám đốc hoặc quản trị hệ thống mới chạy được bộ "
 			"kiểm thử tích hợp, vì nó ghi chứng từ thử xuống cơ sở dữ liệu.")
+	# #793 P0 (anh Việt 15/12/2026): chỉ chạy trên môi trường thử với dữ liệu giả.
+	# Chặn TRƯỚC lần ghi đầu tiên khi site chưa được đánh dấu là site thử.
+	duoc, ly_do = clt.moi_truong_thu(frappe.conf)
+	if not duoc:
+		frappe.throw(ly_do)
 
 
 @frappe.whitelist()
@@ -165,6 +172,7 @@ from vagabond.khung.kiem_that import thu_don_quay_670  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tin_tai_xe_huy_727  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_dac_biet_tuan_671  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_chi_phi_674  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_chi_the_khac_840  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_can_tru_phi_673  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_noi_sao_ke_675  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_lich_du_chi_654  # noqa: F401,E402
@@ -178,7 +186,9 @@ from vagabond.khung.kiem_that import thu_moi_nv_onboard_750  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_thu_viec_702  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_cham_cong_703  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_chu_ky_cqt_768  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_viec_dung_nguoi_839  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_dem_nhom_769  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_giam_sat_may_836  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tu_noi_771  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_cong_viec_752  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_viec_da_xong_806  # noqa: F401,E402
@@ -192,8 +202,12 @@ from vagabond.khung.kiem_that import thu_blog_728  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_bao_cao_sang_808  # noqa: F401,E402
 # v818 (#760 nền + M01 + M02): quét cơ hội bán hàng trên doctype thật, chống trùng, tự đóng.
 from vagabond.khung.kiem_that import thu_co_hoi_818  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_grab_lai_829  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_grab_qc_830  # noqa: F401,E402
 # v822 sổ chi phí AI trên doctype thật, quyền màn Hôm nay của giám đốc với vai thật.
 from vagabond.khung.kiem_that import thu_hom_nay_gd_822  # noqa: F401,E402
+# #793 Sức khoẻ hệ thống: sự cố trên doctype thật, nguồn đọc bảng thật, quyền Đã xem.
+from vagabond.khung.kiem_that import thu_suc_khoe_793  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_sao_ke_but_toan_718  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_the_banh_tru_giu_719  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tu_ghi_nhan_727  # noqa: F401,E402
@@ -202,6 +216,7 @@ from vagabond.khung.kiem_that import thu_lich_su_don_731  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_meta_don_that_762  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_lo_chi_780  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_lo_chi_816  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_lo_chi_848  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_nhan_su_ipos_793  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_nhan_su_phan_2_794  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_cham_cong_823  # noqa: F401,E402
@@ -212,4 +227,9 @@ from vagabond.khung.kiem_that import thu_thu_no_quay_806  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_xep_lich_tat_ca_762  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_cau_mau_tro_ly_816  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_gom_tin_zalo_817  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_tv_ipos_ct_828  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_tang_quan_ly_838  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_ke_hoach_mua_859  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_bao_tri_838  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_duyet_chi_truoc_871  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_kho_nhan_chuyen_838  # noqa: F401,E402
