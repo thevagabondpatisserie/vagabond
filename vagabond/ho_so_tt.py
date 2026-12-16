@@ -1144,6 +1144,9 @@ def lap_tu_duyet_chi_truoc(dnc, tk_chi):
 	khoá dòng phiếu (de_nghi_chi.duyet)."""
 	cu = app_cua_phieu_dct(dnc.name)
 	if cu:
+		# Lần trước có thể đã ghi hồ sơ rồi hỏng trước bước duyệt (Codex #824):
+		# hồ sơ còn ở Nháp, Chờ kế toán hay Chờ giám đốc thì làm nốt bước duyệt.
+		_hoan_tat_duyet_dct(cu, dnc.name)
 		return cu
 	from vagabond import de_nghi_chi as dc
 	dong = [{
@@ -1159,14 +1162,60 @@ def lap_tu_duyet_chi_truoc(dnc, tk_chi):
 			dnc.name, dnc.get("nguoi_tao") or "", dnc.get("dien_giai") or "")).strip(),
 		gui_luon=1, de_nghi_chi=dnc.name)
 	ma = ra["ma"]
+	_hoan_tat_duyet_dct(ma, dnc.name)
+	return ma
+
+
+TT_CHUA_DUYET_DCT = (TT_NHAP, TT_CHO_FIN, TT_CHO_GD)
+
+
+def _hoan_tat_duyet_dct(ma, ma_dnc):
+	"""Đưa hồ sơ máy soạn từ Duyệt chi trước sang Đã duyệt, chữ ký kế toán là
+	người bấm. Dùng chung cho hồ sơ vừa lập và hồ sơ tìm lại sau lỗi giữa chừng;
+	hồ sơ đã Đã duyệt hay đã thanh toán thì để nguyên (bấm lại không đổi gì)."""
 	doc = frappe.get_doc("Vagabond Ho So TT", ma)
+	if doc.trang_thai not in TT_CHUA_DUYET_DCT:
+		return
 	if not doc.get("fin_boi"):
 		doc.fin_boi, doc.fin_luc = frappe.session.user, now_datetime()
 	doc.trang_thai = TT_DA_DUYET
 	doc.flags.ignore_permissions = True
 	doc.save(ignore_permissions=True)
-	_ghi_vet(ma, "Duyệt chi trước %s: kế toán duyệt, không qua giám đốc theo quy định Duyệt chi trước." % dnc.name)
-	return ma
+	_ghi_vet(ma, "Duyệt chi trước %s: kế toán duyệt, không qua giám đốc theo quy định Duyệt chi trước." % ma_dnc)
+
+
+def phieu_dct_da_roi(dong, phieu):
+	"""Mã phiếu Duyệt chi trước mà hồ sơ này không còn giữ (THUẦN).
+
+	dong: các dòng hồ sơ (mỗi dòng có de_nghi_chi). phieu: {mã phiếu: {loai,
+	ho_so_tt}} đọc từ phiếu. Hồ sơ bị từ chối thì phiếu đã trả về kế toán và có
+	thể đã ra hồ sơ thay thế: gửi lại hồ sơ cũ là một khoản chi hai lần
+	(Codex #824)."""
+	from vagabond import de_nghi_chi as dc
+	ra = []
+	for d in dong or []:
+		ma = ((d.get("de_nghi_chi") if isinstance(d, dict) else getattr(d, "de_nghi_chi", "")) or "").strip()
+		r = phieu.get(ma) if ma else None
+		if r and dc.la_duyet_truoc(r.get("loai_nghiep_vu")) and r.get("ho_so_tt") != r.get("_ho_so_nay") and ma not in ra:
+			ra.append(ma)
+	return ra
+
+
+def _chan_gui_lai_dct(doc):
+	ma = sorted({(getattr(d, "de_nghi_chi", "") or "").strip() for d in (doc.dong or [])} - {""})
+	if not ma:
+		return
+	phieu = {}
+	for m in ma:
+		r = frappe.db.get_value(DNC, m, ["loai_nghiep_vu", "ho_so_tt"], as_dict=True, for_update=True) or {}
+		r["_ho_so_nay"] = doc.name
+		phieu[m] = r
+	roi = phieu_dct_da_roi(doc.dong, phieu)
+	if roi:
+		frappe.throw(
+			"Hồ sơ %s lập từ phiếu Duyệt chi trước %s đã bị trả lại; phiếu đã quay về kế toán "
+			"duyệt lại ra hồ sơ mới. Không gửi lại hồ sơ này được, dùng hồ sơ mới của phiếu."
+			% (doc.name, ", ".join(roi)))
 
 def _tao_but_toan_tkct(doc, ngay, phuong_thuc):
 	"""Chi thẳng từ tài khoản công ty: sinh Journal Entry theo định khoản kế toán chọn.
@@ -2325,6 +2374,7 @@ def duyet(name, buoc, ly_do=""):
 		_kiem(VAI_LAP, "gửi hồ sơ đi duyệt")
 		if doc.trang_thai not in (TT_NHAP, TT_TU_CHOI):
 			frappe.throw("Hồ sơ đang ở trạng thái %s, không gửi lại được." % NHAN.get(doc.trang_thai))
+		_chan_gui_lai_dct(doc)
 		# Hang rao TAI KHOAN NHAN TIEN, chan ngay o cua gui di duyet.
 		# Ho so hoan ung khong co so tai khoan thi ca day duyet phia sau
 		# deu vo nghia: den luc chuyen tien khong ai biet chuyen di dau, ma

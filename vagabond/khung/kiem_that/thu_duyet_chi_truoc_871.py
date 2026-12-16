@@ -112,6 +112,17 @@ def _duyet():
 	khong_nem("bấm lại sau lỗi giữa chừng", lambda: dc.duyet(p.name, tk_chi=tk))
 	la("dùng lại hồ sơ cũ", (frappe.db.get_value(dc.DT, p.name, "ho_so_tt"), _so_app(p.name)), (h.name, 1))
 
+	# Codex #824 P2: lỗi rơi SAU khi hồ sơ đã ghi nhưng TRƯỚC bước Đã duyệt (hồ sơ còn
+	# Chờ giám đốc). Bấm lại phải làm nốt bước duyệt, không để phiếu Hoàn tất mà hồ
+	# sơ kẹt chờ giám đốc.
+	frappe.db.set_value("Vagabond Ho So TT", h.name, {"trang_thai": hs.TT_CHO_GD, "fin_boi": None})
+	frappe.db.set_value(dc.DT, p.name, {"trang_thai": dc.TT_CHO_KE_TOAN, "ho_so_tt": None})
+	khong_nem("bấm lại khi hồ sơ kẹt Chờ giám đốc", lambda: dc.duyet(p.name, tk_chi=tk))
+	h.reload()
+	la("hồ sơ cũ được duyệt nốt, có chữ ký kế toán, không giám đốc",
+		(h.trang_thai, bool(h.fin_boi), h.gd_boi or "", _so_app(p.name), frappe.db.get_value(dc.DT, p.name, "trang_thai")),
+		(hs.TT_DA_DUYET, True, "", 1, dc.TT_HOAN_TAT))
+
 
 @ca("v871 H10.5: ghi nhận đã chi ra phiếu chi Nợ 331 đúng nhà cung cấp / Có ngân hàng, đúng 1.250.000")
 def _so_cai():
@@ -171,3 +182,11 @@ def _tu_choi():
 	dung("hồ sơ mới khác hồ sơ đã từ chối", bool(p.ho_so_tt) and p.ho_so_tt != cu)
 	if p.ho_so_tt:
 		_DA_TAO.append(("Vagabond Ho So TT", p.ho_so_tt))
+	# Codex #824 P1: gửi lại hồ sơ đã từ chối là một phiếu nằm trong hai hồ sơ sống.
+	try:
+		hs.duyet(cu, "gui_fin")
+	except frappe.ValidationError as e:
+		dung("chặn gửi lại, nói rõ phiếu đã ra hồ sơ mới", "Duyệt chi trước" in str(e))
+	else:
+		raise AssertionError("Gửi lại hồ sơ đã bị thay thế vẫn qua")
+	la("hồ sơ cũ vẫn Từ chối", frappe.db.get_value("Vagabond Ho So TT", cu, "trang_thai"), hs.TT_TU_CHOI)

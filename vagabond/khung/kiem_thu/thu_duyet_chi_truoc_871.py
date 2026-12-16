@@ -102,3 +102,69 @@ def _loai_chi():
 	src = open(os.path.join(GOC, "ho_so_tt.py"), encoding="utf-8").read()
 	k = src.index("def lap_tu_duyet_chi_truoc")
 	dung("hồ sơ máy soạn dùng hàm đổi", "dc.loai_chi_ho_so(" in src[k:k + 2500])
+
+
+_KQ_MAU = {}
+
+
+def _kq_mau():
+	if not _KQ_MAU:
+		import json
+		import subprocess
+		r = subprocess.run(["node", os.path.join(GOC, "khung", "kiem_thu", "hanh_vi", "mau_dnc_871.js")], capture_output=True)
+		la("node chạy được: " + r.stderr.decode("utf-8")[:300], r.returncode, 0)
+		_KQ_MAU.update(json.loads(r.stdout.decode("utf-8")))
+	return _KQ_MAU
+
+
+@ca("v871 màn thật (Codex #824): chọn nhà cung cấp, Lưu làm mẫu rồi Lập và gửi: phiếu gửi đúng loại, nhà cung cấp, tiền số; mẫu lưu SAU khi có mã phiếu")
+def _man_luu_mau():
+	k = _kq_mau()["luu_mau"]
+	dung("không lỗi: %s" % k.get("loi"), "loi" not in k)
+	la("nút đổi chữ báo sẽ lưu", k["nut_doi_chu"], True)
+	la("lập một phiếu, gửi luôn", (k["so_lan_tao"], k["gui_luon"]), (1, 1))
+	la("loại, nhà cung cấp", (k["loai"], k["ncc"]), (dc.NV_DUYET_TRUOC, "NCC-GIA-ZALO"))
+	la("tiền gửi là số", k["so_tien"], 2000000)
+	la("lưu mẫu đúng phiếu, đúng tên", (k["so_lan_luu"], k["luu_tham_so"]), (1, {"ma_phieu": "TTNB-GIA-0001", "ten_mau": "Nạp ZBS hàng tháng"}))
+	la("lưu mẫu sau khi lập phiếu", k["luu_sau_tao"], True)
+	la("phiếu sau không mang cờ lưu mẫu", k["form_moi_sach"], True)
+
+
+@ca("v871 màn thật (Codex #824): Lấy từ mẫu điền sẵn phiếu, sửa tiền rồi gửi: máy chủ nhận số tiền MỚI, không tự lưu mẫu lại")
+def _man_lay_mau():
+	k = _kq_mau()["lay_mau"]
+	dung("không lỗi: %s" % k.get("loi"), "loi" not in k)
+	la("điền loại, nhà cung cấp, tên mẫu", (k["loai"], k["ncc"], k["tu_mau"]), (dc.NV_DUYET_TRUOC, "NCC-GIA-ZALO", "Nạp ZBS hàng tháng"))
+	la("điền tiền và phân loại", (k["tien_dien"], k["phan_loai"]), ("2.000.000", "Quảng cáo-marketing"))
+	la("Duyệt chi trước không mang loại chứng từ cũ", k["bo_loai_ct"], True)
+	la("tài khoản nhận lấy lại theo nhà cung cấp", (k["goi_y_tk"], k["so_tk"]), (1, "0000111122"))
+	la("màn nhắc đang dùng mẫu", k["nhac_dung_mau"], True)
+	la("gửi đúng một phiếu", k["so_lan_tao"], 1)
+	la("gửi số tiền đã sửa", (k["gui_loai"], k["gui_ncc"], k["gui_tien"], k["gui_noi_dung"]), (dc.NV_DUYET_TRUOC, "NCC-GIA-ZALO", 2500000, "Nạp Zalo ZBS"))
+	la("không tự lưu mẫu", k["khong_luu_mau"], True)
+
+
+@ca("v871 màn thật: chưa có mẫu thì báo cách tạo, không mở hộp chọn rỗng")
+def _man_chua_co_mau():
+	k = _kq_mau()["chua_co_mau"]
+	dung("không lỗi: %s" % k.get("loi"), "loi" not in k)
+	la("báo chưa có mẫu", k["bao"], True)
+	la("không mở hộp chọn", k["khong_hoi_chon"], True)
+
+
+@ca("v871 (Codex #824 P1): hồ sơ máy soạn bị từ chối đã nhả phiếu thì không gửi lại được, tránh một phiếu chi hai lần")
+def _gui_lai_ho_so_cu():
+	from vagabond import ho_so_tt as hs
+	dong = [{"de_nghi_chi": "TTNB-1"}, {"de_nghi_chi": ""}, {"de_nghi_chi": "TTNB-2"}]
+	# Phiếu 1 đã sang hồ sơ mới B, phiếu 2 là phiếu thường đã nhả: chỉ chặn phiếu 1.
+	phieu = {"TTNB-1": {"loai_nghiep_vu": dc.NV_DUYET_TRUOC, "ho_so_tt": "APP-B", "_ho_so_nay": "APP-A"},
+		"TTNB-2": {"loai_nghiep_vu": dc.NV_CHI_PHI, "ho_so_tt": None, "_ho_so_nay": "APP-A"}}
+	la("chặn phiếu đã rời", hs.phieu_dct_da_roi(dong, phieu), ["TTNB-1"])
+	phieu["TTNB-1"]["ho_so_tt"] = None
+	la("phiếu chưa duyệt lại cũng chặn", hs.phieu_dct_da_roi(dong, phieu), ["TTNB-1"])
+	phieu["TTNB-1"]["ho_so_tt"] = "APP-A"
+	la("hồ sơ còn giữ phiếu thì cho gửi", hs.phieu_dct_da_roi(dong, phieu), [])
+	src = open(hs.__file__, encoding="utf-8").read()
+	i = src.index("\ndef duyet(name, buoc")
+	gui = src[i:src.index('elif buoc == "fin"', i)]
+	dung("cửa gửi lại gọi hàng rào", "_chan_gui_lai_dct(doc)" in gui)
