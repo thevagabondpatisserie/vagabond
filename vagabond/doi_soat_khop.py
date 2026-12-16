@@ -979,11 +979,13 @@ def ky_the(hien_tai, truoc):
 NGAY_CHUNG_KY = 20
 
 
-def ban_pdf_cung_ky(tu, den, ung_vien, toi_thieu=NGAY_CHUNG_KY):
+def ban_pdf_cung_ky(tu, den, ung_vien, the=None, toi_thieu=NGAY_CHUNG_KY):
 	"""THUẦN (v866, anh Việt 16/12/2026). Bảng gõ tay không có ô Đến hạn nên không
 	dựng được dư nợ; dư nợ của kỳ đó kiểm ở bản sao kê gốc (PDF hay thân thư) cùng
 	kỳ. Chọn bản gốc trùng khoảng ngày nhiều nhất (ít nhất toi_thieu ngày) đã dựng
-	được phương trình (du không None). ung_vien: [{name, tu_ngay, den_ngay, ky_the}]."""
+	được phương trình (du không None). ung_vien: [{name, tu_ngay, den_ngay, ky_the, the}].
+	the: bốn số cuối các thẻ của bảng gõ tay; bản gốc phải cùng ít nhất một thẻ,
+	thiếu căn cước thẻ ở bên nào thì không mượn (Codex #811: công ty nhiều thẻ)."""
 	from datetime import date as _d
 
 	def ngay(x):
@@ -993,6 +995,8 @@ def ban_pdf_cung_ky(tu, den, ung_vien, toi_thieu=NGAY_CHUNG_KY):
 	tot, chon = 0, None
 	for u in ung_vien or []:
 		kt = u.get("ky_the") or {}
+		if not (set(the or ()) & set(u.get("the") or ())):
+			continue
 		if kt.get("du") is None or (kt.get("du") is False and "dau_ky" not in kt):
 			# Bản gốc chưa dựng được (gõ tay, hay thiếu sao kê kỳ trước): không mượn.
 			continue
@@ -1011,6 +1015,18 @@ def ky_the_theo_ban_goc(go_tay, ban):
 	ra["ghi_chu"] = ("Bảng gõ tay không có ô Đến hạn; dư nợ kiểm theo bản sao kê gốc cùng kỳ %s: %s" % (
 		ban["name"], "khớp." if kt.get("du") else (kt.get("ghi_chu") or "lệch.")))
 	return ra
+
+
+def can_noi_lai(r):
+	"""THUẦN. Nguồn cần lượt đối chiếu lại mỗi giờ: còn dòng chưa nối, hay (thẻ tín
+	dụng) chưa có kết quả kiểm dư nợ, để bảng gõ tay nhận kết quả bản gốc đến sau
+	(Codex #811)."""
+	def lay(k):
+		return r.get(k) if hasattr(r, "get") else getattr(r, k, None)
+
+	if int(lay("so_chua_noi") or 0) > 0:
+		return True
+	return lay("nhom") == "Thẻ tín dụng" and (lay("kiem_so_du") or "") not in ("Khớp", "Lệch")
 
 
 # ------------------------------------------------------------ từng bill thu ngân bấm -> báo cáo đối tác
