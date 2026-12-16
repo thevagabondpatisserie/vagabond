@@ -1444,6 +1444,13 @@ async function tbiMo(name) {
   go(scrTbiCt);
 }
 
+/* Lưu xong mà người dùng đã rời form (Back trên mạng chậm, Codex #804): không vẽ đè, không xoá
+   form khác. Chỉ báo đã lưu; đang đứng ở chi tiết đúng máy đó thì vẽ lại chi tiết với số mới. */
+function tbiLuuKhiDaRoi(r, cau) {
+  toast(cau, 5000);
+  if (r && S.stack[S.stack.length - 1] === scrTbiCt && TBI.d && TBI.d.name === r.name) { TBI.d = r; go(scrTbiCt, true); }
+}
+
 function tbiCauHan(d) {
   if (d.tt === 'Đang hỏng') return '<b>Đang hỏng từ ' + h(dxmNgay(d.hong_luc)) + '.</b> Kho gọi thợ, sửa xong bấm Đã sửa.';
   if (d.tt === 'Ngưng dùng') return 'Máy đã ngưng dùng, không nhắc vệ sinh.';
@@ -1607,7 +1614,7 @@ function scrTbiSua(name) {
     scrTbiSua(name);
   };
   var o = bx.querySelector('#tbiAnhMay');
-  if (o) o.onclick = async function () { tbiDocMay(); var u = await tbiChupAnh(); if (u) { f.anh = u; scrTbiSua(name); } };
+  if (o) o.onclick = async function () { tbiDocMay(); var dau = tbiDau(false); var u = await tbiChupAnh(); if (u && tbiConDung(dau) && TBI.f === f) { f.anh = u; scrTbiSua(name); } };
   o = bx.querySelector('#tbiDiem');
   if (o) o.onclick = function () {
     sheet('Chọn điểm đặt máy', (cai.diem || []).map(function (x) { return { value: x.ma, label: x.ten }; }), f.diem, function (it) { tbiDocMay(); f.diem = it.value; scrTbiSua(name); }, true);
@@ -1620,21 +1627,25 @@ function scrTbiSua(name) {
     tbiDocMay();
     var gui = {}; TBI_O_MAY.forEach(function (k) { gui[k] = f[k]; });
     nl.disabled = true; busy(1);
+    var dau = tbiDau(false);
     try {
       var r = await api('vagabond.bao_tri.luu_may', { du_lieu: JSON.stringify(gui), name: f.name || null });
       busy(0);
-      TBI.d = r; TBI.f = null;
+      if (TBI.f === f) TBI.f = null;
+      if (!tbiConDung(dau)) return tbiLuuKhiDaRoi(r, f.name ? 'Đã lưu máy ' + r.ten_may + '.' : 'Đã thêm máy ' + r.ten_may + '.');
+      TBI.d = r;
       toast(f.name ? 'Đã lưu máy.' : 'Đã thêm máy. Bấm In tem QR để dán lên máy.', 4000);
       go(scrTbiCt, true);
-    } catch (e) { busy(0); nl.disabled = false; baoTin(errMsg(e)); }
+    } catch (e) { busy(0); nl.disabled = false; if (tbiConDung(dau)) baoTin(errMsg(e)); else toast(errMsg(e), 6000); }
   };
 }
 
 async function tbiChonTho(cb) {
   busy(1);
-  var ds = [];
+  var ds = [], dau = tbiDau(false);
   try { ds = await api('vagabond.bao_tri.ds_tho', {}); busy(0); }
-  catch (e) { busy(0); return toast(errMsg(e), 5000); }
+  catch (e) { busy(0); return tbiConDung(dau) ? toast(errMsg(e), 5000) : null; }
+  if (!tbiConDung(dau)) return;
   if (!ds.length) return toast('Chưa có nhà cung cấp nào. Thu mua khai nhà cung cấp sửa máy trước.', 5000);
   sheet('Chọn thợ quen', ds.map(function (x) { return { value: x.name, label: x.ten, x: x }; }), '', function (it) { cb(it.x); }, true);
 }
@@ -1706,15 +1717,16 @@ function scrTbiGhi(may, loai) {
   };
   [['tbiATruoc', 'anh_truoc'], ['tbiASau', 'anh_sau'], ['tbiAnhG', 'anh']].forEach(function (c) {
     var o = bx.querySelector('#' + c[0]);
-    if (o) o.onclick = async function () { tbiDocGhi(); var u = await tbiChupAnh(); if (u) { g[c[1]] = u; scrTbiGhi(may, loai); } };
+    if (o) o.onclick = async function () { tbiDocGhi(); var dau = tbiDau(false); var u = await tbiChupAnh(); if (u && tbiConDung(dau) && TBI.g === g) { g[c[1]] = u; scrTbiGhi(may, loai); } };
   });
   var o = bx.querySelector('#tbiGTho');
   if (o) o.onclick = function () { tbiDocGhi(); tbiChonTho(function (x) { g.tho = x.name; g.ten_tho = x.ten; scrTbiGhi(may, loai); }); };
   o = bx.querySelector('#tbiGDnc');
   if (o) o.onclick = async function () {
     tbiDocGhi(); busy(1);
-    var ds = [];
-    try { ds = await api('vagabond.bao_tri.ds_de_nghi_chi', {}); busy(0); } catch (e) { busy(0); return toast(errMsg(e), 5000); }
+    var ds = [], dau = tbiDau(false);
+    try { ds = await api('vagabond.bao_tri.ds_de_nghi_chi', {}); busy(0); } catch (e) { busy(0); return tbiConDung(dau) ? toast(errMsg(e), 5000) : null; }
+    if (!tbiConDung(dau) || TBI.g !== g) return;
     if (!ds.length) return toast('Bạn chưa lập đề nghị chi nào trong 90 ngày. Lập ở Đề nghị chi rồi quay lại, hoặc để trống.', 6000);
     sheet('Chọn đề nghị chi', ds.map(function (x) { return { value: x.name, label: x.ten, phu: x.name + ' · ' + money(x.tien) + ' đ · ' + x.tt, x: x }; }), g.de_nghi_chi,
       function (it) { g.de_nghi_chi = it.value; g.ten_dnc = it.x.ten; if (!g.so_tien && it.x.tien) g.so_tien = money(it.x.tien); scrTbiGhi(may, loai); }, true);
@@ -1724,12 +1736,15 @@ function scrTbiGhi(may, loai) {
     tbiDocGhi();
     var gui = {}; TBI_O_GHI.forEach(function (k) { gui[k] = g[k]; });
     nl.disabled = true; busy(1);
+    var dau = tbiDau(false);
     try {
       var r = await api('vagabond.bao_tri.ghi', { name: may, loai: loai, du_lieu: JSON.stringify(gui) });
       busy(0);
-      TBI.d = r; TBI.g = null;
+      if (TBI.g === g) TBI.g = null;
+      if (!tbiConDung(dau)) return tbiLuuKhiDaRoi(r, (loai === 'Báo hỏng' ? 'Đã gửi báo hỏng ' : 'Đã ghi ' + loai.toLowerCase() + ' ') + r.ten_may + '.');
+      TBI.d = r;
       toast(loai === 'Báo hỏng' ? 'Đã gửi báo hỏng cho Kho.' : 'Đã lưu.', 4000);
       back();
-    } catch (e) { busy(0); nl.disabled = false; baoTin(errMsg(e)); }
+    } catch (e) { busy(0); nl.disabled = false; if (tbiConDung(dau)) baoTin(errMsg(e)); else toast(errMsg(e), 6000); }
   };
 }

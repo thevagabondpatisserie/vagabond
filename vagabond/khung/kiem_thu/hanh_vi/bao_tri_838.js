@@ -64,6 +64,12 @@ function appMoi(khoChung, sua) {
       if (g.__cham) return new Promise(function (ok) { g.__nha = function () { ok(d); }; });
       return Promise.resolve(d);
     }
+    if (m === 'vagabond.bao_tri.luu_may' || m === 'vagabond.bao_tri.ghi') {
+      const goc = SO.find(x => x.name === a.name) || SO[3];
+      const r = Object.assign({}, goc, { name: a.name || 'TB-00009', ten_may: 'Đã lưu ' + (a.name || 'mới'), ghi: [], chi_phi_nam: 0, lan_sua_nam: 0, nam: 2026, sua: sua ? 1 : 0, tho: '', ten_tho: '' });
+      if (g.__chamLuu) return new Promise(function (ok) { g.__nhaLuu = function () { ok(r); }; });
+      return Promise.resolve(r);
+    }
     if (m === 'frappe.client.get_list' || m === 'vagabond.ghim.lay' || m === 'vagabond.khung.ds.danh_ba') return Promise.resolve([]);
     return Promise.resolve({});
   };
@@ -129,6 +135,57 @@ const NO_NEN = [];
   if (ds.length) { f.chay('sdMoLai')(ds[0].khoa); await nghi(); await nghi(); await nghi(); }
   const gg = f.chay('TBI.g') || {};
   kq.nhap = { so: ds.length, loai: (ds[0] || {}).loai || '', may: gg.may || '', loai_ghi: gg.loai || '', ghi_chu: gg.ghi_chu || '' };
+  /* Codex #804: bấm Lưu máy trên mạng chậm, rời form, mở form máy KHÁC; trả lời cũ về không được vẽ đè
+     chi tiết máy cũ lên màn đang đứng, không xoá form mới. */
+  function lap(sua) {
+    const x = appMoi(khoMoi(), sua);
+    x.chay('confirmSheet = function () { return Promise.resolve(true); }; roiPhieuDo = function () { return false; };');
+    return x;
+  }
+  const m = lap(true);
+  m.chay('go')(m.chay('scrTbi')); await nghi(); await nghi();
+  m.chay('tbiMo')('TB-00004'); await nghi(); await nghi();
+  m.chay('tbiMoForm(TBI.d)'); await nghi();
+  m.g.__chamLuu = true;
+  m.chay('document.getElementById("tbiLuu").onclick()'); await nghi();
+  m.chay('back()'); await nghi(); m.chay('back()'); await nghi();
+  m.chay('tbiMo')('TB-00001'); await nghi(); await nghi();
+  m.chay('tbiMoForm(TBI.d)'); await nghi();
+  const vm1 = m.chay('window.VE.length');
+  m.g.__nhaLuu(); await nghi(); await nghi();
+  kq.roi_may = { f: (m.chay('TBI.f') || {}).name || '', d: m.chay('TBI.d.name'), o_form: m.chay('S.stack[S.stack.length - 1] !== scrTbiCt'),
+    ve_them: m.chay('window.VE.length') - vm1 };
+  /* Cùng chuyện với nhật ký: lưu Vệ sinh máy 3 chậm, rời về mở Báo hỏng máy 1. */
+  const w = lap(true);
+  w.chay('go')(w.chay('scrTbi')); await nghi(); await nghi();
+  w.chay('tbiMo')('TB-00003'); await nghi(); await nghi();
+  w.chay('tbiMoGhi')('Vệ sinh'); await nghi();
+  w.g.__chamLuu = true;
+  w.chay('document.getElementById("tbiGLuu").onclick()'); await nghi();
+  w.chay('back()'); await nghi(); w.chay('back()'); await nghi();
+  w.chay('tbiMo')('TB-00001'); await nghi(); await nghi();
+  w.chay('tbiMoGhi')('Báo hỏng'); await nghi();
+  const dai = w.chay('S.stack.length'), vw = w.chay('window.VE.length');
+  w.g.__nhaLuu(); await nghi(); await nghi();
+  const gw = w.chay('TBI.g') || {};
+  kq.roi_ghi = { g: (gw.loai || '') + '/' + (gw.may || ''), d: w.chay('TBI.d.name'), dai: w.chay('S.stack.length') - dai, ve_them: w.chay('window.VE.length') - vw };
+  /* Rời form về đúng chi tiết máy đó: vẽ lại chi tiết với số mới. */
+  const t = lap(true);
+  t.chay('go')(t.chay('scrTbi')); await nghi(); await nghi();
+  t.chay('tbiMo')('TB-00004'); await nghi(); await nghi();
+  t.chay('tbiMoGhi')('Vệ sinh'); await nghi();
+  t.g.__chamLuu = true;
+  t.chay('document.getElementById("tbiGLuu").onclick()'); await nghi();
+  t.chay('back()'); await nghi();
+  t.g.__nhaLuu(); await nghi(); await nghi();
+  kq.roi_ve_ct = { d: t.chay('TBI.d.ten_may'), ct: t.chay('S.stack[S.stack.length - 1] === scrTbiCt'), moi: cuoi(t).indexOf('Đã lưu TB-00004') >= 0 };
+  /* Đứng yên chờ: lưu xong vẫn về chi tiết như cũ. */
+  const y = lap(true);
+  y.chay('go')(y.chay('scrTbi')); await nghi(); await nghi();
+  y.chay('tbiMo')('TB-00004'); await nghi(); await nghi();
+  y.chay('tbiMoForm(TBI.d)'); await nghi();
+  y.chay('document.getElementById("tbiLuu").onclick()'); await nghi(); await nghi();
+  kq.dung_yen = { d: y.chay('TBI.d.ten_may'), f: y.chay('TBI.f') === null, ct: y.chay('S.stack[S.stack.length - 1] === scrTbiCt') };
   kq.no_nen = NO_NEN;
   process.stdout.write(JSON.stringify(kq));
 })().catch(function (e) { process.stdout.write(JSON.stringify({ loi: String(e && e.stack || e) })); process.exit(1); });

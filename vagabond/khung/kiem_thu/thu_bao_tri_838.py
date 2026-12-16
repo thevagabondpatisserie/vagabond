@@ -214,3 +214,11 @@ def _hanh_vi():
 	la("mở máy trên mạng chậm rồi quay lại: không vẽ chi tiết đè danh sách", k.get("cham"), {"ve_them": 0, "dinh_ds": True})
 	la("ghi Vệ sinh dở, tải lại app: mở lại từ Phiếu đang soạn dở đúng máy, đúng chữ", k.get("nhap"),
 		{"so": 1, "loai": "bao_tri_ghi", "may": "TB-00001", "loai_ghi": "Vệ sinh", "ghi_chu": "Lau dàn giả"})
+	# Codex #804: trả lời lưu về sau khi người dùng đã rời form.
+	la("Lưu máy chậm, đã sang form máy khác: không vẽ đè, form mới còn nguyên", k.get("roi_may"),
+		{"f": "TB-00001", "d": "TB-00001", "o_form": True, "ve_them": 0})
+	la("Lưu Vệ sinh chậm, đã sang Báo hỏng máy khác: không xoá form, không lùi màn", k.get("roi_ghi"),
+		{"g": "Báo hỏng/TB-00001", "d": "TB-00001", "dai": 0, "ve_them": 0})
+	la("Lưu chậm, đã về chi tiết đúng máy đó: chi tiết vẽ lại với số mới", k.get("roi_ve_ct"),
+		{"d": "Đã lưu TB-00004", "ct": True, "moi": True})
+	la("đứng yên chờ lưu: về chi tiết như cũ", k.get("dung_yen"), {"d": "Đã lưu TB-00004", "f": True, "ct": True})
