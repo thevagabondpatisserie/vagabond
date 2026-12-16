@@ -29,7 +29,7 @@ def _ho(hs):
 	return frappe._dict(frappe.db.get_value(hs_m.DT, hs, ["name", "nhan_vien", "ho_ten", "bo_phan", "loai_nv"], as_dict=True))
 
 
-@ca("v823 thật: chấm khi chưa có lịch thành Ca phát sinh Đã gửi, không đơn chờ duyệt; ra sau 8 giờ 27 phút Bảng công cho 8 giờ, 1 công, không về sớm")
+@ca("v823 thật: chấm khi chưa có lịch thành Ca phát sinh Đã gửi, không đơn chờ duyệt; ra sau 8 giờ 27 phút: ngày ghi 8,45 giờ, không về sớm; v852 bảng công tháng cộng giờ so chuẩn (số ngày - 4) x 8, công 1,056, còn thiếu đúng phần còn lại")
 def _phat_sinh():
 	tag = uuid.uuid4().hex[:6]
 	hs, nv, bp, _t, _d = _chuyen(tag)
@@ -50,9 +50,18 @@ def _phat_sinh():
 		la("ra đúng dòng", (r["loai"], r["lich_ca"]), ("Ra ca", ps))
 		kq = cc.lam_bang_cong("hom_nay", ngay_xem=mai, chi_ma=[ps], bay_gio="%s 23:00:00" % mai)
 		d = kq["dong"][0]
-		la("8 giờ, 1 công, Ca phát sinh", (d["gio_cong"], d["cong"], d["chu"], d["phat_sinh"]), (8.0, 1.0, "Ca phát sinh", 1))
+		la("8,45 giờ, công tạm 1,056, Ca phát sinh", (d["gio_cong"], d["cong"], d["chu"], d["phat_sinh"]), (8.45, 1.056, "Ca phát sinh", 1))
 		la("chip Ca phát sinh đếm theo cờ", kq["dem"]["phat_sinh"], 1)
 		la("không về sớm", kq["dem"].get("ve_som", 0), 0)
+		kt = cc.lam_bang_cong("thang", thang=mai[:7], chi_ma=[ps], bay_gio="%s 23:00:00" % mai)
+		chuan = cc.chuan_thang_ps(mai[:7], cd)
+		la("chuẩn tháng đúng (số ngày - 4) x 8", chuan["gio_thang"], (chuan["so_ngay"] - 4) * 8)
+		t = kt["nguoi"][0]["tong"]
+		la("tháng: 8,45 giờ phát sinh, cần cả chuẩn, thiếu phần còn lại, 1,056 công",
+			(t["gio_ps"], t["can_ps_gio"], t["thieu_ps_gio"], t["cong"]),
+			(8.45, float(chuan["gio_thang"]), round(chuan["gio_thang"] - 8.45, 2), 1.056))
+		x = cc.ps_thang_cua(ho.nhan_vien, mai, cd, frappe.utils.get_datetime("%s 23:00:00" % mai))
+		la("màn Chấm công đọc cùng số", (x["gio"], x["can"], x["thieu"]), (8.45, float(chuan["gio_thang"]), round(chuan["gio_thang"] - 8.45, 2)))
 
 
 @ca("v823 thật: Sửa giờ hai lần cho hai dòng nhật ký (giờ cũ thành giờ mới, người sửa, lý do), không đè; giờ máy chấm giữ nguyên; Chi tiết ca đọc lại nhật ký mới nhất trước; số lần lưu cũ bị chặn")

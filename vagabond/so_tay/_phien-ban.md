@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v852
+- Ca phát sinh theo giờ tháng và nhật ký sửa giờ
+- Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
+
 ## v839
 - Xuất hoá đơn công ty (hoá đơn đỏ, VAT) cho khách
 - Tặng quà khách VIP: nhắc đóng đợt đã hết hạn
@@ -40,7 +44,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Nối hoá đơn về sau vào phiếu chi trả trước
 
 ## v824
-- Ca phát sinh chuẩn 8 tiếng và nhật ký sửa giờ
+- Ca phát sinh theo giờ tháng và nhật ký sửa giờ
 - Bảng chấm công, khoá kỳ, xuất gửi Phòng Nhân sự
 
 ## v823
