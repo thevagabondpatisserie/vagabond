@@ -78179,6 +78179,9 @@ async function khmVeLaiGiuO() {
 /* cho: { mua, tab } khi mở từ màn khác; giu: vẽ lại không tải. */
 async function scrKeHoachMua(cho, giu) {
   khmCss();
+  /* Rời màn trong lúc chờ máy chủ thì lượt vẽ về muộn không được vẽ đè màn đang đứng
+     (vgbManNay, phần 01). Hai lượt tải của chính màn này thì KHM.luotTai phân xử. */
+  var conMan = vgbManNay();
   if (cho && cho.mua && cho.mua !== KHM.mua) { KHM.mua = cho.mua; KHM.d = null; KHM.sua = {}; }
   if (cho && cho.tab) KHM.tab = cho.tab;
   if (!giu || !KHM.d) {
@@ -78186,11 +78189,12 @@ async function scrKeHoachMua(cho, giu) {
     var moiNhat;
     try { moiNhat = await khmTai(); }
     catch (e) {
+      if (!conMan()) return;
       frame('Kế hoạch mua hàng', '<div class="emp"><div class="e1">⚠️</div><div class="e2">' + h(errMsg(e)) + '</div></div>');
       return;
     }
     /* Lượt tải này đã bị lượt mới hơn vượt: để lượt mới hơn vẽ. */
-    if (!moiNhat) return;
+    if (!moiNhat || !conMan()) return;
   }
   var d = KHM.d, t = d.tong || {};
   if (!d.mua) {
@@ -78318,18 +78322,18 @@ async function khmTao() {
   if (!await hoiCo('Tạo yêu cầu mua?', m.ds.length + ' nguyên liệu, tạm tính ' + money(m.tien) + ' đ' + (m.chuaGia ? ' (chưa gồm ' + m.chuaGia + ' món chưa có giá)' : '') +
     ', cần hàng ngày ' + dmy(KHM.ngay) + '.\n\nMáy lập một phiếu yêu cầu mua đã gửi. Phiếu chờ ở màn Duyệt yêu cầu mua và Gom yêu cầu mua, Thu mua chốt đơn như thường.', 'Tạo yêu cầu mua')) return;
   busy(1);
-  var r;
+  var r, conMan = vgbManNay();
   try { r = await api('vagabond.ke_hoach_mua.tao_yeu_cau_mua', { mua: KHM.mua, dong: JSON.stringify(m.ds), ngay_can: KHM.ngay }); }
   catch (e) {
     busy(0);
     baoTin(errMsg(e), 'Chưa tạo được yêu cầu mua');
     KHM.d = null;
-    return scrKeHoachMua();
+    return conMan() ? scrKeHoachMua() : null;
   }
   busy(0);
   KHM.sua = {}; KHM.d = null;
   toast('Đã tạo yêu cầu mua ' + r.phieu + ' gồm ' + r.so_mon + ' món. Mở Gom yêu cầu mua để chốt đơn.', 7000);
-  return scrKeHoachMua();
+  return conMan() ? scrKeHoachMua() : null;
 }
 
 async function khmXuat() {
@@ -78361,6 +78365,7 @@ function khmNhapExcel() {
   inp.onchange = async function () {
     var f = inp.files && inp.files[0];
     if (!f) return;
+    var conMan = vgbManNay();
     var b64 = await new Promise(function (ok) {
       var fr = new FileReader();
       fr.onload = function () { ok(String(fr.result).split(',')[1] || ''); };
@@ -78384,8 +78389,8 @@ function khmNhapExcel() {
     if (mua !== KHM.mua) return;
     KHM.d = null;
     var moiNhat;
-    try { moiNhat = await khmTai(); } catch (e3) { return scrKeHoachMua(); }
-    if (!moiNhat || mua !== KHM.mua) return;
+    try { moiNhat = await khmTai(); } catch (e3) { return conMan() ? scrKeHoachMua() : null; }
+    if (!moiNhat || mua !== KHM.mua || !conMan()) return;
     /* Số mua trong tệp chỉ điền vào ô của món còn thiếu SAU khi dự bán mới đã tính lại. */
     var sua = thu.sua || {};
     Object.keys(sua).forEach(function (k) { KHM.sua[k] = sua[k]; });

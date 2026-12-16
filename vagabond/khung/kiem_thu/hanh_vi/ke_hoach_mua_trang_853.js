@@ -222,6 +222,17 @@ function appMoi(rong) {
     bang('chip mua dang chon', a.tim('[data-khmmua]').filter(x => /(^| )on( |$)/.test(x.className)).map(x => x.getAttribute('data-khmmua')), ['Mùa khác']);
   });
 
+  await ca('8. Roi man trong luc luot tai dau con treo: cau tra loi ve muon khong ve de len man dang dung', async () => {
+    const a = appMoi();
+    a.may.giuXem = true;
+    a.chay('KHM.d = null; KHM.mua = null; KHM.sua = {}; go(function () { return scrKeHoachMua({ tab: "db" }); })'); await nghi();
+    a.chay('go(function () { frame("Màn khác", \'<div id="manKhac">khac</div>\'); })'); await nghi();
+    dung('dang dung o man khac', a.tim('#manKhac').length === 1);
+    a.may.tha(); await nghi();
+    dung('man khac con nguyen sau khi cau tra loi cu ve', a.tim('#manKhac').length === 1);
+    dung('khong co o Du ban nao bi ve len man khac', !a.o('db', 'GIA-A'));
+  });
+
   xongHet = true;
   console.log('Bo ca kiem HANH VI v853: man Ke hoach mua hang tren ca app');
   ket.loi.forEach(l => console.log('  HONG  ' + l));
