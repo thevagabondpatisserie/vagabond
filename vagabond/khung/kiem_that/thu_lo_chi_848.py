@@ -412,7 +412,7 @@ def _nap_mb_hong():
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
 
 
-@ca("v852 lô chi (Codex #815): tải riêng zip UNC khi lô chưa có bảng kết quả MB thì từ chối, không đính tờ nào; tờ khác số tham chiếu lô cũng từ chối")
+@ca("v859 lô chi (Codex #815): tải riêng zip UNC khi lô chưa có bảng kết quả MB thì từ chối, không đính tờ nào; tờ khác số tham chiếu lô cũng từ chối")
 def _nap_unc_truoc_bang():
 	import io
 	import zipfile

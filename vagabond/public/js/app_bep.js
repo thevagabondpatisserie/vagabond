@@ -29232,7 +29232,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '852';
+var APPVER = '859';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -43997,11 +43997,12 @@ async function scrHoSoTTView(name) {
       (x.hoa_don
         ? '<div class="h2">' + h(x.hoa_don) + (x.trang_thai_hd ? ' · ' + h(x.trang_thai_hd) : '') +
           ' · còn nợ ' + money(x.con_no_hien_tai) + ' đ</div>'
-        : '<div class="h2" style="color:#92400e">Chưa sinh hoá đơn mua · máy lập khi giám đốc duyệt</div>') +
+        : hsDongChuaHd(x, hs, Q, d.phu_hd_sau)) +
       /* v642: hoá đơn hoàn ứng đã nối giao dịch sao kê thì kế toán thấy ngay khoản chi nào. */
       (x.hoa_don && x.ma_giao_dich ? '<div class="h2" style="color:#0f766e">🏦 Đã chi theo sao kê: <b>' + h(x.ma_giao_dich) + '</b></div>' : '') +
       (soCT ? '<div class="h2" style="color:#0e7490">' + (mo ? '▾' : '▸') + ' ' + soCT + ' chứng từ kèm theo</div>' : '') +
-      '</div><b style="white-space:nowrap">' + money(x.so_tien) + ' đ</b></div>';
+      '</div><b style="white-space:nowrap">' + money(x.so_tien) + ' đ</b></div>' +
+      (x.hoa_don ? '' : hsNutGanHd(x, hs, Q, d.phu_hd_sau));
 
     if (mo) {
       var ct = '';
@@ -45505,6 +45506,40 @@ async function hsSauGan(maApp, kq) {
    Máy chủ tự đánh dấu khoản đủ điều kiện, tự lập bút toán bù trừ cho tờ đã
    ghi sổ. Luật và lý do nằm ở vagabond/hoa_don_sau.py. */
 
+/* Dòng chưa có hoá đơn mua. v858 (chị Dung 16/12/2026, APP-261214-000316):
+   hồ sơ Chi từ TK công ty không bao giờ sinh hoá đơn mua (chi bằng phiếu chi
+   trả trước hoặc bút toán), nên câu "máy lập khi giám đốc duyệt" ở đó là sai,
+   kể cả khi giám đốc đã duyệt. Khoản chờ hoá đơn đến sau có nút gắn ngay trên
+   dòng, cả sau khi đã thanh toán, cho kế toán và giám đốc. */
+function hsDongChuaHd(x, hs, Q, phu) {
+  Q = Q || {};
+  phu = phu || {};
+  var cho = Number(x.cho_hoa_don || 0) || Number(x.tra_truoc || 0);
+  if (hs.loai !== 'TK cong ty') {
+    return '<div class="h2" style="color:#92400e">Chưa sinh hoá đơn mua · máy lập khi giám đốc duyệt</div>';
+  }
+  if (!cho) return '<div class="h2">Chi thẳng từ tài khoản công ty · không lập hoá đơn mua</div>';
+  if (phu.du && Number(phu.da_noi || 0) > 0) {
+    return '<div class="h2" style="color:#047857">Đã gắn đủ hoá đơn đến sau · xem khối bên dưới</div>';
+  }
+  var nhan = Number(x.tra_truoc || 0)
+    ? 'Đã trả trước nhà cung cấp · chờ hoá đơn đến sau'
+    : 'Chờ hoá đơn đến sau · gắn khi nhà cung cấp gửi';
+  return '<div class="h2" style="color:#92400e">' + nhan + '</div>';
+}
+
+/* Nút gắn hoá đơn đến sau đặt NGAY DƯỚI dòng khoản, rộng hết thẻ (đặt trong
+   cột chữ của dòng thì 390 px bẻ nhãn thành ba hàng). */
+function hsNutGanHd(x, hs, Q, phu) {
+  Q = Q || {};
+  phu = phu || {};
+  if (hs.loai !== 'TK cong ty' || x.hoa_don || x.hoa_don_bo_sung) return '';
+  if (!(Number(x.cho_hoa_don || 0) || Number(x.tra_truoc || 0))) return '';
+  if (phu.du && Number(phu.da_noi || 0) > 0) return '';
+  if (!((Q.fin || Q.gd) && hs.trang_thai !== 'Huy' && hs.trang_thai !== 'Tu choi')) return '';
+  return '<div style="padding:0 14px 12px"><button class="btn gh" data-hsv="noihds" style="width:100%;margin:0;min-height:44px;font-size:14px">🧾 Gắn hoá đơn đến sau</button></div>';
+}
+
 function hsKhoiHdSau(d, hs, Q) {
   Q = Q || {};
   var phu = d.phu_hd_sau || { can: 0, da_noi: 0, con_thieu: 0, thua: 0, du: true };
@@ -45539,10 +45574,16 @@ function hsKhoiHdSau(d, hs, Q) {
       + (duoc ? '<button class="btn gh" style="margin:0;flex:0 0 auto;width:auto;padding:11px 16px;font-size:14px;color:#b42318" data-hsv="gohds|' + h(x.hoa_don) + '">Gỡ</button>' : '')
       + '</div></div>';
   });
-  if (duoc && phu.can > 0 && !phu.du) {
+  /* v858: dòng khoản chờ hoá đơn đã có nút gắn riêng thì không lặp nút ở đây. */
+  var nutDong = hs.loai === 'TK cong ty' && (d.dong || []).some(function (x) {
+    return !x.hoa_don && !x.hoa_don_bo_sung && (Number(x.cho_hoa_don || 0) || Number(x.tra_truoc || 0));
+  });
+  if (duoc && phu.can > 0 && !phu.du && !nutDong) {
     o += '<button class="btn" style="margin-top:10px" data-hsv="noihds">🧾 Nối hoá đơn đến sau</button>';
   }
-  o += '<div style="font-size:12.5px;line-height:1.6;color:#667085;margin-top:8px">Chọn được nhiều tờ cho một hồ sơ. Tờ đã ghi sổ thì máy lập bút toán bù trừ, chi phí không tính hai lần và công nợ tờ về 0.</div>';
+  o += '<div style="font-size:12.5px;line-height:1.6;color:#667085;margin-top:8px">' + (nutDong
+    ? 'Chọn được nhiều tờ cho một hồ sơ. Tờ đã ghi sổ thì máy phân bổ phiếu chi trả trước vào tờ, công nợ tờ về 0, không ghi lại sổ cũ.'
+    : 'Chọn được nhiều tờ cho một hồ sơ. Tờ đã ghi sổ thì máy lập bút toán bù trừ, chi phí không tính hai lần và công nợ tờ về 0.') + '</div>';
   return o + '</div>';
 }
 
@@ -45950,12 +45991,12 @@ function lcVeLo(lo) {
   html += '</div>';
   var lyN = (lo.chua_duyet || []).length;
   if (song && lyN) html += '<button type="button" class="card" data-lcly="1" style="display:block;width:100%;text-align:left;font:inherit;padding:10px 13px;font-size:13.5px;color:#92400e;background:#fffbeb;min-height:44px;cursor:pointer;line-height:1.5"><b>Chưa duyệt được bản ' + lo.ban + ':</b> ' + lyN + ' lệnh cần xử lý. Bấm xem.</button>';
-  /* v852: MB trừ cả lô một dòng sao kê (anh Việt 16/12/2026). */
+  /* v859: MB trừ cả lô một dòng sao kê (anh Việt 16/12/2026). */
   if (lo.gop) html += '<div class="card" data-lcgop="1" style="padding:10px 13px;font-size:13.5px;line-height:1.5;' + (lo.gop.ket_qua === 'khop' ? 'background:#ecfdf5;color:#065f46' : 'background:#fffbeb;color:#92400e') + '">' +
     lcChip(lo.gop.ket_qua === 'khop' ? 'Dòng gộp đúng tổng' : 'Dòng gộp lệch', lo.gop.ket_qua === 'khop' ? LC_MAU['Dat'] : LC_MAU['Can xem']) + ' ' + h(lo.gop.cau) + '</div>';
   html += '<div class="card" style="padding:10px 13px;background:#f9fafb;font-size:13px;color:#4b5563;line-height:1.5">' + lcChip('Chưa kiểm', LC_MAU['Chua kiem']) + ' Số dư khả dụng: xem trên MB Biz trước khi duyệt OTP.</div>';
   if (lo.mot_lenh) html += '<div class="card" style="padding:10px 13px;background:#fffbeb;font-size:13px;color:#92400e;line-height:1.5">' + h(lo.mot_lenh) + '</div>';
-  /* v852: kết quả chuyển tiền theo lô tải tay từ BIZ MBBank (anh Việt 16/12/2026). */
+  /* v859: kết quả chuyển tiền theo lô tải tay từ BIZ MBBank (anh Việt 16/12/2026). */
   if (sauChi && (Q.fin || Q.gd)) {
     var mb = lo.mb;
     html += '<div class="card" data-lcmb="1" style="padding:12px 14px;background:#eff6ff;border:1.5px solid #bfdbfe">' +
@@ -46053,7 +46094,7 @@ function lcVeLo(lo) {
   });
 }
 
-/* v852: chọn nhiều tệp kết quả MB (PDF, zip UNC). Trả mảng File. */
+/* v859: chọn nhiều tệp kết quả MB (PDF, zip UNC). Trả mảng File. */
 function lcChonTepMb() {
   return new Promise(function (res) {
     var inp = document.createElement('input');
@@ -46075,7 +46116,7 @@ function lcXemDong(lo, d, sua) {
     (d.chap_nhan ? '<div style="font-size:13px;color:#047857;margin-top:6px">Đã chấp nhận ở bản ' + lo.ban + ': ' + h(d.chap_nhan_ly_do) + '</div>' : '') + '</div>';
   var nut = '<button class="btn gh" data-hkx style="flex:1 1 40%;white-space:nowrap;margin:0;min-height:44px">Đóng</button>' +
     '<button class="btn gh" data-lcmo style="flex:1 1 40%;white-space:nowrap;margin:0;min-height:44px">Mở hồ sơ</button>';
-  /* v852: tài khoản trên hồ sơ chưa khai cho người nhận thì khai ngay trên lô, một bấm. */
+  /* v859: tài khoản trên hồ sơ chưa khai cho người nhận thì khai ngay trên lô, một bấm. */
   if (sua && d.khai_tk) nut += '<button class="btn" data-lckt style="flex:1 1 100%;margin:0;min-height:44px">+ Khai tài khoản này</button>';
   if (sua && d.ket_qua === 'Can xem' && !d.chap_nhan) nut += '<button class="btn" data-lccn style="flex:1 1 40%;white-space:nowrap;margin:0;min-height:44px">Chấp nhận</button>';
   if (sua) nut += '<button class="btn gh" data-lcbo style="flex:1 1 40%;white-space:nowrap;margin:0;min-height:44px;color:#b3261e">Bỏ khỏi lô</button>';

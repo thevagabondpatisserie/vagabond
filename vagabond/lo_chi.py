@@ -108,7 +108,7 @@ SO_NGAY_TRUNG = 30
 DONG_DAU = 3
 CAU_SO_DU = ("Số dư khả dụng: chưa kiểm. Máy chỉ thấy số dư SePay báo, không gồm "
 	"hạn mức thấu chi. Kế toán xem trên MB Biz trước khi duyệt OTP.")
-# v852: câu đầu của lý do "tài khoản chưa khai". Màn dựa vào ĐÚNG chuỗi này để
+# v859: câu đầu của lý do "tài khoản chưa khai". Màn dựa vào ĐÚNG chuỗi này để
 # hiện nút "Khai tài khoản này cho ..." trên dòng (một nguồn, ca 848 chốt).
 CAU_TK_CHUA_KHAI = "Số tài khoản trên hồ sơ không có trong danh sách tài khoản của "
 CAU_MOT_LENH = ("MB chỉ nhận tệp lô từ 2 lệnh trở lên. Lô chỉ còn 1 dòng thì chuyển "
@@ -214,7 +214,7 @@ def kiem_tk(stk, ds_tk_ncc, ncc_khac, ngan_hang_chuan, hom_nay, cd, ai="nhà cun
 def nhac_chi_nhanh(goc, chuan, cach):
 	"""Lưu ý khi máy tự quy tên ngân hàng có chi nhánh về danh mục MB. THUẦN.
 
-	v852 (kế toán 16/12/2026): hồ sơ ghi "VCB TAN BINH-PGD BAU CAT" thì máy
+	v859 (kế toán 16/12/2026): hồ sơ ghi "VCB TAN BINH-PGD BAU CAT" thì máy
 	ghi tên đúng danh mục vào tệp, không bắt kế toán chép tay, nhưng nói rõ đã
 	bỏ phần chi nhánh để người duyệt thấy."""
 	if not chuan or cach != "bo chi nhanh":
@@ -625,17 +625,15 @@ def mb_theo_lo(dong, kq):
 	return doi_chieu_mb(dong, {"dong": kq["dong"], "tong": kq.get("tong"), "so_gd": kq.get("so_gd")}, [])
 
 
-def ngay_chi_lo(kq_mb, ngay_sao_ke=None):
-	"""Ngày ghi sổ chi cho hồ sơ của lô. THUẦN.
+def ngay_chi_lo(kq_mb):
+	"""Ngày ghi sổ chi cho hồ sơ của lô khi có bảng kết quả MB. THUẦN.
 
 	Anh Việt 16/12/2026: tệp kết quả MB thường tải hôm sau, nên ngày chi lấy
-	theo ngày tạo lệnh trên MB, không theo ngày bấm. Chưa có bảng MB thì lấy
-	ngày của dòng sao kê tiền ra (ngày MB trừ tiền). Không có gì thì None
-	(thân ghi nhận dùng hôm nay như trước)."""
-	n = (kq_mb or {}).get("ngay_tao") or ""
-	if n:
-		return str(n)[:10]
-	return str(ngay_sao_ke)[:10] if ngay_sao_ke else None
+	theo ngày tạo lệnh trên MB, không theo ngày bấm. Chưa có bảng thì None:
+	thân ghi nhận tự lấy ngày dòng sao kê đã đối chiếu (v858
+	tu_ghi_nhan_app.ngay_chi_that), không tính ngày lần hai ở đây."""
+	n = str((kq_mb or {}).get("ngay_tao") or "").strip()[:10]
+	return n or None
 
 
 def gop_vao_sepay(sp, dong, g):
@@ -1486,7 +1484,7 @@ def _khai_tk_cua_ho_so(doc):
 	Trả tên Bank Account vừa tạo, hoặc "" nếu số đã có sẵn. Không sửa tài
 	khoản cũ (ncc.luu_tai_khoan thì sửa đè tài khoản mặc định; ở đây chỉ
 	THÊM, nhà cung cấp có thể có nhiều tài khoản). Ngân hàng lấy theo danh mục
-	MB, tên có chi nhánh đã được khop_ten quy về (v852)."""
+	MB, tên có chi nhánh đã được khop_ten quy về (v859)."""
 	from vagabond import ncc as mncc
 	from vagabond import ngan_hang as nh
 
@@ -1543,7 +1541,7 @@ def lech_tk_da_xem(xem, dong):
 
 @frappe.whitelist(methods=["POST"])
 def khai_tk_ncc(ma, ho_so, ban=None, stk4=None, ngan_hang=None, ten_nhan=None):
-	"""v852: một bấm khai số tài khoản trên hồ sơ cho người nhận, ngay trên lô.
+	"""v859: một bấm khai số tài khoản trên hồ sơ cho người nhận, ngay trên lô.
 
 	Kế toán 16/12/2026: dòng bị chặn "Số tài khoản trên hồ sơ không có trong
 	danh sách tài khoản của nhà cung cấp" thì phải rời lô sang màn Nhà cung cấp
@@ -1798,15 +1796,15 @@ def ghi_nhan_khop(ma):
 				# cùng cửa chọn bộ sao kê của Đối chiếu tay (bo_sao_ke_db.chon kiểm
 				# nguồn chi, phần còn lại, chủ giữ khác).
 				gd = gop["bt"]
-				ngay = ngay_chi_lo(kq_mb, _ngay_bt(gd))
+				ngay = ngay_chi_lo(kq_mb)
 				r = hs._ghi_nhan_da_tra(ten, ngay=ngay, ma_giao_dich=json.dumps([{"name": gd, "phan_bo": phai}]), gui_thu=1)
 				hs._ghi_vet(ten, "Kế toán ghi nhận đã thanh toán từ lô %s: %s đ trên dòng sao kê gộp cả lô %s, ngày chi %s." % (
-					ma, tien_vn(phai), gd, ngay or "hôm nay"))
+					ma, tien_vn(phai), gd, ngay or "theo sao kê"))
 			else:
 				gd = frappe.flags.get("vgb_tu_ghi_nhan_gd")
-				ngay = ngay_chi_lo(kq_mb, _ngay_bt(gd))
+				ngay = ngay_chi_lo(kq_mb)
 				r = hs._ghi_nhan_da_tra(ten, ngay=ngay, ma_giao_dich=gd, gui_thu=1)
-				hs._ghi_vet(ten, "Kế toán ghi nhận đã thanh toán từ lô %s: dòng sao kê %s đúng số tiền, ngày chi %s." % (ma, gd, ngay or "hôm nay"))
+				hs._ghi_vet(ten, "Kế toán ghi nhận đã thanh toán từ lô %s: dòng sao kê %s đúng số tiền, ngày chi %s." % (ma, gd, ngay or "theo sao kê"))
 			kq.append({"ho_so": ten, "ok": 1, "cau": "Đã ghi nhận, bút toán %s." % (r.get("but_toan") or "")})
 		except Exception as e:
 			frappe.db.rollback(save_point=diem)
@@ -1824,23 +1822,6 @@ def ghi_nhan_khop(ma):
 		sum(1 for x in kq if x["ok"]), sum(1 for x in kq if not x["ok"])))
 	frappe.db.commit()
 	return {"ket_qua": kq, "lo": _cho_man(lo)}
-
-
-def _ngay_bt(gd):
-	"""Ngày của dòng sao kê (Bank Transaction) theo tên; gd có thể là json bộ
-	[{name, phan_bo}] hay danh sách tên. Nhiều dòng thì ngày sớm nhất."""
-	if not gd:
-		return None
-	ten = gd
-	if isinstance(gd, str) and gd.strip()[:1] == "[":
-		try:
-			ten = [x.get("name") if isinstance(x, dict) else x for x in json.loads(gd)]
-		except Exception:
-			return None
-	ds = [t for t in (ten if isinstance(ten, (list, tuple)) else [ten]) if t]
-	ngay = [frappe.db.get_value("Bank Transaction", t, "date") for t in ds]
-	ngay = sorted(str(n) for n in ngay if n)
-	return ngay[0] if ngay else None
 
 
 def _co_bo_giu(doc):
@@ -2057,7 +2038,7 @@ def _dinh_unc_mb(ho_so, ten_tep, b, ft, ma):
 
 @frappe.whitelist(methods=["POST"])
 def nap_ket_qua_mb(ma, tep=None):
-	"""v852: kế toán tải tệp kết quả lô từ BIZ MBBank (anh Việt 16/12/2026).
+	"""v859: kế toán tải tệp kết quả lô từ BIZ MBBank (anh Việt 16/12/2026).
 
 	Nhận bảng "Thông tin chi tiết giao dịch lô" (PDF) và/hoặc tệp zip UNC lẻ
 	(mỗi lệnh một tờ). Máy đọc trạng thái từng lệnh, đối chiếu mã APP và số

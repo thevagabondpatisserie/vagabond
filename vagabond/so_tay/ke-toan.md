@@ -250,14 +250,14 @@ Từ khoá: hoá đơn đến sau, chi trước hoá đơn sau, nối hoá đơn
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Kế toán, Giám đốc | Hồ sơ thanh toán (/ho-so-thanh-toan) | [[Nối hoá đơn đến sau]] |
+| Kế toán, Giám đốc | Hồ sơ thanh toán (/ho-so-thanh-toan) | [[Gắn hoá đơn đến sau]] |
 
 Dùng khi chi thẳng từ tài khoản công ty cho nhà cung cấp mà hoá đơn chưa về (ví dụ phí dịch vụ nhân sự tháng).
 
 **Các bước**
 1. Lập hồ sơ [[Chi thẳng từ một tài khoản công ty]], ở từng khoản bật chip [[Hóa đơn đến sau thanh toán]]. Khoản này không cần chọn tài khoản Nợ.
 2. Duyệt hai cấp, chuyển tiền, bấm [[Ghi nhận đã thanh toán]].
-3. Hoá đơn về: mở hồ sơ, phần Hóa đơn đến sau thanh toán bấm [[Nối hoá đơn đến sau]], chọn tờ. Chọn được nhiều tờ.
+3. Hoá đơn về: mở hồ sơ, ở dòng khoản chờ hoá đơn bấm [[Gắn hoá đơn đến sau]], chọn tờ. Chọn được nhiều tờ. Hồ sơ đã thanh toán vẫn gắn được.
 4. Đầu hồ sơ hiện đã nối đủ, còn thiếu hay thừa.
 5. Nối nhầm: bấm [[Gỡ]] ở dòng tờ đó.
 
@@ -271,6 +271,7 @@ Dùng khi chi thẳng từ tài khoản công ty cho nhà cung cấp mà hoá đ
 **Lưu ý**
 - Tờ đã ghi sổ: lúc nối máy phân bổ phiếu chi vào tờ, 331 của tờ về 0. Tờ còn nháp: nối xong ghi sổ tờ như thường.
 - Gỡ: công nợ tờ trở lại, phiếu chi trở lại khoản trả trước, không huỷ phiếu chi.
+- Ngày thanh toán là ngày tiền ra trên sao kê, không phải ngày bấm hay ngày duyệt. Hồ sơ cũ đã sửa theo sao kê.
 - Hồ sơ đường cũ là hồ sơ đã ghi chi phí ngay lúc chi; không nối thì chi phí bị ghi hai lần.
 
 ## Cấn trừ phí sàn với công nợ sàn (Grab, Shopee, Be)

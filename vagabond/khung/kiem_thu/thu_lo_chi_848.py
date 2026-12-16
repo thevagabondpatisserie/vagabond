@@ -306,7 +306,7 @@ def _gop_theo_mb():
 	la("dòng gộp gồm cả lệnh MB báo hỏng thì lệch", g2["ket_qua"], "lech")
 
 
-@ca("v852 (Codex #815): hồ sơ sửa tiền sau khi tải bảng MB thì kết quả lưu sẵn bị đối chiếu lại theo tiền hiện tại, dòng gộp không còn chia theo số cũ")
+@ca("v859 (Codex #815): hồ sơ sửa tiền sau khi tải bảng MB thì kết quả lưu sẵn bị đối chiếu lại theo tiền hiện tại, dòng gộp không còn chia theo số cũ")
 def _mb_doi_tien():
 	b = lc.doc_bang_lo(BANG_GIA)
 	kq = {"ref": b["ref"], "tong": b["tong"], "so_gd": b["so_gd"], "dong": b["dong"],
@@ -342,11 +342,10 @@ def _mb_doi_tien():
 	dung("không hồ sơ nào nhận đúng phần riêng theo số mới", all(v["chi"] == 3299920 for v in sp1.values()))
 
 
-@ca("v852 (anh Việt 16/12): ngày chi của lô lấy theo ngày tạo lệnh trên MB, không theo ngày tải tệp; chưa có bảng thì theo ngày MB trừ tiền")
+@ca("v859 (anh Việt 16/12): ngày chi của lô lấy theo ngày tạo lệnh trên MB, không theo ngày tải tệp; chưa có bảng thì thân ghi nhận lấy ngày sao kê")
 def _ngay_tao_lenh():
 	b = lc.doc_bang_lo(BANG_GIA)
 	la("đọc ngày khởi tạo, không lấy ngày phê duyệt", b["ngay_tao"], "2026-12-15")
 	la("không có dòng ngày thì rỗng", lc.doc_bang_lo(BANG_GIA.replace("Date of creating", "Date of x"))["ngay_tao"], "")
-	la("có bảng: ngày tạo lệnh thắng ngày sao kê", lc.ngay_chi_lo({"ngay_tao": "2026-12-15"}, "2026-12-16"), "2026-12-15")
-	la("chưa có bảng: ngày dòng sao kê", lc.ngay_chi_lo({}, dt.date(2026, 12, 16)), "2026-12-16")
-	la("không có gì: để thân ghi nhận dùng hôm nay", lc.ngay_chi_lo(None, None), None)
+	la("có bảng: ngày tạo lệnh", lc.ngay_chi_lo({"ngay_tao": "2026-12-15"}), "2026-12-15")
+	la("chưa có bảng: để thân ghi nhận lấy ngày sao kê (v858)", (lc.ngay_chi_lo({}), lc.ngay_chi_lo(None)), (None, None))
