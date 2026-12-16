@@ -259,7 +259,7 @@ function scrDxSua(name) {
       : '<div class="emp" style="padding:20px"><div class="e2">Chưa có thành phần nào</div></div>') +
       (sua ? '<div class="row2"><button class="btn gh" id="dxThemCo" style="' + DX_NUT + '">+ Mã có sẵn</button>' +
         (dc ? '' : '<button class="btn gh" id="dxThemMoi" style="' + DX_NUT + '">+ Thành phần mới</button>') + '</div>' +
-        /* v853: người làm công thức tính thử trên bảng tính rồi nhập cả tệp, khỏi gõ từng dòng. */
+        /* v859: người làm công thức tính thử trên bảng tính rồi nhập cả tệp, khỏi gõ từng dòng. */
         (dc ? '' : '<div class="row2" style="margin-top:8px"><button class="btn gh" id="dxExcel" style="' + DX_NUT + '">⬆️ Nhập từ Excel</button>' +
           '<button class="btn gh" id="dxMau" style="' + DX_NUT + '">⬇️ Tải tệp mẫu</button></div>') : '');
     body += '<div class="sec">Giá vốn dự kiến</div><div class="card" style="padding:12px 13px">' + hopGia() + '</div>' + thieuGia() + ketQua();

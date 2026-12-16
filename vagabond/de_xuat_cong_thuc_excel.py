@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v853 Nhập phiếu Đề xuất công thức từ Excel (anh Việt 16/12/2026).
+"""v859 Nhập phiếu Đề xuất công thức từ Excel (anh Việt 16/12/2026).
 
 Người làm công thức thích ngồi máy tính, tính thử trên bảng tính. Thay vì gõ lại
 từng dòng trên app, tải tệp mẫu, điền hai sheet rồi bấm Nhập từ Excel trên phiếu:

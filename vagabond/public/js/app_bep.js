@@ -26155,7 +26155,7 @@ function mvVe() {
         ';border-radius:9px;padding:8px 4px;font-size:12px;font-weight:' + (on ? '800' : '600') + '">' +
         h(x[1]) + '</button>';
     }).join('') + '</div>' +
-    /* v853: Sales nhập dự bán cả mùa cho Thu mua tính nguyên liệu (màn Kế hoạch mua hàng, tab Dự bán). */
+    /* v859: Sales nhập dự bán cả mùa cho Thu mua tính nguyên liệu (màn Kế hoạch mua hàng, tab Dự bán). */
     (MV.xem === 'sp' ? '<button class="btn gh" id="mvDuBan" style="margin:0 0 10px;min-height:44px">📈 Nhập dự bán cả mùa</button>' : '');
 
   html += MV.xem === 'sp' ? mvVeSanPham(ds)
@@ -29239,7 +29239,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '853';
+var APPVER = '859';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -44004,11 +44004,12 @@ async function scrHoSoTTView(name) {
       (x.hoa_don
         ? '<div class="h2">' + h(x.hoa_don) + (x.trang_thai_hd ? ' · ' + h(x.trang_thai_hd) : '') +
           ' · còn nợ ' + money(x.con_no_hien_tai) + ' đ</div>'
-        : '<div class="h2" style="color:#92400e">Chưa sinh hoá đơn mua · máy lập khi giám đốc duyệt</div>') +
+        : hsDongChuaHd(x, hs, Q, d.phu_hd_sau)) +
       /* v642: hoá đơn hoàn ứng đã nối giao dịch sao kê thì kế toán thấy ngay khoản chi nào. */
       (x.hoa_don && x.ma_giao_dich ? '<div class="h2" style="color:#0f766e">🏦 Đã chi theo sao kê: <b>' + h(x.ma_giao_dich) + '</b></div>' : '') +
       (soCT ? '<div class="h2" style="color:#0e7490">' + (mo ? '▾' : '▸') + ' ' + soCT + ' chứng từ kèm theo</div>' : '') +
-      '</div><b style="white-space:nowrap">' + money(x.so_tien) + ' đ</b></div>';
+      '</div><b style="white-space:nowrap">' + money(x.so_tien) + ' đ</b></div>' +
+      (x.hoa_don ? '' : hsNutGanHd(x, hs, Q, d.phu_hd_sau));
 
     if (mo) {
       var ct = '';
@@ -45512,6 +45513,40 @@ async function hsSauGan(maApp, kq) {
    Máy chủ tự đánh dấu khoản đủ điều kiện, tự lập bút toán bù trừ cho tờ đã
    ghi sổ. Luật và lý do nằm ở vagabond/hoa_don_sau.py. */
 
+/* Dòng chưa có hoá đơn mua. v858 (chị Dung 16/12/2026, APP-261214-000316):
+   hồ sơ Chi từ TK công ty không bao giờ sinh hoá đơn mua (chi bằng phiếu chi
+   trả trước hoặc bút toán), nên câu "máy lập khi giám đốc duyệt" ở đó là sai,
+   kể cả khi giám đốc đã duyệt. Khoản chờ hoá đơn đến sau có nút gắn ngay trên
+   dòng, cả sau khi đã thanh toán, cho kế toán và giám đốc. */
+function hsDongChuaHd(x, hs, Q, phu) {
+  Q = Q || {};
+  phu = phu || {};
+  var cho = Number(x.cho_hoa_don || 0) || Number(x.tra_truoc || 0);
+  if (hs.loai !== 'TK cong ty') {
+    return '<div class="h2" style="color:#92400e">Chưa sinh hoá đơn mua · máy lập khi giám đốc duyệt</div>';
+  }
+  if (!cho) return '<div class="h2">Chi thẳng từ tài khoản công ty · không lập hoá đơn mua</div>';
+  if (phu.du && Number(phu.da_noi || 0) > 0) {
+    return '<div class="h2" style="color:#047857">Đã gắn đủ hoá đơn đến sau · xem khối bên dưới</div>';
+  }
+  var nhan = Number(x.tra_truoc || 0)
+    ? 'Đã trả trước nhà cung cấp · chờ hoá đơn đến sau'
+    : 'Chờ hoá đơn đến sau · gắn khi nhà cung cấp gửi';
+  return '<div class="h2" style="color:#92400e">' + nhan + '</div>';
+}
+
+/* Nút gắn hoá đơn đến sau đặt NGAY DƯỚI dòng khoản, rộng hết thẻ (đặt trong
+   cột chữ của dòng thì 390 px bẻ nhãn thành ba hàng). */
+function hsNutGanHd(x, hs, Q, phu) {
+  Q = Q || {};
+  phu = phu || {};
+  if (hs.loai !== 'TK cong ty' || x.hoa_don || x.hoa_don_bo_sung) return '';
+  if (!(Number(x.cho_hoa_don || 0) || Number(x.tra_truoc || 0))) return '';
+  if (phu.du && Number(phu.da_noi || 0) > 0) return '';
+  if (!((Q.fin || Q.gd) && hs.trang_thai !== 'Huy' && hs.trang_thai !== 'Tu choi')) return '';
+  return '<div style="padding:0 14px 12px"><button class="btn gh" data-hsv="noihds" style="width:100%;margin:0;min-height:44px;font-size:14px">🧾 Gắn hoá đơn đến sau</button></div>';
+}
+
 function hsKhoiHdSau(d, hs, Q) {
   Q = Q || {};
   var phu = d.phu_hd_sau || { can: 0, da_noi: 0, con_thieu: 0, thua: 0, du: true };
@@ -45546,10 +45581,16 @@ function hsKhoiHdSau(d, hs, Q) {
       + (duoc ? '<button class="btn gh" style="margin:0;flex:0 0 auto;width:auto;padding:11px 16px;font-size:14px;color:#b42318" data-hsv="gohds|' + h(x.hoa_don) + '">Gỡ</button>' : '')
       + '</div></div>';
   });
-  if (duoc && phu.can > 0 && !phu.du) {
+  /* v858: dòng khoản chờ hoá đơn đã có nút gắn riêng thì không lặp nút ở đây. */
+  var nutDong = hs.loai === 'TK cong ty' && (d.dong || []).some(function (x) {
+    return !x.hoa_don && !x.hoa_don_bo_sung && (Number(x.cho_hoa_don || 0) || Number(x.tra_truoc || 0));
+  });
+  if (duoc && phu.can > 0 && !phu.du && !nutDong) {
     o += '<button class="btn" style="margin-top:10px" data-hsv="noihds">🧾 Nối hoá đơn đến sau</button>';
   }
-  o += '<div style="font-size:12.5px;line-height:1.6;color:#667085;margin-top:8px">Chọn được nhiều tờ cho một hồ sơ. Tờ đã ghi sổ thì máy lập bút toán bù trừ, chi phí không tính hai lần và công nợ tờ về 0.</div>';
+  o += '<div style="font-size:12.5px;line-height:1.6;color:#667085;margin-top:8px">' + (nutDong
+    ? 'Chọn được nhiều tờ cho một hồ sơ. Tờ đã ghi sổ thì máy phân bổ phiếu chi trả trước vào tờ, công nợ tờ về 0, không ghi lại sổ cũ.'
+    : 'Chọn được nhiều tờ cho một hồ sơ. Tờ đã ghi sổ thì máy lập bút toán bù trừ, chi phí không tính hai lần và công nợ tờ về 0.') + '</div>';
   return o + '</div>';
 }
 
@@ -64119,7 +64160,7 @@ sdKhai('gom_mua', 'scrGomMua', {
   tieuDe: function (v) { var n = v && v.sua ? Object.keys(v.sua).length : 0; return n ? n + ' món đã sửa số mua' : ''; },
   luu: [function (m, a) { return m === 'vagabond.gom_mua.chot' && !gmConSuaKhac(a); }]
 });
-/* v853 Kế hoạch mua hàng (70, sau 48): chỉ giữ số mua đã sửa của đúng mùa,
+/* v859 Kế hoạch mua hàng (70, sau 48): chỉ giữ số mua đã sửa của đúng mùa,
    ghép bằng dat() vào khmKhoiPhuc. Tạo yêu cầu mua xong là hết nháp. */
 sdKhai('ke_hoach_mua', 'scrKeHoachMua', {
   ten: 'Kế hoạch mua hàng', khongO: 1,
@@ -77852,7 +77893,7 @@ async function gmChot(g) {
 }
 
 
-/* ---------- 70b. Kế hoạch mua hàng cho bánh theo mùa (v853) ----------
+/* ---------- 70b. Kế hoạch mua hàng cho bánh theo mùa (v859) ----------
    Nằm chung tệp với Gom yêu cầu mua vì số phần 00 tới 98 đã dùng hết.
 
    Thu mua đề xuất 16/12/2026: dự bán của Sales nhân công thức của bếp ra bán
@@ -79719,7 +79760,7 @@ function scrDxSua(name) {
       : '<div class="emp" style="padding:20px"><div class="e2">Chưa có thành phần nào</div></div>') +
       (sua ? '<div class="row2"><button class="btn gh" id="dxThemCo" style="' + DX_NUT + '">+ Mã có sẵn</button>' +
         (dc ? '' : '<button class="btn gh" id="dxThemMoi" style="' + DX_NUT + '">+ Thành phần mới</button>') + '</div>' +
-        /* v853: người làm công thức tính thử trên bảng tính rồi nhập cả tệp, khỏi gõ từng dòng. */
+        /* v859: người làm công thức tính thử trên bảng tính rồi nhập cả tệp, khỏi gõ từng dòng. */
         (dc ? '' : '<div class="row2" style="margin-top:8px"><button class="btn gh" id="dxExcel" style="' + DX_NUT + '">⬆️ Nhập từ Excel</button>' +
           '<button class="btn gh" id="dxMau" style="' + DX_NUT + '">⬇️ Tải tệp mẫu</button></div>') : '');
     body += '<div class="sec">Giá vốn dự kiến</div><div class="card" style="padding:12px 13px">' + hopGia() + '</div>' + thieuGia() + ketQua();

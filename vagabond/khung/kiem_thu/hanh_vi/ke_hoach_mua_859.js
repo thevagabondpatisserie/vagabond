@@ -1,6 +1,6 @@
-/* v853: màn Kế hoạch mua hàng (cuối 70-gom-mua.js) và tóm tắt nhập Excel của phiếu Đề xuất
+/* v859: màn Kế hoạch mua hàng (cuối 70-gom-mua.js) và tóm tắt nhập Excel của phiếu Đề xuất
  * công thức (72). CHẠY THẬT các hàm thuần của app trong vm, dữ liệu giả.
- * Chạy: node vagabond/khung/kiem_thu/hanh_vi/ke_hoach_mua_853.js
+ * Chạy: node vagabond/khung/kiem_thu/hanh_vi/ke_hoach_mua_859.js
  */
 'use strict';
 var fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');

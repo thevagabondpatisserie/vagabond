@@ -27,7 +27,7 @@ class VagabondMuaVu(Document):
 		hang gioi han thi mot don giu cho chua chot van la mot hop khong con
 		de ban cho nguoi khac. Khach huy thi don huy, so tu tra lai.
 		"""
-		# v853: ô Dự bán ghi thẳng từ màn Kế hoạch mua hàng. Bản ghi đang cầm có thể
+		# v859: ô Dự bán ghi thẳng từ màn Kế hoạch mua hàng. Bản ghi đang cầm có thể
 		# cũ hơn (lượt đồng bộ Pancake đọc từ vài giây trước), nên đọc lại trước khi lưu.
 		from vagabond.mua_vu import giu_du_ban
 
