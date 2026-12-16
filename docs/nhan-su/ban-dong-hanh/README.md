@@ -20,9 +20,10 @@ Chạm lần hạt được xếp hàng, mỗi nấc trượt 220 ms. Vuốt tr�
 Dây vàng nằm phía sau các hạt; ánh sáng trên hạt lớn cố định theo màn hình.
 Bộ đếm và gợi ý có nền kem mờ 85%, chữ 15 px, nổi trên canvas.
 
-Âm hạt dài 45 ms, đỉnh bộ đệm 0,28, cộng hưởng 900 Hz và 1.500 Hz nhẹ.
-Chuông có đỉnh bộ đệm 0,2; tiếng mõ giữ nguyên. Biên độ bộ đệm không phải
-âm lượng đo được trên loa. Âm chỉ mở từ thao tác người dùng; có nút tắt tiếng.
+Âm thanh tự tổng hợp trong `toan-man.js` (bảng `THANH`), không dùng bản thu. Cao độ và
+độ tắt dựng theo số đo một bản thu tiếng mõ tụng kinh: mõ trầm gọn quanh 640 Hz có
+vang phòng, chuông 318, 889, 1.644 Hz ngân khoảng 9 giây. Cứ 5 tiếng mõ kèm 1 chuông,
+đánh cùng lúc với tiếng thứ năm. Âm chỉ mở từ thao tác người dùng; có nút tắt tiếng.
 Bộ đếm chỉ tồn tại trong lượt mở, không lưu dữ liệu.
 
 ## Kiểm và xem

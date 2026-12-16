@@ -29,8 +29,14 @@ test('Hạt cái ở 18 và 36, chuông chỉ tại hạt cái', () => {
 test('8 chạm mỗi giây và hai chạm cùng lúc không bị gộp', () => {
   const { l, s, sounds } = fresh('mo');
   for (const t of [0, 125, 250, 375, 500, 625, 750, 875]) { void t; l.tap(false); }
-  assert.equal(s.dem, 8); assert.equal(s.soTiengDaPhat, 8); assert.equal(sounds.length, 8);
-  l.tap(false); l.tap(false); assert.equal(s.soTiengDaPhat, 10);
+  assert.equal(s.dem, 8); assert.equal(sounds.filter(k => k === 'mo').length, 8);
+  l.tap(false); l.tap(false); assert.equal(sounds.filter(k => k === 'mo').length, 10);
+});
+test('Cứ 5 tiếng mõ kèm đúng 1 tiếng chuông, mở lại đếm từ đầu', () => {
+  const { l, sounds } = fresh('mo');
+  for (let i = 0; i < 12; i++) l.tap(false);
+  assert.deepEqual(sounds.map(k => k === 'mo' ? 'm' : 'C').join(''), 'mmmmmCmmmmmCmm');
+  l.open('mo'); sounds.length = 0; for (let i = 0; i < 4; i++) l.tap(false); assert.ok(!sounds.includes('chuong'));
 });
 test('Tắt tiếng vẫn đếm, nút không tính và mở lại xoá lượt', () => {
   for (const man of ['mo', 'chuoi']) {
@@ -43,7 +49,7 @@ test('Tắt tiếng vẫn đếm, nút không tính và mở lại xoá lượt'
 test('Không báo đã phát khi AudioContext chưa chạy', () => { const l = taoLogic(() => false); l.open('mo'); l.tap(false); assert.equal(l.state.soTiengDaPhat, 0); });
 test('Ba bộ đệm hữu hạn, đúng độ dài, không clipping và về im lặng', () => {
   const ctx = { sampleRate: 48000, createBuffer: (ch, n, sr) => { const data = new Float32Array(n); return { length: n, duration: n / sr, getChannelData: () => data }; } };
-  for (const [kind, duration] of [['mo', .24], ['hat', .045], ['chuong', 2.5]]) {
+  for (const [kind, duration] of [['mo', .6], ['hat', .07], ['chuong', 9]]) {
     const b = taoAm(ctx, kind), a = b.getChannelData(0);
     assert.equal(b.duration, duration); assert.ok(a.some(x => Math.abs(x) > .001));
     assert.ok(a.every(x => Number.isFinite(x) && Math.abs(x) < 1)); assert.ok(Math.abs(a[a.length - 1]) < .001);
@@ -79,8 +85,8 @@ test('Lõi khe kín qua 1.260 tia, chày xoay chạm ở 60 ms',()=>{
     if(dangGo(60,true).angle!==0)throw Error('Giảm chuyển động vẫn xoay');`;
   vm.runInNewContext(h,{require,__dirname:dir});
 });
-test('Biên độ hạt 0,28, chuông 0,2',()=>{
+test('Biên độ mõ 0,8, hạt 0,28, chuông 0,2',()=>{
   const ctx={sampleRate:48000,createBuffer:(ch,n)=>{const a=new Float32Array(n);return {getChannelData:()=>a};}};
-  for(const [kind,peak] of [['hat',.28],['chuong',.2]])assert.ok(Math.abs(Math.max(...taoAm(ctx,kind).getChannelData(0).map(Math.abs))-peak)<.00001);
+  for(const [kind,peak] of [['mo',.8],['hat',.28],['chuong',.2]])assert.ok(Math.abs(taoAm(ctx,kind).getChannelData(0).reduce((m,x)=>Math.max(m,Math.abs(x)),0)-peak)<.00001);
 });
 console.log(count + ' nhóm kiểm đạt. Ca Node không thay kiểm cảm giác chạm và nghe trên iPhone thật.');

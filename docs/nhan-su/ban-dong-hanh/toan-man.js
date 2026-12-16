@@ -11,28 +11,34 @@
       move:function(p){var old=Math.floor(s.viTri+1e-7),next=Math.floor(p+1e-7);s.viTri=p;
         if(next>furthest){s.dem+=next-furthest;furthest=next;}
         if(next!==old){var dir=next>old?1:-1;for(var i=old; i!==next;){i+=dir;sound(hatCai(dir>0?i:i+1)?'chuong':'hat');}}},
-      tap:function(isButton){if(isButton||s.man==='dau')return false;if(s.man==='mo'){s.dem++;sound('mo');}else queue++;return true;},
+      tap:function(isButton){if(isButton||s.man==='dau')return false;if(s.man==='mo'){s.dem++;sound('mo');if(s.dem%5===0)sound('chuong');}else queue++;return true;},
       advance:function(time,reduced){if(!queue)return;if(started===null){started=time;from=s.viTri;}while(queue&&(reduced||time-started>=220)){this.move(Math.round(from)+1);from=s.viTri;queue--;started+=220;}if(queue){var t=clamp((time-started)/220,0,1);this.move(from+(Math.round(from)+1-from)*(t*t*(3-2*t)));}else started=null;},
       cancel:function(){queue=0;started=null;},pending:function(){return queue>0;},
       mute:function(){s.tatTieng=!s.tatTieng;return s.tatTieng;}};
   }
   // Bộ đệm mono tạo một lần; nguồn phát riêng cho mỗi chạm cho phép chồng tiếng.
+  // Tiếng tự tổng hợp, không chép bản thu. Cao độ và độ tắt theo số đo tiếng mõ, tiếng chuông chùa thật.
+  // Mỗi thành phần: tần số Hz, biên độ, hằng số tắt giây, hằng số vào giây.
+  var THANH={
+    mo:{dai:.6,dinh:.8,tp:[[640,1,.0145,.0005],[1143,.07,.012,.0005],[566,.13,.03,.002],
+      [632,.1,.14,.03],[646,.09,.14,.03],[574,.045,.15,.04],[654,.031,.13,.03],[680,.024,.12,.04],[610,.018,.15,.04],[544,.02,.14,.04]]},
+    chuong:{dai:9,dinh:.2,tp:[[317.8,.09,8,.004],[318.2,.08,8,.004],[888.9,.2,6,.003],[889.12,.17,6,.003],
+      [1644,.42,3.6,.002],[1661,.05,2.2,.002],[2569,.16,.95,.002],[3649,.05,.4,.001],[4824,.012,.2,.001]]},
+    hat:{dai:.07,dinh:.28,tp:[[900,1,.012,.0006],[1500,.24,.009,.0006],[640,.2,.016,.001]]}
+  };
   function taoAm(ctx,loai){
-    var duration=loai==='mo'?.24:loai==='chuong'?2.5:.045;
-    var buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*duration),ctx.sampleRate),out=buffer.getChannelData(0),low=0;
-    for(var i=0;i<out.length;i++){
-      var t=i/ctx.sampleRate,noise=Math.random()*2-1;low+=.16*(noise-low);var a;
-      if(loai==='mo'){
-        var phase=t+.025*.018*(1-Math.exp(-t/.018));
-        a=(Math.sin(2*Math.PI*330*phase)*.48+Math.sin(2*Math.PI*545*phase)*.23+Math.sin(2*Math.PI*820*phase)*.11)*Math.exp(-t/ .052)*(1-Math.exp(-t/.0007));
-        a+=low*.45*Math.exp(-t/.005);
-      }else if(loai==='chuong'){
-        a=(Math.sin(2*Math.PI*432*t)+.43*Math.sin(2*Math.PI*867.1*t)+.22*Math.sin(2*Math.PI*1301.7*t))*.10*(1-Math.exp(-t/.045))*Math.exp(-t/.7);
-      }else a=(Math.sin(2*Math.PI*900*t)+.24*Math.sin(2*Math.PI*1500*t)+low*.08)*Math.exp(-t/.012)*(1-Math.exp(-t/.0006));
-      out[i]=a*Math.min(1,(duration-t)/.008);
-    }if(loai!=='mo'){var peak=0;for(var j=0;j<out.length;j++)peak=Math.max(peak,Math.abs(out[j]));for(var j=0;j<out.length;j++)out[j]*=(loai==='hat'?.28:.2)/(peak||1);}return buffer;
+    var mau=THANH[loai],sr=ctx.sampleRate,buffer=ctx.createBuffer(1,Math.round(sr*mau.dai),sr),out=buffer.getChannelData(0),peak=0,i;
+    mau.tp.forEach(function(h,k){
+      // Dao động truy hồi: nhanh hơn gọi sin từng mẫu, chuông 9 giây tạo kịp ngay lúc chạm thẻ.
+      var w=2*Math.PI*h[0]/sr,pha=k?k*2.399:0,c=2*Math.cos(w),y1=Math.sin(pha-w),y2=Math.sin(pha-2*w),tat=Math.exp(-1/(h[2]*sr)),vao=Math.exp(-1/(h[3]*sr)),e=h[1],a=1;
+      for(i=0;i<out.length;i++){var y=c*y1-y2;y2=y1;y1=y;out[i]+=y*e*(1-a);e*=tat;a*=vao;}
+    });
+    var duoi=Math.min(.6,mau.dai*.25)*sr;
+    for(i=0;i<out.length;i++){out[i]*=Math.min(1,(out.length-1-i)/duoi);peak=Math.max(peak,Math.abs(out[i]));}
+    for(i=0;i<out.length;i++)out[i]*=mau.dinh/peak;
+    return buffer;
   }
-  function dangGo(age,reduced){var p=age<0||age>=320?0:age<=60?age/60:1-(age-60)/260;p=reduced?0:p;return {p:p,angle:.58*p,bodyY:-.6*p,tailY:.4*p,closed:age>=0&&age<260};}
+  function dangGo(age,reduced){var p=age<0||age>=320?0:age<=60?age/60:1-(age-60)/260;p=reduced?0:p;return {p:p,angle:.58*p,bodyY:-.6*p,tailY:-.6*p,closed:age>=0&&age<260};}
   var apiExport={dangGo:dangGo,taoAm:taoAm,taoLogic:taoLogic,dichTha:dichTha,hatCai:hatCai};global.TOAN_MAN=apiExport;
   if(typeof module!=='undefined')module.exports=apiExport;
   if(typeof document==='undefined')return;
@@ -40,7 +46,7 @@
   function unlock(){
     try{
       if(!ctx){var A=global.AudioContext||global.webkitAudioContext;if(!A)return;ctx=new A();
-        compressor=ctx.createDynamicsCompressor();compressor.threshold.value=-16;compressor.knee.value=15;compressor.ratio.value=5;compressor.attack.value=.002;compressor.release.value=.12;
+        compressor=ctx.createDynamicsCompressor();compressor.threshold.value=-5;compressor.knee.value=6;compressor.ratio.value=4;compressor.attack.value=.002;compressor.release.value=.12;
         master=ctx.createGain();master.gain.value=.8;master.connect(compressor);compressor.connect(ctx.destination);
         buffers={mo:taoAm(ctx,'mo'),hat:taoAm(ctx,'hat'),chuong:taoAm(ctx,'chuong')};
       }
@@ -48,7 +54,7 @@
       var silent=ctx.createBufferSource();silent.buffer=ctx.createBuffer(1,1,ctx.sampleRate);silent.connect(master);silent.start();silent.onended=function(){silent.disconnect();};
     }catch(e){document.getElementById('loi').hidden=false;document.getElementById('loi').textContent='Thiết bị chưa mở được âm thanh. Bạn vẫn có thể lần hạt và gõ.';}
   }
-  function play(kind){if(!ctx||!buffers||ctx.state!=='running')return false;var source=ctx.createBufferSource();source.buffer=buffers[kind];source.playbackRate.value=kind==='mo'?1+(Math.random()-.5)*.04:1;source.connect(master);source.start();source.onended=function(){source.disconnect();};return true;}
+  function play(kind){if(!ctx||!buffers||ctx.state!=='running')return false;var source=ctx.createBufferSource();source.buffer=buffers[kind];source.playbackRate.value=kind==='mo'?1+(Math.random()-.5)*.012:1;source.connect(master);source.start();source.onended=function(){source.disconnect();};return true;}
   var logic=taoLogic(play),s=logic.state;
   apiExport.trangThai=function(){return {man:s.man,dem:s.dem,viTri:s.viTri,soTiengDaPhat:s.soTiengDaPhat,tatTieng:s.tatTieng};};
   var reduced=matchMedia('(prefers-reduced-motion: reduce)'),san=document.getElementById('san'),home=document.getElementById('dau'),canvas=document.getElementById('hinh'),counter=document.getElementById('dem'),hint=document.getElementById('goi-y');
