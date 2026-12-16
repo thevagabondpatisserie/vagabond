@@ -619,13 +619,15 @@ KHOA_DEM_DIEN = "vagabond:dien_tu_chat:"
 
 def _mon_cho_ai():
 	"""Món đang bán cho trợ lý chọn mã: món bán trong 90 ngày qua và món mới sửa trong 30 ngày
-	(món mùa vụ chưa bán lần nào). Tối đa 300 món."""
-	return frappe.db.sql("""select it.name ma, it.item_name ten, it.standard_rate gia from `tabItem` it
+	(món mùa vụ chưa bán lần nào). Tối đa 300 món.
+	v874: chọn 300 món mới sửa nhất như cũ rồi XẾP THEO MÃ, để danh sách đưa AI giống từng byte giữa
+	các lượt (đọc cache), không nhảy thứ tự mỗi khi ai đó sửa một món."""
+	return sorted(frappe.db.sql("""select it.name ma, it.item_name ten, it.standard_rate gia from `tabItem` it
 		where it.disabled = 0 and it.is_sales_item = 1 and it.has_variants = 0 and ifnull(it.standard_rate, 0) > 0
 		and (it.modified >= date_sub(curdate(), interval 30 day) or exists (select 1 from `tabSales Invoice Item` i
 			join `tabSales Invoice` s on s.name = i.parent where i.item_code = it.name and s.docstatus = 1
 			and s.posting_date >= date_sub(curdate(), interval 90 day)))
-		order by it.modified desc limit 300""", as_dict=True)
+		order by it.modified desc limit 300""", as_dict=True), key=lambda m: str(m.get("ma") if isinstance(m, dict) else getattr(m, "ma", "")))
 
 
 def so_dien_hom_nay():
@@ -679,6 +681,7 @@ def dien_tu_chat(ht=None):
 def hoi_dien(tin, ds_mon, them="", moc_don=None):
 	"""Câu gửi trợ lý để trích phiếu đặt (một nguồn cho nút Điền từ chat và v777 tự điền):
 	hôm nay, khung giờ giao, món đang bán, phần them (v777: câu mẫu), rồi hội thoại.
+	v874: trả mo_hinh_ai.HaiPhan (phần không đổi trong ngày, phần đổi theo lượt); .chuoi() ra chữ cũ.
 	moc_don (#716): đơn trước đã lên thì tách PHẦN CŨ (chỉ để tóm tắt, xếp loại) khỏi PHẦN MỚI
 	(chỉ trích phiếu đặt từ tin khách ở đây). Máy chủ vẫn kiểm lại căn cứ từng ô (loc_dien)."""
 	from frappe.utils import nowdate
@@ -693,10 +696,14 @@ def hoi_dien(tin, ds_mon, them="", moc_don=None):
 			"Sales sẽ tự chọn dùng lại đơn trước):\n%s") % (t.nhan_ngay(moc_don), t.dong_hoi_thoai(cu), t.dong_hoi_thoai(moi) or "(chưa có tin)")
 	else:
 		hoi = t.dong_hoi_thoai(tin)
-	return "Hôm nay: %s.\nKHUNG GIỜ GIAO: %s.\n\nMÓN (mã | tên | giá):\n%s\n%s\nHỘI THOẠI (cũ trước, mới sau; đầu dòng là lúc gửi tin):\n%s" % (
+	from vagabond import mo_hinh_ai
+
+	# v874: phần đầu (ngày, khung giờ, món) giống nhau cho mọi hội thoại trong ngày nên đọc cache;
+	# câu mẫu, lượt hiện tại và hội thoại đổi theo lượt nên nằm sau.
+	on_dinh = "Hôm nay: %s.\nKHUNG GIỜ GIAO: %s.\n\nMÓN (mã | tên | giá):\n%s\n" % (
 		t.nhan_ngay(nowdate(), co_gio=False), ", ".join(tang_qua_don.KHUNG_GIO),
-		"\n".join("%s | %s | %s" % (m.ma, m.ten or m.ma, int(m.gia or 0)) for m in ds_mon) or "(chưa có)",
-		them, hoi)
+		"\n".join("%s | %s | %s" % (m.ma, m.ten or m.ma, int(m.gia or 0)) for m in ds_mon) or "(chưa có)")
+	return mo_hinh_ai.HaiPhan(on_dinh, "%s\nHỘI THOẠI (cũ trước, mới sau; đầu dòng là lúc gửi tin):\n%s" % (them, hoi))
 
 
 def moc_don_cua(ht):

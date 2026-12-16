@@ -223,6 +223,15 @@ def dung():
 		# chỉnh, Thay thế), máy dựng tờ từ M-Invoice ghi vào đó.
 		{"fieldname": "custom_trang_thai_hddt", "fieldtype": "Data", "label": "Trạng thái HĐĐT", "read_only": 1, "insert_after": "custom_minvoice_id"},
 	])
+	# v859: huỷ mềm trên Đơn mua hàng, site thật có bốn ô này (staging/cau_truc_cu.json).
+	# duyet_ycmh.boi_canh_hang đọc po.vgb_huy để bỏ đơn đã huỷ khỏi số đang chờ về;
+	# bench thiếu thì màn Duyệt yêu cầu mua và Kế hoạch mua hàng nổ Unknown column.
+	_truong("Purchase Order", [
+		{"fieldname": "vgb_huy", "fieldtype": "Check", "label": "Đã huỷ", "read_only": 1, "insert_after": "supplier"},
+		{"fieldname": "vgb_huy_ly_do", "fieldtype": "Small Text", "label": "Lý do huỷ", "read_only": 1, "insert_after": "vgb_huy"},
+		{"fieldname": "vgb_huy_luc", "fieldtype": "Datetime", "label": "Huỷ lúc", "read_only": 1, "insert_after": "vgb_huy"},
+		{"fieldname": "vgb_huy_boi", "fieldtype": "Data", "label": "Người huỷ", "read_only": 1, "insert_after": "vgb_huy"},
+	])
 	# v666: ô "hoá đơn gốc" của M-Invoice ("KH C26TGP - So 33387 - Ngay ..."),
 	# site thật có; hoá đơn mua điều chỉnh tìm tờ gốc bằng ô này.
 	_truong("MInvoice Invoice", [{"fieldname": "hd_goc", "fieldtype": "Data", "label": "Hoá đơn gốc", "insert_after": "trang_thai"}])

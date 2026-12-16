@@ -64,6 +64,15 @@ TT_THIEU = "Thiếu tệp"
 # hỏng đủ số lần này thì thành Việc cần làm cho Thu mua (Codex #560).
 SO_LAN_THU = 5
 TIEN_TO_XML = "XMLHD-"
+# v839 (Thu mua báo 16/12/2026): Thu mua tự đóng dòng thư trên Việc cần làm (đã tải về đính tay,
+# hoặc không cần). Dòng đóng không còn là việc; nhịp khớp không đụng tới trạng thái này.
+TT_DONG = "Đã xử lý tay"
+# v839: thư chỉ có đường dẫn hay chỉ PDF chỉ là việc trong HAN_THU_TAY ngày; quá hạn thì hồ sơ
+# thanh toán đã đi bằng bản M-Invoice vẽ lại, tải về không còn tác dụng. Dòng chờ khớp chỉ báo khi
+# đã quá 3 ngày và còn trong cửa sổ nhịp khớp lại tự động (khop_lai, 30 ngày).
+HAN_THU_TAY = 14
+HAN_CHO_KHOP = (3, 30)
+CACH_DONG = {"da_dinh": "Đã tải về đính tay", "khong_can": "Không cần"}
 
 
 # ================================================================== THUẦN
@@ -332,6 +341,55 @@ def nhan_tep(ten_tep):
 	return "xml" if t.endswith(".xml") else "pdf" if t.endswith(".pdf") else None
 
 
+_TIEU_DE_SO = re.compile(r"(?:hoá|hóa)\s*đơn(?:\s*điện\s*tử)?\s*(?:số|no\.?)\s*[:#]?\s*([A-Z0-9/-]*\d[A-Z0-9/-]*)", re.I)
+_TIEU_DE_NCC = re.compile(r"^(.*?)\s+(?:gửi|gởi|thông\s*báo|phát\s*hành)\b", re.I)
+
+
+def tach_tieu_de(tieu_de):
+	"""(tên nhà cung cấp, số hoá đơn) đọc từ tiêu đề thư, chuỗi rỗng khi không đọc được. THUẦN.
+
+	Thư chỉ có đường dẫn không có XML nên dòng không có ten_ban, so_hd; thẻ Việc cần làm trước
+	v839 hiện mã dòng (chuỗi máy sinh) nên Thu mua không biết thư của ai. Tiêu đề hay gặp:
+	"<NCC> gửi hoá đơn điện tử số <số> cho <người mua>", "<Hệ thống>: <NCC> thông báo phát hành
+	hoá đơn điện tử số <số> (...)"."""
+	t = re.sub(r"\s+", " ", str(tieu_de or "")).strip()
+	m = _TIEU_DE_SO.search(t)
+	so = m.group(1) if m else ""
+	ncc = ""
+	m = _TIEU_DE_NCC.search(t)
+	if m:
+		ncc = m.group(1)
+		if ":" in ncc:
+			ncc = ncc.rsplit(":", 1)[1]
+		ncc = ncc.strip(" -:|")[:140]
+	return ncc, so
+
+
+def con_la_viec(trang_thai, ngay_tao, hom_nay):
+	"""Dòng hoá đơn thư này còn là việc của Thu mua trên Việc cần làm không. THUẦN.
+	ngay_tao, hom_nay là date. Thư chỉ đường dẫn, chỉ PDF: trong HAN_THU_TAY ngày (tính cả hôm nay
+	là ngày 0). Chờ khớp, thiếu tệp: đã quá HAN_CHO_KHOP[0] ngày và còn trong HAN_CHO_KHOP[1] ngày."""
+	if not ngay_tao or not hom_nay:
+		return False
+	tuoi = (hom_nay - ngay_tao).days
+	if trang_thai in (TT_LINK, TT_LOI):
+		return 0 <= tuoi <= HAN_THU_TAY
+	if trang_thai in (TT_CHO, TT_THIEU):
+		return HAN_CHO_KHOP[0] < tuoi <= HAN_CHO_KHOP[1]
+	return False
+
+
+def tieu_dong(ten_ban, so_hd, tieu_de):
+	"""Chữ đậm trên thẻ: "<NCC> · HĐ <số>". THUẦN. Dòng có XML đã có ten_ban, so_hd; dòng chỉ
+	đường dẫn thì đọc từ tiêu đề thư. Không đọc được gì thì dùng chính tiêu đề, không bao giờ mã dòng."""
+	ncc, so = tach_tieu_de(tieu_de)
+	ncc = (ten_ban or "").strip() or ncc
+	so = (so_hd or "").strip() or so
+	if ncc and so:
+		return "%s · HĐ %s" % (ncc, so)
+	return ncc or (("HĐ " + so) if so else "") or (str(tieu_de or "").strip()[:140] or "Thư hoá đơn không tiêu đề")
+
+
 # ================================================================== CHẠM HỆ
 
 import frappe  # noqa: E402
@@ -499,7 +557,8 @@ def _ung_vien(hd):
 def _ghi_thu_hong(uid, so_lan):
 	"""Thư đọc hỏng đủ SO_LAN_THU lần: một dòng Lỗi để Thu mua tìm thư và đính tay."""
 	frappe = _frappe()
-	if frappe.db.exists(DT, {"uid": str(uid), "trang_thai": TT_LOI}):
+	# v839: dòng Lỗi Thu mua đã đóng tay (Đã xử lý tay) cũng tính là đã có, không sinh lại dòng mới.
+	if frappe.db.exists(DT, {"uid": str(uid), "trang_thai": ["in", [TT_LOI, TT_DONG]]}):
 		return
 	doc = frappe.get_doc({"doctype": DT, "trang_thai": TT_LOI, "uid": str(uid),
 		"tieu_de": "Thư UID %s máy đọc không được" % uid,
@@ -620,7 +679,11 @@ def khop(ten, bo_sung=False):
 	from vagabond.minvoice_tep import ten_tep_pdf
 
 	frappe = _frappe()
-	d = frappe.get_doc(DT, ten)
+	# Codex #809 (loại 1): đọc cả dòng BẰNG phép khoá (for update), cùng khoá với nút đóng (dong). Đọc
+	# khoá trả bản mới nhất đã lưu; SELECT thường sau khoá vẫn có thể thấy ảnh chụp cũ của giao dịch
+	# (MariaDB REPEATABLE READ, ảnh mở từ get_all của _khop_lai). Thu mua vừa đóng thư (Đã xử lý tay)
+	# thì nhịp khớp thấy trạng thái đó và dừng, không ghi Thiếu tệp đè, không mất ghi chú người đóng.
+	d = frappe.get_doc(DT, ten, for_update=True)
 	if d.trang_thai not in ((TT_CHO, TT_THIEU, TT_DINH) if bo_sung else (TT_CHO, TT_THIEU)):
 		return 0
 	hd = {"mst_ban": d.mst_ban, "so": d.so_hd, "ky_hieu": d.ky_hieu}
@@ -686,26 +749,100 @@ def _khop_lai(so_ngay):
 	return n
 
 
-def viec(vai):
-	"""Việc cần làm cho Thu mua: thư chỉ có đường dẫn, thư chỉ PDF, dòng chờ khớp
-	quá 3 ngày (M-Invoice không có tờ nào khớp)."""
-	frappe = _frappe()
+NHOM_VIEC = {
+	TT_LINK: "Thư chỉ có đường dẫn: tải hoá đơn về đính tay",
+	TT_LOI: "Thư chỉ có PDF: đính tay vào hoá đơn mua",
+	TT_CHO: "Chưa khớp hoá đơn M-Invoice sau 3 ngày",
+	TT_THIEU: "Còn thiếu tệp",
+}
+
+
+def _ngay_tao(r):
+	return frappe.utils.getdate(r.get("gui_luc") or r.get("creation"))
+
+
+def viec(vai, chi_ma=None):
+	"""Việc cần làm cho Thu mua: thư chỉ có đường dẫn, thư chỉ PDF (trong HAN_THU_TAY ngày), dòng
+	chờ khớp quá 3 ngày (M-Invoice không có tờ nào khớp, tới HAN_CHO_KHOP ngày).
+
+	v839: trước đây lấy 50 dòng CŨ NHẤT không hạn ngày (thư từ 13/08 đứng mãi trên màn, thư mới
+	bị đẩy ra ngoài) và thẻ hiện mã dòng. Nay đọc đủ mọi dòng trong cửa sổ (sổ mẫu lỗi loại 2),
+	mới nhất trước, thẻ ghi tên nhà cung cấp và số hoá đơn; Thu mua tự đóng bằng nút trên màn thư.
+	chi_ma: ca bench truyền đúng các dòng của ca để không đọc thư thật."""
 	from vagabond.ho_so_tt import VAI_LAP
-	from vagabond import viec_tu_dong as vtd
 
 	if not (set(vai or ()) & VAI_LAP):
 		return []
+	from vagabond import viec_tu_dong as vtd
+
+	hn = frappe.utils.getdate(frappe.utils.nowdate())
+	tu = frappe.utils.add_days(hn, -max(HAN_THU_TAY, HAN_CHO_KHOP[1]) - 1)
+	loc = {"trang_thai": ["in", list(NHOM_VIEC)], "creation": [">=", str(tu)]}
+	if chi_ma is not None:
+		loc["name"] = ["in", list(chi_ma) or [""]]
 	ra = []
-	han = frappe.utils.add_days(frappe.utils.nowdate(), -3)
-	for r in frappe.get_all(DT, filters={"trang_thai": ["in", [TT_LINK, TT_LOI, TT_CHO, TT_THIEU]]},
-			fields=["name", "tieu_de", "trang_thai", "so_hd", "ten_ban", "gui_luc", "creation", "ghi_chu"], order_by="creation asc", limit_page_length=50):
-		if r.trang_thai in (TT_CHO, TT_THIEU) and str(r.creation)[:10] > str(han):
+	for r in frappe.get_all(DT, filters=loc, fields=["name", "tieu_de", "trang_thai", "so_hd", "ten_ban", "gui_luc",
+			"creation", "ghi_chu"], order_by="creation desc", limit_page_length=0):
+		if not con_la_viec(r.trang_thai, _ngay_tao(r), hn):
 			continue
-		phu = {TT_LINK: "Thư chỉ có đường dẫn, tải hoá đơn về đính tay", TT_LOI: r.get("ghi_chu") or "Thư chỉ có PDF, đính tay vào hoá đơn mua",
-			TT_CHO: "Chưa khớp hoá đơn M-Invoice nào sau 3 ngày", TT_THIEU: r.get("ghi_chu") or "Còn thiếu tệp"}[r.trang_thai]
-		ra.append(vtd.dong_viec("hoa_don_thu", r.name, r.ten_ban or r.tieu_de or "Hoá đơn trong thư",
-			"%s%s" % (phu, (" · HĐ " + r.so_hd) if r.so_hd else ""), r.gui_luc or r.creation, False))
+		phu = {TT_LOI: r.get("ghi_chu") or "Đính PDF trong thư vào hoá đơn mua", TT_THIEU: r.get("ghi_chu") or "Còn thiếu tệp"}.get(
+			r.trang_thai, "Chạm để mở đường dẫn, tải hoá đơn về" if r.trang_thai == TT_LINK else "M-Invoice chưa có tờ nào khớp")
+		d = vtd.dong_viec("hoa_don_thu", r.name, NHOM_VIEC[r.trang_thai], phu, str(r.gui_luc or r.creation or "")[:10], False)
+		d["tieu"] = tieu_dong(r.ten_ban, r.so_hd, r.tieu_de)
+		ra.append(d)
 	return ra
+
+
+
+
+def _kiem_xu_ly():
+	from vagabond.ho_so_tt import VAI_LAP
+
+	if not (set(frappe.get_roles()) & VAI_LAP):
+		frappe.throw("Thư hoá đơn nhà cung cấp chỉ mở cho Thu mua và Kế toán.", frappe.PermissionError)
+
+
+@frappe.whitelist()
+def xem(ten):
+	"""v839: màn một thư hoá đơn cho Thu mua (Việc cần làm), thay cho mở form Desk mà vai Thu mua
+	không có quyền đọc. Chỉ đọc."""
+	_kiem_xu_ly()
+	d = frappe.get_doc(DT, ten)
+	tep = frappe.get_all("File", filters={"attached_to_doctype": DT, "attached_to_name": ten},
+		fields=["file_name", "file_url"], order_by="creation asc", limit_page_length=0)
+	return {
+		"ma": d.name, "tieu": tieu_dong(d.ten_ban, d.so_hd, d.tieu_de), "tieu_de": d.tieu_de or "",
+		"nguoi_gui": d.nguoi_gui or "", "gui_luc": str(d.gui_luc or d.creation or "")[:16],
+		"trang_thai": d.trang_thai, "ghi_chu": d.ghi_chu or "",
+		"duong_dan": [x.strip() for x in str(d.duong_dan or "").splitlines() if x.strip()],
+		"tep": tep, "hoa_don_mua": d.hoa_don_mua or "",
+		"dong_duoc": 1 if d.trang_thai in NHOM_VIEC else 0,
+	}
+
+
+@frappe.whitelist(methods=["POST"])
+def dong(ten, cach, ly_do=None):
+	"""v839: Thu mua đóng dòng thư trên Việc cần làm: đã tải hoá đơn về đính tay, hoặc không cần
+	(ghi lý do). Khoá dòng trước khi đọc trạng thái (sổ mẫu lỗi loại 1): hai người bấm cùng lúc
+	thì người sau nhận câu "đã xử lý", không ghi đè ghi chú của người trước (loại 4)."""
+	_kiem_xu_ly()
+	if cach not in CACH_DONG:
+		frappe.throw("Chọn Đã tải về đính tay hoặc Không cần.")
+	ly_do = re.sub(r"\s+", " ", str(ly_do or "")).strip()[:200]
+	if cach == "khong_can" and not ly_do:
+		frappe.throw("Ghi ngắn vì sao không cần, để kế toán đọc lại được.")
+	r = frappe.db.sql("select trang_thai from `tab%s` where name=%%s for update" % DT, ten, as_dict=True)
+	if not r:
+		frappe.throw("Không tìm thấy thư hoá đơn %s." % ten)
+	if r[0].trang_thai not in NHOM_VIEC:
+		return {"ok": 1, "da_xu_ly": 1, "trang_thai": r[0].trang_thai}
+	from frappe.utils import get_fullname, now_datetime
+
+	ghi = "%s · %s · %s" % (CACH_DONG[cach], get_fullname(frappe.session.user), now_datetime().strftime("%d/%m/%Y %H:%M"))
+	if ly_do:
+		ghi += " · " + ly_do
+	frappe.db.set_value(DT, ten, {"trang_thai": TT_DONG, "ghi_chu": ghi[:500]}, update_modified=True)
+	return {"ok": 1, "trang_thai": TT_DONG}
 
 
 @frappe.whitelist(methods=["POST"])

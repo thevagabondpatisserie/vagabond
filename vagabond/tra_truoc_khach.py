@@ -150,27 +150,51 @@ def phan_bo(can, nguon):
 	return ra, max(0.0, con_can)
 
 
-def tong_so(nap, giu_cho):
+def giu_hoan(nguon, hoan_cho):
+	"""Bớt `con` của các nguồn cọc Giám đốc (cờ coc_gd), cũ trước, cho phần đang chờ hoàn. THUẦN.
+
+	Sửa tại chỗ, trả số chưa giữ được (lớn hơn 0 là cọc không đủ cho yêu cầu hoàn).
+	"""
+	con_giu = tron(hoan_cho)
+	for n in sorted([x for x in nguon or [] if x.get("coc_gd")],
+			key=lambda x: (chuoi(x.get("ngay")), chuoi(x.get("ten")))):
+		if con_giu <= 0:
+			break
+		lay = min(tron(n.get("con")), con_giu)
+		n["con"] = tron(n.get("con")) - lay
+		con_giu -= lay
+	return max(0.0, con_giu)
+
+
+def tong_so(nap, giu_cho, hoan_cho=0, da_hoan=0):
 	"""Gộp số dư của một khách. THUẦN.
 
 	`nap` là list {docstatus, tong, con}: tổng tiền phiếu và phần chưa cấn.
 	`giu_cho` là tổng các đơn nháp đang chọn trả bằng số dư.
+	`hoan_cho` (v851) là các yêu cầu hoàn cọc chưa ghi sổ: tiền đang chờ trả
+	khách thì đơn mới không trừ vào được nữa.
+	`da_hoan` (v851) là phần đã hoàn và đã cấn vào phiếu nạp: phần chưa cấn
+	giảm vì hoàn chứ không phải vì đơn trừ, nên không tính vào "đã trừ".
 	"""
 	da_nap = sum(tron(x.get("tong")) for x in nap or [] if int(x.get("docstatus") or 0) == 1)
 	con = sum(tron(x.get("con")) for x in nap or [] if int(x.get("docstatus") or 0) == 1)
 	cho = sum(tron(x.get("tong")) for x in nap or [] if int(x.get("docstatus") or 0) == 0)
 	g = tron(giu_cho)
+	hc = tron(hoan_cho)
+	dh = tron(da_hoan)
 	return {
 		"da_nap": da_nap,
-		"da_tru": max(0.0, da_nap - con),
+		"da_tru": max(0.0, da_nap - con - dh),
+		"da_hoan": dh,
 		"con_chua_can": con,
 		"cho_ghi_so": cho,
 		"giu_cho": g,
-		"kha_dung": max(0.0, con - g),
+		"hoan_cho": hc,
+		"kha_dung": max(0.0, con - g - hc),
 		# Dùng được NGAY khi chọn trên màn: tính cả phiếu nạp còn chờ kế toán
 		# ghi sổ, để Sales không phải đứng chờ. Lúc ghi sổ đơn thì chỉ cấn
 		# được vào phiếu đã ghi sổ, thiếu là chặn và nói rõ vì sao.
-		"kha_dung_tam": max(0.0, con + cho - g),
+		"kha_dung_tam": max(0.0, con + cho - g - hc),
 	}
 
 
@@ -398,6 +422,21 @@ TRUONG_MOI = {
 				"chọn được ngay trên màn Số dư trả trước, không cần mở Cài đặt."
 			),
 		},
+		{
+			# v851 (Codex #819): SePay buộc TK cá nhân trỏ sổ cái nhóm 141, còn ô trên
+			# thường là 1388, nên không nhận TK Giám đốc theo sổ cái được. Khai thẳng.
+			"fieldname": "tk_nh_ca_nhan_gd",
+			"label": "Tài khoản ngân hàng cá nhân Giám đốc",
+			"fieldtype": "Link",
+			"options": "Bank Account",
+			"insert_after": "tk_gd_thu_ho",
+			"description": (
+				"Tài khoản ngân hàng cá nhân của Giám đốc đã nối sao kê. Khi Giám đốc "
+				"chuyển trả cọc cho khách từ tài khoản này, đúng số tiền và mã phiếu "
+				"hoàn cọc, máy tự ghi sổ. Chưa chọn thì kế toán đính ảnh chuyển khoản "
+				"và bấm Đã chuyển trên phiếu."
+			),
+		},
 	],
 }
 
@@ -519,14 +558,23 @@ def _dong_giu_cho(khach=None, tru=None, cty=None):
 	return ra
 
 
-def so_du_khach(khach, tru=None, cty=None):
+def _hoan(khach=None, cty=None, tru_hoan=None):
+	"""(đang chờ, đã hoàn) theo khách, từ phiếu hoàn cọc (v851). Một nguồn: hoan_coc."""
+	from vagabond import hoan_coc
+
+	return hoan_coc.tong_cho(khach, tru=tru_hoan, cty=cty), hoan_coc.tong_da_hoan(khach, cty=cty)
+
+
+def so_du_khach(khach, tru=None, cty=None, tru_hoan=None):
 	"""Số dư của một khách trong một công ty. `tru` là tên đơn đang xét, không
 	tính giữ chỗ của chính nó. `cty` là công ty của đơn; không truyền thì là
-	công ty app lập hoá đơn."""
+	công ty app lập hoá đơn. `tru_hoan` là phiếu hoàn cọc đang xét, không
+	tính chính nó vào phần đang chờ hoàn (v851)."""
 	cty = cty or _cong_ty()
 	nap = cac_phieu_nap(khach, cty)
 	giu = _dong_giu_cho(khach, tru=tru, cty=cty)
-	return tong_so(nap, sum(g["so"] for g in giu))
+	cho, da = _hoan(khach, cty, tru_hoan)
+	return tong_so(nap, sum(g["so"] for g in giu), cho.get(khach, 0), da.get(khach, 0))
 
 
 # ------------------------------------------------------------------- hooks
@@ -670,8 +718,13 @@ def can_tru_khi_ghi_so(doc, method=None):
 			continue
 		ngay = frappe.db.get_value(r.reference_type, r.reference_name, "posting_date")
 		khoa = "%s|%s|%s" % (r.reference_type, r.reference_name, r.get("reference_row") or "")
-		nguon.append({"loai": r.reference_type, "ten": khoa, "con": flt(r.amount), "ngay": str(ngay or "")})
+		nguon.append({"loai": r.reference_type, "ten": khoa, "con": flt(r.amount), "ngay": str(ngay or ""),
+			"coc_gd": r.reference_type == JE and frappe.db.get_value(JE, r.reference_name, O_NGUON) == "gd_thu_ho"})
 		theo[khoa] = r
+	# v851: phần cọc vào TK cá nhân Giám đốc đang chờ hoàn thì đơn không cấn vào
+	# (giữ đúng các dòng cũ nhất, cùng thứ tự hoan_coc cấn lúc ghi sổ hoàn).
+	cho_hoan, _da = _hoan(doc.get("customer"), doc.get("company"))
+	giu_hoan(nguon, cho_hoan.get(doc.get("customer"), 0))
 	chia, thieu = phan_bo(can, nguon)
 	if thieu > 0:
 		s = so_du_khach(doc.get("customer"), cty=doc.get("company"))
@@ -802,12 +855,13 @@ def ds(tim=""):
 	for g in giu:
 		if g["customer"] in theo:
 			theo[g["customer"]]["giu"] += g["so"]
+	hoan_cho, da_hoan = _hoan()
 	q = chuoi(tim).lower()
 	ra = []
 	for o in theo.values():
 		if q and q not in (o["ten"] + " " + o["khach"]).lower():
 			continue
-		s = tong_so(o["nap"], o["giu"])
+		s = tong_so(o["nap"], o["giu"], hoan_cho.get(o["khach"], 0), da_hoan.get(o["khach"], 0))
 		s.update({"khach": o["khach"], "ten": o["ten"], "lan_cuoi": o["lan_cuoi"]})
 		ra.append(s)
 	ra.sort(key=lambda x: (-x["kha_dung_tam"], x["ten"]))
@@ -857,10 +911,39 @@ def so_khach(khach):
 			if g.get("custom_pancake_display_id") else "Đơn %s" % g["name"],
 			"trang_thai": "Giữ chỗ, chờ ghi sổ đơn", "cho": 1,
 		})
+	# v851: phiếu hoàn cọc của khách (chờ chuyển, đã ghi sổ, đã huỷ).
+	from vagabond import hoan_coc
+
+	cac_hoan = hoan_coc.cua_khach(khach)
+	for hc in cac_hoan:
+		if hc["trang_thai"] == hoan_coc.TT_HUY:
+			continue
+		ghi = hc["trang_thai"] == hoan_coc.TT_GHI_SO
+		dong.append({
+			"loai": "hoan", "ngay": (hc["ngay_ghi_so"] if ghi else hc["ngay"])[:10],
+			"chung_tu": hc["name"], "doctype": hoan_coc.DT, "so": hc["so_tien"],
+			"ghi_chu": "Hoàn cọc, chuyển trả từ TK cá nhân Giám đốc",
+			"trang_thai": hc["nhan_tt"], "cho": 0 if ghi else 1,
+		})
 	dong.sort(key=lambda x: (x["ngay"], x["loai"]), reverse=True)
-	s = tong_so(nap, sum(g["so"] for g in giu))
+	cho, da = _hoan(khach)
+	s = tong_so(nap, sum(g["so"] for g in giu), cho.get(khach, 0), da.get(khach, 0))
 	s.update({"khach": khach, "ten": frappe.db.get_value("Customer", khach, "customer_name"),
-		"dong": dong, "la_ke_toan": 1 if _la_ke_toan() else 0})
+		"dong": dong, "la_ke_toan": 1 if _la_ke_toan() else 0,
+		"hoan": [h for h in cac_hoan if h["trang_thai"] in hoan_coc.TT_MO]})
+	# Cọc vào TK cá nhân Giám đốc còn hoàn được bao nhiêu, và hợp đồng đã thu đủ (nếu có).
+	try:
+		toi_da, con_coc, _s = hoan_coc._toi_da(khach)
+		s["hoan_duoc"] = toi_da
+		s["coc_du"] = hoan_coc._hop_dong_du(khach, con_coc)
+	except Exception as e:
+		from vagabond.loi_csdl import chet_giao_dich
+
+		if chet_giao_dich(e):
+			raise
+		frappe.log_error(frappe.get_traceback(), "tra_truoc_khach: so_khach hoan coc")
+		s["hoan_duoc"] = 0
+		s["coc_du"] = None
 	return s
 
 

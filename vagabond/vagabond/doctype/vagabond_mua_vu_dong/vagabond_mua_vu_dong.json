@@ -16,6 +16,9 @@
   "sx_dau_mua",
   "san_xuat",
   "nha_in_giao",
+  "du_ban",
+  "du_ban_luc",
+  "du_ban_boi",
   "khong_tran",
   "tran_ngay",
   "da_giao",
@@ -102,6 +105,26 @@
    "fieldtype": "Int",
    "in_list_view": 1,
    "label": "Tong nha in giao"
+  },
+  {
+   "fieldname": "du_ban",
+   "fieldtype": "Int",
+   "label": "Dự bán cả mùa",
+   "read_only": 1,
+   "description": "Sales nhập trên app, màn Kế hoạch mua hàng, tab Dự bán. Máy nhân công thức ra nguyên liệu phải mua. Ô này không sửa trên Desk."
+  },
+  {
+   "fieldname": "du_ban_luc",
+   "fieldtype": "Datetime",
+   "label": "Dự bán nhập lúc",
+   "read_only": 1,
+   "description": "Có giờ ở đây nghĩa là đã nhập dự bán, kể cả khi số là 0."
+  },
+  {
+   "fieldname": "du_ban_boi",
+   "fieldtype": "Data",
+   "label": "Dự bán nhập bởi",
+   "read_only": 1
   },
   {
    "fieldname": "khong_tran",
@@ -194,7 +217,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-11-26 12:00:00.000000",
+ "modified": "2026-12-16 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Mua Vu Dong",

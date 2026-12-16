@@ -245,6 +245,8 @@ LOC_LIEN_KET = {
 	# tra_truoc_khach.tao_phieu_nap (v607): tài khoản tài sản chi tiết, không
 	# theo dõi đối tượng (phải thu Giám đốc thu hộ).
 	"tk_gd_thu_ho": {"company": "@cong_ty", "is_group": 0, "disabled": 0, "root_type": "Asset"},
+	# hoan_coc._tk_gd (v851): TK ngân hàng cá nhân Giám đốc, không phải TK công ty.
+	"tk_nh_ca_nhan_gd": {"is_company_account": 0, "disabled": 0},
 	# tai_khoan_btp.loi_tai_khoan: Stock, chi tiết, còn dùng, VND.
 	"tk_ton_btp_cap1": {"company": "@cong_ty", "is_group": 0, "disabled": 0, "account_type": "Stock", "account_currency": "VND"},
 	"tk_ton_btp_cap2": {"company": "@cong_ty", "is_group": 0, "disabled": 0, "account_type": "Stock", "account_currency": "VND"},

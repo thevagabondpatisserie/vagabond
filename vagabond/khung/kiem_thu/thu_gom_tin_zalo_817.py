@@ -29,12 +29,13 @@ def _node(ma, *thamso):
 	return json.loads(r.stdout)
 
 
-@ca("v817 danh mục gom: 138 mã nguồn đều có mã gom cùng bộ phận, đúng 34 loại, không trùng mã nguồn")
+@ca("v817 danh mục gom: mọi mã nguồn đều có mã gom cùng bộ phận, đúng 35 loại (v838 thêm C7), không trùng mã nguồn")
 def _danh_muc():
 	la("mọi mã nguồn có mã gom", sorted(set(kz.TIN) - set(kz.GOP)), [])
 	la("không có mã gom cho mã không còn", sorted(set(tin_gop.LOAI_CUA_MA) - set(kz.TIN)), [])
-	la("đúng 34 loại gom", len({g.split("_")[0] for g in kz.TIN_GOP}), 34)
-	la("đủ 34 loại của kế hoạch", sorted({g.split("_")[0] for g in kz.TIN_GOP}), sorted(tin_gop.LOAI_MOI))
+	# v838: thêm C7 "Máy hỏng, quá hạn vệ sinh" (sổ Thiết bị và bảo trì, bao_tri.py).
+	la("đúng 35 loại gom", len({g.split("_")[0] for g in kz.TIN_GOP}), 35)
+	la("đủ 35 loại của kế hoạch", sorted({g.split("_")[0] for g in kz.TIN_GOP}), sorted(tin_gop.LOAI_MOI))
 	dung("ít dòng tích hơn hẳn 138", len(kz.TIN_GOP) <= 60)
 	la("mã gom không trùng mã nguồn", sorted(set(kz.TIN_GOP) & set(kz.TIN)), [])
 	for g, v in kz.TIN_GOP.items():

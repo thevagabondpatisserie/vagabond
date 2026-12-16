@@ -31,23 +31,44 @@ Tự đặt mật khẩu mới qua thư, dùng cả khi mới được cấp tà
 - Thư không tới dù đã chờ: nhờ quản lý mở hồ sơ bạn, bấm [[Gửi lại thư mời đặt mật khẩu]].
 
 ## Tải lại app khi có bản mới
-Từ khoá: tải lại app, bản mới, cập nhật app, app cũ, refresh, reload, dải cam Tải lại, QR in thiếu, mã QR chỉ còn một góc
+Từ khoá: tải lại app, bản mới, cập nhật app, app cũ, refresh, reload, nút tải lại, chấm đỏ, bong bóng bản mới, QR in thiếu, mã QR chỉ còn một góc
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Mọi nhân viên, nhất là máy quầy mở app cả ngày | Mọi màn của app | [[🔄 Tải lại]] |
+| Mọi nhân viên, nhất là máy quầy mở app cả ngày | Mọi màn của app | [[Tải lại ngay]] |
 
-Trước đây: app nạp một lần lúc mở trang. Máy để mở qua đêm thì vẫn chạy bản cũ, bản sửa lỗi không tới (ví dụ mã QR trên phiếu tạm tính in ra chỉ còn một góc dù đã sửa).
-Từ nay: vài phút một lần app hỏi hệ thống có bản mới chưa. Đang ở trang chủ thì app tự tải lại. Đang làm dở một màn thì hiện dải cam trên cùng.
+Vài phút một lần app hỏi hệ thống có bản mới chưa. Đang ở trang chủ, không soạn dở phiếu nào thì app tự tải lại. Đang làm dở một màn thì trên đầu trang hiện nút tròn xanh đậm có chấm đỏ (cạnh nút Trang chủ), kèm bong bóng nói bản mới có mấy điều mới, mấy việc cho bộ phận của bạn.
 
 **Các bước**
-1. Thấy dải cam "Hệ thống đã có bản app mới", lưu xong việc đang làm (đơn, phiếu).
-2. Bấm [[🔄 Tải lại]].
+1. Thấy nút tròn có chấm đỏ và bong bóng "Bản mới vNNN đã lên", lưu xong việc đang làm (đơn, phiếu).
+2. Muốn đọc trước: bấm [[Xem]] trên bong bóng, hoặc bấm nút tròn. Bảng Bản mới hiện Có gì mới và Việc của bạn.
+3. Bấm [[Tải lại ngay]].
 
 **Lưu ý**
+- Bấm [[Để sau]] thì bong bóng gọn lại, nút tròn vẫn chấm đỏ tới khi tải lại.
 - Phiếu đang soạn dở được lưu nháp trước khi tải lại, mở lại ở mục Phiếu đang soạn dở trên trang chủ.
 - Máy in QR thiếu ô: tải lại app rồi in lại phiếu.
 - Muốn biết máy đang chạy bản nào: mở Tài khoản, dòng cuối ghi Bản app và Giao diện mới hay Giao diện cũ.
+
+## Xem Có gì mới và việc của bộ phận sau mỗi bản
+Từ khoá: có gì mới, bản tin phát hành, việc cần làm sau cập nhật, tính năng mới, các bản đã lên, phát hành, release notes, changelog
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Bảng Bản mới, màn Các bản đã lên | [[Đã đọc]], [[Xem các bản trước ›]] |
+
+Mỗi bản mới lên app có vài dòng Có gì mới và việc cần làm theo bốn bộ phận: Sales / Quầy, Bếp / Kho, Kế toán / Thu mua, Marketing. Bạn chỉ thấy mở sẵn việc của bộ phận mình (theo ô Bộ phận trên tài khoản); bộ phận khác gọn thành một dòng đếm số việc, bấm mới mở.
+
+**Các bước**
+1. Tải lại xong (hay app tự tải ở trang chủ), bảng "Đã lên bản vNNN" hiện một lần. Đọc Việc của bạn.
+2. Bấm "Xem hướng dẫn" dưới một việc để mở đúng mục sổ tay của việc đó.
+3. Bấm [[Đã đọc]]. Bảng không hiện lại cho bản này trên máy này.
+4. Xem lại các bản trước: bấm [[Xem các bản trước ›]] cuối bảng, hoặc lúc nào cũng vào được từ Sổ tay, ô Các bản đã lên ở đầu danh sách chương. Màn Các bản đã lên lọc được Có việc, theo bộ phận và 7 ngày, 30 ngày.
+
+**Lưu ý**
+- Giám đốc, Vận hành và tài khoản chưa ghi bộ phận thấy việc của cả bốn bộ phận.
+- Sai bộ phận: nhờ quản trị hệ thống sửa ô Bộ phận trên tài khoản.
+- Bản chỉ sửa lỗi ngầm thì bảng không hiện.
 
 ## Đổi mật khẩu khi đang đăng nhập
 Từ khoá: đổi mật khẩu, thay mật khẩu, change password, update password, mật khẩu cũ, mật khẩu mới, đổi pass, update-password
@@ -390,6 +411,45 @@ Thông báo bắn cho người phải xử lý bước kế tiếp, theo chức 
 | Trình duyệt đang chặn thông báo của trang này | Vào cài đặt của trình duyệt, mục Thông báo của trang, bật lại. Trình duyệt không hỏi lần hai |
 | Phải thêm app ra màn hình chính trước đã. | Làm bước 1 |
 | Trình duyệt này không có Web Push. | Dùng Safari trên iPhone hoặc Chrome trên Android |
+
+## Nhận tin việc qua Zalo riêng
+Từ khoá: nối Zalo, nhận tin việc qua Zalo, Zalo riêng, mã nối, bot nhắc việc, không vào nhóm Zalo, tin việc của bộ phận, ngừng nhận tin Zalo
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên có bộ phận | Nhận tin việc qua Zalo (/nhan-tin-viec-qua-zalo) | [[Mở Zalo]] |
+
+Nối Zalo của mình với bot nhắc việc MỘT lần. Từ đó máy tự nhắn riêng việc của bộ phận mình, không cần vào nhóm Zalo, không ai phải thêm bot.
+
+**Các bước**
+1. Trang chủ, ô [[Cài đặt]], bấm [[Nhận tin việc qua Zalo]].
+2. Bấm [[Mở Zalo]] để mở chat với bot nhắc việc.
+3. Gõ mã 4 số trên màn (Mã nối của bạn) vào chat, bấm Gửi. Mã dùng được 30 phút.
+4. Bot trả lời "Đã nối" và màn đổi sang Đã nối Zalo. Bấm [[Gửi thử cho tôi]] để thử.
+
+Đã nối thì bấm từng loại tin để tắt hay bật lại. Không muốn nhận nữa thì bấm [[Ngừng nhận]]. Zalo không gửi được thì máy báo bằng chuông app, nên nên bật cả [[Bật thông báo trên máy này]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Tài khoản chưa gắn bộ phận | Nhờ quản lý mở tài khoản, chọn ô Phòng ban |
+| Bot không trả lời "Đã nối" | Mã quá 30 phút hoặc gõ sai: bấm [[Lấy mã mới]] |
+
+## Xem ai đã nhận tin Zalo riêng
+Từ khoá: ai đã nối Zalo, ai chưa nối Zalo, nhắc nối Zalo, Zalo từ chối, đường mở bot, danh sách nhận tin Zalo
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, Quản lý cửa hàng, Quản trị | Ai đã nhận tin Zalo (/ai-da-nhan-tin-zalo) | [[Nhắc người chưa nối]] |
+
+Xem từng nhân viên đã nối Zalo riêng chưa, lần gửi gần nhất có bị Zalo từ chối không. Màn trống tới khi nhân viên tự nối.
+
+**Các bước**
+1. Trang chủ, ô [[Cài đặt]], bấm [[Ai đã nhận tin Zalo]].
+2. Lọc bằng chip Đã nối, Chưa nối, Zalo từ chối, chip bộ phận và chip ngày.
+3. Bấm [[Nhắc người chưa nối]]: máy gửi chuông app cho người có bộ phận mà chưa nối.
+
+Quản trị hệ thống dán đường mở chat với bot (dạng https://zalo.me/...) một lần ở ô cuối màn, bấm [[Lưu đường mở bot]]. Chưa dán thì nút Mở Zalo của nhân viên không mở được bot.
 
 ## Chọn tin Zalo cho từng nhóm nhận tin
 Từ khoá: nhóm Zalo, nhóm nhận tin, chọn tin nhận, tìm tin Zalo, tin Zalo nội bộ, 34 loại tin, giờ im, mã nhóm, thêm nhóm Zalo, không nhận được tin Zalo

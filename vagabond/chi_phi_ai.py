@@ -116,7 +116,8 @@ def ghi(viec, mo_hinh, usage):
 		frappe.enqueue("vagabond.chi_phi_ai.ghi_dong", queue="short", enqueue_after_commit=False,
 			viec=T.ma_viec(viec), mo_hinh=str(mo_hinh or "")[:140], usage=dict(
 				input_tokens=t["vao"], output_tokens=t["ra"], cache_read_input_tokens=t["doc_cache"],
-				cache_creation_input_tokens=t["ghi_cache"]),
+				cache_creation_input_tokens=t["ghi_cache"],
+				cache_creation={"ephemeral_1h_input_tokens": t["ghi_cache_1h"]}),
 			luc=str(frappe.utils.now_datetime()), nguoi=frappe.session.user if frappe.session else None)
 	except Exception:
 		pass

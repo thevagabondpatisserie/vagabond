@@ -28,7 +28,7 @@
    khai lai `var st` nen keepCss() cua nen goi appendChild voi doi tuong
    trang thai, nem loi o moi man (Codex #412 F2, bench 37013787339). Ca kiem
    thu_so_tay_554.py `_khong_trung_ten` chot khong cho trung ten lan nua. */
-var stS = { d: null, chuong: '', tim: '', mo: {} };
+var stS = { d: null, chuong: '', tim: '', mo: {}, moTen: '' };
 
 function stCss() {
   if (document.getElementById('stCss')) return;
@@ -217,12 +217,22 @@ function stDsHtml() {
   var d = stS.d || { chuong: [] };
   if (stS.tim.trim()) {
     var kq = stLoc(d, stS.tim);
+    if (stS.moTen) {
+      kq.forEach(function (x) { if (x.m.ten === stS.moTen) stS.mo[x.k] = 1; });
+      stS.moTen = '';
+    }
     return kq.length
       ? kq.slice(0, 40).map(function (x) { return stTheMuc(x.c, x.m, x.k, 1); }).join('')
       : '<div class="stRong">Chưa có mục nào khớp. Thử chữ khác, hoặc hỏi trợ lý.</div>';
   }
   if (!stS.chuong) {
-    return '<div class="stLuoi">' + (d.chuong || []).map(function (c) {
+    /* v854 (Codex #817): lối vào thường trực màn Các bản đã lên, để đọc lại
+       Có gì mới và việc của các bản trước giữa hai lần phát hành. */
+    var bm = typeof scrBmCacBan === 'function'
+      ? '<button type="button" class="stO" data-stbm="1" style="display:block;width:100%;min-height:56px;margin:0 0 10px;border:0;text-align:left;font:inherit">' +
+        '<div class="stOt">Các bản đã lên</div><div class="stOs" style="font-size:13px">Có gì mới và việc của từng bộ phận ở mỗi bản</div></button>'
+      : '';
+    return bm + '<div class="stLuoi">' + (d.chuong || []).map(function (c) {
       return '<div class="stO" data-stc="' + h(c.ma) + '"><div class="stOt">' + h(c.ten) + '</div>' +
         '<div class="stOs">' + (c.muc || []).length + ' việc</div></div>';
     }).join('') + '</div>';
@@ -231,6 +241,13 @@ function stDsHtml() {
   (d.chuong || []).forEach(function (x) { if (x.ma === stS.chuong) c = x; });
   return c ? (c.muc || []).map(function (m, j) { return stTheMuc(c, m, c.ma + ':' + j, 0); }).join('')
     : '<div class="stRong">Không thấy chương này.</div>';
+}
+
+/* v854: mở thẳng một mục theo đúng tên (nút Xem hướng dẫn trong bảng Bản mới,
+   73-ban-moi.js). Tìm theo tên rồi mở sẵn mục trùng tên. */
+function stMoMuc(ten) {
+  stS.tim = ten || ''; stS.chuong = ''; stS.mo = {}; stS.moTen = ten || '';
+  go(scrSoTay);
 }
 
 function stChipHtml() {
@@ -254,6 +271,7 @@ function stVe() {
     });
   }
   if (body) body.onclick = function (e) {
+    if (e.target.closest('[data-stbm]')) { go(scrBmCacBan); return; }
     var c = e.target.closest('[data-stc]');
     if (c) { stS.chuong = c.dataset.stc; stS.tim = ''; stS.mo = {}; stVe(); return; }
     var m = e.target.closest('[data-stk]');

@@ -7,6 +7,10 @@ phóng to rồi cắt) ra y hệt ảnh; bằng mã hiện tại (ảnh điểm 
 Máy quầy chạy bản cũ vì trang mở từ hôm trước, app không biết có bản mới.
 
 Ca kiểm chạy THẬT tệp 73-ban-moi.js trong node với trang giả, không dò chuỗi.
+
+v854 (anh Việt 16/12/2026, phương án A): dải cam thay bằng nút tải lại tròn
+trên đầu trang, bong bóng và bảng Bản mới. Ca chạy trên DOM giả dom_gia.js
+(hanh_vi/ban_moi_847.js) để bấm thật các nút.
 """
 
 import io
@@ -40,74 +44,107 @@ def _may_chu():
 	la("tệp không có thì -1, không lỗi", p.doc_so("/khong/co/tep.js"), -1)
 
 
-_NODE = r"""
-var vm = require('vm'), fs = require('fs');
-function moi(o) {
-  var ss = {}, nav = [], the = { vgb: { style: {} } };
-  var c = {
-    APPVER: o.appver, S: o.S, hardNav: function () { nav.push(1); },
-    sessionStorage: { getItem: function (k) { return k in ss ? ss[k] : null; }, setItem: function (k, v) { ss[k] = String(v); } },
-    document: { hidden: false, addEventListener: function () {},
-      getElementById: function (id) { return the[id] || null; },
-      createElement: function () { return { offsetHeight: 56, setAttribute: function () {}, set innerHTML(v) { this._h = v; } }; },
-      body: { appendChild: function (d) { the[d.id] = d; the.vgbBanMoiTai = {}; } } },
-    setInterval: function () {}, Date: Date, parseInt: parseInt, isFinite: isFinite, String: String
-  };
-  c.scrHome = function () {};
-  if (o.trangChu) c.S.stack = [c.scrHome];
-  vm.createContext(c);
-  vm.runInContext(fs.readFileSync(TEP, 'utf8'), c);
-  c.nav = nav; c.the = the; c.ss = ss;
-  return c;
-}
-var kq = {};
-var a = moi({ appver: '656', S: { stack: [], draft: null }, trangChu: 1 });
-kq.can = [a.banMoiCanTai('656', 657), a.banMoiCanTai('657', 657), a.banMoiCanTai('657', -1), a.banMoiCanTai('657', 'x'), a.banMoiCanTai('657', 658)];
-kq.trangChu = a.banMoiXuLy(657); kq.trangChuNav = a.nav.length; kq.trangChuDai = !!a.the.vgbBanMoi;
-// Tải lại xong mà mã vẫn cũ (cùng phiên thẻ): không tải lặp, chỉ hiện dải.
-kq.lan2 = a.banMoiXuLy(657); kq.lan2Nav = a.nav.length; kq.lan2Dai = !!a.the.vgbBanMoi;
-var b = moi({ appver: '656', S: { stack: [function () {}, function () {}], draft: null } });
-kq.dangLam = b.banMoiXuLy(657); kq.dangLamNav = b.nav.length; kq.dangLamDai = !!b.the.vgbBanMoi;
-// Codex #565: dải không được che thanh tiêu đề, khung app phải lùi xuống.
-kq.khungTop = b.the.vgb.style.top || '';
-// Mở một màn từ trang chủ: trang chủ nằm dưới đáy chồng, màn đang làm ở trên.
-var g = moi({ appver: '656', S: { stack: [], draft: null }, trangChu: 1 });
-g.S.stack.push(function () {});
-kq.trenTrangChu = g.banMoiXuLy(657); kq.trenTrangChuNav = g.nav.length;
-var d = moi({ appver: '656', S: { stack: [], draft: { items: [1] } }, trangChu: 1 });
-kq.phieuDo = d.banMoiXuLy(657); kq.phieuDoNav = d.nav.length;
-var e = moi({ appver: '657', S: { stack: [], draft: null }, trangChu: 1 });
-kq.bangNhau = e.banMoiXuLy(657); kq.bangNhauNav = e.nav.length; kq.bangNhauDai = !!e.the.vgbBanMoi;
-var f = moi({ appver: '656', S: { stack: [], draft: null }, trangChu: 1 });
-kq.mayChuLoi = f.banMoiXuLy(undefined);
-process.stdout.write(JSON.stringify(kq));
-"""
+_KQ = {}
 
 
-@ca("v657 bản mới: trang chủ thì tự tải lại một lần, đang làm thì chỉ hiện dải báo")
+def _chay():
+	"""Chạy node một lần cho cả bộ ca, nhớ kết quả."""
+	if "k" in _KQ:
+		return _KQ["k"]
+	goc = os.path.join(_goc(), "vagabond")
+	tep = os.path.join(goc, "public", "js", "bep", "73-ban-moi.js")
+	js = os.path.join(goc, "khung", "kiem_thu", "hanh_vi", "ban_moi_847.js")
+	r = subprocess.run(["node", js, tep], capture_output=True, text=True, timeout=60)
+	dung("node chạy được: " + r.stderr[-400:], r.returncode == 0)
+	_KQ["k"] = json.loads(r.stdout) if r.returncode == 0 else None
+	return _KQ["k"]
+
+
+@ca("v657 bản mới: trang chủ thì tự tải lại một lần, đang làm thì chỉ báo")
 def _trang():
-	tep = os.path.join(_goc(), "vagabond", "public", "js", "bep", "73-ban-moi.js")
-	r = subprocess.run(["node", "-e", "var TEP=%s;%s" % (json.dumps(tep), _NODE)],
-		capture_output=True, text=True, timeout=60)
-	dung("node chạy được: " + r.stderr[-300:], r.returncode == 0)
-	if r.returncode:
+	k = _chay()
+	if not k:
 		return
-	k = json.loads(r.stdout)
 	la("so số bản", k["can"], [True, False, False, False, True])
-	la("trang chủ, máy chủ mới hơn: tự tải lại", [k["trangChu"], k["trangChuNav"], k["trangChuDai"]], ["tai", 1, False])
-	la("tải rồi mà vẫn cũ: không tải lặp, hiện dải", [k["lan2"], k["lan2Nav"], k["lan2Dai"]], ["bao", 1, True])
-	la("đang làm một màn: không tự tải, hiện dải", [k["dangLam"], k["dangLamNav"], k["dangLamDai"]], ["bao", 0, True])
-	la("màn mở chồng lên trang chủ: không tự tải", [k["trenTrangChu"], k["trenTrangChuNav"]], ["bao", 0])
-	la("dải hiện thì khung app lùi xuống đúng chiều cao dải, không che nút Quay lại", k["khungTop"], "56px")
-	la("phiếu soạn dở ở trang chủ: không tự tải", [k["phieuDo"], k["phieuDoNav"]], ["bao", 0])
-	la("cùng số bản: không làm gì", [k["bangNhau"], k["bangNhauNav"], k["bangNhauDai"]], ["giu", 0, False])
+	la("trang chủ, máy chủ mới hơn: tự tải lại, không gắn nút", k["trangChu"], ["tai", 1, False])
+	la("tải rồi mà vẫn cũ: không tải lặp, hiện nút tròn", k["lan2"], ["bao", 1, True])
+	la("màn mở chồng lên trang chủ: không tự tải", k["trenTrangChu"], ["bao", 0])
+	la("phiếu soạn dở ở trang chủ: không tự tải", k["phieuDo"], ["bao", 0])
+	la("cùng số bản: không làm gì", k["bangNhau"], ["giu", 0, False])
 	la("máy chủ không trả số: không làm gì", k["mayChuLoi"], "giu")
 
 
-@ca("v657 bản mới: dải báo có nút cao 44 điểm, chữ theo quy tắc chữ")
-def _dai():
+@ca("v854 bản mới: nút tròn chen vào đầu trang trước nút Trang chủ, bong bóng nói điều mới và việc của bộ phận mình")
+def _nut_bong_bong():
+	k = _chay()
+	if not k:
+		return
+	la("đang làm dở: báo, không tải", k["dangLam"], ["bao", 0])
+	la("nút tròn đứng sau Quay lại, trước Trang chủ", k["thuTuNut"], ["vgbBack", "vgbBanMoiNut", "vgbHome", "vgbAcc"])
+	la("không còn dải cam, khung app không bị đẩy xuống", [k["khongDaiCu"], k["khungTop"]], [True, ""])
+	dung("trước khi có bản tin, bong bóng vẫn báo và có nút Tải lại ngay",
+		"Có bản mới v848" in k["bbTruocTin"] and "Tải lại ngay" in k["bbTruocTin"])
+	la("hỏi bản tin một lần, gửi bộ phận của tài khoản", [k["goiTin"], "tu=847&den=848&bo_phan=B%E1%BA%BFp%20Baker%20-%20TV" in k["thamSo"]], [1, True])
+	dung("bong bóng: số điều mới và số việc của Bếp / Kho: " + k["bb"],
+		"2 điều mới" in k["bb"] and "1 việc cho Bếp / Kho" in k["bb"])
+	la("vẽ lại đầu trang không gắn trùng nút", k["motNut"], 1)
+
+
+@ca("v854 bảng Bản mới: việc của mình mở sẵn, bộ phận khác gọn một dòng, Để sau, Tải lại ngay, Xem hướng dẫn")
+def _bang():
+	k = _chay()
+	if not k:
+		return
+	la("bấm Xem: bong bóng gọn lại cho số bản này", [k["bbSauXem"], k["bbGhiDong"]], [False, "848"])
+	dung("bảng có Có gì mới và Việc của bạn · Bếp / Kho: " + k["bangChu"][:200],
+		k["coBang"] and "Có gì mới" in k["bangChu"] and "Việc của bạn · Bếp / Kho" in k["bangChu"]
+		and "Việc bếp một." in k["bangChu"] and "Việc quầy một." not in k["bangChu"])
+	la("bộ phận khác gọn lại, nhóm không có việc không bấm được", k["nhomKhac"],
+		[["Sales / Quầy", "false", False], ["Kế toán / Thu mua", "false", True], ["Marketing", "false", True]])
+	la("bấm Sales / Quầy thì mở ra thấy việc", k["moQuay"], ["true", True])
+	la("Xem hướng dẫn: mở đúng mục sổ tay, đóng bảng, tính đã đọc", k["moMuc"], ["muc:Mục B", False, "848"])
+	la("Tải lại ngay: tải một lần, ghi đã thử số này", k["taiLai"], [1, "848"])
+	la("Để sau: đóng bảng, chưa tính đã đọc, bong bóng không hiện lại, nút tròn còn", k["deSau"], [False, "", False, True])
+	la("mất mạng: bảng báo bằng chữ, vẫn có Tải lại ngay", k["loi"], [True, True])
+	la("Codex #817: Tải lại ngay trên bong bóng không tính đã đọc", k["bbTai"], [1, ""])
+	la("Codex #817: bảng chưa hiện nội dung thì Tải lại ngay không tính đã đọc", k["bangTaiChuaVe"], [1, ""])
+	la("Codex #817: Sổ tay có lối vào thường trực Các bản đã lên", k["soTay"],
+		[True, "Các bản đã lên Có gì mới và việc của từng bộ phận ở mỗi bản"])
+	dung("khi đang tìm trong Sổ tay thì không chen ô này", not k["soTayKhiTim"])
+
+
+@ca("v854 sau khi tải: bảng Đã lên hiện một lần, bản sửa ngầm không hiện, đang làm dở thì chờ")
+def _sau_tai():
+	k = _chay()
+	if not k:
+		return
+	la("lần đầu ở trang chủ: mở bảng", k["sauTai1"], "mo")
+	dung("bảng ghi ngày giờ lên app và nút Đã đọc: " + k["sauTaiChu"][:120],
+		"Đã lên app 19/11 lúc 22:10" in k["sauTaiChu"] and "Đã đọc" in k["sauTaiChu"])
+	la("Đã đọc ghi số bản", k["sauTaiDoc"], "848")
+	la("lần sau không mở lại", k["sauTai2"], "da_doc")
+	la("bản sửa ngầm: không mở bảng, vẫn ghi đã đọc", k["ngam"], ["rong", False, "848"])
+	la("đang làm dở: chờ về trang chủ", k["cho"], "cho")
+	la("Codex #817: mất mạng thì nhịp sau thử lại và mở bảng", k["thuLaiSauLoi"], [0, False, 1, True])
+
+
+@ca("v854 màn Các bản đã lên: lọc trạng thái, bộ phận, khoảng ngày, ô tìm; gộp nhiều bản")
+def _cac_ban():
+	k = _chay()
+	if not k:
+		return
+	la("lọc", k["loc"], {"tatCa": [848, 846, 840], "coViec": [848, 840], "coViecBep": [848],
+		"bayNgay": [848], "baMuoi": [848, 846], "tim": [846], "timSo": [840]})
+	la("ngày ngắn", k["ngay"], ["16/12 22:35", "", ""])
+	la("gộp hai bản: đủ điều mới, đủ việc, thêm nhóm lạ, câu bong bóng khi thấy mọi nhóm", k["gop"],
+		[2, 2, ["Bếp / Kho", "Marketing"], [848, 847], ["2 điều mới, gồm M1", "Có việc cho 2 bộ phận"]])
+
+
+@ca("v854 bản mới: chữ và nút theo luật giao diện")
+def _chu():
 	js = _doc("vagabond/public/js/bep/73-ban-moi.js")
-	dung("nút Tải lại cao 44", "min-height:44px" in js and "🔄 Tải lại</button>" in js)
-	dung("gọi phần mềm là hệ thống", "Hệ thống đã có bản app mới" in js)
+	dung("nút cao 44 điểm", js.count("min-height:44px") >= 2 and "width:44px;height:44px" in js)
+	dung("gọi phần mềm là hệ thống hoặc app, không gọi tên người", "anh Việt" not in js.split("*/", 1)[1])
 	dung("hỏi thẳng máy chủ, không qua api() để không bật màn đăng nhập",
-		"fetch('/api/method/vagabond.phien_ban_app.hien_tai" in js)
+		"fetch('/api/method/vagabond.phien_ban_app.hien_tai" in js and "fetch('/api/method/vagabond.phien_ban_app.' + ham" in js)
+	dung("không còn dải cam cũ", "vgbBanMoi'" not in js and "🔄 Tải lại</button>" not in js)
