@@ -12,11 +12,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v834
+- Lãi và quảng cáo Food App: GrabFood, ShopeeFood
+
 ## v830
 - Phương án quảng cáo GrabFood (nháp)
 
 ## v829
-- Lãi GrabFood: lãi theo ngày và hiệu quả quảng cáo
+- Lãi và quảng cáo Food App: GrabFood, ShopeeFood
 
 ## v827
 - Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI

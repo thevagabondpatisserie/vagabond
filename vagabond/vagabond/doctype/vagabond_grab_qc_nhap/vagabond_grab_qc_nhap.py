@@ -7,7 +7,7 @@ from frappe.model.document import Document
 class VagabondGrabQCNhap(Document):
 	def validate(self):
 		if not self.flags.get("vgb_grab_qc"):
-			frappe.throw("Phương án quảng cáo GrabFood lập ở màn Lãi GrabFood, không sửa tay. Muốn đổi thì lập bản mới.",
+			frappe.throw("Phương án quảng cáo GrabFood lập ở màn Lãi và quảng cáo Food App, không sửa tay. Muốn đổi thì lập bản mới.",
 				frappe.PermissionError)
 
 	def on_trash(self):

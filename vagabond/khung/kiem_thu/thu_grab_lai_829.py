@@ -213,7 +213,7 @@ def _quet():
 		la("lượt khác đang chạy", G.quet(), {"bo_qua": "lượt khác đang chạy"})
 	x = T.tinh_ngay([_don("GF-1", "SI-1", 100000)], {"SI-1": _hd(40000)}, NGUON)[0]
 	gia_tri = {k: x[k] for k in G.COT_SO}
-	gia_tri.update(merchant=MC, diem_ban="TCV", ngay=NG, trang_thai=x["trang_thai"], ly_do="", ngay_loai=0, nguon=json.dumps(["N1"]))
+	gia_tri.update(kenh="GrabFood", merchant=MC, diem_ban="TCV", ngay=NG, trang_thai=x["trang_thai"], ly_do="", ngay_loai=0, nguon=json.dumps(["N1"]))
 	dau = T.dau_van_tay(gia_tri)
 	ghi = []
 	with um.patch.object(frappe.db, "get_value", lambda *a, **k: "GLN-1", create=True), \
@@ -263,7 +263,7 @@ def _mat_can_cu():
 	la("số về 0, có lý do", (x["trang_thai"], x["so_don"], x["thuc_nhan_don"], x["ly_do"]), (T.TT_THIEU, 0, 0, [T.LY_HET_HIEU_LUC]))
 	ghi = []
 	with um.patch.object(G, "_bay_gio", lambda: datetime.datetime(2027, 1, 20, 10, 0)), \
-			um.patch.object(G, "_nguon", lambda tu, den, gh: {}), um.patch.object(G, "_dong", lambda n: []), \
+			um.patch.object(G, "_nguon", lambda tu, den, gh, mau=None: {}), um.patch.object(G, "_dong", lambda n: []), \
 			um.patch.object(G, "_hoa_don", lambda ds: {}), um.patch.object(G, "_ngay_le", lambda: set()), \
 			um.patch.object(G, "_da_luu", lambda tu, den, gh: [(MC, datetime.date(2027, 1, 18), T.TT_DU)]), \
 			um.patch.object(G, "_ghi", lambda x, luc: ghi.append(x) or "doi"):

@@ -321,8 +321,8 @@ async function tcDungHtml(can) {
       /* v668 Gợi ý mua thêm (78-mon-di-kem.js): duyệt cặp Món đi kèm, mức giữ tại bếp, kết quả. */
       /* v674 Chi phí quảng cáo Meta theo ngày (80-chi-phi-meta.js): số tham khảo cho Marketing. */
       (coQuyenQcMeta() ? card('📈', 'Quảng cáo Meta', 'Tiền tiêu theo ngày, chiến dịch, khung giờ và gợi ý ngân sách', 0, 'QCMETA') : '') +
-      /* v829 #760 M06a Lãi GrabFood (80-chi-phi-meta.js): máy tự tính từ báo cáo Grab, chỉ xem. */
-      (coQuyenGrabLai() ? card('🛵', 'Lãi GrabFood', 'Lãi theo ngày từ báo cáo Grab và giá vốn thực tế, hiệu quả quảng cáo', 0, 'GRABLAI') : '') +
+      /* v829 #760 M06a, v834 gộp ShopeeFood (80-chi-phi-meta.js): máy tự tính từ báo cáo của sàn, chỉ xem. */
+      (coQuyenGrabLai() ? card('🛵', 'Lãi và quảng cáo Food App', 'Lãi theo ngày GrabFood, ShopeeFood từ báo cáo sàn và giá vốn thực tế', 0, 'GRABLAI') : '') +
       (coQuyenMonDiKem() ? card('🥐', 'Món đi kèm', 'Duyệt món gợi ý mua thêm trên web, mức giữ bánh khô tại bếp, kết quả', 0, 'MONDK') : '') + '</div>';
   }
   /* Anh Viet 14/08/2026: doi ten nut 'Hop dong event, catering' thanh
@@ -2291,7 +2291,7 @@ var VGB_DUONG = {
   'kpi': 'KPI',
   'kpi-bang-chi-tieu': 'KPICD',
   'kpi-cua-toi': 'KPITOI',
-  'lai-grabfood': 'GRABLAI',
+  'lai-food-app': 'GRABLAI',
   'lai-lo-thang': 'TCLL',
   'lap-ke-hoach-san-xuat': 'KHSX',
   'lich-lam-viec': 'NSLV',

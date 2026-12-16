@@ -6,6 +6,7 @@
  "engine": "InnoDB",
  "field_order": [
   "ngay",
+  "kenh",
   "merchant",
   "diem_ban",
   "trang_thai",
@@ -49,6 +50,16 @@
    "in_standard_filter": 1,
    "search_index": 1,
    "reqd": 1
+  },
+  {
+   "fieldname": "kenh",
+   "fieldtype": "Select",
+   "label": "Sàn",
+   "options": "GrabFood\nShopeeFood",
+   "default": "GrabFood",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1
   },
   {
    "fieldname": "merchant",
@@ -263,7 +274,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-15 23:30:00.000000",
+ "modified": "2026-12-16 08:30:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Grab Lai Ngay",

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """v830 #760 M06b: phương án quảng cáo GrabFood dạng nháp, phần chạm hệ.
 
-Người có quyền bấm "Lập phương án mới" ở màn Lãi GrabFood: máy đọc 28 ngày bán
+Người có quyền bấm "Lập phương án mới" ở màn Lãi và quảng cáo Food App: máy đọc 28 ngày bán
 GrabFood đã nối hoá đơn (số của M06a), giá vốn thực tế trong sổ kho, tồn ở kho bán,
 rồi ghi MỘT bản nháp có số bản (Vagabond Grab QC Nhap). Bản trước thành "Đã thay".
 Không có lịch tự chạy, không gọi Grab, không tạo quảng cáo, không ghi sổ.
@@ -150,6 +150,8 @@ def _lap_nhap(merchant, tu_ngay, so_ngay, ngan_sach_ngay, nguong_kiem=None, nguo
 	merchant = str(merchant or "").strip()
 	if not merchant:
 		frappe.throw("Chọn cửa hàng GrabFood trước khi lập phương án.")
+	if GL.kenh_cua(merchant) != GL.KENH_GRAB:
+		frappe.throw("Phương án quảng cáo chỉ lập cho cửa hàng GrabFood: báo cáo ShopeeFood không có phí quảng cáo.")
 	so_ngay = int(so_ngay or 0)
 	if so_ngay not in SO_NGAY_CHO_PHEP:
 		frappe.throw("Số ngày chạy chọn 3, 5 hoặc 7 ngày.")
