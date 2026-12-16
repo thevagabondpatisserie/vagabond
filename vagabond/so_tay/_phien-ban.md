@@ -11,6 +11,32 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+Từ v847 mục của bản còn là NGUỒN DUY NHẤT của bảng Bản mới trong app (nút tải
+lại tròn, bong bóng, màn Các bản đã lên) và của tin phát hành Zalo, Telegram
+(`python3 cong_cu/tin_phat_hanh.py vNNN` in sẵn khối features và tin việc cho
+các bộ phận). Viết thêm, sau các dòng `- `:
+
+    Mới: <một câu nghiệp vụ, tối đa 180 ký tự> [| <tên mục sổ tay>]
+    Việc Sales / Quầy: <màn nào, bấm nút gì> | <tên mục sổ tay>
+    Việc Bếp / Kho: ...
+    Việc Kế toán / Thu mua: ...
+    Việc Marketing: ...
+
+Tối đa 5 dòng Mới, 3 việc mỗi bộ phận. Bộ phận không có việc thì bỏ trống.
+Bản chưa có dòng Mới thì app lấy tên các mục sổ tay làm Có gì mới. Ca
+`thu_ban_moi_657` chặn bản viết dài hay trỏ mục sổ tay không có thật.
+
+
+## v847
+- Tải lại app khi có bản mới
+- Xem Có gì mới và việc của bộ phận sau mỗi bản
+Mới: Nút tải lại tròn trên đầu trang, bong bóng báo bản mới có gì và việc của bộ phận bạn. | Tải lại app khi có bản mới
+Mới: Bảng Bản mới hiện một lần sau khi tải lại, chỉ mở sẵn việc của bộ phận mình. | Xem Có gì mới và việc của bộ phận sau mỗi bản
+Mới: Màn Các bản đã lên để xem lại các bản trước. | Xem Có gì mới và việc của bộ phận sau mỗi bản
+Việc Sales / Quầy: Máy quầy mở app cả ngày: thấy nút tròn chấm đỏ thì lưu xong việc rồi bấm Tải lại ngay. | Tải lại app khi có bản mới
+Việc Bếp / Kho: Sau mỗi bản, đọc Việc của bạn trên bảng Bản mới rồi bấm Đã đọc. | Xem Có gì mới và việc của bộ phận sau mỗi bản
+Việc Kế toán / Thu mua: Sau mỗi bản, đọc Việc của bạn trên bảng Bản mới rồi bấm Đã đọc. | Xem Có gì mới và việc của bộ phận sau mỗi bản
+Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản mới rồi bấm Đã đọc. | Xem Có gì mới và việc của bộ phận sau mỗi bản
 
 ## v837
 - Nhận đơn khách gọi món tại bàn qua QR

@@ -80,7 +80,7 @@ CUA_NGO = {
 	# Thông tin đặt bàn chặn quyền ở máy chủ (QUYEN_DAT_BAN).
 	"dat_ban.py": ["cau_hinh", "gui", "ds_dat_ban", "dem_cho_xac_nhan", "xac_nhan", "huy", "da_den"],
 	# v657: số bản app trên máy chủ, trang app hỏi để biết mà tải lại (cần đăng nhập).
-	"phien_ban_app.py": ["hien_tai"],
+	"phien_ban_app.py": ["hien_tai", "ban_tin", "cac_ban"],
 	# v622 phân hệ Tuyển dụng: vi_tri_cong_khai và ung_tuyen mở cho khách vãng lai
 	# (form /ung-tuyen); tám hàm của màn Tuyển dụng chặn quyền QUYEN_TUYEN_DUNG.
 	# v699: onboard nhân viên mới và Cài đặt nhân sự (nhân sự đợt 1a, #632).

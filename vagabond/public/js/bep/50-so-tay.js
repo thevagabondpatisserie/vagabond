@@ -28,7 +28,7 @@
    khai lai `var st` nen keepCss() cua nen goi appendChild voi doi tuong
    trang thai, nem loi o moi man (Codex #412 F2, bench 37013787339). Ca kiem
    thu_so_tay_554.py `_khong_trung_ten` chot khong cho trung ten lan nua. */
-var stS = { d: null, chuong: '', tim: '', mo: {} };
+var stS = { d: null, chuong: '', tim: '', mo: {}, moTen: '' };
 
 function stCss() {
   if (document.getElementById('stCss')) return;
@@ -217,6 +217,10 @@ function stDsHtml() {
   var d = stS.d || { chuong: [] };
   if (stS.tim.trim()) {
     var kq = stLoc(d, stS.tim);
+    if (stS.moTen) {
+      kq.forEach(function (x) { if (x.m.ten === stS.moTen) stS.mo[x.k] = 1; });
+      stS.moTen = '';
+    }
     return kq.length
       ? kq.slice(0, 40).map(function (x) { return stTheMuc(x.c, x.m, x.k, 1); }).join('')
       : '<div class="stRong">Chưa có mục nào khớp. Thử chữ khác, hoặc hỏi trợ lý.</div>';
@@ -231,6 +235,13 @@ function stDsHtml() {
   (d.chuong || []).forEach(function (x) { if (x.ma === stS.chuong) c = x; });
   return c ? (c.muc || []).map(function (m, j) { return stTheMuc(c, m, c.ma + ':' + j, 0); }).join('')
     : '<div class="stRong">Không thấy chương này.</div>';
+}
+
+/* v847: mở thẳng một mục theo đúng tên (nút Xem hướng dẫn trong bảng Bản mới,
+   73-ban-moi.js). Tìm theo tên rồi mở sẵn mục trùng tên. */
+function stMoMuc(ten) {
+  stS.tim = ten || ''; stS.chuong = ''; stS.mo = {}; stS.moTen = ten || '';
+  go(scrSoTay);
 }
 
 function stChipHtml() {
