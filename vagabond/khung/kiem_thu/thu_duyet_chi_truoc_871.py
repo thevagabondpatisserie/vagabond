@@ -1,4 +1,4 @@
-"""v859: Duyệt chi trước (đề nghị nạp tiền) và mẫu lặp hàng tháng, phép thuần."""
+"""v871: Duyệt chi trước (đề nghị nạp tiền) và mẫu lặp hàng tháng, phép thuần."""
 import os
 
 from vagabond.khung.kiem_thu.nen import ca, dung, la
@@ -15,14 +15,14 @@ def phieu(**kw):
 	return p
 
 
-@ca("v859 Duyệt chi trước miễn trần 500.000 và không bắt biên nhận lúc đề nghị")
+@ca("v871 Duyệt chi trước miễn trần 500.000 và không bắt biên nhận lúc đề nghị")
 def _mien_tran():
 	la("trên trần vẫn qua", dc.ly_do_chan_vat(phieu()), None)
 	la("qua cả cửa chặn chung", dc.ly_do_chan(phieu()), None)
 	dung("chi phí thường trên trần vẫn bị chặn", dc.ly_do_chan_vat(phieu(loai_nghiep_vu=dc.NV_CHI_PHI)))
 
 
-@ca("v859 Duyệt chi trước phải trả thẳng một nhà cung cấp bằng chuyển khoản, chưa có hoá đơn")
+@ca("v871 Duyệt chi trước phải trả thẳng một nhà cung cấp bằng chuyển khoản, chưa có hoá đơn")
 def _dieu_kien():
 	dung("thiếu nhà cung cấp", dc.ly_do_chan(phieu(nha_cung_cap="")))
 	dung("hoàn cho nhân viên", dc.ly_do_chan(phieu(hinh_thuc=dc.HT_NHAN_VIEN)))
@@ -32,7 +32,7 @@ def _dieu_kien():
 	dung("đã có hoá đơn VAT", "Chi phí" in (dc.ly_do_chan(p) or ""))
 
 
-@ca("v859 gửi duyệt: Duyệt chi trước tới thẳng kế toán, loại khác qua mua hàng")
+@ca("v871 gửi duyệt: Duyệt chi trước tới thẳng kế toán, loại khác qua mua hàng")
 def _buoc():
 	la("duyệt chi trước", dc.buoc_khi_gui(dc.NV_DUYET_TRUOC), dc.TT_CHO_KE_TOAN)
 	for nv in (dc.NV_CHI_PHI, dc.NV_TAM_UNG, dc.NV_HOAN_UNG, None):
@@ -44,7 +44,7 @@ def _buoc():
 		"buoc_khi_gui(doc.get(\"loai_nghiep_vu\"))" in src[i:j] and "doc.trang_thai = TT_CHO_DUYET" not in src[i:j])
 
 
-@ca("v859 duyệt khoá dòng phiếu trước khi đọc trạng thái (hai người bấm cùng lúc)")
+@ca("v871 duyệt khoá dòng phiếu trước khi đọc trạng thái (hai người bấm cùng lúc)")
 def _khoa():
 	src = open(dc.__file__, encoding="utf-8").read()
 	i = src.index("\ndef duyet(")
@@ -54,7 +54,7 @@ def _khoa():
 	dung("khoá trước get_doc", a < b)
 
 
-@ca("v859 mẫu chỉ giữ phần lặp lại, không giữ tệp, hoá đơn, số tài khoản, ngày")
+@ca("v871 mẫu chỉ giữ phần lặp lại, không giữ tệp, hoá đơn, số tài khoản, ngày")
 def _mau():
 	p = phieu(ngay_can_tt="2026-12-31", so_tk="0001", ten_tk="X", dien_giai="Tháng 12",
 		cac_khoan=[dict(noi_dung=" Nạp ZBS ", so_tien=500000, phan_loai="Quảng cáo-marketing",
@@ -68,7 +68,7 @@ def _mau():
 	la("trần 50 khoản", len(dc.mau_tu_phieu(phieu(cac_khoan=[dict(so_tien=1)] * 80))["cac_khoan"]), 50)
 
 
-@ca("v859 đối soát Thanh toán nội bộ bỏ phiếu Duyệt chi trước (tiền ra đi qua hồ sơ chi)")
+@ca("v871 đối soát Thanh toán nội bộ bỏ phiếu Duyệt chi trước (tiền ra đi qua hồ sơ chi)")
 def _doi_soat():
 	src = open(dc.__file__, encoding="utf-8").read()
 	dung("hàng chờ chi lọc bỏ", '"loai_nghiep_vu": ["!=", NV_DUYET_TRUOC]' in src[src.index("def _phieu_cho_chi"):])
@@ -78,7 +78,7 @@ def _doi_soat():
 	la("phiếu thường vẫn khớp", dc._loi_phieu_chua_duyet({"loai_nghiep_vu": dc.NV_CHI_PHI, "trang_thai": dc.TT_HOAN_TAT}), None)
 
 
-@ca("v859 màn dùng đúng chữ loại nghiệp vụ của máy chủ, và doctype nhận giá trị mới")
+@ca("v871 màn dùng đúng chữ loại nghiệp vụ của máy chủ, và doctype nhận giá trị mới")
 def _man():
 	import json
 	js = open(os.path.join(GOC, "public/js/bep/16-mua-hang.js"), encoding="utf-8").read()
@@ -90,7 +90,7 @@ def _man():
 	la("Select đủ loại", o["options"].split("\n"), list(dc.LOAI_NGHIEP_VU))
 
 
-@ca("v859 phân loại đề nghị đổi sang Loại chi hồ sơ nằm trong danh sách ô nhận (bench bắt)")
+@ca("v871 phân loại đề nghị đổi sang Loại chi hồ sơ nằm trong danh sách ô nhận (bench bắt)")
 def _loai_chi():
 	import json
 	d = json.load(open(os.path.join(GOC, "vagabond/doctype/vagabond_ho_so_tt_dong/vagabond_ho_so_tt_dong.json"), encoding="utf-8"))

@@ -29232,7 +29232,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '859';
+var APPVER = '871';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -35618,7 +35618,7 @@ function dncDoc() {
    Vẽ lại cả trang mỗi lần gõ một chữ số thì ô đang gõ mất con trỏ. */
 function dncHuongDuyet(f, nguong) {
   var tong = dncTong(f), nv = f.loai_nghiep_vu || 'Chi phí';
-  /* v859: Duyệt chi trước chỉ kế toán duyệt (anh Việt chốt 16/12/2026). */
+  /* v871: Duyệt chi trước chỉ kế toán duyệt (anh Việt chốt 16/12/2026). */
   if (nv === 'Duyệt chi trước') return 'Chỉ kế toán duyệt. Duyệt xong máy soạn hồ sơ chi, kế toán chuyển tiền rồi nối hoá đơn khi về.';
   if (nv === 'Chi phí' && tong > 500000) return 'Trên 500.000 đ: lập YCPS rồi thanh toán qua phiếu chi APP.';
   if (nv === 'Tạm ứng') return (tong > 500000 ? 'Cần YCPS hợp lệ. ' : '') +
@@ -35735,13 +35735,13 @@ function dncVe(lichSu) {
   var tong = dncTong(f);
   var khoan = f.cac_khoan || [];
 
-  /* v859: Duyệt chi trước có thẻ giải thích riêng, không nói trần 500.000 đ. */
+  /* v871: Duyệt chi trước có thẻ giải thích riêng, không nói trần 500.000 đ. */
   var html = f.loai_nghiep_vu === 'Duyệt chi trước' ? '' : '<div class="card" style="padding:12px 14px;font-size:13px;line-height:1.65;color:#374151">' +
     'Bạn ứng tiền túi mua đồ cho tiệm, hoặc cần công ty trả thẳng cho người bán thì lập phiếu ở đây. ' +
     'Mỗi hoá đơn hoặc biên nhận một phiếu, tối đa <b>500.000 đ</b>. Nhiều dòng cùng một chứng từ được ghi chung. ' +
     'Trên mức này lập Yêu cầu mua hàng phát sinh (YCPS).</div>';
 
-  /* v859: mẫu lặp hàng tháng (nạp ZBS, ShopeeFood, Google...). */
+  /* v871: mẫu lặp hàng tháng (nạp ZBS, ShopeeFood, Google...). */
   html += '<div style="display:flex;gap:8px;margin:0 0 10px">' +
     '<button class="btn gh" id="dncLayMau" style="margin:0;flex:1">📋 Lấy từ mẫu</button>' +
     '<button class="btn gh" id="dncLuuMau" style="margin:0;flex:1;' + (f.luu_mau ? 'border-color:#0f766e;color:#0f766e;font-weight:800' : '') + '">' +
@@ -35792,7 +35792,7 @@ function dncVe(lichSu) {
 
   html += chip('Ai nhận tiền', dm.hinh_thuc, 'hinh_thuc');
   if (f.hinh_thuc === 'Thanh toán cho nhà cung cấp') {
-    /* v859: ô chọn có tìm thay ô gõ mã (luật E2, mã danh mục không gõ tay). */
+    /* v871: ô chọn có tìm thay ô gõ mã (luật E2, mã danh mục không gõ tay). */
     html += '<div class="card" style="padding:12px 14px">' +
       '<button class="btn gh" id="dncNcc" style="margin:0;width:100%;text-align:left;color:' +
       (f.nha_cung_cap ? '#0f172a' : '#9ca3af') + '">' +
@@ -36087,7 +36087,7 @@ function dncVe(lichSu) {
       var goi = JSON.parse(JSON.stringify(f2));
       (goi.cac_khoan || []).forEach(function (k) { k.so_tien = soTien(k.so_tien); });
       var r = await api('vagabond.de_nghi_chi.tao', { du_lieu: JSON.stringify(goi), gui_luon: gui ? 1 : 0 });
-      /* v859: phiếu đã lập rồi mới lưu mẫu. Lưu mẫu hỏng thì phiếu vẫn còn,
+      /* v871: phiếu đã lập rồi mới lưu mẫu. Lưu mẫu hỏng thì phiếu vẫn còn,
          chỉ báo để bấm lại lần sau. */
       if (f2.luu_mau) {
         try { await api('vagabond.de_nghi_chi.luu_mau', { ma_phieu: r.ma, ten_mau: f2.luu_mau }); }
@@ -36445,7 +36445,7 @@ async function ttnbCt(ma) {
     dong('Số tài khoản', d.so_tk || '', 1) +
     dong('Ngân hàng', d.ngan_hang || '') + '</div>';
 
-  /* v859: Duyệt chi trước chi qua hồ sơ máy soạn; đối soát ở hồ sơ đó. */
+  /* v871: Duyệt chi trước chi qua hồ sơ máy soạn; đối soát ở hồ sơ đó. */
   if (d.la_duyet_truoc) {
     html += '<div class="sec">Hồ sơ chi</div><div class="card" style="padding:12px 14px">' +
       (d.ho_so_tt
@@ -36522,7 +36522,7 @@ async function ttnbCt(ma) {
     var oLyDo = document.getElementById('ttnbLyDoCu');
     var lyDoCu = oLyDo ? oLyDo.value.trim() : '';
     if (oLyDo && !lyDoCu) return baoTin('Kế toán cần kiểm chứng từ và nhập lý do chấp nhận ngoại lệ.');
-    /* v859: Duyệt chi trước ở bước kế toán thì chọn tài khoản công ty sẽ chi,
+    /* v871: Duyệt chi trước ở bước kế toán thì chọn tài khoản công ty sẽ chi,
        máy soạn hồ sơ chi thẳng từ tài khoản đó, đi thẳng Đã duyệt. */
     var tkChi = '';
     if (d.la_duyet_truoc && d.trang_thai === 'Cho ke toan') {
