@@ -560,6 +560,7 @@ Từ khoá: hoá đơn đỏ, hoá đơn VAT, xuất hoá đơn, HĐĐT, hoá đ
 | Mã số thuế phải 10 số (công ty), 12 số (hộ kinh doanh) hoặc 13 số (chi nhánh) | Chi nhánh gõ cả dấu gạch |
 | Hệ thống nghi ngờ tên công ty bị thiếu | Xem giấy phép kinh doanh của khách, gõ đủ tên |
 | Có mã số thuế thì phải có tên pháp nhân | Điền tên pháp nhân |
+| Ô địa chỉ lẫn ghi chú | Xoá ô địa chỉ, bấm [[Tra MST]] |
 
 **Lưu ý**
 - Bill quầy nằm yên 4 tiếng là máy tự xuất hoá đơn, muộn nhất 23:00; khách cần hoá đơn công ty thì phải có thông tin trước lúc đó. Màn bill ghi đúng câu này.
@@ -2418,6 +2419,23 @@ Trong phiếu, chạm ô Mẫu lời chúc, chọn dòng Thêm mẫu lời chúc
 - Thẻ viền đỏ nghĩa là phiếu chưa có số điện thoại nào để gọi khi giao.
 - Trên thẻ và trong phiếu, ô Khách của ai và Người làm hiện họ tên.
 - Tặng lẻ hằng ngày, đền bù cho khách: vẫn lập đơn tại quầy và chọn Hàng tặng như cũ, không cần mở đợt.
+
+## Tặng quà khách VIP: nhắc đóng đợt đã hết hạn
+Từ khoá: đợt tặng quà hết hạn, Khách VIP chưa ai liên hệ, trễ hẹn, Việc cần làm tồn đơn tặng, đóng đợt, Trung thu
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý Sales, quản lý cửa hàng | Hôm nay, Việc cần làm; Tặng quà khách VIP, Đợt tặng quà | [[Sửa đợt]] |
+
+Đợt tặng quà quá ngày kết thúc 7 ngày mà chưa đóng thì Việc cần làm không bày từng phiếu nữa, chỉ còn MỘT dòng "Đợt tặng quà hết hạn, chưa đóng" kèm số phiếu chưa xong.
+
+**Các bước**
+1. Bấm dòng đó, màn Đợt tặng quà mở ra.
+2. Phiếu nào còn cần làm thì làm cho xong; không còn gì thì bấm [[Sửa đợt]], chọn trạng thái Đã đóng, bấm [[Lưu]].
+3. Đợt đã đóng thì dòng nhắc tự biến mất.
+
+**Lưu ý**
+- Phiếu tặng quà VIP không phải Hàng tặng tại quầy: duyệt Hàng tặng hằng ngày không làm hết các dòng này.
 
 ## Tài xế GreenSM huỷ đơn giao: tìm tài xế mới
 Từ khoá: tài xế huỷ, GreenSM huỷ, tìm tài xế mới, gọi xe lại, đơn giao của quầy, weborder, tài xế báo huỷ
