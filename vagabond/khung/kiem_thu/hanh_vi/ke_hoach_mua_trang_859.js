@@ -360,6 +360,63 @@ function appMoi(rong) {
     dung('luu xong thi bam lai duoc: hop hoi hien', a.tim('[data-hkok]').length === 1);
   });
 
+  const thaLuu = async a => { for (let i = 0; i < 4; i++) { const c = a.may.choLuu; a.may.choLuu = []; c.forEach(f => f()); await nghi(); } };
+
+  await ca('17. O dang co 5, sua thanh 12 roi sua LAI ve 5 khi luot luu 12 chua xong: ca hai luot deu duoc luu, so cuoi tren may chu la 5', async () => {
+    const a = appMoi();
+    await a.mo('db');
+    a.may.giuLuu = true;
+    await a.go(a.o('db', 'GIA-C'), '12'); await a.roi(a.o('db', 'GIA-C'));
+    await a.go(a.o('db', 'GIA-C'), '5'); await a.roi(a.o('db', 'GIA-C'));
+    await thaLuu(a);
+    bang('may chu nhan du hai luot theo thu tu', a.luu().map(x => String(x.du_ban)), ['12', '5']);
+    bang('so cuoi tren may chu', a.may.banh['GIA-C'].du_ban, 5);
+    bang('o tren man', a.o('db', 'GIA-C').value, '5');
+  });
+
+  await ca('18. O dang trong, go 12 roi XOA TRANG khi luot luu 12 chua xong: luot xoa cung duoc luu, may chu ve chua co du ban', async () => {
+    const a = appMoi();
+    await a.mo('db');
+    a.may.giuLuu = true;
+    await a.go(a.o('db', 'GIA-A'), '12'); await a.roi(a.o('db', 'GIA-A'));
+    await a.go(a.o('db', 'GIA-A'), ''); await a.roi(a.o('db', 'GIA-A'));
+    await a.go(a.o('db', 'GIA-A'), ''); await a.roi(a.o('db', 'GIA-A'));   /* roi o lan nua khong doi gi: khong gui them */
+    await thaLuu(a);
+    bang('may chu nhan dung hai luot', a.luu().map(x => String(x.du_ban)), ['12', '']);
+    bang('may chu ve chua co du ban', a.may.banh['GIA-A'].du_ban, null);
+    bang('o tren man trong', a.o('db', 'GIA-A').value, '');
+  });
+
+  await ca('19. Luu xong nhung may con dang tinh lai ke hoach: bam Tao yeu cau mua thi bao cho; trong luc do co luot luu khac xong thi may tinh lai them mot luot', async () => {
+    const a = appMoi();
+    await a.mo('db');
+    a.may.giuXem = true;
+    await a.go(a.o('db', 'GIA-A'), '12'); await a.roi(a.o('db', 'GIA-A'), a.o('db', 'GIA-B'));   /* luu A xong, tai lai con treo */
+    await a.bam(a.tim('[data-khmtab]').find(x => x.getAttribute('data-khmtab') === 'nvl'));
+    await a.bam(a.tim('#khmTao')[0]);
+    bang('dang tinh lai thi khong mo hop hoi', a.tim('[data-hkok]').length, 0);
+    await a.bam(a.tim('[data-khmtab]').find(x => x.getAttribute('data-khmtab') === 'db'));
+    await a.go(a.o('db', 'GIA-B'), '7'); await a.roi(a.o('db', 'GIA-B'));                        /* luu B xong trong luc luot tai cua A con treo */
+    a.may.tha(); await nghi();                                                                  /* luot tai cua A ve (chua co B) */
+    a.may.giuXem = false; a.may.tha(); await nghi();
+    await a.bam(a.tim('[data-khmtab]').find(x => x.getAttribute('data-khmtab') === 'nvl'));
+    bang('ke hoach cuoi tinh du (12 + 7 + 5) banh = 3 bao', a.o('sl', 'GIA-BOT').value, '3');
+    await a.bam(a.tim('#khmTao')[0]);
+    bang('tinh xong thi bam duoc', a.tim('[data-hkok]').length, 1);
+  });
+
+  await ca('20. Luu A = 12 xong, tep Excel doi A thanh 20, roi go lai A = 12: luot go lai van duoc luu (so cho luu cu khong con giu)', async () => {
+    const a = appMoi();
+    await a.mo('db');
+    await a.go(a.o('db', 'GIA-A'), '12'); await a.roi(a.o('db', 'GIA-A'));
+    await a.bam(a.tim('#khmNhap')[0]);
+    await a.chonTep();
+    await a.bam(a.tim('[data-hkok]')[0]);
+    bang('sau nhap o A la 20', a.o('db', 'GIA-A').value, '20');
+    await a.go(a.o('db', 'GIA-A'), '12'); await a.roi(a.o('db', 'GIA-A'));
+    bang('may chu ve 12', a.may.banh['GIA-A'].du_ban, 12);
+  });
+
   xongHet = true;
   console.log('Bo ca kiem HANH VI v859: man Ke hoach mua hang tren ca app');
   ket.loi.forEach(l => console.log('  HONG  ' + l));

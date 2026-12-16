@@ -77912,7 +77912,7 @@ async function gmChot(g) {
 
    Tiền tố khm = kế hoạch mua. */
 
-var KHM = { d: null, mua: null, tab: 'nvl', loc: { nvl: '', btp: '', db: '' }, tim: '', sua: {}, ngay: '', dangGhi: 0, canTai: 0, hangLuu: null, luotTai: 0, choSua: null };
+var KHM = { d: null, mua: null, tab: 'nvl', loc: { nvl: '', btp: '', db: '' }, tim: '', sua: {}, ngay: '', dangGhi: 0, canTai: 0, hangLuu: null, choDb: {}, soCho: 0, luotTai: 0, choSua: null };
 var KHM_RONG = 900;
 /* Bản nháp tự lưu (phần 48): số mua đã sửa mà chưa bấm Tạo yêu cầu mua. */
 var khmKhoiPhuc = null;
@@ -78354,7 +78354,14 @@ async function khmLuuDb(o, ma) {
   if (!x) return;
   var v = khmDocSo(o.value, true);
   if (v != null && isNaN(v)) { o.style.borderColor = '#b3261e'; return toast('Dự bán là số nguyên từ 0 trở lên.', 4000); }
-  if ((v == null && !x.co_du_ban) || (v != null && x.co_du_ban && v === x.du_ban)) return;
+  /* So với số CUỐI CÙNG đang chờ lưu của chính ô này nếu có (sửa 5 thành 12 rồi về 5 khi
+     lượt lưu 12 chưa xong thì 5 vẫn phải được lưu), không thì so với mô hình
+     (Codex #816 vòng 5). */
+  var khoa = (KHM.mua || '') + '|' + ma, cho = KHM.choDb[khoa];
+  var dang = cho ? cho.v : (x.co_du_ban ? x.du_ban : null);
+  if (v === dang) return;
+  var soCho = ++KHM.soCho;
+  KHM.choDb[khoa] = { v: v, n: soCho };
   o.style.borderColor = '';
   /* KHM.dangGhi đếm các lượt lưu CÒN CHỜ máy chủ. Nhiều ô lưu nối nhau có thể về ngược
      thứ tự, nên máy tải lại kế hoạch khi lượt lưu CUỐI CÙNG HOÀN TẤT (đếm về 0), không
@@ -78368,6 +78375,7 @@ async function khmLuuDb(o, ma) {
   KHM.hangLuu = luot.then(function () { }, function () { });
   try { await luot; } catch (er) { hong = er; }
   KHM.dangGhi--;
+  if (KHM.choDb[khoa] && KHM.choDb[khoa].n === soCho) delete KHM.choDb[khoa];
   if (hong) { o.style.borderColor = '#b3261e'; toast(errMsg(hong), 6000); }
   else {
     KHM.canTai = 1;
@@ -78383,9 +78391,15 @@ async function khmLuuDb(o, ma) {
   /* Còn lượt lưu khác đang chờ thì để lượt xong sau cùng tải lại; lượt hỏng cũng phải
      tải lại nếu trước nó đã có lượt lưu được mà chưa ai tải. */
   if (KHM.dangGhi > 0 || !KHM.canTai || mua !== KHM.mua) return;
-  KHM.canTai = 0;
-  var moiNhat;
-  try { moiNhat = await khmTai(); } catch (er2) { return; }
+  /* Lượt tải lại cũng tính là việc còn dở (giữ KHM.dangGhi) để các nút đọc kế hoạch chờ;
+     có lượt lưu xong TRONG LÚC đang tải thì tải thêm một lượt nữa. */
+  var moiNhat = false;
+  while (KHM.canTai && KHM.dangGhi === 0 && mua === KHM.mua) {
+    KHM.canTai = 0;
+    KHM.dangGhi++;
+    try { moiNhat = await khmTai(); } catch (er2) { KHM.dangGhi--; return; }
+    KHM.dangGhi--;
+  }
   /* Trong lúc chờ tải lại người dùng có thể đã gõ ô khác, đổi mùa, rời màn:
      xét lại SAU khi chờ, và vẽ lại bằng hàm giữ nguyên chữ đang gõ. */
   if (!moiNhat || mua !== KHM.mua) return;
@@ -78398,7 +78412,7 @@ async function khmLuuDb(o, ma) {
 /* Còn lượt lưu Dự bán chưa xong thì kế hoạch trên màn chưa phải số cuối: chưa cho tạo
    yêu cầu mua, xuất hay nhập Excel. */
 function khmConGhi() {
-  if (KHM.dangGhi > 0) { toast('Máy đang lưu dự bán. Chờ một chút rồi bấm lại.', 4000); return true; }
+  if (KHM.dangGhi > 0) { toast('Máy đang lưu dự bán và tính lại kế hoạch. Chờ một chút rồi bấm lại.', 4000); return true; }
   return false;
 }
 
