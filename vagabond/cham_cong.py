@@ -51,8 +51,10 @@ MAC_DINH = {
 	"noi_tiep": 1,
 	# v823 (anh Việt 15/12/2026): Ca phát sinh tự chấm, KHÔNG chờ duyệt nữa (đa phần là quản lý vào giờ
 	# bất thường). Bỏ công tắc "Tự duyệt ca phát sinh"; giá trị cũ còn lưu trong Cài đặt bị bỏ qua.
-	# v823 (anh Việt chốt 15/12/2026): Ca phát sinh có chuẩn số giờ tính từ giờ vào. Đủ chuẩn là 1 công,
-	# thiếu thì theo tỉ lệ, làm quá không cộng; không tính đi muộn, về sớm.
+	# v869 (anh Việt chốt 16/12/2026): Ca phát sinh tính theo GIỜ THÁNG, không chuẩn theo ngày. Ô này là
+	# số giờ một công; chuẩn tháng = (số ngày của tháng - NGHI_THANG_PS) công nhân số giờ này. Về sớm
+	# hôm nay làm bù ngày khác; thiếu cả tháng thì trừ công theo tỉ lệ, dư không cộng. Không tính đi
+	# muộn, về sớm. (Tên ô giữ từ v823 để Cài đặt đã lưu vẫn đọc được.)
 	"gio_chuan_phat_sinh": 8,
 	# Yêu cầu: cho gửi, tối đa mỗi tháng (None là không giới hạn, 0 là không cho gửi), gửi
 	# trước giờ ca ít nhất (giờ), số cấp duyệt. Đổi ca, Nhờ làm thay 2 cấp như iPOS.
@@ -611,7 +613,7 @@ def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y):
 			diem_khop = khop[0]["ma"]
 			dk.append({"k": "wifi", "ok": 1, "chu": "Wifi công ty", "cach": ""})
 		elif dung_dv:
-			# v875: Wifi + Định vị đúng một là đủ. Mạng lệch (nhà mạng đổi địa chỉ, 4G) không chặn ai,
+			# v876: Wifi + Định vị đúng một là đủ. Mạng lệch (nhà mạng đổi địa chỉ, 4G) không chặn ai,
 			# nên câu không được bảo "kết nối rồi bấm lại" như thể bị chặn (Test chấm công 16/12/2026).
 			dk.append({"k": "wifi", "ok": 0, "chu": "Wifi công ty", "cach": CAU_MANG_LECH})
 		else:
@@ -669,7 +671,7 @@ def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y):
 
 def dk_luc_mo_man(dk):
 	"""THUẦN: chip điều kiện lúc MỞ màn Chấm công (chưa bấm, chưa đo vị trí). Vị trí chưa lấy thì
-	xám, app tự lấy lúc bấm. v875: Wifi + Định vị mà mạng lệch thì cũng xám, không dấu X đỏ, vì định
+	xám, app tự lấy lúc bấm. v876: Wifi + Định vị mà mạng lệch thì cũng xám, không dấu X đỏ, vì định
 	vị đúng là chấm được (Test chấm công 16/12/2026: mạng lệch hiện X đỏ làm người ta tưởng bị chặn)."""
 	for x in dk:
 		if x["k"] == "vi_tri" and not x["ok"] and "Chưa lấy được vị trí" in x["cach"]:
@@ -680,7 +682,7 @@ def dk_luc_mo_man(dk):
 	return dk
 
 
-# ------------------------------------------------------------- thuần: soát cài đặt điểm làm (v875)
+# ------------------------------------------------------------- thuần: soát cài đặt điểm làm (v876)
 
 SOAT_NGAY = 7          # đọc lượt chấm bao nhiêu ngày gần đây
 SOAT_NGUOI = 2         # tối thiểu số người khác nhau
@@ -703,7 +705,7 @@ def _trung_vi(a):
 
 
 def soat_diem(diem_ds, luot_ds):
-	"""THUẦN (v875, Test chấm công 16/12/2026): đọc lượt chấm gần đây để thấy hai lỗi cài đặt
+	"""THUẦN (v876, Test chấm công 16/12/2026): đọc lượt chấm gần đây để thấy hai lỗi cài đặt
 	điểm làm mà nhân viên không tự thấy:
 	- mang_moi: nhà mạng đổi địa chỉ mạng của điểm. Nhiều người đứng trong bán kính điểm mà mạng
 	  không có trong danh sách. Bỏ mạng đã thuộc điểm khác và mạng từng gặp ở ngoài mọi điểm
@@ -873,15 +875,36 @@ def tinh_ca(r, cd, bay_gio, nghi_duyet=None, xin=None):
 	return k
 
 
+# v869 (anh Việt chọn 16/12/2026): chuẩn tháng của Ca phát sinh = (số ngày của tháng - 4) ngày công.
+NGHI_THANG_PS = 4
+
+
+def gio_mot_cong_ps(cd):
+	"""THUẦN v869: số giờ một công của Ca phát sinh (ô Cài đặt gio_chuan_phat_sinh, mặc định 8)."""
+	v = (cd or {}).get("gio_chuan_phat_sinh")
+	return int(MAC_DINH["gio_chuan_phat_sinh"] if v in (None, "", 0) else v)
+
+
+def chuan_thang_ps(thang, cd):
+	"""THUẦN v869: chuẩn Ca phát sinh của tháng (thang: 2026-12 hoặc một ngày trong tháng).
+	Tháng 30 ngày: 26 công, 208 giờ; 31 ngày: 27 công, 216 giờ; tháng 2 (28 ngày): 24 công, 192 giờ."""
+	d0 = ngay(str(thang)[:7] + "-01")
+	so_ngay = (cuoi_thang(d0) - d0).days + 1
+	n = so_ngay - NGHI_THANG_PS
+	g = gio_mot_cong_ps(cd)
+	return {"thang": str(d0)[:7], "so_ngay": so_ngay, "ngay_cong": n, "gio_mot_cong": g, "gio_thang": n * g}
+
+
 def ket_chuan_phat_sinh(vao, cd):
-	"""THUẦN v823: mốc hết chuẩn của Ca phát sinh: giờ vào cộng gio_chuan_phat_sinh giờ."""
-	return vao + datetime.timedelta(hours=int(cd.get("gio_chuan_phat_sinh") or MAC_DINH["gio_chuan_phat_sinh"]))
+	"""THUẦN v823: mốc ra mặc định của Ca phát sinh không bắt chấm ra: giờ vào cộng số giờ một công."""
+	return vao + datetime.timedelta(hours=gio_mot_cong_ps(cd))
 
 
 def _tinh_phat_sinh(r, cd, bay_gio, bd, kt, vao, ra):
-	"""THUẦN v823: Ca phát sinh đã ghi nhận. Khung lưu trên dòng (giờ bấm vào tới 23:59) chỉ là hạn chấm
-	ra; công tính theo chuẩn gio_chuan_phat_sinh giờ từ giờ vào (giờ quản lý sửa nếu có): đủ chuẩn là
-	1 công nhân hệ số, thiếu theo tỉ lệ, làm quá không cộng. Không có đi muộn, về sớm."""
+	"""THUẦN v823, v869: Ca phát sinh đã ghi nhận. Khung lưu trên dòng (giờ bấm vào tới 23:59) chỉ là hạn
+	chấm ra. v869: ngày chỉ ghi số giờ thực làm (giờ quản lý sửa nếu có), không chuẩn theo ngày; công
+	tạm của dòng = giờ / số giờ một công, nhân hệ số. Trần công đặt ở tong_hop theo chuẩn THÁNG
+	(chuan_thang_ps). Đánh dấu "ps" để tong_hop cộng riêng. Không có đi muộn, về sớm."""
 	if not vao and not ra:
 		if bay_gio and bay_gio < kt:
 			return _kq("chua_cham", 0, 0, 0, 0)
@@ -895,19 +918,27 @@ def _tinh_phat_sinh(r, cd, bay_gio, bd, kt, vao, ra):
 	if ra and not vao:
 		return _kq("quen_vao", 0, 0, 0, 0)
 	nghi = int(r.get("nghi_giua") or 0)
-	gio = _gio(vao, min(ra, ket_chuan_phat_sinh(vao, cd)), nghi)
-	gio_ca = _gio(vao, ket_chuan_phat_sinh(vao, cd), nghi)
+	gio_tho = _gio_tho(vao, ra, nghi)
 	he_so = float(r.get("he_so") or 1)
-	cong = round(he_so * min(1.0, gio / gio_ca), 3) if gio_ca else 0
-	k = _kq("dung_gio", 0, 0, gio, cong)
+	cong_tho = he_so * gio_tho / gio_mot_cong_ps(cd)
+	k = _kq("dung_gio", 0, 0, round(gio_tho, 2), round(cong_tho, 3))
 	k["chu"] = "Ca phát sinh"
+	k["ps"] = 1
+	# Codex #820: tong_hop cộng giờ và công CHƯA làm tròn rồi mới áp trần, chỉ làm tròn kết quả tháng.
+	k["gio_tho"] = gio_tho
+	k["cong_tho"] = cong_tho
 	return k
 
 
-def _gio(a, b, nghi):
+def _gio_tho(a, b, nghi):
+	"""THUẦN: số giờ làm CHƯA làm tròn (Codex #820: cộng tháng Ca phát sinh trên số này)."""
 	if not a or not b or b <= a:
 		return 0.0
-	return round(max(0.0, (b - a).total_seconds() / 3600.0 - nghi / 60.0), 2)
+	return max(0.0, (b - a).total_seconds() / 3600.0 - nghi / 60.0)
+
+
+def _gio(a, b, nghi):
+	return round(_gio_tho(a, b, nghi), 2)
 
 
 def _kq(k, muon, som, gio, cong):
@@ -1003,17 +1034,28 @@ def tinh_trang_tb(ma, ds_tb):
 
 # ------------------------------------------------------------- thuần: bảng công
 
-def tong_hop(dong_tinh):
-	"""THUẦN: cộng các ca đã tính của một người trong kỳ. dong_tinh: [{k, muon, som, gio, cong}]."""
+def tong_hop(dong_tinh, chuan=None):
+	"""THUẦN: cộng các ca đã tính của một người trong kỳ. dong_tinh: [{k, muon, som, gio, cong, ps}].
+	v869: Ca phát sinh (ps) cộng giờ cả kỳ; chuan (chuan_thang_ps của tháng, chỉ bảng công THÁNG) đặt
+	trần: công Ca phát sinh không vượt phần ngày công chuẩn còn lại sau ca có lịch, nên thiếu giờ thì
+	trừ theo tỉ lệ, dư không cộng. MỘT chỗ tính cho màn, tệp xuất, tệp tính lương."""
 	t = {"so_ca": 0, "cong": 0.0, "gio": 0.0, "di_muon": 0, "phut_muon": 0, "ve_som": 0, "phut_som": 0,
 		"quen_vao": 0, "quen_ra": 0, "nghi_phep": 0, "nghi_khong_phep": 0, "phat_sinh": 0, "chua_cham": 0}
+	cong_lich, cong_ps, gio_ps, co_ps, gio_tong = 0.0, 0.0, 0.0, False, 0.0
 	for d in dong_tinh:
 		k = d["k"]
 		if k in ("huy", "sap_toi"):
 			continue
 		t["so_ca"] += 1
-		t["cong"] = round(t["cong"] + float(d.get("cong") or 0), 3)
-		t["gio"] = round(t["gio"] + float(d.get("gio") or 0), 2)
+		if d.get("ps"):
+			co_ps = True
+			cong_ps += float(d["cong_tho"] if d.get("cong_tho") is not None else (d.get("cong") or 0))
+			gio_d = float(d["gio_tho"] if d.get("gio_tho") is not None else (d.get("gio") or 0))
+			gio_ps += gio_d
+		else:
+			cong_lich += float(d.get("cong") or 0)
+			gio_d = float(d.get("gio") or 0)
+		gio_tong += gio_d
 		if d.get("muon"):
 			t["di_muon"] += 1
 			t["phut_muon"] += int(d["muon"])
@@ -1025,6 +1067,15 @@ def tong_hop(dong_tinh):
 				t[kk] += 1
 		if d.get("phat_sinh_da_duyet"):
 			t["phat_sinh"] += 1
+	if co_ps and chuan:
+		con = max(0.0, float(chuan["ngay_cong"]) - cong_lich)
+		cong_ps = min(cong_ps, con)
+		can = round(con * chuan["gio_mot_cong"], 2)
+		t.update(gio_ps=round(gio_ps, 2), can_ps_gio=can, thieu_ps_gio=round(max(0.0, can - gio_ps), 2), gio_thang_ps=chuan["gio_thang"])
+	elif co_ps:
+		t["gio_ps"] = round(gio_ps, 2)
+	t["gio"] = round(gio_tong, 2)
+	t["cong"] = round(cong_lich + cong_ps, 3)
 	return t
 
 
@@ -1336,7 +1387,7 @@ def cai_dat_xem():
 
 
 def _soat_diem_gan_day(cd, bay_gio=None, chi_luot=None):
-	"""v875: gợi ý sửa điểm làm từ lượt chấm SOAT_NGAY ngày gần đây (soat_diem). Đọc đủ mọi lượt
+	"""v876: gợi ý sửa điểm làm từ lượt chấm SOAT_NGAY ngày gần đây (soat_diem). Đọc đủ mọi lượt
 	trong khoảng, không cắt trang. chi_luot: ca bench truyền đúng các lượt của ca."""
 	bg = luc(bay_gio) or _bay_gio()
 	loc = {"luc": [">=", bg - datetime.timedelta(days=SOAT_NGAY)]}
@@ -1348,7 +1399,7 @@ def _soat_diem_gan_day(cd, bay_gio=None, chi_luot=None):
 
 @frappe.whitelist(methods=["POST"])
 def ap_goi_y_diem(ma=None, loai=None, ip=None, ban=None):
-	"""v875: bấm Thêm mạng này / Dời ghim về chỗ này trên Cài đặt chấm công, Điểm làm. Máy tính lại
+	"""v876: bấm Thêm mạng này / Dời ghim về chỗ này trên Cài đặt chấm công, Điểm làm. Máy tính lại
 	gợi ý SAU khoá và chỉ áp đúng gợi ý còn đứng, không nhận toạ độ hay mạng gõ từ máy người bấm."""
 	if not la_cai_dat_ns():
 		frappe.throw("Cài đặt chấm công chỉ mở cho Kế toán, giám đốc và người có vai Cài đặt nhân sự.", frappe.PermissionError)
@@ -1554,7 +1605,7 @@ def cua_toi(tb=None):
 		"co_ho_so": 1, "ho_ten": hs.ho_ten, "bay_gio": str(bg)[:16], "nut": {"viec": nut["viec"], "chu": nut["chu"]},
 		"ca": {"ma": ca.name, "ten_ca": ca.ten_ca, "gio": "%s - %s" % (ca.gio_vao, ca.gio_ra), "ten_ngay": ten_ngay(ca.ngay, hn),
 			"vao": str(luc(ca.vao_luc) or "")[11:16], "diem": ca.diem, "phat_sinh": int(ca.phat_sinh or 0)} if ca else None,
-		"gio_chuan_ps": cd["gio_chuan_phat_sinh"],
+		"gio_chuan_ps": gio_mot_cong_ps(cd), "ps_thang": ps_thang_cua(hs.nhan_vien, hn, cd, bg),
 		"dk": dk["dk"], "chan": dk["chan"], "cho_duyet": dk["cho_duyet"],
 		"dong_y": dy, "phien_ban_dong_y": PHIEN_BAN_DONG_Y, "chup_anh": cd["chup_anh"] and bool((dy or {}).get("anh")),
 		"anh_dang_ky": anh_dk.get("anh_dang_ky_tt") or "",
@@ -2420,21 +2471,22 @@ def lam_bang_cong(che_do, ngay_xem=None, thang=None, chi_ma=None, bay_gio=None, 
 		# đếm theo cờ của dòng, không theo trạng thái.
 		dem["phat_sinh"] = sum(1 for x in dong if x["phat_sinh"])
 		return {"che_do": che_do, "ngay": str(d0), "dong": dong, "dem": dem, "sua": 1, "sua_gio": _sua_gio_duoc(),
-			"gio_chuan_ps": cd["gio_chuan_phat_sinh"]}
+			"gio_chuan_ps": gio_mot_cong_ps(cd)}
 	theo = {}
 	for r, t in tinh:
 		g = theo.setdefault(r.nhan_vien, {"nhan_vien": r.nhan_vien, "ho_ten": r.ho_ten, "bo_phan": r.bo_phan, "ds": [], "dong": []})
 		g["ds"].append(t)
 		g["dong"].append(_cho_man_dong(r, t, hn))
 	nguoi = []
+	chuan = chuan_thang_ps(d0, cd) if che_do == "thang" else None
 	for g in theo.values():
-		tt = tong_hop(g["ds"])
+		tt = tong_hop(g["ds"], chuan)
 		chu, mau = can_xem(tt)
 		nguoi.append({"nhan_vien": g["nhan_vien"], "ho_ten": g["ho_ten"], "bo_phan": g["bo_phan"], "tong": tt, "chu": chu, "mau": mau,
 			"dong": g["dong"]})
 	nguoi.sort(key=lambda x: ({"r": 0, "y": 1, "g": 2}[x["mau"]], x["ho_ten"] or ""))
 	return {"che_do": che_do, "tu": str(d0), "den": str(d1), "nguoi": nguoi, "ky": ky or {}, "ke_toan": 1 if la_ke_toan_gd() else 0,
-		"thang": str(d0)[:7], "hom_nay": str(hn), "sua_gio": _sua_gio_duoc(), "gio_chuan_ps": cd["gio_chuan_phat_sinh"]}
+		"thang": str(d0)[:7], "hom_nay": str(hn), "sua_gio": _sua_gio_duoc(), "gio_chuan_ps": gio_mot_cong_ps(cd), "chuan_ps": chuan}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -2540,7 +2592,22 @@ def chi_tiet_ca(ma=None):
 			x["ten"] = get_fullname(x["nguoi"])
 	vao, ra = gio_dang_dung(r)
 	return dict(_cho_man_dong(r, t, bg.date()), vao_dung=vao, ra_dung=ra, nhat_ky=nk, sua_duoc=0 if ly else 1, ly_khong_sua=ly,
-		ban_luu=int(r.get("ban_luu") or 0), gio_chuan_ps=cd["gio_chuan_phat_sinh"], ly_do_mau=list(LY_DO_SUA), dung_gio_sua=cd["dung_gio_sua"])
+		ban_luu=int(r.get("ban_luu") or 0), gio_chuan_ps=gio_mot_cong_ps(cd), ly_do_mau=list(LY_DO_SUA), dung_gio_sua=cd["dung_gio_sua"],
+		ps_thang=ps_thang_cua(r.nhan_vien, r.ngay, cd, bg, quan_ly_cua(chuc="bang_cong")) if int(r.get("phat_sinh") or 0) else None)
+
+
+def ps_thang_cua(nhan_vien, ngay_trong_thang, cd, bg, pv=None):
+	"""v869: giờ Ca phát sinh trong tháng của một người so với chuẩn (cùng tong_hop của bảng công tháng).
+	None khi tháng chưa có Ca phát sinh. pv: phạm vi người xem (Codex #820: Chi tiết ca của quản lý chỉ
+	cộng ca trong phạm vi, như Bảng chấm công); None là đọc đủ tháng (màn Chấm công của chính nhân viên)."""
+	d0 = ngay(str(ngay_trong_thang)[:7] + "-01")
+	ds = dong_lich({"nhan_vien": nhan_vien, "ngay": ["between", [d0, cuoi_thang(d0)]], "trang_thai": ["in", [DA_GUI, CHO_DUYET]]})
+	if pv is not None:
+		ds = [r for r in ds if _trong_pham_vi({"bo_phan": r.bo_phan, "diem": r.diem}, pv)]
+	t = tong_hop([x for _r, x in tinh_nhieu(ds, cd, bg)], chuan_thang_ps(d0, cd))
+	if "gio_ps" not in t:
+		return None
+	return {"thang": str(d0)[:7], "gio": t["gio_ps"], "can": t["can_ps_gio"], "thieu": t["thieu_ps_gio"], "gio_thang": t["gio_thang_ps"]}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -2560,7 +2627,9 @@ def khoa_ky(thang=None, mo=0):
 COT_XUAT = (("Mã nhân viên", "ma"), ("Họ tên", "ho_ten"), ("Bộ phận", "bo_phan"), ("Số ca", "so_ca"), ("Công", "cong"),
 	("Giờ công", "gio"), ("Đi muộn (lần)", "di_muon"), ("Đi muộn (phút)", "phut_muon"), ("Về sớm (lần)", "ve_som"),
 	("Về sớm (phút)", "phut_som"), ("Quên chấm vào", "quen_vao"), ("Quên chấm ra", "quen_ra"), ("Nghỉ phép", "nghi_phep"),
-	("Nghỉ không phép", "nghi_khong_phep"), ("Ca phát sinh", "phat_sinh"))
+	("Nghỉ không phép", "nghi_khong_phep"), ("Ca phát sinh", "phat_sinh"),
+	# v869: Ca phát sinh tính theo giờ tháng: giờ đã làm và giờ cần để đủ ngày công chuẩn.
+	("Giờ Ca phát sinh", "gio_ps"), ("Giờ Ca phát sinh cần", "can_ps_gio"))
 
 
 def ghi_chu_ky(thang, ky):
@@ -2719,7 +2788,7 @@ def tom_tat_trang_chu():
 
 
 def soan_soat_diem(g):
-	"""THUẦN (v875): tiêu đề và dòng tin Zalo cho một gợi ý soat_diem."""
+	"""THUẦN (v876): tiêu đề và dòng tin Zalo cho một gợi ý soat_diem."""
 	if g["loai"] == "mang_moi":
 		td = "%s: mạng Wifi có vẻ đã đổi" % g["ten"]
 		dong = ["%d lượt của %d người đứng đúng vị trí %s mà mạng không có trong danh sách (nhà mạng thường đổi địa chỉ khi khởi động lại modem)."
@@ -2740,7 +2809,7 @@ def khoa_soat_diem(g):
 
 
 def bao_soat_diem(bay_gio=None, chi_luot=None):
-	"""Việc nền 08:15 (v875): báo nhóm Zalo Nhân sự từng gợi ý soat_diem, mỗi gợi ý một lần (khoá).
+	"""Việc nền 08:15 (v876): báo nhóm Zalo Nhân sự từng gợi ý soat_diem, mỗi gợi ý một lần (khoá).
 	chi_luot: ca bench truyền đúng các lượt của ca để không đọc lượt thật."""
 	goi_y = _soat_diem_gan_day(_cd(), bay_gio, chi_luot)
 	if not goi_y:

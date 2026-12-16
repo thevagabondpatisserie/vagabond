@@ -15,6 +15,7 @@ APPVER (trang.so_appver), nên không có chỗ thứ hai phải nhớ tăng s�
 """
 
 import os
+import re
 
 import frappe
 
@@ -43,3 +44,195 @@ def doc_so(duong=TEP_APPVER):
 def hien_tai():
 	"""Số bản app trên máy chủ. Chỉ người đã đăng nhập gọi được."""
 	return {"appver": doc_so()}
+
+
+# ------------------------------------------------------------------ v854
+# Bản tin "Có gì mới" ngay trong app (anh Việt 16/12/2026, phương án A): bong
+# bóng ở nút tải lại cho mọi nhân viên, có tính năng mới và việc cần làm của
+# từng bộ phận. Nguồn DUY NHẤT là mục `## vNNN` trong so_tay/_phien-ban.md,
+# tệp đã bắt buộc mỗi bản (ca thu_so_tay_phien_ban_645). Tệp đi cùng mã nên
+# deploy xong là app đọc được ngay; tin Zalo, Telegram phát hành lấy cùng các
+# dòng "Mới:" (cong_cu/tin_phat_hanh.py). Cú pháp thêm, ngoài dòng "- <mục>":
+#   Mới: <một câu> [| <tên mục sổ tay>]
+#   Việc <nhóm>: <một câu> | <tên mục sổ tay>
+# với <nhóm> là một trong NHOM. Bản cũ chưa có dòng "Mới:" thì lấy tên các
+# mục sổ tay của bản làm "Có gì mới".
+
+TEP_SO_DOI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "so_tay", "_phien-ban.md")
+
+NHOM = ("Sales / Quầy", "Bếp / Kho", "Kế toán / Thu mua", "Marketing")
+# Bộ phận trên tài khoản (Department, bỏ đuôi " - TV") -> nhóm nhận việc.
+# Giám đốc, Vận hành và bộ phận chưa ghi thì thấy việc của mọi nhóm.
+NHOM_BO_PHAN = {
+	"Pha chế": "Sales / Quầy", "Thu ngân": "Sales / Quầy", "Phục vụ": "Sales / Quầy", "Sales": "Sales / Quầy",
+	"Bếp Pastry": "Bếp / Kho", "Bếp Baker": "Bếp / Kho", "Bếp Lab": "Bếp / Kho", "Sonneto Lab": "Bếp / Kho",
+	"Kho": "Bếp / Kho", "Kế toán": "Kế toán / Thu mua", "Thu mua": "Kế toán / Thu mua", "Marketing": "Marketing",
+}
+MOI_TOI_DA = 5
+VIEC_TOI_DA = 3
+DAI_TOI_DA = 180
+KHONG_DOI = "Không đổi thao tác:"
+TRAN_KHOANG = 40
+
+_DEM_TIN = {"luc": None, "ban": {}}
+
+
+def _cat(chuoi):
+	"""'câu | mục' -> (câu, mục hoặc ''). THUẦN."""
+	if "|" in chuoi:
+		a, b = chuoi.rsplit("|", 1)
+		return a.strip(), b.strip()
+	return chuoi.strip(), ""
+
+
+def doc_ban_tin(chuoi):
+	"""THUẦN: nội dung _phien-ban.md -> {số: {muc, moi, viec, ngam}}.
+
+	muc: tên mục sổ tay của bản (dòng "- "); moi: [{chu, muc}] từ dòng "Mới:";
+	viec: {nhóm: [{chu, muc}]} từ dòng "Việc <nhóm>:"; ngam: bản sửa ngầm."""
+	ra, cur = {}, None
+	for dong in (chuoi or "").split("\n"):
+		d = dong.strip()
+		m = re.match(r"^## v(\d+)$", d)
+		if m:
+			cur = ra.setdefault(int(m.group(1)), {"muc": [], "moi": [], "viec": {}, "ngam": False})
+			continue
+		if cur is None or not d:
+			continue
+		if d.startswith("## "):
+			cur = None
+			continue
+		if d.startswith("- "):
+			x = d[2:].strip()
+			if x.startswith(KHONG_DOI):
+				cur["ngam"] = True
+			elif x:
+				cur["muc"].append(x)
+			continue
+		if d.startswith("Mới:"):
+			chu, muc = _cat(d[4:])
+			if chu:
+				cur["moi"].append({"chu": chu, "muc": muc})
+			continue
+		m = re.match(r"^Việc (.+?):\s*(.*)$", d)
+		if m and m.group(1).strip() in NHOM:
+			chu, muc = _cat(m.group(2))
+			if chu:
+				cur["viec"].setdefault(m.group(1).strip(), []).append({"chu": chu, "muc": muc})
+	return ra
+
+
+def loi_ban_tin(b):
+	"""THUẦN: lỗi trình bày của một bản (để ca kiểm chặn bản mới viết dài)."""
+	loi = []
+	if len(b["moi"]) > MOI_TOI_DA:
+		loi.append("quá %d dòng Mới" % MOI_TOI_DA)
+	for x in b["moi"]:
+		if len(x["chu"]) > DAI_TOI_DA:
+			loi.append("dòng Mới dài quá %d ký tự: %s" % (DAI_TOI_DA, x["chu"][:40]))
+	for nhom, ds in b["viec"].items():
+		if len(ds) > VIEC_TOI_DA:
+			loi.append("%s quá %d việc" % (nhom, VIEC_TOI_DA))
+		for x in ds:
+			if len(x["chu"]) > DAI_TOI_DA:
+				loi.append("việc dài quá %d ký tự: %s" % (DAI_TOI_DA, x["chu"][:40]))
+			if not x["muc"]:
+				loi.append("việc thiếu tên mục sổ tay sau dấu |: %s" % x["chu"][:40])
+	return loi
+
+
+def nhom_cua(bo_phan):
+	"""THUẦN: bộ phận trên tài khoản -> nhóm nhận việc, '' khi thấy mọi nhóm."""
+	t = (bo_phan or "").strip()
+	if t.endswith(" - TV"):
+		t = t[:-5].strip()
+	return NHOM_BO_PHAN.get(t, "")
+
+
+def mot_ban(so, b):
+	"""THUẦN: một bản để trả cho app. Chưa có dòng Mới thì lấy tên mục sổ tay."""
+	moi = list(b["moi"]) or [{"chu": m, "muc": m} for m in b["muc"]]
+	return {"so": so, "moi": moi, "viec": {n: list(b["viec"].get(n) or []) for n in NHOM}, "ngam": b["ngam"] and not moi}
+
+
+def gop_khoang(ban, tu, den):
+	"""THUẦN: các bản tu < số <= den, mới nhất trước (đợt deploy gộp nhiều bản)."""
+	tu, den = int(tu), int(den)
+	tu = max(tu, den - TRAN_KHOANG)
+	return [mot_ban(s, ban[s]) for s in sorted(ban, reverse=True) if tu < s <= den]
+
+
+def doc_tat_ca(duong=None):
+	duong = duong or TEP_SO_DOI
+	try:
+		luc = os.path.getmtime(duong)
+	except OSError:
+		return {}
+	if _DEM_TIN["luc"] != (duong, luc):
+		with open(duong, encoding="utf-8") as f:
+			_DEM_TIN["ban"] = doc_ban_tin(f.read())
+		_DEM_TIN["luc"] = (duong, luc)
+	return _DEM_TIN["ban"]
+
+
+def _so_nguyen(x, mac_dinh):
+	try:
+		return int(x)
+	except (TypeError, ValueError):
+		return mac_dinh
+
+
+def ngay_len(ds_patch):
+	"""THUẦN: [(patch, creation)] của Patch Log -> {số: 'YYYY-MM-DD HH:MM'}.
+	Dòng dong_bo_cau_truc #vNNN chạy đúng lúc bản đó lên site (mục D3)."""
+	ra = {}
+	for patch, luc in ds_patch or []:
+		m = re.search(r"dong_bo_cau_truc #v(\d+)\s*$", patch or "")
+		if m and luc:
+			so = int(m.group(1))
+			t = str(luc)[:16]
+			if so not in ra or t < ra[so]:
+				ra[so] = t
+	return ra
+
+
+def _ngay_len():
+	"""Giờ lên site của từng bản, đọc Patch Log (chỉ đọc, bỏ qua quyền vì
+	nhân viên không có quyền xem Patch Log)."""
+	try:
+		ds = frappe.get_all("Patch Log", filters={"patch": ["like", "vagabond.patches.dong_bo_cau_truc #v%"]},
+			fields=["patch", "creation"], limit_page_length=0)
+	except Exception:
+		return {}
+	return ngay_len([(d.get("patch"), d.get("creation")) for d in ds])
+
+
+def _gan_ngay(ds):
+	ngay = _ngay_len()
+	for b in ds:
+		b["ngay"] = ngay.get(b["so"], "")
+	return ds
+
+
+@frappe.whitelist()
+def ban_tin(tu=None, den=None, bo_phan=None):
+	"""Có gì mới và việc từng nhóm của các bản tu < số <= den (mặc định: bản
+	đang cài). bo_phan: bộ phận trên tài khoản người xem, để app mở sẵn việc
+	của nhóm mình. Chỉ đọc tệp trong app, không chạm cơ sở dữ liệu."""
+	den_so = _so_nguyen(den, None)
+	if den_so is None:
+		den_so = doc_so()
+	tu_so = _so_nguyen(tu, None)
+	if tu_so is None:
+		tu_so = den_so - 1
+	return {"den": den_so, "nhom": nhom_cua(bo_phan), "cac_nhom": list(NHOM),
+		"ban": _gan_ngay(gop_khoang(doc_tat_ca(), tu_so, den_so))}
+
+
+@frappe.whitelist()
+def cac_ban(n=20, bo_phan=None):
+	"""Màn Các bản đã lên: n bản mới nhất tới bản đang cài, bỏ bản sửa ngầm."""
+	n = min(max(_so_nguyen(n, 20), 1), TRAN_KHOANG)
+	den = doc_so()
+	ds = [b for b in gop_khoang(doc_tat_ca(), -1, den) if b["moi"] or any(b["viec"].values())][:n]
+	return {"den": den, "nhom": nhom_cua(bo_phan), "cac_nhom": list(NHOM), "ban": _gan_ngay(ds)}

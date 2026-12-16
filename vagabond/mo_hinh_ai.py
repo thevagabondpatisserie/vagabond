@@ -72,19 +72,71 @@ def doi_moi(mo_hinh):
 	return not _DOI_CU.match(str(mo_hinh or "").strip().lower())
 
 
-def than_yeu_cau(mo_hinh, he_thong, noi_dung, dai, nhiet_do=None, muc=None):
+# ==================== v874: cache lời gọi AI (anh Việt 16/12/2026) ====================
+#
+# 16/12/2026 chi AI 11,3 USD một ngày, ~13 nghìn token vào mỗi lượt, không lượt nào đọc cache.
+# Phần lớn mỗi lượt là phần KHÔNG đổi giữa các lượt: luật, sổ tay trả lời khách, danh sách món.
+# Anthropic cho đánh dấu "cache_control" để lượt sau đọc lại phần đầu giống hệt với giá thấp
+# (Sonnet 5.5: 0,05 lần giá vào). Phần đầu phải GIỐNG TỪNG BYTE: giờ phút, hội thoại phải nằm SAU
+# điểm đánh dấu. TTL 1 giờ: khách nhắn rải rác, khoảng cách hai lượt cùng phần đầu hay quá 5 phút.
+CACHE_TTL = "1h"
+
+
+def khoi_cache(chu, ttl=CACHE_TTL):
+	"""THUẦN: một khối chữ có đánh dấu cache (phần đầu không đổi giữa các lượt)."""
+	return {"type": "text", "text": chu, "cache_control": {"type": "ephemeral", "ttl": ttl}}
+
+
+class HaiPhan(tuple):
+	"""Lời người hỏi tách hai phần: (phần không đổi giữa các lượt, phần đổi theo lượt).
+	Là tuple nên chỗ cần chuỗi gọi chuoi() để ghép lại đúng thứ tự."""
+
+	def __new__(cls, on_dinh, thay_doi):
+		return tuple.__new__(cls, (on_dinh or "", thay_doi or ""))
+
+	def chuoi(self):
+		return self[0] + self[1]
+
+
+def chuoi_nguoi(noi_dung):
+	"""THUẦN: lời người hỏi dạng chuỗi (đường không dùng cache, ví dụ Meta Model API)."""
+	return noi_dung.chuoi() if isinstance(noi_dung, HaiPhan) else noi_dung
+
+
+def noi_dung_cache(noi_dung):
+	"""THUẦN: HaiPhan thành hai khối, khối đầu có đánh dấu cache. Phần đầu rỗng thì gửi chuỗi
+	như cũ. Kiểu khác (chuỗi, danh sách khối ảnh/PDF) giữ nguyên."""
+	if not isinstance(noi_dung, HaiPhan):
+		return noi_dung
+	if not noi_dung[0]:
+		return noi_dung[1]
+	khoi = [khoi_cache(noi_dung[0])]
+	if noi_dung[1]:
+		khoi.append({"type": "text", "text": noi_dung[1]})
+	return khoi
+
+
+def than_yeu_cau(mo_hinh, he_thong, noi_dung, dai, nhiet_do=None, muc=None, cache=False):
 	"""THUẦN: thân yêu cầu POST /v1/messages.
 
 	noi_dung: chuỗi hoặc danh sách khối (ảnh, PDF, chữ) của lượt người hỏi.
 	dai: số token tối đa cho phần chữ trả về.
 	nhiet_do: chỉ gửi cho đời cũ; đời mới trả 400 nếu gửi giá trị khác mặc định.
 	muc: mức suy nghĩ cho đời mới (low, medium, high); None là MUC_SUY_NGHI. v774: viết
-	bài đăng dùng medium, các việc khác giữ low."""
+	bài đăng dùng medium, các việc khác giữ low.
+	cache: v874, đánh dấu cache câu dặn hệ thống (luật) và phần đầu HaiPhan. Chỉ bật cho việc gọi
+	lặp lại nhiều lần một ngày (trả lời khách, Gợi ý, Điền đơn); việc gọi lẻ (hồ sơ, bài đăng)
+	để tắt vì ghi cache 1 giờ tốn gấp đôi giá vào mà không có lượt sau đọc lại."""
+	if cache:
+		he = [khoi_cache(he_thong)] if he_thong else he_thong
+		nd = noi_dung_cache(noi_dung)
+	else:
+		he, nd = he_thong, chuoi_nguoi(noi_dung)
 	than = {
 		"model": mo_hinh,
 		"max_tokens": int(dai),
-		"system": he_thong,
-		"messages": [{"role": "user", "content": noi_dung}],
+		"system": he,
+		"messages": [{"role": "user", "content": nd}],
 	}
 	if doi_moi(mo_hinh):
 		than["max_tokens"] = int(dai) + CHO_SUY_NGHI
@@ -240,6 +292,67 @@ class TraLoiVuotTran(object):
 
 KIEU_VUOT_TRAN = "vuot_tran_ngay"
 
+# v872 (16/12/2026): tài khoản Anthropic hết số dư thì mọi lần gọi đều trả 400 "credit balance
+# is too low". Trước bản này, Gợi ý cho Sales (mỗi phút) và trợ lý soạn câu (mỗi tin khách) vẫn
+# gọi đều đặn, mỗi lần một dòng Error Log: 169 dòng ValueError chiều 16/12. Bây giờ lần đầu thấy
+# hết số dư thì nghỉ gọi NGHI_HET_SO_DU giây (nạp xong tự chạy lại ở lượt sau), và chỉ ghi MỘT
+# dòng Error Log trong BAO_LAI_HET_SO_DU giây.
+KIEU_HET_SO_DU = "het_so_du"
+KHOA_HET_SO_DU = "vgb_ai_het_so_du"
+KHOA_DA_BAO_HET_SO_DU = "vgb_ai_het_so_du_da_bao"
+NGHI_HET_SO_DU = 15 * 60
+BAO_LAI_HET_SO_DU = 6 * 3600
+CAU_NGAN_HET_SO_DU = "Tài khoản AI của tiệm hết số dư, quản trị nạp thêm; trong lúc chờ Sales trả lời tay."
+
+
+class TraLoiTamDung(object):
+	"""v872: câu trả lời giả khi máy đang nghỉ gọi vì hết số dư. Mã 400 để mọi người gọi đi đúng
+	đường lỗi sẵn có; tro_ly_loi đọc kiểu het_so_du ra câu nạp tiền."""
+
+	status_code = 400
+	tam_dung = True
+
+	def __init__(self):
+		from vagabond import tro_ly_loi
+
+		self._than = {"type": "error", "error": {"type": KIEU_HET_SO_DU, "message": CAU_NGAN_HET_SO_DU}}
+		self.text = tro_ly_loi.loi_mo_hinh(400, self._than)
+
+	def json(self):
+		return self._than
+
+
+def _doc_than(r):
+	try:
+		return r.json()
+	except Exception:
+		return getattr(r, "text", "")
+
+
+def _dang_het_so_du():
+	try:
+		import frappe
+		return bool(frappe.cache().get_value(KHOA_HET_SO_DU))
+	except Exception:
+		return False
+
+
+def _ghi_het_so_du():
+	"""Bật cờ nghỉ gọi và ghi MỘT dòng Error Log cho cả đợt hết số dư. Hỏng thì bỏ qua."""
+	try:
+		import frappe
+		ca = frappe.cache()
+		ca.set_value(KHOA_HET_SO_DU, 1, expires_in_sec=NGHI_HET_SO_DU)
+		if ca.get_value(KHOA_DA_BAO_HET_SO_DU):
+			return
+		ca.set_value(KHOA_DA_BAO_HET_SO_DU, 1, expires_in_sec=BAO_LAI_HET_SO_DU)
+		frappe.log_error(
+			title="mo_hinh_ai: het so du Anthropic", message="Tài khoản Anthropic hết số dư (API trả 'credit balance is too low'). Máy nghỉ gọi AI %d phút "
+			"mỗi lần rồi tự thử lại; nạp thêm ở console.anthropic.com, mục Billing. Dòng này ghi tối đa "
+			"một lần mỗi %d giờ." % (NGHI_HET_SO_DU // 60, BAO_LAI_HET_SO_DU // 3600))
+	except Exception:
+		pass
+
 
 def _kiem_tran(viec):
 	try:
@@ -273,9 +386,18 @@ def goi(rq, khoa, mo_hinh, dung_than, cho, api="https://api.anthropic.com/v1/mes
 	cau = _kiem_tran(viec)
 	if cau:
 		return TraLoiVuotTran(cau), mo_hinh
+	# v872: đang nghỉ vì hết số dư thì không gọi mạng.
+	if _dang_het_so_du():
+		return TraLoiTamDung(), mo_hinh
 	r, mo_hinh = _goi_that(rq, khoa, mo_hinh, dung_than, cho, api)
 	if getattr(r, "status_code", 500) < 400:
 		_ghi_chi_phi(viec, mo_hinh, r)
+		return r, mo_hinh
+	from vagabond import tro_ly_loi
+
+	if tro_ly_loi.la_het_so_du(_doc_than(r)):
+		_ghi_het_so_du()
+		return TraLoiTamDung(), mo_hinh
 	return r, mo_hinh
 
 

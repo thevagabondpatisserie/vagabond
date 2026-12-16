@@ -123,7 +123,7 @@ function cdcVeNhom() {
       }).join('')) +
       cdcThe(cdcBat('dung_gio_sua', 'Dùng giờ quản lý sửa để tính công', st.dung_gio_sua, 'Giống iPOS đang đặt.') +
         cdcBat('noi_tiep', 'Hai ca nối tiếp tự vào ca sau', st.noi_tiep, 'Chấm ra một lần cuối ca sau là đủ.') +
-        cdcO('gio_chuan_phat_sinh', 'Chuẩn giờ Ca phát sinh (tiếng)', st.gio_chuan_phat_sinh, 'Từ 1 tới 12. Chấm khi chưa có lịch là Ca phát sinh, ghi nhận ngay không chờ duyệt. Đủ số tiếng này tính từ giờ vào là 1 công, thiếu theo tỉ lệ, làm quá không cộng.', 'so'));
+        cdcO('gio_chuan_phat_sinh', 'Số giờ một công Ca phát sinh', st.gio_chuan_phat_sinh, 'Từ 1 tới 12. Chấm khi chưa có lịch là Ca phát sinh, ghi nhận ngay. Cộng giờ cả tháng: chuẩn tháng là (số ngày của tháng trừ 4) nhân số giờ này, 8 giờ thì tháng 30 ngày 208 tiếng, 31 ngày 216. Thiếu trừ công theo tỉ lệ, dư không cộng.', 'so'));
   } else if (s.nhom === 'yc') {
     var ten = cdcKq.ten_yc || {};
     html = Object.keys(st.yeu_cau || {}).map(function (l) {
@@ -258,7 +258,7 @@ function cdcGioCaHtml(vao, ra) {
   return (g.chu ? '<div style="color:var(--ui-text-2,#475467)">' + h(g.chu) + '</div>' : '') + (g.nhac ? '<div style="color:#b54708;font-weight:600">' + h(g.nhac) + '</div>' : '');
 }
 
-/* THUẦN (v875, Test chấm công 16/12/2026): thẻ gợi ý sửa điểm làm máy đọc ra từ lượt chấm 7 ngày
+/* THUẦN (v876, Test chấm công 16/12/2026): thẻ gợi ý sửa điểm làm máy đọc ra từ lượt chấm 7 ngày
    (cham_cong.soat_diem): nhà mạng đổi địa chỉ mạng, hoặc ghim vị trí đặt lệch. Không hiện địa chỉ
    mạng hay toạ độ thô: người cài chỉ cần biết điểm nào, vì sao, và một nút sửa. */
 function cdcGoiYHtml(ds) {

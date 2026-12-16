@@ -57,7 +57,7 @@ var VGB_ZALO_NHAN = {
 // sửa bên kia. Mã chỉ là giá trị lưu, người dùng chỉ thấy tên và giải thích.
 var VGB_ZALO_BO_PHAN = ['Ban giám đốc', 'Hoá đơn, kế toán', 'Bán hàng, cửa hàng', 'Bếp', 'Thu mua', 'Kho', 'Nhân sự', 'Marketing', 'Hệ thống'];
 // v817 (anh Việt 13/12/2026: "138 loại tin nhiều quá lại còn trùng nhau"): ô Tin nhận
-// tích theo danh mục GOM, 34 loại tách theo bộ phận. Bản sao của kenh_zalo.TIN_GOP (mã gom ->
+// tích theo danh mục GOM, 35 loại tách theo bộ phận (v838 thêm C7 máy hỏng, quá hạn vệ sinh). Bản sao của kenh_zalo.TIN_GOP (mã gom ->
 // [bộ phận, tên, giải thích, nhóm hiển thị, [mã nguồn]]); ca thu_gom_tin_zalo_817 so từng chữ.
 var VGB_ZALO_TIN_GOP = {
 	v1_bgd: ['Ban giám đốc', 'Phiếu chi chờ giám đốc duyệt', 'Gồm: Phiếu chi chờ giám đốc duyệt.', 'Việc cần làm', ['bgd_app_cho_duyet']],
@@ -65,6 +65,7 @@ var VGB_ZALO_TIN_GOP = {
 	v17_bgd: ['Ban giám đốc', 'Việc giám đốc chờ duyệt', 'Gồm: Lô chi chờ duyệt lệnh trên MB; Kiểm quỹ lệch quá 2 triệu, chờ giám đốc duyệt; Tệp đối soát tải tay chờ giám đốc duyệt.', 'Việc cần làm', ['bgd_lo_chi', 'bgd_kiem_quy_lech', 'bgd_ds_tai_tay']],
 	v18_bgd: ['Ban giám đốc', 'Ứng viên quá 3 ngày chưa ai gọi, lên giám đốc', 'Gồm: Hồ sơ ứng tuyển quá 3 ngày chưa ai gọi (lên giám đốc).', 'Việc cần làm', ['bgd_ung_vien_qua_han']],
 	c2_bgd: ['Ban giám đốc', 'Tiền mặt lệch', 'Gồm: Két lệch tiền mặt khi chốt ca.', 'Cảnh báo khẩn', ['bgd_ket_lech']],
+	c7_bgd: ['Ban giám đốc', 'Máy quá hạn vệ sinh quá 3 ngày, lên giám đốc', 'Gồm: Máy quá hạn vệ sinh quá lâu (bậc 2).', 'Cảnh báo khẩn', ['bgd_bao_tri_qua_han']],
 	b1_bgd: ['Ban giám đốc', 'Bản tin tối cho giám đốc (23:50)', 'Gồm: Báo cáo cuối ngày (23:30); Tiền cuối ngày (23:35).', 'Bản tin', ['bgd_bao_cao_ngay', 'bgd_tien_cuoi_ngay']],
 	b5_bgd: ['Ban giám đốc', 'Bản tin tiền tuần, lãi lỗ tháng', 'Gồm: Bản tin tiền tuần (thứ Hai 08:00); Lãi lỗ tháng (ngày 05, 08:00).', 'Bản tin', ['bgd_tien_tuan', 'bgd_lai_lo_thang']],
 	v1_kt: ['Hoá đơn, kế toán', 'Phiếu chi, đề nghị chi tới lượt bạn', 'Gồm: Đề nghị chi chờ duyệt hoặc bị trả lại; Phiếu chi giám đốc đã duyệt, chờ chuyển tiền; Phiếu chi bị trả lại; Phiếu chi đã chuyển tiền và ghi sổ; Đề nghị chi đã chi xong.', 'Việc cần làm', ['kt_de_nghi_chi', 'kt_app_da_duyet', 'kt_app_tra_lai', 'kt_app_da_chi', 'kt_de_nghi_chi_da_chi']],
@@ -86,6 +87,7 @@ var VGB_ZALO_TIN_GOP = {
 	v9_bh: ['Bán hàng, cửa hàng', 'Bánh khách đặt ngày mai còn thiếu', 'Gồm: Bánh khách đặt ngày mai còn thiếu.', 'Việc cần làm', ['bh_banh_thieu_ngay_mai']],
 	v16_bh: ['Bán hàng, cửa hàng', 'Đơn web treo chưa vào Pancake', 'Gồm: Đơn web treo quá 30 phút chưa vào Pancake.', 'Việc cần làm', ['bh_don_web_treo']],
 	c4_bh: ['Bán hàng, cửa hàng', 'Sales cần kiểm đơn ngay', 'Gồm: Lỗi kiểm tồn khi khách đặt web; Thông tin xuất hoá đơn sai, đơn chưa ghi sổ; Đơn web lệch tổng tiền trên Pancake; Không lấy được phí giao Ahamove.', 'Cảnh báo khẩn', ['bh_ton_web_loi', 'bh_thong_tin_hd_sai', 'bh_pancake_lech_tong', 'bh_ahamove_phi']],
+	c7_bh: ['Bán hàng, cửa hàng', 'Máy ở cửa hàng hỏng hoặc quá hạn vệ sinh', 'Gồm: Máy ở cửa hàng hỏng hoặc quá hạn vệ sinh.', 'Cảnh báo khẩn', ['bh_bao_tri']],
 	b3_bh: ['Bán hàng, cửa hàng', 'Bánh có sẵn hôm nay', 'Gồm: Bánh có sẵn hôm nay, kèm ảnh bánh.', 'Bản tin', ['bh_banh_co_san']],
 	b4_bh: ['Bán hàng, cửa hàng', 'Đơn web từng đơn', 'Gồm: Đơn web khách đã thanh toán online; Đơn web mới đã vào Pancake.', 'Bản tin', ['bh_don_web_da_tra', 'bh_don_web_moi']],
 	v3_bep: ['Bếp', 'Đề xuất món, công thức của Bếp: đã có mã hoặc bị trả lại', 'Gồm: Kế toán trả lại phiếu đề xuất công thức; Đề xuất món mới: đã có mã hoặc bị trả lại.', 'Việc cần làm', ['bep_cong_thuc_tra_lai', 'bep_mon_moi']],
@@ -95,15 +97,17 @@ var VGB_ZALO_TIN_GOP = {
 	v10_bep: ['Bếp', 'Kế hoạch và ghi sản lượng của bếp', 'Gồm: Kế hoạch sản xuất hôm nay (05:00); Lệnh sản xuất quá ngày chưa ghi hoàn tất (08:00); Kế hoạch sản xuất quá giờ chưa chốt; Lệnh hôm nay chưa ghi nhận sản lượng.', 'Việc cần làm', ['bep_ke_hoach_sx', 'bep_lenh_chua_xong', 'bep_chua_chot_ke_hoach', 'bep_chua_ghi_nhan']],
 	v11_bep: ['Bếp', 'Kiểm kê sáng của bếp', 'Gồm: Kiểm kê sáng: 10 món cần đếm (07:30).', 'Việc cần làm', ['bep_kiem_ke_sang']],
 	c5_bep: ['Bếp', 'Hàng nhận thiếu, kho xuất thiếu', 'Gồm: Hàng chuyển đi bị nhận thiếu, đã trả lại kho bếp.', 'Cảnh báo khẩn', ['bep_hang_tra_thieu']],
+	c7_bep: ['Bếp', 'Máy ở bếp hỏng hoặc quá hạn vệ sinh', 'Gồm: Máy ở bếp hỏng hoặc quá hạn vệ sinh.', 'Cảnh báo khẩn', ['bep_bao_tri']],
 	b2_bep: ['Bếp', 'Nhật ký bếp cuối ngày: lệnh đã xuất nguyên liệu (22:00)', 'Gồm: Lệnh sản xuất đã xuất nguyên liệu.', 'Bản tin', ['bep_lenh_sx_xuat_nvl']],
 	b3_bep: ['Bếp', 'Sản lượng cuối ngày từng bếp (21:00)', 'Gồm: Sản lượng cuối ngày từng bếp, kèm ảnh bảng (21:00).', 'Bản tin', ['bep_san_luong_ngay']],
 	b5_bep: ['Bếp', 'Dữ liệu sản xuất cần ghi đủ (Thứ Hai)', 'Gồm: Dữ liệu sản xuất cần ghi đủ (thứ Hai 08:00).', 'Bản tin', ['bep_du_lieu_hao_hut']],
 	v14_tm: ['Thu mua', 'Việc thu mua', 'Gồm: Yêu cầu mua hàng mới; Đơn mua trễ hẹn chưa về đủ (08:00); Hàng về quá 3 ngày chưa có hoá đơn (08:25); Yêu cầu mua chờ gom thành đơn mua; Dự chi công nợ đợt 10 và 20 đã soạn.', 'Việc cần làm', ['tm_yeu_cau_mua', 'tm_don_mua_tre_hen', 'tm_hang_ve_chua_hoa_don', 'tm_gom_mua', 'tm_du_chi']],
 	b2_tm: ['Thu mua', 'Nhật ký thu mua cuối ngày: đơn mua vừa đặt (22:00)', 'Gồm: Đơn mua hàng vừa đặt.', 'Bản tin', ['tm_don_mua_moi']],
-	v11_kho: ['Kho', 'Việc kho đầu ngày (06:00)', 'Gồm: Yêu cầu điều chuyển treo quá 2 ngày (08:00); Phiếu chuyển nguyên liệu máy soạn cho kế hoạch; Phiếu chuyển nguyên liệu quá giờ chưa soạn; Yêu cầu mua máy soạn cho hàng sắp hết; Lô sắp hết hạn trong 3 ngày (07:00); Tồn kho dưới mức tối thiểu (07:00); Tồn âm trên máy (08:00).', 'Việc cần làm', ['kho_ycdc_treo', 'kho_chuyen_nvl_may_soan', 'kho_chuyen_nvl_chua_soan', 'kho_ycmh_may_soan', 'kho_lo_sap_het_han', 'kho_ton_duoi_muc', 'kho_ton_am']],
+	v11_kho: ['Kho', 'Việc kho đầu ngày (06:00)', 'Gồm: Yêu cầu điều chuyển treo quá 2 ngày (08:00); Phiếu chuyển nguyên liệu máy soạn cho kế hoạch; Phiếu chuyển nguyên liệu quá giờ chưa soạn; Yêu cầu mua máy soạn cho hàng sắp hết; Lô sắp hết hạn trong 3 ngày (07:00); Tồn kho dưới mức tối thiểu (07:00); Tồn âm trên máy (08:00); Máy cần vệ sinh, sửa hôm nay (06:00).', 'Việc cần làm', ['kho_ycdc_treo', 'kho_chuyen_nvl_may_soan', 'kho_chuyen_nvl_chua_soan', 'kho_ycmh_may_soan', 'kho_lo_sap_het_han', 'kho_ton_duoi_muc', 'kho_ton_am', 'kho_bao_tri_sang']],
 	v12_kho: ['Kho', 'Phiếu kho chờ đếm, ghi sổ, xác nhận', 'Gồm: Phiếu nhập chờ kho đếm và ghi sổ; Hàng chuyển tới quá 2 giờ chưa xác nhận; Yêu cầu điều chuyển mới; Phiếu xuất huỷ chờ ghi sổ.', 'Việc cần làm', ['kho_nhap_cho_kiem', 'kho_chuyen_chua_nhan', 'kho_ycdc_moi', 'kho_huy_cho_ghi_so']],
 	v13_kho: ['Kho', 'Kiểm kê chờ duyệt', 'Gồm: Phiếu kiểm kê chờ duyệt; Phiếu kiểm kê chờ duyệt quá hạn.', 'Việc cần làm', ['kho_kiem_ke_cho_duyet', 'kho_kiem_ke_qua_han']],
 	c5_kho: ['Kho', 'Hàng nhận thiếu, kho xuất thiếu', 'Gồm: Nhận hàng không được vì kho xuất chưa đủ hàng.', 'Cảnh báo khẩn', ['kho_nhan_thieu_ton']],
+	c7_kho: ['Kho', 'Máy hỏng, quá hạn vệ sinh', 'Gồm: Máy báo hỏng, máy của kho quá hạn vệ sinh.', 'Cảnh báo khẩn', ['kho_bao_tri']],
 	b2_kho: ['Kho', 'Nhật ký kho cuối ngày (22:00)', 'Gồm: Đã nhập hàng vào kho; Đã chuyển hàng giữa kho; Kho nhận đã xác nhận hàng điều chuyển; Đã xuất huỷ; Đã xuất dùng nội bộ; Đã xuất giao khách sỉ; Kiểm kê đã ghi sổ.', 'Bản tin', ['kho_da_nhap', 'kho_da_chuyen', 'kho_da_nhan_chuyen', 'kho_da_huy', 'kho_xuat_noi_bo', 'kho_giao_si', 'kho_kiem_ke_da_ghi_so']],
 	b3_kho: ['Kho', 'Tồn bánh cuối ngày từng chi nhánh (23:00)', 'Gồm: Tồn bánh cuối ngày từng chi nhánh, kèm ảnh bảng (23:00).', 'Bản tin', ['kho_ton_quay_cuoi_ngay']],
 	b5_kho: ['Kho', 'Hàng nằm im 30 ngày (Thứ Hai)', 'Gồm: Hàng nằm im 30 ngày (Thứ Hai 08:05).', 'Bản tin', ['kho_hang_nam_im']],
@@ -129,6 +133,7 @@ var VGB_ZALO_TIN = {
 	bgd_ds_tai_tay: ['Ban giám đốc', 'Tệp đối soát tải tay chờ giám đốc duyệt', 'Ngay khi có người tải tay tệp đối soát, hoặc thư đối tác không chữ ký số đang chờ duyệt.'],
 	bgd_kiem_ke_qua_han: ['Ban giám đốc', 'Phiếu kiểm kê chờ duyệt quá lâu (bậc 2)', 'Phiếu kiểm kê Chờ duyệt quá bậc hai (mặc định 72 giờ, tức 3 ngày) mà quản lý kho chưa ghi sổ.'],
 	bgd_ung_vien_qua_han: ['Ban giám đốc', 'Hồ sơ ứng tuyển quá 3 ngày chưa ai gọi (lên giám đốc)', 'Mỗi giờ: hồ sơ còn Mới nhận đã nộp quá 3 ngày mà chưa ai liên hệ, mỗi hồ sơ báo một lần.'],
+	bgd_bao_tri_qua_han: ['Ban giám đốc', 'Máy quá hạn vệ sinh quá lâu (bậc 2)', 'Tủ, máy lạnh quá hạn vệ sinh quá 72 giờ (sửa được), mỗi máy mỗi hạn báo một lần.'],
 	hd_ket_ghi_so: ['Hoá đơn, kế toán', 'Kẹt ghi sổ, kẹt hoá đơn cuối ngày', '20 và 45 phút sau giờ chạy cuối ngày, và 07:30 sáng hôm sau, còn đơn chưa ghi sổ.'],
 	hd_don_chua_ghi_so: ['Hoá đơn, kế toán', 'Đơn chưa ghi sổ còn sót lúc 23:55', '23:55 mỗi ngày, còn đơn bán chưa ghi sổ được.'],
 	hd_hddt_sot: ['Hoá đơn, kế toán', 'Đã ghi sổ mà chưa xuất hoá đơn điện tử', '23:55 mỗi ngày, còn tờ đã ghi sổ mà chưa có hoá đơn điện tử.'],
@@ -191,6 +196,7 @@ var VGB_ZALO_TIN = {
 	bh_banh_thieu_ngay_mai: ['Bán hàng, cửa hàng', 'Bánh khách đặt ngày mai còn thiếu', '17:00 và 21:00 (sửa được): món khách đặt ngày mai mà tồn và bếp đã lên chưa đủ.'],
 	bh_mon_moi: ['Bán hàng, cửa hàng', 'Đề xuất món mới: đã có mã hoặc bị trả lại', 'Kế toán tạo mã cho món mới, hoặc trả lại đề xuất kèm lý do: tên món, mã, người đề xuất. Giá bán xem trên app.'],
 	bh_banh_co_san: ['Bán hàng, cửa hàng', 'Bánh có sẵn hôm nay, kèm ảnh bánh', 'Bảng Kiểm bánh hôm nay đổi số bán được (cách 15 phút, 08:00 tới 21:30): ảnh từng bánh, số còn.'],
+	bh_bao_tri: ['Bán hàng, cửa hàng', 'Máy ở cửa hàng hỏng hoặc quá hạn vệ sinh', 'Ngay khi có người báo hỏng tủ, máy lạnh của cửa hàng; hoặc máy quá hạn vệ sinh quá 24 giờ (sửa được).'],
 	bep_cong_thuc_tra_lai: ['Bếp', 'Kế toán trả lại phiếu đề xuất công thức', 'Kế toán trả phiếu đề xuất công thức về bếp kèm câu hỏi: tên bánh, câu kế toán hỏi.'],
 	bep_mon_moi: ['Bếp', 'Đề xuất món mới: đã có mã hoặc bị trả lại', 'Kế toán tạo mã cho món Bếp đề xuất, hoặc trả lại kèm lý do: tên món, mã, người đề xuất.'],
 	bep_ke_hoach_sx: ['Bếp', 'Kế hoạch sản xuất hôm nay (05:00)', '05:00 sáng, kế hoạch sản xuất trong ngày đã sẵn, bếp đọc rồi chốt.'],
@@ -208,6 +214,7 @@ var VGB_ZALO_TIN = {
 	bep_kiem_ke_sang: ['Bếp', 'Kiểm kê sáng: 10 món cần đếm (07:30)', '07:30 mỗi sáng, một tin mỗi kho bếp: tên các món máy chia đếm hôm nay, hạn 11:00.'],
 	bep_chua_chot_ke_hoach: ['Bếp', 'Kế hoạch sản xuất quá giờ chưa chốt', 'Quá 07:00 (sửa được) mà kế hoạch hôm nay chưa ra lệnh nào.'],
 	bep_chua_ghi_nhan: ['Bếp', 'Lệnh hôm nay chưa ghi nhận sản lượng', 'Quá 22:00 (sửa được) còn lệnh hôm nay chưa ghi số làm ra, một tin mỗi bếp.'],
+	bep_bao_tri: ['Bếp', 'Máy ở bếp hỏng hoặc quá hạn vệ sinh', 'Ngay khi có người báo hỏng tủ, máy lạnh của bếp; hoặc máy quá hạn vệ sinh quá 24 giờ (sửa được).'],
 	tm_yeu_cau_mua: ['Thu mua', 'Yêu cầu mua hàng mới', 'Bộ phận vừa lập yêu cầu mua: tên hàng, số lượng, ngày cần.'],
 	tm_don_mua_moi: ['Thu mua', 'Đơn mua hàng vừa đặt', 'Đơn mua vừa ghi sổ: nhà cung cấp, ngày hẹn về, tên hàng, tổng tiền.'],
 	tm_don_mua_tre_hen: ['Thu mua', 'Đơn mua trễ hẹn chưa về đủ (08:00)', '08:00 mỗi sáng, đơn mua đã qua ngày hẹn mà hàng chưa về đủ.'],
@@ -237,6 +244,8 @@ var VGB_ZALO_TIN = {
 	kho_ton_quay_cuoi_ngay: ['Kho', 'Tồn bánh cuối ngày từng chi nhánh, kèm ảnh bảng (23:00)', '23:00 mỗi tối, một ảnh mỗi chi nhánh: đầu ngày, nhập, bán, hỏng, còn lại của từng bánh.'],
 	kho_ton_am: ['Kho', 'Tồn âm trên máy (08:00)', '08:00 mỗi sáng: món đang âm kho, tức còn phiếu nhập hay sản xuất chưa ghi.'],
 	kho_hang_nam_im: ['Kho', 'Hàng nằm im 30 ngày (Thứ Hai 08:05)', 'Thứ Hai hằng tuần: nguyên liệu, bao bì còn tồn mà 30 ngày không xuất lần nào.'],
+	kho_bao_tri_sang: ['Kho', 'Máy cần vệ sinh, sửa hôm nay (06:00)', '06:00 (sửa được) khi việc bảo trì máy đang bật: máy hỏng, quá hạn, còn 7 ngày tới hạn.'],
+	kho_bao_tri: ['Kho', 'Máy báo hỏng, máy của kho quá hạn vệ sinh', 'Ngay khi có người báo hỏng bất kỳ tủ, máy lạnh nào; hoặc máy của kho quá hạn vệ sinh quá 24 giờ (sửa được).'],
 	ns_ung_vien_moi: ['Nhân sự', 'Hồ sơ ứng tuyển mới', 'Có người vừa nộp hồ sơ (web, mã QR hoặc quản lý thêm tay): tên, số điện thoại, vị trí, ca rảnh.'],
 	ns_ung_vien_qua_han: ['Nhân sự', 'Hồ sơ quá 24 giờ chưa ai gọi', 'Mỗi giờ: hồ sơ còn Mới nhận đã nộp quá 24 giờ, mỗi hồ sơ nhắc một lần.'],
 	ns_quen_cham: ['Nhân sự', 'Nhắc quên chấm công', 'Tới giờ ca mà chưa chấm vào, hoặc hết ca chưa chấm ra: tên người và ca, mỗi ca nhắc một lần cho mỗi đầu.'],

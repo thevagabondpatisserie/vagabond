@@ -134,7 +134,10 @@ def _chay(tin=None, co_khoa=True, tra=None, loi=None, bo=None, co_ht=True):
 		Doi(chieu="Ra", noi_dung="Dạ tiệm ghi nhận ạ", luc="2026-12-09 10:01:00")]
 
 	def goi(c, he, hoi, dai, **k):
-		ghi["goi"].append((he, hoi, dai))
+		from vagabond import mo_hinh_ai
+
+		# v874: lời gửi là HaiPhan (phần đầu đọc cache); ghép lại để đọc như chữ cũ.
+		ghi["goi"].append((he, mo_hinh_ai.chuoi_nguoi(hoi), dai))
 		if loi:
 			raise loi
 		return tra if tra is not None else _json(mon=[{"ma": "M1", "sl": 2}], ngay="2026-12-24", gio="14:00")

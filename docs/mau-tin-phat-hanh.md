@@ -54,6 +54,10 @@ Kỹ thuật: PR #..., SHA ..., issue #...   (một dòng, để cuối)
 9. Không đề xuất sửa dữ liệu quá khứ đã ghi sổ hay đã phát hành hoá đơn.
 10. Khối `telegram-release`: `features` lấy từ các dòng "Từ nay" ở trên, mỗi
     dòng một tính năng, 1 tới 5 dòng, bỏ phần kỹ thuật.
+11. Từ v854 nguồn duy nhất là mục `## vNNN` trong `vagabond/so_tay/_phien-ban.md`
+    (dòng `Mới:` và `Việc <bộ phận>:`), cũng là nội dung bảng Bản mới trong app.
+    Chạy `python3 cong_cu/tin_phat_hanh.py vĐẦU vCUỐI` để lấy `features` và tin
+    việc cho các bộ phận; sửa câu thì sửa ở mục đó, không sửa riêng trong comment.
 
 ## Ví dụ hoàn chỉnh: bản v486 (12/09/2026)
 

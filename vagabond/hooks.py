@@ -990,6 +990,9 @@ _cu_bt = doc_events.setdefault("Journal Entry", {}).get("before_cancel", [])
 doc_events["Journal Entry"]["before_cancel"] = ([_cu_bt] if isinstance(_cu_bt, str) else list(_cu_bt)) + [
 	"vagabond.ho_so_bo_sung.chan_huy_bu_tru"]
 del _cu_bt
+# v851: hoàn cọc khách vào TK cá nhân Giám đốc. Mỗi giờ phút 47 dò sao kê tiền
+# ra có mã phiếu (lệch nhịp hoàn tiền phút 35, đề nghị chi phút 55).
+scheduler_events.setdefault("cron", {}).setdefault("47 * * * *", []).append("vagabond.hoan_coc.quet")
 # v536: mã khách kế toán (mã Fast) trên hoá đơn bán và cấp mã nối tiếp cho
 # khách hoặc NCC có MST mà chưa có mã. Nối vào chuỗi sẵn có, không thay hook
 # cũ. Đặt CUỐI dãy validate của Sales Invoice: ô Xuất HĐ cho đã qua các phép
@@ -1376,7 +1379,7 @@ scheduler_events.setdefault("cron", {}).setdefault("40 6 * * *", []).append("vag
 scheduler_events.setdefault("cron", {}).setdefault("20 3 * * *", []).append("vagabond.cham_cong.xoa_anh_cu")
 # v712: nhắc quên chấm công qua nhóm Zalo (mặc định tắt, bật ở Cài đặt chấm công).
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.cham_cong.nhac_quen_cham")
-# v875: soát điểm làm (mạng đổi, ghim lệch) mỗi sáng 08:15 giờ site.
+# v876: soát điểm làm (mạng đổi, ghim lệch) mỗi sáng 08:15 giờ site.
 scheduler_events.setdefault("cron", {}).setdefault("15 8 * * *", []).append("vagabond.cham_cong.bao_soat_diem")
 # v752: Công việc của ca (cong_viec.py): dựng việc hôm qua, hôm nay; xoá video quá hạn giữ; nhắc trước hạn.
 scheduler_events.setdefault("cron", {}).setdefault("40 3 * * *", []).extend(["vagabond.cong_viec.dung_hang_ngay", "vagabond.cong_viec.xoa_video_cu"])

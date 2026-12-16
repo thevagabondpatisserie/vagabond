@@ -47,6 +47,14 @@ def doc_loi(than):
 	return _lay(than, "error", "type"), _lay(than, "error", "message")
 
 
+def la_het_so_du(than):
+	"""v872: tài khoản nhà cung cấp hết số dư (MỘT nguồn cho câu báo và cho cờ nghỉ gọi của
+	mo_hinh_ai.goi). Anthropic trả 400 invalid_request_error "Your credit balance is too low",
+	có lúc kiểu billing_error; het_so_du là câu giả của mo_hinh_ai.TraLoiTamDung."""
+	kieu, loi = doc_loi(than)
+	return kieu in ("billing_error", "het_so_du") or "credit balance" in (loi or "").lower()
+
+
 def loi_mo_hinh(ma_trang_thai, than, mo_hinh=""):
 	"""Câu báo lỗi gửi ra màn hình, theo đúng việc người dùng cần làm.
 
@@ -65,7 +73,7 @@ def loi_mo_hinh(ma_trang_thai, than, mo_hinh=""):
 	if kieu == "vuot_tran_ngay" and loi:
 		return loi
 
-	if "credit balance" in thap or "insufficient" in thap:
+	if la_het_so_du(than) or "insufficient" in thap:
 		return ("Tài khoản Anthropic của tiệm đã hết số dư nên trợ lý không "
 			"gọi được mô hình. Vào console.anthropic.com, mục Billing, nạp "
 			"thêm rồi hỏi lại. Lưu ý gói Claude Pro hay Max trả theo tháng "
