@@ -205,3 +205,7 @@ def _doi_email_chuyen_quyen():
 	dung("email sai hết quyền: %s" % cd["tho"]["quyen"], sai not in cd["tho"]["quyen"])
 	la("email đúng có quyền bộ phận", (cd["tho"]["quyen"].get(dung_email) or {}).get("bo_phan"), [bp])
 	la("vẫn một hồ sơ", frappe.db.count(hs.DT, {"onboard": ma_ob}), 1)
+
+
+# #793 P0 (loại 15): mọi ca của tệp này đọc, ghi Cài đặt nhân sự RIÊNG của ca, không chạm dòng thật.
+nen.cai_dat_rieng_cho_tep(__name__, ob.DT_CD)

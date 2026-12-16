@@ -1409,3 +1409,9 @@ scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("va
 scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vagabond.hop_thu_goi_y.quet")
 # v811 Trợ lý trả lời khách: mỗi ngày câu trợ lý Sales sửa rồi gửi thành câu mẫu chờ duyệt.
 scheduler_events.setdefault("daily", []).append("vagabond.tro_ly_hoc.gom_cau_sua")
+
+# v829 #760 M06a: lãi GrabFood theo ngày từ báo cáo Grab đã đọc qua hộp thư đối soát.
+# Chỉ đọc và ghi số vào Vagabond Grab Lai Ngay, không tạo chứng từ, không gọi Grab.
+scheduler_events.setdefault("cron", {}).setdefault("27 * * * *", []).append("vagabond.grab_lai.quet")
+# #793 Sức khoẻ hệ thống (Hôm nay của giám đốc): máy kiểm nền mỗi 15 phút, lệch phút 7 để không chồng các lịch */15.
+scheduler_events.setdefault("cron", {}).setdefault("7,22,37,52 * * * *", []).append("vagabond.suc_khoe.quet")

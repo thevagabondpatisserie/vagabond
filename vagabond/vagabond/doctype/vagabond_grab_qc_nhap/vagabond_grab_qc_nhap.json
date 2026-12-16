@@ -1,0 +1,223 @@
+{
+ "actions": [],
+ "autoname": "GQC-.#####",
+ "creation": "2026-12-16 00:30:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "merchant",
+  "phien_ban",
+  "trang_thai",
+  "tu_ngay",
+  "den_ngay",
+  "so_ngay",
+  "col_1",
+  "ngan_sach_ngay",
+  "tong_ngan_sach",
+  "tran_that",
+  "nguong_kiem",
+  "nguong_so_du",
+  "lai_moi_don",
+  "hoa_von_don",
+  "so_chan",
+  "sec_nd",
+  "noi_dung",
+  "chan",
+  "khoa",
+  "tao_boi",
+  "tao_luc"
+ ],
+ "fields": [
+  {
+   "fieldname": "merchant",
+   "fieldtype": "Data",
+   "label": "Mã cửa hàng Grab",
+   "read_only": 1,
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "search_index": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "phien_ban",
+   "fieldtype": "Int",
+   "label": "Bản số",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "read_only": 1,
+   "options": "Nháp\nĐã thay",
+   "default": "Nháp",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "tu_ngay",
+   "fieldtype": "Date",
+   "label": "Từ ngày",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "den_ngay",
+   "fieldtype": "Date",
+   "label": "Đến ngày (cố định)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "so_ngay",
+   "fieldtype": "Int",
+   "label": "Số ngày",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "ngan_sach_ngay",
+   "fieldtype": "Currency",
+   "label": "Ngân sách mỗi ngày (trước thuế)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tong_ngan_sach",
+   "fieldtype": "Currency",
+   "label": "Tổng ngân sách",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tran_that",
+   "fieldtype": "Currency",
+   "label": "Trần chi thật",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguong_kiem",
+   "fieldtype": "Currency",
+   "label": "Ngưỡng kiểm ngân sách",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguong_so_du",
+   "fieldtype": "Currency",
+   "label": "Ngưỡng số dư tối thiểu",
+   "read_only": 1
+  },
+  {
+   "fieldname": "lai_moi_don",
+   "fieldtype": "Currency",
+   "label": "Lãi mỗi đơn (trước quảng cáo)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "hoa_von_don",
+   "fieldtype": "Int",
+   "label": "Đơn tăng thêm để hoà vốn",
+   "read_only": 1
+  },
+  {
+   "fieldname": "so_chan",
+   "fieldtype": "Int",
+   "label": "Số lý do còn chặn tạo",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_nd",
+   "fieldtype": "Section Break",
+   "label": "Nội dung"
+  },
+  {
+   "fieldname": "noi_dung",
+   "fieldtype": "Long Text",
+   "label": "Phương án (JSON)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "chan",
+   "fieldtype": "Long Text",
+   "label": "Lý do còn chặn tạo",
+   "read_only": 1
+  },
+  {
+   "fieldname": "khoa",
+   "fieldtype": "Data",
+   "label": "Khoá",
+   "read_only": 1,
+   "unique": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "tao_boi",
+   "fieldtype": "Data",
+   "label": "Người lập",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tao_luc",
+   "fieldtype": "Datetime",
+   "label": "Lập lúc",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-16 00:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Grab QC Nhap",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Giám đốc",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "AP Giám đốc",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Marketing",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0,
+   "print": 1,
+   "report": 1,
+   "export": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "in_create": 1,
+ "description": "v830 #760 M06b: bản nháp phương án quảng cáo GrabFood (món, từ khoá, lịch, ngân sách, hoà vốn, lý do còn chặn tạo). Lập ở màn Lãi GrabFood, có số bản, không tự chạy, không sửa tay."
+}
