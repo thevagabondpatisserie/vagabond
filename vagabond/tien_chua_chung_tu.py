@@ -184,6 +184,28 @@ NHOM_BUT_TOAN = ("noi_bo", "the", "thue", "khac")
 SO_NGAY_MAN = (0, 7, 30)
 
 
+# v839: mã đơn web trên nội dung chuyển khoản, dạng "DW261209639" hay "DW-2612-09639".
+_RE_DW = re.compile(r"\bDW[\s\-]?(\d{4})[\s\-]?(\d{5})\b", re.I)
+
+
+def nguon_tien(mo_ta, bang_va=None):
+	"""Tiền này của ai, đọc từ nội dung sao kê. THUẦN.
+
+	bang_va: bảng dấu tài khoản ảo (doi_soat_ck.bang_dau): [{"dau", "nhan"}]. Trả chuỗi như
+	"Đơn web DW-2612-09639 · Tài khoản ảo chung (...)", rỗng khi không nhận ra gì.
+	"""
+	chu = str(mo_ta or "").upper()
+	phan = []
+	m = _RE_DW.search(chu)
+	if m:
+		phan.append("Đơn web DW-%s-%s" % (m.group(1), m.group(2)))
+	for b in bang_va or []:
+		if b.get("dau") and str(b["dau"]).upper() in chu:
+			phan.append(b.get("nhan") or "")
+			break
+	return " · ".join(p for p in phan if p)
+
+
 def _ten_nhom(chieu):
 	bang, khac = (NHOM_VAO, KHAC_VAO) if chieu == "vao" else (NHOM_RA, KHAC_RA)
 	ten = {k: (t, v) for k, t, v, _m in bang}
@@ -191,7 +213,7 @@ def _ten_nhom(chieu):
 	return bang, ten
 
 
-def dong_man(g, chieu, tien_con, nhan_tk=None, tk_cho=None):
+def dong_man(g, chieu, tien_con, nhan_tk=None, tk_cho=None, bang_va=None):
 	"""Một dòng của màn, từ một khoản do sao_ke_cho đọc. THUẦN.
 
 	nhan_tk: {Bank Account: (nhãn gọn, tài khoản sổ cái)}.
@@ -205,7 +227,8 @@ def dong_man(g, chieu, tien_con, nhan_tk=None, tk_cho=None):
 		"mo_ta": re.sub(r"\s+", " ", str(g.get("mo_ta") or "")).strip(), "nhom": k, "ten_nhom": ten[k][0], "viec": ten[k][1],
 		"nhan_ngan_hang": nh[0], "tk": nh[1], "bank_account": g.get("tk") or "",
 		"but_toan_duoc": 1 if k in NHOM_BUT_TOAN and nh[1] else 0,
-		"doi_tac": "", "hinh_thuc": "", "may_soan": 0, "soan": []}
+		"doi_tac": "", "hinh_thuc": "", "may_soan": 0, "soan": [],
+		"nguon_tien": nguon_tien(g.get("mo_ta"), bang_va) if chieu == "vao" else ""}
 	dt = doi_tac_cua(g.get("mo_ta")) if chieu == "vao" else None
 	if dt:
 		ra["doi_tac"] = dt
@@ -225,7 +248,8 @@ def _khop_tim(d, tu_khoa):
 	so = re.sub(r"[^0-9]", "", tk)
 	if so and len(so) >= 3 and so in str(int(round(_f(d.get("tien"))))):
 		return True
-	return tk in ("%s %s %s %s" % (d.get("mo_ta"), d.get("name"), d.get("ten_nhom"), d.get("nhan_ngan_hang"))).lower()
+	return tk in ("%s %s %s %s %s" % (d.get("mo_ta"), d.get("name"), d.get("ten_nhom"), d.get("nhan_ngan_hang"),
+		d.get("nguon_tien") or "")).lower()
 
 
 def loc_man(ds, chieu="", nhom="", so_ngay=0, tu_khoa="", hom_nay=""):

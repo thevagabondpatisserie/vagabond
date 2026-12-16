@@ -550,6 +550,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_go_hoa_don_830,
 	# v837 phiếu chi trả trước theo khuôn hồ sơ APP (anh Việt duyệt ảnh 16/12/2026).
 	thu_tra_truoc_app_837,
+	thu_ke_toan_loi_839,
 )
 
 
