@@ -63,7 +63,7 @@ Mỗi bản mới lên app có vài dòng Có gì mới và việc cần làm th
 1. Tải lại xong (hay app tự tải ở trang chủ), bảng "Đã lên bản vNNN" hiện một lần. Đọc Việc của bạn.
 2. Bấm "Xem hướng dẫn" dưới một việc để mở đúng mục sổ tay của việc đó.
 3. Bấm [[Đã đọc]]. Bảng không hiện lại cho bản này trên máy này.
-4. Xem lại các bản trước: bấm [[Xem các bản trước ›]] cuối bảng. Màn Các bản đã lên lọc được Có việc, theo bộ phận và 7 ngày, 30 ngày.
+4. Xem lại các bản trước: bấm [[Xem các bản trước ›]] cuối bảng, hoặc lúc nào cũng vào được từ Sổ tay, ô Các bản đã lên ở đầu danh sách chương. Màn Các bản đã lên lọc được Có việc, theo bộ phận và 7 ngày, 30 ngày.
 
 **Lưu ý**
 - Giám đốc, Vận hành và tài khoản chưa ghi bộ phận thấy việc của cả bốn bộ phận.

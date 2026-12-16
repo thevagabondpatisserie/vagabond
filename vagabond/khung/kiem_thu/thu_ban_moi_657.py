@@ -106,6 +106,11 @@ def _bang():
 	la("Tải lại ngay: tải một lần, ghi đã thử số này", k["taiLai"], [1, "848"])
 	la("Để sau: đóng bảng, chưa tính đã đọc, bong bóng không hiện lại, nút tròn còn", k["deSau"], [False, "", False, True])
 	la("mất mạng: bảng báo bằng chữ, vẫn có Tải lại ngay", k["loi"], [True, True])
+	la("Codex #817: Tải lại ngay trên bong bóng không tính đã đọc", k["bbTai"], [1, ""])
+	la("Codex #817: bảng chưa hiện nội dung thì Tải lại ngay không tính đã đọc", k["bangTaiChuaVe"], [1, ""])
+	la("Codex #817: Sổ tay có lối vào thường trực Các bản đã lên", k["soTay"],
+		[True, "Các bản đã lên Có gì mới và việc của từng bộ phận ở mỗi bản"])
+	dung("khi đang tìm trong Sổ tay thì không chen ô này", not k["soTayKhiTim"])
 
 
 @ca("v847 sau khi tải: bảng Đã lên hiện một lần, bản sửa ngầm không hiện, đang làm dở thì chờ")

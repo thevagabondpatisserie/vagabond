@@ -226,7 +226,13 @@ function stDsHtml() {
       : '<div class="stRong">Chưa có mục nào khớp. Thử chữ khác, hoặc hỏi trợ lý.</div>';
   }
   if (!stS.chuong) {
-    return '<div class="stLuoi">' + (d.chuong || []).map(function (c) {
+    /* v847 (Codex #817): lối vào thường trực màn Các bản đã lên, để đọc lại
+       Có gì mới và việc của các bản trước giữa hai lần phát hành. */
+    var bm = typeof scrBmCacBan === 'function'
+      ? '<button type="button" class="stO" data-stbm="1" style="display:block;width:100%;min-height:56px;margin:0 0 10px;border:0;text-align:left;font:inherit">' +
+        '<div class="stOt">Các bản đã lên</div><div class="stOs" style="font-size:13px">Có gì mới và việc của từng bộ phận ở mỗi bản</div></button>'
+      : '';
+    return bm + '<div class="stLuoi">' + (d.chuong || []).map(function (c) {
       return '<div class="stO" data-stc="' + h(c.ma) + '"><div class="stOt">' + h(c.ten) + '</div>' +
         '<div class="stOs">' + (c.muc || []).length + ' việc</div></div>';
     }).join('') + '</div>';
@@ -265,6 +271,7 @@ function stVe() {
     });
   }
   if (body) body.onclick = function (e) {
+    if (e.target.closest('[data-stbm]')) { go(scrBmCacBan); return; }
     var c = e.target.closest('[data-stc]');
     if (c) { stS.chuong = c.dataset.stc; stS.tim = ''; stS.mo = {}; stVe(); return; }
     var m = e.target.closest('[data-stk]');

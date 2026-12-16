@@ -145,6 +145,30 @@ function thuTu(vh) { return vh.children.map(function (x) { return x.getAttribute
   var bm = m.document.getElementById('vgbBmBang');
   kq.loi = [chu(bm).indexOf('Chưa tải được') >= 0 || chu(bm).indexOf('mất mạng') >= 0, !!bm.querySelector('[data-bmb="tai"]')];
 
+  // Codex #817: tải thẳng từ bong bóng không tính đã đọc, sau tải bảng vẫn hiện.
+  var bt = moi({ appver: '847', S: { stack: [function () {}, function () {}], draft: null } });
+  bt.banMoiXuLy(848); await choLau();
+  bam(bt.document.querySelector('[data-bmbb="tai"]'));
+  kq.bbTai = [bt.nav.length, bt.ls.vgb_bm_da_xem || ''];
+  // Bảng chưa tải xong nội dung (mất mạng) mà bấm Tải lại ngay, Đóng: không tính đã đọc.
+  var mt = moi({ appver: '847', loiMang: 1, S: { stack: [function () {}, function () {}], draft: null } });
+  mt.banMoiXuLy(848); await choLau();
+  await mt.bmMoBang('moi');
+  bam(mt.document.getElementById('vgbBmBang').querySelector('[data-bmb="tai"]'));
+  kq.bangTaiChuaVe = [mt.nav.length, mt.ls.vgb_bm_da_xem || ''];
+  // Lối vào thường trực: Sổ tay có ô Các bản đã lên mở màn đó.
+  var st = { diToi: [] };
+  var cst = { h: t.h, go: function (f) { st.diToi.push(f.name); }, scrBmCacBan: function scrBmCacBan() {}, Object: Object };
+  vm.createContext(cst);
+  vm.runInContext(fs.readFileSync(path.join(path.dirname(TEP), '50-so-tay.js'), 'utf8'), cst);
+  cst.stS.d = { chuong: [{ ma: 'c1', ten: 'Chương giả', muc: [] }] };
+  var ds = new dg.ElementGia('div');
+  ds.innerHTML = cst.stDsHtml();
+  var o = ds.querySelector('[data-stbm]');
+  kq.soTay = [!!o, chu(o)];
+  cst.stS.tim = 'x';
+  kq.soTayKhiTim = cst.stDsHtml().indexOf('data-stbm') >= 0;
+
   // Lọc màn Các bản đã lên.
   var ds = [
     { so: 848, ngay: '2026-11-19 22:10', moi: [{ chu: 'Gọi món tại bàn cuộn' }], viec: { 'Bếp / Kho': [{ chu: 'x' }] } },

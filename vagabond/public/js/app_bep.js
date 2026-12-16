@@ -64631,7 +64631,13 @@ function stDsHtml() {
       : '<div class="stRong">Chưa có mục nào khớp. Thử chữ khác, hoặc hỏi trợ lý.</div>';
   }
   if (!stS.chuong) {
-    return '<div class="stLuoi">' + (d.chuong || []).map(function (c) {
+    /* v847 (Codex #817): lối vào thường trực màn Các bản đã lên, để đọc lại
+       Có gì mới và việc của các bản trước giữa hai lần phát hành. */
+    var bm = typeof scrBmCacBan === 'function'
+      ? '<button type="button" class="stO" data-stbm="1" style="display:block;width:100%;min-height:56px;margin:0 0 10px;border:0;text-align:left;font:inherit">' +
+        '<div class="stOt">Các bản đã lên</div><div class="stOs" style="font-size:13px">Có gì mới và việc của từng bộ phận ở mỗi bản</div></button>'
+      : '';
+    return bm + '<div class="stLuoi">' + (d.chuong || []).map(function (c) {
       return '<div class="stO" data-stc="' + h(c.ma) + '"><div class="stOt">' + h(c.ten) + '</div>' +
         '<div class="stOs">' + (c.muc || []).length + ' việc</div></div>';
     }).join('') + '</div>';
@@ -64670,6 +64676,7 @@ function stVe() {
     });
   }
   if (body) body.onclick = function (e) {
+    if (e.target.closest('[data-stbm]')) { go(scrBmCacBan); return; }
     var c = e.target.closest('[data-stc]');
     if (c) { stS.chuong = c.dataset.stc; stS.tim = ''; stS.mo = {}; stVe(); return; }
     var m = e.target.closest('[data-stk]');
@@ -79039,7 +79046,9 @@ function bmVeBb() {
     var k = t.getAttribute('data-bmbb');
     bmBbGhiDong(BAN_MOI.so); b.remove();
     if (k === 'xem') bmMoBang('moi');
-    if (k === 'tai') { bmGhiXem(BAN_MOI.so); banMoiTaiLai(); }
+    /* Codex #817: tải thẳng từ bong bóng KHÔNG tính đã đọc, để sau khi tải
+       bảng Đã lên vẫn hiện Có gì mới và Việc của bạn. */
+    if (k === 'tai') banMoiTaiLai();
   };
   bmDatBb();
   return b;
@@ -79147,7 +79156,9 @@ async function bmMoBang(kieu, tinSan, phuSan) {
   var cuon = ov.querySelector('.bmCu');
   var tieuDe = kieu === 'moi' ? 'Bản mới v' + so : 'Đã lên bản v' + so;
   var phu = phuSan || (kieu === 'moi' ? 'Máy chủ đã có bản mới, máy này đang chạy v' + APPVER : 'Có gì mới và việc cần làm');
+  var daVe = false;
   function ve() {
+    daVe = true;
     var g = bmGop(tin);
     var b0 = tin && tin.ban && tin.ban[0];
     if (!phuSan && kieu === 'da_len' && b0 && b0.ngay) phu = 'Đã lên app ' + bmNgay(b0.ngay).replace(' ', ' lúc ');
@@ -79159,15 +79170,16 @@ async function bmMoBang(kieu, tinSan, phuSan) {
     if (kieu === 'moi') { bmBbGhiDong(BAN_MOI.so); }
   }
   ov.onclick = function (e) {
-    if (e.target === ov) { dong(kieu !== 'moi'); return; }
+    if (e.target === ov) { dong(daVe && kieu !== 'moi'); return; }
     var t = e.target.closest('[data-bmb],[data-bmnhom],[data-bmmuc]');
     if (!t) return;
     if (t.hasAttribute('data-bmnhom')) { var n = t.getAttribute('data-bmnhom'); BM_BANG.mo[n] = !BM_BANG.mo[n]; ve(); return; }
     if (t.hasAttribute('data-bmmuc')) { dong(true); bmMoMuc(t.getAttribute('data-bmmuc')); return; }
     var k = t.getAttribute('data-bmb');
-    if (k === 'dong' || k === 'sau') { dong(kieu !== 'moi' || k === 'dong'); return; }
+    if (k === 'dong' || k === 'sau') { dong(daVe && (kieu !== 'moi' || k === 'dong')); return; }
     if (k === 'doc') { dong(true); return; }
-    if (k === 'tai') { dong(true); banMoiTaiLai(); return; }
+    /* Chỉ tính đã đọc khi bảng đã hiện nội dung (người dùng đã thấy việc). */
+    if (k === 'tai') { dong(!!daVe); banMoiTaiLai(); return; }
     if (k === 'cac_ban') { dong(true); go(scrBmCacBan); }
   };
   if (!tin) {

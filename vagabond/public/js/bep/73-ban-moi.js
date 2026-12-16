@@ -205,7 +205,9 @@ function bmVeBb() {
     var k = t.getAttribute('data-bmbb');
     bmBbGhiDong(BAN_MOI.so); b.remove();
     if (k === 'xem') bmMoBang('moi');
-    if (k === 'tai') { bmGhiXem(BAN_MOI.so); banMoiTaiLai(); }
+    /* Codex #817: tải thẳng từ bong bóng KHÔNG tính đã đọc, để sau khi tải
+       bảng Đã lên vẫn hiện Có gì mới và Việc của bạn. */
+    if (k === 'tai') banMoiTaiLai();
   };
   bmDatBb();
   return b;
@@ -313,7 +315,9 @@ async function bmMoBang(kieu, tinSan, phuSan) {
   var cuon = ov.querySelector('.bmCu');
   var tieuDe = kieu === 'moi' ? 'Bản mới v' + so : 'Đã lên bản v' + so;
   var phu = phuSan || (kieu === 'moi' ? 'Máy chủ đã có bản mới, máy này đang chạy v' + APPVER : 'Có gì mới và việc cần làm');
+  var daVe = false;
   function ve() {
+    daVe = true;
     var g = bmGop(tin);
     var b0 = tin && tin.ban && tin.ban[0];
     if (!phuSan && kieu === 'da_len' && b0 && b0.ngay) phu = 'Đã lên app ' + bmNgay(b0.ngay).replace(' ', ' lúc ');
@@ -325,15 +329,16 @@ async function bmMoBang(kieu, tinSan, phuSan) {
     if (kieu === 'moi') { bmBbGhiDong(BAN_MOI.so); }
   }
   ov.onclick = function (e) {
-    if (e.target === ov) { dong(kieu !== 'moi'); return; }
+    if (e.target === ov) { dong(daVe && kieu !== 'moi'); return; }
     var t = e.target.closest('[data-bmb],[data-bmnhom],[data-bmmuc]');
     if (!t) return;
     if (t.hasAttribute('data-bmnhom')) { var n = t.getAttribute('data-bmnhom'); BM_BANG.mo[n] = !BM_BANG.mo[n]; ve(); return; }
     if (t.hasAttribute('data-bmmuc')) { dong(true); bmMoMuc(t.getAttribute('data-bmmuc')); return; }
     var k = t.getAttribute('data-bmb');
-    if (k === 'dong' || k === 'sau') { dong(kieu !== 'moi' || k === 'dong'); return; }
+    if (k === 'dong' || k === 'sau') { dong(daVe && (kieu !== 'moi' || k === 'dong')); return; }
     if (k === 'doc') { dong(true); return; }
-    if (k === 'tai') { dong(true); banMoiTaiLai(); return; }
+    /* Chỉ tính đã đọc khi bảng đã hiện nội dung (người dùng đã thấy việc). */
+    if (k === 'tai') { dong(!!daVe); banMoiTaiLai(); return; }
     if (k === 'cac_ban') { dong(true); go(scrBmCacBan); }
   };
   if (!tin) {
