@@ -4,22 +4,33 @@ Anh Việt muốn màn Chấm công có nhân vật dễ thương cho nhân viê
 Phật giáo, nhẹ nhàng (16/12/2026). Bản này CHỈ là hình vẽ thử để anh xem, chưa gắn
 vào app, chưa có ô dữ liệu nào.
 
-## Yêu cầu chung cho người vẽ
+## Yêu cầu chung cho người vẽ (anh Việt đổi 16/12/2026 12:44: 3D khối pixel, xoay được)
 
-- Mỗi nhân vật một tệp SVG tự viết tay (không nhúng ảnh PNG, không lấy hình của hãng,
-  của app hay của nhân vật có bản quyền nào khác), `viewBox="0 0 256 256"`, nền trong suốt.
-- Phong cách chung cho cả bộ: tròn trịa, đầu to thân nhỏ (chibi), nét viền mềm màu nâu
-  mực `#3b2f2a` dày khoảng 4, mắt hạt đậu, má hồng nhạt `#f9b7b0`, màu pastel.
-  Bảng màu gợi ý: kem `#fff4e3`, bạc hà `#bdeedd`, xanh robin `#52d8f0`, sen hồng
-  `#f7b6c8`, gỗ `#c8935f`, vàng bơ `#f6d27a`.
-- Mỗi nhân vật vẽ 3 dáng, cùng khung 256 x 256, để sau này dùng cho 3 lúc:
-  - `chao`: chắp tay chào (lúc Vào ca);
-  - `vuon-vai`: vươn vai thư thả (lúc Ra ca);
-  - `ngu`: ngủ gật, có chữ "z" nhỏ (ca đã xong).
-- Tên tệp: `<ma>-<dang>.svg`, ví dụ `chu-tieu-chao.svg`. Đặt trong thư mục này.
-- Thêm một tệp `bang-xem.html` xếp cả 24 hình thành lưới 3 cột (mỗi hàng một nhân
-  vật, có tên tiếng Việt dưới hình) để anh mở xem trên điện thoại rộng 390 px.
+Anh muốn nhân vật dạng 3D vẽ bằng three.js, xoay xem từ nhiều góc, nhưng nhìn PIXEL cho
+dễ thương (kiểu khối vuông voxel, như đồ chơi xếp hình).
+
+- Một trang duy nhất `bang-xem.html` trong thư mục này, mở thẳng trên điện thoại rộng
+  390 px là xem được. three.js nạp từ CDN (một thẻ importmap tới bản ổn định mới nhất là
+  đủ cho bản xem thử; khi đưa vào app sẽ chép tệp về repo).
+- Mỗi nhân vật dựng bằng các khối lập phương bằng nhau (voxel), khoảng 12 đến 20 khối mỗi
+  chiều, mô tả bằng dữ liệu trong `nhan-vat.js` (mảng lớp hoặc hàm dựng), không nạp mô hình
+  ngoài, không lấy mô hình có bản quyền.
+- Nhìn pixel: vẽ canvas ở độ phân giải thấp (khoảng 96 đến 128 điểm mỗi cạnh) rồi phóng to
+  bằng CSS `image-rendering: pixelated`; ánh sáng mềm, màu phẳng, viền khối hơi tối hơn.
+- Phong cách chung cho cả bộ: đầu to thân nhỏ (chibi), mắt hạt đậu, má hồng `#f9b7b0`,
+  màu pastel. Bảng màu gợi ý: kem `#fff4e3`, bạc hà `#bdeedd`, xanh robin `#52d8f0`,
+  sen hồng `#f7b6c8`, gỗ `#c8935f`, vàng bơ `#f6d27a`, nâu mực `#3b2f2a`.
+- Xoay: mỗi nhân vật tự xoay chậm quanh trục đứng; kéo ngón tay để xoay tay (OrbitControls
+  hoặc tự viết), thả ra thì xoay tiếp. Hơi nhún nhẹ như đang thở.
+- Mỗi nhân vật có 3 dáng, chọn bằng 3 chip dưới hình (cao từ 44 điểm, chữ từ 13 điểm):
+  - `Chào`: chắp tay cúi nhẹ (lúc Vào ca);
+  - `Vươn vai`: giơ tay thư thả (lúc Ra ca);
+  - `Ngủ`: nhắm mắt, đầu gật, vài khối chữ "z" nhỏ bay lên (ca đã xong).
+- Trang xếp 8 thẻ, mỗi thẻ một nhân vật có tên tiếng Việt và một dòng giới thiệu. Để nhẹ
+  máy, chỉ thẻ đang thấy trên màn mới vẽ (IntersectionObserver) hoặc dùng một renderer chung.
 - Hiền lành, không chế giễu tôn giáo; chú tiểu và bé sen phải trang nghiêm, đáng yêu.
+- Kèm một ảnh chụp PNG 390 px rộng của trang (`anh-xem-390.png`) và một ảnh GIF hoặc vài
+  ảnh PNG cùng một nhân vật ở 4 góc xoay, để xem không cần mở trang.
 
 ## 8 nhân vật
 
