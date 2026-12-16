@@ -32,6 +32,15 @@ dễ thương (kiểu khối vuông voxel, như đồ chơi xếp hình).
 - Kèm một ảnh chụp PNG 390 px rộng của trang (`anh-xem-390.png`) và một ảnh GIF hoặc vài
   ảnh PNG cùng một nhân vật ở 4 góc xoay, để xem không cần mở trang.
 
+## Thú cưng nuôi theo ngày đi làm (anh Việt 16/12/2026 12:44)
+
+- Nhân vật là thú cưng của nhân viên, lớn dần theo số ca đã làm (như Finch), KHÔNG phạt:
+  nghỉ phép, ốm, đi muộn không làm nó buồn hay mất cấp.
+- Mỗi nhân vật có 3 cỡ lớn dần, chọn được bằng chip trên trang xem thử: `Mới gặp`,
+  `Thân quen`, `Tri kỷ` (thêm chi tiết nhỏ như vòng hoa sen, khăn, hào quang nhẹ).
+- Hình TO: trên trang xem thử mỗi nhân vật chiếm gần hết bề ngang 390 px (canvas vuông
+  khoảng 340 px sau khi phóng), vì trên app nó sẽ đứng to ở đầu màn Chấm công.
+
 ## 8 nhân vật
 
 | Mã | Tên hiện trên app | Gợi ý hình |
