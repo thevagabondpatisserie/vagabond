@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v873
+- Pháp ngữ hôm nay và Thở 3 nhịp trên màn Chấm công
+
 ## v858
 - Hồ sơ chi từ tài khoản công ty có hoá đơn đến sau
 

@@ -324,6 +324,18 @@ function viTri(m, chon) { var s = m.khung.innerHTML || ''; return s.indexOf(chon
     dung('có Quy Sơn Cảnh Sách', ds.some(function (q) { return q.tp === 'Quy Sơn Cảnh Sách'; }));
   });
 
+  await ca('v873 anh Việt 16/12: mỗi bộ 100 câu, không còn câu tiêu cực (chết, vô thường kiểu doạ, khổ nặng, trách móc), có Làng Mai và các tác giả anh nêu', async function () {
+    var CAM = /chết|bất hạnh|kẻ thù|hổ thẹn|vô thường|khổ tâm|không đáng sống|cuối cùng của đời|sáng còn chiều mất|tệ hại|trăm trận/i;
+    bang('bộ Vào ca 100 câu', G.CC_CAU.length, 100);
+    bang('bộ Ra ca 100 câu', G.CC_CAU_RA.length, 100);
+    G.CC_CAU.concat(G.CC_CAU_RA).forEach(function (q, i) {
+      dung('câu ' + i + ' có chữ tiêu cực: ' + q.c, !CAM.test(q.c + ' ' + q.y));
+    });
+    var tg = {}; G.CC_CAU.concat(G.CC_CAU_RA).forEach(function (q) { tg[q.tg] = (tg[q.tg] || 0) + 1; });
+    ['Thiền sư Thích Nhất Hạnh', 'Montaigne', 'Nietzsche', 'Rabindranath Tagore', 'Kahlil Gibran', 'Antoine de Saint-Exupéry', 'Mary Oliver', 'Maya Angelou', 'Epictetus', 'Seneca'].forEach(function (t) { dung('thiếu tác giả ' + t, tg[t] >= 1); });
+    dung('Làng Mai đủ nhiều', tg['Thiền sư Thích Nhất Hạnh'] >= 10);
+  });
+
   await ca('nút Ra ca: thẻ Pháp ngữ lấy từ bộ nghỉ ngơi, dòng "Ý cho lúc nghỉ"; Câu khác vẫn trong bộ Ra ca, lưu khoá riêng', async function () {
     var m = moMan(kqVao({ nut: { viec: 'ra', chu: 'Ra ca' } }), [0, 0.5]);
     await m.g.scrCc(); await tick();
