@@ -1623,7 +1623,8 @@ export function taoKho(moiTruong) {
       sinh_nhat: S.CO.snNgay && S.CO.snThang ? {ngay: S.CO.snNgay, thang: S.CO.snThang} : null,
       thanh_toan: paysHien.value.some(p => p.k === S.CO.pay) ? S.CO.pay : 'bank', ma_gioi_thieu: soGioiThieu(),
       diem_lay_ten: tuLay ? diemNhanChon.value.n : '', diem_lay_id: tuLay ? diemNhanChon.value.id : '',
-      ma_uu_dai: S.CO.uuMa || '', giam_da_xem: giam.value, dung_diem: S.CO.dungDiem ? 1 : 0, fbp: fb.fbp, fbc: fb.fbc
+      ma_uu_dai: S.CO.uuMa || '', giam_da_xem: giam.value, dung_diem: S.CO.dungDiem ? 1 : 0, fbp: fb.fbp, fbc: fb.fbc,
+      nguon_den: T.docNguonDen(moiTruong.nguonDen ? moiTruong.nguonDen() : null, bayGio().getTime())
     };
     /* v761: đơn từ form Chat tư vấn khách. Địa chỉ chọn trong sổ (chưa sửa chữ) gửi kèm mã để máy
        chủ lấy đúng bản trong sổ; ô Sales ẩn thì không gửi. */

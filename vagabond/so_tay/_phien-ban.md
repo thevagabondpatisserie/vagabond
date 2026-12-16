@@ -16,6 +16,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Nhận đơn khách gọi món tại bàn qua QR
 - Chọn tiếng chuông báo đơn gọi món tại bàn
 
+## v835
+- Báo cáo BC19: đơn web đến từ Google và các kênh khác
+
 ## v827
 - Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
 - Trần chi AI mỗi ngày

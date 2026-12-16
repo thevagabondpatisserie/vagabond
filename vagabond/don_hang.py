@@ -26,7 +26,7 @@ import frappe
 import requests
 from frappe.rate_limiter import rate_limit
 
-from vagabond import diem_web, don_dau_web, don_web, khuyen_mai, phuong_giao
+from vagabond import diem_web, don_dau_web, don_web, khuyen_mai, nguon_den, phuong_giao
 from vagabond.giao_hang import phi_giao
 from vagabond.lib import PANCAKE, TIMEOUT, cache_get, cache_set, cfg, key
 
@@ -1164,6 +1164,8 @@ def tao_don(don=None):
 			"fbp": str(don.get("fbp") or "")[:250] if don_web.fb_hop_le(don.get("fbp")) else "",
 			"fbc": str(don.get("fbc") or "")[:250] if don_web.fb_hop_le(don.get("fbc")) else "",
 			"trinh_duyet": ua,
+			# v835: khách đến từ đâu (Google Shopping, Facebook...), máy phân loại, không ném.
+			"nguon_den": nguon_den.tu_don(don, form=bool(form_ten)),
 			"snapshot": json.dumps(snapshot, ensure_ascii=False),
 		})
 		if form_ten:
