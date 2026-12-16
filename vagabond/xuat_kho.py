@@ -472,7 +472,7 @@ def xoa_ban_nhap(name=None, ly_do=None):
 
 
 @frappe.whitelist()
-def luu_dieu_chuyen(kho_xuat=None, kho_nhan=None, ghi_chu=None, dong=None, yeu_cau=None):
+def luu_dieu_chuyen(kho_xuat=None, kho_nhan=None, ghi_chu=None, dong=None, yeu_cau=None, yeu_cau_ch=None):
 	"""Chuyen hang giua hai kho noi bo, ghi so ngay.
 
 	Ghi so ngay vi tong tai san khong doi va kho nhan con dem lai luc nhan.
@@ -502,6 +502,12 @@ def luu_dieu_chuyen(kho_xuat=None, kho_nhan=None, ghi_chu=None, dong=None, yeu_c
 	# phiếu, phần dư thành dòng riêng không nối, để ERPNext không chặn "vượt
 	# số yêu cầu" mà hàng vẫn vào kho bếp đúng số thật giao.
 	dong_yc = _dong_con_cua_yeu_cau(yeu_cau, kho_xuat, kho_nhan) if yeu_cau else []
+	# v838 (hướng B): phiếu điền theo yêu cầu sản xuất của cửa hàng nối từng
+	# dòng vào đúng dòng phiếu yêu cầu, để lần sau phần đã giao tự trừ ra.
+	# Khoá dòng phiếu trước rồi mới cộng phần đã giao (chuyen_nhanh).
+	if yeu_cau_ch:
+		from vagabond import chuyen_nhanh
+		dong_yc = dong_yc + chuyen_nhanh.dong_con_yeu_cau_ch(yeu_cau_ch, kho_nhan, khoa=True)
 	for d in chia_theo_yeu_cau(sach, dong_yc):
 		hang = {
 			"item_code": d["ma"],
@@ -511,7 +517,7 @@ def luu_dieu_chuyen(kho_xuat=None, kho_nhan=None, ghi_chu=None, dong=None, yeu_c
 			"expense_account": tk,
 		}
 		if d.get("mr_item"):
-			hang["material_request"] = yeu_cau
+			hang["material_request"] = d.get("phieu") or yeu_cau
 			hang["material_request_item"] = d["mr_item"]
 		doc.append("items", hang)
 	doc.flags.ignore_permissions = True
@@ -527,7 +533,8 @@ def chia_theo_yeu_cau(sach, dong_yc):
 	sach: [{ma, sl}] số thật kho giao; dong_yc: [{ten, ma, con}] dòng phiếu còn
 	chờ giao (theo thứ tự trên phiếu). Mỗi dòng hàng lấy dần phần còn chờ của
 	các dòng phiếu cùng mã; phần vượt thành dòng không nối phiếu. Trả
-	[{ma, sl, mr_item}] (mr_item rỗng là dòng không nối)."""
+	[{ma, sl, mr_item, phieu}] (mr_item rỗng là dòng không nối; phieu lấy từ
+	dòng yêu cầu nếu có, v838 nối nhiều phiếu yêu cầu cùng lúc)."""
 	con = [dict(x, con=max(0.0, flt(x.get("con")))) for x in dong_yc or []]
 	ra = []
 	for d in sach or []:
@@ -538,11 +545,11 @@ def chia_theo_yeu_cau(sach, dong_yc):
 			if x["ma"] != ma or x["con"] <= 0.0005:
 				continue
 			lay = min(sl, x["con"])
-			ra.append({"ma": ma, "sl": lay, "mr_item": x["ten"]})
+			ra.append({"ma": ma, "sl": lay, "mr_item": x["ten"], "phieu": x.get("phieu") or ""})
 			x["con"] -= lay
 			sl -= lay
 		if sl > 0.0005:
-			ra.append({"ma": ma, "sl": sl, "mr_item": ""})
+			ra.append({"ma": ma, "sl": sl, "mr_item": "", "phieu": ""})
 	return ra
 
 
