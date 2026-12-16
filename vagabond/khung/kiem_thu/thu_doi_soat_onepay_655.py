@@ -189,8 +189,9 @@ def _():
 	kq = k.chay()
 	# v797: câu đọc lấy mốc dài nhất (Chuyến đi 60 ngày); Tiền bán vẫn lọc 30
 	# ngày theo nhóm (DSN-CU 10/10 không được đối chiếu, xem thứ tự dưới).
-	la("mốc đọc 60 ngày (nhóm dài nhất)", k.loc["den_ngay"], [">=", "2026-09-14"])
-	la("đọc cả Tiền bán và Chuyến đi", k.loc["nhom"], ["in", ["Tiền bán", "Chuyến đi"]])
+	# v839: thêm sao kê thẻ 400 ngày (nhóm dài nhất); từng nhóm vẫn lọc theo cửa sổ riêng.
+	la("mốc đọc 400 ngày (nhóm dài nhất)", k.loc["den_ngay"], [">=", "2025-10-09"])
+	la("đọc cả Tiền bán, Chuyến đi và Thẻ tín dụng", k.loc["nhom"], ["in", ["Tiền bán", "Chuyến đi", "Thẻ tín dụng"]])
 	la("thứ tự: khoá, đọc lại, đối chiếu; nguồn vừa được lượt khác nối đủ thì bỏ",
 		[x for x in k.nhat if x[0] != "loi"], [("khoa",), ("doc", "DSN-OP-1"), ("doi_chieu", "DSN-OP-1"), ("doc", "DSN-OP-1"),
 			("khoa",), ("doc", "DSN-OP-2"), ("khoa",)])  # khoá cuối: ghi sổ xoay vòng (Codex #562)

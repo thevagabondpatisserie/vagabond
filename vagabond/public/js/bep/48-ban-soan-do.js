@@ -800,6 +800,15 @@ sdKhai('nap_tra_truoc', 'scrSoDuNap', {
   },
   luu: ['vagabond.tra_truoc_khach.tao_phieu_nap']
 });
+sdKhai('hoan_coc', 'scrHoanCoc', {
+  /* v851: yêu cầu hoàn cọc vào TK cá nhân Giám đốc. Giữ mã lần gửi (ma_lan) như phiếu nạp:
+     bấm lại sau khi mất phản hồi thì máy chủ trả đúng phiếu đã lập. */
+  ten: 'Yêu cầu hoàn cọc', lay: function () { return hcForm; }, dat: function (v) { hcForm = v; },
+  tieuDe: function (v) {
+    return v && v.khach ? 'Hoàn cọc ' + (v.khach.ten || v.khach.ma) + (v.so_tien ? ', ' + money(v.so_tien) + ' đ' : '') : '';
+  },
+  luu: ['vagabond.hoan_coc.tao']
+});
 /* v728 Codex #670: ghi tiền khách trả trước từ dòng sao kê. Giữ dòng sao kê, khách, phiếu thanh toán
    hợp đồng đã chọn; gợi ý phiếu đọc lại từ máy chủ. Ảnh chuyển khoản chưa gửi không lưu (luật chung). */
 sdKhai('sao_ke_tra_truoc', 'scrSaoKeChoTraTruoc', {
@@ -865,6 +874,15 @@ sdKhai('gom_mua', 'scrGomMua', {
   tieuDe: function (v) { var n = v && v.sua ? Object.keys(v.sua).length : 0; return n ? n + ' món đã sửa số mua' : ''; },
   luu: [function (m, a) { return m === 'vagabond.gom_mua.chot' && !gmConSuaKhac(a); }]
 });
+/* v859 Kế hoạch mua hàng (70, sau 48): chỉ giữ số mua đã sửa của đúng mùa,
+   ghép bằng dat() vào khmKhoiPhuc. Tạo yêu cầu mua xong là hết nháp. */
+sdKhai('ke_hoach_mua', 'scrKeHoachMua', {
+  ten: 'Kế hoạch mua hàng', khongO: 1,
+  lay: function () { var s = KHM.d ? khmGiuSua(KHM.sua, KHM.d) : {}; return Object.keys(s).length ? { mua: KHM.mua, sua: s } : null; },
+  dat: function (v) { khmKhoiPhuc = (v && v.sua) ? v : null; },
+  tieuDe: function (v) { var n = v && v.sua ? Object.keys(v.sua).length : 0; return n ? n + ' nguyên liệu đã sửa số mua' : ''; },
+  luu: ['vagabond.ke_hoach_mua.tao_yeu_cau_mua']
+});
 /* v653 Dự chi công nợ (71, sau 48): chỉ giữ số trả, ghi chú, hẹn đợt Uyên
    đã sửa mà chưa bấm Lưu, theo đúng mã đợt. Lưu (du_chi.luu) là xong nháp. */
 sdKhai('du_chi', 'scrDuChiXem', {
@@ -913,6 +931,17 @@ sdKhai('de_xuat_mon', 'scrDxmPhieu', {
   ma: function (a) { return a[0] || ''; },
   tieuDe: sdTieuDe('#dxmTen', 'ten_mon'),
   luu: ['vagabond.de_xuat_mon.gui']
+});
+/* v838: khai máy và ghi nhật ký bảo trì (45-xuat-kho-them.js, đứng trước 48): ô đang gõ nằm ở
+   TBI.f, TBI.g; màn ghép lại từ tbiKhoiPhuc, tbiGhiKhoiPhuc lúc dựng. Lưu thành công là xong nháp. */
+sdKhai('thiet_bi', 'scrTbiSua', {
+  ten: 'Khai máy', lay: function () { tbiDocMay(); return TBI.f; }, dat: function (v) { tbiKhoiPhuc = v || null; },
+  ma: function (a) { return a[0] || ''; }, tieuDe: sdTieuDe('#tbiTen', 'ten_may'), luu: ['vagabond.bao_tri.luu_may']
+});
+sdKhai('bao_tri_ghi', 'scrTbiGhi', {
+  ten: 'Ghi bảo trì máy', lay: function () { tbiDocGhi(); return TBI.g; }, dat: function (v) { tbiGhiKhoiPhuc = v || null; },
+  ma: function (a) { return (a[0] || '') + ':' + (a[1] || ''); }, tieuDe: function (v) { return (v && v.loai) || 'Ghi bảo trì'; },
+  luu: ['vagabond.bao_tri.ghi']
 });
 /* v622: hai màn lập phiếu của Tuyển dụng (60-tuyen-dung.js, đứng sau 48 nên
    ghép bằng dat() vào biến khôi phục, màn tự ghép lúc dựng trạng thái). */
@@ -1040,6 +1069,7 @@ scrMfgDeclare = sdBoc('khai_sx', 'scrMfgDeclare', scrMfgDeclare);
 scrSaoKeChoTraTruoc = sdBoc('sao_ke_tra_truoc', 'scrSaoKeChoTraTruoc', scrSaoKeChoTraTruoc);
 gvtManPhieu = sdBoc('gia_thu', 'gvtManPhieu', gvtManPhieu);
 scrSoDuNap = sdBoc('nap_tra_truoc', 'scrSoDuNap', scrSoDuNap);
+scrHoanCoc = sdBoc('hoan_coc', 'scrHoanCoc', scrHoanCoc);
 scrCrmCd = sdBoc('chien_dich', 'scrCrmCd', scrCrmCd);
 scrTdViTri = sdBoc('vi_tri_tuyen', 'scrTdViTri', scrTdViTri);
 scrTdThemHs = sdBoc('ho_so_ung_vien', 'scrTdThemHs', scrTdThemHs);
@@ -1051,11 +1081,14 @@ scrQuyKiem = sdBoc('kiem_quy', 'scrQuyKiem', scrQuyKiem);
 scrQuyNop = sdBoc('nop_ngan_hang', 'scrQuyNop', scrQuyNop);
 scrQuyChotDau = sdBoc('chot_dau_quy', 'scrQuyChotDau', scrQuyChotDau);
 scrGomMua = sdBoc('gom_mua', 'scrGomMua', scrGomMua);
+scrKeHoachMua = sdBoc('ke_hoach_mua', 'scrKeHoachMua', scrKeHoachMua);
 scrDuChiXem = sdBoc('du_chi', 'scrDuChiXem', scrDuChiXem);
 scrDuChiThem = sdBoc('du_chi_tay', 'scrDuChiThem', scrDuChiThem);
 scrLichChi = sdBoc('lich_chi', 'scrLichChi', scrLichChi);
 scrDxSua = sdBoc('de_xuat_ct', 'scrDxSua', scrDxSua);
 scrDxmPhieu = sdBoc('de_xuat_mon', 'scrDxmPhieu', scrDxmPhieu);
+scrTbiSua = sdBoc('thiet_bi', 'scrTbiSua', scrTbiSua);
+scrTbiGhi = sdBoc('bao_tri_ghi', 'scrTbiGhi', scrTbiGhi);
 hoanMoForm = sdBocHop('hoan_tien', 'hoanMoForm', hoanMoForm);
 hoanMoFormDu = sdBocHop('hoan_du', 'hoanMoFormDu', hoanMoFormDu);
 hoanMoFormHuy = sdBocHop('hoan_huy', 'hoanMoFormHuy', hoanMoFormHuy);

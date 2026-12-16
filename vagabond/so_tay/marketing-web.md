@@ -1386,3 +1386,28 @@ Google Shopping ở Việt Nam không có thanh toán trên Google: khách bấm
 
 **Lưu ý**
 - Máy nhớ kênh khách đến trong 30 ngày trên cùng điện thoại: khách xem từ Google hôm nay, mai quay lại gõ thẳng vẫn tính Google.
+
+## Đề nghị nạp tiền trước (Duyệt chi trước) và lưu làm mẫu
+Từ khoá: nạp tiền, nạp ZBS, ShopeeFood, Google Ads, TikTok, duyệt chi trước, mẫu hàng tháng, lấy từ mẫu
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing lập, Kế toán duyệt | Thanh toán nội bộ | [[Lấy từ mẫu]], [[Lưu làm mẫu]], [[Lập và gửi duyệt]] |
+
+Cần công ty chuyển tiền trước rồi mới có hoá đơn (nạp ZBS, ShopeeFood, Google, TikTok). Không cần biên nhận, không giới hạn 500.000 đ, chỉ kế toán duyệt.
+
+**Lập phiếu**
+1. Bấm [[Lập phiếu mới]], chọn loại [[Duyệt chi trước]].
+2. Bấm [[Chọn nhà cung cấp]]. Số tài khoản nhận tự điền.
+3. Ghi nội dung, số tiền. Lần đầu bấm [[Lưu làm mẫu]] và đặt tên.
+4. Bấm [[Lập và gửi duyệt]]. Tháng sau bấm [[Lấy từ mẫu]], sửa số tiền rồi gửi.
+
+**Kế toán duyệt**
+1. Mở phiếu, bấm [[Duyệt và chi]], chọn tài khoản công ty sẽ chi.
+2. Máy soạn hồ sơ chi trả trước nhà cung cấp, đã duyệt, chờ chuyển tiền. Hoá đơn về thì nối vào hồ sơ.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Chọn nhà cung cấp | Bấm [[Chọn nhà cung cấp]]; chưa có thì nhờ Thu mua tạo mã |
+| Đã có hoá đơn VAT | Đổi loại sang Chi phí |

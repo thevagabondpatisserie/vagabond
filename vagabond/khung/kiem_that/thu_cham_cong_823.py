@@ -29,7 +29,7 @@ def _ho(hs):
 	return frappe._dict(frappe.db.get_value(hs_m.DT, hs, ["name", "nhan_vien", "ho_ten", "bo_phan", "loai_nv"], as_dict=True))
 
 
-@ca("v823 thật: chấm khi chưa có lịch thành Ca phát sinh Đã gửi, không đơn chờ duyệt; ra sau 8 giờ 27 phút Bảng công cho 8 giờ, 1 công, không về sớm")
+@ca("v823 thật: chấm khi chưa có lịch thành Ca phát sinh Đã gửi, không đơn chờ duyệt; ra sau 8 giờ 27 phút: ngày ghi 8,45 giờ, không về sớm; v869 bảng công tháng cộng giờ so chuẩn (số ngày - 4) x 8, công 1,056, còn thiếu đúng phần còn lại")
 def _phat_sinh():
 	tag = uuid.uuid4().hex[:6]
 	hs, nv, bp, _t, _d = _chuyen(tag)
@@ -50,9 +50,18 @@ def _phat_sinh():
 		la("ra đúng dòng", (r["loai"], r["lich_ca"]), ("Ra ca", ps))
 		kq = cc.lam_bang_cong("hom_nay", ngay_xem=mai, chi_ma=[ps], bay_gio="%s 23:00:00" % mai)
 		d = kq["dong"][0]
-		la("8 giờ, 1 công, Ca phát sinh", (d["gio_cong"], d["cong"], d["chu"], d["phat_sinh"]), (8.0, 1.0, "Ca phát sinh", 1))
+		la("8,45 giờ, công tạm 1,056, Ca phát sinh", (d["gio_cong"], d["cong"], d["chu"], d["phat_sinh"]), (8.45, 1.056, "Ca phát sinh", 1))
 		la("chip Ca phát sinh đếm theo cờ", kq["dem"]["phat_sinh"], 1)
 		la("không về sớm", kq["dem"].get("ve_som", 0), 0)
+		kt = cc.lam_bang_cong("thang", thang=mai[:7], chi_ma=[ps], bay_gio="%s 23:00:00" % mai)
+		chuan = cc.chuan_thang_ps(mai[:7], cd)
+		la("chuẩn tháng đúng (số ngày - 4) x 8", chuan["gio_thang"], (chuan["so_ngay"] - 4) * 8)
+		t = kt["nguoi"][0]["tong"]
+		la("tháng: 8,45 giờ phát sinh, cần cả chuẩn, thiếu phần còn lại, 1,056 công",
+			(t["gio_ps"], t["can_ps_gio"], t["thieu_ps_gio"], t["cong"]),
+			(8.45, float(chuan["gio_thang"]), round(chuan["gio_thang"] - 8.45, 2), 1.056))
+		x = cc.ps_thang_cua(ho.nhan_vien, mai, cd, frappe.utils.get_datetime("%s 23:00:00" % mai))
+		la("màn Chấm công đọc cùng số", (x["gio"], x["can"], x["thieu"]), (8.45, float(chuan["gio_thang"]), round(chuan["gio_thang"] - 8.45, 2)))
 
 
 @ca("v823 thật: Sửa giờ hai lần cho hai dòng nhật ký (giờ cũ thành giờ mới, người sửa, lý do), không đè; giờ máy chấm giữ nguyên; Chi tiết ca đọc lại nhật ký mới nhất trước; số lần lưu cũ bị chặn")
@@ -86,6 +95,33 @@ def _nhat_ky():
 		la("Chi tiết ca: mới nhất trước, giờ đang dùng, sửa được", ([x["ly_do"] for x in ct["nhat_ky"]], ct["vao_dung"], ct["ra_dung"], ct["sua_duoc"]),
 			(["Máy chấm lỗi", "Quên chấm: về 16:30"], "08:30", "16:30", 1))
 		la("công tính theo giờ sửa: 8 giờ", (ct["gio_cong"], ct["cong"]), (8.0, 1.0))
+
+
+@ca("v869 thật (Codex #820): Chi tiết ca của quản lý chỉ cộng giờ Ca phát sinh trong phạm vi người xem như Bảng chấm công; màn Chấm công của chính nhân viên (không phạm vi) cộng đủ tháng")
+def _ps_thang_pham_vi():
+	tag = uuid.uuid4().hex[:6]
+	_hs, nv, bp, _t, _d = _chuyen(tag)
+	cd = _cd_ca("203.0.113.252")
+	hn = frappe.utils.getdate(frappe.utils.nowdate())
+	ma = []
+	for diem, vao, ra in (("d-kt-%s" % tag, "08:00", "16:00"), ("d-kh-%s" % tag, "08:00", "12:00")):
+		doc = frappe.get_doc({"doctype": cc.DT_LICH, "ngay": hn, "nhan_vien": nv[0], "ho_ten": "Kiểm Thử %s" % tag, "bo_phan": bp, "diem": diem,
+			"ten_ca": "Ca phát sinh", "gio_vao": vao, "gio_ra": "23:59", "he_so": 1, "can_ra": 1, "phat_sinh": 1, "trang_thai": cc.DA_GUI,
+			"vao_luc": "%s %s:00" % (hn, vao), "ra_luc": "%s %s:00" % (hn, ra), "ban_luu": 0})
+		doc.flags.vgb_cc = True
+		doc.insert(ignore_permissions=True)
+		nen._DA_TAO.append((cc.DT_LICH, doc.name))
+		ma.append(doc.name)
+	bg = frappe.utils.get_datetime("%s 23:30:00" % hn)
+	x = cc.ps_thang_cua(nv[0], hn, cd, bg, (False, set(), {"d-kt-%s" % tag}))
+	la("quản lý điểm thứ nhất: chỉ 8 giờ của điểm mình", x["gio"], 8.0)
+	x = cc.ps_thang_cua(nv[0], hn, cd, bg)
+	la("chính nhân viên: đủ 12 giờ cả tháng", x["gio"], 12.0)
+	la("quản lý không phạm vi nào: không có số tháng", cc.ps_thang_cua(nv[0], hn, cd, bg, (False, set(), set())), None)
+	with patch.object(cc, "_cd", lambda: cd), patch.object(cc, "quan_ly_cua", lambda *a, **k: (False, set(), {"d-kt-%s" % tag})), \
+			patch.object(cc, "_kiem_quan_ly", lambda *a, **k: None):
+		ct = cc.chi_tiet_ca(ma[0])
+		la("Chi tiết ca đi qua phạm vi người xem", ct["ps_thang"]["gio"], 8.0)
 
 
 @ca("v823 thật: bản vá execute() ghi nhận đơn Ca phát sinh đang chờ của ca (dòng lịch thành Đã gửi, đơn Đã duyệt, nhật ký đơn), bỏ qua tháng đã khoá kỳ, chạy lại không đổi; đơn ngoài phạm vi giữ nguyên")

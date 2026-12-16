@@ -53,7 +53,8 @@ def _danh_muc():
 def _khop():
 	"""Nạp hàm thuần khop_ten mà không kéo theo Frappe."""
 	src = _doc("ngan_hang.py")
-	ns = {}
+	# v848: buoc 5 cua khop_ten dung re (tach chi nhanh).
+	ns = {"re": re}
 	for mau in (
 		r"^BI_DANH = \{.*?^\}",
 		r"^def _khong_dau\(s\):.*?(?=^\S|\Z)",

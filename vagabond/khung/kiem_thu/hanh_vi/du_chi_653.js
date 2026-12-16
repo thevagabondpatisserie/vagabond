@@ -264,5 +264,22 @@ const nhap = kho => Array.from(kho._m.keys()).filter(k => k.indexOf('vgbSoanDo:'
     await b.moMan();
     assert(b.tl.getElementById('vgbBody').innerHTML.indexOf('Số dư ngân hàng') >= 0, 'người được xem Tài chính vẫn thấy');
   }
+  {
+    /* #793 Gỡ cấn: nhà cung cấp còn phiếu trả trước chưa nối thì dòng nhà cung
+       cấp báo ngay (cả khi đóng), mở ra có câu nhắc kèm phiếu; nhà khác không báo. */
+    const d = duLieu();
+    d.tra_truoc = { 'NCC-P': { tien: 150000, phieu: ['APP-GIA-1', 'APP-GIA-2', 'APP-GIA-3', 'APP-GIA-4'] } };
+    const a = appMoi(khoMay(), { d });
+    await a.g.reset(a.g.scrHome); await nghi(); a.g.DCN.ma = MA; a.g.go(function () { a.g.DCN.d = null; return a.g.scrDuChiXem(); }); await nghi(); await nghi();
+    const nhom = Array.from(a.tl.querySelectorAll('[data-dcnnhom]'));
+    const p = nhom.filter(x => x.getAttribute('data-dcnncc').indexOf('NCC-P') >= 0)[0];
+    const hh = nhom.filter(x => x.getAttribute('data-dcnncc').indexOf('NCC-H') >= 0)[0];
+    assert(p.querySelector('[data-dcntt]') && p.querySelector('[data-dcntt]').textContent.indexOf('Trả trước chưa nối 150000 đ') >= 0, 'dòng nhà cung cấp đóng vẫn báo');
+    assert(!hh.querySelector('[data-dcntt]'), 'nhà khác không báo');
+    await a.moHetNcc();
+    const cau = a.tl.querySelector('[data-dcnttcau]');
+    assert(cau && cau.textContent.indexOf('APP-GIA-1, APP-GIA-2, APP-GIA-3 và 1 phiếu nữa') >= 0 && cau.textContent.indexOf('không trả hai lần') >= 0, cau && cau.textContent);
+    assert.strictEqual(a.tl.querySelectorAll('[data-dcnttcau]').length, 1, 'chỉ một nhà có câu nhắc');
+  }
   console.log('PASS 653 Dự chi công nợ: 100/60/40, tải lại trang, số vượt, trả hết, kế toán soát, tìm nhanh, chuẩn chạm');
 })().catch(e => { console.error(e); process.exit(1); });

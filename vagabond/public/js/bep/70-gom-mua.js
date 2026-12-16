@@ -290,3 +290,642 @@ async function gmChot(g) {
     await scrGomMua();
   } catch (e) { toast(errMsg(e), 7000); } finally { busy(0); }
 }
+
+
+/* ---------- 70b. Kế hoạch mua hàng cho bánh theo mùa (v859) ----------
+   Nằm chung tệp với Gom yêu cầu mua vì số phần 00 tới 98 đã dùng hết.
+
+   Thu mua đề xuất 16/12/2026: dự bán của Sales nhân công thức của bếp ra bán
+   thành phẩm phải làm thêm và nguyên liệu phải mua, trước giờ tự tính trên
+   bảng tính. Máy chủ (vagabond/ke_hoach_mua.py) tính hết; màn này chỉ hiện,
+   cho sửa số mua, nhập dự bán và bấm Tạo yêu cầu mua.
+
+   Ba tab đặt tên theo thứ người dùng tìm: Nguyên liệu (mở đầu, việc của Thu
+   mua), Bán thành phẩm (bếp xem phải làm thêm gì), Dự bán (Sales nhập).
+   Điện thoại: mỗi món một thẻ. Màn rộng từ 900 điểm (máy tính): một bảng, bấm
+   Tab đi qua các ô số. Xuất Excel ra ba sheet; sửa cột tô vàng rồi Nhập từ
+   Excel là xong, khỏi gõ từng ô.
+
+   Ngoại lệ chuẩn ba hàng chip (AGENTS.md 2b): không có hàng chip khoảng ngày,
+   vì kế hoạch tính cho CẢ mùa; hàng chip thứ ba là chọn mùa.
+
+   Tiền tố khm = kế hoạch mua. */
+
+var KHM = { d: null, mua: null, tab: 'nvl', loc: { nvl: '', btp: '', db: '' }, tim: '', sua: {}, ngay: '', dangGhi: 0, soGhi: 0, daTai: 0, hangLuu: null, choDb: {}, soCho: 0, dangTaiBu: 0, sangNvl: null, luotTai: 0, choSua: null };
+var KHM_RONG = 900;
+/* Bản nháp tự lưu (phần 48): số mua đã sửa mà chưa bấm Tạo yêu cầu mua. */
+var khmKhoiPhuc = null;
+
+/* THUẦN: giữ số mua đã sửa của những món còn thiếu trên màn. */
+function khmGiuSua(sua, d) {
+  var co = {}, ra = {};
+  ((d && d.nvl) || []).forEach(function (x) { if (x.trang_thai === 'thieu') co[x.ma] = 1; });
+  Object.keys(sua || {}).forEach(function (k) { if (co[k] && sua[k] != null) ra[k] = sua[k]; });
+  return ra;
+}
+
+/* THUẦN: số mua đang hiện của một món, theo đơn vị mua. */
+function khmSoMua(x, sua) {
+  var s = (sua || {})[x.ma];
+  return s != null ? s : x.so_mua;
+}
+
+/* THUẦN: tiền một món theo số đang hiện; chưa có giá thì null. */
+function khmTien(x, sua) {
+  if (x.gia_mua == null) return null;
+  return Math.round((Number(khmSoMua(x, sua)) || 0) * x.gia_mua);
+}
+
+/* THUẦN: các món sẽ vào yêu cầu mua (còn thiếu, số mua lớn hơn 0) và tổng tiền. */
+function khmSeMua(d, sua) {
+  var ds = [], tien = 0, chuaGia = 0;
+  ((d && d.nvl) || []).forEach(function (x) {
+    var so = Number(khmSoMua(x, sua)) || 0;
+    if (x.trang_thai !== 'thieu' || so <= 0) return;
+    ds.push({ ma: x.ma, sl: so, thieu: x.thieu });
+    var t = khmTien(x, sua);
+    if (t == null) chuaGia++; else tien += t;
+  });
+  return { ds: ds, tien: tien, chuaGia: chuaGia };
+}
+
+/* THUẦN: chữ đơn vị mua. Đơn vị mua khác đơn vị kho thì nói rõ một đơn vị mua
+   bằng bao nhiêu, để không ai tưởng 3 là 3 kg. */
+function khmDonViMua(x) {
+  if (!x.dvt_mua || x.dvt_mua === x.dvt || !(x.he_so > 0) || x.he_so === 1) return x.dvt_mua || x.dvt || '';
+  return x.dvt_mua + ' ' + kl(x.he_so, x.dvt);
+}
+
+/* THUẦN: chip trạng thái của một dòng. c là màu lớp .st. */
+function khmChip(tab, x) {
+  var ra = [];
+  if (tab === 'nvl') {
+    ra.push(x.trang_thai === 'thieu' ? { t: 'Thiếu ' + kl(x.thieu, x.dvt), c: 'r' }
+      : x.trang_thai === 'cho' ? { t: 'Đủ khi hàng về', c: 'w' } : { t: 'Đủ', c: 'g' });
+    if (x.trang_thai === 'thieu' && x.gia_mua == null) ra.push({ t: 'Chưa có giá mua', c: 'w' });
+  } else if (tab === 'btp') {
+    ra.push(x.trang_thai === 'lam' ? { t: 'Làm thêm ' + kl(x.lam, x.dvt), c: 'w' } : { t: 'Đủ tồn', c: 'g' });
+    if (x.nhap) ra.push({ t: 'Công thức còn nháp', c: 'w' });
+  } else {
+    ra.push(x.co_du_ban ? { t: 'Đã nhập', c: 'g' } : { t: 'Chưa nhập dự bán', c: 'w' });
+    if (x.cong_thuc === 'thieu') ra.push({ t: 'Chưa có công thức', c: 'r' });
+    else if (x.cong_thuc === 'nhap') ra.push({ t: 'Công thức còn nháp', c: 'w' });
+  }
+  return ra;
+}
+
+/* THUẦN: khoá lọc của một dòng theo tab. */
+function khmKhoaLoc(tab, x) {
+  if (tab === 'db') return x.co_du_ban ? 'co' : 'chua';
+  return x.trang_thai;
+}
+
+/* THUẦN: danh sách chip lọc trạng thái của tab, có đếm. */
+function khmDsLoc(tab, ds) {
+  var nhan = tab === 'nvl' ? [['', 'Tất cả'], ['thieu', 'Còn thiếu'], ['cho', 'Đủ khi hàng về'], ['du', 'Đủ']]
+    : tab === 'btp' ? [['', 'Tất cả'], ['lam', 'Làm thêm'], ['du', 'Đủ tồn']]
+      : [['', 'Tất cả'], ['chua', 'Chưa nhập'], ['co', 'Đã nhập']];
+  return nhan.map(function (n) {
+    return { k: n[0], t: n[1], n: (ds || []).filter(function (x) { return !n[0] || khmKhoaLoc(tab, x) === n[0]; }).length };
+  });
+}
+
+/* THUẦN: các dòng của tab sau khi lọc chip và ô tìm (tên, mã, bánh dùng). */
+function khmLoc(tab, ds, loc, tim) {
+  var q = vgbChuan(tim || '');
+  return (ds || []).filter(function (x) {
+    if (loc && khmKhoaLoc(tab, x) !== loc) return false;
+    return !q || vgbKhop((x.ten || '') + ' ' + x.ma + ' ' + (x.dung_cho || []).join(' '), q);
+  });
+}
+
+/* THUẦN: đọc ô số người gõ. Trả số, null khi ô trống, NaN khi gõ sai. */
+function khmDocSo(v, nguyen) {
+  var s = String(v == null ? '' : v).trim();
+  if (s === '') return null;
+  s = nguyen ? s.replace(/[.,\s]/g, '') : s.replace(/\s/g, '').replace(',', '.');
+  if (!/^\d+(\.\d+)?$/.test(s)) return NaN;
+  return Number(s);
+}
+
+function khmSt(x) { return '<span class="khm-st ' + x.c + '">' + h(x.t) + '</span>'; }
+function khmChips(tab, x) { return khmChip(tab, x).map(khmSt).join(''); }
+function khmLaRong() { return (window.innerWidth || 390) >= KHM_RONG; }
+
+function khmCss() {
+  if (document.getElementById('khmCss')) return;
+  var st = document.createElement('style'); st.id = 'khmCss';
+  st.textContent = [
+    '.khm-tom{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}',
+    '.khm-tom>div{background:#fff;border:1px solid #e4e7ec;border-radius:14px;padding:8px 4px;text-align:center;min-width:0}',
+    '.khm-tom b{display:block;font-size:15px;line-height:1.25;white-space:nowrap}',
+    '.khm-tom span{display:block;font-size:13px;color:#344054;line-height:1.3;margin-top:2px}',
+    '.khm-nhac{display:block;width:100%;text-align:left;background:#fff7e6;border:1px solid #f5d48a;border-radius:12px;padding:10px 12px;margin:0 0 10px;min-height:44px;font-size:13.5px;line-height:1.5;color:#6b4200}',
+    '.khm-phu{font-size:13px;color:#344054;line-height:1.45;white-space:normal}',
+    '.khm-st{display:inline-block;font-size:13px;font-weight:600;line-height:1.3;padding:4px 9px;border-radius:999px}',
+    '.khm-st.r{background:#fde7e4;color:#8f1d14}.khm-st.w{background:#fdf0cf;color:#6b4200}.khm-st.g{background:#dff3e6;color:#0b5c33}',
+    '.khm-cuon{display:flex;gap:8px;overflow-x:auto;min-width:0;padding:2px 2px;scrollbar-width:none}.khm-cuon::-webkit-scrollbar{display:none}',
+    '.khm-dau{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}',
+    '.khm-cot{flex:0 0 96px;width:96px}',
+    '.khm-o{width:100%;margin:0;text-align:center;min-height:44px;font-size:16px;padding-left:4px;padding-right:4px}',
+    '.khm-dv{font-size:13px;color:#344054;text-align:center;margin-top:3px;max-width:92px;line-height:1.25;word-break:break-word}',
+    '.khm-bang{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e4e7ec;border-radius:12px;overflow:hidden;font-size:14px}',
+    '.khm-bang th{position:sticky;top:0;background:#f2f4f7;text-align:right;font-size:13px;font-weight:700;color:#344054;padding:10px 10px;white-space:nowrap}',
+    '.khm-bang th:first-child,.khm-bang td:first-child,.khm-bang th.tr,.khm-bang td.tr{text-align:left}',
+    '.khm-bang td{padding:6px 10px;border-top:1px solid #eef0f3;text-align:right;vertical-align:middle;height:48px}',
+    '.khm-bang td.ten{font-weight:600;max-width:340px}',
+    '.khm-oten{display:flex;align-items:center;gap:10px}.khm-oten .imm{flex:none}',
+    '.khm-bang td.ten small{display:block;font-weight:400;font-size:13px;color:#667085}',
+    '.khm-bang input{width:96px;min-height:44px;margin:0;text-align:right;font-size:15px}',
+    '.khm-bang tr:hover td{background:#fafbfc}',
+    '.khm-rong{max-width:1180px;margin:0 auto}',
+    '.khm-nut{display:flex;gap:8px;margin:10px 0}',
+    '.khm-nut .btn{margin:0;flex:1 1 0;width:auto;min-width:0;min-height:44px}',
+    '.khm-rong .khm-nut{margin:0 0 0 auto}.khm-rong .khm-nut .btn{flex:0 0 auto;padding:0 18px}'
+  ].join('');
+  document.head.appendChild(st);
+}
+
+/* ---------- Thẻ trên điện thoại ---------- */
+function khmTheNvl(x) {
+  var thieu = x.trang_thai === 'thieu';
+  var so = khmSoMua(x, KHM.sua), sua = KHM.sua[x.ma] != null && Number(KHM.sua[x.ma]) !== x.so_mua;
+  var tien = khmTien(x, KHM.sua);
+  return '<div class="khsx-the"><div class="li" style="align-items:flex-start;min-height:44px">' + anhMon(x.anh) +
+    '<div class="lt"><div class="l1" style="white-space:normal;word-break:break-word">' + h(x.ten) + '</div>' +
+    '<div class="khm-phu">Cần ' + kl(x.can, x.dvt) + ' · có ' + kl(x.ton, x.dvt) +
+    (x.cho_ve > 0 ? ' · chờ về ' + kl(x.cho_ve, x.dvt) : '') + (x.cho_duyet > 0 ? ' · đã xin mua ' + kl(x.cho_duyet, x.dvt) : '') + '</div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">' + khmChips('nvl', x) + '</div>' +
+    (thieu && tien != null ? '<div class="khm-phu" style="margin-top:5px">Tạm tính <b data-khmtien="' + h(x.ma) + '">' + money(tien) + ' đ</b></div>' : '') +
+    '</div>' +
+    (thieu && KHM.d.quyen.mua ? '<div class="khm-cot"><input class="tin khm-o" data-khmsl="' + h(x.ma) + '" inputmode="decimal" value="' + h(String(so).replace('.', ',')) + '"' +
+      ' style="' + (sua ? 'border-color:#0B7C93;font-weight:700' : '') + '" aria-label="Số mua ' + h(x.ten) + '">' +
+      '<div class="khm-dv">' + h(khmDonViMua(x)) + '</div></div>' : '') +
+    '</div></div>';
+}
+
+function khmTheBtp(x) {
+  return '<div class="khsx-the"><div class="li" style="align-items:flex-start;min-height:44px">' + anhMon(x.anh) +
+    '<div class="lt"><div class="l1" style="white-space:normal;word-break:break-word">' + h(x.ten) + '</div>' +
+    '<div class="khm-phu">Cần ' + kl(x.can, x.dvt) + ' · tồn ' + kl(x.ton, x.dvt) + '</div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">' + khmChips('btp', x) + '</div>' +
+    (x.trang_thai === 'lam' ? '<div class="khm-phu" style="margin-top:5px">Khoảng ' + num(Math.round(x.so_me * 10) / 10) +
+      ' lần công thức, mỗi lần ra ' + kl(x.me, x.dvt) + '</div>' : '') +
+    ((x.dung_cho || []).length ? '<div class="khm-phu" style="margin-top:3px">Dùng cho ' + h(x.dung_cho.join(', ')) + '</div>' : '') +
+    '</div></div></div>';
+}
+
+function khmDuocNhapDb() { var d = KHM.d; return !!(d && d.quyen.du_ban && d.mua && !d.mua.da_dong); }
+
+function khmTheDb(x) {
+  return '<div class="khsx-the"><div class="li" style="align-items:flex-start;min-height:44px">' + anhMon(x.anh) +
+    '<div class="lt"><div class="l1" style="white-space:normal;word-break:break-word">' + h(x.ten) + '</div>' +
+    '<div class="khm-phu">' + (x.la_hop ? 'Hộp, bánh bên trong tính theo định mức'
+      : 'Bếp đã làm ' + num(x.da_lam) + (x.tu_hop ? ' · nằm trong hộp ' + num(x.tu_hop) : '') + ' · còn phải làm ' + num(x.can_lam)) + '</div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">' + khmChips('db', x) + '</div>' +
+    (x.co_du_ban && x.du_ban_boi ? '<div class="khm-phu" style="margin-top:5px">' + h(x.du_ban_boi) + ' nhập ' + h(dmy(x.du_ban_luc).slice(0, 5)) + '</div>' : '') +
+    '</div>' +
+    '<div class="khm-cot"><input class="tin khm-o" data-khmdb="' + h(x.ma) + '" inputmode="numeric" value="' + (x.co_du_ban ? h(String(x.du_ban)) : '') + '"' +
+    (khmDuocNhapDb() ? '' : ' disabled') + ' placeholder="Số" aria-label="Dự bán ' + h(x.ten) + '"><div class="khm-dv">dự bán</div></div>' +
+    '</div></div>';
+}
+
+/* ---------- Bảng trên màn rộng ---------- */
+/* Ô tên của bảng: ảnh món (hoặc ô giữ chỗ) đứng trước tên như thẻ trên điện thoại. */
+function khmOTen(x, phu) {
+  return '<td class="ten"><div class="khm-oten">' + anhMon(x.anh) + '<div>' + h(x.ten) + (phu ? '<small>' + h(phu) + '</small>' : '') + '</div></div></td>';
+}
+function khmBang(tab, ds) {
+  var dau, dong;
+  if (tab === 'nvl') {
+    dau = ['Nguyên liệu', 'Trạng thái', 'Cần cả mùa', 'Tồn mọi kho', 'Chờ về', 'Đã xin mua', 'Còn thiếu', 'Số mua', 'Đơn vị mua', 'Tạm tính'];
+    dong = function (x) {
+      var thieu = x.trang_thai === 'thieu', tien = khmTien(x, KHM.sua);
+      return khmOTen(x, (x.dung_cho || []).length ? 'Dùng cho ' + x.dung_cho.join(', ') : '') +
+        '<td class="tr">' + khmChips('nvl', x) + '</td><td>' + kl(x.can, x.dvt) + '</td><td>' + kl(x.ton, x.dvt) + '</td><td>' +
+        (x.cho_ve > 0 ? kl(x.cho_ve, x.dvt) : '') + '</td><td>' + (x.cho_duyet > 0 ? kl(x.cho_duyet, x.dvt) : '') + '</td><td>' + (thieu ? kl(x.thieu, x.dvt) : '') + '</td><td>' +
+        (thieu && KHM.d.quyen.mua ? '<input class="tin" data-khmsl="' + h(x.ma) + '" inputmode="decimal" value="' + h(String(khmSoMua(x, KHM.sua)).replace('.', ',')) +
+          '" aria-label="Số mua ' + h(x.ten) + '">' : '') + '</td><td class="tr">' + (thieu ? h(khmDonViMua(x)) : '') + '</td>' +
+        '<td>' + (thieu && tien != null ? '<span data-khmtien="' + h(x.ma) + '">' + money(tien) + ' đ</span>' : '') + '</td>';
+    };
+  } else if (tab === 'btp') {
+    dau = ['Bán thành phẩm', 'Trạng thái', 'Cần cả mùa', 'Tồn mọi kho', 'Làm thêm', 'Số lần công thức', 'Một lần ra'];
+    dong = function (x) {
+      return khmOTen(x, (x.dung_cho || []).length ? 'Dùng cho ' + x.dung_cho.join(', ') : '') +
+        '<td class="tr">' + khmChips('btp', x) + '</td><td>' + kl(x.can, x.dvt) + '</td><td>' + kl(x.ton, x.dvt) + '</td><td>' +
+        (x.trang_thai === 'lam' ? kl(x.lam, x.dvt) : '') + '</td><td>' + (x.trang_thai === 'lam' ? num(Math.round(x.so_me * 10) / 10) : '') + '</td><td>' + kl(x.me, x.dvt) + '</td>';
+    };
+  } else {
+    dau = ['Bánh', 'Trạng thái', 'Dự bán cả mùa', 'Bếp đã làm', 'Nằm trong hộp', 'Còn phải làm', 'Người nhập'];
+    dong = function (x) {
+      return khmOTen(x, x.la_hop ? 'Hộp, bánh bên trong tính theo định mức' : '') +
+        '<td class="tr">' + khmChips('db', x) + '</td><td><input class="tin" data-khmdb="' + h(x.ma) + '" inputmode="numeric" value="' +
+        (x.co_du_ban ? h(String(x.du_ban)) : '') + '"' + (khmDuocNhapDb() ? '' : ' disabled') + ' placeholder="Số" aria-label="Dự bán ' + h(x.ten) + '"></td>' +
+        '<td>' + num(x.da_lam) + '</td><td>' + (x.tu_hop ? num(x.tu_hop) : '') + '</td><td>' + num(x.can_lam) + '</td>' +
+        '<td class="tr">' + (x.co_du_ban ? h((x.du_ban_boi || '') + ' ' + dmy(x.du_ban_luc).slice(0, 5)) : '') + '</td>';
+    };
+  }
+  return '<table class="khm-bang"><thead><tr>' + dau.map(function (t, i) { return '<th' + (i === 1 || (tab === 'nvl' && i === 8) || (tab === 'db' && i === 6) ? ' class="tr"' : '') + '>' + h(t) + '</th>'; }).join('') +
+    '</tr></thead><tbody>' + ds.map(function (x) { return '<tr>' + dong(x) + '</tr>'; }).join('') + '</tbody></table>';
+}
+
+function khmDsTab(tab) { var d = KHM.d || {}; return tab === 'nvl' ? (d.nvl || []) : tab === 'btp' ? (d.btp || []) : (d.banh || []); }
+
+function khmRong(tab) {
+  if (tab === 'nvl') return 'Chưa có nguyên liệu nào. Nhập Dự bán cho ít nhất một bánh có công thức thì máy tính ra ngay.';
+  if (tab === 'btp') return 'Chưa có bán thành phẩm nào. Nhập Dự bán cho ít nhất một bánh có công thức thì máy tính ra ngay.';
+  return 'Mùa này chưa có sản phẩm. Thêm sản phẩm ở màn Kiểm bánh theo mùa trước.';
+}
+
+function khmThan(tab) {
+  var tat = khmDsTab(tab), ds = khmLoc(tab, tat, KHM.loc[tab], KHM.tim);
+  if (!tat.length) return '<div class="emp"><div class="e1">📋</div><div class="e2">' + h(khmRong(tab)) + '</div></div>';
+  if (!ds.length) return '<div class="emp" style="padding:20px"><div class="e2">Không có dòng nào khớp. Bỏ bớt chữ tìm hoặc chọn chip Tất cả.</div></div>';
+  if (khmLaRong()) return khmBang(tab, ds);
+  return '<div class="lst">' + ds.map(tab === 'nvl' ? khmTheNvl : tab === 'btp' ? khmTheBtp : khmTheDb).join('') + '</div>';
+}
+
+/* THUẦN: các ý cần nhắc, mỗi ý vài chữ (AGENTS 2b.17: khối đọc không lấn khối bấm). */
+function khmDsNhac(t) {
+  var ra = [];
+  t = t || {};
+  if ((t.chua_du_ban || []).length) ra.push(t.chua_du_ban.length + ' bánh chưa có dự bán');
+  if ((t.thieu_cong_thuc || []).length) ra.push(t.thieu_cong_thuc.length + ' bánh chưa có công thức');
+  if ((t.cong_thuc_nhap || []).length) ra.push(t.cong_thuc_nhap.length + ' bánh tính theo công thức nháp');
+  return ra;
+}
+
+/* Một dòng nhắc ở trên danh sách; ở tab Dự bán thì nói rõ việc cần làm. */
+function khmNhac(d) {
+  var ds = khmDsNhac(d.tong);
+  if (!ds.length) return '';
+  if (KHM.tab !== 'db') return '<button type="button" class="khm-nhac" data-khmtab="db">⚠️ ' + h(ds.join(', ')) + '. Bấm để xem.</button>';
+  return '<div class="khm-nhac">Bánh chưa nhập dự bán thì chưa tính vào kế hoạch. Bánh chưa có công thức thì Bếp lập ở màn Đề xuất công thức.</div>';
+}
+
+function khmNutTao() {
+  var m = khmSeMua(KHM.d, KHM.sua);
+  return '🧾 Tạo yêu cầu mua ' + m.ds.length + ' món' + (khmLaRong() && m.tien ? ' · ' + money(m.tien) + ' đ' : '');
+}
+
+function khmTieuDe() { return (KHM.d && !KHM.d.quyen.mua) ? 'Dự bán cả mùa' : 'Kế hoạch mua hàng'; }
+
+/* Trả false khi lượt tải này đã bị một lượt tải mới hơn (hoặc mùa khác) vượt:
+   câu trả lời về muộn không được ghi đè dữ liệu mới hơn đang trên màn. */
+async function khmTai() {
+  /* KHM.soGhi tăng mỗi lần ghi xong lên máy chủ (lưu Dự bán, Nhập Excel). Lượt tải ghi
+     lại số đó LÚC BẮT ĐẦU; về tới nơi thì KHM.daTai nhận số ấy. Kế hoạch trên màn là số
+     cuối khi và chỉ khi KHM.daTai === KHM.soGhi (xem khmChuaTinh). Lượt tải lỗi hay bị
+     vượt không đổi KHM.daTai, nên màn vẫn biết mình chưa tính lại (Codex #816 vòng 7). */
+  var luot = ++KHM.luotTai, mua = KHM.mua || '', soGhi = KHM.soGhi;
+  var d = await api('vagabond.ke_hoach_mua.xem', { mua: mua });
+  if (luot !== KHM.luotTai || mua !== (KHM.mua || '')) return false;
+  KHM.daTai = soGhi;
+  KHM.d = d;
+  KHM.mua = KHM.d.mua ? KHM.d.mua.name : null;
+  if (!KHM.d.quyen.mua) KHM.tab = 'db';
+  /* Số mua vừa nhập từ Excel chờ ở KHM.choSua: lượt tải NÀO của đúng mùa về trước thì
+     lượt đó áp, kể cả khi lượt tải của chính Nhập Excel bị lượt khác vượt (Codex #816 vòng 3).
+     Đang đứng ở mùa khác thì giữ nguyên, chờ lượt tải của đúng mùa đó. */
+  if (KHM.choSua && KHM.choSua.mua === KHM.mua) {
+    Object.keys(KHM.choSua.sua).forEach(function (k) { KHM.sua[k] = KHM.choSua.sua[k]; });
+    KHM.choSua = null;
+  }
+  KHM.sua = khmGiuSua(KHM.sua, KHM.d);
+  if (khmKhoiPhuc) { if (khmKhoiPhuc.mua === KHM.mua) KHM.sua = khmGiuSua(khmKhoiPhuc.sua, KHM.d); khmKhoiPhuc = null; }
+  return true;
+}
+
+/* Chữ đang có trong mô hình của một ô Dự bán (để biết ô nào người dùng đang gõ dở). */
+function khmChuDb(ma) {
+  var x = ((KHM.d || {}).banh || []).filter(function (y) { return y.ma === ma; })[0];
+  return x && x.co_du_ban ? String(x.du_ban) : '';
+}
+
+/* Vẽ lại màn sau một lượt tải nền mà KHÔNG làm mất gì người dùng đang gõ:
+   các ô Dự bán gõ dở (khác số trên máy, chưa kịp lưu) được điền lại nguyên chữ,
+   ô đang đứng (Dự bán, Số mua, ô tìm) được trả lại con trỏ. Ô Dự bán gõ dở vẫn
+   còn "dở" nên lúc rời ô máy lưu như thường. */
+/* KHM.nenDb: chữ của từng ô Dự bán ĐÚNG NHƯ ĐANG VẼ trên màn (ghi lúc vẽ, cập nhật khi
+   lưu xong một ô). Ô "đang gõ dở" là ô có chữ khác số đang vẽ, không so với mô hình:
+   lượt tải lại (sau lưu, sau Nhập Excel) đổi mô hình trước khi màn kịp vẽ lại. */
+function khmNenDb() {
+  var nen = {};
+  ((KHM.d && KHM.d.banh) || []).forEach(function (y) { nen[y.ma] = khmChuDb(y.ma); });
+  return nen;
+}
+function khmODo(o) {
+  var ma = o.getAttribute('data-khmdb'), nen = KHM.nenDb || {};
+  return String(o.value == null ? '' : o.value).trim() !== (ma in nen ? nen[ma] : khmChuDb(ma));
+}
+function khmCoODo() { return Array.prototype.some.call(document.querySelectorAll('[data-khmdb]'), khmODo); }
+async function khmVeLaiGiuO() {
+  var dang = document.activeElement, lay = function (o, k) { return o && o.getAttribute ? o.getAttribute(k) : null; };
+  var giu = lay(dang, 'data-khmdb') ? '[data-khmdb="' + lay(dang, 'data-khmdb') + '"]'
+    : lay(dang, 'data-khmsl') ? '[data-khmsl="' + lay(dang, 'data-khmsl') + '"]' : (dang && dang.id === 'khmTim' ? '#khmTim' : '');
+  var dau = null, cuoi = null;
+  try { if (giu) { dau = dang.selectionStart; cuoi = dang.selectionEnd; } } catch (e) { }
+  var doDang = [];
+  Array.prototype.forEach.call(document.querySelectorAll('[data-khmdb]'), function (o) {
+    var ma = o.getAttribute('data-khmdb'), chu = String(o.value == null ? '' : o.value);
+    if (khmODo(o)) doDang.push({ ma: ma, chu: chu, vien: o.style ? o.style.borderColor : '' });
+  });
+  await scrKeHoachMua(null, 1);
+  doDang.forEach(function (x) {
+    var o = document.querySelector('[data-khmdb="' + x.ma + '"]');
+    if (o) { o.value = x.chu; if (x.vien) o.style.borderColor = x.vien; }
+  });
+  if (giu) {
+    var moi = document.querySelector(giu);
+    if (moi) { moi.focus(); try { if (dau != null) moi.setSelectionRange(dau, cuoi); } catch (e2) { } }
+  }
+}
+
+/* cho: { mua, tab } khi mở từ màn khác; giu: vẽ lại không tải. */
+async function scrKeHoachMua(cho, giu) {
+  khmCss();
+  /* Rời màn trong lúc chờ máy chủ thì lượt vẽ về muộn không được vẽ đè màn đang đứng
+     (vgbManNay, phần 01). Hai lượt tải của chính màn này thì KHM.luotTai phân xử. */
+  var conMan = vgbManNay();
+  if (cho && cho.mua && cho.mua !== KHM.mua) { KHM.mua = cho.mua; KHM.d = null; KHM.sua = {}; }
+  if (cho && cho.tab) KHM.tab = cho.tab;
+  if (!giu || !KHM.d) {
+    frame('Kế hoạch mua hàng', '<div class="emp"><div class="e1">⏳</div><div class="e2">Đang tính kế hoạch cả mùa...</div></div>');
+    var moiNhat;
+    try { moiNhat = await khmTai(); }
+    catch (e) {
+      if (!conMan()) return;
+      frame('Kế hoạch mua hàng', '<div class="emp"><div class="e1">⚠️</div><div class="e2">' + h(errMsg(e)) + '</div></div>');
+      return;
+    }
+    /* Lượt tải này đã bị lượt mới hơn vượt: để lượt mới hơn vẽ. */
+    if (!moiNhat || !conMan()) return;
+  }
+  var d = KHM.d, t = d.tong || {};
+  KHM.nenDb = khmNenDb();
+  if (!d.mua) {
+    frame(khmTieuDe(), '<div class="emp"><div class="e1">🗓️</div><div class="e2">Chưa có mùa vụ nào. Sales lập mùa ở màn Kiểm bánh theo mùa, thêm sản phẩm rồi quay lại đây.</div></div>');
+    return;
+  }
+  if (!KHM.ngay || KHM.ngay < today()) KHM.ngay = addDays(today(), 3);
+  var tabs = d.quyen.mua ? [['nvl', 'Nguyên liệu'], ['btp', 'Bán thành phẩm'], ['db', 'Dự bán']] : [['db', 'Dự bán']];
+  var tab = KHM.tab, tat = khmDsTab(tab);
+  var rong = khmLaRong();
+  var nutExcel = '<div class="khm-nut"><button class="btn gh" id="khmXuat">⬇️ Xuất Excel</button>' +
+    (khmDuocNhapDb() || d.quyen.mua ? '<button class="btn gh" id="khmNhap">⬆️ Nhập từ Excel</button>' : '') + '</div>';
+  var html = '<div class="' + (rong ? 'khm-rong' : '') + '">' +
+    ((d.cac_mua || []).length > 1 ? '<div class="chips cuon-ngang" style="margin-bottom:8px">' + d.cac_mua.map(function (m) {
+      return '<button type="button" class="chip' + (m.name === d.mua.name ? ' on' : '') + '" data-khmmua="' + h(m.name) + '" style="min-height:44px">' + h(m.ten_mua || m.name) + '</button>';
+    }).join('') + '</div>' : '<div style="font-size:15px;font-weight:700;margin:0 2px 8px">' + h(d.mua.ten_mua || d.mua.name) + '</div>') +
+    '<div class="khm-dau">' + (tabs.length > 1 ? '<div class="khm-cuon" style="flex:1 1 auto">' + tabs.map(function (x) {
+      return '<button type="button" class="chip' + (tab === x[0] ? ' on' : '') + '" data-khmtab="' + x[0] + '" style="min-height:44px;font-weight:700;flex:none">' + h(x[1]) + ' ' + khmDsTab(x[0]).length + '</button>';
+    }).join('') + '</div>' : '') + (rong ? nutExcel : '') + '</div>' +
+    (d.quyen.mua && tab !== 'db' ? '<div class="khm-tom"><div><b style="color:' + (t.so_thieu ? '#b3261e' : '#0b5c33') + '">' + num(t.so_thieu || 0) + ' món</b><span>còn thiếu</span></div>' +
+      '<div><b>' + money(t.tien || 0) + ' đ</b><span>tạm tính phải mua</span></div>' +
+      '<div><b>' + num(t.so_btp_lam || 0) + ' món</b><span>phải làm thêm</span></div></div>' : '') +
+    khmNhac(d) +
+    '<div class="khm-cuon" style="margin-bottom:9px">' + khmDsLoc(tab, tat).filter(function (c) { return !c.k || c.n; }).map(function (c) {
+      return '<button type="button" class="chip' + (KHM.loc[tab] === c.k ? ' on' : '') + '" data-khmloc="' + c.k + '" style="min-height:44px;flex:none">' + h(c.t) + ' ' + c.n + '</button>';
+    }).join('') + '</div>' +
+    vgbOTim('khmTim', tat.length, '🔎 Gõ tên ' + (tab === 'db' ? 'bánh' : tab === 'btp' ? 'bán thành phẩm hoặc bánh dùng nó' : 'nguyên liệu hoặc bánh dùng nó')) +
+    (tab === 'db' && d.mua.da_dong ? '<div class="khm-nhac">Mùa này đã đóng nên không sửa dự bán nữa.</div>' : '') +
+    '<div id="khmThan">' + khmThan(tab) + '</div>' +
+    (tab === 'nvl' ? '<div class="khm-phu" style="margin:10px 2px 0">Còn thiếu = cần cả mùa trừ tồn mọi kho, trừ hàng đang chờ về, trừ yêu cầu mua đang chờ. ' +
+      'Tồn tính chung với bánh bán hằng ngày. Số mua đã làm tròn lên theo đơn vị mua, sửa được.' +
+      (t.so_chua_gia ? ' Tạm tính chưa gồm ' + t.so_chua_gia + ' món chưa có giá mua.' : '') + '</div>' : '') +
+    (rong ? '' : nutExcel) + '</div>';
+  var coNut = tab === 'nvl' && d.quyen.mua && (t.so_thieu || 0) > 0;
+  var b = frame(khmTieuDe(), html, {
+    action: '&#8635;', onAction: function () { KHM.d = null; scrKeHoachMua(); },
+    footer: coNut ? '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label style="display:flex;align-items:center;gap:8px;flex:' + (rong ? '0 0 auto' : '1 1 100%') + ';font-size:13px;color:#344054">Cần hàng ngày' +
+      '<input class="tin" type="date" id="khmNgay" min="' + today() + '" value="' + h(KHM.ngay) + '" style="margin:0;min-height:44px;flex:1;min-width:150px"></label>' +
+      '<button class="btn gr" id="khmTao" style="margin:0;flex:1 1 200px;min-height:44px">' + h(khmNutTao()) + '</button></div>' : ''
+  });
+  khmNoi(b);
+}
+
+function khmVeThan(b) {
+  var k = b.querySelector('#khmThan');
+  if (k) k.innerHTML = khmThan(KHM.tab);
+}
+
+function khmNoi(b) {
+  /* Chip đang chọn nằm khuất bên phải hàng cuộn thì kéo vào tầm nhìn. */
+  Array.prototype.forEach.call(b.querySelectorAll('.khm-cuon .chip.on'), function (c) {
+    try { c.parentNode.scrollLeft = Math.max(0, c.offsetLeft - c.parentNode.offsetLeft - 8); } catch (e) { }
+  });
+  var oTim = b.querySelector('#khmTim');
+  if (oTim) {
+    oTim.value = KHM.tim || '';
+    /* Gõ tìm chỉ vẽ lại khối danh sách, ô tìm giữ con trỏ. */
+    oTim.oninput = function () { KHM.tim = oTim.value; khmVeThan(b); };
+  }
+  b.oninput = function (e) {
+    var o = e.target, ma = o.getAttribute && o.getAttribute('data-khmsl');
+    if (!ma) return;
+    var v = khmDocSo(o.value);
+    KHM.sua[ma] = (v == null || isNaN(v)) ? null : v;
+    /* Gõ tay SAU khi nhập Excel thì số gõ tay thắng số của tệp còn đang chờ áp. */
+    if (KHM.choSua && KHM.choSua.sua) delete KHM.choSua.sua[ma];
+    o.style.borderColor = (v != null && isNaN(v)) ? '#b3261e' : '';
+    var x = (KHM.d.nvl || []).filter(function (y) { return y.ma === ma; })[0];
+    var ot = b.querySelector('[data-khmtien="' + ma + '"]');
+    if (x && ot) { var tn = khmTien(x, KHM.sua); ot.textContent = tn == null ? '' : money(tn) + ' đ'; }
+    var nut = document.getElementById('khmTao');
+    if (nut) nut.textContent = khmNutTao();
+  };
+  /* Dự bán lưu ngay khi rời ô (sự kiện change), không cần nút Lưu riêng. */
+  b.onchange = function (e) {
+    var o = e.target, ma = o.getAttribute && o.getAttribute('data-khmdb');
+    if (ma) khmLuuDb(o, ma);
+  };
+  b.onclick = function (e) {
+    var t;
+    if ((t = e.target.closest('[data-khmtab]'))) { KHM.tab = t.getAttribute('data-khmtab'); KHM.tim = ''; return scrKeHoachMua(null, 1); }
+    if ((t = e.target.closest('[data-khmloc]'))) { KHM.loc[KHM.tab] = t.getAttribute('data-khmloc') || ''; return scrKeHoachMua(null, 1); }
+    if ((t = e.target.closest('[data-khmmua]'))) { KHM.mua = t.getAttribute('data-khmmua'); KHM.d = null; KHM.sua = {}; return scrKeHoachMua(); }
+    if (e.target.closest('#khmXuat')) return khmXuat();
+    if (e.target.closest('#khmNhap')) return khmNhapExcel();
+  };
+  /* Nút ở thanh đáy nằm ngoài thân màn: gắn thẳng vào nút. */
+  var tao = document.getElementById('khmTao');
+  if (tao) tao.onclick = khmTao;
+  var ng = document.getElementById('khmNgay');
+  if (ng) ng.onchange = function () { KHM.ngay = ng.value || ''; };
+}
+
+async function khmLuuDb(o, ma) {
+  var x = ((KHM.d && KHM.d.banh) || []).filter(function (y) { return y.ma === ma; })[0];
+  if (!x) return;
+  var v = khmDocSo(o.value, true);
+  if (v != null && isNaN(v)) { o.style.borderColor = '#b3261e'; return toast('Dự bán là số nguyên từ 0 trở lên.', 4000); }
+  /* So với số CUỐI CÙNG đang chờ lưu của chính ô này nếu có (sửa 5 thành 12 rồi về 5 khi
+     lượt lưu 12 chưa xong thì 5 vẫn phải được lưu), không thì so với mô hình
+     (Codex #816 vòng 5). */
+  var khoa = (KHM.mua || '') + '|' + ma, cho = KHM.choDb[khoa];
+  var dang = cho ? cho.v : (x.co_du_ban ? x.du_ban : null);
+  if (v === dang) return;
+  var soCho = ++KHM.soCho;
+  KHM.choDb[khoa] = { v: v, n: soCho };
+  o.style.borderColor = '';
+  /* KHM.dangGhi đếm các lượt lưu CÒN CHỜ máy chủ. Nhiều ô lưu nối nhau có thể về ngược
+     thứ tự, nên máy tải lại kế hoạch khi lượt lưu CUỐI CÙNG HOÀN TẤT (đếm về 0), không
+     phải khi lượt khởi động sau cùng về (Codex #816 vòng 4). */
+  var mua = KHM.mua, hong = null;
+  KHM.dangGhi++;
+  /* Các lượt lưu xếp hàng, lượt sau chỉ gửi khi lượt trước đã xong: máy chủ nhận đúng
+     thứ tự người dùng gõ, kể cả khi sửa cùng một ô hai lần liền nhau. */
+  var gui = function () { return api('vagabond.ke_hoach_mua.luu_du_ban', { mua: mua, dong: JSON.stringify([{ ma: ma, du_ban: v == null ? '' : v }]) }); };
+  var luot = (KHM.hangLuu || Promise.resolve()).then(gui, gui);
+  KHM.hangLuu = luot.then(function () { }, function () { });
+  try { await luot; } catch (er) { hong = er; }
+  KHM.dangGhi--;
+  if (KHM.choDb[khoa] && KHM.choDb[khoa].n === soCho) delete KHM.choDb[khoa];
+  if (hong) { o.style.borderColor = '#b3261e'; toast(errMsg(hong), 6000); }
+  else {
+    KHM.soGhi++;
+    toast('Đã lưu dự bán ' + (x.ten || ''), 2500);
+    /* Số vừa lưu vào mô hình ĐANG DÙNG (mô hình có thể đã được một lượt tải khác thay),
+       để ô này không còn bị coi là đang gõ dở. */
+    if (mua === KHM.mua) {
+      var y = ((KHM.d && KHM.d.banh) || []).filter(function (z) { return z.ma === ma; })[0];
+      if (y) { y.co_du_ban = v == null ? 0 : 1; y.du_ban = v == null ? null : v; }
+      if (KHM.nenDb) KHM.nenDb[ma] = v == null ? '' : String(v);
+    }
+  }
+  return khmTaiBu();
+}
+
+/* MỘT chỗ duy nhất tính lại kế hoạch sau khi lưu Dự bán (Codex #816 vòng 6).
+   Gọi sau MỖI lượt lưu xong. Chỉ một vòng chạy tại một thời điểm (KHM.dangTaiBu); lượt
+   lưu xong trong lúc vòng đang chờ chỉ tăng KHM.soGhi, vòng thấy lệch sẽ tải thêm. Vòng
+   luôn tải mùa ĐANG ĐỨNG (khmTai đọc KHM.mua lúc gọi), nên đổi mùa giữa chừng thì lượt
+   tải bù là của mùa mới; lời đáp của mùa cũ khmTai tự bỏ. Còn lượt lưu đang chờ thì
+   vòng nghỉ, lượt lưu cuối cùng xong sẽ gọi lại. */
+async function khmTaiBu() {
+  if (KHM.dangTaiBu) return;
+  KHM.dangTaiBu = 1;
+  var moiNhat = false;
+  try {
+    while (khmChuaTinh() && KHM.dangGhi === 0) {
+      var ve;
+      try { ve = await khmTai(); }
+      catch (e) { toast('Chưa tính lại được kế hoạch: ' + errMsg(e) + ' Bấm nút làm mới ở góc trên để thử lại.', 7000); break; }
+      /* Bị lượt tải khác vượt (bấm làm mới, đổi mùa): xét lại điều kiện của vòng. Lượt
+         kia mà đã gồm mọi lần ghi thì vòng dừng; chưa thì vòng tải tiếp cho mùa đang đứng. */
+      if (ve) moiNhat = true;
+    }
+  } finally { KHM.dangTaiBu = 0; }
+  if (!moiNhat) return;
+  /* Vừa nhập Số mua từ Excel thì sang tab Nguyên liệu; còn ô Dự bán đang gõ dở thì ở lại
+     tab đang đứng để không mất số đang gõ. */
+  if (KHM.sangNvl) { if (KHM.sangNvl === KHM.mua && !khmCoODo()) KHM.tab = 'nvl'; KHM.sangNvl = null; }
+  /* Vẽ lại bằng hàm giữ nguyên chữ đang gõ; rời màn rồi thì không vẽ. */
+  if (document.getElementById('khmThan')) return khmVeLaiGiuO();
+  /* Người dùng vừa bấm làm mới: lượt tải của nút đó bị lượt này vượt nên không
+     vẽ, màn còn đứng ở khung "Đang tính". Vẽ bằng dữ liệu mới nhất vừa về. */
+  if (VGB_TD === 'Kế hoạch mua hàng') return scrKeHoachMua(null, 1);
+}
+
+/* Đã có lần ghi lên máy chủ mà kế hoạch trên màn chưa được tải lại sau lần ghi đó. */
+function khmChuaTinh() { return KHM.daTai !== KHM.soGhi; }
+
+/* Còn lượt lưu Dự bán chưa xong thì kế hoạch trên màn chưa phải số cuối: chưa cho tạo
+   yêu cầu mua, xuất hay nhập Excel. */
+function khmConGhi() {
+  if (KHM.dangGhi > 0 || KHM.dangTaiBu) { toast('Máy đang lưu dự bán và tính lại kế hoạch. Chờ một chút rồi bấm lại.', 4000); return true; }
+  /* Đã ghi xong nhưng lượt tính lại bị lỗi: số trên màn là số cũ, chưa cho dùng. */
+  if (khmChuaTinh()) { toast('Kế hoạch chưa tính lại được sau lần lưu vừa rồi. Bấm nút làm mới ở góc trên rồi thử lại.', 6000); return true; }
+  return false;
+}
+
+async function khmTao() {
+  if (khmConGhi()) return;
+  var m = khmSeMua(KHM.d, KHM.sua);
+  var sai = Object.keys(KHM.sua).filter(function (k) { return KHM.sua[k] == null; });
+  if (document.querySelector('[data-khmsl][style*="b3261e"]') || sai.length) return toast('Có ô Số mua gõ chưa đúng (viền đỏ). Sửa thành số rồi bấm lại.', 5000);
+  if (!m.ds.length) return toast('Chưa có món nào có số mua lớn hơn 0.', 4000);
+  if (!KHM.ngay || KHM.ngay < today()) return toast('Chọn ngày cần hàng từ hôm nay trở đi.', 4000);
+  if (!await hoiCo('Tạo yêu cầu mua?', m.ds.length + ' nguyên liệu, tạm tính ' + money(m.tien) + ' đ' + (m.chuaGia ? ' (chưa gồm ' + m.chuaGia + ' món chưa có giá)' : '') +
+    ', cần hàng ngày ' + dmy(KHM.ngay) + '.\n\nMáy lập một phiếu yêu cầu mua đã gửi. Phiếu chờ ở màn Duyệt yêu cầu mua và Gom yêu cầu mua, Thu mua chốt đơn như thường.', 'Tạo yêu cầu mua')) return;
+  busy(1);
+  var r, conMan = vgbManNay();
+  try { r = await api('vagabond.ke_hoach_mua.tao_yeu_cau_mua', { mua: KHM.mua, dong: JSON.stringify(m.ds), ngay_can: KHM.ngay }); }
+  catch (e) {
+    busy(0);
+    baoTin(errMsg(e), 'Chưa tạo được yêu cầu mua');
+    KHM.d = null;
+    return conMan() ? scrKeHoachMua() : null;
+  }
+  busy(0);
+  KHM.sua = {}; KHM.d = null;
+  toast('Đã tạo yêu cầu mua ' + r.phieu + ' gồm ' + r.so_mon + ' món. Mở Gom yêu cầu mua để chốt đơn.', 7000);
+  return conMan() ? scrKeHoachMua() : null;
+}
+
+async function khmXuat() {
+  if (khmConGhi()) return;
+  busy(1);
+  try { var r = await api('vagabond.ke_hoach_mua.xuat_excel', { mua: KHM.mua }); bcTaiVe(r.ten_file, r.b64, r.kieu); }
+  catch (e) { toast(errMsg(e), 6000); }
+  finally { busy(0); }
+}
+
+/* THUẦN: lời tóm tắt lượt soát tệp Excel, để người dùng đọc trước khi đồng ý. */
+function khmTomTatNhap(thu) {
+  var ra = [];
+  if ((thu.du_ban || []).length) {
+    ra.push('Dự bán đổi ' + thu.du_ban.length + ' bánh:\n' + thu.du_ban.slice(0, 8).map(function (x) {
+      return '• ' + x.ten + ': ' + (x.cu == null ? 'chưa nhập' : num(x.cu)) + ' thành ' + num(x.moi);
+    }).join('\n') + (thu.du_ban.length > 8 ? '\n• và ' + (thu.du_ban.length - 8) + ' bánh nữa' : ''));
+  }
+  var n = Object.keys(thu.sua || {}).length;
+  if (n) ra.push('Số mua đổi ' + n + ' nguyên liệu. Máy điền vào ô, chưa tạo yêu cầu mua.');
+  (thu.bo_qua || []).forEach(function (s) { ra.push(s); });
+  if (thu.so_loi) ra.push(thu.so_loi + ' dòng lỗi:\n' + (thu.loi || []).slice(0, 8).join('\n'));
+  return ra.join('\n\n');
+}
+
+function khmNhapExcel() {
+  if (khmConGhi()) return;
+  var inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = '.xlsx';
+  inp.onchange = async function () {
+    var f = inp.files && inp.files[0];
+    if (!f) return;
+    var b64 = await new Promise(function (ok) {
+      var fr = new FileReader();
+      fr.onload = function () { ok(String(fr.result).split(',')[1] || ''); };
+      fr.readAsDataURL(f);
+    });
+    var mua = KHM.mua, thu;
+    busy(1);
+    try { thu = await api('vagabond.ke_hoach_mua.nhap_excel', { mua: mua, b64: b64, that_su: 0 }); }
+    catch (e) { busy(0); return baoTin(errMsg(e), 'Chưa đọc được tệp'); }
+    busy(0);
+    var soSua = Object.keys(thu.sua || {}).length, tom = khmTomTatNhap(thu);
+    if (thu.so_loi) return baoTin(tom + '\n\nMáy chưa ghi gì. Sửa các dòng lỗi trong tệp rồi nhập lại.', 'Tệp còn lỗi');
+    if (!(thu.du_ban || []).length && !soSua) return baoTin('Tệp không có số nào khác với số đang có trên màn.' + (tom ? '\n\n' + tom : ''), 'Không có gì để nhập');
+    if (!await hoiCo('Nhập từ Excel', tom, 'Nhập')) return;
+    if ((thu.du_ban || []).length) {
+      busy(1);
+      try { thu = await api('vagabond.ke_hoach_mua.nhap_excel', { mua: mua, b64: b64, that_su: 1 }); }
+      catch (e2) { busy(0); return baoTin(errMsg(e2), 'Chưa nhập được'); }
+      busy(0);
+    }
+    if (mua !== KHM.mua) return;
+    /* Giữ mô hình đang hiện trong lúc chờ tải lại: màn đã mở lại thao tác, người dùng
+       có thể gõ và rời một ô Dự bán khác ngay lúc này (Codex #816 vòng 2). */
+    /* Số mua trong tệp chỉ điền vào ô của món còn thiếu SAU khi dự bán mới đã tính lại:
+       gửi cho khmTai áp, để lượt tải nào về cũng không làm rơi. */
+    if (soSua) KHM.choSua = { mua: mua, sua: thu.sua };
+    toast('Đã nhập xong từ Excel.', 4000);
+    /* Tính lại bằng cùng một vòng với lưu Dự bán (khmTaiBu): trong lúc chờ các nút đọc
+       kế hoạch báo chờ, và mọi lượt lưu chen vào đều được tính đủ. */
+    if (soSua) KHM.sangNvl = mua;
+    KHM.soGhi++;
+    return khmTaiBu();
+  };
+  inp.click();
+}

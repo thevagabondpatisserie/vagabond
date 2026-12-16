@@ -2195,6 +2195,33 @@ def mua_dang_chay(ngay=None):
 	]
 
 
+def giu_du_ban(doc):
+	"""Đặt lại ba ô Dự bán của từng dòng theo cơ sở dữ liệu ngay trước khi lưu.
+
+	Dự bán do màn Kế hoạch mua hàng ghi thẳng từng ô (ke_hoach_mua._ghi_du_ban),
+	không qua bản ghi mùa vụ. Mọi đường lưu bản ghi (đồng bộ Pancake, sửa ô, thêm
+	sản phẩm, Desk) đều đi qua validate, gọi hàm này, nên không đường nào lưu đè
+	số Sales vừa nhập bằng số cũ nó đang cầm. Dòng mới chưa lưu thì bỏ qua.
+	"""
+	if not doc.get("name") or doc.is_new():
+		return
+	co = {
+		r["name"]: r
+		for r in frappe.get_all(
+			"Vagabond Mua Vu Dong",
+			filters={"parent": doc.name, "parenttype": DT},
+			fields=["name", "du_ban", "du_ban_luc", "du_ban_boi"],
+			limit_page_length=0,
+		)
+	}
+	for d in doc.get("dong") or []:
+		r = co.get(d.get("name"))
+		if r:
+			d.du_ban = cint(r.get("du_ban"))
+			d.du_ban_luc = r.get("du_ban_luc")
+			d.du_ban_boi = r.get("du_ban_boi") or ""
+
+
 def _doc_mua(ma_mua):
 	"""Doc dong va dinh muc cua mot mua thanh dict thuan.
 

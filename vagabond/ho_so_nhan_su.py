@@ -414,6 +414,23 @@ def tinh_phan(hs, che_do):
 	return ra
 
 
+def cau_con_thieu(thieu, toi_da=3):
+	"""THUẦN (v839): dòng phụ thẻ "Hồ sơ của bạn còn thiếu". Mục trùng tên phần (vd "tài khoản
+	nhận lương: tài khoản nhận lương") chỉ ghi một lần; ghi tối đa toi_da mục, còn lại "và N mục khác"."""
+	ra = []
+	for t in thieu or []:
+		ten, _, muc = str(t).partition(": ")
+		cau = ten if (not muc or muc.strip().lower() == ten.strip().lower()) else "%s (%s)" % (ten, muc)
+		cau = cau.strip()
+		cau = cau[:1].upper() + cau[1:]
+		if cau and cau not in ra:
+			ra.append(cau)
+	if not ra:
+		return ""
+	du = len(ra) - toi_da
+	return "Còn thiếu: %s%s" % ("; ".join(ra[:toi_da]), " và %d mục khác" % du if du > 0 else "")
+
+
 def con_thieu(hs, che_do, da_dong_y):
 	"""THUẦN: danh sách việc còn thiếu trước khi Gửi duyệt."""
 	thieu = []
@@ -1534,7 +1551,7 @@ def tom_tat_cua(nguoi):
 
 def viec(nguoi, vai, chi_ma=None):
 	"""Dòng Việc cần làm loại ho_so_nv. Người mới: hoàn thiện hoặc sửa hồ sơ. Người duyệt:
-	hồ sơ chờ duyệt. Quản lý tuyển dụng: người mới sắp tới ngày đi làm mà chưa gửi hồ sơ
+	hồ sơ chờ duyệt. Người đề xuất onboard (v839): người mới sắp tới ngày đi làm mà chưa gửi hồ sơ
 	(chỉ tên, bộ phận, ngày). Giấy tờ sắp hết hạn: chính người đó và người duyệt.
 	chi_ma: ca bench truyền đúng các hồ sơ của ca để không đọc hồ sơ thật."""
 	from vagabond import viec_tu_dong as vtd
@@ -1572,17 +1589,26 @@ def viec(nguoi, vai, chi_ma=None):
 	for r in frappe.get_all(DT, filters=dict(loc0, nguoi_dung=nguoi, trang_thai=DA_DUYET), fields=F, limit_page_length=0):
 		thieu = _thieu_cua(frappe.get_doc(DT, r.name))
 		if thieu:
-			them(r, "Bổ sung hồ sơ nhân sự", "Còn thiếu: %s" % "; ".join(thieu[:3]).lower()[:120], "cho_lam", "ho_so",
-				str(r.modified)[:10])
+			# v839: nói rõ đây là hồ sơ của chính người xem (Thu mua 16/12 tưởng hồ sơ người khác).
+			them(r, "Hồ sơ của bạn còn thiếu", cau_con_thieu(thieu), "cho_lam", "ho_so", str(r.modified)[:10])
 	duyet_duoc = nguoi_duyet_duoc(vai, _co_tk_pns())
 	if duyet_duoc:
 		for r in frappe.get_all(DT, filters=dict(loc0, trang_thai=CHO_DUYET), fields=F, order_by="modified asc", limit_page_length=0):
 			them(r, "Hồ sơ nhân sự chờ duyệt", "%s · %s · đi làm %s" % (r.ho_ten or "", r.ten_bo_phan or "", _dmy(r.ngay_bat_dau)),
 				"cho_duyet", "ho_so")
-	if _co_tuyen_dung():
-		for r in frappe.get_all(DT, filters=dict(loc0, trang_thai=["in", dang]), fields=F, limit_page_length=0):
+	from vagabond import onboard as ob
+	if _co_tuyen_dung() or ob.la_nguoi_duyet(vai):
+		rows = frappe.get_all(DT, filters=dict(loc0, trang_thai=["in", dang]), fields=F, limit_page_length=0)
+		# v839 (Thu mua báo 16/12/2026): chỉ người đề xuất onboard người mới này nhận việc nhắc,
+		# không phải mọi quản lý có quyền tuyển dụng. Một lượt đọc cho mọi phiếu onboard.
+		ma_ob = sorted({r.onboard for r in rows if r.onboard})
+		de_xuat = {o.name: o.nguoi_de_xuat for o in frappe.get_all(ob.DT, filters={"name": ["in", ma_ob]},
+			fields=["name", "nguoi_de_xuat"], limit_page_length=0)} if ma_ob else {}
+		for r in rows:
 			# Người mời ở ô Mời nhân viên (nguồn "Mời nhân viên") không có phiếu onboard để mở.
 			if r.nguoi_dung == nguoi or r.nguon in (NGUON_IPOS, "Mời nhân viên"):
+				continue
+			if not ob.nhan_viec_cua_phieu(de_xuat.get(r.onboard), nguoi, vai):
 				continue
 			tt, _cau = han_hoan_thien(r.ngay_bat_dau, cd["nhac_truoc_ngay"], hn)
 			if tt in ("sap_han", "qua_han"):
