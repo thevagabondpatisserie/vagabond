@@ -37,6 +37,7 @@ MA_SONG_GIAY = 30 * 60
 GIO_IM = ("22:00", "06:00")
 TIEN_TO_NHOM = "Riêng: "
 KHOA_LINK = "vgb_zalo_rieng_link"
+DOI_CHU = "Zalo này đã nối cho người khác, tin của người cũ không gửi."
 
 # Phòng ban (tên trên site, đã bỏ đuôi " - TV") -> bộ phận tin (kenh_zalo.BO_PHAN) người
 # đó nhận RIÊNG. Khác chuong.BO_PHAN_TIN (để XEM lại trong app, giám đốc xem hết): ở đây là
@@ -298,6 +299,15 @@ def noi_bang_ma(chat_id, ma, bot):
 		frappe.db.set_value(DT, ten, {"chat_id": "", "bat": 0})
 	gt = {"chat_id": chat_id, "bot": str(bot or "1"), "bat": 1, "luc_noi": now_datetime(), "loi_cuoi": ""}
 	ten = frappe.db.get_value(DT, {"user": u}, "name")
+	dang = frappe.db.get_value(DT, ten, ["chat_id", "bat"], as_dict=True) if ten else None
+	if not (dang and str(dang.get("chat_id") or "").strip() == chat_id and dang.get("bat")):
+		# Codex #822 P1: mã chat này vừa đổi chủ (người khác nối trước đó, hay ai đó đã Ngừng
+		# nhận rồi để lại tin đang xếp hàng): tin chưa gửi của mã chat này là của người cũ,
+		# bỏ hết, không để rơi vào Zalo người mới. Cùng người nối lại đúng Zalo đang nhận thì giữ.
+		bo_tin_cho(chat_id)
+	if dang and str(dang.get("chat_id") or "").strip() not in ("", chat_id):
+		# Người này chuyển sang Zalo khác: tin còn xếp ở Zalo cũ không gửi nữa.
+		bo_tin_cho(str(dang.get("chat_id")).strip())
 	if ten:
 		frappe.db.set_value(DT, ten, gt)
 	else:
@@ -307,6 +317,14 @@ def noi_bang_ma(chat_id, ma, bot):
 			# Zalo gửi lại cùng tin (hay hai tin sát nhau): lượt kia vừa tạo dòng của người này.
 			frappe.db.set_value(DT, frappe.db.get_value(DT, {"user": u}, "name"), gt)
 	return u, frappe.db.get_value("User", u, "full_name") or u
+
+
+def bo_tin_cho(chat_id):
+	"""Bỏ mọi dòng tin CHƯA gửi (Chờ gửi, Hoãn giờ im, Hoãn gom) của một mã chat."""
+	from vagabond import kenh_zalo
+	frappe.db.sql("""update `tabVagabond Tin Kenh` set trang_thai=%s, loi=%s, luc_gui=%s
+		where chat_id=%s and trang_thai in (%s, 'Hoãn giờ im', %s)""",
+		(kenh_zalo.BO_QUA, DOI_CHU, now_datetime(), str(chat_id), kenh_zalo.CHO_GUI, kenh_zalo.HOAN_GOM))
 
 
 def tra_loi(chat_id, user):
@@ -342,6 +360,9 @@ def ngung():
 	r = _ban_ghi(frappe.session.user)
 	if r:
 		frappe.db.set_value(DT, r["name"], {"bat": 0, "chat_id": ""})
+		if str(r.get("chat_id") or "").strip():
+			# Codex #822 P1 (cùng loại): tin đang xếp tới Zalo này không gửi nữa.
+			bo_tin_cho(str(r.get("chat_id")).strip())
 	return {"ok": 1}
 
 

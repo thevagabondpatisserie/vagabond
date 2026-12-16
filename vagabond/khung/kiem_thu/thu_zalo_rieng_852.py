@@ -242,6 +242,119 @@ def _du_phong():
 	dung("_gui_mot gọi _sau_gui_rieng sau khi ghi kết quả", "_sau_gui_rieng(n, tt, loi, r.get(\"noi_dung\"))" in nguon)
 
 
+def _ma_gd():
+	"""Một mã tin nguồn chỉ tới Ban giám đốc (không tới Kho)."""
+	gd = zr.dong_noi_nhan(_nguoi("gd@vi-du.vn", "Ban Giám đốc", chat="u-gd"), TG)
+	kho = zr.dong_noi_nhan(_nguoi("kho1@vi-du.vn", "Kho", chat="u-kho"), TG)
+	return next(m for m in kz.TIN if kz.chon_nhom([gd], None, None, m) and not kz.chon_nhom([kho], None, None, m))
+
+
+@ca("v852 Codex #822: tin xếp hàng chỉ gửi người riêng nếu lúc gửi người đó còn nhận mã tin (tắt loại, đổi bộ phận thì bỏ)")
+def _con_nhan():
+	kho = zr.dong_noi_nhan(_nguoi("kho1@vi-du.vn", "Kho", chat="u-kho"), TG)
+	dung("tin kho chuyển còn nhận", kz.rieng_con_nhan(kho, "kho_chuyen_chua_nhan"))
+	dung("tin giám đốc không nhận", not kz.rieng_con_nhan(kho, _ma_gd()))
+	dung("tin không mã không nhận", not kz.rieng_con_nhan(kho, ""))
+	tat = zr.dong_noi_nhan(_nguoi("kho1@vi-du.vn", "Kho", chat="u-kho", tat=kz.GOP["kho_chuyen_chua_nhan"]), TG)
+	dung("đã tắt loại thì tin đang xếp không gửi", not kz.rieng_con_nhan(tat, "kho_chuyen_chua_nhan"))
+	dung("dòng nhóm giữ luật cũ", kz.rieng_con_nhan({"chat_id": "g-1", "bat": 1}, _ma_gd()))
+
+
+@ca("v852 Codex #822 P1: _gui_mot bỏ dòng Chờ gửi của mã tin người riêng không còn nhận, không gọi Zalo")
+def _gui_mot_bo():
+	kho = zr.dong_noi_nhan(_nguoi("kho1@vi-du.vn", "Kho", chat="u-kho"), TG)
+	ghi, goi = [], []
+	f = kz.frappe
+	with patch.object(kz, "_nhan_mot", lambda t: {"name": t, "chat_id": "u-kho", "loai": "viec", "noi_dung": "x",
+			"ma_tin": _ma_gd(), "ma_lo": "L"}), \
+			patch.object(f.db, "set_value", lambda dt, t, gt, *a: ghi.append(gt), create=True), \
+			patch.object(f.db, "commit", lambda: None, create=True), \
+			patch.object(kz, "now_datetime", lambda: "2026-12-16 09:12"), \
+			patch.object(kz, "_gui_zalo", lambda *a: goi.append(a) or ("Đã gửi", "")):
+		kz._gui_mot("T-1", {"u-kho": kho}, "10:00")
+	la("bỏ qua với lý do", [(g["trang_thai"], g.get("loi")) for g in ghi], [(kz.BO_QUA, kz.RIENG_THOI_NHAN)])
+	la("không gọi Zalo", goi, [])
+
+
+def _xa(ham, ten_nhan, n, dong):
+	"""Chạy xa_gio_im / xa_tin_gom thật với một nơi nhận; trả (dòng đưa đi gửi, n truyền vào, dòng bỏ)."""
+	f = kz.frappe
+	gui, bo = [], []
+	with patch.object(kz, "_bat", lambda: True), patch.object(kz, "_cac_nhom", lambda: [n]), \
+			patch.object(kz, ten_nhan, lambda *a: [_Dong(d) for d in dong]), \
+			patch.object(kz, "_bo_hoan_nhom_tat", lambda *a: None), patch.object(kz, "_con_can", lambda *a: True), \
+			patch.object(kz, "_soan_lai", lambda t, r: r.get("noi_dung")), \
+			patch.object(kz, "trong_gio_im", lambda *a: False), \
+			patch.object(f, "generate_hash", lambda **k: "L", create=True), \
+			patch.object(f.db, "set_value", lambda dt, t, gt, *a: bo.append(t), create=True), \
+			patch.object(f.db, "commit", lambda: None, create=True), \
+			patch.object(kz, "now_datetime", lambda: __import__("datetime").datetime(2026, 12, 16, 10, 0)), \
+			patch.object(kz, "_gui_cac_phan", lambda chat, con, cp, ma, giu, nn=None: gui.append(([c.name for c in con], nn))):
+		ham()
+	return gui, bo
+
+
+class _Dong(dict):
+	def __getattr__(self, k):
+		return self.get(k)
+
+
+@ca("v852 Codex #822: xả giờ im và xả tin gom bỏ tin người riêng không còn nhận, và truyền nơi nhận để bắn chuông dự phòng")
+def _xa_lo():
+	kho = zr.dong_noi_nhan(_nguoi("kho1@vi-du.vn", "Kho", chat="u-kho"), TG)
+	dong = [{"name": "T-kho", "noi_dung": "✅ VIỆC\nMở: /a", "ma_tin": "kho_chuyen_chua_nhan", "anh": ""},
+		{"name": "T-gd", "noi_dung": "✅ VIỆC GĐ\nMở: /b", "ma_tin": _ma_gd(), "anh": ""}]
+	for ham, nhan in ((kz.xa_gio_im, "_nhan_lo"), (kz.xa_tin_gom, "_nhan_lo_gom")):
+		gui, bo = _xa(ham, nhan, kho, dong)
+		la(ham.__name__ + ": chỉ gửi tin kho", [g[0] for g in gui], [["T-kho"]])
+		la(ham.__name__ + ": truyền nơi nhận riêng", gui[0][1].get("user"), "kho1@vi-du.vn")
+		la(ham.__name__ + ": tin giám đốc ghi bỏ", bo, ["T-gd"])
+
+
+@ca("v852 Codex #822 P2: lô gộp (giờ im, gom) gửi riêng bị Zalo từ chối thì bắn chuông app; gửi được thì xoá lỗi; lô nhóm không bắn")
+def _lo_du_phong():
+	f = kz.frappe
+	ban = []
+	con = [_Dong({"name": "T-1"})]
+	for nn, tt, mong in (({"rieng": 1, "user": "nv@vi-du.vn"}, "Lỗi", [("Lỗi", "nv@vi-du.vn")]),
+			({"rieng": 1, "user": "nv@vi-du.vn"}, "Đã gửi", [("Đã gửi", "nv@vi-du.vn")]), ({"chat_id": "g-1"}, "Lỗi", [])):
+		del ban[:]
+		with patch.object(kz, "_moc_chua_ro", lambda *a: True), patch.object(kz, "_gui_zalo", lambda *a: (tt, "x")), \
+				patch.object(f.db, "set_value", lambda *a: None, create=True), patch.object(f.db, "commit", lambda: None, create=True), \
+				patch.object(kz, "now_datetime", lambda: "2026-12-16 09:12"), \
+				patch.object(zr, "bao_du_phong", lambda u, nd, loi: ban.append(("Lỗi", u))), \
+				patch.object(zr, "da_gui_duoc", lambda u: ban.append(("Đã gửi", u))):
+			kz._gui_cac_phan("u-1", con, [("tin", [0], "")], "L", "Hoãn giờ im", nn)
+		la("kết quả %s" % tt, ban, mong)
+
+
+@ca("v852 Codex #822 P1: Zalo đổi chủ thì bỏ tin chưa gửi của mã chat đó; cùng người nối lại đúng Zalo thì giữ; Ngừng nhận cũng bỏ")
+def _doi_chu():
+	bo = []
+	def chay(bang, ma, user, chat):
+		c = _Cache()
+		c.set_value("vgb_zr_ma:" + ma, user)
+		_voi(_gia(bang, c) + [patch.object(zr, "bo_tin_cho", lambda x: bo.append(x))], lambda: zr.noi_bang_ma(chat, ma, "1"))
+	bang = _Bang([{"name": "ZR-1", "user": "gd@vi-du.vn", "chat_id": "u-chung", "bat": 1}])
+	chay(bang, "4821", "kho1@vi-du.vn", "u-chung")
+	la("người khác nối Zalo của giám đốc: bỏ tin của mã chat đó", bo, ["u-chung"])
+	del bo[:]
+	chay(bang, "1111", "kho1@vi-du.vn", "u-chung")
+	la("cùng người nối lại đúng Zalo đang nhận: giữ", bo, [])
+	del bo[:]
+	chay(bang, "2222", "kho1@vi-du.vn", "u-moi")
+	la("chuyển sang Zalo khác: bỏ tin ở Zalo mới (chưa của ai) và Zalo cũ", sorted(bo), ["u-chung", "u-moi"])
+	del bo[:]
+	bang2 = _Bang([{"name": "ZR-9", "user": "nv@vi-du.vn", "chat_id": "u-9", "bat": 1}])
+	f = zr.frappe
+	with patch.object(f, "session", types.SimpleNamespace(user="nv@vi-du.vn"), create=True):
+		_voi(_gia(bang2, _Cache()) + [patch.object(zr, "bo_tin_cho", lambda x: bo.append(x)),
+			patch.object(zr, "_chi_dang_nhap", lambda: None),
+			patch.object(zr, "_ban_ghi", lambda u: dict(bang2.dong[0]))], zr.ngung)
+	la("Ngừng nhận: bỏ tin của Zalo đó", bo, ["u-9"])
+	la("Ngừng nhận: bỏ mã chat", (bang2.dong[0]["chat_id"], bang2.dong[0]["bat"]), ("", 0))
+
+
 @ca("v852 đếm màn Ai đã nhận tin Zalo; trạng thái từng người")
 def _dem():
 	ds = [{"tt": "noi", "bo_phan": ["Kho"]}, {"tt": "chua", "bo_phan": ["Kho"]}, {"tt": "loi", "bo_phan": ["Bếp"]},

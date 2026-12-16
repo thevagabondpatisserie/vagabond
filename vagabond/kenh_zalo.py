@@ -459,6 +459,8 @@ HOAN_GOM = "Hoãn gom"
 # (trước khi gọi máy luôn đổi sang "Chưa rõ"), nên trả về Chờ gửi là an toàn.
 KET_PHUT = 10
 NHOM_TAT = "Nhóm đã tắt hoặc bị gỡ khỏi bảng."
+# v852: người nối Zalo riêng đã tắt loại tin này hoặc đổi bộ phận sau khi tin xếp hàng.
+RIENG_THOI_NHAN = "Người nhận riêng không còn nhận loại tin này."
 # Codex #425 vòng 11: kết quả nội bộ của _goi khi lỗi mạng xảy ra TRƯỚC khi gửi
 # được gì tới Zalo (DNS, không mở được kết nối). Không ghi vào sổ: dòng được trả
 # về trạng thái chờ để gửi lại. Lỗi mạng không rõ đã gửi hay chưa thì là Chưa rõ.
@@ -682,6 +684,15 @@ def chon_nhom(ds, loai, chu_de, ma_tin=None):
 			continue
 		ra.append(r)
 	return ra
+
+
+def rieng_con_nhan(n, ma_tin):
+	"""THUẦN, v852 (Codex #822): dòng tin xếp hàng tới một người nối Zalo riêng chỉ còn được
+	gửi nếu NGAY LÚC GỬI người đó vẫn nhận mã tin này (chưa tắt loại tin, chưa đổi bộ phận).
+	Dòng nhóm không xét (giữ luật cũ)."""
+	if not (n or {}).get("rieng"):
+		return True
+	return bool(chon_nhom([n], None, None, ma_tin or None))
 
 
 def khoa_tin(khoa_su_kien, chat_id):
@@ -1556,6 +1567,11 @@ def _gui_mot(ten, theo_chat, gio):
 			"luc_gui": now_datetime()})
 		frappe.db.commit()
 		return
+	if not rieng_con_nhan(n, r.get("ma_tin")):
+		frappe.db.set_value("Vagabond Tin Kenh", ten, {"trang_thai": BO_QUA, "loi": RIENG_THOI_NHAN,
+			"luc_gui": now_datetime()})
+		frappe.db.commit()
+		return
 	# v817: tin thuộc lượt gom (việc buổi sáng, nhật ký cuối ngày) giữ lại, xa_tin_gom gửi
 	# một tin gộp tới giờ gom. Đứng TRƯỚC giờ im: tới giờ gom mà nhóm đang im thì chờ hết im.
 	if r.get("ma_tin") in tin_gop.GIO_GOM:
@@ -1650,7 +1666,7 @@ def _nhan_lo(chat_id, ma_lo):
 		where chat_id=%s and trang_thai='Hoãn giờ im' order by creation limit %s""", (ma_lo, now_datetime(), chat_id, LO_GOP))
 	frappe.db.commit()
 	return frappe.get_all("Vagabond Tin Kenh", filters={"ma_lo": ma_lo},
-		fields=["name", "noi_dung", "kiem", "nguon", "anh"], order_by="creation asc", limit_page_length=LO_GOP)
+		fields=["name", "noi_dung", "kiem", "nguon", "anh", "ma_tin"], order_by="creation asc", limit_page_length=LO_GOP)
 
 
 def _moc_chua_ro(ten_ds, ma_lo):
@@ -1699,7 +1715,7 @@ def xa_gio_im():
 		ds = _nhan_lo(chat, ma)
 		con = []
 		for r in ds:
-			tin = _soan_lai(r.name, r) if _con_can(r.get("kiem"), r.get("nguon")) else None
+			tin = _soan_lai(r.name, r) if rieng_con_nhan(n, r.get("ma_tin")) and _con_can(r.get("kiem"), r.get("nguon")) else None
 			if tin is not None:
 				r["noi_dung"] = tin
 				con.append(r)
@@ -1710,12 +1726,14 @@ def xa_gio_im():
 			continue
 		# Codex #504 P2: tin có ảnh bảng (tồn cuối ngày, sản lượng) không gộp được vào tin
 		# chữ, nên gửi riêng từng tin kèm ảnh, theo đúng thứ tự; tin chữ gộp như cũ.
-		_gui_cac_phan(chat, con, chia_lo_gui(con), ma, "Hoãn giờ im")
+		_gui_cac_phan(chat, con, chia_lo_gui(con), ma, "Hoãn giờ im", n)
 
 
-def _gui_cac_phan(chat, con, cac_phan, ma, giu):
+def _gui_cac_phan(chat, con, cac_phan, ma, giu, n=None):
 	"""Gửi từng phần của một lô đã nhận (ma_lo=ma). Mạng hỏng thì phần này và mọi phần
-	chưa gọi về trạng thái giữ `giu` để lượt sau gửi lại. Dùng chung cho xả giờ im và gom."""
+	chưa gọi về trạng thái giữ `giu` để lượt sau gửi lại. Dùng chung cho xả giờ im và gom.
+	v852 (Codex #822): `n` là dòng nơi nhận; dòng người nối riêng thì kết quả từng phần đi
+	qua _sau_gui_rieng như tin gửi ngay (Zalo từ chối thì chuông app, gửi được thì xoá lỗi)."""
 	for tin, idx, anh in cac_phan:
 		if not _moc_chua_ro([con[i].name for i in idx], ma):
 			break
@@ -1731,6 +1749,7 @@ def _gui_cac_phan(chat, con, cac_phan, ma, giu):
 			frappe.db.set_value("Vagabond Tin Kenh", con[i].name, {
 				"trang_thai": "Đã gửi gộp" if tt == "Đã gửi" else tt, "loi": loi, "luc_gui": now_datetime()})
 		frappe.db.commit()
+		_sau_gui_rieng(n, tt, loi, tin)
 
 
 def _nhan_lo_gom(chat_id, ma_lo, bay_gio):
@@ -1773,7 +1792,7 @@ def xa_tin_gom():
 		ma = frappe.generate_hash(length=20)
 		con = []
 		for r in _nhan_lo_gom(chat, ma, bay_gio):
-			tin = _soan_lai(r.name, r) if _con_can(r.get("kiem"), r.get("nguon")) else None
+			tin = _soan_lai(r.name, r) if rieng_con_nhan(n, r.get("ma_tin")) and _con_can(r.get("kiem"), r.get("nguon")) else None
 			if tin is not None:
 				r["noi_dung"] = tin
 				con.append(r)
@@ -1781,7 +1800,7 @@ def xa_tin_gom():
 				frappe.db.set_value("Vagabond Tin Kenh", r.name, {"trang_thai": BO_QUA, "luc_gui": now_datetime()})
 		frappe.db.commit()
 		if con:
-			_gui_cac_phan(chat, con, soan_lo_gom(con, bay_gio.strftime("%d/%m")), ma, HOAN_GOM)
+			_gui_cac_phan(chat, con, soan_lo_gom(con, bay_gio.strftime("%d/%m")), ma, HOAN_GOM, n)
 
 
 # ------------------------------------------------------------ CỬA NGÕ
