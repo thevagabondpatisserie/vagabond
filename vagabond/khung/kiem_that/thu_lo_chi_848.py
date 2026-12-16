@@ -8,7 +8,8 @@ danh sách và tên ngân hàng không khớp danh mục MB. Ca chứng minh tr�
   - khai_tk_ncc tạo đúng MỘT Bank Account cho nhà cung cấp của ca (đúng số,
     đúng ngân hàng danh mục, đúng người nhận), lô kiểm lại: hết Bị chặn, còn
     Cần xem "mới khai" (vẫn phải gọi xác nhận); bấm lần hai không tạo thêm;
-  - số đang khai cho nhà cung cấp khác thì từ chối, không tạo gì.
+  - số đang khai cho nhà cung cấp khác thì từ chối, không tạo gì;
+  - hồ sơ đổi tài khoản sau khi kế toán mở lệnh thì từ chối (Codex #815).
 
 Cách ly: nhà cung cấp, hoá đơn, ngân hàng, sao kê GIẢ của ca (theo ca v816);
 dòng thời gian lô bị chặn trong ca; Bank Account vừa tạo ghi vào _DA_TAO; phép
@@ -37,9 +38,12 @@ def _go_tay(h, so):
 		"ten_nhan": "CONG TY GIA 848"}, update_modified=False)
 
 
-def _khai(lo, ho_so):
+def _khai(lo, ho_so, **doi):
+	"""Bấm "+ Khai tài khoản này" như màn: gửi bản và tài khoản kế toán đang xem."""
+	d = next(x for x in lo["dong"] if x["ho_so"] == ho_so)
+	ts = dict({"ban": lo["ban"], "stk4": d["stk4"], "ngan_hang": d["ngan_hang"], "ten_nhan": d["ten_nhan"]}, **doi)
 	with patch.object(lc, "_vet", lambda *a, **k: None):
-		return lc.khai_tk_ncc(lo["ma"], ho_so)
+		return lc.khai_tk_ncc(lo["ma"], ho_so, **ts)
 
 
 @ca("v848 lô chi: tên ngân hàng kèm chi nhánh không còn bị chặn; nút khai tài khoản tạo đúng một Bank Account, lô hết Bị chặn")
@@ -92,4 +96,31 @@ def _khai_trung():
 		tu_choi = "người nhận khác" in str(e)
 	dung("từ chối, nói rõ trùng người nhận khác", tu_choi)
 	la("không tạo cho nhà cung cấp của hồ sơ", frappe.db.count("Bank Account", {"party": hd.supplier, "bank_account_no": so}), 0)
+	la("Bank Account thật giữ nguyên", _ba_that(), truoc)
+
+
+@ca("v848 lô chi (Codex #815): hồ sơ đổi tài khoản sau khi kế toán mở lệnh thì nút khai từ chối, không tạo Bank Account cho số chưa xem, lô kiểm lại")
+def _khai_lech():
+	truoc = _ba_that()
+	hd, h, g, ba = _ho_so("TK cong ty", 1485000)
+	so = "850" + frappe.generate_hash(length=9).upper()
+	_go_tay(h, so)
+	lo = _tao_lo([h.name])
+	moi = "851" + frappe.generate_hash(length=9).upper()
+	frappe.db.set_value(DT, h.name, "stk_nhan", moi, update_modified=False)
+	tu_choi = False
+	try:
+		_khai(lo, h.name)
+	except frappe.ValidationError as e:
+		tu_choi = "chưa khai gì" in str(e)
+	dung("từ chối, nói rõ máy chưa khai", tu_choi)
+	la("không tạo cho số mới", frappe.db.count("Bank Account", {"party": hd.supplier, "bank_account_no": moi}), 0)
+	la("không tạo cho số cũ", frappe.db.count("Bank Account", {"party": hd.supplier, "bank_account_no": so}), 0)
+	la("lô đã kiểm lại theo số mới", frappe.db.get_value(lc.DT_DONG, {"parent": lo["ma"], "ho_so": h.name}, "stk_nhan"), moi)
+	tu_choi = False
+	try:
+		_khai(lo, h.name, ban=lo["ban"] + 5)
+	except frappe.ValidationError as e:
+		tu_choi = "bản" in str(e)
+	dung("bản kế toán xem đã cũ thì từ chối", tu_choi)
 	la("Bank Account thật giữ nguyên", _ba_that(), truoc)

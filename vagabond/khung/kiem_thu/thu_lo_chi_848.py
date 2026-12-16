@@ -21,6 +21,7 @@ import datetime as dt
 import io
 import json
 import os
+import subprocess
 
 from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
 from vagabond.khung.kiem_thu.thu_dinh_tuyen_ngan_hang import _danh_muc, _khop
@@ -124,18 +125,21 @@ def _co_khai():
 	dung("đọc từ JSON đã lưu", lc.can_khai_tk(json.loads(json.dumps(ly))))
 
 
-@ca("v848 lô chi: màn có nút Khai tài khoản này gọi khai_tk_ncc, máy chủ trả cờ khai_tk và mở cửa đúng vai kế toán")
+@ca("v848 lô chi (Codex #815): màn thật lcXemDong, hộp hỏi thật: Thôi không gửi, Khai gửi đúng lô, hồ sơ, bản, tài khoản đã xem; lệnh mở lại hết nút (hanh_vi/khai_tk_848.js)")
 def _man():
-	js = io.open(os.path.join(GOI, "public", "js", "bep", "19-ho-so-tt.js"), encoding="utf-8").read()
-	i = js.find("function lcXemDong(")
-	than = js[i:i + 6000]
-	dung("nút chỉ hiện khi sửa được và có cờ", "if (sua && d.khai_tk)" in than)
-	dung("nút gọi khai_tk_ncc", "lcGoi('khai_tk_ncc', { ma: lo.ma, ho_so: d.ho_so }" in than)
-	dung("hỏi lại trước khi khai", "hoiCo('Khai tài khoản'" in than)
-	py = io.open(os.path.join(GOI, "lo_chi.py"), encoding="utf-8").read()
-	dung("_cho_man trả cờ", '"khai_tk": can_khai_tk(ct.get("ly_do"))' in py)
-	j = py.find("def khai_tk_ncc(")
-	than = py[j:j + 2500]
-	dung("chỉ vai kế toán", '_chan(hs.VAI_FIN, "khai tài khoản' in than)
-	dung("khoá lô trước khi đọc", 0 < than.find("_mo(ma)") < than.find("_khai_tk_cua_ho_so("))
-	dung("kiểm lại lô sau khi khai", than.find("_khai_tk_cua_ho_so(") < than.find("_kiem_lai(lo)"))
+	r = subprocess.run(["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "khai_tk_848.js")],
+		capture_output=True, text=True, timeout=120)
+	dung("bộ hành vi chạy đạt:\n" + (r.stdout + r.stderr)[-1500:], r.returncode == 0)
+	dung("đủ 4 ca", "4 ca dat, 0 ca hong" in r.stdout)
+
+
+@ca("v848 lô chi (Codex #815): chỉ khai đúng tài khoản kế toán vừa xem; lệch bản, số, ngân hàng, tên thì từ chối")
+def _da_xem():
+	lo = {"ban": 3, "stk": "0009990011", "ngan_hang": VCB, "ten_nhan": "CONG TY GIA"}
+	xem = {"ban": 3, "stk4": "0011", "ngan_hang": VCB, "ten_nhan": "CONG TY GIA"}
+	la("khớp", lc.lech_tk_da_xem(xem, lo), "")
+	dung("lô sang bản mới", "bản 4" in lc.lech_tk_da_xem(xem, dict(lo, ban=4)))
+	dung("số tài khoản đổi", "số tài khoản" in lc.lech_tk_da_xem(xem, dict(lo, stk="0009990022")))
+	dung("ngân hàng đổi", "ngân hàng" in lc.lech_tk_da_xem(xem, dict(lo, ngan_hang="ACB - Ngân hàng TMCP Á Châu")))
+	dung("tên đổi", "tên người nhận" in lc.lech_tk_da_xem(xem, dict(lo, ten_nhan="CONG TY KHAC")))
+	dung("màn cũ không gửi gì thì từ chối", lc.lech_tk_da_xem({}, lo) != "")

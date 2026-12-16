@@ -1232,8 +1232,25 @@ def _khai_tk_cua_ho_so(doc):
 	return ""
 
 
+def lech_tk_da_xem(xem, dong):
+	"""Tài khoản kế toán đã xem trên hộp hỏi có còn đúng dòng lô không. THUẦN.
+
+	xem: dict {ban, stk4, ngan_hang, ten_nhan} màn gửi lên (đúng chữ trên hộp
+	hỏi). dong: dict {ban, stk, ngan_hang, ten_nhan} của lô hiện tại. Trả câu
+	lý do khi lệch, chuỗi rỗng khi khớp (Codex #815: hồ sơ đổi tài khoản giữa
+	lúc mở hộp và lúc bấm thì không được khai số kế toán chưa thấy)."""
+	if int(xem.get("ban") or 0) != int(dong.get("ban") or 0):
+		return "Lô đã sang bản %s." % dong.get("ban")
+	for k, ten in (("stk4", "số tài khoản"), ("ngan_hang", "ngân hàng"), ("ten_nhan", "tên người nhận")):
+		thay = str(xem.get(k) or "").strip()
+		that = str(dong.get("stk") or "")[-4:] if k == "stk4" else str(dong.get(k) or "").strip()
+		if thay != that:
+			return "Tài khoản nhận của lệnh vừa đổi (%s)." % ten
+	return ""
+
+
 @frappe.whitelist(methods=["POST"])
-def khai_tk_ncc(ma, ho_so):
+def khai_tk_ncc(ma, ho_so, ban=None, stk4=None, ngan_hang=None, ten_nhan=None):
 	"""v848: một bấm khai số tài khoản trên hồ sơ cho người nhận, ngay trên lô.
 
 	Kế toán 16/12/2026: dòng bị chặn "Số tài khoản trên hồ sơ không có trong
@@ -1252,6 +1269,21 @@ def khai_tk_ncc(ma, ho_so):
 	doc = frappe.get_doc(DT_HS, ho_so)
 	if doc.trang_thai == HS_DA_TRA:
 		frappe.throw("Hồ sơ %s đã thanh toán, không khai thêm tài khoản từ hồ sơ này." % ho_so)
+	# Codex #815: chỉ khai ĐÚNG tài khoản kế toán vừa xem. So ba lớp: chữ trên
+	# hộp hỏi với dòng lô (bản, 4 số cuối, ngân hàng, tên), rồi dòng lô với hồ sơ
+	# đọc lại dưới khoá (sua_tk_nhan không giữ khoá lô nên hồ sơ có thể vừa đổi).
+	dong = next(d for d in lo.dong if d.ho_so == ho_so)
+	tep = _dong_tep(doc)
+	cua_lo = {"ban": cint(lo.ban), "stk": dong.stk_nhan, "ngan_hang": dong.ngan_hang_nhan, "ten_nhan": dong.ten_nhan}
+	lech = lech_tk_da_xem({"ban": ban, "stk4": stk4, "ngan_hang": ngan_hang, "ten_nhan": ten_nhan}, cua_lo)
+	if not lech and (tep["so_tk"], tep["ngan_hang"], tep["ten_nhan"]) != (dong.stk_nhan, dong.ngan_hang_nhan, dong.ten_nhan):
+		_kiem_lai(lo)
+		_luu(lo)
+		frappe.db.commit()
+		lech = "Tài khoản nhận trên hồ sơ vừa đổi, lô đã kiểm lại sang bản %s." % lo.ban
+	if lech:
+		frappe.throw(lech + " Mở lại lệnh, đọc tài khoản rồi bấm Khai tài khoản này lần nữa. Máy chưa khai gì.",
+			title="Tài khoản vừa đổi")
 	ten = _khai_tk_cua_ho_so(doc)
 	ban = cint(lo.ban)
 	_kiem_lai(lo)

@@ -45972,7 +45972,7 @@ function lcXemDong(lo, d, sua) {
     k.dong();
     hoiCo('Khai tài khoản', 'Thêm tài khoản ···' + d.stk4 + ' · ' + d.ngan_hang + ' · ' + d.ten_nhan + ' vào danh sách tài khoản của ' + (d.ten_ncc || d.ncc) +
       '. Ngân hàng ghi theo danh mục MB. Tài khoản mới khai vẫn cần gọi xác nhận trước khi chuyển.', 'Khai tài khoản')
-      .then(function (ok) { if (ok) lcGoi('khai_tk_ncc', { ma: lo.ma, ho_so: d.ho_so }, 'Đã khai tài khoản, lô đã kiểm lại'); });
+      .then(function (ok) { if (ok) lcGoi('khai_tk_ncc', { ma: lo.ma, ho_so: d.ho_so, ban: lo.ban, stk4: d.stk4, ngan_hang: d.ngan_hang, ten_nhan: d.ten_nhan }, 'Đã khai tài khoản, lô đã kiểm lại'); });
   };
   x = q('[data-lccn]'); if (x) x.onclick = function () {
     k.dong();
