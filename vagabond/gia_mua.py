@@ -59,7 +59,8 @@ def chon_gia_ap_dung(dong, dvt, hom_nay, he_so=None):
 	có hệ số thì bỏ.
 
 	#825 (16/12/2026): thứ tự chọn là dòng CÓ ghi đơn vị trước dòng không ghi,
-	rồi `valid_from` MỚI NHẤT, rồi mới tới "đúng đơn vị kho" hơn "phải đổi".
+	rồi `valid_from` MỚI NHẤT, rồi dòng ghi sau cùng (`modified`), rồi mới tới
+	"đúng đơn vị kho" hơn "phải đổi".
 	Bản cũ xếp "đúng đơn vị kho" lên trước ngày, nên khi một món vừa có dòng
 	Gram cũ (lần nhập đầu) vừa có dòng Kg mới (hoá đơn tuần này) thì máy lấy
 	giá cũ. Đo trên site 16/12: 244 món đang như vậy.
@@ -83,11 +84,13 @@ def chon_gia_ap_dung(dong, dvt, hom_nay, he_so=None):
 		den = str(p.get("valid_upto") or "")[:10]
 		if (tu and tu > hn) or (den and den < hn):
 			continue
-		hop.append((1 if u else 0, tu, hang, gia))
+		# Codex #838: cùng ngày thì dòng ghi SAU CÙNG (modified) thắng, để giá
+		# Thu mua vừa khai theo Kg không bị dòng Gram cùng ngày lấn.
+		hop.append((1 if u else 0, tu, str(p.get("modified") or ""), hang, gia))
 	if not hop:
 		return None
 	hop.sort(reverse=True)
-	return hop[0][3]
+	return hop[0][-1]
 
 
 def gia_mot_ma(dong, dvt, hom_nay, he_so=None, gia_lan_cuoi=None):
@@ -161,7 +164,8 @@ def doc_bang(cac_ma, bang=None, hom_nay=None, dvt=None):
 		dvt = {i.get("name"): i.get("stock_uom") for i in _theo_lo("Item", "name", cac_ma, ["name", "stock_uom"])}
 	theo_ma = {}
 	for p in _theo_lo("Item Price", "item_code", cac_ma,
-			["item_code", "price_list_rate", "uom", "valid_from", "valid_upto", "customer", "supplier", "batch_no"],
+			["item_code", "price_list_rate", "uom", "valid_from", "valid_upto", "customer", "supplier", "batch_no",
+				"modified"],
 			them={"price_list": bang}):
 		theo_ma.setdefault(p.get("item_code"), []).append(p)
 	he_so = {}
@@ -199,19 +203,43 @@ def gia_kho(cac_ma, hom_nay=None):
 def ghi_gia(ma_hang, dvt, gia, ngay, ghi_chu_sua, ghi_chu_them):
 	"""Đặt giá một món theo MỘT đơn vị trong bảng giá mua mặc định.
 
-	Khoá dòng là (món, bảng, đơn vị): cùng khoá với dòng hoá đơn mua tự ghi.
-	Giá đổi đáng kể thì sửa dòng và dời `valid_from` về `ngay`, để dòng mới
-	nhất là dòng được chọn. Hai câu ghi chú nhận `%(cu)s`, `%(moi)s`,
-	`%(dvt)s`. Trả 'sua', 'them' hoặc '' (giá như cũ)."""
+	Khoá dòng là (món, bảng, đơn vị), CHỈ dòng giá chung (không gắn nhà cung
+	cấp, khách, lô): cùng khoá với dòng hoá đơn mua tự ghi. Hai câu ghi chú
+	nhận `%(cu)s`, `%(moi)s`, `%(dvt)s`. Trả 'sua', 'them', 'xac_nhan' (giá như
+	cũ, chỉ đưa lại vào hiệu lực) hoặc '' (không đổi gì).
+
+	Codex #838 (cùng một loại: giá vừa lưu phải là giá được đọc lại):
+	  - dòng riêng nhà cung cấp, khách, lô không bị sửa thay dòng chung;
+	  - giá như cũ mà `valid_from` cũ hơn `ngay` thì dời `valid_from` về `ngay`
+	    (Thu mua xác nhận lại giá Kg khi dòng Gram mới hơn đang lấn);
+	  - dòng đã hết hạn (`valid_upto` trước `ngay`) thì bỏ hạn kết thúc;
+	  - cùng ngày nhiều đơn vị thì chon_gia_ap_dung lấy dòng ghi sau cùng.
+	"""
 	bang = bang_gia_mua()
-	ten = frappe.db.get_value("Item Price", {"item_code": ma_hang, "price_list": bang, "uom": dvt}, "name")
-	if ten:
-		cu = flt(frappe.db.get_value("Item Price", ten, "price_list_rate"))
+	ngay = str(ngay)[:10]
+	co = frappe.get_all("Item Price", filters={"item_code": ma_hang, "price_list": bang, "uom": dvt,
+		"supplier": ["is", "not set"], "customer": ["is", "not set"], "batch_no": ["is", "not set"]},
+		fields=["name", "price_list_rate", "valid_from", "valid_upto"],
+		order_by="valid_from desc, modified desc", limit_page_length=1)
+	if co:
+		r = co[0]
+		cu = flt(r.get("price_list_rate"))
+		tu = str(r.get("valid_from") or "")[:10]
+		den = str(r.get("valid_upto") or "")[:10]
+		het_han = bool(den) and den < ngay
 		if not dang_ke(cu, gia):
-			return ""
-		doc = frappe.get_doc("Item Price", ten)
+			if (tu and tu >= ngay) and not het_han:
+				return ""
+			doi = {"valid_from": max(tu, ngay) if tu else ngay}
+			if het_han:
+				doi["valid_upto"] = None
+			frappe.db.set_value("Item Price", r.get("name"), doi)
+			return "xac_nhan"
+		doc = frappe.get_doc("Item Price", r.get("name"))
 		doc.price_list_rate = gia
 		doc.valid_from = ngay
+		if het_han or (den and den < ngay):
+			doc.valid_upto = None
 		doc.flags.ignore_permissions = True
 		doc.save()
 		doc.add_comment("Comment", ghi_chu_sua % {"cu": cu, "moi": gia, "dvt": dvt})

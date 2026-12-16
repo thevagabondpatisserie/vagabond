@@ -258,3 +258,150 @@ def _vai_thu_mua():
 		{"kho": "Kho C - GIA", "sai": 1, "kho_dung": "Kho B - GIA"}]}
 	r = V.dong_sai_kho(x, {"Stock User", "Bộ phận đặt hàng"}, ["Kho A - GIA"])
 	dung("chỉ kho mình", bool(r) and "Kho A - GIA" in r.get("phu", "") + str(r) and "Kho C - GIA" not in str(r))
+
+
+# ------------------------------------------------ Codex #838: lưu rồi đọc lại
+
+
+class _BangGiaGia:
+	"""Bảng Item Price GIẢ trong bộ nhớ: get_all có lọc bằng, "in", "is not set",
+	sắp theo valid_from/modified, limit; set_value; get_doc(tên).save(); insert.
+	Mỗi lần ghi tăng `modified` như Frappe."""
+
+	def __init__(self, dong, quy_doi):
+		self.dong = [dict(r, name=r.get("name") or "IP-%d" % i, modified=r.get("modified") or "2026-12-01 00:00:%02d" % i)
+			for i, r in enumerate(dong)]
+		self.quy_doi = quy_doi
+		self.dem = 0
+
+	def _moc(self):
+		self.dem += 1
+		return "2026-12-16 10:00:%02d" % self.dem
+
+	@staticmethod
+	def _khop(r, f):
+		for k, v in (f or {}).items():
+			x = r.get(k)
+			if isinstance(v, list) and v[0] == "in":
+				if x not in v[1]:
+					return False
+			elif isinstance(v, list) and v[0] == "is":
+				if (v[1] == "set") != bool(x):
+					return False
+			elif x != v:
+				return False
+		return True
+
+	def get_all(self, dt, filters=None, fields=None, limit_page_length=None, order_by=None):
+		if dt == "Item":
+			ma = set((filters or {}).get("name", ["in", []])[1])
+			return [_D(name=m, stock_uom="Gram", last_purchase_rate=0) for m in ma]
+		if dt == "UOM Conversion Detail":
+			ma = set(filters["parent"][1])
+			return [_D(r) for r in self.quy_doi if r["parent"] in ma]
+		ra = [_D(r) for r in self.dong if self._khop(r, filters)]
+		if order_by:
+			ra.sort(key=lambda r: (str(r.get("valid_from") or ""), str(r.get("modified") or "")), reverse=True)
+		return ra[:limit_page_length] if limit_page_length else ra
+
+	def set_value(self, dt, ten, doi, *a, **k):
+		r = next(r for r in self.dong if r["name"] == ten)
+		r.update(doi)
+		r["modified"] = self._moc()
+
+	def get_doc(self, x, *a, **k):
+		bang = self
+
+		class _Doc(dict):
+			__getattr__ = dict.get
+
+			def __setattr__(s, k, v):
+				s[k] = v
+
+			def save(s, **kw):
+				r = next(r for r in bang.dong if r["name"] == s["name"])
+				r.update({k: v for k, v in s.items() if k != "flags"})
+				r["modified"] = bang._moc()
+
+			def insert(s, **kw):
+				s["name"] = "IP-MOI-%d" % len(bang.dong)
+				s["modified"] = bang._moc()
+				bang.dong.append({k: v for k, v in s.items() if k != "flags"})
+				return s
+
+			def add_comment(s, *a):
+				pass
+
+		if isinstance(x, dict):
+			d = _Doc(x)
+		else:
+			d = _Doc(next(r for r in self.dong if r["name"] == a[0]))
+		dict.__setitem__(d, "flags", _D())
+		return d
+
+
+def _luu_roi_doc(dong, ghi, quy_doi=(("BOT", "Kg", 1000),)):
+	"""Chạy các lần ghi_gia(ma, dvt, gia, ngay) trên bảng giả rồi đọc lại bằng
+	gia_kho như màn Bảng giá, Gom yêu cầu mua, Kế hoạch mua hàng."""
+	b = _BangGiaGia([dict(r, item_code="BOT", price_list="Bảng giá nhập") for r in dong],
+		[{"parent": p, "uom": u, "conversion_factor": c} for p, u, c in quy_doi])
+	cu = {k: getattr(frappe, k) for k in ("get_all", "get_doc", "db")}
+
+	class _DB:
+		@staticmethod
+		def get_single_value(dt, field):
+			return "Bảng giá nhập"
+
+		set_value = staticmethod(b.set_value)
+
+	frappe.get_all, frappe.get_doc, frappe.db = b.get_all, b.get_doc, _DB()
+	try:
+		kq = [G.ghi_gia("BOT", dvt, gia, ngay, "sửa %(cu)s %(moi)s %(dvt)s", "thêm %(moi)s %(dvt)s") for dvt, gia, ngay in ghi]
+		return kq, G.gia_kho(["BOT"], hom_nay=HOM)["BOT"]["gia"], b.dong
+	finally:
+		for k, v in cu.items():
+			setattr(frappe, k, v)
+
+
+@ca("v884 Codex #838: cùng ngày đã có giá Gram, khai giá Kg thì đọc lại ra giá Kg vừa khai")
+def _cung_ngay_hai_don_vi():
+	kq, gia, _ = _luu_roi_doc([{"uom": "Gram", "price_list_rate": 25, "valid_from": HOM}], [("Kg", 30000, HOM)])
+	la("thêm dòng Kg", kq, ["them"])
+	la("đọc lại: 30 đ mỗi Gram (30.000 đ/Kg)", gia, 30.0)
+	kq, gia, _ = _luu_roi_doc([{"uom": "Kg", "price_list_rate": 30000, "valid_from": HOM}], [("Gram", 25, HOM)])
+	la("chiều ngược lại: khai Gram sau thì Gram thắng", gia, 25.0)
+
+
+@ca("v884 Codex #838: xác nhận lại giá Kg cũ khi dòng Gram mới hơn đang lấn thì giá Kg vào lại hiệu lực")
+def _xac_nhan_gia_cu():
+	kq, gia, dong = _luu_roi_doc([{"uom": "Kg", "price_list_rate": 30000, "valid_from": "2026-12-01"},
+		{"uom": "Gram", "price_list_rate": 25, "valid_from": "2026-12-15"}], [("Kg", 30000, HOM)])
+	la("trả xác nhận", kq, ["xac_nhan"])
+	la("đọc lại ra giá Kg", gia, 30.0)
+	la("giá dòng Kg không đổi", [r["price_list_rate"] for r in dong if r["uom"] == "Kg"], [30000])
+	kq, _, _ = _luu_roi_doc([{"uom": "Kg", "price_list_rate": 30000, "valid_from": HOM}], [("Kg", 30000, HOM)])
+	la("đã hiệu lực từ hôm nay, giá như cũ: không ghi gì", kq, [""])
+	kq, _, dong = _luu_roi_doc([{"uom": "Kg", "price_list_rate": 30000, "valid_from": HOM}], [("Kg", 30000, "2026-12-10")])
+	la("hoá đơn cũ hơn cùng giá: không lùi ngày áp dụng", (kq, dong[0]["valid_from"]), ([""], HOM))
+
+
+@ca("v884 Codex #838: dòng riêng nhà cung cấp, khách, lô không bị sửa thay dòng giá chung")
+def _khong_sua_dong_rieng():
+	for k in ("supplier", "customer", "batch_no"):
+		kq, gia, dong = _luu_roi_doc([{"uom": "Kg", "price_list_rate": 28000, "valid_from": "2026-12-01", k: "RIENG-GIA"}],
+			[("Kg", 30000, HOM)])
+		la("%s: tạo dòng chung mới" % k, kq, ["them"])
+		la("%s: dòng riêng giữ giá cũ" % k, [r["price_list_rate"] for r in dong if r.get(k)], [28000])
+		la("%s: đọc lại ra giá vừa khai" % k, gia, 30.0)
+
+
+@ca("v884 Codex #838: khai lại giá cho dòng đã hết hạn thì bỏ hạn kết thúc, đọc lại ra giá mới")
+def _dong_het_han():
+	kq, gia, dong = _luu_roi_doc([{"uom": "Kg", "price_list_rate": 28000, "valid_from": "2026-11-01", "valid_upto": "2026-12-15"}],
+		[("Kg", 30000, HOM)])
+	la("sửa dòng", kq, ["sua"])
+	la("bỏ hạn kết thúc", dong[0].get("valid_upto"), None)
+	la("đọc lại ra giá mới", gia, 30.0)
+	kq, gia, dong = _luu_roi_doc([{"uom": "Kg", "price_list_rate": 30000, "valid_from": "2026-11-01", "valid_upto": "2026-12-15"}],
+		[("Kg", 30000, HOM)])
+	la("cùng giá mà hết hạn: đưa lại vào hiệu lực", (kq, dong[0].get("valid_upto"), gia), (["xac_nhan"], None, 30.0))

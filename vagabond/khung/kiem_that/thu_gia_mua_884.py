@@ -10,7 +10,7 @@ thử tên ngẫu nhiên. Mã hàng thử, không đọc hay ghi giá của mã 
 Savepoint của nen.py, không commit.
 """
 import frappe
-from vagabond import bang_gia, gia_mua, gom_mua
+from vagabond import bang_gia, gia_mua, gom_mua, ke_hoach_mua
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, cong_ty, dung, la
 from vagabond.khung.kiem_that.thu_ma_cap_so import _mon_thu
@@ -39,7 +39,6 @@ def _():
 		frappe.get_all("Item Price", filters={"item_code": ma, "price_list": "Standard Buying"}, pluck="name"), [])
 	la("gia_kho đọc đúng giá và nguồn", gia_mua.gia_kho([ma])[ma], {"gia": 1234.0, "nguon": gia_mua.NGUON_BANG})
 	la("Gom yêu cầu mua cùng giá", gom_mua._gia_anh([ma])[0][ma], 1234.0)
-	from vagabond import ke_hoach_mua
 	o = ke_hoach_mua._don_vi([ma])[ma]
 	la("Kế hoạch mua hàng cùng giá", (o["gia_mua"], o["nguon_gia"]), (1234.0, gia_mua.NGUON_BANG))
 	from erpnext.stock.get_item_details import get_item_details
@@ -70,6 +69,41 @@ def _():
 
 def _hang(ma):
 	return bang_gia.danh_sach(tu_khoa=ma).get("rows") or []
+
+
+def _ip(ma, bang, uom, gia, **kw):
+	d = frappe.get_doc(dict({"doctype": "Item Price", "item_code": ma, "price_list": bang, "uom": uom,
+		"price_list_rate": gia, "buying": 1}, **kw))
+	d.insert(ignore_permissions=True)
+	nen._DA_TAO.append(("Item Price", d.name))
+	return d.name
+
+
+@ca("v884 bench Codex #838: giá vừa khai là giá đọc lại: cùng ngày hai đơn vị, dòng riêng nhà cung cấp không bị sửa, dòng hết hạn được đưa lại vào hiệu lực")
+def _():
+	bang = _bang_thu()
+	hn = frappe.utils.nowdate()
+	ma = _mon_thu("BASS-KT884C-" + frappe.generate_hash(length=8))
+	ncc = frappe.get_doc(dict(doctype="Supplier", supplier_name="NCC kiểm 884 " + frappe.generate_hash(length=8),
+		supplier_group=frappe.db.get_value("Supplier Group", {"is_group": 0}, "name"), supplier_type="Company"))
+	ncc.insert(ignore_permissions=True)
+	nen._DA_TAO.append(("Supplier", ncc.name))
+	dvt = "Kg"
+	if not frappe.db.exists("UOM", dvt):
+		frappe.get_doc({"doctype": "UOM", "uom_name": dvt}).insert(ignore_permissions=True)
+		nen._DA_TAO.append(("UOM", dvt))
+	# Dòng riêng nhà cung cấp theo Kg, và dòng chung Kg đã hết hạn hôm qua.
+	rieng = _ip(ma, bang, dvt, 27000, supplier=ncc.name)
+	het = _ip(ma, bang, dvt, 28000, valid_from=frappe.utils.add_days(hn, -30), valid_upto=frappe.utils.add_days(hn, -1))
+	bang_gia.dat_gia(ma, 25)  # giá đơn vị kho hôm nay
+	la("đơn vị kho: 25", gia_mua.gia_kho([ma])[ma]["gia"], 25.0)
+	bang_gia.dat_gia(ma, 30000, dvt, 1000)  # cùng ngày, theo Kg
+	la("cùng ngày, khai Kg sau: đọc lại 30 mỗi đơn vị kho", gia_mua.gia_kho([ma])[ma]["gia"], 30.0)
+	la("dòng riêng nhà cung cấp giữ giá", frappe.db.get_value("Item Price", rieng, "price_list_rate"), 27000.0)
+	la("dòng chung hết hạn được dùng lại, bỏ hạn kết thúc",
+		tuple(frappe.db.get_value("Item Price", het, ["price_list_rate", "valid_upto"])), (30000.0, None))
+	o = ke_hoach_mua._don_vi([ma])[ma]
+	la("Kế hoạch mua hàng cùng giá theo Kg", o["gia_mua"], 30000.0)
 
 
 nen.cai_dat_rieng_cho_tep(__name__, "Buying Settings")

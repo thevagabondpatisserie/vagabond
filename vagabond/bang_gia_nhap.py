@@ -100,7 +100,7 @@ dang_ke = gia_mua.dang_ke
 
 
 def _ghi_mot_dong(ma_hang, dvt, gia, ngay, so_hd, ten_hd):
-	"""Đặt lại giá của một món trong bảng giá mua mặc định. Trả 'sua', 'them' hoặc ''."""
+	"""Đặt lại giá của một món trong bảng giá mua mặc định. Trả như gia_mua.ghi_gia."""
 	# Số hoá đơn đi qua phép %% thứ hai trong ghi_gia: nhân đôi dấu % có sẵn.
 	nguon = tuple(str(x or "").replace("%", "%%") for x in (so_hd or ten_hd, ten_hd))
 	return gia_mua.ghi_gia(
@@ -146,7 +146,8 @@ def _chay(doc):
 		viec = _ghi_mot_dong(
 			d.get("item_code"), d.get("uom"), flt(d.get("rate")), ngay, so_hd, doc.name
 		)
-		if viec:
+		# 'xac_nhan' (giá như cũ, chỉ dời ngày áp dụng) tính là giữ nguyên.
+		if viec in ("sua", "them"):
 			kq[viec] += 1
 		else:
 			kq["giu_nguyen"] += 1
