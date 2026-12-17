@@ -1444,6 +1444,8 @@ function vgbGomNhom() {
       html: vgbODong(rx.k, rx.ic, rx.ten, rx.mo)
     };
   }
+  /* v890 Vagabond Atelier (#825): app cá nhân đã biết cũng vào VGB_HUB để ô ghim "AT:..." vẽ được. */
+  if (typeof vgbAtlHub === 'function') vgbAtlHub();
 
   var daXep = {};
   for (var a = 0; a < VGB_NHOM.length; a++) {
@@ -1708,6 +1710,11 @@ function vgbNapGhim() {
   if (VGB_GHIM) { vgbVeLaiGhim(); return Promise.resolve(VGB_GHIM); }
   if (!VGB_GHIM_NAP) {
     VGB_GHIM_NAP = api('vagabond.ghim.lay', {}).then(function (kq) {
+      /* v890: máy chủ trả kèm app Vagabond Atelier còn dùng được của chính người này. */
+      if (kq && kq.atelier && typeof VGB_ATL === 'object') {
+        for (var ak in kq.atelier) VGB_ATL[ak] = kq.atelier[ak];
+        vgbAtlHub();
+      }
       VGB_GHIM = vgbLocGhim((kq && kq.ghim) || []);
       return VGB_GHIM;
     }, function () {
@@ -2184,6 +2191,9 @@ function scrNhom(nh) {
     }
     html += '<div class="card">' + rows + '</div>';
   }
+  /* v890 (#825): nhóm Vagabond Atelier cuối phân hệ Thu mua, nút + Tạo app ở đầu nhóm. */
+  var coAtl = nh.k === 'TM' && typeof atlKhoiNhom === 'function';
+  if (coAtl) html += atlKhoiNhom();
   /* ui-b: boc mot lop de to mau dong nghiep vu theo NHOM (ban 4 muc 3) va de
      may tinh quay xep hai cot. Chi boc khi bat giao dien moi. */
   if (vgbUiB()) html = '<div class="uicot" data-uinhom="' + h(nh.k) + '">' + html + '</div>';
@@ -2196,9 +2206,11 @@ function scrNhom(nh) {
   var body = frame(nh.ten, html);
   root.onclick = null;
   body.onclick = function (e) {
+    if (coAtl && atlBamNhom(e)) return;
     var r = e.target.closest('[data-go]');
     if (r) vgbGo(r.dataset.go);
   };
+  if (coAtl) atlVeDsNhom();
   var oTim = document.getElementById('vgbTimNhom');
   if (oTim) {
     oTim.oninput = function () { vgbVeTimNhom(nh, oTim.value); };
@@ -2231,6 +2243,7 @@ function scrNhom(nh) {
    Sua tay o day thi ca kiem thu_duong_app.py do ngay. */
 var VGB_DUONG = {
   'ai-da-nhan-tin-zalo': 'CDZRDS',
+  'atelier-tao-app': 'ATTAO',
   'bai-dang-mang-xa-hoi': 'BAIDANG',
   'ban-tai-quay': 'POS',
   'bang-bep-hom-nay': 'KIT',
@@ -2537,6 +2550,9 @@ function vgbGo(k) {
     if (!nhx) return;
     return go(function () { scrNhom(nhx); });
   }
+  /* v890 Vagabond Atelier (#825): ô ghim của app cá nhân. Máy chủ kiểm lại chủ app và quyền khi mở. */
+  if (k && k.indexOf('AT:') === 0) return go(function () { scrAtelierMo(k.slice(3)); });
+  if (k === 'ATTAO') return go(scrAtelierTao);
   if (k === 'VCL') return go(scrVclList);
   /* v822 Hôm nay của giám đốc (58-crm.js, anh Việt chọn phương án B 15/12/2026). */
   if (k === 'HNGD') return go(scrHomNayGd);

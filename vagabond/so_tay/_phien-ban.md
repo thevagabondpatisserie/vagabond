@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v890
+- Vagabond Atelier: tạo app so giá nhà cung cấp bằng một câu
+- Vagabond Atelier: mở lại, sửa, ghim và tắt app
+- Vagabond Atelier: số trên app lấy từ đâu, vì sao báo giá không xếp hạng
+
 ## v889
 - Không đổi thao tác: nền máy chủ của Vagabond Atelier (app cá nhân của Thu mua: đọc câu tiếng Việt, so giá nhà cung cấp, theo dõi giá, quyền, hạn mức, nhật ký, cảnh báo). Màn hình và mục sổ tay đi cùng bản v890.
 

@@ -169,6 +169,13 @@ def _luong_app():
 		app2 = at.luu(cau_hinh=frappe.as_json(z["cau_hinh"]))
 		la("mốc lúc lưu do máy chủ chốt, bỏ số máy khách gửi", (app2["cau_hinh"]["moc_gia"], app2["cau_hinh"]["moc_don_vi"]), (370.0, "Gram"))
 		la("hai app trong danh sách của mình", sorted(r.name for r in at.cua_toi()["ds"]), sorted([app1["name"], app2["name"]]))
+		# v890: trang chủ đọc ô ghim AT: qua ghim.lay, kèm tên app của chính người này (người ca kiểm giả).
+		from vagabond import ghim as gh
+		gh.luu(frappe.as_json(["AT:" + app1["name"], "AT:ATL-KHONG-CO"]))
+		kq_ghim = gh.lay()
+		la("ghim.lay giữ khoá AT: đã ghim", kq_ghim["ghim"], ["AT:" + app1["name"], "AT:ATL-KHONG-CO"])
+		la("ghim.lay kèm tên đúng app của mình, bỏ app không có", sorted(kq_ghim["atelier"]), ["AT:" + app1["name"]])
+		gh.luu("[]")
 
 		r = at.xem_truoc(cau="So giá %s rồi đặt hàng luôn nhà rẻ nhất" % ten_mon)
 		dung("ngoài phạm vi bị từ chối, không có kết quả", bool(r.get("tu_choi")) and not r.get("ket_qua"))

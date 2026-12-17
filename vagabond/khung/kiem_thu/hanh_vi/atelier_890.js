@@ -1,0 +1,174 @@
+/* v890 Vagabond Atelier (#825): nhóm Vagabond Atelier trong Thu mua, màn Tạo app, sửa bằng lời,
+ * Lưu và ghim (đủ 5 ô thì hỏi, không tự thay), mở lại từ ô ghim, tắt app.
+ * Nạp NGUYÊN app_bep.js như trang /bep, máy chủ giả trả lời theo tên hàm. Dữ liệu giả.
+ *
+ *   node atelier_890.js                         in JSON kết quả
+ *   NGUON_APP=/tmp/app_bep_cu.js node ...       chạy trên app ghép bản khác để thấy đỏ
+ */
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const dom = require('./dom_gia.js');
+const APP = process.env.NGUON_APP || path.resolve(__dirname, '../../../public/js/app_bep.js');
+
+{
+  const qsa = dom.ElementGia.prototype.querySelectorAll;
+  dom.ElementGia.prototype.querySelectorAll = function (q) {
+    try { return qsa.call(this, q); } catch (e) { if (/khong hieu/.test(e.message)) return []; throw e; }
+  };
+}
+async function nghi() { for (let i = 0; i < 60; i++) await Promise.resolve(); await new Promise(r => setImmediate(r)); }
+
+let src = fs.readFileSync(APP, 'utf8');
+const k = src.lastIndexOf('\n})();');
+src = src.slice(0, k) + '\nwindow.__k = { chay: function (c) { return eval(c); } };' + src.slice(k);
+const KICH = new vm.Script(src, { filename: 'app_bep.js' });
+
+const CH = { phan_he: 'thu_mua', loai: 'so_gia', ten: 'So giá Bơ giả', mat_hang: 'MH-GIA-1', mat_hang_ten: 'Bơ giả',
+  so_luong: 48, don_vi: 'Kg', phi_giao: 1, nguon: ['bao_gia_xac_nhan', 'bao_gia_tham_khao'], chi_con_han: 1,
+  moc: 'gia_dang_mua', vat: 'truoc_vat', canh_bao: 1, nguong: 5 };
+const KQ = { tot_nhat: { ten_ncc: 'NCC giả A', tong: 9000000, ty_le: 1 }, moc: 9500000, moc_chu: 'Giá đang mua', phan_tram: 5.26, chenh: 500000, vuot: 1,
+  dong: [{ ten_ncc: 'NCC giả A', tong: 9000000, ty_le: 0.9, so_goi: 48, uom: 'Kg', phi_giao: 200000, nguon: 'Báo giá xác nhận', han: '2026-12-31' },
+    { ten_ncc: 'NCC giả B', tong: 10000000, ty_le: 1, so_goi: 5, uom: 'Thùng', phi_giao: 0, nguon: 'Giá tham khảo', han: '' }],
+  loai: [{ ten_ncc: 'NCC giả C', ly_do: 'Thiếu phí giao', nguon: 'Báo giá xác nhận' }] };
+
+function khoMoi() { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; }, key: i => Object.keys(m)[i] || null, get length() { return Object.keys(m).length; } }; }
+
+function appMoi(tuy) {
+  tuy = tuy || {};
+  const tl = dom.taiLieuGia();
+  tl.addEventListener = () => {}; tl.readyState = 'loading';
+  if (!tl.head) tl.head = tl.createElement('head');
+  if (!tl.documentElement) tl.documentElement = tl.createElement('html');
+  const vgb = tl.createElement('div'); vgb.id = 'vgb'; tl.body.appendChild(vgb);
+  const goi = [];
+  const g = {
+    console: { log() {}, warn() {}, error() {}, info() {} }, document: tl,
+    navigator: { userAgent: 'node', onLine: true },
+    location: { href: 'https://app.x/bep', pathname: '/bep', hostname: 'app.x', search: '', hash: '', origin: 'https://app.x', replace() {}, reload() {} },
+    history: { pushState() {}, replaceState() {}, back() {}, state: null },
+    frappe: { session: { user: 'tm@vagabond.invalid' }, csrf_token: 'x' },
+    localStorage: khoMoi(), sessionStorage: khoMoi(), fetch: () => new Promise(() => {}),
+    setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {},
+    requestAnimationFrame: f => f(), matchMedia: () => ({ matches: false, addEventListener() {}, addListener() {} }),
+    addEventListener() {}, removeEventListener() {}, getComputedStyle: () => ({}),
+    URL, URLSearchParams, Blob, Intl, TextEncoder
+  };
+  g.window = g; g.self = g;
+  g.__ghim = (tuy.ghim || []).slice();
+  g.__api = function (m, a) {
+    goi.push({ m: m.replace('vagabond.', ''), a: a || {} });
+    if (m === 'vagabond.ghim.lay') return Promise.resolve({ ghim: g.__ghim.slice(), toi_da: 5, atelier: tuy.atelier || {} });
+    if (m === 'vagabond.ghim.luu') { g.__ghim = JSON.parse(a.ghim); return Promise.resolve({ ghim: g.__ghim.slice(), toi_da: 5 }); }
+    if (m === 'vagabond.atelier.cua_toi') return Promise.resolve({ tat: false, duoc_tao: tuy.duoc === false ? false : true, toi_da_app: 20,
+      ds: tuy.duoc === false ? [] : [{ name: 'ATL-00001', ten: 'So giá Bơ giả', loai: 'so_gia', canh_bao_chu: '' },
+        { name: 'ATL-00002', ten: 'Theo dõi giá Kem giả', loai: 'theo_doi_gia', canh_bao_chu: 'Giá giảm 6% so với mốc' }] });
+    if (m === 'vagabond.atelier.xem_truoc') {
+      const sua = !!a.cau_hinh;
+      const ch = Object.assign({}, CH, sua ? { so_luong: 60 } : {});
+      const r = { cau_hinh: ch, hoi_lai: [], lua_chon: [], thay_doi: sua ? ['Số lượng: 48 Kg → 60 Kg'] : [], mo_ta: [['Tên app', ch.ten], ['Số lượng', ch.so_luong + ' Kg']],
+        ket_qua: KQ, luot_con: 98 };
+      if (g.__cham) return new Promise(function (ok) { g.__nha = function () { ok(r); }; });
+      return Promise.resolve(r);
+    }
+    if (m === 'vagabond.atelier.luu') return Promise.resolve({ name: a.name || 'ATL-00009', ten: 'So giá Bơ giả', loai: 'so_gia', canh_bao_chu: '', cau_hinh: CH, mo_ta: [] });
+    if (m === 'vagabond.atelier.mo') return Promise.resolve({ name: a.name, ten: 'App ' + a.name, loai: 'so_gia', canh_bao_chu: '', cau_hinh: CH, mo_ta: [['Tên app', 'App ' + a.name]], ket_qua: KQ });
+    if (m === 'vagabond.atelier.tat') return Promise.resolve({ name: a.name, trang_thai: 'Đã tắt' });
+    if (m === 'frappe.client.get_list' || m === 'vagabond.khung.ds.danh_ba') return Promise.resolve([]);
+    return Promise.resolve({});
+  };
+  vm.createContext(g);
+  KICH.runInContext(g);
+  const chay = c => g.__k.chay(c);
+  chay([
+    'window.VE = []; window.HC = [];',
+    'frame = (function (f) { return function (t, html, opt) { window.VE.push(String(t) + "|" + String(html || "")); return f(t, html, opt); }; })(frame);',
+    'toast = function () {}; busy = function () {};',
+    'rawCall = function (m, a) { return window.__api(m, a); };',
+    'hoiChon = function (t, mo, lc) { window.HC.push(lc.map(function (x) { return x.k; })); return Promise.resolve(window.__chon); };',
+    'confirmSheet = function () { return Promise.resolve(true); };',
+    'S.user = "tm@vagabond.invalid"; S.roles = ["Purchase User"];'
+  ].join('\n'));
+  return { g, goi, chay };
+}
+function cuoi(a) { const ve = a.chay('window.VE'); return ve[ve.length - 1] || ''; }
+function bam(a, chon) { return a.chay('(function () { var b = document.getElementById("vgbBody"); var el = b.querySelector(' + JSON.stringify(chon) + '); if (!el) return "khong-thay"; return b.onclick({ target: el }); })()'); }
+function goiTen(a, m) { return a.goi.filter(x => x.m === m); }
+
+process.on('unhandledRejection', function (e) { NO_NEN.push(String(e && e.message)); });
+const NO_NEN = [];
+(async function () {
+  const kq = {};
+  /* 1. Phân hệ Thu mua: nhóm Vagabond Atelier cuối màn, nút + Tạo app, hai app, app đang ghim có ghim bật. */
+  const a = appMoi({ ghim: ['GOMMUA', 'AT:ATL-00002'], atelier: { 'AT:ATL-00002': { ten: 'Theo dõi giá Kem giả', loai: 'theo_doi_gia', canh_bao: '' } } });
+  a.chay('go(function () { scrNhom(vgbNhomTheoKhoa("TM")); })'); await nghi(); await nghi();
+  const v = cuoi(a), html = a.chay('document.getElementById("atlDs").innerHTML');
+  kq.nhom = { sec: v.indexOf('Vagabond Atelier') > v.lastIndexOf('class="card"') - 400 && v.indexOf('Vagabond Atelier') > 0,
+    nut: v.indexOf('data-attao') >= 0 && v.indexOf('+ Tạo app') >= 0,
+    app: (html.match(/data-go="AT:[^"]+"/g) || []).map(x => x.slice(9, -1)),
+    ghim_bat: (html.match(/atlghim on" data-atlghim="([^"]+)"/g) || []).map(x => x.split('"')[2]),
+    vuot: html.indexOf('Vượt ngưỡng') >= 0 };
+  /* Ô ghim AT: của trang chủ: máy chủ trả tên app, VGB_HUB có ô, ghim không bị lọc mất. */
+  kq.o_ghim = { hub: !!a.chay('VGB_HUB["AT:ATL-00002"]'), ghim: a.chay('VGB_GHIM.slice()') };
+  /* Bấm ghim ATL-00001 (còn chỗ): gửi máy chủ danh sách có cả ô cũ. */
+  bam(a, '[data-atlghim="AT:ATL-00001"]'); await nghi(); await nghi();
+  kq.ghim_them = a.g.__ghim.slice();
+  /* 2. Bấm + Tạo app -> màn Tạo app, gõ câu, Xem trước. */
+  bam(a, '[data-attao]'); await nghi();
+  kq.tao_man = a.chay('S.stack[S.stack.length - 1] === scrAtelierTao');
+  a.chay('document.getElementById("atlCau").value = "So giá bơ giả cho 48 kg, tính cả phí giao"');
+  bam(a, '#atlXem'); await nghi(); await nghi();
+  const xt = goiTen(a, 'atelier.xem_truoc');
+  const vx = cuoi(a);
+  kq.xem = { cau: (xt[0] || {}).a.cau, ban: vx.indexOf('Bản xem trước') >= 0, ten: vx.indexOf('So giá Bơ giả') >= 0,
+    luu_ghim: /id="atlLuu"(?! disabled)/.test(vx) && vx.indexOf('Lưu và ghim') >= 0, rieng: vx.indexOf('id="atlLuuRieng"') >= 0,
+    re_nhat: vx.indexOf('Rẻ nhất') >= 0, khong_xep: vx.indexOf('1 báo giá không xếp hạng') >= 0 };
+  /* 3. Sửa bằng lời: gửi cấu hình đang xem kèm câu, hiện khung Thay đổi. */
+  a.chay('document.getElementById("atlSua").value = "Đổi thành 60 kg"');
+  bam(a, '#atlSuaNut'); await nghi(); await nghi();
+  const xt2 = goiTen(a, 'atelier.xem_truoc')[1] || { a: {} };
+  kq.sua = { cau: xt2.a.cau, co_cfg: JSON.parse(xt2.a.cau_hinh || '{}').so_luong, thay: cuoi(a).indexOf('Thay đổi so với bản trước') >= 0 && cuoi(a).indexOf('48 Kg → 60 Kg') >= 0 };
+  /* 4. Lưu và ghim khi đã đủ 5 ô: hỏi, chọn Lưu riêng thì không gửi ghim; màn thay bằng app vừa lưu. */
+  a.g.__ghim = ['GOMMUA', 'AT:ATL-00002', 'AT:ATL-00001', 'PO', 'NCC'];
+  a.chay('VGB_GHIM = ["GOMMUA", "AT:ATL-00002", "AT:ATL-00001", "PO", "NCC"]; VGB_KHUNG_CO = null;');
+  a.g.__chon = '__rieng';
+  const dai = a.chay('S.stack.length');
+  const sl = goiTen(a, 'ghim.luu').length;
+  bam(a, '#atlLuu'); await nghi(); await nghi(); await nghi();
+  const lu = goiTen(a, 'atelier.luu')[0] || { a: {} };
+  kq.luu_rieng = { hoi: (a.chay('window.HC')[0] || []).slice(0, 2), ghim_gui: goiTen(a, 'ghim.luu').length - sl, ghim: a.g.__ghim.slice(),
+    cau_goc: lu.a.cau_goc, mo: goiTen(a, 'atelier.mo').map(x => x.a.name), dai: a.chay('S.stack.length') - dai, tren_cung_mo: cuoi(a).indexOf('App ATL-00009') >= 0 };
+  /* 5. Lưu và ghim lần nữa (app khác), chọn bỏ ghim PO: không tự thay, chỉ bỏ đúng ô đã chọn. */
+  const b = appMoi({ ghim: ['GOMMUA', 'AT:ATL-00002', 'AT:ATL-00001', 'PO', 'NCC'] });
+  b.chay('VGB_GHIM = ["GOMMUA", "AT:ATL-00002", "AT:ATL-00001", "PO", "NCC"];');
+  b.chay('go(scrAtelierTao)'); await nghi();
+  b.chay('document.getElementById("atlCau").value = "So giá bơ giả cho 48 kg"');
+  bam(b, '#atlXem'); await nghi(); await nghi();
+  b.g.__chon = 'PO';
+  bam(b, '#atlLuu'); await nghi(); await nghi(); await nghi();
+  kq.luu_bo_po = b.g.__ghim.slice();
+  /* 6. Trả lời xem trước chậm, người dùng đã lùi về: không vẽ đè màn đang đứng. */
+  const c = appMoi({});
+  c.chay('go(function () { scrNhom(vgbNhomTheoKhoa("TM")); })'); await nghi(); await nghi();
+  c.chay('go(scrAtelierTao)'); await nghi();
+  c.chay('document.getElementById("atlCau").value = "So giá bơ giả"');
+  c.g.__cham = true;
+  bam(c, '#atlXem'); await nghi();
+  c.chay('back()'); await nghi(); await nghi();
+  const vc = c.chay('window.VE.length');
+  c.g.__nha(); await nghi(); await nghi();
+  kq.cham = { ve_them: c.chay('window.VE.length') - vc, kq: c.chay('ATL.kq') === null };
+  /* 7. Mở từ ô ghim trang chủ: vgbGo("AT:...") hỏi máy chủ đúng app; Tắt app bỏ ghim. */
+  const d = appMoi({ ghim: ['AT:ATL-00002'] });
+  d.chay('VGB_GHIM = ["AT:ATL-00002"];');
+  d.chay('vgbGo("AT:ATL-00002")'); await nghi(); await nghi();
+  kq.mo_ghim = { mo: goiTen(d, 'atelier.mo').map(x => x.a.name), ten: cuoi(d).indexOf('App ATL-00002') >= 0, nut_tat: cuoi(d).indexOf('id="atlTat"') >= 0 };
+  bam(d, '#atlTat'); await nghi(); await nghi(); await nghi();
+  kq.tat = { goi: goiTen(d, 'atelier.tat').map(x => x.a.name), ghim: d.g.__ghim.slice(), hub: !!d.chay('VGB_HUB["AT:ATL-00002"]') };
+  /* 8. Người không có vai Thu mua (vd. Kế toán thấy phân hệ qua Công nợ): không có nút + Tạo app. */
+  const e = appMoi({ duoc: false });
+  e.chay('go(function () { scrNhom(vgbNhomTheoKhoa("TM")); })'); await nghi(); await nghi();
+  kq.khong_quyen = { an_nut: e.chay('document.querySelector("[data-attao]").style.display') === 'none',
+    chu: e.chay('document.getElementById("atlDs").innerHTML').indexOf('chưa có vai Thu mua') >= 0 };
+  kq.no_nen = NO_NEN;
+  process.stdout.write(JSON.stringify(kq));
+})().catch(function (e) { process.stdout.write(JSON.stringify({ loi: String(e && e.stack || e) })); });

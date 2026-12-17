@@ -608,6 +608,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_gia_mua_884,
 	# v889 Vagabond Atelier Core: app cá nhân bằng tiếng Việt, thử Thu mua (anh Việt giao 17/12/2026, #825).
 	thu_atelier_889,
+	thu_atelier_890,
 )
 
 
