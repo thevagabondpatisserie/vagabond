@@ -58,8 +58,12 @@ test('Ba bộ đệm hữu hạn, đúng độ dài, không clipping và về im
 test('Đủ bảy hình WebP trong app, mã không cần thư viện ngoài, không gọi mạng', () => {
   const path = require('node:path'), goc = path.resolve(__dirname, '..', '..', '..', 'public');
   for (const ten of Object.keys(HINH)) assert.equal(fs.readFileSync(path.join(goc, 'images', 'ban_dong_hanh', 'toan-man', ten + '.webp')).toString('latin1', 8, 12), 'WEBP');
+  for (const k of ['suoi', 'thac', 'chua', 'sen']) for (const h of ['', '-nho']) assert.equal(fs.readFileSync(path.join(goc, 'images', 'ban_dong_hanh', 'nen', k + h + '.webp')).toString('latin1', 8, 12), 'WEBP', k + h);
   const js = fs.readFileSync(path.join(goc, 'js', 'tinh_tam_toan_man.js'), 'utf8');
-  assert.ok(/#vgbtt-loi\{position:absolute;z-index:2;top:calc\(env\(safe-area-inset-top\)/.test(js), 'khối lỗi phải nằm trong vùng nhìn thấy, trên canvas');
+  assert.ok(Object.keys(globalThis.NEN_TINH_TAM.NEN).join() === 'suoi,thac,chua,sen,tron' && globalThis.NEN_TINH_TAM.hopLe('xx') === 'suoi', 'bốn nền và nền trơn, lạ thì về Dòng suối');
+  assert.ok(js.includes('nenTT.go()') && js.includes("global.NEN_TINH_TAM.gan(san"), 'mở thì gắn nền, đóng thì gỡ');
+  assert.ok(js.includes("'.webp'+PHIEN()") && !js.includes('module.exports=api;\n})'), 'ảnh kèm số phiên bản');
+  assert.ok(/#vgbtt-loi\{position:absolute;z-index:6;top:calc\(env\(safe-area-inset-top\)/.test(js), 'khối lỗi phải nằm trong vùng nhìn thấy, trên canvas');
   assert.ok(!/https?:\/\//.test(js)); assert.ok(js.includes('safe-area-inset-top')); new vm.Script(js);
 });
 test('5 chạm nhanh trượt từng hạt 220 ms, đủ 5 hạt và 5 tiếng', () => {

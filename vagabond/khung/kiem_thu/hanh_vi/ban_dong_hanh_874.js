@@ -175,7 +175,7 @@ ca('Góc tĩnh: chỉ hiện khi máy chủ trả phần mới; hai ô dùng hì
   dung('không phần mới: không Góc tĩnh', g.bdhGocTinh({}) === '');
   var html = g.bdhGocTinh({ ban_dong_hanh: { ma: '', so_ca: 0 } });
   dung('hai ô', dem(html, 'data-bdhtinh=') === 2 && html.indexOf('Lần chuỗi tịnh tâm') >= 0 && html.indexOf('Gõ mõ tịnh khẩu') >= 0);
-  dung('hình webp mới của bạn cá và hạt cái', html.indexOf('toan-man/ca-nghi.webp') >= 0 && html.indexOf('toan-man/cai-mo.webp') >= 0 && html.indexOf('tinh-tam/') < 0);
+  dung('hình webp mới của bạn cá và hạt cái', html.indexOf('toan-man/ca-nghi.webp?v=875') >= 0 && html.indexOf('toan-man/cai-mo.webp?v=875') >= 0 && html.indexOf('tinh-tam/') < 0);
   dung('loại lạ không mở', g.bdhTinhTam('xx') === undefined);
   var nap = [], mo = [], loi = [];
   g.inNapJs = function (d) { nap.push(d); return Promise.resolve(1); };
