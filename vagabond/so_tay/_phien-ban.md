@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v878
+- Đối soát thẻ tín dụng: dòng Meta tự nối với bút toán Chi phí Meta
+
 ## v877
 - Món nước pha tại quầy trừ nguyên liệu theo công thức
 - Xuất kho phục vụ bán hàng: chốt bao bì, nguyên liệu tại điểm bán

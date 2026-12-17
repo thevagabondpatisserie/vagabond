@@ -29280,7 +29280,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '877';
+var APPVER = '878';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -67849,6 +67849,7 @@ function dsvnTheTD(k) {
         return '<div style="display:flex;justify-content:space-between;font-size:13.5px;padding:4px 0"><span>' + r[0] + '</span><b>' + money(r[1]) + ' đ</b></div>';
       }).join('') +
     '<div style="font-size:12.5px;color:' + (k.du ? '#067647' : '#b42318') + ';margin-top:4px">' + (k.du ? '✓ Phương trình số dư khớp.' : h(k.ghi_chu)) + '</div>' +
+    (k.ban_goc ? '<div style="font-size:13px;color:#475467;margin-top:4px">Bảng gõ tay không có dư nợ; số trên lấy từ sao kê gốc ' + h(k.ban_goc) + '.</div>' : '') +
     '<div style="font-size:12.5px;color:#475467;margin-top:4px">Trả nợ thẻ không phải chi phí lần nữa; chi phí nằm ở từng giao dịch mua.</div></div>';
 }
 
