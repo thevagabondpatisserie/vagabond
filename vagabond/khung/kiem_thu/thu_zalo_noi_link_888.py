@@ -68,12 +68,12 @@ def _gui():
 	c, gui = _Cache(), []
 	from vagabond import lien_ket_app
 	with patch.object(zr.frappe, "cache", lambda: c), \
-			patch.object(kz, "_gui_zalo", lambda cid, tin: gui.append((cid, tin)) or ("Đã gửi", "")), \
+			patch.object(kz, "_gui_zalo", lambda cid, tin, bot=None: gui.append((cid, tin, bot)) or ("Đã gửi", "")), \
 			patch.object(lien_ket_app, "goc_app", lambda: "https://app.vi-du.vn"), \
 			patch("secrets.token_urlsafe", lambda n: MA_LINK):
 		zr.gui_link("u-moi", "2", "Lan Kho")
 	la("lưu", c.d.get("vgb_zr_link:" + MA_LINK), {"chat_id": "u-moi", "bot": "2", "ten": "Lan Kho"})
-	la("gửi đúng chat", gui[0][0], "u-moi")
+	la("gửi đúng chat, đúng bot đã nhận tin (Codex #854)", (gui[0][0], gui[0][2]), ("u-moi", "2"))
 	dung("tin có link màn nối", "https://app.vi-du.vn/nhan-tin-viec-qua-zalo?noi=" + MA_LINK in gui[0][1])
 
 
@@ -86,6 +86,23 @@ def _noi_link(bang, c, user, ma, xep):
 			lambda: zr.noi_bang_link(ma))
 
 
+@ca("v888 Codex #854: chat chưa nối đã rời danh sách 20 chat mới: link, mã sai, mã nhóm vẫn gửi bằng ĐÚNG bot đã nhận tin, không đoán bot chính")
+def _dung_bot():
+	goi = []
+	f = kz.frappe
+	with patch.object(kz, "_goi", lambda m, b, bot="1", token=None: goi.append((b["chat_id"], bot)) or ("Đã gửi", "", {})), \
+			patch.object(kz, "_bot_chat", lambda cid: "1"), \
+			patch.object(f, "cache", lambda: _Cache()), \
+			patch.object(f, "log_error", lambda *a, **k: None, create=True):
+		from vagabond import lien_ket_app
+		with patch.object(lien_ket_app, "goc_app", lambda: "https://app.vi-du.vn"), patch.object(zr, "_co_bang", lambda: True):
+			zr.gui_link("u-ngoai-ds", "2", "Lan")
+			zr.tra_loi("u-ngoai-ds", None, "3")
+			kz.chao_nhom("g-ngoai-ds", "2")
+			kz._gui_zalo("g-co-dong", "tin thường")
+	la("bot đúng từng tin", goi, [("u-ngoai-ds", "2"), ("u-ngoai-ds", "3"), ("g-ngoai-ds", "2"), ("g-co-dong", "1")])
+
+
 @ca("v888 noi_bang_link: nối người đang đăng nhập với Zalo của link, đúng bot; link dùng một lần; bỏ mã 4 số còn treo")
 def _noi():
 	for c in (_Cache(), _CacheRedis()):
@@ -95,7 +112,7 @@ def _noi():
 		c.set_value("vgb_zr_ma:4821", "kho@vi-du.vn")
 		la("trả màn đã nối", _noi_link(bang, c, "kho@vi-du.vn", MA_LINK, xep), {"da_noi": 1})
 		la("ghi đúng người, Zalo, bot", [(r["user"], r["chat_id"], r["bot"], r["bat"]) for r in bang.dong], [("kho@vi-du.vn", "u-moi", "3", 1)])
-		la("bot nhắn Đã nối", xep, [("vagabond.zalo_rieng.tra_loi", {"queue": "short", "chat_id": "u-moi", "user": "kho@vi-du.vn"})])
+		la("bot nhắn Đã nối", xep, [("vagabond.zalo_rieng.tra_loi", {"queue": "short", "chat_id": "u-moi", "user": "kho@vi-du.vn", "bot": "3"})])
 		la("mã 4 số còn treo bị bỏ", (c.get_value("vgb_zr_ma:4821"), c.get_value("vgb_zr_nguoi:kho@vi-du.vn")), (None, None))
 		try:
 			_noi_link(bang, c, "khac@vi-du.vn", MA_LINK, [])

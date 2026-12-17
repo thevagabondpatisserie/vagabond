@@ -1362,14 +1362,17 @@ def goi_gui(chat_id, tin, anh=None):
 	return "sendMessage", {"chat_id": str(chat_id), "text": tin}
 
 
-def _gui_zalo(chat_id, tin, anh=None):
+def _gui_zalo(chat_id, tin, anh=None, bot=None):
+	# v888 (Codex #854): tin trả lời ngay trong chat riêng (link nối, mã sai, đã nối) truyền
+	# thẳng bot vừa nhận tin. Chat chưa nối không có dòng nơi nhận và có thể đã rời danh
+	# sách 20 chat mới, khi đó _bot_chat đoán bot chính, mà người đó chưa từng nhắn bot chính.
 	# v606: mọi đường gửi (gửi ngay, xả giờ im, trả lời mã nhóm, gửi thử) đi qua
 	# đây, nên chọn bot ở đây theo một nguồn duy nhất bot_cua_chat.
 	# Codex #492 (P2): chưa đọc được bot của nhóm thì chưa gửi gì, trả MANG_LOI để
 	# hàng đợi gửi lại sau, không gửi bằng bot khác (bot không ở trong nhóm thì Zalo
 	# từ chối, tin ghi Lỗi và mất). Lỗi làm chết giao dịch vẫn đi lên như mọi chỗ khác.
 	try:
-		bot = _bot_chat(chat_id)
+		bot = ma_bot(bot) if bot is not None and str(bot).strip() else _bot_chat(chat_id)
 	except Exception as e:
 		if chet_giao_dich(e):
 			raise
@@ -1902,7 +1905,7 @@ def nhan():
 		frappe.db.commit()
 	if noi:
 		try:
-			frappe.enqueue("vagabond.zalo_rieng.tra_loi", queue="short", chat_id=noi[0], user=noi[1])
+			frappe.enqueue("vagabond.zalo_rieng.tra_loi", queue="short", chat_id=noi[0], user=noi[1], bot=bot)
 		except Exception:
 			frappe.log_error("Chưa xếp được tin trả lời nối Zalo riêng %s." % ma_ngan(noi[0]), "kenh_zalo: noi rieng loi")
 	if gui_link:
@@ -1912,16 +1915,17 @@ def nhan():
 			frappe.log_error("Chưa xếp được link nối Zalo riêng %s." % ma_ngan(gui_link[0]), "kenh_zalo: link rieng loi")
 	if chao:
 		try:
-			frappe.enqueue("vagabond.kenh_zalo.chao_nhom", queue="short", chat_id=moi["chat_id"])
+			frappe.enqueue("vagabond.kenh_zalo.chao_nhom", queue="short", chat_id=moi["chat_id"], bot=bot)
 		except Exception:
 			frappe.log_error("Chưa xếp được tin trả lời mã nhóm Zalo %s." % ma_ngan(moi["chat_id"]), "kenh_zalo: chao loi")
 	return {"ok": True}
 
 
-def chao_nhom(chat_id):
+def chao_nhom(chat_id, bot=None):
 	"""Worker (v591): trả lời nhóm vừa @nhắc bot bằng mã nhóm. Lỗi chỉ ghi mã ngắn,
 	không ghi mã chat đầy đủ hay token."""
-	tt, loi = _gui_zalo(chat_id, soan_chao(ma_ngan(chat_id)))
+	# v888 (Codex #854, cùng loại): trả lời bằng đúng bot vừa được @nhắc trong nhóm.
+	tt, loi = _gui_zalo(chat_id, soan_chao(ma_ngan(chat_id)), bot=bot)
 	if tt != "Đã gửi":
 		frappe.log_error("Chưa gửi được tin trả lời mã nhóm Zalo %s: %s" % (ma_ngan(chat_id), loi), "kenh_zalo: chao loi")
 

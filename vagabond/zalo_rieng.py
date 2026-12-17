@@ -399,7 +399,8 @@ def gui_link(chat_id, bot=None, ten_zalo=""):
 	ma_link = secrets.token_urlsafe(18)
 	frappe.cache().set_value(_khoa_link(ma_link), {"chat_id": str(chat_id).strip(), "bot": str(bot or "1"),
 		"ten": str(ten_zalo or "")[:80]}, expires_in_sec=LINK_SONG_GIAY)
-	tt, loi = kenh_zalo._gui_zalo(chat_id, soan_link_noi(link_noi(lien_ket_app.goc_app(), ma_link)))
+	# Codex #854: gửi bằng ĐÚNG bot vừa nhận tin (chat chưa nối, có thể đã rời danh sách 20 chat).
+	tt, loi = kenh_zalo._gui_zalo(chat_id, soan_link_noi(link_noi(lien_ket_app.goc_app(), ma_link)), bot=bot)
 	if tt != "Đã gửi":
 		frappe.log_error("Chưa gửi được link nối Zalo riêng %s: %s" % (kenh_zalo.ma_ngan(chat_id), loi),
 			"zalo_rieng: gui link")
@@ -441,7 +442,7 @@ def noi_bang_link(noi=None):
 		c.delete_value(_khoa_nguoi(u))
 	_noi_chat(u, d["chat_id"], d.get("bot"))
 	try:
-		frappe.enqueue("vagabond.zalo_rieng.tra_loi", queue="short", chat_id=d["chat_id"], user=u)
+		frappe.enqueue("vagabond.zalo_rieng.tra_loi", queue="short", chat_id=d["chat_id"], user=u, bot=d.get("bot"))
 	except Exception:
 		frappe.log_error("Chưa xếp được tin báo đã nối Zalo riêng.", "zalo_rieng: noi link")
 	return cua_toi()
@@ -455,14 +456,15 @@ def bo_tin_cho(chat_id):
 		(kenh_zalo.BO_QUA, DOI_CHU, now_datetime(), str(chat_id), kenh_zalo.CHO_GUI, kenh_zalo.HOAN_GOM))
 
 
-def tra_loi(chat_id, user):
-	"""Worker: bot trả lời trong chat riêng sau khi có người gửi mã."""
+def tra_loi(chat_id, user, bot=None):
+	"""Worker: bot trả lời trong chat riêng sau khi có người gửi mã hay bấm nối bằng link.
+	bot: bot vừa nhận tin (Codex #854), để mã sai từ Zalo chưa nối vẫn trả lời đúng bot."""
 	from vagabond import kenh_zalo
 	if user:
 		tin = soan_da_noi(frappe.db.get_value("User", user, "full_name") or user, list(bo_phan_nhan(_phong_ban(user))))
 	else:
 		tin = soan_ma_sai()
-	tt, loi = kenh_zalo._gui_zalo(chat_id, tin)
+	tt, loi = kenh_zalo._gui_zalo(chat_id, tin, bot=bot)
 	if tt != "Đã gửi":
 		frappe.log_error("Chưa trả lời được chat riêng Zalo %s: %s" % (kenh_zalo.ma_ngan(chat_id), loi),
 			"zalo_rieng: tra loi")
