@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v889
+- Báo máy hỏng ngay trong Kiểm kê
+- Thêm máy bằng ảnh tem, lọc theo nhóm máy, các bước vệ sinh
+
 ## v887
 - Chụp trang sổ công thức thành phiếu
 

@@ -7,15 +7,23 @@
  "field_order": [
   "ten_may",
   "loai",
+  "nhom",
   "diem",
   "ten_diem",
   "bo_phan_dung",
+  "bo_phan_cu",
   "cho_dat",
   "chu_ky_ngay",
   "lan_ve_sinh_truoc",
   "tho",
   "tai_san",
   "anh",
+  "anh_tem",
+  "hang",
+  "model",
+  "cong_suat",
+  "so_seri",
+  "bao_hanh_toi",
   "ngung",
   "ghi_chu"
  ],
@@ -29,10 +37,15 @@
   },
   {
    "fieldname": "loai",
-   "fieldtype": "Select",
+   "fieldtype": "Data",
    "label": "Loại máy",
-   "options": "Tủ đông\nTủ mát\nMáy lạnh\nDàn nóng\nKhác",
    "in_list_view": 1
+  },
+  {
+   "fieldname": "nhom",
+   "fieldtype": "Select",
+   "label": "Nhóm máy",
+   "options": "Tủ lạnh, tủ đông\nMáy lạnh\nLò nướng\nMáy bếp\nPha chế\nDụng cụ làm bánh\nKhác"
   },
   {
    "fieldname": "diem",
@@ -48,9 +61,15 @@
   },
   {
    "fieldname": "bo_phan_dung",
-   "fieldtype": "Select",
-   "label": "Bộ phận dùng",
-   "options": "Cửa hàng\nBếp\nKho"
+   "fieldtype": "Link",
+   "label": "Bộ phận dùng (Nhân sự)",
+   "options": "Department"
+  },
+  {
+   "fieldname": "bo_phan_cu",
+   "fieldtype": "Data",
+   "label": "Bộ phận cũ (trước v889)",
+   "read_only": 1
   },
   {
    "fieldname": "cho_dat",
@@ -85,6 +104,36 @@
    "label": "Ảnh máy"
   },
   {
+   "fieldname": "anh_tem",
+   "fieldtype": "Data",
+   "label": "Ảnh tem"
+  },
+  {
+   "fieldname": "hang",
+   "fieldtype": "Data",
+   "label": "Hãng"
+  },
+  {
+   "fieldname": "model",
+   "fieldtype": "Data",
+   "label": "Model"
+  },
+  {
+   "fieldname": "cong_suat",
+   "fieldtype": "Data",
+   "label": "Công suất"
+  },
+  {
+   "fieldname": "so_seri",
+   "fieldtype": "Data",
+   "label": "Số seri"
+  },
+  {
+   "fieldname": "bao_hanh_toi",
+   "fieldtype": "Date",
+   "label": "Bảo hành tới"
+  },
+  {
    "fieldname": "ngung",
    "fieldtype": "Check",
    "label": "Ngưng dùng"
@@ -96,7 +145,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-16 14:30:00.000000",
+ "modified": "2026-12-17 17:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Thiet Bi",

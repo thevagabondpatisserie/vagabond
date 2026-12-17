@@ -29631,7 +29631,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '887';
+var APPVER = '889';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -63030,6 +63030,13 @@ function tbiCauHan(d) {
   return 'Hạn vệ sinh ' + h(dmy(d.han)) + tu + ', ' + h(d.cau_han) + '.';
 }
 
+/* Các bước vệ sinh: máy chủ gửi kèm chi tiết máy (d.buoc); máy cũ chưa có thì theo loại, rồi theo nhóm. THUẦN. */
+function tbiBuoc(d) {
+  var c = TBI.cai || {};
+  var ra = (d.buoc && d.buoc.length) ? d.buoc : ((c.buoc || {})[d.loai] || (c.buoc_nhom || {})[d.nhom || tbiNhomCua(d.loai, c)]);
+  return (ra && ra.length) ? ra : ['Lau sạch bề mặt, kiểm dây điện, ổ cắm, ghi chỗ cần sửa.'];
+}
+
 /* Bảo hành: còn hay hết so với hôm nay. THUẦN theo ngày truyền vào. */
 function tbiBaoHanh(d, homNay) {
   if (!d || !d.bao_hanh_toi) return null;
@@ -63047,8 +63054,7 @@ async function tbiBaoHongNhanh() {
   if (!tbiConDung(dau)) return;
   var ds = (kq.ds || []).filter(function (x) { return !x.ngung; });
   if (!ds.length) return toast('Chưa khai máy nào. Kho khai máy ở Kiểm kê > Thiết bị và bảo trì.', 5000);
-  var diemNay = (TBI.cai && TBI.cai.diem_nay) || '';
-  ds.sort(function (a, b) { return (a.diem === diemNay ? 0 : 1) - (b.diem === diemNay ? 0 : 1) || String(a.ten_may).localeCompare(String(b.ten_may)); });
+  ds.sort(function (a, b) { return String(a.ten_diem || '').localeCompare(String(b.ten_diem || '')) || String(a.ten_may).localeCompare(String(b.ten_may)); });
   sheet('Máy nào bị hỏng?', ds.map(function (x) {
     return { value: x.name, label: x.ten_may, phu: x.ten_diem + (x.cho_dat ? ' · ' + x.cho_dat : '') + (x.tt === 'Đang hỏng' ? ' · đang báo hỏng' : ''),
       img: x.anh || '', icon: x.anh ? '' : (TBI_IC[x.loai] || TBI_IC_NHOM[x.nhom] || '🔧'), tim: [x.hang, x.model, x.loai, x.nhom].join(' ') };
@@ -63170,11 +63176,11 @@ function tbiThe(id, chu, phu, trong) {
 
 /* ---------------- khai, sửa máy ---------------- */
 var TBI_O_MAY = ['ten_may', 'loai', 'diem', 'bo_phan_dung', 'ten_bo_phan', 'cho_dat', 'chu_ky_ngay', 'lan_ve_sinh_truoc', 'tho', 'ten_tho', 'tai_san', 'anh', 'anh_tem',
-  'hang', 'model', 'cong_suat', 'so_seri', 'bao_hanh_toi', 'ngung', 'ghi_chu'];
+  'hang', 'model', 'cong_suat', 'so_seri', 'bao_hanh_toi', 'ngung', 'ghi_chu', 'nhom'];
 /* Ô máy đọc từ tem điền được. Không ghi đè ô người đã gõ; ô máy điền có viền xanh tới khi người sửa tay. */
 var TBI_O_TEM = ['ten_may', 'hang', 'model', 'cong_suat', 'so_seri', 'bao_hanh_toi'];
 var TBI_ID_O = [['tbiTen', 'ten_may'], ['tbiHang', 'hang'], ['tbiModel', 'model'], ['tbiCs', 'cong_suat'], ['tbiSeri', 'so_seri'], ['tbiBh', 'bao_hanh_toi'],
-  ['tbiCho', 'cho_dat'], ['tbiCk', 'chu_ky_ngay'], ['tbiTruoc', 'lan_ve_sinh_truoc'], ['tbiGc', 'ghi_chu']];
+  ['tbiLoaiMoi', 'loai'], ['tbiCho', 'cho_dat'], ['tbiCk', 'chu_ky_ngay'], ['tbiTruoc', 'lan_ve_sinh_truoc'], ['tbiGc', 'ghi_chu']];
 /* Điền kết quả đọc tem vào form: chỉ ô đang trống. THUẦN trên đối tượng f. Trả số ô đã điền. */
 function tbiDienTem(f, kq) {
   var n = 0;
@@ -63189,9 +63195,10 @@ function tbiDienTem(f, kq) {
 function tbiMoForm(d) {
   tbiDau(true);
   var f = { name: '', ten_may: '', loai: '', diem: '', bo_phan_dung: '', ten_bo_phan: '', cho_dat: '', chu_ky_ngay: '', lan_ve_sinh_truoc: '', tho: '', ten_tho: '', tai_san: '',
-    anh: '', anh_tem: '', hang: '', model: '', cong_suat: '', so_seri: '', bao_hanh_toi: '', ngung: 0, ghi_chu: '', ai: {} };
+    anh: '', anh_tem: '', hang: '', model: '', cong_suat: '', so_seri: '', bao_hanh_toi: '', ngung: 0, ghi_chu: '', nhom: '', ai: {} };
   if (d) TBI_O_MAY.concat(['name']).forEach(function (k) { if (d[k] != null) f[k] = d[k]; });
   if (d) f.chu_ky_ngay = String(d.chu_ky_ngay);
+  if (d) f.bo_phan_cu = d.bo_phan_cu || '';
   TBI.f = f;
   go(function () { return scrTbiSua(f.name); });
 }
@@ -63239,9 +63246,13 @@ function scrTbiSua(name) {
     '<div style="display:flex;gap:10px"><div style="flex:1;min-width:0">' + oChu('tbiCs', 'cong_suat', 'Công suất', 'Ví dụ: 350 W') + '</div>' +
     '<div style="flex:1;min-width:0">' + oChu('tbiSeri', 'so_seri', 'Số seri', 'trên tem') + '</div></div>' +
     oChu('tbiBh', 'bao_hanh_toi', 'Bảo hành tới', '', 'date') +
-    tbiNhan('Loại máy', 'chọn theo nhóm') + tbiThe('tbiLoai', f.loai, f.loai ? tbiNhomCua(f.loai, cai) : '', 'Chọn loại máy') +
+    tbiNhan('Loại máy', 'chọn theo nhóm') + (f.loai_moi
+      ? tbiThe('tbiLoai', 'Loại mới thuộc nhóm ' + f.nhom, 'bấm để chọn lại', '') +
+        '<input class="nt" id="tbiLoaiMoi" maxlength="40" placeholder="Gõ tên loại, ví dụ Máy đánh trứng" value="' + h(f.loai) + '" style="height:46px;margin-top:8px">'
+      : tbiThe('tbiLoai', f.loai, f.loai ? (f.nhom || tbiNhomCua(f.loai, cai)) : '', 'Chọn loại máy')) +
     tbiNhan('Điểm đặt máy') + tbiThe('tbiDiem', tenDiem, '', 'Chọn điểm') +
-    tbiNhan('Bộ phận dùng máy', 'nhận tin khi máy hỏng, quá hạn') + tbiThe('tbiBp', f.ten_bo_phan || f.bo_phan_dung, '', 'Chọn bộ phận (theo Nhân sự)') +
+    tbiNhan('Bộ phận dùng máy', 'nhận tin khi máy hỏng, quá hạn') + tbiThe('tbiBp', f.ten_bo_phan || f.bo_phan_dung,
+      (!f.bo_phan_dung && f.bo_phan_cu) ? 'Khai trước đây: ' + f.bo_phan_cu + '. Chọn lại theo Nhân sự' : '', 'Chọn bộ phận (theo Nhân sự)') +
     tbiNhan('Chỗ đặt', 'để Kho tìm nhanh') + '<input class="nt" id="tbiCho" maxlength="140" placeholder="Ví dụ: góc trái cạnh bồn rửa" value="' + h(f.cho_dat) + '" style="height:46px">' +
     tbiNhan('Vệ sinh bao nhiêu ngày một lần', '0 là không nhắc') +
     '<input class="nt" id="tbiCk" inputmode="numeric" placeholder="' + h(f.loai && cai.chu_ky[f.loai] != null ? cai.chu_ky[f.loai] + ' (mặc định của ' + f.loai.toLowerCase() + ')' : 'Ví dụ: 30') + '" value="' + h(f.chu_ky_ngay) + '" style="height:46px">' +
@@ -63269,21 +63280,29 @@ function scrTbiSua(name) {
     if (!u || !tbiConDung(dau) || TBI.f !== f) return;
     f.anh_tem = u; f.dang_doc = 1; f.loi_tem = ''; scrTbiSua(name);
     var kq = null;
-    try { kq = await api('vagabond.bao_tri.doc_tem', { anh: u }); } catch (e) { f.loi_tem = 'Không đọc được tem, gõ tay giúp em. (' + errMsg(e) + ')'; }
+    try { kq = await api('vagabond.bao_tri.doc_tem', { anh: u }); } catch (e) { f.loi_tem = 'Không đọc được tem, gõ tay các ô. (' + errMsg(e) + ')'; }
     f.dang_doc = 0;
     if (!tbiConDung(dau) || TBI.f !== f) return;
     tbiDocMay();
-    if (kq && !tbiDienTem(f, kq) && !f.loi_tem) f.loi_tem = 'Tem mờ hoặc không có chữ đọc được, gõ tay giúp em.';
+    if (kq && !tbiDienTem(f, kq) && !f.loi_tem) f.loi_tem = 'Tem mờ hoặc không có chữ đọc được, gõ tay các ô.';
     scrTbiSua(name);
   };
   o = bx.querySelector('#tbiLoai');
   if (o) o.onclick = function () {
     var ds = [];
-    (cai.nhom || []).forEach(function (n) { (n.loai || []).forEach(function (l) { ds.push({ value: l, label: l, phu: n.ten, icon: TBI_IC[l] || TBI_IC_NHOM[n.ten] || '🔧', tim: n.ten }); }); });
-    sheet('Chọn loại máy', ds, f.loai, function (it) { tbiDocMay(); f.loai = it.value; scrTbiSua(name); }, 'tim');
+    (cai.nhom || []).forEach(function (n) { (n.loai || []).forEach(function (l) { ds.push({ value: l + '|' + n.ten, label: l, phu: n.ten, icon: TBI_IC[l] || TBI_IC_NHOM[n.ten] || '🔧', tim: n.ten }); }); });
+    ds.push({ value: '|', label: 'Loại khác, gõ tên', phu: 'Loại chưa có trong danh sách: chọn nhóm rồi gõ tên', icon: '✏️', tim: 'khac moi' });
+    sheet('Chọn loại máy', ds, f.loai ? f.loai + '|' + (f.nhom || tbiNhomCua(f.loai, cai)) : '', function (it) {
+      tbiDocMay();
+      var i = it.value.indexOf('|');
+      if (i > 0) { f.loai = it.value.slice(0, i); f.nhom = it.value.slice(i + 1); f.loai_moi = 0; return scrTbiSua(name); }
+      sheet('Loại mới thuộc nhóm nào?', (cai.nhom || []).map(function (n) { return { value: n.ten, label: n.ten, phu: (n.loai || []).slice(0, 3).join(', '), icon: TBI_IC_NHOM[n.ten] || '🔧' }; }), f.nhom,
+        function (n) { f.nhom = n.value; f.loai = ''; f.loai_moi = 1; scrTbiSua(name); });
+    }, 'tim');
   };
   o = bx.querySelector('#tbiBp');
   if (o) o.onclick = function () {
+    if (!(cai.bo_phan || []).length) return toast('Chưa có bộ phận nào. Khai ở Cài đặt chấm công > Bộ phận rồi quay lại.', 6000);
     sheet('Bộ phận dùng máy', (cai.bo_phan || []).map(function (x) { return { value: x.ma, label: x.ten, phu: x.mo_ta || '' }; }), f.bo_phan_dung,
       function (it) { tbiDocMay(); f.bo_phan_dung = it.value; f.ten_bo_phan = it.label; scrTbiSua(name); }, 'tim');
   };
@@ -63363,7 +63382,7 @@ function scrTbiGhi(may, loai) {
   }
   b += '<div class="card" style="padding:12px 14px">';
   if (loai === 'Vệ sinh') {
-    var buoc = ((TBI.cai.buoc || {})[d.loai]) || ['Xả đá, vệ sinh dàn lạnh, lau gioăng cửa, quét bụi dàn nóng, kiểm quạt.'];
+    var buoc = tbiBuoc(d);
     b += '<div style="font-size:14px;font-weight:700;color:#1f2937">Các bước vệ sinh ' + h(String(d.loai).toLowerCase()) + '</div>' +
       '<ol style="margin:6px 0 4px;padding-left:22px;font-size:14px;line-height:1.55;color:#374151">' + buoc.map(function (x) { return '<li style="margin:2px 0">' + h(x) + '</li>'; }).join('') + '</ol>' +
       '<div class="mut" style="font-size:13px">Chụp cùng một góc trước và sau khi làm.</div>' +
@@ -63386,7 +63405,7 @@ function scrTbiGhi(may, loai) {
       b += tbiNhan('Trong tủ còn hàng không?') + tbiChipChon('con_hang', ['Còn hàng, cần chuyển', 'Không còn hàng'], g.con_hang || '');
       if (g.con_hang === 'Còn hàng, cần chuyển') {
         b += '<div style="margin-top:6px;padding:9px 11px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;font-size:13.5px;line-height:1.5;color:#7a3306">' +
-          'Bộ phận ' + h(d.ten_bo_phan || d.bo_phan_dung) + ' nhận việc <b>Chuyển hàng sang tủ khác</b> ngay trong Việc cần làm. Hàng đã hư thì lập phiếu xuất huỷ như cũ, lý do Tủ hỏng.</div>';
+          'Bộ phận ' + h(d.ten_bo_phan || d.bo_phan_dung) + ' nhận tin Zalo <b>chuyển hàng sang tủ khác ngay</b> cùng tin báo hỏng. Hàng đã hư thì lập phiếu xuất huỷ như cũ, lý do Tủ hỏng.</div>';
       }
     }
   }

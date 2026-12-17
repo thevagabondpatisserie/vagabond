@@ -594,6 +594,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_ke_hoach_mua_881,
 	# v838 sổ Thiết bị và bảo trì: tủ đông, tủ mát, máy lạnh của Kho (anh Việt chọn hướng B 16/12/2026, #804).
 	thu_bao_tri_838,
+	thu_bao_tri_tem_889,
 	# v839 Việc cần làm: người mới, onboard bị trả lại chỉ tới người đề xuất; hồ sơ của bạn (Thu mua báo 16/12/2026).
 	thu_viec_dung_nguoi_839,
 	# v854 bản tin Có gì mới trong app, việc theo bộ phận, cùng nguồn _phien-ban.md (anh Việt 16/12/2026).
