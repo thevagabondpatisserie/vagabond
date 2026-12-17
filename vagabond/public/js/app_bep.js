@@ -46763,8 +46763,7 @@ async function lcGiaiZip(f, dem) {
     if (dv.getUint32(i, true) === 0x06054b50) { cuoi = i; break; }
   }
   if (cuoi < 0) throw new Error('tệp ' + f.name + ' không phải tệp zip hay đã hỏng.');
-  var n = dv.getUint16(cuoi + 10, true), p = dv.getUint32(cuoi + 16, true), ra = [], td = new TextDecoder();
-  if (n > LC_ZIP_TOI_DA_TO) throw new Error('tệp zip có ' + n + ' tệp, quá ' + LC_ZIP_TOI_DA_TO + '. Tải từng phần từ MB.');
+  var n = dv.getUint16(cuoi + 10, true), p = dv.getUint32(cuoi + 16, true), ra = [], td = new TextDecoder(), soTep = 0;
   for (var k = 0; k < n; k++) {
     if (p + 46 > buf.length || dv.getUint32(p, true) !== 0x02014b50) throw new Error('tệp zip hỏng, tải lại từ MB.');
     var cach = dv.getUint16(p + 10, true), co = dv.getUint16(p + 8, true), nen = dv.getUint32(p + 20, true);
@@ -46772,6 +46771,10 @@ async function lcGiaiZip(f, dem) {
     var lt = dv.getUint16(p + 28, true), lx = dv.getUint16(p + 30, true), lg = dv.getUint16(p + 32, true), dau = dv.getUint32(p + 42, true);
     var ten = td.decode(buf.subarray(p + 46, p + 46 + lt)).replace(/\\/g, '/');
     p += 46 + lt + lx + lg;
+    /* Như máy chủ (_pdf_trong bỏ i.is_dir() trước khi đếm): mục thư mục không tính
+       vào trần số tệp (Codex #847). */
+    if (/\/$/.test(ten)) continue;
+    if (++soTep > LC_ZIP_TOI_DA_TO) throw new Error('tệp zip có hơn ' + LC_ZIP_TOI_DA_TO + ' tệp. Tải từng phần từ MB.');
     var ngan = ten.split('/').pop();
     if (!ngan || !/\.pdf$/i.test(ngan)) continue;
     if (co & 1) throw new Error('tệp zip có mật khẩu, máy chưa mở được.');

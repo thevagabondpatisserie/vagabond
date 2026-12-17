@@ -47,7 +47,7 @@ def _man():
 	r = subprocess.run(["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "unc_lo_zip_886.js")],
 		capture_output=True, text=True, timeout=120)
 	dung("bộ hành vi chạy đạt:\n" + (r.stdout + r.stderr)[-1500:], r.returncode == 0)
-	dung("đủ 25 ca", "25 ca dat, 0 ca hong" in r.stdout)
+	dung("đủ 27 ca", "27 ca dat, 0 ca hong" in r.stdout)
 
 
 @ca("v886 màn và máy chủ cùng một giới hạn zip UNC cả lô")

@@ -219,6 +219,16 @@ function hop(a) {
   g4.g.lcVeLo(loGia()); await nghi(); await g4.tl.getElementById('lcMb').onclick(); await nghi();
   la('Tải kết quả từ MB hai zip 48 MB: cộng dồn quá 80 MB, không gọi đọc', [g4.goi.length, /quá 80 MB/.test(g4.tl.body.textContent)], [0, true]);
 
+  /* Codex #847: mục thư mục không tính vào trần 200 tệp (như máy chủ). */
+  var haiTram = [{ ten: 'LC-GIA/', b: '', nen: false }]; for (var q = 0; q < 200; q++) haiTram.push({ ten: 'LC-GIA/to' + q + '.pdf', b: toGia(q) });
+  var h1 = napApp(new File([taoZip(haiTram)], '200to.zip'), { 'vagabond.lo_chi.dinh_unc_lo': daDinh });
+  h1.g.lcVeLo(loGia()); await nghi(); await h1.tl.getElementById('lcUncLo').onclick(); await nghi(); await nghi();
+  la('200 tờ trong một thư mục: nhận đủ 200 tờ', [h1.tai.length, h1.goi.length], [200, 1]);
+  haiTram.push({ ten: 'LC-GIA/to200.pdf', b: toGia(200) });
+  var h2 = napApp(new File([taoZip(haiTram)], '201to.zip'), {});
+  h2.g.lcVeLo(loGia()); await nghi(); await h2.tl.getElementById('lcUncLo').onclick(); await nghi();
+  la('201 tờ: báo hơn 200 tệp, không gửi gì', [h2.tai.length, h2.goi.length, /hơn 200 tệp/.test(h2.tl.body.textContent)], [0, 0, true]);
+
   /* v889: nút Tải kết quả từ MB chọn bảng (PDF) và zip: bảng đi đường cũ, zip gửi từng tờ. */
   var m = napApp([new File([toGia(9)], 'Ket qua giao dich.pdf', { type: 'application/pdf' }), zipGia('unc.zip', [{ ten: 'rac.bin', b: Buffer.alloc(12 * MB), nen: false }])],
     { 'vagabond.ho_so_bo_sung.nen_tep': function (ts) { return { ma: ts.tep, ten: 'Ket qua giao dich.pdf', url: '/x' }; },
