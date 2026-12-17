@@ -1118,12 +1118,9 @@ scrDxSua = sdBoc('de_xuat_ct', 'scrDxSua', scrDxSua);
 scrDxmPhieu = sdBoc('de_xuat_mon', 'scrDxmPhieu', scrDxmPhieu);
 scrTbiSua = sdBoc('thiet_bi', 'scrTbiSua', scrTbiSua);
 scrTbiGhi = sdBoc('bao_tri_ghi', 'scrTbiGhi', scrTbiGhi);
-<<<<<<< HEAD
 scrTsGiao = sdBoc('ban_giao_ts', 'scrTsGiao', scrTsGiao);
 scrTsThu = sdBoc('thu_ve_ts', 'scrTsThu', scrTsThu);
-=======
 qmtHoSo = sdBoc('meta_tru_the', 'qmtHoSo', qmtHoSo);
->>>>>>> origin/claude/meta-tru-the
 hoanMoForm = sdBocHop('hoan_tien', 'hoanMoForm', hoanMoForm);
 hoanMoFormDu = sdBocHop('hoan_du', 'hoanMoFormDu', hoanMoFormDu);
 hoanMoFormHuy = sdBocHop('hoan_huy', 'hoanMoFormHuy', hoanMoFormHuy);
