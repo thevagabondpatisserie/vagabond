@@ -42,12 +42,12 @@ def _gioi_han():
 	la("la_zip", [lc.la_zip(x) for x in ("a.zip", " A.ZIP ", "a.pdf", "zip", None)], [True, True, False, False, False])
 
 
-@ca("v886 màn (Codex #843): nạp thật 01-khung-app.js và 19-ho-so-tt.js, bấm Đính UNC cả lô chọn zip 13 MB thì tải lên và gọi đính; zip 31 MB, PDF 13 MB chặn trên màn; chưa có bảng thì báo cách tải bảng (hanh_vi/unc_lo_zip_886.js)")
+@ca("v886, v889 màn (Codex #843; zip 12 MB bị máy chủ trả 413): giải nén trên máy, gửi từng tờ; nạp thật 01-khung-app.js và 19-ho-so-tt.js, bấm Đính UNC cả lô chọn zip 13 MB thì tải lên và gọi đính; zip 31 MB, PDF 13 MB chặn trên màn; chưa có bảng thì báo cách tải bảng (hanh_vi/unc_lo_zip_886.js)")
 def _man():
 	r = subprocess.run(["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "unc_lo_zip_886.js")],
 		capture_output=True, text=True, timeout=120)
 	dung("bộ hành vi chạy đạt:\n" + (r.stdout + r.stderr)[-1500:], r.returncode == 0)
-	dung("đủ 12 ca", "12 ca dat, 0 ca hong" in r.stdout)
+	dung("đủ 19 ca", "19 ca dat, 0 ca hong" in r.stdout)
 
 
 @ca("v886 màn và máy chủ cùng một giới hạn zip UNC cả lô")
@@ -117,3 +117,11 @@ def _tu_zip():
 	chu_lt[b2] = _unc(REF, "000902", 2700000, "26880000000002")
 	ra, dinh = _chay(_lo(), z, chu_lt, REF)
 	la("tờ lệch tiền không đính, báo lại", (len(dinh), len(ra["unc_bo"])), (1, 1))
+
+
+@ca("v889 tên tệp zip UNC cả lô gộp lại: bỏ đường dẫn, luôn đuôi .zip, rỗng thì theo mã lô")
+def _ten_zip():
+	la("giữ tên", lc.ten_zip_unc_lo("UNC_LC-261299-001.zip", "LC-1"), "UNC_LC-261299-001.zip")
+	la("bỏ đường dẫn", lc.ten_zip_unc_lo("C:\\tai ve\\unc.ZIP", "LC-1"), "unc.ZIP")
+	la("thêm đuôi", lc.ten_zip_unc_lo("unc", "LC-1"), "unc.zip")
+	la("rỗng", lc.ten_zip_unc_lo("  ", "LC-1"), "UNC-lo-LC-1.zip")

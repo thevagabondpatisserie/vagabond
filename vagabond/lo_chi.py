@@ -1956,7 +1956,7 @@ def gui_bgd(ma, ban):
 
 
 @frappe.whitelist(methods=["POST"])
-def dinh_unc_lo(ma, tep=None):
+def dinh_unc_lo(ma, tep=None, zip_ten=None):
 	"""Đính UNC cả lô (bảng kê MB của cả lô). Chỉ lưu nội bộ, không gửi NCC.
 
 	Chỉ nhận tệp chính người bấm vừa tải lên và chưa gắn vào chứng từ khác:
@@ -1971,6 +1971,14 @@ def dinh_unc_lo(ma, tep=None):
 	if not cint(lo.xuat_ban):
 		frappe.throw("Lô chưa xuất tệp MB nên chưa có UNC cả lô. Xuất tệp, chuyển trên MB rồi mới đính.")
 	ds = hs._tep_hop_le(tep)
+	if zip_ten:
+		# v889 (anh Việt 17/12/2026): máy chủ chặn mọi tệp tải lên quá mức Cài
+		# đặt hệ thống (mã 413) trước khi tới mã này, nên zip 12 MB không lên
+		# được. Trình duyệt giải nén, tải từng tờ PDF; ở đây gộp lại thành zip.
+		gop, to_tam = _zip_tu_to(lo, ds, zip_ten)
+		ds = [gop]
+	else:
+		to_tam = []
 	if len(ds) != 1:
 		frappe.throw("Chọn đúng một tệp UNC cả lô.")
 	f = frappe.db.get_value("File", ds[0], ["name", "owner", "file_name", "file_size", "attached_to_doctype", "attached_to_name"], as_dict=True)
@@ -1990,6 +1998,9 @@ def dinh_unc_lo(ma, tep=None):
 		if loi:
 			frappe.throw(loi)
 	frappe.db.set_value("File", f.name, {"attached_to_doctype": DT, "attached_to_name": lo.name, "is_private": 1}, update_modified=False)
+	# Tờ lẻ tạm chỉ xoá khi đã đọc, đính xong: lỗi giữa chừng thì còn nguyên để thử lại.
+	for n in to_tam:
+		frappe.delete_doc("File", n, ignore_permissions=True)
 	cu = lo.get("unc_lo_tep")
 	lo.unc_lo_tep = f.name
 	lo.unc_lo_boi = frappe.session.user
@@ -2005,6 +2016,57 @@ def dinh_unc_lo(ma, tep=None):
 
 
 TEP_MB_TOI_DA = 5
+
+
+def ten_zip_unc_lo(ten, ma):
+	"""Tên tệp zip UNC cả lô gộp lại từ các tờ trình duyệt đã giải nén. THUẦN.
+	Chỉ giữ phần tên (bỏ đường dẫn), luôn đuôi .zip; tên rỗng thì theo mã lô."""
+	t = str(ten or "").replace("\\", "/").split("/")[-1].strip()
+	if not t:
+		t = "UNC-lo-%s.zip" % (ma or "")
+	return t if la_zip(t) else t + ".zip"
+
+
+def _zip_tu_to(lo, ds, zip_ten):
+	"""Gộp các tờ PDF (trình duyệt giải nén từ zip MB, tải lên từng tờ) thành
+	MỘT tệp zip gắn vào lô. Chỉ nhận tờ chính người bấm vừa tải, chưa gắn chứng
+	từ khác, đúng PDF; tổng không quá ZIP_UNC_LO_TOI_DA_MB. Tệp gộp do chính máy
+	chủ ghi nên bỏ qua trần tải lên của site (trần đó chặn người dùng gửi lên,
+	không đổi Cài đặt hệ thống). Trả (tên File zip, [tên các tờ lẻ tạm])."""
+	import io
+	import zipfile
+
+	if not ds:
+		frappe.throw("Tệp zip không có tờ uỷ nhiệm chi nào. Chọn đúng tệp zip UNC của lô.")
+	if len(ds) > ZIP_TOI_DA_TEP:
+		frappe.throw("Tệp zip có %d tờ, quá %d. Tải từng phần từ MB." % (len(ds), ZIP_TOI_DA_TEP))
+	to, tong = [], 0
+	for ten in ds:
+		f = frappe.get_doc("File", ten)
+		if f.owner != frappe.session.user or f.attached_to_doctype:
+			frappe.throw("Tờ %s không phải tờ bạn vừa tải lên cho lô. Chọn tệp zip rồi đính lại." % (f.file_name or ten))
+		b = _byte_tep(f)
+		if b[:4] != b"%PDF":
+			frappe.throw("Tờ %s không phải PDF. Chọn đúng tệp zip UNC tải từ BIZ MBBank." % (f.file_name or ten))
+		tong += len(b)
+		if tong > ZIP_UNC_LO_TOI_DA_MB * 1024 * 1024:
+			frappe.throw("Các tờ trong zip cộng lại quá %d MB. Tải UNC của lô thành nhiều phần từ BIZ MBBank." % ZIP_UNC_LO_TOI_DA_MB)
+		to.append((f.name, (f.file_name or ten).replace("\\", "/").split("/")[-1], b))
+	z = io.BytesIO()
+	dung = set()
+	with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as zz:
+		for _n, ten, b in to:
+			t, i = ten, 1
+			while t in dung:
+				i += 1
+				t = "%d-%s" % (i, ten)
+			dung.add(t)
+			zz.writestr(t, b)
+	g = frappe.get_doc({"doctype": "File", "file_name": ten_zip_unc_lo(zip_ten, lo.name), "content": z.getvalue(),
+		"is_private": 1, "attached_to_doctype": DT, "attached_to_name": lo.name})
+	g.flags.skip_file_size_check = True
+	g.insert(ignore_permissions=True)
+	return g.name, [n for n, _t, _b in to]
 ZIP_TOI_DA_TEP = 200
 ZIP_TOI_DA_BYTE = 80 * 1024 * 1024
 PDF_TOI_DA_BYTE = 8 * 1024 * 1024
@@ -2174,7 +2236,9 @@ def nap_ket_qua_mb(ma, tep=None):
 	if not cint(lo.xuat_ban):
 		frappe.throw("Lô chưa xuất tệp MB nên chưa có kết quả chuyển. Xuất tệp, chuyển trên MB rồi mới tải kết quả.")
 	ds = hs._tep_hop_le(tep)
-	if not ds or len(ds) > TEP_MB_TOI_DA:
+	# v889: trình duyệt giải nén zip UNC và gửi từng tờ, nên số tệp tới đây có
+	# thể là bảng kết quả cộng mọi tờ UNC của lô.
+	if not ds or len(ds) > TEP_MB_TOI_DA + ZIP_TOI_DA_TEP:
 		frappe.throw("Chọn từ 1 tới %d tệp tải từ BIZ MBBank (bảng kết quả lô, tệp zip UNC)." % TEP_MB_TOI_DA)
 	pdfs = []
 	for ten in ds:

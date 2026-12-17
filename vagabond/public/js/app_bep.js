@@ -29625,7 +29625,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '887';
+var APPVER = '889';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -46640,7 +46640,20 @@ function lcVeLo(lo) {
     if (loiTep) return baoTin(loiTep, 'Tệp quá nặng');
     busy(true);
     var tu;
-    try { tu = await huUpTep(fu); } catch (e) { busy(false); return baoTin('Không tải tệp lên được: ' + ((e && e.message) || '')); }
+    try {
+      /* v889: máy chủ chặn tệp tải lên quá trần Cài đặt hệ thống (mã 413, zip 12 MB
+         của anh Việt 17/12/2026). Zip thì giải nén ngay trên máy, gửi từng tờ PDF;
+         máy chủ gộp lại thành UNC cả lô. */
+      if (/\.zip$/i.test(String(fu.name || '').trim())) {
+        var to = await lcGiaiZip(fu);
+        if (!to.length) { busy(false); return baoTin('Tệp zip không có tờ PDF nào. Chọn đúng tệp zip UNC tải từ BIZ MBBank.', 'Tệp zip trống'); }
+        tu = [];
+        for (var i = 0; i < to.length; i++) tu.push(await lcUpTho(to[i]));
+        busy(false);
+        return lcGoi('dinh_unc_lo', { ma: lo.ma, tep: JSON.stringify(tu), zip_ten: fu.name }, 'Đã đính UNC cả lô');
+      }
+      tu = await huUpTep(fu);
+    } catch (e) { busy(false); return baoTin('Không tải tệp lên được: ' + ((e && e.message) || '')); }
     busy(false);
     lcGoi('dinh_unc_lo', { ma: lo.ma, tep: JSON.stringify([tu]) }, 'Đã đính UNC cả lô');
   });
@@ -46652,7 +46665,15 @@ function lcVeLo(lo) {
     if (nang) return baoTin('Tệp ' + nang.name + ' nặng quá 30 MB nên máy không nhận. Tải từng phần từ MB.', 'Tệp quá nặng');
     busy(true);
     var tu = [];
-    try { for (var i = 0; i < ds.length; i++) tu.push(await huUpTep(ds[i])); } catch (e) { busy(false); return baoTin('Không tải tệp lên được: ' + ((e && e.message) || '')); }
+    try {
+      for (var i = 0; i < ds.length; i++) {
+        /* v889: zip UNC giải nén trên máy, gửi từng tờ (tránh trần tải lên mã 413). */
+        if (/\.zip$/i.test(String(ds[i].name || '').trim())) {
+          var to = await lcGiaiZip(ds[i]);
+          for (var j = 0; j < to.length; j++) tu.push(await lcUpTho(to[j]));
+        } else tu.push(await huUpTep(ds[i]));
+      }
+    } catch (e) { busy(false); return baoTin('Không tải tệp lên được: ' + ((e && e.message) || '')); }
     busy(false);
     lcGoi('nap_ket_qua_mb', { ma: lo.ma, tep: JSON.stringify(tu) }, 'Đã đọc kết quả MB');
   });
@@ -46700,6 +46721,59 @@ function lcKiemTepUncLo(ten, size) {
     return size > LC_ZIP_UNC_LO_MB * 1024 * 1024 ? 'Tệp zip nặng quá ' + LC_ZIP_UNC_LO_MB + ' MB nên máy không nhận. Tải UNC của lô thành nhiều phần từ BIZ MBBank.' : '';
   }
   return size > 12 * 1024 * 1024 ? 'Tệp nặng quá 12 MB nên máy không nhận. Chọn tệp zip UNC tải từ BIZ MBBank (nhận tới ' + LC_ZIP_UNC_LO_MB + ' MB) hoặc xuất lại bản PDF nhỏ hơn.' : '';
+}
+/* v889: giải nén tệp zip ngay trên máy (đọc mục lục cuối tệp zip, nén deflate thì
+   giải bằng DecompressionStream). Trả mảng File PDF, bỏ thư mục và tệp khác PDF.
+   Không chạy mã trong tệp, chỉ đọc byte. */
+var LC_ZIP_TOI_DA_TO = 200;
+async function lcGiaiZip(f) {
+  var buf = new Uint8Array(await f.arrayBuffer()), dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  var cuoi = -1;
+  for (var i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { cuoi = i; break; }
+  }
+  if (cuoi < 0) throw new Error('tệp ' + f.name + ' không phải tệp zip hay đã hỏng.');
+  var n = dv.getUint16(cuoi + 10, true), p = dv.getUint32(cuoi + 16, true), ra = [], td = new TextDecoder();
+  if (n > LC_ZIP_TOI_DA_TO) throw new Error('tệp zip có ' + n + ' tệp, quá ' + LC_ZIP_TOI_DA_TO + '. Tải từng phần từ MB.');
+  for (var k = 0; k < n; k++) {
+    if (p + 46 > buf.length || dv.getUint32(p, true) !== 0x02014b50) throw new Error('tệp zip hỏng, tải lại từ MB.');
+    var cach = dv.getUint16(p + 10, true), co = dv.getUint16(p + 8, true), nen = dv.getUint32(p + 20, true);
+    var lt = dv.getUint16(p + 28, true), lx = dv.getUint16(p + 30, true), lg = dv.getUint16(p + 32, true), dau = dv.getUint32(p + 42, true);
+    var ten = td.decode(buf.subarray(p + 46, p + 46 + lt)).replace(/\\/g, '/');
+    p += 46 + lt + lx + lg;
+    var ngan = ten.split('/').pop();
+    if (!ngan || !/\.pdf$/i.test(ngan)) continue;
+    if (co & 1) throw new Error('tệp zip có mật khẩu, máy chưa mở được.');
+    if (dau + 30 > buf.length || dv.getUint32(dau, true) !== 0x04034b50) throw new Error('tệp zip hỏng, tải lại từ MB.');
+    var tu = dau + 30 + dv.getUint16(dau + 26, true) + dv.getUint16(dau + 28, true), du = buf.subarray(tu, tu + nen), b;
+    if (cach === 0) b = du;
+    else if (cach === 8) {
+      if (typeof DecompressionStream === 'undefined') throw new Error('trình duyệt này chưa giải nén được zip. Cập nhật trình duyệt rồi thử lại.');
+      b = new Uint8Array(await new Response(new Blob([du]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    } else throw new Error('tệp zip nén theo kiểu máy chưa đọc được.');
+    ra.push(new File([b], ngan, { type: 'application/pdf' }));
+  }
+  return ra;
+}
+/* v889: tải nguyên một tờ lên (không nén lại PDF như huUpTep: giữ đúng tờ MB). */
+async function lcUpTho(f) {
+  function ban() {
+    var fd = new FormData();
+    fd.append('file', f, f.name);
+    fd.append('is_private', '1');
+    fd.append('folder', 'Home');
+    return fetch('/api/method/upload_file', {
+      method: 'POST', credentials: 'same-origin', cache: 'no-store',
+      headers: { 'X-Frappe-CSRF-Token': csrfTok() }, body: fd
+    });
+  }
+  var r = await ban();
+  if (r.status === 400 || r.status === 403) { if (await refreshCsrf()) r = await ban(); }
+  if (r.status === 413) throw new Error('tờ ' + f.name + ' nặng quá mức máy chủ nhận.');
+  var j = {};
+  try { j = await r.json(); } catch (e) { }
+  if (!r.ok || !j.message || !j.message.file_url) throw new Error('máy chủ không nhận tờ ' + f.name + ' (mã ' + r.status + ')');
+  return { ma: j.message.name, ten: j.message.file_name || f.name, url: j.message.file_url };
 }
 function lcChonTepUncLo() {
   return new Promise(function (res) {

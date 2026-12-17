@@ -134,3 +134,48 @@ def _zip_sai():
 	man = _dinh(lo, _tep_gia("unc-886-dung.zip", z), chu)
 	la("zip đúng đính một tờ", (man["nap"]["unc_moi"], _so_unc_mb(cap)), (1, [1]))
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
+
+
+def _dinh_to(lo, ds, zip_ten, chu):
+	"""Bấm Đính UNC cả lô như màn v889: trình duyệt đã giải nén, gửi từng tờ."""
+	theo_khoa = {_khoa_pdf(b): c for b, c in chu.items()}
+	with patch.object(lc, "_chu_pdf", lambda b: chu.get(b) or theo_khoa.get(_khoa_pdf(b), "")), patch.object(lc, "_vet", lambda *a, **k: None):
+		return lc.dinh_unc_lo(lo["ma"], json.dumps(ds), zip_ten=zip_ten)
+
+
+@ca("v889 lô chi (anh Việt 17/12: zip 12 MB bị máy chủ trả 413): trình duyệt gửi từng tờ, máy chủ gộp thành zip UNC cả lô kể cả khi zip vượt trần tải lên, đính đúng tờ vào hồ sơ, xoá tờ tạm; tờ của chứng từ khác bị từ chối")
+def _to_le():
+	from frappe.core.api import file as api_file
+	from vagabond.khung.kiem_that.nen import _DA_TAO
+
+	truoc = _dem_that()
+	tien = [1410000, 2535000]
+	cap, lo, _ref, ft, chu, z, bang = _dung_lo(tien, 4)
+	_nap(lo, [_tep_gia("Ket qua giao dich - 889.pdf", bang)], chu)
+	to = []
+	with zipfile.ZipFile(io.BytesIO(z)) as zz:
+		for i in zz.infolist():
+			to.append(_tep_gia(i.filename, zz.read(i)))
+	# Tờ đã gắn chứng từ khác: từ chối, không gộp gì.
+	frappe.db.set_value("File", to[0], {"attached_to_doctype": "Vagabond Ho So TT", "attached_to_name": cap[0][1].name}, update_modified=False)
+	frappe.db.savepoint("ca889")
+	try:
+		_dinh_to(lo, to, "UNC_LO_889.zip", chu)
+		dung("tờ của chứng từ khác bị từ chối", False)
+	except frappe.ValidationError as e:
+		frappe.db.rollback(save_point="ca889")
+		dung("báo tờ không phải tờ vừa tải", "không phải tờ bạn vừa tải" in str(e))
+	frappe.db.set_value("File", to[0], {"attached_to_doctype": None, "attached_to_name": None}, update_modified=False)
+	la("chưa tờ nào vào hồ sơ", _so_unc_mb(cap), [0, 0])
+	# Trần tải lên của site nhỏ hơn zip gộp: tệp do máy chủ ghi vẫn lưu được.
+	with patch.object(api_file, "get_max_file_size", lambda: 100):
+		man = _dinh_to(lo, to, "UNC_LO_889.zip", chu)
+	la("đính hai tờ", (man["nap"]["unc_moi"], man["nap"]["chua_ref"], _so_unc_mb(cap)), (2, 0, [1, 1]))
+	ten_zip = frappe.db.get_value(lc.DT, lo["ma"], "unc_lo_tep")
+	_DA_TAO.append(("File", ten_zip))
+	g = frappe.get_doc("File", ten_zip)
+	la("UNC cả lô là zip gộp gắn vào lô", (g.file_name.startswith("UNC_LO_889"), g.attached_to_doctype, g.attached_to_name, g.is_private), (True, lc.DT, lo["ma"], 1))
+	with zipfile.ZipFile(io.BytesIO(lc._byte_tep(g))) as zz:
+		la("zip gộp đủ tờ", sorted(zz.namelist()), sorted(n for n in zipfile.ZipFile(io.BytesIO(z)).namelist()))
+	la("tờ tạm đã xoá", [frappe.db.exists("File", n) for n in to], [None] * len(to))
+	la("bản ghi thật giữ nguyên", _dem_that(), truoc)

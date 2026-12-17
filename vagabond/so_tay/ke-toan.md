@@ -1793,7 +1793,7 @@ Từ khoá: tệp zip, zip UNC, tệp quá nặng, quá 12 MB, không đính đ�
 |---|---|---|
 | Kế toán | Hồ sơ thanh toán > [[Lô chi MB: kiểm, xuất tệp, gửi UNC]] > bấm một lô | [[Đính UNC cả lô]] |
 
-BIZ MBBank tải UNC của cả lô thành một tệp zip, mỗi lệnh một tờ. Ô UNC cả lô nhận thẳng tệp zip này, tới 30 MB, không cần giải nén.
+BIZ MBBank tải UNC của cả lô thành một tệp zip, mỗi lệnh một tờ. Ô UNC cả lô nhận thẳng tệp zip này, tới 30 MB, không cần giải nén: máy tự giải nén ngay trên trình duyệt rồi gửi từng tờ, nên zip nặng hơn giới hạn tải lên của máy chủ vẫn đính được.
 
 **Các bước**
 1. Trên BIZ MBBank tải tệp zip UNC của lô về máy, giữ nguyên tệp.
@@ -1803,6 +1803,8 @@ BIZ MBBank tải UNC của cả lô thành một tệp zip, mỗi lệnh một t
 
 **Lưu ý**
 - Tệp PDF hay ảnh vẫn giới hạn 12 MB. Zip quá 30 MB thì tải UNC của lô thành nhiều phần.
+- Nút [[Tải kết quả từ MB]] cũng giải nén zip UNC trên trình duyệt như vậy.
+- Trình duyệt quá cũ không giải nén được zip thì máy báo cập nhật trình duyệt.
 - Zip không có tờ UNC nào của MB (đã giải nén rồi nén lại, ảnh chụp) thì máy từ chối.
 - Tờ UNC khác số tham chiếu lô thì máy từ chối cả tệp, không đính tờ nào.
 - Đính lại zip không đính trùng tờ đã có.
