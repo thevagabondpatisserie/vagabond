@@ -780,7 +780,7 @@ var VGB_NHOM = [
       { t: 'Xuất bỏ', p: '', keys: ['XKH'] }
     ]
   },
-  { k: 'KK', ten: 'Kiểm kê', icon: '🧮', keys: ['KK', 'STOCK', 'TONCHANG', 'TBI'] },
+  { k: 'KK', ten: 'Kiểm kê', icon: '🧮', keys: ['KK', 'STOCK', 'TONCHANG', 'BMH', 'TBI'] },
   {
     k: 'BH', ten: 'Bán hàng', icon: '🎂',
     keys: ['KBD', 'KBM', 'POS', 'HDG', 'OTP', 'KM', 'CN', 'SOTANG', 'SODU', 'DATBAN', 'DDT', 'KSK', 'BSI', 'BSIKH', 'DTREO', 'DSCK', 'PHHUY', 'BNTM', 'GMBQR', 'BTM', 'DGQ', 'TDW', 'TQV', 'DXMON', 'HTK', 'QLDT'],
@@ -1428,7 +1428,12 @@ function vgbGomNhom() {
      theo vai: ai cũng mở được để Báo hỏng; khai máy, ghi vệ sinh máy chủ kiểm vai (bao_tri.py). */
   VGB_HUB.TBI = {
     cnt: 0,
-    html: vgbODong('TBI', '🧊', 'Thiết bị và bảo trì', 'Tủ đông, tủ mát, máy lạnh: hạn vệ sinh, báo hỏng, chi phí sửa')
+    html: vgbODong('TBI', '🧊', 'Thiết bị và bảo trì', 'Tủ, lò, máy bếp, dụng cụ: hạn vệ sinh, báo hỏng, chi phí sửa')
+  };
+  /* (anh Việt 17/12/2026) Báo máy hỏng ngay trong Kiểm kê: ai cũng thấy, chọn máy rồi báo, không cần tem QR. */
+  VGB_HUB.BMH = {
+    cnt: 0,
+    html: vgbODong('BMH', '🚨', 'Báo máy hỏng', 'Chọn máy bị hỏng, Kho và bộ phận dùng máy nhận tin ngay')
   };
   VGB_HUB.NHANDC = {
     cnt: 0,
@@ -2601,6 +2606,7 @@ function vgbGo(k) {
   if (k === 'BTM') return go(scrBienTapMenu);
   if (k === 'DXMON') return go(scrDxMon);
   if (k === 'TBI') return go(scrTbi);
+  if (k === 'BMH') return tbiBaoHongNhanh();
   if (k === 'DGQ') return go(function () { scrDonGiaoQuay(); });
   if (k === 'TDW') return go(function () { scrThuDonWeb(); });
   if (k === 'TQV') return go(scrTqDot);
