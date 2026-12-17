@@ -6,8 +6,9 @@ màn báo "Tệp nặng quá 12 MB nên máy không nhận". Zip UNC cả lô (m
 tờ) thường quá 12 MB.
 
 Ca chốt:
-  - màn (lcKiemTepUncLo) và máy chủ (kiem_zip_unc_lo) cùng một giới hạn zip
-    30 MB; PDF, ảnh vẫn 12 MB; ô chọn tệp nhận zip;
+  - màn thật (hanh_vi/unc_lo_zip_886.js): bấm nút, chọn zip 13 MB thì tải lên
+    và gọi đính; zip quá 30 MB, PDF quá 12 MB chặn trên màn; màn và máy chủ
+    (kiem_zip_unc_lo) cùng một giới hạn;
   - _unc_lo_tu_zip: lô có số tham chiếu thì đính đúng tờ vào đúng hồ sơ; chưa
     có thì chỉ lưu, không đính; tờ lệch số tham chiếu hay zip không có tờ UNC
     thì từ chối, không đính tờ nào.
@@ -15,7 +16,6 @@ Dữ liệu trong ca là dữ liệu giả.
 """
 
 import io
-import json
 import os
 import subprocess
 import zipfile
@@ -42,41 +42,21 @@ def _gioi_han():
 	la("la_zip", [lc.la_zip(x) for x in ("a.zip", " A.ZIP ", "a.pdf", "zip", None)], [True, True, False, False, False])
 
 
-@ca("v886 màn: lcKiemTepUncLo cùng số với máy chủ, zip 13 MB không còn bị chặn 12 MB, ô chọn tệp nhận zip")
+@ca("v886 màn (Codex #843): nạp thật 01-khung-app.js và 19-ho-so-tt.js, bấm Đính UNC cả lô chọn zip 13 MB thì tải lên và gọi đính; zip 31 MB, PDF 13 MB chặn trên màn; chưa có bảng thì báo cách tải bảng (hanh_vi/unc_lo_zip_886.js)")
 def _man():
-	js = r"""
-const fs = require('fs'), vm = require('vm');
-const src = fs.readFileSync(process.argv[1], 'utf8');
-function layHam(ten) {
-  let dau = src.indexOf('\nfunction ' + ten + '('); dau += 1;
-  const i = src.indexOf('{', dau); let sau = 0;
-  for (let j = i; j < src.length; j++) { if (src[j] === '{') sau++; else if (src[j] === '}') { sau--; if (!sau) return src.slice(dau, j + 1); } }
-}
-const a = src.indexOf('\nvar LC_ZIP_UNC_LO_MB = ');
-const bien = src.slice(a + 1, src.indexOf('\n', a + 1));
-const ctx = vm.createContext({});
-vm.runInContext(bien + '\n' + layHam('lcKiemTepUncLo') + '\n' + layHam('lcChonTepUncLo'), ctx);
-const MB = 1048576, k = ctx.lcKiemTepUncLo;
-console.log(JSON.stringify({
-  so: ctx.LC_ZIP_UNC_LO_MB,
-  zip13: k('UNC lo.zip', 13 * MB), zip31: k('UNC lo.zip', 31 * MB), pdf13: k('a.pdf', 13 * MB), pdf5: k('a.pdf', 5 * MB),
-  nut: src.indexOf("var fu = await lcChonTepUncLo();") >= 0 && src.indexOf("lcKiemTepUncLo(fu.name, fu.size)") >= 0,
-  accept: /inp\.accept = '[^']*\.zip/.test(layHam('lcChonTepUncLo'))
-}));
-"""
-	r = subprocess.run(["node", "-e", js, os.path.join(GOI, "public", "js", "bep", "19-ho-so-tt.js")],
-		capture_output=True, text=True, timeout=60)
-	dung("node chạy được: " + r.stderr[-500:], r.returncode == 0)
-	if r.returncode:
-		return
-	o = json.loads(r.stdout)
-	la("cùng một giới hạn với máy chủ", o["so"], lc.ZIP_UNC_LO_TOI_DA_MB)
-	la("zip 13 MB không bị chặn", o["zip13"], "")
-	dung("zip 31 MB bị chặn", "quá 30 MB" in o["zip31"])
-	dung("pdf 13 MB vẫn bị chặn, câu chỉ sang zip", "12 MB" in o["pdf13"] and "zip" in o["pdf13"])
-	la("pdf 5 MB nhận", o["pdf5"], "")
-	dung("nút Đính UNC cả lô dùng ô chọn và phép kiểm mới", o["nut"])
-	dung("ô chọn tệp nhận zip", o["accept"])
+	r = subprocess.run(["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "unc_lo_zip_886.js")],
+		capture_output=True, text=True, timeout=120)
+	dung("bộ hành vi chạy đạt:\n" + (r.stdout + r.stderr)[-1500:], r.returncode == 0)
+	dung("đủ 12 ca", "12 ca dat, 0 ca hong" in r.stdout)
+
+
+@ca("v886 màn và máy chủ cùng một giới hạn zip UNC cả lô")
+def _cung_so():
+	import re
+
+	with open(os.path.join(GOI, "public", "js", "bep", "19-ho-so-tt.js"), encoding="utf-8") as f:
+		m = re.search(r"\nvar LC_ZIP_UNC_LO_MB = (\d+);", f.read())
+	la("cùng số", int(m.group(1)) if m else None, lc.ZIP_UNC_LO_TOI_DA_MB)
 
 
 def _zip(ds):
