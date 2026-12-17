@@ -128,6 +128,8 @@ def _sau_tai():
 		"Đã lên app 19/11 lúc 22:10" in k["sauTaiChu"] and "Đã đọc" in k["sauTaiChu"])
 	la("mở bảng: thôi nhấp nháy", k["thoiNhay"], ["ic bmNut", "848"])
 	la("bảng có Các bản trước, chỉ bản cũ hơn", k["cacBanTruoc"], ["846", "845"])
+	dung("Codex #841: hỏi máy chủ các bản dưới mốc của đợt đang xem: " + k["hoiCacBan"],
+		"cac_ban?n=8&duoi=848&" in k["hoiCacBan"])
 	la("Đã đọc ghi số bản", k["sauTaiDoc"], "848")
 	la("đọc xong: bỏ nút và bong bóng", k["sauDocNut"], [False, False])
 	la("lần sau không báo lại", k["sauTai2"], "da_doc")

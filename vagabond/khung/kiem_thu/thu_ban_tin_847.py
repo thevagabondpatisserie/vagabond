@@ -182,3 +182,22 @@ def _dot():
 		la("có tu thì dot không đổi khoảng", [b["so"] for b in p.ban_tin(tu="11", den="12", dot="1")["ban"]], [12])
 	finally:
 		p.doc_tat_ca, p.doc_so, p._ngay_len = cu
+
+
+@ca("Codex #841: Các bản trước tính khoảng từ mốc dưới, máy đọc lần cuối từ lâu vẫn thấy bản cũ hơn")
+def _duoi():
+	# 120 bản giả có Có gì mới, bản đang cài v200; máy đọc lần cuối tới v99 nên đợt xem từ v100.
+	gia = {s: {"muc": ["Mục %d" % s], "moi": [], "viec": {}, "ngam": False} for s in range(81, 201)}
+	cu = (p.doc_tat_ca, p.doc_so, p._ngay_len)
+	try:
+		p.doc_tat_ca = lambda duong=None: gia
+		p.doc_so = lambda duong=None: 200
+		p._ngay_len = lambda: {}
+		la("mã cũ (không mốc) chỉ thấy 40 bản gần v200, không có bản dưới v100",
+			[b["so"] for b in p.cac_ban(n=40)["ban"] if b["so"] < 100], [])
+		la("có mốc duoi=100: 8 bản ngay dưới v100", [b["so"] for b in p.cac_ban(n=8, duoi=100)["ban"]], list(range(99, 91, -1)))
+		la("mốc trên bản đang cài thì về bản đang cài", p.cac_ban(n=1, duoi=999)["ban"][0]["so"], 200)
+		la("mốc hỏng thì như không mốc", p.cac_ban(n=1, duoi="x")["ban"][0]["so"], 200)
+		la("mốc dưới mọi bản: rỗng, không lỗi", p.cac_ban(n=8, duoi=50)["ban"], [])
+	finally:
+		p.doc_tat_ca, p.doc_so, p._ngay_len = cu

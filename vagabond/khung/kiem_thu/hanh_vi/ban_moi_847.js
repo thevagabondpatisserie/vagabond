@@ -143,6 +143,7 @@ function thuTu(vh) { return vh.children.map(function (x) { return x.getAttribute
   kq.sauTaiNhom = b2.querySelectorAll('[data-bmnhom]').length;
   kq.thoiNhay = [nut.getAttribute('class'), t.ss.vgb_bm_mo];
   kq.cacBanTruoc = b2.querySelectorAll('[data-bmso]').map(function (x) { return x.getAttribute('data-bmso'); });
+  kq.hoiCacBan = t.goi.filter(function (u) { return u.indexOf('cac_ban') >= 0; })[0] || '';
   bam(b2.querySelector('[data-bmb="doc"]'));
   kq.sauTaiDoc = t.ls.vgb_bm_da_xem;
   kq.sauDocNut = [!!t.document.getElementById('vgbBanMoiNut'), !!t.document.getElementById('vgbBmBb')];

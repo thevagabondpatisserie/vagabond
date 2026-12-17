@@ -407,7 +407,8 @@ async function bmMoBang(kieu, tinSan, phuSan) {
   function napCu() {
     var g = bmGop(tin);
     var duoi = kieu === 'moi' ? parseInt(APPVER, 10) + 1 : (g.so.length ? Math.min.apply(null, g.so) : so);
-    bmGoi('cac_ban', { n: 40, bo_phan: bmBoPhan() }).then(function (t) {
+    /* Codex #841: hỏi các bản dưới mốc, máy chủ tính khoảng từ mốc đó. */
+    bmGoi('cac_ban', { n: BM_CU_TOI_DA, duoi: duoi, bo_phan: bmBoPhan() }).then(function (t) {
       cuDs = t || {};
       cuHtml = bmCuHtml(cuDs.ban, duoi, g.nhom);
       if (document.getElementById('vgbBmBang') === ov) ve();

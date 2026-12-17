@@ -260,9 +260,15 @@ def ban_tin(tu=None, den=None, bo_phan=None, dot=None):
 
 
 @frappe.whitelist()
-def cac_ban(n=20, bo_phan=None):
-	"""Màn Các bản đã lên: n bản mới nhất tới bản đang cài, bỏ bản sửa ngầm."""
+def cac_ban(n=20, bo_phan=None, duoi=None):
+	"""Màn Các bản đã lên: n bản mới nhất tới bản đang cài, bỏ bản sửa ngầm.
+	duoi: chỉ lấy bản nhỏ hơn số này (mục Các bản trước trong bảng Bản mới).
+	Khoảng tính từ mốc duoi, không từ bản đang cài, để máy đọc lần cuối từ
+	lâu vẫn thấy bản trước đợt đang xem (Codex #841)."""
 	n = min(max(_so_nguyen(n, 20), 1), TRAN_KHOANG)
 	den = doc_so()
+	d = _so_nguyen(duoi, None)
+	if d is not None:
+		den = min(den, d - 1)
 	ds = [b for b in gop_khoang(doc_tat_ca(), -1, den) if b["moi"] or any(b["viec"].values())][:n]
 	return {"den": den, "nhom": nhom_cua(bo_phan), "cac_nhom": list(NHOM), "ban": _gan_ngay(ds)}
