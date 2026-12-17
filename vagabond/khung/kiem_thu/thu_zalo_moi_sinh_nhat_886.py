@@ -15,7 +15,8 @@ Mỗi ca chốt một đường lỗi có thật:
     như báo điểm không xét đồng ý, kịch bản này phải xét);
   - số xem trước đếm theo điều kiện khác với điều kiện quét;
   - ô không gửi lại gõ 0 bị hiểu thành 180 (luật "is None", không "or mặc định").
-Phần chạm hệ chạy trên lớp Frappe giả, vá đúng lời gọi hàm thật dùng.
+Phần chạm hệ chạy trên lớp Frappe giả, vá đúng lời gọi hàm thật dùng. Nút và tấm
+Xem trước kiểm bằng màn thật ở hanh_vi/zalo_kb_621.js (bấm qua trình xử lý của màn).
 """
 
 import datetime as dt
@@ -70,7 +71,7 @@ def _xem_truoc():
 	dung("câu đủ điều kiện", "2.450 khách đã đồng ý nhận tin Zalo mà chưa có ngày sinh" in r["dong"][0])
 	dung("câu đã mời", "450 khách đã nhận lời mời trong 180 ngày qua" in r["dong"][1])
 	dung("câu trần", any("trần 300 tin mỗi ngày, gửi hết trong khoảng 7 ngày" in d for d in r["dong"]))
-	dung("câu đang chờ", any("Đang chờ gửi: 12 tin" in d for d in r["dong"]))
+	dung("câu đang chờ là một phần của số sẽ nhận", any("Trong số sẽ nhận, đã xếp chờ gửi: 12 tin" in d for d in r["dong"]))
 	r = zk.cau_xem_truoc_moi_sn({"du": 10, "da_moi": 0}, "0", 180)
 	la("trần 0: không có số ngày", (r["se_nhan"], r["so_ngay"]), (10, 0))
 	dung("trần 0 nói rõ", any("Trần số tin mỗi ngày đang là 0" in d for d in r["dong"]))
@@ -158,8 +159,11 @@ def _xem_truoc_he():
 	la("số ngày gửi hết với trần 200", r["so_ngay"], 5)
 	la("tên và trạng thái", (r["ten"], r["bat"]), ("Mời khách thêm ngày sinh", 0))
 	dung("đếm đủ điều kiện bằng đúng điều kiện quét", sql[0][0] == "select count(*)" + zk.TU_MOI_SN)
-	dung("đếm đã mời bằng đúng điều kiện chặn", sql[1][0] == "select count(*)" + zk.TU_MOI_SN + " and" + zk.DA_MOI_SN)
-	la("tham số chặn", sql[1][1], (D8(2026, 6, 20), zk.TT_BO, zk.LY_DO_QUA_HAN))
+	dung("đếm đã nhận trên đúng điều kiện quét", sql[1][0] == "select count(*)" + zk.TU_MOI_SN + " and" + zk.DA_NHAN_MOI_SN)
+	la("tham số: dòng Chờ gửi không tính là đã nhận (Codex #844 P2)", sql[1][1], (D8(2026, 6, 20), zk.TT_CHO, zk.TT_BO, zk.LY_DO_QUA_HAN))
+	dung("đã nhận bỏ dòng còn chờ", "t.trang_thai != %s" in zk.DA_NHAN_MOI_SN)
+	dung("chặn xếp trùng vẫn tính cả dòng chờ", "t.trang_thai != %s" not in zk.DA_MOI_SN)
+	dung("hai điều kiện cùng khung khách và mốc", zk.DA_MOI_SN.startswith(zk._DONG_MOI_SN) and zk.DA_NHAN_MOI_SN.startswith(zk._DONG_MOI_SN))
 	try:
 		with um.patch.object(zk, "_quyen", lambda *a, **k: None):
 			zk.xem_truoc_kich_ban("bao_diem")
@@ -191,41 +195,69 @@ def _gui():
 	la("gửi thử đủ tham số", thieu, [])
 
 
-@ca("v886 màn: thẻ có nút Xem trước chỉ khi máy chủ bật cờ; bấm thì gọi đúng hàm, tấm hiện số khách và đúng các câu máy chủ soạn")
-def _man():
-	import os
-	import subprocess
-	goc = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-	js = r"""
-const fs = require('fs'); const vm = require('vm');
-const src = fs.readFileSync(process.argv[1], 'utf8');
-function cat(a, b) { const i = src.indexOf(a); const j = src.indexOf(b, i); return src.slice(i, j); }
-let goi = [], tam = '';
-const ctx = { money: (v) => String(v), h: (s) => String(s == null ? '' : s), busy() {}, toast() {}, errMsg: (e) => String(e),
-  crmTag: (t) => '<i>' + t + '</i>', crmCongTac: () => '', CRM_ZL_IC: {},
-  api: async (m, a) => { goi.push([m, a]); return JSON.parse(process.argv[3]); },
-  crmMoSheet: (html) => { tam = html; return {}; } };
-vm.createContext(ctx);
-vm.runInContext(cat('function crmZlTrangThai(', '\nfunction crmZlSo(') + cat('function crmZlSo(', '\n/* Một dòng hạn mức') +
-  cat('function crmZlNhom(', '\nvar crmZlLoc') + cat('/* v886: Xem trước số khách', '\nfunction crmZlSheetThu(') +
-  '\nthis.the = crmZlThe; this.xt = crmZlXemTruoc;', ctx);
-const k = JSON.parse(process.argv[2]);
-const ra = { co: ctx.the(k, 1).indexOf('data-crmzlxt=') >= 0, khong: ctx.the(Object.assign({}, k, { xem_truoc: 0 }), 1).indexOf('data-crmzlxt=') >= 0 };
-ctx.xt(k.ma).then(() => { ra.goi = goi; ra.tam = tam; process.stdout.write(JSON.stringify(ra)); });
-"""
-	k = {"ma": "moi_sinh_nhat", "ten": "Mời khách thêm ngày sinh", "bat": 0, "km": 0, "san_sang": 0, "xem_truoc": 1, "giai_thich": "x",
-		"mau_trang_thai": "Chưa kiểm", "dem": {}}
-	tra = dict(zk.cau_xem_truoc_moi_sn({"du": 1000, "da_moi": 120}, 200, 180), ten="Mời khách thêm ngày sinh", bat=0)
-	r = subprocess.run(["node", "-e", js, os.path.join(goc, "public", "js", "bep", "58-crm.js"), json.dumps(k), json.dumps(tra)],
-		capture_output=True, text=True, timeout=30)
-	try:
-		ra = json.loads(r.stdout)
-	except ValueError:
-		dung("chạy được trong node: " + r.stderr[-400:], False)
-		return
-	dung("có nút Xem trước khi máy chủ bật cờ", ra["co"])
-	dung("không có nút khi không bật cờ", not ra["khong"])
-	la("gọi đúng hàm và mã", ra["goi"], [["vagabond.zalo_kich_ban.xem_truoc_kich_ban", {"ma": "moi_sinh_nhat"}]])
-	dung("tấm hiện số khách sẽ nhận", ">880</b>" in ra["tam"] and "khách sẽ nhận tin" in ra["tam"])
-	dung("tấm hiện đủ câu máy chủ soạn", all(d in ra["tam"] for d in tra["dong"]))
-	dung("tấm nói kịch bản đang tắt", "Kịch bản đang tắt" in ra["tam"])
+# ------------------------------------------------------------ v886 Nhắc sinh nhật sắp tới
+
+TS_NHAC_SN = [{"name": n, "type": "STRING", "maxLength": 30, "require": True} for n in ("ten_khach", "hang", "tong_diem")]
+
+
+@ca("v886 nhắc sinh nhật: tin chăm sóc không voucher, mặc định 7 ngày sửa được, quét theo ngày, chạy riêng với tin chúc mừng kèm voucher")
+def _nhac_sn_kb():
+	kb = zk.kich_ban("nhac_sinh_nhat")
+	la("tin chăm sóc, không voucher, không tính trần tuần", (kb["km"], kb["kieu"], kb["tran_tuan"], kb["doi_chung"]), (0, "", 0, 0))
+	la("mặc định 7 ngày", kb["so_ngay"], 7)
+	dung("ô số ngày có nhãn để sửa", "TRƯỚC SINH NHẬT" in kb["nhan_ngay"])
+	la("quét theo ngày", zk.QUET_THEO_NGAY.get("nhac_sinh_nhat"), "quet_nhac_sinh_nhat")
+	la("chưa gắn mẫu (dòng mới luôn tắt)", kb["mau"], "")
+	la("tin chúc mừng kèm voucher giữ nguyên", (zk.kich_ban("sinh_nhat")["km"], zk.kich_ban("sinh_nhat")["so_ngay"]), (1, 3))
+	cau = zk.cau_bat_kich_ban(kb, {"ma": "nhac_sinh_nhat", "so_ngay": 10, "tran_ngay": 300})
+	dung("câu bật nói không voucher, số ngày, mỗi năm, trần", all(x in cau for x in ("không kèm voucher", "10 ngày", "mỗi năm", "tối đa 300 tin")))
+
+
+def _quet_sn(ma, cau_hinh, tra_sql, hom_nay=D8(2026, 12, 17)):
+	ghi, sql = [], []
+
+	def _sql(q, ts=None, *a, **k):
+		sql.append((q, ts))
+		return [D(khach=k) for k in tra_sql]
+
+	with um.patch.object(zk, "_cau_hinh", lambda m: dict(cau_hinh, ma=m) if m == ma else {"bat": 0}), \
+			um.patch.object(fr.db, "sql", _sql), \
+			um.patch.object(zk, "_ghi_cho", lambda m, khoa, kh, **k: ghi.append((m, khoa, kh)) or True):
+		n = zk.QUET_THEO_NGAY[ma] and getattr(zk, zk.QUET_THEO_NGAY[ma])(hom_nay)
+	return n, ghi, sql
+
+
+@ca("v886 quét nhắc sinh nhật: đúng 7 ngày nữa (trống về 7, sửa được), khoá riêng theo kịch bản và năm, chỉ khách đồng ý và ngoài Danh sách không quảng cáo; tin voucher không bị đụng")
+def _nhac_sn_quet():
+	n, ghi, sql = _quet_sn("nhac_sinh_nhat", {"bat": 1, "so_ngay": ""}, ["K1"])
+	la("trống về 7 ngày: sinh nhật 24/12", sql[0][1], [12, 24])
+	la("khoá riêng theo kịch bản và năm", ghi, [("nhac_sinh_nhat", "nhac_sinh_nhat:K1:2026", "K1")])
+	q = sql[0][0]
+	dung("chỉ khách đồng ý Zalo", "h.dy_zalo, '') = 'Đồng ý'" in q)
+	dung("loại Danh sách không quảng cáo", "khong_quang_cao, 0) = 0" in q)
+	n, ghi, sql = _quet_sn("nhac_sinh_nhat", {"bat": 1, "so_ngay": 20}, ["K2"])
+	la("sửa 20 ngày: sinh nhật 06/01 năm sau, khoá năm sau", (sql[0][1], ghi[0][1]), ([1, 6], "nhac_sinh_nhat:K2:2027"))
+	n, ghi, sql = _quet_sn("nhac_sinh_nhat", {"bat": 0, "so_ngay": 7}, ["K1"])
+	la("tắt thì không đọc gì", (n, ghi, sql), (0, [], []))
+	n, ghi, sql = _quet_sn("sinh_nhat", {"bat": 1, "so_ngay": ""}, ["K1"])
+	la("tin chúc mừng kèm voucher giữ mặc định 3 ngày và khoá cũ", (sql[0][1], ghi[0][:2]), ([12, 20], ("sinh_nhat", "sinh_nhat:K1:2026")))
+
+
+@ca("v886 gửi nhắc sinh nhật: đúng ba tham số mẫu, không voucher; rút đồng ý, vào Danh sách không quảng cáo, sinh nhật đã qua thì bỏ")
+def _nhac_sn_gui():
+	c = _cau("nhac_sinh_nhat", ma_mau="700887", mau_tham_so=json.dumps(TS_NHAC_SN), ctkm="", so_ngay=7)
+	sn = D8(1990, 11, 5)  # BAY_GIO của bộ giả là 29/10/2026: sinh nhật 05/11 còn 7 ngày.
+	rows = [D(name="T%d" % i, khach="K%d" % i, khoa="nhac_sinh_nhat:K%d:2026" % i, trang_thai="Chờ gửi") for i in range(1, 5)]
+	m = Moi(c, rows, {"K1": _hs(sinh_nhat=sn), "K2": _hs(sinh_nhat=sn, dong_y=False), "K3": _hs(sinh_nhat=sn, kqc=1),
+		"K4": _hs(sinh_nhat=D8(1990, 10, 20))}, [])
+	m.chay(zk.gui_hang_doi)
+	la("chỉ gọi Zalo cho K1", [g[3] for g in m.goi], ["nhac_sinh_nhat:K1:2026"])
+	la("ba tham số mẫu", m.goi[0][2], {"ten_khach": "Lan Anh", "hang": "EXPLORER", "tong_diem": "25.400"})
+	la("trạng thái", m.tt(), {"T1": "Đã gửi", "T2": "Bỏ qua", "T3": "Bỏ qua", "T4": "Bỏ qua"})
+	ly = {n: v.get("loi") for d, n, v in m.sv if d == zk.DT_TIN and v.get("trang_thai") == "Bỏ qua"}
+	dung("lý do rút đồng ý", "không còn đồng ý" in ly["T2"])
+	dung("lý do không quảng cáo", "không quảng cáo" in ly["T3"])
+	dung("lý do đã qua sinh nhật", "đã qua sinh nhật" in ly["T4"])
+	la("không phát voucher", m.voucher_moi(), [])
+	_, thieu = zk.du_lieu_mau(zk.MAU_THU, TS_NHAC_SN)
+	la("gửi thử đủ tham số", thieu, [])
