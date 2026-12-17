@@ -25,10 +25,23 @@ def get_context(context):
 	context.ten_quan = (du or {}).get("ten_quan") or ""
 	# Bảng hẹp trên điện thoại: chỉ số, đơn vị đồng ghi ở tiêu đề.
 	context.gia = lambda x: gia_si.vnd(x)[:-2]
-	# Chữ liên kết Zalo theo nhãn nut_zalo (Marketing sửa được, như trang Trả thẻ); đọc hỏng thì "Zalo".
+	# Mọi chữ khách thấy lấy từ sổ nhãn (chu-mac-dinh.json, nhóm Bánh sỉ), Marketing
+	# sửa ở trình biên tập web. Đọc bản đã xuất bản hỏng thì dùng chữ mặc định.
+	from vagabond import noi_dung_web
+
 	try:
-		from vagabond import noi_dung_web
-		context.nut_zalo = noi_dung_web.nhan_cong_khai().get("nut_zalo")
+		nhan = noi_dung_web.nhan_cong_khai() or {}
 	except Exception:
-		context.nut_zalo = None
+		nhan = {}
+
+	def chu(khoa, **bien):
+		s = nhan.get(khoa)
+		if not s:
+			s = (noi_dung_web.NHAN.get(khoa) or {}).get("mac_dinh") or ""
+		for k, v in bien.items():
+			s = s.replace("{" + k + "}", str(v))
+		return s
+
+	context.chu = chu
+	context.nut_zalo = nhan.get("nut_zalo") or "Zalo"
 	return context

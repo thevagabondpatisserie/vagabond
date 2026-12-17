@@ -145,6 +145,15 @@ def gia_theo_sl(muc, sl):
 	return g
 
 
+def cot_gia_cong_khai(muc, ba_muc, m2, m3):
+	"""Giá từng cột của trang bảng giá: cột Dưới m2 là giá 1 cái, cột m2 - m3-1 là
+	giá khi đặt m2 cái, cột Từ m3 là giá khi đặt m3 cái. Tính bằng gia_theo_sl
+	nên món bỏ trống một mức vẫn đúng cột. Bảng một giá chỉ có một cột. THUẦN."""
+	if not ba_muc:
+		return [gia_theo_sl(muc, 1)]
+	return [gia_theo_sl(muc, 1), gia_theo_sl(muc, m2), gia_theo_sl(muc, m3)]
+
+
 def gia_thap_nhat(muc):
 	"""Giá thấp nhất của một món trong một bảng (mức sàn so với giá hợp đồng). THUẦN."""
 	ds = [g for _, g in (muc or []) if g > 0]
@@ -928,14 +937,14 @@ def bang_cong_khai(hn=None):
 	muc = _muc_bang(ten, hn or _hom_nay())
 	if not muc:
 		return None
+	ba = b.kieu == KIEU_BA
+	m2, m3 = so_nguyen(b.muc_2) or MUC_2, so_nguyen(b.muc_3) or MUC_3
 	mon = []
 	for it in _mon_ban(muc):
-		m = muc[it.name]
 		mon.append({"ma": it.name, "ten": it.item_name, "anh": it.image or "", "nhom": it.item_group or "",
-			"gia": [g for _, g in m]})
+			"gia": cot_gia_cong_khai(muc[it.name], ba, m2, m3)})
 	mon.sort(key=lambda x: (x["nhom"], x["ten"]))
-	ba = b.kieu == KIEU_BA
-	cot = ["Dưới %d" % b.muc_2, "%d - %d" % (b.muc_2, b.muc_3 - 1), "Từ %d" % b.muc_3] if ba else ["Giá"]
+	cot = [[1, m2 - 1], [m2, m3 - 1], [m3, 0]] if ba else [[1, 0]]
 	return {"ten": b.name, "ba_muc": 1 if ba else 0, "cot": cot, "ap_tu": str(b.ap_tu or ""), "mon": mon}
 
 

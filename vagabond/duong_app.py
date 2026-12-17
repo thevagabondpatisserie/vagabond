@@ -124,7 +124,8 @@ MAN = (
 	("BSI", "Đơn sỉ web", None),
 	("BSIKH", "Khách sỉ web", None),
 	# v890: giá sỉ ba tầng (gia_si.py, 64-banh-si.js): bảng giá sỉ có tên và giá hợp đồng chờ Kế toán duyệt.
-	("BGSI", "Bảng giá sỉ", None),
+	# Slug ghi đè: tên tự sinh "bang-gia-si" trùng trang khách /bang-gia-si (www/bang-gia-si.html).
+	("BGSI", "Bảng giá sỉ", "quan-ly-bang-gia-si"),
 	("GHDSI", "Giá hợp đồng sỉ", None),
 	# v638: in mã QR dán bàn để khách gọi món (goi_mon_ban.py, 66-goi-mon-tai-ban.js).
 	("GMBQR", "In QR tại bàn", None),

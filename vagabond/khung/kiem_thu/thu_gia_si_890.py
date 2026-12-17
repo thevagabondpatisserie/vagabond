@@ -58,6 +58,19 @@ def _gia_theo_sl():
 	la("dòng có mức: theo số cái", bs._gia_sl({"gia": 30000, "muc": m}, 60), 28000)
 
 
+@ca("v890 trang bảng giá: mỗi cột lấy đúng giá theo số cái của cột, món bỏ trống mức 2 không bị lệch cột (Codex PR 851)")
+def _():
+	# Món chỉ khai mức 1 và mức 3: [[1, 30000], [200, 26000]] mà cột là Dưới 50, 50 - 199, Từ 200.
+	la("bỏ trống mức 2", gs.cot_gia_cong_khai([[1, 30000], [200, 26000]], True, 50, 200), [30000, 30000, 26000])
+	la("bỏ trống mức 3", gs.cot_gia_cong_khai([[1, 30000], [50, 28000]], True, 50, 200), [30000, 28000, 28000])
+	la("đủ ba mức", gs.cot_gia_cong_khai([[1, 30000], [50, 28000], [200, 26000]], True, 50, 200),
+		[30000, 28000, 26000])
+	la("chỉ mức 1", gs.cot_gia_cong_khai([[1, 30000]], True, 50, 200), [30000, 30000, 30000])
+	la("bảng một giá", gs.cot_gia_cong_khai([[1, 30000]], False, 50, 200), [30000])
+	# Ngưỡng của dòng khác ngưỡng cột thì cột theo ngưỡng của bảng.
+	la("ngưỡng món 100", gs.cot_gia_cong_khai([[1, 30000], [100, 27000]], True, 50, 200), [30000, 30000, 27000])
+
+
 @ca("v890 giá sỉ: ba tầng trên cùng mã, hợp đồng thắng bảng của quán, bảng của quán thắng bảng quán mới; món chỉ có ở tầng dưới vẫn có giá")
 def _chon_tang():
 	ra = gs.chon_tang({"A": 25000, "Z": 0},
@@ -250,6 +263,32 @@ def _gui_bang_gia():
 	ok, cau = chay(kiem=True)
 	dung("ca bench không gửi Zalo thật", not ok and not gui)
 	la("còn gửi được", [gs.con_gui_duoc(n) for n in (0, 2, 3, 9)], [True, True, False, False])
+
+
+@ca("v890 trang bảng giá: mọi chữ khách thấy đi qua sổ nhãn chu-mac-dinh.json, Marketing sửa được (Codex PR 851)")
+def _():
+	import json
+	import os
+
+	goc = os.path.dirname(vagabond.__file__)
+	html = open(os.path.join(goc, "www", "bang-gia-si.html"), encoding="utf-8").read()
+	so = json.load(open(os.path.join(goc, "public", "web_order", "chu-mac-dinh.json"), encoding="utf-8"))
+	khoa = re.findall(r"chu\(\s*['\"]([a-z0-9_]+)['\"]", html)
+	dung("trang có dùng sổ nhãn", len(khoa) >= 10)
+	thieu = sorted({k for k in khoa if k not in so})
+	dung("mọi khoá có trong chu-mac-dinh.json: " + (", ".join(thieu) or "đủ"), not thieu)
+	# Bỏ khối style, lệnh Jinja và thẻ HTML: phần còn lại là chữ gõ cứng khách thấy.
+	than = re.sub(r"<style.*?</style>", " ", html, flags=re.S)
+	than = re.sub(r"\{\{.*?\}\}|\{%.*?%\}", " ", than, flags=re.S)
+	than = re.sub(r"<[^>]*>", " ", than)
+	con = [w for w in than.split() if re.search(r"[A-Za-zÀ-ỹ]", w)]
+	dung("không còn chữ gõ cứng: " + (" ".join(con[:12]) or "sạch"), not con)
+	thuoc_tinh = re.findall(r"(?:alt|title|aria-label)=\"([^\"{]+)\"", html)
+	dung("alt, title không gõ cứng: " + (", ".join(thuoc_tinh) or "sạch"), not thuoc_tinh)
+	# Khoá có biến: mặc định giữ đúng biến trang điền.
+	for k, bien in (("bgs890_gui_rieng", "{ten}"), ("bgs890_ap_tu", "{ngay}"), ("bgs890_cot_duoi", "{so}"),
+			("bgs890_cot_tu", "{so}"), ("bgs890_nut_zalo", "{zalo}")):
+		dung(k + " có " + bien, bien in so.get(k, {}).get("mac_dinh", ""))
 
 
 @ca("v890 link xem bảng giá: mã 32 ký tự khó đoán, cùng hạt cho cùng mã; mã lạ thì trang không đọc gì")
