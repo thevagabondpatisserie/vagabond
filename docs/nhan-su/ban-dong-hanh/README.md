@@ -9,7 +9,8 @@ Bản thử trong `docs/`, chưa gắn vào app ERP.
 
 ## Tịnh tâm toàn màn hình
 
-Hình do anh Việt chọn: cá chép gỗ đuôi quạt. Bảy ảnh WebP nền trong suốt nằm ở `toan-man/`
+Bộ hình nét sáp màu, ba màu xanh cobalt `#0a35f5`, nâu đất `#6b3a1c`, trắng phấn, vẽ theo phong cách tranh
+anh Việt gửi ngày 17/12 (tranh gốc không đưa vào repo). Bộ voxel trước nằm trong lịch sử git. Bảy ảnh WebP nền trong suốt nằm ở `toan-man/`
 (cá mở mắt, cá nhắm mắt, chày, hai hạt gỗ, hạt cái mở mắt và nhắm mắt). Trang vẽ bằng canvas 2D,
 không cần three.js. Mốc neo của từng ảnh ở bảng `HINH` trong `toan-man.js`.
 
@@ -29,7 +30,7 @@ Cá mõ 3D trong `tinh-tam.js`, `bang-tinh-tam.html` và ảnh `go-mo-*.png` là
 
 ## Nền
 
-Bốn nền tối giản do Codex vẽ (bản voxel nhiều hoa lá bị chê sến, đã bỏ), ở `nen/` (ảnh lớn 941 x 1647, ảnh nhỏ `-nho` cho bảng chọn): Dòng suối
+Bốn nền cùng nét sáp màu do Codex vẽ, giữa để giấy trống cho chuỗi và cá, ở `nen/` (ảnh lớn 941 x 1647, 40 tới 125 KB, ảnh nhỏ `-nho` cho bảng chọn): Dòng suối
 (mặc định), Thác nước, Trong chùa, Ao sen; thêm Nền trơn là màu cũ. Mã ở `nen-tinh-tam.js`, tách rời để app dùng lại:
 
 ```js
@@ -39,7 +40,7 @@ nen.go(); // gỡ khi đóng hẳn màn
 
 Nút Đổi nền mở bảng chọn, chạm là đổi ngay, máy nhớ ở `vgb_nen_tinh_tam`. Chỉ tải ảnh của nền đang chọn;
 ảnh nhỏ tải khi mở bảng. Mất mạng thì giữ nền đang có và báo. Nền tĩnh, không hiệu ứng bay.
-Nền tối gắn lớp `ntt-toi` lên khung để chữ chuyển trắng. 12% trên và 17% dưới của ảnh để trơn vì có nút. `#hinh` phải có `position: relative` để nằm trên nền.
+Nút, số đếm, lời nhắc có nền trắng riêng để đọc được trên mọi nền. `#hinh` phải có `position: relative` để nằm trên nền.
 
 ## Kiểm và xem
 
