@@ -392,6 +392,40 @@ def o_ghim(cac_khoa, nguoi=None):
 	return ra
 
 
+# ------------------------------------------------------------------ quyền đọc qua Desk, REST
+
+
+def _la_he_thong(user):
+	return user in ("Administrator",)
+
+
+def dieu_kien_doc_app(user=None):
+	"""permission_query_conditions: danh sách app qua Desk, /api/resource chỉ có app của chính mình,
+	kể cả System Manager (Codex #848 P1). frappe.get_all của cửa Atelier không đi qua đây."""
+	user = user or frappe.session.user
+	if _la_he_thong(user):
+		return ""
+	return "`tab%s`.owner = %s" % (DT_APP, frappe.db.escape(user))
+
+
+def co_quyen_doc_app(doc, ptype=None, user=None):
+	"""has_permission: từng app chỉ chủ app. Trả False là chặn; True không cấp thêm quyền vai."""
+	user = user or frappe.session.user
+	return _la_he_thong(user) or doc.owner == user
+
+
+def dieu_kien_doc_nk(user=None):
+	user = user or frappe.session.user
+	if _la_he_thong(user):
+		return ""
+	return "`tab%s`.nguoi = %s" % (DT_NK, frappe.db.escape(user))
+
+
+def co_quyen_doc_nk(doc, ptype=None, user=None):
+	user = user or frappe.session.user
+	return _la_he_thong(user) or doc.nguoi == user
+
+
 # ------------------------------------------------------------------ lịch cảnh báo
 
 
