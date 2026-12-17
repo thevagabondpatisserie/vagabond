@@ -96,7 +96,7 @@ KICH_BAN = (
 		"km": 1, "kieu": "phat", "mau": "659377", "so_ngay": 3, "nhac_lai": 0, "han": 14, "doi_chung": 0, "tran_tuan": 1,
 		"nhan_ngay": "GỬI TRƯỚC SINH NHẬT (NGÀY)", "goi_y_ngay": "Để 0 là gửi đúng ngày sinh nhật.",
 	},
-	# v886 (anh Việt 17/12/2026): nhắc sinh nhật sắp tới, chạy riêng với tin chúc
+	# v888 (anh Việt 17/12/2026): nhắc sinh nhật sắp tới, chạy riêng với tin chúc
 	# mừng kèm voucher. Tin chăm sóc, không voucher, mỗi khách một tin mỗi năm, chỉ
 	# khách đã đồng ý nhận tin Zalo, ngoài Danh sách không quảng cáo.
 	{
@@ -1295,7 +1295,7 @@ def quet_gioi_thieu():
 def quet_sinh_nhat(hom_nay, ma="sinh_nhat"):
 	"""Khách đã đồng ý Zalo, sinh nhật đúng `so_ngay` ngày nữa -> dòng chờ.
 
-	v886: dùng chung cho tin nhắc sinh nhật (ma="nhac_sinh_nhat"): cùng điều kiện
+	v888: dùng chung cho tin nhắc sinh nhật (ma="nhac_sinh_nhat"): cùng điều kiện
 	khách, khoá riêng theo kịch bản và năm sinh nhật nên hai tin chạy độc lập."""
 	c = _cau_hinh(ma) or {}
 	if not int(c.get("bat") or 0):
@@ -1317,7 +1317,7 @@ def quet_sinh_nhat(hom_nay, ma="sinh_nhat"):
 
 
 def quet_nhac_sinh_nhat(hom_nay):
-	"""v886: nhắc sinh nhật trước `so_ngay` ngày (mặc định 7), một tin mỗi năm."""
+	"""v888: nhắc sinh nhật trước `so_ngay` ngày (mặc định 7), một tin mỗi năm."""
 	return quet_sinh_nhat(hom_nay, "nhac_sinh_nhat")
 
 
@@ -1518,7 +1518,7 @@ def _gia_tri_hoan_diem(row, kh):
 
 
 def _gia_tri_nhac_sinh_nhat(row, kh):
-	"""v886: xem lại lúc gửi: rút đồng ý, vào Danh sách không quảng cáo, xoá ngày
+	"""v888: xem lại lúc gửi: rút đồng ý, vào Danh sách không quảng cáo, xoá ngày
 	sinh hay sinh nhật đã qua (dòng chờ kẹt quá ngày) thì không gửi."""
 	if kh.get("kqc"):
 		return None, "Khách trong Danh sách không quảng cáo."
