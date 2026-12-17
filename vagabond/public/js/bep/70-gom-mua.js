@@ -994,7 +994,7 @@ function khmNhapExcel() {
 
    Màn chỉ VẼ. Đọc câu, kiểm cấu hình, tính tiền, kiểm quyền chủ app đều ở máy chủ
    (vagabond/atelier.py). Tệp phần 00-99 đã kín số nên màn nằm cuối phần Thu mua này. */
-var ATL = { nhap: null, name: null, cau: [], luot: 0, kq: null, mo: null };
+var ATL = { nhap: null, name: null, cau: [], luot: 0, kq: null, mo: null, dangLuu: false };
 
 /* Ô ghim "AT:<app>" của người đang dùng: {khoá: {ten, loai, canh_bao}}. Máy chủ trả trong
    ghim.lay (chỉ app còn quyền) và trong danh sách của nhóm Atelier. */
@@ -1107,7 +1107,8 @@ function atlBamNhom(e) {
   return false;
 }
 
-function atlMoi() { ATL.nhap = null; ATL.name = null; ATL.cau = []; ATL.kq = null; }
+/* Bắt đầu bản nháp mới: tăng ATL.luot để lời đáp xem trước của bản cũ còn đang chờ bị bỏ (Codex #849). */
+function atlMoi() { ATL.nhap = null; ATL.name = null; ATL.cau = []; ATL.kq = null; ATL.luot++; ATL.dangLuu = false; }
 
 function atlCss() {
   if (document.getElementById('atlCss')) return;
@@ -1231,8 +1232,9 @@ function scrAtelierTao() {
     }
     if ((x.thay_doi || []).length) html += '<div class="atltd"><b>Thay đổi so với bản trước</b>' + x.thay_doi.map(function (t) { return '<div>' + h(t) + '</div>'; }).join('') + '</div>';
     if ((x.hoi_lai || []).length) html += '<div class="atlhoi">' + x.hoi_lai.map(function (t) { return '<div>' + h(t) + '</div>'; }).join('') + '</div>';
-    if ((x.lua_chon || []).length) {
-      html += x.lua_chon.map(function (m) {
+    var canChonMon = (x.lua_chon || []).length || (ch.loai && !ch.mat_hang) || (!ch.loai && !x.tu_choi);
+    if (canChonMon) {
+      html += (x.lua_chon || []).map(function (m) {
         return '<div class="atlchon" data-atlmon="' + h(m.ma) + '" role="button" tabindex="0" data-phim="1">' + anhMon(m.anh) +
           '<span style="flex:1"><b>' + h(m.ten) + '</b><div class="atld2">Tính kho theo ' + h(m.dvt_kho || '') + '</div></span>' +
           '<span style="color:#98a2b3;font-size:22px">&#8250;</span></div>';
@@ -1309,20 +1311,32 @@ async function atlTimMon() {
 
 async function atlLuu(ghim, nut) {
   var ch = atlNhap();
-  if (!ch.loai) return;
-  if (nut) { nut.disabled = true; nut.textContent = 'Đang lưu...'; }
+  if (!ch.loai || ATL.dangLuu) return;
+  /* Codex #849: một cờ lưu chung, khoá cả Lưu riêng lẫn Lưu và ghim (và các nút gửi khác) tới khi máy chủ trả lời,
+     không thì bấm hai nút liền tay ra hai app. */
+  ATL.dangLuu = true;
+  var luot = ATL.luot;
+  var cacNut = Array.prototype.slice.call(document.querySelectorAll('#atlLuu,#atlLuuRieng,#atlSuaNut,#atlXem'));
+  cacNut.forEach(function (b) { b.disabled = true; });
+  if (nut) nut.textContent = 'Đang lưu...';
   var a;
   try { a = await api('vagabond.atelier.luu', { cau_hinh: JSON.stringify(ch), cau_goc: ATL.cau.join('\n'), name: ATL.name || '' }); }
   catch (e) {
-    if (nut) { nut.disabled = false; nut.textContent = ATL.name ? 'Lưu thay đổi' : (ghim ? 'Lưu và ghim' : 'Lưu riêng'); }
+    ATL.dangLuu = false;
+    if (luot !== ATL.luot) return baoTin(errMsg(e), 'Chưa lưu được');
+    cacNut.forEach(function (b) { b.disabled = false; });
+    if (nut) nut.textContent = ATL.name ? 'Lưu thay đổi' : (ghim ? 'Lưu và ghim' : 'Lưu riêng');
     return baoTin(errMsg(e), 'Chưa lưu được');
   }
+  ATL.dangLuu = false;
   var k = 'AT:' + a.name;
   VGB_ATL[k] = { ten: a.ten, loai: a.loai, canh_bao: a.canh_bao_chu || '' };
   vgbAtlHub();
   var daGhim = false;
   if (ghim) daGhim = await atlGhim(k, true);
   toast(ATL.name ? 'Đã lưu thay đổi.' : (daGhim ? 'Đã lưu và ghim lên trang chủ.' : 'Đã lưu riêng, app nằm trong nhóm Vagabond Atelier.'), 3200);
+  /* Đã rời màn Tạo app hoặc đã bắt đầu bản nháp khác trong lúc chờ: app vẫn lưu, không kéo người dùng về. */
+  if (luot !== ATL.luot || S.stack[S.stack.length - 1] !== scrAtelierTao) return;
   atlMoi();
   ATL.mo = null;
   go(function () { scrAtelierMo(a.name); }, true);

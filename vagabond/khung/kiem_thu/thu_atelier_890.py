@@ -40,3 +40,8 @@ def _hanh_vi():
 	la("mở từ ô ghim hỏi đúng app, có nút Tắt app", k.get("mo_ghim"), {"mo": ["ATL-00002"], "ten": True, "nut_tat": True})
 	la("Tắt app: gọi máy chủ, bỏ ghim, rời VGB_HUB", k.get("tat"), {"goi": ["ATL-00002"], "ghim": [], "hub": False})
 	la("không vai Thu mua: ẩn + Tạo app, nói rõ lý do", k.get("khong_quyen"), {"an_nut": True, "chu": True})
+	# Codex #849 vòng 1.
+	la("bấm Lưu riêng rồi Lưu và ghim khi chưa trả lời: một lần lưu, hai nút cùng khoá", k.get("luu_hai_nut"), {"so_lan": 1, "khoa": [True, True]})
+	la("Xem trước chậm, mở lại Tạo app gõ câu mới: lời đáp cũ bị bỏ, câu mới còn nguyên", k.get("mo_lai_tao"),
+		{"kq": True, "ve_them": 0, "cau": "Câu mới đang gõ"})
+	la("không nhận ra mặt hàng: có nút Tìm trong danh mục mặt hàng", k.get("khong_thay_mon"), {"hoi": True, "nut_tim": True})

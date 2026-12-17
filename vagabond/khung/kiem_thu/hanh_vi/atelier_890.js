@@ -63,6 +63,8 @@ function appMoi(tuy) {
       ds: tuy.duoc === false ? [] : [{ name: 'ATL-00001', ten: 'So giá Bơ giả', loai: 'so_gia', canh_bao_chu: '' },
         { name: 'ATL-00002', ten: 'Theo dõi giá Kem giả', loai: 'theo_doi_gia', canh_bao_chu: 'Giá giảm 6% so với mốc' }] });
     if (m === 'vagabond.atelier.xem_truoc') {
+      if (g.__khongThay) return Promise.resolve({ cau_hinh: { phan_he: 'thu_mua', loai: 'so_gia', so_luong: 48, don_vi: 'Kg' },
+        hoi_lai: ['Không thấy mặt hàng mua vào nào tên "bơ lạ". Bạn gõ tên khác hoặc chọn trong danh mục.'], lua_chon: [], thay_doi: [], mo_ta: [], ket_qua: null, luot_con: 90 });
       const sua = !!a.cau_hinh;
       const ch = Object.assign({}, CH, sua ? { so_luong: 60 } : {});
       const r = { cau_hinh: ch, hoi_lai: [], lua_chon: [], thay_doi: sua ? ['Số lượng: 48 Kg → 60 Kg'] : [], mo_ta: [['Tên app', ch.ten], ['Số lượng', ch.so_luong + ' Kg']],
@@ -70,6 +72,7 @@ function appMoi(tuy) {
       if (g.__cham) return new Promise(function (ok) { g.__nha = function () { ok(r); }; });
       return Promise.resolve(r);
     }
+    if (m === 'vagabond.atelier.luu' && g.__chamLuu) return new Promise(function (ok) { g.__nhaLuu = function () { ok({ name: 'ATL-00010', ten: 'So giá Bơ giả', loai: 'so_gia', canh_bao_chu: '', cau_hinh: CH, mo_ta: [] }); }; });
     if (m === 'vagabond.atelier.luu') return Promise.resolve({ name: a.name || 'ATL-00009', ten: 'So giá Bơ giả', loai: 'so_gia', canh_bao_chu: '', cau_hinh: CH, mo_ta: [] });
     if (m === 'vagabond.atelier.mo') return Promise.resolve({ name: a.name, ten: 'App ' + a.name, loai: 'so_gia', canh_bao_chu: '', cau_hinh: CH, mo_ta: [['Tên app', 'App ' + a.name]], ket_qua: KQ });
     if (m === 'vagabond.atelier.tat') return Promise.resolve({ name: a.name, trang_thai: 'Đã tắt' });
@@ -169,6 +172,38 @@ const NO_NEN = [];
   e.chay('go(function () { scrNhom(vgbNhomTheoKhoa("TM")); })'); await nghi(); await nghi();
   kq.khong_quyen = { an_nut: e.chay('document.querySelector("[data-attao]").style.display') === 'none',
     chu: e.chay('document.getElementById("atlDs").innerHTML').indexOf('chưa có vai Thu mua') >= 0 };
+  /* 9. Codex #849: bấm Lưu riêng rồi Lưu và ghim khi máy chủ chưa trả lời: chỉ một lần lưu, hai nút cùng khoá. */
+  const f = appMoi({});
+  f.chay('go(scrAtelierTao)'); await nghi();
+  f.chay('document.getElementById("atlCau").value = "So giá bơ giả cho 48 kg"');
+  bam(f, '#atlXem'); await nghi(); await nghi();
+  f.g.__chamLuu = true;
+  bam(f, '#atlLuuRieng'); await nghi();
+  const khoa = f.chay('[document.getElementById("atlLuu").disabled, document.getElementById("atlLuuRieng").disabled]');
+  bam(f, '#atlLuu'); await nghi();
+  f.g.__nhaLuu(); await nghi(); await nghi(); await nghi();
+  kq.luu_hai_nut = { so_lan: goiTen(f, 'atelier.luu').length, khoa: khoa };
+  /* 10. Codex #849: Xem trước chậm, lùi về, bấm + Tạo app lại và gõ câu mới; lời đáp cũ về không được ghi vào bản nháp mới. */
+  const h2 = appMoi({});
+  h2.chay('go(function () { scrNhom(vgbNhomTheoKhoa("TM")); })'); await nghi(); await nghi();
+  bam(h2, '[data-attao]'); await nghi();
+  h2.chay('document.getElementById("atlCau").value = "So giá bơ giả cũ"');
+  h2.g.__cham = true;
+  bam(h2, '#atlXem'); await nghi();
+  const nhaCu = h2.g.__nha;
+  h2.chay('back()'); await nghi(); await nghi();
+  bam(h2, '[data-attao]'); await nghi();
+  h2.chay('document.getElementById("atlCau").value = "Câu mới đang gõ"');
+  const vh = h2.chay('window.VE.length');
+  nhaCu(); await nghi(); await nghi();
+  kq.mo_lai_tao = { kq: h2.chay('ATL.kq') === null, ve_them: h2.chay('window.VE.length') - vh, cau: h2.chay('document.getElementById("atlCau").value') };
+  /* 11. Codex #849: máy không nhận ra mặt hàng thì vẫn có nút Tìm trong danh mục mặt hàng. */
+  const t = appMoi({});
+  t.g.__khongThay = true;
+  t.chay('go(scrAtelierTao)'); await nghi();
+  t.chay('document.getElementById("atlCau").value = "So giá bơ lạ cho 48 kg"');
+  bam(t, '#atlXem'); await nghi(); await nghi();
+  kq.khong_thay_mon = { hoi: cuoi(t).indexOf('chọn trong danh mục') >= 0, nut_tim: cuoi(t).indexOf('data-atltim') >= 0 };
   kq.no_nen = NO_NEN;
   process.stdout.write(JSON.stringify(kq));
 })().catch(function (e) { process.stdout.write(JSON.stringify({ loi: String(e && e.stack || e) })); });
