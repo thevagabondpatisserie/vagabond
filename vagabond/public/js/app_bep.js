@@ -29625,7 +29625,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '886';
+var APPVER = '888';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -46518,7 +46518,8 @@ async function lcGoi(phuong, ts, cauXong) {
     } else if (r && r.nap) {
       var n = r.nap, dongs = [];
       if (n.co_bang) dongs.push(n.thanh_cong + '/' + n.so_dong + ' lệnh MB báo thành công, đã trừ tiền.');
-      dongs.push('Đính mới ' + n.unc_moi + ' tờ UNC vào hồ sơ.');
+      if (n.chua_ref) dongs.push('Đã lưu tệp zip (' + n.so_to + ' tờ UNC). Lô chưa có bảng kết quả MB nên máy chưa đính tờ nào vào hồ sơ: bấm "Tải kết quả từ MB" chọn bảng kết quả lô (PDF), máy đính từ zip này.');
+      else dongs.push('Đính mới ' + n.unc_moi + ' tờ UNC vào hồ sơ.');
       (n.loi || []).concat(n.unc_bo || []).slice(0, 10).forEach(function (x) { dongs.push('✕ ' + x); });
       if (n.khong_doc) dongs.push(n.khong_doc + ' tệp không đọc được, máy bỏ qua.');
       baoTin(dongs.join('\n'), cauXong || 'Đã đọc kết quả MB');
@@ -46595,7 +46596,7 @@ function lcVeLo(lo) {
       '<div style="font-size:13px;color:#0f766e;font-weight:800">UNC CẢ LÔ · LƯU NỘI BỘ</div>' +
       (ul.ten ? '<a href="' + h(ul.url) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:10px;margin-top:8px;min-height:44px;color:inherit;text-decoration:none">' +
         '<span style="font-size:24px">📄</span><span style="font-size:14px;line-height:1.45"><b>' + h(ul.ten) + '</b><br><span style="color:#4b5563">Đính ' + h(String(ul.luc).slice(11, 16)) + ' · bấm để mở</span></span></a>'
-        : '<div style="font-size:13.5px;color:#4b5563;margin-top:6px">Chưa đính. Tải bảng kê UNC cả lô từ MB Biz rồi đính ở đây.</div>') +
+        : '<div style="font-size:13.5px;color:#4b5563;margin-top:6px;line-height:1.5">Chưa đính. Tải tệp zip UNC của lô từ BIZ MBBank rồi đính ở đây (không cần giải nén); máy đính luôn từng tờ vào hồ sơ.</div>') +
       '<div style="font-size:13px;color:#92400e;margin-top:6px">Không gửi tệp này cho nhà cung cấp.</div>' +
       (Q.fin ? '<button class="btn gh" id="lcUncLo" style="min-height:44px;margin:8px 0 0">' + (ul.ten ? 'Đính lại UNC cả lô' : 'Đính UNC cả lô') + '</button>' : '') + '</div>';
   }
@@ -46633,9 +46634,10 @@ function lcVeLo(lo) {
   g('lcKiem', function () { lcGoi('kiem_lai', { ma: lo.ma }, 'Đã kiểm lại'); });
   g('lcBgd', function () { go(function () { scrLoChiBgd(lo.ma); }); });
   g('lcUncLo', async function () {
-    var fu = await huChonTep();
+    var fu = await lcChonTepUncLo();
     if (!fu) return;
-    if (fu.size > 12 * 1024 * 1024) return baoTin('Tệp nặng quá 12 MB nên máy không nhận. Vui lòng xuất lại bản PDF nhỏ hơn.', 'Tệp quá nặng');
+    var loiTep = lcKiemTepUncLo(fu.name, fu.size);
+    if (loiTep) return baoTin(loiTep, 'Tệp quá nặng');
     busy(true);
     var tu;
     try { tu = await huUpTep(fu); } catch (e) { busy(false); return baoTin('Không tải tệp lên được: ' + ((e && e.message) || '')); }
@@ -46687,6 +46689,26 @@ function lcTheMb(mb, Q) {
       /* Codex #815: danh sách việc cần xem dài thì bấm mới mở, đặt dưới nút (quy tắc 17). */
       (mb && mb.loi.length > 2 ? '<details data-lcmbdu="1" style="margin-top:8px"><summary style="min-height:44px;display:flex;align-items:center;font-size:13.5px;font-weight:700;color:#1d4ed8;cursor:pointer">Xem đủ ' + mb.loi.length + ' việc cần xem</summary>' +
         '<div style="font-size:13px;color:#b3261e;line-height:1.55">' + mb.loi.map(h).join('<br>') + '</div></details>' : '') + '</div>';
+}
+
+/* v886 (anh Việt 17/12/2026): BIZ MBBank tải UNC cả lô thành một tệp zip, thường
+   quá 12 MB. Ô UNC cả lô nhận zip tới 30 MB (máy chủ đọc từng tờ, đính vào từng
+   hồ sơ); PDF, ảnh vẫn 12 MB như UNC từng hồ sơ. Cùng số với lo_chi.kiem_zip_unc_lo. */
+var LC_ZIP_UNC_LO_MB = 30;
+function lcKiemTepUncLo(ten, size) {
+  if (/\.zip$/i.test(String(ten || '').trim())) {
+    return size > LC_ZIP_UNC_LO_MB * 1024 * 1024 ? 'Tệp zip nặng quá ' + LC_ZIP_UNC_LO_MB + ' MB nên máy không nhận. Tải UNC của lô thành nhiều phần từ BIZ MBBank.' : '';
+  }
+  return size > 12 * 1024 * 1024 ? 'Tệp nặng quá 12 MB nên máy không nhận. Chọn tệp zip UNC tải từ BIZ MBBank (nhận tới ' + LC_ZIP_UNC_LO_MB + ' MB) hoặc xuất lại bản PDF nhỏ hơn.' : '';
+}
+function lcChonTepUncLo() {
+  return new Promise(function (res) {
+    var inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'application/zip,.zip,application/pdf,.pdf,image/*';
+    inp.onchange = function () { res(inp.files && inp.files[0] ? inp.files[0] : null); };
+    inp.click();
+  });
 }
 
 /* v861: chọn nhiều tệp kết quả MB (PDF, zip UNC). Trả mảng File. */
@@ -72230,7 +72252,7 @@ async function scrCrmHieuQua(name) {
    do: mỗi kịch bản gắn một mã mẫu, màn hiện mẫu đã duyệt chưa.
    Máy chủ: vagabond/zalo_kich_ban.py. Màn chỉ hiện số máy chủ trả (QT-19). */
 var CRM_ZL_IC = { sau_mua: '🧾', sinh_nhat: '🎂', quay_lai: '👋', quay_lai_2: '👋', den_bu_nhe: '🤝', den_bu_vua: '🤝', den_bu_nang: '🤝',
-  nhac_dip: '📅', don_thu_hai: '🔁', gioi_thieu: '💌', nhac_han: '⏳', moi_sinh_nhat: '📝', nhac_sinh_nhat: '🔔' };
+  nhac_dip: '📅', don_thu_hai: '🔁', gioi_thieu: '💌', nhac_han: '⏳', nhac_sinh_nhat: '🔔' };
 var crmZlDl = null;
 
 function crmZlTrangThai(k) {
@@ -72304,8 +72326,6 @@ function crmZlThe(k, sua) {
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
     (sua ? '<button class="btn gh" data-crmzlcd="' + h(k.ma) + '" style="' + nut + '">⚙️ Cài đặt</button>' : '') +
     (sua ? '<button class="btn gh" data-crmzlthu="' + h(k.ma) + '" style="' + nut + '">📨 Gửi thử</button>' : '') +
-    /* v886: kịch bản có xem trước (Mời khách thêm ngày sinh) đếm số khách sẽ nhận, không gửi gì. */
-    (+k.xem_truoc ? '<button class="btn gh" data-crmzlxt="' + h(k.ma) + '" style="' + nut + '">👀 Xem trước</button>' : '') +
     '<button class="btn gh" data-crmzlkiem="' + h(k.ma) + '" style="' + nut + '">🔄 Kiểm lại mẫu</button>' +
     '<button class="btn gh" data-crmzltin="' + h(k.ma) + '" style="' + nut + '">📋 Tin đã gửi</button></div></div>';
 }
@@ -72344,7 +72364,6 @@ async function scrCrmZalo(dl) {
     if ((t = e.target.closest('[data-crmzlgiam]'))) return kmSheetCtkm(t.getAttribute('data-crmzlgiam'));
     if ((t = e.target.closest('[data-crmzlcd]'))) return crmZlSheetCaiDat(crmZlTim(t.getAttribute('data-crmzlcd')));
     if ((t = e.target.closest('[data-crmzlthu]'))) return crmZlSheetThu(crmZlTim(t.getAttribute('data-crmzlthu')));
-    if ((t = e.target.closest('[data-crmzlxt]'))) return crmZlXemTruoc(t.getAttribute('data-crmzlxt'));
     if ((t = e.target.closest('[data-crmzltin]'))) { var ma = t.getAttribute('data-crmzltin'); crmZlTinTt = ''; crmZlTinTim = ''; crmZlTinKy = ''; crmZlTinTu = ''; crmZlTinDen = ''; return go(function () { return scrCrmZaloTin(ma); }); }
     if ((t = e.target.closest('[data-crmzlkiem]'))) {
       busy(true);
@@ -72467,23 +72486,6 @@ function crmZlSheetCaiDat(k) {
       han_ngay: 'crmZlHan', ten_uu_dai: 'crmZlTenUd', dieu_kien: 'crmZlDk', doi_chung: 'crmZlDc' };
     Object.keys(map).forEach(function (f) { var o = box.querySelector('#' + map[f]); if (o && dat[f] !== undefined) o.value = dat[f]; });
   }
-}
-
-/* v886: Xem trước số khách sẽ nhận. Câu do máy chủ soạn (cau_xem_truoc_moi_sn),
-   màn chỉ hiện; tính theo cài đặt đã lưu, không gửi tin nào. */
-async function crmZlXemTruoc(ma) {
-  busy(true);
-  var r;
-  try { r = await api('vagabond.zalo_kich_ban.xem_truoc_kich_ban', { ma: ma }); }
-  catch (e) { busy(false); return toast(errMsg(e), 5000); }
-  busy(false);
-  crmMoSheet('<div style="font-size:18px;font-weight:700;margin-bottom:4px">Xem trước: ' + h(r.ten || '') + '</div>' +
-    '<div style="font-size:13px;color:#667085;line-height:1.45;margin-bottom:10px">Đếm theo cài đặt đã lưu, chưa gửi tin nào.' +
-    (+r.bat ? '' : ' Kịch bản đang tắt: bật công tắc thì hệ thống mới bắt đầu gửi.') + '</div>' +
-    '<div data-crmzlxtso="1" style="border:1px solid #a6f4c5;background:#f6fef9;border-radius:12px;padding:12px;text-align:center;margin-bottom:10px">' +
-    '<b style="display:block;font-size:26px;font-weight:800;color:#05603a">' + money(r.se_nhan || 0) + '</b>' +
-    '<div style="font-size:13.5px;color:#344054">khách sẽ nhận tin</div></div>' +
-    (r.dong || []).map(function (d) { return '<div style="font-size:14px;color:#344054;line-height:1.5;padding:6px 0;border-top:1px solid #f0f2f6">' + h(d) + '</div>'; }).join(''));
 }
 
 function crmZlSheetThu(k) {

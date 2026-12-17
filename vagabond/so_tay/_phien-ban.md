@@ -12,8 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v886
+## v888
 - Nhắc sinh nhật sắp tới qua Zalo
+
+## v886
+- Lô chi MB: đính tệp zip UNC cả lô
 
 ## v884
 - Khai bảng giá mua
