@@ -741,6 +741,32 @@ Dưới thẻ Pháp ngữ hôm nay có thẻ Góc tĩnh với hai ô. Bấm vào
 - Không nghe tiếng thì gạt điện thoại khỏi chế độ im lặng.
 - Không ảnh hưởng chấm công.
 
+## Pâtisserie University: học 3 câu mỗi ca
+Từ khoá: pâtisserie university, patisserie university, học, đào tạo, training, câu hỏi, chuỗi ca, bộ dễ, bộ vừa, bộ khó, bánh ba tầng, chấm công
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Chấm công (/cham-cong) | [[Pâtisserie University]], [[Chơi lượt hôm nay]], [[Câu tiếp theo]], [[Xong lượt]] |
+
+Một chương trình học chung cho mọi nhân viên, không chia theo bộ phận. Có ba bộ Dễ, Vừa, Khó, ứng với ba bậc Học việc, Vững nghề, Kèm người mới. Câu hỏi trộn nhiều chủ đề: thương hiệu, công thức, bảo quản, chào khách, nghi lễ, tiếng Anh ngành bánh, kiến thức chung.
+
+**Các bước**
+1. Mở Chấm công, bấm thẻ [[Pâtisserie University]] dưới Góc tĩnh.
+2. Màn chính hiện số ca liên tục, chiếc bánh ba tầng và bộ bạn đang học. Bấm [[Chơi lượt hôm nay]].
+3. Mỗi lượt có 3 câu. Chạm một đáp án, đáp án đúng và lời giải hiện ngay. Bấm [[Câu tiếp theo]], câu cuối bấm [[Xong lượt]].
+4. Mở lại trong ngày thì vẫn là 3 câu đó, câu nào xong rồi sẽ hiện kết quả.
+
+**Lưu ý**
+- Đây là phần học, chưa có bài thi lên bậc và chưa có thưởng. Hiện ai cũng học bộ Dễ.
+- Chuỗi không phạt: nghỉ một ngày không đứt chuỗi, bỏ lâu thì chuỗi về 0 và bắt đầu lại, không mất gì khác. Không có bảng xếp hạng.
+- Câu đã trả lời đúng sẽ không hỏi lại trong 14 ngày. Câu trả lời sai sẽ được hỏi lại ở lượt sau.
+- Chưa thấy câu hỏi nào: kho câu đang được soạn và duyệt, khi có câu sẽ hiện ngay.
+
+**Cho người quản lý (cần quyền quản trị hệ thống)**
+- Câu hỏi nằm ở Desk, doctype Vagabond Cau Hoi Dao Tao. Nhập nhiều câu bằng Data Import. Mỗi câu có chủ đề, độ khó (de, vua, kho), 2 đến 4 lựa chọn, đáp án đúng (a, b, c, d) và lời giải.
+- Chỉ câu có trạng thái dung mới ra đề. Câu mới nhập để cho_duyet cho tới khi người phụ trách duyệt.
+- Câu hỏi về công thức không hỏi định lượng, để giữ bí mật của tiệm.
+
 ## Đăng ký ca
 Từ khoá: đăng ký ca, chọn ca, ca muốn làm, đăng ký lịch, nhận đăng ký
 

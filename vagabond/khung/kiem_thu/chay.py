@@ -600,6 +600,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_ban_tin_847,
 	# v874 Bạn đồng hành, Đậu tích phước trên màn Chấm công (anh Việt duyệt 16/12/2026, PR 808).
 	thu_ban_dong_hanh_874,
+	# v888 Pâtisserie University: chương trình học chung, 3 câu mỗi ca, chuỗi ngày (anh Việt chốt 17/12/2026).
+	thu_dao_tao_888,
 	# v877 món không theo dõi tồn có công thức (món nước D1) bán ra trừ thẳng nguyên liệu (Khải, anh Việt 16/12/2026).
 	thu_tru_nvl_cong_thuc_877,
 	# v883 nhận gộp theo nhà cung cấp, phiếu điều chuyển điền nhanh (anh Việt chọn A, B, C 16/12/2026).

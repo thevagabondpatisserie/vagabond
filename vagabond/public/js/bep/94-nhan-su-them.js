@@ -922,3 +922,129 @@ async function bdTaoBam(e) {
     } catch (er) { toast(errMsg(er), 5000); }
   }
 }
+
+/* ==================== v888 Pâtisserie University (anh Việt chốt 17/12/2026) ====================
+ * Chương trình học CHUNG cho mọi nhân viên: ba bộ Dễ, Vừa, Khó ứng với ba bậc Học việc, Vững nghề, Kèm người mới.
+ * Mỗi ca 3 câu, trả lời xong hiện ngay đáp án và lời giải. Chuỗi ngày không phạt, không xếp hạng.
+ * CHƯA có bài thi lên bậc, CHƯA có thưởng; kho câu hỏi anh Việt duyệt rồi nhập sau (Desk, Data Import), kho trống thì màn báo đang soạn.
+ * Máy chủ: vagabond/dao_tao.py. Tranh nét sáp xanh cobalt và nâu ở images/pu/. Logo Vagabond nhỏ ở chân mọi màn
+ * (và góc tranh) để ảnh chụp màn hình vẫn nhận ra là của tiệm. Màn Gõ mõ không có cú. */
+var PU_XANH = '#0A35F5', PU_NAU = '#6B3A1C', PU_GIAY = '#FAF7F0';
+var PU_BO = { de: 'Dễ', vua: 'Vừa', kho: 'Khó' };
+var PU_BAC = { de: 'Học việc', vua: 'Vững nghề', kho: 'Kèm người mới' };
+function puAnh(t) { return '/assets/vagabond/images/pu/' + t + '.webp'; }
+function puLogo(kich) {
+  return '<img src="/assets/vagabond/images/logo-vagabond-vuong.jpg" alt="The Vagabond Pâtisserie" style="width:' + kich + 'px;height:' + kich + 'px;border-radius:6px;opacity:.85;display:block">';
+}
+/* Thẻ mời ở màn Chấm công, ngay dưới Góc tĩnh. */
+function puThe() {
+  return '<button type="button" data-pumo="1" style="display:flex;align-items:center;gap:14px;width:100%;min-height:96px;margin-top:12px;padding:12px 16px;border:1.5px solid #e4e7ec;border-radius:16px;background:' + PU_GIAY + ';font:inherit;color:inherit;text-align:left;cursor:pointer;position:relative">' +
+    '<img src="' + puAnh('cu-chi') + '" alt="" style="width:76px;height:72px;object-fit:contain;flex:none">' +
+    '<span style="flex:1;min-width:0"><span style="display:block;font-size:16px;font-weight:800;color:' + PU_XANH + '">Pâtisserie University</span>' +
+    '<span style="display:block;font-size:13px;color:' + PU_NAU + ';margin-top:2px">Mỗi ca 3 câu, học dần từ Dễ tới Khó</span></span>' +
+    '<span style="position:absolute;right:10px;bottom:8px">' + puLogo(18) + '</span></button>';
+}
+function puChanLogo() { return '<div style="display:flex;justify-content:center;margin:20px 0 86px">' + puLogo(40) + '</div>'; }
+function puBac(k, bo, nen, chu) {
+  return '<div style="display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 14px;border-radius:14px;background:' + nen + ';color:' + chu + '">' +
+    '<span style="font-size:17px;font-weight:800;min-width:48px">' + PU_BO[k] + '</span>' +
+    '<span style="flex:1;min-width:0"><span style="display:block;font-size:14px;font-weight:700">' + PU_BAC[k] + '</span>' +
+    '<span style="display:block;font-size:13px;opacity:.9">' + (bo.tong ? 'Đúng ' + bo.dung + '/' + bo.tong + ' câu' : 'Đang soạn câu hỏi') + '</span></span></div>';
+}
+async function scrPU() {
+  var conMan = vgbManNay(scrPU);
+  frame('Pâtisserie University', ccCho('Đang mở lớp...'));
+  var r;
+  try { r = await api('vagabond.dao_tao.tong_quan', {}); } catch (e) {
+    if (conMan()) ccGanBam(frame('Pâtisserie University', ccLoi(errMsg(e), 'data-pulai')), function (ev) { if (ev.target.closest('[data-pulai]')) scrPU(); });
+    return;
+  }
+  if (!conMan()) return;
+  r = r || {};
+  var bo = r.bo || {}, hn = r.hom_nay || {}, cur = r.bo_hien_tai || 'de', xong = hn.tong && hn.da >= hn.tong;
+  var so = +r.chuoi || 0;
+  var dau = '<div style="display:flex;align-items:flex-end;gap:12px;padding:6px 4px 0">' +
+    '<span style="font-size:84px;line-height:.9;font-weight:900;color:' + PU_XANH + '">' + so + '</span>' +
+    '<span style="padding-bottom:8px;font-size:14px;color:' + PU_NAU + '"><b style="display:block;font-size:16px">ca liên tục</b>' +
+    (so ? 'Mỗi ca 3 câu' : 'Học một lượt để bắt đầu chuỗi') + '</span></div>';
+  var thap = '<div style="position:relative;width:330px;height:305px;margin:10px auto 0">' +
+    '<img src="' + puAnh('thap-banh') + '" alt="Bánh ba tầng Dễ, Vừa, Khó" style="position:absolute;left:0;top:0;width:240px;display:block">' +
+    '<span style="position:absolute;left:25%;top:12%;transform:translate(-50%,-50%) translateX(-14px);font-size:17px;font-weight:800;color:' + PU_NAU + '">Khó</span>' +
+    '<span style="position:absolute;left:31%;top:41%;transform:translate(-50%,-50%);font-size:18px;font-weight:800;color:#fff">Vừa</span>' +
+    '<span style="position:absolute;left:49%;top:76%;transform:translate(-50%,-50%);font-size:24px;font-weight:800;color:#fff">Dễ</span>' +
+    '<img src="' + puAnh('cu-chi') + '" alt="" style="position:absolute;left:206px;top:56px;width:118px">' +
+    '<span style="position:absolute;left:6px;top:268px">' + puLogo(26) + '</span></div>';
+  var tt = '<div style="text-align:center;font-size:14px;color:' + PU_NAU + ';margin-top:10px">Đang học bộ <b style="color:' + PU_XANH + '">' + PU_BO[cur] + '</b>' +
+    (bo[cur] && bo[cur].tong ? ' · đúng ' + bo[cur].dung + '/' + bo[cur].tong + ' câu' : '') + '</div>';
+  var ghi = r.co_cau_hoi ? '' : '<div style="margin-top:14px;padding:12px 14px;border:1.5px dashed ' + PU_NAU + ';border-radius:14px;font-size:14px;color:' + PU_NAU + '">Bộ câu hỏi đang được soạn và duyệt. Khi có câu, mỗi ca bạn sẽ có 3 câu ở đây.</div>';
+  var bac = '<div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">' +
+    puBac('de', bo.de || {}, PU_NAU, '#fff') + puBac('vua', bo.vua || {}, PU_XANH, '#fff') + puBac('kho', bo.kho || {}, '#fff', PU_NAU) + '</div>' +
+    '<div style="font-size:13px;color:' + PU_NAU + ';margin-top:10px;text-align:center">Lên bậc sẽ có sau khi mở phần thi.</div>';
+  var k = frame('Pâtisserie University', '<div style="padding:4px 16px 20px;background:' + PU_GIAY + ';min-height:100%">' + dau + thap + tt + ghi + bac + puChanLogo() + '</div>', {
+    footer: r.co_cau_hoi ? '<button type="button" class="btn" data-puchoi="1" style="margin:0;min-height:48px;background:' + PU_XANH + '">' + (xong ? 'Xem lại lượt hôm nay' : 'Chơi lượt hôm nay · ' + (hn.tong || 3) + ' câu') + '</button>' : ''
+  });
+  ccGanBam(k, function (e) { if (e.target.closest('[data-puchoi]')) go(scrPuChoi); });
+}
+var puS = { cau: [], i: 0, dung: 0 };
+async function scrPuChoi() {
+  var conMan = vgbManNay(scrPuChoi);
+  frame('Pâtisserie University', ccCho('Đang lấy câu hỏi...'));
+  var r;
+  try { r = await api('vagabond.dao_tao.luot_hom_nay', {}); } catch (e) {
+    if (conMan()) ccGanBam(frame('Pâtisserie University', ccLoi(errMsg(e), 'data-pulai2')), function (ev) { if (ev.target.closest('[data-pulai2]')) scrPuChoi(); });
+    return;
+  }
+  if (!conMan()) return;
+  puS.cau = (r && r.cau) || [];
+  var dau = puS.cau.findIndex(function (c) { return !c.da_tra_loi; });
+  puS.i = dau < 0 ? puS.cau.length : dau;
+  puS.dung = puS.cau.filter(function (c) { return c.da_tra_loi && c.dung; }).length;
+  puVeCau();
+}
+function puVeXong() {
+  var tong = puS.cau.length;
+  var k = frame('Pâtisserie University', '<div style="padding:16px;background:' + PU_GIAY + ';min-height:100%;text-align:center">' +
+    '<img src="' + puAnh('cu-thien') + '" alt="" style="width:150px;display:block;margin:6px auto 0">' +
+    '<div style="font-size:26px;font-weight:900;color:' + PU_XANH + ';margin-top:8px">Xong lượt hôm nay</div>' +
+    '<div style="font-size:16px;color:' + PU_NAU + ';margin-top:6px">Đúng ' + puS.dung + '/' + tong + ' câu. Hẹn bạn ca sau.</div>' +
+    (tong ? '' : '<div style="font-size:14px;margin-top:10px;color:' + PU_NAU + '">Hôm nay chưa có câu nào cho bạn.</div>') + puChanLogo() + '</div>', {
+    footer: '<button type="button" class="btn" data-puve="1" style="margin:0;min-height:48px;background:' + PU_XANH + '">Về Pâtisserie University</button>'
+  });
+  ccGanBam(k, function (e) { if (e.target.closest('[data-puve]')) { go(scrPU); } });
+}
+function puVeCau() {
+  if (puS.i >= puS.cau.length) { puVeXong(); return; }
+  var c = puS.cau[puS.i], tra = !!c.da_tra_loi;
+  var chon = c.lua_chon.map(function (o) {
+    var la = tra && o.k === c.dap_an, sai = tra && o.k === c.chon && o.k !== c.dap_an;
+    var nen = la ? PU_NAU : '#fff', chu = la ? '#fff' : PU_NAU, vien = la ? PU_NAU : (sai ? PU_XANH : PU_NAU);
+    return '<button type="button" data-puchon="' + h(o.k) + '"' + (tra ? ' disabled' : '') + ' style="display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:56px;padding:10px 16px;border-radius:99px;border:2px ' + (sai ? 'dashed ' : 'solid ') + vien + ';background:' + nen + ';color:' + chu + ';font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer">' +
+      '<span>' + h(o.chu) + '</span>' + (la ? '<span aria-hidden="true">&#10003;</span>' : (sai ? '<span aria-hidden="true">&#10007;</span>' : '')) + '</button>';
+  }).join('');
+  var kq = '';
+  if (tra) {
+    kq = '<div style="margin-top:14px;padding:12px 14px;border-radius:14px;background:' + (c.dung ? '#eaf0ff' : '#f6ece3') + ';color:' + PU_NAU + '">' +
+      '<b style="display:block;font-size:16px;color:' + PU_XANH + '">' + (c.dung ? 'Đúng rồi!' : 'Chưa đúng, không sao') + '</b>' +
+      (c.giai_thich ? '<div style="font-size:14px;line-height:1.5;margin-top:4px">' + h(c.giai_thich) + '</div>' : '') + '</div>';
+  }
+  var k = frame('Pâtisserie University', '<div style="padding:12px 16px 20px;background:' + PU_GIAY + ';min-height:100%">' +
+    '<div style="display:flex;justify-content:space-between;font-size:13px;color:' + PU_NAU + '"><span>' + h(c.chu_de_ten) + ' · Bộ ' + h(PU_BO[c.do_kho] || '') + '</span><b>' + (puS.i + 1) + '/' + puS.cau.length + '</b></div>' +
+    '<div style="font-size:22px;line-height:1.3;font-weight:800;color:' + PU_XANH + ';margin:10px 0 16px">' + h(c.cau_hoi) + '</div>' +
+    '<div style="display:flex;flex-direction:column;gap:10px">' + chon + '</div>' + kq + puChanLogo() + '</div>', {
+    footer: tra ? '<button type="button" class="btn" data-punext="1" style="margin:0;min-height:48px;background:' + PU_XANH + '">' + (puS.i + 1 >= puS.cau.length ? 'Xong lượt' : 'Câu tiếp theo') + '</button>' : ''
+  });
+  ccGanBam(k, async function (e) {
+    var t;
+    if (e.target.closest('[data-punext]')) { puS.i++; puVeCau(); return; }
+    if ((t = e.target.closest('[data-puchon]'))) {
+      if (t.disabled || puS.dang) return;
+      puS.dang = 1;
+      var rr;
+      try { rr = await api('vagabond.dao_tao.tra_loi', { cau_hoi: c.ma, chon: t.getAttribute('data-puchon') }); } catch (er) { puS.dang = 0; toast(errMsg(er), 4000); return; }
+      puS.dang = 0;
+      c.da_tra_loi = 1; c.chon = rr.chon; c.dung = rr.dung; c.dap_an = rr.dap_an; c.giai_thich = rr.giai_thich;
+      if (rr.dung) puS.dung++;
+      puVeCau();
+    }
+  });
+}
