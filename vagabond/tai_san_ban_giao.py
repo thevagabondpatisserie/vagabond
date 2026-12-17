@@ -191,7 +191,9 @@ def chuan_giao(d, hom_nay):
 		elif (han - hn).days > HAN_TRA_TOI_DA_NGAY:
 			loi.append("Hạn trả tối đa 3 năm. Dùng thường xuyên thì để trống.")
 	sach = {"nhan_vien": nv, "mon_kem": chuan_mon(d.get("mon_kem")), "anh_giao_1": a1, "anh_giao_2": a2,
-		"han_tra": han.isoformat() if han else None}
+		"han_tra": han.isoformat() if han else None,
+		# Mã dòng Đang giữ lúc mở màn ("" là máy ở Kho). Không gửi (bản cũ) thì không đối chiếu.
+		"tu": None if d.get("tu") is None else _gon(d.get("tu"), 140)}
 	return sach, loi
 
 
@@ -467,6 +469,9 @@ def ban_giao(may=None, du_lieu=None):
 	cu, l = kiem_giao(_dang_mo(may), p["nhan_vien"])
 	if l:
 		frappe.throw(l)
+	# Codex #846: màn mở lúc người giữ là X; tới lúc bấm giao người giữ đã đổi thì không giao từ người mới.
+	if p["tu"] is not None and p["tu"] != ((cu or {}).get("name") or ""):
+		frappe.throw("Người giữ máy vừa đổi trên máy khác. Mở lại máy rồi giao lại.")
 	if not bt.sua_duoc() and not (cu and cu.get("nguoi_nhan") == frappe.session.user):
 		frappe.throw("Chỉ Kho, quản lý, giám đốc hoặc người đang giữ máy mới giao được.", frappe.PermissionError)
 	nv = _nhan_vien(p["nhan_vien"])
@@ -526,6 +531,9 @@ def nhan(ma=None, dong_y=None):
 	doc.cam_ket = "\n".join(CAM_KET)
 	doc.ma_kiem = ma_kiem(doc.name, u, str(bay)[:19], frappe.local.conf.get("encryption_key") or "")
 	_nk(doc, "Nhận", "đồng ý cam kết " + PHIEN_BAN_CAM_KET)
+	# Codex #846: chốt biên bản đúng lúc nhận (tên máy, seri, bộ phận lúc ký); xem, in, email về sau
+	# đều dùng bản này dù máy được sửa thông tin sau đó.
+	doc.bien_ban_html = _bien_ban(frappe._dict(doc.as_dict()))
 	_luu(doc)
 	if cu:
 		cu.trang_thai = CHUYEN
@@ -551,6 +559,10 @@ def thu_ve(may=None, du_lieu=None):
 	giu = next((r for r in mo if r.trang_thai == GIU), None)
 	if not giu:
 		frappe.throw("Máy không có ai đang giữ.")
+	# Codex #846: món kèm đã kiểm là của lần giao đang mở trên màn; người giữ đổi giữa chừng thì dừng.
+	ma = _gon(d.get("ma"), 140)
+	if not ma or ma != giu.name:
+		frappe.throw("Người giữ máy vừa đổi (%s). Mở lại máy rồi kiểm món lại." % (giu.ho_ten or ""))
 	bt._kiem_anh_co([anh])
 	doc = frappe.get_doc(DT, giu.name)
 	tt, thieu = ket_qua_thu(doc_ds(doc.mon_kem), chuan_mon(d.get("mon_co") or []))
@@ -633,7 +645,7 @@ def bien_ban(ma=None):
 		frappe.throw("Lần bàn giao này chưa có biên bản (người nhận chưa bấm nhận).")
 	if not (r.nguoi_nhan == frappe.session.user or _bt().sua_duoc() or la_kt_gd()):
 		frappe.throw("Chỉ người nhận, Kho, Kế toán hoặc giám đốc xem được biên bản.", frappe.PermissionError)
-	return {"html": _bien_ban(r)}
+	return {"html": frappe.db.get_value(DT, ma, "bien_ban_html") or _bien_ban(r)}
 
 
 def _bien_ban(r):
@@ -668,7 +680,7 @@ def _gui_bien_ban(doc):
 			thu_khung.cap([(k, thu_khung.h(v)) for k, v in (("Tài sản", doc.ten_may), ("Giá trị", thu_khung.tien(doc.gia_tri) + " đ"),
 				("Người giao", doc.ten_nguoi_giao or doc.nguoi_giao), ("Lúc nhận", str(doc.nhan_luc or "")[:16]), ("Mã kiểm tra", doc.ma_kiem))])
 		frappe.sendmail(recipients=gui, subject=tieu, message=thu_khung.khung(tieu, than, chan="ncc", nhan="Bàn giao tài sản"),
-			attachments=[{"fname": "bien-ban-%s.html" % doc.name, "fcontent": _bien_ban(frappe.db.get_value(DT, doc.name, TRUONG, as_dict=True))}],
+			attachments=[{"fname": "bien-ban-%s.html" % doc.name, "fcontent": doc.bien_ban_html or _bien_ban(frappe._dict(doc.as_dict()))}],
 			reference_doctype=DT, reference_name=doc.name, now=False)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "tai_san_ban_giao: gui bien ban")

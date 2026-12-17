@@ -137,7 +137,7 @@ const DANG = { ma: 'BG-GIA-1', may: 'TB-00004', ho_ten: 'Nhân viên Giả Một
   kq.giao_chan_anh = /ít nhất một ảnh/.test(a.chay('window.TOAST') || '') && !a.g.__giao;
   a.chay('document.querySelector("#tsA1").onclick()'); await nghi(); await nghi();
   a.chay('document.getElementById("tsGui").onclick()'); await nghi(); await nghi();
-  kq.giao_gui = { may: a.g.__giaoMay, nv: (a.g.__giao || {}).nhan_vien, mon: (a.g.__giao || {}).mon_kem, anh: (a.g.__giao || {}).anh_giao_1 };
+  kq.giao_gui = { may: a.g.__giaoMay, nv: (a.g.__giao || {}).nhan_vien, mon: (a.g.__giao || {}).mon_kem, anh: (a.g.__giao || {}).anh_giao_1, tu: (a.g.__giao || {}).tu };
   kq.giao_sau = a.chay('(TBI.d.ban_giao.cho || {}).ma');
   /* 4. Thu về Kho: bỏ tích Sạc thì báo thiếu, gửi đúng món còn. */
   a.chay('TBI.d.ban_giao = { dang: ' + JSON.stringify(DANG) + ', thu_duoc: 1 }; tsMoThu(TBI.d)'); await nghi();
@@ -148,7 +148,19 @@ const DANG = { ma: 'BG-GIA-1', may: 'TB-00004', ho_ten: 'Nhân viên Giả Một
   kq.thu_chan_anh = /Chụp ảnh máy lúc thu về/.test(a.chay('window.TOAST') || '') && !a.g.__thu;
   a.chay('document.querySelector("#tsAnhTra").onclick()'); await nghi(); await nghi();
   a.chay('document.getElementById("tsThuOk").onclick()'); await nghi(); await nghi();
-  kq.thu_gui = (a.g.__thu || {}).mon_co;
+  kq.thu_gui = { mon_co: (a.g.__thu || {}).mon_co, ma: (a.g.__thu || {}).ma };
+  /* Codex #846: bản nháp tự lưu. Mở lại app (TBI.d trống): màn đọc lại máy rồi vẽ đúng ô đã gõ. */
+  kq.nhap_khai = [a.chay('SD_MAN.ban_giao_ts.man'), a.chay('SD_MAN.thu_ve_ts.man')];
+  const c = appMoi(khoMoi(), true);
+  c.chay('go = function (f) { return f(); };');
+  await c.chay('tbiCai()');
+  c.chay('TBI.d = null; TS.f = null; tsKhoiPhuc = { may: "TB-00004", tu: "", nhan_vien: "HR-EMP-GIA-2", ten_nv: "Nhân viên Giả Hai", mon_kem: "Sạc nháp", anh_giao_1: "/files/nhap-gia.jpg", anh_giao_2: "", han_tra: "" };');
+  c.chay('scrTsGiao("TB-00004")'); await nghi(); await nghi(); await nghi();
+  let vc = cuoi(c);
+  kq.nhap_giao = { nv: c.chay('(TS.f || {}).ten_nv'), mon: vc.indexOf('Sạc nháp') >= 0, anh: vc.indexOf('/files/nhap-gia.jpg') >= 0, goi_may: c.goi.indexOf('bao_tri.chi_tiet') >= 0 };
+  c.chay('TBI.d = null; TS.thu = null; tsThuKhoiPhuc = { may: "TB-00004", ma: "BG-GIA-1", r: ' + JSON.stringify(DANG) + ', co: ["2 pin"], anh_tra: "", ghi_chu: "" };');
+  c.chay('scrTsThu("TB-00004")'); await nghi(); await nghi(); await nghi();
+  kq.nhap_thu = { co: c.chay('(TS.thu || {}).co'), thieu: /Thiếu 1 món/.test(cuoi(c)) };
   /* 5. Nhận tài sản: chưa tích đồng ý thì không gọi máy chủ; tích rồi mới nhận. */
   const b = appMoi(khoMoi(), false);
   b.chay('go = function (f) { return f(); }; window.__mo = ""; tbiMo = function (m) { window.__mo = m; };');

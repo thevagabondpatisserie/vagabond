@@ -24,6 +24,7 @@
   "phien_ban_cam_ket",
   "cam_ket",
   "ma_kiem",
+  "bien_ban_html",
   "tra_luc",
   "nguoi_thu",
   "mon_thieu",
@@ -144,6 +145,12 @@
    "label": "Mã kiểm tra"
   },
   {
+   "fieldname": "bien_ban_html",
+   "fieldtype": "Long Text",
+   "label": "Biên bản đã chốt lúc nhận (HTML)",
+   "read_only": 1
+  },
+  {
    "fieldname": "tra_luc",
    "fieldtype": "Datetime",
    "label": "Trả lúc"
@@ -190,7 +197,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-17 19:00:00.000000",
+ "modified": "2026-12-17 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Ban Giao Tai San",

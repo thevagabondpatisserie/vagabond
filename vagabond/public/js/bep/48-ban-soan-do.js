@@ -948,6 +948,18 @@ sdKhai('thiet_bi', 'scrTbiSua', {
   ten: 'Khai máy', lay: function () { tbiDocMay(); return TBI.f; }, dat: function (v) { tbiKhoiPhuc = v || null; },
   ma: function (a) { return a[0] || ''; }, tieuDe: sdTieuDe('#tbiTen', 'ten_may'), luu: ['vagabond.bao_tri.luu_may']
 });
+/* v889 Codex #846: Bàn giao tài sản và Thu về Kho. Màn ghép lại từ tsKhoiPhuc, tsThuKhoiPhuc lúc dựng. */
+function tsDocThu() { var t = TS.thu, o = document.getElementById('tsGcThu'); if (t && o) t.ghi_chu = o.value; }
+sdKhai('ban_giao_ts', 'scrTsGiao', {
+  ten: 'Bàn giao tài sản', lay: function () { tsDocGiao(); return TS.f; }, dat: function (v) { tsKhoiPhuc = v || null; },
+  ma: function (a) { return a[0] || ''; }, tieuDe: function (v) { return v && v.ten_nv ? 'Giao cho ' + v.ten_nv : 'Bàn giao tài sản'; },
+  luu: ['vagabond.tai_san_ban_giao.ban_giao']
+});
+sdKhai('thu_ve_ts', 'scrTsThu', {
+  ten: 'Thu tài sản về Kho', lay: function () { tsDocThu(); return TS.thu; }, dat: function (v) { tsThuKhoiPhuc = v || null; },
+  ma: function (a) { return a[0] || ''; }, tieuDe: function (v) { return v && v.r ? 'Thu từ ' + (v.r.ho_ten || '') : 'Thu về Kho'; },
+  luu: ['vagabond.tai_san_ban_giao.thu_ve']
+});
 sdKhai('bao_tri_ghi', 'scrTbiGhi', {
   ten: 'Ghi bảo trì máy', lay: function () { tbiDocGhi(); return TBI.g; }, dat: function (v) { tbiGhiKhoiPhuc = v || null; },
   ma: function (a) { return (a[0] || '') + ':' + (a[1] || ''); }, tieuDe: function (v) { return (v && v.loai) || 'Ghi bảo trì'; },
@@ -1099,6 +1111,8 @@ scrDxSua = sdBoc('de_xuat_ct', 'scrDxSua', scrDxSua);
 scrDxmPhieu = sdBoc('de_xuat_mon', 'scrDxmPhieu', scrDxmPhieu);
 scrTbiSua = sdBoc('thiet_bi', 'scrTbiSua', scrTbiSua);
 scrTbiGhi = sdBoc('bao_tri_ghi', 'scrTbiGhi', scrTbiGhi);
+scrTsGiao = sdBoc('ban_giao_ts', 'scrTsGiao', scrTsGiao);
+scrTsThu = sdBoc('thu_ve_ts', 'scrTsThu', scrTsThu);
 hoanMoForm = sdBocHop('hoan_tien', 'hoanMoForm', hoanMoForm);
 hoanMoFormDu = sdBocHop('hoan_du', 'hoanMoFormDu', hoanMoFormDu);
 hoanMoFormHuy = sdBocHop('hoan_huy', 'hoanMoFormHuy', hoanMoFormHuy);

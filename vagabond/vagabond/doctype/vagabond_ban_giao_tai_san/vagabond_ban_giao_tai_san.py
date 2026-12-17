@@ -10,3 +10,9 @@ class VagabondBanGiaoTaiSan(Document):
 		# người nhận tự bấm Nhận (chữ ký điện tử). Chỉ ghi qua app.
 		if not self.flags.get("vgb_ban_giao"):
 			frappe.throw("Bàn giao tài sản chỉ ghi trên app, màn Thiết bị và bảo trì.")
+
+	def on_trash(self):
+		# Codex #846: xoá dòng trên Desk làm tài sản biến khỏi hồ sơ nhân sự và mất biên bản đã ký.
+		# Không có đường xoá nào trên app; giao nhầm thì Huỷ lần giao (giữ dòng).
+		if not self.flags.get("vgb_ban_giao"):
+			frappe.throw("Không xoá được dòng bàn giao tài sản. Giao nhầm thì bấm Huỷ lần giao trên app.")

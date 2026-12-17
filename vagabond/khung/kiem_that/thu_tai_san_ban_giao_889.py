@@ -50,7 +50,7 @@ def _vong_doi():
 			la("máy văn phòng: nhóm, giá trị, không nhắc vệ sinh", (m["nhom"], float(m.get("gia_tri") or 0), m["chu_ky_ngay"]),
 				("Thiết bị văn phòng", 38000000.0, 0))
 			la("chi tiết máy gợi ý tem nhỏ", bt.chi_tiet(m["name"])["co_tem"], "nho")
-			r = ts.ban_giao(may=m["name"], du_lieu=frappe.as_json({"nhan_vien": nv1, "mon_kem": "Sạc\n2 pin", "anh_giao_1": anh}))
+			r = ts.ban_giao(may=m["name"], du_lieu=frappe.as_json({"nhan_vien": nv1, "mon_kem": "Sạc\n2 pin", "anh_giao_1": anh, "tu": ""}))
 			ma1 = r["cho"]["ma"]
 			la("dòng Chờ nhận, giá trị lấy từ máy", (frappe.db.get_value(ts.DT, ma1, "trang_thai"), float(frappe.db.get_value(ts.DT, ma1, "gia_tri"))),
 				(ts.CHO, 38000000.0))
@@ -80,8 +80,18 @@ def _vong_doi():
 			la("người nhận bấm: Đang giữ, có mã kiểm", (d1.trang_thai, len(d1.ma_kiem or ""), d1.phien_ban_cam_ket), (ts.GIU, 9, ts.PHIEN_BAN_CAM_KET))
 			bb = ts.bien_ban(ma=ma1)["html"]
 			dung("người nhận xem được biên bản", "BIÊN BẢN BÀN GIAO" in bb and "38.000.000" in bb)
+			# Codex #846: biên bản chốt lúc nhận; Kho đổi số seri sau đó thì biên bản vẫn ghi số cũ.
+			frappe.db.set_value(bt.DT_MAY, m["name"], "so_seri", "SR-GIA-DOI", update_modified=False)
+			bb2 = ts.bien_ban(ma=ma1)["html"]
+			dung("biên bản giữ số seri lúc ký", "SR-GIA-TS" in bb2 and "SR-GIA-DOI" not in bb2)
 			# Người đang giữ tự chuyển cho người khác; người mới bấm nhận mới đổi người chịu trách nhiệm.
-			r = ts.ban_giao(may=m["name"], du_lieu=frappe.as_json({"nhan_vien": nv2, "mon_kem": "Sạc\n2 pin", "anh_giao_1": anh}))
+			loi = ""
+			try:
+				ts.ban_giao(may=m["name"], du_lieu=frappe.as_json({"nhan_vien": nv2, "anh_giao_1": anh, "tu": ""}))
+			except frappe.ValidationError as e:
+				loi = str(e)
+			dung("màn mở lúc máy ở Kho, giờ đã có người giữ: chặn", "vừa đổi" in loi)
+			r = ts.ban_giao(may=m["name"], du_lieu=frappe.as_json({"nhan_vien": nv2, "mon_kem": "Sạc\n2 pin", "anh_giao_1": anh, "tu": ma1}))
 			ma2 = r["cho"]["ma"]
 			frappe.set_user(u2)
 			ts.nhan(ma=ma2, dong_y=1)
@@ -93,13 +103,26 @@ def _vong_doi():
 			la("hồ sơ người cũ: không còn giữ", ts.cua_nhan_vien(nv1)["dang_giu"], [])
 			la("phiếu nghỉ việc đọc tài sản còn giữ", [x["ma"] for x in ts.con_giu_theo_nv([nv1, nv2]).get(nv2, [])], [ma2])
 			la("sổ máy hiện người giữ", ts.dang_mo_theo_may([m["name"]])[m["name"]]["nhan_vien"], nv2)
-			ts.thu_ve(may=m["name"], du_lieu=frappe.as_json({"mon_co": ["2 pin"], "anh_tra": anh}))
+			loi = ""
+			try:
+				ts.thu_ve(may=m["name"], du_lieu=frappe.as_json({"ma": ma1, "mon_co": ["2 pin"], "anh_tra": anh}))
+			except frappe.ValidationError as e:
+				loi = str(e)
+			dung("Codex #846: màn Thu về mở lúc người cũ giữ thì không ghi vào người mới", "vừa đổi" in loi and
+				frappe.db.get_value(ts.DT, ma2, "trang_thai") == ts.GIU)
+			ts.thu_ve(may=m["name"], du_lieu=frappe.as_json({"ma": ma2, "mon_co": ["2 pin"], "anh_tra": anh}))
 			d2 = frappe.db.get_value(ts.DT, ma2, ["trang_thai", "mon_thieu"], as_dict=True)
 			la("thu về thiếu sạc: Trả thiếu", (d2.trang_thai, ts.doc_ds(d2.mon_thieu)), (ts.THIEU, ["Sạc"]))
 			la("Kế toán, giám đốc có việc xử lý món thiếu", [x["ma"] for x in ts.viec(goc, {"Accounts Manager"}) if x["ma"] == ma2], [ma2])
 			ts.xu_ly_thieu(ma=ma2, ghi_chu="Đã tìm thấy sạc, Kho nhận lại")
 			la("xử lý xong hết việc", [x["ma"] for x in ts.viec(goc, {"Accounts Manager"}) if x["ma"] == ma2], [])
 			la("máy về Kho", ts.dang_mo_theo_may([m["name"]]), {})
+			bi_chan = False
+			try:
+				frappe.delete_doc(ts.DT, ma2, ignore_permissions=True)
+			except frappe.ValidationError:
+				bi_chan = True
+			dung("Codex #846: không xoá được dòng bàn giao trên Desk", bi_chan and frappe.db.exists(ts.DT, ma2))
 	finally:
 		frappe.set_user(goc)
 	moi = [x for x in frappe.get_all(ts.DT, pluck="name", limit_page_length=0) if x not in (ma1, ma2)]

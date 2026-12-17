@@ -63191,6 +63191,18 @@ function tbiInTem(d) {
    bản. Người đang giữ tính ở máy chủ từ các lần bàn giao (tai_san_ban_giao). Hồ sơ nhân sự hiện tài
    sản đang giữ; bấm qua lại máy và người. */
 var TS = { f: null, nhan: null };
+/* Codex #846: bản nháp tự lưu (48-ban-soan-do.js) ghép lại vào đây khi mở lại app. */
+var tsKhoiPhuc = null, tsThuKhoiPhuc = null;
+/* Mở lại màn của máy khác máy đang xem (mở từ bản nháp sau khi tải lại app): đọc chi tiết máy rồi vẽ. */
+function tsCanMay(may, td, ve) {
+  if (TBI.d && TBI.d.name === may) return false;
+  frame(td, '<div class="emp"><div class="e1">⏳</div><div class="e2">Đang mở máy...</div></div>');
+  var dc = tbiDau(false);
+  Promise.resolve(tbiCai()).then(function () { return api('vagabond.bao_tri.chi_tiet', { name: may }); }).then(function (r) {
+    if (!tbiConDung(dc)) return; TBI.d = r; ve();
+  }, function (e) { if (tbiConDung(dc)) frame(td, tbiTrang(e)); });
+  return true;
+}
 function tsNgay(s) { return s ? dmy(String(s).slice(0, 10)) + (String(s).length >= 16 ? ' ' + String(s).slice(11, 16) : '') : ''; }
 function tsMon(ds) { return (ds || []).length ? (ds || []).join(', ') : 'không có món kèm'; }
 /* Khối Người giữ trên chi tiết máy. THUẦN (chỉ dựng chữ). */
@@ -63277,17 +63289,22 @@ async function tsBienBan(ma) {
 /* Màn Bàn giao: người nhận (ô chọn có tìm, nhân viên có tài khoản app), món kèm, 2 ảnh, hạn trả. */
 function tsMoGiao(d) {
   tbiDau(true);
-  TS.f = { may: d.name, nhan_vien: '', ten_nv: '', mon_kem: '', anh_giao_1: '', anh_giao_2: '', han_tra: '' };
-  go(scrTsGiao);
+  var dang = (d.ban_giao || {}).dang;
+  TS.f = { may: d.name, tu: dang ? dang.ma : '', nhan_vien: '', ten_nv: '', mon_kem: '', anh_giao_1: '', anh_giao_2: '', han_tra: '' };
+  go(function () { return scrTsGiao(d.name); });
 }
 function tsDocGiao() {
   var f = TS.f; if (!f) return;
   var o = document.getElementById('tsMon'); if (o) f.mon_kem = o.value;
   o = document.getElementById('tsHan'); if (o) f.han_tra = o.value;
 }
-function scrTsGiao() {
-  var f = TS.f, d = TBI.d;
-  if (!f || !d || d.name !== f.may) return go(scrTbi, true);
+function scrTsGiao(may) {
+  var kp = tsKhoiPhuc; tsKhoiPhuc = null;
+  if (kp && kp.may) TS.f = kp;
+  var f = TS.f;
+  if (!f || (may && f.may !== may)) return go(scrTbi, true);
+  if (tsCanMay(f.may, 'Bàn giao', function () { scrTsGiao(f.may); })) return;
+  var d = TBI.d;
   var dang = (d.ban_giao || {}).dang;
   var b = '<div class="card" style="padding:12px 13px"><div style="display:flex;gap:12px;align-items:center">' + tbiAnh(d, 48) +
     '<div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:700">' + h(d.ten_may) + '</div>' +
@@ -63313,12 +63330,12 @@ function scrTsGiao() {
     if (!tbiConDung(dau)) return;
     if (!ds.length) return toast('Chưa có nhân viên nào có tài khoản app.', 5000);
     sheet('Giao cho ai?', ds.map(function (x) { return { value: x.ma, label: x.ten, phu: x.phu, tim: x.phu }; }), f.nhan_vien, function (it) {
-      tsDocGiao(); f.nhan_vien = it.value; f.ten_nv = it.label; f.phu_nv = it.phu || ''; scrTsGiao();
+      tsDocGiao(); f.nhan_vien = it.value; f.ten_nv = it.label; f.phu_nv = it.phu || ''; scrTsGiao(f.may);
     }, 'tim');
   };
   [['tsA1', 'anh_giao_1'], ['tsA2', 'anh_giao_2']].forEach(function (c) {
     var a = bx.querySelector('#' + c[0]);
-    if (a) a.onclick = async function () { tsDocGiao(); var u = await tbiChupAnh(); if (u && TS.f === f) { f[c[1]] = u; scrTsGiao(); } };
+    if (a) a.onclick = async function () { tsDocGiao(); var u = await tbiChupAnh(); if (u && TS.f === f) { f[c[1]] = u; scrTsGiao(f.may); } };
   });
   var g = document.getElementById('tsGui');
   if (g) g.onclick = async function () {
@@ -63329,7 +63346,7 @@ function scrTsGiao() {
     g.disabled = true; busy(1);
     try {
       var r = await api('vagabond.tai_san_ban_giao.ban_giao', { may: f.may, du_lieu: JSON.stringify({ nhan_vien: f.nhan_vien,
-        mon_kem: f.mon_kem, anh_giao_1: f.anh_giao_1, anh_giao_2: f.anh_giao_2, han_tra: f.han_tra }) });
+        mon_kem: f.mon_kem, anh_giao_1: f.anh_giao_1, anh_giao_2: f.anh_giao_2, han_tra: f.han_tra, tu: f.tu || '' }) });
       busy(0);
     } catch (e) { busy(0); g.disabled = false; return tbiConDung(dau) ? toast(errMsg(e), 6000) : null; }
     if (TS.f === f) TS.f = null;
@@ -63391,12 +63408,16 @@ function tsMoThu(d) {
   var dang = (d.ban_giao || {}).dang;
   if (!dang) return;
   tbiDau(true);
-  TS.thu = { may: d.name, r: dang, co: (dang.mon_kem || []).slice(), anh_tra: '', ghi_chu: '' };
-  go(scrTsThu);
+  TS.thu = { may: d.name, ma: dang.ma, r: dang, co: (dang.mon_kem || []).slice(), anh_tra: '', ghi_chu: '' };
+  go(function () { return scrTsThu(d.name); });
 }
-function scrTsThu() {
-  var t = TS.thu, d = TBI.d;
-  if (!t || !d || d.name !== t.may) return go(scrTbi, true);
+function scrTsThu(may) {
+  var kp = tsThuKhoiPhuc; tsThuKhoiPhuc = null;
+  if (kp && kp.may && kp.r) TS.thu = kp;
+  var t = TS.thu;
+  if (!t || (may && t.may !== may)) return go(scrTbi, true);
+  if (tsCanMay(t.may, 'Thu về Kho', function () { scrTsThu(t.may); })) return;
+  var d = TBI.d;
   var o0 = document.getElementById('tsGcThu'); if (o0) t.ghi_chu = o0.value;
   var mon = t.r.mon_kem || [];
   var b = '<div class="card" style="padding:12px 13px"><div style="font-size:16px;font-weight:700">' + h(d.ten_may) + '</div>' +
@@ -63416,18 +63437,18 @@ function scrTsThu() {
       var m = mon[+c.getAttribute('data-tsmon')];
       t.co = t.co.filter(function (x) { return x !== m; });
       if (c.checked) t.co.push(m);
-      scrTsThu();
+      scrTsThu(t.may);
     };
   });
   var a = bx.querySelector('#tsAnhTra');
-  if (a) a.onclick = async function () { var u = await tbiChupAnh(); if (u && TS.thu === t) { t.anh_tra = u; scrTsThu(); } };
+  if (a) a.onclick = async function () { var u = await tbiChupAnh(); if (u && TS.thu === t) { t.anh_tra = u; scrTsThu(t.may); } };
   var ok = document.getElementById('tsThuOk');
   if (ok) ok.onclick = async function () {
     var o = document.getElementById('tsGcThu'); if (o) t.ghi_chu = o.value;
     if (!t.anh_tra) return toast('Chụp ảnh máy lúc thu về.', 4000);
     var dau = tbiDau(false);
     ok.disabled = true; busy(1);
-    try { var r = await api('vagabond.tai_san_ban_giao.thu_ve', { may: t.may, du_lieu: JSON.stringify({ mon_co: t.co, anh_tra: t.anh_tra, ghi_chu: t.ghi_chu }) }); busy(0); }
+    try { var r = await api('vagabond.tai_san_ban_giao.thu_ve', { may: t.may, du_lieu: JSON.stringify({ ma: t.ma || t.r.ma, mon_co: t.co, anh_tra: t.anh_tra, ghi_chu: t.ghi_chu }) }); busy(0); }
     catch (e) { busy(0); ok.disabled = false; return tbiConDung(dau) ? toast(errMsg(e), 6000) : null; }
     if (TS.thu === t) TS.thu = null;
     toast(t.co.length < mon.length ? 'Đã thu về, ghi Trả thiếu. Kế toán, giám đốc nhận việc xử lý.' : 'Đã thu về Kho, đủ món.', 5000);
@@ -65853,6 +65874,18 @@ sdKhai('thiet_bi', 'scrTbiSua', {
   ten: 'Khai máy', lay: function () { tbiDocMay(); return TBI.f; }, dat: function (v) { tbiKhoiPhuc = v || null; },
   ma: function (a) { return a[0] || ''; }, tieuDe: sdTieuDe('#tbiTen', 'ten_may'), luu: ['vagabond.bao_tri.luu_may']
 });
+/* v889 Codex #846: Bàn giao tài sản và Thu về Kho. Màn ghép lại từ tsKhoiPhuc, tsThuKhoiPhuc lúc dựng. */
+function tsDocThu() { var t = TS.thu, o = document.getElementById('tsGcThu'); if (t && o) t.ghi_chu = o.value; }
+sdKhai('ban_giao_ts', 'scrTsGiao', {
+  ten: 'Bàn giao tài sản', lay: function () { tsDocGiao(); return TS.f; }, dat: function (v) { tsKhoiPhuc = v || null; },
+  ma: function (a) { return a[0] || ''; }, tieuDe: function (v) { return v && v.ten_nv ? 'Giao cho ' + v.ten_nv : 'Bàn giao tài sản'; },
+  luu: ['vagabond.tai_san_ban_giao.ban_giao']
+});
+sdKhai('thu_ve_ts', 'scrTsThu', {
+  ten: 'Thu tài sản về Kho', lay: function () { tsDocThu(); return TS.thu; }, dat: function (v) { tsThuKhoiPhuc = v || null; },
+  ma: function (a) { return a[0] || ''; }, tieuDe: function (v) { return v && v.r ? 'Thu từ ' + (v.r.ho_ten || '') : 'Thu về Kho'; },
+  luu: ['vagabond.tai_san_ban_giao.thu_ve']
+});
 sdKhai('bao_tri_ghi', 'scrTbiGhi', {
   ten: 'Ghi bảo trì máy', lay: function () { tbiDocGhi(); return TBI.g; }, dat: function (v) { tbiGhiKhoiPhuc = v || null; },
   ma: function (a) { return (a[0] || '') + ':' + (a[1] || ''); }, tieuDe: function (v) { return (v && v.loai) || 'Ghi bảo trì'; },
@@ -66004,6 +66037,8 @@ scrDxSua = sdBoc('de_xuat_ct', 'scrDxSua', scrDxSua);
 scrDxmPhieu = sdBoc('de_xuat_mon', 'scrDxmPhieu', scrDxmPhieu);
 scrTbiSua = sdBoc('thiet_bi', 'scrTbiSua', scrTbiSua);
 scrTbiGhi = sdBoc('bao_tri_ghi', 'scrTbiGhi', scrTbiGhi);
+scrTsGiao = sdBoc('ban_giao_ts', 'scrTsGiao', scrTsGiao);
+scrTsThu = sdBoc('thu_ve_ts', 'scrTsThu', scrTsThu);
 hoanMoForm = sdBocHop('hoan_tien', 'hoanMoForm', hoanMoForm);
 hoanMoFormDu = sdBocHop('hoan_du', 'hoanMoFormDu', hoanMoFormDu);
 hoanMoFormHuy = sdBocHop('hoan_huy', 'hoanMoFormHuy', hoanMoFormHuy);
