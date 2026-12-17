@@ -26,28 +26,31 @@ Nguồn: axonify.com/why-axonify/our-method, casestudies.com (Recipe Unlimited v
 
 ### A. Sơ đồ + 3 câu đầu ca + lên bậc (khuyên chọn)
 
-1. Sơ đồ đào tạo theo bộ phận
-   - Bộ phận lấy đúng danh sách bộ phận khai trong Nhân sự, không tạo danh sách riêng.
+1. Sơ đồ đào tạo theo CHỦ ĐỀ, một chương trình chung cho mọi nhân viên (anh chốt 17/12: không chia lộ trình theo bộ phận, vì Bếp không cần học Chào khách theo kiểu quầy)
+   - Bảy chủ đề: Thương hiệu, Công thức, Bảo quản, Chào khách, Nghi lễ, Tiếng Anh Pastry, Kiến thức chung. Mỗi chủ đề một sơ đồ, nên anh chỉ vẽ khoảng bảy sơ đồ thay vì mỗi bộ phận một bộ.
+   - Mỗi nhánh có ô "Ai cần biết", mặc định là Mọi người. Chỉ khi một nhánh thật sự riêng của một bộ phận (ví dụ thông số lò nướng) mới chọn bộ phận, và bộ phận lấy đúng danh sách bộ phận khai trong Nhân sự, không tạo danh sách riêng. Nhánh chọn bộ phận thì chỉ hiện cho bộ phận đó, các nhánh còn lại ai cũng học.
+   - Chủ đề Công thức ở mức ai cũng nên biết (nguyên liệu gây dị ứng, hương vị, điểm đặc trưng của món), không bắt Quầy học thông số kỹ thuật của Bếp.
    - Anh làm một trong ba cách, cách nào nhanh với anh thì dùng:
      - vẽ tay trên giấy hoặc bảng, chụp ảnh: máy đọc thành cây nhánh (giống phiếu Đề xuất công thức đang chụp sổ cho máy đọc);
      - gõ dàn ý thụt dòng, mỗi dòng vài chữ;
      - nói một đoạn ghi âm, máy tách nhánh.
    - Bản máy đọc là BẢN NHÁP: quản lý bộ phận (hoặc anh) xem lại và bấm Xác nhận sơ đồ thì mới thành bản chuẩn. Mỗi lần sửa nhánh là một phiên bản mới.
    - App vẽ lại thành sơ đồ chạm mở từng nhánh. Mỗi nhánh gắn được một ảnh hoặc video ngắn (ví dụ ảnh bánh chuẩn, clip gói hộp). Không bắt viết đoạn văn.
-   - Quy trình (mở ca, đóng ca, nhận hàng, xử lý khách phàn nàn) là một loại sơ đồ có thứ tự bước. Sổ tay hiện có của app giữ nguyên, sơ đồ là phần thêm.
+   - Quy trình (mở ca, đóng ca, nhận hàng, xử lý khách phàn nàn) là một loại sơ đồ có thứ tự bước, thuộc chủ đề Nghi lễ hoặc Chào khách. Sổ tay hiện có của app giữ nguyên, sơ đồ là phần thêm.
 2. Câu hỏi máy soạn, người duyệt
    - Máy soạn câu hỏi trắc nghiệm từ từng nhánh của bản chuẩn. Quản lý bộ phận (hoặc anh) xem câu, đáp án, lời giải thích và nhánh nguồn, chỉ bấm Dùng hay Bỏ, sửa chữ nếu cần. Câu chưa duyệt không ra đề.
    - Câu nhớ nhánh nguồn và phiên bản. Nhánh nguồn đổi thì các câu của nhánh đó tự về Chờ duyệt, chưa dùng để xét thưởng cho tới khi duyệt lại.
+   - Mỗi câu gắn hai nhãn: chủ đề và độ khó (Dễ, Vừa, Khó). Độ khó do người duyệt chọn lúc bấm Dùng, máy chỉ gợi ý. Sau này đo tỉ lệ đúng thật của cả tiệm để chỉnh lại nhãn.
    - Hai kho câu tách riêng:
      - kho LUYỆN cho 3 câu đầu ca, trả lời xong được xem đáp án;
      - kho THI cho bài lên bậc, là tình huống biến thể chưa từng hiện ở kho luyện, không bao giờ hiện đáp án, chỉ báo đạt hay chưa và nhánh cần ôn.
 3. 3 câu đầu ca
    - Bấm Vào ca xong hiện 3 câu, khoảng 1 phút, bỏ qua được nhưng không tính.
-   - Máy ưu tiên câu người đó từng sai và nhánh mới cập nhật. Trả lời xong hiện ngay đáp án đúng kèm ảnh nhánh.
+   - Ba câu rút từ bộ đề đúng độ khó hiện tại của người đó, trộn các chủ đề; câu nào người đó từng sai và nhánh mới cập nhật thì được ưu tiên. Trả lời xong hiện ngay đáp án đúng kèm ảnh nhánh.
    - Hiện chuỗi ngày (không có bảng xếp hạng, đúng tinh thần Đậu tích phước).
 4. Lên bậc
-   - Mỗi bộ phận ba bậc: Học việc, Vững nghề, Kèm người mới.
-   - Lên bậc cần hai điều: thi bài lên bậc (kho thi) đạt từ 90%, đề ngẫu nhiên, có giờ; VÀ quản lý bộ phận chấm bảng kiểm quan sát làm thật, mỗi bước của sơ đồ quy trình là một ô Đạt/Chưa, không phải một nút xác nhận chung.
+   - Ba bậc chung cho mọi người, trùng với ba bộ đề theo độ khó: Học việc (bộ đề Dễ), Vững nghề (bộ đề Vừa), Kèm người mới (bộ đề Khó).
+   - Lên bậc cần hai điều: thi bài lên bậc (kho thi) đạt từ 90%, đề ngẫu nhiên trộn đủ bảy chủ đề, có giờ; VÀ quản lý trực tiếp của người đó chấm bảng kiểm quan sát làm thật, chỉ gồm các nhánh gắn nhãn làm thật và đúng vị trí của người đó, mỗi bước là một ô Đạt/Chưa, không phải một nút xác nhận chung.
    - Đạt thì có huy hiệu trên hồ sơ và màn Chấm công, người mới biết ai để hỏi.
 5. Thưởng tiền (mức anh chốt, số dưới đây chỉ là gợi ý)
    - Thưởng chuyên cần học: tháng có từ 20 lượt 3 câu và đúng từ 85% thì được một khoản cố định, gợi ý 100.000 đ.
@@ -89,9 +92,16 @@ Mỗi tháng một bài thi theo bộ phận, điểm cao thì có thưởng. L�
 - Thưởng đào tạo là ô tiền riêng trên phiếu KPI, không phải tiêu chí và không qua công thức hoa hồng (mục 4).
 - Duyệt bản sơ đồ máy đọc trước, câu gắn nhánh nguồn có phiên bản, nguồn đổi thì câu về chờ duyệt (mục 3.1, 3.2).
 
+## 6b. Chỉnh theo anh 17/12: một chương trình chung, chia theo chủ đề và độ khó
+
+- Không có lộ trình theo bộ phận. Mọi nhân viên cùng một chương trình, cùng ba bộ đề Dễ, Vừa, Khó và cùng bảy chủ đề.
+- Ma trận bảy chủ đề nhân ba độ khó là 21 ô. Gợi ý khởi đầu mỗi ô khoảng 3 đến 5 câu (60 đến 100 câu), tăng dần từ câu Sales và Bếp hay sai.
+- Rủi ro cần canh: câu quá chuyên làm người khác chán hoặc nản (đã xử lý bằng ô "Ai cần biết" và Công thức ở mức ai cũng biết); độ khó gắn theo cảm tính (đã xử lý bằng đo tỉ lệ đúng thật); người duyệt không đủ thời gian (đã xử lý bằng duyệt theo chủ đề, không theo bộ phận).
+- Màn chính trong app là "Chơi lượt hôm nay" cộng bảy thẻ chủ đề, mỗi thẻ có ba sao Dễ, Vừa, Khó, thay cho đường lộ trình theo nghề quầy.
+
 ## 7. Chia PR nếu anh chọn A
 
-1. Sơ đồ theo bộ phận (nhập ảnh vẽ tay, dàn ý, ghi âm), màn xem sơ đồ.
+1. Sơ đồ theo chủ đề (nhập ảnh vẽ tay, dàn ý, ghi âm), màn xem sơ đồ.
 2. Kho câu hỏi (máy soạn, quản lý duyệt) và 3 câu đầu ca.
 3. Lên bậc, huy hiệu, dòng Thưởng đào tạo trên phiếu KPI.
 
@@ -101,5 +111,5 @@ Mỗi PR có ảnh duyệt trước, ca kiểm, mục sổ tay.
 
 1. Chọn A, B hay C.
 2. Mức tiền: chuyên cần học, lên bậc, trần tháng.
-3. Bộ phận làm thử đầu tiên (gợi ý: Quầy bán hàng, vì đông người mới).
-4. Người duyệt câu hỏi của mỗi bộ phận: quản lý bộ phận hay anh.
+3. Chủ đề làm trước (gợi ý: Bảo quản và Chào khách, vì ai cũng gặp hằng ngày), và nhóm người dùng thử đầu tiên (gợi ý một cửa hàng).
+4. Người duyệt câu hỏi của từng chủ đề: anh hay một người anh chỉ định theo chủ đề.
