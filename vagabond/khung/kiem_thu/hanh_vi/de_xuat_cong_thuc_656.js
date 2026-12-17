@@ -320,6 +320,15 @@ const PHIEU = (tt, dl, them) => Object.assign({ name: 'DXCT-26-11-0001', loai: '
     const a = appMoi(may, ['soan']);
     await a.mo(() => a.g.go(a.g.scrDxDs));
     chuanCham(a, ['#dxChup'], 'nút Chụp trang sổ');
+    /* v887 (anh Việt 17/12): phiếu mới trống cũng có nút chụp; bấm thì mở chọn ảnh như ở danh sách. */
+    await a.mo(() => a.g.dxMoi());
+    chuanCham(a, ['#dxChupPhieu'], 'nút Chụp trang sổ trong phiếu trống');
+    let moChup = 0; const cu = a.g.dxChupSo; a.g.dxChupSo = () => { moChup++; };
+    await a.bam('#dxChupPhieu');
+    a.g.dxChupSo = cu;
+    assert.equal(moChup, 1, 'bấm nút trong phiếu trống mở chọn ảnh sổ');
+    await a.nut('dxThemMoi');
+    assert(!a.tl.getElementById('dxChupPhieu'), 'đã có thành phần thì thôi hiện nút chụp');
     await a.mo(() => a.g.dxMo('DXCT-26-12-0001'));
     assert(a.html().indexOf('Máy đang đọc 1 trang sổ') >= 0, 'đang đọc thì nói rõ');
     assert(!a.tl.getElementById('dxGui'), 'đang đọc thì chưa có nút Gửi');

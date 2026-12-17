@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v887
+- Chụp trang sổ công thức thành phiếu
+
 ## v884
 - Khai bảng giá mua
 - Một giá mua chung cho Bảng giá, Gom yêu cầu mua và Kế hoạch mua hàng

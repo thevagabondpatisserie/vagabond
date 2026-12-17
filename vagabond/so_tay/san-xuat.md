@@ -450,7 +450,7 @@ Từ khoá: chụp sổ công thức, chụp ảnh công thức, sổ tay bếp,
 Bếp vẫn viết công thức vào sổ như cũ. Chụp trang sổ, máy đọc thành phiếu nháp; Bếp chỉ chọn những dòng máy chưa chắc rồi gửi Kế toán.
 
 **Các bước**
-1. Mở Sản xuất, bấm ô [[Đề xuất công thức]], bấm [[Chụp trang sổ công thức]].
+1. Mở Sản xuất, bấm ô [[Đề xuất công thức]], bấm [[Chụp trang sổ công thức]] (nút có ở danh sách và trong phiếu mới còn trống).
 2. Chụp hoặc chọn 1 đến 5 trang sổ (đủ sáng, thẳng trang, thấy rõ số).
 3. Chờ máy đọc, thường dưới một phút. Sổ ghi kg, lít thì máy đổi theo đơn vị của mã. Mẻ ra để trống thì lúc lưu máy cộng các dòng gram.
 4. Dòng nền vàng: bấm đúng nguyên liệu, hoặc [[🔍 Tìm mã khác]]. Dòng vàng ghi "nhập lại số" (máy không đọc được số, hoặc đơn vị như ml, muỗng không đổi được): gõ lại số.

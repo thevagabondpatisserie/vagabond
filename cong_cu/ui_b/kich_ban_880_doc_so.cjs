@@ -56,5 +56,6 @@ module.exports = [
   m('880-4-nhap-dau', du(phieu('Nháp', 'Đã đọc', duLieu(false))), moPhieu),
   m('880-5-dong-vang', du(phieu('Nháp', 'Đã đọc', duLieu(false))), async function (t) { await moPhieu(t); await cuon(t, '[data-dxcchon]'); }),
   m('880-7-trung-thanh-phan', du(phieu('Nháp', 'Đã đọc', duLieuTrung())), async function (t) { await moPhieu(t); await cuon(t, '[data-dxcnoi]'); }),
+  m('887-phieu-trong', du(phieu('Nháp', 'Đã đọc', duLieu(false))), async function (t) { await moDs(t); await t.click('#vgbFab'); await t.waitForTimeout(900); await cuon(t, '#dxChupPhieu'); }),
   m('880-6-ke-toan', du(phieu('Chờ Kế toán', 'Đã đọc', duLieu(true), { sua: 1, duyet: 1 })), async function (t) { await moPhieu(t); await cuon(t, '[data-dxdich]'); }),
 ];
