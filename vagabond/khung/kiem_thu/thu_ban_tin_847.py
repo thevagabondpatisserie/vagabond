@@ -159,3 +159,26 @@ def _tin():
 	dung("tin việc: tiêu đề khoảng", tin.startswith("Việc cần làm cho các bộ phận, bản v10 tới v12"))
 	dung("việc quầy kèm mục sổ tay", "- Việc quầy một. (Sổ tay: Mục Một)" in tin)
 	dung("nhóm không có việc ghi rõ", "[Marketing]\n- Không có việc." in tin)
+
+
+@ca("v885 bản tin: máy chưa đọc bản nào thì lấy cả đợt deploy chứa bản đang cài")
+def _dot():
+	# Giờ lên giả: đợt 16/12 gồm v10, v11, v12 lên cùng lượt cập nhật; v9 lên đợt trước.
+	ngay = {9: "2026-12-15 22:29", 10: "2026-12-16 23:40", 11: "2026-12-16 23:41", 12: "2026-12-16 23:41"}
+	la("đợt chứa v12 bắt đầu từ v10", p.tu_cua_dot(ngay, 12), 9)
+	la("bản đứng riêng một đợt", p.tu_cua_dot(ngay, 9), 8)
+	la("không biết giờ lên của bản đang cài: chỉ bản đó", p.tu_cua_dot({9: "2026-12-15 22:29"}, 12), 11)
+	la("không có Patch Log", [p.tu_cua_dot({}, 12), p.tu_cua_dot(None, 12)], [11, 11])
+	la("bản sau den không tính vào đợt", p.tu_cua_dot({**ngay, 13: "2026-12-16 23:42"}, 12), 9)
+	la("qua nửa đêm vẫn một đợt", p.tu_cua_dot({7: "2026-12-31 23:50", 8: "2027-01-01 00:20"}, 8), 6)
+	la("giờ hỏng bị bỏ qua", p.tu_cua_dot({10: "x", 11: "2026-12-16 23:41", 12: "2026-12-16 23:41"}, 12), 10)
+	cu = (p.doc_tat_ca, p.doc_so, p._ngay_len)
+	try:
+		p.doc_tat_ca = lambda duong=None: p.doc_ban_tin(_GIA)
+		p.doc_so = lambda duong=None: 12
+		p._ngay_len = lambda: ngay
+		la("dot=1: trả cả đợt, bản sửa ngầm v11 vẫn trong đợt", [b["so"] for b in p.ban_tin(tu="", den="12", dot="1")["ban"]], [12, 11, 10])
+		la("không dot: như cũ chỉ bản đang cài", [b["so"] for b in p.ban_tin(tu="", den="12")["ban"]], [12])
+		la("có tu thì dot không đổi khoảng", [b["so"] for b in p.ban_tin(tu="11", den="12", dot="1")["ban"]], [12])
+	finally:
+		p.doc_tat_ca, p.doc_so, p._ngay_len = cu

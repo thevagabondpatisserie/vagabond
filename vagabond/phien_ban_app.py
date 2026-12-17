@@ -14,6 +14,7 @@ tệp nguồn của app đang cài trên máy chủ, cùng cách đọc với ch
 APPVER (trang.so_appver), nên không có chỗ thứ hai phải nhớ tăng số.
 """
 
+import datetime
 import os
 import re
 
@@ -214,17 +215,46 @@ def _gan_ngay(ds):
 	return ds
 
 
+DOT_PHUT = 90
+
+
+def _phut(t):
+	m = re.match(r"(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})", t or "")
+	if not m:
+		return None
+	y, mo, d, h, mi = (int(x) for x in m.groups())
+	return ((datetime.date(y, mo, d) - datetime.date(2000, 1, 1)).days * 24 + h) * 60 + mi
+
+
+def tu_cua_dot(ngay, den):
+	"""THUẦN: số bản đứng ngay trước đợt deploy chứa bản den.
+
+	Một đợt gộp (16/12: v859 tới v874) chạy mọi dòng dong_bo_cau_truc trong
+	cùng một lượt cập nhật, nên giờ lên của các bản trong đợt sát nhau. Máy
+	chưa đọc bản nào (lần đầu có bảng Bản mới) thì xem cả đợt, không chỉ bản
+	cuối: bản cuối của đợt hay là bản sửa ngầm, đọc riêng nó thì rỗng và cả
+	đợt bị tính đã đọc (17/12: không thấy bong bóng sau deploy v874).
+	Không biết giờ lên của den thì chỉ lấy bản den."""
+	den = int(den)
+	goc = _phut((ngay or {}).get(den))
+	if goc is None:
+		return den - 1
+	dot = [s for s, t in ngay.items() if s <= den and _phut(t) is not None and abs(goc - _phut(t)) <= DOT_PHUT]
+	return min(dot) - 1
+
+
 @frappe.whitelist()
-def ban_tin(tu=None, den=None, bo_phan=None):
+def ban_tin(tu=None, den=None, bo_phan=None, dot=None):
 	"""Có gì mới và việc từng nhóm của các bản tu < số <= den (mặc định: bản
 	đang cài). bo_phan: bộ phận trên tài khoản người xem, để app mở sẵn việc
-	của nhóm mình. Chỉ đọc tệp trong app, không chạm cơ sở dữ liệu."""
+	của nhóm mình. dot=1 và không có tu: lấy cả đợt deploy chứa bản den
+	(tu_cua_dot). Chỉ đọc tệp trong app và Patch Log."""
 	den_so = _so_nguyen(den, None)
 	if den_so is None:
 		den_so = doc_so()
 	tu_so = _so_nguyen(tu, None)
 	if tu_so is None:
-		tu_so = den_so - 1
+		tu_so = tu_cua_dot(_ngay_len(), den_so) if _so_nguyen(dot, 0) else den_so - 1
 	return {"den": den_so, "nhom": nhom_cua(bo_phan), "cac_nhom": list(NHOM),
 		"ban": _gan_ngay(gop_khoang(doc_tat_ca(), tu_so, den_so))}
 
