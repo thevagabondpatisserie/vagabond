@@ -160,3 +160,8 @@ def _nhan_gop():
 	for p in (p1, p2):
 		frappe.get_doc("Purchase Receipt", p.name).cancel()
 	la("huỷ trả tồn", (_ton(a, kho), _ton(b, kho)), (0.0, 0.0))
+
+
+# Cách ly Cài đặt kho (Codex #840 P1, loại 15): ca hướng B đặt allow_negative_stock; mọi ca
+# của tệp chỉ đọc, ghi Stock Settings giả, không chạm dòng thật trong tabSingles.
+nen.cai_dat_rieng_cho_tep(__name__, "Stock Settings")
