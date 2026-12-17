@@ -176,6 +176,9 @@ def _to_le():
 	g = frappe.get_doc("File", ten_zip)
 	la("UNC cả lô là zip gộp gắn vào lô", (g.file_name.startswith("UNC_LO_889"), g.attached_to_doctype, g.attached_to_name, g.is_private), (True, lc.DT, lo["ma"], 1))
 	with zipfile.ZipFile(io.BytesIO(lc._byte_tep(g))) as zz:
-		la("zip gộp đủ tờ", sorted(zz.namelist()), sorted(n for n in zipfile.ZipFile(io.BytesIO(z)).namelist()))
+		# Tên tờ có thể mang đuôi mã băm Frappe dán khi trùng tên tệp đã có
+		# (bench lượt 2): so đúng nội dung từng tờ, không so tên.
+		goc = zipfile.ZipFile(io.BytesIO(z))
+		la("zip gộp đủ tờ, đúng từng byte", sorted(zz.read(n) for n in zz.namelist()), sorted(goc.read(n) for n in goc.namelist()))
 	la("tờ tạm đã xoá", [frappe.db.exists("File", n) for n in to], [None] * len(to))
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
