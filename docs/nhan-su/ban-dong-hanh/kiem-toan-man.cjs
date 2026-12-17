@@ -55,9 +55,9 @@ test('Ba bộ đệm hữu hạn, đúng độ dài, không clipping và về im
     assert.ok(a.every(x => Number.isFinite(x) && Math.abs(x) < 1)); assert.ok(Math.abs(a[a.length - 1]) < .001);
   }
 });
-test('Đóng gói một tệp: đủ bảy hình, không nạp ngoài, JS phân tích được', () => {
+test('Đóng gói một tệp: đủ bảy hình và bốn nền, không nạp ngoài, JS phân tích được', () => {
   const html = require('./dong-goi-toan-man.cjs')();
-  assert.ok(!/<script[^>]*\bsrc=/i.test(html)); assert.equal(html.match(/data:image\/webp;base64,/g).length, 7);
+  assert.ok(!/<script[^>]*\bsrc=/i.test(html)); assert.equal(html.match(/data:image\/webp;base64,/g).length, 15);
   const scripts = Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g)); assert.equal(scripts.length, 1);
   new vm.Script(scripts[0][1]);
 });
@@ -97,6 +97,15 @@ test('Vòng tròn xoay theo ngón tay: một vòng đúng 18 hạt, ngược chi
   assert.ok(laXoay(w / 2 + r, h * .44, 0, 8, w, h)); assert.ok(!laXoay(w / 2, h * .44 - r, 0, 8, w, h)); assert.ok(!laXoay(w / 2 + 10, h * .44, 0, 8, w, h));
   assert.ok(Math.abs(quangKeo('vong', w / 2, h * .44, 0, w * KIEU.vong.keo, w, h, true) - 1) < 1e-9);
   assert.ok(Math.abs(quangKeo('doc', 1, 1, 50, w * KIEU.doc.keo, w, h) - 1) < 1e-9);
+});
+test('Nền: đủ ảnh lớn và nhỏ, đủ nhẹ, khoá lạ về mặc định, không dùng lại tên khoá của kiểu chuỗi', () => {
+  const path = require('node:path'), { NEN, MAC_DINH, hopLe } = require('./nen-tinh-tam.js');
+  assert.deepEqual(Object.keys(NEN), ['suoi', 'thac', 'chua', 'sen', 'tron']); assert.ok(NEN[MAC_DINH]);
+  for (const k of Object.keys(NEN)) { assert.equal(hopLe(k), k); if (k === 'tron') continue;
+    const to = fs.readFileSync(path.join(__dirname, 'nen', k + '.webp')), nho = fs.readFileSync(path.join(__dirname, 'nen', k + '-nho.webp'));
+    assert.equal(to.toString('latin1', 8, 12), 'WEBP'); assert.ok(to.length < 200e3 && nho.length < 15e3); }
+  for (const la of [null, '', 'khong-co', 'toString', '__proto__']) assert.equal(hopLe(la), MAC_DINH);
+  assert.ok(!fs.readFileSync(path.join(__dirname, 'nen-tinh-tam.js'), 'utf8').includes('vgb_kieu_chuoi'));
 });
 test('Gõ: chày chạm ở 60 ms rồi về chỗ, giảm chuyển động thì đứng yên', () => {
   assert.equal(dangGo(0, false).p, 0); assert.equal(dangGo(60, false).p, 1); assert.equal(dangGo(320, false).p, 0); assert.equal(dangGo(60, true).p, 0);

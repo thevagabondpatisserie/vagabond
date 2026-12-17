@@ -138,6 +138,7 @@
   kieu=docKieu();
   function doiKieu(ten){kieu=ten;san.classList.toggle('vong',ten==='vong');hint.textContent=ten==='vong'?'Đưa ngón tay xoay chuỗi':'Vuốt xuống để lần hạt';logic.cancel();target=Math.round(s.viTri);if(s.viTri!==target)moved(target);velocity=0;drag=null;Array.from(chon.children).forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.kieu===ten));});draw(performance.now());wake();}
   Object.keys(KIEU).forEach(function(ten){var b=document.createElement('button');b.type='button';b.dataset.kieu=ten;b.textContent=KIEU[ten].ten;b.onclick=function(){nhoKieu(ten);doiKieu(ten);};chon.appendChild(b);});
+  global.NEN_TINH_TAM.gan(san,{duong:'nen/',hang:san.querySelector('.tren')});
   function isButton(e){return !!e.target.closest('button');}
   document.querySelectorAll('.the').forEach(function(b){b.addEventListener('click',function(){
     unlock();originButton=b;logic.open(b.dataset.man);target=0;velocity=0;drag=null;hitAt=crossAt=-9999;rungs=[];home.hidden=true;san.hidden=false;san.classList.toggle('mo',s.man==='mo');chon.hidden=s.man==='mo';

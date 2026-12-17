@@ -27,6 +27,20 @@ tắt tiếng. Bộ đếm chỉ tồn tại trong lượt mở, không lưu s�
 
 Cá mõ 3D trong `tinh-tam.js`, `bang-tinh-tam.html` và ảnh `go-mo-*.png` là bản cũ, không dùng cho app.
 
+## Nền
+
+Bốn nền do Codex vẽ, ở `nen/` (ảnh lớn 941 x 1672 khoảng 100 KB, ảnh nhỏ `-nho` cho bảng chọn): Dòng suối
+(mặc định), Thác nước, Trong chùa, Ao sen; thêm Nền trơn là màu cũ. Mã ở `nen-tinh-tam.js`, tách rời để app dùng lại:
+
+```js
+var nen = NEN_TINH_TAM.gan(man, { duong: '/thu/muc/nen/', hang: hangNutTrenCung });
+nen.go(); // gỡ khi đóng hẳn màn
+```
+
+Nút Đổi nền mở bảng chọn, chạm là đổi ngay, máy nhớ ở `vgb_nen_tinh_tam`. Chỉ tải ảnh của nền đang chọn;
+ảnh nhỏ tải khi mở bảng. Mất mạng thì giữ nền đang có và báo. Lá rơi, nước đổ, khói, đom đóm là CSS,
+tắt khi máy đặt giảm chuyển động. `#hinh` phải có `position: relative` để nằm trên nền.
+
 ## Kiểm và xem
 
 ```sh
