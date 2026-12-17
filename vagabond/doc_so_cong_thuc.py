@@ -263,6 +263,30 @@ def dung_nhap(kq, tim_ung_vien, id_moi=None):
 	return {"sizes": [], "dong": dong}
 
 
+def dau_phieu(ten_banh, sizes):
+	"""Tên bánh và size Bếp đã nhập trên phiếu trống trước khi chụp sổ (v887). Đầu vào
+	từ trình duyệt: chỉ nhận chuỗi, cắt độ dài, bỏ size rỗng, trùng. THUẦN."""
+	if isinstance(sizes, str):
+		try:
+			sizes = json.loads(sizes or "[]")
+		except ValueError:
+			sizes = []
+	ra = []
+	for x in sizes if isinstance(sizes, list) else []:
+		t = str(x).strip()[:20] if isinstance(x, (str, int)) else ""
+		if t and t not in ra:
+			ra.append(t)
+	ten = ten_banh.strip()[:140] if isinstance(ten_banh, str) else ""
+	return {"ten_banh": ten, "sizes": ra[:12]}
+
+
+def giu_sizes(d, du_lieu_cu):
+	"""Kết quả máy đọc thay phần thành phần, giữ size đã có trên phiếu (v887). THUẦN."""
+	d = dict(d)
+	d["sizes"] = dx.doc_du_lieu(du_lieu_cu)["sizes"] or d.get("sizes") or []
+	return d
+
+
 def tong_gram(dong_con):
 	"""Mẻ ra mặc định: một nguồn với lúc lưu phiếu (de_xuat_cong_thuc.tong_gram_con). THUẦN."""
 	return dx.tong_gram_con(dong_con)
@@ -362,10 +386,14 @@ def _luot_thang():
 
 
 @frappe.whitelist()
-def doc_anh(anh):
+def doc_anh(anh, ten_banh=None, sizes=None):
 	"""Bếp chụp trang sổ: lưu ảnh vào một phiếu Nháp mới (ảnh riêng tư, gắn phiếu) rồi xếp
-	việc nền đọc. Màn mở phiếu ngay, hỏi lại tới khi đọc xong."""
+	việc nền đọc. Màn mở phiếu ngay, hỏi lại tới khi đọc xong.
+
+	v887: chụp từ phiếu mới còn trống thì mang theo tên bánh và size Bếp đã nhập
+	(Codex #845), máy đọc xong vẫn giữ."""
 	dx._kiem_lap()
+	dau = dau_phieu(ten_banh, sizes)
 	try:
 		anh = giai_anh(anh)
 	except ValueError as e:
@@ -374,8 +402,8 @@ def doc_anh(anh):
 	doc.loai = dx.LOAI_MOI
 	doc.trang_thai = dx.TT_NHAP
 	doc.nguoi_de_xuat = frappe.session.user
-	doc.ten_banh = ""
-	doc.du_lieu = json.dumps({"sizes": [], "dong": []})
+	doc.ten_banh = dau["ten_banh"]
+	doc.du_lieu = json.dumps({"sizes": dau["sizes"], "dong": []}, ensure_ascii=False)
 	doc.ai_trang_thai = AI_DANG
 	doc.flags.vgb_de_xuat_ct = True
 	doc.insert(ignore_permissions=True)
@@ -482,6 +510,7 @@ def chay(name):
 		doc = frappe.get_doc(dx.DT, name)
 		if doc.ai_trang_thai != AI_DANG:
 			return
+		d = giu_sizes(d, doc.du_lieu)
 		v = {"du_lieu": json.dumps(d, ensure_ascii=False), "ai_trang_thai": AI_XONG, "ai_loi": ""}
 		if not (doc.ten_banh or "").strip() and kq.get("ten_banh"):
 			v["ten_banh"] = kq["ten_banh"]

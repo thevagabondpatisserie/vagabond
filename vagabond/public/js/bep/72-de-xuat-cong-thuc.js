@@ -71,10 +71,18 @@ async function scrDxDs() {
     go(scrDxDs, true);
   });
   var ch = document.getElementById('dxChup');
-  if (ch) ch.onclick = dxChupSo;
+  if (ch) ch.onclick = function () { dxChupSo(); };
   var tr = document.getElementById('dxTruoc'), sa = document.getElementById('dxSau');
   if (tr) tr.onclick = function () { DX.trang = Math.max(0, (DX.trang || 0) - 1); go(scrDxDs, true); };
   if (sa) sa.onclick = function () { DX.trang = (DX.trang || 0) + 1; go(scrDxDs, true); };
+}
+
+/* v887 (anh Việt 17/12: mở phiếu trống không thấy chỗ chụp): phiếu mới chưa có thành phần cũng có nút chụp sổ. */
+function dxNutChupPhieu() {
+  return '<button id="dxChupPhieu" style="display:flex;gap:12px;align-items:center;width:100%;min-height:64px;padding:12px 14px;border:0;border-radius:18px;' +
+    'background:linear-gradient(135deg,#2a2c6b,#3c7fa8);color:#fff;text-align:left;font:inherit;margin:4px 0 10px;cursor:pointer">' +
+    '<span style="flex:none;font-size:24px">📷</span><span style="flex:1;min-width:0"><b style="font-size:15.5px;display:block">Chụp trang sổ công thức</b>' +
+    '<span style="font-size:13px;line-height:1.4;opacity:.92">Máy đọc sổ thành phiếu nháp. Hoặc thêm thành phần bằng các nút dưới.</span></span></button>';
 }
 
 /* v880: thu nhỏ ảnh ở điện thoại (cạnh dài tối đa DX_ANH_CANH, JPEG) cho rẻ tiền AI và nhanh tải lên. */
@@ -96,7 +104,8 @@ function dxThuNho(tep) {
   });
 }
 
-function dxChupSo() {
+function dxChupSo(dau) {
+  /* v887 (Codex #845): chụp từ phiếu mới còn trống thì mang theo tên bánh và size đã nhập. */
   var inp = document.createElement('input');
   inp.type = 'file';
   inp.accept = 'image/*';
@@ -110,7 +119,9 @@ function dxChupSo() {
     try {
       var anh = [];
       for (var i = 0; i < ds.length; i++) anh.push(await dxThuNho(ds[i]));
-      r = await api('vagabond.doc_so_cong_thuc.doc_anh', { anh: JSON.stringify(anh) });
+      var tham = { anh: JSON.stringify(anh) };
+      if (dau) { tham.ten_banh = dau.ten_banh || ''; tham.sizes = JSON.stringify(dau.sizes || []); }
+      r = await api('vagabond.doc_so_cong_thuc.doc_anh', tham);
     } catch (e) { busy(0); return toast(errMsg(e), 8000); }
     busy(0);
     dxNap(r);
@@ -329,7 +340,8 @@ function scrDxSua(name) {
       }).join('') + (sua ? '<div class="chip" id="dxSizeKhac" style="' + DX_NUT + '">+ Size khác</div>' : '') + '</div>';
     }
     body += '<div class="sec">Thành phần</div>' + (dl.dong.length ? dl.dong.map(theDong).join('')
-      : '<div class="emp" style="padding:20px"><div class="e2">Chưa có thành phần nào</div></div>') +
+      : (!dc && !f.name && sua ? dxNutChupPhieu()
+        : '<div class="emp" style="padding:20px"><div class="e2">Chưa có thành phần nào</div></div>')) +
       (sua ? '<div class="row2"><button class="btn gh" id="dxThemCo" style="' + DX_NUT + '">+ Mã có sẵn</button>' +
         (dc ? '' : '<button class="btn gh" id="dxThemMoi" style="' + DX_NUT + '">+ Thành phần mới</button>') + '</div>' +
         /* v859: người làm công thức tính thử trên bảng tính rồi nhập cả tệp, khỏi gõ từng dòng. */
@@ -398,6 +410,7 @@ function scrDxSua(name) {
 
   function dxBam(e) {
     var t;
+    if (e.target.closest('#dxChupPhieu') && sua) return dxChupSo({ ten_banh: f.ten_banh || '', sizes: dl.sizes.slice() });
     if ((t = e.target.closest('[data-dxsize]')) && sua) {
       var s = t.getAttribute('data-dxsize'), k = dl.sizes.indexOf(s);
       if (k >= 0) dl.sizes.splice(k, 1); else dl.sizes.push(s);
