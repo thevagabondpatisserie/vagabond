@@ -29,7 +29,7 @@ Cá mõ 3D trong `tinh-tam.js`, `bang-tinh-tam.html` và ảnh `go-mo-*.png` là
 
 ## Nền
 
-Bốn nền do Codex vẽ, ở `nen/` (ảnh lớn 941 x 1672 khoảng 100 KB, ảnh nhỏ `-nho` cho bảng chọn): Dòng suối
+Bốn nền tối giản do Codex vẽ (bản voxel nhiều hoa lá bị chê sến, đã bỏ), ở `nen/` (ảnh lớn 941 x 1647, ảnh nhỏ `-nho` cho bảng chọn): Dòng suối
 (mặc định), Thác nước, Trong chùa, Ao sen; thêm Nền trơn là màu cũ. Mã ở `nen-tinh-tam.js`, tách rời để app dùng lại:
 
 ```js
@@ -38,8 +38,8 @@ nen.go(); // gỡ khi đóng hẳn màn
 ```
 
 Nút Đổi nền mở bảng chọn, chạm là đổi ngay, máy nhớ ở `vgb_nen_tinh_tam`. Chỉ tải ảnh của nền đang chọn;
-ảnh nhỏ tải khi mở bảng. Mất mạng thì giữ nền đang có và báo. Lá rơi, nước đổ, khói, đom đóm là CSS,
-tắt khi máy đặt giảm chuyển động. `#hinh` phải có `position: relative` để nằm trên nền.
+ảnh nhỏ tải khi mở bảng. Mất mạng thì giữ nền đang có và báo. Nền tĩnh, không hiệu ứng bay.
+Nền tối gắn lớp `ntt-toi` lên khung để chữ chuyển trắng. 12% trên và 17% dưới của ảnh để trơn vì có nút. `#hinh` phải có `position: relative` để nằm trên nền.
 
 ## Kiểm và xem
 

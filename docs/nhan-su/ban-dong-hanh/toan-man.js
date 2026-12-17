@@ -114,7 +114,7 @@
     var tuoi=time-hitAt,g=dangGo(tuoi,reduced.matches),rong=Math.min(w*.9,h*.62),x=w/2,day=b===but?Math.min(h*.53+rong*.4,h-110):h*.96,c=hinh['ca-nghi'],cao=rong*c.naturalHeight/c.naturalWidth;
     var cx=x+rong*(CHAM.x-.5),cy=day-cao*(1-CHAM.y);
     rungs=rungs.filter(function(t){return time-t<760;});
-    if(!reduced.matches)rungs.forEach(function(t){var q=(time-t)/760;if(q<0)return;b.beginPath();b.arc(cx,cy,rong*(.06+q*.42),0,7);b.globalAlpha=(1-q)*.75;b.strokeStyle='#f0c057';b.lineWidth=rong*.016*(1-q*.5);b.stroke();b.globalAlpha=1;});
+    if(!reduced.matches)rungs.forEach(function(t){var q=(time-t)/760;if(q<0)return;b.beginPath();b.arc(cx,cy,rong*(.06+q*.42),0,7);b.globalAlpha=(1-q)*.75;b.strokeStyle='#fff';b.lineWidth=rong*.006;b.stroke();b.globalAlpha=1;});
     ve(b,g.closed?'ca-go':'ca-nghi',x,day,rong,0,1-.045*g.p);
     // Chày quay quanh đuôi cán. Ở p=1 đầu chày nằm đúng điểm chạm trên đỉnh đầu cá.
     var dai=rong*.38,goc=-.5*g.p,cuoi=CHAY-.5,tx=cx-Math.cos(cuoi)*dai,ty=cy-dai*.2-Math.sin(cuoi)*dai;
