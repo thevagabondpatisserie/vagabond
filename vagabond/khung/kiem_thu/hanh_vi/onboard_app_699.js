@@ -379,6 +379,20 @@ async function mo(vai, kq) { XEM = kq; LUU_TRA = null; var m = dungMoi(vai); awa
     bang('giờ chuẩn của bộ phận', m.g.document.getElementById('ob_gio_chuan').value, '44');
     bang('ngày nghỉ của bộ phận', m.g.obTay.ngay_nghi, 'Nghỉ thứ 7 và CN');
     bang('giữ chức danh vừa gõ sau khi vẽ lại', m.g.document.getElementById('ob_chuc_danh').value, 'Nhân viên kế toán');
+    /* Codex #852: đổi sang bộ phận chưa có lịch thì xoá giờ, ngày nghỉ của bộ phận trước. */
+    bam(q(m.khung, '[data-obbp]')); await tick(); await tick();
+    bam(sheet(m).querySelectorAll('.shi')[0]); await tick(); await tick();
+    bang('đổi sang bộ phận chưa có lịch: giờ trống', [m.g.document.getElementById('ob_gio_chuan').value, m.g.obTay.ngay_nghi], ['', '']);
+    bam(q(m.khung, '[data-obbp]')); await tick(); await tick();
+    bam(sheet(m).querySelectorAll('.shi')[0]); await tick(); await tick();
+    bam(q(m.khung, '[data-obnn="Nghỉ xoay ca"]')); await tick(); await tick();
+    m.g.document.getElementById('ob_gio_chuan').value = '40';
+    bam(q(m.khung, '[data-obbp]')); await tick(); await tick();
+    bam(sheet(m).querySelectorAll('.shi')[0]); await tick(); await tick();
+    bang('chọn lại đúng bộ phận đang chọn: giữ giờ đã sửa', [m.g.document.getElementById('ob_gio_chuan').value, m.g.obTay.ngay_nghi], ['40', 'Nghỉ xoay ca']);
+    bam(q(m.khung, '[data-obbp]')); await tick(); await tick();
+    bam(sheet(m).querySelectorAll('.shi')[1]); await tick(); await tick();
+    bang('quay lại Văn phòng: lịch của Văn phòng', [m.g.document.getElementById('ob_gio_chuan').value, m.g.obTay.ngay_nghi], ['44', 'Nghỉ thứ 7 và CN']);
     m.khung.querySelectorAll('[data-obnn]').forEach(function (x) { dung('chip ngày nghỉ cao 44', /min-height:44px/.test(x.getAttribute('style') || '')); });
     bam(q(m.khung, '[data-obnn="Nghỉ chủ nhật"]')); await tick(); await tick();
     var o = m.g.document.getElementById('ob_ngay_bat_dau');

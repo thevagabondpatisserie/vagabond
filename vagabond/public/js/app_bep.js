@@ -88615,7 +88615,7 @@ function obVe(kq) {
       }).join('')) +
       '<div data-obhdngay="1" style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:8px">' + h(obCauHdO(s)) + '</div></div>' +
       '<div class="card" style="padding:4px 16px 16px"><div style="font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--ui-text-3,#667085);margin-top:12px">GIỜ LÀM VÀ BẢO HIỂM</div>' +
-      nhan('Giờ chuẩn một tuần', 'Điền sẵn theo phiếu gần nhất của cùng bộ phận, sửa nếu khác. Tối đa 48 giờ.') + o('ob_gio_chuan', s.gio_chuan_tuan == null ? '' : String(s.gio_chuan_tuan).replace('.', ','), ' inputmode="decimal" placeholder="Ví dụ 48"') +
+      nhan('Giờ chuẩn một tuần', 'Điền sẵn theo phiếu đã duyệt gần nhất của cùng bộ phận, sửa nếu khác. Tối đa 48 giờ.') + o('ob_gio_chuan', s.gio_chuan_tuan == null ? '' : String(s.gio_chuan_tuan).replace('.', ','), ' inputmode="decimal" placeholder="Ví dụ 48"') +
       nhan('Ngày nghỉ trong tuần', 'Bộ phận văn phòng thường nghỉ thứ 7 và chủ nhật; bếp, quầy nghỉ theo ca.') + chipLc('data-obnn', lc.ngay_nghi, s.ngay_nghi, '#0d9488') +
       nhan('Bảo hiểm xã hội') + '<div data-obbhxh="1" style="font-size:15px;color:var(--ui-ink,#101828)">' + h(obCauBhxh(s) || 'Chọn ngày bắt đầu để thấy tháng bắt đầu đóng.') + '</div></div>';
   } else {
@@ -88741,10 +88741,16 @@ function obVe(kq) {
       var bp = ((tdKq && tdKq.bo_phan) || []).map(function (x) { return { value: x.k, label: x.ten }; });
       if (!bp.length) { try { tdKq = await api('vagabond.tuyen_dung.tong_quan', {}); bp = (tdKq.bo_phan || []).map(function (x) { return { value: x.k, label: x.ten }; }); } catch (e2) { toast(errMsg(e2), 4000); return; } }
       sheet('Chọn bộ phận', bp, obTay.bo_phan, function (it) {
+        var doiBp = obTay.bo_phan !== it.value;
         obTay.bo_phan = it.value; obTay.ten_bo_phan = it.label;
-        /* v888: giờ chuẩn theo bộ phận (anh Việt chốt 17/12): đổi bộ phận thì điền giờ, ngày nghỉ của bộ phận đó. */
-        var lich = (kq.lich_bo_phan || {})[it.value];
-        if (lich) { obTay.gio_chuan_tuan = lich.gio_chuan_tuan; obTay.ngay_nghi = lich.ngay_nghi; }
+        /* v888: giờ chuẩn theo bộ phận (anh Việt chốt 17/12): đổi bộ phận thì điền giờ, ngày nghỉ của bộ phận
+           đó; bộ phận chưa có phiếu nào ghi giờ thì để trống, không mang lịch của bộ phận trước (Codex #852).
+           Chọn lại đúng bộ phận đang chọn thì giữ giờ đã sửa. */
+        if (doiBp) {
+          var lich = (kq.lich_bo_phan || {})[it.value];
+          obTay.gio_chuan_tuan = lich ? lich.gio_chuan_tuan : null;
+          obTay.ngay_nghi = lich ? lich.ngay_nghi : '';
+        }
         veLai();
       }, true);
       return;

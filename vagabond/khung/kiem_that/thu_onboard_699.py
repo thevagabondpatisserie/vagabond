@@ -310,10 +310,13 @@ def _v888():
 		r = ob.luu(uv, _du(bp, ngay_bat_dau="2026-12-16", thang_thu_viec=0, gio_chuan_tuan=44, ngay_nghi="Nghỉ thứ 7 và CN"), 0, 1)
 		g = frappe.db.get_value(ob.DT, r["ma"], ["chuc_danh", "gio_chuan_tuan", "ngay_nghi"], as_dict=True)
 		la("đọc lại từ ERPNext", (g.chuc_danh, float(g.gio_chuan_tuan), g.ngay_nghi), ("Nhân viên thử", 44.0, "Nghỉ thứ 7 và CN"))
+		# Codex #852: phiếu chưa duyệt không làm mẫu giờ cho phiếu sau.
+		moi = ob.xem(ung_vien=uv2)
+		la("phiếu chờ duyệt chưa làm mẫu", (moi["phieu"]["gio_chuan_tuan"], moi["phieu"]["ngay_nghi"], moi["lich_bo_phan"].get(bp)), (None, "", None))
+		r = ob.duyet(r["ma"], r["ban_luu"])
 		moi = ob.xem(ung_vien=uv2)
 		la("phiếu mới cùng bộ phận điền sẵn giờ và ngày nghỉ", (moi["phieu"]["gio_chuan_tuan"], moi["phieu"]["ngay_nghi"]), (44.0, "Nghỉ thứ 7 và CN"))
 		la("màn nhận giờ của bộ phận", moi["lich_bo_phan"].get(bp), {"gio_chuan_tuan": 44.0, "ngay_nghi": "Nghỉ thứ 7 và CN"})
-		r = ob.duyet(r["ma"], r["ban_luu"])
 		than = r["xem_truoc"]["than"]
 		dung("email: chức danh cùng dòng bộ phận", ", chức danh: Nhân viên thử, trưởng bộ phận" in than)
 		dung("email: giờ làm", "12. Thời giờ làm việc: 44 giờ một tuần, nghỉ thứ 7 và chủ nhật" in than)

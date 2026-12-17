@@ -87,6 +87,8 @@ TEN_O = {
 # Bộ luật Lao động 2019 Điều 105: giờ làm bình thường không quá 48 giờ một tuần.
 NGAY_NGHI = ("Nghỉ thứ 7 và CN", "Nghỉ chủ nhật", "Nghỉ xoay ca")
 GIO_TUAN_TOI_DA = 48
+# Phiếu đã qua người duyệt mới làm mẫu giờ chuẩn cho bộ phận (_lich_cac_bo_phan).
+TT_LAM_MAU_LICH = ("Đã duyệt", "Đã gửi Phòng Nhân sự", "Phòng Nhân sự đã duyệt")
 THUC_TAP = "Thực tập"
 
 # v824 (anh Việt 15/12/2026): Phòng Nhân sự phải hỏi lại "ký hợp đồng bao lâu" và "không thử việc
@@ -779,9 +781,11 @@ def _dien_san(ung_vien):
 
 
 def _lich_cac_bo_phan():
-	"""Giờ chuẩn, ngày nghỉ theo bộ phận từ phiếu onboard gần nhất (tối đa 500 phiếu mới nhất,
-	đủ cho mọi bộ phận của tiệm)."""
-	return lich_theo_bo_phan(frappe.get_all(DT, filters={"gio_chuan_tuan": [">", 0], "bo_phan": ["is", "set"]},
+	"""Giờ chuẩn, ngày nghỉ theo bộ phận từ phiếu onboard gần nhất ĐÃ ĐƯỢC DUYỆT (tối đa 500 phiếu
+	mới nhất, đủ cho mọi bộ phận của tiệm). Phiếu nháp, chờ duyệt, bị trả lại chưa qua Kế toán hay
+	giám đốc nên không làm mẫu cho phiếu sau (Codex #852: số gõ nhầm lan sang phiếu khác)."""
+	return lich_theo_bo_phan(frappe.get_all(DT, filters={"gio_chuan_tuan": [">", 0], "bo_phan": ["is", "set"],
+		"trang_thai": ["in", list(TT_LAM_MAU_LICH)]},
 		fields=["bo_phan", "gio_chuan_tuan", "ngay_nghi"], order_by="modified desc", limit_page_length=500))
 
 

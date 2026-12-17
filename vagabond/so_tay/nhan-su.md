@@ -307,7 +307,7 @@ Phiếu ghi đủ bốn điều hay bị hỏi lại: chức danh, giờ làm m�
 
 **Các bước**
 1. Gõ Chức danh ngay dưới Bộ phận, ví dụ Baker.
-2. Chọn Bộ phận: giờ chuẩn và ngày nghỉ điền sẵn theo phiếu gần nhất của bộ phận đó. Sửa nếu người mới khác.
+2. Chọn Bộ phận: giờ chuẩn và ngày nghỉ điền sẵn theo phiếu đã duyệt gần nhất của bộ phận đó. Sửa nếu người mới khác.
 3. Chọn chip Nghỉ thứ 7 và CN, Nghỉ chủ nhật hoặc Nghỉ xoay ca.
 4. Xem dòng Bảo hiểm xã hội rồi bấm [[Đề xuất onboard]].
 
@@ -321,7 +321,7 @@ Phiếu ghi đủ bốn điều hay bị hỏi lại: chức danh, giờ làm m�
 **Lưu ý**
 - Ký hợp đồng lao động thì đóng BHXH từ tháng đầu của hợp đồng (có thử việc là tháng sau khi hết thử việc).
 - Thực tập sinh ký thoả thuận thực tập, không đóng BHXH.
-- Bộ phận chưa có phiếu nào ghi giờ thì ô để trống.
+- Bộ phận chưa có phiếu đã duyệt nào ghi giờ thì ô để trống.
 
 ## Cài đặt nhân sự: email Phòng Nhân sự và thử việc mặc định
 Từ khoá: cài đặt nhân sự, email Phòng Nhân sự, Adecco, tài khoản Phòng Nhân sự, Phòng Nhân sự duyệt trên app, tài khoản chỉ xem, lương thử việc mặc định, thời gian thử việc

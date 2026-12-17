@@ -81,6 +81,8 @@ def _theo_bo_phan():
 		"Bếp - VGB": {"gio_chuan_tuan": 48.0, "ngay_nghi": "Nghỉ xoay ca"},
 		"Văn phòng - VGB": {"gio_chuan_tuan": 40.0, "ngay_nghi": "Nghỉ thứ 7 và CN"}})
 	la("không có phiếu", ob.lich_theo_bo_phan(None), {})
+	# Codex #852: chỉ phiếu đã qua người duyệt làm mẫu (nháp, chờ duyệt, trả lại thì không).
+	la("trạng thái làm mẫu", set(ob.TT_LAM_MAU_LICH), {ob.DA_DUYET, ob.DA_GUI, ob.PNS_DUYET})
 
 
 @ca("v888 bảo hiểm xã hội và thoả thuận thực tập: đóng từ tháng đầu hợp đồng lao động (sau thử việc), thực tập không đóng")
