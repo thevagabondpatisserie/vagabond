@@ -360,6 +360,26 @@ Kịch bản Báo điểm Club đang có gửi khách có từ số điểm đã
 - Tin chỉ báo điểm đang có, không nói điểm sắp hết hạn. Tin Nhắc điểm sắp hết hạn là kịch bản riêng.
 - Gửi cho bao nhiêu khách, mức điểm nào: việc này do giám đốc quyết.
 
+## Nhắc sinh nhật sắp tới qua Zalo
+Từ khoá: nhắc sinh nhật, sinh nhật sắp tới, trước sinh nhật 7 ngày, tin Zalo sinh nhật không voucher, đặt bánh sinh nhật sớm
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý Sales, Marketing | Tin Zalo tự động (/tin-zalo-tu-dong) | [[Cài đặt]], [[Gửi thử]] |
+
+**Trước đây:** chỉ có tin Chúc mừng sinh nhật kèm voucher, không có lời nhắc sớm để khách đặt bánh trước.
+
+**Từ nay:** kịch bản Nhắc sinh nhật sắp tới gửi trước sinh nhật khách 7 ngày (sửa được) một lời nhắc không kèm voucher. Mỗi khách một tin mỗi năm, chạy riêng với tin chúc mừng kèm voucher. Chỉ khách đã đồng ý nhận tin Zalo, không nằm trong Danh sách không quảng cáo. Mặc định TẮT.
+
+**Bạn cần làm**
+1. Marketing đăng ký mẫu Zalo nhắc sinh nhật, chờ duyệt, lấy ID mẫu. Mẫu dùng các tham số ten_khach, hang, tong_diem.
+2. Bấm [[Tin Zalo tự động]], thẻ Nhắc sinh nhật sắp tới, bấm [[Cài đặt]], dán mã mẫu. Ô GỬI TRƯỚC SINH NHẬT (NGÀY): mặc định 7. Bấm [[Lưu cài đặt]].
+3. Bấm [[Gửi thử]] về số của mình rồi mới bật công tắc.
+
+**Lưu ý**
+- Lúc gửi hệ thống xem lại: khách rút đồng ý, vào Danh sách không quảng cáo hay sinh nhật đã qua thì bỏ qua.
+- Hai tin chạy độc lập. Đặt cùng số ngày thì khách nhận hai tin trong cùng một ngày.
+
 ## Đọc báo cáo ưu đãi Zalo thứ Hai
 Từ khoá: báo cáo ưu đãi, báo cáo tuần, hiệu quả voucher, mã đã dùng, doanh thu từ mã, nhóm đối chứng, Marketing
 
