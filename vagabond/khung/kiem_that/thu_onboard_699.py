@@ -299,7 +299,7 @@ def _v888():
 	that_truoc = frappe.db.sql("select field, value from `tabSingles` where doctype=%s order by field", ob.DT_CD)
 	gia = ob.doc_cai_dat([("email_phong_nhan_su", "nhansu-thu@example.com")])
 	bp = _bo_phan_rieng()
-	uv, uv2, uv3 = _ung_vien(bp), _ung_vien(bp), _ung_vien(bp)
+	uv, uv2, uv3, uv4 = _ung_vien(bp), _ung_vien(bp), _ung_vien(bp), _ung_vien(bp)
 	with um.patch.object(ob, "_cai_dat_tho", lambda: dict(gia)):
 		try:
 			ob.luu(uv, _du(bp, chuc_danh=""), 0, 1)
@@ -321,6 +321,14 @@ def _v888():
 		dung("email: chức danh cùng dòng bộ phận", ", chức danh: Nhân viên thử, trưởng bộ phận" in than)
 		dung("email: giờ làm", "12. Thời giờ làm việc: 44 giờ một tuần, nghỉ thứ 7 và chủ nhật" in than)
 		dung("email: BHXH tháng đầu hợp đồng", "13. Bảo hiểm xã hội: đóng từ tháng 12/2026, tháng đầu của hợp đồng lao động" in than)
+		# Codex #852 vòng 2: lương giờ không ghi giờ chuẩn; ERPNext lưu ô Float trống thành 0. Mở lại
+		# phiếu rồi gửi đúng số màn trả về thì không bị chặn.
+		r4 = ob.luu(uv4, _du(bp, cach_tinh_luong="Theo giờ", luong_gio=30000, luong_chinh_thuc=None, gio_chuan_tuan=None, ngay_nghi=""), 0, 0)
+		la("ERPNext lưu Float trống thành 0", float(frappe.db.get_value(ob.DT, r4["ma"], "gio_chuan_tuan") or 0), 0.0)
+		mo = ob.xem(ma=r4["ma"])
+		la("màn trả giờ trống, không phải 0", mo["phieu"]["gio_chuan_tuan"], None)
+		r4 = ob.luu(uv4, json.dumps(dict(mo["phieu"], luong_gio=30000)), mo["ban_luu"], 1)
+		la("đề xuất lại bằng số màn trả về được", r4["trang_thai"], ob.CHO_DUYET)
 		r3 = ob.luu(uv3, _du(bp, phan_loai="Thực tập", ngay_bat_dau="2026-12-16", thang_thu_viec=0, thoi_han_hd="3 tháng"), 0, 1)
 		r3 = ob.duyet(r3["ma"], r3["ban_luu"])
 		than3 = r3["xem_truoc"]["than"]

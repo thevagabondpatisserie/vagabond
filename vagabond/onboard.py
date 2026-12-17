@@ -408,7 +408,10 @@ def chuan_phieu(du_lieu, cai_dat, de_xuat=False):
 	if ra["ngay_nghi"] and ra["ngay_nghi"] not in NGAY_NGHI:
 		return "Ngày nghỉ trong tuần chọn một trong: %s." % ", ".join(NGAY_NGHI), {}
 	gio = _so(d.get("gio_chuan_tuan"))
-	if gio == "loi" or (gio is not None and (gio <= 0 or gio > GIO_TUAN_TOI_DA)):
+	# ERPNext lưu ô Float trống thành 0 (Codex #852): 0 giờ một tuần là "chưa điền", không phải giờ sai.
+	if gio == 0:
+		gio = None
+	if gio == "loi" or (gio is not None and (gio < 0 or gio > GIO_TUAN_TOI_DA)):
 		return "Giờ chuẩn một tuần là số giờ từ 1 tới %d (luật lao động)." % GIO_TUAN_TOI_DA, {}
 	ra["gio_chuan_tuan"] = gio
 	if de_xuat:
@@ -835,6 +838,8 @@ def _cho_man(doc=None, ung_vien=None):
 	p["thoi_han_hd"] = p.get("thoi_han_hd") or ""
 	p["chuc_danh"] = p.get("chuc_danh") or ""
 	p["ngay_nghi"] = p.get("ngay_nghi") or ""
+	# Ô Float trống lưu thành 0 (cả phiếu tạo trước v888): trả màn là trống để app không gửi lại 0.
+	p["gio_chuan_tuan"] = p.get("gio_chuan_tuan") or None
 	for k in ("ngay_bat_dau", "het_thu_viec"):
 		if p.get(k):
 			p[k] = str(p[k])[:10]

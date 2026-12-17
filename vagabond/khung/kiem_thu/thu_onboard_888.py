@@ -54,13 +54,19 @@ def _chuc_danh():
 @ca("v888 giờ chuẩn và ngày nghỉ: 1 tới 48 giờ, ngày nghỉ trong danh sách; lương tháng bắt buộc, lương giờ không; 44 và 44.0 là một")
 def _gio():
 	la("44 giờ, nghỉ thứ 7 và CN", ob.chuan_phieu(_du(), {}, de_xuat=True)[1]["gio_chuan_tuan"], 44.0)
-	for v in (0, -1, 49, "abc"):
+	for v in (-1, 49, 48.5, "abc"):
 		dung("giờ %r bị chặn" % (v,), ob.chuan_phieu(_du(gio_chuan_tuan=v), {}, False)[0].startswith("Giờ chuẩn một tuần là số giờ"))
 	la("48 được", ob.chuan_phieu(_du(gio_chuan_tuan="48"), {}, True)[0], "")
 	dung("ngày nghỉ lạ bị chặn", ob.chuan_phieu(_du(ngay_nghi="Nghỉ thứ 2"), {}, False)[0].startswith("Ngày nghỉ trong tuần chọn"))
 	la("lương tháng thiếu cả hai", ob.chuan_phieu(_du(gio_chuan_tuan=None, ngay_nghi=""), {}, True)[0],
 		"Còn thiếu: Giờ chuẩn một tuần, Ngày nghỉ trong tuần.")
 	la("lương giờ không bắt buộc", ob.chuan_phieu(_du(cach_tinh_luong="Theo giờ", luong_gio=30000, gio_chuan_tuan=None, ngay_nghi=""), {}, True)[0], "")
+	# Codex #852 vòng 2: ERPNext lưu ô Float trống thành 0; mở lại phiếu gửi 0 lên thì là "chưa điền",
+	# không phải giờ sai (sổ mẫu lỗi loại 10).
+	la("lương giờ, giờ 0 sau khi lưu: không chặn, lưu trống", (lambda r: (r[0], r[1].get("gio_chuan_tuan")))(
+		ob.chuan_phieu(_du(cach_tinh_luong="Theo giờ", luong_gio=30000, gio_chuan_tuan=0, ngay_nghi=""), {}, True)), ("", None))
+	la("lương tháng, giờ 0: báo thiếu, không báo sai", ob.chuan_phieu(_du(gio_chuan_tuan=0.0), {}, True)[0], "Còn thiếu: Giờ chuẩn một tuần.")
+	la("0 và trống không tính là đổi", ob.doi_khoa(_du(gio_chuan_tuan=0), _du(gio_chuan_tuan=None)), [])
 	la("44 và 44.0 không tính là đổi", ob.doi_khoa(_du(gio_chuan_tuan=44), _du(gio_chuan_tuan=44.0)), [])
 	la("câu giờ làm", [ob.dong_gio_lam(_du()), ob.dong_gio_lam(_du(gio_chuan_tuan=48, ngay_nghi="Nghỉ chủ nhật")),
 		ob.dong_gio_lam(_du(gio_chuan_tuan=40.5, ngay_nghi="Nghỉ xoay ca")), ob.dong_gio_lam(_du(gio_chuan_tuan=None, ngay_nghi=""))],
