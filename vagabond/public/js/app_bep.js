@@ -46664,12 +46664,12 @@ function lcVeLo(lo) {
     var nang = ds.filter(function (f) { return f.size > 30 * 1024 * 1024; })[0];
     if (nang) return baoTin('Tệp ' + nang.name + ' nặng quá 30 MB nên máy không nhận. Tải từng phần từ MB.', 'Tệp quá nặng');
     busy(true);
-    var tu = [];
+    var tu = [], dem = { tong: 0 };
     try {
       for (var i = 0; i < ds.length; i++) {
         /* v889: zip UNC giải nén trên máy, gửi từng tờ (tránh trần tải lên mã 413). */
         if (/\.zip$/i.test(String(ds[i].name || '').trim())) {
-          var to = await lcGiaiZip(ds[i]);
+          var to = await lcGiaiZip(ds[i], dem);
           for (var j = 0; j < to.length; j++) tu.push(await lcUpTho(to[j]));
         } else tu.push(await huUpTep(ds[i]));
       }
@@ -46726,6 +46726,25 @@ function lcKiemTepUncLo(ten, size) {
    giải bằng DecompressionStream). Trả mảng File PDF, bỏ thư mục và tệp khác PDF.
    Không chạy mã trong tệp, chỉ đọc byte. */
 var LC_ZIP_TOI_DA_TO = 200;
+/* Cùng giới hạn với máy chủ (lo_chi.PDF_TOI_DA_BYTE, ZIP_TOI_DA_BYTE): mỗi tờ
+   tới 8 MB, các tờ giải nén cộng lại (qua mọi zip của một lượt) tới 80 MB.
+   Kiểm theo kích thước khai trong mục lục TRƯỚC khi giải, và dừng luồng giải
+   ngay khi dữ liệu thật vượt số khai (Codex #847: zip nhỏ bung ra rất lớn). */
+var LC_PDF_TOI_DA_MB = 8;
+var LC_ZIP_GIAI_TOI_DA_MB = 80;
+async function lcGiaiDeflate(du, toiDa, ngan) {
+  var doc = new Blob([du]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(), phan = [], co = 0;
+  for (;;) {
+    var x = await doc.read();
+    if (x.done) break;
+    co += x.value.length;
+    if (co > toiDa) { try { await doc.cancel(); } catch (e) { } throw new Error('tờ ' + ngan + ' trong zip bị hỏng. Tải lại tệp zip từ MB.'); }
+    phan.push(x.value);
+  }
+  var b = new Uint8Array(co), o = 0;
+  for (var i = 0; i < phan.length; i++) { b.set(phan[i], o); o += phan[i].length; }
+  return b;
+}
 var LC_CRC = null;
 function lcCrc32(b) {
   if (!LC_CRC) {
@@ -46736,7 +46755,8 @@ function lcCrc32(b) {
   for (var i = 0; i < b.length; i++) x = LC_CRC[(x ^ b[i]) & 0xFF] ^ (x >>> 8);
   return (x ^ 0xFFFFFFFF) >>> 0;
 }
-async function lcGiaiZip(f) {
+async function lcGiaiZip(f, dem) {
+  dem = dem || { tong: 0 };
   var buf = new Uint8Array(await f.arrayBuffer()), dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
   var cuoi = -1;
   for (var i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) {
@@ -46755,16 +46775,19 @@ async function lcGiaiZip(f) {
     var ngan = ten.split('/').pop();
     if (!ngan || !/\.pdf$/i.test(ngan)) continue;
     if (co & 1) throw new Error('tệp zip có mật khẩu, máy chưa mở được.');
+    if (goc > LC_PDF_TOI_DA_MB * 1024 * 1024) throw new Error('tờ ' + ngan + ' trong zip nặng quá ' + LC_PDF_TOI_DA_MB + ' MB. Tải lại tệp zip từ MB.');
+    if (dem.tong + goc > LC_ZIP_GIAI_TOI_DA_MB * 1024 * 1024) throw new Error('các tờ trong zip giải nén ra quá ' + LC_ZIP_GIAI_TOI_DA_MB + ' MB. Tải UNC của lô thành nhiều phần từ BIZ MBBank.');
     if (dau + 30 > buf.length || dv.getUint32(dau, true) !== 0x04034b50) throw new Error('tệp zip hỏng, tải lại từ MB.');
     var tu = dau + 30 + dv.getUint16(dau + 26, true) + dv.getUint16(dau + 28, true), du = buf.subarray(tu, tu + nen), b;
     if (cach === 0) b = du;
     else if (cach === 8) {
       if (typeof DecompressionStream === 'undefined') throw new Error('trình duyệt này chưa giải nén được zip. Cập nhật trình duyệt rồi thử lại.');
-      b = new Uint8Array(await new Response(new Blob([du]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+      b = await lcGiaiDeflate(du, goc, ngan);
     } else throw new Error('tệp zip nén theo kiểu máy chưa đọc được.');
     /* Codex #847: tờ hỏng mà vẫn giải được thì phải chặn ở đây, máy chủ gộp lại
        zip mới nên không còn thấy lỗi gốc. Đối chiếu kích thước và CRC mục lục. */
     if (b.length !== goc || lcCrc32(b) !== crc) throw new Error('tờ ' + ngan + ' trong zip bị hỏng. Tải lại tệp zip từ MB.');
+    dem.tong += b.length;
     ra.push(new File([b], ngan, { type: 'application/pdf' }));
   }
   return ra;

@@ -49,11 +49,11 @@ function crc32(b) { var c = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) c = C
 function taoZip(ds) {
   var phan = [], muc = [], o = 0;
   ds.forEach(function (x) {
-    var ten = Buffer.from(x.ten), goc = Buffer.from(x.b), nen = x.nen === false ? goc : zlib.deflateRawSync(goc), cach = x.nen === false ? 0 : 8;
+    var ten = Buffer.from(x.ten), goc = Buffer.isBuffer(x.b) ? x.b : Buffer.from(x.b), nen = x.nen === false ? goc : zlib.deflateRawSync(goc), cach = x.nen === false ? 0 : 8;
     var dh = Buffer.alloc(30); dh.writeUInt32LE(0x04034b50, 0); dh.writeUInt16LE(20, 4); dh.writeUInt16LE(cach, 8);
-    dh.writeUInt32LE(crc32(goc), 14); dh.writeUInt32LE(nen.length, 18); dh.writeUInt32LE(goc.length, 22); dh.writeUInt16LE(ten.length, 26);
+    dh.writeUInt32LE(crc32(goc), 14); dh.writeUInt32LE(nen.length, 18); dh.writeUInt32LE(x.gocKhai || goc.length, 22); dh.writeUInt16LE(ten.length, 26);
     var ml = Buffer.alloc(46); ml.writeUInt32LE(0x02014b50, 0); ml.writeUInt16LE(20, 4); ml.writeUInt16LE(20, 6); ml.writeUInt16LE(cach, 10);
-    ml.writeUInt32LE(crc32(goc), 16); ml.writeUInt32LE(nen.length, 20); ml.writeUInt32LE(goc.length, 24); ml.writeUInt16LE(ten.length, 28); ml.writeUInt32LE(o, 42);
+    ml.writeUInt32LE(crc32(goc), 16); ml.writeUInt32LE(nen.length, 20); ml.writeUInt32LE(x.gocKhai || goc.length, 24); ml.writeUInt16LE(ten.length, 28); ml.writeUInt32LE(o, 42);
     phan.push(dh, ten, nen); muc.push(ml, ten); o += 30 + ten.length + nen.length;
   });
   var m = Buffer.concat(muc), e = Buffer.alloc(22);
@@ -200,6 +200,24 @@ function hop(a) {
     e5.g.lcVeLo(loGia()); await nghi(); await e5.tl.getElementById('lcUncLo').onclick(); await nghi();
     la('tờ hỏng (' + (kieu ? 'nén, lệch CRC' : 'lưu thẳng, lệch một byte') + '): báo, không gửi gì', [e5.tai.length, e5.goi.length, /bị hỏng/.test(e5.tl.body.textContent)], [0, 0, true]);
   }
+
+  /* Codex #847: zip nhỏ bung ra rất lớn. Chặn theo số khai trong mục lục trước khi
+     giải, cộng dồn qua mọi zip của lượt, và cắt luồng giải khi dữ liệu thật vượt số khai. */
+  function toLon(i, mb) { var b = Buffer.alloc(mb * MB); b.write('%PDF-1.4 to ' + i); return b; }
+  var muoiHai = []; for (var q = 0; q < 12; q++) muoiHai.push({ ten: 'to' + q + '.pdf', b: toLon(q, 8) });
+  var g1 = napApp(new File([taoZip(muoiHai)], 'bom.zip'), {});
+  g1.g.lcVeLo(loGia()); await nghi(); await g1.tl.getElementById('lcUncLo').onclick(); await nghi();
+  la('12 tờ 8 MB (96 MB giải nén): báo quá 80 MB, không gửi gì', [g1.tai.length, g1.goi.length, /quá 80 MB/.test(g1.tl.body.textContent)], [0, 0, true]);
+  var g2 = napApp(new File([taoZip([{ ten: 'to.pdf', b: toLon(1, 9) }])], 'to9.zip'), {});
+  g2.g.lcVeLo(loGia()); await nghi(); await g2.tl.getElementById('lcUncLo').onclick(); await nghi();
+  la('tờ 9 MB: báo quá 8 MB, không gửi gì', [g2.tai.length, g2.goi.length, /nặng quá 8 MB/.test(g2.tl.body.textContent)], [0, 0, true]);
+  var g3 = napApp(new File([taoZip([{ ten: 'to.pdf', b: toLon(1, 6), gocKhai: 5000 }])], 'khai-sai.zip'), {});
+  g3.g.lcVeLo(loGia()); await nghi(); await g3.tl.getElementById('lcUncLo').onclick(); await nghi();
+  la('mục lục khai 5 KB mà bung 6 MB: dừng giải, báo hỏng, không gửi gì', [g3.tai.length, g3.goi.length, /bị hỏng/.test(g3.tl.body.textContent)], [0, 0, true]);
+  var nua = function (t) { var ds = []; for (var q = 0; q < 6; q++) ds.push({ ten: t + q + '.pdf', b: toLon(q, 8) }); return new File([taoZip(ds)], t + '.zip'); };
+  var g4 = napApp([nua('a'), nua('b')], {});
+  g4.g.lcVeLo(loGia()); await nghi(); await g4.tl.getElementById('lcMb').onclick(); await nghi();
+  la('Tải kết quả từ MB hai zip 48 MB: cộng dồn quá 80 MB, không gọi đọc', [g4.goi.length, /quá 80 MB/.test(g4.tl.body.textContent)], [0, true]);
 
   /* v889: nút Tải kết quả từ MB chọn bảng (PDF) và zip: bảng đi đường cũ, zip gửi từng tờ. */
   var m = napApp([new File([toGia(9)], 'Ket qua giao dich.pdf', { type: 'application/pdf' }), zipGia('unc.zip', [{ ten: 'rac.bin', b: Buffer.alloc(12 * MB), nen: false }])],

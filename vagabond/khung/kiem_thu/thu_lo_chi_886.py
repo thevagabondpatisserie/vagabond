@@ -47,7 +47,7 @@ def _man():
 	r = subprocess.run(["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "unc_lo_zip_886.js")],
 		capture_output=True, text=True, timeout=120)
 	dung("bộ hành vi chạy đạt:\n" + (r.stdout + r.stderr)[-1500:], r.returncode == 0)
-	dung("đủ 21 ca", "21 ca dat, 0 ca hong" in r.stdout)
+	dung("đủ 25 ca", "25 ca dat, 0 ca hong" in r.stdout)
 
 
 @ca("v886 màn và máy chủ cùng một giới hạn zip UNC cả lô")
@@ -57,6 +57,11 @@ def _cung_so():
 	with open(os.path.join(GOI, "public", "js", "bep", "19-ho-so-tt.js"), encoding="utf-8") as f:
 		m = re.search(r"\nvar LC_ZIP_UNC_LO_MB = (\d+);", f.read())
 	la("cùng số", int(m.group(1)) if m else None, lc.ZIP_UNC_LO_TOI_DA_MB)
+	with open(os.path.join(GOI, "public", "js", "bep", "19-ho-so-tt.js"), encoding="utf-8") as f:
+		js = f.read()
+	so = {k: int(re.search(r"\nvar %s = (\d+);" % k, js).group(1)) for k in ("LC_ZIP_TOI_DA_TO", "LC_PDF_TOI_DA_MB", "LC_ZIP_GIAI_TOI_DA_MB")}
+	la("giới hạn tờ giải nén trên máy trùng máy chủ", so, {"LC_ZIP_TOI_DA_TO": lc.ZIP_TOI_DA_TEP,
+		"LC_PDF_TOI_DA_MB": lc.PDF_TOI_DA_BYTE // MB, "LC_ZIP_GIAI_TOI_DA_MB": lc.ZIP_TOI_DA_BYTE // MB})
 
 
 def _zip(ds):
