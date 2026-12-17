@@ -2211,6 +2211,9 @@ def _dinh_unc_mb(ho_so, ten_tep, b, ft, ma):
 	f = frappe.get_doc({"doctype": "File", "file_name": ten, "content": b, "is_private": 1,
 		"attached_to_doctype": DT_HS, "attached_to_name": ho_so})
 	f.flags.ignore_permissions = True
+	# Tờ tách từ zip MB đã qua giới hạn riêng (mỗi tờ tới PDF_TOI_DA_BYTE):
+	# không chịu trần tải lên của site, như tệp zip gộp (bench #847).
+	_bo_tran_tai_len(f, len(b))
 	f.insert(ignore_permissions=True)
 	frappe.db.set_value(DT_HS, ho_so, {"unc_tep": tt.gop_ma([x.name for x in cu] + [f.name]),
 		"unc_nguoi": frappe.session.user, "unc_luc": now_datetime()}, update_modified=False)
