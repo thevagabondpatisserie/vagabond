@@ -73,29 +73,41 @@ def _chu_ky():
 	dung("chữ là lỗi", bool(bt.doc_chu_ky("ba mươi")[1]))
 	dung("âm là lỗi", bool(bt.doc_chu_ky("-5")[1]))
 	diem = {"Q1": "Cửa hàng Giả"}
-	goc = {"ten_may": "Tủ đông giả 2 cánh", "loai": "Máy lạnh", "diem": "Q1", "bo_phan_dung": "Cửa hàng"}
-	s, loi = bt.chuan_may(goc, diem)
+	# v889: bộ phận là Department của Nhân sự (bo_phan_chung), đường lưu truyền tập mã hợp lệ.
+	bpc = {"Quầy - GIẢ": {"ma": "Quầy - GIẢ", "ten": "Quầy"}}
+	goc = {"ten_may": "Tủ đông giả 2 cánh", "loai": "Máy lạnh", "diem": "Q1", "bo_phan_dung": "Quầy - GIẢ"}
+	_cm = bt.chuan_may
+
+	def _chuan(d, dm, bp=bpc):
+		return _cm(d, dm, bp)
+	s, loi = _chuan(goc, diem)
 	la("máy lạnh để trống chu kỳ: 60 ngày", (loi, s["chu_ky_ngay"], s["ten_diem"]), ([], 60, "Cửa hàng Giả"))
-	s, loi = bt.chuan_may(dict(goc, chu_ky_ngay=0), diem)
+	s, loi = _chuan(dict(goc, chu_ky_ngay=0), diem)
 	la("chu kỳ 0 giữ nguyên", (loi, s["chu_ky_ngay"]), ([], 0))
-	s, loi = bt.chuan_may(dict(goc, loai="Tủ đông"), diem)
+	s, loi = _chuan(dict(goc, loai="Tủ đông"), diem)
 	la("tủ đông mặc định 30", s["chu_ky_ngay"], 30)
 	# Anh Việt chọn tách dàn nóng (16/12/2026): loại riêng, mặc định 90, chu kỳ 0 vẫn giữ 0.
-	s, loi = bt.chuan_may(dict(goc, loai="Dàn nóng"), diem)
+	s, loi = _chuan(dict(goc, loai="Dàn nóng"), diem)
 	la("dàn nóng là loại hợp lệ, mặc định 90", (loi, s["chu_ky_ngay"]), ([], 90))
-	s, loi = bt.chuan_may(dict(goc, loai="Dàn nóng", chu_ky_ngay="0"), diem)
+	s, loi = _chuan(dict(goc, loai="Dàn nóng", chu_ky_ngay="0"), diem)
 	la("dàn nóng chu kỳ 0 giữ 0", (loi, s["chu_ky_ngay"]), ([], 0))
-	la("mọi loại có chu kỳ mặc định", sorted(bt.CHU_KY_MAC_DINH), sorted(bt.LOAI_MAY))
+	la("mọi loại có chu kỳ mặc định (số riêng của loại hoặc số của nhóm)",
+		[x for x in bt.LOAI_MAY if not isinstance(bt.chu_ky_mac_dinh(x, bt.nhom_cua(x)), int)], [])
+	la("loại riêng giữ số cũ v838", [bt.chu_ky_mac_dinh(x, bt.nhom_cua(x)) for x in ("Tủ đông", "Máy lạnh", "Dàn nóng")], [30, 60, 90])
 	j = json.load(io.open(os.path.join(GOC, "vagabond", "doctype", "vagabond_thiet_bi", "vagabond_thiet_bi.json"), encoding="utf-8"))
-	o = [x for x in j["fields"] if x["fieldname"] == "loai"][0]["options"].split("\n")
-	la("ô Loại máy trên doctype trùng danh sách loại", o, list(bt.LOAI_MAY))
-	s, loi = bt.chuan_may({}, diem)
+	o = [x for x in j["fields"] if x["fieldname"] == "nhom"][0]["options"].split("\n")
+	la("ô Nhóm máy trên doctype trùng danh sách nhóm (loại là chữ, Kho thêm được loại mới)", o, list(bt.NHOM_TEN))
+	la("ô Bộ phận dùng nối Department của Nhân sự",
+		[(x["fieldtype"], x.get("options")) for x in j["fields"] if x["fieldname"] == "bo_phan_dung"], [("Link", "Department")])
+	s, loi = _chuan(dict(goc, bo_phan_dung="Cửa hàng"), diem)
+	dung("chữ cũ Cửa hàng không còn là bộ phận hợp lệ", any("bộ phận" in x for x in loi))
+	s, loi = _chuan({}, diem)
 	la("phiếu rỗng: đủ 4 lỗi (tên, loại, điểm, bộ phận)", len(loi), 4)
-	s, loi = bt.chuan_may(dict(goc, diem="KHONG_CO"), diem)
+	s, loi = _chuan(dict(goc, diem="KHONG_CO"), diem)
 	dung("điểm không có trong danh mục là lỗi (không gõ tay mã)", any("điểm" in x for x in loi))
-	s, loi = bt.chuan_may(dict(goc, lan_ve_sinh_truoc="hôm qua"), diem)
+	s, loi = _chuan(dict(goc, lan_ve_sinh_truoc="hôm qua"), diem)
 	dung("ngày trước hỏng là lỗi", any("không đọc được" in x for x in loi))
-	s, loi = bt.chuan_may(dict(goc, anh="https://ngoai.invalid/a.jpg"), diem)
+	s, loi = _chuan(dict(goc, anh="https://ngoai.invalid/a.jpg"), diem)
 	dung("ảnh đường ngoài là lỗi", any("Ảnh" in x for x in loi))
 
 
@@ -145,9 +157,10 @@ def _bac():
 	la("trễ 3 ngày", bt.bac_nhac(-3, 24, 72), 2)
 	la("giờ bậc 1 sửa 48", bt.bac_nhac(-1, 48, 72), 0)
 	la("bậc 2 bỏ trống chỉ bậc 1", bt.bac_nhac(-9, 24, 0), 1)
-	la("cửa hàng", bt.tin_bo_phan("Cửa hàng"), "bh_bao_tri")
-	la("bếp", bt.tin_bo_phan("Bếp"), "bep_bao_tri")
-	la("lạ thì về Kho", bt.tin_bo_phan("Bịa"), "kho_bao_tri")
+	la("nhóm Bán hàng", bt.ma_tin_nhom("Bán hàng"), "bh_bao_tri")
+	la("nhóm Bếp", bt.ma_tin_nhom("Bếp"), "bep_bao_tri")
+	la("lạ thì về Kho", bt.ma_tin_nhom("Bịa"), "kho_bao_tri")
+	la("máy cũ chưa chọn bộ phận Nhân sự: theo chữ cũ Cửa hàng", bt.nhom_tin_may(None, "Cửa hàng"), "Bán hàng")
 
 
 @ca("v838 tin sáng Kho: hỏng trước, quá hạn trễ nhiều trước, sắp tới gần trước; không có số tiền")

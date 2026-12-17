@@ -102,6 +102,36 @@ function hsTkCuaPhan(tk, k) {
   return { loi: muc.filter(function (m) { return +m.loi; }).map(function (m) { return m.chu; }), cb: muc.filter(function (m) { return !+m.loi; }).map(function (m) { return m.chu; }) };
 }
 
+/* v889: thẻ Tài sản đang giữ (tai_san_ban_giao.cua_nhan_vien). Bấm dòng mở chi tiết máy; dòng chờ
+   nhận của chính chủ mở màn Nhận tài sản. Chưa từng giữ gì thì không vẽ thẻ. */
+function hsTaiSanHtml(ts, laChu) {
+  if (!ts) return '';
+  var dang = ts.dang_giu || [], cho = ts.cho_nhan || [], tra = ts.da_tra || [];
+  if (!dang.length && !cho.length && !tra.length) return '';
+  var dong = function (r, attr, chu, mau, phu) {
+    return '<div role="button" tabindex="0" data-phim="1" ' + attr + ' style="display:flex;flex-direction:row;align-items:center;gap:12px;min-height:56px;padding:10px 0;border-top:1px solid #f2f4f7;cursor:pointer">' +
+      '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828);overflow-wrap:anywhere">' + h(r.ten_may) + '</div>' +
+      '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:3px;overflow-wrap:anywhere">' + h(phu) + '</div></div>' +
+      hsChip(chu, mau) + '<span style="color:var(--ui-text-3,#98a2b3);font-size:20px">›</span></div>';
+  };
+  var b = '<div class="card" data-hstaisan="1" style="padding:8px 16px"><div style="display:flex;align-items:center;gap:8px;min-height:40px">' +
+    '<div style="flex:1;font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">Tài sản đang giữ</div>' +
+    (+ts.tong_gia_tri ? '<div style="font-size:13px;color:var(--ui-text-2,#475467)">tổng ' + money(ts.tong_gia_tri) + ' đ</div>' : '') + '</div>';
+  b += cho.map(function (r) {
+    return dong(r, laChu ? 'data-hstsnhan="' + h(r.ma) + '"' : 'data-hsts="' + h(r.may) + '"', 'Chờ nhận', 'y',
+      (laChu ? 'Bấm để kiểm món và nhận' : 'Chưa bấm nhận') + (r.ten_nguoi_giao ? ' · ' + r.ten_nguoi_giao + ' giao' : ''));
+  }).join('');
+  b += dang.map(function (r) {
+    return dong(r, 'data-hsts="' + h(r.may) + '"', 'Đang giữ', 'g',
+      ['nhận ' + tsNgay(r.nhan_luc), r.han_tra ? 'hạn trả ' + dmy(r.han_tra) : '', +r.gia_tri ? money(r.gia_tri) + ' đ' : ''].filter(Boolean).join(' · '));
+  }).join('');
+  if (!dang.length && !cho.length) b += '<div style="font-size:13px;color:var(--ui-text-2,#475467);padding:8px 0;border-top:1px solid #f2f4f7">Không còn giữ tài sản nào.</div>';
+  if (tra.length) b += tra.slice(0, 3).map(function (r) {
+    return dong(r, 'data-hsts="' + h(r.may) + '"', r.tt, r.mau === 'r' ? 'r' : 'x', r.tra_luc ? 'trả ' + tsNgay(r.tra_luc) : '');
+  }).join('');
+  return b + '</div>';
+}
+
 function hsVe(kq) {
   hsKq = kq;
   var tt = kq.trang_thai, q = kq.quyen || {};
@@ -142,6 +172,7 @@ function hsVe(kq) {
       hsChip(n[0], n[1]) + '<span style="color:var(--ui-text-3,#98a2b3);font-size:20px">›</span></div>';
   }).join('');
   var than = '<div class="card" style="padding:4px 16px">' + dong + '</div>' + (tt !== 'Đã duyệt' ? hsTuKiemHtml(kq.tu_kiem) : '');
+  than += hsTaiSanHtml(kq.tai_san, +kq.la_chu);
   var ghiChu = '';
   var nut = [];
   var nutPhu = function (attr, chu) { return '<button type="button" class="btn gh" ' + attr + ' style="margin:0;flex:1 1 0;min-height:48px">' + chu + '</button>'; };
@@ -190,6 +221,8 @@ function hsVe(kq) {
   var bam = async function (e) {
     var t;
     if ((t = e.target.closest('[data-hsphan]'))) return go(function () { hsPhanVe(hsKq, t.getAttribute('data-hsphan')); });
+    if ((t = e.target.closest('[data-hstsnhan]'))) return tsMoNhan({ ma: t.getAttribute('data-hstsnhan') }, null);
+    if ((t = e.target.closest('[data-hsts]'))) return tbiMo(t.getAttribute('data-hsts'));
     if (e.target.closest('[data-hstkmo]')) { hsTkMo = !hsTkMo; return hsVe(hsKq); }
     if (e.target.closest('[data-hsdy]')) return goi('vagabond.ho_so_nhan_su.dong_y', {}, 'Đã ghi bạn đồng ý. Giờ tải được giấy tờ.');
     if (e.target.closest('[data-hsgui]')) {

@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v892
+- Báo máy hỏng ngay trong Kiểm kê
+- Thêm máy bằng ảnh tem, lọc theo nhóm máy, các bước vệ sinh
+- Bàn giao tài sản cho nhân viên (máy ảnh, laptop)
+- In tem QR 3 cỡ bằng máy in tem của bếp
+- Tài sản đang giữ trong hồ sơ nhân sự và khi nghỉ việc
+
 ## v891
 - Không đổi thao tác: nền máy chủ của Vagabond Atelier (app cá nhân của Thu mua: đọc câu tiếng Việt, so giá nhà cung cấp, theo dõi giá, quyền, hạn mức, nhật ký, cảnh báo). Màn hình và mục sổ tay đi cùng bản v890.
 

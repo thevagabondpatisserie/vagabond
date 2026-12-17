@@ -780,7 +780,7 @@ var VGB_NHOM = [
       { t: 'Xuất bỏ', p: '', keys: ['XKH'] }
     ]
   },
-  { k: 'KK', ten: 'Kiểm kê', icon: '🧮', keys: ['KK', 'STOCK', 'TONCHANG', 'TBI'] },
+  { k: 'KK', ten: 'Kiểm kê', icon: '🧮', keys: ['KK', 'STOCK', 'TONCHANG', 'BMH', 'TBI'] },
   {
     k: 'BH', ten: 'Bán hàng', icon: '🎂',
     keys: ['KBD', 'KBM', 'POS', 'HDG', 'OTP', 'KM', 'CN', 'SOTANG', 'SODU', 'DATBAN', 'DDT', 'KSK', 'BSI', 'BSIKH', 'DTREO', 'DSCK', 'PHHUY', 'BNTM', 'GMBQR', 'BTM', 'DGQ', 'TDW', 'TQV', 'DXMON', 'HTK', 'QLDT'],
@@ -1428,7 +1428,12 @@ function vgbGomNhom() {
      theo vai: ai cũng mở được để Báo hỏng; khai máy, ghi vệ sinh máy chủ kiểm vai (bao_tri.py). */
   VGB_HUB.TBI = {
     cnt: 0,
-    html: vgbODong('TBI', '🧊', 'Thiết bị và bảo trì', 'Tủ đông, tủ mát, máy lạnh: hạn vệ sinh, báo hỏng, chi phí sửa')
+    html: vgbODong('TBI', '🧊', 'Thiết bị và bảo trì', 'Tủ, lò, máy bếp, dụng cụ: hạn vệ sinh, báo hỏng, chi phí sửa')
+  };
+  /* (anh Việt 17/12/2026) Báo máy hỏng ngay trong Kiểm kê: ai cũng thấy, chọn máy rồi báo, không cần tem QR. */
+  VGB_HUB.BMH = {
+    cnt: 0,
+    html: vgbODong('BMH', '🚨', 'Báo máy hỏng', 'Chọn máy bị hỏng, Kho và bộ phận dùng máy nhận tin ngay')
   };
   VGB_HUB.NHANDC = {
     cnt: 0,
@@ -1978,7 +1983,7 @@ function vclIcon(l) {
     ho_so_tt: '🏦', don_mua: '⚠️', tang_qua: '🎁',
     nop_quy: '💵', hang_tang: '🎁', doi_soat_duyet: '📨', goi_y: '📌',
     ke_hoach_sx: '📋', ghi_nhan_sx: '✅', ycsx_thieu: '🎂', gom_mua: '🧺', ycmh_nhap: '🛒', du_chi: '📅', hoa_don_thu: '📧', de_xuat_ct: '📝', de_xuat_mon: '🆕', bai_dang: '📣', onboard: '🧑‍💼', ho_so_nv: '🪪', thu_viec: '⭐', yeu_cau_ns: '🗓️',
-    bao_tri: '🧊'
+    bao_tri: '🧊', tai_san: '📷'
   }[l] || '';
 }
 
@@ -2060,6 +2065,8 @@ function vclMo(x) {
   if (l === 'de_xuat_mon') return dxmMo(x.ma);
   /* v838: máy đang hỏng, quá hạn, sắp tới hạn vệ sinh: mở thẳng chi tiết máy. */
   if (l === 'bao_tri') return tbiMo(x.ma);
+  /* v889: tài sản bàn giao: người được giao mở màn Nhận tài sản; Kế toán, giám đốc mở máy trả thiếu. */
+  if (l === 'tai_san') return tsMoViec(x);
   /* v666: bài đăng chờ giám đốc duyệt, hoặc bị giám đốc trả lại: mở thẳng bài. */
   if (l === 'bai_dang') return go(function () { return scrBaiDangSoan(x.ma); });
   /* v699: phiếu onboard chờ duyệt, chờ gửi, chờ Phòng Nhân sự hoặc bị trả lại. */
@@ -2601,6 +2608,7 @@ function vgbGo(k) {
   if (k === 'BTM') return go(scrBienTapMenu);
   if (k === 'DXMON') return go(scrDxMon);
   if (k === 'TBI') return go(scrTbi);
+  if (k === 'BMH') return tbiBaoHongNhanh();
   if (k === 'DGQ') return go(function () { scrDonGiaoQuay(); });
   if (k === 'TDW') return go(function () { scrThuDonWeb(); });
   if (k === 'TQV') return go(scrTqDot);
