@@ -1420,3 +1420,5 @@ scheduler_events.setdefault("daily", []).append("vagabond.tro_ly_hoc.gom_cau_sua
 scheduler_events.setdefault("cron", {}).setdefault("27 * * * *", []).append("vagabond.grab_lai.quet")
 # #793 Sức khoẻ hệ thống (Hôm nay của giám đốc): máy kiểm nền mỗi 15 phút, lệch phút 7 để không chồng các lịch */15.
 scheduler_events.setdefault("cron", {}).setdefault("7,22,37,52 * * * *", []).append("vagabond.suc_khoe.quet")
+# #825 Vagabond Atelier: app cá nhân bật cảnh báo, mỗi giờ phút 41 kiểm và báo riêng chủ app (chỉ đọc).
+scheduler_events.setdefault("cron", {}).setdefault("41 * * * *", []).append("vagabond.atelier.chay_canh_bao")
