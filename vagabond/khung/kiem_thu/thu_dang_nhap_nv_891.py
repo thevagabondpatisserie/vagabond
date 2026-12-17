@@ -146,3 +146,29 @@ def _lk_quan_tri():
 	with um.patch.object(m, "_vai", lambda u=None: {"System Manager", "All"}), \
 			um.patch("vagabond.nhan_su._lien_ket_dat_mat_khau", lambda d: goi.append(d) or "https://x.vn/k", create=True):
 		la("quản trị: rỗng, không sinh link", (m._lk_mk("qt@vi-du.vn"), goi), ("", []))
+
+
+@ca("v891 Codex #856 vòng 2: chỉ tin số đã xác nhận cho đúng tài khoản; số người mời gõ không thành chìa khoá tài khoản có sẵn")
+def _tin_duoc():
+	import frappe as fr
+	user = [("0900000001", "co-so@vi-du.vn")]
+	ho_so = [("0900000099", "co-so@vi-du.vn", 0),   # người mời gõ số mình vào hồ sơ tài khoản có sẵn
+		("0900000098", "chua-so@vi-du.vn", 0),       # tài khoản có sẵn chưa có số: vẫn không tin
+		("0900000097", "moi@vi-du.vn", 1),           # tài khoản do lời mời tạo: tin
+		("0900000096", "co-so@vi-du.vn", 1),         # cờ mới nhưng tài khoản đã có số khác: không tin
+		("0900000095", "moi-2@vi-du.vn", None)]      # thiếu cờ: không tin
+	nhan_vien = [("0900000001", "co-so@vi-du.vn"), ("0900000094", "co-so@vi-du.vn"), ("0900000093", "nv@vi-du.vn")]
+	cap = nv.cap_tin_duoc(user, ho_so, nhan_vien)
+	for so9, mong in (("900000001", {"co-so@vi-du.vn"}), ("900000099", set()), ("900000098", set()),
+			("900000097", {"moi@vi-du.vn"}), ("900000096", set()), ("900000095", set()),
+			("900000094", set()), ("900000093", {"nv@vi-du.vn"})):
+		la("số %s" % so9, nv.tai_khoan_theo_so(so9, cap), mong)
+	# Hành vi qua đúng hàm đọc nguồn của cửa đăng nhập: get_all giả trả ba bảng như trên site.
+	bang = {"User": [fr._dict(name=t, mobile_no=s) for s, t in user],
+		"Employee": [fr._dict(cell_number=s, user_id=t) for s, t in nhan_vien]}
+	from vagabond import ho_so_nhan_su as hs_m
+	bang[hs_m.DT] = [fr._dict(sdt=s, nguoi_dung=t, tai_khoan_moi=m) for s, t, m in ho_so]
+	with um.patch.object(fr, "get_all", lambda dt, **kw: bang[dt], create=True):
+		cap2 = nv._cap_so_tai_khoan()
+	la("hàm đọc nguồn không còn đưa số người mời gõ", nv.tai_khoan_theo_so("900000099", cap2), set())
+	la("hàm đọc nguồn vẫn giữ số tài khoản do lời mời tạo", nv.tai_khoan_theo_so("900000097", cap2), {"moi@vi-du.vn"})

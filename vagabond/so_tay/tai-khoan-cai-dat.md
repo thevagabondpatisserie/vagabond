@@ -48,7 +48,7 @@ Vào app bằng số điện thoại trong hồ sơ nhân sự, không cần nh�
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Số này chưa gắn với tài khoản nhân viên nào | Nhờ quản lý sửa số trong hồ sơ nhân sự |
+| Số này chưa gắn với tài khoản nhân viên nào | Người mới: nhờ quản lý sửa số trong hồ sơ nhân sự. Người đã có tài khoản từ trước: quản lý ghi số vào ô điện thoại di động (Mobile No) của tài khoản trên Desk |
 | Tài khoản của bạn đang tắt | Nhờ quản lý bật ở Quản lý người dùng |
 | Chưa gửi được mã | Bấm [[Gửi mã qua WhatsApp]] |
 | Đã gửi 5 mã trong 30 phút | Chờ rồi thử lại |

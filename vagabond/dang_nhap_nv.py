@@ -10,7 +10,10 @@ duyệt, cùng bảng mã băm, cùng giới hạn 5 mã mỗi 30 phút một s�
 khoá mã đó. Khác khách ở chỗ: xác thực xong thì mở phiên Frappe của đúng tài khoản nhân viên.
 
 Tìm tài khoản theo số điện thoại trong hồ sơ nhân sự, hồ sơ Nhân viên (Employee) và ô điện
-thoại của tài khoản. Chặn:
+thoại của tài khoản. Chỉ tin số đã được xác nhận cho đúng tài khoản (Codex #856 vòng 2, hàm
+cap_tin_duoc): số trong ô điện thoại của tài khoản luôn tin; tài khoản đã có số ở đó thì chỉ số
+đó mở được; số người mời gõ trong hồ sơ nhân sự chỉ tin khi tài khoản do chính lời mời tạo ra.
+Chặn:
 - số không gắn tài khoản nào, hoặc gắn từ hai tài khoản trở lên (không đoán);
 - tài khoản đang tắt (báo để quản lý bật lại, không gửi mã tốn tiền);
 - tài khoản quản trị (System Manager, Quản lý người dùng): vẫn đăng nhập bằng mật khẩu, vì
@@ -25,7 +28,7 @@ TK_CAM = ("Administrator", "Guest")
 # Lý do -> câu hiện trên màn đăng nhập (máy chủ trả lý do, màn hiện câu).
 CAU = {
 	"so_dien_thoai_khong_dung": "Số điện thoại chưa đúng. Nhập số di động 10 số.",
-	"khong_co": "Số này chưa gắn với tài khoản nhân viên nào. Nhờ quản lý kiểm số điện thoại trong hồ sơ nhân sự của bạn.",
+	"khong_co": "Số này chưa gắn với tài khoản nhân viên nào. Nhờ quản lý kiểm số điện thoại trong hồ sơ nhân sự hoặc trong tài khoản của bạn.",
 	"nhieu": "Số này đang gắn với nhiều tài khoản nên không đăng nhập bằng mã được. Nhờ quản lý sửa số trong hồ sơ nhân sự.",
 	"tat": "Tài khoản của bạn đang tắt. Nhờ quản lý bật lại ở Quản lý người dùng.",
 	"quan_tri": "Tài khoản quản trị đăng nhập bằng email và mật khẩu.",
@@ -62,6 +65,33 @@ def tai_khoan_theo_so(so9, cap):
 	return ra
 
 
+def cap_tin_duoc(user, ho_so=(), nhan_vien=()):
+	"""THUẦN: danh sách (số, tài khoản) được dùng để đăng nhập bằng mã.
+	user: (User.mobile_no, tài khoản), chủ tài khoản hoặc quản trị đặt: luôn tin.
+	ho_so: (số trong hồ sơ nhân sự, tài khoản, tai_khoan_moi). Người mời gõ số này, nên chỉ tin
+	khi tài khoản do chính lời mời tạo (tai_khoan_moi = 1). Mời vào tài khoản có sẵn thì người
+	mời không được biến số mình gõ thành chìa khoá vào tài khoản người khác.
+	nhan_vien: (Employee.cell_number, Employee.user_id), do nhân sự quản lý.
+	Tài khoản đã có số trong User thì chỉ số đó mở được, số khác ở hai nguồn kia bị bỏ."""
+	so_tk = {}
+	for so, tk in user or ():
+		if chin_so(so):
+			so_tk.setdefault(str(tk or "").strip(), set()).add(chin_so(so))
+	ra = [(so, tk) for so, tk in user or ()]
+
+	def khop_user(so, tk):
+		co = so_tk.get(str(tk or "").strip())
+		return not co or chin_so(so) in co
+
+	for so, tk, moi in ho_so or ():
+		if moi is not None and int(moi or 0) == 1 and khop_user(so, tk):
+			ra.append((so, tk))
+	for so, tk in nhan_vien or ():
+		if khop_user(so, tk):
+			ra.append((so, tk))
+	return ra
+
+
 def xet(ung_vien):
 	"""THUẦN: (lý do, tài khoản). ung_vien: danh sách {"tk", "bat", "vai"} của các tài khoản
 	khớp số. Lý do rỗng là được gửi mã cho tài khoản đó."""
@@ -92,17 +122,18 @@ from frappe.rate_limiter import rate_limit  # noqa: E402
 
 
 def _cap_so_tai_khoan():
-	"""(số, tài khoản) từ ba nguồn. Đọc hết (không giới hạn dòng, sổ mẫu lỗi loại 2): vài trăm
-	dòng, so khớp bằng 9 số cuối vì số lưu nhiều dạng (dấu cách, +84)."""
+	"""(số, tài khoản) đã lọc qua cap_tin_duoc. Đọc hết (không giới hạn dòng, sổ mẫu lỗi loại 2):
+	vài trăm dòng, so khớp bằng 9 số cuối vì số lưu nhiều dạng (dấu cách, +84)."""
 	from vagabond import ho_so_nhan_su as hs_m
-	cap = []
-	cap += [(r.sdt, r.nguoi_dung) for r in frappe.get_all(hs_m.DT, filters={"sdt": ["is", "set"],
-		"nguoi_dung": ["is", "set"]}, fields=["sdt", "nguoi_dung"], limit_page_length=0)]
-	cap += [(r.cell_number, r.user_id) for r in frappe.get_all("Employee", filters={"cell_number": ["is", "set"],
-		"user_id": ["is", "set"]}, fields=["cell_number", "user_id"], limit_page_length=0)]
-	for r in frappe.get_all("User", filters={"mobile_no": ["is", "set"]}, fields=["name", "mobile_no"], limit_page_length=0):
-		cap.append((r.mobile_no, r.name))
-	return cap
+	ho_so = [(r.sdt, r.nguoi_dung, r.tai_khoan_moi) for r in frappe.get_all(hs_m.DT, filters={
+		"sdt": ["is", "set"], "nguoi_dung": ["is", "set"]}, fields=["sdt", "nguoi_dung", "tai_khoan_moi"],
+		limit_page_length=0)]
+	nhan_vien = [(r.cell_number, r.user_id) for r in frappe.get_all("Employee", filters={
+		"cell_number": ["is", "set"], "user_id": ["is", "set"]}, fields=["cell_number", "user_id"],
+		limit_page_length=0)]
+	user = [(r.mobile_no, r.name) for r in frappe.get_all("User", filters={"mobile_no": ["is", "set"]},
+		fields=["name", "mobile_no"], limit_page_length=0)]
+	return cap_tin_duoc(user, ho_so, nhan_vien)
 
 
 def _ung_vien(so9):
