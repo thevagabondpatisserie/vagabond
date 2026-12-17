@@ -57,9 +57,10 @@ def _ban_dong_hanh():
 		la("hồ sơ người khác không đổi", frappe.db.get_value(hs_m.DT, b.name, "ban_dong_hanh") or "", "")
 		la("cho màn: mã và một ca có giờ vào", bdh.cho_man(a), {"ma": "meo-muop", "so_ca": 1})
 		ca_nay = frappe.get_doc(cc.DT_LICH, l1.name)
-		m = dtp.cho_man(a, ca_nay)
+		# Chỉ đọc Employee giả của ca (Codex #840, loại 15): không đọc nhân viên thật của site.
+		m = dtp.cho_man(a, ca_nay, chi_nv=nv)
 		la("người cùng ca là người kia", m["cung_ca"], [{"ma": b.nhan_vien, "ten": b.ho_ten}])
-		dung("ô Người khác có người kia, không có chính mình", b.nhan_vien in [x["ma"] for x in m["tat_ca"]] and a.nhan_vien not in [x["ma"] for x in m["tat_ca"]])
+		la("ô Người khác chỉ có người kia của ca, không chính mình, không người ngoài ca", [x["ma"] for x in m["tat_ca"]], [b.nhan_vien])
 
 
 @ca("v874 thật: tặng đậu ghi qua cờ app, ghi thẳng bị chặn; bấm lại cùng khoá không ghi thêm; Hũ đậu người nhận thấy và đánh dấu đã xem; chỉ người nhận ghi Đã được mời")
@@ -89,7 +90,7 @@ def _dau():
 		except frappe.ValidationError:
 			frappe.clear_messages()
 	with patch.object(cc, "toi", lambda: b):
-		la("một hạt mới", dtp.cho_man(b, None)["moi"], 1)
+		la("một hạt mới", dtp.cho_man(b, None, chi_nv=nv)["moi"], 1)
 		n = dtp.hu_dau("nhan", "cho_moi", "thang")
 		la("người nhận thấy tên người tặng", [x["ten"] for x in n["dong"]], [a.ho_ten])
 		la("đếm", (n["dem"]["nhan"], n["dem"]["cho_moi"], n["dem"]["da_moi"]), (1, 1, 0))

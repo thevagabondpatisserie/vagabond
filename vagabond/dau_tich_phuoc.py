@@ -91,9 +91,12 @@ def _bay_gio():
 	return frappe.utils.now_datetime().replace(microsecond=0)
 
 
-def cho_man(hs, ca, bay_gio=None):
+def cho_man(hs, ca, bay_gio=None, chi_nv=None):
 	"""Phần Đậu tích phước trong cham_cong.cua_toi: số hạt mới chưa xem, người cùng ca hôm nay
-	(cùng ngày, cùng điểm trên lịch đã gửi), và mọi nhân viên đang làm cho ô Người khác."""
+	(cùng ngày, cùng điểm trên lịch đã gửi), và mọi nhân viên đang làm cho ô Người khác.
+
+	chi_nv: danh sách Employee giới hạn ô Người khác (ca bench truyền người giả của ca để không
+	đọc nhân viên thật, Codex #840, loại 15). Màn thật không truyền."""
 	from vagabond import cham_cong as cc
 	moi = frappe.db.count(DT, {"nguoi_nhan": hs.nhan_vien, "da_doc": 0})
 	cung = []
@@ -105,8 +108,11 @@ def cho_man(hs, ca, bay_gio=None):
 			if r.nhan_vien and r.nhan_vien not in thay:
 				thay.add(r.nhan_vien)
 				cung.append({"ma": r.nhan_vien, "ten": r.ho_ten or r.nhan_vien})
+	loc = {"status": "Active", "name": ["!=", hs.nhan_vien]}
+	if chi_nv is not None:
+		loc["name"] = ["in", [x for x in chi_nv if x != hs.nhan_vien] or [""]]
 	tat = [{"ma": e.name, "ten": e.employee_name or e.name, "bo_phan": ten_bo_phan(e.department)}
-		for e in frappe.get_all("Employee", filters={"status": "Active", "name": ["!=", hs.nhan_vien]},
+		for e in frappe.get_all("Employee", filters=loc,
 			fields=["name", "employee_name", "department"], order_by="employee_name asc", limit_page_length=0)]
 	return {"moi": moi, "cung_ca": cung, "tat_ca": tat}
 
