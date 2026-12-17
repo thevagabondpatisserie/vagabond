@@ -2164,8 +2164,21 @@ def _pdf_trong(ten, b):
 	return ra
 
 
+def _tep_cua_lo(ds, lo):
+	"""Bộ sinh (tên, byte) của các tệp người bấm vừa tải cho lô, đọc từng tệp
+	một ngay trước khi kiểm cộng dồn (Codex #847): vượt trần thì dừng, không
+	giữ byte của mọi tệp trong bộ nhớ trước."""
+	for ten in ds:
+		f = frappe.get_doc("File", ten)
+		if f.owner != frappe.session.user or (f.attached_to_doctype and (f.attached_to_doctype, f.attached_to_name) != (DT, lo.name)):
+			frappe.throw("Tệp %s không phải tệp bạn vừa tải lên cho lô. Chọn tệp rồi tải lại." % (f.file_name or ten))
+		yield f.file_name or ten, _byte_tep(f)
+
+
 def _gom_pdf_mb(tep_lo):
-	"""Mọi PDF của một lượt "Tải kết quả từ MB": [(tên tệp, byte)] -> [(tên, byte)].
+	"""Mọi PDF của một lượt "Tải kết quả từ MB": dãy (tên tệp, byte), có thể
+	là bộ sinh đọc dần từng tệp, -> [(tên, byte)]. Dừng ở tệp đầu tiên vượt
+	trần, không đọc các tệp sau.
 	Codex #847: trình duyệt giải nén zip rồi gửi từng tờ, nên tờ tới đây là PDF
 	lẻ; mỗi tờ, tổng và số tờ chịu cùng giới hạn như zip đọc trên máy chủ, cộng
 	dồn qua MỌI tệp của lượt tải."""
@@ -2289,13 +2302,7 @@ def nap_ket_qua_mb(ma, tep=None):
 	# thể là bảng kết quả cộng mọi tờ UNC của lô.
 	if not ds or len(ds) > TEP_MB_TOI_DA + ZIP_TOI_DA_TEP:
 		frappe.throw("Chọn từ 1 tới %d tệp tải từ BIZ MBBank (bảng kết quả lô, tệp zip UNC)." % TEP_MB_TOI_DA)
-	tep_lo = []
-	for ten in ds:
-		f = frappe.get_doc("File", ten)
-		if f.owner != frappe.session.user or (f.attached_to_doctype and (f.attached_to_doctype, f.attached_to_name) != (DT, lo.name)):
-			frappe.throw("Tệp %s không phải tệp bạn vừa tải lên cho lô. Chọn tệp rồi tải lại." % (f.file_name or ten))
-		tep_lo.append((f.file_name or ten, _byte_tep(f)))
-	pdfs = _gom_pdf_mb(tep_lo)
+	pdfs = _gom_pdf_mb(_tep_cua_lo(ds, lo))
 	for ten in ds:
 		frappe.db.set_value("File", ten, {"attached_to_doctype": DT, "attached_to_name": lo.name, "is_private": 1}, update_modified=False)
 	bang, uncs, la = _doc_pdf_mb(pdfs)

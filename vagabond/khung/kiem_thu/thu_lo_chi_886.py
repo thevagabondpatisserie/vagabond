@@ -175,3 +175,24 @@ def _bo_tran():
 		dung("tệp khác vẫn chịu trần", False)
 	except fr.ValidationError:
 		dung("tệp khác vẫn chịu trần", True)
+
+
+@ca("v889 Codex #847 vòng 3: Tải kết quả từ MB đọc dần từng tệp, vượt trần thì dừng, không đọc các tệp sau vào bộ nhớ")
+def _gom_mb_doc_dan():
+	da_doc = []
+	to8 = b"%PDF" + b"x" * (8 * MB - 4)
+	tep = {"F%d" % i: SimpleNamespace(name="F%d" % i, file_name="t%d.pdf" % i, owner="ketoan@gia.vn", attached_to_doctype=None, attached_to_name=None) for i in range(12)}
+
+	def doc(f):
+		da_doc.append(f.name)
+		return to8
+
+	lo = SimpleNamespace(name="LC-261299-001")
+	with patch.object(fr, "get_doc", lambda dt, ten: tep[ten]), patch.object(lc, "_byte_tep", doc), \
+			patch.object(fr, "session", SimpleNamespace(user="ketoan@gia.vn")):
+		try:
+			lc._gom_pdf_mb(lc._tep_cua_lo(sorted(tep, key=lambda k: int(k[1:])), lo))
+			dung("12 tờ 8 MB bị từ chối", False)
+		except fr.ValidationError as e:
+			dung("báo quá 80 MB", "quá 80 MB" in str(e))
+	la("dừng ở tờ thứ 11 (vượt 80 MB), không đọc tờ 12", len(da_doc), 11)
