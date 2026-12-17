@@ -16,6 +16,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Xem Có gì mới và việc của bộ phận sau mỗi bản
 Mới: Sau mỗi lần deploy, nút tròn và bong bóng bản mới nhấp nháy tới khi bạn mở xem; lần đầu thấy cả đợt deploy. | Xem Có gì mới và việc của bộ phận sau mỗi bản
 Mới: Bảng Bản mới có thêm Các bản trước ngay dưới, bấm một dòng để đọc bản đó. | Xem Có gì mới và việc của bộ phận sau mỗi bản
+Mới: Đợt 16/12: Kế hoạch mua hàng cho bánh theo mùa, Quản lý đơn hàng đặt trước theo ngày nhận và điểm bán. | Kế hoạch mua hàng cho bánh theo mùa
+Mới: Đợt 16/12: Thiết bị và bảo trì, Lô chi MB khai tài khoản ngay trên lô, gỡ hoá đơn nối nhầm vào phiếu chi. | Thiết bị và bảo trì: vệ sinh, báo hỏng, sửa tủ đông, tủ mát, máy lạnh
+Mới: Đợt 16/12: Nhận tin việc qua Zalo riêng, ca phát sinh và nhật ký sửa giờ, Pháp ngữ hôm nay trên Chấm công. | Nhận tin việc qua Zalo riêng
 
 ## v874
 - Không đổi thao tác: máy gửi AI phần không đổi (luật, sổ tay trả lời khách, danh sách món) theo cách Anthropic đọc lại từ bộ nhớ đệm với giá thấp, để trợ lý trả lời khách, Gợi ý cho Sales và Điền từ chat tốn ít tiền hơn. Gợi ý cho Sales không đọc lại hội thoại khi khách chưa nhắn thêm. Chi phí AI tính đúng giá đọc, ghi bộ nhớ đệm.
