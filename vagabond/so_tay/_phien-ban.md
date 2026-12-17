@@ -15,6 +15,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v887
 - Chụp trang sổ công thức thành phiếu
 
+## v886
+- Lô chi MB: đính tệp zip UNC cả lô
+
 ## v884
 - Khai bảng giá mua
 - Một giá mua chung cho Bảng giá, Gom yêu cầu mua và Kế hoạch mua hàng
