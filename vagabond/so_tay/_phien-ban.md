@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v886
+- Lô chi MB: đính tệp zip UNC cả lô
+
 ## v884
 - Khai bảng giá mua
 - Một giá mua chung cho Bảng giá, Gom yêu cầu mua và Kế hoạch mua hàng

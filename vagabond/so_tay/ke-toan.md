@@ -1732,7 +1732,7 @@ Máy soạn tin tổng chi theo nhóm nhà cung cấp gửi Ban giám đốc, gi
 
 **Các bước**
 1. Kế toán duyệt bản xong, bấm [[Gửi BGĐ bản]], đọc tin, bấm [[Gửi BGĐ bản]] lần nữa. Muốn dán tay thì bấm [[Chép tin]].
-2. Chuyển trên MB xong, tải bảng kê UNC cả lô từ MB Biz, bấm [[Đính UNC cả lô]].
+2. Chuyển trên MB xong, tải tệp zip UNC của lô từ BIZ MBBank, bấm [[Đính UNC cả lô]] (xem mục "Lô chi MB: đính tệp zip UNC cả lô").
 3. Đính UNC từng lệnh vào từng hồ sơ như cũ. Nhà có email: [[Ghi nhận các dòng đã khớp]] xong máy tự gửi thư kèm UNC.
 4. Thu mua chọn chip Không có email (hay Chưa gửi được email), bấm từng lệnh, bấm [[Chia sẻ UNC]], [[Mở bảng chia sẻ]], chọn Zalo của đúng nhà đó.
 
@@ -1785,6 +1785,27 @@ MB có thể trừ cả lô một dòng ("VAGABOND TT Lo LC-... N GD ..."). Máy
 - Ảnh chụp không đọc được, phải là tệp tải từ BIZ MBBank. Tải lại không đính trùng UNC.
 - Zip UNC chỉ nhận khi đã có bảng kết quả của lô (tải trước hay cùng lúc), tờ khác số tham chiếu bị từ chối.
 - Tải hôm sau vẫn được: ngày chi ghi theo "Ngày khởi tạo" lệnh trên MB, không theo ngày tải.
+
+## Lô chi MB: đính tệp zip UNC cả lô
+Từ khoá: tệp zip, zip UNC, tệp quá nặng, quá 12 MB, không đính được zip, UNC lẻ từng lệnh, giải nén
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Hồ sơ thanh toán > [[Lô chi MB: kiểm, xuất tệp, gửi UNC]] > bấm một lô | [[Đính UNC cả lô]] |
+
+BIZ MBBank tải UNC của cả lô thành một tệp zip, mỗi lệnh một tờ. Ô UNC cả lô nhận thẳng tệp zip này, tới 30 MB, không cần giải nén.
+
+**Các bước**
+1. Trên BIZ MBBank tải tệp zip UNC của lô về máy, giữ nguyên tệp.
+2. Mở lô, bấm [[Đính UNC cả lô]], chọn tệp zip.
+3. Lô đã tải bảng kết quả MB: máy đọc từng tờ, đính luôn vào đúng hồ sơ, báo số tờ vừa đính.
+4. Lô chưa tải bảng kết quả MB: máy lưu zip, báo chưa đính tờ nào. Bấm [[Tải kết quả từ MB]], chọn bảng "Thông tin chi tiết giao dịch lô" (PDF): máy đính từ zip đã lưu.
+
+**Lưu ý**
+- Tệp PDF hay ảnh vẫn giới hạn 12 MB. Zip quá 30 MB thì tải UNC của lô thành nhiều phần.
+- Zip không có tờ UNC nào của MB (đã giải nén rồi nén lại, ảnh chụp) thì máy từ chối.
+- Tờ UNC khác số tham chiếu lô thì máy từ chối cả tệp, không đính tờ nào.
+- Đính lại zip không đính trùng tờ đã có.
 
 ## Bảng kê chi phí trả trước 242
 Từ khoá: bảng kê 242, chi phí trả trước, CCDC, khai số tháng, phân bổ tay, gắn khoản, prepaid
