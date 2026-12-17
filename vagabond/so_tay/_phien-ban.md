@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v880
+- Chụp trang sổ công thức thành phiếu
+- Đề xuất công thức bánh mới
+- Kế toán lên mã và ghi sổ phiếu đề xuất
+
 ## v879
 - Thông báo dạng thẻ ảnh bánh trên trang đặt bánh
 

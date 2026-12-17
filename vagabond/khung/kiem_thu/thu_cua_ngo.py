@@ -597,6 +597,8 @@ CUA_NGO = {
 	"ke_hoach_mua.py": ["luu_du_ban", "nhap_excel", "tao_yeu_cau_mua", "xem", "xuat_excel"],
 	# v859 phiếu Đề xuất công thức: tải tệp mẫu, đọc tệp Excel thành dữ liệu phiếu (không lưu).
 	"de_xuat_cong_thuc_excel.py": ["doc_excel", "mau_excel"],
+	# v880 chụp trang sổ công thức: lưu ảnh vào phiếu nháp rồi máy đọc nền; đọc lại khi lỗi.
+	"doc_so_cong_thuc.py": ["doc_anh", "doc_lai"],
 	# v653: Dự chi công nợ, đợt trả nhà cung cấp ngày 10 và 20.
 	# v653: WhatsApp đường phụ cho mã xác thực và ưu đãi.
 	# v653: hộp thư hoá đơn nhà cung cấp hoadon@.
