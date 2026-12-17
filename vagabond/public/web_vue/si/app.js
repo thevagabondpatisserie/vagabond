@@ -8,7 +8,7 @@ import {createApp, h} from '../lib/vue.esm-browser.prod.js';
 import {t, napNoiDung, zaloTiem, docMoi, apMoi, anhWeb} from '../kho/chu.js';
 import {LOGO} from '../banh/anh.js';
 import {SI, LOAI_HINH, LUONG, NHU_CAU, khoiDong as khoiDongKho, dsNgay, dm, thu, tienVN, tamTinh, chonNgay, datSl, cong,
-  datLai, guiDon, moQrNo, moQrDon, donChoChuyen, donChoDongY, dongYLich, guiDangKy, guiMa, xacThuc, thoat, sangMan} from './kho-si.js';
+  datLai, guiDon, moQrNo, moQrDon, donChoChuyen, donChoDongY, dongYLich, guiDangKy, guiMa, xacThuc, thoat, sangMan, giaSl, mucKhac} from './kho-si.js';
 
 const anToan = u => typeof u === 'string' && !/[\s\\]/.test(u) && !u.startsWith('/private/') && ((u[0] === '/' && u[1] !== '/') || /^https:\/\/[^/@]+(?:\/|$)/.test(u));
 const nut = (lop, chu, bam, them) => h('button', Object.assign({class: lop, type: 'button', onClick: bam}, them || {}), chu);
@@ -89,9 +89,12 @@ function veDangKy() {
   const ncXong = d.xong_nc || d.nhu_cau;
   if (d.xong) return h('section', {class: 'si-the si-xong', id: 'siDangKyXong', role: 'status', 'data-si-xong': ncXong}, [
     h('p', {class: 'si-lbl'}, t('bsi_dk_da_nhan', 'Đã nhận đăng ký')),
-    h('p', null, ncXong === 'thu_banh'
+    h('p', {'data-si-bang-da-gui': ncXong === 'bang_gia' && d.xong_bang ? '1' : '0'}, ncXong === 'thu_banh'
       ? t('bsi769_xong_thu', 'Chúng tôi đã nhận đăng ký. Sales sẽ nhắn Zalo để trao đổi mẫu bánh và lịch phù hợp.')
-      : t('bsi_dk_cam_on', 'Cảm ơn {ten}. Sales nhắn Zalo trong một ngày làm việc để gửi bảng giá và mở tài khoản.', {ten: d.ten_quan.trim()}))]);
+      /* v890 (anh Việt 17/12): bảng giá gửi ngay qua Zalo, Sales không phải làm gì. Zalo chưa gửi được thì như cũ. */
+      : (d.xong_bang
+        ? t('bsi890_xong_gia', 'Đã gửi bảng giá vào Zalo số {sdt}. Quý khách mở tin nhắn để xem và tải bảng giá.', {sdt: d.sdt.trim()})
+        : t('bsi_dk_cam_on', 'Cảm ơn {ten}. Sales nhắn Zalo trong một ngày làm việc để gửi bảng giá và mở tài khoản.', {ten: d.ten_quan.trim()})))]);
   const o = (k, them) => h('input', Object.assign({value: d[k], name: 'si_dk_' + k, onInput: e => { d[k] = e.target.value; d.loi = ''; }}, them));
   const phu = t('bsi_khong_bat_buoc', 'Không bắt buộc');
   return h('form', {class: 'si-dk', id: 'siDangKy', onSubmit: e => { e.preventDefault(); guiDangKy(); }}, [
@@ -182,7 +185,9 @@ function veDat() {
     SI.bao ? h('p', {class: 'si-note si-bao', role: 'status'}, SI.bao) : null,
     h('table', {class: 'si-tbl'}, [h('tbody', null, mon.map(m => h('tr', {'data-si-mon': m.ma}, [
       h('td', {class: 'si-anh'}, anToan(m.anh) ? [h('img', {src: m.anh, alt: '', loading: 'lazy'})] : [h('span', null, '🥐')]),
-      h('td', {class: 'n'}, [m.ten, h('small', null, (m.dvt ? m.dvt + ' · ' : '') + tienVN(m.gia))]),
+      h('td', {class: 'n'}, [m.ten, h('small', null, (m.dvt ? m.dvt + ' · ' : '') + tienVN(giaSl(m, SI.sl[m.ma] || 0))),
+        /* v890: món có mức theo số cái thì ghi các mức dưới giá. */
+        mucKhac(m).length ? h('small', {'data-si-muc': m.ma}, mucKhac(m).map(x => t('bsi890_muc', 'Từ {so} cái {gia}', {so: x.tu, gia: tienVN(x.gia)})).join(' · ')) : null]),
       h('td', {class: 'q'}, [h('span', {class: 'si-qty'}, [
         nut('', '−', () => cong(m.ma, -1), {'aria-label': t('bsi_bot', 'Bớt một'), 'data-si-tru': m.ma, disabled: !(SI.sl[m.ma] > 0)}),
         h('input', {inputmode: 'numeric', 'aria-label': t('bsi_so_luong', 'Số lượng'), value: String(SI.sl[m.ma] || 0), 'data-si-sl': m.ma,

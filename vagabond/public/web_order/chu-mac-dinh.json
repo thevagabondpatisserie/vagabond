@@ -10358,6 +10358,17 @@
     "mac_dinh": "Chúng tôi đã nhận đăng ký. Sales sẽ nhắn Zalo để trao đổi mẫu bánh và lịch phù hợp.",
     "nhieu_dong": true
   },
+  "bsi890_xong_gia": {
+    "ten": "Bánh sỉ: Câu sau khi quán nhận bảng giá qua Zalo",
+    "nhom": "banh_si",
+    "mac_dinh": "Đã gửi bảng giá vào Zalo số {sdt}. Quý khách mở tin nhắn để xem và tải bảng giá.",
+    "nhieu_dong": true
+  },
+  "bsi890_muc": {
+    "ten": "Bánh sỉ: Mức giá theo số cái dưới tên món",
+    "nhom": "banh_si",
+    "mac_dinh": "Từ {so} cái {gia}"
+  },
   "dat_banh_pt_quay": {
     "ten": "Trả tại cửa hàng",
     "nhom": "dat_banh",

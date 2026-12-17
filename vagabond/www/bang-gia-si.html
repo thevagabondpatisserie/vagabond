@@ -1,0 +1,50 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Bảng giá sỉ · The Vagabond Pâtisserie</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="/assets/vagabond/web_order/nen.css">
+<link rel="stylesheet" href="/assets/vagabond/web_vue/si/si.css">
+<style>
+.bgs-tbl th{font-family:var(--sans);font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--fog-2);font-weight:400;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+.bgs-tbl th.m{text-align:left}
+.bgs-tbl td.p{font-size:14px}
+.bgs-dau{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:16px;padding-bottom:4px}
+.bgs-dau .meta{font-size:13px;text-align:right}
+@media print{
+  @page{margin:12mm}
+  body{background:#fff;color:#111}
+  .glow,.sky,.bgs-nut{display:none!important}
+  .h1,.si-tbl td.p{color:#0b6b7a!important}
+  .si-tbl td.n,.si-h1 em{color:#111!important}
+  .meta,.si-note,.bgs-tbl th,.si-tbl td.n small{color:#555!important}
+  .si-tbl td{border-color:#ddd!important}
+  .si-anh img{width:36px;height:36px}
+  .bgs-logo{filter:invert(1)}
+}
+</style></head>
+<body><div class="glow"></div><div class="si">
+<header class="wrap bgs-dau"><a href="/banh-si"><img class="bgs-logo" src="/assets/vagabond/web_order/logo-trang.png" width="78" height="32" alt="The Vagabond Pâtisserie"></a>
+{% if ten_quan %}<span class="meta">Gửi riêng {{ ten_quan | e }}</span>{% endif %}</header>
+<main class="wrap si-main">
+{% if not bang %}
+<div class="meta"><span>Khách sỉ</span></div>
+<h1 class="h1 si-h1 si-h1-nho">Bảng giá sỉ</h1>
+<div class="si-the"><b>Link bảng giá không đúng hoặc bảng giá đang được cập nhật.</b>
+<p class="si-note">Quý khách đăng ký lại ở trang Khách sỉ, hoặc nhắn Zalo The Vagabond để Sales gửi bảng giá.</p></div>
+<a class="si-btn bgs-nut" href="/banh-si">Mở trang Khách sỉ</a>
+<a class="si-btn2 bgs-nut" href="https://zalo.me/thevagabondsaigon" target="_blank" rel="noopener">Nhắn {{ (nut_zalo or "Zalo") | e }} cho Sales</a>
+{% else %}
+<div class="meta"><span>Khách sỉ</span>{% if bang.ap_tu %}<span>Áp dụng từ {{ frappe.utils.formatdate(bang.ap_tu, "dd/MM/yyyy") }}</span>{% endif %}</div>
+<h1 class="h1 si-h1 si-h1-nho">Bảng giá sỉ<em>Giá mỗi cái (đồng), đã gồm VAT</em></h1>
+<table class="si-tbl bgs-tbl"><thead><tr><th></th><th class="m">Món</th>{% for c in bang.cot %}<th>{{ c | e }}</th>{% endfor %}</tr></thead><tbody>
+{% for m in bang.mon %}<tr><td class="si-anh">{% if m.anh %}<img src="{{ m.anh | e }}" alt="" loading="lazy">{% else %}<span>🥐</span>{% endif %}</td>
+<td class="n">{{ m.ten | e }}{% if m.nhom %}<small>{{ m.nhom | e }}</small>{% endif %}</td>
+{% for c in bang.cot %}<td class="p">{% if m.gia[loop.index0] %}{{ gia(m.gia[loop.index0]) }}{% else %}{{ gia(m.gia[-1]) }}{% endif %}</td>{% endfor %}</tr>
+{% endfor %}</tbody></table>
+<p class="si-note">{% if bang.ba_muc %}Giá theo số cái của từng món trong một đơn. {% endif %}Đặt trước 3 ngày, giao tận quán trong TP HCM. Quán ký hợp đồng lấy đều sẽ có giá riêng.</p>
+<a class="si-btn bgs-nut" href="/banh-si">Đăng ký thử bánh</a>
+<button class="si-btn2 bgs-nut" type="button" onclick="window.print()">Tải bảng giá PDF</button>
+<a class="si-btn2 bgs-nut" href="https://zalo.me/thevagabondsaigon" target="_blank" rel="noopener">Nhắn {{ (nut_zalo or "Zalo") | e }} cho Sales</a>
+{% endif %}
+</main>
+<footer class="si-chan">The Vagabond Pâtisserie · Bảng giá gửi riêng quán đăng ký trên trang Khách sỉ.</footer>
+</div></body></html>

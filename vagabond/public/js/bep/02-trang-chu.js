@@ -281,7 +281,9 @@ async function tcDungHtml(can) {
       (coQuyenSk() ? card('🎟️', 'Khách sự kiện', 'Danh sách khách từng sự kiện, tìm mã vé, đánh dấu đã vào cửa', 0, 'KSK') : '') +
       /* v630: bánh sỉ trên web (64-banh-si.js): đơn theo ngày giao, duyệt quán đăng ký và giá riêng từng khách. */
       (coQuyenBsiXem() ? card('🏢', 'Đơn sỉ web', 'Quán, khách sạn đặt sỉ trên web: xem theo ngày giao, giao hàng và xuất hoá đơn', 0, 'BSI') : '') +
-      (coQuyenBsiSales() ? card('🤝', 'Khách sỉ web', 'Duyệt quán đăng ký, bật trả cuối kỳ 15 ngày, khai giá riêng từng khách', 0, 'BSIKH') : '') +
+      (coQuyenBsiSales() ? card('🤝', 'Khách sỉ web', 'Duyệt quán đăng ký, bật trả cuối kỳ 15 ngày, gán bảng giá, gửi giá hợp đồng', 0, 'BSIKH') : '') +
+      /* v890: bảng giá sỉ có tên (Sỉ chung, Sỉ thường, Sỉ lớn), giám đốc sửa, Sales và Kế toán xem. */
+      (coQuyenGiaSiXem() ? card('📋', 'Bảng giá sỉ', 'Bảng giá cho quán mới và bảng của từng nhóm quán, giá từng món, tải và nạp Excel', 0, 'BGSI') : '') +
       /* Don treo phai co mot cua rieng, khong nap trong man Doanh thu Sales:
          don treo cua NGAY CU khong ai mo lai ngay do de xem (anh Viet
          13/08/2026). So dem lay theo 14 ngay gan day. */
@@ -417,6 +419,8 @@ async function tcDungHtml(can) {
          điện tử (trạng thái phát hành HĐĐT) theo maquette anh duyệt 03/10. */
       card('⇄', 'Đối soát nhà cung cấp', 'Tiền bán qua sàn và cổng thẻ · Chuyến đi · Thẻ tín dụng', 0, 'DSVN') +
       card('📒', 'Công nợ phải thu', 'Khách nào còn nợ mình', 0, 'CN') +
+      /* v890: giá hợp đồng quán sỉ thấp hơn bảng mức sàn chờ Kế toán duyệt (anh Việt 17/12). */
+      (coQuyenGiaSiDuyet() ? card('🤝', 'Giá hợp đồng sỉ', 'Giá Sales gửi cho quán sỉ thấp hơn bảng mức sàn: duyệt hoặc trả lại', 0, 'GHDSI') : '') +
       card('💸', 'Công nợ phải trả', 'Mình còn nợ nhà cung cấp nào', 0, 'CNPT') +
       /* Hoan tien doi han tu khoi Ban hang sang day (anh Viet 18/08/2026).
          Ly do dung: nguoi QUYET CHI la ke toan chu khong phai Sales. Sales
@@ -783,14 +787,14 @@ var VGB_NHOM = [
   { k: 'KK', ten: 'Kiểm kê', icon: '🧮', keys: ['KK', 'STOCK', 'TONCHANG', 'TBI'] },
   {
     k: 'BH', ten: 'Bán hàng', icon: '🎂',
-    keys: ['KBD', 'KBM', 'POS', 'HDG', 'OTP', 'KM', 'CN', 'SOTANG', 'SODU', 'DATBAN', 'DDT', 'KSK', 'BSI', 'BSIKH', 'DTREO', 'DSCK', 'PHHUY', 'BNTM', 'GMBQR', 'BTM', 'DGQ', 'TDW', 'TQV', 'DXMON', 'HTK', 'QLDT'],
+    keys: ['KBD', 'KBM', 'POS', 'HDG', 'OTP', 'KM', 'CN', 'SOTANG', 'SODU', 'DATBAN', 'DDT', 'KSK', 'BSI', 'BSIKH', 'BGSI', 'DTREO', 'DSCK', 'PHHUY', 'BNTM', 'GMBQR', 'BTM', 'DGQ', 'TDW', 'TQV', 'DXMON', 'HTK', 'QLDT'],
     nhom: [
       { t: 'Tin nhắn khách', p: 'Facebook, Instagram, Zalo, WhatsApp', keys: ['HTK', 'QLDT'] },
       { t: 'Bán và thu tiền', p: 'việc của quầy', keys: ['POS', 'DGQ', 'TDW', 'DTREO', 'DSCK', 'BNTM'] },
       { t: 'Menu', p: 'món, nhóm, tuỳ chọn trên web và quầy', keys: ['BTM', 'DXMON'] },
       { t: 'Bánh và tồn', p: 'đầu ngày', keys: ['KBD', 'KBM'] },
       { t: 'Khách hàng', p: 'đặt bàn, đặt trước, sự kiện và công nợ', keys: ['DATBAN', 'DDT', 'KSK', 'CN', 'SOTANG', 'SODU', 'TQV'] },
-      { t: 'Bánh sỉ', p: 'quán, khách sạn đặt trên web', keys: ['BSI', 'BSIKH'] },
+      { t: 'Bánh sỉ', p: 'quán, khách sạn đặt trên web', keys: ['BSI', 'BSIKH', 'BGSI'] },
       { t: 'Chương trình và hợp đồng', p: '', keys: ['KM', 'HDG'] },
       { t: 'Quản lý', p: 'ít dùng', keys: ['OTP', 'PHHUY', 'GMBQR'] }
     ]
@@ -845,10 +849,10 @@ var VGB_NHOM = [
   },
   {
     k: 'KT', ten: 'Kế toán', icon: '🧮',
-    keys: ['HDBAN', 'DSCK', 'TRUKHO', 'HDMUA', 'DCM', 'DSVN', 'CN', 'CNPT', 'DUCHI', 'HT', 'APPTT', 'DSTTNB', 'PAY', 'TS', 'CP242', 'DSMETA', 'NQ', 'TCQUY', 'BT', 'SKCHO', 'DUYETTANG', 'BC:BC05', 'GVT'],
+    keys: ['HDBAN', 'DSCK', 'TRUKHO', 'HDMUA', 'DCM', 'DSVN', 'CN', 'CNPT', 'GHDSI', 'DUCHI', 'HT', 'APPTT', 'DSTTNB', 'PAY', 'TS', 'CP242', 'DSMETA', 'NQ', 'TCQUY', 'BT', 'SKCHO', 'DUYETTANG', 'BC:BC05', 'GVT'],
     nhom: [
       { t: 'Hoá đơn', p: 'làm hàng ngày', keys: ['HDBAN', 'DSCK', 'TRUKHO', 'HDMUA', 'DCM', 'DSVN', 'BC:BC05'] },
-      { t: 'Công nợ', p: 'ai nợ ai', keys: ['CN', 'CNPT', 'DUCHI'] },
+      { t: 'Công nợ', p: 'ai nợ ai', keys: ['CN', 'CNPT', 'GHDSI', 'DUCHI'] },
       { t: 'Chi tiền', p: 'duyệt và trả', keys: ['APPTT', 'DSTTNB', 'PAY', 'HT', 'NQ', 'TCQUY'] },
       { t: 'Tổng hợp và tài sản', p: 'cuối tháng', keys: ['BT', 'SKCHO', 'TS', 'CP242', 'DSMETA', 'DUYETTANG'] },
       { t: 'Giá thành', p: 'định giá bán', keys: ['GVT'] }
@@ -1977,7 +1981,7 @@ function vclIcon(l) {
     kiem_ke: '🧮', sai_kho: '⚠️', ycmh: '🛒', de_nghi_chi: '🧾', hoan_tien: '💸',
     ho_so_tt: '🏦', don_mua: '⚠️', tang_qua: '🎁',
     nop_quy: '💵', hang_tang: '🎁', doi_soat_duyet: '📨', goi_y: '📌',
-    ke_hoach_sx: '📋', ghi_nhan_sx: '✅', ycsx_thieu: '🎂', gom_mua: '🧺', ycmh_nhap: '🛒', du_chi: '📅', hoa_don_thu: '📧', de_xuat_ct: '📝', de_xuat_mon: '🆕', bai_dang: '📣', onboard: '🧑‍💼', ho_so_nv: '🪪', thu_viec: '⭐', yeu_cau_ns: '🗓️',
+    ke_hoach_sx: '📋', ghi_nhan_sx: '✅', ycsx_thieu: '🎂', gom_mua: '🧺', ycmh_nhap: '🛒', du_chi: '📅', hoa_don_thu: '📧', de_xuat_ct: '📝', de_xuat_mon: '🆕', gia_hd_si: '🤝', bai_dang: '📣', onboard: '🧑‍💼', ho_so_nv: '🪪', thu_viec: '⭐', yeu_cau_ns: '🗓️',
     bao_tri: '🧊'
   }[l] || '';
 }
@@ -2058,6 +2062,7 @@ function vclMo(x) {
   /* v656: phiếu đề xuất công thức chờ Khải, hoặc bị trả về bếp: mở thẳng phiếu. */
   if (l === 'de_xuat_ct') return dxMo(x.ma);
   if (l === 'de_xuat_mon') return dxmMo(x.ma);
+  if (l === 'gia_hd_si') return go(scrGiaHdCho);
   /* v838: máy đang hỏng, quá hạn, sắp tới hạn vệ sinh: mở thẳng chi tiết máy. */
   if (l === 'bao_tri') return tbiMo(x.ma);
   /* v666: bài đăng chờ giám đốc duyệt, hoặc bị giám đốc trả lại: mở thẳng bài. */
@@ -2236,6 +2241,7 @@ var VGB_DUONG = {
   'bang-bep-hom-nay': 'KIT',
   'bang-cham-cong': 'NSBC',
   'bang-gia': 'BGIA',
+  'bang-gia-si': 'BGSI',
   'bang-gia-theo-diem-ban': 'BGDB',
   'bang-ke-chi-phi-tra-truoc': 'CP242',
   'bao-cao': 'BCHUB',
@@ -2291,6 +2297,7 @@ var VGB_DUONG = {
   'duyet-nhan-su': 'NSDY',
   'duyet-tang-tai-quay': 'DTQ',
   'duyet-yeu-cau': 'DUYETYC',
+  'gia-hop-dong-si': 'GHDSI',
   'gia-von-tam-tinh': 'GVT',
   'gom-yeu-cau-mua': 'GOMMUA',
   'hang-chuyen-ve-kho-toi': 'NHANDC',
@@ -2591,6 +2598,8 @@ function vgbGo(k) {
   if (k === 'KSK') return go(scrKhachSuKien);
   if (k === 'BSI') return go(scrDonSiWeb);
   if (k === 'BSIKH') return go(scrKhachSiWeb);
+  if (k === 'BGSI') return go(function () { return scrBangGiaSi(''); });
+  if (k === 'GHDSI') return go(scrGiaHdCho);
   /* Man "Don da huy cho hoan" truoc gio chi mo duoc tu man khac, khong co
      khoa rieng. Them khoa o day de no co DIA CHI that, con o nho tren trang
      chu thi giu nguyen nhu cu, khong them the moi. */

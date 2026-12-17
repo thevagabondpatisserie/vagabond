@@ -34,7 +34,7 @@ export const SI = reactive({
   otp: 1,
   kenhMa: {zalo: 1, whatsapp: 1}, /* v767: kênh nhận mã đang mở (banh_si.san_sang). */
   /* v769 (#704): bỏ ô mã số thuế khỏi đăng ký (lấy khi cần xuất hoá đơn), thêm nhu cầu, mặc định Thử bánh. */
-  dk: {nhu_cau: 'thu_banh', ten_quan: '', sdt: '', loai_hinh: '', luong: '', ghi_chu: '', gui: false, xong: '', xong_nc: '', loi: '', maLan: ''},
+  dk: {nhu_cau: 'thu_banh', ten_quan: '', sdt: '', loai_hinh: '', luong: '', ghi_chu: '', gui: false, xong: '', xong_nc: '', xong_bang: 0, loi: '', maLan: ''},
   /* v722: thẻ đang mở ở trang ngoài: 'dk' Quán mới đăng ký (mặc định), 'dn' Đã có tài khoản. */
   the: 'dk',
   dn: {sdt: '', ma: '', buoc: 'sdt', gui: false, loi: '', song: 0, kenh: 'zalo'},
@@ -61,9 +61,23 @@ export function dsNgay(som, so = 6) { return som ? Array.from({length: so}, (_, 
 export function tienVN(n) { return Math.round(Number(n) || 0).toLocaleString('vi-VN').replace(/,/g, '.') + ' đ'; }
 export function kepSl(v) { const n = Math.floor(Number(String(v).replace(/[^0-9]/g, '')) || 0); return Math.max(0, Math.min(SL_TOI_DA, n)); }
 
+/* v890: giá một cái theo số cái của món trong đơn, cùng luật gia_si.gia_theo_sl ở máy chủ
+   (máy chủ vẫn tính lại lúc gửi). Món không có mức thì giá phẳng. */
+export function giaSl(m, sl) {
+  const muc = (m.muc && m.muc.length) ? m.muc : [[1, m.gia]];
+  let g = 0;
+  for (const [tu, gia] of muc) if (sl >= tu || !g) g = gia;
+  return g;
+}
+/* v890: chữ mức giá dưới tên món: "Từ 50 cái 32.000 đ · Từ 200 cái 30.000 đ". */
+export function mucKhac(m) { return (m.muc || []).slice(1).map(([tu, gia]) => ({tu, gia})); }
+
 export function dongChon() {
   const mon = (SI.toi && SI.toi.mon) || [];
-  return mon.filter(m => (SI.sl[m.ma] || 0) > 0).map(m => ({ma: m.ma, ten: m.ten, sl: SI.sl[m.ma], gia: m.gia, tien: m.gia * SI.sl[m.ma]}));
+  return mon.filter(m => (SI.sl[m.ma] || 0) > 0).map(m => {
+    const sl = SI.sl[m.ma], gia = giaSl(m, sl);
+    return {ma: m.ma, ten: m.ten, sl, gia, tien: gia * sl};
+  });
 }
 export function tamTinh() {
   const d = dongChon();
@@ -213,7 +227,7 @@ export async function guiDangKy() {
     const r = await MT.ghi('vagabond.banh_si.dang_ky', {ma_lan_gui: d.maLan, du_lieu: {nhu_cau: nc, ten_quan: d.ten_quan.trim(),
       sdt: d.sdt.trim(), loai_hinh: d.loai_hinh, luong: d.luong, ghi_chu: d.ghi_chu.trim()}});
     if (!r || !r.ok) throw new Error(docLoi(r) || t('bsi_dk_loi_gui', 'Chưa gửi được. Bấm gửi lại hoặc gọi cho chúng tôi.'));
-    d.xong = r.ma || 'ok'; d.xong_nc = nc;
+    d.xong = r.ma || 'ok'; d.xong_nc = nc; d.xong_bang = r.bang_gia ? 1 : 0;
   } catch (e) { d.loi = e.message; }
   finally { d.gui = false; }
 }

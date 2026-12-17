@@ -720,6 +720,7 @@ DOT3 = "đợt 3 (Kho, bếp, giao hàng)"
 KHONG_PHAI = "màn chọn trong lúc lập phiếu hoặc danh mục cài đặt ngắn, không phải sổ để tra"
 MIEN = {
 	"scrBienDong": "v794 màn nhân sự dùng ba hàng chip chuẩn E2 và ô tìm riêng như các màn Nhân sự khác",
+	"scrBangGiaSi": "v890 bảng tra giá như Bảng giá theo điểm bán: chip tên bảng, chip có giá, nhóm món và ô tìm riêng; không có khoảng ngày",
 	"scrZaloRiengDs": "v870 danh sách người nhận tin Zalo dùng ba hàng chip chuẩn E2 và ô tìm riêng như màn Mời nhân viên",
 	"scrDsView": DOT1B, "scrKhachHang": DOT1B, "scrHopDong": DOT1B, "scrHopDongHub": DOT1B,
 	"scrBaoGia": DOT1B, "scrKhuyenMai": DOT1B, "scrHoanTien": DOT1B, "scrDonHuy": DOT1B,

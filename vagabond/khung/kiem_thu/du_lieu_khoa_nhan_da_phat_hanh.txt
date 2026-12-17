@@ -213,6 +213,8 @@ bsi770_dong_y_note
 bsi770_muon_ngay
 bsi770_ngay_muon
 bsi770_ngay_note
+bsi890_muc
+bsi890_xong_gia
 bsi_bot
 bsi_cho_ck
 bsi_cho_tt

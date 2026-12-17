@@ -324,6 +324,15 @@ def dung():
 		banh_si.dam_bao()
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "truong_tu_them: bảng giá sỉ theo khách")
+	# v890 giá sỉ ba tầng: ô "Bảng giá sỉ của quán" trên Customer (neo sau ô số Zalo
+	# của nhóm banh_si), gieo ba bảng trống Sỉ chung, Sỉ thường, Sỉ lớn một lần.
+	from vagabond import gia_si
+
+	_dung_nhom(gia_si.TRUONG_MOI, "gia_si")
+	try:
+		gia_si.dam_bao()
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "truong_tu_them: bảng giá sỉ ba tầng")
 	# v747 đơn chat lên thẳng ERP: mã CHT trên phiếu đặt (neo sau ô đơn sỉ nên
 	# đứng sau nhóm banh_si), tên ngân hàng nhận trên yêu cầu thanh toán.
 	from vagabond import don_chat_erp
