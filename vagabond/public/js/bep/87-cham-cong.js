@@ -86,10 +86,16 @@ function ccViTri() {
     var xong = 0;
     function tra(v) { if (!xong) { xong = 1; ok(v); } }
     setTimeout(function () { tra(null); }, CC_TRAN_VI_TRI_MS);
+    /* v876 (Test chấm công 16/12/2026): trong nhà nhiều tầng, định vị chính xác cao (GPS) hay hết giờ
+       mà không ra vị trí. Hỏng lượt đầu thì hỏi lại kiểu thường (theo Wifi, trạm phát), nhanh hơn,
+       vẫn đủ cho bán kính 100 m. Cả hai lượt nằm trong trần chung ở trên. */
+    function tot(p) { tra({ vi_do: p.coords.latitude, kinh_do: p.coords.longitude }); }
     try {
       if (!navigator.geolocation) return tra(null);
-      navigator.geolocation.getCurrentPosition(function (p) { tra({ vi_do: p.coords.latitude, kinh_do: p.coords.longitude }); },
-        function () { tra(null); }, { enableHighAccuracy: true, timeout: 9000, maximumAge: 30000 });
+      navigator.geolocation.getCurrentPosition(tot, function () {
+        try { navigator.geolocation.getCurrentPosition(tot, function () { tra(null); }, { enableHighAccuracy: false, timeout: 4000, maximumAge: 120000 }); }
+        catch (e2) { tra(null); }
+      }, { enableHighAccuracy: true, timeout: 5500, maximumAge: 30000 });
     } catch (e) { tra(null); }
   });
 }

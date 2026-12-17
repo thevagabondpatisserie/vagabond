@@ -539,6 +539,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_nhan_su_phan_2_794,
 	# v823 Ca phát sinh chuẩn 8 tiếng, không chờ duyệt, nhật ký sửa giờ (anh Việt 15/12/2026).
 	thu_cham_cong_823,
+	# v876 mạng Wifi điểm làm đổi, ghim lệch, chip Wifi không doạ (Test chấm công 16/12/2026).
+	thu_cham_cong_876,
 	# v797 đối soát nhà cung cấp: tải tay đã duyệt thôi báo thư chưa về; lượt mỗi giờ nối lại Chuyến đi (chị Dung 12/12/2026).
 	thu_doi_soat_tai_tay_795,
 	# v839 đối soát: dòng nguồn không nén chữ, ghi chú OnePay chưa có hoá đơn, Đọc lại tệp tải tay lỗi (chị Dung 16/12/2026).

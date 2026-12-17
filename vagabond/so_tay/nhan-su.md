@@ -795,7 +795,7 @@ Từ khoá: cấp quản lý duyệt đơn, duyệt yêu cầu, duyệt nghỉ, 
 
 **Lưu ý**
 - Đổi ca, Nhờ làm thay cần hai cấp: người phụ trách rồi Kế toán hoặc giám đốc.
-- Không tự duyệt yêu cầu của mình. Hai người bấm cùng lúc chỉ ghi một lượt.
+- Không tự duyệt yêu cầu của mình. Hai người bấm cùng lúc chỉ ghi một lượt. Từ v876 dòng của chính bạn có câu "Yêu cầu của chính bạn: người phụ trách khác hoặc Kế toán duyệt." thay cho hai nút.
 - Ô này trước tên là Duyệt.
 - Dòng đỏ xin quá số ngày còn chỉ hiện khi Cài đặt đã tắt luật chặn hết phép; khi đó người duyệt quyết.
 - Tệp xuất có cột Lý do.
@@ -877,6 +877,28 @@ Từ khoá: cài đặt chấm công, điểm làm, địa chỉ mạng, ca làm
 - Back ở một mục về danh sách nhóm, Back nữa về Cài đặt chấm công.
 - Từ v720: dưới ô giờ ca có câu đọc lại giờ ca; giờ 00:xx hay ca qua đêm có dòng nhắc (12:30 SA là nửa đêm, 12:30 CH là trưa).
 - Thêm người vào bộ phận là chuyển người đó khỏi bộ phận cũ, đổi cả hồ sơ nhân viên và tài khoản app (phiếu sản xuất người đó thấy theo bộ phận mới). Bộ phận còn người thì không ngừng dùng được.
+
+## Mạng Wifi đổi, ghim điểm làm lệch
+Từ khoá: wifi đổi, địa chỉ mạng đổi, chấm ngoài vị trí, ghim lệch, máy thấy cần sửa, thêm mạng này, dời ghim
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc, người có vai Cài đặt nhân sự | Nhân sự, Cài đặt chấm công, nhóm Điểm làm (/cai-dat-cham-cong) | [[Thêm mạng này]], [[Dời ghim về chỗ này]] |
+
+Nhà mạng hay đổi địa chỉ mạng của Wifi tiệm khi khởi động lại modem. Khi đó chip Wifi không khớp; người nào điện thoại không lấy được định vị (trong nhà, tầng trệt) sẽ rơi vào hàng chờ duyệt "chấm ngoài vị trí".
+
+**Các bước**
+1. Mỗi sáng 08:15 máy đọc lượt chấm 7 ngày qua. Thấy vấn đề thì báo nhóm Zalo đã tích tin "Điểm làm cần sửa mạng hoặc vị trí (08:15)", mỗi vấn đề báo một lần.
+2. Mở Cài đặt chấm công: nhóm Điểm làm có chip vàng "Cần xem". Bấm vào, đọc thẻ MÁY THẤY CẦN SỬA.
+3. Mạng đổi: bấm [[Thêm mạng này]]. Mạng cũ vẫn giữ.
+4. Ghim lệch: bấm [[Dời ghim về chỗ này]], hoặc ra tiệm bấm [[Lấy vị trí ở đây]].
+
+**Lưu ý**
+- Máy chỉ gợi ý khi ít nhất 2 người, 3 lượt cùng thấy một vấn đề. Mạng từng gặp ở ngoài mọi điểm làm (4G, mạng nhà) không bao giờ được gợi ý.
+- Nút chỉ áp đúng gợi ý máy vừa tính lại; ai vừa sửa trước thì màn báo mở lại.
+- Lượt đã chờ duyệt vẫn duyệt ở Cấp quản lý duyệt đơn.
+- Thẻ chỉ hiện khi có lượt chấm cho thấy vấn đề; không có gì cần sửa thì không có thẻ.
+- Trên màn Chấm công, chip Wifi công ty màu xám (không dấu X) là mạng đang dùng chưa có trong danh sách; đúng vị trí vẫn chấm bình thường. Trong nhà, định vị chính xác không ra thì app tự hỏi lại kiểu thường.
 
 ## Quyền nhân sự: ai được dùng nút nào
 Từ khoá: quyền nhân sự, phân quyền, ai được duyệt, gán quyền, quyền xếp lịch, quyền bảng công
