@@ -103,10 +103,12 @@ _DON_VI = {
 QUY_DOI_VAT_LY = {"kg": ("gram", 1000.0), "lit": ("ml", 1000.0)}
 
 _MAU_DON_VI = r"(kilogam|kilo|kg|gram|gam|gr|g|lit|ml|l|thung|hop|bao|cai|chai|goi|tui|lon|hu|khay|qua|trung)"
-_MAU_SO = r"(\d+(?:[.,]\d+)*)"
+# Số phải đứng riêng: số dính sau chữ (mã như a3f9d, b12g trong tên mặt hàng) là một phần của chữ,
+# không phải giá hay số lượng (bench #848 lượt 2).
+_MAU_SO = r"(?<!\w)(\d+(?:[.,]\d+)*)"
 _MAU_TIEN = re.compile(_MAU_SO + r"\s*(trieu|tr|nghin|ngan|k|dong|vnd|d)\b(?:\s*(?:/|moi|mot|1)\s*" + _MAU_DON_VI + r"\b)?")
 _MAU_SL = re.compile(_MAU_SO + r"\s*" + _MAU_DON_VI + r"\b")
-_MAU_PT = re.compile(r"(\d+(?:[.,]\d+)?)\s*(?:%|phan tram)")
+_MAU_PT = re.compile(r"(?<!\w)(\d+(?:[.,]\d+)?)\s*(?:%|phan tram)")
 _KET_THUC_MAT_HANG = re.compile(
 	r"(\s(?:cho|voi|tu|tinh|bao|chi|va|khi|de|neu|so voi|trong|tai|o|lay|gom|kem|truoc|sau|duoi|tren)\s"
 	r"|\s\d[\d.,]*\s*(?:" + _MAU_DON_VI[1:-1] + r"|%|k|d|dong|nghin|trieu)\b|[,;:!?\n(]|\.\s|\.$|$)")
