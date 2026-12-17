@@ -172,6 +172,16 @@ def _so_gia():
 	la("thiếu giá đang mua: không mốc, không báo", (k6["moc"], k6["vuot"]), (None, False))
 
 
+@ca("v889 bench lượt 2: số dính trong tên mặt hàng (mã như a3f9d, 4c7e2k, b12g) không bị đọc thành giá hay số lượng")
+def _so_dinh_trong_ten():
+	for duoi in ("a3f9d", "4c7e2k", "b12g", "x5tr"):
+		d = ac.doc_cau("So giá Bơ kiểm Atelier %s cho 48 kg, tính cả phí giao. Báo tôi khi giá giảm hơn 5%%." % duoi)
+		la("%s: không có giá đặt" % duoi, repr(d["doi"].get("moc_gia")), "None")
+		la("%s: số lượng 48 kg" % duoi, (d["doi"].get("so_luong"), d["doi"].get("don_vi")), (48.0, "Kg"))
+		la("%s: tên giữ nguyên" % duoi, d["mat_hang_chu"], "Bơ kiểm Atelier " + duoi)
+	la("số đứng riêng vẫn đọc: dưới 250k/kg", ac.doc_cau("Báo khi giá bơ xuống dưới 250k/kg")["doi"].get("moc_gia"), 250000.0)
+
+
 @ca("v889 Codex #848: mốc Giá lúc lưu chốt theo đúng số cần mua; lưu xong mở lại, báo giá không đổi thì chênh 0, không báo")
 def _moc_luc_luu_lam_tron_goi():
 	ch, _d = _cau_hinh("So giá bơ cho 48 kg, tính cả phí giao. Báo tôi khi giá tăng hơn 3% so với giá lúc lưu.")
