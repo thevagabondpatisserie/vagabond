@@ -1,0 +1,224 @@
+{
+ "actions": [],
+ "autoname": "BG-.YY.-.MM.-.#####",
+ "creation": "2026-12-17 19:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "thiet_bi",
+  "ten_may",
+  "nhan_vien",
+  "ho_ten",
+  "nguoi_nhan",
+  "trang_thai",
+  "mon_kem",
+  "gia_tri",
+  "anh_giao_1",
+  "anh_giao_2",
+  "han_tra",
+  "tu_ban_giao",
+  "nguoi_giao",
+  "ten_nguoi_giao",
+  "giao_luc",
+  "nhan_luc",
+  "phien_ban_cam_ket",
+  "cam_ket",
+  "ma_kiem",
+  "tra_luc",
+  "nguoi_thu",
+  "mon_thieu",
+  "anh_tra",
+  "ghi_chu_tra",
+  "thieu_da_xu_ly",
+  "xu_ly_thieu",
+  "huy_luc",
+  "nhat_ky"
+ ],
+ "fields": [
+  {
+   "fieldname": "thiet_bi",
+   "fieldtype": "Link",
+   "label": "Máy",
+   "options": "Vagabond Thiet Bi",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "ten_may",
+   "fieldtype": "Data",
+   "label": "Tên máy",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "nhan_vien",
+   "fieldtype": "Link",
+   "label": "Nhân viên nhận",
+   "options": "Employee",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "ho_ten",
+   "fieldtype": "Data",
+   "label": "Họ tên người nhận",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "nguoi_nhan",
+   "fieldtype": "Data",
+   "label": "Tài khoản người nhận",
+   "search_index": 1
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "options": "Chờ nhận\nĐang giữ\nĐã chuyển\nĐã trả\nTrả thiếu\nĐã huỷ",
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "mon_kem",
+   "fieldtype": "Small Text",
+   "label": "Món kèm theo (JSON)"
+  },
+  {
+   "fieldname": "gia_tri",
+   "fieldtype": "Currency",
+   "label": "Giá trị lúc giao"
+  },
+  {
+   "fieldname": "anh_giao_1",
+   "fieldtype": "Data",
+   "label": "Ảnh lúc giao 1"
+  },
+  {
+   "fieldname": "anh_giao_2",
+   "fieldtype": "Data",
+   "label": "Ảnh lúc giao 2"
+  },
+  {
+   "fieldname": "han_tra",
+   "fieldtype": "Date",
+   "label": "Hạn trả"
+  },
+  {
+   "fieldname": "tu_ban_giao",
+   "fieldtype": "Link",
+   "label": "Chuyển từ lần giao",
+   "options": "Vagabond Ban Giao Tai San"
+  },
+  {
+   "fieldname": "nguoi_giao",
+   "fieldtype": "Data",
+   "label": "Người giao"
+  },
+  {
+   "fieldname": "ten_nguoi_giao",
+   "fieldtype": "Data",
+   "label": "Tên người giao"
+  },
+  {
+   "fieldname": "giao_luc",
+   "fieldtype": "Datetime",
+   "label": "Giao lúc"
+  },
+  {
+   "fieldname": "nhan_luc",
+   "fieldtype": "Datetime",
+   "label": "Nhận lúc"
+  },
+  {
+   "fieldname": "phien_ban_cam_ket",
+   "fieldtype": "Data",
+   "label": "Phiên bản cam kết"
+  },
+  {
+   "fieldname": "cam_ket",
+   "fieldtype": "Text",
+   "label": "Cam kết đã đồng ý"
+  },
+  {
+   "fieldname": "ma_kiem",
+   "fieldtype": "Data",
+   "label": "Mã kiểm tra"
+  },
+  {
+   "fieldname": "tra_luc",
+   "fieldtype": "Datetime",
+   "label": "Trả lúc"
+  },
+  {
+   "fieldname": "nguoi_thu",
+   "fieldtype": "Data",
+   "label": "Người thu"
+  },
+  {
+   "fieldname": "mon_thieu",
+   "fieldtype": "Small Text",
+   "label": "Món thiếu (JSON)"
+  },
+  {
+   "fieldname": "anh_tra",
+   "fieldtype": "Data",
+   "label": "Ảnh lúc trả"
+  },
+  {
+   "fieldname": "ghi_chu_tra",
+   "fieldtype": "Small Text",
+   "label": "Ghi chú lúc trả"
+  },
+  {
+   "fieldname": "thieu_da_xu_ly",
+   "fieldtype": "Check",
+   "label": "Món thiếu đã xử lý"
+  },
+  {
+   "fieldname": "xu_ly_thieu",
+   "fieldtype": "Small Text",
+   "label": "Cách xử lý món thiếu"
+  },
+  {
+   "fieldname": "huy_luc",
+   "fieldtype": "Datetime",
+   "label": "Huỷ lúc"
+  },
+  {
+   "fieldname": "nhat_ky",
+   "fieldtype": "Text",
+   "label": "Nhật ký (JSON)"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-17 19:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Ban Giao Tai San",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1
+  },
+  {
+   "role": "Stock Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "search_fields": "ten_may,ho_ten",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "ten_may",
+ "track_changes": 1
+}

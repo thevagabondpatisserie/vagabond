@@ -24,6 +24,7 @@
   "cong_suat",
   "so_seri",
   "bao_hanh_toi",
+  "gia_tri",
   "ngung",
   "ghi_chu"
  ],
@@ -45,7 +46,7 @@
    "fieldname": "nhom",
    "fieldtype": "Select",
    "label": "Nhóm máy",
-   "options": "Tủ lạnh, tủ đông\nMáy lạnh\nLò nướng\nMáy bếp\nPha chế\nDụng cụ làm bánh\nKhác"
+   "options": "Tủ lạnh, tủ đông\nMáy lạnh\nLò nướng\nMáy bếp\nPha chế\nDụng cụ làm bánh\nThiết bị văn phòng\nKhác"
   },
   {
    "fieldname": "diem",
@@ -134,6 +135,13 @@
    "label": "Bảo hành tới"
   },
   {
+   "fieldname": "gia_tri",
+   "fieldtype": "Currency",
+   "label": "Giá trị (đ)",
+   "options": "",
+   "description": "Giá ghi sổ, dùng trong biên bản bàn giao"
+  },
+  {
    "fieldname": "ngung",
    "fieldtype": "Check",
    "label": "Ngưng dùng"
@@ -145,7 +153,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-17 17:00:00.000000",
+ "modified": "2026-12-17 19:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Thiet Bi",
