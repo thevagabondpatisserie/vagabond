@@ -90,9 +90,33 @@ def _rut():
 	la("kho trống", dt.rut_cau([], {}, hn, "NV1"), [])
 	la("kho chỉ 2 câu thì ra 2 câu", len(dt.rut_cau(_kho(2), {}, hn, "NV1")), 2)
 	cu = dt.rut_cau(kho, {}, hn, "NV1", da_hom_nay=["C05"])
-	la("câu đã trả lời hôm nay luôn ở đầu đề", (cu[0], len(cu)), ("C05", 3))
-	la("đã trả lời đủ 3 thì đề không đổi", dt.rut_cau(kho, {}, hn, "NV1", da_hom_nay=["C01", "C02", "C03", "C04"]), ["C01", "C02", "C03"])
-	dung("câu sai hôm nay không bị hỏi lại trong ngày ngoài đề", "C10" not in dt.rut_cau(kho, {"C10": {"ngay": hn, "dung": False}}, hn, "NV1"))
+	la("câu đã trả lời hôm nay luôn nằm trong đề", ("C05" in cu, len(cu)), (True, 3))
+	la("đã trả lời đủ 3 thì đề là 3 câu đó", sorted(dt.rut_cau(kho, {}, hn, "NV1", da_hom_nay=["C01", "C02", "C03", "C04"])), ["C01", "C02", "C03"])
+
+
+@ca("v896 Codex #858: trả lời tuần tự toàn bộ đề ban đầu, đề không đổi; câu ngoài đề gốc thay chỗ câu chưa trả lời")
+def _tuan_tu():
+	cd = [str(i % 7) for i in range(12)]
+	kho = [{"ma": "C%02d" % i, "chu_de": cd[i]} for i in range(12)]
+	hn = D(2026, 12, 17)
+	goc = dt.rut_cau(kho, {}, hn, "NV1")
+	da = []
+	for m in goc:
+		la("đề giữ nguyên trước câu " + m, dt.rut_cau(kho, {}, hn, "NV1", da_hom_nay=da), goc)
+		da.append(m)
+	la("trả lời hết vẫn đúng đề gốc", dt.rut_cau(kho, {}, hn, "NV1", da_hom_nay=da), goc)
+	la("trả lời ngược thứ tự cũng không đổi", dt.rut_cau(kho, {}, hn, "NV1", da_hom_nay=list(reversed(goc[1:]))), goc)
+	la("loại câu đã trả lời khỏi kho thì câu đã trả lời vẫn ở trong đề", "C03" in dt.rut_cau([u for u in kho if u["ma"] != "C03"], {}, hn, "NV1", da_hom_nay=["C03"]), True)
+
+
+@ca("v896 Codex #858: ngày xong tính theo số câu được giao lúc đó, kho tăng sau không làm mất ngày đã xong")
+def _ngay_xong():
+	d1, d2, d3 = D(2026, 12, 15), D(2026, 12, 16), D(2026, 12, 17)
+	la("giao 1 câu, trả 1 câu là xong", dt.ngay_xong([{"ngay": d1, "so_cau_de": 1}]), [d1])
+	la("giao 3 trả 2 chưa xong", dt.ngay_xong([{"ngay": d1, "so_cau_de": 3}, {"ngay": d1, "so_cau_de": 3}]), [])
+	la("dòng cũ không có số tính theo 3", dt.ngay_xong([{"ngay": d2}] * 3), [d2])
+	la("dòng cũ trả 2 chưa xong", dt.ngay_xong([{"ngay": d2}] * 2), [])
+	la("nhiều ngày", sorted(dt.ngay_xong([{"ngay": d1, "so_cau_de": 2}] * 2 + [{"ngay": d3, "so_cau_de": 3}] * 3)), [d1, d3])
 
 
 @ca("v896 một nguồn: mã bộ, bậc và 3 chữ trên app khớp máy chủ; đủ tranh; app không còn câu hỏi viết cứng, không có thưởng hay thi")

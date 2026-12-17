@@ -13,6 +13,7 @@
   "chu_de",
   "chon",
   "dung",
+  "so_cau_de",
   "luc",
   "khoa"
  ],
@@ -62,6 +63,11 @@
    "label": "Đúng",
    "default": "0",
    "in_list_view": 1
+  },
+  {
+   "fieldname": "so_cau_de",
+   "fieldtype": "Int",
+   "label": "Số câu được giao hôm đó"
   },
   {
    "fieldname": "luc",

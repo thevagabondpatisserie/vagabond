@@ -78,46 +78,66 @@ def chuoi(ngay_hoc, hom_nay, cho_phep=CHO_PHEP_NGHI):
 	return n
 
 
-def rut_cau(ung_vien, lich_su, hom_nay, ma_nguoi, da_hom_nay=(), n=SO_CAU):
-	"""THUẦN: chọn câu cho hôm nay. ung_vien: [{ma, chu_de}] của bộ đang học (đã Dùng).
-	lich_su: {ma: {"ngay": ngày gần nhất TRƯỚC hôm nay, "dung": bool}}. da_hom_nay: câu đã trả lời hôm nay,
-	luôn nằm trong đề để màn mở lại không đổi câu. Cùng người, cùng ngày thì ra cùng đề.
-	Thứ tự: câu từng sai, câu chưa gặp, câu đúng đã quá NGHI_DUNG ngày. Trộn chủ đề: mỗi chủ đề một câu trước."""
-	da = list(dict.fromkeys(da_hom_nay))[:n]
-	con = n - len(da)
-	if con <= 0:
-		return da
-	rng = random.Random(hashlib.md5(("%s|%s" % (ma_nguoi, hom_nay.isoformat())).encode()).hexdigest())
+def _de_goc(ung_vien, lich_su, hom_nay, ma_nguoi, n):
+	"""THUẦN: đề gốc của ngày, KHÔNG phụ thuộc câu đã trả lời hôm nay. Mỗi câu nhận số ngẫu nhiên cố định
+	theo (người, ngày, mã câu) nên loại câu nào cũng không làm các câu còn lại đổi chỗ."""
 	bac = []
-	for u in ung_vien:
-		if u["ma"] in da:
-			continue
+	for u in sorted(ung_vien, key=lambda x: x["ma"]):
+		r = random.Random(hashlib.md5(("%s|%s|%s" % (ma_nguoi, hom_nay.isoformat(), u["ma"])).encode()).hexdigest()).random()
 		h = lich_su.get(u["ma"])
 		if h is None:
 			hang = 1
 		elif not h["dung"]:
-			hang = 0 if h["ngay"] < hom_nay else 3
+			hang = 0
 		elif (hom_nay - h["ngay"]).days > NGHI_DUNG:
 			hang = 2
 		else:
 			continue
-		if hang == 3:
-			continue
-		bac.append((hang, rng.random(), u))
+		bac.append((hang, r, u))
 	bac.sort(key=lambda x: (x[0], x[1]))
-	chon, thay = [], set(r for r in (u["chu_de"] for u in ung_vien if u["ma"] in da))
+	chon, thay = [], set()
 	for _h, _r, u in bac:
-		if len(chon) >= con:
+		if len(chon) >= n:
 			break
 		if u["chu_de"] not in thay:
 			chon.append(u["ma"])
 			thay.add(u["chu_de"])
 	for _h, _r, u in bac:
-		if len(chon) >= con:
+		if len(chon) >= n:
 			break
 		if u["ma"] not in chon:
 			chon.append(u["ma"])
-	return da + chon
+	return chon
+
+
+def rut_cau(ung_vien, lich_su, hom_nay, ma_nguoi, da_hom_nay=(), n=SO_CAU):
+	"""THUẦN: chọn câu cho hôm nay. ung_vien: [{ma, chu_de}] của bộ đang học (đã Dùng).
+	lich_su: {ma: {"ngay": ngày gần nhất TRƯỚC hôm nay, "dung": bool}}. da_hom_nay: câu đã trả lời hôm nay.
+	Đề gốc tính một lần từ lịch sử trước hôm nay nên trả lời tuần tự không làm đề đổi (Codex #858); chỉ khi câu
+	đã trả lời không còn nằm trong đề gốc (kho đổi giữa ngày) thì nó thay chỗ câu chưa trả lời cuối đề.
+	Thứ tự: câu từng sai, câu chưa gặp, câu đúng đã quá NGHI_DUNG ngày. Trộn chủ đề: mỗi chủ đề một câu trước."""
+	da = list(dict.fromkeys(da_hom_nay))[:n]
+	de = _de_goc(ung_vien, lich_su, hom_nay, ma_nguoi, n)
+	for m in da:
+		if m in de:
+			continue
+		chua = [x for x in de if x not in da]
+		if chua:
+			de.remove(chua[-1])
+		de.append(m)
+	return de[:n]
+
+
+def ngay_xong(luot):
+	"""THUẦN: các ngày đã học xong đủ lượt. luot: [{ngay, so_cau_de}]; so_cau_de là số câu được giao lúc trả lời
+	(ghi trên từng lượt) nên kho đổi về sau không làm mất ngày đã xong. Dòng cũ không có số thì tính theo SO_CAU."""
+	dem, muc = {}, {}
+	for r in luot:
+		d = r["ngay"]
+		dem[d] = dem.get(d, 0) + 1
+		t = int(r.get("so_cau_de") or 0) or SO_CAU
+		muc[d] = min(muc.get(d, t), t)
+	return [d for d, n in dem.items() if n >= muc[d]]
 
 
 def bo_hien_tai(_hs=None):
@@ -211,13 +231,15 @@ def _tra_loi(hs, cau_hoi, chon, bay_gio=None, cau_loc=None):
 		frappe.throw("Câu này không còn trong đề. Mở lại lượt hôm nay.")
 	if cu:  # bấm lại: giữ kết quả lần đầu, không đổi
 		return {"dung": int(cu.dung or 0), "chon": cu.chon, "dap_an": c.dap_an, "giai_thich": c.giai_thich or "", "lap": 1}
-	if cau_hoi not in _de_hom_nay(hs, hn, cau_loc):
+	de = _de_hom_nay(hs, hn, cau_loc)
+	if cau_hoi not in de:
 		frappe.throw("Câu này không nằm trong lượt hôm nay của bạn.")
 	if len(frappe.get_all(DT_LUOT, filters={"nhan_vien": hs.nhan_vien, "ngay": hn}, limit_page_length=SO_CAU + 1)) >= SO_CAU:
 		frappe.throw("Hôm nay bạn đã xong %d câu. Mai học tiếp nhé." % SO_CAU)
 	dung = 1 if chon == c.dap_an else 0
+	so_de = len(de)
 	d = frappe.get_doc({"doctype": DT_LUOT, "nhan_vien": hs.nhan_vien, "ngay": hn, "cau_hoi": cau_hoi, "do_kho": c.do_kho,
-		"chu_de": c.chu_de, "chon": chon, "dung": dung, "luc": bg, "khoa": khoa})
+		"chu_de": c.chu_de, "chon": chon, "dung": dung, "luc": bg, "khoa": khoa, "so_cau_de": so_de})
 	d.flags.vgb_dt = True
 	d.insert(ignore_permissions=True)
 	return {"dung": dung, "chon": chon, "dap_an": c.dap_an, "giai_thich": c.giai_thich or ""}
@@ -232,15 +254,15 @@ def tong_quan():
 	bo = bo_hien_tai(hs)
 	tong = {r.do_kho: r.so for r in frappe.db.sql(
 		"select do_kho, count(*) so from `tab%s` where trang_thai='dung' group by do_kho" % DT_CAU, as_dict=True)}
-	luot = frappe.get_all(DT_LUOT, filters={"nhan_vien": hs.nhan_vien}, fields=["cau_hoi", "ngay", "dung", "do_kho"],
+	luot = frappe.get_all(DT_LUOT, filters={"nhan_vien": hs.nhan_vien}, fields=["cau_hoi", "ngay", "dung", "do_kho", "so_cau_de"],
 		limit_page_length=0)
-	dem_ngay, dung_bo = {}, {}
+	dung_bo, da_hn = {}, 0
 	for r in luot:
-		dem_ngay[r.ngay] = dem_ngay.get(r.ngay, 0) + 1
+		if r.ngay == hn:
+			da_hn += 1
 		if r.dung:
 			dung_bo.setdefault(r.do_kho, set()).add(r.cau_hoi)
-	can = min(SO_CAU, tong.get(bo, 0))
-	xong = [d for d, n in dem_ngay.items() if can and n >= can]
-	return {"chuoi": chuoi(xong, hn), "bo_hien_tai": bo, "co_cau_hoi": 1 if tong.get(bo, 0) else 0,
-		"hom_nay": {"da": dem_ngay.get(hn, 0), "tong": can},
+	de = _de_hom_nay(hs, hn)
+	return {"chuoi": chuoi(ngay_xong([{"ngay": r.ngay, "so_cau_de": r.so_cau_de} for r in luot]), hn), "bo_hien_tai": bo,
+		"co_cau_hoi": 1 if tong.get(bo, 0) else 0, "hom_nay": {"da": da_hn, "tong": max(len(de), da_hn)},
 		"bo": {k: {"ten": BO[k], "bac": BAC[k], "dung": len(dung_bo.get(k, ())), "tong": int(tong.get(k, 0))} for k in BO}}
