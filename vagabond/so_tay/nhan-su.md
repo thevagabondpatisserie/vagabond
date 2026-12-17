@@ -768,6 +768,7 @@ Dưới thẻ Pháp ngữ hôm nay có thẻ Góc tĩnh với hai ô. Bấm vào
 - Số hạt, số tiếng chỉ đếm cho lượt đang mở: không lưu, không điểm, không cần đủ số.
 - Không nghe tiếng thì gạt điện thoại khỏi chế độ im lặng.
 - Không ảnh hưởng chấm công.
+- Logo tiệm nằm ở góc dưới bên trái, có sẵn trong ảnh chụp màn hình.
 
 ## Đăng ký ca
 Từ khoá: đăng ký ca, chọn ca, ca muốn làm, đăng ký lịch, nhận đăng ký

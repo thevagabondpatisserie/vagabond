@@ -64,6 +64,11 @@ test('Đủ bảy hình WebP trong app, mã không cần thư viện ngoài, kh�
   assert.ok(js.includes('nenTT.go()') && js.includes("global.NEN_TINH_TAM.gan(san"), 'mở thì gắn nền, đóng thì gỡ');
   assert.ok(js.includes("'.webp'+PHIEN()") && !js.includes('module.exports=api;\n})'), 'ảnh kèm số phiên bản');
   assert.ok(/#vgbtt-loi\{position:absolute;z-index:6;top:calc\(env\(safe-area-inset-top\)/.test(js), 'khối lỗi phải nằm trong vùng nhìn thấy, trên canvas');
+  // Logo tiệm trên màn: đúng tệp logo có sẵn, chạm xuyên qua được, tải hỏng thì bỏ ô ảnh.
+  const logo = (js.match(/LOGO='\/assets\/vagabond\/([^']+)'/) || [])[1];
+  assert.equal(logo, 'web_order/logo-trang.png'); assert.equal(fs.readFileSync(path.join(goc, logo)).toString('latin1', 1, 4), 'PNG');
+  assert.ok(/#vgbtt-logo\{[^}]*pointer-events:none/.test(js), 'logo không được chặn chạm gõ mõ, lần hạt');
+  assert.ok(js.includes("src=\"'+LOGO+PHIEN()+'\"") && js.includes('logoEl.onerror'), 'logo kèm số phiên bản, tải hỏng thì bỏ');
   assert.ok(!/https?:\/\//.test(js)); assert.ok(js.includes('safe-area-inset-top')); new vm.Script(js);
 });
 test('Nền chạy thật: mở màn, đổi nền, lưu lựa chọn, ảnh tải muộn bị bỏ, đóng màn dọn sạch', () => {
