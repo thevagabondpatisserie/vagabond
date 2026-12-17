@@ -454,6 +454,7 @@ Màn này là bảng đếm: bạn gõ số CÒN LẠI của từng mã, máy t�
 **Lưu ý**
 - Bấm là tồn trừ ngay, không chờ kế toán.
 - Bánh và đồ uống thành phẩm không có trong bảng vì đã trừ kho theo hoá đơn bán. Khai ở đây là trừ hai lần.
+- Nguyên liệu món nước đã trừ theo công thức (từ ngày bật trong Cài đặt) thì không khai ở đây.
 - Dòng số còn lại lớn hơn tồn bị tô đỏ, sửa trước khi lưu.
 
 ## Xuất trả hàng cho nhà cung cấp
@@ -751,6 +752,31 @@ Hoá đơn bán lúc kho điểm bán chưa có hàng vẫn ghi sổ doanh thu. 
 **Lưu ý**
 - Chip trạng thái: Chưa trừ kho, Đã trừ một phần, Đã trừ bù, Phiếu bù bị gỡ tay. Chip tồn: Kho đủ để trừ bù, Kho đủ một phần, Kho chưa có hàng.
 - Trang đặt bánh web không trừ thêm lần nữa vì đã giữ hàng lúc lưu hoá đơn.
+
+## Món nước pha tại quầy trừ nguyên liệu theo công thức
+Từ khoá: món nước, đồ uống, pha chế, trừ nguyên liệu theo công thức, công thức món, BOM, không theo dõi tồn kho, NU, cheesefoam, bán thành phẩm pha tại quầy, trừ thẳng nguyên liệu
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Desk: Vagabond Settings, công thức (BOM) của món | [[Lưu]] |
+
+Món không theo dõi tồn kho mà có công thức thì bấm Bill bán là máy trừ thẳng nguyên liệu theo công thức, không cần lệnh sản xuất.
+
+**Các bước (kế toán làm một lần)**
+1. Mở công thức mặc định của món, ô Kho nguồn mặc định chọn kho điểm bán pha món (ví dụ Kho D1), bấm [[Lưu]].
+2. Mở Vagabond Settings, mục Hạch toán kho, ô Trừ nguyên liệu theo công thức từ ngày, chọn ngày bắt đầu.
+3. Từ ngày đó, ngừng phiếu xuất gộp nguyên liệu pha chế cuối tháng của điểm bán đó.
+
+**Hạch toán**
+| Nợ | Có | Khi nào |
+|---|---|---|
+| 632 Giá vốn hàng bán | Tài khoản kho điểm bán | Khi hoá đơn ghi sổ (máy lập phiếu PXD gắn hoá đơn) |
+
+**Lưu ý**
+- Bán thành phẩm pha tại quầy (tắt theo dõi tồn, có công thức) được bung tiếp ra nguyên liệu.
+- Bán thành phẩm nhận từ Lab (có theo dõi tồn) thì trừ bán thành phẩm.
+- Nước lọc không theo dõi tồn nên không trừ.
+- Thiếu nguyên liệu vẫn bán; hoá đơn hiện ở Hoá đơn chưa trừ kho và tự trừ bù khi hàng về.
 
 ## Lô hàng và hạn sử dụng khi nhập, xuất kho
 Từ khoá: lô, lô hàng, batch, mẻ, quản lý theo mẻ, hạn sử dụng, HSD, hết hạn, cận hạn, FEFO, gói số seri và lô, lô quá hạn, hạn dùng tối thiểu

@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v877
+- Món nước pha tại quầy trừ nguyên liệu theo công thức
+- Xuất kho phục vụ bán hàng: chốt bao bì, nguyên liệu tại điểm bán
+
 ## v876
 - Mạng Wifi đổi, ghim điểm làm lệch
 - Duyệt yêu cầu nhân sự
