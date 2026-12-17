@@ -1,0 +1,119 @@
+{
+ "actions": [],
+ "autoname": "DTP-.YY.-.#####",
+ "creation": "2026-12-16 20:00:00.000000",
+ "description": "Đậu tích phước: lời cảm ơn riêng giữa đồng nghiệp, tặng kèm là lời hứa, app không trừ tiền (dau_tich_phuoc.py). Riêng tư nên chỉ quản trị hệ thống đọc trên Desk.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "nguoi_gui",
+  "ten_gui",
+  "nguoi_nhan",
+  "ten_nhan",
+  "cau",
+  "kem",
+  "mon",
+  "da_moi",
+  "luc_moi",
+  "da_doc",
+  "luc",
+  "khoa"
+ ],
+ "fields": [
+  {
+   "fieldname": "nguoi_gui",
+   "fieldtype": "Link",
+   "label": "Người tặng",
+   "options": "Employee",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "ten_gui",
+   "fieldtype": "Data",
+   "label": "Tên người tặng"
+  },
+  {
+   "fieldname": "nguoi_nhan",
+   "fieldtype": "Link",
+   "label": "Người nhận",
+   "options": "Employee",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "ten_nhan",
+   "fieldtype": "Data",
+   "label": "Tên người nhận",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cau",
+   "fieldtype": "Small Text",
+   "label": "Lời cảm ơn",
+   "reqd": 1
+  },
+  {
+   "fieldname": "kem",
+   "fieldtype": "Select",
+   "label": "Tặng kèm",
+   "options": "\ntra_sua\nca_phe\nbua_trua\nbanh_trang_tron\ndo_ca\nmon_khac"
+  },
+  {
+   "fieldname": "mon",
+   "fieldtype": "Data",
+   "label": "Món khác"
+  },
+  {
+   "fieldname": "da_moi",
+   "fieldtype": "Check",
+   "label": "Đã được mời",
+   "default": "0"
+  },
+  {
+   "fieldname": "luc_moi",
+   "fieldtype": "Datetime",
+   "label": "Lúc ghi đã được mời"
+  },
+  {
+   "fieldname": "da_doc",
+   "fieldtype": "Check",
+   "label": "Người nhận đã xem",
+   "default": "0"
+  },
+  {
+   "fieldname": "luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc tặng",
+   "reqd": 1,
+   "search_index": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "khoa",
+   "fieldtype": "Data",
+   "label": "Khoá chống bấm hai lần",
+   "unique": 1,
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-16 20:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Dau Tich Phuoc",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "search_fields": "ten_nhan",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "ten_nhan",
+ "track_changes": 0
+}

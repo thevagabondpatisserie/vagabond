@@ -84,6 +84,9 @@ O_MAY_GAN = "vgb_tk_may_gan"
 O_TK_TRUOC = "vgb_tk_truoc"
 O_TT_TRUOC = "vgb_tt_truoc"
 O_BAN_TU = "vgb_ban_tru_kho_tu"
+# v877: món không theo dõi tồn có công thức (món nước pha tại quầy) thì bán ra
+# trừ thẳng nguyên liệu theo công thức (tru_nvl_cong_thuc.py).
+O_CT_TU = "vgb_tru_nvl_ct_tu"
 
 
 def _ngay(v):
@@ -256,6 +259,9 @@ TRUONG_MOI = {
 			description="Hoá đơn ghi sổ doanh thu nhưng không trừ kho vì thiếu hàng tại kho điểm bán. Kế toán xử lý tay."),
 		dict(fieldname="vgb_ly_do_chua_tru_kho", label="Lý do chưa trừ kho", fieldtype="Small Text",
 			read_only=1, no_copy=1, depends_on="eval:doc.vgb_chua_tru_kho", insert_after="vgb_chua_tru_kho"),
+		# v877: nguyên liệu theo công thức CHỐT lúc ghi sổ, để trừ bù về sau không đọc lại công thức đã đổi.
+		dict(fieldname="vgb_nvl_ct", label="Nguyên liệu công thức đã chốt (v877)", fieldtype="Long Text",
+			read_only=1, no_copy=1, hidden=1, insert_after="vgb_ly_do_chua_tru_kho"),
 	],
 	"Stock Entry Detail": [
 		dict(fieldname=O_MAY_GAN, label="Máy gắn 621/154 (v544)", fieldtype="Check",
@@ -276,6 +282,11 @@ TRUONG_MOI = {
 		dict(fieldname=O_SX_TU, label="Sản xuất qua 621/154 từ ngày", fieldtype="Date",
 			insert_after=O_BAN_TU,
 			description="Phiếu Sản xuất ghi từ ngày này: Nợ 621 / Có 152 và Nợ 155 / Có 154, trung tâm chi phí theo bếp. Để trống là tắt."),
+		dict(fieldname=O_CT_TU, label="Trừ nguyên liệu theo công thức từ ngày", fieldtype="Date",
+			insert_after=O_SX_TU,
+			description=("Hoá đơn bán ghi từ ngày này: món không theo dõi tồn kho có công thức (BOM mặc định) mà "
+				"Kho nguồn mặc định của công thức là kho điểm bán thì máy trừ nguyên liệu theo công thức, "
+				"Nợ 632. Ngừng phiếu xuất gộp cuối tháng của điểm đó từ cùng ngày. Để trống là tắt.")),
 	],
 }
 

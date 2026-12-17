@@ -65,6 +65,26 @@ Từ khoá: banner, ảnh quảng cáo, banner sinh nhật, đầu trang, giỏ 
 - Không có ảnh điện thoại thì điện thoại dùng ảnh máy tính, chữ nhỏ khó đọc.
 - Qua ngày kết thúc web tự gỡ. Nội dung quà sinh nhật: việc này do giám đốc quyết.
 
+## Thông báo dạng thẻ ảnh bánh trên trang đặt bánh
+Từ khoá: thông báo, banner Giáng sinh, thẻ ảnh bánh, đặt bánh ngay, dưới logo, thay ảnh, vệt sáng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Biên tập website (/bien-tap-web), thẻ Nâng cao, khối Thông báo | Tải ảnh từ máy, Xuất bản |
+
+Khối Thông báo đặt Dưới logo hiện thành một thẻ: ảnh bánh vuông bên trái, nhãn cam, tiêu đề, câu phụ, nút Đặt bánh to bên dưới. Nút có vệt sáng lướt qua vài giây một lần. Máy khách bật Giảm chuyển động thì nút đứng yên.
+
+**Các bước**
+1. Mở Biên tập website, thẻ Nâng cao, chọn khối Thông báo.
+2. Gõ Dòng giới thiệu (ví dụ Mùa Giáng sinh), Tiêu đề (ngắn, tối đa khoảng 20 chữ), Nội dung (một câu), Chữ trên nút và ô liên kết. Bánh theo mùa thì mở #/in-season.
+3. Bấm Tải ảnh từ máy, chọn ảnh bánh vuông (PNG, JPG hoặc WebP dưới 10 MB). Ô Mô tả ảnh nên ghi tên bánh.
+4. Bấm Xuất bản. Muốn đổi ảnh sau này chỉ cần tải ảnh mới rồi Xuất bản lại.
+
+**Lưu ý**
+- Không tải ảnh thì thẻ chỉ còn chữ và nút.
+- Qua mùa, tắt công tắc Hiện của khối Thông báo để gỡ.
+- Ảnh vuông đẹp nhất. Ảnh dài sẽ bị cắt ở giữa.
+
 ## Lời mời thêm ngày sinh nhận quà (banner Mời vào Club)
 Từ khoá: mời vào Club, quà sinh nhật, thêm ngày sinh, hoàn thiện hồ sơ, banner chữ, đầu trang, nhận tin Zalo
 

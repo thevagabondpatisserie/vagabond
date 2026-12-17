@@ -12,6 +12,48 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v884
+- Khai bảng giá mua
+- Một giá mua chung cho Bảng giá, Gom yêu cầu mua và Kế hoạch mua hàng
+- Việc mua hàng chỉ tới người làm Thu mua
+
+## v883
+- Điền nhanh phiếu điều chuyển
+- Nhận một chuyến hàng gồm nhiều phiếu nhập kho
+- Xuất điều chuyển hàng sang kho khác
+
+## v882
+- Nhận tin việc qua Zalo riêng
+- Xem ai đã nhận tin Zalo riêng
+
+## v881
+- Hao sơ chế của nguyên liệu trong kế hoạch mua hàng
+- Kế hoạch mua hàng cho bánh theo mùa
+
+## v880
+- Chụp trang sổ công thức thành phiếu
+- Đề xuất công thức bánh mới
+- Kế toán lên mã và ghi sổ phiếu đề xuất
+
+## v879
+- Thông báo dạng thẻ ảnh bánh trên trang đặt bánh
+
+## v878
+- Đối soát thẻ tín dụng: dòng Meta tự nối với bút toán Chi phí Meta
+
+## v877
+- Món nước pha tại quầy trừ nguyên liệu theo công thức
+- Xuất kho phục vụ bán hàng: chốt bao bì, nguyên liệu tại điểm bán
+
+## v876
+- Mạng Wifi đổi, ghim điểm làm lệch
+- Duyệt yêu cầu nhân sự
+
+## v875
+- Bạn đồng hành trên màn Chấm công
+- Tặng đậu tích phước cho đồng nghiệp
+- Góc tĩnh: lần chuỗi tịnh tâm, gõ mõ tịnh khẩu
+
 ## v874
 - Không đổi thao tác: máy gửi AI phần không đổi (luật, sổ tay trả lời khách, danh sách món) theo cách Anthropic đọc lại từ bộ nhớ đệm với giá thấp, để trợ lý trả lời khách, Gợi ý cho Sales và Điền từ chat tốn ít tiền hơn. Gợi ý cho Sales không đọc lại hội thoại khi khách chưa nhắn thêm. Chi phí AI tính đúng giá đọc, ghi bộ nhớ đệm.
 

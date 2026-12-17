@@ -201,12 +201,22 @@ def _ncc_cua(cac_ma):
 
 
 def _gia_anh(cac_ma):
+	"""Giá một đơn vị kho và ảnh của từng món.
+
+	#825: giá lấy từ gia_mua.gia_kho, đúng bảng giá mà đơn mua của ERPNext đọc
+	(Bảng giá nhập, ghi theo hoá đơn mua), rồi mới tới giá mua lần cuối. Bản cũ
+	đọc thẳng Item.last_purchase_rate (giá của đơn mua gần nhất, kể cả đơn gõ
+	nhầm), nên cùng một món Gom yêu cầu mua, Kế hoạch mua hàng và Bảng giá mua
+	hiện ba giá khác nhau."""
 	if not cac_ma:
 		return {}, {}
+	from vagabond import gia_mua
+
 	gia, anh = {}, {}
-	for i in frappe.get_all("Item", filters={"name": ["in", cac_ma]}, fields=["name", "last_purchase_rate", "image"],
+	g = gia_mua.gia_kho(cac_ma)
+	for i in frappe.get_all("Item", filters={"name": ["in", cac_ma]}, fields=["name", "image"],
 			limit_page_length=0):
-		gia[i.name] = flt(i.get("last_purchase_rate"))
+		gia[i.name] = flt((g.get(i.name) or {}).get("gia"))
 		anh[i.name] = i.get("image") or ""
 	return gia, anh
 

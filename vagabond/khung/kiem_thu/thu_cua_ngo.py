@@ -99,7 +99,9 @@ CUA_NGO = {
 	"cong_viec.py": ["danh_dau", "danh_sach", "chi_tiet", "xem_tep", "cham_diem", "diem_hoan_thanh", "xuat_diem", "dua_vao_danh_gia",
 		"cai_dat_xem", "cai_dat_luu"],
 	"bo_phan_ns.py": ["ds", "luu"],
-	"cham_cong.py": ["cai_dat_xem", "cai_dat_luu", "cua_toi", "dong_y", "cham", "xem_anh", "anh_dang_ky", "lich_toi", "dong_nghiep",
+	"ban_dong_hanh.py": ["chon"],
+	"dau_tich_phuoc.py": ["gui", "hu_dau", "da_moi"],
+	"cham_cong.py": ["cai_dat_xem", "cai_dat_luu", "ap_goi_y_diem", "cua_toi", "dong_y", "cham", "xem_anh", "anh_dang_ky", "lich_toi", "dong_nghiep",
 		"ds_nguoi", "xep_lich_xem", "xep_them", "xep_bo", "chep_tuan_truoc", "gui_lich", "bang_cong", "sua_gio", "chi_tiet_ca", "khoa_ky", "xuat", "dang_ky_xem", "dang_ky_gui", "xep_nhan", "xep_nhan_het",
 		"luu_mau_lich", "xoa_mau_lich", "xep_theo_mau"],
 	# v712: tình trạng nhóm cài đặt, báo cáo nhân sự tổng quan, một cửa xuất Excel của Nhân sự.
@@ -591,9 +593,11 @@ CUA_NGO = {
 	# v646 Thu mua: gom yêu cầu mua theo nhà cung cấp, chốt một nhóm thành đơn mua.
 	"gom_mua.py": ["ds", "tim_ncc", "chot"],
 	# v859 Kế hoạch mua hàng bánh theo mùa: xem, lưu dự bán, tạo yêu cầu mua, xuất và nhập Excel.
-	"ke_hoach_mua.py": ["luu_du_ban", "nhap_excel", "tao_yeu_cau_mua", "xem", "xuat_excel"],
+	"ke_hoach_mua.py": ["luu_du_ban", "luu_hao", "nhap_excel", "tao_yeu_cau_mua", "xem", "xuat_excel"],
 	# v859 phiếu Đề xuất công thức: tải tệp mẫu, đọc tệp Excel thành dữ liệu phiếu (không lưu).
 	"de_xuat_cong_thuc_excel.py": ["doc_excel", "mau_excel"],
+	# v880 chụp trang sổ công thức: lưu ảnh vào phiếu nháp rồi máy đọc nền; đọc lại khi lỗi.
+	"doc_so_cong_thuc.py": ["doc_anh", "doc_lai"],
 	# v653: Dự chi công nợ, đợt trả nhà cung cấp ngày 10 và 20.
 	# v653: WhatsApp đường phụ cho mã xác thực và ưu đãi.
 	# v653: hộp thư hoá đơn nhà cung cấp hoadon@.
@@ -816,7 +820,11 @@ CUA_NGO = {
 	"nhan_hang.py": [
 		"chi_tiet", "danh_sach", "dong_con_lai", "go_anh_nhan",
 		"mo_lai", "tao_phieu", "ghi_phieu_nhap",
+		# v838: nhận một chuyến nhiều phiếu nháp, xác nhận một lần.
+		"ghi_nhieu_phieu",
 	],
+	# v838: điền nhanh phiếu điều chuyển (theo yêu cầu cửa hàng, món hay chuyển).
+	"chuyen_nhanh.py": ["goi_y", "dien_yeu_cau", "dien_hay_chuyen"],
 	# Kiem ke xoay vong. Bon cua them 03/09/2026 cung dot nam nut hoc tu SAP.
 	# `chan_khi_dang_kiem`, `soat_truoc_khi_chot` va `chup_ton_so` la HOOK,
 	# phai nam NGOAI danh sach: mo ra ngoai la cho phep goi thang tu trinh

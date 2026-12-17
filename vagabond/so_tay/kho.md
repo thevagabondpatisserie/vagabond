@@ -307,9 +307,9 @@ Chuyển hàng từ kho này sang kho khác. Phiếu ghi sổ ngay.
 
 **Các bước**
 1. Mở Xuất điều chuyển, bấm nút +.
-2. Chuyển theo phiếu yêu cầu thì chọn ở ô "Theo phiếu yêu cầu điều chuyển", máy tự điền. Phiếu bếp xin nguyên liệu (máy gửi khi bếp thiếu lúc hoàn tất lệnh) cũng hiện ở đây. Giao thực tế bao nhiêu thì sửa số bấy nhiêu: giao nguyên chai, nguyên bao nhiều hơn số xin vẫn ghi được, phần dư vẫn vào kho bếp.
-3. Chọn Kho xuất và Kho nhận.
-4. Bấm [[+ Thêm hàng]], chọn món (chỉ hiện mã còn tồn ở kho xuất), sửa số lượng.
+2. Chạm ô Kho xuất và ô Kho nhận để chọn kho (máy nhớ lựa chọn lần trước).
+3. Dùng khối Điền nhanh nếu có (xem mục "Điền nhanh phiếu điều chuyển"), hoặc chạm chip một phiếu ở "Yêu cầu điều chuyển chờ giao".
+4. Bấm [[+ Thêm hàng]] cho món ngoài phần điền sẵn, chọn món (chỉ hiện mã còn tồn ở kho xuất), sửa số lượng.
 5. Ghi chú nếu cần, bấm [[Ghi sổ phiếu chuyển]].
 
 **Vì sao bị chặn**
@@ -454,6 +454,7 @@ Màn này là bảng đếm: bạn gõ số CÒN LẠI của từng mã, máy t�
 **Lưu ý**
 - Bấm là tồn trừ ngay, không chờ kế toán.
 - Bánh và đồ uống thành phẩm không có trong bảng vì đã trừ kho theo hoá đơn bán. Khai ở đây là trừ hai lần.
+- Nguyên liệu món nước đã trừ theo công thức (từ ngày bật trong Cài đặt) thì không khai ở đây.
 - Dòng số còn lại lớn hơn tồn bị tô đỏ, sửa trước khi lưu.
 
 ## Xuất trả hàng cho nhà cung cấp
@@ -752,6 +753,31 @@ Hoá đơn bán lúc kho điểm bán chưa có hàng vẫn ghi sổ doanh thu. 
 - Chip trạng thái: Chưa trừ kho, Đã trừ một phần, Đã trừ bù, Phiếu bù bị gỡ tay. Chip tồn: Kho đủ để trừ bù, Kho đủ một phần, Kho chưa có hàng.
 - Trang đặt bánh web không trừ thêm lần nữa vì đã giữ hàng lúc lưu hoá đơn.
 
+## Món nước pha tại quầy trừ nguyên liệu theo công thức
+Từ khoá: món nước, đồ uống, pha chế, trừ nguyên liệu theo công thức, công thức món, BOM, không theo dõi tồn kho, NU, cheesefoam, bán thành phẩm pha tại quầy, trừ thẳng nguyên liệu
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Desk: Vagabond Settings, công thức (BOM) của món | [[Lưu]] |
+
+Món không theo dõi tồn kho mà có công thức thì bấm Bill bán là máy trừ thẳng nguyên liệu theo công thức, không cần lệnh sản xuất.
+
+**Các bước (kế toán làm một lần)**
+1. Mở công thức mặc định của món, ô Kho nguồn mặc định chọn kho điểm bán pha món (ví dụ Kho D1), bấm [[Lưu]].
+2. Mở Vagabond Settings, mục Hạch toán kho, ô Trừ nguyên liệu theo công thức từ ngày, chọn ngày bắt đầu.
+3. Từ ngày đó, ngừng phiếu xuất gộp nguyên liệu pha chế cuối tháng của điểm bán đó.
+
+**Hạch toán**
+| Nợ | Có | Khi nào |
+|---|---|---|
+| 632 Giá vốn hàng bán | Tài khoản kho điểm bán | Khi hoá đơn ghi sổ (máy lập phiếu PXD gắn hoá đơn) |
+
+**Lưu ý**
+- Bán thành phẩm pha tại quầy (tắt theo dõi tồn, có công thức) được bung tiếp ra nguyên liệu.
+- Bán thành phẩm nhận từ Lab (có theo dõi tồn) thì trừ bán thành phẩm.
+- Nước lọc không theo dõi tồn nên không trừ.
+- Thiếu nguyên liệu vẫn bán; hoá đơn hiện ở Hoá đơn chưa trừ kho và tự trừ bù khi hàng về.
+
 ## Lô hàng và hạn sử dụng khi nhập, xuất kho
 Từ khoá: lô, lô hàng, batch, mẻ, quản lý theo mẻ, hạn sử dụng, HSD, hết hạn, cận hạn, FEFO, gói số seri và lô, lô quá hạn, hạn dùng tối thiểu
 
@@ -841,6 +867,60 @@ Tiệm không cho tồn âm, nên mọi phiếu kho đều kiểm tồn trước
 | Phiếu đã ghi sổ thì phải huỷ đúng nghiệp vụ bên máy tính | Liên hệ kế toán trưởng |
 | Phiếu chưa có dòng hàng nào có số lượng lớn hơn 0 | Gõ số lượng cho ít nhất một dòng |
 | ... chưa đủ hàng để chuyển: ... | Xem mục "Nhận hàng điều chuyển không được vì kho xuất chưa đủ hàng" |
+
+## Điền nhanh phiếu điều chuyển
+Từ khoá: điền nhanh, điền theo yêu cầu, yêu cầu sản xuất cửa hàng, món hay chuyển, chuyển bánh ra cửa hàng, bếp giao cửa hàng, 307 chuyển bếp, tự điền phiếu chuyển
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp, Kho | Xuất điều chuyển (/xuat-dieu-chuyen), nút + | [[Điền theo yêu cầu của cửa hàng]] |
+
+Chọn kho xong, máy điền sẵn món cần chuyển thay cho việc tìm và gõ từng món.
+
+**Các bước**
+1. Mở Xuất điều chuyển, bấm nút +, chọn Kho xuất và Kho nhận.
+2. Bếp giao cửa hàng: chọn chip ngày, bấm [[Điền theo yêu cầu của cửa hàng]]. Máy cộng phần chưa giao của các Phiếu yêu cầu sản xuất, theo món.
+3. Kho 307 chuyển bếp: bấm nút Thêm ... món hay chuyển. Máy thêm món đã chuyển từ hai lần giữa hai kho trong 30 ngày, số để 0.
+4. Sửa số theo hàng thực giao. Món để 0 tự bỏ khi ghi sổ.
+5. Bấm [[Ghi sổ phiếu chuyển]].
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Không thấy nút Điền theo yêu cầu của cửa hàng | Cửa hàng chưa lập Phiếu yêu cầu sản xuất cho kho nhận này vào ngày đã chọn, hoặc các phiếu đã giao đủ |
+| Các món cửa hàng xin chưa có tồn ở kho xuất | Hoàn tất lệnh sản xuất trước, hoặc chọn đúng kho thành phẩm |
+| Có món vượt tồn | Sửa số lượng bằng tồn hiện có |
+
+**Lưu ý**
+- Phiếu chuyển nối với các phiếu yêu cầu: ghi sổ xong phần đã giao tự trừ. Bấm [[Bỏ nối]] nếu không muốn nối.
+- Nút chỉ hiện khi đã có dữ liệu: cửa hàng lập Phiếu yêu cầu sản xuất ở màn Đặt hàng, và món phải từng chuyển từ hai lần trong 30 ngày.
+
+## Nhận một chuyến hàng gồm nhiều phiếu nhập kho
+Từ khoá: nhận gộp, nhiều phiếu, một chuyến, theo nhà cung cấp, gom phiếu, xác nhận một lần, phiếu nháp quá hạn, quá hạn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thủ kho | Nhập kho (/nhap-kho), thẻ Chờ nhận | [[Xác nhận nhập kho]] |
+
+Nhà cung cấp giao một chuyến cho nhiều đơn mua thì đếm và xác nhận một lần cho tất cả phiếu.
+
+**Các bước**
+1. Mở Nhập kho, thẻ [[Chờ nhận]], chip [[Theo nhà cung cấp]] (mặc định). Mỗi dòng là một nhà cung cấp, ghi số phiếu và số món.
+2. Chạm dòng nhà cung cấp. Màn đếm hiện các phiếu nối nhau, mỗi phiếu có đầu mục và nút [[Có trong chuyến]].
+3. Phiếu không giao lần này thì bấm nút đó thành [[Không về lần này]].
+4. Đếm, sửa số, đánh dấu Đã đếm như nhận một phiếu. Món không về thì để 0.
+5. Bấm [[Xác nhận nhập kho]] một lần. Máy ghi từng phiếu có số; phiếu nào lỗi thì chưa phiếu nào được nhập.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Chưa nhập kho phiếu nào trong chuyến này vì phiếu ... chưa ghi được | Sửa dòng của phiếu đó, hoặc để 0, hoặc bấm Không về lần này, rồi xác nhận lại |
+| Phiếu vừa được sửa | Quay lại, mở lại chuyến |
+
+**Lưu ý**
+- Phiếu nháp lập quá 7 ngày có chip đỏ Quá hạn. Ở màn nhận gộp, phiếu quá hạn mặc định Không về lần này. Thu mua lọc bằng chip [[Quá 7 ngày]] để dọn.
+- Ảnh hàng và biên bản đính một lần, gắn cho mọi phiếu của chuyến.
+- Muốn mở từng phiếu như cũ thì chọn chip [[Từng phiếu]].
 
 ## Nhận hàng điều chuyển không được vì kho xuất chưa đủ hàng
 Từ khoá: nhận hàng không được, kho xuất chưa đủ hàng, chưa đủ hàng để chuyển, Đã nhận hàng, yêu cầu điều chuyển nội bộ, chưa có giá nhập, Tỷ giá định giá, valuation rate

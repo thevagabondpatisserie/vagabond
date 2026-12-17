@@ -19,6 +19,8 @@ JS = "vagabond/public/js/bep/53-gia-von-tam.js"
 TC = "vagabond/public/js/bep/02-trang-chu.js"
 SD = "vagabond/public/js/bep/48-ban-soan-do.js"
 CT = "vagabond/vagabond/doctype/vagabond_gia_thu/vagabond_gia_thu.py"
+# #825: phép chọn giá đang áp dụng chuyển sang gia_mua.py (một nguồn giá mua).
+GM = "vagabond/gia_mua.py"
 
 CA_PY = [sys.executable, "-c", (
 	"import sys; sys.path.insert(0, %r)\n"
@@ -46,13 +48,13 @@ DOT_BIEN = [
 		'		ly_do = TRANG_THAI_BO_QUA.get(d.get("trang_thai"))\n', "		ly_do = None\n", CA_PY),
 	("bỏ cổng quyền Chốt ở máy chủ", PY,
 		'	_kiem(QUYEN_CHOT, "chốt giá vốn tạm tính")\n', "", CA_PY),
-	("Codex #483 v1: bỏ lọc dòng hết hạn hoặc tương lai", PY,
+	("Codex #483 v1: bỏ lọc dòng hết hạn hoặc tương lai", GM,
 		"		if (tu and tu > hn) or (den and den < hn):\n			continue\n", "", CA_PY),
-	("Codex #483 v1: bỏ lọc dòng giá riêng khách, nhà cung cấp, lô", PY,
+	("Codex #483 v1: bỏ lọc dòng giá riêng khách, nhà cung cấp, lô", GM,
 		'		if p.get("customer") or p.get("supplier") or p.get("batch_no"):\n			continue\n', "", CA_PY),
-	("Codex #483 v1: lấy valid_from cũ nhất thay vì mới nhất", PY,
+	("Codex #483 v1: lấy valid_from cũ nhất thay vì mới nhất", GM,
 		"	hop.sort(reverse=True)\n", "	hop.sort()\n", CA_PY),
-	("Codex #483 v2: không đổi đơn vị mua về đơn vị kho", PY,
+	("Codex #483 v2: không đổi đơn vị mua về đơn vị kho", GM,
 			"			gia, hang = gia / hs, 1\n", "			hang = 1\n", CA_PY),
 	("Codex #483 v2: thẻ không có chip trạng thái", JS,
 		"'<div class=\"gvt-chips\">' + gvtChipTrangThai(d) + gvtChipHeSo(d) + chot", "'<div class=\"gvt-chips\">' + gvtChipHeSo(d) + chot", CA_JS),

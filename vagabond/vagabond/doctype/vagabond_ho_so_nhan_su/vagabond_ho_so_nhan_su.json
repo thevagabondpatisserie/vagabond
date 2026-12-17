@@ -3,7 +3,7 @@
  "name": "Vagabond Ho So Nhan Su",
  "module": "Vagabond",
  "engine": "InnoDB",
- "modified": "2026-12-12 15:00:00.000000",
+ "modified": "2026-12-16 20:00:00.000000",
  "autoname": "HSNS-.YY.-.MM.-.####",
  "track_changes": 0,
  "title_field": "ho_ten",
@@ -375,6 +375,13 @@
    "read_only": 1
   },
   {
+   "fieldname": "ban_dong_hanh",
+   "fieldtype": "Data",
+   "label": "Bạn đồng hành",
+   "read_only": 1,
+   "description": "Mã nhân vật người dùng chọn trên màn Chấm công (ban_dong_hanh.py)."
+  },
+  {
    "fieldname": "sec_duyet",
    "fieldtype": "Section Break",
    "label": "Duyệt"
@@ -499,6 +506,7 @@
   "cc_dong_y",
   "anh_dang_ky",
   "anh_dang_ky_tt",
+  "ban_dong_hanh",
   "sec_duyet",
   "luc_gui",
   "nguoi_duyet",

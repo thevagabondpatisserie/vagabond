@@ -679,6 +679,68 @@ Lúc Ra ca, thẻ lấy bộ 100 câu riêng về nghỉ ngơi, buông việc, t
 - Khi nút là [[Ra ca]], thẻ Việc của ca đứng trước thẻ câu, và không có dòng Thở 3 nhịp.
 - Lời Việt là bản dịch ý từ nguyên tác. Muốn góp thêm câu thì gửi Giám đốc kèm tên sách và chương.
 
+## Bạn đồng hành trên màn Chấm công
+Từ khoá: bạn đồng hành, thú cưng, nhân vật, chú tiểu, bé sen, mèo mướp, bánh sừng bò, rùa, gấu trúc, thần đèn, cánh cụt, đổi bạn, mới gặp, thân quen, tri kỷ, chấm công
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Chấm công (/cham-cong) | [[Đổi bạn]] |
+
+Đầu thẻ chấm công có một bạn nhỏ đi cùng bạn mỗi ca. Có 8 bạn: Chú tiểu, Bé Sen, Mèo mướp, Bánh Sừng Bò, Rùa Chậm Rãi, Gấu Trúc, Thần Đèn, Cánh Cụt Đầu Bếp. Bạn lớn dần qua 3 cỡ theo số ca bạn đã đi làm: Mới gặp (từ 0 ca), Thân quen (từ 20 ca), Tri kỷ (từ 60 ca). Dưới hình có thanh cho biết còn bao nhiêu ca nữa thì lên cỡ.
+
+**Các bước**
+1. Mở Chấm công. Lần đầu, bấm khung "Chọn một bạn đồng hành".
+2. Chạm một bạn trong danh sách rồi bấm nút Chọn ở dưới.
+3. Muốn đổi bạn thì bấm [[Đổi bạn]] ở góc thẻ.
+
+**Lưu ý**
+- Không phạt: nghỉ phép, ốm hay đi muộn không làm bạn tụt cỡ.
+- Đổi bạn lúc nào cũng được, số ca vẫn giữ.
+- Số ca là các ca trên lịch đã có giờ vào thật. Người chưa có hồ sơ nhân viên thì chưa thấy bạn đồng hành.
+
+## Tặng đậu tích phước cho đồng nghiệp
+Từ khoá: đậu tích phước, hạt đậu, hũ đậu, cảm ơn đồng nghiệp, tặng kèm, trà sữa, cà phê, bữa trưa mai, bánh tráng trộn, đỡ ca, món khác, đã được mời, chấm công
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Chấm công (/cham-cong), Hũ đậu của bạn | [[Tặng đậu tích phước]], [[Hũ đậu của bạn]], [[Đã được mời]] |
+
+Dưới nút chấm công có thẻ Đậu tích phước. Ai muốn có thể tặng đồng nghiệp một hạt đậu: một câu cảm ơn riêng, chỉ người nhận đọc được. Không điểm, không bảng xếp hạng.
+
+**Các bước**
+1. Mở Chấm công, bấm [[Tặng đậu tích phước]]. Lúc Ra ca thẻ hỏi "Cuối ca rồi, tặng một hạt đậu?".
+2. Chọn người nhận: người cùng ca hôm nay hiện sẵn; người khác thì bấm "Người khác…" rồi tìm theo tên.
+3. Viết lời cảm ơn, hoặc chạm một câu gợi ý.
+4. Chọn hạt đậu: Chỉ lời cảm ơn, hoặc một hạt tặng kèm: trà sữa, cà phê, bữa trưa mai, bánh tráng trộn, một lần đỡ ca bận, món khác. Chọn món khác thì ghi tên món vào ô "Món gì?".
+5. Bấm nút Tặng một hạt đậu ở dưới.
+6. Người nhận bấm [[Hũ đậu của bạn]] để đọc. Khi người tặng đã mời món tặng kèm, người nhận bấm [[Đã được mời]] trên hạt đó, chip đổi từ "Chờ mời" sang "Đã mời".
+
+**Lưu ý**
+- Tặng kèm là lời hứa giữa hai người: người tặng tự mời khi gặp, app không trừ tiền, không ghi chi phí.
+- Hũ đậu có chip Nhận được, Đã tặng; Tặng kèm Tất cả, Chờ mời, Đã mời; và khoảng ngày Tuần này, Tháng này, Tất cả.
+- Không tự tặng mình được. Mỗi người tặng tối đa 20 hạt một ngày.
+
+## Góc tĩnh: lần chuỗi tịnh tâm, gõ mõ tịnh khẩu
+Từ khoá: góc tĩnh, lần chuỗi, chuỗi hạt, tịnh tâm, gõ mõ, tịnh khẩu, bạn cá, tắt tiếng, đổi kiểu chuỗi, chánh niệm, chấm công
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Chấm công (/cham-cong) | [[Lần chuỗi tịnh tâm]], [[Gõ mõ tịnh khẩu]], [[Dây dọc]], [[Vòng tròn]], [[Vắt tay]], nút Tiếng bật, [[Đóng]] |
+
+Dưới thẻ Pháp ngữ hôm nay có thẻ Góc tĩnh với hai ô. Bấm vào là mở toàn màn hình, có tiếng.
+
+**Các bước**
+1. Mở Chấm công, bấm [[Lần chuỗi tịnh tâm]] hoặc [[Gõ mõ tịnh khẩu]].
+2. Lần chuỗi: đưa ngón tay xoay vòng chuỗi (kiểu Vòng tròn), hoặc vuốt xuống (kiểu Dây dọc, Vắt tay). Mỗi hạt một tiếng gỗ nhẹ, đủ 18 hạt thì gặp hạt cái cài hoa sen và một tiếng chuông.
+3. Đổi kiểu chuỗi bằng ba nút ở đáy màn: [[Dây dọc]], [[Vòng tròn]], [[Vắt tay]]. Điện thoại nhớ kiểu đã chọn cho lần sau.
+4. Gõ mõ: chạm bất cứ đâu trên màn, bạn cá gõ một tiếng. Cứ 5 tiếng mõ thì có thêm một tiếng chuông.
+5. Đang ở quầy thì bấm nút Tiếng bật để tắt tiếng. Bấm [[Đóng]] để quay lại Chấm công.
+
+**Lưu ý**
+- Số hạt, số tiếng chỉ đếm cho lượt đang mở: không lưu, không điểm, không cần đủ số.
+- Không nghe tiếng thì gạt điện thoại khỏi chế độ im lặng.
+- Không ảnh hưởng chấm công.
+
 ## Đăng ký ca
 Từ khoá: đăng ký ca, chọn ca, ca muốn làm, đăng ký lịch, nhận đăng ký
 
@@ -733,7 +795,7 @@ Từ khoá: cấp quản lý duyệt đơn, duyệt yêu cầu, duyệt nghỉ, 
 
 **Lưu ý**
 - Đổi ca, Nhờ làm thay cần hai cấp: người phụ trách rồi Kế toán hoặc giám đốc.
-- Không tự duyệt yêu cầu của mình. Hai người bấm cùng lúc chỉ ghi một lượt.
+- Không tự duyệt yêu cầu của mình. Hai người bấm cùng lúc chỉ ghi một lượt. Từ v876 dòng của chính bạn có câu "Yêu cầu của chính bạn: người phụ trách khác hoặc Kế toán duyệt." thay cho hai nút.
 - Ô này trước tên là Duyệt.
 - Dòng đỏ xin quá số ngày còn chỉ hiện khi Cài đặt đã tắt luật chặn hết phép; khi đó người duyệt quyết.
 - Tệp xuất có cột Lý do.
@@ -815,6 +877,28 @@ Từ khoá: cài đặt chấm công, điểm làm, địa chỉ mạng, ca làm
 - Back ở một mục về danh sách nhóm, Back nữa về Cài đặt chấm công.
 - Từ v720: dưới ô giờ ca có câu đọc lại giờ ca; giờ 00:xx hay ca qua đêm có dòng nhắc (12:30 SA là nửa đêm, 12:30 CH là trưa).
 - Thêm người vào bộ phận là chuyển người đó khỏi bộ phận cũ, đổi cả hồ sơ nhân viên và tài khoản app (phiếu sản xuất người đó thấy theo bộ phận mới). Bộ phận còn người thì không ngừng dùng được.
+
+## Mạng Wifi đổi, ghim điểm làm lệch
+Từ khoá: wifi đổi, địa chỉ mạng đổi, chấm ngoài vị trí, ghim lệch, máy thấy cần sửa, thêm mạng này, dời ghim
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc, người có vai Cài đặt nhân sự | Nhân sự, Cài đặt chấm công, nhóm Điểm làm (/cai-dat-cham-cong) | [[Thêm mạng này]], [[Dời ghim về chỗ này]] |
+
+Nhà mạng hay đổi địa chỉ mạng của Wifi tiệm khi khởi động lại modem. Khi đó chip Wifi không khớp; người nào điện thoại không lấy được định vị (trong nhà, tầng trệt) sẽ rơi vào hàng chờ duyệt "chấm ngoài vị trí".
+
+**Các bước**
+1. Mỗi sáng 08:15 máy đọc lượt chấm 7 ngày qua. Thấy vấn đề thì báo nhóm Zalo đã tích tin "Điểm làm cần sửa mạng hoặc vị trí (08:15)", mỗi vấn đề báo một lần.
+2. Mở Cài đặt chấm công: nhóm Điểm làm có chip vàng "Cần xem". Bấm vào, đọc thẻ MÁY THẤY CẦN SỬA.
+3. Mạng đổi: bấm [[Thêm mạng này]]. Mạng cũ vẫn giữ.
+4. Ghim lệch: bấm [[Dời ghim về chỗ này]], hoặc ra tiệm bấm [[Lấy vị trí ở đây]].
+
+**Lưu ý**
+- Máy chỉ gợi ý khi ít nhất 2 người, 3 lượt cùng thấy một vấn đề. Mạng từng gặp ở ngoài mọi điểm làm (4G, mạng nhà) không bao giờ được gợi ý.
+- Nút chỉ áp đúng gợi ý máy vừa tính lại; ai vừa sửa trước thì màn báo mở lại.
+- Lượt đã chờ duyệt vẫn duyệt ở Cấp quản lý duyệt đơn.
+- Thẻ chỉ hiện khi có lượt chấm cho thấy vấn đề; không có gì cần sửa thì không có thẻ.
+- Trên màn Chấm công, chip Wifi công ty màu xám (không dấu X) là mạng đang dùng chưa có trong danh sách; đúng vị trí vẫn chấm bình thường. Trong nhà, định vị chính xác không ra thì app tự hỏi lại kiểu thường.
 
 ## Quyền nhân sự: ai được dùng nút nào
 Từ khoá: quyền nhân sự, phân quyền, ai được duyệt, gán quyền, quyền xếp lịch, quyền bảng công

@@ -41,8 +41,11 @@ QUYEN_XEM = QUYEN_THU_MUA | {"Stock Manager"}
 # kia van co thu kho) vi thu kho phai doi chieu gia luc nhan hang.
 QUYEN_SUA = QUYEN_THU_MUA
 
-# Bang gia mua cua ERPNext. Tao neu chua co - site nay dung ten mac dinh.
-BANG_GIA_MUA = "Standard Buying"
+# #825 (16/12/2026): man nay tung ghi vao "Standard Buying", ma Cai dat mua
+# hang cua site dat bang gia mua mac dinh la "Bang gia nhap": don mua, phieu
+# nhap, hoa don mua chi doc bang do. Gia Thu mua khai o day vi vay khong toi
+# duoc don mua nao. Nay doc va ghi DUNG bang ma don mua doc, qua gia_mua.py.
+from vagabond import gia_mua
 
 
 def _kiem(quyen, viec):
@@ -55,11 +58,13 @@ def _sua_duoc():
 
 
 def _bao_dam_bang_gia():
-	if frappe.db.exists("Price List", BANG_GIA_MUA):
-		return BANG_GIA_MUA
+	"""Bang gia mua mac dinh (Cai dat mua hang). Tao neu chua co."""
+	ten = gia_mua.bang_gia_mua()
+	if frappe.db.exists("Price List", ten):
+		return ten
 	d = frappe.get_doc({
 		"doctype": "Price List",
-		"price_list_name": BANG_GIA_MUA,
+		"price_list_name": ten,
 		"buying": 1,
 		"selling": 0,
 		"enabled": 1,
@@ -79,17 +84,6 @@ def _bao_dam_dvt(ten):
 	d = frappe.get_doc({"doctype": "UOM", "uom_name": ten, "enabled": 1})
 	d.insert(ignore_permissions=True)
 	return d.name
-
-
-def _gia_hien(ma_mon):
-	r = frappe.get_all(
-		"Item Price",
-		filters={"item_code": ma_mon, "price_list": BANG_GIA_MUA, "buying": 1},
-		fields=["name", "price_list_rate", "uom", "modified", "valid_from"],
-		order_by="modified desc",
-		limit_page_length=1,
-	)
-	return r[0] if r else None
 
 
 def _quy_doi(ma_mon, dvt_mua):
@@ -130,15 +124,9 @@ def danh_sach(tu_khoa="", chip=None, nhom=None, gioi_han=300):
 		return {"rows": [], "dem": {}, "tat_ca": 0, "sua_duoc": 1 if _sua_duoc() else 0}
 
 	ma = [m["name"] for m in mon]
-	gia = {}
-	for g in frappe.get_all(
-		"Item Price",
-		filters={"item_code": ["in", ma], "price_list": BANG_GIA_MUA, "buying": 1},
-		fields=["item_code", "price_list_rate", "uom", "modified"],
-		order_by="modified asc",
-		limit_page_length=0,
-	):
-		gia[g["item_code"]] = g
+	# #825: mot nguon gia (gia_mua.gia_kho), cung so voi Ke hoach mua hang va
+	# Gom yeu cau mua; gia moi don vi mua = gia moi don vi kho nhan he so.
+	gia = gia_mua.gia_kho(ma)
 	qd = {}
 	for c in frappe.get_all(
 		"UOM Conversion Detail",
@@ -152,12 +140,12 @@ def danh_sach(tu_khoa="", chip=None, nhom=None, gioi_han=300):
 	dem = {"co_gia": 0, "chua_gia": 0, "lech_dvt": 0}
 	for m in mon:
 		g = gia.get(m["name"]) or {}
-		dvt_mua = g.get("uom") or m.get("purchase_uom") or m["stock_uom"]
+		dvt_mua = m.get("purchase_uom") or m["stock_uom"]
 		he_so = (qd.get(m["name"]) or {}).get(dvt_mua)
 		if dvt_mua == m["stock_uom"]:
 			he_so = 1.0
-		don_gia = flt(g.get("price_list_rate"))
-		gia_kho = (don_gia / he_so) if (don_gia and he_so) else 0.0
+		gia_kho = g.get("gia")
+		don_gia = gia_mua.theo_don_vi(gia_kho, he_so) if (gia_kho is not None and he_so) else 0.0
 		r = {
 			"ma": m["name"],
 			"ten": m["item_name"],
@@ -166,10 +154,10 @@ def danh_sach(tu_khoa="", chip=None, nhom=None, gioi_han=300):
 			"dvt_mua": dvt_mua,
 			"he_so": he_so,
 			"gia_mua": don_gia,
-			"gia_kho": gia_kho,
-			"sua_luc": str(g.get("modified") or ""),
+			"gia_kho": gia_kho or 0.0,
+			"nguon": g.get("nguon") or "",
 		}
-		if don_gia:
+		if gia_kho:
 			dem["co_gia"] += 1
 		else:
 			dem["chua_gia"] += 1
@@ -186,9 +174,9 @@ def danh_sach(tu_khoa="", chip=None, nhom=None, gioi_han=300):
 
 	tat_ca = len(rows)
 	if chip == "co_gia":
-		rows = [r for r in rows if r["gia_mua"]]
+		rows = [r for r in rows if r["gia_kho"]]
 	elif chip == "chua_gia":
-		rows = [r for r in rows if not r["gia_mua"]]
+		rows = [r for r in rows if not r["gia_kho"]]
 	elif chip == "lech_dvt":
 		rows = [r for r in rows if r.get("canh_bao")]
 
@@ -243,23 +231,13 @@ def dat_gia(ma_mon, gia, dvt_mua=None, he_so=None):
 		doc.save(ignore_permissions=True)
 
 	_bao_dam_bang_gia()
-	cu = _gia_hien(ma_mon)
-	if cu:
-		p = frappe.get_doc("Item Price", cu["name"])
-		p.price_list_rate = gia
-		p.uom = dvt
-		p.save(ignore_permissions=True)
-	else:
-		frappe.get_doc({
-			"doctype": "Item Price",
-			"item_code": ma_mon,
-			"price_list": BANG_GIA_MUA,
-			"buying": 1,
-			"currency": "VND",
-			"uom": dvt,
-			"price_list_rate": gia,
-			"valid_from": nowdate(),
-		}).insert(ignore_permissions=True)
+	# #825: ghi dung bang gia ma don mua doc, khoa dong (mon, bang, don vi) nhu
+	# dong hoa don mua tu ghi; valid_from la hom nay nen dong nay duoc chon.
+	gia_mua.ghi_gia(
+		ma_mon, dvt, gia, nowdate(),
+		"Thu mua khai lại giá trên màn Bảng giá mua: từ %(cu)s thành %(moi)s mỗi %(dvt)s.",
+		"Thu mua khai giá trên màn Bảng giá mua: %(moi)s mỗi %(dvt)s.",
+	)
 
 	gia_kho = gia / hs if hs else gia
 	return {

@@ -487,6 +487,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_nhan_da_go_727,
 	# v821 mời khách thêm ngày sinh, tích Zalo nhận quà sinh nhật Club: ô ngày sinh giỏ hàng, banner Mời vào Club (anh Việt 15/12/2026).
 	thu_moi_club_821,
+	# v879 khối Thông báo vẽ thành thẻ ảnh bánh + nút Đặt bánh có vệt sáng (anh Việt chọn kiểu A 16/12/2026).
+	thu_thong_bao_the_879,
 	# v731 màu bánh Candle trên web (máy chủ chốt dòng màu) và lịch sử đơn thành viên đọc từ hoá đơn.
 	thu_mau_banh_731,
 	# v728 in sẵn trang một bánh, một ưu đãi, một vị trí tuyển; chân trang; llms.txt (anh Việt 07/12/2026).
@@ -539,6 +541,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_nhan_su_phan_2_794,
 	# v823 Ca phát sinh chuẩn 8 tiếng, không chờ duyệt, nhật ký sửa giờ (anh Việt 15/12/2026).
 	thu_cham_cong_823,
+	# v876 mạng Wifi điểm làm đổi, ghim lệch, chip Wifi không doạ (Test chấm công 16/12/2026).
+	thu_cham_cong_876,
 	# v797 đối soát nhà cung cấp: tải tay đã duyệt thôi báo thư chưa về; lượt mỗi giờ nối lại Chuyến đi (chị Dung 12/12/2026).
 	thu_doi_soat_tai_tay_795,
 	# v839 đối soát: dòng nguồn không nén chữ, ghi chú OnePay chưa có hoá đơn, Đọc lại tệp tải tay lỗi (chị Dung 16/12/2026).
@@ -582,12 +586,24 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_app_hd_sau_851,
 	# v859 Kế hoạch mua hàng bánh theo mùa, nhập công thức từ Excel (Thu mua đề xuất 16/12/2026).
 	thu_ke_hoach_mua_859,
+	# v880 Chụp trang sổ công thức thành phiếu đề xuất (anh Việt chọn 16/12/2026).
+	thu_doc_so_cong_thuc_880,
+	# v881 Kế hoạch mua hàng: cộng hao sơ chế, nguyên liệu chỉ trừ tồn Kho tổng (giám đốc chốt 16/12/2026).
+	thu_ke_hoach_mua_881,
 	# v838 sổ Thiết bị và bảo trì: tủ đông, tủ mát, máy lạnh của Kho (anh Việt chọn hướng B 16/12/2026, #804).
 	thu_bao_tri_838,
 	# v839 Việc cần làm: người mới, onboard bị trả lại chỉ tới người đề xuất; hồ sơ của bạn (Thu mua báo 16/12/2026).
 	thu_viec_dung_nguoi_839,
 	# v854 bản tin Có gì mới trong app, việc theo bộ phận, cùng nguồn _phien-ban.md (anh Việt 16/12/2026).
 	thu_ban_tin_847,
+	# v874 Bạn đồng hành, Đậu tích phước trên màn Chấm công (anh Việt duyệt 16/12/2026, PR 808).
+	thu_ban_dong_hanh_874,
+	# v877 món không theo dõi tồn có công thức (món nước D1) bán ra trừ thẳng nguyên liệu (Khải, anh Việt 16/12/2026).
+	thu_tru_nvl_cong_thuc_877,
+	# v883 nhận gộp theo nhà cung cấp, phiếu điều chuyển điền nhanh (anh Việt chọn A, B, C 16/12/2026).
+	thu_kho_nhan_chuyen_838,
+	# v884 một nguồn giá mua (Bảng giá nhập) và vai Thu mua gom một chỗ (anh Việt chốt 16/12/2026, #825).
+	thu_gia_mua_884,
 )
 
 

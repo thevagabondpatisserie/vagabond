@@ -607,7 +607,7 @@ sdKhai('xuat_huy', 'scrXkHuyNew', {
   luu: ['vagabond.xuat_kho.luu_xuat_huy']
 });
 sdKhai('dieu_chuyen', 'scrXkCkNew', {
-  ten: 'Phiếu điều chuyển', lay: function () { return sdChon(XK, ['gio', 'kho', 'khoNhan', 'ghiChu', 'yc']); },
+  ten: 'Phiếu điều chuyển', lay: function () { return sdChon(XK, ['gio', 'kho', 'khoNhan', 'ghiChu', 'yc', 'ycCh', 'ngayYc']); },
   dat: function (v) { sdGan(XK, v); }, tieuDe: function (v) { return v ? (v.gio || []).length + ' món' : ''; },
   luu: ['vagabond.xuat_kho.luu_dieu_chuyen']
 });
@@ -766,11 +766,21 @@ sdKhai('nhap_kho', 'scrRecvDoc', {
   ten: 'Nhập kho theo phiếu',
   lay: function () {
     if (!rcvD) return null;
-    return { anh1: rcvD.anh1, anh2: rcvD.anh2, scan: rcvD.scan,
+    return { anh1: rcvD.anh1, anh2: rcvD.anh2, scan: rcvD.scan, tat: rcvD.tat || {}, moi: rcvD.moi || {},
       lines: (rcvD.lines || []).map(function (x) { return { row: x.row, got: x.got, hsd: x.hsd, ok: x.ok }; }) };
   },
-  ghep: function (moi, v) { return sdGhepDong(moi, v, 'row'); },
-  ma: function (a) { return a[0] || ''; }, tieuDe: function () { return ''; }, luu: ['vagabond.nhan_hang.ghi_phieu_nhap']
+  ghep: function (moi, v) {
+    moi = sdGhepDong(moi, v, 'row');
+    /* v838: nhan gop nhieu phieu, giu lua chon "Khong ve lan nay" cua tung phieu. */
+    if (moi && v && v.tat && typeof v.tat === 'object') moi.tat = v.tat;
+    /* Codex #807: tep vua tai trong chuyen gop (gan cho moi phieu). */
+    if (moi && v && v.moi && typeof v.moi === 'object') moi.moi = v.moi;
+    return moi;
+  },
+  /* v838: man nhan ca chuyen nhieu phieu (args[0] la danh sach ten): khoa
+     ban nhap ghep ten cac phieu theo thu tu da xep. */
+  ma: function (a) { var x = a[0]; return Array.isArray(x) ? x.slice().sort().join('+') : (x || ''); },
+  tieuDe: function () { return ''; }, luu: ['vagabond.nhan_hang.ghi_phieu_nhap', 'vagabond.nhan_hang.ghi_nhieu_phieu']
 });
 sdKhai('nhan_hang', 'scrNhpDon', {
   ten: 'Nhận hàng theo đơn mua',
