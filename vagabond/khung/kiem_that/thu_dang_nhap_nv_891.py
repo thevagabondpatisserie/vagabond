@@ -33,10 +33,10 @@ def _so_trong():
 			return so9
 
 
-def _tk(ten, so9, bat=1, vai=()):
+def _tk(ten, so9, bat=1, vai=(), dang_so=None):
 	email = "%s-%s@kiem-thu.vi-du.vn" % (ten, so9)
 	u = frappe.get_doc({"doctype": "User", "email": email, "first_name": "Thử " + ten, "send_welcome_email": 0,
-		"enabled": 1, "user_type": "System User", "mobile_no": "0" + so9})
+		"enabled": 1, "user_type": "System User", "mobile_no": dang_so or ("0" + so9)})
 	u.flags.ignore_permissions = True
 	u.insert(ignore_permissions=True)
 	for v in vai:
@@ -142,8 +142,9 @@ def _chan_that():
 			la("%s: chặn, không mở phiên" % ten, (r.get("ly_do"), frappe.session.user), (ly, nguoi))
 		la("%s: mã không bị dùng" % ten, frappe.db.get_value("Vagabond OTP", m9, "da_dung"), 0)
 	s9 = _so_trong()
+	# User.mobile_no là khoá duy nhất trên v16: tài khoản thứ hai mang cùng số ở dạng khác (+84), như số lưu tay.
 	_tk("a", s9)
-	_tk("b", s9)
+	_tk("b", s9, dang_so="+84" + s9)
 	with _Phien():
 		r = nv.dang_nhap("0" + s9, "246810")
 		la("hai tài khoản cùng số", r.get("ly_do"), "nhieu")
