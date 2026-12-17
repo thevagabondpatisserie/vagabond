@@ -775,24 +775,21 @@ Từ khoá: pâtisserie university, patisserie university, học, đào tạo, t
 |---|---|---|
 | Mọi nhân viên | Chấm công (/cham-cong) | [[Pâtisserie University]], [[Chơi lượt hôm nay]], [[Câu tiếp theo]], [[Xong lượt]] |
 
-Một chương trình học chung cho mọi nhân viên, không chia theo bộ phận. Có ba bộ Dễ, Vừa, Khó, ứng với ba bậc Học việc, Vững nghề, Kèm người mới. Câu hỏi trộn nhiều chủ đề: thương hiệu, công thức, bảo quản, chào khách, nghi lễ, tiếng Anh ngành bánh, kiến thức chung.
+Một chương trình học chung cho mọi nhân viên, không chia theo bộ phận. Có ba bộ Dễ, Vừa, Khó, ứng với ba bậc Học việc, Vững nghề, Kèm người mới. Câu hỏi trộn nhiều chủ đề: thương hiệu, công thức, bảo quản, chào khách, nghi lễ, tiếng Anh ngành bánh.
 
 **Các bước**
 1. Mở Chấm công, bấm thẻ [[Pâtisserie University]] dưới Góc tĩnh.
-2. Màn chính hiện số ca liên tục, chiếc bánh ba tầng và bộ bạn đang học. Bấm [[Chơi lượt hôm nay]].
-3. Mỗi lượt có 3 câu. Chạm một đáp án, đáp án đúng và lời giải hiện ngay. Bấm [[Câu tiếp theo]], câu cuối bấm [[Xong lượt]].
-4. Mở lại trong ngày thì vẫn là 3 câu đó, câu nào xong rồi sẽ hiện kết quả.
+2. Bấm [[Chơi lượt hôm nay]]: mỗi lượt 3 câu. Chạm một đáp án, đáp án đúng và lời giải hiện ngay.
+3. Bấm [[Câu tiếp theo]], câu cuối bấm [[Xong lượt]]. Mở lại trong ngày thì vẫn là 3 câu đó.
 
 **Lưu ý**
-- Đây là phần học, chưa có bài thi lên bậc và chưa có thưởng. Hiện ai cũng học bộ Dễ.
-- Chuỗi không phạt: nghỉ một ngày không đứt chuỗi, bỏ lâu thì chuỗi về 0 và bắt đầu lại, không mất gì khác. Không có bảng xếp hạng.
-- Câu đã trả lời đúng sẽ không hỏi lại trong 14 ngày. Câu trả lời sai sẽ được hỏi lại ở lượt sau.
-- Chưa thấy câu hỏi nào: kho câu đang được soạn và duyệt, khi có câu sẽ hiện ngay.
+- Chưa có bài thi lên bậc, chưa có thưởng. Hiện ai cũng học bộ Dễ.
+- Chuỗi không phạt: nghỉ một ngày không đứt chuỗi, bỏ lâu thì về 0 rồi bắt đầu lại. Không xếp hạng.
+- Câu đúng 14 ngày sau mới hỏi lại, câu sai được hỏi lại sớm hơn.
+- Chưa thấy câu hỏi: kho câu đang được soạn và duyệt.
 
-**Cho người quản lý (cần quyền quản trị hệ thống)**
-- Câu hỏi nằm ở Desk, doctype Vagabond Cau Hoi Dao Tao. Nhập nhiều câu bằng Data Import. Mỗi câu có chủ đề, độ khó (de, vua, kho), 2 đến 4 lựa chọn, đáp án đúng (a, b, c, d) và lời giải.
-- Chỉ câu có trạng thái dung mới ra đề. Câu mới nhập để cho_duyet cho tới khi người phụ trách duyệt.
-- Câu hỏi về công thức không hỏi định lượng, để giữ bí mật của tiệm.
+**Người quản lý (quyền quản trị hệ thống)**
+Câu hỏi nằm ở Desk, doctype Vagabond Cau Hoi Dao Tao, nhập bằng Data Import. Chỉ câu trạng thái dung mới ra đề, câu mới để cho_duyet tới khi người phụ trách duyệt.
 
 ## Đăng ký ca
 Từ khoá: đăng ký ca, chọn ca, ca muốn làm, đăng ký lịch, nhận đăng ký
