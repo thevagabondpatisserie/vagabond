@@ -429,44 +429,6 @@ function mot(el, chon) { return el.querySelectorAll(chon)[0]; }
     bang('mở kịch bản khác: Mọi ngày', g2[g2.length - 1].ts.ky, '');
   });
 
-  /* v886 (anh Việt 17/12/2026, Codex #844 P1): nút Xem trước của kịch bản Mời khách thêm ngày
-     sinh. Mở màn thật, bấm nút trên thẻ qua trình xử lý của màn, đọc tấm hiện ra. */
-  function dlXemTruoc() {
-    var d = dlMau();
-    d.ds.push({ ma: 'moi_sinh_nhat', ten: 'Mời khách thêm ngày sinh', giai_thich: 'Gửi khách đã đồng ý mà chưa có ngày sinh.', km: 0, bat: 0, san_sang: 0,
-      ly_do: 'Kịch bản đang tắt.', ma_mau: '', mau_trang_thai: 'Chưa kiểm', mau_duyet: 0, xem_truoc: 1, nhac_lai_ngay: 180, nhan_nhac: 'KHÔNG GỬI LẠI TRONG (NGÀY)',
-      tran_ngay: 200, gio_tu: 8, gio_den: 20, ket_qua_luot: '', dem: {} });
-    return d;
-  }
-  var XT = { se_nhan: 880, so_ngay: 5, ten: 'Mời khách thêm ngày sinh', bat: 0,
-    dong: ['1.000 khách đã đồng ý nhận tin Zalo mà chưa có ngày sinh.', '120 khách đã nhận lời mời trong 180 ngày qua, chưa gửi lại.', 'Sẽ nhận tin: 880 khách.'] };
-
-  await ca('v886 Xem trước: chỉ thẻ có cờ máy chủ mới có nút; bấm trên thẻ gọi đúng hàm, tấm hiện số khách sẽ nhận và đúng câu máy chủ soạn, không lưu gì', async function () {
-    var m = dungMoi(QL, { ds_kich_ban: dlXemTruoc(), xem_truoc_kich_ban: XT });
-    await m.g.scrCrmZalo();
-    bang('chỉ một nút Xem trước, đúng thẻ', m.khung.querySelectorAll('[data-crmzlxt]').map(function (b) { return b.getAttribute('data-crmzlxt'); }), ['moi_sinh_nhat']);
-    bam(m, mot(m.khung, '[data-crmzlthe="moi_sinh_nhat"]').querySelector('[data-crmzlxt]'));
-    await choDen(function () { return !!sheet(m); });
-    bang('gọi đúng hàm và mã', goiTen(m, 'xem_truoc_kich_ban').map(function (x) { return x.ts; }), [{ ma: 'moi_sinh_nhat' }]);
-    var t = chu(sheet(m));
-    dung('số khách sẽ nhận', chu(mot(sheet(m), '[data-crmzlxtso]')).indexOf('880') >= 0 && t.indexOf('khách sẽ nhận tin') >= 0);
-    XT.dong.forEach(function (d) { dung('có câu: ' + d, t.indexOf(d) >= 0); });
-    dung('nói kịch bản đang tắt', t.indexOf('Kịch bản đang tắt') >= 0);
-    bang('không lưu gì', goiTen(m, 'luu_kich_ban').length, 0);
-    var x = dungMoi(SALES, { ds_kich_ban: (function () { var d = dlXemTruoc(); d.sua = 0; return d; })(), xem_truoc_kich_ban: XT });
-    await x.g.scrCrmZalo();
-    bang('vai chỉ xem vẫn có nút Xem trước', x.khung.querySelectorAll('[data-crmzlxt]').length, 1);
-  });
-
-  await ca('v886 Xem trước lỗi máy chủ: báo câu lỗi, không mở tấm', async function () {
-    var m = dungMoi(QL, { ds_kich_ban: dlXemTruoc(), xem_truoc_kich_ban: function () { throw new Error('Kịch bản này chưa có phần xem trước.'); } });
-    await m.g.scrCrmZalo();
-    bam(m, mot(m.khung, '[data-crmzlxt]'));
-    await choDen(function () { return m.toast.length > 0; });
-    dung('báo lỗi', m.toast.join(' ').indexOf('chưa có phần xem trước') >= 0);
-    dung('không mở tấm', !sheet(m));
-  });
-
   await ca('đường vào: thẻ Tin Zalo tự động có trong phân hệ Khách hàng, đường dẫn tin-zalo-tu-dong mở màn này', async function () {
     var nhom = TC.slice(TC.indexOf("k: 'KHG'"), TC.indexOf("k: 'KHG'") + 600);
     dung('có trong danh sách khoá của phân hệ', /keys: \[[^\]]*'CRMZL'/.test(nhom));

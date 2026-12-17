@@ -13,7 +13,6 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 
 ## v886
-- Mời khách thêm ngày sinh qua Zalo
 - Nhắc sinh nhật sắp tới qua Zalo
 
 ## v884

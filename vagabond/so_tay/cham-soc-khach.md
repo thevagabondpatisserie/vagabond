@@ -380,27 +380,6 @@ Từ khoá: nhắc sinh nhật, sinh nhật sắp tới, trước sinh nhật 7 
 - Lúc gửi hệ thống xem lại: khách rút đồng ý, vào Danh sách không quảng cáo hay sinh nhật đã qua thì bỏ qua.
 - Hai tin chạy độc lập. Đặt cùng số ngày thì khách nhận hai tin trong cùng một ngày.
 
-## Mời khách thêm ngày sinh qua Zalo
-Từ khoá: mời thêm ngày sinh, khách chưa có ngày sinh, quà sinh nhật Club, tin Zalo mời, xem trước số khách
-
-| Ai dùng | Màn hình | Nút chính |
-|---|---|---|
-| Quản lý Sales, Marketing | Tin Zalo tự động (/tin-zalo-tu-dong) | [[Xem trước]], [[Cài đặt]], [[Gửi thử]] |
-
-**Trước đây:** khách chưa có ngày sinh thì không nhận tin sinh nhật kèm voucher, không có tin tự động mời thêm ngày sinh.
-
-**Từ nay:** kịch bản Mời khách thêm ngày sinh gửi khách đã đồng ý nhận tin Zalo mà chưa có ngày sinh, mời vào trang thành viên thêm ngày sinh. Khách trong Danh sách không quảng cáo không nhận. Mỗi khách tối đa một tin trong 180 ngày, có trần tin mỗi ngày. Mặc định TẮT.
-
-**Bạn cần làm**
-1. Marketing đăng ký mẫu Zalo mời thêm ngày sinh (nút mở trang thành viên), chờ duyệt, lấy ID mẫu.
-2. Bấm [[Tin Zalo tự động]], thẻ Mời khách thêm ngày sinh, bấm [[Cài đặt]], dán mã mẫu, chọn trần tin mỗi ngày, bấm [[Lưu cài đặt]].
-3. Bấm [[Xem trước]] để biết bao nhiêu khách sẽ nhận. Xem trước không gửi tin nào.
-4. Bấm [[Gửi thử]] về số của mình rồi mới bật công tắc.
-
-**Lưu ý**
-- Ngay trước khi gửi, hệ thống xem lại: khách đã thêm ngày sinh, rút đồng ý hay vào Danh sách không quảng cáo thì bỏ qua.
-- Khách mua gần nhất gửi trước; hết trần ngày thì gửi tiếp các ngày sau.
-
 ## Đọc báo cáo ưu đãi Zalo thứ Hai
 Từ khoá: báo cáo ưu đãi, báo cáo tuần, hiệu quả voucher, mã đã dùng, doanh thu từ mã, nhóm đối chứng, Marketing
 
