@@ -229,10 +229,15 @@ def ghi_gia(ma_hang, dvt, gia, ngay, ghi_chu_sua, ghi_chu_them):
 	"""
 	bang = bang_gia_mua()
 	ngay = str(ngay)[:10]
-	co = frappe.get_all("Item Price", filters={"item_code": ma_hang, "price_list": bang, "uom": dvt,
+	# Codex #840: chỉ xét dòng đã có hiệu lực tại mốc khai (ngày khai, không sớm
+	# hơn hôm nay). Dòng giá tương lai (áp dụng từ tháng sau) không phải dòng
+	# đang được đọc: khai giá hôm nay bằng giá tương lai vẫn phải ghi dòng hôm nay.
+	moc = max(ngay, str(nowdate())[:10])
+	co = [r for r in frappe.get_all("Item Price", filters={"item_code": ma_hang, "price_list": bang, "uom": dvt,
 		"supplier": ["is", "not set"], "customer": ["is", "not set"], "batch_no": ["is", "not set"]},
 		fields=["name", "price_list_rate", "valid_from", "valid_upto", "modified"],
-		order_by="valid_from desc, modified desc", limit_page_length=1)
+		order_by="valid_from desc, modified desc", limit_page_length=0)
+		if not r.get("valid_from") or str(r.get("valid_from"))[:10] <= moc][:1]
 	if co:
 		r = co[0]
 		cu = flt(r.get("price_list_rate"))

@@ -363,10 +363,13 @@ def _luu_roi_doc(dong, ghi, quy_doi=(("BOT", "Kg", 1000),)):
 		set_value = staticmethod(b.set_value)
 
 	frappe.get_all, frappe.get_doc, frappe.db = b.get_all, b.get_doc, _DB()
+	cu_nd = G.nowdate
+	G.nowdate = lambda: HOM  # hôm nay của các ca là HOM (giá tương lai tính từ đây)
 	try:
 		kq = [G.ghi_gia("BOT", dvt, gia, ngay, "sửa %(cu)s %(moi)s %(dvt)s", "thêm %(moi)s %(dvt)s") for dvt, gia, ngay in ghi]
 		return kq, G.gia_kho(["BOT"], hom_nay=HOM)["BOT"]["gia"], b.dong
 	finally:
+		G.nowdate = cu_nd
 		for k, v in cu.items():
 			setattr(frappe, k, v)
 
@@ -445,3 +448,19 @@ def _gia_von_tam_cung_ngay():
 	la("giá vốn tạm lấy dòng Kg ghi sau", g, {"BOT": 30.0})
 	dung("gia_von_tam không tự đọc Item Price cho bộ chọn",
 		"gia_mua.doc_bang(" in _doc("gia_von_tam.py") and "chon_gia_ap_dung(dong" not in _doc("gia_von_tam.py"))
+
+
+@ca("v884 Codex #840: đã có dòng giá tương lai cùng đơn vị, khai hôm nay đúng giá tương lai thì vẫn ghi dòng hôm nay, đọc lại ra giá vừa khai")
+def _co_dong_tuong_lai():
+	tl = "2027-01-01"
+	kq, gia, dong = _luu_roi_doc([{"uom": "Gram", "price_list_rate": 25, "valid_from": "2026-12-01"},
+		{"uom": "Gram", "price_list_rate": 40, "valid_from": tl}], [("Gram", 40, HOM)])
+	la("sửa dòng đang hiệu lực", kq, ["sua"])
+	la("đọc lại ra 40 đ", gia, 40.0)
+	la("dòng tương lai giữ nguyên", [(r["price_list_rate"], r["valid_from"]) for r in dong if r["valid_from"] == tl], [(40, tl)])
+	kq, gia, dong = _luu_roi_doc([{"uom": "Gram", "price_list_rate": 40, "valid_from": tl}], [("Gram", 40, HOM)])
+	la("chỉ có dòng tương lai: thêm dòng hôm nay", (kq, gia, len(dong)), (["them"], 40.0, 2))
+	kq, gia, dong = _luu_roi_doc([{"uom": "Gram", "price_list_rate": 25, "valid_from": "2026-12-01"},
+		{"uom": "Gram", "price_list_rate": 40, "valid_from": tl}], [("Gram", 30, HOM)])
+	la("khai giá khác: không ghi đè giá tương lai", ([(r["price_list_rate"], r["valid_from"]) for r in dong if r["valid_from"] == tl], gia), ([(40, tl)], 30.0))
+
