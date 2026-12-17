@@ -5,9 +5,10 @@
  "description": "Mỗi dòng là một lần Meta trừ tiền thẻ công ty, máy đọc từ nhật ký tài khoản quảng cáo hay thư biên lai ở hộp hoadon@ (v890). Marketing lập hồ sơ, kế toán duyệt. Hồ sơ không ghi sổ: chi phí vào sổ bằng bút toán tháng ở Đối soát chi phí Meta.",
  "doctype": "DocType",
  "engine": "InnoDB",
- "field_order": ["ma_gd", "luc_tru", "so_tien", "tien_te", "the", "tham_chieu", "tai_khoan_qc", "cb1", "trang_thai", "nguon", "khoa_the", "canh_bao", "sb_hs", "bien_lai", "thu_bien_lai", "ghi_chu", "nguoi_lap", "luc_lap", "cb2", "nguoi_duyet", "luc_duyet", "ly_do_tra", "sb_goc", "du_lieu_goc"],
+ "field_order": ["ma_gd", "ma_tam", "luc_tru", "so_tien", "tien_te", "the", "tham_chieu", "tai_khoan_qc", "cb1", "trang_thai", "nguon", "khoa_the", "canh_bao", "sb_hs", "bien_lai", "thu_bien_lai", "ghi_chu", "nguoi_lap", "luc_lap", "cb2", "nguoi_duyet", "luc_duyet", "ly_do_tra", "sb_goc", "du_lieu_goc"],
  "fields": [
   {"fieldname": "ma_gd", "fieldtype": "Data", "label": "ID giao dịch Meta", "reqd": 1, "unique": 1, "read_only": 1, "in_list_view": 1},
+  {"fieldname": "ma_tam", "fieldtype": "Data", "label": "Khoá tạm của nhật ký Meta", "read_only": 1, "search_index": 1, "description": "Nhật ký Meta không có ID giao dịch thì máy dùng giờ trừ và số tiền làm khoá tạm; hồ sơ hợp nhất với ID thật giữ khoá tạm ở đây."},
   {"fieldname": "luc_tru", "fieldtype": "Datetime", "label": "Meta trừ lúc", "read_only": 1, "in_list_view": 1, "search_index": 1},
   {"fieldname": "so_tien", "fieldtype": "Float", "label": "Số tiền", "read_only": 1, "in_list_view": 1},
   {"fieldname": "tien_te", "fieldtype": "Data", "label": "Tiền tệ", "read_only": 1},
@@ -33,7 +34,7 @@
   {"fieldname": "du_lieu_goc", "fieldtype": "Long Text", "label": "Nhật ký Meta (gốc)", "read_only": 1}
  ],
  "links": [],
- "modified": "2026-12-17 16:30:00.000000",
+ "modified": "2026-12-17 17:30:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Meta Tru The",

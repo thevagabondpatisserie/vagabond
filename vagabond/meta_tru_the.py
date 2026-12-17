@@ -33,7 +33,7 @@ Phần THUẦN đứng trước, phần chạm hệ sau.
 import html as _html
 import json
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 DT = "Vagabond Meta Tru The"
 CAI_DAT = "Vagabond Settings"
@@ -52,6 +52,8 @@ SU_KIEN_TRU = ("ad_account_billing_charge",)
 KHONG_SO_LE = {"VND", "JPY", "KRW", "CLP", "ISK", "PYG", "TWD", "HUF", "IDR", "COP"}
 SO_NGAY_DOC = 45
 SO_NGAY_KHOP = 4
+# Mốc đọc bù nhật ký theo từng tài khoản (bảng giá trị chung của Frappe).
+KHOA_BU = "vgb_meta_tru_the_bu:"
 TOI_DA_TRANG = 50
 
 VAI_LAP = {"Marketing", "System Manager", "Giám đốc", "AP Giám đốc"}
@@ -243,6 +245,63 @@ def gop(cu, moi):
 	return doi, lech
 
 
+def la_ma_tam(ma):
+	"""Khoá tạm (nhật ký Meta không có ID giao dịch). THUẦN."""
+	return str(ma or "").startswith("tam-")
+
+
+def _giay(luc):
+	try:
+		return datetime.strptime(str(luc or "")[:19], "%Y-%m-%d %H:%M:%S")
+	except ValueError:
+		try:
+			return datetime.strptime(str(luc or "")[:10], "%Y-%m-%d")
+		except ValueError:
+			return None
+
+
+def _tk(x):
+	return re.sub(r"^act_", "", str(x or "").strip().lower())
+
+
+def chon_cung_lan(lan, ung_vien, so_ngay=2):
+	"""Codex #850: một lần trừ tiền đã có hồ sơ ở khoá khác (khoá tạm của nhật ký
+	Meta và ID thật của thư biên lai). THUẦN. Cùng số tiền (lệch tối đa 0,5),
+	cùng tiền tệ và tài khoản khi hai bên đều có, giờ trừ cách nhau tối đa
+	so_ngay ngày. Chỉ trả tên khi đúng MỘT bản khớp, không đoán."""
+	t = lan.get("so_tien")
+	g = _giay(lan.get("luc_tru"))
+	if not t or g is None:
+		return None
+	ra = []
+	for u in ung_vien or []:
+		if not u.get("so_tien") or abs(float(u["so_tien"]) - float(t)) > 0.5:
+			continue
+		if lan.get("tien_te") and u.get("tien_te") and str(lan["tien_te"]).upper() != str(u["tien_te"]).upper():
+			continue
+		if lan.get("tai_khoan_qc") and u.get("tai_khoan_qc") and _tk(lan["tai_khoan_qc"]) != _tk(u["tai_khoan_qc"]):
+			continue
+		gu = _giay(u.get("luc_tru"))
+		if gu is None or abs((gu - g).total_seconds()) > so_ngay * 86400:
+			continue
+		ra.append(u.get("name"))
+	return ra[0] if len(ra) == 1 else None
+
+
+def tu_ngay_doc(den, so_ngay, tu_ngay_cfg, da_bu):
+	"""Ngày bắt đầu đọc nhật ký của MỘT tài khoản. THUẦN. Chưa đọc bù thành công
+	từ đúng ngày bắt đầu ở Cài đặt (da_bu khác chuỗi ngày đó) thì đọc từ ngày
+	bắt đầu; đã bù rồi thì chỉ đọc so_ngay ngày gần đây (không sớm hơn ngày bắt
+	đầu). Codex #850: mốc bù theo từng tài khoản, không theo số hồ sơ đã có."""
+	tu = date.fromisoformat(str(den)[:10]) - timedelta(days=int(so_ngay))
+	if not tu_ngay_cfg:
+		return tu
+	bd = date.fromisoformat(str(tu_ngay_cfg)[:10])
+	if str(da_bu or "") != str(bd):
+		return bd
+	return max(tu, bd)
+
+
 def khop_the(lan, gd_the, da_dung=None):
 	"""Tìm giao dịch thẻ (khoá chi_phi_meta.gop_giao_dich) của một lần trừ tiền.
 	THUẦN.
@@ -368,6 +427,10 @@ def _ghi_lan(lan, tai_khoan_qc=None, lan_thu=0):
 	if tai_khoan_qc and not lan.get("tai_khoan_qc"):
 		lan = dict(lan, tai_khoan_qc=tai_khoan_qc)
 	ten = frappe.db.get_value(DT, {"ma_gd": ma}, "name", for_update=True)
+	if not ten and la_ma_tam(ma):
+		ten = frappe.db.get_value(DT, {"ma_tam": ma}, "name", for_update=True)
+	if not ten:
+		ten = _hop_nhat(ma, lan)
 	if ten:
 		cu = frappe.db.get_value(DT, ten, ["luc_tru", "so_tien", "tien_te", "tham_chieu", "the", "tai_khoan_qc", "du_lieu_goc", "nguon"], as_dict=True)
 		doi, lech = gop(cu, lan)
@@ -390,6 +453,36 @@ def _ghi_lan(lan, tai_khoan_qc=None, lan_thu=0):
 		frappe.db.rollback(save_point="vgb_meta_tru_the")
 		return _ghi_lan(lan, tai_khoan_qc, 1)
 	return d.name, True
+
+
+_COT_KHOP = ["name", "ma_gd", "so_tien", "tien_te", "luc_tru", "tai_khoan_qc"]
+
+
+def _hop_nhat(ma, lan):
+	"""Codex #850: cùng một lần trừ tiền đến bằng hai khoá. ID thật tới sau khoá
+	tạm thì đổi hồ sơ tạm sang ID thật (giữ khoá tạm ở ô ma_tam để lượt sau vẫn
+	nhận ra). Khoá tạm tới sau ID thật thì ghi khoá tạm vào hồ sơ thật chưa có
+	khoá tạm. Chỉ hợp nhất khi khớp đúng một hồ sơ. Trả tên hồ sơ hay None."""
+	if la_ma_tam(ma):
+		uv = frappe.get_all(DT, filters={"ma_gd": ["not like", "tam-%"], "ma_tam": ["is", "not set"],
+			"so_tien": ["between", [float(lan.get("so_tien") or 0) - 0.5, float(lan.get("so_tien") or 0) + 0.5]]},
+			fields=_COT_KHOP, limit_page_length=0)
+		ten = chon_cung_lan(lan, uv)
+		if ten:
+			if frappe.db.get_value(DT, ten, "ma_tam", for_update=True):
+				return None
+			frappe.db.set_value(DT, ten, "ma_tam", ma)
+		return ten
+	uv = frappe.get_all(DT, filters={"ma_gd": ["like", "tam-%"],
+		"so_tien": ["between", [float(lan.get("so_tien") or 0) - 0.5, float(lan.get("so_tien") or 0) + 0.5]]},
+		fields=_COT_KHOP, limit_page_length=0)
+	ten = chon_cung_lan(lan, uv)
+	if ten:
+		cu = frappe.db.get_value(DT, ten, ["name", "ma_gd"], as_dict=True, for_update=True)
+		if not cu or not la_ma_tam(cu.ma_gd):
+			return None
+		frappe.db.set_value(DT, ten, {"ma_gd": ma, "ma_tam": cu.ma_gd})
+	return ten
 
 
 def doc_nhat_ky(tk, ma, phien, tu, den):
@@ -428,17 +521,19 @@ def dong_bo(so_ngay=SO_NGAY_DOC):
 	ma = Q._ma()
 	phien = Q._phien_ban()
 	den = getdate(nowdate())
-	tu = add_days(den, -int(so_ngay))
-	if cfg.get("tu_ngay"):
-		# Lần đầu (chưa có lần trừ nào) đọc bù từ ngày bắt đầu ở Cài đặt (anh Việt muốn có cả tháng cũ).
-		tu = getdate(cfg["tu_ngay"]) if not frappe.db.count(DT) else max(tu, getdate(cfg["tu_ngay"]))
 	kq = {}
 	for tk in cfg["tai_khoan"]:
 		try:
+			# Đọc bù từ ngày bắt đầu ở Cài đặt cho tới khi tài khoản này đọc bù thành công
+			# một lần (anh Việt muốn có cả tháng cũ). Mốc giữ theo từng tài khoản.
+			khoa_bu = KHOA_BU + tk
+			tu = tu_ngay_doc(den, so_ngay, cfg.get("tu_ngay"), frappe.db.get_global(khoa_bu))
 			moi = 0
 			for lan in doc_nhat_ky(tk, ma, phien, tu, add_days(den, 1)):
 				_ten, la_moi = _ghi_lan(lan, tk)
 				moi += 1 if la_moi else 0
+			if cfg.get("tu_ngay"):
+				frappe.db.set_global(khoa_bu, str(getdate(cfg["tu_ngay"])))
 			frappe.db.commit()
 			kq[tk] = moi
 		except Q.LoiMeta as e:

@@ -162,3 +162,47 @@ def _man_ho_so():
 	la("đồng ý thì duyệt đúng hồ sơ", (k["so_duyet"], k["duyet_ten"]), (1, "HS-META-GIA-1"))
 	la("lý do trống thì không gửi", k["tra_rong"], 0)
 	la("trả lại kèm lý do", k["tra"], [{"ten": "HS-META-GIA-1", "ly_do": "Thiếu PDF"}])
+
+
+@ca("v890 Codex #850: ghi chú đang gõ còn nguyên sau Đính biên lai; rời màn mở lại thì máy hỏi và điền lại, gửi xong xoá nháp")
+def _man_nhap():
+	g = _kq()["giu_ghi_chu"]
+	dung("không lỗi: %s" % g.get("loi"), "loi" not in g)
+	la("đính đúng tệp vào đúng hồ sơ", g["gan"], [{"ten": "HS-META-GIA-1", "tep": "FILE-GIA-1"}])
+	la("màn đã vẽ lại", g["xem"], 2)
+	la("ghi chú còn nguyên", g["ghi_chu"], "Chiến dịch giả")
+	n = _kq()["nhap"]
+	dung("không lỗi: %s" % n.get("loi"), "loi" not in n)
+	dung("bản nháp lưu trên máy", n["co_luu"])
+	dung("mở lại thì hỏi làm tiếp", any("đang soạn dở" in str(x) for x in n["hoi"]))
+	la("điền lại ghi chú", n["mo_lai"], "Nháp chưa gửi")
+	la("gửi đúng ghi chú", n["gui"], ["Nháp chưa gửi"])
+	la("gửi xong xoá nháp", n["con_nhap"], None)
+
+
+def _u(ten, ma, tien, luc, tk="act_111", tt="VND"):
+	return {"name": ten, "ma_gd": ma, "so_tien": tien, "luc_tru": luc, "tai_khoan_qc": tk, "tien_te": tt}
+
+
+@ca("v890 Codex #850: khoá tạm và ID thật của cùng một lần trừ tiền chỉ hợp nhất khi khớp đúng một hồ sơ")
+def _cung_lan():
+	lan = {"ma_gd": MA, "so_tien": 16500000, "luc_tru": "2026-12-16 14:20:00", "tai_khoan_qc": "111", "tien_te": "VND"}
+	tam = [_u("A", "tam-20261216140500-16500000", 16500000, "2026-12-16 14:05:00")]
+	la("khớp một bản tạm (tài khoản có hay không act_)", M.chon_cung_lan(lan, tam), "A")
+	la("khác số tiền", M.chon_cung_lan(lan, [_u("A", "tam-1", 16400000, "2026-12-16 14:05:00")]), None)
+	la("cách hơn 2 ngày", M.chon_cung_lan(lan, [_u("A", "tam-1", 16500000, "2026-12-13 14:05:00")]), None)
+	la("khác tài khoản", M.chon_cung_lan(lan, [_u("A", "tam-1", 16500000, "2026-12-16 14:05:00", tk="act_222")]), None)
+	la("khác tiền tệ", M.chon_cung_lan(lan, [_u("A", "tam-1", 16500000, "2026-12-16 14:05:00", tt="USD")]), None)
+	hai = tam + [_u("B", "tam-20261216150000-16500000", 16500000, "2026-12-16 15:00:00")]
+	la("hai bản cùng tiền cùng ngày thì không đoán", M.chon_cung_lan(lan, hai), None)
+	la("thiếu giờ thì không đoán", M.chon_cung_lan(dict(lan, luc_tru=""), tam), None)
+	dung("nhận ra khoá tạm", M.la_ma_tam("tam-1") and not M.la_ma_tam(MA))
+
+
+@ca("v890 Codex #850: mốc đọc bù nhật ký theo từng tài khoản, không theo số hồ sơ đã có")
+def _doc_bu():
+	la("chưa bù thì đọc từ ngày bắt đầu", str(M.tu_ngay_doc("2026-12-17", 45, "2026-06-01", None)), "2026-06-01")
+	la("đã bù đúng ngày thì 45 ngày", str(M.tu_ngay_doc("2026-12-17", 45, "2026-06-01", "2026-06-01")), "2026-11-02")
+	la("đổi ngày bắt đầu sớm hơn thì bù lại", str(M.tu_ngay_doc("2026-12-17", 45, "2026-01-01", "2026-06-01")), "2026-01-01")
+	la("ngày bắt đầu gần hơn 45 ngày", str(M.tu_ngay_doc("2026-12-17", 45, "2026-12-10", "2026-12-10")), "2026-12-10")
+	la("không có ngày bắt đầu", str(M.tu_ngay_doc("2026-12-17", 45, None, None)), "2026-11-02")

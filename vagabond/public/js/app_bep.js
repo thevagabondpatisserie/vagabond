@@ -65398,6 +65398,13 @@ sdKhai('bao_tri_ghi', 'scrTbiGhi', {
 });
 /* v622: hai màn lập phiếu của Tuyển dụng (60-tuyen-dung.js, đứng sau 48 nên
    ghép bằng dat() vào biến khôi phục, màn tự ghép lúc dựng trạng thái). */
+/* v890 Codex #850: hồ sơ trừ tiền Meta (80-chi-phi-meta.js, đứng sau 48). Chỉ có ô ghi chú
+   #qmtGc của Marketing, đi theo số liệu ô. Gửi duyệt thành công là xong nháp. */
+sdKhai('meta_tru_the', 'qmtHoSo', {
+  ten: 'Hồ sơ trừ tiền thẻ', phat: 1, ma: function (a) { return a[0] || ''; },
+  tieuDe: function (v, o) { return (o && o['#qmtGc']) ? String(o['#qmtGc']).slice(0, 60) : 'Hồ sơ trừ tiền Meta'; },
+  luu: ['vagabond.meta_tru_the.lap_ho_so']
+});
 sdKhai('vi_tri_tuyen', 'scrTdViTri', {
   ten: 'Vị trí tuyển dụng', phat: 1, lay: function () { return tdVtTay; }, dat: function (v) { tdVtKhoiPhuc = v; },
   ma: function (a) { return a[0] || ''; }, tieuDe: sdTieuDe('tieu_de', '#tdTen'), luu: ['vagabond.tuyen_dung.luu_vi_tri']
@@ -65542,6 +65549,7 @@ scrDxSua = sdBoc('de_xuat_ct', 'scrDxSua', scrDxSua);
 scrDxmPhieu = sdBoc('de_xuat_mon', 'scrDxmPhieu', scrDxmPhieu);
 scrTbiSua = sdBoc('thiet_bi', 'scrTbiSua', scrTbiSua);
 scrTbiGhi = sdBoc('bao_tri_ghi', 'scrTbiGhi', scrTbiGhi);
+qmtHoSo = sdBoc('meta_tru_the', 'qmtHoSo', qmtHoSo);
 hoanMoForm = sdBocHop('hoan_tien', 'hoanMoForm', hoanMoForm);
 hoanMoFormDu = sdBocHop('hoan_du', 'hoanMoFormDu', hoanMoFormDu);
 hoanMoFormHuy = sdBocHop('hoan_huy', 'hoanMoFormHuy', hoanMoFormHuy);
@@ -86919,6 +86927,9 @@ async function qmtUpTep(f) {
   if (!r.ok || !j.message || !j.message.name) throw new Error('Máy chủ không nhận tệp (mã ' + r.status + ').');
   return j.message.name;
 }
+/* Codex #850: ghi chú Marketing đang gõ, giữ qua lần vẽ lại sau khi đính biên lai
+   (ghi chú chưa gửi lên máy chủ). Bản nháp tự lưu khi rời màn nằm ở 48-ban-soan-do.js. */
+var QMT_GC_GIU = null;
 async function qmtHoSo(ten) {
   var tieuDe = 'Hồ sơ trừ tiền Meta', conMan = vgbManNay(qmtHoSo), d, b;
   frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang mở hồ sơ...</div></div>');
@@ -86932,6 +86943,8 @@ async function qmtHoSo(ten) {
   if (!conMan()) return;
   function dong(k, v) { return '<div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #f2f4f7;font-size:14px"><span style="flex:0 0 118px;color:#667085">' + k + '</span><span style="flex:1;min-width:0;font-weight:600;word-break:break-word">' + v + '</span></div>'; }
   var sua = d.duoc_lap;
+  var gcGiu = (QMT_GC_GIU && QMT_GC_GIU.ten === ten) ? QMT_GC_GIU.v : null;
+  QMT_GC_GIU = null;
   var html = '<div style="display:flex;justify-content:space-between;align-items:center;margin:0 2px 8px"><b style="font-size:15px">' + h(d.name) + '</b>' + qcmChipMau(QMT_TT, d.trang_thai) + '</div>' +
     (d.trang_thai === 'Trả lại' && d.ly_do_tra ? '<div style="background:#fef3f2;color:#b42318;border-radius:12px;padding:9px 12px;font-size:13.5px;margin:0 0 8px">Kế toán trả lại: ' + h(d.ly_do_tra) + '</div>' : '') +
     (d.canh_bao ? '<div style="background:#fffaeb;color:#b54708;border-radius:12px;padding:9px 12px;font-size:13.5px;margin:0 0 8px">' + h(d.canh_bao) + '</div>' : '') +
@@ -86955,7 +86968,7 @@ async function qmtHoSo(ten) {
     (sua || d.duoc_duyet ? '<button type="button" id="qmtTep" style="min-height:44px;border:1.5px solid #e5e7eb;background:#fff;border-radius:12px;padding:0 12px;font:inherit;font-size:13.5px;font-weight:700">' + (d.bien_lai ? 'Đổi biên lai' : 'Đính biên lai') + '</button>' : '') +
     '</div><div style="font-size:13px;color:#475467;margin-top:6px;line-height:1.45">Thư biên lai Meta về hộp hoadon@ thì máy tự đính. Chưa có thư thì bấm Mở trên Meta, tải PDF ở dòng giao dịch rồi bấm Đính biên lai.</div></div>' +
     '<div class="sec">Ghi chú</div>' +
-    (sua ? '<textarea id="qmtGc" rows="2" placeholder="Ví dụ: chiến dịch Noel, Bûche" style="width:100%;box-sizing:border-box;min-height:56px;border:1px solid #d0d5dd;border-radius:12px;padding:10px 12px;font:inherit;font-size:14px">' + h(d.ghi_chu) + '</textarea>'
+    (sua ? '<textarea id="qmtGc" rows="2" placeholder="Ví dụ: chiến dịch Noel, Bûche" style="width:100%;box-sizing:border-box;min-height:56px;border:1px solid #d0d5dd;border-radius:12px;padding:10px 12px;font:inherit;font-size:14px">' + h(gcGiu != null ? gcGiu : d.ghi_chu) + '</textarea>'
       : '<div class="card" style="padding:11px 12px;font-size:14px;color:#374151">' + (d.ghi_chu ? h(d.ghi_chu) : 'Không có ghi chú') + '</div>');
   var nut = '';
   if (sua) nut = '<button class="btn" id="qmtGui" style="width:100%;min-height:50px;margin:0">' + (d.trang_thai === 'Trả lại' ? 'Gửi duyệt lại' : 'Gửi duyệt') + '</button>';
@@ -86968,7 +86981,12 @@ async function qmtHoSo(ten) {
     inp.onchange = async function () {
       var f = inp.files && inp.files[0]; inp.remove(); if (!f) return;
       tep.disabled = true;
-      try { var ma = await qmtUpTep(f); await api(QMT_P + 'gan_bien_lai', { ten: ten, tep: ma }); toast('Đã đính biên lai.'); return qmtHoSo(ten); }
+      try {
+        var ma = await qmtUpTep(f); await api(QMT_P + 'gan_bien_lai', { ten: ten, tep: ma }); toast('Đã đính biên lai.');
+        var gcO = document.getElementById('qmtGc');
+        if (gcO) QMT_GC_GIU = { ten: ten, v: gcO.value };
+        return qmtHoSo(ten);
+      }
       catch (e) { tep.disabled = false; toast(errMsg(e)); }
     };
     document.body.appendChild(inp); inp.click();
@@ -86977,7 +86995,7 @@ async function qmtHoSo(ten) {
   if (gui) gui.onclick = async function () {
     gui.disabled = true;
     var gc = document.getElementById('qmtGc');
-    try { await api(QMT_P + 'lap_ho_so', { ten: ten, ghi_chu: gc ? gc.value : '' }); toast('Đã gửi kế toán duyệt.'); return qmtHoSo(ten); }
+    try { await api('vagabond.meta_tru_the.lap_ho_so', { ten: ten, ghi_chu: gc ? gc.value : '' }); toast('Đã gửi kế toán duyệt.'); return qmtHoSo(ten); }
     catch (e) { gui.disabled = false; toast(errMsg(e)); }
   };
   var du = document.getElementById('qmtDuyet');

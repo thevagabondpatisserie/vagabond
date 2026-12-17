@@ -127,9 +127,42 @@ async function caKeToan() {
   return { khong_gui: khongGui, chua_bl_huy_thi_khong_duyet: huy, so_duyet: duyet.length, duyet_ten: duyet[0] && duyet[0].a.ten,
     tra_rong: traRong, tra: tra.map(x => x.a) };
 }
+/* Codex #850: Marketing gõ ghi chú rồi Đính biên lai: màn vẽ lại vẫn giữ chữ đang gõ. */
+async function caGiuGhiChu() {
+  const s = mayChu(hs('Chưa lập', 1, 0, false)), a = appMoi(s);
+  a.chay('qmtUpTep = function () { return Promise.resolve("FILE-GIA-1"); };');
+  await a.mo('qmtHoSo("HS-META-GIA-1")');
+  a.tim('#qmtGc').value = 'Chiến dịch giả';
+  await a.bam('#qmtTep');
+  const cac = a.tl.body.querySelectorAll('input');
+  let inp = null;
+  for (let i = 0; i < cac.length; i++) if (String(cac[i].type) === 'file') inp = cac[i];
+  if (!inp) throw new Error('không thấy ô chọn tệp');
+  inp.files = [{ name: 'bien-lai-gia.pdf' }];
+  await inp.onchange(); await nghi(); await nghi();
+  const gan = s.lan('vagabond.meta_tru_the.gan_bien_lai');
+  return { gan: gan.map(x => x.a), ghi_chu: a.tim('#qmtGc') ? a.tim('#qmtGc').value : null, xem: s.lan('vagabond.meta_tru_the.xem').length };
+}
+/* Codex #850: rời màn rồi mở lại hồ sơ: máy hỏi mở tiếp và điền lại ghi chú; gửi duyệt xong thì xoá nháp. */
+async function caNhap() {
+  const s = mayChu(hs('Chưa lập', 1, 0, true)), a = appMoi(s);
+  await a.mo('go(function () { return qmtHoSo("HS-META-GIA-1"); })');
+  a.tim('#qmtGc').value = 'Nháp chưa gửi';
+  a.chay('sdLuuNgay();');
+  await a.mo('QCM.tab = "the"; go(scrQcMeta)');
+  const khoa = 'vgbSoanDo:mkt@vagabond.invalid:meta_tru_the:HS-META-GIA-1';
+  const luu = a.g.localStorage.getItem(khoa);
+  a.g.__dapChon.push('tiep');
+  await a.mo('go(function () { return qmtHoSo("HS-META-GIA-1"); })');
+  const hoi = a.g.__hoi.map(x => x.t);
+  const mo_lai = a.tim('#qmtGc') ? a.tim('#qmtGc').value : null;
+  await a.bam('#qmtGui');
+  return { co_luu: !!(luu && luu.indexOf('Nháp chưa gửi') >= 0), hoi: hoi, mo_lai: mo_lai,
+    gui: s.lan('vagabond.meta_tru_the.lap_ho_so').map(x => x.a.ghi_chu), con_nhap: a.g.localStorage.getItem(khoa) };
+}
 (async () => {
   const kq = {};
-  for (const [ten, f] of [['ca_loat', caCaLoat], ['huy_ca_loat', caHuyCaLoat], ['gui', caGui], ['ke_toan', caKeToan]]) {
+  for (const [ten, f] of [['ca_loat', caCaLoat], ['huy_ca_loat', caHuyCaLoat], ['gui', caGui], ['ke_toan', caKeToan], ['giu_ghi_chu', caGiuGhiChu], ['nhap', caNhap]]) {
     try { kq[ten] = await f(); } catch (e) { kq[ten] = { loi: String(e && e.stack || e) }; }
   }
   process.stdout.write(JSON.stringify(kq));

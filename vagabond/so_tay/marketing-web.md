@@ -1450,6 +1450,8 @@ Mỗi lần Meta trừ tiền thẻ công ty là một dòng. Máy đọc nhật
 
 Hồ sơ không ghi sổ. Chi phí Meta vẫn vào sổ bằng bút toán tháng ở Đối soát chi phí Meta.
 
+Ghi chú đang gõ dở được máy tự lưu trên máy. Rời màn rồi mở lại hồ sơ thì máy hỏi có làm tiếp không; bấm Đính biên lai giữa chừng cũng không mất chữ.
+
 | Máy báo | Cách gỡ |
 |---|---|
 | Đọc chi phí Meta đang tắt | Quản trị bật ở Cài đặt, mục Chi phí quảng cáo Meta |

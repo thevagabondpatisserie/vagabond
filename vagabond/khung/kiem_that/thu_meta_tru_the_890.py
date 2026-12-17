@@ -138,3 +138,71 @@ def _viec_va_man():
 	la("khớp giao dịch thẻ giả theo số tham chiếu", r and r[0]["khoa_the"], "the890:1")
 	la("chữ sao kê thẻ", r and r[0]["the_khop"], "Khớp sao kê thẻ 17/12")
 	dung("đường mở Meta theo tài khoản", "asset_id=" in x["link_meta"])
+
+
+@ca("v890 Codex #850: khoá tạm của nhật ký và ID thật của thư cùng một lần trừ tiền thành MỘT hồ sơ, theo cả hai thứ tự")
+def _hop_nhat():
+	ma3, ma4 = "89000000000000005-89000000000000006", "89000000000000007-89000000000000008"
+	nk = lambda tien, gio: M.doc_hoat_dong({"event_type": "ad_account_billing_charge", "event_time": gio,
+		"extra_data": '{"currency": "VND", "new_value": %d}' % tien})
+	# Nhật ký (khoá tạm) tới trước, thư (ID thật) tới sau.
+	t1, moi = M._ghi_lan(nk(8912345, "2026-12-15T03:00:00+0000"), "act_890000000000001")
+	dung("tạo hồ sơ tạm", moi and M.la_ma_tam(frappe.db.get_value(M.DT, t1, "ma_gd")))
+	_DA_TAO.append((M.DT, t1))
+	hoa_don_thu.xu_ly_thu(_thu(ma3, "8.912.345 ₫"), "890004")
+	la("thư bổ sung vào hồ sơ tạm", _ten(ma3), t1)
+	d = frappe.get_doc(M.DT, t1)
+	dung("giữ khoá tạm", M.la_ma_tam(d.ma_tam))
+	dung("biên lai đính vào hồ sơ tạm", bool(d.bien_lai))
+	# Lượt mỗi giờ đọc lại đúng sự kiện: vẫn một hồ sơ.
+	t1b, moi = M._ghi_lan(nk(8912345, "2026-12-15T03:00:00+0000"), "act_890000000000001")
+	la("đọc lại khoá tạm về đúng hồ sơ", (t1b, moi), (t1, False))
+	# Thư (ID thật) tới trước, nhật ký (khoá tạm) tới sau.
+	hoa_don_thu.xu_ly_thu(_thu(ma4, "7.123.456 ₫"), "890005")
+	t2 = _ten(ma4)
+	_DA_TAO.append((M.DT, t2))
+	t2b, moi = M._ghi_lan(nk(7123456, "2026-12-16T07:05:00+0000"), "act_890000000000001")
+	la("nhật ký bổ sung vào hồ sơ của thư", (t2b, moi), (t2, False))
+	t2c, moi = M._ghi_lan(nk(7123456, "2026-12-16T07:05:00+0000"), "act_890000000000001")
+	la("đọc lại lần nữa vẫn đúng hồ sơ", (t2c, moi), (t2, False))
+	la("đúng hai hồ sơ", frappe.db.count(M.DT, {"name": ["in", [t1, t2]]}), 2)
+	la("không có hồ sơ thừa cùng tiền (chỉ đếm tài khoản giả của ca)",
+		frappe.db.count(M.DT, {"so_tien": ["in", [8912345, 7123456]], "tai_khoan_qc": "act_890000000000001"}), 2)
+
+
+@ca("v890 Codex #850: đọc bù từ ngày bắt đầu theo từng tài khoản, kể cả khi thư đã tạo hồ sơ trước; tài khoản lỗi lượt sau vẫn bù")
+def _doc_bu():
+	from vagabond import quang_cao_meta as Q
+
+	hoa_don_thu.xu_ly_thu(_thu(MA2, "2.000.000 ₫"), "890006")
+	ten = _ten(MA2)
+	if ten:
+		_DA_TAO.append((M.DT, ten))
+	ta, tb = "act_890000000000011", "act_890000000000012"
+	goi = []
+	loi = {"b": 1}
+
+	def doc(tk, ma, phien, tu, den):
+		goi.append((tk, str(tu)))
+		if tk == tb and loi["b"]:
+			raise Q.LoiMeta(Q.LOI_DU_LIEU, "giả lỗi")
+		return []
+	cu = (Q._cau_hinh, Q._ma, Q._phien_ban, M.doc_nhat_ky, frappe.db.commit, frappe.db.rollback, frappe.log_error)
+	Q._cau_hinh = lambda: ({"bat": 1, "tai_khoan": [ta, tb], "tu_ngay": "2026-06-01"}, None)
+	Q._ma = lambda: "ma-gia"
+	Q._phien_ban = lambda: "v25.0"
+	M.doc_nhat_ky = doc
+	# Không chốt giao dịch trong ca: mọi ghi lùi về điểm lưu của nen.py.
+	frappe.db.commit = lambda *a, **k: None
+	frappe.db.rollback = lambda *a, **k: None
+	frappe.log_error = lambda *a, **k: None
+	try:
+		M.dong_bo()
+		la("lượt đầu: cả hai đọc từ ngày bắt đầu dù đã có hồ sơ", goi, [(ta, "2026-06-01"), (tb, "2026-06-01")])
+		goi[:] = []
+		loi["b"] = 0
+		M.dong_bo()
+		dung("lượt sau: tài khoản đã bù chỉ đọc gần đây", goi[0][0] == ta and goi[0][1] > "2026-06-01")
+		la("lượt sau: tài khoản lỗi vẫn bù", goi[1], (tb, "2026-06-01"))
+	finally:
+		Q._cau_hinh, Q._ma, Q._phien_ban, M.doc_nhat_ky, frappe.db.commit, frappe.db.rollback, frappe.log_error = cu
