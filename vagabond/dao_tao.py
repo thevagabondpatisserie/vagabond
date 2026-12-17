@@ -1,4 +1,4 @@
-"""Pâtisserie University (v888, anh Việt chốt 17/12/2026): chương trình học chung cho mọi nhân viên.
+"""Pâtisserie University (v896, anh Việt chốt 17/12/2026): chương trình học chung cho mọi nhân viên.
 
 Ba bộ Dễ, Vừa, Khó (ứng với ba bậc Học việc, Vững nghề, Kèm người mới). Mỗi ca 3 câu trắc nghiệm,
 trả lời xong hiện ngay đáp án và lời giải. Chuỗi ngày không phạt, không bảng xếp hạng.
@@ -11,7 +11,7 @@ import frappe
 
 DT_CAU = "Vagabond Cau Hoi Dao Tao"
 DT_LUOT = "Vagabond Dao Tao Luot"
-# Cùng mã với PU_* trong bep/96-dao-tao.js (ca thu_dao_tao_888 chốt hai nơi khớp).
+# Cùng mã với PU_* trong bep/96-dao-tao.js (ca thu_dao_tao_896 chốt hai nơi khớp).
 BO = {"de": "Dễ", "vua": "Vừa", "kho": "Khó"}
 BAC = {"de": "Học việc", "vua": "Vững nghề", "kho": "Kèm người mới"}
 CHU_DE = {"thuong_hieu": "Thương hiệu", "cong_thuc": "Công thức", "bao_quan": "Bảo quản", "chao_khach": "Chào khách",

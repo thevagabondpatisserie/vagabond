@@ -1,8 +1,8 @@
-/* Ca kiểm HÀNH VI v888: Pâtisserie University (khối PU trong 94-nhan-su-them.js).
+/* Ca kiểm HÀNH VI v896: Pâtisserie University (khối PU trong 94-nhan-su-them.js).
  * Nạp THẬT khối mã PU vào node với khung màn giả và máy chủ giả. Kiểm: kho trống thì báo đang soạn và không có nút chơi;
  * đề chưa trả lời không lộ đáp án; bấm hai lần một đáp án chỉ gọi máy chủ một lần; trả lời xong hiện lời giải;
  * mở lại giữa chừng thì vào đúng câu chưa trả lời; hết câu thì Xong lượt; mọi màn có logo.
- * Chạy:  node vagabond/khung/kiem_thu/hanh_vi/dao_tao_888.js */
+ * Chạy:  node vagabond/khung/kiem_thu/hanh_vi/dao_tao_896.js */
 'use strict';
 var fs = require('fs'), path = require('path'), vm = require('vm');
 var GOC = path.resolve(__dirname, '..', '..', '..', '..');

@@ -1,4 +1,4 @@
-"""Lượt trả lời Pâtisserie University (v888). Mọi thao tác đi qua vagabond/dao_tao.py."""
+"""Lượt trả lời Pâtisserie University (v896). Mọi thao tác đi qua vagabond/dao_tao.py."""
 import frappe
 from frappe.model.document import Document
 

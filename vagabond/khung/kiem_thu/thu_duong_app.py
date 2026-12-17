@@ -92,6 +92,33 @@ def _():
 	dung("không đụng Web Page nào: " + (", ".join(dung_nhau) or "sạch"), not dung_nhau)
 
 
+@ca("đường app: slug không trùng trang khách trong vagabond/www, trang khách không bị đá sang app (v890)")
+def _():
+	"""Codex PR 851: màn "Bảng giá sỉ" tự sinh slug bang-gia-si, trùng trang
+	khách /bang-gia-si (www/bang-gia-si.html). Luật website_route_rules đưa
+	đường đó về app Bếp và miền khách đá khách sang trang đăng nhập app.
+	Quét MỌI trang trong vagabond/www, không chỉ trang của PR này."""
+	from vagabond.duong_app import bang_duong
+	from vagabond.ten_mien import dich_chuyen_huong, MIEN_KHACH
+
+	thu_muc = os.path.join(GOC, "vagabond", "www")
+	trang = set()
+	for f in os.listdir(thu_muc):
+		goc, duoi = os.path.splitext(f)
+		if goc.startswith("_") or goc.startswith("."):
+			continue
+		if duoi in (".html", ".md", ".py"):
+			trang.add(goc.replace("_", "-"))
+		elif os.path.isdir(os.path.join(thu_muc, f)):
+			trang.add(f)
+	trung = sorted(set(bang_duong()) & trang)
+	dung("không slug màn nào trùng trang khách: " + (", ".join(trung) or "sạch"), not trung)
+	for t in sorted(trang):
+		if os.path.exists(os.path.join(thu_muc, t.replace("-", "_") + ".py")) or \
+				os.path.exists(os.path.join(thu_muc, t + ".html")):
+			la("miền khách giữ /" + t, dich_chuyen_huong(MIEN_KHACH, "/" + t, tuple(bang_duong())), "")
+
+
 @ca("đường app: slug chỉ gồm chữ thường, số và gạch nối")
 def _():
 	from vagabond.duong_app import bang_duong

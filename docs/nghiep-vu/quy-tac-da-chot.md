@@ -60,6 +60,13 @@
      `GHI_QUA_HOP_CHON` / `GHI_QUA_HOP_CHON_TRANG`, đừng bỏ read_only.
   Khoá bí mật không bao giờ gửi xuống máy. Ca chốt: `thu_cai_dat_loi_570.py`
   (app phủ đủ mọi ô Desk, đúng tab, đúng mục) và `hanh_vi/cai_dat_loi_570.js`.
+- **Bộ phận lấy từ Nhân sự, một nguồn (anh Việt 17/12/2026).**
+  *"Em phải lấy bộ phận theo những bộ phận đã khai trong phân hệ nhân sự. Đây
+  là cái phải ghi vào memory lõi bởi vì sẽ dùng rất nhiều nơi."* Mọi màn có ô
+  bộ phận (bảo trì thiết bị, và các màn mới) đọc Department qua
+  `bo_phan_chung.py`, không tự liệt kê bộ phận. Tin Zalo theo bộ phận đi theo ô
+  "Nhóm Zalo nhận tin" trên Department (Bếp, Bán hàng, Kho), để trống thì đoán
+  theo tên. Ca chốt: `thu_bao_tri_tem_889.py`.
 - **Ưu đãi trên website: ERP là nguồn duy nhất (anh Việt 09/10/2026).**
   *"Anh muốn erp là nguồn duy nhất, các nơi khác chỉ việc đồng bộ theo thôi."*
   Ưu đãi tạo, sửa, bật tắt trong Chương trình khuyến mãi (mục Website). Trang

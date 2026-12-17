@@ -1,4 +1,4 @@
-"""Câu hỏi Pâtisserie University (v888). Kiểm một nơi: vagabond/dao_tao.py kiem_cau."""
+"""Câu hỏi Pâtisserie University (v896). Kiểm một nơi: vagabond/dao_tao.py kiem_cau."""
 import frappe
 from frappe.model.document import Document
 

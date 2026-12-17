@@ -108,9 +108,10 @@ async function moTrang(trinh, khung, bat, thieu, taiHong) {
     return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: trangHtml(bat) });
   });
   await trang.addInitScript(function () {
-    /* Giờ cố định để ảnh hai lần chạy giống nhau. */
+    /* Giờ cố định để ảnh hai lần chạy giống nhau. v888: ngày 0 (cuối tháng trước, cách app tính ngày
+       cuối tháng) phải giữ là 0, không đổi thành 1, nếu không ngày hết thử việc trên ảnh lệch. */
     var moc = new Date('2026-11-20T09:30:00+07:00').getTime(), That = Date;
-    function Gia(a, b, c, d, e, f, g) { return arguments.length ? (arguments.length === 1 ? new That(a) : new That(a, b, c || 1, d || 0, e || 0, f || 0, g || 0)) : new That(moc); }
+    function Gia(a, b, c, d, e, f, g) { return arguments.length ? (arguments.length === 1 ? new That(a) : new That(a, b, c === undefined ? 1 : c, d || 0, e || 0, f || 0, g || 0)) : new That(moc); }
     Gia.prototype = That.prototype; Gia.now = function () { return moc; }; Gia.parse = That.parse; Gia.UTC = That.UTC;
     window.Date = Gia;
     try { Object.defineProperty(navigator, 'serviceWorker', { get: function () { return undefined; } }); } catch (e) { }

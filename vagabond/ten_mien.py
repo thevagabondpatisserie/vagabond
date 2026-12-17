@@ -87,6 +87,8 @@ DAU_KHACH = ("/dat-ban", "/thanh-vien", "/banh", "/tt", "/xhd", "/ong-trang", "/
 	"/tra-the",
 	# v630: trang Bánh sỉ cho quán (bản Vue web_moi/banh-si.html).
 	"/banh-si", "/web_moi/banh-si",
+	# v890: trang bảng giá sỉ của quán mở từ tin Zalo (www/bang-gia-si.html).
+	"/bang-gia-si",
 	# v672: trang từng bánh /mon/<mã hàng>, trang đích của Google Merchant.
 	"/mon",
 	# v728: trang Blog.

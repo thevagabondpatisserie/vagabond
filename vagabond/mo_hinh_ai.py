@@ -22,6 +22,9 @@ Mọi hàm ở đây THUẦN, không chạm Frappe, để ca kiểm chạy đư�
 import re
 
 MO_HINH_MAC_DINH = "claude-sonnet-5-5"
+# Mô hình rẻ nhất đọc được ảnh: một nguồn cho mọi việc đọc ảnh (đọc sổ công thức v880, đọc tem máy
+# v889). Đổi mô hình rẻ thì đổi ở đây.
+MO_HINH_DOC_ANH = "claude-haiku-5-5"
 
 # Tên đã bị Anthropic ngừng phục vụ (gọi trả 404) và bản thay thế cùng hạng.
 DA_NGUNG = {

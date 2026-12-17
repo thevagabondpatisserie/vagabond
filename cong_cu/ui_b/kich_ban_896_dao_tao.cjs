@@ -1,6 +1,6 @@
-/* v888 Pâtisserie University: chụp ĐÚNG app_bep.js giao diện mới với máy chủ giả. Câu hỏi và tên là dữ liệu bịa để chụp,
+/* v896 Pâtisserie University: chụp ĐÚNG app_bep.js giao diện mới với máy chủ giả. Câu hỏi và tên là dữ liệu bịa để chụp,
  * không phải câu hỏi thật của tiệm.
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_888_dao_tao.cjs --che-do bat --khung 390x844 --ra /tmp/pu888
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_896_dao_tao.cjs --che-do bat --khung 390x844 --ra /tmp/pu896
  */
 'use strict';
 var VAI = ['System Manager', 'Giám đốc', 'Quản lý cửa hàng', 'Sales User'];

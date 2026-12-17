@@ -76,11 +76,18 @@ import frappe
 
 @frappe.whitelist()
 def lay():
-	"""Danh sách ghim của người đang đăng nhập."""
-	return {
-		"ghim": doc_chuoi(frappe.defaults.get_user_default(KHOA, frappe.session.user)),
-		"toi_da": TOI_DA,
-	}
+	"""Danh sách ghim của người đang đăng nhập.
+
+	v890 (#825): kèm tên app Vagabond Atelier đang ghim, chỉ app của chính
+	người này còn dùng được, để trang chủ vẽ ô mà không phải mở nhóm Thu mua."""
+	ghim = doc_chuoi(frappe.defaults.get_user_default(KHOA, frappe.session.user))
+	try:
+		from vagabond import atelier
+		o_atl = atelier.o_ghim(ghim)
+	except Exception:
+		frappe.log_error(title="Vagabond Atelier: đọc ô ghim", message=frappe.get_traceback())
+		o_atl = {}
+	return {"ghim": ghim, "toi_da": TOI_DA, "atelier": o_atl}
 
 
 @frappe.whitelist()

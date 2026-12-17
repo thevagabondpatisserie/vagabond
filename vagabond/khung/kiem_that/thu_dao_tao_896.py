@@ -1,4 +1,4 @@
-"""v888 ca TÍCH HỢP: Pâtisserie University trên ERPNext thật (dao_tao.py).
+"""v896 ca TÍCH HỢP: Pâtisserie University trên ERPNext thật (dao_tao.py).
 
 Hai doctype mới có thật; lượt trả lời chỉ ghi qua cờ của app; khoá unique chống ghi hai lần; đề hôm nay
 ổn định sau khi trả lời; đáp án chỉ gửi sau khi trả lời; câu chưa duyệt không ra đề.
@@ -36,7 +36,7 @@ def _cau(tag, i, **k):
 	return d.name
 
 
-@ca("v888 thật: câu hỏi sai bị chặn ở mọi đường ghi; lượt trả lời ghi thẳng bị chặn, ghi qua app thì được")
+@ca("v896 thật: câu hỏi sai bị chặn ở mọi đường ghi; lượt trả lời ghi thẳng bị chặn, ghi qua app thì được")
 def _ghi():
 	tag = uuid.uuid4().hex[:6]
 	for sai in ({"dap_an": "c"}, {"lua_chon_b": ""}, {"do_kho": "rat_kho"}, {"chu_de": "bong_da"}):
@@ -58,7 +58,7 @@ def _ghi():
 		frappe.clear_messages()
 
 
-@ca("v888 thật: đề 3 câu ổn định, đáp án chỉ gửi sau khi trả lời, bấm lại không ghi hai lần, quá 3 câu và câu ngoài đề bị chặn, câu chưa duyệt không ra đề")
+@ca("v896 thật: đề 3 câu ổn định, đáp án chỉ gửi sau khi trả lời, bấm lại không ghi hai lần, quá 3 câu và câu ngoài đề bị chặn, câu chưa duyệt không ra đề")
 def _de():
 	tag = uuid.uuid4().hex[:6]
 	hs, _nv, _bp, _t, _d = _chuyen(tag, so=1)
@@ -102,7 +102,7 @@ def _de():
 			frappe.clear_messages()
 
 
-@ca("v888 thật: hôm sau câu đúng không hỏi lại, câu sai được hỏi lại; chuỗi tính từ lượt thật")
+@ca("v896 thật: hôm sau câu đúng không hỏi lại, câu sai được hỏi lại; chuỗi tính từ lượt thật")
 def _hom_sau():
 	tag = uuid.uuid4().hex[:6]
 	hs, _nv, _bp, _t, _d = _chuyen(tag, so=1)

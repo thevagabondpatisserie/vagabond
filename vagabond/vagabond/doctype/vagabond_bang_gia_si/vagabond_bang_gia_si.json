@@ -1,0 +1,173 @@
+{
+ "actions": [],
+ "autoname": "field:ten",
+ "creation": "2026-12-17 16:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "ten",
+  "kieu",
+  "cho_quan_moi",
+  "la_muc_san",
+  "ap_tu",
+  "tat",
+  "cb1",
+  "muc_2",
+  "muc_3",
+  "ghi_chu",
+  "sb1",
+  "dong"
+ ],
+ "fields": [
+  {
+   "fieldname": "ten",
+   "fieldtype": "Data",
+   "label": "Tên bảng giá",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "kieu",
+   "fieldtype": "Select",
+   "label": "Kiểu giá",
+   "options": "Một giá mỗi món\nBa mức số lượng",
+   "default": "Một giá mỗi món",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "Một giá mỗi món: như Sỉ thường, Sỉ lớn. Ba mức số lượng: giá giảm khi quán đặt nhiều cái của một món trong một đơn."
+  },
+  {
+   "fieldname": "cho_quan_moi",
+   "fieldtype": "Check",
+   "label": "Dùng cho quán mới xin giá",
+   "default": "0",
+   "in_list_view": 1,
+   "description": "Bảng gửi tự động khi quán bấm Nhận bảng giá trên trang Bánh sỉ, và là giá của quán chưa được gán bậc. Chỉ một bảng được bật."
+  },
+  {
+   "fieldname": "la_muc_san",
+   "fieldtype": "Check",
+   "label": "Mức sàn giá hợp đồng",
+   "default": "0",
+   "description": "Giá hợp đồng thấp hơn giá bảng này thì phải chờ Kế toán duyệt. Chỉ một bảng được bật (thường là Sỉ lớn)."
+  },
+  {
+   "fieldname": "ap_tu",
+   "fieldtype": "Date",
+   "label": "Áp dụng từ",
+   "description": "Trước ngày này bảng chưa có hiệu lực."
+  },
+  {
+   "fieldname": "tat",
+   "fieldtype": "Check",
+   "label": "Ngừng dùng",
+   "default": "0",
+   "description": "Bảng ngừng dùng thì quán gán bảng này trả giá bảng quán mới."
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "muc_2",
+   "fieldtype": "Int",
+   "label": "Mức 2 từ số cái",
+   "default": "50",
+   "description": "Chỉ cho kiểu Ba mức số lượng: từ số cái này của một món trong một đơn thì áp giá mức 2."
+  },
+  {
+   "fieldname": "muc_3",
+   "fieldtype": "Int",
+   "label": "Mức 3 từ số cái",
+   "default": "200",
+   "description": "Chỉ cho kiểu Ba mức số lượng: từ số cái này thì áp giá mức 3."
+  },
+  {
+   "fieldname": "ghi_chu",
+   "fieldtype": "Small Text",
+   "label": "Ghi chú"
+  },
+  {
+   "fieldname": "sb1",
+   "fieldtype": "Section Break",
+   "label": "Giá từng món, đã gồm VAT"
+  },
+  {
+   "fieldname": "dong",
+   "fieldtype": "Table",
+   "label": "Giá từng món",
+   "options": "Vagabond Bang Gia Si Dong"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-17 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Bang Gia Si",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Giám đốc",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "write": 1,
+   "create": 1
+  },
+  {
+   "role": "AP Giám đốc",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "write": 1,
+   "create": 1
+  },
+  {
+   "role": "Sales Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Sales User",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "title_field": "ten"
+}

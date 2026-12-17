@@ -59,7 +59,12 @@ def _nen(cuoi_ky, ten):
 		frappe.throw("Site chưa có món bán theo tồn kho hoặc kho lá để dựng đơn sỉ thử.")
 	_nhap_ton(cty, ma, kho, 10)
 	kh = _khach(ten, cuoi_ky)
-	khong_nem("khai giá riêng", lambda: bs.luu_gia(kh.name, ma, "27.000"))
+	kq = khong_nem("khai giá riêng", lambda: bs.luu_gia(kh.name, ma, "27.000"))
+	# v890: giá hợp đồng dưới mức sàn (hoặc site chưa có bảng mức sàn) chờ Kế toán duyệt.
+	if kq and kq.get("trang_thai") == "Chờ Kế toán duyệt":
+		from vagabond import gia_si
+
+		khong_nem("Kế toán duyệt giá hợp đồng", lambda: gia_si.duyet_hd(kq["name"]))
 	return cty, ma, kho, kh
 
 

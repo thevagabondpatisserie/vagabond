@@ -1,4 +1,4 @@
-"""Ca kiểm v888: Pâtisserie University (dao_tao.py, bep/94-nhan-su-them.js).
+"""Ca kiểm v896: Pâtisserie University (dao_tao.py, bep/94-nhan-su-them.js).
 
 Anh Việt chốt 17/12/2026: chương trình chung, 3 bộ Dễ/Vừa/Khó, mỗi ca 3 câu, chuỗi không phạt, CHƯA thi, CHƯA thưởng.
 Dữ liệu trong ca là dữ liệu giả."""
@@ -24,7 +24,7 @@ def _cau(**k):
 	return c
 
 
-@ca("v888 kiểm câu hỏi: trống, quá dài, độ khó, chủ đề, thiếu lựa chọn, trùng, đáp án trỏ lựa chọn trống, C trước D")
+@ca("v896 kiểm câu hỏi: trống, quá dài, độ khó, chủ đề, thiếu lựa chọn, trùng, đáp án trỏ lựa chọn trống, C trước D")
 def _kiem():
 	la("câu đúng", dt.kiem_cau(_cau()), None)
 	la("câu 4 lựa chọn đúng", dt.kiem_cau(_cau(lua_chon_c="Quầy", lua_chon_d="Kho", dap_an="d")), None)
@@ -45,7 +45,7 @@ def _kiem():
 	la("đáp án viết hoa vẫn nhận", dt.kiem_cau(_cau(dap_an="A")), None)
 
 
-@ca("v888 chuỗi ca: không phạt, nghỉ một ngày không đứt, bỏ lâu về 0, ngày tương lai không tính, qua tháng và năm")
+@ca("v896 chuỗi ca: không phạt, nghỉ một ngày không đứt, bỏ lâu về 0, ngày tương lai không tính, qua tháng và năm")
 def _chuoi():
 	hn = D(2026, 12, 17)
 	la("chưa học lần nào", dt.chuoi([], hn), 0)
@@ -67,7 +67,7 @@ def _kho(n=12):
 	return [{"ma": "C%02d" % i, "chu_de": cd[i % len(cd)]} for i in range(n)]
 
 
-@ca("v888 rút 3 câu: cùng người cùng ngày ra cùng đề, trộn chủ đề, câu từng sai lên trước, câu đúng gần đây nghỉ 14 ngày")
+@ca("v896 rút 3 câu: cùng người cùng ngày ra cùng đề, trộn chủ đề, câu từng sai lên trước, câu đúng gần đây nghỉ 14 ngày")
 def _rut():
 	hn = D(2026, 12, 17)
 	kho = _kho()
@@ -95,7 +95,7 @@ def _rut():
 	dung("câu sai hôm nay không bị hỏi lại trong ngày ngoài đề", "C10" not in dt.rut_cau(kho, {"C10": {"ngay": hn, "dung": False}}, hn, "NV1"))
 
 
-@ca("v888 một nguồn: mã bộ, bậc và 3 chữ trên app khớp máy chủ; đủ tranh; app không còn câu hỏi viết cứng, không có thưởng hay thi")
+@ca("v896 một nguồn: mã bộ, bậc và 3 chữ trên app khớp máy chủ; đủ tranh; app không còn câu hỏi viết cứng, không có thưởng hay thi")
 def _mot_nguon():
 	js = JS.read_text(encoding="utf-8")
 	bo = re.search(r"var PU_BO = \{([^}]*)\}", js).group(1)
@@ -113,9 +113,9 @@ def _mot_nguon():
 	dung("thẻ mời ở Chấm công gắn trong Góc tĩnh", "puThe()" in (GOC / "vagabond/public/js/bep/87-cham-cong.js").read_text(encoding="utf-8"))
 
 
-@ca("v888 màn Pâtisserie University chạy thật trong node (hanh_vi/dao_tao_888.js): kho trống, không lộ đáp án, bấm hai lần một lệnh ghi, Xong lượt, logo")
+@ca("v896 màn Pâtisserie University chạy thật trong node (hanh_vi/dao_tao_896.js): kho trống, không lộ đáp án, bấm hai lần một lệnh ghi, Xong lượt, logo")
 def _hanh_vi():
 	import subprocess
-	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/dao_tao_888.js"], cwd=GOC, capture_output=True, text=True, timeout=120)
+	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/dao_tao_896.js"], cwd=GOC, capture_output=True, text=True, timeout=120)
 	la("node xanh", (r.returncode, r.stderr[-600:]), (0, ""))
 	dung("đủ ca", "ca dat" in r.stdout)
