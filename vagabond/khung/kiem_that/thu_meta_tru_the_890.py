@@ -58,6 +58,22 @@ class _TheGia:
 		return False
 
 
+def _pham_vi(fn):
+	"""Codex #850: mọi phép đọc danh sách hồ sơ Meta trong ca chỉ thấy hồ sơ do ca
+	tạo (M._PHAM_VI lọc theo tên TRƯỚC khi truy vấn), không đọc hồ sơ thật trên site."""
+	import functools
+
+	@functools.wraps(fn)
+	def boc(*a, **k):
+		cu = M._PHAM_VI
+		M._PHAM_VI = lambda: [n for dt, n in _DA_TAO if dt == M.DT]
+		try:
+			return fn(*a, **k)
+		finally:
+			M._PHAM_VI = cu
+	return boc
+
+
 def _dem(dt):
 	return frappe.db.count(dt)
 
@@ -67,6 +83,7 @@ def _ten(ma):
 
 
 @ca("v890 thư biên lai Meta qua cửa thư hoá đơn: thành hồ sơ trừ tiền, không thành dòng của Thu mua")
+@_pham_vi
 def _thu_vao():
 	truoc = _dem(hoa_don_thu.DT)
 	la("xu_ly_thu không tạo dòng hoá đơn thư", hoa_don_thu.xu_ly_thu(_thu(MA), "890001"), 0)
@@ -102,6 +119,7 @@ def _thu_vao():
 
 
 @ca("v890 Marketing gửi, kế toán duyệt hay trả lại: không sinh bút toán, không nhảy bước")
+@_pham_vi
 def _luong():
 	with _TheGia() as tg:
 		hoa_don_thu.xu_ly_thu(_thu(MA2, "2.000.000 ₫"), "890002")
@@ -142,6 +160,7 @@ def _luong():
 
 
 @ca("v890 Việc cần làm và màn danh sách thấy đúng hồ sơ của ca")
+@_pham_vi
 def _viec_va_man():
 	hoa_don_thu.xu_ly_thu(_thu(MA), "890003")
 	ten = _ten(MA)
@@ -166,6 +185,7 @@ def _viec_va_man():
 
 
 @ca("v890 Codex #850: khoá tạm của nhật ký và ID thật của thư cùng một lần trừ tiền thành MỘT hồ sơ, theo cả hai thứ tự")
+@_pham_vi
 def _hop_nhat():
 	ma3, ma4 = "89000000000000005-89000000000000006", "89000000000000007-89000000000000008"
 	nk = lambda tien, gio: M.doc_hoat_dong({"event_type": "ad_account_billing_charge", "event_time": gio,
@@ -196,6 +216,7 @@ def _hop_nhat():
 
 
 @ca("v890 Codex #850: đọc bù từ ngày bắt đầu theo từng tài khoản, kể cả khi thư đã tạo hồ sơ trước; tài khoản lỗi lượt sau vẫn bù")
+@_pham_vi
 def _doc_bu():
 	from vagabond import quang_cao_meta as Q
 
@@ -234,6 +255,7 @@ def _doc_bu():
 
 
 @ca("v890 Codex #850: hai tài khoản trừ cùng giờ cùng tiền, không có ID thật: hai hồ sơ, kể cả khi hồ sơ đầu đã nhận ID thật từ thư")
+@_pham_vi
 def _hai_tai_khoan():
 	ma5 = "89000000000000009-89000000000000010"
 	gio = "2026-12-14T02:00:00+0000"

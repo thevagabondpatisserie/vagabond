@@ -230,3 +230,33 @@ def _doi_the():
 	dung("không lỗi: %s" % k.get("loi"), "loi" not in k)
 	la("đang ở thẻ Ngày", k["tab"], "ngay")
 	la("không vẽ lại danh sách Trừ thẻ", k["de_the"], False)
+
+
+@ca("v890 Codex #850 vòng 3: rời thẻ hay màn khi Đọc lại, Lập cả loạt, Gửi duyệt chưa xong thì trả lời muộn không vẽ đè")
+def _roi_sau_bam():
+	k = _kq()["roi_sau_bam"]
+	dung("không lỗi: %s" % k.get("loi"), "loi" not in k)
+	for ham in ("doc_lai", "lap_ca_loat"):
+		la("%s: vẫn ở thẻ Ngày" % ham, k[ham]["tab"], "ngay")
+		la("%s: không tải lại Trừ thẻ" % ham, k[ham]["ve_lai"], 0)
+		la("%s: không vẽ đè chữ của Trừ thẻ" % ham, k[ham]["chu_the"], False)
+	la("Gửi duyệt: không mở lại hồ sơ", (k["lap_ho_so"]["ve_lai"], k["lap_ho_so"]["con_ho_so"]), (0, False))
+
+
+@ca("v890 Codex #850 vòng 3: phạm vi đọc hồ sơ của ca bench lọc theo tên trước khi truy vấn")
+def _pham_vi():
+	cu = M._PHAM_VI
+	try:
+		M._PHAM_VI = None
+		la("site thật không lọc", M._loc({"a": 1}), {"a": 1})
+		M._PHAM_VI = lambda: ["HS-1", "HS-2"]
+		la("ca lọc theo tên", M._loc({"a": 1}), {"a": 1, "name": ["in", ["HS-1", "HS-2"]]})
+		M._PHAM_VI = lambda: []
+		la("ca chưa có hồ sơ thì không thấy gì", M._loc({})["name"], ["in", ["__khong_co__"]])
+	finally:
+		M._PHAM_VI = cu
+	import inspect
+	import re
+	nguon = inspect.getsource(M)
+	la("mọi phép đọc danh sách hồ sơ đi qua _loc", len(re.findall(r"get_all\(DT, filters=\{", nguon)), 0)
+	dung("có phép đọc qua _loc", nguon.count("get_all(DT, filters=_loc(") >= 5)

@@ -471,6 +471,19 @@ def _ghi_lan(lan, tai_khoan_qc=None, lan_thu=0):
 	return d.name, True
 
 
+# Phạm vi đọc hồ sơ. None ở site thật. Ca bench đặt một hàm trả danh sách tên hồ sơ
+# của ca, để mọi phép đọc danh sách hồ sơ chỉ thấy bản ghi của ca (Codex #850, luật
+# cách ly bench): lọc TRƯỚC khi đọc, không đọc rồi mới lọc.
+_PHAM_VI = None
+
+
+def _loc(f):
+	if _PHAM_VI is None:
+		return f
+	ten = list(_PHAM_VI() if callable(_PHAM_VI) else _PHAM_VI)
+	return dict(f, name=["in", ten or ["__khong_co__"]])
+
+
 _COT_KHOP = ["name", "ma_gd", "so_tien", "tien_te", "luc_tru", "tai_khoan_qc"]
 
 
@@ -480,8 +493,8 @@ def _hop_nhat(ma, lan):
 	nhận ra). Khoá tạm tới sau ID thật thì ghi khoá tạm vào hồ sơ thật chưa có
 	khoá tạm. Chỉ hợp nhất khi khớp đúng một hồ sơ. Trả tên hồ sơ hay None."""
 	if la_ma_tam(ma):
-		uv = frappe.get_all(DT, filters={"ma_gd": ["not like", "tam-%"], "ma_tam": ["is", "not set"],
-			"so_tien": ["between", [float(lan.get("so_tien") or 0) - 0.5, float(lan.get("so_tien") or 0) + 0.5]]},
+		uv = frappe.get_all(DT, filters=_loc({"ma_gd": ["not like", "tam-%"], "ma_tam": ["is", "not set"],
+			"so_tien": ["between", [float(lan.get("so_tien") or 0) - 0.5, float(lan.get("so_tien") or 0) + 0.5]]}),
 			fields=_COT_KHOP, limit_page_length=0)
 		ten = chon_cung_lan(lan, uv)
 		if ten:
@@ -489,8 +502,8 @@ def _hop_nhat(ma, lan):
 				return None
 			frappe.db.set_value(DT, ten, "ma_tam", ma)
 		return ten
-	uv = frappe.get_all(DT, filters={"ma_gd": ["like", "tam-%"],
-		"so_tien": ["between", [float(lan.get("so_tien") or 0) - 0.5, float(lan.get("so_tien") or 0) + 0.5]]},
+	uv = frappe.get_all(DT, filters=_loc({"ma_gd": ["like", "tam-%"],
+		"so_tien": ["between", [float(lan.get("so_tien") or 0) - 0.5, float(lan.get("so_tien") or 0) + 0.5]]}),
 		fields=_COT_KHOP, limit_page_length=0)
 	ten = chon_cung_lan(lan, uv)
 	if ten:
@@ -651,7 +664,7 @@ def danh_sach(tu=None, den=None, trang_thai=None):
 	_kiem(VAI_LAP | VAI_DUYET | {"Accounts User"})
 	den = getdate(den or nowdate())
 	tu = getdate(tu or add_days(den, -30))
-	rows = frappe.get_all(DT, filters={"luc_tru": ["between", [str(tu) + " 00:00:00", str(den) + " 23:59:59"]]},
+	rows = frappe.get_all(DT, filters=_loc({"luc_tru": ["between", [str(tu) + " 00:00:00", str(den) + " 23:59:59"]]}),
 		fields=TRUONG_DS, order_by="luc_tru desc", limit_page_length=0)
 	gd = _gd_the(khoang_ky(add_days(tu, -1), add_days(den, SO_NGAY_KHOP)))
 	khop = khop_ca_loat(rows, gd)
@@ -670,7 +683,7 @@ def xem(ten):
 	r = frappe.get_doc(DT, ten)
 	ngay = str(r.luc_tru or nowdate())[:10]
 	gd = _gd_the(khoang_ky(add_days(ngay, -1), add_days(ngay, SO_NGAY_KHOP)))
-	cac = frappe.get_all(DT, filters={"luc_tru": ["between", [str(add_days(ngay, -SO_NGAY_KHOP - 2)), str(add_days(ngay, SO_NGAY_KHOP + 2)) + " 23:59:59"]]},
+	cac = frappe.get_all(DT, filters=_loc({"luc_tru": ["between", [str(add_days(ngay, -SO_NGAY_KHOP - 2)), str(add_days(ngay, SO_NGAY_KHOP + 2)) + " 23:59:59"]]}),
 		fields=TRUONG_DS, limit_page_length=0)
 	g = khop_ca_loat(cac, gd).get(r.ma_gd)
 	ra = _dong(r, g)
@@ -779,7 +792,7 @@ def viec(vai):
 	if vai & VAI_DUYET:
 		nhom += [(TT_CHO, "Duyệt hồ sơ trừ tiền Meta")]
 	for tt, ten_nhom in nhom:
-		for r in frappe.get_all(DT, filters={"trang_thai": tt}, fields=["name", "luc_tru", "so_tien", "tien_te", "ly_do_tra"],
+		for r in frappe.get_all(DT, filters=_loc({"trang_thai": tt}), fields=["name", "luc_tru", "so_tien", "tien_te", "ly_do_tra"],
 				order_by="luc_tru desc", limit_page_length=0):
 			phu = "Meta trừ %s %s" % ("{:,.0f}".format(float(r.so_tien or 0)).replace(",", "."), "đ" if (r.tien_te or "VND") == "VND" else r.tien_te)
 			if tt == TT_TRA and r.ly_do_tra:

@@ -177,9 +177,51 @@ async function caDoiThe() {
   nha(); await nghi(); await nghi();
   return { tab: tab, de_the: !!a.tim('#qmtDoc') };
 }
+/* Codex #850 vòng 3: bấm Đọc lại từ Meta, Lập hồ sơ cho cả N lần, Gửi duyệt rồi rời thẻ/màn trước khi
+   máy chủ trả lời: trả lời về muộn không vẽ lại màn cũ đè lên màn đang đứng. */
+async function caRoiSauBam() {
+  const kq = {};
+  for (const [nut, ham] of [['#qmtDoc', 'doc_lai'], ['#qmtCa', 'lap_ca_loat']]) {
+    let nha = null;
+    const s = { goi: [] };
+    s.goiHam = function (m, a) {
+      s.goi.push({ m: m });
+      if (m === 'vagabond.meta_tru_the.danh_sach') return Promise.resolve(DS);
+      if (m === 'vagabond.meta_tru_the.' + ham) return new Promise(r => { nha = () => r({ loi_nhan: 'xong', so: 2 }); });
+      return new Promise(() => {});
+    };
+    const a = appMoi(s);
+    await a.mo('QCM.tab = "the"; scrQcMeta()');
+    await a.bam(nut);
+    await a.bam('[data-qcmtab="ngay"]');
+    if (!nha) throw new Error('chưa gọi ' + ham);
+    const ds = s.goi.filter(x => x.m === 'vagabond.meta_tru_the.danh_sach').length;
+    nha(); await nghi(); await nghi();
+    kq[ham] = { tab: a.chay('QCM.tab'), ve_lai: s.goi.filter(x => x.m === 'vagabond.meta_tru_the.danh_sach').length - ds,
+      chu_the: /Đang đọc các lần Meta trừ tiền/.test(a.tl.body.innerHTML) };
+  }
+  {
+    let nha = null;
+    const s = { goi: [] };
+    s.goiHam = function (m, a) {
+      s.goi.push({ m: m });
+      if (m === 'vagabond.meta_tru_the.xem') return Promise.resolve(hs('Chưa lập', 1, 0, true));
+      if (m === 'vagabond.meta_tru_the.lap_ho_so') return new Promise(r => { nha = () => r({ trang_thai: 'Chờ duyệt' }); });
+      return new Promise(() => {});
+    };
+    const a = appMoi(s);
+    await a.mo('go(function () { return qmtHoSo("HS-META-GIA-1"); })');
+    await a.bam('#qmtGui');
+    await a.mo('QCM.tab = "ngay"; go(scrQcMeta)');
+    const xem = s.goi.filter(x => x.m === 'vagabond.meta_tru_the.xem').length;
+    nha(); await nghi(); await nghi();
+    kq.lap_ho_so = { ve_lai: s.goi.filter(x => x.m === 'vagabond.meta_tru_the.xem').length - xem, con_ho_so: !!a.tim('#qmtGc') };
+  }
+  return kq;
+}
 (async () => {
   const kq = {};
-  for (const [ten, f] of [['ca_loat', caCaLoat], ['huy_ca_loat', caHuyCaLoat], ['gui', caGui], ['ke_toan', caKeToan], ['giu_ghi_chu', caGiuGhiChu], ['nhap', caNhap], ['doi_the', caDoiThe]]) {
+  for (const [ten, f] of [['ca_loat', caCaLoat], ['huy_ca_loat', caHuyCaLoat], ['gui', caGui], ['ke_toan', caKeToan], ['giu_ghi_chu', caGiuGhiChu], ['nhap', caNhap], ['doi_the', caDoiThe], ['roi_sau_bam', caRoiSauBam]]) {
     try { kq[ten] = await f(); } catch (e) { kq[ten] = { loi: String(e && e.stack || e) }; }
   }
   process.stdout.write(JSON.stringify(kq));

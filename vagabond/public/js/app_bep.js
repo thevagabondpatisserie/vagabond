@@ -86902,11 +86902,11 @@ async function qmtScr() {
   if (ca) ca.onclick = async function () {
     if (!await xacNhan('Gửi kế toán duyệt hồ sơ của ' + chuaLap.length + ' lần Meta trừ tiền?\n\nLần nào chưa có biên lai thì kế toán sẽ thấy ghi Chưa có biên lai.', 'Lập hồ sơ', 'Gửi duyệt')) return;
     ca.disabled = true;
-    try { var k = await api(QMT_P + 'lap_ca_loat', { ten_ds: JSON.stringify(chuaLap.map(function (r) { return r.name; })) }); toast('Đã gửi ' + k.so + ' hồ sơ cho kế toán.'); return qmtScr(); }
+    try { var k = await api(QMT_P + 'lap_ca_loat', { ten_ds: JSON.stringify(chuaLap.map(function (r) { return r.name; })) }); toast('Đã gửi ' + k.so + ' hồ sơ cho kế toán.'); if (conMan()) return qmtScr(); }
     catch (e) { ca.disabled = false; toast(errMsg(e)); }
   };
   var dl = document.getElementById('qmtDoc');
-  if (dl) dl.onclick = async function () { dl.disabled = true; try { var k = await api(QMT_P + 'doc_lai', {}); toast(k.loi_nhan); return qmtScr(); } catch (e) { toast(errMsg(e)); } dl.disabled = false; };
+  if (dl) dl.onclick = async function () { dl.disabled = true; try { var k = await api(QMT_P + 'doc_lai', {}); toast(k.loi_nhan); if (conMan()) return qmtScr(); return; } catch (e) { toast(errMsg(e)); } dl.disabled = false; };
   b.onclick = function (ev) {
     var n;
     if ((n = ev.target.closest('[data-qcmtab]'))) { QCM.tab = n.getAttribute('data-qcmtab'); return scrQcMeta(); }
@@ -86988,7 +86988,7 @@ async function qmtHoSo(ten) {
         var ma = await qmtUpTep(f); await api(QMT_P + 'gan_bien_lai', { ten: ten, tep: ma }); toast('Đã đính biên lai.');
         var gcO = document.getElementById('qmtGc');
         if (gcO) QMT_GC_GIU = { ten: ten, v: gcO.value };
-        return qmtHoSo(ten);
+        if (conMan()) return qmtHoSo(ten);
       }
       catch (e) { tep.disabled = false; toast(errMsg(e)); }
     };
@@ -86998,14 +86998,14 @@ async function qmtHoSo(ten) {
   if (gui) gui.onclick = async function () {
     gui.disabled = true;
     var gc = document.getElementById('qmtGc');
-    try { await api('vagabond.meta_tru_the.lap_ho_so', { ten: ten, ghi_chu: gc ? gc.value : '' }); toast('Đã gửi kế toán duyệt.'); return qmtHoSo(ten); }
+    try { await api('vagabond.meta_tru_the.lap_ho_so', { ten: ten, ghi_chu: gc ? gc.value : '' }); toast('Đã gửi kế toán duyệt.'); if (conMan()) return qmtHoSo(ten); }
     catch (e) { gui.disabled = false; toast(errMsg(e)); }
   };
   var du = document.getElementById('qmtDuyet');
   if (du) du.onclick = async function () {
     if (!d.bien_lai && !await xacNhan('Hồ sơ này chưa có biên lai. Vẫn duyệt?', 'Duyệt hồ sơ', 'Duyệt')) return;
     du.disabled = true;
-    try { await api(QMT_P + 'duyet', { ten: ten }); toast('Đã duyệt.'); return qmtHoSo(ten); }
+    try { await api(QMT_P + 'duyet', { ten: ten }); toast('Đã duyệt.'); if (conMan()) return qmtHoSo(ten); }
     catch (e) { du.disabled = false; toast(errMsg(e)); }
   };
   var tr = document.getElementById('qmtTra');
@@ -87014,7 +87014,7 @@ async function qmtHoSo(ten) {
     if (ly == null) return;
     if (!String(ly).trim()) return toast('Ghi lý do trả lại.');
     tr.disabled = true;
-    try { await api(QMT_P + 'tra_lai', { ten: ten, ly_do: ly }); toast('Đã trả lại cho Marketing.'); return qmtHoSo(ten); }
+    try { await api(QMT_P + 'tra_lai', { ten: ten, ly_do: ly }); toast('Đã trả lại cho Marketing.'); if (conMan()) return qmtHoSo(ten); }
     catch (e) { tr.disabled = false; toast(errMsg(e)); }
   };
 }
