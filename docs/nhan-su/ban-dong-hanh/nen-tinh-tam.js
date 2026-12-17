@@ -1,15 +1,15 @@
 /* Nền cho màn Lần chuỗi và Gõ mõ, dùng chung cho bản thử và app.
    NEN_TINH_TAM.gan(man, {duong, hang}): man là khung toàn màn hình, hang là hàng nút trên cùng, duong là thư mục ảnh.
-   Nền tĩnh, chỉ mờ dần khi đổi. Khung nhận lớp ntt-toi khi nền tối. */
+   Nền tĩnh, chỉ mờ dần khi đổi. */
 (function(global){
   'use strict';
   var KHOA='vgb_nen_tinh_tam';
-  // toi: nền tối, chữ trên nền chuyển sang trắng. Nền trơn giữ màu cũ, không tải ảnh.
+  // Nền trơn là giấy trắng ngà, không tải ảnh.
   var NEN={
     suoi:{ten:'Dòng suối'},
     thac:{ten:'Thác nước'},
     chua:{ten:'Trong chùa'},
-    sen:{ten:'Ao sen',toi:true},
+    sen:{ten:'Ao sen'},
     tron:{ten:'Nền trơn'}
   };
   var MAC_DINH='suoi';
@@ -18,10 +18,10 @@
   function nho(k){try{localStorage.setItem(KHOA,k);}catch(e){}}
   var CSS='.ntt-lop{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}.ntt-lop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}.ntt-lop img.ro{opacity:1}'+
     '@media(prefers-reduced-motion:reduce){.ntt-lop img{transition:none}}'+
-    '.ntt-che{position:absolute;inset:0;z-index:5;background:#1c222633;display:flex;align-items:flex-end;touch-action:none}.ntt-che[hidden]{display:none}.ntt-bang{width:100%;max-width:560px;margin:0 auto;box-sizing:border-box;padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);border-radius:24px 24px 0 0;background:#fbfbf9;color:#2b3033}'+
-    '.ntt-bang h2{margin:0;font-size:18px;font-weight:700}.ntt-bang p{margin:4px 0 12px;font-size:14px;color:#6b7276}.ntt-o{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.ntt-bang button{font:inherit;color:inherit;cursor:pointer}'+
-    '.ntt-o button{padding:0 0 6px;border:0;background:none;font-size:14px;min-height:44px}.ntt-o button[aria-pressed=true]{font-weight:700}.ntt-o button[aria-pressed=true] span{box-shadow:0 0 0 2px #fbfbf9,0 0 0 4px #2b3033}.ntt-o span{display:block;height:80px;margin-bottom:8px;border-radius:14px;background:linear-gradient(160deg,#faf4e8,#cfe9e2) center/cover}'+
-    '.ntt-xong{display:block;width:100%;min-height:48px;margin-top:14px;border:0;border-radius:24px;background:#2b3033;color:#fff!important;font-size:16px!important;font-weight:700}';
+    '.ntt-che{position:absolute;inset:0;z-index:5;background:#3d241466;display:flex;align-items:flex-end;touch-action:none}.ntt-che[hidden]{display:none}.ntt-bang{width:100%;max-width:560px;margin:0 auto;box-sizing:border-box;padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);border-radius:24px 24px 0 0;background:#fff;color:#3d2414}'+
+    '.ntt-bang h2{margin:0;font-size:18px;font-weight:700}.ntt-bang p{margin:4px 0 12px;font-size:14px;color:#7a6252}.ntt-o{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.ntt-bang button{font:inherit;color:inherit;cursor:pointer}'+
+    '.ntt-o button{padding:0 0 6px;border:0;background:none;font-size:14px;min-height:44px}.ntt-o button[aria-pressed=true]{font-weight:700}.ntt-o button[aria-pressed=true] span{box-shadow:0 0 0 2px #fff,0 0 0 5px #0a35f5}.ntt-o span{display:block;height:80px;margin-bottom:8px;border-radius:14px;background:#faf7f0 center/cover;border:1px solid #e6dfd2}'+
+    '.ntt-xong{display:block;width:100%;min-height:48px;margin-top:14px;border:0;border-radius:24px;background:#0a35f5;color:#fff!important;font-size:16px!important;font-weight:700}';
 
   function gan(man,o){
     var tl=man.ownerDocument,duong=o.duong,dang=null,luot=0;
@@ -41,7 +41,7 @@
     function doi(k,doNguoi){
       k=hopLe(k);var so=++luot;loi.textContent=k==='tron'||k===dang?CAU:'Đang tải nền '+NEN[k].ten+'...';
       function thay(anh){if(so!==luot)return;dang=k;if(doNguoi)nho(k);loi.textContent=CAU;var cu=Array.from(lop.querySelectorAll('img'));if(anh){lop.appendChild(anh);void anh.offsetWidth;anh.className='ro';}
-        cu.forEach(function(c){if(!anh)c.className='';setTimeout(function(){c.remove();},700);});man.dataset.nen=k;man.classList.toggle('ntt-toi',!!NEN[k].toi);chip();}
+        cu.forEach(function(c){if(!anh)c.className='';setTimeout(function(){c.remove();},700);});man.dataset.nen=k;chip();}
       if(k===dang){if(doNguoi)nho(k);return;}
       if(k==='tron'){thay(null);return;}
       var a=new Image();a.alt='';a.onload=function(){thay(a);};a.onerror=function(){if(so===luot)loi.textContent='Chưa tải được nền '+NEN[k].ten+'. Kiểm tra mạng rồi chạm lại.';};a.src=url(k);

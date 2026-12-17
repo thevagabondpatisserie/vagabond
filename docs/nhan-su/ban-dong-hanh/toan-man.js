@@ -40,9 +40,9 @@
   }
   function dangGo(age,reduced){var p=age<0||age>=320?0:age<=60?age/60:1-(age-60)/260;p=reduced?0:p;return {p:p,closed:age>=0&&age<260};}
   // Mốc trên từng ảnh (tỉ lệ 0 tới 1): x, y là điểm neo; rong là bề ngang chuẩn so với bề ngang ảnh.
-  var HINH={'ca-nghi':{x:.5,y:1,rong:1},'ca-go':{x:.5,y:1,rong:1},chay:{x:.945,y:.047,rong:.966},
-    'hat-sang':{x:.5,y:.5,rong:.98},'hat-dam':{x:.5,y:.5,rong:.98},'cai-mo':{x:.5,y:.461,rong:.97},'cai-nham':{x:.5,y:.461,rong:.97}};
-  var CHAM={x:.265,y:.183},CHAY=2.409;
+  var HINH={'ca-nghi':{x:.5,y:1,rong:1},'ca-go':{x:.5,y:1,rong:1},chay:{x:.937,y:.059,rong:.992},
+    'hat-sang':{x:.5,y:.5,rong:.985},'hat-dam':{x:.5,y:.5,rong:.985},'cai-mo':{x:.5,y:.511,rong:.958},'cai-nham':{x:.5,y:.511,rong:.958}};
+  var CHAM={x:.36,y:.055},CHAY=2.363;
   // Ba kiểu lần chuỗi. Mọi số là tỉ lệ theo bề ngang màn: cỡ hạt, cỡ hạt cái, quãng kéo tay cho một hạt.
   var KIEU={
     doc:{ten:'Dây dọc',hat:.17,to:1.35,cai:.3,keo:.21,hien:8},
@@ -92,7 +92,7 @@
 
   // Hình rời: tâm và bề ngang chuẩn tính theo tỉ lệ của ảnh. Bề ngang chuẩn của hạt cái là gương mặt, không gồm sen và tua.
   function ve(b,ten,x,y,rong,xoay,doc){var h=HINH[ten],anh=hinh[ten],w=rong/h.rong,c=w*anh.naturalHeight/anh.naturalWidth;b.save();b.translate(x,y);if(xoay)b.rotate(xoay);if(doc)b.scale(1+(1-doc)*.5,doc);b.drawImage(anh,-w*h.x,-c*h.y,w,c);b.restore();}
-  function daiMau(b,diem,day){b.beginPath();diem.forEach(function(p,i){b[i?'lineTo':'moveTo'](p[0],p[1]);});b.lineCap=b.lineJoin='round';b.strokeStyle='#c99a3f';b.lineWidth=day;b.stroke();b.strokeStyle='#f3cf74';b.lineWidth=day*.5;b.stroke();}
+  function daiMau(b,diem,day){b.beginPath();diem.forEach(function(p,i){b[i?'lineTo':'moveTo'](p[0],p[1]);});b.lineCap=b.lineJoin='round';b.strokeStyle='#fff';b.lineWidth=day*1.8;b.stroke();b.strokeStyle='#6b3a1c';b.lineWidth=day*.8;b.stroke();}
 
   function veChuoi(b,w,h,p,ten,time){
     var k=KIEU[ten],ds=[],diem=[],i,nua=k.hien,n0=Math.round(p),nay=b===but?time-crossAt:9999;
@@ -114,7 +114,7 @@
     var tuoi=time-hitAt,g=dangGo(tuoi,reduced.matches),rong=Math.min(w*.9,h*.62),x=w/2,day=b===but?Math.min(h*.53+rong*.4,h-110):h*.96,c=hinh['ca-nghi'],cao=rong*c.naturalHeight/c.naturalWidth;
     var cx=x+rong*(CHAM.x-.5),cy=day-cao*(1-CHAM.y);
     rungs=rungs.filter(function(t){return time-t<760;});
-    if(!reduced.matches)rungs.forEach(function(t){var q=(time-t)/760;if(q<0)return;b.beginPath();b.arc(cx,cy,rong*(.06+q*.42),0,7);b.globalAlpha=(1-q)*.75;b.strokeStyle='#fff';b.lineWidth=rong*.006;b.stroke();b.globalAlpha=1;});
+    if(!reduced.matches)rungs.forEach(function(t){var q=(time-t)/760;if(q<0)return;b.beginPath();b.arc(cx,cy,rong*(.06+q*.42),0,7);b.globalAlpha=(1-q)*.75;b.strokeStyle='#0a35f5';b.lineWidth=rong*.012*(1-q*.6);b.stroke();b.globalAlpha=1;});
     ve(b,g.closed?'ca-go':'ca-nghi',x,day,rong,0,1-.045*g.p);
     // Chày quay quanh đuôi cán. Ở p=1 đầu chày nằm đúng điểm chạm trên đỉnh đầu cá.
     var dai=rong*.38,goc=-.5*g.p,cuoi=CHAY-.5,tx=cx-Math.cos(cuoi)*dai,ty=cy-dai*.2-Math.sin(cuoi)*dai;
