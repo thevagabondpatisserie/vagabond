@@ -66,6 +66,59 @@ test('Đủ bảy hình WebP trong app, mã không cần thư viện ngoài, kh�
   assert.ok(/#vgbtt-loi\{position:absolute;z-index:6;top:calc\(env\(safe-area-inset-top\)/.test(js), 'khối lỗi phải nằm trong vùng nhìn thấy, trên canvas');
   assert.ok(!/https?:\/\//.test(js)); assert.ok(js.includes('safe-area-inset-top')); new vm.Script(js);
 });
+test('Nền chạy thật: mở màn, đổi nền, lưu lựa chọn, ảnh tải muộn bị bỏ, đóng màn dọn sạch', () => {
+  // DOM tối thiểu, chỉ đủ cho NEN_TINH_TAM.gan. Ảnh do ca điều khiển: tải xong hay hỏng lúc nào tuỳ ca.
+  const kho = {}, hen = [], anhTao = [];
+  const lay = (e, sel) => { const ra = []; (function di(n) { for (const c of n.children) { const ok = sel === 'img' ? c.tag === 'img' : sel === '[data-anh]' ? c.dataset.anh !== undefined : sel === '[aria-pressed=true]' ? c.attrs['aria-pressed'] === 'true' : false; if (ok) ra.push(c); di(c); } })(e); return ra; };
+  function el(tag) {
+    const e = { tag, children: [], attrs: {}, dataset: {}, style: {}, className: '', textContent: '', hidden: false, parent: null, offsetWidth: 1, listeners: {}, daFocus: 0,
+      get firstChild() { return this.children[0] || null; }, get lastElementChild() { return this.children[this.children.length - 1] || null; },
+      appendChild(c) { if (c.parent) c.remove(); c.parent = this; this.children.push(c); return c; },
+      insertBefore(c, ref) { if (c.parent) c.remove(); c.parent = this; const i = ref ? this.children.indexOf(ref) : this.children.length; this.children.splice(i < 0 ? this.children.length : i, 0, c); return c; },
+      remove() { if (this.parent) { this.parent.children.splice(this.parent.children.indexOf(this), 1); this.parent = null; } },
+      setAttribute(k, v) { this.attrs[k] = v; }, querySelectorAll(sel) { return lay(this, sel); }, querySelector(sel) { return lay(this, sel)[0] || null; },
+      addEventListener(t, f) { (this.listeners[t] = this.listeners[t] || []).push(f); }, focus() { this.daFocus++; }, ownerDocument: null };
+    e.ownerDocument = tl; return e;
+  }
+  const head = { children: [], appendChild(c) { this.children.push(c); } };
+  const tl = { head, createElement: el, createTextNode: t => ({ tag: '#text', textContent: t, children: [], attrs: {}, dataset: {}, parent: null, remove() {} }), getElementById: id => head.children.find(c => c.id === id) || null };
+  class Anh { constructor() { this.tag = 'img'; this.children = []; this.attrs = {}; this.dataset = {}; this.className = ''; this.offsetWidth = 1; this.parent = null; anhTao.push(this); } remove() { if (this.parent) { this.parent.children.splice(this.parent.children.indexOf(this), 1); this.parent = null; } } }
+  const cu = { Image: globalThis.Image, setTimeout: globalThis.setTimeout, localStorage: globalThis.localStorage, nen: globalThis.NEN_TINH_TAM };
+  globalThis.Image = Anh; globalThis.setTimeout = f => { hen.push(f); return hen.length; };
+  globalThis.localStorage = { getItem: k => (k in kho ? kho[k] : null), setItem: (k, v) => { kho[k] = v; } };
+  try {
+    const NEN = globalThis.NEN_TINH_TAM;
+    const man = el('div'), hang = el('div'); man.appendChild(hang); const dong = el('button'); hang.appendChild(dong);
+    const t = NEN.gan(man, { duong: '/n/', hang });
+    // mặc định: suối đang tải, chưa lưu gì vì chưa do người chọn
+    assert.equal(anhTao.length, 1); assert.ok(anhTao[0].src.startsWith('/n/suoi.webp')); anhTao[0].onload();
+    assert.equal(t.dangDung(), 'suoi'); assert.equal(man.dataset.nen, 'suoi'); assert.ok(!('vgb_nen_tinh_tam' in kho), 'tự gắn nền mặc định thì chưa lưu');
+    // mở bảng, chọn thác: chưa tải xong thì vẫn là suối và chưa lưu
+    t.mo(); const bang = man.children.find(c => c.className === 'ntt-che'); assert.equal(bang.hidden, false);
+    const nutNen = k => bang.children[0].children[2].children.find(b => b.dataset.nen === k);
+    nutNen('thac').onclick(); assert.equal(t.dangDung(), 'suoi'); assert.ok(!('vgb_nen_tinh_tam' in kho));
+    // chọn tiếp chùa trước khi thác về: thác về muộn bị bỏ, chùa thắng
+    nutNen('chua').onclick(); const aThac = anhTao[1], aChua = anhTao[2];
+    aChua.onload(); aThac.onload();
+    assert.equal(t.dangDung(), 'chua'); assert.equal(kho.vgb_nen_tinh_tam, 'chua'); assert.equal(man.dataset.nen, 'chua');
+    const lopAnh = man.children[0]; assert.ok(lopAnh.children.includes(aChua) && !lopAnh.children.includes(aThac), 'ảnh tải muộn không được gắn');
+    // tải hỏng: giữ nền cũ, nói rõ, không lưu
+    nutNen('sen').onclick(); anhTao[3].onerror(); assert.equal(t.dangDung(), 'chua'); assert.equal(kho.vgb_nen_tinh_tam, 'chua');
+    assert.ok(/Chưa tải được nền/.test(bang.children[0].children[1].textContent));
+    // nền trơn: bỏ ảnh, lưu
+    nutNen('tron').onclick(); assert.equal(t.dangDung(), 'tron'); assert.equal(kho.vgb_nen_tinh_tam, 'tron'); assert.equal(aChua.className, '');
+    // một lần chọn đang treo rồi đóng màn: ảnh về sau không được gắn lại, màn sạch
+    nutNen('thac').onclick(); const aTreo = anhTao[anhTao.length - 1];
+    t.go(); aTreo.onload();
+    assert.ok(!man.children.some(c => c.className === 'ntt-lop' || c.className === 'ntt-che'), 'đóng màn gỡ lớp nền và bảng'); assert.ok(!hang.children.some(c => c.textContent === 'Đổi nền'));
+    assert.ok(!('thac' === kho.vgb_nen_tinh_tam), 'lượt tải treo bị huỷ, không lưu');
+    // mở lại: đọc lại nền đã lưu, giá trị lạ thì về mặc định
+    const ma2 = el('div'), h2 = el('div'); ma2.appendChild(h2); h2.appendChild(el('button')); anhTao.length = 0;
+    NEN.gan(ma2, { duong: '/n/', hang: h2 }); assert.equal(anhTao.length, 0, 'nền trơn đã lưu thì không tải ảnh'); assert.equal(ma2.dataset.nen, 'tron');
+    kho.vgb_nen_tinh_tam = 'xx'; const ma3 = el('div'), h3 = el('div'); ma3.appendChild(h3); h3.appendChild(el('button')); NEN.gan(ma3, { duong: '/n/', hang: h3 });
+    assert.ok(anhTao[0].src.startsWith('/n/suoi.webp'));
+  } finally { Object.assign(globalThis, { Image: cu.Image, setTimeout: cu.setTimeout, localStorage: cu.localStorage }); if (cu.Image === undefined) delete globalThis.Image; if (cu.localStorage === undefined) delete globalThis.localStorage; }
+});
 test('5 chạm nhanh trượt từng hạt 220 ms, đủ 5 hạt và 5 tiếng', () => {
   const {l,s,sounds}=fresh('chuoi');
   l.tap(false);l.advance(0,false);l.advance(110,false);
